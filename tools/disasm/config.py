@@ -1,0 +1,160 @@
+"""Parser for the annotation files in ``config/<region>/*.cfg``.
+
+The annotation files are the *source of truth* for the disassembly: the
+assembly in ``src/`` is regenerated from the ROM plus these files, so all
+naming, commenting and classification work goes here.
+
+Syntax (one directive per line, ``#`` starts a whole-line comment and
+``;`` starts a trailing comment that is copied into the assembly):
+
+    code     ADDR [NAME] [m=8|16] [x=8|16]   entry point of code
+    name     ADDR NAME                       name a code or data address
+    data     ADDR LEN [NAME] [kind=...]      mark LEN bytes as data
+    ptrs     ADDR COUNT [NAME] [size=2|3] [m=..] [x=..]
+                                             table of code pointers
+    split    LO HI BANK COUNT [NAME] [m=..] [x=..]
+                                             code pointers stored as separate
+                                             low / high / bank byte tables
+                                             (BANK may be "-" for same-bank)
+    inline   ADDR [size=2|3] [m=..] [x=..]  calls to ADDR are followed by
+                                             an inline table of code pointers
+    noreturn ADDR                            calls to ADDR never return
+    flags    ADDR [m=..] [x=..]              force M/X flags at ADDR
+    comment  ADDR TEXT...                    comment placed above ADDR
+    unused   ADDR LEN TEXT...                document unused content
+    region   START END NAME                  name a range (game / module)
+
+ADDR is a 24-bit SNES address written as ``BB:AAAA`` or ``BBAAAA`` (hex).
+"""
+
+import re
+from dataclasses import dataclass, field
+
+
+def parse_addr(tok):
+    tok = tok.replace("$", "").replace(":", "")
+    return int(tok, 16)
+
+
+def parse_int(tok):
+    tok = tok.strip()
+    if tok.startswith("$"):
+        return int(tok[1:], 16)
+    return int(tok, 0)
+
+
+@dataclass
+class Config:
+    entries: dict = field(default_factory=dict)    # addr -> (m, x)
+    names: dict = field(default_factory=dict)      # addr -> name
+    data: dict = field(default_factory=dict)       # addr -> (len, kind)
+    ptrs: dict = field(default_factory=dict)       # addr -> (count, size, m, x)
+    inline: dict = field(default_factory=dict)     # addr -> (size, m, x)
+    split: dict = field(default_factory=dict)      # lo addr -> (hi, bank|None, count, m, x)
+    noreturn: set = field(default_factory=set)
+    flags: dict = field(default_factory=dict)      # addr -> (m, x)
+    comments: dict = field(default_factory=dict)   # addr -> [lines]
+    unused: list = field(default_factory=list)     # (addr, len, text)
+    regions: list = field(default_factory=list)    # (start, end, name)
+    eol: dict = field(default_factory=dict)        # addr -> trailing comment
+
+
+def _kv(tokens):
+    kv, rest = {}, []
+    for t in tokens:
+        if "=" in t:
+            k, v = t.split("=", 1)
+            kv[k] = v
+        else:
+            rest.append(t)
+    return kv, rest
+
+
+def _flag(kv, key, default):
+    if key not in kv:
+        return default
+    return kv[key] == "8"
+
+
+def load(paths):
+    cfg = Config()
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            for lineno, raw in enumerate(fh, 1):
+                line = raw.rstrip("\n")
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                trailing = None
+                if ";" in line:
+                    line, trailing = line.split(";", 1)
+                    trailing = trailing.strip()
+                toks = line.split()
+                if not toks:
+                    continue
+                d = toks[0]
+                try:
+                    _directive(cfg, d, toks[1:], trailing, raw)
+                except Exception as exc:  # pragma: no cover - user error path
+                    raise SystemExit(f"{path}:{lineno}: {exc}: {raw.strip()}")
+    return cfg
+
+
+_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def _setname(cfg, addr, name):
+    if not _NAME_RE.match(name):
+        raise ValueError(f"bad label name {name!r}")
+    cfg.names[addr] = name
+
+
+def _directive(cfg, d, toks, trailing, raw):
+    if d in ("comment", "unused"):
+        # free text directives: keep the raw text after the arguments
+        parts = raw.split(None, 3 if d == "unused" else 2)
+        addr = parse_addr(parts[1])
+        if d == "comment":
+            cfg.comments.setdefault(addr, []).append(parts[2].strip() if len(parts) > 2 else "")
+        else:
+            cfg.unused.append((addr, parse_int(parts[2]), parts[3].strip() if len(parts) > 3 else ""))
+        return
+    if d == "region":
+        cfg.regions.append((parse_addr(toks[0]), parse_addr(toks[1]), " ".join(toks[2:])))
+        return
+    kv, rest = _kv(toks)
+    addr = parse_addr(rest[0])
+    if trailing:
+        cfg.eol[addr] = trailing
+    m = _flag(kv, "m", True)
+    x = _flag(kv, "x", True)
+    if d == "code":
+        cfg.entries[addr] = (m, x)
+        if len(rest) > 1:
+            _setname(cfg, addr, rest[1])
+    elif d == "name":
+        _setname(cfg, addr, rest[1])
+    elif d == "data":
+        cfg.data[addr] = (parse_int(rest[1]), kv.get("kind", "bin"))
+        if len(rest) > 2:
+            _setname(cfg, addr, rest[2])
+    elif d == "ptrs":
+        cfg.ptrs[addr] = (parse_int(rest[1]), int(kv.get("size", "2")), m, x)
+        if len(rest) > 2:
+            _setname(cfg, addr, rest[2])
+    elif d == "split":
+        bank = None if rest[2] == "-" else parse_addr(rest[2])
+        cfg.split[addr] = (parse_addr(rest[1]), bank, parse_int(rest[3]), m, x)
+        if len(rest) > 4:
+            _setname(cfg, addr, rest[4])
+    elif d == "inline":
+        cfg.inline[addr] = (int(kv.get("size", "2")), m, x)
+        if len(rest) > 1:
+            _setname(cfg, addr, rest[1])
+    elif d == "noreturn":
+        cfg.noreturn.add(addr)
+        if len(rest) > 1:
+            _setname(cfg, addr, rest[1])
+    elif d == "flags":
+        cfg.flags[addr] = (_flag(kv, "m", None), _flag(kv, "x", None))
+    else:
+        raise ValueError(f"unknown directive {d!r}")

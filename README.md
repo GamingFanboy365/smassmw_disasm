@@ -1,0 +1,90 @@
+# Super Mario All-Stars + Super Mario World — disassembly
+
+A work-in-progress disassembly of the SNES cartridge *Super Mario All-Stars + Super Mario World*,
+covering both the **USA** and the **Europe** release. The source rebuilds both ROMs byte for byte.
+
+## Progress
+
+<!-- progress:start -->
+| ROM | Overall | Classified bytes | Named routines |
+|---|---|---:|---:|
+| USA | **9.82%** `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` | 19.26% | 0.38% (27/7096) |
+| EUR | **10.37%** `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` | 20.38% | 0.36% (27/7494) |
+<!-- progress:end -->
+
+Details per module and per bank: [PROGRESS.md](PROGRESS.md). How the numbers are computed is
+explained at the top of that file.
+
+## Supported ROMs
+
+You need your own copies of the cartridges. ROM images are **not** part of this repository and
+must never be committed (`.gitignore` blocks `*.sfc` / `*.smc`).
+
+| File to create | Release | Size | SHA-1 |
+|---|---|---|---|
+| `baserom_usa.sfc` | USA (internal title `ALL_STARS + WORLD`) | 2,621,440 bytes, no copier header | `d245e41a2b590f7d63666b0772cbddfb26f254a2` |
+| `baserom_eur.sfc` | Europe (internal title `MARIO_ALLSTARS+WORLD`) | 2,621,440 bytes, no copier header | `be560f0a8de05e432b34be768198ef3defb13cb6` |
+
+## Building
+
+Requirements: Python 3.9+, GNU make, and the [asar](https://github.com/RPGHacker/asar)
+assembler v1.91. `make` builds asar into `tools/bin/` automatically the first time
+(needs git, cmake and a C++ compiler); or point `ASAR=` at an existing asar 1.91 binary.
+
+```bash
+make
+```
+
+This assembles `src/usa/main.asm` and `src/eur/main.asm` into `build/smas_smw_usa.sfc` and
+`build/smas_smw_eur.sfc` and checks their SHA-1 against the table above.
+
+## How the source is produced
+
+The assembly in `src/` is **generated** — do not edit it by hand. It comes from:
+
+1. the base ROMs, and
+2. the hand-written annotations in [`config/<region>/*.cfg`](config/) — entry points, names,
+   comments, data declarations, pointer tables, unused-content notes.
+
+```bash
+make disasm      # regenerate src/, progress/, docs/generated/ and PROGRESS.md
+make             # verify the result still rebuilds both ROMs
+```
+
+The generator (`tools/disasm/`) is a recursive-descent 65C816 tracer. It follows every branch,
+jump and call from the hardware vectors and the configured entry points, tracks the M/X
+register widths (including routines that return in a different width), resolves "jump engine"
+routines that are followed by inline pointer tables, recognises pointer tables that feed
+`JMP (abs,x)` and `JMP (ptr)` / `JML [ptr]`, and handles the NES-style `BIT abs` skip trick
+used by the ported games. Guessed tables are traced speculatively and truncated if they lead
+into garbage. Everything it cannot classify yet is emitted as `incbin` ranges of the base ROM, so
+the build is always exact while the disassembly grows.
+
+See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-day workflow.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/usa/`, `src/eur/` | generated asar source, one file per 32 KiB bank |
+| `config/usa/`, `config/eur/` | annotations: the real source of truth |
+| `tools/disasm/` | tracer, emitter, classifier, unused-code finder |
+| `tools/progress.py` | builds `PROGRESS.md` and the table above |
+| `tools/romdiff.py` | USA vs EUR comparison report |
+| `docs/` | ROM map, unused/hidden content, roadmap; `docs/generated/` is tool output |
+| `progress/` | raw per-region statistics (JSON) |
+
+## Documentation
+
+* [ROM map](docs/rom_map.md) — what lives in which bank.
+* [Unused and hidden content](docs/unused_and_hidden.md) — findings from the disassembly.
+* [Unused-routine candidates (USA)](docs/generated/unused_candidates_usa.md) /
+  [(EUR)](docs/generated/unused_candidates_eur.md) — automatic, unverified.
+* [USA vs EUR differences](docs/generated/region_diff.md).
+* [Roadmap](docs/roadmap.md) — including the planned MediaWiki articles and ports.
+
+## License
+
+The tools and documentation in this repository are released under CC0 (see `LICENSE`). The game
+itself, and any data derived from it, remain the property of their owners; this project
+distributes no ROM data beyond what is needed to describe the code.

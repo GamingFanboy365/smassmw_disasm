@@ -1,0 +1,81 @@
+"""Per-byte classification of the ROM, used by the progress tracker.
+
+Every ROM byte falls in exactly one class:
+
+  code     decoded as an instruction by the tracer
+  table    pointer table found by the tracer or declared in config
+  data     declared as data in config (``data`` directive)
+  padding  trailing run (>= 16 bytes) of $FF at the end of a bank
+  unknown  everything else - not yet understood
+
+"Classified" is everything but ``unknown``.  "Named" counts routines
+(code labels that are called, jumped to, or declared as entry points)
+whose label was given a real name in config instead of CODE_xxxxxx.
+"""
+
+from .tracer import pc_to_snes, snes_to_pc
+
+BANK = 0x8000
+PAD_MIN = 16
+
+
+def classify(rom, t, cfg, labels):
+    n = len(rom)
+    cls = bytearray(n)   # 0 unknown 1 code 2 table 3 data 4 padding
+    for b in t.owner:
+        cls[b] = 1
+    for b in t.table_bytes:
+        if cls[b] == 0:
+            cls[b] = 2
+    for addr, (length, _k) in cfg.data.items():
+        p = snes_to_pc(addr, n)
+        if p is None:
+            continue
+        for b in range(p, min(p + length, n)):
+            if cls[b] == 0:
+                cls[b] = 3
+    for bank in range(0, n, BANK):
+        end = min(bank + BANK, n)
+        p = end
+        while p > bank and rom[p - 1] == 0xFF and cls[p - 1] == 0:
+            p -= 1
+        if end - p >= PAD_MIN:
+            for b in range(p, end):
+                cls[b] = 4
+    names = ["unknown", "code", "table", "data", "padding"]
+    totals = {k: 0 for k in names}
+    banks = []
+    for bank in range(0, n, BANK):
+        counts = {k: 0 for k in names}
+        for b in range(bank, min(bank + BANK, n)):
+            counts[names[cls[b]]] += 1
+        for k in names:
+            totals[k] += counts[k]
+        banks.append({"bank": f"{bank // BANK:02X}", **counts})
+
+    routines = set(t.callers) | {p for p in (snes_to_pc(a, n) for a in cfg.entries) if p is not None}
+    for tab in t.tables.values():
+        routines.update(p for p in tab.targets if p is not None)
+    for st, _n in t.split_parts.values():
+        routines.update(p for _s, p in st.targets if p is not None)
+    routines = {p for p in routines if p in t.insns}
+    named_routines = sum(1 for p in routines if p in labels.by_pc and p not in labels.auto)
+    total_labels = len(labels.by_pc)
+    named_labels = total_labels - len(labels.auto)
+
+    classified = n - totals["unknown"]
+    pct_class = 100.0 * classified / n
+    pct_named = 100.0 * named_routines / len(routines) if routines else 0.0
+    return {
+        "total": n,
+        "bytes": totals,
+        "banks": banks,
+        "routines": {"total": len(routines), "named": named_routines},
+        "labels": {"total": total_labels, "named": named_labels},
+        "unused_entries": len(cfg.unused),
+        "percent": {
+            "classified": round(pct_class, 3),
+            "named": round(pct_named, 3),
+            "overall": round((pct_class + pct_named) / 2, 3),
+        },
+    }

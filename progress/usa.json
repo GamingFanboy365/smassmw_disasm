@@ -1,0 +1,667 @@
+{
+ "banks": [
+  {
+   "bank": "00",
+   "code": 17869,
+   "data": 0,
+   "padding": 0,
+   "table": 230,
+   "unknown": 14669
+  },
+  {
+   "bank": "01",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "02",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "03",
+   "code": 27572,
+   "data": 0,
+   "padding": 34,
+   "table": 534,
+   "unknown": 4628
+  },
+  {
+   "bank": "04",
+   "code": 10853,
+   "data": 0,
+   "padding": 529,
+   "table": 184,
+   "unknown": 21202
+  },
+  {
+   "bank": "05",
+   "code": 7728,
+   "data": 0,
+   "padding": 0,
+   "table": 98,
+   "unknown": 24942
+  },
+  {
+   "bank": "06",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "07",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "08",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "09",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "0A",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "0B",
+   "code": 0,
+   "data": 0,
+   "padding": 868,
+   "table": 0,
+   "unknown": 31900
+  },
+  {
+   "bank": "0C",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "0D",
+   "code": 27242,
+   "data": 0,
+   "padding": 0,
+   "table": 558,
+   "unknown": 4968
+  },
+  {
+   "bank": "0E",
+   "code": 4596,
+   "data": 0,
+   "padding": 2872,
+   "table": 128,
+   "unknown": 25172
+  },
+  {
+   "bank": "0F",
+   "code": 8410,
+   "data": 0,
+   "padding": 686,
+   "table": 106,
+   "unknown": 23566
+  },
+  {
+   "bank": "10",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "11",
+   "code": 5686,
+   "data": 0,
+   "padding": 32,
+   "table": 0,
+   "unknown": 27050
+  },
+  {
+   "bank": "12",
+   "code": 31207,
+   "data": 0,
+   "padding": 0,
+   "table": 480,
+   "unknown": 1081
+  },
+  {
+   "bank": "13",
+   "code": 11533,
+   "data": 0,
+   "padding": 863,
+   "table": 242,
+   "unknown": 20130
+  },
+  {
+   "bank": "14",
+   "code": 10066,
+   "data": 0,
+   "padding": 668,
+   "table": 12,
+   "unknown": 22022
+  },
+  {
+   "bank": "15",
+   "code": 6382,
+   "data": 0,
+   "padding": 178,
+   "table": 8,
+   "unknown": 26200
+  },
+  {
+   "bank": "16",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "17",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "18",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "19",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "1A",
+   "code": 0,
+   "data": 0,
+   "padding": 4096,
+   "table": 0,
+   "unknown": 28672
+  },
+  {
+   "bank": "1B",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "1C",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "1D",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "1E",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "1F",
+   "code": 0,
+   "data": 0,
+   "padding": 4906,
+   "table": 0,
+   "unknown": 27862
+  },
+  {
+   "bank": "20",
+   "code": 25097,
+   "data": 0,
+   "padding": 135,
+   "table": 319,
+   "unknown": 7217
+  },
+  {
+   "bank": "21",
+   "code": 0,
+   "data": 0,
+   "padding": 655,
+   "table": 0,
+   "unknown": 32113
+  },
+  {
+   "bank": "22",
+   "code": 11949,
+   "data": 0,
+   "padding": 2998,
+   "table": 84,
+   "unknown": 17737
+  },
+  {
+   "bank": "23",
+   "code": 29154,
+   "data": 0,
+   "padding": 1473,
+   "table": 409,
+   "unknown": 1732
+  },
+  {
+   "bank": "24",
+   "code": 879,
+   "data": 0,
+   "padding": 110,
+   "table": 816,
+   "unknown": 30963
+  },
+  {
+   "bank": "25",
+   "code": 6965,
+   "data": 0,
+   "padding": 144,
+   "table": 723,
+   "unknown": 24936
+  },
+  {
+   "bank": "26",
+   "code": 12936,
+   "data": 0,
+   "padding": 1373,
+   "table": 461,
+   "unknown": 17998
+  },
+  {
+   "bank": "27",
+   "code": 22417,
+   "data": 0,
+   "padding": 0,
+   "table": 239,
+   "unknown": 10112
+  },
+  {
+   "bank": "28",
+   "code": 21257,
+   "data": 0,
+   "padding": 4430,
+   "table": 1234,
+   "unknown": 5847
+  },
+  {
+   "bank": "29",
+   "code": 27100,
+   "data": 0,
+   "padding": 124,
+   "table": 292,
+   "unknown": 5252
+  },
+  {
+   "bank": "2A",
+   "code": 12597,
+   "data": 0,
+   "padding": 373,
+   "table": 266,
+   "unknown": 19532
+  },
+  {
+   "bank": "2B",
+   "code": 5269,
+   "data": 0,
+   "padding": 33,
+   "table": 31,
+   "unknown": 27435
+  },
+  {
+   "bank": "2C",
+   "code": 8190,
+   "data": 0,
+   "padding": 371,
+   "table": 1080,
+   "unknown": 23127
+  },
+  {
+   "bank": "2D",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "2E",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "2F",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "30",
+   "code": 20655,
+   "data": 0,
+   "padding": 109,
+   "table": 116,
+   "unknown": 11888
+  },
+  {
+   "bank": "31",
+   "code": 21227,
+   "data": 0,
+   "padding": 65,
+   "table": 610,
+   "unknown": 10866
+  },
+  {
+   "bank": "32",
+   "code": 17214,
+   "data": 0,
+   "padding": 30,
+   "table": 148,
+   "unknown": 15376
+  },
+  {
+   "bank": "33",
+   "code": 14590,
+   "data": 0,
+   "padding": 562,
+   "table": 98,
+   "unknown": 17518
+  },
+  {
+   "bank": "34",
+   "code": 11039,
+   "data": 0,
+   "padding": 91,
+   "table": 119,
+   "unknown": 21519
+  },
+  {
+   "bank": "35",
+   "code": 8242,
+   "data": 0,
+   "padding": 0,
+   "table": 521,
+   "unknown": 24005
+  },
+  {
+   "bank": "36",
+   "code": 0,
+   "data": 0,
+   "padding": 2760,
+   "table": 0,
+   "unknown": 30008
+  },
+  {
+   "bank": "37",
+   "code": 270,
+   "data": 0,
+   "padding": 880,
+   "table": 0,
+   "unknown": 31618
+  },
+  {
+   "bank": "38",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "39",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "3A",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "3B",
+   "code": 0,
+   "data": 0,
+   "padding": 3635,
+   "table": 0,
+   "unknown": 29133
+  },
+  {
+   "bank": "3C",
+   "code": 0,
+   "data": 0,
+   "padding": 1633,
+   "table": 0,
+   "unknown": 31135
+  },
+  {
+   "bank": "3D",
+   "code": 0,
+   "data": 0,
+   "padding": 2048,
+   "table": 0,
+   "unknown": 30720
+  },
+  {
+   "bank": "3E",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "3F",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "40",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "41",
+   "code": 0,
+   "data": 0,
+   "padding": 17,
+   "table": 0,
+   "unknown": 32751
+  },
+  {
+   "bank": "42",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "43",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "44",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "45",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "46",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "47",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "48",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "49",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "4A",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "4B",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "4C",
+   "code": 0,
+   "data": 0,
+   "padding": 0,
+   "table": 0,
+   "unknown": 32768
+  },
+  {
+   "bank": "4D",
+   "code": 0,
+   "data": 0,
+   "padding": 756,
+   "table": 0,
+   "unknown": 32012
+  },
+  {
+   "bank": "4E",
+   "code": 0,
+   "data": 0,
+   "padding": 3808,
+   "table": 0,
+   "unknown": 28960
+  },
+  {
+   "bank": "4F",
+   "code": 0,
+   "data": 0,
+   "padding": 4228,
+   "table": 0,
+   "unknown": 28540
+  }
+ ],
+ "bytes": {
+  "code": 446191,
+  "data": 0,
+  "padding": 48573,
+  "table": 10146,
+  "unknown": 2116530
+ },
+ "labels": {
+  "named": 32,
+  "total": 27347
+ },
+ "percent": {
+  "classified": 19.261,
+  "named": 0.38,
+  "overall": 9.821
+ },
+ "routines": {
+  "named": 27,
+  "total": 7096
+ },
+ "total": 2621440,
+ "unused_candidates": 118,
+ "unused_entries": 0
+}

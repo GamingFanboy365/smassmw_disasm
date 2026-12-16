@@ -1,0 +1,10 @@
+# Copyrighted ROM images: never commit these.
+*.sfc
+*.smc
+*.SFC
+*.SMC
+# Build output and fetched tools
+/build/
+/tools/bin/
+__pycache__/
+*.pyc

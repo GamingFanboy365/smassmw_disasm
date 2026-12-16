@@ -1,0 +1,51 @@
+# Super Mario All-Stars + Super Mario World disassembly
+#
+#   make            build both regions and verify them against the base ROMs
+#   make usa / eur  build one region
+#   make disasm     regenerate src/ from the ROMs + config/ annotations
+#   make progress   refresh PROGRESS.md (also done by `make disasm`)
+#
+# Base ROMs (not included, bring your own):
+#   baserom_usa.sfc  SHA-1 d245e41a2b590f7d63666b0772cbddfb26f254a2
+#   baserom_eur.sfc  SHA-1 be560f0a8de05e432b34be768198ef3defb13cb6
+
+PYTHON ?= python3
+ASAR   ?= tools/bin/asar
+REGIONS := usa eur
+
+SHA1_usa := d245e41a2b590f7d63666b0772cbddfb26f254a2
+SHA1_eur := be560f0a8de05e432b34be768198ef3defb13cb6
+
+.PHONY: all $(REGIONS) disasm progress clean check
+
+all: $(REGIONS)
+
+$(ASAR):
+	sh tools/setup_asar.sh
+
+define REGION_RULES
+$(1): build/smas_smw_$(1).sfc
+	@echo "$$(SHA1_$(1))  build/smas_smw_$(1).sfc" | sha1sum -c -
+
+build/smas_smw_$(1).sfc: $$(wildcard src/$(1)/*.asm) baserom_$(1).sfc | $(ASAR)
+	@mkdir -p build
+	$(ASAR) --fix-checksum=off -Dbaserom=$$(abspath baserom_$(1).sfc) src/$(1)/main.asm $$@
+
+baserom_$(1).sfc:
+	@echo "Missing $$@ - copy your $(1) ROM here (see README.md)." >&2; exit 1
+endef
+$(foreach r,$(REGIONS),$(eval $(call REGION_RULES,$(r))))
+
+disasm:
+	$(PYTHON) -m tools.disasm usa
+	$(PYTHON) -m tools.disasm eur
+	$(PYTHON) tools/romdiff.py
+	$(PYTHON) tools/progress.py
+
+progress:
+	$(PYTHON) tools/progress.py
+
+check: all
+
+clean:
+	rm -f build/smas_smw_usa.sfc build/smas_smw_eur.sfc
