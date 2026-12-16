@@ -14,6 +14,7 @@ tracking the M/X register-width flags.  It records:
 from collections import deque
 from dataclasses import dataclass, field
 
+from .consts import ConstState
 from .opcodes import (OPCODES, operand_size, BRANCHES, TERMINATORS,
                       IMM_M, IMM_X, ABS, ABSX, ABSY, ABSL, ABSLX, ABSIND,
                       ABSINDX, ABSINDL, REL8, REL16)
@@ -88,6 +89,8 @@ class Tracer:
         self.split_parts = {}     # pc -> (SplitTable, part 0/1/2)
         self.issues = []          # (pc, text)
         self.callers = {}         # target pc -> set(insn pc) for JSR/JSL/JMP
+        self.callargs = {}        # call insn pc -> known register / DP constants
+        self.dmas = []            # DMA records (see consts.py)
         self.entry_flags = {}     # pc -> (m, x) the first time it was reached
         self.data_bytes = set()
         for addr, (length, _kind) in cfg.data.items():
@@ -245,6 +248,7 @@ class Tracer:
         cfg = self.cfg
         prev = None
         recent = []
+        cs = ConstState(self.dmas)
         while True:
             if pc >= self.n:
                 self.issue(pc, "ran off the end of the ROM")
@@ -315,6 +319,11 @@ class Tracer:
                 self.owner[b] = pc
             self.entry_flags.setdefault(pc, (m, x))
             nxt = pc + size
+            if mnem in ("JSR", "JSL", "JMP", "JML") and mode in (ABS, ABSL):
+                self.callargs[pc] = cs.snapshot()
+                cs.reset()
+            else:
+                cs.step(ins, db)
 
             # --- register width / stack bookkeeping --------------------
             if mnem == "REP":
