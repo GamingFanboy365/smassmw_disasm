@@ -10,7 +10,7 @@
 org $478000
 
 GFX_478000:
-; gfx, 4096 bytes (exact); from call at $20ACEF
+; gfx, 4096 bytes (exact); from call at $20ACEF, call at $20AD87
   incbin "!baserom":$238000..$239000    ; $478000-$478FFF (4096 bytes)
   incbin "!baserom":$239000..$23B000    ; $479000-$47AFFF (8192 bytes)
 GFX_47B000:

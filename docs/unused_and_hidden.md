@@ -38,6 +38,24 @@ identical SRAM read suggests a leftover or debug variant of the checksum routine
 Still to do: name `$92B4` and the RAM at `$062D–$0630`, and check whether EUR keeps the same
 fragment.
 
+## Oddities
+
+### SMB2 animation DMA reads past the end of bank `$1A`
+
+The DMA at `$13:8C9D` (Super Mario Bros. 2 module) copies `$800` bytes to VRAM `$2000`.
+Its source is `$1A:xxxx`, where `xxxx` comes from the 8-entry table `PTRS_138BED`
+(`$D000`, `$D600`, `$DC00`, `$E200`, `$E800`, `$EE00`, `$F400`, `$FA00`), selected by
+`$021A & 7` at `$13:8C30`. That makes eight overlapping `$800`-byte windows, `$600` apart.
+
+The last window starts at `$1A:FA00`, so only `$600` bytes of it are in the bank. The
+SNES DMA source address wraps within its bank: the bank byte never changes during a
+transfer. The remaining `$200` bytes are therefore read from `$1A:0000–$01FF`, which in
+banks `$00–$3F` is the low-RAM mirror. That frame's last 512 bytes of VRAM receive
+whatever is in RAM `$0000–$01FF` at the time.
+
+Not yet checked in an emulator: whether that VRAM area is ever shown on screen (if not, the
+overrun is harmless).
+
 ## Region differences
 
 See [generated/region_diff.md](generated/region_diff.md). 39 of 80 banks are identical between

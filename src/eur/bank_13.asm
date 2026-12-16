@@ -128,24 +128,30 @@ CODE_138062:
   JSR SMB2_DMAToVRAM_A                  ; $138124
   SEP.b #$20                            ; $138127
   RTL                                   ; $138129
-DATA_13812A:
-; data, 200 bytes (extent guessed); from read at $1385FE
-  incbin "!baserom":$09812A..$0981F2    ; $13812A-$1381F1 (200 bytes)
-DATA_1381F2:
-; data, 200 bytes (extent guessed); from read at $138609
-  incbin "!baserom":$0981F2..$0982BA    ; $1381F2-$1382B9 (200 bytes)
-DATA_1382BA:
-; data, 200 bytes (extent guessed); from read at $138614
-  incbin "!baserom":$0982BA..$098382    ; $1382BA-$138381 (200 bytes)
-DATA_138382:
-; data, 200 bytes (extent guessed); from read at $13861F
-  incbin "!baserom":$098382..$09844A    ; $138382-$138449 (200 bytes)
-DATA_13844A:
-; data, 200 bytes (extent guessed); from read at $138626
-  incbin "!baserom":$09844A..$098512    ; $13844A-$138511 (200 bytes)
-DATA_138512:
-; data, 200 bytes (extent guessed); from read at $13862D
-  incbin "!baserom":$098512..$0985DA    ; $138512-$1385D9 (200 bytes)
+PTRS_13812A:
+; ptrtable, 6 bytes (exact); from call at $13866C, read at $1385FE
+  incbin "!baserom":$09812A..$098130    ; $13812A-$13812F (6 bytes)
+  incbin "!baserom":$098130..$0981F2    ; $138130-$1381F1 (194 bytes)
+PTRS_1381F2:
+; ptrtable, 6 bytes (exact); from call at $138681, read at $138609
+  incbin "!baserom":$0981F2..$0981F8    ; $1381F2-$1381F7 (6 bytes)
+  incbin "!baserom":$0981F8..$0982BA    ; $1381F8-$1382B9 (194 bytes)
+PTRS_1382BA:
+; ptrtable, 6 bytes (exact); from call at $138696, read at $138614
+  incbin "!baserom":$0982BA..$0982C0    ; $1382BA-$1382BF (6 bytes)
+  incbin "!baserom":$0982C0..$098382    ; $1382C0-$138381 (194 bytes)
+PTRS_138382:
+; ptrtable, 6 bytes (exact); from call at $13866C, read at $13861F
+  incbin "!baserom":$098382..$098388    ; $138382-$138387 (6 bytes)
+  incbin "!baserom":$098388..$09844A    ; $138388-$138449 (194 bytes)
+PTRS_13844A:
+; ptrtable, 6 bytes (exact); from call at $138681, read at $138626
+  incbin "!baserom":$09844A..$098450    ; $13844A-$13844F (6 bytes)
+  incbin "!baserom":$098450..$098512    ; $138450-$138511 (194 bytes)
+PTRS_138512:
+; ptrtable, 6 bytes (exact); from call at $138696, read at $13862D
+  incbin "!baserom":$098512..$098518    ; $138512-$138517 (6 bytes)
+  incbin "!baserom":$098518..$0985DA    ; $138518-$1385D9 (194 bytes)
 
 CODE_1385DA:
   LDA.w $0770                           ; $1385DA
@@ -166,23 +172,23 @@ CODE_1385E6:
   CLC                                   ; $1385FA
   ADC.b $00                             ; $1385FB
   TAX                                   ; $1385FD
-  LDA.l DATA_13812A,x                   ; $1385FE
+  LDA.l PTRS_13812A,x                   ; $1385FE
   AND.w #$00FF                          ; $138602
   XBA                                   ; $138605
   STA.w $02CB                           ; $138606
-  LDA.l DATA_1381F2,x                   ; $138609
+  LDA.l PTRS_1381F2,x                   ; $138609
   AND.w #$00FF                          ; $13860D
   XBA                                   ; $138610
   STA.w $02CD                           ; $138611
-  LDA.l DATA_1382BA,x                   ; $138614
+  LDA.l PTRS_1382BA,x                   ; $138614
   AND.w #$00FF                          ; $138618
   XBA                                   ; $13861B
   STA.w $02CF                           ; $13861C
-  LDA.l DATA_138382,x                   ; $13861F
+  LDA.l PTRS_138382,x                   ; $13861F
   STA.w $02D1                           ; $138623
-  LDA.l DATA_13844A,x                   ; $138626
+  LDA.l PTRS_13844A,x                   ; $138626
   STA.w $02D3                           ; $13862A
-  LDA.l DATA_138512,x                   ; $13862D
+  LDA.l PTRS_138512,x                   ; $13862D
   STA.w $02D5                           ; $138631
   SEP.b #$10                            ; $138634
   LDX.w $0635                           ; $138636

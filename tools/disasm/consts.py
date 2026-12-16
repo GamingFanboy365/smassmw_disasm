@@ -170,6 +170,16 @@ class ConstState:
             elif mode == DPX:
                 self.dp = {}
             return
+        if mn == "AND" and mode == IMM_M:
+            # Masking keeps (mask $FF) or clears (mask $00) whole bytes;
+            # common as AND #$00FF after a 16-bit load of a byte table.
+            masks = [v & 0xFF] if m8 else [v & 0xFF, v >> 8]
+            for i, mk in enumerate(masks):
+                if mk == 0:
+                    self.a[i] = 0
+                elif mk != 0xFF:
+                    self.a[i] = self.a[i] & mk if isinstance(self.a[i], int) else None
+            return
         if mn == "TCD":
             a0, a1 = self.a
             self.d = (a1 << 8 | a0) if isinstance(a0, int) and isinstance(a1, int) else None

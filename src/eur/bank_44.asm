@@ -9,7 +9,21 @@
 
 org $448000
 
-  incbin "!baserom":$220000..$222800    ; $448000-$44A7FF (10240 bytes)
+GFX_448000:
+; gfx, 2048 bytes (exact); from call at $20AEA3
+  incbin "!baserom":$220000..$220800    ; $448000-$4487FF (2048 bytes)
+GFX_448800:
+; gfx, 2048 bytes (exact); from call at $20AEA3
+  incbin "!baserom":$220800..$221000    ; $448800-$448FFF (2048 bytes)
+GFX_449000:
+; gfx, 2048 bytes (exact); from call at $20AEA3
+  incbin "!baserom":$221000..$221800    ; $449000-$4497FF (2048 bytes)
+GFX_449800:
+; gfx, 2048 bytes (exact); from call at $20AEA3
+  incbin "!baserom":$221800..$222000    ; $449800-$449FFF (2048 bytes)
+GFX_44A000:
+; gfx, 2048 bytes (exact); from call at $20AE1C
+  incbin "!baserom":$222000..$222800    ; $44A000-$44A7FF (2048 bytes)
 GFX_44A800:
 ; gfx, 6144 bytes (exact); from DMA at $25F0D7
   incbin "!baserom":$222800..$224000    ; $44A800-$44BFFF (6144 bytes)
@@ -22,4 +36,18 @@ GFX_44C800:
 GFX_44D000:
 ; gfx, 2048 bytes (exact); from DMA at $25F0E4
   incbin "!baserom":$225000..$225800    ; $44D000-$44D7FF (2048 bytes)
-  incbin "!baserom":$225800..$228000    ; $44D800-$44FFFF (10240 bytes)
+GFX_44D800:
+; gfx, 2048 bytes (exact); from call at $20AE60
+  incbin "!baserom":$225800..$226000    ; $44D800-$44DFFF (2048 bytes)
+GFX_44E000:
+; gfx, 2048 bytes (exact); from call at $20AE1C, call at $20AEC5
+  incbin "!baserom":$226000..$226800    ; $44E000-$44E7FF (2048 bytes)
+GFX_44E800:
+; gfx, 2048 bytes (exact); from call at $20AE60
+  incbin "!baserom":$226800..$227000    ; $44E800-$44EFFF (2048 bytes)
+GFX_44F000:
+; gfx, 2048 bytes (exact); from call at $20AEA3
+  incbin "!baserom":$227000..$227800    ; $44F000-$44F7FF (2048 bytes)
+GFX_44F800:
+; gfx, 2048 bytes (exact); from call at $20AE3E, call at $20AE60, call at $20AEA3
+  incbin "!baserom":$227800..$228000    ; $44F800-$44FFFF (2048 bytes)

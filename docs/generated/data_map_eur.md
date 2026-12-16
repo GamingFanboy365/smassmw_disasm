@@ -58,6 +58,12 @@ Only regions whose start **and** size are known from the code are listed;
 | `$138046` | `$13804C` | 7 | ptrtable | call at $1380F6, read at $1380E7 |
 | `$13804D` | `$13805A` | 14 | ptrtable | call at $138124, read at $13810E |
 | `$13805B` | `$138061` | 7 | ptrtable | call at $138124, read at $138115 |
+| `$13812A` | `$13812F` | 6 | ptrtable | call at $13866C, read at $1385FE |
+| `$1381F2` | `$1381F7` | 6 | ptrtable | call at $138681, read at $138609 |
+| `$1382BA` | `$1382BF` | 6 | ptrtable | call at $138696, read at $138614 |
+| `$138382` | `$138387` | 6 | ptrtable | call at $13866C, read at $13861F |
+| `$13844A` | `$13844F` | 6 | ptrtable | call at $138681, read at $138626 |
+| `$138512` | `$138517` | 6 | ptrtable | call at $138696, read at $13862D |
 | `$138739` | `$13873C` | 4 | ptrtable | call at $13875F, read at $13874D |
 | `$1389C0` | `$1389DF` | 32 | ptrtable | call at $138A37, read at $138A28 |
 | `$1389E0` | `$1389EF` | 16 | ptrtable | call at $138A37, read at $138A1F |
@@ -130,6 +136,9 @@ Only regions whose start **and** size are known from the code are listed;
 | `$1B8000` | `$1BB7FF` | 14336 | gfx | call at $138930, contains $1BB000 (gfx), contains $1BB200 (gfx), contains $1BB400 (gfx) ... |
 | `$1BB800` | `$1BBFFF` | 2048 | gfx | call at $138A8C |
 | `$1BC000` | `$1BC7FF` | 2048 | gfx | call at $138657 |
+| `$1BC800` | `$1BCFFF` | 2048 | gfx | call at $13866C |
+| `$1BD000` | `$1BD7FF` | 2048 | gfx | call at $138681 |
+| `$1BD800` | `$1BDFFF` | 2048 | gfx | call at $138696 |
 | `$1CF000` | `$1CF1FF` | 512 | gfx | call at $138A37 |
 | `$1CF200` | `$1CF3FF` | 512 | gfx | call at $138A37 |
 | `$1CF400` | `$1CF5FF` | 512 | gfx | call at $138A37 |
@@ -150,10 +159,33 @@ Only regions whose start **and** size are known from the code are listed;
 | `$1EE800` | `$1EEFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF24F |
 | `$1F8000` | `$1FB768` | 14185 | spc | call at $008B63 |
 | `$1FC000` | `$1FECD5` | 11478 | spc | call at $008B73 |
+| `$20A5A1` | `$20A600` | 96 | ptrtable | call at $20ACA7, read at $20AC98 |
+| `$20A601` | `$20A630` | 48 | ptrtable | call at $20ACA7, read at $20AC8B |
 | `$20A631` | `$20A690` | 96 | ptrtable | call at $20ACEF, read at $20ACDA |
 | `$20A691` | `$20A6C0` | 48 | ptrtable | call at $20ACEF, read at $20ACE1 |
+| `$20A6C1` | `$20A720` | 96 | ptrtable | call at $20AD11, read at $20AD02 |
+| `$20A721` | `$20A750` | 48 | ptrtable | call at $20AD11, read at $20ACF5 |
+| `$20A7E9` | `$20A848` | 96 | ptrtable | call at $20AD87, read at $20AD78 |
+| `$20A849` | `$20A878` | 48 | ptrtable | call at $20AD87, read at $20AD6B |
+| `$20A879` | `$20A8D8` | 96 | ptrtable | call at $20ADA9, read at $20AD9A |
+| `$20A8D9` | `$20A908` | 48 | ptrtable | call at $20ADA9, read at $20AD8D |
+| `$20A909` | `$20A968` | 96 | ptrtable | call at $20ADFA, read at $20ADEB |
+| `$20A969` | `$20A998` | 48 | ptrtable | call at $20ADFA, read at $20ADDE |
+| `$20A999` | `$20A9F8` | 96 | ptrtable | call at $20AE1C, read at $20AE0D |
+| `$20A9F9` | `$20AA28` | 48 | ptrtable | call at $20AE1C, read at $20AE00 |
+| `$20AA29` | `$20AA88` | 96 | ptrtable | call at $20AE3E, read at $20AE2F |
+| `$20AA89` | `$20AAB8` | 48 | ptrtable | call at $20AE3E, read at $20AE22 |
+| `$20AAB9` | `$20AB18` | 96 | ptrtable | call at $20AE60, read at $20AE51 |
+| `$20AB19` | `$20AB48` | 48 | ptrtable | call at $20AE60, read at $20AE44 |
+| `$20AB49` | `$20ABA8` | 96 | ptrtable | call at $20AEA3, read at $20AE94 |
+| `$20ABA9` | `$20ABD8` | 48 | ptrtable | call at $20AEA3, read at $20AE87 |
+| `$20ABD9` | `$20AC38` | 96 | ptrtable | call at $20AEC5, read at $20AEB6 |
+| `$20AC39` | `$20AC68` | 48 | ptrtable | call at $20AEC5, read at $20AEA9 |
+| `$20AC69` | `$20AC70` | 8 | ptrtable | call at $20AEA3, read at $20AE71 |
+| `$20AC71` | `$20AC80` | 16 | ptrtable | call at $20AEA3, read at $20AE7E |
 | `$20CF7D` | `$20CFA4` | 40 | ptrtable | call at $20D026, read at $20D007 |
 | `$20CFA5` | `$20CFCC` | 40 | ptrtable | call at $20D026, read at $20D00D |
+| `$2DA000` | `$2DA7FF` | 2048 | gfx | call at $20AD11 |
 | `$2DB800` | `$2DBFFF` | 2048 | gfx | call at $20D026 |
 | `$2DC000` | `$2DC7FF` | 2048 | gfx | call at $20D026 |
 | `$2DC800` | `$2DCFFF` | 2048 | gfx | call at $20D026 |
@@ -178,13 +210,15 @@ Only regions whose start **and** size are known from the code are listed;
 | `$38C000` | `$38FFFF` | 16384 | gfx | DMA at $2083F8, DMA at $20923E |
 | `$398000` | `$39BFFF` | 16384 | gfx | DMA at $209040, call at $20A59B |
 | `$39C000` | `$39CFFF` | 4096 | gfx | DMA at $2083A9, DMA at $2091E3 |
-| `$3A8000` | `$3A8FFF` | 4096 | gfx | call at $20AF98 |
-| `$3A9000` | `$3A97FF` | 2048 | gfx | call at $20D026 |
-| `$3A9800` | `$3A9FFF` | 2048 | gfx | call at $20D026 |
-| `$3AA800` | `$3AAFFF` | 2048 | gfx | call at $20D026 |
-| `$3AB000` | `$3ADFFF` | 12288 | gfx | DMA at $20CC3B, DMA at $20CC51, call at $20A4FB, call at $20A50F ... |
+| `$3A8000` | `$3A8FFF` | 4096 | gfx | call at $20AD87, call at $20ADA9, call at $20AF98 |
+| `$3A9000` | `$3A97FF` | 2048 | gfx | call at $20D026, call at $20AD11 |
+| `$3A9800` | `$3A9FFF` | 2048 | gfx | call at $20D026, call at $20AD11 |
+| `$3AA000` | `$3AA7FF` | 2048 | gfx | call at $20AD11 |
+| `$3AA800` | `$3AAFFF` | 2048 | gfx | call at $20D026, call at $20AD11, call at $20ADA9 |
+| `$3AB000` | `$3AD7FF` | 10240 | gfx | DMA at $20CC3B, DMA at $20CC51, call at $20A4FB, call at $20A50F ... |
+| `$3AD800` | `$3ADFFF` | 2048 | gfx | call at $20AD11 |
 | `$3AE000` | `$3AE7FF` | 2048 | gfx | call at $20D026 |
-| `$3AE800` | `$3AEFFF` | 2048 | gfx | call at $20D026 |
+| `$3AE800` | `$3AEFFF` | 2048 | gfx | call at $20D026, call at $20AD11, call at $20AD87 |
 | `$3B8000` | `$3BFFFF` | 32768 | bin | call at $008ABB, contains $3BA251 (spc) |
 | `$3DA000` | `$3DBFFF` | 8192 | gfx | DMA at $25F11D, call at $20AFEA |
 | `$3DE000` | `$3DEFFF` | 4096 | gfx | DMA at $20CC81 |
@@ -194,43 +228,90 @@ Only regions whose start **and** size are known from the code are listed;
 | `$3FB800` | `$3FBFFF` | 2048 | gfx | call at $20AED9 |
 | `$3FE000` | `$3FEFFF` | 4096 | gfx | call at $20AFD6 |
 | `$3FF000` | `$3FFFFF` | 4096 | gfx | call at $20ACEF |
-| `$408000` | `$408FFF` | 4096 | gfx | call at $20ACEF |
-| `$40A000` | `$40A7FF` | 2048 | gfx | call at $20A54B |
-| `$40B800` | `$40BFFF` | 2048 | gfx | DMA at $25F106 |
-| `$40C000` | `$40C7FF` | 2048 | gfx | call at $20D026 |
+| `$408000` | `$4087FF` | 2048 | gfx | call at $20ACA7, call at $20ACEF, call at $20AD11, call at $20AD87 ... |
+| `$408800` | `$408FFF` | 2048 | gfx | call at $20AE1C |
+| `$409000` | `$4097FF` | 2048 | gfx | call at $20AE1C |
+| `$409800` | `$409FFF` | 2048 | gfx | call at $20AE1C |
+| `$40A000` | `$40A7FF` | 2048 | gfx | call at $20A54B, call at $20ADFA |
+| `$40A800` | `$40AFFF` | 2048 | gfx | call at $20ADFA, call at $20AE1C, call at $20AEC5 |
+| `$40B000` | `$40B7FF` | 2048 | gfx | call at $20AE1C |
+| `$40B800` | `$40BFFF` | 2048 | gfx | DMA at $25F106, call at $20AE3E, call at $20AE60, call at $20AEA3 |
+| `$40C000` | `$40C7FF` | 2048 | gfx | call at $20D026, call at $20ACA7 |
 | `$40C800` | `$40CFFF` | 2048 | gfx | call at $20D026 |
-| `$418000` | `$4187FF` | 2048 | gfx | call at $20D026 |
+| `$40D000` | `$40D7FF` | 2048 | gfx | call at $20AE1C |
+| `$40D800` | `$40DFFF` | 2048 | gfx | call at $20AE1C, call at $20AE60 |
+| `$40E000` | `$40EFFF` | 4096 | gfx | call at $20ACA7 |
+| `$40F000` | `$40F7FF` | 2048 | gfx | call at $20AE1C |
+| `$418000` | `$4187FF` | 2048 | gfx | call at $20D026, call at $20ACA7 |
 | `$418800` | `$418FFF` | 2048 | gfx | call at $20D026 |
+| `$419000` | `$4197FF` | 2048 | gfx | call at $20AE1C |
+| `$419800` | `$419FFF` | 2048 | gfx | call at $20AE3E |
 | `$41A000` | `$41AFFF` | 4096 | bin | DMA at $209213 |
-| `$41B000` | `$41DFFF` | 12288 | gfx | DMA at $2083C0, DMA at $2091FD, contains $41C000 (gfx), contains $41C800 (gfx) |
+| `$41B000` | `$41D7FF` | 10240 | gfx | DMA at $2083C0, DMA at $2091FD, contains $41C000 (gfx), contains $41C800 (gfx) ... |
+| `$41D800` | `$41DFFF` | 2048 | gfx | call at $20AE60 |
+| `$41E000` | `$41EFFF` | 4096 | gfx | call at $20ACA7 |
+| `$41F000` | `$41F7FF` | 2048 | gfx | call at $20AD11 |
 | `$428000` | `$4287FF` | 2048 | gfx | call at $20ACC4 |
 | `$428800` | `$428FFF` | 2048 | gfx | DMA at $209040, DMA at $20904B |
 | `$429000` | `$429FFF` | 4096 | gfx | DMA at $20C679 |
+| `$42A000` | `$42AFFF` | 4096 | gfx | call at $20ACA7 |
 | `$42B800` | `$42BFFF` | 2048 | gfx | call at $20ADBD, call at $20CDB7 |
-| `$42C000` | `$42CFFF` | 4096 | gfx | call at $20AF7F |
-| `$42D400` | `$42DFFF` | 3072 | gfx | call at $20AFBD |
-| `$42F000` | `$42FFFF` | 4096 | gfx | call at $20ACEF |
-| `$438000` | `$4387FF` | 2048 | gfx | call at $20D026 |
+| `$42C000` | `$42CFFF` | 4096 | gfx | call at $20ACA7, call at $20AF7F |
+| `$42D000` | `$42D3FF` | 1024 | gfx | call at $20AE1C |
+| `$42D400` | `$42D7FF` | 1024 | gfx | call at $20AFBD |
+| `$42D800` | `$42DFFF` | 2048 | gfx | call at $20AE1C, call at $20AE3E, call at $20AE60, call at $20AEA3 |
+| `$42E000` | `$42EFFF` | 4096 | gfx | call at $20ACA7, call at $20ADFA |
+| `$42F000` | `$42F7FF` | 2048 | gfx | call at $20ACEF, call at $20AD11 |
+| `$42F800` | `$42FFFF` | 2048 | gfx | call at $20AD87 |
+| `$438000` | `$4387FF` | 2048 | gfx | call at $20D026, call at $20ACA7 |
 | `$438800` | `$438FFF` | 2048 | gfx | call at $20D026 |
+| `$439000` | `$4397FF` | 2048 | gfx | call at $20AD87, call at $20AE1C |
+| `$439800` | `$439FFF` | 2048 | gfx | call at $20AEA3 |
+| `$43A000` | `$43AFFF` | 4096 | gfx | call at $20ACA7 |
 | `$43B000` | `$43BFFF` | 4096 | gfx | DMA at $209036, DMA at $209040 |
-| `$43C000` | `$43C7FF` | 2048 | gfx | call at $20D026 |
+| `$43C000` | `$43C7FF` | 2048 | gfx | call at $20D026, call at $20ACA7, call at $20AE1C, call at $20AE60 ... |
 | `$43C800` | `$43CFFF` | 2048 | gfx | call at $20D026 |
-| `$43F000` | `$43FFFF` | 4096 | gfx | call at $20ACEF |
+| `$43D000` | `$43D7FF` | 2048 | gfx | call at $20AD87 |
+| `$43E000` | `$43E7FF` | 2048 | gfx | call at $20ADFA |
+| `$43E800` | `$43EFFF` | 2048 | gfx | call at $20AE1C |
+| `$43F000` | `$43F7FF` | 2048 | gfx | call at $20ACEF, call at $20AD11, call at $20AE60 |
+| `$43F800` | `$43FFFF` | 2048 | gfx | call at $20AD87 |
+| `$448000` | `$4487FF` | 2048 | gfx | call at $20AEA3 |
+| `$448800` | `$448FFF` | 2048 | gfx | call at $20AEA3 |
+| `$449000` | `$4497FF` | 2048 | gfx | call at $20AEA3 |
+| `$449800` | `$449FFF` | 2048 | gfx | call at $20AEA3 |
+| `$44A000` | `$44A7FF` | 2048 | gfx | call at $20AE1C |
 | `$44A800` | `$44BFFF` | 6144 | gfx | DMA at $25F0D7 |
 | `$44C000` | `$44C7FF` | 2048 | gfx | call at $20D026 |
 | `$44C800` | `$44CFFF` | 2048 | gfx | call at $20D026 |
 | `$44D000` | `$44D7FF` | 2048 | gfx | DMA at $25F0E4 |
+| `$44D800` | `$44DFFF` | 2048 | gfx | call at $20AE60 |
+| `$44E000` | `$44E7FF` | 2048 | gfx | call at $20AE1C, call at $20AEC5 |
+| `$44E800` | `$44EFFF` | 2048 | gfx | call at $20AE60 |
+| `$44F000` | `$44F7FF` | 2048 | gfx | call at $20AEA3 |
+| `$44F800` | `$44FFFF` | 2048 | gfx | call at $20AE3E, call at $20AE60, call at $20AEA3 |
+| `$458000` | `$4587FF` | 2048 | gfx | call at $20AE60 |
+| `$458800` | `$458FFF` | 2048 | gfx | call at $20AEA3 |
+| `$459000` | `$4597FF` | 2048 | gfx | call at $20AEC5 |
+| `$459800` | `$459FFF` | 2048 | gfx | call at $20AE3E |
+| `$45A000` | `$45A7FF` | 2048 | gfx | call at $20ADFA, call at $20AE3E, call at $20AE60, call at $20AEA3 |
+| `$45A800` | `$45AFFF` | 2048 | gfx | call at $20AE3E, call at $20AE60, call at $20AEA3 |
 | `$45B000` | `$45BFFF` | 4096 | gfx | call at $20A523 |
-| `$45C000` | `$45C7FF` | 2048 | gfx | call at $20D026 |
+| `$45C000` | `$45C7FF` | 2048 | gfx | call at $20D026, call at $20ACA7 |
 | `$45C800` | `$45CFFF` | 2048 | gfx | call at $20D026 |
-| `$45E000` | `$45EFFF` | 4096 | gfx | DMA at $25F0F5, DMA at $20C657 |
-| `$45F000` | `$45F7FF` | 2048 | gfx | call at $20ACEF |
-| `$45F800` | `$45FFFF` | 2048 | gfx | call at $20A573 |
-| `$468000` | `$468FFF` | 4096 | gfx | call at $20D026, call at $20ACEF |
-| `$46D000` | `$46DFFF` | 4096 | gfx | call at $20ACEF |
-| `$46F000` | `$46F7FF` | 2048 | gfx | call at $20D026 |
+| `$45D000` | `$45D7FF` | 2048 | gfx | call at $20AE1C |
+| `$45E000` | `$45EFFF` | 4096 | gfx | DMA at $25F0F5, DMA at $20C657, call at $20ACA7, call at $20ADFA ... |
+| `$45F000` | `$45F7FF` | 2048 | gfx | call at $20ACEF, call at $20AD11 |
+| `$45F800` | `$45FFFF` | 2048 | gfx | call at $20A573, call at $20AD87 |
+| `$468000` | `$468FFF` | 4096 | gfx | call at $20D026, call at $20ACEF, call at $20AD11, call at $20AD87 ... |
+| `$46A000` | `$46A7FF` | 2048 | gfx | call at $20AE60, call at $20AEA3 |
+| `$46C000` | `$46CFFF` | 4096 | gfx | call at $20ACA7, call at $20ADFA, call at $20AE3E, call at $20AE60 ... |
+| `$46D000` | `$46D7FF` | 2048 | gfx | call at $20ACEF |
+| `$46D800` | `$46DFFF` | 2048 | gfx | call at $20AD87 |
+| `$46E000` | `$46EFFF` | 4096 | gfx | call at $20ACA7, call at $20ADFA, call at $20AE1C, call at $20AE3E ... |
+| `$46F000` | `$46F7FF` | 2048 | gfx | call at $20D026, call at $20ACA7, call at $20AEA3 |
 | `$46F800` | `$46FFFF` | 2048 | gfx | call at $20D026 |
-| `$478000` | `$478FFF` | 4096 | gfx | call at $20ACEF |
+| `$478000` | `$478FFF` | 4096 | gfx | call at $20ACEF, call at $20AD87 |
 | `$47B000` | `$47BFFF` | 4096 | gfx | DMA at $20CC3B |
 | `$47C000` | `$47DFFF` | 8192 | gfx | call at $20A4EA, contains $47C800 (gfx) |
 | `$47E000` | `$47EFFF` | 4096 | gfx | DMA at $20CC37, DMA at $20CC3B, call at $20CDCB |

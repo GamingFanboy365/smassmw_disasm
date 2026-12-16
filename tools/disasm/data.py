@@ -74,7 +74,7 @@ class DataFinder:
         if length is not None:
             end = min(pc + length, (pc // BANK + 1) * BANK)
             if end - pc != length:
-                self.issues.append((pc, f"{kind} region from {origin} would cross a bank; clipped"))
+                self.issues.append((pc, f"{kind} region from {origin} runs past the end of the bank; DMA wraps to $0000 of the same bank (low RAM mirror in banks $00-$3F), so the ROM part is clipped here"))
             length = end - pc
             if any(b in self.busy for b in range(pc, end)):
                 self.issues.append((pc, f"{kind} region from {origin} overlaps code; dropped"))

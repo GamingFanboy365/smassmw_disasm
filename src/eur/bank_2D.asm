@@ -9,7 +9,11 @@
 
 org $2D8000
 
-  incbin "!baserom":$168000..$16B800    ; $2D8000-$2DB7FF (14336 bytes)
+  incbin "!baserom":$168000..$16A000    ; $2D8000-$2D9FFF (8192 bytes)
+GFX_2DA000:
+; gfx, 2048 bytes (exact); from call at $20AD11
+  incbin "!baserom":$16A000..$16A800    ; $2DA000-$2DA7FF (2048 bytes)
+  incbin "!baserom":$16A800..$16B800    ; $2DA800-$2DB7FF (4096 bytes)
 GFX_2DB800:
 ; gfx, 2048 bytes (exact); from call at $20D026
   incbin "!baserom":$16B800..$16C000    ; $2DB800-$2DBFFF (2048 bytes)

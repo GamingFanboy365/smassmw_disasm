@@ -4306,11 +4306,11 @@ CODE_20A58D:
   STA.b $0B                             ; $20A599
   JSR SMB3_DMAToVRAM_6000               ; $20A59B
   BRL CODE_20AEDC                       ; $20A59E
-DATA_20A5A1:
-; data, 96 bytes (extent guessed); from read at $20AC98
+PTRS_20A5A1:
+; ptrtable, 96 bytes (exact); from call at $20ACA7, read at $20AC98
   incbin "!baserom":$1025A1..$102601    ; $20A5A1-$20A600 (96 bytes)
-DATA_20A601:
-; data, 48 bytes (extent guessed); from read at $20AC8B
+PTRS_20A601:
+; ptrtable, 48 bytes (exact); from call at $20ACA7, read at $20AC8B
   incbin "!baserom":$102601..$102631    ; $20A601-$20A630 (48 bytes)
 PTRS_20A631:
 ; ptrtable, 96 bytes (exact); from call at $20ACEF, read at $20ACDA
@@ -4318,11 +4318,11 @@ PTRS_20A631:
 PTRS_20A691:
 ; ptrtable, 48 bytes (exact); from call at $20ACEF, read at $20ACE1
   incbin "!baserom":$102691..$1026C1    ; $20A691-$20A6C0 (48 bytes)
-DATA_20A6C1:
-; data, 96 bytes (extent guessed); from read at $20AD02
+PTRS_20A6C1:
+; ptrtable, 96 bytes (exact); from call at $20AD11, read at $20AD02
   incbin "!baserom":$1026C1..$102721    ; $20A6C1-$20A720 (96 bytes)
-DATA_20A721:
-; data, 48 bytes (extent guessed); from read at $20ACF5
+PTRS_20A721:
+; ptrtable, 48 bytes (exact); from call at $20AD11, read at $20ACF5
   incbin "!baserom":$102721..$102751    ; $20A721-$20A750 (48 bytes)
 DATA_20A751:
 ; data, 76 bytes (extent guessed); from read at $20AD1E
@@ -4330,59 +4330,59 @@ DATA_20A751:
 DATA_20A79D:
 ; data, 76 bytes (extent guessed); from read at $20AD48
   incbin "!baserom":$10279D..$1027E9    ; $20A79D-$20A7E8 (76 bytes)
-DATA_20A7E9:
-; data, 96 bytes (extent guessed); from read at $20AD78
+PTRS_20A7E9:
+; ptrtable, 96 bytes (exact); from call at $20AD87, read at $20AD78
   incbin "!baserom":$1027E9..$102849    ; $20A7E9-$20A848 (96 bytes)
-DATA_20A849:
-; data, 48 bytes (extent guessed); from read at $20AD6B
+PTRS_20A849:
+; ptrtable, 48 bytes (exact); from call at $20AD87, read at $20AD6B
   incbin "!baserom":$102849..$102879    ; $20A849-$20A878 (48 bytes)
-DATA_20A879:
-; data, 96 bytes (extent guessed); from read at $20AD9A
+PTRS_20A879:
+; ptrtable, 96 bytes (exact); from call at $20ADA9, read at $20AD9A
   incbin "!baserom":$102879..$1028D9    ; $20A879-$20A8D8 (96 bytes)
-DATA_20A8D9:
-; data, 48 bytes (extent guessed); from read at $20AD8D
+PTRS_20A8D9:
+; ptrtable, 48 bytes (exact); from call at $20ADA9, read at $20AD8D
   incbin "!baserom":$1028D9..$102909    ; $20A8D9-$20A908 (48 bytes)
-DATA_20A909:
-; data, 96 bytes (extent guessed); from read at $20ADEB
+PTRS_20A909:
+; ptrtable, 96 bytes (exact); from call at $20ADFA, read at $20ADEB
   incbin "!baserom":$102909..$102969    ; $20A909-$20A968 (96 bytes)
-DATA_20A969:
-; data, 48 bytes (extent guessed); from read at $20ADDE
+PTRS_20A969:
+; ptrtable, 48 bytes (exact); from call at $20ADFA, read at $20ADDE
   incbin "!baserom":$102969..$102999    ; $20A969-$20A998 (48 bytes)
-DATA_20A999:
-; data, 96 bytes (extent guessed); from read at $20AE0D
+PTRS_20A999:
+; ptrtable, 96 bytes (exact); from call at $20AE1C, read at $20AE0D
   incbin "!baserom":$102999..$1029F9    ; $20A999-$20A9F8 (96 bytes)
-DATA_20A9F9:
-; data, 48 bytes (extent guessed); from read at $20AE00
+PTRS_20A9F9:
+; ptrtable, 48 bytes (exact); from call at $20AE1C, read at $20AE00
   incbin "!baserom":$1029F9..$102A29    ; $20A9F9-$20AA28 (48 bytes)
-DATA_20AA29:
-; data, 96 bytes (extent guessed); from read at $20AE2F
+PTRS_20AA29:
+; ptrtable, 96 bytes (exact); from call at $20AE3E, read at $20AE2F
   incbin "!baserom":$102A29..$102A89    ; $20AA29-$20AA88 (96 bytes)
-DATA_20AA89:
-; data, 48 bytes (extent guessed); from read at $20AE22
+PTRS_20AA89:
+; ptrtable, 48 bytes (exact); from call at $20AE3E, read at $20AE22
   incbin "!baserom":$102A89..$102AB9    ; $20AA89-$20AAB8 (48 bytes)
-DATA_20AAB9:
-; data, 96 bytes (extent guessed); from read at $20AE51
+PTRS_20AAB9:
+; ptrtable, 96 bytes (exact); from call at $20AE60, read at $20AE51
   incbin "!baserom":$102AB9..$102B19    ; $20AAB9-$20AB18 (96 bytes)
-DATA_20AB19:
-; data, 48 bytes (extent guessed); from read at $20AE44
+PTRS_20AB19:
+; ptrtable, 48 bytes (exact); from call at $20AE60, read at $20AE44
   incbin "!baserom":$102B19..$102B49    ; $20AB19-$20AB48 (48 bytes)
-DATA_20AB49:
-; data, 96 bytes (extent guessed); from read at $20AE94
+PTRS_20AB49:
+; ptrtable, 96 bytes (exact); from call at $20AEA3, read at $20AE94
   incbin "!baserom":$102B49..$102BA9    ; $20AB49-$20ABA8 (96 bytes)
-DATA_20ABA9:
-; data, 48 bytes (extent guessed); from read at $20AE87
+PTRS_20ABA9:
+; ptrtable, 48 bytes (exact); from call at $20AEA3, read at $20AE87
   incbin "!baserom":$102BA9..$102BD9    ; $20ABA9-$20ABD8 (48 bytes)
-DATA_20ABD9:
-; data, 96 bytes (extent guessed); from read at $20AEB6
+PTRS_20ABD9:
+; ptrtable, 96 bytes (exact); from call at $20AEC5, read at $20AEB6
   incbin "!baserom":$102BD9..$102C39    ; $20ABD9-$20AC38 (96 bytes)
-DATA_20AC39:
-; data, 48 bytes (extent guessed); from read at $20AEA9
+PTRS_20AC39:
+; ptrtable, 48 bytes (exact); from call at $20AEC5, read at $20AEA9
   incbin "!baserom":$102C39..$102C69    ; $20AC39-$20AC68 (48 bytes)
-DATA_20AC69:
-; data, 8 bytes (extent guessed); from read at $20AE71
+PTRS_20AC69:
+; ptrtable, 8 bytes (exact); from call at $20AEA3, read at $20AE71
   incbin "!baserom":$102C69..$102C71    ; $20AC69-$20AC70 (8 bytes)
-DATA_20AC71:
-; data, 16 bytes (extent guessed); from read at $20AE7E
+PTRS_20AC71:
+; ptrtable, 16 bytes (exact); from call at $20AEA3, read at $20AE7E
   incbin "!baserom":$102C71..$102C81    ; $20AC71-$20AC80 (16 bytes)
 
 CODE_20AC81:
@@ -4392,14 +4392,14 @@ CODE_20AC81:
   REP.b #$20                            ; $20AC84
   LDY.w $1EBF                           ; $20AC86
   STY.b $00                             ; $20AC89
-  LDA.w DATA_20A601,y                   ; $20AC8B
+  LDA.w PTRS_20A601,y                   ; $20AC8B
   AND.w #$00FF                          ; $20AC8E
   TAX                                   ; $20AC91
   TYA                                   ; $20AC92
   AND.w #$00FF                          ; $20AC93
   ASL                                   ; $20AC96
   TAY                                   ; $20AC97
-  LDA.w DATA_20A5A1,y                   ; $20AC98
+  LDA.w PTRS_20A5A1,y                   ; $20AC98
   STA.b $0D                             ; $20AC9B
   STX.b $0F                             ; $20AC9D
   LDA.w #$1000                          ; $20AC9F
@@ -4440,14 +4440,14 @@ CODE_20ACE7:
   LDA.w #$2800                          ; $20ACEC
   JSR SMB3_DMAToVRAM                    ; $20ACEF
   LDY.w $1EBF                           ; $20ACF2
-  LDA.w DATA_20A721,y                   ; $20ACF5
+  LDA.w PTRS_20A721,y                   ; $20ACF5
   AND.w #$00FF                          ; $20ACF8
   TAX                                   ; $20ACFB
   TYA                                   ; $20ACFC
   AND.w #$00FF                          ; $20ACFD
   ASL                                   ; $20AD00
   TAY                                   ; $20AD01
-  LDA.w DATA_20A6C1,y                   ; $20AD02
+  LDA.w PTRS_20A6C1,y                   ; $20AD02
   STA.b $0D                             ; $20AD05
   STX.b $0F                             ; $20AD07
   LDA.w #$0800                          ; $20AD09
@@ -4491,14 +4491,14 @@ CODE_20AD5D:
   LDA.w #$3800                          ; $20AD62
   JSR SMB3_DMAToVRAM                    ; $20AD65
   LDY.w $1EBF                           ; $20AD68
-  LDA.w DATA_20A849,y                   ; $20AD6B
+  LDA.w PTRS_20A849,y                   ; $20AD6B
   AND.w #$00FF                          ; $20AD6E
   TAX                                   ; $20AD71
   TYA                                   ; $20AD72
   AND.w #$00FF                          ; $20AD73
   ASL                                   ; $20AD76
   TAY                                   ; $20AD77
-  LDA.w DATA_20A7E9,y                   ; $20AD78
+  LDA.w PTRS_20A7E9,y                   ; $20AD78
   STA.b $0D                             ; $20AD7B
   STX.b $0F                             ; $20AD7D
   LDA.w #$0800                          ; $20AD7F
@@ -4506,14 +4506,14 @@ CODE_20AD5D:
   LDA.w #$3C00                          ; $20AD84
   JSR SMB3_DMAToVRAM                    ; $20AD87
   LDY.w $1EBF                           ; $20AD8A
-  LDA.w DATA_20A8D9,y                   ; $20AD8D
+  LDA.w PTRS_20A8D9,y                   ; $20AD8D
   AND.w #$00FF                          ; $20AD90
   TAX                                   ; $20AD93
   TYA                                   ; $20AD94
   AND.w #$00FF                          ; $20AD95
   ASL                                   ; $20AD98
   TAY                                   ; $20AD99
-  LDA.w DATA_20A879,y                   ; $20AD9A
+  LDA.w PTRS_20A879,y                   ; $20AD9A
   STA.b $0D                             ; $20AD9D
   STX.b $0F                             ; $20AD9F
   LDA.w #$0800                          ; $20ADA1
@@ -4541,14 +4541,14 @@ CODE_20ADCA:
   STA.b $0B                             ; $20ADD6
   JSR SMB3_DMAToVRAM_6000               ; $20ADD8
   LDY.w $1EBF                           ; $20ADDB
-  LDA.w DATA_20A969,y                   ; $20ADDE
+  LDA.w PTRS_20A969,y                   ; $20ADDE
   AND.w #$00FF                          ; $20ADE1
   TAX                                   ; $20ADE4
   TYA                                   ; $20ADE5
   AND.w #$00FF                          ; $20ADE6
   ASL                                   ; $20ADE9
   TAY                                   ; $20ADEA
-  LDA.w DATA_20A909,y                   ; $20ADEB
+  LDA.w PTRS_20A909,y                   ; $20ADEB
   STA.b $0D                             ; $20ADEE
   STX.b $0F                             ; $20ADF0
   LDA.w #$0800                          ; $20ADF2
@@ -4556,14 +4556,14 @@ CODE_20ADCA:
   LDA.w #$6400                          ; $20ADF7
   JSR SMB3_DMAToVRAM_2                  ; $20ADFA
   LDY.w $1EBF                           ; $20ADFD
-  LDA.w DATA_20A9F9,y                   ; $20AE00
+  LDA.w PTRS_20A9F9,y                   ; $20AE00
   AND.w #$00FF                          ; $20AE03
   TAX                                   ; $20AE06
   TYA                                   ; $20AE07
   AND.w #$00FF                          ; $20AE08
   ASL                                   ; $20AE0B
   TAY                                   ; $20AE0C
-  LDA.w DATA_20A999,y                   ; $20AE0D
+  LDA.w PTRS_20A999,y                   ; $20AE0D
   STA.b $0D                             ; $20AE10
   STX.b $0F                             ; $20AE12
   LDA.w #$0800                          ; $20AE14
@@ -4571,14 +4571,14 @@ CODE_20ADCA:
   LDA.w #$6800                          ; $20AE19
   JSR SMB3_DMAToVRAM_2                  ; $20AE1C
   LDY.w $1EBF                           ; $20AE1F
-  LDA.w DATA_20AA89,y                   ; $20AE22
+  LDA.w PTRS_20AA89,y                   ; $20AE22
   AND.w #$00FF                          ; $20AE25
   TAX                                   ; $20AE28
   TYA                                   ; $20AE29
   AND.w #$00FF                          ; $20AE2A
   ASL                                   ; $20AE2D
   TAY                                   ; $20AE2E
-  LDA.w DATA_20AA29,y                   ; $20AE2F
+  LDA.w PTRS_20AA29,y                   ; $20AE2F
   STA.b $0D                             ; $20AE32
   STX.b $0F                             ; $20AE34
   LDA.w #$0800                          ; $20AE36
@@ -4586,14 +4586,14 @@ CODE_20ADCA:
   LDA.w #$6C00                          ; $20AE3B
   JSR SMB3_DMAToVRAM_2                  ; $20AE3E
   LDY.w $1EBF                           ; $20AE41
-  LDA.w DATA_20AB19,y                   ; $20AE44
+  LDA.w PTRS_20AB19,y                   ; $20AE44
   AND.w #$00FF                          ; $20AE47
   TAX                                   ; $20AE4A
   TYA                                   ; $20AE4B
   AND.w #$00FF                          ; $20AE4C
   ASL                                   ; $20AE4F
   TAY                                   ; $20AE50
-  LDA.w DATA_20AAB9,y                   ; $20AE51
+  LDA.w PTRS_20AAB9,y                   ; $20AE51
   STA.b $0D                             ; $20AE54
   STX.b $0F                             ; $20AE56
   LDA.w #$0800                          ; $20AE58
@@ -4606,26 +4606,26 @@ CODE_20ADCA:
   LDA.w $0727                           ; $20AE6A
   AND.w #$00FF                          ; $20AE6D
   TAY                                   ; $20AE70
-  LDA.w DATA_20AC69,y                   ; $20AE71
+  LDA.w PTRS_20AC69,y                   ; $20AE71
   AND.w #$00FF                          ; $20AE74
   TAX                                   ; $20AE77
   TYA                                   ; $20AE78
   AND.w #$00FF                          ; $20AE79
   ASL                                   ; $20AE7C
   TAY                                   ; $20AE7D
-  LDA.w DATA_20AC71,y                   ; $20AE7E
+  LDA.w PTRS_20AC71,y                   ; $20AE7E
   STA.b $0D                             ; $20AE81
   STX.b $0F                             ; $20AE83
   BRA CODE_20AE9B                       ; $20AE85
 CODE_20AE87:
-  LDA.w DATA_20ABA9,y                   ; $20AE87
+  LDA.w PTRS_20ABA9,y                   ; $20AE87
   AND.w #$00FF                          ; $20AE8A
   TAX                                   ; $20AE8D
   TYA                                   ; $20AE8E
   AND.w #$00FF                          ; $20AE8F
   ASL                                   ; $20AE92
   TAY                                   ; $20AE93
-  LDA.w DATA_20AB49,y                   ; $20AE94
+  LDA.w PTRS_20AB49,y                   ; $20AE94
   STA.b $0D                             ; $20AE97
   STX.b $0F                             ; $20AE99
 CODE_20AE9B:
@@ -4634,14 +4634,14 @@ CODE_20AE9B:
   LDA.w #$7400                          ; $20AEA0
   JSR SMB3_DMAToVRAM_2                  ; $20AEA3
   LDY.w $1EBF                           ; $20AEA6
-  LDA.w DATA_20AC39,y                   ; $20AEA9
+  LDA.w PTRS_20AC39,y                   ; $20AEA9
   AND.w #$00FF                          ; $20AEAC
   TAX                                   ; $20AEAF
   TYA                                   ; $20AEB0
   AND.w #$00FF                          ; $20AEB1
   ASL                                   ; $20AEB4
   TAY                                   ; $20AEB5
-  LDA.w DATA_20ABD9,y                   ; $20AEB6
+  LDA.w PTRS_20ABD9,y                   ; $20AEB6
   STA.b $0D                             ; $20AEB9
   STX.b $0F                             ; $20AEBB
   LDA.w #$0800                          ; $20AEBD

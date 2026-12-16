@@ -10,16 +10,30 @@
 org $418000
 
 GFX_418000:
-; gfx, 2048 bytes (exact); from call at $20D026
+; gfx, 2048 bytes (exact); from call at $20D026, call at $20ACA7
   incbin "!baserom":$208000..$208800    ; $418000-$4187FF (2048 bytes)
 GFX_418800:
 ; gfx, 2048 bytes (exact); from call at $20D026
   incbin "!baserom":$208800..$209000    ; $418800-$418FFF (2048 bytes)
-  incbin "!baserom":$209000..$20A000    ; $419000-$419FFF (4096 bytes)
+GFX_419000:
+; gfx, 2048 bytes (exact); from call at $20AE1C
+  incbin "!baserom":$209000..$209800    ; $419000-$4197FF (2048 bytes)
+GFX_419800:
+; gfx, 2048 bytes (exact); from call at $20AE3E
+  incbin "!baserom":$209800..$20A000    ; $419800-$419FFF (2048 bytes)
 BIN_41A000:
 ; bin, 4096 bytes (exact); from DMA at $209213
   incbin "!baserom":$20A000..$20B000    ; $41A000-$41AFFF (4096 bytes)
 GFX_41B000:
-; gfx, 12288 bytes (exact); from DMA at $2083C0, DMA at $2091FD, contains $41C000 (gfx) ...
-  incbin "!baserom":$20B000..$20E000    ; $41B000-$41DFFF (12288 bytes)
-  incbin "!baserom":$20E000..$210000    ; $41E000-$41FFFF (8192 bytes)
+; gfx, 10240 bytes (exact); from DMA at $2083C0, DMA at $2091FD, contains $41C000 (gfx) ...
+  incbin "!baserom":$20B000..$20D800    ; $41B000-$41D7FF (10240 bytes)
+GFX_41D800:
+; gfx, 2048 bytes (exact); from call at $20AE60
+  incbin "!baserom":$20D800..$20E000    ; $41D800-$41DFFF (2048 bytes)
+GFX_41E000:
+; gfx, 4096 bytes (exact); from call at $20ACA7
+  incbin "!baserom":$20E000..$20F000    ; $41E000-$41EFFF (4096 bytes)
+GFX_41F000:
+; gfx, 2048 bytes (exact); from call at $20AD11
+  incbin "!baserom":$20F000..$20F800    ; $41F000-$41F7FF (2048 bytes)
+  incbin "!baserom":$20F800..$210000    ; $41F800-$41FFFF (2048 bytes)
