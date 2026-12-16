@@ -14,7 +14,7 @@ SPC_0C8000:
   incbin "!baserom":$060000..$063475    ; $0C8000-$0CB474 (13429 bytes)
   incbin "!baserom":$063475..$064000    ; $0CB475-$0CBFFF (2955 bytes)
 GFX_0CC000:
-; gfx, 4096 bytes (exact); from DMA at $0086AD
+; gfx, 4096 bytes (exact); from DMA at $0086AD, MVN at $008512
   incbin "!baserom":$064000..$065000    ; $0CC000-$0CCFFF (4096 bytes)
 GFX_0CD000:
 ; gfx, 10240 bytes (exact); from DMA at $20CC28, DMA at $20CC33

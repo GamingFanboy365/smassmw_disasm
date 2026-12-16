@@ -45,7 +45,7 @@ Only regions whose start **and** size are known from the code are listed;
 | `$09F800` | `$09FFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF24F |
 | `$0B8000` | `$0BFC9B` | 31900 | spc | call at $008B1E, call at $008AED |
 | `$0C8000` | `$0CB474` | 13429 | spc | call at $008BB2, call at $008B83 |
-| `$0CC000` | `$0CCFFF` | 4096 | gfx | DMA at $0086AF |
+| `$0CC000` | `$0CCFFF` | 4096 | gfx | DMA at $0086AF, MVN at $008514 |
 | `$0CD000` | `$0CF7FF` | 10240 | gfx | DMA at $20CC3B, DMA at $20CC46 |
 | `$0CF800` | `$0CFFFF` | 2048 | gfx | DMA at $038185, DMA at $0E816F |
 | `$0FF13E` | `$0FF16F` | 50 | ptrtable | DMA at $0FF24F, read at $0FF208 |
@@ -172,7 +172,8 @@ Only regions whose start **and** size are known from the code are listed;
 | `$1CA000` | `$1CA7FF` | 2048 | gfx | call at $13866C |
 | `$1CA800` | `$1CAFFF` | 2048 | gfx | call at $138681 |
 | `$1CB000` | `$1CB7FF` | 2048 | gfx | call at $13866C, call at $138696 |
-| `$1CB800` | `$1CBFFF` | 2048 | gfx | call at $13866C |
+| `$1CB800` | `$1CBDFF` | 1536 | gfx | call at $13866C |
+| `$1CBE00` | `$1CBFFF` | 512 | bin | MVN at $209258 |
 | `$1CC000` | `$1CC7FF` | 2048 | gfx | call at $13866C |
 | `$1CC800` | `$1CCFFF` | 2048 | gfx | call at $138681 |
 | `$1CD000` | `$1CD7FF` | 2048 | gfx | call at $13866C |
@@ -251,6 +252,19 @@ Only regions whose start **and** size are known from the code are listed;
 | `$21E90D` | `$21E914` | 8 | ptrtable | DMA at $20F7E6, read at $29BD93 |
 | `$21E915` | `$21E91C` | 8 | ptrtable | DMA at $20F7E6, read at $29BD99 |
 | `$21E91D` | `$21E924` | 8 | ptrtable | DMA at $20F7E6, read at $29BD9F |
+| `$23C451` | `$23C462` | 18 | ptrtable | MVN at $23C49F, read at $23C493 |
+| `$29C7BF` | `$29C7D2` | 20 | ptrtable | MVN at $29CC6D, read at $29CC61 |
+| `$29C7D3` | `$29C7E0` | 14 | ptrtable | MVN at $29CC0F, read at $29CC01 |
+| `$29C7E3` | `$29C7FE` | 28 | ptrtable | MVN at $29CCA3, MVN at $238B04, read at $238AF8 |
+| `$29C7FF` | `$29C81C` | 30 | ptrtable | MVN at $29CAC7, read at $29CABC |
+| `$29C825` | `$29C82A` | 6 | ptrtable | MVN at $29C8FC, read at $29C8F1 |
+| `$29C9EB` | `$29CA1C` | 50 | ptrtable | MVN at $29CB16, read at $29CB0A |
+| `$29CA84` | `$29CA9F` | 28 | ptrtable | MVN at $29CB65, MVN at $29CB78, read at $29CB58 |
+| `$29CE55` | `$29CE64` | 16 | ptrtable | MVN at $29CEAA, read at $29CE9F |
+| `$29CE65` | `$29CE74` | 16 | ptrtable | MVN at $29CF00, read at $29CEF4 |
+| `$29CE75` | `$29CE82` | 14 | ptrtable | MVN at $29CEDB, read at $29CECD |
+| `$29CE85` | `$29CE94` | 16 | ptrtable | MVN at $29CF00, read at $29CEEE |
+| `$2BF7DF` | `$2BFFDE` | 2048 | bin | MVN at $34DC60 |
 | `$2DA000` | `$2DA7FF` | 2048 | gfx | call at $20AD11 |
 | `$2DB800` | `$2DBFFF` | 2048 | gfx | call at $20D026 |
 | `$2DC000` | `$2DC7FF` | 2048 | gfx | call at $20D026 |
@@ -298,7 +312,100 @@ Only regions whose start **and** size are known from the code are listed;
 | `$3AE000` | `$3AE7FF` | 2048 | gfx | call at $20D026 |
 | `$3AE800` | `$3AEFFF` | 2048 | gfx | call at $20D026, call at $20AD11, call at $20AD87 |
 | `$3B8000` | `$3BFFFF` | 32768 | bin | call at $008ABB, contains $3BA251 (spc) |
-| `$3C8000` | `$3C87FF` | 2048 | gfx | DMA at $008641 |
+| `$3C8000` | `$3C87FF` | 2048 | gfx | DMA at $008641, MVN at $00B7A1 |
+| `$3C8800` | `$3C889F` | 160 | bin | MVN at $29CDF1, MVN at $29C852, MVN at $20C6A0, MVN at $29CEB6 ... |
+| `$3C88A0` | `$3C88BF` | 32 | bin | MVN at $29CE09, MVN at $29CCF0, MVN at $29CCA3, MVN at $20C6C5 ... |
+| `$3C88C0` | `$3C88DF` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $29CF00, MVN at $238B04 |
+| `$3C88E0` | `$3C88FF` | 32 | bin | MVN at $29C8E1, MVN at $29CCA3, MVN at $20C6C5, MVN at $23C49F ... |
+| `$3C8900` | `$3C891F` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $29CF00, MVN at $238B04 |
+| `$3C8920` | `$3C893F` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $238B04 |
+| `$3C8940` | `$3C895F` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $238B04 |
+| `$3C8960` | `$3C897F` | 32 | bin | MVN at $29CC0F |
+| `$3C8980` | `$3C899F` | 32 | bin | MVN at $29CC0F |
+| `$3C89A0` | `$3C89BF` | 32 | bin | MVN at $29CC0F |
+| `$3C89C0` | `$3C89DF` | 32 | bin | MVN at $29CC0F |
+| `$3C89E0` | `$3C89FF` | 32 | bin | MVN at $29CC0F |
+| `$3C8A00` | `$3C8A1F` | 32 | bin | MVN at $29CC0F |
+| `$3C8A20` | `$3C8A3F` | 32 | bin | MVN at $29CC0F, MVN at $29CEC2 |
+| `$3C8A40` | `$3C8A5F` | 32 | bin | MVN at $29CB65, MVN at $29CB78, MVN at $29CEDB |
+| `$3C8A60` | `$3C8A7F` | 32 | bin | MVN at $29C8C0, MVN at $29CB65, MVN at $29CB78 |
+| `$3C8A80` | `$3C8A9F` | 32 | bin | MVN at $29CB65, MVN at $29CB78 |
+| `$3C8AA0` | `$3C8ABF` | 32 | bin | MVN at $29CB65, MVN at $29CB78 |
+| `$3C8AC0` | `$3C8ADF` | 32 | bin | MVN at $29CB65, MVN at $29CB78 |
+| `$3C8AE0` | `$3C8AFF` | 32 | bin | MVN at $29CB65, MVN at $29CB78, MVN at $29CEDB |
+| `$3C8B00` | `$3C8B1F` | 32 | bin | MVN at $29CB65, MVN at $29CB78 |
+| `$3C8B20` | `$3C8B3F` | 32 | bin | MVN at $29CB65, MVN at $29CB78 |
+| `$3C8B40` | `$3C8B5F` | 32 | bin | MVN at $29CB65, MVN at $29CB78 |
+| `$3C8B60` | `$3C8B7F` | 32 | bin | MVN at $29C8FC, MVN at $29CB65, MVN at $29CB78 |
+| `$3C8B80` | `$3C8B9F` | 32 | bin | MVN at $20836E, MVN at $29CB65, MVN at $29CB78 |
+| `$3C8BA0` | `$3C8BBF` | 32 | bin | MVN at $29CB65, MVN at $29CB78 |
+| `$3C8BC0` | `$3C8BDF` | 32 | bin | MVN at $29C8FC, MVN at $29CB65, MVN at $29CB78 |
+| `$3C8BE0` | `$3C8BFF` | 32 | bin | MVN at $29CB65, MVN at $29CB78, MVN at $20C6AC, MVN at $29CD10 |
+| `$3C8C00` | `$3C8C3F` | 64 | bin | MVN at $29CDFD, MVN at $29CCE4, MVN at $29CC79 |
+| `$3C94C0` | `$3C94FF` | 64 | bin | MVN at $29CAFE |
+| `$3C96E0` | `$3C973F` | 96 | bin | MVN at $29CCCC |
+| `$3C9780` | `$3C97BF` | 64 | bin | MVN at $29CCD8 |
+| `$3C9C80` | `$3C9C8F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9C90` | `$3C9C9F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9CA0` | `$3C9CAF` | 16 | bin | MVN at $29CAC7 |
+| `$3C9CB0` | `$3C9CBF` | 16 | bin | MVN at $29CAC7 |
+| `$3C9CC0` | `$3C9CCF` | 16 | bin | MVN at $29CAC7 |
+| `$3C9CD0` | `$3C9CDF` | 16 | bin | MVN at $29CAC7 |
+| `$3C9CE0` | `$3C9CEF` | 16 | bin | MVN at $29CAC7 |
+| `$3C9CF0` | `$3C9CFF` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D00` | `$3C9D0F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D10` | `$3C9D1F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D20` | `$3C9D2F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D30` | `$3C9D3F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D40` | `$3C9D4F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D50` | `$3C9D5F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D60` | `$3C9D6F` | 16 | bin | MVN at $29CAC7 |
+| `$3C9D80` | `$3C9DFF` | 128 | bin | MVN at $29CC6D |
+| `$3C9E00` | `$3C9E7F` | 128 | bin | MVN at $29CC6D |
+| `$3C9E80` | `$3C9EFF` | 128 | bin | MVN at $29CC6D |
+| `$3C9F00` | `$3C9F7F` | 128 | bin | MVN at $29CC6D |
+| `$3C9F80` | `$3C9FFF` | 128 | bin | MVN at $29CC6D |
+| `$3CA000` | `$3CA07F` | 128 | bin | MVN at $29CC6D |
+| `$3CA080` | `$3CA0FF` | 128 | bin | MVN at $29CC6D |
+| `$3CA100` | `$3CA11F` | 32 | bin | MVN at $29C844 |
+| `$3CA120` | `$3CA1FF` | 224 | bin | MVN at $29C8B4, MVN at $20C688 |
+| `$3CA3A0` | `$3CA3FF` | 96 | bin | MVN at $29CC1E |
+| `$3CA400` | `$3CA47F` | 128 | bin | MVN at $20B07F, MVN at $22E66B, MVN at $29CF6E, contains $3CA43E (data) ... |
+| `$3CA480` | `$3CA4FF` | 128 | bin | MVN at $29CF7A, contains $3CA4C0 (bin) |
+| `$3CA500` | `$3CA5DF` | 224 | bin | MVN at $29CB88 |
+| `$3CA600` | `$3CA63F` | 64 | bin | MVN at $29CB16 |
+| `$3CA640` | `$3CA67F` | 64 | bin | MVN at $29CB16 |
+| `$3CA680` | `$3CA6BF` | 64 | bin | MVN at $29CB16 |
+| `$3CA6C0` | `$3CA6FF` | 64 | bin | MVN at $29CB16 |
+| `$3CA700` | `$3CA73F` | 64 | bin | MVN at $29CB16 |
+| `$3CA740` | `$3CA77F` | 64 | bin | MVN at $29CB16 |
+| `$3CA780` | `$3CA7BF` | 64 | bin | MVN at $29CB16 |
+| `$3CA7C0` | `$3CA7FF` | 64 | bin | MVN at $29CB16 |
+| `$3CA800` | `$3CA83F` | 64 | bin | MVN at $29CB16 |
+| `$3CA840` | `$3CA87F` | 64 | bin | MVN at $29CB16 |
+| `$3CA880` | `$3CA8BF` | 64 | bin | MVN at $29CB16 |
+| `$3CA8C0` | `$3CA8FF` | 64 | bin | MVN at $29CB16, MVN at $20C694 |
+| `$3CA900` | `$3CA91F` | 32 | bin | MVN at $29CB16 |
+| `$3CA920` | `$3CA93F` | 32 | bin | MVN at $29CCC0 |
+| `$3CA940` | `$3CA97F` | 64 | bin | MVN at $29CB16 |
+| `$3CA980` | `$3CA9BF` | 64 | bin | MVN at $29CB16 |
+| `$3CA9C0` | `$3CA9FF` | 64 | bin | MVN at $29CB16 |
+| `$3CAA00` | `$3CAA3F` | 64 | bin | MVN at $29CB16 |
+| `$3CAA40` | `$3CAA7F` | 64 | bin | MVN at $29CB16 |
+| `$3CAA80` | `$3CAABF` | 64 | bin | MVN at $29CB16 |
+| `$3CAAC0` | `$3CAAFF` | 64 | bin | MVN at $29CB16 |
+| `$3CAB00` | `$3CAB3F` | 64 | bin | MVN at $29CB16 |
+| `$3CAB40` | `$3CAB7F` | 64 | bin | MVN at $29CB16 |
+| `$3CAB80` | `$3CABBF` | 64 | bin | MVN at $29CB16 |
+| `$3CABC0` | `$3CABFF` | 64 | bin | MVN at $29CB16 |
+| `$3CAC00` | `$3CACFF` | 256 | bin | MVN at $20B0E0, MVN at $29CEAA |
+| `$3CAD00` | `$3CADFF` | 256 | bin | MVN at $29CEAA |
+| `$3CAE00` | `$3CAEFF` | 256 | bin | MVN at $29CEAA |
+| `$3CAF00` | `$3CAFFF` | 256 | bin | MVN at $29CEAA |
+| `$3CB000` | `$3CB0FF` | 256 | bin | MVN at $29CEAA |
+| `$3CB100` | `$3CB1FF` | 256 | bin | MVN at $29CEAA |
+| `$3CB200` | `$3CB2FF` | 256 | bin | MVN at $29CEAA |
+| `$3CB300` | `$3CB3FF` | 256 | bin | MVN at $29CEAA |
 | `$3DA000` | `$3DBFFF` | 8192 | gfx | DMA at $25F11D, call at $20AFEA, contains $3DA800 (gfx) |
 | `$3DC000` | `$3DDFFF` | 8192 | gfx | DMA at $0085E5 |
 | `$3DE000` | `$3DEFFF` | 4096 | gfx | DMA at $20CC81 |

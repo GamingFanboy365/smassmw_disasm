@@ -92,6 +92,7 @@ class Tracer:
         self.callargs = {}        # call insn pc -> known register / DP constants
         self.sink = Sink()        # DMA records and RAM stores (see consts.py)
         self.dmas = self.sink.dmas
+        self.moves = self.sink.moves
         self.ramw = self.sink.ramw
         self.pending_cs = {}      # pc -> ConstState carried by an unconditional jump
         self.entry_flags = {}     # pc -> (m, x) the first time it was reached

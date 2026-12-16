@@ -406,6 +406,19 @@ class DataFinder:
                     if n is None and lens is not None:
                         n = lens[i]
                     self.add(snes_to_pc(ptr, self.n), n, kind, origin)
+        # 1b. MVN/MVP block moves out of ROM
+        for mv in getattr(t, "moves", ()):
+            src, ln = mv["src"], mv["len"]
+            if src[2] in (0x7E, 0x7F) or not all(isinstance(v, int) for v in ln):
+                continue
+            count = (ln[1] << 8 | ln[0]) + 1
+            self.site = mv["pc"]
+            origin = f"{'MVP' if mv['mvp'] else 'MVN'} at ${pc_to_snes(mv['pc']):06X}"
+            for ptr in self.enumerate_pointers(*src, origin):
+                if ptr is None:
+                    continue
+                start = ptr - count + 1 if mv["mvp"] else ptr
+                self.add(snes_to_pc(start, self.n), count, "bin", origin)
         # 2. datacall routines
         dc = {snes_to_pc(a, self.n): v for a, v in cfg.datacalls.items()}
         for cpc, arglist in t.callargs.items():

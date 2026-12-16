@@ -31,8 +31,11 @@ GFX_1CB000:
 ; gfx, 2048 bytes (exact); from call at $13866C, call at $138696
   incbin "!baserom":$0E3000..$0E3800    ; $1CB000-$1CB7FF (2048 bytes)
 GFX_1CB800:
-; gfx, 2048 bytes (exact); from call at $13866C
-  incbin "!baserom":$0E3800..$0E4000    ; $1CB800-$1CBFFF (2048 bytes)
+; gfx, 1536 bytes (exact); from call at $13866C
+  incbin "!baserom":$0E3800..$0E3E00    ; $1CB800-$1CBDFF (1536 bytes)
+BIN_1CBE00:
+; bin, 512 bytes (exact); from MVN at $209257
+  incbin "!baserom":$0E3E00..$0E4000    ; $1CBE00-$1CBFFF (512 bytes)
 GFX_1CC000:
 ; gfx, 2048 bytes (exact); from call at $13866C
   incbin "!baserom":$0E4000..$0E4800    ; $1CC000-$1CC7FF (2048 bytes)

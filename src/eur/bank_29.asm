@@ -9301,17 +9301,18 @@ CODE_29C794:
 DATA_29C799:
 ; data, 38 bytes (extent guessed); from read at $29C85E
   incbin "!baserom":$14C799..$14C7BF    ; $29C799-$29C7BE (38 bytes)
-DATA_29C7BF:
-; data, 20 bytes (extent guessed); from read at $29CC61
+PTRS_29C7BF:
+; ptrtable, 20 bytes (exact); from MVN at $29CC6D, read at $29CC61
   incbin "!baserom":$14C7BF..$14C7D3    ; $29C7BF-$29C7D2 (20 bytes)
-DATA_29C7D3:
-; data, 16 bytes (extent guessed); from read at $29CC01
-  incbin "!baserom":$14C7D3..$14C7E3    ; $29C7D3-$29C7E2 (16 bytes)
-DATA_29C7E3:
-; data, 28 bytes (extent guessed); from read at $238AF8
+PTRS_29C7D3:
+; ptrtable, 14 bytes (exact); from MVN at $29CC0F, read at $29CC01
+  incbin "!baserom":$14C7D3..$14C7E1    ; $29C7D3-$29C7E0 (14 bytes)
+  incbin "!baserom":$14C7E1..$14C7E3    ; $29C7E1-$29C7E2 (2 bytes)
+PTRS_29C7E3:
+; ptrtable, 28 bytes (exact); from MVN at $29CCA3, MVN at $238B04, read at $238AF8
   incbin "!baserom":$14C7E3..$14C7FF    ; $29C7E3-$29C7FE (28 bytes)
-DATA_29C7FF:
-; data, 30 bytes (extent guessed); from read at $29CABC
+PTRS_29C7FF:
+; ptrtable, 30 bytes (exact); from MVN at $29CAC7, read at $29CABC
   incbin "!baserom":$14C7FF..$14C81D    ; $29C7FF-$29C81C (30 bytes)
 DATA_29C81D:
 ; data, 2 bytes (extent guessed); from read at $238AEC
@@ -9319,8 +9320,8 @@ DATA_29C81D:
 DATA_29C81F:
 ; data, 6 bytes (extent guessed); from read at $29C901
   incbin "!baserom":$14C81F..$14C825    ; $29C81F-$29C824 (6 bytes)
-DATA_29C825:
-; data, 6 bytes (extent guessed); from read at $29C8F1
+PTRS_29C825:
+; ptrtable, 6 bytes (exact); from MVN at $29C8FC, read at $29C8F1
   incbin "!baserom":$14C825..$14C82B    ; $29C825-$29C82A (6 bytes)
 
 CODE_29C82B:
@@ -9414,7 +9415,7 @@ CODE_29C8E5:
   TAX                                   ; $29C8EE
   PHX                                   ; $29C8EF
   PHB                                   ; $29C8F0
-  LDA.l DATA_29C825,x                   ; $29C8F1
+  LDA.l PTRS_29C825,x                   ; $29C8F1
   TAX                                   ; $29C8F5
   LDY.w #$14A0                          ; $29C8F6
   LDA.w #$001F                          ; $29C8F9
@@ -9470,8 +9471,8 @@ CODE_29C95D:
 DATA_29C963:
 ; data, 136 bytes (extent guessed); from read at $29CAD3
   incbin "!baserom":$14C963..$14C9EB    ; $29C963-$29C9EA (136 bytes)
-DATA_29C9EB:
-; data, 50 bytes (extent guessed); from read at $29CB0A
+PTRS_29C9EB:
+; ptrtable, 50 bytes (exact); from MVN at $29CB16, read at $29CB0A
   incbin "!baserom":$14C9EB..$14CA1D    ; $29C9EB-$29CA1C (50 bytes)
 DATA_29CA1D:
 ; data, 1 bytes (extent guessed); from read at $29CB22
@@ -9482,8 +9483,8 @@ DATA_29CA1E:
 DATA_29CA7D:
 ; data, 7 bytes (extent guessed); from read at $29CB4C
   incbin "!baserom":$14CA7D..$14CA84    ; $29CA7D-$29CA83 (7 bytes)
-DATA_29CA84:
-; data, 28 bytes (extent guessed); from read at $29CB58
+PTRS_29CA84:
+; ptrtable, 28 bytes (exact); from MVN at $29CB65, MVN at $29CB78, read at $29CB58
   incbin "!baserom":$14CA84..$14CAA0    ; $29CA84-$29CA9F (28 bytes)
 
 CODE_29CAA0:
@@ -9501,7 +9502,7 @@ CODE_29CAA0:
   ASL                                   ; $29CAB9
   TAX                                   ; $29CABA
   PHB                                   ; $29CABB
-  LDA.l DATA_29C7FF,x                   ; $29CABC
+  LDA.l PTRS_29C7FF,x                   ; $29CABC
   TAX                                   ; $29CAC0
   LDY.w #$1310                          ; $29CAC1
   LDA.w #$000F                          ; $29CAC4
@@ -9537,7 +9538,7 @@ CODE_29CAF8:
   AND.w #$00FF                          ; $29CB05
   ASL                                   ; $29CB08
   TAX                                   ; $29CB09
-  LDA.l DATA_29C9EB,x                   ; $29CB0A
+  LDA.l PTRS_29C9EB,x                   ; $29CB0A
   PHB                                   ; $29CB0E
   TAX                                   ; $29CB0F
   LDY.w #$1320                          ; $29CB10
@@ -9572,7 +9573,7 @@ CODE_29CB36:
   STA.b $DA                             ; $29CB54
 CODE_29CB56:
   LDX.b $D8                             ; $29CB56
-  LDA.l DATA_29CA84,x                   ; $29CB58
+  LDA.l PTRS_29CA84,x                   ; $29CB58
   TAX                                   ; $29CB5C
   PHB                                   ; $29CB5D
   TAX                                   ; $29CB5E
@@ -9581,7 +9582,7 @@ CODE_29CB56:
   MVN $00,$3C                           ; $29CB65
   PLB                                   ; $29CB68
   LDX.b $DA                             ; $29CB69
-  LDA.l DATA_29CA84,x                   ; $29CB6B
+  LDA.l PTRS_29CA84,x                   ; $29CB6B
   TAX                                   ; $29CB6F
   PHB                                   ; $29CB70
   TAX                                   ; $29CB71
@@ -9648,7 +9649,7 @@ CODE_29CBEE:
   AND.w #$00FF                          ; $29CBFC
   ASL                                   ; $29CBFF
   TAX                                   ; $29CC00
-  LDA.l DATA_29C7D3,x                   ; $29CC01
+  LDA.l PTRS_29C7D3,x                   ; $29CC01
   BEQ CODE_29CC13                       ; $29CC05
 CODE_29CC07:
   PHB                                   ; $29CC07
@@ -9695,7 +9696,7 @@ CODE_29CC59:
 CODE_29CC5F:
   ASL                                   ; $29CC5F
   TAX                                   ; $29CC60
-  LDA.l DATA_29C7BF,x                   ; $29CC61
+  LDA.l PTRS_29C7BF,x                   ; $29CC61
   PHB                                   ; $29CC65
   TAX                                   ; $29CC66
   LDY.w #$1380                          ; $29CC67
@@ -9719,7 +9720,7 @@ CODE_29CC7C:
   CLC                                   ; $29CC94
   ADC.b $D8                             ; $29CC95
   TAX                                   ; $29CC97
-  LDA.l DATA_29C7E3,x                   ; $29CC98
+  LDA.l PTRS_29C7E3,x                   ; $29CC98
   TAX                                   ; $29CC9C
   LDY.w #$14E0                          ; $29CC9D
   LDA.w #$001F                          ; $29CCA0
@@ -9889,17 +9890,18 @@ CODE_29CE10:
   LDA.b #$01                            ; $29CE4F
   STA.w $1500                           ; $29CE51
   RTL                                   ; $29CE54
-DATA_29CE55:
-; data, 16 bytes (extent guessed); from read at $29CE9F
+PTRS_29CE55:
+; ptrtable, 16 bytes (exact); from MVN at $29CEAA, read at $29CE9F
   incbin "!baserom":$14CE55..$14CE65    ; $29CE55-$29CE64 (16 bytes)
-DATA_29CE65:
-; data, 16 bytes (extent guessed); from read at $29CEF4
+PTRS_29CE65:
+; ptrtable, 16 bytes (exact); from MVN at $29CF00, read at $29CEF4
   incbin "!baserom":$14CE65..$14CE75    ; $29CE65-$29CE74 (16 bytes)
-DATA_29CE75:
-; data, 16 bytes (extent guessed); from read at $29CECD
-  incbin "!baserom":$14CE75..$14CE85    ; $29CE75-$29CE84 (16 bytes)
-DATA_29CE85:
-; data, 16 bytes (extent guessed); from read at $29CEEE
+PTRS_29CE75:
+; ptrtable, 14 bytes (exact); from MVN at $29CEDB, read at $29CECD
+  incbin "!baserom":$14CE75..$14CE83    ; $29CE75-$29CE82 (14 bytes)
+  incbin "!baserom":$14CE83..$14CE85    ; $29CE83-$29CE84 (2 bytes)
+PTRS_29CE85:
+; ptrtable, 16 bytes (exact); from MVN at $29CF00, read at $29CEEE
   incbin "!baserom":$14CE85..$14CE95    ; $29CE85-$29CE94 (16 bytes)
 
 CODE_29CE95:
@@ -9909,7 +9911,7 @@ CODE_29CE95:
   AND.w #$00FF                          ; $29CE9A
   ASL                                   ; $29CE9D
   TAX                                   ; $29CE9E
-  LDA.l DATA_29CE55,x                   ; $29CE9F
+  LDA.l PTRS_29CE55,x                   ; $29CE9F
   TAX                                   ; $29CEA3
   LDY.w #$9400                          ; $29CEA4
   LDA.w #$00FF                          ; $29CEA7
@@ -9927,7 +9929,7 @@ CODE_29CE95:
   AND.w #$00FF                          ; $29CEC8
   ASL                                   ; $29CECB
   TAX                                   ; $29CECC
-  LDA.l DATA_29CE75,x                   ; $29CECD
+  LDA.l PTRS_29CE75,x                   ; $29CECD
   BEQ CODE_29CEDF                       ; $29CED1
   PHB                                   ; $29CED3
   TAX                                   ; $29CED4
@@ -9943,10 +9945,10 @@ CODE_29CEDF:
   LDA.w $0726                           ; $29CEE6
   AND.w #$00FF                          ; $29CEE9
   BEQ CODE_29CEF4                       ; $29CEEC
-  LDA.l DATA_29CE85,x                   ; $29CEEE
+  LDA.l PTRS_29CE85,x                   ; $29CEEE
   BRA CODE_29CEF8                       ; $29CEF2
 CODE_29CEF4:
-  LDA.l DATA_29CE65,x                   ; $29CEF4
+  LDA.l PTRS_29CE65,x                   ; $29CEF4
 CODE_29CEF8:
   PHB                                   ; $29CEF8
   TAX                                   ; $29CEF9

@@ -2998,4 +2998,8 @@ CODE_2BD858:
   LDA.b #$02                            ; $2BD869
   STA.w $0480                           ; $2BD86B
   RTS                                   ; $2BD86E
-  incbin "!baserom":$15D86F..$160000    ; $2BD86F-$2BFFFF (10129 bytes)
+  incbin "!baserom":$15D86F..$15F7DF    ; $2BD86F-$2BF7DE (8048 bytes)
+BIN_2BF7DF:
+; bin, 2048 bytes (exact); from MVN at $34DC60
+  incbin "!baserom":$15F7DF..$15FFDF    ; $2BF7DF-$2BFFDE (2048 bytes)
+  incbin "!baserom":$15FFDF..$160000    ; $2BFFDF-$2BFFFF (33 bytes)

@@ -10,15 +10,299 @@
 org $3C8000
 
 GFX_3C8000:
-; gfx, 2048 bytes (exact); from DMA at $008641
+; gfx, 2048 bytes (exact); from DMA at $008641, MVN at $00B7A1
   incbin "!baserom":$1E0000..$1E0800    ; $3C8000-$3C87FF (2048 bytes)
-  incbin "!baserom":$1E0800..$1E1C60    ; $3C8800-$3C9C5F (5216 bytes)
+BIN_3C8800:
+; bin, 160 bytes (exact); from MVN at $29CDF1, MVN at $29C852, MVN at $20C6A0 ...
+  incbin "!baserom":$1E0800..$1E08A0    ; $3C8800-$3C889F (160 bytes)
+BIN_3C88A0:
+; bin, 32 bytes (exact); from MVN at $29CE09, MVN at $29CCF0, MVN at $29CCA3 ...
+  incbin "!baserom":$1E08A0..$1E08C0    ; $3C88A0-$3C88BF (32 bytes)
+BIN_3C88C0:
+; bin, 32 bytes (exact); from MVN at $29CCA3, MVN at $23C49F, MVN at $29CF00 ...
+  incbin "!baserom":$1E08C0..$1E08E0    ; $3C88C0-$3C88DF (32 bytes)
+BIN_3C88E0:
+; bin, 32 bytes (exact); from MVN at $29C8E1, MVN at $29CCA3, MVN at $20C6C5 ...
+  incbin "!baserom":$1E08E0..$1E0900    ; $3C88E0-$3C88FF (32 bytes)
+BIN_3C8900:
+; bin, 32 bytes (exact); from MVN at $29CCA3, MVN at $23C49F, MVN at $29CF00 ...
+  incbin "!baserom":$1E0900..$1E0920    ; $3C8900-$3C891F (32 bytes)
+BIN_3C8920:
+; bin, 32 bytes (exact); from MVN at $29CCA3, MVN at $23C49F, MVN at $238B04
+  incbin "!baserom":$1E0920..$1E0940    ; $3C8920-$3C893F (32 bytes)
+BIN_3C8940:
+; bin, 32 bytes (exact); from MVN at $29CCA3, MVN at $23C49F, MVN at $238B04
+  incbin "!baserom":$1E0940..$1E0960    ; $3C8940-$3C895F (32 bytes)
+BIN_3C8960:
+; bin, 32 bytes (exact); from MVN at $29CC0F
+  incbin "!baserom":$1E0960..$1E0980    ; $3C8960-$3C897F (32 bytes)
+BIN_3C8980:
+; bin, 32 bytes (exact); from MVN at $29CC0F
+  incbin "!baserom":$1E0980..$1E09A0    ; $3C8980-$3C899F (32 bytes)
+BIN_3C89A0:
+; bin, 32 bytes (exact); from MVN at $29CC0F
+  incbin "!baserom":$1E09A0..$1E09C0    ; $3C89A0-$3C89BF (32 bytes)
+BIN_3C89C0:
+; bin, 32 bytes (exact); from MVN at $29CC0F
+  incbin "!baserom":$1E09C0..$1E09E0    ; $3C89C0-$3C89DF (32 bytes)
+BIN_3C89E0:
+; bin, 32 bytes (exact); from MVN at $29CC0F
+  incbin "!baserom":$1E09E0..$1E0A00    ; $3C89E0-$3C89FF (32 bytes)
+BIN_3C8A00:
+; bin, 32 bytes (exact); from MVN at $29CC0F
+  incbin "!baserom":$1E0A00..$1E0A20    ; $3C8A00-$3C8A1F (32 bytes)
+BIN_3C8A20:
+; bin, 32 bytes (exact); from MVN at $29CC0F, MVN at $29CEC2
+  incbin "!baserom":$1E0A20..$1E0A40    ; $3C8A20-$3C8A3F (32 bytes)
+BIN_3C8A40:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78, MVN at $29CEDB
+  incbin "!baserom":$1E0A40..$1E0A60    ; $3C8A40-$3C8A5F (32 bytes)
+BIN_3C8A60:
+; bin, 32 bytes (exact); from MVN at $29C8C0, MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0A60..$1E0A80    ; $3C8A60-$3C8A7F (32 bytes)
+BIN_3C8A80:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0A80..$1E0AA0    ; $3C8A80-$3C8A9F (32 bytes)
+BIN_3C8AA0:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0AA0..$1E0AC0    ; $3C8AA0-$3C8ABF (32 bytes)
+BIN_3C8AC0:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0AC0..$1E0AE0    ; $3C8AC0-$3C8ADF (32 bytes)
+BIN_3C8AE0:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78, MVN at $29CEDB
+  incbin "!baserom":$1E0AE0..$1E0B00    ; $3C8AE0-$3C8AFF (32 bytes)
+BIN_3C8B00:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0B00..$1E0B20    ; $3C8B00-$3C8B1F (32 bytes)
+BIN_3C8B20:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0B20..$1E0B40    ; $3C8B20-$3C8B3F (32 bytes)
+BIN_3C8B40:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0B40..$1E0B60    ; $3C8B40-$3C8B5F (32 bytes)
+BIN_3C8B60:
+; bin, 32 bytes (exact); from MVN at $29C8FC, MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0B60..$1E0B80    ; $3C8B60-$3C8B7F (32 bytes)
+BIN_3C8B80:
+; bin, 32 bytes (exact); from MVN at $20836E, MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0B80..$1E0BA0    ; $3C8B80-$3C8B9F (32 bytes)
+BIN_3C8BA0:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0BA0..$1E0BC0    ; $3C8BA0-$3C8BBF (32 bytes)
+BIN_3C8BC0:
+; bin, 32 bytes (exact); from MVN at $29C8FC, MVN at $29CB65, MVN at $29CB78
+  incbin "!baserom":$1E0BC0..$1E0BE0    ; $3C8BC0-$3C8BDF (32 bytes)
+BIN_3C8BE0:
+; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78, MVN at $20C6AC ...
+  incbin "!baserom":$1E0BE0..$1E0C00    ; $3C8BE0-$3C8BFF (32 bytes)
+BIN_3C8C00:
+; bin, 64 bytes (exact); from MVN at $29CDFD, MVN at $29CCE4, MVN at $29CC79
+  incbin "!baserom":$1E0C00..$1E0C40    ; $3C8C00-$3C8C3F (64 bytes)
+  incbin "!baserom":$1E0C40..$1E14C0    ; $3C8C40-$3C94BF (2176 bytes)
+BIN_3C94C0:
+; bin, 64 bytes (exact); from MVN at $29CAFE
+  incbin "!baserom":$1E14C0..$1E1500    ; $3C94C0-$3C94FF (64 bytes)
+  incbin "!baserom":$1E1500..$1E16E0    ; $3C9500-$3C96DF (480 bytes)
+BIN_3C96E0:
+; bin, 96 bytes (exact); from MVN at $29CCCC
+  incbin "!baserom":$1E16E0..$1E1740    ; $3C96E0-$3C973F (96 bytes)
+  incbin "!baserom":$1E1740..$1E1780    ; $3C9740-$3C977F (64 bytes)
+BIN_3C9780:
+; bin, 64 bytes (exact); from MVN at $29CCD8
+  incbin "!baserom":$1E1780..$1E17C0    ; $3C9780-$3C97BF (64 bytes)
+  incbin "!baserom":$1E17C0..$1E1C60    ; $3C97C0-$3C9C5F (1184 bytes)
 DATA_3C9C60:
-; data, 2014 bytes (extent guessed); from read at $29C894
-  incbin "!baserom":$1E1C60..$1E243E    ; $3C9C60-$3CA43D (2014 bytes)
+; data, 32 bytes (extent guessed); from read at $29C894
+  incbin "!baserom":$1E1C60..$1E1C80    ; $3C9C60-$3C9C7F (32 bytes)
+BIN_3C9C80:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1C80..$1E1C90    ; $3C9C80-$3C9C8F (16 bytes)
+BIN_3C9C90:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1C90..$1E1CA0    ; $3C9C90-$3C9C9F (16 bytes)
+BIN_3C9CA0:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1CA0..$1E1CB0    ; $3C9CA0-$3C9CAF (16 bytes)
+BIN_3C9CB0:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1CB0..$1E1CC0    ; $3C9CB0-$3C9CBF (16 bytes)
+BIN_3C9CC0:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1CC0..$1E1CD0    ; $3C9CC0-$3C9CCF (16 bytes)
+BIN_3C9CD0:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1CD0..$1E1CE0    ; $3C9CD0-$3C9CDF (16 bytes)
+BIN_3C9CE0:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1CE0..$1E1CF0    ; $3C9CE0-$3C9CEF (16 bytes)
+BIN_3C9CF0:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1CF0..$1E1D00    ; $3C9CF0-$3C9CFF (16 bytes)
+BIN_3C9D00:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1D00..$1E1D10    ; $3C9D00-$3C9D0F (16 bytes)
+BIN_3C9D10:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1D10..$1E1D20    ; $3C9D10-$3C9D1F (16 bytes)
+BIN_3C9D20:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1D20..$1E1D30    ; $3C9D20-$3C9D2F (16 bytes)
+BIN_3C9D30:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1D30..$1E1D40    ; $3C9D30-$3C9D3F (16 bytes)
+BIN_3C9D40:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1D40..$1E1D50    ; $3C9D40-$3C9D4F (16 bytes)
+BIN_3C9D50:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1D50..$1E1D60    ; $3C9D50-$3C9D5F (16 bytes)
+BIN_3C9D60:
+; bin, 16 bytes (exact); from MVN at $29CAC7
+  incbin "!baserom":$1E1D60..$1E1D70    ; $3C9D60-$3C9D6F (16 bytes)
+  incbin "!baserom":$1E1D70..$1E1D80    ; $3C9D70-$3C9D7F (16 bytes)
+BIN_3C9D80:
+; bin, 128 bytes (exact); from MVN at $29CC6D
+  incbin "!baserom":$1E1D80..$1E1E00    ; $3C9D80-$3C9DFF (128 bytes)
+BIN_3C9E00:
+; bin, 128 bytes (exact); from MVN at $29CC6D
+  incbin "!baserom":$1E1E00..$1E1E80    ; $3C9E00-$3C9E7F (128 bytes)
+BIN_3C9E80:
+; bin, 128 bytes (exact); from MVN at $29CC6D
+  incbin "!baserom":$1E1E80..$1E1F00    ; $3C9E80-$3C9EFF (128 bytes)
+BIN_3C9F00:
+; bin, 128 bytes (exact); from MVN at $29CC6D
+  incbin "!baserom":$1E1F00..$1E1F80    ; $3C9F00-$3C9F7F (128 bytes)
+BIN_3C9F80:
+; bin, 128 bytes (exact); from MVN at $29CC6D
+  incbin "!baserom":$1E1F80..$1E2000    ; $3C9F80-$3C9FFF (128 bytes)
+BIN_3CA000:
+; bin, 128 bytes (exact); from MVN at $29CC6D
+  incbin "!baserom":$1E2000..$1E2080    ; $3CA000-$3CA07F (128 bytes)
+BIN_3CA080:
+; bin, 128 bytes (exact); from MVN at $29CC6D
+  incbin "!baserom":$1E2080..$1E2100    ; $3CA080-$3CA0FF (128 bytes)
+BIN_3CA100:
+; bin, 32 bytes (exact); from MVN at $29C844
+  incbin "!baserom":$1E2100..$1E2120    ; $3CA100-$3CA11F (32 bytes)
+BIN_3CA120:
+; bin, 224 bytes (exact); from MVN at $29C8B4, MVN at $20C688
+  incbin "!baserom":$1E2120..$1E2200    ; $3CA120-$3CA1FF (224 bytes)
+  incbin "!baserom":$1E2200..$1E23A0    ; $3CA200-$3CA39F (416 bytes)
+BIN_3CA3A0:
+; bin, 96 bytes (exact); from MVN at $29CC1E
+  incbin "!baserom":$1E23A0..$1E2400    ; $3CA3A0-$3CA3FF (96 bytes)
+BIN_3CA400:
+; bin, 128 bytes (exact); from MVN at $20B07F, MVN at $22E66B, MVN at $29CF6E ...
+  incbin "!baserom":$1E2400..$1E243E    ; $3CA400-$3CA43D (62 bytes)
 DATA_3CA43E:
-; data, 32 bytes (extent guessed); from read at $29CF98
   incbin "!baserom":$1E243E..$1E245E    ; $3CA43E-$3CA45D (32 bytes)
 DATA_3CA45E:
-; data, 23458 bytes (extent guessed); from read at $29CFA0
-  incbin "!baserom":$1E245E..$1E8000    ; $3CA45E-$3CFFFF (23458 bytes)
+  incbin "!baserom":$1E245E..$1E2480    ; $3CA45E-$3CA47F (34 bytes)
+BIN_3CA480:
+; bin, 128 bytes (exact); from MVN at $29CF7A, contains $3CA4C0 (bin)
+  incbin "!baserom":$1E2480..$1E2500    ; $3CA480-$3CA4FF (128 bytes)
+BIN_3CA500:
+; bin, 224 bytes (exact); from MVN at $29CB88
+  incbin "!baserom":$1E2500..$1E25E0    ; $3CA500-$3CA5DF (224 bytes)
+  incbin "!baserom":$1E25E0..$1E2600    ; $3CA5E0-$3CA5FF (32 bytes)
+BIN_3CA600:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2600..$1E2640    ; $3CA600-$3CA63F (64 bytes)
+BIN_3CA640:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2640..$1E2680    ; $3CA640-$3CA67F (64 bytes)
+BIN_3CA680:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2680..$1E26C0    ; $3CA680-$3CA6BF (64 bytes)
+BIN_3CA6C0:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E26C0..$1E2700    ; $3CA6C0-$3CA6FF (64 bytes)
+BIN_3CA700:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2700..$1E2740    ; $3CA700-$3CA73F (64 bytes)
+BIN_3CA740:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2740..$1E2780    ; $3CA740-$3CA77F (64 bytes)
+BIN_3CA780:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2780..$1E27C0    ; $3CA780-$3CA7BF (64 bytes)
+BIN_3CA7C0:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E27C0..$1E2800    ; $3CA7C0-$3CA7FF (64 bytes)
+BIN_3CA800:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2800..$1E2840    ; $3CA800-$3CA83F (64 bytes)
+BIN_3CA840:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2840..$1E2880    ; $3CA840-$3CA87F (64 bytes)
+BIN_3CA880:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2880..$1E28C0    ; $3CA880-$3CA8BF (64 bytes)
+BIN_3CA8C0:
+; bin, 64 bytes (exact); from MVN at $29CB16, MVN at $20C694
+  incbin "!baserom":$1E28C0..$1E2900    ; $3CA8C0-$3CA8FF (64 bytes)
+BIN_3CA900:
+; bin, 32 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2900..$1E2920    ; $3CA900-$3CA91F (32 bytes)
+BIN_3CA920:
+; bin, 32 bytes (exact); from MVN at $29CCC0
+  incbin "!baserom":$1E2920..$1E2940    ; $3CA920-$3CA93F (32 bytes)
+BIN_3CA940:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2940..$1E2980    ; $3CA940-$3CA97F (64 bytes)
+BIN_3CA980:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2980..$1E29C0    ; $3CA980-$3CA9BF (64 bytes)
+BIN_3CA9C0:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E29C0..$1E2A00    ; $3CA9C0-$3CA9FF (64 bytes)
+BIN_3CAA00:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2A00..$1E2A40    ; $3CAA00-$3CAA3F (64 bytes)
+BIN_3CAA40:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2A40..$1E2A80    ; $3CAA40-$3CAA7F (64 bytes)
+BIN_3CAA80:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2A80..$1E2AC0    ; $3CAA80-$3CAABF (64 bytes)
+BIN_3CAAC0:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2AC0..$1E2B00    ; $3CAAC0-$3CAAFF (64 bytes)
+BIN_3CAB00:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2B00..$1E2B40    ; $3CAB00-$3CAB3F (64 bytes)
+BIN_3CAB40:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2B40..$1E2B80    ; $3CAB40-$3CAB7F (64 bytes)
+BIN_3CAB80:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2B80..$1E2BC0    ; $3CAB80-$3CABBF (64 bytes)
+BIN_3CABC0:
+; bin, 64 bytes (exact); from MVN at $29CB16
+  incbin "!baserom":$1E2BC0..$1E2C00    ; $3CABC0-$3CABFF (64 bytes)
+BIN_3CAC00:
+; bin, 256 bytes (exact); from MVN at $20B0E0, MVN at $29CEAA
+  incbin "!baserom":$1E2C00..$1E2D00    ; $3CAC00-$3CACFF (256 bytes)
+BIN_3CAD00:
+; bin, 256 bytes (exact); from MVN at $29CEAA
+  incbin "!baserom":$1E2D00..$1E2E00    ; $3CAD00-$3CADFF (256 bytes)
+BIN_3CAE00:
+; bin, 256 bytes (exact); from MVN at $29CEAA
+  incbin "!baserom":$1E2E00..$1E2F00    ; $3CAE00-$3CAEFF (256 bytes)
+BIN_3CAF00:
+; bin, 256 bytes (exact); from MVN at $29CEAA
+  incbin "!baserom":$1E2F00..$1E3000    ; $3CAF00-$3CAFFF (256 bytes)
+BIN_3CB000:
+; bin, 256 bytes (exact); from MVN at $29CEAA
+  incbin "!baserom":$1E3000..$1E3100    ; $3CB000-$3CB0FF (256 bytes)
+BIN_3CB100:
+; bin, 256 bytes (exact); from MVN at $29CEAA
+  incbin "!baserom":$1E3100..$1E3200    ; $3CB100-$3CB1FF (256 bytes)
+BIN_3CB200:
+; bin, 256 bytes (exact); from MVN at $29CEAA
+  incbin "!baserom":$1E3200..$1E3300    ; $3CB200-$3CB2FF (256 bytes)
+BIN_3CB300:
+; bin, 256 bytes (exact); from MVN at $29CEAA
+  incbin "!baserom":$1E3300..$1E3400    ; $3CB300-$3CB3FF (256 bytes)
+  incbin "!baserom":$1E3400..$1E8000    ; $3CB400-$3CFFFF (19456 bytes)

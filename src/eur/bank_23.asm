@@ -1240,7 +1240,7 @@ CODE_238AD1:
   CLC                                   ; $238AF4
   ADC.b $D8                             ; $238AF5
   TAX                                   ; $238AF7
-  LDA.l DATA_29C7E3,x                   ; $238AF8
+  LDA.l PTRS_29C7E3,x                   ; $238AF8
   PHB                                   ; $238AFC
   TAX                                   ; $238AFD
   LDY.w #$14E0                          ; $238AFE
@@ -8423,8 +8423,8 @@ CODE_23C44B:
   LDA.b #$00                            ; $23C44B
   STA.w $057B                           ; $23C44D
   RTS                                   ; $23C450
-DATA_23C451:
-; data, 18 bytes (extent guessed); from read at $23C493
+PTRS_23C451:
+; ptrtable, 18 bytes (exact); from MVN at $23C49F, read at $23C493
   incbin "!baserom":$11C451..$11C463    ; $23C451-$23C462 (18 bytes)
 
 CODE_23C463:
@@ -8458,7 +8458,7 @@ CODE_23C48A:
   AND.w #$00FF                          ; $23C48E
   ASL                                   ; $23C491
   TAX                                   ; $23C492
-  LDA.l DATA_23C451,x                   ; $23C493
+  LDA.l PTRS_23C451,x                   ; $23C493
   PHB                                   ; $23C497
   TAX                                   ; $23C498
   LDY.w #$14E0                          ; $23C499

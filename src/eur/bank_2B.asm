@@ -285,4 +285,8 @@ CODE_2BD4ED:
   BPL CODE_2BD4BD                       ; $2BD4F0
   PLB                                   ; $2BD4F2
   RTL                                   ; $2BD4F3
-  incbin "!baserom":$15D4F4..$160000    ; $2BD4F4-$2BFFFF (11020 bytes)
+  incbin "!baserom":$15D4F4..$15F7DF    ; $2BD4F4-$2BF7DE (8939 bytes)
+BIN_2BF7DF:
+; bin, 2048 bytes (exact); from MVN at $34DC60
+  incbin "!baserom":$15F7DF..$15FFDF    ; $2BF7DF-$2BFFDE (2048 bytes)
+  incbin "!baserom":$15FFDF..$160000    ; $2BFFDF-$2BFFFF (33 bytes)

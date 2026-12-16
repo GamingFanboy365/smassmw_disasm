@@ -16,7 +16,7 @@ write to MDMAEN ($420B) is recorded with its source / length / B-bus
 register.  See tools/disasm/data.py for how the records are used.
 """
 
-from .opcodes import IMM_M, IMM_X, DP, ABS, ABSX, ABSY, ABSL, ABSLX, DPX, DPY
+from .opcodes import IMM_M, IMM_X, DP, ABS, ABSX, ABSY, ABSL, ABSLX, DPX, DPY, BLK
 
 _A_SAFE = {
     "STA", "STX", "STY", "STZ", "LDX", "LDY", "CMP", "CPX", "CPY", "BIT", "PHA", "PHX",
@@ -38,6 +38,7 @@ class Sink:
 
     def __init__(self):
         self.dmas = []        # DMA records
+        self.moves = []       # MVN/MVP block moves (same shape as DMA records)
         self.ramw = {}        # RAM address -> {(stored byte tuple, store pc)}
 
 
@@ -172,6 +173,16 @@ class ConstState:
                 self._write(tgt, _UNK, 2, ins.pc)
             elif mode == DPX:
                 self.dp = {}
+            return
+        if mn in ("MVN", "MVP") and mode == BLK:
+            # Operand bytes: destination bank, then source bank.  X is the
+            # source address (the last byte for MVP), A+1 the byte count.
+            self.dmas.moves.append({"pc": ins.pc, "mvp": mn == "MVP",
+                                    "src": [self.x[0], self.x[1], (v >> 8) & 0xFF],
+                                    "len": [self.a[0], self.a[1]]})
+            self.a = [0xFF, 0xFF]
+            self.x = [None, None]
+            self.y = [None, None]
             return
         if mn == "AND" and mode == IMM_M:
             # Masking keeps (mask $FF) or clears (mask $00) whole bytes;
