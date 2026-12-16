@@ -167,7 +167,7 @@ CODE_1385E6:
   LDA.w $0533                           ; $1385EC
   AND.w #$00FF                          ; $1385EF
   TAX                                   ; $1385F2
-  LDA.l DATA_11D098,x                   ; $1385F3
+  LDA.l BIN_11D098,x                    ; $1385F3
   AND.w #$00FF                          ; $1385F7
   CLC                                   ; $1385FA
   ADC.b $00                             ; $1385FB
@@ -348,7 +348,7 @@ CODE_138780:
   LDA.b #$06                            ; $138780
   STA.b $00                             ; $138782
   LDX.w $0533                           ; $138784
-  LDA.l DATA_11D098,x                   ; $138787
+  LDA.l BIN_11D098,x                    ; $138787
   CLC                                   ; $13878B
   ADC.w $0534                           ; $13878C
   LDX.b $00                             ; $13878F
@@ -2960,13 +2960,13 @@ CODE_139D6D:
   LDA.w $0770                           ; $139D73
   BNE CODE_139D85                       ; $139D76
   LDX.w $0533                           ; $139D78
-  LDA.l DATA_11D098,x                   ; $139D7B
+  LDA.l BIN_11D098,x                    ; $139D7B
   CLC                                   ; $139D7F
   ADC.w $0534                           ; $139D80
   BRA CODE_139D8E                       ; $139D83
 CODE_139D85:
   LDX.b #$0F                            ; $139D85
-  LDA.l DATA_11D098,x                   ; $139D87
+  LDA.l BIN_11D098,x                    ; $139D87
   CLC                                   ; $139D8B
   ADC.b #$06                            ; $139D8C
 CODE_139D8E:
@@ -3007,18 +3007,178 @@ CODE_139DB4:
   STA.w $023F                           ; $139DE3
   RTL                                   ; $139DE6
   incbin "!baserom":$099DE7..$099E00    ; $139DE7-$139DFF (25 bytes)
-DATA_139E00:
-; data, 21 bytes (extent guessed); from read at $12F5F2
+BIN_139E00:
+; bin, 21 bytes (exact); from SMB2_AreaStream2 per-level index, read at $12F5F2
   incbin "!baserom":$099E00..$099E15    ; $139E00-$139E14 (21 bytes)
-DATA_139E15:
-; data, 1 bytes (extent guessed); from read at $12F607
+BIN_139E15:
+; bin, 1 bytes (exact); from SMB2_AreaStream2 bank, read at $12F607
   incbin "!baserom":$099E15..$099E16    ; $139E15-$139E15 (1 bytes)
-DATA_139E16:
-; data, 210 bytes (extent guessed); from read at $12F5FB
+PTRS_139E16:
+; ptrtable, 210 bytes (exact); from SMB2_AreaStream2 pointer table, read at $12F5FB
   incbin "!baserom":$099E16..$099EE8    ; $139E16-$139EE7 (210 bytes)
-DATA_139EE8:
-; data, 1835 bytes (extent guessed); from read at $12F601
-  incbin "!baserom":$099EE8..$09A613    ; $139EE8-$13A612 (1835 bytes)
+PTRS_139EE8:
+; ptrtable, 210 bytes (exact); from SMB2_AreaStream2 pointer table, read at $12F601
+  incbin "!baserom":$099EE8..$099FBA    ; $139EE8-$139FB9 (210 bytes)
+LEVEL_139FBA:
+; level, 13 bytes (exact); from SMB2_AreaStream2 entry 0
+  incbin "!baserom":$099FBA..$099FC7    ; $139FBA-$139FC6 (13 bytes)
+LEVEL_139FC7:
+; level, 49 bytes (exact); from SMB2_AreaStream2 entry 2
+  incbin "!baserom":$099FC7..$099FF8    ; $139FC7-$139FF7 (49 bytes)
+LEVEL_139FF8:
+; level, 237 bytes (exact); from SMB2_AreaStream2 entry 3
+  incbin "!baserom":$099FF8..$09A0E5    ; $139FF8-$13A0E4 (237 bytes)
+LEVEL_13A0E5:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 5
+  incbin "!baserom":$09A0E5..$09A0E8    ; $13A0E5-$13A0E7 (3 bytes)
+LEVEL_13A0E8:
+; level, 11 bytes (exact); from SMB2_AreaStream2 entry 13
+  incbin "!baserom":$09A0E8..$09A0F3    ; $13A0E8-$13A0F2 (11 bytes)
+LEVEL_13A0F3:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 15
+  incbin "!baserom":$09A0F3..$09A0F6    ; $13A0F3-$13A0F5 (3 bytes)
+LEVEL_13A0F6:
+; level, 119 bytes (exact); from SMB2_AreaStream2 entry 22
+  incbin "!baserom":$09A0F6..$09A16D    ; $13A0F6-$13A16C (119 bytes)
+  incbin "!baserom":$09A16D..$09A1B3    ; $13A16D-$13A1B2 (70 bytes)
+LEVEL_13A1B3:
+; level, 159 bytes (exact); from SMB2_AreaStream2 entry 23
+  incbin "!baserom":$09A1B3..$09A252    ; $13A1B3-$13A251 (159 bytes)
+LEVEL_13A252:
+; level, 55 bytes (exact); from SMB2_AreaStream2 entry 24
+  incbin "!baserom":$09A252..$09A289    ; $13A252-$13A288 (55 bytes)
+LEVEL_13A289:
+; level, 37 bytes (exact); from SMB2_AreaStream2 entry 30
+  incbin "!baserom":$09A289..$09A2AE    ; $13A289-$13A2AD (37 bytes)
+LEVEL_13A2AE:
+; level, 9 bytes (exact); from SMB2_AreaStream2 entry 31
+  incbin "!baserom":$09A2AE..$09A2B7    ; $13A2AE-$13A2B6 (9 bytes)
+  incbin "!baserom":$09A2B7..$09A2BD    ; $13A2B7-$13A2BC (6 bytes)
+LEVEL_13A2BD:
+; level, 57 bytes (exact); from SMB2_AreaStream2 entry 32
+  incbin "!baserom":$09A2BD..$09A2F6    ; $13A2BD-$13A2F5 (57 bytes)
+LEVEL_13A2F6:
+; level, 7 bytes (exact); from SMB2_AreaStream2 entry 34
+  incbin "!baserom":$09A2F6..$09A2FD    ; $13A2F6-$13A2FC (7 bytes)
+LEVEL_13A2FD:
+; level, 17 bytes (exact); from SMB2_AreaStream2 entry 40
+  incbin "!baserom":$09A2FD..$09A30E    ; $13A2FD-$13A30D (17 bytes)
+LEVEL_13A30E:
+; level, 63 bytes (exact); from SMB2_AreaStream2 entry 41
+  incbin "!baserom":$09A30E..$09A34D    ; $13A30E-$13A34C (63 bytes)
+LEVEL_13A34D:
+; level, 9 bytes (exact); from SMB2_AreaStream2 entry 43
+  incbin "!baserom":$09A34D..$09A356    ; $13A34D-$13A355 (9 bytes)
+LEVEL_13A356:
+; level, 17 bytes (exact); from SMB2_AreaStream2 entry 44
+  incbin "!baserom":$09A356..$09A367    ; $13A356-$13A366 (17 bytes)
+LEVEL_13A367:
+; level, 9 bytes (exact); from SMB2_AreaStream2 entry 46
+  incbin "!baserom":$09A367..$09A370    ; $13A367-$13A36F (9 bytes)
+LEVEL_13A370:
+; level, 11 bytes (exact); from SMB2_AreaStream2 entry 54
+  incbin "!baserom":$09A370..$09A37B    ; $13A370-$13A37A (11 bytes)
+LEVEL_13A37B:
+; level, 15 bytes (exact); from SMB2_AreaStream2 entry 56
+  incbin "!baserom":$09A37B..$09A38A    ; $13A37B-$13A389 (15 bytes)
+LEVEL_13A38A:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 58
+  incbin "!baserom":$09A38A..$09A38D    ; $13A38A-$13A38C (3 bytes)
+LEVEL_13A38D:
+; level, 5 bytes (exact); from SMB2_AreaStream2 entry 60
+  incbin "!baserom":$09A38D..$09A392    ; $13A38D-$13A391 (5 bytes)
+LEVEL_13A392:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 63
+  incbin "!baserom":$09A392..$09A395    ; $13A392-$13A394 (3 bytes)
+LEVEL_13A395:
+; level, 13 bytes (exact); from SMB2_AreaStream2 entry 65
+  incbin "!baserom":$09A395..$09A3A2    ; $13A395-$13A3A1 (13 bytes)
+LEVEL_13A3A2:
+; level, 11 bytes (exact); from SMB2_AreaStream2 entry 71
+  incbin "!baserom":$09A3A2..$09A3AD    ; $13A3A2-$13A3AC (11 bytes)
+LEVEL_13A3AD:
+; level, 7 bytes (exact); from SMB2_AreaStream2 entry 73
+  incbin "!baserom":$09A3AD..$09A3B4    ; $13A3AD-$13A3B3 (7 bytes)
+LEVEL_13A3B4:
+; level, 35 bytes (exact); from SMB2_AreaStream2 entry 89
+  incbin "!baserom":$09A3B4..$09A3D7    ; $13A3B4-$13A3D6 (35 bytes)
+LEVEL_13A3D7:
+; level, 65 bytes (exact); from SMB2_AreaStream2 entry 91
+  incbin "!baserom":$09A3D7..$09A418    ; $13A3D7-$13A417 (65 bytes)
+LEVEL_13A418:
+; level, 5 bytes (exact); from SMB2_AreaStream2 entry 92
+  incbin "!baserom":$09A418..$09A41D    ; $13A418-$13A41C (5 bytes)
+LEVEL_13A41D:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 103
+  incbin "!baserom":$09A41D..$09A420    ; $13A41D-$13A41F (3 bytes)
+LEVEL_13A420:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 105
+  incbin "!baserom":$09A420..$09A423    ; $13A420-$13A422 (3 bytes)
+LEVEL_13A423:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 114
+  incbin "!baserom":$09A423..$09A426    ; $13A423-$13A425 (3 bytes)
+LEVEL_13A426:
+; level, 5 bytes (exact); from SMB2_AreaStream2 entry 118
+  incbin "!baserom":$09A426..$09A42B    ; $13A426-$13A42A (5 bytes)
+LEVEL_13A42B:
+; level, 97 bytes (exact); from SMB2_AreaStream2 entry 123
+  incbin "!baserom":$09A42B..$09A48C    ; $13A42B-$13A48B (97 bytes)
+LEVEL_13A48C:
+; level, 43 bytes (exact); from SMB2_AreaStream2 entry 132
+  incbin "!baserom":$09A48C..$09A4B7    ; $13A48C-$13A4B6 (43 bytes)
+LEVEL_13A4B7:
+; level, 45 bytes (exact); from SMB2_AreaStream2 entry 133
+  incbin "!baserom":$09A4B7..$09A4E4    ; $13A4B7-$13A4E3 (45 bytes)
+LEVEL_13A4E4:
+; level, 7 bytes (exact); from SMB2_AreaStream2 entry 134
+  incbin "!baserom":$09A4E4..$09A4EB    ; $13A4E4-$13A4EA (7 bytes)
+LEVEL_13A4EB:
+; level, 31 bytes (exact); from SMB2_AreaStream2 entry 135
+  incbin "!baserom":$09A4EB..$09A50A    ; $13A4EB-$13A509 (31 bytes)
+LEVEL_13A50A:
+; level, 15 bytes (exact); from SMB2_AreaStream2 entry 136
+  incbin "!baserom":$09A50A..$09A519    ; $13A50A-$13A518 (15 bytes)
+LEVEL_13A519:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 144
+  incbin "!baserom":$09A519..$09A51C    ; $13A519-$13A51B (3 bytes)
+LEVEL_13A51C:
+; level, 53 bytes (exact); from SMB2_AreaStream2 entry 145
+  incbin "!baserom":$09A51C..$09A551    ; $13A51C-$13A550 (53 bytes)
+  incbin "!baserom":$09A551..$09A560    ; $13A551-$13A55F (15 bytes)
+LEVEL_13A560:
+; level, 7 bytes (exact); from SMB2_AreaStream2 entry 153
+  incbin "!baserom":$09A560..$09A567    ; $13A560-$13A566 (7 bytes)
+LEVEL_13A567:
+; level, 17 bytes (exact); from SMB2_AreaStream2 entry 156
+  incbin "!baserom":$09A567..$09A578    ; $13A567-$13A577 (17 bytes)
+LEVEL_13A578:
+; level, 13 bytes (exact); from SMB2_AreaStream2 entry 161
+  incbin "!baserom":$09A578..$09A585    ; $13A578-$13A584 (13 bytes)
+LEVEL_13A585:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 163
+  incbin "!baserom":$09A585..$09A588    ; $13A585-$13A587 (3 bytes)
+LEVEL_13A588:
+; level, 41 bytes (exact); from SMB2_AreaStream2 entry 177
+  incbin "!baserom":$09A588..$09A5B1    ; $13A588-$13A5B0 (41 bytes)
+LEVEL_13A5B1:
+; level, 5 bytes (exact); from SMB2_AreaStream2 entry 184
+  incbin "!baserom":$09A5B1..$09A5B6    ; $13A5B1-$13A5B5 (5 bytes)
+LEVEL_13A5B6:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 190
+  incbin "!baserom":$09A5B6..$09A5B9    ; $13A5B6-$13A5B8 (3 bytes)
+LEVEL_13A5B9:
+; level, 31 bytes (exact); from SMB2_AreaStream2 entry 191
+  incbin "!baserom":$09A5B9..$09A5D8    ; $13A5B9-$13A5D7 (31 bytes)
+LEVEL_13A5D8:
+; level, 35 bytes (exact); from SMB2_AreaStream2 entry 195
+  incbin "!baserom":$09A5D8..$09A5FB    ; $13A5D8-$13A5FA (35 bytes)
+LEVEL_13A5FB:
+; level, 13 bytes (exact); from SMB2_AreaStream2 entry 196
+  incbin "!baserom":$09A5FB..$09A608    ; $13A5FB-$13A607 (13 bytes)
+  incbin "!baserom":$09A608..$09A610    ; $13A608-$13A60F (8 bytes)
+LEVEL_13A610:
+; level, 3 bytes (exact); from SMB2_AreaStream2 entry 200
+  incbin "!baserom":$09A610..$09A613    ; $13A610-$13A612 (3 bytes)
 DATA_13A613:
 ; data, 10 bytes (extent guessed); from read at $13F2E5
   incbin "!baserom":$09A613..$09A61D    ; $13A613-$13A61C (10 bytes)
@@ -3249,7 +3409,7 @@ CODE_13DC11:
   BNE CODE_13DC11                       ; $13DC1F
   SEP.b #$30                            ; $13DC21
   LDX.w $0533                           ; $13DC23
-  LDA.l DATA_11D098,x                   ; $13DC26
+  LDA.l BIN_11D098,x                    ; $13DC26
   CLC                                   ; $13DC2A
   ADC.w $0534                           ; $13DC2B
   LDX.b #$06                            ; $13DC2E
@@ -5477,7 +5637,7 @@ CODE_13F3AD:
 
 CODE_13F3B9:
   LDX.w $0533                           ; $13F3B9
-  LDA.l DATA_11D098,x                   ; $13F3BC
+  LDA.l BIN_11D098,x                    ; $13F3BC
   CLC                                   ; $13F3C0
   ADC.w $0534                           ; $13F3C1
   TAX                                   ; $13F3C4
@@ -6449,7 +6609,7 @@ CODE_13FC81:
 
 CODE_13FC89:
   LDY.w $0533                           ; $13FC89
-  LDA.w DATA_11D098,y                   ; $13FC8C
+  LDA.w BIN_11D098,y                    ; $13FC8C
   CLC                                   ; $13FC8F
   ADC.w $0534                           ; $13FC90
   TAX                                   ; $13FC93

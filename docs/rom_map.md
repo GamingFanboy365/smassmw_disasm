@@ -72,6 +72,14 @@ What has been located in them so far, with the code that proves each block, is i
 * **SMB1 / Lost Levels areas**, banks `$04` (`$04:C1D8`–`$04:D775`) and `$0E`
   (`$0E:C300`–`$0E:F4C7`), through split pointer tables read by `SMB1_LoadAreaPointers`
   (`$04:C041`) and `LL_LoadAreaPointers` (`$0E:C3BD`). Formats in `tools/disasm/smb1.py`.
+* **SMB2 areas**: 210 slots (21 levels × 10 areas), each with two object streams reached
+  through a per-level base table plus split low/high pointer tables. Area objects
+  (`$11:D098`/`$D0AD`/`$D17F` USA, `$11:D130`/`$D145`/`$D217` EUR, loaded by
+  `SMB2_LoadLevelAreas`) fill `$11:D251`–`$11:F4B1` exactly, one stream after another. The
+  second stream set (`$13:9E00`/`$9E16`/`$9EE8`, bank byte `$13:9E15`) is in bank `$13`;
+  between its streams are four short runs (`$13:A16D`, `$A2B7`, `$A551`, `$A608`) that start
+  mid-command, so they look like leftover tails of edited streams rather than whole
+  streams. Formats in `tools/disasm/smb2.py`.
 
 ### How the data finder reaches indirect loads
 

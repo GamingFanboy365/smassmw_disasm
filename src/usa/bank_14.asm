@@ -2611,7 +2611,7 @@ CODE_14E30F:
 
 CODE_14E32E:
   LDX.w $0533                           ; $14E32E
-  LDA.l DATA_11D098,x                   ; $14E331
+  LDA.l BIN_11D098,x                    ; $14E331
   CLC                                   ; $14E335
   ADC.w $0534                           ; $14E336
   TAX                                   ; $14E339
@@ -2740,13 +2740,13 @@ CODE_14E419:
 
 CODE_14E425:
   LDY.w $0533                           ; $14E425
-  LDA.w DATA_11D098,y                   ; $14E428
+  LDA.w BIN_11D098,y                    ; $14E428
   CLC                                   ; $14E42B
   ADC.b #$04                            ; $14E42C
   TAY                                   ; $14E42E
-  LDA.w DATA_11D0AD,y                   ; $14E42F
+  LDA.w PTRS_11D0AD,y                   ; $14E42F
   STA.b $05                             ; $14E432
-  LDA.w DATA_11D17F,y                   ; $14E434
+  LDA.w PTRS_11D17F,y                   ; $14E434
   STA.b $06                             ; $14E437
   LDA.b #$1A                            ; $14E439
   STA.b $02                             ; $14E43B

@@ -15553,7 +15553,7 @@ CODE_12F45D:
   INY                                   ; $12F45F
   BNE CODE_12F45D                       ; $12F460
   LDX.w $0533                           ; $12F462
-  LDA.l DATA_11D098,x                   ; $12F465
+  LDA.l BIN_11D098,x                    ; $12F465
   CLC                                   ; $12F469
   ADC.b #$04                            ; $12F46A
   TAX                                   ; $12F46C
@@ -15604,10 +15604,10 @@ CODE_12F4E0:
   LDA.w $02B7                           ; $12F4E4
   BEQ CODE_12F4D3                       ; $12F4E7
   JSL CODE_118009                       ; $12F4E9
-  JSR CODE_12F4F1                       ; $12F4ED
+  JSR SMB2_LoadLevelAreas               ; $12F4ED
   RTL                                   ; $12F4F0
 
-CODE_12F4F1:
+SMB2_LoadLevelAreas:
   LDA.w $0534                           ; $12F4F1
   PHA                                   ; $12F4F4
   LDX.w $0533                           ; $12F4F5
@@ -15616,13 +15616,13 @@ CODE_12F4F1:
   STA.w $0534                           ; $12F4FF
 CODE_12F502:
   LDX.w $0533                           ; $12F502
-  LDA.l DATA_11D098,x                   ; $12F505
+  LDA.l BIN_11D098,x                    ; $12F505
   CLC                                   ; $12F509
   ADC.w $0534                           ; $12F50A
   TAX                                   ; $12F50D
-  LDA.l DATA_11D0AD,x                   ; $12F50E
+  LDA.l PTRS_11D0AD,x                   ; $12F50E
   STA.b $D9                             ; $12F512
-  LDA.l DATA_11D17F,x                   ; $12F514
+  LDA.l PTRS_11D17F,x                   ; $12F514
   STA.b $DA                             ; $12F518
   JSR CODE_12F55F                       ; $12F51A
   JSL CODE_15A123                       ; $12F51D
@@ -15701,7 +15701,7 @@ CODE_12F55F:
   STZ.b $E5                             ; $12F59E
   STZ.b $E6                             ; $12F5A0
   LDX.w $0533                           ; $12F5A2
-  LDA.l DATA_11D098,x                   ; $12F5A5
+  LDA.l BIN_11D098,x                    ; $12F5A5
   CLC                                   ; $12F5A9
   ADC.w $0534                           ; $12F5AA
   TAX                                   ; $12F5AD
@@ -15725,13 +15725,13 @@ CODE_12F5C1:
 
 CODE_12F5D2:
   LDY.w $0533                           ; $12F5D2
-  LDA.w DATA_11D098,y                   ; $12F5D5
+  LDA.w BIN_11D098,y                    ; $12F5D5
   CLC                                   ; $12F5D8
   ADC.w $0534                           ; $12F5D9
   TAY                                   ; $12F5DC
-  LDA.w DATA_11D0AD,y                   ; $12F5DD
+  LDA.w PTRS_11D0AD,y                   ; $12F5DD
   STA.b $D9                             ; $12F5E0
-  LDA.w DATA_11D17F,y                   ; $12F5E2
+  LDA.w PTRS_11D17F,y                   ; $12F5E2
   STA.b $DA                             ; $12F5E5
   RTL                                   ; $12F5E7
 
@@ -15743,15 +15743,15 @@ CODE_12F5E8:
 
 CODE_12F5EF:
   LDX.w $0533                           ; $12F5EF
-  LDA.l DATA_139E00,x                   ; $12F5F2
+  LDA.l BIN_139E00,x                    ; $12F5F2
   CLC                                   ; $12F5F6
   ADC.w $0534                           ; $12F5F7
   TAX                                   ; $12F5FA
-  LDA.l DATA_139E16,x                   ; $12F5FB
+  LDA.l PTRS_139E16,x                   ; $12F5FB
   STA.b $05                             ; $12F5FF
-  LDA.l DATA_139EE8,x                   ; $12F601
+  LDA.l PTRS_139EE8,x                   ; $12F601
   STA.b $06                             ; $12F605
-  LDA.l DATA_139E15                     ; $12F607
+  LDA.l BIN_139E15                      ; $12F607
   STA.b $07                             ; $12F60B
 CODE_12F60D:
   RTS                                   ; $12F60D
@@ -16419,13 +16419,13 @@ DATA_12FACD:
 CODE_12FAD5:
   JSR CODE_12F263                       ; $12FAD5
   LDX.w $0533                           ; $12FAD8
-  LDA.l DATA_11D098,x                   ; $12FADB
+  LDA.l BIN_11D098,x                    ; $12FADB
   CLC                                   ; $12FADF
   ADC.w $0534                           ; $12FAE0
   TAX                                   ; $12FAE3
-  LDA.w DATA_11D0AD,x                   ; $12FAE4
+  LDA.w PTRS_11D0AD,x                   ; $12FAE4
   STA.b $D9                             ; $12FAE7
-  LDA.w DATA_11D17F,x                   ; $12FAE9
+  LDA.w PTRS_11D17F,x                   ; $12FAE9
   STA.b $DA                             ; $12FAEC
   LDY.b #$00                            ; $12FAEE
   LDA.b ($D9),y                         ; $12FAF0
@@ -16479,7 +16479,7 @@ CODE_12FB15:
   LDA.b $EB                             ; $12FB4A
   BNE CODE_12FB78                       ; $12FB4C
   LDX.w $0533                           ; $12FB4E
-  LDA.l DATA_11D098,x                   ; $12FB51
+  LDA.l BIN_11D098,x                    ; $12FB51
   CLC                                   ; $12FB55
   ADC.w $0534                           ; $12FB56
   TAX                                   ; $12FB59
@@ -16787,15 +16787,15 @@ CODE_12FD9A:
   STA.w $0534                           ; $12FDA8
 CODE_12FDAB:
   LDX.w $0533                           ; $12FDAB
-  LDA.l DATA_139E00,x                   ; $12FDAE
+  LDA.l BIN_139E00,x                    ; $12FDAE
   CLC                                   ; $12FDB2
   ADC.w $0534                           ; $12FDB3
   TAX                                   ; $12FDB6
-  LDA.l DATA_139E16,x                   ; $12FDB7
+  LDA.l PTRS_139E16,x                   ; $12FDB7
   STA.b $05                             ; $12FDBB
-  LDA.l DATA_139EE8,x                   ; $12FDBD
+  LDA.l PTRS_139EE8,x                   ; $12FDBD
   STA.b $06                             ; $12FDC1
-  LDA.l DATA_139E15                     ; $12FDC3
+  LDA.l BIN_139E15                      ; $12FDC3
   STA.b $07                             ; $12FDC7
   STZ.b $E9                             ; $12FDC9
   STZ.b $E6                             ; $12FDCB

@@ -509,7 +509,7 @@ CODE_1583E6:
 
 CODE_1583F2:
   LDX.w $0533                           ; $1583F2
-  LDA.l DATA_11D130,x                   ; $1583F5
+  LDA.l BIN_11D130,x                    ; $1583F5
   CLC                                   ; $1583F9
   ADC.w $0534                           ; $1583FA
   TAX                                   ; $1583FD

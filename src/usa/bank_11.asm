@@ -623,7 +623,7 @@ CODE_118586:
   BRA CODE_1185C6                       ; $1185A0
 CODE_1185A2:
   LDY.w $0533                           ; $1185A2
-  LDA.w DATA_11D098,y                   ; $1185A5
+  LDA.w BIN_11D098,y                    ; $1185A5
   CLC                                   ; $1185A8
   ADC.w $0534                           ; $1185A9
   TAY                                   ; $1185AC
@@ -3031,15 +3031,361 @@ DATA_11D038:
 DATA_11D042:
 ; data, 86 bytes (extent guessed); from read at $15851C
   incbin "!baserom":$08D042..$08D098    ; $11D042-$11D097 (86 bytes)
-DATA_11D098:
-; data, 21 bytes (extent guessed); from read at $1185A5
+BIN_11D098:
+; bin, 21 bytes (exact); from SMB2_Area per-level index, read at $1185A5
   incbin "!baserom":$08D098..$08D0AD    ; $11D098-$11D0AC (21 bytes)
-DATA_11D0AD:
-; data, 210 bytes (extent guessed); from read at $12F50E
+PTRS_11D0AD:
+; ptrtable, 210 bytes (exact); from SMB2_Area pointer table, read at $12F50E
   incbin "!baserom":$08D0AD..$08D17F    ; $11D0AD-$11D17E (210 bytes)
-DATA_11D17F:
-; data, 9020 bytes (extent guessed); from read at $12F514
-  incbin "!baserom":$08D17F..$08F4BB    ; $11D17F-$11F4BA (9020 bytes)
+PTRS_11D17F:
+; ptrtable, 210 bytes (exact); from SMB2_Area pointer table, read at $12F514
+  incbin "!baserom":$08D17F..$08D251    ; $11D17F-$11D250 (210 bytes)
+LEVEL_11D251:
+; level, 33 bytes (exact); from SMB2_Area entry 0
+  incbin "!baserom":$08D251..$08D272    ; $11D251-$11D271 (33 bytes)
+LEVEL_11D272:
+; level, 80 bytes (exact); from SMB2_Area entry 1
+  incbin "!baserom":$08D272..$08D2C2    ; $11D272-$11D2C1 (80 bytes)
+LEVEL_11D2C2:
+; level, 169 bytes (exact); from SMB2_Area entry 2
+  incbin "!baserom":$08D2C2..$08D36B    ; $11D2C2-$11D36A (169 bytes)
+LEVEL_11D36B:
+; level, 50 bytes (exact); from SMB2_Area entry 3
+  incbin "!baserom":$08D36B..$08D39D    ; $11D36B-$11D39C (50 bytes)
+LEVEL_11D39D:
+; level, 32 bytes (exact); from SMB2_Area entry 4
+  incbin "!baserom":$08D39D..$08D3BD    ; $11D39D-$11D3BC (32 bytes)
+LEVEL_11D3BD:
+; level, 61 bytes (exact); from SMB2_Area entry 5
+  incbin "!baserom":$08D3BD..$08D3FA    ; $11D3BD-$11D3F9 (61 bytes)
+LEVEL_11D3FA:
+; level, 127 bytes (exact); from SMB2_Area entry 10
+  incbin "!baserom":$08D3FA..$08D479    ; $11D3FA-$11D478 (127 bytes)
+LEVEL_11D479:
+; level, 83 bytes (exact); from SMB2_Area entry 11
+  incbin "!baserom":$08D479..$08D4CC    ; $11D479-$11D4CB (83 bytes)
+LEVEL_11D4CC:
+; level, 71 bytes (exact); from SMB2_Area entry 12
+  incbin "!baserom":$08D4CC..$08D513    ; $11D4CC-$11D512 (71 bytes)
+LEVEL_11D513:
+; level, 36 bytes (exact); from SMB2_Area entry 13
+  incbin "!baserom":$08D513..$08D537    ; $11D513-$11D536 (36 bytes)
+LEVEL_11D537:
+; level, 33 bytes (exact); from SMB2_Area entry 14
+  incbin "!baserom":$08D537..$08D558    ; $11D537-$11D557 (33 bytes)
+LEVEL_11D558:
+; level, 177 bytes (exact); from SMB2_Area entry 15
+  incbin "!baserom":$08D558..$08D609    ; $11D558-$11D608 (177 bytes)
+LEVEL_11D609:
+; level, 23 bytes (exact); from SMB2_Area entry 21
+  incbin "!baserom":$08D609..$08D620    ; $11D609-$11D61F (23 bytes)
+LEVEL_11D620:
+; level, 133 bytes (exact); from SMB2_Area entry 22
+  incbin "!baserom":$08D620..$08D6A5    ; $11D620-$11D6A4 (133 bytes)
+LEVEL_11D6A5:
+; level, 117 bytes (exact); from SMB2_Area entry 23
+  incbin "!baserom":$08D6A5..$08D71A    ; $11D6A5-$11D719 (117 bytes)
+LEVEL_11D71A:
+; level, 39 bytes (exact); from SMB2_Area entry 24
+  incbin "!baserom":$08D71A..$08D741    ; $11D71A-$11D740 (39 bytes)
+LEVEL_11D741:
+; level, 142 bytes (exact); from SMB2_Area entry 30
+  incbin "!baserom":$08D741..$08D7CF    ; $11D741-$11D7CE (142 bytes)
+LEVEL_11D7CF:
+; level, 42 bytes (exact); from SMB2_Area entry 31
+  incbin "!baserom":$08D7CF..$08D7F9    ; $11D7CF-$11D7F8 (42 bytes)
+LEVEL_11D7F9:
+; level, 36 bytes (exact); from SMB2_Area entry 32
+  incbin "!baserom":$08D7F9..$08D81D    ; $11D7F9-$11D81C (36 bytes)
+LEVEL_11D81D:
+; level, 41 bytes (exact); from SMB2_Area entry 34
+  incbin "!baserom":$08D81D..$08D846    ; $11D81D-$11D845 (41 bytes)
+LEVEL_11D846:
+; level, 23 bytes (exact); from SMB2_Area entry 40
+  incbin "!baserom":$08D846..$08D85D    ; $11D846-$11D85C (23 bytes)
+LEVEL_11D85D:
+; level, 160 bytes (exact); from SMB2_Area entry 41
+  incbin "!baserom":$08D85D..$08D8FD    ; $11D85D-$11D8FC (160 bytes)
+LEVEL_11D8FD:
+; level, 72 bytes (exact); from SMB2_Area entry 42
+  incbin "!baserom":$08D8FD..$08D945    ; $11D8FD-$11D944 (72 bytes)
+LEVEL_11D945:
+; level, 75 bytes (exact); from SMB2_Area entry 43
+  incbin "!baserom":$08D945..$08D990    ; $11D945-$11D98F (75 bytes)
+LEVEL_11D990:
+; level, 41 bytes (exact); from SMB2_Area entry 44
+  incbin "!baserom":$08D990..$08D9B9    ; $11D990-$11D9B8 (41 bytes)
+LEVEL_11D9B9:
+; level, 43 bytes (exact); from SMB2_Area entry 45
+  incbin "!baserom":$08D9B9..$08D9E4    ; $11D9B9-$11D9E3 (43 bytes)
+LEVEL_11D9E4:
+; level, 18 bytes (exact); from SMB2_Area entry 50
+  incbin "!baserom":$08D9E4..$08D9F6    ; $11D9E4-$11D9F5 (18 bytes)
+LEVEL_11D9F6:
+; level, 183 bytes (exact); from SMB2_Area entry 51
+  incbin "!baserom":$08D9F6..$08DAAD    ; $11D9F6-$11DAAC (183 bytes)
+LEVEL_11DAAD:
+; level, 24 bytes (exact); from SMB2_Area entry 52
+  incbin "!baserom":$08DAAD..$08DAC5    ; $11DAAD-$11DAC4 (24 bytes)
+LEVEL_11DAC5:
+; level, 85 bytes (exact); from SMB2_Area entry 53
+  incbin "!baserom":$08DAC5..$08DB1A    ; $11DAC5-$11DB19 (85 bytes)
+LEVEL_11DB1A:
+; level, 39 bytes (exact); from SMB2_Area entry 54
+  incbin "!baserom":$08DB1A..$08DB41    ; $11DB1A-$11DB40 (39 bytes)
+LEVEL_11DB41:
+; level, 100 bytes (exact); from SMB2_Area entry 55
+  incbin "!baserom":$08DB41..$08DBA5    ; $11DB41-$11DBA4 (100 bytes)
+LEVEL_11DBA5:
+; level, 41 bytes (exact); from SMB2_Area entry 56
+  incbin "!baserom":$08DBA5..$08DBCE    ; $11DBA5-$11DBCD (41 bytes)
+LEVEL_11DBCE:
+; level, 27 bytes (exact); from SMB2_Area entry 57
+  incbin "!baserom":$08DBCE..$08DBE9    ; $11DBCE-$11DBE8 (27 bytes)
+LEVEL_11DBE9:
+; level, 33 bytes (exact); from SMB2_Area entry 60
+  incbin "!baserom":$08DBE9..$08DC0A    ; $11DBE9-$11DC09 (33 bytes)
+LEVEL_11DC0A:
+; level, 86 bytes (exact); from SMB2_Area entry 61
+  incbin "!baserom":$08DC0A..$08DC60    ; $11DC0A-$11DC5F (86 bytes)
+LEVEL_11DC60:
+; level, 27 bytes (exact); from SMB2_Area entry 62
+  incbin "!baserom":$08DC60..$08DC7B    ; $11DC60-$11DC7A (27 bytes)
+LEVEL_11DC7B:
+; level, 117 bytes (exact); from SMB2_Area entry 63
+  incbin "!baserom":$08DC7B..$08DCF0    ; $11DC7B-$11DCEF (117 bytes)
+LEVEL_11DCF0:
+; level, 50 bytes (exact); from SMB2_Area entry 64
+  incbin "!baserom":$08DCF0..$08DD22    ; $11DCF0-$11DD21 (50 bytes)
+LEVEL_11DD22:
+; level, 165 bytes (exact); from SMB2_Area entry 65
+  incbin "!baserom":$08DD22..$08DDC7    ; $11DD22-$11DDC6 (165 bytes)
+LEVEL_11DDC7:
+; level, 170 bytes (exact); from SMB2_Area entry 71
+  incbin "!baserom":$08DDC7..$08DE71    ; $11DDC7-$11DE70 (170 bytes)
+LEVEL_11DE71:
+; level, 38 bytes (exact); from SMB2_Area entry 72
+  incbin "!baserom":$08DE71..$08DE97    ; $11DE71-$11DE96 (38 bytes)
+LEVEL_11DE97:
+; level, 22 bytes (exact); from SMB2_Area entry 73
+  incbin "!baserom":$08DE97..$08DEAD    ; $11DE97-$11DEAC (22 bytes)
+LEVEL_11DEAD:
+; level, 47 bytes (exact); from SMB2_Area entry 81
+  incbin "!baserom":$08DEAD..$08DEDC    ; $11DEAD-$11DEDB (47 bytes)
+LEVEL_11DEDC:
+; level, 70 bytes (exact); from SMB2_Area entry 82
+  incbin "!baserom":$08DEDC..$08DF22    ; $11DEDC-$11DF21 (70 bytes)
+LEVEL_11DF22:
+; level, 205 bytes (exact); from SMB2_Area entry 83
+  incbin "!baserom":$08DF22..$08DFEF    ; $11DF22-$11DFEE (205 bytes)
+LEVEL_11DFEF:
+; level, 93 bytes (exact); from SMB2_Area entry 84
+  incbin "!baserom":$08DFEF..$08E04C    ; $11DFEF-$11E04B (93 bytes)
+LEVEL_11E04C:
+; level, 95 bytes (exact); from SMB2_Area entry 85
+  incbin "!baserom":$08E04C..$08E0AB    ; $11E04C-$11E0AA (95 bytes)
+LEVEL_11E0AB:
+; level, 19 bytes (exact); from SMB2_Area entry 86
+  incbin "!baserom":$08E0AB..$08E0BE    ; $11E0AB-$11E0BD (19 bytes)
+LEVEL_11E0BE:
+; level, 67 bytes (exact); from SMB2_Area entry 87
+  incbin "!baserom":$08E0BE..$08E101    ; $11E0BE-$11E100 (67 bytes)
+LEVEL_11E101:
+; level, 24 bytes (exact); from SMB2_Area entry 88
+  incbin "!baserom":$08E101..$08E119    ; $11E101-$11E118 (24 bytes)
+LEVEL_11E119:
+; level, 109 bytes (exact); from SMB2_Area entry 90
+  incbin "!baserom":$08E119..$08E186    ; $11E119-$11E185 (109 bytes)
+LEVEL_11E186:
+; level, 127 bytes (exact); from SMB2_Area entry 91
+  incbin "!baserom":$08E186..$08E205    ; $11E186-$11E204 (127 bytes)
+LEVEL_11E205:
+; level, 18 bytes (exact); from SMB2_Area entry 92
+  incbin "!baserom":$08E205..$08E217    ; $11E205-$11E216 (18 bytes)
+LEVEL_11E217:
+; level, 96 bytes (exact); from SMB2_Area entry 101
+  incbin "!baserom":$08E217..$08E277    ; $11E217-$11E276 (96 bytes)
+LEVEL_11E277:
+; level, 144 bytes (exact); from SMB2_Area entry 102
+  incbin "!baserom":$08E277..$08E307    ; $11E277-$11E306 (144 bytes)
+LEVEL_11E307:
+; level, 51 bytes (exact); from SMB2_Area entry 103
+  incbin "!baserom":$08E307..$08E33A    ; $11E307-$11E339 (51 bytes)
+LEVEL_11E33A:
+; level, 40 bytes (exact); from SMB2_Area entry 104
+  incbin "!baserom":$08E33A..$08E362    ; $11E33A-$11E361 (40 bytes)
+LEVEL_11E362:
+; level, 19 bytes (exact); from SMB2_Area entry 110
+  incbin "!baserom":$08E362..$08E375    ; $11E362-$11E374 (19 bytes)
+LEVEL_11E375:
+; level, 114 bytes (exact); from SMB2_Area entry 111
+  incbin "!baserom":$08E375..$08E3E7    ; $11E375-$11E3E6 (114 bytes)
+LEVEL_11E3E7:
+; level, 125 bytes (exact); from SMB2_Area entry 112
+  incbin "!baserom":$08E3E7..$08E464    ; $11E3E7-$11E463 (125 bytes)
+LEVEL_11E464:
+; level, 83 bytes (exact); from SMB2_Area entry 113
+  incbin "!baserom":$08E464..$08E4B7    ; $11E464-$11E4B6 (83 bytes)
+LEVEL_11E4B7:
+; level, 55 bytes (exact); from SMB2_Area entry 114
+  incbin "!baserom":$08E4B7..$08E4EE    ; $11E4B7-$11E4ED (55 bytes)
+LEVEL_11E4EE:
+; level, 19 bytes (exact); from SMB2_Area entry 115
+  incbin "!baserom":$08E4EE..$08E501    ; $11E4EE-$11E500 (19 bytes)
+LEVEL_11E501:
+; level, 36 bytes (exact); from SMB2_Area entry 116
+  incbin "!baserom":$08E501..$08E525    ; $11E501-$11E524 (36 bytes)
+LEVEL_11E525:
+; level, 55 bytes (exact); from SMB2_Area entry 117
+  incbin "!baserom":$08E525..$08E55C    ; $11E525-$11E55B (55 bytes)
+LEVEL_11E55C:
+; level, 72 bytes (exact); from SMB2_Area entry 118
+  incbin "!baserom":$08E55C..$08E5A4    ; $11E55C-$11E5A3 (72 bytes)
+LEVEL_11E5A4:
+; level, 156 bytes (exact); from SMB2_Area entry 121
+  incbin "!baserom":$08E5A4..$08E640    ; $11E5A4-$11E63F (156 bytes)
+LEVEL_11E640:
+; level, 22 bytes (exact); from SMB2_Area entry 122
+  incbin "!baserom":$08E640..$08E656    ; $11E640-$11E655 (22 bytes)
+LEVEL_11E656:
+; level, 17 bytes (exact); from SMB2_Area entry 123
+  incbin "!baserom":$08E656..$08E667    ; $11E656-$11E666 (17 bytes)
+LEVEL_11E667:
+; level, 167 bytes (exact); from SMB2_Area entry 131
+  incbin "!baserom":$08E667..$08E70E    ; $11E667-$11E70D (167 bytes)
+LEVEL_11E70E:
+; level, 72 bytes (exact); from SMB2_Area entry 132
+  incbin "!baserom":$08E70E..$08E756    ; $11E70E-$11E755 (72 bytes)
+LEVEL_11E756:
+; level, 109 bytes (exact); from SMB2_Area entry 133
+  incbin "!baserom":$08E756..$08E7C3    ; $11E756-$11E7C2 (109 bytes)
+LEVEL_11E7C3:
+; level, 54 bytes (exact); from SMB2_Area entry 134
+  incbin "!baserom":$08E7C3..$08E7F9    ; $11E7C3-$11E7F8 (54 bytes)
+LEVEL_11E7F9:
+; level, 42 bytes (exact); from SMB2_Area entry 135
+  incbin "!baserom":$08E7F9..$08E823    ; $11E7F9-$11E822 (42 bytes)
+LEVEL_11E823:
+; level, 17 bytes (exact); from SMB2_Area entry 136
+  incbin "!baserom":$08E823..$08E834    ; $11E823-$11E833 (17 bytes)
+LEVEL_11E834:
+; level, 170 bytes (exact); from SMB2_Area entry 141
+  incbin "!baserom":$08E834..$08E8DE    ; $11E834-$11E8DD (170 bytes)
+LEVEL_11E8DE:
+; level, 77 bytes (exact); from SMB2_Area entry 142
+  incbin "!baserom":$08E8DE..$08E92B    ; $11E8DE-$11E92A (77 bytes)
+LEVEL_11E92B:
+; level, 163 bytes (exact); from SMB2_Area entry 143
+  incbin "!baserom":$08E92B..$08E9CE    ; $11E92B-$11E9CD (163 bytes)
+LEVEL_11E9CE:
+; level, 100 bytes (exact); from SMB2_Area entry 144
+  incbin "!baserom":$08E9CE..$08EA32    ; $11E9CE-$11EA31 (100 bytes)
+LEVEL_11EA32:
+; level, 36 bytes (exact); from SMB2_Area entry 145
+  incbin "!baserom":$08EA32..$08EA56    ; $11EA32-$11EA55 (36 bytes)
+LEVEL_11EA56:
+; level, 161 bytes (exact); from SMB2_Area entry 150
+  incbin "!baserom":$08EA56..$08EAF7    ; $11EA56-$11EAF6 (161 bytes)
+LEVEL_11EAF7:
+; level, 103 bytes (exact); from SMB2_Area entry 151
+  incbin "!baserom":$08EAF7..$08EB5E    ; $11EAF7-$11EB5D (103 bytes)
+LEVEL_11EB5E:
+; level, 36 bytes (exact); from SMB2_Area entry 152
+  incbin "!baserom":$08EB5E..$08EB82    ; $11EB5E-$11EB81 (36 bytes)
+LEVEL_11EB82:
+; level, 41 bytes (exact); from SMB2_Area entry 153
+  incbin "!baserom":$08EB82..$08EBAB    ; $11EB82-$11EBAA (41 bytes)
+LEVEL_11EBAB:
+; level, 31 bytes (exact); from SMB2_Area entry 154
+  incbin "!baserom":$08EBAB..$08EBCA    ; $11EBAB-$11EBC9 (31 bytes)
+LEVEL_11EBCA:
+; level, 56 bytes (exact); from SMB2_Area entry 155
+  incbin "!baserom":$08EBCA..$08EC02    ; $11EBCA-$11EC01 (56 bytes)
+LEVEL_11EC02:
+; level, 36 bytes (exact); from SMB2_Area entry 156
+  incbin "!baserom":$08EC02..$08EC26    ; $11EC02-$11EC25 (36 bytes)
+LEVEL_11EC26:
+; level, 19 bytes (exact); from SMB2_Area entry 160
+  incbin "!baserom":$08EC26..$08EC39    ; $11EC26-$11EC38 (19 bytes)
+LEVEL_11EC39:
+; level, 65 bytes (exact); from SMB2_Area entry 161
+  incbin "!baserom":$08EC39..$08EC7A    ; $11EC39-$11EC79 (65 bytes)
+LEVEL_11EC7A:
+; level, 44 bytes (exact); from SMB2_Area entry 162
+  incbin "!baserom":$08EC7A..$08ECA6    ; $11EC7A-$11ECA5 (44 bytes)
+LEVEL_11ECA6:
+; level, 14 bytes (exact); from SMB2_Area entry 170
+  incbin "!baserom":$08ECA6..$08ECB4    ; $11ECA6-$11ECB3 (14 bytes)
+LEVEL_11ECB4:
+; level, 118 bytes (exact); from SMB2_Area entry 171
+  incbin "!baserom":$08ECB4..$08ED2A    ; $11ECB4-$11ED29 (118 bytes)
+LEVEL_11ED2A:
+; level, 189 bytes (exact); from SMB2_Area entry 172
+  incbin "!baserom":$08ED2A..$08EDE7    ; $11ED2A-$11EDE6 (189 bytes)
+LEVEL_11EDE7:
+; level, 218 bytes (exact); from SMB2_Area entry 173
+  incbin "!baserom":$08EDE7..$08EEC1    ; $11EDE7-$11EEC0 (218 bytes)
+LEVEL_11EEC1:
+; level, 73 bytes (exact); from SMB2_Area entry 174
+  incbin "!baserom":$08EEC1..$08EF0A    ; $11EEC1-$11EF09 (73 bytes)
+LEVEL_11EF0A:
+; level, 29 bytes (exact); from SMB2_Area entry 175
+  incbin "!baserom":$08EF0A..$08EF27    ; $11EF0A-$11EF26 (29 bytes)
+LEVEL_11EF27:
+; level, 44 bytes (exact); from SMB2_Area entry 176
+  incbin "!baserom":$08EF27..$08EF53    ; $11EF27-$11EF52 (44 bytes)
+LEVEL_11EF53:
+; level, 22 bytes (exact); from SMB2_Area entry 180
+  incbin "!baserom":$08EF53..$08EF69    ; $11EF53-$11EF68 (22 bytes)
+LEVEL_11EF69:
+; level, 120 bytes (exact); from SMB2_Area entry 181
+  incbin "!baserom":$08EF69..$08EFE1    ; $11EF69-$11EFE0 (120 bytes)
+LEVEL_11EFE1:
+; level, 73 bytes (exact); from SMB2_Area entry 182
+  incbin "!baserom":$08EFE1..$08F02A    ; $11EFE1-$11F029 (73 bytes)
+LEVEL_11F02A:
+; level, 104 bytes (exact); from SMB2_Area entry 183
+  incbin "!baserom":$08F02A..$08F092    ; $11F02A-$11F091 (104 bytes)
+LEVEL_11F092:
+; level, 34 bytes (exact); from SMB2_Area entry 184
+  incbin "!baserom":$08F092..$08F0B4    ; $11F092-$11F0B3 (34 bytes)
+LEVEL_11F0B4:
+; level, 34 bytes (exact); from SMB2_Area entry 185
+  incbin "!baserom":$08F0B4..$08F0D6    ; $11F0B4-$11F0D5 (34 bytes)
+LEVEL_11F0D6:
+; level, 56 bytes (exact); from SMB2_Area entry 190
+  incbin "!baserom":$08F0D6..$08F10E    ; $11F0D6-$11F10D (56 bytes)
+LEVEL_11F10E:
+; level, 98 bytes (exact); from SMB2_Area entry 191
+  incbin "!baserom":$08F10E..$08F170    ; $11F10E-$11F16F (98 bytes)
+LEVEL_11F170:
+; level, 181 bytes (exact); from SMB2_Area entry 192
+  incbin "!baserom":$08F170..$08F225    ; $11F170-$11F224 (181 bytes)
+LEVEL_11F225:
+; level, 56 bytes (exact); from SMB2_Area entry 193
+  incbin "!baserom":$08F225..$08F25D    ; $11F225-$11F25C (56 bytes)
+LEVEL_11F25D:
+; level, 119 bytes (exact); from SMB2_Area entry 194
+  incbin "!baserom":$08F25D..$08F2D4    ; $11F25D-$11F2D3 (119 bytes)
+LEVEL_11F2D4:
+; level, 51 bytes (exact); from SMB2_Area entry 195
+  incbin "!baserom":$08F2D4..$08F307    ; $11F2D4-$11F306 (51 bytes)
+LEVEL_11F307:
+; level, 137 bytes (exact); from SMB2_Area entry 196
+  incbin "!baserom":$08F307..$08F390    ; $11F307-$11F38F (137 bytes)
+LEVEL_11F390:
+; level, 73 bytes (exact); from SMB2_Area entry 197
+  incbin "!baserom":$08F390..$08F3D9    ; $11F390-$11F3D8 (73 bytes)
+LEVEL_11F3D9:
+; level, 133 bytes (exact); from SMB2_Area entry 198
+  incbin "!baserom":$08F3D9..$08F45E    ; $11F3D9-$11F45D (133 bytes)
+LEVEL_11F45E:
+; level, 79 bytes (exact); from SMB2_Area entry 199
+  incbin "!baserom":$08F45E..$08F4AD    ; $11F45E-$11F4AC (79 bytes)
+LEVEL_11F4AD:
+; level, 5 bytes (exact); from SMB2_Area entry 200
+  incbin "!baserom":$08F4AD..$08F4B2    ; $11F4AD-$11F4B1 (5 bytes)
+  incbin "!baserom":$08F4B2..$08F4BB    ; $11F4B2-$11F4BA (9 bytes)
 DATA_11F4BB:
 ; data, 21 bytes (extent guessed); from read at $14E3E7
   incbin "!baserom":$08F4BB..$08F4D0    ; $11F4BB-$11F4CF (21 bytes)

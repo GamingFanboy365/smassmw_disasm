@@ -156,10 +156,10 @@
   {
    "bank": "11",
    "code": 5683,
-   "data": 0,
-   "padding": 0,
-   "probable": 26776,
-   "table": 0,
+   "data": 8822,
+   "padding": 2742,
+   "probable": 14792,
+   "table": 420,
    "unknown": 309
   },
   {
@@ -174,11 +174,11 @@
   {
    "bank": "13",
    "code": 11528,
-   "data": 0,
+   "data": 1548,
    "padding": 863,
-   "probable": 16904,
-   "table": 1678,
-   "unknown": 1795
+   "probable": 14837,
+   "table": 2098,
+   "unknown": 1894
   },
   {
    "bank": "14",
@@ -723,32 +723,32 @@
  ],
  "bytes": {
   "code": 431016,
-  "data": 1280227,
-  "padding": 37310,
-  "probable": 284182,
-  "table": 21400,
-  "unknown": 567305
+  "data": 1290597,
+  "padding": 40052,
+  "probable": 270131,
+  "table": 22240,
+  "unknown": 567404
  },
  "data_kinds": {
-  "bin": 57280,
+  "bin": 57323,
   "gfx": 859648,
-  "level": 97079,
+  "level": 107406,
   "lz": 114139,
-  "ptrtable": 10863,
+  "ptrtable": 11703,
   "spc": 128479,
   "sprites": 17661
  },
  "labels": {
-  "named": 103,
-  "total": 28151
+  "named": 104,
+  "total": 28318
  },
  "percent": {
-  "classified": 67.518,
-  "named": 0.598,
-  "overall": 34.058
+  "classified": 68.051,
+  "named": 0.613,
+  "overall": 34.332
  },
  "routines": {
-  "named": 41,
+  "named": 42,
   "total": 6856
  },
  "total": 2621440,
