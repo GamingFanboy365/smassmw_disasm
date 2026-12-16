@@ -85,6 +85,71 @@ The bytes and addresses are identical in USA and EUR.
   at it, to see what it is and whether it is a leftover from the original game or from
   this compilation.
 
+## Unreferenced level data (Super Mario Bros. 3)
+
+SMB3 level layouts are reached from (`config/*/40_smb3_objects.cfg`, `tools/disasm/smb3.py`):
+* the world-map level tables in bank `$21` (lookup at `$29:BF84`; per world: screen
+  index, row/tileset bytes, column bytes, enemy pointers, layout pointers);
+* seven per-world special-level tables (`$21:D7C2`, `$21:D7DD`, `$21:D80D`, `$21:D835`,
+  `$21:D865`, `$21:EF56`, `$21:EF9E`; EUR moves the last two to `$21:EF58`/`$21:EFA0`);
+* the alternate-area pointer in every layout header (bytes 0–2 layout, 3–5 enemy list,
+  byte 8 low nibble the alternate area's tileset; parsed at `$20:98E5`, switched in at
+  `$29:E02E`).
+
+Every referenced layout parses with its tileset's object generators. Object sizes come
+from the generators themselves: some read one or two more bytes from the stream, and
+some only for certain values of the object byte (for example `$2A:8674` reads a fifth
+byte only when the low nibble of the object's third byte is 0).
+
+32 further streams sit in gaps between the referenced layouts: 27 layouts and the
+5 enemy lists that only their headers name. Each layout has a well-formed header and
+parses to its `$FF` with at least one tileset. Nothing points to them:
+* no 3-byte pointer anywhere in the ROM, except from another layout in this list;
+* no 16-bit immediate with the address in traced code.
+
+The addresses and bytes are the same in USA and EUR (`config/*/41_smb3_unused_levels.cfg`).
+
+| Start | Bytes | Tileset that parses | Alt. layout | Alt. enemies |
+|---|---:|---:|---|---|
+| `$24:8C99` | 30 | 1 | — | — |
+| `$24:8CB7` | 301 | 1 | `$24:A129` | `$27:EB10` |
+| `$24:8ED4` | 161 | 1 | `$24:A147` | `$27:EB2F` |
+| `$24:9B8B` | 24 | 1 | — | — |
+| `$24:A147` | 52 | 1 | `$25:B79D` | `$27:F439` |
+| `$24:A1D9` | 39 | 1 | — | — |
+| `$24:B17C` | 153 | 3 | — | — |
+| `$24:B215` | 67 | 3 | — | — |
+| `$24:B449` | 67 | 3 | — | — |
+| `$24:BC3B` | 412 | 3 | `$25:BE39` | `$27:F57D` |
+| `$24:BF99` | 95 | 3 | `$24:BFF8` | `$27:ED57` |
+| `$24:BFF8` | 372 | 3 | `$24:BF99` | `$27:E5B6` |
+| `$24:CCDC` | 36 | 3 | — | — |
+| `$24:DD01` | 39 | 3 | — | — |
+| `$24:F026` | 313 | 3 | — | — |
+| `$24:F234` | 140 | 4 | — | — |
+| `$24:F2C0` | 140 | 4 | — | — |
+| `$24:F890` | 347 | 3 | `$24:F9EB` | `$27:F285` |
+| `$24:F9EB` | 30 | 12 | — | — |
+| `$25:B8E6` | 97 | 1 | `$25:B782` | `$27:F431` |
+| `$25:B947` | 108 | 5 | — | — |
+| `$25:B9B3` | 91 | 3 | — | — |
+| `$25:BE39` | 162 | 13 | `$24:BC3B` | `$27:EC8C` |
+| `$25:C2F5` | 111 | 5 | — | — |
+| `$25:E302` | 26 | 1 | — | — |
+| `$26:8DA3` | 49 | 2 | — | — |
+| `$26:9B7E` | 298 | 2 | — | — |
+
+**Status: candidates.**
+* Several link to each other as main area and alternate area, the way real levels do:
+  `$24:8ED4` ↔ `$24:A147`, `$24:BC3B` ↔ `$25:BE39`, `$24:BF99` ↔ `$24:BFF8`,
+  `$24:F890` → `$24:F9EB`.
+* `$24:8CB7` and `$25:B8E6` name alternate areas that *are* used by other levels.
+* A tileset that parses is not proof of the tileset used; where a partner header names
+  one, that is given.
+* `$25:9382` was left out: its only reference is from `$25:E33F`, an empty
+  (header plus `$FF`) layout that nothing points to either.
+* Still to do: load each in an emulator by pointing a level-table entry at it.
+
 ## Oddities
 
 ### SMB2 animation DMA reads past the end of bank `$1A`

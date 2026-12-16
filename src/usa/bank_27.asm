@@ -12175,7 +12175,9 @@ SPRLIST_27EB0B:
 SPRLIST_27EB10:
 ; sprites, 5 bytes (exact); from SMB3 special level
   incbin "!baserom":$13EB10..$13EB15    ; $27EB10-$27EB14 (5 bytes)
-  incbin "!baserom":$13EB15..$13EB34    ; $27EB15-$27EB33 (31 bytes)
+  incbin "!baserom":$13EB15..$13EB2F    ; $27EB15-$27EB2E (26 bytes)
+SMB3_UnrefEnemies_27EB2F:
+  incbin "!baserom":$13EB2F..$13EB34    ; $27EB2F-$27EB33 (5 bytes)
 SPRLIST_27EB34:
 ; sprites, 8 bytes (exact); from SMB3 alternate area
   incbin "!baserom":$13EB34..$13EB3C    ; $27EB34-$27EB3B (8 bytes)
@@ -12204,6 +12206,7 @@ SPRLIST_27EBFB:
 SPRLIST_27EC5A:
 ; sprites, 50 bytes (exact); from SMB3 world 1 level table
   incbin "!baserom":$13EC5A..$13EC8C    ; $27EC5A-$27EC8B (50 bytes)
+SMB3_UnrefEnemies_27EC8C:
   incbin "!baserom":$13EC8C..$13ECA3    ; $27EC8C-$27ECA2 (23 bytes)
 SPRLIST_27ECA3:
 ; sprites, 56 bytes (exact); from SMB3 world 7 level table
@@ -12211,7 +12214,10 @@ SPRLIST_27ECA3:
 SPRLIST_27ECDB:
 ; sprites, 8 bytes (exact); from SMB3 world 1 level table
   incbin "!baserom":$13ECDB..$13ECE3    ; $27ECDB-$27ECE2 (8 bytes)
-  incbin "!baserom":$13ECE3..$13EDF3    ; $27ECE3-$27EDF2 (272 bytes)
+  incbin "!baserom":$13ECE3..$13ED57    ; $27ECE3-$27ED56 (116 bytes)
+SMB3_UnrefEnemies_27ED57:
+  incbin "!baserom":$13ED57..$13ED9B    ; $27ED57-$27ED9A (68 bytes)
+  incbin "!baserom":$13ED9B..$13EDF3    ; $27ED9B-$27EDF2 (88 bytes)
 SPRLIST_27EDF3:
 ; sprites, 32 bytes (exact); from SMB3 world 2 level table
   incbin "!baserom":$13EDF3..$13EE13    ; $27EDF3-$27EE12 (32 bytes)
@@ -12317,7 +12323,9 @@ SPRLIST_27F1E3:
 SPRLIST_27F21B:
 ; sprites, 53 bytes (exact); from SMB3 world 6 level table
   incbin "!baserom":$13F21B..$13F250    ; $27F21B-$27F24F (53 bytes)
-  incbin "!baserom":$13F250..$13F290    ; $27F250-$27F28F (64 bytes)
+  incbin "!baserom":$13F250..$13F285    ; $27F250-$27F284 (53 bytes)
+SMB3_UnrefEnemies_27F285:
+  incbin "!baserom":$13F285..$13F290    ; $27F285-$27F28F (11 bytes)
 SPRLIST_27F290:
 ; sprites, 8 bytes (exact); from SMB3 world 6 level table
   incbin "!baserom":$13F290..$13F298    ; $27F290-$27F297 (8 bytes)
@@ -12389,6 +12397,7 @@ SPRLIST_27F52B:
 SPRLIST_27F569:
 ; sprites, 20 bytes (exact); from SMB3 world 4 level table
   incbin "!baserom":$13F569..$13F57D    ; $27F569-$27F57C (20 bytes)
+SMB3_UnrefEnemies_27F57D:
   incbin "!baserom":$13F57D..$13F582    ; $27F57D-$27F581 (5 bytes)
 SPRLIST_27F582:
 ; sprites, 5 bytes (exact); from SMB3 alternate area

@@ -563,6 +563,7 @@ LEVEL_268CCB:
 LEVEL_268D21:
 ; level, 130 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130D21..$130DA3    ; $268D21-$268DA2 (130 bytes)
+SMB3_UnrefLayout_268DA3:
   incbin "!baserom":$130DA3..$130DD4    ; $268DA3-$268DD3 (49 bytes)
 LEVEL_268DD4:
 ; level, 197 bytes (exact); from SMB3 level layout (tileset 2)
@@ -625,6 +626,7 @@ LEVEL_2699F8:
 LEVEL_269AD2:
 ; level, 172 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131AD2..$131B7E    ; $269AD2-$269B7D (172 bytes)
+SMB3_UnrefLayout_269B7E:
   incbin "!baserom":$131B7E..$131CA8    ; $269B7E-$269CA7 (298 bytes)
 LEVEL_269CA8:
 ; level, 555 bytes (exact); from SMB3 level layout (tileset 2)

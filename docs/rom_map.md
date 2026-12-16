@@ -62,6 +62,13 @@ What has been located in them so far, with the code that proves each block, is i
     3 fills with an incrementing byte; 4–6 copy from an earlier position in the output.
   * The 2-byte copy offset is big-endian in USA and little-endian in EUR (the EUR
     decoder has one extra `XBA`).
+* **SMB3 levels**, banks `$24`–`$27`. Layouts (banks `$24`–`$26`) are a 13-byte header,
+  an optional 3-byte first entry (top bits `%110`), then objects until `$FF`. An object
+  is 3 bytes plus however many more its generator reads; entries with top bits `%111`
+  are 3 bytes. The generator is chosen by tileset (`$070A`) through the handler lists
+  at `$20:9C0C` (object byte 2 ≥ `$10`) and `$20:9C4C` (fixed-size), EUR `$20:9C0D` /
+  `$20:9C4D`. Enemy lists (bank `$27`) are one header byte, 3-byte records and `$FF`.
+  See `tools/disasm/smb3.py`.
 
 ### How the data finder reaches indirect loads
 

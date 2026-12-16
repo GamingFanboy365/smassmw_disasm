@@ -1943,7 +1943,12 @@ LEVEL_25B79D:
 LEVEL_25B7C7:
 ; level, 287 bytes (exact); from SMB3 level layout (tileset 11)
   incbin "!baserom":$12B7C7..$12B8E6    ; $25B7C7-$25B8E5 (287 bytes)
-  incbin "!baserom":$12B8E6..$12BA0E    ; $25B8E6-$25BA0D (296 bytes)
+SMB3_UnrefLayout_25B8E6:
+  incbin "!baserom":$12B8E6..$12B947    ; $25B8E6-$25B946 (97 bytes)
+SMB3_UnrefLayout_25B947:
+  incbin "!baserom":$12B947..$12B9B3    ; $25B947-$25B9B2 (108 bytes)
+SMB3_UnrefLayout_25B9B3:
+  incbin "!baserom":$12B9B3..$12BA0E    ; $25B9B3-$25BA0D (91 bytes)
 LEVEL_25BA0E:
 ; level, 217 bytes (exact); from SMB3 level layout (tileset 13)
   incbin "!baserom":$12BA0E..$12BAE7    ; $25BA0E-$25BAE6 (217 bytes)
@@ -1962,6 +1967,7 @@ LEVEL_25BCDD:
 LEVEL_25BCFA:
 ; level, 319 bytes (exact); from SMB3 level layout (tileset 11)
   incbin "!baserom":$12BCFA..$12BE39    ; $25BCFA-$25BE38 (319 bytes)
+SMB3_UnrefLayout_25BE39:
   incbin "!baserom":$12BE39..$12BEDB    ; $25BE39-$25BEDA (162 bytes)
 LEVEL_25BEDB:
 ; level, 168 bytes (exact); from SMB3 level layout (tileset 13)
@@ -1990,6 +1996,7 @@ LEVEL_25C2A0:
 LEVEL_25C2DD:
 ; level, 24 bytes (exact); from SMB3 level layout (tileset 13)
   incbin "!baserom":$12C2DD..$12C2F5    ; $25C2DD-$25C2F4 (24 bytes)
+SMB3_UnrefLayout_25C2F5:
   incbin "!baserom":$12C2F5..$12C364    ; $25C2F5-$25C363 (111 bytes)
 LEVEL_25C364:
 ; level, 91 bytes (exact); from SMB3 level layout (tileset 13)
@@ -3561,6 +3568,7 @@ LEVEL_25E113:
 LEVEL_25E127:
 ; level, 475 bytes (exact); from SMB3 level layout (tileset 9)
   incbin "!baserom":$12E127..$12E302    ; $25E127-$25E301 (475 bytes)
+SMB3_UnrefLayout_25E302:
   incbin "!baserom":$12E302..$12E31C    ; $25E302-$25E31B (26 bytes)
 LEVEL_25E31C:
 ; level, 35 bytes (exact); from SMB3 level layout (tileset 9)

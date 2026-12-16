@@ -153,10 +153,14 @@ LEVEL_248A76:
 LEVEL_248B39:
 ; level, 352 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120B39..$120C99    ; $248B39-$248C98 (352 bytes)
-  incbin "!baserom":$120C99..$120DE4    ; $248C99-$248DE3 (331 bytes)
+SMB3_UnrefLayout_248C99:
+  incbin "!baserom":$120C99..$120CB7    ; $248C99-$248CB6 (30 bytes)
+SMB3_UnrefLayout_248CB7:
+  incbin "!baserom":$120CB7..$120DE4    ; $248CB7-$248DE3 (301 bytes)
 LEVEL_248DE4:
 ; level, 240 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120DE4..$120ED4    ; $248DE4-$248ED3 (240 bytes)
+SMB3_UnrefLayout_248ED4:
   incbin "!baserom":$120ED4..$120F75    ; $248ED4-$248F74 (161 bytes)
 LEVEL_248F75:
 ; level, 63 bytes (exact); from SMB3 level layout (tileset 1)
@@ -215,6 +219,7 @@ LEVEL_2499F2:
 LEVEL_249A63:
 ; level, 296 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121A63..$121B8B    ; $249A63-$249B8A (296 bytes)
+SMB3_UnrefLayout_249B8B:
   incbin "!baserom":$121B8B..$121BA3    ; $249B8B-$249BA2 (24 bytes)
 LEVEL_249BA3:
 ; level, 277 bytes (exact); from SMB3 level layout (tileset 1)
@@ -246,6 +251,7 @@ LEVEL_24A0F6:
 LEVEL_24A129:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122129..$122147    ; $24A129-$24A146 (30 bytes)
+SMB3_UnrefLayout_24A147:
   incbin "!baserom":$122147..$12217B    ; $24A147-$24A17A (52 bytes)
 LEVEL_24A17B:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 1)
@@ -256,6 +262,7 @@ LEVEL_24A199:
 LEVEL_24A1BA:
 ; level, 31 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1221BA..$1221D9    ; $24A1BA-$24A1D8 (31 bytes)
+SMB3_UnrefLayout_24A1D9:
   incbin "!baserom":$1221D9..$122200    ; $24A1D9-$24A1FF (39 bytes)
 LEVEL_24A200:
 ; level, 34 bytes (exact); from SMB3 level layout (tileset 1)
@@ -467,11 +474,17 @@ DATA_24AF01:
 LEVEL_24AFCA:
 ; level, 434 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$122FCA..$12317C    ; $24AFCA-$24B17B (434 bytes)
-  incbin "!baserom":$12317C..$123266    ; $24B17C-$24B265 (234 bytes)
+SMB3_UnrefLayout_24B17C:
+  incbin "!baserom":$12317C..$123215    ; $24B17C-$24B214 (153 bytes)
+SMB3_UnrefLayout_24B215:
+  incbin "!baserom":$123215..$123258    ; $24B215-$24B257 (67 bytes)
+  incbin "!baserom":$123258..$123266    ; $24B258-$24B265 (14 bytes)
 LEVEL_24B266:
 ; level, 483 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$123266..$123449    ; $24B266-$24B448 (483 bytes)
-  incbin "!baserom":$123449..$12349A    ; $24B449-$24B499 (81 bytes)
+SMB3_UnrefLayout_24B449:
+  incbin "!baserom":$123449..$12348C    ; $24B449-$24B48B (67 bytes)
+  incbin "!baserom":$12348C..$12349A    ; $24B48C-$24B499 (14 bytes)
 LEVEL_24B49A:
 ; level, 781 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$12349A..$1237A7    ; $24B49A-$24B7A6 (781 bytes)
@@ -485,6 +498,7 @@ LEVEL_24B7DE:
 LEVEL_24BA90:
 ; level, 427 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$123A90..$123C3B    ; $24BA90-$24BC3A (427 bytes)
+SMB3_UnrefLayout_24BC3B:
   incbin "!baserom":$123C3B..$123DD7    ; $24BC3B-$24BDD6 (412 bytes)
 LEVEL_24BDD7:
 ; level, 351 bytes (exact); from SMB3 level layout (tileset 3)
@@ -498,7 +512,10 @@ LEVEL_24BF54:
 LEVEL_24BF75:
 ; level, 36 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$123F75..$123F99    ; $24BF75-$24BF98 (36 bytes)
-  incbin "!baserom":$123F99..$12416C    ; $24BF99-$24C16B (467 bytes)
+SMB3_UnrefLayout_24BF99:
+  incbin "!baserom":$123F99..$123FF8    ; $24BF99-$24BFF7 (95 bytes)
+SMB3_UnrefLayout_24BFF8:
+  incbin "!baserom":$123FF8..$12416C    ; $24BFF8-$24C16B (372 bytes)
 LEVEL_24C16C:
 ; level, 204 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$12416C..$124238    ; $24C16C-$24C237 (204 bytes)
@@ -520,6 +537,7 @@ LEVEL_24C9D3:
 LEVEL_24CBCA:
 ; level, 274 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$124BCA..$124CDC    ; $24CBCA-$24CCDB (274 bytes)
+SMB3_UnrefLayout_24CCDC:
   incbin "!baserom":$124CDC..$124D00    ; $24CCDC-$24CCFF (36 bytes)
 LEVEL_24CD00:
 ; level, 91 bytes (exact); from SMB3 level layout (tileset 14)
@@ -590,7 +608,9 @@ LEVEL_24D9AE:
 LEVEL_24DB5E:
 ; level, 419 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$125B5E..$125D01    ; $24DB5E-$24DD00 (419 bytes)
-  incbin "!baserom":$125D01..$126668    ; $24DD01-$24E667 (2407 bytes)
+SMB3_UnrefLayout_24DD01:
+  incbin "!baserom":$125D01..$125D28    ; $24DD01-$24DD27 (39 bytes)
+  incbin "!baserom":$125D28..$126668    ; $24DD28-$24E667 (2368 bytes)
 CODE_24E668:
   LDX.b #$00                            ; $24E668
 CODE_24E66A:
@@ -1173,11 +1193,15 @@ LEVEL_24EEF5:
 LEVEL_24EF4B:
 ; level, 219 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$126F4B..$127026    ; $24EF4B-$24F025 (219 bytes)
+SMB3_UnrefLayout_24F026:
   incbin "!baserom":$127026..$12715F    ; $24F026-$24F15E (313 bytes)
 LEVEL_24F15F:
 ; level, 213 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$12715F..$127234    ; $24F15F-$24F233 (213 bytes)
-  incbin "!baserom":$127234..$12734C    ; $24F234-$24F34B (280 bytes)
+SMB3_UnrefLayout_24F234:
+  incbin "!baserom":$127234..$1272C0    ; $24F234-$24F2BF (140 bytes)
+SMB3_UnrefLayout_24F2C0:
+  incbin "!baserom":$1272C0..$12734C    ; $24F2C0-$24F34B (140 bytes)
 LEVEL_24F34C:
 ; level, 218 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$12734C..$127426    ; $24F34C-$24F425 (218 bytes)
@@ -1200,7 +1224,10 @@ LEVEL_24F686:
 LEVEL_24F751:
 ; level, 319 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127751..$127890    ; $24F751-$24F88F (319 bytes)
-  incbin "!baserom":$127890..$127A09    ; $24F890-$24FA08 (377 bytes)
+SMB3_UnrefLayout_24F890:
+  incbin "!baserom":$127890..$1279EB    ; $24F890-$24F9EA (347 bytes)
+SMB3_UnrefLayout_24F9EB:
+  incbin "!baserom":$1279EB..$127A09    ; $24F9EB-$24FA08 (30 bytes)
 LEVEL_24FA09:
 ; level, 87 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127A09..$127A60    ; $24FA09-$24FA5F (87 bytes)
