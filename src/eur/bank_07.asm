@@ -18,7 +18,12 @@ GFX_07B800:
 BIN_07C000:
 ; bin, 10240 bytes (exact); from call at $008BD7
   incbin "!baserom":$03C000..$03E800    ; $07C000-$07E7FF (10240 bytes)
-  incbin "!baserom":$03E800..$03F800    ; $07E800-$07F7FF (4096 bytes)
+GFX_07E800:
+; gfx, 2048 bytes (exact); from DMA at $0085FC
+  incbin "!baserom":$03E800..$03F000    ; $07E800-$07EFFF (2048 bytes)
+GFX_07F000:
+; gfx, 2048 bytes (exact); from DMA at $00862A, DMA at $008681
+  incbin "!baserom":$03F000..$03F800    ; $07F000-$07F7FF (2048 bytes)
 BIN_07F800:
 ; bin, 512 bytes (exact); from call at $009ADA, call at $009BDF, call at $009CBB
   incbin "!baserom":$03F800..$03FA00    ; $07F800-$07F9FF (512 bytes)

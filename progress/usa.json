@@ -12,11 +12,11 @@
   {
    "bank": "01",
    "code": 0,
-   "data": 0,
+   "data": 32768,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 32768
+   "unknown": 0
   },
   {
    "bank": "02",
@@ -48,11 +48,11 @@
   {
    "bank": "05",
    "code": 7728,
-   "data": 0,
+   "data": 4096,
    "padding": 0,
    "probable": 20060,
    "table": 198,
-   "unknown": 4782
+   "unknown": 686
   },
   {
    "bank": "06",
@@ -66,11 +66,11 @@
   {
    "bank": "07",
    "code": 0,
-   "data": 28672,
+   "data": 32768,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 4096
+   "unknown": 0
   },
   {
    "bank": "08",
@@ -111,11 +111,11 @@
   {
    "bank": "0C",
    "code": 0,
-   "data": 25717,
+   "data": 29813,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 7051
+   "unknown": 2955
   },
   {
    "bank": "0D",
@@ -383,9 +383,9 @@
    "code": 12597,
    "data": 0,
    "padding": 373,
-   "probable": 16744,
+   "probable": 16758,
    "table": 266,
-   "unknown": 2788
+   "unknown": 2774
   },
   {
    "bank": "2B",
@@ -543,20 +543,20 @@
   {
    "bank": "3C",
    "code": 0,
-   "data": 0,
+   "data": 2048,
    "padding": 0,
    "probable": 25504,
    "table": 0,
-   "unknown": 7264
+   "unknown": 5216
   },
   {
    "bank": "3D",
    "code": 0,
-   "data": 14336,
+   "data": 22528,
    "padding": 2048,
    "probable": 0,
    "table": 0,
-   "unknown": 16384
+   "unknown": 8192
   },
   {
    "bank": "3E",
@@ -651,20 +651,20 @@
   {
    "bank": "48",
    "code": 0,
-   "data": 0,
+   "data": 32768,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 32768
+   "unknown": 0
   },
   {
    "bank": "49",
    "code": 0,
-   "data": 8192,
+   "data": 30720,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 24576
+   "unknown": 2048
   },
   {
    "bank": "4A",
@@ -723,15 +723,15 @@
  ],
  "bytes": {
   "code": 446159,
-  "data": 990794,
+  "data": 1101386,
   "padding": 33162,
-  "probable": 359134,
+  "probable": 359148,
   "table": 12522,
-  "unknown": 779669
+  "unknown": 669063
  },
  "data_kinds": {
   "bin": 51712,
-  "gfx": 689920,
+  "gfx": 800512,
   "lz": 113997,
   "palette": 80,
   "ptrtable": 2374,
@@ -739,12 +739,12 @@
  },
  "labels": {
   "named": 43,
-  "total": 27666
+  "total": 27677
  },
  "percent": {
-  "classified": 56.558,
+  "classified": 60.777,
   "named": 0.521,
-  "overall": 28.54
+  "overall": 30.649
  },
  "routines": {
   "named": 37,

@@ -63,7 +63,8 @@ class ConstState:
         return c
 
     def snapshot(self):
-        return {"a": tuple(self.a), "x": tuple(self.x), "y": tuple(self.y), "dp": dict(self.dp)}
+        return {"a": tuple(self.a), "x": tuple(self.x), "y": tuple(self.y), "dp": dict(self.dp),
+                "d": self.d, "io": dict(self.io)}
 
     # ------------------------------------------------------------------
     def _write(self, addr, val, n, pc):

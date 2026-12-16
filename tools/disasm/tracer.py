@@ -260,7 +260,12 @@ class Tracer:
         cfg = self.cfg
         prev = None
         recent = []
-        cs = self.pending_cs.pop(pc, None) or ConstState(self.sink)
+        cs = self.pending_cs.pop(pc, None)
+        if cs is None:
+            cs = ConstState(self.sink)
+            # Direct page set by every caller (e.g. D = $4300 around DMA setup).
+            cs.d = self.learned.get("entry_d", {}).get(pc, 0)
+            cs.io = dict(self.learned.get("entry_io", {}).get(pc, {}))
         while True:
             if pc >= self.n:
                 self.issue(pc, "ran off the end of the ROM")
@@ -332,11 +337,14 @@ class Tracer:
                 self.owner[b] = pc
             self.entry_flags.setdefault(pc, (m, x))
             nxt = pc + size
-            if mnem in ("JSR", "JSL", "JMP", "JML") and mode in (ABS, ABSL):
+            if mnem in ("JSR", "JSL", "JMP", "JML") and mode in (ABS, ABSL) or \
+                    (mnem == "JSR" and mode == ABSINDX):
                 self._record_args(pc, cs.snapshot())
                 if mnem in ("JMP", "JML"):
                     self._carry(ins, cs)
-                cs = ConstState(self.sink)
+                d, io = cs.d, cs.io     # callees are assumed to preserve D;
+                cs = ConstState(self.sink)  # DMA registers are hardware state
+                cs.d, cs.io = d, io
             else:
                 cs.step(ins, db)
                 if mnem in ("BRA", "BRL"):
@@ -709,6 +717,33 @@ def _is_jump_engine(t, entry):
 def learn(t, sticky=True):
     """Derive jump-engine routines and call exit effects from a pass.
     With sticky=False, table truncations come from this pass only."""
+    # Direct-page value at entry, when every recorded call agrees on one
+    # non-zero value (routines called with D pointing at $43x0 etc.).
+    entry_d, seen_d, entry_io, seen_io = {}, {}, {}, {}
+    for cpc, snaps in t.callargs.items():
+        ins = t.insns.get(cpc)
+        if ins is None or ins.mnem not in ("JSR", "JSL"):
+            continue
+        if ins.mode == ABSINDX:
+            tab = t.tables.get(snes_to_pc((ins.k << 16) | (ins.operand & 0xFFFF), t.n))
+            targets = [x for x in tab.targets if x is not None] if tab else []
+        else:
+            targets = [ins.target] if ins.target is not None else []
+        for tgt in targets:
+            seen_d.setdefault(tgt, set()).update(sn.get("d") for sn in snaps)
+            for sn in snaps:
+                io = sn.get("io", {})
+                seen_io[tgt] = io if tgt not in seen_io else \
+                    {k: v for k, v in seen_io[tgt].items() if io.get(k) == v}
+    for tgt, ds in seen_d.items():
+        if len(ds) == 1:
+            d = next(iter(ds))
+            if isinstance(d, int) and d != 0 and \
+                    all(c in t.callargs for c in t.callers.get(tgt, ())):
+                entry_d[tgt] = d
+    for tgt, io in seen_io.items():
+        if io and all(c in t.callargs for c in t.callers.get(tgt, ())):
+            entry_io[tgt] = dict(sorted(io.items()))
     # Jump engines, once seen, are kept: the pattern (pull the return
     # address, jump through it) is specific, and dropping one lets
     # speculative code decoded from its own tables hide it again, which
@@ -736,7 +771,8 @@ def learn(t, sticky=True):
     truncate = dict(t.learned.get("truncate", {})) if sticky else {}
     for tpc, idx in t.bad_seeds:
         truncate[tpc] = min(truncate.get(tpc, 256), idx)
-    return {"inline": inline, "exit": exits, "truncate": truncate}
+    return {"inline": inline, "exit": exits, "truncate": truncate, "entry_d": entry_d,
+            "entry_io": entry_io}
 
 
 def _key(learned):

@@ -6363,7 +6363,12 @@ CODE_2AF818:
   JMP CODE_2AFA1F                       ; $2AF853
 CODE_2AF856:
   BRL CODE_2AFA19                       ; $2AF856
-  incbin "!baserom":$157859..$157867    ; $2AF859-$2AF866 (14 bytes)
+DATA_2AF859:
+; bin, 7 bytes (extent guessed); from DMA at $20CC3B
+  incbin "!baserom":$157859..$157860    ; $2AF859-$2AF85F (7 bytes)
+DATA_2AF860:
+; bin, 7 bytes (extent guessed); from DMA at $20CC3B
+  incbin "!baserom":$157860..$157867    ; $2AF860-$2AF866 (7 bytes)
 
 CODE_2AF867:
   PHB                                   ; $2AF867

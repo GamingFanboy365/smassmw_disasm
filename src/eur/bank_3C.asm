@@ -9,7 +9,10 @@
 
 org $3C8000
 
-  incbin "!baserom":$1E0000..$1E1C60    ; $3C8000-$3C9C5F (7264 bytes)
+GFX_3C8000:
+; gfx, 2048 bytes (exact); from DMA at $008641
+  incbin "!baserom":$1E0000..$1E0800    ; $3C8000-$3C87FF (2048 bytes)
+  incbin "!baserom":$1E0800..$1E1C60    ; $3C8800-$3C9C5F (5216 bytes)
 DATA_3C9C60:
 ; data, 2014 bytes (extent guessed); from read at $29C894
   incbin "!baserom":$1E1C60..$1E243E    ; $3C9C60-$3CA43D (2014 bytes)

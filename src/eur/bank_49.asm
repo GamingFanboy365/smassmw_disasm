@@ -9,6 +9,8 @@
 
 org $498000
 
+GFX_498000:
+; gfx, 22528 bytes (exact); from DMA at $00866A
   incbin "!baserom":$248000..$24D800    ; $498000-$49D7FF (22528 bytes)
 GFX_49D800:
 ; gfx, 4096 bytes (exact); from DMA at $008936

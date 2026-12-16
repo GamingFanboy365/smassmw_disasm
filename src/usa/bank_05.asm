@@ -4399,4 +4399,7 @@ CODE_05EEAA:
 CODE_05EEB5:
   PLD                                   ; $05EEB5
   RTL                                   ; $05EEB6
-  incbin "!baserom":$02EEB7..$030000    ; $05EEB7-$05FFFF (4425 bytes)
+  incbin "!baserom":$02EEB7..$02F000    ; $05EEB7-$05EFFF (329 bytes)
+GFX_05F000:
+; gfx, 4096 bytes (exact); from DMA at $008611
+  incbin "!baserom":$02F000..$030000    ; $05F000-$05FFFF (4096 bytes)
