@@ -288,6 +288,8 @@ Only regions whose start **and** size are known from the code are listed;
 | `$30BA06` | `$30BA37` | 50 | ptrtable | call at $30BA57, read at $30BA46 |
 | `$30E2A2` | `$30E2B1` | 16 | ptrtable | DMA at $30A338, read at $30E31E |
 | `$33E400` | `$33FDCD` | 6606 | spc | call at $30811E |
+| `$35D766` | `$35D777` | 18 | ptrtable | table $35D766, read at $35DAB2, contains $35D767 (data), contains $35D768 (data) |
+| `$35D778` | `$35D789` | 18 | ptrtable | table $35D778, read at $35DAC1, contains $35D779 (data), contains $35D77A (data) |
 | `$35E000` | `$35E5FF` | 1536 | ptrtable | table $35E000, read at $35D8C2, contains $35E001 (data), contains $35E002 (data) |
 | `$35E600` | `$35EBFF` | 1536 | ptrtable | table $35E600, read at $35D8D1, contains $35E601 (data), contains $35E602 (data) |
 | `$35EC00` | `$35EFFF` | 1024 | ptrtable | table $35EC00, read at $35D8EB, contains $35EC01 (data) |
@@ -431,7 +433,14 @@ Only regions whose start **and** size are known from the code are listed;
 | `$36F42A` | `$36F4FB` | 210 | level | table $35E600 |
 | `$36F4FC` | `$36F510` | 21 | level | table $35E000 |
 | `$36F511` | `$36F538` | 40 | level | table $35E000 |
+| `$378000` | `$378017` | 24 | level | table $35D766 |
+| `$378018` | `$37801D` | 6 | level | table $35D778 |
+| `$37801E` | `$37802C` | 15 | level | table $35D766 |
 | `$37802D` | `$37804D` | 33 | level | table $35E000 |
+| `$37804E` | `$37805F` | 18 | level | table $35D766 |
+| `$378090` | `$37809E` | 15 | level | table $35D766 |
+| `$37809F` | `$3780B0` | 18 | level | table $35D766 |
+| `$3780B1` | `$3780C2` | 18 | level | table $35D766 |
 | `$3780C3` | `$3780EC` | 42 | level | table $35E000 |
 | `$378100` | `$3785B3` | 1204 | level | table $35E000 |
 | `$3785B4` | `$3786E2` | 303 | level | table $35E000 |

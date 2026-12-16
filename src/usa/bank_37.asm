@@ -13,11 +13,34 @@ org $378000
 ;===========================================================================
 ; Module 5 (Super Mario World) - bank $37
 ;===========================================================================
-  incbin "!baserom":$1B8000..$1B802D    ; $378000-$37802C (45 bytes)
+LEVEL_378000:
+; level, 24 bytes (exact); from table $35D766
+  incbin "!baserom":$1B8000..$1B8018    ; $378000-$378017 (24 bytes)
+LEVEL_378018:
+; level, 6 bytes (exact); from table $35D778
+  incbin "!baserom":$1B8018..$1B801E    ; $378018-$37801D (6 bytes)
+LEVEL_37801E:
+; level, 15 bytes (exact); from table $35D766
+  incbin "!baserom":$1B801E..$1B802D    ; $37801E-$37802C (15 bytes)
 LEVEL_37802D:
 ; level, 33 bytes (exact); from table $35E000
   incbin "!baserom":$1B802D..$1B804E    ; $37802D-$37804D (33 bytes)
-  incbin "!baserom":$1B804E..$1B80C3    ; $37804E-$3780C2 (117 bytes)
+LEVEL_37804E:
+; level, 18 bytes (exact); from table $35D766
+  incbin "!baserom":$1B804E..$1B8060    ; $37804E-$37805F (18 bytes)
+SMW_UnrefLevel_378060:
+  incbin "!baserom":$1B8060..$1B8081    ; $378060-$378080 (33 bytes)
+SMW_UnrefLevel_378081:
+  incbin "!baserom":$1B8081..$1B8090    ; $378081-$37808F (15 bytes)
+LEVEL_378090:
+; level, 15 bytes (exact); from table $35D766
+  incbin "!baserom":$1B8090..$1B809F    ; $378090-$37809E (15 bytes)
+LEVEL_37809F:
+; level, 18 bytes (exact); from table $35D766
+  incbin "!baserom":$1B809F..$1B80B1    ; $37809F-$3780B0 (18 bytes)
+LEVEL_3780B1:
+; level, 18 bytes (exact); from table $35D766
+  incbin "!baserom":$1B80B1..$1B80C3    ; $3780B1-$3780C2 (18 bytes)
 LEVEL_3780C3:
 ; level, 42 bytes (exact); from table $35E000
   incbin "!baserom":$1B80C3..$1B80ED    ; $3780C3-$3780EC (42 bytes)
@@ -252,6 +275,7 @@ SPRLIST_37C359:
 SPRLIST_37C367:
 ; sprites, 14 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC367..$1BC375    ; $37C367-$37C374 (14 bytes)
+SMW_UnrefLevel_37C375:
   incbin "!baserom":$1BC375..$1BC3DB    ; $37C375-$37C3DA (102 bytes)
 SPRLIST_37C3DB:
 ; sprites, 8 bytes (exact); from table $35EC00
@@ -259,9 +283,9 @@ SPRLIST_37C3DB:
 SPRLIST_37C3E3:
 ; sprites, 11 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC3E3..$1BC3EE    ; $37C3E3-$37C3ED (11 bytes)
-SPRLIST_37C3EE:
+SMW_EmptySpriteList:
 ; sprites, 2 bytes (exact); from table $35EC00
-  incbin "!baserom":$1BC3EE..$1BC3F0    ; $37C3EE-$37C3EF (2 bytes)
+  incbin "!baserom":$1BC3EE..$1BC3F0    ; $37C3EE-$37C3EF (2 bytes)  header $00, then $FF
 SPRLIST_37C3F0:
 ; sprites, 5 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC3F0..$1BC3F5    ; $37C3F0-$37C3F4 (5 bytes)

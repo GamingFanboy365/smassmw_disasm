@@ -4155,23 +4155,19 @@ DATA_35D758:
 DATA_35D760:
 ; data, 6 bytes (extent guessed); from read at $35DA2C
   incbin "!baserom":$1AD760..$1AD766    ; $35D760-$35D765 (6 bytes)
-DATA_35D766:
-; data, 1 bytes (extent guessed); from read at $35DAB2
+SMW_SpecialLayer1Ptrs:
+; ptrtable, 18 bytes (exact); from table $35D766, read at $35DAB2, contains $35D767 (data) ...
   incbin "!baserom":$1AD766..$1AD767    ; $35D766-$35D766 (1 bytes)
 DATA_35D767:
-; data, 1 bytes (extent guessed); from read at $35DAB7
   incbin "!baserom":$1AD767..$1AD768    ; $35D767-$35D767 (1 bytes)
 DATA_35D768:
-; data, 16 bytes (extent guessed); from read at $35DABC
   incbin "!baserom":$1AD768..$1AD778    ; $35D768-$35D777 (16 bytes)
-DATA_35D778:
-; data, 1 bytes (extent guessed); from read at $35DAC1
+SMW_SpecialLayer2Ptrs:
+; ptrtable, 18 bytes (exact); from table $35D778, read at $35DAC1, contains $35D779 (data) ...
   incbin "!baserom":$1AD778..$1AD779    ; $35D778-$35D778 (1 bytes)
 DATA_35D779:
-; data, 1 bytes (extent guessed); from read at $35DAC6
   incbin "!baserom":$1AD779..$1AD77A    ; $35D779-$35D779 (1 bytes)
 DATA_35D77A:
-; data, 16 bytes (extent guessed); from read at $35DACB
   incbin "!baserom":$1AD77A..$1AD78A    ; $35D77A-$35D789 (16 bytes)
 DATA_35D78A:
 ; data, 6 bytes (extent guessed); from read at $35DAA3
@@ -4586,13 +4582,13 @@ CODE_35DA60:
   CLC                                   ; $35DAAE
   ADC.b $00                             ; $35DAAF
   TAY                                   ; $35DAB1
-  LDA.w DATA_35D766,y                   ; $35DAB2
+  LDA.w SMW_SpecialLayer1Ptrs,y         ; $35DAB2
   STA.b $65                             ; $35DAB5
   LDA.w DATA_35D767,y                   ; $35DAB7
   STA.b $66                             ; $35DABA
   LDA.w DATA_35D768,y                   ; $35DABC
   STA.b $67                             ; $35DABF
-  LDA.w DATA_35D778,y                   ; $35DAC1
+  LDA.w SMW_SpecialLayer2Ptrs,y         ; $35DAC1
   STA.b $68                             ; $35DAC4
   LDA.w DATA_35D779,y                   ; $35DAC6
   STA.b $69                             ; $35DAC9
