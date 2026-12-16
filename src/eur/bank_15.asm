@@ -4069,15 +4069,514 @@ DATA_15E656:
 DATA_15E658:
 ; data, 2360 bytes (extent guessed); from read at $14D8D2
   incbin "!baserom":$0AE658..$0AEF90    ; $15E658-$15EF8F (2360 bytes)
-DATA_15EF90:
-; data, 21 bytes (extent guessed); from read at $14E3E7
+PTRS_15EF90:
+; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3E7
   incbin "!baserom":$0AEF90..$0AEFA5    ; $15EF90-$15EFA4 (21 bytes)
-DATA_15EFA5:
-; data, 21 bytes (extent guessed); from read at $14E3E1
+PTRS_15EFA5:
+; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3E1
   incbin "!baserom":$0AEFA5..$0AEFBA    ; $15EFA5-$15EFB9 (21 bytes)
-DATA_15EFBA:
-; data, 21 bytes (extent guessed); from read at $14E3F7
+PTRS_15EFBA:
+; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3F7
   incbin "!baserom":$0AEFBA..$0AEFCF    ; $15EFBA-$15EFCE (21 bytes)
-DATA_15EFCF:
-; data, 4145 bytes (extent guessed); from read at $14E3F1
-  incbin "!baserom":$0AEFCF..$0B0000    ; $15EFCF-$15FFFF (4145 bytes)
+PTRS_15EFCF:
+; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3F1
+  incbin "!baserom":$0AEFCF..$0AEFE4    ; $15EFCF-$15EFE3 (21 bytes)
+BIN_15EFE4:
+; bin, 10 bytes (exact); from SMB2_Enemies level 0 high bytes
+  incbin "!baserom":$0AEFE4..$0AEFEE    ; $15EFE4-$15EFED (10 bytes)
+BIN_15EFEE:
+; bin, 10 bytes (exact); from SMB2_Enemies level 0 low bytes
+  incbin "!baserom":$0AEFEE..$0AEFF8    ; $15EFEE-$15EFF7 (10 bytes)
+BIN_15EFF8:
+; bin, 10 bytes (exact); from SMB2_Enemies level 1 high bytes
+  incbin "!baserom":$0AEFF8..$0AF002    ; $15EFF8-$15F001 (10 bytes)
+BIN_15F002:
+; bin, 10 bytes (exact); from SMB2_Enemies level 1 low bytes
+  incbin "!baserom":$0AF002..$0AF00C    ; $15F002-$15F00B (10 bytes)
+BIN_15F00C:
+; bin, 10 bytes (exact); from SMB2_Enemies level 2 high bytes
+  incbin "!baserom":$0AF00C..$0AF016    ; $15F00C-$15F015 (10 bytes)
+BIN_15F016:
+; bin, 10 bytes (exact); from SMB2_Enemies level 2 low bytes
+  incbin "!baserom":$0AF016..$0AF020    ; $15F016-$15F01F (10 bytes)
+BIN_15F020:
+; bin, 10 bytes (exact); from SMB2_Enemies level 3 high bytes
+  incbin "!baserom":$0AF020..$0AF02A    ; $15F020-$15F029 (10 bytes)
+BIN_15F02A:
+; bin, 10 bytes (exact); from SMB2_Enemies level 3 low bytes
+  incbin "!baserom":$0AF02A..$0AF034    ; $15F02A-$15F033 (10 bytes)
+BIN_15F034:
+; bin, 10 bytes (exact); from SMB2_Enemies level 4 high bytes
+  incbin "!baserom":$0AF034..$0AF03E    ; $15F034-$15F03D (10 bytes)
+BIN_15F03E:
+; bin, 10 bytes (exact); from SMB2_Enemies level 4 low bytes
+  incbin "!baserom":$0AF03E..$0AF048    ; $15F03E-$15F047 (10 bytes)
+BIN_15F048:
+; bin, 10 bytes (exact); from SMB2_Enemies level 5 high bytes
+  incbin "!baserom":$0AF048..$0AF052    ; $15F048-$15F051 (10 bytes)
+BIN_15F052:
+; bin, 10 bytes (exact); from SMB2_Enemies level 5 low bytes
+  incbin "!baserom":$0AF052..$0AF05C    ; $15F052-$15F05B (10 bytes)
+BIN_15F05C:
+; bin, 10 bytes (exact); from SMB2_Enemies level 6 high bytes
+  incbin "!baserom":$0AF05C..$0AF066    ; $15F05C-$15F065 (10 bytes)
+BIN_15F066:
+; bin, 10 bytes (exact); from SMB2_Enemies level 6 low bytes
+  incbin "!baserom":$0AF066..$0AF070    ; $15F066-$15F06F (10 bytes)
+BIN_15F070:
+; bin, 10 bytes (exact); from SMB2_Enemies level 7 high bytes
+  incbin "!baserom":$0AF070..$0AF07A    ; $15F070-$15F079 (10 bytes)
+BIN_15F07A:
+; bin, 10 bytes (exact); from SMB2_Enemies level 7 low bytes
+  incbin "!baserom":$0AF07A..$0AF084    ; $15F07A-$15F083 (10 bytes)
+BIN_15F084:
+; bin, 10 bytes (exact); from SMB2_Enemies level 8 high bytes
+  incbin "!baserom":$0AF084..$0AF08E    ; $15F084-$15F08D (10 bytes)
+BIN_15F08E:
+; bin, 10 bytes (exact); from SMB2_Enemies level 8 low bytes
+  incbin "!baserom":$0AF08E..$0AF098    ; $15F08E-$15F097 (10 bytes)
+BIN_15F098:
+; bin, 10 bytes (exact); from SMB2_Enemies level 9 high bytes
+  incbin "!baserom":$0AF098..$0AF0A2    ; $15F098-$15F0A1 (10 bytes)
+BIN_15F0A2:
+; bin, 10 bytes (exact); from SMB2_Enemies level 9 low bytes
+  incbin "!baserom":$0AF0A2..$0AF0AC    ; $15F0A2-$15F0AB (10 bytes)
+BIN_15F0AC:
+; bin, 10 bytes (exact); from SMB2_Enemies level 10 high bytes
+  incbin "!baserom":$0AF0AC..$0AF0B6    ; $15F0AC-$15F0B5 (10 bytes)
+BIN_15F0B6:
+; bin, 10 bytes (exact); from SMB2_Enemies level 10 low bytes
+  incbin "!baserom":$0AF0B6..$0AF0C0    ; $15F0B6-$15F0BF (10 bytes)
+BIN_15F0C0:
+; bin, 10 bytes (exact); from SMB2_Enemies level 11 high bytes
+  incbin "!baserom":$0AF0C0..$0AF0CA    ; $15F0C0-$15F0C9 (10 bytes)
+BIN_15F0CA:
+; bin, 10 bytes (exact); from SMB2_Enemies level 11 low bytes
+  incbin "!baserom":$0AF0CA..$0AF0D4    ; $15F0CA-$15F0D3 (10 bytes)
+BIN_15F0D4:
+; bin, 10 bytes (exact); from SMB2_Enemies level 12 high bytes
+  incbin "!baserom":$0AF0D4..$0AF0DE    ; $15F0D4-$15F0DD (10 bytes)
+BIN_15F0DE:
+; bin, 10 bytes (exact); from SMB2_Enemies level 12 low bytes
+  incbin "!baserom":$0AF0DE..$0AF0E8    ; $15F0DE-$15F0E7 (10 bytes)
+BIN_15F0E8:
+; bin, 10 bytes (exact); from SMB2_Enemies level 13 high bytes
+  incbin "!baserom":$0AF0E8..$0AF0F2    ; $15F0E8-$15F0F1 (10 bytes)
+BIN_15F0F2:
+; bin, 10 bytes (exact); from SMB2_Enemies level 13 low bytes
+  incbin "!baserom":$0AF0F2..$0AF0FC    ; $15F0F2-$15F0FB (10 bytes)
+BIN_15F0FC:
+; bin, 10 bytes (exact); from SMB2_Enemies level 14 high bytes
+  incbin "!baserom":$0AF0FC..$0AF106    ; $15F0FC-$15F105 (10 bytes)
+BIN_15F106:
+; bin, 10 bytes (exact); from SMB2_Enemies level 14 low bytes
+  incbin "!baserom":$0AF106..$0AF110    ; $15F106-$15F10F (10 bytes)
+BIN_15F110:
+; bin, 10 bytes (exact); from SMB2_Enemies level 15 high bytes
+  incbin "!baserom":$0AF110..$0AF11A    ; $15F110-$15F119 (10 bytes)
+BIN_15F11A:
+; bin, 10 bytes (exact); from SMB2_Enemies level 15 low bytes
+  incbin "!baserom":$0AF11A..$0AF124    ; $15F11A-$15F123 (10 bytes)
+BIN_15F124:
+; bin, 10 bytes (exact); from SMB2_Enemies level 16 high bytes
+  incbin "!baserom":$0AF124..$0AF12E    ; $15F124-$15F12D (10 bytes)
+BIN_15F12E:
+; bin, 10 bytes (exact); from SMB2_Enemies level 16 low bytes
+  incbin "!baserom":$0AF12E..$0AF138    ; $15F12E-$15F137 (10 bytes)
+BIN_15F138:
+; bin, 10 bytes (exact); from SMB2_Enemies level 17 high bytes
+  incbin "!baserom":$0AF138..$0AF142    ; $15F138-$15F141 (10 bytes)
+BIN_15F142:
+; bin, 10 bytes (exact); from SMB2_Enemies level 17 low bytes
+  incbin "!baserom":$0AF142..$0AF14C    ; $15F142-$15F14B (10 bytes)
+BIN_15F14C:
+; bin, 10 bytes (exact); from SMB2_Enemies level 18 high bytes
+  incbin "!baserom":$0AF14C..$0AF156    ; $15F14C-$15F155 (10 bytes)
+BIN_15F156:
+; bin, 10 bytes (exact); from SMB2_Enemies level 18 low bytes
+  incbin "!baserom":$0AF156..$0AF160    ; $15F156-$15F15F (10 bytes)
+BIN_15F160:
+; bin, 10 bytes (exact); from SMB2_Enemies level 19 high bytes
+  incbin "!baserom":$0AF160..$0AF16A    ; $15F160-$15F169 (10 bytes)
+BIN_15F16A:
+; bin, 10 bytes (exact); from SMB2_Enemies level 19 low bytes
+  incbin "!baserom":$0AF16A..$0AF174    ; $15F16A-$15F173 (10 bytes)
+BIN_15F174:
+; bin, 10 bytes (exact); from SMB2_Enemies level 20 high bytes
+  incbin "!baserom":$0AF174..$0AF17E    ; $15F174-$15F17D (10 bytes)
+BIN_15F17E:
+; bin, 10 bytes (exact); from SMB2_Enemies level 20 low bytes
+  incbin "!baserom":$0AF17E..$0AF188    ; $15F17E-$15F187 (10 bytes)
+SPRLIST_15F188:
+; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF188..$0AF191    ; $15F188-$15F190 (9 bytes)
+SPRLIST_15F191:
+; sprites, 21 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF191..$0AF1A6    ; $15F191-$15F1A5 (21 bytes)
+SPRLIST_15F1A6:
+; sprites, 61 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF1A6..$0AF1E3    ; $15F1A6-$15F1E2 (61 bytes)
+SPRLIST_15F1E3:
+; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF1E3..$0AF1E9    ; $15F1E3-$15F1E8 (6 bytes)
+SPRLIST_15F1E9:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF1E9..$0AF1EE    ; $15F1E9-$15F1ED (5 bytes)
+SPRLIST_15F1EE:
+; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF1EE..$0AF1FA    ; $15F1EE-$15F1F9 (12 bytes)
+SPRLIST_15F1FA:
+; sprites, 32 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF1FA..$0AF21A    ; $15F1FA-$15F219 (32 bytes)
+SPRLIST_15F21A:
+; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF21A..$0AF229    ; $15F21A-$15F228 (15 bytes)
+SPRLIST_15F229:
+; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF229..$0AF233    ; $15F229-$15F232 (10 bytes)
+SPRLIST_15F233:
+; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF233..$0AF239    ; $15F233-$15F238 (6 bytes)
+SPRLIST_15F239:
+; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF239..$0AF246    ; $15F239-$15F245 (13 bytes)
+SPRLIST_15F246:
+; sprites, 3 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF246..$0AF249    ; $15F246-$15F248 (3 bytes)
+SPRLIST_15F249:
+; sprites, 53 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF249..$0AF27E    ; $15F249-$15F27D (53 bytes)
+SPRLIST_15F27E:
+; sprites, 8 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF27E..$0AF286    ; $15F27E-$15F285 (8 bytes)
+SPRLIST_15F286:
+; sprites, 26 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF286..$0AF2A0    ; $15F286-$15F29F (26 bytes)
+SPRLIST_15F2A0:
+; sprites, 35 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF2A0..$0AF2C3    ; $15F2A0-$15F2C2 (35 bytes)
+SPRLIST_15F2C3:
+; sprites, 7 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF2C3..$0AF2CA    ; $15F2C3-$15F2C9 (7 bytes)
+SPRLIST_15F2CA:
+; sprites, 31 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF2CA..$0AF2E9    ; $15F2CA-$15F2E8 (31 bytes)
+SPRLIST_15F2E9:
+; sprites, 17 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF2E9..$0AF2FA    ; $15F2E9-$15F2F9 (17 bytes)
+SPRLIST_15F2FA:
+; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF2FA..$0AF304    ; $15F2FA-$15F303 (10 bytes)
+SPRLIST_15F304:
+; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF304..$0AF311    ; $15F304-$15F310 (13 bytes)
+SPRLIST_15F311:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF311..$0AF31C    ; $15F311-$15F31B (11 bytes)
+SPRLIST_15F31C:
+; sprites, 47 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF31C..$0AF34B    ; $15F31C-$15F34A (47 bytes)
+SPRLIST_15F34B:
+; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF34B..$0AF35A    ; $15F34B-$15F359 (15 bytes)
+SPRLIST_15F35A:
+; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF35A..$0AF36D    ; $15F35A-$15F36C (19 bytes)
+SPRLIST_15F36D:
+; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF36D..$0AF37A    ; $15F36D-$15F379 (13 bytes)
+SPRLIST_15F37A:
+; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF37A..$0AF384    ; $15F37A-$15F383 (10 bytes)
+SPRLIST_15F384:
+; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF384..$0AF388    ; $15F384-$15F387 (4 bytes)
+SPRLIST_15F388:
+; sprites, 27 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF388..$0AF3A3    ; $15F388-$15F3A2 (27 bytes)
+SPRLIST_15F3A3:
+; sprites, 3 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF3A3..$0AF3A6    ; $15F3A3-$15F3A5 (3 bytes)
+SPRLIST_15F3A6:
+; sprites, 34 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF3A6..$0AF3C8    ; $15F3A6-$15F3C7 (34 bytes)
+SPRLIST_15F3C8:
+; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF3C8..$0AF3D5    ; $15F3C8-$15F3D4 (13 bytes)
+SPRLIST_15F3D5:
+; sprites, 32 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF3D5..$0AF3F5    ; $15F3D5-$15F3F4 (32 bytes)
+SPRLIST_15F3F5:
+; sprites, 7 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF3F5..$0AF3FC    ; $15F3F5-$15F3FB (7 bytes)
+SPRLIST_15F3FC:
+; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF3FC..$0AF405    ; $15F3FC-$15F404 (9 bytes)
+SPRLIST_15F405:
+; sprites, 3 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF405..$0AF408    ; $15F405-$15F407 (3 bytes)
+SPRLIST_15F408:
+; sprites, 27 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF408..$0AF423    ; $15F408-$15F422 (27 bytes)
+SPRLIST_15F423:
+; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF423..$0AF427    ; $15F423-$15F426 (4 bytes)
+SPRLIST_15F427:
+; sprites, 17 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF427..$0AF438    ; $15F427-$15F437 (17 bytes)
+SPRLIST_15F438:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF438..$0AF443    ; $15F438-$15F442 (11 bytes)
+SPRLIST_15F443:
+; sprites, 35 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF443..$0AF466    ; $15F443-$15F465 (35 bytes)
+SPRLIST_15F466:
+; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF466..$0AF47F    ; $15F466-$15F47E (25 bytes)
+SPRLIST_15F47F:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF47F..$0AF48A    ; $15F47F-$15F489 (11 bytes)
+SPRLIST_15F48A:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF48A..$0AF48F    ; $15F48A-$15F48E (5 bytes)
+SPRLIST_15F48F:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF48F..$0AF494    ; $15F48F-$15F493 (5 bytes)
+SPRLIST_15F494:
+; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF494..$0AF4A3    ; $15F494-$15F4A2 (15 bytes)
+SPRLIST_15F4A3:
+; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF4A3..$0AF4B6    ; $15F4A3-$15F4B5 (19 bytes)
+SPRLIST_15F4B6:
+; sprites, 51 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF4B6..$0AF4E9    ; $15F4B6-$15F4E8 (51 bytes)
+SPRLIST_15F4E9:
+; sprites, 28 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF4E9..$0AF505    ; $15F4E9-$15F504 (28 bytes)
+SPRLIST_15F505:
+; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF505..$0AF512    ; $15F505-$15F511 (13 bytes)
+SPRLIST_15F512:
+; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF512..$0AF51E    ; $15F512-$15F51D (12 bytes)
+SPRLIST_15F51E:
+; sprites, 20 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF51E..$0AF532    ; $15F51E-$15F531 (20 bytes)
+SPRLIST_15F532:
+; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF532..$0AF53C    ; $15F532-$15F53B (10 bytes)
+SPRLIST_15F53C:
+; sprites, 47 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF53C..$0AF56B    ; $15F53C-$15F56A (47 bytes)
+SPRLIST_15F56B:
+; sprites, 33 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF56B..$0AF58C    ; $15F56B-$15F58B (33 bytes)
+SPRLIST_15F58C:
+; sprites, 46 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF58C..$0AF5BA    ; $15F58C-$15F5B9 (46 bytes)
+SPRLIST_15F5BA:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF5BA..$0AF5BF    ; $15F5BA-$15F5BE (5 bytes)
+SPRLIST_15F5BF:
+; sprites, 71 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF5BF..$0AF606    ; $15F5BF-$15F605 (71 bytes)
+SPRLIST_15F606:
+; sprites, 39 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF606..$0AF62D    ; $15F606-$15F62C (39 bytes)
+SPRLIST_15F62D:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF62D..$0AF638    ; $15F62D-$15F637 (11 bytes)
+SPRLIST_15F638:
+; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF638..$0AF647    ; $15F638-$15F646 (15 bytes)
+SPRLIST_15F647:
+; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF647..$0AF64B    ; $15F647-$15F64A (4 bytes)
+SPRLIST_15F64B:
+; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF64B..$0AF65A    ; $15F64B-$15F659 (15 bytes)
+SPRLIST_15F65A:
+; sprites, 39 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF65A..$0AF681    ; $15F65A-$15F680 (39 bytes)
+SPRLIST_15F681:
+; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF681..$0AF69A    ; $15F681-$15F699 (25 bytes)
+SPRLIST_15F69A:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF69A..$0AF6A5    ; $15F69A-$15F6A4 (11 bytes)
+SPRLIST_15F6A5:
+; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF6A5..$0AF6B8    ; $15F6A5-$15F6B7 (19 bytes)
+SPRLIST_15F6B8:
+; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF6B8..$0AF6CB    ; $15F6B8-$15F6CA (19 bytes)
+SPRLIST_15F6CB:
+; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF6CB..$0AF6D8    ; $15F6CB-$15F6D7 (13 bytes)
+SPRLIST_15F6D8:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF6D8..$0AF6E3    ; $15F6D8-$15F6E2 (11 bytes)
+SPRLIST_15F6E3:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF6E3..$0AF6EE    ; $15F6E3-$15F6ED (11 bytes)
+SPRLIST_15F6EE:
+; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF6EE..$0AF6F8    ; $15F6EE-$15F6F7 (10 bytes)
+SPRLIST_15F6F8:
+; sprites, 41 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF6F8..$0AF721    ; $15F6F8-$15F720 (41 bytes)
+SPRLIST_15F721:
+; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF721..$0AF72A    ; $15F721-$15F729 (9 bytes)
+SPRLIST_15F72A:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF72A..$0AF72F    ; $15F72A-$15F72E (5 bytes)
+SPRLIST_15F72F:
+; sprites, 55 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF72F..$0AF766    ; $15F72F-$15F765 (55 bytes)
+SPRLIST_15F766:
+; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF766..$0AF77F    ; $15F766-$15F77E (25 bytes)
+SPRLIST_15F77F:
+; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF77F..$0AF78B    ; $15F77F-$15F78A (12 bytes)
+SPRLIST_15F78B:
+; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF78B..$0AF794    ; $15F78B-$15F793 (9 bytes)
+SPRLIST_15F794:
+; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF794..$0AF7A0    ; $15F794-$15F79F (12 bytes)
+SPRLIST_15F7A0:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF7A0..$0AF7A5    ; $15F7A0-$15F7A4 (5 bytes)
+SPRLIST_15F7A5:
+; sprites, 31 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF7A5..$0AF7C4    ; $15F7A5-$15F7C3 (31 bytes)
+SPRLIST_15F7C4:
+; sprites, 18 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF7C4..$0AF7D6    ; $15F7C4-$15F7D5 (18 bytes)
+SPRLIST_15F7D6:
+; sprites, 30 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF7D6..$0AF7F4    ; $15F7D6-$15F7F3 (30 bytes)
+SPRLIST_15F7F4:
+; sprites, 33 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF7F4..$0AF815    ; $15F7F4-$15F814 (33 bytes)
+SPRLIST_15F815:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF815..$0AF81A    ; $15F815-$15F819 (5 bytes)
+SPRLIST_15F81A:
+; sprites, 43 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF81A..$0AF845    ; $15F81A-$15F844 (43 bytes)
+SPRLIST_15F845:
+; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF845..$0AF854    ; $15F845-$15F853 (15 bytes)
+SPRLIST_15F854:
+; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF854..$0AF85E    ; $15F854-$15F85D (10 bytes)
+SPRLIST_15F85E:
+; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF85E..$0AF86B    ; $15F85E-$15F86A (13 bytes)
+SPRLIST_15F86B:
+; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF86B..$0AF87A    ; $15F86B-$15F879 (15 bytes)
+SPRLIST_15F87A:
+; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF87A..$0AF883    ; $15F87A-$15F882 (9 bytes)
+SPRLIST_15F883:
+; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF883..$0AF887    ; $15F883-$15F886 (4 bytes)
+SPRLIST_15F887:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF887..$0AF88C    ; $15F887-$15F88B (5 bytes)
+SPRLIST_15F88C:
+; sprites, 53 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF88C..$0AF8C1    ; $15F88C-$15F8C0 (53 bytes)
+SPRLIST_15F8C1:
+; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF8C1..$0AF8CB    ; $15F8C1-$15F8CA (10 bytes)
+SPRLIST_15F8CB:
+; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF8CB..$0AF8CF    ; $15F8CB-$15F8CE (4 bytes)
+SPRLIST_15F8CF:
+; sprites, 14 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF8CF..$0AF8DD    ; $15F8CF-$15F8DC (14 bytes)
+SPRLIST_15F8DD:
+; sprites, 27 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF8DD..$0AF8F8    ; $15F8DD-$15F8F7 (27 bytes)
+SPRLIST_15F8F8:
+; sprites, 45 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF8F8..$0AF925    ; $15F8F8-$15F924 (45 bytes)
+SPRLIST_15F925:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF925..$0AF92A    ; $15F925-$15F929 (5 bytes)
+SPRLIST_15F92A:
+; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF92A..$0AF933    ; $15F92A-$15F932 (9 bytes)
+SPRLIST_15F933:
+; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF933..$0AF938    ; $15F933-$15F937 (5 bytes)
+SPRLIST_15F938:
+; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF938..$0AF93C    ; $15F938-$15F93B (4 bytes)
+SPRLIST_15F93C:
+; sprites, 44 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF93C..$0AF968    ; $15F93C-$15F967 (44 bytes)
+SPRLIST_15F968:
+; sprites, 21 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF968..$0AF97D    ; $15F968-$15F97C (21 bytes)
+SPRLIST_15F97D:
+; sprites, 21 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF97D..$0AF992    ; $15F97D-$15F991 (21 bytes)
+SPRLIST_15F992:
+; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF992..$0AF99B    ; $15F992-$15F99A (9 bytes)
+SPRLIST_15F99B:
+; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF99B..$0AF9A1    ; $15F99B-$15F9A0 (6 bytes)
+SPRLIST_15F9A1:
+; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF9A1..$0AF9AD    ; $15F9A1-$15F9AC (12 bytes)
+SPRLIST_15F9AD:
+; sprites, 28 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF9AD..$0AF9C9    ; $15F9AD-$15F9C8 (28 bytes)
+SPRLIST_15F9C9:
+; sprites, 33 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF9C9..$0AF9EA    ; $15F9C9-$15F9E9 (33 bytes)
+SPRLIST_15F9EA:
+; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AF9EA..$0AFA03    ; $15F9EA-$15FA02 (25 bytes)
+SPRLIST_15FA03:
+; sprites, 37 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFA03..$0AFA28    ; $15FA03-$15FA27 (37 bytes)
+SPRLIST_15FA28:
+; sprites, 8 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFA28..$0AFA30    ; $15FA28-$15FA2F (8 bytes)
+SPRLIST_15FA30:
+; sprites, 43 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFA30..$0AFA5B    ; $15FA30-$15FA5A (43 bytes)
+SPRLIST_15FA5B:
+; sprites, 31 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFA5B..$0AFA7A    ; $15FA5B-$15FA79 (31 bytes)
+SPRLIST_15FA7A:
+; sprites, 38 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFA7A..$0AFAA0    ; $15FA7A-$15FA9F (38 bytes)
+SPRLIST_15FAA0:
+; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFAA0..$0AFAAB    ; $15FAA0-$15FAAA (11 bytes)
+SPRLIST_15FAAB:
+; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFAAB..$0AFAAC    ; $15FAAB-$15FAAB (1 bytes)
+SPRLIST_15FAAC:
+; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFAAC..$0AFAAD    ; $15FAAC-$15FAAC (1 bytes)
+SPRLIST_15FAAD:
+; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFAAD..$0AFAAE    ; $15FAAD-$15FAAD (1 bytes)
+SPRLIST_15FAAE:
+; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFAAE..$0AFAAF    ; $15FAAE-$15FAAE (1 bytes)
+SPRLIST_15FAAF:
+; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
+  incbin "!baserom":$0AFAAF..$0AFAB5    ; $15FAAF-$15FAB4 (6 bytes)
+  incbin "!baserom":$0AFAB5..$0B0000    ; $15FAB5-$15FFFF (1355 bytes)

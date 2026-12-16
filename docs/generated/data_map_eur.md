@@ -464,6 +464,176 @@ Only regions whose start **and** size are known from the code are listed;
 | `$13A5D8` | `$13A5FA` | 35 | level | SMB2_AreaStream2 entry 195 |
 | `$13A5FB` | `$13A607` | 13 | level | SMB2_AreaStream2 entry 196 |
 | `$13A610` | `$13A612` | 3 | level | SMB2_AreaStream2 entry 200 |
+| `$15EF90` | `$15EFA4` | 21 | ptrtable | SMB2_Enemies per-level list pointers, read at $14E3E7 |
+| `$15EFA5` | `$15EFB9` | 21 | ptrtable | SMB2_Enemies per-level list pointers, read at $14E3E1 |
+| `$15EFBA` | `$15EFCE` | 21 | ptrtable | SMB2_Enemies per-level list pointers, read at $14E3F7 |
+| `$15EFCF` | `$15EFE3` | 21 | ptrtable | SMB2_Enemies per-level list pointers, read at $14E3F1 |
+| `$15EFE4` | `$15EFED` | 10 | bin | SMB2_Enemies level 0 high bytes |
+| `$15EFEE` | `$15EFF7` | 10 | bin | SMB2_Enemies level 0 low bytes |
+| `$15EFF8` | `$15F001` | 10 | bin | SMB2_Enemies level 1 high bytes |
+| `$15F002` | `$15F00B` | 10 | bin | SMB2_Enemies level 1 low bytes |
+| `$15F00C` | `$15F015` | 10 | bin | SMB2_Enemies level 2 high bytes |
+| `$15F016` | `$15F01F` | 10 | bin | SMB2_Enemies level 2 low bytes |
+| `$15F020` | `$15F029` | 10 | bin | SMB2_Enemies level 3 high bytes |
+| `$15F02A` | `$15F033` | 10 | bin | SMB2_Enemies level 3 low bytes |
+| `$15F034` | `$15F03D` | 10 | bin | SMB2_Enemies level 4 high bytes |
+| `$15F03E` | `$15F047` | 10 | bin | SMB2_Enemies level 4 low bytes |
+| `$15F048` | `$15F051` | 10 | bin | SMB2_Enemies level 5 high bytes |
+| `$15F052` | `$15F05B` | 10 | bin | SMB2_Enemies level 5 low bytes |
+| `$15F05C` | `$15F065` | 10 | bin | SMB2_Enemies level 6 high bytes |
+| `$15F066` | `$15F06F` | 10 | bin | SMB2_Enemies level 6 low bytes |
+| `$15F070` | `$15F079` | 10 | bin | SMB2_Enemies level 7 high bytes |
+| `$15F07A` | `$15F083` | 10 | bin | SMB2_Enemies level 7 low bytes |
+| `$15F084` | `$15F08D` | 10 | bin | SMB2_Enemies level 8 high bytes |
+| `$15F08E` | `$15F097` | 10 | bin | SMB2_Enemies level 8 low bytes |
+| `$15F098` | `$15F0A1` | 10 | bin | SMB2_Enemies level 9 high bytes |
+| `$15F0A2` | `$15F0AB` | 10 | bin | SMB2_Enemies level 9 low bytes |
+| `$15F0AC` | `$15F0B5` | 10 | bin | SMB2_Enemies level 10 high bytes |
+| `$15F0B6` | `$15F0BF` | 10 | bin | SMB2_Enemies level 10 low bytes |
+| `$15F0C0` | `$15F0C9` | 10 | bin | SMB2_Enemies level 11 high bytes |
+| `$15F0CA` | `$15F0D3` | 10 | bin | SMB2_Enemies level 11 low bytes |
+| `$15F0D4` | `$15F0DD` | 10 | bin | SMB2_Enemies level 12 high bytes |
+| `$15F0DE` | `$15F0E7` | 10 | bin | SMB2_Enemies level 12 low bytes |
+| `$15F0E8` | `$15F0F1` | 10 | bin | SMB2_Enemies level 13 high bytes |
+| `$15F0F2` | `$15F0FB` | 10 | bin | SMB2_Enemies level 13 low bytes |
+| `$15F0FC` | `$15F105` | 10 | bin | SMB2_Enemies level 14 high bytes |
+| `$15F106` | `$15F10F` | 10 | bin | SMB2_Enemies level 14 low bytes |
+| `$15F110` | `$15F119` | 10 | bin | SMB2_Enemies level 15 high bytes |
+| `$15F11A` | `$15F123` | 10 | bin | SMB2_Enemies level 15 low bytes |
+| `$15F124` | `$15F12D` | 10 | bin | SMB2_Enemies level 16 high bytes |
+| `$15F12E` | `$15F137` | 10 | bin | SMB2_Enemies level 16 low bytes |
+| `$15F138` | `$15F141` | 10 | bin | SMB2_Enemies level 17 high bytes |
+| `$15F142` | `$15F14B` | 10 | bin | SMB2_Enemies level 17 low bytes |
+| `$15F14C` | `$15F155` | 10 | bin | SMB2_Enemies level 18 high bytes |
+| `$15F156` | `$15F15F` | 10 | bin | SMB2_Enemies level 18 low bytes |
+| `$15F160` | `$15F169` | 10 | bin | SMB2_Enemies level 19 high bytes |
+| `$15F16A` | `$15F173` | 10 | bin | SMB2_Enemies level 19 low bytes |
+| `$15F174` | `$15F17D` | 10 | bin | SMB2_Enemies level 20 high bytes |
+| `$15F17E` | `$15F187` | 10 | bin | SMB2_Enemies level 20 low bytes |
+| `$15F188` | `$15F190` | 9 | sprites | SMB2_Enemies (pages) |
+| `$15F191` | `$15F1A5` | 21 | sprites | SMB2_Enemies (pages) |
+| `$15F1A6` | `$15F1E2` | 61 | sprites | SMB2_Enemies (pages) |
+| `$15F1E3` | `$15F1E8` | 6 | sprites | SMB2_Enemies (pages) |
+| `$15F1E9` | `$15F1ED` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F1EE` | `$15F1F9` | 12 | sprites | SMB2_Enemies (pages) |
+| `$15F1FA` | `$15F219` | 32 | sprites | SMB2_Enemies (pages) |
+| `$15F21A` | `$15F228` | 15 | sprites | SMB2_Enemies (pages) |
+| `$15F229` | `$15F232` | 10 | sprites | SMB2_Enemies (pages) |
+| `$15F233` | `$15F238` | 6 | sprites | SMB2_Enemies (pages) |
+| `$15F239` | `$15F245` | 13 | sprites | SMB2_Enemies (pages) |
+| `$15F246` | `$15F248` | 3 | sprites | SMB2_Enemies (pages) |
+| `$15F249` | `$15F27D` | 53 | sprites | SMB2_Enemies (pages) |
+| `$15F27E` | `$15F285` | 8 | sprites | SMB2_Enemies (pages) |
+| `$15F286` | `$15F29F` | 26 | sprites | SMB2_Enemies (pages) |
+| `$15F2A0` | `$15F2C2` | 35 | sprites | SMB2_Enemies (pages) |
+| `$15F2C3` | `$15F2C9` | 7 | sprites | SMB2_Enemies (pages) |
+| `$15F2CA` | `$15F2E8` | 31 | sprites | SMB2_Enemies (pages) |
+| `$15F2E9` | `$15F2F9` | 17 | sprites | SMB2_Enemies (pages) |
+| `$15F2FA` | `$15F303` | 10 | sprites | SMB2_Enemies (pages) |
+| `$15F304` | `$15F310` | 13 | sprites | SMB2_Enemies (pages) |
+| `$15F311` | `$15F31B` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15F31C` | `$15F34A` | 47 | sprites | SMB2_Enemies (pages) |
+| `$15F34B` | `$15F359` | 15 | sprites | SMB2_Enemies (pages) |
+| `$15F35A` | `$15F36C` | 19 | sprites | SMB2_Enemies (pages) |
+| `$15F36D` | `$15F379` | 13 | sprites | SMB2_Enemies (pages) |
+| `$15F37A` | `$15F383` | 10 | sprites | SMB2_Enemies (pages) |
+| `$15F384` | `$15F387` | 4 | sprites | SMB2_Enemies (pages) |
+| `$15F388` | `$15F3A2` | 27 | sprites | SMB2_Enemies (pages) |
+| `$15F3A3` | `$15F3A5` | 3 | sprites | SMB2_Enemies (pages) |
+| `$15F3A6` | `$15F3C7` | 34 | sprites | SMB2_Enemies (pages) |
+| `$15F3C8` | `$15F3D4` | 13 | sprites | SMB2_Enemies (pages) |
+| `$15F3D5` | `$15F3F4` | 32 | sprites | SMB2_Enemies (pages) |
+| `$15F3F5` | `$15F3FB` | 7 | sprites | SMB2_Enemies (pages) |
+| `$15F3FC` | `$15F404` | 9 | sprites | SMB2_Enemies (pages) |
+| `$15F405` | `$15F407` | 3 | sprites | SMB2_Enemies (pages) |
+| `$15F408` | `$15F422` | 27 | sprites | SMB2_Enemies (pages) |
+| `$15F423` | `$15F426` | 4 | sprites | SMB2_Enemies (pages) |
+| `$15F427` | `$15F437` | 17 | sprites | SMB2_Enemies (pages) |
+| `$15F438` | `$15F442` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15F443` | `$15F465` | 35 | sprites | SMB2_Enemies (pages) |
+| `$15F466` | `$15F47E` | 25 | sprites | SMB2_Enemies (pages) |
+| `$15F47F` | `$15F489` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15F48A` | `$15F48E` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F48F` | `$15F493` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F494` | `$15F4A2` | 15 | sprites | SMB2_Enemies (pages) |
+| `$15F4A3` | `$15F4B5` | 19 | sprites | SMB2_Enemies (pages) |
+| `$15F4B6` | `$15F4E8` | 51 | sprites | SMB2_Enemies (pages) |
+| `$15F4E9` | `$15F504` | 28 | sprites | SMB2_Enemies (pages) |
+| `$15F505` | `$15F511` | 13 | sprites | SMB2_Enemies (pages) |
+| `$15F512` | `$15F51D` | 12 | sprites | SMB2_Enemies (pages) |
+| `$15F51E` | `$15F531` | 20 | sprites | SMB2_Enemies (pages) |
+| `$15F532` | `$15F53B` | 10 | sprites | SMB2_Enemies (pages) |
+| `$15F53C` | `$15F56A` | 47 | sprites | SMB2_Enemies (pages) |
+| `$15F56B` | `$15F58B` | 33 | sprites | SMB2_Enemies (pages) |
+| `$15F58C` | `$15F5B9` | 46 | sprites | SMB2_Enemies (pages) |
+| `$15F5BA` | `$15F5BE` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F5BF` | `$15F605` | 71 | sprites | SMB2_Enemies (pages) |
+| `$15F606` | `$15F62C` | 39 | sprites | SMB2_Enemies (pages) |
+| `$15F62D` | `$15F637` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15F638` | `$15F646` | 15 | sprites | SMB2_Enemies (pages) |
+| `$15F647` | `$15F64A` | 4 | sprites | SMB2_Enemies (pages) |
+| `$15F64B` | `$15F659` | 15 | sprites | SMB2_Enemies (pages) |
+| `$15F65A` | `$15F680` | 39 | sprites | SMB2_Enemies (pages) |
+| `$15F681` | `$15F699` | 25 | sprites | SMB2_Enemies (pages) |
+| `$15F69A` | `$15F6A4` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15F6A5` | `$15F6B7` | 19 | sprites | SMB2_Enemies (pages) |
+| `$15F6B8` | `$15F6CA` | 19 | sprites | SMB2_Enemies (pages) |
+| `$15F6CB` | `$15F6D7` | 13 | sprites | SMB2_Enemies (pages) |
+| `$15F6D8` | `$15F6E2` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15F6E3` | `$15F6ED` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15F6EE` | `$15F6F7` | 10 | sprites | SMB2_Enemies (pages) |
+| `$15F6F8` | `$15F720` | 41 | sprites | SMB2_Enemies (pages) |
+| `$15F721` | `$15F729` | 9 | sprites | SMB2_Enemies (pages) |
+| `$15F72A` | `$15F72E` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F72F` | `$15F765` | 55 | sprites | SMB2_Enemies (pages) |
+| `$15F766` | `$15F77E` | 25 | sprites | SMB2_Enemies (pages) |
+| `$15F77F` | `$15F78A` | 12 | sprites | SMB2_Enemies (pages) |
+| `$15F78B` | `$15F793` | 9 | sprites | SMB2_Enemies (pages) |
+| `$15F794` | `$15F79F` | 12 | sprites | SMB2_Enemies (pages) |
+| `$15F7A0` | `$15F7A4` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F7A5` | `$15F7C3` | 31 | sprites | SMB2_Enemies (pages) |
+| `$15F7C4` | `$15F7D5` | 18 | sprites | SMB2_Enemies (pages) |
+| `$15F7D6` | `$15F7F3` | 30 | sprites | SMB2_Enemies (pages) |
+| `$15F7F4` | `$15F814` | 33 | sprites | SMB2_Enemies (pages) |
+| `$15F815` | `$15F819` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F81A` | `$15F844` | 43 | sprites | SMB2_Enemies (pages) |
+| `$15F845` | `$15F853` | 15 | sprites | SMB2_Enemies (pages) |
+| `$15F854` | `$15F85D` | 10 | sprites | SMB2_Enemies (pages) |
+| `$15F85E` | `$15F86A` | 13 | sprites | SMB2_Enemies (pages) |
+| `$15F86B` | `$15F879` | 15 | sprites | SMB2_Enemies (pages) |
+| `$15F87A` | `$15F882` | 9 | sprites | SMB2_Enemies (pages) |
+| `$15F883` | `$15F886` | 4 | sprites | SMB2_Enemies (pages) |
+| `$15F887` | `$15F88B` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F88C` | `$15F8C0` | 53 | sprites | SMB2_Enemies (pages) |
+| `$15F8C1` | `$15F8CA` | 10 | sprites | SMB2_Enemies (pages) |
+| `$15F8CB` | `$15F8CE` | 4 | sprites | SMB2_Enemies (pages) |
+| `$15F8CF` | `$15F8DC` | 14 | sprites | SMB2_Enemies (pages) |
+| `$15F8DD` | `$15F8F7` | 27 | sprites | SMB2_Enemies (pages) |
+| `$15F8F8` | `$15F924` | 45 | sprites | SMB2_Enemies (pages) |
+| `$15F925` | `$15F929` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F92A` | `$15F932` | 9 | sprites | SMB2_Enemies (pages) |
+| `$15F933` | `$15F937` | 5 | sprites | SMB2_Enemies (pages) |
+| `$15F938` | `$15F93B` | 4 | sprites | SMB2_Enemies (pages) |
+| `$15F93C` | `$15F967` | 44 | sprites | SMB2_Enemies (pages) |
+| `$15F968` | `$15F97C` | 21 | sprites | SMB2_Enemies (pages) |
+| `$15F97D` | `$15F991` | 21 | sprites | SMB2_Enemies (pages) |
+| `$15F992` | `$15F99A` | 9 | sprites | SMB2_Enemies (pages) |
+| `$15F99B` | `$15F9A0` | 6 | sprites | SMB2_Enemies (pages) |
+| `$15F9A1` | `$15F9AC` | 12 | sprites | SMB2_Enemies (pages) |
+| `$15F9AD` | `$15F9C8` | 28 | sprites | SMB2_Enemies (pages) |
+| `$15F9C9` | `$15F9E9` | 33 | sprites | SMB2_Enemies (pages) |
+| `$15F9EA` | `$15FA02` | 25 | sprites | SMB2_Enemies (pages) |
+| `$15FA03` | `$15FA27` | 37 | sprites | SMB2_Enemies (pages) |
+| `$15FA28` | `$15FA2F` | 8 | sprites | SMB2_Enemies (pages) |
+| `$15FA30` | `$15FA5A` | 43 | sprites | SMB2_Enemies (pages) |
+| `$15FA5B` | `$15FA79` | 31 | sprites | SMB2_Enemies (pages) |
+| `$15FA7A` | `$15FA9F` | 38 | sprites | SMB2_Enemies (pages) |
+| `$15FAA0` | `$15FAAA` | 11 | sprites | SMB2_Enemies (pages) |
+| `$15FAAB` | `$15FAAB` | 1 | sprites | SMB2_Enemies (pages) |
+| `$15FAAC` | `$15FAAC` | 1 | sprites | SMB2_Enemies (pages) |
+| `$15FAAD` | `$15FAAD` | 1 | sprites | SMB2_Enemies (pages) |
+| `$15FAAE` | `$15FAAE` | 1 | sprites | SMB2_Enemies (pages) |
+| `$15FAAF` | `$15FAB4` | 6 | sprites | SMB2_Enemies (pages) |
 | `$16C000` | `$16CFFF` | 4096 | gfx | call at $138089 |
 | `$16D000` | `$16D7FF` | 2048 | gfx | call at $138A5F |
 | `$16D800` | `$16DFFF` | 2048 | gfx | call at $1380C7 |

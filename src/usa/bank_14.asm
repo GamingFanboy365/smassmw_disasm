@@ -2306,7 +2306,7 @@ CODE_14E0FF:
   STY.w $0628                           ; $14E0FF
   LDA.w $051B                           ; $14E102
   STA.w $0534                           ; $14E105
-  JSL CODE_14E3DE                       ; $14E108
+  JSL SMB2_LoadAreaEnemies              ; $14E108
 CODE_14E10C:
   RTS                                   ; $14E10C
 CODE_14E10D:
@@ -2703,17 +2703,17 @@ CODE_14E3D8:
   STA.w $1DE2                           ; $14E3DA
   RTL                                   ; $14E3DD
 
-CODE_14E3DE:
+SMB2_LoadAreaEnemies:
   LDX.w $0533                           ; $14E3DE
-  LDA.l DATA_11F4D0,x                   ; $14E3E1
+  LDA.l PTRS_11F4D0,x                   ; $14E3E1
   STA.b $00                             ; $14E3E5
-  LDA.l DATA_11F4BB,x                   ; $14E3E7
+  LDA.l PTRS_11F4BB,x                   ; $14E3E7
   STA.b $01                             ; $14E3EB
   LDA.b #$11                            ; $14E3ED
   STA.b $02                             ; $14E3EF
-  LDA.l DATA_11F4FA,x                   ; $14E3F1
+  LDA.l PTRS_11F4FA,x                   ; $14E3F1
   STA.b $03                             ; $14E3F5
-  LDA.l DATA_11F4E5,x                   ; $14E3F7
+  LDA.l PTRS_11F4E5,x                   ; $14E3F7
   STA.b $04                             ; $14E3FB
   LDA.b #$11                            ; $14E3FD
   STA.b $05                             ; $14E3FF

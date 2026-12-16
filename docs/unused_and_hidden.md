@@ -184,6 +184,19 @@ whatever is in RAM `$0000–$01FF` at the time.
 Not yet checked in an emulator: whether that VRAM area is ever shown on screen (if not, the
 overrun is harmless).
 
+### SMB2 enemy-list copy reads past the end of bank `$11` (USA)
+
+`SMB2_LoadAreaEnemies` (`$14:E3DE`) always copies 256 bytes to RAM `$1B00` with
+`LDA [$00],y`, whatever the list's real size. In the USA ROM, 12 lists start above
+`$11:FF00`, the last at `$11:FFDA`, so the copy runs past the end of the bank. With
+`[dp],y` the index carry goes into the bank byte
+([SnesLab: DP Indirect Long Indexed, Y](https://sneslab.net/wiki/DP_Indirect_Long_Indexed,_Y_Addressing)).
+The tail of the copy therefore comes from `$12:0000` onward, which in LoROM is the low-RAM
+mirror, not ROM. The page walker only reads the pages that exist, so the extra bytes should
+never be used. The lists affected belong to the last two levels (`$0533` = `$13`, `$14`).
+The EUR ROM keeps these lists in bank `$15`, well away from the bank end, so nothing crosses
+there. Not yet checked in an emulator.
+
 ## Region differences
 
 See [generated/region_diff.md](generated/region_diff.md). 39 of 80 banks are identical between

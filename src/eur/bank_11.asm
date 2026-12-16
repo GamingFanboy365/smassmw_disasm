@@ -245,7 +245,7 @@ CODE_1181E2:
   STA.w $0217                           ; $1181F6
   JSL CODE_13873D                       ; $1181F9
   JSL CODE_1385DA                       ; $1181FD
-  JSL CODE_14E3DE                       ; $118201
+  JSL SMB2_LoadAreaEnemies              ; $118201
   JSL CODE_14F64A                       ; $118205
   JSL CODE_12FADF                       ; $118209
   JSL CODE_12FD05                       ; $11820D
@@ -669,7 +669,7 @@ CODE_1185ED:
   BEQ CODE_11862D                       ; $11860C
   JSR CODE_1187C6                       ; $11860E
   JSL CODE_14E425                       ; $118611
-  JSL CODE_14E3DE                       ; $118615
+  JSL SMB2_LoadAreaEnemies              ; $118615
   JSL CODE_12F459                       ; $118619
   LDA.b #$06                            ; $11861D
   STA.w $0546                           ; $11861F
@@ -755,7 +755,7 @@ CODE_1186EE:
   LDA.w $04EF                           ; $1186F7
   BEQ CODE_118706                       ; $1186FA
   JSL CODE_14E35A                       ; $1186FC
-  JSL CODE_14E3DE                       ; $118700
+  JSL SMB2_LoadAreaEnemies              ; $118700
   BRA CODE_11870A                       ; $118704
 CODE_118706:
   JSL CODE_14D968                       ; $118706

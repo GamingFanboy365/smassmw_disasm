@@ -69,3 +69,39 @@ def run(finder, spec):
         if ln is None:
             finder.issues.append((p, f"{name} stream {i} has no end marker"))
         finder.add(p, ln, "level", f"{name} entry {i}")
+
+
+# --- enemy lists -------------------------------------------------------------
+# $14:E3DE: per level ($0533) two 10-byte lists (indexed by area $0534) give
+# the high and low bytes of the area's enemy data, which is copied as a
+# 256-byte block to RAM $1B00 and read by $12:9E2D.  The data is a run of
+# pages; each page starts with its own length (1 + 2 bytes per enemy).  The
+# game walks pages only up to the one it needs, so a list's length is not
+# stored: each list runs to the next list's start (checked to be a whole
+# number of pages), the last one to the $FF padding after it.
+
+def run_enemies(finder, spec):
+    rom, n = finder.rom, len(finder.rom)
+    P = lambda a: snes_to_pc(a, n)
+    bank, lv, ar, name = spec["bank"], spec["levels"], spec["areas"], spec["name"]
+    for key in ("hi_lo", "hi_hi", "lo_lo", "lo_hi"):
+        finder.add(P(spec[key]), lv, "ptrtable", f"{name} per-level list pointers", table=True)
+    starts = set()
+    for i in range(lv):
+        la = bank << 16 | rom[P(spec["hi_lo"]) + i] | rom[P(spec["hi_hi"]) + i] << 8
+        lb = bank << 16 | rom[P(spec["lo_lo"]) + i] | rom[P(spec["lo_hi"]) + i] << 8
+        finder.add(P(la), ar, "bin", f"{name} level {i} high bytes")
+        finder.add(P(lb), ar, "bin", f"{name} level {i} low bytes")
+        for k in range(ar):
+            starts.add(P(bank << 16 | rom[P(la) + k] << 8 | rom[P(lb) + k]))
+    starts = sorted(s for s in starts if s is not None)
+    for j, p in enumerate(starts):
+        limit = starts[j + 1] if j + 1 < len(starts) else (p // BANK + 1) * BANK
+        q = p
+        while q < limit and rom[q] != 0xFF and rom[q] != 0:
+            q += rom[q]
+        if j + 1 < len(starts) and q != limit:
+            finder.issues.append((p, f"{name} list does not end on a page boundary"))
+            finder.add(p, None, "sprites", name)
+        else:
+            finder.add(p, q - p, "sprites", f"{name} (pages)")

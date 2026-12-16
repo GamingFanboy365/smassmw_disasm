@@ -80,6 +80,14 @@ What has been located in them so far, with the code that proves each block, is i
   between its streams are four short runs (`$13:A16D`, `$A2B7`, `$A551`, `$A608`) that start
   mid-command, so they look like leftover tails of edited streams rather than whole
   streams. Formats in `tools/disasm/smb2.py`.
+* **SMB2 enemy lists**: `SMB2_LoadAreaEnemies` (`$14:E3DE`) takes, per level, two 10-byte
+  lists holding the high and low bytes of each area's list, then copies 256 bytes from it
+  to RAM `$1B00`. There, `$12:9E2D` walks it as pages: each page starts with its own length
+  (1 + 2 bytes per enemy). The game only walks pages up to the one it needs, so a list's
+  length is not stored. Each list is sized up to where the next one starts (all 124 split
+  on page boundaries), and the last one up to the `$FF` padding. USA keeps them in bank
+  `$11` (`$11:F4BB` tables, lists `$11:F6B3`–`$11:FFDF`); EUR keeps them in bank `$15`
+  (`$15:EF90` tables, lists `$15:F188`–).
 
 ### How the data finder reaches indirect loads
 

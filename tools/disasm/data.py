@@ -437,6 +437,10 @@ class DataFinder:
             from . import smb2
             for spec in cfg.smb2levels:
                 smb2.run(self, spec)
+        if cfg is not None and cfg.smb2enemies:
+            from . import smb2
+            for spec in cfg.smb2enemies:
+                smb2.run_enemies(self, spec)
         # 2. datacall routines
         dc = {snes_to_pc(a, self.n): v for a, v in cfg.datacalls.items()}
         for cpc, arglist in t.callargs.items():

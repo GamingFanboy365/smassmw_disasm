@@ -70,6 +70,7 @@ class Config:
     smb3levels: list = field(default_factory=list)  # dicts, see tools/disasm/smb3.py
     smb1levels: list = field(default_factory=list)  # dicts, see tools/disasm/smb1.py
     smb2levels: list = field(default_factory=list)  # dicts, see tools/disasm/smb2.py
+    smb2enemies: list = field(default_factory=list)
     flags: dict = field(default_factory=dict)      # addr -> (m, x)
     comments: dict = field(default_factory=dict)   # addr -> [lines]
     unused: list = field(default_factory=list)     # (addr, len, text)
@@ -223,6 +224,14 @@ def _directive(cfg, d, toks, trailing, raw):
             "bank": int(kv["bank"].replace("$", ""), 16) if "bank" in kv else None,
             "bankbyte": parse_addr(kv["bankbyte"]) if "bankbyte" in kv else None,
             "format": kv["format"], "name": rest[1] if len(rest) > 1 else "SMB2",
+        })
+    elif d == "smb2enemies":
+        # smb2enemies HI_LO hi_hi=.. lo_lo=.. lo_hi=.. levels=N areas=N bank=BB NAME
+        cfg.smb2enemies.append({
+            "hi_lo": addr, "hi_hi": parse_addr(kv["hi_hi"]), "lo_lo": parse_addr(kv["lo_lo"]),
+            "lo_hi": parse_addr(kv["lo_hi"]), "levels": parse_int(kv["levels"]),
+            "areas": parse_int(kv["areas"]), "bank": int(kv["bank"].replace("$", ""), 16),
+            "name": rest[1] if len(rest) > 1 else "SMB2_Enemies",
         })
     elif d == "smb3special":
         # smb3special LAYOUTS COUNT ts=N|tstab=ADDR [enemies=ADDR estride=2|3]
