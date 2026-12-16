@@ -28,11 +28,8 @@ GFX_41B000:
 ; gfx, 10240 bytes (exact); from DMA at $2083C0, DMA at $2091FD, contains $41C000 (gfx) ...
   incbin "!baserom":$20B000..$20D800    ; $41B000-$41D7FF (10240 bytes)
 GFX_41D800:
-; gfx, 1920 bytes (exact); from call at $20AE60, contains $41DE00 (gfx), contains $41DE80 (gfx) ...
-  incbin "!baserom":$20D800..$20DF80    ; $41D800-$41DF7F (1920 bytes)
-DATA_41DF80:
-; gfx, 128 bytes (extent guessed); from DMA at $20F8C6
-  incbin "!baserom":$20DF80..$20E000    ; $41DF80-$41DFFF (128 bytes)
+; gfx, 2048 bytes (exact); from call at $20AE60, contains $41DE00 (gfx), contains $41DE80 (gfx) ...
+  incbin "!baserom":$20D800..$20E000    ; $41D800-$41DFFF (2048 bytes)
 GFX_41E000:
 ; gfx, 4096 bytes (exact); from call at $20ACA7
   incbin "!baserom":$20E000..$20F000    ; $41E000-$41EFFF (4096 bytes)

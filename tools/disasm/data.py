@@ -419,6 +419,9 @@ class DataFinder:
                     continue
                 start = ptr - count + 1 if mv["mvp"] else ptr
                 self.add(snes_to_pc(start, self.n), count, "bin", origin)
+        # 1c. declared tables of data pointers
+        for addr, spec in sorted(cfg.dataptrs.items() if cfg is not None else ()):
+            self._dataptrs(addr, spec)
         # 2. datacall routines
         dc = {snes_to_pc(a, self.n): v for a, v in cfg.datacalls.items()}
         for cpc, arglist in t.callargs.items():
@@ -436,6 +439,61 @@ class DataFinder:
                 r.length = self.capacity(r.pc)
                 r.exact = False
         return self.regions()
+
+    def stream_length(self, pc, hdr, rec, term):
+        """Length of hdr header bytes plus rec-byte records ended by a
+        record whose first byte is term (the terminator byte counts)."""
+        end = (pc // BANK + 1) * BANK
+        p = pc + hdr
+        while p < end:
+            if self.rom[p] == term:
+                return p + 1 - pc
+            p += rec
+        return None
+
+    def smw_layer1_length(self, pc):
+        """Size of an SMW layer 1 object stream (parser at $35:85FF):
+        a 5-byte header, then 3-byte objects until a $FF byte.  The object
+        number is (byte1 >> 4) | ((byte0 & $60) >> 1); number 0 is an
+        extended object picked by byte 2, and extended object 0 (handled at
+        $2C:A512) reads one more byte."""
+        end = (pc // BANK + 1) * BANK
+        p = pc + 5
+        while p + 2 < end:
+            b0 = self.rom[p]
+            if b0 == 0xFF:
+                return p + 1 - pc
+            b1, b2 = self.rom[p + 1], self.rom[p + 2]
+            num = (b1 >> 4) | ((b0 & 0x60) >> 1)
+            p += 4 if (num == 0 and b2 == 0) else 3
+        return None
+
+    def _dataptrs(self, addr, spec):
+        tpc = snes_to_pc(addr, self.n)
+        if tpc is None:
+            return
+        size, count = spec["size"], spec["count"]
+        origin = f"table ${addr:06X}"
+        self.add(tpc, size * count, "ptrtable", origin, table=True)
+        for i in range(count):
+            e = tpc + i * size
+            ptr = self.rom[e] | self.rom[e + 1] << 8
+            ptr |= (self.rom[e + 2] if size == 3 else spec["bank"]) << 16
+            p = snes_to_pc(ptr, self.n)
+            if p is None or (ptr & 0xFFFF) < 0x8000:
+                continue
+            length = None
+            if spec.get("format") == "smw_layer1":
+                length = self.smw_layer1_length(p)
+                if length is None:
+                    self.issues.append((p, f"{origin} entry {i}: no terminator before the bank end"))
+                    continue
+            elif spec["rec"]:
+                length = self.stream_length(p, spec["hdr"], spec["rec"], spec["term"])
+                if length is None:
+                    self.issues.append((p, f"{origin} entry {i}: no terminator before the bank end"))
+                    continue
+            self.add(p, length, spec["kind"], origin)
 
     def _datacall(self, cpc, rule, dp):
         src, ln, kind = rule
@@ -477,7 +535,7 @@ class DataFinder:
         for r in sorted(self.found.values(), key=lambda r: r.pc):
             if out and out[-1].pc + out[-1].length > r.pc:
                 prev = out[-1]
-                if prev.pc + prev.length > r.pc + r.length:
+                if prev.pc + prev.length > r.pc + r.length or (prev.exact and not r.exact):
                     # r is nested inside prev: keep prev, note the label
                     prev.origins.append(f"contains ${pc_to_snes(r.pc):06X} ({r.kind})")
                     continue

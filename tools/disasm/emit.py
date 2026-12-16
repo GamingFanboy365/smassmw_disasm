@@ -23,6 +23,7 @@ HEADER = """\
 
 class Labels:
     PREFIX = {"gfx": "GFX", "palette": "PAL", "spc": "SPC", "bin": "BIN", "oam": "OAM",
+              "level": "LEVEL", "sprites": "SPRLIST", "lz": "LZ",
               "ptrtable": "PTRS"}
 
     def __init__(self, tracer, cfg, regions=()):

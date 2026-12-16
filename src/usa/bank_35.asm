@@ -4257,7 +4257,7 @@ CODE_35D7D2:
   AND.b #$07                            ; $35D836
   STA.w $192A                           ; $35D838
 CODE_35D83B:
-  JMP CODE_35D8B7                       ; $35D83B
+  JMP SMW_LoadLevelPointers             ; $35D83B
 
 CODE_35D83E:
   STZ.b $0F                             ; $35D83E
@@ -4326,7 +4326,7 @@ CODE_35D8A9:
 CODE_35D8B5:
   STA.b $0F                             ; $35D8B5
 
-CODE_35D8B7:
+SMW_LoadLevelPointers:
   REP.b #$30                            ; $35D8B7
   LDA.b $0E                             ; $35D8B9
   ASL                                   ; $35D8BB
@@ -4334,13 +4334,13 @@ CODE_35D8B7:
   ADC.b $0E                             ; $35D8BD
   TAY                                   ; $35D8BF
   SEP.b #$20                            ; $35D8C0
-  LDA.w DATA_35E000,y                   ; $35D8C2
+  LDA.w SMW_Layer1Ptrs,y                ; $35D8C2
   STA.b $65                             ; $35D8C5
   LDA.w DATA_35E001,y                   ; $35D8C7
   STA.b $66                             ; $35D8CA
   LDA.w DATA_35E002,y                   ; $35D8CC
   STA.b $67                             ; $35D8CF
-  LDA.w DATA_35E600,y                   ; $35D8D1
+  LDA.w SMW_Layer2Ptrs,y                ; $35D8D1
   STA.b $68                             ; $35D8D4
   LDA.w DATA_35E601,y                   ; $35D8D6
   STA.b $69                             ; $35D8D9
@@ -4352,7 +4352,7 @@ CODE_35D8B7:
   TAY                                   ; $35D8E5
   LDA.w #$0000                          ; $35D8E6
   SEP.b #$20                            ; $35D8E9
-  LDA.w DATA_35EC00,y                   ; $35D8EB
+  LDA.w SMW_SpritePtrs,y                ; $35D8EB
   STA.b $CE                             ; $35D8EE
   LDA.w DATA_35EC01,y                   ; $35D8F0
   STA.b $CF                             ; $35D8F3
@@ -4756,29 +4756,24 @@ CODE_35DC3C:
 CODE_35DC45:
   RTS                                   ; $35DC45
   incbin "!baserom":$1ADC46..$1AE000    ; $35DC46-$35DFFF (954 bytes)
-DATA_35E000:
-; data, 1 bytes (extent guessed); from read at $35D8C2
-  incbin "!baserom":$1AE000..$1AE001    ; $35E000-$35E000 (1 bytes)
+SMW_Layer1Ptrs:
+; ptrtable, 1536 bytes (exact); from table $35E000, read at $35D8C2, contains $35E001 (data) ...
+  incbin "!baserom":$1AE000..$1AE001    ; $35E000-$35E000 (1 bytes)  parser at $35:85FF
 DATA_35E001:
-; data, 1 bytes (extent guessed); from read at $35D8C7
   incbin "!baserom":$1AE001..$1AE002    ; $35E001-$35E001 (1 bytes)
 DATA_35E002:
-; data, 1534 bytes (extent guessed); from read at $35D8CC
   incbin "!baserom":$1AE002..$1AE600    ; $35E002-$35E5FF (1534 bytes)
-DATA_35E600:
-; data, 1 bytes (extent guessed); from read at $35D8D1
+SMW_Layer2Ptrs:
+; ptrtable, 1536 bytes (exact); from table $35E600, read at $35D8D1, contains $35E601 (data) ...
   incbin "!baserom":$1AE600..$1AE601    ; $35E600-$35E600 (1 bytes)
 DATA_35E601:
-; data, 1 bytes (extent guessed); from read at $35D8D6
   incbin "!baserom":$1AE601..$1AE602    ; $35E601-$35E601 (1 bytes)
 DATA_35E602:
-; data, 1534 bytes (extent guessed); from read at $35D8DB
   incbin "!baserom":$1AE602..$1AEC00    ; $35E602-$35EBFF (1534 bytes)
-DATA_35EC00:
-; data, 1 bytes (extent guessed); from read at $35D8EB
+SMW_SpritePtrs:
+; ptrtable, 1024 bytes (exact); from table $35EC00, read at $35D8EB, contains $35EC01 (data)
   incbin "!baserom":$1AEC00..$1AEC01    ; $35EC00-$35EC00 (1 bytes)
 DATA_35EC01:
-; data, 1023 bytes (extent guessed); from read at $35D8F0
   incbin "!baserom":$1AEC01..$1AF000    ; $35EC01-$35EFFF (1023 bytes)
 DATA_35F000:
 ; data, 512 bytes (extent guessed); from read at $35D90D

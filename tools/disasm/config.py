@@ -24,6 +24,14 @@ Syntax (one directive per line, ``#`` starts a whole-line comment and
                                              direct page DP..DP+2 (and a 16-bit
                                              length in DP / constant N); kind is
                                              gfx, palette, spc, bin, ...
+    dataptrs ADDR COUNT [size=2|3] [bank=BB] [kind=K] [hdr=N rec=N term=XX] [NAME]
+                                             a table of COUNT data pointers (2-byte
+                                             with a fixed bank, or 3-byte); with
+                                             rec=, each target is a stream of hdr
+                                             header bytes then rec-byte records,
+                                             ended by a record starting with term;
+                                             format=NAME uses a built-in sizer
+                                             (smw_layer1)
     flags    ADDR [m=..] [x=..]              force M/X flags at ADDR
     comment  ADDR TEXT...                    comment placed above ADDR
     unused   ADDR LEN TEXT...                document unused content
@@ -58,6 +66,7 @@ class Config:
     split: dict = field(default_factory=dict)      # lo addr -> (hi, bank|None, count, m, x)
     noreturn: set = field(default_factory=set)
     datacalls: dict = field(default_factory=dict)  # addr -> (src dp, len dp|("n",N)|None, kind)
+    dataptrs: dict = field(default_factory=dict)   # addr -> dict (see dataptrs directive)
     flags: dict = field(default_factory=dict)      # addr -> (m, x)
     comments: dict = field(default_factory=dict)   # addr -> [lines]
     unused: list = field(default_factory=list)     # (addr, len, text)
@@ -171,6 +180,19 @@ def _directive(cfg, d, toks, trailing, raw):
         cfg.datacalls[addr] = (int(kv["src"].replace("$", ""), 16), ln, kv.get("kind", "bin"))
         if len(rest) > 1:
             _setname(cfg, addr, rest[1])
+    elif d == "dataptrs":
+        cfg.dataptrs[addr] = {
+            "count": parse_int(rest[1]),
+            "size": int(kv.get("size", "2")),
+            "bank": int(kv["bank"].replace("$", ""), 16) if "bank" in kv else None,
+            "kind": kv.get("kind", "bin"),
+            "hdr": int(kv.get("hdr", "0")),
+            "rec": int(kv["rec"]) if "rec" in kv else None,
+            "term": int(kv.get("term", "FF").replace("$", ""), 16),
+            "format": kv.get("format"),
+        }
+        if len(rest) > 2:
+            _setname(cfg, addr, rest[2])
     elif d == "flags":
         cfg.flags[addr] = (_flag(kv, "m", None), _flag(kv, "x", None))
     else:
