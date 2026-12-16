@@ -2039,7 +2039,8 @@ CODE_009183:
   JSR CODE_0092B4                       ; $009195
   LDA.w $0630                           ; $009198
   JSR CODE_0092B4                       ; $00919B
-  REP.b #$20                            ; $00919E
+StoreSaveChecksum:
+  REP.b #$20                            ; $00919E  stores 0-sum to $70:0010,x, then PLB/PLY/PLX/RTL
   LDA.w #$0000                          ; $0091A0
   SEC                                   ; $0091A3
   SBC.b $00                             ; $0091A4
@@ -2053,6 +2054,7 @@ CODE_0091B3:
   PLY                                   ; $0091B4
   PLX                                   ; $0091B5
   RTL                                   ; $0091B6
+; UNUSED? Unreferenced alternate entry into the save-checksum code ($919E).
   incbin "!baserom":$0011B7..$0011EB    ; $0091B7-$0091EA (52 bytes)
 
 CODE_0091EB:

@@ -1,0 +1,50 @@
+# ROM map
+
+LoROM, 2,621,440 bytes (80 banks of 32 KiB, SNES banks $00–$4F). The header at `$00:FFC0`
+declares map mode `$20` (LoROM, SlowROM), cartridge type `$02` (ROM + SRAM + battery) and
+ROM size `$0C`, although the actual image is 2.5 MiB. All facts below come from the ROM and the
+traced code.
+
+## Shell — bank $00
+
+Boot code, the game-select shell, and the interrupt dispatchers.
+
+* `Reset` (`$00:8000`) — hardware init, region check, SRAM/copier check, then the main loop.
+* `RunShellState` (`$00:80C7`) — `JML [$0003]` through three byte tables (low / high / bank)
+  at `$00:80A6`, `$00:80B1`, `$00:80BC`, indexed by `$E0`.
+* `NMI` (`$00:830E`) — `JSR (NMIGameDispatch,x)` with X = `$7FFF00`, the running game. Entries
+  1–5 call `JSL $xx8003` in the five game modules.
+* `$7FFF00` therefore identifies the active module: 0 shell, 1–5 the games below.
+
+## Game modules
+
+Each module begins with three `JMP`s at `$xx:8000`: Init, NMI, IRQ.
+
+| Index | Entry bank | Code banks (from tracing) | Module | Evidence |
+|---|---|---|---|---|
+| 1 | $03 | $03–$05 | Super Mario Bros. | text "THANK YOU MARIO! BUT OUR PRINCESS IS IN…" in bank $03 |
+| 2 | $0D | $0D–$0F, also calls into $04 | Super Mario Bros.: The Lost Levels | shares SMB1 code in bank $04; "THANK YOU LUIGI", "YOU'RE A SUP…" in bank $0F |
+| 3 | $11 | $11–$15 | Super Mario Bros. 2 | character-select text naming TOAD; "EXTRA LIFE" |
+| 4 | $20 | $20, $22–$2A | Super Mario Bros. 3 | largest module; remaining module by elimination |
+| 5 | $30 | $30–$35, $37, plus $2B–$2C | Super Mario World | 201-entry object pointer table at `$31:817D` / `$31:85CC` |
+
+Text in these games is stored as 16-bit tilemap words; in modules 1–2 and the shell, letters
+start at tile `$0A` (`A` = `$0A`), digits at `$00`.
+
+Module identities for 4 and 5 are by elimination and code structure; they still need an
+in-emulator confirmation (see roadmap).
+
+## Data banks
+
+Banks with no traced code yet: $01, $02, $06–$0C, $10, $16–$1F, $21, $2D–$2F, $36, $38–$4F.
+They hold graphics, music, level and other data; which module owns each is still open.
+
+## Boot checks
+
+* **Region**: `Reset` reads `$213F` (STAT78); bit 4 is set on PAL consoles. USA diverts PAL
+  consoles to `RegionLockoutScreen` (`$00:9385`); EUR diverts NTSC consoles to
+  `$00:9384`.
+* **Copier / SRAM**: `$AA` then `$55` are written to `$70:2000` and compared with `$70:0000`.
+  On the real cartridge the SRAM is mirrored, so they match; if not, the game jumps to
+  `CopierWarningScreen` (`$00:95FF` USA, `$00:9632` EUR). Each game module repeats this test
+  in its Init (`JML $0095FF` at `$xx:8009`/`$xx:8011`).
