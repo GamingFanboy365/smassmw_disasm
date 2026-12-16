@@ -329,10 +329,13 @@ CODE_0382D9:
   STZ.w $0154                           ; $0382DD
   JMP CODE_0381AE                       ; $0382E0
 DATA_0382E3:
+; data, 19 bytes (extent guessed); from read at $03832E
   incbin "!baserom":$0182E3..$0182F6    ; $0382E3-$0382F5 (19 bytes)
 DATA_0382F6:
+; data, 19 bytes (extent guessed); from read at $038333
   incbin "!baserom":$0182F6..$018309    ; $0382F6-$038308 (19 bytes)
 DATA_038309:
+; data, 4 bytes (extent guessed); from read at $038426
   incbin "!baserom":$018309..$01830D    ; $038309-$03830C (4 bytes)
 
 SMB1_NMI:
@@ -1341,10 +1344,13 @@ CODE_038B26:
   JMP CODE_03A2B4                       ; $038B26
   incbin "!baserom":$018B29..$018B2A    ; $038B29-$038B29 (1 bytes)
 DATA_038B2A:
+; data, 1 bytes (extent guessed); from read at $038C19
   incbin "!baserom":$018B2A..$018B2B    ; $038B2A-$038B2A (1 bytes)
 DATA_038B2B:
+; data, 23 bytes (extent guessed); from read at $038C1F
   incbin "!baserom":$018B2B..$018B42    ; $038B2B-$038B41 (23 bytes)
 DATA_038B42:
+; data, 12 bytes (extent guessed); from read at $038B81
   incbin "!baserom":$018B42..$018B4E    ; $038B42-$038B4D (12 bytes)
 
 CODE_038B4E:
@@ -2161,12 +2167,16 @@ CODE_039369:
 CODE_039370:
   RTS                                   ; $039370
 DATA_039371:
+; data, 2 bytes (extent guessed); from read at $039433
   incbin "!baserom":$019371..$019373    ; $039371-$039372 (2 bytes)
 DATA_039373:
+; data, 2 bytes (extent guessed); from read at $039439
   incbin "!baserom":$019373..$019375    ; $039373-$039374 (2 bytes)
 DATA_039375:
+; data, 2 bytes (extent guessed); from read at $03943F
   incbin "!baserom":$019375..$019377    ; $039375-$039376 (2 bytes)
 DATA_039377:
+; data, 26 bytes (extent guessed); from read at $039445
   incbin "!baserom":$019377..$019391    ; $039377-$039390 (26 bytes)
 
 CODE_039391:
@@ -2447,10 +2457,13 @@ CODE_039C7F:
   SEP.b #$30                            ; $039C7F
   RTS                                   ; $039C81
 DATA_039C82:
+; data, 35 bytes (extent guessed); from read at $039CB9
   incbin "!baserom":$019C82..$019CA5    ; $039C82-$039CA4 (35 bytes)
 DATA_039CA5:
+; data, 6 bytes (extent guessed); from read at $039CF5
   incbin "!baserom":$019CA5..$019CAB    ; $039CA5-$039CAA (6 bytes)
 DATA_039CAB:
+; data, 6 bytes (extent guessed); from read at $039CFF
   incbin "!baserom":$019CAB..$019CB1    ; $039CAB-$039CB0 (6 bytes)
 
 CODE_039CB1:
@@ -4581,8 +4594,10 @@ CODE_03AD97:
   ADC.b #$20                            ; $03AD9E
   RTS                                   ; $03ADA0
 DATA_03ADA1:
+; data, 2 bytes (extent guessed); from read at $03ADB4
   incbin "!baserom":$01ADA1..$01ADA3    ; $03ADA1-$03ADA2 (2 bytes)
 DATA_03ADA3:
+; data, 2 bytes (extent guessed); from read at $03ADAB
   incbin "!baserom":$01ADA3..$01ADA5    ; $03ADA3-$03ADA4 (2 bytes)
 
 CODE_03ADA5:
@@ -5878,6 +5893,7 @@ CODE_03B763:
 CODE_03B775:
   RTS                                   ; $03B775
 DATA_03B776:
+; data, 2 bytes (extent guessed); from read at $03B7A8
   incbin "!baserom":$01B776..$01B778    ; $03B776-$03B777 (2 bytes)
 
 CODE_03B778:
@@ -6010,8 +6026,10 @@ CODE_03B868:
 CODE_03B86B:
   RTS                                   ; $03B86B
 DATA_03B86C:
+; data, 2 bytes (extent guessed); from read at $03B857
   incbin "!baserom":$01B86C..$01B86E    ; $03B86C-$03B86D (2 bytes)
 DATA_03B86E:
+; data, 2 bytes (extent guessed); from read at $03B84B
   incbin "!baserom":$01B86E..$01B870    ; $03B86E-$03B86F (2 bytes)
 
 CODE_03B870:
@@ -6143,8 +6161,10 @@ CODE_03B96D:
   TAX                                   ; $03B979
   JMP CODE_03C20D                       ; $03B97A
 DATA_03B97D:
+; data, 5 bytes (extent guessed); from read at $03B9D4
   incbin "!baserom":$01B97D..$01B982    ; $03B97D-$03B981 (5 bytes)
 DATA_03B982:
+; data, 5 bytes (extent guessed); from read at $03B9D7
   incbin "!baserom":$01B982..$01B987    ; $03B982-$03B986 (5 bytes)
 
 CODE_03B987:
@@ -6301,6 +6321,7 @@ CODE_03BB2B:
   LDX.b $9E                             ; $03BB2B
   RTS                                   ; $03BB2D
 DATA_03BB2E:
+; data, 2 bytes (extent guessed); from read at $03BB42
   incbin "!baserom":$01BB2E..$01BB30    ; $03BB2E-$03BB2F (2 bytes)
 
 CODE_03BB30:
@@ -6362,6 +6383,7 @@ CODE_03BBA0:
 CODE_03BBA3:
   RTS                                   ; $03BBA3
 DATA_03BBA4:
+; data, 2 bytes (extent guessed); from read at $03BBC3
   incbin "!baserom":$01BBA4..$01BBA6    ; $03BBA4-$03BBA5 (2 bytes)
 
 CODE_03BBA6:
@@ -6418,6 +6440,7 @@ CODE_03BC0D:
   RTS                                   ; $03BC10
   incbin "!baserom":$01BC11..$01BC1A    ; $03BC11-$03BC19 (9 bytes)
 DATA_03BC1A:
+; data, 2 bytes (extent guessed); from read at $03BC8D
   incbin "!baserom":$01BC1A..$01BC1C    ; $03BC1A-$03BC1B (2 bytes)
 
 CODE_03BC1C:
@@ -6642,8 +6665,10 @@ CODE_03BDB0:
   RTS                                   ; $03BDB3
   incbin "!baserom":$01BDB4..$01BDB6    ; $03BDB4-$03BDB5 (2 bytes)
 DATA_03BDB6:
+; data, 2 bytes (extent guessed); from read at $03BDE6
   incbin "!baserom":$01BDB6..$01BDB8    ; $03BDB6-$03BDB7 (2 bytes)
 DATA_03BDB8:
+; data, 2 bytes (extent guessed); from read at $039CC5
   incbin "!baserom":$01BDB8..$01BDBA    ; $03BDB8-$03BDB9 (2 bytes)
 
 CODE_03BDBA:
@@ -7199,6 +7224,7 @@ CODE_03C1C6:
   LDX.b $9E                             ; $03C1CC
   RTS                                   ; $03C1CE
 DATA_03C1CF:
+; data, 6 bytes (extent guessed); from read at $03C1DB
   incbin "!baserom":$01C1CF..$01C1D5    ; $03C1CF-$03C1D4 (6 bytes)
 
 CODE_03C1D5:
@@ -7546,10 +7572,13 @@ CODE_03C448:
 CODE_03C453:
   RTS                                   ; $03C453
 DATA_03C454:
+; data, 11 bytes (extent guessed); from read at $03C4D1
   incbin "!baserom":$01C454..$01C45F    ; $03C454-$03C45E (11 bytes)
 DATA_03C45F:
+; data, 11 bytes (extent guessed); from read at $03C4D9
   incbin "!baserom":$01C45F..$01C46A    ; $03C45F-$03C469 (11 bytes)
 DATA_03C46A:
+; data, 11 bytes (extent guessed); from read at $03C4E1
   incbin "!baserom":$01C46A..$01C475    ; $03C46A-$03C474 (11 bytes)
 
 CODE_03C475:
@@ -10726,6 +10755,7 @@ CODE_03DD1A:
   LDX.b $9E                             ; $03DD1A
   RTS                                   ; $03DD1C
 DATA_03DD1D:
+; data, 8 bytes (extent guessed); from read at $03DD88
   incbin "!baserom":$01DD1D..$01DD25    ; $03DD1D-$03DD24 (8 bytes)
 
 CODE_03DD25:
@@ -10932,8 +10962,10 @@ CODE_03DE9A:
   RTS                                   ; $03DE9A
   incbin "!baserom":$01DE9B..$01DE9D    ; $03DE9B-$03DE9C (2 bytes)
 DATA_03DE9D:
+; data, 2 bytes (extent guessed); from read at $03DF48
   incbin "!baserom":$01DE9D..$01DE9F    ; $03DE9D-$03DE9E (2 bytes)
 DATA_03DE9F:
+; data, 2 bytes (extent guessed); from read at $03E055
   incbin "!baserom":$01DE9F..$01DEA1    ; $03DE9F-$03DEA0 (2 bytes)
 
 CODE_03DEA1:
@@ -10977,6 +11009,7 @@ CODE_03DEE5:
   BEQ CODE_03DEF0                       ; $03DEE8
   JMP CODE_03DDD1                       ; $03DEEA
 DATA_03DEED:
+; data, 3 bytes (extent guessed); from read at $03DF5A
   incbin "!baserom":$01DEED..$01DEF0    ; $03DEED-$03DEEF (3 bytes)
 CODE_03DEF0:
   LDA.w $0481,x                         ; $03DEF0
@@ -11108,6 +11141,7 @@ CODE_03DFC9:
   LDA.b #$0B                            ; $03DFEB
   BNE CODE_03DFB7                       ; $03DFED
 DATA_03DFEF:
+; data, 4 bytes (extent guessed); from read at $03E021
   incbin "!baserom":$01DFEF..$01DFF3    ; $03DFEF-$03DFF2 (4 bytes)
 
 CODE_03DFF3:
@@ -11165,6 +11199,7 @@ CODE_03E03E:
   STA.b $5E,x                           ; $03E058
   JMP CODE_03E07C                       ; $03E05A
 DATA_03E05D:
+; data, 2 bytes (extent guessed); from read at $03E076
   incbin "!baserom":$01E05D..$01E05F    ; $03E05D-$03E05E (2 bytes)
 CODE_03E05F:
   LDA.b #$04                            ; $03E05F
@@ -12175,6 +12210,7 @@ CODE_03E778:
   RTS                                   ; $03E778
   incbin "!baserom":$01E779..$01E77F    ; $03E779-$03E77E (6 bytes)
 DATA_03E77F:
+; data, 2 bytes (extent guessed); from read at $03E823
   incbin "!baserom":$01E77F..$01E781    ; $03E77F-$03E780 (2 bytes)
 
 CODE_03E781:
@@ -12529,8 +12565,10 @@ CODE_03E9CB:
   STA.w $1600                           ; $03E9D1
   RTS                                   ; $03E9D4
 DATA_03E9D5:
+; data, 2 bytes (extent guessed); from read at $03EA9A
   incbin "!baserom":$01E9D5..$01E9D7    ; $03E9D5-$03E9D6 (2 bytes)
 DATA_03E9D7:
+; data, 50 bytes (extent guessed); from read at $03EAA3
   incbin "!baserom":$01E9D7..$01EA09    ; $03E9D7-$03EA08 (50 bytes)
 
 CODE_03EA09:
@@ -12767,8 +12805,10 @@ CODE_03EB8A:
   RTS                                   ; $03EB91
   incbin "!baserom":$01EB92..$01EB95    ; $03EB92-$03EB94 (3 bytes)
 DATA_03EB95:
+; data, 28 bytes (extent guessed); from read at $03EBD9
   incbin "!baserom":$01EB95..$01EBB1    ; $03EB95-$03EBB0 (28 bytes)
 DATA_03EBB1:
+; data, 28 bytes (extent guessed); from read at $03EBF8
   incbin "!baserom":$01EBB1..$01EBCD    ; $03EBB1-$03EBCC (28 bytes)
 
 CODE_03EBCD:
@@ -13019,30 +13059,43 @@ CODE_03EDA2:
   TAY                                   ; $03EDA8
   JMP CODE_03F2CF                       ; $03EDA9
 DATA_03EDAC:
+; data, 1 bytes (extent guessed); from read at $03F317
   incbin "!baserom":$01EDAC..$01EDAD    ; $03EDAC-$03EDAC (1 bytes)
 DATA_03EDAD:
+; data, 257 bytes (extent guessed); from read at $03F31C
   incbin "!baserom":$01EDAD..$01EEAE    ; $03EDAD-$03EEAD (257 bytes)
 DATA_03EEAE:
+; data, 27 bytes (extent guessed); from read at $03F028
   incbin "!baserom":$01EEAE..$01EEC9    ; $03EEAE-$03EEC8 (27 bytes)
 DATA_03EEC9:
+; data, 27 bytes (extent guessed); from read at $03F001
   incbin "!baserom":$01EEC9..$01EEE4    ; $03EEC9-$03EEE3 (27 bytes)
 DATA_03EEE4:
+; data, 2 bytes (extent guessed); from read at $03F127
   incbin "!baserom":$01EEE4..$01EEE6    ; $03EEE4-$03EEE5 (2 bytes)
 DATA_03EEE6:
+; data, 5 bytes (extent guessed); from read at $03EFBD
   incbin "!baserom":$01EEE6..$01EEEB    ; $03EEE6-$03EEEA (5 bytes)
 DATA_03EEEB:
+; data, 18 bytes (extent guessed); from read at $03F17E
   incbin "!baserom":$01EEEB..$01EEFD    ; $03EEEB-$03EEFC (18 bytes)
 DATA_03EEFD:
+; data, 1 bytes (extent guessed); from read at $03F182
   incbin "!baserom":$01EEFD..$01EEFE    ; $03EEFD-$03EEFD (1 bytes)
 DATA_03EEFE:
+; data, 1 bytes (extent guessed); from read at $03F188
   incbin "!baserom":$01EEFE..$01EEFF    ; $03EEFE-$03EEFE (1 bytes)
 DATA_03EEFF:
+; data, 1 bytes (extent guessed); from read at $03F18E
   incbin "!baserom":$01EEFF..$01EF00    ; $03EEFF-$03EEFF (1 bytes)
 DATA_03EF00:
+; data, 1 bytes (extent guessed); from read at $03F194
   incbin "!baserom":$01EF00..$01EF01    ; $03EF00-$03EF00 (1 bytes)
 DATA_03EF01:
+; data, 1 bytes (extent guessed); from read at $03F19A
   incbin "!baserom":$01EF01..$01EF02    ; $03EF01-$03EF01 (1 bytes)
 DATA_03EF02:
+; data, 13 bytes (extent guessed); from read at $03F1A0
   incbin "!baserom":$01EF02..$01EF0F    ; $03EF02-$03EF0E (13 bytes)
 
 CODE_03EF0F:
@@ -13790,6 +13843,7 @@ CODE_03F4C0:
   STA.w $0903,y                         ; $03F4C0
   RTS                                   ; $03F4C3
 DATA_03F4C4:
+; data, 4 bytes (extent guessed); from read at $03F512
   incbin "!baserom":$01F4C4..$01F4C8    ; $03F4C4-$03F4C7 (4 bytes)
 
 CODE_03F4C8:
@@ -13980,10 +14034,13 @@ CODE_03F64B:
   LDX.b $9E                             ; $03F64B
   RTS                                   ; $03F64D
 DATA_03F64E:
+; data, 16 bytes (extent guessed); from read at $03F7DB
   incbin "!baserom":$01F64E..$01F65E    ; $03F64E-$03F65D (16 bytes)
 DATA_03F65E:
+; data, 1 bytes (extent guessed); from read at $03FB9E
   incbin "!baserom":$01F65E..$01F65F    ; $03F65E-$03F65E (1 bytes)
 DATA_03F65F:
+; data, 209 bytes (extent guessed); from read at $03FBA3
   incbin "!baserom":$01F65F..$01F730    ; $03F65F-$03F72F (209 bytes)
 
 CODE_03F730:
@@ -14654,6 +14711,7 @@ CODE_03FC61:
 CODE_03FC6B:
   RTS                                   ; $03FC6B
 DATA_03FC6C:
+; data, 20 bytes (extent guessed); from read at $03FC9B
   incbin "!baserom":$01FC6C..$01FC80    ; $03FC6C-$03FC7F (20 bytes)
 
 CODE_03FC80:
@@ -14857,6 +14915,7 @@ CODE_03FDD7:
   LDY.b #$06                            ; $03FDDC
   JMP CODE_03FDFB                       ; $03FDDE
 DATA_03FDE1:
+; data, 3 bytes (extent guessed); from read at $03FDE6
   incbin "!baserom":$01FDE1..$01FDE4    ; $03FDE1-$03FDE3 (3 bytes)
 
 CODE_03FDE4:
@@ -14914,10 +14973,13 @@ CODE_03FE1F:
   STA.b $00                             ; $03FE26
   JMP CODE_03FE82                       ; $03FE28
 DATA_03FE2B:
+; data, 16 bytes (extent guessed); from read at $03FE67
   incbin "!baserom":$01FE2B..$01FE3B    ; $03FE2B-$03FE3A (16 bytes)
 DATA_03FE3B:
+; data, 1 bytes (extent guessed); from read at $03FE50
   incbin "!baserom":$01FE3B..$01FE3C    ; $03FE3B-$03FE3B (1 bytes)
 DATA_03FE3C:
+; data, 2 bytes (extent guessed); from read at $03FE57
   incbin "!baserom":$01FE3C..$01FE3E    ; $03FE3C-$03FE3D (2 bytes)
 
 CODE_03FE3E:
@@ -14950,12 +15012,16 @@ CODE_03FE67:
 CODE_03FE73:
   RTS                                   ; $03FE73
 DATA_03FE74:
+; data, 9 bytes (extent guessed); from read at $03FEAA
   incbin "!baserom":$01FE74..$01FE7D    ; $03FE74-$03FE7C (9 bytes)
 DATA_03FE7D:
+; data, 1 bytes (extent guessed); from read at $03FE93
   incbin "!baserom":$01FE7D..$01FE7E    ; $03FE7D-$03FE7D (1 bytes)
 DATA_03FE7E:
+; data, 2 bytes (extent guessed); from read at $03FE9A
   incbin "!baserom":$01FE7E..$01FE80    ; $03FE7E-$03FE7F (2 bytes)
 DATA_03FE80:
+; data, 2 bytes (extent guessed); from read at $03FE86
   incbin "!baserom":$01FE80..$01FE82    ; $03FE80-$03FE81 (2 bytes)
 
 CODE_03FE82:

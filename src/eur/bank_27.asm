@@ -5445,8 +5445,10 @@ CODE_27AA5A:
   LDX.b $9B                             ; $27AA5C
   RTS                                   ; $27AA5E
 DATA_27AA5F:
+; data, 1 bytes (extent guessed); from read at $299C76
   incbin "!baserom":$13AA5F..$13AA60    ; $27AA5F-$27AA5F (1 bytes)
 DATA_27AA60:
+; data, 21 bytes (extent guessed); from read at $278597
   incbin "!baserom":$13AA60..$13AA75    ; $27AA60-$27AA74 (21 bytes)
 
 CODE_27AA75:
@@ -5464,6 +5466,7 @@ CODE_27AA75:
   PLB                                   ; $27AA84
   RTL                                   ; $27AA85
 DATA_27AA86:
+; data, 8 bytes (extent guessed); from read at $27AA80
   incbin "!baserom":$13AA86..$13AA8E    ; $27AA86-$27AA8D (8 bytes)
 
 CODE_27AA8E:
@@ -5480,6 +5483,7 @@ CODE_27AA8E:
   PLB                                   ; $27AA9C
   RTL                                   ; $27AA9D
 DATA_27AA9E:
+; data, 1378 bytes (extent guessed); from read at $27AA98
   incbin "!baserom":$13AA9E..$13B000    ; $27AA9E-$27AFFF (1378 bytes)
 
 CODE_27B000:
@@ -5787,6 +5791,7 @@ CODE_27B21B:
   STA.w $1500                           ; $27B21F
   RTS                                   ; $27B222
 DATA_27B223:
+; data, 118 bytes (extent guessed); from read at $27B20E
   incbin "!baserom":$13B223..$13B299    ; $27B223-$27B298 (118 bytes)
 
 CODE_27B299:
@@ -8029,6 +8034,7 @@ CODE_27C33B:
   LDX.b $9B                             ; $27C388
   RTS                                   ; $27C38A
 DATA_27C38B:
+; data, 16 bytes (extent guessed); from read at $27C3E4
   incbin "!baserom":$13C38B..$13C39B    ; $27C38B-$27C39A (16 bytes)
 CODE_27C39B:
   LDA.b $9C                             ; $27C39B
@@ -11449,8 +11455,10 @@ CODE_27DD78:
 CODE_27DDCD:
   RTS                                   ; $27DDCD
 DATA_27DDCE:
+; data, 16 bytes (extent guessed); from read at $27DE95
   incbin "!baserom":$13DDCE..$13DDDE    ; $27DDCE-$27DDDD (16 bytes)
 DATA_27DDDE:
+; data, 4 bytes (extent guessed); from read at $27DEA3
   incbin "!baserom":$13DDDE..$13DDE2    ; $27DDDE-$27DDE1 (4 bytes)
 
 CODE_27DDE2:
@@ -11742,14 +11750,19 @@ CODE_27DFF3:
   STA.w $0802,y                         ; $27DFF9
   RTS                                   ; $27DFFC
 DATA_27DFFD:
+; data, 3 bytes (extent guessed); from read at $27DFF6
   incbin "!baserom":$13DFFD..$13E000    ; $27DFFD-$27DFFF (3 bytes)
 DATA_27E000:
+; data, 3 bytes (extent guessed); from read at $27DF8C
   incbin "!baserom":$13E000..$13E003    ; $27E000-$27E002 (3 bytes)
 DATA_27E003:
+; data, 3 bytes (extent guessed); from read at $27DFAF
   incbin "!baserom":$13E003..$13E006    ; $27E003-$27E005 (3 bytes)
 DATA_27E006:
+; data, 3 bytes (extent guessed); from read at $27E037
   incbin "!baserom":$13E006..$13E009    ; $27E006-$27E008 (3 bytes)
 DATA_27E009:
+; data, 3 bytes (extent guessed); from read at $27E03D
   incbin "!baserom":$13E009..$13E00C    ; $27E009-$27E00B (3 bytes)
 CODE_27E00C:
   LDA.b $9C                             ; $27E00C
@@ -11919,16 +11932,22 @@ CODE_27E156:
   PLB                                   ; $27E15B
   RTS                                   ; $27E15C
 DATA_27E15D:
+; data, 12 bytes (extent guessed); from read at $27E0A1
   incbin "!baserom":$13E15D..$13E169    ; $27E15D-$27E168 (12 bytes)
 DATA_27E169:
+; data, 12 bytes (extent guessed); from read at $27E0A9
   incbin "!baserom":$13E169..$13E175    ; $27E169-$27E174 (12 bytes)
 DATA_27E175:
+; data, 6 bytes (extent guessed); from read at $27E0D5
   incbin "!baserom":$13E175..$13E17B    ; $27E175-$27E17A (6 bytes)
 DATA_27E17B:
+; data, 6 bytes (extent guessed); from read at $27E0CD
   incbin "!baserom":$13E17B..$13E181    ; $27E17B-$27E180 (6 bytes)
 DATA_27E181:
+; data, 6 bytes (extent guessed); from read at $27E0DA
   incbin "!baserom":$13E181..$13E187    ; $27E181-$27E186 (6 bytes)
 DATA_27E187:
+; data, 6 bytes (extent guessed); from read at $27E0DF
   incbin "!baserom":$13E187..$13E18D    ; $27E187-$27E18C (6 bytes)
 
 CODE_27E18D:
@@ -11998,10 +12017,14 @@ CODE_27E1CB:
   PLB                                   ; $27E1F7
   RTL                                   ; $27E1F8
 DATA_27E1F9:
+; data, 9 bytes (extent guessed); from read at $27E19F
   incbin "!baserom":$13E1F9..$13E202    ; $27E1F9-$27E201 (9 bytes)
 DATA_27E202:
+; data, 9 bytes (extent guessed); from read at $27E1AA
   incbin "!baserom":$13E202..$13E20B    ; $27E202-$27E20A (9 bytes)
 DATA_27E20B:
+; data, 3 bytes (extent guessed); from read at $27E1CB
   incbin "!baserom":$13E20B..$13E20E    ; $27E20B-$27E20D (3 bytes)
 DATA_27E20E:
+; data, 7666 bytes (extent guessed); from read at $27E1D6
   incbin "!baserom":$13E20E..$140000    ; $27E20E-$27FFFF (7666 bytes)

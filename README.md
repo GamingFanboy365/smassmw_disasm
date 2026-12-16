@@ -8,8 +8,8 @@ covering both the **USA** and the **Europe** release. The source rebuilds both R
 <!-- progress:start -->
 | ROM | Overall | Classified bytes | Named routines |
 |---|---|---:|---:|
-| USA | **9.82%** `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` | 19.26% | 0.38% (27/7096) |
-| EUR | **10.37%** `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` | 20.38% | 0.36% (27/7494) |
+| USA | **21.89%** `███████░░░░░░░░░░░░░░░░░░░░░░░` | 43.27% | 0.51% (36/7096) |
+| EUR | **21.18%** `██████░░░░░░░░░░░░░░░░░░░░░░░░` | 41.88% | 0.48% (36/7494) |
 <!-- progress:end -->
 
 Details per module and per bank: [PROGRESS.md](PROGRESS.md). How the numbers are computed is
@@ -57,7 +57,9 @@ register widths (including routines that return in a different width), resolves 
 routines that are followed by inline pointer tables, recognises pointer tables that feed
 `JMP (abs,x)` and `JMP (ptr)` / `JML [ptr]`, and handles the NES-style `BIT abs` skip trick
 used by the ported games. Guessed tables are traced speculatively and truncated if they lead
-into garbage. Everything it cannot classify yet is emitted as `incbin` ranges of the base ROM, so
+into garbage. Along each path it also tracks constants and table loads, so it can see the
+source and size of every DMA and of every call to a data-loading routine; `tools/disasm/data.py`
+turns those into exact graphics / sound / data regions. Everything it cannot classify yet is emitted as `incbin` ranges of the base ROM, so
 the build is always exact while the disassembly grows.
 
 See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-day workflow.
@@ -80,6 +82,8 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 * [Unused and hidden content](docs/unused_and_hidden.md) — findings from the disassembly.
 * [Unused-routine candidates (USA)](docs/generated/unused_candidates_usa.md) /
   [(EUR)](docs/generated/unused_candidates_eur.md) — automatic, unverified.
+* [Data map (USA)](docs/generated/data_map_usa.md) / [(EUR)](docs/generated/data_map_eur.md) —
+  graphics, sound and other data located from the code, with provenance.
 * [USA vs EUR differences](docs/generated/region_diff.md).
 * [Roadmap](docs/roadmap.md) — including the planned MediaWiki articles and ports.
 

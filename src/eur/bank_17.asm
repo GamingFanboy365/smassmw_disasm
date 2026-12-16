@@ -9,8 +9,18 @@
 
 org $178000
 
-  incbin "!baserom":$0B8000..$0B9898    ; $178000-$179897 (6296 bytes)
+GFX_178000:
+; gfx, 2048 bytes (exact); from call at $1380AC
+  incbin "!baserom":$0B8000..$0B8800    ; $178000-$1787FF (2048 bytes)
+GFX_178800:
+; gfx, 2048 bytes (exact); from call at $1380AC
+  incbin "!baserom":$0B8800..$0B9000    ; $178800-$178FFF (2048 bytes)
+GFX_179000:
+; gfx, 2048 bytes (exact); from call at $1380DB
+  incbin "!baserom":$0B9000..$0B9800    ; $179000-$1797FF (2048 bytes)
+  incbin "!baserom":$0B9800..$0B9898    ; $179800-$179897 (152 bytes)
 DATA_179898:
+; data, 1281 bytes (extent guessed); from read at $33EAC5
   incbin "!baserom":$0B9898..$0B9D99    ; $179898-$179D98 (1281 bytes)
 CODE_179D99:
   JSR.w $4016                           ; $179D99
@@ -51,6 +61,41 @@ CODE_179DC2:
   ASL.b $0F                             ; $179DEC
   incbin "!baserom":$0B9DEE..$0B9F93    ; $179DEE-$179F92 (421 bytes)
 DATA_179F93:
-  incbin "!baserom":$0B9F93..$0BC70C    ; $179F93-$17C70B (10105 bytes)
+; data, 109 bytes (extent guessed); from read at $33E870
+  incbin "!baserom":$0B9F93..$0BA000    ; $179F93-$179FFF (109 bytes)
+GFX_17A000:
+; gfx, 2048 bytes (exact); from call at $1380C7
+  incbin "!baserom":$0BA000..$0BA800    ; $17A000-$17A7FF (2048 bytes)
+GFX_17A800:
+; gfx, 2048 bytes (exact); from call at $1380C7
+  incbin "!baserom":$0BA800..$0BB000    ; $17A800-$17AFFF (2048 bytes)
+GFX_17B000:
+; gfx, 2048 bytes (exact); from call at $13889A
+  incbin "!baserom":$0BB000..$0BB800    ; $17B000-$17B7FF (2048 bytes)
+GFX_17B800:
+; gfx, 2048 bytes (exact); from call at $1388DB
+  incbin "!baserom":$0BB800..$0BC000    ; $17B800-$17BFFF (2048 bytes)
+GFX_17C000:
+; gfx, 1804 bytes (exact); from call at $1388EF
+  incbin "!baserom":$0BC000..$0BC70C    ; $17C000-$17C70B (1804 bytes)
 DATA_17C70C:
-  incbin "!baserom":$0BC70C..$0C0000    ; $17C70C-$17FFFF (14580 bytes)
+; data, 2292 bytes (extent guessed); from read at $33EE13
+  incbin "!baserom":$0BC70C..$0BD000    ; $17C70C-$17CFFF (2292 bytes)
+GFX_17D000:
+; gfx, 2048 bytes (exact); from call at $1387D2
+  incbin "!baserom":$0BD000..$0BD800    ; $17D000-$17D7FF (2048 bytes)
+GFX_17D800:
+; gfx, 2048 bytes (exact); from call at $1387D2
+  incbin "!baserom":$0BD800..$0BE000    ; $17D800-$17DFFF (2048 bytes)
+GFX_17E000:
+; gfx, 2048 bytes (exact); from call at $1387D2
+  incbin "!baserom":$0BE000..$0BE800    ; $17E000-$17E7FF (2048 bytes)
+GFX_17E800:
+; gfx, 2048 bytes (exact); from call at $1387D2
+  incbin "!baserom":$0BE800..$0BF000    ; $17E800-$17EFFF (2048 bytes)
+GFX_17F000:
+; gfx, 2048 bytes (exact); from call at $1387D2
+  incbin "!baserom":$0BF000..$0BF800    ; $17F000-$17F7FF (2048 bytes)
+GFX_17F800:
+; gfx, 2048 bytes (exact); from call at $1387B5
+  incbin "!baserom":$0BF800..$0C0000    ; $17F800-$17FFFF (2048 bytes)

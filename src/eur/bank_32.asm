@@ -72,8 +72,10 @@ CODE_328070:
   PLX                                   ; $328070
   RTL                                   ; $328071
 DATA_328072:
+; data, 10 bytes (extent guessed); from read at $3280F0
   incbin "!baserom":$190072..$19007C    ; $328072-$32807B (10 bytes)
 DATA_32807C:
+; data, 10 bytes (extent guessed); from read at $3280F8
   incbin "!baserom":$19007C..$190086    ; $32807C-$328085 (10 bytes)
 
 CODE_328086:
@@ -214,10 +216,13 @@ CODE_328150:
 CODE_328177:
   RTS                                   ; $328177
 DATA_328178:
+; data, 87 bytes (extent guessed); from read at $3282E9
   incbin "!baserom":$190178..$1901CF    ; $328178-$3281CE (87 bytes)
 DATA_3281CF:
+; data, 87 bytes (extent guessed); from read at $3282FA
   incbin "!baserom":$1901CF..$190226    ; $3281CF-$328225 (87 bytes)
 DATA_328226:
+; data, 87 bytes (extent guessed); from read at $32830C
   incbin "!baserom":$190226..$19027D    ; $328226-$32827C (87 bytes)
 
 CODE_32827D:
@@ -388,8 +393,10 @@ CODE_3283C4:
   JSR CODE_3283CE                       ; $3283C4
   RTL                                   ; $3283C7
 DATA_3283C8:
+; data, 4 bytes (extent guessed); from read at $3283A2
   incbin "!baserom":$1903C8..$1903CC    ; $3283C8-$3283CB (4 bytes)
 DATA_3283CC:
+; data, 2 bytes (extent guessed); from read at $328439
   incbin "!baserom":$1903CC..$1903CE    ; $3283CC-$3283CD (2 bytes)
 
 CODE_3283CE:
@@ -586,10 +593,13 @@ CODE_3284E8:
   STA.w $1850,y                         ; $32850C
   RTL                                   ; $32850F
 DATA_328510:
+; data, 8 bytes (extent guessed); from read at $328567
   incbin "!baserom":$190510..$190518    ; $328510-$328517 (8 bytes)
 DATA_328518:
+; data, 8 bytes (extent guessed); from read at $328574
   incbin "!baserom":$190518..$190520    ; $328518-$32851F (8 bytes)
 DATA_328520:
+; data, 8 bytes (extent guessed); from read at $328582
   incbin "!baserom":$190520..$190528    ; $328520-$328527 (8 bytes)
 
 CODE_328528:
@@ -864,16 +874,22 @@ CODE_32872F:
   STA.w $18F8,y                         ; $328736
   RTS                                   ; $328739
 DATA_32873A:
+; data, 4 bytes (extent guessed); from read at $328852
   incbin "!baserom":$19073A..$19073E    ; $32873A-$32873D (4 bytes)
 DATA_32873E:
+; data, 4 bytes (extent guessed); from read at $328858
   incbin "!baserom":$19073E..$190742    ; $32873E-$328741 (4 bytes)
 DATA_328742:
+; data, 4 bytes (extent guessed); from read at $32869C
   incbin "!baserom":$190742..$190746    ; $328742-$328745 (4 bytes)
 DATA_328746:
+; data, 4 bytes (extent guessed); from read at $32868C
   incbin "!baserom":$190746..$19074A    ; $328746-$328749 (4 bytes)
 DATA_32874A:
+; data, 4 bytes (extent guessed); from read at $3286A9
   incbin "!baserom":$19074A..$19074E    ; $32874A-$32874D (4 bytes)
 DATA_32874E:
+; data, 4 bytes (extent guessed); from read at $3286AF
   incbin "!baserom":$19074E..$190752    ; $32874E-$328751 (4 bytes)
 
 CODE_328752:
@@ -904,6 +920,7 @@ CODE_328780:
   JSL CODE_30BE90                       ; $328784
   RTL                                   ; $328788
 DATA_328789:
+; data, 9 bytes (extent guessed); from read at $328824
   incbin "!baserom":$190789..$190792    ; $328789-$328791 (9 bytes)
 CODE_328792:
   LDY.b #$03                            ; $328792
@@ -1050,14 +1067,19 @@ CODE_32889D:
 CODE_3288A0:
   RTL                                   ; $3288A0
 DATA_3288A1:
+; data, 2 bytes (extent guessed); from read at $3289FB
   incbin "!baserom":$1908A1..$1908A3    ; $3288A1-$3288A2 (2 bytes)
 DATA_3288A3:
+; data, 34 bytes (extent guessed); from read at $32893A
   incbin "!baserom":$1908A3..$1908C5    ; $3288A3-$3288C4 (34 bytes)
 DATA_3288C5:
+; data, 17 bytes (extent guessed); from read at $328927
   incbin "!baserom":$1908C5..$1908D6    ; $3288C5-$3288D5 (17 bytes)
 DATA_3288D6:
+; data, 3 bytes (extent guessed); from read at $3289BA
   incbin "!baserom":$1908D6..$1908D9    ; $3288D6-$3288D8 (3 bytes)
 DATA_3288D9:
+; data, 3 bytes (extent guessed); from read at $3289B4
   incbin "!baserom":$1908D9..$1908DC    ; $3288D9-$3288DB (3 bytes)
 CODE_3288DC:
   LDY.b $05                             ; $3288DC
@@ -1255,6 +1277,7 @@ CODE_328A2A:
   JSL CODE_328A44                       ; $328A3C
   BRA CODE_328A0D                       ; $328A40
 DATA_328A42:
+; data, 2 bytes (extent guessed); from read at $328A36
   incbin "!baserom":$190A42..$190A44    ; $328A42-$328A43 (2 bytes)
 
 CODE_328A44:
@@ -1311,6 +1334,7 @@ CODE_328A7D:
   STA.w $17D8,x                         ; $328AA5
   RTS                                   ; $328AA8
 DATA_328AA9:
+; data, 8 bytes (extent guessed); from read at $328AE6
   incbin "!baserom":$190AA9..$190AB1    ; $328AA9-$328AB0 (8 bytes)
 
 CODE_328AB1:
@@ -2397,6 +2421,7 @@ CODE_329361:
 CODE_329391:
   RTS                                   ; $329391
 DATA_329392:
+; data, 2 bytes (extent guessed); from read at $3294B5
   incbin "!baserom":$191392..$191394    ; $329392-$329393 (2 bytes)
 CODE_329394:
   STZ.w $16CD,x                         ; $329394
@@ -2620,8 +2645,10 @@ CODE_32950B:
 CODE_32953B:
   RTS                                   ; $32953B
 DATA_32953C:
+; data, 2 bytes (extent guessed); from read at $329550
   incbin "!baserom":$19153C..$19153E    ; $32953C-$32953D (2 bytes)
 DATA_32953E:
+; data, 2 bytes (extent guessed); from read at $32956A
   incbin "!baserom":$19153E..$191540    ; $32953E-$32953F (2 bytes)
 
 CODE_329540:
@@ -2768,14 +2795,19 @@ CODE_329656:
   RTS                                   ; $329656
   incbin "!baserom":$191657..$191658    ; $329657-$329657 (1 bytes)
 DATA_329658:
+; data, 2 bytes (extent guessed); from read at $329674
   incbin "!baserom":$191658..$19165A    ; $329658-$329659 (2 bytes)
 DATA_32965A:
+; data, 2 bytes (extent guessed); from read at $329679
   incbin "!baserom":$19165A..$19165C    ; $32965A-$32965B (2 bytes)
 DATA_32965C:
+; data, 2 bytes (extent guessed); from read at $329682
   incbin "!baserom":$19165C..$19165E    ; $32965C-$32965D (2 bytes)
 DATA_32965E:
+; data, 2 bytes (extent guessed); from read at $32968A
   incbin "!baserom":$19165E..$191660    ; $32965E-$32965F (2 bytes)
 DATA_329660:
+; data, 3 bytes (extent guessed); from read at $32968F
   incbin "!baserom":$191660..$191663    ; $329660-$329662 (3 bytes)
 
 CODE_329663:
@@ -3237,6 +3269,7 @@ CODE_3299E3:
   STA.w $17D0,x                         ; $3299E5
   RTS                                   ; $3299E8
 DATA_3299E9:
+; data, 8 bytes (extent guessed); from read at $329A3D
   incbin "!baserom":$1919E9..$1919F1    ; $3299E9-$3299F0 (8 bytes)
 
 CODE_3299F1:
@@ -3499,10 +3532,13 @@ CODE_329BDA:
   STZ.w $170B,x                         ; $329BDA
   RTS                                   ; $329BDD
 DATA_329BDE:
+; data, 2 bytes (extent guessed); from read at $329C19
   incbin "!baserom":$191BDE..$191BE0    ; $329BDE-$329BDF (2 bytes)
 DATA_329BE0:
+; data, 2 bytes (extent guessed); from read at $329C21
   incbin "!baserom":$191BE0..$191BE2    ; $329BE0-$329BE1 (2 bytes)
 DATA_329BE2:
+; data, 2 bytes (extent guessed); from read at $329C27
   incbin "!baserom":$191BE2..$191BE4    ; $329BE2-$329BE3 (2 bytes)
 
 CODE_329BE4:
@@ -4623,10 +4659,13 @@ CODE_32A4E0:
   RTS                                   ; $32A4E8
   incbin "!baserom":$1924E9..$1924F3    ; $32A4E9-$32A4F2 (10 bytes)
 DATA_32A4F3:
+; data, 12 bytes (extent guessed); from read at $32A535
   incbin "!baserom":$1924F3..$1924FF    ; $32A4F3-$32A4FE (12 bytes)
 DATA_32A4FF:
+; data, 12 bytes (extent guessed); from read at $32A52C
   incbin "!baserom":$1924FF..$19250B    ; $32A4FF-$32A50A (12 bytes)
 DATA_32A50B:
+; data, 14 bytes (extent guessed); from read at $32A541
   incbin "!baserom":$19250B..$192519    ; $32A50B-$32A518 (14 bytes)
 
 CODE_32A519:
@@ -4937,22 +4976,31 @@ CODE_32A771:
   PLB                                   ; $32A771
   RTL                                   ; $32A772
 DATA_32A773:
+; data, 19 bytes (extent guessed); from read at $32A8E7
   incbin "!baserom":$192773..$192786    ; $32A773-$32A785 (19 bytes)
 DATA_32A786:
+; data, 19 bytes (extent guessed); from read at $32A8F6
   incbin "!baserom":$192786..$192799    ; $32A786-$32A798 (19 bytes)
 DATA_32A799:
+; data, 19 bytes (extent guessed); from read at $32A90F
   incbin "!baserom":$192799..$1927AC    ; $32A799-$32A7AB (19 bytes)
 DATA_32A7AC:
+; data, 19 bytes (extent guessed); from read at $32A8EA
   incbin "!baserom":$1927AC..$1927BF    ; $32A7AC-$32A7BE (19 bytes)
 DATA_32A7BF:
+; data, 19 bytes (extent guessed); from read at $32A8F9
   incbin "!baserom":$1927BF..$1927D2    ; $32A7BF-$32A7D1 (19 bytes)
 DATA_32A7D2:
+; data, 18 bytes (extent guessed); from read at $32A8F1
   incbin "!baserom":$1927D2..$1927E4    ; $32A7D2-$32A7E3 (18 bytes)
 DATA_32A7E4:
+; data, 18 bytes (extent guessed); from read at $32A900
   incbin "!baserom":$1927E4..$1927F6    ; $32A7E4-$32A7F5 (18 bytes)
 DATA_32A7F6:
+; data, 3 bytes (extent guessed); from read at $32A80C
   incbin "!baserom":$1927F6..$1927F9    ; $32A7F6-$32A7F8 (3 bytes)
 DATA_32A7F9:
+; data, 3 bytes (extent guessed); from read at $32A823
   incbin "!baserom":$1927F9..$1927FC    ; $32A7F9-$32A7FB (3 bytes)
 
 CODE_32A7FC:
@@ -5270,8 +5318,10 @@ CODE_32A9FE:
 CODE_32AA0A:
   RTS                                   ; $32AA0A
 DATA_32AA0B:
+; data, 20 bytes (extent guessed); from read at $32AA97
   incbin "!baserom":$192A0B..$192A1F    ; $32AA0B-$32AA1E (20 bytes)
 DATA_32AA1F:
+; data, 20 bytes (extent guessed); from read at $32AAA8
   incbin "!baserom":$192A1F..$192A33    ; $32AA1F-$32AA32 (20 bytes)
 
 CODE_32AA33:
@@ -5301,6 +5351,7 @@ CODE_32AA35:
   BPL CODE_32AA35                       ; $32AA65
   RTS                                   ; $32AA67
 DATA_32AA68:
+; data, 4 bytes (extent guessed); from read at $32AA78
   incbin "!baserom":$192A68..$192A6C    ; $32AA68-$32AA6B (4 bytes)
 CODE_32AA6C:
   LDA.b #$07                            ; $32AA6C
@@ -5705,16 +5756,22 @@ CODE_32AD48:
 CODE_32AD4B:
   RTL                                   ; $32AD4B
 DATA_32AD4C:
+; data, 22 bytes (extent guessed); from read at $32AEC5
   incbin "!baserom":$192D4C..$192D62    ; $32AD4C-$32AD61 (22 bytes)
 DATA_32AD62:
+; data, 22 bytes (extent guessed); from read at $32AECB
   incbin "!baserom":$192D62..$192D78    ; $32AD62-$32AD77 (22 bytes)
 DATA_32AD78:
+; data, 17 bytes (extent guessed); from read at $32AE1E
   incbin "!baserom":$192D78..$192D89    ; $32AD78-$32AD88 (17 bytes)
 DATA_32AD89:
+; data, 17 bytes (extent guessed); from read at $32AE27
   incbin "!baserom":$192D89..$192D9A    ; $32AD89-$32AD99 (17 bytes)
 DATA_32AD9A:
+; data, 4 bytes (extent guessed); from read at $32AE42
   incbin "!baserom":$192D9A..$192D9E    ; $32AD9A-$32AD9D (4 bytes)
 DATA_32AD9E:
+; data, 6 bytes (extent guessed); from read at $32AE9B
   incbin "!baserom":$192D9E..$192DA4    ; $32AD9E-$32ADA3 (6 bytes)
 
 CODE_32ADA4:
@@ -5916,8 +5973,10 @@ CODE_32AEFC:
   RTS                                   ; $32AF28
   incbin "!baserom":$192F29..$192F2D    ; $32AF29-$32AF2C (4 bytes)
 DATA_32AF2D:
+; data, 3 bytes (extent guessed); from read at $32AF6D
   incbin "!baserom":$192F2D..$192F30    ; $32AF2D-$32AF2F (3 bytes)
 DATA_32AF30:
+; data, 3 bytes (extent guessed); from read at $32AF73
   incbin "!baserom":$192F30..$192F33    ; $32AF30-$32AF32 (3 bytes)
 
 CODE_32AF33:
@@ -5963,14 +6022,19 @@ CODE_32AF82:
 CODE_32AF86:
   RTS                                   ; $32AF86
 DATA_32AF87:
+; data, 5 bytes (extent guessed); from read at $32AFC8
   incbin "!baserom":$192F87..$192F8C    ; $32AF87-$32AF8B (5 bytes)
 DATA_32AF8C:
+; data, 5 bytes (extent guessed); from read at $32AFCF
   incbin "!baserom":$192F8C..$192F91    ; $32AF8C-$32AF90 (5 bytes)
 DATA_32AF91:
+; data, 5 bytes (extent guessed); from read at $32AFDE
   incbin "!baserom":$192F91..$192F96    ; $32AF91-$32AF95 (5 bytes)
 DATA_32AF96:
+; data, 5 bytes (extent guessed); from read at $32AFE3
   incbin "!baserom":$192F96..$192F9B    ; $32AF96-$32AF9A (5 bytes)
 DATA_32AF9B:
+; data, 2 bytes (extent guessed); from read at $32AFF4
   incbin "!baserom":$192F9B..$192F9D    ; $32AF9B-$32AF9C (2 bytes)
 
 CODE_32AF9D:
@@ -6783,6 +6847,7 @@ CODE_32B5E4:
   RTS                                   ; $32B5EB
   incbin "!baserom":$1935EC..$193630    ; $32B5EC-$32B62F (68 bytes)
 DATA_32B630:
+; data, 6 bytes (extent guessed); from read at $32B64B
   incbin "!baserom":$193630..$193636    ; $32B630-$32B635 (6 bytes)
 
 CODE_32B636:
@@ -6807,16 +6872,22 @@ CODE_32B647:
   PLB                                   ; $32B651
   RTL                                   ; $32B652
 DATA_32B653:
+; data, 4 bytes (extent guessed); from read at $32B70B
   incbin "!baserom":$193653..$193657    ; $32B653-$32B656 (4 bytes)
 DATA_32B657:
+; data, 4 bytes (extent guessed); from read at $32B713
   incbin "!baserom":$193657..$19365B    ; $32B657-$32B65A (4 bytes)
 DATA_32B65B:
+; data, 4 bytes (extent guessed); from read at $32B71A
   incbin "!baserom":$19365B..$19365F    ; $32B65B-$32B65E (4 bytes)
 DATA_32B65F:
+; data, 4 bytes (extent guessed); from read at $32B763
   incbin "!baserom":$19365F..$193663    ; $32B65F-$32B662 (4 bytes)
 DATA_32B663:
+; data, 2 bytes (extent guessed); from read at $32B6D2
   incbin "!baserom":$193663..$193665    ; $32B663-$32B664 (2 bytes)
 DATA_32B665:
+; data, 13 bytes (extent guessed); from read at $32B73E
   incbin "!baserom":$193665..$193672    ; $32B665-$32B671 (13 bytes)
 
 CODE_32B672:
@@ -7066,8 +7137,10 @@ CODE_32B81C:
   PLB                                   ; $32B822
   RTL                                   ; $32B823
 DATA_32B824:
+; data, 5 bytes (extent guessed); from read at $32B805
   incbin "!baserom":$193824..$193829    ; $32B824-$32B828 (5 bytes)
 DATA_32B829:
+; data, 5 bytes (extent guessed); from read at $32B80D
   incbin "!baserom":$193829..$19382E    ; $32B829-$32B82D (5 bytes)
 
 CODE_32B82E:
@@ -7141,8 +7214,10 @@ CODE_32B896:
 CODE_32B8B7:
   RTS                                   ; $32B8B7
 DATA_32B8B8:
+; data, 2 bytes (extent guessed); from read at $32B8C7
   incbin "!baserom":$1938B8..$1938BA    ; $32B8B8-$32B8B9 (2 bytes)
 DATA_32B8BA:
+; data, 2 bytes (extent guessed); from read at $32B8CD
   incbin "!baserom":$1938BA..$1938BC    ; $32B8BA-$32B8BB (2 bytes)
 CODE_32B8BC:
   LDA.b $13                             ; $32B8BC
@@ -7174,10 +7249,13 @@ CODE_32B8E4:
 CODE_32B8EF:
   RTS                                   ; $32B8EF
 DATA_32B8F0:
+; data, 1 bytes (extent guessed); from read at $32B911
   incbin "!baserom":$1938F0..$1938F1    ; $32B8F0-$32B8F0 (1 bytes)
 DATA_32B8F1:
+; data, 4 bytes (extent guessed); from read at $32B91A
   incbin "!baserom":$1938F1..$1938F5    ; $32B8F1-$32B8F4 (4 bytes)
 DATA_32B8F5:
+; data, 2 bytes (extent guessed); from read at $32B920
   incbin "!baserom":$1938F5..$1938F7    ; $32B8F5-$32B8F6 (2 bytes)
 
 CODE_32B8F7:
@@ -7222,8 +7300,10 @@ CODE_32B944:
   LDY.b #$02                            ; $32B949
   JMP CODE_32B7A7                       ; $32B94B
 DATA_32B94E:
+; data, 2 bytes (extent guessed); from read at $32B97A
   incbin "!baserom":$19394E..$193950    ; $32B94E-$32B94F (2 bytes)
 DATA_32B950:
+; data, 2 bytes (extent guessed); from read at $32B981
   incbin "!baserom":$193950..$193952    ; $32B950-$32B951 (2 bytes)
 
 CODE_32B952:
@@ -7408,16 +7488,22 @@ CODE_32BAC0:
   JSL CODE_30BE90                       ; $32BB06
   RTL                                   ; $32BB0A
 DATA_32BB0B:
+; data, 4 bytes (extent guessed); from read at $32BB44
   incbin "!baserom":$193B0B..$193B0F    ; $32BB0B-$32BB0E (4 bytes)
 DATA_32BB0F:
+; data, 4 bytes (extent guessed); from read at $32BB4C
   incbin "!baserom":$193B0F..$193B13    ; $32BB0F-$32BB12 (4 bytes)
 DATA_32BB13:
+; data, 4 bytes (extent guessed); from read at $32BB64
   incbin "!baserom":$193B13..$193B17    ; $32BB13-$32BB16 (4 bytes)
 DATA_32BB17:
+; data, 4 bytes (extent guessed); from read at $32BB6B
   incbin "!baserom":$193B17..$193B1B    ; $32BB17-$32BB1A (4 bytes)
 DATA_32BB1B:
+; data, 4 bytes (extent guessed); from read at $32BB74
   incbin "!baserom":$193B1B..$193B1F    ; $32BB1B-$32BB1E (4 bytes)
 DATA_32BB1F:
+; data, 4 bytes (extent guessed); from read at $32BB7F
   incbin "!baserom":$193B1F..$193B23    ; $32BB1F-$32BB22 (4 bytes)
 
 CODE_32BB23:
@@ -7472,8 +7558,10 @@ CODE_32BB86:
 CODE_32BB87:
   RTL                                   ; $32BB87
 DATA_32BB88:
+; data, 6 bytes (extent guessed); from read at $32BBEB
   incbin "!baserom":$193B88..$193B8E    ; $32BB88-$32BB8D (6 bytes)
 DATA_32BB8E:
+; data, 6 bytes (extent guessed); from read at $32BBF0
   incbin "!baserom":$193B8E..$193B94    ; $32BB8E-$32BB93 (6 bytes)
 
 CODE_32BB94:
@@ -7547,10 +7635,13 @@ CODE_32BC00:
   JSL CODE_319D6B                       ; $32BC09
   RTS                                   ; $32BC0D
 DATA_32BC0E:
+; data, 2 bytes (extent guessed); from read at $32BC62
   incbin "!baserom":$193C0E..$193C10    ; $32BC0E-$32BC0F (2 bytes)
 DATA_32BC10:
+; data, 2 bytes (extent guessed); from read at $32BC68
   incbin "!baserom":$193C10..$193C12    ; $32BC10-$32BC11 (2 bytes)
 DATA_32BC12:
+; data, 2 bytes (extent guessed); from read at $32BC6E
   incbin "!baserom":$193C12..$193C14    ; $32BC12-$32BC13 (2 bytes)
 
 CODE_32BC14:
@@ -7616,20 +7707,28 @@ CODE_32BC7F:
   LDY.b #$02                            ; $32BC8A
   JMP CODE_32B7A7                       ; $32BC8C
 DATA_32BC8F:
+; data, 8 bytes (extent guessed); from read at $32BE36
   incbin "!baserom":$193C8F..$193C97    ; $32BC8F-$32BC96 (8 bytes)
 DATA_32BC97:
+; data, 8 bytes (extent guessed); from read at $32BE31
   incbin "!baserom":$193C97..$193C9F    ; $32BC97-$32BC9E (8 bytes)
 DATA_32BC9F:
+; data, 8 bytes (extent guessed); from read at $32BDBF
   incbin "!baserom":$193C9F..$193CA7    ; $32BC9F-$32BCA6 (8 bytes)
 DATA_32BCA7:
+; data, 8 bytes (extent guessed); from read at $32BDBA
   incbin "!baserom":$193CA7..$193CAF    ; $32BCA7-$32BCAE (8 bytes)
 DATA_32BCAF:
+; data, 8 bytes (extent guessed); from read at $32BE13
   incbin "!baserom":$193CAF..$193CB7    ; $32BCAF-$32BCB6 (8 bytes)
 DATA_32BCB7:
+; data, 16 bytes (extent guessed); from read at $32BD0C
   incbin "!baserom":$193CB7..$193CC7    ; $32BCB7-$32BCC6 (16 bytes)
 DATA_32BCC7:
+; data, 16 bytes (extent guessed); from read at $32BD17
   incbin "!baserom":$193CC7..$193CD7    ; $32BCC7-$32BCD6 (16 bytes)
 DATA_32BCD7:
+; data, 4 bytes (extent guessed); from read at $32BF6F
   incbin "!baserom":$193CD7..$193CDB    ; $32BCD7-$32BCDA (4 bytes)
 
 CODE_32BCDB:
@@ -7828,6 +7927,7 @@ CODE_32BE45:
   JSR CODE_32D294                       ; $32BE48
   RTL                                   ; $32BE4B
 DATA_32BE4C:
+; data, 2 bytes (extent guessed); from read at $32BE6F
   incbin "!baserom":$193E4C..$193E4E    ; $32BE4C-$32BE4D (2 bytes)
 
 CODE_32BE4E:
@@ -7865,16 +7965,22 @@ CODE_32BE79:
   STA.w $0303,y                         ; $32BE89
   RTS                                   ; $32BE8C
 DATA_32BE8D:
+; data, 4 bytes (extent guessed); from read at $32BECC
   incbin "!baserom":$193E8D..$193E91    ; $32BE8D-$32BE90 (4 bytes)
 DATA_32BE91:
+; data, 4 bytes (extent guessed); from read at $32BED5
   incbin "!baserom":$193E91..$193E95    ; $32BE91-$32BE94 (4 bytes)
 DATA_32BE95:
+; data, 8 bytes (extent guessed); from read at $32BEE0
   incbin "!baserom":$193E95..$193E9D    ; $32BE95-$32BE9C (8 bytes)
 DATA_32BE9D:
+; data, 8 bytes (extent guessed); from read at $32BEE6
   incbin "!baserom":$193E9D..$193EA5    ; $32BE9D-$32BEA4 (8 bytes)
 DATA_32BEA5:
+; data, 8 bytes (extent guessed); from read at $32BF26
   incbin "!baserom":$193EA5..$193EAD    ; $32BEA5-$32BEAC (8 bytes)
 DATA_32BEAD:
+; data, 8 bytes (extent guessed); from read at $32BF2F
   incbin "!baserom":$193EAD..$193EB5    ; $32BEAD-$32BEB4 (8 bytes)
 CODE_32BEB5:
   JSR CODE_32D378                       ; $32BEB5
@@ -7957,12 +8063,16 @@ CODE_32BF13:
   LDA.b #$00                            ; $32BF44
   JMP CODE_32B7A7                       ; $32BF46
 DATA_32BF49:
+; data, 5 bytes (extent guessed); from read at $32BF89
   incbin "!baserom":$193F49..$193F4E    ; $32BF49-$32BF4D (5 bytes)
 DATA_32BF4E:
+; data, 5 bytes (extent guessed); from read at $32BF92
   incbin "!baserom":$193F4E..$193F53    ; $32BF4E-$32BF52 (5 bytes)
 DATA_32BF53:
+; data, 5 bytes (extent guessed); from read at $32BF98
   incbin "!baserom":$193F53..$193F58    ; $32BF53-$32BF57 (5 bytes)
 DATA_32BF58:
+; data, 4 bytes (extent guessed); from read at $32BFAE
   incbin "!baserom":$193F58..$193F5C    ; $32BF58-$32BF5B (4 bytes)
 
 CODE_32BF5C:
@@ -8320,6 +8430,7 @@ CODE_32C211:
   PLB                                   ; $32C211
   RTL                                   ; $32C212
 DATA_32C213:
+; data, 4 bytes (extent guessed); from read at $32C21E
   incbin "!baserom":$194213..$194217    ; $32C213-$32C216 (4 bytes)
 CODE_32C217:
   LDA.b $14                             ; $32C217
@@ -8332,8 +8443,10 @@ CODE_32C217:
   JSR CODE_32C81A                       ; $32C224
   RTS                                   ; $32C227
 DATA_32C228:
+; data, 2 bytes (extent guessed); from read at $32C320
   incbin "!baserom":$194228..$19422A    ; $32C228-$32C229 (2 bytes)
 DATA_32C22A:
+; data, 2 bytes (extent guessed); from read at $32C31B
   incbin "!baserom":$19422A..$19422C    ; $32C22A-$32C22B (2 bytes)
 
 CODE_32C22C:
@@ -9024,6 +9137,7 @@ CODE_32C794:
   RTS                                   ; $32C798
   incbin "!baserom":$194799..$19479B    ; $32C799-$32C79A (2 bytes)
 DATA_32C79B:
+; data, 2 bytes (extent guessed); from read at $32C80A
   incbin "!baserom":$19479B..$19479D    ; $32C79B-$32C79C (2 bytes)
 
 CODE_32C79D:
@@ -9097,14 +9211,19 @@ CODE_32C82B:
   LDA.b #$04                            ; $32C82B
   JMP CODE_32B7A7                       ; $32C82D
 DATA_32C830:
+; data, 26 bytes (extent guessed); from read at $32C8CE
   incbin "!baserom":$194830..$19484A    ; $32C830-$32C849 (26 bytes)
 DATA_32C84A:
+; data, 26 bytes (extent guessed); from read at $32C8E3
   incbin "!baserom":$19484A..$194864    ; $32C84A-$32C863 (26 bytes)
 DATA_32C864:
+; data, 26 bytes (extent guessed); from read at $32C8C8
   incbin "!baserom":$194864..$19487E    ; $32C864-$32C87D (26 bytes)
 DATA_32C87E:
+; data, 7 bytes (extent guessed); from read at $32C8F6
   incbin "!baserom":$19487E..$194885    ; $32C87E-$32C884 (7 bytes)
 DATA_32C885:
+; data, 7 bytes (extent guessed); from read at $32C8EE
   incbin "!baserom":$194885..$19488C    ; $32C885-$32C88B (7 bytes)
 
 CODE_32C88C:
@@ -9176,22 +9295,31 @@ CODE_32C8D8:
   LDX.w $15E9                           ; $32C905
   RTS                                   ; $32C908
 DATA_32C909:
+; data, 52 bytes (extent guessed); from read at $32CA43
   incbin "!baserom":$194909..$19493D    ; $32C909-$32C93C (52 bytes)
 DATA_32C93D:
+; data, 52 bytes (extent guessed); from read at $32CA4C
   incbin "!baserom":$19493D..$194971    ; $32C93D-$32C970 (52 bytes)
 DATA_32C971:
+; data, 26 bytes (extent guessed); from read at $32CA57
   incbin "!baserom":$194971..$19498B    ; $32C971-$32C98A (26 bytes)
 DATA_32C98B:
+; data, 26 bytes (extent guessed); from read at $32CA62
   incbin "!baserom":$19498B..$1949A5    ; $32C98B-$32C9A4 (26 bytes)
 DATA_32C9A5:
+; data, 26 bytes (extent guessed); from read at $32CA68
   incbin "!baserom":$1949A5..$1949BF    ; $32C9A5-$32C9BE (26 bytes)
 DATA_32C9BF:
+; data, 26 bytes (extent guessed); from read at $32CA73
   incbin "!baserom":$1949BF..$1949D9    ; $32C9BF-$32C9D8 (26 bytes)
 DATA_32C9D9:
+; data, 26 bytes (extent guessed); from read at $32CA7A
   incbin "!baserom":$1949D9..$1949F3    ; $32C9D9-$32C9F2 (26 bytes)
 DATA_32C9F3:
+; data, 26 bytes (extent guessed); from read at $32CA84
   incbin "!baserom":$1949F3..$194A0D    ; $32C9F3-$32CA0C (26 bytes)
 DATA_32CA0D:
+; data, 26 bytes (extent guessed); from read at $32CA39
   incbin "!baserom":$194A0D..$194A27    ; $32CA0D-$32CA26 (26 bytes)
 
 CODE_32CA27:
@@ -9248,14 +9376,19 @@ CODE_32CA36:
   LDX.w $15E9                           ; $32CA8F
   RTS                                   ; $32CA92
 DATA_32CA93:
+; data, 2 bytes (extent guessed); from read at $32CABB
   incbin "!baserom":$194A93..$194A95    ; $32CA93-$32CA94 (2 bytes)
 DATA_32CA95:
+; data, 2 bytes (extent guessed); from read at $32CAC4
   incbin "!baserom":$194A95..$194A97    ; $32CA95-$32CA96 (2 bytes)
 DATA_32CA97:
+; data, 2 bytes (extent guessed); from read at $32CAD6
   incbin "!baserom":$194A97..$194A99    ; $32CA97-$32CA98 (2 bytes)
 DATA_32CA99:
+; data, 2 bytes (extent guessed); from read at $32CACD
   incbin "!baserom":$194A99..$194A9B    ; $32CA99-$32CA9A (2 bytes)
 DATA_32CA9B:
+; data, 2 bytes (extent guessed); from read at $32CAED
   incbin "!baserom":$194A9B..$194A9D    ; $32CA9B-$32CA9C (2 bytes)
 
 CODE_32CA9D:
@@ -9305,6 +9438,7 @@ CODE_32CAA6:
 CODE_32CAF9:
   RTS                                   ; $32CAF9
 DATA_32CAFA:
+; data, 2 bytes (extent guessed); from read at $32CB2A
   incbin "!baserom":$194AFA..$194AFC    ; $32CAFA-$32CAFB (2 bytes)
 CODE_32CAFC:
   LDY.b $05                             ; $32CAFC
@@ -9385,14 +9519,19 @@ CODE_32CB8E:
   PLX                                   ; $32CB8E
   RTS                                   ; $32CB8F
 DATA_32CB90:
+; data, 6 bytes (extent guessed); from read at $32CBCD
   incbin "!baserom":$194B90..$194B96    ; $32CB90-$32CB95 (6 bytes)
 DATA_32CB96:
+; data, 2 bytes (extent guessed); from read at $32CBD7
   incbin "!baserom":$194B96..$194B98    ; $32CB96-$32CB97 (2 bytes)
 DATA_32CB98:
+; data, 3 bytes (extent guessed); from read at $32CBE4
   incbin "!baserom":$194B98..$194B9B    ; $32CB98-$32CB9A (3 bytes)
 DATA_32CB9B:
+; data, 3 bytes (extent guessed); from read at $32CBEA
   incbin "!baserom":$194B9B..$194B9E    ; $32CB9B-$32CB9D (3 bytes)
 DATA_32CB9E:
+; data, 3 bytes (extent guessed); from read at $32CBF4
   incbin "!baserom":$194B9E..$194BA1    ; $32CB9E-$32CBA0 (3 bytes)
 
 CODE_32CBA1:
@@ -9544,8 +9683,10 @@ CODE_32CCAE:
   SEP.b #$20                            ; $32CCAE
   RTL                                   ; $32CCB0
 DATA_32CCB1:
+; data, 4 bytes (extent guessed); from read at $32CCD7
   incbin "!baserom":$194CB1..$194CB5    ; $32CCB1-$32CCB4 (4 bytes)
 DATA_32CCB5:
+; data, 4 bytes (extent guessed); from read at $32CCE3
   incbin "!baserom":$194CB5..$194CB9    ; $32CCB5-$32CCB8 (4 bytes)
 
 CODE_32CCB9:
@@ -9619,14 +9760,19 @@ CODE_32CD2D:
   PLB                                   ; $32CD33
   RTL                                   ; $32CD34
 DATA_32CD35:
+; data, 8 bytes (extent guessed); from read at $32CD94
   incbin "!baserom":$194D35..$194D3D    ; $32CD35-$32CD3C (8 bytes)
 DATA_32CD3D:
+; data, 8 bytes (extent guessed); from read at $32CD9D
   incbin "!baserom":$194D3D..$194D45    ; $32CD3D-$32CD44 (8 bytes)
 DATA_32CD45:
+; data, 8 bytes (extent guessed); from read at $32CDA3
   incbin "!baserom":$194D45..$194D4D    ; $32CD45-$32CD4C (8 bytes)
 DATA_32CD4D:
+; data, 8 bytes (extent guessed); from read at $32CDA9
   incbin "!baserom":$194D4D..$194D55    ; $32CD4D-$32CD54 (8 bytes)
 DATA_32CD55:
+; data, 4 bytes (extent guessed); from read at $32CD8A
   incbin "!baserom":$194D55..$194D59    ; $32CD55-$32CD58 (4 bytes)
 
 CODE_32CD59:
@@ -9710,8 +9856,10 @@ DATA_32CDF8:
 CODE_32CDFE:
   RTL                                   ; $32CDFE
 DATA_32CDFF:
+; data, 8 bytes (extent guessed); from read at $32CDE7
   incbin "!baserom":$194DFF..$194E07    ; $32CDFF-$32CE06 (8 bytes)
 DATA_32CE07:
+; data, 8 bytes (extent guessed); from read at $32CFE5
   incbin "!baserom":$194E07..$194E0F    ; $32CE07-$32CE0E (8 bytes)
 CODE_32CE0F:
   LDA.w $1540,x                         ; $32CE0F
@@ -9789,8 +9937,10 @@ CODE_32CE86:
   RTL                                   ; $32CE8B
   incbin "!baserom":$194E8C..$194E90    ; $32CE8C-$32CE8F (4 bytes)
 DATA_32CE90:
+; data, 40 bytes (extent guessed); from read at $32CF08
   incbin "!baserom":$194E90..$194EB8    ; $32CE90-$32CEB7 (40 bytes)
 DATA_32CEB8:
+; data, 40 bytes (extent guessed); from read at $32CF1B
   incbin "!baserom":$194EB8..$194EE0    ; $32CEB8-$32CEDF (40 bytes)
 
 CODE_32CEE0:
@@ -9955,14 +10105,19 @@ CODE_32CFEB:
 CODE_32CFFD:
   RTS                                   ; $32CFFD
 DATA_32CFFE:
+; data, 5 bytes (extent guessed); from read at $32CFEF
   incbin "!baserom":$194FFE..$195003    ; $32CFFE-$32D002 (5 bytes)
 DATA_32D003:
+; data, 2 bytes (extent guessed); from read at $32D0A5
   incbin "!baserom":$195003..$195005    ; $32D003-$32D004 (2 bytes)
 DATA_32D005:
+; data, 2 bytes (extent guessed); from read at $32D0B2
   incbin "!baserom":$195005..$195007    ; $32D005-$32D006 (2 bytes)
 DATA_32D007:
+; data, 8 bytes (extent guessed); from read at $32D059
   incbin "!baserom":$195007..$19500F    ; $32D007-$32D00E (8 bytes)
 DATA_32D00F:
+; data, 8 bytes (extent guessed); from read at $32D065
   incbin "!baserom":$19500F..$195017    ; $32D00F-$32D016 (8 bytes)
 
 CODE_32D017:
@@ -10075,8 +10230,10 @@ CODE_32D0C9:
   ORA.w $186C,x                         ; $32D0CC
   RTS                                   ; $32D0CF
 DATA_32D0D0:
+; data, 2 bytes (extent guessed); from read at $32D169
   incbin "!baserom":$1950D0..$1950D2    ; $32D0D0-$32D0D1 (2 bytes)
 DATA_32D0D2:
+; data, 2 bytes (extent guessed); from read at $32D174
   incbin "!baserom":$1950D2..$1950D4    ; $32D0D2-$32D0D3 (2 bytes)
 
 CODE_32D0D4:
@@ -10179,6 +10336,7 @@ CODE_32D1A9:
 CODE_32D1F0:
   RTS                                   ; $32D1F0
 DATA_32D1F1:
+; data, 2 bytes (extent guessed); from read at $32D1D6
   incbin "!baserom":$1951F1..$1951F3    ; $32D1F1-$32D1F2 (2 bytes)
 
 CODE_32D1F3:
@@ -10197,6 +10355,7 @@ CODE_32D20F:
   RTL                                   ; $32D20F
   incbin "!baserom":$195210..$195211    ; $32D210-$32D210 (1 bytes)
 DATA_32D211:
+; data, 3 bytes (extent guessed); from read at $32D22F
   incbin "!baserom":$195211..$195214    ; $32D211-$32D213 (3 bytes)
 
 CODE_32D214:
@@ -10393,8 +10552,10 @@ CODE_32D371:
   PLX                                   ; $32D372
   RTS                                   ; $32D373
 DATA_32D374:
+; data, 2 bytes (extent guessed); from read at $32D3B5
   incbin "!baserom":$195374..$195376    ; $32D374-$32D375 (2 bytes)
 DATA_32D376:
+; data, 2 bytes (extent guessed); from read at $32D3CC
   incbin "!baserom":$195376..$195378    ; $32D376-$32D377 (2 bytes)
 
 CODE_32D378:
@@ -10639,6 +10800,7 @@ CODE_32D51D:
   RTS                                   ; $32D51D
   incbin "!baserom":$19551E..$19557F    ; $32D51E-$32D57E (97 bytes)
 DATA_32D57F:
+; data, 8 bytes (extent guessed); from read at $32F2C0
   incbin "!baserom":$19557F..$195587    ; $32D57F-$32D586 (8 bytes)
 
 CODE_32D587:
@@ -10656,12 +10818,16 @@ CODE_32D587:
 CODE_32D5A3:
   RTS                                   ; $32D5A3
 DATA_32D5A4:
+; data, 16 bytes (extent guessed); from read at $32D5ED
   incbin "!baserom":$1955A4..$1955B4    ; $32D5A4-$32D5B3 (16 bytes)
 DATA_32D5B4:
+; data, 16 bytes (extent guessed); from read at $32D5F6
   incbin "!baserom":$1955B4..$1955C4    ; $32D5B4-$32D5C3 (16 bytes)
 DATA_32D5C4:
+; data, 16 bytes (extent guessed); from read at $32D5FC
   incbin "!baserom":$1955C4..$1955D4    ; $32D5C4-$32D5D3 (16 bytes)
 DATA_32D5D4:
+; data, 16 bytes (extent guessed); from read at $32D602
   incbin "!baserom":$1955D4..$1955E4    ; $32D5D4-$32D5E3 (16 bytes)
 
 CODE_32D5E4:
@@ -10966,10 +11132,13 @@ CODE_32D800:
 CODE_32D806:
   RTS                                   ; $32D806
 DATA_32D807:
+; data, 4 bytes (extent guessed); from read at $32D81C
   incbin "!baserom":$195807..$19580B    ; $32D807-$32D80A (4 bytes)
 DATA_32D80B:
+; data, 4 bytes (extent guessed); from read at $32D825
   incbin "!baserom":$19580B..$19580F    ; $32D80B-$32D80E (4 bytes)
 DATA_32D80F:
+; data, 4 bytes (extent guessed); from read at $32D831
   incbin "!baserom":$19580F..$195813    ; $32D80F-$32D812 (4 bytes)
 
 CODE_32D813:
@@ -10998,8 +11167,10 @@ CODE_32D819:
   PLX                                   ; $32D83E
   RTS                                   ; $32D83F
 DATA_32D840:
+; data, 4 bytes (extent guessed); from read at $32D851
   incbin "!baserom":$195840..$195844    ; $32D840-$32D843 (4 bytes)
 DATA_32D844:
+; data, 4 bytes (extent guessed); from read at $32D85C
   incbin "!baserom":$195844..$195848    ; $32D844-$32D847 (4 bytes)
 
 CODE_32D848:
@@ -11056,10 +11227,13 @@ CODE_32D876:
 CODE_32D8A0:
   RTS                                   ; $32D8A0
 DATA_32D8A1:
+; data, 4 bytes (extent guessed); from read at $32D8DC
   incbin "!baserom":$1958A1..$1958A5    ; $32D8A1-$32D8A4 (4 bytes)
 DATA_32D8A5:
+; data, 4 bytes (extent guessed); from read at $32D8E1
   incbin "!baserom":$1958A5..$1958A9    ; $32D8A5-$32D8A8 (4 bytes)
 DATA_32D8A9:
+; data, 4 bytes (extent guessed); from read at $32D8CF
   incbin "!baserom":$1958A9..$1958AD    ; $32D8A9-$32D8AC (4 bytes)
 
 CODE_32D8AD:
@@ -11070,10 +11244,13 @@ CODE_32D8AD:
   PLB                                   ; $32D8B3
   RTL                                   ; $32D8B4
 DATA_32D8B5:
+; data, 2 bytes (extent guessed); from read at $32D937
   incbin "!baserom":$1958B5..$1958B7    ; $32D8B5-$32D8B6 (2 bytes)
 DATA_32D8B7:
+; data, 2 bytes (extent guessed); from read at $32D94B
   incbin "!baserom":$1958B7..$1958B9    ; $32D8B7-$32D8B8 (2 bytes)
 DATA_32D8B9:
+; data, 2 bytes (extent guessed); from read at $32D950
   incbin "!baserom":$1958B9..$1958BB    ; $32D8B9-$32D8BA (2 bytes)
 
 CODE_32D8BB:
@@ -11191,18 +11368,25 @@ CODE_32D999:
 CODE_32D9A0:
   RTS                                   ; $32D9A0
 DATA_32D9A1:
+; data, 4 bytes (extent guessed); from read at $32D97A
   incbin "!baserom":$1959A1..$1959A5    ; $32D9A1-$32D9A4 (4 bytes)
 DATA_32D9A5:
+; data, 15 bytes (extent guessed); from read at $32DA01
   incbin "!baserom":$1959A5..$1959B4    ; $32D9A5-$32D9B3 (15 bytes)
 DATA_32D9B4:
+; data, 15 bytes (extent guessed); from read at $32DA0A
   incbin "!baserom":$1959B4..$1959C3    ; $32D9B4-$32D9C2 (15 bytes)
 DATA_32D9C3:
+; data, 5 bytes (extent guessed); from read at $32DA11
   incbin "!baserom":$1959C3..$1959C8    ; $32D9C3-$32D9C7 (5 bytes)
 DATA_32D9C8:
+; data, 5 bytes (extent guessed); from read at $32DA17
   incbin "!baserom":$1959C8..$1959CD    ; $32D9C8-$32D9CC (5 bytes)
 DATA_32D9CD:
+; data, 5 bytes (extent guessed); from read at $32DA3C
   incbin "!baserom":$1959CD..$1959D2    ; $32D9CD-$32D9D1 (5 bytes)
 DATA_32D9D2:
+; data, 4 bytes (extent guessed); from read at $32D9E1
   incbin "!baserom":$1959D2..$1959D6    ; $32D9D2-$32D9D5 (4 bytes)
 
 CODE_32D9D6:
@@ -11293,6 +11477,7 @@ CODE_32DA5A:
   BNE CODE_32DA6E                       ; $32DA62
   JMP CODE_32DAFD                       ; $32DA64
 DATA_32DA67:
+; data, 7 bytes (extent guessed); from read at $32DA9A
   incbin "!baserom":$195A67..$195A6E    ; $32DA67-$32DA6D (7 bytes)
 CODE_32DA6E:
   LDA.b $9D                             ; $32DA6E
@@ -11354,12 +11539,16 @@ CODE_32DAC3:
 CODE_32DAE8:
   RTS                                   ; $32DAE8
 DATA_32DAE9:
+; data, 4 bytes (extent guessed); from read at $32DB0B
   incbin "!baserom":$195AE9..$195AED    ; $32DAE9-$32DAEC (4 bytes)
 DATA_32DAED:
+; data, 4 bytes (extent guessed); from read at $32DB14
   incbin "!baserom":$195AED..$195AF1    ; $32DAED-$32DAF0 (4 bytes)
 DATA_32DAF1:
+; data, 8 bytes (extent guessed); from read at $32DB2A
   incbin "!baserom":$195AF1..$195AF9    ; $32DAF1-$32DAF8 (8 bytes)
 DATA_32DAF9:
+; data, 4 bytes (extent guessed); from read at $32DB36
   incbin "!baserom":$195AF9..$195AFD    ; $32DAF9-$32DAFC (4 bytes)
 
 CODE_32DAFD:
@@ -11421,12 +11610,16 @@ CODE_32DB4C:
   PLB                                   ; $32DB52
   RTL                                   ; $32DB53
 DATA_32DB54:
+; data, 2 bytes (extent guessed); from read at $32DBB4
   incbin "!baserom":$195B54..$195B56    ; $32DB54-$32DB55 (2 bytes)
 DATA_32DB56:
+; data, 2 bytes (extent guessed); from read at $32DBB9
   incbin "!baserom":$195B56..$195B58    ; $32DB56-$32DB57 (2 bytes)
 DATA_32DB58:
+; data, 2 bytes (extent guessed); from read at $32DBCA
   incbin "!baserom":$195B58..$195B5A    ; $32DB58-$32DB59 (2 bytes)
 DATA_32DB5A:
+; data, 2 bytes (extent guessed); from read at $32DBCF
   incbin "!baserom":$195B5A..$195B5C    ; $32DB5A-$32DB5B (2 bytes)
 
 CODE_32DB5C:
@@ -11519,16 +11712,22 @@ CODE_32DBF8:
 CODE_32DC0E:
   RTS                                   ; $32DC0E
 DATA_32DC0F:
+; data, 8 bytes (extent guessed); from read at $32DC66
   incbin "!baserom":$195C0F..$195C17    ; $32DC0F-$32DC16 (8 bytes)
 DATA_32DC17:
+; data, 8 bytes (extent guessed); from read at $32DC6F
   incbin "!baserom":$195C17..$195C1F    ; $32DC17-$32DC1E (8 bytes)
 DATA_32DC1F:
+; data, 8 bytes (extent guessed); from read at $32DC8B
   incbin "!baserom":$195C1F..$195C27    ; $32DC1F-$32DC26 (8 bytes)
 DATA_32DC27:
+; data, 8 bytes (extent guessed); from read at $32DC91
   incbin "!baserom":$195C27..$195C2F    ; $32DC27-$32DC2E (8 bytes)
 DATA_32DC2F:
+; data, 8 bytes (extent guessed); from read at $32DC9C
   incbin "!baserom":$195C2F..$195C37    ; $32DC2F-$32DC36 (8 bytes)
 DATA_32DC37:
+; data, 8 bytes (extent guessed); from read at $32DC4B
   incbin "!baserom":$195C37..$195C3F    ; $32DC37-$32DC3E (8 bytes)
 
 CODE_32DC3F:
@@ -11747,12 +11946,16 @@ CODE_32DD8F:
 CODE_32DDC5:
   RTS                                   ; $32DDC5
 DATA_32DDC6:
+; data, 48 bytes (extent guessed); from read at $32DE68
   incbin "!baserom":$195DC6..$195DF6    ; $32DDC6-$32DDF5 (48 bytes)
 DATA_32DDF6:
+; data, 24 bytes (extent guessed); from read at $32DE72
   incbin "!baserom":$195DF6..$195E0E    ; $32DDF6-$32DE0D (24 bytes)
 DATA_32DE0E:
+; data, 24 bytes (extent guessed); from read at $32DE78
   incbin "!baserom":$195E0E..$195E26    ; $32DE0E-$32DE25 (24 bytes)
 DATA_32DE26:
+; data, 24 bytes (extent guessed); from read at $32DE90
   incbin "!baserom":$195E26..$195E3E    ; $32DE26-$32DE3D (24 bytes)
 
 CODE_32DE3E:
@@ -11880,8 +12083,10 @@ CODE_32DF05:
 CODE_32DF21:
   RTS                                   ; $32DF21
 DATA_32DF22:
+; data, 5 bytes (extent guessed); from read at $32DF54
   incbin "!baserom":$195F22..$195F27    ; $32DF22-$32DF26 (5 bytes)
 DATA_32DF27:
+; data, 5 bytes (extent guessed); from read at $32DF5C
   incbin "!baserom":$195F27..$195F2C    ; $32DF27-$32DF2B (5 bytes)
 
 CODE_32DF2C:
@@ -12009,6 +12214,7 @@ CODE_32E002:
   STA.w $1602,x                         ; $32E004
   RTS                                   ; $32E007
 DATA_32E008:
+; data, 3 bytes (extent guessed); from read at $32E045
   incbin "!baserom":$196008..$19600B    ; $32E008-$32E00A (3 bytes)
 
 CODE_32E00B:
@@ -12261,12 +12467,16 @@ CODE_32E1CD:
 CODE_32E1F7:
   BRA CODE_32E17F                       ; $32E1F7
 DATA_32E1F9:
+; data, 4 bytes (extent guessed); from read at $32E28A
   incbin "!baserom":$1961F9..$1961FD    ; $32E1F9-$32E1FC (4 bytes)
 DATA_32E1FD:
+; data, 4 bytes (extent guessed); from read at $32E28F
   incbin "!baserom":$1961FD..$196201    ; $32E1FD-$32E200 (4 bytes)
 DATA_32E201:
+; data, 16 bytes (extent guessed); from read at $32E2A1
   incbin "!baserom":$196201..$196211    ; $32E201-$32E210 (16 bytes)
 DATA_32E211:
+; data, 4 bytes (extent guessed); from read at $32E2A5
   incbin "!baserom":$196211..$196215    ; $32E211-$32E214 (4 bytes)
 
 CODE_32E215:
@@ -12403,10 +12613,13 @@ CODE_32E303:
   PLB                                   ; $32E309
   RTL                                   ; $32E30A
 DATA_32E30B:
+; data, 2 bytes (extent guessed); from read at $32E322
   incbin "!baserom":$19630B..$19630D    ; $32E30B-$32E30C (2 bytes)
 DATA_32E30D:
+; data, 2 bytes (extent guessed); from read at $32E338
   incbin "!baserom":$19630D..$19630F    ; $32E30D-$32E30E (2 bytes)
 DATA_32E30F:
+; data, 2 bytes (extent guessed); from read at $32E33D
   incbin "!baserom":$19630F..$196311    ; $32E30F-$32E310 (2 bytes)
 
 CODE_32E311:
@@ -12441,18 +12654,25 @@ CODE_32E344:
 CODE_32E351:
   RTS                                   ; $32E351
 DATA_32E352:
+; data, 16 bytes (extent guessed); from read at $32E3C9
   incbin "!baserom":$196352..$196362    ; $32E352-$32E361 (16 bytes)
 DATA_32E362:
+; data, 16 bytes (extent guessed); from read at $32E3E4
   incbin "!baserom":$196362..$196372    ; $32E362-$32E371 (16 bytes)
 DATA_32E372:
+; data, 16 bytes (extent guessed); from read at $32E3FC
   incbin "!baserom":$196372..$196382    ; $32E372-$32E381 (16 bytes)
 DATA_32E382:
+; data, 16 bytes (extent guessed); from read at $32E402
   incbin "!baserom":$196382..$196392    ; $32E382-$32E391 (16 bytes)
 DATA_32E392:
+; data, 16 bytes (extent guessed); from read at $32E3CD
   incbin "!baserom":$196392..$1963A2    ; $32E392-$32E3A1 (16 bytes)
 DATA_32E3A2:
+; data, 4 bytes (extent guessed); from read at $32E3B6
   incbin "!baserom":$1963A2..$1963A6    ; $32E3A2-$32E3A5 (4 bytes)
 DATA_32E3A6:
+; data, 4 bytes (extent guessed); from read at $32E3BB
   incbin "!baserom":$1963A6..$1963AA    ; $32E3A6-$32E3A9 (4 bytes)
 
 CODE_32E3AA:
@@ -12660,6 +12880,7 @@ CODE_32E51B:
 CODE_32E51F:
   RTS                                   ; $32E51F
 DATA_32E520:
+; data, 4 bytes (extent guessed); from read at $32E533
   incbin "!baserom":$196520..$196524    ; $32E520-$32E523 (4 bytes)
 
 CODE_32E524:
@@ -12837,10 +13058,13 @@ CODE_32E63D:
   LDY.b #$02                            ; $32E661
   JMP CODE_32B7A7                       ; $32E663
 DATA_32E666:
+; data, 4 bytes (extent guessed); from read at $32E640
   incbin "!baserom":$196666..$19666A    ; $32E666-$32E669 (4 bytes)
 DATA_32E66A:
+; data, 4 bytes (extent guessed); from read at $32E64B
   incbin "!baserom":$19666A..$19666E    ; $32E66A-$32E66D (4 bytes)
 DATA_32E66E:
+; data, 4 bytes (extent guessed); from read at $32E651
   incbin "!baserom":$19666E..$196672    ; $32E66E-$32E671 (4 bytes)
 
 CODE_32E672:
@@ -13091,12 +13315,16 @@ CODE_32E82D:
   PLB                                   ; $32E833
   RTL                                   ; $32E834
 DATA_32E835:
+; data, 4 bytes (extent guessed); from read at $32E8A2
   incbin "!baserom":$196835..$196839    ; $32E835-$32E838 (4 bytes)
 DATA_32E839:
+; data, 4 bytes (extent guessed); from read at $32E896
   incbin "!baserom":$196839..$19683D    ; $32E839-$32E83C (4 bytes)
 DATA_32E83D:
+; data, 4 bytes (extent guessed); from read at $32E8BA
   incbin "!baserom":$19683D..$196841    ; $32E83D-$32E840 (4 bytes)
 DATA_32E841:
+; data, 4 bytes (extent guessed); from read at $32E8C0
   incbin "!baserom":$196841..$196845    ; $32E841-$32E844 (4 bytes)
 
 CODE_32E845:
@@ -13322,8 +13550,10 @@ CODE_32E9E2:
   LDA.b #$08                            ; $32E9E2
   BRA CODE_32E99C                       ; $32E9E4
 DATA_32E9E6:
+; data, 3 bytes (extent guessed); from read at $32EA07
   incbin "!baserom":$1969E6..$1969E9    ; $32E9E6-$32E9E8 (3 bytes)
 DATA_32E9E9:
+; data, 3 bytes (extent guessed); from read at $32EA0D
   incbin "!baserom":$1969E9..$1969EC    ; $32E9E9-$32E9EB (3 bytes)
 
 CODE_32E9EC:
@@ -13497,6 +13727,7 @@ CODE_32EB27:
   PLB                                   ; $32EB2D
   RTL                                   ; $32EB2E
 DATA_32EB2F:
+; data, 2 bytes (extent guessed); from read at $32EB63
   incbin "!baserom":$196B2F..$196B31    ; $32EB2F-$32EB30 (2 bytes)
 
 CODE_32EB31:
@@ -13625,14 +13856,19 @@ CODE_32EC01:
   STA.w $1602,x                         ; $32EC02
   RTS                                   ; $32EC05
 DATA_32EC06:
+; data, 72 bytes (extent guessed); from read at $32ED65
   incbin "!baserom":$196C06..$196C4E    ; $32EC06-$32EC4D (72 bytes)
 DATA_32EC4E:
+; data, 36 bytes (extent guessed); from read at $32ED00
   incbin "!baserom":$196C4E..$196C72    ; $32EC4E-$32EC71 (36 bytes)
 DATA_32EC72:
+; data, 36 bytes (extent guessed); from read at $32ED06
   incbin "!baserom":$196C72..$196C96    ; $32EC72-$32EC95 (36 bytes)
 DATA_32EC96:
+; data, 36 bytes (extent guessed); from read at $32ED1B
   incbin "!baserom":$196C96..$196CBA    ; $32EC96-$32ECB9 (36 bytes)
 DATA_32ECBA:
+; data, 36 bytes (extent guessed); from read at $32ED11
   incbin "!baserom":$196CBA..$196CDE    ; $32ECBA-$32ECDD (36 bytes)
 
 CODE_32ECDE:
@@ -13686,6 +13922,7 @@ CODE_32ECF7:
   PLY                                   ; $32ED36
   BRA CODE_32ED44                       ; $32ED37
 DATA_32ED39:
+; data, 2 bytes (extent guessed); from read at $32ED33
   incbin "!baserom":$196D39..$196D3B    ; $32ED39-$32ED3A (2 bytes)
 CODE_32ED3B:
   LDA.b $9E,x                           ; $32ED3B
@@ -13731,6 +13968,7 @@ CODE_32ED5F:
   LDA.b #$03                            ; $32ED7A
   JMP CODE_32B7A7                       ; $32ED7C
 DATA_32ED7F:
+; data, 3 bytes (extent guessed); from read at $32EDB0
   incbin "!baserom":$196D7F..$196D82    ; $32ED7F-$32ED81 (3 bytes)
 
 CODE_32ED82:
@@ -13904,8 +14142,10 @@ CODE_32EEA9:
   PLB                                   ; $32EEAF
   RTL                                   ; $32EEB0
 DATA_32EEB1:
+; data, 2 bytes (extent guessed); from read at $32EF0D
   incbin "!baserom":$196EB1..$196EB3    ; $32EEB1-$32EEB2 (2 bytes)
 DATA_32EEB3:
+; data, 2 bytes (extent guessed); from read at $32EF07
   incbin "!baserom":$196EB3..$196EB5    ; $32EEB3-$32EEB4 (2 bytes)
 
 CODE_32EEB5:
@@ -14064,8 +14304,10 @@ CODE_32EFBC:
   STA.w $1765,y                         ; $32EFE6
   RTS                                   ; $32EFE9
 DATA_32EFEA:
+; data, 4 bytes (extent guessed); from read at $32F018
   incbin "!baserom":$196FEA..$196FEE    ; $32EFEA-$32EFED (4 bytes)
 DATA_32EFEE:
+; data, 4 bytes (extent guessed); from read at $32F01F
   incbin "!baserom":$196FEE..$196FF2    ; $32EFEE-$32EFF1 (4 bytes)
 
 CODE_32EFF2:
@@ -14113,6 +14355,7 @@ CODE_32F029:
   PLB                                   ; $32F02F
   RTL                                   ; $32F030
 DATA_32F031:
+; data, 4 bytes (extent guessed); from read at $32F090
   incbin "!baserom":$197031..$197035    ; $32F031-$32F034 (4 bytes)
 
 CODE_32F035:
@@ -14219,10 +14462,13 @@ CODE_32F0DB:
   STA.b [$D5],y                         ; $32F100
   RTS                                   ; $32F102
 DATA_32F103:
+; data, 5 bytes (extent guessed); from read at $32F141
   incbin "!baserom":$197103..$197108    ; $32F103-$32F107 (5 bytes)
 DATA_32F108:
+; data, 4 bytes (extent guessed); from read at $32F165
   incbin "!baserom":$197108..$19710C    ; $32F108-$32F10B (4 bytes)
 DATA_32F10C:
+; data, 4 bytes (extent guessed); from read at $32F175
   incbin "!baserom":$19710C..$197110    ; $32F10C-$32F10F (4 bytes)
 
 CODE_32F110:
@@ -14467,8 +14713,10 @@ CODE_32F2C7:
 CODE_32F2D2:
   RTS                                   ; $32F2D2
 DATA_32F2D3:
+; data, 2 bytes (extent guessed); from read at $32F1D3
   incbin "!baserom":$1972D3..$1972D5    ; $32F2D3-$32F2D4 (2 bytes)
 DATA_32F2D5:
+; data, 2 bytes (extent guessed); from read at $32F1B0
   incbin "!baserom":$1972D5..$1972D7    ; $32F2D5-$32F2D6 (2 bytes)
 
 CODE_32F2D7:
@@ -14607,12 +14855,16 @@ CODE_32F3CE:
   STA.w $1570,x                         ; $32F3D7
   RTS                                   ; $32F3DA
 DATA_32F3DB:
+; data, 5 bytes (extent guessed); from read at $32F416
   incbin "!baserom":$1973DB..$1973E0    ; $32F3DB-$32F3DF (5 bytes)
 DATA_32F3E0:
+; data, 2 bytes (extent guessed); from read at $32F3F4
   incbin "!baserom":$1973E0..$1973E2    ; $32F3E0-$32F3E1 (2 bytes)
 DATA_32F3E2:
+; data, 4 bytes (extent guessed); from read at $32F3EE
   incbin "!baserom":$1973E2..$1973E6    ; $32F3E2-$32F3E5 (4 bytes)
 DATA_32F3E6:
+; data, 4 bytes (extent guessed); from read at $32F3FD
   incbin "!baserom":$1973E6..$1973EA    ; $32F3E6-$32F3E9 (4 bytes)
 
 CODE_32F3EA:
@@ -14686,6 +14938,7 @@ CODE_32F453:
 CODE_32F462:
   RTS                                   ; $32F462
 DATA_32F463:
+; data, 25 bytes (extent guessed); from read at $32F488
   incbin "!baserom":$197463..$19747C    ; $32F463-$32F47B (25 bytes)
 
 CODE_32F47C:
@@ -14749,8 +15002,10 @@ CODE_32F4D5:
 CODE_32F4E6:
   RTS                                   ; $32F4E6
 DATA_32F4E7:
+; data, 2 bytes (extent guessed); from read at $32F510
   incbin "!baserom":$1974E7..$1974E9    ; $32F4E7-$32F4E8 (2 bytes)
 DATA_32F4E9:
+; data, 2 bytes (extent guessed); from read at $32F516
   incbin "!baserom":$1974E9..$1974EB    ; $32F4E9-$32F4EA (2 bytes)
 
 CODE_32F4EB:
@@ -14861,14 +15116,19 @@ CODE_32F588:
   PLB                                   ; $32F590
   RTL                                   ; $32F591
 DATA_32F592:
+; data, 10 bytes (extent guessed); from read at $32F5D0
   incbin "!baserom":$197592..$19759C    ; $32F592-$32F59B (10 bytes)
 DATA_32F59C:
+; data, 10 bytes (extent guessed); from read at $32F5D8
   incbin "!baserom":$19759C..$1975A6    ; $32F59C-$32F5A5 (10 bytes)
 DATA_32F5A6:
+; data, 10 bytes (extent guessed); from read at $32F5E6
   incbin "!baserom":$1975A6..$1975B0    ; $32F5A6-$32F5AF (10 bytes)
 DATA_32F5B0:
+; data, 10 bytes (extent guessed); from read at $32F5EC
   incbin "!baserom":$1975B0..$1975BA    ; $32F5B0-$32F5B9 (10 bytes)
 DATA_32F5BA:
+; data, 10 bytes (extent guessed); from read at $32F5F2
   incbin "!baserom":$1975BA..$1975C4    ; $32F5BA-$32F5C3 (10 bytes)
 
 CODE_32F5C4:
@@ -14914,12 +15174,16 @@ CODE_32F5E1:
 CODE_32F60C:
   RTS                                   ; $32F60C
 DATA_32F60D:
+; data, 8 bytes (extent guessed); from read at $32F634
   incbin "!baserom":$19760D..$197615    ; $32F60D-$32F614 (8 bytes)
 DATA_32F615:
+; data, 8 bytes (extent guessed); from read at $32F63D
   incbin "!baserom":$197615..$19761D    ; $32F615-$32F61C (8 bytes)
 DATA_32F61D:
+; data, 8 bytes (extent guessed); from read at $32F643
   incbin "!baserom":$19761D..$197625    ; $32F61D-$32F624 (8 bytes)
 DATA_32F625:
+; data, 8 bytes (extent guessed); from read at $32F649
   incbin "!baserom":$197625..$19762D    ; $32F625-$32F62C (8 bytes)
 
 CODE_32F62D:
@@ -14985,8 +15249,10 @@ CODE_32F68E:
   JSR CODE_32F6AC                       ; $32F690
   RTS                                   ; $32F693
 DATA_32F694:
+; data, 12 bytes (extent guessed); from read at $32F6B3
   incbin "!baserom":$197694..$1976A0    ; $32F694-$32F69F (12 bytes)
 DATA_32F6A0:
+; data, 12 bytes (extent guessed); from read at $32F6C2
   incbin "!baserom":$1976A0..$1976AC    ; $32F6A0-$32F6AB (12 bytes)
 
 CODE_32F6AC:
@@ -15025,16 +15291,22 @@ CODE_32F6B0:
   BPL CODE_32F6B0                       ; $32F6E2
   RTS                                   ; $32F6E4
 DATA_32F6E5:
+; data, 32 bytes (extent guessed); from read at $32F794
   incbin "!baserom":$1976E5..$197705    ; $32F6E5-$32F704 (32 bytes)
 DATA_32F705:
+; data, 8 bytes (extent guessed); from read at $32F7A5
   incbin "!baserom":$197705..$19770D    ; $32F705-$32F70C (8 bytes)
 DATA_32F70D:
+; data, 8 bytes (extent guessed); from read at $32F7AF
   incbin "!baserom":$19770D..$197715    ; $32F70D-$32F714 (8 bytes)
 DATA_32F715:
+; data, 32 bytes (extent guessed); from read at $32F79A
   incbin "!baserom":$197715..$197735    ; $32F715-$32F734 (32 bytes)
 DATA_32F735:
+; data, 8 bytes (extent guessed); from read at $32F782
   incbin "!baserom":$197735..$19773D    ; $32F735-$32F73C (8 bytes)
 DATA_32F73D:
+; data, 16 bytes (extent guessed); from read at $32F76B
   incbin "!baserom":$19773D..$19774D    ; $32F73D-$32F74C (16 bytes)
 
 CODE_32F74D:

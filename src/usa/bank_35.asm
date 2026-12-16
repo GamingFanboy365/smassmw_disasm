@@ -14,6 +14,7 @@ org $358000
 ; Module 5 (Super Mario World) - bank $35
 ;===========================================================================
 DATA_358000:
+; data, 30 bytes (extent guessed); from read at $35821B
   incbin "!baserom":$1A8000..$1A801E    ; $358000-$35801D (30 bytes)
 
 CODE_35801E:
@@ -458,20 +459,28 @@ CODE_358412:
   PLP                                   ; $358415
   RTS                                   ; $358416
 DATA_358417:
+; data, 32 bytes (extent guessed); from read at $358520
   incbin "!baserom":$1A8417..$1A8437    ; $358417-$358436 (32 bytes)
 DATA_358437:
+; data, 32 bytes (extent guessed); from read at $358505
   incbin "!baserom":$1A8437..$1A8457    ; $358437-$358456 (32 bytes)
 DATA_358457:
+; data, 32 bytes (extent guessed); from read at $35850C
   incbin "!baserom":$1A8457..$1A8477    ; $358457-$358476 (32 bytes)
 DATA_358477:
+; data, 32 bytes (extent guessed); from read at $358513
   incbin "!baserom":$1A8477..$1A8497    ; $358477-$358496 (32 bytes)
 DATA_358497:
+; data, 32 bytes (extent guessed); from read at $358519
   incbin "!baserom":$1A8497..$1A84B7    ; $358497-$3584B6 (32 bytes)
 DATA_3584B7:
+; data, 32 bytes (extent guessed); from read at $3584FF
   incbin "!baserom":$1A84B7..$1A84D7    ; $3584B7-$3584D6 (32 bytes)
 DATA_3584D7:
+; data, 4 bytes (extent guessed); from read at $358583
   incbin "!baserom":$1A84D7..$1A84DB    ; $3584D7-$3584DA (4 bytes)
 DATA_3584DB:
+; data, 8 bytes (extent guessed); from read at $358551
   incbin "!baserom":$1A84DB..$1A84E3    ; $3584DB-$3584E2 (8 bytes)
 
 CODE_3584E3:
@@ -844,6 +853,7 @@ CODE_358774:
   PLP                                   ; $358774
   RTL                                   ; $358775
 DATA_358776:
+; data, 8 bytes (extent guessed); from read at $3580E8
   incbin "!baserom":$1A8776..$1A877E    ; $358776-$35877D (8 bytes)
 
 CODE_35877E:
@@ -1691,24 +1701,34 @@ CODE_358DD9:
   RTL                                   ; $358E18
   incbin "!baserom":$1A8E19..$1A9000    ; $358E19-$358FFF (487 bytes)
 DATA_359000:
+; data, 1 bytes (extent guessed); from read at $30A042
   incbin "!baserom":$1A9000..$1A9001    ; $359000-$359000 (1 bytes)
 DATA_359001:
+; data, 1 bytes (extent guessed); from read at $30A048
   incbin "!baserom":$1A9001..$1A9002    ; $359001-$359001 (1 bytes)
 DATA_359002:
+; data, 5502 bytes (extent guessed); from read at $30A04E
   incbin "!baserom":$1A9002..$1AA580    ; $359002-$35A57F (5502 bytes)
 DATA_35A580:
+; data, 16 bytes (extent guessed); from read at $35B1EF
   incbin "!baserom":$1AA580..$1AA590    ; $35A580-$35A58F (16 bytes)
 DATA_35A590:
+; data, 23 bytes (extent guessed); from read at $35B1A7
   incbin "!baserom":$1AA590..$1AA5A7    ; $35A590-$35A5A6 (23 bytes)
 DATA_35A5A7:
+; data, 50 bytes (extent guessed); from read at $35B1E0
   incbin "!baserom":$1AA5A7..$1AA5D9    ; $35A5A7-$35A5D8 (50 bytes)
 DATA_35A5D9:
+; data, 2861 bytes (extent guessed); from read at $35B20F
   incbin "!baserom":$1AA5D9..$1AB106    ; $35A5D9-$35B105 (2861 bytes)
 DATA_35B106:
+; data, 2 bytes (extent guessed); from read at $35B191
   incbin "!baserom":$1AB106..$1AB108    ; $35B106-$35B107 (2 bytes)
 DATA_35B108:
+; data, 2 bytes (extent guessed); from read at $35B115
   incbin "!baserom":$1AB108..$1AB10A    ; $35B108-$35B109 (2 bytes)
 DATA_35B10A:
+; data, 2 bytes (extent guessed); from read at $35B257
   incbin "!baserom":$1AB10A..$1AB10C    ; $35B10A-$35B10B (2 bytes)
 
 CODE_35B10C:
@@ -1928,8 +1948,10 @@ CODE_35B299:
   PLB                                   ; $35B299
   RTL                                   ; $35B29A
 DATA_35B29B:
+; data, 64 bytes (extent guessed); from read at $35B2F8
   incbin "!baserom":$1AB29B..$1AB2DB    ; $35B29B-$35B2DA (64 bytes)
 DATA_35B2DB:
+; data, 16 bytes (extent guessed); from read at $35B301
   incbin "!baserom":$1AB2DB..$1AB2EB    ; $35B2DB-$35B2EA (16 bytes)
 
 CODE_35B2EB:
@@ -2008,24 +2030,34 @@ CODE_35B34A:
 CODE_35B35A:
   RTL                                   ; $35B35A
 DATA_35B35B:
+; data, 941 bytes (extent guessed); from read at $30F3BF
   incbin "!baserom":$1AB35B..$1AB708    ; $35B35B-$35B707 (941 bytes)
 DATA_35B708:
+; data, 573 bytes (extent guessed); from read at $309D37
   incbin "!baserom":$1AB708..$1AB945    ; $35B708-$35B944 (573 bytes)
 DATA_35B945:
+; data, 2 bytes (extent guessed); from read at $35BB5D
   incbin "!baserom":$1AB945..$1AB947    ; $35B945-$35B946 (2 bytes)
 DATA_35B947:
+; data, 2 bytes (extent guessed); from read at $35BB63
   incbin "!baserom":$1AB947..$1AB949    ; $35B947-$35B948 (2 bytes)
 DATA_35B949:
+; data, 44 bytes (extent guessed); from read at $35BB69
   incbin "!baserom":$1AB949..$1AB975    ; $35B949-$35B974 (44 bytes)
 DATA_35B975:
+; data, 18 bytes (extent guessed); from read at $35BB76
   incbin "!baserom":$1AB975..$1AB987    ; $35B975-$35B986 (18 bytes)
 DATA_35B987:
+; data, 14 bytes (extent guessed); from read at $35BB7E
   incbin "!baserom":$1AB987..$1AB995    ; $35B987-$35B994 (14 bytes)
 DATA_35B995:
+; data, 14 bytes (extent guessed); from read at $35BB8F
   incbin "!baserom":$1AB995..$1AB9A3    ; $35B995-$35B9A2 (14 bytes)
 DATA_35B9A3:
+; data, 160 bytes (extent guessed); from read at $35BB9D
   incbin "!baserom":$1AB9A3..$1ABA43    ; $35B9A3-$35BA42 (160 bytes)
 DATA_35BA43:
+; data, 256 bytes (extent guessed); from read at $309899
   incbin "!baserom":$1ABA43..$1ABB43    ; $35BA43-$35BB42 (256 bytes)
 
 CODE_35BB43:
@@ -3015,10 +3047,13 @@ CODE_35C3FD:
   SEP.b #$20                            ; $35C403
   RTS                                   ; $35C405
 DATA_35C406:
+; data, 2 bytes (extent guessed); from read at $35C4B5
   incbin "!baserom":$1AC406..$1AC408    ; $35C406-$35C407 (2 bytes)
 DATA_35C408:
+; data, 2 bytes (extent guessed); from read at $35C4AF
   incbin "!baserom":$1AC408..$1AC40A    ; $35C408-$35C409 (2 bytes)
 DATA_35C40A:
+; data, 2 bytes (extent guessed); from read at $35C4C2
   incbin "!baserom":$1AC40A..$1AC40C    ; $35C40A-$35C40B (2 bytes)
 
 CODE_35C40C:
@@ -3646,10 +3681,13 @@ CODE_35C9CD:
   RTS                                   ; $35C9D0
   incbin "!baserom":$1AC9D1..$1ACA26    ; $35C9D1-$35CA25 (85 bytes)
 DATA_35CA26:
+; data, 405 bytes (extent guessed); from read at $35BE8F
   incbin "!baserom":$1ACA26..$1ACBBB    ; $35CA26-$35CBBA (405 bytes)
 DATA_35CBBB:
+; data, 48 bytes (extent guessed); from read at $35C455
   incbin "!baserom":$1ACBBB..$1ACBEB    ; $35CBBB-$35CBEA (48 bytes)
 DATA_35CBEB:
+; data, 20 bytes (extent guessed); from read at $35C434
   incbin "!baserom":$1ACBEB..$1ACBFF    ; $35CBEB-$35CBFE (20 bytes)
 
 CODE_35CBFF:
@@ -3780,8 +3818,10 @@ CODE_35CD26:
   RTS                                   ; $35CD3E
   incbin "!baserom":$1ACD3F..$1ACD62    ; $35CD3F-$35CD61 (35 bytes)
 DATA_35CD62:
+; data, 1 bytes (extent guessed); from read at $35CFB5
   incbin "!baserom":$1ACD62..$1ACD63    ; $35CD62-$35CD62 (1 bytes)
 DATA_35CD63:
+; data, 19 bytes (extent guessed); from read at $35CFBC
   incbin "!baserom":$1ACD63..$1ACD76    ; $35CD63-$35CD75 (19 bytes)
 CODE_35CD76:
   LDA.w $1900                           ; $35CD76
@@ -3839,8 +3879,10 @@ CODE_35CDD5:
 CODE_35CDE8:
   RTS                                   ; $35CDE8
 DATA_35CDE9:
+; data, 2 bytes (extent guessed); from read at $35CE14
   incbin "!baserom":$1ACDE9..$1ACDEB    ; $35CDE9-$35CDEA (2 bytes)
 DATA_35CDEB:
+; data, 18 bytes (extent guessed); from read at $35CE0D
   incbin "!baserom":$1ACDEB..$1ACDFD    ; $35CDEB-$35CDFC (18 bytes)
 
 CODE_35CDFD:
@@ -3925,10 +3967,13 @@ CODE_35CE4C:
   STA.b $03                             ; $35CEA0
   RTS                                   ; $35CEA2
 DATA_35CEA3:
+; data, 31 bytes (extent guessed); from read at $35CF59
   incbin "!baserom":$1ACEA3..$1ACEC2    ; $35CEA3-$35CEC1 (31 bytes)
 DATA_35CEC2:
+; data, 4 bytes (extent guessed); from read at $35CEEA
   incbin "!baserom":$1ACEC2..$1ACEC6    ; $35CEC2-$35CEC5 (4 bytes)
 DATA_35CEC6:
+; data, 4 bytes (extent guessed); from read at $35CEF2
   incbin "!baserom":$1ACEC6..$1ACECA    ; $35CEC6-$35CEC9 (4 bytes)
 CODE_35CECA:
   PHB                                   ; $35CECA
@@ -4071,40 +4116,58 @@ CODE_35CFE9:
   RTS                                   ; $35CFE9
   incbin "!baserom":$1ACFEA..$1AD608    ; $35CFEA-$35D607 (1566 bytes)
 DATA_35D608:
+; data, 256 bytes (extent guessed); from read at $35D9CC
   incbin "!baserom":$1AD608..$1AD708    ; $35D608-$35D707 (256 bytes)
 DATA_35D708:
+; data, 4 bytes (extent guessed); from read at $35D807
   incbin "!baserom":$1AD708..$1AD70C    ; $35D708-$35D70B (4 bytes)
 DATA_35D70C:
+; data, 4 bytes (extent guessed); from read at $35D816
   incbin "!baserom":$1AD70C..$1AD710    ; $35D70C-$35D70F (4 bytes)
 DATA_35D710:
+; data, 16 bytes (extent guessed); from read at $35D91C
   incbin "!baserom":$1AD710..$1AD720    ; $35D710-$35D71F (16 bytes)
 DATA_35D720:
+; data, 16 bytes (extent guessed); from read at $35D915
   incbin "!baserom":$1AD720..$1AD730    ; $35D720-$35D72F (16 bytes)
 DATA_35D730:
+; data, 16 bytes (extent guessed); from read at $35D7F2
   incbin "!baserom":$1AD730..$1AD740    ; $35D730-$35D73F (16 bytes)
 DATA_35D740:
+; data, 16 bytes (extent guessed); from read at $35D7F8
   incbin "!baserom":$1AD740..$1AD750    ; $35D740-$35D74F (16 bytes)
 DATA_35D750:
+; data, 8 bytes (extent guessed); from read at $35D827
   incbin "!baserom":$1AD750..$1AD758    ; $35D750-$35D757 (8 bytes)
 DATA_35D758:
+; data, 8 bytes (extent guessed); from read at $35D82D
   incbin "!baserom":$1AD758..$1AD760    ; $35D758-$35D75F (8 bytes)
 DATA_35D760:
+; data, 6 bytes (extent guessed); from read at $35DA2C
   incbin "!baserom":$1AD760..$1AD766    ; $35D760-$35D765 (6 bytes)
 DATA_35D766:
+; data, 1 bytes (extent guessed); from read at $35DAB2
   incbin "!baserom":$1AD766..$1AD767    ; $35D766-$35D766 (1 bytes)
 DATA_35D767:
+; data, 1 bytes (extent guessed); from read at $35DAB7
   incbin "!baserom":$1AD767..$1AD768    ; $35D767-$35D767 (1 bytes)
 DATA_35D768:
+; data, 16 bytes (extent guessed); from read at $35DABC
   incbin "!baserom":$1AD768..$1AD778    ; $35D768-$35D777 (16 bytes)
 DATA_35D778:
+; data, 1 bytes (extent guessed); from read at $35DAC1
   incbin "!baserom":$1AD778..$1AD779    ; $35D778-$35D778 (1 bytes)
 DATA_35D779:
+; data, 1 bytes (extent guessed); from read at $35DAC6
   incbin "!baserom":$1AD779..$1AD77A    ; $35D779-$35D779 (1 bytes)
 DATA_35D77A:
+; data, 16 bytes (extent guessed); from read at $35DACB
   incbin "!baserom":$1AD77A..$1AD78A    ; $35D77A-$35D789 (16 bytes)
 DATA_35D78A:
+; data, 6 bytes (extent guessed); from read at $35DAA3
   incbin "!baserom":$1AD78A..$1AD790    ; $35D78A-$35D78F (6 bytes)
 DATA_35D790:
+; data, 6 bytes (extent guessed); from read at $35DA65
   incbin "!baserom":$1AD790..$1AD796    ; $35D790-$35D795 (6 bytes)
 
 CODE_35D796:
@@ -4558,10 +4621,13 @@ DATA_35DAFF:
   dl CODE_35DB6E                        ; $35DB02
   dl CODE_35DB82                        ; $35DB05
 DATA_35DB08:
+; data, 18 bytes (extent guessed); from read at $35DB4B
   incbin "!baserom":$1ADB08..$1ADB1A    ; $35DB08-$35DB19 (18 bytes)
 DATA_35DB1A:
+; data, 18 bytes (extent guessed); from read at $35DB51
   incbin "!baserom":$1ADB1A..$1ADB2C    ; $35DB1A-$35DB2B (18 bytes)
 DATA_35DB2C:
+; data, 18 bytes (extent guessed); from read at $35DB57
   incbin "!baserom":$1ADB2C..$1ADB3E    ; $35DB2C-$35DB3D (18 bytes)
 CODE_35DB3E:
   LDX.b #$00                            ; $35DB3E
@@ -4618,6 +4684,7 @@ CODE_35DB9B:
 CODE_35DBA6:
   JMP CODE_35DB49                       ; $35DBA6
 DATA_35DBA9:
+; data, 3 bytes (extent guessed); from read at $35DBBF
   incbin "!baserom":$1ADBA9..$1ADBAC    ; $35DBA9-$35DBAB (3 bytes)
 
 CODE_35DBAC:
@@ -4637,6 +4704,7 @@ CODE_35DBBF:
   INC.w $141A                           ; $35DBC5
   RTS                                   ; $35DBC8
 DATA_35DBC9:
+; data, 41 bytes (extent guessed); from read at $35DBF7
   incbin "!baserom":$1ADBC9..$1ADBF2    ; $35DBC9-$35DBF1 (41 bytes)
 
 CODE_35DBF2:
@@ -4689,34 +4757,50 @@ CODE_35DC45:
   RTS                                   ; $35DC45
   incbin "!baserom":$1ADC46..$1AE000    ; $35DC46-$35DFFF (954 bytes)
 DATA_35E000:
+; data, 1 bytes (extent guessed); from read at $35D8C2
   incbin "!baserom":$1AE000..$1AE001    ; $35E000-$35E000 (1 bytes)
 DATA_35E001:
+; data, 1 bytes (extent guessed); from read at $35D8C7
   incbin "!baserom":$1AE001..$1AE002    ; $35E001-$35E001 (1 bytes)
 DATA_35E002:
+; data, 1534 bytes (extent guessed); from read at $35D8CC
   incbin "!baserom":$1AE002..$1AE600    ; $35E002-$35E5FF (1534 bytes)
 DATA_35E600:
+; data, 1 bytes (extent guessed); from read at $35D8D1
   incbin "!baserom":$1AE600..$1AE601    ; $35E600-$35E600 (1 bytes)
 DATA_35E601:
+; data, 1 bytes (extent guessed); from read at $35D8D6
   incbin "!baserom":$1AE601..$1AE602    ; $35E601-$35E601 (1 bytes)
 DATA_35E602:
+; data, 1534 bytes (extent guessed); from read at $35D8DB
   incbin "!baserom":$1AE602..$1AEC00    ; $35E602-$35EBFF (1534 bytes)
 DATA_35EC00:
+; data, 1 bytes (extent guessed); from read at $35D8EB
   incbin "!baserom":$1AEC00..$1AEC01    ; $35EC00-$35EC00 (1 bytes)
 DATA_35EC01:
+; data, 1023 bytes (extent guessed); from read at $35D8F0
   incbin "!baserom":$1AEC01..$1AF000    ; $35EC01-$35EFFF (1023 bytes)
 DATA_35F000:
+; data, 512 bytes (extent guessed); from read at $35D90D
   incbin "!baserom":$1AF000..$1AF200    ; $35F000-$35F1FF (512 bytes)
 DATA_35F200:
+; data, 512 bytes (extent guessed); from read at $35D928
   incbin "!baserom":$1AF200..$1AF400    ; $35F200-$35F3FF (512 bytes)
 DATA_35F400:
+; data, 512 bytes (extent guessed); from read at $35D981
   incbin "!baserom":$1AF400..$1AF600    ; $35F400-$35F5FF (512 bytes)
 DATA_35F600:
+; data, 512 bytes (extent guessed); from read at $35D938
   incbin "!baserom":$1AF600..$1AF800    ; $35F600-$35F7FF (512 bytes)
 DATA_35F800:
+; data, 512 bytes (extent guessed); from read at $35D7E2
   incbin "!baserom":$1AF800..$1AFA00    ; $35F800-$35F9FF (512 bytes)
 DATA_35FA00:
+; data, 512 bytes (extent guessed); from read at $35D7EA
   incbin "!baserom":$1AFA00..$1AFC00    ; $35FA00-$35FBFF (512 bytes)
 DATA_35FC00:
+; data, 512 bytes (extent guessed); from read at $35D81C
   incbin "!baserom":$1AFC00..$1AFE00    ; $35FC00-$35FDFF (512 bytes)
 DATA_35FE00:
+; data, 512 bytes (extent guessed); from read at $35D833
   incbin "!baserom":$1AFE00..$1B0000    ; $35FE00-$35FFFF (512 bytes)

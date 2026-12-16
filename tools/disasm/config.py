@@ -19,6 +19,11 @@ Syntax (one directive per line, ``#`` starts a whole-line comment and
     inline   ADDR [size=2|3] [m=..] [x=..]  calls to ADDR are followed by
                                              an inline table of code pointers
     noreturn ADDR                            calls to ADDR never return
+    datacall ADDR src=DP [len=DP|N] [kind=K] [NAME]
+                                             ADDR takes a 24-bit data pointer in
+                                             direct page DP..DP+2 (and a 16-bit
+                                             length in DP / constant N); kind is
+                                             gfx, palette, spc, bin, ...
     flags    ADDR [m=..] [x=..]              force M/X flags at ADDR
     comment  ADDR TEXT...                    comment placed above ADDR
     unused   ADDR LEN TEXT...                document unused content
@@ -52,6 +57,7 @@ class Config:
     inline: dict = field(default_factory=dict)     # addr -> (size, m, x)
     split: dict = field(default_factory=dict)      # lo addr -> (hi, bank|None, count, m, x)
     noreturn: set = field(default_factory=set)
+    datacalls: dict = field(default_factory=dict)  # addr -> (src dp, len dp|("n",N)|None, kind)
     flags: dict = field(default_factory=dict)      # addr -> (m, x)
     comments: dict = field(default_factory=dict)   # addr -> [lines]
     unused: list = field(default_factory=list)     # (addr, len, text)
@@ -152,6 +158,17 @@ def _directive(cfg, d, toks, trailing, raw):
             _setname(cfg, addr, rest[1])
     elif d == "noreturn":
         cfg.noreturn.add(addr)
+        if len(rest) > 1:
+            _setname(cfg, addr, rest[1])
+    elif d == "datacall":
+        ln = kv.get("len")
+        if ln is None:
+            ln = None
+        elif ln.startswith("#"):
+            ln = ("n", parse_int(ln[1:]))
+        else:
+            ln = int(ln.replace("$", ""), 16)
+        cfg.datacalls[addr] = (int(kv["src"].replace("$", ""), 16), ln, kv.get("kind", "bin"))
         if len(rest) > 1:
             _setname(cfg, addr, rest[1])
     elif d == "flags":

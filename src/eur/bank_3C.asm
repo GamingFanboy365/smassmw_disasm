@@ -11,8 +11,11 @@ org $3C8000
 
   incbin "!baserom":$1E0000..$1E1C60    ; $3C8000-$3C9C5F (7264 bytes)
 DATA_3C9C60:
+; data, 2014 bytes (extent guessed); from read at $29C894
   incbin "!baserom":$1E1C60..$1E243E    ; $3C9C60-$3CA43D (2014 bytes)
 DATA_3CA43E:
+; data, 32 bytes (extent guessed); from read at $29CF98
   incbin "!baserom":$1E243E..$1E245E    ; $3CA43E-$3CA45D (32 bytes)
 DATA_3CA45E:
+; data, 23458 bytes (extent guessed); from read at $29CFA0
   incbin "!baserom":$1E245E..$1E8000    ; $3CA45E-$3CFFFF (23458 bytes)

@@ -15,16 +15,22 @@ org $378000
 ;===========================================================================
   incbin "!baserom":$1B8000..$1BF000    ; $378000-$37EFFF (28672 bytes)
 DATA_37F000:
+; data, 180 bytes (extent guessed); from read at $3180DD
   incbin "!baserom":$1BF000..$1BF0B4    ; $37F000-$37F0B3 (180 bytes)
 DATA_37F0B4:
+; data, 20 bytes (extent guessed); from read at $3180D8
   incbin "!baserom":$1BF0B4..$1BF0C8    ; $37F0B4-$37F0C7 (20 bytes)
 DATA_37F0C8:
+; data, 108 bytes (extent guessed); from read at $37F200
   incbin "!baserom":$1BF0C8..$1BF134    ; $37F0C8-$37F133 (108 bytes)
 DATA_37F134:
+; data, 108 bytes (extent guessed); from read at $37F20F
   incbin "!baserom":$1BF134..$1BF1A0    ; $37F134-$37F19F (108 bytes)
 DATA_37F1A0:
+; data, 10 bytes (extent guessed); from read at $37F1E3
   incbin "!baserom":$1BF1A0..$1BF1AA    ; $37F1A0-$37F1A9 (10 bytes)
 DATA_37F1AA:
+; data, 32 bytes (extent guessed); from read at $37F1D7
   incbin "!baserom":$1BF1AA..$1BF1CA    ; $37F1AA-$37F1C9 (32 bytes)
 
 CODE_37F1CA:
@@ -107,6 +113,7 @@ CODE_37F24A:
   LDX.w $15E9                           ; $37F24A
   RTS                                   ; $37F24D
 DATA_37F24E:
+; data, 4 bytes (extent guessed); from read at $37F226
   incbin "!baserom":$1BF24E..$1BF252    ; $37F24E-$37F251 (4 bytes)
 
 CODE_37F252:
@@ -125,16 +132,22 @@ CODE_37F252:
 CODE_37F26B:
   RTL                                   ; $37F26B
 DATA_37F26C:
+; data, 201 bytes (extent guessed); from read at $37F7A5
   incbin "!baserom":$1BF26C..$1BF335    ; $37F26C-$37F334 (201 bytes)
 DATA_37F335:
+; data, 201 bytes (extent guessed); from read at $37F7AC
   incbin "!baserom":$1BF335..$1BF3FE    ; $37F335-$37F3FD (201 bytes)
 DATA_37F3FE:
+; data, 201 bytes (extent guessed); from read at $37F790
   incbin "!baserom":$1BF3FE..$1BF4C7    ; $37F3FE-$37F4C6 (201 bytes)
 DATA_37F4C7:
+; data, 201 bytes (extent guessed); from read at $37F7BA
   incbin "!baserom":$1BF4C7..$1BF590    ; $37F4C7-$37F58F (201 bytes)
 DATA_37F590:
+; data, 201 bytes (extent guessed); from read at $37F7C1
   incbin "!baserom":$1BF590..$1BF659    ; $37F590-$37F658 (201 bytes)
 DATA_37F659:
+; data, 201 bytes (extent guessed); from read at $32A9A7
   incbin "!baserom":$1BF659..$1BF722    ; $37F659-$37F721 (201 bytes)
 
 CODE_37F722:
@@ -215,14 +228,19 @@ CODE_37F7D2:
   JSL CODE_37F78B                       ; $37F7D6
   RTL                                   ; $37F7DA
 DATA_37F7DB:
+; data, 1048 bytes (extent guessed); from read at $31CB43
   incbin "!baserom":$1BF7DB..$1BFBF3    ; $37F7DB-$37FBF2 (1048 bytes)
 DATA_37FBF3:
+; data, 32 bytes (extent guessed); from read at $31D8DB
   incbin "!baserom":$1BFBF3..$1BFC13    ; $37FBF3-$37FC12 (32 bytes)
 DATA_37FC13:
+; data, 32 bytes (extent guessed); from read at $31D8E1
   incbin "!baserom":$1BFC13..$1BFC33    ; $37FC13-$37FC32 (32 bytes)
 DATA_37FC33:
+; data, 4 bytes (extent guessed); from read at $37FC7C
   incbin "!baserom":$1BFC33..$1BFC37    ; $37FC33-$37FC36 (4 bytes)
 DATA_37FC37:
+; data, 4 bytes (extent guessed); from read at $37FC83
   incbin "!baserom":$1BFC37..$1BFC3B    ; $37FC37-$37FC3A (4 bytes)
 
 CODE_37FC3B:

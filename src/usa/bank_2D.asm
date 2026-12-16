@@ -9,4 +9,26 @@
 
 org $2D8000
 
-  incbin "!baserom":$168000..$170000    ; $2D8000-$2DFFFF (32768 bytes)
+  incbin "!baserom":$168000..$16B800    ; $2D8000-$2DB7FF (14336 bytes)
+GFX_2DB800:
+; gfx, 2048 bytes (exact); from call at $20D01B
+  incbin "!baserom":$16B800..$16C000    ; $2DB800-$2DBFFF (2048 bytes)
+GFX_2DC000:
+; gfx, 2048 bytes (exact); from call at $20D01B
+  incbin "!baserom":$16C000..$16C800    ; $2DC000-$2DC7FF (2048 bytes)
+GFX_2DC800:
+; gfx, 2048 bytes (exact); from call at $20D01B
+  incbin "!baserom":$16C800..$16D000    ; $2DC800-$2DCFFF (2048 bytes)
+GFX_2DD000:
+; gfx, 2048 bytes (exact); from call at $20D01B
+  incbin "!baserom":$16D000..$16D800    ; $2DD000-$2DD7FF (2048 bytes)
+GFX_2DD800:
+; gfx, 2048 bytes (exact); from call at $20D01B
+  incbin "!baserom":$16D800..$16E000    ; $2DD800-$2DDFFF (2048 bytes)
+  incbin "!baserom":$16E000..$16F000    ; $2DE000-$2DEFFF (4096 bytes)
+GFX_2DF000:
+; gfx, 2048 bytes (exact); from call at $20D01B
+  incbin "!baserom":$16F000..$16F800    ; $2DF000-$2DF7FF (2048 bytes)
+GFX_2DF800:
+; gfx, 2048 bytes (exact); from call at $20D01B
+  incbin "!baserom":$16F800..$170000    ; $2DF800-$2DFFFF (2048 bytes)

@@ -22,7 +22,7 @@ from .tracer import pc_to_snes
 STOPPERS = TERMINATORS
 
 
-def find(rom, t, code_banks, min_len=4):
+def find(rom, t, code_banks, regions=(), min_len=4):
     n = len(rom)
     operands = {}
     for ins in t.insns.values():
@@ -37,6 +37,9 @@ def find(rom, t, code_banks, min_len=4):
             operands[((snes >> 16) & 0x7F, snes & 0xFFFF)] = True
 
     covered = set(t.owner) | t.table_bytes | t.data_bytes
+    for r in regions:
+        if r.exact:
+            covered.update(range(r.pc, r.pc + r.length))
     out = []
     for bank in code_banks:
         start, end = bank * 0x8000, min(bank * 0x8000 + 0x8000, n)

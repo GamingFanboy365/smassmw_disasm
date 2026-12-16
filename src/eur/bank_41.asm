@@ -9,4 +9,17 @@
 
 org $418000
 
-  incbin "!baserom":$208000..$210000    ; $418000-$41FFFF (32768 bytes)
+GFX_418000:
+; gfx, 2048 bytes (exact); from call at $20D026
+  incbin "!baserom":$208000..$208800    ; $418000-$4187FF (2048 bytes)
+GFX_418800:
+; gfx, 2048 bytes (exact); from call at $20D026
+  incbin "!baserom":$208800..$209000    ; $418800-$418FFF (2048 bytes)
+  incbin "!baserom":$209000..$20A000    ; $419000-$419FFF (4096 bytes)
+BIN_41A000:
+; bin, 4096 bytes (exact); from DMA at $209213
+  incbin "!baserom":$20A000..$20B000    ; $41A000-$41AFFF (4096 bytes)
+GFX_41B000:
+; gfx, 12288 bytes (exact); from DMA at $2083C0, DMA at $2091FD, contains $41C000 (gfx) ...
+  incbin "!baserom":$20B000..$20E000    ; $41B000-$41DFFF (12288 bytes)
+  incbin "!baserom":$20E000..$210000    ; $41E000-$41FFFF (8192 bytes)

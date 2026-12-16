@@ -4,11 +4,12 @@ Every ROM byte falls in exactly one class:
 
   code     decoded as an instruction by the tracer
   table    pointer table found by the tracer or declared in config
-  data     declared as data in config (``data`` directive)
+  data     declared in config, or located exactly by tools/disasm/data.py
   padding  trailing run (>= 16 bytes) of $FF at the end of a bank
+  probable data whose start code refers to, extent not yet known
   unknown  everything else - not yet understood
 
-"Classified" is everything but ``unknown``.  "Named" counts routines
+"Classified" is everything but ``unknown`` and ``probable``.  "Named" counts routines
 (code labels that are called, jumped to, or declared as entry points)
 whose label was given a real name in config instead of CODE_xxxxxx.
 """
@@ -19,9 +20,9 @@ BANK = 0x8000
 PAD_MIN = 16
 
 
-def classify(rom, t, cfg, labels):
+def classify(rom, t, cfg, labels, regions=()):
     n = len(rom)
-    cls = bytearray(n)   # 0 unknown 1 code 2 table 3 data 4 padding
+    cls = bytearray(n)   # 0 unknown 1 code 2 table 3 data 4 padding 5 probable data
     for b in t.owner:
         cls[b] = 1
     for b in t.table_bytes:
@@ -34,6 +35,13 @@ def classify(rom, t, cfg, labels):
         for b in range(p, min(p + length, n)):
             if cls[b] == 0:
                 cls[b] = 3
+    for r in regions:
+        c = 3 if r.exact else 5
+        if r.exact and r.kind == "ptrtable":
+            c = 2
+        for b in range(r.pc, r.pc + r.length):
+            if cls[b] == 0:
+                cls[b] = c
     for bank in range(0, n, BANK):
         end = min(bank + BANK, n)
         p = end
@@ -42,7 +50,7 @@ def classify(rom, t, cfg, labels):
         if end - p >= PAD_MIN:
             for b in range(p, end):
                 cls[b] = 4
-    names = ["unknown", "code", "table", "data", "padding"]
+    names = ["unknown", "code", "table", "data", "padding", "probable"]
     totals = {k: 0 for k in names}
     banks = []
     for bank in range(0, n, BANK):
@@ -63,12 +71,17 @@ def classify(rom, t, cfg, labels):
     total_labels = len(labels.by_pc)
     named_labels = total_labels - len(labels.auto)
 
-    classified = n - totals["unknown"]
+    classified = n - totals["unknown"] - totals["probable"]
+    kinds = {}
+    for r in regions:
+        if r.exact:
+            kinds[r.kind] = kinds.get(r.kind, 0) + r.length
     pct_class = 100.0 * classified / n
     pct_named = 100.0 * named_routines / len(routines) if routines else 0.0
     return {
         "total": n,
         "bytes": totals,
+        "data_kinds": kinds,
         "banks": banks,
         "routines": {"total": len(routines), "named": named_routines},
         "labels": {"total": total_labels, "named": named_labels},

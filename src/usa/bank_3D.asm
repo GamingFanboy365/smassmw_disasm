@@ -9,4 +9,15 @@
 
 org $3D8000
 
-  incbin "!baserom":$1E8000..$1F0000    ; $3D8000-$3DFFFF (32768 bytes)
+  incbin "!baserom":$1E8000..$1EA000    ; $3D8000-$3D9FFF (8192 bytes)
+GFX_3DA000:
+; gfx, 8192 bytes (exact); from DMA at $25F11D, call at $20AFE7
+  incbin "!baserom":$1EA000..$1EC000    ; $3DA000-$3DBFFF (8192 bytes)
+  incbin "!baserom":$1EC000..$1EE000    ; $3DC000-$3DDFFF (8192 bytes)
+GFX_3DE000:
+; gfx, 4096 bytes (exact); from DMA at $20CC6E
+  incbin "!baserom":$1EE000..$1EF000    ; $3DE000-$3DEFFF (4096 bytes)
+GFX_3DF000:
+; gfx, 2048 bytes (exact); from DMA at $20CC79
+  incbin "!baserom":$1EF000..$1EF800    ; $3DF000-$3DF7FF (2048 bytes)
+  incbin "!baserom":$1EF800..$1F0000    ; $3DF800-$3DFFFF (2048 bytes)

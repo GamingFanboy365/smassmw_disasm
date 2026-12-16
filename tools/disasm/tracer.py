@@ -91,6 +91,7 @@ class Tracer:
         self.callers = {}         # target pc -> set(insn pc) for JSR/JSL/JMP
         self.callargs = {}        # call insn pc -> known register / DP constants
         self.dmas = []            # DMA records (see consts.py)
+        self.pending_cs = {}      # pc -> ConstState carried by an unconditional jump
         self.entry_flags = {}     # pc -> (m, x) the first time it was reached
         self.data_bytes = set()
         for addr, (length, _kind) in cfg.data.items():
@@ -248,7 +249,7 @@ class Tracer:
         cfg = self.cfg
         prev = None
         recent = []
-        cs = ConstState(self.dmas)
+        cs = self.pending_cs.pop(pc, None) or ConstState(self.dmas)
         while True:
             if pc >= self.n:
                 self.issue(pc, "ran off the end of the ROM")
@@ -261,6 +262,7 @@ class Tracer:
                 if forced[1] is not None:
                     x = forced[1]
             if pc in self.insns:
+                self._simulate(pc, cs)
                 old = self.insns[pc]
                 if (old.m, old.x) != (m, x) and not forced:
                     bad = self._diverges(pc, m, x)
@@ -320,10 +322,14 @@ class Tracer:
             self.entry_flags.setdefault(pc, (m, x))
             nxt = pc + size
             if mnem in ("JSR", "JSL", "JMP", "JML") and mode in (ABS, ABSL):
-                self.callargs[pc] = cs.snapshot()
-                cs.reset()
+                self.callargs.setdefault(pc, []).append(cs.snapshot())
+                if mnem in ("JMP", "JML"):
+                    self._carry(ins, cs)
+                cs = ConstState(self.dmas)
             else:
                 cs.step(ins, db)
+                if mnem in ("BRA", "BRL"):
+                    self._carry(ins, cs)
 
             # --- register width / stack bookkeeping --------------------
             if mnem == "REP":
@@ -531,6 +537,57 @@ class Tracer:
             self.cur_seed = seed
             return True
         return False
+
+    def _carry(self, ins, cs):
+        """Hand the constant state to the target of an unconditional jump."""
+        tgt = self._jump_target(ins)
+        if tgt is None:
+            return
+        if tgt in self.insns:
+            self._simulate(tgt, cs.copy())
+        else:
+            self.pending_cs.setdefault(tgt, cs.copy())
+
+    def _jump_target(self, ins):
+        if ins.mnem in ("BRA", "BRL"):
+            off = ins.operand
+            if ins.mode == REL8:
+                off = off - 0x100 if off & 0x80 else off
+            else:
+                off = off - 0x10000 if off & 0x8000 else off
+            a16 = ((pc_to_snes(ins.pc + ins.size) & 0xFFFF) + off) & 0xFFFF
+            return snes_to_pc(((ins.pc >> 15) << 16) | a16, self.n) if a16 >= 0x8000 else None
+        if ins.mnem == "JMP" and ins.mode == ABS:
+            return snes_to_pc((ins.k << 16) | ins.operand, self.n)
+        if ins.mnem == "JML" and ins.mode == ABSL:
+            return snes_to_pc(ins.operand, self.n)
+        return None
+
+    def _simulate(self, pc, cs, steps=64):
+        """Replay already-decoded straight-line code with a known constant
+        state, recording call arguments and DMA setups it reaches."""
+        for _ in range(steps):
+            ins = self.insns.get(pc)
+            if ins is None or ins.skip:
+                return
+            if ins.mnem in ("JSR", "JSL", "JMP", "JML") and ins.mode in (ABS, ABSL):
+                self.callargs.setdefault(pc, []).append(cs.snapshot())
+                if ins.mnem in ("JSR", "JSL"):
+                    return
+                pc = self._jump_target(ins)
+                cs = ConstState(self.dmas)
+                if pc is None:
+                    return
+                continue
+            cs.step(ins, None)
+            if ins.mnem in ("BRA", "BRL"):
+                pc = self._jump_target(ins)
+                if pc is None:
+                    return
+                continue
+            if ins.mnem in TERMINATORS or ins.mode in (ABSIND, ABSINDX, ABSINDL):
+                return
+            pc += ins.size
 
     def _push(self, item, depth):
         """Queue a path continuing from the current one; calls add depth."""

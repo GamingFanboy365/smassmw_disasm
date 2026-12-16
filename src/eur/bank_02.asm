@@ -9,4 +9,11 @@
 
 org $028000
 
-  incbin "!baserom":$010000..$018000    ; $028000-$02FFFF (32768 bytes)
+GFX_028000:
+; gfx, 8192 bytes (exact); from DMA at $009B09, contains $028E00 (bin)
+  incbin "!baserom":$010000..$012000    ; $028000-$029FFF (8192 bytes)
+  incbin "!baserom":$012000..$013400    ; $02A000-$02B3FF (5120 bytes)
+BIN_02B400:
+; bin, 512 bytes (exact); from call at $008A6C
+  incbin "!baserom":$013400..$013600    ; $02B400-$02B5FF (512 bytes)
+  incbin "!baserom":$013600..$018000    ; $02B600-$02FFFF (18944 bytes)

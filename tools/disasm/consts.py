@@ -43,6 +43,12 @@ class ConstState:
         self.io = {}
         self.d = 0
 
+    def copy(self):
+        c = ConstState(self.dmas)
+        c.a, c.x, c.y = list(self.a), list(self.x), list(self.y)
+        c.dp, c.io, c.d = dict(self.dp), dict(self.io), self.d
+        return c
+
     def snapshot(self):
         return {"a": tuple(self.a), "x": tuple(self.x), "y": tuple(self.y), "dp": dict(self.dp)}
 

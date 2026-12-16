@@ -406,6 +406,7 @@ CODE_1582E1:
   INC.w $073A                           ; $158326
   RTL                                   ; $158329
 DATA_15832A:
+; data, 4 bytes (extent guessed); from read at $15838C
   incbin "!baserom":$0A832A..$0A832E    ; $15832A-$15832D (4 bytes)
 
 CODE_15832E:
@@ -915,18 +916,25 @@ CODE_158779:
   RTL                                   ; $1587AF
   incbin "!baserom":$0A87B0..$0A87B1    ; $1587B0-$1587B0 (1 bytes)
 DATA_1587B1:
+; data, 40 bytes (extent guessed); from read at $14F568
   incbin "!baserom":$0A87B1..$0A87D9    ; $1587B1-$1587D8 (40 bytes)
 DATA_1587D9:
+; data, 2115 bytes (extent guessed); from read at $14F56E
   incbin "!baserom":$0A87D9..$0A901C    ; $1587D9-$15901B (2115 bytes)
 DATA_15901C:
+; data, 200 bytes (extent guessed); from read at $1583FE
   incbin "!baserom":$0A901C..$0A90E4    ; $15901C-$1590E3 (200 bytes)
 DATA_1590E4:
+; data, 284 bytes (extent guessed); from read at $14F6AA
   incbin "!baserom":$0A90E4..$0A9200    ; $1590E4-$1591FF (284 bytes)
 DATA_159200:
+; data, 10 bytes (extent guessed); from read at $1582CD
   incbin "!baserom":$0A9200..$0A920A    ; $159200-$159209 (10 bytes)
 DATA_15920A:
+; data, 24 bytes (extent guessed); from read at $14F80C
   incbin "!baserom":$0A920A..$0A9222    ; $15920A-$159221 (24 bytes)
 DATA_159222:
+; data, 142 bytes (extent guessed); from read at $14F78B
   incbin "!baserom":$0A9222..$0A92B0    ; $159222-$1592AF (142 bytes)
 
 CODE_1592B0:
@@ -1083,6 +1091,7 @@ CODE_1593A1:
   LDY.w $0713                           ; $1593BE
   RTS                                   ; $1593C1
 DATA_1593C2:
+; data, 5 bytes (extent guessed); from read at $159417
   incbin "!baserom":$0A93C2..$0A93C7    ; $1593C2-$1593C6 (5 bytes)
 
 CODE_1593C7:
@@ -1421,8 +1430,10 @@ CODE_15965D:
   LDY.w $0712                           ; $15965D
   RTS                                   ; $159660
 DATA_159661:
+; data, 2 bytes (extent guessed); from read at $159706
   incbin "!baserom":$0A9661..$0A9663    ; $159661-$159662 (2 bytes)
 DATA_159663:
+; data, 4 bytes (extent guessed); from read at $15970D
   incbin "!baserom":$0A9663..$0A9667    ; $159663-$159666 (4 bytes)
 
 CODE_159667:
@@ -2082,8 +2093,10 @@ CODE_159AF7:
   PLY                                   ; $159B0A
   RTS                                   ; $159B0B
 DATA_159B0C:
+; data, 2 bytes (extent guessed); from read at $159B31
   incbin "!baserom":$0A9B0C..$0A9B0E    ; $159B0C-$159B0D (2 bytes)
 DATA_159B0E:
+; data, 2 bytes (extent guessed); from read at $159B37
   incbin "!baserom":$0A9B0E..$0A9B10    ; $159B0E-$159B0F (2 bytes)
 
 CODE_159B10:
@@ -2115,6 +2128,7 @@ CODE_159B2D:
 CODE_159B42:
   RTL                                   ; $159B42
 DATA_159B43:
+; data, 6 bytes (extent guessed); from read at $159B97
   incbin "!baserom":$0A9B43..$0A9B49    ; $159B43-$159B48 (6 bytes)
 
 CODE_159B49:
@@ -2189,8 +2203,10 @@ CODE_159BCD:
   BNE CODE_159B60                       ; $159BD5
   RTL                                   ; $159BD7
 DATA_159BD8:
+; data, 24 bytes (extent guessed); from read at $159C5D
   incbin "!baserom":$0A9BD8..$0A9BF0    ; $159BD8-$159BEF (24 bytes)
 DATA_159BF0:
+; data, 24 bytes (extent guessed); from read at $159C66
   incbin "!baserom":$0A9BF0..$0A9C08    ; $159BF0-$159C07 (24 bytes)
 
 CODE_159C08:
@@ -2255,8 +2271,10 @@ CODE_159C79:
   LDX.w $0715                           ; $159C7C
   RTL                                   ; $159C7F
 DATA_159C80:
+; data, 5 bytes (extent guessed); from read at $159CC4
   incbin "!baserom":$0A9C80..$0A9C85    ; $159C80-$159C84 (5 bytes)
 DATA_159C85:
+; data, 2 bytes (extent guessed); from read at $159CBE
   incbin "!baserom":$0A9C85..$0A9C87    ; $159C85-$159C86 (2 bytes)
 
 CODE_159C87:
@@ -2540,6 +2558,7 @@ CODE_159E69:
 CODE_159E7D:
   RTS                                   ; $159E7D
 DATA_159E7E:
+; data, 2 bytes (extent guessed); from read at $159E9D
   incbin "!baserom":$0A9E7E..$0A9E80    ; $159E7E-$159E7F (2 bytes)
 
 CODE_159E80:
@@ -2567,8 +2586,10 @@ CODE_159E8F:
   BNE CODE_159E8F                       ; $159EA8
   RTL                                   ; $159EAA
 DATA_159EAB:
+; data, 2 bytes (extent guessed); from read at $159ED3
   incbin "!baserom":$0A9EAB..$0A9EAD    ; $159EAB-$159EAC (2 bytes)
 DATA_159EAD:
+; data, 2 bytes (extent guessed); from read at $159F1A
   incbin "!baserom":$0A9EAD..$0A9EAF    ; $159EAD-$159EAE (2 bytes)
 
 CODE_159EAF:
@@ -2658,10 +2679,13 @@ CODE_159F2A:
   LDA.w $076E                           ; $159F40
   RTS                                   ; $159F43
 DATA_159F44:
+; data, 3 bytes (extent guessed); from read at $159F67
   incbin "!baserom":$0A9F44..$0A9F47    ; $159F44-$159F46 (3 bytes)
 DATA_159F47:
+; data, 3 bytes (extent guessed); from read at $159F83
   incbin "!baserom":$0A9F47..$0A9F4A    ; $159F47-$159F49 (3 bytes)
 DATA_159F4A:
+; data, 3 bytes (extent guessed); from read at $159F89
   incbin "!baserom":$0A9F4A..$0A9F4D    ; $159F4A-$159F4C (3 bytes)
 
 CODE_159F4D:
@@ -2723,14 +2747,19 @@ CODE_159F98:
 CODE_159FA6:
   RTL                                   ; $159FA6
 DATA_159FA7:
+; data, 6 bytes (extent guessed); from read at $159FE5
   incbin "!baserom":$0A9FA7..$0A9FAD    ; $159FA7-$159FAC (6 bytes)
 DATA_159FAD:
+; data, 6 bytes (extent guessed); from read at $159FF2
   incbin "!baserom":$0A9FAD..$0A9FB3    ; $159FAD-$159FB2 (6 bytes)
 DATA_159FB3:
+; data, 15 bytes (extent guessed); from read at $15A00B
   incbin "!baserom":$0A9FB3..$0A9FC2    ; $159FB3-$159FC1 (15 bytes)
 DATA_159FC2:
+; data, 15 bytes (extent guessed); from read at $15A017
   incbin "!baserom":$0A9FC2..$0A9FD1    ; $159FC2-$159FD0 (15 bytes)
 DATA_159FD1:
+; data, 15 bytes (extent guessed); from read at $15A01D
   incbin "!baserom":$0A9FD1..$0A9FE0    ; $159FD1-$159FDF (15 bytes)
 
 CODE_159FE0:
@@ -2798,8 +2827,10 @@ CODE_15A034:
   LDY.w $02F5                           ; $15A04D
   RTS                                   ; $15A050
 DATA_15A051:
+; data, 10 bytes (extent guessed); from read at $15A071
   incbin "!baserom":$0AA051..$0AA05B    ; $15A051-$15A05A (10 bytes)
 DATA_15A05B:
+; data, 5 bytes (extent guessed); from read at $15A092
   incbin "!baserom":$0AA05B..$0AA060    ; $15A05B-$15A05F (5 bytes)
 
 CODE_15A060:
@@ -2886,6 +2917,7 @@ CODE_15A0E7:
 CODE_15A0EC:
   RTL                                   ; $15A0EC
 DATA_15A0ED:
+; data, 20 bytes (extent guessed); from read at $15A138
   incbin "!baserom":$0AA0ED..$0AA101    ; $15A0ED-$15A100 (20 bytes)
 
 CODE_15A101:
@@ -2934,6 +2966,7 @@ CODE_15A155:
 CODE_15A15D:
   RTL                                   ; $15A15D
 DATA_15A15E:
+; data, 6 bytes (extent guessed); from read at $15A174
   incbin "!baserom":$0AA15E..$0AA164    ; $15A15E-$15A163 (6 bytes)
 
 CODE_15A164:
@@ -3069,10 +3102,13 @@ CODE_15A25D:
 CODE_15A265:
   RTS                                   ; $15A265
 DATA_15A266:
+; data, 2 bytes (extent guessed); from read at $15A293
   incbin "!baserom":$0AA266..$0AA268    ; $15A266-$15A267 (2 bytes)
 DATA_15A268:
+; data, 2 bytes (extent guessed); from read at $15A29A
   incbin "!baserom":$0AA268..$0AA26A    ; $15A268-$15A269 (2 bytes)
 DATA_15A26A:
+; data, 12 bytes (extent guessed); from read at $15A2A1
   incbin "!baserom":$0AA26A..$0AA276    ; $15A26A-$15A275 (12 bytes)
 
 CODE_15A276:
@@ -3105,40 +3141,58 @@ CODE_15A291:
   RTS                                   ; $15A2AF
   incbin "!baserom":$0AA2B0..$0AA2B1    ; $15A2B0-$15A2B0 (1 bytes)
 DATA_15A2B1:
+; data, 200 bytes (extent guessed); from read at $12F477
   incbin "!baserom":$0AA2B1..$0AA379    ; $15A2B1-$15A378 (200 bytes)
 DATA_15A379:
+; data, 1094 bytes (extent guessed); from read at $14F469
   incbin "!baserom":$0AA379..$0AA7BF    ; $15A379-$15A7BE (1094 bytes)
 DATA_15A7BF:
+; data, 2040 bytes (extent guessed); from read at $1593D1
   incbin "!baserom":$0AA7BF..$0AAFB7    ; $15A7BF-$15AFB6 (2040 bytes)
 DATA_15AFB7:
+; data, 674 bytes (extent guessed); from read at $1598CD
   incbin "!baserom":$0AAFB7..$0AB259    ; $15AFB7-$15B258 (674 bytes)
 DATA_15B259:
+; data, 80 bytes (extent guessed); from read at $15985F
   incbin "!baserom":$0AB259..$0AB2A9    ; $15B259-$15B2A8 (80 bytes)
 DATA_15B2A9:
+; data, 3416 bytes (extent guessed); from read at $1597F3
   incbin "!baserom":$0AB2A9..$0AC001    ; $15B2A9-$15C000 (3416 bytes)
 DATA_15C001:
+; data, 768 bytes (extent guessed); from read at $159A02
   incbin "!baserom":$0AC001..$0AC301    ; $15C001-$15C300 (768 bytes)
 DATA_15C301:
+; data, 38 bytes (extent guessed); from read at $1599D3
   incbin "!baserom":$0AC301..$0AC327    ; $15C301-$15C326 (38 bytes)
 DATA_15C327:
+; data, 360 bytes (extent guessed); from read at $159D35
   incbin "!baserom":$0AC327..$0AC48F    ; $15C327-$15C48E (360 bytes)
 DATA_15C48F:
+; data, 87 bytes (extent guessed); from read at $159D2B
   incbin "!baserom":$0AC48F..$0AC4E6    ; $15C48F-$15C4E5 (87 bytes)
 DATA_15C4E6:
+; data, 619 bytes (extent guessed); from read at $159D9E
   incbin "!baserom":$0AC4E6..$0AC751    ; $15C4E6-$15C750 (619 bytes)
 DATA_15C751:
+; data, 36 bytes (extent guessed); from read at $159DC3
   incbin "!baserom":$0AC751..$0AC775    ; $15C751-$15C774 (36 bytes)
 DATA_15C775:
+; data, 36 bytes (extent guessed); from read at $159DDB
   incbin "!baserom":$0AC775..$0AC799    ; $15C775-$15C798 (36 bytes)
 DATA_15C799:
+; data, 155 bytes (extent guessed); from read at $15A106
   incbin "!baserom":$0AC799..$0AC834    ; $15C799-$15C833 (155 bytes)
 DATA_15C834:
+; data, 155 bytes (extent guessed); from read at $15A10F
   incbin "!baserom":$0AC834..$0AC8CF    ; $15C834-$15C8CE (155 bytes)
 DATA_15C8CF:
+; data, 310 bytes (extent guessed); from read at $15A120
   incbin "!baserom":$0AC8CF..$0ACA05    ; $15C8CF-$15CA04 (310 bytes)
 DATA_15CA05:
+; data, 156 bytes (extent guessed); from read at $15A12F
   incbin "!baserom":$0ACA05..$0ACAA1    ; $15CA05-$15CAA0 (156 bytes)
 DATA_15CAA1:
+; data, 7 bytes (extent guessed); from read at $15CAC6
   incbin "!baserom":$0ACAA1..$0ACAA8    ; $15CAA1-$15CAA7 (7 bytes)
 
 CODE_15CAA8:
@@ -3362,12 +3416,16 @@ CODE_15CC38:
 CODE_15CC45:
   RTS                                   ; $15CC45
 DATA_15CC46:
+; data, 8 bytes (extent guessed); from read at $15CB6C
   incbin "!baserom":$0ACC46..$0ACC4E    ; $15CC46-$15CC4D (8 bytes)
 DATA_15CC4E:
+; data, 8 bytes (extent guessed); from read at $15CB44
   incbin "!baserom":$0ACC4E..$0ACC56    ; $15CC4E-$15CC55 (8 bytes)
 DATA_15CC56:
+; data, 8 bytes (extent guessed); from read at $15CB5B
   incbin "!baserom":$0ACC56..$0ACC5E    ; $15CC56-$15CC5D (8 bytes)
 DATA_15CC5E:
+; data, 8 bytes (extent guessed); from read at $15CB62
   incbin "!baserom":$0ACC5E..$0ACC66    ; $15CC5E-$15CC65 (8 bytes)
 
 CODE_15CC66:
@@ -3403,12 +3461,16 @@ CODE_15CC9A:
   CLC                                   ; $15CC9A
   RTL                                   ; $15CC9B
 DATA_15CC9C:
+; data, 1 bytes (extent guessed); from read at $15CD30
   incbin "!baserom":$0ACC9C..$0ACC9D    ; $15CC9C-$15CC9C (1 bytes)
 DATA_15CC9D:
+; data, 1 bytes (extent guessed); from read at $15CD37
   incbin "!baserom":$0ACC9D..$0ACC9E    ; $15CC9D-$15CC9D (1 bytes)
 DATA_15CC9E:
+; data, 1 bytes (extent guessed); from read at $15CD7A
   incbin "!baserom":$0ACC9E..$0ACC9F    ; $15CC9E-$15CC9E (1 bytes)
 DATA_15CC9F:
+; data, 29 bytes (extent guessed); from read at $15CD81
   incbin "!baserom":$0ACC9F..$0ACCBC    ; $15CC9F-$15CCBB (29 bytes)
 CODE_15CCBC:
   SEC                                   ; $15CCBC
@@ -3506,6 +3568,7 @@ CODE_15CD49:
   CLC                                   ; $15CD91
   RTL                                   ; $15CD92
 DATA_15CD93:
+; data, 36 bytes (extent guessed); from read at $15CDB9
   incbin "!baserom":$0ACD93..$0ACDB7    ; $15CD93-$15CDB6 (36 bytes)
 
 CODE_15CDB7:
@@ -3922,68 +3985,101 @@ CODE_15D285:
   BRL CODE_15CFFB                       ; $15D285
   incbin "!baserom":$0AD288..$0AD289    ; $15D288-$15D288 (1 bytes)
 DATA_15D289:
+; data, 1 bytes (extent guessed); from read at $14F90F
   incbin "!baserom":$0AD289..$0AD28A    ; $15D289-$15D289 (1 bytes)
 DATA_15D28A:
+; data, 1 bytes (extent guessed); from read at $14F915
   incbin "!baserom":$0AD28A..$0AD28B    ; $15D28A-$15D28A (1 bytes)
 DATA_15D28B:
+; data, 1811 bytes (extent guessed); from read at $14F91B
   incbin "!baserom":$0AD28B..$0AD99E    ; $15D28B-$15D99D (1811 bytes)
 DATA_15D99E:
+; data, 32 bytes (extent guessed); from read at $13DC62
   incbin "!baserom":$0AD99E..$0AD9BE    ; $15D99E-$15D9BD (32 bytes)
 DATA_15D9BE:
+; data, 32 bytes (extent guessed); from read at $13DC69
   incbin "!baserom":$0AD9BE..$0AD9DE    ; $15D9BE-$15D9DD (32 bytes)
 DATA_15D9DE:
+; data, 32 bytes (extent guessed); from read at $13DE9E
   incbin "!baserom":$0AD9DE..$0AD9FE    ; $15D9DE-$15D9FD (32 bytes)
 DATA_15D9FE:
+; data, 32 bytes (extent guessed); from read at $13DC70
   incbin "!baserom":$0AD9FE..$0ADA1E    ; $15D9FE-$15DA1D (32 bytes)
 DATA_15DA1E:
+; data, 32 bytes (extent guessed); from read at $13DC77
   incbin "!baserom":$0ADA1E..$0ADA3E    ; $15DA1E-$15DA3D (32 bytes)
 DATA_15DA3E:
+; data, 32 bytes (extent guessed); from read at $13DC7E
   incbin "!baserom":$0ADA3E..$0ADA5E    ; $15DA3E-$15DA5D (32 bytes)
 DATA_15DA5E:
+; data, 32 bytes (extent guessed); from read at $13DC85
   incbin "!baserom":$0ADA5E..$0ADA7E    ; $15DA5E-$15DA7D (32 bytes)
 DATA_15DA7E:
+; data, 32 bytes (extent guessed); from read at $13DC8C
   incbin "!baserom":$0ADA7E..$0ADA9E    ; $15DA7E-$15DA9D (32 bytes)
 DATA_15DA9E:
+; data, 32 bytes (extent guessed); from read at $13DC9B
   incbin "!baserom":$0ADA9E..$0ADABE    ; $15DA9E-$15DABD (32 bytes)
 DATA_15DABE:
+; data, 10 bytes (extent guessed); from read at $15D16A
   incbin "!baserom":$0ADABE..$0ADAC8    ; $15DABE-$15DAC7 (10 bytes)
 DATA_15DAC8:
+; data, 17 bytes (extent guessed); from read at $15D1AE
   incbin "!baserom":$0ADAC8..$0ADAD9    ; $15DAC8-$15DAD8 (17 bytes)
 DATA_15DAD9:
+; data, 657 bytes (extent guessed); from read at $15D1B4
   incbin "!baserom":$0ADAD9..$0ADD6A    ; $15DAD9-$15DD69 (657 bytes)
 DATA_15DD6A:
+; data, 96 bytes (extent guessed); from read at $118AEC
   incbin "!baserom":$0ADD6A..$0ADDCA    ; $15DD6A-$15DDC9 (96 bytes)
 DATA_15DDCA:
+; data, 96 bytes (extent guessed); from read at $118A7E
   incbin "!baserom":$0ADDCA..$0ADE2A    ; $15DDCA-$15DE29 (96 bytes)
 DATA_15DE2A:
+; data, 4 bytes (extent guessed); from read at $118A79
   incbin "!baserom":$0ADE2A..$0ADE2E    ; $15DE2A-$15DE2D (4 bytes)
 DATA_15DE2E:
+; data, 71 bytes (extent guessed); from read at $12BC3D
   incbin "!baserom":$0ADE2E..$0ADE75    ; $15DE2E-$15DE74 (71 bytes)
 DATA_15DE75:
+; data, 71 bytes (extent guessed); from read at $12BC6C
   incbin "!baserom":$0ADE75..$0ADEBC    ; $15DE75-$15DEBB (71 bytes)
 DATA_15DEBC:
+; data, 37 bytes (extent guessed); from read at $138D69
   incbin "!baserom":$0ADEBC..$0ADEE1    ; $15DEBC-$15DEE0 (37 bytes)
 DATA_15DEE1:
+; data, 1 bytes (extent guessed); from read at $12F9DB
   incbin "!baserom":$0ADEE1..$0ADEE2    ; $15DEE1-$15DEE1 (1 bytes)
 DATA_15DEE2:
+; data, 1 bytes (extent guessed); from read at $12F9E1
   incbin "!baserom":$0ADEE2..$0ADEE3    ; $15DEE2-$15DEE2 (1 bytes)
 DATA_15DEE3:
+; data, 1619 bytes (extent guessed); from read at $12F9E7
   incbin "!baserom":$0ADEE3..$0AE536    ; $15DEE3-$15E535 (1619 bytes)
 DATA_15E536:
+; data, 32 bytes (extent guessed); from read at $13DD0F
   incbin "!baserom":$0AE536..$0AE556    ; $15E536-$15E555 (32 bytes)
 DATA_15E556:
+; data, 32 bytes (extent guessed); from read at $13DD16
   incbin "!baserom":$0AE556..$0AE576    ; $15E556-$15E575 (32 bytes)
 DATA_15E576:
+; data, 224 bytes (extent guessed); from read at $13DD1D
   incbin "!baserom":$0AE576..$0AE656    ; $15E576-$15E655 (224 bytes)
 DATA_15E656:
+; data, 2 bytes (extent guessed); from read at $14D8CC
   incbin "!baserom":$0AE656..$0AE658    ; $15E656-$15E657 (2 bytes)
 DATA_15E658:
+; data, 2360 bytes (extent guessed); from read at $14D8D2
   incbin "!baserom":$0AE658..$0AEF90    ; $15E658-$15EF8F (2360 bytes)
 DATA_15EF90:
+; data, 21 bytes (extent guessed); from read at $14E3E7
   incbin "!baserom":$0AEF90..$0AEFA5    ; $15EF90-$15EFA4 (21 bytes)
 DATA_15EFA5:
+; data, 21 bytes (extent guessed); from read at $14E3E1
   incbin "!baserom":$0AEFA5..$0AEFBA    ; $15EFA5-$15EFB9 (21 bytes)
 DATA_15EFBA:
+; data, 21 bytes (extent guessed); from read at $14E3F7
   incbin "!baserom":$0AEFBA..$0AEFCF    ; $15EFBA-$15EFCE (21 bytes)
 DATA_15EFCF:
+; data, 4145 bytes (extent guessed); from read at $14E3F1
   incbin "!baserom":$0AEFCF..$0B0000    ; $15EFCF-$15FFFF (4145 bytes)

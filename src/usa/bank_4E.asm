@@ -9,4 +9,13 @@
 
 org $4E8000
 
-  incbin "!baserom":$270000..$278000    ; $4E8000-$4EFFFF (32768 bytes)
+SPC_4E8000:
+; spc, 6377 bytes (exact); from call at $008B94
+  incbin "!baserom":$270000..$2718E9    ; $4E8000-$4E98E8 (6377 bytes)
+SPC_4E98E9:
+; spc, 5669 bytes (exact); from call at $30811E
+  incbin "!baserom":$2718E9..$272F0E    ; $4E98E9-$4EAF0D (5669 bytes)
+SPC_4EAF0E:
+; spc, 16901 bytes (exact); from call at $30811E
+  incbin "!baserom":$272F0E..$277113    ; $4EAF0E-$4EF112 (16901 bytes)
+  incbin "!baserom":$277113..$278000    ; $4EF113-$4EFFFF (3821 bytes)

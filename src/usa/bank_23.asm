@@ -860,6 +860,7 @@ CODE_2387B2:
 CODE_2387DF:
   RTL                                   ; $2387DF
 DATA_2387E0:
+; data, 4 bytes (extent guessed); from read at $2387BB
   incbin "!baserom":$1187E0..$1187E4    ; $2387E0-$2387E3 (4 bytes)
 CODE_2387E4:
   LDA.l $7E396D                         ; $2387E4
@@ -1764,6 +1765,7 @@ CODE_238EE2:
 CODE_238EF8:
   RTS                                   ; $238EF8
 DATA_238EF9:
+; data, 3 bytes (extent guessed); from read at $238F43
   incbin "!baserom":$118EF9..$118EFC    ; $238EF9-$238EFB (3 bytes)
 
 CODE_238EFC:
@@ -4157,6 +4159,7 @@ CODE_23A439:
 CODE_23A450:
   RTS                                   ; $23A450
 DATA_23A451:
+; data, 3 bytes (extent guessed); from read at $23A491
   incbin "!baserom":$11A451..$11A454    ; $23A451-$23A453 (3 bytes)
 
 CODE_23A454:
@@ -6330,6 +6333,7 @@ CODE_23B48E:
 CODE_23B49D:
   RTL                                   ; $23B49D
 DATA_23B49E:
+; data, 5 bytes (extent guessed); from read at $23B45E
   incbin "!baserom":$11B49E..$11B4A3    ; $23B49E-$23B4A2 (5 bytes)
 CODE_23B4A3:
   LDA.b $2E                             ; $23B4A3
@@ -8418,6 +8422,7 @@ CODE_23C44B:
   STA.w $057B                           ; $23C44D
   RTS                                   ; $23C450
 DATA_23C451:
+; data, 18 bytes (extent guessed); from read at $23C493
   incbin "!baserom":$11C451..$11C463    ; $23C451-$23C462 (18 bytes)
 
 CODE_23C463:
@@ -12626,6 +12631,7 @@ DATA_23E1ED:
   dw CODE_23E1FD                        ; $23E1ED
   dw CODE_23E2AB                        ; $23E1EF
 DATA_23E1F1:
+; data, 12 bytes (extent guessed); from read at $23E222
   incbin "!baserom":$11E1F1..$11E1FD    ; $23E1F1-$23E1FC (12 bytes)
 CODE_23E1FD:
   REP.b #$30                            ; $23E1FD
@@ -14081,6 +14087,7 @@ CODE_23ECE3:
   TAX                                   ; $23ECE4
   RTS                                   ; $23ECE5
 DATA_23ECE6:
+; data, 30 bytes (extent guessed); from read at $23EDCB
   incbin "!baserom":$11ECE6..$11ED04    ; $23ECE6-$23ED03 (30 bytes)
 
 CODE_23ED04:

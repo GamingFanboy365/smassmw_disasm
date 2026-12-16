@@ -22,7 +22,10 @@ HEADER = """\
 
 
 class Labels:
-    def __init__(self, tracer, cfg):
+    PREFIX = {"gfx": "GFX", "palette": "PAL", "spc": "SPC", "bin": "BIN", "oam": "OAM",
+              "ptrtable": "PTRS"}
+
+    def __init__(self, tracer, cfg, regions=()):
         self.t = tracer
         self.cfg = cfg
         self.by_pc = {}
@@ -54,6 +57,14 @@ class Labels:
             p = snes_to_pc(addr, n)
             if p is not None:
                 self._auto(p, "DATA")
+        # Located data regions: exact ones get a kind prefix.
+        for r in regions:
+            kind = self.PREFIX.get(r.kind, "DATA") if r.exact else "DATA"
+            if r.pc in self.auto and self.by_pc[r.pc].startswith("DATA_"):
+                self.by_pc[r.pc] = f"{kind}_{pc_to_snes(r.pc):06X}"
+            elif r.pc not in self.by_pc:
+                self.by_pc[r.pc] = f"{kind}_{pc_to_snes(r.pc):06X}"
+                self.auto.add(r.pc)
         # user names win
         for addr, name in cfg.names.items():
             p = snes_to_pc(addr, n)
@@ -98,13 +109,14 @@ def _h(v, digits):
 
 
 class Emitter:
-    def __init__(self, rom, tracer, cfg, region, rom_include):
+    def __init__(self, rom, tracer, cfg, region, rom_include, regions=()):
         self.rom = rom
         self.t = tracer
         self.cfg = cfg
         self.region = region
         self.rom_include = rom_include
-        self.labels = Labels(tracer, cfg)
+        self.labels = Labels(tracer, cfg, regions)
+        self.regions = {r.pc: r for r in regions}
         self.region_names = sorted(cfg.regions)
 
     # ------------------------------------------------------------------
@@ -194,6 +206,9 @@ class Emitter:
         out.append(f"org ${sb:06X}\n")
         # Boundaries where a data run must be split.
         splits = set(L.by_pc)
+        for r in self.regions.values():
+            splits.add(r.pc)
+            splits.add(r.pc + r.length)
         for a in cfg.comments:
             p = snes_to_pc(a, t.n)
             if p is not None:
@@ -279,6 +294,11 @@ class Emitter:
                 pc += st.count
                 continue
             # data / unknown run
+            reg = self.regions.get(pc)
+            if reg is not None:
+                how = "exact" if reg.exact else "extent guessed"
+                src = ", ".join(reg.origins[:3]) + (" ..." if len(reg.origins) > 3 else "")
+                out.append(f"; {reg.kind}, {reg.length} bytes ({how}); from {src}")
             run_end = pc + 1
             while run_end < end and run_end not in t.owner and run_end not in t.tables \
                     and run_end not in t.split_parts \

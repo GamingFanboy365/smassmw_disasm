@@ -2494,10 +2494,13 @@ CODE_2095D6:
 CODE_209607:
   RTS                                   ; $209607
 DATA_209608:
+; data, 1 bytes (extent guessed); from read at $209653
   incbin "!baserom":$101608..$101609    ; $209608-$209608 (1 bytes)
 DATA_209609:
+; data, 1 bytes (extent guessed); from read at $209659
   incbin "!baserom":$101609..$10160A    ; $209609-$209609 (1 bytes)
 DATA_20960A:
+; data, 63 bytes (extent guessed); from read at $20965F
   incbin "!baserom":$10160A..$101649    ; $20960A-$209648 (63 bytes)
 
 CODE_209649:
@@ -4228,14 +4231,14 @@ CODE_20A4DA:
   STX.b $0F                             ; $20A4E3
   LDA.w #$2000                          ; $20A4E5
   STA.b $0B                             ; $20A4E8
-  JSR CODE_20AFF0                       ; $20A4EA
+  JSR SMB3_DMAToVRAM                    ; $20A4EA
   LDA.w #$B000                          ; $20A4ED
   STA.b $0D                             ; $20A4F0
   LDX.b #$3A                            ; $20A4F2
   STX.b $0F                             ; $20A4F4
   LDA.w #$3000                          ; $20A4F6
   STA.b $0B                             ; $20A4F9
-  JSR CODE_20AFF0                       ; $20A4FB
+  JSR SMB3_DMAToVRAM                    ; $20A4FB
   LDA.w #$B000                          ; $20A4FE
   STA.b $0D                             ; $20A501
   LDX.b #$3A                            ; $20A503
@@ -4243,7 +4246,7 @@ CODE_20A4DA:
   LDA.w #$0800                          ; $20A507
   STA.b $0B                             ; $20A50A
   LDA.w #$3C00                          ; $20A50C
-  JSR CODE_20AFF0                       ; $20A50F
+  JSR SMB3_DMAToVRAM                    ; $20A50F
   LDA.w #$B000                          ; $20A512
   STA.b $0D                             ; $20A515
   LDX.b #$45                            ; $20A517
@@ -4251,7 +4254,7 @@ CODE_20A4DA:
   LDA.w #$1000                          ; $20A51B
   STA.b $0B                             ; $20A51E
   LDA.w #$4800                          ; $20A520
-  JSR CODE_20AFF0                       ; $20A523
+  JSR SMB3_DMAToVRAM                    ; $20A523
   LDA.w #$C800                          ; $20A526
   STA.b $0D                             ; $20A529
   LDX.b #$47                            ; $20A52B
@@ -4259,7 +4262,7 @@ CODE_20A4DA:
   LDA.w #$0800                          ; $20A52F
   STA.b $0B                             ; $20A532
   LDA.w #$6400                          ; $20A534
-  JSR CODE_20B016                       ; $20A537
+  JSR SMB3_DMAToVRAM_2                  ; $20A537
   LDA.w #$A000                          ; $20A53A
   STA.b $0D                             ; $20A53D
   LDX.b #$40                            ; $20A53F
@@ -4267,7 +4270,7 @@ CODE_20A4DA:
   LDA.w #$0800                          ; $20A543
   STA.b $0B                             ; $20A546
   LDA.w #$6800                          ; $20A548
-  JSR CODE_20B016                       ; $20A54B
+  JSR SMB3_DMAToVRAM_2                  ; $20A54B
   LDA.w #$F800                          ; $20A54E
   STA.b $0D                             ; $20A551
   LDX.b #$47                            ; $20A553
@@ -4275,7 +4278,7 @@ CODE_20A4DA:
   LDA.w #$0800                          ; $20A557
   STA.b $0B                             ; $20A55A
   LDA.w #$6C00                          ; $20A55C
-  JSR CODE_20B016                       ; $20A55F
+  JSR SMB3_DMAToVRAM_2                  ; $20A55F
   LDA.w #$F800                          ; $20A562
   STA.b $0D                             ; $20A565
   LDX.b #$45                            ; $20A567
@@ -4283,7 +4286,7 @@ CODE_20A4DA:
   LDA.w #$0800                          ; $20A56B
   STA.b $0B                             ; $20A56E
   LDA.w #$7000                          ; $20A570
-  JSR CODE_20B016                       ; $20A573
+  JSR SMB3_DMAToVRAM_2                  ; $20A573
   LDA.w #$F000                          ; $20A576
   STA.b $0D                             ; $20A579
   LDX.b #$47                            ; $20A57B
@@ -4291,7 +4294,7 @@ CODE_20A4DA:
   LDA.w #$0800                          ; $20A57F
   STA.b $0B                             ; $20A582
   LDA.w #$7800                          ; $20A584
-  JSR CODE_20B016                       ; $20A587
+  JSR SMB3_DMAToVRAM_2                  ; $20A587
   SEP.b #$20                            ; $20A58A
   RTS                                   ; $20A58C
 CODE_20A58D:
@@ -4301,59 +4304,85 @@ CODE_20A58D:
   STX.b $0F                             ; $20A594
   LDA.w #$4000                          ; $20A596
   STA.b $0B                             ; $20A599
-  JSR CODE_20B013                       ; $20A59B
+  JSR SMB3_DMAToVRAM_6000               ; $20A59B
   BRL CODE_20AEDC                       ; $20A59E
 DATA_20A5A1:
+; data, 96 bytes (extent guessed); from read at $20AC98
   incbin "!baserom":$1025A1..$102601    ; $20A5A1-$20A600 (96 bytes)
 DATA_20A601:
+; data, 48 bytes (extent guessed); from read at $20AC8B
   incbin "!baserom":$102601..$102631    ; $20A601-$20A630 (48 bytes)
-DATA_20A631:
+PTRS_20A631:
+; ptrtable, 96 bytes (exact); from call at $20ACEF, read at $20ACDA
   incbin "!baserom":$102631..$102691    ; $20A631-$20A690 (96 bytes)
-DATA_20A691:
+PTRS_20A691:
+; ptrtable, 48 bytes (exact); from call at $20ACEF, read at $20ACE1
   incbin "!baserom":$102691..$1026C1    ; $20A691-$20A6C0 (48 bytes)
 DATA_20A6C1:
+; data, 96 bytes (extent guessed); from read at $20AD02
   incbin "!baserom":$1026C1..$102721    ; $20A6C1-$20A720 (96 bytes)
 DATA_20A721:
+; data, 48 bytes (extent guessed); from read at $20ACF5
   incbin "!baserom":$102721..$102751    ; $20A721-$20A750 (48 bytes)
 DATA_20A751:
+; data, 76 bytes (extent guessed); from read at $20AD1E
   incbin "!baserom":$102751..$10279D    ; $20A751-$20A79C (76 bytes)
 DATA_20A79D:
+; data, 76 bytes (extent guessed); from read at $20AD48
   incbin "!baserom":$10279D..$1027E9    ; $20A79D-$20A7E8 (76 bytes)
 DATA_20A7E9:
+; data, 96 bytes (extent guessed); from read at $20AD78
   incbin "!baserom":$1027E9..$102849    ; $20A7E9-$20A848 (96 bytes)
 DATA_20A849:
+; data, 48 bytes (extent guessed); from read at $20AD6B
   incbin "!baserom":$102849..$102879    ; $20A849-$20A878 (48 bytes)
 DATA_20A879:
+; data, 96 bytes (extent guessed); from read at $20AD9A
   incbin "!baserom":$102879..$1028D9    ; $20A879-$20A8D8 (96 bytes)
 DATA_20A8D9:
+; data, 48 bytes (extent guessed); from read at $20AD8D
   incbin "!baserom":$1028D9..$102909    ; $20A8D9-$20A908 (48 bytes)
 DATA_20A909:
+; data, 96 bytes (extent guessed); from read at $20ADEB
   incbin "!baserom":$102909..$102969    ; $20A909-$20A968 (96 bytes)
 DATA_20A969:
+; data, 48 bytes (extent guessed); from read at $20ADDE
   incbin "!baserom":$102969..$102999    ; $20A969-$20A998 (48 bytes)
 DATA_20A999:
+; data, 96 bytes (extent guessed); from read at $20AE0D
   incbin "!baserom":$102999..$1029F9    ; $20A999-$20A9F8 (96 bytes)
 DATA_20A9F9:
+; data, 48 bytes (extent guessed); from read at $20AE00
   incbin "!baserom":$1029F9..$102A29    ; $20A9F9-$20AA28 (48 bytes)
 DATA_20AA29:
+; data, 96 bytes (extent guessed); from read at $20AE2F
   incbin "!baserom":$102A29..$102A89    ; $20AA29-$20AA88 (96 bytes)
 DATA_20AA89:
+; data, 48 bytes (extent guessed); from read at $20AE22
   incbin "!baserom":$102A89..$102AB9    ; $20AA89-$20AAB8 (48 bytes)
 DATA_20AAB9:
+; data, 96 bytes (extent guessed); from read at $20AE51
   incbin "!baserom":$102AB9..$102B19    ; $20AAB9-$20AB18 (96 bytes)
 DATA_20AB19:
+; data, 48 bytes (extent guessed); from read at $20AE44
   incbin "!baserom":$102B19..$102B49    ; $20AB19-$20AB48 (48 bytes)
 DATA_20AB49:
+; data, 96 bytes (extent guessed); from read at $20AE94
   incbin "!baserom":$102B49..$102BA9    ; $20AB49-$20ABA8 (96 bytes)
 DATA_20ABA9:
+; data, 48 bytes (extent guessed); from read at $20AE87
   incbin "!baserom":$102BA9..$102BD9    ; $20ABA9-$20ABD8 (48 bytes)
 DATA_20ABD9:
+; data, 96 bytes (extent guessed); from read at $20AEB6
   incbin "!baserom":$102BD9..$102C39    ; $20ABD9-$20AC38 (96 bytes)
 DATA_20AC39:
+; data, 48 bytes (extent guessed); from read at $20AEA9
   incbin "!baserom":$102C39..$102C69    ; $20AC39-$20AC68 (48 bytes)
 DATA_20AC69:
+; data, 8 bytes (extent guessed); from read at $20AE71
   incbin "!baserom":$102C69..$102C71    ; $20AC69-$20AC70 (8 bytes)
 DATA_20AC71:
+; data, 16 bytes (extent guessed); from read at $20AE7E
   incbin "!baserom":$102C71..$102C81    ; $20AC71-$20AC80 (16 bytes)
 
 CODE_20AC81:
@@ -4376,7 +4405,7 @@ CODE_20AC81:
   LDA.w #$1000                          ; $20AC9F
   STA.b $0B                             ; $20ACA2
   LDA.w #$2000                          ; $20ACA4
-  JSR CODE_20AFF0                       ; $20ACA7
+  JSR SMB3_DMAToVRAM                    ; $20ACA7
   LDX.b $00                             ; $20ACAA
   CPX.b #$0F                            ; $20ACAC
   BNE CODE_20ACC7                       ; $20ACAE
@@ -4388,7 +4417,7 @@ CODE_20AC81:
   LDA.w #$0800                          ; $20ACBC
   STA.b $0B                             ; $20ACBF
   LDA.w #$2400                          ; $20ACC1
-  JSR CODE_20AFF0                       ; $20ACC4
+  JSR SMB3_DMAToVRAM                    ; $20ACC4
 CODE_20ACC7:
   LDA.w $0567                           ; $20ACC7
   AND.w #$00FF                          ; $20ACCA
@@ -4399,17 +4428,17 @@ CODE_20ACC7:
   STA.b $0D                             ; $20ACD6
   BRA CODE_20ACE7                       ; $20ACD8
 CODE_20ACDA:
-  LDA.w DATA_20A631,y                   ; $20ACDA
+  LDA.w PTRS_20A631,y                   ; $20ACDA
   STA.b $0D                             ; $20ACDD
   LDY.b $00                             ; $20ACDF
-  LDA.w DATA_20A691,y                   ; $20ACE1
+  LDA.w PTRS_20A691,y                   ; $20ACE1
   TAX                                   ; $20ACE4
   STX.b $0F                             ; $20ACE5
 CODE_20ACE7:
   LDA.w #$1000                          ; $20ACE7
   STA.b $0B                             ; $20ACEA
   LDA.w #$2800                          ; $20ACEC
-  JSR CODE_20AFF0                       ; $20ACEF
+  JSR SMB3_DMAToVRAM                    ; $20ACEF
   LDY.w $1EBF                           ; $20ACF2
   LDA.w DATA_20A721,y                   ; $20ACF5
   AND.w #$00FF                          ; $20ACF8
@@ -4424,7 +4453,7 @@ CODE_20ACE7:
   LDA.w #$0800                          ; $20AD09
   STA.b $0B                             ; $20AD0C
   LDA.w #$3000                          ; $20AD0E
-  JSR CODE_20AFF0                       ; $20AD11
+  JSR SMB3_DMAToVRAM                    ; $20AD11
   STZ.b $0D                             ; $20AD14
   LDA.w $0350                           ; $20AD16
   AND.w #$00FF                          ; $20AD19
@@ -4442,7 +4471,7 @@ CODE_20AD33:
   LDA.w #$0800                          ; $20AD33
   STA.b $0B                             ; $20AD36
   LDA.w #$3400                          ; $20AD38
-  JSR CODE_20AFF0                       ; $20AD3B
+  JSR SMB3_DMAToVRAM                    ; $20AD3B
   STZ.b $0D                             ; $20AD3E
   LDA.w $0350                           ; $20AD40
   AND.w #$00FF                          ; $20AD43
@@ -4460,7 +4489,7 @@ CODE_20AD5D:
   LDA.w #$0800                          ; $20AD5D
   STA.b $0B                             ; $20AD60
   LDA.w #$3800                          ; $20AD62
-  JSR CODE_20AFF0                       ; $20AD65
+  JSR SMB3_DMAToVRAM                    ; $20AD65
   LDY.w $1EBF                           ; $20AD68
   LDA.w DATA_20A849,y                   ; $20AD6B
   AND.w #$00FF                          ; $20AD6E
@@ -4475,7 +4504,7 @@ CODE_20AD5D:
   LDA.w #$0800                          ; $20AD7F
   STA.b $0B                             ; $20AD82
   LDA.w #$3C00                          ; $20AD84
-  JSR CODE_20AFF0                       ; $20AD87
+  JSR SMB3_DMAToVRAM                    ; $20AD87
   LDY.w $1EBF                           ; $20AD8A
   LDA.w DATA_20A8D9,y                   ; $20AD8D
   AND.w #$00FF                          ; $20AD90
@@ -4490,7 +4519,7 @@ CODE_20AD5D:
   LDA.w #$0800                          ; $20ADA1
   STA.b $0B                             ; $20ADA4
   LDA.w #$4000                          ; $20ADA6
-  JSR CODE_20AFF0                       ; $20ADA9
+  JSR SMB3_DMAToVRAM                    ; $20ADA9
   LDA.w #$B800                          ; $20ADAC
   STA.b $0D                             ; $20ADAF
   LDX.b #$42                            ; $20ADB1
@@ -4498,7 +4527,7 @@ CODE_20AD5D:
   LDA.w #$0800                          ; $20ADB5
   STA.b $0B                             ; $20ADB8
   LDA.w #$4400                          ; $20ADBA
-  JSR CODE_20AFF0                       ; $20ADBD
+  JSR SMB3_DMAToVRAM                    ; $20ADBD
   LDY.w $1EBF                           ; $20ADC0
   CPY.b #$16                            ; $20ADC3
   BNE CODE_20ADCA                       ; $20ADC5
@@ -4510,7 +4539,7 @@ CODE_20ADCA:
   STX.b $0F                             ; $20ADD1
   LDA.w #$0800                          ; $20ADD3
   STA.b $0B                             ; $20ADD6
-  JSR CODE_20B013                       ; $20ADD8
+  JSR SMB3_DMAToVRAM_6000               ; $20ADD8
   LDY.w $1EBF                           ; $20ADDB
   LDA.w DATA_20A969,y                   ; $20ADDE
   AND.w #$00FF                          ; $20ADE1
@@ -4525,7 +4554,7 @@ CODE_20ADCA:
   LDA.w #$0800                          ; $20ADF2
   STA.b $0B                             ; $20ADF5
   LDA.w #$6400                          ; $20ADF7
-  JSR CODE_20B016                       ; $20ADFA
+  JSR SMB3_DMAToVRAM_2                  ; $20ADFA
   LDY.w $1EBF                           ; $20ADFD
   LDA.w DATA_20A9F9,y                   ; $20AE00
   AND.w #$00FF                          ; $20AE03
@@ -4540,7 +4569,7 @@ CODE_20ADCA:
   LDA.w #$0800                          ; $20AE14
   STA.b $0B                             ; $20AE17
   LDA.w #$6800                          ; $20AE19
-  JSR CODE_20B016                       ; $20AE1C
+  JSR SMB3_DMAToVRAM_2                  ; $20AE1C
   LDY.w $1EBF                           ; $20AE1F
   LDA.w DATA_20AA89,y                   ; $20AE22
   AND.w #$00FF                          ; $20AE25
@@ -4555,7 +4584,7 @@ CODE_20ADCA:
   LDA.w #$0800                          ; $20AE36
   STA.b $0B                             ; $20AE39
   LDA.w #$6C00                          ; $20AE3B
-  JSR CODE_20B016                       ; $20AE3E
+  JSR SMB3_DMAToVRAM_2                  ; $20AE3E
   LDY.w $1EBF                           ; $20AE41
   LDA.w DATA_20AB19,y                   ; $20AE44
   AND.w #$00FF                          ; $20AE47
@@ -4570,7 +4599,7 @@ CODE_20ADCA:
   LDA.w #$0800                          ; $20AE58
   STA.b $0B                             ; $20AE5B
   LDA.w #$7000                          ; $20AE5D
-  JSR CODE_20B016                       ; $20AE60
+  JSR SMB3_DMAToVRAM_2                  ; $20AE60
   LDY.w $1EBF                           ; $20AE63
   CPY.b #$0A                            ; $20AE66
   BNE CODE_20AE87                       ; $20AE68
@@ -4603,7 +4632,7 @@ CODE_20AE9B:
   LDA.w #$0800                          ; $20AE9B
   STA.b $0B                             ; $20AE9E
   LDA.w #$7400                          ; $20AEA0
-  JSR CODE_20B016                       ; $20AEA3
+  JSR SMB3_DMAToVRAM_2                  ; $20AEA3
   LDY.w $1EBF                           ; $20AEA6
   LDA.w DATA_20AC39,y                   ; $20AEA9
   AND.w #$00FF                          ; $20AEAC
@@ -4618,7 +4647,7 @@ CODE_20AE9B:
   LDA.w #$0800                          ; $20AEBD
   STA.b $0B                             ; $20AEC0
   LDA.w #$7800                          ; $20AEC2
-  JSR CODE_20B016                       ; $20AEC5
+  JSR SMB3_DMAToVRAM_2                  ; $20AEC5
   LDA.w #$B800                          ; $20AEC8
   STA.b $0D                             ; $20AECB
   LDX.b #$3F                            ; $20AECD
@@ -4626,7 +4655,7 @@ CODE_20AE9B:
   LDA.w #$0800                          ; $20AED1
   STA.b $0B                             ; $20AED4
   LDA.w #$7C00                          ; $20AED6
-  JSR CODE_20B016                       ; $20AED9
+  JSR SMB3_DMAToVRAM_2                  ; $20AED9
 CODE_20AEDC:
   SEP.b #$20                            ; $20AEDC
   LDA.w $02BF                           ; $20AEDE
@@ -4706,7 +4735,7 @@ CODE_20AF6F:
   STX.b $0F                             ; $20AF78
   LDA.w #$1000                          ; $20AF7A
   STA.b $0B                             ; $20AF7D
-  JSR CODE_20B013                       ; $20AF7F
+  JSR SMB3_DMAToVRAM_6000               ; $20AF7F
   SEP.b #$20                            ; $20AF82
   RTL                                   ; $20AF84
 
@@ -4719,14 +4748,14 @@ CODE_20AF85:
   LDA.w #$1000                          ; $20AF90
   STA.b $0B                             ; $20AF93
   LDA.w #$3800                          ; $20AF95
-  JSR CODE_20AFF0                       ; $20AF98
+  JSR SMB3_DMAToVRAM                    ; $20AF98
   LDA.w #$B400                          ; $20AF9B
   STA.b $0D                             ; $20AF9E
   LDX.b #$3F                            ; $20AFA0
   STX.b $0F                             ; $20AFA2
   LDA.w #$0400                          ; $20AFA4
   STA.b $0B                             ; $20AFA7
-  JSR CODE_20B013                       ; $20AFA9
+  JSR SMB3_DMAToVRAM_6000               ; $20AFA9
   LDA.w #$D400                          ; $20AFAC
   STA.b $0D                             ; $20AFAF
   LDX.b #$42                            ; $20AFB1
@@ -4734,7 +4763,7 @@ CODE_20AF85:
   LDA.w #$0C00                          ; $20AFB5
   STA.b $0B                             ; $20AFB8
   LDA.w #$6200                          ; $20AFBA
-  JSR CODE_20B016                       ; $20AFBD
+  JSR SMB3_DMAToVRAM_2                  ; $20AFBD
   SEP.b #$20                            ; $20AFC0
   RTL                                   ; $20AFC2
 
@@ -4747,7 +4776,7 @@ CODE_20AFC3:
   LDA.w #$2000                          ; $20AFCE
   STA.b $0B                             ; $20AFD1
   LDA.w #$6000                          ; $20AFD3
-  JSR CODE_20B016                       ; $20AFD6
+  JSR SMB3_DMAToVRAM_2                  ; $20AFD6
   LDA.w #$A000                          ; $20AFD9
   STA.b $0D                             ; $20AFDC
   LDX.b #$3D                            ; $20AFDE
@@ -4755,12 +4784,12 @@ CODE_20AFC3:
   LDA.w #$0800                          ; $20AFE2
   STA.b $0B                             ; $20AFE5
   LDA.w #$7000                          ; $20AFE7
-  JSR CODE_20B016                       ; $20AFEA
+  JSR SMB3_DMAToVRAM_2                  ; $20AFEA
   SEP.b #$20                            ; $20AFED
   RTL                                   ; $20AFEF
 
-CODE_20AFF0:
-  LDX.b #$80                            ; $20AFF0
+SMB3_DMAToVRAM:
+  LDX.b #$80                            ; $20AFF0  A = VRAM word address
   STX.w $2115                           ; $20AFF2
   STA.w $2116                           ; $20AFF5
   LDA.w #$1801                          ; $20AFF8
@@ -4775,10 +4804,10 @@ CODE_20AFF0:
   STX.w $420B                           ; $20B00F
   RTS                                   ; $20B012
 
-CODE_20B013:
+SMB3_DMAToVRAM_6000:
   LDA.w #$6000                          ; $20B013
 
-CODE_20B016:
+SMB3_DMAToVRAM_2:
   LDX.b #$80                            ; $20B016
   STX.w $2115                           ; $20B018
   STA.w $2116                           ; $20B01B
@@ -4871,8 +4900,10 @@ CODE_20B0A2:
   STA.w $1500                           ; $20B0EE
   RTS                                   ; $20B0F1
 DATA_20B0F2:
+; data, 6 bytes (extent guessed); from read at $20B223
   incbin "!baserom":$1030F2..$1030F8    ; $20B0F2-$20B0F7 (6 bytes)
 DATA_20B0F8:
+; data, 6 bytes (extent guessed); from read at $20B21D
   incbin "!baserom":$1030F8..$1030FE    ; $20B0F8-$20B0FD (6 bytes)
 
 CODE_20B0FE:
@@ -5122,6 +5153,7 @@ CODE_20B29D:
   STA.w $0A23,y                         ; $20B2EF
   RTS                                   ; $20B2F2
 DATA_20B2F3:
+; data, 11 bytes (extent guessed); from read at $20B276
   incbin "!baserom":$1032F3..$1032FE    ; $20B2F3-$20B2FD (11 bytes)
 
 CODE_20B2FE:
@@ -5293,8 +5325,10 @@ CODE_20B42B:
   STZ.b $9E                             ; $20B435
   RTS                                   ; $20B437
 DATA_20B438:
+; data, 88 bytes (extent guessed); from read at $20B609
   incbin "!baserom":$103438..$103490    ; $20B438-$20B48F (88 bytes)
 DATA_20B490:
+; data, 29 bytes (extent guessed); from read at $20B63E
   incbin "!baserom":$103490..$1034AD    ; $20B490-$20B4AC (29 bytes)
 
 CODE_20B4AD:
@@ -5324,12 +5358,16 @@ CODE_20B4AD:
 CODE_20B4E4:
   RTS                                   ; $20B4E4
 DATA_20B4E5:
+; data, 2 bytes (extent guessed); from read at $20B4BF
   incbin "!baserom":$1034E5..$1034E7    ; $20B4E5-$20B4E6 (2 bytes)
 DATA_20B4E7:
+; data, 2 bytes (extent guessed); from read at $20B4C6
   incbin "!baserom":$1034E7..$1034E9    ; $20B4E7-$20B4E8 (2 bytes)
 DATA_20B4E9:
+; data, 2 bytes (extent guessed); from read at $20B4CD
   incbin "!baserom":$1034E9..$1034EB    ; $20B4E9-$20B4EA (2 bytes)
 DATA_20B4EB:
+; data, 58 bytes (extent guessed); from read at $20B4D4
   incbin "!baserom":$1034EB..$103525    ; $20B4EB-$20B524 (58 bytes)
 CODE_20B525:
   DEC.b $B4                             ; $20B525
@@ -5651,6 +5689,7 @@ CODE_20B778:
   INC.b $BC                             ; $20B77A
   RTS                                   ; $20B77C
 DATA_20B77D:
+; data, 2 bytes (extent guessed); from read at $20B5F5
   incbin "!baserom":$10377D..$10377F    ; $20B77D-$20B77E (2 bytes)
 CODE_20B77F:
   STZ.b $A7                             ; $20B77F
@@ -5674,6 +5713,7 @@ CODE_20B77F:
   INC.b $AC                             ; $20B7A8
   RTS                                   ; $20B7AA
 DATA_20B7AB:
+; data, 3 bytes (extent guessed); from read at $20B836
   incbin "!baserom":$1037AB..$1037AE    ; $20B7AB-$20B7AD (3 bytes)
 CODE_20B7AE:
   LDA.b $F3                             ; $20B7AE
@@ -6005,28 +6045,40 @@ CODE_20BA2F:
   STA.w $0A34                           ; $20BA4D
   RTS                                   ; $20BA50
 DATA_20BA51:
+; data, 196 bytes (extent guessed); from read at $20E099
   incbin "!baserom":$103A51..$103B15    ; $20BA51-$20BB14 (196 bytes)
 DATA_20BB15:
+; data, 28 bytes (extent guessed); from read at $20E047
   incbin "!baserom":$103B15..$103B31    ; $20BB15-$20BB30 (28 bytes)
 DATA_20BB31:
+; data, 4 bytes (extent guessed); from read at $20BD98
   incbin "!baserom":$103B31..$103B35    ; $20BB31-$20BB34 (4 bytes)
 DATA_20BB35:
+; data, 8 bytes (extent guessed); from read at $20C888
   incbin "!baserom":$103B35..$103B3D    ; $20BB35-$20BB3C (8 bytes)
 DATA_20BB3D:
+; data, 4 bytes (extent guessed); from read at $20C9CE
   incbin "!baserom":$103B3D..$103B41    ; $20BB3D-$20BB40 (4 bytes)
 DATA_20BB41:
+; data, 3 bytes (extent guessed); from read at $20BDC1
   incbin "!baserom":$103B41..$103B44    ; $20BB41-$20BB43 (3 bytes)
 DATA_20BB44:
+; data, 2 bytes (extent guessed); from read at $20BDB4
   incbin "!baserom":$103B44..$103B46    ; $20BB44-$20BB45 (2 bytes)
 DATA_20BB46:
+; data, 3 bytes (extent guessed); from read at $20BE0E
   incbin "!baserom":$103B46..$103B49    ; $20BB46-$20BB48 (3 bytes)
 DATA_20BB49:
+; data, 4 bytes (extent guessed); from read at $20BE61
   incbin "!baserom":$103B49..$103B4D    ; $20BB49-$20BB4C (4 bytes)
 DATA_20BB4D:
+; data, 12 bytes (extent guessed); from read at $20BE3C
   incbin "!baserom":$103B4D..$103B59    ; $20BB4D-$20BB58 (12 bytes)
 DATA_20BB59:
+; data, 2 bytes (extent guessed); from read at $20BB8A
   incbin "!baserom":$103B59..$103B5B    ; $20BB59-$20BB5A (2 bytes)
 DATA_20BB5B:
+; data, 2 bytes (extent guessed); from read at $20BB94
   incbin "!baserom":$103B5B..$103B5D    ; $20BB5B-$20BB5C (2 bytes)
 
 CODE_20BB5D:
@@ -6094,8 +6146,10 @@ CODE_20BBD6:
   JSR CODE_20C0F7                       ; $20BBD9
   RTS                                   ; $20BBDC
 DATA_20BBDD:
+; data, 3 bytes (extent guessed); from read at $20BC3C
   incbin "!baserom":$103BDD..$103BE0    ; $20BBDD-$20BBDF (3 bytes)
 DATA_20BBE0:
+; data, 3 bytes (extent guessed); from read at $20BC37
   incbin "!baserom":$103BE0..$103BE3    ; $20BBE0-$20BBE2 (3 bytes)
 
 CODE_20BBE3:
@@ -6180,8 +6234,10 @@ CODE_20BC62:
   RTS                                   ; $20BC66
   incbin "!baserom":$103C67..$103C6D    ; $20BC67-$20BC6C (6 bytes)
 DATA_20BC6D:
+; data, 1 bytes (extent guessed); from read at $20BC8F
   incbin "!baserom":$103C6D..$103C6E    ; $20BC6D-$20BC6D (1 bytes)
 DATA_20BC6E:
+; data, 4 bytes (extent guessed); from read at $20BC93
   incbin "!baserom":$103C6E..$103C72    ; $20BC6E-$20BC71 (4 bytes)
 
 CODE_20BC72:
@@ -6312,6 +6368,7 @@ CODE_20BD2A:
   TAX                                   ; $20BD34
   RTS                                   ; $20BD35
 DATA_20BD36:
+; data, 9 bytes (extent guessed); from read at $20BD53
   incbin "!baserom":$103D36..$103D3F    ; $20BD36-$20BD3E (9 bytes)
 
 CODE_20BD3F:
@@ -6513,16 +6570,22 @@ CODE_20BE86:
   PLB                                   ; $20BE86
   RTS                                   ; $20BE87
 DATA_20BE88:
+; data, 3 bytes (extent guessed); from read at $20BF2C
   incbin "!baserom":$103E88..$103E8B    ; $20BE88-$20BE8A (3 bytes)
 DATA_20BE8B:
+; data, 3 bytes (extent guessed); from read at $20BEE5
   incbin "!baserom":$103E8B..$103E8E    ; $20BE8B-$20BE8D (3 bytes)
 DATA_20BE8E:
+; data, 9 bytes (extent guessed); from read at $20BEEF
   incbin "!baserom":$103E8E..$103E97    ; $20BE8E-$20BE96 (9 bytes)
 DATA_20BE97:
+; data, 2 bytes (extent guessed); from read at $20BED7
   incbin "!baserom":$103E97..$103E99    ; $20BE97-$20BE98 (2 bytes)
 DATA_20BE99:
+; data, 2 bytes (extent guessed); from read at $20C00E
   incbin "!baserom":$103E99..$103E9B    ; $20BE99-$20BE9A (2 bytes)
 DATA_20BE9B:
+; data, 2 bytes (extent guessed); from read at $20BECF
   incbin "!baserom":$103E9B..$103E9D    ; $20BE9B-$20BE9C (2 bytes)
 
 CODE_20BE9D:
@@ -6722,10 +6785,13 @@ CODE_20C021:
   PLB                                   ; $20C023
   RTS                                   ; $20C024
 DATA_20C025:
+; data, 6 bytes (extent guessed); from read at $20C050
   incbin "!baserom":$104025..$10402B    ; $20C025-$20C02A (6 bytes)
 DATA_20C02B:
+; data, 6 bytes (extent guessed); from read at $20C04B
   incbin "!baserom":$10402B..$104031    ; $20C02B-$20C030 (6 bytes)
 DATA_20C031:
+; data, 6 bytes (extent guessed); from read at $20C057
   incbin "!baserom":$104031..$104037    ; $20C031-$20C036 (6 bytes)
 
 CODE_20C037:
@@ -6758,6 +6824,7 @@ CODE_20C063:
   PLB                                   ; $20C063
   RTS                                   ; $20C064
 DATA_20C065:
+; data, 4 bytes (extent guessed); from read at $20C07D
   incbin "!baserom":$104065..$104069    ; $20C065-$20C068 (4 bytes)
 
 CODE_20C069:
@@ -6862,6 +6929,7 @@ CODE_20C112:
   BPL CODE_20C0F9                       ; $20C113
   RTS                                   ; $20C115
 DATA_20C116:
+; data, 6 bytes (extent guessed); from read at $20C11C
   incbin "!baserom":$104116..$10411C    ; $20C116-$20C11B (6 bytes)
 
 CODE_20C11C:
@@ -6923,10 +6991,13 @@ CODE_20C17D:
   JSR CODE_20C428                       ; $20C17D
   JMP CODE_20C3DE                       ; $20C180
 DATA_20C183:
+; data, 2 bytes (extent guessed); from read at $20C1A4
   incbin "!baserom":$104183..$104185    ; $20C183-$20C184 (2 bytes)
 DATA_20C185:
+; data, 2 bytes (extent guessed); from read at $20C1AC
   incbin "!baserom":$104185..$104187    ; $20C185-$20C186 (2 bytes)
 DATA_20C187:
+; data, 3 bytes (extent guessed); from read at $20C1B9
   incbin "!baserom":$104187..$10418A    ; $20C187-$20C189 (3 bytes)
 CODE_20C18A:
   PHB                                   ; $20C18A
@@ -7205,6 +7276,7 @@ CODE_20C352:
 CODE_20C36C:
   JMP CODE_20C428                       ; $20C36C
 DATA_20C36F:
+; data, 16 bytes (extent guessed); from read at $20C3A2
   incbin "!baserom":$10436F..$10437F    ; $20C36F-$20C37E (16 bytes)
 
 CODE_20C37F:
@@ -7261,8 +7333,10 @@ CODE_20C3C2:
 CODE_20C3D9:
   RTS                                   ; $20C3D9
 DATA_20C3DA:
+; data, 2 bytes (extent guessed); from read at $20C3EE
   incbin "!baserom":$1043DA..$1043DC    ; $20C3DA-$20C3DB (2 bytes)
 DATA_20C3DC:
+; data, 2 bytes (extent guessed); from read at $20C3F5
   incbin "!baserom":$1043DC..$1043DE    ; $20C3DC-$20C3DD (2 bytes)
 
 CODE_20C3DE:
@@ -7286,14 +7360,19 @@ CODE_20C400:
   PLX                                   ; $20C400
   RTS                                   ; $20C401
 DATA_20C402:
+; data, 1 bytes (extent guessed); from read at $20C43F
   incbin "!baserom":$104402..$104403    ; $20C402-$20C402 (1 bytes)
 DATA_20C403:
+; data, 19 bytes (extent guessed); from read at $20C445
   incbin "!baserom":$104403..$104416    ; $20C403-$20C415 (19 bytes)
 DATA_20C416:
+; data, 6 bytes (extent guessed); from read at $20C43A
   incbin "!baserom":$104416..$10441C    ; $20C416-$20C41B (6 bytes)
 DATA_20C41C:
+; data, 6 bytes (extent guessed); from read at $20C428
   incbin "!baserom":$10441C..$104422    ; $20C41C-$20C421 (6 bytes)
 DATA_20C422:
+; data, 6 bytes (extent guessed); from read at $20C42D
   incbin "!baserom":$104422..$104428    ; $20C422-$20C427 (6 bytes)
 
 CODE_20C428:
@@ -7437,6 +7516,7 @@ CODE_20C524:
   DEX                                   ; $20C52A
   RTS                                   ; $20C52B
 DATA_20C52C:
+; data, 4 bytes (extent guessed); from read at $20C5B1
   incbin "!baserom":$10452C..$104530    ; $20C52C-$20C52F (4 bytes)
 
 CODE_20C530:
@@ -7470,16 +7550,22 @@ CODE_20C55C:
   STA.b $65,x                           ; $20C55C
   RTS                                   ; $20C55E
 DATA_20C55F:
+; data, 3 bytes (extent guessed); from read at $20C5BB
   incbin "!baserom":$10455F..$104562    ; $20C55F-$20C561 (3 bytes)
 DATA_20C562:
+; data, 4 bytes (extent guessed); from read at $20C582
   incbin "!baserom":$104562..$104566    ; $20C562-$20C565 (4 bytes)
 DATA_20C566:
+; data, 3 bytes (extent guessed); from read at $20C5F3
   incbin "!baserom":$104566..$104569    ; $20C566-$20C568 (3 bytes)
 DATA_20C569:
+; data, 3 bytes (extent guessed); from read at $20C5FF
   incbin "!baserom":$104569..$10456C    ; $20C569-$20C56B (3 bytes)
 DATA_20C56C:
+; data, 6 bytes (extent guessed); from read at $20C5D4
   incbin "!baserom":$10456C..$104572    ; $20C56C-$20C571 (6 bytes)
 DATA_20C572:
+; data, 6 bytes (extent guessed); from read at $20C5DF
   incbin "!baserom":$104572..$104578    ; $20C572-$20C577 (6 bytes)
 
 CODE_20C578:
@@ -7940,6 +8026,7 @@ CODE_20C926:
 CODE_20C981:
   RTS                                   ; $20C981
 DATA_20C982:
+; data, 20 bytes (extent guessed); from read at $20C8D6
   incbin "!baserom":$104982..$104996    ; $20C982-$20C995 (20 bytes)
 CODE_20C996:
   LDA.b $A0                             ; $20C996
@@ -8008,8 +8095,10 @@ DATA_20C9F9:
   dw CODE_20CB36                        ; $20C9FB
   dw CODE_20CB9B                        ; $20C9FD
 DATA_20C9FF:
+; data, 114 bytes (extent guessed); from read at $20CAA4
   incbin "!baserom":$1049FF..$104A71    ; $20C9FF-$20CA70 (114 bytes)
 DATA_20CA71:
+; data, 8 bytes (extent guessed); from read at $20CAA0
   incbin "!baserom":$104A71..$104A79    ; $20CA71-$20CA78 (8 bytes)
 CODE_20CA79:
   PHB                                   ; $20CA79
@@ -8066,8 +8155,10 @@ CODE_20CAD9:
   PLB                                   ; $20CAD9
   RTS                                   ; $20CADA
 DATA_20CADB:
+; data, 90 bytes (extent guessed); from read at $20CB51
   incbin "!baserom":$104ADB..$104B35    ; $20CADB-$20CB34 (90 bytes)
 DATA_20CB35:
+; data, 1 bytes (extent guessed); from read at $20CAC6
   incbin "!baserom":$104B35..$104B36    ; $20CB35-$20CB35 (1 bytes)
 CODE_20CB36:
   PHB                                   ; $20CB36
@@ -8343,7 +8434,7 @@ CODE_20CD24:
   LDA.w #$0800                          ; $20CDAF
   STA.b $0B                             ; $20CDB2
   LDA.w #$4400                          ; $20CDB4
-  JSR CODE_20AFF0                       ; $20CDB7
+  JSR SMB3_DMAToVRAM                    ; $20CDB7
   LDA.w #$E000                          ; $20CDBA
   STA.b $0D                             ; $20CDBD
   LDX.b #$47                            ; $20CDBF
@@ -8351,7 +8442,7 @@ CODE_20CD24:
   LDA.w #$1000                          ; $20CDC3
   STA.b $0B                             ; $20CDC6
   LDA.w #$4800                          ; $20CDC8
-  JSR CODE_20AFF0                       ; $20CDCB
+  JSR SMB3_DMAToVRAM                    ; $20CDCB
   LDA.w #$B000                          ; $20CDCE
   STA.b $0D                             ; $20CDD1
   LDX.b #$3A                            ; $20CDD3
@@ -8359,7 +8450,7 @@ CODE_20CD24:
   LDA.w #$0800                          ; $20CDD7
   STA.b $0B                             ; $20CDDA
   LDA.w #$3C00                          ; $20CDDC
-  JSR CODE_20AFF0                       ; $20CDDF
+  JSR SMB3_DMAToVRAM                    ; $20CDDF
   SEP.b #$20                            ; $20CDE2
   LDA.b #$07                            ; $20CDE4
   STA.w $0243                           ; $20CDE6
@@ -8563,15 +8654,20 @@ CODE_20CF71:
 DATA_20CF79:
   dw CODE_20D122                        ; $20CF79
   dw CODE_20D15F                        ; $20CF7B
-DATA_20CF7D:
+PTRS_20CF7D:
+; ptrtable, 40 bytes (exact); from call at $20D026, read at $20D007
   incbin "!baserom":$104F7D..$104FA5    ; $20CF7D-$20CFA4 (40 bytes)
-DATA_20CFA5:
+PTRS_20CFA5:
+; ptrtable, 40 bytes (exact); from call at $20D026, read at $20D00D
   incbin "!baserom":$104FA5..$104FCD    ; $20CFA5-$20CFCC (40 bytes)
 DATA_20CFCD:
+; data, 5 bytes (extent guessed); from read at $20CFFE
   incbin "!baserom":$104FCD..$104FD2    ; $20CFCD-$20CFD1 (5 bytes)
 DATA_20CFD2:
+; data, 10 bytes (extent guessed); from read at $20D022
   incbin "!baserom":$104FD2..$104FDC    ; $20CFD2-$20CFDB (10 bytes)
 DATA_20CFDC:
+; data, 8 bytes (extent guessed); from read at $20D05A
   incbin "!baserom":$104FDC..$104FE4    ; $20CFDC-$20CFE3 (8 bytes)
 
 CODE_20CFE4:
@@ -8593,9 +8689,9 @@ CODE_20CFFA:
   CLC                                   ; $20D002
   ADC.w $004D                           ; $20D003
   TAX                                   ; $20D006
-  LDA.l DATA_20CF7D,x                   ; $20D007
+  LDA.l PTRS_20CF7D,x                   ; $20D007
   STA.b $0F                             ; $20D00B
-  LDA.l DATA_20CFA5,x                   ; $20D00D
+  LDA.l PTRS_20CFA5,x                   ; $20D00D
   STA.b $0E                             ; $20D011
   STZ.b $0D                             ; $20D013
   REP.b #$20                            ; $20D015
@@ -8605,7 +8701,7 @@ CODE_20CFFA:
   LDA.w #$2000                          ; $20D01E
   CLC                                   ; $20D021
   ADC.l DATA_20CFD2,x                   ; $20D022
-  JSR CODE_20AFF0                       ; $20D026
+  JSR SMB3_DMAToVRAM                    ; $20D026
   SEP.b #$20                            ; $20D029
   INC.w $02D3                           ; $20D02B
 CODE_20D02E:
@@ -8909,6 +9005,7 @@ CODE_20D259:
 CODE_20D267:
   RTS                                   ; $20D267
 DATA_20D268:
+; data, 8 bytes (extent guessed); from read at $20D227
   incbin "!baserom":$105268..$105270    ; $20D268-$20D26F (8 bytes)
 CODE_20D270:
   JSR CODE_20D0A8                       ; $20D270
@@ -8972,16 +9069,22 @@ CODE_20D2E8:
   RTS                                   ; $20D2E8
   incbin "!baserom":$1052E9..$105309    ; $20D2E9-$20D308 (32 bytes)
 DATA_20D309:
+; data, 1 bytes (extent guessed); from read at $20A4BA
   incbin "!baserom":$105309..$10530A    ; $20D309-$20D309 (1 bytes)
 DATA_20D30A:
+; data, 3358 bytes (extent guessed); from read at $20A4C0
   incbin "!baserom":$10530A..$106028    ; $20D30A-$20E027 (3358 bytes)
 DATA_20E028:
+; data, 6 bytes (extent guessed); from read at $20E079
   incbin "!baserom":$106028..$10602E    ; $20E028-$20E02D (6 bytes)
 DATA_20E02E:
+; data, 6 bytes (extent guessed); from read at $20E058
   incbin "!baserom":$10602E..$106034    ; $20E02E-$20E033 (6 bytes)
 DATA_20E034:
+; data, 6 bytes (extent guessed); from read at $20E081
   incbin "!baserom":$106034..$10603A    ; $20E034-$20E039 (6 bytes)
 DATA_20E03A:
+; data, 6 bytes (extent guessed); from read at $20E060
   incbin "!baserom":$10603A..$106040    ; $20E03A-$20E03F (6 bytes)
 
 CODE_20E040:
@@ -9155,6 +9258,7 @@ CODE_20E114:
   RTS                                   ; $20E195
   incbin "!baserom":$106196..$106230    ; $20E196-$20E22F (154 bytes)
 DATA_20E230:
+; data, 7 bytes (extent guessed); from read at $20E598
   incbin "!baserom":$106230..$106237    ; $20E230-$20E236 (7 bytes)
 
 CODE_20E237:
@@ -10684,8 +10788,10 @@ CODE_20EE44:
 CODE_20EE4B:
   RTS                                   ; $20EE4B
 DATA_20EE4C:
+; data, 7 bytes (extent guessed); from read at $20EE95
   incbin "!baserom":$106E4C..$106E53    ; $20EE4C-$20EE52 (7 bytes)
 DATA_20EE53:
+; data, 7 bytes (extent guessed); from read at $20EEB3
   incbin "!baserom":$106E53..$106E5A    ; $20EE53-$20EE59 (7 bytes)
 CODE_20EE5A:
   LDA.w $0544                           ; $20EE5A

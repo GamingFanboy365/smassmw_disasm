@@ -9,4 +9,13 @@
 
 org $1B8000
 
-  incbin "!baserom":$0D8000..$0E0000    ; $1B8000-$1BFFFF (32768 bytes)
+GFX_1B8000:
+; gfx, 14336 bytes (exact); from call at $138930, contains $1BB000 (gfx), contains $1BB200 (gfx) ...
+  incbin "!baserom":$0D8000..$0DB800    ; $1B8000-$1BB7FF (14336 bytes)
+GFX_1BB800:
+; gfx, 2048 bytes (exact); from call at $138A8C
+  incbin "!baserom":$0DB800..$0DC000    ; $1BB800-$1BBFFF (2048 bytes)
+GFX_1BC000:
+; gfx, 2048 bytes (exact); from call at $138657
+  incbin "!baserom":$0DC000..$0DC800    ; $1BC000-$1BC7FF (2048 bytes)
+  incbin "!baserom":$0DC800..$0E0000    ; $1BC800-$1BFFFF (14336 bytes)

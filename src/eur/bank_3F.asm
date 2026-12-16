@@ -9,4 +9,20 @@
 
 org $3F8000
 
-  incbin "!baserom":$1F8000..$200000    ; $3F8000-$3FFFFF (32768 bytes)
+  incbin "!baserom":$1F8000..$1FB000    ; $3F8000-$3FAFFF (12288 bytes)
+GFX_3FB000:
+; gfx, 1024 bytes (exact); from call at $20ADD8
+  incbin "!baserom":$1FB000..$1FB400    ; $3FB000-$3FB3FF (1024 bytes)
+GFX_3FB400:
+; gfx, 1024 bytes (exact); from call at $20AFA9
+  incbin "!baserom":$1FB400..$1FB800    ; $3FB400-$3FB7FF (1024 bytes)
+GFX_3FB800:
+; gfx, 2048 bytes (exact); from call at $20AED9
+  incbin "!baserom":$1FB800..$1FC000    ; $3FB800-$3FBFFF (2048 bytes)
+  incbin "!baserom":$1FC000..$1FE000    ; $3FC000-$3FDFFF (8192 bytes)
+GFX_3FE000:
+; gfx, 4096 bytes (exact); from call at $20AFD6
+  incbin "!baserom":$1FE000..$1FF000    ; $3FE000-$3FEFFF (4096 bytes)
+GFX_3FF000:
+; gfx, 4096 bytes (exact); from call at $20ACEF
+  incbin "!baserom":$1FF000..$200000    ; $3FF000-$3FFFFF (4096 bytes)

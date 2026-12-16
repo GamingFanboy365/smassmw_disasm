@@ -6902,6 +6902,7 @@ CODE_28C9F7:
 CODE_28C9FA:
   JMP CODE_28C96F                       ; $28C9FA
 DATA_28C9FD:
+; data, 12 bytes (extent guessed); from read at $28CA20
   incbin "!baserom":$1449FD..$144A09    ; $28C9FD-$28CA08 (12 bytes)
 CODE_28CA09:
   JSR CODE_28CED1                       ; $28CA09
@@ -7389,8 +7390,10 @@ CODE_28CEA7:
   RTL                                   ; $28CEA7
   incbin "!baserom":$144EA8..$144EAD    ; $28CEA8-$28CEAC (5 bytes)
 DATA_28CEAD:
+; data, 31 bytes (extent guessed); from read at $28CEFA
   incbin "!baserom":$144EAD..$144ECC    ; $28CEAD-$28CECB (31 bytes)
 DATA_28CECC:
+; data, 5 bytes (extent guessed); from read at $28CEF3
   incbin "!baserom":$144ECC..$144ED1    ; $28CECC-$28CED0 (5 bytes)
 
 CODE_28CED1:
@@ -8585,6 +8588,7 @@ CODE_28D959:
   JSL CODE_28D89A                       ; $28D973
   RTS                                   ; $28D977
 DATA_28D978:
+; data, 2 bytes (extent guessed); from read at $28D96C
   incbin "!baserom":$145978..$14597A    ; $28D978-$28D979 (2 bytes)
 CODE_28D97A:
   AND.b #$3F                            ; $28D97A
@@ -8729,10 +8733,13 @@ CODE_28DA77:
 CODE_28DA80:
   RTS                                   ; $28DA80
 DATA_28DA81:
+; data, 2 bytes (extent guessed); from read at $28DA92
   incbin "!baserom":$145A81..$145A83    ; $28DA81-$28DA82 (2 bytes)
 DATA_28DA83:
+; data, 2 bytes (extent guessed); from read at $28DA98
   incbin "!baserom":$145A83..$145A85    ; $28DA83-$28DA84 (2 bytes)
 DATA_28DA85:
+; data, 2 bytes (extent guessed); from read at $28DAC4
   incbin "!baserom":$145A85..$145A87    ; $28DA85-$28DA86 (2 bytes)
 
 CODE_28DA87:

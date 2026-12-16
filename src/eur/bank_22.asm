@@ -15,28 +15,40 @@ org $228000
 ;===========================================================================
   incbin "!baserom":$110000..$1102BB    ; $228000-$2282BA (699 bytes)
 DATA_2282BB:
+; data, 1 bytes (extent guessed); from read at $20F25D
   incbin "!baserom":$1102BB..$1102BC    ; $2282BB-$2282BB (1 bytes)
 DATA_2282BC:
+; data, 1 bytes (extent guessed); from read at $20F263
   incbin "!baserom":$1102BC..$1102BD    ; $2282BC-$2282BC (1 bytes)
 DATA_2282BD:
+; data, 62 bytes (extent guessed); from read at $20F269
   incbin "!baserom":$1102BD..$1102FB    ; $2282BD-$2282FA (62 bytes)
 DATA_2282FB:
+; data, 1 bytes (extent guessed); from read at $239D4E
   incbin "!baserom":$1102FB..$1102FC    ; $2282FB-$2282FB (1 bytes)
 DATA_2282FC:
+; data, 1 bytes (extent guessed); from read at $239D54
   incbin "!baserom":$1102FC..$1102FD    ; $2282FC-$2282FC (1 bytes)
 DATA_2282FD:
+; data, 2143 bytes (extent guessed); from read at $239D5A
   incbin "!baserom":$1102FD..$110B5C    ; $2282FD-$228B5B (2143 bytes)
 DATA_228B5C:
+; data, 1 bytes (extent guessed); from read at $20802D
   incbin "!baserom":$110B5C..$110B5D    ; $228B5C-$228B5C (1 bytes)
 DATA_228B5D:
+; data, 1 bytes (extent guessed); from read at $208032
   incbin "!baserom":$110B5D..$110B5E    ; $228B5D-$228B5D (1 bytes)
 DATA_228B5E:
+; data, 1760 bytes (extent guessed); from read at $208037
   incbin "!baserom":$110B5E..$11123E    ; $228B5E-$22923D (1760 bytes)
 DATA_22923E:
+; data, 8 bytes (extent guessed); from read at $20D175
   incbin "!baserom":$11123E..$111246    ; $22923E-$229245 (8 bytes)
 DATA_229246:
+; data, 16 bytes (extent guessed); from read at $20D179
   incbin "!baserom":$111246..$111256    ; $229246-$229255 (16 bytes)
 DATA_229256:
+; data, 7594 bytes (extent guessed); from read at $20D182
   incbin "!baserom":$111256..$113000    ; $229256-$22AFFF (7594 bytes)
 CODE_22B000:
   JSL CODE_27A838                       ; $22B000
@@ -6109,6 +6121,7 @@ DATA_22F3BD:
   dw CODE_22F420                        ; $22F3C9
   incbin "!baserom":$1173CB..$1173CC    ; $22F3CB-$22F3CB (1 bytes)
 DATA_22F3CC:
+; data, 5 bytes (extent guessed); from read at $22F40F
   incbin "!baserom":$1173CC..$1173D1    ; $22F3CC-$22F3D0 (5 bytes)
 CODE_22F3D1:
   LDX.b #$01                            ; $22F3D1

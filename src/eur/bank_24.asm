@@ -25,6 +25,7 @@ CODE_248922:
   JSL CODE_2098D1                       ; $248930
   RTL                                   ; $248934
 DATA_248935:
+; data, 8 bytes (extent guessed); from read at $24894F
   incbin "!baserom":$120935..$12093D    ; $248935-$24893C (8 bytes)
 CODE_24893D:
   LDA.b $0E                             ; $24893D
@@ -132,6 +133,7 @@ CODE_24ADC8:
   JSL CODE_2098D1                       ; $24ADD6
   RTL                                   ; $24ADDA
 DATA_24ADDB:
+; data, 8 bytes (extent guessed); from read at $24ADF5
   incbin "!baserom":$122DDB..$122DE3    ; $24ADDB-$24ADE2 (8 bytes)
 CODE_24ADE3:
   LDA.b $0E                             ; $24ADE3
@@ -332,6 +334,7 @@ CODE_24E67A:
   JSL CODE_2098D1                       ; $24E688
   RTL                                   ; $24E68C
 DATA_24E68D:
+; data, 8 bytes (extent guessed); from read at $24E6A7
   incbin "!baserom":$12668D..$126695    ; $24E68D-$24E694 (8 bytes)
 CODE_24E695:
   LDA.b $0E                             ; $24E695
@@ -431,6 +434,7 @@ DATA_24E768:
   dl $000000                            ; $24E783
   incbin "!baserom":$126786..$1267E6    ; $24E786-$24E7E5 (96 bytes)
 DATA_24E7E6:
+; data, 2 bytes (extent guessed); from read at $24E7F2
   incbin "!baserom":$1267E6..$1267E8    ; $24E7E6-$24E7E7 (2 bytes)
 CODE_24E7E8:
   LDA.w $0706                           ; $24E7E8
@@ -458,10 +462,13 @@ CODE_24E809:
   STA.b [$2E],y                         ; $24E812
   RTL                                   ; $24E814
 DATA_24E815:
+; data, 4 bytes (extent guessed); from read at $24E840
   incbin "!baserom":$126815..$126819    ; $24E815-$24E818 (4 bytes)
 DATA_24E819:
+; data, 4 bytes (extent guessed); from read at $24E848
   incbin "!baserom":$126819..$12681D    ; $24E819-$24E81C (4 bytes)
 DATA_24E81D:
+; data, 4 bytes (extent guessed); from read at $24E856
   incbin "!baserom":$12681D..$126821    ; $24E81D-$24E820 (4 bytes)
 CODE_24E821:
   LDA.b $2E                             ; $24E821
@@ -553,10 +560,13 @@ CODE_24E8C0:
   STA.b [$2E],y                         ; $24E8CA
   RTL                                   ; $24E8CC
 DATA_24E8CD:
+; data, 4 bytes (extent guessed); from read at $24E8FE
   incbin "!baserom":$1268CD..$1268D1    ; $24E8CD-$24E8D0 (4 bytes)
 DATA_24E8D1:
+; data, 4 bytes (extent guessed); from read at $24E906
   incbin "!baserom":$1268D1..$1268D5    ; $24E8D1-$24E8D4 (4 bytes)
 DATA_24E8D5:
+; data, 4 bytes (extent guessed); from read at $24E922
   incbin "!baserom":$1268D5..$1268D9    ; $24E8D5-$24E8D8 (4 bytes)
 CODE_24E8D9:
   LDA.b $2E                             ; $24E8D9
@@ -606,10 +616,13 @@ CODE_24E926:
 CODE_24E931:
   RTL                                   ; $24E931
 DATA_24E932:
+; data, 2 bytes (extent guessed); from read at $24E950
   incbin "!baserom":$126932..$126934    ; $24E932-$24E933 (2 bytes)
 DATA_24E934:
+; data, 2 bytes (extent guessed); from read at $24E958
   incbin "!baserom":$126934..$126936    ; $24E934-$24E935 (2 bytes)
 DATA_24E936:
+; data, 2 bytes (extent guessed); from read at $24E966
   incbin "!baserom":$126936..$126938    ; $24E936-$24E937 (2 bytes)
 CODE_24E938:
   REP.b #$20                            ; $24E938
@@ -642,6 +655,7 @@ CODE_24E95E:
   BNE CODE_24E94C                       ; $24E972
   RTL                                   ; $24E974
 DATA_24E975:
+; data, 3 bytes (extent guessed); from read at $24E98C
   incbin "!baserom":$126975..$126978    ; $24E975-$24E977 (3 bytes)
 CODE_24E978:
   LDA.w $0706                           ; $24E978
@@ -665,8 +679,10 @@ CODE_24E98C:
   BPL CODE_24E98C                       ; $24E998
   RTL                                   ; $24E99A
 DATA_24E99B:
+; data, 2 bytes (extent guessed); from read at $24E9B7
   incbin "!baserom":$12699B..$12699D    ; $24E99B-$24E99C (2 bytes)
 DATA_24E99D:
+; data, 2 bytes (extent guessed); from read at $24E9C1
   incbin "!baserom":$12699D..$12699F    ; $24E99D-$24E99E (2 bytes)
 CODE_24E99F:
   LDA.b $2E                             ; $24E99F
@@ -696,10 +712,13 @@ CODE_24E9B7:
   BNE CODE_24E9B3                       ; $24E9D5
   RTL                                   ; $24E9D7
 DATA_24E9D8:
+; data, 2 bytes (extent guessed); from read at $24E9F6
   incbin "!baserom":$1269D8..$1269DA    ; $24E9D8-$24E9D9 (2 bytes)
 DATA_24E9DA:
+; data, 2 bytes (extent guessed); from read at $24E9FE
   incbin "!baserom":$1269DA..$1269DC    ; $24E9DA-$24E9DB (2 bytes)
 DATA_24E9DC:
+; data, 2 bytes (extent guessed); from read at $24EA0C
   incbin "!baserom":$1269DC..$1269DE    ; $24E9DC-$24E9DD (2 bytes)
 CODE_24E9DE:
   LDA.b $2E                             ; $24E9DE
@@ -739,8 +758,10 @@ CODE_24EA1D:
   LDX.b #$00                            ; $24EA1D
   BRA CODE_24EA27                       ; $24EA1F
 DATA_24EA21:
+; data, 2 bytes (extent guessed); from read at $24EA2A
   incbin "!baserom":$126A21..$126A23    ; $24EA21-$24EA22 (2 bytes)
 DATA_24EA23:
+; data, 2 bytes (extent guessed); from read at $24EA38
   incbin "!baserom":$126A23..$126A25    ; $24EA23-$24EA24 (2 bytes)
 CODE_24EA25:
   LDX.b #$01                            ; $24EA25

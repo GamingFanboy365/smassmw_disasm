@@ -9,4 +9,10 @@
 
 org $398000
 
-  incbin "!baserom":$1C8000..$1D0000    ; $398000-$39FFFF (32768 bytes)
+GFX_398000:
+; gfx, 16384 bytes (exact); from DMA at $209040, call at $20A59B
+  incbin "!baserom":$1C8000..$1CC000    ; $398000-$39BFFF (16384 bytes)
+GFX_39C000:
+; gfx, 4096 bytes (exact); from DMA at $2083A9, DMA at $2091E3
+  incbin "!baserom":$1CC000..$1CD000    ; $39C000-$39CFFF (4096 bytes)
+  incbin "!baserom":$1CD000..$1D0000    ; $39D000-$39FFFF (12288 bytes)

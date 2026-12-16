@@ -36,8 +36,16 @@ in-emulator confirmation (see roadmap).
 
 ## Data banks
 
-Banks with no traced code yet: $01, $02, $06–$0C, $10, $16–$1F, $21, $2D–$2F, $36, $38–$4F.
-They hold graphics, music, level and other data; which module owns each is still open.
+Banks with no traced code: $01, $02, $06–$0C, $10, $16–$1F, $21, $2D–$2F, $36, $38–$4F.
+What has been located in them so far, with the code that proves each block, is in
+[generated/data_map_usa.md](generated/data_map_usa.md). Highlights (USA):
+
+* **SPC700 sound uploads** (shell routine `UploadToSPC700`, `$00:8BFD`, and SMW's own
+  `$30:8089`): `$0B:8000`, `$0C:8000`, `$1F:8000`, `$1F:C000`, `$4E:8000` (shell), and
+  `$33:E400`, `$4E:98E9`, `$4E:AF0E`, `$4F:8000` (SMW). Most of these streams end with
+  entry address `$0500`.
+* **Graphics** DMA'd straight to VRAM by each module's init code and by the SMB2/SMB3
+  VRAM-DMA helpers, e.g. `$06:8000` and `$07:8000` (16 KiB each, SMB1 init).
 
 ## Boot checks
 

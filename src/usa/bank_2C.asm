@@ -178,12 +178,16 @@ CODE_2CA6BA:
   RTS                                   ; $2CA6CC
   incbin "!baserom":$1626CD..$1628A6    ; $2CA6CD-$2CA8A5 (473 bytes)
 DATA_2CA8A6:
+; data, 8 bytes (extent guessed); from read at $2CA91A
   incbin "!baserom":$1628A6..$1628AE    ; $2CA8A6-$2CA8AD (8 bytes)
 DATA_2CA8AE:
+; data, 3 bytes (extent guessed); from read at $2CA8E6
   incbin "!baserom":$1628AE..$1628B1    ; $2CA8AE-$2CA8B0 (3 bytes)
 DATA_2CA8B1:
+; data, 3 bytes (extent guessed); from read at $2CA8EE
   incbin "!baserom":$1628B1..$1628B4    ; $2CA8B1-$2CA8B3 (3 bytes)
 DATA_2CA8B4:
+; data, 15 bytes (extent guessed); from read at $2CA92E
   incbin "!baserom":$1628B4..$1628C3    ; $2CA8B4-$2CA8C2 (15 bytes)
 
 CODE_2CA8C3:
@@ -402,12 +406,16 @@ CODE_2CAA0D:
   STA.b [$6E],y                         ; $2CAA0F
   RTS                                   ; $2CAA11
 DATA_2CAA12:
+; data, 5 bytes (extent guessed); from read at $2CAA3F
   incbin "!baserom":$162A12..$162A17    ; $2CAA12-$2CAA16 (5 bytes)
 DATA_2CAA17:
+; data, 5 bytes (extent guessed); from read at $2CAA49
   incbin "!baserom":$162A17..$162A1C    ; $2CAA17-$2CAA1B (5 bytes)
 DATA_2CAA1C:
+; data, 5 bytes (extent guessed); from read at $2CAA93
   incbin "!baserom":$162A1C..$162A21    ; $2CAA1C-$2CAA20 (5 bytes)
 DATA_2CAA21:
+; data, 5 bytes (extent guessed); from read at $2CAA9D
   incbin "!baserom":$162A21..$162A26    ; $2CAA21-$2CAA25 (5 bytes)
 CODE_2CAA26:
   LDY.b $57                             ; $2CAA26
@@ -472,8 +480,10 @@ CODE_2CAA8C:
 CODE_2CAAA3:
   RTS                                   ; $2CAAA3
 DATA_2CAAA4:
+; data, 8 bytes (extent guessed); from read at $2CAAD0
   incbin "!baserom":$162AA4..$162AAC    ; $2CAAA4-$2CAAAB (8 bytes)
 DATA_2CAAAC:
+; data, 8 bytes (extent guessed); from read at $2CAADD
   incbin "!baserom":$162AAC..$162AB4    ; $2CAAAC-$2CAAB3 (8 bytes)
 CODE_2CAAB4:
   LDY.b $57                             ; $2CAAB4
@@ -659,8 +669,10 @@ CODE_2CABEC:
 CODE_2CABF6:
   RTS                                   ; $2CABF6
 DATA_2CABF7:
+; data, 3 bytes (extent guessed); from read at $2CAC05
   incbin "!baserom":$162BF7..$162BFA    ; $2CABF7-$2CABF9 (3 bytes)
 DATA_2CABFA:
+; data, 3 bytes (extent guessed); from read at $2CAC14
   incbin "!baserom":$162BFA..$162BFD    ; $2CABFA-$2CABFC (3 bytes)
 
 CODE_2CABFD:
@@ -1288,12 +1300,16 @@ CODE_2CB027:
   BPL CODE_2CB00B                       ; $2CB036
   RTS                                   ; $2CB038
 DATA_2CB039:
+; data, 15 bytes (extent guessed); from read at $2CB08E
   incbin "!baserom":$163039..$163048    ; $2CB039-$2CB047 (15 bytes)
 DATA_2CB048:
+; data, 15 bytes (extent guessed); from read at $2CB0B0
   incbin "!baserom":$163048..$163057    ; $2CB048-$2CB056 (15 bytes)
 DATA_2CB057:
+; data, 15 bytes (extent guessed); from read at $2CB0D2
   incbin "!baserom":$163057..$163066    ; $2CB057-$2CB065 (15 bytes)
 DATA_2CB066:
+; data, 15 bytes (extent guessed); from read at $2CB0E9
   incbin "!baserom":$163066..$163075    ; $2CB066-$2CB074 (15 bytes)
 CODE_2CB075:
   LDY.b $57                             ; $2CB075
@@ -1359,8 +1375,10 @@ CODE_2CB0E2:
 CODE_2CB0EF:
   RTS                                   ; $2CB0EF
 DATA_2CB0F0:
+; data, 18 bytes (extent guessed); from read at $2CB12C
   incbin "!baserom":$1630F0..$163102    ; $2CB0F0-$2CB101 (18 bytes)
 DATA_2CB102:
+; data, 18 bytes (extent guessed); from read at $2CB155
   incbin "!baserom":$163102..$163114    ; $2CB102-$2CB113 (18 bytes)
 
 CODE_2CB114:
@@ -1407,8 +1425,10 @@ CODE_2CB159:
 CODE_2CB15B:
   RTS                                   ; $2CB15B
 DATA_2CB15C:
+; data, 30 bytes (extent guessed); from read at $2CB1B0
   incbin "!baserom":$16315C..$16317A    ; $2CB15C-$2CB179 (30 bytes)
 DATA_2CB17A:
+; data, 30 bytes (extent guessed); from read at $2CB1C1
   incbin "!baserom":$16317A..$163198    ; $2CB17A-$2CB197 (30 bytes)
 
 CODE_2CB198:
@@ -1486,16 +1506,22 @@ CODE_2CB205:
   BPL CODE_2CB1F8                       ; $2CB20F
   RTS                                   ; $2CB211
 DATA_2CB212:
+; data, 3 bytes (extent guessed); from read at $2CB23B
   incbin "!baserom":$163212..$163215    ; $2CB212-$2CB214 (3 bytes)
 DATA_2CB215:
+; data, 3 bytes (extent guessed); from read at $2CB265
   incbin "!baserom":$163215..$163218    ; $2CB215-$2CB217 (3 bytes)
 DATA_2CB218:
+; data, 3 bytes (extent guessed); from read at $2CB28F
   incbin "!baserom":$163218..$16321B    ; $2CB218-$2CB21A (3 bytes)
 DATA_2CB21B:
+; data, 3 bytes (extent guessed); from read at $2CB245
   incbin "!baserom":$16321B..$16321E    ; $2CB21B-$2CB21D (3 bytes)
 DATA_2CB21E:
+; data, 3 bytes (extent guessed); from read at $2CB26F
   incbin "!baserom":$16321E..$163221    ; $2CB21E-$2CB220 (3 bytes)
 DATA_2CB221:
+; data, 3 bytes (extent guessed); from read at $2CB299
   incbin "!baserom":$163221..$163224    ; $2CB221-$2CB223 (3 bytes)
 CODE_2CB224:
   LDY.b $57                             ; $2CB224
@@ -1670,6 +1696,7 @@ CODE_2CB3A8:
 CODE_2CB3BA:
   RTS                                   ; $2CB3BA
 DATA_2CB3BB:
+; data, 2 bytes (extent guessed); from read at $2CB3CF
   incbin "!baserom":$1633BB..$1633BD    ; $2CB3BB-$2CB3BC (2 bytes)
 CODE_2CB3BD:
   LDY.b $57                             ; $2CB3BD
@@ -1690,8 +1717,10 @@ CODE_2CB3CC:
   BPL CODE_2CB3CC                       ; $2CB3D8
   RTS                                   ; $2CB3DA
 DATA_2CB3DB:
+; data, 4 bytes (extent guessed); from read at $2CB400
   incbin "!baserom":$1633DB..$1633DF    ; $2CB3DB-$2CB3DE (4 bytes)
 DATA_2CB3DF:
+; data, 4 bytes (extent guessed); from read at $2CB411
   incbin "!baserom":$1633DF..$1633E3    ; $2CB3DF-$2CB3E2 (4 bytes)
 CODE_2CB3E3:
   LDY.b $57                             ; $2CB3E3
@@ -1733,6 +1762,7 @@ CODE_2CB41C:
   BPL CODE_2CB40E                       ; $2CB428
   RTS                                   ; $2CB42A
 DATA_2CB42B:
+; data, 2 bytes (extent guessed); from read at $2CB446
   incbin "!baserom":$16342B..$16342D    ; $2CB42B-$2CB42C (2 bytes)
 CODE_2CB42D:
   LDY.b $57                             ; $2CB42D
@@ -1794,6 +1824,7 @@ CODE_2CB490:
   BPL CODE_2CB490                       ; $2CB499
   RTS                                   ; $2CB49B
 DATA_2CB49C:
+; data, 2 bytes (extent guessed); from read at $2CB4AD
   incbin "!baserom":$16349C..$16349E    ; $2CB49C-$2CB49D (2 bytes)
 CODE_2CB49E:
   LDY.b $57                             ; $2CB49E
@@ -1827,8 +1858,10 @@ CODE_2CB4CA:
   LDA.l DATA_2CB49C,x                   ; $2CB4CE
   JMP CODE_2CB4FE                       ; $2CB4D2
 DATA_2CB4D5:
+; data, 2 bytes (extent guessed); from read at $2CB4E1
   incbin "!baserom":$1634D5..$1634D7    ; $2CB4D5-$2CB4D6 (2 bytes)
 DATA_2CB4D7:
+; data, 2 bytes (extent guessed); from read at $2CB4EC
   incbin "!baserom":$1634D7..$1634D9    ; $2CB4D7-$2CB4D8 (2 bytes)
 
 CODE_2CB4D9:
@@ -1851,8 +1884,10 @@ CODE_2CB4F2:
   STA.b [$6B],y                         ; $2CB4F7
   RTS                                   ; $2CB4F9
 DATA_2CB4FA:
+; data, 2 bytes (extent guessed); from read at $2CB506
   incbin "!baserom":$1634FA..$1634FC    ; $2CB4FA-$2CB4FB (2 bytes)
 DATA_2CB4FC:
+; data, 2 bytes (extent guessed); from read at $2CB511
   incbin "!baserom":$1634FC..$1634FE    ; $2CB4FC-$2CB4FD (2 bytes)
 
 CODE_2CB4FE:
@@ -1921,10 +1956,13 @@ CODE_2CB55B:
   RTS                                   ; $2CB568
   incbin "!baserom":$163569..$1635A8    ; $2CB569-$2CB5A7 (63 bytes)
 DATA_2CB5A8:
+; data, 5 bytes (extent guessed); from read at $2CB5C9
   incbin "!baserom":$1635A8..$1635AD    ; $2CB5A8-$2CB5AC (5 bytes)
 DATA_2CB5AD:
+; data, 5 bytes (extent guessed); from read at $2CB5D3
   incbin "!baserom":$1635AD..$1635B2    ; $2CB5AD-$2CB5B1 (5 bytes)
 DATA_2CB5B2:
+; data, 5 bytes (extent guessed); from read at $2CB5E1
   incbin "!baserom":$1635B2..$1635B7    ; $2CB5B2-$2CB5B6 (5 bytes)
 CODE_2CB5B7:
   LDY.b $57                             ; $2CB5B7
@@ -1953,10 +1991,13 @@ CODE_2CB5D7:
   STA.b [$6B],y                         ; $2CB5E5
   RTS                                   ; $2CB5E7
 DATA_2CB5E8:
+; data, 1 bytes (extent guessed); from read at $2CB620
   incbin "!baserom":$1635E8..$1635E9    ; $2CB5E8-$2CB5E8 (1 bytes)
 DATA_2CB5E9:
+; data, 1 bytes (extent guessed); from read at $2CB63D
   incbin "!baserom":$1635E9..$1635EA    ; $2CB5E9-$2CB5E9 (1 bytes)
 DATA_2CB5EA:
+; data, 26 bytes (extent guessed); from read at $2CB647
   incbin "!baserom":$1635EA..$163604    ; $2CB5EA-$2CB603 (26 bytes)
 CODE_2CB604:
   LDA.b $59                             ; $2CB604
@@ -2048,6 +2089,7 @@ CODE_2CB6B2:
 CODE_2CB6C0:
   RTS                                   ; $2CB6C0
 DATA_2CB6C1:
+; data, 2 bytes (extent guessed); from read at $2CB6D5
   incbin "!baserom":$1636C1..$1636C3    ; $2CB6C1-$2CB6C2 (2 bytes)
 CODE_2CB6C3:
   LDY.b $57                             ; $2CB6C3
@@ -2069,8 +2111,10 @@ CODE_2CB6D2:
   RTS                                   ; $2CB6E0
   incbin "!baserom":$1636E1..$1636F5    ; $2CB6E1-$2CB6F4 (20 bytes)
 DATA_2CB6F5:
+; data, 8 bytes (extent guessed); from read at $2CB717
   incbin "!baserom":$1636F5..$1636FD    ; $2CB6F5-$2CB6FC (8 bytes)
 DATA_2CB6FD:
+; data, 8 bytes (extent guessed); from read at $2CB721
   incbin "!baserom":$1636FD..$163705    ; $2CB6FD-$2CB704 (8 bytes)
 CODE_2CB705:
   LDY.b $57                             ; $2CB705
@@ -2097,6 +2141,7 @@ CODE_2CB725:
   BPL CODE_2CB71E                       ; $2CB72C
   RTS                                   ; $2CB72E
 DATA_2CB72F:
+; data, 16 bytes (extent guessed); from read at $2CB759
   incbin "!baserom":$16372F..$16373F    ; $2CB72F-$2CB73E (16 bytes)
 CODE_2CB73F:
   LDY.b $57                             ; $2CB73F
@@ -2388,8 +2433,10 @@ CODE_2CB94E:
   BPL CODE_2CB930                       ; $2CB95F
   RTS                                   ; $2CB961
 DATA_2CB962:
+; data, 2 bytes (extent guessed); from read at $2CB978
   incbin "!baserom":$163962..$163964    ; $2CB962-$2CB963 (2 bytes)
 DATA_2CB964:
+; data, 2 bytes (extent guessed); from read at $2CB989
   incbin "!baserom":$163964..$163966    ; $2CB964-$2CB965 (2 bytes)
 CODE_2CB966:
   LDY.b $57                             ; $2CB966
@@ -2520,8 +2567,10 @@ CODE_2CBA37:
   BPL CODE_2CBA2C                       ; $2CBA41
   RTS                                   ; $2CBA43
 DATA_2CBA44:
+; data, 4 bytes (extent guessed); from read at $2CBA5E
   incbin "!baserom":$163A44..$163A48    ; $2CBA44-$2CBA47 (4 bytes)
 DATA_2CBA48:
+; data, 4 bytes (extent guessed); from read at $2CBA6E
   incbin "!baserom":$163A48..$163A4C    ; $2CBA48-$2CBA4B (4 bytes)
 CODE_2CBA4C:
   LDY.b $57                             ; $2CBA4C
@@ -2552,6 +2601,7 @@ CODE_2CBA74:
   BPL CODE_2CBA67                       ; $2CBA79
   RTS                                   ; $2CBA7B
 DATA_2CBA7C:
+; data, 96 bytes (extent guessed); from read at $2CBAF6
   incbin "!baserom":$163A7C..$163ADC    ; $2CBA7C-$2CBADB (96 bytes)
 CODE_2CBADC:
   LDA.b $59                             ; $2CBADC
@@ -2712,8 +2762,10 @@ DATA_2CC34A:
   dl CODE_2CC358                        ; $2CC34A
   dl CODE_2CC3D8                        ; $2CC34D
 DATA_2CC350:
+; data, 4 bytes (extent guessed); from read at $2CC377
   incbin "!baserom":$164350..$164354    ; $2CC350-$2CC353 (4 bytes)
 DATA_2CC354:
+; data, 4 bytes (extent guessed); from read at $2CC385
   incbin "!baserom":$164354..$164358    ; $2CC354-$2CC357 (4 bytes)
 CODE_2CC358:
   LDY.b $57                             ; $2CC358
@@ -2836,6 +2888,7 @@ CODE_2CC40D:
 CODE_2CC42B:
   RTS                                   ; $2CC42B
 DATA_2CC42C:
+; data, 2 bytes (extent guessed); from read at $2CC440
   incbin "!baserom":$16442C..$16442E    ; $2CC42C-$2CC42D (2 bytes)
 CODE_2CC42E:
   LDY.b $57                             ; $2CC42E
@@ -2856,6 +2909,7 @@ CODE_2CC43D:
   BPL CODE_2CC43D                       ; $2CC449
   RTS                                   ; $2CC44B
 DATA_2CC44C:
+; data, 3 bytes (extent guessed); from read at $2CC461
   incbin "!baserom":$16444C..$16444F    ; $2CC44C-$2CC44E (3 bytes)
 CODE_2CC44F:
   LDY.b $57                             ; $2CC44F
@@ -2877,10 +2931,13 @@ CODE_2CC45E:
   BPL CODE_2CC45E                       ; $2CC46C
   RTS                                   ; $2CC46E
 DATA_2CC46F:
+; data, 3 bytes (extent guessed); from read at $2CC494
   incbin "!baserom":$16446F..$164472    ; $2CC46F-$2CC471 (3 bytes)
 DATA_2CC472:
+; data, 3 bytes (extent guessed); from read at $2CC4A1
   incbin "!baserom":$164472..$164475    ; $2CC472-$2CC474 (3 bytes)
 DATA_2CC475:
+; data, 3 bytes (extent guessed); from read at $2CC4AF
   incbin "!baserom":$164475..$164478    ; $2CC475-$2CC477 (3 bytes)
 CODE_2CC478:
   LDY.b $57                             ; $2CC478
@@ -3163,6 +3220,7 @@ DATA_2CCD9A:
   dl CODE_2CD1A5                        ; $2CCE54
   incbin "!baserom":$164E57..$164EF0    ; $2CCE57-$2CCEEF (153 bytes)
 DATA_2CCEF0:
+; data, 2 bytes (extent guessed); from read at $2CCF04
   incbin "!baserom":$164EF0..$164EF2    ; $2CCEF0-$2CCEF1 (2 bytes)
 CODE_2CCEF2:
   LDY.b $57                             ; $2CCEF2
@@ -3183,6 +3241,7 @@ CODE_2CCF01:
   BPL CODE_2CCF01                       ; $2CCF0D
   RTS                                   ; $2CCF0F
 DATA_2CCF10:
+; data, 2 bytes (extent guessed); from read at $2CCF24
   incbin "!baserom":$164F10..$164F12    ; $2CCF10-$2CCF11 (2 bytes)
 CODE_2CCF12:
   LDY.b $57                             ; $2CCF12
@@ -3203,6 +3262,7 @@ CODE_2CCF21:
   BPL CODE_2CCF21                       ; $2CCF2D
   RTS                                   ; $2CCF2F
 DATA_2CCF30:
+; data, 3 bytes (extent guessed); from read at $2CCF45
   incbin "!baserom":$164F30..$164F33    ; $2CCF30-$2CCF32 (3 bytes)
 CODE_2CCF33:
   LDY.b $57                             ; $2CCF33
@@ -3612,10 +3672,13 @@ CODE_2CD1BB:
   STA.b [$6B],y                         ; $2CD1C8
   RTS                                   ; $2CD1CA
 DATA_2CD1CB:
+; data, 4 bytes (extent guessed); from read at $2CD1EE
   incbin "!baserom":$1651CB..$1651CF    ; $2CD1CB-$2CD1CE (4 bytes)
 DATA_2CD1CF:
+; data, 4 bytes (extent guessed); from read at $2CD1F8
   incbin "!baserom":$1651CF..$1651D3    ; $2CD1CF-$2CD1D2 (4 bytes)
 DATA_2CD1D3:
+; data, 6 bytes (extent guessed); from read at $2CD229
   incbin "!baserom":$1651D3..$1651D9    ; $2CD1D3-$2CD1D8 (6 bytes)
 CODE_2CD1D9:
   LDY.b $57                             ; $2CD1D9
@@ -3673,6 +3736,7 @@ CODE_2CD247:
 CODE_2CD24B:
   RTS                                   ; $2CD24B
 DATA_2CD24C:
+; data, 2 bytes (extent guessed); from read at $2CD267
   incbin "!baserom":$16524C..$16524E    ; $2CD24C-$2CD24D (2 bytes)
 CODE_2CD24E:
   LDY.b $57                             ; $2CD24E
@@ -3773,8 +3837,10 @@ DATA_2CD99A:
   dl CODE_2CDD5C                        ; $2CDA54
   incbin "!baserom":$165A57..$165AC4    ; $2CDA57-$2CDAC3 (109 bytes)
 DATA_2CDAC4:
+; data, 2 bytes (extent guessed); from read at $2CDADA
   incbin "!baserom":$165AC4..$165AC6    ; $2CDAC4-$2CDAC5 (2 bytes)
 DATA_2CDAC6:
+; data, 2 bytes (extent guessed); from read at $2CDAE4
   incbin "!baserom":$165AC6..$165AC8    ; $2CDAC6-$2CDAC7 (2 bytes)
 CODE_2CDAC8:
   LDY.b $57                             ; $2CDAC8
@@ -4130,8 +4196,10 @@ CODE_2CDD1A:
   BPL CODE_2CDD1A                       ; $2CDD23
   RTS                                   ; $2CDD25
 DATA_2CDD26:
+; data, 4 bytes (extent guessed); from read at $2CDD44
   incbin "!baserom":$165D26..$165D2A    ; $2CDD26-$2CDD29 (4 bytes)
 DATA_2CDD2A:
+; data, 4 bytes (extent guessed); from read at $2CDD54
   incbin "!baserom":$165D2A..$165D2E    ; $2CDD2A-$2CDD2D (4 bytes)
 CODE_2CDD2E:
   LDY.b $57                             ; $2CDD2E
@@ -4396,18 +4464,25 @@ CODE_2CDECE:
 CODE_2CDEDB:
   RTS                                   ; $2CDEDB
 DATA_2CDEDC:
+; data, 1 bytes (extent guessed); from read at $2CDFA0
   incbin "!baserom":$165EDC..$165EDD    ; $2CDEDC-$2CDEDC (1 bytes)
 DATA_2CDEDD:
+; data, 1 bytes (extent guessed); from read at $2CDFBF
   incbin "!baserom":$165EDD..$165EDE    ; $2CDEDD-$2CDEDD (1 bytes)
 DATA_2CDEDE:
+; data, 12 bytes (extent guessed); from read at $2CDFC9
   incbin "!baserom":$165EDE..$165EEA    ; $2CDEDE-$2CDEE9 (12 bytes)
 DATA_2CDEEA:
+; data, 8 bytes (extent guessed); from read at $2CDF86
   incbin "!baserom":$165EEA..$165EF2    ; $2CDEEA-$2CDEF1 (8 bytes)
 DATA_2CDEF2:
+; data, 8 bytes (extent guessed); from read at $2CDF8D
   incbin "!baserom":$165EF2..$165EFA    ; $2CDEF2-$2CDEF9 (8 bytes)
 DATA_2CDEFA:
+; data, 32 bytes (extent guessed); from read at $2CE01C
   incbin "!baserom":$165EFA..$165F1A    ; $2CDEFA-$2CDF19 (32 bytes)
 DATA_2CDF1A:
+; data, 32 bytes (extent guessed); from read at $2CE022
   incbin "!baserom":$165F1A..$165F3A    ; $2CDF1A-$2CDF39 (32 bytes)
 CODE_2CDF3A:
   LDA.b $59                             ; $2CDF3A
@@ -4555,10 +4630,13 @@ CODE_2CE05D:
   RTS                                   ; $2CE05D
   incbin "!baserom":$16605E..$16612C    ; $2CE05E-$2CE12B (206 bytes)
 DATA_2CE12C:
+; data, 3 bytes (extent guessed); from read at $2CE151
   incbin "!baserom":$16612C..$16612F    ; $2CE12C-$2CE12E (3 bytes)
 DATA_2CE12F:
+; data, 3 bytes (extent guessed); from read at $2CE15E
   incbin "!baserom":$16612F..$166132    ; $2CE12F-$2CE131 (3 bytes)
 DATA_2CE132:
+; data, 3 bytes (extent guessed); from read at $2CE16C
   incbin "!baserom":$166132..$166135    ; $2CE132-$2CE134 (3 bytes)
 CODE_2CE135:
   LDY.b $57                             ; $2CE135
@@ -4676,6 +4754,7 @@ DATA_2CE89A:
   dl CODE_2CEE89                        ; $2CE954
   incbin "!baserom":$166957..$166CC6    ; $2CE957-$2CECC5 (879 bytes)
 DATA_2CECC6:
+; data, 3 bytes (extent guessed); from read at $2CECED
   incbin "!baserom":$166CC6..$166CC9    ; $2CECC6-$2CECC8 (3 bytes)
 CODE_2CECC9:
   TXA                                   ; $2CECC9
@@ -4715,10 +4794,13 @@ CODE_2CECED:
   BPL CODE_2CECE3                       ; $2CED06
   RTS                                   ; $2CED08
 DATA_2CED09:
+; data, 3 bytes (extent guessed); from read at $2CED24
   incbin "!baserom":$166D09..$166D0C    ; $2CED09-$2CED0B (3 bytes)
 DATA_2CED0C:
+; data, 3 bytes (extent guessed); from read at $2CED2E
   incbin "!baserom":$166D0C..$166D0F    ; $2CED0C-$2CED0E (3 bytes)
 DATA_2CED0F:
+; data, 3 bytes (extent guessed); from read at $2CED3C
   incbin "!baserom":$166D0F..$166D12    ; $2CED0F-$2CED11 (3 bytes)
 CODE_2CED12:
   LDY.b $57                             ; $2CED12
@@ -4769,8 +4851,10 @@ CODE_2CED57:
   STA.b [$6B],y                         ; $2CED62
   RTS                                   ; $2CED64
 DATA_2CED65:
+; data, 3 bytes (extent guessed); from read at $2CED7D
   incbin "!baserom":$166D65..$166D68    ; $2CED65-$2CED67 (3 bytes)
 DATA_2CED68:
+; data, 3 bytes (extent guessed); from read at $2CED87
   incbin "!baserom":$166D68..$166D6B    ; $2CED68-$2CED6A (3 bytes)
 CODE_2CED6B:
   LDY.b $57                             ; $2CED6B
@@ -4797,6 +4881,7 @@ CODE_2CED8B:
   BPL CODE_2CED84                       ; $2CED92
   RTS                                   ; $2CED94
 DATA_2CED95:
+; data, 4 bytes (extent guessed); from read at $2CEDAB
   incbin "!baserom":$166D95..$166D99    ; $2CED95-$2CED98 (4 bytes)
 CODE_2CED99:
   LDA.b $59                             ; $2CED99
@@ -5105,10 +5190,13 @@ CODE_2CEF93:
 CODE_2CEFA1:
   RTS                                   ; $2CEFA1
 DATA_2CEFA2:
+; data, 2 bytes (extent guessed); from read at $2CEFE1
   incbin "!baserom":$166FA2..$166FA4    ; $2CEFA2-$2CEFA3 (2 bytes)
 DATA_2CEFA4:
+; data, 2 bytes (extent guessed); from read at $2CEFEA
   incbin "!baserom":$166FA4..$166FA6    ; $2CEFA4-$2CEFA5 (2 bytes)
 DATA_2CEFA6:
+; data, 2 bytes (extent guessed); from read at $2CEFF8
   incbin "!baserom":$166FA6..$166FA8    ; $2CEFA6-$2CEFA7 (2 bytes)
 CODE_2CEFA8:
   LDY.b $57                             ; $2CEFA8
@@ -5217,6 +5305,7 @@ CODE_2CF066:
   LDX.b #$02                            ; $2CF066
   JMP CODE_2CECCE                       ; $2CF068
 DATA_2CF06B:
+; data, 1 bytes (extent guessed); from read at $2CF07E
   incbin "!baserom":$16706B..$16706C    ; $2CF06B-$2CF06B (1 bytes)
 CODE_2CF06C:
   LDY.b $57                             ; $2CF06C

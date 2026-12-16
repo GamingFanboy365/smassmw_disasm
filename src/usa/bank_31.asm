@@ -4738,6 +4738,7 @@ CODE_31A7C2:
   LDY.w $15E9                           ; $31A7C5
   RTS                                   ; $31A7C8
 DATA_31A7C9:
+; data, 19 bytes (extent guessed); from read at $31F2EF
   incbin "!baserom":$18A7C9..$18A7DC    ; $31A7C9-$31A7DB (19 bytes)
 
 CODE_31A7DC:
@@ -10482,26 +10483,37 @@ CODE_31EBB0:
   RTS                                   ; $31EBB3
   incbin "!baserom":$18EBB4..$18EDE4    ; $31EBB4-$31EDE3 (560 bytes)
 DATA_31EDE4:
+; data, 10 bytes (extent guessed); from read at $31EB72
   incbin "!baserom":$18EDE4..$18EDEE    ; $31EDE4-$31EDED (10 bytes)
 DATA_31EDEE:
+; data, 3 bytes (extent guessed); from read at $31EAD3
   incbin "!baserom":$18EDEE..$18EDF1    ; $31EDEE-$31EDF0 (3 bytes)
 DATA_31EDF1:
+; data, 2 bytes (extent guessed); from read at $31EB54
   incbin "!baserom":$18EDF1..$18EDF3    ; $31EDF1-$31EDF2 (2 bytes)
 DATA_31EDF3:
+; data, 2 bytes (extent guessed); from read at $31EB5B
   incbin "!baserom":$18EDF3..$18EDF5    ; $31EDF3-$31EDF4 (2 bytes)
 DATA_31EDF5:
+; data, 4 bytes (extent guessed); from read at $31EAC0
   incbin "!baserom":$18EDF5..$18EDF9    ; $31EDF5-$31EDF8 (4 bytes)
 DATA_31EDF9:
+; data, 13 bytes (extent guessed); from read at $31EF1E
   incbin "!baserom":$18EDF9..$18EE06    ; $31EDF9-$31EE05 (13 bytes)
 DATA_31EE06:
+; data, 13 bytes (extent guessed); from read at $31EF91
   incbin "!baserom":$18EE06..$18EE13    ; $31EE06-$31EE12 (13 bytes)
 DATA_31EE13:
+; data, 26 bytes (extent guessed); from read at $31EF46
   incbin "!baserom":$18EE13..$18EE2D    ; $31EE13-$31EE2C (26 bytes)
 DATA_31EE2D:
+; data, 26 bytes (extent guessed); from read at $31EF4F
   incbin "!baserom":$18EE2D..$18EE47    ; $31EE2D-$31EE46 (26 bytes)
 DATA_31EE47:
+; data, 13 bytes (extent guessed); from read at $31EF2A
   incbin "!baserom":$18EE47..$18EE54    ; $31EE47-$31EE53 (13 bytes)
 DATA_31EE54:
+; data, 13 bytes (extent guessed); from read at $31EF79
   incbin "!baserom":$18EE54..$18EE61    ; $31EE54-$31EE60 (13 bytes)
 
 CODE_31EE61:

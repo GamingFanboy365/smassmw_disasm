@@ -9,6 +9,15 @@
 
 org $0C8000
 
+SPC_0C8000:
+; spc, 12872 bytes (exact); from call at $008BB2, call at $008B83
   incbin "!baserom":$060000..$063248    ; $0C8000-$0CB247 (12872 bytes)
 DATA_0CB248:
-  incbin "!baserom":$063248..$068000    ; $0CB248-$0CFFFF (19896 bytes)
+; data, 7608 bytes (extent guessed); from read at $33ECF3
+  incbin "!baserom":$063248..$065000    ; $0CB248-$0CCFFF (7608 bytes)
+GFX_0CD000:
+; gfx, 10240 bytes (exact); from DMA at $20CC3B, DMA at $20CC46
+  incbin "!baserom":$065000..$067800    ; $0CD000-$0CF7FF (10240 bytes)
+GFX_0CF800:
+; gfx, 2048 bytes (exact); from DMA at $038185, DMA at $0E816F
+  incbin "!baserom":$067800..$068000    ; $0CF800-$0CFFFF (2048 bytes)

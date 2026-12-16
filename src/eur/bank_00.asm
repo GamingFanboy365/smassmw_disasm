@@ -216,10 +216,13 @@ CODE_008139:
   STA.w $001C                           ; $00818E
   JMP CODE_00807D                       ; $008191
 DATA_008194:
+; data, 5 bytes (extent guessed); from read at $0081D5
   incbin "!baserom":$000194..$000199    ; $008194-$008198 (5 bytes)
 DATA_008199:
+; data, 5 bytes (extent guessed); from read at $0081DB
   incbin "!baserom":$000199..$00019E    ; $008199-$00819D (5 bytes)
 DATA_00819E:
+; data, 5 bytes (extent guessed); from read at $0081E1
   incbin "!baserom":$00019E..$0001A3    ; $00819E-$0081A2 (5 bytes)
 CODE_0081A3:
   LDX.b #$0F                            ; $0081A3
@@ -706,7 +709,7 @@ CODE_00851B:
   STY.b $04                             ; $00858F
   LDA.w #$9200                          ; $008591
   LDY.b #$7F                            ; $008594
-  JSL CODE_0086B3                       ; $008596
+  JSL DMA_ROMToWRAM                     ; $008596
   SEP.b #$20                            ; $00859A
   RTL                                   ; $00859C
   incbin "!baserom":$00059D..$0005A7    ; $00859D-$0085A6 (10 bytes)
@@ -827,8 +830,8 @@ CODE_008645:
   STY.w $420B                           ; $0086AF
   RTS                                   ; $0086B2
 
-CODE_0086B3:
-  STA.w $2181                           ; $0086B3
+DMA_ROMToWRAM:
+  STA.w $2181                           ; $0086B3  A/Y = WRAM destination, $00 = length
   STY.w $2183                           ; $0086B6
   LDA.w #$8000                          ; $0086B9
   STA.w $4300                           ; $0086BC
@@ -845,8 +848,8 @@ CODE_0086B3:
 CODE_0086D4:
   STZ.b $02                             ; $0086D4
 
-CODE_0086D6:
-  STA.w $4302                           ; $0086D6
+DMA_FillMemory:
+  STA.w $4302                           ; $0086D6  fill via the multiplier result registers
   STY.w $4304                           ; $0086D9
   LDA.w #$3480                          ; $0086DC
   STA.w $4300                           ; $0086DF
@@ -1084,7 +1087,11 @@ CODE_008874:
   STZ.w $0120                           ; $00887F
   RTL                                   ; $008882
 DATA_008883:
-  incbin "!baserom":$000883..$000909    ; $008883-$008908 (134 bytes)
+; data, 130 bytes (extent guessed); from read at $00808A
+  incbin "!baserom":$000883..$000905    ; $008883-$008904 (130 bytes)
+PTRS_008905:
+; ptrtable, 4 bytes (exact); from call at $008A6C
+  incbin "!baserom":$000905..$000909    ; $008905-$008908 (4 bytes)
 
 CODE_008909:
   LDA.b #$43                            ; $008909
@@ -1252,10 +1259,10 @@ CODE_008A39:
   STY.b $04                             ; $008A65
   LDA.w #$9000                          ; $008A67
   LDY.b #$7F                            ; $008A6A
-  JSL CODE_0086B3                       ; $008A6C
+  JSL DMA_ROMToWRAM                     ; $008A6C
   LDA.w #$9200                          ; $008A70
   LDY.b #$7F                            ; $008A73
-  JSL CODE_0086B3                       ; $008A75
+  JSL DMA_ROMToWRAM                     ; $008A75
   LDA.w #$0000                          ; $008A79
   STA.l $7F8000                         ; $008A7C
   DEC                                   ; $008A80
@@ -1276,7 +1283,7 @@ CODE_008A8F:
   STY.b $04                             ; $008A9D
   LDA.w #$0000                          ; $008A9F
   LDY.b #$7F                            ; $008AA2
-  JSL CODE_0086B3                       ; $008AA4
+  JSL DMA_ROMToWRAM                     ; $008AA4
   LDA.w #$8000                          ; $008AA8
   STA.b $00                             ; $008AAB
   LDA.w #$8000                          ; $008AAD
@@ -1285,14 +1292,14 @@ CODE_008A8F:
   STY.b $04                             ; $008AB4
   LDA.w #$0400                          ; $008AB6
   LDY.b #$7F                            ; $008AB9
-  JSL CODE_0086B3                       ; $008ABB
+  JSL DMA_ROMToWRAM                     ; $008ABB
   SEP.b #$20                            ; $008ABF
   STZ.b $00                             ; $008AC1
   LDA.b #$00                            ; $008AC3
   STA.b $01                             ; $008AC5
   LDA.b #$7F                            ; $008AC7
   STA.b $02                             ; $008AC9
-  JMP CODE_008BFF                       ; $008ACB
+  JMP UploadToSPC700                    ; $008ACB
 
 CODE_008ACE:
   SEI                                   ; $008ACE
@@ -1308,7 +1315,7 @@ CODE_008ACE:
   STA.b $01                             ; $008AE7
   LDA.b #$0B                            ; $008AE9
   STA.b $02                             ; $008AEB
-  JSR CODE_008BFF                       ; $008AED
+  JSR UploadToSPC700                    ; $008AED
   LDA.b #$81                            ; $008AF0
   STA.w $4200                           ; $008AF2
   INC.b $E1                             ; $008AF5
@@ -1331,7 +1338,7 @@ CODE_008AFC:
   STA.b $01                             ; $008B18
   LDA.b #$0B                            ; $008B1A
   STA.b $02                             ; $008B1C
-  JSR CODE_008BFF                       ; $008B1E
+  JSR UploadToSPC700                    ; $008B1E
   LDA.b #$81                            ; $008B21
   STA.w $4200                           ; $008B23
   RTS                                   ; $008B26
@@ -1351,7 +1358,7 @@ CODE_008B27:
   STA.b $01                             ; $008B42
   LDA.b #$3B                            ; $008B44
   STA.b $02                             ; $008B46
-  JSR CODE_008BFF                       ; $008B48
+  JSR UploadToSPC700                    ; $008B48
   LDA.b #$81                            ; $008B4B
   STA.w $4200                           ; $008B4D
   INC.b $E1                             ; $008B50
@@ -1365,7 +1372,7 @@ CODE_008B57:
   STA.b $01                             ; $008B5D
   LDA.b #$1F                            ; $008B5F
   STA.b $02                             ; $008B61
-  JSR CODE_008BFF                       ; $008B63
+  JSR UploadToSPC700                    ; $008B63
   RTS                                   ; $008B66
 CODE_008B67:
   LDA.b #$00                            ; $008B67
@@ -1374,7 +1381,7 @@ CODE_008B67:
   STA.b $01                             ; $008B6D
   LDA.b #$1F                            ; $008B6F
   STA.b $02                             ; $008B71
-  JSR CODE_008BFF                       ; $008B73
+  JSR UploadToSPC700                    ; $008B73
   RTS                                   ; $008B76
 CODE_008B77:
   LDA.b #$00                            ; $008B77
@@ -1383,7 +1390,7 @@ CODE_008B77:
   STA.b $01                             ; $008B7D
   LDA.b #$0C                            ; $008B7F
   STA.b $02                             ; $008B81
-  JSR CODE_008BFF                       ; $008B83
+  JSR UploadToSPC700                    ; $008B83
   RTS                                   ; $008B86
 
 CODE_008B87:
@@ -1394,7 +1401,7 @@ CODE_008B87:
   STA.b $01                             ; $008B90
   LDA.b #$4E                            ; $008B92
   STA.b $02                             ; $008B94
-  JSR CODE_008BFF                       ; $008B96
+  JSR UploadToSPC700                    ; $008B96
   RTS                                   ; $008B99
 
 CODE_008B9A:
@@ -1409,7 +1416,7 @@ CODE_008B9A:
   STA.b $01                             ; $008BAC
   LDA.b #$0C                            ; $008BAE
   STA.b $02                             ; $008BB0
-  JSR CODE_008BFF                       ; $008BB2
+  JSR UploadToSPC700                    ; $008BB2
   RTL                                   ; $008BB5
 
 CODE_008BB6:
@@ -1427,7 +1434,7 @@ CODE_008BB6:
   STY.b $04                             ; $008BD0
   LDA.w #$0000                          ; $008BD2
   LDY.b #$7F                            ; $008BD5
-  JSL CODE_0086B3                       ; $008BD7
+  JSL DMA_ROMToWRAM                     ; $008BD7
   SEP.b #$20                            ; $008BDB
   LDA.b #$00                            ; $008BDD
   STZ.b $00                             ; $008BDF
@@ -1435,7 +1442,7 @@ CODE_008BB6:
   STA.b $01                             ; $008BE3
   LDA.b #$7F                            ; $008BE5
   STA.b $02                             ; $008BE7
-  JSR CODE_008BFF                       ; $008BE9
+  JSR UploadToSPC700                    ; $008BE9
   REP.b #$20                            ; $008BEC
   LDA.w #$C000                          ; $008BEE
   STA.b $00                             ; $008BF1
@@ -1445,8 +1452,8 @@ CODE_008BB6:
   SEP.b #$20                            ; $008BFC
   RTL                                   ; $008BFE
 
-CODE_008BFF:
-  PHP                                   ; $008BFF
+UploadToSPC700:
+  PHP                                   ; $008BFF  IPL protocol: [len][dest][data]... len=0 ends
   REP.b #$30                            ; $008C00
   LDY.w #$0000                          ; $008C02
   LDA.w #$BBAA                          ; $008C05
@@ -1666,10 +1673,13 @@ CODE_008D90:
   INX                                   ; $008D91
   RTS                                   ; $008D92
 DATA_008D93:
+; data, 8 bytes (extent guessed); from read at $008D53
   incbin "!baserom":$000D93..$000D9B    ; $008D93-$008D9A (8 bytes)
 DATA_008D9B:
+; data, 8 bytes (extent guessed); from read at $008CCE
   incbin "!baserom":$000D9B..$000DA3    ; $008D9B-$008DA2 (8 bytes)
 DATA_008DA3:
+; data, 288 bytes (extent guessed); from read at $008D5B
   incbin "!baserom":$000DA3..$000EC3    ; $008DA3-$008EC2 (288 bytes)
 
 CODE_008EC3:
@@ -2183,7 +2193,7 @@ RegionLockoutScreen:
   LDA.w #$0800                          ; $009394
   STA.b $00                             ; $009397
   LDY.b #$00                            ; $009399
-  JSL CODE_0086D6                       ; $00939B
+  JSL DMA_FillMemory                    ; $00939B
   LDA.w #$4300                          ; $00939F
   TCD                                   ; $0093A2
   LDY.b #$80                            ; $0093A3
@@ -2334,7 +2344,7 @@ CopierWarningScreen:
   LDA.w #$0800                          ; $00965F
   STA.b $00                             ; $009662
   LDY.b #$00                            ; $009664
-  JSL CODE_0086D6                       ; $009666
+  JSL DMA_FillMemory                    ; $009666
   LDA.w #$4300                          ; $00966A
   TCD                                   ; $00966D
   LDY.b #$80                            ; $00966E
@@ -2393,8 +2403,10 @@ CODE_0096C3:
   BNE CODE_0096C3                       ; $0096F1
   JMP CODE_009416                       ; $0096F3
 DATA_0096F6:
+; data, 129 bytes (extent guessed); from read at $04876D
   incbin "!baserom":$0016F6..$001777    ; $0096F6-$009776 (129 bytes)
 DATA_009777:
+; data, 514 bytes (extent guessed); from read at $048740
   incbin "!baserom":$001777..$001979    ; $009777-$009978 (514 bytes)
 DATA_009979:
   dw CODE_009A31                        ; $009979
@@ -2459,7 +2471,7 @@ CODE_0099B9:
   STY.b $04                             ; $0099EF
   LDA.w #$9200                          ; $0099F1
   LDY.b #$7F                            ; $0099F4
-  JSL CODE_0086B3                       ; $0099F6
+  JSL DMA_ROMToWRAM                     ; $0099F6
   LDA.w #$0000                          ; $0099FA
   STA.l $7F9200                         ; $0099FD
   SEP.b #$20                            ; $009A01
@@ -2498,7 +2510,7 @@ CODE_009A31:
   STY.b $04                             ; $009A47
   LDA.w #$9200                          ; $009A49
   LDY.b #$7F                            ; $009A4C
-  JSL CODE_0086B3                       ; $009A4E
+  JSL DMA_ROMToWRAM                     ; $009A4E
   LDA.w #$0000                          ; $009A52
   STA.l $7F9000                         ; $009A55
   STA.l $7F9200                         ; $009A59
@@ -2564,7 +2576,7 @@ CODE_009AAC:
   STY.b $04                             ; $009AD3
   LDA.w #$9200                          ; $009AD5
   LDY.b #$7F                            ; $009AD8
-  JSL CODE_0086B3                       ; $009ADA
+  JSL DMA_ROMToWRAM                     ; $009ADA
   LDA.w #$0000                          ; $009ADE
   STA.l $7F9200                         ; $009AE1
   LDY.b #$80                            ; $009AE5
@@ -2635,7 +2647,7 @@ CODE_009B62:
   STY.b $04                             ; $009B7B
   LDA.w #$9200                          ; $009B7D
   LDY.b #$7F                            ; $009B80
-  JSL CODE_0086B3                       ; $009B82
+  JSL DMA_ROMToWRAM                     ; $009B82
   LDA.w #$0000                          ; $009B86
   STA.l $7F9200                         ; $009B89
   SEP.b #$20                            ; $009B8D
@@ -2676,7 +2688,7 @@ CODE_009BBC:
   STY.b $04                             ; $009BD8
   LDA.w #$9200                          ; $009BDA
   LDY.b #$7F                            ; $009BDD
-  JSL CODE_0086B3                       ; $009BDF
+  JSL DMA_ROMToWRAM                     ; $009BDF
   LDA.w #$0000                          ; $009BE3
   STA.l $7F9200                         ; $009BE6
   SEP.b #$20                            ; $009BEA
@@ -2707,7 +2719,7 @@ CODE_009C0C:
   STY.b $04                             ; $009C21
   LDA.w #$9200                          ; $009C23
   LDY.b #$7F                            ; $009C26
-  JSL CODE_0086B3                       ; $009C28
+  JSL DMA_ROMToWRAM                     ; $009C28
   LDA.w #$0000                          ; $009C2C
   STA.l $7F9200                         ; $009C2F
   LDA.w #$0004                          ; $009C33
@@ -2740,7 +2752,7 @@ CODE_009C52:
   STY.b $04                             ; $009C71
   LDA.w #$9200                          ; $009C73
   LDY.b #$7F                            ; $009C76
-  JSL CODE_0086B3                       ; $009C78
+  JSL DMA_ROMToWRAM                     ; $009C78
   LDA.w #$0000                          ; $009C7C
   STA.l $7F9200                         ; $009C7F
   LDA.w #$003E                          ; $009C83
@@ -2768,7 +2780,7 @@ CODE_009CA2:
   STY.b $04                             ; $009CB4
   LDA.w #$9200                          ; $009CB6
   LDY.b #$7F                            ; $009CB9
-  JSL CODE_0086B3                       ; $009CBB
+  JSL DMA_ROMToWRAM                     ; $009CBB
   LDA.w #$0000                          ; $009CBF
   STA.l $7F9200                         ; $009CC2
   LDA.w #$0002                          ; $009CC6
@@ -2820,7 +2832,7 @@ CODE_009D0A:
   STY.b $04                             ; $009D22
   LDA.w #$9200                          ; $009D24
   LDY.b #$7F                            ; $009D27
-  JSL CODE_0086B3                       ; $009D29
+  JSL DMA_ROMToWRAM                     ; $009D29
   LDA.w #$0000                          ; $009D2D
   STA.l $7F9200                         ; $009D30
   LDA.w #$003F                          ; $009D34
@@ -2879,6 +2891,7 @@ CODE_009D98:
 CODE_009DA5:
   RTS                                   ; $009DA5
 DATA_009DA6:
+; data, 70 bytes (extent guessed); from read at $009DF5
   incbin "!baserom":$001DA6..$001DEC    ; $009DA6-$009DEB (70 bytes)
 CODE_009DEC:
   LDA.b $FD                             ; $009DEC
@@ -4212,20 +4225,28 @@ CODE_00A8D7:
 CODE_00A969:
   RTS                                   ; $00A969
 DATA_00A96A:
+; data, 8 bytes (extent guessed); from read at $00A8F0
   incbin "!baserom":$00296A..$002972    ; $00A96A-$00A971 (8 bytes)
 DATA_00A972:
+; data, 8 bytes (extent guessed); from read at $00A8F7
   incbin "!baserom":$002972..$00297A    ; $00A972-$00A979 (8 bytes)
 DATA_00A97A:
+; data, 8 bytes (extent guessed); from read at $00A90A
   incbin "!baserom":$00297A..$002982    ; $00A97A-$00A981 (8 bytes)
 DATA_00A982:
+; data, 8 bytes (extent guessed); from read at $00A911
   incbin "!baserom":$002982..$00298A    ; $00A982-$00A989 (8 bytes)
 DATA_00A98A:
+; data, 8 bytes (extent guessed); from read at $00A918
   incbin "!baserom":$00298A..$002992    ; $00A98A-$00A991 (8 bytes)
 DATA_00A992:
+; data, 8 bytes (extent guessed); from read at $00A92B
   incbin "!baserom":$002992..$00299A    ; $00A992-$00A999 (8 bytes)
 DATA_00A99A:
+; data, 8 bytes (extent guessed); from read at $00A932
   incbin "!baserom":$00299A..$0029A2    ; $00A99A-$00A9A1 (8 bytes)
 DATA_00A9A2:
+; data, 12 bytes (extent guessed); from read at $00A939
   incbin "!baserom":$0029A2..$0029AE    ; $00A9A2-$00A9AD (12 bytes)
 CODE_00A9AE:
   LDA.w $0220                           ; $00A9AE
@@ -5742,6 +5763,7 @@ CODE_00B6CD:
   RTL                                   ; $00B6E5
   incbin "!baserom":$0036E6..$00371C    ; $00B6E6-$00B71B (54 bytes)
 DATA_00B71C:
+; data, 11 bytes (extent guessed); from read at $00B6C4
   incbin "!baserom":$00371C..$003727    ; $00B71C-$00B726 (11 bytes)
 
 CODE_00B727:
@@ -5863,8 +5885,10 @@ CODE_00B7E6:
 CODE_00B80C:
   RTS                                   ; $00B80C
 DATA_00B80D:
+; data, 8 bytes (extent guessed); from read at $00B7D3
   incbin "!baserom":$00380D..$003815    ; $00B80D-$00B814 (8 bytes)
 DATA_00B815:
+; data, 22 bytes (extent guessed); from read at $00B7F0
   incbin "!baserom":$003815..$00382B    ; $00B815-$00B82A (22 bytes)
 
 CODE_00B82B:
@@ -5882,6 +5906,7 @@ CODE_00B82B:
   INC.w $0202                           ; $00B844
   RTS                                   ; $00B847
 DATA_00B848:
+; data, 4 bytes (extent guessed); from read at $00B835
   incbin "!baserom":$003848..$00384C    ; $00B848-$00B84B (4 bytes)
 
 CODE_00B84C:
@@ -5910,8 +5935,10 @@ CODE_00B84C:
 CODE_00B881:
   RTS                                   ; $00B881
 DATA_00B882:
+; data, 4 bytes (extent guessed); from read at $00B856
   incbin "!baserom":$003882..$003886    ; $00B882-$00B885 (4 bytes)
 DATA_00B886:
+; data, 8 bytes (extent guessed); from read at $00B86B
   incbin "!baserom":$003886..$00388E    ; $00B886-$00B88D (8 bytes)
 
 CODE_00B88E:
@@ -5948,8 +5975,10 @@ CODE_00B8AB:
 CODE_00B8CE:
   RTS                                   ; $00B8CE
 DATA_00B8CF:
+; data, 4 bytes (extent guessed); from read at $00B898
   incbin "!baserom":$0038CF..$0038D3    ; $00B8CF-$00B8D2 (4 bytes)
 DATA_00B8D3:
+; data, 55 bytes (extent guessed); from read at $00B8B2
   incbin "!baserom":$0038D3..$00390A    ; $00B8D3-$00B909 (55 bytes)
 
 CODE_00B90A:
@@ -5967,6 +5996,7 @@ CODE_00B90A:
   INC.w $020A                           ; $00B923
   RTS                                   ; $00B926
 DATA_00B927:
+; data, 8 bytes (extent guessed); from read at $00B914
   incbin "!baserom":$003927..$00392F    ; $00B927-$00B92E (8 bytes)
 
 CODE_00B92F:
@@ -6030,12 +6060,16 @@ CODE_00B99B:
   SEP.b #$30                            ; $00B9AB
   RTS                                   ; $00B9AD
 DATA_00B9AE:
+; data, 20 bytes (extent guessed); from read at $00B939
   incbin "!baserom":$0039AE..$0039C2    ; $00B9AE-$00B9C1 (20 bytes)
 DATA_00B9C2:
+; data, 20 bytes (extent guessed); from read at $00B946
   incbin "!baserom":$0039C2..$0039D6    ; $00B9C2-$00B9D5 (20 bytes)
 DATA_00B9D6:
+; data, 8 bytes (extent guessed); from read at $00B981
   incbin "!baserom":$0039D6..$0039DE    ; $00B9D6-$00B9DD (8 bytes)
 DATA_00B9DE:
+; data, 8 bytes (extent guessed); from read at $00B988
   incbin "!baserom":$0039DE..$0039E6    ; $00B9DE-$00B9E5 (8 bytes)
 
 CODE_00B9E6:
@@ -6058,6 +6092,7 @@ CODE_00B9E6:
 CODE_00BA0C:
   RTS                                   ; $00BA0C
 DATA_00BA0D:
+; data, 16 bytes (extent guessed); from read at $00B9F0
   incbin "!baserom":$003A0D..$003A1D    ; $00BA0D-$00BA1C (16 bytes)
 
 CODE_00BA1D:
@@ -6098,10 +6133,13 @@ CODE_00BA3A:
 CODE_00BA69:
   RTS                                   ; $00BA69
 DATA_00BA6A:
+; data, 4 bytes (extent guessed); from read at $00BA27
   incbin "!baserom":$003A6A..$003A6E    ; $00BA6A-$00BA6D (4 bytes)
 DATA_00BA6E:
+; data, 10 bytes (extent guessed); from read at $00BA44
   incbin "!baserom":$003A6E..$003A78    ; $00BA6E-$00BA77 (10 bytes)
 DATA_00BA78:
+; data, 10 bytes (extent guessed); from read at $00BA51
   incbin "!baserom":$003A78..$003A82    ; $00BA78-$00BA81 (10 bytes)
 
 CODE_00BA82:
@@ -6229,8 +6267,10 @@ CODE_00BF7B:
 CODE_00BF7D:
   RTS                                   ; $00BF7D
 DATA_00BF7E:
+; data, 30 bytes (extent guessed); from read at $00BF0D
   incbin "!baserom":$003F7E..$003F9C    ; $00BF7E-$00BF9B (30 bytes)
 DATA_00BF9C:
+; data, 100 bytes (extent guessed); from read at $00BF43
   incbin "!baserom":$003F9C..$004000    ; $00BF9C-$00BFFF (100 bytes)
 
 CODE_00C000:
@@ -6299,8 +6339,10 @@ CODE_00C073:
   JSR CODE_00C0C3                       ; $00C07F
   RTL                                   ; $00C082
 DATA_00C083:
+; data, 32 bytes (extent guessed); from read at $00C06F
   incbin "!baserom":$004083..$0040A3    ; $00C083-$00C0A2 (32 bytes)
 DATA_00C0A3:
+; data, 32 bytes (extent guessed); from read at $00C069
   incbin "!baserom":$0040A3..$0040C3    ; $00C0A3-$00C0C2 (32 bytes)
 
 CODE_00C0C3:
@@ -6358,8 +6400,10 @@ CODE_00C11E:
   PLB                                   ; $00C124
   RTS                                   ; $00C125
 DATA_00C126:
+; data, 8 bytes (extent guessed); from read at $00C10A
   incbin "!baserom":$004126..$00412E    ; $00C126-$00C12D (8 bytes)
 DATA_00C12E:
+; data, 684 bytes (extent guessed); from read at $00C111
   incbin "!baserom":$00412E..$0043DA    ; $00C12E-$00C3D9 (684 bytes)
 
 CODE_00C3DA:
@@ -6413,8 +6457,10 @@ CODE_00C43D:
   PLX                                   ; $00C43D
   RTL                                   ; $00C43E
 DATA_00C43F:
+; data, 16 bytes (extent guessed); from read at $00C402
   incbin "!baserom":$00443F..$00444F    ; $00C43F-$00C44E (16 bytes)
 DATA_00C44F:
+; data, 16 bytes (extent guessed); from read at $00C414
   incbin "!baserom":$00444F..$00445F    ; $00C44F-$00C45E (16 bytes)
 
 CODE_00C45F:
@@ -6461,6 +6507,7 @@ CODE_00C4B0:
   DEC.w $021A                           ; $00C4B0
   RTL                                   ; $00C4B3
 DATA_00C4B4:
+; data, 7 bytes (extent guessed); from read at $00C476
   incbin "!baserom":$0044B4..$0044BB    ; $00C4B4-$00C4BA (7 bytes)
 
 CODE_00C4BB:
@@ -6532,6 +6579,7 @@ CODE_00C54C:
   PLX                                   ; $00C54C
   RTL                                   ; $00C54D
 DATA_00C54E:
+; data, 7 bytes (extent guessed); from read at $00C4E1
   incbin "!baserom":$00454E..$004555    ; $00C54E-$00C554 (7 bytes)
 
 CODE_00C555:
@@ -6561,10 +6609,13 @@ CODE_00C555:
 CODE_00C586:
   RTL                                   ; $00C586
 DATA_00C587:
+; data, 20 bytes (extent guessed); from read at $00C565
   incbin "!baserom":$004587..$00459B    ; $00C587-$00C59A (20 bytes)
 DATA_00C59B:
+; data, 20 bytes (extent guessed); from read at $00C579
   incbin "!baserom":$00459B..$0045AF    ; $00C59B-$00C5AE (20 bytes)
 DATA_00C5AF:
+; data, 126 bytes (extent guessed); from read at $00C573
   incbin "!baserom":$0045AF..$00462D    ; $00C5AF-$00C62C (126 bytes)
 
 CODE_00C62D:
@@ -7113,26 +7164,37 @@ CODE_00CA21:
 CODE_00CA54:
   RTS                                   ; $00CA54
 DATA_00CA55:
+; data, 4 bytes (extent guessed); from read at $00C79D
   incbin "!baserom":$004A55..$004A59    ; $00CA55-$00CA58 (4 bytes)
 DATA_00CA59:
+; data, 4 bytes (extent guessed); from read at $00C779
   incbin "!baserom":$004A59..$004A5D    ; $00CA59-$00CA5C (4 bytes)
 DATA_00CA5D:
+; data, 9 bytes (extent guessed); from read at $00C6A1
   incbin "!baserom":$004A5D..$004A66    ; $00CA5D-$00CA65 (9 bytes)
 DATA_00CA66:
+; data, 16 bytes (extent guessed); from read at $00C7D6
   incbin "!baserom":$004A66..$004A76    ; $00CA66-$00CA75 (16 bytes)
 DATA_00CA76:
+; data, 10 bytes (extent guessed); from read at $00C903
   incbin "!baserom":$004A76..$004A80    ; $00CA76-$00CA7F (10 bytes)
 DATA_00CA80:
+; data, 32 bytes (extent guessed); from read at $00C6CF
   incbin "!baserom":$004A80..$004AA0    ; $00CA80-$00CA9F (32 bytes)
 DATA_00CAA0:
+; data, 20 bytes (extent guessed); from read at $00C931
   incbin "!baserom":$004AA0..$004AB4    ; $00CAA0-$00CAB3 (20 bytes)
 DATA_00CAB4:
+; data, 18 bytes (extent guessed); from read at $00C6CA
   incbin "!baserom":$004AB4..$004AC6    ; $00CAB4-$00CAC5 (18 bytes)
 DATA_00CAC6:
+; data, 32 bytes (extent guessed); from read at $00C801
   incbin "!baserom":$004AC6..$004AE6    ; $00CAC6-$00CAE5 (32 bytes)
 DATA_00CAE6:
+; data, 20 bytes (extent guessed); from read at $00C92C
   incbin "!baserom":$004AE6..$004AFA    ; $00CAE6-$00CAF9 (20 bytes)
 DATA_00CAFA:
+; data, 2512 bytes (extent guessed); from read at $00C6D5
   incbin "!baserom":$004AFA..$0054CA    ; $00CAFA-$00D4C9 (2512 bytes)
 
 CODE_00D4CA:
@@ -7200,6 +7262,7 @@ CODE_00D52E:
   SEP.b #$20                            ; $00D557
   RTL                                   ; $00D559
 DATA_00D55A:
+; data, 32 bytes (extent guessed); from read at $00D523
   incbin "!baserom":$00555A..$00557A    ; $00D55A-$00D579 (32 bytes)
 
 CODE_00D57A:
