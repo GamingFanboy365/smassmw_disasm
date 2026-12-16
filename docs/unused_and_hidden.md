@@ -150,6 +150,22 @@ The addresses and bytes are the same in USA and EUR (`config/*/41_smb3_unused_le
   (header plus `$FF`) layout that nothing points to either.
 * Still to do: load each in an emulator by pointing a level-table entry at it.
 
+## Unreferenced level data (Super Mario Bros. / Lost Levels)
+
+Both games pick an area from split low/high pointer tables in a fixed bank: SMB1 at
+`$04:C14C`/`$04:C16E` (enemies) and `$04:C194`/`$04:C1B6` (objects), 34 areas; Lost Levels
+at `$0E:C4F0`/`$0E:C537` and `$0E:C582`/`$0E:C5C9`, 71 areas. All of them parse. Area
+objects are a 2-byte header, then 2-byte objects (3 bytes when the first byte's low nibble
+is `$F`), then `$FD`. Enemy lists are 2-byte records (3 bytes when the low nibble is `$E`),
+then `$FF`.
+
+The only gap in either area bank that holds a stream is at `$0E:E4EC` (116 bytes, same in
+USA and EUR). It parses as a complete Lost Levels area and fills the space between the area
+at `$0E:E4DB` and the next block exactly. No table entry points to it and no 16-bit
+immediate in traced code names it.
+
+**Status: candidate.** Still to do: load it in an emulator.
+
 ## Oddities
 
 ### SMB2 animation DMA reads past the end of bank `$1A`

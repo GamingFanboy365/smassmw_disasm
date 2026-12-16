@@ -68,6 +68,7 @@ class Config:
     datacalls: dict = field(default_factory=dict)  # addr -> (src dp, len dp|("n",N)|None, kind)
     dataptrs: dict = field(default_factory=dict)   # addr -> dict (see dataptrs directive)
     smb3levels: list = field(default_factory=list)  # dicts, see tools/disasm/smb3.py
+    smb1levels: list = field(default_factory=list)  # dicts, see tools/disasm/smb1.py
     flags: dict = field(default_factory=dict)      # addr -> (m, x)
     comments: dict = field(default_factory=dict)   # addr -> [lines]
     unused: list = field(default_factory=list)     # (addr, len, text)
@@ -204,6 +205,14 @@ def _directive(cfg, d, toks, trailing, raw):
             "fhandlers": parse_addr(kv["fhandlers"]), "engine": parse_addr(kv["engine"]),
             "layout_banks": {int(b, 16) for b in kv["layout_banks"].split(",")},
             "enemy_banks": {int(b, 16) for b in kv["enemy_banks"].split(",")},
+        })
+    elif d == "smb1levels":
+        # smb1levels AREA_LO area_hi=.. enemy_lo=.. enemy_hi=.. count=N bank=BB NAME
+        cfg.smb1levels.append({
+            "area_lo": addr, "area_hi": parse_addr(kv["area_hi"]),
+            "enemy_lo": parse_addr(kv["enemy_lo"]), "enemy_hi": parse_addr(kv["enemy_hi"]),
+            "count": parse_int(kv["count"]), "bank": int(kv["bank"].replace("$", ""), 16),
+            "name": rest[1] if len(rest) > 1 else "SMB1",
         })
     elif d == "smb3special":
         # smb3special LAYOUTS COUNT ts=N|tstab=ADDR [enemies=ADDR estride=2|3]

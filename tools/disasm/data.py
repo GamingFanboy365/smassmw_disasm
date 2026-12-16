@@ -427,6 +427,11 @@ class DataFinder:
             from .smb3 import SMB3Levels
             for spec in cfg.smb3levels:
                 SMB3Levels(self, spec).run()
+        # 1e. Super Mario Bros. / Lost Levels area tables
+        if cfg is not None and cfg.smb1levels:
+            from . import smb1
+            for spec in cfg.smb1levels:
+                smb1.run(self, spec)
         # 2. datacall routines
         dc = {snes_to_pc(a, self.n): v for a, v in cfg.datacalls.items()}
         for cpc, arglist in t.callargs.items():

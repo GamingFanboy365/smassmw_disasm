@@ -2336,8 +2336,20 @@ DATA_0EBB71:
 ; data, 2 bytes (extent guessed); from read at $0E8650
   incbin "!baserom":$073B71..$073B73    ; $0EBB71-$0EBB72 (2 bytes)
 DATA_0EBB73:
-; data, 2009 bytes (extent guessed); from read at $0E8657
-  incbin "!baserom":$073B73..$07434C    ; $0EBB73-$0EC34B (2009 bytes)
+; data, 1933 bytes (extent guessed); from read at $0E8657
+  incbin "!baserom":$073B73..$074300    ; $0EBB73-$0EC2FF (1933 bytes)
+SPRLIST_0EC300:
+; sprites, 1 bytes (exact); from LostLevels area table entry 23
+  incbin "!baserom":$074300..$074301    ; $0EC300-$0EC300 (1 bytes)
+LEVEL_0EC301:
+; level, 21 bytes (exact); from LostLevels area table entry 41
+  incbin "!baserom":$074301..$074316    ; $0EC301-$0EC315 (21 bytes)
+LEVEL_0EC316:
+; level, 10 bytes (exact); from LostLevels area table entry 23
+  incbin "!baserom":$074316..$074320    ; $0EC316-$0EC31F (10 bytes)
+LEVEL_0EC320:
+; level, 44 bytes (exact); from LostLevels area table entry 34
+  incbin "!baserom":$074320..$07434C    ; $0EC320-$0EC34B (44 bytes)
 
 CODE_0EC34C:
   PHB                                   ; $0EC34C
@@ -2412,7 +2424,7 @@ CODE_0EC3BA:
   LDA.b #$1B                            ; $0EC3BA
   RTS                                   ; $0EC3BC
 
-CODE_0EC3BD:
+LL_LoadAreaPointers:
   PHB                                   ; $0EC3BD
   PHK                                   ; $0EC3BE
   PLB                                   ; $0EC3BF
@@ -2442,9 +2454,9 @@ CODE_0EC3E0:
   CLC                                   ; $0EC3EE
   ADC.w $074F                           ; $0EC3EF
   TAY                                   ; $0EC3F2
-  LDA.w DATA_0EC4F0,y                   ; $0EC3F3
+  LDA.w PTRS_0EC4F0,y                   ; $0EC3F3
   STA.b $FD                             ; $0EC3F6
-  LDA.w DATA_0EC537,y                   ; $0EC3F8
+  LDA.w PTRS_0EC537,y                   ; $0EC3F8
   STA.b $FE                             ; $0EC3FB
   LDA.b #$0E                            ; $0EC3FD
   STA.b $FF                             ; $0EC3FF
@@ -2454,9 +2466,9 @@ CODE_0EC3E0:
   ADC.w $074F                           ; $0EC407
   TAY                                   ; $0EC40A
   STA.b $DB                             ; $0EC40B
-  LDA.w DATA_0EC582,y                   ; $0EC40D
+  LDA.w PTRS_0EC582,y                   ; $0EC40D
   STA.b $FA                             ; $0EC410
-  LDA.w DATA_0EC5C9,y                   ; $0EC412
+  LDA.w PTRS_0EC5C9,y                   ; $0EC412
   STA.b $FB                             ; $0EC415
   LDA.b #$0E                            ; $0EC417
   STA.b $FC                             ; $0EC419
@@ -2550,18 +2562,424 @@ DATA_0EC4E0:
 DATA_0EC4EC:
 ; data, 4 bytes (extent guessed); from read at $0EC3EB
   incbin "!baserom":$0744EC..$0744F0    ; $0EC4EC-$0EC4EF (4 bytes)
-DATA_0EC4F0:
-; data, 71 bytes (extent guessed); from read at $0EC3F3
+PTRS_0EC4F0:
+; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC3F3
   incbin "!baserom":$0744F0..$074537    ; $0EC4F0-$0EC536 (71 bytes)
-DATA_0EC537:
-; data, 71 bytes (extent guessed); from read at $0EC3F8
+PTRS_0EC537:
+; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC3F8
   incbin "!baserom":$074537..$07457E    ; $0EC537-$0EC57D (71 bytes)
 DATA_0EC57E:
 ; data, 4 bytes (extent guessed); from read at $0EC403
   incbin "!baserom":$07457E..$074582    ; $0EC57E-$0EC581 (4 bytes)
-DATA_0EC582:
-; data, 71 bytes (extent guessed); from read at $0EC40D
+PTRS_0EC582:
+; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC40D
   incbin "!baserom":$074582..$0745C9    ; $0EC582-$0EC5C8 (71 bytes)
-DATA_0EC5C9:
-; data, 14903 bytes (extent guessed); from read at $0EC412
-  incbin "!baserom":$0745C9..$078000    ; $0EC5C9-$0EFFFF (14903 bytes)
+PTRS_0EC5C9:
+; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC412
+  incbin "!baserom":$0745C9..$074610    ; $0EC5C9-$0EC60F (71 bytes)
+  incbin "!baserom":$074610..$074624    ; $0EC610-$0EC623 (20 bytes)
+SPRLIST_0EC624:
+; sprites, 31 bytes (exact); from LostLevels area table entry 0
+  incbin "!baserom":$074624..$074643    ; $0EC624-$0EC642 (31 bytes)
+SPRLIST_0EC643:
+; sprites, 39 bytes (exact); from LostLevels area table entry 1
+  incbin "!baserom":$074643..$07466A    ; $0EC643-$0EC669 (39 bytes)
+SPRLIST_0EC66A:
+; sprites, 19 bytes (exact); from LostLevels area table entry 2
+  incbin "!baserom":$07466A..$07467D    ; $0EC66A-$0EC67C (19 bytes)
+SPRLIST_0EC67D:
+; sprites, 53 bytes (exact); from LostLevels area table entry 3
+  incbin "!baserom":$07467D..$0746B2    ; $0EC67D-$0EC6B1 (53 bytes)
+SPRLIST_0EC6B2:
+; sprites, 38 bytes (exact); from LostLevels area table entry 14
+  incbin "!baserom":$0746B2..$0746D8    ; $0EC6B2-$0EC6D7 (38 bytes)
+SPRLIST_0EC6D8:
+; sprites, 35 bytes (exact); from LostLevels area table entry 15
+  incbin "!baserom":$0746D8..$0746FB    ; $0EC6D8-$0EC6FA (35 bytes)
+SPRLIST_0EC6FB:
+; sprites, 41 bytes (exact); from LostLevels area table entry 16
+  incbin "!baserom":$0746FB..$074724    ; $0EC6FB-$0EC723 (41 bytes)
+SPRLIST_0EC724:
+; sprites, 54 bytes (exact); from LostLevels area table entry 17
+  incbin "!baserom":$074724..$07475A    ; $0EC724-$0EC759 (54 bytes)
+SPRLIST_0EC75A:
+; sprites, 23 bytes (exact); from LostLevels area table entry 18
+  incbin "!baserom":$07475A..$074771    ; $0EC75A-$0EC770 (23 bytes)
+SPRLIST_0EC771:
+; sprites, 42 bytes (exact); from LostLevels area table entry 19
+  incbin "!baserom":$074771..$07479B    ; $0EC771-$0EC79A (42 bytes)
+SPRLIST_0EC79B:
+; sprites, 37 bytes (exact); from LostLevels area table entry 20
+  incbin "!baserom":$07479B..$0747C0    ; $0EC79B-$0EC7BF (37 bytes)
+SPRLIST_0EC7C0:
+; sprites, 23 bytes (exact); from LostLevels area table entry 21
+  incbin "!baserom":$0747C0..$0747D7    ; $0EC7C0-$0EC7D6 (23 bytes)
+SPRLIST_0EC7D7:
+; sprites, 34 bytes (exact); from LostLevels area table entry 22
+  incbin "!baserom":$0747D7..$0747F9    ; $0EC7D7-$0EC7F8 (34 bytes)
+SPRLIST_0EC7F9:
+; sprites, 35 bytes (exact); from LostLevels area table entry 24
+  incbin "!baserom":$0747F9..$07481C    ; $0EC7F9-$0EC81B (35 bytes)
+SPRLIST_0EC81C:
+; sprites, 12 bytes (exact); from LostLevels area table entry 33
+  incbin "!baserom":$07481C..$074828    ; $0EC81C-$0EC827 (12 bytes)
+SPRLIST_0EC828:
+; sprites, 38 bytes (exact); from LostLevels area table entry 55
+  incbin "!baserom":$074828..$07484E    ; $0EC828-$0EC84D (38 bytes)
+SPRLIST_0EC84E:
+; sprites, 10 bytes (exact); from LostLevels area table entry 56
+  incbin "!baserom":$07484E..$074858    ; $0EC84E-$0EC857 (10 bytes)
+SPRLIST_0EC858:
+; sprites, 26 bytes (exact); from LostLevels area table entry 57
+  incbin "!baserom":$074858..$074872    ; $0EC858-$0EC871 (26 bytes)
+SPRLIST_0EC872:
+; sprites, 38 bytes (exact); from LostLevels area table entry 62
+  incbin "!baserom":$074872..$074898    ; $0EC872-$0EC897 (38 bytes)
+SPRLIST_0EC898:
+; sprites, 16 bytes (exact); from LostLevels area table entry 64
+  incbin "!baserom":$074898..$0748A8    ; $0EC898-$0EC8A7 (16 bytes)
+LEVEL_0EC8A8:
+; level, 194 bytes (exact); from LostLevels area table entry 0
+  incbin "!baserom":$0748A8..$07496A    ; $0EC8A8-$0EC969 (194 bytes)
+LEVEL_0EC96A:
+; level, 294 bytes (exact); from LostLevels area table entry 1
+  incbin "!baserom":$07496A..$074A90    ; $0EC96A-$0ECA8F (294 bytes)
+LEVEL_0ECA90:
+; level, 258 bytes (exact); from LostLevels area table entry 2
+  incbin "!baserom":$074A90..$074B92    ; $0ECA90-$0ECB91 (258 bytes)
+LEVEL_0ECB92:
+; level, 242 bytes (exact); from LostLevels area table entry 3
+  incbin "!baserom":$074B92..$074C84    ; $0ECB92-$0ECC83 (242 bytes)
+LEVEL_0ECC84:
+; level, 99 bytes (exact); from LostLevels area table entry 14
+  incbin "!baserom":$074C84..$074CE7    ; $0ECC84-$0ECCE6 (99 bytes)
+LEVEL_0ECCE7:
+; level, 87 bytes (exact); from LostLevels area table entry 15
+  incbin "!baserom":$074CE7..$074D3E    ; $0ECCE7-$0ECD3D (87 bytes)
+LEVEL_0ECD3E:
+; level, 131 bytes (exact); from LostLevels area table entry 16
+  incbin "!baserom":$074D3E..$074DC1    ; $0ECD3E-$0ECDC0 (131 bytes)
+LEVEL_0ECDC1:
+; level, 128 bytes (exact); from LostLevels area table entry 17
+  incbin "!baserom":$074DC1..$074E41    ; $0ECDC1-$0ECE40 (128 bytes)
+LEVEL_0ECE41:
+; level, 98 bytes (exact); from LostLevels area table entry 18
+  incbin "!baserom":$074E41..$074EA3    ; $0ECE41-$0ECEA2 (98 bytes)
+LEVEL_0ECEA3:
+; level, 143 bytes (exact); from LostLevels area table entry 19
+  incbin "!baserom":$074EA3..$074F32    ; $0ECEA3-$0ECF31 (143 bytes)
+LEVEL_0ECF32:
+; level, 101 bytes (exact); from LostLevels area table entry 20
+  incbin "!baserom":$074F32..$074F97    ; $0ECF32-$0ECF96 (101 bytes)
+LEVEL_0ECF97:
+; level, 123 bytes (exact); from LostLevels area table entry 21
+  incbin "!baserom":$074F97..$075012    ; $0ECF97-$0ED011 (123 bytes)
+LEVEL_0ED012:
+; level, 99 bytes (exact); from LostLevels area table entry 22
+  incbin "!baserom":$075012..$075075    ; $0ED012-$0ED074 (99 bytes)
+LEVEL_0ED075:
+; level, 79 bytes (exact); from LostLevels area table entry 24
+  incbin "!baserom":$075075..$0750C4    ; $0ED075-$0ED0C3 (79 bytes)
+LEVEL_0ED0C4:
+; level, 25 bytes (exact); from LostLevels area table entry 33
+  incbin "!baserom":$0750C4..$0750DD    ; $0ED0C4-$0ED0DC (25 bytes)
+LEVEL_0ED0DD:
+; level, 197 bytes (exact); from LostLevels area table entry 55
+  incbin "!baserom":$0750DD..$0751A2    ; $0ED0DD-$0ED1A1 (197 bytes)
+LEVEL_0ED1A2:
+; level, 59 bytes (exact); from LostLevels area table entry 56
+  incbin "!baserom":$0751A2..$0751DD    ; $0ED1A2-$0ED1DC (59 bytes)
+LEVEL_0ED1DD:
+; level, 78 bytes (exact); from LostLevels area table entry 57
+  incbin "!baserom":$0751DD..$07522B    ; $0ED1DD-$0ED22A (78 bytes)
+LEVEL_0ED22B:
+; level, 191 bytes (exact); from LostLevels area table entry 62
+  incbin "!baserom":$07522B..$0752EA    ; $0ED22B-$0ED2E9 (191 bytes)
+LEVEL_0ED2EA:
+; level, 175 bytes (exact); from LostLevels area table entry 64
+  incbin "!baserom":$0752EA..$075399    ; $0ED2EA-$0ED398 (175 bytes)
+SPRLIST_0ED399:
+; sprites, 57 bytes (exact); from LostLevels area table entry 4
+  incbin "!baserom":$075399..$0753D2    ; $0ED399-$0ED3D1 (57 bytes)
+SPRLIST_0ED3D2:
+; sprites, 39 bytes (exact); from LostLevels area table entry 5
+  incbin "!baserom":$0753D2..$0753F9    ; $0ED3D2-$0ED3F8 (39 bytes)
+SPRLIST_0ED3F9:
+; sprites, 63 bytes (exact); from LostLevels area table entry 6
+  incbin "!baserom":$0753F9..$075438    ; $0ED3F9-$0ED437 (63 bytes)
+SPRLIST_0ED438:
+; sprites, 64 bytes (exact); from LostLevels area table entry 7
+  incbin "!baserom":$075438..$075478    ; $0ED438-$0ED477 (64 bytes)
+SPRLIST_0ED478:
+; sprites, 49 bytes (exact); from LostLevels area table entry 25
+  incbin "!baserom":$075478..$0754A9    ; $0ED478-$0ED4A8 (49 bytes)
+SPRLIST_0ED4A9:
+; sprites, 40 bytes (exact); from LostLevels area table entry 26
+  incbin "!baserom":$0754A9..$0754D1    ; $0ED4A9-$0ED4D0 (40 bytes)
+SPRLIST_0ED4D1:
+; sprites, 36 bytes (exact); from LostLevels area table entry 27
+  incbin "!baserom":$0754D1..$0754F5    ; $0ED4D1-$0ED4F4 (36 bytes)
+SPRLIST_0ED4F5:
+; sprites, 29 bytes (exact); from LostLevels area table entry 28
+  incbin "!baserom":$0754F5..$075512    ; $0ED4F5-$0ED511 (29 bytes)
+SPRLIST_0ED512:
+; sprites, 49 bytes (exact); from LostLevels area table entry 29
+  incbin "!baserom":$075512..$075543    ; $0ED512-$0ED542 (49 bytes)
+SPRLIST_0ED543:
+; sprites, 44 bytes (exact); from LostLevels area table entry 30
+  incbin "!baserom":$075543..$07556F    ; $0ED543-$0ED56E (44 bytes)
+SPRLIST_0ED56F:
+; sprites, 25 bytes (exact); from LostLevels area table entry 31
+  incbin "!baserom":$07556F..$075588    ; $0ED56F-$0ED587 (25 bytes)
+SPRLIST_0ED588:
+; sprites, 40 bytes (exact); from LostLevels area table entry 32
+  incbin "!baserom":$075588..$0755B0    ; $0ED588-$0ED5AF (40 bytes)
+SPRLIST_0ED5B0:
+; sprites, 35 bytes (exact); from LostLevels area table entry 35
+  incbin "!baserom":$0755B0..$0755D3    ; $0ED5B0-$0ED5D2 (35 bytes)
+SPRLIST_0ED5D3:
+; sprites, 39 bytes (exact); from LostLevels area table entry 36
+  incbin "!baserom":$0755D3..$0755FA    ; $0ED5D3-$0ED5F9 (39 bytes)
+SPRLIST_0ED5FA:
+; sprites, 1 bytes (exact); from LostLevels area table entry 37
+  incbin "!baserom":$0755FA..$0755FB    ; $0ED5FA-$0ED5FA (1 bytes)
+SPRLIST_0ED5FB:
+; sprites, 9 bytes (exact); from LostLevels area table entry 42
+  incbin "!baserom":$0755FB..$075604    ; $0ED5FB-$0ED603 (9 bytes)
+SPRLIST_0ED604:
+; sprites, 33 bytes (exact); from LostLevels area table entry 58
+  incbin "!baserom":$075604..$075625    ; $0ED604-$0ED624 (33 bytes)
+SPRLIST_0ED625:
+; sprites, 26 bytes (exact); from LostLevels area table entry 59
+  incbin "!baserom":$075625..$07563F    ; $0ED625-$0ED63E (26 bytes)
+SPRLIST_0ED63F:
+; sprites, 48 bytes (exact); from LostLevels area table entry 63
+  incbin "!baserom":$07563F..$07566F    ; $0ED63F-$0ED66E (48 bytes)
+SPRLIST_0ED66F:
+; sprites, 14 bytes (exact); from LostLevels area table entry 65
+  incbin "!baserom":$07566F..$07567D    ; $0ED66F-$0ED67C (14 bytes)
+SPRLIST_0ED67D:
+; sprites, 21 bytes (exact); from LostLevels area table entry 66
+  incbin "!baserom":$07567D..$075692    ; $0ED67D-$0ED691 (21 bytes)
+LEVEL_0ED692:
+; level, 353 bytes (exact); from LostLevels area table entry 4
+  incbin "!baserom":$075692..$0757F3    ; $0ED692-$0ED7F2 (353 bytes)
+LEVEL_0ED7F3:
+; level, 245 bytes (exact); from LostLevels area table entry 5
+  incbin "!baserom":$0757F3..$0758E8    ; $0ED7F3-$0ED8E7 (245 bytes)
+LEVEL_0ED8E8:
+; level, 423 bytes (exact); from LostLevels area table entry 6
+  incbin "!baserom":$0758E8..$075A8F    ; $0ED8E8-$0EDA8E (423 bytes)
+LEVEL_0EDA8F:
+; level, 375 bytes (exact); from LostLevels area table entry 7
+  incbin "!baserom":$075A8F..$075C06    ; $0EDA8F-$0EDC05 (375 bytes)
+LEVEL_0EDC06:
+; level, 233 bytes (exact); from LostLevels area table entry 25
+  incbin "!baserom":$075C06..$075CEF    ; $0EDC06-$0EDCEE (233 bytes)
+LEVEL_0EDCEF:
+; level, 100 bytes (exact); from LostLevels area table entry 26
+  incbin "!baserom":$075CEF..$075D53    ; $0EDCEF-$0EDD52 (100 bytes)
+LEVEL_0EDD53:
+; level, 136 bytes (exact); from LostLevels area table entry 27
+  incbin "!baserom":$075D53..$075DDB    ; $0EDD53-$0EDDDA (136 bytes)
+LEVEL_0EDDDB:
+; level, 112 bytes (exact); from LostLevels area table entry 28
+  incbin "!baserom":$075DDB..$075E4B    ; $0EDDDB-$0EDE4A (112 bytes)
+LEVEL_0EDE4B:
+; level, 138 bytes (exact); from LostLevels area table entry 29
+  incbin "!baserom":$075E4B..$075ED5    ; $0EDE4B-$0EDED4 (138 bytes)
+LEVEL_0EDED5:
+; level, 97 bytes (exact); from LostLevels area table entry 30
+  incbin "!baserom":$075ED5..$075F36    ; $0EDED5-$0EDF35 (97 bytes)
+LEVEL_0EDF36:
+; level, 125 bytes (exact); from LostLevels area table entry 31
+  incbin "!baserom":$075F36..$075FB3    ; $0EDF36-$0EDFB2 (125 bytes)
+LEVEL_0EDFB3:
+; level, 124 bytes (exact); from LostLevels area table entry 32
+  incbin "!baserom":$075FB3..$07602F    ; $0EDFB3-$0EE02E (124 bytes)
+LEVEL_0EE02F:
+; level, 114 bytes (exact); from LostLevels area table entry 35
+  incbin "!baserom":$07602F..$0760A1    ; $0EE02F-$0EE0A0 (114 bytes)
+LEVEL_0EE0A1:
+; level, 106 bytes (exact); from LostLevels area table entry 36
+  incbin "!baserom":$0760A1..$07610B    ; $0EE0A1-$0EE10A (106 bytes)
+LEVEL_0EE10B:
+; level, 1 bytes (exact); from LostLevels area table entry 37
+  incbin "!baserom":$07610B..$07610C    ; $0EE10B-$0EE10B (1 bytes)
+LEVEL_0EE10C:
+; level, 55 bytes (exact); from LostLevels area table entry 42
+  incbin "!baserom":$07610C..$076143    ; $0EE10C-$0EE142 (55 bytes)
+LEVEL_0EE143:
+; level, 214 bytes (exact); from LostLevels area table entry 58
+  incbin "!baserom":$076143..$076219    ; $0EE143-$0EE218 (214 bytes)
+LEVEL_0EE219:
+; level, 72 bytes (exact); from LostLevels area table entry 59
+  incbin "!baserom":$076219..$076261    ; $0EE219-$0EE260 (72 bytes)
+LEVEL_0EE261:
+; level, 209 bytes (exact); from LostLevels area table entry 63
+  incbin "!baserom":$076261..$076332    ; $0EE261-$0EE331 (209 bytes)
+LEVEL_0EE332:
+; level, 76 bytes (exact); from LostLevels area table entry 65
+  incbin "!baserom":$076332..$07637E    ; $0EE332-$0EE37D (76 bytes)
+LEVEL_0EE37E:
+; level, 81 bytes (exact); from LostLevels area table entry 66
+  incbin "!baserom":$07637E..$0763CF    ; $0EE37E-$0EE3CE (81 bytes)
+SPRLIST_0EE3CF:
+; sprites, 10 bytes (exact); from LostLevels area table entry 8
+  incbin "!baserom":$0763CF..$0763D9    ; $0EE3CF-$0EE3D8 (10 bytes)
+SPRLIST_0EE3D9:
+; sprites, 6 bytes (exact); from LostLevels area table entry 9
+  incbin "!baserom":$0763D9..$0763DF    ; $0EE3D9-$0EE3DE (6 bytes)
+SPRLIST_0EE3DF:
+; sprites, 4 bytes (exact); from LostLevels area table entry 38
+  incbin "!baserom":$0763DF..$0763E3    ; $0EE3DF-$0EE3E2 (4 bytes)
+SPRLIST_0EE3E3:
+; sprites, 33 bytes (exact); from LostLevels area table entry 39
+  incbin "!baserom":$0763E3..$076404    ; $0EE3E3-$0EE403 (33 bytes)
+SPRLIST_0EE404:
+; sprites, 5 bytes (exact); from LostLevels area table entry 68
+  incbin "!baserom":$076404..$076409    ; $0EE404-$0EE408 (5 bytes)
+SPRLIST_0EE409:
+; sprites, 17 bytes (exact); from LostLevels area table entry 69
+  incbin "!baserom":$076409..$07641A    ; $0EE409-$0EE419 (17 bytes)
+LEVEL_0EE41A:
+; level, 193 bytes (exact); from LostLevels area table entry 8
+  incbin "!baserom":$07641A..$0764DB    ; $0EE41A-$0EE4DA (193 bytes)
+LEVEL_0EE4DB:
+; level, 17 bytes (exact); from LostLevels area table entry 9
+  incbin "!baserom":$0764DB..$0764EC    ; $0EE4DB-$0EE4EB (17 bytes)
+LL_UnrefArea_0EE4EC:
+  incbin "!baserom":$0764EC..$076560    ; $0EE4EC-$0EE55F (116 bytes)
+LEVEL_0EE560:
+; level, 22 bytes (exact); from LostLevels area table entry 38
+  incbin "!baserom":$076560..$076576    ; $0EE560-$0EE575 (22 bytes)
+LEVEL_0EE576:
+; level, 1 bytes (exact); from LostLevels area table entry 39
+  incbin "!baserom":$076576..$076577    ; $0EE576-$0EE576 (1 bytes)
+LEVEL_0EE577:
+; level, 1 bytes (exact); from LostLevels area table entry 40
+  incbin "!baserom":$076577..$076578    ; $0EE577-$0EE577 (1 bytes)
+LEVEL_0EE578:
+; level, 76 bytes (exact); from LostLevels area table entry 67
+  incbin "!baserom":$076578..$0765C4    ; $0EE578-$0EE5C3 (76 bytes)
+LEVEL_0EE5C4:
+; level, 85 bytes (exact); from LostLevels area table entry 68
+  incbin "!baserom":$0765C4..$076619    ; $0EE5C4-$0EE618 (85 bytes)
+LEVEL_0EE619:
+; level, 81 bytes (exact); from LostLevels area table entry 69
+  incbin "!baserom":$076619..$07666A    ; $0EE619-$0EE669 (81 bytes)
+SPRLIST_0EE66A:
+; sprites, 37 bytes (exact); from LostLevels area table entry 10
+  incbin "!baserom":$07666A..$07668F    ; $0EE66A-$0EE68E (37 bytes)
+SPRLIST_0EE68F:
+; sprites, 39 bytes (exact); from LostLevels area table entry 11
+  incbin "!baserom":$07668F..$0766B6    ; $0EE68F-$0EE6B5 (39 bytes)
+SPRLIST_0EE6B6:
+; sprites, 65 bytes (exact); from LostLevels area table entry 12
+  incbin "!baserom":$0766B6..$0766F7    ; $0EE6B6-$0EE6F6 (65 bytes)
+SPRLIST_0EE6F7:
+; sprites, 47 bytes (exact); from LostLevels area table entry 13
+  incbin "!baserom":$0766F7..$076726    ; $0EE6F7-$0EE725 (47 bytes)
+SPRLIST_0EE726:
+; sprites, 59 bytes (exact); from LostLevels area table entry 43
+  incbin "!baserom":$076726..$076761    ; $0EE726-$0EE760 (59 bytes)
+SPRLIST_0EE761:
+; sprites, 15 bytes (exact); from LostLevels area table entry 44
+  incbin "!baserom":$076761..$076770    ; $0EE761-$0EE76F (15 bytes)
+SPRLIST_0EE770:
+; sprites, 46 bytes (exact); from LostLevels area table entry 45
+  incbin "!baserom":$076770..$07679E    ; $0EE770-$0EE79D (46 bytes)
+SPRLIST_0EE79E:
+; sprites, 37 bytes (exact); from LostLevels area table entry 46
+  incbin "!baserom":$07679E..$0767C3    ; $0EE79E-$0EE7C2 (37 bytes)
+SPRLIST_0EE7C3:
+; sprites, 35 bytes (exact); from LostLevels area table entry 47
+  incbin "!baserom":$0767C3..$0767E6    ; $0EE7C3-$0EE7E5 (35 bytes)
+SPRLIST_0EE7E6:
+; sprites, 31 bytes (exact); from LostLevels area table entry 48
+  incbin "!baserom":$0767E6..$076805    ; $0EE7E6-$0EE804 (31 bytes)
+SPRLIST_0EE805:
+; sprites, 31 bytes (exact); from LostLevels area table entry 49
+  incbin "!baserom":$076805..$076824    ; $0EE805-$0EE823 (31 bytes)
+SPRLIST_0EE824:
+; sprites, 32 bytes (exact); from LostLevels area table entry 50
+  incbin "!baserom":$076824..$076844    ; $0EE824-$0EE843 (32 bytes)
+SPRLIST_0EE844:
+; sprites, 33 bytes (exact); from LostLevels area table entry 51
+  incbin "!baserom":$076844..$076865    ; $0EE844-$0EE864 (33 bytes)
+SPRLIST_0EE865:
+; sprites, 23 bytes (exact); from LostLevels area table entry 52
+  incbin "!baserom":$076865..$07687C    ; $0EE865-$0EE87B (23 bytes)
+SPRLIST_0EE87C:
+; sprites, 16 bytes (exact); from LostLevels area table entry 53
+  incbin "!baserom":$07687C..$07688C    ; $0EE87C-$0EE88B (16 bytes)
+SPRLIST_0EE88C:
+; sprites, 15 bytes (exact); from LostLevels area table entry 54
+  incbin "!baserom":$07688C..$07689B    ; $0EE88C-$0EE89A (15 bytes)
+SPRLIST_0EE89B:
+; sprites, 26 bytes (exact); from LostLevels area table entry 60
+  incbin "!baserom":$07689B..$0768B5    ; $0EE89B-$0EE8B4 (26 bytes)
+SPRLIST_0EE8B5:
+; sprites, 20 bytes (exact); from LostLevels area table entry 61
+  incbin "!baserom":$0768B5..$0768C9    ; $0EE8B5-$0EE8C8 (20 bytes)
+SPRLIST_0EE8C9:
+; sprites, 36 bytes (exact); from LostLevels area table entry 70
+  incbin "!baserom":$0768C9..$0768ED    ; $0EE8C9-$0EE8EC (36 bytes)
+LEVEL_0EE8ED:
+; level, 217 bytes (exact); from LostLevels area table entry 10
+  incbin "!baserom":$0768ED..$0769C6    ; $0EE8ED-$0EE9C5 (217 bytes)
+LEVEL_0EE9C6:
+; level, 420 bytes (exact); from LostLevels area table entry 11
+  incbin "!baserom":$0769C6..$076B6A    ; $0EE9C6-$0EEB69 (420 bytes)
+LEVEL_0EEB6A:
+; level, 427 bytes (exact); from LostLevels area table entry 12
+  incbin "!baserom":$076B6A..$076D15    ; $0EEB6A-$0EED14 (427 bytes)
+LEVEL_0EED15:
+; level, 267 bytes (exact); from LostLevels area table entry 13
+  incbin "!baserom":$076D15..$076E20    ; $0EED15-$0EEE1F (267 bytes)
+LEVEL_0EEE20:
+; level, 154 bytes (exact); from LostLevels area table entry 43
+  incbin "!baserom":$076E20..$076EBA    ; $0EEE20-$0EEEB9 (154 bytes)
+LEVEL_0EEEBA:
+; level, 94 bytes (exact); from LostLevels area table entry 44
+  incbin "!baserom":$076EBA..$076F18    ; $0EEEBA-$0EEF17 (94 bytes)
+LEVEL_0EEF18:
+; level, 147 bytes (exact); from LostLevels area table entry 45
+  incbin "!baserom":$076F18..$076FAB    ; $0EEF18-$0EEFAA (147 bytes)
+LEVEL_0EEFAB:
+; level, 97 bytes (exact); from LostLevels area table entry 46
+  incbin "!baserom":$076FAB..$07700C    ; $0EEFAB-$0EF00B (97 bytes)
+LEVEL_0EF00C:
+; level, 130 bytes (exact); from LostLevels area table entry 47
+  incbin "!baserom":$07700C..$07708E    ; $0EF00C-$0EF08D (130 bytes)
+LEVEL_0EF08E:
+; level, 96 bytes (exact); from LostLevels area table entry 48
+  incbin "!baserom":$07708E..$0770EE    ; $0EF08E-$0EF0ED (96 bytes)
+LEVEL_0EF0EE:
+; level, 127 bytes (exact); from LostLevels area table entry 49
+  incbin "!baserom":$0770EE..$07716D    ; $0EF0EE-$0EF16C (127 bytes)
+LEVEL_0EF16D:
+; level, 132 bytes (exact); from LostLevels area table entry 50
+  incbin "!baserom":$07716D..$0771F1    ; $0EF16D-$0EF1F0 (132 bytes)
+LEVEL_0EF1F1:
+; level, 84 bytes (exact); from LostLevels area table entry 51
+  incbin "!baserom":$0771F1..$077245    ; $0EF1F1-$0EF244 (84 bytes)
+LEVEL_0EF245:
+; level, 123 bytes (exact); from LostLevels area table entry 52
+  incbin "!baserom":$077245..$0772C0    ; $0EF245-$0EF2BF (123 bytes)
+LEVEL_0EF2C0:
+; level, 54 bytes (exact); from LostLevels area table entry 53
+  incbin "!baserom":$0772C0..$0772F6    ; $0EF2C0-$0EF2F5 (54 bytes)
+LEVEL_0EF2F6:
+; level, 29 bytes (exact); from LostLevels area table entry 54
+  incbin "!baserom":$0772F6..$077313    ; $0EF2F6-$0EF312 (29 bytes)
+LEVEL_0EF313:
+; level, 122 bytes (exact); from LostLevels area table entry 60
+  incbin "!baserom":$077313..$07738D    ; $0EF313-$0EF38C (122 bytes)
+LEVEL_0EF38D:
+; level, 98 bytes (exact); from LostLevels area table entry 61
+  incbin "!baserom":$07738D..$0773EF    ; $0EF38D-$0EF3EE (98 bytes)
+LEVEL_0EF3EF:
+; level, 217 bytes (exact); from LostLevels area table entry 70
+  incbin "!baserom":$0773EF..$0774C8    ; $0EF3EF-$0EF4C7 (217 bytes)
+  incbin "!baserom":$0774C8..$078000    ; $0EF4C8-$0EFFFF (2872 bytes)

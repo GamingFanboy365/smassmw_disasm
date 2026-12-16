@@ -2555,7 +2555,7 @@ CODE_0D9E0E:
   STA.w $1304                           ; $0D9E29
   LDA.b #$0B                            ; $0D9E2C
   STA.w $071E                           ; $0D9E2E
-  JSL CODE_0EC3BD                       ; $0D9E31
+  JSL LL_LoadAreaPointers               ; $0D9E31
   LDA.w $07FB                           ; $0D9E35
   BNE CODE_0D9E4A                       ; $0D9E38
   LDA.w $075F                           ; $0D9E3A

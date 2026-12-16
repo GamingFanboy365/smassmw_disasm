@@ -8,6 +8,78 @@ Only regions whose start **and** size are known from the code are listed;
 |---|---|---:|---|---|
 | `$018000` | `$01FFFF` | 32768 | gfx | DMA at $0085D2 |
 | `$028000` | `$029FFF` | 8192 | gfx | DMA at $009B11 |
+| `$04C14C` | `$04C16D` | 34 | ptrtable | SMB1 area pointer tables, read at $04C062 |
+| `$04C16E` | `$04C18F` | 34 | ptrtable | SMB1 area pointer tables, read at $04C067 |
+| `$04C194` | `$04C1B5` | 34 | ptrtable | SMB1 area pointer tables, read at $04C092 |
+| `$04C1B6` | `$04C1D7` | 34 | ptrtable | SMB1 area pointer tables, read at $04C097 |
+| `$04C1D8` | `$04C1FE` | 39 | sprites | SMB1 area table entry 0 |
+| `$04C1FF` | `$04C217` | 25 | sprites | SMB1 area table entry 1 |
+| `$04C218` | `$04C246` | 47 | sprites | SMB1 area table entry 2 |
+| `$04C247` | `$04C271` | 43 | sprites | SMB1 area table entry 3 |
+| `$04C272` | `$04C286` | 21 | sprites | SMB1 area table entry 4 |
+| `$04C287` | `$04C2C0` | 58 | sprites | SMB1 area table entry 5 |
+| `$04C2C1` | `$04C2E5` | 37 | sprites | SMB1 area table entry 6 |
+| `$04C2E6` | `$04C302` | 29 | sprites | SMB1 area table entry 7 |
+| `$04C303` | `$04C310` | 14 | sprites | SMB1 area table entry 8 |
+| `$04C311` | `$04C337` | 39 | sprites | SMB1 area table entry 9 |
+| `$04C338` | `$04C368` | 49 | sprites | SMB1 area table entry 10 |
+| `$04C369` | `$04C386` | 30 | sprites | SMB1 area table entry 11 |
+| `$04C387` | `$04C3A3` | 29 | sprites | SMB1 area table entry 12 |
+| `$04C3A4` | `$04C3B8` | 21 | sprites | SMB1 area table entry 13 |
+| `$04C3B9` | `$04C3E2` | 42 | sprites | SMB1 area table entry 14 |
+| `$04C3E3` | `$04C3E3` | 1 | sprites | SMB1 area table entry 15 |
+| `$04C3E4` | `$04C407` | 36 | sprites | SMB1 area table entry 16 |
+| `$04C408` | `$04C410` | 9 | sprites | SMB1 area table entry 17 |
+| `$04C411` | `$04C435` | 37 | sprites | SMB1 area table entry 18 |
+| `$04C436` | `$04C458` | 35 | sprites | SMB1 area table entry 19 |
+| `$04C459` | `$04C461` | 9 | sprites | SMB1 area table entry 20 |
+| `$04C462` | `$04C462` | 1 | sprites | SMB1 area table entry 21 |
+| `$04C463` | `$04C49C` | 58 | sprites | SMB1 area table entry 22 |
+| `$04C49D` | `$04C4C7` | 43 | sprites | SMB1 area table entry 23 |
+| `$04C4C8` | `$04C4F5` | 46 | sprites | SMB1 area table entry 24 |
+| `$04C4F6` | `$04C511` | 28 | sprites | SMB1 area table entry 25 |
+| `$04C512` | `$04C51A` | 9 | sprites | SMB1 area table entry 26 |
+| `$04C51B` | `$04C53F` | 37 | sprites | SMB1 area table entry 27 |
+| `$04C540` | `$04C56C` | 45 | sprites | SMB1 area table entry 28 |
+| `$04C56D` | `$04C59A` | 46 | sprites | SMB1 area table entry 29 |
+| `$04C59B` | `$04C5C7` | 45 | sprites | SMB1 area table entry 30 |
+| `$04C5C8` | `$04C5D8` | 17 | sprites | SMB1 area table entry 31 |
+| `$04C5D9` | `$04C602` | 42 | sprites | SMB1 area table entry 32 |
+| `$04C603` | `$04C616` | 20 | sprites | SMB1 area table entry 33 |
+| `$04C617` | `$04C6D1` | 187 | level | SMB1 area table entry 28 |
+| `$04C6D2` | `$04C7F9` | 296 | level | SMB1 area table entry 29 |
+| `$04C7FA` | `$04C8D7` | 222 | level | SMB1 area table entry 30 |
+| `$04C8D8` | `$04C9D3` | 252 | level | SMB1 area table entry 31 |
+| `$04C9D4` | `$04CB00` | 301 | level | SMB1 area table entry 32 |
+| `$04CB01` | `$04CC0A` | 266 | level | SMB1 area table entry 33 |
+| `$04CC0B` | `$04CC73` | 105 | level | SMB1 area table entry 3 |
+| `$04CC74` | `$04CCC2` | 79 | level | SMB1 area table entry 4 |
+| `$04CCC3` | `$04CD1A` | 88 | level | SMB1 area table entry 5 |
+| `$04CD1B` | `$04CDAF` | 149 | level | SMB1 area table entry 6 |
+| `$04CDB0` | `$04CE2E` | 127 | level | SMB1 area table entry 7 |
+| `$04CE2F` | `$04CE99` | 107 | level | SMB1 area table entry 8 |
+| `$04CE9A` | `$04CEF0` | 87 | level | SMB1 area table entry 9 |
+| `$04CEF1` | `$04CF79` | 137 | level | SMB1 area table entry 10 |
+| `$04CF7A` | `$04CFE6` | 109 | level | SMB1 area table entry 11 |
+| `$04CFE7` | `$04CFF0` | 10 | level | SMB1 area table entry 12 |
+| `$04CFF1` | `$04D034` | 68 | level | SMB1 area table entry 13 |
+| `$04D035` | `$04D049` | 21 | level | SMB1 area table entry 14 |
+| `$04D04A` | `$04D0BA` | 113 | level | SMB1 area table entry 15 |
+| `$04D0BB` | `$04D127` | 109 | level | SMB1 area table entry 16 |
+| `$04D128` | `$04D1A2` | 123 | level | SMB1 area table entry 17 |
+| `$04D1A3` | `$04D1D4` | 50 | level | SMB1 area table entry 18 |
+| `$04D1D5` | `$04D26C` | 152 | level | SMB1 area table entry 19 |
+| `$04D26D` | `$04D2EA` | 126 | level | SMB1 area table entry 20 |
+| `$04D2EB` | `$04D36A` | 128 | level | SMB1 area table entry 21 |
+| `$04D36B` | `$04D3C9` | 95 | level | SMB1 area table entry 22 |
+| `$04D3CA` | `$04D3F4` | 43 | level | SMB1 area table entry 23 |
+| `$04D3F5` | `$04D42C` | 56 | level | SMB1 area table entry 24 |
+| `$04D42D` | `$04D4D1` | 165 | level | SMB1 area table entry 25 |
+| `$04D4D2` | `$04D575` | 164 | level | SMB1 area table entry 26 |
+| `$04D576` | `$04D607` | 146 | level | SMB1 area table entry 27 |
+| `$04D608` | `$04D670` | 105 | level | SMB1 area table entry 0 |
+| `$04D671` | `$04D70C` | 156 | level | SMB1 area table entry 1 |
+| `$04D70D` | `$04D775` | 105 | level | SMB1 area table entry 2 |
 | `$04DD87` | `$04DD9A` | 20 | ptrtable | DMA at $05E8C4, DMA at $0FF249, read at $04DD65 |
 | `$04DD9B` | `$04DDAE` | 20 | ptrtable | DMA at $05E8C4, DMA at $0FF249, read at $04DD79 |
 | `$04ED5A` | `$04ED79` | 32 | ptrtable | DMA at $05E8C4, DMA at $0FF249, read at $04ED23 |
@@ -48,6 +120,148 @@ Only regions whose start **and** size are known from the code are listed;
 | `$0CC000` | `$0CCFFF` | 4096 | gfx | DMA at $0086AD, MVN at $008512 |
 | `$0CD000` | `$0CF7FF` | 10240 | gfx | DMA at $20CC28, DMA at $20CC33 |
 | `$0CF800` | `$0CFFFF` | 2048 | gfx | DMA at $038180, DMA at $0E816A |
+| `$0EC300` | `$0EC300` | 1 | sprites | LostLevels area table entry 23 |
+| `$0EC301` | `$0EC315` | 21 | level | LostLevels area table entry 41 |
+| `$0EC316` | `$0EC31F` | 10 | level | LostLevels area table entry 23 |
+| `$0EC320` | `$0EC34B` | 44 | level | LostLevels area table entry 34 |
+| `$0EC4F0` | `$0EC536` | 71 | ptrtable | LostLevels area pointer tables, read at $0EC3F3 |
+| `$0EC537` | `$0EC57D` | 71 | ptrtable | LostLevels area pointer tables, read at $0EC3F8 |
+| `$0EC582` | `$0EC5C8` | 71 | ptrtable | LostLevels area pointer tables, read at $0EC40D |
+| `$0EC5C9` | `$0EC60F` | 71 | ptrtable | LostLevels area pointer tables, read at $0EC412 |
+| `$0EC624` | `$0EC642` | 31 | sprites | LostLevels area table entry 0 |
+| `$0EC643` | `$0EC669` | 39 | sprites | LostLevels area table entry 1 |
+| `$0EC66A` | `$0EC67C` | 19 | sprites | LostLevels area table entry 2 |
+| `$0EC67D` | `$0EC6B1` | 53 | sprites | LostLevels area table entry 3 |
+| `$0EC6B2` | `$0EC6D7` | 38 | sprites | LostLevels area table entry 14 |
+| `$0EC6D8` | `$0EC6FA` | 35 | sprites | LostLevels area table entry 15 |
+| `$0EC6FB` | `$0EC723` | 41 | sprites | LostLevels area table entry 16 |
+| `$0EC724` | `$0EC759` | 54 | sprites | LostLevels area table entry 17 |
+| `$0EC75A` | `$0EC770` | 23 | sprites | LostLevels area table entry 18 |
+| `$0EC771` | `$0EC79A` | 42 | sprites | LostLevels area table entry 19 |
+| `$0EC79B` | `$0EC7BF` | 37 | sprites | LostLevels area table entry 20 |
+| `$0EC7C0` | `$0EC7D6` | 23 | sprites | LostLevels area table entry 21 |
+| `$0EC7D7` | `$0EC7F8` | 34 | sprites | LostLevels area table entry 22 |
+| `$0EC7F9` | `$0EC81B` | 35 | sprites | LostLevels area table entry 24 |
+| `$0EC81C` | `$0EC827` | 12 | sprites | LostLevels area table entry 33 |
+| `$0EC828` | `$0EC84D` | 38 | sprites | LostLevels area table entry 55 |
+| `$0EC84E` | `$0EC857` | 10 | sprites | LostLevels area table entry 56 |
+| `$0EC858` | `$0EC871` | 26 | sprites | LostLevels area table entry 57 |
+| `$0EC872` | `$0EC897` | 38 | sprites | LostLevels area table entry 62 |
+| `$0EC898` | `$0EC8A7` | 16 | sprites | LostLevels area table entry 64 |
+| `$0EC8A8` | `$0EC969` | 194 | level | LostLevels area table entry 0 |
+| `$0EC96A` | `$0ECA8F` | 294 | level | LostLevels area table entry 1 |
+| `$0ECA90` | `$0ECB91` | 258 | level | LostLevels area table entry 2 |
+| `$0ECB92` | `$0ECC83` | 242 | level | LostLevels area table entry 3 |
+| `$0ECC84` | `$0ECCE6` | 99 | level | LostLevels area table entry 14 |
+| `$0ECCE7` | `$0ECD3D` | 87 | level | LostLevels area table entry 15 |
+| `$0ECD3E` | `$0ECDC0` | 131 | level | LostLevels area table entry 16 |
+| `$0ECDC1` | `$0ECE40` | 128 | level | LostLevels area table entry 17 |
+| `$0ECE41` | `$0ECEA2` | 98 | level | LostLevels area table entry 18 |
+| `$0ECEA3` | `$0ECF31` | 143 | level | LostLevels area table entry 19 |
+| `$0ECF32` | `$0ECF96` | 101 | level | LostLevels area table entry 20 |
+| `$0ECF97` | `$0ED011` | 123 | level | LostLevels area table entry 21 |
+| `$0ED012` | `$0ED074` | 99 | level | LostLevels area table entry 22 |
+| `$0ED075` | `$0ED0C3` | 79 | level | LostLevels area table entry 24 |
+| `$0ED0C4` | `$0ED0DC` | 25 | level | LostLevels area table entry 33 |
+| `$0ED0DD` | `$0ED1A1` | 197 | level | LostLevels area table entry 55 |
+| `$0ED1A2` | `$0ED1DC` | 59 | level | LostLevels area table entry 56 |
+| `$0ED1DD` | `$0ED22A` | 78 | level | LostLevels area table entry 57 |
+| `$0ED22B` | `$0ED2E9` | 191 | level | LostLevels area table entry 62 |
+| `$0ED2EA` | `$0ED398` | 175 | level | LostLevels area table entry 64 |
+| `$0ED399` | `$0ED3D1` | 57 | sprites | LostLevels area table entry 4 |
+| `$0ED3D2` | `$0ED3F8` | 39 | sprites | LostLevels area table entry 5 |
+| `$0ED3F9` | `$0ED437` | 63 | sprites | LostLevels area table entry 6 |
+| `$0ED438` | `$0ED477` | 64 | sprites | LostLevels area table entry 7 |
+| `$0ED478` | `$0ED4A8` | 49 | sprites | LostLevels area table entry 25 |
+| `$0ED4A9` | `$0ED4D0` | 40 | sprites | LostLevels area table entry 26 |
+| `$0ED4D1` | `$0ED4F4` | 36 | sprites | LostLevels area table entry 27 |
+| `$0ED4F5` | `$0ED511` | 29 | sprites | LostLevels area table entry 28 |
+| `$0ED512` | `$0ED542` | 49 | sprites | LostLevels area table entry 29 |
+| `$0ED543` | `$0ED56E` | 44 | sprites | LostLevels area table entry 30 |
+| `$0ED56F` | `$0ED587` | 25 | sprites | LostLevels area table entry 31 |
+| `$0ED588` | `$0ED5AF` | 40 | sprites | LostLevels area table entry 32 |
+| `$0ED5B0` | `$0ED5D2` | 35 | sprites | LostLevels area table entry 35 |
+| `$0ED5D3` | `$0ED5F9` | 39 | sprites | LostLevels area table entry 36 |
+| `$0ED5FA` | `$0ED5FA` | 1 | sprites | LostLevels area table entry 37 |
+| `$0ED5FB` | `$0ED603` | 9 | sprites | LostLevels area table entry 42 |
+| `$0ED604` | `$0ED624` | 33 | sprites | LostLevels area table entry 58 |
+| `$0ED625` | `$0ED63E` | 26 | sprites | LostLevels area table entry 59 |
+| `$0ED63F` | `$0ED66E` | 48 | sprites | LostLevels area table entry 63 |
+| `$0ED66F` | `$0ED67C` | 14 | sprites | LostLevels area table entry 65 |
+| `$0ED67D` | `$0ED691` | 21 | sprites | LostLevels area table entry 66 |
+| `$0ED692` | `$0ED7F2` | 353 | level | LostLevels area table entry 4 |
+| `$0ED7F3` | `$0ED8E7` | 245 | level | LostLevels area table entry 5 |
+| `$0ED8E8` | `$0EDA8E` | 423 | level | LostLevels area table entry 6 |
+| `$0EDA8F` | `$0EDC05` | 375 | level | LostLevels area table entry 7 |
+| `$0EDC06` | `$0EDCEE` | 233 | level | LostLevels area table entry 25 |
+| `$0EDCEF` | `$0EDD52` | 100 | level | LostLevels area table entry 26 |
+| `$0EDD53` | `$0EDDDA` | 136 | level | LostLevels area table entry 27 |
+| `$0EDDDB` | `$0EDE4A` | 112 | level | LostLevels area table entry 28 |
+| `$0EDE4B` | `$0EDED4` | 138 | level | LostLevels area table entry 29 |
+| `$0EDED5` | `$0EDF35` | 97 | level | LostLevels area table entry 30 |
+| `$0EDF36` | `$0EDFB2` | 125 | level | LostLevels area table entry 31 |
+| `$0EDFB3` | `$0EE02E` | 124 | level | LostLevels area table entry 32 |
+| `$0EE02F` | `$0EE0A0` | 114 | level | LostLevels area table entry 35 |
+| `$0EE0A1` | `$0EE10A` | 106 | level | LostLevels area table entry 36 |
+| `$0EE10B` | `$0EE10B` | 1 | level | LostLevels area table entry 37 |
+| `$0EE10C` | `$0EE142` | 55 | level | LostLevels area table entry 42 |
+| `$0EE143` | `$0EE218` | 214 | level | LostLevels area table entry 58 |
+| `$0EE219` | `$0EE260` | 72 | level | LostLevels area table entry 59 |
+| `$0EE261` | `$0EE331` | 209 | level | LostLevels area table entry 63 |
+| `$0EE332` | `$0EE37D` | 76 | level | LostLevels area table entry 65 |
+| `$0EE37E` | `$0EE3CE` | 81 | level | LostLevels area table entry 66 |
+| `$0EE3CF` | `$0EE3D8` | 10 | sprites | LostLevels area table entry 8 |
+| `$0EE3D9` | `$0EE3DE` | 6 | sprites | LostLevels area table entry 9 |
+| `$0EE3DF` | `$0EE3E2` | 4 | sprites | LostLevels area table entry 38 |
+| `$0EE3E3` | `$0EE403` | 33 | sprites | LostLevels area table entry 39 |
+| `$0EE404` | `$0EE408` | 5 | sprites | LostLevels area table entry 68 |
+| `$0EE409` | `$0EE419` | 17 | sprites | LostLevels area table entry 69 |
+| `$0EE41A` | `$0EE4DA` | 193 | level | LostLevels area table entry 8 |
+| `$0EE4DB` | `$0EE4EB` | 17 | level | LostLevels area table entry 9 |
+| `$0EE560` | `$0EE575` | 22 | level | LostLevels area table entry 38 |
+| `$0EE576` | `$0EE576` | 1 | level | LostLevels area table entry 39 |
+| `$0EE577` | `$0EE577` | 1 | level | LostLevels area table entry 40 |
+| `$0EE578` | `$0EE5C3` | 76 | level | LostLevels area table entry 67 |
+| `$0EE5C4` | `$0EE618` | 85 | level | LostLevels area table entry 68 |
+| `$0EE619` | `$0EE669` | 81 | level | LostLevels area table entry 69 |
+| `$0EE66A` | `$0EE68E` | 37 | sprites | LostLevels area table entry 10 |
+| `$0EE68F` | `$0EE6B5` | 39 | sprites | LostLevels area table entry 11 |
+| `$0EE6B6` | `$0EE6F6` | 65 | sprites | LostLevels area table entry 12 |
+| `$0EE6F7` | `$0EE725` | 47 | sprites | LostLevels area table entry 13 |
+| `$0EE726` | `$0EE760` | 59 | sprites | LostLevels area table entry 43 |
+| `$0EE761` | `$0EE76F` | 15 | sprites | LostLevels area table entry 44 |
+| `$0EE770` | `$0EE79D` | 46 | sprites | LostLevels area table entry 45 |
+| `$0EE79E` | `$0EE7C2` | 37 | sprites | LostLevels area table entry 46 |
+| `$0EE7C3` | `$0EE7E5` | 35 | sprites | LostLevels area table entry 47 |
+| `$0EE7E6` | `$0EE804` | 31 | sprites | LostLevels area table entry 48 |
+| `$0EE805` | `$0EE823` | 31 | sprites | LostLevels area table entry 49 |
+| `$0EE824` | `$0EE843` | 32 | sprites | LostLevels area table entry 50 |
+| `$0EE844` | `$0EE864` | 33 | sprites | LostLevels area table entry 51 |
+| `$0EE865` | `$0EE87B` | 23 | sprites | LostLevels area table entry 52 |
+| `$0EE87C` | `$0EE88B` | 16 | sprites | LostLevels area table entry 53 |
+| `$0EE88C` | `$0EE89A` | 15 | sprites | LostLevels area table entry 54 |
+| `$0EE89B` | `$0EE8B4` | 26 | sprites | LostLevels area table entry 60 |
+| `$0EE8B5` | `$0EE8C8` | 20 | sprites | LostLevels area table entry 61 |
+| `$0EE8C9` | `$0EE8EC` | 36 | sprites | LostLevels area table entry 70 |
+| `$0EE8ED` | `$0EE9C5` | 217 | level | LostLevels area table entry 10 |
+| `$0EE9C6` | `$0EEB69` | 420 | level | LostLevels area table entry 11 |
+| `$0EEB6A` | `$0EED14` | 427 | level | LostLevels area table entry 12 |
+| `$0EED15` | `$0EEE1F` | 267 | level | LostLevels area table entry 13 |
+| `$0EEE20` | `$0EEEB9` | 154 | level | LostLevels area table entry 43 |
+| `$0EEEBA` | `$0EEF17` | 94 | level | LostLevels area table entry 44 |
+| `$0EEF18` | `$0EEFAA` | 147 | level | LostLevels area table entry 45 |
+| `$0EEFAB` | `$0EF00B` | 97 | level | LostLevels area table entry 46 |
+| `$0EF00C` | `$0EF08D` | 130 | level | LostLevels area table entry 47 |
+| `$0EF08E` | `$0EF0ED` | 96 | level | LostLevels area table entry 48 |
+| `$0EF0EE` | `$0EF16C` | 127 | level | LostLevels area table entry 49 |
+| `$0EF16D` | `$0EF1F0` | 132 | level | LostLevels area table entry 50 |
+| `$0EF1F1` | `$0EF244` | 84 | level | LostLevels area table entry 51 |
+| `$0EF245` | `$0EF2BF` | 123 | level | LostLevels area table entry 52 |
+| `$0EF2C0` | `$0EF2F5` | 54 | level | LostLevels area table entry 53 |
+| `$0EF2F6` | `$0EF312` | 29 | level | LostLevels area table entry 54 |
+| `$0EF313` | `$0EF38C` | 122 | level | LostLevels area table entry 60 |
+| `$0EF38D` | `$0EF3EE` | 98 | level | LostLevels area table entry 61 |
+| `$0EF3EF` | `$0EF4C7` | 217 | level | LostLevels area table entry 70 |
 | `$0FF138` | `$0FF169` | 50 | ptrtable | DMA at $0FF249, read at $0FF202 |
 | `$0FF16A` | `$0FF19B` | 50 | ptrtable | DMA at $0FF249, read at $0FF20A |
 | `$108000` | `$109FFF` | 8192 | gfx | DMA at $0E813A |

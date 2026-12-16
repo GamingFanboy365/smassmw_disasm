@@ -2701,7 +2701,7 @@ CODE_04C034:
   PLB                                   ; $04C03F
   RTL                                   ; $04C040
 
-CODE_04C041:
+SMB1_LoadAreaPointers:
   PHB                                   ; $04C041
   PHK                                   ; $04C042
   PLB                                   ; $04C043
@@ -2721,9 +2721,9 @@ CODE_04C041:
   CLC                                   ; $04C05D
   ADC.w $074F                           ; $04C05E
   TAY                                   ; $04C061
-  LDA.w DATA_04C14C,y                   ; $04C062
+  LDA.w PTRS_04C14C,y                   ; $04C062
   STA.b $FD                             ; $04C065
-  LDA.w DATA_04C16E,y                   ; $04C067
+  LDA.w PTRS_04C16E,y                   ; $04C067
   STA.b $FE                             ; $04C06A
   LDA.b #$04                            ; $04C06C
   STA.b $FF                             ; $04C06E
@@ -2748,9 +2748,9 @@ CODE_04C08E:
 CODE_04C090:
   INC.b $BA                             ; $04C090
 CODE_04C092:
-  LDA.w DATA_04C194,y                   ; $04C092
+  LDA.w PTRS_04C194,y                   ; $04C092
   STA.b $FA                             ; $04C095
-  LDA.w DATA_04C1B6,y                   ; $04C097
+  LDA.w PTRS_04C1B6,y                   ; $04C097
   STA.b $FB                             ; $04C09A
   LDA.b #$04                            ; $04C09C
   STA.b $FC                             ; $04C09E
@@ -2840,21 +2840,226 @@ DATA_04C124:
 DATA_04C148:
 ; data, 4 bytes (extent guessed); from read at $04C05A
   incbin "!baserom":$024148..$02414C    ; $04C148-$04C14B (4 bytes)
-DATA_04C14C:
-; data, 34 bytes (extent guessed); from read at $04C062
+PTRS_04C14C:
+; ptrtable, 34 bytes (exact); from SMB1 area pointer tables, read at $04C062
   incbin "!baserom":$02414C..$02416E    ; $04C14C-$04C16D (34 bytes)
-DATA_04C16E:
-; data, 34 bytes (extent guessed); from read at $04C067
+PTRS_04C16E:
+; ptrtable, 34 bytes (exact); from SMB1 area pointer tables, read at $04C067
   incbin "!baserom":$02416E..$024190    ; $04C16E-$04C18F (34 bytes)
 DATA_04C190:
 ; data, 4 bytes (extent guessed); from read at $04C072
   incbin "!baserom":$024190..$024194    ; $04C190-$04C193 (4 bytes)
-DATA_04C194:
-; data, 34 bytes (extent guessed); from read at $04C092
+PTRS_04C194:
+; ptrtable, 34 bytes (exact); from SMB1 area pointer tables, read at $04C092
   incbin "!baserom":$024194..$0241B6    ; $04C194-$04C1B5 (34 bytes)
-DATA_04C1B6:
-; data, 5706 bytes (extent guessed); from read at $04C097
-  incbin "!baserom":$0241B6..$025800    ; $04C1B6-$04D7FF (5706 bytes)
+PTRS_04C1B6:
+; ptrtable, 34 bytes (exact); from SMB1 area pointer tables, read at $04C097
+  incbin "!baserom":$0241B6..$0241D8    ; $04C1B6-$04C1D7 (34 bytes)
+SPRLIST_04C1D8:
+; sprites, 39 bytes (exact); from SMB1 area table entry 0
+  incbin "!baserom":$0241D8..$0241FF    ; $04C1D8-$04C1FE (39 bytes)
+SPRLIST_04C1FF:
+; sprites, 25 bytes (exact); from SMB1 area table entry 1
+  incbin "!baserom":$0241FF..$024218    ; $04C1FF-$04C217 (25 bytes)
+SPRLIST_04C218:
+; sprites, 47 bytes (exact); from SMB1 area table entry 2
+  incbin "!baserom":$024218..$024247    ; $04C218-$04C246 (47 bytes)
+SPRLIST_04C247:
+; sprites, 43 bytes (exact); from SMB1 area table entry 3
+  incbin "!baserom":$024247..$024272    ; $04C247-$04C271 (43 bytes)
+SPRLIST_04C272:
+; sprites, 21 bytes (exact); from SMB1 area table entry 4
+  incbin "!baserom":$024272..$024287    ; $04C272-$04C286 (21 bytes)
+SPRLIST_04C287:
+; sprites, 58 bytes (exact); from SMB1 area table entry 5
+  incbin "!baserom":$024287..$0242C1    ; $04C287-$04C2C0 (58 bytes)
+SPRLIST_04C2C1:
+; sprites, 37 bytes (exact); from SMB1 area table entry 6
+  incbin "!baserom":$0242C1..$0242E6    ; $04C2C1-$04C2E5 (37 bytes)
+SPRLIST_04C2E6:
+; sprites, 29 bytes (exact); from SMB1 area table entry 7
+  incbin "!baserom":$0242E6..$024303    ; $04C2E6-$04C302 (29 bytes)
+SPRLIST_04C303:
+; sprites, 14 bytes (exact); from SMB1 area table entry 8
+  incbin "!baserom":$024303..$024311    ; $04C303-$04C310 (14 bytes)
+SPRLIST_04C311:
+; sprites, 39 bytes (exact); from SMB1 area table entry 9
+  incbin "!baserom":$024311..$024338    ; $04C311-$04C337 (39 bytes)
+SPRLIST_04C338:
+; sprites, 49 bytes (exact); from SMB1 area table entry 10
+  incbin "!baserom":$024338..$024369    ; $04C338-$04C368 (49 bytes)
+SPRLIST_04C369:
+; sprites, 30 bytes (exact); from SMB1 area table entry 11
+  incbin "!baserom":$024369..$024387    ; $04C369-$04C386 (30 bytes)
+SPRLIST_04C387:
+; sprites, 29 bytes (exact); from SMB1 area table entry 12
+  incbin "!baserom":$024387..$0243A4    ; $04C387-$04C3A3 (29 bytes)
+SPRLIST_04C3A4:
+; sprites, 21 bytes (exact); from SMB1 area table entry 13
+  incbin "!baserom":$0243A4..$0243B9    ; $04C3A4-$04C3B8 (21 bytes)
+SPRLIST_04C3B9:
+; sprites, 42 bytes (exact); from SMB1 area table entry 14
+  incbin "!baserom":$0243B9..$0243E3    ; $04C3B9-$04C3E2 (42 bytes)
+SPRLIST_04C3E3:
+; sprites, 1 bytes (exact); from SMB1 area table entry 15
+  incbin "!baserom":$0243E3..$0243E4    ; $04C3E3-$04C3E3 (1 bytes)
+SPRLIST_04C3E4:
+; sprites, 36 bytes (exact); from SMB1 area table entry 16
+  incbin "!baserom":$0243E4..$024408    ; $04C3E4-$04C407 (36 bytes)
+SPRLIST_04C408:
+; sprites, 9 bytes (exact); from SMB1 area table entry 17
+  incbin "!baserom":$024408..$024411    ; $04C408-$04C410 (9 bytes)
+SPRLIST_04C411:
+; sprites, 37 bytes (exact); from SMB1 area table entry 18
+  incbin "!baserom":$024411..$024436    ; $04C411-$04C435 (37 bytes)
+SPRLIST_04C436:
+; sprites, 35 bytes (exact); from SMB1 area table entry 19
+  incbin "!baserom":$024436..$024459    ; $04C436-$04C458 (35 bytes)
+SPRLIST_04C459:
+; sprites, 9 bytes (exact); from SMB1 area table entry 20
+  incbin "!baserom":$024459..$024462    ; $04C459-$04C461 (9 bytes)
+SPRLIST_04C462:
+; sprites, 1 bytes (exact); from SMB1 area table entry 21
+  incbin "!baserom":$024462..$024463    ; $04C462-$04C462 (1 bytes)
+SPRLIST_04C463:
+; sprites, 58 bytes (exact); from SMB1 area table entry 22
+  incbin "!baserom":$024463..$02449D    ; $04C463-$04C49C (58 bytes)
+SPRLIST_04C49D:
+; sprites, 43 bytes (exact); from SMB1 area table entry 23
+  incbin "!baserom":$02449D..$0244C8    ; $04C49D-$04C4C7 (43 bytes)
+SPRLIST_04C4C8:
+; sprites, 46 bytes (exact); from SMB1 area table entry 24
+  incbin "!baserom":$0244C8..$0244F6    ; $04C4C8-$04C4F5 (46 bytes)
+SPRLIST_04C4F6:
+; sprites, 28 bytes (exact); from SMB1 area table entry 25
+  incbin "!baserom":$0244F6..$024512    ; $04C4F6-$04C511 (28 bytes)
+SPRLIST_04C512:
+; sprites, 9 bytes (exact); from SMB1 area table entry 26
+  incbin "!baserom":$024512..$02451B    ; $04C512-$04C51A (9 bytes)
+SPRLIST_04C51B:
+; sprites, 37 bytes (exact); from SMB1 area table entry 27
+  incbin "!baserom":$02451B..$024540    ; $04C51B-$04C53F (37 bytes)
+SPRLIST_04C540:
+; sprites, 45 bytes (exact); from SMB1 area table entry 28
+  incbin "!baserom":$024540..$02456D    ; $04C540-$04C56C (45 bytes)
+SPRLIST_04C56D:
+; sprites, 46 bytes (exact); from SMB1 area table entry 29
+  incbin "!baserom":$02456D..$02459B    ; $04C56D-$04C59A (46 bytes)
+SPRLIST_04C59B:
+; sprites, 45 bytes (exact); from SMB1 area table entry 30
+  incbin "!baserom":$02459B..$0245C8    ; $04C59B-$04C5C7 (45 bytes)
+SPRLIST_04C5C8:
+; sprites, 17 bytes (exact); from SMB1 area table entry 31
+  incbin "!baserom":$0245C8..$0245D9    ; $04C5C8-$04C5D8 (17 bytes)
+SPRLIST_04C5D9:
+; sprites, 42 bytes (exact); from SMB1 area table entry 32
+  incbin "!baserom":$0245D9..$024603    ; $04C5D9-$04C602 (42 bytes)
+SPRLIST_04C603:
+; sprites, 20 bytes (exact); from SMB1 area table entry 33
+  incbin "!baserom":$024603..$024617    ; $04C603-$04C616 (20 bytes)
+LEVEL_04C617:
+; level, 187 bytes (exact); from SMB1 area table entry 28
+  incbin "!baserom":$024617..$0246D2    ; $04C617-$04C6D1 (187 bytes)
+LEVEL_04C6D2:
+; level, 296 bytes (exact); from SMB1 area table entry 29
+  incbin "!baserom":$0246D2..$0247FA    ; $04C6D2-$04C7F9 (296 bytes)
+LEVEL_04C7FA:
+; level, 222 bytes (exact); from SMB1 area table entry 30
+  incbin "!baserom":$0247FA..$0248D8    ; $04C7FA-$04C8D7 (222 bytes)
+LEVEL_04C8D8:
+; level, 252 bytes (exact); from SMB1 area table entry 31
+  incbin "!baserom":$0248D8..$0249D4    ; $04C8D8-$04C9D3 (252 bytes)
+LEVEL_04C9D4:
+; level, 301 bytes (exact); from SMB1 area table entry 32
+  incbin "!baserom":$0249D4..$024B01    ; $04C9D4-$04CB00 (301 bytes)
+LEVEL_04CB01:
+; level, 266 bytes (exact); from SMB1 area table entry 33
+  incbin "!baserom":$024B01..$024C0B    ; $04CB01-$04CC0A (266 bytes)
+LEVEL_04CC0B:
+; level, 105 bytes (exact); from SMB1 area table entry 3
+  incbin "!baserom":$024C0B..$024C74    ; $04CC0B-$04CC73 (105 bytes)
+LEVEL_04CC74:
+; level, 79 bytes (exact); from SMB1 area table entry 4
+  incbin "!baserom":$024C74..$024CC3    ; $04CC74-$04CCC2 (79 bytes)
+LEVEL_04CCC3:
+; level, 88 bytes (exact); from SMB1 area table entry 5
+  incbin "!baserom":$024CC3..$024D1B    ; $04CCC3-$04CD1A (88 bytes)
+LEVEL_04CD1B:
+; level, 149 bytes (exact); from SMB1 area table entry 6
+  incbin "!baserom":$024D1B..$024DB0    ; $04CD1B-$04CDAF (149 bytes)
+LEVEL_04CDB0:
+; level, 127 bytes (exact); from SMB1 area table entry 7
+  incbin "!baserom":$024DB0..$024E2F    ; $04CDB0-$04CE2E (127 bytes)
+LEVEL_04CE2F:
+; level, 107 bytes (exact); from SMB1 area table entry 8
+  incbin "!baserom":$024E2F..$024E9A    ; $04CE2F-$04CE99 (107 bytes)
+LEVEL_04CE9A:
+; level, 87 bytes (exact); from SMB1 area table entry 9
+  incbin "!baserom":$024E9A..$024EF1    ; $04CE9A-$04CEF0 (87 bytes)
+LEVEL_04CEF1:
+; level, 137 bytes (exact); from SMB1 area table entry 10
+  incbin "!baserom":$024EF1..$024F7A    ; $04CEF1-$04CF79 (137 bytes)
+LEVEL_04CF7A:
+; level, 109 bytes (exact); from SMB1 area table entry 11
+  incbin "!baserom":$024F7A..$024FE7    ; $04CF7A-$04CFE6 (109 bytes)
+LEVEL_04CFE7:
+; level, 10 bytes (exact); from SMB1 area table entry 12
+  incbin "!baserom":$024FE7..$024FF1    ; $04CFE7-$04CFF0 (10 bytes)
+LEVEL_04CFF1:
+; level, 68 bytes (exact); from SMB1 area table entry 13
+  incbin "!baserom":$024FF1..$025035    ; $04CFF1-$04D034 (68 bytes)
+LEVEL_04D035:
+; level, 21 bytes (exact); from SMB1 area table entry 14
+  incbin "!baserom":$025035..$02504A    ; $04D035-$04D049 (21 bytes)
+LEVEL_04D04A:
+; level, 113 bytes (exact); from SMB1 area table entry 15
+  incbin "!baserom":$02504A..$0250BB    ; $04D04A-$04D0BA (113 bytes)
+LEVEL_04D0BB:
+; level, 109 bytes (exact); from SMB1 area table entry 16
+  incbin "!baserom":$0250BB..$025128    ; $04D0BB-$04D127 (109 bytes)
+LEVEL_04D128:
+; level, 123 bytes (exact); from SMB1 area table entry 17
+  incbin "!baserom":$025128..$0251A3    ; $04D128-$04D1A2 (123 bytes)
+LEVEL_04D1A3:
+; level, 50 bytes (exact); from SMB1 area table entry 18
+  incbin "!baserom":$0251A3..$0251D5    ; $04D1A3-$04D1D4 (50 bytes)
+LEVEL_04D1D5:
+; level, 152 bytes (exact); from SMB1 area table entry 19
+  incbin "!baserom":$0251D5..$02526D    ; $04D1D5-$04D26C (152 bytes)
+LEVEL_04D26D:
+; level, 126 bytes (exact); from SMB1 area table entry 20
+  incbin "!baserom":$02526D..$0252EB    ; $04D26D-$04D2EA (126 bytes)
+LEVEL_04D2EB:
+; level, 128 bytes (exact); from SMB1 area table entry 21
+  incbin "!baserom":$0252EB..$02536B    ; $04D2EB-$04D36A (128 bytes)
+LEVEL_04D36B:
+; level, 95 bytes (exact); from SMB1 area table entry 22
+  incbin "!baserom":$02536B..$0253CA    ; $04D36B-$04D3C9 (95 bytes)
+LEVEL_04D3CA:
+; level, 43 bytes (exact); from SMB1 area table entry 23
+  incbin "!baserom":$0253CA..$0253F5    ; $04D3CA-$04D3F4 (43 bytes)
+LEVEL_04D3F5:
+; level, 56 bytes (exact); from SMB1 area table entry 24
+  incbin "!baserom":$0253F5..$02542D    ; $04D3F5-$04D42C (56 bytes)
+LEVEL_04D42D:
+; level, 165 bytes (exact); from SMB1 area table entry 25
+  incbin "!baserom":$02542D..$0254D2    ; $04D42D-$04D4D1 (165 bytes)
+LEVEL_04D4D2:
+; level, 164 bytes (exact); from SMB1 area table entry 26
+  incbin "!baserom":$0254D2..$025576    ; $04D4D2-$04D575 (164 bytes)
+LEVEL_04D576:
+; level, 146 bytes (exact); from SMB1 area table entry 27
+  incbin "!baserom":$025576..$025608    ; $04D576-$04D607 (146 bytes)
+LEVEL_04D608:
+; level, 105 bytes (exact); from SMB1 area table entry 0
+  incbin "!baserom":$025608..$025671    ; $04D608-$04D670 (105 bytes)
+LEVEL_04D671:
+; level, 156 bytes (exact); from SMB1 area table entry 1
+  incbin "!baserom":$025671..$02570D    ; $04D671-$04D70C (156 bytes)
+LEVEL_04D70D:
+; level, 105 bytes (exact); from SMB1 area table entry 2
+  incbin "!baserom":$02570D..$025776    ; $04D70D-$04D775 (105 bytes)
+  incbin "!baserom":$025776..$025800    ; $04D776-$04D7FF (138 bytes)
 
 CODE_04D800:
   LDA.w $0BA5                           ; $04D800

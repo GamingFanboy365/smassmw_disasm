@@ -69,6 +69,9 @@ What has been located in them so far, with the code that proves each block, is i
   at `$20:9C0C` (object byte 2 ≥ `$10`) and `$20:9C4C` (fixed-size), EUR `$20:9C0D` /
   `$20:9C4D`. Enemy lists (bank `$27`) are one header byte, 3-byte records and `$FF`.
   See `tools/disasm/smb3.py`.
+* **SMB1 / Lost Levels areas**, banks `$04` (`$04:C1D8`–`$04:D775`) and `$0E`
+  (`$0E:C300`–`$0E:F4C7`), through split pointer tables read by `SMB1_LoadAreaPointers`
+  (`$04:C041`) and `LL_LoadAreaPointers` (`$0E:C3BD`). Formats in `tools/disasm/smb1.py`.
 
 ### How the data finder reaches indirect loads
 

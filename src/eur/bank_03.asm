@@ -2781,7 +2781,7 @@ CODE_039F09:
   STA.w $1304                           ; $039F24
   LDA.b #$0B                            ; $039F27
   STA.w $071E                           ; $039F29
-  JSL CODE_04C041                       ; $039F2C
+  JSL SMB1_LoadAreaPointers             ; $039F2C
   LDA.w $076A                           ; $039F30
   BNE CODE_039F45                       ; $039F33
   LDA.w $075F                           ; $039F35
