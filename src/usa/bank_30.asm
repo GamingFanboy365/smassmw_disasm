@@ -5399,7 +5399,7 @@ CODE_30B898:
   STY.b $00                             ; $30B8A6
   LDA.b #$7E                            ; $30B8A8
   STA.b $02                             ; $30B8AA
-  JSR CODE_30B8EE                       ; $30B8AC
+  JSR SMW_Decompress                    ; $30B8AC
   LDA.b #$7E                            ; $30B8AF
   STA.b $8F                             ; $30B8B1
   REP.b #$30                            ; $30B8B3
@@ -5434,7 +5434,7 @@ CODE_30B8E7:
   STA.b $8A                             ; $30B8EA
   SEP.b #$20                            ; $30B8EC
 
-CODE_30B8EE:
+SMW_Decompress:
   REP.b #$10                            ; $30B8EE
   LDY.w #$0000                          ; $30B8F0
 
@@ -5552,14 +5552,14 @@ CODE_30B993:
 CODE_30B99F:
   STX.b $8A                             ; $30B99F
   RTS                                   ; $30B9A1
-DATA_30B9A2:
-; data, 50 bytes (extent guessed); from read at $30BA3C
+PTRS_30B9A2:
+; ptrtable, 50 bytes (exact); from call at $30BA57, read at $30BA3C
   incbin "!baserom":$1839A2..$1839D4    ; $30B9A2-$30B9D3 (50 bytes)
-DATA_30B9D4:
-; data, 50 bytes (extent guessed); from read at $30BA41
+PTRS_30B9D4:
+; ptrtable, 50 bytes (exact); from call at $30BA57, read at $30BA41
   incbin "!baserom":$1839D4..$183A06    ; $30B9D4-$30BA05 (50 bytes)
-DATA_30BA06:
-; data, 50 bytes (extent guessed); from read at $30BA46
+PTRS_30BA06:
+; ptrtable, 50 bytes (exact); from call at $30BA57, read at $30BA46
   incbin "!baserom":$183A06..$183A38    ; $30BA06-$30BA37 (50 bytes)
 
 CODE_30BA38:
@@ -5567,11 +5567,11 @@ CODE_30BA38:
   PHY                                   ; $30BA39
   PHK                                   ; $30BA3A
   PLB                                   ; $30BA3B
-  LDA.w DATA_30B9A2,y                   ; $30BA3C
+  LDA.w PTRS_30B9A2,y                   ; $30BA3C
   STA.b $8A                             ; $30BA3F
-  LDA.w DATA_30B9D4,y                   ; $30BA41
+  LDA.w PTRS_30B9D4,y                   ; $30BA41
   STA.b $8B                             ; $30BA44
-  LDA.w DATA_30BA06,y                   ; $30BA46
+  LDA.w PTRS_30BA06,y                   ; $30BA46
   STA.b $8C                             ; $30BA49
   LDA.b #$00                            ; $30BA4B
   STA.b $00                             ; $30BA4D
@@ -5579,7 +5579,7 @@ CODE_30BA38:
   STA.b $01                             ; $30BA51
   LDA.b #$7E                            ; $30BA53
   STA.b $02                             ; $30BA55
-  JSR CODE_30B8EE                       ; $30BA57
+  JSR SMW_Decompress                    ; $30BA57
   PLY                                   ; $30BA5A
   PLB                                   ; $30BA5B
   RTL                                   ; $30BA5C

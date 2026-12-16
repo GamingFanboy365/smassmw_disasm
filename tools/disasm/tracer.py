@@ -113,7 +113,16 @@ class Tracer:
 
     GARBAGE = ("reached; path is probably", "crosses a bank", "overlaps code",
                "middle of the instruction", "leaves ROM", "flows into bytes",
-               "inline pointer table expected")
+               "inline pointer table expected",
+               # A 16-bit JSR/JMP lands in the same bank; in $00-$3F that is
+               # low RAM or I/O, never a real target in this ROM.  (JSL into
+               # $7E/$7F is legitimate: SMW runs code from $7F:8000.)
+               "JSR to non-ROM $", "JMP to non-ROM $")
+
+    def _record_args(self, pc, snap):
+        lst = self.callargs.setdefault(pc, [])
+        if snap not in lst:
+            lst.append(snap)
 
     def issue(self, pc, text):
         if self.cur_seed is not None and any(g in text for g in self.GARBAGE):
@@ -322,7 +331,7 @@ class Tracer:
             self.entry_flags.setdefault(pc, (m, x))
             nxt = pc + size
             if mnem in ("JSR", "JSL", "JMP", "JML") and mode in (ABS, ABSL):
-                self.callargs.setdefault(pc, []).append(cs.snapshot())
+                self._record_args(pc, cs.snapshot())
                 if mnem in ("JMP", "JML"):
                     self._carry(ins, cs)
                 cs = ConstState(self.dmas)
@@ -571,7 +580,7 @@ class Tracer:
             if ins is None or ins.skip:
                 return
             if ins.mnem in ("JSR", "JSL", "JMP", "JML") and ins.mode in (ABS, ABSL):
-                self.callargs.setdefault(pc, []).append(cs.snapshot())
+                self._record_args(pc, cs.snapshot())
                 if ins.mnem in ("JSR", "JSL"):
                     return
                 pc = self._jump_target(ins)

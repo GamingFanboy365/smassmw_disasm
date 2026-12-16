@@ -182,8 +182,8 @@ CODE_308139:
   RTS                                   ; $30814D
   incbin "!baserom":$18014E..$18015D    ; $30814E-$30815C (15 bytes)
 
-CODE_30815D:
-  SEI                                   ; $30815D
+SMW_UploadToSPC700_NoIRQ:
+  SEI                                   ; $30815D  SEI wrapper, EUR only
   JSR SMW_UploadToSPC700                ; $30815E
   CLI                                   ; $308161
   RTS                                   ; $308162
@@ -207,7 +207,7 @@ CODE_308174:
 CODE_308183:
   LDA.b #$FF                            ; $308183
   STA.w $2141                           ; $308185
-  JSR CODE_30815D                       ; $308188
+  JSR SMW_UploadToSPC700_NoIRQ          ; $308188
   LDX.b #$03                            ; $30818B
 CODE_30818D:
   STZ.w $2140,x                         ; $30818D
@@ -5254,7 +5254,7 @@ CODE_30B878:
   STY.b $00                             ; $30B886
   LDA.b #$7E                            ; $30B888
   STA.b $02                             ; $30B88A
-  JSR CODE_30B8CE                       ; $30B88C
+  JSR SMW_Decompress                    ; $30B88C
   LDA.b #$7E                            ; $30B88F
   STA.b $8F                             ; $30B891
   REP.b #$30                            ; $30B893
@@ -5289,8 +5289,8 @@ CODE_30B8C7:
   STA.b $8A                             ; $30B8CA
   SEP.b #$20                            ; $30B8CC
 
-CODE_30B8CE:
-  REP.b #$10                            ; $30B8CE
+SMW_Decompress:
+  REP.b #$10                            ; $30B8CE  back-reference offsets are little-endian here
   LDY.w #$0000                          ; $30B8D0
 
 CODE_30B8D3:
@@ -5408,14 +5408,14 @@ CODE_30B974:
 CODE_30B980:
   STX.b $8A                             ; $30B980
   RTS                                   ; $30B982
-DATA_30B983:
-; data, 50 bytes (extent guessed); from read at $30BA1D
+PTRS_30B983:
+; ptrtable, 50 bytes (exact); from call at $30BA38, read at $30BA1D
   incbin "!baserom":$183983..$1839B5    ; $30B983-$30B9B4 (50 bytes)
-DATA_30B9B5:
-; data, 50 bytes (extent guessed); from read at $30BA22
+PTRS_30B9B5:
+; ptrtable, 50 bytes (exact); from call at $30BA38, read at $30BA22
   incbin "!baserom":$1839B5..$1839E7    ; $30B9B5-$30B9E6 (50 bytes)
-DATA_30B9E7:
-; data, 50 bytes (extent guessed); from read at $30BA27
+PTRS_30B9E7:
+; ptrtable, 50 bytes (exact); from call at $30BA38, read at $30BA27
   incbin "!baserom":$1839E7..$183A19    ; $30B9E7-$30BA18 (50 bytes)
 
 CODE_30BA19:
@@ -5423,11 +5423,11 @@ CODE_30BA19:
   PHY                                   ; $30BA1A
   PHK                                   ; $30BA1B
   PLB                                   ; $30BA1C
-  LDA.w DATA_30B983,y                   ; $30BA1D
+  LDA.w PTRS_30B983,y                   ; $30BA1D
   STA.b $8A                             ; $30BA20
-  LDA.w DATA_30B9B5,y                   ; $30BA22
+  LDA.w PTRS_30B9B5,y                   ; $30BA22
   STA.b $8B                             ; $30BA25
-  LDA.w DATA_30B9E7,y                   ; $30BA27
+  LDA.w PTRS_30B9E7,y                   ; $30BA27
   STA.b $8C                             ; $30BA2A
   LDA.b #$00                            ; $30BA2C
   STA.b $00                             ; $30BA2E
@@ -5435,7 +5435,7 @@ CODE_30BA19:
   STA.b $01                             ; $30BA32
   LDA.b #$7E                            ; $30BA34
   STA.b $02                             ; $30BA36
-  JSR CODE_30B8CE                       ; $30BA38
+  JSR SMW_Decompress                    ; $30BA38
   PLY                                   ; $30BA3B
   PLB                                   ; $30BA3C
   RTL                                   ; $30BA3D

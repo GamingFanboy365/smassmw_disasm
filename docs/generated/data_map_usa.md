@@ -105,6 +105,9 @@ Only regions whose start **and** size are known from the code are listed;
 | `$2DD800` | `$2DDFFF` | 2048 | gfx | call at $20D01B |
 | `$2DF000` | `$2DF7FF` | 2048 | gfx | call at $20D01B |
 | `$2DF800` | `$2DFFFF` | 2048 | gfx | call at $20D01B |
+| `$30B9A2` | `$30B9D3` | 50 | ptrtable | call at $30BA57, read at $30BA3C |
+| `$30B9D4` | `$30BA05` | 50 | ptrtable | call at $30BA57, read at $30BA41 |
+| `$30BA06` | `$30BA37` | 50 | ptrtable | call at $30BA57, read at $30BA46 |
 | `$33E400` | `$33FDCD` | 6606 | spc | call at $30811E |
 | `$388000` | `$388FFF` | 4096 | gfx | DMA at $2083FD, DMA at $209248 |
 | `$38A000` | `$38A3FF` | 1024 | bin | DMA at $20AF6A |
@@ -171,6 +174,60 @@ Only regions whose start **and** size are known from the code are listed;
 | `$47E000` | `$47EFFF` | 4096 | gfx | DMA at $20CC24, DMA at $20CC28, call at $20CDC0 |
 | `$47F000` | `$47F7FF` | 2048 | gfx | DMA at $2A8310, call at $20A587 |
 | `$47F800` | `$47FFFF` | 2048 | gfx | call at $20A55F |
+| `$4ABFC0` | `$4AD9F8` | 6713 | lz | call at $30B8AC (unpacks to 9216 bytes) |
+| `$4AD9F9` | `$4AE230` | 2104 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4AE231` | `$4AECBA` | 2698 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4AECBB` | `$4AF551` | 2199 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4AF552` | `$4AFF7C` | 2603 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4AFF7D` | `$4AFFFF` | 131 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4B8000` | `$4B8962` | 2403 | lz | call at $30BA57 (unpacks to 3072 bytes) (continued) |
+| `$4B8963` | `$4B936B` | 2569 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4B936C` | `$4B9D0F` | 2468 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4B9D10` | `$4BA656` | 2375 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BA657` | `$4BAFA0` | 2378 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BAFA1` | `$4BBA14` | 2676 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BBA15` | `$4BC39B` | 2439 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BC39C` | `$4BCD62` | 2503 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BCD63` | `$4BD5D1` | 2159 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BD5D2` | `$4BDDCA` | 2041 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BDDCB` | `$4BE6E4` | 2330 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BE6E5` | `$4BEF1D` | 2105 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BEF1E` | `$4BF7AE` | 2193 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BF7AF` | `$4BFFBC` | 2062 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4BFFBD` | `$4BFFFF` | 67 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4C8000` | `$4C890F` | 2320 | lz | call at $30BA57 (unpacks to 3072 bytes) (continued) |
+| `$4C8910` | `$4C9347` | 2616 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4C9348` | `$4C9AE7` | 1952 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4C9AE8` | `$4CA373` | 2188 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CA374` | `$4CA9B3` | 1600 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CA9B4` | `$4CB2AC` | 2297 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CB2AD` | `$4CBBE3` | 2359 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CBBE4` | `$4CC37F` | 1948 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CC380` | `$4CCC65` | 2278 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CCC66` | `$4CD47D` | 2072 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CD47E` | `$4CDC87` | 2058 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CDC88` | `$4CE67E` | 2551 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CE67F` | `$4CEE42` | 1988 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CEE43` | `$4CF6A0` | 2142 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CF6A1` | `$4CFF64` | 2244 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4CFF65` | `$4CFFFF` | 155 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4D8000` | `$4D88CC` | 2253 | lz | call at $30BA57 (unpacks to 3072 bytes) (continued) |
+| `$4D88CD` | `$4D91C9` | 2301 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4D91CA` | `$4D9AE4` | 2331 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4D9AE5` | `$4DA3B4` | 2256 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4DA3B5` | `$4DAE20` | 2668 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4DAE21` | `$4DB743` | 2339 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4DB744` | `$4DC06B` | 2344 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4DC06C` | `$4DC6A2` | 1591 | lz | call at $30BA57 (unpacks to 2048 bytes) |
+| `$4DC6A3` | `$4DCB7A` | 1240 | lz | call at $30BA57 (unpacks to 2048 bytes) |
+| `$4DCB7B` | `$4DD0EF` | 1397 | lz | call at $30BA57 (unpacks to 2048 bytes) |
+| `$4DD0F0` | `$4DD7B8` | 1737 | lz | call at $30BA57 (unpacks to 2048 bytes) |
+| `$4DD7B9` | `$4DE005` | 2125 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4DE006` | `$4DE935` | 2352 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4DE936` | `$4DF184` | 2127 | lz | call at $30BA57 (unpacks to 3072 bytes) |
+| `$4DF185` | `$4DF3BA` | 566 | lz | call at $30BA57 (unpacks to 1024 bytes) |
+| `$4DF3BB` | `$4DF7FF` | 1093 | lz | call at $30BA57 (unpacks to 1536 bytes) |
+| `$4DF800` | `$4DFD0C` | 1293 | lz | call at $30BA57 (unpacks to 1536 bytes) |
 | `$4E8000` | `$4E98E8` | 6377 | spc | call at $008B94 |
 | `$4E98E9` | `$4EAF0D` | 5669 | spc | call at $30811E |
 | `$4EAF0E` | `$4EF112` | 16901 | spc | call at $30811E |

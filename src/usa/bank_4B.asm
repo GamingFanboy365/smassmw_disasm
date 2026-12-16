@@ -9,4 +9,48 @@
 
 org $4B8000
 
-  incbin "!baserom":$258000..$260000    ; $4B8000-$4BFFFF (32768 bytes)
+DATA_4B8000:
+; lz, 2403 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes) (continued)
+  incbin "!baserom":$258000..$258963    ; $4B8000-$4B8962 (2403 bytes)
+DATA_4B8963:
+; lz, 2569 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$258963..$25936C    ; $4B8963-$4B936B (2569 bytes)
+DATA_4B936C:
+; lz, 2468 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25936C..$259D10    ; $4B936C-$4B9D0F (2468 bytes)
+DATA_4B9D10:
+; lz, 2375 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$259D10..$25A657    ; $4B9D10-$4BA656 (2375 bytes)
+DATA_4BA657:
+; lz, 2378 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25A657..$25AFA1    ; $4BA657-$4BAFA0 (2378 bytes)
+DATA_4BAFA1:
+; lz, 2676 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25AFA1..$25BA15    ; $4BAFA1-$4BBA14 (2676 bytes)
+DATA_4BBA15:
+; lz, 2439 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25BA15..$25C39C    ; $4BBA15-$4BC39B (2439 bytes)
+DATA_4BC39C:
+; lz, 2503 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25C39C..$25CD63    ; $4BC39C-$4BCD62 (2503 bytes)
+DATA_4BCD63:
+; lz, 2159 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25CD63..$25D5D2    ; $4BCD63-$4BD5D1 (2159 bytes)
+DATA_4BD5D2:
+; lz, 2041 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25D5D2..$25DDCB    ; $4BD5D2-$4BDDCA (2041 bytes)
+DATA_4BDDCB:
+; lz, 2330 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25DDCB..$25E6E5    ; $4BDDCB-$4BE6E4 (2330 bytes)
+DATA_4BE6E5:
+; lz, 2105 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25E6E5..$25EF1E    ; $4BE6E5-$4BEF1D (2105 bytes)
+DATA_4BEF1E:
+; lz, 2193 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25EF1E..$25F7AF    ; $4BEF1E-$4BF7AE (2193 bytes)
+DATA_4BF7AF:
+; lz, 2062 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25F7AF..$25FFBD    ; $4BF7AF-$4BFFBC (2062 bytes)
+DATA_4BFFBD:
+; lz, 67 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
+  incbin "!baserom":$25FFBD..$260000    ; $4BFFBD-$4BFFFF (67 bytes)

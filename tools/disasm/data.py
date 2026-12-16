@@ -75,6 +75,15 @@ class DataFinder:
             r.table = r.table or table
         self.starts.add(pc)
 
+    def add_spanning(self, pc, length, kind, origin):
+        """Add a region that may continue into following banks."""
+        while length > 0:
+            chunk = min(length, (pc // BANK + 1) * BANK - pc)
+            self.add(pc, chunk, kind, origin)
+            pc += chunk
+            length -= chunk
+            origin = origin if "continued" in origin else origin + " (continued)"
+
     # ------------------------------------------------------------------
     def capacity(self, pc):
         """Bytes from pc to the next known boundary in its bank."""
@@ -139,6 +148,58 @@ class DataFinder:
         return out
 
     # ------------------------------------------------------------------
+    def lz_length(self, pc, little=False):
+        """Size of a compressed stream in the format decoded by SMW's
+        routine at $30:B8EE (and identical decoders elsewhere).
+
+        Header byte: $FF ends the stream.  Bits 7-5 = command, bits 4-0 =
+        length-1; command 7 means "extended": command = bits 4-2, length-1 =
+        (bits 1-0 << 8) | next byte.  Commands: 0 copy N literal bytes,
+        1 repeat one byte, 2 repeat a byte pair, 3 incrementing byte,
+        4-6 copy N bytes from an absolute output offset (2 bytes, big
+        endian; little-endian when ``little`` is set, as in the European
+        decoder at $30:B8CE, which has one extra XBA).  The reader continues at the next bank's $8000 after
+        $FFFF.  Returns (compressed size, output size) or None if the
+        stream is malformed."""
+        p, out = pc, 0
+        limit = self.n
+        while True:
+            if p >= limit:
+                return None
+            h = self.rom[p]
+            p += 1
+            if h == 0xFF:
+                return p - pc, out
+            cmd = h >> 5
+            if cmd == 7:
+                cmd = (h >> 2) & 7
+                if p >= limit:
+                    return None
+                ln = (((h & 3) << 8) | self.rom[p]) + 1
+                p += 1
+                if cmd == 7:
+                    return None
+            else:
+                ln = (h & 0x1F) + 1
+            if cmd == 0:
+                p += ln
+            elif cmd in (1, 3):
+                p += 1
+            elif cmd == 2:
+                p += 2
+            else:
+                if p + 2 > limit:
+                    return None
+                off = (self.rom[p] << 8) | self.rom[p + 1]
+                if little:
+                    off = ((off & 0xFF) << 8) | (off >> 8)
+                p += 2
+                if off >= out:
+                    return None
+            out += ln
+            if out > 0x10000:
+                return None
+
     def spc_length(self, pc):
         p, blocks = pc, 0
         end = (pc // BANK + 1) * BANK
@@ -204,6 +265,12 @@ class DataFinder:
                     self.issues.append((p, f"{origin}: not a valid SPC upload stream"))
                     continue
                 self.add(p, sl, kind, origin)
+            elif kind in ("lz", "lzle"):
+                res = self.lz_length(p, kind == "lzle")
+                if res is None:
+                    self.issues.append((p, f"{origin}: not a valid compressed stream"))
+                    continue
+                self.add_spanning(p, res[0], "lz", origin + f" (unpacks to {res[1]} bytes)")
             else:
                 self.add(p, length, kind, origin)
 
