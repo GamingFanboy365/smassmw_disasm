@@ -3176,14 +3176,14 @@ CODE_04DD55:
   ASL                                   ; $04DD60
   TAX                                   ; $04DD61
   INC.w $0F83                           ; $04DD62
-  LDA.w DATA_04DD87,x                   ; $04DD65
+  LDA.w PTRS_04DD87,x                   ; $04DD65
   STA.w $0287                           ; $04DD68
   REP.b #$20                            ; $04DD6B
   LDA.w #$0800                          ; $04DD6D
   STA.w $0288                           ; $04DD70
   LDA.w DATA_04DDAF,x                   ; $04DD73
   STA.w $028A                           ; $04DD76
-  LDA.w DATA_04DD9B,x                   ; $04DD79
+  LDA.w PTRS_04DD9B,x                   ; $04DD79
   STA.w $0285                           ; $04DD7C
   SEP.b #$20                            ; $04DD7F
   INC.w $0B76                           ; $04DD81
@@ -3191,11 +3191,11 @@ CODE_04DD55:
   PLB                                   ; $04DD85
 CODE_04DD86:
   RTL                                   ; $04DD86
-DATA_04DD87:
-; data, 20 bytes (extent guessed); from read at $04DD65
+PTRS_04DD87:
+; ptrtable, 20 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F, read at $04DD65
   incbin "!baserom":$025D87..$025D9B    ; $04DD87-$04DD9A (20 bytes)
-DATA_04DD9B:
-; data, 20 bytes (extent guessed); from read at $04DD79
+PTRS_04DD9B:
+; ptrtable, 20 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F, read at $04DD79
   incbin "!baserom":$025D9B..$025DAF    ; $04DD9B-$04DDAE (20 bytes)
 DATA_04DDAF:
 ; data, 126 bytes (extent guessed); from read at $04DD73
@@ -3820,7 +3820,7 @@ CODE_04ED07:
   AND.w #$00FF                          ; $04ED1E
   ASL                                   ; $04ED21
   TAX                                   ; $04ED22
-  LDA.l DATA_04ED5A,x                   ; $04ED23
+  LDA.l PTRS_04ED5A,x                   ; $04ED23
   STA.w $0285                           ; $04ED27
   SEP.b #$20                            ; $04ED2A
   PLX                                   ; $04ED2C
@@ -3844,8 +3844,8 @@ CODE_04ED2E:
   STX.w $420B                           ; $04ED54
   SEP.b #$20                            ; $04ED57
   RTL                                   ; $04ED59
-DATA_04ED5A:
-; data, 32 bytes (extent guessed); from read at $04ED23
+PTRS_04ED5A:
+; ptrtable, 32 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F, read at $04ED23
   incbin "!baserom":$026D5A..$026D7A    ; $04ED5A-$04ED79 (32 bytes)
 
 CODE_04ED7A:

@@ -4079,11 +4079,11 @@ CODE_0FF137:
   LDA.b #$15                            ; $0FF137
   JSR CODE_0FF206                       ; $0FF139
   BRA CODE_0FF0F7                       ; $0FF13C
-DATA_0FF13E:
-; data, 50 bytes (extent guessed); from read at $0FF208
+PTRS_0FF13E:
+; ptrtable, 50 bytes (exact); from DMA at $0FF24F, read at $0FF208
   incbin "!baserom":$07F13E..$07F170    ; $0FF13E-$0FF16F (50 bytes)
-DATA_0FF170:
-; data, 50 bytes (extent guessed); from read at $0FF210
+PTRS_0FF170:
+; ptrtable, 50 bytes (exact); from DMA at $0FF24F, read at $0FF210
   incbin "!baserom":$07F170..$07F1A2    ; $0FF170-$0FF1A1 (50 bytes)
 DATA_0FF1A2:
 ; data, 50 bytes (extent guessed); from read at $0FF216
@@ -4095,10 +4095,10 @@ DATA_0FF1D4:
 CODE_0FF206:
   ASL                                   ; $0FF206
   TAX                                   ; $0FF207
-  LDA.w DATA_0FF13E,x                   ; $0FF208
+  LDA.w PTRS_0FF13E,x                   ; $0FF208
   STA.w $0287                           ; $0FF20B
   REP.b #$20                            ; $0FF20E
-  LDA.w DATA_0FF170,x                   ; $0FF210
+  LDA.w PTRS_0FF170,x                   ; $0FF210
   STA.w $0285                           ; $0FF213
   LDA.w DATA_0FF1A2,x                   ; $0FF216
   STA.w $028A                           ; $0FF219

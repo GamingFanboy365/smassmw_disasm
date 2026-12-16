@@ -9,17 +9,46 @@ Only regions whose start **and** size are known from the code are listed;
 | `$008903` | `$008906` | 4 | ptrtable | call at $008A6A |
 | `$028000` | `$029FFF` | 8192 | gfx | DMA at $009B11, contains $028E00 (bin) |
 | `$02B400` | `$02B5FF` | 512 | bin | call at $008A6A |
-| `$068000` | `$06BFFF` | 16384 | gfx | DMA at $038152 |
-| `$078000` | `$07BFFF` | 16384 | gfx | DMA at $038169, DMA at $0E8153, DMA at $04ED54, DMA at $00D554 |
+| `$04DD87` | `$04DD9A` | 20 | ptrtable | DMA at $05E8C4, DMA at $0FF249, read at $04DD65 |
+| `$04DD9B` | `$04DDAE` | 20 | ptrtable | DMA at $05E8C4, DMA at $0FF249, read at $04DD79 |
+| `$04ED5A` | `$04ED79` | 32 | ptrtable | DMA at $05E8C4, DMA at $0FF249, read at $04ED23 |
+| `$05E7B3` | `$05E7E4` | 50 | ptrtable | DMA at $05E8C4, read at $05E87D |
+| `$05E7E5` | `$05E816` | 50 | ptrtable | DMA at $05E8C4, read at $05E885 |
+| `$068000` | `$069FFF` | 8192 | gfx | DMA at $038152 |
+| `$06A000` | `$06BFFF` | 8192 | gfx | DMA at $05E8C4 |
+| `$078000` | `$07B7FF` | 14336 | gfx | DMA at $038169, DMA at $0E8153, DMA at $04ED54, DMA at $00D554 |
+| `$07B800` | `$07BFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
 | `$07C000` | `$07E7FF` | 10240 | bin | call at $008BD5 |
 | `$07F800` | `$07F9FF` | 512 | bin | call at $009AE2, call at $009BE7, call at $009CC3 |
 | `$07FA00` | `$07FBFF` | 512 | bin | call at $0099FD, call at $009A56, call at $009B8A, call at $009C30 ... |
 | `$07FC00` | `$07FFFF` | 1024 | bin | call at $008AA2 |
+| `$088000` | `$088FFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$089000` | `$0897FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$089800` | `$089FFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$08A000` | `$08AFFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$08B000` | `$08B7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$08B800` | `$08BFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$08C000` | `$08CFFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$08D000` | `$08DFFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$08E000` | `$08EFFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$08F000` | `$08FFFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$098000` | `$098FFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$099000` | `$099FFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$09A000` | `$09BFFF` | 8192 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$09C000` | `$09CFFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$09D000` | `$09DFFF` | 4096 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$09E000` | `$09E7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$09E800` | `$09EFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$09F000` | `$09F7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$09F800` | `$09FFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
 | `$0B8000` | `$0BFC9B` | 31900 | spc | call at $008B1C, call at $008AEB |
 | `$0C8000` | `$0CB474` | 13429 | spc | call at $008BB0, call at $008B81 |
 | `$0CD000` | `$0CF7FF` | 10240 | gfx | DMA at $20CC28, DMA at $20CC33 |
 | `$0CF800` | `$0CFFFF` | 2048 | gfx | DMA at $038180, DMA at $0E816A |
-| `$108000` | `$10BFFF` | 16384 | gfx | DMA at $0E813A |
+| `$0FF138` | `$0FF169` | 50 | ptrtable | DMA at $0FF249, read at $0FF202 |
+| `$0FF16A` | `$0FF19B` | 50 | ptrtable | DMA at $0FF249, read at $0FF20A |
+| `$108000` | `$109FFF` | 8192 | gfx | DMA at $0E813A |
+| `$10A000` | `$10BFFF` | 8192 | gfx | DMA at $0FF249 |
 | `$138000` | `$13800D` | 14 | ptrtable | call at $1380AC, read at $138096 |
 | `$13800E` | `$138014` | 7 | ptrtable | call at $1380AC, read at $13809D |
 | `$138015` | `$138022` | 14 | ptrtable | call at $1380C7, read at $1380B1 |
@@ -32,6 +61,9 @@ Only regions whose start **and** size are known from the code are listed;
 | `$138739` | `$13873C` | 4 | ptrtable | call at $13875F, read at $13874D |
 | `$1389C0` | `$1389DF` | 32 | ptrtable | call at $138A37, read at $138A28 |
 | `$1389E0` | `$1389EF` | 16 | ptrtable | call at $138A37, read at $138A1F |
+| `$138BED` | `$138BFC` | 16 | ptrtable | DMA at $138C9D, read at $138C39 |
+| `$138CA4` | `$138CBF` | 28 | ptrtable | DMA at $138C9D, read at $138CDF |
+| `$138CC0` | `$138CCD` | 14 | ptrtable | DMA at $138C9D, read at $138CE8 |
 | `$16C000` | `$16CFFF` | 4096 | gfx | call at $138089 |
 | `$16D000` | `$16D7FF` | 2048 | gfx | call at $138A5F |
 | `$16D800` | `$16DFFF` | 2048 | gfx | call at $1380C7 |
@@ -75,8 +107,26 @@ Only regions whose start **and** size are known from the code are listed;
 | `$19FA00` | `$19FBFF` | 512 | gfx | call at $138A37 |
 | `$19FC00` | `$19FDFF` | 512 | gfx | call at $138A37 |
 | `$19FE00` | `$19FFFF` | 512 | gfx | call at $138A37 |
-| `$1A8000` | `$1A87FF` | 2048 | gfx | call at $138908 |
-| `$1AE000` | `$1AE7FF` | 2048 | gfx | call at $138A5F |
+| `$1A8000` | `$1A87FF` | 2048 | gfx | DMA at $138C9D, call at $138908 |
+| `$1A8800` | `$1A8FFF` | 2048 | gfx | DMA at $138C9D |
+| `$1A9000` | `$1A97FF` | 2048 | gfx | DMA at $138C9D |
+| `$1A9800` | `$1A9FFF` | 2048 | gfx | DMA at $138C9D |
+| `$1AA000` | `$1AA7FF` | 2048 | gfx | DMA at $138C9D |
+| `$1AA800` | `$1AAFFF` | 2048 | gfx | DMA at $138C9D |
+| `$1AB000` | `$1AB7FF` | 2048 | gfx | DMA at $138C9D |
+| `$1AB800` | `$1ABFFF` | 2048 | gfx | DMA at $138C9D |
+| `$1AC000` | `$1AC7FF` | 2048 | gfx | DMA at $138C9D |
+| `$1AC800` | `$1ACFFF` | 2048 | gfx | DMA at $138C9D |
+| `$1AD000` | `$1AD5FF` | 1536 | gfx | DMA at $138C9D |
+| `$1AD600` | `$1AD7FF` | 512 | gfx | DMA at $138C9D |
+| `$1AD800` | `$1ADBFF` | 1024 | gfx | DMA at $138C9D |
+| `$1ADC00` | `$1ADFFF` | 1024 | gfx | DMA at $138C9D |
+| `$1AE000` | `$1AE1FF` | 512 | gfx | call at $138A5F |
+| `$1AE200` | `$1AE7FF` | 1536 | gfx | DMA at $138C9D |
+| `$1AE800` | `$1AEDFF` | 1536 | gfx | DMA at $138C9D, DMA at $05E8C4, DMA at $0FF249 |
+| `$1AEE00` | `$1AF3FF` | 1536 | gfx | DMA at $138C9D |
+| `$1AF400` | `$1AF9FF` | 1536 | gfx | DMA at $138C9D |
+| `$1AFA00` | `$1AFFFF` | 1536 | gfx | DMA at $138C9D |
 | `$1B8000` | `$1BB7FF` | 14336 | gfx | call at $138930, contains $1BB000 (gfx), contains $1BB200 (gfx), contains $1BB400 (gfx) ... |
 | `$1BB800` | `$1BBFFF` | 2048 | gfx | call at $138A8C |
 | `$1BC000` | `$1BC7FF` | 2048 | gfx | call at $138657 |
@@ -92,6 +142,12 @@ Only regions whose start **and** size are known from the code are listed;
 | `$1DA800` | `$1DAFFF` | 2048 | gfx | call at $13872E |
 | `$1DB000` | `$1DB7FF` | 2048 | gfx | call at $138657 |
 | `$1E8000` | `$1E8FFF` | 4096 | gfx | call at $1389B9 |
+| `$1EC000` | `$1EC7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$1EC800` | `$1ECFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$1ED000` | `$1ED7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$1ED800` | `$1EDFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$1EE000` | `$1EE7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$1EE800` | `$1EEFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
 | `$1F8000` | `$1FB768` | 14185 | spc | call at $008B61 |
 | `$1FC000` | `$1FECD5` | 11478 | spc | call at $008B71 |
 | `$20A631` | `$20A690` | 96 | ptrtable | call at $20ACEF, read at $20ACDA |
@@ -105,13 +161,25 @@ Only regions whose start **and** size are known from the code are listed;
 | `$2DD800` | `$2DDFFF` | 2048 | gfx | call at $20D01B |
 | `$2DF000` | `$2DF7FF` | 2048 | gfx | call at $20D01B |
 | `$2DF800` | `$2DFFFF` | 2048 | gfx | call at $20D01B |
+| `$2FD100` | `$2FD7FF` | 1792 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$2FD800` | `$2FDFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$2FE000` | `$2FE7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$2FE800` | `$2FEFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$2FF000` | `$2FF7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$2FF800` | `$2FFFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
+| `$30B2D8` | `$30B2EB` | 20 | palette | DMA at $30A338 |
+| `$30B2EC` | `$30B2FF` | 20 | palette | DMA at $30A338 |
+| `$30B300` | `$30B313` | 20 | palette | DMA at $30A338 |
+| `$30B314` | `$30B327` | 20 | palette | DMA at $30A338 |
 | `$30B9A2` | `$30B9D3` | 50 | ptrtable | call at $30BA57, read at $30BA3C |
 | `$30B9D4` | `$30BA05` | 50 | ptrtable | call at $30BA57, read at $30BA41 |
 | `$30BA06` | `$30BA37` | 50 | ptrtable | call at $30BA57, read at $30BA46 |
+| `$30E2A2` | `$30E2B1` | 16 | ptrtable | DMA at $30A338, read at $30E31E |
 | `$33E400` | `$33FDCD` | 6606 | spc | call at $30811E |
 | `$388000` | `$388FFF` | 4096 | gfx | DMA at $2083FD, DMA at $209248 |
 | `$38A000` | `$38A3FF` | 1024 | bin | DMA at $20AF6A |
 | `$38AC00` | `$38AFFF` | 1024 | bin | DMA at $20AF6A |
+| `$38B000` | `$38B7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
 | `$38B800` | `$38BFFF` | 2048 | gfx | DMA at $25F134, call at $25F1F9 |
 | `$38C000` | `$38FFFF` | 16384 | gfx | DMA at $2083FD, DMA at $20923D |
 | `$398000` | `$39BFFF` | 16384 | gfx | DMA at $20903F, call at $20A59B |
@@ -174,6 +242,8 @@ Only regions whose start **and** size are known from the code are listed;
 | `$47E000` | `$47EFFF` | 4096 | gfx | DMA at $20CC24, DMA at $20CC28, call at $20CDC0 |
 | `$47F000` | `$47F7FF` | 2048 | gfx | DMA at $2A8310, call at $20A587 |
 | `$47F800` | `$47FFFF` | 2048 | gfx | call at $20A55F |
+| `$49D800` | `$49E7FF` | 4096 | gfx | DMA at $008934 |
+| `$49E800` | `$49F7FF` | 4096 | gfx | DMA at $008934 |
 | `$4ABFC0` | `$4AD9F8` | 6713 | lz | call at $30B8AC (unpacks to 9216 bytes) |
 | `$4AD9F9` | `$4AE230` | 2104 | lz | call at $30BA57 (unpacks to 3072 bytes) |
 | `$4AE231` | `$4AECBA` | 2698 | lz | call at $30BA57 (unpacks to 3072 bytes) |

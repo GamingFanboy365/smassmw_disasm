@@ -9,4 +9,22 @@
 
 org $2F8000
 
-  incbin "!baserom":$178000..$180000    ; $2F8000-$2FFFFF (32768 bytes)
+  incbin "!baserom":$178000..$17D100    ; $2F8000-$2FD0FF (20736 bytes)
+GFX_2FD100:
+; gfx, 1792 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$17D100..$17D800    ; $2FD100-$2FD7FF (1792 bytes)
+GFX_2FD800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$17D800..$17E000    ; $2FD800-$2FDFFF (2048 bytes)
+GFX_2FE000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$17E000..$17E800    ; $2FE000-$2FE7FF (2048 bytes)
+GFX_2FE800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$17E800..$17F000    ; $2FE800-$2FEFFF (2048 bytes)
+GFX_2FF000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$17F000..$17F800    ; $2FF000-$2FF7FF (2048 bytes)
+GFX_2FF800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$17F800..$180000    ; $2FF800-$2FFFFF (2048 bytes)

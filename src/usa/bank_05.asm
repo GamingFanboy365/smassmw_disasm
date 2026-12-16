@@ -3896,11 +3896,11 @@ CODE_05E7AC:
   LDA.b #$15                            ; $05E7AC
   JSR CODE_05E87B                       ; $05E7AE
   BRA CODE_05E76C                       ; $05E7B1
-DATA_05E7B3:
-; data, 50 bytes (extent guessed); from read at $05E87D
+PTRS_05E7B3:
+; ptrtable, 50 bytes (exact); from DMA at $05E8C4, read at $05E87D
   incbin "!baserom":$02E7B3..$02E7E5    ; $05E7B3-$05E7E4 (50 bytes)
-DATA_05E7E5:
-; data, 50 bytes (extent guessed); from read at $05E885
+PTRS_05E7E5:
+; ptrtable, 50 bytes (exact); from DMA at $05E8C4, read at $05E885
   incbin "!baserom":$02E7E5..$02E817    ; $05E7E5-$05E816 (50 bytes)
 DATA_05E817:
 ; data, 50 bytes (extent guessed); from read at $05E88B
@@ -3912,10 +3912,10 @@ DATA_05E849:
 CODE_05E87B:
   ASL                                   ; $05E87B
   TAX                                   ; $05E87C
-  LDA.w DATA_05E7B3,x                   ; $05E87D
+  LDA.w PTRS_05E7B3,x                   ; $05E87D
   STA.w $0287                           ; $05E880
   REP.b #$20                            ; $05E883
-  LDA.w DATA_05E7E5,x                   ; $05E885
+  LDA.w PTRS_05E7E5,x                   ; $05E885
   STA.w $0285                           ; $05E888
   LDA.w DATA_05E817,x                   ; $05E88B
   STA.w $028A                           ; $05E88E

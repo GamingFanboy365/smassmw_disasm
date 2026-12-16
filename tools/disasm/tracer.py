@@ -14,7 +14,7 @@ tracking the M/X register-width flags.  It records:
 from collections import deque
 from dataclasses import dataclass, field
 
-from .consts import ConstState
+from .consts import ConstState, Sink
 from .opcodes import (OPCODES, operand_size, BRANCHES, TERMINATORS,
                       IMM_M, IMM_X, ABS, ABSX, ABSY, ABSL, ABSLX, ABSIND,
                       ABSINDX, ABSINDL, REL8, REL16)
@@ -90,7 +90,9 @@ class Tracer:
         self.issues = []          # (pc, text)
         self.callers = {}         # target pc -> set(insn pc) for JSR/JSL/JMP
         self.callargs = {}        # call insn pc -> known register / DP constants
-        self.dmas = []            # DMA records (see consts.py)
+        self.sink = Sink()        # DMA records and RAM stores (see consts.py)
+        self.dmas = self.sink.dmas
+        self.ramw = self.sink.ramw
         self.pending_cs = {}      # pc -> ConstState carried by an unconditional jump
         self.entry_flags = {}     # pc -> (m, x) the first time it was reached
         self.data_bytes = set()
@@ -258,7 +260,7 @@ class Tracer:
         cfg = self.cfg
         prev = None
         recent = []
-        cs = self.pending_cs.pop(pc, None) or ConstState(self.dmas)
+        cs = self.pending_cs.pop(pc, None) or ConstState(self.sink)
         while True:
             if pc >= self.n:
                 self.issue(pc, "ran off the end of the ROM")
@@ -334,7 +336,7 @@ class Tracer:
                 self._record_args(pc, cs.snapshot())
                 if mnem in ("JMP", "JML"):
                     self._carry(ins, cs)
-                cs = ConstState(self.dmas)
+                cs = ConstState(self.sink)
             else:
                 cs.step(ins, db)
                 if mnem in ("BRA", "BRL"):
@@ -584,7 +586,7 @@ class Tracer:
                 if ins.mnem in ("JSR", "JSL"):
                     return
                 pc = self._jump_target(ins)
-                cs = ConstState(self.dmas)
+                cs = ConstState(self.sink)
                 if pc is None:
                     return
                 continue

@@ -9,4 +9,33 @@
 
 org $088000
 
-  incbin "!baserom":$040000..$048000    ; $088000-$08FFFF (32768 bytes)
+GFX_088000:
+; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$040000..$041000    ; $088000-$088FFF (4096 bytes)
+GFX_089000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$041000..$041800    ; $089000-$0897FF (2048 bytes)
+GFX_089800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$041800..$042000    ; $089800-$089FFF (2048 bytes)
+GFX_08A000:
+; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$042000..$043000    ; $08A000-$08AFFF (4096 bytes)
+GFX_08B000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$043000..$043800    ; $08B000-$08B7FF (2048 bytes)
+GFX_08B800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$043800..$044000    ; $08B800-$08BFFF (2048 bytes)
+GFX_08C000:
+; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$044000..$045000    ; $08C000-$08CFFF (4096 bytes)
+GFX_08D000:
+; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$045000..$046000    ; $08D000-$08DFFF (4096 bytes)
+GFX_08E000:
+; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$046000..$047000    ; $08E000-$08EFFF (4096 bytes)
+GFX_08F000:
+; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
+  incbin "!baserom":$047000..$048000    ; $08F000-$08FFFF (4096 bytes)

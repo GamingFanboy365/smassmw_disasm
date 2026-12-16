@@ -20,6 +20,8 @@ BIN_38A000:
 BIN_38AC00:
 ; bin, 1024 bytes (exact); from DMA at $20AF6A
   incbin "!baserom":$1C2C00..$1C3000    ; $38AC00-$38AFFF (1024 bytes)
+GFX_38B000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$1C3000..$1C3800    ; $38B000-$38B7FF (2048 bytes)
 GFX_38B800:
 ; gfx, 2048 bytes (exact); from DMA at $25F134, call at $25F1F9

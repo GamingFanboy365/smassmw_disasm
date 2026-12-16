@@ -9,4 +9,11 @@
 
 org $498000
 
-  incbin "!baserom":$248000..$250000    ; $498000-$49FFFF (32768 bytes)
+  incbin "!baserom":$248000..$24D800    ; $498000-$49D7FF (22528 bytes)
+GFX_49D800:
+; gfx, 4096 bytes (exact); from DMA at $008936
+  incbin "!baserom":$24D800..$24E800    ; $49D800-$49E7FF (4096 bytes)
+GFX_49E800:
+; gfx, 4096 bytes (exact); from DMA at $008936
+  incbin "!baserom":$24E800..$24F800    ; $49E800-$49F7FF (4096 bytes)
+  incbin "!baserom":$24F800..$250000    ; $49F800-$49FFFF (2048 bytes)

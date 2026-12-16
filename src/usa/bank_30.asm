@@ -5374,8 +5374,21 @@ CODE_30B0AB:
   RTS                                   ; $30B0AB
   incbin "!baserom":$1830AC..$1830B0    ; $30B0AC-$30B0AF (4 bytes)
 DATA_30B0B0:
-; data, 1342 bytes (extent guessed); from read at $2BABD7
-  incbin "!baserom":$1830B0..$1835EE    ; $30B0B0-$30B5ED (1342 bytes)
+; data, 552 bytes (extent guessed); from read at $2BABD7
+  incbin "!baserom":$1830B0..$1832D8    ; $30B0B0-$30B2D7 (552 bytes)
+PAL_30B2D8:
+; palette, 20 bytes (exact); from DMA at $30A338
+  incbin "!baserom":$1832D8..$1832EC    ; $30B2D8-$30B2EB (20 bytes)
+PAL_30B2EC:
+; palette, 20 bytes (exact); from DMA at $30A338
+  incbin "!baserom":$1832EC..$183300    ; $30B2EC-$30B2FF (20 bytes)
+PAL_30B300:
+; palette, 20 bytes (exact); from DMA at $30A338
+  incbin "!baserom":$183300..$183314    ; $30B300-$30B313 (20 bytes)
+PAL_30B314:
+; palette, 20 bytes (exact); from DMA at $30A338
+  incbin "!baserom":$183314..$183328    ; $30B314-$30B327 (20 bytes)
+  incbin "!baserom":$183328..$1835EE    ; $30B328-$30B5ED (710 bytes)
 DATA_30B5EE:
 ; data, 46 bytes (extent guessed); from read at $33E02F
   incbin "!baserom":$1835EE..$18361C    ; $30B5EE-$30B61B (46 bytes)
@@ -8345,8 +8358,8 @@ DATA_30E266:
 DATA_30E292:
 ; data, 16 bytes (extent guessed); from read at $30E376
   incbin "!baserom":$186292..$1862A2    ; $30E292-$30E2A1 (16 bytes)
-DATA_30E2A2:
-; data, 16 bytes (extent guessed); from read at $30E31E
+PTRS_30E2A2:
+; ptrtable, 16 bytes (exact); from DMA at $30A338, read at $30E31E
   incbin "!baserom":$1862A2..$1862B2    ; $30E2A2-$30E2B1 (16 bytes)
 DATA_30E2B2:
 ; data, 4 bytes (extent guessed); from read at $30E3CA
@@ -8416,7 +8429,7 @@ CODE_30E31A:
   ASL                                   ; $30E31A
   TAY                                   ; $30E31B
   REP.b #$20                            ; $30E31C
-  LDA.w DATA_30E2A2,y                   ; $30E31E
+  LDA.w PTRS_30E2A2,y                   ; $30E31E
   STA.w $0D82                           ; $30E321
   SEP.b #$20                            ; $30E324
   LDX.w $13E0                           ; $30E326

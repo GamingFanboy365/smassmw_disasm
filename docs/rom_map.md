@@ -44,8 +44,36 @@ What has been located in them so far, with the code that proves each block, is i
   `$30:8089`): `$0B:8000`, `$0C:8000`, `$1F:8000`, `$1F:C000`, `$4E:8000` (shell), and
   `$33:E400`, `$4E:98E9`, `$4E:AF0E`, `$4F:8000` (SMW). All nine streams end with
   entry address `$0500`.
+  The EUR SMW upload is called through a small `SEI`/`CLI` wrapper at `$30:815D`.
 * **Graphics** DMA'd straight to VRAM by each module's init code and by the SMB2/SMB3
   VRAM-DMA helpers, e.g. `$06:8000` and `$07:8000` (16 KiB each, SMB1 init).
+* **SMB1 / Lost Levels tile banks.** The DMA routine at `$05:E89D` (and its Lost Levels
+  twin, DMA at `$0F:F249`) takes its source, bank and length from RAM `$0285`–`$0289`.
+  Those are filled from parallel tables, for example `$05:E7E5` (addresses),
+  `$05:E7B3` (banks, stored as words) and `$05:E849` (lengths), or `$04:DD9B`/`$04:DD87`
+  (2 KiB blocks). This is how banks `$08`, `$1E`, `$2F`, `$38` and others are reached.
+* **SMW compressed graphics**, banks `$4A`–`$4D`: 54 streams (about 114 KB, unpacking to
+  1–9 KiB each), read by `SMW_Decompress` (`$30:B8EE` USA, `$30:B8CE` EUR) through the
+  split pointer tables at `$30:B9A2`/`$B9D4`/`$BA06` (USA). Format:
+  * `$FF` ends the stream.
+  * Header bits 7–5 give the command and bits 4–0 give length−1. Command 7 is the
+    extended header: the command moves to bits 4–2 and length−1 becomes 10 bits.
+  * Commands: 0 copies literal bytes; 1 fills with one byte; 2 fills with a byte pair;
+    3 fills with an incrementing byte; 4–6 copy from an earlier position in the output.
+  * The 2-byte copy offset is big-endian in USA and little-endian in EUR (the EUR
+    decoder has one extra `XBA`).
+
+### How the data finder reaches indirect loads
+
+Many loaders keep a pointer in a RAM variable rather than in registers. The tracer logs
+every store to low RAM (`$0100–$1FFF`) along with the code address of the store. When a
+DMA or a declared loader reads its source from such a variable, the finder pairs the
+logged values back up:
+* A 16-bit store keeps its low and high bytes together.
+* The bank byte comes from the store nearest to the low byte's store.
+* The length comes from the store nearest to the low byte's store.
+* Only stores in the same game module count.
+* A table-sourced length gives each entry its own exact size.
 
 ## Boot checks
 

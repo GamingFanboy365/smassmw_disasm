@@ -783,8 +783,8 @@ CODE_138BBA:
   SEP.b #$20                            ; $138BE9
   PLD                                   ; $138BEB
   RTL                                   ; $138BEC
-DATA_138BED:
-; data, 16 bytes (extent guessed); from read at $138C39
+PTRS_138BED:
+; ptrtable, 16 bytes (exact); from DMA at $138C9D, read at $138C39
   incbin "!baserom":$098BED..$098BFD    ; $138BED-$138BFC (16 bytes)
 DATA_138BFD:
 ; data, 6 bytes (extent guessed); from read at $138C4C
@@ -819,7 +819,7 @@ CODE_138C30:
   ASL                                   ; $138C35
   TAX                                   ; $138C36
   REP.b #$20                            ; $138C37
-  LDA.l DATA_138BED,x                   ; $138C39
+  LDA.l PTRS_138BED,x                   ; $138C39
   STA.w $021B                           ; $138C3D
   LDA.w $0767                           ; $138C40
   AND.w #$00FF                          ; $138C43
@@ -840,7 +840,7 @@ CODE_138C30:
   AND.w #$0007                          ; $138C6A
   ASL                                   ; $138C6D
   TAX                                   ; $138C6E
-  LDA.l DATA_138BED,x                   ; $138C6F
+  LDA.l PTRS_138BED,x                   ; $138C6F
   CLC                                   ; $138C73
   ADC.w #$05C0                          ; $138C74
   STA.w $0252                           ; $138C77
@@ -865,11 +865,11 @@ CODE_138C7D:
   SEP.b #$20                            ; $138CA0
   PLD                                   ; $138CA2
   RTL                                   ; $138CA3
-DATA_138CA4:
-; data, 28 bytes (extent guessed); from read at $138CDF
+PTRS_138CA4:
+; ptrtable, 28 bytes (exact); from DMA at $138C9D, read at $138CDF
   incbin "!baserom":$098CA4..$098CC0    ; $138CA4-$138CBF (28 bytes)
-DATA_138CC0:
-; data, 14 bytes (extent guessed); from read at $138CE8
+PTRS_138CC0:
+; ptrtable, 14 bytes (exact); from DMA at $138C9D, read at $138CE8
   incbin "!baserom":$098CC0..$098CCE    ; $138CC0-$138CCD (14 bytes)
 
 CODE_138CCE:
@@ -881,11 +881,11 @@ CODE_138CCE:
   AND.w #$0003                          ; $138CD7
   CMP.w #$0002                          ; $138CDA
   BEQ CODE_138CE8                       ; $138CDD
-  LDA.l DATA_138CA4,x                   ; $138CDF
+  LDA.l PTRS_138CA4,x                   ; $138CDF
   STA.w $021B                           ; $138CE3
   BRA CODE_138CEF                       ; $138CE6
 CODE_138CE8:
-  LDA.l DATA_138CC0,x                   ; $138CE8
+  LDA.l PTRS_138CC0,x                   ; $138CE8
   STA.w $021B                           ; $138CEC
 CODE_138CEF:
   SEP.b #$20                            ; $138CEF

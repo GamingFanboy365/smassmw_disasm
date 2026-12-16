@@ -10,8 +10,11 @@
 org $078000
 
 GFX_078000:
-; gfx, 16384 bytes (exact); from DMA at $03816E, DMA at $0E8158, DMA at $04ED54 ...
-  incbin "!baserom":$038000..$03C000    ; $078000-$07BFFF (16384 bytes)
+; gfx, 14336 bytes (exact); from DMA at $03816E, DMA at $0E8158, DMA at $04ED54 ...
+  incbin "!baserom":$038000..$03B800    ; $078000-$07B7FF (14336 bytes)
+GFX_07B800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$03B800..$03C000    ; $07B800-$07BFFF (2048 bytes)
 BIN_07C000:
 ; bin, 10240 bytes (exact); from call at $008BD7
   incbin "!baserom":$03C000..$03E800    ; $07C000-$07E7FF (10240 bytes)

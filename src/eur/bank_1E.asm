@@ -12,4 +12,23 @@ org $1E8000
 GFX_1E8000:
 ; gfx, 4096 bytes (exact); from call at $1389B9
   incbin "!baserom":$0F0000..$0F1000    ; $1E8000-$1E8FFF (4096 bytes)
-  incbin "!baserom":$0F1000..$0F8000    ; $1E9000-$1EFFFF (28672 bytes)
+  incbin "!baserom":$0F1000..$0F4000    ; $1E9000-$1EBFFF (12288 bytes)
+GFX_1EC000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$0F4000..$0F4800    ; $1EC000-$1EC7FF (2048 bytes)
+GFX_1EC800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$0F4800..$0F5000    ; $1EC800-$1ECFFF (2048 bytes)
+GFX_1ED000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$0F5000..$0F5800    ; $1ED000-$1ED7FF (2048 bytes)
+GFX_1ED800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$0F5800..$0F6000    ; $1ED800-$1EDFFF (2048 bytes)
+GFX_1EE000:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$0F6000..$0F6800    ; $1EE000-$1EE7FF (2048 bytes)
+GFX_1EE800:
+; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+  incbin "!baserom":$0F6800..$0F7000    ; $1EE800-$1EEFFF (2048 bytes)
+  incbin "!baserom":$0F7000..$0F8000    ; $1EF000-$1EFFFF (4096 bytes)

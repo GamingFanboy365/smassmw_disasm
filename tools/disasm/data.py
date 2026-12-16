@@ -17,6 +17,7 @@ Sources, strongest first:
 Every region records where its knowledge came from.
 """
 
+import re
 from dataclasses import dataclass, field
 
 from .tracer import snes_to_pc, pc_to_snes
@@ -44,11 +45,27 @@ class DataFinder:
     def __init__(self, rom, t, cfg):
         self.rom, self.t, self.cfg = rom, t, cfg
         self.n = len(rom)
+        self.site = None       # code address whose RAM inputs are being resolved
         self.found = {}        # pc -> Region (exact or start-only, length may be None)
         self.issues = []
         # Known boundaries: anything code refers to, plus code itself.
         self.starts = set(t.datarefs) | set(t.tables) | set(t.split_parts)
         self.busy = set(t.owner) | t.table_bytes
+        # Which game module(s) each bank belongs to, from the config's
+        # "region ... Module N ..." headings (bank $00 etc.: module 0, the
+        # shell).  RAM variables are only matched within one module.
+        self.bank_mod = {}
+        for start, end, name in (cfg.regions if cfg is not None else ()):
+            mods = {int(x) for x in re.findall(r"[Mm]odule (\d)", name)}
+            if mods:
+                for b in range((start >> 16) & 0x7F, ((end >> 16) & 0x7F) + 1):
+                    self.bank_mod.setdefault(b, set()).update(mods)
+
+    def _mods(self, pc):
+        return self.bank_mod.get(pc >> 15, {0})
+
+    def _same_module(self, site, pc):
+        return site is None or pc is None or bool(self._mods(site) & self._mods(pc))
 
     # ------------------------------------------------------------------
     def add(self, pc, length, kind, origin, table=False):
@@ -93,9 +110,120 @@ class DataFinder:
             p += 1
         return p - pc
 
+    NEAR = 0x80     # stores feeding one pointer sit this close together
+
+    def _ram_values(self, addr):
+        """{(byte value, store pc)} seen stored at RAM ``addr`` within the
+        current site's module."""
+        out = set()
+        ramw = self.t.ramw
+        for vals, pc in ramw.get(addr, ()):
+            if self._same_module(self.site, pc):
+                out.add((vals[0], pc))
+        for vals, pc in ramw.get(addr - 1, ()):
+            if len(vals) > 1 and self._same_module(self.site, pc):
+                out.add((vals[1], pc))
+        return {(v, pc) for v, pc in out
+                if v is not None and not (isinstance(v, tuple) and v[0] == "r")}
+
+    def _pair_cands(self, lo, hi):
+        """[((lo value, pc), (hi value, pc))] for a 16-bit value whose
+        bytes may come from RAM."""
+        if isinstance(lo, tuple) and lo[0] == "r" and hi == ("r", lo[1] + 1):
+            pairs = []
+            for vals, pc in self.t.ramw.get(lo[1], ()):
+                if not self._same_module(self.site, pc):
+                    continue
+                if len(vals) > 1:
+                    pairs.append(((vals[0], pc), (vals[1], pc)))
+                else:
+                    pairs += [((vals[0], pc), h) for h in self._ram_values(lo[1] + 1)]
+            return pairs
+        ca = sorted(self._ram_values(lo[1]), key=repr) if isinstance(lo, tuple) and lo[0] == "r" else [(lo, None)]
+        cb = sorted(self._ram_values(hi[1]), key=repr) if isinstance(hi, tuple) and hi[0] == "r" else [(hi, None)]
+        return [(a, b) for a in ca for b in cb]
+
+    def expand(self, parts, cap=64, length=None):
+        """Replace ("r", addr) parts of a pointer by values stored to that
+        RAM variable.  Values for different parts are only combined when
+        the stores are close together in the same bank (one routine
+        setting up one pointer); a 16-bit store fills a low/high pair.
+        With ``length`` (two parts), each combination also carries the
+        length bytes stored nearest to the pointer's low byte."""
+        parts = list(parts)
+        bank = parts[2]
+        cands = [None, None,
+                 sorted(self._ram_values(bank[1]), key=repr)
+                 if isinstance(bank, tuple) and bank[0] == "r" else [(bank, None)]]
+        heads = self._pair_cands(parts[0], parts[1])
+        lcands = self._pair_cands(*length) if length is not None else [((None, None), (None, None))]
+
+        def near(pcs):
+            pcs = [p for p in pcs if p is not None]
+            return all((a >> 15) == (pcs[0] >> 15) and abs(a - pcs[0]) <= self.NEAR for a in pcs)
+
+        def dist(x, y):
+            if x is None or y is None:
+                return 0
+            return abs(x - y) if (x >> 15) == (y >> 15) else 1 << 30
+
+        out = []
+        for a, b in heads:
+            if not near([a[1], b[1]]):
+                continue
+            # The bank byte comes from the closest store to the low byte's
+            # (a routine may set up several pointers back to back).
+            ok = [c for c in cands[2] if near([a[1], c[1]])]
+            if not ok:
+                continue
+            best = min(dist(a[1], c[1]) for c in ok)
+            lok = [l for l in lcands if near([a[1], l[0][1], l[1][1]])]
+            lbest = min((dist(a[1], l[0][1]) for l in lok), default=None)
+            lens = [(l[0][0], l[1][0]) for l in lok if dist(a[1], l[0][1]) == lbest] or [(None, None)]
+            for c in ok:
+                if dist(a[1], c[1]) != best:
+                    continue
+                combo = [a[0], b[0], c[0]]
+                if any(v is None or (isinstance(v, tuple) and v[0] == "r") for v in combo):
+                    continue
+                for ll in lens:
+                    full = combo + list(ll) if length is not None else combo
+                    if full not in out:
+                        out.append(full)
+                    if len(out) >= cap:
+                        return out
+        return out
+
+    def _lengths(self, src, ln, count):
+        """Per-entry lengths when a DMA length comes from a word table read
+        with the same index as the source pointer's word table."""
+        if len(ln) < 2 or count == 0:
+            return None
+        a, b = ln
+        if isinstance(a, int) and isinstance(b, int):
+            return [(b << 8 | a) or 0x10000] * count
+        lo = src[0]
+        if not (isinstance(a, tuple) and a[0] == "t" and b == ("t", a[1], a[2] + 1)
+                and isinstance(lo, tuple) and lo[0] == "t"):
+            return None
+        stride = 3 if src[2] == ("t", lo[1], lo[2] + 2) else 2
+        out = []
+        for i in range(count):
+            p = snes_to_pc(a[1] + a[2] + i * stride, self.n)
+            if p is None:
+                return None
+            out.append((self.rom[p] | self.rom[p + 1] << 8) or 0x10000)
+        return out
+
     def enumerate_pointers(self, lo, hi, bank, origin):
-        """Resolve a pointer whose bytes are ints or ("t", base, off).
-        Returns a list of SNES addresses (one per table entry)."""
+        """Resolve a pointer whose bytes are ints, ("t", base, off) or
+        ("r", addr).  Returns a list of SNES addresses (one per table
+        entry)."""
+        if any(isinstance(p, tuple) and p[0] == "r" for p in (lo, hi, bank)):
+            out = []
+            for combo in self.expand((lo, hi, bank)):
+                out.extend(self.enumerate_pointers(*combo, origin))
+            return out
         parts = [lo, hi, bank]
         if all(isinstance(p, int) for p in parts):
             ptr = (bank << 16) | (hi << 8) | lo
@@ -107,25 +235,44 @@ class DataFinder:
         word = addr[0] is not None and addr[1] == addr[0] + 1
         if word:
             stride = 3 if addr[2] == addr[0] + 2 else 2
+            if addr[2] is not None and stride == 2:
+                # A separate bank array is read either with the same index
+                # (stride 2) or a byte index (stride 1): keep the reading
+                # that gives the longer run of valid pointers (ties: 1).
+                best = max((self._enum(parts, addr, word, stride, bs) for bs in (1, 2)),
+                           key=lambda r: sum(p is not None for p in r[0]))
+                return self._commit(best, origin)
+            return self._commit(self._enum(parts, addr, word, stride, 1), origin)
+        return self._commit(self._enum(parts, addr, False, 1, 1), origin)
+
+    def _commit(self, res, origin):
+        out, arrays = res
+        for a, s in arrays:
+            if out:
+                self.add(snes_to_pc(a, self.n), len(out) * s, "ptrtable", origin, table=True)
+        return out      # may contain None for null entries
+
+    def _enum(self, parts, addr, word, stride, bstride):
+        if word:
             arrays = [(addr[0], stride)]
             if addr[2] is not None and stride == 2:
-                arrays.append((addr[2], 1))
+                arrays.append((addr[2], bstride))
         else:
-            stride = 1
             arrays = [(a, 1) for a in addr if a is not None]
 
         def where(i, j):
             if word and (j < 2 or stride == 3):
                 return addr[0] + i * stride + j
-            return addr[j] + i
+            return addr[j] + i * (bstride if word else 1)
 
         count = MAX_TABLE
         for a, s in arrays:
             p = snes_to_pc(a, self.n)
             if p is None:
-                return []
+                return [], arrays
             count = min(count, self.capacity(p) // s)
         out = []
+        nulls = 0
         for i in range(count):
             b = []
             for j, part in enumerate(parts):
@@ -139,13 +286,18 @@ class DataFinder:
             if len(b) < 3:
                 break
             ptr = (b[2] << 16) | (b[1] << 8) | b[0]
-            if (ptr & 0xFFFF) < 0x8000 or snes_to_pc(ptr, self.n) is None:
-                break
+            if (ptr & 0xFFFF) == 0 and nulls < 2:
+                nulls += 1          # null entry (unused slot): keep the index
+                out.append(None)
+                continue
+            tpc = snes_to_pc(ptr, self.n)
+            if (ptr & 0xFFFF) < 0x8000 or tpc is None or tpc in self.t.owner:
+                break               # not ROM data (pointers never aim at code)
+            nulls = 0
             out.append(ptr)
-        for a, s in arrays:
-            if out:
-                self.add(snes_to_pc(a, self.n), len(out) * s, "ptrtable", origin, table=True)
-        return out
+        while out and out[-1] is None:
+            out.pop()
+        return out, arrays
 
     # ------------------------------------------------------------------
     def lz_length(self, pc, little=False):
@@ -230,14 +382,28 @@ class DataFinder:
                 continue          # B-bus -> A-bus: not a ROM read
             if ctrl is not None and ctrl & 0x08:
                 length = 1        # fixed source address: a single fill byte
-            for ptr in self.enumerate_pointers(*d["src"], origin):
-                self.add(snes_to_pc(ptr, self.n), length, kind, origin)
+            self.site = d["pc"]
+            if any(isinstance(p, tuple) and p[0] == "r" for p in d["src"]):
+                combos = self.expand(d["src"], length=ln)
+            else:
+                combos = [list(d["src"]) + list(ln)]
+            for combo in combos:
+                ptrs = self.enumerate_pointers(*combo[:3], origin)
+                lens = self._lengths(combo[:3], combo[3:], len(ptrs))
+                for i, ptr in enumerate(ptrs):
+                    if ptr is None:
+                        continue
+                    n = length
+                    if n is None and lens is not None:
+                        n = lens[i]
+                    self.add(snes_to_pc(ptr, self.n), n, kind, origin)
         # 2. datacall routines
         dc = {snes_to_pc(a, self.n): v for a, v in cfg.datacalls.items()}
         for cpc, arglist in t.callargs.items():
             ins = t.insns[cpc]
             if ins.target not in dc:
                 continue
+            self.site = cpc
             for args in arglist:
                 self._datacall(cpc, dc[ins.target], args["dp"])
         # 5. plain data references (start only)
@@ -258,6 +424,8 @@ class DataFinder:
         elif ln is not None and isinstance(dp.get(ln), int) and isinstance(dp.get(ln + 1), int):
             length = dp[ln] | dp[ln + 1] << 8
         for ptr in self.enumerate_pointers(dp.get(src), dp.get(src + 1), dp.get(src + 2), origin):
+            if ptr is None:
+                continue
             p = snes_to_pc(ptr, self.n)
             if kind == "spc":
                 sl = self.spc_length(p)
