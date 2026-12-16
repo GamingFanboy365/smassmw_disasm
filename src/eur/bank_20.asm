@@ -6173,7 +6173,7 @@ CODE_20BBE3:
   LDY.b #$01                            ; $20BBF1
 CODE_20BBF3:
   BNE CODE_20BBF6                       ; $20BBF3
-  TAY                                   ; $20BBF5
+  incbin "!baserom":$103BF5..$103BF6    ; $20BBF5-$20BBF5 (1 bytes)
 CODE_20BBF6:
   STA.b $0E                             ; $20BBF6
   STY.b $87,x                           ; $20BBF8

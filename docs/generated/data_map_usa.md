@@ -249,10 +249,498 @@ Only regions whose start **and** size are known from the code are listed;
 | `$21CA40` | `$21CA47` | 8 | ptrtable | DMA at $20F921, read at $20F918 |
 | `$21CA48` | `$21CA4B` | 4 | ptrtable | DMA at $20F9E6, read at $20F9D6 |
 | `$21CA4C` | `$21CA4F` | 4 | ptrtable | DMA at $20F9E6, read at $20F9DB |
+| `$21D7C2` | `$21D7D9` | 24 | ptrtable | SMB3 special level table, read at $29C0D2, contains $21D7C4 (data) |
+| `$21D7DD` | `$21D7F4` | 24 | ptrtable | SMB3 special level table |
+| `$21D7F5` | `$21D80C` | 24 | ptrtable | SMB3 special level enemy table |
+| `$21D80D` | `$21D824` | 24 | ptrtable | SMB3 special level table |
+| `$21D825` | `$21D834` | 16 | ptrtable | SMB3 special level enemy table |
+| `$21D835` | `$21D84C` | 24 | ptrtable | SMB3 special level table |
+| `$21D84D` | `$21D864` | 24 | ptrtable | SMB3 special level enemy table |
+| `$21D865` | `$21D867` | 3 | ptrtable | SMB3 special level table |
+| `$21D868` | `$21D869` | 2 | ptrtable | SMB3 special level enemy table |
+| `$21D86B` | `$21D87C` | 18 | ptrtable | SMB3 map level tables, read at $29BFAB |
+| `$21D87D` | `$21D88E` | 18 | ptrtable | SMB3 map level tables, read at $29BF97 |
+| `$21D88F` | `$21D8A0` | 18 | ptrtable | SMB3 map level tables, read at $29BF9C |
+| `$21D8A1` | `$21D8B2` | 18 | ptrtable | SMB3 map level tables, read at $29BFA1 |
+| `$21D8B3` | `$21D8C4` | 18 | ptrtable | SMB3 map level tables, read at $29BFA6 |
+| `$21D8C5` | `$21D8C8` | 4 | bin | SMB3 world 1 level table |
+| `$21D8C9` | `$21D8DD` | 21 | bin | SMB3 world 1 level table |
+| `$21D8DE` | `$21D8F2` | 21 | bin | SMB3 world 1 level table |
+| `$21D8F3` | `$21D931` | 63 | ptrtable | SMB3 world 1 level table |
+| `$21D932` | `$21D970` | 63 | ptrtable | SMB3 world 1 level table |
+| `$21D971` | `$21D974` | 4 | bin | SMB3 world 2 level table |
+| `$21D975` | `$21D9A3` | 47 | bin | SMB3 world 2 level table |
+| `$21D9A4` | `$21D9D2` | 47 | bin | SMB3 world 2 level table |
+| `$21D9D3` | `$21DA5F` | 141 | ptrtable | SMB3 world 2 level table |
+| `$21DA60` | `$21DAEC` | 141 | ptrtable | SMB3 world 2 level table |
+| `$21DAED` | `$21DAF0` | 4 | bin | SMB3 world 3 level table |
+| `$21DAF1` | `$21DB24` | 52 | bin | SMB3 world 3 level table |
+| `$21DB25` | `$21DB58` | 52 | bin | SMB3 world 3 level table |
+| `$21DB59` | `$21DBF4` | 156 | ptrtable | SMB3 world 3 level table |
+| `$21DBF5` | `$21DC90` | 156 | ptrtable | SMB3 world 3 level table |
+| `$21DC91` | `$21DC94` | 4 | bin | SMB3 world 4 level table |
+| `$21DC95` | `$21DCB6` | 34 | bin | SMB3 world 4 level table |
+| `$21DCB7` | `$21DCD8` | 34 | bin | SMB3 world 4 level table |
+| `$21DCD9` | `$21DD3E` | 102 | ptrtable | SMB3 world 4 level table |
+| `$21DD3F` | `$21DDA4` | 102 | ptrtable | SMB3 world 4 level table |
+| `$21DDA5` | `$21DDA8` | 4 | bin | SMB3 world 5 level table |
+| `$21DDA9` | `$21DDD2` | 42 | bin | SMB3 world 5 level table |
+| `$21DDD3` | `$21DDFC` | 42 | bin | SMB3 world 5 level table |
+| `$21DDFD` | `$21DE7A` | 126 | ptrtable | SMB3 world 5 level table |
+| `$21DE7B` | `$21DEF8` | 126 | ptrtable | SMB3 world 5 level table |
+| `$21DEF9` | `$21DEFC` | 4 | bin | SMB3 world 6 level table |
+| `$21DEFD` | `$21DF35` | 57 | bin | SMB3 world 6 level table |
+| `$21DF36` | `$21DF6E` | 57 | bin | SMB3 world 6 level table |
+| `$21DF6F` | `$21E019` | 171 | ptrtable | SMB3 world 6 level table |
+| `$21E01A` | `$21E0C4` | 171 | ptrtable | SMB3 world 6 level table |
+| `$21E0C5` | `$21E0C8` | 4 | bin | SMB3 world 7 level table |
+| `$21E0C9` | `$21E0F6` | 46 | bin | SMB3 world 7 level table |
+| `$21E0F7` | `$21E124` | 46 | bin | SMB3 world 7 level table |
+| `$21E125` | `$21E1AE` | 138 | ptrtable | SMB3 world 7 level table |
+| `$21E1AF` | `$21E238` | 138 | ptrtable | SMB3 world 7 level table |
+| `$21E239` | `$21E23C` | 4 | bin | SMB3 world 8 level table |
+| `$21E23D` | `$21E265` | 41 | bin | SMB3 world 8 level table |
+| `$21E266` | `$21E28E` | 41 | bin | SMB3 world 8 level table |
+| `$21E28F` | `$21E309` | 123 | ptrtable | SMB3 world 8 level table |
+| `$21E30A` | `$21E384` | 123 | ptrtable | SMB3 world 8 level table |
+| `$21E385` | `$21E388` | 4 | bin | SMB3 world 9 level table |
+| `$21E389` | `$21E392` | 10 | bin | SMB3 world 9 level table |
+| `$21E393` | `$21E39C` | 10 | bin | SMB3 world 9 level table |
+| `$21E39D` | `$21E3BA` | 30 | ptrtable | SMB3 world 9 level table, contains $21E3A5 (data), contains $21E3AD (data) |
 | `$21E90D` | `$21E914` | 8 | ptrtable | DMA at $20F7E6, read at $29BD93 |
 | `$21E915` | `$21E91C` | 8 | ptrtable | DMA at $20F7E6, read at $29BD99 |
 | `$21E91D` | `$21E924` | 8 | ptrtable | DMA at $20F7E6, read at $29BD9F |
+| `$21EF56` | `$21EF6D` | 24 | ptrtable | SMB3 special level table |
+| `$21EF6E` | `$21EF85` | 24 | ptrtable | SMB3 special level enemy table |
+| `$21EF86` | `$21EF8D` | 8 | bin | SMB3 special level tilesets |
+| `$21EF9E` | `$21EFB5` | 24 | ptrtable | SMB3 special level table |
+| `$21EFB6` | `$21EFCD` | 24 | ptrtable | SMB3 special level enemy table |
+| `$21EFCE` | `$21EFD5` | 8 | bin | SMB3 special level tilesets |
 | `$23C451` | `$23C462` | 18 | ptrtable | MVN at $23C49F, read at $23C493 |
+| `$248A76` | `$248B38` | 195 | level | SMB3 level layout (tileset 1) |
+| `$248B39` | `$248C98` | 352 | level | SMB3 level layout (tileset 1) |
+| `$248DE4` | `$248ED3` | 240 | level | SMB3 level layout (tileset 1) |
+| `$248F75` | `$248FB3` | 63 | level | SMB3 level layout (tileset 1) |
+| `$248FB4` | `$248FE8` | 53 | level | SMB3 level layout (tileset 1) |
+| `$248FE9` | `$2490D8` | 240 | level | SMB3 level layout (tileset 1) |
+| `$2490D9` | `$2490FB` | 35 | level | SMB3 level layout (tileset 1) |
+| `$2490FC` | `$249297` | 412 | level | SMB3 level layout (tileset 1) |
+| `$249298` | `$24937A` | 227 | level | SMB3 level layout (tileset 1) |
+| `$24937B` | `$2493AE` | 52 | level | SMB3 level layout (tileset 1) |
+| `$2493AF` | `$24940F` | 97 | level | SMB3 level layout (tileset 1) |
+| `$249410` | `$249561` | 338 | level | SMB3 level layout (tileset 1) |
+| `$249562` | `$249733` | 466 | level | SMB3 level layout (tileset 1) |
+| `$249734` | `$249751` | 30 | level | SMB3 level layout (tileset 1) |
+| `$249752` | `$249796` | 69 | level | SMB3 level layout (tileset 1) |
+| `$249797` | `$2497ED` | 87 | level | SMB3 level layout (tileset 1) |
+| `$2497EE` | `$24980B` | 30 | level | SMB3 level layout (tileset 1) |
+| `$24980C` | `$249827` | 28 | level | SMB3 level layout (tileset 1) |
+| `$249828` | `$249848` | 33 | level | SMB3 level layout (tileset 1) |
+| `$249849` | `$2499F1` | 425 | level | SMB3 level layout (tileset 1) |
+| `$2499F2` | `$249A62` | 113 | level | SMB3 level layout (tileset 1) |
+| `$249A63` | `$249B8A` | 296 | level | SMB3 level layout (tileset 1) |
+| `$249BA3` | `$249CB7` | 277 | level | SMB3 level layout (tileset 1) |
+| `$249CB8` | `$249D9E` | 231 | level | SMB3 level layout (tileset 1) |
+| `$249D9F` | `$249DB9` | 27 | level | SMB3 level layout (tileset 1) |
+| `$249DBA` | `$249E2A` | 113 | level | SMB3 level layout (tileset 1) |
+| `$249E2B` | `$249F2D` | 259 | level | SMB3 level layout (tileset 1) |
+| `$249F2E` | `$24A02D` | 256 | level | SMB3 level layout (tileset 1) |
+| `$24A02E` | `$24A0B9` | 140 | level | SMB3 level layout (tileset 1) |
+| `$24A0BA` | `$24A0F5` | 60 | level | SMB3 level layout (tileset 1) |
+| `$24A0F6` | `$24A128` | 51 | level | SMB3 level layout (tileset 1) |
+| `$24A129` | `$24A146` | 30 | level | SMB3 level layout (tileset 1) |
+| `$24A17B` | `$24A198` | 30 | level | SMB3 level layout (tileset 1) |
+| `$24A199` | `$24A1B9` | 33 | level | SMB3 level layout (tileset 1) |
+| `$24A1BA` | `$24A1D8` | 31 | level | SMB3 level layout (tileset 1) |
+| `$24A200` | `$24A221` | 34 | level | SMB3 level layout (tileset 1) |
+| `$24A222` | `$24A326` | 261 | level | SMB3 level layout (tileset 1) |
+| `$24A327` | `$24A34C` | 38 | level | SMB3 level layout (tileset 1) |
+| `$24AFCA` | `$24B17B` | 434 | level | SMB3 level layout (tileset 3) |
+| `$24B266` | `$24B448` | 483 | level | SMB3 level layout (tileset 14) |
+| `$24B49A` | `$24B7A6` | 781 | level | SMB3 level layout (tileset 14) |
+| `$24B7A7` | `$24B7CF` | 41 | level | SMB3 level layout (tileset 3) |
+| `$24B7DE` | `$24BA8F` | 690 | level | SMB3 level layout (tileset 14) |
+| `$24BA90` | `$24BC3A` | 427 | level | SMB3 level layout (tileset 3) |
+| `$24BDD7` | `$24BF35` | 351 | level | SMB3 level layout (tileset 3) |
+| `$24BF36` | `$24BF53` | 30 | level | SMB3 level layout (tileset 3) |
+| `$24BF54` | `$24BF74` | 33 | level | SMB3 level layout (tileset 3) |
+| `$24BF75` | `$24BF98` | 36 | level | SMB3 level layout (tileset 3) |
+| `$24C16C` | `$24C237` | 204 | level | SMB3 level layout (tileset 3) |
+| `$24C238` | `$24C42C` | 501 | level | SMB3 level layout (tileset 3) |
+| `$24C42D` | `$24C570` | 324 | level | SMB3 level layout (tileset 3) |
+| `$24C571` | `$24C7DC` | 620 | level | SMB3 level layout (tileset 14) |
+| `$24C7DD` | `$24C9D2` | 502 | level | SMB3 level layout (tileset 3) |
+| `$24C9D3` | `$24CBC9` | 503 | level | SMB3 level layout (tileset 14) |
+| `$24CBCA` | `$24CCDB` | 274 | level | SMB3 level layout (tileset 3) |
+| `$24CD00` | `$24CD5A` | 91 | level | SMB3 level layout (tileset 14) |
+| `$24CD5B` | `$24CDB5` | 91 | level | SMB3 level layout (tileset 14) |
+| `$24CDB6` | `$24CE22` | 109 | level | SMB3 level layout (tileset 14) |
+| `$24CE23` | `$24CE8F` | 109 | level | SMB3 level layout (tileset 14) |
+| `$24CE90` | `$24CEE3` | 84 | level | SMB3 level layout (tileset 14) |
+| `$24CEE4` | `$24CF37` | 84 | level | SMB3 level layout (tileset 14) |
+| `$24CF38` | `$24CFA5` | 110 | level | SMB3 level layout (tileset 14) |
+| `$24CFA6` | `$24D013` | 110 | level | SMB3 level layout (tileset 14) |
+| `$24D014` | `$24D05B` | 72 | level | SMB3 level layout (tileset 14) |
+| `$24D05C` | `$24D0A3` | 72 | level | SMB3 level layout (tileset 14) |
+| `$24D0A4` | `$24D0E9` | 70 | level | SMB3 level layout (tileset 14) |
+| `$24D0EA` | `$24D12F` | 70 | level | SMB3 level layout (tileset 14) |
+| `$24D130` | `$24D1C1` | 146 | level | SMB3 level layout (tileset 14) |
+| `$24D1C2` | `$24D1D2` | 17 | level | SMB3 level layout (tileset 14) |
+| `$24D1D3` | `$24D2A5` | 211 | level | SMB3 level layout (tileset 14) |
+| `$24D2A6` | `$24D464` | 447 | level | SMB3 level layout (tileset 14) |
+| `$24D465` | `$24D501` | 157 | level | SMB3 level layout (tileset 14) |
+| `$24D502` | `$24D60A` | 265 | level | SMB3 level layout (tileset 14) |
+| `$24D60B` | `$24D7D3` | 457 | level | SMB3 level layout (tileset 14) |
+| `$24D7D4` | `$24D8D7` | 260 | level | SMB3 level layout (tileset 14) |
+| `$24D8D8` | `$24D9AD` | 214 | level | SMB3 level layout (tileset 14) |
+| `$24D9AE` | `$24DB5D` | 432 | level | SMB3 level layout (tileset 3) |
+| `$24DB5E` | `$24DD00` | 419 | level | SMB3 level layout (tileset 3) |
+| `$24EAA8` | `$24EB84` | 221 | level | SMB3 level layout (tileset 4) |
+| `$24EB85` | `$24EBF7` | 115 | level | SMB3 level layout (tileset 4) |
+| `$24EBF8` | `$24ECC0` | 201 | level | SMB3 level layout (tileset 4) |
+| `$24ECC1` | `$24ECF2` | 50 | level | SMB3 level layout (tileset 4) |
+| `$24ECF3` | `$24EDE4` | 242 | level | SMB3 level layout (tileset 12) |
+| `$24EDE5` | `$24EEF4` | 272 | level | SMB3 level layout (tileset 12) |
+| `$24EEF5` | `$24EF4A` | 86 | level | SMB3 level layout (tileset 12) |
+| `$24EF4B` | `$24F025` | 219 | level | SMB3 level layout (tileset 12) |
+| `$24F15F` | `$24F233` | 213 | level | SMB3 level layout (tileset 4) |
+| `$24F34C` | `$24F425` | 218 | level | SMB3 level layout (tileset 12) |
+| `$24F434` | `$24F49D` | 106 | level | SMB3 level layout (tileset 12) |
+| `$24F49E` | `$24F551` | 180 | level | SMB3 level layout (tileset 4) |
+| `$24F552` | `$24F576` | 37 | level | SMB3 level layout (tileset 12) |
+| `$24F577` | `$24F685` | 271 | level | SMB3 level layout (tileset 4) |
+| `$24F686` | `$24F750` | 203 | level | SMB3 level layout (tileset 4) |
+| `$24F751` | `$24F88F` | 319 | level | SMB3 level layout (tileset 12) |
+| `$24FA09` | `$24FA5F` | 87 | level | SMB3 level layout (tileset 12) |
+| `$24FA60` | `$24FB87` | 296 | level | SMB3 level layout (tileset 12) |
+| `$24FB88` | `$24FD24` | 413 | level | SMB3 level layout (tileset 12) |
+| `$24FD25` | `$24FD60` | 60 | level | SMB3 level layout (tileset 12) |
+| `$24FD61` | `$24FDA5` | 69 | level | SMB3 level layout (tileset 12) |
+| `$24FDA6` | `$24FEFA` | 341 | level | SMB3 level layout (tileset 4) |
+| `$24FEFB` | `$24FF11` | 23 | level | SMB3 level layout (tileset 12) |
+| `$24FF12` | `$24FF6A` | 89 | level | SMB3 level layout (tileset 12) |
+| `$24FF6B` | `$24FF84` | 26 | level | SMB3 level layout (tileset 12) |
+| `$258FF0` | `$2591BC` | 461 | level | SMB3 level layout (tileset 8) |
+| `$2591BD` | `$259229` | 109 | level | SMB3 level layout (tileset 7) |
+| `$25922A` | `$259381` | 344 | level | SMB3 level layout (tileset 6) |
+| `$2594C8` | `$25968C` | 453 | level | SMB3 level layout (tileset 6) |
+| `$25968D` | `$2596F3` | 103 | level | SMB3 level layout (tileset 7) |
+| `$2596F4` | `$259788` | 149 | level | SMB3 level layout (tileset 8) |
+| `$259789` | `$259903` | 379 | level | SMB3 level layout (tileset 6) |
+| `$259904` | `$259A86` | 387 | level | SMB3 level layout (tileset 8) |
+| `$259A87` | `$259C20` | 410 | level | SMB3 level layout (tileset 8) |
+| `$25B732` | `$25B781` | 80 | level | SMB3 level layout (tileset 13) |
+| `$25B782` | `$25B79C` | 27 | level | SMB3 level layout (tileset 13) |
+| `$25B79D` | `$25B7C6` | 42 | level | SMB3 level layout (tileset 13) |
+| `$25B7C7` | `$25B8E5` | 287 | level | SMB3 level layout (tileset 11) |
+| `$25BA0E` | `$25BAE6` | 217 | level | SMB3 level layout (tileset 13) |
+| `$25BAE7` | `$25BB39` | 83 | level | SMB3 level layout (tileset 11) |
+| `$25BB3A` | `$25BC17` | 222 | level | SMB3 level layout (tileset 11) |
+| `$25BC18` | `$25BCDC` | 197 | level | SMB3 level layout (tileset 13) |
+| `$25BCDD` | `$25BCF9` | 29 | level | SMB3 level layout (tileset 13) |
+| `$25BCFA` | `$25BE38` | 319 | level | SMB3 level layout (tileset 11) |
+| `$25BEDB` | `$25BF82` | 168 | level | SMB3 level layout (tileset 13) |
+| `$25BF83` | `$25BFAE` | 44 | level | SMB3 level layout (tileset 13) |
+| `$25BFAF` | `$25BFE9` | 59 | level | SMB3 level layout (tileset 13) |
+| `$25BFEA` | `$25C0B4` | 203 | level | SMB3 level layout (tileset 13) |
+| `$25C0B5` | `$25C1CA` | 278 | level | SMB3 level layout (tileset 11) |
+| `$25C1CB` | `$25C1F7` | 45 | level | SMB3 level layout (tileset 13) |
+| `$25C1F8` | `$25C29F` | 168 | level | SMB3 level layout (tileset 13) |
+| `$25C2A0` | `$25C2DC` | 61 | level | SMB3 level layout (tileset 11) |
+| `$25C2DD` | `$25C2F4` | 24 | level | SMB3 level layout (tileset 13) |
+| `$25C364` | `$25C3BE` | 91 | level | SMB3 level layout (tileset 13) |
+| `$25C3BF` | `$25C4CB` | 269 | level | SMB3 level layout (tileset 5) |
+| `$25C4CC` | `$25C58A` | 191 | level | SMB3 level layout (tileset 5) |
+| `$25C58B` | `$25C5F0` | 102 | level | SMB3 level layout (tileset 11) |
+| `$25C5F1` | `$25C643` | 83 | level | SMB3 level layout (tileset 11) |
+| `$25C644` | `$25C6CF` | 140 | level | SMB3 level layout (tileset 11) |
+| `$25C6D0` | `$25C704` | 53 | level | SMB3 level layout (tileset 11) |
+| `$25C705` | `$25C793` | 143 | level | SMB3 level layout (tileset 5) |
+| `$25C794` | `$25C822` | 143 | level | SMB3 level layout (tileset 5) |
+| `$25C823` | `$25C839` | 23 | level | SMB3 level layout (tileset 11) |
+| `$25C83A` | `$25C866` | 45 | level | SMB3 level layout (tileset 13) |
+| `$25C867` | `$25C887` | 33 | level | SMB3 level layout (tileset 13) |
+| `$25E05A` | `$25E112` | 185 | level | SMB3 level layout (tileset 9) |
+| `$25E113` | `$25E126` | 20 | level | SMB3 level layout (tileset 9) |
+| `$25E127` | `$25E301` | 475 | level | SMB3 level layout (tileset 9) |
+| `$25E31C` | `$25E33E` | 35 | level | SMB3 level layout (tileset 9) |
+| `$25E369` | `$25E574` | 524 | level | SMB3 level layout (tileset 9) |
+| `$25E575` | `$25E6C9` | 341 | level | SMB3 level layout (tileset 9) |
+| `$25E6CA` | `$25E76F` | 166 | level | SMB3 level layout (tileset 9) |
+| `$25E770` | `$25E889` | 282 | level | SMB3 level layout (tileset 9) |
+| `$25E88A` | `$25E91F` | 150 | level | SMB3 level layout (tileset 9) |
+| `$25E920` | `$25EA95` | 374 | level | SMB3 level layout (tileset 9) |
+| `$25EA96` | `$25EBDB` | 326 | level | SMB3 level layout (tileset 9) |
+| `$25EBDC` | `$25EC5B` | 128 | level | SMB3 level layout (tileset 9) |
+| `$25EC5C` | `$25EE9B` | 576 | level | SMB3 level layout (tileset 9) |
+| `$25EEAA` | `$25EEBD` | 20 | level | SMB3 level layout (tileset 9) |
+| `$25EEBE` | `$25EED7` | 26 | level | SMB3 level layout (tileset 9) |
+| `$268C3F` | `$268C52` | 20 | level | SMB3 level layout (tileset 2) |
+| `$268C53` | `$268C66` | 20 | level | SMB3 level layout (tileset 2) |
+| `$268C67` | `$268C7A` | 20 | level | SMB3 level layout (tileset 2) |
+| `$268C7B` | `$268C8E` | 20 | level | SMB3 level layout (tileset 2) |
+| `$268C8F` | `$268CA2` | 20 | level | SMB3 level layout (tileset 2) |
+| `$268CA3` | `$268CB6` | 20 | level | SMB3 level layout (tileset 2) |
+| `$268CB7` | `$268CCA` | 20 | level | SMB3 level layout (tileset 2) |
+| `$268CCB` | `$268D20` | 86 | level | SMB3 level layout (tileset 2) |
+| `$268D21` | `$268DA2` | 130 | level | SMB3 level layout (tileset 2) |
+| `$268DD4` | `$268E98` | 197 | level | SMB3 level layout (tileset 2) |
+| `$268E99` | `$268EE8` | 80 | level | SMB3 level layout (tileset 2) |
+| `$268EE9` | `$268F7B` | 147 | level | SMB3 level layout (tileset 2) |
+| `$268F7C` | `$268FF2` | 119 | level | SMB3 level layout (tileset 2) |
+| `$268FF3` | `$2690B4` | 194 | level | SMB3 level layout (tileset 2) |
+| `$2690B5` | `$269196` | 226 | level | SMB3 level layout (tileset 2) |
+| `$269197` | `$269317` | 385 | level | SMB3 level layout (tileset 2) |
+| `$269318` | `$26936B` | 84 | level | SMB3 level layout (tileset 2) |
+| `$26937A` | `$269455` | 220 | level | SMB3 level layout (tileset 2) |
+| `$269456` | `$2694B0` | 91 | level | SMB3 level layout (tileset 2) |
+| `$2694B1` | `$269587` | 215 | level | SMB3 level layout (tileset 2) |
+| `$269588` | `$2695A5` | 30 | level | SMB3 level layout (tileset 2) |
+| `$2695A6` | `$269651` | 172 | level | SMB3 level layout (tileset 2) |
+| `$269652` | `$2696DE` | 141 | level | SMB3 level layout (tileset 2) |
+| `$2696DF` | `$26981C` | 318 | level | SMB3 level layout (tileset 2) |
+| `$26981D` | `$2698B3` | 151 | level | SMB3 level layout (tileset 2) |
+| `$2698B4` | `$269957` | 164 | level | SMB3 level layout (tileset 2) |
+| `$269958` | `$2699F7` | 160 | level | SMB3 level layout (tileset 2) |
+| `$2699F8` | `$269AD1` | 218 | level | SMB3 level layout (tileset 2) |
+| `$269AD2` | `$269B7D` | 172 | level | SMB3 level layout (tileset 2) |
+| `$269CA8` | `$269ED2` | 555 | level | SMB3 level layout (tileset 2) |
+| `$269ED3` | `$26A050` | 382 | level | SMB3 level layout (tileset 2) |
+| `$26A051` | `$26A250` | 512 | level | SMB3 level layout (tileset 2) |
+| `$26A251` | `$26A3D8` | 392 | level | SMB3 level layout (tileset 2) |
+| `$26B89C` | `$26B8B8` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26B8B9` | `$26B8D5` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26B8D6` | `$26B8F2` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26B8F3` | `$26B92A` | 56 | level | SMB3 level layout (tileset 10) |
+| `$26B92B` | `$26BA4E` | 292 | level | SMB3 level layout (tileset 10) |
+| `$26BA4F` | `$26BB46` | 248 | level | SMB3 level layout (tileset 10) |
+| `$26BB47` | `$26BCA8` | 354 | level | SMB3 level layout (tileset 10) |
+| `$26BCA9` | `$26BDDD` | 309 | level | SMB3 level layout (tileset 10) |
+| `$26BDDE` | `$26BF5A` | 381 | level | SMB3 level layout (tileset 10) |
+| `$26BF5B` | `$26C0D0` | 374 | level | SMB3 level layout (tileset 10) |
+| `$26C0D1` | `$26C0ED` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26C0EE` | `$26C10A` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26C10B` | `$26C127` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26C128` | `$26C144` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26C145` | `$26C2D6` | 402 | level | SMB3 level layout (tileset 10) |
+| `$26C2D7` | `$26C374` | 158 | level | SMB3 level layout (tileset 10) |
+| `$26C375` | `$26C4A5` | 305 | level | SMB3 level layout (tileset 10) |
+| `$26C4A6` | `$26C59E` | 249 | level | SMB3 level layout (tileset 10) |
+| `$26C59F` | `$26C6D1` | 307 | level | SMB3 level layout (tileset 10) |
+| `$26C6D2` | `$26C6EE` | 29 | level | SMB3 level layout (tileset 10) |
+| `$26C6EF` | `$26C714` | 38 | level | SMB3 level layout (tileset 10) |
+| `$26C715` | `$26C73A` | 38 | level | SMB3 level layout (tileset 10) |
+| `$26C73B` | `$26C75A` | 32 | level | SMB3 level layout (tileset 10) |
+| `$26C75B` | `$26C783` | 41 | level | SMB3 level layout (tileset 10) |
+| `$26C784` | `$26C7B2` | 47 | level | SMB3 level layout (tileset 10) |
+| `$26C7B3` | `$26C85C` | 170 | level | SMB3 level layout (tileset 10) |
+| `$26C85D` | `$26C88B` | 47 | level | SMB3 level layout (tileset 10) |
+| `$26C88C` | `$26C8C0` | 53 | level | SMB3 level layout (tileset 10) |
+| `$26C8C1` | `$26C8F5` | 53 | level | SMB3 level layout (tileset 10) |
+| `$26C8F6` | `$26C92A` | 53 | level | SMB3 level layout (tileset 10) |
+| `$26C92B` | `$26C95F` | 53 | level | SMB3 level layout (tileset 10) |
+| `$27E5B2` | `$27E5B3` | 2 | sprites | SMB3 world 2 level table |
+| `$27E5B6` | `$27E5B7` | 2 | sprites | SMB3 world 5 level table |
+| `$27E5ED` | `$27E61E` | 50 | sprites | SMB3 world 8 level table |
+| `$27E6A3` | `$27E6A7` | 5 | sprites | SMB3 world 8 level table |
+| `$27E6A8` | `$27E6AC` | 5 | sprites | SMB3 world 8 level table |
+| `$27E6AD` | `$27E6B1` | 5 | sprites | SMB3 world 8 level table |
+| `$27E6B2` | `$27E6B6` | 5 | sprites | SMB3 world 8 level table |
+| `$27E6B7` | `$27E6BB` | 5 | sprites | SMB3 world 8 level table |
+| `$27E6BC` | `$27E6C0` | 5 | sprites | SMB3 world 8 level table |
+| `$27E6C1` | `$27E6C5` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6C6` | `$27E6CA` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6CB` | `$27E6CF` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6D0` | `$27E6D4` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6D5` | `$27E6D9` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6DA` | `$27E6DE` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6DF` | `$27E6E3` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6E4` | `$27E6E8` | 5 | sprites | SMB3 world 7 level table |
+| `$27E6E9` | `$27E6ED` | 5 | sprites | SMB3 world 6 level table |
+| `$27E6EE` | `$27E6F2` | 5 | sprites | SMB3 world 6 level table |
+| `$27E6F3` | `$27E6F7` | 5 | sprites | SMB3 world 2 level table |
+| `$27E6F8` | `$27E6FC` | 5 | sprites | SMB3 world 3 level table |
+| `$27E6FD` | `$27E701` | 5 | sprites | SMB3 world 3 level table |
+| `$27E702` | `$27E706` | 5 | sprites | SMB3 world 3 level table |
+| `$27E707` | `$27E70B` | 5 | sprites | SMB3 world 4 level table |
+| `$27E70C` | `$27E710` | 5 | sprites | SMB3 world 4 level table |
+| `$27E711` | `$27E715` | 5 | sprites | SMB3 world 5 level table |
+| `$27E716` | `$27E720` | 11 | sprites | SMB3 alternate area |
+| `$27E721` | `$27E755` | 53 | sprites | SMB3 special level |
+| `$27E78A` | `$27E7D0` | 71 | sprites | SMB3 alternate area |
+| `$27E7FD` | `$27E801` | 5 | sprites | SMB3 world 7 level table |
+| `$27E802` | `$27E806` | 5 | sprites | SMB3 world 7 level table |
+| `$27E807` | `$27E84D` | 71 | sprites | SMB3 world 4 level table |
+| `$27E84E` | `$27E89D` | 80 | sprites | SMB3 alternate area |
+| `$27E89E` | `$27E8CC` | 47 | sprites | SMB3 world 1 level table |
+| `$27E8CD` | `$27E8D4` | 8 | sprites | SMB3 alternate area |
+| `$27E8D5` | `$27E8DC` | 8 | sprites | SMB3 alternate area |
+| `$27E8DD` | `$27E93E` | 98 | sprites | SMB3 world 7 level table |
+| `$27E93F` | `$27E982` | 68 | sprites | SMB3 world 3 level table |
+| `$27E983` | `$27E987` | 5 | sprites | SMB3 alternate area |
+| `$27E988` | `$27E98C` | 5 | sprites | SMB3 world 7 level table |
+| `$27E98D` | `$27E991` | 5 | sprites | SMB3 world 7 level table |
+| `$27E992` | `$27E9C3` | 50 | sprites | SMB3 world 5 level table |
+| `$27E9C4` | `$27E9CE` | 11 | sprites | SMB3 alternate area |
+| `$27E9D4` | `$27EA1D` | 74 | sprites | SMB3 world 8 level table |
+| `$27EA1E` | `$27EA5E` | 65 | sprites | SMB3 world 3 level table |
+| `$27EA5F` | `$27EA63` | 5 | sprites | SMB3 alternate area |
+| `$27EAD7` | `$27EB05` | 47 | sprites | SMB3 world 1 level table |
+| `$27EB06` | `$27EB0A` | 5 | sprites | SMB3 world 7 level table |
+| `$27EB0B` | `$27EB0F` | 5 | sprites | SMB3 alternate area |
+| `$27EB10` | `$27EB14` | 5 | sprites | SMB3 special level |
+| `$27EB34` | `$27EB3B` | 8 | sprites | SMB3 alternate area |
+| `$27EB3E` | `$27EB66` | 41 | sprites | SMB3 world 3 level table |
+| `$27EB67` | `$27EB6B` | 5 | sprites | SMB3 alternate area |
+| `$27EB6C` | `$27EB9A` | 47 | sprites | SMB3 alternate area |
+| `$27EB9B` | `$27EBBD` | 35 | sprites | SMB3 alternate area |
+| `$27EBBE` | `$27EBEF` | 50 | sprites | SMB3 alternate area |
+| `$27EBF0` | `$27EBFA` | 11 | sprites | SMB3 world 3 level table |
+| `$27EBFB` | `$27EC59` | 95 | sprites | SMB3 alternate area |
+| `$27EC5A` | `$27EC8B` | 50 | sprites | SMB3 world 1 level table |
+| `$27ECA3` | `$27ECDA` | 56 | sprites | SMB3 world 7 level table |
+| `$27ECDB` | `$27ECE2` | 8 | sprites | SMB3 world 1 level table |
+| `$27EDF3` | `$27EE12` | 32 | sprites | SMB3 world 2 level table |
+| `$27EE13` | `$27EE44` | 50 | sprites | SMB3 alternate area |
+| `$27EE45` | `$27EE6D` | 41 | sprites | SMB3 world 2 level table |
+| `$27EE6E` | `$27EEAE` | 65 | sprites | SMB3 world 5 level table |
+| `$27EEAF` | `$27EEDA` | 44 | sprites | SMB3 world 8 level table |
+| `$27EEDB` | `$27EF03` | 41 | sprites | SMB3 world 1 level table |
+| `$27EF04` | `$27EF17` | 20 | sprites | SMB3 world 3 level table |
+| `$27EF18` | `$27EF25` | 14 | sprites | SMB3 alternate area |
+| `$27EF26` | `$27EF27` | 2 | sprites | SMB3 special level |
+| `$27EF28` | `$27EF2C` | 5 | sprites | SMB3 special level |
+| `$27EF2D` | `$27EF37` | 11 | sprites | SMB3 special level |
+| `$27EF38` | `$27EF3F` | 8 | sprites | SMB3 special level |
+| `$27EF40` | `$27EF47` | 8 | sprites | SMB3 special level |
+| `$27EF48` | `$27EF52` | 11 | sprites | SMB3 special level |
+| `$27EF53` | `$27EF5A` | 8 | sprites | SMB3 special level |
+| `$27EF5B` | `$27EF62` | 8 | sprites | SMB3 special level |
+| `$27EF63` | `$27EF94` | 50 | sprites | SMB3 world 3 level table |
+| `$27EF95` | `$27EFD2` | 62 | sprites | SMB3 world 6 level table |
+| `$27EFD3` | `$27F007` | 53 | sprites | SMB3 world 3 level table |
+| `$27F008` | `$27F012` | 11 | sprites | SMB3 alternate area |
+| `$27F013` | `$27F035` | 35 | sprites | SMB3 world 3 level table |
+| `$27F036` | `$27F03D` | 8 | sprites | SMB3 alternate area |
+| `$27F03E` | `$27F05A` | 29 | sprites | SMB3 world 6 level table |
+| `$27F05B` | `$27F07D` | 35 | sprites | SMB3 world 6 level table |
+| `$27F07E` | `$27F082` | 5 | sprites | SMB3 alternate area |
+| `$27F083` | `$27F087` | 5 | sprites | SMB3 world 6 level table |
+| `$27F0BA` | `$27F0E5` | 44 | sprites | SMB3 world 5 level table |
+| `$27F102` | `$27F13C` | 59 | sprites | SMB3 world 6 level table |
+| `$27F172` | `$27F194` | 35 | sprites | SMB3 world 6 level table |
+| `$27F195` | `$27F1B7` | 35 | sprites | SMB3 world 1 level table |
+| `$27F1B8` | `$27F1BC` | 5 | sprites | SMB3 alternate area |
+| `$27F1BD` | `$27F1E2` | 38 | sprites | SMB3 world 1 level table |
+| `$27F1E3` | `$27F21A` | 56 | sprites | SMB3 world 1 level table |
+| `$27F21B` | `$27F24F` | 53 | sprites | SMB3 world 6 level table |
+| `$27F290` | `$27F297` | 8 | sprites | SMB3 world 6 level table |
+| `$27F298` | `$27F2C6` | 47 | sprites | SMB3 world 6 level table |
+| `$27F2C7` | `$27F2D4` | 14 | sprites | SMB3 world 6 level table |
+| `$27F2D5` | `$27F2DC` | 8 | sprites | SMB3 alternate area |
+| `$27F2DD` | `$27F2E4` | 8 | sprites | SMB3 world 6 level table |
+| `$27F2E5` | `$27F304` | 32 | sprites | SMB3 alternate area |
+| `$27F343` | `$27F371` | 47 | sprites | SMB3 alternate area |
+| `$27F372` | `$27F39A` | 41 | sprites | SMB3 alternate area |
+| `$27F39B` | `$27F3C6` | 44 | sprites | SMB3 world 3 level table |
+| `$27F3C7` | `$27F3D4` | 14 | sprites | SMB3 alternate area |
+| `$27F3D5` | `$27F3FA` | 38 | sprites | SMB3 world 3 level table |
+| `$27F3FB` | `$27F405` | 11 | sprites | SMB3 alternate area |
+| `$27F406` | `$27F41F` | 26 | sprites | SMB3 alternate area |
+| `$27F420` | `$27F430` | 17 | sprites | SMB3 world 5 level table |
+| `$27F431` | `$27F438` | 8 | sprites | SMB3 alternate area |
+| `$27F439` | `$27F446` | 14 | sprites | SMB3 alternate area |
+| `$27F447` | `$27F46C` | 38 | sprites | SMB3 world 4 level table |
+| `$27F48D` | `$27F4BB` | 47 | sprites | SMB3 world 5 level table |
+| `$27F4BC` | `$27F4C3` | 8 | sprites | SMB3 world 4 level table |
+| `$27F4C4` | `$27F4EF` | 44 | sprites | SMB3 world 4 level table |
+| `$27F4F0` | `$27F52A` | 59 | sprites | SMB3 world 5 level table |
+| `$27F52B` | `$27F568` | 62 | sprites | SMB3 world 5 level table |
+| `$27F569` | `$27F57C` | 20 | sprites | SMB3 world 4 level table |
+| `$27F582` | `$27F586` | 5 | sprites | SMB3 alternate area |
+| `$27F587` | `$27F58B` | 5 | sprites | SMB3 world 5 level table |
+| `$27F58C` | `$27F593` | 8 | sprites | SMB3 alternate area |
+| `$27F594` | `$27F59B` | 8 | sprites | SMB3 alternate area |
+| `$27F59C` | `$27F5D6` | 59 | sprites | SMB3 world 4 level table |
+| `$27F5D7` | `$27F5DB` | 5 | sprites | SMB3 alternate area |
+| `$27F5DC` | `$27F5E0` | 5 | sprites | SMB3 alternate area |
+| `$27F5E1` | `$27F5E8` | 8 | sprites | SMB3 alternate area |
+| `$27F5E9` | `$27F617` | 47 | sprites | SMB3 world 5 level table |
+| `$27F618` | `$27F62B` | 20 | sprites | SMB3 world 7 level table |
+| `$27F62C` | `$27F642` | 23 | sprites | SMB3 world 7 level table |
+| `$27F643` | `$27F65F` | 29 | sprites | SMB3 world 8 level table |
+| `$27F660` | `$27F670` | 17 | sprites | SMB3 world 8 level table |
+| `$27F671` | `$27F67E` | 14 | sprites | SMB3 world 8 level table |
+| `$27F67F` | `$27F689` | 11 | sprites | SMB3 alternate area |
+| `$27F68A` | `$27F691` | 8 | sprites | SMB3 alternate area |
+| `$27F692` | `$27F699` | 8 | sprites | SMB3 alternate area |
+| `$27F69A` | `$27F6A1` | 8 | sprites | SMB3 world 4 level table |
+| `$27F6A2` | `$27F6A6` | 5 | sprites | SMB3 alternate area |
+| `$27F6A7` | `$27F6AE` | 8 | sprites | SMB3 world 2 level table |
+| `$27F6AF` | `$27F6B3` | 5 | sprites | SMB3 alternate area |
+| `$27F6B4` | `$27F6F1` | 62 | sprites | SMB3 world 7 level table |
+| `$27F6F2` | `$27F6FC` | 11 | sprites | SMB3 world 2 level table |
+| `$27F6FD` | `$27F704` | 8 | sprites | SMB3 world 2 level table |
+| `$27F70A` | `$27F738` | 47 | sprites | SMB3 world 7 level table |
+| `$27F739` | `$27F770` | 56 | sprites | SMB3 world 2 level table |
+| `$27F771` | `$27F79F` | 47 | sprites | SMB3 world 2 level table |
+| `$27F7A0` | `$27F7D1` | 50 | sprites | SMB3 world 2 level table |
+| `$27F7D2` | `$27F803` | 50 | sprites | SMB3 world 2 level table |
+| `$27F804` | `$27F80E` | 11 | sprites | SMB3 alternate area |
+| `$27F80F` | `$27F83D` | 47 | sprites | SMB3 world 2 level table |
+| `$27F855` | `$27F859` | 5 | sprites | SMB3 alternate area |
+| `$27F85A` | `$27F85E` | 5 | sprites | SMB3 alternate area |
+| `$27F85F` | `$27F863` | 5 | sprites | SMB3 world 1 level table |
+| `$27F864` | `$27F868` | 5 | sprites | SMB3 world 5 level table |
+| `$27F869` | `$27F8B8` | 80 | sprites | SMB3 alternate area |
+| `$27F8DB` | `$27F900` | 38 | sprites | SMB3 world 1 level table |
+| `$27F901` | `$27F911` | 17 | sprites | SMB3 alternate area |
+| `$27F912` | `$27F92E` | 29 | sprites | SMB3 world 3 level table |
+| `$27F92F` | `$27F942` | 20 | sprites | SMB3 alternate area |
+| `$27F943` | `$27F974` | 50 | sprites | SMB3 world 3 level table |
+| `$27F975` | `$27F97F` | 11 | sprites | SMB3 alternate area |
+| `$27F980` | `$27F9AB` | 44 | sprites | SMB3 world 5 level table |
+| `$27F9AC` | `$27F9B0` | 5 | sprites | SMB3 alternate area |
+| `$27F9CB` | `$27FA0B` | 65 | sprites | SMB3 world 7 level table |
+| `$27FA0C` | `$27FA1F` | 20 | sprites | SMB3 alternate area |
+| `$27FA20` | `$27FA51` | 50 | sprites | SMB3 world 6 level table |
+| `$27FA52` | `$27FA5F` | 14 | sprites | SMB3 alternate area |
+| `$27FA60` | `$27FA82` | 35 | sprites | SMB3 world 6 level table |
+| `$27FA83` | `$27FA93` | 17 | sprites | SMB3 alternate area |
+| `$27FA94` | `$27FA9B` | 8 | sprites | SMB3 world 7 level table |
+| `$27FA9C` | `$27FAAF` | 20 | sprites | SMB3 world 5 level table |
+| `$27FAB0` | `$27FAB7` | 8 | sprites | SMB3 alternate area |
+| `$27FAB8` | `$27FAD7` | 32 | sprites | SMB3 world 4 level table |
+| `$27FAD8` | `$27FB00` | 41 | sprites | SMB3 world 4 level table |
+| `$27FB01` | `$27FB38` | 56 | sprites | SMB3 world 8 level table |
+| `$27FB39` | `$27FB7C` | 68 | sprites | SMB3 alternate area |
+| `$27FB7D` | `$27FBBA` | 62 | sprites | SMB3 world 8 level table |
+| `$27FBBB` | `$27FBE6` | 44 | sprites | SMB3 alternate area |
+| `$27FC4C` | `$27FC50` | 5 | sprites | SMB3 alternate area |
+| `$27FC51` | `$27FC55` | 5 | sprites | SMB3 alternate area |
+| `$27FC56` | `$27FC96` | 65 | sprites | SMB3 special level |
+| `$27FC97` | `$27FCC5` | 47 | sprites | SMB3 special level |
+| `$27FCC6` | `$27FCFD` | 56 | sprites | SMB3 special level |
+| `$27FCFE` | `$27FD3B` | 62 | sprites | SMB3 special level |
+| `$27FD3C` | `$27FD85` | 74 | sprites | SMB3 special level |
+| `$27FD86` | `$27FDB1` | 44 | sprites | SMB3 special level |
+| `$27FDB2` | `$27FE01` | 80 | sprites | SMB3 special level |
+| `$27FE02` | `$27FE63` | 98 | sprites | SMB3 world 8 level table |
+| `$27FE64` | `$27FEB3` | 80 | sprites | SMB3 world 8 level table |
+| `$27FEB4` | `$27FF06` | 83 | sprites | SMB3 world 8 level table |
+| `$27FF07` | `$27FF7D` | 119 | sprites | SMB3 world 8 level table |
+| `$27FF7E` | `$27FF82` | 5 | sprites | SMB3 alternate area |
+| `$27FF83` | `$27FF87` | 5 | sprites | SMB3 alternate area |
+| `$27FF88` | `$27FF8C` | 5 | sprites | SMB3 alternate area |
+| `$27FF8D` | `$27FF91` | 5 | sprites | SMB3 alternate area |
+| `$27FF92` | `$27FF96` | 5 | sprites | SMB3 alternate area |
+| `$27FF97` | `$27FF9B` | 5 | sprites | SMB3 alternate area |
+| `$27FF9C` | `$27FFA6` | 11 | sprites | SMB3 special level |
+| `$27FFA7` | `$27FFB1` | 11 | sprites | SMB3 alternate area |
+| `$27FFB2` | `$27FFB6` | 5 | sprites | SMB3 alternate area |
+| `$27FFB7` | `$27FFBB` | 5 | sprites | SMB3 alternate area |
+| `$27FFBC` | `$27FFC0` | 5 | sprites | SMB3 alternate area |
+| `$27FFC1` | `$27FFCB` | 11 | sprites | SMB3 alternate area |
 | `$29C7BF` | `$29C7D2` | 20 | ptrtable | MVN at $29CC6D, read at $29CC61 |
 | `$29C7D3` | `$29C7E0` | 14 | ptrtable | MVN at $29CC0F, read at $29CC01 |
 | `$29C7E3` | `$29C7FE` | 28 | ptrtable | MVN at $29CCA3, MVN at $238AFE, read at $238AF2 |

@@ -4291,9 +4291,7 @@ DATA_23A585:
   dl CODE_23A608                        ; $23A58B
   dl CODE_23A920                        ; $23A58E
   dl CODE_23A61F                        ; $23A591
-  dl $000000                            ; $23A594
-  dl $000000                            ; $23A597
-  incbin "!baserom":$11A59A..$11A5E8    ; $23A59A-$23A5E7 (78 bytes)
+  incbin "!baserom":$11A594..$11A5E8    ; $23A594-$23A5E7 (84 bytes)
 CODE_23A5E8:
   LDA.b $0E                             ; $23A5E8
   AND.b #$E0                            ; $23A5EA

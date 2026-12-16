@@ -8288,15 +8288,15 @@ CODE_29BF90:
   ASL                                   ; $29BF93
   TAY                                   ; $29BF94
   REP.b #$20                            ; $29BF95
-  LDA.w DATA_21D87D,y                   ; $29BF97
+  LDA.w PTRS_21D87D,y                   ; $29BF97
   STA.b $00                             ; $29BF9A
-  LDA.w DATA_21D88F,y                   ; $29BF9C
+  LDA.w PTRS_21D88F,y                   ; $29BF9C
   STA.b $02                             ; $29BF9F
-  LDA.w DATA_21D8A1,y                   ; $29BFA1
+  LDA.w PTRS_21D8A1,y                   ; $29BFA1
   STA.b $04                             ; $29BFA4
-  LDA.w DATA_21D8B3,y                   ; $29BFA6
+  LDA.w PTRS_21D8B3,y                   ; $29BFA6
   STA.b $06                             ; $29BFA9
-  LDA.w DATA_21D86B,y                   ; $29BFAB
+  LDA.w PTRS_21D86B,y                   ; $29BFAB
   STA.b $08                             ; $29BFAE
   SEP.b #$20                            ; $29BFB0
   LDY.b $45,x                           ; $29BFB2
@@ -8441,7 +8441,7 @@ CODE_29C0C7:
   ADC.w $0727                           ; $29C0CC
   TAX                                   ; $29C0CF
   REP.b #$20                            ; $29C0D0
-  LDA.w DATA_21D7C2,x                   ; $29C0D2
+  LDA.w PTRS_21D7C2,x                   ; $29C0D2
   STA.b $2B                             ; $29C0D5
   LDA.w DATA_21D7DA                     ; $29C0D7
   STA.b $31                             ; $29C0DA

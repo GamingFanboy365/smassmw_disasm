@@ -610,36 +610,191 @@ DATA_21D7A5:
 DATA_21D7AD:
 ; data, 21 bytes (extent guessed); from read at $29BE9E
   incbin "!baserom":$10D7AD..$10D7C2    ; $21D7AD-$21D7C1 (21 bytes)
-DATA_21D7C2:
-; data, 2 bytes (extent guessed); from read at $29C0D2
+PTRS_21D7C2:
+; ptrtable, 24 bytes (exact); from SMB3 special level table, read at $29C0D2, contains $21D7C4 (data)
   incbin "!baserom":$10D7C2..$10D7C4    ; $21D7C2-$21D7C3 (2 bytes)
 DATA_21D7C4:
-; data, 22 bytes (extent guessed); from read at $29C0DE
   incbin "!baserom":$10D7C4..$10D7DA    ; $21D7C4-$21D7D9 (22 bytes)
 DATA_21D7DA:
-; data, 145 bytes (extent guessed); from read at $29C0D7
-  incbin "!baserom":$10D7DA..$10D86B    ; $21D7DA-$21D86A (145 bytes)
-DATA_21D86B:
-; data, 18 bytes (extent guessed); from read at $29BFAB
+; data, 3 bytes (extent guessed); from read at $29C0D7
+  incbin "!baserom":$10D7DA..$10D7DD    ; $21D7DA-$21D7DC (3 bytes)
+PTRS_21D7DD:
+; ptrtable, 24 bytes (exact); from SMB3 special level table
+  incbin "!baserom":$10D7DD..$10D7F5    ; $21D7DD-$21D7F4 (24 bytes)
+PTRS_21D7F5:
+; ptrtable, 24 bytes (exact); from SMB3 special level enemy table
+  incbin "!baserom":$10D7F5..$10D80D    ; $21D7F5-$21D80C (24 bytes)
+PTRS_21D80D:
+; ptrtable, 24 bytes (exact); from SMB3 special level table
+  incbin "!baserom":$10D80D..$10D825    ; $21D80D-$21D824 (24 bytes)
+PTRS_21D825:
+; ptrtable, 16 bytes (exact); from SMB3 special level enemy table
+  incbin "!baserom":$10D825..$10D835    ; $21D825-$21D834 (16 bytes)
+PTRS_21D835:
+; ptrtable, 24 bytes (exact); from SMB3 special level table
+  incbin "!baserom":$10D835..$10D84D    ; $21D835-$21D84C (24 bytes)
+PTRS_21D84D:
+; ptrtable, 24 bytes (exact); from SMB3 special level enemy table
+  incbin "!baserom":$10D84D..$10D865    ; $21D84D-$21D864 (24 bytes)
+PTRS_21D865:
+; ptrtable, 3 bytes (exact); from SMB3 special level table
+  incbin "!baserom":$10D865..$10D868    ; $21D865-$21D867 (3 bytes)
+PTRS_21D868:
+; ptrtable, 2 bytes (exact); from SMB3 special level enemy table
+  incbin "!baserom":$10D868..$10D86A    ; $21D868-$21D869 (2 bytes)
+  incbin "!baserom":$10D86A..$10D86B    ; $21D86A-$21D86A (1 bytes)
+PTRS_21D86B:
+; ptrtable, 18 bytes (exact); from SMB3 map level tables, read at $29BFAB
   incbin "!baserom":$10D86B..$10D87D    ; $21D86B-$21D87C (18 bytes)
-DATA_21D87D:
-; data, 18 bytes (extent guessed); from read at $29BF97
+PTRS_21D87D:
+; ptrtable, 18 bytes (exact); from SMB3 map level tables, read at $29BF97
   incbin "!baserom":$10D87D..$10D88F    ; $21D87D-$21D88E (18 bytes)
-DATA_21D88F:
-; data, 18 bytes (extent guessed); from read at $29BF9C
+PTRS_21D88F:
+; ptrtable, 18 bytes (exact); from SMB3 map level tables, read at $29BF9C
   incbin "!baserom":$10D88F..$10D8A1    ; $21D88F-$21D8A0 (18 bytes)
-DATA_21D8A1:
-; data, 18 bytes (extent guessed); from read at $29BFA1
+PTRS_21D8A1:
+; ptrtable, 18 bytes (exact); from SMB3 map level tables, read at $29BFA1
   incbin "!baserom":$10D8A1..$10D8B3    ; $21D8A1-$21D8B2 (18 bytes)
-DATA_21D8B3:
-; data, 2802 bytes (extent guessed); from read at $29BFA6
-  incbin "!baserom":$10D8B3..$10E3A5    ; $21D8B3-$21E3A4 (2802 bytes)
+PTRS_21D8B3:
+; ptrtable, 18 bytes (exact); from SMB3 map level tables, read at $29BFA6
+  incbin "!baserom":$10D8B3..$10D8C5    ; $21D8B3-$21D8C4 (18 bytes)
+BIN_21D8C5:
+; bin, 4 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$10D8C5..$10D8C9    ; $21D8C5-$21D8C8 (4 bytes)
+BIN_21D8C9:
+; bin, 21 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$10D8C9..$10D8DE    ; $21D8C9-$21D8DD (21 bytes)
+BIN_21D8DE:
+; bin, 21 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$10D8DE..$10D8F3    ; $21D8DE-$21D8F2 (21 bytes)
+PTRS_21D8F3:
+; ptrtable, 63 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$10D8F3..$10D932    ; $21D8F3-$21D931 (63 bytes)
+PTRS_21D932:
+; ptrtable, 63 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$10D932..$10D971    ; $21D932-$21D970 (63 bytes)
+BIN_21D971:
+; bin, 4 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$10D971..$10D975    ; $21D971-$21D974 (4 bytes)
+BIN_21D975:
+; bin, 47 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$10D975..$10D9A4    ; $21D975-$21D9A3 (47 bytes)
+BIN_21D9A4:
+; bin, 47 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$10D9A4..$10D9D3    ; $21D9A4-$21D9D2 (47 bytes)
+PTRS_21D9D3:
+; ptrtable, 141 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$10D9D3..$10DA60    ; $21D9D3-$21DA5F (141 bytes)
+PTRS_21DA60:
+; ptrtable, 141 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$10DA60..$10DAED    ; $21DA60-$21DAEC (141 bytes)
+BIN_21DAED:
+; bin, 4 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$10DAED..$10DAF1    ; $21DAED-$21DAF0 (4 bytes)
+BIN_21DAF1:
+; bin, 52 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$10DAF1..$10DB25    ; $21DAF1-$21DB24 (52 bytes)
+BIN_21DB25:
+; bin, 52 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$10DB25..$10DB59    ; $21DB25-$21DB58 (52 bytes)
+PTRS_21DB59:
+; ptrtable, 156 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$10DB59..$10DBF5    ; $21DB59-$21DBF4 (156 bytes)
+PTRS_21DBF5:
+; ptrtable, 156 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$10DBF5..$10DC91    ; $21DBF5-$21DC90 (156 bytes)
+BIN_21DC91:
+; bin, 4 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$10DC91..$10DC95    ; $21DC91-$21DC94 (4 bytes)
+BIN_21DC95:
+; bin, 34 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$10DC95..$10DCB7    ; $21DC95-$21DCB6 (34 bytes)
+BIN_21DCB7:
+; bin, 34 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$10DCB7..$10DCD9    ; $21DCB7-$21DCD8 (34 bytes)
+PTRS_21DCD9:
+; ptrtable, 102 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$10DCD9..$10DD3F    ; $21DCD9-$21DD3E (102 bytes)
+PTRS_21DD3F:
+; ptrtable, 102 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$10DD3F..$10DDA5    ; $21DD3F-$21DDA4 (102 bytes)
+BIN_21DDA5:
+; bin, 4 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$10DDA5..$10DDA9    ; $21DDA5-$21DDA8 (4 bytes)
+BIN_21DDA9:
+; bin, 42 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$10DDA9..$10DDD3    ; $21DDA9-$21DDD2 (42 bytes)
+BIN_21DDD3:
+; bin, 42 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$10DDD3..$10DDFD    ; $21DDD3-$21DDFC (42 bytes)
+PTRS_21DDFD:
+; ptrtable, 126 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$10DDFD..$10DE7B    ; $21DDFD-$21DE7A (126 bytes)
+PTRS_21DE7B:
+; ptrtable, 126 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$10DE7B..$10DEF9    ; $21DE7B-$21DEF8 (126 bytes)
+BIN_21DEF9:
+; bin, 4 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$10DEF9..$10DEFD    ; $21DEF9-$21DEFC (4 bytes)
+BIN_21DEFD:
+; bin, 57 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$10DEFD..$10DF36    ; $21DEFD-$21DF35 (57 bytes)
+BIN_21DF36:
+; bin, 57 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$10DF36..$10DF6F    ; $21DF36-$21DF6E (57 bytes)
+PTRS_21DF6F:
+; ptrtable, 171 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$10DF6F..$10E01A    ; $21DF6F-$21E019 (171 bytes)
+PTRS_21E01A:
+; ptrtable, 171 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$10E01A..$10E0C5    ; $21E01A-$21E0C4 (171 bytes)
+BIN_21E0C5:
+; bin, 4 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$10E0C5..$10E0C9    ; $21E0C5-$21E0C8 (4 bytes)
+BIN_21E0C9:
+; bin, 46 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$10E0C9..$10E0F7    ; $21E0C9-$21E0F6 (46 bytes)
+BIN_21E0F7:
+; bin, 46 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$10E0F7..$10E125    ; $21E0F7-$21E124 (46 bytes)
+PTRS_21E125:
+; ptrtable, 138 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$10E125..$10E1AF    ; $21E125-$21E1AE (138 bytes)
+PTRS_21E1AF:
+; ptrtable, 138 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$10E1AF..$10E239    ; $21E1AF-$21E238 (138 bytes)
+BIN_21E239:
+; bin, 4 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$10E239..$10E23D    ; $21E239-$21E23C (4 bytes)
+BIN_21E23D:
+; bin, 41 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$10E23D..$10E266    ; $21E23D-$21E265 (41 bytes)
+BIN_21E266:
+; bin, 41 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$10E266..$10E28F    ; $21E266-$21E28E (41 bytes)
+PTRS_21E28F:
+; ptrtable, 123 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$10E28F..$10E30A    ; $21E28F-$21E309 (123 bytes)
+PTRS_21E30A:
+; ptrtable, 123 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$10E30A..$10E385    ; $21E30A-$21E384 (123 bytes)
+BIN_21E385:
+; bin, 4 bytes (exact); from SMB3 world 9 level table
+  incbin "!baserom":$10E385..$10E389    ; $21E385-$21E388 (4 bytes)
+BIN_21E389:
+; bin, 10 bytes (exact); from SMB3 world 9 level table
+  incbin "!baserom":$10E389..$10E393    ; $21E389-$21E392 (10 bytes)
+BIN_21E393:
+; bin, 10 bytes (exact); from SMB3 world 9 level table
+  incbin "!baserom":$10E393..$10E39D    ; $21E393-$21E39C (10 bytes)
+PTRS_21E39D:
+; ptrtable, 30 bytes (exact); from SMB3 world 9 level table, contains $21E3A5 (data), contains $21E3AD (data)
+  incbin "!baserom":$10E39D..$10E3A5    ; $21E39D-$21E3A4 (8 bytes)
 DATA_21E3A5:
-; data, 8 bytes (extent guessed); from read at $29A706
   incbin "!baserom":$10E3A5..$10E3AD    ; $21E3A5-$21E3AC (8 bytes)
 DATA_21E3AD:
-; data, 16 bytes (extent guessed); from read at $29A711
-  incbin "!baserom":$10E3AD..$10E3BD    ; $21E3AD-$21E3BC (16 bytes)
+  incbin "!baserom":$10E3AD..$10E3BB    ; $21E3AD-$21E3BA (14 bytes)
+  incbin "!baserom":$10E3BB..$10E3BD    ; $21E3BB-$21E3BC (2 bytes)
 DATA_21E3BD:
 ; data, 16 bytes (extent guessed); from read at $29A716
   incbin "!baserom":$10E3BD..$10E3CD    ; $21E3BD-$21E3CC (16 bytes)
@@ -848,8 +1003,28 @@ DATA_21EC50:
 ; data, 755 bytes (extent guessed); from read at $23DE21
   incbin "!baserom":$10EC50..$10EF43    ; $21EC50-$21EF42 (755 bytes)
 DATA_21EF43:
-; data, 170 bytes (extent guessed); from read at $29DEE6
-  incbin "!baserom":$10EF43..$10EFED    ; $21EF43-$21EFEC (170 bytes)
+; data, 21 bytes (extent guessed); from read at $29DEE6
+  incbin "!baserom":$10EF43..$10EF58    ; $21EF43-$21EF57 (21 bytes)
+PTRS_21EF58:
+; ptrtable, 24 bytes (exact); from SMB3 special level table
+  incbin "!baserom":$10EF58..$10EF70    ; $21EF58-$21EF6F (24 bytes)
+PTRS_21EF70:
+; ptrtable, 24 bytes (exact); from SMB3 special level enemy table
+  incbin "!baserom":$10EF70..$10EF88    ; $21EF70-$21EF87 (24 bytes)
+BIN_21EF88:
+; bin, 8 bytes (exact); from SMB3 special level tilesets
+  incbin "!baserom":$10EF88..$10EF90    ; $21EF88-$21EF8F (8 bytes)
+  incbin "!baserom":$10EF90..$10EFA0    ; $21EF90-$21EF9F (16 bytes)
+PTRS_21EFA0:
+; ptrtable, 24 bytes (exact); from SMB3 special level table
+  incbin "!baserom":$10EFA0..$10EFB8    ; $21EFA0-$21EFB7 (24 bytes)
+PTRS_21EFB8:
+; ptrtable, 24 bytes (exact); from SMB3 special level enemy table
+  incbin "!baserom":$10EFB8..$10EFD0    ; $21EFB8-$21EFCF (24 bytes)
+BIN_21EFD0:
+; bin, 8 bytes (exact); from SMB3 special level tilesets
+  incbin "!baserom":$10EFD0..$10EFD8    ; $21EFD0-$21EFD7 (8 bytes)
+  incbin "!baserom":$10EFD8..$10EFED    ; $21EFD8-$21EFEC (21 bytes)
 DATA_21EFED:
 ; data, 21 bytes (extent guessed); from read at $29E772
   incbin "!baserom":$10EFED..$10F002    ; $21EFED-$21F001 (21 bytes)

@@ -89,7 +89,56 @@ DATA_2688AE:
   dl CODE_268A45                        ; $2688C0
   dl CODE_268A46                        ; $2688C3
   dl CODE_268A47                        ; $2688C6
-  incbin "!baserom":$1308C9..$13095F    ; $2688C9-$26895E (150 bytes)
+  dl CODE_268A7F                        ; $2688C9
+  dl CODE_268A89                        ; $2688CC
+  dl CODE_268B45                        ; $2688CF
+  dl CODE_268B4B                        ; $2688D2
+  dl CODE_268AC1                        ; $2688D5
+  dl CODE_268B29                        ; $2688D8
+  dl CODE_23AA8A                        ; $2688DB
+  dl CODE_23AA8A                        ; $2688DE
+  dl CODE_23AA8A                        ; $2688E1
+  dl CODE_23AA8A                        ; $2688E4
+  dl CODE_23AA8A                        ; $2688E7
+  dl CODE_23AA8A                        ; $2688EA
+  dl CODE_23AA8A                        ; $2688ED
+  dl CODE_23AA8A                        ; $2688F0
+  dl CODE_23A6C1                        ; $2688F3
+  dl CODE_23A6C1                        ; $2688F6
+  dl CODE_23A6C1                        ; $2688F9
+  dl CODE_23A728                        ; $2688FC
+  dl CODE_23A728                        ; $2688FF
+  dl CODE_23A81D                        ; $268902
+  dl CODE_23A81D                        ; $268905
+  dl CODE_23A8AE                        ; $268908
+  dl CODE_23A8AE                        ; $26890B
+  dl CODE_23AE7B                        ; $26890E
+  dl CODE_23AEC7                        ; $268911
+  dl CODE_23AEC7                        ; $268914
+  dl CODE_23AF2A                        ; $268917
+  dl CODE_23AF2A                        ; $26891A
+  dl CODE_23AF2A                        ; $26891D
+  dl CODE_23AF2A                        ; $268920
+  dl CODE_23AF2A                        ; $268923
+  dl CODE_23AF2A                        ; $268926
+  dl CODE_23AF2A                        ; $268929
+  dl CODE_23AF2A                        ; $26892C
+  dl CODE_23AABC                        ; $26892F
+  dl CODE_23A790                        ; $268932
+  dl CODE_268B66                        ; $268935
+  dl CODE_268B8D                        ; $268938
+  dl CODE_268B8D                        ; $26893B
+  dl CODE_23AD09                        ; $26893E
+  dl CODE_23B04A                        ; $268941
+  dl CODE_23B04A                        ; $268944
+  dl CODE_23AC19                        ; $268947
+  dl CODE_23AC2A                        ; $26894A
+  dl CODE_23AC42                        ; $26894D
+  dl CODE_23AC61                        ; $268950
+  dl CODE_23AC80                        ; $268953
+  dl CODE_23ACAF                        ; $268956
+  dl CODE_268ABB                        ; $268959
+  dl CODE_23B074                        ; $26895C
 CODE_26895F:
   LDA.b $0E                             ; $26895F
   AND.b #$E0                            ; $268961
@@ -109,7 +158,38 @@ DATA_26896D:
   dl CODE_268C21                        ; $268982
   dl $000000                            ; $268985
   dl $000000                            ; $268988
-  incbin "!baserom":$13098B..$1309EB    ; $26898B-$2689EA (96 bytes)
+  dl $000000                            ; $26898B
+  dl $000000                            ; $26898E
+  dl $000000                            ; $268991
+  dl $000000                            ; $268994
+  dl $000000                            ; $268997
+  dl $000000                            ; $26899A
+  dl CODE_23AA47                        ; $26899D
+  dl CODE_23AA47                        ; $2689A0
+  dl CODE_23AA47                        ; $2689A3
+  dl CODE_23AA47                        ; $2689A6
+  dl CODE_23AA47                        ; $2689A9
+  dl CODE_23AA47                        ; $2689AC
+  dl CODE_23AA47                        ; $2689AF
+  dl CODE_23AA47                        ; $2689B2
+  dl CODE_23AA47                        ; $2689B5
+  dl CODE_23AA47                        ; $2689B8
+  dl CODE_23AA47                        ; $2689BB
+  dl CODE_23AA47                        ; $2689BE
+  dl CODE_23AA47                        ; $2689C1
+  dl CODE_23AA47                        ; $2689C4
+  dl CODE_23AA47                        ; $2689C7
+  dl CODE_23AA47                        ; $2689CA
+  dl CODE_23AA47                        ; $2689CD
+  dl CODE_23AA47                        ; $2689D0
+  dl CODE_23AA47                        ; $2689D3
+  dl CODE_23AA47                        ; $2689D6
+  dl CODE_23AA47                        ; $2689D9
+  dl CODE_23AA47                        ; $2689DC
+  dl CODE_23AA47                        ; $2689DF
+  dl CODE_23AA47                        ; $2689E2
+  dl CODE_23AA47                        ; $2689E5
+  dl CODE_23A943                        ; $2689E8
 CODE_2689EB:
   LDA.w $0706                           ; $2689EB
   PHA                                   ; $2689EE
@@ -200,7 +280,197 @@ CODE_268A70:
   DEC.b $02                             ; $268A7A
   BPL CODE_268A51                       ; $268A7C
   RTL                                   ; $268A7E
-  incbin "!baserom":$130A7F..$130BCD    ; $268A7F-$268BCC (334 bytes)
+CODE_268A7F:
+  LDX.b #$00                            ; $268A7F
+  BEQ CODE_268A8B                       ; $268A81
+DATA_268A83:
+; data, 2 bytes (extent guessed); from read at $268A95
+  incbin "!baserom":$130A83..$130A85    ; $268A83-$268A84 (2 bytes)
+DATA_268A85:
+; data, 2 bytes (extent guessed); from read at $268A9E
+  incbin "!baserom":$130A85..$130A87    ; $268A85-$268A86 (2 bytes)
+DATA_268A87:
+; data, 2 bytes (extent guessed); from read at $268AB0
+  incbin "!baserom":$130A87..$130A89    ; $268A87-$268A88 (2 bytes)
+CODE_268A89:
+  LDX.b #$01                            ; $268A89
+CODE_268A8B:
+  LDA.w $0706                           ; $268A8B
+  AND.b #$0F                            ; $268A8E
+  STA.b $02                             ; $268A90
+  LDY.w $0700                           ; $268A92
+  LDA.l DATA_268A83,x                   ; $268A95
+  STA.b [$2E],y                         ; $268A99
+  JMP CODE_268AA4                       ; $268A9B
+CODE_268A9E:
+  LDA.l DATA_268A85,x                   ; $268A9E
+  STA.b [$2E],y                         ; $268AA2
+
+CODE_268AA4:
+  JSL CODE_2AB73A                       ; $268AA4
+  JSL CODE_23BEBB                       ; $268AA8
+  DEC.b $02                             ; $268AAC
+  BNE CODE_268A9E                       ; $268AAE
+  LDA.l DATA_268A87,x                   ; $268AB0
+  STA.b [$2E],y                         ; $268AB4
+  JSL CODE_2AB73A                       ; $268AB6
+  RTL                                   ; $268ABA
+CODE_268ABB:
+  LDX.b #$01                            ; $268ABB
+  BNE CODE_268AC3                       ; $268ABD
+DATA_268ABF:
+; data, 2 bytes (extent guessed); from read at $268ACA
+  incbin "!baserom":$130ABF..$130AC1    ; $268ABF-$268AC0 (2 bytes)
+CODE_268AC1:
+  LDX.b #$00                            ; $268AC1
+CODE_268AC3:
+  JSR CODE_268AE8                       ; $268AC3
+CODE_268AC6:
+  LDA.b $02                             ; $268AC6
+  STA.b $04                             ; $268AC8
+CODE_268ACA:
+  LDA.l DATA_268ABF,x                   ; $268ACA
+  STA.b [$2E],y                         ; $268ACE
+  JSL CODE_2AB73A                       ; $268AD0
+  JSL CODE_23BEBB                       ; $268AD4
+  DEC.b $04                             ; $268AD8
+  LDA.b $04                             ; $268ADA
+  CMP.b #$FF                            ; $268ADC
+  BNE CODE_268ACA                       ; $268ADE
+  JSR CODE_268B0E                       ; $268AE0
+  DEC.b $03                             ; $268AE3
+  BPL CODE_268AC6                       ; $268AE5
+  RTL                                   ; $268AE7
+
+CODE_268AE8:
+  LDY.b #$00                            ; $268AE8
+  LDA.b [$2B],y                         ; $268AEA
+  STA.b $02                             ; $268AEC
+  LDA.b $2B                             ; $268AEE
+  CLC                                   ; $268AF0
+  ADC.b #$01                            ; $268AF1
+  STA.b $2B                             ; $268AF3
+  LDA.b $2C                             ; $268AF5
+  ADC.b #$00                            ; $268AF7
+  STA.b $2C                             ; $268AF9
+  LDA.b $2E                             ; $268AFB
+  STA.b $00                             ; $268AFD
+  LDA.b $2F                             ; $268AFF
+  STA.b $01                             ; $268B01
+  LDA.w $0706                           ; $268B03
+  AND.b #$0F                            ; $268B06
+  STA.b $03                             ; $268B08
+  LDY.w $0700                           ; $268B0A
+  RTS                                   ; $268B0D
+
+CODE_268B0E:
+  LDA.b $00                             ; $268B0E
+  STA.b $2E                             ; $268B10
+  LDA.b $01                             ; $268B12
+  STA.b $2F                             ; $268B14
+  LDA.w $0700                           ; $268B16
+  CLC                                   ; $268B19
+  ADC.b #$10                            ; $268B1A
+  STA.w $0700                           ; $268B1C
+  TAY                                   ; $268B1F
+  LDA.b $2F                             ; $268B20
+  ADC.b #$00                            ; $268B22
+  STA.b $2F                             ; $268B24
+  STA.b $01                             ; $268B26
+  RTS                                   ; $268B28
+CODE_268B29:
+  JSR CODE_268AE8                       ; $268B29
+CODE_268B2C:
+  LDX.b $03                             ; $268B2C
+CODE_268B2E:
+  LDA.b #$E4                            ; $268B2E
+  STA.b [$2E],y                         ; $268B30
+  JSL CODE_2AB73A                       ; $268B32
+  JSL CODE_23BEBB                       ; $268B36
+  DEX                                   ; $268B3A
+  BPL CODE_268B2E                       ; $268B3B
+  JSR CODE_268B0E                       ; $268B3D
+  DEC.b $02                             ; $268B40
+  BPL CODE_268B2C                       ; $268B42
+  RTL                                   ; $268B44
+CODE_268B45:
+  LDX.b #$00                            ; $268B45
+  BEQ CODE_268B4D                       ; $268B47
+DATA_268B49:
+; data, 2 bytes (extent guessed); from read at $268B57
+  incbin "!baserom":$130B49..$130B4B    ; $268B49-$268B4A (2 bytes)
+CODE_268B4B:
+  LDX.b #$01                            ; $268B4B
+CODE_268B4D:
+  LDA.w $0706                           ; $268B4D
+  AND.b #$0F                            ; $268B50
+  STA.b $03                             ; $268B52
+  LDY.w $0700                           ; $268B54
+CODE_268B57:
+  LDA.l DATA_268B49,x                   ; $268B57
+  STA.b [$2E],y                         ; $268B5B
+  JSL CODE_23BEBB                       ; $268B5D
+  DEC.b $03                             ; $268B61
+  BPL CODE_268B57                       ; $268B63
+  RTL                                   ; $268B65
+CODE_268B66:
+  LDA.b $2E                             ; $268B66
+  STA.b $00                             ; $268B68
+  LDA.b $2F                             ; $268B6A
+  STA.b $01                             ; $268B6C
+  LDA.w $0706                           ; $268B6E
+  AND.b #$0F                            ; $268B71
+  STA.b $02                             ; $268B73
+  LDY.w $0700                           ; $268B75
+CODE_268B78:
+  LDX.b $02                             ; $268B78
+CODE_268B7A:
+  LDA.b #$02                            ; $268B7A
+  STA.b [$2E],y                         ; $268B7C
+  JSL CODE_23BEBB                       ; $268B7E
+  DEX                                   ; $268B82
+  BPL CODE_268B7A                       ; $268B83
+  JSR CODE_268B0E                       ; $268B85
+  CPY.b #$B0                            ; $268B88
+  BCC CODE_268B78                       ; $268B8A
+  RTL                                   ; $268B8C
+CODE_268B8D:
+  LDY.b #$00                            ; $268B8D
+  LDA.b [$2B],y                         ; $268B8F
+  STA.b $02                             ; $268B91
+  REP.b #$20                            ; $268B93
+  INC.b $2B                             ; $268B95
+  LDA.b $2E                             ; $268B97
+  STA.b $00                             ; $268B99
+  SEP.b #$20                            ; $268B9B
+  LDA.w $0706                           ; $268B9D
+  PHA                                   ; $268BA0
+  SEC                                   ; $268BA1
+  SBC.b #$20                            ; $268BA2
+  LSR                                   ; $268BA4
+  LSR                                   ; $268BA5
+  LSR                                   ; $268BA6
+  LSR                                   ; $268BA7
+  TAX                                   ; $268BA8
+  PLA                                   ; $268BA9
+  AND.b #$0F                            ; $268BAA
+  STA.b $03                             ; $268BAC
+CODE_268BAE:
+  LDY.w $0700                           ; $268BAE
+  LDA.b $02                             ; $268BB1
+  STA.b $04                             ; $268BB3
+CODE_268BB5:
+  LDA.b #$02                            ; $268BB5
+  STA.b [$2E],y                         ; $268BB7
+  JSL CODE_23BEBB                       ; $268BB9
+  DEC.b $04                             ; $268BBD
+  LDA.b $04                             ; $268BBF
+  CMP.b #$FF                            ; $268BC1
+  BNE CODE_268BB5                       ; $268BC3
+  JSR CODE_268B0E                       ; $268BC5
+  DEC.b $03                             ; $268BC8
+  BPL CODE_268BAE                       ; $268BCA
+  RTL                                   ; $268BCC
 CODE_268BCD:
   LDX.b #$00                            ; $268BCD
 CODE_268BCF:
@@ -266,7 +536,109 @@ CODE_268C26:
   CPX.b #$04                            ; $268C3A
   BNE CODE_268C26                       ; $268C3C
   RTL                                   ; $268C3E
-  incbin "!baserom":$130C3F..$133028    ; $268C3F-$26B027 (9193 bytes)
+LEVEL_268C3F:
+; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130C3F..$130C53    ; $268C3F-$268C52 (20 bytes)
+LEVEL_268C53:
+; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130C53..$130C67    ; $268C53-$268C66 (20 bytes)
+LEVEL_268C67:
+; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130C67..$130C7B    ; $268C67-$268C7A (20 bytes)
+LEVEL_268C7B:
+; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130C7B..$130C8F    ; $268C7B-$268C8E (20 bytes)
+LEVEL_268C8F:
+; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130C8F..$130CA3    ; $268C8F-$268CA2 (20 bytes)
+LEVEL_268CA3:
+; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130CA3..$130CB7    ; $268CA3-$268CB6 (20 bytes)
+LEVEL_268CB7:
+; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130CB7..$130CCB    ; $268CB7-$268CCA (20 bytes)
+LEVEL_268CCB:
+; level, 86 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130CCB..$130D21    ; $268CCB-$268D20 (86 bytes)
+LEVEL_268D21:
+; level, 130 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130D21..$130DA3    ; $268D21-$268DA2 (130 bytes)
+  incbin "!baserom":$130DA3..$130DD4    ; $268DA3-$268DD3 (49 bytes)
+LEVEL_268DD4:
+; level, 197 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130DD4..$130E99    ; $268DD4-$268E98 (197 bytes)
+LEVEL_268E99:
+; level, 80 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130E99..$130EE9    ; $268E99-$268EE8 (80 bytes)
+LEVEL_268EE9:
+; level, 147 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130EE9..$130F7C    ; $268EE9-$268F7B (147 bytes)
+LEVEL_268F7C:
+; level, 119 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130F7C..$130FF3    ; $268F7C-$268FF2 (119 bytes)
+LEVEL_268FF3:
+; level, 194 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$130FF3..$1310B5    ; $268FF3-$2690B4 (194 bytes)
+LEVEL_2690B5:
+; level, 226 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$1310B5..$131197    ; $2690B5-$269196 (226 bytes)
+LEVEL_269197:
+; level, 385 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131197..$131318    ; $269197-$269317 (385 bytes)
+LEVEL_269318:
+; level, 84 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131318..$13136C    ; $269318-$26936B (84 bytes)
+  incbin "!baserom":$13136C..$13137A    ; $26936C-$269379 (14 bytes)
+LEVEL_26937A:
+; level, 220 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$13137A..$131456    ; $26937A-$269455 (220 bytes)
+LEVEL_269456:
+; level, 91 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131456..$1314B1    ; $269456-$2694B0 (91 bytes)
+LEVEL_2694B1:
+; level, 215 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$1314B1..$131588    ; $2694B1-$269587 (215 bytes)
+LEVEL_269588:
+; level, 30 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131588..$1315A6    ; $269588-$2695A5 (30 bytes)
+LEVEL_2695A6:
+; level, 172 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$1315A6..$131652    ; $2695A6-$269651 (172 bytes)
+LEVEL_269652:
+; level, 141 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131652..$1316DF    ; $269652-$2696DE (141 bytes)
+LEVEL_2696DF:
+; level, 318 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$1316DF..$13181D    ; $2696DF-$26981C (318 bytes)
+LEVEL_26981D:
+; level, 151 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$13181D..$1318B4    ; $26981D-$2698B3 (151 bytes)
+LEVEL_2698B4:
+; level, 164 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$1318B4..$131958    ; $2698B4-$269957 (164 bytes)
+LEVEL_269958:
+; level, 160 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131958..$1319F8    ; $269958-$2699F7 (160 bytes)
+LEVEL_2699F8:
+; level, 218 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$1319F8..$131AD2    ; $2699F8-$269AD1 (218 bytes)
+LEVEL_269AD2:
+; level, 172 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131AD2..$131B7E    ; $269AD2-$269B7D (172 bytes)
+  incbin "!baserom":$131B7E..$131CA8    ; $269B7E-$269CA7 (298 bytes)
+LEVEL_269CA8:
+; level, 555 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131CA8..$131ED3    ; $269CA8-$269ED2 (555 bytes)
+LEVEL_269ED3:
+; level, 382 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$131ED3..$132051    ; $269ED3-$26A050 (382 bytes)
+LEVEL_26A051:
+; level, 512 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$132051..$132251    ; $26A051-$26A250 (512 bytes)
+LEVEL_26A251:
+; level, 392 bytes (exact); from SMB3 level layout (tileset 2)
+  incbin "!baserom":$132251..$1323D9    ; $26A251-$26A3D8 (392 bytes)
+  incbin "!baserom":$1323D9..$133028    ; $26A3D9-$26B027 (3151 bytes)
 CODE_26B028:
   LDX.b #$00                            ; $26B028
 CODE_26B02A:
@@ -1312,7 +1684,100 @@ CODE_26B881:
   STA.b $2F                             ; $26B897
   STA.b $01                             ; $26B899
   RTS                                   ; $26B89B
-  incbin "!baserom":$13389C..$134A00    ; $26B89C-$26C9FF (4452 bytes)
+LEVEL_26B89C:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13389C..$1338B9    ; $26B89C-$26B8B8 (29 bytes)
+LEVEL_26B8B9:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1338B9..$1338D6    ; $26B8B9-$26B8D5 (29 bytes)
+LEVEL_26B8D6:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1338D6..$1338F3    ; $26B8D6-$26B8F2 (29 bytes)
+LEVEL_26B8F3:
+; level, 56 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1338F3..$13392B    ; $26B8F3-$26B92A (56 bytes)
+LEVEL_26B92B:
+; level, 292 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13392B..$133A4F    ; $26B92B-$26BA4E (292 bytes)
+LEVEL_26BA4F:
+; level, 248 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$133A4F..$133B47    ; $26BA4F-$26BB46 (248 bytes)
+LEVEL_26BB47:
+; level, 354 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$133B47..$133CA9    ; $26BB47-$26BCA8 (354 bytes)
+LEVEL_26BCA9:
+; level, 309 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$133CA9..$133DDE    ; $26BCA9-$26BDDD (309 bytes)
+LEVEL_26BDDE:
+; level, 381 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$133DDE..$133F5B    ; $26BDDE-$26BF5A (381 bytes)
+LEVEL_26BF5B:
+; level, 374 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$133F5B..$1340D1    ; $26BF5B-$26C0D0 (374 bytes)
+LEVEL_26C0D1:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1340D1..$1340EE    ; $26C0D1-$26C0ED (29 bytes)
+LEVEL_26C0EE:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1340EE..$13410B    ; $26C0EE-$26C10A (29 bytes)
+LEVEL_26C10B:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13410B..$134128    ; $26C10B-$26C127 (29 bytes)
+LEVEL_26C128:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$134128..$134145    ; $26C128-$26C144 (29 bytes)
+LEVEL_26C145:
+; level, 402 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$134145..$1342D7    ; $26C145-$26C2D6 (402 bytes)
+LEVEL_26C2D7:
+; level, 158 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1342D7..$134375    ; $26C2D7-$26C374 (158 bytes)
+LEVEL_26C375:
+; level, 305 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$134375..$1344A6    ; $26C375-$26C4A5 (305 bytes)
+LEVEL_26C4A6:
+; level, 249 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1344A6..$13459F    ; $26C4A6-$26C59E (249 bytes)
+LEVEL_26C59F:
+; level, 307 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13459F..$1346D2    ; $26C59F-$26C6D1 (307 bytes)
+LEVEL_26C6D2:
+; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1346D2..$1346EF    ; $26C6D2-$26C6EE (29 bytes)
+LEVEL_26C6EF:
+; level, 38 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1346EF..$134715    ; $26C6EF-$26C714 (38 bytes)
+LEVEL_26C715:
+; level, 38 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$134715..$13473B    ; $26C715-$26C73A (38 bytes)
+LEVEL_26C73B:
+; level, 32 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13473B..$13475B    ; $26C73B-$26C75A (32 bytes)
+LEVEL_26C75B:
+; level, 41 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13475B..$134784    ; $26C75B-$26C783 (41 bytes)
+LEVEL_26C784:
+; level, 47 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$134784..$1347B3    ; $26C784-$26C7B2 (47 bytes)
+LEVEL_26C7B3:
+; level, 170 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1347B3..$13485D    ; $26C7B3-$26C85C (170 bytes)
+LEVEL_26C85D:
+; level, 47 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13485D..$13488C    ; $26C85D-$26C88B (47 bytes)
+LEVEL_26C88C:
+; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13488C..$1348C1    ; $26C88C-$26C8C0 (53 bytes)
+LEVEL_26C8C1:
+; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1348C1..$1348F6    ; $26C8C1-$26C8F5 (53 bytes)
+LEVEL_26C8F6:
+; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$1348F6..$13492B    ; $26C8F6-$26C92A (53 bytes)
+LEVEL_26C92B:
+; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
+  incbin "!baserom":$13492B..$134960    ; $26C92B-$26C95F (53 bytes)
+  incbin "!baserom":$134960..$134A00    ; $26C960-$26C9FF (160 bytes)
 
 CODE_26CA00:
   JSR CODE_26CA7C                       ; $26CA00

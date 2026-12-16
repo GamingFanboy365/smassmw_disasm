@@ -422,6 +422,11 @@ class DataFinder:
         # 1c. declared tables of data pointers
         for addr, spec in sorted(cfg.dataptrs.items() if cfg is not None else ()):
             self._dataptrs(addr, spec)
+        # 1d. Super Mario Bros. 3 world-map level tables
+        if cfg is not None and cfg.smb3levels:
+            from .smb3 import SMB3Levels
+            for spec in cfg.smb3levels:
+                SMB3Levels(self, spec).run()
         # 2. datacall routines
         dc = {snes_to_pc(a, self.n): v for a, v in cfg.datacalls.items()}
         for cpc, arglist in t.callargs.items():

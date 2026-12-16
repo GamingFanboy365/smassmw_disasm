@@ -107,7 +107,6 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$23808C` | `$2380AA` | 13 | yes | RTL | 1 |
 | `$238A0E` | `$238A4D` | 23 | yes | RTS | 1 |
 | `$238E0B` | `$238E1A` | 8 | yes | RTS | 1 |
-| `$268A7F` | `$268BCC` | 154 | yes | RTL | 1 |
 | `$289058` | `$289081` | 17 | yes | RTL | 1 |
 | `$289099` | `$2890A6` | 7 | yes | RTL | 2 |
 | `$28917E` | `$2891A0` | 19 | yes | RTL | 1 |

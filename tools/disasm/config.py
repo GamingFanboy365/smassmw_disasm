@@ -67,6 +67,7 @@ class Config:
     noreturn: set = field(default_factory=set)
     datacalls: dict = field(default_factory=dict)  # addr -> (src dp, len dp|("n",N)|None, kind)
     dataptrs: dict = field(default_factory=dict)   # addr -> dict (see dataptrs directive)
+    smb3levels: list = field(default_factory=list)  # dicts, see tools/disasm/smb3.py
     flags: dict = field(default_factory=dict)      # addr -> (m, x)
     comments: dict = field(default_factory=dict)   # addr -> [lines]
     unused: list = field(default_factory=list)     # (addr, len, text)
@@ -193,6 +194,26 @@ def _directive(cfg, d, toks, trailing, raw):
         }
         if len(rest) > 2:
             _setname(cfg, addr, rest[2])
+    elif d == "smb3levels":
+        # smb3levels SCREENS rows=.. cols=.. enemies=.. layouts=.. worlds=N
+        #            vhandlers=.. fhandlers=.. engine=.. layout_banks=24,25 enemy_banks=27
+        cfg.smb3levels.append({
+            "screens": addr, "rows": parse_addr(kv["rows"]), "cols": parse_addr(kv["cols"]),
+            "enemies": parse_addr(kv["enemies"]), "layouts": parse_addr(kv["layouts"]),
+            "worlds": parse_int(kv["worlds"]), "vhandlers": parse_addr(kv["vhandlers"]),
+            "fhandlers": parse_addr(kv["fhandlers"]), "engine": parse_addr(kv["engine"]),
+            "layout_banks": {int(b, 16) for b in kv["layout_banks"].split(",")},
+            "enemy_banks": {int(b, 16) for b in kv["enemy_banks"].split(",")},
+        })
+    elif d == "smb3special":
+        # smb3special LAYOUTS COUNT ts=N|tstab=ADDR [enemies=ADDR estride=2|3]
+        cfg.smb3levels[-1].setdefault("special", []).append({
+            "layouts": addr, "count": parse_int(rest[1]),
+            "ts": parse_int(kv["ts"]) if "ts" in kv else None,
+            "tstab": parse_addr(kv["tstab"]) if "tstab" in kv else None,
+            "enemies": parse_addr(kv["enemies"]) if "enemies" in kv else None,
+            "estride": parse_int(kv.get("estride", "3")),
+        })
     elif d == "flags":
         cfg.flags[addr] = (_flag(kv, "m", None), _flag(kv, "x", None))
     else:

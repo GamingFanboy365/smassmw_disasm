@@ -1274,8 +1274,7 @@ CODE_278B8E:
 CODE_278B93:
   LDA.b #$FF                            ; $278B93
   BNE CODE_278B9D                       ; $278B95
-  LDA.b #$08                            ; $278B97
-  BNE CODE_278B9D                       ; $278B99
+  incbin "!baserom":$138B97..$138B9B    ; $278B97-$278B9A (4 bytes)
 
 CODE_278B9B:
   LDA.b #$04                            ; $278B9B
@@ -12017,5 +12016,635 @@ DATA_27E1FA:
 ; data, 3 bytes (extent guessed); from read at $27E1BA
   incbin "!baserom":$13E1FA..$13E1FD    ; $27E1FA-$27E1FC (3 bytes)
 DATA_27E1FD:
-; data, 7683 bytes (extent guessed); from read at $27E1C5
-  incbin "!baserom":$13E1FD..$140000    ; $27E1FD-$27FFFF (7683 bytes)
+; data, 949 bytes (extent guessed); from read at $27E1C5
+  incbin "!baserom":$13E1FD..$13E5B2    ; $27E1FD-$27E5B1 (949 bytes)
+SPRLIST_27E5B2:
+; sprites, 2 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13E5B2..$13E5B4    ; $27E5B2-$27E5B3 (2 bytes)
+  incbin "!baserom":$13E5B4..$13E5B6    ; $27E5B4-$27E5B5 (2 bytes)
+SPRLIST_27E5B6:
+; sprites, 2 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13E5B6..$13E5B8    ; $27E5B6-$27E5B7 (2 bytes)
+  incbin "!baserom":$13E5B8..$13E5ED    ; $27E5B8-$27E5EC (53 bytes)
+SPRLIST_27E5ED:
+; sprites, 50 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E5ED..$13E61F    ; $27E5ED-$27E61E (50 bytes)
+  incbin "!baserom":$13E61F..$13E6A3    ; $27E61F-$27E6A2 (132 bytes)
+SPRLIST_27E6A3:
+; sprites, 5 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E6A3..$13E6A8    ; $27E6A3-$27E6A7 (5 bytes)
+SPRLIST_27E6A8:
+; sprites, 5 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E6A8..$13E6AD    ; $27E6A8-$27E6AC (5 bytes)
+SPRLIST_27E6AD:
+; sprites, 5 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E6AD..$13E6B2    ; $27E6AD-$27E6B1 (5 bytes)
+SPRLIST_27E6B2:
+; sprites, 5 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E6B2..$13E6B7    ; $27E6B2-$27E6B6 (5 bytes)
+SPRLIST_27E6B7:
+; sprites, 5 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E6B7..$13E6BC    ; $27E6B7-$27E6BB (5 bytes)
+SPRLIST_27E6BC:
+; sprites, 5 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E6BC..$13E6C1    ; $27E6BC-$27E6C0 (5 bytes)
+SPRLIST_27E6C1:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6C1..$13E6C6    ; $27E6C1-$27E6C5 (5 bytes)
+SPRLIST_27E6C6:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6C6..$13E6CB    ; $27E6C6-$27E6CA (5 bytes)
+SPRLIST_27E6CB:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6CB..$13E6D0    ; $27E6CB-$27E6CF (5 bytes)
+SPRLIST_27E6D0:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6D0..$13E6D5    ; $27E6D0-$27E6D4 (5 bytes)
+SPRLIST_27E6D5:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6D5..$13E6DA    ; $27E6D5-$27E6D9 (5 bytes)
+SPRLIST_27E6DA:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6DA..$13E6DF    ; $27E6DA-$27E6DE (5 bytes)
+SPRLIST_27E6DF:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6DF..$13E6E4    ; $27E6DF-$27E6E3 (5 bytes)
+SPRLIST_27E6E4:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E6E4..$13E6E9    ; $27E6E4-$27E6E8 (5 bytes)
+SPRLIST_27E6E9:
+; sprites, 5 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13E6E9..$13E6EE    ; $27E6E9-$27E6ED (5 bytes)
+SPRLIST_27E6EE:
+; sprites, 5 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13E6EE..$13E6F3    ; $27E6EE-$27E6F2 (5 bytes)
+SPRLIST_27E6F3:
+; sprites, 5 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13E6F3..$13E6F8    ; $27E6F3-$27E6F7 (5 bytes)
+SPRLIST_27E6F8:
+; sprites, 5 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13E6F8..$13E6FD    ; $27E6F8-$27E6FC (5 bytes)
+SPRLIST_27E6FD:
+; sprites, 5 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13E6FD..$13E702    ; $27E6FD-$27E701 (5 bytes)
+SPRLIST_27E702:
+; sprites, 5 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13E702..$13E707    ; $27E702-$27E706 (5 bytes)
+SPRLIST_27E707:
+; sprites, 5 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13E707..$13E70C    ; $27E707-$27E70B (5 bytes)
+SPRLIST_27E70C:
+; sprites, 5 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13E70C..$13E711    ; $27E70C-$27E710 (5 bytes)
+SPRLIST_27E711:
+; sprites, 5 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13E711..$13E716    ; $27E711-$27E715 (5 bytes)
+SPRLIST_27E716:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13E716..$13E721    ; $27E716-$27E720 (11 bytes)
+SPRLIST_27E721:
+; sprites, 53 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13E721..$13E756    ; $27E721-$27E755 (53 bytes)
+  incbin "!baserom":$13E756..$13E78A    ; $27E756-$27E789 (52 bytes)
+SPRLIST_27E78A:
+; sprites, 71 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13E78A..$13E7D1    ; $27E78A-$27E7D0 (71 bytes)
+  incbin "!baserom":$13E7D1..$13E7FD    ; $27E7D1-$27E7FC (44 bytes)
+SPRLIST_27E7FD:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E7FD..$13E802    ; $27E7FD-$27E801 (5 bytes)
+SPRLIST_27E802:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E802..$13E807    ; $27E802-$27E806 (5 bytes)
+SPRLIST_27E807:
+; sprites, 71 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13E807..$13E84E    ; $27E807-$27E84D (71 bytes)
+SPRLIST_27E84E:
+; sprites, 80 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13E84E..$13E89E    ; $27E84E-$27E89D (80 bytes)
+SPRLIST_27E89E:
+; sprites, 47 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13E89E..$13E8CD    ; $27E89E-$27E8CC (47 bytes)
+SPRLIST_27E8CD:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13E8CD..$13E8D5    ; $27E8CD-$27E8D4 (8 bytes)
+SPRLIST_27E8D5:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13E8D5..$13E8DD    ; $27E8D5-$27E8DC (8 bytes)
+SPRLIST_27E8DD:
+; sprites, 98 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E8DD..$13E93F    ; $27E8DD-$27E93E (98 bytes)
+SPRLIST_27E93F:
+; sprites, 68 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13E93F..$13E983    ; $27E93F-$27E982 (68 bytes)
+SPRLIST_27E983:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13E983..$13E988    ; $27E983-$27E987 (5 bytes)
+SPRLIST_27E988:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E988..$13E98D    ; $27E988-$27E98C (5 bytes)
+SPRLIST_27E98D:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13E98D..$13E992    ; $27E98D-$27E991 (5 bytes)
+SPRLIST_27E992:
+; sprites, 50 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13E992..$13E9C4    ; $27E992-$27E9C3 (50 bytes)
+SPRLIST_27E9C4:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13E9C4..$13E9CF    ; $27E9C4-$27E9CE (11 bytes)
+  incbin "!baserom":$13E9CF..$13E9D4    ; $27E9CF-$27E9D3 (5 bytes)
+SPRLIST_27E9D4:
+; sprites, 74 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13E9D4..$13EA1E    ; $27E9D4-$27EA1D (74 bytes)
+SPRLIST_27EA1E:
+; sprites, 65 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13EA1E..$13EA5F    ; $27EA1E-$27EA5E (65 bytes)
+SPRLIST_27EA5F:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EA5F..$13EA64    ; $27EA5F-$27EA63 (5 bytes)
+  incbin "!baserom":$13EA64..$13EAD7    ; $27EA64-$27EAD6 (115 bytes)
+SPRLIST_27EAD7:
+; sprites, 47 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13EAD7..$13EB06    ; $27EAD7-$27EB05 (47 bytes)
+SPRLIST_27EB06:
+; sprites, 5 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13EB06..$13EB0B    ; $27EB06-$27EB0A (5 bytes)
+SPRLIST_27EB0B:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EB0B..$13EB10    ; $27EB0B-$27EB0F (5 bytes)
+SPRLIST_27EB10:
+; sprites, 5 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EB10..$13EB15    ; $27EB10-$27EB14 (5 bytes)
+  incbin "!baserom":$13EB15..$13EB34    ; $27EB15-$27EB33 (31 bytes)
+SPRLIST_27EB34:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EB34..$13EB3C    ; $27EB34-$27EB3B (8 bytes)
+  incbin "!baserom":$13EB3C..$13EB3E    ; $27EB3C-$27EB3D (2 bytes)
+SPRLIST_27EB3E:
+; sprites, 41 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13EB3E..$13EB67    ; $27EB3E-$27EB66 (41 bytes)
+SPRLIST_27EB67:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EB67..$13EB6C    ; $27EB67-$27EB6B (5 bytes)
+SPRLIST_27EB6C:
+; sprites, 47 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EB6C..$13EB9B    ; $27EB6C-$27EB9A (47 bytes)
+SPRLIST_27EB9B:
+; sprites, 35 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EB9B..$13EBBE    ; $27EB9B-$27EBBD (35 bytes)
+SPRLIST_27EBBE:
+; sprites, 50 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EBBE..$13EBF0    ; $27EBBE-$27EBEF (50 bytes)
+SPRLIST_27EBF0:
+; sprites, 11 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13EBF0..$13EBFB    ; $27EBF0-$27EBFA (11 bytes)
+SPRLIST_27EBFB:
+; sprites, 95 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EBFB..$13EC5A    ; $27EBFB-$27EC59 (95 bytes)
+SPRLIST_27EC5A:
+; sprites, 50 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13EC5A..$13EC8C    ; $27EC5A-$27EC8B (50 bytes)
+  incbin "!baserom":$13EC8C..$13ECA3    ; $27EC8C-$27ECA2 (23 bytes)
+SPRLIST_27ECA3:
+; sprites, 56 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13ECA3..$13ECDB    ; $27ECA3-$27ECDA (56 bytes)
+SPRLIST_27ECDB:
+; sprites, 8 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13ECDB..$13ECE3    ; $27ECDB-$27ECE2 (8 bytes)
+  incbin "!baserom":$13ECE3..$13EDF3    ; $27ECE3-$27EDF2 (272 bytes)
+SPRLIST_27EDF3:
+; sprites, 32 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13EDF3..$13EE13    ; $27EDF3-$27EE12 (32 bytes)
+SPRLIST_27EE13:
+; sprites, 50 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EE13..$13EE45    ; $27EE13-$27EE44 (50 bytes)
+SPRLIST_27EE45:
+; sprites, 41 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13EE45..$13EE6E    ; $27EE45-$27EE6D (41 bytes)
+SPRLIST_27EE6E:
+; sprites, 65 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13EE6E..$13EEAF    ; $27EE6E-$27EEAE (65 bytes)
+SPRLIST_27EEAF:
+; sprites, 44 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13EEAF..$13EEDB    ; $27EEAF-$27EEDA (44 bytes)
+SPRLIST_27EEDB:
+; sprites, 41 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13EEDB..$13EF04    ; $27EEDB-$27EF03 (41 bytes)
+SPRLIST_27EF04:
+; sprites, 20 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13EF04..$13EF18    ; $27EF04-$27EF17 (20 bytes)
+SPRLIST_27EF18:
+; sprites, 14 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13EF18..$13EF26    ; $27EF18-$27EF25 (14 bytes)
+SPRLIST_27EF26:
+; sprites, 2 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF26..$13EF28    ; $27EF26-$27EF27 (2 bytes)
+SPRLIST_27EF28:
+; sprites, 5 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF28..$13EF2D    ; $27EF28-$27EF2C (5 bytes)
+SPRLIST_27EF2D:
+; sprites, 11 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF2D..$13EF38    ; $27EF2D-$27EF37 (11 bytes)
+SPRLIST_27EF38:
+; sprites, 8 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF38..$13EF40    ; $27EF38-$27EF3F (8 bytes)
+SPRLIST_27EF40:
+; sprites, 8 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF40..$13EF48    ; $27EF40-$27EF47 (8 bytes)
+SPRLIST_27EF48:
+; sprites, 11 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF48..$13EF53    ; $27EF48-$27EF52 (11 bytes)
+SPRLIST_27EF53:
+; sprites, 8 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF53..$13EF5B    ; $27EF53-$27EF5A (8 bytes)
+SPRLIST_27EF5B:
+; sprites, 8 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13EF5B..$13EF63    ; $27EF5B-$27EF62 (8 bytes)
+SPRLIST_27EF63:
+; sprites, 50 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13EF63..$13EF95    ; $27EF63-$27EF94 (50 bytes)
+SPRLIST_27EF95:
+; sprites, 62 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13EF95..$13EFD3    ; $27EF95-$27EFD2 (62 bytes)
+SPRLIST_27EFD3:
+; sprites, 53 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13EFD3..$13F008    ; $27EFD3-$27F007 (53 bytes)
+SPRLIST_27F008:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F008..$13F013    ; $27F008-$27F012 (11 bytes)
+SPRLIST_27F013:
+; sprites, 35 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13F013..$13F036    ; $27F013-$27F035 (35 bytes)
+SPRLIST_27F036:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F036..$13F03E    ; $27F036-$27F03D (8 bytes)
+SPRLIST_27F03E:
+; sprites, 29 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F03E..$13F05B    ; $27F03E-$27F05A (29 bytes)
+SPRLIST_27F05B:
+; sprites, 35 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F05B..$13F07E    ; $27F05B-$27F07D (35 bytes)
+SPRLIST_27F07E:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F07E..$13F083    ; $27F07E-$27F082 (5 bytes)
+SPRLIST_27F083:
+; sprites, 5 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F083..$13F088    ; $27F083-$27F087 (5 bytes)
+  incbin "!baserom":$13F088..$13F0BA    ; $27F088-$27F0B9 (50 bytes)
+SPRLIST_27F0BA:
+; sprites, 44 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F0BA..$13F0E6    ; $27F0BA-$27F0E5 (44 bytes)
+  incbin "!baserom":$13F0E6..$13F102    ; $27F0E6-$27F101 (28 bytes)
+SPRLIST_27F102:
+; sprites, 59 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F102..$13F13D    ; $27F102-$27F13C (59 bytes)
+  incbin "!baserom":$13F13D..$13F172    ; $27F13D-$27F171 (53 bytes)
+SPRLIST_27F172:
+; sprites, 35 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F172..$13F195    ; $27F172-$27F194 (35 bytes)
+SPRLIST_27F195:
+; sprites, 35 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13F195..$13F1B8    ; $27F195-$27F1B7 (35 bytes)
+SPRLIST_27F1B8:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F1B8..$13F1BD    ; $27F1B8-$27F1BC (5 bytes)
+SPRLIST_27F1BD:
+; sprites, 38 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13F1BD..$13F1E3    ; $27F1BD-$27F1E2 (38 bytes)
+SPRLIST_27F1E3:
+; sprites, 56 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13F1E3..$13F21B    ; $27F1E3-$27F21A (56 bytes)
+SPRLIST_27F21B:
+; sprites, 53 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F21B..$13F250    ; $27F21B-$27F24F (53 bytes)
+  incbin "!baserom":$13F250..$13F290    ; $27F250-$27F28F (64 bytes)
+SPRLIST_27F290:
+; sprites, 8 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F290..$13F298    ; $27F290-$27F297 (8 bytes)
+SPRLIST_27F298:
+; sprites, 47 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F298..$13F2C7    ; $27F298-$27F2C6 (47 bytes)
+SPRLIST_27F2C7:
+; sprites, 14 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F2C7..$13F2D5    ; $27F2C7-$27F2D4 (14 bytes)
+SPRLIST_27F2D5:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F2D5..$13F2DD    ; $27F2D5-$27F2DC (8 bytes)
+SPRLIST_27F2DD:
+; sprites, 8 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13F2DD..$13F2E5    ; $27F2DD-$27F2E4 (8 bytes)
+SPRLIST_27F2E5:
+; sprites, 32 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F2E5..$13F305    ; $27F2E5-$27F304 (32 bytes)
+  incbin "!baserom":$13F305..$13F343    ; $27F305-$27F342 (62 bytes)
+SPRLIST_27F343:
+; sprites, 47 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F343..$13F372    ; $27F343-$27F371 (47 bytes)
+SPRLIST_27F372:
+; sprites, 41 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F372..$13F39B    ; $27F372-$27F39A (41 bytes)
+SPRLIST_27F39B:
+; sprites, 44 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13F39B..$13F3C7    ; $27F39B-$27F3C6 (44 bytes)
+SPRLIST_27F3C7:
+; sprites, 14 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F3C7..$13F3D5    ; $27F3C7-$27F3D4 (14 bytes)
+SPRLIST_27F3D5:
+; sprites, 38 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13F3D5..$13F3FB    ; $27F3D5-$27F3FA (38 bytes)
+SPRLIST_27F3FB:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F3FB..$13F406    ; $27F3FB-$27F405 (11 bytes)
+SPRLIST_27F406:
+; sprites, 26 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F406..$13F420    ; $27F406-$27F41F (26 bytes)
+SPRLIST_27F420:
+; sprites, 17 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F420..$13F431    ; $27F420-$27F430 (17 bytes)
+SPRLIST_27F431:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F431..$13F439    ; $27F431-$27F438 (8 bytes)
+SPRLIST_27F439:
+; sprites, 14 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F439..$13F447    ; $27F439-$27F446 (14 bytes)
+SPRLIST_27F447:
+; sprites, 38 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13F447..$13F46D    ; $27F447-$27F46C (38 bytes)
+  incbin "!baserom":$13F46D..$13F48D    ; $27F46D-$27F48C (32 bytes)
+SPRLIST_27F48D:
+; sprites, 47 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F48D..$13F4BC    ; $27F48D-$27F4BB (47 bytes)
+SPRLIST_27F4BC:
+; sprites, 8 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13F4BC..$13F4C4    ; $27F4BC-$27F4C3 (8 bytes)
+SPRLIST_27F4C4:
+; sprites, 44 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13F4C4..$13F4F0    ; $27F4C4-$27F4EF (44 bytes)
+SPRLIST_27F4F0:
+; sprites, 59 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F4F0..$13F52B    ; $27F4F0-$27F52A (59 bytes)
+SPRLIST_27F52B:
+; sprites, 62 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F52B..$13F569    ; $27F52B-$27F568 (62 bytes)
+SPRLIST_27F569:
+; sprites, 20 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13F569..$13F57D    ; $27F569-$27F57C (20 bytes)
+  incbin "!baserom":$13F57D..$13F582    ; $27F57D-$27F581 (5 bytes)
+SPRLIST_27F582:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F582..$13F587    ; $27F582-$27F586 (5 bytes)
+SPRLIST_27F587:
+; sprites, 5 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F587..$13F58C    ; $27F587-$27F58B (5 bytes)
+SPRLIST_27F58C:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F58C..$13F594    ; $27F58C-$27F593 (8 bytes)
+SPRLIST_27F594:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F594..$13F59C    ; $27F594-$27F59B (8 bytes)
+SPRLIST_27F59C:
+; sprites, 59 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13F59C..$13F5D7    ; $27F59C-$27F5D6 (59 bytes)
+SPRLIST_27F5D7:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F5D7..$13F5DC    ; $27F5D7-$27F5DB (5 bytes)
+SPRLIST_27F5DC:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F5DC..$13F5E1    ; $27F5DC-$27F5E0 (5 bytes)
+SPRLIST_27F5E1:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F5E1..$13F5E9    ; $27F5E1-$27F5E8 (8 bytes)
+SPRLIST_27F5E9:
+; sprites, 47 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F5E9..$13F618    ; $27F5E9-$27F617 (47 bytes)
+SPRLIST_27F618:
+; sprites, 20 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13F618..$13F62C    ; $27F618-$27F62B (20 bytes)
+SPRLIST_27F62C:
+; sprites, 23 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13F62C..$13F643    ; $27F62C-$27F642 (23 bytes)
+SPRLIST_27F643:
+; sprites, 29 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13F643..$13F660    ; $27F643-$27F65F (29 bytes)
+SPRLIST_27F660:
+; sprites, 17 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13F660..$13F671    ; $27F660-$27F670 (17 bytes)
+SPRLIST_27F671:
+; sprites, 14 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13F671..$13F67F    ; $27F671-$27F67E (14 bytes)
+SPRLIST_27F67F:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F67F..$13F68A    ; $27F67F-$27F689 (11 bytes)
+SPRLIST_27F68A:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F68A..$13F692    ; $27F68A-$27F691 (8 bytes)
+SPRLIST_27F692:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F692..$13F69A    ; $27F692-$27F699 (8 bytes)
+SPRLIST_27F69A:
+; sprites, 8 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13F69A..$13F6A2    ; $27F69A-$27F6A1 (8 bytes)
+SPRLIST_27F6A2:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F6A2..$13F6A7    ; $27F6A2-$27F6A6 (5 bytes)
+SPRLIST_27F6A7:
+; sprites, 8 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F6A7..$13F6AF    ; $27F6A7-$27F6AE (8 bytes)
+SPRLIST_27F6AF:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F6AF..$13F6B4    ; $27F6AF-$27F6B3 (5 bytes)
+SPRLIST_27F6B4:
+; sprites, 62 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13F6B4..$13F6F2    ; $27F6B4-$27F6F1 (62 bytes)
+SPRLIST_27F6F2:
+; sprites, 11 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F6F2..$13F6FD    ; $27F6F2-$27F6FC (11 bytes)
+SPRLIST_27F6FD:
+; sprites, 8 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F6FD..$13F705    ; $27F6FD-$27F704 (8 bytes)
+  incbin "!baserom":$13F705..$13F70A    ; $27F705-$27F709 (5 bytes)
+SPRLIST_27F70A:
+; sprites, 47 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13F70A..$13F739    ; $27F70A-$27F738 (47 bytes)
+SPRLIST_27F739:
+; sprites, 56 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F739..$13F771    ; $27F739-$27F770 (56 bytes)
+SPRLIST_27F771:
+; sprites, 47 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F771..$13F7A0    ; $27F771-$27F79F (47 bytes)
+SPRLIST_27F7A0:
+; sprites, 50 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F7A0..$13F7D2    ; $27F7A0-$27F7D1 (50 bytes)
+SPRLIST_27F7D2:
+; sprites, 50 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F7D2..$13F804    ; $27F7D2-$27F803 (50 bytes)
+SPRLIST_27F804:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F804..$13F80F    ; $27F804-$27F80E (11 bytes)
+SPRLIST_27F80F:
+; sprites, 47 bytes (exact); from SMB3 world 2 level table
+  incbin "!baserom":$13F80F..$13F83E    ; $27F80F-$27F83D (47 bytes)
+  incbin "!baserom":$13F83E..$13F855    ; $27F83E-$27F854 (23 bytes)
+SPRLIST_27F855:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F855..$13F85A    ; $27F855-$27F859 (5 bytes)
+SPRLIST_27F85A:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F85A..$13F85F    ; $27F85A-$27F85E (5 bytes)
+SPRLIST_27F85F:
+; sprites, 5 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13F85F..$13F864    ; $27F85F-$27F863 (5 bytes)
+SPRLIST_27F864:
+; sprites, 5 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F864..$13F869    ; $27F864-$27F868 (5 bytes)
+SPRLIST_27F869:
+; sprites, 80 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F869..$13F8B9    ; $27F869-$27F8B8 (80 bytes)
+  incbin "!baserom":$13F8B9..$13F8DB    ; $27F8B9-$27F8DA (34 bytes)
+SPRLIST_27F8DB:
+; sprites, 38 bytes (exact); from SMB3 world 1 level table
+  incbin "!baserom":$13F8DB..$13F901    ; $27F8DB-$27F900 (38 bytes)
+SPRLIST_27F901:
+; sprites, 17 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F901..$13F912    ; $27F901-$27F911 (17 bytes)
+SPRLIST_27F912:
+; sprites, 29 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13F912..$13F92F    ; $27F912-$27F92E (29 bytes)
+SPRLIST_27F92F:
+; sprites, 20 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F92F..$13F943    ; $27F92F-$27F942 (20 bytes)
+SPRLIST_27F943:
+; sprites, 50 bytes (exact); from SMB3 world 3 level table
+  incbin "!baserom":$13F943..$13F975    ; $27F943-$27F974 (50 bytes)
+SPRLIST_27F975:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F975..$13F980    ; $27F975-$27F97F (11 bytes)
+SPRLIST_27F980:
+; sprites, 44 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13F980..$13F9AC    ; $27F980-$27F9AB (44 bytes)
+SPRLIST_27F9AC:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13F9AC..$13F9B1    ; $27F9AC-$27F9B0 (5 bytes)
+  incbin "!baserom":$13F9B1..$13F9CB    ; $27F9B1-$27F9CA (26 bytes)
+SPRLIST_27F9CB:
+; sprites, 65 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13F9CB..$13FA0C    ; $27F9CB-$27FA0B (65 bytes)
+SPRLIST_27FA0C:
+; sprites, 20 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FA0C..$13FA20    ; $27FA0C-$27FA1F (20 bytes)
+SPRLIST_27FA20:
+; sprites, 50 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13FA20..$13FA52    ; $27FA20-$27FA51 (50 bytes)
+SPRLIST_27FA52:
+; sprites, 14 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FA52..$13FA60    ; $27FA52-$27FA5F (14 bytes)
+SPRLIST_27FA60:
+; sprites, 35 bytes (exact); from SMB3 world 6 level table
+  incbin "!baserom":$13FA60..$13FA83    ; $27FA60-$27FA82 (35 bytes)
+SPRLIST_27FA83:
+; sprites, 17 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FA83..$13FA94    ; $27FA83-$27FA93 (17 bytes)
+SPRLIST_27FA94:
+; sprites, 8 bytes (exact); from SMB3 world 7 level table
+  incbin "!baserom":$13FA94..$13FA9C    ; $27FA94-$27FA9B (8 bytes)
+SPRLIST_27FA9C:
+; sprites, 20 bytes (exact); from SMB3 world 5 level table
+  incbin "!baserom":$13FA9C..$13FAB0    ; $27FA9C-$27FAAF (20 bytes)
+SPRLIST_27FAB0:
+; sprites, 8 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FAB0..$13FAB8    ; $27FAB0-$27FAB7 (8 bytes)
+SPRLIST_27FAB8:
+; sprites, 32 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13FAB8..$13FAD8    ; $27FAB8-$27FAD7 (32 bytes)
+SPRLIST_27FAD8:
+; sprites, 41 bytes (exact); from SMB3 world 4 level table
+  incbin "!baserom":$13FAD8..$13FB01    ; $27FAD8-$27FB00 (41 bytes)
+SPRLIST_27FB01:
+; sprites, 56 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13FB01..$13FB39    ; $27FB01-$27FB38 (56 bytes)
+SPRLIST_27FB39:
+; sprites, 68 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FB39..$13FB7D    ; $27FB39-$27FB7C (68 bytes)
+SPRLIST_27FB7D:
+; sprites, 62 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13FB7D..$13FBBB    ; $27FB7D-$27FBBA (62 bytes)
+SPRLIST_27FBBB:
+; sprites, 44 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FBBB..$13FBE7    ; $27FBBB-$27FBE6 (44 bytes)
+  incbin "!baserom":$13FBE7..$13FC4C    ; $27FBE7-$27FC4B (101 bytes)
+SPRLIST_27FC4C:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FC4C..$13FC51    ; $27FC4C-$27FC50 (5 bytes)
+SPRLIST_27FC51:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FC51..$13FC56    ; $27FC51-$27FC55 (5 bytes)
+SPRLIST_27FC56:
+; sprites, 65 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FC56..$13FC97    ; $27FC56-$27FC96 (65 bytes)
+SPRLIST_27FC97:
+; sprites, 47 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FC97..$13FCC6    ; $27FC97-$27FCC5 (47 bytes)
+SPRLIST_27FCC6:
+; sprites, 56 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FCC6..$13FCFE    ; $27FCC6-$27FCFD (56 bytes)
+SPRLIST_27FCFE:
+; sprites, 62 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FCFE..$13FD3C    ; $27FCFE-$27FD3B (62 bytes)
+SPRLIST_27FD3C:
+; sprites, 74 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FD3C..$13FD86    ; $27FD3C-$27FD85 (74 bytes)
+SPRLIST_27FD86:
+; sprites, 44 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FD86..$13FDB2    ; $27FD86-$27FDB1 (44 bytes)
+SPRLIST_27FDB2:
+; sprites, 80 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FDB2..$13FE02    ; $27FDB2-$27FE01 (80 bytes)
+SPRLIST_27FE02:
+; sprites, 98 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13FE02..$13FE64    ; $27FE02-$27FE63 (98 bytes)
+SPRLIST_27FE64:
+; sprites, 80 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13FE64..$13FEB4    ; $27FE64-$27FEB3 (80 bytes)
+SPRLIST_27FEB4:
+; sprites, 83 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13FEB4..$13FF07    ; $27FEB4-$27FF06 (83 bytes)
+SPRLIST_27FF07:
+; sprites, 119 bytes (exact); from SMB3 world 8 level table
+  incbin "!baserom":$13FF07..$13FF7E    ; $27FF07-$27FF7D (119 bytes)
+SPRLIST_27FF7E:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FF7E..$13FF83    ; $27FF7E-$27FF82 (5 bytes)
+SPRLIST_27FF83:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FF83..$13FF88    ; $27FF83-$27FF87 (5 bytes)
+SPRLIST_27FF88:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FF88..$13FF8D    ; $27FF88-$27FF8C (5 bytes)
+SPRLIST_27FF8D:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FF8D..$13FF92    ; $27FF8D-$27FF91 (5 bytes)
+SPRLIST_27FF92:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FF92..$13FF97    ; $27FF92-$27FF96 (5 bytes)
+SPRLIST_27FF97:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FF97..$13FF9C    ; $27FF97-$27FF9B (5 bytes)
+SPRLIST_27FF9C:
+; sprites, 11 bytes (exact); from SMB3 special level
+  incbin "!baserom":$13FF9C..$13FFA7    ; $27FF9C-$27FFA6 (11 bytes)
+SPRLIST_27FFA7:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FFA7..$13FFB2    ; $27FFA7-$27FFB1 (11 bytes)
+SPRLIST_27FFB2:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FFB2..$13FFB7    ; $27FFB2-$27FFB6 (5 bytes)
+SPRLIST_27FFB7:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FFB7..$13FFBC    ; $27FFB7-$27FFBB (5 bytes)
+SPRLIST_27FFBC:
+; sprites, 5 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FFBC..$13FFC1    ; $27FFBC-$27FFC0 (5 bytes)
+SPRLIST_27FFC1:
+; sprites, 11 bytes (exact); from SMB3 alternate area
+  incbin "!baserom":$13FFC1..$13FFCC    ; $27FFC1-$27FFCB (11 bytes)
+  incbin "!baserom":$13FFCC..$140000    ; $27FFCC-$27FFFF (52 bytes)

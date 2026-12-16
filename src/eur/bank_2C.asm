@@ -2393,9 +2393,12 @@ CODE_2CB909:
 CODE_2CB916:
   LDX.b #$00                            ; $2CB916
   BEQ CODE_2CB920                       ; $2CB918
-CODE_2CB91A:
-  JMP ($6C6D)                           ; $2CB91A
-  incbin "!baserom":$16391D..$16391E    ; $2CB91D-$2CB91D (1 bytes)
+DATA_2CB91A:
+; data, 2 bytes (extent guessed); from read at $2CB93A
+  incbin "!baserom":$16391A..$16391C    ; $2CB91A-$2CB91B (2 bytes)
+DATA_2CB91C:
+; data, 2 bytes (extent guessed); from read at $2CB948
+  incbin "!baserom":$16391C..$16391E    ; $2CB91C-$2CB91D (2 bytes)
 CODE_2CB91E:
   LDX.b #$01                            ; $2CB91E
 CODE_2CB920:
@@ -2415,12 +2418,12 @@ CODE_2CB930:
   JSR CODE_2CA6B1                       ; $2CB934
 CODE_2CB937:
   JSR CODE_2CAA0D                       ; $2CB937
-  LDA.l CODE_2CB91A,x                   ; $2CB93A
+  LDA.l DATA_2CB91A,x                   ; $2CB93A
   STA.b $0F                             ; $2CB93E
   LDA.w $1F29,x                         ; $2CB940
   BEQ CODE_2CB94E                       ; $2CB943
   JSR CODE_2CAA08                       ; $2CB945
-  LDA.l $2CB91C,x                       ; $2CB948
+  LDA.l DATA_2CB91C,x                   ; $2CB948
   STA.b $0F                             ; $2CB94C
 CODE_2CB94E:
   LDA.b $0F                             ; $2CB94E

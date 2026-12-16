@@ -142,6 +142,19 @@ class Tracer:
             return
         self.queue.append((pc, (snes >> 16) & 0xFF, m, x, (), None, None))
 
+    @staticmethod
+    def _always_taken(ins, prev):
+        """LDA/LDX/LDY #imm directly followed by a branch on Z or N whose
+        outcome the immediate fixes: used as a BRA (common in code carried
+        over from the NES), so the bytes after it need not be code."""
+        if prev is None or prev.pc + prev.size != ins.pc or \
+                prev.mnem not in ("LDA", "LDX", "LDY") or prev.mode not in (IMM_M, IMM_X):
+            return False
+        wide = prev.size == 3
+        v = prev.operand & (0xFFFF if wide else 0xFF)
+        neg = bool(v & (0x8000 if wide else 0x80))
+        return {"BEQ": v == 0, "BNE": v != 0, "BMI": neg, "BPL": not neg}.get(ins.mnem, False)
+
     def run(self):
         cfg = self.cfg
         for addr, (count, size, m, x) in cfg.ptrs.items():
@@ -216,6 +229,8 @@ class Tracer:
         has not reached the lowest target seen so far (tables are very
         often directly followed by the first routine they point to).
         """
+        if pc in self.tables and self.tables[pc].origin == "config":
+            return self.tables[pc]      # declared in config: keep its length
         count = 0
         nulls = 0
         lowest = min_target if min_target is not None else 1 << 30
@@ -432,6 +447,8 @@ class Tracer:
                         else:
                             self.pending_cs.setdefault(tgt, cs.copy())
                 if mnem in ("BRA", "BRL"):
+                    return
+                if self._always_taken(ins, prev):
                     return
             elif mnem == "PER":
                 pass
