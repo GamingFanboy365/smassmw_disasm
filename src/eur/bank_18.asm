@@ -10,7 +10,7 @@
 org $188000
 
 GFX_188000:
-; gfx, 4096 bytes (exact); from call at $1380F6
+; gfx, 4096 bytes (exact); from DMA at $138BD1, call at $1380F6
   incbin "!baserom":$0C0000..$0C1000    ; $188000-$188FFF (4096 bytes)
 GFX_189000:
 ; gfx, 4096 bytes (exact); from call at $1380F6
@@ -28,7 +28,7 @@ GFX_18C800:
 ; gfx, 2048 bytes (exact); from call at $138124, call at $1386CD
   incbin "!baserom":$0C4800..$0C5000    ; $18C800-$18CFFF (2048 bytes)
 GFX_18D000:
-; gfx, 512 bytes (exact); from call at $138A37
+; gfx, 512 bytes (exact); from DMA at $138BD1, call at $138A37
   incbin "!baserom":$0C5000..$0C5200    ; $18D000-$18D1FF (512 bytes)
 GFX_18D200:
 ; gfx, 512 bytes (exact); from call at $138A37

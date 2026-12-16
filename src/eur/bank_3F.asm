@@ -17,7 +17,7 @@ GFX_3FB400:
 ; gfx, 1024 bytes (exact); from call at $20AFA9
   incbin "!baserom":$1FB400..$1FB800    ; $3FB400-$3FB7FF (1024 bytes)
 GFX_3FB800:
-; gfx, 2048 bytes (exact); from call at $20AED9
+; gfx, 2048 bytes (exact); from DMA at $20F7E6, call at $20AED9
   incbin "!baserom":$1FB800..$1FC000    ; $3FB800-$3FBFFF (2048 bytes)
   incbin "!baserom":$1FC000..$1FE000    ; $3FC000-$3FDFFF (8192 bytes)
 GFX_3FE000:

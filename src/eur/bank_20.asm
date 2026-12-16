@@ -3750,11 +3750,11 @@ CODE_20A041:
   RTS                                   ; $20A04F
 CODE_20A050:
   LDX.w $0245                           ; $20A050
-  LDA.w DATA_21CA14,x                   ; $20A053
+  LDA.w PTRS_21CA14,x                   ; $20A053
   STA.w $0242                           ; $20A056
-  LDA.w DATA_21CA19,x                   ; $20A059
+  LDA.w PTRS_21CA19,x                   ; $20A059
   STA.w $0241                           ; $20A05C
-  LDA.w DATA_21CA1E,x                   ; $20A05F
+  LDA.w PTRS_21CA1E,x                   ; $20A05F
   STA.w $0240                           ; $20A062
   LDA.w $0243                           ; $20A065
   ASL                                   ; $20A068
@@ -3785,11 +3785,11 @@ CODE_20A08C:
   RTS                                   ; $20A09A
 CODE_20A09B:
   LDX.w $0246                           ; $20A09B
-  LDA.w DATA_21CA23,x                   ; $20A09E
+  LDA.w PTRS_21CA23,x                   ; $20A09E
   STA.w $0242                           ; $20A0A1
-  LDA.w DATA_21CA26,x                   ; $20A0A4
+  LDA.w PTRS_21CA26,x                   ; $20A0A4
   STA.w $0241                           ; $20A0A7
-  LDA.w DATA_21CA29,x                   ; $20A0AA
+  LDA.w PTRS_21CA29,x                   ; $20A0AA
   STA.w $0240                           ; $20A0AD
   LDA.w $0243                           ; $20A0B0
   ASL                                   ; $20A0B3
@@ -4324,12 +4324,20 @@ PTRS_20A6C1:
 PTRS_20A721:
 ; ptrtable, 48 bytes (exact); from call at $20AD11, read at $20ACF5
   incbin "!baserom":$102721..$102751    ; $20A721-$20A750 (48 bytes)
-DATA_20A751:
-; data, 76 bytes (extent guessed); from read at $20AD1E
-  incbin "!baserom":$102751..$10279D    ; $20A751-$20A79C (76 bytes)
-DATA_20A79D:
-; data, 76 bytes (extent guessed); from read at $20AD48
-  incbin "!baserom":$10279D..$1027E9    ; $20A79D-$20A7E8 (76 bytes)
+PTRS_20A751:
+; ptrtable, 1 bytes (exact); from call at $20AD3B, read at $20AD1E
+  incbin "!baserom":$102751..$102752    ; $20A751-$20A751 (1 bytes)
+PTRS_20A752:
+; ptrtable, 1 bytes (exact); from call at $20AD3B
+  incbin "!baserom":$102752..$102753    ; $20A752-$20A752 (1 bytes)
+  incbin "!baserom":$102753..$10279D    ; $20A753-$20A79C (74 bytes)
+PTRS_20A79D:
+; ptrtable, 1 bytes (exact); from call at $20AD65, read at $20AD48
+  incbin "!baserom":$10279D..$10279E    ; $20A79D-$20A79D (1 bytes)
+PTRS_20A79E:
+; ptrtable, 1 bytes (exact); from call at $20AD65
+  incbin "!baserom":$10279E..$10279F    ; $20A79E-$20A79E (1 bytes)
+  incbin "!baserom":$10279F..$1027E9    ; $20A79F-$20A7E8 (74 bytes)
 PTRS_20A7E9:
 ; ptrtable, 96 bytes (exact); from call at $20AD87, read at $20AD78
   incbin "!baserom":$1027E9..$102849    ; $20A7E9-$20A848 (96 bytes)
@@ -4459,7 +4467,7 @@ CODE_20ACE7:
   AND.w #$00FF                          ; $20AD19
   ASL                                   ; $20AD1C
   TAY                                   ; $20AD1D
-  LDA.w DATA_20A751,y                   ; $20AD1E
+  LDA.w PTRS_20A751,y                   ; $20AD1E
   STA.b $0E                             ; $20AD21
   LDA.w $02BF                           ; $20AD23
   AND.w #$00FF                          ; $20AD26
@@ -4477,7 +4485,7 @@ CODE_20AD33:
   AND.w #$00FF                          ; $20AD43
   ASL                                   ; $20AD46
   TAY                                   ; $20AD47
-  LDA.w DATA_20A79D,y                   ; $20AD48
+  LDA.w PTRS_20A79D,y                   ; $20AD48
   STA.b $0E                             ; $20AD4B
   LDA.w $02BF                           ; $20AD4D
   AND.w #$00FF                          ; $20AD50
@@ -11945,7 +11953,7 @@ CODE_20F7EF:
   SEP.b #$20                            ; $20F817
   LDA.b #$47                            ; $20F819
   STA.b $04                             ; $20F81B
-  LDA.w DATA_21CA3E,x                   ; $20F81D
+  LDA.w PTRS_21CA3E,x                   ; $20F81D
   STA.b $03                             ; $20F820
   LDA.b #$40                            ; $20F822
   STA.b $02                             ; $20F824
@@ -11985,7 +11993,7 @@ CODE_20F850:
   TAX                                   ; $20F862
   LDA.b #$46                            ; $20F863
   STA.b $04                             ; $20F865
-  LDA.w DATA_21CA2C,x                   ; $20F867
+  LDA.w PTRS_21CA2C,x                   ; $20F867
   STA.b $03                             ; $20F86A
   STZ.b $02                             ; $20F86C
   LDY.b #$80                            ; $20F86E
@@ -11996,7 +12004,7 @@ CODE_20F850:
   LDA.w #$2DC0                          ; $20F879
   STA.w $2116                           ; $20F87C
   SEP.b #$20                            ; $20F87F
-  LDA.w DATA_21CA30,x                   ; $20F881
+  LDA.w PTRS_21CA30,x                   ; $20F881
   STA.b $03                             ; $20F884
   LDA.b #$80                            ; $20F886
   STA.b $02                             ; $20F888
@@ -12020,9 +12028,9 @@ CODE_20F8A8:
   SEP.b #$20                            ; $20F8B0
   LDA.b #$41                            ; $20F8B2
   STA.b $04                             ; $20F8B4
-  LDA.w DATA_21CA34,x                   ; $20F8B6
+  LDA.w PTRS_21CA34,x                   ; $20F8B6
   STA.b $03                             ; $20F8B9
-  LDA.w DATA_21CA39,x                   ; $20F8BB
+  LDA.w PTRS_21CA39,x                   ; $20F8BB
   STA.b $02                             ; $20F8BE
   LDY.b #$80                            ; $20F8C0
   STY.b $05                             ; $20F8C2
@@ -12067,7 +12075,7 @@ CODE_20F909:
   TAX                                   ; $20F913
   LDA.b #$38                            ; $20F914
   STA.b $04                             ; $20F916
-  LDA.w DATA_21CA40,x                   ; $20F918
+  LDA.w PTRS_21CA40,x                   ; $20F918
   STA.b $03                             ; $20F91B
   STZ.b $02                             ; $20F91D
   LDA.b #$01                            ; $20F91F
@@ -12177,9 +12185,9 @@ CODE_20F9C5:
   LDX.w $02D2                           ; $20F9CF
   LDA.b #$43                            ; $20F9D2
   STA.b $04                             ; $20F9D4
-  LDA.w DATA_21CA48,x                   ; $20F9D6
+  LDA.w PTRS_21CA48,x                   ; $20F9D6
   STA.b $03                             ; $20F9D9
-  LDA.w DATA_21CA4C,x                   ; $20F9DB
+  LDA.w PTRS_21CA4C,x                   ; $20F9DB
   STA.b $02                             ; $20F9DE
   LDY.b #$80                            ; $20F9E0
   STY.b $05                             ; $20F9E2

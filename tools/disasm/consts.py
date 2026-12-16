@@ -124,8 +124,10 @@ class ConstState:
             if mode in (ABSL, ABSLX):
                 base = v
             else:
-                bank = db if db is not None else ins.k
-                base = (bank << 16) | v
+                if db is None:          # data bank unknown: do not guess
+                    self.a = [None, self.a[1] if m8 else None]
+                    return
+                base = (db << 16) | v
             if v & 0xFFFF >= 0x8000:
                 self.a = [("t", base, 0), self.a[1] if m8 else ("t", base, 1)]
                 return

@@ -427,47 +427,47 @@ DATA_21C9DF:
 DATA_21CA0B:
 ; data, 9 bytes (extent guessed); from read at $208325
   incbin "!baserom":$10CA0B..$10CA14    ; $21CA0B-$21CA13 (9 bytes)
-DATA_21CA14:
-; data, 5 bytes (extent guessed); from read at $20A053
+PTRS_21CA14:
+; ptrtable, 5 bytes (exact); from DMA at $20F7E6, read at $20A053
   incbin "!baserom":$10CA14..$10CA19    ; $21CA14-$21CA18 (5 bytes)
-DATA_21CA19:
-; data, 5 bytes (extent guessed); from read at $20A059
+PTRS_21CA19:
+; ptrtable, 5 bytes (exact); from DMA at $20F7E6, read at $20A059
   incbin "!baserom":$10CA19..$10CA1E    ; $21CA19-$21CA1D (5 bytes)
-DATA_21CA1E:
-; data, 5 bytes (extent guessed); from read at $20A05F
+PTRS_21CA1E:
+; ptrtable, 5 bytes (exact); from DMA at $20F7E6, read at $20A05F
   incbin "!baserom":$10CA1E..$10CA23    ; $21CA1E-$21CA22 (5 bytes)
-DATA_21CA23:
-; data, 3 bytes (extent guessed); from read at $20A09E
+PTRS_21CA23:
+; ptrtable, 3 bytes (exact); from DMA at $20F7E6, read at $20A09E
   incbin "!baserom":$10CA23..$10CA26    ; $21CA23-$21CA25 (3 bytes)
-DATA_21CA26:
-; data, 3 bytes (extent guessed); from read at $20A0A4
+PTRS_21CA26:
+; ptrtable, 3 bytes (exact); from DMA at $20F7E6, read at $20A0A4
   incbin "!baserom":$10CA26..$10CA29    ; $21CA26-$21CA28 (3 bytes)
-DATA_21CA29:
-; data, 3 bytes (extent guessed); from read at $20A0AA
+PTRS_21CA29:
+; ptrtable, 3 bytes (exact); from DMA at $20F7E6, read at $20A0AA
   incbin "!baserom":$10CA29..$10CA2C    ; $21CA29-$21CA2B (3 bytes)
-DATA_21CA2C:
-; data, 4 bytes (extent guessed); from read at $20F867
+PTRS_21CA2C:
+; ptrtable, 4 bytes (exact); from DMA at $20F874, read at $20F867
   incbin "!baserom":$10CA2C..$10CA30    ; $21CA2C-$21CA2F (4 bytes)
-DATA_21CA30:
-; data, 4 bytes (extent guessed); from read at $20F881
+PTRS_21CA30:
+; ptrtable, 4 bytes (exact); from DMA at $20F88E, read at $20F881
   incbin "!baserom":$10CA30..$10CA34    ; $21CA30-$21CA33 (4 bytes)
-DATA_21CA34:
-; data, 5 bytes (extent guessed); from read at $20F8B6
+PTRS_21CA34:
+; ptrtable, 5 bytes (exact); from DMA at $20F8C6, read at $20F8B6
   incbin "!baserom":$10CA34..$10CA39    ; $21CA34-$21CA38 (5 bytes)
-DATA_21CA39:
-; data, 5 bytes (extent guessed); from read at $20F8BB
+PTRS_21CA39:
+; ptrtable, 5 bytes (exact); from DMA at $20F8C6, read at $20F8BB
   incbin "!baserom":$10CA39..$10CA3E    ; $21CA39-$21CA3D (5 bytes)
-DATA_21CA3E:
-; data, 2 bytes (extent guessed); from read at $20F81D
+PTRS_21CA3E:
+; ptrtable, 2 bytes (exact); from DMA at $20F828, read at $20F81D
   incbin "!baserom":$10CA3E..$10CA40    ; $21CA3E-$21CA3F (2 bytes)
-DATA_21CA40:
-; data, 8 bytes (extent guessed); from read at $20F918
+PTRS_21CA40:
+; ptrtable, 8 bytes (exact); from DMA at $20F921, read at $20F918
   incbin "!baserom":$10CA40..$10CA48    ; $21CA40-$21CA47 (8 bytes)
-DATA_21CA48:
-; data, 4 bytes (extent guessed); from read at $20F9D6
+PTRS_21CA48:
+; ptrtable, 4 bytes (exact); from DMA at $20F9E6, read at $20F9D6
   incbin "!baserom":$10CA48..$10CA4C    ; $21CA48-$21CA4B (4 bytes)
-DATA_21CA4C:
-; data, 4 bytes (extent guessed); from read at $20F9DB
+PTRS_21CA4C:
+; ptrtable, 4 bytes (exact); from DMA at $20F9E6, read at $20F9DB
   incbin "!baserom":$10CA4C..$10CA50    ; $21CA4C-$21CA4F (4 bytes)
 DATA_21CA50:
 ; data, 20 bytes (extent guessed); from read at $22E1FD
@@ -679,14 +679,14 @@ DATA_21E872:
 DATA_21E8E9:
 ; data, 36 bytes (extent guessed); from read at $29BD67
   incbin "!baserom":$10E8E9..$10E90D    ; $21E8E9-$21E90C (36 bytes)
-DATA_21E90D:
-; data, 8 bytes (extent guessed); from read at $29BD93
+PTRS_21E90D:
+; ptrtable, 8 bytes (exact); from DMA at $20F7E6, read at $29BD93
   incbin "!baserom":$10E90D..$10E915    ; $21E90D-$21E914 (8 bytes)
-DATA_21E915:
-; data, 8 bytes (extent guessed); from read at $29BD99
+PTRS_21E915:
+; ptrtable, 8 bytes (exact); from DMA at $20F7E6, read at $29BD99
   incbin "!baserom":$10E915..$10E91D    ; $21E915-$21E91C (8 bytes)
-DATA_21E91D:
-; data, 8 bytes (extent guessed); from read at $29BD9F
+PTRS_21E91D:
+; ptrtable, 8 bytes (exact); from DMA at $20F7E6, read at $29BD9F
   incbin "!baserom":$10E91D..$10E925    ; $21E91D-$21E924 (8 bytes)
 DATA_21E925:
 ; data, 16 bytes (extent guessed); from read at $20A076

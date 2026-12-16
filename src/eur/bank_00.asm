@@ -1087,11 +1087,8 @@ CODE_008874:
   STZ.w $0120                           ; $00887F
   RTL                                   ; $008882
 DATA_008883:
-; data, 130 bytes (extent guessed); from read at $00808A
-  incbin "!baserom":$000883..$000905    ; $008883-$008904 (130 bytes)
-PTRS_008905:
-; ptrtable, 4 bytes (exact); from call at $008A6C
-  incbin "!baserom":$000905..$000909    ; $008905-$008908 (4 bytes)
+; data, 134 bytes (extent guessed); from read at $00808A
+  incbin "!baserom":$000883..$000909    ; $008883-$008908 (134 bytes)
 
 CODE_008909:
   LDA.b #$43                            ; $008909

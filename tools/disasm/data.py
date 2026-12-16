@@ -271,6 +271,12 @@ class DataFinder:
             if p is None:
                 return [], arrays
             count = min(count, self.capacity(p) // s)
+        # Parallel byte arrays whose spacing is a multiple of the entry
+        # count are bounded by each other: trust the count and skip
+        # unused/invalid entries instead of stopping at the first one.
+        starts = sorted(a for a, _ in arrays)
+        bounded = (not word and len(starts) >= 2 and 0 < count < MAX_TABLE and
+                   all((b - a) % count == 0 for a, b in zip(starts, starts[1:])))
         out = []
         nulls = 0
         for i in range(count):
@@ -292,6 +298,9 @@ class DataFinder:
                 continue
             tpc = snes_to_pc(ptr, self.n)
             if (ptr & 0xFFFF) < 0x8000 or tpc is None or tpc in self.t.owner:
+                if bounded:
+                    out.append(None)
+                    continue
                 break               # not ROM data (pointers never aim at code)
             nulls = 0
             out.append(ptr)

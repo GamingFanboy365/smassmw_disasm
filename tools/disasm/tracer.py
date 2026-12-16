@@ -424,6 +424,12 @@ class Tracer:
                     tgt = snes_to_pc(((pc >> 15) << 16) | a16, self.n)
                     ins.target = tgt
                     self._push((tgt, k, m, x, stack, db), 0)
+                    if mnem in BRANCHES and tgt is not None:
+                        # the taken side sees the same constants
+                        if tgt in self.insns:
+                            self._simulate(tgt, cs.copy())
+                        else:
+                            self.pending_cs.setdefault(tgt, cs.copy())
                 if mnem in ("BRA", "BRL"):
                     return
             elif mnem == "PER":
@@ -594,7 +600,9 @@ class Tracer:
                 if ins.mnem in ("JSR", "JSL"):
                     return
                 pc = self._jump_target(ins)
+                d, io = cs.d, cs.io
                 cs = ConstState(self.sink)
+                cs.d, cs.io = d, io
                 if pc is None:
                     return
                 continue

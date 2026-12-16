@@ -10,13 +10,40 @@
 org $468000
 
 GFX_468000:
-; gfx, 4096 bytes (exact); from call at $20D026, call at $20ACEF, call at $20AD11 ...
-  incbin "!baserom":$230000..$231000    ; $468000-$468FFF (4096 bytes)
-  incbin "!baserom":$231000..$232000    ; $469000-$469FFF (4096 bytes)
+; gfx, 2944 bytes (exact); from DMA at $20F7E6, call at $20D026, call at $20ACEF ...
+  incbin "!baserom":$230000..$230B80    ; $468000-$468B7F (2944 bytes)
+DATA_468B80:
+; gfx, 1152 bytes (extent guessed); from DMA at $20F88E
+  incbin "!baserom":$230B80..$231000    ; $468B80-$468FFF (1152 bytes)
+GFX_469000:
+; gfx, 512 bytes (exact); from DMA at $20F7E6
+  incbin "!baserom":$231000..$231200    ; $469000-$4691FF (512 bytes)
+  incbin "!baserom":$231200..$231300    ; $469200-$4692FF (256 bytes)
+DATA_469300:
+; gfx, 2176 bytes (extent guessed); from DMA at $20F874
+  incbin "!baserom":$231300..$231B80    ; $469300-$469B7F (2176 bytes)
+DATA_469B80:
+; gfx, 1152 bytes (extent guessed); from DMA at $20F88E
+  incbin "!baserom":$231B80..$232000    ; $469B80-$469FFF (1152 bytes)
 GFX_46A000:
-; gfx, 2048 bytes (exact); from call at $20AE60, call at $20AEA3
-  incbin "!baserom":$232000..$232800    ; $46A000-$46A7FF (2048 bytes)
-  incbin "!baserom":$232800..$234000    ; $46A800-$46BFFF (6144 bytes)
+; gfx, 768 bytes (exact); from DMA at $20F7E6, call at $20AE60, call at $20AEA3
+  incbin "!baserom":$232000..$232300    ; $46A000-$46A2FF (768 bytes)
+DATA_46A300:
+; gfx, 2176 bytes (extent guessed); from DMA at $20F874
+  incbin "!baserom":$232300..$232B80    ; $46A300-$46AB7F (2176 bytes)
+DATA_46AB80:
+; gfx, 1152 bytes (extent guessed); from DMA at $20F88E
+  incbin "!baserom":$232B80..$233000    ; $46AB80-$46AFFF (1152 bytes)
+GFX_46B000:
+; gfx, 512 bytes (exact); from DMA at $20F7E6
+  incbin "!baserom":$233000..$233200    ; $46B000-$46B1FF (512 bytes)
+  incbin "!baserom":$233200..$233300    ; $46B200-$46B2FF (256 bytes)
+DATA_46B300:
+; gfx, 2176 bytes (extent guessed); from DMA at $20F874
+  incbin "!baserom":$233300..$233B80    ; $46B300-$46BB7F (2176 bytes)
+DATA_46BB80:
+; gfx, 1152 bytes (extent guessed); from DMA at $20F88E
+  incbin "!baserom":$233B80..$234000    ; $46BB80-$46BFFF (1152 bytes)
 GFX_46C000:
 ; gfx, 4096 bytes (exact); from call at $20ACA7, call at $20ADFA, call at $20AE3E ...
   incbin "!baserom":$234000..$235000    ; $46C000-$46CFFF (4096 bytes)

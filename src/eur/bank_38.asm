@@ -10,9 +10,33 @@
 org $388000
 
 GFX_388000:
-; gfx, 4096 bytes (exact); from DMA at $2083F8, DMA at $209249
+; gfx, 4096 bytes (exact); from DMA at $2083F8, DMA at $20CC3B, DMA at $209040 ...
   incbin "!baserom":$1C0000..$1C1000    ; $388000-$388FFF (4096 bytes)
-  incbin "!baserom":$1C1000..$1C2000    ; $389000-$389FFF (4096 bytes)
+GFX_389000:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1000..$1C1100    ; $389000-$3890FF (256 bytes)
+GFX_389100:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1100..$1C1200    ; $389100-$3891FF (256 bytes)
+GFX_389200:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1200..$1C1300    ; $389200-$3892FF (256 bytes)
+GFX_389300:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1300..$1C1400    ; $389300-$3893FF (256 bytes)
+GFX_389400:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1400..$1C1500    ; $389400-$3894FF (256 bytes)
+GFX_389500:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1500..$1C1600    ; $389500-$3895FF (256 bytes)
+GFX_389600:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1600..$1C1700    ; $389600-$3896FF (256 bytes)
+GFX_389700:
+; gfx, 256 bytes (exact); from DMA at $20F921
+  incbin "!baserom":$1C1700..$1C1800    ; $389700-$3897FF (256 bytes)
+  incbin "!baserom":$1C1800..$1C2000    ; $389800-$389FFF (2048 bytes)
 BIN_38A000:
 ; bin, 1024 bytes (exact); from DMA at $20AF6A
   incbin "!baserom":$1C2000..$1C2400    ; $38A000-$38A3FF (1024 bytes)
@@ -21,11 +45,14 @@ BIN_38AC00:
 ; bin, 1024 bytes (exact); from DMA at $20AF6A
   incbin "!baserom":$1C2C00..$1C3000    ; $38AC00-$38AFFF (1024 bytes)
 GFX_38B000:
-; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
+; gfx, 2048 bytes (exact); from DMA at $20F7E6, DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$1C3000..$1C3800    ; $38B000-$38B7FF (2048 bytes)
 GFX_38B800:
 ; gfx, 2048 bytes (exact); from DMA at $25F134, call at $25F1F9
   incbin "!baserom":$1C3800..$1C4000    ; $38B800-$38BFFF (2048 bytes)
 GFX_38C000:
-; gfx, 16384 bytes (exact); from DMA at $2083F8, DMA at $20923E
-  incbin "!baserom":$1C4000..$1C8000    ; $38C000-$38FFFF (16384 bytes)
+; gfx, 14336 bytes (exact); from DMA at $2083F8, DMA at $20CC3B, DMA at $209040 ...
+  incbin "!baserom":$1C4000..$1C7800    ; $38C000-$38F7FF (14336 bytes)
+GFX_38F800:
+; gfx, 2048 bytes (exact); from DMA at $20F7E6
+  incbin "!baserom":$1C7800..$1C8000    ; $38F800-$38FFFF (2048 bytes)

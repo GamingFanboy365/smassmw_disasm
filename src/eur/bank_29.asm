@@ -8021,11 +8021,11 @@ CODE_29BD8C:
   CLC                                   ; $29BD8F
   ADC.b $00                             ; $29BD90
   TAX                                   ; $29BD92
-  LDA.w DATA_21E90D,x                   ; $29BD93
+  LDA.w PTRS_21E90D,x                   ; $29BD93
   STA.w $0242                           ; $29BD96
-  LDA.w DATA_21E915,x                   ; $29BD99
+  LDA.w PTRS_21E915,x                   ; $29BD99
   STA.w $0241                           ; $29BD9C
-  LDA.w DATA_21E91D,x                   ; $29BD9F
+  LDA.w PTRS_21E91D,x                   ; $29BD9F
   STA.w $0240                           ; $29BDA2
   LDA.w $0243                           ; $29BDA5
   ASL                                   ; $29BDA8

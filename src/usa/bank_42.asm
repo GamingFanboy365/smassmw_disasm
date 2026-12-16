@@ -23,7 +23,7 @@ GFX_42A000:
   incbin "!baserom":$212000..$213000    ; $42A000-$42AFFF (4096 bytes)
   incbin "!baserom":$213000..$213800    ; $42B000-$42B7FF (2048 bytes)
 GFX_42B800:
-; gfx, 2048 bytes (exact); from call at $20ADBD, call at $20CDAC
+; gfx, 2048 bytes (exact); from call at $20ADBD
   incbin "!baserom":$213800..$214000    ; $42B800-$42BFFF (2048 bytes)
 GFX_42C000:
 ; gfx, 4096 bytes (exact); from call at $20ACA7, call at $20AF7F
