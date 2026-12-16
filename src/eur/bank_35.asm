@@ -4713,59 +4713,7 @@ CODE_35DBBF:
   STA.w $19B8,x                         ; $35DBC2
   INC.w $141A                           ; $35DBC5
   RTS                                   ; $35DBC8
-DATA_35DBC9:
-; data, 41 bytes (extent guessed); from read at $35DBF7
-  incbin "!baserom":$1ADBC9..$1ADBF2    ; $35DBC9-$35DBF1 (41 bytes)
-
-CODE_35DBF2:
-  PHB                                   ; $35DBF2
-  PHK                                   ; $35DBF3
-  PLB                                   ; $35DBF4
-  LDX.b #$08                            ; $35DBF5
-CODE_35DBF7:
-  LDA.w DATA_35DBC9,x                   ; $35DBF7
-  STA.l $7F837D,x                       ; $35DBFA
-  DEX                                   ; $35DBFE
-  BPL CODE_35DBF7                       ; $35DBFF
-  LDX.b #$00                            ; $35DC01
-  LDA.w $0DB3                           ; $35DC03
-  BEQ CODE_35DC0A                       ; $35DC06
-  LDX.b #$01                            ; $35DC08
-CODE_35DC0A:
-  LDA.w $0DB4,x                         ; $35DC0A
-  INC                                   ; $35DC0D
-  JSR CODE_35DC3A                       ; $35DC0E
-  CPX.b #$00                            ; $35DC11
-  BEQ CODE_35DC23                       ; $35DC13
-  CLC                                   ; $35DC15
-  ADC.b #$22                            ; $35DC16
-  STA.l $7F8383                         ; $35DC18
-  LDA.b #$39                            ; $35DC1C
-  STA.l $7F8384                         ; $35DC1E
-  TXA                                   ; $35DC22
-CODE_35DC23:
-  CLC                                   ; $35DC23
-  ADC.b #$22                            ; $35DC24
-  STA.l $7F8381                         ; $35DC26
-  LDA.b #$39                            ; $35DC2A
-  STA.l $7F8382                         ; $35DC2C
-  LDA.b #$08                            ; $35DC30
-  STA.l $7F837B                         ; $35DC32
-  SEP.b #$20                            ; $35DC36
-  PLB                                   ; $35DC38
-  RTL                                   ; $35DC39
-
-CODE_35DC3A:
-  LDX.b #$00                            ; $35DC3A
-CODE_35DC3C:
-  CMP.b #$0A                            ; $35DC3C
-  BCC CODE_35DC45                       ; $35DC3E
-  SBC.b #$0A                            ; $35DC40
-  INX                                   ; $35DC42
-  BRA CODE_35DC3C                       ; $35DC43
-CODE_35DC45:
-  RTS                                   ; $35DC45
-  incbin "!baserom":$1ADC46..$1AE000    ; $35DC46-$35DFFF (954 bytes)
+  incbin "!baserom":$1ADBC9..$1AE000    ; $35DBC9-$35DFFF (1079 bytes)
 DATA_35E000:
 ; data, 1 bytes (extent guessed); from read at $35D8C2
   incbin "!baserom":$1AE000..$1AE001    ; $35E000-$35E000 (1 bytes)

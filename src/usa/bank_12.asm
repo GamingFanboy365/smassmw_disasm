@@ -5595,24 +5595,9 @@ CODE_12A90D:
   STA.b $65,x                           ; $12A918
 CODE_12A91A:
   JSR CODE_12A93D                       ; $12A91A
-  LDA.b $EB                             ; $12A91D
-  BNE CODE_12A92E                       ; $12A91F
-  LDA.b $90,x                           ; $12A921
-  CMP.b #$0F                            ; $12A923
-  BNE CODE_12A92E                       ; $12A925
-  LDA.w $0429                           ; $12A927
-  CMP.b #$F4                            ; $12A92A
-  BCS CODE_12A939                       ; $12A92C
-CODE_12A92E:
-  LDA.b $1F,x                           ; $12A92E
-  BMI CODE_12A93A                       ; $12A930
-  LDA.w $042C                           ; $12A932
-  CMP.b #$E8                            ; $12A935
-  BCC CODE_12A93A                       ; $12A937
-CODE_12A939:
-  RTS                                   ; $12A939
-CODE_12A93A:
-  JMP CODE_12DE6A                       ; $12A93A
+DATA_12A91D:
+  dw CODE_12EBA5                        ; $12A91D
+  incbin "!baserom":$09291F..$09293D    ; $12A91F-$12A93C (30 bytes)
 
 CODE_12A93D:
   LDA.b $90,x                           ; $12A93D
@@ -14397,6 +14382,7 @@ CODE_12EB89:
   CMP.b #$40                            ; $12EB9F
   BNE CODE_12EBA7                       ; $12EBA1
   LDA.b #$C2                            ; $12EBA3
+CODE_12EBA5:
   BRA CODE_12EB89                       ; $12EBA5
 CODE_12EBA7:
   RTS                                   ; $12EBA7

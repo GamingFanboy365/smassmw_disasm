@@ -9,10 +9,7 @@
 
 org $168000
 
-  incbin "!baserom":$0B0000..$0B1F93    ; $168000-$169F92 (8083 bytes)
-DATA_169F93:
-; data, 8301 bytes (extent guessed); from read at $33E878
-  incbin "!baserom":$0B1F93..$0B4000    ; $169F93-$16BFFF (8301 bytes)
+  incbin "!baserom":$0B0000..$0B4000    ; $168000-$16BFFF (16384 bytes)
 GFX_16C000:
 ; gfx, 4096 bytes (exact); from call at $138089
   incbin "!baserom":$0B4000..$0B5000    ; $16C000-$16CFFF (4096 bytes)

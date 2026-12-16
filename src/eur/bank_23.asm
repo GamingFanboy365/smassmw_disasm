@@ -3836,57 +3836,7 @@ CODE_23A0F9:
   STA.w $0835                           ; $23A13D
   STA.w $0839                           ; $23A140
   RTS                                   ; $23A143
-  incbin "!baserom":$11A144..$11A155    ; $23A144-$23A154 (17 bytes)
-CODE_23A155:
-  REP.b #$20                            ; $23A155
-  LDA.w $1033                           ; $23A157
-  STA.w $1602,y                         ; $23A15A
-  INY                                   ; $23A15D
-  INY                                   ; $23A15E
-  SEP.b #$20                            ; $23A15F
-  LDA.b #$02                            ; $23A161
-  STA.w $1602,y                         ; $23A163
-  INY                                   ; $23A166
-  incbin "!baserom":$11A167..$11A168    ; $23A167-$23A167 (1 bytes)
-CODE_23A168:
-  EOR.b ($9A)                           ; $23A168
-  STA.w $1602,y                         ; $23A16A
-  INY                                   ; $23A16D
-  INX                                   ; $23A16E
-  LDA.w $9A52,x                         ; $23A16F
-  STA.w $1602,y                         ; $23A172
-  INY                                   ; $23A175
-  INX                                   ; $23A176
-  LDA.w $1033                           ; $23A177
-  CLC                                   ; $23A17A
-  ADC.b #$20                            ; $23A17B
-  STA.w $1033                           ; $23A17D
-  LDA.w $1032                           ; $23A180
-  ADC.b #$00                            ; $23A183
-  STA.w $1032                           ; $23A185
-  DEC.b $0A                             ; $23A188
-  BPL CODE_23A155                       ; $23A18A
-  LDA.w $103D                           ; $23A18C
-  AND.b #$01                            ; $23A18F
-  BEQ CODE_23A1A1                       ; $23A191
-  INC.w $103C                           ; $23A193
-  LDA.w $9A82,x                         ; $23A196
-  LSR                                   ; $23A199
-  LSR                                   ; $23A19A
-  LSR                                   ; $23A19B
-  LSR                                   ; $23A19C
-  ORA.b #$F0                            ; $23A19D
-  db $D0,$0C  ; BNE                     ; $23A19F
-CODE_23A1A1:
-  LDA.w $103B                           ; $23A1A1
-  CLC                                   ; $23A1A4
-  ADC.b #$08                            ; $23A1A5
-  incbin "!baserom":$11A1A7..$11A1A8    ; $23A1A7-$23A1A7 (1 bytes)
-CODE_23A1A8:
-  TSC                                   ; $23A1A8
-  BPL CODE_23A168                       ; $23A1A9
-  db $82,$9A,$AE  ; BRL                 ; $23A1AB
-  incbin "!baserom":$11A1AE..$11A1C0    ; $23A1AE-$23A1BF (18 bytes)
+  incbin "!baserom":$11A144..$11A1C0    ; $23A144-$23A1BF (124 bytes)
 
 CODE_23A1C0:
   REP.b #$20                            ; $23A1C0
@@ -7114,7 +7064,6 @@ CODE_23B993:
   BEQ CODE_23B9D9                       ; $23B9B2
   CMP.b #$05                            ; $23B9B4
   BEQ CODE_23B9D9                       ; $23B9B6
-CODE_23B9B8:
   CMP.b #$07                            ; $23B9B8
   BEQ CODE_23B9D9                       ; $23B9BA
   CMP.b #$09                            ; $23B9BC

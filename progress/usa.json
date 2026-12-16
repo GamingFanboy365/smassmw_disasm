@@ -164,12 +164,12 @@
   },
   {
    "bank": "12",
-   "code": 31207,
+   "code": 31175,
    "data": 0,
    "padding": 0,
    "probable": 320,
-   "table": 480,
-   "unknown": 761
+   "table": 482,
+   "unknown": 791
   },
   {
    "bank": "13",
@@ -722,12 +722,12 @@
   }
  ],
  "bytes": {
-  "code": 446191,
+  "code": 446159,
   "data": 754426,
   "padding": 37258,
   "probable": 362934,
-  "table": 10674,
-  "unknown": 1009957
+  "table": 10676,
+  "unknown": 1009987
  },
  "data_kinds": {
   "bin": 51712,
@@ -738,16 +738,16 @@
  },
  "labels": {
   "named": 43,
-  "total": 27555
+  "total": 27554
  },
  "percent": {
-  "classified": 47.628,
+  "classified": 47.627,
   "named": 0.521,
-  "overall": 24.075
+  "overall": 24.074
  },
  "routines": {
   "named": 37,
-  "total": 7096
+  "total": 7097
  },
  "total": 2621440,
  "unused_candidates": 118,

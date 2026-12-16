@@ -12,10 +12,7 @@ org $468000
 GFX_468000:
 ; gfx, 4096 bytes (exact); from call at $20D026, call at $20ACEF
   incbin "!baserom":$230000..$231000    ; $468000-$468FFF (4096 bytes)
-  incbin "!baserom":$231000..$2327C7    ; $469000-$46A7C6 (6087 bytes)
-DATA_46A7C7:
-; data, 10297 bytes (extent guessed); from read at $33EE30
-  incbin "!baserom":$2327C7..$235000    ; $46A7C7-$46CFFF (10297 bytes)
+  incbin "!baserom":$231000..$235000    ; $469000-$46CFFF (16384 bytes)
 GFX_46D000:
 ; gfx, 4096 bytes (exact); from call at $20ACEF
   incbin "!baserom":$235000..$236000    ; $46D000-$46DFFF (4096 bytes)

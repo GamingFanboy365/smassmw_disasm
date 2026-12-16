@@ -236,11 +236,14 @@ DATA_258A0B:
   dl CODE_23AA47                        ; $258A83
   dl CODE_23A943                        ; $258A86
 DATA_258A89:
-  dl CODE_179D99|$800000                ; $258A89
-  dl CODE_23B9B8|$800000                ; $258A8C
-  dl CODE_23A1A8|$800000                ; $258A8F
-  dl $A9A4A8                            ; $258A92
-  dl $A9A4A2                            ; $258A95
+; data, 5 bytes (extent guessed); from read at $258AF1
+  incbin "!baserom":$128A89..$128A8E    ; $258A89-$258A8D (5 bytes)
+DATA_258A8E:
+; data, 5 bytes (extent guessed); from read at $258AFF
+  incbin "!baserom":$128A8E..$128A93    ; $258A8E-$258A92 (5 bytes)
+DATA_258A93:
+; data, 5 bytes (extent guessed); from read at $258B16
+  incbin "!baserom":$128A93..$128A98    ; $258A93-$258A97 (5 bytes)
 CODE_258A98:
   LDA.w $0706                           ; $258A98
   AND.b #$0F                            ; $258A9B
@@ -304,7 +307,7 @@ CODE_258AF1:
   LDA.b #$BA                            ; $258AFA
   JMP CODE_258B03                       ; $258AFC
 CODE_258AFF:
-  LDA.l $258A8E,x                       ; $258AFF
+  LDA.l DATA_258A8E,x                   ; $258AFF
 
 CODE_258B03:
   RTS                                   ; $258B03
@@ -320,7 +323,7 @@ CODE_258B08:
   LDA.b #$BB                            ; $258B11
   JMP CODE_258B1A                       ; $258B13
 CODE_258B16:
-  LDA.l $258A93,x                       ; $258B16
+  LDA.l DATA_258A93,x                   ; $258B16
 
 CODE_258B1A:
   RTS                                   ; $258B1A
@@ -3366,12 +3369,7 @@ CODE_25E03F:
   STA.b $2F                             ; $25E055
   STA.b $01                             ; $25E057
   RTS                                   ; $25E059
-CODE_25E05A:
-  DEX                                   ; $25E05A
-  LDA.l $EB6C24                         ; $25E05B
-  AND.b [$E7]                           ; $25E05F
-  TSB.w $09C3                           ; $25E061
-  incbin "!baserom":$12E064..$12F000    ; $25E064-$25EFFF (3996 bytes)
+  incbin "!baserom":$12E05A..$12F000    ; $25E05A-$25EFFF (4006 bytes)
 DATA_25F000:
 ; data, 30 bytes (extent guessed); from read at $25F160
   incbin "!baserom":$12F000..$12F01E    ; $25F000-$25F01D (30 bytes)

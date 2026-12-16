@@ -2732,11 +2732,9 @@ CODE_159F8D:
   STA.b [$01],y                         ; $159F8D
   JSR CODE_159F2A                       ; $159F8F
   INY                                   ; $159F92
-CODE_159F93:
   TYA                                   ; $159F93
   AND.b #$0F                            ; $159F94
   BNE CODE_159F71                       ; $159F96
-CODE_159F98:
   LDA.w $0719                           ; $159F98
   BNE CODE_159FA6                       ; $159F9B
   LDA.b $E7                             ; $159F9D

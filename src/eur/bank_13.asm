@@ -3005,11 +3005,8 @@ DATA_139E16:
 ; data, 210 bytes (extent guessed); from read at $12F605
   incbin "!baserom":$099E16..$099EE8    ; $139E16-$139EE7 (210 bytes)
 DATA_139EE8:
-; data, 176 bytes (extent guessed); from read at $12F60B
-  incbin "!baserom":$099EE8..$099F98    ; $139EE8-$139F97 (176 bytes)
-DATA_139F98:
-; data, 1659 bytes (extent guessed); from read at $33EAC1
-  incbin "!baserom":$099F98..$09A613    ; $139F98-$13A612 (1659 bytes)
+; data, 1835 bytes (extent guessed); from read at $12F60B
+  incbin "!baserom":$099EE8..$09A613    ; $139EE8-$13A612 (1835 bytes)
 DATA_13A613:
 ; data, 10 bytes (extent guessed); from read at $13F2E5
   incbin "!baserom":$09A613..$09A61D    ; $13A613-$13A61C (10 bytes)

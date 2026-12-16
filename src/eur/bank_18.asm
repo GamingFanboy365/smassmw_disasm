@@ -13,11 +13,8 @@ GFX_188000:
 ; gfx, 4096 bytes (exact); from call at $1380F6
   incbin "!baserom":$0C0000..$0C1000    ; $188000-$188FFF (4096 bytes)
 GFX_189000:
-; gfx, 3987 bytes (exact); from call at $1380F6
-  incbin "!baserom":$0C1000..$0C1F93    ; $189000-$189F92 (3987 bytes)
-DATA_189F93:
-; data, 109 bytes (extent guessed); from read at $33E86C
-  incbin "!baserom":$0C1F93..$0C2000    ; $189F93-$189FFF (109 bytes)
+; gfx, 4096 bytes (exact); from call at $1380F6
+  incbin "!baserom":$0C1000..$0C2000    ; $189000-$189FFF (4096 bytes)
 GFX_18A000:
 ; gfx, 4096 bytes (exact); from call at $1380F6
   incbin "!baserom":$0C2000..$0C3000    ; $18A000-$18AFFF (4096 bytes)

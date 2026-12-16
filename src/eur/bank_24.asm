@@ -313,9 +313,7 @@ DATA_24AF01:
   dl CODE_23BD30                        ; $24AFC1
   dl CODE_23BD30                        ; $24AFC4
   dl CODE_23BD30                        ; $24AFC7
-  dl CODE_25E05A                        ; $24AFCA
-  dl $27F6A7                            ; $24AFCD
-  incbin "!baserom":$122FD0..$126668    ; $24AFD0-$24E667 (13976 bytes)
+  incbin "!baserom":$122FCA..$126668    ; $24AFCA-$24E667 (13982 bytes)
 CODE_24E668:
   LDX.b #$00                            ; $24E668
 CODE_24E66A:

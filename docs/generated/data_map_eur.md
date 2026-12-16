@@ -16,10 +16,10 @@ Only regions whose start **and** size are known from the code are listed;
 | `$07FA00` | `$07FBFF` | 512 | bin | call at $0099F6, call at $009A4E, call at $009B82, call at $009C28 ... |
 | `$07FC00` | `$07FFFF` | 1024 | bin | call at $008AA4 |
 | `$0B8000` | `$0BFC9B` | 31900 | spc | call at $008B1E, call at $008AED |
-| `$0C8000` | `$0CB247` | 12872 | spc | call at $008BB2, call at $008B83 |
+| `$0C8000` | `$0CB474` | 13429 | spc | call at $008BB2, call at $008B83 |
 | `$0CD000` | `$0CF7FF` | 10240 | gfx | DMA at $20CC3B, DMA at $20CC46 |
 | `$0CF800` | `$0CFFFF` | 2048 | gfx | DMA at $038185, DMA at $0E816F |
-| `$108000` | `$109F92` | 8083 | gfx | DMA at $0E813F |
+| `$108000` | `$10BFFF` | 16384 | gfx | DMA at $0E813F |
 | `$138000` | `$13800D` | 14 | ptrtable | call at $1380AC, read at $138096 |
 | `$13800E` | `$138014` | 7 | ptrtable | call at $1380AC, read at $13809D |
 | `$138015` | `$138022` | 14 | ptrtable | call at $1380C7, read at $1380B1 |
@@ -40,11 +40,12 @@ Only regions whose start **and** size are known from the code are listed;
 | `$178000` | `$1787FF` | 2048 | gfx | call at $1380AC |
 | `$178800` | `$178FFF` | 2048 | gfx | call at $1380AC |
 | `$179000` | `$1797FF` | 2048 | gfx | call at $1380DB |
+| `$179800` | `$179FFF` | 2048 | gfx | call at $1380C7 |
 | `$17A000` | `$17A7FF` | 2048 | gfx | call at $1380C7 |
 | `$17A800` | `$17AFFF` | 2048 | gfx | call at $1380C7 |
 | `$17B000` | `$17B7FF` | 2048 | gfx | call at $13889A |
 | `$17B800` | `$17BFFF` | 2048 | gfx | call at $1388DB |
-| `$17C000` | `$17C70B` | 1804 | gfx | call at $1388EF |
+| `$17C000` | `$17C7FF` | 2048 | gfx | call at $1388EF |
 | `$17D000` | `$17D7FF` | 2048 | gfx | call at $1387D2 |
 | `$17D800` | `$17DFFF` | 2048 | gfx | call at $1387D2 |
 | `$17E000` | `$17E7FF` | 2048 | gfx | call at $1387D2 |
@@ -52,7 +53,7 @@ Only regions whose start **and** size are known from the code are listed;
 | `$17F000` | `$17F7FF` | 2048 | gfx | call at $1387D2 |
 | `$17F800` | `$17FFFF` | 2048 | gfx | call at $1387B5 |
 | `$188000` | `$188FFF` | 4096 | gfx | call at $1380F6 |
-| `$189000` | `$189F92` | 3987 | gfx | call at $1380F6 |
+| `$189000` | `$189FFF` | 4096 | gfx | call at $1380F6 |
 | `$18A000` | `$18AFFF` | 4096 | gfx | call at $1380F6 |
 | `$18B000` | `$18BFFF` | 4096 | gfx | call at $1380F6 |
 | `$18C000` | `$18C7FF` | 2048 | gfx | call at $13810A |

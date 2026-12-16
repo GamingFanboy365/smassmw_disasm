@@ -235,15 +235,7 @@ CODE_3081AE:
   LDA.b #$4E                            ; $3081B8
   STA.w $0002                           ; $3081BA
   BRA CODE_308183                       ; $3081BD
-
-CODE_3081BF:
-  LDA.b #$00                            ; $3081BF
-  STA.w $0000                           ; $3081C1
-  LDA.b #$E4                            ; $3081C4
-  STA.w $0001                           ; $3081C6
-  LDA.b #$33                            ; $3081C9
-  STA.w $0002                           ; $3081CB
-  BRA CODE_308183                       ; $3081CE
+  incbin "!baserom":$1801BF..$1801D0    ; $3081BF-$3081CF (17 bytes)
 
 SMW_NMI:
   LDA.b #$30                            ; $3081D0
@@ -1800,73 +1792,7 @@ CODE_3091F7:
   STA.w $0DC0                           ; $3091FE
 CODE_309201:
   RTS                                   ; $309201
-
-CODE_309202:
-  JSR CODE_30A826                       ; $309202
-  LDX.b #$00                            ; $309205
-  LDA.b #$B0                            ; $309207
-  LDY.w $1425                           ; $309209
-  BEQ CODE_30921B                       ; $30920C
-  STZ.w $0F31                           ; $30920E
-  STZ.w $0F32                           ; $309211
-  STZ.w $0F33                           ; $309214
-  LDX.b #$26                            ; $309217
-  LDA.b #$A4                            ; $309219
-CODE_30921B:
-  STA.b $00                             ; $30921B
-  STZ.b $01                             ; $30921D
-  LDY.b #$70                            ; $30921F
-CODE_309221:
-  JSR CODE_30923A                       ; $309221
-  INX                                   ; $309224
-  CPX.b #$08                            ; $309225
-  BNE CODE_309230                       ; $309227
-  LDA.w $0DB3                           ; $309229
-  BEQ CODE_309230                       ; $30922C
-  LDX.b #$0E                            ; $30922E
-CODE_309230:
-  TYA                                   ; $309230
-  SEC                                   ; $309231
-  SBC.b #$08                            ; $309232
-  TAY                                   ; $309234
-  BNE CODE_309221                       ; $309235
-  JMP CODE_3084DE                       ; $309237
-
-CODE_30923A:
-  LDA.w $918A,x                         ; $30923A
-  STA.w $030B,y                         ; $30923D
-  LDA.w $91BB,x                         ; $309240
-  STA.w $030F,y                         ; $309243
-  LDA.b $00                             ; $309246
-  STA.w $0308,y                         ; $309248
-  STA.w $030C,y                         ; $30924B
-  SEC                                   ; $30924E
-  SBC.b #$08                            ; $30924F
-  STA.b $00                             ; $309251
-  BCS CODE_309257                       ; $309253
-  DEC.b $01                             ; $309255
-CODE_309257:
-  PHY                                   ; $309257
-  TYA                                   ; $309258
-  LSR                                   ; $309259
-  LSR                                   ; $30925A
-  TAY                                   ; $30925B
-  LDA.b $01                             ; $30925C
-  AND.b #$01                            ; $30925E
-  STA.w $0462,y                         ; $309260
-  STA.w $0463,y                         ; $309263
-  PLY                                   ; $309266
-  LDA.w $9122,x                         ; $309267
-  BMI CODE_30927F                       ; $30926A
-  STA.w $030A,y                         ; $30926C
-  LDA.w $9156,x                         ; $30926F
-  STA.w $030E,y                         ; $309272
-  LDA.b #$68                            ; $309275
-  STA.w $0309,y                         ; $309277
-  LDA.b #$70                            ; $30927A
-  STA.w $030D,y                         ; $30927C
-CODE_30927F:
-  RTS                                   ; $30927F
+  incbin "!baserom":$181202..$181280    ; $309202-$30927F (126 bytes)
 
 CODE_309280:
   STZ.w $0703                           ; $309280
@@ -1927,7 +1853,6 @@ CODE_3092E2:
   INX                                   ; $3092EB
   CPX.w #$01E0                          ; $3092EC
   BCC CODE_3092E2                       ; $3092EF
-
 CODE_3092F1:
   LDA.b #$80                            ; $3092F1
   STA.w $0D9F                           ; $3092F3
@@ -1939,54 +1864,7 @@ CODE_3092F9:
   REP.b #$10                            ; $3092FC
   LDX.w #$0198                          ; $3092FE
   BRA CODE_3092E2                       ; $309301
-
-CODE_309303:
-  LDA.b #$58                            ; $309303
-  STA.w $04A0                           ; $309305
-  STA.w $04AA                           ; $309308
-  STA.w $04B4                           ; $30930B
-  STZ.w $04A9                           ; $30930E
-  STZ.w $04B3                           ; $309311
-  STZ.w $04BD                           ; $309314
-  LDX.b #$04                            ; $309317
-CODE_309319:
-  LDA.w $9364,x                         ; $309319
-  STA.w $4350,x                         ; $30931C
-  LDA.w $9369,x                         ; $30931F
-  STA.w $4360,x                         ; $309322
-  LDA.w $936E,x                         ; $309325
-  STA.w $4370,x                         ; $309328
-  DEX                                   ; $30932B
-  BPL CODE_309319                       ; $30932C
-  LDA.b #$00                            ; $30932E
-  STA.w $4357                           ; $309330
-  STA.w $4367                           ; $309333
-  STA.w $4377                           ; $309336
-  LDA.b #$E0                            ; $309339
-  STA.w $0D9F                           ; $30933B
-
-CODE_30933E:
-  REP.b #$30                            ; $30933E
-  LDY.w #$0008                          ; $309340
-  LDX.w #$0014                          ; $309343
-CODE_309346:
-  LDA.w $001A,y                         ; $309346
-  STA.w $04A1,x                         ; $309349
-  STA.w $04A4,x                         ; $30934C
-  LDA.w $1462,y                         ; $30934F
-  STA.w $04A7,x                         ; $309352
-  TXA                                   ; $309355
-  SEC                                   ; $309356
-  SBC.w #$000A                          ; $309357
-  TAX                                   ; $30935A
-  DEY                                   ; $30935B
-  DEY                                   ; $30935C
-  DEY                                   ; $30935D
-  DEY                                   ; $30935E
-  BPL CODE_309346                       ; $30935F
-  SEP.b #$30                            ; $309361
-  RTS                                   ; $309363
-  incbin "!baserom":$181364..$181373    ; $309364-$309372 (15 bytes)
+  incbin "!baserom":$181303..$181373    ; $309303-$309372 (112 bytes)
 
 CODE_309373:
   LDA.w $0100                           ; $309373
@@ -2000,40 +1878,7 @@ DATA_30937A:
   dw CODE_309FF3                        ; $309384
   dw CODE_30943E                        ; $309386
   dw CODE_309CA6                        ; $309388
-  dw CODE_309D34                        ; $30938A
-  dw CODE_309B42                        ; $30938C
-  dw CODE_309E61                        ; $30938E
-  dw CODE_309FF3                        ; $309390
-  dw CODE_30A10B                        ; $309392
-  dw CODE_309FF3                        ; $309394
-  dw CODE_30A242                        ; $309396
-  dw CODE_309FAA                        ; $309398
-  dw CODE_3096B1                        ; $30939A
-  dw CODE_3096F8                        ; $30939C
-  dw CODE_30A595                        ; $30939E
-  dw CODE_309FAA                        ; $3093A0
-  dw CODE_30A25E                        ; $3093A2
-  dw CODE_309FF3                        ; $3093A4
-  dw CODE_309773                        ; $3093A6
-  dw CODE_30977C                        ; $3093A8
-  dw CODE_309FF3                        ; $3093AA
-  dw CODE_30948B                        ; $3093AC
-  dw CODE_309FF3                        ; $3093AE
-  dw CODE_309520                        ; $3093B0
-  dw CODE_309FF3                        ; $3093B2
-  dw CODE_3095A6                        ; $3093B4
-  dw CODE_309FF3                        ; $3093B6
-  dw CODE_3095CE                        ; $3093B8
-  dw CODE_309FF3                        ; $3093BA
-  dw CODE_3095DF                        ; $3093BC
-  dw CODE_309FF3                        ; $3093BE
-  dw CODE_3095E4                        ; $3093C0
-  dw CODE_309FF3                        ; $3093C2
-  dw CODE_30964F                        ; $3093C4
-  dw CODE_309FF3                        ; $3093C6
-  dw CODE_309660                        ; $3093C8
-  dw CODE_30A000                        ; $3093CA
-  dw CODE_3096B0                        ; $3093CC
+  incbin "!baserom":$18138A..$1813CE    ; $30938A-$3093CD (68 bytes)
 
 CODE_3093CE:
   STZ.w $4200                           ; $3093CE
@@ -2046,8 +1891,6 @@ CODE_3093E2:
   JSR CODE_308644                       ; $3093E2
   JSR CODE_308AC8                       ; $3093E5
   JSR CODE_30A98C                       ; $3093E8
-
-CODE_3093EB:
   LDA.b #$0F                            ; $3093EB
   STA.w $0DAE                           ; $3093ED
   LDA.b #$01                            ; $3093F0
@@ -2060,8 +1903,6 @@ CODE_3093EB:
   STZ.w $1B92                           ; $309404
   LDX.b #$10                            ; $309407
   LDY.b #$04                            ; $309409
-
-CODE_30940B:
   LDA.b #$01                            ; $30940B
   STA.w $0D9B                           ; $30940D
   LDA.b #$20                            ; $309410
@@ -2120,266 +1961,7 @@ CODE_309466:
   LDA.b #$78                            ; $30946D
   STA.b $01                             ; $30946F
   JMP CODE_30CA6B                       ; $309471
-  incbin "!baserom":$181474..$18148B    ; $309474-$30948A (23 bytes)
-CODE_30948B:
-  JSR CODE_308644                       ; $30948B
-  JSR CODE_30A22A                       ; $30948E
-  JSR CODE_308AC8                       ; $309491
-  LDX.w $13C6                           ; $309494
-  LDA.b #$18                            ; $309497
-  STA.w $1931                           ; $309499
-  LDA.b #$14                            ; $30949C
-  STA.w $192B                           ; $30949E
-  LDA.w $9473,x                         ; $3094A1
-  STA.w $192F                           ; $3094A4
-  LDA.w $947B,x                         ; $3094A7
-  STA.w $1930                           ; $3094AA
-  STZ.w $192E                           ; $3094AD
-  LDA.b #$01                            ; $3094B0
-  STA.w $192D                           ; $3094B2
-  CPX.b #$08                            ; $3094B5
-  BNE CODE_3094D5                       ; $3094B7
-  JSR CODE_309581                       ; $3094B9
-  LDA.b #$D2                            ; $3094BC
-  STA.b $12                             ; $3094BE
-  JSR CODE_30861C                       ; $3094C0
-  JSR CODE_3081BF                       ; $3094C3
-  JSL CODE_2B93DD                       ; $3094C6
-  JSR CODE_3092B1                       ; $3094CA
-  INC.w $1931                           ; $3094CD
-  INC.w $192B                           ; $3094D0
-  BRA CODE_3094FA                       ; $3094D3
-CODE_3094D5:
-  LDA.b #$15                            ; $3094D5
-  STA.w $1DFB                           ; $3094D7
-  LDA.w $9483,x                         ; $3094DA
-  STA.b $12                             ; $3094DD
-  JSR CODE_30861C                       ; $3094DF
-  LDA.b #$CF                            ; $3094E2
-  STA.b $12                             ; $3094E4
-  JSR CODE_30861C                       ; $3094E6
-  REP.b #$20                            ; $3094E9
-  LDA.w #$0090                          ; $3094EB
-  STA.b $94                             ; $3094EE
-  LDA.w #$0058                          ; $3094F0
-  STA.b $96                             ; $3094F3
-  SEP.b #$20                            ; $3094F5
-  INC.w $148F                           ; $3094F7
-CODE_3094FA:
-  JSR CODE_30A9D3                       ; $3094FA
-  JSR CODE_30ABE6                       ; $3094FD
-  JSR CODE_309280                       ; $309500
-  LDX.b #$0B                            ; $309503
-CODE_309505:
-  STZ.b $1A,x                           ; $309505
-  DEX                                   ; $309507
-  BPL CODE_309505                       ; $309508
-  LDA.b #$20                            ; $30950A
-  STA.b $64                             ; $30950C
-  JSR CODE_30A62E                       ; $30950E
-  STZ.b $76                             ; $309511
-  STZ.b $72                             ; $309513
-  JSL CODE_30CE9E                       ; $309515
-  LDX.b #$17                            ; $309519
-  LDY.b #$00                            ; $30951B
-  JSR CODE_309645                       ; $30951D
-CODE_309520:
-  JSL $7F8000                           ; $309520
-  LDA.w $13C6                           ; $309524
-  CMP.b #$08                            ; $309527
-  BEQ CODE_30957A                       ; $309529
-  LDA.b $17                             ; $30952B
-  AND.b #$00                            ; $30952D
-  CMP.b #$30                            ; $30952F
-  BNE CODE_30954C                       ; $309531
-  LDA.b $15                             ; $309533
-  AND.b #$08                            ; $309535
-  BEQ CODE_309546                       ; $309537
-  LDA.w $13C6                           ; $309539
-  INC                                   ; $30953C
-  CMP.b #$09                            ; $30953D
-  BCC CODE_309543                       ; $30953F
-  LDA.b #$01                            ; $309541
-CODE_309543:
-  STA.w $13C6                           ; $309543
-CODE_309546:
-  LDA.b #$18                            ; $309546
-  STA.w $0100                           ; $309548
-  RTS                                   ; $30954B
-CODE_30954C:
-  JSL CODE_2BC97E                       ; $30954C
-  REP.b #$20                            ; $309550
-  LDA.b $1A                             ; $309552
-  PHA                                   ; $309554
-  LDA.b $1C                             ; $309555
-  PHA                                   ; $309557
-  LDA.b $1E                             ; $309558
-  STA.b $1A                             ; $30955A
-  LDA.b $20                             ; $30955C
-  STA.b $1C                             ; $30955E
-  SEP.b #$20                            ; $309560
-  JSL CODE_30E2FA                       ; $309562
-  REP.b #$20                            ; $309566
-  PLA                                   ; $309568
-  STA.b $1C                             ; $309569
-  PLA                                   ; $30956B
-  STA.b $1A                             ; $30956C
-  SEP.b #$20                            ; $30956E
-  LDA.b #$0C                            ; $309570
-  STA.b $71                             ; $309572
-  JSR CODE_30C46E                       ; $309574
-  JMP CODE_3084DE                       ; $309577
-CODE_30957A:
-  JSL CODE_2B938D                       ; $30957A
-  JMP CODE_3084DE                       ; $30957E
-
-CODE_309581:
-  LDY.b #$2F                            ; $309581
-  JSL CODE_30BA19                       ; $309583
-  LDA.b #$80                            ; $309587
-  STA.w $2115                           ; $309589
-  REP.b #$30                            ; $30958C
-  LDA.w #$4600                          ; $30958E
-  STA.w $2116                           ; $309591
-  LDX.w #$0200                          ; $309594
-CODE_309597:
-  LDA.b [$00]                           ; $309597
-  STA.w $2118                           ; $309599
-  INC.b $00                             ; $30959C
-  INC.b $00                             ; $30959E
-  DEX                                   ; $3095A0
-  BNE CODE_309597                       ; $3095A1
-  SEP.b #$30                            ; $3095A3
-  RTS                                   ; $3095A5
-CODE_3095A6:
-  INC.w $13C6                           ; $3095A6
-  LDA.b #$28                            ; $3095A9
-  LDY.b #$01                            ; $3095AB
-  JSR CODE_3096F2                       ; $3095AD
-  DEC.w $0100                           ; $3095B0
-  LDA.b #$16                            ; $3095B3
-  STA.w $192B                           ; $3095B5
-  JSR CODE_30A595                       ; $3095B8
-  DEC.w $0100                           ; $3095BB
-  JSR CODE_3093CE                       ; $3095BE
-  JSR CODE_308644                       ; $3095C1
-  JSR CODE_30A98C                       ; $3095C4
-  JSL CODE_2BA3C9                       ; $3095C7
-  JSR CODE_309641                       ; $3095CB
-CODE_3095CE:
-  JSL $7F8000                           ; $3095CE
-  JSL CODE_2B939A                       ; $3095D2
-  INC.b $14                             ; $3095D6
-  JSL CODE_35BB53                       ; $3095D8
-  JMP CODE_3084DE                       ; $3095DC
-CODE_3095DF:
-  JSL CODE_2B93AD                       ; $3095DF
-  RTS                                   ; $3095E3
-CODE_3095E4:
-  JSR CODE_308644                       ; $3095E4
-  JSR CODE_30A22A                       ; $3095E7
-  JSR CODE_308AC8                       ; $3095EA
-  JSL CODE_2BADA1                       ; $3095ED
-  JSL CODE_35801E                       ; $3095F1
-  LDA.w $1DE9                           ; $3095F5
-  CMP.b #$0A                            ; $3095F8
-  BNE CODE_309603                       ; $3095FA
-  LDA.b #$13                            ; $3095FC
-  STA.w $192B                           ; $3095FE
-  BRA CODE_30960C                       ; $309601
-CODE_309603:
-  CMP.b #$0C                            ; $309603
-  BNE CODE_30960C                       ; $309605
-  LDA.b #$17                            ; $309607
-  STA.w $192B                           ; $309609
-CODE_30960C:
-  JSR CODE_30A9D3                       ; $30960C
-  JSR CODE_30ABE6                       ; $30960F
-  JSL CODE_3580AB                       ; $309612
-  JSR CODE_30A5F2                       ; $309616
-  JSL CODE_2BAE0B                       ; $309619
-  LDA.w $1DE9                           ; $30961D
-  CMP.b #$0C                            ; $309620
-  BNE CODE_309635                       ; $309622
-  LDX.b #$0B                            ; $309624
-CODE_309626:
-  LDA.w $B3B0,x                         ; $309626
-  STA.w $0807,x                         ; $309629
-  LDA.w $B3BC,x                         ; $30962C
-  STA.w $0827,x                         ; $30962F
-  DEX                                   ; $309632
-  BPL CODE_309626                       ; $309633
-CODE_309635:
-  JSR CODE_309280                       ; $309635
-  JSR CODE_309303                       ; $309638
-  JSR CODE_30861C                       ; $30963B
-  JSR CODE_30964F                       ; $30963E
-
-CODE_309641:
-  LDX.b #$15                            ; $309641
-  LDY.b #$02                            ; $309643
-
-CODE_309645:
-  JSR CODE_309F9C                       ; $309645
-  LDA.b #$09                            ; $309648
-  STA.b $3E                             ; $30964A
-  JMP CODE_30940B                       ; $30964C
-
-CODE_30964F:
-  STZ.w $0D84                           ; $30964F
-  JSR CODE_30933E                       ; $309652
-  JSL $7F8000                           ; $309655
-  JSL CODE_2B93A5                       ; $309659
-  JMP CODE_3084DE                       ; $30965D
-CODE_309660:
-  JSR CODE_308644                       ; $309660
-  JSR CODE_30A22A                       ; $309663
-  JSR CODE_308AC8                       ; $309666
-  JSR CODE_309581                       ; $309669
-  LDA.b #$19                            ; $30966C
-  STA.w $192B                           ; $30966E
-  LDA.b #$03                            ; $309671
-  STA.w $192F                           ; $309673
-  LDA.b #$03                            ; $309676
-  STA.w $1930                           ; $309678
-  JSR CODE_30A9D3                       ; $30967B
-  JSR CODE_30ABE6                       ; $30967E
-  LDX.b #$0B                            ; $309681
-CODE_309683:
-  LDA.w $B6FE,x                         ; $309683
-  STA.w $08A7,x                         ; $309686
-  LDA.w $B70A,x                         ; $309689
-  STA.w $08C7,x                         ; $30968C
-  LDA.w $B716,x                         ; $30968F
-  STA.w $08E7,x                         ; $309692
-  DEX                                   ; $309695
-  BPL CODE_309683                       ; $309696
-  JSR CODE_309280                       ; $309698
-  LDA.b #$D5                            ; $30969B
-  STA.b $12                             ; $30969D
-  JSR CODE_30861C                       ; $30969F
-  JSL CODE_2BAADF                       ; $3096A2
-  JSR CODE_3084DE                       ; $3096A6
-  LDX.b #$14                            ; $3096A9
-  LDY.b #$00                            ; $3096AB
-  JMP CODE_309645                       ; $3096AD
-CODE_3096B0:
-  RTS                                   ; $3096B0
-CODE_3096B1:
-  JSR CODE_308644                       ; $3096B1
-  LDA.w $1425                           ; $3096B4
-  BNE CODE_3096CB                       ; $3096B7
-  LDA.w $141A                           ; $3096B9
-  ORA.w $141D                           ; $3096BC
-  ORA.w $0109                           ; $3096BF
-  BNE CODE_3096CE                       ; $3096C2
-  LDA.w $13C1                           ; $3096C4
-  CMP.b #$56                            ; $3096C7
-  BEQ CODE_3096CE                       ; $3096C9
-CODE_3096CB:
-  JSR CODE_309202                       ; $3096CB
-CODE_3096CE:
-  JMP CODE_3093EB                       ; $3096CE
+  incbin "!baserom":$181474..$1816D1    ; $309474-$3096D0 (605 bytes)
 CODE_3096D1:
   STZ.w $4200                           ; $3096D1
   JSR CODE_308A9D                       ; $3096D4
@@ -2397,11 +1979,8 @@ CODE_3096DB:
 CODE_3096EE:
   LDA.b #$EB                            ; $3096EE
   LDY.b #$00                            ; $3096F0
-
-CODE_3096F2:
   STA.w $0109                           ; $3096F2
   STY.w $1F11                           ; $3096F5
-CODE_3096F8:
   STZ.w $4200                           ; $3096F8
   JSR CODE_30F66A                       ; $3096FB
   LDA.w $141A                           ; $3096FE
@@ -2453,68 +2032,7 @@ CODE_309763:
   STZ.w $0DAF                           ; $309766
   INC.w $0100                           ; $309769
   JMP CODE_309418                       ; $30976C
-
-CODE_30976F:
-  JSR CODE_309096                       ; $30976F
-  RTL                                   ; $309772
-CODE_309773:
-  JSR CODE_308644                       ; $309773
-  JSR CODE_30A826                       ; $309776
-  JMP CODE_3093EB                       ; $309779
-CODE_30977C:
-  JSL $7F8000                           ; $30977C
-  LDA.w $143C                           ; $309780
-  BNE CODE_3097B3                       ; $309783
-  DEC.w $143D                           ; $309785
-  LDY.w $143D                           ; $309788
-  CPY.b #$30                            ; $30978B
-  BCS CODE_3097B6                       ; $30978D
-  LDA.w $0DBE                           ; $30978F
-  BPL CODE_3097B0                       ; $309792
-  STZ.w $0DC1                           ; $309794
-  LDA.w $0DB4                           ; $309797
-  ORA.w $0DB5                           ; $30979A
-  BPL CODE_3097B0                       ; $30979D
-  LDX.b #$0C                            ; $30979F
-CODE_3097A1:
-  STZ.w $1F2F,x                         ; $3097A1
-  STZ.w $0006,x                         ; $3097A4
-  STZ.w $1FEE,x                         ; $3097A7
-  DEX                                   ; $3097AA
-  BPL CODE_3097A1                       ; $3097AB
-  INC.w $13C9                           ; $3097AD
-CODE_3097B0:
-  JMP CODE_309ED5                       ; $3097B0
-CODE_3097B3:
-  SEC                                   ; $3097B3
-  SBC.b #$04                            ; $3097B4
-CODE_3097B6:
-  STA.w $143C                           ; $3097B6
-  CLC                                   ; $3097B9
-  ADC.b #$A0                            ; $3097BA
-  STA.b $00                             ; $3097BC
-  ROL.b $01                             ; $3097BE
-  LDX.w $143B                           ; $3097C0
-  LDY.b #$48                            ; $3097C3
-CODE_3097C5:
-  CPY.b #$28                            ; $3097C5
-  BNE CODE_3097D6                       ; $3097C7
-  LDA.b #$78                            ; $3097C9
-  SEC                                   ; $3097CB
-  SBC.w $143C                           ; $3097CC
-  STA.b $00                             ; $3097CF
-  ROL                                   ; $3097D1
-  EOR.b #$01                            ; $3097D2
-  STA.b $01                             ; $3097D4
-CODE_3097D6:
-  JSR CODE_30923A                       ; $3097D6
-  INX                                   ; $3097D9
-  TYA                                   ; $3097DA
-  SEC                                   ; $3097DB
-  SBC.b #$08                            ; $3097DC
-  TAY                                   ; $3097DE
-  BNE CODE_3097C5                       ; $3097DF
-  JMP CODE_3084DE                       ; $3097E1
+  incbin "!baserom":$18176F..$1817E4    ; $30976F-$3097E3 (117 bytes)
 
 CODE_3097E4:
   LDA.b #$0F                            ; $3097E4
@@ -2866,187 +2384,7 @@ CODE_309AB3:
   LDA.b #$10                            ; $309AE8
   STA.w $1DF5                           ; $309AEA
   JMP CODE_309418                       ; $309AED
-  incbin "!baserom":$181AF0..$181AF3    ; $309AF0-$309AF2 (3 bytes)
-
-CODE_309AF3:
-  PHY                                   ; $309AF3
-  JSR CODE_309A9C                       ; $309AF4
-  PLY                                   ; $309AF7
-
-CODE_309AF8:
-  INC.w $1B91                           ; $309AF8
-  JSR CODE_309EF5                       ; $309AFB
-  LDX.w $1B92                           ; $309AFE
-  LDA.b $16                             ; $309B01
-  AND.b #$90                            ; $309B03
-  BNE CODE_309B0B                       ; $309B05
-  LDA.b $18                             ; $309B07
-  BPL CODE_309B12                       ; $309B09
-CODE_309B0B:
-  LDA.b #$01                            ; $309B0B
-  STA.w $1DFC                           ; $309B0D
-  BRA CODE_309B39                       ; $309B10
-CODE_309B12:
-  PLA                                   ; $309B12
-  PLA                                   ; $309B13
-  LDA.b $16                             ; $309B14
-  AND.b #$20                            ; $309B16
-  LSR                                   ; $309B18
-  LSR                                   ; $309B19
-  LSR                                   ; $309B1A
-  ORA.b $16                             ; $309B1B
-  AND.b #$0C                            ; $309B1D
-  BEQ CODE_309B3E                       ; $309B1F
-  LDY.b #$06                            ; $309B21
-  STY.w $1DFC                           ; $309B23
-  STZ.w $1B91                           ; $309B26
-  LSR                                   ; $309B29
-  LSR                                   ; $309B2A
-  TAY                                   ; $309B2B
-  TXA                                   ; $309B2C
-  ADC.w $9AEF,y                         ; $309B2D
-  BPL CODE_309B35                       ; $309B30
-  LDA.b $8A                             ; $309B32
-  DEC                                   ; $309B34
-CODE_309B35:
-  CMP.b $8A                             ; $309B35
-  BCC CODE_309B3B                       ; $309B37
-CODE_309B39:
-  LDA.b #$00                            ; $309B39
-CODE_309B3B:
-  STA.w $1B92                           ; $309B3B
-CODE_309B3E:
-  RTS                                   ; $309B3E
-  incbin "!baserom":$181B3F..$181B42    ; $309B3F-$309B41 (3 bytes)
-CODE_309B42:
-  REP.b #$20                            ; $309B42
-  LDA.w #$39C9                          ; $309B44
-  LDY.b #$60                            ; $309B47
-  JSR CODE_309D91                       ; $309B49
-  LDA.b $16                             ; $309B4C
-  ORA.b $18                             ; $309B4E
-  AND.w #$F040                          ; $309B50
-  TSB.w $00CE                           ; $309B53
-  ORA.b ($CE,x)                         ; $309B56
-  incbin "!baserom":$181B58..$181BA8    ; $309B58-$309BA7 (80 bytes)
-
-CODE_309BA8:
-  PHB                                   ; $309BA8
-  PHK                                   ; $309BA9
-  PLB                                   ; $309BAA
-  JSR CODE_309BB0                       ; $309BAB
-  PLB                                   ; $309BAE
-  RTL                                   ; $309BAF
-
-CODE_309BB0:
-  DEC                                   ; $309BB0
-  JSL CODE_30872E                       ; $309BB1
-DATA_309BB5:
-  dw CODE_309BB9                        ; $309BB5
-  dw CODE_309BC2                        ; $309BB7
-CODE_309BB9:
-  LDY.b #$0C                            ; $309BB9
-  JSR CODE_309D8A                       ; $309BBB
-  INC.w $13C9                           ; $309BBE
-  RTS                                   ; $309BC1
-CODE_309BC2:
-  LDY.b #$00                            ; $309BC2
-  JSR CODE_309AF8                       ; $309BC4
-  TXA                                   ; $309BC7
-  BNE CODE_309BCD                       ; $309BC8
-  JMP CODE_309E8A                       ; $309BCA
-CODE_309BCD:
-  JML CODE_008139                       ; $309BCD
-
-CODE_309BD1:
-  PHB                                   ; $309BD1
-  PHK                                   ; $309BD2
-  PLB                                   ; $309BD3
-  JSR CODE_309BD9                       ; $309BD4
-  PLB                                   ; $309BD7
-  RTL                                   ; $309BD8
-
-CODE_309BD9:
-  LDY.b #$06                            ; $309BD9
-  JSR CODE_309AF8                       ; $309BDB
-  TXA                                   ; $309BDE
-  BNE CODE_309BED                       ; $309BDF
-  STZ.w $1DFC                           ; $309BE1
-  LDA.b #$05                            ; $309BE4
-  STA.w $1DF9                           ; $309BE6
-  JSL CODE_309C0B                       ; $309BE9
-CODE_309BED:
-  JSL CODE_309C55                       ; $309BED
-  RTS                                   ; $309BF1
-
-CODE_309BF2:
-  PHB                                   ; $309BF2
-  PHK                                   ; $309BF3
-  PLB                                   ; $309BF4
-  JSR CODE_309BFA                       ; $309BF5
-  PLB                                   ; $309BF8
-  RTL                                   ; $309BF9
-
-CODE_309BFA:
-  LDY.b #$06                            ; $309BFA
-  JSR CODE_309AF8                       ; $309BFC
-  TXA                                   ; $309BFF
-  BEQ CODE_309C06                       ; $309C00
-  JML CODE_0080DE                       ; $309C02
-CODE_309C06:
-  JSL CODE_309C55                       ; $309C06
-  RTS                                   ; $309C0A
-
-CODE_309C0B:
-  PHB                                   ; $309C0B
-  PHK                                   ; $309C0C
-  PLB                                   ; $309C0D
-  LDX.w $010A                           ; $309C0E
-  LDA.w DATA_309D2C,x                   ; $309C11
-  XBA                                   ; $309C14
-  LDA.w DATA_309D30,x                   ; $309C15
-  REP.b #$10                            ; $309C18
-  TAX                                   ; $309C1A
-CODE_309C1B:
-  LDY.w #$0000                          ; $309C1B
-  STY.b $8A                             ; $309C1E
-CODE_309C20:
-  LDA.w $1F49,y                         ; $309C20
-  STA.l $701000,x                       ; $309C23
-  CLC                                   ; $309C27
-  ADC.b $8A                             ; $309C28
-  STA.b $8A                             ; $309C2A
-  BCC CODE_309C30                       ; $309C2C
-  INC.b $8B                             ; $309C2E
-CODE_309C30:
-  INX                                   ; $309C30
-  INY                                   ; $309C31
-  CPY.w #$008D                          ; $309C32
-  BCC CODE_309C20                       ; $309C35
-  REP.b #$20                            ; $309C37
-  LDA.w #$5A5A                          ; $309C39
-  SEC                                   ; $309C3C
-  SBC.b $8A                             ; $309C3D
-  STA.l $701000,x                       ; $309C3F
-  CPX.w #$023C                          ; $309C43
-  BCS CODE_309C51                       ; $309C46
-  TXA                                   ; $309C48
-  ADC.w #$01AF                          ; $309C49
-  TAX                                   ; $309C4C
-  SEP.b #$20                            ; $309C4D
-  BRA CODE_309C1B                       ; $309C4F
-CODE_309C51:
-  SEP.b #$30                            ; $309C51
-  PLB                                   ; $309C53
-  RTL                                   ; $309C54
-
-CODE_309C55:
-  INC.w $1B87                           ; $309C55
-  INC.w $1B88                           ; $309C58
-  LDY.b #$1B                            ; $309C5B
-  JSR CODE_309D8A                       ; $309C5D
-  RTL                                   ; $309C60
-  incbin "!baserom":$181C61..$181CA6    ; $309C61-$309CA5 (69 bytes)
+  incbin "!baserom":$181AF0..$181CA6    ; $309AF0-$309CA5 (438 bytes)
 CODE_309CA6:
   JSR CODE_309A9C                       ; $309CA6
   JSR CODE_309D17                       ; $309CA9
@@ -3064,11 +2402,7 @@ CODE_309CC4:
   LDA.w $9C5F,x                         ; $309CC4
   CMP.b #$FF                            ; $309CC7
   BNE CODE_309CD1                       ; $309CC9
-
-CODE_309CCB:
   LDY.b #$02                            ; $309CCB
-
-CODE_309CCD:
   STY.w $0100                           ; $309CCD
   RTS                                   ; $309CD0
 CODE_309CD1:
@@ -3116,45 +2450,11 @@ CODE_309D17:
 CODE_309D2B:
   RTS                                   ; $309D2B
 DATA_309D2C:
-; data, 4 bytes (extent guessed); from read at $309C11
+; data, 4 bytes (extent guessed); from read at $309E16
   incbin "!baserom":$181D2C..$181D30    ; $309D2C-$309D2F (4 bytes)
 DATA_309D30:
-; data, 4 bytes (extent guessed); from read at $309C15
-  incbin "!baserom":$181D30..$181D34    ; $309D30-$309D33 (4 bytes)
-CODE_309D34:
-  REP.b #$20                            ; $309D34
-  LDA.w #$7393                          ; $309D36
-  LDY.b #$20                            ; $309D39
-  JSR CODE_309D91                       ; $309D3B
-  INC.w $0100                           ; $309D3E
-  LDA.l $70000E                         ; $309D41
-  TAX                                   ; $309D45
-  BRA CODE_309D50                       ; $309D46
-  incbin "!baserom":$181D48..$181D50    ; $309D48-$309D4F (8 bytes)
-CODE_309D50:
-  STX.w $010A                           ; $309D50
-  JSR CODE_309E16                       ; $309D53
-  BNE CODE_309D83                       ; $309D56
-  PHX                                   ; $309D58
-  STZ.w $0109                           ; $309D59
-  LDA.w #$858F                          ; $309D5C
-  incbin "!baserom":$181D5F..$181D83    ; $309D5F-$309D82 (36 bytes)
-CODE_309D83:
-  SEP.b #$10                            ; $309D83
-  LDY.b #$12                            ; $309D85
-  INC.w $0100                           ; $309D87
-
-CODE_309D8A:
-  STY.b $12                             ; $309D8A
-  LDX.b #$00                            ; $309D8C
-  JMP CODE_309F47                       ; $309D8E
-
-CODE_309D91:
-  STA.w $0701                           ; $309D91
-  STY.b $40                             ; $309D94
-  SEP.b #$20                            ; $309D96
-  RTS                                   ; $309D98
-  incbin "!baserom":$181D99..$181E16    ; $309D99-$309E15 (125 bytes)
+; data, 230 bytes (extent guessed); from read at $309E1A
+  incbin "!baserom":$181D30..$181E16    ; $309D30-$309E15 (230 bytes)
 
 CODE_309E16:
   LDA.w DATA_309D2C,x                   ; $309E16
@@ -3203,112 +2503,7 @@ CODE_309E5B:
   JSR CODE_309E16                       ; $309E5B
   SEP.b #$10                            ; $309E5E
   RTL                                   ; $309E60
-CODE_309E61:
-  LDA.w $0DA6                           ; $309E61
-  ORA.w $0DA7                           ; $309E64
-  STA.b $16                             ; $309E67
-  LDA.w $0DA8                           ; $309E69
-  ORA.w $0DA9                           ; $309E6C
-  STA.b $18                             ; $309E6F
-  ORA.b $16                             ; $309E71
-  AND.b #$40                            ; $309E73
-  BEQ CODE_309E7B                       ; $309E75
-  JML CODE_008139                       ; $309E77
-CODE_309E7B:
-  LDY.b #$04                            ; $309E7B
-  JSR CODE_309AF3                       ; $309E7D
-  STX.w $0DB2                           ; $309E80
-  JSR CODE_30A219                       ; $309E83
-  JSL CODE_34DAAD                       ; $309E86
-
-CODE_309E8A:
-  LDA.b #$80                            ; $309E8A
-  STA.w $1DFB                           ; $309E8C
-  LDA.b #$FF                            ; $309E8F
-  STA.w $0DB5                           ; $309E91
-  LDX.w $0DB2                           ; $309E94
-  LDA.b #$04                            ; $309E97
-CODE_309E99:
-  STA.w $0DB4,x                         ; $309E99
-  DEX                                   ; $309E9C
-  BPL CODE_309E99                       ; $309E9D
-  STA.w $0DBE                           ; $309E9F
-  STZ.w $0DBF                           ; $309EA2
-  STZ.w $0DC1                           ; $309EA5
-  STZ.b $19                             ; $309EA8
-  STZ.w $0DC2                           ; $309EAA
-  STZ.w $13C9                           ; $309EAD
-  REP.b #$20                            ; $309EB0
-  STZ.w $0DB6                           ; $309EB2
-  STZ.w $0DB8                           ; $309EB5
-  STZ.w $0DBA                           ; $309EB8
-  STZ.w $0DC2                           ; $309EBB
-  STZ.w $0F48                           ; $309EBE
-  STZ.w $0F34                           ; $309EC1
-  STZ.w $0F37                           ; $309EC4
-  SEP.b #$20                            ; $309EC7
-  STZ.w $0F36                           ; $309EC9
-  STZ.w $0F39                           ; $309ECC
-  STZ.w $0DD5                           ; $309ECF
-  STZ.w $0DB3                           ; $309ED2
-
-CODE_309ED5:
-  JSR CODE_309F9C                       ; $309ED5
-  LDY.b #$0B                            ; $309ED8
-  JMP CODE_309CCD                       ; $309EDA
-  incbin "!baserom":$181EDD..$181EF5    ; $309EDD-$309EF4 (24 bytes)
-
-CODE_309EF5:
-  LDX.w $1B92                           ; $309EF5
-  LDA.w $9EF1,x                         ; $309EF8
-  TAX                                   ; $309EFB
-  LDA.w $1B91                           ; $309EFC
-  EOR.b #$1F                            ; $309EFF
-  AND.b #$18                            ; $309F01
-  BNE CODE_309F07                       ; $309F03
-  LDX.b #$00                            ; $309F05
-CODE_309F07:
-  STX.b $00                             ; $309F07
-  LDA.l $7F837B                         ; $309F09
-  TAX                                   ; $309F0D
-  REP.b #$20                            ; $309F0E
-  LDA.w $9EDD,y                         ; $309F10
-  STA.b $8A                             ; $309F13
-  STA.b $02                             ; $309F15
-  LDA.w $9EE7,y                         ; $309F17
-CODE_309F1A:
-  XBA                                   ; $309F1A
-  STA.l $7F837D,x                       ; $309F1B
-  XBA                                   ; $309F1F
-  CLC                                   ; $309F20
-  ADC.w #$0040                          ; $309F21
-  PHA                                   ; $309F24
-  LDA.w #$0100                          ; $309F25
-  STA.l $7F837F,x                       ; $309F28
-  LDA.w #$38FC                          ; $309F2C
-  LSR.b $00                             ; $309F2F
-  BCC CODE_309F36                       ; $309F31
-  LDA.w #$3D2E                          ; $309F33
-CODE_309F36:
-  STA.l $7F8381,x                       ; $309F36
-  PLA                                   ; $309F3A
-  INX                                   ; $309F3B
-  INX                                   ; $309F3C
-  INX                                   ; $309F3D
-  INX                                   ; $309F3E
-  INX                                   ; $309F3F
-  INX                                   ; $309F40
-  DEC.b $02                             ; $309F41
-  BNE CODE_309F1A                       ; $309F43
-  SEP.b #$20                            ; $309F45
-
-CODE_309F47:
-  TXA                                   ; $309F47
-  STA.l $7F837B                         ; $309F48
-  LDA.w #$9FFF                          ; $309F4C
-  ADC.w $7F83,x                         ; $309F4F
-  RTS                                   ; $309F52
-  incbin "!baserom":$181F53..$181F79    ; $309F53-$309F78 (38 bytes)
+  incbin "!baserom":$181E61..$181F79    ; $309E61-$309F78 (280 bytes)
 
 CODE_309F79:
   LDX.b #$8D                            ; $309F79
@@ -3334,25 +2529,9 @@ CODE_309F92:
 
 CODE_309F9C:
   LDA.b #$01                            ; $309F9C
-
-CODE_309F9E:
   STA.w $0DB1                           ; $309F9E
   RTS                                   ; $309FA1
-DATA_309FA2:
-; data, 4 bytes (extent guessed); from read at $349E3F
-  incbin "!baserom":$181FA2..$181FA6    ; $309FA2-$309FA5 (4 bytes)
-DATA_309FA6:
-; data, 4 bytes (extent guessed); from read at $349E46
-  incbin "!baserom":$181FA6..$181FAA    ; $309FA6-$309FA9 (4 bytes)
-CODE_309FAA:
-  DEC.w $0DB1                           ; $309FAA
-  BPL CODE_309FF2                       ; $309FAD
-  JSR CODE_309F9C                       ; $309FAF
-  LDY.w $0DAF                           ; $309FB2
-  LDA.w $0DB0                           ; $309FB5
-  CLC                                   ; $309FB8
-  ADC.w $9FA4,y                         ; $309FB9
-  STA.w $0DB0                           ; $309FBC
+  incbin "!baserom":$181FA2..$181FBF    ; $309FA2-$309FBE (29 bytes)
 CODE_309FBF:
   LDA.w $0DAE                           ; $309FBF
   CLC                                   ; $309FC2
@@ -3383,16 +2562,9 @@ CODE_309FF3:
   DEC.w $0DB1                           ; $309FF3
   BPL CODE_309FF2                       ; $309FF6
   JSR CODE_309F9C                       ; $309FF8
-CODE_309FFB:
   LDY.w $0DAF                           ; $309FFB
   BRA CODE_309FBF                       ; $309FFE
-CODE_30A000:
-  DEC.w $0DB1                           ; $30A000
-  BPL CODE_309FF2                       ; $30A003
-  LDA.b #$08                            ; $30A005
-  JSR CODE_309F9E                       ; $30A007
-  BRA CODE_309FFB                       ; $30A00A
-  incbin "!baserom":$18200C..$18203C    ; $30A00C-$30A03B (48 bytes)
+  incbin "!baserom":$182000..$18203C    ; $30A000-$30A03B (60 bytes)
 
 CODE_30A03C:
   LDA.w $1931                           ; $30A03C
@@ -3497,152 +2669,7 @@ CODE_30A0D4:
   LDA.b #$80                            ; $30A0EA
   TSB.b $5B                             ; $30A0EC
   RTS                                   ; $30A0EE
-  incbin "!baserom":$1820EF..$18210B    ; $30A0EF-$30A10A (28 bytes)
-CODE_30A10B:
-  JSR CODE_3093CE                       ; $30A10B
-  LDA.w $1B9C                           ; $30A10E
-  BEQ CODE_30A117                       ; $30A111
-  JSL CODE_348547                       ; $30A113
-CODE_30A117:
-  JSR CODE_30A22A                       ; $30A117
-  LDA.w $0109                           ; $30A11A
-  BEQ CODE_30A134                       ; $30A11D
-  LDA.b #$90                            ; $30A11F
-  STA.w $1DF5                           ; $30A121
-  STZ.w $1F11                           ; $30A124
-  LDA.b #$F0                            ; $30A127
-  STA.w $0DB0                           ; $30A129
-  LDA.b #$10                            ; $30A12C
-  STA.w $0100                           ; $30A12E
-  JMP CODE_309418                       ; $30A131
-CODE_30A134:
-  JSR CODE_308644                       ; $30A134
-  JSR CODE_308174                       ; $30A137
-  JSR CODE_308AC8                       ; $30A13A
-  STZ.w $0DDA                           ; $30A13D
-  LDX.w $0DB3                           ; $30A140
-  LDA.w $0DBE                           ; $30A143
-  BPL CODE_30A14B                       ; $30A146
-  INC.w $1B87                           ; $30A148
-CODE_30A14B:
-  STA.w $0DB4,x                         ; $30A14B
-  LDA.b $19                             ; $30A14E
-  STA.w $0DB8,x                         ; $30A150
-  LDA.w $0DBF                           ; $30A153
-  STA.w $0DB6,x                         ; $30A156
-  LDA.w $0DC1                           ; $30A159
-  BEQ CODE_30A161                       ; $30A15C
-  LDA.w $13C7                           ; $30A15E
-CODE_30A161:
-  STA.w $0DBA,x                         ; $30A161
-  LDA.w $0DC2                           ; $30A164
-  STA.w $0DBC,x                         ; $30A167
-  LDA.b #$03                            ; $30A16A
-  STA.b $44                             ; $30A16C
-  LDA.b #$30                            ; $30A16E
-  LDX.b #$15                            ; $30A170
-  LDY.w $13C9                           ; $30A172
-  BEQ CODE_30A19F                       ; $30A175
-  JSR CODE_30A219                       ; $30A177
-  LDA.w $1F2E                           ; $30A17A
-  BNE CODE_30A185                       ; $30A17D
-  JSR CODE_309CCB                       ; $30A17F
-  JMP CODE_309415                       ; $30A182
-CODE_30A185:
-  JSL CODE_34DAAD                       ; $30A185
-  REP.b #$20                            ; $30A189
-  LDA.w #$318C                          ; $30A18B
-  STA.w $0701                           ; $30A18E
-  SEP.b #$20                            ; $30A191
-  LDA.b #$30                            ; $30A193
-  STA.b $43                             ; $30A195
-  LDA.b #$20                            ; $30A197
-  STA.b $44                             ; $30A199
-  LDA.b #$B3                            ; $30A19B
-  LDX.b #$17                            ; $30A19D
-CODE_30A19F:
-  LDY.b #$02                            ; $30A19F
-  JSR CODE_30941E                       ; $30A1A1
-  STX.w $212E                           ; $30A1A4
-  STY.w $212F                           ; $30A1A7
-  JSL CODE_34DC09                       ; $30A1AA
-  LDX.w $0DB3                           ; $30A1AE
-  LDA.w $1F11,x                         ; $30A1B1
-  ASL                                   ; $30A1B4
-  TAX                                   ; $30A1B5
-  REP.b #$20                            ; $30A1B6
-  LDA.w $A0EF,x                         ; $30A1B8
-  STA.b $1A                             ; $30A1BB
-  STA.b $1E                             ; $30A1BD
-  LDA.w $A0FD,x                         ; $30A1BF
-  STA.b $1C                             ; $30A1C2
-  STA.b $20                             ; $30A1C4
-  SEP.b #$20                            ; $30A1C6
-  JSR CODE_30A9D3                       ; $30A1C8
-  LDY.b #$14                            ; $30A1CB
-  JSL CODE_30BA19                       ; $30A1CD
-  JSR CODE_30AD1E                       ; $30A1D1
-  JSR CODE_309280                       ; $30A1D4
-  LDA.b #$06                            ; $30A1D7
-  STA.b $12                             ; $30A1D9
-  JSR CODE_30861C                       ; $30A1DB
-  JSL CODE_35DBF2                       ; $30A1DE
-  JSR CODE_30861C                       ; $30A1E2
-  JSL CODE_348D9D                       ; $30A1E5
-  JSL CODE_34D6E9                       ; $30A1E9
-  LDA.b #$F0                            ; $30A1ED
-  STA.b $3F                             ; $30A1EF
-  JSR CODE_3084DE                       ; $30A1F1
-  JSR CODE_30861C                       ; $30A1F4
-  STZ.w $13D9                           ; $30A1F7
-  JSR CODE_309F9C                       ; $30A1FA
-  LDA.b #$02                            ; $30A1FD
-  STA.w $0D9B                           ; $30A1FF
-  REP.b #$10                            ; $30A202
-  LDX.w #$01DE                          ; $30A204
-  LDA.b #$FF                            ; $30A207
-CODE_30A209:
-  STZ.w $04A0,x                         ; $30A209
-  STA.w $04A1,x                         ; $30A20C
-  DEX                                   ; $30A20F
-  DEX                                   ; $30A210
-  BPL CODE_30A209                       ; $30A211
-  JSR CODE_3092F1                       ; $30A213
-  JMP CODE_309415                       ; $30A216
-
-CODE_30A219:
-  REP.b #$10                            ; $30A219
-  LDX.w #$008C                          ; $30A21B
-CODE_30A21E:
-  LDA.w $1F49,x                         ; $30A21E
-  STA.w $1EA2,x                         ; $30A221
-  DEX                                   ; $30A224
-  BPL CODE_30A21E                       ; $30A225
-  SEP.b #$10                            ; $30A227
-  RTS                                   ; $30A229
-
-CODE_30A22A:
-  REP.b #$10                            ; $30A22A
-  SEP.b #$20                            ; $30A22C
-  LDX.w #$00BD                          ; $30A22E
-CODE_30A231:
-  STZ.b $1A,x                           ; $30A231
-  DEX                                   ; $30A233
-  BPL CODE_30A231                       ; $30A234
-  LDX.w #$07CE                          ; $30A236
-CODE_30A239:
-  STZ.w $13D3,x                         ; $30A239
-  DEX                                   ; $30A23C
-  BPL CODE_30A239                       ; $30A23D
-  SEP.b #$10                            ; $30A23F
-  RTS                                   ; $30A241
-CODE_30A242:
-  JSR CODE_309A9C                       ; $30A242
-  INC.b $14                             ; $30A245
-  JSL $7F8000                           ; $30A247
-  JSL CODE_348241                       ; $30A24B
-  JMP CODE_3084DE                       ; $30A24F
-  incbin "!baserom":$182252..$18225E    ; $30A252-$30A25D (12 bytes)
+  incbin "!baserom":$1820EF..$18225E    ; $30A0EF-$30A25D (367 bytes)
 
 CODE_30A25E:
   LDA.w $1426                           ; $30A25E
@@ -4020,16 +3047,8 @@ DATA_30A57F:
 ; data, 7 bytes (extent guessed); from read at $30A535
   incbin "!baserom":$18257F..$182586    ; $30A57F-$30A585 (7 bytes)
 DATA_30A586:
-; data, 7 bytes (extent guessed); from read at $30A570
-  incbin "!baserom":$182586..$18258D    ; $30A586-$30A58C (7 bytes)
-
-CODE_30A58D:
-  PHB                                   ; $30A58D
-  PHK                                   ; $30A58E
-  PLB                                   ; $30A58F
-  JSR CODE_30AD1E                       ; $30A590
-  PLB                                   ; $30A593
-  RTL                                   ; $30A594
+; data, 15 bytes (extent guessed); from read at $30A570
+  incbin "!baserom":$182586..$182595    ; $30A586-$30A594 (15 bytes)
 
 CODE_30A595:
   JSR CODE_308644                       ; $30A595
@@ -4335,85 +3354,7 @@ CODE_30A7BB:
   STX.w $420B                           ; $30A820
   SEP.b #$20                            ; $30A823
   RTS                                   ; $30A825
-
-CODE_30A826:
-  LDY.b #$0F                            ; $30A826
-  JSL CODE_30BA19                       ; $30A828
-  LDA.w $1425                           ; $30A82C
-  REP.b #$30                            ; $30A82F
-  BEQ CODE_30A83B                       ; $30A831
-  LDA.b $00                             ; $30A833
-  CLC                                   ; $30A835
-  ADC.w #$0030                          ; $30A836
-  STA.b $00                             ; $30A839
-CODE_30A83B:
-  LDX.w #$0000                          ; $30A83B
-CODE_30A83E:
-  LDY.w #$0008                          ; $30A83E
-CODE_30A841:
-  LDA.b [$00]                           ; $30A841
-  STA.l $7F977B,x                       ; $30A843
-  INX                                   ; $30A847
-  INX                                   ; $30A848
-  INC.b $00                             ; $30A849
-  INC.b $00                             ; $30A84B
-  DEY                                   ; $30A84D
-  BNE CODE_30A841                       ; $30A84E
-  LDY.w #$0008                          ; $30A850
-CODE_30A853:
-  LDA.b [$00]                           ; $30A853
-  AND.w #$00FF                          ; $30A855
-  STA.l $7F977B,x                       ; $30A858
-  INX                                   ; $30A85C
-  INX                                   ; $30A85D
-  INC.b $00                             ; $30A85E
-  DEY                                   ; $30A860
-  BNE CODE_30A853                       ; $30A861
-  CPX.w #$0300                          ; $30A863
-  BCC CODE_30A83E                       ; $30A866
-  SEP.b #$30                            ; $30A868
-  LDY.b #$00                            ; $30A86A
-  JSL CODE_30BA19                       ; $30A86C
-  REP.b #$30                            ; $30A870
-  LDA.w #$B3F0                          ; $30A872
-  STA.b $00                             ; $30A875
-  LDA.w #$7EB3                          ; $30A877
-  STA.b $01                             ; $30A87A
-  LDX.w #$0000                          ; $30A87C
-CODE_30A87F:
-  LDY.w #$0008                          ; $30A87F
-CODE_30A882:
-  LDA.b [$00]                           ; $30A882
-  STA.w $0BF6,x                         ; $30A884
-  INX                                   ; $30A887
-  INX                                   ; $30A888
-  INC.b $00                             ; $30A889
-  INC.b $00                             ; $30A88B
-  DEY                                   ; $30A88D
-  BNE CODE_30A882                       ; $30A88E
-  LDY.w #$0008                          ; $30A890
-CODE_30A893:
-  LDA.b [$00]                           ; $30A893
-  AND.w #$00FF                          ; $30A895
-  STA.w $0BF6,x                         ; $30A898
-  INX                                   ; $30A89B
-  INX                                   ; $30A89C
-  INC.b $00                             ; $30A89D
-  DEY                                   ; $30A89F
-  BNE CODE_30A893                       ; $30A8A0
-  CPX.w #$00C0                          ; $30A8A2
-  BNE CODE_30A8AC                       ; $30A8A5
-  LDA.w #$B570                          ; $30A8A7
-  STA.b $00                             ; $30A8AA
-CODE_30A8AC:
-  CPX.w #$0180                          ; $30A8AC
-  BCC CODE_30A87F                       ; $30A8AF
-  SEP.b #$30                            ; $30A8B1
-  LDA.b #$01                            ; $30A8B3
-  STA.w $143A                           ; $30A8B5
-  STA.w $1935                           ; $30A8B8
-  RTS                                   ; $30A8BB
-  incbin "!baserom":$1828BC..$18298C    ; $30A8BC-$30A98B (208 bytes)
+  incbin "!baserom":$182826..$18298C    ; $30A826-$30A98B (358 bytes)
 
 CODE_30A98C:
   STZ.w $2116                           ; $30A98C
@@ -4864,64 +3805,7 @@ CODE_30ACFC:
   DEC.b $08                             ; $30AD12
   BPL CODE_30ACF8                       ; $30AD14
   RTS                                   ; $30AD16
-  incbin "!baserom":$182D17..$182D1E    ; $30AD17-$30AD1D (7 bytes)
-
-CODE_30AD1E:
-  REP.b #$30                            ; $30AD1E
-  LDY.w #$B3C8                          ; $30AD20
-  LDA.w $1EEA                           ; $30AD23
-  BPL CODE_30AD2B                       ; $30AD26
-  LDY.w #$B722                          ; $30AD28
-CODE_30AD2B:
-  STY.b $00                             ; $30AD2B
-  LDA.w $1931                           ; $30AD2D
-  AND.w #$000F                          ; $30AD30
-  DEC                                   ; $30AD33
-  TAY                                   ; $30AD34
-  LDA.w $AD17,y                         ; $30AD35
-  AND.w #$00FF                          ; $30AD38
-  ASL                                   ; $30AD3B
-  TAY                                   ; $30AD3C
-  LDA.w $ABD8,y                         ; $30AD3D
-  CLC                                   ; $30AD40
-  ADC.b $00                             ; $30AD41
-  STA.b $00                             ; $30AD43
-  LDA.w #$0082                          ; $30AD45
-  STA.b $04                             ; $30AD48
-  LDA.w #$0006                          ; $30AD4A
-  STA.b $06                             ; $30AD4D
-  LDA.w #$0003                          ; $30AD4F
-  STA.b $08                             ; $30AD52
-  JSR CODE_30ACF8                       ; $30AD54
-  LDA.w #$B518                          ; $30AD57
-  STA.b $00                             ; $30AD5A
-  LDA.w #$0052                          ; $30AD5C
-  STA.b $04                             ; $30AD5F
-  LDA.w #$0006                          ; $30AD61
-  STA.b $06                             ; $30AD64
-  LDA.w #$0005                          ; $30AD66
-  STA.b $08                             ; $30AD69
-  JSR CODE_30ACF8                       ; $30AD6B
-  LDA.w #$B56C                          ; $30AD6E
-  STA.b $00                             ; $30AD71
-  LDA.w #$0102                          ; $30AD73
-  STA.b $04                             ; $30AD76
-  LDA.w #$0006                          ; $30AD78
-  STA.b $06                             ; $30AD7B
-  LDA.w #$0007                          ; $30AD7D
-  STA.b $08                             ; $30AD80
-  JSR CODE_30ACF8                       ; $30AD82
-  LDA.w #$B5DC                          ; $30AD85
-  STA.b $00                             ; $30AD88
-  LDA.w #$0010                          ; $30AD8A
-  STA.b $04                             ; $30AD8D
-  LDA.w #$0007                          ; $30AD8F
-  STA.b $06                             ; $30AD92
-  LDA.w #$0001                          ; $30AD94
-  STA.b $08                             ; $30AD97
-  JSR CODE_30ACF8                       ; $30AD99
-  SEP.b #$30                            ; $30AD9C
-  RTS                                   ; $30AD9E
+  incbin "!baserom":$182D17..$182D9F    ; $30AD17-$30AD9E (136 bytes)
 
 CODE_30AD9F:
   REP.b #$30                            ; $30AD9F
@@ -5149,40 +4033,7 @@ CODE_30AFF2:
   DEY                                   ; $30AFFB
   BPL CODE_30AFD8                       ; $30AFFC
   RTS                                   ; $30AFFE
-
-CODE_30AFFF:
-  PHB                                   ; $30AFFF
-  PHK                                   ; $30B000
-  PLB                                   ; $30B001
-  JSR CODE_30AF9C                       ; $30B002
-  LDX.w #$006E                          ; $30B005
-CODE_30B008:
-  LDY.w #$0008                          ; $30B008
-CODE_30B00B:
-  LDA.w $0907,x                         ; $30B00B
-  STA.b $02                             ; $30B00E
-  LDA.w $0783,x                         ; $30B010
-  PHY                                   ; $30B013
-  JSR CODE_30AFB9                       ; $30B014
-  PLY                                   ; $30B017
-  LDA.b $04                             ; $30B018
-  STA.w $0907,x                         ; $30B01A
-  LDA.w $0783,x                         ; $30B01D
-  SEC                                   ; $30B020
-  SBC.b $04                             ; $30B021
-  STA.w $0979,x                         ; $30B023
-  DEX                                   ; $30B026
-  DEX                                   ; $30B027
-  DEY                                   ; $30B028
-  BNE CODE_30B00B                       ; $30B029
-  TXA                                   ; $30B02B
-  SEC                                   ; $30B02C
-  SBC.w #$0010                          ; $30B02D
-  TAX                                   ; $30B030
-  BPL CODE_30B008                       ; $30B031
-  SEP.b #$30                            ; $30B033
-  PLB                                   ; $30B035
-  RTL                                   ; $30B036
+  incbin "!baserom":$182FFF..$183037    ; $30AFFF-$30B036 (56 bytes)
 
 CODE_30B037:
   JSR CODE_30AF2E                       ; $30B037
@@ -10882,151 +9733,7 @@ CODE_30FA95:
   LDA.b #$5F                            ; $30FACA
   STA.w $1540,y                         ; $30FACC
   RTS                                   ; $30FACF
-
-CODE_30FAD0:
-  STZ.w $13F3                           ; $30FAD0
-  STZ.w $1891                           ; $30FAD3
-  STZ.w $18C0                           ; $30FAD6
-  STZ.w $18B9                           ; $30FAD9
-  STZ.w $18DD                           ; $30FADC
-  LDY.b #$0B                            ; $30FADF
-CODE_30FAE1:
-  LDA.w $14C8,y                         ; $30FAE1
-  CMP.b #$08                            ; $30FAE4
-  BCC CODE_30FB21                       ; $30FAE6
-  CMP.b #$0B                            ; $30FAE8
-  BNE CODE_30FAF3                       ; $30FAEA
-  PHX                                   ; $30FAEC
-  JSR CODE_30FB50                       ; $30FAED
-  PLX                                   ; $30FAF0
-  BRA CODE_30FB21                       ; $30FAF1
-CODE_30FAF3:
-  LDA.w $009E,y                         ; $30FAF3
-  CMP.b #$7B                            ; $30FAF6
-  BEQ CODE_30FB02                       ; $30FAF8
-  LDA.w $15A0,y                         ; $30FAFA
-  ORA.w $186C,y                         ; $30FAFD
-  BNE CODE_30FB15                       ; $30FB00
-CODE_30FB02:
-  LDA.w $1686,y                         ; $30FB02
-  AND.b #$20                            ; $30FB05
-  BNE CODE_30FB15                       ; $30FB07
-  LDA.b #$10                            ; $30FB09
-  STA.w $1540,y                         ; $30FB0B
-  LDA.b #$06                            ; $30FB0E
-  STA.w $14C8,y                         ; $30FB10
-  BRA CODE_30FB21                       ; $30FB13
-CODE_30FB15:
-  LDA.w $190F,y                         ; $30FB15
-  AND.b #$02                            ; $30FB18
-  BNE CODE_30FB21                       ; $30FB1A
-  LDA.b #$00                            ; $30FB1C
-  STA.w $14C8,y                         ; $30FB1E
-CODE_30FB21:
-  DEY                                   ; $30FB21
-  BPL CODE_30FAE1                       ; $30FB22
-  LDY.b #$07                            ; $30FB24
-  LDA.b #$00                            ; $30FB26
-CODE_30FB28:
-  STA.w $170B,y                         ; $30FB28
-  DEY                                   ; $30FB2B
-  BPL CODE_30FB28                       ; $30FB2C
-  RTL                                   ; $30FB2E
-DATA_30FB2F:
-; data, 28 bytes (extent guessed); from read at $30FB82
-  incbin "!baserom":$187B2F..$187B4B    ; $30FB2F-$30FB4A (28 bytes)
-DATA_30FB4B:
-; data, 5 bytes (extent guessed); from read at $30FB89
-  incbin "!baserom":$187B4B..$187B50    ; $30FB4B-$30FB4F (5 bytes)
-
-CODE_30FB50:
-  LDX.b $19                             ; $30FB50
-  LDA.w $1490                           ; $30FB52
-  BEQ CODE_30FB59                       ; $30FB55
-  LDX.b #$04                            ; $30FB57
-CODE_30FB59:
-  LDA.w $187A                           ; $30FB59
-  BEQ CODE_30FB60                       ; $30FB5C
-  LDX.b #$05                            ; $30FB5E
-CODE_30FB60:
-  LDA.w $009E,y                         ; $30FB60
-  CMP.b #$2F                            ; $30FB63
-  BEQ CODE_30FB7D                       ; $30FB65
-  CMP.b #$3E                            ; $30FB67
-  BEQ CODE_30FB7D                       ; $30FB69
-  CMP.b #$80                            ; $30FB6B
-  BEQ CODE_30FB78                       ; $30FB6D
-  CMP.b #$2D                            ; $30FB6F
-  BNE CODE_30FB82                       ; $30FB71
-  TXA                                   ; $30FB73
-  CLC                                   ; $30FB74
-  ADC.b #$07                            ; $30FB75
-  TAX                                   ; $30FB77
-CODE_30FB78:
-  TXA                                   ; $30FB78
-  CLC                                   ; $30FB79
-  ADC.b #$07                            ; $30FB7A
-  TAX                                   ; $30FB7C
-CODE_30FB7D:
-  TXA                                   ; $30FB7D
-  CLC                                   ; $30FB7E
-  ADC.b #$07                            ; $30FB7F
-  TAX                                   ; $30FB81
-CODE_30FB82:
-  LDA.l DATA_30FB2F,x                   ; $30FB82
-  LDX.w $0DC2                           ; $30FB86
-  CMP.l DATA_30FB4B,x                   ; $30FB89
-  BNE CODE_30FB91                       ; $30FB8D
-  LDA.b #$78                            ; $30FB8F
-CODE_30FB91:
-  STZ.b $0F                             ; $30FB91
-  CMP.b #$E0                            ; $30FB93
-  BCC CODE_30FBA5                       ; $30FB95
-  PHA                                   ; $30FB97
-  AND.b #$0F                            ; $30FB98
-  STA.b $0F                             ; $30FB9A
-  PLA                                   ; $30FB9C
-  CMP.b #$F0                            ; $30FB9D
-  LDA.b #$78                            ; $30FB9F
-  BCS CODE_30FBA5                       ; $30FBA1
-  LDA.b #$78                            ; $30FBA3
-CODE_30FBA5:
-  STA.w $009E,y                         ; $30FBA5
-  CMP.b #$76                            ; $30FBA8
-  BNE CODE_30FBAF                       ; $30FBAA
-  INC.w $13CB                           ; $30FBAC
-CODE_30FBAF:
-  TYX                                   ; $30FBAF
-  JSL CODE_37F7D2                       ; $30FBB0
-  LDA.b $0F                             ; $30FBB4
-  STA.w $1594,y                         ; $30FBB6
-  LDA.b #$0C                            ; $30FBB9
-  STA.w $14C8,y                         ; $30FBBB
-  LDA.b #$D0                            ; $30FBBE
-  STA.w $00AA,y                         ; $30FBC0
-  LDA.b #$05                            ; $30FBC3
-  STA.w $00B6,y                         ; $30FBC5
-  LDA.b #$20                            ; $30FBC8
-  STA.w $154C,y                         ; $30FBCA
-  LDA.b #$0C                            ; $30FBCD
-  STA.w $1DF9                           ; $30FBCF
-  LDX.b #$03                            ; $30FBD2
-CODE_30FBD4:
-  LDA.w $17C0,x                         ; $30FBD4
-  BEQ CODE_30FBDD                       ; $30FBD7
-  DEX                                   ; $30FBD9
-  BPL CODE_30FBD4                       ; $30FBDA
-  RTS                                   ; $30FBDC
-CODE_30FBDD:
-  LDA.b #$01                            ; $30FBDD
-  STA.w $17C0,x                         ; $30FBDF
-  LDA.w $00D8,y                         ; $30FBE2
-  STA.w $17C4,x                         ; $30FBE5
-  LDA.w $00E4,y                         ; $30FBE8
-  STA.w $17C8,x                         ; $30FBEB
-  LDA.b #$1B                            ; $30FBEE
-  STA.w $17CC,x                         ; $30FBF0
-  RTS                                   ; $30FBF3
+  incbin "!baserom":$187AD0..$187BF4    ; $30FAD0-$30FBF3 (292 bytes)
 DATA_30FBF4:
 ; data, 8 bytes (extent guessed); from read at $30FC38
   incbin "!baserom":$187BF4..$187BFC    ; $30FBF4-$30FBFB (8 bytes)
@@ -11438,84 +10145,4 @@ CODE_30FF2F:
   LDA.w $13F9                           ; $30FF50
   STA.w $1779,x                         ; $30FF53
   RTS                                   ; $30FF56
-
-CODE_30FF57:
-  REP.b #$20                            ; $30FF57
-  LDA.w $17BC                           ; $30FF59
-  AND.w #$FF00                          ; $30FF5C
-  BPL CODE_30FF64                       ; $30FF5F
-  ORA.w #$00FF                          ; $30FF61
-CODE_30FF64:
-  XBA                                   ; $30FF64
-  CLC                                   ; $30FF65
-  ADC.b $94                             ; $30FF66
-  STA.b $94                             ; $30FF68
-  LDA.w $17BB                           ; $30FF6A
-  AND.w #$FF00                          ; $30FF6D
-  BPL CODE_30FF75                       ; $30FF70
-  ORA.w #$00FF                          ; $30FF72
-CODE_30FF75:
-  XBA                                   ; $30FF75
-  EOR.w #$FFFF                          ; $30FF76
-  INC                                   ; $30FF79
-  CLC                                   ; $30FF7A
-  ADC.b $96                             ; $30FF7B
-  STA.b $96                             ; $30FF7D
-  SEP.b #$20                            ; $30FF7F
-  RTL                                   ; $30FF81
-
-CODE_30FF82:
-  LDA.w $14E0,x                         ; $30FF82
-  XBA                                   ; $30FF85
-  LDA.b $E4,x                           ; $30FF86
-  REP.b #$20                            ; $30FF88
-  SEC                                   ; $30FF8A
-  SBC.b $1A                             ; $30FF8B
-  STA.b $00                             ; $30FF8D
-  LDA.w #$0030                          ; $30FF8F
-  SEC                                   ; $30FF92
-  SBC.b $00                             ; $30FF93
-  STA.b $22                             ; $30FF95
-  SEP.b #$20                            ; $30FF97
-  LDA.w $14D4,x                         ; $30FF99
-  XBA                                   ; $30FF9C
-  LDA.b $D8,x                           ; $30FF9D
-  REP.b #$20                            ; $30FF9F
-  SEC                                   ; $30FFA1
-  SBC.b $1C                             ; $30FFA2
-  STA.b $00                             ; $30FFA4
-  LDA.w #$0100                          ; $30FFA6
-  SEC                                   ; $30FFA9
-  SBC.b $00                             ; $30FFAA
-  STA.b $24                             ; $30FFAC
-  SEP.b #$20                            ; $30FFAE
-  RTL                                   ; $30FFB0
-
-CODE_30FFB1:
-  LDA.w $14E0,x                         ; $30FFB1
-  XBA                                   ; $30FFB4
-  LDA.b $E4,x                           ; $30FFB5
-  REP.b #$20                            ; $30FFB7
-  CMP.w #$FF00                          ; $30FFB9
-  BMI CODE_30FFC3                       ; $30FFBC
-  CMP.w #$0100                          ; $30FFBE
-  BMI CODE_30FFC6                       ; $30FFC1
-CODE_30FFC3:
-  LDA.w #$0100                          ; $30FFC3
-CODE_30FFC6:
-  STA.b $22                             ; $30FFC6
-  SEP.b #$20                            ; $30FFC8
-  LDA.w $14D4,x                         ; $30FFCA
-  XBA                                   ; $30FFCD
-  LDA.b $D8,x                           ; $30FFCE
-  REP.b #$20                            ; $30FFD0
-  STA.b $00                             ; $30FFD2
-  LDA.w #$00A0                          ; $30FFD4
-  SEC                                   ; $30FFD7
-  SBC.b $00                             ; $30FFD8
-  CLC                                   ; $30FFDA
-  ADC.w $1888                           ; $30FFDB
-  STA.b $24                             ; $30FFDE
-  SEP.b #$20                            ; $30FFE0
-  RTL                                   ; $30FFE2
-  incbin "!baserom":$187FE3..$188000    ; $30FFE3-$30FFFF (29 bytes)
+  incbin "!baserom":$187F57..$188000    ; $30FF57-$30FFFF (169 bytes)

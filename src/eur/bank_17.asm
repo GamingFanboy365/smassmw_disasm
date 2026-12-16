@@ -18,51 +18,9 @@ GFX_178800:
 GFX_179000:
 ; gfx, 2048 bytes (exact); from call at $1380DB
   incbin "!baserom":$0B9000..$0B9800    ; $179000-$1797FF (2048 bytes)
-  incbin "!baserom":$0B9800..$0B9898    ; $179800-$179897 (152 bytes)
-DATA_179898:
-; data, 1281 bytes (extent guessed); from read at $33EAC5
-  incbin "!baserom":$0B9898..$0B9D99    ; $179898-$179D98 (1281 bytes)
-CODE_179D99:
-  JSR.w $4016                           ; $179D99
-  ROL.b $40,x                           ; $179D9C
-  ASL.b $40,x                           ; $179D9E
-  BMI CODE_179DC2                       ; $179DA0
-  RTS                                   ; $179DA2
-  incbin "!baserom":$0B9DA3..$0B9DC2    ; $179DA3-$179DC1 (31 bytes)
-CODE_179DC2:
-  ASL                                   ; $179DC2
-  PHD                                   ; $179DC3
-  ASL                                   ; $179DC4
-  PHD                                   ; $179DC5
-  ASL                                   ; $179DC6
-  PHD                                   ; $179DC7
-  ASL                                   ; $179DC8
-  PHD                                   ; $179DC9
-  ASL                                   ; $179DCA
-  PHD                                   ; $179DCB
-  ASL                                   ; $179DCC
-  PHD                                   ; $179DCD
-  ASL                                   ; $179DCE
-  PHD                                   ; $179DCF
-  TSB.b $00                             ; $179DD0
-  TSB.b $00                             ; $179DD2
-  TSB.b $00                             ; $179DD4
-  TSB.b $00                             ; $179DD6
-  TSB.b $00                             ; $179DD8
-  TSB.b $00                             ; $179DDA
-  TSB.b $00                             ; $179DDC
-  TSB.b $00                             ; $179DDE
-  ASL.b $0F                             ; $179DE0
-  ASL.b $0F                             ; $179DE2
-  ASL.b $0F                             ; $179DE4
-  ASL.b $0F                             ; $179DE6
-  ASL.b $0F                             ; $179DE8
-  ASL.b $0F                             ; $179DEA
-  ASL.b $0F                             ; $179DEC
-  incbin "!baserom":$0B9DEE..$0B9F93    ; $179DEE-$179F92 (421 bytes)
-DATA_179F93:
-; data, 109 bytes (extent guessed); from read at $33E870
-  incbin "!baserom":$0B9F93..$0BA000    ; $179F93-$179FFF (109 bytes)
+GFX_179800:
+; gfx, 2048 bytes (exact); from call at $1380C7
+  incbin "!baserom":$0B9800..$0BA000    ; $179800-$179FFF (2048 bytes)
 GFX_17A000:
 ; gfx, 2048 bytes (exact); from call at $1380C7
   incbin "!baserom":$0BA000..$0BA800    ; $17A000-$17A7FF (2048 bytes)
@@ -76,11 +34,9 @@ GFX_17B800:
 ; gfx, 2048 bytes (exact); from call at $1388DB
   incbin "!baserom":$0BB800..$0BC000    ; $17B800-$17BFFF (2048 bytes)
 GFX_17C000:
-; gfx, 1804 bytes (exact); from call at $1388EF
-  incbin "!baserom":$0BC000..$0BC70C    ; $17C000-$17C70B (1804 bytes)
-DATA_17C70C:
-; data, 2292 bytes (extent guessed); from read at $33EE13
-  incbin "!baserom":$0BC70C..$0BD000    ; $17C70C-$17CFFF (2292 bytes)
+; gfx, 2048 bytes (exact); from call at $1388EF
+  incbin "!baserom":$0BC000..$0BC800    ; $17C000-$17C7FF (2048 bytes)
+  incbin "!baserom":$0BC800..$0BD000    ; $17C800-$17CFFF (2048 bytes)
 GFX_17D000:
 ; gfx, 2048 bytes (exact); from call at $1387D2
   incbin "!baserom":$0BD000..$0BD800    ; $17D000-$17D7FF (2048 bytes)

@@ -70,21 +70,9 @@ def main(argv=None):
     # Learn jump engines and register-width effects first (truncating
     # suspicious tables per pass only), then let table truncations
     # accumulate until nothing changes.
-    learned, sticky = None, False
-    for npass in range(1, 31):
-        t = tracer.Tracer(rom, cfg, learned)
-        t.run()
-        new = tracer.learn(t, sticky)
-        if new == learned:
-            if sticky:
-                break
-            sticky = True
-        elif learned and not sticky and \
-                (new["inline"], new["exit"]) == (learned["inline"], learned["exit"]):
-            sticky = True
-        learned = new
+    t, learned, npass, ok = tracer.converge(rom, cfg)
     if not args.quiet:
-        print(f"{args.region}: trace converged after {npass} passes; "
+        print(f"{args.region}: trace {'converged' if ok else 'DID NOT converge'} after {npass} passes; "
               f"{len(learned['inline'])} jump engines, {len(learned['exit'])} width-changing routines")
     finder = data.DataFinder(rom, t, cfg)
     regions = finder.run()

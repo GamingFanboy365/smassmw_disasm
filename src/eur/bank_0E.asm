@@ -2334,11 +2334,8 @@ DATA_0E9C60:
 ; data, 62 bytes (extent guessed); from read at $0E900D
   incbin "!baserom":$071C60..$071C9E    ; $0E9C60-$0E9C9D (62 bytes)
 DATA_0E9C9E:
-; data, 754 bytes (extent guessed); from read at $0E9029
-  incbin "!baserom":$071C9E..$071F90    ; $0E9C9E-$0E9F8F (754 bytes)
-DATA_0E9F90:
-; data, 3220 bytes (extent guessed); from read at $33E9C2
-  incbin "!baserom":$071F90..$072C24    ; $0E9F90-$0EAC23 (3220 bytes)
+; data, 3974 bytes (extent guessed); from read at $0E9029
+  incbin "!baserom":$071C9E..$072C24    ; $0E9C9E-$0EAC23 (3974 bytes)
 DATA_0EAC24:
 ; data, 44 bytes (extent guessed); from read at $0E9046
   incbin "!baserom":$072C24..$072C50    ; $0EAC24-$0EAC4F (44 bytes)

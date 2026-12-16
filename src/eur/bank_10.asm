@@ -10,8 +10,6 @@
 org $108000
 
 GFX_108000:
-; gfx, 8083 bytes (exact); from DMA at $0E813F
-  incbin "!baserom":$080000..$081F93    ; $108000-$109F92 (8083 bytes)
-DATA_109F93:
-; data, 24685 bytes (extent guessed); from read at $33ED49
-  incbin "!baserom":$081F93..$088000    ; $109F93-$10FFFF (24685 bytes)
+; gfx, 16384 bytes (exact); from DMA at $0E813F
+  incbin "!baserom":$080000..$084000    ; $108000-$10BFFF (16384 bytes)
+  incbin "!baserom":$084000..$088000    ; $10C000-$10FFFF (16384 bytes)

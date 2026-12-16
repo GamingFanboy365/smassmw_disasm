@@ -707,7 +707,11 @@ def _is_jump_engine(t, entry):
 def learn(t, sticky=True):
     """Derive jump-engine routines and call exit effects from a pass.
     With sticky=False, table truncations come from this pass only."""
-    inline, exits = {}, {}
+    # Jump engines, once seen, are kept: the pattern (pull the return
+    # address, jump through it) is specific, and dropping one lets
+    # speculative code decoded from its own tables hide it again, which
+    # made the learning loop oscillate (EUR SMB1 engine at $03:9B26).
+    inline, exits = dict(t.learned.get("inline", {})), {}
     for tgt, callers in t.callers.items():
         if tgt not in t.insns:
             continue
@@ -731,3 +735,36 @@ def learn(t, sticky=True):
     for tpc, idx in t.bad_seeds:
         truncate[tpc] = min(truncate.get(tpc, 256), idx)
     return {"inline": inline, "exit": exits, "truncate": truncate}
+
+
+def _key(learned):
+    return repr(sorted((k, sorted(v.items())) for k, v in learned.items()))
+
+
+def converge(rom, cfg, max_passes=40):
+    """Trace repeatedly until the learned facts stop changing.
+
+    Phase 1 learns jump engines and register-width effects, truncating
+    suspicious tables per pass only.  It ends when those facts repeat
+    (or revisit an earlier state: speculative code can make them cycle).
+    Phase 2 lets table truncations accumulate until nothing changes.
+    Returns (tracer, learned, passes, converged)."""
+    learned, sticky = None, False
+    seen = set()
+    t = None
+    for npass in range(1, max_passes + 1):
+        t = Tracer(rom, cfg, learned)
+        t.run()
+        new = learn(t, sticky)
+        if new == learned:
+            if sticky:
+                return t, learned, npass, True
+            sticky = True
+        elif not sticky:
+            facts = _key({"inline": new["inline"], "exit": new["exit"]})
+            if learned is not None and (facts in seen or
+                    (new["inline"], new["exit"]) == (learned["inline"], learned["exit"])):
+                sticky = True
+            seen.add(facts)
+        learned = new
+    return t, learned, max_passes, False
