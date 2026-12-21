@@ -87,12 +87,26 @@ About 170 routines differ only in addresses and data pointers, for example
 (`$00:9385`). Palettes and graphics that were in bank `$02` were moved to
 `$07`, `$05` and `$0C`.
 
-## Possible bug: the fourth SMW file is not checked at power-on
+## Bug: the fourth SMW file is not checked at power-on — Confirmed (USA, EUR)
 
 `Shell_CheckSRAM` loops over three SMW files, but the offset table
 `SMWSaveFileOffsets` (`$00:B70C`) lists four (`$000`, `$08F`, `$11E`,
-`$1AD`). Same in USA and EUR. SMW's own load code may still check the file
-when it is opened; not verified.
+`$1AD`). Same in USA and EUR.
+
+Checked in the emulator (`tools/checks/smw_save_files.py`): four real saves
+were made with SMW's own save prompt, then damaged in SRAM before power-on.
+
+| Damage | At power-on | When the file is opened |
+|---|---|---|
+| File A, main and backup copy | Verified, found bad, erased; shows NEW | — |
+| File D, main and backup copy | **Not checked**; the window still shows its old exit count | Both copies fail SMW's check, nothing is loaded, and SMW starts a new game (intro) |
+| File A or D, main copy only | Not erased (the check falls back to the backup) | SMW loads the backup copy |
+
+So a damaged fourth file keeps showing its progress on the game-select
+screen but opens as a new game. With only the main copy damaged, USA never
+repairs it; **EUR's load routine (around `$30:9D58`) copies the good copy over
+the bad one** (143 bytes), so both copies are valid afterwards. USA has no
+such repair.
 
 ## Open questions
 

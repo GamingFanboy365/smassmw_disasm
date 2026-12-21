@@ -77,12 +77,34 @@ The bytes and addresses are identical in USA and EUR.
 | `$37:8060` | 33 | `C1 61 47 04 85` |
 | `$37:8081` | 15 | `C1 61 47 04 85` |
 
-**Status: candidates.**
-* Pairs with identical headers (`$36:8264`/`$82EB`, `$36:83AB`/`$8501`, `$37:8060`/`$8081`)
-  look like layer 1 + layer 2 halves of the same room.
-* Still to do: load each one in an emulator, by temporarily pointing a level-table entry
-  at it, to see what it is and whether it is a leftover from the original game or from
-  this compilation.
+**Status: loaded in the emulator (USA).** `tools/checks/smw_unused_levels.py`
+enters Yoshi's House, swaps in a used "donor" level whose layer 1, layer 2 and
+sprite table entries are patched in memory to point at the stream, and draws
+the whole level from RAM. Every stream loads and runs. The donor supplies the
+entrance, so some start positions are wrong (in `$36:8063` Mario drops into
+the bottom of the screen); that comes from the test, not the data.
+
+| Stream | Screens | What it is |
+|---|---:|---|
+| `$36:8063` | 8 | Sky room: a small starting ledge, rows of coins, two rows of cloud blocks, columns of yellow blocks, and a ledge with an upright green pipe at the end. Looks like a complete bonus room. |
+| `$36:80BD` | 8 | Mushroom-top platforms on trellis stalks, bare thin poles, pipes of different heights, an upside-down hanging pipe and a row of question blocks. |
+| `$36:8138` | 11 | Castle: a flat stone floor with nine doors. Above each door is a label made of coins: "B", then the Roman numerals I to VIII. A door hub. |
+| `$36:8264` + `$36:82EB` | 11 | One cave room: layer 1 is orange hills and staircases; layer 2 is the rock ceiling, lava, a pipe and a sideways exit pipe at the right end. |
+| `$36:839C` | 2 | Castle: a stone floor with two stone blocks. |
+| `$36:83AB` + `$36:8501` | 12 | Castle: a variant of the used level `$1A` with the same header and many of the same objects (corridor, lava pit, spiked crusher pillars). It ends in pits with crushers instead of the exit section. |
+| `$36:853D` | 8 | No timer: a flat grass floor across every screen and a tall yellow pipe hanging from the top at the left. Looks like a test room. |
+| `$36:8675` | 2 | A house front with a doorway and two goal posts; the same objects as the room of used level `$C4`. |
+| `$36:E9FB` | 7 | Side-pipe room (entered from a pipe in the left wall): dirt hills, pits, pipes, a large coin, exit pipe on the right. |
+| `$36:EAB0` | 7 | Side-pipe room: diagonal dirt ridges, exit pipe on the right. |
+| `$36:EB72` | 4 | Side-pipe room: rolling hills, exit pipe on the right. |
+| `$36:EBBE` | 4 | Side-pipe room: blue pipes, piles of blue blocks, dotted-outline blocks, a gap and a staircase. |
+| `$36:EC7E` | 4 | Side-pipe room: a pit, a stepped mound, an arrow sign and goal posts on screen 2, where used level `$CD` has its goal. |
+| `$37:8060` + `$37:8081` | 2 | A house front and goal posts on layer 1; bushes and clouds on layer 2. |
+
+The five side-pipe rooms have nearly the same headers as the used levels
+`$CF`, `$CE` and `$CD` but different layouts, so they look like earlier
+versions of those rooms. The three pairs with identical headers are the two
+layers of one room each.
 
 ### Unreferenced sprite lists (Super Mario World)
 
@@ -102,9 +124,22 @@ exactly. Same bytes in USA and EUR.
 | `$37:C3FD` | 5 | 1 | `$00` |
 | `$37:C402` | 5 | 1 | `$00` |
 
-`$37:C375` was previously listed as a level object stream; its structure
-matches a sprite list, not a level. Which unused levels (if any) these
-belong to is not known yet. *Not checked in an emulator.*
+Loaded with the unused levels in the emulator (USA,
+`tools/checks/smw_unused_levels.py`):
+
+* `$37:C30E` fits `$36:80BD`: 14 of its 16 sprites sit on solid ground, and
+  the `$8F` sprites appear as small checkered caps on top of the bare poles.
+* `$37:C39B` fits `$36:839C`: all four sprites stand on the two stone blocks
+  and appear as fire sparks circling them.
+* `$37:C3A9` fits the `$36:83AB` pair: almost the same list as used level
+  `$1A`'s own.
+* `$37:C3FD` puts the goal tape between the posts of the two goal rooms.
+* `$37:C402` puts a goal tape on screen 1, which fits none of the unused
+  rooms.
+* `$37:C375` fits the `$36:8264` cave pair best by position, but its
+  sprites (`$11`, `$97`, `$92`) appear and then vanish, so it is not
+  confirmed.
+* `$37:C300`: no match found.
 
 ## Unreferenced level data (Super Mario Bros. 3)
 
@@ -457,10 +492,14 @@ suggest it should not.
 ### Super Mario World
 * Possible bug, `$32:8648` (`SMW_SpawnThrowBlockInHands`): `LDA $95,x` runs
   with X holding the new sprite's slot, not Mario's.
-* Possible bug, file-erase menu (`SMW_GM_EraseFileMenu`, `$30:9B21`): it
-  loops over three files and clears backups at `$70:11AD,x`, which is file
-  4's area in this four-file layout. Nothing appears to select that game
-  mode, so it is probably unreachable.
+* File-erase menu (`SMW_GM_EraseFileMenu`, USA `$30:9AF8`, EUR `$30:9B42`),
+  game mode 9: it loops over three files and clears backups at
+  `$70:11AD,x`, which is the fourth file's main copy in this four-file
+  layout. **Unreachable, confirmed in the emulator**
+  (`tools/checks/smw_save_files.py`): the only code that writes 9 to the
+  game mode is the first of two `INC`s in mode 8 (USA `$30:9CF4`), so mode 9
+  is never dispatched, and the routine never ran. The shell's own erase
+  window replaced it.
 * Sprite `$12`: its main routine (`$31:F87B`) is a bare `RTS`.
 * Cluster sprite type 2 has a null pointer in the table at `$32:F825`.
 * The third shooter entry points at the `RTS` that ends `SMW_RunShooters`
