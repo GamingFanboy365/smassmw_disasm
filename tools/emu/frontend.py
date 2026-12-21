@@ -553,6 +553,9 @@ class Emulator:
 
     def screenshot(self, path):
         img = self.image()
+        d = os.path.dirname(path)
+        if d:
+            os.makedirs(d, exist_ok=True)
         img.save(path)
         return img
 

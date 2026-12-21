@@ -278,7 +278,7 @@ it. Four of the five games test it every frame:
 | Super Mario Bros. | `$03:81DF` (frame loop), `$03:B035` (player) |
 | Lost Levels | `$0D:8097`, `$0D:AE5F` |
 | Super Mario Bros. 2 | `$11:82D2`, `$11:83FD`, `$12:8075` |
-| Super Mario Bros. 3 | `$20:8D90`, `$23:C340`, `$23:C4FA` |
+| Super Mario Bros. 3 | `$20:8D90` (EUR `$20:8D91`), `$23:C340`, `$23:C4FA`; EUR also `$23:8AAD` (map code, also in the European original; not tested) |
 | Super Mario World | none |
 
 In Super Mario Bros. (read from the code at those addresses; the joypad
@@ -305,18 +305,71 @@ R+Down ran `$03:B0CA`. With the byte at 0, A did nothing. The byte is
 cleared on every boot (`$00:8C70`), so it has to be written while the game
 is running. See [emulator.md](emulator.md).
 
-In Super Mario Bros. 2:
+**Lost Levels** works like Super Mario Bros., with two differences (checked
+in the emulator, USA and EUR, `tools/checks/lostlevels_debug_mode.py`):
+
+* A and X read the newly-pressed copy (`$0FFA`) instead of the held one.
+* In free movement, B toggles big/small only when pressed on a frame where
+  the frame counter's low three bits are 0, so about one press in eight
+  works; holding B does nothing. Super Mario Bros. toggles every 8 frames
+  while B is held.
+* The R-held commands are the same: R+Up runs `$0F:DF81` (extra life), R+Down
+  `$0F:DF88` (does nothing). The on-screen timer is not redrawn at once after
+  R+Right or R+Left changes it.
+
+**Super Mario Bros. 2** (checked in the emulator, USA and EUR,
+`tools/checks/smb2_debug_mode.py`):
 
 * **L** toggles a freeze bit (`$021D`, tested at `$11:82D2` and `$11:83FD`);
-  while frozen, **R** runs one frame.
+  while frozen, **R** runs exactly one frame.
 * In player state 0 (`$12:8075`), **A** toggles free movement (`$0214`,
-  `SMB2_DebugFreeRoamMove` `$12:80A5`) and **X** sets the star timer `$04E1`
-  to `$30`.
+  `SMB2_DebugFreeRoamMove` `$12:80A5`): the d-pad moves the player with no
+  gravity, and the player falls again once it is off.
+* **X** gives a star (`$04E1` = `$30`), refills health to four hearts
+  (`$04C3` = `$3F`, `$04C4` = 2) and plays sound `$0D`.
 
-The other games' branches are named in their config files. Setting the
-byte to `$01` in SRAM is the only way to reach any of this. The Lost Levels,
-Super Mario Bros. 2 and Super Mario Bros. 3 behaviour has not been checked in
-the emulator yet.
+**Super Mario Bros. 3** (checked in the emulator, USA and EUR,
+`tools/checks/smb3_debug_mode.py`):
+
+* **L** toggles a freeze counter (`$EC`); while it is odd no game logic runs,
+  and **R** runs exactly one frame.
+* **A** toggles free movement (`$023D`): the d-pad sets the speeds directly,
+  with no gravity.
+* **X** steps the power-up form (`$BB`) through all seven forms (0-6) with no
+  transformation animation.
+* **Select** gives a star (`$0553` = `$E0`), without the star music.
+
+Setting the byte to `$01` in SRAM is the only way to reach any of this.
+
+### Super Mario Bros. 3: hidden title-screen menu — Confirmed (USA, EUR)
+
+The SMB3 title screen's state table (`$20:B3AD`, index `$AC`) has an eighth
+entry, `$20:B940`, that no code selects. Forced in the emulator by writing
+`$AC` = 7 on the title screen (`tools/checks/smb3_hidden_title_menu.py`):
+
+* **Up/Down** change the starting world (`$03FE`, 0-7, wrapping).
+* **Select** switches between one and two players (`$072B`); only the small
+  player cursor is drawn, no other text.
+* **B** adds five lives (`$0736`, up to 99).
+* **Start** turns on the `$0160` debug switch below and starts the game on
+  the chosen world's map.
+* From the code only (not tried): on controller 2, B+Y+R and B+Y+Down jump to
+  `$20:CB93` and `$20:C614`.
+
+This menu is the only code that sets `$0160` to `$80`.
+
+### Super Mario Bros. 3: power-up and Goomba shoe switch (`$0160` = `$80`) — Confirmed (USA, EUR)
+
+A second debug switch in SMB3 is the RAM byte `$7E:0160` (code at
+`$23:CCB0` and `$23:C2F0`). Outside the hidden menu above, the game never
+sets it to `$80` (it reads `$55` in World 1-1). Set by hand during play (checked in the emulator,
+`tools/checks/smb3_debug_flag_0160.py`):
+
+* **Select** starts the normal transformation into the next power-up form
+  (`$0578`), cycling through all seven.
+* **Select with B or Y held** puts Mario in a Goomba shoe, or takes it off
+  (`$0577`). With the "type A" button layout, A and X count as B and Y.
+* When the timer runs out, the player is not killed.
 
 ### Super Mario World: debug code behind `BRA` — Confirmed in code (USA, EUR)
 
@@ -383,6 +436,8 @@ suggest it should not.
 
 ### Super Mario Bros. 3
 * Title-screen menu state 7 (`$20:B940`) exists, but nothing sets `$AC` to 7.
+  It is a hidden start menu; see "Super Mario Bros. 3: hidden title-screen
+  menu" under the debug mode section.
 * `$1019` is only ever written as 0 (`$23:9977`), so the branch that tests it
   at `$23:9B77` always goes the same way.
 * Object IDs `$0F`-`$16`, `$1D`, `$20`, `$4D`, `$4E`, `$9B` and `$9C` have

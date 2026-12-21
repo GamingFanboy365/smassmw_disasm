@@ -30,17 +30,27 @@ During NMI the game uploads six rows of sprite tiles (to VRAM `$6100`) from
 the source addresses at `$022C`-`$0236` in the bank at `$0239`. When the
 player enters a door, the routine at USA `$27:DD67` points the first four
 rows at the door-animation graphics and switches the bank to the door
-graphics bank. In both originals it never set rows 5 and 6, so they kept
-their old addresses but were read from the new bank: two rows of
-wrong tiles. SMAS + SMW also sets those two rows (`STA $0234` /
-`STA $0236`). Confirmed in the bytes of all four ROMs. *Visible effect not
-yet checked in the emulator.*
+graphics bank. In both originals it never set rows 5 and 6. SMAS + SMW also
+sets those two rows (`STA $0234` / `STA $0236`), to the same address as row
+4. Confirmed in the bytes of all four ROMs.
+
+**Checked in the emulator** (`tools/checks/smb3_door_tiles.py`, door
+animation started by hand in 1-1, all four ROMs):
+
+* Ours uploads a second copy of row 4 into rows 5 and 6 (VRAM tiles
+  `$18`-`$1B`).
+* In the originals, rows 5 and 6 still hold address 0, so the DMA reads
+  bank address `$0000`, which in these banks is a mirror of work RAM: the
+  tiles get the first 64 bytes of RAM, not graphics from the door bank.
+* No sprite on screen uses tiles `$18`-`$1B` during the animation, for any
+  of the seven power-up forms, and the screenshots are pixel-identical. So
+  the fix makes VRAM tidier but has **no visible effect**.
 
 ## Taken from the European original
 
 | Our address | Original | What changed |
 |---|---|---|
-| `$20:F4A4` (in `SMB3_IRQ_ModeA0`) | `$20:F4A4` | **Status-bar split.** The IRQ fires on the line where the status bar starts. The original set the BG mode, layers, colour math and window first and wrote BG1's scroll last, after the H-blank had ended, so the scroll changed partway through the first line of the status bar. Ours writes the scroll first, inside the H-blank. Likely removes a torn line at the top of the status bar (not yet checked on screen). |
+| `$20:F4A4` (in `SMB3_IRQ_ModeA0`) | `$20:F4A4` | **Status-bar split.** The IRQ fires on the line where the status bar starts. In the original the BG1 scroll writes come after the BG mode, layer and colour-math/window writes, and the last one lands at cycle 150 of the status bar's first line, after its pixels have started (about cycle 88). Ours writes BG mode and layers, then the scroll (finished by cycle 6), and moves the colour-math/window writes to the next H-blank. Timing checked in the emulator (`tools/checks/smb3_status_bar.py`). The visible effect would be on the status bar's first line only; snes9x draws each line in one go, so it cannot show the difference, and the screenshots are identical. |
 | `$27:946A` | `$27:946A` | **Combo sound.** When a kicked shell (or similar) kills several enemies, the original built the sound ID by ORing in the *other* object's counter, so the pitch repeated and then jumped. Ours adds the hitting object's own counter, so the pitch rises one step per hit. |
 | `$27:D15B` | `$27:D15B` | **16-bit index bug.** A draw routine for special object 6 reloaded its index as 16 bits and picked up the "action frozen" flag, so its palette check read the wrong RAM whenever the action was frozen. Ours masks it (`AND #$00FF`). |
 | `$29:9029`, `$29:9055` | same | **Upside-down tiles.** Object `$AF` draws two tile pairs flipped vertically but kept the top/bottom order, so the halves came out swapped. Ours swaps them. |
@@ -69,8 +79,8 @@ Many routines in the automatic candidate list, including `SMB3_IRQ_Mode55`
 
 * Which in-game objects object `$AF` and special object 6 are.
 * What the World 5 palette boundary looks like on screen.
-* Whether the status-bar and door-entry fixes are visible; to be checked in
-  the emulator.
+* Whether the status-bar timing fix is visible on real hardware or a
+  cycle-accurate emulator (snes9x cannot show it).
 * The European original also has many 50 Hz timing changes (banks `$20`,
   `$23`, `$26`). USA SMAS + SMW contains none of them; they were not
   reviewed one by one.

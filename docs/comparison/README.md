@@ -43,7 +43,9 @@ are given.
   changes (including a status-bar split timing fix) are in the European
   original. One fix is **new in SMAS + SMW** and in neither original: the
   door-entry sprite-tile upload now sets all six tile rows instead of four.
-  See [smb3.md](smb3.md).
+  In the emulator neither fix changes what is on screen: the two extra tile
+  rows are not used by any sprite during the door animation, and snes9x
+  cannot show the status-bar timing. See [smb3.md](smb3.md).
 * **The European cartridge has a few changes of its own**: a new
   copier-warning text, a guard on the button-layout setting, a different
   title copyright row, and more Super Mario Bros. 3 level types that reload
