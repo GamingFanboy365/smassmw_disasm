@@ -57,14 +57,14 @@
   },
   {
    "bank": "05",
-   "code": 7728,
+   "code": 8099,
    "data": 4096,
    "named": 69,
    "padding": 329,
-   "probable": 20060,
-   "routines": 102,
+   "probable": 9534,
+   "routines": 123,
    "table": 198,
-   "unknown": 357
+   "unknown": 10512
   },
   {
    "bank": "06",
@@ -167,14 +167,14 @@
   },
   {
    "bank": "0F",
-   "code": 8410,
+   "code": 8781,
    "data": 0,
-   "named": 59,
+   "named": 46,
    "padding": 686,
-   "probable": 22843,
-   "routines": 114,
+   "probable": 12130,
+   "routines": 135,
    "table": 206,
-   "unknown": 623
+   "unknown": 10965
   },
   {
    "bank": "10",
@@ -354,14 +354,14 @@
   },
   {
    "bank": "20",
-   "code": 25139,
+   "code": 25140,
    "data": 248,
    "named": 98,
    "padding": 135,
-   "probable": 4193,
-   "routines": 294,
+   "probable": 4187,
+   "routines": 295,
    "table": 2011,
-   "unknown": 1042
+   "unknown": 1047
   },
   {
    "bank": "21",
@@ -574,14 +574,14 @@
   },
   {
    "bank": "34",
-   "code": 9430,
+   "code": 9735,
    "data": 0,
-   "named": 49,
+   "named": 53,
    "padding": 797,
-   "probable": 19337,
-   "routines": 116,
+   "probable": 19075,
+   "routines": 126,
    "table": 97,
-   "unknown": 3107
+   "unknown": 3064
   },
   {
    "bank": "35",
@@ -882,12 +882,12 @@
   }
  ],
  "bytes": {
-  "code": 469480,
+  "code": 470528,
   "data": 1329890,
   "padding": 122598,
-  "probable": 297341,
+  "probable": 275834,
   "table": 24276,
-  "unknown": 377855
+  "unknown": 398314
  },
  "data_kinds": {
   "bin": 58055,
@@ -900,20 +900,20 @@
   "sprites": 20010
  },
  "labels": {
-  "named": 4125,
-  "total": 30896
+  "named": 4112,
+  "total": 30997
  },
  "percent": {
-  "classified": 74.243,
-  "named": 52.704,
-  "overall": 63.474
+  "classified": 74.283,
+  "named": 52.215,
+  "overall": 63.249
  },
  "routines": {
-  "derived": 1011,
-  "named": 3957,
-  "total": 7508
+  "derived": 998,
+  "named": 3948,
+  "total": 7561
  },
  "total": 2621440,
- "unused_candidates": 87,
+ "unused_candidates": 89,
  "unused_entries": 65
 }

@@ -2726,13 +2726,13 @@ DATA_11AB20:
 ; data, 88 bytes (extent guessed); from read at $129422
   incbin "!baserom":$08AB20..$08AB78    ; $11AB20-$11AB77 (88 bytes)
 DATA_11AB78:
-; data, 11 bytes (extent guessed); from read at $12F8D6
+; data, 11 bytes (extent guessed); from read at $12FF92
   incbin "!baserom":$08AB78..$08AB83    ; $11AB78-$11AB82 (11 bytes)
 DATA_11AB83:
-; data, 11 bytes (extent guessed); from read at $12F8D1
+; data, 11 bytes (extent guessed); from read at $12FF97
   incbin "!baserom":$08AB83..$08AB8E    ; $11AB83-$11AB8D (11 bytes)
 DATA_11AB8E:
-; data, 11 bytes (extent guessed); from read at $12F8DB
+; data, 11 bytes (extent guessed); from read at $12FF9C
   incbin "!baserom":$08AB8E..$08AB99    ; $11AB8E-$11AB98 (11 bytes)
 DATA_11AB99:
 ; data, 10 bytes (extent guessed); from read at $12F8CB

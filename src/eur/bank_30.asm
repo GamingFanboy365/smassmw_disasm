@@ -3048,8 +3048,16 @@ DATA_30A57F:
 ; data, 7 bytes (extent guessed); from read at $30A535
   incbin "!baserom":$18257F..$182586    ; $30A57F-$30A585 (7 bytes)
 DATA_30A586:
-; data, 15 bytes (extent guessed); from read at $30A570
-  incbin "!baserom":$182586..$182595    ; $30A586-$30A594 (15 bytes)
+; data, 7 bytes (extent guessed); from read at $30A570
+  incbin "!baserom":$182586..$18258D    ; $30A586-$30A58C (7 bytes)
+
+SMW_LoadOverworldPalettes_Long:
+  PHB                                   ; $30A58D
+  PHK                                   ; $30A58E
+  PLB                                   ; $30A58F
+  JSR SMW_LoadOverworldPalettes         ; $30A590
+  PLB                                   ; $30A593
+  RTL                                   ; $30A594
 
 SMW_GM_PrepareLevel:
   JSR SMW_ClearLayer3AndOAM             ; $30A595  mode 12
@@ -3666,7 +3674,10 @@ SMW_ShiftOut3Bits:
   ROL.b $0F                             ; $30ABC7
   ROL.b $04                             ; $30ABC9
   RTS                                   ; $30ABCB
-  incbin "!baserom":$182BCC..$182BE6    ; $30ABCC-$30ABE5 (26 bytes)
+  incbin "!baserom":$182BCC..$182BD8    ; $30ABCC-$30ABD7 (12 bytes)
+DATA_30ABD8:
+; data, 14 bytes (extent guessed); from read at $30AD3D
+  incbin "!baserom":$182BD8..$182BE6    ; $30ABD8-$30ABE5 (14 bytes)
 
 SMW_LoadLevelPalettes:
   REP.b #$30                            ; $30ABE6  fills $0703 palette RAM from $192D/$192E/$192F/$1930 palette numbers
@@ -3806,7 +3817,66 @@ CODE_30ACFC:
   DEC.b $08                             ; $30AD12
   BPL SMW_CopyColorsToPalette           ; $30AD14
   RTS                                   ; $30AD16
-  incbin "!baserom":$182D17..$182D9F    ; $30AD17-$30AD9E (136 bytes)
+DATA_30AD17:
+; data, 7 bytes (extent guessed); from read at $30AD35
+  incbin "!baserom":$182D17..$182D1E    ; $30AD17-$30AD1D (7 bytes)
+
+SMW_LoadOverworldPalettes:
+  REP.b #$30                            ; $30AD1E  palette set by $1931/$1EEA (overworld loaders)
+  LDY.w #$B3C8                          ; $30AD20
+  LDA.w $1EEA                           ; $30AD23
+  BPL CODE_30AD2B                       ; $30AD26
+  LDY.w #$B722                          ; $30AD28
+CODE_30AD2B:
+  STY.b $00                             ; $30AD2B
+  LDA.w $1931                           ; $30AD2D
+  AND.w #$000F                          ; $30AD30
+  DEC                                   ; $30AD33
+  TAY                                   ; $30AD34
+  LDA.w DATA_30AD17,y                   ; $30AD35
+  AND.w #$00FF                          ; $30AD38
+  ASL                                   ; $30AD3B
+  TAY                                   ; $30AD3C
+  LDA.w DATA_30ABD8,y                   ; $30AD3D
+  CLC                                   ; $30AD40
+  ADC.b $00                             ; $30AD41
+  STA.b $00                             ; $30AD43
+  LDA.w #$0082                          ; $30AD45
+  STA.b $04                             ; $30AD48
+  LDA.w #$0006                          ; $30AD4A
+  STA.b $06                             ; $30AD4D
+  LDA.w #$0003                          ; $30AD4F
+  STA.b $08                             ; $30AD52
+  JSR SMW_CopyColorsToPalette           ; $30AD54
+  LDA.w #$B518                          ; $30AD57
+  STA.b $00                             ; $30AD5A
+  LDA.w #$0052                          ; $30AD5C
+  STA.b $04                             ; $30AD5F
+  LDA.w #$0006                          ; $30AD61
+  STA.b $06                             ; $30AD64
+  LDA.w #$0005                          ; $30AD66
+  STA.b $08                             ; $30AD69
+  JSR SMW_CopyColorsToPalette           ; $30AD6B
+  LDA.w #$B56C                          ; $30AD6E
+  STA.b $00                             ; $30AD71
+  LDA.w #$0102                          ; $30AD73
+  STA.b $04                             ; $30AD76
+  LDA.w #$0006                          ; $30AD78
+  STA.b $06                             ; $30AD7B
+  LDA.w #$0007                          ; $30AD7D
+  STA.b $08                             ; $30AD80
+  JSR SMW_CopyColorsToPalette           ; $30AD82
+  LDA.w #$B5DC                          ; $30AD85
+  STA.b $00                             ; $30AD88
+  LDA.w #$0010                          ; $30AD8A
+  STA.b $04                             ; $30AD8D
+  LDA.w #$0007                          ; $30AD8F
+  STA.b $06                             ; $30AD92
+  LDA.w #$0001                          ; $30AD94
+  STA.b $08                             ; $30AD97
+  JSR SMW_CopyColorsToPalette           ; $30AD99
+  SEP.b #$30                            ; $30AD9C
+  RTS                                   ; $30AD9E
 
 SMW_LoadTitlePalettes:
   REP.b #$30                            ; $30AD9F  game mode $04
@@ -4515,7 +4585,511 @@ SMW_RunMap16ChangeType:
   PHK                                   ; $30BFA5
   db $62,$03,$00  ; PER                 ; $30BFA6
   JML SMW_JumpEngine                    ; $30BFA9
-  incbin "!baserom":$183FAD..$18446E    ; $30BFAD-$30C46D (1217 bytes)
+DATA_30BFAD:
+  dw SMW_Map16Change_00                 ; $30BFAD
+  dw SMW_Map16Change_01                 ; $30BFAF
+  dw SMW_Map16Change_01                 ; $30BFB1
+  dw SMW_Map16Change_01                 ; $30BFB3
+  dw SMW_Map16Change_01                 ; $30BFB5
+  dw SMW_Map16Change_01                 ; $30BFB7
+  dw SMW_Map16Change_01                 ; $30BFB9
+  dw SMW_Map16Change_01                 ; $30BFBB
+  dw SMW_Map16Change_08                 ; $30BFBD
+  dw SMW_Map16Change_08                 ; $30BFBF
+  dw SMW_Map16Change_08                 ; $30BFC1
+  dw SMW_Map16Change_08                 ; $30BFC3
+  dw SMW_Map16Change_08                 ; $30BFC5
+  dw SMW_Map16Change_08                 ; $30BFC7
+  dw SMW_Map16Change_08                 ; $30BFC9
+  dw SMW_Map16Change_08                 ; $30BFCB
+  dw SMW_Map16Change_08                 ; $30BFCD
+  dw SMW_Map16Change_08                 ; $30BFCF
+  dw SMW_Map16Change_08                 ; $30BFD1
+  dw SMW_Map16Change_08                 ; $30BFD3
+  dw SMW_Map16Change_08                 ; $30BFD5
+  dw SMW_Map16Change_15                 ; $30BFD7
+  dw SMW_Map16Change_15                 ; $30BFD9
+  dw SMW_Map16Change_17                 ; $30BFDB
+  dw SMW_Map16Change_18                 ; $30BFDD
+  dw SMW_Map16Change_18                 ; $30BFDF
+  dw SMW_Map16Change_1A                 ; $30BFE1
+DATA_30BFE3:
+; data, 6 bytes (extent guessed); from read at $30C026
+  incbin "!baserom":$183FE3..$183FE9    ; $30BFE3-$30BFE8 (6 bytes)
+DATA_30BFE9:
+; data, 8 bytes (extent guessed); from read at $30C03F
+  incbin "!baserom":$183FE9..$183FF1    ; $30BFE9-$30BFF0 (8 bytes)
+
+CODE_30BFF1:
+  REP.b #$30                            ; $30BFF1  executed in the emulator, not reached by the static trace
+  LDA.b $9A                             ; $30BFF3
+  AND.w #$FF00                          ; $30BFF5
+  LSR                                   ; $30BFF8
+  LSR                                   ; $30BFF9
+  LSR                                   ; $30BFFA
+  LSR                                   ; $30BFFB
+  LSR                                   ; $30BFFC
+  LSR                                   ; $30BFFD
+  STA.b $04                             ; $30BFFE
+  LDA.b $9A                             ; $30C000
+  AND.w #$0080                          ; $30C002
+  LSR                                   ; $30C005
+  LSR                                   ; $30C006
+  LSR                                   ; $30C007
+  LSR                                   ; $30C008
+  LSR                                   ; $30C009
+  LSR                                   ; $30C00A
+  LSR                                   ; $30C00B
+  ORA.b $04                             ; $30C00C
+  STA.b $04                             ; $30C00E
+  LDA.b $98                             ; $30C010
+  AND.w #$0100                          ; $30C012
+  BEQ CODE_30C01E                       ; $30C015
+  LDA.b $04                             ; $30C017
+  ORA.w #$0002                          ; $30C019
+  STA.b $04                             ; $30C01C
+CODE_30C01E:
+  LDA.w $13BE                           ; $30C01E
+  AND.w #$000F                          ; $30C021
+  ASL                                   ; $30C024
+  TAX                                   ; $30C025
+  LDA.l DATA_30BFE3,x                   ; $30C026
+  CLC                                   ; $30C02A
+  ADC.b $04                             ; $30C02B
+  STA.b $04                             ; $30C02D
+  TAY                                   ; $30C02F
+  LDA.b $9A                             ; $30C030
+  AND.w #$0070                          ; $30C032
+  LSR                                   ; $30C035
+  LSR                                   ; $30C036
+  LSR                                   ; $30C037
+  LSR                                   ; $30C038
+  TAX                                   ; $30C039
+  SEP.b #$20                            ; $30C03A
+  LDA.w $19F8,y                         ; $30C03C
+  ORA.l DATA_30BFE9,x                   ; $30C03F
+  STA.w $19F8,y                         ; $30C043
+  RTS                                   ; $30C046
+  incbin "!baserom":$184047..$18404F    ; $30C047-$30C04E (8 bytes)
+DATA_30C04F:
+; data, 9 bytes (extent guessed); from read at $30C07E
+  incbin "!baserom":$18404F..$184058    ; $30C04F-$30C057 (9 bytes)
+
+SMW_Map16Change_00:
+  JSR CODE_30BFF1                       ; $30C058  executed in the emulator, not reached by the static trace
+SMW_Map16Change_01:
+  REP.b #$30                            ; $30C05B
+  LDA.b $98                             ; $30C05D
+  AND.w #$01F0                          ; $30C05F
+  STA.b $04                             ; $30C062
+  LDA.b $9A                             ; $30C064
+  LSR                                   ; $30C066
+  LSR                                   ; $30C067
+  LSR                                   ; $30C068
+  LSR                                   ; $30C069
+  AND.w #$000F                          ; $30C06A
+  ORA.b $04                             ; $30C06D
+  TAY                                   ; $30C06F
+  LDA.b $9C                             ; $30C070
+  AND.w #$00FF                          ; $30C072
+  TAX                                   ; $30C075
+  SEP.b #$20                            ; $30C076
+  LDA.b [$6E],y                         ; $30C078
+  AND.b #$FE                            ; $30C07A
+  STA.b [$6E],y                         ; $30C07C
+  LDA.l DATA_30C04F,x                   ; $30C07E
+  STA.b [$6B],y                         ; $30C082
+  REP.b #$20                            ; $30C084
+  AND.w #$00FF                          ; $30C086
+  ASL                                   ; $30C089
+  TAY                                   ; $30C08A
+  JMP CODE_30C0DF                       ; $30C08B
+  incbin "!baserom":$18408E..$184096    ; $30C08E-$30C095 (8 bytes)
+DATA_30C096:
+; data, 15 bytes (extent guessed); from read at $30C0CF
+  incbin "!baserom":$184096..$1840A5    ; $30C096-$30C0A4 (15 bytes)
+
+SMW_Map16Change_15:
+  JSR CODE_30BFF1                       ; $30C0A5  executed in the emulator, not reached by the static trace
+SMW_Map16Change_08:
+  REP.b #$30                            ; $30C0A8
+  LDA.b $98                             ; $30C0AA
+  AND.w #$01F0                          ; $30C0AC
+  STA.b $04                             ; $30C0AF
+  LDA.b $9A                             ; $30C0B1
+  LSR                                   ; $30C0B3
+  LSR                                   ; $30C0B4
+  LSR                                   ; $30C0B5
+  LSR                                   ; $30C0B6
+  AND.w #$000F                          ; $30C0B7
+  ORA.b $04                             ; $30C0BA
+  TAY                                   ; $30C0BC
+  LDA.b $9C                             ; $30C0BD
+  SEC                                   ; $30C0BF
+  SBC.w #$0009                          ; $30C0C0
+  AND.w #$00FF                          ; $30C0C3
+  TAX                                   ; $30C0C6
+  SEP.b #$20                            ; $30C0C7
+  LDA.b [$6E],y                         ; $30C0C9
+  ORA.b #$01                            ; $30C0CB
+  STA.b [$6E],y                         ; $30C0CD
+  LDA.l DATA_30C096,x                   ; $30C0CF
+  STA.b [$6B],y                         ; $30C0D3
+  REP.b #$20                            ; $30C0D5
+  AND.w #$00FF                          ; $30C0D7
+  ORA.w #$0100                          ; $30C0DA
+  ASL                                   ; $30C0DD
+  TAY                                   ; $30C0DE
+
+CODE_30C0DF:
+  LDA.b $5B                             ; $30C0DF
+  STA.b $00                             ; $30C0E1
+  LDA.w $1933                           ; $30C0E3
+  BEQ CODE_30C0EA                       ; $30C0E6
+  LSR.b $00                             ; $30C0E8
+CODE_30C0EA:
+  LDA.b $00                             ; $30C0EA
+  AND.w #$0001                          ; $30C0EC
+  BNE CODE_30C10B                       ; $30C0EF
+  LDA.b $08                             ; $30C0F1
+  AND.w #$FFF0                          ; $30C0F3
+  BMI CODE_30C0FE                       ; $30C0F6
+  CMP.b $0C                             ; $30C0F8
+  BEQ CODE_30C122                       ; $30C0FA
+  BCS CODE_30C108                       ; $30C0FC
+CODE_30C0FE:
+  CLC                                   ; $30C0FE
+  ADC.w #$0200                          ; $30C0FF
+  CMP.b $0C                             ; $30C102
+  BEQ CODE_30C108                       ; $30C104
+  BCS CODE_30C122                       ; $30C106
+CODE_30C108:
+  JMP CODE_30C18F                       ; $30C108
+CODE_30C10B:
+  LDA.b $0A                             ; $30C10B
+  AND.w #$FFF0                          ; $30C10D
+  BMI CODE_30C118                       ; $30C110
+  CMP.b $0E                             ; $30C112
+  BEQ CODE_30C122                       ; $30C114
+  BCS CODE_30C18F                       ; $30C116
+CODE_30C118:
+  CLC                                   ; $30C118
+  ADC.w #$0200                          ; $30C119
+  CMP.b $0E                             ; $30C11C
+  BEQ CODE_30C18F                       ; $30C11E
+  BCC CODE_30C18F                       ; $30C120
+
+CODE_30C122:
+  LDA.l $7F837B                         ; $30C122  executed in the emulator, not reached by the static trace
+  TAX                                   ; $30C126
+  SEP.b #$20                            ; $30C127
+  LDA.b $06                             ; $30C129
+  STA.l $7F837D,x                       ; $30C12B
+  STA.l $7F8385,x                       ; $30C12F
+  LDA.b $07                             ; $30C133
+  STA.l $7F837E,x                       ; $30C135
+  CLC                                   ; $30C139
+  ADC.b #$20                            ; $30C13A
+  STA.l $7F8386,x                       ; $30C13C
+  LDA.b #$00                            ; $30C140
+  STA.l $7F837F,x                       ; $30C142
+  STA.l $7F8387,x                       ; $30C146
+  LDA.b #$03                            ; $30C14A
+  STA.l $7F8380,x                       ; $30C14C
+  STA.l $7F8388,x                       ; $30C150
+  LDA.b #$FF                            ; $30C154
+  STA.l $7F838D,x                       ; $30C156
+  LDA.b #$2C                            ; $30C15A
+  STA.b $06                             ; $30C15C
+  REP.b #$20                            ; $30C15E
+  LDA.w $0FBE,y                         ; $30C160
+  STA.b $04                             ; $30C163
+  LDY.w #$0000                          ; $30C165
+  LDA.b [$04],y                         ; $30C168
+  STA.l $7F8381,x                       ; $30C16A
+  INY                                   ; $30C16E
+  INY                                   ; $30C16F
+  LDA.b [$04],y                         ; $30C170
+  STA.l $7F8389,x                       ; $30C172
+  INY                                   ; $30C176
+  INY                                   ; $30C177
+  LDA.b [$04],y                         ; $30C178
+  STA.l $7F8383,x                       ; $30C17A
+  INY                                   ; $30C17E
+  INY                                   ; $30C17F
+  LDA.b [$04],y                         ; $30C180
+  STA.l $7F838B,x                       ; $30C182
+  TXA                                   ; $30C186
+  CLC                                   ; $30C187
+  ADC.w #$0010                          ; $30C188
+  STA.l $7F837B                         ; $30C18B
+
+CODE_30C18F:
+  RTS                                   ; $30C18F
+
+SMW_Map16Change_17:
+  JSR CODE_30BFF1                       ; $30C190  executed in the emulator, not reached by the static trace
+  REP.b #$30                            ; $30C193
+  LDA.b $98                             ; $30C195
+  AND.w #$01F0                          ; $30C197
+  STA.b $04                             ; $30C19A
+  LDA.b $9A                             ; $30C19C
+  LSR                                   ; $30C19E
+  LSR                                   ; $30C19F
+  LSR                                   ; $30C1A0
+  LSR                                   ; $30C1A1
+  AND.w #$000F                          ; $30C1A2
+  ORA.b $04                             ; $30C1A5
+  TAY                                   ; $30C1A7
+  SEP.b #$20                            ; $30C1A8
+  LDA.b #$25                            ; $30C1AA
+  STA.b [$6B],y                         ; $30C1AC
+  REP.b #$20                            ; $30C1AE
+  TYA                                   ; $30C1B0
+  CLC                                   ; $30C1B1
+  ADC.w #$0010                          ; $30C1B2
+  TAY                                   ; $30C1B5
+  SEP.b #$20                            ; $30C1B6
+  LDA.b #$25                            ; $30C1B8
+  STA.b [$6B],y                         ; $30C1BA
+  REP.b #$20                            ; $30C1BC
+  AND.w #$00FF                          ; $30C1BE
+  ASL                                   ; $30C1C1
+  TAY                                   ; $30C1C2
+  LDA.b $5B                             ; $30C1C3
+  STA.b $00                             ; $30C1C5
+  LDA.w $1933                           ; $30C1C7
+  BEQ CODE_30C1CE                       ; $30C1CA
+  LSR.b $00                             ; $30C1CC
+CODE_30C1CE:
+  LDA.b $00                             ; $30C1CE
+  AND.w #$0001                          ; $30C1D0
+  BNE CODE_30C1EF                       ; $30C1D3
+  LDA.b $08                             ; $30C1D5
+  AND.w #$FFF0                          ; $30C1D7
+  BMI CODE_30C1E2                       ; $30C1DA
+  CMP.b $0C                             ; $30C1DC
+  BEQ CODE_30C206                       ; $30C1DE
+  BCS CODE_30C18F                       ; $30C1E0
+CODE_30C1E2:
+  CLC                                   ; $30C1E2
+  ADC.w #$0200                          ; $30C1E3
+  CMP.b $0C                             ; $30C1E6
+  BCC CODE_30C18F                       ; $30C1E8
+  BEQ CODE_30C18F                       ; $30C1EA
+  JMP CODE_30C206                       ; $30C1EC
+CODE_30C1EF:
+  LDA.b $0A                             ; $30C1EF
+  AND.w #$FFF0                          ; $30C1F1
+  BMI CODE_30C1FC                       ; $30C1F4
+  CMP.b $0E                             ; $30C1F6
+  BEQ CODE_30C206                       ; $30C1F8
+  BCS CODE_30C18F                       ; $30C1FA
+CODE_30C1FC:
+  CLC                                   ; $30C1FC
+  ADC.w #$0200                          ; $30C1FD
+  CMP.b $0E                             ; $30C200
+  BEQ CODE_30C18F                       ; $30C202
+  BCC CODE_30C18F                       ; $30C204
+
+CODE_30C206:
+  LDA.l $7F837B                         ; $30C206  executed in the emulator, not reached by the static trace
+  TAX                                   ; $30C20A
+  SEP.b #$20                            ; $30C20B
+  LDA.b $06                             ; $30C20D
+  STA.l $7F837D,x                       ; $30C20F
+  STA.l $7F8389,x                       ; $30C213
+  LDA.b $07                             ; $30C217
+  STA.l $7F837E,x                       ; $30C219
+  INC                                   ; $30C21D
+  STA.l $7F838A,x                       ; $30C21E
+  LDA.b #$80                            ; $30C222
+  STA.l $7F837F,x                       ; $30C224
+  STA.l $7F838B,x                       ; $30C228
+  LDA.b #$07                            ; $30C22C
+  STA.l $7F8380,x                       ; $30C22E
+  STA.l $7F838C,x                       ; $30C232
+  LDA.b #$FF                            ; $30C236
+  STA.l $7F8395,x                       ; $30C238
+  LDA.b #$2C                            ; $30C23C
+  STA.b $06                             ; $30C23E
+  REP.b #$20                            ; $30C240
+  LDA.w $0FBE,y                         ; $30C242
+  STA.b $04                             ; $30C245
+  LDY.w #$0000                          ; $30C247
+  LDA.b [$04],y                         ; $30C24A
+  STA.l $7F8381,x                       ; $30C24C
+  STA.l $7F8385,x                       ; $30C250
+  INY                                   ; $30C254
+  INY                                   ; $30C255
+  LDA.b [$04],y                         ; $30C256
+  STA.l $7F838D,x                       ; $30C258
+  STA.l $7F8391,x                       ; $30C25C
+  INY                                   ; $30C260
+  INY                                   ; $30C261
+  LDA.b [$04],y                         ; $30C262
+  STA.l $7F8383,x                       ; $30C264
+  STA.l $7F8387,x                       ; $30C268
+  INY                                   ; $30C26C
+  INY                                   ; $30C26D
+  LDA.b [$04],y                         ; $30C26E
+  STA.l $7F838F,x                       ; $30C270
+  STA.l $7F8393,x                       ; $30C274
+  TXA                                   ; $30C278
+  CLC                                   ; $30C279
+  ADC.w #$0018                          ; $30C27A
+  STA.l $7F837B                         ; $30C27D
+  RTS                                   ; $30C281
+  incbin "!baserom":$184282..$184312    ; $30C282-$30C311 (144 bytes)
+DATA_30C312:
+; data, 2 bytes (extent guessed); from read at $30C33B
+  incbin "!baserom":$184312..$184314    ; $30C312-$30C313 (2 bytes)
+DATA_30C314:
+; data, 4 bytes (extent guessed); from read at $30C333
+  incbin "!baserom":$184314..$184318    ; $30C314-$30C317 (4 bytes)
+SMW_Map16Change_18:
+  INC.b $07                             ; $30C318
+  LDA.b $07                             ; $30C31A
+  CLC                                   ; $30C31C
+  ADC.b #$20                            ; $30C31D
+  STA.b $07                             ; $30C31F
+  LDA.b $06                             ; $30C321
+  ADC.b #$00                            ; $30C323
+  STA.b $06                             ; $30C325
+  LDA.b $9C                             ; $30C327
+  SEC                                   ; $30C329
+  SBC.b #$19                            ; $30C32A
+  STA.b $00                             ; $30C32C
+  ASL                                   ; $30C32E
+  CLC                                   ; $30C32F
+  ADC.b $00                             ; $30C330
+  TAX                                   ; $30C332
+  LDA.l DATA_30C314,x                   ; $30C333
+  STA.b $04                             ; $30C337
+  REP.b #$30                            ; $30C339
+  LDA.l DATA_30C312,x                   ; $30C33B
+  STA.b $02                             ; $30C33F
+  LDA.l $7F837B                         ; $30C341
+  TAX                                   ; $30C345
+  LDY.w #$0005                          ; $30C346
+CODE_30C349:
+  SEP.b #$20                            ; $30C349
+  LDA.b $06                             ; $30C34B
+  STA.l $7F837D,x                       ; $30C34D
+  LDA.b $07                             ; $30C351
+  STA.l $7F837E,x                       ; $30C353
+  LDA.b #$00                            ; $30C357
+  STA.l $7F837F,x                       ; $30C359
+  LDA.b #$0B                            ; $30C35D
+  STA.l $7F8380,x                       ; $30C35F
+  LDA.b $07                             ; $30C363
+  CLC                                   ; $30C365
+  ADC.b #$20                            ; $30C366
+  STA.b $07                             ; $30C368
+  LDA.b $06                             ; $30C36A
+  ADC.b #$00                            ; $30C36C
+  STA.b $06                             ; $30C36E
+  REP.b #$20                            ; $30C370
+  TXA                                   ; $30C372
+  CLC                                   ; $30C373
+  ADC.w #$0010                          ; $30C374
+  TAX                                   ; $30C377
+  DEY                                   ; $30C378
+  BPL CODE_30C349                       ; $30C379
+  LDA.l $7F837B                         ; $30C37B
+  TAX                                   ; $30C37F
+  LDY.w #$0000                          ; $30C380
+CODE_30C383:
+  LDA.w #$0005                          ; $30C383
+  STA.b $00                             ; $30C386
+CODE_30C388:
+  LDA.b [$02],y                         ; $30C388
+  STA.l $7F8381,x                       ; $30C38A
+  INY                                   ; $30C38E
+  INY                                   ; $30C38F
+  INX                                   ; $30C390
+  INX                                   ; $30C391
+  DEC.b $00                             ; $30C392
+  BPL CODE_30C388                       ; $30C394
+  TXA                                   ; $30C396
+  CLC                                   ; $30C397
+  ADC.w #$0004                          ; $30C398
+  TAX                                   ; $30C39B
+  CPY.w #$0048                          ; $30C39C
+  BNE CODE_30C383                       ; $30C39F
+  LDA.w #$00FF                          ; $30C3A1
+  STA.l $7F837D,x                       ; $30C3A4
+  LDA.l $7F837B                         ; $30C3A8
+  CLC                                   ; $30C3AC
+  ADC.w #$0060                          ; $30C3AD
+  STA.l $7F837B                         ; $30C3B0
+  RTS                                   ; $30C3B4
+SMW_Map16Change_1A:
+  REP.b #$30                            ; $30C3B5
+  LDA.b $98                             ; $30C3B7
+  AND.w #$01F0                          ; $30C3B9
+  STA.b $04                             ; $30C3BC
+  LDA.b $9A                             ; $30C3BE
+  LSR                                   ; $30C3C0
+  LSR                                   ; $30C3C1
+  LSR                                   ; $30C3C2
+  LSR                                   ; $30C3C3
+  AND.w #$000F                          ; $30C3C4
+  ORA.b $04                             ; $30C3C7
+  TAY                                   ; $30C3C9
+  LDA.l $7F837B                         ; $30C3CA
+  TAX                                   ; $30C3CE
+  SEP.b #$20                            ; $30C3CF
+  LDA.b #$25                            ; $30C3D1
+  STA.b [$6B],y                         ; $30C3D3
+  INY                                   ; $30C3D5
+  LDA.b #$25                            ; $30C3D6
+  STA.b [$6B],y                         ; $30C3D8
+  REP.b #$20                            ; $30C3DA
+  TYA                                   ; $30C3DC
+  CLC                                   ; $30C3DD
+  ADC.w #$0010                          ; $30C3DE
+  TAY                                   ; $30C3E1
+  SEP.b #$20                            ; $30C3E2
+  LDA.b #$25                            ; $30C3E4
+  STA.b [$6B],y                         ; $30C3E6
+  DEY                                   ; $30C3E8
+  LDA.b #$25                            ; $30C3E9
+  STA.b [$6B],y                         ; $30C3EB
+  LDY.w #$0003                          ; $30C3ED
+CODE_30C3F0:
+  LDA.b $06                             ; $30C3F0
+  STA.l $7F837D,x                       ; $30C3F2
+  LDA.b $07                             ; $30C3F6
+  STA.l $7F837E,x                       ; $30C3F8
+  LDA.b #$40                            ; $30C3FC
+  STA.l $7F837F,x                       ; $30C3FE
+  LDA.b #$06                            ; $30C402
+  STA.l $7F8380,x                       ; $30C404
+  REP.b #$20                            ; $30C408
+  LDA.w #$18F8                          ; $30C40A
+  STA.l $7F8381,x                       ; $30C40D
+  TXA                                   ; $30C411
+  CLC                                   ; $30C412
+  ADC.w #$0006                          ; $30C413
+  TAX                                   ; $30C416
+  SEP.b #$20                            ; $30C417
+  LDA.b $07                             ; $30C419
+  CLC                                   ; $30C41B
+  ADC.b #$20                            ; $30C41C
+  STA.b $07                             ; $30C41E
+  LDA.b $06                             ; $30C420
+  ADC.b #$00                            ; $30C422
+  STA.b $06                             ; $30C424
+  DEY                                   ; $30C426
+  BPL CODE_30C3F0                       ; $30C427
+  LDA.b #$FF                            ; $30C429
+  STA.l $7F837D,x                       ; $30C42B
+  REP.b #$20                            ; $30C42F
+  TXA                                   ; $30C431
+  STA.l $7F837B                         ; $30C432
+  RTS                                   ; $30C436
+  incbin "!baserom":$184437..$18446E    ; $30C437-$30C46D (55 bytes)
 
 SMW_ProcessPlayer:
   STZ.b $78                             ; $30C46E  circle-window transition ($1433/$1434) then SMW_RunPlayerState

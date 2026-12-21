@@ -390,7 +390,7 @@ SMB3_ObjTouchPtrs:
   dl SMB3_ObjTouch_0A                   ; $288456
   dl SMB3_OneUpMushroomTouch            ; $288459
   dl SMB3_PowerUpTouch                  ; $28845C
-  dl SMB3_ObjTouch_0D                   ; $28845F
+  dl SMB3_SuperMushroomTouch            ; $28845F
   dl SMB3_WorldBossTouch                ; $288462
   dl SMB3_ObjInit_00                    ; $288465
   dl SMB3_ObjInit_00                    ; $288468
@@ -1638,8 +1638,8 @@ CODE_288E8F:
   SEP.b #$10                            ; $288E8F
   LDX.b $9B                             ; $288E91
   RTS                                   ; $288E93
-SMB3_ObjTouch_0D:
-  LDA.b #$01                            ; $288E94
+SMB3_SuperMushroomTouch:
+  LDA.b #$01                            ; $288E94  sound $0A, grow when small ($0578 = 2), score
   STA.b $00                             ; $288E96
 
 CODE_288E98:

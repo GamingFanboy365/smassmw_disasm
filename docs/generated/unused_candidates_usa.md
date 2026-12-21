@@ -90,6 +90,8 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$339624` | `$339627` | 3 | no | RTS | 0 |
 | `$35C1AE` | `$35C282` | 94 | yes | JMP | 0 |
 | `$03FF07` | `$03FF3A` | 26 | yes | RTS | 1 |
+| `$058818` | `$05882B` | 10 | no | BRA | 1 |
+| `$0F888D` | `$0F88A0` | 10 | no | BRA | 6 |
 | `$13DCAD` | `$13DCC1` | 10 | yes | BRL | 1 |
 | `$238001` | `$238035` | 24 | yes | RTL | 1 |
 | `$23808C` | `$2380AA` | 13 | yes | RTL | 1 |

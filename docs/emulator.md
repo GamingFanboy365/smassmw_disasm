@@ -92,3 +92,15 @@ stops at the first hit and prints the registers. `-h` lists everything.
   fetch their operands through the read path and are then also flagged `READ`.
 * No audio output. Save states from this build are ordinary snes9x states, but the watch,
   log and coverage settings are not part of them.
+
+## Checking the static trace against execution
+
+`tools/emu_coverage.py <region> [frames]` runs the game (by default 40,000 frames of
+the attract demos, no input), records which ROM bytes execute, and prints `code`
+lines for executed code that `build/<region>/trace.pkl` does not cover, with the
+register widths the CPU used. Those lines live in `config/<region>/61_emu_coverage.cfg`;
+append new output there, regenerate, and repeat until it prints nothing. It also
+flags immediate operands the trace decoded at a different width from the one the
+CPU used. After this round, every byte the attract demos execute is traced in both
+regions, and the roughly 3,900 executed immediate operands per region all have the
+width the CPU used.

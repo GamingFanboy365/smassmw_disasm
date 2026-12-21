@@ -294,20 +294,20 @@ SMW_RunStandardObject:
   JSL SMW_JumpEngineLong                ; $2CA41A
 DATA_2CA41E:
   dl SMW_RunObjTS0                      ; $2CA41E
-  dl CODE_2CC190                        ; $2CA421
-  dl CODE_2CCD90                        ; $2CA424
-  dl CODE_2CD990                        ; $2CA427
-  dl CODE_2CE890                        ; $2CA42A
-  dl CODE_2CE890                        ; $2CA42D
-  dl CODE_2CCD90                        ; $2CA430
+  dl SMW_RunObjTS1                      ; $2CA421
+  dl SMW_RunObjTS2                      ; $2CA424
+  dl SMW_RunObjTS3                      ; $2CA427
+  dl SMW_RunObjTS4                      ; $2CA42A
+  dl SMW_RunObjTS4                      ; $2CA42D
+  dl SMW_RunObjTS2                      ; $2CA430
   dl SMW_RunObjTS0                      ; $2CA433
-  dl CODE_2CCD90                        ; $2CA436
-  dl CODE_2CD990                        ; $2CA439
-  dl CODE_2CD990                        ; $2CA43C
-  dl CODE_2CD990                        ; $2CA43F
+  dl SMW_RunObjTS2                      ; $2CA436
+  dl SMW_RunObjTS3                      ; $2CA439
+  dl SMW_RunObjTS3                      ; $2CA43C
+  dl SMW_RunObjTS3                      ; $2CA43F
   dl SMW_RunObjTS0                      ; $2CA442
-  dl CODE_2CE890                        ; $2CA445
-  dl CODE_2CD990                        ; $2CA448
+  dl SMW_RunObjTS4                      ; $2CA445
+  dl SMW_RunObjTS3                      ; $2CA448
 SMW_RunObjTS0:
   SEP.b #$30                            ; $2CA44B  $5A-1 -> table $2CA455
   LDX.b $5A                             ; $2CA44D
@@ -3443,8 +3443,8 @@ SMW_Obj_31:
   LDX.b #$0E                            ; $2CBB63
   JMP SMW_ObjFillRectangle              ; $2CBB65
   incbin "!baserom":$163B68..$164190    ; $2CBB68-$2CC18F (1576 bytes)
-CODE_2CC190:
-  SEP.b #$30                            ; $2CC190
+SMW_RunObjTS1:
+  SEP.b #$30                            ; $2CC190  table $2CC19A
   LDX.b $5A                             ; $2CC192
   DEX                                   ; $2CC194
   TXA                                   ; $2CC195
@@ -3501,18 +3501,18 @@ DATA_2CC19A:
   dl SMW_ObjFillTopAndBody              ; $2CC22A
   dl SMW_ObjFillTopAndBody              ; $2CC22D
   dl SMW_ObjFillTopAndBody              ; $2CC230
-  dl CODE_2CC5DE                        ; $2CC233
-  dl CODE_2CC590                        ; $2CC236
-  dl CODE_2CC4F5                        ; $2CC239
-  dl CODE_2CCF12                        ; $2CC23C
-  dl CODE_2CCF33                        ; $2CC23F
+  dl SMW_ObjTS1_34                      ; $2CC233
+  dl SMW_ObjTS1_35                      ; $2CC236
+  dl SMW_ObjTS1_36                      ; $2CC239
+  dl SMW_ObjTS1_37                      ; $2CC23C
+  dl SMW_ObjTS1_38                      ; $2CC23F
   dl SMW_Obj_32                         ; $2CC242
   dl SMW_Obj_38                         ; $2CC245
-  dl CODE_2CC4C9                        ; $2CC248
-  dl CODE_2CC478                        ; $2CC24B
-  dl CODE_2CC341                        ; $2CC24E
-  dl CODE_2CC42E                        ; $2CC251
-  dl CODE_2CC44F                        ; $2CC254
+  dl SMW_ObjTS1_3B                      ; $2CC248
+  dl SMW_ObjTS1_3C                      ; $2CC24B
+  dl SMW_ObjTS1_3D                      ; $2CC24E
+  dl SMW_ObjTS1_3E                      ; $2CC251
+  dl SMW_ObjTS1_3F                      ; $2CC254
 DATA_2CC257:
 ; data, 2 bytes (extent guessed); from read at $2CC264
   incbin "!baserom":$164257..$164259    ; $2CC257-$2CC258 (2 bytes)
@@ -3576,7 +3576,7 @@ CODE_2CC32A:
   CPX.b #$06                            ; $2CC33C
   BNE CODE_2CC326                       ; $2CC33E
   RTS                                   ; $2CC340
-CODE_2CC341:
+SMW_ObjTS1_3D:
   LDA.b $59                             ; $2CC341
   AND.b #$02                            ; $2CC343
   LSR                                   ; $2CC345
@@ -3713,7 +3713,7 @@ CODE_2CC42B:
 DATA_2CC42C:
 ; data, 2 bytes (extent guessed); from read at $2CC440
   incbin "!baserom":$16442C..$16442E    ; $2CC42C-$2CC42D (2 bytes)
-CODE_2CC42E:
+SMW_ObjTS1_3E:
   LDY.b $57                             ; $2CC42E
   LDA.b $59                             ; $2CC430
   AND.b #$0F                            ; $2CC432
@@ -3734,7 +3734,7 @@ CODE_2CC43D:
 DATA_2CC44C:
 ; data, 3 bytes (extent guessed); from read at $2CC461
   incbin "!baserom":$16444C..$16444F    ; $2CC44C-$2CC44E (3 bytes)
-CODE_2CC44F:
+SMW_ObjTS1_3F:
   LDY.b $57                             ; $2CC44F
   LDA.b $59                             ; $2CC451
   LSR                                   ; $2CC453
@@ -3762,7 +3762,7 @@ DATA_2CC472:
 DATA_2CC475:
 ; data, 3 bytes (extent guessed); from read at $2CC4AF
   incbin "!baserom":$164475..$164478    ; $2CC475-$2CC477 (3 bytes)
-CODE_2CC478:
+SMW_ObjTS1_3C:
   LDY.b $57                             ; $2CC478
   LDA.b $59                             ; $2CC47A
   AND.b #$0F                            ; $2CC47C
@@ -3805,7 +3805,7 @@ CODE_2CC4C5:
   JMP CODE_2CC48D                       ; $2CC4C5
 CODE_2CC4C8:
   RTS                                   ; $2CC4C8
-CODE_2CC4C9:
+SMW_ObjTS1_3B:
   LDY.b $57                             ; $2CC4C9
   LDA.b $59                             ; $2CC4CB
   AND.b #$0F                            ; $2CC4CD
@@ -3828,7 +3828,7 @@ CODE_2CC4E9:
   DEX                                   ; $2CC4F1
   BPL CODE_2CC4E9                       ; $2CC4F2
   RTS                                   ; $2CC4F4
-CODE_2CC4F5:
+SMW_ObjTS1_36:
   LDY.b $57                             ; $2CC4F5
   LDA.b $59                             ; $2CC4F7
   AND.b #$0F                            ; $2CC4F9
@@ -3896,7 +3896,7 @@ CODE_2CC578:
   JSR SMW_ObjStoreTileStepRight         ; $2CC58C
 CODE_2CC58F:
   RTS                                   ; $2CC58F
-CODE_2CC590:
+SMW_ObjTS1_35:
   LDY.b $57                             ; $2CC590
   LDA.b $59                             ; $2CC592
   AND.b #$0F                            ; $2CC594
@@ -3936,7 +3936,7 @@ CODE_2CC5C0:
   DEC.b $01                             ; $2CC5D9
   BPL CODE_2CC5A3                       ; $2CC5DB
   RTS                                   ; $2CC5DD
-CODE_2CC5DE:
+SMW_ObjTS1_34:
   LDY.b $57                             ; $2CC5DE
   LDA.b $59                             ; $2CC5E0
   LSR                                   ; $2CC5E2
@@ -3973,8 +3973,8 @@ CODE_2CC60C:
   STA.b [$6B],y                         ; $2CC623
   RTS                                   ; $2CC625
   incbin "!baserom":$164626..$164D90    ; $2CC626-$2CCD8F (1898 bytes)
-CODE_2CCD90:
-  SEP.b #$30                            ; $2CCD90
+SMW_RunObjTS2:
+  SEP.b #$30                            ; $2CCD90  table $2CCD9A
   LDX.b $5A                             ; $2CCD92
   DEX                                   ; $2CCD94
   TXA                                   ; $2CCD95
@@ -4029,20 +4029,20 @@ DATA_2CCD9A:
   dl SMW_ObjFillTopAndBody              ; $2CCE24
   dl SMW_ObjFillTopAndBody              ; $2CCE27
   dl SMW_ObjFillTopAndBody              ; $2CCE2A
-  dl CODE_2CD24E                        ; $2CCE2D
+  dl SMW_ObjTS2_32                      ; $2CCE2D
   dl SMW_Obj_32                         ; $2CCE30
   dl SMW_Obj_38                         ; $2CCE33
-  dl CODE_2CD1D9                        ; $2CCE36
-  dl CODE_2CCEF2                        ; $2CCE39
-  dl CODE_2CC341                        ; $2CCE3C
-  dl CODE_2CCF12                        ; $2CCE3F
-  dl CODE_2CCF33                        ; $2CCE42
-  dl CODE_2CCF53                        ; $2CCE45
-  dl CODE_2CD070                        ; $2CCE48
-  dl CODE_2CD103                        ; $2CCE4B
-  dl CODE_2CD145                        ; $2CCE4E
-  dl CODE_2CD182                        ; $2CCE51
-  dl CODE_2CD1A5                        ; $2CCE54
+  dl SMW_ObjTS2_35                      ; $2CCE36
+  dl SMW_ObjTS2_36                      ; $2CCE39
+  dl SMW_ObjTS1_3D                      ; $2CCE3C
+  dl SMW_ObjTS1_37                      ; $2CCE3F
+  dl SMW_ObjTS1_38                      ; $2CCE42
+  dl SMW_ObjTS2_3A                      ; $2CCE45
+  dl SMW_ObjTS2_3B                      ; $2CCE48
+  dl SMW_ObjTS2_3C                      ; $2CCE4B
+  dl SMW_ObjTS2_3D                      ; $2CCE4E
+  dl SMW_ObjTS2_3E                      ; $2CCE51
+  dl SMW_ObjTS2_3F                      ; $2CCE54
 DATA_2CCE57:
 ; data, 16 bytes (extent guessed); from read at $2CCE77
   incbin "!baserom":$164E57..$164E67    ; $2CCE57-$2CCE66 (16 bytes)
@@ -4129,7 +4129,7 @@ CODE_2CCEE0:
 DATA_2CCEF0:
 ; data, 2 bytes (extent guessed); from read at $2CCF04
   incbin "!baserom":$164EF0..$164EF2    ; $2CCEF0-$2CCEF1 (2 bytes)
-CODE_2CCEF2:
+SMW_ObjTS2_36:
   LDY.b $57                             ; $2CCEF2
   LDA.b $59                             ; $2CCEF4
   AND.b #$0F                            ; $2CCEF6
@@ -4150,7 +4150,7 @@ CODE_2CCF01:
 DATA_2CCF10:
 ; data, 2 bytes (extent guessed); from read at $2CCF24
   incbin "!baserom":$164F10..$164F12    ; $2CCF10-$2CCF11 (2 bytes)
-CODE_2CCF12:
+SMW_ObjTS1_37:
   LDY.b $57                             ; $2CCF12
   LDA.b $59                             ; $2CCF14
   AND.b #$0F                            ; $2CCF16
@@ -4171,7 +4171,7 @@ CODE_2CCF21:
 DATA_2CCF30:
 ; data, 3 bytes (extent guessed); from read at $2CCF45
   incbin "!baserom":$164F30..$164F33    ; $2CCF30-$2CCF32 (3 bytes)
-CODE_2CCF33:
+SMW_ObjTS1_38:
   LDY.b $57                             ; $2CCF33
   LDA.b $59                             ; $2CCF35
   AND.b #$0F                            ; $2CCF37
@@ -4190,7 +4190,7 @@ CODE_2CCF42:
   DEC.b $00                             ; $2CCF4E
   BPL CODE_2CCF42                       ; $2CCF50
   RTS                                   ; $2CCF52
-CODE_2CCF53:
+SMW_ObjTS2_3A:
   LDA.b $59                             ; $2CCF53
   AND.b #$0F                            ; $2CCF55
   TAX                                   ; $2CCF57
@@ -4368,7 +4368,7 @@ CODE_2CD06A:
   DEX                                   ; $2CD06C
   BPL CODE_2CD047                       ; $2CD06D
   RTS                                   ; $2CD06F
-CODE_2CD070:
+SMW_ObjTS2_3B:
   LDA.b $59                             ; $2CD070
   LSR                                   ; $2CD072
   LSR                                   ; $2CD073
@@ -4463,7 +4463,7 @@ CODE_2CD0FD:
   DEX                                   ; $2CD0FF
   BPL CODE_2CD0CA                       ; $2CD100
   RTS                                   ; $2CD102
-CODE_2CD103:
+SMW_ObjTS2_3C:
   LDY.b $57                             ; $2CD103
   LDA.b $59                             ; $2CD105
   AND.b #$0F                            ; $2CD107
@@ -4500,7 +4500,7 @@ CODE_2CD140:
   TXA                                   ; $2CD140
   JSR SMW_ObjStoreTileStepRight         ; $2CD141
   RTS                                   ; $2CD144
-CODE_2CD145:
+SMW_ObjTS2_3D:
   LDY.b $57                             ; $2CD145
   LDA.b $59                             ; $2CD147
   AND.b #$0F                            ; $2CD149
@@ -4534,7 +4534,7 @@ CODE_2CD167:
   DEC.b $01                             ; $2CD17D
   BPL CODE_2CD158                       ; $2CD17F
   RTS                                   ; $2CD181
-CODE_2CD182:
+SMW_ObjTS2_3E:
   LDY.b $57                             ; $2CD182
   LDA.b $59                             ; $2CD184
   AND.b #$0F                            ; $2CD186
@@ -4554,7 +4554,7 @@ CODE_2CD196:
   LDA.b #$5B                            ; $2CD19F
   JSR SMW_ObjStoreTileStepRight         ; $2CD1A1
   RTS                                   ; $2CD1A4
-CODE_2CD1A5:
+SMW_ObjTS2_3F:
   LDY.b $57                             ; $2CD1A5
   LDA.b $59                             ; $2CD1A7
   LSR                                   ; $2CD1A9
@@ -4587,7 +4587,7 @@ DATA_2CD1CF:
 DATA_2CD1D3:
 ; data, 6 bytes (extent guessed); from read at $2CD229
   incbin "!baserom":$1651D3..$1651D9    ; $2CD1D3-$2CD1D8 (6 bytes)
-CODE_2CD1D9:
+SMW_ObjTS2_35:
   LDY.b $57                             ; $2CD1D9
   LDA.b $59                             ; $2CD1DB
   AND.b #$0F                            ; $2CD1DD
@@ -4645,7 +4645,7 @@ CODE_2CD24B:
 DATA_2CD24C:
 ; data, 2 bytes (extent guessed); from read at $2CD267
   incbin "!baserom":$16524C..$16524E    ; $2CD24C-$2CD24D (2 bytes)
-CODE_2CD24E:
+SMW_ObjTS2_32:
   LDY.b $57                             ; $2CD24E
   LDA.b $59                             ; $2CD250
   AND.b #$0F                            ; $2CD252
@@ -4672,8 +4672,8 @@ CODE_2CD267:
   BNE CODE_2CD25D                       ; $2CD27F
   RTS                                   ; $2CD281
   incbin "!baserom":$165282..$165990    ; $2CD282-$2CD98F (1806 bytes)
-CODE_2CD990:
-  SEP.b #$30                            ; $2CD990
+SMW_RunObjTS3:
+  SEP.b #$30                            ; $2CD990  table $2CD99A
   LDX.b $5A                             ; $2CD992
   DEX                                   ; $2CD994
   TXA                                   ; $2CD995
@@ -4732,16 +4732,16 @@ DATA_2CD99A:
   dl SMW_ObjFillTopAndBody              ; $2CDA30
   dl SMW_Obj_32                         ; $2CDA33
   dl SMW_Obj_38                         ; $2CDA36
-  dl CODE_2CE135                        ; $2CDA39
-  dl CODE_2CDF3A                        ; $2CDA3C
-  dl CODE_2CDAC8                        ; $2CDA3F
-  dl CODE_2CDAF2                        ; $2CDA42
-  dl CODE_2CDCA9                        ; $2CDA45
-  dl CODE_2CDCA9                        ; $2CDA48
-  dl CODE_2CDD87                        ; $2CDA4B
-  dl CODE_2CDCEA                        ; $2CDA4E
-  dl CODE_2CDD2E                        ; $2CDA51
-  dl CODE_2CDD5C                        ; $2CDA54
+  dl SMW_ObjTS3_36                      ; $2CDA39
+  dl SMW_ObjTS3_37                      ; $2CDA3C
+  dl SMW_ObjTS3_38                      ; $2CDA3F
+  dl SMW_ObjTS3_39                      ; $2CDA42
+  dl SMW_ObjTS3_3A                      ; $2CDA45
+  dl SMW_ObjTS3_3A                      ; $2CDA48
+  dl SMW_ObjTS3_3C                      ; $2CDA4B
+  dl SMW_ObjTS3_3D                      ; $2CDA4E
+  dl SMW_ObjTS3_3E                      ; $2CDA51
+  dl SMW_ObjTS3_3F                      ; $2CDA54
 SMW_ExtObj_60:
   LDY.b $57                             ; $2CDA57
   JSR SMW_ObjSetHighByte1               ; $2CDA59
@@ -4807,7 +4807,7 @@ DATA_2CDAC4:
 DATA_2CDAC6:
 ; data, 2 bytes (extent guessed); from read at $2CDAE4
   incbin "!baserom":$165AC6..$165AC8    ; $2CDAC6-$2CDAC7 (2 bytes)
-CODE_2CDAC8:
+SMW_ObjTS3_38:
   LDY.b $57                             ; $2CDAC8
   LDA.b $59                             ; $2CDACA
   AND.b #$0F                            ; $2CDACC
@@ -4831,7 +4831,7 @@ CODE_2CDAE8:
   DEC.b $00                             ; $2CDAED
   BPL CODE_2CDAE1                       ; $2CDAEF
   RTS                                   ; $2CDAF1
-CODE_2CDAF2:
+SMW_ObjTS3_39:
   LDA.b $59                             ; $2CDAF2
   AND.b #$03                            ; $2CDAF4
   JSL SMW_JumpEngineLong                ; $2CDAF6
@@ -5087,7 +5087,7 @@ CODE_2CDC8E:
   BPL CODE_2CDC82                       ; $2CDCA6
 CODE_2CDCA8:
   RTS                                   ; $2CDCA8
-CODE_2CDCA9:
+SMW_ObjTS3_3A:
   LDY.b $57                             ; $2CDCA9
   LDA.b $59                             ; $2CDCAB
   AND.b #$0F                            ; $2CDCAD
@@ -5125,7 +5125,7 @@ CODE_2CDCDD:
   DEC.b $01                             ; $2CDCE5
   BPL CODE_2CDCD2                       ; $2CDCE7
   RTS                                   ; $2CDCE9
-CODE_2CDCEA:
+SMW_ObjTS3_3D:
   LDY.b $57                             ; $2CDCEA
   LDA.b $59                             ; $2CDCEC
   LSR                                   ; $2CDCEE
@@ -5166,7 +5166,7 @@ DATA_2CDD26:
 DATA_2CDD2A:
 ; data, 4 bytes (extent guessed); from read at $2CDD54
   incbin "!baserom":$165D2A..$165D2E    ; $2CDD2A-$2CDD2D (4 bytes)
-CODE_2CDD2E:
+SMW_ObjTS3_3E:
   LDY.b $57                             ; $2CDD2E
   LDA.b $59                             ; $2CDD30
   LSR                                   ; $2CDD32
@@ -5191,7 +5191,7 @@ CODE_2CDD51:
   LDA.l DATA_2CDD2A,x                   ; $2CDD54
   JSR SMW_ObjStoreTileStepRight         ; $2CDD58
   RTS                                   ; $2CDD5B
-CODE_2CDD5C:
+SMW_ObjTS3_3F:
   LDY.b $57                             ; $2CDD5C
   LDA.b $59                             ; $2CDD5E
   LSR                                   ; $2CDD60
@@ -5216,7 +5216,7 @@ CODE_2CDD71:
   DEC.b $00                             ; $2CDD82
   BPL CODE_2CDD6F                       ; $2CDD84
   RTS                                   ; $2CDD86
-CODE_2CDD87:
+SMW_ObjTS3_3C:
   LDA.b $59                             ; $2CDD87
   LSR                                   ; $2CDD89
   LSR                                   ; $2CDD8A
@@ -5449,7 +5449,7 @@ DATA_2CDEFA:
 DATA_2CDF1A:
 ; data, 32 bytes (extent guessed); from read at $2CE022
   incbin "!baserom":$165F1A..$165F3A    ; $2CDF1A-$2CDF39 (32 bytes)
-CODE_2CDF3A:
+SMW_ObjTS3_37:
   LDA.b $59                             ; $2CDF3A
   AND.b #$0F                            ; $2CDF3C
   STA.b $59                             ; $2CDF3E
@@ -5668,7 +5668,7 @@ DATA_2CE12F:
 DATA_2CE132:
 ; data, 3 bytes (extent guessed); from read at $2CE16C
   incbin "!baserom":$166132..$166135    ; $2CE132-$2CE134 (3 bytes)
-CODE_2CE135:
+SMW_ObjTS3_36:
   LDY.b $57                             ; $2CE135
   LDA.b $59                             ; $2CE137
   AND.b #$0F                            ; $2CE139
@@ -5712,8 +5712,8 @@ CODE_2CE182:
 CODE_2CE185:
   RTS                                   ; $2CE185
   incbin "!baserom":$166186..$166890    ; $2CE186-$2CE88F (1802 bytes)
-CODE_2CE890:
-  SEP.b #$30                            ; $2CE890
+SMW_RunObjTS4:
+  SEP.b #$30                            ; $2CE890  table $2CE89A
   LDX.b $5A                             ; $2CE892
   DEX                                   ; $2CE894
   TXA                                   ; $2CE895
@@ -5764,24 +5764,24 @@ DATA_2CE89A:
   dl SMW_ObjFillTopAndBody              ; $2CE918
   dl SMW_ObjFillTopAndBody              ; $2CE91B
   dl SMW_ObjFillTopAndBody              ; $2CE91E
-  dl CODE_2CF06C                        ; $2CE921
-  dl CODE_2CF066                        ; $2CE924
-  dl CODE_2CF02B                        ; $2CE927
-  dl CODE_2CEFA8                        ; $2CE92A
-  dl CODE_2CEF67                        ; $2CE92D
-  dl CODE_2CEF45                        ; $2CE930
-  dl CODE_2CEEC0                        ; $2CE933
-  dl CODE_2CECC9                        ; $2CE936
-  dl CODE_2CECC9                        ; $2CE939
-  dl CODE_2CED12                        ; $2CE93C
-  dl CODE_2CED43                        ; $2CE93F
-  dl CODE_2CED6B                        ; $2CE942
-  dl CODE_2CED99                        ; $2CE945
-  dl CODE_2CEDB9                        ; $2CE948
-  dl CODE_2CEDDB                        ; $2CE94B
-  dl CODE_2CEE17                        ; $2CE94E
-  dl CODE_2CEE52                        ; $2CE951
-  dl CODE_2CEE89                        ; $2CE954
+  dl SMW_ObjTS4_2E                      ; $2CE921
+  dl SMW_ObjTS4_2F                      ; $2CE924
+  dl SMW_ObjTS4_30                      ; $2CE927
+  dl SMW_ObjTS4_31                      ; $2CE92A
+  dl SMW_ObjTS4_32                      ; $2CE92D
+  dl SMW_ObjTS4_33                      ; $2CE930
+  dl SMW_ObjTS4_34                      ; $2CE933
+  dl SMW_ObjTS4_35                      ; $2CE936
+  dl SMW_ObjTS4_35                      ; $2CE939
+  dl SMW_ObjTS4_37                      ; $2CE93C
+  dl SMW_ObjTS4_38                      ; $2CE93F
+  dl SMW_ObjTS4_39                      ; $2CE942
+  dl SMW_ObjTS4_3A                      ; $2CE945
+  dl SMW_ObjTS4_3B                      ; $2CE948
+  dl SMW_ObjTS4_3C                      ; $2CE94B
+  dl SMW_ObjTS4_3D                      ; $2CE94E
+  dl SMW_ObjTS4_3E                      ; $2CE951
+  dl SMW_ObjTS4_3F                      ; $2CE954
 DATA_2CE957:
 ; data, 8 bytes (extent guessed); from read at $2CE96A
   incbin "!baserom":$166957..$16695F    ; $2CE957-$2CE95E (8 bytes)
@@ -6036,7 +6036,7 @@ SMW_ExtObj_8F:
 DATA_2CECC6:
 ; data, 3 bytes (extent guessed); from read at $2CECED
   incbin "!baserom":$166CC6..$166CC9    ; $2CECC6-$2CECC8 (3 bytes)
-CODE_2CECC9:
+SMW_ObjTS4_35:
   TXA                                   ; $2CECC9
   SEC                                   ; $2CECCA
   SBC.b #$34                            ; $2CECCB
@@ -6082,7 +6082,7 @@ DATA_2CED0C:
 DATA_2CED0F:
 ; data, 3 bytes (extent guessed); from read at $2CED3C
   incbin "!baserom":$166D0F..$166D12    ; $2CED0F-$2CED11 (3 bytes)
-CODE_2CED12:
+SMW_ObjTS4_37:
   LDY.b $57                             ; $2CED12
   LDA.b $59                             ; $2CED14
   AND.b #$0F                            ; $2CED16
@@ -6108,7 +6108,7 @@ CODE_2CED32:
   LDA.l DATA_2CED0F,x                   ; $2CED3C
   STA.b [$6B],y                         ; $2CED40
   RTS                                   ; $2CED42
-CODE_2CED43:
+SMW_ObjTS4_38:
   LDY.b $57                             ; $2CED43
   LDA.b $59                             ; $2CED45
   AND.b #$0F                            ; $2CED47
@@ -6136,7 +6136,7 @@ DATA_2CED65:
 DATA_2CED68:
 ; data, 3 bytes (extent guessed); from read at $2CED87
   incbin "!baserom":$166D68..$166D6B    ; $2CED68-$2CED6A (3 bytes)
-CODE_2CED6B:
+SMW_ObjTS4_39:
   LDY.b $57                             ; $2CED6B
   LDA.b $59                             ; $2CED6D
   LSR                                   ; $2CED6F
@@ -6163,7 +6163,7 @@ CODE_2CED8B:
 DATA_2CED95:
 ; data, 4 bytes (extent guessed); from read at $2CEDAB
   incbin "!baserom":$166D95..$166D99    ; $2CED95-$2CED98 (4 bytes)
-CODE_2CED99:
+SMW_ObjTS4_3A:
   LDA.b $59                             ; $2CED99
   AND.b #$0F                            ; $2CED9B
   TAX                                   ; $2CED9D
@@ -6182,7 +6182,7 @@ CODE_2CEDA8:
   DEC.b $00                             ; $2CEDB4
   BPL CODE_2CEDA8                       ; $2CEDB6
   RTS                                   ; $2CEDB8
-CODE_2CEDB9:
+SMW_ObjTS4_3B:
   LDY.b $57                             ; $2CEDB9
   LDA.b $59                             ; $2CEDBB
   AND.b #$0F                            ; $2CEDBD
@@ -6202,7 +6202,7 @@ CODE_2CEDCD:
   LDA.b #$09                            ; $2CEDD6
   STA.b [$6B],y                         ; $2CEDD8
   RTS                                   ; $2CEDDA
-CODE_2CEDDB:
+SMW_ObjTS4_3C:
   LDY.b $57                             ; $2CEDDB
   LDA.b $59                             ; $2CEDDD
   AND.b #$0F                            ; $2CEDDF
@@ -6235,7 +6235,7 @@ CODE_2CEE0B:
   DEX                                   ; $2CEE13
   BPL CODE_2CEE0B                       ; $2CEE14
   RTS                                   ; $2CEE16
-CODE_2CEE17:
+SMW_ObjTS4_3D:
   LDY.b $57                             ; $2CEE17
   LDA.b $59                             ; $2CEE19
   AND.b #$0F                            ; $2CEE1B
@@ -6269,7 +6269,7 @@ CODE_2CEE45:
   DEC.b $01                             ; $2CEE4D
   BPL CODE_2CEE3A                       ; $2CEE4F
   RTS                                   ; $2CEE51
-CODE_2CEE52:
+SMW_ObjTS4_3E:
   LDY.b $57                             ; $2CEE52
   LDA.b $59                             ; $2CEE54
   AND.b #$0F                            ; $2CEE56
@@ -6300,7 +6300,7 @@ CODE_2CEE74:
   DEC.b $01                             ; $2CEE84
   BPL CODE_2CEE65                       ; $2CEE86
   RTS                                   ; $2CEE88
-CODE_2CEE89:
+SMW_ObjTS4_3F:
   LDY.b $57                             ; $2CEE89
   LDA.b $59                             ; $2CEE8B
   AND.b #$0F                            ; $2CEE8D
@@ -6331,7 +6331,7 @@ CODE_2CEEB3:
   DEC.b $01                             ; $2CEEBB
   BPL CODE_2CEE9C                       ; $2CEEBD
   RTS                                   ; $2CEEBF
-CODE_2CEEC0:
+SMW_ObjTS4_34:
   LDY.b $57                             ; $2CEEC0
   LDA.b $59                             ; $2CEEC2
   AND.b #$0F                            ; $2CEEC4
@@ -6414,7 +6414,7 @@ CODE_2CEF3B:
   JMP CODE_2CEEFD                       ; $2CEF41
 CODE_2CEF44:
   RTS                                   ; $2CEF44
-CODE_2CEF45:
+SMW_ObjTS4_33:
   LDY.b $57                             ; $2CEF45
   LDA.b $59                             ; $2CEF47
   AND.b #$0F                            ; $2CEF49
@@ -6434,7 +6434,7 @@ CODE_2CEF59:
   LDA.b #$A2                            ; $2CEF62
   STA.b [$6B],y                         ; $2CEF64
   RTS                                   ; $2CEF66
-CODE_2CEF67:
+SMW_ObjTS4_32:
   LDY.b $57                             ; $2CEF67
   LDA.b $59                             ; $2CEF69
   AND.b #$0F                            ; $2CEF6B
@@ -6478,7 +6478,7 @@ DATA_2CEFA4:
 DATA_2CEFA6:
 ; data, 2 bytes (extent guessed); from read at $2CEFF8
   incbin "!baserom":$166FA6..$166FA8    ; $2CEFA6-$2CEFA7 (2 bytes)
-CODE_2CEFA8:
+SMW_ObjTS4_31:
   LDY.b $57                             ; $2CEFA8
   LDA.b $59                             ; $2CEFAA
   AND.b #$0F                            ; $2CEFAC
@@ -6546,7 +6546,7 @@ CODE_2CF01C:
   LDA.b #$6D                            ; $2CF026
   STA.b [$6B],y                         ; $2CF028
   RTS                                   ; $2CF02A
-CODE_2CF02B:
+SMW_ObjTS4_30:
   LDY.b $57                             ; $2CF02B
   LDA.b $59                             ; $2CF02D
   AND.b #$0F                            ; $2CF02F
@@ -6581,13 +6581,13 @@ CODE_2CF05B:
   DEC.b $01                             ; $2CF061
   BPL CODE_2CF04E                       ; $2CF063
   RTS                                   ; $2CF065
-CODE_2CF066:
+SMW_ObjTS4_2F:
   LDX.b #$02                            ; $2CF066
   JMP CODE_2CECCE                       ; $2CF068
 DATA_2CF06B:
 ; data, 1 bytes (extent guessed); from read at $2CF07E
   incbin "!baserom":$16706B..$16706C    ; $2CF06B-$2CF06B (1 bytes)
-CODE_2CF06C:
+SMW_ObjTS4_2E:
   LDY.b $57                             ; $2CF06C
   LDA.b $59                             ; $2CF06E
   AND.b #$0F                            ; $2CF070

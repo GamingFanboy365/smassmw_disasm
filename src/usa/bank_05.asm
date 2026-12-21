@@ -61,7 +61,7 @@ CODE_05804F:
 SMB1_DecodeBackgroundObject:
   REP.b #$30                            ; $05805B  16-bit object: type $EF (bits 4-9), length $F1, position $ED; type $3F with row $E ends the list
   LDX.b $02                             ; $05805D
-  LDA.w DATA_05B557,x                   ; $05805F
+  LDA.w $B557,x                         ; $05805F
   STA.b $04                             ; $058062
   INC.b $02                             ; $058064
   INC.b $02                             ; $058066
@@ -117,7 +117,7 @@ CODE_0580C9:
   LDA.b $DB                             ; $0580CB
   ASL                                   ; $0580CD
   TAY                                   ; $0580CE
-  LDA.w DATA_0580E1,y                   ; $0580CF
+  LDA.w $80E1,y                         ; $0580CF
   STA.b $04                             ; $0580D2
   LDA.w #$0005                          ; $0580D4
   STA.b $06                             ; $0580D7
@@ -125,12 +125,262 @@ CODE_0580C9:
   LDA.b [$04],y                         ; $0580DA
   STA.b $00                             ; $0580DC
   JMP ($0000)                           ; $0580DE
-DATA_0580E1:
-; data, 3352 bytes (extent guessed); from read at $0580CF
-  incbin "!baserom":$0280E1..$028DF9    ; $0580E1-$058DF8 (3352 bytes)
-DATA_058DF9:
-; data, 140 bytes (extent guessed); from read at $058E91
-  incbin "!baserom":$028DF9..$028E85    ; $058DF9-$058E84 (140 bytes)
+  incbin "!baserom":$0280E1..$0287EA    ; $0580E1-$0587E9 (1801 bytes)
+
+CODE_0587EA:
+  LDY.w $87DC                           ; $0587EA  executed in the emulator, not reached by the static trace
+  LDA.b $EB                             ; $0587ED
+  TAX                                   ; $0587EF
+  INX                                   ; $0587F0
+  INX                                   ; $0587F1
+  BRA CODE_05884A                       ; $0587F2
+
+CODE_0587F4:
+  LDY.w $87DE                           ; $0587F4  executed in the emulator, not reached by the static trace
+  LDA.b $EB                             ; $0587F7
+  CLC                                   ; $0587F9
+  ADC.w #$0012                          ; $0587FA
+  TAX                                   ; $0587FD
+  BRA CODE_05884A                       ; $0587FE
+
+CODE_058800:
+  LDY.w $87E0                           ; $058800  executed in the emulator, not reached by the static trace
+  LDA.b $EB                             ; $058803
+  CLC                                   ; $058805
+  ADC.w #$0001                          ; $058806
+  TAX                                   ; $058809
+  BRA CODE_05884A                       ; $05880A
+
+CODE_05880C:
+  LDY.w $87E2                           ; $05880C  executed in the emulator, not reached by the static trace
+  LDA.b $EB                             ; $05880F
+  CLC                                   ; $058811
+  ADC.w #$0011                          ; $058812
+  TAX                                   ; $058815
+  BRA CODE_05884A                       ; $058816
+  incbin "!baserom":$028818..$02882C    ; $058818-$05882B (20 bytes)
+
+CODE_05882C:
+  LDY.w $87E8                           ; $05882C  executed in the emulator, not reached by the static trace
+  LDA.b $EB                             ; $05882F
+  CLC                                   ; $058831
+  ADC.w #$0012                          ; $058832
+  TAX                                   ; $058835
+  BRA CODE_05884A                       ; $058836
+
+CODE_058838:
+  INC.b $EB                             ; $058838  executed in the emulator, not reached by the static trace
+  LDA.b $EB                             ; $05883A
+  CLC                                   ; $05883C
+  ADC.w #$0010                          ; $05883D
+  TAX                                   ; $058840
+  BRA CODE_058847                       ; $058841
+
+CODE_058843:
+  INC.b $EB                             ; $058843  executed in the emulator, not reached by the static trace
+  LDX.b $EB                             ; $058845
+CODE_058847:
+  LDY.w #$0000                          ; $058847
+CODE_05884A:
+  STX.b $E2                             ; $05884A
+  SEP.b #$20                            ; $05884C
+CODE_05884E:
+  LDA.w $B1A5,y                         ; $05884E
+  CMP.b #$FF                            ; $058851
+  BEQ CODE_0588C6                       ; $058853
+  CMP.b #$FE                            ; $058855
+  BEQ CODE_0588A1                       ; $058857
+  JSR CODE_058874                       ; $058859
+  STA.l $7ED000,x                       ; $05885C
+  INY                                   ; $058860
+  INX                                   ; $058861
+  REP.b #$20                            ; $058862
+  TXA                                   ; $058864
+  AND.w #$000F                          ; $058865
+  BNE CODE_058870                       ; $058868
+  TXA                                   ; $05886A
+  CLC                                   ; $05886B
+  ADC.w #$00F0                          ; $05886C
+  TAX                                   ; $05886F
+CODE_058870:
+  SEP.b #$20                            ; $058870
+  BRA CODE_05884E                       ; $058872
+
+CODE_058874:
+  STA.b $E4                             ; $058874
+  CMP.b #$12                            ; $058876
+  BNE CODE_05887D                       ; $058878
+  JMP CODE_0588CB                       ; $05887A
+CODE_05887D:
+  CMP.b #$03                            ; $05887D
+  BNE CODE_058884                       ; $05887F
+  JMP CODE_0588F8                       ; $058881
+CODE_058884:
+  CMP.b #$04                            ; $058884
+  BNE CODE_05888B                       ; $058886
+  JMP CODE_058905                       ; $058888
+CODE_05888B:
+  CMP.b #$05                            ; $05888B
+  BNE CODE_058892                       ; $05888D
+  JMP CODE_05891A                       ; $05888F
+CODE_058892:
+  CMP.b #$18                            ; $058892
+  BNE CODE_058899                       ; $058894
+  JMP CODE_05892F                       ; $058896
+CODE_058899:
+  CMP.b #$07                            ; $058899
+  BNE CODE_0588A0                       ; $05889B
+  JMP CODE_05894C                       ; $05889D
+CODE_0588A0:
+  RTS                                   ; $0588A0
+CODE_0588A1:
+  INY                                   ; $0588A1
+  REP.b #$20                            ; $0588A2
+  LDA.b $E2                             ; $0588A4
+  CLC                                   ; $0588A6
+  ADC.w #$0010                          ; $0588A7
+  TAX                                   ; $0588AA
+  AND.w #$00F0                          ; $0588AB
+  BEQ CODE_0588C6                       ; $0588AE
+  DEX                                   ; $0588B0
+  TXA                                   ; $0588B1
+  AND.w #$000F                          ; $0588B2
+  CMP.w #$000F                          ; $0588B5
+  BNE CODE_0588C0                       ; $0588B8
+  TXA                                   ; $0588BA
+  SEC                                   ; $0588BB
+  SBC.w #$00F0                          ; $0588BC
+  TAX                                   ; $0588BF
+CODE_0588C0:
+  STX.b $E2                             ; $0588C0
+  SEP.b #$20                            ; $0588C2
+  BRA CODE_05884E                       ; $0588C4
+CODE_0588C6:
+  REP.b #$20                            ; $0588C6
+  JMP SMB1_DecodeBackgroundObject       ; $0588C8
+
+CODE_0588CB:
+  LDA.l $7ED000,x                       ; $0588CB
+  BEQ CODE_0588F5                       ; $0588CF
+  CMP.b #$18                            ; $0588D1
+  BNE CODE_0588D9                       ; $0588D3
+  LDA.b #$02                            ; $0588D5
+  BRA CODE_0588F7                       ; $0588D7
+CODE_0588D9:
+  CMP.b #$06                            ; $0588D9
+  BNE CODE_0588E1                       ; $0588DB
+  LDA.b #$11                            ; $0588DD
+  BRA CODE_0588F7                       ; $0588DF
+
+CODE_0588E1:
+  CMP.b #$16                            ; $0588E1  executed in the emulator, not reached by the static trace
+  BNE CODE_0588E9                       ; $0588E3
+  LDA.b #$01                            ; $0588E5
+  BRA CODE_0588F7                       ; $0588E7
+CODE_0588E9:
+  CMP.b #$05                            ; $0588E9
+  BNE CODE_0588F1                       ; $0588EB
+  LDA.b #$62                            ; $0588ED
+  BRA CODE_0588F7                       ; $0588EF
+
+CODE_0588F1:
+  LDA.b #$10                            ; $0588F1  executed in the emulator, not reached by the static trace
+  BRA CODE_0588F7                       ; $0588F3
+CODE_0588F5:
+  LDA.b $E4                             ; $0588F5
+CODE_0588F7:
+  RTS                                   ; $0588F7
+
+CODE_0588F8:
+  LDA.l $7ED000,x                       ; $0588F8
+  BEQ CODE_058902                       ; $0588FC
+  LDA.b #$36                            ; $0588FE
+  BRA CODE_058904                       ; $058900
+
+CODE_058902:
+  LDA.b $E4                             ; $058902  executed in the emulator, not reached by the static trace
+CODE_058904:
+  RTS                                   ; $058904
+
+CODE_058905:
+  LDA.l $7ED000,x                       ; $058905
+  BEQ CODE_058917                       ; $058909
+  CMP.b #$12                            ; $05890B
+  BNE CODE_058913                       ; $05890D
+  LDA.b #$14                            ; $05890F
+  BRA CODE_058919                       ; $058911
+CODE_058913:
+  LDA.b #$37                            ; $058913
+  BRA CODE_058919                       ; $058915
+
+CODE_058917:
+  LDA.b $E4                             ; $058917  executed in the emulator, not reached by the static trace
+CODE_058919:
+  RTS                                   ; $058919
+
+CODE_05891A:
+  LDA.l $7ED000,x                       ; $05891A
+  BEQ CODE_05892C                       ; $05891E
+  CMP.b #$13                            ; $058920
+  BNE CODE_058928                       ; $058922
+  LDA.b #$15                            ; $058924
+  BRA CODE_05892E                       ; $058926
+CODE_058928:
+  LDA.b #$38                            ; $058928
+  BRA CODE_05892E                       ; $05892A
+
+CODE_05892C:
+  LDA.b $E4                             ; $05892C  executed in the emulator, not reached by the static trace
+CODE_05892E:
+  RTS                                   ; $05892E
+
+CODE_05892F:
+  LDA.l $7ED000,x                       ; $05892F
+  BEQ CODE_058949                       ; $058933
+  CMP.b #$16                            ; $058935
+  BNE CODE_05893D                       ; $058937
+  LDA.b #$1E                            ; $058939
+  BRA CODE_05894B                       ; $05893B
+CODE_05893D:
+  CMP.b #$13                            ; $05893D
+  BNE CODE_058945                       ; $05893F
+  LDA.b #$1E                            ; $058941
+  BRA CODE_05894B                       ; $058943
+CODE_058945:
+  LDA.b #$1D                            ; $058945
+  BRA CODE_05894B                       ; $058947
+
+CODE_058949:
+  LDA.b $E4                             ; $058949  executed in the emulator, not reached by the static trace
+CODE_05894B:
+  RTS                                   ; $05894B
+
+CODE_05894C:
+  LDA.l $7ED000,x                       ; $05894C
+  BEQ CODE_05896E                       ; $058950
+  CMP.b #$16                            ; $058952
+  BNE CODE_05895A                       ; $058954
+  LDA.b #$0E                            ; $058956
+  BRA CODE_058970                       ; $058958
+CODE_05895A:
+  CMP.b #$04                            ; $05895A
+  BNE CODE_058962                       ; $05895C
+  LDA.b #$70                            ; $05895E
+  BRA CODE_058970                       ; $058960
+CODE_058962:
+  CMP.b #$0B                            ; $058962
+  BNE CODE_05896A                       ; $058964
+  LDA.b #$90                            ; $058966
+  BRA CODE_058970                       ; $058968
+CODE_05896A:
+  LDA.b #$49                            ; $05896A
+  BRA CODE_058970                       ; $05896C
+
+CODE_05896E:
+  LDA.b $E4                             ; $05896E  executed in the emulator, not reached by the static trace
+CODE_058970:
+  RTS                                   ; $058970
+  incbin "!baserom":$028971..$028E85    ; $058971-$058E84 (1300 bytes)
 
 SMB1_PlaceBGMetatileRun:
   LDA.b $5C                             ; $058E85  types $10+: 2x2 tiles from the $8DF9[$5C] set, $F1+1 wide
@@ -139,7 +389,7 @@ SMB1_PlaceBGMetatileRun:
   TAX                                   ; $058E8B
   LDA.w #$0500                          ; $058E8C
   STA.b $D9                             ; $058E8F
-  LDA.w DATA_058DF9,x                   ; $058E91
+  LDA.w $8DF9,x                         ; $058E91
   STA.b $D8                             ; $058E94
   LDA.b $5C                             ; $058E96
   AND.w #$00FF                          ; $058E98
@@ -201,7 +451,7 @@ SMB1_RunBGSpecialObject:
   LDA.b $EF                             ; $058F19  row $E objects: JMP ($8F25, type*2)
   ASL                                   ; $058F1B
   TAX                                   ; $058F1C
-  LDA.w DATA_058F25,x                   ; $058F1D
+  LDA.w $8F25,x                         ; $058F1D
   STA.b $00                             ; $058F20
   JMP ($0000)                           ; $058F22
 DATA_058F25:
@@ -424,18 +674,16 @@ SMB1_BGSpecialObj_0B:
   STA.b $99                             ; $05911B
   JSL SMB1_LoadGraphicsSet              ; $05911D
   RTS                                   ; $059121
-DATA_059122:
-; data, 68 bytes (extent guessed); from read at $05916A
   incbin "!baserom":$029122..$029166    ; $059122-$059165 (68 bytes)
 
 CODE_059166:
   LDA.b $DB                             ; $059166
   ASL                                   ; $059168
   TAX                                   ; $059169
-  LDA.w DATA_059122,x                   ; $05916A
+  LDA.w $9122,x                         ; $05916A
   ASL                                   ; $05916D
   TAX                                   ; $05916E
-  LDA.w DATA_0591CE,x                   ; $05916F
+  LDA.w $91CE,x                         ; $05916F
   STA.b $00                             ; $059172
   LDA.w #$0005                          ; $059174
   STA.b $02                             ; $059177
@@ -488,15 +736,10 @@ CODE_0591CA:
   SEP.b #$30                            ; $0591CA
   PLB                                   ; $0591CC
   RTL                                   ; $0591CD
-DATA_0591CE:
-; data, 6966 bytes (extent guessed); from read at $05916F
   incbin "!baserom":$0291CE..$02AD04    ; $0591CE-$05AD03 (6966 bytes)
 DATA_05AD04:
-; data, 2131 bytes (extent guessed); from read at $058056
-  incbin "!baserom":$02AD04..$02B557    ; $05AD04-$05B556 (2131 bytes)
-DATA_05B557:
-; data, 4777 bytes (extent guessed); from read at $05805F
-  incbin "!baserom":$02B557..$02C800    ; $05B557-$05C7FF (4777 bytes)
+; data, 6908 bytes (extent guessed); from read at $058056
+  incbin "!baserom":$02AD04..$02C800    ; $05AD04-$05C7FF (6908 bytes)
 
 SMB1_ReadJoypads:
   LDA.w $4212                           ; $05C800  auto-read regs at $4218+$70:1FF4 / +$70:1FF6: held $0FF8/$0FF4 (lo/hi), new $0FFA/$0FF6 (P2 +1)

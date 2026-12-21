@@ -5170,26 +5170,205 @@ CODE_34F897:
   LDA.b #$01                            ; $34F897
 CODE_34F899:
   RTS                                   ; $34F899
-  incbin "!baserom":$1A789A..$1A7AFE    ; $34F89A-$34FAFD (612 bytes)
+  incbin "!baserom":$1A789A..$1A7AFA    ; $34F89A-$34FAF9 (608 bytes)
+
+CODE_34FAFA:
+  SEC                                   ; $34FAFA  executed in the emulator, not reached by the static trace
+  LDY.w $F837,x                         ; $34FAFB
 SMW_OWSprWriteOAM:
-  incbin "!baserom":$1A7AFE..$1A7B79    ; $34FAFE-$34FB78 (123 bytes)  tile/props in A, position $00/$02 -> $0240,y
+  STA.w $0242,y                         ; $34FAFE  tile/props in A, position $00/$02 -> $0240,y
+  XBA                                   ; $34FB01
+  STA.w $0243,y                         ; $34FB02
+  LDA.b $01                             ; $34FB05
+  BNE CODE_34FB2A                       ; $34FB07
+  LDA.b $00                             ; $34FB09
+  STA.w $0240,y                         ; $34FB0B
+  LDA.b $03                             ; $34FB0E
+  BNE CODE_34FB2A                       ; $34FB10
+  PHP                                   ; $34FB12
+  LDA.b $02                             ; $34FB13
+  STA.w $0241,y                         ; $34FB15
+  TYA                                   ; $34FB18
+  LSR                                   ; $34FB19
+  LSR                                   ; $34FB1A
+  PLP                                   ; $34FB1B
+  PHY                                   ; $34FB1C
+  TAY                                   ; $34FB1D
+  ROL                                   ; $34FB1E
+  ASL                                   ; $34FB1F
+  AND.b #$03                            ; $34FB20
+  STA.w $0430,y                         ; $34FB22
+  PLY                                   ; $34FB25
+  DEY                                   ; $34FB26
+  DEY                                   ; $34FB27
+  DEY                                   ; $34FB28
+  DEY                                   ; $34FB29
+CODE_34FB2A:
+  RTS                                   ; $34FB2A
+  incbin "!baserom":$1A7B2B..$1A7B79    ; $34FB2B-$34FB78 (78 bytes)
 DATA_34FB79:
 ; data, 413 bytes (extent guessed); from read at $348EDA
   incbin "!baserom":$1A7B79..$1A7D16    ; $34FB79-$34FD15 (413 bytes)
 DATA_34FD16:
-; data, 313 bytes (extent guessed); from read at $34F6A8
-  incbin "!baserom":$1A7D16..$1A7E4F    ; $34FD16-$34FE4E (313 bytes)
+; data, 51 bytes (extent guessed); from read at $34F6A8
+  incbin "!baserom":$1A7D16..$1A7D49    ; $34FD16-$34FD48 (51 bytes)
+
+CODE_34FD49:
+  LDA.w $0E95,x                         ; $34FD49  executed in the emulator, not reached by the static trace
+  CLC                                   ; $34FD4C
+  ADC.w $FD04,y                         ; $34FD4D
+  STA.w $0E95,x                         ; $34FD50
+  CMP.w $FD0E,y                         ; $34FD53
+  BNE CODE_34FD5C                       ; $34FD56
+  TYA                                   ; $34FD58
+  EOR.b #$01                            ; $34FD59
+  TAY                                   ; $34FD5B
+CODE_34FD5C:
+  TYA                                   ; $34FD5C
+  STA.w $0DF5,x                         ; $34FD5D
+  LDX.w $0DDE                           ; $34FD60
+  RTS                                   ; $34FD63
+
+CODE_34FD64:
+  JSR SMW_OWSprApplySpeeds              ; $34FD64  executed in the emulator, not reached by the static trace
+  JSR SMW_OWSprScreenPos                ; $34FD67
+  JSR SMW_OWSprScreenPos                ; $34FD6A
+  LDY.w $0DB3                           ; $34FD6D
+  LDA.w $1F11,y                         ; $34FD70
+  BEQ CODE_34FD99                       ; $34FD73
+  CPX.b #$0F                            ; $34FD75
+  BNE CODE_34FD82                       ; $34FD77
+  LDA.w $1F07                           ; $34FD79
+  AND.b #$12                            ; $34FD7C
+  BNE CODE_34FD82                       ; $34FD7E
+  STX.b $03                             ; $34FD80
+CODE_34FD82:
+  TXA                                   ; $34FD82
+  ASL                                   ; $34FD83
+  TAY                                   ; $34FD84
+  REP.b #$20                            ; $34FD85
+  LDA.b $00                             ; $34FD87
+  CLC                                   ; $34FD89
+  ADC.w $F640,y                         ; $34FD8A
+  STA.b $00                             ; $34FD8D
+  LDA.b $02                             ; $34FD8F
+  CLC                                   ; $34FD91
+  ADC.w $F646,y                         ; $34FD92
+  STA.b $02                             ; $34FD95
+  SEP.b #$20                            ; $34FD97
+
+CODE_34FD99:
+  LDA.b #$34                            ; $34FD99  executed in the emulator, not reached by the static trace
+  LDY.w $0E95,x                         ; $34FD9B
+  BMI CODE_34FDA2                       ; $34FD9E
+  LDA.b #$44                            ; $34FDA0
+CODE_34FDA2:
+  XBA                                   ; $34FDA2
+  LDA.b #$60                            ; $34FDA3
+  JSR CODE_34FAFA                       ; $34FDA5
+  LDA.w $0E25,x                         ; $34FDA8
+  STA.b $00                             ; $34FDAB
+  INC.w $0E25,x                         ; $34FDAD
+  TXA                                   ; $34FDB0
+  CLC                                   ; $34FDB1
+  ADC.b #$20                            ; $34FDB2
+  TAX                                   ; $34FDB4
+  LDA.b #$08                            ; $34FDB5
+  JSR CODE_34FDC6                       ; $34FDB7
+  TXA                                   ; $34FDBA
+  CLC                                   ; $34FDBB
+  ADC.b #$10                            ; $34FDBC
+  TAX                                   ; $34FDBE
+  LDA.b #$06                            ; $34FDBF
+  JSR CODE_34FDC6                       ; $34FDC1
+  LDA.b #$04                            ; $34FDC4
+
+CODE_34FDC6:
+  ORA.w $0DF5,x                         ; $34FDC6
+  TAY                                   ; $34FDC9
+  LDA.w $FCFA,y                         ; $34FDCA
+  AND.b $00                             ; $34FDCD
+  BNE CODE_34FD5C                       ; $34FDCF
+  JMP CODE_34FD49                       ; $34FDD1
+  incbin "!baserom":$1A7DD4..$1A7E4F    ; $34FDD4-$34FE4E (123 bytes)
 
 SMW_OWSprFrameOffset:
   LDA.b $13                             ; $34FE4F  $13 + $F827,x
   CLC                                   ; $34FE51
   ADC.w DATA_34F827,x                   ; $34FE52
   RTS                                   ; $34FE55
+
 SMW_OWSprScreenPos:
-  incbin "!baserom":$1A7E56..$1A7E71    ; $34FE56-$34FE70 (27 bytes)  $0E35/$0E65 (+$0E55 height) - camera -> $00/$02
+  TXA                                   ; $34FE56  executed in the emulator, not reached by the static trace
+  CLC                                   ; $34FE57
+  ADC.b #$10                            ; $34FE58
+  TAX                                   ; $34FE5A
+  LDY.b #$02                            ; $34FE5B
+  JSR SMW_OWSprAxisScreenPos            ; $34FE5D
+  LDX.w $0DDE                           ; $34FE60
+  LDA.b $02                             ; $34FE63
+  SEC                                   ; $34FE65
+  SBC.w $0E55,x                         ; $34FE66
+  STA.b $02                             ; $34FE69
+  BCS CODE_34FE6F                       ; $34FE6B
+  DEC.b $03                             ; $34FE6D
+CODE_34FE6F:
+  LDY.b #$00                            ; $34FE6F
+
 SMW_OWSprAxisScreenPos:
-  incbin "!baserom":$1A7E71..$1A7E84    ; $34FE71-$34FE83 (19 bytes)
+  LDA.w $0E65,x                         ; $34FE71
+  XBA                                   ; $34FE74
+  LDA.w $0E35,x                         ; $34FE75
+  REP.b #$20                            ; $34FE78
+  SEC                                   ; $34FE7A
+  SBC.w $001A,y                         ; $34FE7B
+  STA.w $0000,y                         ; $34FE7E
+  SEP.b #$20                            ; $34FE81
+  RTS                                   ; $34FE83
+
 SMW_OWSprApplySpeeds:
-  incbin "!baserom":$1A7E84..$1A7E9F    ; $34FE84-$34FE9E (27 bytes)
+  TXA                                   ; $34FE84  executed in the emulator, not reached by the static trace
+  CLC                                   ; $34FE85
+  ADC.b #$20                            ; $34FE86
+  TAX                                   ; $34FE88
+  JSR SMW_OWSprApplySpeedAxis           ; $34FE89
+  LDA.w $0E35,x                         ; $34FE8C
+  BPL CODE_34FE94                       ; $34FE8F
+  STZ.w $0E35,x                         ; $34FE91
+
+CODE_34FE94:
+  TXA                                   ; $34FE94  executed in the emulator, not reached by the static trace
+  SEC                                   ; $34FE95
+  SBC.b #$10                            ; $34FE96
+  TAX                                   ; $34FE98
+  JSR SMW_OWSprApplySpeedAxis           ; $34FE99
+  LDX.w $0DDE                           ; $34FE9C
+
 SMW_OWSprApplySpeedAxis:
-  incbin "!baserom":$1A7E9F..$1A8000    ; $34FE9F-$34FFFF (353 bytes)  $0E95 speed, $0EC5 fraction -> $0E35/$0E65
+  LDA.w $0E95,x                         ; $34FE9F  $0E95 speed, $0EC5 fraction -> $0E35/$0E65
+  ASL                                   ; $34FEA2
+  ASL                                   ; $34FEA3
+  ASL                                   ; $34FEA4
+  ASL                                   ; $34FEA5
+  CLC                                   ; $34FEA6
+  ADC.w $0EC5,x                         ; $34FEA7
+  STA.w $0EC5,x                         ; $34FEAA
+  LDA.w $0E95,x                         ; $34FEAD
+  PHP                                   ; $34FEB0
+  LSR                                   ; $34FEB1
+  LSR                                   ; $34FEB2
+  LSR                                   ; $34FEB3
+  LSR                                   ; $34FEB4
+  LDY.b #$00                            ; $34FEB5
+  PLP                                   ; $34FEB7
+  BPL CODE_34FEBD                       ; $34FEB8
+  ORA.b #$F0                            ; $34FEBA
+  DEY                                   ; $34FEBC
+CODE_34FEBD:
+  ADC.w $0E35,x                         ; $34FEBD
+  STA.w $0E35,x                         ; $34FEC0
+  TYA                                   ; $34FEC3
+  ADC.w $0E65,x                         ; $34FEC4
+  STA.w $0E65,x                         ; $34FEC7
+  RTS                                   ; $34FECA
+  incbin "!baserom":$1A7ECB..$1A8000    ; $34FECB-$34FFFF (309 bytes)

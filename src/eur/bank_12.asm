@@ -1994,7 +1994,6 @@ SMB2_AreaEntry_00:
   STA.b $32                             ; $128E75
   STA.b $E6                             ; $128E77
   LDA.w $0535                           ; $128E79
-CODE_128E7C:
   STA.b $E9                             ; $128E7C
   LDA.b #$0C                            ; $128E7E
   STA.b $04                             ; $128E80
@@ -5784,7 +5783,6 @@ CODE_12A9F8:
   STA.w $1DE0                           ; $12AA04
 CODE_12AA07:
   LDA.w $04B4                           ; $12AA07
-CODE_12AA0A:
   BEQ CODE_12AA41                       ; $12AA0A
   DEC.w $04B5                           ; $12AA0C
   BNE CODE_12A9F5                       ; $12AA0F
@@ -6934,7 +6932,6 @@ CODE_12B275:
   TYA                                   ; $12B277
   BNE CODE_12B285                       ; $12B278
   LDA.b $A8,x                           ; $12B27A
-CODE_12B27C:
   BEQ CODE_12B282                       ; $12B27C
   STY.b $9C                             ; $12B27E
   STY.b $A8,x                           ; $12B280
@@ -13508,9 +13505,28 @@ DATA_12E46F:
   dw CODE_12E962                        ; $12E483
   dw CODE_12E962                        ; $12E485
   dw CODE_12EC22                        ; $12E487
-  dw CODE_12AA0A                        ; $12E489
-  dw CODE_128E7C                        ; $12E48B
-  incbin "!baserom":$09648D..$0964AE    ; $12E48D-$12E4AD (33 bytes)
+
+CODE_12E489:
+  ASL                                   ; $12E489
+  TAX                                   ; $12E48A
+  JMP (DATA_12E48E,x)                   ; $12E48B
+DATA_12E48E:
+  dw CODE_12E92B                        ; $12E48E
+  dw CODE_12E92B                        ; $12E490
+  dw CODE_12E92B                        ; $12E492
+  dw CODE_12E92B                        ; $12E494
+  dw CODE_12E92B                        ; $12E496
+  dw CODE_12E92B                        ; $12E498
+  dw CODE_12EB11                        ; $12E49A
+  dw CODE_12EB11                        ; $12E49C
+  dw CODE_12EB11                        ; $12E49E
+  dw CODE_12EF7C                        ; $12E4A0
+  dw CODE_12EF7C                        ; $12E4A2
+  dw CODE_12EF7C                        ; $12E4A4
+  dw CODE_12EB3C                        ; $12E4A6
+  dw CODE_12EB3C                        ; $12E4A8
+  dw CODE_12ED26                        ; $12E4AA
+  dw CODE_12F04A                        ; $12E4AC
 
 SMB2_DrawSmallObject:
   LDA.w $050F                           ; $12E4AE  table by $050F
@@ -14157,7 +14173,34 @@ CODE_12E90E:
   BRA CODE_12E90E                       ; $12E928
 CODE_12E92A:
   RTS                                   ; $12E92A
-  incbin "!baserom":$09692B..$096962    ; $12E92B-$12E961 (55 bytes)
+CODE_12E92B:
+  LDX.w $050F                           ; $12E92B
+  CPX.b #$05                            ; $12E92E
+  BNE CODE_12E938                       ; $12E930
+  LDA.w $0545                           ; $12E932
+  BEQ CODE_12E938                       ; $12E935
+  INX                                   ; $12E937
+CODE_12E938:
+  LDA.w $B6FD,x                         ; $12E938
+  LDY.w $0635                           ; $12E93B
+  CPY.b #$06                            ; $12E93E
+  BEQ CODE_12E945                       ; $12E940
+  LDA.w $B6F6,x                         ; $12E942
+CODE_12E945:
+  LDY.w $00E7                           ; $12E945
+  PHA                                   ; $12E948
+  DEY                                   ; $12E949
+  JSR CODE_12F0C9                       ; $12E94A
+  JSL CODE_159745                       ; $12E94D
+  INY                                   ; $12E951
+  INY                                   ; $12E952
+  JSR CODE_12F106                       ; $12E953
+  JSL CODE_15978F                       ; $12E956
+  DEY                                   ; $12E95A
+  PLA                                   ; $12E95B
+  STA.b [$01],y                         ; $12E95C
+  JSR SMB2_ClearTileFlag                ; $12E95E
+  RTS                                   ; $12E961
 CODE_12E962:
   LDA.w $0635                           ; $12E962
   CMP.b #$04                            ; $12E965
@@ -14390,7 +14433,70 @@ CODE_12EAF9:
   JSR SMB2_ClearTileFlag                ; $12EB0D
 CODE_12EB10:
   RTS                                   ; $12EB10
-  incbin "!baserom":$096B11..$096B89    ; $12EB11-$12EB88 (120 bytes)
+CODE_12EB11:
+  LDY.b $E7                             ; $12EB11
+  LDA.w $050F                           ; $12EB13
+  SEC                                   ; $12EB16
+  SBC.b #$06                            ; $12EB17
+  TAX                                   ; $12EB19
+  LDA.w $B724,x                         ; $12EB1A
+CODE_12EB1D:
+  STA.b [$01],y                         ; $12EB1D
+  JSR SMB2_ClearTileFlag                ; $12EB1F
+  JSR SMB2_TileCursorDown               ; $12EB22
+  LDA.b [$01],y                         ; $12EB25
+  CMP.b #$40                            ; $12EB27
+  BNE CODE_12EB2F                       ; $12EB29
+  LDA.b #$6B                            ; $12EB2B
+  BRA CODE_12EB1D                       ; $12EB2D
+CODE_12EB2F:
+  TYA                                   ; $12EB2F
+  SEC                                   ; $12EB30
+  SBC.b #$10                            ; $12EB31
+  TAY                                   ; $12EB33
+  LDA.b #$6C                            ; $12EB34
+  STA.b [$01],y                         ; $12EB36
+  JSR SMB2_ClearTileFlag                ; $12EB38
+  RTS                                   ; $12EB3B
+CODE_12EB3C:
+  LDY.b $E7                             ; $12EB3C
+  LDA.w $050F                           ; $12EB3E
+  CMP.b #$0D                            ; $12EB41
+  BEQ CODE_12EB61                       ; $12EB43
+  DEY                                   ; $12EB45
+  JSR CODE_12F0C9                       ; $12EB46
+  JSL CODE_159745                       ; $12EB49
+  INY                                   ; $12EB4D
+  LDA.b #$C1                            ; $12EB4E
+  STA.b [$01],y                         ; $12EB50
+  JSR SMB2_ClearTileFlag                ; $12EB52
+  INY                                   ; $12EB55
+  JSR CODE_12F106                       ; $12EB56
+  JSL CODE_15978F                       ; $12EB59
+  DEY                                   ; $12EB5D
+CODE_12EB5E:
+  JSR SMB2_TileCursorDown               ; $12EB5E
+CODE_12EB61:
+  LDA.b [$01],y                         ; $12EB61
+  CMP.b #$40                            ; $12EB63
+  BNE CODE_12EB88                       ; $12EB65
+  DEY                                   ; $12EB67
+  JSR CODE_12F0C9                       ; $12EB68
+  JSL CODE_159745                       ; $12EB6B
+  INY                                   ; $12EB6F
+  LDA.b #$C2                            ; $12EB70
+  STA.b [$01],y                         ; $12EB72
+  JSR SMB2_ClearTileFlag                ; $12EB74
+  INY                                   ; $12EB77
+  JSR CODE_12F106                       ; $12EB78
+  JSL CODE_15978F                       ; $12EB7B
+  DEY                                   ; $12EB7F
+  LDA.b $EB                             ; $12EB80
+  BEQ CODE_12EB5E                       ; $12EB82
+  CPY.b #$E0                            ; $12EB84
+  BCC CODE_12EB5E                       ; $12EB86
+CODE_12EB88:
+  RTS                                   ; $12EB88
 CODE_12EB89:
   LDY.b $E7                             ; $12EB89
   DEY                                   ; $12EB8B
@@ -14617,7 +14723,9 @@ CODE_12ECFF:
   SBC.b $08                             ; $12ED09
   TAY                                   ; $12ED0B
   JMP CODE_12EC74                       ; $12ED0C
-  incbin "!baserom":$096D0F..$096D27    ; $12ED0F-$12ED26 (24 bytes)
+  incbin "!baserom":$096D0F..$096D26    ; $12ED0F-$12ED25 (23 bytes)
+CODE_12ED26:
+  RTS                                   ; $12ED26
 
 CODE_12ED27:
   LDY.b $E7                             ; $12ED27
@@ -15022,7 +15130,27 @@ CODE_12F023:
   BCC CODE_12F023                       ; $12F047
 CODE_12F049:
   RTS                                   ; $12F049
-  incbin "!baserom":$09704A..$097074    ; $12F04A-$12F073 (42 bytes)
+CODE_12F04A:
+  LDX.w $0635                           ; $12F04A
+  LDY.b $E7                             ; $12F04D
+  LDA.w $B7AB,x                         ; $12F04F
+  STA.b [$01],y                         ; $12F052
+  JSR SMB2_ClearTileFlag                ; $12F054
+CODE_12F057:
+  JSR SMB2_TileCursorDown               ; $12F057
+  LDA.b [$01],y                         ; $12F05A
+  CMP.b #$40                            ; $12F05C
+  BNE CODE_12F073                       ; $12F05E
+  LDX.w $0635                           ; $12F060
+  LDA.w $B7B2,x                         ; $12F063
+  STA.b [$01],y                         ; $12F066
+  JSR SMB2_ClearTileFlag                ; $12F068
+  CPX.b #$04                            ; $12F06B
+  BNE CODE_12F057                       ; $12F06D
+  CPY.b #$E0                            ; $12F06F
+  BCC CODE_12F057                       ; $12F071
+CODE_12F073:
+  RTS                                   ; $12F073
 CODE_12F074:
   DEC.b $E7                             ; $12F074
   DEC.b $E7                             ; $12F076
@@ -15844,7 +15972,7 @@ CODE_12F669:
   BRA CODE_12F61A                       ; $12F67C
 CODE_12F67E:
   LDA.w $050F                           ; $12F67E
-  JSR.w $E489                           ; $12F681
+  JSR CODE_12E489                       ; $12F681
   BRA CODE_12F61A                       ; $12F684
 
 SMB2_AdvanceObjectRow:
@@ -15875,16 +16003,33 @@ DATA_12F69F:
   dw CODE_12F712                        ; $12F6A7
   dw SMB2_ReadPagePointer               ; $12F6A9
   dw CODE_12F6D4                        ; $12F6AB
-  dw CODE_12AA0A                        ; $12F6AD
-  dw CODE_12B27C                        ; $12F6AF
-  incbin "!baserom":$0976B1..$0976C0    ; $12F6B1-$12F6BF (15 bytes)
+
+CODE_12F6AD:
+  ASL                                   ; $12F6AD
+  TAX                                   ; $12F6AE
+  JMP (DATA_12F6B2,x)                   ; $12F6AF
+DATA_12F6B2:
+  dw CODE_12F6F8                        ; $12F6B2
+  dw CODE_12F6FD                        ; $12F6B4
+  dw CODE_12F6CA                        ; $12F6B6
+  dw CODE_12F6C7                        ; $12F6B8
+  dw CODE_12F717                        ; $12F6BA
+  dw CODE_12F71C                        ; $12F6BC
+  dw CODE_12F71D                        ; $12F6BE
 CODE_12F6C0:
   INC.b $E9                             ; $12F6C0
 CODE_12F6C2:
   INC.b $E9                             ; $12F6C2
   STZ.b $E6                             ; $12F6C4
   RTS                                   ; $12F6C6
-  incbin "!baserom":$0976C7..$0976D4    ; $12F6C7-$12F6D3 (13 bytes)
+CODE_12F6C7:
+  INC.w $0542                           ; $12F6C7
+CODE_12F6CA:
+  INC.w $0542                           ; $12F6CA
+  STZ.b $0E                             ; $12F6CD
+  STZ.b $09                             ; $12F6CF
+  RTL                                   ; $12F6D1
+  incbin "!baserom":$0976D2..$0976D4    ; $12F6D2-$12F6D3 (2 bytes)
 CODE_12F6D4:
   INC.b $0F                             ; $12F6D4
   RTS                                   ; $12F6D6
@@ -15902,12 +16047,54 @@ SMB2_ReadPagePointer:
   STA.w $051F,x                         ; $12F6E7
   STY.b $0F                             ; $12F6EA
   RTS                                   ; $12F6EC
-  incbin "!baserom":$0976ED..$097712    ; $12F6ED-$12F711 (37 bytes)
+
+CODE_12F6ED:
+  LDY.b $0F                             ; $12F6ED
+  INY                                   ; $12F6EF
+  LDA.b ($D9),y                         ; $12F6F0
+  LSR                                   ; $12F6F2
+  LSR                                   ; $12F6F3
+  LSR                                   ; $12F6F4
+  LSR                                   ; $12F6F5
+  LSR                                   ; $12F6F6
+  RTS                                   ; $12F6F7
+CODE_12F6F8:
+  JSR CODE_12F6ED                       ; $12F6F8
+  BRA CODE_12F703                       ; $12F6FB
+CODE_12F6FD:
+  JSR CODE_12F6ED                       ; $12F6FD
+  CLC                                   ; $12F700
+  ADC.b #$08                            ; $12F701
+CODE_12F703:
+  STA.b $0E                             ; $12F703
+  LDA.b $EB                             ; $12F705
+  BNE CODE_12F711                       ; $12F707
+  LDA.b $0E                             ; $12F709
+  ASL                                   ; $12F70B
+  ASL                                   ; $12F70C
+  ASL                                   ; $12F70D
+  ASL                                   ; $12F70E
+  STA.b $0E                             ; $12F70F
+CODE_12F711:
+  RTL                                   ; $12F711
 CODE_12F712:
   STZ.b $E9                             ; $12F712
   STZ.b $E6                             ; $12F714
   RTS                                   ; $12F716
-  incbin "!baserom":$097717..$09772A    ; $12F717-$12F729 (19 bytes)
+CODE_12F717:
+  STZ.w $0542                           ; $12F717
+  STZ.b $0E                             ; $12F71A
+CODE_12F71C:
+  RTL                                   ; $12F71C
+CODE_12F71D:
+  LDY.b $0F                             ; $12F71D
+  INY                                   ; $12F71F
+  LDA.b ($D9),y                         ; $12F720
+  AND.b #$0F                            ; $12F722
+  ASL                                   ; $12F724
+  ASL                                   ; $12F725
+  STA.w $0560                           ; $12F726
+  RTL                                   ; $12F729
 
 SMB2_DrawAreaGround:
   STZ.w $0542                           ; $12F72A  ground setting $0543 over all pages
@@ -15933,7 +16120,7 @@ CODE_12F741:
   LDA.b ($D9),y                         ; $12F74E
   AND.b #$0F                            ; $12F750
   STY.b $0F                             ; $12F752
-  JSL $12F6AD                           ; $12F754
+  JSL CODE_12F6AD                       ; $12F754
   LDY.b $0F                             ; $12F758
   LDA.b ($D9),y                         ; $12F75A
   AND.b #$0F                            ; $12F75C
@@ -16158,11 +16345,11 @@ SMB2_GetAreaPagePointer:
   PLX                                   ; $12F8CF
 CODE_12F8D0:
   CLC                                   ; $12F8D0
-  ADC.w DATA_11AB83,x                   ; $12F8D1
+  ADC.w $AB83,x                         ; $12F8D1
   STA.b $02                             ; $12F8D4
-  LDA.w DATA_11AB78,x                   ; $12F8D6
+  LDA.w $AB78,x                         ; $12F8D6
   STA.b $01                             ; $12F8D9
-  LDA.w DATA_11AB8E,x                   ; $12F8DB
+  LDA.w $AB8E,x                         ; $12F8DB
   STA.b $03                             ; $12F8DE
   LDY.w $02F5                           ; $12F8E0
   RTS                                   ; $12F8E3
@@ -16622,7 +16809,7 @@ CODE_12FC30:
   BRL CODE_12FBB6                       ; $12FC43
 CODE_12FC46:
   LDA.w $050F                           ; $12FC46
-  JSR.w $E489                           ; $12FC49
+  JSR CODE_12E489                       ; $12FC49
   BRL CODE_12FBB6                       ; $12FC4C
 
 CODE_12FC4F:

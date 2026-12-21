@@ -6156,12 +6156,7 @@ CODE_20BBD6:
   BPL CODE_20BB76                       ; $20BBD7
   JSR CODE_20C0F7                       ; $20BBD9
   RTS                                   ; $20BBDC
-DATA_20BBDD:
-; data, 3 bytes (extent guessed); from read at $20BC3C
-  incbin "!baserom":$103BDD..$103BE0    ; $20BBDD-$20BBDF (3 bytes)
-DATA_20BBE0:
-; data, 3 bytes (extent guessed); from read at $20BC37
-  incbin "!baserom":$103BE0..$103BE3    ; $20BBE0-$20BBE2 (3 bytes)
+  incbin "!baserom":$103BDD..$103BE3    ; $20BBDD-$20BBE2 (6 bytes)
 
 CODE_20BBE3:
   PHB                                   ; $20BBE3
@@ -6176,7 +6171,9 @@ CODE_20BBE3:
   LDY.b #$01                            ; $20BBF1
 CODE_20BBF3:
   BNE CODE_20BBF6                       ; $20BBF3
-  incbin "!baserom":$103BF5..$103BF6    ; $20BBF5-$20BBF5 (1 bytes)
+
+CODE_20BBF5:
+  TAY                                   ; $20BBF5  executed in the emulator, not reached by the static trace
 CODE_20BBF6:
   STA.b $0E                             ; $20BBF6
   STY.b $87,x                           ; $20BBF8
@@ -6217,9 +6214,9 @@ CODE_20BC2E:
 CODE_20BC34:
   LDA.b #$00                            ; $20BC34
   SEC                                   ; $20BC36
-  SBC.w DATA_20BBE0,y                   ; $20BC37
+  SBC.w $BBE0,y                         ; $20BC37
   STA.b $00                             ; $20BC3A
-  LDA.w DATA_20BBDD,y                   ; $20BC3C
+  LDA.w $BBDD,y                         ; $20BC3C
   EOR.b #$FF                            ; $20BC3F
   STA.b $01                             ; $20BC41
   LDA.b $00                             ; $20BC43
@@ -6227,9 +6224,9 @@ CODE_20BC34:
   INC.b $01                             ; $20BC47
   JMP CODE_20BC56                       ; $20BC49
 CODE_20BC4C:
-  LDA.w DATA_20BBE0,y                   ; $20BC4C
+  LDA.w $BBE0,y                         ; $20BC4C
   STA.b $00                             ; $20BC4F
-  LDA.w DATA_20BBDD,y                   ; $20BC51
+  LDA.w $BBDD,y                         ; $20BC51
   STA.b $01                             ; $20BC54
 
 CODE_20BC56:
