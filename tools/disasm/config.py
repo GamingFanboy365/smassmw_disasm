@@ -60,6 +60,7 @@ def parse_int(tok):
 class Config:
     entries: dict = field(default_factory=dict)    # addr -> (m, x)
     names: dict = field(default_factory=dict)      # addr -> name
+    tablenames: list = field(default_factory=list)  # (table addr, prefix): derived names for its targets
     data: dict = field(default_factory=dict)       # addr -> (len, kind)
     ptrs: dict = field(default_factory=dict)       # addr -> (count, size, m, x)
     inline: dict = field(default_factory=dict)     # addr -> (size, m, x)
@@ -153,6 +154,10 @@ def _directive(cfg, d, toks, trailing, raw):
             _setname(cfg, addr, rest[1])
     elif d == "name":
         _setname(cfg, addr, rest[1])
+    elif d == "tablenames":
+        if not _NAME_RE.match(rest[1]):
+            raise ValueError(f"bad prefix {rest[1]!r}")
+        cfg.tablenames.append((addr, rest[1], parse_int(kv.get("first", "0"))))
     elif d == "data":
         cfg.data[addr] = (parse_int(rest[1]), kv.get("kind", "bin"))
         if len(rest) > 2:

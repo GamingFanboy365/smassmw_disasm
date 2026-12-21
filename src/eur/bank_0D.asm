@@ -17,10 +17,10 @@ org $0D8000
 SMBLL_Entry:
   JMP SMBLL_Init                        ; $0D8000
 
-CODE_0D8003:
+SMBLL_NMI_Jump:
   JMP SMBLL_NMI                         ; $0D8003
 
-CODE_0D8006:
+SMBLL_IRQ_Jump:
   JMP SMBLL_IRQ                         ; $0D8006
 CODE_0D8009:
   JML CopierWarningScreen               ; $0D8009
@@ -123,7 +123,7 @@ CODE_0D80D9:
   BNE CODE_0D80F3                       ; $0D80E8
   LDA.b #$80                            ; $0D80EA
   STA.w $1602                           ; $0D80EC
-  JML CODE_0080DE                       ; $0D80EF
+  JML Shell_ExitToGameSelect            ; $0D80EF
 CODE_0D80F3:
   LDA.w $0E7F                           ; $0D80F3
   BEQ CODE_0D80FD                       ; $0D80F6
@@ -2419,11 +2419,11 @@ CODE_0D9A6C:
   INC.w $075D                           ; $0D9A72
   LDA.w $0F06                           ; $0D9A75
   BEQ CODE_0D9A89                       ; $0D9A78
-  JSL CODE_00906C                       ; $0D9A7A
+  JSL Save_SMBLL                        ; $0D9A7A
   LDA.w $0F06                           ; $0D9A7E
   CMP.b #$01                            ; $0D9A81
   BEQ CODE_0D9A89                       ; $0D9A83
-  JML CODE_0080DE                       ; $0D9A85
+  JML Shell_ExitToGameSelect            ; $0D9A85
 CODE_0D9A89:
   JMP CODE_0DA039                       ; $0D9A89
 CODE_0D9A8C:
@@ -2555,7 +2555,7 @@ CODE_0D9E0E:
   STA.w $1304                           ; $0D9E29
   LDA.b #$0B                            ; $0D9E2C
   STA.w $071E                           ; $0D9E2E
-  JSL LL_LoadAreaPointers               ; $0D9E31
+  JSL SMBLL_LoadAreaPointers            ; $0D9E31
   LDA.w $07FB                           ; $0D9E35
   BNE CODE_0D9E4A                       ; $0D9E38
   LDA.w $075F                           ; $0D9E3A
@@ -2589,7 +2589,7 @@ CODE_0D9E6F:
   LDA.w $2142                           ; $0D9E6F
   CMP.b #$15                            ; $0D9E72
   BEQ CODE_0D9E7F                       ; $0D9E74
-  JSL CODE_0086FB                       ; $0D9E76
+  JSL Shell_ReadJoyPortBit0             ; $0D9E76
   LDA.b #$15                            ; $0D9E7A
   STA.w $2142                           ; $0D9E7C
 CODE_0D9E7F:
@@ -7198,9 +7198,9 @@ CODE_0DC0BF:
   BEQ CODE_0DC0F6                       ; $0DC0E7
   LDA.w $0EC8                           ; $0DC0E9
   BNE CODE_0DC0F2                       ; $0DC0EC
-  JML CODE_008139                       ; $0DC0EE
+  JML Shell_ExitToGameSelect_Copy       ; $0DC0EE
 CODE_0DC0F2:
-  JML CODE_0080DE                       ; $0DC0F2
+  JML Shell_ExitToGameSelect            ; $0DC0F2
 CODE_0DC0F6:
   JSL CODE_048000                       ; $0DC0F6
   JSR CODE_0DC15A                       ; $0DC0FA

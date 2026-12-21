@@ -17,10 +17,10 @@ org $038000
 SMB1_Entry:
   JMP SMB1_Init                         ; $038000
 
-CODE_038003:
+SMB1_NMI_Jump:
   JMP SMB1_NMI                          ; $038003
 
-CODE_038006:
+SMB1_IRQ_Jump:
   JMP SMB1_IRQ                          ; $038006
   incbin "!baserom":$018009..$018011    ; $038009-$038010 (8 bytes)
 CODE_038011:
@@ -257,7 +257,7 @@ CODE_03824F:
   BNE CODE_03825F                       ; $038254
   LDA.b #$80                            ; $038256
   STA.w $1602                           ; $038258
-  JML CODE_0080DE                       ; $03825B
+  JML Shell_ExitToGameSelect            ; $03825B
 CODE_03825F:
   LDA.w $0E7F                           ; $03825F
   BEQ CODE_038269                       ; $038262
@@ -2746,7 +2746,7 @@ CODE_039EBA:
   LDA.w $2142                           ; $039EBA
   CMP.b #$14                            ; $039EBD
   BEQ CODE_039ECA                       ; $039EBF
-  JSL CODE_0086F9                       ; $039EC1
+  JSL Shell_ReadJoyPortBit0             ; $039EC1
   LDA.b #$14                            ; $039EC5
   STA.w $2142                           ; $039EC7
 CODE_039ECA:
@@ -3095,11 +3095,11 @@ CODE_03A1C1:
   INC.w $075D                           ; $03A1C7
   LDA.w $0F06                           ; $03A1CA
   BEQ CODE_03A1DE                       ; $03A1CD
-  JSL CODE_008EC1                       ; $03A1CF
+  JSL Save_SMB1                         ; $03A1CF
   LDA.w $0F06                           ; $03A1D3
   CMP.b #$01                            ; $03A1D6
   BEQ CODE_03A1DE                       ; $03A1D8
-  JML CODE_0080DE                       ; $03A1DA
+  JML Shell_ExitToGameSelect            ; $03A1DA
 CODE_03A1DE:
   JMP CODE_03A1EF                       ; $03A1DE
 CODE_03A1E1:
@@ -7455,9 +7455,9 @@ CODE_03C2B8:
   BEQ CODE_03C2DF                       ; $03C2D0
   LDA.w $0EC8                           ; $03C2D2
   BNE CODE_03C2DB                       ; $03C2D5
-  JML CODE_008139                       ; $03C2D7
+  JML Shell_ExitToGameSelect_Copy       ; $03C2D7
 CODE_03C2DB:
-  JML CODE_0080DE                       ; $03C2DB
+  JML Shell_ExitToGameSelect            ; $03C2DB
 CODE_03C2DF:
   JSL CODE_048000                       ; $03C2DF
   JSR CODE_03C343                       ; $03C2E3

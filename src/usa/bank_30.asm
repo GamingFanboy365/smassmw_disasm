@@ -17,10 +17,10 @@ org $308000
 SMW_Entry:
   JMP SMW_Init                          ; $308000
 
-CODE_308003:
+SMW_NMI_Jump:
   JMP SMW_NMI                           ; $308003
 
-CODE_308006:
+SMW_IRQ_Jump:
   JMP SMW_IRQ                           ; $308006
 CODE_308009:
   JML CopierWarningScreen               ; $308009
@@ -2046,7 +2046,7 @@ CODE_3093B1:
   RTS                                   ; $3093C2
 CODE_3093C3:
   JSR CODE_30B898                       ; $3093C3
-  JSL CODE_0086F9                       ; $3093C6
+  JSL Shell_ReadJoyPortBit0             ; $3093C6
   INC.w $0100                           ; $3093CA
 
 CODE_3093CD:
@@ -2066,7 +2066,7 @@ CODE_3093D1:
   AND.b #$40                            ; $3093EB
   BEQ CODE_3093F3                       ; $3093ED
 CODE_3093EF:
-  JML CODE_0080DE                       ; $3093EF
+  JML Shell_ExitToGameSelect            ; $3093EF
 CODE_3093F3:
   LDA.b #$EC                            ; $3093F3
   JSR CODE_309410                       ; $3093F5
@@ -2973,7 +2973,7 @@ CODE_309B78:
   BNE CODE_309B83                       ; $309B7E
   JMP CODE_309E19                       ; $309B80
 CODE_309B83:
-  JML CODE_0080DE                       ; $309B83
+  JML Shell_ExitToGameSelect            ; $309B83
 
 CODE_309B87:
   PHB                                   ; $309B87
@@ -3009,7 +3009,7 @@ CODE_309BB0:
   JSR CODE_309AA0                       ; $309BB2
   TXA                                   ; $309BB5
   BEQ CODE_309BBC                       ; $309BB6
-  JML CODE_0080DE                       ; $309BB8
+  JML Shell_ExitToGameSelect            ; $309BB8
 CODE_309BBC:
   JSL CODE_309C0B                       ; $309BBC
   RTS                                   ; $309BC0
@@ -3108,7 +3108,7 @@ CODE_309C97:
   AND.b #$40                            ; $309CA9
   BEQ CODE_309CB1                       ; $309CAB
 CODE_309CAD:
-  JML CODE_0080DE                       ; $309CAD
+  JML Shell_ExitToGameSelect            ; $309CAD
 CODE_309CB1:
   JSL $7F8000                           ; $309CB1
   LDA.b #$04                            ; $309CB5
@@ -3297,7 +3297,7 @@ CODE_309DF6:
   ORA.w $0DA3                           ; $309DFF
   AND.b #$40                            ; $309E02
   BEQ CODE_309E0A                       ; $309E04
-  JML CODE_0080DE                       ; $309E06
+  JML Shell_ExitToGameSelect            ; $309E06
 CODE_309E0A:
   LDY.b #$04                            ; $309E0A
   JSR CODE_309A9B                       ; $309E0C
@@ -3452,7 +3452,7 @@ CODE_309F5D:
   BNE CODE_309F71                       ; $309F65
   LDA.l $701FF2                         ; $309F67
   BEQ CODE_309F71                       ; $309F6B
-  JML CODE_0080DE                       ; $309F6D
+  JML Shell_ExitToGameSelect            ; $309F6D
 CODE_309F71:
   LDA.w $0DAF                           ; $309F71
   EOR.b #$01                            ; $309F74

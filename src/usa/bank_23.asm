@@ -418,7 +418,7 @@ CODE_238441:
   BEQ CODE_238452                       ; $238444
   DEC.w $02DD                           ; $238446
   BNE CODE_23844F                       ; $238449
-  JML CODE_0080DE                       ; $23844B
+  JML Shell_ExitToGameSelect            ; $23844B
 CODE_23844F:
   JMP CODE_238577                       ; $23844F
 CODE_238452:
@@ -524,7 +524,7 @@ CODE_2384FE:
   LDA.b #$F3                            ; $238520
   STA.w $1202                           ; $238522
 CODE_238525:
-  JSL CODE_0091EB                       ; $238525
+  JSL Save_SMB3                         ; $238525
   LDA.w $1DCB                           ; $238529
   CMP.b #$78                            ; $23852C
   BNE CODE_23853E                       ; $23852E

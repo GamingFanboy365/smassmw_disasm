@@ -17,10 +17,10 @@ org $208000
 SMB3_Entry:
   JMP SMB3_Init                         ; $208000
 
-CODE_208003:
+SMB3_NMI_Jump:
   JMP SMB3_NMI                          ; $208003
 
-CODE_208006:
+SMB3_IRQ_Jump:
   JMP SMB3_IRQ                          ; $208006
   incbin "!baserom":$100009..$10001F    ; $208009-$20801E (22 bytes)
 
@@ -4191,7 +4191,7 @@ CODE_20A38A:
   LDA.l $7F300C                         ; $20A3F9
   BEQ CODE_20A406                       ; $20A3FD
   JSR CODE_20801F                       ; $20A3FF
-  JML CODE_0080DE                       ; $20A402
+  JML Shell_ExitToGameSelect            ; $20A402
 CODE_20A406:
   JSR CODE_20801F                       ; $20A406
   JSL CODE_25F9A1                       ; $20A409
@@ -4924,7 +4924,7 @@ CODE_20B0FE:
   STA.w $0204                           ; $20B10D
   JSR CODE_20A4B6                       ; $20B110
   JSR CODE_20A4DA                       ; $20B113
-  JSL CODE_0086FB                       ; $20B116
+  JSL Shell_ReadJoyPortBit0             ; $20B116
 
 CODE_20B11A:
   JSL CODE_22E0A9                       ; $20B11A
@@ -5017,7 +5017,7 @@ CODE_20B1CD:
   BEQ CODE_20B1F4                       ; $20B1D7
   LDA.l $701FF2                         ; $20B1D9
   BEQ CODE_20B1E3                       ; $20B1DD
-  JML CODE_0080DE                       ; $20B1DF
+  JML Shell_ExitToGameSelect            ; $20B1DF
 CODE_20B1E3:
   LDA.b $AC                             ; $20B1E3
   CMP.b #$06                            ; $20B1E5
@@ -5033,13 +5033,13 @@ CODE_20B1F4:
   ORA.b $F5                             ; $20B1F6
   AND.b #$40                            ; $20B1F8
   BEQ CODE_20B200                       ; $20B1FA
-  JML CODE_0080DE                       ; $20B1FC
+  JML Shell_ExitToGameSelect            ; $20B1FC
 CODE_20B200:
   LDA.b $F2                             ; $20B200
   ORA.b $F3                             ; $20B202
   AND.b #$40                            ; $20B204
   BEQ CODE_20B20C                       ; $20B206
-  JML CODE_0080DE                       ; $20B208
+  JML Shell_ExitToGameSelect            ; $20B208
 CODE_20B20C:
   DEC.b $B1                             ; $20B20C
   BPL CODE_20B1AD                       ; $20B20E
@@ -5069,7 +5069,7 @@ CODE_20B236:
 CODE_20B23F:
   LDA.l $701FF2                         ; $20B23F
   BEQ CODE_20B249                       ; $20B243
-  JML CODE_008139                       ; $20B245
+  JML Shell_ExitToGameSelect_Copy       ; $20B245
 CODE_20B249:
   LDA.b #$80                            ; $20B249
   STA.b $16                             ; $20B24B
@@ -5300,7 +5300,7 @@ CODE_20B3F1:
   BEQ CODE_20B412                       ; $20B3F7
   LDA.l $701FF2                         ; $20B3F9
   BEQ CODE_20B403                       ; $20B3FD
-  JML CODE_0080DE                       ; $20B3FF
+  JML Shell_ExitToGameSelect            ; $20B3FF
 CODE_20B403:
   LDA.b $AC                             ; $20B403
   CMP.b #$06                            ; $20B405
@@ -5315,13 +5315,13 @@ CODE_20B412:
   ORA.b $F5                             ; $20B414
   AND.b #$40                            ; $20B416
   BEQ CODE_20B41E                       ; $20B418
-  JML CODE_0080DE                       ; $20B41A
+  JML Shell_ExitToGameSelect            ; $20B41A
 CODE_20B41E:
   LDA.b $F2                             ; $20B41E
   ORA.b $F3                             ; $20B420
   AND.b #$40                            ; $20B422
   BEQ CODE_20B42A                       ; $20B424
-  JML CODE_0080DE                       ; $20B426
+  JML Shell_ExitToGameSelect            ; $20B426
 CODE_20B42A:
   RTS                                   ; $20B42A
 CODE_20B42B:
@@ -5408,7 +5408,7 @@ CODE_20B550:
   BNE CODE_20B577                       ; $20B55A
   LDA.l $701FF2                         ; $20B55C
   BEQ CODE_20B566                       ; $20B560
-  JML CODE_0080DE                       ; $20B562
+  JML Shell_ExitToGameSelect            ; $20B562
 CODE_20B566:
   LDA.b $AC                             ; $20B566
   CMP.b #$06                            ; $20B568
@@ -5428,13 +5428,13 @@ CODE_20B57D:
   ORA.b $F5                             ; $20B57F
   AND.b #$40                            ; $20B581
   BEQ CODE_20B589                       ; $20B583
-  JML CODE_0080DE                       ; $20B585
+  JML Shell_ExitToGameSelect            ; $20B585
 CODE_20B589:
   LDA.b $F2                             ; $20B589
   ORA.b $F3                             ; $20B58B
   AND.b #$40                            ; $20B58D
   BEQ CODE_20B595                       ; $20B58F
-  JML CODE_0080DE                       ; $20B591
+  JML Shell_ExitToGameSelect            ; $20B591
 CODE_20B595:
   RTS                                   ; $20B595
 CODE_20B596:
@@ -5838,13 +5838,13 @@ CODE_20B885:
   ORA.b $F5                             ; $20B88F
   AND.b #$40                            ; $20B891
   BEQ CODE_20B899                       ; $20B893
-  JML CODE_0080DE                       ; $20B895
+  JML Shell_ExitToGameSelect            ; $20B895
 CODE_20B899:
   LDA.b $F2                             ; $20B899
   ORA.b $F3                             ; $20B89B
   AND.b #$40                            ; $20B89D
   BEQ CODE_20B8EA                       ; $20B89F
-  JML CODE_0080DE                       ; $20B8A1
+  JML Shell_ExitToGameSelect            ; $20B8A1
 CODE_20B8A5:
   LDA.w $072B                           ; $20B8A5
   CMP.b #$02                            ; $20B8A8
@@ -5861,7 +5861,7 @@ CODE_20B8BA:
   STA.b $BD                             ; $20B8C2
   LDA.l $701FF2                         ; $20B8C4
   BEQ CODE_20B8CE                       ; $20B8C8
-  JML CODE_0080DE                       ; $20B8CA
+  JML Shell_ExitToGameSelect            ; $20B8CA
 CODE_20B8CE:
   JSR CODE_20A4B6                       ; $20B8CE
   INC.b $AD                             ; $20B8D1

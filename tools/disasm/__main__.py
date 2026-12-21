@@ -8,6 +8,7 @@ import glob
 import hashlib
 import json
 import os
+import pickle
 import sys
 
 from . import config, emit, tracer, classify, unused, data
@@ -70,7 +71,31 @@ def main(argv=None):
     # Learn jump engines and register-width effects first (truncating
     # suspicious tables per pass only), then let table truncations
     # accumulate until nothing changes.
-    t, learned, npass, ok = tracer.converge(rom, cfg)
+    # The trace only depends on the ROM, the tracer and the config lines
+    # that are not pure naming; reuse the last one when those are unchanged.
+    key = hashlib.sha1(rom)
+    for f in ("tracer.py", "consts.py", "opcodes.py", "config.py"):
+        key.update(open(os.path.join(ROOT, "tools", "disasm", f), "rb").read())
+    for path in cfgfiles:
+        for line in open(path, encoding="utf-8"):
+            if line.split(None, 1)[:1] not in (["name"], ["comment"], ["tablenames"], ["unused"]):
+                key.update(line.encode())
+    key = key.hexdigest()
+    cache = os.path.join(ROOT, "build", args.region, "trace.pkl")
+    t = None
+    if os.path.exists(cache):
+        try:
+            with open(cache, "rb") as fh:
+                old = pickle.load(fh)
+            if old.get("key") == key:
+                snap = old["snapshot"]
+                t = pickle.loads(snap)
+                learned, npass, ok = old["learned"], old["npass"], old["ok"]
+        except Exception:
+            t = None
+    if t is None:
+        t, learned, npass, ok = tracer.converge(rom, cfg)
+        snap = pickle.dumps(t)
     if not args.quiet:
         print(f"{args.region}: trace {'converged' if ok else 'DID NOT converge'} after {npass} passes; "
               f"{len(learned['inline'])} jump engines, {len(learned['exit'])} width-changing routines")
@@ -87,12 +112,18 @@ def main(argv=None):
 
     # Reports -----------------------------------------------------------
     stats = classify.classify(rom, t, cfg, em.labels, regions)
+    routines = stats.pop("_routines")
     write_data_map(regions, args.region)
     os.makedirs(os.path.join(ROOT, "progress"), exist_ok=True)
     with open(os.path.join(ROOT, "progress", f"{args.region}.json"), "w") as fh:
         json.dump(stats, fh, indent=1, sort_keys=True)
         fh.write("\n")
     os.makedirs(os.path.join(ROOT, "build", args.region), exist_ok=True)
+    # Cached trace for tools that compare regions (tools/disasm/portnames.py).
+    with open(os.path.join(ROOT, "build", args.region, "trace.pkl"), "wb") as fh:
+        pickle.dump({"tracer": t, "labels": em.labels.by_pc, "auto": em.labels.auto,
+                     "routines": routines, "key": key, "learned": learned, "npass": npass,
+                     "ok": ok, "snapshot": snap}, fh)
     with open(os.path.join(ROOT, "build", args.region, "trace_issues.txt"), "w") as fh:
         for pc, text in sorted(t.issues, key=lambda i: -1 if i[0] is None else i[0]):
             where = f"${pc_to_snes(pc):06X}" if pc is not None else "-------"

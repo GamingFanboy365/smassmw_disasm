@@ -68,6 +68,12 @@ def classify(rom, t, cfg, labels, regions=()):
         routines.update(p for _s, p in st.targets if p is not None)
     routines = {p for p in routines if p in t.insns}
     named_routines = sum(1 for p in routines if p in labels.by_pc and p not in labels.auto)
+    derived_routines = sum(1 for p in routines if p in labels.derived)
+    for b in banks:
+        bk = int(b["bank"], 16)
+        rs = [p for p in routines if p >> 15 == bk]
+        b["routines"] = len(rs)
+        b["named"] = sum(1 for p in rs if p in labels.by_pc and p not in labels.auto)
     total_labels = len(labels.by_pc)
     named_labels = total_labels - len(labels.auto)
 
@@ -83,9 +89,10 @@ def classify(rom, t, cfg, labels, regions=()):
         "bytes": totals,
         "data_kinds": kinds,
         "banks": banks,
-        "routines": {"total": len(routines), "named": named_routines},
+        "routines": {"total": len(routines), "named": named_routines, "derived": derived_routines},
         "labels": {"total": total_labels, "named": named_labels},
         "unused_entries": len(cfg.unused),
+        "_routines": sorted(routines),
         "percent": {
             "classified": round(pct_class, 3),
             "named": round(pct_named, 3),

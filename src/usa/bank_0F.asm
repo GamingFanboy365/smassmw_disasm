@@ -1916,7 +1916,7 @@ CODE_0FDB62:
   STA.w $0772                           ; $0FDB75
   LDX.w $0B77                           ; $0FDB78
   BEQ CODE_0FDB81                       ; $0FDB7B
-  JSL CODE_00906A                       ; $0FDB7D
+  JSL Save_SMBLL                        ; $0FDB7D
 CODE_0FDB81:
   RTS                                   ; $0FDB81
 CODE_0FDB82:
@@ -1924,7 +1924,7 @@ CODE_0FDB82:
   STA.w $0F8A                           ; $0FDB84
   LDA.w $0B77                           ; $0FDB87
   BEQ CODE_0FDB90                       ; $0FDB8A
-  JSL CODE_00906A                       ; $0FDB8C
+  JSL Save_SMBLL                        ; $0FDB8C
 CODE_0FDB90:
   RTS                                   ; $0FDB90
   incbin "!baserom":$07DB91..$07DC34    ; $0FDB91-$0FDC33 (163 bytes)
@@ -2160,7 +2160,7 @@ CODE_0FDDFC:
   CMP.b #$02                            ; $0FDE16
   BNE CODE_0FDE1E                       ; $0FDE18
 CODE_0FDE1A:
-  JML CODE_0080DE                       ; $0FDE1A
+  JML Shell_ExitToGameSelect            ; $0FDE1A
 CODE_0FDE1E:
   JSR CODE_0FDC34                       ; $0FDE1E
   RTS                                   ; $0FDE21

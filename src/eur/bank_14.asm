@@ -1597,7 +1597,7 @@ CODE_14DB05:
 CODE_14DB11:
   RTL                                   ; $14DB11
 CODE_14DB12:
-  JSL CODE_009112                       ; $14DB12
+  JSL Save_SMB2                         ; $14DB12
   LDA.b #$3B                            ; $14DB16
   STA.w $1DE0                           ; $14DB18
 CODE_14DB1B:
@@ -1610,7 +1610,7 @@ CODE_14DB20:
   BNE CODE_14DB20                       ; $14DB2B
   RTL                                   ; $14DB2D
 CODE_14DB2E:
-  JSL CODE_009112                       ; $14DB2E
+  JSL Save_SMB2                         ; $14DB2E
   LDA.b #$3B                            ; $14DB32
   STA.w $1DE0                           ; $14DB34
   LDA.b #$F3                            ; $14DB37
@@ -1633,7 +1633,7 @@ CODE_14DB4F:
 CODE_14DB5E:
   DEC.w $0794                           ; $14DB5E
   BNE CODE_14DB41                       ; $14DB61
-  JML CODE_0080DE                       ; $14DB63
+  JML Shell_ExitToGameSelect            ; $14DB63
 
 CODE_14DB67:
   LDA.b $1B                             ; $14DB67
@@ -1718,7 +1718,7 @@ CODE_14DC04:
 CODE_14DC17:
   DEC.w $0794                           ; $14DC17
   BNE CODE_14DC04                       ; $14DC1A
-  JML CODE_0080DE                       ; $14DC1C
+  JML Shell_ExitToGameSelect            ; $14DC1C
 
 CODE_14DC20:
   PHB                                   ; $14DC20

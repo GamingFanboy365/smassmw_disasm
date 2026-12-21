@@ -12954,7 +12954,7 @@ CODE_29ED9B:
 CODE_29EDAC:
   LDA.b #$F3                            ; $29EDAC
   STA.w $1202                           ; $29EDAE
-  JML CODE_0080DE                       ; $29EDB1
+  JML Shell_ExitToGameSelect            ; $29EDB1
 CODE_29EDB5:
   PLY                                   ; $29EDB5
   PLX                                   ; $29EDB6
@@ -12993,7 +12993,7 @@ CODE_29EDFC:
   STZ.w $1D00,x                         ; $29EDFC
   DEX                                   ; $29EDFF
   BPL CODE_29EDFC                       ; $29EE00
-  JSL CODE_0091EB                       ; $29EE02
+  JSL Save_SMB3                         ; $29EE02
   RTS                                   ; $29EE06
 
 CODE_29EE07:
@@ -13097,7 +13097,7 @@ CODE_29EEBC:
   LDA.b #$F3                            ; $29EEDA
   STA.w $1202                           ; $29EEDC
 CODE_29EEDF:
-  JSL CODE_0091EB                       ; $29EEDF
+  JSL Save_SMB3                         ; $29EEDF
   LDA.b #$22                            ; $29EEE3
   STA.w $02DD                           ; $29EEE5
 CODE_29EEE8:
@@ -13111,7 +13111,7 @@ CODE_29EEE8:
   STZ.w $1200                           ; $29EEFB
   LDA.b #$80                            ; $29EEFE
   STA.w $1202                           ; $29EF00
-  JML CODE_0080DE                       ; $29EF03
+  JML Shell_ExitToGameSelect            ; $29EF03
 CODE_29EF07:
   STZ.w $02DD                           ; $29EF07
   PLY                                   ; $29EF0A

@@ -42,18 +42,23 @@ def module_table(stats, mods):
     for b in stats["banks"]:
         bank = int(b["bank"], 16)
         name = mods.get(bank, "Shell (bank $00)" if bank == 0 else "Data banks (unassigned)")
-        g = groups.setdefault(name, {"banks": [], "total": 0, "unknown": 0, "code": 0})
+        g = groups.setdefault(name, {"banks": [], "total": 0, "unknown": 0, "code": 0,
+                                     "routines": 0, "named": 0})
+        g["routines"] += b.get("routines", 0)
+        g["named"] += b.get("named", 0)
         g["banks"].append(bank)
         g["total"] += sum(b[k] for k in ("unknown", "code", "table", "data", "padding", "probable"))
         g["unknown"] += b["unknown"] + b["probable"]
         g["code"] += b["code"]
-    rows = ["| Part | Banks | Code bytes | Classified |", "|---|---|---:|---:|"]
+    rows = ["| Part | Banks | Code bytes | Classified | Named routines |", "|---|---|---:|---:|---:|"]
     for name, g in groups.items():
         pct = 100.0 * (g["total"] - g["unknown"]) / g["total"]
         banks = g["banks"]
         span = ", ".join(f"${b:02X}" for b in banks) if len(banks) <= 4 else \
             f"{len(banks)} banks"
-        rows.append(f"| {name} | {span} | {g['code']:,} | {pct:5.1f}% {bar(pct)} |")
+        npct = 100.0 * g["named"] / g["routines"] if g["routines"] else 0.0
+        named = f"{g['named']}/{g['routines']} ({npct:.1f}%)" if g["routines"] else "-"
+        rows.append(f"| {name} | {span} | {g['code']:,} | {pct:5.1f}% {bar(pct)} | {named} |")
     return "\n".join(rows)
 
 
@@ -84,7 +89,8 @@ def summary_line(region, s):
     p = s["percent"]
     return (f"| {region.upper()} | **{p['overall']:.2f}%** {bar(p['overall'])} | "
             f"{p['classified']:.2f}% | {p['named']:.2f}% "
-            f"({s['routines']['named']}/{s['routines']['total']}) |")
+            f"({s['routines']['named']}/{s['routines']['total']}; "
+            f"{s['routines'].get('derived', 0)} derived) |")
 
 
 def main():
@@ -109,7 +115,9 @@ def main():
            "Data whose start is referenced but whose size is not yet known is reported as "
            "*probable data* and not counted.",
            "* **Named**: routines (call / jump / table targets) with a real name instead of "
-           "`CODE_xxxxxx`.",
+           "`CODE_xxxxxx`. *Derived* names follow mechanically from another name: entry "
+           "`NN` of a named jump table (`tablenames`), or a thin wrapper around a named "
+           "routine (`_Long` / `_Near`). They are counted, and shown separately.",
            "* **Overall** = (classified + named) / 2.", ""]
     for r, s in stats.items():
         mods = module_of_banks(r)

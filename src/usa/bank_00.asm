@@ -58,7 +58,7 @@ CODE_00803B:
   LDA.b #$81                            ; $008058
   STA.w $4200                           ; $00805A
   STA.w $001C                           ; $00805D
-  JSR CODE_008C6C                       ; $008060
+  JSR Shell_CheckSRAM                   ; $008060
   NOP                                   ; $008063
   NOP                                   ; $008064
 ; Copier/SRAM check: write $AA/$55 to $70:2000 and compare with $70:0000.
@@ -72,60 +72,60 @@ CODE_00803B:
   CMP.l $700000                         ; $008077
   BNE Reset_CopierCheckFailed           ; $00807B
 
-CODE_00807D:
-  LDA.w $0122                           ; $00807D
-  BEQ CODE_00807D                       ; $008080
-  JSR CODE_008710                       ; $008082
+Shell_MainLoop:
+  LDA.w $0122                           ; $00807D  waits for $0122 (set by NMI), reads pads, runs state $E0
+  BEQ Shell_MainLoop                    ; $008080
+  JSR Shell_ReadJoypads                 ; $008082
   CLI                                   ; $008085
   INC.b $FD                             ; $008086
   LDX.b $E0                             ; $008088
   LDA.w DATA_008881,x                   ; $00808A
   BEQ CODE_008092                       ; $00808D
-  JSR CODE_00875D                       ; $00808F
+  JSR Shell_ClearOAMBuffer              ; $00808F
 CODE_008092:
   JSL RunShellState                     ; $008092
   LDX.b $E0                             ; $008096
   LDA.w DATA_008881,x                   ; $008098
   BEQ CODE_0080A0                       ; $00809B
-  JSR CODE_0087B7                       ; $00809D
+  JSR Shell_PackOAMHighTable            ; $00809D
 CODE_0080A0:
   STZ.w $0122                           ; $0080A0
-  JMP CODE_00807D                       ; $0080A3
+  JMP Shell_MainLoop                    ; $0080A3
 ShellStatePtrs_Lo:
-  db CODE_0099C0&$FF                    ; $0080A6
-  db CODE_00A108&$FF                    ; $0080A7
-  db CODE_00A19B&$FF                    ; $0080A8
-  db CODE_00B2AB&$FF                    ; $0080A9
-  db CODE_00B51F&$FF                    ; $0080AA
-  db CODE_00B37E&$FF                    ; $0080AB
-  db CODE_00A0F5&$FF                    ; $0080AC
-  db CODE_008A37&$FF                    ; $0080AD
-  db CODE_0081A3&$FF                    ; $0080AE
-  db CODE_00822E&$FF                    ; $0080AF
+  db ShellState_00&$FF                  ; $0080A6
+  db ShellState_01&$FF                  ; $0080A7
+  db ShellState_02&$FF                  ; $0080A8
+  db ShellState_03&$FF                  ; $0080A9
+  db ShellState_04&$FF                  ; $0080AA
+  db ShellState_05&$FF                  ; $0080AB
+  db ShellState_06&$FF                  ; $0080AC
+  db ShellState_UploadGameSPC&$FF       ; $0080AD
+  db ShellState_LaunchGame&$FF          ; $0080AE
+  db ShellState_LaunchDemo&$FF          ; $0080AF
   incbin "!baserom":$0000B0..$0000B1    ; $0080B0-$0080B0 (1 bytes)
 ShellStatePtrs_Hi:
-  db (CODE_0099C0>>8)&$FF               ; $0080B1
-  db (CODE_00A108>>8)&$FF               ; $0080B2
-  db (CODE_00A19B>>8)&$FF               ; $0080B3
-  db (CODE_00B2AB>>8)&$FF               ; $0080B4
-  db (CODE_00B51F>>8)&$FF               ; $0080B5
-  db (CODE_00B37E>>8)&$FF               ; $0080B6
-  db (CODE_00A0F5>>8)&$FF               ; $0080B7
-  db (CODE_008A37>>8)&$FF               ; $0080B8
-  db (CODE_0081A3>>8)&$FF               ; $0080B9
-  db (CODE_00822E>>8)&$FF               ; $0080BA
+  db (ShellState_00>>8)&$FF             ; $0080B1
+  db (ShellState_01>>8)&$FF             ; $0080B2
+  db (ShellState_02>>8)&$FF             ; $0080B3
+  db (ShellState_03>>8)&$FF             ; $0080B4
+  db (ShellState_04>>8)&$FF             ; $0080B5
+  db (ShellState_05>>8)&$FF             ; $0080B6
+  db (ShellState_06>>8)&$FF             ; $0080B7
+  db (ShellState_UploadGameSPC>>8)&$FF  ; $0080B8
+  db (ShellState_LaunchGame>>8)&$FF     ; $0080B9
+  db (ShellState_LaunchDemo>>8)&$FF     ; $0080BA
   incbin "!baserom":$0000BB..$0000BC    ; $0080BB-$0080BB (1 bytes)
 ShellStatePtrs_Bank:
-  db (CODE_0099C0>>16)&$FF              ; $0080BC
-  db (CODE_00A108>>16)&$FF              ; $0080BD
-  db (CODE_00A19B>>16)&$FF              ; $0080BE
-  db (CODE_00B2AB>>16)&$FF              ; $0080BF
-  db (CODE_00B51F>>16)&$FF              ; $0080C0
-  db (CODE_00B37E>>16)&$FF              ; $0080C1
-  db (CODE_00A0F5>>16)&$FF              ; $0080C2
-  db (CODE_008A37>>16)&$FF              ; $0080C3
-  db (CODE_0081A3>>16)&$FF              ; $0080C4
-  db (CODE_00822E>>16)&$FF              ; $0080C5
+  db (ShellState_00>>16)&$FF            ; $0080BC
+  db (ShellState_01>>16)&$FF            ; $0080BD
+  db (ShellState_02>>16)&$FF            ; $0080BE
+  db (ShellState_03>>16)&$FF            ; $0080BF
+  db (ShellState_04>>16)&$FF            ; $0080C0
+  db (ShellState_05>>16)&$FF            ; $0080C1
+  db (ShellState_06>>16)&$FF            ; $0080C2
+  db (ShellState_UploadGameSPC>>16)&$FF ; $0080C3
+  db (ShellState_LaunchGame>>16)&$FF    ; $0080C4
+  db (ShellState_LaunchDemo>>16)&$FF    ; $0080C5
   incbin "!baserom":$0000C6..$0000C7    ; $0080C6-$0080C6 (1 bytes)
 
 RunShellState:
@@ -138,8 +138,8 @@ RunShellState:
   STA.b $05                             ; $0080D9
   JML [$0003]                           ; $0080DB
 
-CODE_0080DE:
-  JSL CODE_008872                       ; $0080DE
+Shell_ExitToGameSelect:
+  JSL Shell_ForceBlank                  ; $0080DE  games JML here to return to the menu ($E0=0, $E1=3)
   STZ.w $4200                           ; $0080E2
   LDA.b #$00                            ; $0080E5
   PHA                                   ; $0080E7
@@ -175,10 +175,10 @@ CODE_0080DE:
   LDA.b #$81                            ; $00812E
   STA.w $4200                           ; $008130
   STA.w $001C                           ; $008133
-  JMP CODE_00807D                       ; $008136
+  JMP Shell_MainLoop                    ; $008136
 
-CODE_008139:
-  JSL CODE_008872                       ; $008139
+Shell_ExitToGameSelect_Copy:
+  JSL Shell_ForceBlank                  ; $008139  byte-identical copy of Shell_ExitToGameSelect
   STZ.w $4200                           ; $00813D
   LDA.b #$00                            ; $008140
   PHA                                   ; $008142
@@ -214,7 +214,7 @@ CODE_008139:
   LDA.b #$81                            ; $008189
   STA.w $4200                           ; $00818B
   STA.w $001C                           ; $00818E
-  JMP CODE_00807D                       ; $008191
+  JMP Shell_MainLoop                    ; $008191
 DATA_008194:
 ; data, 5 bytes (extent guessed); from read at $0081D5
   incbin "!baserom":$000194..$000199    ; $008194-$008198 (5 bytes)
@@ -224,8 +224,8 @@ DATA_008199:
 DATA_00819E:
 ; data, 5 bytes (extent guessed); from read at $0081E1
   incbin "!baserom":$00019E..$0001A3    ; $00819E-$0081A2 (5 bytes)
-CODE_0081A3:
-  LDX.b #$0F                            ; $0081A3
+ShellState_LaunchGame:
+  LDX.b #$0F                            ; $0081A3  state 8: saves $70-$7F, clears WRAM, sets $7FFF00, JMLs to the game
 CODE_0081A5:
   LDA.b $70,x                           ; $0081A5
   STA.l $700490,x                       ; $0081A7
@@ -240,7 +240,7 @@ CODE_0081A5:
   STA.b $00                             ; $0081BF
   LDA.w #$0000                          ; $0081C1
   LDY.b #$7F                            ; $0081C4
-  JSL CODE_0086D2                       ; $0081C6
+  JSL DMA_ClearMemory                   ; $0081C6
   SEP.b #$20                            ; $0081CA
   LDA.b $D0                             ; $0081CC
   TAX                                   ; $0081CE
@@ -258,12 +258,12 @@ CODE_0081A5:
   STA.b $00                             ; $0081EC
   LDA.w #$0010                          ; $0081EE
   LDY.b #$00                            ; $0081F1
-  JSL CODE_0086D2                       ; $0081F3
+  JSL DMA_ClearMemory                   ; $0081F3
   LDA.w #$1E00                          ; $0081F7
   STA.b $00                             ; $0081FA
   LDA.w #$0200                          ; $0081FC
   LDY.b #$00                            ; $0081FF
-  JSL CODE_0086D2                       ; $008201
+  JSL DMA_ClearMemory                   ; $008201
   SEP.b #$20                            ; $008205
   PLB                                   ; $008207
   PLB                                   ; $008208
@@ -280,8 +280,8 @@ CODE_0081A5:
   STA.l $7FFF02                         ; $008225
   SEP.b #$10                            ; $008229
   JML [$0003]                           ; $00822B
-CODE_00822E:
-  SEI                                   ; $00822E
+ShellState_LaunchDemo:
+  SEI                                   ; $00822E  state 9: cycles $701FF0 through 0-4 and starts that game with $701FF2=1
   STZ.w $4200                           ; $00822F
   STZ.w $420C                           ; $008232
   STZ.b $E1                             ; $008235
@@ -316,7 +316,7 @@ CODE_00825E:
   STZ.w $2140                           ; $008270
   STZ.w $2142                           ; $008273
   STZ.w $2143                           ; $008276
-  JSR CODE_008B85                       ; $008279
+  JSR Shell_UploadSPC_SMW               ; $008279
 CODE_00827C:
   PLX                                   ; $00827C
   LDA.l DATA_008194,x                   ; $00827D
@@ -330,17 +330,17 @@ CODE_00827C:
   STA.b $00                             ; $008294
   LDA.w #$0010                          ; $008296
   LDY.b #$00                            ; $008299
-  JSL CODE_0086D2                       ; $00829B
+  JSL DMA_ClearMemory                   ; $00829B
   LDA.w #$1E00                          ; $00829F
   STA.b $00                             ; $0082A2
   LDA.w #$0200                          ; $0082A4
   LDY.b #$00                            ; $0082A7
-  JSL CODE_0086D2                       ; $0082A9
+  JSL DMA_ClearMemory                   ; $0082A9
   LDA.w #$0000                          ; $0082AD
   STA.b $00                             ; $0082B0
   LDA.w #$0000                          ; $0082B2
   LDY.b #$7F                            ; $0082B5
-  JSL CODE_0086D2                       ; $0082B7
+  JSL DMA_ClearMemory                   ; $0082B7
   CPX.b #$04                            ; $0082BB
   BNE CODE_0082C6                       ; $0082BD
   LDA.w #$FFFF                          ; $0082BF
@@ -377,12 +377,12 @@ CODE_0082E5:
   SEP.b #$30                            ; $0082FD
   JML [$0003]                           ; $0082FF
 NMIGameDispatch:
-  dw CODE_008335                        ; $008302
-  dw CODE_008384                        ; $008304
-  dw CODE_008389                        ; $008306
-  dw CODE_00838E                        ; $008308
-  dw CODE_008393                        ; $00830A
-  dw CODE_008398                        ; $00830C  indexed by $7FFF00 = running game
+  dw Shell_NMI                          ; $008302
+  dw SMB1_NMI_Jump_Near                 ; $008304
+  dw SMBLL_NMI_Jump_Near                ; $008306
+  dw SMB2_NMI_Jump_Near                 ; $008308
+  dw SMB3_NMI_Jump_Near                 ; $00830A
+  dw SMW_NMI_Jump_Near                  ; $00830C  indexed by $7FFF00 = running game
 
 NMI:
   SEI                                   ; $00830E  NMI vector
@@ -413,8 +413,8 @@ NMI:
 
 EmptyHandler:
   RTI                                   ; $008334  COP/BRK/ABORT vectors (RTI)
-CODE_008335:
-  LDA.b #$01                            ; $008335
+Shell_NMI:
+  LDA.b #$01                            ; $008335  NMIGameDispatch entry 0 (no game running)
   XBA                                   ; $008337
   LDA.b #$00                            ; $008338
   TCD                                   ; $00833A
@@ -426,12 +426,12 @@ CODE_008335:
   BNE CODE_008353                       ; $008348
   INC.b $22                             ; $00834A
   PHD                                   ; $00834C
-  JSR CODE_008907                       ; $00834D
+  JSR Shell_NMI_VRAMUploads             ; $00834D
   SEP.b #$30                            ; $008350
   PLD                                   ; $008352
 CODE_008353:
-  JSR CODE_00845C                       ; $008353
-  JSR CODE_008810                       ; $008356
+  JSR Shell_WritePPURegisters           ; $008353
+  JSR Shell_WriteAPUPorts               ; $008356
   LDX.b #$81                            ; $008359
   LDA.b $24                             ; $00835B
   BEQ CODE_008376                       ; $00835D
@@ -451,28 +451,28 @@ CODE_008376:
   LDA.b $20                             ; $00837E
   STA.w $420C                           ; $008380
   RTS                                   ; $008383
-CODE_008384:
-  JSL CODE_038003                       ; $008384
+SMB1_NMI_Jump_Near:
+  JSL SMB1_NMI_Jump                     ; $008384
   RTS                                   ; $008388
-CODE_008389:
-  JSL CODE_0D8003                       ; $008389
+SMBLL_NMI_Jump_Near:
+  JSL SMBLL_NMI_Jump                    ; $008389
   RTS                                   ; $00838D
-CODE_00838E:
-  JSL CODE_118003                       ; $00838E
+SMB2_NMI_Jump_Near:
+  JSL SMB2_NMI_Jump                     ; $00838E
   RTS                                   ; $008392
-CODE_008393:
-  JSL CODE_208003                       ; $008393
+SMB3_NMI_Jump_Near:
+  JSL SMB3_NMI_Jump                     ; $008393
   RTS                                   ; $008397
-CODE_008398:
-  JSL CODE_308003                       ; $008398
+SMW_NMI_Jump_Near:
+  JSL SMW_NMI_Jump                      ; $008398
   RTS                                   ; $00839C
-DATA_00839D:
-  dw CODE_0083C8                        ; $00839D
-  dw CODE_0083DF                        ; $00839F
-  dw CODE_0083E4                        ; $0083A1
-  dw CODE_0083E9                        ; $0083A3
-  dw CODE_0083EE                        ; $0083A5
-  dw CODE_0083F3                        ; $0083A7
+IRQGameDispatch:
+  dw Shell_IRQ                          ; $00839D
+  dw SMB1_IRQ_Jump_Near                 ; $00839F
+  dw SMBLL_IRQ_Jump_Near                ; $0083A1
+  dw SMB2_IRQ_Jump_Near                 ; $0083A3
+  dw SMB3_IRQ_Jump_Near                 ; $0083A5
+  dw SMW_IRQ_Jump_Near                  ; $0083A7  indexed by $7FFF00 = running game
 
 IRQ:
   REP.b #$30                            ; $0083A9  IRQ vector
@@ -488,7 +488,7 @@ IRQ:
   SEP.b #$30                            ; $0083B6
   LDA.l $7FFF00                         ; $0083B8
   TAX                                   ; $0083BC
-  JSR (DATA_00839D,x)                   ; $0083BD
+  JSR (IRQGameDispatch,x)               ; $0083BD
   REP.b #$30                            ; $0083C0
   PLB                                   ; $0083C2
   PLD                                   ; $0083C3
@@ -496,8 +496,8 @@ IRQ:
   PLX                                   ; $0083C5
   PLA                                   ; $0083C6
   RTI                                   ; $0083C7
-CODE_0083C8:
-  LDA.w $4211                           ; $0083C8
+Shell_IRQ:
+  LDA.w $4211                           ; $0083C8  IRQ dispatch entry 0: mid-frame BG1 horizontal scroll from $0214
   BPL CODE_0083DE                       ; $0083CB
 CODE_0083CD:
   BIT.w $4212                           ; $0083CD
@@ -508,20 +508,20 @@ CODE_0083CD:
   STA.w $210D                           ; $0083DB
 CODE_0083DE:
   RTS                                   ; $0083DE
-CODE_0083DF:
-  JSL CODE_038006                       ; $0083DF
+SMB1_IRQ_Jump_Near:
+  JSL SMB1_IRQ_Jump                     ; $0083DF
   RTS                                   ; $0083E3
-CODE_0083E4:
-  JSL CODE_0D8006                       ; $0083E4
+SMBLL_IRQ_Jump_Near:
+  JSL SMBLL_IRQ_Jump                    ; $0083E4
   RTS                                   ; $0083E8
-CODE_0083E9:
-  JSL CODE_118006                       ; $0083E9
+SMB2_IRQ_Jump_Near:
+  JSL SMB2_IRQ_Jump                     ; $0083E9
   RTS                                   ; $0083ED
-CODE_0083EE:
-  JSL CODE_208006                       ; $0083EE
+SMB3_IRQ_Jump_Near:
+  JSL SMB3_IRQ_Jump                     ; $0083EE
   RTS                                   ; $0083F2
-CODE_0083F3:
-  JSL CODE_308006                       ; $0083F3
+SMW_IRQ_Jump_Near:
+  JSL SMW_IRQ_Jump                      ; $0083F3
   RTS                                   ; $0083F7
 
 CODE_0083F8:
@@ -533,22 +533,22 @@ CODE_0083FB:
   STA.b $00                             ; $008400
   LDA.w #$0000                          ; $008402
   TAY                                   ; $008405
-  JSL CODE_0086D2                       ; $008406
+  JSL DMA_ClearMemory                   ; $008406
   LDA.w #$1E00                          ; $00840A
   STA.b $00                             ; $00840D
   LDA.w #$0200                          ; $00840F
   TAY                                   ; $008412
-  JSL CODE_0086D2                       ; $008413
+  JSL DMA_ClearMemory                   ; $008413
   LDA.w #$E000                          ; $008417
   STA.b $00                             ; $00841A
   LDA.w #$2000                          ; $00841C
   LDY.b #$7E                            ; $00841F
-  JSL CODE_0086D2                       ; $008421
+  JSL DMA_ClearMemory                   ; $008421
   LDA.w #$0000                          ; $008425
   STA.b $00                             ; $008428
   LDA.w #$0000                          ; $00842A
   LDY.b #$7F                            ; $00842D
-  JSL CODE_0086D2                       ; $00842F
+  JSL DMA_ClearMemory                   ; $00842F
   LDA.w #$0000                          ; $008433
   STA.l $7F8000                         ; $008436
   DEC                                   ; $00843A
@@ -562,14 +562,14 @@ CODE_0083FB:
   LDA.b #$00                            ; $00844B
   TCD                                   ; $00844D
   STZ.w $2133                           ; $00844E
-  JSR CODE_00845C                       ; $008451
+  JSR Shell_WritePPURegisters           ; $008451
   PLD                                   ; $008454
   LDA.b #$01                            ; $008455
   STA.l $000AC0                         ; $008457
   RTS                                   ; $00845B
 
-CODE_00845C:
-  REP.b #$10                            ; $00845C
+Shell_WritePPURegisters:
+  REP.b #$10                            ; $00845C  $2101/$2107-$210C... from direct page $01-$0B
   LDA.b $01                             ; $00845E
   STA.w $2101                           ; $008460
   LDX.b $04                             ; $008463
@@ -624,7 +624,7 @@ CODE_00845C:
   RTS                                   ; $0084DD
 
 CODE_0084DE:
-  JSL CODE_008872                       ; $0084DE
+  JSL Shell_ForceBlank                  ; $0084DE
   PHD                                   ; $0084E2
   LDA.b #$01                            ; $0084E3
   XBA                                   ; $0084E5
@@ -844,8 +844,8 @@ DMA_ROMToWRAM:
   STY.w $420B                           ; $0086CE
   RTL                                   ; $0086D1
 
-CODE_0086D2:
-  STZ.b $02                             ; $0086D2
+DMA_ClearMemory:
+  STZ.b $02                             ; $0086D2  DMA_FillMemory with fill value 0
 
 DMA_FillMemory:
   STA.w $4302                           ; $0086D4  fill via the multiplier result registers
@@ -864,8 +864,8 @@ DMA_FillMemory:
   STY.w $420B                           ; $0086F5
   RTL                                   ; $0086F8
 
-CODE_0086F9:
-  LDA.w $4016                           ; $0086F9
+Shell_ReadJoyPortBit0:
+  LDA.w $4016                           ; $0086F9  old-style $4016/$4017 bit 0 -> $701FF4/$701FF6
   AND.b #$01                            ; $0086FC
   EOR.b #$01                            ; $0086FE
   ASL                                   ; $008700
@@ -876,8 +876,8 @@ CODE_0086F9:
   STA.l $701FF6                         ; $00870B
   RTL                                   ; $00870F
 
-CODE_008710:
-  STZ.w $4016                           ; $008710
+Shell_ReadJoypads:
+  STZ.w $4016                           ; $008710  held $F0-$F3, newly pressed $F4-$F7, previous $F8-$FB
   LDA.w $4218                           ; $008713
   STA.b $00                             ; $008716
   LDA.w $4219                           ; $008718
@@ -917,8 +917,8 @@ CODE_008710:
   STY.b $F9                             ; $00875A
   RTS                                   ; $00875C
 
-CODE_00875D:
-  PHD                                   ; $00875D
+Shell_ClearOAMBuffer:
+  PHD                                   ; $00875D  Y=$F0 for all 128 sprites at $0800
   REP.b #$30                            ; $00875E
   LDA.w #$0800                          ; $008760
   TCD                                   ; $008763
@@ -967,8 +967,8 @@ CODE_00876A:
   PLD                                   ; $0087B5
   RTS                                   ; $0087B6
 
-CODE_0087B7:
-  PHD                                   ; $0087B7
+Shell_PackOAMHighTable:
+  PHD                                   ; $0087B7  packs per-sprite size/X8 bytes at $0A20 into $0A00
   LDA.b #$0A                            ; $0087B8
   XBA                                   ; $0087BA
   LDA.b #$00                            ; $0087BB
@@ -1031,8 +1031,8 @@ CODE_0087C0:
   PLD                                   ; $00880E
   RTS                                   ; $00880F
 
-CODE_008810:
-  LDA.w $0062                           ; $008810
+Shell_WriteAPUPorts:
+  LDA.w $0062                           ; $008810  sound queue $60-$63 -> $2140-$2143
   BEQ CODE_008865                       ; $008813
   STA.w $2142                           ; $008815
   CMP.b #$F0                            ; $008818
@@ -1078,8 +1078,8 @@ CODE_008865:
   STA.w $2142                           ; $00886D
   BRA CODE_00881F                       ; $008870
 
-CODE_008872:
-  LDA.b #$80                            ; $008872
+Shell_ForceBlank:
+  LDA.b #$80                            ; $008872  $2100=$80, HDMA off
   STA.w $2100                           ; $008874
   STA.w $0100                           ; $008877
   STZ.w $420C                           ; $00887A
@@ -1089,8 +1089,8 @@ DATA_008881:
 ; data, 134 bytes (extent guessed); from read at $00808A
   incbin "!baserom":$000881..$000907    ; $008881-$008906 (134 bytes)
 
-CODE_008907:
-  LDA.b #$43                            ; $008907
+Shell_NMI_VRAMUploads:
+  LDA.b #$43                            ; $008907  queued tile/tilemap DMAs during vblank
   XBA                                   ; $008909
   LDA.b #$00                            ; $00890A
   TCD                                   ; $00890C
@@ -1226,14 +1226,14 @@ CODE_008A28:
   LDA.b [$E8],y                         ; $008A28
   BPL CODE_0089F6                       ; $008A2A
   RTS                                   ; $008A2C
-DATA_008A2D:
-  dw CODE_008B55                        ; $008A2D
-  dw CODE_008B55                        ; $008A2F
-  dw CODE_008B65                        ; $008A31
-  dw CODE_008B75                        ; $008A33
-  dw CODE_008B85                        ; $008A35
-CODE_008A37:
-  SEI                                   ; $008A37
+GameSPCUploadPtrs:
+  dw Shell_UploadSPC_SMB1LL             ; $008A2D
+  dw Shell_UploadSPC_SMB1LL             ; $008A2F
+  dw Shell_UploadSPC_SMB2               ; $008A31
+  dw Shell_UploadSPC_SMB3               ; $008A33
+  dw Shell_UploadSPC_SMW                ; $008A35  indexed by $D0 = selected game
+ShellState_UploadGameSPC:
+  SEI                                   ; $008A37  state 7: sends the selected game's sound program to the SPC700
   STZ.w $4200                           ; $008A38
   STZ.w $420C                           ; $008A3B
   STZ.w $2140                           ; $008A3E
@@ -1244,7 +1244,7 @@ CODE_008A37:
   LDA.b $D0                             ; $008A4C
   ASL                                   ; $008A4E
   TAX                                   ; $008A4F
-  JSR (DATA_008A2D,x)                   ; $008A50
+  JSR (GameSPCUploadPtrs,x)             ; $008A50
   REP.b #$20                            ; $008A53
   LDX.b #$02                            ; $008A55
   LDA.w #$0200                          ; $008A57
@@ -1297,8 +1297,8 @@ CODE_008A8D:
   STA.b $02                             ; $008AC7
   JMP UploadToSPC700                    ; $008AC9
 
-CODE_008ACC:
-  SEI                                   ; $008ACC
+Shell_UploadMenuSPC_NextState:
+  SEI                                   ; $008ACC  $0B:8000, then INC $E1
   STZ.w $4200                           ; $008ACD
   STZ.w $420C                           ; $008AD0
   STZ.w $2140                           ; $008AD3
@@ -1319,8 +1319,8 @@ CODE_008ACC:
   STA.b $60                             ; $008AF7
   RTS                                   ; $008AF9
 
-CODE_008AFA:
-  SEI                                   ; $008AFA
+Shell_UploadMenuSPC:
+  SEI                                   ; $008AFA  $0B:8000
   STZ.w $4200                           ; $008AFB
   STZ.w $420C                           ; $008AFE
   STZ.w $420B                           ; $008B01
@@ -1339,8 +1339,8 @@ CODE_008AFA:
   STA.w $4200                           ; $008B21
   RTS                                   ; $008B24
 
-CODE_008B25:
-  SEI                                   ; $008B25
+Shell_UploadMenuSPC_3BA251:
+  SEI                                   ; $008B25  $3B:A251
   STZ.w $4200                           ; $008B26
   STZ.w $420C                           ; $008B29
   STZ.w $2140                           ; $008B2C
@@ -1361,8 +1361,8 @@ CODE_008B25:
   LDA.b #$3E                            ; $008B50
   STA.b $60                             ; $008B52
   RTS                                   ; $008B54
-CODE_008B55:
-  LDA.b #$00                            ; $008B55
+Shell_UploadSPC_SMB1LL:
+  LDA.b #$00                            ; $008B55  $1F:8000 (shared by SMB1 and Lost Levels)
   STA.b $00                             ; $008B57
   LDA.b #$80                            ; $008B59
   STA.b $01                             ; $008B5B
@@ -1370,8 +1370,8 @@ CODE_008B55:
   STA.b $02                             ; $008B5F
   JSR UploadToSPC700                    ; $008B61
   RTS                                   ; $008B64
-CODE_008B65:
-  LDA.b #$00                            ; $008B65
+Shell_UploadSPC_SMB2:
+  LDA.b #$00                            ; $008B65  $1F:C000
   STA.b $00                             ; $008B67
   LDA.b #$C0                            ; $008B69
   STA.b $01                             ; $008B6B
@@ -1379,8 +1379,8 @@ CODE_008B65:
   STA.b $02                             ; $008B6F
   JSR UploadToSPC700                    ; $008B71
   RTS                                   ; $008B74
-CODE_008B75:
-  LDA.b #$00                            ; $008B75
+Shell_UploadSPC_SMB3:
+  LDA.b #$00                            ; $008B75  $0C:8000
   STA.b $00                             ; $008B77
   LDA.b #$80                            ; $008B79
   STA.b $01                             ; $008B7B
@@ -1389,8 +1389,8 @@ CODE_008B75:
   JSR UploadToSPC700                    ; $008B81
   RTS                                   ; $008B84
 
-CODE_008B85:
-  LDA.b #$F0                            ; $008B85
+Shell_UploadSPC_SMW:
+  LDA.b #$F0                            ; $008B85  $4E:8000
   STA.w $2141                           ; $008B87
   STZ.b $00                             ; $008B8A
   LDA.b #$80                            ; $008B8C
@@ -1444,7 +1444,7 @@ CODE_008BB4:
   STA.b $00                             ; $008BEF
   LDA.w #$0000                          ; $008BF1
   LDY.b #$7F                            ; $008BF4
-  JSL CODE_0086D2                       ; $008BF6
+  JSL DMA_ClearMemory                   ; $008BF6
   SEP.b #$20                            ; $008BFA
   RTL                                   ; $008BFC
 
@@ -1516,8 +1516,8 @@ CODE_008C57:
   PLP                                   ; $008C6A
   RTS                                   ; $008C6B
 
-CODE_008C6C:
-  SEP.b #$20                            ; $008C6C
+Shell_CheckSRAM:
+  SEP.b #$20                            ; $008C6C  signatures $9743 at $70:0002 and $5321 at $70:1FFC; rebuilds if bad
   LDA.b #$00                            ; $008C6E
   STA.l $700007                         ; $008C70
   REP.b #$30                            ; $008C74
@@ -1533,7 +1533,7 @@ CODE_008C88:
   STA.b $00                             ; $008C8D
   LDA.w #$0000                          ; $008C8F
   LDY.b #$70                            ; $008C92
-  JSL CODE_0086D2                       ; $008C94
+  JSL DMA_ClearMemory                   ; $008C94
   REP.b #$10                            ; $008C98
   LDX.w #$0000                          ; $008C9A
 CODE_008C9D:
@@ -1547,7 +1547,7 @@ CODE_008C9D:
   STA.l $700002                         ; $008CB1
   LDA.w #$5321                          ; $008CB5
   STA.l $701FFC                         ; $008CB8
-  JMP CODE_008C6C                       ; $008CBC
+  JMP Shell_CheckSRAM                   ; $008CBC
 CODE_008CBF:
   LDA.w #$0000                          ; $008CBF
   STA.l $700004                         ; $008CC2
@@ -1678,8 +1678,8 @@ DATA_008DA1:
 ; data, 288 bytes (extent guessed); from read at $008D59
   incbin "!baserom":$000DA1..$000EC1    ; $008DA1-$008EC0 (288 bytes)
 
-CODE_008EC1:
-  PHX                                   ; $008EC1
+Save_SMB1:
+  PHX                                   ; $008EC1  called from SMB1; writes the slot at $70:0004
   PHY                                   ; $008EC2
   PHB                                   ; $008EC3
   PHK                                   ; $008EC4
@@ -1720,16 +1720,16 @@ CODE_008F07:
   BCC CODE_008F26                       ; $008F10
 CODE_008F12:
   LDA.l $700010,x                       ; $008F12
-  JSR CODE_0092B4                       ; $008F16
+  JSR SRAM_StoreByteAndSum              ; $008F16
   LDA.l $700010,x                       ; $008F19
-  JSR CODE_0092B4                       ; $008F1D
+  JSR SRAM_StoreByteAndSum              ; $008F1D
   LDA.l $700010,x                       ; $008F20
   BRA CODE_008F33                       ; $008F24
 CODE_008F26:
   LDA.w $075F                           ; $008F26
-  JSR CODE_0092B4                       ; $008F29
+  JSR SRAM_StoreByteAndSum              ; $008F29
   LDA.b #$00                            ; $008F2C
-  JSR CODE_0092B4                       ; $008F2E
+  JSR SRAM_StoreByteAndSum              ; $008F2E
   LDA.b #$00                            ; $008F31
 CODE_008F33:
   BRA CODE_008F74                       ; $008F33
@@ -1749,19 +1749,19 @@ CODE_008F46:
   BCC CODE_008F65                       ; $008F4F
 CODE_008F51:
   LDA.l $700010,x                       ; $008F51
-  JSR CODE_0092B4                       ; $008F55
+  JSR SRAM_StoreByteAndSum              ; $008F55
   LDA.l $700010,x                       ; $008F58
-  JSR CODE_0092B4                       ; $008F5C
+  JSR SRAM_StoreByteAndSum              ; $008F5C
   LDA.l $700010,x                       ; $008F5F
   BRA CODE_008F74                       ; $008F63
 CODE_008F65:
   LDA.w $0766                           ; $008F65
-  JSR CODE_0092B4                       ; $008F68
+  JSR SRAM_StoreByteAndSum              ; $008F68
   LDA.w $0763                           ; $008F6B
-  JSR CODE_0092B4                       ; $008F6E
+  JSR SRAM_StoreByteAndSum              ; $008F6E
   LDA.w $0767                           ; $008F71
 CODE_008F74:
-  JSR CODE_0092B4                       ; $008F74
+  JSR SRAM_StoreByteAndSum              ; $008F74
   LDA.w $075A                           ; $008F77
   STA.b $04                             ; $008F7A
   LDA.w $0761                           ; $008F7C
@@ -1775,7 +1775,7 @@ CODE_008F74:
   BPL CODE_008F93                       ; $008F8F
   LDA.b #$04                            ; $008F91
 CODE_008F93:
-  JSR CODE_0092B4                       ; $008F93
+  JSR SRAM_StoreByteAndSum              ; $008F93
   TYA                                   ; $008F96
   EOR.b #$01                            ; $008F97
   TAY                                   ; $008F99
@@ -1783,15 +1783,15 @@ CODE_008F93:
   BPL CODE_008FA1                       ; $008F9D
   LDA.b #$04                            ; $008F9F
 CODE_008FA1:
-  JSR CODE_0092B4                       ; $008FA1
+  JSR SRAM_StoreByteAndSum              ; $008FA1
   PHX                                   ; $008FA4
   JSR CODE_009041                       ; $008FA5
   PLX                                   ; $008FA8
   LDA.l $700010,x                       ; $008FA9
   ORA.b $02                             ; $008FAD
-  JSR CODE_0092B4                       ; $008FAF
+  JSR SRAM_StoreByteAndSum              ; $008FAF
   LDA.w $077A                           ; $008FB2
-  JSR CODE_0092B4                       ; $008FB5
+  JSR SRAM_StoreByteAndSum              ; $008FB5
   REP.b #$20                            ; $008FB8
   LDA.w #$0000                          ; $008FBA
   SEC                                   ; $008FBD
@@ -1810,11 +1810,11 @@ CODE_008FCA:
   TAX                                   ; $008FD2
   SEP.b #$20                            ; $008FD3
   LDA.l $701FF9                         ; $008FD5
-  JSR CODE_0092B4                       ; $008FD9
+  JSR SRAM_StoreByteAndSum              ; $008FD9
   LDA.b #$00                            ; $008FDC
-  JSR CODE_0092B4                       ; $008FDE
+  JSR SRAM_StoreByteAndSum              ; $008FDE
   LDA.b #$00                            ; $008FE1
-  JSR CODE_0092B4                       ; $008FE3
+  JSR SRAM_StoreByteAndSum              ; $008FE3
   LDA.w $075A                           ; $008FE6
   STA.b $04                             ; $008FE9
   LDA.w $0761                           ; $008FEB
@@ -1828,7 +1828,7 @@ CODE_008FCA:
   BPL CODE_009002                       ; $008FFE
   LDA.b #$04                            ; $009000
 CODE_009002:
-  JSR CODE_0092B4                       ; $009002
+  JSR SRAM_StoreByteAndSum              ; $009002
   TYA                                   ; $009005
   EOR.b #$01                            ; $009006
   TAY                                   ; $009008
@@ -1836,14 +1836,14 @@ CODE_009002:
   BPL CODE_009010                       ; $00900C
   LDA.b #$04                            ; $00900E
 CODE_009010:
-  JSR CODE_0092B4                       ; $009010
+  JSR SRAM_StoreByteAndSum              ; $009010
   PHX                                   ; $009013
   JSR CODE_009041                       ; $009014
   PLX                                   ; $009017
   LDA.l $701FF8                         ; $009018
-  JSR CODE_0092B4                       ; $00901C
+  JSR SRAM_StoreByteAndSum              ; $00901C
   LDA.w $077A                           ; $00901F
-  JSR CODE_0092B4                       ; $009022
+  JSR SRAM_StoreByteAndSum              ; $009022
   REP.b #$20                            ; $009025
   LDA.w #$0000                          ; $009027
   SEC                                   ; $00902A
@@ -1888,8 +1888,8 @@ CODE_009067:
   PLB                                   ; $009068
   RTS                                   ; $009069
 
-CODE_00906A:
-  PHX                                   ; $00906A
+Save_SMBLL:
+  PHX                                   ; $00906A  called from Lost Levels
   PHY                                   ; $00906B
   PHB                                   ; $00906C
   PHK                                   ; $00906D
@@ -1909,32 +1909,32 @@ CODE_00906A:
   BCC CODE_0090A7                       ; $00908E
 CODE_009090:
   LDA.l $700010,x                       ; $009090
-  JSR CODE_0092B4                       ; $009094
+  JSR SRAM_StoreByteAndSum              ; $009094
   LDA.l $700010,x                       ; $009097
-  JSR CODE_0092B4                       ; $00909B
+  JSR SRAM_StoreByteAndSum              ; $00909B
   LDA.l $700010,x                       ; $00909E
-  JSR CODE_0092B4                       ; $0090A2
+  JSR SRAM_StoreByteAndSum              ; $0090A2
   BRA CODE_0090B9                       ; $0090A5
 CODE_0090A7:
   LDA.w $075F                           ; $0090A7
-  JSR CODE_0092B4                       ; $0090AA
+  JSR SRAM_StoreByteAndSum              ; $0090AA
   LDA.w $075C                           ; $0090AD
-  JSR CODE_0092B4                       ; $0090B0
+  JSR SRAM_StoreByteAndSum              ; $0090B0
   LDA.w $0760                           ; $0090B3
-  JSR CODE_0092B4                       ; $0090B6
+  JSR SRAM_StoreByteAndSum              ; $0090B6
 CODE_0090B9:
   LDA.w $075A                           ; $0090B9
   BPL CODE_0090C0                       ; $0090BC
   LDA.b #$04                            ; $0090BE
 CODE_0090C0:
-  JSR CODE_0092B4                       ; $0090C0
+  JSR SRAM_StoreByteAndSum              ; $0090C0
   PHX                                   ; $0090C3
   JSR CODE_0090E7                       ; $0090C4
   PLX                                   ; $0090C7
   LDA.w $0F2B                           ; $0090C8
-  JSR CODE_0092B4                       ; $0090CB
+  JSR SRAM_StoreByteAndSum              ; $0090CB
   LDA.l $7FFB05                         ; $0090CE
-  JSR CODE_0092B4                       ; $0090D2
+  JSR SRAM_StoreByteAndSum              ; $0090D2
   REP.b #$20                            ; $0090D5
   LDA.w #$0000                          ; $0090D7
   SEC                                   ; $0090DA
@@ -1976,8 +1976,8 @@ CODE_00910D:
   PLB                                   ; $00910E
   RTS                                   ; $00910F
 
-CODE_009110:
-  PHX                                   ; $009110
+Save_SMB2:
+  PHX                                   ; $009110  called from SMB2
   PHY                                   ; $009111
   PHB                                   ; $009112
   PHK                                   ; $009113
@@ -2023,29 +2023,29 @@ CODE_00915A:
 
 CODE_009162:
   LDA.l $700010,x                       ; $009162
-  JSR CODE_0092B4                       ; $009166
+  JSR SRAM_StoreByteAndSum              ; $009166
   LDA.l $700010,x                       ; $009169
-  JSR CODE_0092B4                       ; $00916D
+  JSR SRAM_StoreByteAndSum              ; $00916D
   BRA CODE_00917C                       ; $009170
 CODE_009172:
   LDA.b $02                             ; $009172
-  JSR CODE_0092B4                       ; $009174
+  JSR SRAM_StoreByteAndSum              ; $009174
   LDA.b $03                             ; $009177
-  JSR CODE_0092B4                       ; $009179
+  JSR SRAM_StoreByteAndSum              ; $009179
 CODE_00917C:
   LDA.w $04EE                           ; $00917C
   BNE CODE_009183                       ; $00917F
   LDA.b #$05                            ; $009181
 CODE_009183:
-  JSR CODE_0092B4                       ; $009183
+  JSR SRAM_StoreByteAndSum              ; $009183
   LDA.w $062D                           ; $009186
-  JSR CODE_0092B4                       ; $009189
+  JSR SRAM_StoreByteAndSum              ; $009189
   LDA.w $062E                           ; $00918C
-  JSR CODE_0092B4                       ; $00918F
+  JSR SRAM_StoreByteAndSum              ; $00918F
   LDA.w $062F                           ; $009192
-  JSR CODE_0092B4                       ; $009195
+  JSR SRAM_StoreByteAndSum              ; $009195
   LDA.w $0630                           ; $009198
-  JSR CODE_0092B4                       ; $00919B
+  JSR SRAM_StoreByteAndSum              ; $00919B
 StoreSaveChecksum:
   REP.b #$20                            ; $00919E  stores 0-sum to $70:0010,x, then PLB/PLY/PLX/RTL
   LDA.w #$0000                          ; $0091A0
@@ -2064,8 +2064,8 @@ CODE_0091B3:
 ; UNUSED? Unreferenced alternate entry into the save-checksum code ($919E).
   incbin "!baserom":$0011B7..$0011EB    ; $0091B7-$0091EA (52 bytes)
 
-CODE_0091EB:
-  PHX                                   ; $0091EB
+Save_SMB3:
+  PHX                                   ; $0091EB  called from SMB3
   PHY                                   ; $0091EC
   PHB                                   ; $0091ED
   PHK                                   ; $0091EE
@@ -2170,8 +2170,8 @@ CODE_009281:
   PLX                                   ; $0092B2
   RTL                                   ; $0092B3
 
-CODE_0092B4:
-  STA.l $700010,x                       ; $0092B4
+SRAM_StoreByteAndSum:
+  STA.l $700010,x                       ; $0092B4  $70:0010,x = A; X++; $00 += A
   INX                                   ; $0092B8
   CLC                                   ; $0092B9
   ADC.b $00                             ; $0092BA
@@ -2439,7 +2439,7 @@ DATA_009980:
   dw CODE_009D89                        ; $0099BA
   dw CODE_009DA0                        ; $0099BC
   dw CODE_009DF4                        ; $0099BE
-CODE_0099C0:
+ShellState_00:
   LDA.b $E1                             ; $0099C0
   ASL                                   ; $0099C2
   TAX                                   ; $0099C3
@@ -2802,7 +2802,7 @@ CODE_009CF4:
   SEP.b #$20                            ; $009CF4
   RTS                                   ; $009CF6
 CODE_009CF7:
-  JSR CODE_008ACC                       ; $009CF7
+  JSR Shell_UploadMenuSPC_NextState     ; $009CF7
   LDA.b #$01                            ; $009CFA
   STA.w $0062                           ; $009CFC
 CODE_009CFF:
@@ -2810,7 +2810,7 @@ CODE_009CFF:
   RTS                                   ; $009D01
 CODE_009D02:
   JSR CODE_00B73F                       ; $009D02
-  JSR CODE_008B25                       ; $009D05
+  JSR Shell_UploadMenuSPC_3BA251        ; $009D05
   REP.b #$20                            ; $009D08
   LDA.w #$00FA                          ; $009D0A
   STA.b $E3                             ; $009D0D
@@ -2851,7 +2851,7 @@ CODE_009D12:
   STA.w $020F                           ; $009D62
   STA.w $0211                           ; $009D65
   STZ.w $0227                           ; $009D68
-  JSR CODE_008ACC                       ; $009D6B
+  JSR Shell_UploadMenuSPC_NextState     ; $009D6B
 CODE_009D6E:
   SEP.b #$20                            ; $009D6E
   RTS                                   ; $009D70
@@ -2874,7 +2874,7 @@ CODE_009D89:
   LDA.b #$00                            ; $009D8E
   STA.w $2100                           ; $009D90
   STA.w $0100                           ; $009D93
-  JSR CODE_008AFA                       ; $009D96
+  JSR Shell_UploadMenuSPC               ; $009D96
   STZ.b $E1                             ; $009D99
   LDA.b #$09                            ; $009D9B
   STA.b $E0                             ; $009D9D
@@ -3227,7 +3227,7 @@ CODE_00A087:
 CODE_00A0B0:
   RTS                                   ; $00A0B0
   incbin "!baserom":$0020B1..$0020F5    ; $00A0B1-$00A0F4 (68 bytes)
-CODE_00A0F5:
+ShellState_06:
   DEC.w $0100                           ; $00A0F5
   BNE CODE_00A105                       ; $00A0F8
   INC.b $E0                             ; $00A0FA
@@ -3238,7 +3238,7 @@ CODE_00A0F5:
 CODE_00A105:
   SEP.b #$20                            ; $00A105
   RTL                                   ; $00A107
-CODE_00A108:
+ShellState_01:
   LDA.l $70000E                         ; $00A108
   STA.b $D1                             ; $00A10C
   LDA.l $70000F                         ; $00A10E
@@ -3246,7 +3246,7 @@ CODE_00A108:
   STA.w $0218                           ; $00A114
   LDX.b #$01                            ; $00A117
   JSL CODE_0084DE                       ; $00A119
-  JSR CODE_008AFA                       ; $00A11D
+  JSR Shell_UploadMenuSPC               ; $00A11D
   LDA.b #$0F                            ; $00A120
   STA.w $0100                           ; $00A122
   INC.w $0AC0                           ; $00A125
@@ -3258,7 +3258,7 @@ CODE_00A108:
   JSR CODE_00A13C                       ; $00A132
   LDA.b #$41                            ; $00A135
   STA.b $63                             ; $00A137
-  JMP CODE_00A19B                       ; $00A139
+  JMP ShellState_02                     ; $00A139
 
 CODE_00A13C:
   REP.b #$10                            ; $00A13C
@@ -3311,7 +3311,7 @@ CODE_00A172:
   RTS                                   ; $00A195
   incbin "!baserom":$002196..$00219B    ; $00A196-$00A19A (5 bytes)
 
-CODE_00A19B:
+ShellState_02:
   LDA.b $E1                             ; $00A19B
   BNE CODE_00A1E0                       ; $00A19D
   LDA.b $FD                             ; $00A19F
@@ -3902,7 +3902,7 @@ CODE_00A5EA:
   LDA.w #$FFFF                          ; $00A5FB
   STA.l $700010,x                       ; $00A5FE
   SEP.b #$30                            ; $00A602
-  JMP CODE_008C6C                       ; $00A604
+  JMP Shell_CheckSRAM                   ; $00A604
 
 CODE_00A607:
   PHB                                   ; $00A607
@@ -5349,7 +5349,7 @@ CODE_00B248:
   PLX                                   ; $00B29D
   RTS                                   ; $00B29E
   incbin "!baserom":$00329F..$0032AB    ; $00B29F-$00B2AA (12 bytes)
-CODE_00B2AB:
+ShellState_03:
   REP.b #$30                            ; $00B2AB
   LDA.w $0218                           ; $00B2AD
   AND.w #$0007                          ; $00B2B0
@@ -5457,7 +5457,7 @@ CODE_00B36C:
   STY.b $04                             ; $00B37A
   PLY                                   ; $00B37C
   RTS                                   ; $00B37D
-CODE_00B37E:
+ShellState_05:
   REP.b #$20                            ; $00B37E
   LDA.l $7F8000                         ; $00B380
   TAX                                   ; $00B384
@@ -5535,7 +5535,7 @@ CODE_00B3FF:
 CODE_00B420:
   RTL                                   ; $00B420
   incbin "!baserom":$003421..$00351F    ; $00B421-$00B51E (254 bytes)
-CODE_00B51F:
+ShellState_04:
   LDA.b $F6                             ; $00B51F
   ORA.b $F7                             ; $00B521
   AND.b #$80                            ; $00B523

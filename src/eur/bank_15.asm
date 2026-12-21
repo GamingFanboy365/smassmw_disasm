@@ -3813,7 +3813,7 @@ CODE_15D11D:
   ORA.w $0712                           ; $15D128
   BEQ CODE_15D135                       ; $15D12B
   JSL CODE_119619                       ; $15D12D
-  JML CODE_0080DE                       ; $15D131
+  JML Shell_ExitToGameSelect            ; $15D131
 CODE_15D135:
   BRL CODE_15D069                       ; $15D135
 CODE_15D138:
@@ -3957,7 +3957,7 @@ CODE_15D23D:
   BEQ CODE_15D255                       ; $15D24B
 CODE_15D24D:
   JSL CODE_119619                       ; $15D24D
-  JML CODE_0080DE                       ; $15D251
+  JML Shell_ExitToGameSelect            ; $15D251
 CODE_15D255:
   LDA.b $19                             ; $15D255
   BEQ CODE_15D26D                       ; $15D257
@@ -3978,7 +3978,7 @@ CODE_15D270:
   STZ.w $4200                           ; $15D278
   LDA.l $701FF2                         ; $15D27B
   BEQ CODE_15D285                       ; $15D27F
-  JML CODE_008139                       ; $15D281
+  JML Shell_ExitToGameSelect_Copy       ; $15D281
 CODE_15D285:
   BRL CODE_15CFFB                       ; $15D285
   incbin "!baserom":$0AD288..$0AD289    ; $15D288-$15D288 (1 bytes)

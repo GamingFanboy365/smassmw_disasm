@@ -3,6 +3,7 @@
 #   make            build both regions and verify them against the base ROMs
 #   make usa / eur  build one region
 #   make disasm     regenerate src/ from the ROMs + config/ annotations
+#                   (names are carried SMB1 -> Lost Levels and USA -> EUR)
 #   make progress   refresh PROGRESS.md (also done by `make disasm`)
 #
 # Base ROMs (not included, bring your own):
@@ -37,6 +38,10 @@ endef
 $(foreach r,$(REGIONS),$(eval $(call REGION_RULES,$(r))))
 
 disasm:
+	$(PYTHON) -m tools.disasm usa --quiet
+	$(PYTHON) -m tools.disasm eur --quiet
+	$(PYTHON) -m tools.disasm.portnames usa usa --banks 03:0D,04:0E,05:0F --rename SMB1_:SMBLL_ --out 91_ported_smb1_to_smbll.cfg
+	$(PYTHON) -m tools.disasm.portnames usa eur
 	$(PYTHON) -m tools.disasm usa
 	$(PYTHON) -m tools.disasm eur
 	$(PYTHON) tools/romdiff.py

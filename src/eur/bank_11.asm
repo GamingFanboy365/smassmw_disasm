@@ -17,10 +17,10 @@ org $118000
 SMB2_Entry:
   JMP SMB2_Init                         ; $118000
 
-CODE_118003:
+SMB2_NMI_Jump:
   JMP SMB2_NMI                          ; $118003
 
-CODE_118006:
+SMB2_IRQ_Jump:
   JMP SMB2_IRQ                          ; $118006
 
 CODE_118009:
@@ -172,7 +172,7 @@ CODE_118146:
   BPL CODE_118146                       ; $11814E
   LDA.w $0533                           ; $118150
   STA.w $04E8                           ; $118153
-  JSL CODE_0086FB                       ; $118156
+  JSL Shell_ReadJoyPortBit0             ; $118156
   JSL CODE_15CFF3                       ; $11815A
   INC.w $06BF                           ; $11815E
   LDA.b #$02                            ; $118161

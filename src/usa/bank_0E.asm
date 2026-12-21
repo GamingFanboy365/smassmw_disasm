@@ -2424,7 +2424,7 @@ CODE_0EC3BA:
   LDA.b #$1B                            ; $0EC3BA
   RTS                                   ; $0EC3BC
 
-LL_LoadAreaPointers:
+SMBLL_LoadAreaPointers:
   PHB                                   ; $0EC3BD
   PHK                                   ; $0EC3BE
   PLB                                   ; $0EC3BF
@@ -2848,7 +2848,7 @@ LEVEL_0EE41A:
 LEVEL_0EE4DB:
 ; level, 17 bytes (exact); from LostLevels area table entry 9
   incbin "!baserom":$0764DB..$0764EC    ; $0EE4DB-$0EE4EB (17 bytes)
-LL_UnrefArea_0EE4EC:
+SMBLL_UnrefArea_0EE4EC:
   incbin "!baserom":$0764EC..$076560    ; $0EE4EC-$0EE55F (116 bytes)
 LEVEL_0EE560:
 ; level, 22 bytes (exact); from LostLevels area table entry 38

@@ -76,6 +76,8 @@ class Labels:
                 continue
             self.by_pc[p] = name
             self.auto.discard(p)
+        self.derived = set()
+        self._derive(tracer, cfg, n)
         # Labels that would fall inside a table entry cannot be emitted;
         # references to them are written as <table>+offset instead.
         self.inner = {}
@@ -85,6 +87,57 @@ class Labels:
                     del self.by_pc[p]
                     self.auto.discard(p)
                     self.inner[p] = (tab.pc, p - tab.pc)
+
+    def _derive(self, t, cfg, n):
+        """Names that follow from other names: ``tablenames`` entries and
+        thin wrappers around a named routine.  Kept in ``self.derived``."""
+        used = set(self.by_pc.values())
+
+        def give(p, name):
+            if p not in self.auto or not self.by_pc.get(p, "").startswith("CODE_") or name in used:
+                return False
+            self.by_pc[p] = name
+            self.auto.discard(p)
+            self.derived.add(p)
+            used.add(name)
+            return True
+
+        for addr, prefix, first in cfg.tablenames:
+            p = snes_to_pc(addr, n)
+            tab = t.tables.get(p)
+            targets = tab.targets if tab else [q for _s, q in t.split_parts[p][0].targets] \
+                if p in t.split_parts else None
+            if targets is None:
+                t.issue(p, f"tablenames {prefix}: no pointer table here")
+                continue
+            for i, q in enumerate(targets):
+                if q is not None:
+                    give(q, f"{prefix}_{first + i:02X}")
+        # Wrappers: PHB/PHK/PLB/JSR x/PLB/RTL and JSR x/RTL -> <x>_Long;
+        # JSL x/RTS -> <x>_Near.  Repeat so wrappers of wrappers resolve.
+        pats = ((("PHB", "PHK", "PLB", "JSR", "PLB", "RTL"), 3, "_Long"),
+                (("JSR", "RTL"), 0, "_Long"), (("JSL", "RTS"), 0, "_Near"))
+        changed = True
+        while changed:
+            changed = False
+            for p in sorted(self.auto):
+                if p not in t.insns:
+                    continue
+                for seq, at, sfx in pats:
+                    q, ok, tgt = p, True, None
+                    for k, mn in enumerate(seq):
+                        ins = t.insns.get(q)
+                        if ins is None or ins.mnem != mn:
+                            ok = False
+                            break
+                        if k == at:
+                            tgt = ins.target
+                        q += ins.size
+                    if ok and tgt is not None and tgt not in self.auto and tgt in self.by_pc:
+                        base = self.by_pc[tgt]
+                        if give(p, base + sfx):
+                            changed = True
+                        break
 
     def _auto(self, p, kind):
         if p not in self.by_pc:

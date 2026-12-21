@@ -17,10 +17,10 @@ org $308000
 SMW_Entry:
   JMP SMW_Init                          ; $308000
 
-CODE_308003:
+SMW_NMI_Jump:
   JMP SMW_NMI                           ; $308003
 
-CODE_308006:
+SMW_IRQ_Jump:
   JMP SMW_IRQ                           ; $308006
 CODE_308009:
   JML CopierWarningScreen               ; $308009
@@ -93,7 +93,7 @@ CODE_308087:
   AND.b #$10                            ; $3080A8
   ORA.b $00                             ; $3080AA
   BEQ CODE_3080B2                       ; $3080AC
-  JML CODE_008139                       ; $3080AE
+  JML Shell_ExitToGameSelect_Copy       ; $3080AE
 CODE_3080B2:
   STZ.w $0015                           ; $3080B2
   STZ.w $0016                           ; $3080B5
@@ -1926,7 +1926,7 @@ CODE_30941E:
   RTS                                   ; $30942F
 CODE_309430:
   JSR CODE_30B878                       ; $309430
-  JSL CODE_0086FB                       ; $309433
+  JSL Shell_ReadJoyPortBit0             ; $309433
   INC.w $0100                           ; $309437
 
 CODE_30943A:
@@ -2425,7 +2425,7 @@ CODE_309CE1:
   AND.b #$40                            ; $309CF1
   ORA.b $00                             ; $309CF3
   BEQ CODE_309CFB                       ; $309CF5
-  JML CODE_008139                       ; $309CF7
+  JML Shell_ExitToGameSelect_Copy       ; $309CF7
 CODE_309CFB:
   JSL $7F8000                           ; $309CFB
   LDA.b #$04                            ; $309CFF
@@ -2547,7 +2547,7 @@ CODE_309FCE:
   LDA.w $0100                           ; $309FD7
   CMP.b #$03                            ; $309FDA
   BNE CODE_309FE2                       ; $309FDC
-  JML CODE_008139                       ; $309FDE
+  JML Shell_ExitToGameSelect_Copy       ; $309FDE
 CODE_309FE2:
   LDA.w $0DAF                           ; $309FE2
   EOR.b #$01                            ; $309FE5

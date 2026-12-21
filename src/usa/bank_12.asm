@@ -2269,7 +2269,7 @@ CODE_129072:
   ORA.w $0712                           ; $12907D
   BEQ CODE_12908A                       ; $129080
   JSL CODE_11961C                       ; $129082
-  JML CODE_0080DE                       ; $129086
+  JML Shell_ExitToGameSelect            ; $129086
 CODE_12908A:
   BRL CODE_128FBE                       ; $12908A
 CODE_12908D:
@@ -2413,7 +2413,7 @@ CODE_129192:
   BEQ CODE_1291AA                       ; $1291A0
 CODE_1291A2:
   JSL CODE_11961C                       ; $1291A2
-  JML CODE_0080DE                       ; $1291A6
+  JML Shell_ExitToGameSelect            ; $1291A6
 CODE_1291AA:
   LDA.b $19                             ; $1291AA
   BEQ CODE_1291C2                       ; $1291AC
@@ -2434,7 +2434,7 @@ CODE_1291C5:
   STZ.w $4200                           ; $1291CD
   LDA.l $701FF2                         ; $1291D0
   BEQ CODE_1291DA                       ; $1291D4
-  JML CODE_008139                       ; $1291D6
+  JML Shell_ExitToGameSelect_Copy       ; $1291D6
 CODE_1291DA:
   BRL CODE_128F50                       ; $1291DA
   incbin "!baserom":$0911DD..$0911E4    ; $1291DD-$1291E3 (7 bytes)
