@@ -602,9 +602,9 @@ SMW_UploadStripeByIndex_Long:
   JSR SMW_UploadStripeByIndex           ; $3084AA
   PLB                                   ; $3084AD
   RTL                                   ; $3084AE
-DATA_3084AF:
+SMW_StripeImagePtrs:
 ; data, 1 bytes (extent guessed); from read at $3085B3
-  incbin "!baserom":$1804AF..$1804B0    ; $3084AF-$3084AF (1 bytes)
+  incbin "!baserom":$1804AF..$1804B0    ; $3084AF-$3084AF (1 bytes)  86 long pointers, read at $30:85B3/$85B8/$85BD indexed by $12; table ends where the reader starts ($30:85B1). Entry 0 is RAM $7F837D
 DATA_3084B0:
 ; data, 1 bytes (extent guessed); from read at $3085B8
   incbin "!baserom":$1804B0..$1804B1    ; $3084B0-$3084B0 (1 bytes)
@@ -614,7 +614,7 @@ DATA_3084B1:
 
 SMW_UploadStripeByIndex:
   LDY.b $12                             ; $3085B1  $12 = index into 3-byte pointer table $3084AF, clears $12
-  LDA.w DATA_3084AF,y                   ; $3085B3
+  LDA.w SMW_StripeImagePtrs,y           ; $3085B3
   STA.b $00                             ; $3085B6
   LDA.w DATA_3084B0,y                   ; $3085B8
   STA.b $01                             ; $3085BB
@@ -3182,7 +3182,7 @@ SMW_CopyStripeTemplate:
   REP.b #$10                            ; $309D32  $CC bytes from $35B708,x -> stripe buffer $7F837D
   LDY.w #$0000                          ; $309D34
 CODE_309D37:
-  LDA.l DATA_35B708,x                   ; $309D37
+  LDA.l SMW_StatusStripeTemplate,x      ; $309D37
   PHX                                   ; $309D3B
   TYX                                   ; $309D3C
   STA.l $7F837D,x                       ; $309D3D
@@ -3550,7 +3550,7 @@ CODE_30A032:
   CLC                                   ; $30A03E
   ADC.b $01                             ; $30A03F
   TAX                                   ; $30A041
-  LDA.l DATA_359000,x                   ; $30A042
+  LDA.l SMW_Layer3ImagePtrs,x           ; $30A042
   STA.b $00                             ; $30A046
   LDA.l DATA_359001,x                   ; $30A048
   STA.b $01                             ; $30A04C
@@ -5170,7 +5170,16 @@ CODE_30AE72:
   DEX                                   ; $30AE7C
   BPL CODE_30AE64                       ; $30AE7D
   RTS                                   ; $30AE7F
-  incbin "!baserom":$182E80..$182F32    ; $30AE80-$30AF31 (178 bytes)
+SMW_FadeComponentMask:
+  incbin "!baserom":$182E80..$182E86    ; $30AE80-$30AE85 (6 bytes)  3 words, one per colour component, read at $30:B017 with Y = 4,2,0
+SMW_FadeComponentStepUp:
+  incbin "!baserom":$182E86..$182E8C    ; $30AE86-$30AE8B (6 bytes)  3 words read at $30:B009 with Y = 4,2,0
+SMW_FadeComponentStepDown:
+  incbin "!baserom":$182E8C..$182E92    ; $30AE8C-$30AE91 (6 bytes)  3 words read at $30:B011 (when $1493 bit 7 is set) with Y = 4,2,0
+SMW_FadeStepBitmap:
+  incbin "!baserom":$182E92..$182F12    ; $30AE92-$30AF11 (128 bytes)  64 words: Y = component*4 (0-$7C) | $0C (0/2) at $30:B001
+SMW_FadeStepMasks:
+  incbin "!baserom":$182F12..$182F32    ; $30AF12-$30AF31 (32 bytes)  16 words: Y & $1E at $30:AFD5
 
 SMW_LevelEndFadeFrame:
   LDY.w $1493                           ; $30AF32  DEC $1493 every other frame, goal tally under $A0, palette fade
@@ -5381,9 +5390,17 @@ CODE_30B088:
 CODE_30B0AB:
   RTS                                   ; $30B0AB
   incbin "!baserom":$1830AC..$1830B0    ; $30B0AC-$30B0AF (4 bytes)
-DATA_30B0B0:
+SMW_BackAreaColors:
 ; data, 552 bytes (extent guessed); from read at $2BABD7
-  incbin "!baserom":$1830B0..$1832D8    ; $30B0B0-$30B2D7 (552 bytes)
+  incbin "!baserom":$1830B0..$1830C0    ; $30B0B0-$30B0BF (16 bytes)  8 colours, read at $30:AC56 indexed by ($192F & $0F)*2 (back area colour 0-7); also $2B:ABD7
+SMW_BGPalettes:
+  incbin "!baserom":$1830C0..$183180    ; $30B0C0-$30B17F (192 bytes)  8 x (6 colours x 2 rows): $30:ACAE adds SMW_PaletteOffsets[$1930] (0-$A8)
+SMW_PaletteFixedA:
+  incbin "!baserom":$183180..$1831A0    ; $30B180-$30B19F (32 bytes)  8 colours x 2 rows from $30:AC20 (also the title screen, $30:ADFF)
+SMW_FGPalettes:
+  incbin "!baserom":$1831A0..$183260    ; $30B1A0-$30B25F (192 bytes)  8 x (6 colours x 2 rows): $30:AC5C adds SMW_PaletteOffsets[$192D]
+SMW_PaletteFixedB:
+  incbin "!baserom":$183260..$1832D8    ; $30B260-$30B2D7 (120 bytes)  6 colours x 10 rows from $30:AC37; ends at the DMA'd palettes at $30:B2D8
 PAL_30B2D8:
 ; palette, 20 bytes (exact); from DMA at $30A338
   incbin "!baserom":$1832D8..$1832EC    ; $30B2D8-$30B2EB (20 bytes)
@@ -5396,19 +5413,46 @@ PAL_30B300:
 PAL_30B314:
 ; palette, 20 bytes (exact); from DMA at $30A338
   incbin "!baserom":$183314..$183328    ; $30B314-$30B327 (20 bytes)
-  incbin "!baserom":$183328..$1835EE    ; $30B328-$30B5ED (710 bytes)
+SMW_SpritePalettes:
+  incbin "!baserom":$183328..$1833E8    ; $30B328-$30B3E7 (192 bytes)  8 x (6 colours x 2 rows): $30:AC85 adds SMW_PaletteOffsets[$192E]; the credits read row 7 at $30:95D3/$95D9 ($B3D0/$B3DC, X = $0B..0)
+SMW_OWPalettes:
+  incbin "!baserom":$1833E8..$183538    ; $30B3E8-$30B537 (336 bytes)  6 x (7 colours x 4 rows): SMW_LoadOverworldPalettes ($30:AD42) adds $30:ABFA[$30:AD39[$1931-1]] (0-$118)
+SMW_OWPaletteFixedA:
+  incbin "!baserom":$183538..$18358C    ; $30B538-$30B58B (84 bytes)  7 colours x 6 rows from $30:AD79
+SMW_OWPaletteFixedB:
+  incbin "!baserom":$18358C..$1835EE    ; $30B58C-$30B5ED (98 bytes)  7 colours x 8 rows from $30:AD90 (its last words are also read at $33:E02F as $30:B5EE)
 DATA_30B5EE:
 ; data, 46 bytes (extent guessed); from read at $33E02F
-  incbin "!baserom":$1835EE..$18361C    ; $30B5EE-$30B61B (46 bytes)
+  incbin "!baserom":$1835EE..$1835FC    ; $30B5EE-$30B5FB (14 bytes)
+SMW_OWPaletteFixedC:
+  incbin "!baserom":$1835FC..$18361C    ; $30B5FC-$30B61B (32 bytes)  8 colours x 2 rows from $30:ADA7
 DATA_30B61C:
 ; data, 1 bytes (extent guessed); from read at $30A444
   incbin "!baserom":$18361C..$18361D    ; $30B61C-$30B61C (1 bytes)
 DATA_30B61D:
 ; data, 145 bytes (extent guessed); from read at $30A44A
-  incbin "!baserom":$18361D..$1836AE    ; $30B61D-$30B6AD (145 bytes)
+  incbin "!baserom":$18361D..$18363C    ; $30B61D-$30B63B (31 bytes)
+SMW_TitlePaletteA:
+  incbin "!baserom":$18363C..$18364C    ; $30B63C-$30B64B (16 bytes)  8 colours x 1 row from $30:ADDA
+SMW_TitlePaletteB:
+  incbin "!baserom":$18364C..$18365C    ; $30B64C-$30B65B (16 bytes)  8 colours x 1 row from $30:ADC3
+  incbin "!baserom":$18365C..$18367C    ; $30B65C-$30B67B (32 bytes)
+DATA_30B67C:
+  incbin "!baserom":$18367C..$183684    ; $30B67C-$30B683 (8 bytes)  copied to $071B at $30:A01C with X = 7..0
+SMW_PaletteFixedC:
+  incbin "!baserom":$183684..$1836AE    ; $30B684-$30B6AD (42 bytes)  7 colours x 3 rows from $30:ACD7 and $30:ACEE
 DATA_30B6AE:
 ; data, 490 bytes (extent guessed); from read at $33E044
-  incbin "!baserom":$1836AE..$183898    ; $30B6AE-$30B897 (490 bytes)
+  incbin "!baserom":$1836AE..$18371E    ; $30B6AE-$30B71D (112 bytes)
+DATA_30B71E:
+  incbin "!baserom":$18371E..$18372A    ; $30B71E-$30B729 (12 bytes)  copied to $08A7 at $30:9630 with X = $0B..0
+DATA_30B72A:
+  incbin "!baserom":$18372A..$183736    ; $30B72A-$30B735 (12 bytes)  copied to $08C7 at $30:9636 with X = $0B..0
+DATA_30B736:
+  incbin "!baserom":$183736..$183742    ; $30B736-$30B741 (12 bytes)  copied to $08E7 at $30:963C with X = $0B..0
+SMW_OWPalettesSpecial:
+  incbin "!baserom":$183742..$183892    ; $30B742-$30B891 (336 bytes)  6 x (7 colours x 4 rows): used instead of SMW_OWPalettes when $1EEA is negative ($30:AD4A), same offsets
+  incbin "!baserom":$183892..$183898    ; $30B892-$30B897 (6 bytes)
 
 SMW_DecompressGfx_4ABFC0:
   REP.b #$10                            ; $30B898  decompress $4A:BFC0 to $7E2000 then expand bytes into words below $7EACFE
@@ -5605,51 +5649,53 @@ SMW_DecompressGfxFile:
   PLB                                   ; $30BA5B
   RTL                                   ; $30BA5C
   incbin "!baserom":$183A5D..$183A60    ; $30BA5D-$30BA5F (3 bytes)
-DATA_30BA60:
+SMW_Map16ScreenLoH:
 ; data, 16 bytes (extent guessed); from read at $30F492
-  incbin "!baserom":$183A60..$183A70    ; $30BA60-$30BA6F (16 bytes)
-DATA_30BA70:
+  incbin "!baserom":$183A60..$183A70    ; $30BA60-$30BA6F (16 bytes)  read at $30:F492 (and 7 sprite/object routines) indexed by screen number X < $5D; parallel to $30:BA70/$BA9C/$BAAC
+SMW_Map16ScreenLoH2:
 ; data, 16 bytes (extent guessed); from read at $30F50D
-  incbin "!baserom":$183A70..$183A80    ; $30BA70-$30BA7F (16 bytes)
-DATA_30BA80:
+  incbin "!baserom":$183A70..$183A80    ; $30BA70-$30BA7F (16 bytes)  read at $30:F50D etc., same screen index
+SMW_Map16ScreenLoV:
 ; data, 14 bytes (extent guessed); from read at $30F4C1
-  incbin "!baserom":$183A80..$183A8E    ; $30BA80-$30BA8D (14 bytes)
-DATA_30BA8E:
+  incbin "!baserom":$183A80..$183A8E    ; $30BA80-$30BA8D (14 bytes)  vertical-level screens, read at $30:F4C1 etc.; parallel to $30:BA8E/$BABC/$BACA (14 bytes each)
+SMW_Map16ScreenLoV2:
 ; data, 14 bytes (extent guessed); from read at $30F536
-  incbin "!baserom":$183A8E..$183A9C    ; $30BA8E-$30BA9B (14 bytes)
-DATA_30BA9C:
+  incbin "!baserom":$183A8E..$183A9C    ; $30BA8E-$30BA9B (14 bytes)  read at $30:F536 etc.
+SMW_Map16ScreenHiH:
 ; data, 16 bytes (extent guessed); from read at $30F49A
-  incbin "!baserom":$183A9C..$183AAC    ; $30BA9C-$30BAAB (16 bytes)
-DATA_30BAAC:
+  incbin "!baserom":$183A9C..$183AAC    ; $30BA9C-$30BAAB (16 bytes)  read at $30:F49A etc.
+SMW_Map16ScreenHiH2:
 ; data, 16 bytes (extent guessed); from read at $30F515
-  incbin "!baserom":$183AAC..$183ABC    ; $30BAAC-$30BABB (16 bytes)
-DATA_30BABC:
+  incbin "!baserom":$183AAC..$183ABC    ; $30BAAC-$30BABB (16 bytes)  read at $30:F515 etc.
+SMW_Map16ScreenHiV:
 ; data, 14 bytes (extent guessed); from read at $30F4C9
-  incbin "!baserom":$183ABC..$183ACA    ; $30BABC-$30BAC9 (14 bytes)
-DATA_30BACA:
+  incbin "!baserom":$183ABC..$183ACA    ; $30BABC-$30BAC9 (14 bytes)  read at $30:F4C9 etc.
+SMW_Map16ScreenHiV2:
 ; data, 734 bytes (extent guessed); from read at $30F53E
-  incbin "!baserom":$183ACA..$183DA8    ; $30BACA-$30BDA7 (734 bytes)
-DATA_30BDA8:
+  incbin "!baserom":$183ACA..$183AD8    ; $30BACA-$30BAD7 (14 bytes)  read at $30:F53E/$31:94A8/$32:92BF/$32:95A3/$32:A66D, parallel to $30:BABC
+SMW_ScreenRowPtrs:
+  incbin "!baserom":$183AD8..$183DA8    ; $30BAD8-$30BDA7 (720 bytes)  16 sub-tables of 3-byte RAM pointers ($7EC700 + n*$1B0 ...), 16 screens (48 bytes) for horizontal or 14 screens (42 bytes) for vertical level modes; reached through the four word tables below, whose 16 distinct targets ($BAD8-$BD7E) tile the block exactly and are read as [$0A],y at $35:8A26 with Y = screen*3
+SMW_Layer1ColumnLo:
 ; data, 1 bytes (extent guessed); from read at $3589DB
-  incbin "!baserom":$183DA8..$183DA9    ; $30BDA8-$30BDA8 (1 bytes)
+  incbin "!baserom":$183DA8..$183DA9    ; $30BDA8-$30BDA8 (1 bytes)  32 words, read at $35:89DB/$89E1 (and $35:8AA8/$8AAE) indexed by level mode $1925*2
 DATA_30BDA9:
 ; data, 63 bytes (extent guessed); from read at $3589E1
   incbin "!baserom":$183DA9..$183DE8    ; $30BDA9-$30BDE7 (63 bytes)
-DATA_30BDE8:
+SMW_Layer1RowLo:
 ; data, 1 bytes (extent guessed); from read at $358BA9
-  incbin "!baserom":$183DE8..$183DE9    ; $30BDE8-$30BDE8 (1 bytes)
+  incbin "!baserom":$183DE8..$183DE9    ; $30BDE8-$30BDE8 (1 bytes)  32 words, read at $35:8BA9/$8BAF/$8C8D/$8C93 indexed by $1925*2
 DATA_30BDE9:
 ; data, 63 bytes (extent guessed); from read at $358BAF
   incbin "!baserom":$183DE9..$183E28    ; $30BDE9-$30BE27 (63 bytes)
-DATA_30BE28:
+SMW_Layer2ColumnLo:
 ; data, 1 bytes (extent guessed); from read at $3589E7
-  incbin "!baserom":$183E28..$183E29    ; $30BE28-$30BE28 (1 bytes)
+  incbin "!baserom":$183E28..$183E29    ; $30BE28-$30BE28 (1 bytes)  32 words, read at $35:89E7/$89ED/$8AB4/$8ABA indexed by $1925*2
 DATA_30BE29:
 ; data, 63 bytes (extent guessed); from read at $3589ED
   incbin "!baserom":$183E29..$183E68    ; $30BE29-$30BE67 (63 bytes)
-DATA_30BE68:
+SMW_Layer2RowLo:
 ; data, 1 bytes (extent guessed); from read at $358BB5
-  incbin "!baserom":$183E68..$183E69    ; $30BE68-$30BE68 (1 bytes)
+  incbin "!baserom":$183E68..$183E69    ; $30BE68-$30BE68 (1 bytes)  32 words, read at $35:8BB5/$8BBB/$8C99/$8C9F indexed by $1925*2
 DATA_30BE69:
 ; data, 63 bytes (extent guessed); from read at $358BBB
   incbin "!baserom":$183E69..$183EA8    ; $30BE69-$30BEA7 (63 bytes)
@@ -8811,40 +8857,40 @@ CODE_30DC70:
   incbin "!baserom":$185C78..$185CEC    ; $30DC78-$30DCEB (116 bytes)
 DATA_30DCEC:
 ; data, 70 bytes (extent guessed); from read at $30E399
-  incbin "!baserom":$185CEC..$185D32    ; $30DCEC-$30DD31 (70 bytes)
+  incbin "!baserom":$185CEC..$185D32    ; $30DCEC-$30DD31 (70 bytes)  read at $30:E399; extent to the next table SMW_DrawPlayer reads
 DATA_30DD32:
 ; data, 28 bytes (extent guessed); from read at $30E39F
-  incbin "!baserom":$185D32..$185D4E    ; $30DD32-$30DD4D (28 bytes)
+  incbin "!baserom":$185D32..$185D4E    ; $30DD32-$30DD4D (28 bytes)  read at $30:E39F; extent to the next table SMW_DrawPlayer reads
 DATA_30DD4E:
 ; data, 228 bytes (extent guessed); from read at $30E48A
-  incbin "!baserom":$185D4E..$185E32    ; $30DD4E-$30DE31 (228 bytes)
+  incbin "!baserom":$185D4E..$185E32    ; $30DD4E-$30DE31 (228 bytes)  read at $30:E48A; extent to the next table SMW_DrawPlayer reads
 DATA_30DE32:
 ; data, 228 bytes (extent guessed); from read at $30E472
-  incbin "!baserom":$185E32..$185F16    ; $30DE32-$30DF15 (228 bytes)
+  incbin "!baserom":$185E32..$185F16    ; $30DE32-$30DF15 (228 bytes)  read at $30:E472; extent to the next table SMW_DrawPlayer reads
 DATA_30DF16:
 ; data, 4 bytes (extent guessed); from read at $30E3AD
-  incbin "!baserom":$185F16..$185F1A    ; $30DF16-$30DF19 (4 bytes)
+  incbin "!baserom":$185F16..$185F1A    ; $30DF16-$30DF19 (4 bytes)  read at $30:E3AD; extent to the next table SMW_DrawPlayer reads
 DATA_30DF1A:
 ; data, 192 bytes (extent guessed); from read at $30E3B1
-  incbin "!baserom":$185F1A..$185FDA    ; $30DF1A-$30DFD9 (192 bytes)
+  incbin "!baserom":$185F1A..$185FDA    ; $30DF1A-$30DFD9 (192 bytes)  read at $30:E3B1; extent to the next table SMW_DrawPlayer reads
 DATA_30DFDA:
 ; data, 50 bytes (extent guessed); from read at $30E463
-  incbin "!baserom":$185FDA..$18600C    ; $30DFDA-$30E00B (50 bytes)
+  incbin "!baserom":$185FDA..$18600C    ; $30DFDA-$30E00B (50 bytes)  read at $30:E463; extent to the next table SMW_DrawPlayer reads
 DATA_30E00C:
 ; data, 192 bytes (extent guessed); from read at $30E3B6
-  incbin "!baserom":$18600C..$1860CC    ; $30E00C-$30E0CB (192 bytes)
+  incbin "!baserom":$18600C..$1860CC    ; $30E00C-$30E0CB (192 bytes)  read at $30:E3B6; extent to the next table SMW_DrawPlayer reads
 DATA_30E0CC:
 ; data, 192 bytes (extent guessed); from read at $30E3BB
-  incbin "!baserom":$1860CC..$18618C    ; $30E0CC-$30E18B (192 bytes)
+  incbin "!baserom":$1860CC..$18618C    ; $30E0CC-$30E18B (192 bytes)  read at $30:E3BB; extent to the next table SMW_DrawPlayer reads
 DATA_30E18C:
 ; data, 2 bytes (extent guessed); from read at $30E3CF
-  incbin "!baserom":$18618C..$18618E    ; $30E18C-$30E18D (2 bytes)
+  incbin "!baserom":$18618C..$18618E    ; $30E18C-$30E18D (2 bytes)  read at $30:E3CF; extent to the next table SMW_DrawPlayer reads
 DATA_30E18E:
 ; data, 70 bytes (extent guessed); from read at $30E409
-  incbin "!baserom":$18618E..$1861D4    ; $30E18E-$30E1D3 (70 bytes)
+  incbin "!baserom":$18618E..$1861D4    ; $30E18E-$30E1D3 (70 bytes)  read at $30:E409; extent to the next table SMW_DrawPlayer reads
 DATA_30E1D4:
 ; data, 1 bytes (extent guessed); from read at $30E43E
-  incbin "!baserom":$1861D4..$1861D5    ; $30E1D4-$30E1D4 (1 bytes)
+  incbin "!baserom":$1861D4..$1861D5    ; $30E1D4-$30E1D4 (1 bytes)  5-byte records (offsets 0-4 read at $30:E43E/$E417/$E432/$E40D/$E412) indexed by SMW_DrawPlayer's $30:E18E[pose] (0-$43); the last record runs 2 bytes into the next table
 DATA_30E1D5:
 ; data, 1 bytes (extent guessed); from read at $30E417
   incbin "!baserom":$1861D5..$1861D6    ; $30E1D5-$30E1D5 (1 bytes)
@@ -8859,16 +8905,16 @@ DATA_30E1D8:
   incbin "!baserom":$1861D8..$18621A    ; $30E1D8-$30E219 (66 bytes)
 DATA_30E21A:
 ; data, 32 bytes (extent guessed); from read at $30E438
-  incbin "!baserom":$18621A..$18623A    ; $30E21A-$30E239 (32 bytes)
+  incbin "!baserom":$18621A..$18623A    ; $30E21A-$30E239 (32 bytes)  read at $30:E438; extent to the next table SMW_DrawPlayer reads
 DATA_30E23A:
 ; data, 44 bytes (extent guessed); from read at $30E428
-  incbin "!baserom":$18623A..$186266    ; $30E23A-$30E265 (44 bytes)
+  incbin "!baserom":$18623A..$186266    ; $30E23A-$30E265 (44 bytes)  read at $30:E428; extent to the next table SMW_DrawPlayer reads
 DATA_30E266:
 ; data, 44 bytes (extent guessed); from read at $30E42D
-  incbin "!baserom":$186266..$186292    ; $30E266-$30E291 (44 bytes)
+  incbin "!baserom":$186266..$186292    ; $30E266-$30E291 (44 bytes)  read at $30:E42D; extent to the next table SMW_DrawPlayer reads
 DATA_30E292:
 ; data, 16 bytes (extent guessed); from read at $30E376
-  incbin "!baserom":$186292..$1862A2    ; $30E292-$30E2A1 (16 bytes)
+  incbin "!baserom":$186292..$1862A2    ; $30E292-$30E2A1 (16 bytes)  read at $30:E376; extent to the next table SMW_DrawPlayer reads
 PTRS_30E2A2:
 ; ptrtable, 16 bytes (exact); from DMA at $30A338, read at $30E31E
   incbin "!baserom":$1862A2..$1862B2    ; $30E2A2-$30E2B1 (16 bytes)
@@ -10185,16 +10231,16 @@ CODE_30F05A:
   RTL                                   ; $30F05B
 DATA_30F05C:
 ; data, 36 bytes (extent guessed); from read at $30F195
-  incbin "!baserom":$18705C..$187080    ; $30F05C-$30F07F (36 bytes)
+  incbin "!baserom":$18705C..$187080    ; $30F05C-$30F07F (36 bytes)  read at $30:F195; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
 DATA_30F080:
 ; data, 36 bytes (extent guessed); from read at $30F19B
-  incbin "!baserom":$187080..$1870A4    ; $30F080-$30F0A3 (36 bytes)
+  incbin "!baserom":$187080..$1870A4    ; $30F080-$30F0A3 (36 bytes)  read at $30:F19B; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
 DATA_30F0A4:
 ; data, 36 bytes (extent guessed); from read at $30F187
-  incbin "!baserom":$1870A4..$1870C8    ; $30F0A4-$30F0C7 (36 bytes)
+  incbin "!baserom":$1870A4..$1870C8    ; $30F0A4-$30F0C7 (36 bytes)  read at $30:F187; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
 DATA_30F0C8:
 ; data, 36 bytes (extent guessed); from read at $30F18F
-  incbin "!baserom":$1870C8..$1870EC    ; $30F0C8-$30F0EB (36 bytes)
+  incbin "!baserom":$1870C8..$1870EC    ; $30F0C8-$30F0EB (36 bytes)  read at $30:F18F; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
 DATA_30F0EC:
 ; data, 12 bytes (extent guessed); from read at $30F182
   incbin "!baserom":$1870EC..$1870F8    ; $30F0EC-$30F0F7 (12 bytes)
@@ -10737,10 +10783,10 @@ CODE_30F472:
   LSR                                   ; $30F48E
   ORA.b $00                             ; $30F48F
   CLC                                   ; $30F491
-  ADC.l DATA_30BA60,x                   ; $30F492
+  ADC.l SMW_Map16ScreenLoH,x            ; $30F492
   STA.b $00                             ; $30F496
   LDA.b $99                             ; $30F498
-  ADC.l DATA_30BA9C,x                   ; $30F49A
+  ADC.l SMW_Map16ScreenHiH,x            ; $30F49A
   BRA SMW_GetMap16TileAtPoint_Read      ; $30F49E
 CODE_30F4A0:
   PLX                                   ; $30F4A0
@@ -10765,10 +10811,10 @@ CODE_30F4A6:
   LSR                                   ; $30F4BD
   ORA.b $00                             ; $30F4BE
   CLC                                   ; $30F4C0
-  ADC.l DATA_30BA80,x                   ; $30F4C1
+  ADC.l SMW_Map16ScreenLoV,x            ; $30F4C1
   STA.b $00                             ; $30F4C5
   LDA.b $9B                             ; $30F4C7
-  ADC.l DATA_30BABC,x                   ; $30F4C9
+  ADC.l SMW_Map16ScreenHiV,x            ; $30F4C9
 
 SMW_GetMap16TileAtPoint_Read:
   STA.b $01                             ; $30F4CD  $00-$02 -> $1693 (low $7E) / high byte $7F, P-switch remap
@@ -10808,10 +10854,10 @@ SMW_GetMap16TileAtPoint_Layer2:
   LSR                                   ; $30F509
   ORA.b $00                             ; $30F50A
   CLC                                   ; $30F50C
-  ADC.l DATA_30BA70,x                   ; $30F50D
+  ADC.l SMW_Map16ScreenLoH2,x           ; $30F50D
   STA.b $00                             ; $30F511
   LDA.b $99                             ; $30F513
-  ADC.l DATA_30BAAC,x                   ; $30F515
+  ADC.l SMW_Map16ScreenHiH2,x           ; $30F515
   BRA SMW_GetMap16TileAtPoint_Read      ; $30F519
 CODE_30F51B:
   LDA.b $9B                             ; $30F51B
@@ -10830,10 +10876,10 @@ CODE_30F51B:
   LSR                                   ; $30F532
   ORA.b $00                             ; $30F533
   CLC                                   ; $30F535
-  ADC.l DATA_30BA8E,x                   ; $30F536
+  ADC.l SMW_Map16ScreenLoV2,x           ; $30F536
   STA.b $00                             ; $30F53A
   LDA.b $9B                             ; $30F53C
-  ADC.l DATA_30BACA,x                   ; $30F53E
+  ADC.l SMW_Map16ScreenHiV2,x           ; $30F53E
   JMP SMW_GetMap16TileAtPoint_Read      ; $30F542
 
 SMW_RemapMap16ForPSwitch:

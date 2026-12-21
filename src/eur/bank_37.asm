@@ -803,24 +803,24 @@ SPRLIST_37E76D:
 ; sprites, 2 bytes (exact); from table $35EC00
   incbin "!baserom":$1BE76D..$1BE76F    ; $37E76D-$37E76E (2 bytes)
   incbin "!baserom":$1BE76F..$1BF000    ; $37E76F-$37EFFF (2193 bytes)
-DATA_37F000:
+SMW_SprSlotOAMIndex:
 ; data, 180 bytes (extent guessed); from read at $3180DD
-  incbin "!baserom":$1BF000..$1BF0B4    ; $37F000-$37F0B3 (180 bytes)
-DATA_37F0B4:
+  incbin "!baserom":$1BF000..$1BF0B4    ; $37F000-$37F0B3 (180 bytes)  same bytes as USA $37:F000; USA evidence: OAM index per sprite slot, read at $31:80DD with X = slot + SMW_SprMemorySlotBase[$1692]
+SMW_SprMemorySlotBase:
 ; data, 20 bytes (extent guessed); from read at $3180D8
-  incbin "!baserom":$1BF0B4..$1BF0C8    ; $37F0B4-$37F0C7 (20 bytes)
-DATA_37F0C8:
+  incbin "!baserom":$1BF0B4..$1BF0C8    ; $37F0B4-$37F0C7 (20 bytes)  same bytes as USA $37:F0B4; USA evidence: offsets into SMW_SprSlotOAMIndex, read at $31:80D8 indexed by sprite memory setting $1692 (20 settings)
+SMW_DigitTileX:
 ; data, 108 bytes (extent guessed); from read at $37F200
-  incbin "!baserom":$1BF0C8..$1BF134    ; $37F0C8-$37F133 (108 bytes)
-DATA_37F134:
+  incbin "!baserom":$1BF0C8..$1BF134    ; $37F0C8-$37F133 (108 bytes)  same bytes as USA $37:F0C8; USA evidence: digit tile X offsets, $FF ends a digit, read at $37:F200 from X = SMW_DigitStart[digit]
+SMW_DigitTileY:
 ; data, 108 bytes (extent guessed); from read at $37F20F
-  incbin "!baserom":$1BF134..$1BF1A0    ; $37F134-$37F19F (108 bytes)
-DATA_37F1A0:
+  incbin "!baserom":$1BF134..$1BF1A0    ; $37F134-$37F19F (108 bytes)  same bytes as USA $37:F134; USA evidence: parallel to SMW_DigitTileX, read at $37:F20F
+SMW_DigitStart:
 ; data, 10 bytes (extent guessed); from read at $37F1E3
-  incbin "!baserom":$1BF1A0..$1BF1AA    ; $37F1A0-$37F1A9 (10 bytes)
-DATA_37F1AA:
+  incbin "!baserom":$1BF1A0..$1BF1AA    ; $37F1A0-$37F1A9 (10 bytes)  same bytes as USA $37:F1A0; USA evidence: start offset per digit 0-9, read at $37:F1E3/$37:F1F1 (nibbles of SMW_BCDCount)
+SMW_BCDCount:
 ; data, 32 bytes (extent guessed); from read at $37F1D7
-  incbin "!baserom":$1BF1AA..$1BF1CA    ; $37F1AA-$37F1C9 (32 bytes)
+  incbin "!baserom":$1BF1AA..$1BF1CA    ; $37F1AA-$37F1C9 (32 bytes)  same bytes as USA $37:F1AA; USA evidence: BCD numbers 1-50, read at $37:F1D7 indexed by $1594/4
 
 SMW_DrawSpriteTwoDigits:
   LDA.w $1540,x                         ; $37F1CA  two digit tiles from $37F1AA[$1594/4] to OAM
@@ -830,7 +830,7 @@ SMW_DrawSpriteTwoDigits:
   LSR                                   ; $37F1D4
   LSR                                   ; $37F1D5
   TAX                                   ; $37F1D6
-  LDA.l DATA_37F1AA,x                   ; $37F1D7
+  LDA.l SMW_BCDCount,x                  ; $37F1D7
   PHA                                   ; $37F1DB
   LSR                                   ; $37F1DC
   LSR                                   ; $37F1DD
@@ -838,7 +838,7 @@ SMW_DrawSpriteTwoDigits:
   LSR                                   ; $37F1DF
   TAX                                   ; $37F1E0
   BEQ CODE_37F1ED                       ; $37F1E1
-  LDA.l DATA_37F1A0,x                   ; $37F1E3
+  LDA.l SMW_DigitStart,x                ; $37F1E3
   TAX                                   ; $37F1E7
   LDY.b #$20                            ; $37F1E8
   JSR SMW_DrawDigitTiles                ; $37F1EA
@@ -846,7 +846,7 @@ CODE_37F1ED:
   PLA                                   ; $37F1ED
   AND.b #$0F                            ; $37F1EE
   TAX                                   ; $37F1F0
-  LDA.l DATA_37F1A0,x                   ; $37F1F1
+  LDA.l SMW_DigitStart,x                ; $37F1F1
   TAX                                   ; $37F1F5
   LDA.b #$20                            ; $37F1F6
   STA.b $02                             ; $37F1F8
@@ -855,14 +855,14 @@ CODE_37F1ED:
   RTL                                   ; $37F1FF
 
 SMW_DrawDigitTiles:
-  LDA.l DATA_37F0C8,x                   ; $37F200  one digit from $37F0C8/$37F134 tile tables
+  LDA.l SMW_DigitTileX,x                ; $37F200  one digit from $37F0C8/$37F134 tile tables
   BMI CODE_37F24A                       ; $37F204
   CLC                                   ; $37F206
   ADC.b #$64                            ; $37F207
   CLC                                   ; $37F209
   ADC.b $02                             ; $37F20A
   STA.w $0200,y                         ; $37F20C
-  LDA.l DATA_37F134,x                   ; $37F20F
+  LDA.l SMW_DigitTileY,x                ; $37F20F
   CLC                                   ; $37F213
   ADC.b #$40                            ; $37F214
   STA.w $0201,y                         ; $37F216
@@ -911,7 +911,7 @@ SMW_SetBonusValueFromSprite:
   LSR                                   ; $37F256
   LSR                                   ; $37F257
   TAX                                   ; $37F258
-  LDA.l DATA_37F1AA,x                   ; $37F259
+  LDA.l SMW_BCDCount,x                  ; $37F259
   STA.w $1900                           ; $37F25D
   PLX                                   ; $37F260
   CMP.b #$50                            ; $37F261
@@ -920,24 +920,24 @@ SMW_SetBonusValueFromSprite:
   JSL SMW_GiveScoreAtSprite             ; $37F267
 CODE_37F26B:
   RTL                                   ; $37F26B
-DATA_37F26C:
+SMW_SprTweaker1656:
 ; data, 201 bytes (extent guessed); from read at $37F7A5
-  incbin "!baserom":$1BF26C..$1BF335    ; $37F26C-$37F334 (201 bytes)
-DATA_37F335:
+  incbin "!baserom":$1BF26C..$1BF335    ; $37F26C-$37F334 (201 bytes)  same bytes as USA $37:F26C; USA evidence: read at $37:F7A5; 201 bytes = one per sprite number ($C9 sprites, as the init/main tables at $31:817D)
+SMW_SprTweaker1662:
 ; data, 201 bytes (extent guessed); from read at $37F7AC
-  incbin "!baserom":$1BF335..$1BF3FE    ; $37F335-$37F3FD (201 bytes)
-DATA_37F3FE:
+  incbin "!baserom":$1BF335..$1BF3FE    ; $37F335-$37F3FD (201 bytes)  same bytes as USA $37:F335; USA evidence: read at $37:F7AC; 201 bytes = one per sprite number ($C9 sprites, as the init/main tables at $31:817D)
+SMW_SprTweaker166E:
 ; data, 201 bytes (extent guessed); from read at $37F790
-  incbin "!baserom":$1BF3FE..$1BF4C7    ; $37F3FE-$37F4C6 (201 bytes)
-DATA_37F4C7:
+  incbin "!baserom":$1BF3FE..$1BF4C7    ; $37F3FE-$37F4C6 (201 bytes)  same bytes as USA $37:F3FE; USA evidence: read at $37:F790/$37:F7B3; 201 bytes = one per sprite number ($C9 sprites, as the init/main tables at $31:817D)
+SMW_SprTweaker167A:
 ; data, 201 bytes (extent guessed); from read at $37F7BA
-  incbin "!baserom":$1BF4C7..$1BF590    ; $37F4C7-$37F58F (201 bytes)
-DATA_37F590:
+  incbin "!baserom":$1BF4C7..$1BF590    ; $37F4C7-$37F58F (201 bytes)  same bytes as USA $37:F4C7; USA evidence: read at $37:F7BA; 201 bytes = one per sprite number ($C9 sprites, as the init/main tables at $31:817D)
+SMW_SprTweaker1686:
 ; data, 201 bytes (extent guessed); from read at $37F7C1
-  incbin "!baserom":$1BF590..$1BF659    ; $37F590-$37F658 (201 bytes)
-DATA_37F659:
+  incbin "!baserom":$1BF590..$1BF659    ; $37F590-$37F658 (201 bytes)  same bytes as USA $37:F590; USA evidence: read at $37:F7C1; 201 bytes = one per sprite number ($C9 sprites, as the init/main tables at $31:817D)
+SMW_SprTweaker190F:
 ; data, 201 bytes (extent guessed); from read at $32A9A7
-  incbin "!baserom":$1BF659..$1BF722    ; $37F659-$37F721 (201 bytes)
+  incbin "!baserom":$1BF659..$1BF722    ; $37F659-$37F721 (201 bytes)  same bytes as USA $37:F659; USA evidence: read at $32:A9A7/$37:F7C8; 201 bytes = one per sprite number ($C9 sprites, as the init/main tables at $31:817D)
 
 SMW_ClearSpriteTables:
   STZ.w $164A,x                         ; $37F722  zero ~35 per-slot tables, $15A0,x = 1
@@ -983,7 +983,7 @@ SMW_LoadSpritePalAndTweakers:
   PHX                                   ; $37F78C
   LDA.b $9E,x                           ; $37F78D
   TAX                                   ; $37F78F
-  LDA.l DATA_37F3FE,x                   ; $37F790
+  LDA.l SMW_SprTweaker166E,x            ; $37F790
   AND.b #$0F                            ; $37F794
   PLX                                   ; $37F796
   STA.w $15F6,x                         ; $37F797
@@ -996,17 +996,17 @@ SMW_LoadSpriteTweakers:
   PHX                                   ; $37F7A1
   TXY                                   ; $37F7A2
   LDX.b $9E,y                           ; $37F7A3
-  LDA.l DATA_37F26C,x                   ; $37F7A5
+  LDA.l SMW_SprTweaker1656,x            ; $37F7A5
   STA.w $1656,y                         ; $37F7A9
-  LDA.l DATA_37F335,x                   ; $37F7AC
+  LDA.l SMW_SprTweaker1662,x            ; $37F7AC
   STA.w $1662,y                         ; $37F7B0
-  LDA.l DATA_37F3FE,x                   ; $37F7B3
+  LDA.l SMW_SprTweaker166E,x            ; $37F7B3
   STA.w $166E,y                         ; $37F7B7
-  LDA.l DATA_37F4C7,x                   ; $37F7BA
+  LDA.l SMW_SprTweaker167A,x            ; $37F7BA
   STA.w $167A,y                         ; $37F7BE
-  LDA.l DATA_37F590,x                   ; $37F7C1
+  LDA.l SMW_SprTweaker1686,x            ; $37F7C1
   STA.w $1686,y                         ; $37F7C5
-  LDA.l DATA_37F659,x                   ; $37F7C8
+  LDA.l SMW_SprTweaker190F,x            ; $37F7C8
   STA.w $190F,y                         ; $37F7CC
   PLX                                   ; $37F7CF
   PLY                                   ; $37F7D0
@@ -1016,21 +1016,22 @@ SMW_InitSpriteSlot:
   JSL SMW_ClearSpriteTables             ; $37F7D2  SMW_ClearSpriteTables + SMW_LoadSpritePalAndTweakers; 67 callers
   JSL SMW_LoadSpritePalAndTweakers      ; $37F7D6
   RTL                                   ; $37F7DA
-DATA_37F7DB:
+SMW_SineTable:
 ; data, 1048 bytes (extent guessed); from read at $31CB43
-  incbin "!baserom":$1BF7DB..$1BFBF3    ; $37F7DB-$37FBF2 (1048 bytes)
+  incbin "!baserom":$1BF7DB..$1BF9DB    ; $37F7DB-$37F9DA (512 bytes)  same bytes as USA $37:F7DB; USA evidence: 256 words, read at $31:CB2F/$32:D671/$32:FB1E/$33:9949 with X = ($36*2) & $1FF (cosine reads add $80 first)
+  incbin "!baserom":$1BF9DB..$1BFBF3    ; $37F9DB-$37FBF2 (536 bytes)
 DATA_37FBF3:
 ; data, 32 bytes (extent guessed); from read at $31D8DB
-  incbin "!baserom":$1BFBF3..$1BFC13    ; $37FBF3-$37FC12 (32 bytes)
+  incbin "!baserom":$1BFBF3..$1BFC13    ; $37FBF3-$37FC12 (32 bytes)  same bytes as USA $37:FBF3; USA evidence: read at $31:D8CD; parallel tables: $FBF3/$FC13 indexed by the same Y at $31:D8CD/$D8D3; $FC33/$FC37 by X = 0-3 at $37:FC7C/$FC83
 DATA_37FC13:
 ; data, 32 bytes (extent guessed); from read at $31D8E1
-  incbin "!baserom":$1BFC13..$1BFC33    ; $37FC13-$37FC32 (32 bytes)
+  incbin "!baserom":$1BFC13..$1BFC33    ; $37FC13-$37FC32 (32 bytes)  same bytes as USA $37:FC13; USA evidence: read at $31:D8D3; parallel tables: $FBF3/$FC13 indexed by the same Y at $31:D8CD/$D8D3; $FC33/$FC37 by X = 0-3 at $37:FC7C/$FC83
 DATA_37FC33:
 ; data, 4 bytes (extent guessed); from read at $37FC7C
-  incbin "!baserom":$1BFC33..$1BFC37    ; $37FC33-$37FC36 (4 bytes)
+  incbin "!baserom":$1BFC33..$1BFC37    ; $37FC33-$37FC36 (4 bytes)  same bytes as USA $37:FC33; USA evidence: read at $37:FC7C; parallel tables: $FBF3/$FC13 indexed by the same Y at $31:D8CD/$D8D3; $FC33/$FC37 by X = 0-3 at $37:FC7C/$FC83
 DATA_37FC37:
 ; data, 4 bytes (extent guessed); from read at $37FC83
-  incbin "!baserom":$1BFC37..$1BFC3B    ; $37FC37-$37FC3A (4 bytes)
+  incbin "!baserom":$1BFC37..$1BFC3B    ; $37FC37-$37FC3A (4 bytes)  same bytes as USA $37:FC37; USA evidence: read at $37:FC83; parallel tables: $FBF3/$FC13 indexed by the same Y at $31:D8CD/$D8D3; $FC33/$FC37 by X = 0-3 at $37:FC7C/$FC83
 
 SMW_SpawnFourExtSprite10:
   PHX                                   ; $37FC3B  4 x SMW_SpawnExtSprite10

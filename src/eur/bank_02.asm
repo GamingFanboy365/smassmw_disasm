@@ -12,4 +12,7 @@ org $028000
 GFX_028000:
 ; gfx, 8192 bytes (exact); from DMA at $009B09
   incbin "!baserom":$010000..$012000    ; $028000-$029FFF (8192 bytes)
-  incbin "!baserom":$012000..$018000    ; $02A000-$02FFFF (24576 bytes)
+  incbin "!baserom":$012000..$013400    ; $02A000-$02B3FF (5120 bytes)
+Shell_GameStartPalette:
+  incbin "!baserom":$013400..$013600    ; $02B400-$02B5FF (512 bytes)  512 bytes copied to $7F:9000 and $7F:9200 by DMA_ROMToWRAM at $00:8A6C/$00:8A75 when a game starts: source word $00:8907 ($B400), bank $02 ($00:8A61), length $0200 ($00:8A59)
+  incbin "!baserom":$013600..$018000    ; $02B600-$02FFFF (18944 bytes)

@@ -217,13 +217,13 @@ CODE_328177:
   RTS                                   ; $328177
 DATA_328178:
 ; data, 87 bytes (extent guessed); from read at $3282E9
-  incbin "!baserom":$190178..$1901CF    ; $328178-$3281CE (87 bytes)
+  incbin "!baserom":$190178..$1901CF    ; $328178-$3281CE (87 bytes)  read at $32:82E9; one of three parallel 87-byte tables read with the same index at $32:82E9/$82FA/$830C
 DATA_3281CF:
 ; data, 87 bytes (extent guessed); from read at $3282FA
-  incbin "!baserom":$1901CF..$190226    ; $3281CF-$328225 (87 bytes)
+  incbin "!baserom":$1901CF..$190226    ; $3281CF-$328225 (87 bytes)  read at $32:82FA; one of three parallel 87-byte tables read with the same index at $32:82E9/$82FA/$830C
 DATA_328226:
 ; data, 87 bytes (extent guessed); from read at $32830C
-  incbin "!baserom":$190226..$19027D    ; $328226-$32827C (87 bytes)
+  incbin "!baserom":$190226..$19027D    ; $328226-$32827C (87 bytes)  read at $32:830C; one of three parallel 87-byte tables read with the same index at $32:82E9/$82FA/$830C
 
 SMW_DrawBossRoomBgSprites:
   LDA.b $1A                             ; $32827D  non-mode-7 boss rooms ($13FC != 4): OAM tiles from $328178.. scrolled at 1/2 and 1/4 of $1A, Y - $1888
@@ -2308,18 +2308,18 @@ CODE_32926F:
   ORA.b $00                             ; $3292A0
   STA.b $00                             ; $3292A2
   LDX.b $03                             ; $3292A4
-  LDA.l DATA_30BA80,x                   ; $3292A6
+  LDA.l SMW_Map16ScreenLoV,x            ; $3292A6
   LDY.b $0F                             ; $3292AA
   BEQ CODE_3292B2                       ; $3292AC
-  LDA.l DATA_30BA8E,x                   ; $3292AE
+  LDA.l SMW_Map16ScreenLoV2,x           ; $3292AE
 CODE_3292B2:
   CLC                                   ; $3292B2
   ADC.b $00                             ; $3292B3
   STA.b $05                             ; $3292B5
-  LDA.l DATA_30BABC,x                   ; $3292B7
+  LDA.l SMW_Map16ScreenHiV,x            ; $3292B7
   LDY.b $0F                             ; $3292BB
   BEQ CODE_3292C3                       ; $3292BD
-  LDA.l DATA_30BACA,x                   ; $3292BF
+  LDA.l SMW_Map16ScreenHiV2,x           ; $3292BF
 CODE_3292C3:
   ADC.b $02                             ; $3292C3
   STA.b $06                             ; $3292C5
@@ -2351,18 +2351,18 @@ CODE_3292CA:
   ORA.b $00                             ; $3292F3
   STA.b $00                             ; $3292F5
   LDX.b $03                             ; $3292F7
-  LDA.l DATA_30BA60,x                   ; $3292F9
+  LDA.l SMW_Map16ScreenLoH,x            ; $3292F9
   LDY.b $0F                             ; $3292FD
   BEQ CODE_329305                       ; $3292FF
-  LDA.l DATA_30BA70,x                   ; $329301
+  LDA.l SMW_Map16ScreenLoH2,x           ; $329301
 CODE_329305:
   CLC                                   ; $329305
   ADC.b $00                             ; $329306
   STA.b $05                             ; $329308
-  LDA.l DATA_30BA9C,x                   ; $32930A
+  LDA.l SMW_Map16ScreenHiH,x            ; $32930A
   LDY.b $0F                             ; $32930E
   BEQ CODE_329316                       ; $329310
-  LDA.l DATA_30BAAC,x                   ; $329312
+  LDA.l SMW_Map16ScreenHiH2,x           ; $329312
 CODE_329316:
   ADC.b $02                             ; $329316
   STA.b $06                             ; $329318
@@ -2695,18 +2695,18 @@ SMW_CapeHitBlockAtPoint:
   ORA.b $00                             ; $329584
   STA.b $00                             ; $329586
   LDX.b $03                             ; $329588
-  LDA.l DATA_30BA80,x                   ; $32958A
+  LDA.l SMW_Map16ScreenLoV,x            ; $32958A
   LDY.b $0F                             ; $32958E
   BEQ CODE_329596                       ; $329590
-  LDA.l DATA_30BA8E,x                   ; $329592
+  LDA.l SMW_Map16ScreenLoV2,x           ; $329592
 CODE_329596:
   CLC                                   ; $329596
   ADC.b $00                             ; $329597
   STA.b $05                             ; $329599
-  LDA.l DATA_30BABC,x                   ; $32959B
+  LDA.l SMW_Map16ScreenHiV,x            ; $32959B
   LDY.b $0F                             ; $32959F
   BEQ CODE_3295A7                       ; $3295A1
-  LDA.l DATA_30BACA,x                   ; $3295A3
+  LDA.l SMW_Map16ScreenHiV2,x           ; $3295A3
 CODE_3295A7:
   ADC.b $02                             ; $3295A7
   STA.b $06                             ; $3295A9
@@ -2745,18 +2745,18 @@ CODE_3295AE:
   ORA.b $00                             ; $3295E6
   STA.b $00                             ; $3295E8
   LDX.b $03                             ; $3295EA
-  LDA.l DATA_30BA60,x                   ; $3295EC
+  LDA.l SMW_Map16ScreenLoH,x            ; $3295EC
   LDY.b $0F                             ; $3295F0
   BEQ CODE_3295F8                       ; $3295F2
-  LDA.l DATA_30BA70,x                   ; $3295F4
+  LDA.l SMW_Map16ScreenLoH2,x           ; $3295F4
 CODE_3295F8:
   CLC                                   ; $3295F8
   ADC.b $00                             ; $3295F9
   STA.b $05                             ; $3295FB
-  LDA.l DATA_30BA9C,x                   ; $3295FD
+  LDA.l SMW_Map16ScreenHiH,x            ; $3295FD
   LDY.b $0F                             ; $329601
   BEQ CODE_329609                       ; $329603
-  LDA.l DATA_30BAAC,x                   ; $329605
+  LDA.l SMW_Map16ScreenHiH2,x           ; $329605
 CODE_329609:
   ADC.b $02                             ; $329609
   STA.b $06                             ; $32960B
@@ -4832,18 +4832,18 @@ SMW_ExtSprCheckMap16:
   ORA.b $00                             ; $32A64E
   STA.b $00                             ; $32A650
   LDX.b $03                             ; $32A652
-  LDA.l DATA_30BA80,x                   ; $32A654
+  LDA.l SMW_Map16ScreenLoV,x            ; $32A654
   LDY.b $0F                             ; $32A658
   BEQ CODE_32A660                       ; $32A65A
-  LDA.l DATA_30BA8E,x                   ; $32A65C
+  LDA.l SMW_Map16ScreenLoV2,x           ; $32A65C
 CODE_32A660:
   CLC                                   ; $32A660
   ADC.b $00                             ; $32A661
   STA.b $05                             ; $32A663
-  LDA.l DATA_30BABC,x                   ; $32A665
+  LDA.l SMW_Map16ScreenHiV,x            ; $32A665
   LDY.b $0F                             ; $32A669
   BEQ CODE_32A671                       ; $32A66B
-  LDA.l DATA_30BACA,x                   ; $32A66D
+  LDA.l SMW_Map16ScreenHiV2,x           ; $32A66D
 CODE_32A671:
   ADC.b $02                             ; $32A671
   STA.b $06                             ; $32A673
@@ -4886,18 +4886,18 @@ CODE_32A679:
   ORA.b $00                             ; $32A6B4
   STA.b $00                             ; $32A6B6
   LDX.b $03                             ; $32A6B8
-  LDA.l DATA_30BA60,x                   ; $32A6BA
+  LDA.l SMW_Map16ScreenLoH,x            ; $32A6BA
   LDY.b $0F                             ; $32A6BE
   BEQ CODE_32A6C6                       ; $32A6C0
-  LDA.l DATA_30BA70,x                   ; $32A6C2
+  LDA.l SMW_Map16ScreenLoH2,x           ; $32A6C2
 CODE_32A6C6:
   CLC                                   ; $32A6C6
   ADC.b $00                             ; $32A6C7
   STA.b $05                             ; $32A6C9
-  LDA.l DATA_30BA9C,x                   ; $32A6CB
+  LDA.l SMW_Map16ScreenHiH,x            ; $32A6CB
   LDY.b $0F                             ; $32A6CF
   BEQ CODE_32A6D7                       ; $32A6D1
-  LDA.l DATA_30BAAC,x                   ; $32A6D3
+  LDA.l SMW_Map16ScreenHiH2,x           ; $32A6D3
 CODE_32A6D7:
   ADC.b $02                             ; $32A6D7
   STA.b $06                             ; $32A6D9
@@ -5265,7 +5265,7 @@ CODE_32A996:
   PHX                                   ; $32A9A3
   LDA.b $9E,x                           ; $32A9A4
   TAX                                   ; $32A9A6
-  LDA.l DATA_37F659,x                   ; $32A9A7
+  LDA.l SMW_SprTweaker190F,x            ; $32A9A7
   PLX                                   ; $32A9AB
   AND.b #$40                            ; $32A9AC
   BNE CODE_32A9C9                       ; $32A9AE
@@ -7425,18 +7425,18 @@ CODE_32BA48:
   ORA.b $04                             ; $32BA6B
   STA.b $04                             ; $32BA6D
   LDX.b $07                             ; $32BA6F
-  LDA.l DATA_30BA60,x                   ; $32BA71
+  LDA.l SMW_Map16ScreenLoH,x            ; $32BA71
   LDY.b $0F                             ; $32BA75
   BEQ CODE_32BA7D                       ; $32BA77
-  LDA.l DATA_30BA70,x                   ; $32BA79
+  LDA.l SMW_Map16ScreenLoH2,x           ; $32BA79
 CODE_32BA7D:
   CLC                                   ; $32BA7D
   ADC.b $04                             ; $32BA7E
   STA.b $05                             ; $32BA80
-  LDA.l DATA_30BA9C,x                   ; $32BA82
+  LDA.l SMW_Map16ScreenHiH,x            ; $32BA82
   LDY.b $0F                             ; $32BA86
   BEQ CODE_32BA8E                       ; $32BA88
-  LDA.l DATA_30BAAC,x                   ; $32BA8A
+  LDA.l SMW_Map16ScreenHiH2,x           ; $32BA8A
 CODE_32BA8E:
   ADC.b $0D                             ; $32BA8E
   STA.b $06                             ; $32BA90
@@ -9307,31 +9307,31 @@ CODE_32C8D8:
   RTS                                   ; $32C908
 DATA_32C909:
 ; data, 52 bytes (extent guessed); from read at $32CA43
-  incbin "!baserom":$194909..$19493D    ; $32C909-$32C93C (52 bytes)
+  incbin "!baserom":$194909..$19493D    ; $32C909-$32C93C (52 bytes)  read at $32:CA43; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32C93D:
 ; data, 52 bytes (extent guessed); from read at $32CA4C
-  incbin "!baserom":$19493D..$194971    ; $32C93D-$32C970 (52 bytes)
+  incbin "!baserom":$19493D..$194971    ; $32C93D-$32C970 (52 bytes)  read at $32:CA4C; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32C971:
 ; data, 26 bytes (extent guessed); from read at $32CA57
-  incbin "!baserom":$194971..$19498B    ; $32C971-$32C98A (26 bytes)
+  incbin "!baserom":$194971..$19498B    ; $32C971-$32C98A (26 bytes)  read at $32:CA57; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32C98B:
 ; data, 26 bytes (extent guessed); from read at $32CA62
-  incbin "!baserom":$19498B..$1949A5    ; $32C98B-$32C9A4 (26 bytes)
+  incbin "!baserom":$19498B..$1949A5    ; $32C98B-$32C9A4 (26 bytes)  read at $32:CA62; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32C9A5:
 ; data, 26 bytes (extent guessed); from read at $32CA68
-  incbin "!baserom":$1949A5..$1949BF    ; $32C9A5-$32C9BE (26 bytes)
+  incbin "!baserom":$1949A5..$1949BF    ; $32C9A5-$32C9BE (26 bytes)  read at $32:CA68; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32C9BF:
 ; data, 26 bytes (extent guessed); from read at $32CA73
-  incbin "!baserom":$1949BF..$1949D9    ; $32C9BF-$32C9D8 (26 bytes)
+  incbin "!baserom":$1949BF..$1949D9    ; $32C9BF-$32C9D8 (26 bytes)  read at $32:CA73; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32C9D9:
 ; data, 26 bytes (extent guessed); from read at $32CA7A
-  incbin "!baserom":$1949D9..$1949F3    ; $32C9D9-$32C9F2 (26 bytes)
+  incbin "!baserom":$1949D9..$1949F3    ; $32C9D9-$32C9F2 (26 bytes)  read at $32:CA7A; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32C9F3:
 ; data, 26 bytes (extent guessed); from read at $32CA84
-  incbin "!baserom":$1949F3..$194A0D    ; $32C9F3-$32CA0C (26 bytes)
+  incbin "!baserom":$1949F3..$194A0D    ; $32C9F3-$32CA0C (26 bytes)  read at $32:CA84; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 DATA_32CA0D:
 ; data, 26 bytes (extent guessed); from read at $32CA39
-  incbin "!baserom":$194A0D..$194A27    ; $32CA0D-$32CA26 (26 bytes)
+  incbin "!baserom":$194A0D..$194A27    ; $32CA0D-$32CA26 (26 bytes)  read at $32:CA39; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 
 SMW_ChuckDrawBody:
   STZ.b $06                             ; $32CA27
@@ -10300,18 +10300,18 @@ CODE_32D149:
   ORA.b $00                             ; $32D186
   STA.b $00                             ; $32D188
   LDX.b $03                             ; $32D18A
-  LDA.l DATA_30BA60,x                   ; $32D18C
+  LDA.l SMW_Map16ScreenLoH,x            ; $32D18C
   LDY.b $0F                             ; $32D190
   BEQ CODE_32D198                       ; $32D192
-  LDA.l DATA_30BA70,x                   ; $32D194
+  LDA.l SMW_Map16ScreenLoH2,x           ; $32D194
 CODE_32D198:
   CLC                                   ; $32D198
   ADC.b $00                             ; $32D199
   STA.b $05                             ; $32D19B
-  LDA.l DATA_30BA9C,x                   ; $32D19D
+  LDA.l SMW_Map16ScreenHiH,x            ; $32D19D
   LDY.b $0F                             ; $32D1A1
   BEQ CODE_32D1A9                       ; $32D1A3
-  LDA.l DATA_30BAAC,x                   ; $32D1A5
+  LDA.l SMW_Map16ScreenHiH2,x           ; $32D1A5
 CODE_32D1A9:
   ADC.b $02                             ; $32D1A9
   STA.b $06                             ; $32D1AB
@@ -10923,13 +10923,13 @@ CODE_32D653:
   AND.w #$00FF                          ; $32D66C
   ASL                                   ; $32D66F
   TAX                                   ; $32D670
-  LDA.l DATA_37F7DB,x                   ; $32D671
+  LDA.l SMW_SineTable,x                 ; $32D671
   STA.b $04                             ; $32D675
   LDA.b $02                             ; $32D677
   AND.w #$00FF                          ; $32D679
   ASL                                   ; $32D67C
   TAX                                   ; $32D67D
-  LDA.l DATA_37F7DB,x                   ; $32D67E
+  LDA.l SMW_SineTable,x                 ; $32D67E
   STA.b $06                             ; $32D682
   SEP.b #$30                            ; $32D684
   LDX.w $15E9                           ; $32D686
@@ -13868,19 +13868,19 @@ CODE_32EC01:
   RTS                                   ; $32EC05
 DATA_32EC06:
 ; data, 72 bytes (extent guessed); from read at $32ED65
-  incbin "!baserom":$196C06..$196C4E    ; $32EC06-$32EC4D (72 bytes)
+  incbin "!baserom":$196C06..$196C4E    ; $32EC06-$32EC4D (72 bytes)  read at $32:ED65; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
 DATA_32EC4E:
 ; data, 36 bytes (extent guessed); from read at $32ED00
-  incbin "!baserom":$196C4E..$196C72    ; $32EC4E-$32EC71 (36 bytes)
+  incbin "!baserom":$196C4E..$196C72    ; $32EC4E-$32EC71 (36 bytes)  read at $32:ED00; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
 DATA_32EC72:
 ; data, 36 bytes (extent guessed); from read at $32ED06
-  incbin "!baserom":$196C72..$196C96    ; $32EC72-$32EC95 (36 bytes)
+  incbin "!baserom":$196C72..$196C96    ; $32EC72-$32EC95 (36 bytes)  read at $32:ED06; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
 DATA_32EC96:
 ; data, 36 bytes (extent guessed); from read at $32ED1B
-  incbin "!baserom":$196C96..$196CBA    ; $32EC96-$32ECB9 (36 bytes)
+  incbin "!baserom":$196C96..$196CBA    ; $32EC96-$32ECB9 (36 bytes)  read at $32:ED1B/$32:ED46/$32:ED4D; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
 DATA_32ECBA:
 ; data, 36 bytes (extent guessed); from read at $32ED11
-  incbin "!baserom":$196CBA..$196CDE    ; $32ECBA-$32ECDD (36 bytes)
+  incbin "!baserom":$196CBA..$196CDE    ; $32ECBA-$32ECDD (36 bytes)  read at $32:ED11; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
 
 SMW_Spr71to73_Draw:
   JSR SMW_SprGetDrawInfo_B32            ; $32ECDE
@@ -15809,13 +15809,13 @@ CODE_32FAF0:
   AND.w #$00FF                          ; $32FB19
   ASL                                   ; $32FB1C
   TAX                                   ; $32FB1D
-  LDA.l DATA_37F7DB,x                   ; $32FB1E
+  LDA.l SMW_SineTable,x                 ; $32FB1E
   STA.b $04                             ; $32FB22
   LDA.b $02                             ; $32FB24
   AND.w #$00FF                          ; $32FB26
   ASL                                   ; $32FB29
   TAX                                   ; $32FB2A
-  LDA.l DATA_37F7DB,x                   ; $32FB2B
+  LDA.l SMW_SineTable,x                 ; $32FB2B
   STA.b $06                             ; $32FB2F
   SEP.b #$30                            ; $32FB31
   LDA.b $04                             ; $32FB33

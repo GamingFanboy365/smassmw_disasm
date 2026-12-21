@@ -184,7 +184,10 @@ CODE_348183:
   BNE CODE_348183                       ; $34819A
   SEP.b #$20                            ; $34819C
   RTS                                   ; $34819E
-  incbin "!baserom":$1A019F..$1A0211    ; $34819F-$348210 (114 bytes)
+SMW_StripeImage07:
+  incbin "!baserom":$1A019F..$1A01E0    ; $34819F-$3481DF (65 bytes)  stripe image, entry $07 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage08:
+  incbin "!baserom":$1A01E0..$1A0211    ; $3481E0-$348210 (49 bytes)  stripe image, entry $08 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 DATA_348211:
 ; data, 16 bytes (extent guessed); from read at $348427
   incbin "!baserom":$1A0211..$1A0221    ; $348211-$348220 (16 bytes)
@@ -850,12 +853,12 @@ CODE_3487D3:
   PLA                                   ; $3487D3
   STA.b $8A                             ; $3487D4
   RTS                                   ; $3487D6
-DATA_3487D7:
+SMW_OWPlayerTileOffsets:
 ; data, 384 bytes (extent guessed); from read at $3489BA
-  incbin "!baserom":$1A07D7..$1A0957    ; $3487D7-$348956 (384 bytes)
-DATA_348957:
+  incbin "!baserom":$1A07D7..$1A0957    ; $3487D7-$348956 (384 bytes)  words, read at $34:89BA with Y from the player pose (and SMW_OWPlayerAltPose); extent to the next table of the same routine
+SMW_OWPlayerAltPose:
 ; data, 4 bytes (extent guessed); from read at $3489AC
-  incbin "!baserom":$1A0957..$1A095B    ; $348957-$34895A (4 bytes)
+  incbin "!baserom":$1A0957..$1A095B    ; $348957-$34895A (4 bytes)  read at $34:89AC with Y = ($13 & $0C)/4; code follows at $34:895B
 
 SMW_DrawOWPlayerBody:
   SEP.b #$30                            ; $34895B  $0DBA,y (Yoshi color) set -> SMW_DrawOWPlayerOnYoshi
@@ -906,14 +909,14 @@ CODE_348997:
   LSR                                   ; $3489A9
   LSR                                   ; $3489AA
   TAY                                   ; $3489AB
-  LDA.w DATA_348957,y                   ; $3489AC
+  LDA.w SMW_OWPlayerAltPose,y           ; $3489AC
   AND.w #$00FF                          ; $3489AF
   TAY                                   ; $3489B2
 CODE_3489B3:
   REP.b #$20                            ; $3489B3
   LDA.b $8A                             ; $3489B5
   STA.w $029C,x                         ; $3489B7
-  LDA.w DATA_3487D7,y                   ; $3489BA
+  LDA.w SMW_OWPlayerTileOffsets,y       ; $3489BA
   CLC                                   ; $3489BD
   ADC.b $04                             ; $3489BE
   STA.w $029E,x                         ; $3489C0
@@ -942,15 +945,15 @@ CODE_3489E5:
   LDA.b $8C                             ; $3489E5
   BPL CODE_3489B3                       ; $3489E7
   RTS                                   ; $3489E9
-DATA_3489EA:
+SMW_OWSpriteTileWords:
 ; data, 384 bytes (extent guessed); from read at $348D44
-  incbin "!baserom":$1A09EA..$1A0B6A    ; $3489EA-$348B69 (384 bytes)
-DATA_348B6A:
+  incbin "!baserom":$1A09EA..$1A0B6A    ; $3489EA-$348B69 (384 bytes)  192 words ($FFFF = skip), read at $34:8D44 with Y; parallel to the two 192-byte tables below (read with Y/2)
+SMW_OWSpriteTileX:
 ; data, 192 bytes (extent guessed); from read at $348D2F
-  incbin "!baserom":$1A0B6A..$1A0C2A    ; $348B6A-$348C29 (192 bytes)
-DATA_348C2A:
+  incbin "!baserom":$1A0B6A..$1A0C2A    ; $348B6A-$348C29 (192 bytes)  read at $34:8D2F indexed by Y/2
+SMW_OWSpriteTileY:
 ; data, 192 bytes (extent guessed); from read at $348D38
-  incbin "!baserom":$1A0C2A..$1A0CEA    ; $348C2A-$348CE9 (192 bytes)
+  incbin "!baserom":$1A0C2A..$1A0CEA    ; $348C2A-$348CE9 (192 bytes)  read at $34:8D38 indexed by Y/2
 DATA_348CEA:
 ; data, 8 bytes (extent guessed); from read at $348D62
   incbin "!baserom":$1A0CEA..$1A0CF2    ; $348CEA-$348CF1 (8 bytes)
@@ -981,7 +984,7 @@ SMW_DrawOWPlayerOnYoshi:
   LSR                                   ; $348D1D
   LSR                                   ; $348D1E
   TAY                                   ; $348D1F
-  LDA.w DATA_348957,y                   ; $348D20
+  LDA.w SMW_OWPlayerAltPose,y           ; $348D20
   AND.w #$00FF                          ; $348D23
   TAY                                   ; $348D26
 CODE_348D27:
@@ -991,17 +994,17 @@ CODE_348D27:
   LSR                                   ; $348D2B
   TAY                                   ; $348D2C
   SEP.b #$20                            ; $348D2D
-  LDA.w DATA_348B6A,y                   ; $348D2F
+  LDA.w SMW_OWSpriteTileX,y             ; $348D2F
   CLC                                   ; $348D32
   ADC.b $8A                             ; $348D33
   STA.w $029C,x                         ; $348D35
-  LDA.w DATA_348C2A,y                   ; $348D38
+  LDA.w SMW_OWSpriteTileY,y             ; $348D38
   CLC                                   ; $348D3B
   ADC.b $8B                             ; $348D3C
   STA.w $029D,x                         ; $348D3E
   PLY                                   ; $348D41
   REP.b #$20                            ; $348D42
-  LDA.w DATA_3489EA,y                   ; $348D44
+  LDA.w SMW_OWSpriteTileWords,y         ; $348D44
   CMP.w #$FFFF                          ; $348D47
   BEQ CODE_348D73                       ; $348D4A
   PHA                                   ; $348D4C
@@ -1170,7 +1173,7 @@ SMW_OWInitPlayerTile:
   AND.w #$00FF                          ; $348E8A
   ASL                                   ; $348E8D
   TAX                                   ; $348E8E
-  LDA.w DATA_34A108,x                   ; $348E8F
+  LDA.w SMW_OWLevelNamePtrs,x           ; $348E8F
   STA.b $00                             ; $348E92
   JSR SMW_OWBuildLevelNameStripe        ; $348E94
   LDX.b $04                             ; $348E97
@@ -1401,7 +1404,23 @@ CODE_349060:
   PLY                                   ; $349061
   PLX                                   ; $349062
   RTS                                   ; $349063
-  incbin "!baserom":$1A1064..$1A112C    ; $349064-$34912B (200 bytes)
+  incbin "!baserom":$1A1064..$1A106C    ; $349064-$34906B (8 bytes)
+DATA_34906C:
+  incbin "!baserom":$1A106C..$1A1070    ; $34906C-$34906F (4 bytes)  read at $34:9221 indexed by $0DD5-1 (0-3)
+DATA_349070:
+  incbin "!baserom":$1A1070..$1A1078    ; $349070-$349077 (8 bytes)  4 words, read at $34:925F indexed by (A & 3)*2
+  incbin "!baserom":$1A1078..$1A1084    ; $349078-$349083 (12 bytes)
+SMW_OWWarpTiles:
+  incbin "!baserom":$1A1084..$1A108E    ; $349084-$34908D (10 bytes)  scanned at $34:9321 with X = 9..0
+DATA_34908E:
+  incbin "!baserom":$1A108E..$1A1090    ; $34908E-$34908F (2 bytes)  word compared at $34:9333
+DATA_349090:
+  incbin "!baserom":$1A1090..$1A1092    ; $349090-$349091 (2 bytes)  word compared at $34:933B
+DATA_349092:
+  incbin "!baserom":$1A1092..$1A10D6    ; $349092-$3490D5 (68 bytes)  read at $34:9378, parallel to the next table (same X)
+DATA_3490D6:
+  incbin "!baserom":$1A10D6..$1A111A    ; $3490D6-$349119 (68 bytes)  read at $34:9368
+  incbin "!baserom":$1A111A..$1A112C    ; $34911A-$34912B (18 bytes)
 SMW_OWProcess_03:
   STZ.w $0DD8                           ; $34912C
   LDY.w $0EF7                           ; $34912F
@@ -2526,18 +2545,18 @@ CODE_349ABC:
   STA.b $20                             ; $349ACC
   SEP.b #$30                            ; $349ACE
   RTS                                   ; $349AD0
-DATA_349AD1:
+SMW_OWLevelNameChars:
 ; data, 460 bytes (extent guessed); from read at $349D41
-  incbin "!baserom":$1A1AD1..$1A1C9D    ; $349AD1-$349C9C (460 bytes)
-DATA_349C9D:
+  incbin "!baserom":$1A1AD1..$1A1C9D    ; $349AD1-$349C9C (460 bytes)  name fragments (a byte with bit 7 ends one), read at $34:9D41/$9D5A/$9D8B; the 59 fragment offsets below (and the filler at $1CB) cover the block exactly
+SMW_OWLevelNameFirst:
 ; data, 62 bytes (extent guessed); from read at $349D3B
-  incbin "!baserom":$1A1C9D..$1A1CDB    ; $349C9D-$349CDA (62 bytes)
-DATA_349CDB:
+  incbin "!baserom":$1A1C9D..$1A1CDB    ; $349C9D-$349CDA (62 bytes)  31 words, read at $34:9D3B indexed by (name word bits 14-8)*2; SMW_OWLevelNamePtrs uses indices 0-30
+SMW_OWLevelNameMiddle:
 ; data, 30 bytes (extent guessed); from read at $349D54
-  incbin "!baserom":$1A1CDB..$1A1CF9    ; $349CDB-$349CF8 (30 bytes)
-DATA_349CF9:
+  incbin "!baserom":$1A1CDB..$1A1CF9    ; $349CDB-$349CF8 (30 bytes)  15 words, read at $34:9D54 indexed by (bits 7-4)*2; indices used 0-14
+SMW_OWLevelNameLast:
 ; data, 26 bytes (extent guessed); from read at $349D6D
-  incbin "!baserom":$1A1CF9..$1A1D13    ; $349CF9-$349D12 (26 bytes)
+  incbin "!baserom":$1A1CF9..$1A1D13    ; $349CF9-$349D12 (26 bytes)  13 words, read at $34:9D6D indexed by (bits 3-0)*2; indices used 0-12; code follows at $34:9D13
 
 SMW_OWBuildLevelNameStripe:
   LDA.l $7F837B                         ; $349D13  stripe at $7F837D from name table $349AD1
@@ -2556,10 +2575,10 @@ SMW_OWBuildLevelNameStripe:
   AND.w #$007F                          ; $349D36
   ASL                                   ; $349D39
   TAY                                   ; $349D3A
-  LDA.w DATA_349C9D,y                   ; $349D3B
+  LDA.w SMW_OWLevelNameFirst,y          ; $349D3B
   TAY                                   ; $349D3E
   SEP.b #$20                            ; $349D3F
-  LDA.w DATA_349AD1,y                   ; $349D41
+  LDA.w SMW_OWLevelNameChars,y          ; $349D41
   BMI CODE_349D49                       ; $349D44
   JSR SMW_OWCopyNameChars               ; $349D46
 CODE_349D49:
@@ -2570,10 +2589,10 @@ CODE_349D49:
   LSR                                   ; $349D51
   LSR                                   ; $349D52
   TAY                                   ; $349D53
-  LDA.w DATA_349CDB,y                   ; $349D54
+  LDA.w SMW_OWLevelNameMiddle,y         ; $349D54
   TAY                                   ; $349D57
   SEP.b #$20                            ; $349D58
-  LDA.w DATA_349AD1,y                   ; $349D5A
+  LDA.w SMW_OWLevelNameChars,y          ; $349D5A
   CMP.b #$9F                            ; $349D5D
   BEQ CODE_349D64                       ; $349D5F
   JSR SMW_OWCopyNameChars               ; $349D61
@@ -2583,7 +2602,7 @@ CODE_349D64:
   AND.w #$000F                          ; $349D68
   ASL                                   ; $349D6B
   TAY                                   ; $349D6C
-  LDA.w DATA_349CF9,y                   ; $349D6D
+  LDA.w SMW_OWLevelNameLast,y           ; $349D6D
   TAY                                   ; $349D70
   SEP.b #$20                            ; $349D71
   JSR SMW_OWCopyNameChars               ; $349D73
@@ -2600,7 +2619,7 @@ CODE_349D82:
   RTS                                   ; $349D8A
 
 SMW_OWCopyNameChars:
-  LDA.w DATA_349AD1,y                   ; $349D8B
+  LDA.w SMW_OWLevelNameChars,y          ; $349D8B
   PHP                                   ; $349D8E
   CPX.b $02                             ; $349D8F
   BCS CODE_349DA1                       ; $349D91
@@ -2733,10 +2752,32 @@ CODE_349E9F:
 CODE_349EA2:
   SEP.b #$20                            ; $349EA2
   JMP SMW_OWSetGameMode0B               ; $349EA4
-  incbin "!baserom":$1A1EA7..$1A2108    ; $349EA7-$34A107 (609 bytes)
-DATA_34A108:
+  incbin "!baserom":$1A1EA7..$1A1EB3    ; $349EA7-$349EB2 (12 bytes)
+SMW_OWPathTileA:
+  incbin "!baserom":$1A1EB3..$1A1F55    ; $349EB3-$349F54 (162 bytes)  81 words, read at $34:9731 indexed by (path tile-1)*2, parallel to SMW_OWPathTileB
+SMW_OWPathTileB:
+  incbin "!baserom":$1A1F55..$1A1FF7    ; $349F55-$349FF6 (162 bytes)  81 words, read at $34:972C indexed by (path tile-1)*2
+SMW_OWPathTileDir:
+  incbin "!baserom":$1A1FF7..$1A2048    ; $349FF7-$34A047 (81 bytes)  81 bytes, read at $34:95FB indexed by path tile-1 (same 81 tiles)
+SMW_OWPathSpecialTile:
+  incbin "!baserom":$1A2048..$1A2060    ; $34A048-$34A05F (24 bytes)  scanned at $34:939A with X = $17..0
+SMW_OWPathSpecialWord:
+  incbin "!baserom":$1A2060..$1A2090    ; $34A060-$34A08F (48 bytes)  24 words, read at $34:970B indexed by X*2 (X from the same 24-entry search)
+SMW_OWPathSpecialPos:
+  incbin "!baserom":$1A2090..$1A20F0    ; $34A090-$34A0EF (96 bytes)  24 x 4 bytes (two words), read at $34:93B0/$93B5 indexed by X*4, X = 0-$17
+SMW_OWPathSpecialAdd:
+  incbin "!baserom":$1A20F0..$1A2108    ; $34A0F0-$34A107 (24 bytes)  read at $34:93A4 with X = $17..0; ends where SMW_OWLevelNamePtrs starts
+SMW_OWLevelNamePtrs:
 ; data, 13680 bytes (extent guessed); from read at $348E8F
-  incbin "!baserom":$1A2108..$1A5678    ; $34A108-$34D677 (13680 bytes)
+  incbin "!baserom":$1A2108..$1A21C2    ; $34A108-$34A1C1 (186 bytes)  93 words (translevels $00-$5C), read at $34:8E8F indexed by translevel*2 from $7ECF00; $FF fill follows
+DATA_34A1C2:
+  incbin "!baserom":$1A21C2..$1A2400    ; $34A1C2-$34A3FF (574 bytes)  $FF fill up to stripe image 2 (nothing reads it; a run the padding rule would count if the guessed region did not cover it)
+SMW_StripeImage02:
+  incbin "!baserom":$1A2400..$1A2533    ; $34A400-$34A532 (307 bytes)  stripe image, entry $02 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_OWTilemapTileRLE:
+  incbin "!baserom":$1A2533..$1A402B    ; $34A533-$34C02A (6904 bytes)  RLE (bit 7 = run) decoded by SMW_OWDecodeRLE ($34:DABA) from $34:DC71 to even bytes of $7F4000 until X = $4000; ends where $34:C02B starts
+SMW_OWTilemapPropRLE:
+  incbin "!baserom":$1A402B..$1A5678    ; $34C02B-$34D677 (5709 bytes)  RLE decoded by SMW_OWDecodeRLE from $34:DC8C to odd bytes of $7F4000 until X = $4000; ends at $34:D678 (next known table)
 DATA_34D678:
 ; data, 113 bytes (extent guessed); from read at $34D841
   incbin "!baserom":$1A5678..$1A56E9    ; $34D678-$34D6E8 (113 bytes)
@@ -2900,16 +2941,16 @@ CODE_34D851:
   RTS                                   ; $34D85C
 DATA_34D85D:
 ; data, 224 bytes (extent guessed); from read at $34DA73
-  incbin "!baserom":$1A585D..$1A593D    ; $34D85D-$34D93C (224 bytes)
+  incbin "!baserom":$1A585D..$1A593D    ; $34D85D-$34D93C (224 bytes)  read at $34:DA73/$34:EC8B/$34:ECB9/$34:ECC4; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
 DATA_34D93D:
 ; data, 224 bytes (extent guessed); from read at $34EDB7
-  incbin "!baserom":$1A593D..$1A5A1D    ; $34D93D-$34DA1C (224 bytes)
+  incbin "!baserom":$1A593D..$1A5A1D    ; $34D93D-$34DA1C (224 bytes)  read at $34:EDB7; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
 DATA_34DA1D:
 ; data, 22 bytes (extent guessed); from read at $34DA83
-  incbin "!baserom":$1A5A1D..$1A5A33    ; $34DA1D-$34DA32 (22 bytes)
+  incbin "!baserom":$1A5A1D..$1A5A33    ; $34DA1D-$34DA32 (22 bytes)  read at $34:DA83/$34:EC97/$34:EDA2; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
 DATA_34DA33:
 ; data, 22 bytes (extent guessed); from read at $34DA8F
-  incbin "!baserom":$1A5A33..$1A5A49    ; $34DA33-$34DA48 (22 bytes)
+  incbin "!baserom":$1A5A33..$1A5A49    ; $34DA33-$34DA48 (22 bytes)  read at $34:DA8F/$34:EDC7; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
 
 SMW_OWApplyEventMap16IfSet:
   REP.b #$30                            ; $34DA49  event $0F flag in $1F02 set -> draw its tiles
@@ -3341,15 +3382,15 @@ SMW_OWDecodeRLEUntilFFFF_Next:
   CMP.w #$FFFF                          ; $34DD87
   BNE SMW_OWDecodeRLEUntilFFFF          ; $34DD8A
   RTS                                   ; $34DD8C
-DATA_34DD8D:
+SMW_OWEventTileBlocks:
 ; data, 2 bytes (extent guessed); from read at $34E49E
-  incbin "!baserom":$1A5D8D..$1A5D8F    ; $34DD8D-$34DD8E (2 bytes)
+  incbin "!baserom":$1A5D8D..$1A5D8F    ; $34DD8D-$34DD8E (2 bytes)  371 x 4 bytes (source offset, VRAM/dest word), read at $34:E49E/$E4A3 indexed by $1DEB*4; $1DEB < max of SMW_OWEventTileStart = 371
 DATA_34DD8F:
 ; data, 1482 bytes (extent guessed); from read at $34E4A3
   incbin "!baserom":$1A5D8F..$1A6359    ; $34DD8F-$34E358 (1482 bytes)
-DATA_34E359:
+SMW_OWEventTileStart:
 ; data, 2 bytes (extent guessed); from read at $34E470
-  incbin "!baserom":$1A6359..$1A635B    ; $34E359-$34E35A (2 bytes)
+  incbin "!baserom":$1A6359..$1A635B    ; $34E359-$34E35A (2 bytes)  121 words (events $00-$78), read at $34:E470 (first block) and $34:E477 (next entry = end) indexed by event*2; entries $6F-$78 all $0173 (=371)
 DATA_34E35B:
 ; data, 240 bytes (extent guessed); from read at $34E477
   incbin "!baserom":$1A635B..$1A644B    ; $34E35B-$34E44A (240 bytes)
@@ -3376,7 +3417,7 @@ CODE_34E46A:
   ASL                                   ; $34E46C
   TAX                                   ; $34E46D
   REP.b #$20                            ; $34E46E
-  LDA.l DATA_34E359,x                   ; $34E470
+  LDA.l SMW_OWEventTileStart,x          ; $34E470
   STA.w $1DEB                           ; $34E474
   LDA.l DATA_34E35B,x                   ; $34E477
   STA.w $1DED                           ; $34E47B
@@ -3399,7 +3440,7 @@ SMW_OWCopyEventTileBlock:
   ASL                                   ; $34E49B
   ASL                                   ; $34E49C
   TAX                                   ; $34E49D
-  LDA.l DATA_34DD8D,x                   ; $34E49E
+  LDA.l SMW_OWEventTileBlocks,x         ; $34E49E
   TAY                                   ; $34E4A2
   LDA.l DATA_34DD8F,x                   ; $34E4A3
   STA.b $04                             ; $34E4A7
@@ -3676,7 +3717,7 @@ SMW_OWEvent_02:
   ASL                                   ; $34E6D9
   TAX                                   ; $34E6DA
   REP.b #$20                            ; $34E6DB
-  LDA.l DATA_34E359,x                   ; $34E6DD
+  LDA.l SMW_OWEventTileStart,x          ; $34E6DD
   STA.w $1DEB                           ; $34E6E1
   LDA.l DATA_34E35B,x                   ; $34E6E4
   STA.w $1DED                           ; $34E6E8
@@ -3696,7 +3737,7 @@ SMW_OWEvent_03:
   ASL                                   ; $34E705
   ASL                                   ; $34E706
   TAX                                   ; $34E707
-  LDA.l DATA_34DD8D,x                   ; $34E708
+  LDA.l SMW_OWEventTileBlocks,x         ; $34E708
   STA.w $1B84                           ; $34E70C
   LDA.l DATA_34DD8F,x                   ; $34E70F
   STA.b $00                             ; $34E713
@@ -3960,16 +4001,16 @@ CODE_34E8E3:
   RTS                                   ; $34E8E3
 DATA_34E8E4:
 ; data, 44 bytes (extent guessed); from read at $34E9F3
-  incbin "!baserom":$1A68E4..$1A6910    ; $34E8E4-$34E90F (44 bytes)
+  incbin "!baserom":$1A68E4..$1A6910    ; $34E8E4-$34E90F (44 bytes)  read at $34:E9F3; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
 DATA_34E910:
 ; data, 44 bytes (extent guessed); from read at $34EA26
-  incbin "!baserom":$1A6910..$1A693C    ; $34E910-$34E93B (44 bytes)
+  incbin "!baserom":$1A6910..$1A693C    ; $34E910-$34E93B (44 bytes)  read at $34:EA26; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
 DATA_34E93C:
 ; data, 88 bytes (extent guessed); from read at $34EA37
-  incbin "!baserom":$1A693C..$1A6994    ; $34E93C-$34E993 (88 bytes)
+  incbin "!baserom":$1A693C..$1A6994    ; $34E93C-$34E993 (88 bytes)  read at $34:EA37; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
 DATA_34E994:
 ; data, 88 bytes (extent guessed); from read at $34EA31
-  incbin "!baserom":$1A6994..$1A69EC    ; $34E994-$34E9EB (88 bytes)
+  incbin "!baserom":$1A6994..$1A69EC    ; $34E994-$34E9EB (88 bytes)  read at $34:EA31; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
 SMW_OWEvent_07:
   LDA.w $1DEA                           ; $34E9EC
   STA.b $0F                             ; $34E9EF
@@ -4109,7 +4150,7 @@ CODE_34EAED:
   STA.b $02                             ; $34EAED
   LDA.b $01                             ; $34EAEF
   STA.w $0351,y                         ; $34EAF1
-  LDA.l DATA_2B8000,x                   ; $34EAF4
+  LDA.l SMW_OWEventTileNums,x           ; $34EAF4
   STA.w $0352,y                         ; $34EAF8
   LDA.l $7F0000,x                       ; $34EAFB
   AND.b #$C0                            ; $34EAFF
@@ -4388,7 +4429,7 @@ SMW_OWStartEventTileStripe:
   STA.b $0C                             ; $34EE52
   LDA.w #$FFFF                          ; $34EE54
   STA.b $0A                             ; $34EE57
-  LDA.l DATA_34DD8D,x                   ; $34EE59
+  LDA.l SMW_OWEventTileBlocks,x         ; $34EE59
   CMP.w #$0900                          ; $34EE5D
   BCC CODE_34EE68                       ; $34EE60
   JSR SMW_OWStripeTileBlock2x2          ; $34EE62
@@ -4779,7 +4820,9 @@ CODE_34F473:
   STA.b $41                             ; $34F486
   LDA.b #$20                            ; $34F488
   JMP SMW_OWEnableWindowHDMA            ; $34F48A
-  incbin "!baserom":$1A748D..$1A7507    ; $34F48D-$34F506 (122 bytes)
+SMW_StripeImage09:
+  incbin "!baserom":$1A748D..$1A74A6    ; $34F48D-$34F4A5 (25 bytes)  stripe image, entry $09 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+  incbin "!baserom":$1A74A6..$1A7507    ; $34F4A6-$34F506 (97 bytes)
 SMW_OWLivesExchange:
   LDA.w $0DA6                           ; $34F507  prompt 3: A/B moves lives between $0DB4/$0DB5, Start closes
   ORA.w $0DA7                           ; $34F50A

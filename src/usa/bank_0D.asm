@@ -235,9 +235,9 @@ CODE_0D81BF:
   BNE CODE_0D81C5                       ; $0D81C1
   LDX.b #$21                            ; $0D81C3
 CODE_0D81C5:
-  LDA.l DATA_0FF391,x                   ; $0D81C5
+  LDA.l SMBLL_VRAMStringPtrLo,x         ; $0D81C5
   STA.b $00                             ; $0D81C9
-  LDA.l DATA_0FF3B3,x                   ; $0D81CB
+  LDA.l SMBLL_VRAMStringPtrHi,x         ; $0D81CB
   STA.b $01                             ; $0D81CF
   LDA.b #$0F                            ; $0D81D1
   STA.w $4314                           ; $0D81D3
@@ -246,9 +246,9 @@ CODE_0D81C5:
   LDX.w $0773                           ; $0D81DB
   CPX.b #$06                            ; $0D81DE
   BNE CODE_0D81F8                       ; $0D81E0
-  LDA.l DATA_0FF391                     ; $0D81E2
+  LDA.l SMBLL_VRAMStringPtrLo           ; $0D81E2
   STA.b $00                             ; $0D81E6
-  LDA.l DATA_0FF3B3                     ; $0D81E8
+  LDA.l SMBLL_VRAMStringPtrHi           ; $0D81E8
   STA.b $01                             ; $0D81EC
   LDA.b #$0F                            ; $0D81EE
   STA.w $4314                           ; $0D81F0
@@ -1913,7 +1913,18 @@ SMBLL_PutBlockMetatile_Write:
   SEP.b #$30                            ; $0D9106
   LDX.b $00                             ; $0D9108
   RTS                                   ; $0D910A
-  incbin "!baserom":$06910B..$069693    ; $0D910B-$0D9692 (1416 bytes)
+SMBLL_MetatileGfxPtrLo:
+  incbin "!baserom":$06910B..$06910F    ; $0D910B-$0D910E (4 bytes)  low bytes of 4 pointers by metatile bits 7-6 (palette), read at $0D:8F3F with Y = metatile>>6
+SMBLL_MetatileGfxPtrHi:
+  incbin "!baserom":$06910F..$069113    ; $0D910F-$0D9112 (4 bytes)  high bytes of the same 4 pointers, read at $0D:8F44
+SMBLL_MetatileGfx0:
+  incbin "!baserom":$069113..$069293    ; $0D9113-$0D9292 (384 bytes)  48 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $00-$2F, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the code SMBLL_JumpEngine at $0D:9693
+SMBLL_MetatileGfx1:
+  incbin "!baserom":$069293..$06945B    ; $0D9293-$0D945A (456 bytes)  57 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $40-$78, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the code SMBLL_JumpEngine at $0D:9693
+SMBLL_MetatileGfx2:
+  incbin "!baserom":$06945B..$06949B    ; $0D945B-$0D949A (64 bytes)  8 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $80-$87, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the code SMBLL_JumpEngine at $0D:9693
+SMBLL_MetatileGfx3:
+  incbin "!baserom":$06949B..$069693    ; $0D949B-$0D9692 (504 bytes)  63 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $C0-$FE, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the code SMBLL_JumpEngine at $0D:9693
 
 SMBLL_JumpEngine:
   ASL                                   ; $0D9693  ASL/TAY, pulls the return address, JMP (dw table after the JSR)
@@ -14433,9 +14444,9 @@ SMBLL_SetupIntermediateBackground:
   CLC                                   ; $0DF9A2
   ADC.w $0760                           ; $0DF9A3
   TAX                                   ; $0DF9A6
-  LDA.l DATA_0E8EB3,x                   ; $0DF9A7
+  LDA.l SMBLL_IntermediateFlags,x       ; $0DF9A7
   STA.w $0E22                           ; $0DF9AB
-  LDA.l DATA_0E8EF4,x                   ; $0DF9AE
+  LDA.l SMBLL_IntermediateLevelID,x     ; $0DF9AE
   STA.w $0E21                           ; $0DF9B2
   PHA                                   ; $0DF9B5
   CMP.b #$21                            ; $0DF9B6

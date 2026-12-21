@@ -544,7 +544,7 @@ CODE_0E864F:
   ASL                                   ; $0E865B
   TAY                                   ; $0E865C
   PLX                                   ; $0E865D
-  LDA.w DATA_0EBBBE,y                   ; $0E865E
+  LDA.w SMBLL_BG2ColumnMetatiles,y      ; $0E865E
   STA.l $7F2004,x                       ; $0E8661
   LDA.w DATA_0EBBC0,y                   ; $0E8665
   STA.l $7F2006,x                       ; $0E8668
@@ -1385,7 +1385,7 @@ SMBLL_InitTextScreen:
   AND.w #$00FF                          ; $0E8D59
   BEQ CODE_0E8D6D                       ; $0E8D5C
 CODE_0E8D5E:
-  LDA.w DATA_0E9B62,x                   ; $0E8D5E
+  LDA.w SMBLL_GameOverText,x            ; $0E8D5E
   STA.w $1A02,y                         ; $0E8D61
   INC                                   ; $0E8D64
   BEQ CODE_0E8D7C                       ; $0E8D65
@@ -1395,7 +1395,7 @@ CODE_0E8D5E:
   INY                                   ; $0E8D6A
   BRA CODE_0E8D5E                       ; $0E8D6B
 CODE_0E8D6D:
-  LDA.w DATA_0E9AF0,x                   ; $0E8D6D
+  LDA.w SMBLL_TimeUpText,x              ; $0E8D6D
   STA.w $1A02,y                         ; $0E8D70
   INC                                   ; $0E8D73
   BEQ CODE_0E8D7C                       ; $0E8D74
@@ -1407,7 +1407,7 @@ CODE_0E8D6D:
 CODE_0E8D7C:
   LDX.w #$0000                          ; $0E8D7C
 CODE_0E8D7F:
-  LDA.w DATA_0E9BF4,x                   ; $0E8D7F
+  LDA.w SMBLL_TextScreenTail,x          ; $0E8D7F
   STA.w $1A02,y                         ; $0E8D82
   INC                                   ; $0E8D85
   BEQ CODE_0E8D8E                       ; $0E8D86
@@ -1452,28 +1452,28 @@ CODE_0E8D8E:
   PLX                                   ; $0E8DE8
   PLB                                   ; $0E8DE9
   RTL                                   ; $0E8DEA
-DATA_0E8DEB:
+SMBLL_IntermediateLayoutOffsets:
 ; data, 104 bytes (extent guessed); from read at $0E9025
-  incbin "!baserom":$070DEB..$070E53    ; $0E8DEB-$0E8E52 (104 bytes)
-DATA_0E8E53:
+  incbin "!baserom":$070DEB..$070E53    ; $0E8DEB-$0E8E52 (104 bytes)  52 words by level ID $0E21-1 (ids 1-$34 in $0E:8F10), offset into $0E:9C9E, read at $0E:9025
+SMBLL_AreaStyle0F26:
 ; data, 72 bytes (extent guessed); from read at $0E8F57
-  incbin "!baserom":$070E53..$070E9B    ; $0E8E53-$0E8E9A (72 bytes)
-DATA_0E8E9B:
+  incbin "!baserom":$070E53..$070E9B    ; $0E8E53-$0E8E9A (72 bytes)  72 bytes by BG index $DB (0-$47), read at $0E:8F57
+SMBLL_IntermediateStyle:
 ; data, 52 bytes (extent guessed); from read at $0E8F79
-  incbin "!baserom":$070E9B..$070ECF    ; $0E8E9B-$0E8ECE (52 bytes)
-DATA_0E8ECF:
+  incbin "!baserom":$070E9B..$070ECF    ; $0E8E9B-$0E8ECE (52 bytes)  52 bytes by level ID $0E21-1, read at $0E:8F79
+SMBLL_IntermediateFlags:
 ; data, 65 bytes (extent guessed); from read at $0DF9A7
-  incbin "!baserom":$070ECF..$070F10    ; $0E8ECF-$0E8F0F (65 bytes)
-DATA_0E8F10:
+  incbin "!baserom":$070ECF..$070F10    ; $0E8ECF-$0E8F0F (65 bytes)  13 worlds x 5 area slots, read at $0D:F9A7 with X = world*5 + area ($075F*5 + $0760)
+SMBLL_IntermediateLevelID:
 ; data, 65 bytes (extent guessed); from read at $0DF9AE
-  incbin "!baserom":$070F10..$070F51    ; $0E8F10-$0E8F50 (65 bytes)
+  incbin "!baserom":$070F10..$070F51    ; $0E8F10-$0E8F50 (65 bytes)  13 worlds x 5 area slots -> level ID $0E21 (1-$34), read at $0D:F9AE
 
 SMBLL_SetAreaStyle0F26:
   PHB                                   ; $0E8F51  $0F26 = $0E:8E37[$DB] (area index)
   PHK                                   ; $0E8F52
   PLB                                   ; $0E8F53
   LDY.w $00DB                           ; $0E8F54
-  LDA.w DATA_0E8E53,y                   ; $0E8F57
+  LDA.w SMBLL_AreaStyle0F26,y           ; $0E8F57
   STA.w $0F26                           ; $0E8F5A
   PLB                                   ; $0E8F5D
   RTL                                   ; $0E8F5E
@@ -1493,7 +1493,7 @@ CODE_0E8F6C:
   STA.w $1602                           ; $0E8F72
   LDY.w $0E21                           ; $0E8F75
   DEY                                   ; $0E8F78
-  LDA.w DATA_0E8E9B,y                   ; $0E8F79
+  LDA.w SMBLL_IntermediateStyle,y       ; $0E8F79
   AND.b #$1F                            ; $0E8F7C
   STA.b $99                             ; $0E8F7E
   LDA.b #$01                            ; $0E8F80
@@ -1546,7 +1546,7 @@ CODE_0E8F6C:
   TAY                                   ; $0E9009
   LDX.w #$0000                          ; $0E900A
 CODE_0E900D:
-  LDA.w DATA_0E9C60,x                   ; $0E900D
+  LDA.w SMBLL_IntermediateCommon,x      ; $0E900D
   STA.w $1A02,y                         ; $0E9010
   INX                                   ; $0E9013
   INX                                   ; $0E9014
@@ -1561,10 +1561,10 @@ CODE_0E900D:
   AND.w #$00FF                          ; $0E9020
   ASL                                   ; $0E9023
   TAX                                   ; $0E9024
-  LDA.w DATA_0E8DEB,x                   ; $0E9025
+  LDA.w SMBLL_IntermediateLayoutOffsets,x; $0E9025
   TAX                                   ; $0E9028
 CODE_0E9029:
-  LDA.w DATA_0E9C9E,x                   ; $0E9029
+  LDA.w SMBLL_IntermediateLayout_9C4D,x ; $0E9029
   STA.w $1A02,y                         ; $0E902C
   INX                                   ; $0E902F
   INX                                   ; $0E9030
@@ -1580,7 +1580,7 @@ CODE_0E9029:
   DEY                                   ; $0E9042
   LDX.w #$0000                          ; $0E9043
 CODE_0E9046:
-  LDA.w DATA_0EAC24,x                   ; $0E9046
+  LDA.w SMBLL_IntermediateExtraA,x      ; $0E9046
   STA.w $1A02,y                         ; $0E9049
   INX                                   ; $0E904C
   INX                                   ; $0E904D
@@ -1600,7 +1600,7 @@ CODE_0E9053:
   DEY                                   ; $0E9067
   LDX.w #$0000                          ; $0E9068
 CODE_0E906B:
-  LDA.w DATA_0EAC50,x                   ; $0E906B
+  LDA.w SMBLL_IntermediateExtraB,x      ; $0E906B
   STA.w $1A02,y                         ; $0E906E
   INX                                   ; $0E9071
   INX                                   ; $0E9072
@@ -1824,19 +1824,19 @@ CODE_0E9244:
   STZ.b $02                             ; $0E9252
 CODE_0E9254:
   LDY.b $06                             ; $0E9254
-  LDA.w DATA_0E9404,y                   ; $0E9256
+  LDA.w SMBLL_AreaBGPaletteRows,y       ; $0E9256
   AND.w #$00FF                          ; $0E9259
   INY                                   ; $0E925C
   STY.b $06                             ; $0E925D
   ASL                                   ; $0E925F
   TAX                                   ; $0E9260
-  LDA.w DATA_0EACF4,x                   ; $0E9261
+  LDA.w SMBLL_BGPaletteRowOffsets,x     ; $0E9261
   TAY                                   ; $0E9264
   LDX.b $02                             ; $0E9265
   LDA.w #$0007                          ; $0E9267
   STA.b $04                             ; $0E926A
 CODE_0E926C:
-  LDA.w DATA_0EAD78,y                   ; $0E926C
+  LDA.w SMBLL_BGPaletteRows,y           ; $0E926C
   STA.w $1000,x                         ; $0E926F
   LDA.w DATA_0EAD88,y                   ; $0E9272
   STA.w $1010,x                         ; $0E9275
@@ -1860,7 +1860,7 @@ CODE_0E926C:
   LDY.w #$0000                          ; $0E9299
   LDX.w #$00E0                          ; $0E929C
 CODE_0E929F:
-  LDA.w DATA_0E92B0,y                   ; $0E929F
+  LDA.w SMBLL_PaletteRow7Alt,y          ; $0E929F
   STA.w $1000,x                         ; $0E92A2
   INX                                   ; $0E92A5
   INX                                   ; $0E92A6
@@ -1869,9 +1869,9 @@ CODE_0E929F:
   CPY.w #$0020                          ; $0E92A9
   BNE CODE_0E929F                       ; $0E92AC
   BRA CODE_0E92D0                       ; $0E92AE
-DATA_0E92B0:
+SMBLL_PaletteRow7Alt:
 ; data, 32 bytes (extent guessed); from read at $0E929F
-  incbin "!baserom":$0712B0..$0712D0    ; $0E92B0-$0E92CF (32 bytes)
+  incbin "!baserom":$0712B0..$0712D0    ; $0E92B0-$0E92CF (32 bytes)  16 words copied to $10E0 at $0E:929F (loop ends at Y = $20)
 CODE_0E92D0:
   LDA.b $42                             ; $0E92D0
   LSR                                   ; $0E92D2
@@ -1994,7 +1994,7 @@ CODE_0E937A:
   STZ.b $F8                             ; $0E93B2
 CODE_0E93B4:
   LDX.b $F8                             ; $0E93B4
-  LDA.w DATA_0EB538,x                   ; $0E93B6
+  LDA.w SMBLL_BG2RunList,x              ; $0E93B6
   CMP.w #$FFFF                          ; $0E93B9
   BEQ CODE_0E9400                       ; $0E93BC
   BPL CODE_0E93CA                       ; $0E93BE
@@ -2016,7 +2016,7 @@ CODE_0E93CA:
   STA.b $F6                             ; $0E93D6
   SEP.b #$20                            ; $0E93D8
   INX                                   ; $0E93DA
-  LDA.w DATA_0EB538,x                   ; $0E93DB
+  LDA.w SMBLL_BG2RunList,x              ; $0E93DB
   AND.b #$3F                            ; $0E93DE
   STA.b $F7                             ; $0E93E0
 CODE_0E93E2:
@@ -2042,15 +2042,15 @@ CODE_0E9400:
   SEP.b #$30                            ; $0E9400
   PLB                                   ; $0E9402
   RTS                                   ; $0E9403
-DATA_0E9404:
+SMBLL_AreaBGPaletteRows:
 ; data, 1136 bytes (extent guessed); from read at $0E9256
-  incbin "!baserom":$071404..$071874    ; $0E9404-$0E9873 (1136 bytes)
-DATA_0E9874:
+  incbin "!baserom":$071404..$071874    ; $0E9404-$0E9873 (1136 bytes)  71 areas ($DB 0-$46) x 16 bytes, read at $0E:9256 with Y = $DB*16 + row
+SMBLL_BackdropColors:
 ; data, 16 bytes (extent guessed); from read at $0E993E
-  incbin "!baserom":$071874..$071884    ; $0E9874-$0E9883 (16 bytes)
-DATA_0E9884:
+  incbin "!baserom":$071874..$071884    ; $0E9874-$0E9883 (16 bytes)  8 colours by $0744 (or area type $BA), read at $0E:993E
+SMBLL_PlayerPalettes:
 ; data, 16 bytes (extent guessed); from read at $0E99A0
-  incbin "!baserom":$071884..$071894    ; $0E9884-$0E9893 (16 bytes)
+  incbin "!baserom":$071884..$071894    ; $0E9884-$0E9893 (16 bytes)  4 x 32 bytes (Mario, Luigi, fire Mario, fire Luigi), read at $0E:99A0/$0E:99A6 with Y = 0/$20 (+$40 when fire)
 DATA_0E9894:
 ; data, 112 bytes (extent guessed); from read at $0E99A6
   incbin "!baserom":$071894..$071904    ; $0E9894-$0E9903 (112 bytes)
@@ -2087,7 +2087,7 @@ CODE_0E991A:
   LDA.w #$522A                          ; $0E9939
   BRA CODE_0E9941                       ; $0E993C
 CODE_0E993E:
-  LDA.w DATA_0E9874,y                   ; $0E993E
+  LDA.w SMBLL_BackdropColors,y          ; $0E993E
 CODE_0E9941:
   STA.w $1000                           ; $0E9941
   AND.w #$001F                          ; $0E9944
@@ -2134,7 +2134,7 @@ CODE_0E999C:
   REP.b #$20                            ; $0E999C
   LDX.b #$00                            ; $0E999E
 CODE_0E99A0:
-  LDA.w DATA_0E9884,y                   ; $0E99A0
+  LDA.w SMBLL_PlayerPalettes,y          ; $0E99A0
   STA.w $11E0,x                         ; $0E99A3
   LDA.w DATA_0E9894,y                   ; $0E99A6
   STA.w $11F0,x                         ; $0E99A9
@@ -2321,42 +2321,74 @@ CODE_0E9AAE:
   LDA.b #$01                            ; $0E9AEA
   STA.w $0EF9                           ; $0E9AEC
   RTS                                   ; $0E9AEF
-DATA_0E9AF0:
+SMBLL_TimeUpText:
 ; data, 114 bytes (extent guessed); from read at $0E8D6D
-  incbin "!baserom":$071AF0..$071B62    ; $0E9AF0-$0E9B61 (114 bytes)
-DATA_0E9B62:
+  incbin "!baserom":$071AF0..$071B62    ; $0E9AF0-$0E9B61 (114 bytes)  VRAM update list copied word by word to $1A02 until the word $FFFF, read at $0E:8D6D
+SMBLL_GameOverText:
 ; data, 146 bytes (extent guessed); from read at $0E8D5E
-  incbin "!baserom":$071B62..$071BF4    ; $0E9B62-$0E9BF3 (146 bytes)
-DATA_0E9BF4:
+  incbin "!baserom":$071B62..$071BF4    ; $0E9B62-$0E9BF3 (146 bytes)  VRAM update list copied word by word to $1A02 until the word $FFFF, read at $0E:8D5E
+SMBLL_TextScreenTail:
 ; data, 108 bytes (extent guessed); from read at $0E8D7F
-  incbin "!baserom":$071BF4..$071C60    ; $0E9BF4-$0E9C5F (108 bytes)
-DATA_0E9C60:
+  incbin "!baserom":$071BF4..$071C60    ; $0E9BF4-$0E9C5F (108 bytes)  VRAM update list copied word by word to $1A02 until the word $FFFF, read at $0E:8D7F
+SMBLL_IntermediateCommon:
 ; data, 62 bytes (extent guessed); from read at $0E900D
-  incbin "!baserom":$071C60..$071C9E    ; $0E9C60-$0E9C9D (62 bytes)
-DATA_0E9C9E:
+  incbin "!baserom":$071C60..$071C9E    ; $0E9C60-$0E9C9D (62 bytes)  VRAM update list copied word by word to $1A02 until the word $FFFF, read at $0E:900D
+SMBLL_IntermediateLayout_9C4D:
 ; data, 3974 bytes (extent guessed); from read at $0E9029
-  incbin "!baserom":$071C9E..$072C24    ; $0E9C9E-$0EAC23 (3974 bytes)
-DATA_0EAC24:
+  incbin "!baserom":$071C9E..$071D14    ; $0E9C9E-$0E9D13 (118 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_9CC3:
+  incbin "!baserom":$071D14..$071E20    ; $0E9D14-$0E9E1F (268 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_9DCF:
+  incbin "!baserom":$071E20..$071F64    ; $0E9E20-$0E9F63 (324 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_9F13:
+  incbin "!baserom":$071F64..$071FE6    ; $0E9F64-$0E9FE5 (130 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_9F95:
+  incbin "!baserom":$071FE6..$072188    ; $0E9FE6-$0EA187 (418 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_A137:
+  incbin "!baserom":$072188..$072234    ; $0EA188-$0EA233 (172 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_A1E3:
+  incbin "!baserom":$072234..$072390    ; $0EA234-$0EA38F (348 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_A33F:
+  incbin "!baserom":$072390..$072476    ; $0EA390-$0EA475 (230 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_A425:
+  incbin "!baserom":$072476..$072600    ; $0EA476-$0EA5FF (394 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayoutUnref_A5AF:
+  incbin "!baserom":$072600..$07272E    ; $0EA600-$0EA72D (302 bytes)  VRAM update list ending in $FFFF between the used layouts; no offset in $0E:8DEB points here
+SMBLL_IntermediateLayout_A6DD:
+  incbin "!baserom":$07272E..$0727B8    ; $0EA72E-$0EA7B7 (138 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_A767:
+  incbin "!baserom":$0727B8..$07283C    ; $0EA7B8-$0EA83B (132 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayout_A7EB:
+  incbin "!baserom":$07283C..$072928    ; $0EA83C-$0EA927 (236 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayoutUnref_A8D7:
+  incbin "!baserom":$072928..$0729BA    ; $0EA928-$0EA9B9 (146 bytes)  VRAM update list ending in $FFFF between the used layouts; no offset in $0E:8DEB points here
+SMBLL_IntermediateLayout_A969:
+  incbin "!baserom":$0729BA..$072B00    ; $0EA9BA-$0EAAFF (326 bytes)  per-level VRAM update list for the world/lives screen, offset from $0E:8DEB, copied at $0E:9029 until $FFFF
+SMBLL_IntermediateLayoutUnref_AAAF:
+  incbin "!baserom":$072B00..$072BA2    ; $0EAB00-$0EABA1 (162 bytes)  VRAM update list ending in $FFFF between the used layouts; no offset in $0E:8DEB points here
+SMBLL_IntermediateLayoutUnref_AB51:
+  incbin "!baserom":$072BA2..$072C24    ; $0EABA2-$0EAC23 (130 bytes)  VRAM update list ending in $FFFF between the used layouts; no offset in $0E:8DEB points here
+SMBLL_IntermediateExtraA:
 ; data, 44 bytes (extent guessed); from read at $0E9046
-  incbin "!baserom":$072C24..$072C50    ; $0EAC24-$0EAC4F (44 bytes)
-DATA_0EAC50:
+  incbin "!baserom":$072C24..$072C50    ; $0EAC24-$0EAC4F (44 bytes)  VRAM update list copied word by word to $1A02 until the word $FFFF, read at $0E:9046
+SMBLL_IntermediateExtraB:
 ; data, 164 bytes (extent guessed); from read at $0E906B
-  incbin "!baserom":$072C50..$072CF4    ; $0EAC50-$0EACF3 (164 bytes)
-DATA_0EACF4:
+  incbin "!baserom":$072C50..$072CF4    ; $0EAC50-$0EACF3 (164 bytes)  VRAM update list copied word by word to $1A02 until the word $FFFF, read at $0E:906B
+SMBLL_BGPaletteRowOffsets:
 ; data, 132 bytes (extent guessed); from read at $0E9261
-  incbin "!baserom":$072CF4..$072D78    ; $0EACF4-$0EAD77 (132 bytes)
-DATA_0EAD78:
+  incbin "!baserom":$072CF4..$072D78    ; $0EACF4-$0EAD77 (132 bytes)  66 words (row ids 0-65 used by $0E:9404), offset into $0E:AD78, read at $0E:9261
+SMBLL_BGPaletteRows:
 ; data, 16 bytes (extent guessed); from read at $0E926C
-  incbin "!baserom":$072D78..$072D88    ; $0EAD78-$0EAD87 (16 bytes)
+  incbin "!baserom":$072D78..$072D88    ; $0EAD78-$0EAD87 (16 bytes)  62 rows of 32 bytes, read at $0E:926C/$0E:9272 with Y from $0E:ACF4 (0-$7A0); ends at the BG2 run list
 DATA_0EAD88:
 ; data, 1968 bytes (extent guessed); from read at $0E9272
   incbin "!baserom":$072D88..$073538    ; $0EAD88-$0EB537 (1968 bytes)
-DATA_0EB538:
+SMBLL_BG2RunList:
 ; data, 1670 bytes (extent guessed); from read at $0E93B6
-  incbin "!baserom":$073538..$073BBE    ; $0EB538-$0EBBBD (1670 bytes)
-DATA_0EBBBE:
+  incbin "!baserom":$073538..$073BBE    ; $0EB538-$0EBBBD (1670 bytes)  BG2 map run list, 2-byte records until $FFFF, decoded into $7F:3000 at $0E:93B6
+SMBLL_BG2ColumnMetatiles:
 ; data, 2 bytes (extent guessed); from read at $0E865E
-  incbin "!baserom":$073BBE..$073BC0    ; $0EBBBE-$0EBBBF (2 bytes)
+  incbin "!baserom":$073BBE..$073BC0    ; $0EBBBE-$0EBBBF (2 bytes)  48 metatiles x 8 bytes, read at $0E:865E-$8657 with Y = map byte*8; the run list stores ids 0-47
 DATA_0EBBC0:
 ; data, 2 bytes (extent guessed); from read at $0E8665
   incbin "!baserom":$073BC0..$073BC2    ; $0EBBC0-$0EBBC1 (2 bytes)
@@ -2365,7 +2397,9 @@ DATA_0EBBC2:
   incbin "!baserom":$073BC2..$073BC4    ; $0EBBC2-$0EBBC3 (2 bytes)
 DATA_0EBBC4:
 ; data, 1852 bytes (extent guessed); from read at $0E8673
-  incbin "!baserom":$073BC4..$074300    ; $0EBBC4-$0EC2FF (1852 bytes)
+  incbin "!baserom":$073BC4..$073D3E    ; $0EBBC4-$0EBD3D (378 bytes)
+DATA_0EBD3E:
+  incbin "!baserom":$073D3E..$074300    ; $0EBD3E-$0EC2FF (1474 bytes)  $FF fill after the BG2 column metatiles, up to the area data
 SPRLIST_0EC300:
 ; sprites, 1 bytes (exact); from LostLevels area table entry 23
   incbin "!baserom":$074300..$074301    ; $0EC300-$0EC300 (1 bytes)

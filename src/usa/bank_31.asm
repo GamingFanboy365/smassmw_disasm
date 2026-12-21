@@ -160,9 +160,9 @@ SMW_SprSetOAMIndexAndTimers:
   TXA                                   ; $3180D3
   LDX.w $1692                           ; $3180D4
   CLC                                   ; $3180D7
-  ADC.l DATA_37F0B4,x                   ; $3180D8
+  ADC.l SMW_SprMemorySlotBase,x         ; $3180D8
   TAX                                   ; $3180DC
-  LDA.l DATA_37F000,x                   ; $3180DD
+  LDA.l SMW_SprSlotOAMIndex,x           ; $3180DD
   PLX                                   ; $3180E1
   STA.w $15EA,x                         ; $3180E2
   LDA.w $14C8,x                         ; $3180E5
@@ -2740,18 +2740,18 @@ SMW_SprGetMap16AtPoint:
   ORA.b $00                             ; $319487
   STA.b $00                             ; $319489
   LDX.b $0D                             ; $31948B
-  LDA.l DATA_30BA80,x                   ; $31948D
+  LDA.l SMW_Map16ScreenLoV,x            ; $31948D
   LDY.w $185E                           ; $319491
   BEQ CODE_31949A                       ; $319494
-  LDA.l DATA_30BA8E,x                   ; $319496
+  LDA.l SMW_Map16ScreenLoV2,x           ; $319496
 CODE_31949A:
   CLC                                   ; $31949A
   ADC.b $00                             ; $31949B
   STA.b $05                             ; $31949D
-  LDA.l DATA_30BABC,x                   ; $31949F
+  LDA.l SMW_Map16ScreenHiV,x            ; $31949F
   LDY.w $185E                           ; $3194A3
   BEQ CODE_3194AC                       ; $3194A6
-  LDA.l DATA_30BACA,x                   ; $3194A8
+  LDA.l SMW_Map16ScreenHiV2,x           ; $3194A8
 CODE_3194AC:
   ADC.b $0B                             ; $3194AC
   STA.b $06                             ; $3194AE
@@ -2797,18 +2797,18 @@ CODE_3194BF:
   ORA.b $00                             ; $3194FA
   STA.b $00                             ; $3194FC
   LDX.b $0B                             ; $3194FE
-  LDA.l DATA_30BA60,x                   ; $319500
+  LDA.l SMW_Map16ScreenLoH,x            ; $319500
   LDY.w $185E                           ; $319504
   BEQ CODE_31950D                       ; $319507
-  LDA.l DATA_30BA70,x                   ; $319509
+  LDA.l SMW_Map16ScreenLoH2,x           ; $319509
 CODE_31950D:
   CLC                                   ; $31950D
   ADC.b $00                             ; $31950E
   STA.b $05                             ; $319510
-  LDA.l DATA_30BA9C,x                   ; $319512
+  LDA.l SMW_Map16ScreenHiH,x            ; $319512
   LDY.w $185E                           ; $319516
   BEQ CODE_31951F                       ; $319519
-  LDA.l DATA_30BAAC,x                   ; $31951B
+  LDA.l SMW_Map16ScreenHiH2,x           ; $31951B
 CODE_31951F:
   ADC.b $0D                             ; $31951F
   STA.b $06                             ; $319521
@@ -8383,7 +8383,7 @@ SMW_MagikoopaFadeIn_QueuePalette:
   STZ.b $00                             ; $31C031
   LDY.w $0681                           ; $31C033
 CODE_31C036:
-  LDA.l DATA_33B910,x                   ; $31C036
+  LDA.l SMW_MagikoopaFadePalettes,x     ; $31C036
   STA.w $0684,y                         ; $31C03A
   INY                                   ; $31C03D
   INX                                   ; $31C03E
@@ -9794,7 +9794,7 @@ SMW_GetSinCosFromAngle36:
   ASL                                   ; $31CB2A
   AND.w #$01FF                          ; $31CB2B
   TAX                                   ; $31CB2E
-  LDA.l DATA_37F7DB,x                   ; $31CB2F
+  LDA.l SMW_SineTable,x                 ; $31CB2F
   STA.w $14C2                           ; $31CB33
   LDA.b $36                             ; $31CB36
   CLC                                   ; $31CB38
@@ -9803,7 +9803,7 @@ SMW_GetSinCosFromAngle36:
   ASL                                   ; $31CB3E
   AND.w #$01FF                          ; $31CB3F
   TAX                                   ; $31CB42
-  LDA.l DATA_37F7DB,x                   ; $31CB43
+  LDA.l SMW_SineTable,x                 ; $31CB43
   STA.w $14C5                           ; $31CB47
   SEP.b #$30                            ; $31CB4A
   LDA.b $01                             ; $31CB4C
@@ -11617,9 +11617,9 @@ SMW_LineGuideGetTileAt:
   PLA                                   ; $31D963
   LDX.b $01                             ; $31D964
   CLC                                   ; $31D966
-  ADC.l DATA_30BA80,x                   ; $31D967
+  ADC.l SMW_Map16ScreenLoV,x            ; $31D967
   STA.b $05                             ; $31D96B
-  LDA.l DATA_30BABC,x                   ; $31D96D
+  LDA.l SMW_Map16ScreenHiV,x            ; $31D96D
   ADC.b $03                             ; $31D971
   STA.b $06                             ; $31D973
   BRA CODE_31D989                       ; $31D975
@@ -11627,9 +11627,9 @@ CODE_31D977:
   PLA                                   ; $31D977
   LDX.b $03                             ; $31D978
   CLC                                   ; $31D97A
-  ADC.l DATA_30BA60,x                   ; $31D97B
+  ADC.l SMW_Map16ScreenLoH,x            ; $31D97B
   STA.b $05                             ; $31D97F
-  LDA.l DATA_30BA9C,x                   ; $31D981
+  LDA.l SMW_Map16ScreenHiH,x            ; $31D981
   ADC.b $01                             ; $31D985
   STA.b $06                             ; $31D987
 CODE_31D989:
@@ -12079,7 +12079,15 @@ CODE_31DCAD:
   LDA.b #$08                            ; $31DCCC
 CODE_31DCCE:
   JMP SMW_FinishOAMWrite16x16_DC04      ; $31DCCE
-  incbin "!baserom":$18DCD1..$18DDAC    ; $31DCD1-$31DDAB (219 bytes)
+DATA_31DCD1:
+  incbin "!baserom":$18DCD1..$18DCF1    ; $31DCD1-$31DCF0 (32 bytes)  read at $31:D8DA with Y = $160E (0-$1F), parallel to $37:FBF3/$37:FC13 read with the same Y at $31:D8CD/$D8D3
+DATA_31DCF1:
+  incbin "!baserom":$18DCF1..$18DD11    ; $31DCF1-$31DD10 (32 bytes)  read at $31:D8EF with the same Y
+DATA_31DD11:
+  incbin "!baserom":$18DD11..$18DD51    ; $31DD11-$31DD50 (64 bytes)  read at $31:D87E with Y = $160E (+$20 when $157C is set), 0-$3F
+DATA_31DD51:
+  incbin "!baserom":$18DD51..$18DD90    ; $31DD51-$31DD8F (63 bytes)  read at $31:D889 with the same Y; entry $3F is the first byte of the next table ($31:DD90)
+  incbin "!baserom":$18DD90..$18DDAC    ; $31DD90-$31DDAB (28 bytes)
 SMW_SprInit_BonusGame:
   LDA.w $1B94                           ; $31DDAC  $82: spawns the other bonus-game sprites
   BEQ CODE_31DDB5                       ; $31DDAF

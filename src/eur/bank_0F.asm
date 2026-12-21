@@ -72,7 +72,7 @@ CODE_0F8078:
   AND.w #$00FF                          ; $0F807A
   ASL                                   ; $0F807D
   TAX                                   ; $0F807E
-  LDA.w DATA_0FAE0A,x                   ; $0F807F
+  LDA.w SMBLL_BGObjListOffsets,x        ; $0F807F
   STA.b $02                             ; $0F8082
 
 SMBLL_DecodeBackgroundObject:
@@ -142,7 +142,768 @@ CODE_0F80F2:
   LDA.b [$04],y                         ; $0F8103
   STA.b $00                             ; $0F8105
   JMP ($0000)                           ; $0F8107
-  incbin "!baserom":$07810A..$07885F    ; $0F810A-$0F885E (1877 bytes)
+SMBLL_BGObjHandlerTables:
+  incbin "!baserom":$07810A..$07819A    ; $0F810A-$0F8199 (144 bytes)  72 words (one per BG index $DB, 0-$47), each the address of a jump table for object types 0-15; read at $0F:80F8
+SMBLL_BGObjHandlers:
+  dw CODE_0F82B4                        ; $0F819A
+  dw CODE_0F82B9                        ; $0F819C
+  dw CODE_0F826A                        ; $0F819E
+  dw CODE_0F8357                        ; $0F81A0
+  dw CODE_0F90A8                        ; $0F81A2
+  dw CODE_0F86C3                        ; $0F81A4
+  dw CODE_0F86C1                        ; $0F81A6
+  dw CODE_0F86B8                        ; $0F81A8
+  dw CODE_0F86AE                        ; $0F81AA
+  dw CODE_0F86C3                        ; $0F81AC
+  dw CODE_0F86C3                        ; $0F81AE
+  dw CODE_0F86AE                        ; $0F81B0
+  dw CODE_0F86C1                        ; $0F81B2
+  dw CODE_0F86C3                        ; $0F81B4
+  dw CODE_0F8799                        ; $0F81B6
+  dw CODE_0F879B                        ; $0F81B8
+  dw CODE_0F87D3                        ; $0F81BA
+  dw CODE_0F87D5                        ; $0F81BC
+  dw CODE_0F8A12                        ; $0F81BE
+  dw CODE_0F875E                        ; $0F81C0
+  dw CODE_0F875E                        ; $0F81C2
+  dw CODE_0F875E                        ; $0F81C4
+  dw CODE_0F88BA                        ; $0F81C6
+  dw SMBLL_BGObj_ShapeBaseAt1           ; $0F81C8
+  dw CODE_0F88AF                        ; $0F81CA
+  dw SMBLL_BGObj_ShapeBaseAt11          ; $0F81CC
+  dw SMBLL_BGObj_Shape0At2              ; $0F81CE
+  dw SMBLL_BGObj_Shape1At12             ; $0F81D0
+  dw SMBLL_BGObj_Shape2At1              ; $0F81D2
+  dw SMBLL_BGObj_Shape3At11             ; $0F81D4
+  dw CODE_0F888D                        ; $0F81D6
+  dw CODE_0F8899                        ; $0F81D8
+  dw SMBLL_BGObj_Shape6At12             ; $0F81DA
+  dw CODE_0F8502                        ; $0F81DC
+  dw CODE_0F8A80                        ; $0F81DE
+  dw CODE_0F8A9D                        ; $0F81E0
+  dw CODE_0F8ACE                        ; $0F81E2
+  dw CODE_0F8663                        ; $0F81E4
+  dw CODE_0F8661                        ; $0F81E6
+  dw CODE_0F8663                        ; $0F81E8
+  dw CODE_0F8661                        ; $0F81EA
+  dw CODE_0F8663                        ; $0F81EC
+  dw CODE_0F8661                        ; $0F81EE
+  dw CODE_0F8663                        ; $0F81F0
+  dw CODE_0F8661                        ; $0F81F2
+  dw CODE_0F8663                        ; $0F81F4
+  dw CODE_0F8661                        ; $0F81F6
+  dw CODE_0F8663                        ; $0F81F8
+  dw CODE_0F8661                        ; $0F81FA
+  dw CODE_0F8663                        ; $0F81FC
+  dw CODE_0F8661                        ; $0F81FE
+  dw CODE_0F8663                        ; $0F8200
+  dw CODE_0F8661                        ; $0F8202
+  dw CODE_0F8BF1                        ; $0F8204
+  dw CODE_0F8BF1                        ; $0F8206
+  dw CODE_0F8C2F                        ; $0F8208
+  dw CODE_0F8D06                        ; $0F820A
+  dw CODE_0F8D80                        ; $0F820C
+  dw CODE_0F8E2A                        ; $0F820E
+  dw CODE_0F8BC2                        ; $0F8210
+  dw CODE_0F8B08                        ; $0F8212
+  dw CODE_0F8B75                        ; $0F8214
+  dw CODE_0F8E73                        ; $0F8216
+  dw CODE_0F8E71                        ; $0F8218
+  dw CODE_0F8E65                        ; $0F821A
+  dw CODE_0F870E                        ; $0F821C
+  dw CODE_0F870E                        ; $0F821E
+  dw CODE_0F870E                        ; $0F8220
+  dw CODE_0F870E                        ; $0F8222
+  dw CODE_0F870E                        ; $0F8224
+  dw CODE_0F870E                        ; $0F8226
+  dw CODE_0F870E                        ; $0F8228
+  dw CODE_0F870E                        ; $0F822A
+  dw CODE_0F870E                        ; $0F822C
+  dw CODE_0F870E                        ; $0F822E
+  dw CODE_0F870E                        ; $0F8230
+  dw CODE_0F870E                        ; $0F8232
+  dw CODE_0F870E                        ; $0F8234
+  dw CODE_0F870E                        ; $0F8236
+  dw CODE_0F870E                        ; $0F8238
+  dw CODE_0F870E                        ; $0F823A
+  dw CODE_0F84BA                        ; $0F823C
+  dw CODE_0F84B8                        ; $0F823E
+  dw CODE_0F84AE                        ; $0F8240
+  dw CODE_0F84AC                        ; $0F8242
+  dw CODE_0F84A7                        ; $0F8244
+  dw CODE_0F84A5                        ; $0F8246
+  dw CODE_0F849B                        ; $0F8248
+  dw CODE_0F8499                        ; $0F824A
+  dw CODE_0F845E                        ; $0F824C
+  dw CODE_0F845C                        ; $0F824E
+  dw CODE_0F8452                        ; $0F8250
+  dw CODE_0F8450                        ; $0F8252
+  dw CODE_0F837C                        ; $0F8254  overlapping per-$DB jump tables (JMP ($0000) at $0F:8107, index = object type*2); 94 words, up to the last table's single entry
+  incbin "!baserom":$078256..$07826A    ; $0F8256-$0F8269 (20 bytes)
+CODE_0F826A:
+  LDY.b $F1                             ; $0F826A
+  LDX.b $EB                             ; $0F826C
+  SEP.b #$20                            ; $0F826E
+  LDA.w $8256,y                         ; $0F8270
+  STA.l $7ED000,x                       ; $0F8273
+  LDA.w $8257,y                         ; $0F8277
+  STA.l $7ED010,x                       ; $0F827A
+  LDA.w $8258,y                         ; $0F827E
+  STA.l $7ED020,x                       ; $0F8281
+  LDA.w $8259,y                         ; $0F8285
+  STA.l $7ED030,x                       ; $0F8288
+  LDA.w $825A,y                         ; $0F828C
+  STA.l $7ED040,x                       ; $0F828F
+  REP.b #$20                            ; $0F8293
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8295
+  incbin "!baserom":$078298..$0782B4    ; $0F8298-$0F82B3 (28 bytes)
+CODE_0F82B4:
+  LDY.w #$000E                          ; $0F82B4
+  BRA CODE_0F82BC                       ; $0F82B7
+CODE_0F82B9:
+  LDY.w #$0000                          ; $0F82B9
+CODE_0F82BC:
+  LDX.b $EB                             ; $0F82BC
+  INX                                   ; $0F82BE
+  SEP.b #$20                            ; $0F82BF
+  LDA.w $8298,y                         ; $0F82C1
+  STA.l $7ED000,x                       ; $0F82C4
+  LDA.w $8299,y                         ; $0F82C8
+  STA.l $7ED001,x                       ; $0F82CB
+  LDA.w $829A,y                         ; $0F82CF
+  STA.l $7ED010,x                       ; $0F82D2
+  LDA.w $829B,y                         ; $0F82D6
+  STA.l $7ED011,x                       ; $0F82D9
+  LDA.w $829E,y                         ; $0F82DD
+  STA.l $7ED020,x                       ; $0F82E0
+  LDA.w $829F,y                         ; $0F82E4
+  STA.l $7ED021,x                       ; $0F82E7
+  LDA.b #$30                            ; $0F82EB
+  STA.b $E4                             ; $0F82ED
+  STZ.b $E5                             ; $0F82EF
+CODE_0F82F1:
+  REP.b #$20                            ; $0F82F1
+  TXA                                   ; $0F82F3
+  CLC                                   ; $0F82F4
+  ADC.b $E4                             ; $0F82F5
+  TAX                                   ; $0F82F7
+  SEP.b #$20                            ; $0F82F8
+  CMP.b #$D0                            ; $0F82FA
+  BCS CODE_0F8322                       ; $0F82FC
+  LDA.w $829C,y                         ; $0F82FE
+  STA.l $7ED000,x                       ; $0F8301
+  LDA.w $829D,y                         ; $0F8305
+  STA.l $7ED001,x                       ; $0F8308
+  LDA.w $829E,y                         ; $0F830C
+  STA.l $7ED010,x                       ; $0F830F
+  LDA.w $829F,y                         ; $0F8313
+  STA.l $7ED011,x                       ; $0F8316
+  LDA.b #$20                            ; $0F831A
+  STA.b $E4                             ; $0F831C
+  STZ.b $E5                             ; $0F831E
+  BRA CODE_0F82F1                       ; $0F8320
+CODE_0F8322:
+  LDA.w $82A0,y                         ; $0F8322
+  STA.l $7ED000,x                       ; $0F8325
+  LDA.w $82A1,y                         ; $0F8329
+  STA.l $7ED001,x                       ; $0F832C
+  LDA.w $82A2,y                         ; $0F8330
+  STA.l $7ED010,x                       ; $0F8333
+  LDA.w $82A3,y                         ; $0F8337
+  STA.l $7ED011,x                       ; $0F833A
+  LDA.w $82A4,y                         ; $0F833E
+  STA.l $7ED020,x                       ; $0F8341
+  LDA.w $82A5,y                         ; $0F8345
+  STA.l $7ED021,x                       ; $0F8348
+  REP.b #$20                            ; $0F834C
+  JMP SMBLL_DecodeBackgroundObject      ; $0F834E
+  incbin "!baserom":$078351..$078357    ; $0F8351-$0F8356 (6 bytes)
+CODE_0F8357:
+  LDA.b $F1                             ; $0F8357
+  ASL                                   ; $0F8359
+  TAY                                   ; $0F835A
+  LDA.w $8351,y                         ; $0F835B
+  TAY                                   ; $0F835E
+  LDA.b $EB                             ; $0F835F
+  CLC                                   ; $0F8361
+  ADC.w #$0010                          ; $0F8362
+  TAX                                   ; $0F8365
+  SEP.b #$20                            ; $0F8366
+CODE_0F8368:
+  LDA.w $B694,y                         ; $0F8368
+  CMP.b #$FF                            ; $0F836B
+  BEQ CODE_0F8377                       ; $0F836D
+  STA.l $7ED000,x                       ; $0F836F
+  INY                                   ; $0F8373
+  INX                                   ; $0F8374
+  BRA CODE_0F8368                       ; $0F8375
+CODE_0F8377:
+  REP.b #$20                            ; $0F8377
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8379
+CODE_0F837C:
+  LDX.b $EB                             ; $0F837C
+  LDA.b $F1                             ; $0F837E
+  STA.b $E6                             ; $0F8380
+  SEP.b #$20                            ; $0F8382
+  STZ.b $E8                             ; $0F8384
+CODE_0F8386:
+  LDA.b #$09                            ; $0F8386
+  STA.l $7ED000,x                       ; $0F8388
+  LDA.b #$0E                            ; $0F838C
+  STA.l $7ED010,x                       ; $0F838E
+  STA.l $7ED030,x                       ; $0F8392
+  STA.l $7ED050,x                       ; $0F8396
+  LDA.b #$12                            ; $0F839A
+  STA.l $7ED020,x                       ; $0F839C
+  STA.l $7ED040,x                       ; $0F83A0
+  INX                                   ; $0F83A4
+  REP.b #$20                            ; $0F83A5
+  TXA                                   ; $0F83A7
+  AND.w #$000F                          ; $0F83A8
+  BNE CODE_0F83B5                       ; $0F83AB
+  TXA                                   ; $0F83AD
+  CLC                                   ; $0F83AE
+  ADC.w #$00F0                          ; $0F83AF
+  TAX                                   ; $0F83B2
+  INC.b $E8                             ; $0F83B3
+CODE_0F83B5:
+  SEP.b #$20                            ; $0F83B5
+  DEC.b $E6                             ; $0F83B7
+  LDA.b $E6                             ; $0F83B9
+  BMI CODE_0F83F4                       ; $0F83BB
+  LDA.b #$09                            ; $0F83BD
+  STA.l $7ED000,x                       ; $0F83BF
+  LDA.b #$0F                            ; $0F83C3
+  STA.l $7ED010,x                       ; $0F83C5
+  STA.l $7ED030,x                       ; $0F83C9
+  STA.l $7ED050,x                       ; $0F83CD
+  LDA.b #$13                            ; $0F83D1
+  STA.l $7ED020,x                       ; $0F83D3
+  STA.l $7ED040,x                       ; $0F83D7
+  INX                                   ; $0F83DB
+  REP.b #$20                            ; $0F83DC
+  TXA                                   ; $0F83DE
+  AND.w #$000F                          ; $0F83DF
+  BNE CODE_0F83EC                       ; $0F83E2
+  TXA                                   ; $0F83E4
+  CLC                                   ; $0F83E5
+  ADC.w #$00F0                          ; $0F83E6
+  TAX                                   ; $0F83E9
+  INC.b $E8                             ; $0F83EA
+CODE_0F83EC:
+  SEP.b #$20                            ; $0F83EC
+  DEC.b $E6                             ; $0F83EE
+  LDA.b $E6                             ; $0F83F0
+  BPL CODE_0F8386                       ; $0F83F2
+CODE_0F83F4:
+  LDX.b $EB                             ; $0F83F4
+  LDA.b $F1                             ; $0F83F6
+  CMP.b #$04                            ; $0F83F8
+  BCC CODE_0F83FE                       ; $0F83FA
+  LDA.b #$04                            ; $0F83FC
+CODE_0F83FE:
+  TAY                                   ; $0F83FE
+  LDA.w $8425,y                         ; $0F83FF
+  STA.l $7ECFFF,x                       ; $0F8402
+  REP.b #$20                            ; $0F8406
+  LDA.b $E8                             ; $0F8408
+  BEQ CODE_0F8412                       ; $0F840A
+  TXA                                   ; $0F840C
+  CLC                                   ; $0F840D
+  ADC.w #$00F0                          ; $0F840E
+  TAX                                   ; $0F8411
+CODE_0F8412:
+  TXA                                   ; $0F8412
+  CLC                                   ; $0F8413
+  ADC.b $F1                             ; $0F8414
+  TAX                                   ; $0F8416
+  SEP.b #$20                            ; $0F8417
+  LDA.w $842A,y                         ; $0F8419
+  STA.l $7ED001,x                       ; $0F841C
+  REP.b #$20                            ; $0F8420
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8422
+  incbin "!baserom":$078425..$078450    ; $0F8425-$0F844F (43 bytes)
+CODE_0F8450:
+  INC.b $EB                             ; $0F8450
+CODE_0F8452:
+  LDA.b $EB                             ; $0F8452
+  CLC                                   ; $0F8454
+  ADC.w #$0010                          ; $0F8455
+  STA.b $EB                             ; $0F8458
+  BRA CODE_0F845E                       ; $0F845A
+CODE_0F845C:
+  INC.b $EB                             ; $0F845C
+CODE_0F845E:
+  LDX.b $EB                             ; $0F845E
+  LDA.b $F1                             ; $0F8460
+  TAY                                   ; $0F8462
+  LDA.w $8446,y                         ; $0F8463
+  AND.w #$00FF                          ; $0F8466
+  STA.b $F1                             ; $0F8469
+  LDA.w $844B,y                         ; $0F846B
+  AND.w #$00FF                          ; $0F846E
+  TAY                                   ; $0F8471
+  SEP.b #$20                            ; $0F8472
+CODE_0F8474:
+  LDA.w $842F,y                         ; $0F8474
+  STA.l $7ED000,x                       ; $0F8477
+  INX                                   ; $0F847B
+  INY                                   ; $0F847C
+  TXA                                   ; $0F847D
+  AND.b #$0F                            ; $0F847E
+  BNE CODE_0F848C                       ; $0F8480
+  REP.b #$20                            ; $0F8482
+  TXA                                   ; $0F8484
+  CLC                                   ; $0F8485
+  ADC.w #$00F0                          ; $0F8486
+  TAX                                   ; $0F8489
+  SEP.b #$20                            ; $0F848A
+CODE_0F848C:
+  DEC.b $F1                             ; $0F848C
+  BPL CODE_0F8474                       ; $0F848E
+  REP.b #$20                            ; $0F8490
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8492
+  incbin "!baserom":$078495..$078499    ; $0F8495-$0F8498 (4 bytes)
+CODE_0F8499:
+  INC.b $EB                             ; $0F8499
+CODE_0F849B:
+  LDA.b $EB                             ; $0F849B
+  CLC                                   ; $0F849D
+  ADC.w #$0010                          ; $0F849E
+  STA.b $EB                             ; $0F84A1
+  BRA CODE_0F84A7                       ; $0F84A3
+CODE_0F84A5:
+  INC.b $EB                             ; $0F84A5
+CODE_0F84A7:
+  LDY.w #$0001                          ; $0F84A7
+  BRA CODE_0F84BD                       ; $0F84AA
+CODE_0F84AC:
+  INC.b $EB                             ; $0F84AC
+CODE_0F84AE:
+  LDA.b $EB                             ; $0F84AE
+  CLC                                   ; $0F84B0
+  ADC.w #$0010                          ; $0F84B1
+  STA.b $EB                             ; $0F84B4
+  BRA CODE_0F84BA                       ; $0F84B6
+CODE_0F84B8:
+  INC.b $EB                             ; $0F84B8
+CODE_0F84BA:
+  LDY.w #$0000                          ; $0F84BA
+CODE_0F84BD:
+  LDX.b $EB                             ; $0F84BD
+  SEP.b #$20                            ; $0F84BF
+  LDA.w $8495,y                         ; $0F84C1
+  STA.l $7ED000,x                       ; $0F84C4
+  REP.b #$20                            ; $0F84C8
+  TXA                                   ; $0F84CA
+  CLC                                   ; $0F84CB
+  ADC.w #$0010                          ; $0F84CC
+  TAX                                   ; $0F84CF
+  SEP.b #$20                            ; $0F84D0
+  DEC.b $F1                             ; $0F84D2
+CODE_0F84D4:
+  LDA.l $7ED000,x                       ; $0F84D4
+  CMP.b #$0E                            ; $0F84D8
+  BNE CODE_0F84E0                       ; $0F84DA
+  LDA.b #$0D                            ; $0F84DC
+  BRA CODE_0F84EB                       ; $0F84DE
+CODE_0F84E0:
+  CMP.b #$02                            ; $0F84E0
+  BNE CODE_0F84E8                       ; $0F84E2
+  LDA.b #$0B                            ; $0F84E4
+  BRA CODE_0F84EB                       ; $0F84E6
+CODE_0F84E8:
+  LDA.w $8497,y                         ; $0F84E8
+CODE_0F84EB:
+  STA.l $7ED000,x                       ; $0F84EB
+  REP.b #$20                            ; $0F84EF
+  TXA                                   ; $0F84F1
+  CLC                                   ; $0F84F2
+  ADC.w #$0010                          ; $0F84F3
+  TAX                                   ; $0F84F6
+  SEP.b #$20                            ; $0F84F7
+  DEC.b $F1                             ; $0F84F9
+  BPL CODE_0F84D4                       ; $0F84FB
+  REP.b #$20                            ; $0F84FD
+  JMP SMBLL_DecodeBackgroundObject      ; $0F84FF
+CODE_0F8502:
+  LDA.b $EB                             ; $0F8502
+  CLC                                   ; $0F8504
+  ADC.w #$0010                          ; $0F8505
+  TAX                                   ; $0F8508
+  SEP.b #$20                            ; $0F8509
+  LDA.b #$4E                            ; $0F850B
+  STA.l $7ED030,x                       ; $0F850D
+  LDA.l $7ED000,x                       ; $0F8511
+  BEQ CODE_0F851B                       ; $0F8515
+  LDA.b #$38                            ; $0F8517
+  BRA CODE_0F851D                       ; $0F8519
+CODE_0F851B:
+  LDA.b #$34                            ; $0F851B
+CODE_0F851D:
+  STA.l $7ED000,x                       ; $0F851D
+  LDA.l $7ED010,x                       ; $0F8521
+  BEQ CODE_0F852F                       ; $0F8525
+  CMP.b #$12                            ; $0F8527
+  BEQ CODE_0F852F                       ; $0F8529
+  LDA.b #$44                            ; $0F852B
+  BRA CODE_0F8531                       ; $0F852D
+CODE_0F852F:
+  LDA.b #$40                            ; $0F852F
+CODE_0F8531:
+  STA.l $7ED010,x                       ; $0F8531
+  LDA.l $7ED020,x                       ; $0F8535
+  BEQ CODE_0F8543                       ; $0F8539
+  CMP.b #$12                            ; $0F853B
+  BEQ CODE_0F8543                       ; $0F853D
+  LDA.b #$4D                            ; $0F853F
+  BRA CODE_0F8545                       ; $0F8541
+CODE_0F8543:
+  LDA.b #$4C                            ; $0F8543
+CODE_0F8545:
+  STA.l $7ED020,x                       ; $0F8545
+  INX                                   ; $0F8549
+  LDA.l $7ED000,x                       ; $0F854A
+  BEQ CODE_0F856C                       ; $0F854E
+  CMP.b #$12                            ; $0F8550
+  BEQ CODE_0F856C                       ; $0F8552
+  CMP.b #$18                            ; $0F8554
+  BEQ CODE_0F8568                       ; $0F8556
+  CMP.b #$07                            ; $0F8558
+  BEQ CODE_0F8568                       ; $0F855A
+  CMP.b #$17                            ; $0F855C
+  BEQ CODE_0F8564                       ; $0F855E
+  LDA.b #$39                            ; $0F8560
+  BRA CODE_0F856E                       ; $0F8562
+CODE_0F8564:
+  LDA.b #$3D                            ; $0F8564
+  BRA CODE_0F856E                       ; $0F8566
+CODE_0F8568:
+  LDA.b #$36                            ; $0F8568
+  BRA CODE_0F856E                       ; $0F856A
+CODE_0F856C:
+  LDA.b #$35                            ; $0F856C
+CODE_0F856E:
+  STA.l $7ED000,x                       ; $0F856E
+  LDA.b #$41                            ; $0F8572
+  STA.l $7ED010,x                       ; $0F8574
+  LDA.b #$48                            ; $0F8578
+  STA.l $7ED020,x                       ; $0F857A
+  LDA.b #$4E                            ; $0F857E
+  STA.l $7ED030,x                       ; $0F8580
+  INX                                   ; $0F8584
+
+CODE_0F8585:
+  DEC.b $F1                             ; $0F8585
+  LDA.b $F1                             ; $0F8587
+  BNE CODE_0F858E                       ; $0F8589
+  JMP CODE_0F860E                       ; $0F858B
+CODE_0F858E:
+  LDA.l $7ED000,x                       ; $0F858E
+  BNE CODE_0F85AE                       ; $0F8592
+  LDA.b #$36                            ; $0F8594
+  STA.l $7ED000,x                       ; $0F8596
+  LDA.b #$35                            ; $0F859A
+  STA.l $7ED001,x                       ; $0F859C
+  LDA.b #$42                            ; $0F85A0
+  STA.l $7ED010,x                       ; $0F85A2
+  LDA.b #$41                            ; $0F85A6
+  STA.l $7ED011,x                       ; $0F85A8
+  BRA CODE_0F85E4                       ; $0F85AC
+CODE_0F85AE:
+  CMP.b #$18                            ; $0F85AE
+  BEQ CODE_0F85CC                       ; $0F85B0
+  LDA.b #$3A                            ; $0F85B2
+  STA.l $7ED000,x                       ; $0F85B4
+  LDA.b #$39                            ; $0F85B8
+  STA.l $7ED001,x                       ; $0F85BA
+  LDA.b #$42                            ; $0F85BE
+  STA.l $7ED010,x                       ; $0F85C0
+  LDA.b #$41                            ; $0F85C4
+  STA.l $7ED011,x                       ; $0F85C6
+  BRA CODE_0F85E4                       ; $0F85CA
+CODE_0F85CC:
+  LDA.b #$36                            ; $0F85CC
+  STA.l $7ED000,x                       ; $0F85CE
+  LDA.b #$35                            ; $0F85D2
+  STA.l $7ED001,x                       ; $0F85D4
+  LDA.b #$42                            ; $0F85D8
+  STA.l $7ED010,x                       ; $0F85DA
+  LDA.b #$41                            ; $0F85DE
+  STA.l $7ED011,x                       ; $0F85E0
+CODE_0F85E4:
+  LDA.b #$47                            ; $0F85E4
+  STA.l $7ED020,x                       ; $0F85E6
+  LDA.b #$48                            ; $0F85EA
+  STA.l $7ED021,x                       ; $0F85EC
+  LDA.b #$4E                            ; $0F85F0
+  STA.l $7ED030,x                       ; $0F85F2
+  STA.l $7ED031,x                       ; $0F85F6
+  INX                                   ; $0F85FA
+  INX                                   ; $0F85FB
+  TXA                                   ; $0F85FC
+  AND.b #$0F                            ; $0F85FD
+  BNE CODE_0F8585                       ; $0F85FF
+  REP.b #$20                            ; $0F8601
+  TXA                                   ; $0F8603
+  CLC                                   ; $0F8604
+  ADC.w #$00F0                          ; $0F8605
+  TAX                                   ; $0F8608
+  SEP.b #$20                            ; $0F8609
+  JMP CODE_0F8585                       ; $0F860B
+
+CODE_0F860E:
+  LDA.b #$42                            ; $0F860E
+  STA.l $7ED010,x                       ; $0F8610
+  LDA.b #$47                            ; $0F8614
+  STA.l $7ED020,x                       ; $0F8616
+  LDA.b #$4E                            ; $0F861A
+  STA.l $7ED030,x                       ; $0F861C
+  STA.l $7ED031,x                       ; $0F8620
+  LDA.l $7ED000,x                       ; $0F8624
+  BNE CODE_0F8644                       ; $0F8628
+  LDA.b #$36                            ; $0F862A
+  STA.l $7ED000,x                       ; $0F862C
+  LDA.b #$37                            ; $0F8630
+  STA.l $7ED001,x                       ; $0F8632
+  LDA.b #$43                            ; $0F8636
+  STA.l $7ED011,x                       ; $0F8638
+  LDA.b #$49                            ; $0F863C
+  STA.l $7ED021,x                       ; $0F863E
+  BRA CODE_0F865C                       ; $0F8642
+CODE_0F8644:
+  LDA.b #$3A                            ; $0F8644
+  STA.l $7ED000,x                       ; $0F8646
+  LDA.b #$3B                            ; $0F864A
+  STA.l $7ED001,x                       ; $0F864C
+  LDA.b #$45                            ; $0F8650
+  STA.l $7ED011,x                       ; $0F8652
+  LDA.b #$4A                            ; $0F8656
+  STA.l $7ED021,x                       ; $0F8658
+CODE_0F865C:
+  REP.b #$20                            ; $0F865C
+  JMP SMBLL_DecodeBackgroundObject      ; $0F865E
+CODE_0F8661:
+  INC.b $EB                             ; $0F8661
+CODE_0F8663:
+  LDX.b $EB                             ; $0F8663
+  STX.b $E2                             ; $0F8665
+  LDA.b $EF                             ; $0F8667
+  ASL                                   ; $0F8669
+  TAY                                   ; $0F866A
+  LDA.w $87FF,y                         ; $0F866B
+  TAY                                   ; $0F866E
+  SEP.b #$20                            ; $0F866F
+CODE_0F8671:
+  LDA.w $B523,y                         ; $0F8671
+  BEQ CODE_0F8685                       ; $0F8674
+  CMP.b #$FF                            ; $0F8676
+  BEQ CODE_0F86A9                       ; $0F8678
+  CMP.b #$FE                            ; $0F867A
+  BEQ CODE_0F8699                       ; $0F867C
+  LDA.w $B523,y                         ; $0F867E
+  STA.l $7ED000,x                       ; $0F8681
+CODE_0F8685:
+  INY                                   ; $0F8685
+  INX                                   ; $0F8686
+  REP.b #$20                            ; $0F8687
+  TXA                                   ; $0F8689
+  AND.w #$000F                          ; $0F868A
+  BNE CODE_0F8695                       ; $0F868D
+  TXA                                   ; $0F868F
+  CLC                                   ; $0F8690
+  ADC.w #$00F0                          ; $0F8691
+  TAX                                   ; $0F8694
+CODE_0F8695:
+  SEP.b #$20                            ; $0F8695
+  BRA CODE_0F8671                       ; $0F8697
+CODE_0F8699:
+  REP.b #$20                            ; $0F8699
+  LDA.b $E2                             ; $0F869B
+  CLC                                   ; $0F869D
+  ADC.w #$0010                          ; $0F869E
+  STA.b $E2                             ; $0F86A1
+  TAX                                   ; $0F86A3
+  SEP.b #$20                            ; $0F86A4
+  INY                                   ; $0F86A6
+  BRA CODE_0F8671                       ; $0F86A7
+CODE_0F86A9:
+  REP.b #$20                            ; $0F86A9
+  JMP SMBLL_DecodeBackgroundObject      ; $0F86AB
+CODE_0F86AE:
+  LDA.b $EB                             ; $0F86AE
+  CLC                                   ; $0F86B0
+  ADC.w #$0010                          ; $0F86B1
+  TAX                                   ; $0F86B4
+  INX                                   ; $0F86B5
+  BRA CODE_0F86C5                       ; $0F86B6
+CODE_0F86B8:
+  LDA.b $EB                             ; $0F86B8
+  CLC                                   ; $0F86BA
+  ADC.w #$0010                          ; $0F86BB
+  TAX                                   ; $0F86BE
+  BRA CODE_0F86C5                       ; $0F86BF
+CODE_0F86C1:
+  INC.b $EB                             ; $0F86C1
+CODE_0F86C3:
+  LDX.b $EB                             ; $0F86C3
+CODE_0F86C5:
+  STX.b $E2                             ; $0F86C5
+  LDA.b $EF                             ; $0F86C7
+  ASL                                   ; $0F86C9
+  TAY                                   ; $0F86CA
+  LDA.w $881F,y                         ; $0F86CB
+  TAY                                   ; $0F86CE
+  SEP.b #$20                            ; $0F86CF
+CODE_0F86D1:
+  LDA.w $B5E2,y                         ; $0F86D1
+  BEQ CODE_0F86E5                       ; $0F86D4
+  CMP.b #$FF                            ; $0F86D6
+  BEQ CODE_0F8709                       ; $0F86D8
+  CMP.b #$FE                            ; $0F86DA
+  BEQ CODE_0F86F9                       ; $0F86DC
+  LDA.w $B5E2,y                         ; $0F86DE
+  STA.l $7ED000,x                       ; $0F86E1
+CODE_0F86E5:
+  INY                                   ; $0F86E5
+  INX                                   ; $0F86E6
+  REP.b #$20                            ; $0F86E7
+  TXA                                   ; $0F86E9
+  AND.w #$000F                          ; $0F86EA
+  BNE CODE_0F86F5                       ; $0F86ED
+  TXA                                   ; $0F86EF
+  CLC                                   ; $0F86F0
+  ADC.w #$00F0                          ; $0F86F1
+  TAX                                   ; $0F86F4
+CODE_0F86F5:
+  SEP.b #$20                            ; $0F86F5
+  BRA CODE_0F86D1                       ; $0F86F7
+CODE_0F86F9:
+  REP.b #$20                            ; $0F86F9
+  LDA.b $E2                             ; $0F86FB
+  CLC                                   ; $0F86FD
+  ADC.w #$0010                          ; $0F86FE
+  STA.b $E2                             ; $0F8701
+  TAX                                   ; $0F8703
+  SEP.b #$20                            ; $0F8704
+  INY                                   ; $0F8706
+  BRA CODE_0F86D1                       ; $0F8707
+CODE_0F8709:
+  REP.b #$20                            ; $0F8709
+  JMP SMBLL_DecodeBackgroundObject      ; $0F870B
+CODE_0F870E:
+  LDX.b $EB                             ; $0F870E
+  STX.b $E2                             ; $0F8710
+  LDA.b $EF                             ; $0F8712
+  ASL                                   ; $0F8714
+  TAY                                   ; $0F8715
+  LDA.w $8833,y                         ; $0F8716
+  TAY                                   ; $0F8719
+  SEP.b #$20                            ; $0F871A
+CODE_0F871C:
+  LDA.w $AE9A,y                         ; $0F871C
+  BEQ CODE_0F872D                       ; $0F871F
+  CMP.b #$FF                            ; $0F8721
+  BEQ CODE_0F8759                       ; $0F8723
+  CMP.b #$FE                            ; $0F8725
+  BEQ CODE_0F8741                       ; $0F8727
+  STA.l $7ED000,x                       ; $0F8729
+CODE_0F872D:
+  INY                                   ; $0F872D
+  INX                                   ; $0F872E
+  REP.b #$20                            ; $0F872F
+  TXA                                   ; $0F8731
+  AND.w #$000F                          ; $0F8732
+  BNE CODE_0F873D                       ; $0F8735
+  TXA                                   ; $0F8737
+  CLC                                   ; $0F8738
+  ADC.w #$00F0                          ; $0F8739
+  TAX                                   ; $0F873C
+CODE_0F873D:
+  SEP.b #$20                            ; $0F873D
+  BRA CODE_0F871C                       ; $0F873F
+CODE_0F8741:
+  REP.b #$20                            ; $0F8741
+  LDA.b $E2                             ; $0F8743
+  CLC                                   ; $0F8745
+  ADC.w #$0010                          ; $0F8746
+  STA.b $E2                             ; $0F8749
+  TAX                                   ; $0F874B
+  AND.w #$00F0                          ; $0F874C
+  CMP.w #$00F0                          ; $0F874F
+  BEQ CODE_0F8759                       ; $0F8752
+  SEP.b #$20                            ; $0F8754
+  INY                                   ; $0F8756
+  BRA CODE_0F871C                       ; $0F8757
+CODE_0F8759:
+  REP.b #$20                            ; $0F8759
+  JMP SMBLL_DecodeBackgroundObject      ; $0F875B
+CODE_0F875E:
+  DEC.b $EF                             ; $0F875E
+  LDA.b $EF                             ; $0F8760
+  AND.w #$0003                          ; $0F8762
+  ASL                                   ; $0F8765
+  ASL                                   ; $0F8766
+  ASL                                   ; $0F8767
+  ASL                                   ; $0F8768
+  ORA.b $F1                             ; $0F8769
+  ASL                                   ; $0F876B
+  ASL                                   ; $0F876C
+  TAY                                   ; $0F876D
+  LDX.b $EB                             ; $0F876E
+  SEP.b #$20                            ; $0F8770
+  LDA.w $92EA,y                         ; $0F8772
+  STA.l $7ED000,x                       ; $0F8775
+  LDA.w $92EB,y                         ; $0F8779
+  STA.l $7ED001,x                       ; $0F877C
+  LDA.w $92EC,y                         ; $0F8780
+  STA.l $7ED010,x                       ; $0F8783
+  LDA.w $92ED,y                         ; $0F8787
+  STA.l $7ED011,x                       ; $0F878A
+  REP.b #$20                            ; $0F878E
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8790
+  incbin "!baserom":$078793..$078799    ; $0F8793-$0F8798 (6 bytes)
+CODE_0F8799:
+  INC.b $EB                             ; $0F8799
+CODE_0F879B:
+  LDA.b $EB                             ; $0F879B
+  CLC                                   ; $0F879D
+  ADC.w #$0020                          ; $0F879E
+  TAX                                   ; $0F87A1
+  SEP.b #$20                            ; $0F87A2
+  LDA.w $8793                           ; $0F87A4
+  STA.l $7ED000,x                       ; $0F87A7
+  LDA.w $8794                           ; $0F87AB
+  STA.l $7ED001,x                       ; $0F87AE
+  LDA.w $8795                           ; $0F87B2
+  STA.l $7ED010,x                       ; $0F87B5
+  LDA.w $8796                           ; $0F87B9
+  STA.l $7ED011,x                       ; $0F87BC
+  LDA.w $8797                           ; $0F87C0
+  STA.l $7ED020,x                       ; $0F87C3
+  LDA.w $8798                           ; $0F87C7
+  STA.l $7ED021,x                       ; $0F87CA
+  REP.b #$20                            ; $0F87CE
+  JMP SMBLL_DecodeBackgroundObject      ; $0F87D0
+CODE_0F87D3:
+  INC.b $EB                             ; $0F87D3
+CODE_0F87D5:
+  LDA.b $EB                             ; $0F87D5
+  CLC                                   ; $0F87D7
+  ADC.w #$0020                          ; $0F87D8
+  TAX                                   ; $0F87DB
+  SEP.b #$20                            ; $0F87DC
+  LDA.w $8793                           ; $0F87DE
+  STA.l $7ED010,x                       ; $0F87E1
+  LDA.w $8794                           ; $0F87E5
+  STA.l $7ED011,x                       ; $0F87E8
+  LDA.w $8795                           ; $0F87EC
+  STA.l $7ED020,x                       ; $0F87EF
+  LDA.w $8796                           ; $0F87F3
+  STA.l $7ED021,x                       ; $0F87F6
+  REP.b #$20                            ; $0F87FA
+  JMP SMBLL_DecodeBackgroundObject      ; $0F87FC
+  incbin "!baserom":$0787FF..$07885F    ; $0F87FF-$0F885E (96 bytes)
 
 SMBLL_BGObj_Shape0At2:
   LDY.w $8851                           ; $0F885F  executed in the emulator, not reached by the static trace
@@ -175,7 +936,18 @@ SMBLL_BGObj_Shape3At11:
   ADC.w #$0011                          ; $0F8887
   TAX                                   ; $0F888A
   BRA CODE_0F88BF                       ; $0F888B
-  incbin "!baserom":$07888D..$0788A1    ; $0F888D-$0F88A0 (20 bytes)
+CODE_0F888D:
+  LDY.w $8859                           ; $0F888D
+  LDA.b $EB                             ; $0F8890
+  CLC                                   ; $0F8892
+  ADC.w #$0020                          ; $0F8893
+  TAX                                   ; $0F8896
+  BRA CODE_0F88BF                       ; $0F8897
+CODE_0F8899:
+  LDY.w $885B                           ; $0F8899
+  LDX.b $EB                             ; $0F889C
+  INX                                   ; $0F889E
+  BRA CODE_0F88BF                       ; $0F889F
 
 SMBLL_BGObj_Shape6At12:
   LDY.w $885D                           ; $0F88A1  executed in the emulator, not reached by the static trace
@@ -187,6 +959,7 @@ SMBLL_BGObj_Shape6At12:
 
 SMBLL_BGObj_ShapeBaseAt11:
   INC.b $EB                             ; $0F88AD  executed in the emulator, not reached by the static trace
+CODE_0F88AF:
   LDA.b $EB                             ; $0F88AF
   CLC                                   ; $0F88B1
   ADC.w #$0010                          ; $0F88B2
@@ -195,6 +968,7 @@ SMBLL_BGObj_ShapeBaseAt11:
 
 SMBLL_BGObj_ShapeBaseAt1:
   INC.b $EB                             ; $0F88B8  executed in the emulator, not reached by the static trace
+CODE_0F88BA:
   LDX.b $EB                             ; $0F88BA
 CODE_0F88BC:
   LDY.w #$0000                          ; $0F88BC
@@ -402,7 +1176,470 @@ SMBLL_MergeBGTile07_Empty:
   LDA.b $E4                             ; $0F89EB  executed in the emulator, not reached by the static trace
 CODE_0F89ED:
   RTS                                   ; $0F89ED
-  incbin "!baserom":$0789EE..$078F25    ; $0F89EE-$0F8F24 (1335 bytes)
+  incbin "!baserom":$0789EE..$078A12    ; $0F89EE-$0F8A11 (36 bytes)
+CODE_0F8A12:
+  SEP.b #$20                            ; $0F8A12
+  LDX.b $EB                             ; $0F8A14
+  LDY.w #$0000                          ; $0F8A16
+CODE_0F8A19:
+  PHX                                   ; $0F8A19
+  LDA.w $89EE,y                         ; $0F8A1A
+  STA.l $7ED020,x                       ; $0F8A1D
+  JSR CODE_0F8A6E                       ; $0F8A21
+  LDA.w $89EF,y                         ; $0F8A24
+  STA.l $7ED020,x                       ; $0F8A27
+  JSR CODE_0F8A6E                       ; $0F8A2B
+  LDA.w $89F0,y                         ; $0F8A2E
+  STA.l $7ED020,x                       ; $0F8A31
+  JSR CODE_0F8A6E                       ; $0F8A35
+  LDA.w $89F1,y                         ; $0F8A38
+  STA.l $7ED020,x                       ; $0F8A3B
+  JSR CODE_0F8A6E                       ; $0F8A3F
+  LDA.w $89F2,y                         ; $0F8A42
+  STA.l $7ED020,x                       ; $0F8A45
+  JSR CODE_0F8A6E                       ; $0F8A49
+  LDA.w $89F3,y                         ; $0F8A4C
+  STA.l $7ED020,x                       ; $0F8A4F
+  PLX                                   ; $0F8A53
+  REP.b #$20                            ; $0F8A54
+  TXA                                   ; $0F8A56
+  CLC                                   ; $0F8A57
+  ADC.w #$0010                          ; $0F8A58
+  TAX                                   ; $0F8A5B
+  SEP.b #$20                            ; $0F8A5C
+  INY                                   ; $0F8A5E
+  INY                                   ; $0F8A5F
+  INY                                   ; $0F8A60
+  INY                                   ; $0F8A61
+  INY                                   ; $0F8A62
+  INY                                   ; $0F8A63
+  CPY.w #$0024                          ; $0F8A64
+  BNE CODE_0F8A19                       ; $0F8A67
+  REP.b #$20                            ; $0F8A69
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8A6B
+
+CODE_0F8A6E:
+  REP.b #$20                            ; $0F8A6E
+  INX                                   ; $0F8A70
+  TXA                                   ; $0F8A71
+  AND.w #$000F                          ; $0F8A72
+  BNE CODE_0F8A7D                       ; $0F8A75
+  TXA                                   ; $0F8A77
+  CLC                                   ; $0F8A78
+  ADC.w #$00F0                          ; $0F8A79
+  TAX                                   ; $0F8A7C
+CODE_0F8A7D:
+  SEP.b #$20                            ; $0F8A7D
+  RTS                                   ; $0F8A7F
+CODE_0F8A80:
+  LDX.b $EB                             ; $0F8A80
+  SEP.b #$20                            ; $0F8A82
+CODE_0F8A84:
+  LDA.b #$09                            ; $0F8A84
+  STA.l $7ED020,x                       ; $0F8A86
+  LDA.b #$0B                            ; $0F8A8A
+  STA.l $7ED021,x                       ; $0F8A8C
+  INX                                   ; $0F8A90
+  INX                                   ; $0F8A91
+  DEC.b $F1                             ; $0F8A92
+  LDA.b $F1                             ; $0F8A94
+  BPL CODE_0F8A84                       ; $0F8A96
+  REP.b #$20                            ; $0F8A98
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8A9A
+CODE_0F8A9D:
+  LDX.b $EB                             ; $0F8A9D
+  SEP.b #$20                            ; $0F8A9F
+CODE_0F8AA1:
+  LDA.l $7ED020,x                       ; $0F8AA1
+  CMP.b #$09                            ; $0F8AA5
+  BNE CODE_0F8AAD                       ; $0F8AA7
+  LDA.b #$0A                            ; $0F8AA9
+  BRA CODE_0F8AAF                       ; $0F8AAB
+CODE_0F8AAD:
+  LDA.b #$04                            ; $0F8AAD
+CODE_0F8AAF:
+  STA.l $7ED020,x                       ; $0F8AAF
+  LDA.b #$01                            ; $0F8AB3
+  STA.l $7ED030,x                       ; $0F8AB5
+  REP.b #$20                            ; $0F8AB9
+  TXA                                   ; $0F8ABB
+  CLC                                   ; $0F8ABC
+  ADC.w #$0020                          ; $0F8ABD
+  TAX                                   ; $0F8AC0
+  SEP.b #$20                            ; $0F8AC1
+  DEC.b $F1                             ; $0F8AC3
+  LDA.b $F1                             ; $0F8AC5
+  BPL CODE_0F8AA1                       ; $0F8AC7
+  REP.b #$20                            ; $0F8AC9
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8ACB
+CODE_0F8ACE:
+  LDX.b $EB                             ; $0F8ACE
+  SEP.b #$20                            ; $0F8AD0
+CODE_0F8AD2:
+  LDA.l $7ED021,x                       ; $0F8AD2
+  CMP.b #$0B                            ; $0F8AD6
+  BNE CODE_0F8ADE                       ; $0F8AD8
+  LDA.b #$0A                            ; $0F8ADA
+  BRA CODE_0F8AE0                       ; $0F8ADC
+CODE_0F8ADE:
+  LDA.b #$04                            ; $0F8ADE
+CODE_0F8AE0:
+  STA.l $7ED021,x                       ; $0F8AE0
+  LDA.b #$01                            ; $0F8AE4
+  STA.l $7ED031,x                       ; $0F8AE6
+  REP.b #$20                            ; $0F8AEA
+  TXA                                   ; $0F8AEC
+  CLC                                   ; $0F8AED
+  ADC.w #$0020                          ; $0F8AEE
+  TAX                                   ; $0F8AF1
+  SEP.b #$20                            ; $0F8AF2
+  DEC.b $F1                             ; $0F8AF4
+  LDA.b $F1                             ; $0F8AF6
+  BPL CODE_0F8AD2                       ; $0F8AF8
+  REP.b #$20                            ; $0F8AFA
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8AFC
+  incbin "!baserom":$078AFF..$078B08    ; $0F8AFF-$0F8B07 (9 bytes)
+CODE_0F8B08:
+  LDX.b $EB                             ; $0F8B08
+  LDA.w #$0006                          ; $0F8B0A
+  STA.b $F1                             ; $0F8B0D
+  SEP.b #$20                            ; $0F8B0F
+  LDA.w $8AFF                           ; $0F8B11
+  STA.l $7ED020,x                       ; $0F8B14
+  LDA.w $8B00                           ; $0F8B18
+  STA.l $7ED021,x                       ; $0F8B1B
+CODE_0F8B1F:
+  LDA.w $8B01                           ; $0F8B1F
+  STA.l $7ED030,x                       ; $0F8B22
+  LDA.w $8B02                           ; $0F8B26
+  STA.l $7ED031,x                       ; $0F8B29
+  REP.b #$20                            ; $0F8B2D
+  TXA                                   ; $0F8B2F
+  CLC                                   ; $0F8B30
+  ADC.w #$0010                          ; $0F8B31
+  TAX                                   ; $0F8B34
+  SEP.b #$20                            ; $0F8B35
+  DEC.b $F1                             ; $0F8B37
+  LDA.b $F1                             ; $0F8B39
+  BNE CODE_0F8B1F                       ; $0F8B3B
+  LDA.w $8B03                           ; $0F8B3D
+  STA.l $7ED030,x                       ; $0F8B40
+  LDA.w $8B04                           ; $0F8B44
+  STA.l $7ED031,x                       ; $0F8B47
+  LDA.w $8B05                           ; $0F8B4B
+  STA.l $7ED040,x                       ; $0F8B4E
+  LDA.w $8B06                           ; $0F8B52
+  STA.l $7ED041,x                       ; $0F8B55
+  LDA.w $8B07                           ; $0F8B59
+  STA.l $7ED042,x                       ; $0F8B5C
+  REP.b #$20                            ; $0F8B60
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8B62
+  incbin "!baserom":$078B65..$078B75    ; $0F8B65-$0F8B74 (16 bytes)
+CODE_0F8B75:
+  LDX.b $EB                             ; $0F8B75
+  INX                                   ; $0F8B77
+  SEP.b #$20                            ; $0F8B78
+  STZ.b $E5                             ; $0F8B7A
+  LDY.w #$0000                          ; $0F8B7C
+CODE_0F8B7F:
+  LDA.w $8B65,y                         ; $0F8B7F
+  STA.l $7ED000,x                       ; $0F8B82
+  LDA.w $8B66,y                         ; $0F8B86
+  STA.l $7ED001,x                       ; $0F8B89
+  LDA.w $8B67,y                         ; $0F8B8D
+  STA.l $7ED002,x                       ; $0F8B90
+  LDA.w $8B68,y                         ; $0F8B94
+  STA.l $7ED003,x                       ; $0F8B97
+  INY                                   ; $0F8B9B
+  INY                                   ; $0F8B9C
+  INY                                   ; $0F8B9D
+  INY                                   ; $0F8B9E
+  INX                                   ; $0F8B9F
+  INX                                   ; $0F8BA0
+  INX                                   ; $0F8BA1
+  INX                                   ; $0F8BA2
+  REP.b #$20                            ; $0F8BA3
+  TXA                                   ; $0F8BA5
+  CLC                                   ; $0F8BA6
+  ADC.w #$000C                          ; $0F8BA7
+  TAX                                   ; $0F8BAA
+  SEP.b #$20                            ; $0F8BAB
+  INC.b $E5                             ; $0F8BAD
+  LDA.b $E5                             ; $0F8BAF
+  CMP.b #$04                            ; $0F8BB1
+  BNE CODE_0F8B7F                       ; $0F8BB3
+  REP.b #$20                            ; $0F8BB5
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8BB7
+  incbin "!baserom":$078BBA..$078BC2    ; $0F8BBA-$0F8BC1 (8 bytes)
+CODE_0F8BC2:
+  SEP.b #$20                            ; $0F8BC2
+  LDY.w #$0000                          ; $0F8BC4
+  LDX.b $EB                             ; $0F8BC7
+CODE_0F8BC9:
+  LDA.w $8BBA,y                         ; $0F8BC9
+  STA.l $7ED020,x                       ; $0F8BCC
+  LDA.w $8BBB,y                         ; $0F8BD0
+  STA.l $7ED021,x                       ; $0F8BD3
+  REP.b #$20                            ; $0F8BD7
+  TXA                                   ; $0F8BD9
+  CLC                                   ; $0F8BDA
+  ADC.w #$0010                          ; $0F8BDB
+  TAX                                   ; $0F8BDE
+  SEP.b #$20                            ; $0F8BDF
+  INY                                   ; $0F8BE1
+  INY                                   ; $0F8BE2
+  CPY.w #$0008                          ; $0F8BE3
+  BNE CODE_0F8BC9                       ; $0F8BE6
+  REP.b #$20                            ; $0F8BE8
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8BEA
+  incbin "!baserom":$078BED..$078BF1    ; $0F8BED-$0F8BF0 (4 bytes)
+
+CODE_0F8BF1:
+  SEP.b #$20                            ; $0F8BF1
+  LDX.b $EB                             ; $0F8BF3
+  LDY.b $EF                             ; $0F8BF5
+CODE_0F8BF7:
+  LDA.w $8BED,y                         ; $0F8BF7
+  STA.l $7ED020,x                       ; $0F8BFA
+  LDA.w $8BEF,y                         ; $0F8BFE
+  STA.l $7ED021,x                       ; $0F8C01
+  REP.b #$20                            ; $0F8C05
+  TXA                                   ; $0F8C07
+  CLC                                   ; $0F8C08
+  ADC.w #$0010                          ; $0F8C09
+  TAX                                   ; $0F8C0C
+  SEP.b #$20                            ; $0F8C0D
+  DEC.b $F1                             ; $0F8C0F
+  LDA.b $F1                             ; $0F8C11
+  BPL CODE_0F8BF7                       ; $0F8C13
+  REP.b #$20                            ; $0F8C15
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8C17
+  incbin "!baserom":$078C1A..$078C2F    ; $0F8C1A-$0F8C2E (21 bytes)
+CODE_0F8C2F:
+  SEP.b #$20                            ; $0F8C2F
+  LDX.b $EB                             ; $0F8C31
+
+CODE_0F8C33:
+  TXA                                   ; $0F8C33
+  AND.b #$F0                            ; $0F8C34
+  BEQ CODE_0F8C57                       ; $0F8C36
+  LDA.l $7ED020,x                       ; $0F8C38
+  CMP.b #$0C                            ; $0F8C3C
+  BEQ CODE_0F8C83                       ; $0F8C3E
+  LDA.w $8C1A                           ; $0F8C40
+  STA.l $7ED020,x                       ; $0F8C43
+  LDA.w $8C1B                           ; $0F8C47
+  STA.l $7ED021,x                       ; $0F8C4A
+  LDA.w $8C1C                           ; $0F8C4E
+  STA.l $7ED022,x                       ; $0F8C51
+  BRA CODE_0F8C6C                       ; $0F8C55
+CODE_0F8C57:
+  LDA.w $8C20                           ; $0F8C57
+  STA.l $7ED020,x                       ; $0F8C5A
+  LDA.w $8C21                           ; $0F8C5E
+  STA.l $7ED021,x                       ; $0F8C61
+  LDA.w $8C22                           ; $0F8C65
+  STA.l $7ED022,x                       ; $0F8C68
+CODE_0F8C6C:
+  LDA.w $8C1D                           ; $0F8C6C
+  STA.l $7ED030,x                       ; $0F8C6F
+  LDA.w $8C1E                           ; $0F8C73
+  STA.l $7ED031,x                       ; $0F8C76
+  LDA.w $8C1F                           ; $0F8C7A
+  STA.l $7ED032,x                       ; $0F8C7D
+  BRA CODE_0F8CE3                       ; $0F8C81
+CODE_0F8C83:
+  LDA.w $8C23                           ; $0F8C83
+  STA.l $7ED020,x                       ; $0F8C86
+  LDA.w $8C24                           ; $0F8C8A
+  STA.l $7ED021,x                       ; $0F8C8D
+  LDA.w $8C25                           ; $0F8C91
+  STA.l $7ED022,x                       ; $0F8C94
+  LDA.w $8C26                           ; $0F8C98
+  STA.l $7ED030,x                       ; $0F8C9B
+  LDA.w $8C27                           ; $0F8C9F
+  STA.l $7ED031,x                       ; $0F8CA2
+  LDA.w $8C28                           ; $0F8CA6
+  STA.l $7ED032,x                       ; $0F8CA9
+  LDA.w $8C29                           ; $0F8CAD
+  STA.l $7ED040,x                       ; $0F8CB0
+  LDA.w $8C2A                           ; $0F8CB4
+  STA.l $7ED041,x                       ; $0F8CB7
+  LDA.w $8C2B                           ; $0F8CBB
+  STA.l $7ED042,x                       ; $0F8CBE
+  LDA.w $8C2C                           ; $0F8CC2
+  STA.l $7ED050,x                       ; $0F8CC5
+  LDA.w $8C2D                           ; $0F8CC9
+  STA.l $7ED051,x                       ; $0F8CCC
+  LDA.w $8C2E                           ; $0F8CD0
+  STA.l $7ED052,x                       ; $0F8CD3
+  REP.b #$20                            ; $0F8CD7
+  TXA                                   ; $0F8CD9
+  CLC                                   ; $0F8CDA
+  ADC.w #$0020                          ; $0F8CDB
+  TAX                                   ; $0F8CDE
+  SEP.b #$20                            ; $0F8CDF
+  DEC.b $F1                             ; $0F8CE1
+CODE_0F8CE3:
+  REP.b #$20                            ; $0F8CE3
+  TXA                                   ; $0F8CE5
+  CLC                                   ; $0F8CE6
+  ADC.w #$0020                          ; $0F8CE7
+  TAX                                   ; $0F8CEA
+  SEP.b #$20                            ; $0F8CEB
+  DEC.b $F1                             ; $0F8CED
+  LDA.b $F1                             ; $0F8CEF
+  BMI CODE_0F8CF6                       ; $0F8CF1
+  JMP CODE_0F8C33                       ; $0F8CF3
+CODE_0F8CF6:
+  REP.b #$20                            ; $0F8CF6
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8CF8
+  incbin "!baserom":$078CFB..$078D06    ; $0F8CFB-$0F8D05 (11 bytes)
+CODE_0F8D06:
+  SEP.b #$20                            ; $0F8D06
+  LDX.b $EB                             ; $0F8D08
+CODE_0F8D0A:
+  LDA.l $7ED020,x                       ; $0F8D0A
+  CMP.b #$1F                            ; $0F8D0E
+  BNE CODE_0F8D4F                       ; $0F8D10
+  LDA.w $8CFE                           ; $0F8D12
+  STA.l $7ED010,x                       ; $0F8D15
+  LDA.w $8CFF                           ; $0F8D19
+  STA.l $7ED011,x                       ; $0F8D1C
+  LDA.w $8D00                           ; $0F8D20
+  STA.l $7ED020,x                       ; $0F8D23
+  LDA.w $8D01                           ; $0F8D27
+  STA.l $7ED021,x                       ; $0F8D2A
+  LDA.w $8D02                           ; $0F8D2E
+  STA.l $7ED030,x                       ; $0F8D31
+  LDA.w $8D03                           ; $0F8D35
+  STA.l $7ED031,x                       ; $0F8D38
+  LDA.w $8D04                           ; $0F8D3C
+  STA.l $7ED040,x                       ; $0F8D3F
+  LDA.w $8D05                           ; $0F8D43
+  STA.l $7ED041,x                       ; $0F8D46
+  INX                                   ; $0F8D4A
+  DEC.b $F1                             ; $0F8D4B
+  BRA CODE_0F8D64                       ; $0F8D4D
+CODE_0F8D4F:
+  LDA.w $8CFB                           ; $0F8D4F
+  STA.l $7ED020,x                       ; $0F8D52
+  LDA.w $8CFC                           ; $0F8D56
+  STA.l $7ED030,x                       ; $0F8D59
+  LDA.w $8CFD                           ; $0F8D5D
+  STA.l $7ED040,x                       ; $0F8D60
+CODE_0F8D64:
+  INX                                   ; $0F8D64
+  DEC.b $F1                             ; $0F8D65
+  LDA.b $F1                             ; $0F8D67
+  BPL CODE_0F8D0A                       ; $0F8D69
+  REP.b #$20                            ; $0F8D6B
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8D6D
+  incbin "!baserom":$078D70..$078D80    ; $0F8D70-$0F8D7F (16 bytes)
+CODE_0F8D80:
+  LDX.b $EB                             ; $0F8D80
+  SEP.b #$20                            ; $0F8D82
+  LDA.l $7ED020,x                       ; $0F8D84
+  CMP.b #$0C                            ; $0F8D88
+  BEQ CODE_0F8DC6                       ; $0F8D8A
+  LDA.w $8D78                           ; $0F8D8C
+  STA.l $7ED010,x                       ; $0F8D8F
+  LDA.w $8D79                           ; $0F8D93
+  STA.l $7ED011,x                       ; $0F8D96
+  LDA.w $8D7A                           ; $0F8D9A
+  STA.l $7ED020,x                       ; $0F8D9D
+  LDA.w $8D7B                           ; $0F8DA1
+  STA.l $7ED021,x                       ; $0F8DA4
+  LDA.w $8D7C                           ; $0F8DA8
+  STA.l $7ED030,x                       ; $0F8DAB
+  LDA.w $8D7D                           ; $0F8DAF
+  STA.l $7ED031,x                       ; $0F8DB2
+  LDA.w $8D7E                           ; $0F8DB6
+  STA.l $7ED040,x                       ; $0F8DB9
+  LDA.w $8D7F                           ; $0F8DBD
+  STA.l $7ED041,x                       ; $0F8DC0
+  BRA CODE_0F8DFE                       ; $0F8DC4
+CODE_0F8DC6:
+  LDA.w $8D70                           ; $0F8DC6
+  STA.l $7ED010,x                       ; $0F8DC9
+  LDA.w $8D71                           ; $0F8DCD
+  STA.l $7ED011,x                       ; $0F8DD0
+  LDA.w $8D72                           ; $0F8DD4
+  STA.l $7ED020,x                       ; $0F8DD7
+  LDA.w $8D73                           ; $0F8DDB
+  STA.l $7ED021,x                       ; $0F8DDE
+  LDA.w $8D74                           ; $0F8DE2
+  STA.l $7ED030,x                       ; $0F8DE5
+  LDA.w $8D75                           ; $0F8DE9
+  STA.l $7ED031,x                       ; $0F8DEC
+  LDA.w $8D76                           ; $0F8DF0
+  STA.l $7ED040,x                       ; $0F8DF3
+  LDA.w $8D77                           ; $0F8DF7
+  STA.l $7ED041,x                       ; $0F8DFA
+CODE_0F8DFE:
+  REP.b #$20                            ; $0F8DFE
+  DEC.b $F1                             ; $0F8E00
+  DEC.b $F1                             ; $0F8E02
+  DEC.b $F1                             ; $0F8E04
+  LDA.b $EB                             ; $0F8E06
+  CLC                                   ; $0F8E08
+  ADC.w #$0030                          ; $0F8E09
+  STA.b $EB                             ; $0F8E0C
+  LDA.w #$0001                          ; $0F8E0E
+  STA.b $EF                             ; $0F8E11
+  JMP CODE_0F8BF1                       ; $0F8E13
+  incbin "!baserom":$078E16..$078E2A    ; $0F8E16-$0F8E29 (20 bytes)
+CODE_0F8E2A:
+  SEP.b #$20                            ; $0F8E2A
+  LDX.b $EB                             ; $0F8E2C
+  LDY.w #$0000                          ; $0F8E2E
+CODE_0F8E31:
+  LDA.w $8E16,y                         ; $0F8E31
+  STA.l $7ED020,x                       ; $0F8E34
+  LDA.w $8E17,y                         ; $0F8E38
+  STA.l $7ED021,x                       ; $0F8E3B
+  LDA.w $8E18,y                         ; $0F8E3F
+  STA.l $7ED022,x                       ; $0F8E42
+  LDA.w $8E19,y                         ; $0F8E46
+  STA.l $7ED023,x                       ; $0F8E49
+  REP.b #$20                            ; $0F8E4D
+  TXA                                   ; $0F8E4F
+  CLC                                   ; $0F8E50
+  ADC.w #$0010                          ; $0F8E51
+  TAX                                   ; $0F8E54
+  SEP.b #$20                            ; $0F8E55
+  INY                                   ; $0F8E57
+  INY                                   ; $0F8E58
+  INY                                   ; $0F8E59
+  INY                                   ; $0F8E5A
+  CPY.w #$0014                          ; $0F8E5B
+  BNE CODE_0F8E31                       ; $0F8E5E
+  REP.b #$20                            ; $0F8E60
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8E62
+CODE_0F8E65:
+  LDX.b $EB                             ; $0F8E65
+  LDA.w #$1B1A                          ; $0F8E67
+  STA.l $7ED000,x                       ; $0F8E6A
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8E6E
+CODE_0F8E71:
+  INC.b $EB                             ; $0F8E71
+CODE_0F8E73:
+  LDA.b $EB                             ; $0F8E73
+  CLC                                   ; $0F8E75
+  ADC.w #$0010                          ; $0F8E76
+  TAX                                   ; $0F8E79
+  SEP.b #$20                            ; $0F8E7A
+  LDA.b #$67                            ; $0F8E7C
+  STA.l $7ED000,x                       ; $0F8E7E
+  LDA.b #$69                            ; $0F8E82
+  STA.l $7ED001,x                       ; $0F8E84
+  LDA.b #$68                            ; $0F8E88
+  STA.l $7ED010,x                       ; $0F8E8A
+  LDA.b #$6A                            ; $0F8E8E
+  STA.l $7ED011,x                       ; $0F8E90
+  REP.b #$20                            ; $0F8E94
+  JMP SMBLL_DecodeBackgroundObject      ; $0F8E96
+  incbin "!baserom":$078E99..$078F25    ; $0F8E99-$0F8F24 (140 bytes)
 
 SMBLL_PlaceBGMetatileRun:
   LDA.b $5C                             ; $0F8F25  types $10+: 2x2 tiles from the $8DF9[$5C] set, $F1+1 wide
@@ -769,10 +2006,145 @@ CODE_0F923B:
   LDA.w $0F35                           ; $0F923E
   STA.b $DB                             ; $0F9241
   RTL                                   ; $0F9243
-  incbin "!baserom":$079244..$07AE0A    ; $0F9244-$0FAE09 (7110 bytes)
-DATA_0FAE0A:
+SMBLL_BGMetatileSetIndex:
+  incbin "!baserom":$079244..$0792D4    ; $0F9244-$0F92D3 (144 bytes)  72 words by $DB, read at $0F:91DB; values 0-10 index SMBLL_BGMetatileSetPtrs
+SMBLL_BGMetatileSetPtrs:
+  incbin "!baserom":$0792D4..$0792EA    ; $0F92D4-$0F92E9 (22 bytes)  11 words (max index 10 from the $DB table), read at $0F:91E0
+SMBLL_BGBlock2x2:
+  incbin "!baserom":$0792EA..$0793AA    ; $0F92EA-$0F93A9 (192 bytes)  2x2 metatile blocks, 4 bytes each, read at $0F:8772 with Y = (((type-1)&3)<<4 | length)*4; handler $875E is reached only for types 1-3, so 48 entries
+SMBLL_BGMetatileSet10:
+  incbin "!baserom":$0793AA..$079552    ; $0F93AA-$0F9551 (424 bytes)  53 metatiles x 8 bytes (4 tilemap words), set 10; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet08:
+  incbin "!baserom":$079552..$0795F2    ; $0F9552-$0F95F1 (160 bytes)  20 metatiles x 8 bytes (4 tilemap words), set 8; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet07:
+  incbin "!baserom":$0795F2..$07966A    ; $0F95F2-$0F9669 (120 bytes)  15 metatiles x 8 bytes (4 tilemap words), set 7; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet06:
+  incbin "!baserom":$07966A..$079832    ; $0F966A-$0F9831 (456 bytes)  57 metatiles x 8 bytes (4 tilemap words), set 6; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet05:
+  incbin "!baserom":$079832..$079B32    ; $0F9832-$0F9B31 (768 bytes)  96 metatiles x 8 bytes (4 tilemap words), set 5; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet00:
+  incbin "!baserom":$079B32..$079D32    ; $0F9B32-$0F9D31 (512 bytes)  64 metatiles x 8 bytes (4 tilemap words), set 0; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet01:
+  incbin "!baserom":$079D32..$07A46A    ; $0F9D32-$0FA469 (1848 bytes)  231 metatiles x 8 bytes (4 tilemap words), set 1; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet04:
+  incbin "!baserom":$07A46A..$07A5CA    ; $0FA46A-$0FA5C9 (352 bytes)  44 metatiles x 8 bytes (4 tilemap words), set 4; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet09:
+  incbin "!baserom":$07A5CA..$07A71A    ; $0FA5CA-$0FA719 (336 bytes)  42 metatiles x 8 bytes (4 tilemap words), set 9; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet03:
+  incbin "!baserom":$07A71A..$07AD1A    ; $0FA71A-$0FAD19 (1536 bytes)  192 metatiles x 8 bytes (4 tilemap words), set 3; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGMetatileSet02:
+  incbin "!baserom":$07AD1A..$07AE0A    ; $0FAD1A-$0FAE09 (240 bytes)  30 metatiles x 8 bytes (4 tilemap words), set 2; read [$00],y at $0F:9206. The 11 sets are back to back and the last ends at SMBLL_BGObjListOffsets
+SMBLL_BGObjListOffsets:
 ; data, 8694 bytes (extent guessed); from read at $0F807F
-  incbin "!baserom":$07AE0A..$07D000    ; $0FAE0A-$0FCFFF (8694 bytes)
+  incbin "!baserom":$07AE0A..$07AE9A    ; $0FAE0A-$0FAE99 (144 bytes)  72 words by $DB (read at $0F:807F), offsets from $0F:B757
+SMBLL_BGShapes_AE92:
+  incbin "!baserom":$07AE9A..$07B38D    ; $0FAE9A-$0FB38C (1267 bytes)  $FF-terminated metatile shape streams read at $0F:871C (Y from $0F:8833 by type); the start offsets used by the object lists (computed from every list's objects through the handler tables) cover every byte
+SMBLL_BGShapes_B2EF:
+  incbin "!baserom":$07B38D..$07B523    ; $0FB38D-$0FB522 (406 bytes)  $FF-terminated metatile shape streams read at $0F:88C3 (Y from $0F:8851-$885D); the start offsets used by the object lists (computed from every list's objects through the handler tables) cover every byte
+SMBLL_BGShapes_B46D:
+  incbin "!baserom":$07B523..$07B5E2    ; $0FB523-$0FB5E1 (191 bytes)  $FF-terminated metatile shape streams read at $0F:8671 (Y from $0F:87FF by type); the start offsets used by the object lists (computed from every list's objects through the handler tables) cover every byte
+SMBLL_BGShapes_B52C:
+  incbin "!baserom":$07B5E2..$07B694    ; $0FB5E2-$0FB693 (178 bytes)  $FF-terminated metatile shape streams read at $0F:86D1 (Y from $0F:881F by type); the start offsets used by the object lists (computed from every list's objects through the handler tables) cover every byte
+SMBLL_BGShapes_B5DE:
+  incbin "!baserom":$07B694..$07B757    ; $0FB694-$0FB756 (195 bytes)  $FF-terminated metatile shape streams read at $0F:8368 (Y from $0F:8351 by length); the start offsets used by the object lists (computed from every list's objects through the handler tables) cover every byte; LL lists use lengths 0 and 2, so the 65-byte stream for length 1 is reached only through the offset table
+SMBLL_BGObjList0E:
+  incbin "!baserom":$07B757..$07B789    ; $0FB757-$0FB788 (50 bytes)  BG2 object list for $DB $0E,$2B: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList37:
+  incbin "!baserom":$07B789..$07B879    ; $0FB789-$0FB878 (240 bytes)  BG2 object list for $DB $37,$38,$3C: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList0F:
+  incbin "!baserom":$07B879..$07B89F    ; $0FB879-$0FB89E (38 bytes)  BG2 object list for $DB $0F,$22: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList00:
+  incbin "!baserom":$07B89F..$07B903    ; $0FB89F-$0FB902 (100 bytes)  BG2 object list for $DB $00,$01: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList10:
+  incbin "!baserom":$07B903..$07BAB1    ; $0FB903-$0FBAB0 (430 bytes)  BG2 object list for $DB $10,$11,$2F: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjListUnref_B9FB:
+  incbin "!baserom":$07BAB1..$07BC5B    ; $0FBAB1-$0FBC5A (426 bytes)  BG2 object list that parses to its end object, byte-identical to the used list at $0F:C551; no entry of the 72-word offset table points here
+SMBLL_BGObjList12:
+  incbin "!baserom":$07BC5B..$07BD83    ; $0FBC5B-$0FBD82 (296 bytes)  BG2 object list for $DB $12,$30: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList13:
+  incbin "!baserom":$07BD83..$07BDBF    ; $0FBD83-$0FBDBE (60 bytes)  BG2 object list for $DB $13: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList3E:
+  incbin "!baserom":$07BDBF..$07BE4F    ; $0FBDBF-$0FBE4E (144 bytes)  BG2 object list for $DB $3E,$3F,$40,$42,$45,$46: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList14:
+  incbin "!baserom":$07BE4F..$07BE79    ; $0FBE4F-$0FBE78 (42 bytes)  BG2 object list for $DB $14,$2E: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList02:
+  incbin "!baserom":$07BE79..$07BEEB    ; $0FBE79-$0FBEEA (114 bytes)  BG2 object list for $DB $02: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList15:
+  incbin "!baserom":$07BEEB..$07BF25    ; $0FBEEB-$0FBF24 (58 bytes)  BG2 object list for $DB $15,$2D,$35: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList16:
+  incbin "!baserom":$07BF25..$07BF5F    ; $0FBF25-$0FBF5E (58 bytes)  BG2 object list for $DB $16: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList18:
+  incbin "!baserom":$07BF5F..$07BF85    ; $0FBF5F-$0FBF84 (38 bytes)  BG2 object list for $DB $18: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList03:
+  incbin "!baserom":$07BF85..$07BFF7    ; $0FBF85-$0FBFF6 (114 bytes)  BG2 object list for $DB $03: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList19:
+  incbin "!baserom":$07BFF7..$07C067    ; $0FBFF7-$0FC066 (112 bytes)  BG2 object list for $DB $19: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList3A:
+  incbin "!baserom":$07C067..$07C157    ; $0FC067-$0FC156 (240 bytes)  BG2 object list for $DB $3A: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList1A:
+  incbin "!baserom":$07C157..$07C17D    ; $0FC157-$0FC17C (38 bytes)  BG2 object list for $DB $1A: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList04:
+  incbin "!baserom":$07C17D..$07C1FF    ; $0FC17D-$0FC1FE (130 bytes)  BG2 object list for $DB $04: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList1B:
+  incbin "!baserom":$07C1FF..$07C23D    ; $0FC1FF-$0FC23C (62 bytes)  BG2 object list for $DB $1B: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjListUnref_C187:
+  incbin "!baserom":$07C23D..$07C2CD    ; $0FC23D-$0FC2CC (144 bytes)  BG2 object list that parses to its end object, byte-identical to the used list at $0F:BDBF; no entry of the 72-word offset table points here
+SMBLL_BGObjList1C:
+  incbin "!baserom":$07C2CD..$07C309    ; $0FC2CD-$0FC308 (60 bytes)  BG2 object list for $DB $1C,$2C: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList05:
+  incbin "!baserom":$07C309..$07C379    ; $0FC309-$0FC378 (112 bytes)  BG2 object list for $DB $05: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList1D:
+  incbin "!baserom":$07C379..$07C551    ; $0FC379-$0FC550 (472 bytes)  BG2 object list for $DB $1D: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList1E:
+  incbin "!baserom":$07C551..$07C6FB    ; $0FC551-$0FC6FA (426 bytes)  BG2 object list for $DB $1E: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList1F:
+  incbin "!baserom":$07C6FB..$07C891    ; $0FC6FB-$0FC890 (406 bytes)  BG2 object list for $DB $1F,$31: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList06:
+  incbin "!baserom":$07C891..$07C913    ; $0FC891-$0FC912 (130 bytes)  BG2 object list for $DB $06,$0A,$0B,$0C: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList20:
+  incbin "!baserom":$07C913..$07C941    ; $0FC913-$0FC940 (46 bytes)  BG2 object list for $DB $20,$32: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList23:
+  incbin "!baserom":$07C941..$07C965    ; $0FC941-$0FC964 (36 bytes)  BG2 object list for $DB $23,$33: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList34:
+  incbin "!baserom":$07C965..$07C9D7    ; $0FC965-$0FC9D6 (114 bytes)  BG2 object list for $DB $34: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList07:
+  incbin "!baserom":$07C9D7..$07CA8D    ; $0FC9D7-$0FCA8C (182 bytes)  BG2 object list for $DB $07,$0D: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList44:
+  incbin "!baserom":$07CA8D..$07CAF7    ; $0FCA8D-$0FCAF6 (106 bytes)  BG2 object list for $DB $44: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList43:
+  incbin "!baserom":$07CAF7..$07CB87    ; $0FCAF7-$0FCB86 (144 bytes)  BG2 object list for $DB $43: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList08:
+  incbin "!baserom":$07CB87..$07CB9B    ; $0FCB87-$0FCB9A (20 bytes)  BG2 object list for $DB $08: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjListUnref_CAE5:
+  incbin "!baserom":$07CB9B..$07CC2B    ; $0FCB9B-$0FCC2A (144 bytes)  BG2 object list that parses to its end object, byte-identical to the used list at $0F:BDBF; no entry of the 72-word offset table points here
+SMBLL_BGObjEmptyListsUnref_CB75:
+  incbin "!baserom":$07CC2B..$07CC4B    ; $0FCC2B-$0FCC4A (32 bytes)  16 empty BG2 object lists (only the end object $E3F0, like the used empty list for $DB $25); no entry of the 72-word offset table points into them
+SMBLL_BGObjList39:
+  incbin "!baserom":$07CC4B..$07CC65    ; $0FCC4B-$0FCC64 (26 bytes)  BG2 object list for $DB $39: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList3D:
+  incbin "!baserom":$07CC65..$07CC7F    ; $0FCC65-$0FCC7E (26 bytes)  BG2 object list for $DB $3D: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList3B:
+  incbin "!baserom":$07CC7F..$07CC95    ; $0FCC7F-$0FCC94 (22 bytes)  BG2 object list for $DB $3B: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList17:
+  incbin "!baserom":$07CC95..$07CCA1    ; $0FCC95-$0FCCA0 (12 bytes)  BG2 object list for $DB $17,$26: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList29:
+  incbin "!baserom":$07CCA1..$07CCAF    ; $0FCCA1-$0FCCAE (14 bytes)  BG2 object list for $DB $29: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList21:
+  incbin "!baserom":$07CCAF..$07CCBF    ; $0FCCAF-$0FCCBE (16 bytes)  BG2 object list for $DB $21,$2A: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList36:
+  incbin "!baserom":$07CCBF..$07CCCD    ; $0FCCBF-$0FCCCC (14 bytes)  BG2 object list for $DB $36: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList09:
+  incbin "!baserom":$07CCCD..$07CCDB    ; $0FCCCD-$0FCCDA (14 bytes)  BG2 object list for $DB $09: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList47:
+  incbin "!baserom":$07CCDB..$07CD01    ; $0FCCDB-$0FCD00 (38 bytes)  BG2 object list for $DB $47: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList24:
+  incbin "!baserom":$07CD01..$07CD1F    ; $0FCD01-$0FCD1E (30 bytes)  BG2 object list for $DB $24: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList41:
+  incbin "!baserom":$07CD1F..$07CD31    ; $0FCD1F-$0FCD30 (18 bytes)  BG2 object list for $DB $41: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+SMBLL_BGObjList25:
+  incbin "!baserom":$07CD31..$07CD33    ; $0FCD31-$0FCD32 (2 bytes)  BG2 object list for $DB $25,$27,$28: 2-byte objects parsed to the end object (type $3F, row $E), read at $0F:8088
+DATA_0FCD33:
+  incbin "!baserom":$07CD33..$07D000    ; $0FCD33-$0FCFFF (717 bytes)  $FF fill after the last BG2 object list (bank free space up to the code at $0F:D000)
 
 SMBLL_MergeJoypadButtons:
   PHB                                   ; $0FD000  game core: A/X ($0FF8/$0FFA bits 7-6) into $0FF4/$0FF6; button type $70:0006 remaps B/Y
@@ -3356,9 +4728,9 @@ CODE_0FE64D:
   LDA.b #$F8                            ; $0FE64D
   STA.w $0E4A,x                         ; $0FE64F
   RTS                                   ; $0FE652
-DATA_0FE653:
+SMBLL_TitleScreenList:
 ; data, 576 bytes (extent guessed); from read at $0FE8A3
-  incbin "!baserom":$07E653..$07E893    ; $0FE653-$0FE892 (576 bytes)
+  incbin "!baserom":$07E653..$07E893    ; $0FE653-$0FE892 (576 bytes)  VRAM update list copied word by word to $1702 by SMBLL_CopyTitleScreenList ($0F:E8A3) until the word $FFFF, which is the last word before that routine
 
 SMBLL_CopyTitleScreenList:
   PHB                                   ; $0FE893  copies $0F:E653 list to VRAM buffer $1702, $0EC8 = 1, clears warp flag $0F2B
@@ -3370,7 +4742,7 @@ SMBLL_CopyTitleScreenList:
   LDX.w $1700                           ; $0FE89D
   LDY.w #$0000                          ; $0FE8A0
 CODE_0FE8A3:
-  LDA.w DATA_0FE653,y                   ; $0FE8A3
+  LDA.w SMBLL_TitleScreenList,y         ; $0FE8A3
   STA.w $1702,x                         ; $0FE8A6
   INC                                   ; $0FE8A9
   BEQ CODE_0FE8B2                       ; $0FE8AA
@@ -4332,12 +5704,12 @@ PTRS_0FF13E:
 PTRS_0FF170:
 ; ptrtable, 50 bytes (exact); from DMA at $0FF24F, read at $0FF210
   incbin "!baserom":$07F170..$07F1A2    ; $0FF170-$0FF1A1 (50 bytes)
-DATA_0FF1A2:
+SMBLL_GfxDMA_VRAMDest:
 ; data, 50 bytes (extent guessed); from read at $0FF216
-  incbin "!baserom":$07F1A2..$07F1D4    ; $0FF1A2-$0FF1D3 (50 bytes)
-DATA_0FF1D4:
+  incbin "!baserom":$07F1A2..$07F1D4    ; $0FF1A2-$0FF1D3 (50 bytes)  25 words, VRAM address; read at $0F:F216 with the same index as the 25-entry source tables $0F:F13E/$0F:F170
+SMBLL_GfxDMA_Length:
 ; data, 50 bytes (extent guessed); from read at $0FF21C
-  incbin "!baserom":$07F1D4..$07F206    ; $0FF1D4-$0FF205 (50 bytes)
+  incbin "!baserom":$07F1D4..$07F206    ; $0FF1D4-$0FF205 (50 bytes)  25 words, DMA length; read at $0F:F21C with the same index as $0F:F13E/$0F:F170
 
 SMBLL_DMAGraphicsEntry:
   ASL                                   ; $0FF206  source/size/VRAM from $E7B3/$E7E5/$E817/$E849[A]
@@ -4347,9 +5719,9 @@ SMBLL_DMAGraphicsEntry:
   REP.b #$20                            ; $0FF20E
   LDA.w PTRS_0FF170,x                   ; $0FF210
   STA.w $0285                           ; $0FF213
-  LDA.w DATA_0FF1A2,x                   ; $0FF216
+  LDA.w SMBLL_GfxDMA_VRAMDest,x         ; $0FF216
   STA.w $028A                           ; $0FF219
-  LDA.w DATA_0FF1D4,x                   ; $0FF21C
+  LDA.w SMBLL_GfxDMA_Length,x           ; $0FF21C
   STA.w $0288                           ; $0FF21F
   SEP.b #$20                            ; $0FF222
   JSR SMBLL_DMAToVRAM_0285              ; $0FF224
@@ -4530,15 +5902,56 @@ CODE_0FF373:
 CODE_0FF395:
   PLB                                   ; $0FF395
   RTL                                   ; $0FF396
-DATA_0FF397:
+SMBLL_VRAMStringPtrLo:
 ; data, 34 bytes (extent guessed); from read at $0D81AE
-  incbin "!baserom":$07F397..$07F3B9    ; $0FF397-$0FF3B8 (34 bytes)
-DATA_0FF3B9:
+  incbin "!baserom":$07F397..$07F3B9    ; $0FF397-$0FF3B8 (34 bytes)  34 low bytes by $0773, read at $0D:81AE/$0D:81E2(USA); $0773 values $0C/$10/$13 are remapped to $1F-$21 when $0753 is set, so 34 entries
+SMBLL_VRAMStringPtrHi:
 ; data, 905 bytes (extent guessed); from read at $0D81B4
-  incbin "!baserom":$07F3B9..$07F742    ; $0FF3B9-$0FF741 (905 bytes)
+  incbin "!baserom":$07F3B9..$07F3DB    ; $0FF3B9-$0FF3DA (34 bytes)  34 high bytes by $0773, read at $0D:81B4/$0D:81E8(USA)
+SMBLL_VRAMString_F3D5:
+  incbin "!baserom":$07F3DB..$07F3DC    ; $0FF3DB-$0FF3DB (1 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F3D6:
+  incbin "!baserom":$07F3DC..$07F3DD    ; $0FF3DC-$0FF3DC (1 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F3D7:
+  incbin "!baserom":$07F3DD..$07F402    ; $0FF3DD-$0FF401 (37 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F3FC:
+  incbin "!baserom":$07F402..$07F427    ; $0FF402-$0FF426 (37 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F421:
+  incbin "!baserom":$07F427..$07F448    ; $0FF427-$0FF447 (33 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F442:
+  incbin "!baserom":$07F448..$07F471    ; $0FF448-$0FF470 (41 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F46B:
+  incbin "!baserom":$07F471..$07F496    ; $0FF471-$0FF495 (37 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F490:
+  incbin "!baserom":$07F496..$07F4BB    ; $0FF496-$0FF4BA (37 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F4B5:
+  incbin "!baserom":$07F4BB..$07F4DA    ; $0FF4BB-$0FF4D9 (31 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F4D4:
+  incbin "!baserom":$07F4DA..$07F505    ; $0FF4DA-$0FF504 (43 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F4FF:
+  incbin "!baserom":$07F505..$07F532    ; $0FF505-$0FF531 (45 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F52C:
+  incbin "!baserom":$07F532..$07F557    ; $0FF532-$0FF556 (37 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F551:
+  incbin "!baserom":$07F557..$07F586    ; $0FF557-$0FF585 (47 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F580:
+  incbin "!baserom":$07F586..$07F593    ; $0FF586-$0FF592 (13 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F58D:
+  incbin "!baserom":$07F593..$07F612    ; $0FF593-$0FF611 (127 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F60C:
+  incbin "!baserom":$07F612..$07F6A5    ; $0FF612-$0FF6A4 (147 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F69F:
+  incbin "!baserom":$07F6A5..$07F6A6    ; $0FF6A5-$0FF6A5 (1 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F6A0:
+  incbin "!baserom":$07F6A6..$07F6CB    ; $0FF6A6-$0FF6CA (37 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F6C5:
+  incbin "!baserom":$07F6CB..$07F6F0    ; $0FF6CB-$0FF6EF (37 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
+SMBLL_VRAMString_F6EA:
+  incbin "!baserom":$07F6F0..$07F742    ; $0FF6F0-$0FF741 (82 bytes)  VRAM string list (VRAM address, flags/length, tiles; $FF ends) selected by $0773 through $0F:F397/$0F:F3B9 and written by SMBLL_UpdateScreen; the referenced lists are back to back
 DATA_0FF742:
 ; data, 17 bytes (extent guessed); from read at $0FF77E
-  incbin "!baserom":$07F742..$07F753    ; $0FF742-$0FF752 (17 bytes)
+  incbin "!baserom":$07F742..$07F743    ; $0FF742-$0FF742 (1 bytes)
+  incbin "!baserom":$07F743..$07F753    ; $0FF743-$0FF752 (16 bytes)
 DATA_0FF753:
 ; data, 19 bytes (extent guessed); from read at $0FF776
   incbin "!baserom":$07F753..$07F766    ; $0FF753-$0FF765 (19 bytes)

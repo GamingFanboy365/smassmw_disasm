@@ -320,7 +320,7 @@ CODE_33824A:
   STZ.b $00                             ; $33824F
   LDY.w $0681                           ; $338251
 CODE_338254:
-  LDA.l DATA_33B98F,x                   ; $338254
+  LDA.l SMW_FadePalettes190B,x          ; $338254
   STA.w $0684,y                         ; $338258
   INY                                   ; $33825B
   INX                                   ; $33825C
@@ -342,16 +342,16 @@ CODE_338254:
   RTL                                   ; $33827F
 DATA_338280:
 ; data, 80 bytes (extent guessed); from read at $3383FA
-  incbin "!baserom":$198280..$1982D0    ; $338280-$3382CF (80 bytes)
+  incbin "!baserom":$198280..$1982D0    ; $338280-$3382CF (80 bytes)  same bytes as USA $33:8280; USA evidence: read at $33:83FA with X = $02, parallel to $33:82F8/$8348
 DATA_3382D0:
 ; data, 40 bytes (extent guessed); from read at $33841B
   incbin "!baserom":$1982D0..$1982F8    ; $3382D0-$3382F7 (40 bytes)
 DATA_3382F8:
 ; data, 80 bytes (extent guessed); from read at $3383E3
-  incbin "!baserom":$1982F8..$198348    ; $3382F8-$338347 (80 bytes)
+  incbin "!baserom":$1982F8..$198348    ; $3382F8-$338347 (80 bytes)  same bytes as USA $33:82F8; USA evidence: read at $33:83E3 with X = $02
 DATA_338348:
 ; data, 80 bytes (extent guessed); from read at $3383EC
-  incbin "!baserom":$198348..$198398    ; $338348-$338397 (80 bytes)
+  incbin "!baserom":$198348..$198398    ; $338348-$338397 (80 bytes)  same bytes as USA $33:8348; USA evidence: read at $33:83EC with X = $02
 
 SMW_Boo_Draw_Long:
   PHB                                   ; $338398
@@ -3217,13 +3217,13 @@ CODE_33991A:
   AND.w #$00FF                          ; $339944
   ASL                                   ; $339947
   TAX                                   ; $339948
-  LDA.l DATA_37F7DB,x                   ; $339949
+  LDA.l SMW_SineTable,x                 ; $339949
   STA.b $04                             ; $33994D
   LDA.b $02                             ; $33994F
   AND.w #$00FF                          ; $339951
   ASL                                   ; $339954
   TAX                                   ; $339955
-  LDA.l DATA_37F7DB,x                   ; $339956
+  LDA.l SMW_SineTable,x                 ; $339956
   STA.b $06                             ; $33995A
   SEP.b #$30                            ; $33995C
   LDA.b $04                             ; $33995E
@@ -5183,16 +5183,16 @@ CODE_33A92A:
   RTS                                   ; $33A92D
 DATA_33A92E:
 ; data, 80 bytes (extent guessed); from read at $33AADA
-  incbin "!baserom":$19A92E..$19A97E    ; $33A92E-$33A97D (80 bytes)
+  incbin "!baserom":$19A92E..$19A97E    ; $33A92E-$33A97D (80 bytes)  same bytes as USA $33:A92E; USA evidence: read at $33:AADA; one of four parallel 80-byte tables read with the same X at $33:AADA-$AAEF
 DATA_33A97E:
 ; data, 80 bytes (extent guessed); from read at $33AAE3
-  incbin "!baserom":$19A97E..$19A9CE    ; $33A97E-$33A9CD (80 bytes)
+  incbin "!baserom":$19A97E..$19A9CE    ; $33A97E-$33A9CD (80 bytes)  same bytes as USA $33:A97E; USA evidence: read at $33:AAE3; one of four parallel 80-byte tables read with the same X at $33:AADA-$AAEF
 DATA_33A9CE:
 ; data, 80 bytes (extent guessed); from read at $33AAE9
-  incbin "!baserom":$19A9CE..$19AA1E    ; $33A9CE-$33AA1D (80 bytes)
+  incbin "!baserom":$19A9CE..$19AA1E    ; $33A9CE-$33AA1D (80 bytes)  same bytes as USA $33:A9CE; USA evidence: read at $33:AAE9; one of four parallel 80-byte tables read with the same X at $33:AADA-$AAEF
 DATA_33AA1E:
 ; data, 80 bytes (extent guessed); from read at $33AAEF
-  incbin "!baserom":$19AA1E..$19AA6E    ; $33AA1E-$33AA6D (80 bytes)
+  incbin "!baserom":$19AA1E..$19AA6E    ; $33AA1E-$33AA6D (80 bytes)  same bytes as USA $33:AA1E; USA evidence: read at $33:AAEF; one of four parallel 80-byte tables read with the same X at $33:AADA-$AAEF
 
 SMW_SprA0_DrawExtraTiles:
   LDA.b $E4,x                           ; $33AA6E  screen position X+4, Y+$20-$02
@@ -6637,22 +6637,22 @@ CODE_33B577:
   RTS                                   ; $33B578
 DATA_33B579:
 ; data, 60 bytes (extent guessed); from read at $33B6B7
-  incbin "!baserom":$19B579..$19B5B5    ; $33B579-$33B5B4 (60 bytes)
+  incbin "!baserom":$19B579..$19B5B5    ; $33B579-$33B5B4 (60 bytes)  same bytes as USA $33:B57A; USA evidence: read at $33:B6B8/$33:B6FE; four parallel 60-byte tables read with the same X ($33:B6B8-$B730); $B66A/$B66E: X = 0-3 ($187A adds 2) at $33:B696/$B69F
 DATA_33B5B5:
 ; data, 60 bytes (extent guessed); from read at $33B6CC
-  incbin "!baserom":$19B5B5..$19B5F1    ; $33B5B5-$33B5F0 (60 bytes)
+  incbin "!baserom":$19B5B5..$19B5F1    ; $33B5B5-$33B5F0 (60 bytes)  same bytes as USA $33:B5B6; USA evidence: read at $33:B6CD/$33:B713; four parallel 60-byte tables read with the same X ($33:B6B8-$B730); $B66A/$B66E: X = 0-3 ($187A adds 2) at $33:B696/$B69F
 DATA_33B5F1:
 ; data, 60 bytes (extent guessed); from read at $33B6D4
-  incbin "!baserom":$19B5F1..$19B62D    ; $33B5F1-$33B62C (60 bytes)
+  incbin "!baserom":$19B5F1..$19B62D    ; $33B5F1-$33B62C (60 bytes)  same bytes as USA $33:B5F2; USA evidence: read at $33:B6D5/$33:B71B; four parallel 60-byte tables read with the same X ($33:B6B8-$B730); $B66A/$B66E: X = 0-3 ($187A adds 2) at $33:B696/$B69F
 DATA_33B62D:
 ; data, 60 bytes (extent guessed); from read at $33B6E9
-  incbin "!baserom":$19B62D..$19B669    ; $33B62D-$33B668 (60 bytes)
+  incbin "!baserom":$19B62D..$19B669    ; $33B62D-$33B668 (60 bytes)  same bytes as USA $33:B62E; USA evidence: read at $33:B6EA/$33:B730; four parallel 60-byte tables read with the same X ($33:B6B8-$B730); $B66A/$B66E: X = 0-3 ($187A adds 2) at $33:B696/$B69F
 DATA_33B669:
 ; data, 4 bytes (extent guessed); from read at $33B69E
-  incbin "!baserom":$19B669..$19B66D    ; $33B669-$33B66C (4 bytes)
+  incbin "!baserom":$19B669..$19B66D    ; $33B669-$33B66C (4 bytes)  same bytes as USA $33:B66A; USA evidence: read at $33:B69F; four parallel 60-byte tables read with the same X ($33:B6B8-$B730); $B66A/$B66E: X = 0-3 ($187A adds 2) at $33:B696/$B69F
 DATA_33B66D:
 ; data, 4 bytes (extent guessed); from read at $33B695
-  incbin "!baserom":$19B66D..$19B671    ; $33B66D-$33B670 (4 bytes)
+  incbin "!baserom":$19B66D..$19B671    ; $33B66D-$33B670 (4 bytes)  same bytes as USA $33:B66E; USA evidence: read at $33:B696; four parallel 60-byte tables read with the same X ($33:B6B8-$B730); $B66A/$B66E: X = 0-3 ($187A adds 2) at $33:B696/$B69F
 
 SMW_GetMarioClipping:
   PHX                                   ; $33B671  box -> $00/$08 X, $01/$09 Y, $02 width, $03 height (by size/Yoshi)
@@ -7029,12 +7029,15 @@ SMW_SprGetOffscreenAny_B33:
   LDA.w $15A0,x                         ; $33B908  A = $15A0,x | $186C,x
   ORA.w $186C,x                         ; $33B90B
   RTS                                   ; $33B90E
-DATA_33B90F:
+SMW_MagikoopaFadePalettes:
 ; data, 128 bytes (extent guessed); from read at $31C03D
-  incbin "!baserom":$19B90F..$19B98F    ; $33B90F-$33B98E (128 bytes)
-DATA_33B98F:
+  incbin "!baserom":$19B90F..$19B98F    ; $33B90F-$33B98E (128 bytes)  same bytes as USA $33:B910; USA evidence: 8 rows of 16 bytes, read at $31:C036 with X = ($1570-1)*16, $1570 = 1-8 (stops at 9, $31:C014)
+SMW_FadePalettes190B:
 ; data, 1649 bytes (extent guessed); from read at $338254
-  incbin "!baserom":$19B98F..$19C000    ; $33B98F-$33BFFF (1649 bytes)
+  incbin "!baserom":$19B98F..$19BA0F    ; $33B98F-$33BA0E (128 bytes)  same bytes as USA $33:B990; USA evidence: 8 rows of 16 bytes, read at $33:8254 with X = $190B*16; $190B stays 0-7 ($33:80EE, $32:F8E2)
+  incbin "!baserom":$19BA0F..$19BA10    ; $33BA0F-$33BA0F (1 bytes)
+DATA_33BA10:
+  incbin "!baserom":$19BA10..$19C000    ; $33BA10-$33BFFF (1520 bytes)  same bytes as USA $33:BA10; USA evidence: $FF fill to the end of the palette block (code resumes at $33:C000)
 
 SMW_SprChangeTileAtOffset:
   STA.b $9C                             ; $33C000  A = $9C at sprite X-8, Y+8 -> SMW_ChangeMap16Tile
@@ -7840,7 +7843,9 @@ CODE_33C618:
   SEP.b #$10                            ; $33C622
   PLX                                   ; $33C624
   RTS                                   ; $33C625
-  incbin "!baserom":$19C626..$19C796    ; $33C626-$33C795 (368 bytes)
+DATA_33C626:
+  incbin "!baserom":$19C626..$19C776    ; $33C626-$33C775 (336 bytes)  same bytes as USA $33:C626; USA evidence: read at (none); one of four parallel 84-byte tables read with the same index at $33:CA13-$CA2A and $33:CAE2-$CAF8
+  incbin "!baserom":$19C776..$19C796    ; $33C776-$33C795 (32 bytes)
 CODE_33C796:
   LDA.w $1564,x                         ; $33C796
   BEQ CODE_33C7A7                       ; $33C799
@@ -8677,40 +8682,40 @@ CODE_33CEF1:
   RTS                                   ; $33CEF1
 DATA_33CEF2:
 ; data, 138 bytes (extent guessed); from read at $33D4AC
-  incbin "!baserom":$19CEF2..$19CF7C    ; $33CEF2-$33CF7B (138 bytes)
+  incbin "!baserom":$19CEF2..$19CF7C    ; $33CEF2-$33CF7B (138 bytes)  same bytes as USA $33:CEF2; USA evidence: read at $33:D4AC; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33CF7C:
 ; data, 138 bytes (extent guessed); from read at $33D4F1
-  incbin "!baserom":$19CF7C..$19D006    ; $33CF7C-$33D005 (138 bytes)
+  incbin "!baserom":$19CF7C..$19D006    ; $33CF7C-$33D005 (138 bytes)  same bytes as USA $33:CF7C; USA evidence: read at $33:D4F1; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D006:
 ; data, 138 bytes (extent guessed); from read at $33D4B5
-  incbin "!baserom":$19D006..$19D090    ; $33D006-$33D08F (138 bytes)
+  incbin "!baserom":$19D006..$19D090    ; $33D006-$33D08F (138 bytes)  same bytes as USA $33:D006; USA evidence: read at $33:D4B5; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D090:
 ; data, 138 bytes (extent guessed); from read at $33D4FA
-  incbin "!baserom":$19D090..$19D11A    ; $33D090-$33D119 (138 bytes)
+  incbin "!baserom":$19D090..$19D11A    ; $33D090-$33D119 (138 bytes)  same bytes as USA $33:D090; USA evidence: read at $33:D4FA; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D11A:
 ; data, 138 bytes (extent guessed); from read at $33D4BB
-  incbin "!baserom":$19D11A..$19D1A4    ; $33D11A-$33D1A3 (138 bytes)
+  incbin "!baserom":$19D11A..$19D1A4    ; $33D11A-$33D1A3 (138 bytes)  same bytes as USA $33:D11A; USA evidence: read at $33:D4BB; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D1A4:
 ; data, 138 bytes (extent guessed); from read at $33D500
-  incbin "!baserom":$19D1A4..$19D22E    ; $33D1A4-$33D22D (138 bytes)
+  incbin "!baserom":$19D1A4..$19D22E    ; $33D1A4-$33D22D (138 bytes)  same bytes as USA $33:D1A4; USA evidence: read at $33:D500; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D22E:
 ; data, 138 bytes (extent guessed); from read at $33D4C1
-  incbin "!baserom":$19D22E..$19D2B8    ; $33D22E-$33D2B7 (138 bytes)
+  incbin "!baserom":$19D22E..$19D2B8    ; $33D22E-$33D2B7 (138 bytes)  same bytes as USA $33:D22E; USA evidence: read at $33:D4C1; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D2B8:
 ; data, 138 bytes (extent guessed); from read at $33D506
-  incbin "!baserom":$19D2B8..$19D342    ; $33D2B8-$33D341 (138 bytes)
+  incbin "!baserom":$19D2B8..$19D342    ; $33D2B8-$33D341 (138 bytes)  same bytes as USA $33:D2B8; USA evidence: read at $33:D506; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D342:
 ; data, 138 bytes (extent guessed); from read at $33D4CE
-  incbin "!baserom":$19D342..$19D3CC    ; $33D342-$33D3CB (138 bytes)
+  incbin "!baserom":$19D342..$19D3CC    ; $33D342-$33D3CB (138 bytes)  same bytes as USA $33:D342; USA evidence: read at $33:D4CE; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D3CC:
 ; data, 138 bytes (extent guessed); from read at $33D513
-  incbin "!baserom":$19D3CC..$19D456    ; $33D3CC-$33D455 (138 bytes)
+  incbin "!baserom":$19D3CC..$19D456    ; $33D3CC-$33D455 (138 bytes)  same bytes as USA $33:D3CC; USA evidence: read at $33:D513; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D456:
 ; data, 23 bytes (extent guessed); from read at $33D49F
-  incbin "!baserom":$19D456..$19D46D    ; $33D456-$33D46C (23 bytes)
+  incbin "!baserom":$19D456..$19D46D    ; $33D456-$33D46C (23 bytes)  same bytes as USA $33:D456; USA evidence: read at $33:D49F; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 DATA_33D46D:
 ; data, 23 bytes (extent guessed); from read at $33D4E4
-  incbin "!baserom":$19D46D..$19D484    ; $33D46D-$33D483 (23 bytes)
+  incbin "!baserom":$19D46D..$19D484    ; $33D46D-$33D483 (23 bytes)  same bytes as USA $33:D46D; USA evidence: read at $33:D4E4; ten parallel 138-byte tables (offsets + $1602*6) and two 23-byte tables indexed by $1602, all read by the sprite draw routine at $33:D484
 
 SMW_Spr29Mode5_Draw:
   JSR SMW_SprGetDrawInfo_B33            ; $33D484
@@ -8960,10 +8965,11 @@ CODE_33D798:
   STA.l $7F837B                         ; $33D7E5
   SEP.b #$30                            ; $33D7E9
   RTS                                   ; $33D7EB
-  incbin "!baserom":$19D7EC..$19D8EC    ; $33D7EC-$33D8EB (256 bytes)
-DATA_33D8EC:
+SMW_Mode7BlockMap:
+  incbin "!baserom":$19D7EC..$19D8EC    ; $33D7EC-$33D8EB (256 bytes)  same bytes as USA $33:D7EC; USA evidence: 16x16 block numbers: [$05] = $33:D7EC set at $33:D978-$D982, SMW_UploadMode7BlockMap ($33:D991) reads Y = 0-$FF
+SMW_Mode7BlockTiles:
 ; data, 2 bytes (extent guessed); from read at $33D9B6
-  incbin "!baserom":$19D8EC..$19D8EE    ; $33D8EC-$33D8ED (2 bytes)
+  incbin "!baserom":$19D8EC..$19D8EE    ; $33D8EC-$33D8ED (2 bytes)  same bytes as USA $33:D8EC; USA evidence: 27 blocks x 4 tile numbers: X = block*4 | row at $33:D9B6/$D9BD; block numbers in SMW_Mode7BlockMap run 0-$1A
 DATA_33D8EE:
 ; data, 106 bytes (extent guessed); from read at $33D9BD
   incbin "!baserom":$19D8EE..$19D958    ; $33D8EE-$33D957 (106 bytes)
@@ -9022,7 +9028,7 @@ CODE_33D9AC:
   ASL                                   ; $33D9B2
   ORA.b $03                             ; $33D9B3
   TAX                                   ; $33D9B5
-  LDA.l DATA_33D8EC,x                   ; $33D9B6
+  LDA.l SMW_Mode7BlockTiles,x           ; $33D9B6
   STA.w $2118                           ; $33D9BA
   LDA.l DATA_33D8EE,x                   ; $33D9BD
   STA.w $2118                           ; $33D9C1

@@ -13,7 +13,15 @@ org $2C8000
 ;===========================================================================
 ; Module 5 (Super Mario World) - bank $2C
 ;===========================================================================
-  incbin "!baserom":$160000..$162100    ; $2C8000-$2CA0FF (8448 bytes)
+SMW_Map16Shared:
+  incbin "!baserom":$160000..$160A70    ; $2C8000-$2C8A6F (2672 bytes)  334 shared tiles at $8000+8n (count = set bits of the $35:81BB bitmap)
+SMW_Map16Tileset0Extra:
+  incbin "!baserom":$160A70..$160AB0    ; $2C8A70-$2C8AAF (64 bytes)  8 tiles for tilesets 0 and 7: $35:8295 points tiles $1C4-$1C7 and $1EC-$1EF at $8A70+8n
+  incbin "!baserom":$160AB0..$160B70    ; $2C8AB0-$2C8B6F (192 bytes)
+SMW_Map16TilesetA:
+  incbin "!baserom":$160B70..$161100    ; $2C8B70-$2C90FF (1424 bytes)  178 tiles for tilesets 0, 7, $0C (base $8B70 in SMW_Map16TilesetBase)
+SMW_Map16Background:
+  incbin "!baserom":$161100..$162100    ; $2C9100-$2CA0FF (4096 bytes)  512 background tiles: SMW_DecodeBGTilemapRLE sets $0FBE = $9100+8n at $35:819D (also $34:DC3A for the overworld uses $D000)
 
 SMW_RunExtendedObjectL:
   SEP.b #$30                            ; $2CA100  SEP/JSR/RTL wrapper
@@ -3442,7 +3450,9 @@ SMW_Obj_30_NextRow:
 SMW_Obj_31:
   LDX.b #$0E                            ; $2CBB63
   JMP SMW_ObjFillRectangle              ; $2CBB65
-  incbin "!baserom":$163B68..$164190    ; $2CBB68-$2CC18F (1576 bytes)
+  incbin "!baserom":$163B68..$163C00    ; $2CBB68-$2CBBFF (152 bytes)
+SMW_Map16TilesetB:
+  incbin "!baserom":$163C00..$164190    ; $2CBC00-$2CC18F (1424 bytes)  178 tiles for tileset 1 (base $BC00)
 SMW_RunObjTS1:
   SEP.b #$30                            ; $2CC190  table $2CC19A
   LDX.b $5A                             ; $2CC192
@@ -3970,7 +3980,9 @@ SMW_ObjTS1_34_NextRow:
   LDA.b #$34                            ; $2CC61B
   STA.b [$6B],y                         ; $2CC61D
   RTS                                   ; $2CC61F
-  incbin "!baserom":$164620..$164D90    ; $2CC620-$2CCD8F (1904 bytes)
+  incbin "!baserom":$164620..$164800    ; $2CC620-$2CC7FF (480 bytes)
+SMW_Map16TilesetC:
+  incbin "!baserom":$164800..$164D90    ; $2CC800-$2CCD8F (1424 bytes)  178 tiles for tilesets 2, 6, 8 (base $C800)
 SMW_RunObjTS2:
   SEP.b #$30                            ; $2CCD90  table $2CCD9A
   LDX.b $5A                             ; $2CCD92
@@ -4669,7 +4681,9 @@ CODE_2CD267:
   CPX.b #$02                            ; $2CD27D
   BNE CODE_2CD25D                       ; $2CD27F
   RTS                                   ; $2CD281
-  incbin "!baserom":$165282..$165990    ; $2CD282-$2CD98F (1806 bytes)
+  incbin "!baserom":$165282..$165400    ; $2CD282-$2CD3FF (382 bytes)
+SMW_Map16TilesetD:
+  incbin "!baserom":$165400..$165990    ; $2CD400-$2CD98F (1424 bytes)  178 tiles for tilesets 3, 9, $0A, $0B, $0E (base $D400)
 SMW_RunObjTS3:
   SEP.b #$30                            ; $2CD990  table $2CD99A
   LDX.b $5A                             ; $2CD992
@@ -5709,7 +5723,9 @@ CODE_2CE182:
   JMP SMW_ObjTS3_36_RowLoop             ; $2CE182
 CODE_2CE185:
   RTS                                   ; $2CE185
-  incbin "!baserom":$166186..$166890    ; $2CE186-$2CE88F (1802 bytes)
+  incbin "!baserom":$166186..$166300    ; $2CE186-$2CE2FF (378 bytes)
+SMW_Map16TilesetE:
+  incbin "!baserom":$166300..$166890    ; $2CE300-$2CE88F (1424 bytes)  178 tiles for tilesets 4, 5, $0D (base $E300)
 SMW_RunObjTS4:
   SEP.b #$30                            ; $2CE890  table $2CE89A
   LDX.b $5A                             ; $2CE892
@@ -6603,4 +6619,33 @@ CODE_2CF07B:
   DEC.b $00                             ; $2CF085
   BPL CODE_2CF07B                       ; $2CF087
   RTS                                   ; $2CF089
-  incbin "!baserom":$16708A..$168000    ; $2CF08A-$2CFFFF (3958 bytes)
+  incbin "!baserom":$16708A..$167300    ; $2CF08A-$2CF2FF (630 bytes)
+SMW_StripeImage48:
+  incbin "!baserom":$167300..$16742D    ; $2CF300-$2CF42C (301 bytes)  stripe image, entry $48 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage49:
+  incbin "!baserom":$16742D..$167572    ; $2CF42D-$2CF571 (325 bytes)  stripe image, entry $49 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage4A:
+  incbin "!baserom":$167572..$16766B    ; $2CF572-$2CF66A (249 bytes)  stripe image, entry $4A of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage4B:
+  incbin "!baserom":$16766B..$167742    ; $2CF66B-$2CF741 (215 bytes)  stripe image, entry $4B of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage4C:
+  incbin "!baserom":$167742..$167837    ; $2CF742-$2CF836 (245 bytes)  stripe image, entry $4C of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage4D:
+  incbin "!baserom":$167837..$1678FA    ; $2CF837-$2CF8F9 (195 bytes)  stripe image, entry $4D of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage4E:
+  incbin "!baserom":$1678FA..$1679CD    ; $2CF8FA-$2CF9CC (211 bytes)  stripe image, entry $4E of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage4F:
+  incbin "!baserom":$1679CD..$167A98    ; $2CF9CD-$2CFA97 (203 bytes)  stripe image, entry $4F of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage50:
+  incbin "!baserom":$167A98..$167B73    ; $2CFA98-$2CFB72 (219 bytes)  stripe image, entry $50 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage51:
+  incbin "!baserom":$167B73..$167C58    ; $2CFB73-$2CFC57 (229 bytes)  stripe image, entry $51 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage52:
+  incbin "!baserom":$167C58..$167CD5    ; $2CFC58-$2CFCD4 (125 bytes)  stripe image, entry $52 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage53:
+  incbin "!baserom":$167CD5..$167D5C    ; $2CFCD5-$2CFD5B (135 bytes)  stripe image, entry $53 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage54:
+  incbin "!baserom":$167D5C..$167E49    ; $2CFD5C-$2CFE48 (237 bytes)  stripe image, entry $54 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_EndingStripeLists:
+  incbin "!baserom":$167E49..$167E8F    ; $2CFE49-$2CFE8E (70 bytes)  word lists ending in $FFFF ($FE49, $FE4B, $FE5F, $FE71, $FE73), copied at $2B:AE35; the remaining pointers ($FE8F-$FE9D) hit the $FF padding at the bank end (empty lists)
+  incbin "!baserom":$167E8F..$168000    ; $2CFE8F-$2CFFFF (369 bytes)

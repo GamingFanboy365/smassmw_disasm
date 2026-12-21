@@ -329,15 +329,15 @@ SMB1_MainLoop_EndFrame:
   JSL SMB1_PackOAMHighBits              ; $0382D9  PackOAMHighBits, clear NMI flag $0154, back to SMB1_MainLoop (also the debug-freeze skip)
   STZ.w $0154                           ; $0382DD
   JMP SMB1_MainLoop                     ; $0382E0
-DATA_0382E3:
+SMB1_VRAMStringPtrLo:
 ; data, 19 bytes (extent guessed); from read at $03832E
-  incbin "!baserom":$0182E3..$0182F6    ; $0382E3-$0382F5 (19 bytes)
-DATA_0382F6:
+  incbin "!baserom":$0182E3..$0182F6    ; $0382E3-$0382F5 (19 bytes)  19 low bytes by $0773 (0-$12), read at $03:832E/$03:8341(USA); split pointer table with $03:82F6
+SMB1_VRAMStringPtrHi:
 ; data, 19 bytes (extent guessed); from read at $038333
-  incbin "!baserom":$0182F6..$018309    ; $0382F6-$038308 (19 bytes)
-DATA_038309:
+  incbin "!baserom":$0182F6..$018309    ; $0382F6-$038308 (19 bytes)  19 high bytes by $0773, read at $03:8333/$03:8346(USA)
+SMB1_VRAMBufferClearOffsets:
 ; data, 4 bytes (extent guessed); from read at $038426
-  incbin "!baserom":$018309..$01830D    ; $038309-$03830C (4 bytes)
+  incbin "!baserom":$018309..$01830D    ; $038309-$03830C (4 bytes)  2 words ($0000, $0300: VRAM buffer $1700 or $1A00 to clear) read at $03:841E(USA) with Y = 0, or 2 when $0773 = 6
 
 SMB1_NMI:
   PHB                                   ; $03830D
@@ -356,9 +356,9 @@ CODE_03831A:
 CODE_038328:
   INC.w $0154                           ; $038328
   LDX.w $0773                           ; $03832B
-  LDA.w DATA_0382E3,x                   ; $03832E
+  LDA.w SMB1_VRAMStringPtrLo,x          ; $03832E
   STA.b $00                             ; $038331
-  LDA.w DATA_0382F6,x                   ; $038333
+  LDA.w SMB1_VRAMStringPtrHi,x          ; $038333
   STA.b $01                             ; $038336
   LDA.b #$03                            ; $038338
   STA.b $02                             ; $03833A
@@ -366,9 +366,9 @@ CODE_038328:
   LDX.w $0773                           ; $03833F
   CPX.b #$06                            ; $038342
   BNE CODE_038357                       ; $038344
-  LDA.w DATA_0382E3                     ; $038346
+  LDA.w SMB1_VRAMStringPtrLo            ; $038346
   STA.b $00                             ; $038349
-  LDA.w DATA_0382F6                     ; $03834B
+  LDA.w SMB1_VRAMStringPtrHi            ; $03834B
   STA.b $01                             ; $03834E
   LDA.b #$03                            ; $038350
   STA.b $02                             ; $038352
@@ -472,7 +472,7 @@ CODE_038418:
   INY                                   ; $038423
 CODE_038424:
   REP.b #$20                            ; $038424
-  LDA.w DATA_038309,y                   ; $038426
+  LDA.w SMB1_VRAMBufferClearOffsets,y   ; $038426
   REP.b #$10                            ; $038429
   TAX                                   ; $03842B
   STZ.w $1700,x                         ; $03842C
@@ -1768,7 +1768,7 @@ CODE_038E8B:
   LDX.w $1700                           ; $038E97
   LDY.w #$0000                          ; $038E9A
 CODE_038E9D:
-  LDA.w DATA_05D850,y                   ; $038E9D
+  LDA.w SMB1_TitleScreenList,y          ; $038E9D
   STA.w $1702,x                         ; $038EA0
   INC                                   ; $038EA3
   BEQ CODE_038EAC                       ; $038EA4
@@ -2291,7 +2291,20 @@ SMB1_PutBlockMetatile_AtAddr:
   SEP.b #$30                            ; $039451
   LDX.b $00                             ; $039453
   RTS                                   ; $039455
-  incbin "!baserom":$019456..$0199D7    ; $039456-$0399D6 (1409 bytes)
+SMB1_MetatileGfxPtrLo:
+  incbin "!baserom":$019456..$01945A    ; $039456-$039459 (4 bytes)  low bytes of 4 pointers by metatile bits 7-6 (palette), read at $03:929A with Y = metatile>>6
+SMB1_MetatileGfxPtrHi:
+  incbin "!baserom":$01945A..$01945E    ; $03945A-$03945D (4 bytes)  high bytes of the same 4 pointers, read at $03:929F
+SMB1_MetatileGfx0:
+  incbin "!baserom":$01945E..$0195B6    ; $03945E-$0395B5 (344 bytes)  43 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $00-$2A, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the empty VRAM string list at $03:99D6
+SMB1_MetatileGfx1:
+  incbin "!baserom":$0195B6..$019776    ; $0395B6-$039775 (448 bytes)  56 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $40-$77, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the empty VRAM string list at $03:99D6
+SMB1_MetatileGfx2:
+  incbin "!baserom":$019776..$0197E6    ; $039776-$0397E5 (112 bytes)  14 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $80-$8D, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the empty VRAM string list at $03:99D6
+SMB1_MetatileGfx3:
+  incbin "!baserom":$0197E6..$0199D6    ; $0397E6-$0399D5 (496 bytes)  62 metatiles x 8 bytes (4 tilemap words: top-left, bottom-left, top-right, bottom-right) for metatiles $C0-$FD, read ($06),y with Y = (metatile&$3F)*8 (+4 odd column, +2 lower half); the 4 sets are back to back and the last ends at the empty VRAM string list at $03:99D6
+SMB1_VRAMStringEmpty:
+  incbin "!baserom":$0199D6..$0199D7    ; $0399D6-$0399D6 (1 bytes)  empty VRAM string list (just the $FF end byte) used by $0773 entries 1-4 and 8-11 of $03:82E3/$03:82F6; parsed by SMB1_UpdateScreen ($03:9BE6: negative first byte ends the list)
 SMB1_CastleMessageText:
   incbin "!baserom":$0199D7..$019B26    ; $0399D7-$039B25 (335 bytes)
 

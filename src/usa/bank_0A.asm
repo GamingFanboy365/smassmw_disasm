@@ -9,4 +9,9 @@
 
 org $0A8000
 
-  incbin "!baserom":$050000..$058000    ; $0A8000-$0AFFFF (32768 bytes)
+SMB1_MarioPlayerTiles:
+  incbin "!baserom":$050000..$052000    ; $0A8000-$0A9FFF (8192 bytes)  32 rows x $100, row = $06D5>>3 (0-31), DMA source set at $04:D836 / $00:C036, bank $0A at $04:D854
+  incbin "!baserom":$052000..$054000    ; $0AA000-$0ABFFF (8192 bytes)
+SMB1_LuigiPlayerTiles:
+  incbin "!baserom":$054000..$056000    ; $0AC000-$0ADFFF (8192 bytes)  32 rows x $100 for Luigi: same loader with $0290 |= $40 ($04:D84C / $00:C04C)
+  incbin "!baserom":$056000..$058000    ; $0AE000-$0AFFFF (8192 bytes)

@@ -13,9 +13,9 @@ org $358000
 ;===========================================================================
 ; Module 5 (Super Mario World) - bank $35
 ;===========================================================================
-DATA_358000:
+SMW_Map16TilesetBase:
 ; data, 30 bytes (extent guessed); from read at $35821B
-  incbin "!baserom":$1A8000..$1A801E    ; $358000-$35801D (30 bytes)
+  incbin "!baserom":$1A8000..$1A801E    ; $358000-$35801D (30 bytes)  15 words (tilesets 0-$0E), read at $35:821B indexed by $1931*2; SMW_LoadLevel follows at $35:801E
 
 SMW_LoadLevel:
   PHP                                   ; $35801E  clears Map16 tables, parses header/objects/layer 2
@@ -227,7 +227,8 @@ CODE_3581A5:
   BNE CODE_3581A5                       ; $3581B7
   PLP                                   ; $3581B9
   RTS                                   ; $3581BA
-  incbin "!baserom":$1A81BB..$1A81FB    ; $3581BB-$3581FA (64 bytes)
+SMW_Map16SharedBitmap:
+  incbin "!baserom":$1A81BB..$1A81FB    ; $3581BB-$3581FA (64 bytes)  512 bits, one per Map16 tile (set = shared tile in $2C:8000): read as [$0D],y with $0D = $81BB, bank $35, Y = 0-$3F (CPY #$0040 at $35:8273)
 
 SMW_BuildMap16PointerTable:
   SEP.b #$30                            ; $3581FB  $0FBE[512]: per-tile bit table $3581BB picks tileset ($358000,$1931) or shared pointers; tileset 0/7 extras
@@ -245,7 +246,7 @@ SMW_BuildMap16PointerTable:
   REP.b #$20                            ; $358214
   LDA.w #$E55E                          ; $358216
   STA.b $82                             ; $358219
-  LDA.l DATA_358000,x                   ; $35821B
+  LDA.l SMW_Map16TilesetBase,x          ; $35821B
   STA.b $00                             ; $35821F
   LDA.w #$8000                          ; $358221
   STA.b $02                             ; $358224
@@ -460,28 +461,28 @@ CODE_358412:
   RTS                                   ; $358416
 DATA_358417:
 ; data, 32 bytes (extent guessed); from read at $358520
-  incbin "!baserom":$1A8417..$1A8437    ; $358417-$358436 (32 bytes)
+  incbin "!baserom":$1A8417..$1A8437    ; $358417-$358436 (32 bytes)  read at $35:8520; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 DATA_358437:
 ; data, 32 bytes (extent guessed); from read at $358505
-  incbin "!baserom":$1A8437..$1A8457    ; $358437-$358456 (32 bytes)
+  incbin "!baserom":$1A8437..$1A8457    ; $358437-$358456 (32 bytes)  read at $35:8505; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 DATA_358457:
 ; data, 32 bytes (extent guessed); from read at $35850C
-  incbin "!baserom":$1A8457..$1A8477    ; $358457-$358476 (32 bytes)
+  incbin "!baserom":$1A8457..$1A8477    ; $358457-$358476 (32 bytes)  read at $35:850C; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 DATA_358477:
 ; data, 32 bytes (extent guessed); from read at $358513
-  incbin "!baserom":$1A8477..$1A8497    ; $358477-$358496 (32 bytes)
+  incbin "!baserom":$1A8477..$1A8497    ; $358477-$358496 (32 bytes)  read at $35:8513; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 DATA_358497:
 ; data, 32 bytes (extent guessed); from read at $358519
-  incbin "!baserom":$1A8497..$1A84B7    ; $358497-$3584B6 (32 bytes)
+  incbin "!baserom":$1A8497..$1A84B7    ; $358497-$3584B6 (32 bytes)  read at $35:8519; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 DATA_3584B7:
 ; data, 32 bytes (extent guessed); from read at $3584FF
-  incbin "!baserom":$1A84B7..$1A84D7    ; $3584B7-$3584D6 (32 bytes)
+  incbin "!baserom":$1A84B7..$1A84D7    ; $3584B7-$3584D6 (32 bytes)  read at $35:84FF; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 DATA_3584D7:
 ; data, 4 bytes (extent guessed); from read at $358583
-  incbin "!baserom":$1A84D7..$1A84DB    ; $3584D7-$3584DA (4 bytes)
+  incbin "!baserom":$1A84D7..$1A84DB    ; $3584D7-$3584DA (4 bytes)  read at $35:8583; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 DATA_3584DB:
 ; data, 8 bytes (extent guessed); from read at $358551
-  incbin "!baserom":$1A84DB..$1A84E3    ; $3584DB-$3584E2 (8 bytes)
+  incbin "!baserom":$1A84DB..$1A84E3    ; $3584DB-$3584E2 (8 bytes)  read at $35:8551; level-mode tables indexed by $1925 & $1F (32 modes, $35:84FB); $84D7: 4 entries; $84DB: X = 0-7 ($35:854E)
 
 SMW_ParseLevelHeader:
   LDY.b #$00                            ; $3584E3  [$65] header -> $1930/$1925/$192F/$192B/$5B/$5D...
@@ -1117,11 +1118,11 @@ SMW_BuildLayer1Column:
   ASL                                   ; $3589D7
   TAX                                   ; $3589D8
   SEP.b #$20                            ; $3589D9
-  LDA.l DATA_30BDA8,x                   ; $3589DB
+  LDA.l SMW_Layer1ColumnLo,x            ; $3589DB
   STA.b $0A                             ; $3589DF
   LDA.l DATA_30BDA9,x                   ; $3589E1
   STA.b $0B                             ; $3589E5
-  LDA.l DATA_30BE28,x                   ; $3589E7
+  LDA.l SMW_Layer2ColumnLo,x            ; $3589E7
   STA.b $0D                             ; $3589EB
   LDA.l DATA_30BE29,x                   ; $3589ED
   STA.b $0E                             ; $3589F1
@@ -1226,11 +1227,11 @@ SMW_BuildLayer1Row:
   ASL                                   ; $358AA4
   TAX                                   ; $358AA5
   SEP.b #$20                            ; $358AA6
-  LDA.l DATA_30BDA8,x                   ; $358AA8
+  LDA.l SMW_Layer1ColumnLo,x            ; $358AA8
   STA.b $0A                             ; $358AAC
   LDA.l DATA_30BDA9,x                   ; $358AAE
   STA.b $0B                             ; $358AB2
-  LDA.l DATA_30BE28,x                   ; $358AB4
+  LDA.l SMW_Layer2ColumnLo,x            ; $358AB4
   STA.b $0D                             ; $358AB8
   LDA.l DATA_30BE29,x                   ; $358ABA
   STA.b $0E                             ; $358ABE
@@ -1366,11 +1367,11 @@ SMW_BuildLayer2Column:
   LDY.w #$1000                          ; $358BA4
 CODE_358BA7:
   STY.b $03                             ; $358BA7
-  LDA.l DATA_30BDE8,x                   ; $358BA9
+  LDA.l SMW_Layer1RowLo,x               ; $358BA9
   STA.b $0A                             ; $358BAD
   LDA.l DATA_30BDE9,x                   ; $358BAF
   STA.b $0B                             ; $358BB3
-  LDA.l DATA_30BE68,x                   ; $358BB5
+  LDA.l SMW_Layer2RowLo,x               ; $358BB5
   STA.b $0D                             ; $358BB9
   LDA.l DATA_30BE69,x                   ; $358BBB
   STA.b $0E                             ; $358BBF
@@ -1486,11 +1487,11 @@ SMW_BuildLayer2Row:
   LDY.w #$1000                          ; $358C88
 CODE_358C8B:
   STY.b $03                             ; $358C8B
-  LDA.l DATA_30BDE8,x                   ; $358C8D
+  LDA.l SMW_Layer1RowLo,x               ; $358C8D
   STA.b $0A                             ; $358C91
   LDA.l DATA_30BDE9,x                   ; $358C93
   STA.b $0B                             ; $358C97
-  LDA.l DATA_30BE68,x                   ; $358C99
+  LDA.l SMW_Layer2RowLo,x               ; $358C99
   STA.b $0D                             ; $358C9D
   LDA.l DATA_30BE69,x                   ; $358C9F
   STA.b $0E                             ; $358CA3
@@ -1700,27 +1701,45 @@ CODE_358DD9:
   PLP                                   ; $358E17
   RTL                                   ; $358E18
   incbin "!baserom":$1A8E19..$1A9000    ; $358E19-$358FFF (487 bytes)
-DATA_359000:
+SMW_Layer3ImagePtrs:
 ; data, 1 bytes (extent guessed); from read at $30A042
-  incbin "!baserom":$1A9000..$1A9001    ; $359000-$359000 (1 bytes)
+  incbin "!baserom":$1A9000..$1A9001    ; $359000-$359000 (1 bytes)  45 long pointers (15 tilesets x 3 layer 3 settings), read at $30:A042/$A048/$A04E indexed by (($1BE3-1) + tileset*3)*3; the first target ($35:9087) follows the table
 DATA_359001:
 ; data, 1 bytes (extent guessed); from read at $30A048
   incbin "!baserom":$1A9001..$1A9002    ; $359001-$359001 (1 bytes)
 DATA_359002:
 ; data, 5502 bytes (extent guessed); from read at $30A04E
-  incbin "!baserom":$1A9002..$1AA580    ; $359002-$35A57F (5502 bytes)
-DATA_35A580:
+  incbin "!baserom":$1A9002..$1A9087    ; $359002-$359086 (133 bytes)
+SMW_Layer3Image_9087:
+  incbin "!baserom":$1A9087..$1A9294    ; $359087-$359293 (525 bytes)  stripe image, SMW_Layer3ImagePtrs entries 2,8,14,20,23,26...; uploaded by SMW_UploadStripeImage from $30:A054
+SMW_Layer3Image_9294:
+  incbin "!baserom":$1A9294..$1A9549    ; $359294-$359548 (693 bytes)  stripe image, SMW_Layer3ImagePtrs entries 4; uploaded by SMW_UploadStripeImage from $30:A054
+SMW_Layer3Image_9549:
+  incbin "!baserom":$1A9549..$1A95DE    ; $359549-$3595DD (149 bytes)  stripe image, SMW_Layer3ImagePtrs entries 0,1,3,6,7,9...; uploaded by SMW_UploadStripeImage from $30:A054
+SMW_Layer3Image_95DE:
+  incbin "!baserom":$1A95DE..$1A9A17    ; $3595DE-$359A16 (1081 bytes)  stripe image, SMW_Layer3ImagePtrs entries 17,41; uploaded by SMW_UploadStripeImage from $30:A054
+SMW_Layer3Image_9A17:
+  incbin "!baserom":$1A9A17..$1A9AE0    ; $359A17-$359ADF (201 bytes)  stripe image, SMW_Layer3ImagePtrs entries 29; uploaded by SMW_UploadStripeImage from $30:A054
+SMW_Layer3Image_9AE0:
+  incbin "!baserom":$1A9AE0..$1AA221    ; $359AE0-$35A220 (1857 bytes)  stripe image, SMW_Layer3ImagePtrs entries 5; uploaded by SMW_UploadStripeImage from $30:A054
+SMW_Layer3Image_A221:
+  incbin "!baserom":$1AA221..$1AA562    ; $35A221-$35A561 (833 bytes)  stripe image, SMW_Layer3ImagePtrs entries 11,44; uploaded by SMW_UploadStripeImage from $30:A054
+DATA_35A562:
+  incbin "!baserom":$1AA562..$1AA580    ; $35A562-$35A57F (30 bytes)  $FF fill between the last layer 3 image and the message tables
+SMW_MsgLineVRAM:
 ; data, 16 bytes (extent guessed); from read at $35B1EF
-  incbin "!baserom":$1AA580..$1AA590    ; $35A580-$35A58F (16 bytes)
-DATA_35A590:
+  incbin "!baserom":$1AA580..$1AA590    ; $35A580-$35A58F (16 bytes)  8 VRAM words, read at $35:B1EF with Y = $0E..0 step 2
+SMW_MsgLevelIDs:
 ; data, 23 bytes (extent guessed); from read at $35B1A7
-  incbin "!baserom":$1AA590..$1AA5A7    ; $35A590-$35A5A6 (23 bytes)
-DATA_35A5A7:
+  incbin "!baserom":$1AA590..$1AA5A7    ; $35A590-$35A5A6 (23 bytes)  message IDs 0-$16 (bit 7 = second message), scanned at $35:B1A7 with X = $16 down to 1
+SMW_MsgTextOffsets:
 ; data, 50 bytes (extent guessed); from read at $35B1E0
-  incbin "!baserom":$1AA5A7..$1AA5D9    ; $35A5A7-$35A5D8 (50 bytes)
-DATA_35A5D9:
+  incbin "!baserom":$1AA5A7..$1AA5D9    ; $35A5A7-$35A5D8 (50 bytes)  25 words (messages 0-$18), read at $35:B1E0 indexed by X*2, X <= $18 ($35:B1C3)
+SMW_MsgText:
 ; data, 2861 bytes (extent guessed); from read at $35B20F
-  incbin "!baserom":$1AA5D9..$1AB106    ; $35A5D9-$35B105 (2861 bytes)
+  incbin "!baserom":$1AA5D9..$1AB0FF    ; $35A5D9-$35B0FE (2854 bytes)  22 messages of 8 lines x 18 tiles, read at $35:B20F; a byte with bit 7 ends a line. Offsets from SMW_MsgTextOffsets; the last one ends at $35:B0FF (stripe image 3)
+SMW_StripeImage03:
+  incbin "!baserom":$1AB0FF..$1AB106    ; $35B0FF-$35B105 (7 bytes)  stripe image, entry $03 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 DATA_35B106:
 ; data, 2 bytes (extent guessed); from read at $35B191
   incbin "!baserom":$1AB106..$1AB108    ; $35B106-$35B107 (2 bytes)
@@ -1814,7 +1833,7 @@ CODE_35B1A3:
   LDX.b #$16                            ; $35B1A3
 CODE_35B1A5:
   LDY.b #$01                            ; $35B1A5
-  LDA.w DATA_35A590,x                   ; $35B1A7
+  LDA.w SMW_MsgLevelIDs,x               ; $35B1A7
   BPL CODE_35B1AF                       ; $35B1AA
   INY                                   ; $35B1AC
   AND.b #$7F                            ; $35B1AD
@@ -1849,14 +1868,14 @@ CODE_35B1DB:
   ASL                                   ; $35B1DC
   TAX                                   ; $35B1DD
   REP.b #$20                            ; $35B1DE
-  LDA.w DATA_35A5A7,x                   ; $35B1E0
+  LDA.w SMW_MsgTextOffsets,x            ; $35B1E0
   STA.b $00                             ; $35B1E3
   REP.b #$10                            ; $35B1E5
   LDA.l $7F837B                         ; $35B1E7
   TAX                                   ; $35B1EB
   LDY.w #$000E                          ; $35B1EC
 CODE_35B1EF:
-  LDA.w DATA_35A580,y                   ; $35B1EF
+  LDA.w SMW_MsgLineVRAM,y               ; $35B1EF
   STA.l $7F837D,x                       ; $35B1F2
   LDA.w #$2300                          ; $35B1F6
   STA.l $7F837F,x                       ; $35B1F9
@@ -1870,7 +1889,7 @@ CODE_35B208:
   LDA.b #$1F                            ; $35B208
   BIT.w $0003                           ; $35B20A
   BMI CODE_35B218                       ; $35B20D
-  LDA.w DATA_35A5D9,y                   ; $35B20F
+  LDA.w SMW_MsgText,y                   ; $35B20F
   STA.w $0003                           ; $35B212
   AND.b #$7F                            ; $35B215
   INY                                   ; $35B217
@@ -2031,10 +2050,19 @@ CODE_35B35A:
   RTL                                   ; $35B35A
 DATA_35B35B:
 ; data, 941 bytes (extent guessed); from read at $30F3BF
-  incbin "!baserom":$1AB35B..$1AB708    ; $35B35B-$35B707 (941 bytes)
-DATA_35B708:
+  incbin "!baserom":$1AB35B..$1AB375    ; $35B35B-$35B374 (26 bytes)
+SMW_StripeImage01:
+  incbin "!baserom":$1AB375..$1AB708    ; $35B375-$35B707 (915 bytes)  stripe image, entry $01 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StatusStripeTemplate:
 ; data, 573 bytes (extent guessed); from read at $309D37
-  incbin "!baserom":$1AB708..$1AB945    ; $35B708-$35B944 (573 bytes)
+  incbin "!baserom":$1AB708..$1AB7D4    ; $35B708-$35B7D3 (204 bytes)  $CC bytes copied to the stripe buffer by SMW_CopyStripeTemplate ($30:9D37, Y = 0-$CB; its only caller passes X = 0)
+  incbin "!baserom":$1AB7D4..$1AB87C    ; $35B7D4-$35B87B (168 bytes)
+SMW_StripeImage06:
+  incbin "!baserom":$1AB87C..$1AB8D1    ; $35B87C-$35B8D0 (85 bytes)  stripe image, entry $06 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage0A:
+  incbin "!baserom":$1AB8D1..$1AB926    ; $35B8D1-$35B925 (85 bytes)  stripe image, entry $0A of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage04:
+  incbin "!baserom":$1AB926..$1AB945    ; $35B926-$35B944 (31 bytes)  stripe image, entry $04 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 DATA_35B945:
 ; data, 2 bytes (extent guessed); from read at $35BB5D
   incbin "!baserom":$1AB945..$1AB947    ; $35B945-$35B946 (2 bytes)
@@ -4114,37 +4142,43 @@ CODE_35CFDC:
   PLB                                   ; $35CFE8
 SMW_GoalTally_03:
   RTS                                   ; $35CFE9
-  incbin "!baserom":$1ACFEA..$1AD608    ; $35CFEA-$35D607 (1566 bytes)
-DATA_35D608:
+DATA_35CFEA:
+  incbin "!baserom":$1ACFEA..$1AD000    ; $35CFEA-$35CFFF (22 bytes)  $FF fill between code and SMW_OWMap16
+SMW_OWMap16:
+  incbin "!baserom":$1AD000..$1AD600    ; $35D000-$35D5FF (1536 bytes)  192 overworld layer 1 tiles x 8 bytes: $34:DC3A sets $0FBE = $D000+8n and the readers use bank $35 for tilesets >= $10 ($35:8A45); SMW_OWSwitch_01 reads [$65] = $35:D000 + tile*8. Tile numbers in the map ($2B:F7DF, copied by MVN at $34:DC60) are $00-$BE
+  incbin "!baserom":$1AD600..$1AD608    ; $35D600-$35D607 (8 bytes)
+SMW_TranslevelEvent:
 ; data, 256 bytes (extent guessed); from read at $35D9CC
-  incbin "!baserom":$1AD608..$1AD708    ; $35D608-$35D707 (256 bytes)
-DATA_35D708:
+  incbin "!baserom":$1AD608..$1AD668    ; $35D608-$35D667 (96 bytes)  event per translevel $00-$5F, read at $35:D9CC indexed by $13BF -> $1DEA
+DATA_35D668:
+  incbin "!baserom":$1AD668..$1AD708    ; $35D668-$35D707 (160 bytes)  $FF fill after SMW_TranslevelEvent (nothing reads it)
+SMW_LevelScreenY1C:
 ; data, 4 bytes (extent guessed); from read at $35D807
-  incbin "!baserom":$1AD708..$1AD70C    ; $35D708-$35D70B (4 bytes)
-DATA_35D70C:
+  incbin "!baserom":$1AD708..$1AD70C    ; $35D708-$35D70B (4 bytes)  read at $35:D807/$D996, index 0-3 (two-bit fields)
+SMW_LevelScreenY20:
 ; data, 4 bytes (extent guessed); from read at $35D816
-  incbin "!baserom":$1AD70C..$1AD710    ; $35D70C-$35D70F (4 bytes)
-DATA_35D710:
+  incbin "!baserom":$1AD70C..$1AD710    ; $35D70C-$35D70F (4 bytes)  read at $35:D816/$D989, index 0-3
+SMW_LevelEntry1414:
 ; data, 16 bytes (extent guessed); from read at $35D91C
-  incbin "!baserom":$1AD710..$1AD720    ; $35D710-$35D71F (16 bytes)
-DATA_35D720:
+  incbin "!baserom":$1AD710..$1AD720    ; $35D710-$35D71F (16 bytes)  read at $35:D91C, index = SMW_LevelEntryA >> 4
+SMW_LevelEntry1413:
 ; data, 16 bytes (extent guessed); from read at $35D915
-  incbin "!baserom":$1AD720..$1AD730    ; $35D720-$35D72F (16 bytes)
-DATA_35D730:
+  incbin "!baserom":$1AD720..$1AD730    ; $35D720-$35D72F (16 bytes)  read at $35:D915, index = SMW_LevelEntryA >> 4
+SMW_EntranceYLo:
 ; data, 16 bytes (extent guessed); from read at $35D7F2
-  incbin "!baserom":$1AD730..$1AD740    ; $35D730-$35D73F (16 bytes)
-DATA_35D740:
+  incbin "!baserom":$1AD730..$1AD740    ; $35D730-$35D73F (16 bytes)  read at $35:D7F2/$D957, index = low nibble
+SMW_EntranceYHi:
 ; data, 16 bytes (extent guessed); from read at $35D7F8
-  incbin "!baserom":$1AD740..$1AD750    ; $35D740-$35D74F (16 bytes)
-DATA_35D750:
+  incbin "!baserom":$1AD740..$1AD750    ; $35D740-$35D74F (16 bytes)  read at $35:D7F8/$D95D, index = low nibble
+SMW_EntranceXLo:
 ; data, 8 bytes (extent guessed); from read at $35D827
-  incbin "!baserom":$1AD750..$1AD758    ; $35D750-$35D757 (8 bytes)
-DATA_35D758:
+  incbin "!baserom":$1AD750..$1AD758    ; $35D750-$35D757 (8 bytes)  read at $35:D827/$D96B, index 0-7
+SMW_EntranceXHi:
 ; data, 8 bytes (extent guessed); from read at $35D82D
-  incbin "!baserom":$1AD758..$1AD760    ; $35D758-$35D75F (8 bytes)
-DATA_35D760:
+  incbin "!baserom":$1AD758..$1AD760    ; $35D758-$35D75F (8 bytes)  read at $35:D82D/$D971, index 0-7
+SMW_SpecialLevelTileset:
 ; data, 6 bytes (extent guessed); from read at $35DA2C
-  incbin "!baserom":$1AD760..$1AD766    ; $35D760-$35D765 (6 bytes)
+  incbin "!baserom":$1AD760..$1AD766    ; $35D760-$35D765 (6 bytes)  read at $35:DA2C (X = 4..0) and $35:DAD0 (X = 0-5, the special level number)
 SMW_SpecialLayer1Ptrs:
 ; ptrtable, 18 bytes (exact); from table $35D766, read at $35DAB2, contains $35D767 (data) ...
   incbin "!baserom":$1AD766..$1AD767    ; $35D766-$35D766 (1 bytes)
@@ -4159,12 +4193,12 @@ DATA_35D779:
   incbin "!baserom":$1AD779..$1AD77A    ; $35D779-$35D779 (1 bytes)
 DATA_35D77A:
   incbin "!baserom":$1AD77A..$1AD78A    ; $35D77A-$35D789 (16 bytes)
-DATA_35D78A:
+SMW_SpecialLevelLayer3:
 ; data, 6 bytes (extent guessed); from read at $35DAA3
-  incbin "!baserom":$1AD78A..$1AD790    ; $35D78A-$35D78F (6 bytes)
-DATA_35D790:
+  incbin "!baserom":$1AD78A..$1AD790    ; $35D78A-$35D78F (6 bytes)  read at $35:DAA3, X = 0-5 -> $1BE3
+SMW_SpecialLevelEntryY:
 ; data, 6 bytes (extent guessed); from read at $35DA65
-  incbin "!baserom":$1AD790..$1AD796    ; $35D790-$35D795 (6 bytes)
+  incbin "!baserom":$1AD790..$1AD796    ; $35D790-$35D795 (6 bytes)  read at $35:DA65, X = 0-5 -> $96
 
 SMW_InitLevelEntry:
   PHB                                   ; $35D796  entrance: SMW_LoadLevelPointers, player position $94/$96
@@ -4207,16 +4241,16 @@ CODE_35D7D2:
   LDA.w #$0000                          ; $35D7DB
   SEP.b #$20                            ; $35D7DE
   LDY.b $0E                             ; $35D7E0
-  LDA.w DATA_35F800,y                   ; $35D7E2
+  LDA.w SMW_SecondaryExitLevel,y        ; $35D7E2
   STA.b $0E                             ; $35D7E5
   STA.w $17BB                           ; $35D7E7
-  LDA.w DATA_35FA00,y                   ; $35D7EA
+  LDA.w SMW_SecondaryExitA,y            ; $35D7EA
   STA.b $00                             ; $35D7ED
   AND.b #$0F                            ; $35D7EF
   TAX                                   ; $35D7F1
-  LDA.l DATA_35D730,x                   ; $35D7F2
+  LDA.l SMW_EntranceYLo,x               ; $35D7F2
   STA.b $96                             ; $35D7F6
-  LDA.l DATA_35D740,x                   ; $35D7F8
+  LDA.l SMW_EntranceYHi,x               ; $35D7F8
   STA.b $97                             ; $35D7FC
   LDA.b $00                             ; $35D7FE
   AND.b #$30                            ; $35D800
@@ -4225,7 +4259,7 @@ CODE_35D7D2:
   LSR                                   ; $35D804
   LSR                                   ; $35D805
   TAX                                   ; $35D806
-  LDA.l DATA_35D708,x                   ; $35D807
+  LDA.l SMW_LevelScreenY1C,x            ; $35D807
   STA.b $1C                             ; $35D80B
   LDA.b $00                             ; $35D80D
   LSR                                   ; $35D80F
@@ -4235,9 +4269,9 @@ CODE_35D7D2:
   LSR                                   ; $35D813
   LSR                                   ; $35D814
   TAX                                   ; $35D815
-  LDA.l DATA_35D70C,x                   ; $35D816
+  LDA.l SMW_LevelScreenY20,x            ; $35D816
   STA.b $20                             ; $35D81A
-  LDA.w DATA_35FC00,y                   ; $35D81C
+  LDA.w SMW_SecondaryExitB,y            ; $35D81C
   STA.b $01                             ; $35D81F
   LSR                                   ; $35D821
   LSR                                   ; $35D822
@@ -4245,11 +4279,11 @@ CODE_35D7D2:
   LSR                                   ; $35D824
   LSR                                   ; $35D825
   TAX                                   ; $35D826
-  LDA.l DATA_35D750,x                   ; $35D827
+  LDA.l SMW_EntranceXLo,x               ; $35D827
   STA.b $94                             ; $35D82B
-  LDA.l DATA_35D758,x                   ; $35D82D
+  LDA.l SMW_EntranceXHi,x               ; $35D82D
   STA.b $95                             ; $35D831
-  LDA.w DATA_35FE00,y                   ; $35D833
+  LDA.w SMW_SecondaryExitC,y            ; $35D833
   AND.b #$07                            ; $35D836
   STA.w $192A                           ; $35D838
 CODE_35D83B:
@@ -4363,19 +4397,19 @@ SMW_LoadLevelPointers:
   REP.b #$10                            ; $35D907
   SEP.b #$20                            ; $35D909
   LDY.b $0E                             ; $35D90B
-  LDA.w DATA_35F000,y                   ; $35D90D
+  LDA.w SMW_LevelEntryA,y               ; $35D90D
   LSR                                   ; $35D910
   LSR                                   ; $35D911
   LSR                                   ; $35D912
   LSR                                   ; $35D913
   TAX                                   ; $35D914
-  LDA.l DATA_35D720,x                   ; $35D915
+  LDA.l SMW_LevelEntry1413,x            ; $35D915
   STA.w $1413                           ; $35D919
-  LDA.l DATA_35D710,x                   ; $35D91C
+  LDA.l SMW_LevelEntry1414,x            ; $35D91C
   STA.w $1414                           ; $35D920
   LDA.b #$01                            ; $35D923
   STA.w $1411                           ; $35D925
-  LDA.w DATA_35F200,y                   ; $35D928
+  LDA.w SMW_LevelEntryB,y               ; $35D928
   AND.b #$C0                            ; $35D92B
   CLC                                   ; $35D92D
   ASL                                   ; $35D92E
@@ -4384,10 +4418,10 @@ SMW_LoadLevelPointers:
   STA.w $1BE3                           ; $35D931
   STZ.b $1D                             ; $35D934
   STZ.b $21                             ; $35D936
-  LDA.w DATA_35F600,y                   ; $35D938
+  LDA.w SMW_LevelEntryD,y               ; $35D938
   AND.b #$80                            ; $35D93B
   STA.w $141F                           ; $35D93D
-  LDA.w DATA_35F600,y                   ; $35D940
+  LDA.w SMW_LevelEntryD,y               ; $35D940
   AND.b #$60                            ; $35D943
   LSR                                   ; $35D945
   LSR                                   ; $35D946
@@ -4397,20 +4431,20 @@ SMW_LoadLevelPointers:
   STA.b $5B                             ; $35D94A
   LDA.w $1B93                           ; $35D94C
   BNE CODE_35D9A1                       ; $35D94F
-  LDA.w DATA_35F000,y                   ; $35D951
+  LDA.w SMW_LevelEntryA,y               ; $35D951
   AND.b #$0F                            ; $35D954
   TAX                                   ; $35D956
-  LDA.l DATA_35D730,x                   ; $35D957
+  LDA.l SMW_EntranceYLo,x               ; $35D957
   STA.b $96                             ; $35D95B
-  LDA.l DATA_35D740,x                   ; $35D95D
+  LDA.l SMW_EntranceYHi,x               ; $35D95D
   STA.b $97                             ; $35D961
-  LDA.w DATA_35F200,y                   ; $35D963
+  LDA.w SMW_LevelEntryB,y               ; $35D963
   STA.b $02                             ; $35D966
   AND.b #$07                            ; $35D968
   TAX                                   ; $35D96A
-  LDA.l DATA_35D750,x                   ; $35D96B
+  LDA.l SMW_EntranceXLo,x               ; $35D96B
   STA.b $94                             ; $35D96F
-  LDA.l DATA_35D758,x                   ; $35D971
+  LDA.l SMW_EntranceXHi,x               ; $35D971
   STA.b $95                             ; $35D975
   LDA.b $02                             ; $35D977
   AND.b #$38                            ; $35D979
@@ -4418,20 +4452,20 @@ SMW_LoadLevelPointers:
   LSR                                   ; $35D97C
   LSR                                   ; $35D97D
   STA.w $192A                           ; $35D97E
-  LDA.w DATA_35F400,y                   ; $35D981
+  LDA.w SMW_LevelEntryC,y               ; $35D981
   STA.b $02                             ; $35D984
   AND.b #$03                            ; $35D986
   TAX                                   ; $35D988
-  LDA.l DATA_35D70C,x                   ; $35D989
+  LDA.l SMW_LevelScreenY20,x            ; $35D989
   STA.b $20                             ; $35D98D
   LDA.b $02                             ; $35D98F
   AND.b #$0C                            ; $35D991
   LSR                                   ; $35D993
   LSR                                   ; $35D994
   TAX                                   ; $35D995
-  LDA.l DATA_35D708,x                   ; $35D996
+  LDA.l SMW_LevelScreenY1C,x            ; $35D996
   STA.b $1C                             ; $35D99A
-  LDA.w DATA_35F600,y                   ; $35D99C
+  LDA.w SMW_LevelEntryD,y               ; $35D99C
   STA.b $01                             ; $35D99F
 CODE_35D9A1:
   LDA.b $5B                             ; $35D9A1
@@ -4456,7 +4490,7 @@ CODE_35D9B8:
   STA.w $13CD                           ; $35D9C3
   STZ.w $13CE                           ; $35D9C6
   LDY.w $13BF                           ; $35D9C9
-  LDA.w DATA_35D608,y                   ; $35D9CC
+  LDA.w SMW_TranslevelEvent,y           ; $35D9CC
   STA.w $1DEA                           ; $35D9CF
   SEP.b #$10                            ; $35D9D2
   LDX.w $13BF                           ; $35D9D4
@@ -4508,7 +4542,7 @@ CODE_35DA24:
   LDA.b [$65],y                         ; $35DA28
   AND.b #$0F                            ; $35DA2A
 CODE_35DA2C:
-  CMP.l DATA_35D760,x                   ; $35DA2C
+  CMP.l SMW_SpecialLevelTileset,x       ; $35DA2C
   BEQ CODE_35DA38                       ; $35DA30
   DEX                                   ; $35DA32
   BPL CODE_35DA2C                       ; $35DA33
@@ -4537,7 +4571,7 @@ CODE_35DA5E:
 CODE_35DA60:
   LDA.w $13CF                           ; $35DA60
   BNE CODE_35DAD0                       ; $35DA63
-  LDA.l DATA_35D790,x                   ; $35DA65
+  LDA.l SMW_SpecialLevelEntryY,x        ; $35DA65
   STA.b $96                             ; $35DA69
   LDA.b #$01                            ; $35DA6B
   STA.b $97                             ; $35DA6D
@@ -4564,7 +4598,7 @@ CODE_35DA60:
   STZ.w $1414                           ; $35DA9B
   STZ.w $1411                           ; $35DA9E
   STZ.b $5B                             ; $35DAA1
-  LDA.l DATA_35D78A,x                   ; $35DAA3
+  LDA.l SMW_SpecialLevelLayer3,x        ; $35DAA3
   STA.w $1BE3                           ; $35DAA7
   STX.b $00                             ; $35DAAA
   TXA                                   ; $35DAAC
@@ -4585,7 +4619,7 @@ CODE_35DA60:
   LDA.w DATA_35D77A,y                   ; $35DACB
   STA.b $6A                             ; $35DACE
 CODE_35DAD0:
-  LDA.l DATA_35D760,x                   ; $35DAD0
+  LDA.l SMW_SpecialLevelTileset,x       ; $35DAD0
   STA.w $1931                           ; $35DAD4
 
 SMW_CheckAltLevelData:
@@ -4771,27 +4805,27 @@ SMW_SpritePtrs:
   incbin "!baserom":$1AEC00..$1AEC01    ; $35EC00-$35EC00 (1 bytes)
 DATA_35EC01:
   incbin "!baserom":$1AEC01..$1AF000    ; $35EC01-$35EFFF (1023 bytes)
-DATA_35F000:
+SMW_LevelEntryA:
 ; data, 512 bytes (extent guessed); from read at $35D90D
-  incbin "!baserom":$1AF000..$1AF200    ; $35F000-$35F1FF (512 bytes)
-DATA_35F200:
+  incbin "!baserom":$1AF000..$1AF200    ; $35F000-$35F1FF (512 bytes)  per level: bits 7-4 -> $35:D710/$D720 at $35:D90D, bits 3-0 -> entrance Y via $35:D730/$D740 at $35:D951
+SMW_LevelEntryB:
 ; data, 512 bytes (extent guessed); from read at $35D928
-  incbin "!baserom":$1AF200..$1AF400    ; $35F200-$35F3FF (512 bytes)
-DATA_35F400:
+  incbin "!baserom":$1AF200..$1AF400    ; $35F200-$35F3FF (512 bytes)  per level: bits 7-6 -> $1BE3 at $35:D928; bits 2-0 / 5-3 at $35:D963
+SMW_LevelEntryC:
 ; data, 512 bytes (extent guessed); from read at $35D981
-  incbin "!baserom":$1AF400..$1AF600    ; $35F400-$35F5FF (512 bytes)
-DATA_35F600:
+  incbin "!baserom":$1AF400..$1AF600    ; $35F400-$35F5FF (512 bytes)  per level, read at $35:D981 (bits 1-0, 3-2 -> $35:D70C/$D708)
+SMW_LevelEntryD:
 ; data, 512 bytes (extent guessed); from read at $35D938
-  incbin "!baserom":$1AF600..$1AF800    ; $35F600-$35F7FF (512 bytes)
-DATA_35F800:
+  incbin "!baserom":$1AF600..$1AF800    ; $35F600-$35F7FF (512 bytes)  per level, read at $35:D938/$D940/$D99C
+SMW_SecondaryExitLevel:
 ; data, 512 bytes (extent guessed); from read at $35D7E2
-  incbin "!baserom":$1AF800..$1AFA00    ; $35F800-$35F9FF (512 bytes)
-DATA_35FA00:
+  incbin "!baserom":$1AF800..$1AFA00    ; $35F800-$35F9FF (512 bytes)  per secondary exit (Y = $0E/$0F), read at $35:D7E2 -> new $0E
+SMW_SecondaryExitA:
 ; data, 512 bytes (extent guessed); from read at $35D7EA
-  incbin "!baserom":$1AFA00..$1AFC00    ; $35FA00-$35FBFF (512 bytes)
-DATA_35FC00:
+  incbin "!baserom":$1AFA00..$1AFC00    ; $35FA00-$35FBFF (512 bytes)  per secondary exit, read at $35:D7EA (bits 3-0, 5-4, 7-6)
+SMW_SecondaryExitB:
 ; data, 512 bytes (extent guessed); from read at $35D81C
-  incbin "!baserom":$1AFC00..$1AFE00    ; $35FC00-$35FDFF (512 bytes)
-DATA_35FE00:
+  incbin "!baserom":$1AFC00..$1AFE00    ; $35FC00-$35FDFF (512 bytes)  per secondary exit, read at $35:D81C (bits 7-5 -> $35:D750/$D758)
+SMW_SecondaryExitC:
 ; data, 512 bytes (extent guessed); from read at $35D833
-  incbin "!baserom":$1AFE00..$1B0000    ; $35FE00-$35FFFF (512 bytes)
+  incbin "!baserom":$1AFE00..$1B0000    ; $35FE00-$35FFFF (512 bytes)  per secondary exit, read at $35:D833 (bits 2-0 -> $192A)

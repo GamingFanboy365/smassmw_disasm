@@ -13,9 +13,14 @@ org $2B8000
 ;===========================================================================
 ; Module 5 (Super Mario World) - bank $2B
 ;===========================================================================
-DATA_2B8000:
+SMW_OWEventTileNums:
 ; data, 5005 bytes (extent guessed); from read at $34EAF4
-  incbin "!baserom":$158000..$15938D    ; $2B8000-$2B938C (5005 bytes)
+  incbin "!baserom":$158000..$158D00    ; $2B8000-$2B8CFF (3328 bytes)  same bytes as USA $2B:8000; USA evidence: overworld layer 2 tile numbers, parallel to the 3328 attribute bytes SMW_OWEventPropRLE unpacks to $7F0000: read at $34:EAF4 (LDA $2B8000,x next to $7F0000,x) and as [$09] = $2B8000+Y in SMW_OWCopyTileBlockAtY ($34:E4A9)
+SMW_OWEventPropRLE:
+  incbin "!baserom":$158D00..$15936A    ; $2B8D00-$2B9369 (1642 bytes)  same bytes as USA $2B:8D00; USA evidence: RLE decoded by SMW_OWDecodeRLEUntilFFFF ($34:DD57) from $34:DD44 to $7F0000 (3328 bytes), ends with word $FFFF
+  incbin "!baserom":$15936A..$159380    ; $2B936A-$2B937F (22 bytes)
+SMW_StripeImage46:
+  incbin "!baserom":$159380..$15938D    ; $2B9380-$2B938C (13 bytes)  same bytes as USA $2B:9380; USA evidence: stripe image, entry $46 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 
 SMW_CutsceneFrame:
   PHB                                   ; $2B938D  game mode $1B helper: SMW_RunCutsceneSprites + window
@@ -313,18 +318,18 @@ CODE_2B95A8:
   STZ.w $1FFE                           ; $2B95C2
   PLB                                   ; $2B95C5
   RTL                                   ; $2B95C6
-DATA_2B95C7:
+SMW_CreditsText:
 ; data, 1 bytes (extent guessed); from read at $2B9EF0
-  incbin "!baserom":$1595C7..$1595C8    ; $2B95C7-$2B95C7 (1 bytes)
+  incbin "!baserom":$1595C7..$1595C8    ; $2B95C7-$2B95C7 (1 bytes)  same bytes as USA $2B:95C7; USA evidence: credits lines: $FF (blank line) or [x offset][byte count-1] + tilemap words; read at $2B:9EF0/$9EF7/$9EFC/$9F26 at offsets from SMW_CreditsLineOffsets. The 202 entries cover the block exactly
 DATA_2B95C8:
 ; data, 1872 bytes (extent guessed); from read at $2B9EFC
   incbin "!baserom":$1595C8..$159D18    ; $2B95C8-$2B9D17 (1872 bytes)
-DATA_2B9D18:
+SMW_CreditsLineOffsets:
 ; data, 404 bytes (extent guessed); from read at $2B9EE8
-  incbin "!baserom":$159D18..$159EAC    ; $2B9D18-$2B9EAB (404 bytes)
-DATA_2B9EAC:
+  incbin "!baserom":$159D18..$159EAC    ; $2B9D18-$2B9EAB (404 bytes)  same bytes as USA $2B:9D18; USA evidence: 202 words, read at $2B:9EE8 indexed by line counter $67*2; ends at SMW_CreditsStripeHeader
+SMW_CreditsStripeHeader:
 ; data, 5 bytes (extent guessed); from read at $2B9ECB
-  incbin "!baserom":$159EAC..$159EB1    ; $2B9EAC-$2B9EB0 (5 bytes)
+  incbin "!baserom":$159EAC..$159EB1    ; $2B9EAC-$2B9EB0 (5 bytes)  same bytes as USA $2B:9EAC; USA evidence: 5 bytes copied at $2B:9ECB (Y = 0-4)
 
 SMW_CutsceneQueueStripe:
   REP.b #$30                            ; $2B9EB1  stripe header $66/$65 + 5 bytes from $2B9EAC appended at $7F837B
@@ -339,7 +344,7 @@ SMW_CutsceneQueueStripe:
   INX                                   ; $2B9EC9
   INX                                   ; $2B9ECA
 CODE_2B9ECB:
-  LDA.w DATA_2B9EAC,y                   ; $2B9ECB
+  LDA.w SMW_CreditsStripeHeader,y       ; $2B9ECB
   STA.l $7F837D,x                       ; $2B9ECE
   INX                                   ; $2B9ED2
   INY                                   ; $2B9ED3
@@ -353,14 +358,14 @@ CODE_2B9ECB:
   AND.w #$00FF                          ; $2B9EE3
   ASL                                   ; $2B9EE6
   TAY                                   ; $2B9EE7
-  LDA.w DATA_2B9D18,y                   ; $2B9EE8
+  LDA.w SMW_CreditsLineOffsets,y        ; $2B9EE8
   TAY                                   ; $2B9EEB
   SEP.b #$20                            ; $2B9EEC
   INC.b $67                             ; $2B9EEE
-  LDA.w DATA_2B95C7,y                   ; $2B9EF0
+  LDA.w SMW_CreditsText,y               ; $2B9EF0
   CMP.b #$FF                            ; $2B9EF3
   BEQ CODE_2B9F43                       ; $2B9EF5
-  LDA.w DATA_2B95C7,y                   ; $2B9EF7
+  LDA.w SMW_CreditsText,y               ; $2B9EF7
   STA.b $02                             ; $2B9EFA
   LDA.w DATA_2B95C8,y                   ; $2B9EFC
   STA.b $00                             ; $2B9EFF
@@ -383,7 +388,7 @@ CODE_2B9ECB:
   INX                                   ; $2B9F23
   REP.b #$20                            ; $2B9F24
 CODE_2B9F26:
-  LDA.w DATA_2B95C7,y                   ; $2B9F26
+  LDA.w SMW_CreditsText,y               ; $2B9F26
   STA.l $7F837D,x                       ; $2B9F29
   INX                                   ; $2B9F2D
   INX                                   ; $2B9F2E
@@ -561,12 +566,12 @@ CODE_2BA063:
   STA.w $1B89                           ; $2BA08A
   PLB                                   ; $2BA08D
   RTS                                   ; $2BA08E
-DATA_2BA08F:
+SMW_EndingOAMTiles:
 ; data, 42 bytes (extent guessed); from read at $2BA0F1
-  incbin "!baserom":$15A08F..$15A0B9    ; $2BA08F-$2BA0B8 (42 bytes)
-DATA_2BA0B9:
+  incbin "!baserom":$15A08F..$15A0B9    ; $2BA08F-$2BA0B8 (42 bytes)  same bytes as USA $2B:A08F; USA evidence: read at $2B:A0F1, Y = 0-$29 (CPY #$2A at $2B:A131); $FF = no sprite
+SMW_EndingOAMProps:
 ; data, 42 bytes (extent guessed); from read at $2BA0FB
-  incbin "!baserom":$15A0B9..$15A0E3    ; $2BA0B9-$2BA0E2 (42 bytes)
+  incbin "!baserom":$15A0B9..$15A0E3    ; $2BA0B9-$2BA0E2 (42 bytes)  same bytes as USA $2B:A0B9; USA evidence: read at $2B:A0FB, Y = 0-$29
 
 SMW_DrawEndingTileList:
   LDA.b #$10                            ; $2BA0E3  OAM from $0390: tiles/props $2BA08F/$2BA0B9 until $FF
@@ -577,11 +582,11 @@ SMW_DrawEndingTileList:
   LDX.b #$90                            ; $2BA0ED
   LDY.b #$00                            ; $2BA0EF
 CODE_2BA0F1:
-  LDA.w DATA_2BA08F,y                   ; $2BA0F1
+  LDA.w SMW_EndingOAMTiles,y            ; $2BA0F1
   CMP.b #$FF                            ; $2BA0F4
   BEQ CODE_2BA11A                       ; $2BA0F6
   STA.w $0302,x                         ; $2BA0F8
-  LDA.w DATA_2BA0B9,y                   ; $2BA0FB
+  LDA.w SMW_EndingOAMProps,y            ; $2BA0FB
   STA.w $0303,x                         ; $2BA0FE
   LDA.b $00                             ; $2BA101
   STA.w $0300,x                         ; $2BA103
@@ -1862,7 +1867,7 @@ SMW_LoadEndingScenePalette:
   AND.w #$000F                          ; $2BABE4
   ASL                                   ; $2BABE7
   TAX                                   ; $2BABE8
-  LDA.l DATA_30B090,x                   ; $2BABE9
+  LDA.l SMW_BackAreaColors,x            ; $2BABE9
   STA.w $0701                           ; $2BABED
   LDA.w #$B0A0                          ; $2BABF0
   STA.b $00                             ; $2BABF3
@@ -1902,13 +1907,14 @@ CODE_2BAC1B:
   STA.w $0684,x                         ; $2BAC38
   SEP.b #$30                            ; $2BAC3B
   RTS                                   ; $2BAC3D
-  incbin "!baserom":$15AC3E..$15AD6D    ; $2BAC3E-$2BAD6C (303 bytes)
-DATA_2BAD6D:
+SMW_EndingLayer1Objects:
+  incbin "!baserom":$15AC3E..$15AD6D    ; $2BAC3E-$2BAD6C (303 bytes)  same bytes as USA $2B:AC2C; USA evidence: 13 object streams in the layer 1 format (5-byte header, objects, $FF) back to back, from SMW_EndingLayer1Ptrs; the last ($AD55) is also layer 2 for page $0C
+SMW_EndingLayer1Ptrs:
 ; data, 26 bytes (extent guessed); from read at $2BADBC
-  incbin "!baserom":$15AD6D..$15AD87    ; $2BAD6D-$2BAD86 (26 bytes)
-DATA_2BAD87:
+  incbin "!baserom":$15AD6D..$15AD87    ; $2BAD6D-$2BAD86 (26 bytes)  13 words (bank $2B), read at $2B:ADBC indexed by $1DE9*2
+SMW_EndingLayer2Ptrs:
 ; data, 26 bytes (extent guessed); from read at $2BADC1
-  incbin "!baserom":$15AD87..$15ADA1    ; $2BAD87-$2BADA0 (26 bytes)
+  incbin "!baserom":$15AD87..$15ADA1    ; $2BAD87-$2BADA0 (26 bytes)  13 words, read at $2B:ADC1; bank $FF (background RLE in $2B) except page $0C
 
 SMW_AdvanceCreditsPage:
   PHB                                   ; $2BADA1  INC $1DE9, page data pointers $65-$6A
@@ -1927,22 +1933,22 @@ CODE_2BADB2:
   STA.b $67                             ; $2BADB6
   STX.b $6A                             ; $2BADB8
   REP.b #$20                            ; $2BADBA
-  LDA.w DATA_2BAD6D,y                   ; $2BADBC
+  LDA.w SMW_EndingLayer1Ptrs,y          ; $2BADBC
   STA.b $65                             ; $2BADBF
-  LDA.w DATA_2BAD87,y                   ; $2BADC1
+  LDA.w SMW_EndingLayer2Ptrs,y          ; $2BADC1
   STA.b $68                             ; $2BADC4
   SEP.b #$20                            ; $2BADC6
   PLB                                   ; $2BADC8
   RTL                                   ; $2BADC9
-DATA_2BADCA:
+SMW_EndingWindowX:
 ; data, 13 bytes (extent guessed); from read at $2BAE5F
-  incbin "!baserom":$15ADCA..$15ADD7    ; $2BADCA-$2BADD6 (13 bytes)
-DATA_2BADD7:
+  incbin "!baserom":$15ADCA..$15ADD7    ; $2BADCA-$2BADD6 (13 bytes)  same bytes as USA $2B:ADB8; USA evidence: read at $2B:AE4D/$AE5C indexed by $1DE9
+SMW_EndingLayer1Y:
 ; data, 26 bytes (extent guessed); from read at $2BAE7C
-  incbin "!baserom":$15ADD7..$15ADF1    ; $2BADD7-$2BADF0 (26 bytes)
-DATA_2BADF1:
+  incbin "!baserom":$15ADD7..$15ADF1    ; $2BADD7-$2BADF0 (26 bytes)  same bytes as USA $2B:ADC5; USA evidence: 13 words, read at $2B:AE6A indexed by $1DE9*2 -> $20
+SMW_EndingStripePtrs:
 ; data, 1 bytes (extent guessed); from read at $2BAE2D
-  incbin "!baserom":$15ADF1..$15ADF2    ; $2BADF1-$2BADF1 (1 bytes)
+  incbin "!baserom":$15ADF1..$15ADF2    ; $2BADF1-$2BADF1 (1 bytes)  same bytes as USA $2B:ADDF; USA evidence: 13 words (bank $2C set at $2B:AE27), read at $2B:AE1B/$AE21 indexed by $1DE9*2; each list is copied a word at a time until $FFFF
 DATA_2BADF2:
 ; data, 25 bytes (extent guessed); from read at $2BAE33
   incbin "!baserom":$15ADF2..$15AE0B    ; $2BADF2-$2BAE0A (25 bytes)
@@ -1968,7 +1974,7 @@ SMW_InitCreditsPage:
   LDA.w $1DE9                           ; $2BAE28
   ASL                                   ; $2BAE2B
   TAY                                   ; $2BAE2C
-  LDA.w DATA_2BADF1,y                   ; $2BAE2D
+  LDA.w SMW_EndingStripePtrs,y          ; $2BAE2D
   STA.w $0000                           ; $2BAE30
   LDA.w DATA_2BADF2,y                   ; $2BAE33
   STA.w $0001                           ; $2BAE36
@@ -1993,18 +1999,18 @@ CODE_2BAE45:
 CODE_2BAE5D:
   PLX                                   ; $2BAE5D
   PLY                                   ; $2BAE5E
-  LDA.w DATA_2BADCA,y                   ; $2BAE5F
+  LDA.w SMW_EndingWindowX,y             ; $2BAE5F
   STA.w $04A3                           ; $2BAE62
   STA.w $04AD                           ; $2BAE65
   STA.w $04B7                           ; $2BAE68
   LDA.b #$88                            ; $2BAE6B
   SEC                                   ; $2BAE6D
-  SBC.w DATA_2BADCA,y                   ; $2BAE6E
+  SBC.w SMW_EndingWindowX,y             ; $2BAE6E
   STA.w $04A6                           ; $2BAE71
   STA.w $04B0                           ; $2BAE74
   STA.w $04BA                           ; $2BAE77
   REP.b #$20                            ; $2BAE7A
-  LDA.w DATA_2BADD7,x                   ; $2BAE7C
+  LDA.w SMW_EndingLayer1Y,x             ; $2BAE7C
   STA.b $20                             ; $2BAE7F
   LDA.w $1DE9                           ; $2BAE81
   AND.w #$00FF                          ; $2BAE84
@@ -2083,9 +2089,9 @@ SMW_CreditsCheckTimerDone:
 SMW_RunCreditsFrame_Draw:
   SEP.b #$20                            ; $2BAF21  SEP #$20, JMP SMW_DrawCreditsPageSprites
   JMP SMW_DrawCreditsPageSprites        ; $2BAF23
-DATA_2BAF26:
+SMW_EndingOAMLists:
 ; data, 1 bytes (extent guessed); from read at $2BB600
-  incbin "!baserom":$15AF26..$15AF27    ; $2BAF26-$2BAF26 (1 bytes)
+  incbin "!baserom":$15AF26..$15AF27    ; $2BAF26-$2BAF26 (1 bytes)  same bytes as USA $2B:AF14; USA evidence: 13 lists of 4-byte OAM entries (Y, tile, attributes, flags), each ended by $FF, back to back; read at $2B:B5EE/$B614/$B61A/$B620 from offsets in SMW_EndingOAMListOffsets
 DATA_2BAF27:
 ; data, 1 bytes (extent guessed); from read at $2BB626
   incbin "!baserom":$15AF27..$15AF28    ; $2BAF27-$2BAF27 (1 bytes)
@@ -2095,9 +2101,9 @@ DATA_2BAF28:
 DATA_2BAF29:
 ; data, 1678 bytes (extent guessed); from read at $2BB5F3
   incbin "!baserom":$15AF29..$15B5B7    ; $2BAF29-$2BB5B6 (1678 bytes)
-DATA_2BB5B7:
+SMW_EndingOAMListOffsets:
 ; data, 26 bytes (extent guessed); from read at $2BB5E5
-  incbin "!baserom":$15B5B7..$15B5D1    ; $2BB5B7-$2BB5D0 (26 bytes)
+  incbin "!baserom":$15B5B7..$15B5D1    ; $2BB5B7-$2BB5D0 (26 bytes)  same bytes as USA $2B:B5A5; USA evidence: 13 words, read at $2B:B5D3 indexed by $1DE9*2; ends where the reader starts ($2B:B5BF)
 
 SMW_DrawCreditsPageSprites:
   LDA.b #$00                            ; $2BB5D1  OAM list for page $1DE9 (pointers $2BB5A5 into $2BAF14, $FF ends), X relative to $1A or $1462
@@ -2112,7 +2118,7 @@ CODE_2BB5DF:
   ASL                                   ; $2BB5E1
   REP.b #$10                            ; $2BB5E2
   TAY                                   ; $2BB5E4
-  LDX.w DATA_2BB5B7,y                   ; $2BB5E5
+  LDX.w SMW_EndingOAMListOffsets,y      ; $2BB5E5
   LDY.w #$007F                          ; $2BB5E8
   STY.b $01                             ; $2BB5EB
   LDY.w #$01FC                          ; $2BB5ED
@@ -2126,7 +2132,7 @@ CODE_2BB5F0:
 CODE_2BB5FD:
   STY.b $03                             ; $2BB5FD
   PLY                                   ; $2BB5FF
-  LDA.w DATA_2BAF26,x                   ; $2BB600
+  LDA.w SMW_EndingOAMLists,x            ; $2BB600
   CMP.b #$FF                            ; $2BB603
   BEQ CODE_2BB648                       ; $2BB605
   SEC                                   ; $2BB607
@@ -2167,7 +2173,125 @@ CODE_2BB5FD:
 CODE_2BB648:
   SEP.b #$10                            ; $2BB648
   RTS                                   ; $2BB64A
-  incbin "!baserom":$15B64B..$15C94E    ; $2BB64B-$2BC94D (4867 bytes)
+SMW_StripeImage47:
+  incbin "!baserom":$15B64B..$15B684    ; $2BB64B-$2BB683 (57 bytes)  same bytes as USA $2B:B639; USA evidence: stripe image, entry $47 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+  incbin "!baserom":$15B684..$15B800    ; $2BB684-$2BB7FF (380 bytes)
+SMW_StripeImage05:
+  incbin "!baserom":$15B800..$15B9BF    ; $2BB800-$2BB9BE (447 bytes)  same bytes as USA $2B:B800; USA evidence: stripe image, entry $05 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage45:
+  incbin "!baserom":$15B9BF..$15BA56    ; $2BB9BF-$2BBA55 (151 bytes)  same bytes as USA $2B:B9BF; USA evidence: stripe image, entry $45 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage43:
+  incbin "!baserom":$15BA56..$15BBB9    ; $2BBA56-$2BBBB8 (355 bytes)  same bytes as USA $2B:BA56; USA evidence: stripe image, entry $43 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage44:
+  incbin "!baserom":$15BBB9..$15BD02    ; $2BBBB9-$2BBD01 (329 bytes)  same bytes as USA $2B:BBB9; USA evidence: stripe image, entry $44 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage55:
+  incbin "!baserom":$15BD02..$15BE85    ; $2BBD02-$2BBE84 (387 bytes)  same bytes as USA $2B:BD02; USA evidence: stripe image, entry $55 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage12:
+  incbin "!baserom":$15BE85..$15BEBA    ; $2BBE85-$2BBEB9 (53 bytes)  same bytes as USA $2B:BE85; USA evidence: stripe image, entry $12 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage11:
+  incbin "!baserom":$15BEBA..$15BEEF    ; $2BBEBA-$2BBEEE (53 bytes)  same bytes as USA $2B:BEBA; USA evidence: stripe image, entry $11 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage10:
+  incbin "!baserom":$15BEEF..$15BF24    ; $2BBEEF-$2BBF23 (53 bytes)  same bytes as USA $2B:BEEF; USA evidence: stripe image, entry $10 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage0F:
+  incbin "!baserom":$15BF24..$15BF59    ; $2BBF24-$2BBF58 (53 bytes)  same bytes as USA $2B:BF24; USA evidence: stripe image, entry $0F of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage0E:
+  incbin "!baserom":$15BF59..$15BF8E    ; $2BBF59-$2BBF8D (53 bytes)  same bytes as USA $2B:BF59; USA evidence: stripe image, entry $0E of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage0D:
+  incbin "!baserom":$15BF8E..$15BFC3    ; $2BBF8E-$2BBFC2 (53 bytes)  same bytes as USA $2B:BF8E; USA evidence: stripe image, entry $0D of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage0C:
+  incbin "!baserom":$15BFC3..$15BFF2    ; $2BBFC3-$2BBFF1 (47 bytes)  same bytes as USA $2B:BFC3; USA evidence: stripe image, entry $0C of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end (its $FF terminator at $2B:BFF1 is also entries $0B/$1B/$2B, an empty list)
+SMW_StripeImage1A:
+  incbin "!baserom":$15BFF2..$15C027    ; $2BBFF2-$2BC026 (53 bytes)  same bytes as USA $2B:BFF2; USA evidence: stripe image, entry $1A of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage19:
+  incbin "!baserom":$15C027..$15C05C    ; $2BC027-$2BC05B (53 bytes)  same bytes as USA $2B:C027; USA evidence: stripe image, entry $19 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage18:
+  incbin "!baserom":$15C05C..$15C091    ; $2BC05C-$2BC090 (53 bytes)  same bytes as USA $2B:C05C; USA evidence: stripe image, entry $18 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage17:
+  incbin "!baserom":$15C091..$15C0C6    ; $2BC091-$2BC0C5 (53 bytes)  same bytes as USA $2B:C091; USA evidence: stripe image, entry $17 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage16:
+  incbin "!baserom":$15C0C6..$15C0FB    ; $2BC0C6-$2BC0FA (53 bytes)  same bytes as USA $2B:C0C6; USA evidence: stripe image, entry $16 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage15:
+  incbin "!baserom":$15C0FB..$15C130    ; $2BC0FB-$2BC12F (53 bytes)  same bytes as USA $2B:C0FB; USA evidence: stripe image, entry $15 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage14:
+  incbin "!baserom":$15C130..$15C165    ; $2BC130-$2BC164 (53 bytes)  same bytes as USA $2B:C130; USA evidence: stripe image, entry $14 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage13:
+  incbin "!baserom":$15C165..$15C190    ; $2BC165-$2BC18F (43 bytes)  same bytes as USA $2B:C165; USA evidence: stripe image, entry $13 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage22:
+  incbin "!baserom":$15C190..$15C1C5    ; $2BC190-$2BC1C4 (53 bytes)  same bytes as USA $2B:C190; USA evidence: stripe image, entry $22 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage21:
+  incbin "!baserom":$15C1C5..$15C1FA    ; $2BC1C5-$2BC1F9 (53 bytes)  same bytes as USA $2B:C1C5; USA evidence: stripe image, entry $21 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage20:
+  incbin "!baserom":$15C1FA..$15C22F    ; $2BC1FA-$2BC22E (53 bytes)  same bytes as USA $2B:C1FA; USA evidence: stripe image, entry $20 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage1F:
+  incbin "!baserom":$15C22F..$15C264    ; $2BC22F-$2BC263 (53 bytes)  same bytes as USA $2B:C22F; USA evidence: stripe image, entry $1F of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage1E:
+  incbin "!baserom":$15C264..$15C299    ; $2BC264-$2BC298 (53 bytes)  same bytes as USA $2B:C264; USA evidence: stripe image, entry $1E of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage1D:
+  incbin "!baserom":$15C299..$15C2CE    ; $2BC299-$2BC2CD (53 bytes)  same bytes as USA $2B:C299; USA evidence: stripe image, entry $1D of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage1C:
+  incbin "!baserom":$15C2CE..$15C2F9    ; $2BC2CE-$2BC2F8 (43 bytes)  same bytes as USA $2B:C2CE; USA evidence: stripe image, entry $1C of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage2A:
+  incbin "!baserom":$15C2F9..$15C32E    ; $2BC2F9-$2BC32D (53 bytes)  same bytes as USA $2B:C2F9; USA evidence: stripe image, entry $2A of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage29:
+  incbin "!baserom":$15C32E..$15C363    ; $2BC32E-$2BC362 (53 bytes)  same bytes as USA $2B:C32E; USA evidence: stripe image, entry $29 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage28:
+  incbin "!baserom":$15C363..$15C398    ; $2BC363-$2BC397 (53 bytes)  same bytes as USA $2B:C363; USA evidence: stripe image, entry $28 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage27:
+  incbin "!baserom":$15C398..$15C3CD    ; $2BC398-$2BC3CC (53 bytes)  same bytes as USA $2B:C398; USA evidence: stripe image, entry $27 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage26:
+  incbin "!baserom":$15C3CD..$15C402    ; $2BC3CD-$2BC401 (53 bytes)  same bytes as USA $2B:C3CD; USA evidence: stripe image, entry $26 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage25:
+  incbin "!baserom":$15C402..$15C437    ; $2BC402-$2BC436 (53 bytes)  same bytes as USA $2B:C402; USA evidence: stripe image, entry $25 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage24:
+  incbin "!baserom":$15C437..$15C46C    ; $2BC437-$2BC46B (53 bytes)  same bytes as USA $2B:C437; USA evidence: stripe image, entry $24 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage23:
+  incbin "!baserom":$15C46C..$15C49F    ; $2BC46C-$2BC49E (51 bytes)  same bytes as USA $2B:C46C; USA evidence: stripe image, entry $23 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage32:
+  incbin "!baserom":$15C49F..$15C4D4    ; $2BC49F-$2BC4D3 (53 bytes)  same bytes as USA $2B:C49F; USA evidence: stripe image, entry $32 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage31:
+  incbin "!baserom":$15C4D4..$15C509    ; $2BC4D4-$2BC508 (53 bytes)  same bytes as USA $2B:C4D4; USA evidence: stripe image, entry $31 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage30:
+  incbin "!baserom":$15C509..$15C53E    ; $2BC509-$2BC53D (53 bytes)  same bytes as USA $2B:C509; USA evidence: stripe image, entry $30 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage2F:
+  incbin "!baserom":$15C53E..$15C573    ; $2BC53E-$2BC572 (53 bytes)  same bytes as USA $2B:C53E; USA evidence: stripe image, entry $2F of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage2E:
+  incbin "!baserom":$15C573..$15C5A8    ; $2BC573-$2BC5A7 (53 bytes)  same bytes as USA $2B:C573; USA evidence: stripe image, entry $2E of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage2D:
+  incbin "!baserom":$15C5A8..$15C5DD    ; $2BC5A8-$2BC5DC (53 bytes)  same bytes as USA $2B:C5A8; USA evidence: stripe image, entry $2D of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage2C:
+  incbin "!baserom":$15C5DD..$15C612    ; $2BC5DD-$2BC611 (53 bytes)  same bytes as USA $2B:C5DD; USA evidence: stripe image, entry $2C of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage3A:
+  incbin "!baserom":$15C612..$15C647    ; $2BC612-$2BC646 (53 bytes)  same bytes as USA $2B:C612; USA evidence: stripe image, entry $3A of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage39:
+  incbin "!baserom":$15C647..$15C67C    ; $2BC647-$2BC67B (53 bytes)  same bytes as USA $2B:C647; USA evidence: stripe image, entry $39 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage38:
+  incbin "!baserom":$15C67C..$15C6B1    ; $2BC67C-$2BC6B0 (53 bytes)  same bytes as USA $2B:C67C; USA evidence: stripe image, entry $38 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage37:
+  incbin "!baserom":$15C6B1..$15C6E6    ; $2BC6B1-$2BC6E5 (53 bytes)  same bytes as USA $2B:C6B1; USA evidence: stripe image, entry $37 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage36:
+  incbin "!baserom":$15C6E6..$15C71B    ; $2BC6E6-$2BC71A (53 bytes)  same bytes as USA $2B:C6E6; USA evidence: stripe image, entry $36 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage35:
+  incbin "!baserom":$15C71B..$15C750    ; $2BC71B-$2BC74F (53 bytes)  same bytes as USA $2B:C71B; USA evidence: stripe image, entry $35 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage34:
+  incbin "!baserom":$15C750..$15C785    ; $2BC750-$2BC784 (53 bytes)  same bytes as USA $2B:C750; USA evidence: stripe image, entry $34 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage33:
+  incbin "!baserom":$15C785..$15C7BA    ; $2BC785-$2BC7B9 (53 bytes)  same bytes as USA $2B:C785; USA evidence: stripe image, entry $33 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage42:
+  incbin "!baserom":$15C7BA..$15C7EF    ; $2BC7BA-$2BC7EE (53 bytes)  same bytes as USA $2B:C7BA; USA evidence: stripe image, entry $42 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage41:
+  incbin "!baserom":$15C7EF..$15C824    ; $2BC7EF-$2BC823 (53 bytes)  same bytes as USA $2B:C7EF; USA evidence: stripe image, entry $41 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage40:
+  incbin "!baserom":$15C824..$15C859    ; $2BC824-$2BC858 (53 bytes)  same bytes as USA $2B:C824; USA evidence: stripe image, entry $40 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage3F:
+  incbin "!baserom":$15C859..$15C88E    ; $2BC859-$2BC88D (53 bytes)  same bytes as USA $2B:C859; USA evidence: stripe image, entry $3F of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage3E:
+  incbin "!baserom":$15C88E..$15C8C3    ; $2BC88E-$2BC8C2 (53 bytes)  same bytes as USA $2B:C88E; USA evidence: stripe image, entry $3E of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage3D:
+  incbin "!baserom":$15C8C3..$15C8F8    ; $2BC8C3-$2BC8F7 (53 bytes)  same bytes as USA $2B:C8C3; USA evidence: stripe image, entry $3D of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage3C:
+  incbin "!baserom":$15C8F8..$15C92D    ; $2BC8F8-$2BC92C (53 bytes)  same bytes as USA $2B:C8F8; USA evidence: stripe image, entry $3C of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
+SMW_StripeImage3B:
+  incbin "!baserom":$15C92D..$15C94E    ; $2BC92D-$2BC94D (33 bytes)  same bytes as USA $2B:C92D; USA evidence: stripe image, entry $3B of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 
 SMW_CutsceneTimedTextStripe:
   LDA.w $1443                           ; $2BC94E  DEC $1443; every $20 frames $12 = ((cutscene-1)*8 + $1443>>5)*3 + $21
@@ -2224,7 +2348,7 @@ CODE_2BC99A:
   JSL SMW_JumpEngine                    ; $2BC9A1
 DATA_2BC9A5:
   dw SMW_RunCutsceneStep                ; $2BC9A5
-  dw $C9CC                              ; $2BC9A7
+  dw SMW_Cutscene_01                    ; $2BC9A7
   dw SMW_Cutscene_02                    ; $2BC9A9
   dw SMW_Cutscene_03                    ; $2BC9AB
   dw SMW_Cutscene_04                    ; $2BC9AD
@@ -2242,8 +2366,17 @@ DATA_2BC9C0:
   dw SMW_CutsceneStep_03                ; $2BC9C6
   dw SMW_CutsceneStep_04                ; $2BC9C8
   dw SMW_CutsceneStep_05                ; $2BC9CA
-  dw SMW_CutsceneStep_06                ; $2BC9CC
-  incbin "!baserom":$15C9CE..$15C9E0    ; $2BC9CE-$2BC9DF (18 bytes)
+
+SMW_Cutscene_01:
+  JSR SMW_CutsceneMoveDrawObject1       ; $2BC9CC
+  LDA.w $1442                           ; $2BC9CF
+  JSL SMW_JumpEngine                    ; $2BC9D2
+DATA_2BC9D6:
+  dw CODE_2BD003                        ; $2BC9D6
+  dw SMW_CutsceneStep_03                ; $2BC9D8
+  dw SMW_CutsceneStep_04                ; $2BC9DA
+  dw CODE_2BD557                        ; $2BC9DC
+  dw SMW_CutsceneStep_05                ; $2BC9DE
 SMW_Cutscene_04:
   JSR SMW_CutsceneDrawTileE0            ; $2BC9E0
   JSR SMW_CutsceneMoveDrawObject1       ; $2BC9E3
@@ -2600,7 +2733,7 @@ SMW_CutsceneStep_02:
   ASL                                   ; $2BCC6F
   TAX                                   ; $2BCC70
   REP.b #$20                            ; $2BCC71
-  LDA.l DATA_30B090,x                   ; $2BCC73
+  LDA.l SMW_BackAreaColors,x            ; $2BCC73
   STA.w $0701                           ; $2BCC77
   SEP.b #$20                            ; $2BCC7A
   INC.w $1442                           ; $2BCC7C
@@ -2811,7 +2944,6 @@ CODE_2BCE1B:
   JSR SMW_CutsceneObjApplyYSpeed        ; $2BCE1B
 CODE_2BCE1E:
   LDA.b #$77                            ; $2BCE1E
-SMW_CutsceneStep_06:
   SEC                                   ; $2BCE20
   SBC.w $0B41                           ; $2BCE21
   STA.w $0B43                           ; $2BCE24
@@ -3043,7 +3175,56 @@ CODE_2BCFF7:
   BRL SMW_CutsceneStep_05               ; $2BCFFF
 CODE_2BD002:
   RTS                                   ; $2BD002
-  incbin "!baserom":$15D003..$15D069    ; $2BD003-$2BD068 (102 bytes)
+CODE_2BD003:
+  LDA.w $143E                           ; $2BD003
+  CMP.b #$01                            ; $2BD006
+  BEQ CODE_2BD034                       ; $2BD008
+  CMP.b #$02                            ; $2BD00A
+  BEQ CODE_2BD019                       ; $2BD00C
+  CMP.b #$03                            ; $2BD00E
+  BEQ CODE_2BD03E                       ; $2BD010
+  LDA.b #$10                            ; $2BD012
+  STA.w $143F                           ; $2BD014
+  BRA CODE_2BD046                       ; $2BD017
+CODE_2BD019:
+  LDA.w $143F                           ; $2BD019
+  AND.b #$F8                            ; $2BD01C
+  BEQ CODE_2BD023                       ; $2BD01E
+  JSR CODE_2BD069                       ; $2BD020
+CODE_2BD023:
+  JSR SMW_JitterLayer1X                 ; $2BD023
+  DEC.w $143F                           ; $2BD026
+  BPL CODE_2BD046                       ; $2BD029
+  STZ.w $143E                           ; $2BD02B
+  STZ.b $1A                             ; $2BD02E
+  STZ.b $1B                             ; $2BD030
+  BRA CODE_2BD046                       ; $2BD032
+CODE_2BD034:
+  LDA.b #$3F                            ; $2BD034
+  STA.w $143F                           ; $2BD036
+  LDA.b #$03                            ; $2BD039
+  STA.w $143E                           ; $2BD03B
+CODE_2BD03E:
+  DEC.w $143F                           ; $2BD03E
+  BPL CODE_2BD046                       ; $2BD041
+  INC.w $1442                           ; $2BD043
+CODE_2BD046:
+  LDX.b #$A8                            ; $2BD046
+  LDA.b $1A                             ; $2BD048
+  BEQ CODE_2BD054                       ; $2BD04A
+  BPL CODE_2BD052                       ; $2BD04C
+  LDX.b #$A9                            ; $2BD04E
+  BRA CODE_2BD054                       ; $2BD050
+CODE_2BD052:
+  LDX.b #$A7                            ; $2BD052
+CODE_2BD054:
+  STX.b $00                             ; $2BD054
+  STX.b $02                             ; $2BD056
+  LDA.b #$5F                            ; $2BD058
+  STA.b $01                             ; $2BD05A
+  LDX.b #$08                            ; $2BD05C
+  BRL CODE_2BCC06                       ; $2BD05E
+  incbin "!baserom":$15D061..$15D069    ; $2BD061-$2BD068 (8 bytes)
 
 CODE_2BD069:
   LDY.b #$00                            ; $2BD069
@@ -3212,7 +3393,8 @@ CODE_2BD19C:
   JSR CODE_2BD5C6                       ; $2BD1A3
 CODE_2BD1A6:
   RTS                                   ; $2BD1A6
-  incbin "!baserom":$15D1A7..$15D1D0    ; $2BD1A7-$2BD1CF (41 bytes)
+SMW_CutsceneStripeD1A7:
+  incbin "!baserom":$15D1A7..$15D1D0    ; $2BD1A7-$2BD1CF (41 bytes)  same bytes as USA $2B:D1A7; USA evidence: 41 bytes copied to the stripe buffer at $2B:D1D9 (Y = $28..0)
 
 SMW_CutsceneAppendStripe_D1A7:
   LDY.b #$28                            ; $2BD1D0  $29 bytes from $2BD1A7 appended to the stripe buffer
@@ -3231,7 +3413,10 @@ CODE_2BD1D9:
   ADC.l $7F837B                         ; $2BD1E7
   STA.l $7F837B                         ; $2BD1EB
   RTS                                   ; $2BD1EF
-  incbin "!baserom":$15D1F0..$15D22D    ; $2BD1F0-$2BD22C (61 bytes)
+SMW_CutsceneStripeD1F0:
+  incbin "!baserom":$15D1F0..$15D1FD    ; $2BD1F0-$2BD1FC (13 bytes)  same bytes as USA $2B:D1F0; USA evidence: 13 bytes copied at $2B:D23C (Y = $0C..0)
+SMW_CutsceneStripeAddrs:
+  incbin "!baserom":$15D1FD..$15D22D    ; $2BD1FD-$2BD22C (48 bytes)  same bytes as USA $2B:D1FD; USA evidence: VRAM address words ($20F4, $2114 ... in steps of $20), read at $2B:D269/$D270 with Y from $94/$1446 (Y = $1C ends the effect); ends where code starts
 
 CODE_2BD22D:
   LDA.l $7F837B                         ; $2BD22D
@@ -3626,7 +3811,63 @@ CODE_2BD523:
   STZ.w $0420,x                         ; $2BD553
 CODE_2BD556:
   RTS                                   ; $2BD556
-  incbin "!baserom":$15D557..$15D5C6    ; $2BD557-$2BD5C5 (111 bytes)
+CODE_2BD557:
+  LDA.w $1446                           ; $2BD557
+  BNE CODE_2BD564                       ; $2BD55A
+  STZ.w $0B44                           ; $2BD55C
+  STZ.w $0B53                           ; $2BD55F
+  BRA CODE_2BD5C5                       ; $2BD562
+CODE_2BD564:
+  LDX.b #$03                            ; $2BD564
+  LDA.b #$06                            ; $2BD566
+  STA.w $0B14,x                         ; $2BD568
+  LDA.b #$01                            ; $2BD56B
+  STA.w $0B05,x                         ; $2BD56D
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BD570
+  JSR SMW_CutsceneObjApplyXSpeed        ; $2BD573
+  LDA.w $0B50,x                         ; $2BD576
+  CMP.b #$0D                            ; $2BD579
+  BCC CODE_2BD585                       ; $2BD57B
+  STZ.w $1446                           ; $2BD57D
+  INC.w $1442                           ; $2BD580
+  BRA CODE_2BD5C5                       ; $2BD583
+CODE_2BD585:
+  LDX.b #$0F                            ; $2BD585
+  LDY.b #$0C                            ; $2BD587
+  LDA.b $19                             ; $2BD589
+  BNE CODE_2BD58F                       ; $2BD58B
+  LDX.b #$13                            ; $2BD58D
+CODE_2BD58F:
+  STX.b $00                             ; $2BD58F
+  STY.b $01                             ; $2BD591
+  LDX.b #$34                            ; $2BD593
+  LDA.w $0B53                           ; $2BD595
+  CLC                                   ; $2BD598
+  ADC.b $94                             ; $2BD599
+  CLC                                   ; $2BD59B
+  ADC.b $01                             ; $2BD59C
+  STA.w $0200,x                         ; $2BD59E
+  LDA.w $0B44                           ; $2BD5A1
+  CLC                                   ; $2BD5A4
+  ADC.b $96                             ; $2BD5A5
+  CLC                                   ; $2BD5A7
+  ADC.b $00                             ; $2BD5A8
+  STA.w $0201,x                         ; $2BD5AA
+  LDA.w $0B53                           ; $2BD5AD
+  LSR                                   ; $2BD5B0
+  LSR                                   ; $2BD5B1
+  TAY                                   ; $2BD5B2
+  LDA.w $D4F4,y                         ; $2BD5B3
+  STA.w $0202,x                         ; $2BD5B6
+  LDA.b #$33                            ; $2BD5B9
+  STA.w $0203,x                         ; $2BD5BB
+  TXA                                   ; $2BD5BE
+  LSR                                   ; $2BD5BF
+  LSR                                   ; $2BD5C0
+  TAX                                   ; $2BD5C1
+  STZ.w $0420,x                         ; $2BD5C2
+CODE_2BD5C5:
+  RTS                                   ; $2BD5C5
 
 CODE_2BD5C6:
   INC.w $1442                           ; $2BD5C6
@@ -3920,7 +4161,41 @@ CODE_2BD858:
   LDA.b #$02                            ; $2BD869
   STA.w $0480                           ; $2BD86B
   RTS                                   ; $2BD86E
-  incbin "!baserom":$15D86F..$15F7DF    ; $2BD86F-$2BF7DE (8048 bytes)
+  incbin "!baserom":$15D86F..$15D900    ; $2BD86F-$2BD8FF (145 bytes)
+SMW_BGTilemap_D900:
+  incbin "!baserom":$15D900..$15DAB9    ; $2BD900-$2BDAB8 (441 bytes)  same bytes as USA $2B:D900; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 285 layer 2 pointers with bank $FF (levels 017, 019, 01E...)
+SMW_BGTilemap_DAB9:
+  incbin "!baserom":$15DAB9..$15DC71    ; $2BDAB9-$2BDC70 (440 bytes)  same bytes as USA $2B:DAB9; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 6 layer 2 pointers with bank $FF (levels 00A, 011, 018...)
+SMW_BGTilemap_DC71:
+  incbin "!baserom":$15DC71..$15DD44    ; $2BDC71-$2BDD43 (211 bytes)  same bytes as USA $2B:DC71; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 1 layer 2 pointers with bank $FF (levels 125)
+SMW_BGTilemap_DD44:
+  incbin "!baserom":$15DD44..$15DE54    ; $2BDD44-$2BDE53 (272 bytes)  same bytes as USA $2B:DD44; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 19 layer 2 pointers with bank $FF (levels 001, 002, 00C...)
+SMW_BGTilemap_DE54:
+  incbin "!baserom":$15DE54..$15DF59    ; $2BDE54-$2BDF58 (261 bytes)  same bytes as USA $2B:DE54; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 12 layer 2 pointers with bank $FF (levels 006, 012, 015...)
+SMW_BGTilemap_DF59:
+  incbin "!baserom":$15DF59..$15E103    ; $2BDF59-$2BE102 (426 bytes)  same bytes as USA $2B:DF59; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 16 layer 2 pointers with bank $FF (levels 024, 0BE, 0C0...)
+SMW_BGTilemap_E103:
+  incbin "!baserom":$15E103..$15E472    ; $2BE103-$2BE471 (879 bytes)  same bytes as USA $2B:E103; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 7 layer 2 pointers with bank $FF (levels 01F, 101, 10D...)
+SMW_BGTilemap_E472:
+  incbin "!baserom":$15E472..$15E674    ; $2BE472-$2BE673 (514 bytes)  same bytes as USA $2B:E472; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 2 layer 2 pointers with bank $FF (levels 0C6, 12B)
+SMW_BGTilemap_E674:
+  incbin "!baserom":$15E674..$15E684    ; $2BE674-$2BE683 (16 bytes)  same bytes as USA $2B:E674; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 19 layer 2 pointers with bank $FF (levels 000, 008, 014...)
+SMW_BGTilemap_E684:
+  incbin "!baserom":$15E684..$15E7C0    ; $2BE684-$2BE7BF (316 bytes)  same bytes as USA $2B:E684; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 6 layer 2 pointers with bank $FF (levels 0C8, 119, 132...)
+SMW_BGTilemap_E7C0:
+  incbin "!baserom":$15E7C0..$15E8EE    ; $2BE7C0-$2BE8ED (302 bytes)  same bytes as USA $2B:E7C0; USA evidence: BG tilemap RLE (unpacks to 865 bytes at $7EB900), 5 layer 2 pointers with bank $FF (levels 01C, 023, 108...)
+SMW_BGTilemap_E8EE:
+  incbin "!baserom":$15E8EE..$15E8FE    ; $2BE8EE-$2BE8FD (16 bytes)  same bytes as USA $2B:E8EE; USA evidence: BG tilemap RLE (unpacks to 865 bytes at $7EB900), 2 layer 2 pointers with bank $FF (levels 0F7, special 5)
+SMW_BGTilemap_E8FE:
+  incbin "!baserom":$15E8FE..$15EC82    ; $2BE8FE-$2BEC81 (900 bytes)  same bytes as USA $2B:E8FE; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 30 layer 2 pointers with bank $FF (levels 01D, 0C2, 0D2...)
+SMW_BGTilemap_EC82:
+  incbin "!baserom":$15EC82..$15EF80    ; $2BEC82-$2BEF7F (766 bytes)  same bytes as USA $2B:EC82; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 8 layer 2 pointers with bank $FF (levels 003, 005, 106...)
+SMW_BGTilemap_EF80:
+  incbin "!baserom":$15EF80..$15F175    ; $2BEF80-$2BF174 (501 bytes)  same bytes as USA $2B:EF80; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 23 layer 2 pointers with bank $FF (levels 004, 013, 021...)
+SMW_BGTilemap_F175:
+  incbin "!baserom":$15F175..$15F45A    ; $2BF175-$2BF459 (741 bytes)  same bytes as USA $2B:F175; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 1 layer 2 pointers with bank $FF (levels 0F8)
+SMW_BGTilemap_F45A:
+  incbin "!baserom":$15F45A..$15F7DF    ; $2BF45A-$2BF7DE (901 bytes)  same bytes as USA $2B:F45A; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 49 layer 2 pointers with bank $FF (levels 007, 00B, 01B...)
 BIN_2BF7DF:
 ; bin, 2048 bytes (exact); from MVN at $34DC60
   incbin "!baserom":$15F7DF..$15FFDF    ; $2BF7DF-$2BFFDE (2048 bytes)

@@ -87,11 +87,10 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$32D0EA` | `$32D147` | 44 | no | BRA | 0 |
 | `$32D2C7` | `$32D2FA` | 28 | yes | RTS | 0 |
 | `$339624` | `$339627` | 3 | no | RTS | 0 |
+| `$349EA7` | `$349EB2` | 7 | yes | RTS | 0 |
 | `$35C1AE` | `$35C282` | 94 | yes | JMP | 0 |
-| `$058818` | `$05882B` | 10 | no | BRA | 1 |
 | `$0DA01F` | `$0DA038` | 10 | no | RTS | 1 |
 | `$0DEA9D` | `$0DEAA6` | 6 | yes | JMP | 1 |
-| `$0F888D` | `$0F88A0` | 10 | no | BRA | 6 |
 | `$129807` | `$129816` | 8 | yes | RTS | 1 |
 | `$12ED0F` | `$12ED25` | 11 | yes | BRA | 1 |
 | `$13DCAD` | `$13DCC1` | 10 | yes | BRL | 1 |
@@ -101,5 +100,5 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$238A0E` | `$238A4D` | 23 | yes | RTS | 1 |
 | `$238E0B` | `$238E1A` | 8 | yes | RTS | 1 |
 | `$29E2F2` | `$29E5FD` | 330 | yes | RTS | 1 |
-| `$2BD557` | `$2BD5C5` | 52 | yes | RTS | 1 |
 | `$32C0CF` | `$32C0D8` | 5 | no | BRA | 1 |
+| `$35B35B` | `$35B374` | 15 | no | RTL | 1 |

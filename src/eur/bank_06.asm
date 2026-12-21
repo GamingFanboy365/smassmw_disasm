@@ -15,4 +15,35 @@ GFX_068000:
 GFX_06A000:
 ; gfx, 8192 bytes (exact); from DMA at $05E8C4
   incbin "!baserom":$032000..$034000    ; $06A000-$06BFFF (8192 bytes)
-  incbin "!baserom":$034000..$038000    ; $06C000-$06FFFF (16384 bytes)
+SMB1_AnimTilesFrame0:
+  incbin "!baserom":$034000..$034600    ; $06C000-$06C5FF (1536 bytes)  frame 0 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail0:
+  incbin "!baserom":$034600..$034800    ; $06C600-$06C7FF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
+SMB1_AnimTilesFrame1:
+  incbin "!baserom":$034800..$034E00    ; $06C800-$06CDFF (1536 bytes)  frame 1 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail1:
+  incbin "!baserom":$034E00..$035000    ; $06CE00-$06CFFF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
+SMB1_AnimTilesFrame2:
+  incbin "!baserom":$035000..$035600    ; $06D000-$06D5FF (1536 bytes)  frame 2 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail2:
+  incbin "!baserom":$035600..$035800    ; $06D600-$06D7FF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
+SMB1_AnimTilesFrame3:
+  incbin "!baserom":$035800..$035E00    ; $06D800-$06DDFF (1536 bytes)  frame 3 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail3:
+  incbin "!baserom":$035E00..$036000    ; $06DE00-$06DFFF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
+SMB1_AnimTilesFrame4:
+  incbin "!baserom":$036000..$036600    ; $06E000-$06E5FF (1536 bytes)  frame 4 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail4:
+  incbin "!baserom":$036600..$036800    ; $06E600-$06E7FF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
+SMB1_AnimTilesFrame5:
+  incbin "!baserom":$036800..$036E00    ; $06E800-$06EDFF (1536 bytes)  frame 5 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail5:
+  incbin "!baserom":$036E00..$037000    ; $06EE00-$06EFFF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
+SMB1_AnimTilesFrame6:
+  incbin "!baserom":$037000..$037600    ; $06F000-$06F5FF (1536 bytes)  frame 6 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail6:
+  incbin "!baserom":$037600..$037800    ; $06F600-$06F7FF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
+SMB1_AnimTilesFrame7:
+  incbin "!baserom":$037800..$037E00    ; $06F800-$06FDFF (1536 bytes)  frame 7 of 8, DMA'd by SMB1_QueueAnimatedTiles ($05:E6B5 source, length $0600 at $05:E6BE); LL reads its own copy at $10:C000
+SMB1_AnimTilesUnusedTail7:
+  incbin "!baserom":$037E00..$038000    ; $06FE00-$06FFFF (512 bytes)  last $200 of each $800 frame slot: the loader copies only $600; identical in all 8 slots
