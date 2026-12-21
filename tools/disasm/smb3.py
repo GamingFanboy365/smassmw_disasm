@@ -356,3 +356,54 @@ class SMB3Levels:
                 enemies.setdefault(self.P(aen), "SMB3 alternate area")
         for p, wo in sorted(enemies.items()):
             f.add(p, f.stream_length(p, 1, 3, 0xFF), "sprites", wo)
+
+
+# --- player sprite graphics ----------------------------------------------------
+# $20:E079 builds twelve 64-byte DMA slots ($0220-$0237, banks $0238/$0239,
+# sent by $20:F685..$20:F6FE) for the player's current frame ($8D/$8E) and
+# form ($8F/$90).  Per form: a base page and a bank (Mario $20:E061/$20:E06D,
+# Luigi $20:E067/$20:E073).  Per frame: a page offset ($20:BB02; $F0+n means
+# "use form n's page and bank") and six slot bytes at $20:BA5A + $20:BA3E[f],
+# each an index into the word table $21:89E7 of offsets within the page.
+
+def player_gfx(finder, spec):
+    rom, n = finder.rom, len(finder.rom)
+    P = lambda a: snes_to_pc(a, n)
+    nf, forms = spec["frames"], spec["forms"]
+    fidx, slots, pages, offs = (P(spec[k]) for k in ("fidx", "slots", "pages", "offsets"))
+    finder.add(fidx, nf, "bin", "SMB3 player frame slot index")
+    finder.add(pages, nf, "bin", "SMB3 player frame page offset")
+    nslot = max(rom[fidx + f] for f in range(nf)) + 6
+    finder.add(slots, nslot, "bin", "SMB3 player frame slot bytes")
+    maxo = max(rom[slots + i] for i in range(nslot)) >> 1
+    finder.add(offs, 2 * (maxo + 1), "bin", "SMB3 player tile offsets")
+    blocks = set()
+    for pb, bk in spec["sets"]:
+        finder.add(P(pb), forms, "bin", "SMB3 player graphics base pages")
+        finder.add(P(bk), forms, "bin", "SMB3 player graphics banks")
+        base = rom[P(pb):P(pb) + forms]
+        banks = rom[P(bk):P(bk) + forms]
+        for x in range(forms):
+            for f in range(nf):
+                v = rom[pages + f]
+                if v >= 0xF0:
+                    page, bank = base[v - 0xF0], banks[v - 0xF0]
+                else:
+                    page, bank = (v + base[x]) & 0xFF, banks[x]
+                for k in range(6):
+                    i = rom[slots + rom[fidx + f] + k] >> 1
+                    o = rom[offs + 2 * i] | rom[offs + 2 * i + 1] << 8
+                    a = (page << 8) + o
+                    if 0x8000 <= a and a + 0x40 <= 0x10000:
+                        blocks.add((bank << 16) | a)
+    # merge adjacent 64-byte blocks into runs
+    run = None
+    for a in sorted(blocks):
+        if run and a == run[0] + run[1]:
+            run[1] += 0x40
+            continue
+        if run:
+            finder.add(P(run[0]), run[1], "gfx", "SMB3 player sprite tiles (DMA $20:F685)")
+        run = [a, 0x40]
+    if run:
+        finder.add(P(run[0]), run[1], "gfx", "SMB3 player sprite tiles (DMA $20:F685)")

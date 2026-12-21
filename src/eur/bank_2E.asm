@@ -9,4 +9,60 @@
 
 org $2E8000
 
-  incbin "!baserom":$170000..$178000    ; $2E8000-$2EFFFF (32768 bytes)
+  incbin "!baserom":$170000..$174800    ; $2E8000-$2EC7FF (18432 bytes)
+GFX_2EC800:
+; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$174800..$174A40    ; $2EC800-$2ECA3F (576 bytes)
+  incbin "!baserom":$174A40..$174B00    ; $2ECA40-$2ECAFF (192 bytes)
+GFX_2ECB00:
+; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$174B00..$174BC0    ; $2ECB00-$2ECBBF (192 bytes)
+  incbin "!baserom":$174BC0..$174C80    ; $2ECBC0-$2ECC7F (192 bytes)
+GFX_2ECC80:
+; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$174C80..$174F80    ; $2ECC80-$2ECF7F (768 bytes)
+  incbin "!baserom":$174F80..$175800    ; $2ECF80-$2ED7FF (2176 bytes)
+GFX_2ED800:
+; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$175800..$175A40    ; $2ED800-$2EDA3F (576 bytes)
+  incbin "!baserom":$175A40..$175B00    ; $2EDA40-$2EDAFF (192 bytes)
+GFX_2EDB00:
+; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$175B00..$175E00    ; $2EDB00-$2EDDFF (768 bytes)
+  incbin "!baserom":$175E00..$176000    ; $2EDE00-$2EDFFF (512 bytes)
+GFX_2EE000:
+; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$176000..$176240    ; $2EE000-$2EE23F (576 bytes)
+  incbin "!baserom":$176240..$176300    ; $2EE240-$2EE2FF (192 bytes)
+GFX_2EE300:
+; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$176300..$1763C0    ; $2EE300-$2EE3BF (192 bytes)
+  incbin "!baserom":$1763C0..$176400    ; $2EE3C0-$2EE3FF (64 bytes)
+GFX_2EE400:
+; gfx, 896 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$176400..$176780    ; $2EE400-$2EE77F (896 bytes)
+  incbin "!baserom":$176780..$177000    ; $2EE780-$2EEFFF (2176 bytes)
+GFX_2EF000:
+; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$177000..$177240    ; $2EF000-$2EF23F (576 bytes)
+  incbin "!baserom":$177240..$177300    ; $2EF240-$2EF2FF (192 bytes)
+GFX_2EF300:
+; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$177300..$177600    ; $2EF300-$2EF5FF (768 bytes)
+  incbin "!baserom":$177600..$177800    ; $2EF600-$2EF7FF (512 bytes)
+GFX_2EF800:
+; gfx, 256 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$177800..$177900    ; $2EF800-$2EF8FF (256 bytes)
+  incbin "!baserom":$177900..$177A00    ; $2EF900-$2EF9FF (256 bytes)
+GFX_2EFA00:
+; gfx, 64 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$177A00..$177A40    ; $2EFA00-$2EFA3F (64 bytes)
+  incbin "!baserom":$177A40..$177B00    ; $2EFA40-$2EFAFF (192 bytes)
+GFX_2EFB00:
+; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$177B00..$177BC0    ; $2EFB00-$2EFBBF (192 bytes)
+  incbin "!baserom":$177BC0..$177C00    ; $2EFBC0-$2EFBFF (64 bytes)
+GFX_2EFC00:
+; gfx, 128 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
+  incbin "!baserom":$177C00..$177C80    ; $2EFC00-$2EFC7F (128 bytes)
+  incbin "!baserom":$177C80..$178000    ; $2EFC80-$2EFFFF (896 bytes)

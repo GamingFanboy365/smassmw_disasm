@@ -291,20 +291,20 @@
   {
    "bank": "20",
    "code": 25096,
-   "data": 0,
+   "data": 248,
    "padding": 135,
-   "probable": 4441,
+   "probable": 4193,
    "table": 2011,
    "unknown": 1085
   },
   {
    "bank": "21",
    "code": 0,
-   "data": 752,
+   "data": 816,
    "padding": 0,
-   "probable": 29471,
+   "probable": 29320,
    "table": 2505,
-   "unknown": 40
+   "unknown": 127
   },
   {
    "bank": "22",
@@ -417,11 +417,11 @@
   {
    "bank": "2E",
    "code": 0,
-   "data": 0,
+   "data": 6528,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 32768
+   "unknown": 26240
   },
   {
    "bank": "2F",
@@ -561,20 +561,20 @@
   {
    "bank": "3E",
    "code": 0,
-   "data": 0,
+   "data": 12928,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 32768
+   "unknown": 19840
   },
   {
    "bank": "3F",
    "code": 0,
-   "data": 12288,
+   "data": 22016,
    "padding": 0,
    "probable": 0,
    "table": 0,
-   "unknown": 20480
+   "unknown": 10752
   },
   {
    "bank": "40",
@@ -723,15 +723,15 @@
  ],
  "bytes": {
   "code": 446473,
-  "data": 1299910,
+  "data": 1329406,
   "padding": 37698,
-  "probable": 293740,
+  "probable": 293341,
   "table": 22560,
-  "unknown": 521059
+  "unknown": 491962
  },
  "data_kinds": {
-  "bin": 57743,
-  "gfx": 859648,
+  "bin": 58055,
+  "gfx": 888832,
   "level": 107406,
   "lz": 113997,
   "palette": 80,
@@ -740,16 +740,16 @@
   "sprites": 20010
  },
  "labels": {
-  "named": 105,
-  "total": 29335
+  "named": 106,
+  "total": 29401
  },
  "percent": {
-  "classified": 68.918,
-  "named": 0.591,
-  "overall": 34.754
+  "classified": 70.043,
+  "named": 0.605,
+  "overall": 35.324
  },
  "routines": {
-  "named": 42,
+  "named": 43,
   "total": 7109
  },
  "total": 2621440,

@@ -791,8 +791,16 @@ Only regions whose start **and** size are known from the code are listed;
 | `$20AC39` | `$20AC68` | 48 | ptrtable | call at $20AEC5, read at $20AEA9 |
 | `$20AC69` | `$20AC70` | 8 | ptrtable | call at $20AEA3, read at $20AE71 |
 | `$20AC71` | `$20AC80` | 16 | ptrtable | call at $20AEA3, read at $20AE7E |
+| `$20BA3E` | `$20BA59` | 28 | bin | SMB3 player frame slot index, read at $20E0D2 |
+| `$20BA5A` | `$20BB01` | 168 | bin | SMB3 player frame slot bytes |
+| `$20BB02` | `$20BB1D` | 28 | bin | SMB3 player frame page offset, read at $20E080 |
 | `$20CF72` | `$20CF99` | 40 | ptrtable | call at $20D01B, read at $20CFFC |
 | `$20CF9A` | `$20CFC1` | 40 | ptrtable | call at $20D01B, read at $20D002 |
+| `$20E061` | `$20E066` | 6 | bin | SMB3 player graphics base pages, read at $20E0B2 |
+| `$20E067` | `$20E06C` | 6 | bin | SMB3 player graphics base pages, read at $20E091 |
+| `$20E06D` | `$20E072` | 6 | bin | SMB3 player graphics banks, read at $20E0BA |
+| `$20E073` | `$20E078` | 6 | bin | SMB3 player graphics banks, read at $20E099 |
+| `$2189E7` | `$218A26` | 64 | bin | SMB3 player tile offsets, read at $20E0E0 |
 | `$21CA14` | `$21CA18` | 5 | ptrtable | DMA at $20F7E6, read at $20A052 |
 | `$21CA19` | `$21CA1D` | 5 | ptrtable | DMA at $20F7E6, read at $20A058 |
 | `$21CA1E` | `$21CA22` | 5 | ptrtable | DMA at $20F7E6, read at $20A05E |
@@ -1319,6 +1327,20 @@ Only regions whose start **and** size are known from the code are listed;
 | `$2DD800` | `$2DDFFF` | 2048 | gfx | call at $20D01B |
 | `$2DF000` | `$2DF7FF` | 2048 | gfx | call at $20D01B |
 | `$2DF800` | `$2DFFFF` | 2048 | gfx | call at $20D01B |
+| `$2EC800` | `$2ECA3F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2ECB00` | `$2ECBBF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2ECC80` | `$2ECF7F` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2ED800` | `$2EDA3F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EDB00` | `$2EDDFF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EE000` | `$2EE23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EE300` | `$2EE3BF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EE400` | `$2EE77F` | 896 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EF000` | `$2EF23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EF300` | `$2EF5FF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EF800` | `$2EF8FF` | 256 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EFA00` | `$2EFA3F` | 64 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EFB00` | `$2EFBBF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$2EFC00` | `$2EFC7F` | 128 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
 | `$2FD100` | `$2FD7FF` | 1792 | gfx | DMA at $05E8C4, DMA at $0FF249 |
 | `$2FD800` | `$2FDFFF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
 | `$2FE000` | `$2FE7FF` | 2048 | gfx | DMA at $05E8C4, DMA at $0FF249 |
@@ -1862,9 +1884,60 @@ Only regions whose start **and** size are known from the code are listed;
 | `$3DC000` | `$3DDFFF` | 8192 | gfx | DMA at $0085E3 |
 | `$3DE000` | `$3DEFFF` | 4096 | gfx | DMA at $20CC6E |
 | `$3DF000` | `$3DF7FF` | 2048 | gfx | DMA at $20CC79 |
-| `$3FB000` | `$3FB3FF` | 1024 | gfx | call at $20ADD8 |
-| `$3FB400` | `$3FB7FF` | 1024 | gfx | call at $20AFA9 |
-| `$3FB800` | `$3FBFFF` | 2048 | gfx | DMA at $20F7E6, call at $20AED9 |
+| `$3E8000` | `$3E823F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E8300` | `$3E83BF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E8480` | `$3E877F` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E9000` | `$3E923F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E9300` | `$3E95FF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E9800` | `$3E98FF` | 256 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E9A00` | `$3E9A3F` | 64 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E9B00` | `$3E9BBF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3E9C00` | `$3E9C7F` | 128 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EC000` | `$3EC23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EC300` | `$3EC3BF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EC480` | `$3EC77F` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EC800` | `$3ECA3F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3ECB00` | `$3ECBBF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3ECC80` | `$3ECF7F` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3ED000` | `$3ED23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3ED300` | `$3ED5FF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3ED800` | `$3EDA3F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EDB00` | `$3EDDFF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EE000` | `$3EE23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EE300` | `$3EE3BF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EE400` | `$3EE77F` | 896 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EF000` | `$3EF23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EF300` | `$3EF5FF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EF800` | `$3EF8FF` | 256 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EFA00` | `$3EFA3F` | 64 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EFB00` | `$3EFBBF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3EFC00` | `$3EFC7F` | 128 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F8000` | `$3F823F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F8300` | `$3F83BF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F8480` | `$3F877F` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F9000` | `$3F923F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F9300` | `$3F95FF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F9800` | `$3F98FF` | 256 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F9A00` | `$3F9A3F` | 64 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F9B00` | `$3F9BBF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3F9C00` | `$3F9C7F` | 128 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FA000` | `$3FA27F` | 640 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FA300` | `$3FA7BF` | 1216 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FA880` | `$3FAB7F` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FABC0` | `$3FABFF` | 64 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FB000` | `$3FB3FF` | 1024 | gfx | SMB3 player sprite tiles (DMA $20:F685), call at $20ADD8, contains $3FB300 (gfx) |
+| `$3FB400` | `$3FB6FF` | 768 | gfx | call at $20AFA9 |
+| `$3FB700` | `$3FB7FF` | 256 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FB800` | `$3FBFFF` | 2048 | gfx | DMA at $20F7E6, call at $20AED9, contains $3FBB00 (gfx), contains $3FBC00 (gfx) ... |
+| `$3FC000` | `$3FC23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FC300` | `$3FC3BF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FC480` | `$3FC77F` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FD000` | `$3FD23F` | 576 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FD300` | `$3FD5FF` | 768 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FD800` | `$3FD8FF` | 256 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FDA00` | `$3FDA3F` | 64 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FDB00` | `$3FDBBF` | 192 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
+| `$3FDC00` | `$3FDC7F` | 128 | gfx | SMB3 player sprite tiles (DMA $20:F685) |
 | `$3FE000` | `$3FEFFF` | 4096 | gfx | call at $20AFD3 |
 | `$3FF000` | `$3FFFFF` | 4096 | gfx | call at $20ACEF |
 | `$408000` | `$4087FF` | 2048 | gfx | call at $20ACA7, call at $20ACEF, call at $20AD11, call at $20AD87 ... |

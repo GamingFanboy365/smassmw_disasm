@@ -427,6 +427,10 @@ class DataFinder:
             from .smb3 import SMB3Levels
             for spec in cfg.smb3levels:
                 SMB3Levels(self, spec).run()
+        if cfg is not None and cfg.smb3playergfx:
+            from .smb3 import player_gfx
+            for spec in cfg.smb3playergfx:
+                player_gfx(self, spec)
         # 1e. Super Mario Bros. / Lost Levels area tables
         if cfg is not None and cfg.smb1levels:
             from . import smb1

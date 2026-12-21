@@ -6052,11 +6052,14 @@ CODE_20BA2F:
   LDA.b #$00                            ; $20BA4B
   STA.w $0A34                           ; $20BA4D
   RTS                                   ; $20BA50
-DATA_20BA51:
-; data, 196 bytes (extent guessed); from read at $20E099
-  incbin "!baserom":$103A51..$103B15    ; $20BA51-$20BB14 (196 bytes)
-DATA_20BB15:
-; data, 28 bytes (extent guessed); from read at $20E047
+BIN_20BA51:
+; bin, 28 bytes (exact); from SMB3 player frame slot index, read at $20E099
+  incbin "!baserom":$103A51..$103A6D    ; $20BA51-$20BA6C (28 bytes)
+BIN_20BA6D:
+; bin, 168 bytes (exact); from SMB3 player frame slot bytes
+  incbin "!baserom":$103A6D..$103B15    ; $20BA6D-$20BB14 (168 bytes)
+BIN_20BB15:
+; bin, 28 bytes (exact); from SMB3 player frame page offset, read at $20E047
   incbin "!baserom":$103B15..$103B31    ; $20BB15-$20BB30 (28 bytes)
 DATA_20BB31:
 ; data, 4 bytes (extent guessed); from read at $20BD98
@@ -6598,7 +6601,7 @@ DATA_20BE9B:
 
 CODE_20BE9D:
   PHX                                   ; $20BE9D
-  JSR CODE_20E040                       ; $20BE9E
+  JSR SMB3_SetupPlayerTileDMA           ; $20BE9E
   PLX                                   ; $20BEA1
   BRA CODE_20BEA9                       ; $20BEA2
 
@@ -9082,24 +9085,24 @@ DATA_20D309:
 DATA_20D30A:
 ; data, 3358 bytes (extent guessed); from read at $20A4C0
   incbin "!baserom":$10530A..$106028    ; $20D30A-$20E027 (3358 bytes)
-DATA_20E028:
-; data, 6 bytes (extent guessed); from read at $20E079
+BIN_20E028:
+; bin, 6 bytes (exact); from SMB3 player graphics base pages, read at $20E079
   incbin "!baserom":$106028..$10602E    ; $20E028-$20E02D (6 bytes)
-DATA_20E02E:
-; data, 6 bytes (extent guessed); from read at $20E058
+BIN_20E02E:
+; bin, 6 bytes (exact); from SMB3 player graphics base pages, read at $20E058
   incbin "!baserom":$10602E..$106034    ; $20E02E-$20E033 (6 bytes)
-DATA_20E034:
-; data, 6 bytes (extent guessed); from read at $20E081
+BIN_20E034:
+; bin, 6 bytes (exact); from SMB3 player graphics banks, read at $20E081
   incbin "!baserom":$106034..$10603A    ; $20E034-$20E039 (6 bytes)
-DATA_20E03A:
-; data, 6 bytes (extent guessed); from read at $20E060
+BIN_20E03A:
+; bin, 6 bytes (exact); from SMB3 player graphics banks, read at $20E060
   incbin "!baserom":$10603A..$106040    ; $20E03A-$20E03F (6 bytes)
 
-CODE_20E040:
+SMB3_SetupPlayerTileDMA:
   LDA.w $0726                           ; $20E040
   BEQ CODE_20E066                       ; $20E043
   LDX.b $8D                             ; $20E045
-  LDA.l DATA_20BB15,x                   ; $20E047
+  LDA.l BIN_20BB15,x                    ; $20E047
   LDX.b $8F                             ; $20E04B
   CMP.b #$F0                            ; $20E04D
   BCC CODE_20E057                       ; $20E04F
@@ -9109,15 +9112,15 @@ CODE_20E040:
   LDA.b #$00                            ; $20E055
 CODE_20E057:
   CLC                                   ; $20E057
-  ADC.l DATA_20E02E,x                   ; $20E058
+  ADC.l BIN_20E02E,x                    ; $20E058
   STA.b $01                             ; $20E05C
   STZ.b $00                             ; $20E05E
-  LDA.l DATA_20E03A,x                   ; $20E060
+  LDA.l BIN_20E03A,x                    ; $20E060
   BRA CODE_20E085                       ; $20E064
 
 CODE_20E066:
   LDX.b $8D                             ; $20E066
-  LDA.l DATA_20BB15,x                   ; $20E068
+  LDA.l BIN_20BB15,x                    ; $20E068
   LDX.b $8F                             ; $20E06C
   CMP.b #$F0                            ; $20E06E
   BCC CODE_20E078                       ; $20E070
@@ -9127,10 +9130,10 @@ CODE_20E066:
   LDA.b #$00                            ; $20E076
 CODE_20E078:
   CLC                                   ; $20E078
-  ADC.l DATA_20E028,x                   ; $20E079
+  ADC.l BIN_20E028,x                    ; $20E079
   STA.b $01                             ; $20E07D
   STZ.b $00                             ; $20E07F
-  LDA.l DATA_20E034,x                   ; $20E081
+  LDA.l BIN_20E034,x                    ; $20E081
 CODE_20E085:
   STA.w $0238                           ; $20E085
   LDA.b #$20                            ; $20E088
@@ -9141,13 +9144,13 @@ CODE_20E085:
   LDA.b $8D                             ; $20E093
   AND.w #$00FF                          ; $20E095
   TAX                                   ; $20E098
-  LDA.l DATA_20BA51,x                   ; $20E099
+  LDA.l BIN_20BA51,x                    ; $20E099
   AND.w #$00FF                          ; $20E09D
   TAY                                   ; $20E0A0
   LDA.b [$04],y                         ; $20E0A1
   AND.w #$00FF                          ; $20E0A3
   TAX                                   ; $20E0A6
-  LDA.w DATA_2189E7,x                   ; $20E0A7
+  LDA.w BIN_2189E7,x                    ; $20E0A7
   CLC                                   ; $20E0AA
   ADC.b $00                             ; $20E0AB
   STA.w $0220                           ; $20E0AD
@@ -9155,7 +9158,7 @@ CODE_20E085:
   LDA.b [$04],y                         ; $20E0B1
   AND.w #$00FF                          ; $20E0B3
   TAX                                   ; $20E0B6
-  LDA.w DATA_2189E7,x                   ; $20E0B7
+  LDA.w BIN_2189E7,x                    ; $20E0B7
   CLC                                   ; $20E0BA
   ADC.b $00                             ; $20E0BB
   STA.w $0222                           ; $20E0BD
@@ -9163,7 +9166,7 @@ CODE_20E085:
   LDA.b [$04],y                         ; $20E0C1
   AND.w #$00FF                          ; $20E0C3
   TAX                                   ; $20E0C6
-  LDA.w DATA_2189E7,x                   ; $20E0C7
+  LDA.w BIN_2189E7,x                    ; $20E0C7
   CLC                                   ; $20E0CA
   ADC.b $00                             ; $20E0CB
   STA.w $0224                           ; $20E0CD
@@ -9171,7 +9174,7 @@ CODE_20E085:
   LDA.b [$04],y                         ; $20E0D1
   AND.w #$00FF                          ; $20E0D3
   TAX                                   ; $20E0D6
-  LDA.w DATA_2189E7,x                   ; $20E0D7
+  LDA.w BIN_2189E7,x                    ; $20E0D7
   CLC                                   ; $20E0DA
   ADC.b $00                             ; $20E0DB
   STA.w $0226                           ; $20E0DD
@@ -9179,7 +9182,7 @@ CODE_20E085:
   LDA.b [$04],y                         ; $20E0E1
   AND.w #$00FF                          ; $20E0E3
   TAX                                   ; $20E0E6
-  LDA.w DATA_2189E7,x                   ; $20E0E7
+  LDA.w BIN_2189E7,x                    ; $20E0E7
   CLC                                   ; $20E0EA
   ADC.b $00                             ; $20E0EB
   STA.w $0228                           ; $20E0ED
@@ -9187,13 +9190,13 @@ CODE_20E085:
   LDA.b [$04],y                         ; $20E0F1
   AND.w #$00FF                          ; $20E0F3
   TAX                                   ; $20E0F6
-  LDA.w DATA_2189E7,x                   ; $20E0F7
+  LDA.w BIN_2189E7,x                    ; $20E0F7
   CLC                                   ; $20E0FA
   ADC.b $00                             ; $20E0FB
   STA.w $022A                           ; $20E0FD
   SEP.b #$30                            ; $20E100
   LDX.b $8E                             ; $20E102
-  LDA.l DATA_20BB15,x                   ; $20E104
+  LDA.l BIN_20BB15,x                    ; $20E104
   LDX.b $90                             ; $20E108
   CMP.b #$F0                            ; $20E10A
   BCC CODE_20E114                       ; $20E10C
@@ -9203,22 +9206,22 @@ CODE_20E085:
   LDA.b #$00                            ; $20E112
 CODE_20E114:
   CLC                                   ; $20E114
-  ADC.l DATA_20E02E,x                   ; $20E115
+  ADC.l BIN_20E02E,x                    ; $20E115
   STA.b $01                             ; $20E119
   STZ.b $00                             ; $20E11B
-  LDA.l DATA_20E03A,x                   ; $20E11D
+  LDA.l BIN_20E03A,x                    ; $20E11D
   STA.w $0239                           ; $20E121
   REP.b #$30                            ; $20E124
   LDA.b $8E                             ; $20E126
   AND.w #$00FF                          ; $20E128
   TAX                                   ; $20E12B
-  LDA.l DATA_20BA51,x                   ; $20E12C
+  LDA.l BIN_20BA51,x                    ; $20E12C
   AND.w #$00FF                          ; $20E130
   TAY                                   ; $20E133
   LDA.b [$04],y                         ; $20E134
   AND.w #$00FF                          ; $20E136
   TAX                                   ; $20E139
-  LDA.w DATA_2189E7,x                   ; $20E13A
+  LDA.w BIN_2189E7,x                    ; $20E13A
   CLC                                   ; $20E13D
   ADC.b $00                             ; $20E13E
   STA.w $022C                           ; $20E140
@@ -9226,7 +9229,7 @@ CODE_20E114:
   LDA.b [$04],y                         ; $20E144
   AND.w #$00FF                          ; $20E146
   TAX                                   ; $20E149
-  LDA.w DATA_2189E7,x                   ; $20E14A
+  LDA.w BIN_2189E7,x                    ; $20E14A
   CLC                                   ; $20E14D
   ADC.b $00                             ; $20E14E
   STA.w $022E                           ; $20E150
@@ -9234,7 +9237,7 @@ CODE_20E114:
   LDA.b [$04],y                         ; $20E154
   AND.w #$00FF                          ; $20E156
   TAX                                   ; $20E159
-  LDA.w DATA_2189E7,x                   ; $20E15A
+  LDA.w BIN_2189E7,x                    ; $20E15A
   CLC                                   ; $20E15D
   ADC.b $00                             ; $20E15E
   STA.w $0230                           ; $20E160
@@ -9242,7 +9245,7 @@ CODE_20E114:
   LDA.b [$04],y                         ; $20E164
   AND.w #$00FF                          ; $20E166
   TAX                                   ; $20E169
-  LDA.w DATA_2189E7,x                   ; $20E16A
+  LDA.w BIN_2189E7,x                    ; $20E16A
   CLC                                   ; $20E16D
   ADC.b $00                             ; $20E16E
   STA.w $0232                           ; $20E170
@@ -9250,7 +9253,7 @@ CODE_20E114:
   LDA.b [$04],y                         ; $20E174
   AND.w #$00FF                          ; $20E176
   TAX                                   ; $20E179
-  LDA.w DATA_2189E7,x                   ; $20E17A
+  LDA.w BIN_2189E7,x                    ; $20E17A
   CLC                                   ; $20E17D
   ADC.b $00                             ; $20E17E
   STA.w $0234                           ; $20E180
@@ -9258,7 +9261,7 @@ CODE_20E114:
   LDA.b [$04],y                         ; $20E184
   AND.w #$00FF                          ; $20E186
   TAX                                   ; $20E189
-  LDA.w DATA_2189E7,x                   ; $20E18A
+  LDA.w BIN_2189E7,x                    ; $20E18A
   CLC                                   ; $20E18D
   ADC.b $00                             ; $20E18E
   STA.w $0236                           ; $20E190

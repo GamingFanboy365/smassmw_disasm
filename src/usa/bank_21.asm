@@ -46,9 +46,10 @@ DATA_2189C3:
 DATA_2189D5:
 ; data, 18 bytes (extent guessed); from read at $22E02C
   incbin "!baserom":$1089D5..$1089E7    ; $2189D5-$2189E6 (18 bytes)
-DATA_2189E7:
-; data, 151 bytes (extent guessed); from read at $20E0E0
-  incbin "!baserom":$1089E7..$108A7E    ; $2189E7-$218A7D (151 bytes)
+BIN_2189E7:
+; bin, 64 bytes (exact); from SMB3 player tile offsets, read at $20E0E0
+  incbin "!baserom":$1089E7..$108A27    ; $2189E7-$218A26 (64 bytes)
+  incbin "!baserom":$108A27..$108A7E    ; $218A27-$218A7D (87 bytes)
 DATA_218A7E:
 ; data, 15 bytes (extent guessed); from read at $20E84D
   incbin "!baserom":$108A7E..$108A8D    ; $218A7E-$218A8C (15 bytes)

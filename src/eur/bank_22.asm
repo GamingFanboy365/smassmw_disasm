@@ -4719,7 +4719,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E047
   AND.w #$00FF                          ; $22E049
   TAX                                   ; $22E04C
-  LDA.w DATA_2189E7,x                   ; $22E04D
+  LDA.w BIN_2189E7,x                    ; $22E04D
   CLC                                   ; $22E050
   ADC.b $00                             ; $22E051
   STA.w $0220                           ; $22E053
@@ -4727,7 +4727,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E057
   AND.w #$00FF                          ; $22E059
   TAX                                   ; $22E05C
-  LDA.w DATA_2189E7,x                   ; $22E05D
+  LDA.w BIN_2189E7,x                    ; $22E05D
   CLC                                   ; $22E060
   ADC.b $00                             ; $22E061
   STA.w $0222                           ; $22E063
@@ -4735,7 +4735,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E067
   AND.w #$00FF                          ; $22E069
   TAX                                   ; $22E06C
-  LDA.w DATA_2189E7,x                   ; $22E06D
+  LDA.w BIN_2189E7,x                    ; $22E06D
   CLC                                   ; $22E070
   ADC.b $00                             ; $22E071
   STA.w $0224                           ; $22E073
@@ -4743,7 +4743,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E077
   AND.w #$00FF                          ; $22E079
   TAX                                   ; $22E07C
-  LDA.w DATA_2189E7,x                   ; $22E07D
+  LDA.w BIN_2189E7,x                    ; $22E07D
   CLC                                   ; $22E080
   ADC.b $00                             ; $22E081
   STA.w $0226                           ; $22E083
@@ -4751,7 +4751,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E087
   AND.w #$00FF                          ; $22E089
   TAX                                   ; $22E08C
-  LDA.w DATA_2189E7,x                   ; $22E08D
+  LDA.w BIN_2189E7,x                    ; $22E08D
   CLC                                   ; $22E090
   ADC.b $00                             ; $22E091
   STA.w $0228                           ; $22E093
@@ -4759,7 +4759,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E097
   AND.w #$00FF                          ; $22E099
   TAX                                   ; $22E09C
-  LDA.w DATA_2189E7,x                   ; $22E09D
+  LDA.w BIN_2189E7,x                    ; $22E09D
   CLC                                   ; $22E0A0
   ADC.b $00                             ; $22E0A1
   STA.w $022A                           ; $22E0A3
