@@ -366,7 +366,7 @@ SMB2_PlayerGroundInput:
   BEQ CODE_128286                       ; $12827B
   LDA.b $82                             ; $12827D
   BEQ CODE_128284                       ; $12827F
-  JMP CODE_128304                       ; $128281
+  JMP SMB2_PlayerFrictionAndLimit       ; $128281
 CODE_128284:
   DEC.b $9A                             ; $128284
 CODE_128286:
@@ -381,7 +381,7 @@ CODE_128286:
   STZ.w $078C                           ; $128298
 CODE_12829B:
   LDA.w $04B2                           ; $12829B
-  BNE CODE_128304                       ; $12829E
+  BNE SMB2_PlayerFrictionAndLimit       ; $12829E
   LDA.w $04E0                           ; $1282A0
   BNE CODE_1282D5                       ; $1282A3
   LDA.b $F6                             ; $1282A5
@@ -397,14 +397,14 @@ CODE_12829B:
   BNE CODE_1282D5                       ; $1282BB
   LDA.w $04CB                           ; $1282BD
   CMP.b #$3C                            ; $1282C0
-  BCS CODE_128304                       ; $1282C2
+  BCS SMB2_PlayerFrictionAndLimit       ; $1282C2
   INC.w $04CB                           ; $1282C4
   LDA.w $04CB                           ; $1282C7
   CMP.b #$3C                            ; $1282CA
-  BNE CODE_128304                       ; $1282CC
+  BNE SMB2_PlayerFrictionAndLimit       ; $1282CC
   LDA.b #$2D                            ; $1282CE
   STA.w $1DE3                           ; $1282D0
-  BNE CODE_128304                       ; $1282D3
+  BNE SMB2_PlayerFrictionAndLimit       ; $1282D3
 CODE_1282D5:
   LDA.w $04CB                           ; $1282D5
   CMP.b #$3C                            ; $1282D8
@@ -414,7 +414,7 @@ CODE_1282D5:
 CODE_1282E1:
   LDA.b $F6                             ; $1282E1
   AND.b #$03                            ; $1282E3
-  BEQ CODE_128304                       ; $1282E5
+  BEQ SMB2_PlayerFrictionAndLimit       ; $1282E5
   AND.b #$01                            ; $1282E7
   STA.b $9D                             ; $1282E9
   TAY                                   ; $1282EB
@@ -432,8 +432,8 @@ CODE_1282FD:
   STA.w $04CB                           ; $1282FF
   BEQ CODE_128307                       ; $128302
 
-CODE_128304:
-  JSR SMB2_ApplyPlayerFriction          ; $128304
+SMB2_PlayerFrictionAndLimit:
+  JSR SMB2_ApplyPlayerFriction          ; $128304  SMB2_ApplyPlayerFriction then SMB2_LimitPlayerSpeedAndThrow (no ground input)
 CODE_128307:
   JSR SMB2_LimitPlayerSpeedAndThrow     ; $128307
   RTS                                   ; $12830A
@@ -893,10 +893,10 @@ CODE_12861C:
   RTS                                   ; $12861C
 
 SMB2_CheckPlayerTilePair:
-  JSR CODE_128620                       ; $12861D  two SMB2_GetTileAtOffset/SMB2_CompareTileSolid probes for the player
+  JSR SMB2_CheckPlayerProbeTile         ; $12861D  two SMB2_GetTileAtOffset/SMB2_CompareTileSolid probes for the player
 
-CODE_128620:
-  LDX.b #$00                            ; $128620
+SMB2_CheckPlayerProbeTile:
+  LDX.b #$00                            ; $128620  one probe: solid -> $5A bits from $11:9B92; tile $2E -> $0E, $26 -> $0C, $60/$61 -> $0A
   LDY.b $08                             ; $128622
   JSL SMB2_GetTileAtOffset              ; $128624
   LDX.b $07                             ; $128628
@@ -1172,7 +1172,7 @@ CODE_1287F5:
   STA.b $01                             ; $128808
   LDA.b $03                             ; $12880A
   STA.b $02                             ; $12880C
-  JSR CODE_128B6D                       ; $12880E
+  JSR SMB2_CheckTileAbovePlayerInArea   ; $12880E
   BCS CODE_128874                       ; $128811
   LDX.b $03                             ; $128813
   PHX                                   ; $128815
@@ -1565,7 +1565,7 @@ SMB2_DoorKind_01:
   INC.w $04B0                           ; $128B41
   TYA                                   ; $128B44
   TAX                                   ; $128B45
-  JSR CODE_1299C0                       ; $128B46
+  JSR SMB2_StartObjectVanish_B          ; $128B46
   JSR SMB2_SpawnType3CAtPlayer_1        ; $128B49
   JMP SMB2_StartDoorOpening             ; $128B4C
 SMB2_DoorKind_GoToArea:
@@ -1573,8 +1573,8 @@ SMB2_DoorKind_GoToArea:
   INC.w $0627                           ; $128B52
   RTS                                   ; $128B55
 
-CODE_128B56:
-  STA.b $0F                             ; $128B56
+SMB2_YToVertScreen_12:
+  STA.b $0F                             ; $128B56  same code as SMB2_YToVertScreen (15 rows per screen)
   TYA                                   ; $128B58
   BMI CODE_128B6C                       ; $128B59
   ASL                                   ; $128B5B
@@ -1593,10 +1593,10 @@ CODE_128B68:
 CODE_128B6C:
   RTS                                   ; $128B6C
 
-CODE_128B6D:
-  LDY.b $01                             ; $128B6D
+SMB2_CheckTileAbovePlayerInArea:
+  LDY.b $01                             ; $128B6D  $E6/$01 via SMB2_YToVertScreen_12, $E9 = page, C = outside $11:9BB6 bounds
   LDA.b $E6                             ; $128B6F
-  JSR CODE_128B56                       ; $128B71
+  JSR SMB2_YToVertScreen_12             ; $128B71
   STY.b $01                             ; $128B74
   STA.b $E6                             ; $128B76
   LDY.b $EB                             ; $128B78
@@ -1680,8 +1680,8 @@ CODE_128C14:
   ADC.b #$20                            ; $128C2D
   STA.w $030B,x                         ; $128C2F
   PHX                                   ; $128C32
-  JSR CODE_128CAE                       ; $128C33
-  JSR CODE_128CFE                       ; $128C36
+  JSR SMB2_AdjustQueuedTileVRAMVert     ; $128C33
+  JSR SMB2_SelectQueuedTileVRAMPage     ; $128C36
   PLX                                   ; $128C39
   LDA.w $0228                           ; $128C3A
   BEQ CODE_128C4A                       ; $128C3D
@@ -1746,8 +1746,8 @@ CODE_128C56:
   LDX.w $0210                           ; $128CAA
   RTL                                   ; $128CAD
 
-CODE_128CAE:
-  STZ.w $0228                           ; $128CAE
+SMB2_AdjustQueuedTileVRAMVert:
+  STZ.w $0228                           ; $128CAE  vertical areas, $0535 != 0: add $11:9C14 row offset to $0302/$0303, wrap, $0228 = 1 on wrap
   LDA.b $EB                             ; $128CB1
   BNE CODE_128CFD                       ; $128CB3
   LDA.w $0535                           ; $128CB5
@@ -1793,8 +1793,8 @@ CODE_128CFA:
 CODE_128CFD:
   RTS                                   ; $128CFD
 
-CODE_128CFE:
-  LDA.b $EB                             ; $128CFE
+SMB2_SelectQueuedTileVRAMPage:
+  LDA.b $EB                             ; $128CFE  Y = tilemap page: horiz by $01 bit 4, vert from $0226 against $11:9C01/$11:9BC1
   ASL                                   ; $128D00
   TAY                                   ; $128D01
   BEQ CODE_128D0D                       ; $128D02
@@ -1918,7 +1918,7 @@ CODE_128DDC:
   JSR SMB2_PlacePlayerForEntry          ; $128DDC
   LDY.b $1E                             ; $128DDF
   LDA.b $32                             ; $128DE1
-  JSL CODE_128F1F                       ; $128DE3
+  JSL SMB2_VertScreenToY                ; $128DE3
   STY.b $1E                             ; $128DE7
   STA.b $32                             ; $128DE9
   LDA.b $28                             ; $128DEB
@@ -2007,8 +2007,8 @@ SMB2_AreaEntry_01:
   LDA.b #$0D                            ; $128E7C
   STA.w $0715                           ; $128E7E
 
-CODE_128E81:
-  JSR SMB2_SetTileCursor_12B            ; $128E81
+SMB2_ScanUpForEntryTile:
+  JSR SMB2_SetTileCursor_12B            ; $128E81  SMB2_AreaEntry_01: up to 13 rows up ($0715) for a tile in $11:9BAD (not $2A/$2B when flagged)
   REP.b #$20                            ; $128E84
   LDA.b $01                             ; $128E86
   CLC                                   ; $128E88
@@ -2039,7 +2039,7 @@ CODE_128EB1:
   BEQ CODE_128EC1                       ; $128EB7
   JSR SMB2_MovePlayerUp16               ; $128EB9
   STA.b $E6                             ; $128EBC
-  JMP CODE_128E81                       ; $128EBE
+  JMP SMB2_ScanUpForEntryTile           ; $128EBE
 CODE_128EC1:
   JSR SMB2_SetPlayerAirborneAtX78       ; $128EC1
 CODE_128EC4:
@@ -2097,8 +2097,8 @@ SMB2_AreaEntry_05:
   STA.b $32                             ; $128F1C
   RTS                                   ; $128F1E
 
-CODE_128F1F:
-  CPY.b #$00                            ; $128F1F
+SMB2_VertScreenToY:
+  CPY.b #$00                            ; $128F1F  inverse of SMB2_YToVertScreen: A -= Y*16, Y-- on borrow (RTL)
   BMI CODE_128F32                       ; $128F21
   PHA                                   ; $128F23
   TYA                                   ; $128F24
@@ -2519,7 +2519,7 @@ CODE_12927F:
   JSR SMB2_WaitForNMI_Table119C17       ; $12927F
   JSL SMB2_HideAllSprites               ; $129282
   JSR SMB2_EndingUpdatePlayer           ; $129286
-  JSR CODE_1293D8                       ; $129289
+  JSR SMB2_EndingUpdateSlot8Sprite      ; $129289
   JSR SMB2_EndingFadeInStep             ; $12928C
   LDA.b $E6                             ; $12928F
   BEQ CODE_12927F                       ; $129291
@@ -2529,7 +2529,7 @@ CODE_129295:
   INC.b $10                             ; $129298
   JSL SMB2_HideAllSprites               ; $12929A
   JSR SMB2_EndingUpdatePlayer           ; $12929E
-  JSR CODE_1293D8                       ; $1292A1
+  JSR SMB2_EndingUpdateSlot8Sprite      ; $1292A1
   LDA.b $83                             ; $1292A4
   BEQ CODE_1292BD                       ; $1292A6
   LDA.b $10                             ; $1292A8
@@ -2581,14 +2581,14 @@ SMB2_EndingPlayerState_00:
   LDA.b #$06                            ; $1292FF
   STA.b $C7                             ; $129301
 
-CODE_129303:
-  LDA.b #$01                            ; $129303
+SMB2_EndingJumpWithSound:
+  LDA.b #$01                            ; $129303  sound $1DE1 = 1, then SMB2_StartPlayerJump
   STA.w $1DE1                           ; $129305
   JMP SMB2_StartPlayerJump              ; $129308
 SMB2_EndingPlayerState_01:
   JSR SMB2_AnimatePlayerWalk            ; $12930B
   JSR SMB2_ApplyPlayerPhysicsX          ; $12930E
-  JSR CODE_129390                       ; $129311
+  JSR SMB2_EndingApplyCharGravity       ; $129311
   JSR SMB2_ApplyPlayerPhysicsY          ; $129314
   LDA.b $46                             ; $129317
   BMI CODE_129336                       ; $129319
@@ -2597,7 +2597,7 @@ SMB2_EndingPlayerState_01:
   BCC CODE_129328                       ; $12931F
   LDA.b #$0C                            ; $129321
   STA.b $3C                             ; $129323
-  JMP CODE_129303                       ; $129325
+  JMP SMB2_EndingJumpWithSound          ; $129325
 CODE_129328:
   CMP.b #$75                            ; $129328
   BCC CODE_129336                       ; $12932A
@@ -2644,8 +2644,8 @@ CODE_12936E:
 CODE_129375:
   RTS                                   ; $129375
 SMB2_EndingPlayerState_04:
-  JSR CODE_12939B                       ; $129376
-  JSR CODE_129390                       ; $129379
+  JSR SMB2_EndingUpdateReleasedSprites  ; $129376
+  JSR SMB2_EndingApplyCharGravity       ; $129379
   JSR SMB2_AnimatePlayerWalk            ; $12937C
   JSR SMB2_ApplyPlayerPhysicsY          ; $12937F
   LDA.b $46                             ; $129382
@@ -2657,16 +2657,16 @@ SMB2_EndingPlayerState_04:
 CODE_12938F:
   RTS                                   ; $12938F
 
-CODE_129390:
-  LDY.b $8F                             ; $129390
+SMB2_EndingApplyCharGravity:
+  LDY.b $8F                             ; $129390  $46 += $11:A431[$8F]
   LDA.w $A431,y                         ; $129392
   CLC                                   ; $129395
   ADC.b $46                             ; $129396
   STA.b $46                             ; $129398
   RTS                                   ; $12939A
 
-CODE_12939B:
-  LDX.b #$07                            ; $12939B
+SMB2_EndingUpdateReleasedSprites:
+  LDX.b #$07                            ; $12939B  slots 7..0: timer $86,x, sound $31 at 1, then fall/bounce ($47 = $F9) and draw
 CODE_12939D:
   STX.b $12                             ; $12939D
   LDA.b $86,x                           ; $12939F
@@ -2693,7 +2693,7 @@ CODE_1293C6:
   ASL                                   ; $1293C8
   AND.b #$02                            ; $1293C9
   STA.b $0F                             ; $1293CB
-  JSR CODE_1293FD                       ; $1293CD
+  JSR SMB2_EndingDrawObjectSprite       ; $1293CD
   INC.b $86,x                           ; $1293D0
 CODE_1293D2:
   DEC.b $86,x                           ; $1293D2
@@ -2701,12 +2701,12 @@ CODE_1293D2:
   BPL CODE_12939D                       ; $1293D5
   RTS                                   ; $1293D7
 
-CODE_1293D8:
-  LDA.b #$04                            ; $1293D8
+SMB2_EndingUpdateSlot8Sprite:
+  LDA.b #$04                            ; $1293D8  slot 8 sprite: follows player Y + $11:A42B[$8E] while lifted, else falls to Y $A0-$E0
   STA.b $0F                             ; $1293DA
   LDX.b #$08                            ; $1293DC
   STX.b $12                             ; $1293DE
-  JSR CODE_1293FD                       ; $1293E0
+  JSR SMB2_EndingDrawObjectSprite       ; $1293E0
   LDY.b $8E                             ; $1293E3
   BNE CODE_1293F4                       ; $1293E5
   LDA.b $3B                             ; $1293E7
@@ -2724,8 +2724,8 @@ CODE_1293F4:
 CODE_1293FC:
   RTS                                   ; $1293FC
 
-CODE_1293FD:
-  LDY.w DATA_11A43B,x                   ; $1293FD
+SMB2_EndingDrawObjectSprite:
+  LDY.w DATA_11A43B,x                   ; $1293FD  one 16x16 OAM entry at $0800+$11:A43B[x], tile $11:A435/6[$0F] by H-flip
   LDA.b $33,x                           ; $129400
   STA.w $0801,y                         ; $129402
   LDA.b $29,x                           ; $129405
@@ -2760,7 +2760,7 @@ SMB2_EndingScene2:
   JSL SMB2_ForceBlankClearVRAM          ; $129439
   LDA.b #$40                            ; $12943D
   STA.w $0100                           ; $12943F
-  JSR CODE_12953D                       ; $129442
+  JSR SMB2_SetNMITIMEN_B0_12            ; $129442
   JSR SMB2_WaitForNMI_Table119C17       ; $129445
   LDA.b #$02                            ; $129448
   STA.b $11                             ; $12944A
@@ -2794,7 +2794,7 @@ CODE_129486:
   INC.b $F4                             ; $12948A
   INC.b $10                             ; $12948C
   JSR SMB2_CycleEndingCharacter         ; $12948E
-  JSR CODE_129546                       ; $129491
+  JSR SMB2_EndingScene2Frame            ; $129491
   LDA.b $E6                             ; $129494
   CMP.b #$03                            ; $129496
   BCS CODE_1294AE                       ; $129498
@@ -2819,10 +2819,10 @@ CODE_1294AE:
   STA.b $11                             ; $1294BC
 CODE_1294BE:
   JSR SMB2_WaitForNMI_Table119C17       ; $1294BE
-  JSR CODE_12953D                       ; $1294C1
+  JSR SMB2_SetNMITIMEN_B0_12            ; $1294C1
   INC.b $F4                             ; $1294C4
   JSR SMB2_CycleEndingCharacter         ; $1294C6
-  JSR CODE_12965D                       ; $1294C9
+  JSR SMB2_AnimateEndingSpriteBlock     ; $1294C9
   LDX.b #$02                            ; $1294CC
 CODE_1294CE:
   LDY.b #$00                            ; $1294CE
@@ -2891,17 +2891,17 @@ SMB2_EndingFadeInStep_Long:
   JSR SMB2_EndingFadeInStep             ; $129539
   RTL                                   ; $12953C
 
-CODE_12953D:
-  LDA.b #$B0                            ; $12953D
+SMB2_SetNMITIMEN_B0_12:
+  LDA.b #$B0                            ; $12953D  $FF = $B0 (same code as SMB2_SetNMITIMEN_B0)
   BRA CODE_129543                       ; $12953F
   incbin "!baserom":$091541..$091543    ; $129541-$129542 (2 bytes)
 CODE_129543:
   STA.b $FF                             ; $129543
   RTS                                   ; $129545
 
-CODE_129546:
-  JSL SMB2_HideAllSprites               ; $129546
-  JSR CODE_12965D                       ; $12954A
+SMB2_EndingScene2Frame:
+  JSL SMB2_HideAllSprites               ; $129546  hide sprites, SMB2_AnimateEndingSpriteBlock, step table SMB2_EndingStep by $E6
+  JSR SMB2_AnimateEndingSpriteBlock     ; $12954A
   LDA.b $E6                             ; $12954D
   JSL SMB2_JumpEngine                   ; $12954F
 DATA_129553:
@@ -3055,8 +3055,8 @@ CODE_129638:
   BPL CODE_1295F7                       ; $12965A
   RTS                                   ; $12965C
 
-CODE_12965D:
-  JSR SMB2_LoadEndingSpriteBlock        ; $12965D
+SMB2_AnimateEndingSpriteBlock:
+  JSR SMB2_LoadEndingSpriteBlock        ; $12965D  SMB2_LoadEndingSpriteBlock, $9B++, tiles from $11:AA88/$11:AA98 into OAM $0812..
   INC.b $9B                             ; $129660
   LDA.b #$03                            ; $129662
   STA.b $00                             ; $129664
@@ -3491,8 +3491,8 @@ SMB2_SetObjectAttributes_B:
   STA.w $0492,x                         ; $1299BC
   RTS                                   ; $1299BF
 
-CODE_1299C0:
-  LDA.b $65,x                           ; $1299C0
+SMB2_StartObjectVanish_B:
+  LDA.b $65,x                           ; $1299C0  same as SMB2_StartObjectVanish; used for the type $3D object taken into a door
   AND.b #$FC                            ; $1299C2
   ORA.b #$01                            ; $1299C4
   STA.b $65,x                           ; $1299C6
@@ -4010,8 +4010,8 @@ SMB2_SpawnEnemiesInColumn:
   LDX.b #$00                            ; $129DA0
   STX.b $00                             ; $129DA2
 
-CODE_129DA4:
-  CPX.b $06                             ; $129DA4
+SMB2_SkipEnemyListToPage:
+  CPX.b $06                             ; $129DA4  SMB2_SpawnEnemiesInColumn: add entry lengths until page $06 (horiz areas)
   BEQ CODE_129DB4                       ; $129DA6
   LDA.b $00                             ; $129DA8
   TAY                                   ; $129DAA
@@ -4019,7 +4019,7 @@ CODE_129DA4:
   ADC.b ($CC),y                         ; $129DAC
   STA.b $00                             ; $129DAE
   INX                                   ; $129DB0
-  JMP CODE_129DA4                       ; $129DB1
+  JMP SMB2_SkipEnemyListToPage          ; $129DB1
 CODE_129DB4:
   LDY.b $00                             ; $129DB4
   LDA.b ($CC),y                         ; $129DB6
@@ -4103,8 +4103,8 @@ SMB2_SpawnEnemiesInRow:
   LDX.b #$00                            ; $129E2D  vertical-area version: entries with Y == $05
   STX.b $00                             ; $129E2F
 
-CODE_129E31:
-  CPX.b $06                             ; $129E31
+SMB2_SkipEnemyListToPage_Vert:
+  CPX.b $06                             ; $129E31  same loop in SMB2_SpawnEnemiesInRow (vertical areas)
   BEQ CODE_129E41                       ; $129E33
   LDA.b $00                             ; $129E35
   TAY                                   ; $129E37
@@ -4112,7 +4112,7 @@ CODE_129E31:
   ADC.b ($CC),y                         ; $129E39
   STA.b $00                             ; $129E3B
   INX                                   ; $129E3D
-  JMP CODE_129E31                       ; $129E3E
+  JMP SMB2_SkipEnemyListToPage_Vert     ; $129E3E
 CODE_129E41:
   LDY.b $00                             ; $129E41
   LDA.b ($CC),y                         ; $129E43
@@ -4362,8 +4362,8 @@ SMB2_ObjInit_0F:
   ADC.b #$00                            ; $129FFA
   STA.b $15,x                           ; $129FFC
 
-CODE_129FFE:
-  LDA.b $1E                             ; $129FFE
+SMB2_SetYSpeedFromPlayerRow:
+  LDA.b $1E                             ; $129FFE  $47,x = $11:9796[(player screen Y) / 16] (0 when $1E < 0)
   BPL CODE_12A006                       ; $12A000
   LDY.b #$00                            ; $12A002
   BEQ CODE_12A010                       ; $12A004
@@ -4489,7 +4489,7 @@ SMB2_ObjState_09:
   JMP SMB2_FinishVanish                 ; $12A0D0
 CODE_12A0D3:
   JSR SMB2_DrawObjectOverlaySprite      ; $12A0D3
-  JMP CODE_12A4A8                       ; $12A0D6
+  JMP SMB2_WriteFlaggedObjectTiles      ; $12A0D6
 DATA_12A0D9:
 ; data, 4 bytes (extent guessed); from read at $12A0E9
   incbin "!baserom":$0920D9..$0920DD    ; $12A0D9-$12A0DC (4 bytes)
@@ -4576,11 +4576,11 @@ SMB2_ObjState_03:
   STA.w $046E,x                         ; $12A17D
   LDA.b #$3C                            ; $12A180
   CPY.b #$0C                            ; $12A182
-  BCC CODE_12A188                       ; $12A184
+  BCC SMB2_RenderTilesPalette2          ; $12A184
   LDA.b #$3E                            ; $12A186
 
-CODE_12A188:
-  JSR SMB2_RenderObjectTiles            ; $12A188
+SMB2_RenderTilesPalette2:
+  JSR SMB2_RenderObjectTiles            ; $12A188  SMB2_RenderObjectTiles, OAM attr palette 2 (type $3A: attr $22)
   REP.b #$10                            ; $12A18B
   LDY.w $02F6                           ; $12A18D
   LDA.b $90,x                           ; $12A190
@@ -4627,7 +4627,7 @@ SMB2_ObjState_08:
   CPY.b #$02                            ; $12A1DD
   BNE CODE_12A1EA                       ; $12A1DF
   LDA.b #$CA                            ; $12A1E1
-  JSR CODE_12A188                       ; $12A1E3
+  JSR SMB2_RenderTilesPalette2          ; $12A1E3
   JSL SMB2_FindFreeOAMPair              ; $12A1E6
 CODE_12A1EA:
   LDA.b $33,x                           ; $12A1EA
@@ -4724,7 +4724,7 @@ CODE_12A294:
   ADC.b #$01                            ; $12A2B0
   STA.b $6F,x                           ; $12A2B2
 CODE_12A2B4:
-  JSR CODE_12B4F0                       ; $12A2B4
+  JSR SMB2_MoveObjectYAttr20AndRender   ; $12A2B4
   JMP SMB2_CheckObjectContacts          ; $12A2B7
 DATA_12A2BA:
 ; data, 4 bytes (extent guessed); from read at $12A303
@@ -4747,7 +4747,7 @@ SMB2_ObjState_Explode:
   SBC.b #$11                            ; $12A2D7
   BMI CODE_12A2DF                       ; $12A2D9
   TAY                                   ; $12A2DB
-  JSR CODE_12A334                       ; $12A2DC
+  JSR SMB2_ExplodeBreakableTile         ; $12A2DC
 CODE_12A2DF:
   LDA.b #$01                            ; $12A2DF
   JSL SMB2_SetFlashColor                ; $12A2E1
@@ -4792,8 +4792,8 @@ CODE_12A2ED:
 CODE_12A333:
   RTS                                   ; $12A333
 
-CODE_12A334:
-  LDA.b $29,x                           ; $12A334
+SMB2_ExplodeBreakableTile:
+  LDA.b $29,x                           ; $12A334  tile at object + $11:97B6.. offset: $AB/$9D/$6D -> $40, queue $BF tiles, puff in state 3
   CLC                                   ; $12A336
   ADC.w $97B6,y                         ; $12A337
   STA.b $0C                             ; $12A33A
@@ -4999,8 +4999,8 @@ CODE_12A49E:
   LDA.w $97DC,y                         ; $12A4A2
   JSR SMB2_DrawVanishFrame              ; $12A4A5
 
-CODE_12A4A8:
-  LDA.w $049B,x                         ; $12A4A8
+SMB2_WriteFlaggedObjectTiles:
+  LDA.w $049B,x                         ; $12A4A8  state 9, $049B,x set, timer 3: tile $56 column into the map at page $04F0,x, buffer $1440 ($11 = $14)
   BEQ CODE_12A489                       ; $12A4AB
   LDA.b $86,x                           ; $12A4AD
   CMP.b #$03                            ; $12A4AF
@@ -5719,7 +5719,7 @@ CODE_12A9F9:
   ORA.b $33,x                           ; $12AA01
   AND.b #$0F                            ; $12AA03
   BNE CODE_12AA3E                       ; $12AA05
-  JSR CODE_12DDA7                       ; $12AA07
+  JSR SMB2_ObjectTileCollision_Probe4   ; $12AA07
   LDY.w $0477,x                         ; $12AA0A
   LDA.b $5B,x                           ; $12AA0D
   AND.w $97EE,y                         ; $12AA0F
@@ -5733,8 +5733,8 @@ CODE_12A9F9:
   STA.w $0477,x                         ; $12AA20
   TAY                                   ; $12AA23
 
-CODE_12AA24:
-  TXA                                   ; $12AA24
+SMB2_NegateObjectSpeedOnAxis:
+  TXA                                   ; $12AA24  Y = 0: $3D,x, Y = 1: $47,x (offsets $11:97F0) = -speed
   CLC                                   ; $12AA25
   ADC.w $97F0,y                         ; $12AA26
   TAY                                   ; $12AA29
@@ -5747,7 +5747,7 @@ CODE_12AA35:
   TYA                                   ; $12AA35
   EOR.b #$01                            ; $12AA36
   STA.w $0477,x                         ; $12AA38
-  JSR CODE_12AA24                       ; $12AA3B
+  JSR SMB2_NegateObjectSpeedOnAxis      ; $12AA3B
 CODE_12AA3E:
   LDA.w $0477,x                         ; $12AA3E
   BNE CODE_12AA46                       ; $12AA41
@@ -5760,7 +5760,7 @@ SMB2_AdvanceObjectFrame2:
   INC.b $9F,x                           ; $12AA4B
   RTS                                   ; $12AA4D
 SMB2_EnemyListCmd_00:
-  JSR CODE_12AAAD                       ; $12AA4E
+  JSR SMB2_TickGeneratorSpawn           ; $12AA4E
   ADC.w $97F2,y                         ; $12AA51
   STA.b $29,x                           ; $12AA54
   LDA.w $04BF                           ; $12AA56
@@ -5782,7 +5782,7 @@ SMB2_EnemyListCmd_00:
   ASL.b $3D,x                           ; $12AA7C
   RTS                                   ; $12AA7E
 SMB2_EnemyListCmd_01:
-  JSR CODE_12AAAD                       ; $12AA7F
+  JSR SMB2_TickGeneratorSpawn           ; $12AA7F
   CLC                                   ; $12AA82
   ADC.w $97F6,y                         ; $12AA83
   STA.b $29,x                           ; $12AA86
@@ -5802,11 +5802,11 @@ CODE_12AA91:
   JSR SMB2_SetObjectAttributes          ; $12AAA1
   LDY.b $01                             ; $12AAA4
   JSR SMB2_SetObjectWalkDirection       ; $12AAA6
-  JSR CODE_129FFE                       ; $12AAA9
+  JSR SMB2_SetYSpeedFromPlayerRow       ; $12AAA9
   RTS                                   ; $12AAAC
 
-CODE_12AAAD:
-  LDA.w $0500                           ; $12AAAD
+SMB2_TickGeneratorSpawn:
+  LDA.w $0500                           ; $12AAAD  $0500 == 0: $0623 += 3, on carry SMB2_SpawnChildObject; else pops the caller (no spawn)
   BNE CODE_12AAD1                       ; $12AAB0
   LDA.w $0623                           ; $12AAB2
   CLC                                   ; $12AAB5
@@ -6082,7 +6082,7 @@ CODE_12ACA9:
   LDA.b #$01                            ; $12ACB8
   STA.w $0536                           ; $12ACBA
   LDA.b #$01                            ; $12ACBD
-  JSR CODE_12AD47                       ; $12ACBF
+  JSR SMB2_DrawObjectSplitByA           ; $12ACBF
   LDA.b #$F0                            ; $12ACC2
   STA.w $0881                           ; $12ACC4
   STA.w $0885                           ; $12ACC7
@@ -6152,8 +6152,8 @@ CODE_12AD3D:
   STA.b $6F,x                           ; $12AD42
   LDA.w $04B5                           ; $12AD44
 
-CODE_12AD47:
-  STA.b $07                             ; $12AD47
+SMB2_DrawObjectSplitByA:
+  STA.b $07                             ; $12AD47  A = gap: top part Y -= A/4 (tiles $8C/$90), lower part at A/2+8 (tiles $98/$94)
   LSR                                   ; $12AD49
   LSR                                   ; $12AD4A
   EOR.b #$FF                            ; $12AD4B
@@ -6314,7 +6314,7 @@ CODE_12AE76:
   JSR SMB2_CheckObjectThrown            ; $12AE81
   LDA.b #$00                            ; $12AE84
   STA.b $3D,x                           ; $12AE86
-  JSR CODE_12DD90                       ; $12AE88
+  JSR SMB2_CheckObjectOnClimbable       ; $12AE88
   LDY.w $0477,x                         ; $12AE8B
   BCC CODE_12AEA4                       ; $12AE8E
   LDA.b $86,x                           ; $12AE90
@@ -6426,8 +6426,8 @@ CODE_12AF49:
   LDA.b #$02                            ; $12AF51
   STA.w $0465,x                         ; $12AF53
 
-CODE_12AF56:
-  LDA.b $15,x                           ; $12AF56
+SMB2_SaveObjectPage04F0:
+  LDA.b $15,x                           ; $12AF56  $04F0,x = $15,x
   STA.w $04F0,x                         ; $12AF58
   RTS                                   ; $12AF5B
 SMB2_ObjMain_1C:
@@ -6453,7 +6453,7 @@ CODE_12AF83:
   LDA.b $6F,x                           ; $12AF83
   EOR.b #$03                            ; $12AF85
   STA.b $6F,x                           ; $12AF87
-  JMP CODE_12B02A                       ; $12AF89
+  JMP SMB2_JmpRenderObject              ; $12AF89
 CODE_12AF8C:
   JSR SMB2_CheckObjectHit               ; $12AF8C
   JSR SMB2_ObjectTileCollision          ; $12AF8F
@@ -6488,7 +6488,7 @@ CODE_12AFC5:
   INC.b $B1,x                           ; $12AFC9
   LDA.b $B1,x                           ; $12AFCB
   AND.b #$40                            ; $12AFCD
-  BEQ CODE_12B02A                       ; $12AFCF
+  BEQ SMB2_JmpRenderObject              ; $12AFCF
   JSR SMB2_AdvanceObjectFrame2          ; $12AFD1
   LDA.b #$0A                            ; $12AFD4
   LDY.b $B1,x                           ; $12AFD6
@@ -6501,11 +6501,11 @@ CODE_12AFE1:
   JMP SMB2_MoveObjectYWithGravity       ; $12AFE1
 CODE_12AFE4:
   CPY.b #$08                            ; $12AFE4
-  BNE CODE_12B02A                       ; $12AFE6
+  BNE SMB2_JmpRenderObject              ; $12AFE6
   LDA.b #$20                            ; $12AFE8
   STA.w $1DE0                           ; $12AFEA
   JSR SMB2_SpawnChildWithSpeed_Slot8    ; $12AFED
-  BMI CODE_12B02A                       ; $12AFF0
+  BMI SMB2_JmpRenderObject              ; $12AFF0
   LDY.w $0465,x                         ; $12AFF2
   LDA.b $79,x                           ; $12AFF5
   LDX.b $00                             ; $12AFF7
@@ -6520,12 +6520,12 @@ CODE_12AFE4:
 CODE_12B00B:
   INC.b $79,x                           ; $12B00B
   LDA.b #$20                            ; $12B00D
-  BNE CODE_12B013                       ; $12B00F
+  BNE SMB2_ChangeObjectTypeAndRender    ; $12B00F
 CODE_12B011:
   LDA.b #$1E                            ; $12B011
 
-CODE_12B013:
-  STA.b $90,x                           ; $12B013
+SMB2_ChangeObjectTypeAndRender:
+  STA.b $90,x                           ; $12B013  $90,x = A, Y += 3, X += $11:980E[dir], attributes, render
   LDA.b $33,x                           ; $12B015
   CLC                                   ; $12B017
   ADC.b #$03                            ; $12B018
@@ -6537,8 +6537,8 @@ CODE_12B013:
   JSR SMB2_SetObjectAttributes          ; $12B025
   LDX.b $12                             ; $12B028
 
-CODE_12B02A:
-  JMP SMB2_RenderObject                 ; $12B02A
+SMB2_JmpRenderObject:
+  JMP SMB2_RenderObject                 ; $12B02A  JMP SMB2_RenderObject (shared tail)
 SMB2_ObjMain_36:
   JSR SMB2_AdvanceObjectFrame2          ; $12B02D
   LDA.b $47,x                           ; $12B030
@@ -6570,7 +6570,7 @@ CODE_12B05B:
   RTS                                   ; $12B063
 SMB2_ObjMain_44:
   INC.w $042C                           ; $12B064
-  JSR CODE_12B214                       ; $12B067
+  JSR SMB2_EmergeFromType1CObject       ; $12B067
 SMB2_ObjMain_3F:
   LDA.b $A8,x                           ; $12B06A
   CMP.b #$01                            ; $12B06C
@@ -6630,7 +6630,7 @@ CODE_12B0D3:
   STA.w $0500                           ; $12B0D5
   RTS                                   ; $12B0D8
 SMB2_ObjMain_3D:
-  JSR CODE_12B214                       ; $12B0D9
+  JSR SMB2_EmergeFromType1CObject       ; $12B0D9
 
 SMB2_ObjMain_37:
   JSR SMB2_ObjectTileCollision          ; $12B0DC
@@ -6645,7 +6645,7 @@ SMB2_ObjMain_37:
 CODE_12B0F2:
   PLA                                   ; $12B0F2
   AND.b #$04                            ; $12B0F3
-  BEQ CODE_12B114                       ; $12B0F5
+  BEQ SMB2_TickType37Fuse               ; $12B0F5
   LDA.b $47,x                           ; $12B0F7
   CMP.b #$09                            ; $12B0F9
   BCC CODE_12B10B                       ; $12B0FB
@@ -6655,27 +6655,27 @@ CODE_12B0F2:
   LSR                                   ; $12B100
   TAY                                   ; $12B101
   LDA.w $9819,y                         ; $12B102
-  JSR CODE_12B63B                       ; $12B105
-  JMP CODE_12B114                       ; $12B108
+  JSR SMB2_BounceObjectAndHalveX        ; $12B105
+  JMP SMB2_TickType37Fuse               ; $12B108
 CODE_12B10B:
   JSR SMB2_LandObject                   ; $12B10B
   LDA.b $0B                             ; $12B10E
-  BNE CODE_12B114                       ; $12B110
+  BNE SMB2_TickType37Fuse               ; $12B110
   STA.b $3D,x                           ; $12B112
 
-CODE_12B114:
-  LDA.b $90,x                           ; $12B114
+SMB2_TickType37Fuse:
+  LDA.b $90,x                           ; $12B114  type $37: timer 0 -> explode (drops it if carried), < $40 -> flash ($045C)
   CMP.b #$37                            ; $12B116
   BNE SMB2_ObjMain_32                   ; $12B118
   LDA.b $86,x                           ; $12B11A
   BNE CODE_12B13A                       ; $12B11C
   LDY.b $A8,x                           ; $12B11E
-  BEQ CODE_12B126                       ; $12B120
+  BEQ SMB2_StartObjectExplode           ; $12B120
   STA.b $9C                             ; $12B122
   STA.b $A8,x                           ; $12B124
 
-CODE_12B126:
-  LDA.b #$04                            ; $12B126
+SMB2_StartObjectExplode:
+  LDA.b #$04                            ; $12B126  $51,x = 4 (SMB2_ObjState_Explode), $86,x = $20, sound $4A, $042F,x = 0
   STA.b $51,x                           ; $12B128
   LDA.b #$20                            ; $12B12A
   STA.b $86,x                           ; $12B12C
@@ -6693,7 +6693,7 @@ CODE_12B13A:
 SMB2_ObjMain_32:
   JSR SMB2_CheckObjectCarried           ; $12B143
   JSR SMB2_MoveObjectWithGravity        ; $12B146
-  JSL CODE_139210                       ; $12B149
+  JSL SMB2_DrawType37FuseSprite         ; $12B149
 
 SMB2_RenderType33:
   LDA.b $B1,x                           ; $12B14D
@@ -6806,8 +6806,8 @@ SMB2_StartObjectVanish:
 CODE_12B213:
   RTS                                   ; $12B213
 
-CODE_12B214:
-  LDA.b $79,x                           ; $12B214
+SMB2_EmergeFromType1CObject:
+  LDA.b $79,x                           ; $12B214  first frame ($79,x): finds type $1C in slots 0-5 on the same page, takes its X/Y, speeds toward player/$E0
   BNE CODE_12B224                       ; $12B216
   LDY.b #$05                            ; $12B218
 CODE_12B21A:
@@ -6918,14 +6918,14 @@ CODE_12B2CB:
   LDX.b $12                             ; $12B2DF
   INC.b $B1,x                           ; $12B2E1
 CODE_12B2E3:
-  JMP CODE_12B2E9                       ; $12B2E3
+  JMP SMB2_JmpApplyObjectPhysicsX       ; $12B2E3
 CODE_12B2E6:
   JSR SMB2_CheckObjectHit               ; $12B2E6
 
-CODE_12B2E9:
-  JMP SMB2_ApplyObjectPhysicsX          ; $12B2E9
+SMB2_JmpApplyObjectPhysicsX:
+  JMP SMB2_ApplyObjectPhysicsX          ; $12B2E9  JMP SMB2_ApplyObjectPhysicsX (shared tail)
 SMB2_ObjMain_27:
-  JSR CODE_12B2FC                       ; $12B2EC
+  JSR SMB2_UpdateType1BOr27             ; $12B2EC
   ASL.b $65,x                           ; $12B2EF
   LDA.b $10                             ; $12B2F1
   LSR                                   ; $12B2F3
@@ -6936,8 +6936,8 @@ SMB2_ObjMain_27:
 SMB2_ObjMain_1B:
   JSR SMB2_ObjectTileCollision          ; $12B2F9
 
-CODE_12B2FC:
-  JSR SMB2_CheckObjectHit               ; $12B2FC
+SMB2_UpdateType1BOr27:
+  JSR SMB2_CheckObjectHit               ; $12B2FC  hit/carry checks, moving ($B1/$042F): draw+move; wall: turn, halve speed (type $1B: state 2)
   JSR SMB2_CheckObjectCarried           ; $12B2FF
   LDA.b $B1,x                           ; $12B302
   ORA.w $042F,x                         ; $12B304
@@ -7187,7 +7187,7 @@ CODE_12B4B7:
   STY.b $9C                             ; $12B4C0
   STY.b $A8,x                           ; $12B4C2
 CODE_12B4C4:
-  JMP CODE_12B126                       ; $12B4C4
+  JMP SMB2_StartObjectExplode           ; $12B4C4
 CODE_12B4C7:
   CMP.b #$30                            ; $12B4C7
   BCS SMB2_ObjMain_Walker               ; $12B4C9
@@ -7201,8 +7201,8 @@ CODE_12B4C7:
 SMB2_ObjMain_Walker:
   JSR SMB2_ObjectTileCollision          ; $12B4D7  types 1-7: tile collision, hit check, turn at walls, gravity
 
-CODE_12B4DA:
-  JSR SMB2_CheckObjectHit               ; $12B4DA
+SMB2_ObjMain_WalkerNoTiles:
+  JSR SMB2_CheckObjectHit               ; $12B4DA  SMB2_ObjMain_Walker after its tile-collision call
   LDA.w $0480,x                         ; $12B4DD
   BEQ CODE_12B4FE                       ; $12B4E0
   LDA.b $5B,x                           ; $12B4E2
@@ -7213,8 +7213,8 @@ CODE_12B4EB:
   DEC.w $0480,x                         ; $12B4EB
   INC.b $86,x                           ; $12B4EE
 
-CODE_12B4F0:
-  LDA.b $65,x                           ; $12B4F0
+SMB2_MoveObjectYAttr20AndRender:
+  LDA.b $65,x                           ; $12B4F0  $65,x bit 4 off, bit 5 on, SMB2_ApplyObjectPhysicsY, render
   AND.b #$EF                            ; $12B4F2
   ORA.b #$20                            ; $12B4F4
   STA.b $65,x                           ; $12B4F6
@@ -7309,7 +7309,7 @@ CODE_12B594:
   CPY.b #$02                            ; $12B59F
   BNE CODE_12B5B9                       ; $12B5A1
   LDA.b #$3F                            ; $12B5A3
-  JSR CODE_12B62A                       ; $12B5A5
+  JSR SMB2_WalkerLandOrBounce           ; $12B5A5
   INC.b $79,x                           ; $12B5A8
   LDY.b #$F0                            ; $12B5AA
   LDA.b $79,x                           ; $12B5AC
@@ -7322,12 +7322,12 @@ CODE_12B5B4:
 CODE_12B5B9:
   LDA.b #$1F                            ; $12B5B9
   CPY.b #$09                            ; $12B5BB
-  BEQ CODE_12B62A                       ; $12B5BD
+  BEQ SMB2_WalkerLandOrBounce           ; $12B5BD
   CPY.b #$29                            ; $12B5BF
-  BEQ CODE_12B62A                       ; $12B5C1
+  BEQ SMB2_WalkerLandOrBounce           ; $12B5C1
   LDA.b #$3F                            ; $12B5C3
   CPY.b #$0D                            ; $12B5C5
-  BEQ CODE_12B62A                       ; $12B5C7
+  BEQ SMB2_WalkerLandOrBounce           ; $12B5C7
   LDA.b #$7F                            ; $12B5C9
   CPY.b #$05                            ; $12B5CB
   BEQ CODE_12B5F3                       ; $12B5CD
@@ -7355,7 +7355,7 @@ CODE_12B5F3:
   DEC.w $044A,x                         ; $12B5FA
   BNE CODE_12B605                       ; $12B5FD
   JSR SMB2_SpawnChildWithSpeed          ; $12B5FF
-  JMP CODE_12B64C                       ; $12B602
+  JMP SMB2_LandWalkerObject             ; $12B602
 CODE_12B605:
   TXA                                   ; $12B605
   ASL                                   ; $12B606
@@ -7368,7 +7368,7 @@ CODE_12B605:
   CMP.b #$06                            ; $12B610
   BNE CODE_12B61A                       ; $12B612
   JSR SMB2_SpawnChildWithSpeed          ; $12B614
-  JMP CODE_12B65B                       ; $12B617
+  JMP SMB2_ClearAttr80AndLand           ; $12B617
 CODE_12B61A:
   LDA.b $33,x                           ; $12B61A
   SEC                                   ; $12B61C
@@ -7380,19 +7380,19 @@ CODE_12B61A:
 CODE_12B628:
   LDA.b #$7F                            ; $12B628
 
-CODE_12B62A:
-  AND.b $9F,x                           ; $12B62A
+SMB2_WalkerLandOrBounce:
+  AND.b $9F,x                           ; $12B62A  landing: ($9F & A) == 0 resets vars; thrown and falling fast: bounce $F0, halve X speed
   BEQ CODE_12B649                       ; $12B62C
 CODE_12B62E:
   LDA.w $042F,x                         ; $12B62E
-  BEQ CODE_12B64C                       ; $12B631
+  BEQ SMB2_LandWalkerObject             ; $12B631
   LDA.b $47,x                           ; $12B633
   CMP.b #$1A                            ; $12B635
   BCC CODE_12B649                       ; $12B637
   LDA.b #$F0                            ; $12B639
 
-CODE_12B63B:
-  JSR SMB2_SetObjectYSpeedAndSnap       ; $12B63B
+SMB2_BounceObjectAndHalveX:
+  JSR SMB2_SetObjectYSpeedAndSnap       ; $12B63B  SMB2_SetObjectYSpeedAndSnap(A), SMB2_ApplyObjectPhysicsY, SMB2_HalveObjectXSpeed
   JSR SMB2_ApplyObjectPhysicsY          ; $12B63E
 
 SMB2_HalveObjectXSpeed:
@@ -7404,17 +7404,17 @@ SMB2_HalveObjectXSpeed:
 CODE_12B649:
   JSR SMB2_ResetObjectVars              ; $12B649
 
-CODE_12B64C:
-  LDA.b $90,x                           ; $12B64C
+SMB2_LandWalkerObject:
+  LDA.b $90,x                           ; $12B64C  type 1 with Y speed >= 4 resets vars, then $65 bit 7 off and SMB2_LandObject
   CMP.b #$01                            ; $12B64E
-  BNE CODE_12B65B                       ; $12B650
+  BNE SMB2_ClearAttr80AndLand           ; $12B650
   LDA.b $47,x                           ; $12B652
   CMP.b #$04                            ; $12B654
-  BCC CODE_12B65B                       ; $12B656
+  BCC SMB2_ClearAttr80AndLand           ; $12B656
   JSR SMB2_ResetObjectVars              ; $12B658
 
-CODE_12B65B:
-  ASL.b $65,x                           ; $12B65B
+SMB2_ClearAttr80AndLand:
+  ASL.b $65,x                           ; $12B65B  $65,x bit 7 off, then SMB2_LandObject
   LSR.b $65,x                           ; $12B65D
 
 SMB2_LandObject:
@@ -7436,13 +7436,13 @@ CODE_12B671:
 
 SMB2_SpawnChildWithSpeed_Slot8:
   JSR SMB2_SpawnChildObject_Slot8       ; $12B676
-  JMP CODE_12B67F                       ; $12B679
+  JMP SMB2_SetupChildType1B             ; $12B679
 
 SMB2_SpawnChildWithSpeed:
   JSR SMB2_SpawnChildObject             ; $12B67C  SMB2_SpawnChildObject, then X speed $11:982F[$6F,x]
 
-CODE_12B67F:
-  BMI CODE_12B697                       ; $12B67F
+SMB2_SetupChildType1B:
+  BMI CODE_12B697                       ; $12B67F  spawned child: X speed $11:982F[dir], Y speed 0, type $1B
   LDY.b $6F,x                           ; $12B681
   LDX.b $00                             ; $12B683
   LDA.w $982F,y                         ; $12B685
@@ -7531,15 +7531,15 @@ CODE_12B70E:
   ROR.b $65,x                           ; $12B711
 CODE_12B713:
   JSR SMB2_CalcObjectScreenPos          ; $12B713
-  JSL CODE_139210                       ; $12B716
+  JSL SMB2_DrawType37FuseSprite         ; $12B716
   JMP SMB2_RenderObject                 ; $12B71A
 SMB2_ObjMain_39:
-  JSR CODE_12B721                       ; $12B71D
+  JSR SMB2_UpdateCarriedOrThrownItem    ; $12B71D
 CODE_12B720:
   RTS                                   ; $12B720
 
-CODE_12B721:
-  LDA.b $A8,x                           ; $12B721
+SMB2_UpdateCarriedOrThrownItem:
+  LDA.b $A8,x                           ; $12B721  carried: SMB2_PutObjectAtPlayer; else render, tiles; thrown: gravity, wall snap, landing
   BEQ CODE_12B72A                       ; $12B723
   PLA                                   ; $12B725
   PLA                                   ; $12B726
@@ -7549,7 +7549,7 @@ CODE_12B72A:
   LDA.b $90,x                           ; $12B72D
   CMP.b #$3A                            ; $12B72F
   BCS CODE_12B738                       ; $12B731
-  JSR CODE_12DDA7                       ; $12B733
+  JSR SMB2_ObjectTileCollision_Probe4   ; $12B733
   BRA CODE_12B73B                       ; $12B736
 CODE_12B738:
   JSR SMB2_ObjectTileCollision          ; $12B738
@@ -7618,7 +7618,7 @@ CODE_12B7A8:
 CODE_12B7AB:
   JSR SMB2_LandObject                   ; $12B7AB
   LDA.b #$F5                            ; $12B7AE
-  JMP CODE_12B63B                       ; $12B7B0
+  JMP SMB2_BounceObjectAndHalveX        ; $12B7B0
 CODE_12B7B3:
   JSR SMB2_LandObject                   ; $12B7B3
   LDA.b $79,x                           ; $12B7B6
@@ -7645,7 +7645,7 @@ SMB2_ObjMain_3C:
   BNE CODE_12B7EE                       ; $12B7E2
   STA.w $0628                           ; $12B7E4
   JSL SMB2_ClearAllObjects              ; $12B7E7
-  JMP CODE_12B8DF                       ; $12B7EB
+  JMP SMB2_ObjMain3C_Done               ; $12B7EB
 CODE_12B7EE:
   LDA.w $0453,x                         ; $12B7EE
   BNE CODE_12B7BF                       ; $12B7F1
@@ -7715,13 +7715,13 @@ CODE_12B875:
   BEQ CODE_12B87E                       ; $12B87A
   LDA.b #$7C                            ; $12B87C
 CODE_12B87E:
-  JSR CODE_12B90A                       ; $12B87E
+  JSR SMB2_DrawType3CSprites            ; $12B87E
   LDX.w $04BE                           ; $12B881
-  BEQ CODE_12B8DF                       ; $12B884
+  BEQ SMB2_ObjMain3C_Done               ; $12B884
   INC.w $04BE                           ; $12B886
   LDY.w $02F6                           ; $12B889
   LDA.w $983C,x                         ; $12B88C
-  BMI CODE_12B8DF                       ; $12B88F
+  BMI SMB2_ObjMain3C_Done               ; $12B88F
   REP.b #$10                            ; $12B891
   LDY.w $02F6                           ; $12B893
   CLC                                   ; $12B896
@@ -7732,7 +7732,7 @@ CODE_12B87E:
   STA.w $080C,y                         ; $12B8A3
   SEP.b #$10                            ; $12B8A6
   CPX.b #$30                            ; $12B8A8
-  BNE CODE_12B8DF                       ; $12B8AA
+  BNE SMB2_ObjMain3C_Done               ; $12B8AA
   STZ.w $04BE                           ; $12B8AC
   LDX.b #$08                            ; $12B8AF
 CODE_12B8B1:
@@ -7754,14 +7754,14 @@ CODE_12B8C6:
   CMP.b #$01                            ; $12B8CE
   BNE CODE_12B8D7                       ; $12B8D0
   INC.w $0627                           ; $12B8D2
-  BNE CODE_12B8DF                       ; $12B8D5
+  BNE SMB2_ObjMain3C_Done               ; $12B8D5
 CODE_12B8D7:
   LDA.w $0628                           ; $12B8D7
   EOR.b #$02                            ; $12B8DA
   STA.w $0628                           ; $12B8DC
 
-CODE_12B8DF:
-  LDX.b $12                             ; $12B8DF
+SMB2_ObjMain3C_Done:
+  LDX.b $12                             ; $12B8DF  LDX $12 / RTS exit of SMB2_ObjMain_3C
   RTS                                   ; $12B8E1
 DATA_12B8E2:
 ; data, 8 bytes (extent guessed); from read at $12B958
@@ -7779,8 +7779,8 @@ DATA_12B902:
 ; data, 8 bytes (extent guessed); from read at $12B966
   incbin "!baserom":$093902..$09390A    ; $12B902-$12B909 (8 bytes)
 
-CODE_12B90A:
-  AND.b #$08                            ; $12B90A
+SMB2_DrawType3CSprites:
+  AND.b #$08                            ; $12B90A  8 OAM entries from $12:B8E2-$12:B902 layout around the object (variant by A & 8)
   STA.b $00                             ; $12B90C
   REP.b #$10                            ; $12B90E
   LDX.w #$0000                          ; $12B910
@@ -7858,8 +7858,8 @@ SMB2_ObjMain_35:
   AND.b #$03                            ; $12B9FC
   BEQ CODE_12BA08                       ; $12B9FE
 
-CODE_12BA00:
-  LDA.b #$0F                            ; $12BA00
+SMB2_VanishObjectWithSound0F:
+  LDA.b #$0F                            ; $12BA00  sound $1DE0 = $0F, SMB2_StartObjectVanish (star contact with types $20/$27)
   STA.w $1DE0                           ; $12BA02
   JMP SMB2_StartObjectVanish            ; $12BA05
 CODE_12BA08:
@@ -7953,15 +7953,15 @@ SMB2_ObjMain_3B:
   LDA.b #$04                            ; $12BA91
 CODE_12BA93:
   STA.b $47,x                           ; $12BA93
-  JMP CODE_12BAA0                       ; $12BA95
+  JMP SMB2_MoveYResetAtF0AndRender      ; $12BA95
 CODE_12BA98:
   LDA.b $10                             ; $12BA98
   AND.b #$07                            ; $12BA9A
-  BNE CODE_12BAA0                       ; $12BA9C
+  BNE SMB2_MoveYResetAtF0AndRender      ; $12BA9C
   INC.b $47,x                           ; $12BA9E
 
-CODE_12BAA0:
-  JSR SMB2_ApplyObjectPhysicsY          ; $12BAA0
+SMB2_MoveYResetAtF0AndRender:
+  JSR SMB2_ApplyObjectPhysicsY          ; $12BAA0  SMB2_ApplyObjectPhysicsY; Y >= $F0 -> $B1 = 0, Y = $79,x; render
   LDA.b $33,x                           ; $12BAA3
   CMP.b #$F0                            ; $12BAA5
   BCC CODE_12BAB1                       ; $12BAA7
@@ -7983,7 +7983,7 @@ SMB2_VanishLiveObjects:
 CODE_12BABE:
   LDA.b $51,x                           ; $12BABE
   CMP.b #$01                            ; $12BAC0
-  BNE CODE_12BB16                       ; $12BAC2
+  BNE SMB2_VanishLiveObjects_Next       ; $12BAC2
   LDA.b $00                             ; $12BAC4
   BEQ CODE_12BB08                       ; $12BAC6
   LDA.b $90,x                           ; $12BAC8
@@ -7992,7 +7992,7 @@ CODE_12BABE:
   CMP.b #$37                            ; $12BACE
   BEQ CODE_12BAD6                       ; $12BAD0
   CMP.b #$32                            ; $12BAD2
-  BCS CODE_12BB16                       ; $12BAD4
+  BCS SMB2_VanishLiveObjects_Next       ; $12BAD4
 CODE_12BAD6:
   LDA.b $9C                             ; $12BAD6
   BEQ CODE_12BAE3                       ; $12BAD8
@@ -8018,18 +8018,18 @@ CODE_12BAE3:
 CODE_12BB02:
   STZ.w $0051,x                         ; $12BB02
 CODE_12BB05:
-  JMP CODE_12BB16                       ; $12BB05
+  JMP SMB2_VanishLiveObjects_Next       ; $12BB05
 CODE_12BB08:
   LDA.b $5B,x                           ; $12BB08
-  BEQ CODE_12BB16                       ; $12BB0A
+  BEQ SMB2_VanishLiveObjects_Next       ; $12BB0A
   LDA.b #$D8                            ; $12BB0C
   STA.b $47,x                           ; $12BB0E
   LDA.b $5B,x                           ; $12BB10
   ORA.b #$10                            ; $12BB12
   STA.b $5B,x                           ; $12BB14
 
-CODE_12BB16:
-  DEX                                   ; $12BB16
+SMB2_VanishLiveObjects_Next:
+  DEX                                   ; $12BB16  loop tail of SMB2_VanishLiveObjects
   BPL CODE_12BABE                       ; $12BB17
   LDX.b $12                             ; $12BB19
   RTS                                   ; $12BB1B
@@ -8305,7 +8305,7 @@ CODE_12BCEA:
 SMB2_RenderType0A_0C:
   LDA.b $ED                             ; $12BCEF  types $0A-$0C
   PHA                                   ; $12BCF1
-  JSL CODE_139110                       ; $12BCF2
+  JSL SMB2_DrawWideObjectSprites        ; $12BCF2
   PLA                                   ; $12BCF6
   ASL                                   ; $12BCF7
   STA.b $ED                             ; $12BCF8
@@ -8332,7 +8332,7 @@ SMB2_RenderType0A_0C:
   JSL SMB2_FindFreeOAMPair              ; $12BD24
   STZ.b $0B                             ; $12BD28
   LDX.b #$14                            ; $12BD2A
-  JMP CODE_12BEFD                       ; $12BD2C
+  JMP SMB2_RenderObjectFinalPair        ; $12BD2C
 
 SMB2_RenderObject:
   LDY.b $90,x                           ; $12BD2F  per-type renderer or generic draw with tile $11:993B[type] ($FF = none)
@@ -8507,7 +8507,7 @@ CODE_12BE4F:
   LDY.w $045C,x                         ; $12BE65
   BEQ CODE_12BE80                       ; $12BE68
   STA.b $08                             ; $12BE6A
-  JSL CODE_1391DC                       ; $12BE6C
+  JSL SMB2_GetFlashPaletteOverride      ; $12BE6C
   BCS CODE_12BE80                       ; $12BE70
   LDA.w $0213                           ; $12BE72
   AND.b #$F1                            ; $12BE75
@@ -8549,26 +8549,26 @@ CODE_12BEAA:
   STA.w $02F9                           ; $12BEB3
   LDA.b $05                             ; $12BEB6
   AND.b #$40                            ; $12BEB8
-  BEQ CODE_12BEFD                       ; $12BEBA
+  BEQ SMB2_RenderObjectFinalPair        ; $12BEBA
   LDA.b $05                             ; $12BEBC
   AND.b #$04                            ; $12BEBE
-  BEQ CODE_12BED6                       ; $12BEC0
+  BEQ SMB2_RenderObjectTilePairs        ; $12BEC0
   LDA.b $ED                             ; $12BEC2
   STA.b $08                             ; $12BEC4
   LDA.b $02                             ; $12BEC6
   CMP.b #$01                            ; $12BEC8
-  BNE CODE_12BED6                       ; $12BECA
+  BNE SMB2_RenderObjectTilePairs        ; $12BECA
   LDA.b $01                             ; $12BECC
   ADC.b #$0F                            ; $12BECE
   STA.b $01                             ; $12BED0
   ASL.b $ED                             ; $12BED2
   ASL.b $ED                             ; $12BED4
 
-CODE_12BED6:
-  JSR SMB2_DrawObjectSpriteTile         ; $12BED6
+SMB2_RenderObjectTilePairs:
+  JSR SMB2_DrawObjectSpriteTile         ; $12BED6  first SMB2_DrawObjectSpriteTile, second at X+16 for wide objects ($05 bit 2)
   LDA.b $05                             ; $12BED9
   AND.b #$04                            ; $12BEDB
-  BEQ CODE_12BEFD                       ; $12BEDD
+  BEQ SMB2_RenderObjectFinalPair        ; $12BEDD
   LDA.w $042C                           ; $12BEDF
   STA.b $00                             ; $12BEE2
   LDA.w $0429                           ; $12BEE4
@@ -8577,15 +8577,15 @@ CODE_12BED6:
   STA.b $ED                             ; $12BEEB
   LDA.b $02                             ; $12BEED
   CMP.b #$01                            ; $12BEEF
-  BEQ CODE_12BEFD                       ; $12BEF1
+  BEQ SMB2_RenderObjectFinalPair        ; $12BEF1
   LDA.b $01                             ; $12BEF3
   ADC.b #$0F                            ; $12BEF5
   STA.b $01                             ; $12BEF7
   ASL.b $ED                             ; $12BEF9
   ASL.b $ED                             ; $12BEFB
 
-CODE_12BEFD:
-  JSR SMB2_DrawObjectSpriteTile         ; $12BEFD
+SMB2_RenderObjectFinalPair:
+  JSR SMB2_DrawObjectSpriteTile         ; $12BEFD  last SMB2_DrawObjectSpriteTile, then flip swaps and $65 bit 4 attribute override
   LDA.b $05                             ; $12BF00
   CMP.b #$40                            ; $12BF02
   BNE CODE_12BF4D                       ; $12BF04
@@ -8757,13 +8757,13 @@ CODE_12C05B:
   BCC CODE_12C065                       ; $12C05E
 CODE_12C060:
   SEP.b #$20                            ; $12C060
-  JMP CODE_12C104                       ; $12C062
+  JMP SMB2_DrawObjectSpriteTile_Offscreen; $12C062
 CODE_12C065:
   SEP.b #$20                            ; $12C065
   LDA.b $0C                             ; $12C067
   AND.b #$20                            ; $12C069
   BEQ CODE_12C070                       ; $12C06B
-  JMP CODE_12C105                       ; $12C06D
+  JMP SMB2_DrawObjectSpritePair8        ; $12C06D
 CODE_12C070:
   LDA.b $0B                             ; $12C070
   BNE CODE_12C079                       ; $12C072
@@ -8807,7 +8807,7 @@ CODE_12C0A3:
 CODE_12C0B7:
   ORA.w $0213                           ; $12C0B7
   STA.w $0713                           ; $12C0BA
-  JSL CODE_15D007                       ; $12C0BD
+  JSL SMB2_AnimateType36Tile            ; $12C0BD
   REP.b #$10                            ; $12C0C1
   LDY.w $02F8                           ; $12C0C3
   LDA.b $00                             ; $12C0C6
@@ -8842,11 +8842,11 @@ CODE_12C0B7:
   INX                                   ; $12C102
   INX                                   ; $12C103
 
-CODE_12C104:
-  RTS                                   ; $12C104
+SMB2_DrawObjectSpriteTile_Offscreen:
+  RTS                                   ; $12C104  RTS when the screen X is outside -$80..$17F
 
-CODE_12C105:
-  LDA.b $02                             ; $12C105
+SMB2_DrawObjectSpritePair8:
+  LDA.b $02                             ; $12C105  $0C bit 5 mode: two 8-px OAM entries from $11:9992/$11:9993, attr $0712
   LSR                                   ; $12C107
   PHP                                   ; $12C108
   LDA.b $03                             ; $12C109
@@ -9095,13 +9095,13 @@ CODE_12C2BE:
   LDY.b #$10                            ; $12C2C8
 CODE_12C2CA:
   STY.b $3D,x                           ; $12C2CA
-  JMP CODE_12C328                       ; $12C2CC
+  JMP SMB2_MoveObjectXGravityAndRender  ; $12C2CC
 CODE_12C2CF:
   CMP.b #$50                            ; $12C2CF
   BNE CODE_12C2D3                       ; $12C2D1
 CODE_12C2D3:
   CMP.b #$20                            ; $12C2D3
-  BNE CODE_12C328                       ; $12C2D5
+  BNE SMB2_MoveObjectXGravityAndRender  ; $12C2D5
   LDA.w $0587                           ; $12C2D7
   AND.b #$07                            ; $12C2DA
   TAY                                   ; $12C2DC
@@ -9109,7 +9109,7 @@ CODE_12C2D3:
   STA.b $47,x                           ; $12C2E0
   DEC.b $33,x                           ; $12C2E2
   JSR SMB2_SpawnChildObject             ; $12C2E4
-  BMI CODE_12C328                       ; $12C2E7
+  BMI SMB2_MoveObjectXGravityAndRender  ; $12C2E7
   LDY.b $00                             ; $12C2E9
   LDA.b $33,x                           ; $12C2EB
   SEC                                   ; $12C2ED
@@ -9140,8 +9140,8 @@ CODE_12C2D3:
   JSR SMB2_SetObjectAttributes          ; $12C323
   LDX.b $12                             ; $12C326
 
-CODE_12C328:
-  JSR SMB2_ApplyObjectPhysicsX          ; $12C328
+SMB2_MoveObjectXGravityAndRender:
+  JSR SMB2_ApplyObjectPhysicsX          ; $12C328  SMB2_ApplyObjectPhysicsX, SMB2_MoveObjectYWithGravity, SMB2_RenderObject
   JSR SMB2_MoveObjectYWithGravity       ; $12C32B
   JMP SMB2_RenderObject                 ; $12C32E
 
@@ -9407,13 +9407,13 @@ CODE_12C509:
   LDA.b #$00                            ; $12C512
   STA.b $47,x                           ; $12C514
   STA.w $04B2                           ; $12C516
-  JMP CODE_12C5C9                       ; $12C519
+  JMP SMB2_RenderType41_SameOAM         ; $12C519
 CODE_12C51C:
   LDA.b $5B,x                           ; $12C51C
   AND.b #$20                            ; $12C51E
   STA.w $04B2                           ; $12C520
   BNE CODE_12C528                       ; $12C523
-  JMP CODE_12C5B6                       ; $12C525
+  JMP SMB2_Type41MoveAndBlink           ; $12C525
 CODE_12C528:
   LDA.b $3D,x                           ; $12C528
   BEQ CODE_12C532                       ; $12C52A
@@ -9454,13 +9454,13 @@ CODE_12C554:
   ADC.w $1206,y                         ; $12C56A
   STA.b $3D,x                           ; $12C56D
 CODE_12C56F:
-  JMP CODE_12C576                       ; $12C56F
+  JMP SMB2_Type41SteerVertical          ; $12C56F
 CODE_12C572:
   LDA.b #$00                            ; $12C572
   STA.b $3D,x                           ; $12C574
 
-CODE_12C576:
-  LDY.b #$01                            ; $12C576
+SMB2_Type41SteerVertical:
+  LDY.b #$01                            ; $12C576  Up/Down ($F6 bits 3/2) step $47,x toward $11:9AA2; blocked at the top or by walls
   LDA.b $47,x                           ; $12C578
   BMI CODE_12C57E                       ; $12C57A
   LDY.b #$FF                            ; $12C57C
@@ -9493,26 +9493,26 @@ CODE_12C5A3:
 CODE_12C5A7:
   LDA.w $9AA2,y                         ; $12C5A7
   CMP.b $47,x                           ; $12C5AA
-  BEQ CODE_12C5B6                       ; $12C5AC
+  BEQ SMB2_Type41MoveAndBlink           ; $12C5AC
   LDA.b $47,x                           ; $12C5AE
   CLC                                   ; $12C5B0
   ADC.w $1206,y                         ; $12C5B1
 CODE_12C5B4:
   STA.b $47,x                           ; $12C5B4
 
-CODE_12C5B6:
-  JSR SMB2_ApplyObjectPhysicsX          ; $12C5B6
+SMB2_Type41MoveAndBlink:
+  JSR SMB2_ApplyObjectPhysicsX          ; $12C5B6  move X/Y; when $B1,x < $20 drawn every other frame
   JSR SMB2_ApplyObjectPhysicsY          ; $12C5B9
   LDA.b $B1,x                           ; $12C5BC
   CMP.b #$20                            ; $12C5BE
-  BCS CODE_12C5C9                       ; $12C5C0
+  BCS SMB2_RenderType41_SameOAM         ; $12C5C0
   LDA.b $10                             ; $12C5C2
   AND.b #$02                            ; $12C5C4
-  BNE CODE_12C5C9                       ; $12C5C6
+  BNE SMB2_RenderType41_SameOAM         ; $12C5C6
   RTS                                   ; $12C5C8
 
-CODE_12C5C9:
-  LDA.w $02F6                           ; $12C5C9
+SMB2_RenderType41_SameOAM:
+  LDA.w $02F6                           ; $12C5C9  $02F8 = $02F6, then SMB2_RenderType41
   STA.w $02F8                           ; $12C5CC
   LDA.w $02F7                           ; $12C5CF
   STA.w $02F9                           ; $12C5D2
@@ -9573,7 +9573,7 @@ CODE_12C629:
   STA.b $47,x                           ; $12C640
   DEC.b $86,x                           ; $12C642
 CODE_12C644:
-  JMP CODE_12C688                       ; $12C644
+  JMP SMB2_MoveObjectXYAndRenderType12  ; $12C644
 CODE_12C647:
   LDA.b $86,x                           ; $12C647
   BNE CODE_12C65C                       ; $12C649
@@ -9604,11 +9604,11 @@ CODE_12C672:
   ADC.w $9AB6,y                         ; $12C67B
   STA.b $3D,x                           ; $12C67E
   CMP.w $9AB8,y                         ; $12C680
-  BNE CODE_12C688                       ; $12C683
+  BNE SMB2_MoveObjectXYAndRenderType12  ; $12C683
   INC.w $0477,x                         ; $12C685
 
-CODE_12C688:
-  JSR SMB2_ApplyObjectPhysicsY          ; $12C688
+SMB2_MoveObjectXYAndRenderType12:
+  JSR SMB2_ApplyObjectPhysicsY          ; $12C688  SMB2_ApplyObjectPhysicsY/X, then SMB2_RenderType12
   JSR SMB2_ApplyObjectPhysicsX          ; $12C68B
 
 SMB2_RenderType12:
@@ -9657,7 +9657,7 @@ CODE_12C6E2:
   RTS                                   ; $12C6E4
 
 SMB2_RenderType41:
-  JSL CODE_15D21F                       ; $12C6E5
+  JSL SMB2_DrawType41Sprites            ; $12C6E5
   BCS CODE_12C6E2                       ; $12C6E9
   REP.b #$30                            ; $12C6EB
   TYA                                   ; $12C6ED
@@ -9946,7 +9946,7 @@ SMB2_RenderType08:
   SEC                                   ; $12C908
   SBC.b #$02                            ; $12C909
   STA.b $00                             ; $12C90B
-  JSR CODE_12C936                       ; $12C90D
+  JSR SMB2_CalcObjectScreenXOffset      ; $12C90D
   JSL SMB2_FindFreeOAMPair              ; $12C910
   LDA.w $0213                           ; $12C914
   PHA                                   ; $12C917
@@ -9968,8 +9968,8 @@ CODE_12C92A:
 CODE_12C935:
   RTS                                   ; $12C935
 
-CODE_12C936:
-  LDY.b $6F,x                           ; $12C936
+SMB2_CalcObjectScreenXOffset:
+  LDY.b $6F,x                           ; $12C936  $0429/$021F = X + $11:9ABB[dir] - camera $04C1/$04BF; $ED = 8 when off the page
   STZ.b $ED                             ; $12C938
   LDA.b $29,x                           ; $12C93A
   STA.w $0712                           ; $12C93C
@@ -10016,7 +10016,7 @@ CODE_12C981:
   STA.w $0717                           ; $12C995
   LDA.b $ED                             ; $12C998
   PHA                                   ; $12C99A
-  JSR CODE_12C936                       ; $12C99B
+  JSR SMB2_CalcObjectScreenXOffset      ; $12C99B
   LDY.b $90,x                           ; $12C99E
   JSR SMB2_RenderObjectTileForY         ; $12C9A0
   PLA                                   ; $12C9A3
@@ -10129,7 +10129,7 @@ SMB2_ObjInit_1F:
   STA.w $0477,x                         ; $12CA85
   LDA.b #$02                            ; $12CA88
   STA.w $0465,x                         ; $12CA8A
-  JMP CODE_12AF56                       ; $12CA8D
+  JMP SMB2_SaveObjectPage04F0           ; $12CA8D
 CODE_12CA90:
   RTS                                   ; $12CA90
 SMB2_ObjMain_1F:
@@ -10185,7 +10185,7 @@ CODE_12CACF:
   STA.b $65,x                           ; $12CAEF
   LDA.b #$33                            ; $12CAF1
   STA.w $046E,x                         ; $12CAF3
-  JSR CODE_12CC87                       ; $12CAF6
+  JSR SMB2_CalcSpriteXMinus8            ; $12CAF6
   LDX.b #$4C                            ; $12CAF9
   LDA.b $10                             ; $12CAFB
   AND.b #$20                            ; $12CAFD
@@ -10220,7 +10220,7 @@ CODE_12CB1A:
   ADC.w $0429                           ; $12CB34
   ADC.b #$F0                            ; $12CB37
   STA.b $01                             ; $12CB39
-  JSR CODE_12CC4C                       ; $12CB3B
+  JSR SMB2_CalcSpriteXFromTable         ; $12CB3B
   LDX.b #$52                            ; $12CB3E
   LDA.b $07                             ; $12CB40
   BNE CODE_12CB50                       ; $12CB42
@@ -10252,7 +10252,7 @@ CODE_12CB50:
   ADC.w $0429                           ; $12CB70
   ADC.b #$F0                            ; $12CB73
   STA.b $01                             ; $12CB75
-  JSR CODE_12CC4C                       ; $12CB77
+  JSR SMB2_CalcSpriteXFromTable         ; $12CB77
   LDX.b #$52                            ; $12CB7A
   LDA.b $07                             ; $12CB7C
   BNE CODE_12CB8C                       ; $12CB7E
@@ -10307,12 +10307,12 @@ CODE_12CBE4:
   STA.w $0A28                           ; $12CBE4
   STZ.b $05                             ; $12CBE7
   LDA.w $0477,x                         ; $12CBE9
-  JSR CODE_12CBF4                       ; $12CBEC
+  JSR SMB2_SpawnType20TowardPlayer      ; $12CBEC
   INC.b $05                             ; $12CBEF
   LDA.w $0480,x                         ; $12CBF1
 
-CODE_12CBF4:
-  AND.b #$67                            ; $12CBF4
+SMB2_SpawnType20TowardPlayer:
+  AND.b #$67                            ; $12CBF4  (A & $67) == $40 and no flash: child type $20 at X-$18, speeds $11:9ACE/$11:9ADA by player column, sound $17
   CMP.b #$40                            ; $12CBF6
   BNE CODE_12CC4B                       ; $12CBF8
   LDA.w $045C,x                         ; $12CBFA
@@ -10352,16 +10352,16 @@ CODE_12CC37:
   LDA.w DATA_119ADA,x                   ; $12CC3E
   STA.w $003D,y                         ; $12CC41
 
-CODE_12CC44:
-  TYA                                   ; $12CC44
+SMB2_SetAttributesOfSlotY:
+  TYA                                   ; $12CC44  X = Y, SMB2_SetObjectAttributes, X = $12
   TAX                                   ; $12CC45
   JSR SMB2_SetObjectAttributes          ; $12CC46
   LDX.b $12                             ; $12CC49
 CODE_12CC4B:
   RTS                                   ; $12CC4B
 
-CODE_12CC4C:
-  LDA.w $0429                           ; $12CC4C
+SMB2_CalcSpriteXFromTable:
+  LDA.w $0429                           ; $12CC4C  $08 = screen X + $11:9ABE[y] - $10; $ED bits 3/2 for off-page halves
   STA.b $08                             ; $12CC4F
   LDA.w $021F                           ; $12CC51
   STA.b $09                             ; $12CC54
@@ -10389,8 +10389,8 @@ CODE_12CC84:
   SEP.b #$20                            ; $12CC84
   RTS                                   ; $12CC86
 
-CODE_12CC87:
-  LDA.w $0429                           ; $12CC87
+SMB2_CalcSpriteXMinus8:
+  LDA.w $0429                           ; $12CC87  $08 = screen X - 8; $ED bits 2/3 for off-page halves; $01 = $08
   STA.b $08                             ; $12CC8A
   LDA.w $021F                           ; $12CC8C
   STA.b $09                             ; $12CC8F
@@ -10487,7 +10487,7 @@ CODE_12CD39:
   BPL CODE_12CD41                       ; $12CD3D
   LDA.b #$61                            ; $12CD3F
 CODE_12CD41:
-  JMP CODE_12CDD2                       ; $12CD41
+  JMP SMB2_Type18Render                 ; $12CD41
 SMB2_ObjMain_18:
   LDA.b $A8,x                           ; $12CD44
   CMP.b #$05                            ; $12CD46
@@ -10517,7 +10517,7 @@ CODE_12CD67:
   LDA.b #$D0                            ; $12CD75
   STA.b $47,x                           ; $12CD77
   INC.b $B1,x                           ; $12CD79
-  JMP CODE_12CDCD                       ; $12CD7B
+  JMP SMB2_Type18FallAndRender          ; $12CD7B
 CODE_12CD7E:
   LDY.b #$FC                            ; $12CD7E
   LDA.b $10                             ; $12CD80
@@ -10527,11 +10527,11 @@ CODE_12CD7E:
 CODE_12CD88:
   STY.b $47,x                           ; $12CD88
   JSR SMB2_ApplyObjectPhysicsY          ; $12CD8A
-  JMP CODE_12CDD0                       ; $12CD8D
+  JMP SMB2_Type18RenderAttr61           ; $12CD8D
 CODE_12CD90:
   INC.b $9F,x                           ; $12CD90
   LDA.b $47,x                           ; $12CD92
-  BMI CODE_12CDCD                       ; $12CD94
+  BMI SMB2_Type18FallAndRender          ; $12CD94
   BNE CODE_12CD9D                       ; $12CD96
   LDA.b #$10                            ; $12CD98
   STA.w $0453,x                         ; $12CD9A
@@ -10555,21 +10555,21 @@ CODE_12CD9D:
 CODE_12CDBD:
   LDA.b $79,x                           ; $12CDBD
   CMP.b $33,x                           ; $12CDBF
-  BCS CODE_12CDCD                       ; $12CDC1
+  BCS SMB2_Type18FallAndRender          ; $12CDC1
   STA.b $33,x                           ; $12CDC3
   LDA.b #$00                            ; $12CDC5
   STA.b $B1,x                           ; $12CDC7
   LDA.b #$A0                            ; $12CDC9
   STA.b $86,x                           ; $12CDCB
 
-CODE_12CDCD:
-  JSR SMB2_MoveObjectYWithGravity       ; $12CDCD
+SMB2_Type18FallAndRender:
+  JSR SMB2_MoveObjectYWithGravity       ; $12CDCD  SMB2_MoveObjectYWithGravity, then attr $61 render
 
-CODE_12CDD0:
-  LDA.b #$61                            ; $12CDD0
+SMB2_Type18RenderAttr61:
+  LDA.b #$61                            ; $12CDD0  $65,x = $61, then SMB2_Type18Render
 
-CODE_12CDD2:
-  STA.b $65,x                           ; $12CDD2
+SMB2_Type18Render:
+  STA.b $65,x                           ; $12CDD2  $65,x = A; while $0453,x: tiles $60 (child spawn at 5), else SMB2_RenderObject
   LDA.w $0453,x                         ; $12CDD4
   BEQ CODE_12CDE5                       ; $12CDD7
   CMP.b #$05                            ; $12CDD9
@@ -10595,17 +10595,17 @@ CODE_12CDFD:
   LDA.b $5B,x                           ; $12CDFD
   AND.b #$10                            ; $12CDFF
   BEQ CODE_12CE0A                       ; $12CE01
-  JSR CODE_12CE11                       ; $12CE03
+  JSR SMB2_SplitType1AStack             ; $12CE03
   INC.w $042F,x                         ; $12CE06
   RTS                                   ; $12CE09
 CODE_12CE0A:
   LDA.b $A8,x                           ; $12CE0A
-  BNE CODE_12CE11                       ; $12CE0C
+  BNE SMB2_SplitType1AStack             ; $12CE0C
 CODE_12CE0E:
   BRL CODE_12CEBA                       ; $12CE0E
 
-CODE_12CE11:
-  LDA.b $79,x                           ; $12CE11
+SMB2_SplitType1AStack:
+  LDA.b $79,x                           ; $12CE11  $79,x = count: new type $1A 16 px below with count-1 ($0489 from $11:9AE6), own count cleared
   BEQ CODE_12CE0E                       ; $12CE13
   STA.w $0477,x                         ; $12CE15
   LDA.b #$00                            ; $12CE18
@@ -10621,7 +10621,7 @@ CODE_12CE11:
   LDY.b $00                             ; $12CE30
   LDA.b #$1A                            ; $12CE32
   STA.w $0090,y                         ; $12CE34
-  JSR CODE_12CC44                       ; $12CE37
+  JSR SMB2_SetAttributesOfSlotY         ; $12CE37
   LDY.b $00                             ; $12CE3A
   LDA.b $06                             ; $12CE3C
   STA.w $0441,y                         ; $12CE3E
@@ -10804,7 +10804,7 @@ DATA_12CFB7:
 SMB2_ObjMain_38:
   LDA.b $B1,x                           ; $12CFC3
   BNE CODE_12CFCA                       ; $12CFC5
-  JMP CODE_12D191                       ; $12CFC7
+  JMP SMB2_Type38FollowCarrier          ; $12CFC7
 CODE_12CFCA:
   LDY.b #$03                            ; $12CFCA
   LDA.b $47,x                           ; $12CFCC
@@ -10856,7 +10856,7 @@ CODE_12D023:
   BNE CODE_12D035                       ; $12D02C
   CMP.b #$18                            ; $12D02E
   BCS CODE_12D047                       ; $12D030
-  JMP CODE_12B126                       ; $12D032
+  JMP SMB2_StartObjectExplode           ; $12D032
 CODE_12D035:
   LDA.b #$00                            ; $12D035
   STA.w $04C8                           ; $12D037
@@ -11017,8 +11017,8 @@ CODE_12D18E:
   LDX.b $12                             ; $12D18E
   RTS                                   ; $12D190
 
-CODE_12D191:
-  LDA.b $A8,x                           ; $12D191
+SMB2_Type38FollowCarrier:
+  LDA.b $A8,x                           ; $12D191  first carried frame: $B1 = $04C8 = 1, sound $35, $47 = $FE; then SMB2_PutObjectAtPlayer
   CMP.b #$01                            ; $12D193
   BNE CODE_12D1A5                       ; $12D195
   STA.b $B1,x                           ; $12D197
@@ -11057,7 +11057,7 @@ SMB2_RenderType38:
   STA.w $02F8                           ; $12D1D7
   STZ.w $02F9                           ; $12D1DA
   LDX.b #$94                            ; $12D1DD
-  JSR CODE_12BED6                       ; $12D1DF
+  JSR SMB2_RenderObjectTilePairs        ; $12D1DF
   LDA.b $01                             ; $12D1E2
   CLC                                   ; $12D1E4
   ADC.b #$10                            ; $12D1E5
@@ -11069,7 +11069,7 @@ SMB2_RenderType38:
   STA.w $02F8                           ; $12D1F2
   STZ.w $02F9                           ; $12D1F5
   LDX.b #$94                            ; $12D1F8
-  JMP CODE_12BED6                       ; $12D1FA
+  JMP SMB2_RenderObjectTilePairs        ; $12D1FA
 DATA_12D1FD:
 ; data, 4 bytes (extent guessed); from read at $12D271
   incbin "!baserom":$0951FD..$095201    ; $12D1FD-$12D200 (4 bytes)
@@ -11448,7 +11448,7 @@ CODE_12D4E5:
   STA.w $1DE3                           ; $12D4F5
   LDX.b $00                             ; $12D4F8
   LDA.b #$27                            ; $12D4FA
-  JSR CODE_12B013                       ; $12D4FC
+  JSR SMB2_ChangeObjectTypeAndRender    ; $12D4FC
   LDX.b $00                             ; $12D4FF
   DEC.b $33,x                           ; $12D501
   DEC.b $33,x                           ; $12D503
@@ -11629,7 +11629,7 @@ CODE_12D632:
   STA.w $0714                           ; $12D659
   SEP.b #$20                            ; $12D65C
   PHP                                   ; $12D65E
-  JSR CODE_12D6D6                       ; $12D65F
+  JSR SMB2_DrawType28SegmentPair        ; $12D65F
   JSL SMB2_FindFreeOAMPair              ; $12D662
   LDA.b #$E8                            ; $12D666
   STA.b $02                             ; $12D668
@@ -11645,7 +11645,7 @@ CODE_12D632:
   STA.w $0714                           ; $12D67F
   SEP.b #$20                            ; $12D682
   PHP                                   ; $12D684
-  JSR CODE_12D6D6                       ; $12D685
+  JSR SMB2_DrawType28SegmentPair        ; $12D685
   JSL SMB2_FindFreeOAMPair              ; $12D688
   LDA.b #$F0                            ; $12D68C
   STA.b $02                             ; $12D68E
@@ -11661,7 +11661,7 @@ CODE_12D632:
   STA.w $0714                           ; $12D6A5
   SEP.b #$20                            ; $12D6A8
   PHP                                   ; $12D6AA
-  JSR CODE_12D6D6                       ; $12D6AB
+  JSR SMB2_DrawType28SegmentPair        ; $12D6AB
   JSL SMB2_FindFreeOAMPair              ; $12D6AE
   LDA.b #$F8                            ; $12D6B2
   STA.b $02                             ; $12D6B4
@@ -11676,13 +11676,13 @@ CODE_12D632:
   ADC.w #$0008                          ; $12D6C8
   STA.w $0714                           ; $12D6CB
   SEP.b #$20                            ; $12D6CE
-  JSR CODE_12D6D6                       ; $12D6D0
+  JSR SMB2_DrawType28SegmentPair        ; $12D6D0
   LDX.b $12                             ; $12D6D3
 CODE_12D6D5:
   RTS                                   ; $12D6D5
 
-CODE_12D6D6:
-  REP.b #$20                            ; $12D6D6
+SMB2_DrawType28SegmentPair:
+  REP.b #$20                            ; $12D6D6  while $0712 < $F0: tiles $8E or $04 by $07 against $02/$03 into OAM $02F8
   LDA.w $0712                           ; $12D6D8
   CMP.w #$00F0                          ; $12D6DB
   SEP.b #$20                            ; $12D6DE
@@ -11814,7 +11814,7 @@ CODE_12D7D1:
   CMP.b #$26                            ; $12D7D3
   BEQ CODE_12D7DC                       ; $12D7D5
   DEC.b $9F,x                           ; $12D7D7
-  JMP CODE_12B4DA                       ; $12D7D9
+  JMP SMB2_ObjMain_WalkerNoTiles        ; $12D7D9
 CODE_12D7DC:
   JSR SMB2_GetPlayerSide                ; $12D7DC
   INY                                   ; $12D7DF
@@ -11868,7 +11868,7 @@ CODE_12D831:
   LDA.w $0453,x                         ; $12D846
   BNE CODE_12D850                       ; $12D849
   INC.b $B1,x                           ; $12D84B
-  JSR CODE_12D8AB                       ; $12D84D
+  JSR SMB2_PlaySound2D                  ; $12D84D
 CODE_12D850:
   DEC.w $0480,x                         ; $12D850
   LDY.w $0480,x                         ; $12D853
@@ -11917,8 +11917,8 @@ CODE_12D876:
   LDA.b #$FC                            ; $12D8A7
   STA.b $46                             ; $12D8A9
 
-CODE_12D8AB:
-  LDA.b #$2D                            ; $12D8AB
+SMB2_PlaySound2D:
+  LDA.b #$2D                            ; $12D8AB  $1DE0 = $2D
   STA.w $1DE0                           ; $12D8AD
 CODE_12D8B0:
   RTS                                   ; $12D8B0
@@ -11963,7 +11963,7 @@ CODE_12D8FB:
 
 SMB2_RenderType2D:
   LDA.w $0480,x                         ; $12D8FE
-  JSR CODE_12AD47                       ; $12D901
+  JSR SMB2_DrawObjectSplitByA           ; $12D901
   LDA.w $04B5                           ; $12D904
   BEQ CODE_12D90F                       ; $12D907
   CMP.b #$01                            ; $12D909
@@ -12515,8 +12515,8 @@ CODE_12DD70:
   RTS                                   ; $12DD74
   incbin "!baserom":$095D75..$095D90    ; $12DD75-$12DD8F (27 bytes)
 
-CODE_12DD90:
-  JSR SMB2_ClearObjectWallBits          ; $12DD90
+SMB2_CheckObjectOnClimbable:
+  JSR SMB2_ClearObjectWallBits          ; $12DD90  SMB2_CheckClimbableTileAt at the object (tile $82 counts), C = climbable
   TAY                                   ; $12DD93
   LDA.b $46,x                           ; $12DD94
   BMI CODE_12DD99                       ; $12DD96
@@ -12532,8 +12532,8 @@ CODE_12DDA5:
   DEX                                   ; $12DDA5
   RTS                                   ; $12DDA6
 
-CODE_12DDA7:
-  LDA.b #$04                            ; $12DDA7
+SMB2_ObjectTileCollision_Probe4:
+  LDA.b #$04                            ; $12DDA7  SMB2_ObjectTileCollision with probe set 4
   BNE CODE_12DDAD                       ; $12DDA9
 
 SMB2_ObjectTileCollision:
@@ -12718,7 +12718,7 @@ SMB2_CheckContactsLoop:
   CMP.b #$02                            ; $12DEE8
   BCC CODE_12DEEF                       ; $12DEEA
 CODE_12DEEC:
-  JMP CODE_12DF8D                       ; $12DEEC
+  JMP SMB2_CheckContactsNext            ; $12DEEC
 CODE_12DEEF:
   LDY.b $12                             ; $12DEEF
   LDA.w $042F,y                         ; $12DEF1
@@ -12727,7 +12727,7 @@ CODE_12DEEF:
   BCC CODE_12DEEC                       ; $12DEF8
 CODE_12DEFA:
   LDY.b $9A                             ; $12DEFA
-  JMP CODE_12DF44                       ; $12DEFC
+  JMP SMB2_CheckContactHitbox           ; $12DEFC
 CODE_12DEFF:
   LDY.b $12                             ; $12DEFF
   LDA.w $0051,y                         ; $12DF01
@@ -12741,7 +12741,7 @@ CODE_12DF0F:
   CMP.b #$04                            ; $12DF11
   BNE CODE_12DF19                       ; $12DF13
   LDY.b #$06                            ; $12DF15
-  BNE CODE_12DF44                       ; $12DF17
+  BNE SMB2_CheckContactHitbox           ; $12DF17
 CODE_12DF19:
   CMP.b #$07                            ; $12DF19
   BEQ CODE_12DF30                       ; $12DF1B
@@ -12755,20 +12755,20 @@ CODE_12DF19:
 CODE_12DF2C:
   CMP.b #$01                            ; $12DF2C
 CODE_12DF2E:
-  BNE CODE_12DF8D                       ; $12DF2E
+  BNE SMB2_CheckContactsNext            ; $12DF2E
 CODE_12DF30:
   LDA.b $A7,x                           ; $12DF30
-  BNE CODE_12DF8D                       ; $12DF32
+  BNE SMB2_CheckContactsNext            ; $12DF32
   LDA.b $5A,x                           ; $12DF34
   AND.b #$10                            ; $12DF36
-  BNE CODE_12DF8D                       ; $12DF38
+  BNE SMB2_CheckContactsNext            ; $12DF38
   LDA.w $046D,x                         ; $12DF3A
   AND.b #$04                            ; $12DF3D
-  BNE CODE_12DF8D                       ; $12DF3F
+  BNE SMB2_CheckContactsNext            ; $12DF3F
   LDY.w $0488,x                         ; $12DF41
 
-CODE_12DF44:
-  LDA.w $1128,y                         ; $12DF44
+SMB2_CheckContactHitbox:
+  LDA.w $1128,y                         ; $12DF44  Y = hitbox index: $1100/$1114/$1128/$113C offsets/sizes, SMB2_CheckHitboxOverlap, dispatch
   STA.b $0A                             ; $12DF47
   LDA.b #$00                            ; $12DF49
   STA.b $00                             ; $12DF4B
@@ -12800,15 +12800,15 @@ CODE_12DF73:
   ADC.b $00                             ; $12DF7A
   STA.b $04                             ; $12DF7C
   JSL SMB2_CheckHitboxOverlap           ; $12DF7E
-  BCS CODE_12DF8D                       ; $12DF82
+  BCS SMB2_CheckContactsNext            ; $12DF82
   LDA.b $0B                             ; $12DF84
   PHA                                   ; $12DF86
   JSR SMB2_DispatchObjectContact        ; $12DF87
   PLA                                   ; $12DF8A
   STA.b $0B                             ; $12DF8B
 
-CODE_12DF8D:
-  DEX                                   ; $12DF8D
+SMB2_CheckContactsNext:
+  DEX                                   ; $12DF8D  X--, loop SMB2_CheckContactsLoop; done: X = $12
   BMI CODE_12DF93                       ; $12DF8E
   JMP SMB2_CheckContactsLoop            ; $12DF90
 CODE_12DF93:
@@ -13020,8 +13020,8 @@ CODE_12E119:
 CODE_12E128:
   LDA.b #$00                            ; $12E128
   STA.w $046E,x                         ; $12E12A
-  JSR CODE_12BA00                       ; $12E12D
-  JMP CODE_12E145                       ; $12E130
+  JSR SMB2_VanishObjectWithSound0F      ; $12E12D
+  JMP SMB2_ContactRestoreXY             ; $12E130
 CODE_12E133:
   JSR SMB2_GetPlayerSide                ; $12E133
   LDA.w $AB41,y                         ; $12E136
@@ -13032,8 +13032,8 @@ CODE_12E133:
   ORA.b #$10                            ; $12E141
   STA.b $5B,x                           ; $12E143
 
-CODE_12E145:
-  LDX.b $EC                             ; $12E145
+SMB2_ContactRestoreXY:
+  LDX.b $EC                             ; $12E145  X = $EC, Y = $12, RTS
   LDY.b $12                             ; $12E147
   RTS                                   ; $12E149
 CODE_12E14A:
@@ -13103,11 +13103,11 @@ CODE_12E1B5:
   JSR SMB2_TurnObjectAround             ; $12E1C4
   LDX.b $EC                             ; $12E1C7
 CODE_12E1C9:
-  JSR CODE_12E42C                       ; $12E1C9
+  JSR SMB2_ClassifySolidContactSides    ; $12E1C9
   CPY.b #$00                            ; $12E1CC
   BEQ CODE_12E1D3                       ; $12E1CE
 CODE_12E1D0:
-  JMP CODE_12E2BD                       ; $12E1D0
+  JMP SMB2_ObjContactDamageOther        ; $12E1D0
 CODE_12E1D3:
   RTS                                   ; $12E1D3
 CODE_12E1D4:
@@ -13125,7 +13125,7 @@ CODE_12E1E9:
   BEQ CODE_12E1F2                       ; $12E1ED
   JSR SMB2_StandOnObjectOrLift          ; $12E1EF
 CODE_12E1F2:
-  JSR CODE_12E42C                       ; $12E1F2
+  JSR SMB2_ClassifySolidContactSides    ; $12E1F2
   CPY.b #$01                            ; $12E1F5
   BNE CODE_12E228                       ; $12E1F7
   LDY.b $12                             ; $12E1F9
@@ -13156,7 +13156,7 @@ CODE_12E228:
 SMB2_ObjContact_03:
   TXA                                   ; $12E229
   BEQ CODE_12E228                       ; $12E22A
-  JMP CODE_12E2BD                       ; $12E22C
+  JMP SMB2_ObjContactDamageOther        ; $12E22C
 SMB2_ObjContact_01:
   LDY.b $12                             ; $12E22F
   TXA                                   ; $12E231
@@ -13221,7 +13221,7 @@ CODE_12E29D:
   BEQ CODE_12E2BF                       ; $12E2A2
   LDA.w $0090,y                         ; $12E2A4
   CMP.b #$35                            ; $12E2A7
-  BEQ CODE_12E2BD                       ; $12E2A9
+  BEQ SMB2_ObjContactDamageOther        ; $12E2A9
   LDA.b #$E8                            ; $12E2AB
   STA.w $0047,y                         ; $12E2AD
   STX.b $00                             ; $12E2B0
@@ -13232,8 +13232,8 @@ CODE_12E2B8:
   STA.w $003D,y                         ; $12E2B8
   LDX.b $00                             ; $12E2BB
 
-CODE_12E2BD:
-  LDY.b $12                             ; $12E2BD
+SMB2_ObjContactDamageOther:
+  LDY.b $12                             ; $12E2BD  Y = $12, SMB2_DamageContactedObject, halve $3C,x on a kill
 CODE_12E2BF:
   JSR SMB2_DamageContactedObject        ; $12E2BF
   BNE CODE_12E2CC                       ; $12E2C2
@@ -13444,8 +13444,8 @@ CODE_12E422:
 CODE_12E42B:
   RTS                                   ; $12E42B
 
-CODE_12E42C:
-  LDY.b #$00                            ; $12E42C
+SMB2_ClassifySolidContactSides:
+  LDY.b #$00                            ; $12E42C  Y = 2 if $5A|$0F has both $0C bits, 1 if both $03 bits, else 0
   LDA.b $5A,x                           ; $12E42E
   ORA.b $0F                             ; $12E430
   AND.b #$0C                            ; $12E432
@@ -13543,8 +13543,8 @@ DATA_12E4CC:
 ; data, 2 bytes (extent guessed); from read at $12E583
   incbin "!baserom":$0964CC..$0964CE    ; $12E4CC-$12E4CD (2 bytes)
 
-CODE_12E4CE:
-  LDA.w $050F                           ; $12E4CE
+SMB2_PlaceSmallObjectTile:
+  LDA.w $050F                           ; $12E4CE  tile from per-world table ($11:B564/$11:B56B by $0635) at $050F*4 + $0544/$0545, level fixes, clears flag
   ASL                                   ; $12E4D1
   ASL                                   ; $12E4D2
   STA.b $0F                             ; $12E4D3
@@ -13617,11 +13617,11 @@ CODE_12E558:
   LDX.b $EB                             ; $12E558
   BEQ CODE_12E564                       ; $12E55A
 CODE_12E55C:
-  JSR CODE_12E5B4                       ; $12E55C
+  JSR SMB2_AutoTileAE                   ; $12E55C
   LDX.w $0762                           ; $12E55F
   BNE CODE_12E5AD                       ; $12E562
 CODE_12E564:
-  JSR CODE_12E7A6                       ; $12E564
+  JSR SMB2_CapTile07Column              ; $12E564
   LDY.b $08                             ; $12E567
   LDX.b $07                             ; $12E569
   CMP.b #$B0                            ; $12E56B
@@ -13632,7 +13632,7 @@ CODE_12E564:
   LDX.w $0534                           ; $12E576
   CPX.b #$04                            ; $12E579
   BNE CODE_12E589                       ; $12E57B
-  JSR CODE_12F1F3                       ; $12E57D
+  JSR SMB2_PlaceTileBelowFromTable      ; $12E57D
   LDX.w $050E                           ; $12E580
   LDA.l DATA_12E4CC,x                   ; $12E583
   BRA CODE_12E5A4                       ; $12E587
@@ -13670,8 +13670,8 @@ DATA_12E5B2:
 ; data, 2 bytes (extent guessed); from read at $12E67B
   incbin "!baserom":$0965B2..$0965B4    ; $12E5B2-$12E5B3 (2 bytes)
 
-CODE_12E5B4:
-  STA.w $0721                           ; $12E5B4
+SMB2_AutoTileAE:
+  STA.w $0721                           ; $12E5B4  tile $AE: picks an edge variant from the $40 (empty) neighbours, flags it, $0762++
   CMP.b #$AE                            ; $12E5B7
   BEQ CODE_12E5BC                       ; $12E5B9
   RTS                                   ; $12E5BB
@@ -13699,7 +13699,7 @@ CODE_12E5D7:
   LDA.b [$01],y                         ; $12E5E2
   CMP.b #$40                            ; $12E5E4
   BEQ CODE_12E65C                       ; $12E5E6
-  JSR CODE_12E763                       ; $12E5E8
+  JSR SMB2_AutoTileRightNeighbor        ; $12E5E8
   LDA.b $08                             ; $12E5EB
   AND.b #$F0                            ; $12E5ED
   BEQ CODE_12E601                       ; $12E5EF
@@ -13726,7 +13726,7 @@ CODE_12E610:
   LDA.b $08                             ; $12E610
   AND.b #$0F                            ; $12E612
   BEQ CODE_12E619                       ; $12E614
-  JSR CODE_12E6BE                       ; $12E616
+  JSR SMB2_AutoTileLeftNeighbor         ; $12E616
 CODE_12E619:
   LDA.b $08                             ; $12E619
   AND.b #$F0                            ; $12E61B
@@ -13822,8 +13822,8 @@ DATA_12E6BB:
 ; data, 3 bytes (extent guessed); from read at $12E734
   incbin "!baserom":$0966BB..$0966BE    ; $12E6BB-$12E6BD (3 bytes)
 
-CODE_12E6BE:
-  LDY.b $08                             ; $12E6BE
+SMB2_AutoTileLeftNeighbor:
+  LDY.b $08                             ; $12E6BE  fixes the tile left of Y by the $12:E697/$12:E6AF tables (flag map at bank+$70)
   DEY                                   ; $12E6C0
   LDA.b $02                             ; $12E6C1
   STA.w $0714                           ; $12E6C3
@@ -13914,8 +13914,8 @@ CODE_12E75D:
   STA.b $02                             ; $12E760
   RTS                                   ; $12E762
 
-CODE_12E763:
-  LDY.b $08                             ; $12E763
+SMB2_AutoTileRightNeighbor:
+  LDY.b $08                             ; $12E763  same for the tile right of Y
   INY                                   ; $12E765
   LDA.b $02                             ; $12E766
   STA.w $0714                           ; $12E768
@@ -13952,14 +13952,14 @@ CODE_12E7A0:
   STA.b $02                             ; $12E7A3
   RTS                                   ; $12E7A5
 
-CODE_12E7A6:
-  CMP.b #$07                            ; $12E7A6
+SMB2_CapTile07Column:
+  CMP.b #$07                            ; $12E7A6  tile $07: SMB2_ExtendTile07Up; last ($050E == 0) returns $18
   BNE CODE_12E7BC                       ; $12E7A8
   LDY.b $08                             ; $12E7AA
   BMI CODE_12E7B5                       ; $12E7AC
   CPY.b #$10                            ; $12E7AE
   BPL CODE_12E7B5                       ; $12E7B0
-  JSR CODE_12E7BD                       ; $12E7B2
+  JSR SMB2_ExtendTile07Up               ; $12E7B2
 CODE_12E7B5:
   LDX.w $050E                           ; $12E7B5
   BNE CODE_12E7BC                       ; $12E7B8
@@ -13967,8 +13967,8 @@ CODE_12E7B5:
 CODE_12E7BC:
   RTS                                   ; $12E7BC
 
-CODE_12E7BD:
-  STA.w $02C6                           ; $12E7BD
+SMB2_ExtendTile07Up:
+  STA.w $02C6                           ; $12E7BD  tile $18 in the row above -> $07
   REP.b #$20                            ; $12E7C0
   LDA.b $01                             ; $12E7C2
   STA.w $02C9                           ; $12E7C4
@@ -13992,7 +13992,7 @@ CODE_12E7DC:
 SMB2_LargeObj_00:
   LDY.b $E7                             ; $12E7E9
 CODE_12E7EB:
-  JSR CODE_12E4CE                       ; $12E7EB
+  JSR SMB2_PlaceSmallObjectTile         ; $12E7EB
   JSR SMB2_TileCursorRight              ; $12E7EE
   DEC.w $050E                           ; $12E7F1
   BPL CODE_12E7EB                       ; $12E7F4
@@ -14061,7 +14061,7 @@ CODE_12E85F:
   STA.b [$01],y                         ; $12E866
   DEX                                   ; $12E868
   BPL CODE_12E85F                       ; $12E869
-  JSL CODE_14F7FC                       ; $12E86B
+  JSL SMB2_DrawBGMapSmallObj03          ; $12E86B
   RTS                                   ; $12E86F
 SMB2_SmallObj_04:
   LDY.b $E7                             ; $12E870
@@ -14078,12 +14078,12 @@ SMB2_SmallObj_04:
   JSR SMB2_ClearTileFlag                ; $12E884
   LDA.w $0635                           ; $12E887
   CMP.b #$05                            ; $12E88A
-  BEQ CODE_12E895                       ; $12E88C
+  BEQ SMB2_DrawBGMapSmallObj04_Near     ; $12E88C
   CMP.b #$06                            ; $12E88E
-  BEQ CODE_12E895                       ; $12E890
+  BEQ SMB2_DrawBGMapSmallObj04_Near     ; $12E890
   JSR SMB2_ReadObjectPagePointer        ; $12E892
-CODE_12E895:
-  JSL CODE_14F7D7                       ; $12E895
+SMB2_DrawBGMapSmallObj04_Near:
+  JSL SMB2_DrawBGMapSmallObj04          ; $12E895
   RTS                                   ; $12E899
 SMB2_LargeObj_05:
   LDA.w $0533                           ; $12E89A
@@ -14126,11 +14126,11 @@ CODE_12E8DD:
   STA.b [$01],y                         ; $12E8E6
   JSR SMB2_SetTileFlag                  ; $12E8E8
   STY.b $08                             ; $12E8EB
-  JSR CODE_12E763                       ; $12E8ED
+  JSR SMB2_AutoTileRightNeighbor        ; $12E8ED
   LDY.b $08                             ; $12E8F0
   BRA CODE_12E8F7                       ; $12E8F2
 CODE_12E8F4:
-  JSR CODE_12E4CE                       ; $12E8F4
+  JSR SMB2_PlaceSmallObjectTile         ; $12E8F4
 CODE_12E8F7:
   JSR SMB2_TileCursorDown               ; $12E8F7
   DEC.w $050E                           ; $12E8FA
@@ -14194,7 +14194,7 @@ SMB2_LargeObj_0A:
   LDA.w $0635                           ; $12E958
   CMP.b #$04                            ; $12E95B
   BNE CODE_12E962                       ; $12E95D
-  JMP CODE_12EE3F                       ; $12E95F
+  JMP SMB2_LargeObj0A_World5            ; $12E95F
 CODE_12E962:
   LDY.b $E7                             ; $12E962
   LDA.w $050F                           ; $12E964
@@ -14223,7 +14223,7 @@ SMB2_LargeObj_09:
   LDA.w $0635                           ; $12E994
   CMP.b #$06                            ; $12E997
   BNE CODE_12E99E                       ; $12E999
-  JMP CODE_12EFF7                       ; $12E99B
+  JMP SMB2_LargeObj09_World7            ; $12E99B
 CODE_12E99E:
   LDA.w $0533                           ; $12E99E
   BNE CODE_12E9B8                       ; $12E9A1
@@ -14246,18 +14246,18 @@ CODE_12E9BA:
   LDY.b $E7                             ; $12E9C3
   LDA.w $050E                           ; $12E9C5
   STA.b $07                             ; $12E9C8
-  JSR CODE_12E9F1                       ; $12E9CA
+  JSR SMB2_LargeObj09_PutTile           ; $12E9CA
   INX                                   ; $12E9CD
   LDA.b $07                             ; $12E9CE
   BEQ CODE_12E9DA                       ; $12E9D0
 CODE_12E9D2:
   JSR SMB2_TileCursorRight              ; $12E9D2
-  JSR CODE_12E9F1                       ; $12E9D5
+  JSR SMB2_LargeObj09_PutTile           ; $12E9D5
   BNE CODE_12E9D2                       ; $12E9D8
 CODE_12E9DA:
   JSR SMB2_TileCursorRight              ; $12E9DA
   INX                                   ; $12E9DD
-  JSR CODE_12E9F1                       ; $12E9DE
+  JSR SMB2_LargeObj09_PutTile           ; $12E9DE
   LDA.b $E7                             ; $12E9E1
   CLC                                   ; $12E9E3
   ADC.b #$10                            ; $12E9E4
@@ -14269,8 +14269,8 @@ CODE_12E9DA:
 CODE_12E9F0:
   RTS                                   ; $12E9F0
 
-CODE_12E9F1:
-  STX.b $08                             ; $12E9F1
+SMB2_LargeObj09_PutTile:
+  STX.b $08                             ; $12E9F1  only where the flag map is clear; X = part (left/middle/right/body), $11:B68B lists
   LDA.b $02                             ; $12E9F3
   STA.w $0714                           ; $12E9F5
   CLC                                   ; $12E9F8
@@ -14556,7 +14556,7 @@ CODE_12EBF1:
   LDA.w $0635                           ; $12EBF3
   CMP.b #$06                            ; $12EBF6
   BNE CODE_12EBFF                       ; $12EBF8
-  JSL CODE_15A090                       ; $12EBFA
+  JSL SMB2_DrawSmallObj08Column         ; $12EBFA
   RTS                                   ; $12EBFE
 CODE_12EBFF:
   LDA.w $B6AE,x                         ; $12EBFF
@@ -14577,7 +14577,7 @@ SMB2_LargeObj_0C:
   LDA.w $0635                           ; $12EC1A
   CMP.b #$03                            ; $12EC1D
   BNE CODE_12EC28                       ; $12EC1F
-  JSL CODE_159DCA                       ; $12EC21
+  JSL SMB2_DrawLargeObj0CTiles          ; $12EC21
   RTS                                   ; $12EC25
 CODE_12EC26:
   STA.b $E7                             ; $12EC26
@@ -14614,8 +14614,8 @@ SMB2_SmallObj_07:
   STZ.b $08                             ; $12EC65
   STZ.w $0242                           ; $12EC67
 
-CODE_12EC6A:
-  PHY                                   ; $12EC6A
+SMB2_PutTile8AOr84:
+  PHY                                   ; $12EC6A  $8A when the tile below is not $40 (sticky $0242), else $84
   TYA                                   ; $12EC6B
   CLC                                   ; $12EC6C
   ADC.b #$10                            ; $12EC6D
@@ -14711,13 +14711,13 @@ CODE_12ECF5:
   SEC                                   ; $12ECFE
   SBC.b $08                             ; $12ECFF
   TAY                                   ; $12ED01
-  JMP CODE_12EC6A                       ; $12ED02
+  JMP SMB2_PutTile8AOr84                ; $12ED02
   incbin "!baserom":$096D05..$096D1C    ; $12ED05-$12ED1B (23 bytes)
 SMB2_AreaObj0_0E:
   RTS                                   ; $12ED1C
 
-CODE_12ED1D:
-  LDY.b $E7                             ; $12ED1D
+SMB2_DrawWideCappedRow:
+  LDY.b $E7                             ; $12ED1D  caps/middle tiles from $11:B6C3-$11:B6D7 by $050F-$0C, length $050E
   LDA.w $050F                           ; $12ED1F
   SEC                                   ; $12ED22
   SBC.b #$0C                            ; $12ED23
@@ -14789,7 +14789,7 @@ CODE_12EDB1:
   STA.b $07                             ; $12EDB4
   LDA.b #$0C                            ; $12EDB6
   STA.w $050F                           ; $12EDB8
-  JSR CODE_12ED1D                       ; $12EDBB
+  JSR SMB2_DrawWideCappedRow            ; $12EDBB
   INC.w $050F                           ; $12EDBE
   LDA.b $07                             ; $12EDC1
   STA.w $050E                           ; $12EDC3
@@ -14800,7 +14800,7 @@ CODE_12EDB1:
   LDX.b $E9                             ; $12EDCD
   JSR SMB2_GetAreaPagePointer           ; $12EDCF
   INC.w $0246                           ; $12EDD2
-  JSR CODE_12ED1D                       ; $12EDD5
+  JSR SMB2_DrawWideCappedRow            ; $12EDD5
   INC.w $050F                           ; $12EDD8
   TYA                                   ; $12EDDB
   AND.b #$F0                            ; $12EDDC
@@ -14827,7 +14827,7 @@ CODE_12EE03:
   LDX.b $E9                             ; $12EE03
   JSR SMB2_GetAreaPagePointer           ; $12EE05
   INC.w $0246                           ; $12EE08
-  JSR CODE_12ED1D                       ; $12EE0B
+  JSR SMB2_DrawWideCappedRow            ; $12EE0B
   TYA                                   ; $12EE0E
   AND.b #$F0                            ; $12EE0F
   CMP.b #$B0                            ; $12EE11
@@ -14852,17 +14852,17 @@ CODE_12EE2A:
   JSR SMB2_ClearTileFlag                ; $12EE3B
   RTS                                   ; $12EE3E
 
-CODE_12EE3F:
-  LDY.b $E7                             ; $12EE3F
+SMB2_LargeObj0A_World5:
+  LDY.b $E7                             ; $12EE3F  $0635 == 4: tiles $11:B6DF/$11:B6E2 (variant via SMB2_PickOverlapVariant), $15:9D4B fix
   LDA.w $050F                           ; $12EE41
   SEC                                   ; $12EE44
   SBC.b #$0A                            ; $12EE45
   TAX                                   ; $12EE47
-  JSR CODE_12EE85                       ; $12EE48
+  JSR SMB2_PickOverlapVariant           ; $12EE48
   LDA.w $B6DF,x                         ; $12EE4B
   STA.b [$01],y                         ; $12EE4E
   JSR SMB2_ClearTileFlag                ; $12EE50
-  JSL CODE_159D4B                       ; $12EE53
+  JSL SMB2_FixLargeObj0ABelow           ; $12EE53
   LDX.b $07                             ; $12EE57
   DEC.w $050E                           ; $12EE59
   BEQ CODE_12EE72                       ; $12EE5C
@@ -14871,20 +14871,20 @@ CODE_12EE5E:
   LDA.w $B6E2,x                         ; $12EE61
   STA.b [$01],y                         ; $12EE64
   JSR SMB2_ClearTileFlag                ; $12EE66
-  JSL CODE_159D4B                       ; $12EE69
+  JSL SMB2_FixLargeObj0ABelow           ; $12EE69
   DEC.w $050E                           ; $12EE6D
   BNE CODE_12EE5E                       ; $12EE70
 CODE_12EE72:
   JSR SMB2_TileCursorRight              ; $12EE72
-  JSR CODE_12EE85                       ; $12EE75
+  JSR SMB2_PickOverlapVariant           ; $12EE75
   LDA.w $B6E4,x                         ; $12EE78
   STA.b [$01],y                         ; $12EE7B
   JSR SMB2_ClearTileFlag                ; $12EE7D
-  JSL CODE_159D4B                       ; $12EE80
+  JSL SMB2_FixLargeObj0ABelow           ; $12EE80
   RTS                                   ; $12EE84
 
-CODE_12EE85:
-  STX.b $07                             ; $12EE85
+SMB2_PickOverlapVariant:
+  STX.b $07                             ; $12EE85  X = 2 when the tile at Y is not $40
   LDA.b [$01],y                         ; $12EE87
   CMP.b #$40                            ; $12EE89
   BEQ CODE_12EE8F                       ; $12EE8B
@@ -15013,7 +15013,7 @@ CODE_12EF50:
   BNE CODE_12EF2A                       ; $12EF66
   LDA.w $0721                           ; $12EF68
   STA.b $E7                             ; $12EF6B
-  JSL CODE_15A2A7                       ; $12EF6D
+  JSL SMB2_DrawSmallObj0EStrip          ; $12EF6D
   RTS                                   ; $12EF71
 SMB2_SmallObj_0C:
   LDY.b $E7                             ; $12EF72
@@ -15057,8 +15057,8 @@ CODE_12EFA3:
 CODE_12EFC4:
   RTS                                   ; $12EFC4
 
-CODE_12EFC5:
-  LDY.b $E7                             ; $12EFC5
+SMB2_DrawCappedRow_B714:
+  LDY.b $E7                             ; $12EFC5  left $11:B714[x], middle $11:B719[x] * $050E, right cap
   LDA.w $050F                           ; $12EFC7
   SEC                                   ; $12EFCA
   SBC.b #$0A                            ; $12EFCB
@@ -15082,12 +15082,12 @@ CODE_12EFEB:
   JSR SMB2_ClearTileFlag                ; $12EFF3
   RTS                                   ; $12EFF6
 
-CODE_12EFF7:
-  LDA.w $050E                           ; $12EFF7
+SMB2_LargeObj09_World7:
+  LDA.w $050E                           ; $12EFF7  $0635 == 6: two rows (types $0C, $0D) of SMB2_DrawCappedRow_B714, ...
   STA.b $07                             ; $12EFFA
   LDA.b #$0C                            ; $12EFFC
   STA.w $050F                           ; $12EFFE
-  JSR CODE_12EFC5                       ; $12F001
+  JSR SMB2_DrawCappedRow_B714           ; $12F001
   LDA.b $E7                             ; $12F004
   CLC                                   ; $12F006
   ADC.b #$10                            ; $12F007
@@ -15097,7 +15097,7 @@ CODE_12EFF7:
   STA.w $050F                           ; $12F00E
   LDA.b $07                             ; $12F011
   STA.w $050E                           ; $12F013
-  JSR CODE_12EFC5                       ; $12F016
+  JSR SMB2_DrawCappedRow_B714           ; $12F016
 CODE_12F019:
   LDA.b $E7                             ; $12F019
   CLC                                   ; $12F01B
@@ -15113,7 +15113,7 @@ CODE_12F019:
   LDA.b [$01],y                         ; $12F030
   CMP.b #$40                            ; $12F032
   BNE CODE_12F03F                       ; $12F034
-  JSR CODE_12EFC5                       ; $12F036
+  JSR SMB2_DrawCappedRow_B714           ; $12F036
   LDA.b $E7                             ; $12F039
   CMP.b #$E0                            ; $12F03B
   BCC CODE_12F019                       ; $12F03D
@@ -15308,7 +15308,7 @@ CODE_12F174:
   STZ.b $08                             ; $12F174
   LDX.b $E9                             ; $12F176
   JSR SMB2_GetAreaPagePointer           ; $12F178
-  JSR CODE_12F1C5                       ; $12F17B
+  JSR SMB2_PatchLeftTile21Or2B          ; $12F17B
   LDY.b $E7                             ; $12F17E
   LDA.b #$05                            ; $12F180
   STA.b $07                             ; $12F182
@@ -15348,8 +15348,8 @@ CODE_12F1AE:
 CODE_12F1C4:
   RTS                                   ; $12F1C4
 
-CODE_12F1C5:
-  STZ.w $0719                           ; $12F1C5
+SMB2_PatchLeftTile21Or2B:
+  STZ.w $0719                           ; $12F1C5  left tile $21 -> $1C, $2B -> $2A; $0719 = 1 if changed
   LDY.b $E7                             ; $12F1C8
   JSR SMB2_TileCursorLeft               ; $12F1CA
   LDA.b [$01],y                         ; $12F1CD
@@ -15373,8 +15373,8 @@ DATA_12F1ED:
 ; data, 6 bytes (extent guessed); from read at $12F216
   incbin "!baserom":$0971ED..$0971F3    ; $12F1ED-$12F1F2 (6 bytes)
 
-CODE_12F1F3:
-  LDA.w $0768                           ; $12F1F3
+SMB2_PlaceTileBelowFromTable:
+  LDA.w $0768                           ; $12F1F3  $0768 set: tile below from $12:F1ED[$12:F1E3[$076A/2] + $050E], $076A++
   BEQ CODE_12F22F                       ; $12F1F6
   LDA.b $01                             ; $12F1F8
   STA.w $0715                           ; $12F1FA
@@ -15577,7 +15577,7 @@ CODE_12F372:
   STA.w $0B20                           ; $12F382
   SEP.b #$20                            ; $12F385
   JSL SMB2_LoadAreaSpecialPalette       ; $12F387
-  JSR CODE_12FF53                       ; $12F38B
+  JSR SMB2_LoadSpecialAreaBGPalette     ; $12F38B
   LDA.b #$01                            ; $12F38E
   STA.w $02A9                           ; $12F390
   RTL                                   ; $12F393
@@ -15618,7 +15618,7 @@ CODE_12F3B4:
   LDX.b #$0F                            ; $12F3D4
 CODE_12F3D6:
   LDA.b [$01],y                         ; $12F3D6
-  JSR CODE_12F427                       ; $12F3D8
+  JSR SMB2_CheckSubspaceItemTile        ; $12F3D8
   STY.w $0713                           ; $12F3DB
   TXY                                   ; $12F3DE
   STA.b [$C4],y                         ; $12F3DF
@@ -15662,8 +15662,8 @@ CODE_12F406:
   BPL CODE_12F3D6                       ; $12F424
   RTL                                   ; $12F426
 
-CODE_12F427:
-  STY.b $08                             ; $12F427
+SMB2_CheckSubspaceItemTile:
+  STY.b $08                             ; $12F427  tiles $41/$42: SMB2_SpawnSubspaceItem unless $04FC,y set, tile -> $41
   STX.b $07                             ; $12F429
   CMP.b #$41                            ; $12F42B
   BEQ CODE_12F435                       ; $12F42D
@@ -15731,7 +15731,7 @@ CODE_12F45D:
   STA.b $E5                             ; $12F4A7
   LDA.b #$03                            ; $12F4A9
   STA.b $04                             ; $12F4AB
-  JSR CODE_12F610                       ; $12F4AD
+  JSR SMB2_ParseAreaObjectsFrom04       ; $12F4AD
   LDA.b #$01                            ; $12F4B0
   STA.b $EB                             ; $12F4B2
   RTL                                   ; $12F4B4
@@ -15905,8 +15905,8 @@ CODE_12F60D:
 SMB2_ParseAreaObjects:
   STZ.b $E9                             ; $12F60E  type >= 3 large (SMB2_DrawLargeObject), 1 small, $Fx commands
 
-CODE_12F610:
-  LDY.b $04                             ; $12F610
+SMB2_ParseAreaObjectsFrom04:
+  LDY.b $04                             ; $12F610  object stream loop from offset $04 ($Fx -> SMB2_RunAreaCommand)
 CODE_12F612:
   INY                                   ; $12F612
   LDA.b ($D9),y                         ; $12F613
@@ -15945,10 +15945,10 @@ CODE_12F630:
   CMP.b #$01                            ; $12F651
   BNE CODE_12F65A                       ; $12F653
   JSR SMB2_DrawSmallObject              ; $12F655
-  BRA CODE_12F610                       ; $12F658
+  BRA SMB2_ParseAreaObjectsFrom04       ; $12F658
 CODE_12F65A:
   JSR SMB2_DrawSingleTileObject         ; $12F65A
-  BRA CODE_12F610                       ; $12F65D
+  BRA SMB2_ParseAreaObjectsFrom04       ; $12F65D
 CODE_12F65F:
   LDA.b ($D9),y                         ; $12F65F
   AND.b #$0F                            ; $12F661
@@ -15958,11 +15958,11 @@ CODE_12F65F:
   SBC.b #$03                            ; $12F66A
   STA.w $050F                           ; $12F66C
   JSR SMB2_DrawLargeObject              ; $12F66F
-  BRA CODE_12F610                       ; $12F672
+  BRA SMB2_ParseAreaObjectsFrom04       ; $12F672
 CODE_12F674:
   LDA.w $050F                           ; $12F674
   JSR SMB2_DrawAreaObject0              ; $12F677
-  BRA CODE_12F610                       ; $12F67A
+  BRA SMB2_ParseAreaObjectsFrom04       ; $12F67A
 
 SMB2_AdvanceObjectRow:
   CLC                                   ; $12F67C
@@ -16003,7 +16003,7 @@ DATA_12F6A8:
   dw SMB2_GroundCmd_NextPage            ; $12F6AC
   dw SMB2_GroundCmd_SkipPage            ; $12F6AE
   dw SMB2_GroundCmd_FirstPage           ; $12F6B0
-  dw CODE_12F712                        ; $12F6B2
+  dw SMB2_GroundCmd_F5                  ; $12F6B2
   dw SMB2_GroundCmd_SetGroundType       ; $12F6B4
 SMB2_AreaCmd_SkipPage:
   INC.b $E9                             ; $12F6B6  $F3: $E9 += 2
@@ -16073,8 +16073,8 @@ SMB2_AreaCmd_FirstPage:
 SMB2_GroundCmd_FirstPage:
   STZ.w $0542                           ; $12F70D  $F4: $0542 = 0
   STZ.b $0E                             ; $12F710
-CODE_12F712:
-  RTL                                   ; $12F712
+SMB2_GroundCmd_F5:
+  RTL                                   ; $12F712  ground command $F5: RTL (does nothing)
 SMB2_GroundCmd_SetGroundType:
   LDY.b $0F                             ; $12F713  $F6: $0560 = (operand & $0F) * 4
   INY                                   ; $12F715
@@ -16089,8 +16089,8 @@ SMB2_DrawAreaGround:
   STZ.w $0542                           ; $12F720  ground setting $0543 over all pages
   STZ.b $09                             ; $12F723
 
-CODE_12F725:
-  LDA.b ($D9),y                         ; $12F725
+SMB2_DrawAreaGroundLoop:
+  LDA.b ($D9),y                         ; $12F725  per stream byte of SMB2_DrawAreaGround
   CMP.b #$FF                            ; $12F727
   BNE CODE_12F737                       ; $12F729
   LDA.w $0541                           ; $12F72B
@@ -16124,7 +16124,7 @@ CODE_12F761:
   INY                                   ; $12F761
 CODE_12F762:
   INY                                   ; $12F762
-  BRA CODE_12F725                       ; $12F763
+  BRA SMB2_DrawAreaGroundLoop           ; $12F763
 CODE_12F765:
   CLC                                   ; $12F765
   ADC.b $09                             ; $12F766
@@ -16141,7 +16141,7 @@ CODE_12F777:
   STA.b $09                             ; $12F777
   INY                                   ; $12F779
   INY                                   ; $12F77A
-  BRA CODE_12F725                       ; $12F77B
+  BRA SMB2_DrawAreaGroundLoop           ; $12F77B
 CODE_12F77D:
   JSR SMB2_SetTileCursor                ; $12F77D
   JSL SMB2_DrawGroundStrip              ; $12F780
@@ -16180,7 +16180,7 @@ CODE_12F7B4:
   AND.b #$1F                            ; $12F7BD
   STA.w $0543                           ; $12F7BF
   INY                                   ; $12F7C2
-  JMP CODE_12F725                       ; $12F7C3
+  JMP SMB2_DrawAreaGroundLoop           ; $12F7C3
   incbin "!baserom":$0977C6..$0977D1    ; $12F7C6-$12F7D0 (11 bytes)
 CODE_12F7D1:
   RTS                                   ; $12F7D1
@@ -16201,13 +16201,13 @@ CODE_12F7E6:
   LDA.l DATA_11B741,x                   ; $12F7E6
 CODE_12F7EA:
   STA.w $0717                           ; $12F7EA
-  JSR CODE_12F815                       ; $12F7ED
+  JSR SMB2_DrawGroundCell_Bits76        ; $12F7ED
   LDA.w $0717                           ; $12F7F0
-  JSR CODE_12F817                       ; $12F7F3
+  JSR SMB2_DrawGroundCell_Bits54        ; $12F7F3
   LDA.w $0717                           ; $12F7F6
-  JSR CODE_12F819                       ; $12F7F9
+  JSR SMB2_DrawGroundCell_Bits32        ; $12F7F9
   LDA.w $0717                           ; $12F7FC
-  JSR CODE_12F81B                       ; $12F7FF
+  JSR SMB2_DrawGroundCell_Bits10        ; $12F7FF
   LDA.b $EB                             ; $12F802
   BEQ CODE_12F80C                       ; $12F804
   INX                                   ; $12F806
@@ -16222,20 +16222,20 @@ CODE_12F80C:
   LDY.b $04                             ; $12F812
   RTL                                   ; $12F814
 
-CODE_12F815:
-  LSR                                   ; $12F815
+SMB2_DrawGroundCell_Bits76:
+  LSR                                   ; $12F815  2-bit ground code (bits 7-6) + $0560 -> tile from per-world table
   LSR                                   ; $12F816
 
-CODE_12F817:
+SMB2_DrawGroundCell_Bits54:
   LSR                                   ; $12F817
   LSR                                   ; $12F818
 
-CODE_12F819:
+SMB2_DrawGroundCell_Bits32:
   LSR                                   ; $12F819
   LSR                                   ; $12F81A
 
-CODE_12F81B:
-  AND.b #$03                            ; $12F81B
+SMB2_DrawGroundCell_Bits10:
+  AND.b #$03                            ; $12F81B  0 = nothing; edge fixes, level substitutions, store [$01],y, step cursor
   STX.w $0210                           ; $12F81D
   BEQ CODE_12F88C                       ; $12F820
   CLC                                   ; $12F822
@@ -16279,19 +16279,19 @@ CODE_12F862:
   BRA CODE_12F883                       ; $12F869
 CODE_12F86B:
   PLA                                   ; $12F86B
-  JSR CODE_12FEF4                       ; $12F86C
+  JSR SMB2_CheckGroundTileException     ; $12F86C
   CPY.b #$00                            ; $12F86F
   BEQ CODE_12F880                       ; $12F871
   LDX.w $02C8                           ; $12F873
   BNE CODE_12F87D                       ; $12F876
-  JSR CODE_12FE34                       ; $12F878
+  JSR SMB2_SelectGroundEdgeTop          ; $12F878
   BRA CODE_12F880                       ; $12F87B
 CODE_12F87D:
-  JSR CODE_12FE84                       ; $12F87D
+  JSR SMB2_FixGroundEdgeLeft            ; $12F87D
 CODE_12F880:
-  JSR CODE_12FF2F                       ; $12F880
+  JSR SMB2_SubstGroundTileLevel0B1      ; $12F880
 CODE_12F883:
-  JSR CODE_12FFC6                       ; $12F883
+  JSR SMB2_SubstGroundTileB0            ; $12F883
   LDX.b $0C                             ; $12F886
   LDY.b $0D                             ; $12F888
   STA.b [$01],y                         ; $12F88A
@@ -17012,8 +17012,8 @@ CODE_12FDAB:
   STA.w $0534                           ; $12FDDB
   RTL                                   ; $12FDDE
 
-CODE_12FDDF:
-  LDA.b $0D                             ; $12FDDF
+SMB2_FixGroundEdgeUpLeft:
+  LDA.b $0D                             ; $12FDDF  tile up-left ($0D-$11) $A7/$40: left neighbour $11:B735 -> $11:B731
   BMI CODE_12FDE7                       ; $12FDE1
   CMP.b #$10                            ; $12FDE3
   BMI CODE_12FE33                       ; $12FDE5
@@ -17063,9 +17063,9 @@ CODE_12FE2A:
 CODE_12FE33:
   RTS                                   ; $12FE33
 
-CODE_12FE34:
-  STA.w $02C5                           ; $12FE34
-  JSR CODE_12FDDF                       ; $12FE37
+SMB2_SelectGroundEdgeTop:
+  STA.w $02C5                           ; $12FE34  A = ground tile; empty above: $11:B739 -> $11:B73D top variant
+  JSR SMB2_FixGroundEdgeUpLeft          ; $12FE37
   LDA.b $0D                             ; $12FE3A
   BMI CODE_12FE42                       ; $12FE3C
   CMP.b #$10                            ; $12FE3E
@@ -17109,8 +17109,8 @@ CODE_12FE80:
 CODE_12FE83:
   RTS                                   ; $12FE83
 
-CODE_12FE84:
-  STA.w $02C5                           ; $12FE84
+SMB2_FixGroundEdgeLeft:
+  STA.w $02C5                           ; $12FE84  left neighbour $11:B735 -> $11:B731
   REP.b #$20                            ; $12FE87
   LDA.b $01                             ; $12FE89
   STA.w $02C9                           ; $12FE8B
@@ -17172,8 +17172,8 @@ CODE_12FEF0:
 CODE_12FEF3:
   RTS                                   ; $12FEF3
 
-CODE_12FEF4:
-  STA.w $02C5                           ; $12FEF4
+SMB2_CheckGroundTileException:
+  STA.w $02C5                           ; $12FEF4  Y = 0 when tile/level/area match $11:CF12/$11:CF1A/$11:CF22, else 1
   LDY.b #$00                            ; $12FEF7
   LDX.b #$07                            ; $12FEF9
 CODE_12FEFB:
@@ -17201,8 +17201,8 @@ SMB2_ApplyAreaTilePatches:
   JSL SMB2_PatchLevel6Area1Tiles        ; $12FF2A
   RTL                                   ; $12FF2E
 
-CODE_12FF2F:
-  LDX.w $0533                           ; $12FF2F
+SMB2_SubstGroundTileLevel0B1:
+  LDX.w $0533                           ; $12FF2F  level $0B area 1: $11:CF2A -> $11:CF2D
   CPX.b #$0B                            ; $12FF32
   BNE CODE_12FF4E                       ; $12FF34
   LDX.w $0534                           ; $12FF36
@@ -17226,8 +17226,8 @@ DATA_12FF51:
 ; data, 2 bytes (extent guessed); from read at $12FF61
   incbin "!baserom":$097F51..$097F53    ; $12FF51-$12FF52 (2 bytes)
 
-CODE_12FF53:
-  LDX.b #$01                            ; $12FF53
+SMB2_LoadSpecialAreaBGPalette:
+  LDX.b #$01                            ; $12FF53  level 3 area 4, level $0D area 4: $14:BF80 -> $0B00-$0B1F and $04BC
 CODE_12FF55:
   LDA.w $0533                           ; $12FF55
   CMP.l DATA_12FF4F,x                   ; $12FF58
@@ -17293,8 +17293,8 @@ CODE_12FFB9:
   PLB                                   ; $12FFC4
   RTS                                   ; $12FFC5
 
-CODE_12FFC6:
-  CMP.b #$B0                            ; $12FFC6
+SMB2_SubstGroundTileB0:
+  CMP.b #$B0                            ; $12FFC6  tile $B0 in levels 2/8/$0B/$11 -> $3F/$76/$3E by row and $EB
   BNE CODE_12FFF5                       ; $12FFC8
   LDX.w $0533                           ; $12FFCA
   CPX.b #$02                            ; $12FFCD

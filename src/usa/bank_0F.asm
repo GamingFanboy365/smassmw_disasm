@@ -113,7 +113,7 @@ SMBLL_DecodeBackgroundObject:
   TAX                                   ; $0F80CC
   LDA.w #$FFFF                          ; $0F80CD
   STA.l $7ED000,x                       ; $0F80D0
-  JMP CODE_0F91CF                       ; $0F80D4
+  JMP SMBLL_ExpandBGMetatilesToTilemap  ; $0F80D4
 CODE_0F80D7:
   JSR SMBLL_RunBGSpecialObject          ; $0F80D7
   BRA SMBLL_DecodeBackgroundObject      ; $0F80DA
@@ -144,7 +144,7 @@ CODE_0F80F2:
   JMP ($0000)                           ; $0F8107
   incbin "!baserom":$07810A..$07885F    ; $0F810A-$0F885E (1877 bytes)
 
-CODE_0F885F:
+SMBLL_BGObj_Shape0At2:
   LDY.w $8851                           ; $0F885F  executed in the emulator, not reached by the static trace
   LDA.b $EB                             ; $0F8862
   TAX                                   ; $0F8864
@@ -152,7 +152,7 @@ CODE_0F885F:
   INX                                   ; $0F8866
   BRA CODE_0F88BF                       ; $0F8867
 
-CODE_0F8869:
+SMBLL_BGObj_Shape1At12:
   LDY.w $8853                           ; $0F8869  executed in the emulator, not reached by the static trace
   LDA.b $EB                             ; $0F886C
   CLC                                   ; $0F886E
@@ -160,7 +160,7 @@ CODE_0F8869:
   TAX                                   ; $0F8872
   BRA CODE_0F88BF                       ; $0F8873
 
-CODE_0F8875:
+SMBLL_BGObj_Shape2At1:
   LDY.w $8855                           ; $0F8875  executed in the emulator, not reached by the static trace
   LDA.b $EB                             ; $0F8878
   CLC                                   ; $0F887A
@@ -168,7 +168,7 @@ CODE_0F8875:
   TAX                                   ; $0F887E
   BRA CODE_0F88BF                       ; $0F887F
 
-CODE_0F8881:
+SMBLL_BGObj_Shape3At11:
   LDY.w $8857                           ; $0F8881  executed in the emulator, not reached by the static trace
   LDA.b $EB                             ; $0F8884
   CLC                                   ; $0F8886
@@ -177,7 +177,7 @@ CODE_0F8881:
   BRA CODE_0F88BF                       ; $0F888B
   incbin "!baserom":$07888D..$0788A1    ; $0F888D-$0F88A0 (20 bytes)
 
-CODE_0F88A1:
+SMBLL_BGObj_Shape6At12:
   LDY.w $885D                           ; $0F88A1  executed in the emulator, not reached by the static trace
   LDA.b $EB                             ; $0F88A4
   CLC                                   ; $0F88A6
@@ -185,7 +185,7 @@ CODE_0F88A1:
   TAX                                   ; $0F88AA
   BRA CODE_0F88BF                       ; $0F88AB
 
-CODE_0F88AD:
+SMBLL_BGObj_ShapeBaseAt11:
   INC.b $EB                             ; $0F88AD  executed in the emulator, not reached by the static trace
   LDA.b $EB                             ; $0F88AF
   CLC                                   ; $0F88B1
@@ -193,7 +193,7 @@ CODE_0F88AD:
   TAX                                   ; $0F88B5
   BRA CODE_0F88BC                       ; $0F88B6
 
-CODE_0F88B8:
+SMBLL_BGObj_ShapeBaseAt1:
   INC.b $EB                             ; $0F88B8  executed in the emulator, not reached by the static trace
   LDX.b $EB                             ; $0F88BA
 CODE_0F88BC:
@@ -285,22 +285,22 @@ SMBLL_MergeBGTile12:
   BRA CODE_0F896C                       ; $0F894C
 CODE_0F894E:
   CMP.b #$06                            ; $0F894E
-  BNE CODE_0F8956                       ; $0F8950
+  BNE SMBLL_MergeBGTile12_Chk16         ; $0F8950
   LDA.b #$11                            ; $0F8952
   BRA CODE_0F896C                       ; $0F8954
 
-CODE_0F8956:
+SMBLL_MergeBGTile12_Chk16:
   CMP.b #$16                            ; $0F8956  executed in the emulator, not reached by the static trace
   BNE CODE_0F895E                       ; $0F8958
   LDA.b #$01                            ; $0F895A
   BRA CODE_0F896C                       ; $0F895C
 CODE_0F895E:
   CMP.b #$05                            ; $0F895E
-  BNE CODE_0F8966                       ; $0F8960
+  BNE SMBLL_MergeBGTile12_Default       ; $0F8960
   LDA.b #$62                            ; $0F8962
   BRA CODE_0F896C                       ; $0F8964
 
-CODE_0F8966:
+SMBLL_MergeBGTile12_Default:
   LDA.b #$10                            ; $0F8966  executed in the emulator, not reached by the static trace
   BRA CODE_0F896C                       ; $0F8968
 CODE_0F896A:
@@ -310,18 +310,18 @@ CODE_0F896C:
 
 SMBLL_MergeBGTile03:
   LDA.l $7ED000,x                       ; $0F896D  any existing tile -> $36
-  BEQ CODE_0F8977                       ; $0F8971
+  BEQ SMBLL_MergeBGTile03_Empty         ; $0F8971
   LDA.b #$36                            ; $0F8973
   BRA CODE_0F8979                       ; $0F8975
 
-CODE_0F8977:
+SMBLL_MergeBGTile03_Empty:
   LDA.b $E4                             ; $0F8977  executed in the emulator, not reached by the static trace
 CODE_0F8979:
   RTS                                   ; $0F8979
 
 SMBLL_MergeBGTile04:
   LDA.l $7ED000,x                       ; $0F897A  existing $12 -> $14, other -> $37
-  BEQ CODE_0F898C                       ; $0F897E
+  BEQ SMBLL_MergeBGTile04_Empty         ; $0F897E
   CMP.b #$12                            ; $0F8980
   BNE CODE_0F8988                       ; $0F8982
   LDA.b #$14                            ; $0F8984
@@ -330,14 +330,14 @@ CODE_0F8988:
   LDA.b #$37                            ; $0F8988
   BRA CODE_0F898E                       ; $0F898A
 
-CODE_0F898C:
+SMBLL_MergeBGTile04_Empty:
   LDA.b $E4                             ; $0F898C  executed in the emulator, not reached by the static trace
 CODE_0F898E:
   RTS                                   ; $0F898E
 
 SMBLL_MergeBGTile05:
   LDA.l $7ED000,x                       ; $0F898F  existing $13 -> $15, other -> $38
-  BEQ CODE_0F89A1                       ; $0F8993
+  BEQ SMBLL_MergeBGTile05_Empty         ; $0F8993
   CMP.b #$13                            ; $0F8995
   BNE CODE_0F899D                       ; $0F8997
   LDA.b #$15                            ; $0F8999
@@ -346,14 +346,14 @@ CODE_0F899D:
   LDA.b #$38                            ; $0F899D
   BRA CODE_0F89A3                       ; $0F899F
 
-CODE_0F89A1:
+SMBLL_MergeBGTile05_Empty:
   LDA.b $E4                             ; $0F89A1  executed in the emulator, not reached by the static trace
 CODE_0F89A3:
   RTS                                   ; $0F89A3
 
 SMBLL_MergeBGTile18:
   LDA.l $7ED000,x                       ; $0F89A4  existing $16/$13 -> $1E, other -> $1D
-  BEQ CODE_0F89BE                       ; $0F89A8
+  BEQ SMBLL_MergeBGTile18_Empty         ; $0F89A8
   CMP.b #$16                            ; $0F89AA
   BNE CODE_0F89B2                       ; $0F89AC
   LDA.b #$1E                            ; $0F89AE
@@ -367,14 +367,14 @@ CODE_0F89BA:
   LDA.b #$1D                            ; $0F89BA
   BRA CODE_0F89C0                       ; $0F89BC
 
-CODE_0F89BE:
+SMBLL_MergeBGTile18_Empty:
   LDA.b $E4                             ; $0F89BE  executed in the emulator, not reached by the static trace
 CODE_0F89C0:
   RTS                                   ; $0F89C0
 
 SMBLL_MergeBGTile07:
   LDA.l $7ED000,x                       ; $0F89C1  tile 7 over an existing tile
-  BEQ CODE_0F89E3                       ; $0F89C5
+  BEQ SMBLL_MergeBGTile07_Empty         ; $0F89C5
   CMP.b #$16                            ; $0F89C7
   BNE CODE_0F89CF                       ; $0F89C9
   LDA.b #$0E                            ; $0F89CB
@@ -393,7 +393,7 @@ CODE_0F89DF:
   LDA.b #$49                            ; $0F89DF
   BRA CODE_0F89E5                       ; $0F89E1
 
-CODE_0F89E3:
+SMBLL_MergeBGTile07_Empty:
   LDA.b $E4                             ; $0F89E3  executed in the emulator, not reached by the static trace
 CODE_0F89E5:
   RTS                                   ; $0F89E5
@@ -702,8 +702,8 @@ SMBLL_BGSpecialObj_0B:
   JSL SMBLL_LoadGraphicsSet             ; $0F91CA
   RTS                                   ; $0F91CE
 
-CODE_0F91CF:
-  LDA.b $DB                             ; $0F91CF
+SMBLL_ExpandBGMetatilesToTilemap:
+  LDA.b $DB                             ; $0F91CF  end of list: metatile map $7E:D000 -> 2x2 tiles in $7E:2000 (per-area table $9122/$91CE)
   ASL                                   ; $0F91D1
   TAX                                   ; $0F91D2
   LDA.w $923C,x                         ; $0F91D3
@@ -2535,7 +2535,7 @@ CODE_0FDF23:
 CODE_0FDF38:
   LDA.w $0E73                           ; $0FDF38
   BNE CODE_0FDF40                       ; $0FDF3B
-  JMP CODE_0FDFE7                       ; $0FDF3D
+  JMP SMBLL_DebugPlayerControls_RunMovement; $0FDF3D
 CODE_0FDF40:
   LDA.b #$10                            ; $0FDF40
   STA.w $07AF                           ; $0FDF42
@@ -2554,24 +2554,24 @@ CODE_0FDF40:
   BCS CODE_0FDF88                       ; $0FDF5C
   LSR                                   ; $0FDF5E
   BCS CODE_0FDF81                       ; $0FDF5F
-  JMP CODE_0FDFEA                       ; $0FDF61
+  JMP SMBLL_DebugPlayerControls_SkipMovement; $0FDF61
 CODE_0FDF64:
   LDA.b #$09                            ; $0FDF64
   STA.w $07EA                           ; $0FDF66
   STA.w $07EB                           ; $0FDF69
   STA.w $07E9                           ; $0FDF6C
-  JMP CODE_0FDFEA                       ; $0FDF6F
+  JMP SMBLL_DebugPlayerControls_SkipMovement; $0FDF6F
 CODE_0FDF72:
   STZ.w $07EA                           ; $0FDF72
   STZ.w $07EB                           ; $0FDF75
   STZ.w $07E9                           ; $0FDF78
   STZ.w $0E73                           ; $0FDF7B
-  JMP CODE_0FDFEA                       ; $0FDF7E
+  JMP SMBLL_DebugPlayerControls_SkipMovement; $0FDF7E
 CODE_0FDF81:
   JSL SMB1_GiveExtraLife                ; $0FDF81
-  JMP CODE_0FDFEA                       ; $0FDF85
+  JMP SMBLL_DebugPlayerControls_SkipMovement; $0FDF85
 CODE_0FDF88:
-  JMP CODE_0FDFEA                       ; $0FDF88
+  JMP SMBLL_DebugPlayerControls_SkipMovement; $0FDF88
 CODE_0FDF8B:
   LDA.b $09                             ; $0FDF8B
   AND.b #$07                            ; $0FDF8D
@@ -2603,7 +2603,7 @@ CODE_0FDFAC:
 CODE_0FDFCA:
   LDA.w $0FF4                           ; $0FDFCA
   AND.b #$0C                            ; $0FDFCD
-  BEQ CODE_0FDFEA                       ; $0FDFCF
+  BEQ SMBLL_DebugPlayerControls_SkipMovement; $0FDFCF
   LSR                                   ; $0FDFD1
   LSR                                   ; $0FDFD2
   TAY                                   ; $0FDFD3
@@ -2614,15 +2614,15 @@ CODE_0FDFCA:
   LDA.b $BB                             ; $0FDFDE
   ADC.w DATA_0FDFEE,y                   ; $0FDFE0
   STA.b $BB                             ; $0FDFE3
-  BRA CODE_0FDFEA                       ; $0FDFE5
+  BRA SMBLL_DebugPlayerControls_SkipMovement; $0FDFE5
 
-CODE_0FDFE7:
-  SEC                                   ; $0FDFE7
+SMBLL_DebugPlayerControls_RunMovement:
+  SEC                                   ; $0FDFE7  SEC: caller runs PlayerMovementSubs (free movement $0E73 off)
   PLB                                   ; $0FDFE8
   RTL                                   ; $0FDFE9
 
-CODE_0FDFEA:
-  CLC                                   ; $0FDFEA
+SMBLL_DebugPlayerControls_SkipMovement:
+  CLC                                   ; $0FDFEA  CLC: free movement handled here, caller skips PlayerMovementSubs
   PLB                                   ; $0FDFEB
 CODE_0FDFEC:
   RTL                                   ; $0FDFEC
@@ -3035,7 +3035,7 @@ SMBLL_RunPodobooEffect:
   CMP.b #$02                            ; $0FE417
   BEQ CODE_0FE452                       ; $0FE419
   LSR                                   ; $0FE41B
-  BCC CODE_0FE467                       ; $0FE41C
+  BCC SMBLL_RunPodobooEffect_Exit       ; $0FE41C
   LDA.w $0B09,x                         ; $0FE41E
   LSR                                   ; $0FE421
   LSR                                   ; $0FE422
@@ -3061,7 +3061,7 @@ SMBLL_RunPodobooEffect:
   ADC.b #$04                            ; $0FE449
   STA.b $F2                             ; $0FE44B
   JSR SMBLL_DrawPodobooEffectRow        ; $0FE44D
-  BRA CODE_0FE467                       ; $0FE450
+  BRA SMBLL_RunPodobooEffect_Exit       ; $0FE450
 CODE_0FE452:
   BRA CODE_0FE498                       ; $0FE452
 CODE_0FE454:
@@ -3069,11 +3069,11 @@ CODE_0FE454:
   STZ.w $0B09,x                         ; $0FE457
   LDA.w $0B00,x                         ; $0FE45A
   CMP.b #$02                            ; $0FE45D
-  BNE CODE_0FE467                       ; $0FE45F
+  BNE SMBLL_RunPodobooEffect_Exit       ; $0FE45F
   LDA.w $0238,x                         ; $0FE461
   STA.w $0B12,x                         ; $0FE464
 
-CODE_0FE467:
+SMBLL_RunPodobooEffect_Exit:
   PLY                                   ; $0FE467
   PLX                                   ; $0FE468
   PLB                                   ; $0FE469
@@ -3108,7 +3108,7 @@ CODE_0FE498:
   BCC CODE_0FE4AA                       ; $0FE4A0
   LDA.b #$30                            ; $0FE4A2
   STA.w $0B09,x                         ; $0FE4A4
-  JMP CODE_0FE534                       ; $0FE4A7
+  JMP SMBLL_RunPodobooEffect_GoExit     ; $0FE4A7
 CODE_0FE4AA:
   STA.b $EB                             ; $0FE4AA
   ASL                                   ; $0FE4AC
@@ -3173,12 +3173,12 @@ CODE_0FE4AA:
   STA.w $0D00,y                         ; $0FE528
 CODE_0FE52B:
   LDA.b $03                             ; $0FE52B
-  BEQ CODE_0FE534                       ; $0FE52D
+  BEQ SMBLL_RunPodobooEffect_GoExit     ; $0FE52D
   LDA.b #$01                            ; $0FE52F
   STA.w $0D04,y                         ; $0FE531
 
-CODE_0FE534:
-  JMP CODE_0FE467                       ; $0FE534
+SMBLL_RunPodobooEffect_GoExit:
+  JMP SMBLL_RunPodobooEffect_Exit       ; $0FE534
 
 SMBLL_DrawPodobooEffectRow:
   STY.b $EC                             ; $0FE537  RunPodobooEffect helper: sprites at Y $D8 + $E3ED offsets ($F0 in area type 0)
@@ -3522,16 +3522,16 @@ SMBLL_DrawCoinSparkle:
   STA.w $0803,y                         ; $0FE9C0
   DEC.w $0E6E                           ; $0FE9C3
   BEQ CODE_0FE9CB                       ; $0FE9C6
-  JMP CODE_0FEA0F                       ; $0FE9C8
+  JMP SMBLL_DrawCoinSparkle_Done        ; $0FE9C8
 CODE_0FE9CB:
   LDA.b #$06                            ; $0FE9CB
   STA.w $0E6E                           ; $0FE9CD
   INC.w $0E6F                           ; $0FE9D0
-  BRA CODE_0FEA0F                       ; $0FE9D3
+  BRA SMBLL_DrawCoinSparkle_Done        ; $0FE9D3
 CODE_0FE9D5:
   LDA.w $0E6F                           ; $0FE9D5
   CMP.b #$06                            ; $0FE9D8
-  BCS CODE_0FEA0F                       ; $0FE9DA
+  BCS SMBLL_DrawCoinSparkle_Done        ; $0FE9DA
   PHX                                   ; $0FE9DC
   JSR SMBLL_DrawCoinSparkleFrame        ; $0FE9DD
   LDX.w $0E6F                           ; $0FE9E0
@@ -3562,11 +3562,11 @@ CODE_0FE9EC:
 CODE_0FEA0E:
   PLX                                   ; $0FEA0E
 
-CODE_0FEA0F:
-  JMP CODE_0FEB86                       ; $0FEA0F
+SMBLL_DrawCoinSparkle_Done:
+  JMP SMBLL_DrawMiscObject_Exit         ; $0FEA0F  JMP SMB1_DrawMiscObject_Exit
 
-CODE_0FEA12:
-  LDA.b $09                             ; $0FEA12
+SMBLL_DrawMiscObj_RisingSprite:
+  LDA.b $09                             ; $0FEA12  state >= 2: tile $2E attr $23 rising 1 px every 2 frames, then the sparkle
   LSR                                   ; $0FEA14
   BCS CODE_0FEA1A                       ; $0FEA15
   DEC.w $0248,x                         ; $0FEA17
@@ -3704,7 +3704,7 @@ SMBLL_DrawMiscObject:
   LDA.b $39,x                           ; $0FEB3D
   CMP.b #$02                            ; $0FEB3F
   BCC CODE_0FEB46                       ; $0FEB41
-  JMP CODE_0FEA12                       ; $0FEB43
+  JMP SMBLL_DrawMiscObj_RisingSprite    ; $0FEB43
 CODE_0FEB46:
   LDA.b $B1,x                           ; $0FEB46
   BMI CODE_0FEB4D                       ; $0FEB48
@@ -3740,7 +3740,7 @@ CODE_0FEB6B:
   STA.w $0803,y                         ; $0FEB81
   LDX.b $9E                             ; $0FEB84
 
-CODE_0FEB86:
+SMBLL_DrawMiscObject_Exit:
   PLB                                   ; $0FEB86
   RTL                                   ; $0FEB87
 DATA_0FEB88:
@@ -3952,7 +3952,7 @@ CODE_0FED8D:
   LDA.w $0E74                           ; $0FED90
   AND.b #$07                            ; $0FED93
   BEQ CODE_0FED9A                       ; $0FED95
-  JMP CODE_0FEE0D                       ; $0FED97
+  JMP SMBLL_CyclePalettes_Fast          ; $0FED97
 CODE_0FED9A:
   INC.w $0E75                           ; $0FED9A
   LDA.w $0E75                           ; $0FED9D
@@ -4007,8 +4007,8 @@ SMBLL_PaletteAnimStyle2:
   LDA.b #$01                            ; $0FEE08  $0F26 = 2 (and fallback): $1200 = 1, second colour cycle $0E76
   STA.w $1200                           ; $0FEE0A
 
-CODE_0FEE0D:
-  LDA.w $0E74                           ; $0FEE0D
+SMBLL_CyclePalettes_Fast:
+  LDA.w $0E74                           ; $0FEE0D  every 4 frames $1032-$1036 from $E360
   AND.b #$03                            ; $0FEE10
   BNE CODE_0FEE42                       ; $0FEE12
   INC.w $0E76                           ; $0FEE14

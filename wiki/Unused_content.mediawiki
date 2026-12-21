@@ -225,8 +225,35 @@ Seven sprite lists in <code>$37:C300</code>–<code>$37:C406</code> are not poin
 |}
 See [[Super Mario World (SMAS+SMW)]].
 
+== Checked in the emulator (third round) ==
+Each was tried with a script in <code>tools/checks/</code>; "restored" means the skipped code was re-enabled in memory only.
+{| class="wikitable"
+! Game !! What !! Result
+|-
+| Super Mario Bros. 2 || Unused level-start path (<code>$11:819D</code>) || Restored, it shows the WORLD 1-1 title card with an extra "EXTRA LIFE··· N" line giving the lives left, then the level starts normally.
+|-
+| The Lost Levels || "WE PRESENT FANTASY WORLD" message || Queued once per power-on at the first world-number screen, but written to the off-screen half of BG1 and cleared before it could scroll into view.
+|-
+| The Lost Levels || B+A+L+R on the title || Clears the top score in RAM and save RAM.
+|-
+| Super Mario Bros. 3 || Touching objects <code>$21</code>–<code>$23</code> (walking goal-card items) || '''Crashes the game''': a near call into a routine that returns with a long return. No level places these objects.
+|-
+| Super Mario Bros. 3 || Battle-mode screen transition || Its shape index is written where nothing is mapped, so the shape is always 0; the other shape, forced in memory, breaks the screen.
+|-
+| Super Mario Bros. 3 || Object <code>$49</code> || Its handler is an empty stub; two invisible, motionless copies sit in every coin ship. Restored, they draw as small white clouds.
+|-
+| Super Mario Bros. 3 || Hidden title menu, controller 2 || B+Y+Right and B+Y+Down jump into the ending.
+|-
+| Super Mario World || Effect when Mario mounts Yoshi || Switched off; restored, two dust puffs slide out from Yoshi's feet.
+|-
+| Super Mario World || Yoshi stomp quake || '''Bug''': near the right edge of a screen (X low byte <code>$F8</code>–<code>$FF</code>) the quake lands 256 pixels to the right.
+|-
+| Super Mario World || Debug code skipped by <code>BRA</code> || Restored: full run meter, free movement with invulnerability, power-up cycling and overworld Yoshi-colour cycling.
+|}
+Everything in this table except the Super Mario World items (a game the original does not contain) is also in the original ''Super Mario All-Stars''.
+
 == Further candidates ==
-The second routine-naming pass found more unreachable code, empty stubs and possible bugs in every game (for example an unused level-start path with its own title card in Super Mario Bros. 2, a stubbed object handler in Super Mario Bros. 3, and a disabled Yoshi effect in Super Mario World). They are read from the code and not yet checked in the emulator; the list is in <code>docs/unused_and_hidden.md</code>, section "Second naming round".
+The routine-naming passes found more unreachable code, empty stubs and leftovers in every game, for example a removed shortcut to the Super Mario Bros. 3 ending on its title screen, a never-read Super Mario Bros. 2 counter left over from the NES version, and empty stubs in Super Mario Bros. They are listed in <code>docs/unused_and_hidden.md</code> under "Dead code and possible bugs"; most have not been tried in the emulator.
 
 == See also ==
 * [[Debug features]]

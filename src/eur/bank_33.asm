@@ -3136,7 +3136,7 @@ CODE_33989A:
   CPX.b #$07                            ; $33989A
   BNE CODE_339910                       ; $33989C
   PHX                                   ; $33989E
-  JSL CODE_33D70C                       ; $33989F
+  JSL SMW_ReznorBreakBridge             ; $33989F
   LDA.b #$80                            ; $3398A3
   STA.b $2A                             ; $3398A5
   STZ.b $2B                             ; $3398A7
@@ -5243,8 +5243,8 @@ SMW_SprA0_DrawExtraTiles:
 CODE_33AAC6:
   LDY.b #$70                            ; $33AAC6
 
-CODE_33AAC8:
-  LDA.b $03                             ; $33AAC8
+SMW_SprA0_DrawFourTiles:
+  LDA.b $03                             ; $33AAC8  4 tiles from $33A92E/$33A97E/$33A9CE.. set $03
   ASL                                   ; $33AACA
   ASL                                   ; $33AACB
   STA.b $04                             ; $33AACC
@@ -5526,7 +5526,7 @@ CODE_33ACCB:
   LDA.b #$D0                            ; $33ACCD
   STA.w $15EA,x                         ; $33ACCF
   TAY                                   ; $33ACD2
-  JSR CODE_33AAC8                       ; $33ACD3
+  JSR SMW_SprA0_DrawFourTiles           ; $33ACD3
   LDY.b #$02                            ; $33ACD6
   LDA.b #$03                            ; $33ACD8
   JSL SMW_FinishOAMWrite_Long           ; $33ACDA
@@ -7246,8 +7246,8 @@ DATA_33C1C8:
 ; data, 2 bytes (extent guessed); from read at $33C1E0
   incbin "!baserom":$19C1C8..$19C1CA    ; $33C1C8-$33C1C9 (2 bytes)
 
-CODE_33C1CA:
-  PHB                                   ; $33C1CA
+SMW_SprSlopeNudgeX:
+  PHB                                   ; $33C1CA  X += $33C1C6/$33C1C8 by slope sign ($15B8), Y speed $18
   PHK                                   ; $33C1CB
   PLB                                   ; $33C1CC
   LDY.b #$00                            ; $33C1CD
@@ -7975,7 +7975,7 @@ CODE_33C8A2:
   BNE CODE_33C8AE                       ; $33C8A9
   JSR SMW_Spr7A_StepAngle               ; $33C8AB
 CODE_33C8AE:
-  JMP CODE_33C9E9                       ; $33C8AE
+  JMP SMW_Spr7A_DrawRotatedTiles        ; $33C8AE
 
 SMW_Spr7A_StepAngle:
   LDY.w $1534,x                         ; $33C8B1  $1570 += $151C with limits from $33C889 by $1534
@@ -8032,7 +8032,7 @@ CODE_33C958:
   INC                                   ; $33C961
 CODE_33C962:
   STA.w $1602,x                         ; $33C962
-  JSR CODE_33C9E9                       ; $33C965
+  JSR SMW_Spr7A_DrawRotatedTiles        ; $33C965
   RTS                                   ; $33C968
   incbin "!baserom":$19C969..$19C96D    ; $33C969-$33C96C (4 bytes)
 
@@ -8082,8 +8082,8 @@ CODE_33C9B8:
   RTS                                   ; $33C9B8
   incbin "!baserom":$19C9B9..$19C9E9    ; $33C9B9-$33C9E8 (48 bytes)
 
-CODE_33C9E9:
-  TXA                                   ; $33C9E9
+SMW_Spr7A_DrawRotatedTiles:
+  TXA                                   ; $33C9E9  64 + 20 OAM tiles from the $33C626.. position tables
   EOR.b $13                             ; $33C9EA
   STA.b $05                             ; $33C9EC
   LDA.w $1570,x                         ; $33C9EE
@@ -8102,7 +8102,7 @@ CODE_33C9E9:
   LDX.b #$3F                            ; $33CA09
   LDY.b #$00                            ; $33CA0B
 
-CODE_33CA0D:
+SMW_Spr7A_DrawRotatedTiles_Loop1:
   STX.b $04                             ; $33CA0D
   LDA.b $0A                             ; $33CA0F
   CMP.b #$03                            ; $33CA11
@@ -8226,11 +8226,11 @@ CODE_33CABD:
   INY                                   ; $33CAD3
   DEX                                   ; $33CAD4
   BMI CODE_33CADA                       ; $33CAD5
-  JMP CODE_33CA0D                       ; $33CAD7
+  JMP SMW_Spr7A_DrawRotatedTiles_Loop1  ; $33CAD7
 CODE_33CADA:
   LDX.b #$53                            ; $33CADA
 
-CODE_33CADC:
+SMW_Spr7A_DrawRotatedTiles_Loop2:
   STX.b $04                             ; $33CADC
   LDA.b $0A                             ; $33CADE
   CMP.b #$03                            ; $33CAE0
@@ -8355,7 +8355,7 @@ CODE_33CB8C:
   DEX                                   ; $33CBA3
   CPX.b #$3F                            ; $33CBA4
   BEQ CODE_33CBAB                       ; $33CBA6
-  JMP CODE_33CADC                       ; $33CBA8
+  JMP SMW_Spr7A_DrawRotatedTiles_Loop2  ; $33CBA8
 CODE_33CBAB:
   PLX                                   ; $33CBAB
   RTS                                   ; $33CBAC
@@ -8851,8 +8851,8 @@ DATA_33D700:
 ; data, 12 bytes (extent guessed); from read at $33D725
   incbin "!baserom":$19D700..$19D70C    ; $33D700-$33D70B (12 bytes)
 
-CODE_33D70C:
-  PHX                                   ; $33D70C
+SMW_ReznorBreakBridge:
+  PHX                                   ; $33D70C  from Reznor slot 7: once 2+ of $1520-$1523 are set, removes floor block $1B9F (max 12) every $14A7 = $3C
   LDA.w $1520                           ; $33D70D
   CLC                                   ; $33D710
   ADC.w $1521                           ; $33D711
@@ -8873,9 +8873,9 @@ CODE_33D70C:
   BEQ CODE_33D74A                       ; $33D736
   CMP.b #$3C                            ; $33D738
   BNE CODE_33D757                       ; $33D73A
-  JSR CODE_33D77F                       ; $33D73C
+  JSR SMW_ReznorEraseBridgeTile         ; $33D73C
   JSR SMW_MirrorBlockX170               ; $33D73F
-  JSR CODE_33D77F                       ; $33D742
+  JSR SMW_ReznorEraseBridgeTile         ; $33D742
   INC.w $1B9F                           ; $33D745
   BRA CODE_33D757                       ; $33D748
 CODE_33D74A:
@@ -8913,8 +8913,8 @@ SMW_SmokeAtBlockIfOnScreen:
 CODE_33D77E:
   RTS                                   ; $33D77E
 
-CODE_33D77F:
-  LDA.b $9A                             ; $33D77F
+SMW_ReznorEraseBridgeTile:
+  LDA.b $9A                             ; $33D77F  Map16 tile $25 at $9A/$98 and stripe queue
   LSR                                   ; $33D781
   LSR                                   ; $33D782
   LSR                                   ; $33D783

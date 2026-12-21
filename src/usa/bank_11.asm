@@ -715,7 +715,7 @@ CODE_11866D:
   CMP.b #$01                            ; $118680
   BNE CODE_11869E                       ; $118682
   JSL SMB2_LoadGfx_4000                 ; $118684
-  JSL CODE_139D53                       ; $118688
+  JSL SMB2_LoadSubAreaBGTiles           ; $118688
   JSL SMB2_LoadAreaBGGfx                ; $11868C
   JSL SMB2_BuildSubAreaBGPattern        ; $118690
   JSL SMB2_SetupAreaColorHDMA           ; $118694
@@ -1063,7 +1063,7 @@ SMB2_CharSelectInputLoop:
   LDA.b $FA                             ; $118A20
   AND.b #$23                            ; $118A22
   BNE CODE_118A29                       ; $118A24
-  JMP CODE_118A57                       ; $118A26
+  JMP SMB2_CharSelectCheckConfirm       ; $118A26
 CODE_118A29:
   LDA.b $FA                             ; $118A29
   AND.b #$21                            ; $118A2B
@@ -1087,8 +1087,8 @@ CODE_118A49:
   JSL SMB2_QueueCharSelectStrips        ; $118A4F
   JSL SMB2_QueueCharSelectHighlight     ; $118A53
 
-CODE_118A57:
-  LDA.b $FA                             ; $118A57
+SMB2_CharSelectCheckConfirm:
+  LDA.b $FA                             ; $118A57  A/Start ($FA & $90, $FC & $80) or back to SMB2_CharSelectInputLoop; then $15:EBA1 text to $0302
   AND.b #$90                            ; $118A59
   STA.w $0712                           ; $118A5B
   LDA.b $FC                             ; $118A5E
@@ -1285,7 +1285,7 @@ SMB2_GameOverScreen:
   STA.w $04AD                           ; $118C06
   DEY                                   ; $118C09
   BEQ CODE_118C0F                       ; $118C0A
-  JMP CODE_118D14                       ; $118C0C
+  JMP SMB2_AreaExitClearOrWarp          ; $118C0C
 CODE_118C0F:
   STY.w $06C2                           ; $118C0F
   LDA.b #$0A                            ; $118C12
@@ -1390,8 +1390,8 @@ CODE_118CEF:
   STA.w $04E8                           ; $118D0E
   JMP SMB2_ContinueWith5Lives           ; $118D11
 
-CODE_118D14:
-  DEY                                   ; $118D14
+SMB2_AreaExitClearOrWarp:
+  DEY                                   ; $118D14  $04ED == 3 -> SMB2_LevelCleared, >= 4 -> SMB2_WarpToWorld (Y already decremented twice)
   BNE SMB2_WarpToWorld                  ; $118D15
   BRL SMB2_LevelCleared                 ; $118D17
 SMB2_WarpToWorld:
@@ -1881,12 +1881,12 @@ CODE_11919D:
 SMB2_ToDecimalTiles:
   LDY.b #$C0                            ; $1191B1  A -> Y = tens tile ($C0+n, $BF = blank), A = ones tile
 
-CODE_1191B3:
-  CMP.b #$0A                            ; $1191B3
+SMB2_ToDecimalTiles_Loop:
+  CMP.b #$0A                            ; $1191B3  tens loop of SMB2_ToDecimalTiles (Y counts up from $C0)
   BCC CODE_1191BD                       ; $1191B5
   SBC.b #$0A                            ; $1191B7
   INY                                   ; $1191B9
-  JMP CODE_1191B3                       ; $1191BA
+  JMP SMB2_ToDecimalTiles_Loop          ; $1191BA
 CODE_1191BD:
   ORA.b #$C0                            ; $1191BD
   CPY.b #$C0                            ; $1191BF
@@ -1900,12 +1900,12 @@ CODE_1191C5:
 SMB2_ToDecimalTiles_80:
   LDY.b #$80                            ; $1191DB  A -> Y = tens tile $80+n ($BF if 0), A = ones | $80
 
-CODE_1191DD:
-  CMP.b #$0A                            ; $1191DD
+SMB2_ToDecimalTiles_80_Loop:
+  CMP.b #$0A                            ; $1191DD  tens loop of SMB2_ToDecimalTiles_80
   BCC CODE_1191E7                       ; $1191DF
   SBC.b #$0A                            ; $1191E1
   INY                                   ; $1191E3
-  JMP CODE_1191DD                       ; $1191E4
+  JMP SMB2_ToDecimalTiles_80_Loop       ; $1191E4
 CODE_1191E7:
   ORA.b #$80                            ; $1191E7
   CPY.b #$80                            ; $1191E9
@@ -2328,8 +2328,8 @@ SMB2_NMI_UploadIndirectBuffer:
   BMI CODE_119520                       ; $11952F
   STZ.b $06                             ; $119531
 
-CODE_119533:
-  STA.b $04                             ; $119533
+SMB2_NMI_IndirectBufferRecord:
+  STA.b $04                             ; $119533  one [$F0] record: VRAM addr, flags (bit 7 inc 32, bit 6 fill), length -> DMA ch1
   INY                                   ; $119535
   LDA.b [$F0],y                         ; $119536
   STA.b $03                             ; $119538
@@ -2406,7 +2406,7 @@ CODE_1195A9:
   STA.w $420B                           ; $1195BB
   LDA.b [$F0],y                         ; $1195BE
   BMI CODE_1195C5                       ; $1195C0
-  JMP CODE_119533                       ; $1195C2
+  JMP SMB2_NMI_IndirectBufferRecord     ; $1195C2
 CODE_1195C5:
   SEP.b #$30                            ; $1195C5
   RTS                                   ; $1195C7

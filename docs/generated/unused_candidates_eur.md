@@ -101,5 +101,5 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$238A0E` | `$238A4D` | 23 | yes | RTS | 1 |
 | `$238E0B` | `$238E1A` | 8 | yes | RTS | 1 |
 | `$29E2F2` | `$29E5FD` | 330 | yes | RTS | 1 |
-| `$2BD2BD` | `$2BD319` | 35 | yes | BRL | 1 |
+| `$2BD557` | `$2BD5C5` | 52 | yes | RTS | 1 |
 | `$32C0CF` | `$32C0D8` | 5 | no | BRA | 1 |

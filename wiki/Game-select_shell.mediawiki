@@ -16,7 +16,7 @@ The '''game-select shell''' is the code in bank <code>$00</code> of [[Super Mari
 | <code>$7F:FF00</code> (0 = shell, 1–5 = games)
 |-
 ! Progress (snapshot, December 2026)
-| USA 75.5% classified, 191 of 231 routines named; EUR 75.5%, 177 of 230
+| USA 75.5% classified, 231 of 231 routines named; EUR 75.5%, 206 of 230
 |}
 
 == Boot ==
@@ -110,7 +110,7 @@ The title screen's steps (<code>Shell_TitleStep_*</code>) fade the intro logo in
 |}
 
 == Super Mario Bros. code in bank $00 ==
-<code>$00:C000</code>–<code>$00:E5C3</code> is a byte-identical copy of Super Mario Bros. code from <code>$04:D800</code>–<code>$04:FDC3</code> (castle and rescue scenes). Only [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|The Lost Levels]] calls it. Several of its routines check <code>$70:000F</code> (game last launched) to tell Super Mario Bros. (0) from The Lost Levels. <code>$00:E5C4</code>–<code>$00:FFAF</code> is <code>$FF</code> filler.
+<code>$00:C000</code>–<code>$00:E5C3</code> is a copy of Super Mario Bros. code from <code>$04:D800</code>–<code>$04:FDC3</code>, identical except for 255 bytes of addresses adjusted for its new location (castle and rescue scenes). Only [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|The Lost Levels]] calls it. Several of its routines check <code>$70:000F</code> (game last launched) to tell Super Mario Bros. (0) from The Lost Levels. <code>$00:E5C4</code>–<code>$00:FFAF</code> is <code>$FF</code> filler.
 
 == New compared with Super Mario All-Stars ==
 The project's comparison finds the shell '''rewritten for five games''' rather than patched: about half of its bytes differ (54% equal in USA, 53% in EUR). Every "game number AND 3" became AND 7 or an explicit wrap at 5, and many instructions changed from 3-byte to 2-byte forms with the same effect, which suggests the shell was reassembled from source. Main changes:

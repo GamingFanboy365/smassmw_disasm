@@ -255,8 +255,8 @@ CODE_0E821A:
   LDA.w #$00B0                          ; $0E823E
   STA.b $98                             ; $0E8241
 
-CODE_0E8243:
-  LDA.w #$0100                          ; $0E8243
+SMBLL_ComputeIrisWindowTable_LineLoop:
+  LDA.w #$0100                          ; $0E8243  one scanline pair: left/right edge into $7F:F000 (above and below the centre)
   STA.b $80                             ; $0E8246
   STA.b $82                             ; $0E8248
   LDA.b $90                             ; $0E824A
@@ -358,7 +358,7 @@ CODE_0E82F0:
   CMP.w #$01C0                          ; $0E82FB
   BCS CODE_0E8303                       ; $0E82FE
 CODE_0E8300:
-  JMP CODE_0E8243                       ; $0E8300
+  JMP SMBLL_ComputeIrisWindowTable_LineLoop; $0E8300
 CODE_0E8303:
   SEP.b #$30                            ; $0E8303
   INC.b $9A                             ; $0E8305
@@ -503,7 +503,7 @@ CODE_0E8604:
   JSR SMBLL_RenderBG2Column_Water       ; $0E8612
   LDA.b #$06                            ; $0E8615
   STA.w $0773                           ; $0E8617
-  JMP CODE_0E8629                       ; $0E861A
+  JMP SMBLL_RenderBG2Column_SetIRQFlag  ; $0E861A
 CODE_0E861D:
   CMP.b #$01                            ; $0E861D
   BNE CODE_0E862E                       ; $0E861F
@@ -511,8 +511,8 @@ CODE_0E861D:
   LDA.b #$01                            ; $0E8624
   STA.w $0ED4                           ; $0E8626
 
-CODE_0E8629:
-  LDA.b #$01                            ; $0E8629
+SMBLL_RenderBG2Column_SetIRQFlag:
+  LDA.b #$01                            ; $0E8629  $0EDE = 1 (NMI then enables the IRQ)
   STA.w $0EDE                           ; $0E862B
 CODE_0E862E:
   PLY                                   ; $0E862E
@@ -742,7 +742,7 @@ CODE_0E882B:
   LDA.w $0ECE                           ; $0E882B
   AND.w #$00FF                          ; $0E882E
   BEQ CODE_0E8836                       ; $0E8831
-  JMP CODE_0E88BE                       ; $0E8833
+  JMP SMBLL_RenderColumnExtraTiles_Exit ; $0E8833
 CODE_0E8836:
   INC.w $0ECE                           ; $0E8836
   LDX.w $1700                           ; $0E8839
@@ -766,15 +766,15 @@ CODE_0E8836:
   BRA CODE_0E88B0                       ; $0E8869
 CODE_0E886B:
   CMP.w #$0A08                          ; $0E886B
-  BNE CODE_0E88BE                       ; $0E886E
+  BNE SMBLL_RenderColumnExtraTiles_Exit ; $0E886E
   LDA.w $0ECF                           ; $0E8870
   AND.w #$00FF                          ; $0E8873
-  BEQ CODE_0E88BE                       ; $0E8876
+  BEQ SMBLL_RenderColumnExtraTiles_Exit ; $0E8876
   STZ.w $0ECE                           ; $0E8878
   LDA.b $43                             ; $0E887B
   BNE CODE_0E8884                       ; $0E887D
   LDA.w $0ECC                           ; $0E887F
-  BEQ CODE_0E88BE                       ; $0E8882
+  BEQ SMBLL_RenderColumnExtraTiles_Exit ; $0E8882
 CODE_0E8884:
   LDX.w $1700                           ; $0E8884
   LDA.w $0ECC                           ; $0E8887
@@ -800,7 +800,7 @@ CODE_0E88B0:
   ADC.w #$000C                          ; $0E88B8
   STA.w $1700                           ; $0E88BB
 
-CODE_0E88BE:
+SMBLL_RenderColumnExtraTiles_Exit:
   RTL                                   ; $0E88BE
 DATA_0E88BF:
 ; data, 3 bytes (extent guessed); from read at $0E88D4
@@ -2058,7 +2058,7 @@ DATA_0E9894:
 SMBLL_BackgroundColorTask:
   LDA.w $0E22                           ; $0E9904  skipped while $0E22 set; otherwise INC $073C and fall into the palette loader
   BEQ CODE_0E990C                       ; $0E9907
-  JMP CODE_0E99BB                       ; $0E9909
+  JMP SMBLL_BackgroundColorTask_Exit    ; $0E9909
 CODE_0E990C:
   INC.w $073C                           ; $0E990C
 
@@ -2150,8 +2150,8 @@ CODE_0E99B9:
   PLX                                   ; $0E99B9
   PLB                                   ; $0E99BA
 
-CODE_0E99BB:
-  RTL                                   ; $0E99BB
+SMBLL_BackgroundColorTask_Exit:
+  RTL                                   ; $0E99BB  RTL (task skipped while $0E22 set)
 
 CODE_0E99BC:
   PHB                                   ; $0E99BC

@@ -253,33 +253,33 @@ SMB3_LvlGen_TS06V_00:
   CMP.b #$91                            ; $258AA4
   BNE CODE_258AAD                       ; $258AA6
   LDA.b #$BA                            ; $258AA8
-  JMP CODE_258AAF                       ; $258AAA
+  JMP SMB3_LvlGen_TS06V_00_StoreLeft    ; $258AAA
 CODE_258AAD:
   LDA.b #$91                            ; $258AAD
 
-CODE_258AAF:
-  STA.b [$2E],y                         ; $258AAF
+SMB3_LvlGen_TS06V_00_StoreLeft:
+  STA.b [$2E],y                         ; $258AAF  left column tile ($91, or $BA over $91), then the right one ($92, or $BB over $92)
   INY                                   ; $258AB1
   LDA.b [$2E],y                         ; $258AB2
   CMP.b #$92                            ; $258AB4
   BNE CODE_258ABD                       ; $258AB6
   LDA.b #$BB                            ; $258AB8
-  JMP CODE_258ABF                       ; $258ABA
+  JMP SMB3_LvlGen_TS06V_00_StoreRight   ; $258ABA
 CODE_258ABD:
   LDA.b #$92                            ; $258ABD
 
-CODE_258ABF:
+SMB3_LvlGen_TS06V_00_StoreRight:
   STA.b [$2E],y                         ; $258ABF
-  JMP CODE_258ACF                       ; $258AC1
+  JMP SMB3_LvlGen_TS06V_00_NextRow      ; $258AC1
 CODE_258AC4:
-  JSR CODE_258AED                       ; $258AC4
+  JSR SMB3_LvlGen_TS06_PickLeftTile     ; $258AC4
   STA.b [$2E],y                         ; $258AC7
   INY                                   ; $258AC9
-  JSR CODE_258B04                       ; $258ACA
+  JSR SMB3_LvlGen_TS06_PickRightTile    ; $258ACA
   STA.b [$2E],y                         ; $258ACD
 
-CODE_258ACF:
-  LDA.w $0700                           ; $258ACF
+SMB3_LvlGen_TS06V_00_NextRow:
+  LDA.w $0700                           ; $258ACF  middle rows via SMB3_LvlGen_TS06_PickLeftTile / _PickRightTile; bottom $91/$92
   CLC                                   ; $258AD2
   ADC.b #$10                            ; $258AD3
   STA.w $0700                           ; $258AD5
@@ -296,8 +296,8 @@ CODE_258ACF:
   STA.b [$2E],y                         ; $258AEA
   RTL                                   ; $258AEC
 
-CODE_258AED:
-  LDX.b #$04                            ; $258AED
+SMB3_LvlGen_TS06_PickLeftTile:
+  LDX.b #$04                            ; $258AED  existing tile found in $25:8A89 -> $25:8A8E[i], else $BA
   LDA.b [$2E],y                         ; $258AEF
 CODE_258AF1:
   CMP.l DATA_258A89,x                   ; $258AF1
@@ -305,15 +305,15 @@ CODE_258AF1:
   DEX                                   ; $258AF7
   BPL CODE_258AF1                       ; $258AF8
   LDA.b #$BA                            ; $258AFA
-  JMP CODE_258B03                       ; $258AFC
+  JMP SMB3_LvlGen_TS06_PickLeftTile_Done; $258AFC
 CODE_258AFF:
   LDA.l DATA_258A8E,x                   ; $258AFF
 
-CODE_258B03:
+SMB3_LvlGen_TS06_PickLeftTile_Done:
   RTS                                   ; $258B03
 
-CODE_258B04:
-  LDX.b #$04                            ; $258B04
+SMB3_LvlGen_TS06_PickRightTile:
+  LDX.b #$04                            ; $258B04  existing tile found in $25:8A89 -> $25:8A93[i], else $BB
   LDA.b [$2E],y                         ; $258B06
 CODE_258B08:
   CMP.l DATA_258A89,x                   ; $258B08
@@ -321,11 +321,11 @@ CODE_258B08:
   DEX                                   ; $258B0E
   BPL CODE_258B08                       ; $258B0F
   LDA.b #$BB                            ; $258B11
-  JMP CODE_258B1A                       ; $258B13
+  JMP SMB3_LvlGen_TS06_PickRightTile_Done; $258B13
 CODE_258B16:
   LDA.l DATA_258A93,x                   ; $258B16
 
-CODE_258B1A:
+SMB3_LvlGen_TS06_PickRightTile_Done:
   RTS                                   ; $258B1A
 DATA_258B1B:
 ; data, 2 bytes (extent guessed); from read at $258B73
@@ -345,12 +345,12 @@ CODE_258B2A:
   STA.b $03                             ; $258B2F
   LDA.l DATA_258B1D,x                   ; $258B31
   STA.b [$2E],y                         ; $258B35
-  JMP CODE_258B3F                       ; $258B37
+  JMP SMB3_LvlGen_TS06V_01_Next         ; $258B37
 CODE_258B3A:
-  JSR CODE_258B64                       ; $258B3A
+  JSR SMB3_LvlGen_TS06_PickTile8B5B     ; $258B3A
   STA.b [$2E],y                         ; $258B3D
 
-CODE_258B3F:
+SMB3_LvlGen_TS06V_01_Next:
   INY                                   ; $258B3F
   DEC.b $03                             ; $258B40
   BPL CODE_258B3A                       ; $258B42
@@ -376,8 +376,8 @@ DATA_258B61:
 ; data, 3 bytes (extent guessed); from read at $258B85
   incbin "!baserom":$128B61..$128B64    ; $258B61-$258B63 (3 bytes)
 
-CODE_258B64:
-  LDX.b #$02                            ; $258B64
+SMB3_LvlGen_TS06_PickTile8B5B:
+  LDX.b #$02                            ; $258B64  existing tile found in $25:8B5B -> $25:8B5E / $25:8B61 by row $04, else $25:8B1B[$04]
   LDA.b [$2E],y                         ; $258B66
 CODE_258B68:
   CMP.l DATA_258B5B,x                   ; $258B68
@@ -386,17 +386,17 @@ CODE_258B68:
   BPL CODE_258B68                       ; $258B6F
   LDX.b $04                             ; $258B71
   LDA.l DATA_258B1B,x                   ; $258B73
-  JMP CODE_258B89                       ; $258B77
+  JMP SMB3_LvlGen_TS06_PickTile8B5B_Done; $258B77
 CODE_258B7A:
   LDA.b $04                             ; $258B7A
   BNE CODE_258B85                       ; $258B7C
   LDA.l DATA_258B5E,x                   ; $258B7E
-  JMP CODE_258B89                       ; $258B82
+  JMP SMB3_LvlGen_TS06_PickTile8B5B_Done; $258B82
 CODE_258B85:
   LDA.l DATA_258B61,x                   ; $258B85
 
-CODE_258B89:
-  LDX.b $04                             ; $258B89
+SMB3_LvlGen_TS06_PickTile8B5B_Done:
+  LDX.b $04                             ; $258B89  X = $04, RTS
   RTS                                   ; $258B8B
 SMB3_LvlGen_TS06V_02:
   LDA.w $0706                           ; $258B8C
@@ -409,7 +409,7 @@ CODE_258B97:
   LDA.b $02                             ; $258B9A
   STA.b $03                             ; $258B9C
 CODE_258B9E:
-  JSR CODE_258B64                       ; $258B9E
+  JSR SMB3_LvlGen_TS06_PickTile8B5B     ; $258B9E
   STA.b [$2E],y                         ; $258BA1
   INY                                   ; $258BA3
   DEC.b $03                             ; $258BA4
@@ -608,8 +608,8 @@ SMB3_LvlGen_TS06V_30:
   STA.b $02                             ; $258CD9
   LDX.b #$00                            ; $258CDB
 
-CODE_258CDD:
-  LDA.b $02                             ; $258CDD
+SMB3_LvlGen_TS06V_30_Row:
+  LDA.b $02                             ; $258CDD  left $25:8CC6, middle $25:8CC8, right $25:8CCA (existing tiles $5D-$7B are kept)
   STA.b $03                             ; $258CDF
   LDY.w $0700                           ; $258CE1
   LDA.b [$2E],y                         ; $258CE4
@@ -642,7 +642,7 @@ CODE_258CF8:
   STA.b $2F                             ; $258D1D
   STA.b $01                             ; $258D1F
   LDX.b #$01                            ; $258D21
-  JMP CODE_258CDD                       ; $258D23
+  JMP SMB3_LvlGen_TS06V_30_Row          ; $258D23
 CODE_258D26:
   RTL                                   ; $258D26
 DATA_258D27:
@@ -678,11 +678,11 @@ CODE_258D51:
   STA.b $04                             ; $258D53
   LDY.w $0700                           ; $258D55
   LDA.l DATA_258D27,x                   ; $258D58
-  JMP CODE_258D63                       ; $258D5C
+  JMP SMB3_LvlGen_TS06V_31_Store        ; $258D5C
 CODE_258D5F:
   LDA.l DATA_258D29,x                   ; $258D5F
 
-CODE_258D63:
+SMB3_LvlGen_TS06V_31_Store:
   STA.b [$2E],y                         ; $258D63
   JSL SMB3_LevelTileStepRight           ; $258D65
   DEC.b $04                             ; $258D69
@@ -936,12 +936,12 @@ SMB3_LvlGen_TS06V_0B:
   CMP.b #$49                            ; $258F2C
   BNE CODE_258F35                       ; $258F2E
   LDX.b #$4A                            ; $258F30
-  JMP CODE_258F37                       ; $258F32
+  JMP SMB3_LvlGen_TS06V_0B_Store        ; $258F32
 CODE_258F35:
   LDX.b #$4B                            ; $258F35
 
-CODE_258F37:
-  TXA                                   ; $258F37
+SMB3_LvlGen_TS06V_0B_Store:
+  TXA                                   ; $258F37  tile X stored, one row down, $02 times
   STA.b [$2E],y                         ; $258F38
   TYA                                   ; $258F3A
   CLC                                   ; $258F3B
@@ -1402,11 +1402,11 @@ SMB3_LvlGen_TS05V_09:
   STA.b $02                             ; $25B314
   LDY.w $0700                           ; $25B316
   LDA.l DATA_25B303,x                   ; $25B319
-  JMP CODE_25B322                       ; $25B31D
+  JMP SMB3_LvlGen_TS05V_09_Store        ; $25B31D
 CODE_25B320:
   LDA.b #$99                            ; $25B320
 
-CODE_25B322:
+SMB3_LvlGen_TS05V_09_Store:
   STA.b [$2E],y                         ; $25B322
   JSL SMB3_ClearTileAttrAtY             ; $25B324
   TYA                                   ; $25B328
@@ -1463,15 +1463,15 @@ SMB3_LvlGen_TS05F_02:
   LDX.b #$00                            ; $25B3CE
   LDY.w $0700                           ; $25B3D0
 
-CODE_25B3D3:
-  LDA.l DATA_25B36D,x                   ; $25B3D3
+SMB3_LvlGen_TS05F_02_Tile:
+  LDA.l DATA_25B36D,x                   ; $25B3D3  list $25:B36D,x: $CC skips a cell, $FF next row; existing tiles $CC/$C5 and $25:B3BA are special
   CMP.b #$CC                            ; $25B3D7
   BEQ CODE_25B430                       ; $25B3D9
   CMP.b #$FF                            ; $25B3DB
   BEQ CODE_25B438                       ; $25B3DD
   LDA.b [$2E],y                         ; $25B3DF
   CMP.b #$CC                            ; $25B3E1
-  BEQ CODE_25B426                       ; $25B3E3
+  BEQ SMB3_LvlGen_TS05F_02_StoreListTile; $25B3E3
   CMP.b #$C5                            ; $25B3E5
   BEQ CODE_25B430                       ; $25B3E7
   STY.b $04                             ; $25B3E9
@@ -1487,7 +1487,7 @@ CODE_25B3F2:
   BPL CODE_25B3F2                       ; $25B3F8
   PLB                                   ; $25B3FA
   LDY.b $04                             ; $25B3FB
-  JMP CODE_25B426                       ; $25B3FD
+  JMP SMB3_LvlGen_TS05F_02_StoreListTile; $25B3FD
 CODE_25B400:
   PLB                                   ; $25B400
   TYA                                   ; $25B401
@@ -1513,23 +1513,23 @@ CODE_25B40B:
 CODE_25B420:
   PLB                                   ; $25B420
   LDY.b $04                             ; $25B421
-  JMP CODE_25B42A                       ; $25B423
+  JMP SMB3_LvlGen_TS05F_02_Store        ; $25B423
 
-CODE_25B426:
+SMB3_LvlGen_TS05F_02_StoreListTile:
   LDA.l DATA_25B36D,x                   ; $25B426
 
-CODE_25B42A:
-  STA.b [$2E],y                         ; $25B42A
+SMB3_LvlGen_TS05F_02_Store:
+  STA.b [$2E],y                         ; $25B42A  A -> map, clear the attribute, step right
   JSL SMB3_ClearTileAttrAtY             ; $25B42C
 CODE_25B430:
   JSL SMB3_LevelTileStepRight           ; $25B430
   INX                                   ; $25B434
-  JMP CODE_25B3D3                       ; $25B435
+  JMP SMB3_LvlGen_TS05F_02_Tile         ; $25B435
 CODE_25B438:
   INX                                   ; $25B438
   JSR SMB3_LvlGenNextRow_TS05           ; $25B439
   DEC.b $02                             ; $25B43C
-  BPL CODE_25B3D3                       ; $25B43E
+  BPL SMB3_LvlGen_TS05F_02_Tile         ; $25B43E
   RTL                                   ; $25B440
 SMB3_LvlGen_TS05F_03:
   LDX.b #$50                            ; $25B441
@@ -1603,12 +1603,12 @@ CODE_25B4B0:
   DEX                                   ; $25B4B6
   BPL CODE_25B4B0                       ; $25B4B7
   LDA.b $00                             ; $25B4B9
-  JMP CODE_25B4C2                       ; $25B4BB
+  JMP SMB3_LvlGen_TS05F_04_Store        ; $25B4BB
 CODE_25B4BE:
   LDA.l DATA_25B464,x                   ; $25B4BE
 
-CODE_25B4C2:
-  STA.b [$2E],y                         ; $25B4C2
+SMB3_LvlGen_TS05F_04_Store:
+  STA.b [$2E],y                         ; $25B4C2  A -> map; DEC $05ED loop
   JSL SMB3_ClearTileAttrAtY             ; $25B4C4
 CODE_25B4C8:
   DEC.w $05ED                           ; $25B4C8
@@ -1679,16 +1679,16 @@ SMB3_LvlGen_TS05V_0D:
   STA.b $03                             ; $25B53C
   LDX.b #$00                            ; $25B53E
 
-CODE_25B540:
-  LDY.w $0700                           ; $25B540
+SMB3_LvlGen_TS05V_0D_Row:
+  LDY.w $0700                           ; $25B540  row X: left $25:B527, middle $25:B52B, right $25:B52F
   LDA.b $02                             ; $25B543
   STA.b $04                             ; $25B545
   LDA.l DATA_25B527,x                   ; $25B547
-  JMP CODE_25B552                       ; $25B54B
+  JMP SMB3_LvlGen_TS05V_0D_Store        ; $25B54B
 CODE_25B54E:
   LDA.l DATA_25B52B,x                   ; $25B54E
 
-CODE_25B552:
+SMB3_LvlGen_TS05V_0D_Store:
   STA.b [$2E],y                         ; $25B552
   JSL SMB3_ClearTileAttrAtY             ; $25B554
   JSL SMB3_LevelTileStepRight           ; $25B558
@@ -1703,12 +1703,12 @@ CODE_25B552:
   BMI CODE_25B584                       ; $25B571
   LDX.b #$03                            ; $25B573
   CMP.b #$00                            ; $25B575
-  BEQ CODE_25B540                       ; $25B577
+  BEQ SMB3_LvlGen_TS05V_0D_Row          ; $25B577
   LDX.b #$02                            ; $25B579
   CMP.b #$01                            ; $25B57B
-  BEQ CODE_25B540                       ; $25B57D
+  BEQ SMB3_LvlGen_TS05V_0D_Row          ; $25B57D
   LDX.b #$01                            ; $25B57F
-  JMP CODE_25B540                       ; $25B581
+  JMP SMB3_LvlGen_TS05V_0D_Row          ; $25B581
 CODE_25B584:
   RTL                                   ; $25B584
 SMB3_LvlGen_TS05V_0E:
@@ -1719,18 +1719,18 @@ SMB3_LvlGen_TS05V_0E:
   LDX.b #$E2                            ; $25B58F
   LDA.b [$2E],y                         ; $25B591
   CMP.b #$CC                            ; $25B593
-  BEQ CODE_25B5A6                       ; $25B595
+  BEQ SMB3_LvlGen_TS05V_0E_Store        ; $25B595
   LDX.b #$E5                            ; $25B597
-  JMP CODE_25B5A6                       ; $25B599
+  JMP SMB3_LvlGen_TS05V_0E_Store        ; $25B599
 CODE_25B59C:
   LDX.b #$E3                            ; $25B59C
   LDA.b [$2E],y                         ; $25B59E
   CMP.b #$CC                            ; $25B5A0
-  BEQ CODE_25B5A6                       ; $25B5A2
+  BEQ SMB3_LvlGen_TS05V_0E_Store        ; $25B5A2
   LDX.b #$E6                            ; $25B5A4
 
-CODE_25B5A6:
-  TXA                                   ; $25B5A6
+SMB3_LvlGen_TS05V_0E_Store:
+  TXA                                   ; $25B5A6  tile X across; the end gets $E4 (over $CC) or $E7
   STA.b [$2E],y                         ; $25B5A7
   JSL SMB3_ClearTileAttrAtY             ; $25B5A9
   JSL SMB3_LevelTileStepRight           ; $25B5AD
@@ -1810,7 +1810,7 @@ CODE_25B62B:
   STX.b $03                             ; $25B62B
   LDA.l DATA_25B612,x                   ; $25B62D
   CMP.b #$EE                            ; $25B631
-  BEQ CODE_25B64B                       ; $25B633
+  BEQ SMB3_LvlGen_TS05V_2E_Store        ; $25B633
   LDX.b #$04                            ; $25B635
   LDA.b [$2E],y                         ; $25B637
 CODE_25B639:
@@ -1819,11 +1819,11 @@ CODE_25B639:
   DEX                                   ; $25B63F
   BPL CODE_25B639                       ; $25B640
   LDA.b #$C3                            ; $25B642
-  JMP CODE_25B64B                       ; $25B644
+  JMP SMB3_LvlGen_TS05V_2E_Store        ; $25B644
 CODE_25B647:
   LDA.l DATA_25B619,x                   ; $25B647
 
-CODE_25B64B:
+SMB3_LvlGen_TS05V_2E_Store:
   LDX.b $03                             ; $25B64B
   STA.b [$2E],y                         ; $25B64D
   JSL SMB3_ClearTileAttrAtY             ; $25B64F
@@ -1861,20 +1861,20 @@ SMB3_LvlGen_TS05F_06:
   TAX                                   ; $25B6AC
   LDY.w $0700                           ; $25B6AD
 
-CODE_25B6B0:
-  LDA.l DATA_25B665,x                   ; $25B6B0
+SMB3_LvlGen_TS05F_06_Tile:
+  LDA.l DATA_25B665,x                   ; $25B6B0  list $25:B665,x, $FF next row
   CMP.b #$FF                            ; $25B6B4
   BEQ CODE_25B6C6                       ; $25B6B6
   STA.b [$2E],y                         ; $25B6B8
   JSL SMB3_ClearTileAttrAtY             ; $25B6BA
   JSL SMB3_LevelTileStepRight           ; $25B6BE
   INX                                   ; $25B6C2
-  JMP CODE_25B6B0                       ; $25B6C3
+  JMP SMB3_LvlGen_TS05F_06_Tile         ; $25B6C3
 CODE_25B6C6:
   INX                                   ; $25B6C6
   JSR SMB3_LvlGenNextRow_TS05           ; $25B6C7
   DEC.b $02                             ; $25B6CA
-  BPL CODE_25B6B0                       ; $25B6CC
+  BPL SMB3_LvlGen_TS05F_06_Tile         ; $25B6CC
   RTL                                   ; $25B6CE
 SMB3_LvlGen_TS05V_30:
   JSL SMB3_LvlGenReadParam_TS05         ; $25B6CF
@@ -2782,13 +2782,13 @@ SMB3_LvlGen_TS09V_2D:
   LDY.w $0700                           ; $25DB1F
   LDA.b #$54                            ; $25DB22
   STA.b [$2E],y                         ; $25DB24
-  JMP CODE_25DB2D                       ; $25DB26
+  JMP SMB3_LvlGen_TS09V_2D_Down         ; $25DB26
 CODE_25DB29:
   LDA.b #$51                            ; $25DB29
   STA.b [$2E],y                         ; $25DB2B
 
-CODE_25DB2D:
-  TYA                                   ; $25DB2D
+SMB3_LvlGen_TS09V_2D_Down:
+  TYA                                   ; $25DB2D  one row down, DEX loop
   CLC                                   ; $25DB2E
   ADC.b #$10                            ; $25DB2F
   TAY                                   ; $25DB31
@@ -2918,12 +2918,12 @@ CODE_25DC03:
   CMP.b #$E4                            ; $25DC05
   BNE CODE_25DC0E                       ; $25DC07
   LDA.b #$E3                            ; $25DC09
-  JMP CODE_25DC10                       ; $25DC0B
+  JMP SMB3_LvlGen_TS09V_36_Store        ; $25DC0B
 CODE_25DC0E:
   LDA.b #$E5                            ; $25DC0E
 
-CODE_25DC10:
-  STA.b [$2E],y                         ; $25DC10
+SMB3_LvlGen_TS09V_36_Store:
+  STA.b [$2E],y                         ; $25DC10  column store; then the other half of the 16-wide screen ($0700 ^ 8)
   TYA                                   ; $25DC12
   CLC                                   ; $25DC13
   ADC.b #$10                            ; $25DC14
@@ -3080,8 +3080,8 @@ SMB3_LvlGen_TS09F_01:
   STX.b $03                             ; $25DD1F
   STX.b $04                             ; $25DD21
 
-CODE_25DD23:
-  LDY.w $0700                           ; $25DD23
+SMB3_LvlGen_TS09F_01_Row:
+  LDY.w $0700                           ; $25DD23  4-wide pattern $25:D6C0 repeated $04 + 1 times
   LDA.b $04                             ; $25DD26
   STA.b $05                             ; $25DD28
 CODE_25DD2A:
@@ -3121,7 +3121,7 @@ CODE_25DD65:
   STA.b $03                             ; $25DD6A
   TAX                                   ; $25DD6C
   CPX.b #$08                            ; $25DD6D
-  BNE CODE_25DD23                       ; $25DD6F
+  BNE SMB3_LvlGen_TS09F_01_Row          ; $25DD6F
   LDY.w $0700                           ; $25DD71
   DEY                                   ; $25DD74
   DEY                                   ; $25DD75
@@ -3158,7 +3158,7 @@ CODE_25DD98:
   BCC CODE_25DDAF                       ; $25DDAC
   RTL                                   ; $25DDAE
 CODE_25DDAF:
-  JMP CODE_25DD23                       ; $25DDAF
+  JMP SMB3_LvlGen_TS09F_01_Row          ; $25DDAF
 SMB3_LvlGen_TS09F_02:
   LDA.b $2E                             ; $25DDB2
   STA.b $00                             ; $25DDB4
@@ -3168,8 +3168,8 @@ SMB3_LvlGen_TS09F_02:
   STX.b $03                             ; $25DDBC
   STX.b $04                             ; $25DDBE
 
-CODE_25DDC0:
-  LDY.w $0700                           ; $25DDC0
+SMB3_LvlGen_TS09F_02_Row:
+  LDY.w $0700                           ; $25DDC0  6-wide pattern $25:D70B
   LDA.b $04                             ; $25DDC3
   STA.b $05                             ; $25DDC5
 CODE_25DDC7:
@@ -3211,7 +3211,7 @@ CODE_25DE06:
   STA.b $03                             ; $25DE0B
   TAX                                   ; $25DE0D
   CPX.b #$12                            ; $25DE0E
-  BNE CODE_25DDC0                       ; $25DE10
+  BNE SMB3_LvlGen_TS09F_02_Row          ; $25DE10
   LDA.w $0700                           ; $25DE12
   SEC                                   ; $25DE15
   SBC.b #$03                            ; $25DE16
@@ -3248,7 +3248,7 @@ CODE_25DE3A:
   BCC CODE_25DE51                       ; $25DE4E
   RTL                                   ; $25DE50
 CODE_25DE51:
-  JMP CODE_25DDC0                       ; $25DE51
+  JMP SMB3_LvlGen_TS09F_02_Row          ; $25DE51
 SMB3_LvlGen_TS09F_03:
   LDA.b $2E                             ; $25DE54
   STA.b $00                             ; $25DE56
@@ -3258,8 +3258,8 @@ SMB3_LvlGen_TS09F_03:
   STX.b $03                             ; $25DE5E
   STX.b $04                             ; $25DE60
 
-CODE_25DE62:
-  LDY.w $0700                           ; $25DE62
+SMB3_LvlGen_TS09F_03_Row:
+  LDY.w $0700                           ; $25DE62  8-wide pattern $25:D764
   LDA.b $04                             ; $25DE65
   STA.b $05                             ; $25DE67
 CODE_25DE69:
@@ -3303,7 +3303,7 @@ CODE_25DEAC:
   STA.b $03                             ; $25DEB1
   TAX                                   ; $25DEB3
   CPX.b #$20                            ; $25DEB4
-  BNE CODE_25DE62                       ; $25DEB6
+  BNE SMB3_LvlGen_TS09F_03_Row          ; $25DEB6
   LDA.w $0700                           ; $25DEB8
   SEC                                   ; $25DEBB
   SBC.b #$04                            ; $25DEBC
@@ -3340,7 +3340,7 @@ CODE_25DEE1:
   BCC CODE_25DEF8                       ; $25DEF5
   RTL                                   ; $25DEF7
 CODE_25DEF8:
-  JMP CODE_25DE62                       ; $25DEF8
+  JMP SMB3_LvlGen_TS09F_03_Row          ; $25DEF8
 DATA_25DEFB:
 ; data, 3 bytes (extent guessed); from read at $25DF0B
   incbin "!baserom":$12DEFB..$12DEFE    ; $25DEFB-$25DEFD (3 bytes)
@@ -3524,8 +3524,8 @@ SMB3_LvlGenReadParam_TS09:
   LDA.b [$2B],y                         ; $25E01C
   STA.b $02                             ; $25E01E
 
-CODE_25E020:
-  LDA.b $2B                             ; $25E020
+SMB3_LvlGenReadParam_TS09_Advance:
+  LDA.b $2B                             ; $25E020  $2B += 1, $00/$01 = $2E/$2F
   CLC                                   ; $25E022
   ADC.b #$01                            ; $25E023
   STA.b $2B                             ; $25E025
@@ -3542,7 +3542,7 @@ SMB3_LvlGenReadParam04_TS09:
   LDY.b #$00                            ; $25E036  same into $04
   LDA.b [$2B],y                         ; $25E038
   STA.b $04                             ; $25E03A
-  JMP CODE_25E020                       ; $25E03C
+  JMP SMB3_LvlGenReadParam_TS09_Advance ; $25E03C
 
 SMB3_LvlGenNextRow_TS09:
   LDA.b $00                             ; $25E03F

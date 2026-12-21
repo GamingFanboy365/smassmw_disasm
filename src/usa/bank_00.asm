@@ -1628,9 +1628,9 @@ CODE_008D2E:
   STA.b $8B                             ; $008D36
   PLA                                   ; $008D38
   STA.b $8A                             ; $008D39
-  JMP CODE_008D3E                       ; $008D3B
+  JMP Shell_CheckSRAM_Exit              ; $008D3B
 
-CODE_008D3E:
+Shell_CheckSRAM_Exit:
   SEP.b #$30                            ; $008D3E
   RTS                                   ; $008D40
 
@@ -1694,7 +1694,7 @@ Save_SMB1:
   PLB                                   ; $008EC5
   LDA.l $701FF8                         ; $008EC6
   BEQ CODE_008ECF                       ; $008ECA
-  JMP CODE_008FCA                       ; $008ECC
+  JMP Save_SMB1_AfterSecondQuest        ; $008ECC
 CODE_008ECF:
   REP.b #$30                            ; $008ECF
   STZ.b $00                             ; $008ED1
@@ -1708,11 +1708,11 @@ CODE_008ECF:
   BEQ CODE_008EEE                       ; $008EE5
   CMP.b #$01                            ; $008EE7
   BEQ CODE_008EF6                       ; $008EE9
-  JMP CODE_008F35                       ; $008EEB
+  JMP Save_SMB1_StoreOtherPlayerWorld   ; $008EEB
 CODE_008EEE:
   LDA.w $075F                           ; $008EEE
   CMP.w $0766                           ; $008EF1
-  BCC CODE_008F35                       ; $008EF4
+  BCC Save_SMB1_StoreOtherPlayerWorld   ; $008EF4
 CODE_008EF6:
   LDA.w $07FC                           ; $008EF6
   STA.b $02                             ; $008EF9
@@ -1742,8 +1742,8 @@ CODE_008F26:
 CODE_008F33:
   BRA CODE_008F74                       ; $008F33
 
-CODE_008F35:
-  LDA.w $0781                           ; $008F35
+Save_SMB1_StoreOtherPlayerWorld:
+  LDA.w $0781                           ; $008F35  2 players, other player further: saves $0781/$0766/$0763/$0767 (the swapped-out player's values)
   STA.b $02                             ; $008F38
   CMP.l $700015,x                       ; $008F3A
   BEQ CODE_008F46                       ; $008F3E
@@ -1811,8 +1811,8 @@ CODE_008FA1:
   PLX                                   ; $008FC8
   RTL                                   ; $008FC9
 
-CODE_008FCA:
-  REP.b #$30                            ; $008FCA
+Save_SMB1_AfterSecondQuest:
+  REP.b #$30                            ; $008FCA  $70:1FF8 set (SMB1_StartSecondQuest): saves world $70:1FF9 and flag, then clears both
   STZ.b $00                             ; $008FCC
   LDA.l $700004                         ; $008FCE
   TAX                                   ; $008FD2
@@ -2023,14 +2023,14 @@ CODE_009139:
   CMP.b $02                             ; $009151
   BEQ CODE_00915A                       ; $009153
   BCC CODE_009172                       ; $009155
-  JMP CODE_009162                       ; $009157
+  JMP Save_SMB2_KeepSavedLevel          ; $009157
 CODE_00915A:
   LDA.l $700011,x                       ; $00915A
   CMP.b $03                             ; $00915E
   BCC CODE_009172                       ; $009160
 
-CODE_009162:
-  LDA.l $700010,x                       ; $009162
+Save_SMB2_KeepSavedLevel:
+  LDA.l $700010,x                       ; $009162  saved world/level is further than the current one: rewrites the saved bytes
   JSR SRAM_StoreByteAndSum              ; $009166
   LDA.l $700010,x                       ; $009169
   JSR SRAM_StoreByteAndSum              ; $00916D
@@ -2094,7 +2094,7 @@ CODE_00920B:
   CMP.w $0727                           ; $00920B
   BEQ CODE_009215                       ; $00920E
   BCC CODE_009215                       ; $009210
-  JMP CODE_009249                       ; $009212
+  JMP Save_SMB3_StoreCommonData         ; $009212
 CODE_009215:
   LDA.w $0727                           ; $009215
   STA.l $700010,x                       ; $009218
@@ -2121,8 +2121,8 @@ CODE_009233:
   LDA.w $072B                           ; $009242
   STA.l $700113,x                       ; $009245
 
-CODE_009249:
-  PHX                                   ; $009249
+Save_SMB3_StoreCommonData:
+  PHX                                   ; $009249  $1D80 block (70 bytes), $0736/$0737, $7E:3971, checksum over $104 bytes, $7F:FF03 = 0
   LDY.w #$0000                          ; $00924A
 CODE_00924D:
   LDA.w $1D80,y                         ; $00924D
@@ -3419,7 +3419,7 @@ CODE_00A26A:
   LDA.w $0216                           ; $00A26A
   ORA.w $0217                           ; $00A26D
   BEQ Shell_GameSelectHandleButtons     ; $00A270
-  JMP CODE_00A576                       ; $00A272
+  JMP Shell_GameSelect_Return           ; $00A272
 
 Shell_GameSelectHandleButtons:
   STZ.b $00                             ; $00A275
@@ -3437,7 +3437,7 @@ CODE_00A288:
   BNE CODE_00A295                       ; $00A290
   JSR Shell_QueueTileAnimFrame_7EDC     ; $00A292
 CODE_00A295:
-  JMP CODE_00A576                       ; $00A295
+  JMP Shell_GameSelect_Return           ; $00A295
 CODE_00A298:
   LDA.w $0220                           ; $00A298
   BEQ CODE_00A2B2                       ; $00A29B
@@ -3471,11 +3471,11 @@ CODE_00A2CC:
   ASL                                   ; $00A2CF
   TAX                                   ; $00A2D0
   JSR (ShellFileWindowHandlers,x)       ; $00A2D1
-  JMP CODE_00A576                       ; $00A2D4
+  JMP Shell_GameSelect_Return           ; $00A2D4
 CODE_00A2D7:
   LDA.w $0220                           ; $00A2D7
   BNE CODE_00A2DF                       ; $00A2DA
-  JMP CODE_00A576                       ; $00A2DC
+  JMP Shell_GameSelect_Return           ; $00A2DC
 CODE_00A2DF:
   LDA.b $0C                             ; $00A2DF
   STA.b $00                             ; $00A2E1
@@ -3486,7 +3486,7 @@ CODE_00A2DF:
   DEC.w $0210                           ; $00A2ED
   BNE CODE_00A2F8                       ; $00A2F0
   JSR Shell_QueueTileAnimFrame_7EFB     ; $00A2F2
-  JMP CODE_00A576                       ; $00A2F5
+  JMP Shell_GameSelect_Return           ; $00A2F5
 CODE_00A2F8:
   LDA.b $F4                             ; $00A2F8
   ORA.b $F5                             ; $00A2FA
@@ -3497,7 +3497,7 @@ CODE_00A2F8:
   BNE CODE_00A30D                       ; $00A304
   LDA.b #$2A                            ; $00A306
   STA.b $63                             ; $00A308
-  JMP CODE_00A576                       ; $00A30A
+  JMP Shell_GameSelect_Return           ; $00A30A
 ; Select toggles $70:0006, the button layout read by SMB1/SMB2/SMB3 (not offered for SMW).
 CODE_00A30D:
   LDA.l $700006                         ; $00A30D
@@ -3506,7 +3506,7 @@ CODE_00A30D:
   LDA.b #$01                            ; $00A317
   STA.b $63                             ; $00A319
   JSR Shell_QueueButtonConfigTiles      ; $00A31B
-  JMP CODE_00A576                       ; $00A31E
+  JMP Shell_GameSelect_Return           ; $00A31E
 CODE_00A321:
   LDA.b $F4                             ; $00A321
   ORA.b $F5                             ; $00A323
@@ -3528,7 +3528,7 @@ CODE_00A321:
   JSR Shell_QueueFileCursor             ; $00A341
   LDA.b #$23                            ; $00A344
   STA.b $63                             ; $00A346
-  JMP CODE_00A576                       ; $00A348
+  JMP Shell_GameSelect_Return           ; $00A348
 CODE_00A34B:
   LDA.b $D1                             ; $00A34B
 CODE_00A34D:
@@ -3564,7 +3564,7 @@ CODE_00A37F:
   LDA.b #$2A                            ; $00A37F
   STA.b $63                             ; $00A381
 CODE_00A383:
-  JMP CODE_00A576                       ; $00A383
+  JMP Shell_GameSelect_Return           ; $00A383
 CODE_00A386:
   TXA                                   ; $00A386
   AND.b #$03                            ; $00A387
@@ -3757,7 +3757,7 @@ CODE_00A4CA:
   BNE CODE_00A4D6                       ; $00A4D2
   DEC.b $B0,x                           ; $00A4D4
 CODE_00A4D6:
-  JMP CODE_00A519                       ; $00A4D6
+  JMP Shell_FileSelectWorldLevel_SMBLL_Draw; $00A4D6
 CODE_00A4D9:
   INC.b $C0,x                           ; $00A4D9
   LDA.b $B0,x                           ; $00A4DB
@@ -3790,14 +3790,14 @@ CODE_00A509:
 CODE_00A50B:
   STA.b $C0,x                           ; $00A50B
   LDA.b $A0,x                           ; $00A50D
-  BEQ CODE_00A519                       ; $00A50F
+  BEQ Shell_FileSelectWorldLevel_SMBLL_Draw; $00A50F
   LDA.b $B0,x                           ; $00A511
   CMP.b #$09                            ; $00A513
-  BNE CODE_00A519                       ; $00A515
+  BNE Shell_FileSelectWorldLevel_SMBLL_Draw; $00A515
   INC.b $B0,x                           ; $00A517
 
-CODE_00A519:
-  JSR Shell_QueueFileWorldDigit         ; $00A519
+Shell_FileSelectWorldLevel_SMBLL_Draw:
+  JSR Shell_QueueFileWorldDigit         ; $00A519  Shell_QueueFileWorldDigit + Shell_QueueFileLevelDigit_SMBLL
   JSR Shell_QueueFileLevelDigit_SMBLL   ; $00A51C
 
 Shell_GameSelectCheckAOrStart:
@@ -3810,7 +3810,7 @@ Shell_GameSelectCheckStart:
   LDA.b $F4                             ; $00A527
   ORA.b $F5                             ; $00A529
   AND.b #$10                            ; $00A52B
-  BEQ CODE_00A576                       ; $00A52D
+  BEQ Shell_GameSelect_Return           ; $00A52D
   LDA.b #$29                            ; $00A52F
   STA.b $63                             ; $00A531
   STA.w $0224                           ; $00A533
@@ -3825,7 +3825,7 @@ Shell_GameSelectCheckStart:
   CMP.b #$04                            ; $00A549
   BNE CODE_00A577                       ; $00A54B
   JSR Shell_QueueTileAnimFrame_7EDC     ; $00A54D
-  BRA CODE_00A576                       ; $00A550
+  BRA Shell_GameSelect_Return           ; $00A550
 CODE_00A552:
   LDA.b $D0                             ; $00A552
   CMP.b #$04                            ; $00A554
@@ -3847,8 +3847,8 @@ CODE_00A572:
   STA.b $63                             ; $00A572
   SEP.b #$10                            ; $00A574
 
-CODE_00A576:
-  RTL                                   ; $00A576
+Shell_GameSelect_Return:
+  RTL                                   ; $00A576  shared RTL of the game-select input handlers
 CODE_00A577:
   LDA.b $D1                             ; $00A577
   ASL                                   ; $00A579
@@ -4040,7 +4040,7 @@ CODE_00A6D5:
   AND.w #$0004                          ; $00A702
   BEQ CODE_00A70D                       ; $00A705
   JSR Shell_BuildFileWindowTilemap_SMW  ; $00A707
-  JMP CODE_00A792                       ; $00A70A
+  JMP Shell_BuildFileWindowTilemap_Exit ; $00A70A
 CODE_00A70D:
   LDX.b #$00                            ; $00A70D
   LDA.w #$038B                          ; $00A70F
@@ -4094,7 +4094,7 @@ CODE_00A767:
   BNE CODE_00A767                       ; $00A76F
   LDA.l $700006                         ; $00A771
   AND.w #$00FF                          ; $00A775
-  BEQ CODE_00A792                       ; $00A778
+  BEQ Shell_BuildFileWindowTilemap_Exit ; $00A778
   LDA.w #$0368                          ; $00A77A
   STA.w $0702                           ; $00A77D
   INC                                   ; $00A780
@@ -4106,7 +4106,7 @@ CODE_00A767:
   INC                                   ; $00A78E
   STA.w $072C                           ; $00A78F
 
-CODE_00A792:
+Shell_BuildFileWindowTilemap_Exit:
   SEP.b #$20                            ; $00A792
   RTS                                   ; $00A794
 
@@ -4259,7 +4259,7 @@ Shell_FileWindow_SMB1:
   LDA.b #$01                            ; $00A9A8
   STA.w $0220                           ; $00A9AA
   STZ.w $021A                           ; $00A9AD
-  JMP CODE_00AA33                       ; $00A9B0
+  JMP Shell_FileWindow_SMB1_Exit        ; $00A9B0
 CODE_00A9B3:
   LDA.b #$3F                            ; $00A9B3
   STA.b $63                             ; $00A9B5
@@ -4298,7 +4298,7 @@ CODE_00A9C5:
   STA.w $021B                           ; $00A9FF
 CODE_00AA02:
   JSR Shell_QueueFileWindowRow          ; $00AA02
-  BRA CODE_00AA33                       ; $00AA05
+  BRA Shell_FileWindow_SMB1_Exit        ; $00AA05
 CODE_00AA07:
   LDA.w $021B                           ; $00AA07
   BNE CODE_00AA30                       ; $00AA0A
@@ -4306,7 +4306,7 @@ CODE_00AA07:
   BNE CODE_00AA18                       ; $00AA0E
   STZ.w $021A                           ; $00AA10
   STZ.w $0220                           ; $00AA13
-  BRA CODE_00AA33                       ; $00AA16
+  BRA Shell_FileWindow_SMB1_Exit        ; $00AA16
 CODE_00AA18:
   LDA.b #$3F                            ; $00AA18
   STA.b $63                             ; $00AA1A
@@ -4321,12 +4321,12 @@ CODE_00AA18:
 CODE_00AA30:
   JSR Shell_QueueRestoreRow             ; $00AA30
 
-CODE_00AA33:
+Shell_FileWindow_SMB1_Exit:
   RTS                                   ; $00AA33
 Shell_FileWindow_SMBLL:
   LDA.w $0220                           ; $00AA34
   BEQ CODE_00AA3C                       ; $00AA37
-  JMP CODE_00AAC0                       ; $00AA39
+  JMP Shell_FileWindow_SMBLL_Close      ; $00AA39
 CODE_00AA3C:
   LDA.w $021B                           ; $00AA3C
   BNE CODE_00AAA3                       ; $00AA3F
@@ -4335,7 +4335,7 @@ CODE_00AA3C:
   LDA.b #$01                            ; $00AA45
   STA.w $0220                           ; $00AA47
   STZ.w $021A                           ; $00AA4A
-  JMP CODE_00AB04                       ; $00AA4D
+  JMP Shell_FileWindow_SMBLL_Exit       ; $00AA4D
 CODE_00AA50:
   LDA.b #$3F                            ; $00AA50
   STA.b $63                             ; $00AA52
@@ -4389,16 +4389,16 @@ CODE_00AAA3:
   STA.b $06                             ; $00AAB7
   SEP.b #$20                            ; $00AAB9
   JSR Shell_QueueFileWindowRowSized     ; $00AABB
-  BRA CODE_00AB04                       ; $00AABE
+  BRA Shell_FileWindow_SMBLL_Exit       ; $00AABE
 
-CODE_00AAC0:
-  LDA.w $021B                           ; $00AAC0
+Shell_FileWindow_SMBLL_Close:
+  LDA.w $021B                           ; $00AAC0  $0220 set: restore rows from $7F:1000 (Shell_QueueRestoreRowSized)
   BNE CODE_00AAE9                       ; $00AAC3
   LDA.b $00                             ; $00AAC5
   BNE CODE_00AAD1                       ; $00AAC7
   STZ.w $021A                           ; $00AAC9
   STZ.w $0220                           ; $00AACC
-  BRA CODE_00AB04                       ; $00AACF
+  BRA Shell_FileWindow_SMBLL_Exit       ; $00AACF
 CODE_00AAD1:
   LDA.b #$3F                            ; $00AAD1
   STA.b $63                             ; $00AAD3
@@ -4423,12 +4423,12 @@ CODE_00AAE9:
   SEP.b #$20                            ; $00AAFF
   JSR Shell_QueueRestoreRowSized        ; $00AB01
 
-CODE_00AB04:
+Shell_FileWindow_SMBLL_Exit:
   RTS                                   ; $00AB04
 Shell_FileWindow_SMB2:
   LDA.w $0220                           ; $00AB05
   BEQ CODE_00AB0D                       ; $00AB08
-  JMP CODE_00AB8F                       ; $00AB0A
+  JMP Shell_FileWindow_SMB2_Close       ; $00AB0A
 CODE_00AB0D:
   LDA.w $021B                           ; $00AB0D
   BNE CODE_00AB72                       ; $00AB10
@@ -4437,7 +4437,7 @@ CODE_00AB0D:
   LDA.b #$01                            ; $00AB16
   STA.w $0220                           ; $00AB18
   STZ.w $021A                           ; $00AB1B
-  JMP CODE_00ABD3                       ; $00AB1E
+  JMP Shell_FileWindow_SMB2_Exit        ; $00AB1E
 CODE_00AB21:
   LDA.b #$3F                            ; $00AB21
   STA.b $63                             ; $00AB23
@@ -4487,16 +4487,16 @@ CODE_00AB72:
   STA.b $06                             ; $00AB86
   SEP.b #$20                            ; $00AB88
   JSR Shell_QueueFileWindowRowSized     ; $00AB8A
-  BRA CODE_00ABD3                       ; $00AB8D
+  BRA Shell_FileWindow_SMB2_Exit        ; $00AB8D
 
-CODE_00AB8F:
+Shell_FileWindow_SMB2_Close:
   LDA.w $021B                           ; $00AB8F
   BNE CODE_00ABB8                       ; $00AB92
   LDA.b $00                             ; $00AB94
   BNE CODE_00ABA0                       ; $00AB96
   STZ.w $021A                           ; $00AB98
   STZ.w $0220                           ; $00AB9B
-  BRA CODE_00ABD3                       ; $00AB9E
+  BRA Shell_FileWindow_SMB2_Exit        ; $00AB9E
 CODE_00ABA0:
   LDA.b #$3F                            ; $00ABA0
   STA.b $63                             ; $00ABA2
@@ -4521,12 +4521,12 @@ CODE_00ABB8:
   SEP.b #$20                            ; $00ABCE
   JSR Shell_QueueRestoreRowSized        ; $00ABD0
 
-CODE_00ABD3:
+Shell_FileWindow_SMB2_Exit:
   RTS                                   ; $00ABD3
 Shell_FileWindow_SMB3:
   LDA.w $0220                           ; $00ABD4
   BEQ CODE_00ABDC                       ; $00ABD7
-  JMP CODE_00AC53                       ; $00ABD9
+  JMP Shell_FileWindow_SMB3_Close       ; $00ABD9
 CODE_00ABDC:
   LDA.w $021B                           ; $00ABDC
   BNE CODE_00AC4E                       ; $00ABDF
@@ -4535,7 +4535,7 @@ CODE_00ABDC:
   LDA.b #$01                            ; $00ABE5
   STA.w $0220                           ; $00ABE7
   STZ.w $021A                           ; $00ABEA
-  JMP CODE_00AC7F                       ; $00ABED
+  JMP Shell_FileWindow_SMB3_Exit        ; $00ABED
 CODE_00ABF0:
   LDA.b #$3F                            ; $00ABF0
   STA.b $63                             ; $00ABF2
@@ -4581,16 +4581,16 @@ CODE_00AC02:
   STA.w $021B                           ; $00AC4B
 CODE_00AC4E:
   JSR Shell_QueueFileWindowRow          ; $00AC4E
-  BRA CODE_00AC7F                       ; $00AC51
+  BRA Shell_FileWindow_SMB3_Exit        ; $00AC51
 
-CODE_00AC53:
+Shell_FileWindow_SMB3_Close:
   LDA.w $021B                           ; $00AC53
   BNE CODE_00AC7C                       ; $00AC56
   LDA.b $00                             ; $00AC58
   BNE CODE_00AC64                       ; $00AC5A
   STZ.w $021A                           ; $00AC5C
   STZ.w $0220                           ; $00AC5F
-  BRA CODE_00AC7F                       ; $00AC62
+  BRA Shell_FileWindow_SMB3_Exit        ; $00AC62
 CODE_00AC64:
   LDA.b #$3F                            ; $00AC64
   STA.b $63                             ; $00AC66
@@ -4605,7 +4605,7 @@ CODE_00AC64:
 CODE_00AC7C:
   JSR Shell_QueueRestoreRow             ; $00AC7C
 
-CODE_00AC7F:
+Shell_FileWindow_SMB3_Exit:
   RTS                                   ; $00AC7F
 Shell_FileWindow_SMW:
   LDA.w $0220                           ; $00AC80
@@ -4617,7 +4617,7 @@ Shell_FileWindow_SMW:
   LDA.b #$01                            ; $00AC8E
   STA.w $0220                           ; $00AC90
   STZ.w $021A                           ; $00AC93
-  JMP CODE_00AD3E                       ; $00AC96
+  JMP Shell_FileWindow_SMW_Exit         ; $00AC96
 CODE_00AC99:
   LDA.b #$3F                            ; $00AC99
   STA.b $63                             ; $00AC9B
@@ -4662,7 +4662,7 @@ CODE_00ACDD:
   STA.b $06                             ; $00ACF1
   SEP.b #$20                            ; $00ACF3
   JSR Shell_QueueFileWindowRowSized     ; $00ACF5
-  BRA CODE_00AD3E                       ; $00ACF8
+  BRA Shell_FileWindow_SMW_Exit         ; $00ACF8
 CODE_00ACFA:
   LDA.w $021B                           ; $00ACFA
   BNE CODE_00AD23                       ; $00ACFD
@@ -4670,7 +4670,7 @@ CODE_00ACFA:
   BNE CODE_00AD0B                       ; $00AD01
   STZ.w $021A                           ; $00AD03
   STZ.w $0220                           ; $00AD06
-  BRA CODE_00AD3E                       ; $00AD09
+  BRA Shell_FileWindow_SMW_Exit         ; $00AD09
 CODE_00AD0B:
   LDA.b #$3F                            ; $00AD0B
   STA.b $63                             ; $00AD0D
@@ -4695,7 +4695,7 @@ CODE_00AD23:
   SEP.b #$20                            ; $00AD39
   JSR Shell_QueueRestoreRowSized        ; $00AD3B
 
-CODE_00AD3E:
+Shell_FileWindow_SMW_Exit:
   RTS                                   ; $00AD3E
 
 Shell_BuildSMWFileCounts:
@@ -5593,7 +5593,7 @@ ShellState_EraseConfirm:
   LDA.b #$23                            ; $00B58B
   STA.b $63                             ; $00B58D
 CODE_00B58F:
-  JMP CODE_00B678                       ; $00B58F
+  JMP ShellState_EraseConfirm_Exit      ; $00B58F
 CODE_00B592:
   LDA.b $00                             ; $00B592
   AND.b #$90                            ; $00B594
@@ -5601,7 +5601,7 @@ CODE_00B592:
 CODE_00B598:
   LDA.b #$22                            ; $00B598
   STA.b $63                             ; $00B59A
-  JMP CODE_00B678                       ; $00B59C
+  JMP ShellState_EraseConfirm_Exit      ; $00B59C
 CODE_00B59F:
   LDA.b #$05                            ; $00B59F
   STA.b $63                             ; $00B5A1
@@ -5706,7 +5706,7 @@ CODE_00B66A:
   STA.l $7F8000                         ; $00B672
   SEP.b #$20                            ; $00B676
 
-CODE_00B678:
+ShellState_EraseConfirm_Exit:
   RTL                                   ; $00B678
 
 Shell_AppendErasedFileStripe:
@@ -6176,7 +6176,7 @@ CODE_00BA95:
 Shell_StepTitlePaletteWipe:
   LDA.b $22                             ; $00BED2  every 4 frames writes more colours to $7F:9300
   BEQ CODE_00BED9                       ; $00BED4
-  JMP CODE_00BF6B                       ; $00BED6
+  JMP Shell_StepTitlePaletteWipe_Wait   ; $00BED6
 CODE_00BED9:
   LDA.b $23                             ; $00BED9
   CMP.b #$1C                            ; $00BEDB
@@ -6250,7 +6250,7 @@ CODE_00BF4B:
   INC.w $0AC0                           ; $00BF4F
   SEP.b #$20                            ; $00BF52
   PLB                                   ; $00BF54
-  BRA CODE_00BF6B                       ; $00BF55
+  BRA Shell_StepTitlePaletteWipe_Wait   ; $00BF55
 CODE_00BF57:
   REP.b #$20                            ; $00BF57
   LDA.b $E3                             ; $00BF59
@@ -6263,8 +6263,8 @@ CODE_00BF67:
   SEP.b #$20                            ; $00BF67
   BRA CODE_00BF6D                       ; $00BF69
 
-CODE_00BF6B:
-  DEC.b $22                             ; $00BF6B
+Shell_StepTitlePaletteWipe_Wait:
+  DEC.b $22                             ; $00BF6B  DEC delay $22
 CODE_00BF6D:
   RTS                                   ; $00BF6D
 DATA_00BF6E:
@@ -6489,15 +6489,15 @@ CODE_00C47D:
   STA.b $01                             ; $00C48C
   JMP ($0000)                           ; $00C48E
 DATA_00C491:
-  dw SMBLL_VictoryStep_00               ; $00C491
-  dw SMBLL_VictoryStep_00               ; $00C493
-  dw SMBLL_VictoryStep_00               ; $00C495
+  dw SMBLL_PrincessStep_Wait            ; $00C491
+  dw SMBLL_PrincessStep_Wait            ; $00C493
+  dw SMBLL_PrincessStep_Wait            ; $00C495
   dw SMBLL_PrincessStep_MoveLeft        ; $00C497
   dw SMBLL_PrincessStep_Fall            ; $00C499
-  dw SMBLL_VictoryStep_00               ; $00C49B
-  dw SMBLL_VictoryStep_00               ; $00C49D
-SMBLL_VictoryStep_00:
-  RTL                                   ; $00C49F
+  dw SMBLL_PrincessStep_Wait            ; $00C49B
+  dw SMBLL_PrincessStep_Wait            ; $00C49D
+SMBLL_PrincessStep_Wait:
+  RTL                                   ; $00C49F  RTL: steps 0-2, 5, 6 of the $DC91 table
 SMBLL_PrincessStep_Fall:
   LDA.b #$20                            ; $00C4A0  JSL $03:C18F on enemy slot 0, then moves it left
   STA.b $00                             ; $00C4A2
@@ -6645,8 +6645,8 @@ SMBLL_InitEndingGFXQueue:
   BEQ CODE_00C664                       ; $00C658
   LDA.w $075F                           ; $00C65A
   CMP.b #$08                            ; $00C65D
-  BCC CODE_00C67F                       ; $00C65F
-  JMP CODE_00C67F                       ; $00C661
+  BCC SMBLL_InitEndingVars_Common       ; $00C65F
+  JMP SMBLL_InitEndingVars_Common       ; $00C661
 CODE_00C664:
   LDA.w $075F                           ; $00C664
   PHA                                   ; $00C667
@@ -6662,8 +6662,8 @@ CODE_00C677:
   PLA                                   ; $00C67B
   STA.w $075F                           ; $00C67C
 
-CODE_00C67F:
-  LDA.b #$01                            ; $00C67F
+SMBLL_InitEndingVars_Common:
+  LDA.b #$01                            ; $00C67F  $0F82 = 1, clears $0F83/$0717 (Lost Levels path jumps here directly)
   STA.w $0F82                           ; $00C681
   STZ.w $0F83                           ; $00C684
   STZ.w $0717                           ; $00C687
@@ -7425,7 +7425,7 @@ CODE_00D697:
   LDA.b #$18                            ; $00D6B0
   STA.w $0B9F                           ; $00D6B2
   STZ.w $0BA4                           ; $00D6B5
-  JSR CODE_00E529                       ; $00D6B8
+  JSR SMBLL_RetainerScene_ArmEndTimer   ; $00D6B8
 CODE_00D6BB:
   LDA.w $0B9F                           ; $00D6BB
   BNE CODE_00D6C7                       ; $00D6BE
@@ -7514,7 +7514,7 @@ CODE_00D74F:
   LDA.w $0B9E                           ; $00D773
   CMP.b #$02                            ; $00D776
   BNE CODE_00D77F                       ; $00D778
-  JSR CODE_00E529                       ; $00D77A
+  JSR SMBLL_RetainerScene_ArmEndTimer   ; $00D77A
   LDA.b #$03                            ; $00D77D
 CODE_00D77F:
   JSR SMBLL_DrawNPCSprite3              ; $00D77F
@@ -7527,7 +7527,7 @@ SMBLL_RetainerScene3:
 CODE_00D790:
   CMP.b #$03                            ; $00D790
   BEQ CODE_00D797                       ; $00D792
-  JMP CODE_00D817                       ; $00D794
+  JMP SMBLL_RetainerScene3_DrawMain     ; $00D794
 CODE_00D797:
   LDA.w $0BA0                           ; $00D797
   CMP.b #$28                            ; $00D79A
@@ -7563,7 +7563,7 @@ CODE_00D7CC:
   STZ.w $0B9E                           ; $00D7DE
   LDA.b #$01                            ; $00D7E1
   STA.w $0B9F                           ; $00D7E3
-  JSR CODE_00E529                       ; $00D7E6
+  JSR SMBLL_RetainerScene_ArmEndTimer   ; $00D7E6
 CODE_00D7E9:
   LDA.w $0B9F                           ; $00D7E9
   BNE CODE_00D7F7                       ; $00D7EC
@@ -7572,7 +7572,7 @@ CODE_00D7E9:
   BNE CODE_00D7F7                       ; $00D7F2
   INC.w $021D                           ; $00D7F4
 CODE_00D7F7:
-  JSR CODE_00D831                       ; $00D7F7
+  JSR SMBLL_RetainerScene3_DrawTrio     ; $00D7F7
   JMP SMBLL_CastleSceneFinish           ; $00D7FA
 CODE_00D7FD:
   LDY.b #$A0                            ; $00D7FD
@@ -7580,18 +7580,18 @@ CODE_00D7FD:
   BCC CODE_00D811                       ; $00D801
   CMP.b #$30                            ; $00D803
   BCC CODE_00D80C                       ; $00D805
-  JSR CODE_00D891                       ; $00D807
+  JSR SMBLL_RetainerScene3_DrawSpread13 ; $00D807
   BRA CODE_00D814                       ; $00D80A
 CODE_00D80C:
-  JSR CODE_00D8ED                       ; $00D80C
+  JSR SMBLL_RetainerScene3_DrawSpread9  ; $00D80C
   BRA CODE_00D814                       ; $00D80F
 CODE_00D811:
-  JSR CODE_00D924                       ; $00D811
+  JSR SMBLL_RetainerScene3_DrawSpread5  ; $00D811
 CODE_00D814:
   INC.w $0BA0                           ; $00D814
 
-CODE_00D817:
-  LDA.w $03AE                           ; $00D817
+SMBLL_RetainerScene3_DrawMain:
+  LDA.w $03AE                           ; $00D817  DrawSceneSprite3 at $03AE/$0238 then exit
   STA.b $00                             ; $00D81A
   LDA.w $0238                           ; $00D81C
   STA.b $01                             ; $00D81F
@@ -7602,8 +7602,8 @@ CODE_00D817:
   JSR SMBLL_DrawNPCSprite3              ; $00D82B
   JMP SMBLL_CastleSceneFinish           ; $00D82E
 
-CODE_00D831:
-  LDA.w $03AE                           ; $00D831
+SMBLL_RetainerScene3_DrawTrio:
+  LDA.w $03AE                           ; $00D831  main figure plus two side copies offset by +-$021D
   STA.b $00                             ; $00D834
   LDA.w $0238                           ; $00D836
   STA.b $01                             ; $00D839
@@ -7654,8 +7654,8 @@ CODE_00D885:
 CODE_00D890:
   RTS                                   ; $00D890
 
-CODE_00D891:
-  LDA.w $0238                           ; $00D891
+SMBLL_RetainerScene3_DrawSpread13:
+  LDA.w $0238                           ; $00D891  4 sprites (tiles $CE/$E0) at X +-13
   INC                                   ; $00D894
   STA.w $0905,y                         ; $00D895
   STA.w $090D,y                         ; $00D898
@@ -7694,8 +7694,8 @@ CODE_00D891:
   STA.w $0D0C,y                         ; $00D8E9
   RTS                                   ; $00D8EC
 
-CODE_00D8ED:
-  LDA.w $03AE                           ; $00D8ED
+SMBLL_RetainerScene3_DrawSpread9:
+  LDA.w $03AE                           ; $00D8ED  2 sprites (tile $E0) at X +-9
   SEC                                   ; $00D8F0
   SBC.b #$09                            ; $00D8F1
   STA.w $0900,y                         ; $00D8F3
@@ -7719,8 +7719,8 @@ CODE_00D8ED:
   STA.w $0D04,y                         ; $00D920
   RTS                                   ; $00D923
 
-CODE_00D924:
-  LDA.w $03AE                           ; $00D924
+SMBLL_RetainerScene3_DrawSpread5:
+  LDA.w $03AE                           ; $00D924  2 sprites (tile $E0) at X +-5
   SEC                                   ; $00D927
   SBC.b #$05                            ; $00D928
   STA.w $0900,y                         ; $00D92A
@@ -7768,10 +7768,10 @@ CODE_00D987:
   LDA.w $0B9C                           ; $00D98F
   CMP.b #$02                            ; $00D992
   BEQ CODE_00D99C                       ; $00D994
-  JSR CODE_00DAAB                       ; $00D996
+  JSR SMBLL_RetainerScene4_DrawGroup    ; $00D996
   JMP SMBLL_CastleSceneFinish           ; $00D999
 CODE_00D99C:
-  JSR CODE_00D9D7                       ; $00D99C
+  JSR SMBLL_RetainerScene4_FallAndDraw  ; $00D99C
   JMP SMBLL_CastleSceneFinish           ; $00D99F
 CODE_00D9A2:
   LDA.w $0BA1                           ; $00D9A2
@@ -7780,7 +7780,7 @@ CODE_00D9A2:
   LDA.b #$00                            ; $00D9AA
   BRA CODE_00D9B3                       ; $00D9AC
 CODE_00D9AE:
-  JSR CODE_00E529                       ; $00D9AE
+  JSR SMBLL_RetainerScene_ArmEndTimer   ; $00D9AE
   LDA.b #$02                            ; $00D9B1
 CODE_00D9B3:
   STA.w $0B9E                           ; $00D9B3
@@ -7802,8 +7802,8 @@ CODE_00D9BA:
   BPL CODE_00D9BA                       ; $00D9D2
   JMP SMBLL_CastleSceneFinish           ; $00D9D4
 
-CODE_00D9D7:
-  JSR SMBLL_PlaySFX1601Once             ; $00D9D7
+SMBLL_RetainerScene4_FallAndDraw:
+  JSR SMBLL_PlaySFX1601Once             ; $00D9D7  gravity on slot 1 until Y $B8, sound once, draws the figures
   LDA.b #$20                            ; $00D9DA
   STA.b $00                             ; $00D9DC
   LDA.b #$04                            ; $00D9DE
@@ -7912,8 +7912,8 @@ CODE_00DA9A:
   JSR SMBLL_DrawNPCSprite3              ; $00DAA7
   RTS                                   ; $00DAAA
 
-CODE_00DAAB:
-  LDY.b #$B0                            ; $00DAAB
+SMBLL_RetainerScene4_DrawGroup:
+  LDY.b #$B0                            ; $00DAAB  9 sprites at OAM $09B0 from $F38F, then SMB1_RetainerScene4Step by $0B9F threshold
   LDX.b #$00                            ; $00DAAD
 CODE_00DAAF:
   LDA.w $03AE                           ; $00DAAF
@@ -7960,7 +7960,7 @@ CODE_00DAF8:
   STA.b $01                             ; $00DB03
   LDA.b #$01                            ; $00DB05
   JMP ($0000)                           ; $00DB07
-CODE_00DB0A:
+SMBLL_RetainerScene4Step_00:
   STA.w $0DB0                           ; $00DB0A
   STA.w $0DB4                           ; $00DB0D
   STA.w $0DB8                           ; $00DB10
@@ -7968,7 +7968,7 @@ CODE_00DB0A:
   STA.w $0DCC                           ; $00DB16
   STA.w $0DD0                           ; $00DB19
   RTS                                   ; $00DB1C
-CODE_00DB1D:
+SMBLL_RetainerScene4Step_01:
   STA.w $0DB0                           ; $00DB1D
   STA.w $0DB4                           ; $00DB20
   STA.w $0DB8                           ; $00DB23
@@ -7977,14 +7977,14 @@ CODE_00DB1D:
   LDA.b #$09                            ; $00DB2C
   STA.w $1600                           ; $00DB2E
   RTS                                   ; $00DB31
-CODE_00DB32:
+SMBLL_RetainerScene4Step_02:
   STA.w $0DB0                           ; $00DB32
   STA.w $0DB4                           ; $00DB35
   STA.w $0DC8                           ; $00DB38
   STA.w $0DCC                           ; $00DB3B
   STA.w $0DD0                           ; $00DB3E
   RTS                                   ; $00DB41
-CODE_00DB42:
+SMBLL_RetainerScene4Step_03:
   STA.w $0DB0                           ; $00DB42
   STA.w $0DB4                           ; $00DB45
   STA.w $0DC8                           ; $00DB48
@@ -7992,32 +7992,32 @@ CODE_00DB42:
   LDA.b #$09                            ; $00DB4E
   STA.w $1600                           ; $00DB50
   RTS                                   ; $00DB53
-CODE_00DB54:
+SMBLL_RetainerScene4Step_04:
   STA.w $0DB0                           ; $00DB54
   STA.w $0DC8                           ; $00DB57
   STA.w $0DCC                           ; $00DB5A
   STA.w $0DD0                           ; $00DB5D
   RTS                                   ; $00DB60
-CODE_00DB61:
+SMBLL_RetainerScene4Step_05:
   STA.w $0DB0                           ; $00DB61
   STA.w $0DC8                           ; $00DB64
   STA.w $0DCC                           ; $00DB67
   LDA.b #$09                            ; $00DB6A
   STA.w $1600                           ; $00DB6C
   RTS                                   ; $00DB6F
-CODE_00DB70:
+SMBLL_RetainerScene4Step_06:
   STA.w $0DC8                           ; $00DB70
   STA.w $0DCC                           ; $00DB73
   STA.w $0DD0                           ; $00DB76
   RTS                                   ; $00DB79
 DATA_00DB7A:
-  dw CODE_00DB0A                        ; $00DB7A
-  dw CODE_00DB1D                        ; $00DB7C
-  dw CODE_00DB32                        ; $00DB7E
-  dw CODE_00DB42                        ; $00DB80
-  dw CODE_00DB54                        ; $00DB82
-  dw CODE_00DB61                        ; $00DB84
-  dw CODE_00DB70                        ; $00DB86
+  dw SMBLL_RetainerScene4Step_00        ; $00DB7A
+  dw SMBLL_RetainerScene4Step_01        ; $00DB7C
+  dw SMBLL_RetainerScene4Step_02        ; $00DB7E
+  dw SMBLL_RetainerScene4Step_03        ; $00DB80
+  dw SMBLL_RetainerScene4Step_04        ; $00DB82
+  dw SMBLL_RetainerScene4Step_05        ; $00DB84
+  dw SMBLL_RetainerScene4Step_06        ; $00DB86  copy of SMB1_RetainerScene4Step (/bin/bash4:F37A); the port does not map this table
   incbin "!baserom":$005B88..$005BA1    ; $00DB88-$00DBA0 (25 bytes)
 SMBLL_RetainerScene5:
   JSR SMBLL_StepCastleNPCAnim           ; $00DBA1  also entry 10
@@ -8064,15 +8064,15 @@ CODE_00DBED:
 CODE_00DBFE:
   LDA.b #$45                            ; $00DBFE
   STA.w $0B9F                           ; $00DC00
-  JSR CODE_00DC12                       ; $00DC03
-  JSR CODE_00E529                       ; $00DC06
+  JSR SMBLL_RetainerScene5_DrawGroup    ; $00DC03
+  JSR SMBLL_RetainerScene_ArmEndTimer   ; $00DC06
   JMP SMBLL_CastleSceneFinish           ; $00DC09
 CODE_00DC0C:
-  JSR CODE_00DD86                       ; $00DC0C
+  JSR SMBLL_RetainerScene5_Draw2x2      ; $00DC0C
   JMP SMBLL_CastleSceneFinish           ; $00DC0F
 
-CODE_00DC12:
-  LDA.w $03AE                           ; $00DC12
+SMBLL_RetainerScene5_DrawGroup:
+  LDA.w $03AE                           ; $00DC12  fixed OAM $0900-$094C X/Y from $03AE + $0B9F
   CLC                                   ; $00DC15
   ADC.w $0B9F                           ; $00DC16
   STA.b $00                             ; $00DC19
@@ -8237,8 +8237,8 @@ CODE_00DD58:
   RTS                                   ; $00DD81
   incbin "!baserom":$005D82..$005D86    ; $00DD82-$00DD85 (4 bytes)
 
-CODE_00DD86:
-  LDY.w $0B9D                           ; $00DD86
+SMBLL_RetainerScene5_Draw2x2:
+  LDY.w $0B9D                           ; $00DD86  2x2 16px sprites, frame ($0B9F & $0C) tiles $F5DA / attrs $F5EA
   LDA.w $D65F,y                         ; $00DD89
   TAY                                   ; $00DD8C
   LDA.w $03AE                           ; $00DD8D
@@ -8318,7 +8318,7 @@ CODE_00DE4A:
   LDA.w $D65F,y                         ; $00DE4D
   TAY                                   ; $00DE50
   LDA.w $00A1                           ; $00DE51
-  JSR CODE_00DEF9                       ; $00DE54
+  JSR SMBLL_RetainerScene6_Draw2x2      ; $00DE54
   JMP SMBLL_CastleSceneFinish           ; $00DE57
 CODE_00DE5A:
   LDA.w $0B9C                           ; $00DE5A
@@ -8351,13 +8351,13 @@ CODE_00DE8C:
   LDA.b #$88                            ; $00DE96
   STA.w $0BA0                           ; $00DE98
 CODE_00DE9B:
-  JSR CODE_00DF4C                       ; $00DE9B
-  JSR CODE_00E529                       ; $00DE9E
+  JSR SMBLL_RetainerScene6_DrawGroup    ; $00DE9B
+  JSR SMBLL_RetainerScene_ArmEndTimer   ; $00DE9E
   JMP SMBLL_CastleSceneFinish           ; $00DEA1
   incbin "!baserom":$005EA4..$005EF9    ; $00DEA4-$00DEF8 (85 bytes)
 
-CODE_00DEF9:
-  LDA.w $03AE                           ; $00DEF9
+SMBLL_RetainerScene6_Draw2x2:
+  LDA.w $03AE                           ; $00DEF9  2x2 sprites tiles $DE/$CE at $03AE/$0238
   STA.w $0900,y                         ; $00DEFC
   STA.w $0908,y                         ; $00DEFF
   CLC                                   ; $00DF02
@@ -8390,8 +8390,8 @@ CODE_00DEF9:
   STA.w $0D0C,y                         ; $00DF48
   RTS                                   ; $00DF4B
 
-CODE_00DF4C:
-  LDA.w $0B9F                           ; $00DF4C
+SMBLL_RetainerScene6_DrawGroup:
+  LDA.w $0B9F                           ; $00DF4C  OAM $0900.. X from $03AE + $0BA0, spread by ($0B9F - $28) / 4
   SEC                                   ; $00DF4F
   SBC.b #$28                            ; $00DF50
   BPL CODE_00DF56                       ; $00DF52
@@ -8544,13 +8544,13 @@ SMBLL_RetainerScene7:
   LDA.w $0F7F                           ; $00E099
   CMP.b #$D0                            ; $00E09C
   BCC CODE_00E0AB                       ; $00E09E
-  JSR CODE_00E529                       ; $00E0A0
+  JSR SMBLL_RetainerScene_ArmEndTimer   ; $00E0A0
   LDA.b #$D0                            ; $00E0A3
   STA.w $0F7F                           ; $00E0A5
-  JMP CODE_00E0BA                       ; $00E0A8
+  JMP SMBLL_RetainerScene7_Animate      ; $00E0A8
 CODE_00E0AB:
   CMP.b #$20                            ; $00E0AB
-  BCC CODE_00E0BA                       ; $00E0AD
+  BCC SMBLL_RetainerScene7_Animate      ; $00E0AD
   PHA                                   ; $00E0AF
   AND.b #$0F                            ; $00E0B0
   BNE CODE_00E0B9                       ; $00E0B2
@@ -8559,8 +8559,8 @@ CODE_00E0AB:
 CODE_00E0B9:
   PLA                                   ; $00E0B9
 
-CODE_00E0BA:
-  LSR                                   ; $00E0BA
+SMBLL_RetainerScene7_Animate:
+  LSR                                   ; $00E0BA  frame = $0F7F / 8 (max 3), draw, sound $2B once at frame 2
   LSR                                   ; $00E0BB
   LSR                                   ; $00E0BC
   CMP.b #$03                            ; $00E0BD
@@ -8568,7 +8568,7 @@ CODE_00E0BA:
   LDA.b #$03                            ; $00E0C1
 CODE_00E0C3:
   PHA                                   ; $00E0C3
-  JSR CODE_00E0DC                       ; $00E0C4
+  JSR SMBLL_RetainerScene7_DrawFrame    ; $00E0C4
   PLA                                   ; $00E0C7
   CMP.b #$02                            ; $00E0C8
   BNE CODE_00E0D9                       ; $00E0CA
@@ -8580,8 +8580,8 @@ CODE_00E0C3:
 CODE_00E0D9:
   JMP SMBLL_CastleSceneFinish           ; $00E0D9
 
-CODE_00E0DC:
-  ASL                                   ; $00E0DC
+SMBLL_RetainerScene7_DrawFrame:
+  ASL                                   ; $00E0DC  A = frame: fixed sprites at OAM $0908.. plus 8 bytes from $F9B5 + frame*8
   ASL                                   ; $00E0DD
   ASL                                   ; $00E0DE
   TAX                                   ; $00E0DF
@@ -9068,8 +9068,8 @@ CODE_00E520:
   STA.w $0D08,y                         ; $00E525
   RTS                                   ; $00E528
 
-CODE_00E529:
-  LDA.w $03CE                           ; $00E529
+SMBLL_RetainerScene_ArmEndTimer:
+  LDA.w $03CE                           ; $00E529  $03CE >= $D0 with bit 3: $03CE -= 8, timer $0BA6 = $30 (all 7 scenes)
   CMP.b #$D0                            ; $00E52C
   BCC CODE_00E542                       ; $00E52E
   AND.b #$08                            ; $00E530

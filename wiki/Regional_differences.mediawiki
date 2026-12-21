@@ -77,7 +77,7 @@ Many shell routines sit at slightly different addresses in EUR (for example <cod
 * '''Super Mario Bros. 2 enemy lists''': USA keeps them at the end of bank <code>$11</code> (tables <code>$11:F4BB</code>), where 12 lists start above <code>$11:FF00</code> and the 256-byte copy runs past the bank end; EUR keeps them in bank <code>$15</code> (tables <code>$15:EF90</code>), away from the bank end. The area-object tables also move (<code>$11:D098</code> USA, <code>$11:D130</code> EUR).
 * '''Super Mario Bros. 3''':
 ** EUR only: more level types reload graphics and the sound program on level entry (EUR <code>$20:8629</code>–<code>$20:8647</code>: types 2, 3, 4, 5, 6 and <code>$B</code>; USA only type 3).
-** EUR also reads the debug flag <code>$70:0007</code> in map code at <code>$23:8AAD</code> (also in the European original; not tested).
+** EUR also reads the debug flag <code>$70:0007</code> in map code at <code>$23:8AAD</code> (with the flag on, the player can walk past uncleared levels on the map; also in the European original; checked in the emulator).
 ** Table addresses shift slightly: tileset handler lists <code>$20:9C0C</code>/<code>$20:9C4C</code> (USA) and <code>$20:9C0D</code>/<code>$20:9C4D</code> (EUR); two special-level tables move from <code>$21:EF56</code>/<code>$21:EF9E</code> to <code>$21:EF58</code>/<code>$21:EFA0</code>.
 ** The door-tile fix is at USA <code>$27:DD8B</code>, EUR <code>$27:DD9C</code>.
 

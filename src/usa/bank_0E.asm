@@ -245,8 +245,8 @@ CODE_0E81FE:
   LDA.w #$00B0                          ; $0E8222
   STA.b $98                             ; $0E8225
 
-CODE_0E8227:
-  LDA.w #$0100                          ; $0E8227
+SMBLL_ComputeIrisWindowTable_LineLoop:
+  LDA.w #$0100                          ; $0E8227  one scanline pair: left/right edge into $7F:F000 (above and below the centre)
   STA.b $80                             ; $0E822A
   STA.b $82                             ; $0E822C
   LDA.b $90                             ; $0E822E
@@ -348,7 +348,7 @@ CODE_0E82D4:
   CMP.w #$01C0                          ; $0E82DF
   BCS CODE_0E82E7                       ; $0E82E2
 CODE_0E82E4:
-  JMP CODE_0E8227                       ; $0E82E4
+  JMP SMBLL_ComputeIrisWindowTable_LineLoop; $0E82E4
 CODE_0E82E7:
   SEP.b #$30                            ; $0E82E7
   INC.b $9A                             ; $0E82E9
@@ -493,7 +493,7 @@ CODE_0E85E8:
   JSR SMBLL_RenderBG2Column_Water       ; $0E85F6
   LDA.b #$06                            ; $0E85F9
   STA.w $0773                           ; $0E85FB
-  JMP CODE_0E860D                       ; $0E85FE
+  JMP SMBLL_RenderBG2Column_SetIRQFlag  ; $0E85FE
 CODE_0E8601:
   CMP.b #$01                            ; $0E8601
   BNE CODE_0E8612                       ; $0E8603
@@ -501,8 +501,8 @@ CODE_0E8601:
   LDA.b #$01                            ; $0E8608
   STA.w $0ED4                           ; $0E860A
 
-CODE_0E860D:
-  LDA.b #$01                            ; $0E860D
+SMBLL_RenderBG2Column_SetIRQFlag:
+  LDA.b #$01                            ; $0E860D  $0EDE = 1 (NMI then enables the IRQ)
   STA.w $0EDE                           ; $0E860F
 CODE_0E8612:
   PLY                                   ; $0E8612
@@ -732,7 +732,7 @@ CODE_0E880F:
   LDA.w $0ECE                           ; $0E880F
   AND.w #$00FF                          ; $0E8812
   BEQ CODE_0E881A                       ; $0E8815
-  JMP CODE_0E88A2                       ; $0E8817
+  JMP SMBLL_RenderColumnExtraTiles_Exit ; $0E8817
 CODE_0E881A:
   INC.w $0ECE                           ; $0E881A
   LDX.w $1700                           ; $0E881D
@@ -756,15 +756,15 @@ CODE_0E881A:
   BRA CODE_0E8894                       ; $0E884D
 CODE_0E884F:
   CMP.w #$0A08                          ; $0E884F
-  BNE CODE_0E88A2                       ; $0E8852
+  BNE SMBLL_RenderColumnExtraTiles_Exit ; $0E8852
   LDA.w $0ECF                           ; $0E8854
   AND.w #$00FF                          ; $0E8857
-  BEQ CODE_0E88A2                       ; $0E885A
+  BEQ SMBLL_RenderColumnExtraTiles_Exit ; $0E885A
   STZ.w $0ECE                           ; $0E885C
   LDA.b $43                             ; $0E885F
   BNE CODE_0E8868                       ; $0E8861
   LDA.w $0ECC                           ; $0E8863
-  BEQ CODE_0E88A2                       ; $0E8866
+  BEQ SMBLL_RenderColumnExtraTiles_Exit ; $0E8866
 CODE_0E8868:
   LDX.w $1700                           ; $0E8868
   LDA.w $0ECC                           ; $0E886B
@@ -790,7 +790,7 @@ CODE_0E8894:
   ADC.w #$000C                          ; $0E889C
   STA.w $1700                           ; $0E889F
 
-CODE_0E88A2:
+SMBLL_RenderColumnExtraTiles_Exit:
   RTL                                   ; $0E88A2
 DATA_0E88A3:
 ; data, 3 bytes (extent guessed); from read at $0E88B8
@@ -2032,7 +2032,7 @@ DATA_0E9848:
 SMBLL_BackgroundColorTask:
   LDA.w $0E22                           ; $0E98B8  skipped while $0E22 set; otherwise INC $073C and fall into the palette loader
   BEQ CODE_0E98C0                       ; $0E98BB
-  JMP CODE_0E996F                       ; $0E98BD
+  JMP SMBLL_BackgroundColorTask_Exit    ; $0E98BD
 CODE_0E98C0:
   INC.w $073C                           ; $0E98C0
 
@@ -2124,8 +2124,8 @@ CODE_0E996D:
   PLX                                   ; $0E996D
   PLB                                   ; $0E996E
 
-CODE_0E996F:
-  RTL                                   ; $0E996F
+SMBLL_BackgroundColorTask_Exit:
+  RTL                                   ; $0E996F  RTL (task skipped while $0E22 set)
 
 SMBLL_QueueBG2Columns:
   PHB                                   ; $0E9970  column index from $0EFD (+$20, doubled in castles) -> JSR $9BBC

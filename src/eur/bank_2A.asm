@@ -352,7 +352,7 @@ SMB3_DMAGfx47F000To6800:
   STA.w $1A80                           ; $2A832C
 CODE_2A832F:
   JSL SMB3_ClearOAMBuffer               ; $2A832F
-  JSL CODE_27E18D                       ; $2A8333
+  JSL SMB3_DrawPlayerLabelSprites       ; $2A8333
   RTL                                   ; $2A8337
 SMB3_LvlGen_TS10V_3A:
   LDA.w $0706                           ; $2A8338
@@ -778,8 +778,8 @@ SMB3_RestoreD8FromAttr:
   SEP.b #$20                            ; $2A8702
   RTS                                   ; $2A8704
 
-CODE_2A8705:
-  PHB                                   ; $2A8705
+SMB3_LvlGenBuildColumnAbove:
+  PHB                                   ; $2A8705  after tile $9B (TS02 fixed object 4): upward from [$2E],y writes 3 tiles $2A:875E then $04 with attribute 1 until tile $9C/$E4
   PHK                                   ; $2A8706
   PLB                                   ; $2A8707
   LDA.b $00                             ; $2A8708
@@ -884,8 +884,8 @@ SMB3_ReplaceTileBelow9A_B:
 CODE_2A87B1:
   RTL                                   ; $2A87B1
 
-CODE_2A87B2:
-  PHY                                   ; $2A87B2
+SMB3_LvlGenFixNeighbourEdges:
+  PHY                                   ; $2A87B2  tile below-left == $AA -> left tile $06; tile above-right == $A8 -> tile right of it $02 (with attributes; handles screen-column wrap via +-$1A0)
   LDA.b $30                             ; $2A87B3
   STA.b $DA                             ; $2A87B5
   REP.b #$20                            ; $2A87B7
@@ -971,8 +971,8 @@ DATA_2A8842:
 ; data, 2 bytes (extent guessed); from read at $2A8863
   incbin "!baserom":$150842..$150844    ; $2A8842-$2A8843 (2 bytes)
 
-CODE_2A8844:
-  PHB                                   ; $2A8844
+SMB3_LvlGenSetTileAboveFromX:
+  PHB                                   ; $2A8844  [$2E-$10],y = $2A:8842[X] (+attribute) unless it is $AA or $A9
   PHK                                   ; $2A8845
   PLB                                   ; $2A8846
   PHX                                   ; $2A8847
@@ -999,8 +999,8 @@ CODE_2A886B:
   PLB                                   ; $2A886D
   RTL                                   ; $2A886E
 
-CODE_2A886F:
-  PHX                                   ; $2A886F
+SMB3_LvlGenFixA6Neighbours:
+  PHX                                   ; $2A886F  tile $A6: below-right $A8 -> right tile $05, else below-left $AA/$BF -> left tile $06 (with attributes)
   PHY                                   ; $2A8870
   LDA.b [$2E],y                         ; $2A8871
   CMP.b #$A6                            ; $2A8873
@@ -1068,8 +1068,8 @@ CODE_2A88E5:
   PLX                                   ; $2A88E6
   RTL                                   ; $2A88E7
 
-CODE_2A88E8:
-  PHY                                   ; $2A88E8
+SMB3_LvlGenFixTileBelowLeft:
+  PHY                                   ; $2A88E8  tile below-left in $9A/$99/$E3 -> tile below it = $02 (+attribute)
   LDA.b $30                             ; $2A88E9
   STA.b $DA                             ; $2A88EB
   REP.b #$20                            ; $2A88ED
@@ -1113,8 +1113,8 @@ DATA_2A8929:
 ; data, 3 bytes (extent guessed); from read at $2A898F
   incbin "!baserom":$150929..$15092C    ; $2A8929-$2A892B (3 bytes)
 
-CODE_2A892C:
-  PHB                                   ; $2A892C
+SMB3_LvlGenFixTilesAroundCol:
+  PHB                                   ; $2A892C  upper-left tile in $9F/$27/$35/$36/$E4/$F8/$9B/$AA -> $2A:8929 variant at left; $A8/$F6 upper-right -> $02; tile below $02/$04 -> $AB
   PHK                                   ; $2A892D
   PLB                                   ; $2A892E
   PHY                                   ; $2A892F
@@ -4289,12 +4289,12 @@ CODE_2AA755:
   LDY.w #$0001                          ; $2AA75D
   LDA.b #$19                            ; $2AA760
   STA.b $02                             ; $2AA762
-  JSR CODE_2AA879                       ; $2AA764
+  JSR SMB3_BGMapPickTileByNeighbour     ; $2AA764
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA767
   DEC.b $DA                             ; $2AA76A
   JSR SMB3_XPlus16                      ; $2AA76C
   LDY.w #$0007                          ; $2AA76F
-  JSR CODE_2AA88F                       ; $2AA772
+  JSR SMB3_BGMapPickTileByNeighbourB    ; $2AA772
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA775
   DEC.b $DA                             ; $2AA778
   LDA.b #$13                            ; $2AA77A
@@ -4325,7 +4325,7 @@ CODE_2AA7AA:
   LDA.b #$06                            ; $2AA7AC
   STA.b $02                             ; $2AA7AE
   LDY.w #$0002                          ; $2AA7B0
-  JSR CODE_2AA879                       ; $2AA7B3
+  JSR SMB3_BGMapPickTileByNeighbour     ; $2AA7B3
 CODE_2AA7B6:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA7B6
   DEC.b $DA                             ; $2AA7B9
@@ -4348,7 +4348,7 @@ CODE_2AA7B6:
   LDA.b #$13                            ; $2AA7E0
   STA.b $02                             ; $2AA7E2
   LDY.w #$0003                          ; $2AA7E4
-  JSR CODE_2AA879                       ; $2AA7E7
+  JSR SMB3_BGMapPickTileByNeighbour     ; $2AA7E7
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA7EA
   DEC.b $DA                             ; $2AA7ED
   JSR SMB3_XPlus16                      ; $2AA7EF
@@ -4370,14 +4370,14 @@ CODE_2AA7B6:
   LDA.b #$14                            ; $2AA814
   STA.b $02                             ; $2AA816
   LDY.w #$0004                          ; $2AA818
-  JSR CODE_2AA879                       ; $2AA81B
+  JSR SMB3_BGMapPickTileByNeighbour     ; $2AA81B
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA81E
   DEC.b $DA                             ; $2AA821
   JSR SMB3_XPlus16                      ; $2AA823
   LDA.b #$06                            ; $2AA826
   STA.b $02                             ; $2AA828
   LDY.w #$000A                          ; $2AA82A
-  JSR CODE_2AA88F                       ; $2AA82D
+  JSR SMB3_BGMapPickTileByNeighbourB    ; $2AA82D
   LDA.l $7F0000,x                       ; $2AA830
   CMP.b #$14                            ; $2AA834
   BNE CODE_2AA83B                       ; $2AA836
@@ -4419,8 +4419,8 @@ SMB3_XPlus16:
   SEP.b #$20                            ; $2AA876
   RTS                                   ; $2AA878
 
-CODE_2AA879:
-  LDA.l $7F0000,x                       ; $2AA879
+SMB3_BGMapPickTileByNeighbour:
+  LDA.l $7F0000,x                       ; $2AA879  A = Y, +$0C if $7F0000,x is non-zero, +8 more unless it equals $02 (edge piece variant)
   BEQ CODE_2AA88D                       ; $2AA87D
   CMP.b $02                             ; $2AA87F
   BEQ CODE_2AA888                       ; $2AA881
@@ -4437,8 +4437,8 @@ CODE_2AA88D:
   TYA                                   ; $2AA88D
   RTS                                   ; $2AA88E
 
-CODE_2AA88F:
-  LDA.l $7F0000,x                       ; $2AA88F
+SMB3_BGMapPickTileByNeighbourB:
+  LDA.l $7F0000,x                       ; $2AA88F  same with offsets +$13 / +2
   BEQ CODE_2AA8A3                       ; $2AA893
   CMP.b $02                             ; $2AA895
   BEQ CODE_2AA89E                       ; $2AA897
@@ -5015,7 +5015,7 @@ CODE_2AAD5D:
   CMP.b #$FF                            ; $2AAD61
   BEQ CODE_2AAD6D                       ; $2AAD63
   JSR SMB3_BGMap_ReadCommand            ; $2AAD65
-  JSR CODE_2AAE0F                       ; $2AAD68
+  JSR SMB3_BGMap_DrawColumns5Tall       ; $2AAD68
   BRA CODE_2AAD5D                       ; $2AAD6B
 CODE_2AAD6D:
   LDA.w $0350                           ; $2AAD6D
@@ -5049,8 +5049,8 @@ SMB3_BGMap_CopyRowFromList30:
   RTS                                   ; $2AADA2
   incbin "!baserom":$152DA3..$152E0F    ; $2AADA3-$2AAE0E (108 bytes)
 
-CODE_2AAE0F:
-  REP.b #$10                            ; $2AAE0F
+SMB3_BGMap_DrawColumns5Tall:
+  REP.b #$10                            ; $2AAE0F  per list entry: 5-row column $2A:AE71, $D8-1 middle columns $2A:AE76 (wrapping screens), end column $2A:AE7B
   INC.b $00                             ; $2AAE11
   LDX.b $00                             ; $2AAE13
   LDY.w #$0000                          ; $2AAE15
@@ -5898,11 +5898,11 @@ CODE_2AB45D:
 
 SMB3_DrawInitialBGColumns:
   LDA.w $0350                           ; $2AB48E  if $0350: ($12: $22:E576) columns from $0212/$0213 built by SMB3_BuildBGColumn and DMAed
-  BEQ CODE_2AB4FD                       ; $2AB491
+  BEQ SMB3_DrawInitialBGColumns_Done    ; $2AB491
   CMP.b #$12                            ; $2AB493
   BNE CODE_2AB49E                       ; $2AB495
   JSL SMB3_LoadBGMap3CD800ToVRAM1000    ; $2AB497
-  JMP CODE_2AB4FD                       ; $2AB49B
+  JMP SMB3_DrawInitialBGColumns_Done    ; $2AB49B
 CODE_2AB49E:
   LDA.w $0425                           ; $2AB49E
   BNE CODE_2AB4FE                       ; $2AB4A1
@@ -5944,12 +5944,12 @@ CODE_2AB4E3:
   CMP.b #$02                            ; $2AB4F0
   BEQ CODE_2AB4F8                       ; $2AB4F2
   CMP.b #$23                            ; $2AB4F4
-  BNE CODE_2AB4FD                       ; $2AB4F6
+  BNE SMB3_DrawInitialBGColumns_Done    ; $2AB4F6
 CODE_2AB4F8:
   LDA.b #$51                            ; $2AB4F8
   STA.w $2109                           ; $2AB4FA
 
-CODE_2AB4FD:
+SMB3_DrawInitialBGColumns_Done:
   RTL                                   ; $2AB4FD
 CODE_2AB4FE:
   STZ.b $25                             ; $2AB4FE
@@ -6360,9 +6360,9 @@ CODE_2AF818:
   DEC.w $020A                           ; $2AF84A
   INC.w $0209                           ; $2AF84D
   INC.w $020B                           ; $2AF850
-  JMP CODE_2AFA1F                       ; $2AF853
+  JMP SMB3_WindowSetupHDMA6_7           ; $2AF853
 CODE_2AF856:
-  BRL CODE_2AFA19                       ; $2AF856
+  BRL SMB3_WindowSetupClear0209_020B    ; $2AF856
 DATA_2AF859:
 ; bin, 7 bytes (extent guessed); from DMA at $20CC3B
   incbin "!baserom":$157859..$157860    ; $2AF859-$2AF85F (7 bytes)
@@ -6560,7 +6560,7 @@ CODE_2AF9C1:
   CPX.b #$01                            ; $2AF9F2
   BEQ CODE_2AF9FA                       ; $2AF9F4
   CPX.b #$04                            ; $2AF9F6
-  BCC CODE_2AFA19                       ; $2AF9F8
+  BCC SMB3_WindowSetupClear0209_020B    ; $2AF9F8
 CODE_2AF9FA:
   LDA.b #$03                            ; $2AF9FA
   STA.w $0201                           ; $2AF9FC
@@ -6576,12 +6576,12 @@ CODE_2AF9FA:
   LDA.b $45,x                           ; $2AFA12
   ADC.b #$00                            ; $2AFA14
   STA.w $0296                           ; $2AFA16
-CODE_2AFA19:
+SMB3_WindowSetupClear0209_020B:
   STZ.w $020B                           ; $2AFA19
   STZ.w $0209                           ; $2AFA1C
 
-CODE_2AFA1F:
-  STZ.w $0203                           ; $2AFA1F
+SMB3_WindowSetupHDMA6_7:
+  STZ.w $0203                           ; $2AFA1F  clears $0203/$0204; HDMA channels 6/7: mode $41 (indirect, 2 regs) to $2126, tables $2A:F859 / $2A:F860, data bank $7F
   STZ.w $0204                           ; $2AFA22
   LDA.b #$41                            ; $2AFA25
   STA.w $4370                           ; $2AFA27
@@ -6783,7 +6783,7 @@ CODE_2AFB8F:
   ADC.b #$08                            ; $2AFBA1
   STA.b $81                             ; $2AFBA3
   BCS CODE_2AFBAA                       ; $2AFBA5
-  JMP CODE_2AFC28                       ; $2AFBA7
+  JMP SMB3_WindowHDMASetLayersByBG3     ; $2AFBA7
 CODE_2AFBAA:
   LDA.b #$38                            ; $2AFBAA
   STA.w $1050                           ; $2AFBAC
@@ -6837,24 +6837,24 @@ CODE_2AFC04:
   SEC                                   ; $2AFC06
   SBC.b #$06                            ; $2AFC07
   STA.b $81                             ; $2AFC09
-  BCS CODE_2AFC28                       ; $2AFC0B
+  BCS SMB3_WindowHDMASetLayersByBG3     ; $2AFC0B
   LDA.b #$FF                            ; $2AFC0D
   STA.w $1050                           ; $2AFC0F
-  BRA CODE_2AFC28                       ; $2AFC12
+  BRA SMB3_WindowHDMASetLayersByBG3     ; $2AFC12
 CODE_2AFC14:
   LDA.b $81                             ; $2AFC14
   CLC                                   ; $2AFC16
   ADC.b #$0A                            ; $2AFC17
   STA.b $81                             ; $2AFC19
   CMP.b #$20                            ; $2AFC1B
-  BCC CODE_2AFC28                       ; $2AFC1D
+  BCC SMB3_WindowHDMASetLayersByBG3     ; $2AFC1D
   LDA.b #$20                            ; $2AFC1F
   STA.b $81                             ; $2AFC21
   LDA.b #$FF                            ; $2AFC23
   STA.w $1050                           ; $2AFC25
 
-CODE_2AFC28:
-  LDX.b #$17                            ; $2AFC28
+SMB3_WindowHDMASetLayersByBG3:
+  LDX.b #$17                            ; $2AFC28  $0208/$020A (and $0209/$020B) layer masks chosen by BG3 type $02BF; $0293 alternates $80/$40 by frame parity
   LDA.w $02BF                           ; $2AFC2A
   CMP.b #$01                            ; $2AFC2D
   BNE CODE_2AFC3B                       ; $2AFC2F

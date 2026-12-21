@@ -25,7 +25,7 @@ The shell clears SRAM byte <code>$70:0007</code> whenever it checks the SRAM at 
 |-
 | Super Mario Bros. 2 || <code>$11:82D2</code>, <code>$11:83FD</code>, <code>$12:8075</code>
 |-
-| Super Mario Bros. 3 || <code>$20:8D90</code> (EUR <code>$20:8D91</code>), <code>$23:C340</code>, <code>$23:C4FA</code>; EUR also <code>$23:8AAD</code> (map code, also in the European original; not tested)
+| Super Mario Bros. 3 || <code>$20:8D90</code> (EUR <code>$20:8D91</code>), <code>$23:C340</code>, <code>$23:C4FA</code>; EUR also <code>$23:8AAD</code> (map code: with the flag on, the player can walk past uncleared levels on the map; also in the European original; checked in the emulator)
 |-
 | Super Mario World || none
 |}
@@ -105,7 +105,7 @@ Not gated by the switch: on the pause screen, holding exactly L+R and pressing S
 * '''Select''' switches between one and two players (<code>$072B</code>); only the small player cursor is drawn, no other text.
 * '''B''' adds five lives (<code>$0736</code>, up to 99).
 * '''Start''' turns on the <code>$0160</code> switch below and starts the game on the chosen world's map.
-* From the code only (not tried): on controller 2, B+Y+R and B+Y+Down jump to <code>$20:CB93</code> and <code>$20:C614</code>.
+* On controller 2, B+Y+Right and B+Y+Down jump into the ending: B+Y+Right to its second part (<code>$20:CB93</code>: curtain, then the tour of the worlds), B+Y+Down to its start (<code>$20:C614</code>; the castle background is garbled and the message box nearly empty). Checked in the emulator; same in the original ''Super Mario All-Stars''.
 
 == Switch $0160 ==
 '''Confirmed (USA, EUR).''' A second Super Mario Bros. 3 switch is the RAM byte <code>$7E:0160</code> (code at <code>$23:CCB0</code> and <code>$23:C2F0</code>). Only the hidden menu sets it to <code>$80</code>; in World 1-1 it reads <code>$55</code>. Set by hand during play (checked in the emulator):

@@ -193,7 +193,7 @@ CODE_35817F:
   BPL CODE_35817F                       ; $358186
   REP.b #$20                            ; $358188
   STY.b $05                             ; $35818A
-  JMP CODE_3581AD                       ; $35818C
+  JMP SMW_DecodeBGTilemapRLE_CheckEnd   ; $35818C
 CODE_35818F:
   REP.b #$20                            ; $35818F
   LDY.b $03                             ; $358191
@@ -212,8 +212,8 @@ CODE_35818F:
   DEC.b $07                             ; $3581A9
   BPL CODE_35818F                       ; $3581AB
 
-CODE_3581AD:
-  REP.b #$20                            ; $3581AD
+SMW_DecodeBGTilemapRLE_CheckEnd:
+  REP.b #$20                            ; $3581AD  $FFFF terminator
   LDY.b $03                             ; $3581AF
   SEP.b #$20                            ; $3581B1
   LDA.b [$68],y                         ; $3581B3
@@ -284,7 +284,7 @@ CODE_358262:
   CLC                                   ; $35826F
   ADC.w #$0008                          ; $358270
   STA.b $02                             ; $358273
-  JMP CODE_358287                       ; $358275
+  JMP SMW_BuildMap16PointerTable_Next   ; $358275
 CODE_358278:
   REP.b #$20                            ; $358278
   LDA.b $00                             ; $35827A
@@ -294,7 +294,7 @@ CODE_358278:
   ADC.w #$0008                          ; $358282
   STA.b $00                             ; $358285
 
-CODE_358287:
+SMW_BuildMap16PointerTable_Next:
   SEP.b #$20                            ; $358287
   INX                                   ; $358289
   INX                                   ; $35828A
@@ -423,8 +423,8 @@ SMW_LoadLevelLayers:
   JSR SMW_ParseLevelHeader              ; $3583D7
   JSR SMW_BuildMap16PointerTable        ; $3583DA
 
-CODE_3583DD:
-  LDA.w $1925                           ; $3583DD
+SMW_LoadLevelLayers_ParseLayer:
+  LDA.w $1925                           ; $3583DD  parses [$65] objects; second pass for layer 2 data at [$68]+5
   CMP.b #$09                            ; $3583E0
   BEQ CODE_358437                       ; $3583E2
   CMP.b #$0B                            ; $3583E4
@@ -466,7 +466,7 @@ CODE_3583F7:
   LDA.b $6A                             ; $35842D
   STA.b $67                             ; $35842F
   STZ.w $1928                           ; $358431
-  JMP CODE_3583DD                       ; $358434
+  JMP SMW_LoadLevelLayers_ParseLayer    ; $358434
 CODE_358437:
   STZ.w $1933                           ; $358437
   PLP                                   ; $35843A
@@ -768,11 +768,11 @@ CODE_3586EA:
   LDA.b $5A                             ; $3586EA
   BNE CODE_3586F4                       ; $3586EC
   JSR SMW_CallExtendedObject            ; $3586EE
-  JMP CODE_3586F7                       ; $3586F1
+  JMP SMW_ParseLevelObjects_Next        ; $3586F1
 CODE_3586F4:
   JSR SMW_CallStandardObject            ; $3586F4
 
-CODE_3586F7:
+SMW_ParseLevelObjects_Next:
   SEP.b #$20                            ; $3586F7
   REP.b #$10                            ; $3586F9
   LDY.w #$0000                          ; $3586FB
@@ -809,7 +809,7 @@ SMW_UpdateLevelScrollStrips:
   AND.w #$FFF0                          ; $35872E
   CMP.b $4D,x                           ; $358731
   BEQ CODE_35875C                       ; $358733
-  JMP CODE_358749                       ; $358735
+  JMP SMW_UpdateLevelScrollStrips_L1New ; $358735
 CODE_358738:
   REP.b #$20                            ; $358738
   LDA.b $55                             ; $35873A
@@ -820,15 +820,15 @@ CODE_358738:
   CMP.b $4D,x                           ; $358745
   BEQ CODE_35875C                       ; $358747
 
-CODE_358749:
-  STA.b $4D,x                           ; $358749
+SMW_UpdateLevelScrollStrips_L1New:
+  STA.b $4D,x                           ; $358749  new 16 px column/row: $4D,x, SMW_BuildLayer1Strip
   TXA                                   ; $35874B
   EOR.w #$0002                          ; $35874C
   TAX                                   ; $35874F
   LDA.w #$FFFF                          ; $358750
   STA.b $4D,x                           ; $358753
   JSL SMW_BuildLayer1Strip              ; $358755
-  JMP CODE_358799                       ; $358759
+  JMP SMW_UpdateLevelScrollStrips_Done  ; $358759
 CODE_35875C:
   SEP.b #$20                            ; $35875C
   LDA.b $5B                             ; $35875E
@@ -841,8 +841,8 @@ CODE_35875C:
   LDA.b $1E                             ; $35876C
   AND.w #$FFF0                          ; $35876E
   CMP.b $51,x                           ; $358771
-  BEQ CODE_358799                       ; $358773
-  JMP CODE_358789                       ; $358775
+  BEQ SMW_UpdateLevelScrollStrips_Done  ; $358773
+  JMP SMW_UpdateLevelScrollStrips_L2New ; $358775
 CODE_358778:
   REP.b #$20                            ; $358778
   LDA.b $56                             ; $35877A
@@ -851,10 +851,10 @@ CODE_358778:
   LDA.b $20                             ; $358780
   AND.w #$FFF0                          ; $358782
   CMP.b $51,x                           ; $358785
-  BEQ CODE_358799                       ; $358787
+  BEQ SMW_UpdateLevelScrollStrips_Done  ; $358787
 
-CODE_358789:
-  STA.b $51,x                           ; $358789
+SMW_UpdateLevelScrollStrips_L2New:
+  STA.b $51,x                           ; $358789  $51,x, SMW_BuildLayer2Strip
   TXA                                   ; $35878B
   EOR.w #$0002                          ; $35878C
   TAX                                   ; $35878F
@@ -862,7 +862,7 @@ CODE_358789:
   STA.b $51,x                           ; $358793
   JSL SMW_BuildLayer2Strip              ; $358795
 
-CODE_358799:
+SMW_UpdateLevelScrollStrips_Done:
   PLP                                   ; $358799
   RTL                                   ; $35879A
 DATA_35879B:
@@ -913,7 +913,7 @@ CODE_3587E0:
   ADC.w #$0008                          ; $3587E6
   DEC.b $00                             ; $3587E9
   BPL CODE_3587E0                       ; $3587EB
-  JMP CODE_358806                       ; $3587ED
+  JMP SMW_InitStripBounds_Layer2        ; $3587ED
 CODE_3587F0:
   REP.b #$20                            ; $3587F0
   LDA.b $1C                             ; $3587F2
@@ -930,7 +930,7 @@ CODE_3587F0:
   ADC.w #$0017                          ; $358801
   STA.b $47                             ; $358804
 
-CODE_358806:
+SMW_InitStripBounds_Layer2:
   SEP.b #$20                            ; $358806
   LDA.b $5B                             ; $358808
   AND.b #$02                            ; $35880A
@@ -949,7 +949,7 @@ CODE_358806:
   CLC                                   ; $35881E
   ADC.w #$0017                          ; $35881F
   STA.b $4B                             ; $358822
-  JMP CODE_35883D                       ; $358824
+  JMP SMW_InitStripBounds_Return        ; $358824
 CODE_358827:
   REP.b #$20                            ; $358827
   LDA.b $20                             ; $358829
@@ -966,7 +966,7 @@ CODE_358827:
   ADC.w #$0017                          ; $358838
   STA.b $4B                             ; $35883B
 
-CODE_35883D:
+SMW_InitStripBounds_Return:
   PLP                                   ; $35883D
   RTS                                   ; $35883E
 
@@ -1812,7 +1812,7 @@ CODE_35B186:
   BNE CODE_35B15A                       ; $35B189
   INC.w $1B88                           ; $35B18B
 CODE_35B18E:
-  JMP CODE_35B299                       ; $35B18E
+  JMP SMW_RunMessageBox_Exit            ; $35B18E
 CODE_35B191:
   CMP.w DATA_35B106,x                   ; $35B191
   BNE CODE_35B1A0                       ; $35B194
@@ -1957,8 +1957,8 @@ CODE_35B28E:
   LDA.b #$80                            ; $35B294
   STA.w $0D9F                           ; $35B296
 
-CODE_35B299:
-  PLB                                   ; $35B299
+SMW_RunMessageBox_Exit:
+  PLB                                   ; $35B299  PLB, RTL
   RTL                                   ; $35B29A
 DATA_35B29B:
 ; data, 64 bytes (extent guessed); from read at $35B2F8
@@ -2565,7 +2565,7 @@ SMW_L1ScrollInit_02:
   ADC.b #$0A                            ; $35BF85
   TAX                                   ; $35BF87
   LDY.b #$01                            ; $35BF88
-  JSR CODE_35C95B                       ; $35BF8A
+  JSR SMW_L2Scroll_02_FindRange         ; $35BF8A
   REP.b #$20                            ; $35BF8D
   LDA.w $1468                           ; $35BF8F
   STA.b $20                             ; $35BF92
@@ -3072,7 +3072,7 @@ DATA_35C40A:
 SMW_UpdateLayer3Scroll:
   LDA.w $1403                           ; $35C40C  $22/$24 from $1458-$1460
   BEQ CODE_35C414                       ; $35C40F
-  JMP CODE_35C494                       ; $35C411
+  JMP SMW_UpdateLayer3Scroll_Tide       ; $35C411
 CODE_35C414:
   REP.b #$20                            ; $35C414
   LDY.w $1931                           ; $35C416
@@ -3144,8 +3144,8 @@ CODE_35C491:
   SEP.b #$20                            ; $35C491
   RTS                                   ; $35C493
 
-CODE_35C494:
-  DEC                                   ; $35C494
+SMW_UpdateLayer3Scroll_Tide:
+  DEC                                   ; $35C494  $1403 = 1: $145A/$24 step toward $35C408/$35C40A, timer $1B9D
   BNE CODE_35C4EC                       ; $35C495
   LDA.w $009D                           ; $35C497
   BNE CODE_35C4EC                       ; $35C49A
@@ -3617,12 +3617,12 @@ CODE_35C84C:
   BEQ CODE_35C87D                       ; $35C867
   LDA.w $144C                           ; $35C869
   CMP.w $C814,y                         ; $35C86C
-  BEQ CODE_35C875                       ; $35C86F
+  BEQ SMW_L2Scroll_SetSpeedAndApply     ; $35C86F
   CLC                                   ; $35C871
   ADC.w $C818,y                         ; $35C872
 
-CODE_35C875:
-  STA.w $144C                           ; $35C875
+SMW_L2Scroll_SetSpeedAndApply:
+  STA.w $144C                           ; $35C875  $144C = A, SMW_ApplyLayerScrollSpeed X = 6
   LDX.b #$06                            ; $35C878
   JSR SMW_ApplyLayerScrollSpeed         ; $35C87A
 CODE_35C87D:
@@ -3633,8 +3633,8 @@ SMW_L2Scroll_02:
   LDX.w $1440                           ; $35C955
   LDY.w $1441                           ; $35C958
 
-CODE_35C95B:
-  REP.b #$20                            ; $35C95B
+SMW_L2Scroll_02_FindRange:
+  REP.b #$20                            ; $35C95B  $1466 within [$35C880,x .. $35C8A4,x): $1442, $1468 = $C1
 CODE_35C95D:
   LDA.w $1466                           ; $35C95D
   CMP.w $C880,x                         ; $35C960
@@ -3672,7 +3672,7 @@ CODE_35C98B:
   EOR.w $C8FE,y                         ; $35C99E
   BPL CODE_35C9A9                       ; $35C9A1
   LDA.w $C8FE,y                         ; $35C9A3
-  JMP CODE_35C875                       ; $35C9A6
+  JMP SMW_L2Scroll_SetSpeedAndApply     ; $35C9A6
 CODE_35C9A9:
   LDA.w $C8C8,y                         ; $35C9A9
   STA.w $1468                           ; $35C9AC
@@ -4194,7 +4194,7 @@ CODE_35D7A8:
 CODE_35D7AB:
   LDA.w $141A                           ; $35D7AB
   BNE CODE_35D7B3                       ; $35D7AE
-  JMP CODE_35D83E                       ; $35D7B0
+  JMP SMW_InitLevelEntry_FromMap        ; $35D7B0
 CODE_35D7B3:
   LDX.b $95                             ; $35D7B3
   LDA.b $5B                             ; $35D7B5
@@ -4268,8 +4268,8 @@ CODE_35D7D2:
 CODE_35D83B:
   JMP SMW_LoadLevelPointers             ; $35D83B
 
-CODE_35D83E:
-  STZ.b $0F                             ; $35D83E
+SMW_InitLevelEntry_FromMap:
+  STZ.b $0F                             ; $35D83E  $141A = 0: position from the overworld ($1F1F/$1F21 by $0DD6)
   LDY.b #$00                            ; $35D840
   LDA.w $0109                           ; $35D842
   BNE CODE_35D8A2                       ; $35D845
@@ -4483,7 +4483,7 @@ CODE_35D9B8:
   LSR                                   ; $35D9E5
   LSR                                   ; $35D9E6
   STA.b $95                             ; $35D9E7
-  JMP CODE_35DA17                       ; $35D9E9
+  JMP SMW_LoadLevelPointers_CheckAltData; $35D9E9
 CODE_35D9EC:
   REP.b #$10                            ; $35D9EC
   LDA.b $01                             ; $35D9EE
@@ -4494,7 +4494,7 @@ CODE_35D9EC:
   BNE CODE_35DA01                       ; $35D9F8
   LDA.b $01                             ; $35D9FA
   STA.b $95                             ; $35D9FC
-  JMP CODE_35DA17                       ; $35D9FE
+  JMP SMW_LoadLevelPointers_CheckAltData; $35D9FE
 CODE_35DA01:
   LDA.b $01                             ; $35DA01
   STA.b $97                             ; $35DA03
@@ -4508,8 +4508,8 @@ CODE_35DA12:
   LDA.b #$01                            ; $35DA12
   STA.w $1412                           ; $35DA14
 
-CODE_35DA17:
-  SEP.b #$30                            ; $35DA17
+SMW_LoadLevelPointers_CheckAltData:
+  SEP.b #$30                            ; $35DA17  $13BF >= $52 or level mode in $35D760 -> SMW_CheckAltLevelData
   LDA.w $13BF                           ; $35DA19
   CMP.b #$52                            ; $35DA1C
   BCC CODE_35DA24                       ; $35DA1E

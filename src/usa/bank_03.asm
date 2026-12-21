@@ -219,7 +219,7 @@ CODE_0381F3:
   LDA.w $15E5                           ; $0381FB
   AND.b #$01                            ; $0381FE
   BEQ CODE_038205                       ; $038200
-  JMP CODE_0382D4                       ; $038202
+  JMP SMB1_MainLoop_EndFrame            ; $038202
 CODE_038205:
   JSL SMB1_QueueAnimatedTiles           ; $038205
   JSR SMB1_PauseRoutine                 ; $038209
@@ -263,7 +263,7 @@ CODE_03825F:
   LDA.w $0E7F                           ; $03825F
   BEQ CODE_038269                       ; $038262
   JSR SMB1_ScreenFadeHandler            ; $038264
-  BRA CODE_0382D4                       ; $038267
+  BRA SMB1_MainLoop_EndFrame            ; $038267
 CODE_038269:
   LDA.w $0776                           ; $038269
   LSR                                   ; $03826C
@@ -318,13 +318,13 @@ CODE_0382C3:
   JSR SMB1_OperModeExecutionTree        ; $0382C3
   LDA.w $1680                           ; $0382C6
   BMI CODE_0382CD                       ; $0382C9
-  BRA CODE_0382D4                       ; $0382CB
+  BRA SMB1_MainLoop_EndFrame            ; $0382CB
 CODE_0382CD:
   JSR SMB1_ResetOAM                     ; $0382CD
   JSL SMB1_RunPauseMenu                 ; $0382D0
 
-CODE_0382D4:
-  JSL SMB1_PackOAMHighBits              ; $0382D4
+SMB1_MainLoop_EndFrame:
+  JSL SMB1_PackOAMHighBits              ; $0382D4  PackOAMHighBits, clear NMI flag $0154, back to SMB1_MainLoop (also the debug-freeze skip)
   STZ.w $0154                           ; $0382D8
   JMP SMB1_MainLoop                     ; $0382DB
 DATA_0382DE:
@@ -350,7 +350,7 @@ CODE_038315:
   STZ.w $420C                           ; $038318
   LDA.w $0154                           ; $03831B
   BEQ CODE_038323                       ; $03831E
-  JMP CODE_038448                       ; $038320
+  JMP SMB1_NMI_WritePPURegs             ; $038320
 CODE_038323:
   INC.w $0154                           ; $038323
 ; $0773 indexes the VRAM-list pointer table $82DE (low) / $82F1 (high), 19 entries. $0C-$0E are the castle messages ("THANK YOU MARIO!", "THANK YOU LUIGI!", "BUT OUR PRINCESS IS IN / ANOTHER CASTLE!"). $0F-$12 point to unused leftover ending text at $9A63-$9B14: "YOUR QUEST IS OVER.", "WE PRESENT YOU A NEW QUEST.", "PUSH BUTTON Y", "TO START A URA-WORLD".
@@ -487,8 +487,8 @@ CODE_038443:
   SEP.b #$30                            ; $038443
   STZ.w $0773                           ; $038445
 
-CODE_038448:
-  PHD                                   ; $038448
+SMB1_NMI_WritePPURegs:
+  PHD                                   ; $038448  D=$2100: window/colour-math/mosaic/BG scroll mirrors $1204-$1210 -> $2123-$2132, HDMA $1203, IRQ timer; lag frames jump straight here
   LDA.b #$21                            ; $038449
   XBA                                   ; $03844B
   LDA.b #$00                            ; $03844C
@@ -801,7 +801,7 @@ SMB1_GameMenuRoutine:
   BEQ CODE_0386E3                       ; $0386CF
   LDA.b #$2A                            ; $0386D1
   STA.w $1603                           ; $0386D3
-  JMP CODE_0387A1                       ; $0386D6
+  JMP SMB1_GameMenuDrawIconRunDemo      ; $0386D6
 CODE_0386D9:
   LDA.w $0FF6                           ; $0386D9
   ORA.w $0FF7                           ; $0386DC
@@ -867,7 +867,7 @@ CODE_03875F:
   LDA.l $7FFB06                         ; $038769
   BMI CODE_038774                       ; $03876D
   STA.w $077A                           ; $03876F
-  BRA CODE_0387A1                       ; $038772
+  BRA SMB1_GameMenuDrawIconRunDemo      ; $038772
 CODE_038774:
   LDA.l $701FF2                         ; $038774
   BNE CODE_0387A4                       ; $038778
@@ -880,20 +880,20 @@ CODE_038774:
   BRA CODE_038799                       ; $038789
 CODE_03878B:
   AND.b #$0C                            ; $03878B
-  BEQ CODE_0387A1                       ; $03878D
+  BEQ SMB1_GameMenuDrawIconRunDemo      ; $03878D
   EOR.b #$08                            ; $03878F
   LSR                                   ; $038791
   LSR                                   ; $038792
   LSR                                   ; $038793
   CMP.w $077A                           ; $038794
-  BEQ CODE_0387A1                       ; $038797
+  BEQ SMB1_GameMenuDrawIconRunDemo      ; $038797
 CODE_038799:
   STA.w $077A                           ; $038799
   LDA.b #$01                            ; $03879C
   STA.w $1603                           ; $03879E
 
-CODE_0387A1:
-  JSR SMB1_DrawMushroomIcon             ; $0387A1
+SMB1_GameMenuDrawIconRunDemo:
+  JSR SMB1_DrawMushroomIcon             ; $0387A1  DrawMushroomIcon, clear $0FF4, run GameCoreRoutine with sound saved; $0F=6 -> back to title
 CODE_0387A4:
   STZ.w $0FF4                           ; $0387A4
 CODE_0387A7:
@@ -1784,12 +1784,12 @@ CODE_038E9B:
   STA.w $0773                           ; $038EAE
   LDA.l $7FFB06                         ; $038EB1
   BMI CODE_038EBA                       ; $038EB5
-  JSR CODE_038EBD                       ; $038EB7
+  JSR SMB1_BlankUnchosenPlayerCountLine ; $038EB7
 CODE_038EBA:
   JMP SMB1_IncScreenRoutineTask         ; $038EBA
 
-CODE_038EBD:
-  PHX                                   ; $038EBD
+SMB1_BlankUnchosenPlayerCountLine:
+  PHX                                   ; $038EBD  stripe fills 24 tiles of $24 at VRAM $024A/$028A by $7F:FB06 bit 0 (only when $7F:FB06 bit 7 clear)
   PHY                                   ; $038EBE
   REP.b #$30                            ; $038EBF
   LDA.l $7FFB06                         ; $038EC1
@@ -1886,7 +1886,7 @@ CODE_03913E:
   TAX                                   ; $039148
   CMP.b #$04                            ; $039149
   BCC CODE_039150                       ; $03914B
-  JMP CODE_0391E7                       ; $03914D
+  JMP SMB1_PrintWarpZoneNumbers         ; $03914D
 CODE_039150:
   DEX                                   ; $039150
   BNE CODE_0391AF                       ; $039151
@@ -1976,8 +1976,8 @@ CODE_0391E5:
 CODE_0391E6:
   RTS                                   ; $0391E6
 
-CODE_0391E7:
-  SBC.b #$04                            ; $0391E7
+SMB1_PrintWarpZoneNumbers:
+  SBC.b #$04                            ; $0391E7  WriteGameText index >= 4: three digits from $90E5+(A-4)*4 into the stripe at $1734
   ASL                                   ; $0391E9
   ASL                                   ; $0391EA
   TAX                                   ; $0391EB
@@ -2045,7 +2045,7 @@ SMB1_RenderAreaGraphics:
   SEP.b #$30                            ; $039265
   LDX.b #$00                            ; $039267
   LDA.w $0EE7                           ; $039269
-  BEQ CODE_03927E                       ; $03926C
+  BEQ SMB1_RenderAreaGraphics_DrawMTLoop; $03926C
   STA.w $0EE6                           ; $03926E
   LDA.w $0720                           ; $039271
   STA.w $0EF5                           ; $039274
@@ -2053,8 +2053,8 @@ SMB1_RenderAreaGraphics:
   INC                                   ; $03927A
   STA.w $0EF4                           ; $03927B
 
-CODE_03927E:
-  STX.b $02                             ; $03927E
+SMB1_RenderAreaGraphics_DrawMTLoop:
+  STX.b $02                             ; $03927E  per-row loop over 13 metatiles $06A1,x -> tile pairs in $1A0E
   LDA.w $06A1,x                         ; $039280
   AND.b #$C0                            ; $039283
   ASL                                   ; $039285
@@ -2098,7 +2098,7 @@ CODE_03927E:
   INX                                   ; $0392CD
   CPX.b #$0D                            ; $0392CE
   BCS CODE_0392D5                       ; $0392D0
-  JMP CODE_03927E                       ; $0392D2
+  JMP SMB1_RenderAreaGraphics_DrawMTLoop; $0392D2
 CODE_0392D5:
   REP.b #$30                            ; $0392D5
   LDY.w $1A00                           ; $0392D7
@@ -2160,11 +2160,11 @@ CODE_039358:
   STA.w $0773                           ; $03935A
   RTS                                   ; $03935D
 
-CODE_03935E:
-  RTS                                   ; $03935E
+SMB1_EmptyStub_AreaParser:
+  RTS                                   ; $03935E  lone RTS, called from SMB1_AreaParserTaskHandler after QueueBG2Columns
 
-CODE_03935F:
-  RTS                                   ; $03935F
+SMB1_EmptyStub_GameCore:
+  RTS                                   ; $03935F  lone RTS, called from SMB1_GameCoreRoutine_NoInit after RunGameTimer
 DATA_039360:
 ; data, 2 bytes (extent guessed); from read at $039422
   incbin "!baserom":$019360..$019362    ; $039360-$039361 (2 bytes)
@@ -2258,8 +2258,8 @@ CODE_0393E0:
   STA.b $05                             ; $0393FC
   LDY.b $01                             ; $0393FE
 
-CODE_039400:
-  REP.b #$30                            ; $039400
+SMB1_PutBlockMetatile_AtAddr:
+  REP.b #$30                            ; $039400  X = 2x2 tile set *8 ($9360..), Y = $1700 offset, $04/$05 = VRAM addr: two 2-tile stripe rows
   TYA                                   ; $039402
   AND.w #$00FF                          ; $039403
   TAY                                   ; $039406
@@ -2386,12 +2386,12 @@ SMB1_UpdateScreen:
   STZ.b $06                             ; $039BD0
   LDY.w #$0000                          ; $039BD2
   LDA.b [$00],y                         ; $039BD5
-  BPL CODE_039BDC                       ; $039BD7
+  BPL SMB1_UpdateScreen_EntryLoop       ; $039BD7
   SEP.b #$30                            ; $039BD9
   RTS                                   ; $039BDB
 
-CODE_039BDC:
-  STA.b $04                             ; $039BDC
+SMB1_UpdateScreen_EntryLoop:
+  STA.b $04                             ; $039BDC  one list entry: VRAM addr, direction/repeat flags, DMA channel 1
   INY                                   ; $039BDE
   LDA.b [$00],y                         ; $039BDF
   STA.b $03                             ; $039BE1
@@ -2468,7 +2468,7 @@ CODE_039C52:
   STA.w $420B                           ; $039C64
   LDA.b [$00],y                         ; $039C67
   BMI CODE_039C6E                       ; $039C69
-  JMP CODE_039BDC                       ; $039C6B
+  JMP SMB1_UpdateScreen_EntryLoop       ; $039C6B
 CODE_039C6E:
   SEP.b #$30                            ; $039C6E
   RTS                                   ; $039C70
@@ -2794,7 +2794,7 @@ CODE_039F1A:
   STA.w $0B45,x                         ; $039F1D
   DEX                                   ; $039F20
   BPL CODE_039F1A                       ; $039F21
-  JSR CODE_03A294                       ; $039F23
+  JSR SMB1_EmptyStub_SecondarySetup     ; $039F23
   JSR SMB1_Set06C9_FF                   ; $039F26
   INC.w $0722                           ; $039F29
   INC.w $0772                           ; $039F2C
@@ -2984,7 +2984,7 @@ SMB1_GameOverMenu:
   BEQ CODE_03A0DC                       ; $03A0D2
   LDA.w $0761                           ; $03A0D4
   BMI CODE_03A0DC                       ; $03A0D7
-  JMP CODE_03A1E4                       ; $03A0D9
+  JMP SMB1_RunGameOver_TwoPlayerMenu    ; $03A0D9
 CODE_03A0DC:
   LDA.w $0FF6                           ; $03A0DC
   ORA.w $0FF7                           ; $03A0DF
@@ -3110,11 +3110,11 @@ CODE_03A1DE:
 SMB1_RunGameOver:
   JMP SMB1_GameOverMenu                 ; $03A1E1  game-over task 2
 
-CODE_03A1E4:
-  JSL SMB1_GameOverContinueMenu         ; $03A1E4
+SMB1_RunGameOver_TwoPlayerMenu:
+  JSL SMB1_GameOverContinueMenu         ; $03A1E4  other player still in: JSL SMB1_GameOverContinueMenu, JMP ($A1EB,x)
   JMP (DATA_03A1EB,x)                   ; $03A1E8
 DATA_03A1EB:
-  dw CODE_03A22A                        ; $03A1EB
+  dw SMB1_RunGameOver_WaitForStart      ; $03A1EB
   dw SMB1_TerminateGame                 ; $03A1ED
 
 SMB1_TerminateGame:
@@ -3143,8 +3143,8 @@ CODE_03A21A:
   STZ.w $0772                           ; $03A222
   LDA.b #$01                            ; $03A225
   STA.w $0770                           ; $03A227
-CODE_03A22A:
-  RTS                                   ; $03A22A
+SMB1_RunGameOver_WaitForStart:
+  RTS                                   ; $03A22A  entry 0 of the $A1EB table (start not pressed): RTS
 
 SMB1_TransposePlayers:
   SEC                                   ; $03A22B  2-player: swaps size/status/lives..$0761 block, flips $0753; C=1 if other player out
@@ -3205,8 +3205,8 @@ SMB1_Set06C9_FF:
   LDA.b #$FF                            ; $03A28F  only stores $FF in $06C9
   STA.w $06C9                           ; $03A291
 
-CODE_03A294:
-  RTS                                   ; $03A294
+SMB1_EmptyStub_SecondarySetup:
+  RTS                                   ; $03A294  lone RTS, called from SMB1_SecondaryGameSetup
 
 SMB1_AreaParserTaskHandler:
   LDY.w $071F                           ; $03A295  $071F task counter (8 tasks per column), then BG scroll-dependent JSLs
@@ -3244,7 +3244,7 @@ CODE_03A2D2:
   STA.w $0EFC                           ; $03A2D4
 CODE_03A2D7:
   JSL SMB1_QueueBG2Columns              ; $03A2D7
-  JSR CODE_03935E                       ; $03A2DB
+  JSR SMB1_EmptyStub_AreaParser         ; $03A2DB
 CODE_03A2DE:
   LDA.w $0EEE                           ; $03A2DE
   AND.b #$10                            ; $03A2E1
@@ -3407,8 +3407,8 @@ CODE_03A4EE:
   ASL                                   ; $03A4F5
   TAY                                   ; $03A4F6
 
-CODE_03A4F7:
-  LDA.w $A416,y                         ; $03A4F7
+SMB1_AreaParserCore_TerrainLoop:
+  LDA.w $A416,y                         ; $03A4F7  terrain bits $A416 by $0727 -> metatile column $06A1
   STA.b $00                             ; $03A4FA
   INY                                   ; $03A4FC
   STY.b $01                             ; $03A4FD
@@ -3482,7 +3482,7 @@ CODE_03A575:
   BNE CODE_03A510                       ; $03A57B
   LDY.b $01                             ; $03A57D
   BEQ CODE_03A584                       ; $03A57F
-  JMP CODE_03A4F7                       ; $03A581
+  JMP SMB1_AreaParserCore_TerrainLoop   ; $03A581
 CODE_03A584:
   LDA.w $06AD                           ; $03A584
   CMP.b #$56                            ; $03A587
@@ -3529,8 +3529,8 @@ SMB1_ProcessAreaData:
   REP.b #$10                            ; $03A5CC  loops object slots $1300,x (4..0) over level data at [$FA],$072C
   LDX.w #$0004                          ; $03A5CE
 
-CODE_03A5D1:
-  STZ.w $010B                           ; $03A5D1
+SMB1_ProcessAreaData_SlotLoop:
+  STZ.w $010B                           ; $03A5D1  per object slot $1300,x (4..0)
   STX.b $9E                             ; $03A5D4
   STZ.w $0729                           ; $03A5D6
   LDY.w $072C                           ; $03A5D9
@@ -3604,7 +3604,7 @@ CODE_03A652:
 CODE_03A65C:
   DEX                                   ; $03A65C
   BMI CODE_03A662                       ; $03A65D
-  JMP CODE_03A5D1                       ; $03A65F
+  JMP SMB1_ProcessAreaData_SlotLoop     ; $03A65F
 CODE_03A662:
   LDA.w $0729                           ; $03A662
   BEQ CODE_03A66A                       ; $03A665
@@ -3764,8 +3764,8 @@ CODE_03A769:
   STA.w $0729                           ; $03A773
   STA.b $9E                             ; $03A776
   STA.b $9F                             ; $03A778
-CODE_03A77A:
-  SEP.b #$10                            ; $03A77A
+SMB1_AreaObj2D_Stub:
+  SEP.b #$10                            ; $03A77A  area-object table entry $2D: SEP #$10, RTS (shared exit of DecodeAreaData)
   RTS                                   ; $03A77C
 CODE_03A77D:
   LDY.w $072C                           ; $03A77D
@@ -3857,7 +3857,7 @@ DATA_03A7C9:
   dw SMB1_AreaFrenzy                    ; $03A81D
   dw SMB1_AreaFrenzy                    ; $03A81F
   dw SMB1_AreaFrenzy                    ; $03A821
-  dw CODE_03A77A                        ; $03A823
+  dw SMB1_AreaObj2D_Stub                ; $03A823
   dw SMB1_AlterAreaAttributes           ; $03A825
 SMB1_AreaObj_Row0FStub:
   RTS                                   ; $03A827  entries $10-$15 of the $A7C9 table: RTS (row-$0F objects go to $04:8E15 before the table is reached)
@@ -4393,7 +4393,7 @@ SMB1_Hidden1UpBlock:
   BRA SMB1_BrickWithItem                ; $03AC0D
 SMB1_QuestionBlock:
   JSR SMB1_GetAreaObjectID              ; $03AC0F  area objects $16-$18
-  JMP CODE_03AC2A                       ; $03AC12
+  JMP SMB1_PutItemBlockMetatile         ; $03AC12
 SMB1_BrickWithCoins:
   STZ.w $06BC                           ; $03AC15  area object $1D: clears $06BC
 SMB1_BrickWithItem:
@@ -4409,8 +4409,8 @@ CODE_03AC26:
   ADC.b $07                             ; $03AC27
   TAY                                   ; $03AC29
 
-CODE_03AC2A:
-  LDA.w $BF8F,y                         ; $03AC2A
+SMB1_PutItemBlockMetatile:
+  LDA.w $BF8F,y                         ; $03AC2A  metatile $BF8F,y -> GetLrgObjAttrib -> $06A1,x (question blocks / bricks with items)
   PHA                                   ; $03AC2D
   JSR SMB1_GetLrgObjAttrib              ; $03AC2E
   LDX.b $07                             ; $03AC31
@@ -4664,7 +4664,7 @@ CODE_03ADBD:
   JSR SMB1_ProcessWhirlpools            ; $03ADDC
   JSR SMB1_FlagpoleRoutine              ; $03ADDF
   JSR SMB1_RunGameTimer                 ; $03ADE2
-  JSR CODE_03935F                       ; $03ADE5
+  JSR SMB1_EmptyStub_GameCore           ; $03ADE5
   LDA.b $BB                             ; $03ADE8
   CMP.b #$02                            ; $03ADEA
   BPL CODE_03AE00                       ; $03ADEC
@@ -5450,7 +5450,7 @@ CODE_03B3B0:
 SMB1_FallingSub:
   LDA.w $070A                           ; $03B3BA  player state 2
   STA.w $0709                           ; $03B3BD
-  JMP CODE_03B3FC                       ; $03B3C0
+  JMP SMB1_MovePlayerInAir              ; $03B3C0
 SMB1_JumpSwimSub:
   LDY.b $A0                             ; $03B3C3  player state 1
   BPL CODE_03B3DB                       ; $03B3C5
@@ -5468,7 +5468,7 @@ CODE_03B3DB:
   STA.w $0709                           ; $03B3DE
 CODE_03B3E1:
   LDA.w $0704                           ; $03B3E1
-  BEQ CODE_03B3FC                       ; $03B3E4
+  BEQ SMB1_MovePlayerInAir              ; $03B3E4
   JSR SMB1_GetPlayerAnimSpeed           ; $03B3E6
   LDA.w $0237                           ; $03B3E9
   CMP.b #$14                            ; $03B3EC
@@ -5477,11 +5477,11 @@ CODE_03B3E1:
   STA.w $0709                           ; $03B3F2
 CODE_03B3F5:
   LDA.b $0C                             ; $03B3F5
-  BEQ CODE_03B3FC                       ; $03B3F7
+  BEQ SMB1_MovePlayerInAir              ; $03B3F7
   STA.w $0202                           ; $03B3F9
 
-CODE_03B3FC:
-  LDA.b $0C                             ; $03B3FC
+SMB1_MovePlayerInAir:
+  LDA.b $0C                             ; $03B3FC  jump/swim/fall states: friction if L/R held, MovePlayerHorizontally, MovePlayerVertically
   BEQ CODE_03B403                       ; $03B3FE
   JSR SMB1_ImposeFriction               ; $03B400
 CODE_03B403:
@@ -5855,7 +5855,7 @@ SMB1_FireballObjCore:
 CODE_03B6F0:
   LDY.b $33,x                           ; $03B6F0
   BNE CODE_03B6F7                       ; $03B6F2
-  JMP CODE_03B779                       ; $03B6F4
+  JMP SMB1_FireballObjCore_Exit         ; $03B6F4
 CODE_03B6F7:
   DEY                                   ; $03B6F7
   BEQ CODE_03B726                       ; $03B6F8
@@ -5921,7 +5921,7 @@ CODE_03B775:
   LDA.b #$00                            ; $03B775
   STA.b $33,x                           ; $03B777
 
-CODE_03B779:
+SMB1_FireballObjCore_Exit:
   RTS                                   ; $03B779
 
 SMB1_FireballExplosion:
@@ -6095,7 +6095,7 @@ CODE_03B890:
   STA.w $0219                           ; $03B8BC
   LDA.b $78                             ; $03B8BF
   SBC.b #$00                            ; $03B8C1
-  JMP CODE_03B8D9                       ; $03B8C3
+  JMP SMB1_ProcessWhirlpools_PullDown   ; $03B8C3
 CODE_03B8C6:
   LDA.w $0480                           ; $03B8C6
   LSR                                   ; $03B8C9
@@ -6107,8 +6107,8 @@ CODE_03B8C6:
   LDA.b $78                             ; $03B8D5
   ADC.b #$00                            ; $03B8D7
 
-CODE_03B8D9:
-  STA.b $78                             ; $03B8D9
+SMB1_ProcessWhirlpools_PullDown:
+  STA.b $78                             ; $03B8D9  store player X page, then ImposeGravity on the player (accel $10, max 1)
 CODE_03B8DB:
   LDA.b #$10                            ; $03B8DB
   STA.b $00                             ; $03B8DD
@@ -6131,7 +6131,7 @@ SMB1_FlagpoleRoutine:
   LDA.b $1C,x                           ; $03B8F9
   CMP.b #$30                            ; $03B8FB
   BEQ CODE_03B902                       ; $03B8FD
-  JMP CODE_03B98C                       ; $03B8FF
+  JMP SMB1_FlagpoleRoutine_Exit         ; $03B8FF
 CODE_03B902:
   LDA.b $0F                             ; $03B902
   CMP.b #$04                            ; $03B904
@@ -6194,7 +6194,7 @@ CODE_03B982:
   JSR SMB1_RelativeEnemyPosition        ; $03B985
   JSL SMB1_DrawFlagpoleFlag             ; $03B988
 
-CODE_03B98C:
+SMB1_FlagpoleRoutine_Exit:
   RTS                                   ; $03B98C
   incbin "!baserom":$01B98D..$01B991    ; $03B98D-$03B990 (4 bytes)
 SMB1_JumpspringHandler:
@@ -6210,13 +6210,13 @@ SMB1_JumpspringHandler:
   BNE CODE_03B9AE                       ; $03B9A3
   INC.w $0237                           ; $03B9A5
   INC.w $0237                           ; $03B9A8
-  JMP CODE_03B9B4                       ; $03B9AB
+  JMP SMB1_JumpspringHandler_SetY       ; $03B9AB
 CODE_03B9AE:
   DEC.w $0237                           ; $03B9AE
   DEC.w $0237                           ; $03B9B1
 
-CODE_03B9B4:
-  LDA.b $5E,x                           ; $03B9B4
+SMB1_JumpspringHandler_SetY:
+  LDA.b $5E,x                           ; $03B9B4  spring Y = $5E,x + $B98D,y; A held -> force $06DB=$F4; last frame launches player ($A0), sound 8
   CLC                                   ; $03B9B6
   ADC.w $B98D,y                         ; $03B9B7
   STA.w $0238,x                         ; $03B9BA
@@ -6489,7 +6489,7 @@ CODE_03BBC1:
 SMB1_ProcHammerObj:
   LDA.w $0747                           ; $03BBC5  misc object with bit 7: hammer flight / held position by thrower $06AE,x
   BEQ CODE_03BBCD                       ; $03BBC8
-  JMP CODE_03BC53                       ; $03BBCA
+  JMP SMB1_ProcHammerObj_Draw           ; $03BBCA
 CODE_03BBCD:
   LDA.b $39,x                           ; $03BBCD
   AND.b #$7F                            ; $03BBCF
@@ -6511,7 +6511,7 @@ CODE_03BBCD:
   JSR SMB1_ImposeGravity                ; $03BBED
   JSR SMB1_MoveObjectHorizontally       ; $03BBF0
   LDX.b $9E                             ; $03BBF3
-  JMP CODE_03BC50                       ; $03BBF5
+  JMP SMB1_ProcHammerObj_Collide        ; $03BBF5
 CODE_03BBF8:
   LDA.b #$FE                            ; $03BBF8
   STA.b $B1,x                           ; $03BBFA
@@ -6557,13 +6557,13 @@ CODE_03BC33:
   STA.w $0248,x                         ; $03BC47
   LDA.b #$01                            ; $03BC4A
   STA.b $CC,x                           ; $03BC4C
-  BNE CODE_03BC53                       ; $03BC4E
+  BNE SMB1_ProcHammerObj_Draw           ; $03BC4E
 
-CODE_03BC50:
-  JSR SMB1_PlayerHammerCollision        ; $03BC50
+SMB1_ProcHammerObj_Collide:
+  JSR SMB1_PlayerHammerCollision        ; $03BC50  PlayerHammerCollision then draw
 
-CODE_03BC53:
-  JSR SMB1_GetMiscOffscreenBits         ; $03BC53
+SMB1_ProcHammerObj_Draw:
+  JSR SMB1_GetMiscOffscreenBits         ; $03BC53  offscreen bits, relative position, bound box, SMB1_DrawHammer
   JSR SMB1_RelativeMiscPosition         ; $03BC56
   JSR SMB1_GetMiscBoundBox              ; $03BC59
   JSL SMB1_DrawHammer                   ; $03BC5C
@@ -6624,11 +6624,11 @@ SMB1_MiscObjectsCore:
 CODE_03BCC3:
   STX.b $9E                             ; $03BCC3
   LDA.b $39,x                           ; $03BCC5
-  BEQ CODE_03BD2A                       ; $03BCC7
+  BEQ SMB1_MiscObjectsCore_Next         ; $03BCC7
   ASL                                   ; $03BCC9
   BCC CODE_03BCD2                       ; $03BCCA
   JSR SMB1_ProcHammerObj                ; $03BCCC
-  JMP CODE_03BD2A                       ; $03BCCF
+  JMP SMB1_MiscObjectsCore_Next         ; $03BCCF
 CODE_03BCD2:
   LDY.b $39,x                           ; $03BCD2
   DEY                                   ; $03BCD4
@@ -6646,7 +6646,7 @@ CODE_03BCD2:
   BNE CODE_03BD15                       ; $03BCED
   LDA.b #$00                            ; $03BCEF
   STA.b $39,x                           ; $03BCF1
-  JMP CODE_03BD2A                       ; $03BCF3
+  JMP SMB1_MiscObjectsCore_Next         ; $03BCF3
 CODE_03BCF6:
   TXA                                   ; $03BCF6
   CLC                                   ; $03BCF7
@@ -6668,15 +6668,15 @@ CODE_03BCF6:
 CODE_03BD15:
   LDA.b $B1,x                           ; $03BD15
   BNE CODE_03BD1D                       ; $03BD17
-  JSL CODE_05DCC9                       ; $03BD19
+  JSL SMB1_InitCoinSparkle              ; $03BD19
 CODE_03BD1D:
   JSR SMB1_RelativeMiscPosition         ; $03BD1D
   JSR SMB1_GetMiscOffscreenBits         ; $03BD20
   JSR SMB1_GetMiscBoundBox              ; $03BD23
   JSL SMB1_DrawMiscObject               ; $03BD26
 
-CODE_03BD2A:
-  DEX                                   ; $03BD2A
+SMB1_MiscObjectsCore_Next:
+  DEX                                   ; $03BD2A  DEX, loop
   BPL CODE_03BCC3                       ; $03BD2B
   RTS                                   ; $03BD2D
   incbin "!baserom":$01BD2E..$01BD30    ; $03BD2E-$03BD2F (2 bytes)
@@ -6769,25 +6769,25 @@ SMB1_PowerUpObjHandler:
   STX.b $9E                             ; $03BDCD
   LDA.b $32                             ; $03BDCF
   BNE CODE_03BDD6                       ; $03BDD1
-  JMP CODE_03BE7A                       ; $03BDD3
+  JMP SMB1_PowerUpObjHandler_Exit       ; $03BDD3
 CODE_03BDD6:
   ASL                                   ; $03BDD6
   BCC CODE_03BDFD                       ; $03BDD7
   LDA.w $0747                           ; $03BDD9
-  BNE CODE_03BE26                       ; $03BDDC
+  BNE SMB1_PowerUpObjHandler_GoDraw     ; $03BDDC
   LDA.w $020C                           ; $03BDDE
   BEQ CODE_03BDF4                       ; $03BDE1
   CMP.b #$03                            ; $03BDE3
   BEQ CODE_03BDF4                       ; $03BDE5
   CMP.b #$02                            ; $03BDE7
-  BNE CODE_03BE26                       ; $03BDE9
+  BNE SMB1_PowerUpObjHandler_GoDraw     ; $03BDE9
   JSR SMB1_MoveJumpingEnemy             ; $03BDEB
   JSR SMB1_HammerBroBGColl              ; $03BDEE
-  JMP CODE_03BE26                       ; $03BDF1
+  JMP SMB1_PowerUpObjHandler_GoDraw     ; $03BDF1
 CODE_03BDF4:
   JSR SMB1_MoveNormalEnemy              ; $03BDF4
   JSR SMB1_EnemyToBGCollisionDet        ; $03BDF7
-  JMP CODE_03BE26                       ; $03BDFA
+  JMP SMB1_PowerUpObjHandler_GoDraw     ; $03BDFA
 CODE_03BDFD:
   LDA.b $09                             ; $03BDFD
   AND.b #$03                            ; $03BDFF
@@ -6808,22 +6808,22 @@ CODE_03BDFD:
 CODE_03BE1D:
   LDA.b $32                             ; $03BE1D
   CMP.b #$06                            ; $03BE1F
-  BCS CODE_03BE26                       ; $03BE21
-  JMP CODE_03BE7A                       ; $03BE23
+  BCS SMB1_PowerUpObjHandler_GoDraw     ; $03BE21
+  JMP SMB1_PowerUpObjHandler_Exit       ; $03BE23
 
-CODE_03BE26:
-  JMP CODE_03BE68                       ; $03BE26
+SMB1_PowerUpObjHandler_GoDraw:
+  JMP SMB1_PowerUpObjHandler_Draw       ; $03BE26  JMP SMB1_PowerUpObjHandler_Draw
   incbin "!baserom":$01BE29..$01BE68    ; $03BE29-$03BE67 (63 bytes)
 
-CODE_03BE68:
-  JSR SMB1_RelativeEnemyPosition        ; $03BE68
+SMB1_PowerUpObjHandler_Draw:
+  JSR SMB1_RelativeEnemyPosition        ; $03BE68  relative pos, offscreen bits, bound box, DrawPowerUp, PlayerEnemyCollision, OffscreenBoundsCheck
   JSR SMB1_GetEnemyOffscreenBits        ; $03BE6B
   JSR SMB1_GetEnemyBoundBox             ; $03BE6E
   JSR SMB1_DrawPowerUp                  ; $03BE71
   JSR SMB1_PlayerEnemyCollision         ; $03BE74
   JSR SMB1_OffscreenBoundsCheck         ; $03BE77
 
-CODE_03BE7A:
+SMB1_PowerUpObjHandler_Exit:
   RTS                                   ; $03BE7A
   incbin "!baserom":$01BE7B..$01BE7D    ; $03BE7B-$03BE7C (2 bytes)
 
@@ -7231,15 +7231,15 @@ SMB1_MoveEnemySlowVert:
   LDY.b #$0F                            ; $03C142  gravity $0F, max 2
 CODE_03C144:
   LDA.b #$02                            ; $03C144
-  BNE CODE_03C14C                       ; $03C146
+  BNE SMB1_SetXMoveAmt                  ; $03C146
 
 SMB1_MoveJ_EnemyVertically:
   LDY.b #$1C                            ; $03C148  gravity $1C, max 3
 CODE_03C14A:
   LDA.b #$03                            ; $03C14A
 
-CODE_03C14C:
-  STY.b $00                             ; $03C14C
+SMB1_SetXMoveAmt:
+  STY.b $00                             ; $03C14C  $00 = Y (accel), gravity on slot X+1 via ImposeGravitySprObj, X = $9E
   INX                                   ; $03C14E
   JSR SMB1_ImposeGravitySprObj          ; $03C14F
   LDX.b $9E                             ; $03C152
@@ -8169,7 +8169,7 @@ CODE_03C805:
   LDA.b #$05                            ; $03C80F
   STA.b $29,x                           ; $03C811
 
-CODE_03C813:
+SMB1_InitFlyingCheepCheep_Exit:
   RTS                                   ; $03C813
   incbin "!baserom":$01C814..$01C81E    ; $03C814-$03C81D (10 bytes)
 SMB1_InitLongFirebar:
@@ -8199,7 +8199,7 @@ SMB1_InitShortFirebar:
   incbin "!baserom":$01C850..$01C870    ; $03C850-$03C86F (32 bytes)
 SMB1_InitFlyingCheepCheep:
   LDA.w $079B                           ; $03C870  frenzy $14: random speed/position around the player, Y=$F8
-  BNE CODE_03C813                       ; $03C873
+  BNE SMB1_InitFlyingCheepCheep_Exit    ; $03C873
   JSR SMB1_SmallBBox                    ; $03C875
   LDA.w $07B8,x                         ; $03C878
   AND.b #$03                            ; $03C87B
@@ -8214,7 +8214,7 @@ CODE_03C88C:
   STY.b $00                             ; $03C88C
   CPX.b $00                             ; $03C88E
   BCC CODE_03C895                       ; $03C890
-  JMP CODE_03C813                       ; $03C892
+  JMP SMB1_InitFlyingCheepCheep_Exit    ; $03C892
 CODE_03C895:
   LDA.w $07B7,x                         ; $03C895
   AND.b #$03                            ; $03C898
@@ -8966,7 +8966,7 @@ CODE_03CE70:
   DEC.w $020F,x                         ; $03CE75
   LDA.w $03D1                           ; $03CE78
   AND.b #$0C                            ; $03CE7B
-  BNE CODE_03CEE9                       ; $03CE7D
+  BNE SMB1_MoveHammerBroXDir            ; $03CE7D
   LDA.w $03A2,x                         ; $03CE7F
   BNE CODE_03CE9B                       ; $03CE82
   LDY.w $06CC                           ; $03CE84
@@ -8977,32 +8977,32 @@ CODE_03CE70:
   LDA.b $29,x                           ; $03CE92
   ORA.b #$08                            ; $03CE94
   STA.b $29,x                           ; $03CE96
-  JMP CODE_03CEE9                       ; $03CE98
+  JMP SMB1_MoveHammerBroXDir            ; $03CE98
 CODE_03CE9B:
   DEC.w $03A2,x                         ; $03CE9B
-  JMP CODE_03CEE9                       ; $03CE9E
+  JMP SMB1_MoveHammerBroXDir            ; $03CE9E
   incbin "!baserom":$01CEA1..$01CEA3    ; $03CEA1-$03CEA2 (2 bytes)
 CODE_03CEA3:
   LDA.b $29,x                           ; $03CEA3
   AND.b #$07                            ; $03CEA5
   CMP.b #$01                            ; $03CEA7
-  BEQ CODE_03CEE9                       ; $03CEA9
+  BEQ SMB1_MoveHammerBroXDir            ; $03CEA9
   STZ.b $00                             ; $03CEAB
   LDY.b #$FA                            ; $03CEAD
   LDA.w $0238,x                         ; $03CEAF
-  BMI CODE_03CEC7                       ; $03CEB2
+  BMI SMB1_ProcHammerBro_SetJump        ; $03CEB2
   LDY.b #$FD                            ; $03CEB4
   CMP.b #$70                            ; $03CEB6
   INC.b $00                             ; $03CEB8
-  BCC CODE_03CEC7                       ; $03CEBA
+  BCC SMB1_ProcHammerBro_SetJump        ; $03CEBA
   DEC.b $00                             ; $03CEBC
   LDA.w $07B8,x                         ; $03CEBE
   AND.b #$01                            ; $03CEC1
-  BNE CODE_03CEC7                       ; $03CEC3
+  BNE SMB1_ProcHammerBro_SetJump        ; $03CEC3
   LDY.b #$FA                            ; $03CEC5
 
-CODE_03CEC7:
-  STY.b $A1,x                           ; $03CEC7
+SMB1_ProcHammerBro_SetJump:
+  STY.b $A1,x                           ; $03CEC7  Y -> $A1,x jump speed, state bit 0, timer $0792 from $CEA1
   LDA.b $29,x                           ; $03CEC9
   ORA.b #$01                            ; $03CECB
   STA.b $29,x                           ; $03CECD
@@ -9019,8 +9019,8 @@ CODE_03CEDB:
   ORA.b #$C0                            ; $03CEE4
   STA.w $020F,x                         ; $03CEE6
 
-CODE_03CEE9:
-  LDY.b #$FC                            ; $03CEE9
+SMB1_MoveHammerBroXDir:
+  LDY.b #$FC                            ; $03CEE9  X speed +-4 by frame bit 6, faces the player
   LDA.b $09                             ; $03CEEB
   AND.b #$40                            ; $03CEED
   BNE CODE_03CEF3                       ; $03CEEF
@@ -9478,13 +9478,13 @@ CODE_03D26E:
   LDA.w $03AE                           ; $03D27C
   SEC                                   ; $03D27F
   SBC.b $06                             ; $03D280
-  JMP CODE_03D289                       ; $03D282
+  JMP SMB1_DrawFirebar_SetY             ; $03D282
 CODE_03D285:
   SEC                                   ; $03D285
   SBC.w $03AE                           ; $03D286
 
-CODE_03D289:
-  CMP.b #$59                            ; $03D289
+SMB1_DrawFirebar_SetY:
+  CMP.b #$59                            ; $03D289  |X offset| >= $59 -> hide ($F8), else Y = centre +- $02 into OAM
   BCC CODE_03D291                       ; $03D28B
   LDA.b #$F8                            ; $03D28D
   BNE CODE_03D2A6                       ; $03D28F
@@ -9538,8 +9538,8 @@ CODE_03D2DC:
 CODE_03D2E5:
   TYA                                   ; $03D2E5
 
-CODE_03D2E6:
-  SEC                                   ; $03D2E6
+SMB1_FirebarCollision_RowLoop:
+  SEC                                   ; $03D2E6  compares segment with the player box rows ($D1DF offsets)
   SBC.b $07                             ; $03D2E7
   BPL CODE_03D2F0                       ; $03D2E9
   EOR.b #$FF                            ; $03D2EB
@@ -9573,7 +9573,7 @@ CODE_03D310:
   CLC                                   ; $03D31B
   ADC.w $D1DF,y                         ; $03D31C
   INC.b $05                             ; $03D31F
-  JMP CODE_03D2E6                       ; $03D321
+  JMP SMB1_FirebarCollision_RowLoop     ; $03D321
 CODE_03D324:
   LDX.b #$01                            ; $03D324
   LDA.b $04                             ; $03D326
@@ -9654,7 +9654,7 @@ CODE_03D3A5:
   JSR SMB1_MoveEnemyHorizontally        ; $03D3A5
   LDY.b #$0D                            ; $03D3A8
   LDA.b #$05                            ; $03D3AA
-  JSR CODE_03C14C                       ; $03D3AC
+  JSR SMB1_SetXMoveAmt                  ; $03D3AC
   LDA.w $043D,x                         ; $03D3AF
   LSR                                   ; $03D3B2
   LSR                                   ; $03D3B3
@@ -9863,7 +9863,7 @@ CODE_03D503:
   LDY.w $1700                           ; $03D524
   INY                                   ; $03D527
   LDX.b #$18                            ; $03D528
-  JSR CODE_039400                       ; $03D52A
+  JSR SMB1_PutBlockMetatile_AtAddr      ; $03D52A
   LDX.b $9E                             ; $03D52D
   JSR SMB1_AdvanceVRAMBufferBy16        ; $03D52F
   LDA.b #$16                            ; $03D532
@@ -9906,11 +9906,11 @@ CODE_03D579:
   STZ.w $06CB                           ; $03D579
   LDA.w $0747                           ; $03D57C
   BEQ CODE_03D584                       ; $03D57F
-  JMP CODE_03D636                       ; $03D581
+  JMP SMB1_RunBowser_GoFlameCheck       ; $03D581
 CODE_03D584:
   LDA.w $0363                           ; $03D584
   BPL CODE_03D58C                       ; $03D587
-  JMP CODE_03D60B                       ; $03D589
+  JMP SMB1_RunBowser_HopAndHammers      ; $03D589
 CODE_03D58C:
   DEC.w $0364                           ; $03D58C
   BNE CODE_03D59E                       ; $03D58F
@@ -9939,11 +9939,11 @@ CODE_03D5A8:
   STA.w $079C                           ; $03D5C0
   LDA.w $021A,x                         ; $03D5C3
   CMP.b #$B0                            ; $03D5C6
-  BCS CODE_03D60B                       ; $03D5C8
+  BCS SMB1_RunBowser_HopAndHammers      ; $03D5C8
 CODE_03D5CA:
   LDA.b $09                             ; $03D5CA
   AND.b #$03                            ; $03D5CC
-  BNE CODE_03D60B                       ; $03D5CE
+  BNE SMB1_RunBowser_HopAndHammers      ; $03D5CE
   LDA.w $021A,x                         ; $03D5D0
   CMP.w $0366                           ; $03D5D3
   BNE CODE_03D5E4                       ; $03D5D6
@@ -9959,7 +9959,7 @@ CODE_03D5E4:
   STA.w $021A,x                         ; $03D5EB
   LDY.b $47,x                           ; $03D5EE
   CPY.b #$01                            ; $03D5F0
-  BEQ CODE_03D60B                       ; $03D5F2
+  BEQ SMB1_RunBowser_HopAndHammers      ; $03D5F2
   LDY.b #$FF                            ; $03D5F4
   SEC                                   ; $03D5F6
   SBC.w $0366                           ; $03D5F7
@@ -9970,11 +9970,11 @@ CODE_03D5E4:
   LDY.b #$01                            ; $03D601
 CODE_03D603:
   CMP.w $06DC                           ; $03D603
-  BCC CODE_03D60B                       ; $03D606
+  BCC SMB1_RunBowser_HopAndHammers      ; $03D606
   STY.w $0365                           ; $03D608
 
-CODE_03D60B:
-  LDA.w $0792,x                         ; $03D60B
+SMB1_RunBowser_HopAndHammers:
+  LDA.w $0792,x                         ; $03D60B  $0792 timer 0: MoveEnemySlowVert, world >= 6 spawns hammers every 4 frames
   BNE CODE_03D639                       ; $03D60E
   JSR SMB1_MoveEnemySlowVert            ; $03D610
   LDA.w $075F                           ; $03D613
@@ -9987,25 +9987,25 @@ CODE_03D60B:
 CODE_03D623:
   LDA.w $0238,x                         ; $03D623
   CMP.b #$80                            ; $03D626
-  BCC CODE_03D647                       ; $03D628
+  BCC SMB1_RunBowser_FlameCheck         ; $03D628
   LDA.w $07B7,x                         ; $03D62A
   AND.b #$03                            ; $03D62D
   TAY                                   ; $03D62F
   LDA.w $D55A,y                         ; $03D630
   STA.w $0792,x                         ; $03D633
 
-CODE_03D636:
-  JMP CODE_03D647                       ; $03D636
+SMB1_RunBowser_GoFlameCheck:
+  JMP SMB1_RunBowser_FlameCheck         ; $03D636  JMP SMB1_RunBowser_FlameCheck (timer freeze $0747)
 CODE_03D639:
   CMP.b #$01                            ; $03D639
-  BNE CODE_03D647                       ; $03D63B
+  BNE SMB1_RunBowser_FlameCheck         ; $03D63B
   DEC.w $0238,x                         ; $03D63D
   JSR SMB1_InitVStf                     ; $03D640
   LDA.b #$FE                            ; $03D643
   STA.b $A1,x                           ; $03D645
 
-CODE_03D647:
-  LDA.w $075F                           ; $03D647
+SMB1_RunBowser_FlameCheck:
+  LDA.w $075F                           ; $03D647  $079C timer: SetFlameTimer, $06CB=$15 (flame), then BowserGfxHandler
   CMP.b #$07                            ; $03D64A
   BEQ CODE_03D652                       ; $03D64C
   CMP.b #$05                            ; $03D64E
@@ -10018,7 +10018,7 @@ CODE_03D652:
   LDA.w $0363                           ; $03D65C
   EOR.b #$80                            ; $03D65F
   STA.w $0363                           ; $03D661
-  BMI CODE_03D647                       ; $03D664
+  BMI SMB1_RunBowser_FlameCheck         ; $03D664
   JSR SMB1_SetFlameTimer                ; $03D666
   LDY.w $06CC                           ; $03D669
   BEQ CODE_03D671                       ; $03D66C
@@ -10435,15 +10435,15 @@ CODE_03D979:
   BEQ CODE_03D989                       ; $03D97B
 CODE_03D97D:
   JSR SMB1_MovePlatformUp               ; $03D97D
-  JMP CODE_03D98C                       ; $03D980
+  JMP SMB1_BalancePlatform_MovePartner  ; $03D980
 CODE_03D983:
   JSR SMB1_StopPlatforms                ; $03D983
-  JMP CODE_03D98C                       ; $03D986
+  JMP SMB1_BalancePlatform_MovePartner  ; $03D986
 CODE_03D989:
   JSR SMB1_MovePlatformDown             ; $03D989
 
-CODE_03D98C:
-  LDY.b $29,x                           ; $03D98C
+SMB1_BalancePlatform_MovePartner:
+  LDY.b $29,x                           ; $03D98C  partner ($29,x) moves the opposite way; player follows via PositionPlayerOnVPlat
   PLA                                   ; $03D98E
   SEC                                   ; $03D98F
   SBC.w $0238,x                         ; $03D990
@@ -10459,7 +10459,7 @@ CODE_03D9A3:
   LDA.w $00A1,y                         ; $03D9A5
   ORA.w $043D,y                         ; $03D9A8
   BNE CODE_03D9B0                       ; $03D9AB
-  JMP CODE_03DABF                       ; $03D9AD
+  JMP SMB1_BalancePlatform_Exit         ; $03D9AD
 CODE_03D9B0:
   LDA.w $00A1,y                         ; $03D9B0
   PHA                                   ; $03D9B3
@@ -10497,7 +10497,7 @@ CODE_03D9DF:
   BCS CODE_03D9F1                       ; $03D9E8
   CMP.b $F5                             ; $03D9EA
   BCC CODE_03D9F1                       ; $03D9EC
-  JMP CODE_03DA4A                       ; $03D9EE
+  JMP SMB1_BalancePlatform_PartnerRope  ; $03D9EE
 CODE_03D9F1:
   TYA                                   ; $03D9F1
   AND.w #$00FF                          ; $03D9F2
@@ -10540,8 +10540,8 @@ CODE_03DA3C:
   ADC.w #$0008                          ; $03DA44
   STA.w $1700                           ; $03DA47
 
-CODE_03DA4A:
-  SEP.b #$30                            ; $03DA4A
+SMB1_BalancePlatform_PartnerRope:
+  SEP.b #$30                            ; $03DA4A  second SetupPlatformRope with negated speed, rope tiles into $1700
   LDA.w $0029,y                         ; $03DA4C
   TAY                                   ; $03DA4F
   PLA                                   ; $03DA50
@@ -10554,7 +10554,7 @@ CODE_03DA4A:
   BCS CODE_03DA68                       ; $03DA5F
   CMP.b $F5                             ; $03DA61
   BCC CODE_03DA68                       ; $03DA63
-  JMP CODE_03DABC                       ; $03DA65
+  JMP SMB1_BalancePlatform_PullExit     ; $03DA65
 CODE_03DA68:
   LDX.w $1700                           ; $03DA68
   LDA.b $00                             ; $03DA6B
@@ -10595,12 +10595,12 @@ CODE_03DAAC:
   STA.w $1700                           ; $03DAB7
   BRA CODE_03DABD                       ; $03DABA
 
-CODE_03DABC:
+SMB1_BalancePlatform_PullExit:
   PLA                                   ; $03DABC
 CODE_03DABD:
   SEP.b #$30                            ; $03DABD
 
-CODE_03DABF:
+SMB1_BalancePlatform_Exit:
   LDX.b $9E                             ; $03DABF
   RTS                                   ; $03DAC1
 
@@ -10707,18 +10707,18 @@ SMB1_YMovingPlatform:
   BNE CODE_03DB6F                       ; $03DB6A
   INC.w $0238,x                         ; $03DB6C
 CODE_03DB6F:
-  BRA CODE_03DB81                       ; $03DB6F
+  BRA SMB1_ChkYPlatCollision            ; $03DB6F
 CODE_03DB71:
   LDA.w $0238,x                         ; $03DB71
   CMP.b $5E,x                           ; $03DB74
   BCC CODE_03DB7E                       ; $03DB76
   JSR SMB1_MovePlatformUp               ; $03DB78
-  JMP CODE_03DB81                       ; $03DB7B
+  JMP SMB1_ChkYPlatCollision            ; $03DB7B
 CODE_03DB7E:
   JSR SMB1_MovePlatformDown             ; $03DB7E
 
-CODE_03DB81:
-  LDA.w $03A2,x                         ; $03DB81
+SMB1_ChkYPlatCollision:
+  LDA.w $03A2,x                         ; $03DB81  $03A2,x >= 0 -> PositionPlayerOnVPlat
   BMI CODE_03DB89                       ; $03DB84
   JSR SMB1_PositionPlayerOnVPlat        ; $03DB86
 CODE_03DB89:
@@ -10767,7 +10767,7 @@ CODE_03DBD2:
   RTS                                   ; $03DBD2
 SMB1_MoveLargeLiftPlat:
   JSR SMB1_MoveLiftPlatforms            ; $03DBD3  enemies $26/$27
-  JMP CODE_03DB81                       ; $03DBD6
+  JMP SMB1_ChkYPlatCollision            ; $03DBD6
 
 SMB1_MoveSmallPlatform:
   JSR SMB1_MoveLiftPlatforms            ; $03DBD9  enemies $2B/$2C
@@ -10926,7 +10926,7 @@ CODE_03DCEE:
   LDA.b $1C,x                           ; $03DCEE
   CMP.b #$02                            ; $03DCF0
   BNE CODE_03DCF7                       ; $03DCF2
-  JMP CODE_03DDBD                       ; $03DCF4
+  JMP SMB1_HandleEnemyFBallCol_Exit     ; $03DCF4
 CODE_03DCF7:
   CMP.b #$2D                            ; $03DCF7
   BNE CODE_03DD75                       ; $03DCF9
@@ -10940,12 +10940,12 @@ CODE_03DCFB:
   LDA.w $0283                           ; $03DD0A
   CMP.b #$01                            ; $03DD0D
   BEQ CODE_03DD14                       ; $03DD0F
-  JMP CODE_03DDBD                       ; $03DD11
+  JMP SMB1_HandleEnemyFBallCol_Exit     ; $03DD11
 CODE_03DD14:
   STZ.w $03CA                           ; $03DD14
   LDA.b #$01                            ; $03DD17
   STA.w $03CB                           ; $03DD19
-  JMP CODE_03DDBD                       ; $03DD1C
+  JMP SMB1_HandleEnemyFBallCol_Exit     ; $03DD1C
 CODE_03DD1F:
   LDA.b #$08                            ; $03DD1F
   STA.w $014B                           ; $03DD21
@@ -10993,11 +10993,11 @@ CODE_03DD6D:
   BNE CODE_03DDAA                       ; $03DD73
 CODE_03DD75:
   CMP.b #$08                            ; $03DD75
-  BEQ CODE_03DDBD                       ; $03DD77
+  BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DD77
   CMP.b #$0C                            ; $03DD79
-  BEQ CODE_03DDBD                       ; $03DD7B
+  BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DD7B
   CMP.b #$15                            ; $03DD7D
-  BCS CODE_03DDBD                       ; $03DD7F
+  BCS SMB1_HandleEnemyFBallCol_Exit     ; $03DD7F
 
 SMB1_ShellOrBlockDefeat:
   LDA.b $1C,x                           ; $03DD81  state | $20, points (2, 6 hammer bro, 1 goomba), sound 3
@@ -11025,12 +11025,12 @@ CODE_03DDAA:
   JSR SMB1_SetupFloateyNumber           ; $03DDAA
   LDA.w $1600                           ; $03DDAD
   CMP.b #$03                            ; $03DDB0
-  BEQ CODE_03DDBD                       ; $03DDB2
+  BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DDB2
   LDA.b #$03                            ; $03DDB4
   STA.w $1600                           ; $03DDB6
   JSL SMB1_SpawnHitEffect               ; $03DDB9
 
-CODE_03DDBD:
+SMB1_HandleEnemyFBallCol_Exit:
   RTS                                   ; $03DDBD
 
 SMB1_PlayerHammerCollision:
@@ -11347,7 +11347,7 @@ CODE_03DFF1:
   JSR SMB1_EnemyFacePlayer              ; $03E005
   LDA.w DATA_03DE53,y                   ; $03E008
   STA.b $5E,x                           ; $03E00B
-  JMP CODE_03E02F                       ; $03E00D
+  JMP SMB1_SetStompBounceSpeed          ; $03E00D
 DATA_03E010:
 ; data, 2 bytes (extent guessed); from read at $03E029
   incbin "!baserom":$01E010..$01E012    ; $03E010-$03E011 (2 bytes)
@@ -11364,8 +11364,8 @@ CODE_03E012:
   LDA.w DATA_03E010,y                   ; $03E029
   STA.w $07A2,x                         ; $03E02C
 
-CODE_03E02F:
-  LDA.b #$FB                            ; $03E02F
+SMB1_SetStompBounceSpeed:
+  LDA.b #$FB                            ; $03E02F  player Y speed $A0 = $FB
   STA.b $A0                             ; $03E031
   RTS                                   ; $03E033
 
@@ -11592,14 +11592,14 @@ SMB1_EnemyTurnAround:
   CMP.b #$05                            ; $03E1C8
   BEQ CODE_03E1E6                       ; $03E1CA
   CMP.b #$12                            ; $03E1CC
-  BEQ CODE_03E1D8                       ; $03E1CE
+  BEQ SMB1_ReverseEnemyXSpeed           ; $03E1CE
   CMP.b #$0E                            ; $03E1D0
-  BEQ CODE_03E1D8                       ; $03E1D2
+  BEQ SMB1_ReverseEnemyXSpeed           ; $03E1D2
   CMP.b #$07                            ; $03E1D4
   BCS CODE_03E1E6                       ; $03E1D6
 
-CODE_03E1D8:
-  LDA.b $5E,x                           ; $03E1D8
+SMB1_ReverseEnemyXSpeed:
+  LDA.b $5E,x                           ; $03E1D8  negate $5E,x, direction $47,x ^= 3
   EOR.b #$FF                            ; $03E1DA
   TAY                                   ; $03E1DC
   INY                                   ; $03E1DD
@@ -12290,15 +12290,15 @@ SMB1_ImpedePlayerMove:
   CPY.b #$00                            ; $03E6BF
   BMI CODE_03E6ED                       ; $03E6C1
   LDA.b #$FF                            ; $03E6C3
-  JMP CODE_03E6D0                       ; $03E6C5
+  JMP SMB1_ImpedePlayerMove_Push        ; $03E6C5
 CODE_03E6C8:
   LDX.b #$02                            ; $03E6C8
   CPY.b #$01                            ; $03E6CA
   BPL CODE_03E6ED                       ; $03E6CC
   LDA.b #$01                            ; $03E6CE
 
-CODE_03E6D0:
-  LDY.b #$10                            ; $03E6D0
+SMB1_ImpedePlayerMove_Push:
+  LDY.b #$10                            ; $03E6D0  A = +-1 added to player X/page, X speed $5D = 0, $078D = $10
   STY.w $078D                           ; $03E6D2
   LDY.b #$00                            ; $03E6D5
   STY.b $5D                             ; $03E6D7
@@ -12542,12 +12542,12 @@ CODE_03E85B:
   BCC CODE_03E868                       ; $03E85F
   LDA.b $29,x                           ; $03E861
   ORA.b #$40                            ; $03E863
-  JMP CODE_03E86B                       ; $03E865
+  JMP SMB1_ChkForRedKoopa_SetState      ; $03E865
 CODE_03E868:
   LDA.w $E726,y                         ; $03E868
 
-CODE_03E86B:
-  STA.b $29,x                           ; $03E86B
+SMB1_ChkForRedKoopa_SetState:
+  STA.b $29,x                           ; $03E86B  STA $29,x, falls into DoEnemySideCheck
 
 SMB1_DoEnemySideCheck:
   LDA.w $0238,x                         ; $03E86D  side block check at Y offsets $16/$17 -> ChkForBump_HammerBroJ
@@ -12591,9 +12591,9 @@ CODE_03E8AA:
   LDA.b #$00                            ; $03E8B0
   STA.b $00                             ; $03E8B2
   LDY.b #$FA                            ; $03E8B4
-  JMP CODE_03CEC7                       ; $03E8B6
+  JMP SMB1_ProcHammerBro_SetJump        ; $03E8B6
 CODE_03E8B9:
-  JMP CODE_03E1D8                       ; $03E8B9
+  JMP SMB1_ReverseEnemyXSpeed           ; $03E8B9
 
 SMB1_PlayerEnemyDiff:
   LDA.w $021A,x                         ; $03E8BC  $00 = enemy X - player X, A = page difference (N = enemy left of player)
@@ -13001,12 +13001,12 @@ SMB1_BlockBufferCollision:
   PLA                                   ; $03EBB6
   BNE CODE_03EBBF                       ; $03EBB7
   LDA.w $0237,x                         ; $03EBB9
-  JMP CODE_03EBC2                       ; $03EBBC
+  JMP SMB1_BlockBufferColli_SetLowNybble; $03EBBC
 CODE_03EBBF:
   LDA.w $0219,x                         ; $03EBBF
 
-CODE_03EBC2:
-  AND.b #$0F                            ; $03EBC2
+SMB1_BlockBufferColli_SetLowNybble:
+  AND.b #$0F                            ; $03EBC2  $04 = coord & $0F; metatiles $62/$63 read as 0 unless $E4
   STA.b $04                             ; $03EBC4
   LDA.b $E4                             ; $03EBC6
   BNE CODE_03EBD6                       ; $03EBC8
@@ -13068,7 +13068,7 @@ SMB1_DumpTwoSpr:
 SMB1_DrawLargePlatform:
   LDA.w $0743                           ; $03EC5E  6 sprites (tile $87, attr $2C), offscreen masking; cloud override -> $05:CDEB
   BEQ CODE_03EC66                       ; $03EC61
-  JMP CODE_03ECEA                       ; $03EC63
+  JMP SMB1_DrawCloudPlatform_Near       ; $03EC63
 CODE_03EC66:
   LDY.w $0B46,x                         ; $03EC66
   STY.b $02                             ; $03EC69
@@ -13130,8 +13130,8 @@ CODE_03ECE6:
 CODE_03ECE9:
   RTS                                   ; $03ECE9
 
-CODE_03ECEA:
-  JSL CODE_05CDEB                       ; $03ECEA
+SMB1_DrawCloudPlatform_Near:
+  JSL SMB1_DrawCloudPlatform            ; $03ECEA
   RTS                                   ; $03ECEE
   incbin "!baserom":$01ECEF..$01ED03    ; $03ECEF-$03ED02 (20 bytes)
 
@@ -13262,7 +13262,7 @@ SMB1_DrawBulletBill_Near:
   RTS                                   ; $03EF0B
 CODE_03EF0C:
   CMP.b #$33                            ; $03EF0C
-  BNE CODE_03EF1E                       ; $03EF0E
+  BNE SMB1_DrawEnemyByID                ; $03EF0E
   LDA.b $BC,x                           ; $03EF10
   CMP.b #$02                            ; $03EF12
   BNE CODE_03EF19                       ; $03EF14
@@ -13271,8 +13271,8 @@ CODE_03EF19:
   JSL SMB1_DrawBulletBill               ; $03EF19
   RTS                                   ; $03EF1D
 
-CODE_03EF1E:
-  CMP.b #$2D                            ; $03EF1E
+SMB1_DrawEnemyByID:
+  CMP.b #$2D                            ; $03EF1E  A = enemy id: $2D Bowser, $35 retainer/princess, else the generic metasprite drawer
   BNE CODE_03EF27                       ; $03EF20
   JSL SMB1_DrawBowser                   ; $03EF22
   RTS                                   ; $03EF26
@@ -13422,7 +13422,7 @@ CODE_03F027:
 CODE_03F02D:
   STX.b $F0                             ; $03F02D
 CODE_03F02F:
-  JMP CODE_03F12D                       ; $03F02F
+  JMP SMB1_EnemyGfx_DrawRows            ; $03F02F
 CODE_03F032:
   LDA.w $0363                           ; $03F032
   AND.b #$01                            ; $03F035
@@ -13460,7 +13460,7 @@ CODE_03F05E:
   BCS CODE_03F071                       ; $03F06D
   LDX.b #$96                            ; $03F06F
 CODE_03F071:
-  JMP CODE_03F11A                       ; $03F071
+  JMP SMB1_EnemyGfx_ChkDefeated         ; $03F071
 CODE_03F074:
   LDA.b $EF                             ; $03F074
   CMP.b #$04                            ; $03F076
@@ -13501,7 +13501,7 @@ CODE_03F0AE:
   LDA.b $ED                             ; $03F0B6
   BEQ CODE_03F0DD                       ; $03F0B8
   AND.b #$08                            ; $03F0BA
-  BEQ CODE_03F11A                       ; $03F0BC
+  BEQ SMB1_EnemyGfx_ChkDefeated         ; $03F0BC
   LDX.b #$B4                            ; $03F0BE
   BNE CODE_03F0DD                       ; $03F0C0
 CODE_03F0C2:
@@ -13509,11 +13509,11 @@ CODE_03F0C2:
   BEQ CODE_03F0DD                       ; $03F0C4
   LDA.w $07A2,y                         ; $03F0C6
   CMP.b #$05                            ; $03F0C9
-  BCS CODE_03F11A                       ; $03F0CB
+  BCS SMB1_EnemyGfx_ChkDefeated         ; $03F0CB
   CPX.b #$3C                            ; $03F0CD
   BNE CODE_03F0DD                       ; $03F0CF
   CMP.b #$01                            ; $03F0D1
-  BEQ CODE_03F11A                       ; $03F0D3
+  BEQ SMB1_EnemyGfx_ChkDefeated         ; $03F0D3
   INC.b $02                             ; $03F0D5
   INC.b $02                             ; $03F0D7
   INC.b $02                             ; $03F0D9
@@ -13521,58 +13521,58 @@ CODE_03F0C2:
 CODE_03F0DD:
   LDA.b $EF                             ; $03F0DD
   CMP.b #$06                            ; $03F0DF
-  BEQ CODE_03F11A                       ; $03F0E1
+  BEQ SMB1_EnemyGfx_ChkDefeated         ; $03F0E1
   CMP.b #$08                            ; $03F0E3
-  BEQ CODE_03F11A                       ; $03F0E5
+  BEQ SMB1_EnemyGfx_ChkDefeated         ; $03F0E5
   CMP.b #$0C                            ; $03F0E7
-  BEQ CODE_03F11A                       ; $03F0E9
+  BEQ SMB1_EnemyGfx_ChkDefeated         ; $03F0E9
   CMP.b #$18                            ; $03F0EB
-  BCS CODE_03F11A                       ; $03F0ED
+  BCS SMB1_EnemyGfx_ChkDefeated         ; $03F0ED
   LDY.b #$00                            ; $03F0EF
   CMP.b #$15                            ; $03F0F1
   BNE CODE_03F105                       ; $03F0F3
   INY                                   ; $03F0F5
   LDA.w $075F                           ; $03F0F6
   CMP.b #$07                            ; $03F0F9
-  BCS CODE_03F11A                       ; $03F0FB
+  BCS SMB1_EnemyGfx_ChkDefeated         ; $03F0FB
   LDX.b #$A2                            ; $03F0FD
   LDA.b #$03                            ; $03F0FF
   STA.b $EC                             ; $03F101
-  BNE CODE_03F11A                       ; $03F103
+  BNE SMB1_EnemyGfx_ChkDefeated         ; $03F103
 CODE_03F105:
   LDA.b $09                             ; $03F105
   AND.w DATA_03EEC4,y                   ; $03F107
-  BNE CODE_03F11A                       ; $03F10A
+  BNE SMB1_EnemyGfx_ChkDefeated         ; $03F10A
 CODE_03F10C:
   LDA.b $ED                             ; $03F10C
   AND.b #$A0                            ; $03F10E
   ORA.w $0747                           ; $03F110
-  BNE CODE_03F11A                       ; $03F113
+  BNE SMB1_EnemyGfx_ChkDefeated         ; $03F113
   TXA                                   ; $03F115
   CLC                                   ; $03F116
   ADC.b #$06                            ; $03F117
   TAX                                   ; $03F119
 
-CODE_03F11A:
-  LDA.b $ED                             ; $03F11A
+SMB1_EnemyGfx_ChkDefeated:
+  LDA.b $ED                             ; $03F11A  $ED bit 5 and code >= 4 -> vertical flip flag $F0
   AND.b #$20                            ; $03F11C
-  BEQ CODE_03F12D                       ; $03F11E
+  BEQ SMB1_EnemyGfx_DrawRows            ; $03F11E
   LDA.b $EF                             ; $03F120
   CMP.b #$04                            ; $03F122
-  BCC CODE_03F12D                       ; $03F124
+  BCC SMB1_EnemyGfx_DrawRows            ; $03F124
   LDY.b #$01                            ; $03F126
   STY.b $F0                             ; $03F128
   DEY                                   ; $03F12A
   STY.b $EC                             ; $03F12B
 
-CODE_03F12D:
-  LDY.b $EB                             ; $03F12D
-  JSL CODE_05E8CA                       ; $03F12F
+SMB1_EnemyGfx_DrawRows:
+  LDY.b $EB                             ; $03F12D  three DrawEnemyObjRow, bracketed by $05:E8CA / $05:E9AB
+  JSL SMB1_DrawShellEnemy               ; $03F12F
   BCS CODE_03F142                       ; $03F133
   JSR SMB1_DrawEnemyObjRow              ; $03F135
   JSR SMB1_DrawEnemyObjRow              ; $03F138
   JSR SMB1_DrawEnemyObjRow              ; $03F13B
-  JSL CODE_05E9AB                       ; $03F13E
+  JSL SMB1_BobRetainerSprites           ; $03F13E
 CODE_03F142:
   LDX.b $9E                             ; $03F142
   LDY.w $0B46,x                         ; $03F144
@@ -13607,7 +13607,7 @@ CODE_03F188:
   CMP.b #$08                            ; $03F18A
   BNE CODE_03F191                       ; $03F18C
 CODE_03F18E:
-  JMP CODE_03F295                       ; $03F18E
+  JMP SMB1_EnemyGfx_Finish              ; $03F18E
 CODE_03F191:
   LDA.b $F0                             ; $03F191
   BEQ CODE_03F1D2                       ; $03F193
@@ -13651,7 +13651,7 @@ CODE_03F1D2:
   LDX.b $EC                             ; $03F1D9
   CMP.b #$05                            ; $03F1DB
   BNE CODE_03F1E2                       ; $03F1DD
-  JMP CODE_03F295                       ; $03F1DF
+  JMP SMB1_EnemyGfx_Finish              ; $03F1DF
 CODE_03F1E2:
   CMP.b #$07                            ; $03F1E2
   BEQ CODE_03F1FA                       ; $03F1E4
@@ -13707,11 +13707,11 @@ CODE_03F23A:
   STA.w $0917,y                         ; $03F251
   LDX.w $079B                           ; $03F254
   CPX.b #$10                            ; $03F257
-  BCS CODE_03F295                       ; $03F259
+  BCS SMB1_EnemyGfx_Finish              ; $03F259
   STA.w $090F,y                         ; $03F25B
   AND.b #$BF                            ; $03F25E
   STA.w $090B,y                         ; $03F260
-  BCC CODE_03F295                       ; $03F263
+  BCC SMB1_EnemyGfx_Finish              ; $03F263
 CODE_03F265:
   LDA.w $0903,y                         ; $03F265
   AND.b #$BF                            ; $03F268
@@ -13722,7 +13722,7 @@ CODE_03F265:
 CODE_03F275:
   LDA.b $EF                             ; $03F275
   CMP.b #$18                            ; $03F277
-  BCC CODE_03F295                       ; $03F279
+  BCC SMB1_EnemyGfx_Finish              ; $03F279
   LDA.b #$AC                            ; $03F27B
   STA.w $090B,y                         ; $03F27D
   STA.w $0913,y                         ; $03F280
@@ -13734,8 +13734,8 @@ CODE_03F275:
   ORA.b #$40                            ; $03F290
   STA.w $0907,y                         ; $03F292
 
-CODE_03F295:
-  LDA.b $EF                             ; $03F295
+SMB1_EnemyGfx_Finish:
+  LDA.b $EF                             ; $03F295  code $0D bottom-row tile fix, then SprObjectOffscrChk
   CMP.b #$0D                            ; $03F297
   BNE SMB1_SprObjectOffscrChk           ; $03F299
   LDA.w $0913,y                         ; $03F29B
@@ -13807,8 +13807,8 @@ SMB1_DrawOneSpriteRow:
 CODE_03F30B:
   JMP SMB1_DrawSpriteObject             ; $03F30B
 
-CODE_03F30E:
-  STA.b $01                             ; $03F30E
+SMB1_DrawSpriteObject_Page08_A:
+  STA.b $01                             ; $03F30E  $01 = A, DrawSpriteObject into OAM $0800 page
   JMP SMB1_DrawSpriteObject_Page08      ; $03F310
 
 SMB1_MoveESprRowOffscreen:
@@ -14204,7 +14204,7 @@ CODE_03F720:
 CODE_03F72F:
   STZ.w $0E40                           ; $03F72F
 CODE_03F732:
-  JSL CODE_05D7A1                       ; $03F732
+  JSL SMB1_RunPlayerPuffs               ; $03F732
 CODE_03F736:
   LDA.b $0F                             ; $03F736
   CMP.b #$03                            ; $03F738
@@ -14407,7 +14407,7 @@ CODE_03F89B:
   BEQ CODE_03F8CD                       ; $03F8A6
   PHY                                   ; $03F8A8
   PHX                                   ; $03F8A9
-  JSR CODE_03EF1E                       ; $03F8AA
+  JSR SMB1_DrawEnemyByID                ; $03F8AA
   PLX                                   ; $03F8AD
   LDA.w $0B46,x                         ; $03F8AE
   TAY                                   ; $03F8B1
@@ -14423,13 +14423,13 @@ CODE_03F89B:
   PLY                                   ; $03F8CA
   BRA CODE_03F8D2                       ; $03F8CB
 CODE_03F8CD:
-  JSR CODE_03FA6E                       ; $03F8CD
+  JSR SMB1_IntermediateDrawEnemy16      ; $03F8CD
   BRA CODE_03F915                       ; $03F8D0
 CODE_03F8D2:
   LDA.b $1C,x                           ; $03F8D2
   CMP.b #$12                            ; $03F8D4
   BNE CODE_03F8DB                       ; $03F8D6
-  JSR CODE_03FA17                       ; $03F8D8
+  JSR SMB1_IntermediateDrawEnemy12      ; $03F8D8
 CODE_03F8DB:
   INY                                   ; $03F8DB
   INX                                   ; $03F8DC
@@ -14496,7 +14496,7 @@ CODE_03F93A:
   CLC                                   ; $03F940
   ADC.b #$18                            ; $03F941
   STA.b $E2                             ; $03F943
-  JMP CODE_03F98E                       ; $03F945
+  JMP SMB1_SetupIntermediateEnemy_Exit  ; $03F945
 CODE_03F948:
   STZ.w $00BC,x                         ; $03F948
   STA.b $1C,x                           ; $03F94B
@@ -14530,12 +14530,12 @@ CODE_03F967:
   CMP.b #$05                            ; $03F980
   BNE CODE_03F98A                       ; $03F982
   STA.w $0E85                           ; $03F984
-  JSR CODE_03FB36                       ; $03F987
+  JSR SMB1_IntermediateDrawHammer       ; $03F987
 CODE_03F98A:
   LDA.b #$02                            ; $03F98A
   STA.b $47,x                           ; $03F98C
 
-CODE_03F98E:
+SMB1_SetupIntermediateEnemy_Exit:
   RTS                                   ; $03F98E
 
 SMB1_SetupIntermediateBackground:
@@ -14577,8 +14577,8 @@ SMB1_SetupIntermediateBackground:
   RTS                                   ; $03F9E5
   incbin "!baserom":$01F9E6..$01FA17    ; $03F9E6-$03FA16 (49 bytes)
 
-CODE_03FA17:
-  PHY                                   ; $03FA17
+SMB1_IntermediateDrawEnemy12:
+  PHY                                   ; $03FA17  id $12: 3 rows of 2 sprites (tiles $FA11) at OAM $0990, attr $2A
   LDA.b #$03                            ; $03FA18
   STA.b $03                             ; $03FA1A
   LDA.w $0238,x                         ; $03FA1C
@@ -14624,8 +14624,8 @@ CODE_03FA29:
   PLY                                   ; $03FA6C
   RTS                                   ; $03FA6D
 
-CODE_03FA6E:
-  PHY                                   ; $03FA6E
+SMB1_IntermediateDrawEnemy16:
+  PHY                                   ; $03FA6E  id $16: fixed 6-sprite picture at OAM $0990 + tiles $86/$87 at $09F0
   PHX                                   ; $03FA6F
   LDA.w $0238,x                         ; $03FA70
   STA.w $03B9                           ; $03FA73
@@ -14708,8 +14708,8 @@ CODE_03FA6E:
   PLY                                   ; $03FB34
   RTS                                   ; $03FB35
 
-CODE_03FB36:
-  LDA.w $0238,x                         ; $03FB36
+SMB1_IntermediateDrawHammer:
+  LDA.w $0238,x                         ; $03FB36  id 5: one 16x16 sprite tile $44 at OAM $0880 above it
   SEC                                   ; $03FB39
   SBC.b #$0A                            ; $03FB3A
   STA.w $0881                           ; $03FB3C
@@ -14746,7 +14746,7 @@ SMB1_DrawPlayerLoop:
   LDA.w DATA_03F63E,x                   ; $03FB7E  draws $07 rows of 2 sprites from $F63E/$F63F
   STA.b $00                             ; $03FB81
   LDA.w DATA_03F63F,x                   ; $03FB83
-  JSR CODE_03F30E                       ; $03FB86
+  JSR SMB1_DrawSpriteObject_Page08_A    ; $03FB86
   DEC.b $07                             ; $03FB89
   BNE SMB1_DrawPlayerLoop               ; $03FB8B
   LDA.b $05                             ; $03FB8D

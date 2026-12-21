@@ -619,8 +619,8 @@ CODE_2BA130:
   RTS                                   ; $2BA135
   incbin "!baserom":$15A136..$15A146    ; $2BA136-$2BA145 (16 bytes)
 
-CODE_2BA146:
-  REP.b #$20                            ; $2BA146
+SMW_EndingDraw4x2BlockPairAt0:
+  REP.b #$20                            ; $2BA146  $00/$02/$04 = 0, Y $3F, OAM $0350 -> SMW_EndingDraw4x2BlockPair
   LDA.w #$003F                          ; $2BA148
   STA.b $08                             ; $2BA14B
   STA.b $0A                             ; $2BA14D
@@ -630,15 +630,15 @@ CODE_2BA146:
   LDY.b #$00                            ; $2BA155
   LDX.b #$50                            ; $2BA157
 
-CODE_2BA159:
-  REP.b #$20                            ; $2BA159
+SMW_EndingDraw4x2BlockPair:
+  REP.b #$20                            ; $2BA159  SMW_EndingDraw4x2TileBlock at $00+$80, then again at $80-$04-$40
   LDA.b $00                             ; $2BA15B
   CLC                                   ; $2BA15D
   ADC.w #$0080                          ; $2BA15E
   STA.b $00                             ; $2BA161
   STA.b $02                             ; $2BA163
   SEP.b #$20                            ; $2BA165
-  JSR CODE_2BA183                       ; $2BA167
+  JSR SMW_EndingDraw4x2TileBlock        ; $2BA167
   REP.b #$20                            ; $2BA16A
   LDA.w #$0080                          ; $2BA16C
   SEC                                   ; $2BA16F
@@ -652,8 +652,8 @@ CODE_2BA159:
   STA.b $0A                             ; $2BA17F
   SEP.b #$20                            ; $2BA181
 
-CODE_2BA183:
-  LDA.b $01                             ; $2BA183
+SMW_EndingDraw4x2TileBlock:
+  LDA.b $01                             ; $2BA183  8 16x16 OAM tiles from $2BA136 (props $35) at $0300,x, 4 per row, rows $10 apart
   BNE CODE_2BA1AB                       ; $2BA185
   LDA.w $A136,y                         ; $2BA187
   STA.w $0302,x                         ; $2BA18A
@@ -698,7 +698,7 @@ CODE_2BA1CD:
   INY                                   ; $2BA1CD
   TYA                                   ; $2BA1CE
   AND.b #$07                            ; $2BA1CF
-  BNE CODE_2BA183                       ; $2BA1D1
+  BNE SMW_EndingDraw4x2TileBlock        ; $2BA1D1
   RTS                                   ; $2BA1D3
 
 SMW_RunEndingStep:
@@ -822,9 +822,9 @@ CODE_2BA2C3:
   CMP.w #$0030                          ; $2BA2D1
   BNE CODE_2BA2E0                       ; $2BA2D4
   LDA.w $1442                           ; $2BA2D6
-  BNE CODE_2BA2FC                       ; $2BA2D9
+  BNE SMW_EndingUpdateObjects7To13      ; $2BA2D9
   INC.w $1442                           ; $2BA2DB
-  BRA CODE_2BA2FC                       ; $2BA2DE
+  BRA SMW_EndingUpdateObjects7To13      ; $2BA2DE
 CODE_2BA2E0:
   SEP.b #$20                            ; $2BA2E0
   LDX.b #$0D                            ; $2BA2E2
@@ -843,8 +843,8 @@ CODE_2BA2F7:
   CPX.b #$06                            ; $2BA2F8
   BNE CODE_2BA2E4                       ; $2BA2FA
 
-CODE_2BA2FC:
-  SEP.b #$20                            ; $2BA2FC
+SMW_EndingUpdateObjects7To13:
+  SEP.b #$20                            ; $2BA2FC  SMW_EndingBounceObjects7To13 + SMW_EndingDrawObjects7To13
   LDA.b #$AF                            ; $2BA2FE
   STA.b $0E                             ; $2BA300
   JSR SMW_EndingBounceObjects7To13      ; $2BA302
@@ -1011,21 +1011,21 @@ CODE_2BA457:
   BRL CODE_2BA510                       ; $2BA459
 CODE_2BA45C:
   DEC.w $1459                           ; $2BA45C
-  BPL CODE_2BA478                       ; $2BA45F
+  BPL SMW_EndingDrawSceneBy1458         ; $2BA45F
   LDA.b #$06                            ; $2BA461
   STA.w $1459                           ; $2BA463
   INC.w $1458                           ; $2BA466
   LDA.w $1458                           ; $2BA469
   CMP.b #$0B                            ; $2BA46C
-  BNE CODE_2BA478                       ; $2BA46E
+  BNE SMW_EndingDrawSceneBy1458         ; $2BA46E
   LDA.b #$0A                            ; $2BA470
   STA.w $1458                           ; $2BA472
   INC.w $1442                           ; $2BA475
 
-CODE_2BA478:
-  LDA.w $1458                           ; $2BA478
+SMW_EndingDrawSceneBy1458:
+  LDA.w $1458                           ; $2BA478  frame $1458&3: tiles at X $18/$D4 (SMW_EndingDrawTile or ...TilePair), tall tiles at $50/$E4
   AND.b #$03                            ; $2BA47B
-  BNE CODE_2BA4B6                       ; $2BA47D
+  BNE SMW_EndingDrawSceneBy1458_Pairs   ; $2BA47D
   LDA.b #$18                            ; $2BA47F
   STA.b $00                             ; $2BA481
   STZ.b $01                             ; $2BA483
@@ -1056,8 +1056,8 @@ CODE_2BA478:
   JSR SMW_EndingDrawTile                ; $2BA4B0
   BRL CODE_2BA4E9                       ; $2BA4B3
 
-CODE_2BA4B6:
-  LDA.b #$18                            ; $2BA4B6
+SMW_EndingDrawSceneBy1458_Pairs:
+  LDA.b #$18                            ; $2BA4B6  $1458&3 != 0 half: SMW_EndingDrawTilePair at X $18/$CC Y $A7
   STA.b $00                             ; $2BA4B8
   STZ.b $01                             ; $2BA4BA
   LDA.b #$A7                            ; $2BA4BC
@@ -1182,14 +1182,14 @@ CODE_2BA5B6:
   INC.w $1442                           ; $2BA5C6
   BRA CODE_2BA5CE                       ; $2BA5C9
 CODE_2BA5CB:
-  JSR CODE_2BA5DE                       ; $2BA5CB
+  JSR SMW_EndingMoveAndDrawObjects3To6  ; $2BA5CB
 CODE_2BA5CE:
-  JSR CODE_2BA4B6                       ; $2BA5CE
+  JSR SMW_EndingDrawSceneBy1458_Pairs   ; $2BA5CE
   RTS                                   ; $2BA5D1
   incbin "!baserom":$15A5D2..$15A5DE    ; $2BA5D2-$2BA5DD (12 bytes)
 
-CODE_2BA5DE:
-  LDA.w $145C                           ; $2BA5DE
+SMW_EndingMoveAndDrawObjects3To6:
+  LDA.w $145C                           ; $2BA5DE  while $145C: objects 6..3 fall (+6, cap $70) with X speeds $2BA5DA, OAM $0200 when on screen
   BEQ CODE_2BA65A                       ; $2BA5E1
   LDX.b #$06                            ; $2BA5E3
 CODE_2BA5E5:
@@ -1284,7 +1284,7 @@ CODE_2BA67A:
   STA.b $0A                             ; $2BA68A
   LDY.b #$00                            ; $2BA68C
   LDX.b #$50                            ; $2BA68E
-  JSR CODE_2BA159                       ; $2BA690
+  JSR SMW_EndingDraw4x2BlockPair        ; $2BA690
   DEC.w $1459                           ; $2BA693
   BPL CODE_2BA6AC                       ; $2BA696
   LDA.b #$06                            ; $2BA698
@@ -1296,12 +1296,12 @@ CODE_2BA67A:
   LDA.b #$08                            ; $2BA6A7
   STA.w $1458                           ; $2BA6A9
 CODE_2BA6AC:
-  JSR CODE_2BA478                       ; $2BA6AC
+  JSR SMW_EndingDrawSceneBy1458         ; $2BA6AC
   RTS                                   ; $2BA6AF
 SMW_EndingStep_04:
-  JSR CODE_2BA146                       ; $2BA6B0
+  JSR SMW_EndingDraw4x2BlockPairAt0     ; $2BA6B0
   JSR SMW_EndingBounceObject1           ; $2BA6B3
-  JSR CODE_2BA2FC                       ; $2BA6B6
+  JSR SMW_EndingUpdateObjects7To13      ; $2BA6B6
   LDA.b #$60                            ; $2BA6B9
   STA.b $96                             ; $2BA6BB
   LDA.b #$01                            ; $2BA6BD
@@ -2041,7 +2041,7 @@ SMW_RunCreditsFrame:
   CMP.b #$0C                            ; $2BAEC7
   BNE CODE_2BAED1                       ; $2BAEC9
   DEC.w $145B                           ; $2BAECB
-  JMP CODE_2BAF0D                       ; $2BAECE
+  JMP SMW_CreditsCheckTimerDone         ; $2BAECE
 CODE_2BAED1:
   REP.b #$20                            ; $2BAED1
   LDA.b $1A                             ; $2BAED3
@@ -2050,7 +2050,7 @@ CODE_2BAED1:
   LDA.w $145B                           ; $2BAEDA
   BEQ CODE_2BAEE5                       ; $2BAEDD
   DEC.w $145B                           ; $2BAEDF
-  JMP CODE_2BAF21                       ; $2BAEE2
+  JMP SMW_RunCreditsFrame_Draw          ; $2BAEE2
 CODE_2BAEE5:
   LDA.b $1A                             ; $2BAEE5
   CLC                                   ; $2BAEE7
@@ -2068,21 +2068,21 @@ CODE_2BAEE5:
   AND.w $1462                           ; $2BAF03
   AND.w #$00FF                          ; $2BAF06
   SEP.b #$20                            ; $2BAF09
-  BNE CODE_2BAF21                       ; $2BAF0B
+  BNE SMW_RunCreditsFrame_Draw          ; $2BAF0B
 
-CODE_2BAF0D:
-  LDA.w $145B                           ; $2BAF0D
-  BNE CODE_2BAF21                       ; $2BAF10
+SMW_CreditsCheckTimerDone:
+  LDA.w $145B                           ; $2BAF0D  $145B = 0 -> INC $0100 (or game mode $22 unless page $1DE9 = $0C)
+  BNE SMW_RunCreditsFrame_Draw          ; $2BAF10
   INC.w $0100                           ; $2BAF12
   LDA.w $1DE9                           ; $2BAF15
   CMP.b #$0C                            ; $2BAF18
-  BEQ CODE_2BAF21                       ; $2BAF1A
+  BEQ SMW_RunCreditsFrame_Draw          ; $2BAF1A
   LDA.b #$22                            ; $2BAF1C
   STA.w $0100                           ; $2BAF1E
 
-CODE_2BAF21:
-  SEP.b #$20                            ; $2BAF21
-  JMP CODE_2BB5D1                       ; $2BAF23
+SMW_RunCreditsFrame_Draw:
+  SEP.b #$20                            ; $2BAF21  SEP #$20, JMP SMW_DrawCreditsPageSprites
+  JMP SMW_DrawCreditsPageSprites        ; $2BAF23
 DATA_2BAF26:
 ; data, 1 bytes (extent guessed); from read at $2BB600
   incbin "!baserom":$15AF26..$15AF27    ; $2BAF26-$2BAF26 (1 bytes)
@@ -2099,8 +2099,8 @@ DATA_2BB5B7:
 ; data, 26 bytes (extent guessed); from read at $2BB5E5
   incbin "!baserom":$15B5B7..$15B5D1    ; $2BB5B7-$2BB5D0 (26 bytes)
 
-CODE_2BB5D1:
-  LDA.b #$00                            ; $2BB5D1
+SMW_DrawCreditsPageSprites:
+  LDA.b #$00                            ; $2BB5D1  OAM list for page $1DE9 (pointers $2BB5A5 into $2BAF14, $FF ends), X relative to $1A or $1462
   XBA                                   ; $2BB5D3
   LDY.b #$20                            ; $2BB5D4
   LDA.w $1DE9                           ; $2BB5D6
@@ -2169,8 +2169,8 @@ CODE_2BB648:
   RTS                                   ; $2BB64A
   incbin "!baserom":$15B64B..$15C94E    ; $2BB64B-$2BC94D (4867 bytes)
 
-CODE_2BC94E:
-  LDA.w $1443                           ; $2BC94E
+SMW_CutsceneTimedTextStripe:
+  LDA.w $1443                           ; $2BC94E  DEC $1443; every $20 frames $12 = ((cutscene-1)*8 + $1443>>5)*3 + $21
   BEQ CODE_2BC97D                       ; $2BC951
   DEC.w $1443                           ; $2BC953
   LDA.w $1443                           ; $2BC956
@@ -2204,7 +2204,7 @@ SMW_RunCutscene:
   PHB                                   ; $2BC97E  game mode $1B
   PHK                                   ; $2BC97F
   PLB                                   ; $2BC980
-  JSR CODE_2BC94E                       ; $2BC981
+  JSR SMW_CutsceneTimedTextStripe       ; $2BC981
   JSR SMW_CutsceneDrawOverlay           ; $2BC984
   JSR SMW_RunCutsceneByNumber           ; $2BC987
   PLB                                   ; $2BC98A
@@ -2218,16 +2218,21 @@ SMW_RunCutsceneByNumber:
   BEQ CODE_2BC99A                       ; $2BC995
   DEC.w $144D                           ; $2BC997
 CODE_2BC99A:
-  JSR CODE_2BD803                       ; $2BC99A
+  JSR SMW_CutsceneUpdateHeldItem        ; $2BC99A
   LDA.w $13C6                           ; $2BC99D
   DEC                                   ; $2BC9A0
   JSL SMW_JumpEngine                    ; $2BC9A1
 DATA_2BC9A5:
   dw SMW_RunCutsceneStep                ; $2BC9A5
-  incbin "!baserom":$15C9A7..$15C9B3    ; $2BC9A7-$2BC9B2 (12 bytes)
+  dw $C9CC                              ; $2BC9A7
+  dw SMW_Cutscene_02                    ; $2BC9A9
+  dw SMW_Cutscene_03                    ; $2BC9AB
+  dw SMW_Cutscene_04                    ; $2BC9AD
+  dw SMW_Cutscene_05                    ; $2BC9AF
+  dw SMW_Cutscene_06                    ; $2BC9B1
 SMW_RunCutsceneStep:
-  JSR CODE_2BCB5B                       ; $2BC9B3  by $1442
-  JSR CODE_2BCACE                       ; $2BC9B6
+  JSR SMW_CutsceneDrawTileE0            ; $2BC9B3  by $1442
+  JSR SMW_CutsceneMoveDrawObject1       ; $2BC9B6
   LDA.w $1442                           ; $2BC9B9
   JSL SMW_JumpEngine                    ; $2BC9BC
 DATA_2BC9C0:
@@ -2238,7 +2243,87 @@ DATA_2BC9C0:
   dw SMW_CutsceneStep_04                ; $2BC9C8
   dw SMW_CutsceneStep_05                ; $2BC9CA
   dw SMW_CutsceneStep_06                ; $2BC9CC
-  incbin "!baserom":$15C9CE..$15CA83    ; $2BC9CE-$2BCA82 (181 bytes)
+  incbin "!baserom":$15C9CE..$15C9E0    ; $2BC9CE-$2BC9DF (18 bytes)
+SMW_Cutscene_04:
+  JSR SMW_CutsceneDrawTileE0            ; $2BC9E0
+  JSR SMW_CutsceneMoveDrawObject1       ; $2BC9E3
+  JSR CODE_2BD4F8                       ; $2BC9E6
+  LDA.w $1442                           ; $2BC9E9
+  JSL SMW_JumpEngine                    ; $2BC9EC
+DATA_2BC9F0:
+  dw SMW_CutsceneStep_00                ; $2BC9F0
+  dw CODE_2BD2D0                        ; $2BC9F2
+  dw CODE_2BCF72                        ; $2BC9F4
+  dw CODE_2BCFC5                        ; $2BC9F6
+  dw SMW_CutsceneStep_01                ; $2BC9F8
+  dw SMW_CutsceneStep_02                ; $2BC9FA
+  dw SMW_CutsceneStep_03                ; $2BC9FC
+  dw SMW_CutsceneStep_04                ; $2BC9FE
+  dw CODE_2BCFF7                        ; $2BCA00
+  dw SMW_CutsceneStep_05                ; $2BCA02
+SMW_Cutscene_03:
+  JSR SMW_CutsceneDrawTileE0            ; $2BCA04
+  LDA.w $1442                           ; $2BCA07
+  BNE CODE_2BCA11                       ; $2BCA0A
+  LDY.b #$04                            ; $2BCA0C
+  STY.w $1445                           ; $2BCA0E
+CODE_2BCA11:
+  CMP.b #$07                            ; $2BCA11
+  BNE CODE_2BCA18                       ; $2BCA13
+  JSR CODE_2BCF49                       ; $2BCA15
+CODE_2BCA18:
+  LDA.w $1442                           ; $2BCA18
+  JSL SMW_JumpEngine                    ; $2BCA1B
+DATA_2BCA1F:
+  dw SMW_CutsceneStep_00                ; $2BCA1F
+  dw SMW_CutsceneStep_01                ; $2BCA21
+  dw SMW_CutsceneStep_02                ; $2BCA23
+  dw CODE_2BD2BD                        ; $2BCA25
+  dw CODE_2BCDA1                        ; $2BCA27
+  dw CODE_2BD2E6                        ; $2BCA29
+  dw CODE_2BCEE2                        ; $2BCA2B
+  dw SMW_CutsceneStep_05                ; $2BCA2D
+SMW_Cutscene_02:
+  JSR CODE_2BD65B                       ; $2BCA2F
+  JSR SMW_CutsceneMoveDrawObject1       ; $2BCA32
+  LDA.w $1442                           ; $2BCA35
+  CMP.b #$03                            ; $2BCA38
+  BEQ CODE_2BCA3F                       ; $2BCA3A
+  JSR CODE_2BD3A6                       ; $2BCA3C
+CODE_2BCA3F:
+  JSR CODE_2BD3F4                       ; $2BCA3F
+  LDA.w $1442                           ; $2BCA42
+  JSL SMW_JumpEngine                    ; $2BCA45
+DATA_2BCA49:
+  dw CODE_2BD0BC                        ; $2BCA49
+  dw SMW_CutsceneStep_03                ; $2BCA4B
+  dw SMW_CutsceneStep_04                ; $2BCA4D
+  dw SMW_CutsceneStep_05                ; $2BCA4F
+SMW_Cutscene_05:
+  JSR CODE_2BD6EC                       ; $2BCA51
+  LDA.w $1444                           ; $2BCA54
+  BEQ CODE_2BCA67                       ; $2BCA57
+  LDX.b #$30                            ; $2BCA59
+  LDA.b #$B0                            ; $2BCA5B
+  STA.b $00                             ; $2BCA5D
+  LDA.b #$68                            ; $2BCA5F
+  STA.w $0B51                           ; $2BCA61
+  JSR CODE_2BCAFD                       ; $2BCA64
+CODE_2BCA67:
+  LDA.w $1442                           ; $2BCA67
+  JSL SMW_JumpEngine                    ; $2BCA6A
+DATA_2BCA6E:
+  dw CODE_2BD0C9                        ; $2BCA6E
+  dw SMW_CutsceneStep_05                ; $2BCA70
+SMW_Cutscene_06:
+  LDA.w $1442                           ; $2BCA72
+  JSL SMW_JumpEngine                    ; $2BCA75
+DATA_2BCA79:
+  dw CODE_2BD0D2                        ; $2BCA79
+  dw CODE_2BD108                        ; $2BCA7B
+  dw CODE_2BD16F                        ; $2BCA7D
+  dw CODE_2BD19C                        ; $2BCA7F
+  dw SMW_CutsceneStep_05                ; $2BCA81
 DATA_2BCA83:
 ; data, 1 bytes (extent guessed); from read at $2BCA97
   incbin "!baserom":$15CA83..$15CA84    ; $2BCA83-$2BCA83 (1 bytes)
@@ -2290,8 +2375,8 @@ CODE_2BCA97:
 CODE_2BCACD:
   RTS                                   ; $2BCACD
 
-CODE_2BCACE:
-  LDA.w $1442                           ; $2BCACE
+SMW_CutsceneMoveDrawObject1:
+  LDA.w $1442                           ; $2BCACE  from step 1 with $1444: object 1 X speed $F0 until $0B51 < $5C, tile $E6 at OAM $03B0
   BNE CODE_2BCADD                       ; $2BCAD1
   STZ.w $1444                           ; $2BCAD3
   LDA.b #$98                            ; $2BCAD6
@@ -2314,6 +2399,7 @@ CODE_2BCAF3:
   BRL CODE_2BCAFD                       ; $2BCAF9
 CODE_2BCAFC:
   RTS                                   ; $2BCAFC
+
 CODE_2BCAFD:
   LDA.b $00                             ; $2BCAFD
   STA.w $0380,x                         ; $2BCAFF
@@ -2361,8 +2447,8 @@ CODE_2BCB55:
   JSR SMW_CutsceneDraw2x2At0380         ; $2BCB55
   BRL CODE_2BCB80                       ; $2BCB58
 
-CODE_2BCB5B:
-  LDY.b #$E0                            ; $2BCB5B
+SMW_CutsceneDrawTileE0:
+  LDY.b #$E0                            ; $2BCB5B  OAM $0200: tile $E0 (or $E2 when $143E) at X $50 Y $67
   LDA.w $143E                           ; $2BCB5D
   BEQ CODE_2BCB64                       ; $2BCB60
   LDY.b #$E2                            ; $2BCB62
@@ -2530,14 +2616,14 @@ CODE_2BCC82:
   LDA.w $CC49,x                         ; $2BCC91
   STA.w $143F                           ; $2BCC94
 CODE_2BCC97:
-  JSR CODE_2BCCB6                       ; $2BCC97
+  JSR SMW_CutsceneDraw3x2Block          ; $2BCC97
 CODE_2BCC9A:
   LDX.b #$1C                            ; $2BCC9A
   BRL CODE_2BCBFC                       ; $2BCC9C
   incbin "!baserom":$15CC9F..$15CCB6    ; $2BCC9F-$2BCCB5 (23 bytes)
 
-CODE_2BCCB6:
-  LDA.w $1440                           ; $2BCCB6
+SMW_CutsceneDraw3x2Block:
+  LDA.w $1440                           ; $2BCCB6  6 16x16 tiles from $2BCC9F (start $2BCCB1[$1440+1]) at X $A0/$A8 Y $57, OAM $0204
   INC                                   ; $2BCCB9
   TAX                                   ; $2BCCBA
   LDA.w $CCB1,x                         ; $2BCCBB
@@ -2662,14 +2748,76 @@ CODE_2BCD94:
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BCD9B
 CODE_2BCD9E:
   BRL CODE_2BCE2A                       ; $2BCD9E
-  incbin "!baserom":$15CDA1..$15CE20    ; $2BCDA1-$2BCE1F (127 bytes)
+CODE_2BCDA1:
+  LDA.b $13                             ; $2BCDA1
+  AND.b #$03                            ; $2BCDA3
+  BNE CODE_2BCDB9                       ; $2BCDA5
+  LDA.w $1447                           ; $2BCDA7
+  CLC                                   ; $2BCDAA
+  ADC.b #$02                            ; $2BCDAB
+  STA.w $1447                           ; $2BCDAD
+  CMP.b #$80                            ; $2BCDB0
+  BCC CODE_2BCDB9                       ; $2BCDB2
+  LDA.b #$7F                            ; $2BCDB4
+  STA.w $1447                           ; $2BCDB6
+CODE_2BCDB9:
+  LDX.b #$00                            ; $2BCDB9
+  LDA.b $1C                             ; $2BCDBB
+  STA.w $0B41,x                         ; $2BCDBD
+  LDA.b $1D                             ; $2BCDC0
+  STA.w $0B5F,x                         ; $2BCDC2
+  LDA.w $1447                           ; $2BCDC5
+  STA.w $0B05,x                         ; $2BCDC8
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BCDCB
+  LDA.w $0B41,x                         ; $2BCDCE
+  BEQ CODE_2BCDD7                       ; $2BCDD1
+  CMP.b #$20                            ; $2BCDD3
+  BCS CODE_2BCDDA                       ; $2BCDD5
+CODE_2BCDD7:
+  JSR SMW_JitterLayer1X                 ; $2BCDD7
+CODE_2BCDDA:
+  LDA.w $0B5F,x                         ; $2BCDDA
+  STA.b $1D                             ; $2BCDDD
+  LDA.w $0B41,x                         ; $2BCDDF
+  STA.b $1C                             ; $2BCDE2
+  BEQ CODE_2BCDEF                       ; $2BCDE4
+  CMP.b #$20                            ; $2BCDE6
+  BCC CODE_2BCDEF                       ; $2BCDE8
+  LDA.b #$08                            ; $2BCDEA
+  STA.w $0B06                           ; $2BCDEC
+CODE_2BCDEF:
+  LDA.w $0B41,x                         ; $2BCDEF
+  BEQ CODE_2BCE02                       ; $2BCDF2
+  CMP.b #$A8                            ; $2BCDF4
+  BCC CODE_2BCE02                       ; $2BCDF6
+  LDA.b #$7F                            ; $2BCDF8
+  STA.w $143F                           ; $2BCDFA
+  INC.w $1442                           ; $2BCDFD
+  BRA CODE_2BCE1E                       ; $2BCE00
+CODE_2BCE02:
+  SEP.b #$20                            ; $2BCE02
+  LDX.b #$01                            ; $2BCE04
+  LDA.w $0B05,x                         ; $2BCE06
+  BPL CODE_2BCE14                       ; $2BCE09
+  LDA.w $0B41,x                         ; $2BCE0B
+  CMP.b #$68                            ; $2BCE0E
+  BCS CODE_2BCE1B                       ; $2BCE10
+  BRA CODE_2BCE1E                       ; $2BCE12
+CODE_2BCE14:
+  LDA.w $0B41,x                         ; $2BCE14
+  CMP.b #$78                            ; $2BCE17
+  BCS CODE_2BCE1E                       ; $2BCE19
+CODE_2BCE1B:
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BCE1B
+CODE_2BCE1E:
+  LDA.b #$77                            ; $2BCE1E
 SMW_CutsceneStep_06:
   SEC                                   ; $2BCE20
   SBC.w $0B41                           ; $2BCE21
   STA.w $0B43                           ; $2BCE24
-  JSR CODE_2BCEAB                       ; $2BCE27
+  JSR SMW_CutsceneDrawAnimTile          ; $2BCE27
 CODE_2BCE2A:
-  JSR CODE_2BCE48                       ; $2BCE2A
+  JSR SMW_CutsceneDraw4TileRow          ; $2BCE2A
   LDX.b #$14                            ; $2BCE2D
   LDA.b #$A8                            ; $2BCE2F
   STA.b $00                             ; $2BCE31
@@ -2681,8 +2829,8 @@ CODE_2BCE2A:
   BRL CODE_2BCC06                       ; $2BCE3D
   incbin "!baserom":$15CE40..$15CE48    ; $2BCE40-$2BCE47 (8 bytes)
 
-CODE_2BCE48:
-  DEC.w $143F                           ; $2BCE48
+SMW_CutsceneDraw4TileRow:
+  DEC.w $143F                           ; $2BCE48  $143F timer toggles $1440; 4 tiles from $2BCE40 at X $98.., Y $0B42, OAM $0204
   BPL CODE_2BCE5A                       ; $2BCE4B
   LDA.b #$05                            ; $2BCE4D
   STA.w $143F                           ; $2BCE4F
@@ -2734,8 +2882,8 @@ CODE_2BCE71:
   RTS                                   ; $2BCEA2
   incbin "!baserom":$15CEA3..$15CEAB    ; $2BCEA3-$2BCEAA (8 bytes)
 
-CODE_2BCEAB:
-  LDX.b #$30                            ; $2BCEAB
+SMW_CutsceneDrawAnimTile:
+  LDX.b #$30                            ; $2BCEAB  OAM $0230 at X $B0 Y $0B43, tile/props $2BCEA3/$2BCEA7 by $13&6
   LDA.b #$B0                            ; $2BCEAD
   STA.w $0200,x                         ; $2BCEAF
   LDA.w $0B43                           ; $2BCEB2
@@ -2755,7 +2903,126 @@ CODE_2BCEAB:
   LDA.b #$02                            ; $2BCECE
   STA.w $0420,x                         ; $2BCED0
   RTS                                   ; $2BCED3
-  incbin "!baserom":$15CED4..$15CFDE    ; $2BCED4-$2BCFDD (266 bytes)
+  incbin "!baserom":$15CED4..$15CEE2    ; $2BCED4-$2BCEE1 (14 bytes)
+CODE_2BCEE2:
+  LDA.w $1440                           ; $2BCEE2
+  CMP.b #$02                            ; $2BCEE5
+  BCS CODE_2BCF0F                       ; $2BCEE7
+  LDA.b $13                             ; $2BCEE9
+  AND.b #$01                            ; $2BCEEB
+  BEQ CODE_2BCEF7                       ; $2BCEED
+  LDA.w $1440                           ; $2BCEEF
+  EOR.b #$01                            ; $2BCEF2
+  STA.w $1440                           ; $2BCEF4
+CODE_2BCEF7:
+  LDX.b #$02                            ; $2BCEF7
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BCEF9
+  JSR SMW_CutsceneObjApplyXSpeed        ; $2BCEFC
+  LDA.w $0B43                           ; $2BCEFF
+  CMP.b #$5C                            ; $2BCF02
+  BCC CODE_2BCF0D                       ; $2BCF04
+  LDA.b #$02                            ; $2BCF06
+  STA.w $1440                           ; $2BCF08
+  BRA CODE_2BCF0F                       ; $2BCF0B
+CODE_2BCF0D:
+  BRA CODE_2BCF38                       ; $2BCF0D
+CODE_2BCF0F:
+  DEC.w $143F                           ; $2BCF0F
+  BPL CODE_2BCF38                       ; $2BCF12
+  LDA.w $1447                           ; $2BCF14
+  INC                                   ; $2BCF17
+  STA.w $1447                           ; $2BCF18
+  TAX                                   ; $2BCF1B
+  LDA.w $CED4,x                         ; $2BCF1C
+  STA.w $1440                           ; $2BCF1F
+  LDA.w $CEDB,x                         ; $2BCF22
+  STA.w $143F                           ; $2BCF25
+  CPX.b #$01                            ; $2BCF28
+  BNE CODE_2BCF31                       ; $2BCF2A
+  LDA.b #$08                            ; $2BCF2C
+  STA.w $1DF9                           ; $2BCF2E
+CODE_2BCF31:
+  CPX.b #$06                            ; $2BCF31
+  BNE CODE_2BCF38                       ; $2BCF33
+  JSR CODE_2BD5C6                       ; $2BCF35
+CODE_2BCF38:
+  BRL CODE_2BCF49                       ; $2BCF38
+  incbin "!baserom":$15CF3B..$15CF49    ; $2BCF3B-$2BCF48 (14 bytes)
+
+CODE_2BCF49:
+  LDY.w $1440                           ; $2BCF49
+  CPY.b #$FF                            ; $2BCF4C
+  BEQ CODE_2BCF71                       ; $2BCF4E
+  LDX.b #$04                            ; $2BCF50
+  LDA.w $0B52                           ; $2BCF52
+  STA.w $0200,x                         ; $2BCF55
+  LDA.w $0B43                           ; $2BCF58
+  STA.w $0201,x                         ; $2BCF5B
+  LDA.w $CF3B,y                         ; $2BCF5E
+  STA.w $0202,x                         ; $2BCF61
+  LDA.w $CF42,y                         ; $2BCF64
+  STA.w $0203,x                         ; $2BCF67
+  TXA                                   ; $2BCF6A
+  LSR                                   ; $2BCF6B
+  LSR                                   ; $2BCF6C
+  TAX                                   ; $2BCF6D
+  STZ.w $0420,x                         ; $2BCF6E
+CODE_2BCF71:
+  RTS                                   ; $2BCF71
+CODE_2BCF72:
+  DEC.w $143F                           ; $2BCF72
+  BPL CODE_2BCF8B                       ; $2BCF75
+  LDA.b #$03                            ; $2BCF77
+  STA.w $143F                           ; $2BCF79
+  INC.w $1440                           ; $2BCF7C
+  LDA.w $1440                           ; $2BCF7F
+  CMP.b #$04                            ; $2BCF82
+  BNE CODE_2BCF8B                       ; $2BCF84
+  INC.w $1442                           ; $2BCF86
+  BRA CODE_2BCF90                       ; $2BCF89
+CODE_2BCF8B:
+  LDX.b #$04                            ; $2BCF8B
+  JSR CODE_2BCFA3                       ; $2BCF8D
+CODE_2BCF90:
+  LDX.b #$08                            ; $2BCF90
+  LDA.b #$A8                            ; $2BCF92
+  STA.b $00                             ; $2BCF94
+  STA.b $02                             ; $2BCF96
+  LDA.b #$5F                            ; $2BCF98
+  STA.b $01                             ; $2BCF9A
+  BRL CODE_2BCC06                       ; $2BCF9C
+  incbin "!baserom":$15CF9F..$15CFA3    ; $2BCF9F-$2BCFA2 (4 bytes)
+
+CODE_2BCFA3:
+  LDY.w $1440                           ; $2BCFA3
+  LDA.w $CF9F,y                         ; $2BCFA6
+  STA.w $0202,x                         ; $2BCFA9
+  LDY.b #$21                            ; $2BCFAC
+  STA.w $0203,x                         ; $2BCFAE
+  LDA.b #$AC                            ; $2BCFB1
+  STA.w $0200,x                         ; $2BCFB3
+  LDA.b #$63                            ; $2BCFB6
+  STA.w $0201,x                         ; $2BCFB8
+  TXA                                   ; $2BCFBB
+  LSR                                   ; $2BCFBC
+  LSR                                   ; $2BCFBD
+  TAX                                   ; $2BCFBE
+  LDA.b #$02                            ; $2BCFBF
+  STA.w $0420,x                         ; $2BCFC1
+  RTS                                   ; $2BCFC4
+CODE_2BCFC5:
+  LDA.w $1445                           ; $2BCFC5
+  CMP.b #$03                            ; $2BCFC8
+  BEQ CODE_2BCFD3                       ; $2BCFCA
+  LDA.b #$08                            ; $2BCFCC
+  STA.w $143F                           ; $2BCFCE
+  BRA CODE_2BCFDB                       ; $2BCFD1
+CODE_2BCFD3:
+  DEC.w $143F                           ; $2BCFD3
+  BPL CODE_2BCFDB                       ; $2BCFD6
+  INC.w $1442                           ; $2BCFD8
+CODE_2BCFDB:
+  BRL CODE_2BCF90                       ; $2BCFDB
 SMW_CutsceneStep_05:
   LDA.w $1443                           ; $2BCFDE
   ORA.w $144D                           ; $2BCFE1
@@ -2769,7 +3036,183 @@ SMW_CutsceneStep_05:
   STA.w $0100                           ; $2BCFF3
 CODE_2BCFF6:
   RTS                                   ; $2BCFF6
-  incbin "!baserom":$15CFF7..$15D1D0    ; $2BCFF7-$2BD1CF (473 bytes)
+CODE_2BCFF7:
+  LDA.w $1443                           ; $2BCFF7
+  BEQ CODE_2BD002                       ; $2BCFFA
+  INC.w $1442                           ; $2BCFFC
+  BRL SMW_CutsceneStep_05               ; $2BCFFF
+CODE_2BD002:
+  RTS                                   ; $2BD002
+  incbin "!baserom":$15D003..$15D069    ; $2BD003-$2BD068 (102 bytes)
+
+CODE_2BD069:
+  LDY.b #$00                            ; $2BD069
+  LDX.b #$04                            ; $2BD06B
+  LDA.b $94                             ; $2BD06D
+  CLC                                   ; $2BD06F
+  ADC.b #$10                            ; $2BD070
+  STA.b $00                             ; $2BD072
+  STA.b $02                             ; $2BD074
+  LDA.b $96                             ; $2BD076
+  CLC                                   ; $2BD078
+  ADC.b #$10                            ; $2BD079
+  STA.b $01                             ; $2BD07B
+CODE_2BD07D:
+  LDA.b $00                             ; $2BD07D
+  STA.w $0200,x                         ; $2BD07F
+  LDA.b $01                             ; $2BD082
+  STA.w $0201,x                         ; $2BD084
+  LDA.w $D061,y                         ; $2BD087
+  STA.w $0202,x                         ; $2BD08A
+  LDA.w $D065,y                         ; $2BD08D
+  STA.w $0203,x                         ; $2BD090
+  PHX                                   ; $2BD093
+  TXA                                   ; $2BD094
+  LSR                                   ; $2BD095
+  LSR                                   ; $2BD096
+  TAX                                   ; $2BD097
+  STZ.w $0420,x                         ; $2BD098
+  PLX                                   ; $2BD09B
+  LDA.b $00                             ; $2BD09C
+  CLC                                   ; $2BD09E
+  ADC.b #$08                            ; $2BD09F
+  STA.b $00                             ; $2BD0A1
+  INY                                   ; $2BD0A3
+  CPY.b #$02                            ; $2BD0A4
+  BNE CODE_2BD0B3                       ; $2BD0A6
+  LDA.b $02                             ; $2BD0A8
+  STA.b $00                             ; $2BD0AA
+  LDA.b $01                             ; $2BD0AC
+  CLC                                   ; $2BD0AE
+  ADC.b #$08                            ; $2BD0AF
+  STA.b $01                             ; $2BD0B1
+CODE_2BD0B3:
+  INX                                   ; $2BD0B3
+  INX                                   ; $2BD0B4
+  INX                                   ; $2BD0B5
+  INX                                   ; $2BD0B6
+  CPY.b #$04                            ; $2BD0B7
+  BNE CODE_2BD07D                       ; $2BD0B9
+  RTS                                   ; $2BD0BB
+CODE_2BD0BC:
+  LDA.w $143E                           ; $2BD0BC
+  CMP.b #$01                            ; $2BD0BF
+  BNE CODE_2BD0C6                       ; $2BD0C1
+  INC.w $1442                           ; $2BD0C3
+CODE_2BD0C6:
+  BRL CODE_2BCF90                       ; $2BD0C6
+CODE_2BD0C9:
+  LDA.w $143E                           ; $2BD0C9
+  BEQ CODE_2BD0D1                       ; $2BD0CC
+  JSR CODE_2BD5C6                       ; $2BD0CE
+CODE_2BD0D1:
+  RTS                                   ; $2BD0D1
+CODE_2BD0D2:
+  LDA.w $143E                           ; $2BD0D2
+  CMP.b #$01                            ; $2BD0D5
+  BNE CODE_2BD107                       ; $2BD0D7
+  LDX.b #$00                            ; $2BD0D9
+  LDA.b $1C                             ; $2BD0DB
+  STA.w $0B41,x                         ; $2BD0DD
+  LDA.b $1D                             ; $2BD0E0
+  STA.w $0B5F,x                         ; $2BD0E2
+  LDA.b #$08                            ; $2BD0E5
+  STA.w $0B05,x                         ; $2BD0E7
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BD0EA
+  LDA.w $0B41,x                         ; $2BD0ED
+  BEQ CODE_2BD100                       ; $2BD0F0
+  CMP.b #$09                            ; $2BD0F2
+  BCC CODE_2BD100                       ; $2BD0F4
+  INC.w $1442                           ; $2BD0F6
+  LDA.b #$28                            ; $2BD0F9
+  STA.w $1447                           ; $2BD0FB
+  BRA CODE_2BD107                       ; $2BD0FE
+CODE_2BD100:
+  STA.b $1C                             ; $2BD100
+  LDA.w $0B5F,x                         ; $2BD102
+  STA.b $1D                             ; $2BD105
+CODE_2BD107:
+  RTS                                   ; $2BD107
+CODE_2BD108:
+  LDA.w $143E                           ; $2BD108
+  CMP.b #$02                            ; $2BD10B
+  BNE CODE_2BD16E                       ; $2BD10D
+  DEC.w $1447                           ; $2BD10F
+  LDA.w $1447                           ; $2BD112
+  BMI CODE_2BD11E                       ; $2BD115
+  CMP.b #$24                            ; $2BD117
+  BCC CODE_2BD11E                       ; $2BD119
+  JSR CODE_2BD069                       ; $2BD11B
+CODE_2BD11E:
+  LDA.w $1447                           ; $2BD11E
+  CMP.b #$C8                            ; $2BD121
+  BNE CODE_2BD133                       ; $2BD123
+  LDA.b #$40                            ; $2BD125
+  STA.w $143F                           ; $2BD127
+  LDA.b #$1A                            ; $2BD12A
+  STA.w $1DFC                           ; $2BD12C
+  INC.w $1442                           ; $2BD12F
+  RTS                                   ; $2BD132
+CODE_2BD133:
+  LDX.b #$00                            ; $2BD133
+  LDA.b $1C                             ; $2BD135
+  STA.w $0B41,x                         ; $2BD137
+  LDA.b $1D                             ; $2BD13A
+  STA.w $0B5F,x                         ; $2BD13C
+  LDA.b $1A                             ; $2BD13F
+  STA.w $0B50,x                         ; $2BD141
+  LDA.b $1B                             ; $2BD144
+  STA.w $0B6E,x                         ; $2BD146
+  LDA.w $1447                           ; $2BD149
+  STA.w $0B05,x                         ; $2BD14C
+  LDA.b #$E8                            ; $2BD14F
+  STA.w $0B14,x                         ; $2BD151
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BD154
+  JSR SMW_CutsceneObjApplyXSpeed        ; $2BD157
+  LDA.w $0B41,x                         ; $2BD15A
+  STA.b $1C                             ; $2BD15D
+  LDA.w $0B5F,x                         ; $2BD15F
+  STA.b $1D                             ; $2BD162
+  LDA.w $0B50,x                         ; $2BD164
+  STA.b $1A                             ; $2BD167
+  LDA.w $0B6E,x                         ; $2BD169
+  STA.b $1B                             ; $2BD16C
+CODE_2BD16E:
+  RTS                                   ; $2BD16E
+CODE_2BD16F:
+  LDA.b $13                             ; $2BD16F
+  AND.b #$02                            ; $2BD171
+  BEQ CODE_2BD183                       ; $2BD173
+  REP.b #$20                            ; $2BD175
+  LDA.b $20                             ; $2BD177
+  SEC                                   ; $2BD179
+  SBC.w #$0001                          ; $2BD17A
+  STA.b $20                             ; $2BD17D
+  SEP.b #$20                            ; $2BD17F
+  BRA CODE_2BD18F                       ; $2BD181
+CODE_2BD183:
+  REP.b #$20                            ; $2BD183
+  LDA.b $20                             ; $2BD185
+  CLC                                   ; $2BD187
+  ADC.w #$0001                          ; $2BD188
+  STA.b $20                             ; $2BD18B
+  SEP.b #$20                            ; $2BD18D
+CODE_2BD18F:
+  DEC.w $143F                           ; $2BD18F
+  BPL CODE_2BD19B                       ; $2BD192
+  STZ.b $20                             ; $2BD194
+  STZ.b $21                             ; $2BD196
+  INC.w $1442                           ; $2BD198
+CODE_2BD19B:
+  RTS                                   ; $2BD19B
+CODE_2BD19C:
+  LDA.w $143E                           ; $2BD19C
+  CMP.b #$03                            ; $2BD19F
+  BNE CODE_2BD1A6                       ; $2BD1A1
+  JSR CODE_2BD5C6                       ; $2BD1A3
+CODE_2BD1A6:
+  RTS                                   ; $2BD1A6
+  incbin "!baserom":$15D1A7..$15D1D0    ; $2BD1A7-$2BD1CF (41 bytes)
 
 SMW_CutsceneAppendStripe_D1A7:
   LDY.b #$28                            ; $2BD1D0  $29 bytes from $2BD1A7 appended to the stripe buffer
@@ -2788,7 +3231,51 @@ CODE_2BD1D9:
   ADC.l $7F837B                         ; $2BD1E7
   STA.l $7F837B                         ; $2BD1EB
   RTS                                   ; $2BD1EF
-  incbin "!baserom":$15D1F0..$15D283    ; $2BD1F0-$2BD282 (147 bytes)
+  incbin "!baserom":$15D1F0..$15D22D    ; $2BD1F0-$2BD22C (61 bytes)
+
+CODE_2BD22D:
+  LDA.l $7F837B                         ; $2BD22D
+  STA.b $01                             ; $2BD231
+  LDY.b #$0C                            ; $2BD233
+  TYA                                   ; $2BD235
+  CLC                                   ; $2BD236
+  ADC.l $7F837B                         ; $2BD237
+  TAX                                   ; $2BD23B
+CODE_2BD23C:
+  LDA.w $D1F0,y                         ; $2BD23C
+  STA.l $7F837D,x                       ; $2BD23F
+  DEX                                   ; $2BD243
+  DEY                                   ; $2BD244
+  BPL CODE_2BD23C                       ; $2BD245
+  LDA.b #$0C                            ; $2BD247
+  CLC                                   ; $2BD249
+  ADC.l $7F837B                         ; $2BD24A
+  STA.l $7F837B                         ; $2BD24E
+  LDA.b $94                             ; $2BD252
+  SEC                                   ; $2BD254
+  SBC.b #$A0                            ; $2BD255
+  STA.b $00                             ; $2BD257
+  LDA.w $1446                           ; $2BD259
+  SEC                                   ; $2BD25C
+  SBC.b #$38                            ; $2BD25D
+  LSR                                   ; $2BD25F
+  LSR                                   ; $2BD260
+  CLC                                   ; $2BD261
+  ADC.b $00                             ; $2BD262
+  TAY                                   ; $2BD264
+  LDX.b $01                             ; $2BD265
+  REP.b #$20                            ; $2BD267
+  LDA.w $D1FD,y                         ; $2BD269
+  STA.l $7F837D,x                       ; $2BD26C
+  LDA.w $D1FF,y                         ; $2BD270
+  STA.l $7F8383,x                       ; $2BD273
+  SEP.b #$20                            ; $2BD277
+  CPY.b #$1C                            ; $2BD279
+  BNE CODE_2BD282                       ; $2BD27B
+  LDA.b #$01                            ; $2BD27D
+  STA.w $1444                           ; $2BD27F
+CODE_2BD282:
+  RTS                                   ; $2BD282
 
 SMW_JitterLayer1X:
   REP.b #$20                            ; $2BD283  $1A alternately +1 / -1 by frame parity
@@ -2817,12 +3304,50 @@ SMW_CutsceneStep_01:
 SMW_CutsceneStep_03:
   LDA.b #$21                            ; $2BD2B2
   STA.w $1DF9                           ; $2BD2B4
-  JSR CODE_2BD31A                       ; $2BD2B7
+  JSR SMW_CutsceneInitObjectsNextStep   ; $2BD2B7
   BRL SMW_CutsceneStep_04               ; $2BD2BA
-  incbin "!baserom":$15D2BD..$15D31A    ; $2BD2BD-$2BD319 (93 bytes)
+CODE_2BD2BD:
+  LDA.b #$17                            ; $2BD2BD
+  STA.w $1DFC                           ; $2BD2BF
+  LDA.b #$77                            ; $2BD2C2
+  STA.w $0B43                           ; $2BD2C4
+  STZ.w $1447                           ; $2BD2C7
+  JSR SMW_CutsceneInitObjectsNextStep   ; $2BD2CA
+  BRL CODE_2BCDA1                       ; $2BD2CD
+CODE_2BD2D0:
+  LDA.b #$03                            ; $2BD2D0
+  STA.w $143F                           ; $2BD2D2
+  STZ.w $1440                           ; $2BD2D5
+  LDA.b #$19                            ; $2BD2D8
+  STA.w $1DFC                           ; $2BD2DA
+  INC.w $1442                           ; $2BD2DD
+  JSR SMW_CutsceneDraw2x2At0380         ; $2BD2E0
+  BRL CODE_2BCF72                       ; $2BD2E3
+CODE_2BD2E6:
+  DEC.w $143F                           ; $2BD2E6
+  BMI CODE_2BD2EC                       ; $2BD2E9
+  RTS                                   ; $2BD2EB
+CODE_2BD2EC:
+  JSR SMW_CutsceneClearObjFractions     ; $2BD2EC
+  LDA.b #$0F                            ; $2BD2EF
+  STA.w $0B43                           ; $2BD2F1
+  STZ.w $0B61                           ; $2BD2F4
+  LDA.b #$90                            ; $2BD2F7
+  STA.w $0B52                           ; $2BD2F9
+  STZ.w $0B70                           ; $2BD2FC
+  LDA.b #$08                            ; $2BD2FF
+  STA.w $0B07                           ; $2BD301
+  LDA.b #$FF                            ; $2BD304
+  STA.w $0B16                           ; $2BD306
+  LDA.b #$02                            ; $2BD309
+  STA.w $143F                           ; $2BD30B
+  STZ.w $1440                           ; $2BD30E
+  STZ.w $1447                           ; $2BD311
+  INC.w $1442                           ; $2BD314
+  BRL CODE_2BCEE2                       ; $2BD317
 
-CODE_2BD31A:
-  LDA.b #$77                            ; $2BD31A
+SMW_CutsceneInitObjectsNextStep:
+  LDA.b #$77                            ; $2BD31A  $0B42=$77 $0B50=$5F $0B06=$F8, $1440=0 $143F=5, INC $1442, clear fractions, draw
   STA.w $0B42                           ; $2BD31C
   LDA.b #$5F                            ; $2BD31F
   STA.w $0B50                           ; $2BD321
@@ -2882,7 +3407,113 @@ SMW_CutsceneClearObjFractions:
   STZ.w $0B34                           ; $2BD37F
   STZ.w $0B34                           ; $2BD382
   RTS                                   ; $2BD385
-  incbin "!baserom":$15D386..$15D464    ; $2BD386-$2BD463 (222 bytes)
+  incbin "!baserom":$15D386..$15D3A6    ; $2BD386-$2BD3A5 (32 bytes)
+
+CODE_2BD3A6:
+  LDA.w $1445                           ; $2BD3A6
+  DEC                                   ; $2BD3A9
+  CMP.b #$E7                            ; $2BD3AA
+  BCS CODE_2BD3F3                       ; $2BD3AC
+  LDA.b $13                             ; $2BD3AE
+  AND.b #$01                            ; $2BD3B0
+  BNE CODE_2BD3F3                       ; $2BD3B2
+  LDX.b #$0E                            ; $2BD3B4
+CODE_2BD3B6:
+  LDA.w $0B8C,x                         ; $2BD3B6
+  BNE CODE_2BD3EE                       ; $2BD3B9
+  LDA.b #$01                            ; $2BD3BB
+  STA.w $0B8C,x                         ; $2BD3BD
+  LDA.b #$04                            ; $2BD3C0
+  STA.w $0B7D,x                         ; $2BD3C2
+  LDA.w $D386,x                         ; $2BD3C5
+  STA.w $0B05,x                         ; $2BD3C8
+  LDA.w $D396,x                         ; $2BD3CB
+  STA.w $0B14,x                         ; $2BD3CE
+  LDA.b $94                             ; $2BD3D1
+  CLC                                   ; $2BD3D3
+  ADC.b #$18                            ; $2BD3D4
+  STA.w $0B50,x                         ; $2BD3D6
+  LDA.b $96                             ; $2BD3D9
+  CLC                                   ; $2BD3DB
+  ADC.b #$20                            ; $2BD3DC
+  STA.w $0B41,x                         ; $2BD3DE
+  LDA.b $13                             ; $2BD3E1
+  AND.b #$02                            ; $2BD3E3
+  BNE CODE_2BD3F3                       ; $2BD3E5
+  LDA.b #$07                            ; $2BD3E7
+  STA.w $1DFC                           ; $2BD3E9
+  BRA CODE_2BD3F3                       ; $2BD3EC
+CODE_2BD3EE:
+  DEX                                   ; $2BD3EE
+  CPX.b #$03                            ; $2BD3EF
+  BNE CODE_2BD3B6                       ; $2BD3F1
+CODE_2BD3F3:
+  RTS                                   ; $2BD3F3
+
+CODE_2BD3F4:
+  LDX.b #$0E                            ; $2BD3F4
+CODE_2BD3F6:
+  LDA.w $0B8C,x                         ; $2BD3F6
+  BEQ CODE_2BD41B                       ; $2BD3F9
+  LDA.w $0B05,x                         ; $2BD3FB
+  BMI CODE_2BD404                       ; $2BD3FE
+  CMP.b #$40                            ; $2BD400
+  BCS CODE_2BD40B                       ; $2BD402
+CODE_2BD404:
+  CLC                                   ; $2BD404
+  ADC.w $0B7D,x                         ; $2BD405
+  STA.w $0B05,x                         ; $2BD408
+CODE_2BD40B:
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BD40B
+  JSR SMW_CutsceneObjApplyXSpeed        ; $2BD40E
+  LDA.w $0B41,x                         ; $2BD411
+  CMP.b #$80                            ; $2BD414
+  BCC CODE_2BD41B                       ; $2BD416
+  STZ.w $0B8C,x                         ; $2BD418
+CODE_2BD41B:
+  DEX                                   ; $2BD41B
+  CPX.b #$03                            ; $2BD41C
+  BNE CODE_2BD3F6                       ; $2BD41E
+  BRL CODE_2BD425                       ; $2BD420
+  incbin "!baserom":$15D423..$15D425    ; $2BD423-$2BD424 (2 bytes)
+CODE_2BD425:
+  LDY.b #$0E                            ; $2BD425
+  LDX.b #$14                            ; $2BD427
+CODE_2BD429:
+  LDA.w $0B8C,y                         ; $2BD429
+  BEQ CODE_2BD45A                       ; $2BD42C
+  LDA.w $0B50,y                         ; $2BD42E
+  CMP.b #$50                            ; $2BD431
+  BCC CODE_2BD45A                       ; $2BD433
+  STA.w $0200,x                         ; $2BD435
+  LDA.w $0B41,y                         ; $2BD438
+  STA.w $0201,x                         ; $2BD43B
+  PHY                                   ; $2BD43E
+  LDA.b $13                             ; $2BD43F
+  AND.b #$02                            ; $2BD441
+  LSR                                   ; $2BD443
+  TAY                                   ; $2BD444
+  LDA.w $D423,y                         ; $2BD445
+  STA.w $0202,x                         ; $2BD448
+  PLY                                   ; $2BD44B
+  LDA.b #$22                            ; $2BD44C
+  STA.w $0203,x                         ; $2BD44E
+  PHX                                   ; $2BD451
+  TXA                                   ; $2BD452
+  LSR                                   ; $2BD453
+  LSR                                   ; $2BD454
+  TAX                                   ; $2BD455
+  STZ.w $0420,x                         ; $2BD456
+  PLX                                   ; $2BD459
+CODE_2BD45A:
+  INX                                   ; $2BD45A
+  INX                                   ; $2BD45B
+  INX                                   ; $2BD45C
+  INX                                   ; $2BD45D
+  DEY                                   ; $2BD45E
+  CPY.b #$03                            ; $2BD45F
+  BNE CODE_2BD429                       ; $2BD461
+  RTS                                   ; $2BD463
 DATA_2BD464:
 ; data, 32 bytes (extent guessed); from read at $2BD4CA
   incbin "!baserom":$15D464..$15D484    ; $2BD464-$2BD483 (32 bytes)
@@ -2941,7 +3572,64 @@ CODE_2BD4ED:
   BPL CODE_2BD4BD                       ; $2BD4F0
   PLB                                   ; $2BD4F2
   RTL                                   ; $2BD4F3
-  incbin "!baserom":$15D4F4..$15D5C9    ; $2BD4F4-$2BD5C8 (213 bytes)
+  incbin "!baserom":$15D4F4..$15D4F8    ; $2BD4F4-$2BD4F7 (4 bytes)
+
+CODE_2BD4F8:
+  LDA.w $1446                           ; $2BD4F8
+  BNE CODE_2BD502                       ; $2BD4FB
+  STZ.w $0B43                           ; $2BD4FD
+  BRA CODE_2BD556                       ; $2BD500
+CODE_2BD502:
+  LDX.b #$02                            ; $2BD502
+  LDA.b #$FD                            ; $2BD504
+  STA.w $0B05,x                         ; $2BD506
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BD509
+  LDA.w $0B41,x                         ; $2BD50C
+  EOR.b #$FF                            ; $2BD50F
+  INC                                   ; $2BD511
+  CMP.b #$0D                            ; $2BD512
+  BCC CODE_2BD51B                       ; $2BD514
+  STZ.w $1446                           ; $2BD516
+  BRA CODE_2BD556                       ; $2BD519
+CODE_2BD51B:
+  LDX.b #$00                            ; $2BD51B
+  LDA.b $19                             ; $2BD51D
+  BNE CODE_2BD523                       ; $2BD51F
+  LDX.b #$08                            ; $2BD521
+CODE_2BD523:
+  STX.b $00                             ; $2BD523
+  LDX.b #$34                            ; $2BD525
+  LDA.b #$04                            ; $2BD527
+  CLC                                   ; $2BD529
+  ADC.b $94                             ; $2BD52A
+  STA.w $0200,x                         ; $2BD52C
+  LDA.w $0B43                           ; $2BD52F
+  CLC                                   ; $2BD532
+  ADC.b $96                             ; $2BD533
+  CLC                                   ; $2BD535
+  ADC.b $00                             ; $2BD536
+  STA.w $0201,x                         ; $2BD538
+  LDA.w $0B43                           ; $2BD53B
+  EOR.b #$FF                            ; $2BD53E
+  INC                                   ; $2BD540
+  LSR                                   ; $2BD541
+  LSR                                   ; $2BD542
+  TAY                                   ; $2BD543
+  LDA.w $D4F4,y                         ; $2BD544
+  STA.w $0202,x                         ; $2BD547
+  LDA.b #$33                            ; $2BD54A
+  STA.w $0203,x                         ; $2BD54C
+  TXA                                   ; $2BD54F
+  LSR                                   ; $2BD550
+  LSR                                   ; $2BD551
+  TAX                                   ; $2BD552
+  STZ.w $0420,x                         ; $2BD553
+CODE_2BD556:
+  RTS                                   ; $2BD556
+  incbin "!baserom":$15D557..$15D5C6    ; $2BD557-$2BD5C5 (111 bytes)
+
+CODE_2BD5C6:
+  INC.w $1442                           ; $2BD5C6
 
 SMW_CutsceneStartMusic13:
   LDA.b #$FF                            ; $2BD5C9  $1443 = $FF, $144D = $D0, music $13
@@ -2951,7 +3639,220 @@ SMW_CutsceneStartMusic13:
   LDA.b #$13                            ; $2BD5D3
   STA.w $1DFB                           ; $2BD5D5
   RTS                                   ; $2BD5D8
-  incbin "!baserom":$15D5D9..$15D7EB    ; $2BD5D9-$2BD7EA (530 bytes)
+  incbin "!baserom":$15D5D9..$15D65B    ; $2BD5D9-$2BD65A (130 bytes)
+
+CODE_2BD65B:
+  LDA.w $144A                           ; $2BD65B
+  LSR                                   ; $2BD65E
+  BEQ CODE_2BD6C3                       ; $2BD65F
+  LDA.w $1445                           ; $2BD661
+  BNE CODE_2BD66B                       ; $2BD664
+  LDX.w $13DB                           ; $2BD666
+  BRA CODE_2BD680                       ; $2BD669
+CODE_2BD66B:
+  DEC.w $1445                           ; $2BD66B
+  CMP.b #$F0                            ; $2BD66E
+  BCC CODE_2BD674                       ; $2BD670
+  LDA.b #$0F                            ; $2BD672
+CODE_2BD674:
+  AND.b #$0F                            ; $2BD674
+  CLC                                   ; $2BD676
+  ADC.b #$03                            ; $2BD677
+  TAX                                   ; $2BD679
+  LDA.w $D5D6,x                         ; $2BD67A
+  STA.w $13E0                           ; $2BD67D
+CODE_2BD680:
+  LDY.b #$00                            ; $2BD680
+  LDA.w $D5E9,x                         ; $2BD682
+  LSR                                   ; $2BD685
+  BCC CODE_2BD68A                       ; $2BD686
+  LDY.b #$30                            ; $2BD688
+CODE_2BD68A:
+  ASL                                   ; $2BD68A
+  STA.w $02FE,y                         ; $2BD68B
+  LDA.b $76                             ; $2BD68E
+  LSR                                   ; $2BD690
+  ROR                                   ; $2BD691
+  LSR                                   ; $2BD692
+  EOR.w $D5FC,x                         ; $2BD693
+  STA.w $02FF,y                         ; $2BD696
+  TXA                                   ; $2BD699
+  ASL                                   ; $2BD69A
+  TAX                                   ; $2BD69B
+  LDA.b $19                             ; $2BD69C
+  BEQ CODE_2BD6A1                       ; $2BD69E
+  INX                                   ; $2BD6A0
+CODE_2BD6A1:
+  LDA.b $96                             ; $2BD6A1
+  CLC                                   ; $2BD6A3
+  ADC.w $D635,x                         ; $2BD6A4
+  STA.w $02FD,y                         ; $2BD6A7
+  LDA.w $D60F,x                         ; $2BD6AA
+  LDX.b $76                             ; $2BD6AD
+  BNE CODE_2BD6B4                       ; $2BD6AF
+  EOR.b #$FF                            ; $2BD6B1
+  INC                                   ; $2BD6B3
+CODE_2BD6B4:
+  CLC                                   ; $2BD6B4
+  ADC.b $94                             ; $2BD6B5
+  STA.w $02FC,y                         ; $2BD6B7
+  TYA                                   ; $2BD6BA
+  LSR                                   ; $2BD6BB
+  LSR                                   ; $2BD6BC
+  TAY                                   ; $2BD6BD
+  LDA.b #$02                            ; $2BD6BE
+  STA.w $045F,y                         ; $2BD6C0
+CODE_2BD6C3:
+  RTS                                   ; $2BD6C3
+  incbin "!baserom":$15D6C4..$15D6EC    ; $2BD6C4-$2BD6EB (40 bytes)
+
+CODE_2BD6EC:
+  LDA.w $144A                           ; $2BD6EC
+  LSR                                   ; $2BD6EF
+  BEQ CODE_2BD751                       ; $2BD6F0
+  LDY.b #$04                            ; $2BD6F2
+  LDA.b #$02                            ; $2BD6F4
+CODE_2BD6F6:
+  STA.w $0470,y                         ; $2BD6F6
+  DEY                                   ; $2BD6F9
+  BPL CODE_2BD6F6                       ; $2BD6FA
+  LDA.w $1446                           ; $2BD6FC
+  BNE CODE_2BD752                       ; $2BD6FF
+  LDA.w $13DB                           ; $2BD701
+  ASL                                   ; $2BD704
+  LDY.b $19                             ; $2BD705
+  BEQ CODE_2BD70A                       ; $2BD707
+  INC                                   ; $2BD709
+CODE_2BD70A:
+  TAY                                   ; $2BD70A
+  LDA.w $D6C4,y                         ; $2BD70B
+  STA.b $00                             ; $2BD70E
+  LDA.w $D6CA,y                         ; $2BD710
+  STA.b $01                             ; $2BD713
+  LDA.b $76                             ; $2BD715
+  LSR                                   ; $2BD717
+  ROR                                   ; $2BD718
+  LSR                                   ; $2BD719
+  EOR.b #$61                            ; $2BD71A
+  STA.b $02                             ; $2BD71C
+  LDX.b #$02                            ; $2BD71E
+CODE_2BD720:
+  TXA                                   ; $2BD720
+  ASL                                   ; $2BD721
+  ASL                                   ; $2BD722
+  TAY                                   ; $2BD723
+  LDA.b $00                             ; $2BD724
+  CLC                                   ; $2BD726
+  ADC.w $D6D0,x                         ; $2BD727
+  BIT.b $02                             ; $2BD72A
+  BVC CODE_2BD731                       ; $2BD72C
+  EOR.b #$FF                            ; $2BD72E
+  INC                                   ; $2BD730
+CODE_2BD731:
+  CLC                                   ; $2BD731
+  ADC.b $94                             ; $2BD732
+  STA.w $0340,y                         ; $2BD734
+  LDA.b $01                             ; $2BD737
+  CLC                                   ; $2BD739
+  ADC.w $D6D3,x                         ; $2BD73A
+  CLC                                   ; $2BD73D
+  ADC.b $96                             ; $2BD73E
+  STA.w $0341,y                         ; $2BD740
+  LDA.w $D6D6,x                         ; $2BD743
+  STA.w $0342,y                         ; $2BD746
+  LDA.b $02                             ; $2BD749
+  STA.w $0343,y                         ; $2BD74B
+  DEX                                   ; $2BD74E
+  BPL CODE_2BD720                       ; $2BD74F
+CODE_2BD751:
+  RTS                                   ; $2BD751
+CODE_2BD752:
+  AND.b #$07                            ; $2BD752
+  BNE CODE_2BD759                       ; $2BD754
+  JSR CODE_2BD22D                       ; $2BD756
+CODE_2BD759:
+  LDY.b #$25                            ; $2BD759
+  LDA.w $1446                           ; $2BD75B
+  CMP.b #$4C                            ; $2BD75E
+  BCC CODE_2BD764                       ; $2BD760
+  LDY.b #$38                            ; $2BD762
+CODE_2BD764:
+  STY.w $13E0                           ; $2BD764
+  LDY.b #$00                            ; $2BD767
+  DEC                                   ; $2BD769
+  STA.b $00                             ; $2BD76A
+  LDA.b #$AC                            ; $2BD76C
+CODE_2BD76E:
+  STA.w $0342,y                         ; $2BD76E
+  LDA.b #$21                            ; $2BD771
+  STA.w $0343,y                         ; $2BD773
+  LDA.b $94                             ; $2BD776
+  STA.w $0340,y                         ; $2BD778
+  LDA.b $00                             ; $2BD77B
+  STA.w $0341,y                         ; $2BD77D
+  CLC                                   ; $2BD780
+  ADC.b #$10                            ; $2BD781
+  CMP.b #$68                            ; $2BD783
+  BCC CODE_2BD789                       ; $2BD785
+  LDA.b #$68                            ; $2BD787
+CODE_2BD789:
+  STA.b $00                             ; $2BD789
+  INY                                   ; $2BD78B
+  INY                                   ; $2BD78C
+  INY                                   ; $2BD78D
+  INY                                   ; $2BD78E
+  LDA.b #$AE                            ; $2BD78F
+  CPY.b #$14                            ; $2BD791
+  BCC CODE_2BD76E                       ; $2BD793
+  LDX.w $1445                           ; $2BD795
+  LDA.w $1446                           ; $2BD798
+  CMP.w $D6E0,x                         ; $2BD79B
+  BNE CODE_2BD7DE                       ; $2BD79E
+  LDA.w $1449                           ; $2BD7A0
+  BEQ CODE_2BD7A9                       ; $2BD7A3
+  DEC.w $1449                           ; $2BD7A5
+  RTS                                   ; $2BD7A8
+CODE_2BD7A9:
+  TXA                                   ; $2BD7A9
+  BEQ CODE_2BD7C9                       ; $2BD7AA
+  LSR                                   ; $2BD7AC
+  BCS CODE_2BD7C9                       ; $2BD7AD
+  LDA.b $13                             ; $2BD7AF
+  AND.b #$04                            ; $2BD7B1
+  BEQ CODE_2BD7BA                       ; $2BD7B3
+  LDA.b #$39                            ; $2BD7B5
+  STA.w $13E0                           ; $2BD7B7
+CODE_2BD7BA:
+  LDA.b $94                             ; $2BD7BA
+  CMP.w $D6E5,x                         ; $2BD7BC
+  BEQ CODE_2BD7C9                       ; $2BD7BF
+  INC                                   ; $2BD7C1
+  STA.b $94                             ; $2BD7C2
+  AND.b #$0F                            ; $2BD7C4
+  BEQ CODE_2BD7E5                       ; $2BD7C6
+  RTS                                   ; $2BD7C8
+CODE_2BD7C9:
+  INC.w $1445                           ; $2BD7C9
+  CPX.b #$06                            ; $2BD7CC
+  BCC CODE_2BD7D4                       ; $2BD7CE
+  STZ.w $1446                           ; $2BD7D0
+  RTS                                   ; $2BD7D3
+CODE_2BD7D4:
+  TXA                                   ; $2BD7D4
+  LSR                                   ; $2BD7D5
+  BCS CODE_2BD7DD                       ; $2BD7D6
+  LDA.b #$0F                            ; $2BD7D8
+  STA.w $1DF9                           ; $2BD7DA
+CODE_2BD7DD:
+  RTS                                   ; $2BD7DD
+CODE_2BD7DE:
+  CLC                                   ; $2BD7DE
+  ADC.w $D6D9,x                         ; $2BD7DF
+  STA.w $1446                           ; $2BD7E2
+CODE_2BD7E5:
+  LDA.b #$10                            ; $2BD7E5
+  STA.w $1449                           ; $2BD7E7
+  RTS                                   ; $2BD7EA
 DATA_2BD7EB:
 ; data, 2 bytes (extent guessed); from read at $2BD81B
   incbin "!baserom":$15D7EB..$15D7ED    ; $2BD7EB-$2BD7EC (2 bytes)
@@ -2962,8 +3863,8 @@ DATA_2BD7F3:
 ; data, 16 bytes (extent guessed); from read at $2BD855
   incbin "!baserom":$15D7F3..$15D803    ; $2BD7F3-$2BD802 (16 bytes)
 
-CODE_2BD803:
-  LDX.w $144A                           ; $2BD803
+SMW_CutsceneUpdateHeldItem:
+  LDX.w $144A                           ; $2BD803  every cutscene frame: item tile at OAM $0380 follows $94/$13DB; X<$40 and stopped -> $1498=$10, $148F=0, $144A
   BNE CODE_2BD83D                       ; $2BD806
   LDA.w $1498                           ; $2BD808
   BEQ CODE_2BD812                       ; $2BD80B

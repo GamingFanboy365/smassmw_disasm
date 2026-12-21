@@ -314,7 +314,7 @@ it. Four of the five games test it every frame:
 | Super Mario Bros. | `$03:81DF` (frame loop), `$03:B035` (player) |
 | Lost Levels | `$0D:8097`, `$0D:AE5F` |
 | Super Mario Bros. 2 | `$11:82D2`, `$11:83FD`, `$12:8075` |
-| Super Mario Bros. 3 | `$20:8D90` (EUR `$20:8D91`), `$23:C340`, `$23:C4FA`; EUR also `$23:8AAD` (map code, also in the European original; not tested) |
+| Super Mario Bros. 3 | `$20:8D90` (EUR `$20:8D91`), `$23:C340`, `$23:C4FA`; EUR also `$23:8AAD` (map: lets the player walk past uncleared levels; also in the European original) |
 | Super Mario World | none |
 
 In Super Mario Bros. (read from the code at those addresses; the joypad
@@ -389,8 +389,12 @@ entry, `$20:B940`, that no code selects. Forced in the emulator by writing
 * **B** adds five lives (`$0736`, up to 99).
 * **Start** turns on the `$0160` debug switch below and starts the game on
   the chosen world's map.
-* From the code only (not tried): on controller 2, B+Y+R and B+Y+Down jump to
-  `$20:CB93` and `$20:C614`.
+* On controller 2, B+Y+Right and B+Y+Down (test `$F3 & $C1` / `$C4`) jump
+  into the ending (`tools/checks/smb3_hidden_menu_p2.py`): B+Y+Right to its
+  second part at `$20:CB93` (curtain, then the tour of the worlds), B+Y+Down
+  to its start at `$20:C614` (Mario and the Princess appear, but the castle
+  background is garbled and the message box nearly empty; it then carries on
+  into the second part). EUR `$20:CBA6` / `$20:C627`. Same in the original.
 
 This menu is the only code that sets `$0160` to `$80`.
 
@@ -426,10 +430,17 @@ The two regions differ in the first block:
 * **USA** still runs the mode switch in front of the `BRA`
   (`SMW_DebugModeCounter`, `$30:CC68`): holding L and pressing A steps `$1E01`
   through 0, 1, 2. The `BRA` follows immediately, so the value is never used.
-  The skipped code would only move the player when `$1E01` is 2.
+  Restoring the skipped code in memory (`tools/checks/smw_debug_bra.py`)
+  shows two modes: in mode 1 the run meter `$13E4` and the cape take-off
+  timer `$149F` are held full and top running speed rises; in mode 2 the
+  player moves freely (2 pixels a frame, 6 with Y held, no gravity) and is
+  invulnerable. Restored, the Select + Up block steps the power-up through
+  1, 2, 3, 0, and the overworld block steps the Yoshi colour Mario rides on
+  the map.
 * **EUR** skips the mode switch as well. Its version presses L to flip `$1E01`
   between 0 and 2 (setting the power-up to 1), and in mode 2 it lets A cycle
-  the power-up in addition to free movement. The separate Select + Up
+  the power-up in addition to free movement (also checked in the emulator).
+  The separate Select + Up
   power-up block is not in the EUR ROM at all.
 
 *Not checked in an emulator.*
@@ -441,8 +452,9 @@ emulator. "Possible bug" means the code does something its surroundings
 suggest it should not.
 
 ### Shell
-* `$00:C000`-`$00:E5C3` is a byte-identical copy of Super Mario Bros. code
-  from `$04:D800`-`$04:FDC3` (castle and rescue scenes). Only Lost Levels
+* `$00:C000`-`$00:E5C3` is a copy of Super Mario Bros. code from
+  `$04:D800`-`$04:FDC3`, identical except for 255 bytes of addresses adjusted
+  for its new location (castle and rescue scenes). Only Lost Levels
   calls it. `$00:E5C4`-`$00:FFAF` is `$FF` filler.
 
 ### Super Mario Bros.
@@ -518,13 +530,21 @@ stated.
 **Super Mario Bros.: The Lost Levels**
 * Screen task 7 (`$0D:9A4C`, new in Lost Levels) queues the World 9 message
   "WE PRESENT FANTASY WORLD / LET'S TRY 9 WORLD / WITH ONE GAME" (list `$1D`,
-  text at `$0F:F58D`). Its guard flag `$0F07` is only ever incremented. In
-  the emulator it ran at the start of an ordinary World 1-1 game without the
-  text appearing on screen. Not understood yet.
+  text at `$0F:F58D`). Its guard flag `$0F07` is only cleared at power-on
+  or reset, so the message is queued once per session, at the first
+  intermediate (world-number) screen. It never shows: the list writes into
+  the right half of BG1's 64×32 map, while BG1 is scrolled to 0, and the
+  tilemaps are cleared at the end of the fade-out, before BG1 ever scrolls.
+  Scrolling BG1 by 256 pixels in memory during that screen shows all three
+  lines (`tools/checks/lostlevels_fantasy_world_text.py`). Same in the
+  original *Super Mario All-Stars*.
 * `$0D:9024` and `$0D:9025` are bare `RTS` stubs (one called after the BG2
   column upload, one every frame); area object `$33` (`$0D:A4C4`) is only
   `SEP #$10 / RTS`, as in Super Mario Bros.
-* At the title, holding B+A+L+R clears the top score.
+* At the title, holding exactly B+A+L+R clears the top score in RAM and in
+  save RAM (`$70:1FE8`); confirmed in the emulator
+  (`tools/checks/lostlevels_clear_top_score.py`). Adding X or Y leaves for
+  the game select instead, losing only the RAM copy.
 
 **Super Mario Bros. 2**
 * `$11:819D`-`$11:81A7` (11 bytes after a `BRA`, never reached) would clear
@@ -533,7 +553,10 @@ stated.
   graphics through `$13:8936`, sets palettes and builds a title card. The
   loader `$13:8936`-`$13:89A2` (109 bytes, never reached) DMAs five 2 KB blocks
   from banks `$18`, `$19`, `$1B` and `$1C` to VRAM. An unused alternative
-  level-start path.
+  level-start path. Enabled in memory (`tools/checks/smb2_unused_title_card.py`,
+  the `BRA` at `$11:8190` pointed at `$11:819D`), it shows the WORLD 1-1
+  title card with an extra line "EXTRA LIFE··· N" giving the current lives,
+  then the level starts normally. Same in the original.
 * `$11:91C6`-`$11:91DA`: an unreached decimal-to-tiles routine like the one
   used for the score, but with tile base `$D0` and blank tile `$FB`.
 * The jump table at `$14:F534` (indexed by bits 6-7 of a stream-2 header) has
@@ -543,19 +566,34 @@ stated.
   object type `$00`, `$60` pixels higher (`$12:A073`).
 
 **Super Mario Bros. 3**
-* Possible bug: `$20:F58A` calls `$20:F60D` with a near `JSR`, but
-  `$20:F60D` returns with `RTL` (it is correctly called with `JSL` from
-  `$28:CE0C`). `$20:F58A` is the touch handler for object IDs `$21`-`$23`
-  (via `$28:9494`), so either those objects never touch the player or doing
-  so would return to the wrong address.
-* Possible bug: the battle-mode screen transition (`$25:F965`, `$25:F9AE`)
-  writes its shape index with `STA $3002` while the data bank is `$25`, an
-  address with no RAM behind it. The routine that uses the index
-  (`$25:F9C2`) reads `$7F:3002`, which nothing writes, so the shape never
-  changes.
-* Object `$49`'s main routine (`$28:D75F`) is a bare `RTL`. The 165 bytes
-  after it (`$28:D760`-`$28:D804`), which nothing references, look like its
-  original handler.
+* **Bug, confirmed in the emulator (crash):** `$20:F58A` calls `$20:F60D`
+  with a near `JSR`, but `$20:F60D` returns with `RTL` (it is correctly
+  called with `JSL` from `$28:CE0C`). `$20:F58A` runs when the player touches
+  object `$21`, `$22` or `$23`: walking goal-card items (Super Mushroom, Fire
+  Flower, Starman) that move with gravity and turn at walls. Spawned next to
+  Mario in World 1-1 (`tools/checks/smb3_touch_21_23.py`), touching one adds
+  the card, then the `RTL` returns to `$97:F58D`, hits a `BRK` whose vector
+  is `$FFFF`, and the game hangs. None of the reachable enemy lists contains
+  these objects and no code spawns them, so normal play never triggers it.
+  Same bug in the original *Super Mario All-Stars* (USA and EUR).
+* **Bug, confirmed in the emulator (harmless):** the battle-mode screen
+  transition (`$25:F965`, `$25:F9AE`) writes its shape index with
+  `STA $3002` while the data bank is `$21`, an address with nothing mapped.
+  The routine that uses the index (`$25:F9C2`) reads `$7F:3002`, which only
+  the RAM clears at boot and at SMB3 start write, so the shape is always 0
+  (`tools/checks/smb3_battle_transition.py`). Redirecting the stores to
+  `$7F:3002` in memory shows the other shape, but then the score screen never
+  appears and the arena is drawn half a screen off, so shape 0 is the one
+  that works. The battle game is the third title-menu option and needs a
+  controller in port 2. Same in the original.
+* Object `$49`'s main routine (`$28:D75F`) is a bare `RTL`, followed by 165
+  bytes (`$28:D760`-`$28:D804`) of draw-only code that nothing references.
+  Checked in the emulator (`tools/checks/smb3_object_49.py`): a level
+  spawner (`$29:9F24`, list `$B8`) creates two `$49` objects in the coin ship
+  level (map object `$0B`, its enemy list used in all eight worlds); they are invisible, never move,
+  and hold 2 of the 5 object slots for the rest of the level. With the `RTL`
+  removed in memory, they appear as small white clouds behind the coins. Same
+  stub in the original.
 * `$26:CD2F`-`$26:CD8D` (95 bytes) and `$29:C095`-`$29:C0C6` (50 bytes):
   unreferenced code. The first matches a two-player set-up variant at
   `$23:E24C`.
@@ -571,11 +609,15 @@ stated.
 
 **Super Mario World**
 * `$32:8BB8`, called from Yoshi code, is a lone `RTS`; the code after it
-  (`$32:8BB9`-`$32:8C0E`, spawns a pair of minor extended sprites `$0B`) never
-  runs.
-* Possible bug: `$32:86D6` (spawning a quake sprite below Mario) stores
-  Mario's X high byte into the sprite's Y high byte; it is overwritten a few
-  instructions later, so the X high byte keeps the block's value.
+  (`$32:8BB9`-`$32:8C0E`) never runs. It is called exactly when Mario mounts
+  Yoshi; restored in memory (`tools/checks/smw_disabled_yoshi_effect.py`), it
+  sends two small white dust puffs sliding left and right from Yoshi's feet,
+  gone after about 22 frames. Nothing else spawns this effect.
+* **Bug, confirmed in the emulator:** `$32:86D6` (spawning the quake below
+  Mario when Yoshi stomps) stores Mario's X high byte into the wrong field
+  and keeps another value as the quake's X high byte. When Mario's X low byte
+  is `$F8`-`$FF` the quake lands one screen (256 pixels) to the right, and a
+  shell beside Yoshi is not knocked away (`tools/checks/smw_quake_position.py`).
 * Two `STZ $0F / BRA` pairs skip the vertical-level paths of two berry checks
   (`$32:B9FE`-`$32:BA46`, 73 bytes; `$32:D0EA`-`$32:D147`, 94 bytes).
 * Sprite `$4C`'s main routine skips a `JSL $32:C0CF` with a `BRA`
@@ -586,6 +628,56 @@ stated.
   the bank, read as `$7FFF,y`).
 * `$2B:D373` clears `$0B34` twice in a row; the second store was probably
   meant for another byte.
+
+### Third naming round
+
+Read from the code (USA addresses). "Also in the original" means the same
+bytes are in the original *Super Mario All-Stars* (USA and EUR).
+
+**Super Mario Bros.**
+* `$03:935E`, `$03:935F` and `$03:A294` are lone `RTS` stubs called from the
+  area parser, the game core and the secondary game set-up.
+* A `BRA` in the player graphics handler skips `$03:F725`-`$03:F72E` (a
+  facing-direction check before the player "puff" effect).
+* Background object handlers `$05:8818` and `$05:8824` (types `$0C`/`$0D`)
+  never ran in any emulator session so far.
+* Princess-scene script steps 0-2, 5 and 6 (`$04:DC91`) point at a bare `RTL`.
+
+**Super Mario Bros. 2**
+* `$06C4` is a counter written every frame by `$14:E44F` (and at `$13:E812`,
+  `$13:E885`) but never read: it looks like a leftover of the NES version's
+  graphics-bank animation.
+* Three empty delay loops (`$14:EC3D`, `$13:F76C`, `$15:875E`), a ground
+  command that is only `RTL` (`$F5`, `$12:F712`), and three duplicated
+  routines (`$12:8B56`, `$12:953D`, `$12:99C0`).
+* Level-specific code: tile-column patches for levels `$12`, 1, 2 and `$0D`
+  (`$15:9FC3`-`$15:A03F`), a tile swap in level 6 area 1 (`$15:9A4E`) and
+  ground-tile substitution in level `$0B` area 1 (`$12:FF2F`).
+
+**Super Mario Bros. 3**
+* `$20:B842`-`$20:B84C`, skipped by a `JMP` on the title screen: with
+  A or X newly pressed on controller 1 (`$F8` & `$C0`) it set `$078E`, which sends the
+  game to the ending (`SMB3_Ending_Init`). A removed shortcut to the ending.
+  Also in the original.
+* `$20:8EA2`-`$20:8EB9`, skipped by a `JMP`: a second copy of the debug
+  frame-step check. Also in the original.
+* Five `NOP`s at `$20:B7A3` after a button check on the title screen;
+  seven at `$27:C52C` and six at `$29:9576` (rotating plank pushing the
+  player): code removed by overwriting. The last two are also in the
+  original.
+* `$23:8001`-`$23:8035` (53 bytes after the `RTL` stub at `$23:8000`) and
+  `$26:D76B`-`$26:D7BF` (85 bytes, an older version of the battle-mode block
+  stripe writer): unreferenced code.
+* Entry 0 (the world map) of the level-object tables at `$20:9C0C` and
+  `$20:9C4C` points at `$FF` filler.
+* Free space: `$23:FA17`-`$23:FFFF`.
+
+**Super Mario World**
+* The Koopa Kid wall-crawler state table (`$31:D11D`) has a third entry that
+  points into the middle of Yoshi's swallow code (`$31:F060`); the state byte
+  only ever takes the values 0 and 1.
+* `$2B:D373` clears `$0B34` twice (noted above), and `$31:DC04` repeats the
+  tail of `$31:B37E`.
 
 ## Leftover development text (bank `$25`)
 
