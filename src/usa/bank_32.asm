@@ -1043,6 +1043,8 @@ CODE_32882A:
   STA.w $18CE,y                         ; $328877
 CODE_32887A:
   JSR CODE_3286ED                       ; $32887A
+
+CODE_32887D:
   LDA.b $05                             ; $32887D
   BEQ CODE_3288A0                       ; $32887F
   CMP.b #$0A                            ; $328881
@@ -1439,7 +1441,7 @@ CODE_328B77:
   incbin "!baserom":$190B78..$190B94    ; $328B78-$328B93 (28 bytes)
 
 CODE_328B94:
-  JSL CODE_3086C3                       ; $328B94
+  JSL SMW_JumpEngine                    ; $328B94
 DATA_328B98:
   dw CODE_328B77                        ; $328B98
   dw CODE_328F8B                        ; $328B9A
@@ -1453,7 +1455,18 @@ DATA_328B98:
   dw CODE_328DDB                        ; $328BAA
   dw CODE_328CC4                        ; $328BAC
   dw CODE_328C0F                        ; $328BAE
-  incbin "!baserom":$190BB0..$190C0F    ; $328BB0-$328C0E (95 bytes)
+
+CODE_328BB0:
+  PHB                                   ; $328BB0
+  PHK                                   ; $328BB1
+  PLB                                   ; $328BB2
+  JSR CODE_328BB8                       ; $328BB3
+  PLB                                   ; $328BB6
+  RTL                                   ; $328BB7
+
+CODE_328BB8:
+  RTS                                   ; $328BB8
+  incbin "!baserom":$190BB9..$190C0F    ; $328BB9-$328C0E (86 bytes)
 CODE_328C0F:
   LDA.w $1850,x                         ; $328C0F
   BNE CODE_328C61                       ; $328C12
@@ -2011,7 +2024,7 @@ CODE_32904D:
   BEQ CODE_32905E                       ; $329059
   DEC.w $16C5,x                         ; $32905B
 CODE_32905E:
-  JSL CODE_3086C3                       ; $32905E
+  JSL SMW_JumpEngine                    ; $32905E
 DATA_329062:
   dw CODE_32904C                        ; $329062
   dw CODE_3290DE                        ; $329064
@@ -2845,7 +2858,7 @@ CODE_3296C0:
   LDA.w $17C0,x                         ; $3296C0
   BEQ CODE_3296D7                       ; $3296C3
   AND.b #$7F                            ; $3296C5
-  JSL CODE_3086C3                       ; $3296C7
+  JSL SMW_JumpEngine                    ; $3296C7
 DATA_3296CB:
   dw CODE_3296D7                        ; $3296CB
   dw CODE_3296E3                        ; $3296CD
@@ -3420,7 +3433,7 @@ CODE_329B16:
   BEQ CODE_329B27                       ; $329B22
   DEC.w $176F,x                         ; $329B24
 CODE_329B27:
-  JSL CODE_3086C3                       ; $329B27
+  JSL SMW_JumpEngine                    ; $329B27
 DATA_329B2B:
   dw CODE_329B15                        ; $329B2B
   dw CODE_32A34F                        ; $329B2D
@@ -6079,7 +6092,7 @@ CODE_32AFFE:
   LDY.b $9D                             ; $32B003
   BNE CODE_32B02A                       ; $32B005
   DEC                                   ; $32B007
-  JSL CODE_3086C3                       ; $32B008
+  JSL SMW_JumpEngine                    ; $32B008
 DATA_32B00C:
   dw CODE_32B2D6                        ; $32B00C
   dw CODE_32B329                        ; $32B00E
@@ -6522,7 +6535,7 @@ CODE_32B3AA:
 
 CODE_32B3AB:
   DEC                                   ; $32B3AB
-  JSL CODE_3086C3                       ; $32B3AC
+  JSL SMW_JumpEngine                    ; $32B3AC
 DATA_32B3B0:
   dw CODE_32B466                        ; $32B3B0
   dw CODE_32B3B6                        ; $32B3B2
@@ -6832,12 +6845,262 @@ CODE_32B5E4:
   ADC.w $17FC,x                         ; $32B5E5
   STA.w $17FC,x                         ; $32B5E8
   RTS                                   ; $32B5EB
-  incbin "!baserom":$1935EC..$1937A7    ; $32B5EC-$32B7A6 (443 bytes)
+  incbin "!baserom":$1935EC..$193630    ; $32B5EC-$32B62F (68 bytes)
+DATA_32B630:
+; data, 6 bytes (extent guessed); from read at $32B64B
+  incbin "!baserom":$193630..$193636    ; $32B630-$32B635 (6 bytes)
+
+CODE_32B636:
+  PHB                                   ; $32B636
+  PHK                                   ; $32B637
+  PLB                                   ; $32B638
+  JSR CODE_32B672                       ; $32B639
+  LDA.b $C2,x                           ; $32B63C
+  PHX                                   ; $32B63E
+  LDX.b #$04                            ; $32B63F
+  LDY.b #$00                            ; $32B641
+CODE_32B643:
+  LSR                                   ; $32B643
+  BCC CODE_32B647                       ; $32B644
+  INY                                   ; $32B646
+CODE_32B647:
+  DEX                                   ; $32B647
+  BPL CODE_32B643                       ; $32B648
+  PLX                                   ; $32B64A
+  LDA.w DATA_32B630,y                   ; $32B64B
+  STA.w $1662,x                         ; $32B64E
+  PLB                                   ; $32B651
+  RTL                                   ; $32B652
+DATA_32B653:
+; data, 4 bytes (extent guessed); from read at $32B70B
+  incbin "!baserom":$193653..$193657    ; $32B653-$32B656 (4 bytes)
+DATA_32B657:
+; data, 4 bytes (extent guessed); from read at $32B713
+  incbin "!baserom":$193657..$19365B    ; $32B657-$32B65A (4 bytes)
+DATA_32B65B:
+; data, 4 bytes (extent guessed); from read at $32B71A
+  incbin "!baserom":$19365B..$19365F    ; $32B65B-$32B65E (4 bytes)
+DATA_32B65F:
+; data, 4 bytes (extent guessed); from read at $32B763
+  incbin "!baserom":$19365F..$193663    ; $32B65F-$32B662 (4 bytes)
+DATA_32B663:
+; data, 2 bytes (extent guessed); from read at $32B6D2
+  incbin "!baserom":$193663..$193665    ; $32B663-$32B664 (2 bytes)
+DATA_32B665:
+; data, 13 bytes (extent guessed); from read at $32B73E
+  incbin "!baserom":$193665..$193672    ; $32B665-$32B671 (13 bytes)
+
+CODE_32B672:
+  LDA.w $1534,x                         ; $32B672
+  BNE CODE_32B681                       ; $32B675
+  LDA.w $14C8,x                         ; $32B677
+  CMP.b #$08                            ; $32B67A
+  BEQ CODE_32B6A7                       ; $32B67C
+  JMP CODE_32B726                       ; $32B67E
+CODE_32B681:
+  JSL CODE_3190B2                       ; $32B681
+  LDY.w $15EA,x                         ; $32B685
+  LDA.b $C2,x                           ; $32B688
+  CMP.b #$01                            ; $32B68A
+  LDA.b #$8A                            ; $32B68C
+  BCC CODE_32B692                       ; $32B68E
+  LDA.b #$E8                            ; $32B690
+CODE_32B692:
+  STA.w $0302,y                         ; $32B692
+  LDA.w $14C8,x                         ; $32B695
+  CMP.b #$08                            ; $32B698
+  BNE CODE_32B6A6                       ; $32B69A
+  JSR CODE_32D294                       ; $32B69C
+  INC.b $AA,x                           ; $32B69F
+  INC.b $AA,x                           ; $32B6A1
+  JSR CODE_32D025                       ; $32B6A3
+CODE_32B6A6:
+  RTS                                   ; $32B6A6
+CODE_32B6A7:
+  LDA.b $C2,x                           ; $32B6A7
+  BNE CODE_32B6AF                       ; $32B6A9
+CODE_32B6AB:
+  STZ.w $14C8,x                         ; $32B6AB
+  RTS                                   ; $32B6AE
+CODE_32B6AF:
+  CMP.b #$20                            ; $32B6AF
+  BCS CODE_32B6AB                       ; $32B6B1
+  LDA.b $9D                             ; $32B6B3
+  BNE CODE_32B726                       ; $32B6B5
+  JSR CODE_32D025                       ; $32B6B7
+  JSL CODE_31A7DC                       ; $32B6BA
+  INC.w $1570,x                         ; $32B6BE
+  LDA.w $1570,x                         ; $32B6C1
+  AND.b #$7F                            ; $32B6C4
+  BNE CODE_32B6CF                       ; $32B6C6
+  JSR CODE_32D4FA                       ; $32B6C8
+  TYA                                   ; $32B6CB
+  STA.w $157C,x                         ; $32B6CC
+CODE_32B6CF:
+  LDY.w $157C,x                         ; $32B6CF
+  LDA.w DATA_32B663,y                   ; $32B6D2
+  STA.b $B6,x                           ; $32B6D5
+  JSR CODE_32D288                       ; $32B6D7
+  JSR CODE_32D294                       ; $32B6DA
+  LDA.b $AA,x                           ; $32B6DD
+  CMP.b #$40                            ; $32B6DF
+  BPL CODE_32B6E8                       ; $32B6E1
+  CLC                                   ; $32B6E3
+  ADC.b #$02                            ; $32B6E4
+  STA.b $AA,x                           ; $32B6E6
+CODE_32B6E8:
+  JSL CODE_319138                       ; $32B6E8
+  LDA.w $1588,x                         ; $32B6EC
+  AND.b #$04                            ; $32B6EF
+  BEQ CODE_32B6F5                       ; $32B6F1
+  STZ.b $AA,x                           ; $32B6F3
+CODE_32B6F5:
+  LDA.w $1588,x                         ; $32B6F5
+  AND.b #$03                            ; $32B6F8
+  BEQ CODE_32B704                       ; $32B6FA
+  LDA.w $157C,x                         ; $32B6FC
+  EOR.b #$01                            ; $32B6FF
+  STA.w $157C,x                         ; $32B701
+CODE_32B704:
+  JSR CODE_32B7AC                       ; $32B704
+  LDY.b #$00                            ; $32B707
+CODE_32B709:
+  LDA.b $C2,x                           ; $32B709
+  AND.w DATA_32B653,y                   ; $32B70B
+  BNE CODE_32B721                       ; $32B70E
+  LDA.b $C2,x                           ; $32B710
+  PHA                                   ; $32B712
+  AND.w DATA_32B657,y                   ; $32B713
+  STA.b $00                             ; $32B716
+  PLA                                   ; $32B718
+  LSR                                   ; $32B719
+  AND.w DATA_32B65B,y                   ; $32B71A
+  ORA.b $00                             ; $32B71D
+  STA.b $C2,x                           ; $32B71F
+CODE_32B721:
+  INY                                   ; $32B721
+  CPY.b #$04                            ; $32B722
+  BNE CODE_32B709                       ; $32B724
+
+CODE_32B726:
+  JSR CODE_32D378                       ; $32B726
+  LDA.b $01                             ; $32B729
+  CLC                                   ; $32B72B
+  ADC.b #$40                            ; $32B72C
+  STA.b $01                             ; $32B72E
+  LDA.b $C2,x                           ; $32B730
+  STA.b $02                             ; $32B732
+  STA.b $07                             ; $32B734
+  LDA.w $151C,x                         ; $32B736
+  STA.b $04                             ; $32B739
+  LDY.w $1540,x                         ; $32B73B
+  LDA.w DATA_32B665,y                   ; $32B73E
+  STA.b $03                             ; $32B741
+  STZ.b $05                             ; $32B743
+  LDY.w $15EA,x                         ; $32B745
+  PHX                                   ; $32B748
+  LDX.b #$04                            ; $32B749
+CODE_32B74B:
+  STX.b $06                             ; $32B74B
+  LDA.b $14                             ; $32B74D
+  LSR                                   ; $32B74F
+  LSR                                   ; $32B750
+  LSR                                   ; $32B751
+  CLC                                   ; $32B752
+  ADC.b $06                             ; $32B753
+  AND.b #$03                            ; $32B755
+  TAX                                   ; $32B757
+  LDA.b $07                             ; $32B758
+  CMP.b #$01                            ; $32B75A
+  BNE CODE_32B760                       ; $32B75C
+  LDX.b #$00                            ; $32B75E
+CODE_32B760:
+  LDA.b $00                             ; $32B760
+  CLC                                   ; $32B762
+  ADC.w DATA_32B65F,x                   ; $32B763
+  STA.w $0300,y                         ; $32B766
+  LDX.b $06                             ; $32B769
+  LDA.b $01                             ; $32B76B
+  LSR.b $02                             ; $32B76D
+  BCC CODE_32B781                       ; $32B76F
+  LSR.b $04                             ; $32B771
+  BCS CODE_32B77B                       ; $32B773
+  PHA                                   ; $32B775
+  LDA.b $03                             ; $32B776
+  STA.b $05                             ; $32B778
+  PLA                                   ; $32B77A
+CODE_32B77B:
+  SEC                                   ; $32B77B
+  SBC.b $05                             ; $32B77C
+  STA.w $0301,y                         ; $32B77E
+CODE_32B781:
+  LDA.b $01                             ; $32B781
+  SEC                                   ; $32B783
+  SBC.b #$10                            ; $32B784
+  STA.b $01                             ; $32B786
+  LDA.b $02                             ; $32B788
+  LSR                                   ; $32B78A
+  LDA.b #$E8                            ; $32B78B
+  BCS CODE_32B791                       ; $32B78D
+  LDA.b #$8A                            ; $32B78F
+CODE_32B791:
+  STA.w $0302,y                         ; $32B791
+  LDA.b #$05                            ; $32B794
+  ORA.b $64                             ; $32B796
+  STA.w $0303,y                         ; $32B798
+  INY                                   ; $32B79B
+  INY                                   ; $32B79C
+  INY                                   ; $32B79D
+  INY                                   ; $32B79E
+  DEX                                   ; $32B79F
+  BPL CODE_32B74B                       ; $32B7A0
+  PLX                                   ; $32B7A2
+  LDA.b #$04                            ; $32B7A3
+  LDY.b #$02                            ; $32B7A5
 
 CODE_32B7A7:
   JSL CODE_31B7B3                       ; $32B7A7
   RTS                                   ; $32B7AB
-  incbin "!baserom":$1937AC..$1937ED    ; $32B7AC-$32B7EC (65 bytes)
+
+CODE_32B7AC:
+  LDY.b #$09                            ; $32B7AC
+CODE_32B7AE:
+  TYA                                   ; $32B7AE
+  EOR.b $13                             ; $32B7AF
+  LSR                                   ; $32B7B1
+  BCS CODE_32B7D2                       ; $32B7B2
+  LDA.w $14C8,y                         ; $32B7B4
+  CMP.b #$0A                            ; $32B7B7
+  BNE CODE_32B7D2                       ; $32B7B9
+  PHB                                   ; $32B7BB
+  LDA.b #$33                            ; $32B7BC
+  PHA                                   ; $32B7BE
+  PLB                                   ; $32B7BF
+  PHX                                   ; $32B7C0
+  TYX                                   ; $32B7C1
+  JSL CODE_33B6F3                       ; $32B7C2
+  PLX                                   ; $32B7C6
+  JSL CODE_33B6AD                       ; $32B7C7
+  JSL CODE_33B739                       ; $32B7CB
+  PLB                                   ; $32B7CF
+  BCS CODE_32B7D6                       ; $32B7D0
+CODE_32B7D2:
+  DEY                                   ; $32B7D2
+  BPL CODE_32B7AE                       ; $32B7D3
+CODE_32B7D5:
+  RTS                                   ; $32B7D5
+CODE_32B7D6:
+  LDA.w $1558,x                         ; $32B7D6
+  BNE CODE_32B7D5                       ; $32B7D9
+  LDA.w $00D8,y                         ; $32B7DB
+  SEC                                   ; $32B7DE
+  SBC.b $D8,x                           ; $32B7DF
+  PHY                                   ; $32B7E1
+  STY.w $1695                           ; $32B7E2
+  JSR CODE_32B7ED                       ; $32B7E5
+  PLY                                   ; $32B7E8
+  JSR CODE_32B82E                       ; $32B7E9
+  RTS                                   ; $32B7EC
 
 CODE_32B7ED:
   LDY.b #$00                            ; $32B7ED
@@ -6877,8 +7140,217 @@ DATA_32B824:
 ; data, 5 bytes (extent guessed); from read at $32B805
   incbin "!baserom":$193824..$193829    ; $32B824-$32B828 (5 bytes)
 DATA_32B829:
-; data, 404 bytes (extent guessed); from read at $32B80D
-  incbin "!baserom":$193829..$1939BD    ; $32B829-$32B9BC (404 bytes)
+; data, 5 bytes (extent guessed); from read at $32B80D
+  incbin "!baserom":$193829..$19382E    ; $32B829-$32B82D (5 bytes)
+
+CODE_32B82E:
+  JSL CODE_32A9E4                       ; $32B82E
+  BMI CODE_32B881                       ; $32B832
+  LDA.b #$02                            ; $32B834
+  STA.w $14C8,y                         ; $32B836
+  LDA.b #$70                            ; $32B839
+  STA.w $009E,y                         ; $32B83B
+  LDA.b $E4,x                           ; $32B83E
+  STA.w $00E4,y                         ; $32B840
+  LDA.w $14E0,x                         ; $32B843
+  STA.w $14E0,y                         ; $32B846
+  PHX                                   ; $32B849
+  TYX                                   ; $32B84A
+  JSL CODE_37F7D2                       ; $32B84B
+  LDX.w $1695                           ; $32B84F
+  LDA.b $D8,x                           ; $32B852
+  STA.w $00D8,y                         ; $32B854
+  LDA.w $14D4,x                         ; $32B857
+  STA.w $14D4,y                         ; $32B85A
+  LDA.b $B6,x                           ; $32B85D
+  STA.b $00                             ; $32B85F
+  ASL                                   ; $32B861
+  ROR.b $00                             ; $32B862
+  LDA.b $00                             ; $32B864
+  STA.w $00B6,y                         ; $32B866
+  LDA.b #$E0                            ; $32B869
+  STA.w $00AA,y                         ; $32B86B
+  PLX                                   ; $32B86E
+  LDA.b $C2,x                           ; $32B86F
+  AND.b $0D                             ; $32B871
+  STA.w $00C2,y                         ; $32B873
+  LDA.b #$01                            ; $32B876
+  STA.w $1534,y                         ; $32B878
+  LDA.b #$01                            ; $32B87B
+  JSL CODE_32ACE1                       ; $32B87D
+CODE_32B881:
+  RTS                                   ; $32B881
+
+CODE_32B882:
+  PHB                                   ; $32B882
+  PHK                                   ; $32B883
+  PLB                                   ; $32B884
+  JSR CODE_32B88A                       ; $32B885
+  PLB                                   ; $32B888
+  RTL                                   ; $32B889
+
+CODE_32B88A:
+  LDA.b $64                             ; $32B88A
+  PHA                                   ; $32B88C
+  LDA.w $1540,x                         ; $32B88D
+  BEQ CODE_32B896                       ; $32B890
+  LDA.b #$10                            ; $32B892
+  STA.b $64                             ; $32B894
+CODE_32B896:
+  JSR CODE_32B8F7                       ; $32B896
+  PLA                                   ; $32B899
+  STA.b $64                             ; $32B89A
+  LDA.b $9D                             ; $32B89C
+  BNE CODE_32B8B7                       ; $32B89E
+  JSR CODE_32D025                       ; $32B8A0
+  JSL CODE_31803A                       ; $32B8A3
+  LDA.w $1540,x                         ; $32B8A7
+  BEQ CODE_32B8BC                       ; $32B8AA
+  LDA.b #$08                            ; $32B8AC
+  STA.b $AA,x                           ; $32B8AE
+  JSR CODE_32D294                       ; $32B8B0
+  LDA.b #$10                            ; $32B8B3
+  STA.b $AA,x                           ; $32B8B5
+CODE_32B8B7:
+  RTS                                   ; $32B8B7
+DATA_32B8B8:
+; data, 2 bytes (extent guessed); from read at $32B8C7
+  incbin "!baserom":$1938B8..$1938BA    ; $32B8B8-$32B8B9 (2 bytes)
+DATA_32B8BA:
+; data, 2 bytes (extent guessed); from read at $32B8CD
+  incbin "!baserom":$1938BA..$1938BC    ; $32B8BA-$32B8BB (2 bytes)
+CODE_32B8BC:
+  LDA.b $13                             ; $32B8BC
+  AND.b #$03                            ; $32B8BE
+  BNE CODE_32B8D2                       ; $32B8C0
+  LDY.w $157C,x                         ; $32B8C2
+  LDA.b $B6,x                           ; $32B8C5
+  CMP.w DATA_32B8B8,y                   ; $32B8C7
+  BEQ CODE_32B8D2                       ; $32B8CA
+  CLC                                   ; $32B8CC
+  ADC.w DATA_32B8BA,y                   ; $32B8CD
+  STA.b $B6,x                           ; $32B8D0
+CODE_32B8D2:
+  JSR CODE_32D288                       ; $32B8D2
+  JSR CODE_32D294                       ; $32B8D5
+  LDA.b $AA,x                           ; $32B8D8
+  BEQ CODE_32B8E4                       ; $32B8DA
+  LDA.b $13                             ; $32B8DC
+  AND.b #$01                            ; $32B8DE
+  BNE CODE_32B8E4                       ; $32B8E0
+  DEC.b $AA,x                           ; $32B8E2
+CODE_32B8E4:
+  TXA                                   ; $32B8E4
+  CLC                                   ; $32B8E5
+  ADC.b $14                             ; $32B8E6
+  AND.b #$07                            ; $32B8E8
+  BNE CODE_32B8EF                       ; $32B8EA
+  JSR CODE_32B952                       ; $32B8EC
+CODE_32B8EF:
+  RTS                                   ; $32B8EF
+DATA_32B8F0:
+; data, 1 bytes (extent guessed); from read at $32B911
+  incbin "!baserom":$1938F0..$1938F1    ; $32B8F0-$32B8F0 (1 bytes)
+DATA_32B8F1:
+; data, 4 bytes (extent guessed); from read at $32B91A
+  incbin "!baserom":$1938F1..$1938F5    ; $32B8F1-$32B8F4 (4 bytes)
+DATA_32B8F5:
+; data, 2 bytes (extent guessed); from read at $32B920
+  incbin "!baserom":$1938F5..$1938F7    ; $32B8F5-$32B8F6 (2 bytes)
+
+CODE_32B8F7:
+  JSR CODE_32D378                       ; $32B8F7
+  LDA.b $01                             ; $32B8FA
+  STA.w $0301,y                         ; $32B8FC
+  STA.w $0305,y                         ; $32B8FF
+  PHX                                   ; $32B902
+  LDA.w $15F6,x                         ; $32B903
+  ORA.b $64                             ; $32B906
+  STA.b $02                             ; $32B908
+  LDA.w $157C,x                         ; $32B90A
+  TAX                                   ; $32B90D
+  LDA.b $00                             ; $32B90E
+  CLC                                   ; $32B910
+  ADC.w DATA_32B8F0,x                   ; $32B911
+  STA.w $0300,y                         ; $32B914
+  LDA.b $00                             ; $32B917
+  CLC                                   ; $32B919
+  ADC.w DATA_32B8F1,x                   ; $32B91A
+  STA.w $0304,y                         ; $32B91D
+  LDA.w DATA_32B8F5,x                   ; $32B920
+  ORA.b $02                             ; $32B923
+  STA.w $0303,y                         ; $32B925
+  STA.w $0307,y                         ; $32B928
+  PLX                                   ; $32B92B
+  LDA.b #$80                            ; $32B92C
+  STA.w $0302,y                         ; $32B92E
+  LDA.w $1540,x                         ; $32B931
+  CMP.b #$01                            ; $32B934
+  LDA.b #$82                            ; $32B936
+  BCS CODE_32B944                       ; $32B938
+  LDA.b $14                             ; $32B93A
+  LSR                                   ; $32B93C
+  LSR                                   ; $32B93D
+  LDA.b #$A0                            ; $32B93E
+  BCC CODE_32B944                       ; $32B940
+  LDA.b #$82                            ; $32B942
+CODE_32B944:
+  STA.w $0306,y                         ; $32B944
+  LDA.b #$01                            ; $32B947
+  LDY.b #$02                            ; $32B949
+  JMP CODE_32B7A7                       ; $32B94B
+DATA_32B94E:
+; data, 2 bytes (extent guessed); from read at $32B97A
+  incbin "!baserom":$19394E..$193950    ; $32B94E-$32B94F (2 bytes)
+DATA_32B950:
+; data, 2 bytes (extent guessed); from read at $32B981
+  incbin "!baserom":$193950..$193952    ; $32B950-$32B951 (2 bytes)
+
+CODE_32B952:
+  LDY.b #$03                            ; $32B952
+CODE_32B954:
+  LDA.w $17C0,y                         ; $32B954
+  BEQ CODE_32B969                       ; $32B957
+  DEY                                   ; $32B959
+  BPL CODE_32B954                       ; $32B95A
+  DEC.w $18E9                           ; $32B95C
+  BPL CODE_32B966                       ; $32B95F
+  LDA.b #$03                            ; $32B961
+  STA.w $18E9                           ; $32B963
+CODE_32B966:
+  LDY.w $18E9                           ; $32B966
+CODE_32B969:
+  LDA.b $E4,x                           ; $32B969
+  STA.b $00                             ; $32B96B
+  LDA.w $14E0,x                         ; $32B96D
+  STA.b $01                             ; $32B970
+  PHX                                   ; $32B972
+  LDA.w $157C,x                         ; $32B973
+  TAX                                   ; $32B976
+  LDA.b $00                             ; $32B977
+  CLC                                   ; $32B979
+  ADC.w DATA_32B94E,x                   ; $32B97A
+  STA.b $02                             ; $32B97D
+  LDA.b $01                             ; $32B97F
+  ADC.w DATA_32B950,x                   ; $32B981
+  PHA                                   ; $32B984
+  LDA.b $02                             ; $32B985
+  CMP.b $1A                             ; $32B987
+  PLA                                   ; $32B989
+  PLX                                   ; $32B98A
+  SBC.b $1B                             ; $32B98B
+  BNE CODE_32B9A3                       ; $32B98D
+  LDA.b #$01                            ; $32B98F
+  STA.w $17C0,y                         ; $32B991
+  LDA.b $02                             ; $32B994
+  STA.w $17C8,y                         ; $32B996
+  LDA.b $D8,x                           ; $32B999
+  STA.w $17C4,y                         ; $32B99B
+  LDA.b #$0F                            ; $32B99E
+  STA.w $17CC,y                         ; $32B9A0
+CODE_32B9A3:
+  RTS                                   ; $32B9A3
+  incbin "!baserom":$1939A4..$1939BD    ; $32B9A4-$32B9BC (25 bytes)
 
 CODE_32B9BD:
   LDA.b #$02                            ; $32B9BD
@@ -7085,7 +7557,155 @@ CODE_32BB86:
   PLX                                   ; $32BB86
 CODE_32BB87:
   RTL                                   ; $32BB87
-  incbin "!baserom":$193B88..$193C8F    ; $32BB88-$32BC8E (263 bytes)
+DATA_32BB88:
+; data, 6 bytes (extent guessed); from read at $32BBEB
+  incbin "!baserom":$193B88..$193B8E    ; $32BB88-$32BB8D (6 bytes)
+DATA_32BB8E:
+; data, 6 bytes (extent guessed); from read at $32BBF0
+  incbin "!baserom":$193B8E..$193B94    ; $32BB8E-$32BB93 (6 bytes)
+
+CODE_32BB94:
+  JSR CODE_32BC14                       ; $32BB94
+  LDA.b $9D                             ; $32BB97
+  BNE CODE_32BBFF                       ; $32BB99
+  JSR CODE_32D01F                       ; $32BB9B
+  JSR CODE_32D294                       ; $32BB9E
+  JSR CODE_32D288                       ; $32BBA1
+  STA.w $1528,x                         ; $32BBA4
+  LDA.b $14                             ; $32BBA7
+  AND.b #$00                            ; $32BBA9
+  BNE CODE_32BBB7                       ; $32BBAB
+  LDA.b $AA,x                           ; $32BBAD
+  BMI CODE_32BBB5                       ; $32BBAF
+  CMP.b #$3F                            ; $32BBB1
+  BCS CODE_32BBB7                       ; $32BBB3
+CODE_32BBB5:
+  INC.b $AA,x                           ; $32BBB5
+CODE_32BBB7:
+  TXA                                   ; $32BBB7
+  EOR.b $13                             ; $32BBB8
+  LSR                                   ; $32BBBA
+  BCC CODE_32BBC1                       ; $32BBBB
+  JSL CODE_319138                       ; $32BBBD
+CODE_32BBC1:
+  LDA.b $AA,x                           ; $32BBC1
+  BMI CODE_32BBFB                       ; $32BBC3
+  LDA.w $164A,x                         ; $32BBC5
+  BEQ CODE_32BBFB                       ; $32BBC8
+  LDA.b $AA,x                           ; $32BBCA
+  BEQ CODE_32BBD7                       ; $32BBCC
+  SEC                                   ; $32BBCE
+  SBC.b #$08                            ; $32BBCF
+  STA.b $AA,x                           ; $32BBD1
+  BPL CODE_32BBD7                       ; $32BBD3
+  STZ.b $AA,x                           ; $32BBD5
+CODE_32BBD7:
+  LDA.w $151C,x                         ; $32BBD7
+  BNE CODE_32BBF7                       ; $32BBDA
+  LDA.b $C2,x                           ; $32BBDC
+  LSR                                   ; $32BBDE
+  PHP                                   ; $32BBDF
+  LDA.b $9E,x                           ; $32BBE0
+  SEC                                   ; $32BBE2
+  SBC.b #$41                            ; $32BBE3
+  PLP                                   ; $32BBE5
+  ROL                                   ; $32BBE6
+  TAY                                   ; $32BBE7
+  LDA.b $B6,x                           ; $32BBE8
+  CLC                                   ; $32BBEA
+  ADC.w DATA_32BB88,y                   ; $32BBEB
+  STA.b $B6,x                           ; $32BBEE
+  CMP.w DATA_32BB8E,y                   ; $32BBF0
+  BNE CODE_32BBFB                       ; $32BBF3
+  INC.b $C2,x                           ; $32BBF5
+CODE_32BBF7:
+  LDA.b #$C0                            ; $32BBF7
+  STA.b $AA,x                           ; $32BBF9
+CODE_32BBFB:
+  JSL CODE_31B44F                       ; $32BBFB
+CODE_32BBFF:
+  RTL                                   ; $32BBFF
+
+CODE_32BC00:
+  LDA.b $14                             ; $32BC00
+  AND.b #$04                            ; $32BC02
+  LSR                                   ; $32BC04
+  LSR                                   ; $32BC05
+  STA.w $157C,x                         ; $32BC06
+  JSL CODE_319D5F                       ; $32BC09
+  RTS                                   ; $32BC0D
+DATA_32BC0E:
+; data, 2 bytes (extent guessed); from read at $32BC62
+  incbin "!baserom":$193C0E..$193C10    ; $32BC0E-$32BC0F (2 bytes)
+DATA_32BC10:
+; data, 2 bytes (extent guessed); from read at $32BC68
+  incbin "!baserom":$193C10..$193C12    ; $32BC10-$32BC11 (2 bytes)
+DATA_32BC12:
+; data, 2 bytes (extent guessed); from read at $32BC6E
+  incbin "!baserom":$193C12..$193C14    ; $32BC12-$32BC13 (2 bytes)
+
+CODE_32BC14:
+  LDA.b $9E,x                           ; $32BC14
+  CMP.b #$43                            ; $32BC16
+  BNE CODE_32BC1D                       ; $32BC18
+  JMP CODE_32BC00                       ; $32BC1A
+CODE_32BC1D:
+  JSR CODE_32D378                       ; $32BC1D
+  LDA.b $B6,x                           ; $32BC20
+  STA.b $02                             ; $32BC22
+  LDA.b $00                             ; $32BC24
+  ASL.b $02                             ; $32BC26
+  PHP                                   ; $32BC28
+  BCC CODE_32BC3C                       ; $32BC29
+  STA.w $0300,y                         ; $32BC2B
+  CLC                                   ; $32BC2E
+  ADC.b #$10                            ; $32BC2F
+  STA.w $0304,y                         ; $32BC31
+  CLC                                   ; $32BC34
+  ADC.b #$08                            ; $32BC35
+  STA.w $0308,y                         ; $32BC37
+  BRA CODE_32BC4E                       ; $32BC3A
+CODE_32BC3C:
+  CLC                                   ; $32BC3C
+  ADC.b #$18                            ; $32BC3D
+  STA.w $0300,y                         ; $32BC3F
+  SEC                                   ; $32BC42
+  SBC.b #$10                            ; $32BC43
+  STA.w $0304,y                         ; $32BC45
+  SEC                                   ; $32BC48
+  SBC.b #$08                            ; $32BC49
+  STA.w $0308,y                         ; $32BC4B
+CODE_32BC4E:
+  LDA.b $01                             ; $32BC4E
+  STA.w $0301,y                         ; $32BC50
+  STA.w $0305,y                         ; $32BC53
+  STA.w $0309,y                         ; $32BC56
+  PHX                                   ; $32BC59
+  LDA.b $14                             ; $32BC5A
+  AND.b #$08                            ; $32BC5C
+  LSR                                   ; $32BC5E
+  LSR                                   ; $32BC5F
+  LSR                                   ; $32BC60
+  TAX                                   ; $32BC61
+  LDA.w DATA_32BC0E,x                   ; $32BC62
+  STA.w $0302,y                         ; $32BC65
+  LDA.w DATA_32BC10,x                   ; $32BC68
+  STA.w $0306,y                         ; $32BC6B
+  LDA.w DATA_32BC12,x                   ; $32BC6E
+  STA.w $030A,y                         ; $32BC71
+  PLX                                   ; $32BC74
+  LDA.w $15F6,x                         ; $32BC75
+  ORA.b $64                             ; $32BC78
+  PLP                                   ; $32BC7A
+  BCS CODE_32BC7F                       ; $32BC7B
+  ORA.b #$40                            ; $32BC7D
+CODE_32BC7F:
+  STA.w $0303,y                         ; $32BC7F
+  STA.w $0307,y                         ; $32BC82
+  STA.w $030B,y                         ; $32BC85
+  LDA.b #$02                            ; $32BC88
+  LDY.b #$02                            ; $32BC8A
+  JMP CODE_32B7A7                       ; $32BC8C
 DATA_32BC8F:
 ; data, 8 bytes (extent guessed); from read at $32BE36
   incbin "!baserom":$193C8F..$193C97    ; $32BC8F-$32BC96 (8 bytes)
@@ -7179,7 +7799,7 @@ CODE_32BD3F:
   BEQ CODE_32BDB3                       ; $32BD5A
   LDA.b $C2,x                           ; $32BD5C
   AND.b #$01                            ; $32BD5E
-  JSL CODE_3086C3                       ; $32BD60
+  JSL SMW_JumpEngine                    ; $32BD60
 DATA_32BD64:
   dw CODE_32BD68                        ; $32BD64
   dw CODE_32BD75                        ; $32BD66
@@ -7509,16 +8129,1984 @@ CODE_32BFB1:
   LDX.w $15E9                           ; $32BFC0
   LDY.b #$02                            ; $32BFC3
   JMP CODE_32C82B                       ; $32BFC5
-  incbin "!baserom":$193FC8..$19482B    ; $32BFC8-$32C82A (2147 bytes)
+  incbin "!baserom":$193FC8..$193FCC    ; $32BFC8-$32BFCB (4 bytes)
+CODE_32BFCC:
+  RTL                                   ; $32BFCC
+
+CODE_32BFCD:
+  JSL CODE_3190B2                       ; $32BFCD
+  LDA.b $9D                             ; $32BFD1
+  BNE CODE_32BFCC                       ; $32BFD3
+  JSR CODE_32D025                       ; $32BFD5
+  JSL CODE_31803A                       ; $32BFD8
+  LDA.b $B6,x                           ; $32BFDC
+  PHA                                   ; $32BFDE
+  LDA.b $AA,x                           ; $32BFDF
+  PHA                                   ; $32BFE1
+  LDY.w $1490                           ; $32BFE2
+  BEQ CODE_32BFF3                       ; $32BFE5
+  EOR.b #$FF                            ; $32BFE7
+  INC                                   ; $32BFE9
+  STA.b $AA,x                           ; $32BFEA
+  LDA.b $B6,x                           ; $32BFEC
+  EOR.b #$FF                            ; $32BFEE
+  INC                                   ; $32BFF0
+  STA.b $B6,x                           ; $32BFF1
+CODE_32BFF3:
+  JSR CODE_32C126                       ; $32BFF3
+  JSR CODE_32D288                       ; $32BFF6
+  JSR CODE_32D294                       ; $32BFF9
+  JSL CODE_319138                       ; $32BFFC
+  PLA                                   ; $32C000
+  STA.b $AA,x                           ; $32C001
+  PLA                                   ; $32C003
+  STA.b $B6,x                           ; $32C004
+  INC.w $1570,x                         ; $32C006
+  LDA.w $1588,x                         ; $32C009
+  AND.b #$03                            ; $32C00C
+  BEQ CODE_32C012                       ; $32C00E
+  STZ.b $B6,x                           ; $32C010
+CODE_32C012:
+  LDA.w $1588,x                         ; $32C012
+  AND.b #$0C                            ; $32C015
+  BEQ CODE_32C01B                       ; $32C017
+  STZ.b $AA,x                           ; $32C019
+CODE_32C01B:
+  LDA.w $164A,x                         ; $32C01B
+  BNE CODE_32C024                       ; $32C01E
+  LDA.b #$10                            ; $32C020
+  STA.b $AA,x                           ; $32C022
+CODE_32C024:
+  LDA.b $C2,x                           ; $32C024
+  JSL SMW_JumpEngine                    ; $32C026
+DATA_32C02A:
+  dw CODE_32C02E                        ; $32C02A
+  dw CODE_32C08A                        ; $32C02C
+
+CODE_32C02E:
+  LDA.b #$02                            ; $32C02E
+  STA.b $AA,x                           ; $32C030
+  LDA.b $13                             ; $32C032
+  AND.b #$03                            ; $32C034
+  BNE CODE_32C044                       ; $32C036
+  LDA.b $B6,x                           ; $32C038
+  BEQ CODE_32C044                       ; $32C03A
+  BPL CODE_32C042                       ; $32C03C
+  INC.b $B6,x                           ; $32C03E
+  BRA CODE_32C044                       ; $32C040
+CODE_32C042:
+  DEC.b $B6,x                           ; $32C042
+CODE_32C044:
+  LDA.w $1588,x                         ; $32C044
+  AND.b #$04                            ; $32C047
+  BEQ CODE_32C053                       ; $32C049
+  STZ.b $AA,x                           ; $32C04B
+  LDA.b $D8,x                           ; $32C04D
+  AND.b #$F0                            ; $32C04F
+  STA.b $D8,x                           ; $32C051
+CODE_32C053:
+  JSL CODE_32C0D9                       ; $32C053
+  LDA.w $18FD                           ; $32C057
+  BNE CODE_32C072                       ; $32C05A
+  JSR CODE_32D4FA                       ; $32C05C
+  LDA.b $0F                             ; $32C05F
+  ADC.b #$30                            ; $32C061
+  CMP.b #$60                            ; $32C063
+  BCS CODE_32C07B                       ; $32C065
+  JSR CODE_32D50C                       ; $32C067
+  LDA.b $0E                             ; $32C06A
+  ADC.b #$30                            ; $32C06C
+  CMP.b #$60                            ; $32C06E
+  BCS CODE_32C07B                       ; $32C070
+CODE_32C072:
+  INC.b $C2,x                           ; $32C072
+  LDA.b #$FF                            ; $32C074
+  STA.w $151C,x                         ; $32C076
+  BRA CODE_32C08A                       ; $32C079
+CODE_32C07B:
+  LDY.b #$02                            ; $32C07B
+  LDA.w $1570,x                         ; $32C07D
+  AND.b #$30                            ; $32C080
+  BNE CODE_32C085                       ; $32C082
+  INY                                   ; $32C084
+CODE_32C085:
+  TYA                                   ; $32C085
+  STA.w $1602,x                         ; $32C086
+  RTL                                   ; $32C089
+CODE_32C08A:
+  LDA.b $13                             ; $32C08A
+  AND.b #$01                            ; $32C08C
+  BNE CODE_32C095                       ; $32C08E
+  DEC.w $151C,x                         ; $32C090
+  BEQ CODE_32C0CA                       ; $32C093
+CODE_32C095:
+  LDA.b $13                             ; $32C095
+  AND.b #$07                            ; $32C097
+  BNE CODE_32C0BB                       ; $32C099
+  JSR CODE_32D4FA                       ; $32C09B
+  LDA.b $B6,x                           ; $32C09E
+  CMP.w $BFC8,y                         ; $32C0A0
+  BEQ CODE_32C0AB                       ; $32C0A3
+  CLC                                   ; $32C0A5
+  ADC.w $BFCA,y                         ; $32C0A6
+  STA.b $B6,x                           ; $32C0A9
+CODE_32C0AB:
+  JSR CODE_32D50C                       ; $32C0AB
+  LDA.b $AA,x                           ; $32C0AE
+  CMP.w $BFC8,y                         ; $32C0B0
+  BEQ CODE_32C0BB                       ; $32C0B3
+  CLC                                   ; $32C0B5
+  ADC.w $BFCA,y                         ; $32C0B6
+  STA.b $AA,x                           ; $32C0B9
+CODE_32C0BB:
+  LDY.b #$00                            ; $32C0BB
+  LDA.w $1570,x                         ; $32C0BD
+  AND.b #$04                            ; $32C0C0
+  BEQ CODE_32C0C5                       ; $32C0C2
+  INY                                   ; $32C0C4
+CODE_32C0C5:
+  TYA                                   ; $32C0C5
+  STA.w $1602,x                         ; $32C0C6
+  RTL                                   ; $32C0C9
+CODE_32C0CA:
+  STZ.b $C2,x                           ; $32C0CA
+  JMP CODE_32C02E                       ; $32C0CC
+  incbin "!baserom":$1940CF..$1940D9    ; $32C0CF-$32C0D8 (10 bytes)
+
+CODE_32C0D9:
+  LDA.b #$06                            ; $32C0D9
+  TAY                                   ; $32C0DB
+  LDA.w $15A0,x                         ; $32C0DC
+  ORA.w $186C,x                         ; $32C0DF
+  BNE CODE_32C125                       ; $32C0E2
+  TYA                                   ; $32C0E4
+  DEC.w $1528,x                         ; $32C0E5
+  BPL CODE_32C125                       ; $32C0E8
+  PHA                                   ; $32C0EA
+  LDA.b #$28                            ; $32C0EB
+  STA.w $1528,x                         ; $32C0ED
+  LDY.b #$0B                            ; $32C0F0
+CODE_32C0F2:
+  LDA.w $17F0,y                         ; $32C0F2
+  BEQ CODE_32C107                       ; $32C0F5
+  DEY                                   ; $32C0F7
+  BPL CODE_32C0F2                       ; $32C0F8
+  DEC.w $185D                           ; $32C0FA
+  BPL CODE_32C104                       ; $32C0FD
+  LDA.b #$0B                            ; $32C0FF
+  STA.w $185D                           ; $32C101
+CODE_32C104:
+  LDY.w $185D                           ; $32C104
+CODE_32C107:
+  PLA                                   ; $32C107
+  STA.w $17F0,y                         ; $32C108
+  LDA.b $E4,x                           ; $32C10B
+  CLC                                   ; $32C10D
+  ADC.b #$06                            ; $32C10E
+  STA.w $1808,y                         ; $32C110
+  LDA.b $D8,x                           ; $32C113
+  CLC                                   ; $32C115
+  ADC.b #$00                            ; $32C116
+  STA.w $17FC,y                         ; $32C118
+  LDA.b #$7F                            ; $32C11B
+  STA.w $1850,y                         ; $32C11D
+  LDA.b #$FA                            ; $32C120
+  STA.w $182C,y                         ; $32C122
+CODE_32C125:
+  RTL                                   ; $32C125
+
+CODE_32C126:
+  LDY.b #$00                            ; $32C126
+  LDA.b $B6,x                           ; $32C128
+  BPL CODE_32C12D                       ; $32C12A
+  INY                                   ; $32C12C
+CODE_32C12D:
+  TYA                                   ; $32C12D
+  STA.w $157C,x                         ; $32C12E
+  RTS                                   ; $32C131
+  incbin "!baserom":$194132..$19413A    ; $32C132-$32C139 (8 bytes)
+CODE_32C13A:
+  LDA.w $1558,x                         ; $32C13A
+  BEQ CODE_32C156                       ; $32C13D
+  CMP.b #$01                            ; $32C13F
+  BNE CODE_32C150                       ; $32C141
+  LDA.b #$30                            ; $32C143
+  STA.w $1540,x                         ; $32C145
+  LDA.b #$04                            ; $32C148
+  STA.w $1534,x                         ; $32C14A
+  STZ.w $1570,x                         ; $32C14D
+CODE_32C150:
+  LDA.b #$02                            ; $32C150
+  STA.w $151C,x                         ; $32C152
+  RTS                                   ; $32C155
+CODE_32C156:
+  LDA.w $1540,x                         ; $32C156
+  BNE CODE_32C181                       ; $32C159
+  INC.w $1534,x                         ; $32C15B
+  LDA.w $1534,x                         ; $32C15E
+  AND.b #$03                            ; $32C161
+  STA.w $1570,x                         ; $32C163
+  TAY                                   ; $32C166
+  LDA.w $C132,y                         ; $32C167
+  STA.w $1540,x                         ; $32C16A
+  CPY.b #$01                            ; $32C16D
+  BNE CODE_32C181                       ; $32C16F
+  LDA.w $1534,x                         ; $32C171
+  AND.b #$0C                            ; $32C174
+  BNE CODE_32C17E                       ; $32C176
+  LDA.b #$40                            ; $32C178
+  STA.w $1558,x                         ; $32C17A
+  RTS                                   ; $32C17D
+CODE_32C17E:
+  JSR CODE_32C19A                       ; $32C17E
+CODE_32C181:
+  LDY.w $1570,x                         ; $32C181
+  LDA.w $C136,y                         ; $32C184
+  STA.w $1602,x                         ; $32C187
+  LDY.w $157C,x                         ; $32C18A
+  LDA.w $C1F3,y                         ; $32C18D
+  STA.w $151C,x                         ; $32C190
+  RTS                                   ; $32C193
+  incbin "!baserom":$194194..$19419A    ; $32C194-$32C199 (6 bytes)
+
+CODE_32C19A:
+  JSL CODE_32A9E4                       ; $32C19A
+  BMI CODE_32C1F2                       ; $32C19E
+  LDA.b #$08                            ; $32C1A0
+  STA.w $14C8,y                         ; $32C1A2
+  LDA.b #$48                            ; $32C1A5
+  STA.w $009E,y                         ; $32C1A7
+  LDA.w $157C,x                         ; $32C1AA
+  STA.b $02                             ; $32C1AD
+  LDA.b $E4,x                           ; $32C1AF
+  STA.b $00                             ; $32C1B1
+  LDA.w $14E0,x                         ; $32C1B3
+  STA.b $01                             ; $32C1B6
+  PHX                                   ; $32C1B8
+  TYX                                   ; $32C1B9
+  JSL CODE_37F7D2                       ; $32C1BA
+  LDX.b $02                             ; $32C1BE
+  LDA.b $00                             ; $32C1C0
+  CLC                                   ; $32C1C2
+  ADC.w $C194,x                         ; $32C1C3
+  STA.w $00E4,y                         ; $32C1C6
+  LDA.b $01                             ; $32C1C9
+  ADC.w $C196,x                         ; $32C1CB
+  STA.w $14E0,y                         ; $32C1CE
+  LDA.w $C198,x                         ; $32C1D1
+  STA.w $00B6,y                         ; $32C1D4
+  PLX                                   ; $32C1D7
+  LDA.b $D8,x                           ; $32C1D8
+  CLC                                   ; $32C1DA
+  ADC.b #$0A                            ; $32C1DB
+  STA.w $00D8,y                         ; $32C1DD
+  LDA.w $14D4,x                         ; $32C1E0
+  ADC.b #$00                            ; $32C1E3
+  STA.w $14D4,y                         ; $32C1E5
+  LDA.b #$C0                            ; $32C1E8
+  STA.w $00AA,y                         ; $32C1EA
+  LDA.b #$2C                            ; $32C1ED
+  STA.w $1540,y                         ; $32C1EF
+CODE_32C1F2:
+  RTS                                   ; $32C1F2
+  incbin "!baserom":$1941F3..$1941F5    ; $32C1F3-$32C1F4 (2 bytes)
+
+CODE_32C1F5:
+  PHB                                   ; $32C1F5
+  PHK                                   ; $32C1F6
+  PLB                                   ; $32C1F7
+  LDA.w $187B,x                         ; $32C1F8
+  PHA                                   ; $32C1FB
+  JSR CODE_32C22C                       ; $32C1FC
+  PLA                                   ; $32C1FF
+  BNE CODE_32C211                       ; $32C200
+  CMP.w $187B,x                         ; $32C202
+  BEQ CODE_32C211                       ; $32C205
+  LDA.w $163E,x                         ; $32C207
+  BNE CODE_32C211                       ; $32C20A
+  LDA.b #$28                            ; $32C20C
+  STA.w $163E,x                         ; $32C20E
+CODE_32C211:
+  PLB                                   ; $32C211
+  RTL                                   ; $32C212
+DATA_32C213:
+; data, 4 bytes (extent guessed); from read at $32C21E
+  incbin "!baserom":$194213..$194217    ; $32C213-$32C216 (4 bytes)
+CODE_32C217:
+  LDA.b $14                             ; $32C217
+  LSR                                   ; $32C219
+  LSR                                   ; $32C21A
+  AND.b #$03                            ; $32C21B
+  TAY                                   ; $32C21D
+  LDA.w DATA_32C213,y                   ; $32C21E
+  STA.w $151C,x                         ; $32C221
+  JSR CODE_32C81A                       ; $32C224
+  RTS                                   ; $32C227
+DATA_32C228:
+; data, 2 bytes (extent guessed); from read at $32C320
+  incbin "!baserom":$194228..$19422A    ; $32C228-$32C229 (2 bytes)
+DATA_32C22A:
+; data, 2 bytes (extent guessed); from read at $32C31B
+  incbin "!baserom":$19422A..$19422C    ; $32C22A-$32C22B (2 bytes)
+
+CODE_32C22C:
+  LDA.w $14C8,x                         ; $32C22C
+  CMP.b #$08                            ; $32C22F
+  BNE CODE_32C217                       ; $32C231
+  LDA.w $15AC,x                         ; $32C233
+  BEQ CODE_32C23D                       ; $32C236
+  LDA.b #$05                            ; $32C238
+  STA.w $1602,x                         ; $32C23A
+CODE_32C23D:
+  LDA.w $1588,x                         ; $32C23D
+  AND.b #$04                            ; $32C240
+  BNE CODE_32C253                       ; $32C242
+  LDA.b $AA,x                           ; $32C244
+  BPL CODE_32C253                       ; $32C246
+  LDA.b $C2,x                           ; $32C248
+  CMP.b #$05                            ; $32C24A
+  BCS CODE_32C253                       ; $32C24C
+  LDA.b #$06                            ; $32C24E
+  STA.w $1602,x                         ; $32C250
+CODE_32C253:
+  JSR CODE_32C81A                       ; $32C253
+  LDA.b $9D                             ; $32C256
+  BEQ CODE_32C25B                       ; $32C258
+  RTS                                   ; $32C25A
+CODE_32C25B:
+  JSR CODE_32D025                       ; $32C25B
+  JSR CODE_32C79D                       ; $32C25E
+  JSL CODE_318032                       ; $32C261
+  JSL CODE_319138                       ; $32C265
+  LDA.w $1588,x                         ; $32C269
+  AND.b #$08                            ; $32C26C
+  BEQ CODE_32C274                       ; $32C26E
+  LDA.b #$10                            ; $32C270
+  STA.b $AA,x                           ; $32C272
+CODE_32C274:
+  LDA.w $1588,x                         ; $32C274
+  AND.b #$03                            ; $32C277
+  BEQ CODE_32C2F4                       ; $32C279
+  LDA.w $15A0,x                         ; $32C27B
+  ORA.w $186C,x                         ; $32C27E
+  BNE CODE_32C2E4                       ; $32C281
+  LDA.w $187B,x                         ; $32C283
+  BEQ CODE_32C2E4                       ; $32C286
+  LDA.b $E4,x                           ; $32C288
+  SEC                                   ; $32C28A
+  SBC.b $1A                             ; $32C28B
+  CLC                                   ; $32C28D
+  ADC.b #$14                            ; $32C28E
+  CMP.b #$1C                            ; $32C290
+  BCC CODE_32C2E4                       ; $32C292
+  LDA.w $1588,x                         ; $32C294
+  AND.b #$40                            ; $32C297
+  BNE CODE_32C2E4                       ; $32C299
+  LDA.w $18A7                           ; $32C29B
+  CMP.b #$2E                            ; $32C29E
+  BEQ CODE_32C2A6                       ; $32C2A0
+  CMP.b #$1E                            ; $32C2A2
+  BNE CODE_32C2E4                       ; $32C2A4
+CODE_32C2A6:
+  LDA.w $1588,x                         ; $32C2A6
+  AND.b #$04                            ; $32C2A9
+  BEQ CODE_32C2F7                       ; $32C2AB
+  LDA.b $9B                             ; $32C2AD
+  PHA                                   ; $32C2AF
+  LDA.b $9A                             ; $32C2B0
+  PHA                                   ; $32C2B2
+  LDA.b $99                             ; $32C2B3
+  PHA                                   ; $32C2B5
+  LDA.b $98                             ; $32C2B6
+  PHA                                   ; $32C2B8
+  JSL CODE_328663                       ; $32C2B9
+  LDA.b #$02                            ; $32C2BD
+  STA.b $9C                             ; $32C2BF
+  JSL CODE_30BEB0                       ; $32C2C1
+  PLA                                   ; $32C2C5
+  SEC                                   ; $32C2C6
+  SBC.b #$10                            ; $32C2C7
+  STA.b $98                             ; $32C2C9
+  PLA                                   ; $32C2CB
+  SBC.b #$00                            ; $32C2CC
+  STA.b $99                             ; $32C2CE
+  PLA                                   ; $32C2D0
+  STA.b $9A                             ; $32C2D1
+  PLA                                   ; $32C2D3
+  STA.b $9B                             ; $32C2D4
+  JSL CODE_328663                       ; $32C2D6
+  LDA.b #$02                            ; $32C2DA
+  STA.b $9C                             ; $32C2DC
+  JSL CODE_30BEB0                       ; $32C2DE
+  BRA CODE_32C2F4                       ; $32C2E2
+CODE_32C2E4:
+  LDA.w $1588,x                         ; $32C2E4
+  AND.b #$04                            ; $32C2E7
+  BEQ CODE_32C2F7                       ; $32C2E9
+  LDA.b #$C0                            ; $32C2EB
+  STA.b $AA,x                           ; $32C2ED
+  JSR CODE_32D294                       ; $32C2EF
+  BRA CODE_32C301                       ; $32C2F2
+CODE_32C2F4:
+  JSR CODE_32D288                       ; $32C2F4
+CODE_32C2F7:
+  LDA.w $1588,x                         ; $32C2F7
+  AND.b #$04                            ; $32C2FA
+  BEQ CODE_32C301                       ; $32C2FC
+  JSR CODE_32C579                       ; $32C2FE
+CODE_32C301:
+  JSR CODE_32D294                       ; $32C301
+  LDY.w $164A,x                         ; $32C304
+  CPY.b #$01                            ; $32C307
+  LDY.b #$00                            ; $32C309
+  LDA.b $AA,x                           ; $32C30B
+  BCC CODE_32C31A                       ; $32C30D
+  INY                                   ; $32C30F
+  CMP.b #$00                            ; $32C310
+  BPL CODE_32C31A                       ; $32C312
+  CMP.b #$E0                            ; $32C314
+  BCS CODE_32C31A                       ; $32C316
+  LDA.b #$E0                            ; $32C318
+CODE_32C31A:
+  CLC                                   ; $32C31A
+  ADC.w DATA_32C22A,y                   ; $32C31B
+  BMI CODE_32C328                       ; $32C31E
+  CMP.w DATA_32C228,y                   ; $32C320
+  BCC CODE_32C328                       ; $32C323
+  LDA.w DATA_32C228,y                   ; $32C325
+CODE_32C328:
+  TAY                                   ; $32C328
+  BMI CODE_32C334                       ; $32C329
+  LDY.b $C2,x                           ; $32C32B
+  CPY.b #$07                            ; $32C32D
+  BNE CODE_32C334                       ; $32C32F
+  CLC                                   ; $32C331
+  ADC.b #$03                            ; $32C332
+CODE_32C334:
+  STA.b $AA,x                           ; $32C334
+  LDA.b $C2,x                           ; $32C336
+  JSL SMW_JumpEngine                    ; $32C338
+DATA_32C33C:
+  dw CODE_32C63B                        ; $32C33C
+  dw CODE_32C6A7                        ; $32C33E
+  dw CODE_32C726                        ; $32C340
+  dw CODE_32C74A                        ; $32C342
+  dw CODE_32C13A                        ; $32C344
+  dw CODE_32C582                        ; $32C346
+  dw CODE_32C53C                        ; $32C348
+  dw CODE_32C564                        ; $32C34A
+  dw CODE_32C4E3                        ; $32C34C
+  dw CODE_32C4BD                        ; $32C34E
+  dw CODE_32C3CB                        ; $32C350
+  dw CODE_32C356                        ; $32C352
+  dw CODE_32C37B                        ; $32C354
+CODE_32C356:
+  LDA.b #$03                            ; $32C356
+  STA.w $1602,x                         ; $32C358
+  LDA.w $164A,x                         ; $32C35B
+  BEQ CODE_32C370                       ; $32C35E
+  JSR CODE_32D4FA                       ; $32C360
+  LDA.b $0F                             ; $32C363
+  CLC                                   ; $32C365
+  ADC.b #$30                            ; $32C366
+  CMP.b #$60                            ; $32C368
+  BCS CODE_32C370                       ; $32C36A
+  LDA.b #$0C                            ; $32C36C
+  STA.b $C2,x                           ; $32C36E
+CODE_32C370:
+  JMP CODE_32C556                       ; $32C370
+  incbin "!baserom":$194373..$19437B    ; $32C373-$32C37A (8 bytes)
+CODE_32C37B:
+  LDA.b $14                             ; $32C37B
+  AND.b #$3F                            ; $32C37D
+  BNE CODE_32C386                       ; $32C37F
+  LDA.b #$1E                            ; $32C381
+  STA.w $1DFC                           ; $32C383
+CODE_32C386:
+  LDY.b #$03                            ; $32C386
+  LDA.b $14                             ; $32C388
+  AND.b #$30                            ; $32C38A
+  BEQ CODE_32C390                       ; $32C38C
+  LDY.b #$06                            ; $32C38E
+CODE_32C390:
+  TYA                                   ; $32C390
+  STA.w $1602,x                         ; $32C391
+  LDA.b $14                             ; $32C394
+  LSR                                   ; $32C396
+  LSR                                   ; $32C397
+  AND.b #$07                            ; $32C398
+  TAY                                   ; $32C39A
+  LDA.w $C373,y                         ; $32C39B
+  STA.w $151C,x                         ; $32C39E
+  LDA.b $E4,x                           ; $32C3A1
+  LSR                                   ; $32C3A3
+  LSR                                   ; $32C3A4
+  LSR                                   ; $32C3A5
+  LSR                                   ; $32C3A6
+  LSR                                   ; $32C3A7
+  LDA.b #$09                            ; $32C3A8
+  BCC CODE_32C3AF                       ; $32C3AA
+  STA.w $18B9                           ; $32C3AC
+CODE_32C3AF:
+  STA.w $18FD                           ; $32C3AF
+  RTS                                   ; $32C3B2
+  incbin "!baserom":$1943B3..$1943CB    ; $32C3B3-$32C3CA (24 bytes)
+CODE_32C3CB:
+  LDA.w $1534,x                         ; $32C3CB
+  BNE CODE_32C43A                       ; $32C3CE
+  JSR CODE_32D50C                       ; $32C3D0
+  LDA.b $0E                             ; $32C3D3
+  BPL CODE_32C3E7                       ; $32C3D5
+  CMP.b #$D0                            ; $32C3D7
+  BCS CODE_32C3E7                       ; $32C3D9
+  LDA.b #$C8                            ; $32C3DB
+  STA.b $AA,x                           ; $32C3DD
+  LDA.b #$3E                            ; $32C3DF
+  STA.w $1540,x                         ; $32C3E1
+  INC.w $1534,x                         ; $32C3E4
+CODE_32C3E7:
+  LDA.b $13                             ; $32C3E7
+  AND.b #$07                            ; $32C3E9
+  BNE CODE_32C3F5                       ; $32C3EB
+  LDA.w $1540,x                         ; $32C3ED
+  BEQ CODE_32C3F5                       ; $32C3F0
+  INC.w $1540,x                         ; $32C3F2
+CODE_32C3F5:
+  LDA.b $14                             ; $32C3F5
+  AND.b #$3F                            ; $32C3F7
+  BNE CODE_32C3FE                       ; $32C3F9
+  JSR CODE_32C556                       ; $32C3FB
+CODE_32C3FE:
+  LDA.w $1540,x                         ; $32C3FE
+  BNE CODE_32C40C                       ; $32C401
+  LDY.w $187B,x                         ; $32C403
+  LDA.w $C3B3,y                         ; $32C406
+  STA.w $1540,x                         ; $32C409
+CODE_32C40C:
+  LDA.w $1540,x                         ; $32C40C
+  CMP.b #$40                            ; $32C40F
+  BCS CODE_32C419                       ; $32C411
+  LDA.b #$00                            ; $32C413
+  STA.w $1602,x                         ; $32C415
+  RTS                                   ; $32C418
+CODE_32C419:
+  SEC                                   ; $32C419
+  SBC.b #$40                            ; $32C41A
+  LSR                                   ; $32C41C
+  LSR                                   ; $32C41D
+  LSR                                   ; $32C41E
+  AND.b #$03                            ; $32C41F
+  TAY                                   ; $32C421
+  LDA.w $C3B7,y                         ; $32C422
+  STA.w $1602,x                         ; $32C425
+  LDA.w $1540,x                         ; $32C428
+  AND.b #$1F                            ; $32C42B
+  CMP.b #$06                            ; $32C42D
+  BNE CODE_32C439                       ; $32C42F
+  JSR CODE_32C466                       ; $32C431
+  LDA.b #$08                            ; $32C434
+  STA.w $1558,x                         ; $32C436
+CODE_32C439:
+  RTS                                   ; $32C439
+CODE_32C43A:
+  LDA.w $1540,x                         ; $32C43A
+  BEQ CODE_32C45C                       ; $32C43D
+  PHA                                   ; $32C43F
+  CMP.b #$20                            ; $32C440
+  BCC CODE_32C44A                       ; $32C442
+  CMP.b #$30                            ; $32C444
+  BCS CODE_32C44A                       ; $32C446
+  STZ.b $AA,x                           ; $32C448
+CODE_32C44A:
+  LSR                                   ; $32C44A
+  LSR                                   ; $32C44B
+  TAY                                   ; $32C44C
+  LDA.w $C3BB,y                         ; $32C44D
+  STA.w $1602,x                         ; $32C450
+  PLA                                   ; $32C453
+  CMP.b #$26                            ; $32C454
+  BNE CODE_32C45B                       ; $32C456
+  JSR CODE_32C466                       ; $32C458
+CODE_32C45B:
+  RTS                                   ; $32C45B
+CODE_32C45C:
+  STZ.w $1534,x                         ; $32C45C
+  RTS                                   ; $32C45F
+  incbin "!baserom":$194460..$194466    ; $32C460-$32C465 (6 bytes)
+
+CODE_32C466:
+  LDA.w $1558,x                         ; $32C466
+  ORA.w $186C,x                         ; $32C469
+  BNE CODE_32C439                       ; $32C46C
+  LDY.b #$07                            ; $32C46E
+CODE_32C470:
+  LDA.w $170B,y                         ; $32C470
+  BEQ CODE_32C479                       ; $32C473
+  DEY                                   ; $32C475
+  BPL CODE_32C470                       ; $32C476
+  RTS                                   ; $32C478
+CODE_32C479:
+  LDA.b #$0D                            ; $32C479
+  STA.w $170B,y                         ; $32C47B
+  LDA.b $E4,x                           ; $32C47E
+  STA.b $00                             ; $32C480
+  LDA.w $14E0,x                         ; $32C482
+  STA.b $01                             ; $32C485
+  LDA.b $D8,x                           ; $32C487
+  CLC                                   ; $32C489
+  ADC.b #$00                            ; $32C48A
+  STA.w $1715,y                         ; $32C48C
+  LDA.w $14D4,x                         ; $32C48F
+  ADC.b #$00                            ; $32C492
+  STA.w $1729,y                         ; $32C494
+  PHX                                   ; $32C497
+  LDA.w $157C,x                         ; $32C498
+  TAX                                   ; $32C49B
+  LDA.b $00                             ; $32C49C
+  CLC                                   ; $32C49E
+  ADC.w $C460,x                         ; $32C49F
+  STA.w $171F,y                         ; $32C4A2
+  LDA.b $01                             ; $32C4A5
+  ADC.w $C462,x                         ; $32C4A7
+  STA.w $1733,y                         ; $32C4AA
+  LDA.w $C464,x                         ; $32C4AD
+  STA.w $1747,y                         ; $32C4B0
+  PLX                                   ; $32C4B3
+  RTS                                   ; $32C4B4
+  incbin "!baserom":$1944B5..$1944BD    ; $32C4B5-$32C4BC (8 bytes)
+CODE_32C4BD:
+  STZ.w $1602,x                         ; $32C4BD
+  TXA                                   ; $32C4C0
+  ASL                                   ; $32C4C1
+  ASL                                   ; $32C4C2
+  ASL                                   ; $32C4C3
+  ADC.b $13                             ; $32C4C4
+  AND.b #$7F                            ; $32C4C6
+  CMP.b #$00                            ; $32C4C8
+  BNE CODE_32C4D5                       ; $32C4CA
+  PHA                                   ; $32C4CC
+  JSR CODE_32C556                       ; $32C4CD
+  JSL CODE_33CBB3                       ; $32C4D0
+  PLA                                   ; $32C4D4
+CODE_32C4D5:
+  CMP.b #$20                            ; $32C4D5
+  BCS CODE_32C4E2                       ; $32C4D7
+  LSR                                   ; $32C4D9
+  LSR                                   ; $32C4DA
+  TAY                                   ; $32C4DB
+  LDA.w $C4B5,y                         ; $32C4DC
+  STA.w $1602,x                         ; $32C4DF
+CODE_32C4E2:
+  RTS                                   ; $32C4E2
+CODE_32C4E3:
+  JSR CODE_32C556                       ; $32C4E3
+  LDA.b #$06                            ; $32C4E6
+  LDY.b $AA,x                           ; $32C4E8
+  CPY.b #$F0                            ; $32C4EA
+  BMI CODE_32C504                       ; $32C4EC
+  LDY.w $160E,x                         ; $32C4EE
+  BEQ CODE_32C504                       ; $32C4F1
+  LDA.w $1FE2,x                         ; $32C4F3
+  BNE CODE_32C502                       ; $32C4F6
+  LDA.b #$19                            ; $32C4F8
+  STA.w $1DFC                           ; $32C4FA
+  LDA.b #$20                            ; $32C4FD
+  STA.w $1FE2,x                         ; $32C4FF
+CODE_32C502:
+  LDA.b #$07                            ; $32C502
+CODE_32C504:
+  STA.w $1602,x                         ; $32C504
+  LDA.w $1588,x                         ; $32C507
+  AND.b #$04                            ; $32C50A
+  BEQ CODE_32C53B                       ; $32C50C
+  STZ.w $160E,x                         ; $32C50E
+  LDA.b #$04                            ; $32C511
+  STA.w $1602,x                         ; $32C513
+  LDA.w $1540,x                         ; $32C516
+  BNE CODE_32C53B                       ; $32C519
+  LDA.b #$20                            ; $32C51B
+  STA.w $1540,x                         ; $32C51D
+  LDA.b #$F0                            ; $32C520
+  STA.b $AA,x                           ; $32C522
+  JSR CODE_32D50C                       ; $32C524
+  LDA.b $0E                             ; $32C527
+  BPL CODE_32C53B                       ; $32C529
+  CMP.b #$D0                            ; $32C52B
+  BCS CODE_32C53B                       ; $32C52D
+  LDA.b #$C0                            ; $32C52F
+  STA.b $AA,x                           ; $32C531
+  INC.w $160E,x                         ; $32C533
+
+CODE_32C536:
+  LDA.b #$08                            ; $32C536
+  STA.w $1DFC                           ; $32C538
+CODE_32C53B:
+  RTS                                   ; $32C53B
+CODE_32C53C:
+  LDA.b #$06                            ; $32C53C
+  STA.w $1602,x                         ; $32C53E
+  LDA.w $1588,x                         ; $32C541
+  AND.b #$04                            ; $32C544
+  BEQ CODE_32C555                       ; $32C546
+  JSR CODE_32C579                       ; $32C548
+  JSR CODE_32C556                       ; $32C54B
+  LDA.b #$08                            ; $32C54E
+  STA.w $1540,x                         ; $32C550
+  INC.b $C2,x                           ; $32C553
+CODE_32C555:
+  RTS                                   ; $32C555
+
+CODE_32C556:
+  JSR CODE_32D4FA                       ; $32C556
+  TYA                                   ; $32C559
+  STA.w $157C,x                         ; $32C55A
+  LDA.w $C639,y                         ; $32C55D
+  STA.w $151C,x                         ; $32C560
+  RTS                                   ; $32C563
+CODE_32C564:
+  LDA.b #$03                            ; $32C564
+  STA.w $1602,x                         ; $32C566
+  LDA.w $1540,x                         ; $32C569
+  BNE CODE_32C579                       ; $32C56C
+  LDA.w $1588,x                         ; $32C56E
+  AND.b #$04                            ; $32C571
+  BEQ CODE_32C57D                       ; $32C573
+  LDA.b #$05                            ; $32C575
+  STA.b $C2,x                           ; $32C577
+
+CODE_32C579:
+  STZ.b $B6,x                           ; $32C579
+  STZ.b $AA,x                           ; $32C57B
+CODE_32C57D:
+  RTS                                   ; $32C57D
+  incbin "!baserom":$19457E..$194582    ; $32C57E-$32C581 (4 bytes)
+CODE_32C582:
+  JSR CODE_32C556                       ; $32C582
+  LDA.w $1540,x                         ; $32C585
+  BEQ CODE_32C602                       ; $32C588
+  CMP.b #$01                            ; $32C58A
+  BNE CODE_32C5FC                       ; $32C58C
+  LDA.b $9E,x                           ; $32C58E
+  CMP.b #$93                            ; $32C590
+  BNE CODE_32C5A7                       ; $32C592
+  JSR CODE_32D4FA                       ; $32C594
+  LDA.w $C580,y                         ; $32C597
+  STA.b $B6,x                           ; $32C59A
+  LDA.b #$B0                            ; $32C59C
+  STA.b $AA,x                           ; $32C59E
+  LDA.b #$06                            ; $32C5A0
+  STA.b $C2,x                           ; $32C5A2
+  JMP CODE_32C536                       ; $32C5A4
+CODE_32C5A7:
+  STZ.b $C2,x                           ; $32C5A7
+  LDA.b #$50                            ; $32C5A9
+  STA.w $1540,x                         ; $32C5AB
+  LDA.b #$10                            ; $32C5AE
+  STA.w $1DF9                           ; $32C5B0
+  STZ.w $185E                           ; $32C5B3
+  JSR CODE_32C5BC                       ; $32C5B6
+  INC.w $185E                           ; $32C5B9
+
+CODE_32C5BC:
+  JSL CODE_32A9E4                       ; $32C5BC
+  BMI CODE_32C5FC                       ; $32C5C0
+  LDA.b #$08                            ; $32C5C2
+  STA.w $14C8,y                         ; $32C5C4
+  LDA.b #$91                            ; $32C5C7
+  STA.w $009E,y                         ; $32C5C9
+  LDA.b $E4,x                           ; $32C5CC
+  STA.w $00E4,y                         ; $32C5CE
+  LDA.w $14E0,x                         ; $32C5D1
+  STA.w $14E0,y                         ; $32C5D4
+  LDA.b $D8,x                           ; $32C5D7
+  STA.w $00D8,y                         ; $32C5D9
+  LDA.w $14D4,x                         ; $32C5DC
+  STA.w $14D4,y                         ; $32C5DF
+  PHX                                   ; $32C5E2
+  TYX                                   ; $32C5E3
+  JSL CODE_37F7D2                       ; $32C5E4
+  LDX.w $185E                           ; $32C5E8
+  LDA.w $C57E,x                         ; $32C5EB
+  STA.w $00B6,y                         ; $32C5EE
+  PLX                                   ; $32C5F1
+  LDA.b #$C8                            ; $32C5F2
+  STA.w $00AA,y                         ; $32C5F4
+  LDA.b #$50                            ; $32C5F7
+  STA.w $1540,y                         ; $32C5F9
+CODE_32C5FC:
+  LDA.b #$09                            ; $32C5FC
+  STA.w $1602,x                         ; $32C5FE
+  RTS                                   ; $32C601
+CODE_32C602:
+  JSR CODE_32D4FA                       ; $32C602
+  TYA                                   ; $32C605
+  STA.w $157C,x                         ; $32C606
+  LDA.b $0F                             ; $32C609
+  CLC                                   ; $32C60B
+  ADC.b #$50                            ; $32C60C
+  CMP.b #$A0                            ; $32C60E
+  BCS CODE_32C618                       ; $32C610
+  LDA.b #$40                            ; $32C612
+  STA.w $1540,x                         ; $32C614
+  RTS                                   ; $32C617
+CODE_32C618:
+  LDA.b #$03                            ; $32C618
+  STA.w $1602,x                         ; $32C61A
+  LDA.b $13                             ; $32C61D
+  AND.b #$3F                            ; $32C61F
+  BNE CODE_32C627                       ; $32C621
+  LDA.b #$E0                            ; $32C623
+  STA.b $AA,x                           ; $32C625
+CODE_32C627:
+  RTS                                   ; $32C627
+
+CODE_32C628:
+  LDA.b #$08                            ; $32C628
+  STA.w $15AC,x                         ; $32C62A
+  RTS                                   ; $32C62D
+  incbin "!baserom":$19462E..$19463B    ; $32C62E-$32C63A (13 bytes)
+CODE_32C63B:
+  LDA.b #$03                            ; $32C63B
+  STA.w $1602,x                         ; $32C63D
+  STZ.w $187B,x                         ; $32C640
+  LDA.w $1540,x                         ; $32C643
+  AND.b #$0F                            ; $32C646
+  BNE CODE_32C668                       ; $32C648
+  JSR CODE_32D50C                       ; $32C64A
+  LDA.b $0E                             ; $32C64D
+  CLC                                   ; $32C64F
+  ADC.b #$28                            ; $32C650
+  CMP.b #$50                            ; $32C652
+  BCS CODE_32C668                       ; $32C654
+  JSR CODE_32C556                       ; $32C656
+  INC.w $187B,x                         ; $32C659
+CODE_32C65C:
+  LDA.b #$02                            ; $32C65C
+  STA.b $C2,x                           ; $32C65E
+  LDA.b #$18                            ; $32C660
+  STA.w $1540,x                         ; $32C662
+  RTS                                   ; $32C665
+  incbin "!baserom":$194666..$194668    ; $32C666-$32C667 (2 bytes)
+CODE_32C668:
+  LDA.w $1540,x                         ; $32C668
+  BNE CODE_32C677                       ; $32C66B
+  LDA.w $157C,x                         ; $32C66D
+  EOR.b #$01                            ; $32C670
+  STA.w $157C,x                         ; $32C672
+  BRA CODE_32C65C                       ; $32C675
+CODE_32C677:
+  LDA.b $14                             ; $32C677
+  AND.b #$03                            ; $32C679
+  BNE CODE_32C691                       ; $32C67B
+  LDA.w $1534,x                         ; $32C67D
+  AND.b #$01                            ; $32C680
+  TAY                                   ; $32C682
+  LDA.w $1594,x                         ; $32C683
+  CLC                                   ; $32C686
+  ADC.w $C666,y                         ; $32C687
+  CMP.b #$0B                            ; $32C68A
+  BCS CODE_32C69B                       ; $32C68C
+  STA.w $1594,x                         ; $32C68E
+CODE_32C691:
+  LDY.w $1594,x                         ; $32C691
+  LDA.w $C62E,y                         ; $32C694
+  STA.w $151C,x                         ; $32C697
+  RTS                                   ; $32C69A
+CODE_32C69B:
+  INC.w $1534,x                         ; $32C69B
+  RTS                                   ; $32C69E
+  incbin "!baserom":$19469F..$1946A7    ; $32C69F-$32C6A6 (8 bytes)
+CODE_32C6A7:
+  LDA.w $1588,x                         ; $32C6A7
+  AND.b #$04                            ; $32C6AA
+  BEQ CODE_32C6BA                       ; $32C6AC
+  LDA.w $163E,x                         ; $32C6AE
+  CMP.b #$01                            ; $32C6B1
+  BRA CODE_32C6BA                       ; $32C6B3
+  incbin "!baserom":$1946B5..$1946BA    ; $32C6B5-$32C6B9 (5 bytes)
+CODE_32C6BA:
+  JSR CODE_32D50C                       ; $32C6BA
+  LDA.b $0E                             ; $32C6BD
+  CLC                                   ; $32C6BF
+  ADC.b #$30                            ; $32C6C0
+  CMP.b #$60                            ; $32C6C2
+  BCS CODE_32C6D7                       ; $32C6C4
+  JSR CODE_32D4FA                       ; $32C6C6
+  TYA                                   ; $32C6C9
+  CMP.w $157C,x                         ; $32C6CA
+  BNE CODE_32C6D7                       ; $32C6CD
+  LDA.b #$20                            ; $32C6CF
+  STA.w $1540,x                         ; $32C6D1
+  STA.w $187B,x                         ; $32C6D4
+CODE_32C6D7:
+  LDA.w $1540,x                         ; $32C6D7
+  BNE CODE_32C6EC                       ; $32C6DA
+  STZ.b $C2,x                           ; $32C6DC
+  JSR CODE_32C628                       ; $32C6DE
+  JSL CODE_31ACF9                       ; $32C6E1
+  AND.b #$3F                            ; $32C6E5
+  ORA.b #$40                            ; $32C6E7
+  STA.w $1540,x                         ; $32C6E9
+CODE_32C6EC:
+  LDY.w $157C,x                         ; $32C6EC
+  LDA.w $C639,y                         ; $32C6EF
+  STA.w $151C,x                         ; $32C6F2
+  LDA.w $1588,x                         ; $32C6F5
+  AND.b #$04                            ; $32C6F8
+  BEQ CODE_32C713                       ; $32C6FA
+  LDA.w $187B,x                         ; $32C6FC
+  BEQ CODE_32C70E                       ; $32C6FF
+  LDA.b $14                             ; $32C701
+  AND.b #$07                            ; $32C703
+  BNE CODE_32C70C                       ; $32C705
+  LDA.b #$01                            ; $32C707
+  STA.w $1DF9                           ; $32C709
+CODE_32C70C:
+  INY                                   ; $32C70C
+  INY                                   ; $32C70D
+CODE_32C70E:
+  LDA.w $C69F,y                         ; $32C70E
+  STA.b $B6,x                           ; $32C711
+CODE_32C713:
+  LDA.b $13                             ; $32C713
+  LDY.w $187B,x                         ; $32C715
+  BNE CODE_32C71B                       ; $32C718
+  LSR                                   ; $32C71A
+CODE_32C71B:
+  LSR                                   ; $32C71B
+  AND.b #$03                            ; $32C71C
+  TAY                                   ; $32C71E
+  LDA.w $C6A3,y                         ; $32C71F
+  STA.w $1602,x                         ; $32C722
+  RTS                                   ; $32C725
+CODE_32C726:
+  LDA.b #$03                            ; $32C726
+  STA.w $1602,x                         ; $32C728
+  LDA.w $1540,x                         ; $32C72B
+  BNE CODE_32C73C                       ; $32C72E
+  JSR CODE_32C628                       ; $32C730
+  LDA.b #$01                            ; $32C733
+  STA.b $C2,x                           ; $32C735
+  LDA.b #$40                            ; $32C737
+  STA.w $1540,x                         ; $32C739
+CODE_32C73C:
+  RTS                                   ; $32C73C
+  incbin "!baserom":$19473D..$19474A    ; $32C73D-$32C749 (13 bytes)
+CODE_32C74A:
+  LDY.w $1570,x                         ; $32C74A
+  LDA.w $1540,x                         ; $32C74D
+  BNE CODE_32C760                       ; $32C750
+  INC.w $1570,x                         ; $32C752
+  INY                                   ; $32C755
+  CPY.b #$07                            ; $32C756
+  BEQ CODE_32C777                       ; $32C758
+  LDA.w $C743,y                         ; $32C75A
+  STA.w $1540,x                         ; $32C75D
+CODE_32C760:
+  LDA.w $C73D,y                         ; $32C760
+  STA.w $1602,x                         ; $32C763
+  LDA.b #$02                            ; $32C766
+  CPY.b #$05                            ; $32C768
+  BNE CODE_32C773                       ; $32C76A
+  LDA.b $14                             ; $32C76C
+  LSR                                   ; $32C76E
+  NOP                                   ; $32C76F
+  AND.b #$02                            ; $32C770
+  INC                                   ; $32C772
+CODE_32C773:
+  STA.w $151C,x                         ; $32C773
+  RTS                                   ; $32C776
+CODE_32C777:
+  LDA.b $9E,x                           ; $32C777
+  CMP.b #$94                            ; $32C779
+  BEQ CODE_32C794                       ; $32C77B
+  CMP.b #$46                            ; $32C77D
+  BNE CODE_32C785                       ; $32C77F
+  LDA.b #$91                            ; $32C781
+  STA.b $9E,x                           ; $32C783
+CODE_32C785:
+  LDA.b #$30                            ; $32C785
+  STA.w $1540,x                         ; $32C787
+  LDA.b #$02                            ; $32C78A
+  STA.b $C2,x                           ; $32C78C
+  INC.w $187B,x                         ; $32C78E
+  JMP CODE_32C556                       ; $32C791
+CODE_32C794:
+  LDA.b #$0C                            ; $32C794
+  STA.b $C2,x                           ; $32C796
+  RTS                                   ; $32C798
+  incbin "!baserom":$194799..$19479B    ; $32C799-$32C79A (2 bytes)
+DATA_32C79B:
+; data, 2 bytes (extent guessed); from read at $32C80A
+  incbin "!baserom":$19479B..$19479D    ; $32C79B-$32C79C (2 bytes)
+
+CODE_32C79D:
+  LDA.w $1564,x                         ; $32C79D
+  BNE CODE_32C80F                       ; $32C7A0
+  JSL CODE_31A7DC                       ; $32C7A2
+  BCC CODE_32C80F                       ; $32C7A6
+  LDA.w $1490                           ; $32C7A8
+  BEQ CODE_32C7C4                       ; $32C7AB
+  LDA.b #$D0                            ; $32C7AD
+  STA.b $AA,x                           ; $32C7AF
+CODE_32C7B1:
+  STZ.b $B6,x                           ; $32C7B1
+  LDA.b #$02                            ; $32C7B3
+  STA.w $14C8,x                         ; $32C7B5
+  LDA.b #$03                            ; $32C7B8
+  STA.w $1DF9                           ; $32C7BA
+  LDA.b #$03                            ; $32C7BD
+  JSL CODE_32ACE5                       ; $32C7BF
+  RTS                                   ; $32C7C3
+CODE_32C7C4:
+  JSR CODE_32D50C                       ; $32C7C4
+  LDA.b $0E                             ; $32C7C7
+  CMP.b #$EC                            ; $32C7C9
+  BPL CODE_32C810                       ; $32C7CB
+  LDA.b #$05                            ; $32C7CD
+  STA.w $1564,x                         ; $32C7CF
+  LDA.b #$02                            ; $32C7D2
+  STA.w $1DF9                           ; $32C7D4
+  JSL CODE_31AB99                       ; $32C7D7
+  JSL CODE_31AA33                       ; $32C7DB
+  STZ.w $163E,x                         ; $32C7DF
+  LDA.b $C2,x                           ; $32C7E2
+  CMP.b #$03                            ; $32C7E4
+  BEQ CODE_32C80F                       ; $32C7E6
+  INC.w $1528,x                         ; $32C7E8
+  LDA.w $1528,x                         ; $32C7EB
+  CMP.b #$03                            ; $32C7EE
+  BCC CODE_32C7F6                       ; $32C7F0
+  STZ.b $AA,x                           ; $32C7F2
+  BRA CODE_32C7B1                       ; $32C7F4
+CODE_32C7F6:
+  LDA.b #$28                            ; $32C7F6
+  STA.w $1DFC                           ; $32C7F8
+  LDA.b #$03                            ; $32C7FB
+  STA.b $C2,x                           ; $32C7FD
+  LDA.b #$03                            ; $32C7FF
+  STA.w $1540,x                         ; $32C801
+  STZ.w $1570,x                         ; $32C804
+  JSR CODE_32D4FA                       ; $32C807
+  LDA.w DATA_32C79B,y                   ; $32C80A
+  STA.b $7B                             ; $32C80D
+CODE_32C80F:
+  RTS                                   ; $32C80F
+CODE_32C810:
+  LDA.w $187A                           ; $32C810
+  BNE CODE_32C819                       ; $32C813
+  JSL CODE_30F5B7                       ; $32C815
+CODE_32C819:
+  RTS                                   ; $32C819
+
+CODE_32C81A:
+  JSR CODE_32D378                       ; $32C81A
+  JSR CODE_32C88C                       ; $32C81D
+  JSR CODE_32CA27                       ; $32C820
+  JSR CODE_32CA9D                       ; $32C823
+  JSR CODE_32CBA1                       ; $32C826
+  LDY.b #$FF                            ; $32C829
 
 CODE_32C82B:
   LDA.b #$04                            ; $32C82B
   JMP CODE_32B7A7                       ; $32C82D
-  incbin "!baserom":$194830..$194BFD    ; $32C830-$32CBFC (973 bytes)
+DATA_32C830:
+; data, 26 bytes (extent guessed); from read at $32C8CE
+  incbin "!baserom":$194830..$19484A    ; $32C830-$32C849 (26 bytes)
+DATA_32C84A:
+; data, 26 bytes (extent guessed); from read at $32C8E3
+  incbin "!baserom":$19484A..$194864    ; $32C84A-$32C863 (26 bytes)
+DATA_32C864:
+; data, 26 bytes (extent guessed); from read at $32C8C8
+  incbin "!baserom":$194864..$19487E    ; $32C864-$32C87D (26 bytes)
+DATA_32C87E:
+; data, 7 bytes (extent guessed); from read at $32C8F6
+  incbin "!baserom":$19487E..$194885    ; $32C87E-$32C884 (7 bytes)
+DATA_32C885:
+; data, 7 bytes (extent guessed); from read at $32C8EE
+  incbin "!baserom":$194885..$19488C    ; $32C885-$32C88B (7 bytes)
+
+CODE_32C88C:
+  STZ.b $07                             ; $32C88C
+  LDY.w $1602,x                         ; $32C88E
+  STY.b $04                             ; $32C891
+  CPY.b #$09                            ; $32C893
+  CLC                                   ; $32C895
+  BNE CODE_32C8AB                       ; $32C896
+  LDA.w $1540,x                         ; $32C898
+  SEC                                   ; $32C89B
+  SBC.b #$20                            ; $32C89C
+  BCC CODE_32C8AB                       ; $32C89E
+  PHA                                   ; $32C8A0
+  LSR                                   ; $32C8A1
+  LSR                                   ; $32C8A2
+  LSR                                   ; $32C8A3
+  LSR                                   ; $32C8A4
+  LSR                                   ; $32C8A5
+  STA.b $07                             ; $32C8A6
+  PLA                                   ; $32C8A8
+  LSR                                   ; $32C8A9
+  LSR                                   ; $32C8AA
+CODE_32C8AB:
+  LDA.b $00                             ; $32C8AB
+  ADC.b #$00                            ; $32C8AD
+  STA.b $00                             ; $32C8AF
+  LDA.w $151C,x                         ; $32C8B1
+  STA.b $02                             ; $32C8B4
+  LDA.w $157C,x                         ; $32C8B6
+  STA.b $03                             ; $32C8B9
+  LDA.w $15F6,x                         ; $32C8BB
+  ORA.b $64                             ; $32C8BE
+  STA.b $08                             ; $32C8C0
+  LDA.w $15EA,x                         ; $32C8C2
+  STA.b $05                             ; $32C8C5
+  CLC                                   ; $32C8C7
+  ADC.w DATA_32C864,y                   ; $32C8C8
+  TAY                                   ; $32C8CB
+  LDX.b $04                             ; $32C8CC
+  LDA.w DATA_32C830,x                   ; $32C8CE
+  LDX.b $03                             ; $32C8D1
+  BNE CODE_32C8D8                       ; $32C8D3
+  EOR.b #$FF                            ; $32C8D5
+  INC                                   ; $32C8D7
+CODE_32C8D8:
+  CLC                                   ; $32C8D8
+  ADC.b $00                             ; $32C8D9
+  STA.w $0300,y                         ; $32C8DB
+  LDX.b $04                             ; $32C8DE
+  LDA.b $01                             ; $32C8E0
+  CLC                                   ; $32C8E2
+  ADC.w DATA_32C84A,x                   ; $32C8E3
+  SEC                                   ; $32C8E6
+  SBC.b $07                             ; $32C8E7
+  STA.w $0301,y                         ; $32C8E9
+  LDX.b $02                             ; $32C8EC
+  LDA.w DATA_32C885,x                   ; $32C8EE
+  ORA.b $08                             ; $32C8F1
+  STA.w $0303,y                         ; $32C8F3
+  LDA.w DATA_32C87E,x                   ; $32C8F6
+  STA.w $0302,y                         ; $32C8F9
+  TYA                                   ; $32C8FC
+  LSR                                   ; $32C8FD
+  LSR                                   ; $32C8FE
+  TAY                                   ; $32C8FF
+  LDA.b #$02                            ; $32C900
+  STA.w $0460,y                         ; $32C902
+  LDX.w $15E9                           ; $32C905
+  RTS                                   ; $32C908
+DATA_32C909:
+; data, 52 bytes (extent guessed); from read at $32CA43
+  incbin "!baserom":$194909..$19493D    ; $32C909-$32C93C (52 bytes)
+DATA_32C93D:
+; data, 52 bytes (extent guessed); from read at $32CA4C
+  incbin "!baserom":$19493D..$194971    ; $32C93D-$32C970 (52 bytes)
+DATA_32C971:
+; data, 26 bytes (extent guessed); from read at $32CA57
+  incbin "!baserom":$194971..$19498B    ; $32C971-$32C98A (26 bytes)
+DATA_32C98B:
+; data, 26 bytes (extent guessed); from read at $32CA62
+  incbin "!baserom":$19498B..$1949A5    ; $32C98B-$32C9A4 (26 bytes)
+DATA_32C9A5:
+; data, 26 bytes (extent guessed); from read at $32CA68
+  incbin "!baserom":$1949A5..$1949BF    ; $32C9A5-$32C9BE (26 bytes)
+DATA_32C9BF:
+; data, 26 bytes (extent guessed); from read at $32CA73
+  incbin "!baserom":$1949BF..$1949D9    ; $32C9BF-$32C9D8 (26 bytes)
+DATA_32C9D9:
+; data, 26 bytes (extent guessed); from read at $32CA7A
+  incbin "!baserom":$1949D9..$1949F3    ; $32C9D9-$32C9F2 (26 bytes)
+DATA_32C9F3:
+; data, 26 bytes (extent guessed); from read at $32CA84
+  incbin "!baserom":$1949F3..$194A0D    ; $32C9F3-$32CA0C (26 bytes)
+DATA_32CA0D:
+; data, 26 bytes (extent guessed); from read at $32CA39
+  incbin "!baserom":$194A0D..$194A27    ; $32CA0D-$32CA26 (26 bytes)
+
+CODE_32CA27:
+  STZ.b $06                             ; $32CA27
+  LDA.b $04                             ; $32CA29
+  LDY.b $03                             ; $32CA2B
+  BNE CODE_32CA36                       ; $32CA2D
+  CLC                                   ; $32CA2F
+  ADC.b #$1A                            ; $32CA30
+  LDX.b #$40                            ; $32CA32
+  STX.b $06                             ; $32CA34
+CODE_32CA36:
+  TAX                                   ; $32CA36
+  LDY.b $04                             ; $32CA37
+  LDA.w DATA_32CA0D,y                   ; $32CA39
+  CLC                                   ; $32CA3C
+  ADC.b $05                             ; $32CA3D
+  TAY                                   ; $32CA3F
+  LDA.b $00                             ; $32CA40
+  CLC                                   ; $32CA42
+  ADC.w DATA_32C909,x                   ; $32CA43
+  STA.w $0300,y                         ; $32CA46
+  LDA.b $00                             ; $32CA49
+  CLC                                   ; $32CA4B
+  ADC.w DATA_32C93D,x                   ; $32CA4C
+  STA.w $0304,y                         ; $32CA4F
+  LDX.b $04                             ; $32CA52
+  LDA.b $01                             ; $32CA54
+  CLC                                   ; $32CA56
+  ADC.w DATA_32C971,x                   ; $32CA57
+  STA.w $0301,y                         ; $32CA5A
+  LDA.b $01                             ; $32CA5D
+  STA.w $0305,y                         ; $32CA5F
+  LDA.w DATA_32C98B,x                   ; $32CA62
+  STA.w $0302,y                         ; $32CA65
+  LDA.w DATA_32C9A5,x                   ; $32CA68
+  STA.w $0306,y                         ; $32CA6B
+  LDA.b $08                             ; $32CA6E
+  ORA.b $06                             ; $32CA70
+  PHA                                   ; $32CA72
+  EOR.w DATA_32C9BF,x                   ; $32CA73
+  STA.w $0303,y                         ; $32CA76
+  PLA                                   ; $32CA79
+  EOR.w DATA_32C9D9,x                   ; $32CA7A
+  STA.w $0307,y                         ; $32CA7D
+  TYA                                   ; $32CA80
+  LSR                                   ; $32CA81
+  LSR                                   ; $32CA82
+  TAY                                   ; $32CA83
+  LDA.w DATA_32C9F3,x                   ; $32CA84
+  STA.w $0460,y                         ; $32CA87
+  LDA.b #$02                            ; $32CA8A
+  STA.w $0461,y                         ; $32CA8C
+  LDX.w $15E9                           ; $32CA8F
+  RTS                                   ; $32CA92
+DATA_32CA93:
+; data, 2 bytes (extent guessed); from read at $32CABB
+  incbin "!baserom":$194A93..$194A95    ; $32CA93-$32CA94 (2 bytes)
+DATA_32CA95:
+; data, 2 bytes (extent guessed); from read at $32CAC4
+  incbin "!baserom":$194A95..$194A97    ; $32CA95-$32CA96 (2 bytes)
+DATA_32CA97:
+; data, 2 bytes (extent guessed); from read at $32CAD6
+  incbin "!baserom":$194A97..$194A99    ; $32CA97-$32CA98 (2 bytes)
+DATA_32CA99:
+; data, 2 bytes (extent guessed); from read at $32CACD
+  incbin "!baserom":$194A99..$194A9B    ; $32CA99-$32CA9A (2 bytes)
+DATA_32CA9B:
+; data, 2 bytes (extent guessed); from read at $32CAED
+  incbin "!baserom":$194A9B..$194A9D    ; $32CA9B-$32CA9C (2 bytes)
+
+CODE_32CA9D:
+  LDA.b $04                             ; $32CA9D
+  CMP.b #$14                            ; $32CA9F
+  BCC CODE_32CAA6                       ; $32CAA1
+  JMP CODE_32CB53                       ; $32CAA3
+CODE_32CAA6:
+  CMP.b #$12                            ; $32CAA6
+  BEQ CODE_32CAFC                       ; $32CAA8
+  CMP.b #$13                            ; $32CAAA
+  BEQ CODE_32CAFC                       ; $32CAAC
+  SEC                                   ; $32CAAE
+  SBC.b #$06                            ; $32CAAF
+  CMP.b #$02                            ; $32CAB1
+  BCS CODE_32CAF9                       ; $32CAB3
+  TAX                                   ; $32CAB5
+  LDY.b $05                             ; $32CAB6
+  LDA.b $00                             ; $32CAB8
+  CLC                                   ; $32CABA
+  ADC.w DATA_32CA93,x                   ; $32CABB
+  STA.w $0300,y                         ; $32CABE
+  LDA.b $00                             ; $32CAC1
+  CLC                                   ; $32CAC3
+  ADC.w DATA_32CA95,x                   ; $32CAC4
+  STA.w $0304,y                         ; $32CAC7
+  LDA.b $01                             ; $32CACA
+  CLC                                   ; $32CACC
+  ADC.w DATA_32CA99,x                   ; $32CACD
+  STA.w $0301,y                         ; $32CAD0
+  STA.w $0305,y                         ; $32CAD3
+  LDA.w DATA_32CA97,x                   ; $32CAD6
+  STA.w $0302,y                         ; $32CAD9
+  STA.w $0306,y                         ; $32CADC
+  LDA.b $08                             ; $32CADF
+  STA.w $0303,y                         ; $32CAE1
+  ORA.b #$40                            ; $32CAE4
+  STA.w $0307,y                         ; $32CAE6
+  TYA                                   ; $32CAE9
+  LSR                                   ; $32CAEA
+  LSR                                   ; $32CAEB
+  TAY                                   ; $32CAEC
+  LDA.w DATA_32CA9B,x                   ; $32CAED
+  STA.w $0460,y                         ; $32CAF0
+  STA.w $0461,y                         ; $32CAF3
+  LDX.w $15E9                           ; $32CAF6
+CODE_32CAF9:
+  RTS                                   ; $32CAF9
+DATA_32CAFA:
+; data, 2 bytes (extent guessed); from read at $32CB2A
+  incbin "!baserom":$194AFA..$194AFC    ; $32CAFA-$32CAFB (2 bytes)
+CODE_32CAFC:
+  LDY.b $05                             ; $32CAFC
+  LDA.w $157C,x                         ; $32CAFE
+  PHX                                   ; $32CB01
+  TAX                                   ; $32CB02
+  ASL                                   ; $32CB03
+  ASL                                   ; $32CB04
+  ASL                                   ; $32CB05
+  PHA                                   ; $32CB06
+  EOR.b #$08                            ; $32CB07
+  CLC                                   ; $32CB09
+  ADC.b $00                             ; $32CB0A
+  STA.w $0300,y                         ; $32CB0C
+  PLA                                   ; $32CB0F
+  CLC                                   ; $32CB10
+  ADC.b $00                             ; $32CB11
+  STA.w $0304,y                         ; $32CB13
+  LDA.b #$1C                            ; $32CB16
+  STA.w $0302,y                         ; $32CB18
+  INC                                   ; $32CB1B
+  STA.w $0306,y                         ; $32CB1C
+  LDA.b $01                             ; $32CB1F
+  SEC                                   ; $32CB21
+  SBC.b #$08                            ; $32CB22
+  STA.w $0301,y                         ; $32CB24
+  STA.w $0305,y                         ; $32CB27
+  LDA.w DATA_32CAFA,x                   ; $32CB2A
+CODE_32CB2D:
+  ORA.b $64                             ; $32CB2D
+  STA.w $0303,y                         ; $32CB2F
+  STA.w $0307,y                         ; $32CB32
+  TYA                                   ; $32CB35
+  LSR                                   ; $32CB36
+  LSR                                   ; $32CB37
+  TAX                                   ; $32CB38
+CODE_32CB39:
+  STZ.w $0460,x                         ; $32CB39
+  STZ.w $0461,x                         ; $32CB3C
+  PLX                                   ; $32CB3F
+  RTS                                   ; $32CB40
+  incbin "!baserom":$194B41..$194B53    ; $32CB41-$32CB52 (18 bytes)
+
+CODE_32CB53:
+  PHX                                   ; $32CB53
+  STA.b $02                             ; $32CB54
+  LDY.w $157C,x                         ; $32CB56
+  BNE CODE_32CB5E                       ; $32CB59
+  CLC                                   ; $32CB5B
+  ADC.b #$06                            ; $32CB5C
+CODE_32CB5E:
+  TAX                                   ; $32CB5E
+  LDA.b $05                             ; $32CB5F
+  CLC                                   ; $32CB61
+  ADC.b #$08                            ; $32CB62
+  TAY                                   ; $32CB64
+  LDA.b $00                             ; $32CB65
+  CLC                                   ; $32CB67
+  ADC.w CODE_32CB2D,x                   ; $32CB68
+  STA.w $0300,y                         ; $32CB6B
+  LDX.b $02                             ; $32CB6E
+  LDA.w CODE_32CB39,x                   ; $32CB70
+  BEQ CODE_32CB8E                       ; $32CB73
+  CLC                                   ; $32CB75
+  ADC.b $01                             ; $32CB76
+  STA.w $0301,y                         ; $32CB78
+  LDA.b #$AD                            ; $32CB7B
+  STA.w $0302,y                         ; $32CB7D
+  LDA.b #$09                            ; $32CB80
+  ORA.b $64                             ; $32CB82
+  STA.w $0303,y                         ; $32CB84
+  TYA                                   ; $32CB87
+  LSR                                   ; $32CB88
+  LSR                                   ; $32CB89
+  TAX                                   ; $32CB8A
+  STZ.w $0460,x                         ; $32CB8B
+CODE_32CB8E:
+  PLX                                   ; $32CB8E
+  RTS                                   ; $32CB8F
+DATA_32CB90:
+; data, 6 bytes (extent guessed); from read at $32CBCD
+  incbin "!baserom":$194B90..$194B96    ; $32CB90-$32CB95 (6 bytes)
+DATA_32CB96:
+; data, 2 bytes (extent guessed); from read at $32CBD7
+  incbin "!baserom":$194B96..$194B98    ; $32CB96-$32CB97 (2 bytes)
+DATA_32CB98:
+; data, 3 bytes (extent guessed); from read at $32CBE4
+  incbin "!baserom":$194B98..$194B9B    ; $32CB98-$32CB9A (3 bytes)
+DATA_32CB9B:
+; data, 3 bytes (extent guessed); from read at $32CBEA
+  incbin "!baserom":$194B9B..$194B9E    ; $32CB9B-$32CB9D (3 bytes)
+DATA_32CB9E:
+; data, 3 bytes (extent guessed); from read at $32CBF4
+  incbin "!baserom":$194B9E..$194BA1    ; $32CB9E-$32CBA0 (3 bytes)
+
+CODE_32CBA1:
+  LDA.b $9E,x                           ; $32CBA1
+  CMP.b #$46                            ; $32CBA3
+  BNE CODE_32CBFB                       ; $32CBA5
+  LDA.w $1602,x                         ; $32CBA7
+  CMP.b #$05                            ; $32CBAA
+  BNE CODE_32CBB2                       ; $32CBAC
+  LDA.b #$01                            ; $32CBAE
+  BRA CODE_32CBB9                       ; $32CBB0
+CODE_32CBB2:
+  CMP.b #$0E                            ; $32CBB2
+  BCC CODE_32CBFB                       ; $32CBB4
+  SEC                                   ; $32CBB6
+  SBC.b #$0E                            ; $32CBB7
+CODE_32CBB9:
+  STA.b $02                             ; $32CBB9
+  LDA.w $15EA,x                         ; $32CBBB
+  CLC                                   ; $32CBBE
+  ADC.b #$0C                            ; $32CBBF
+  TAY                                   ; $32CBC1
+  PHX                                   ; $32CBC2
+  LDA.b $02                             ; $32CBC3
+  ASL                                   ; $32CBC5
+  ORA.w $157C,x                         ; $32CBC6
+  TAX                                   ; $32CBC9
+  LDA.b $00                             ; $32CBCA
+  CLC                                   ; $32CBCC
+  ADC.w DATA_32CB90,x                   ; $32CBCD
+  STA.w $0300,y                         ; $32CBD0
+  TXA                                   ; $32CBD3
+  AND.b #$01                            ; $32CBD4
+  TAX                                   ; $32CBD6
+  LDA.w DATA_32CB96,x                   ; $32CBD7
+  ORA.b $64                             ; $32CBDA
+  STA.w $0303,y                         ; $32CBDC
+  LDX.b $02                             ; $32CBDF
+  LDA.b $01                             ; $32CBE1
+  CLC                                   ; $32CBE3
+  ADC.w DATA_32CB98,x                   ; $32CBE4
+  STA.w $0301,y                         ; $32CBE7
+  LDA.w DATA_32CB9B,x                   ; $32CBEA
+  STA.w $0302,y                         ; $32CBED
+  TYA                                   ; $32CBF0
+  LSR                                   ; $32CBF1
+  LSR                                   ; $32CBF2
+  TAY                                   ; $32CBF3
+  LDA.w DATA_32CB9E,x                   ; $32CBF4
+  STA.w $0460,y                         ; $32CBF7
+  PLX                                   ; $32CBFA
+CODE_32CBFB:
+  RTS                                   ; $32CBFB
+  incbin "!baserom":$194BFC..$194BFD    ; $32CBFC-$32CBFC (1 bytes)
 
 CODE_32CBFD:
   RTL                                   ; $32CBFD
-  incbin "!baserom":$194BFE..$195003    ; $32CBFE-$32D002 (1029 bytes)
+
+CODE_32CBFE:
+  LDA.b $9D                             ; $32CBFE
+  BNE CODE_32CC05                       ; $32CC00
+  INC.w $1570,x                         ; $32CC02
+CODE_32CC05:
+  JSR CODE_32CCB9                       ; $32CC05
+  PHX                                   ; $32CC08
+  JSL CODE_30FF32                       ; $32CC09
+  PLX                                   ; $32CC0D
+  LDA.b $E4,x                           ; $32CC0E
+  CLC                                   ; $32CC10
+  ADC.w $17BD                           ; $32CC11
+  STA.b $E4,x                           ; $32CC14
+  LDA.w $14E0,x                         ; $32CC16
+  ADC.b #$00                            ; $32CC19
+  STA.w $14E0,x                         ; $32CC1B
+  LDA.b $71                             ; $32CC1E
+  CMP.b #$01                            ; $32CC20
+  BCS CODE_32CBFD                       ; $32CC22
+  LDA.w $18B5                           ; $32CC24
+  BEQ CODE_32CC2D                       ; $32CC27
+  JSL CODE_30FF07                       ; $32CC29
+CODE_32CC2D:
+  LDY.b #$00                            ; $32CC2D
+  LDA.w $17BC                           ; $32CC2F
+  BPL CODE_32CC35                       ; $32CC32
+  DEY                                   ; $32CC34
+CODE_32CC35:
+  CLC                                   ; $32CC35
+  ADC.b $D8,x                           ; $32CC36
+  STA.b $D8,x                           ; $32CC38
+  TYA                                   ; $32CC3A
+  ADC.w $14D4,x                         ; $32CC3B
+  STA.w $14D4,x                         ; $32CC3E
+  LDA.b $E4,x                           ; $32CC41
+  STA.b $00                             ; $32CC43
+  LDA.w $14E0,x                         ; $32CC45
+  STA.b $01                             ; $32CC48
+  LDA.b $D8,x                           ; $32CC4A
+  STA.b $02                             ; $32CC4C
+  LDA.w $14D4,x                         ; $32CC4E
+  STA.b $03                             ; $32CC51
+  REP.b #$20                            ; $32CC53
+  LDA.b $00                             ; $32CC55
+  LDY.b $7B                             ; $32CC57
+  DEY                                   ; $32CC59
+  BPL CODE_32CC6C                       ; $32CC5A
+  CLC                                   ; $32CC5C
+  ADC.w #$0000                          ; $32CC5D
+  CMP.b $94                             ; $32CC60
+  BCC CODE_32CC7F                       ; $32CC62
+  STA.b $94                             ; $32CC64
+  LDY.b #$00                            ; $32CC66
+  STY.b $7B                             ; $32CC68
+  BRA CODE_32CC7F                       ; $32CC6A
+CODE_32CC6C:
+  CLC                                   ; $32CC6C
+  ADC.w #$0090                          ; $32CC6D
+  CMP.b $94                             ; $32CC70
+  BCS CODE_32CC7F                       ; $32CC72
+  LDA.b $00                             ; $32CC74
+  ADC.w #$0091                          ; $32CC76
+  STA.b $94                             ; $32CC79
+  LDY.b #$00                            ; $32CC7B
+  STY.b $7B                             ; $32CC7D
+CODE_32CC7F:
+  LDA.b $02                             ; $32CC7F
+  LDY.b $7D                             ; $32CC81
+  BPL CODE_32CC93                       ; $32CC83
+  CLC                                   ; $32CC85
+  ADC.w #$0020                          ; $32CC86
+  CMP.b $96                             ; $32CC89
+  BCC CODE_32CCAE                       ; $32CC8B
+  LDY.b #$00                            ; $32CC8D
+  STY.b $7D                             ; $32CC8F
+  BRA CODE_32CCAE                       ; $32CC91
+CODE_32CC93:
+  CLC                                   ; $32CC93
+  ADC.w #$0060                          ; $32CC94
+  CMP.b $96                             ; $32CC97
+  BCS CODE_32CCAE                       ; $32CC99
+  LDA.b $02                             ; $32CC9B
+  ADC.w #$0061                          ; $32CC9D
+  STA.b $96                             ; $32CCA0
+  LDY.b #$00                            ; $32CCA2
+  STY.b $7D                             ; $32CCA4
+  LDY.b #$01                            ; $32CCA6
+  STY.w $1471                           ; $32CCA8
+  STY.w $18B5                           ; $32CCAB
+CODE_32CCAE:
+  SEP.b #$20                            ; $32CCAE
+  RTL                                   ; $32CCB0
+DATA_32CCB1:
+; data, 4 bytes (extent guessed); from read at $32CCD7
+  incbin "!baserom":$194CB1..$194CB5    ; $32CCB1-$32CCB4 (4 bytes)
+DATA_32CCB5:
+; data, 4 bytes (extent guessed); from read at $32CCE3
+  incbin "!baserom":$194CB5..$194CB9    ; $32CCB5-$32CCB8 (4 bytes)
+
+CODE_32CCB9:
+  LDA.b #$03                            ; $32CCB9
+  STA.b $08                             ; $32CCBB
+  LDA.b $E4,x                           ; $32CCBD
+  SEC                                   ; $32CCBF
+  SBC.b $1A                             ; $32CCC0
+  STA.b $00                             ; $32CCC2
+  LDA.b $D8,x                           ; $32CCC4
+  SEC                                   ; $32CCC6
+  SBC.b $1C                             ; $32CCC7
+  STA.b $01                             ; $32CCC9
+  LDY.w $15EA,x                         ; $32CCCB
+  STY.b $02                             ; $32CCCE
+CODE_32CCD0:
+  LDY.b $02                             ; $32CCD0
+  LDX.b $08                             ; $32CCD2
+  LDA.b $00                             ; $32CCD4
+  CLC                                   ; $32CCD6
+  ADC.w DATA_32CCB1,x                   ; $32CCD7
+  STA.w $0300,y                         ; $32CCDA
+  STA.w $0304,y                         ; $32CCDD
+  LDA.b $01                             ; $32CCE0
+  CLC                                   ; $32CCE2
+  ADC.w DATA_32CCB5,x                   ; $32CCE3
+  STA.w $0301,y                         ; $32CCE6
+  CLC                                   ; $32CCE9
+  ADC.b #$08                            ; $32CCEA
+  STA.w $0305,y                         ; $32CCEC
+  LDX.w $15E9                           ; $32CCEF
+  LDA.w $1570,x                         ; $32CCF2
+  LSR                                   ; $32CCF5
+  LSR                                   ; $32CCF6
+  LSR                                   ; $32CCF7
+  EOR.b $08                             ; $32CCF8
+  LSR                                   ; $32CCFA
+  LDA.b #$C6                            ; $32CCFB
+  BCC CODE_32CD01                       ; $32CCFD
+  LDA.b #$81                            ; $32CCFF
+CODE_32CD01:
+  STA.w $0302,y                         ; $32CD01
+  LDA.b #$D6                            ; $32CD04
+  BCC CODE_32CD0A                       ; $32CD06
+  LDA.b #$D7                            ; $32CD08
+CODE_32CD0A:
+  STA.w $0306,y                         ; $32CD0A
+  LDA.b #$70                            ; $32CD0D
+  STA.w $0303,y                         ; $32CD0F
+  STA.w $0307,y                         ; $32CD12
+  TYA                                   ; $32CD15
+  LSR                                   ; $32CD16
+  LSR                                   ; $32CD17
+  TAY                                   ; $32CD18
+  LDA.b #$00                            ; $32CD19
+  STA.w $0460,y                         ; $32CD1B
+  STA.w $0461,y                         ; $32CD1E
+  LDA.b $02                             ; $32CD21
+  CLC                                   ; $32CD23
+  ADC.b #$08                            ; $32CD24
+  STA.b $02                             ; $32CD26
+  DEC.b $08                             ; $32CD28
+  BPL CODE_32CCD0                       ; $32CD2A
+  RTS                                   ; $32CD2C
+
+CODE_32CD2D:
+  PHB                                   ; $32CD2D
+  PHK                                   ; $32CD2E
+  PLB                                   ; $32CD2F
+  JSR CODE_32CD59                       ; $32CD30
+  PLB                                   ; $32CD33
+  RTL                                   ; $32CD34
+DATA_32CD35:
+; data, 8 bytes (extent guessed); from read at $32CD94
+  incbin "!baserom":$194D35..$194D3D    ; $32CD35-$32CD3C (8 bytes)
+DATA_32CD3D:
+; data, 8 bytes (extent guessed); from read at $32CD9D
+  incbin "!baserom":$194D3D..$194D45    ; $32CD3D-$32CD44 (8 bytes)
+DATA_32CD45:
+; data, 8 bytes (extent guessed); from read at $32CDA3
+  incbin "!baserom":$194D45..$194D4D    ; $32CD45-$32CD4C (8 bytes)
+DATA_32CD4D:
+; data, 8 bytes (extent guessed); from read at $32CDA9
+  incbin "!baserom":$194D4D..$194D55    ; $32CD4D-$32CD54 (8 bytes)
+DATA_32CD55:
+; data, 4 bytes (extent guessed); from read at $32CD8A
+  incbin "!baserom":$194D55..$194D59    ; $32CD55-$32CD58 (4 bytes)
+
+CODE_32CD59:
+  LDA.w $1540,x                         ; $32CD59
+  CMP.b #$5E                            ; $32CD5C
+  BNE CODE_32CD7F                       ; $32CD5E
+  LDA.b #$1B                            ; $32CD60
+  STA.b $9C                             ; $32CD62
+  LDA.b $E4,x                           ; $32CD64
+  STA.b $9A                             ; $32CD66
+  LDA.w $14E0,x                         ; $32CD68
+  STA.b $9B                             ; $32CD6B
+  LDA.b $D8,x                           ; $32CD6D
+  SEC                                   ; $32CD6F
+  SBC.b #$10                            ; $32CD70
+  STA.b $98                             ; $32CD72
+  LDA.w $14D4,x                         ; $32CD74
+  SBC.b #$00                            ; $32CD77
+  STA.b $99                             ; $32CD79
+  JSL CODE_30BEB0                       ; $32CD7B
+CODE_32CD7F:
+  JSL CODE_31B44F                       ; $32CD7F
+  JSR CODE_32D378                       ; $32CD83
+  PHX                                   ; $32CD86
+  LDX.w $191E                           ; $32CD87
+  LDA.w DATA_32CD55,x                   ; $32CD8A
+  STA.b $02                             ; $32CD8D
+  LDX.b #$07                            ; $32CD8F
+CODE_32CD91:
+  LDA.b $00                             ; $32CD91
+  CLC                                   ; $32CD93
+  ADC.w DATA_32CD35,x                   ; $32CD94
+  STA.w $0300,y                         ; $32CD97
+  LDA.b $01                             ; $32CD9A
+  CLC                                   ; $32CD9C
+  ADC.w DATA_32CD3D,x                   ; $32CD9D
+  STA.w $0301,y                         ; $32CDA0
+  LDA.w DATA_32CD45,x                   ; $32CDA3
+  STA.w $0302,y                         ; $32CDA6
+  LDA.w DATA_32CD4D,x                   ; $32CDA9
+  CPX.b #$04                            ; $32CDAC
+  BCS CODE_32CDB2                       ; $32CDAE
+  ORA.b $02                             ; $32CDB0
+CODE_32CDB2:
+  STA.w $0303,y                         ; $32CDB2
+  INY                                   ; $32CDB5
+  INY                                   ; $32CDB6
+  INY                                   ; $32CDB7
+  INY                                   ; $32CDB8
+  DEX                                   ; $32CDB9
+  BPL CODE_32CD91                       ; $32CDBA
+  PLX                                   ; $32CDBC
+  LDY.b #$00                            ; $32CDBD
+  LDA.b #$07                            ; $32CDBF
+  JMP CODE_32B7A7                       ; $32CDC1
+  incbin "!baserom":$194DC4..$194DCB    ; $32CDC4-$32CDCA (7 bytes)
+
+CODE_32CDCB:
+  JSR CODE_32D025                       ; $32CDCB
+  JSR CODE_32CEE0                       ; $32CDCE
+  LDA.b $9D                             ; $32CDD1
+  BNE CODE_32CDFE                       ; $32CDD3
+  LDA.w $1534,x                         ; $32CDD5
+  BEQ CODE_32CDF1                       ; $32CDD8
+  DEC.w $1534,x                         ; $32CDDA
+  BIT.b $15                             ; $32CDDD
+  BPL CODE_32CDF1                       ; $32CDDF
+  STZ.w $1534,x                         ; $32CDE1
+  LDY.w $151C,x                         ; $32CDE4
+  LDA.w DATA_32CDFF,y                   ; $32CDE7
+  STA.b $7D                             ; $32CDEA
+  LDA.b #$08                            ; $32CDEC
+  STA.w $1DFC                           ; $32CDEE
+CODE_32CDF1:
+  LDA.w $1528,x                         ; $32CDF1
+  JSL SMW_JumpEngine                    ; $32CDF4
+DATA_32CDF8:
+  dw CODE_32CDFE                        ; $32CDF8
+  dw CODE_32CE0F                        ; $32CDFA
+  dw CODE_32CE3A                        ; $32CDFC
+CODE_32CDFE:
+  RTL                                   ; $32CDFE
+DATA_32CDFF:
+; data, 8 bytes (extent guessed); from read at $32CDE7
+  incbin "!baserom":$194DFF..$194E07    ; $32CDFF-$32CE06 (8 bytes)
+DATA_32CE07:
+; data, 8 bytes (extent guessed); from read at $32CFE5
+  incbin "!baserom":$194E07..$194E0F    ; $32CE07-$32CE0E (8 bytes)
+CODE_32CE0F:
+  LDA.w $1540,x                         ; $32CE0F
+  BEQ CODE_32CE20                       ; $32CE12
+  DEC                                   ; $32CE14
+  BNE CODE_32CE1F                       ; $32CE15
+  INC.w $1528,x                         ; $32CE17
+  LDA.b #$01                            ; $32CE1A
+  STA.w $157C,x                         ; $32CE1C
+CODE_32CE1F:
+  RTL                                   ; $32CE1F
+CODE_32CE20:
+  LDA.b $C2,x                           ; $32CE20
+  BMI CODE_32CE29                       ; $32CE22
+  CMP.w $151C,x                         ; $32CE24
+  BCS CODE_32CE2F                       ; $32CE27
+CODE_32CE29:
+  CLC                                   ; $32CE29
+  ADC.b #$01                            ; $32CE2A
+  STA.b $C2,x                           ; $32CE2C
+  RTL                                   ; $32CE2E
+CODE_32CE2F:
+  LDA.w $151C,x                         ; $32CE2F
+  STA.b $C2,x                           ; $32CE32
+  LDA.b #$08                            ; $32CE34
+  STA.w $1540,x                         ; $32CE36
+  RTL                                   ; $32CE39
+CODE_32CE3A:
+  INC.w $1570,x                         ; $32CE3A
+  LDA.w $1570,x                         ; $32CE3D
+  AND.b #$03                            ; $32CE40
+  BNE CODE_32CE49                       ; $32CE42
+  DEC.w $151C,x                         ; $32CE44
+  BEQ CODE_32CE86                       ; $32CE47
+CODE_32CE49:
+  LDA.w $151C,x                         ; $32CE49
+  EOR.b #$FF                            ; $32CE4C
+  INC                                   ; $32CE4E
+  STA.b $00                             ; $32CE4F
+  LDA.w $157C,x                         ; $32CE51
+  AND.b #$01                            ; $32CE54
+  BNE CODE_32CE70                       ; $32CE56
+  LDA.b $C2,x                           ; $32CE58
+  CLC                                   ; $32CE5A
+  ADC.b #$04                            ; $32CE5B
+  STA.b $C2,x                           ; $32CE5D
+  BMI CODE_32CE66                       ; $32CE5F
+  CMP.w $151C,x                         ; $32CE61
+  BCS CODE_32CE67                       ; $32CE64
+CODE_32CE66:
+  RTL                                   ; $32CE66
+CODE_32CE67:
+  LDA.w $151C,x                         ; $32CE67
+  STA.b $C2,x                           ; $32CE6A
+  INC.w $157C,x                         ; $32CE6C
+  RTL                                   ; $32CE6F
+CODE_32CE70:
+  LDA.b $C2,x                           ; $32CE70
+  SEC                                   ; $32CE72
+  SBC.b #$04                            ; $32CE73
+  STA.b $C2,x                           ; $32CE75
+  BPL CODE_32CE7D                       ; $32CE77
+  CMP.b $00                             ; $32CE79
+  BCC CODE_32CE7E                       ; $32CE7B
+CODE_32CE7D:
+  RTL                                   ; $32CE7D
+CODE_32CE7E:
+  LDA.b $00                             ; $32CE7E
+  STA.b $C2,x                           ; $32CE80
+  INC.w $157C,x                         ; $32CE82
+  RTL                                   ; $32CE85
+CODE_32CE86:
+  STZ.b $C2,x                           ; $32CE86
+  STZ.w $1528,x                         ; $32CE88
+  RTL                                   ; $32CE8B
+  incbin "!baserom":$194E8C..$194E90    ; $32CE8C-$32CE8F (4 bytes)
+DATA_32CE90:
+; data, 40 bytes (extent guessed); from read at $32CF08
+  incbin "!baserom":$194E90..$194EB8    ; $32CE90-$32CEB7 (40 bytes)
+DATA_32CEB8:
+; data, 40 bytes (extent guessed); from read at $32CF1B
+  incbin "!baserom":$194EB8..$194EE0    ; $32CEB8-$32CEDF (40 bytes)
+
+CODE_32CEE0:
+  JSR CODE_32D378                       ; $32CEE0
+  LDA.b #$04                            ; $32CEE3
+  STA.b $02                             ; $32CEE5
+  LDA.b $9E,x                           ; $32CEE7
+  SEC                                   ; $32CEE9
+  SBC.b #$6B                            ; $32CEEA
+  STA.b $05                             ; $32CEEC
+  LDA.b $C2,x                           ; $32CEEE
+  STA.b $03                             ; $32CEF0
+  BPL CODE_32CEF7                       ; $32CEF2
+  EOR.b #$FF                            ; $32CEF4
+  INC                                   ; $32CEF6
+CODE_32CEF7:
+  STA.b $04                             ; $32CEF7
+  LDY.w $15EA,x                         ; $32CEF9
+
+CODE_32CEFC:
+  LDA.b $04                             ; $32CEFC
+  ASL                                   ; $32CEFE
+  ASL                                   ; $32CEFF
+  ADC.b $04                             ; $32CF00
+  ADC.b $02                             ; $32CF02
+  TAX                                   ; $32CF04
+  LDA.b $05                             ; $32CF05
+  LSR                                   ; $32CF07
+  LDA.w DATA_32CE90,x                   ; $32CF08
+  BCC CODE_32CF10                       ; $32CF0B
+  EOR.b #$FF                            ; $32CF0D
+  INC                                   ; $32CF0F
+CODE_32CF10:
+  STA.b $08                             ; $32CF10
+  CLC                                   ; $32CF12
+  ADC.b $00                             ; $32CF13
+  STA.w $0300,y                         ; $32CF15
+  LDA.b $03                             ; $32CF18
+  ASL                                   ; $32CF1A
+  LDA.w DATA_32CEB8,x                   ; $32CF1B
+  BCC CODE_32CF23                       ; $32CF1E
+  EOR.b #$FF                            ; $32CF20
+  INC                                   ; $32CF22
+CODE_32CF23:
+  STA.b $09                             ; $32CF23
+  CLC                                   ; $32CF25
+  ADC.b $01                             ; $32CF26
+  STA.w $0301,y                         ; $32CF28
+  LDA.b #$3D                            ; $32CF2B
+  STA.w $0302,y                         ; $32CF2D
+  LDA.b $64                             ; $32CF30
+  ORA.b #$0A                            ; $32CF32
+  STA.w $0303,y                         ; $32CF34
+  LDX.w $15E9                           ; $32CF37
+  PHY                                   ; $32CF3A
+  JSR CODE_32CF52                       ; $32CF3B
+  PLY                                   ; $32CF3E
+  INY                                   ; $32CF3F
+  INY                                   ; $32CF40
+  INY                                   ; $32CF41
+  INY                                   ; $32CF42
+  DEC.b $02                             ; $32CF43
+  BMI CODE_32CF4A                       ; $32CF45
+  JMP CODE_32CEFC                       ; $32CF47
+CODE_32CF4A:
+  LDY.b #$00                            ; $32CF4A
+  LDA.b #$04                            ; $32CF4C
+  JMP CODE_32B7A7                       ; $32CF4E
+CODE_32CF51:
+  RTS                                   ; $32CF51
+
+CODE_32CF52:
+  LDA.b $71                             ; $32CF52
+  CMP.b #$01                            ; $32CF54
+  BCS CODE_32CF51                       ; $32CF56
+  LDA.b $81                             ; $32CF58
+  ORA.b $7F                             ; $32CF5A
+  ORA.w $15A0,x                         ; $32CF5C
+  ORA.w $186C,x                         ; $32CF5F
+  BNE CODE_32CF51                       ; $32CF62
+  LDA.b $7E                             ; $32CF64
+  CLC                                   ; $32CF66
+  ADC.b #$02                            ; $32CF67
+  STA.b $0A                             ; $32CF69
+  LDA.w $187A                           ; $32CF6B
+  CMP.b #$01                            ; $32CF6E
+  LDA.b #$10                            ; $32CF70
+  BCC CODE_32CF76                       ; $32CF72
+  LDA.b #$20                            ; $32CF74
+CODE_32CF76:
+  CLC                                   ; $32CF76
+  ADC.b $80                             ; $32CF77
+  STA.b $0B                             ; $32CF79
+  LDA.w $0300,y                         ; $32CF7B
+  SEC                                   ; $32CF7E
+  SBC.b $0A                             ; $32CF7F
+  CLC                                   ; $32CF81
+  ADC.b #$08                            ; $32CF82
+  CMP.b #$14                            ; $32CF84
+  BCS CODE_32CFFD                       ; $32CF86
+  LDA.b $19                             ; $32CF88
+  CMP.b #$01                            ; $32CF8A
+  LDA.b #$1A                            ; $32CF8C
+  BCS CODE_32CF92                       ; $32CF8E
+  LDA.b #$1C                            ; $32CF90
+CODE_32CF92:
+  STA.b $0F                             ; $32CF92
+  LDA.w $0301,y                         ; $32CF94
+  SEC                                   ; $32CF97
+  SBC.b $0B                             ; $32CF98
+  CLC                                   ; $32CF9A
+  ADC.b #$08                            ; $32CF9B
+  CMP.b $0F                             ; $32CF9D
+  BCS CODE_32CFFD                       ; $32CF9F
+  LDA.b $7D                             ; $32CFA1
+  BMI CODE_32CFFD                       ; $32CFA3
+  LDA.b #$1F                            ; $32CFA5
+  PHX                                   ; $32CFA7
+  LDX.w $187A                           ; $32CFA8
+  BEQ CODE_32CFAF                       ; $32CFAB
+  LDA.b #$2F                            ; $32CFAD
+CODE_32CFAF:
+  STA.b $0F                             ; $32CFAF
+  PLX                                   ; $32CFB1
+  LDA.w $0301,y                         ; $32CFB2
+  SEC                                   ; $32CFB5
+  SBC.b $0F                             ; $32CFB6
+  PHP                                   ; $32CFB8
+  CLC                                   ; $32CFB9
+  ADC.b $1C                             ; $32CFBA
+  STA.b $96                             ; $32CFBC
+  LDA.b $1D                             ; $32CFBE
+  ADC.b #$00                            ; $32CFC0
+  PLP                                   ; $32CFC2
+  SBC.b #$00                            ; $32CFC3
+  STA.b $97                             ; $32CFC5
+  STZ.b $72                             ; $32CFC7
+  LDA.b #$02                            ; $32CFC9
+  STA.w $1471                           ; $32CFCB
+  LDA.w $1528,x                         ; $32CFCE
+  BEQ CODE_32CFEB                       ; $32CFD1
+  CMP.b #$02                            ; $32CFD3
+  BEQ CODE_32CFEB                       ; $32CFD5
+  LDA.w $1540,x                         ; $32CFD7
+  CMP.b #$01                            ; $32CFDA
+  BNE CODE_32CFEA                       ; $32CFDC
+  LDA.b #$08                            ; $32CFDE
+  STA.w $1534,x                         ; $32CFE0
+  LDY.b $C2,x                           ; $32CFE3
+  LDA.w DATA_32CE07,y                   ; $32CFE5
+  STA.b $7D                             ; $32CFE8
+CODE_32CFEA:
+  RTS                                   ; $32CFEA
+CODE_32CFEB:
+  STZ.b $7B                             ; $32CFEB
+  LDY.b $02                             ; $32CFED
+  LDA.w DATA_32CFFE,y                   ; $32CFEF
+  STA.w $151C,x                         ; $32CFF2
+  LDA.b #$01                            ; $32CFF5
+  STA.w $1528,x                         ; $32CFF7
+  STZ.w $1570,x                         ; $32CFFA
+CODE_32CFFD:
+  RTS                                   ; $32CFFD
+DATA_32CFFE:
+; data, 5 bytes (extent guessed); from read at $32CFEF
+  incbin "!baserom":$194FFE..$195003    ; $32CFFE-$32D002 (5 bytes)
 DATA_32D003:
 ; data, 2 bytes (extent guessed); from read at $32D0A5
   incbin "!baserom":$195003..$195005    ; $32D003-$32D004 (2 bytes)
@@ -7535,11 +10123,19 @@ DATA_32D00F:
 CODE_32D017:
   LDA.b #$06                            ; $32D017
   BRA CODE_32D021                       ; $32D019
-  incbin "!baserom":$19501B..$195021    ; $32D01B-$32D020 (6 bytes)
+
+CODE_32D01B:
+  LDA.b #$04                            ; $32D01B
+  BRA CODE_32D021                       ; $32D01D
+
+CODE_32D01F:
+  LDA.b #$02                            ; $32D01F
 CODE_32D021:
   STA.b $03                             ; $32D021
   BRA CODE_32D027                       ; $32D023
-  incbin "!baserom":$195025..$195027    ; $32D025-$32D026 (2 bytes)
+
+CODE_32D025:
+  STZ.b $03                             ; $32D025
 CODE_32D027:
   JSR CODE_32D0C9                       ; $32D027
   BEQ CODE_32D090                       ; $32D02A
@@ -7584,6 +10180,7 @@ CODE_32D04D:
 CODE_32D076:
   LDA.b $00                             ; $32D076
   BPL CODE_32D090                       ; $32D078
+
 CODE_32D07A:
   LDA.w $14C8,x                         ; $32D07A
   CMP.b #$08                            ; $32D07D
@@ -8023,7 +10620,158 @@ CODE_32D3E7:
   PLA                                   ; $32D3E7
   PLA                                   ; $32D3E8
   RTS                                   ; $32D3E9
-  incbin "!baserom":$1953EA..$1954FA    ; $32D3EA-$32D4F9 (272 bytes)
+
+CODE_32D3EA:
+  JSL CODE_30FF61                       ; $32D3EA
+  LDA.b $9D                             ; $32D3EE
+  BNE CODE_32D444                       ; $32D3F0
+  JSR CODE_32D49C                       ; $32D3F2
+  LDY.b #$00                            ; $32D3F5
+  LDA.w $17BD                           ; $32D3F7
+  BPL CODE_32D3FD                       ; $32D3FA
+  DEY                                   ; $32D3FC
+CODE_32D3FD:
+  CLC                                   ; $32D3FD
+  ADC.b $E4,x                           ; $32D3FE
+  STA.b $E4,x                           ; $32D400
+  TYA                                   ; $32D402
+  ADC.w $14E0,x                         ; $32D403
+  STA.w $14E0,x                         ; $32D406
+  LDA.b $C2,x                           ; $32D409
+  JSL SMW_JumpEngine                    ; $32D40B
+DATA_32D40F:
+  dw CODE_32D419                        ; $32D40F
+  dw CODE_32D445                        ; $32D411
+  dw CODE_32D455                        ; $32D413
+  dw CODE_32D481                        ; $32D415
+  dw CODE_32D489                        ; $32D417
+CODE_32D419:
+  LDA.w $18BF                           ; $32D419
+  BEQ CODE_32D422                       ; $32D41C
+  JSR CODE_32D07A                       ; $32D41E
+  RTS                                   ; $32D421
+CODE_32D422:
+  LDA.w $1540,x                         ; $32D422
+  BNE CODE_32D444                       ; $32D425
+  INC.b $C2,x                           ; $32D427
+  LDA.b #$80                            ; $32D429
+  STA.w $1540,x                         ; $32D42B
+  JSL CODE_31ACF9                       ; $32D42E
+  AND.b #$3F                            ; $32D432
+  ORA.b #$80                            ; $32D434
+  STA.b $E4,x                           ; $32D436
+  LDA.b #$FF                            ; $32D438
+  STA.w $14E0,x                         ; $32D43A
+  STZ.b $D8,x                           ; $32D43D
+  STZ.w $14D4,x                         ; $32D43F
+  STZ.b $AA,x                           ; $32D442
+CODE_32D444:
+  RTL                                   ; $32D444
+CODE_32D445:
+  LDA.w $1540,x                         ; $32D445
+  BEQ CODE_32D452                       ; $32D448
+  LDA.b #$04                            ; $32D44A
+  STA.b $AA,x                           ; $32D44C
+  JSR CODE_32D294                       ; $32D44E
+  RTL                                   ; $32D451
+CODE_32D452:
+  INC.b $C2,x                           ; $32D452
+  RTL                                   ; $32D454
+CODE_32D455:
+  JSR CODE_32D294                       ; $32D455
+  LDA.b $AA,x                           ; $32D458
+  BMI CODE_32D460                       ; $32D45A
+  CMP.b #$40                            ; $32D45C
+  BCS CODE_32D465                       ; $32D45E
+CODE_32D460:
+  CLC                                   ; $32D460
+  ADC.b #$07                            ; $32D461
+  STA.b $AA,x                           ; $32D463
+CODE_32D465:
+  LDA.b $D8,x                           ; $32D465
+  CMP.b #$A0                            ; $32D467
+  BCC CODE_32D480                       ; $32D469
+  AND.b #$F0                            ; $32D46B
+  STA.b $D8,x                           ; $32D46D
+  LDA.b #$50                            ; $32D46F
+  STA.w $1887                           ; $32D471
+  LDA.b #$09                            ; $32D474
+  STA.w $1DFC                           ; $32D476
+  LDA.b #$30                            ; $32D479
+  STA.w $1540,x                         ; $32D47B
+  INC.b $C2,x                           ; $32D47E
+CODE_32D480:
+  RTL                                   ; $32D480
+CODE_32D481:
+  LDA.w $1540,x                         ; $32D481
+  BNE CODE_32D488                       ; $32D484
+  INC.b $C2,x                           ; $32D486
+CODE_32D488:
+  RTL                                   ; $32D488
+CODE_32D489:
+  LDA.b #$E0                            ; $32D489
+  STA.b $AA,x                           ; $32D48B
+  JSR CODE_32D294                       ; $32D48D
+  LDA.b $D8,x                           ; $32D490
+  BNE CODE_32D49B                       ; $32D492
+  STZ.b $C2,x                           ; $32D494
+  LDA.b #$A0                            ; $32D496
+  STA.w $1540,x                         ; $32D498
+CODE_32D49B:
+  RTL                                   ; $32D49B
+
+CODE_32D49C:
+  LDA.b #$00                            ; $32D49C
+  LDY.b $19                             ; $32D49E
+  BEQ CODE_32D4A8                       ; $32D4A0
+  LDY.b $73                             ; $32D4A2
+  BNE CODE_32D4A8                       ; $32D4A4
+  LDA.b #$10                            ; $32D4A6
+CODE_32D4A8:
+  CLC                                   ; $32D4A8
+  ADC.b $D8,x                           ; $32D4A9
+  CMP.b $80                             ; $32D4AB
+  BCC CODE_32D4EF                       ; $32D4AD
+  LDA.b $E4,x                           ; $32D4AF
+  STA.b $00                             ; $32D4B1
+  LDA.w $14E0,x                         ; $32D4B3
+  STA.b $01                             ; $32D4B6
+  REP.b #$20                            ; $32D4B8
+  LDA.b $7E                             ; $32D4BA
+  CLC                                   ; $32D4BC
+  ADC.b $00                             ; $32D4BD
+  SEC                                   ; $32D4BF
+  SBC.w #$0030                          ; $32D4C0
+  CMP.w #$0090                          ; $32D4C3
+  BCS CODE_32D4EF                       ; $32D4C6
+  SEC                                   ; $32D4C8
+  SBC.w #$0008                          ; $32D4C9
+  CMP.w #$0080                          ; $32D4CC
+  SEP.b #$20                            ; $32D4CF
+  BCS CODE_32D4E5                       ; $32D4D1
+  LDA.b $72                             ; $32D4D3
+  BNE CODE_32D4DC                       ; $32D4D5
+  JSL CODE_30F5B7                       ; $32D4D7
+  RTS                                   ; $32D4DB
+CODE_32D4DC:
+  STZ.b $7D                             ; $32D4DC
+  LDA.b $AA,x                           ; $32D4DE
+  BMI CODE_32D4E4                       ; $32D4E0
+  STA.b $7D                             ; $32D4E2
+CODE_32D4E4:
+  RTS                                   ; $32D4E4
+CODE_32D4E5:
+  PHP                                   ; $32D4E5
+  LDA.b #$08                            ; $32D4E6
+  PLP                                   ; $32D4E8
+  BPL CODE_32D4ED                       ; $32D4E9
+  LDA.b #$F8                            ; $32D4EB
+CODE_32D4ED:
+  STA.b $7B                             ; $32D4ED
+CODE_32D4EF:
+  SEP.b #$20                            ; $32D4EF
+  RTS                                   ; $32D4F1
+  incbin "!baserom":$1954F2..$1954FA    ; $32D4F2-$32D4F9 (8 bytes)
 
 CODE_32D4FA:
   LDY.b #$00                            ; $32D4FA
@@ -8050,11 +10798,1230 @@ CODE_32D50C:
   INY                                   ; $32D51C
 CODE_32D51D:
   RTS                                   ; $32D51D
-  incbin "!baserom":$19551E..$195A59    ; $32D51E-$32DA58 (1339 bytes)
+  incbin "!baserom":$19551E..$19557F    ; $32D51E-$32D57E (97 bytes)
+DATA_32D57F:
+; data, 8 bytes (extent guessed); from read at $32F2C0
+  incbin "!baserom":$19557F..$195587    ; $32D57F-$32D586 (8 bytes)
+
+CODE_32D587:
+  JSR CODE_32D5E4                       ; $32D587
+  LDA.w $14C8,x                         ; $32D58A
+  CMP.b #$02                            ; $32D58D
+  BEQ CODE_32D5A3                       ; $32D58F
+  LDA.b $9D                             ; $32D591
+  BNE CODE_32D5A3                       ; $32D593
+  JSR CODE_32D025                       ; $32D595
+  LDA.b #$E8                            ; $32D598
+  STA.b $B6,x                           ; $32D59A
+  JSR CODE_32D288                       ; $32D59C
+  JSL CODE_31A7DC                       ; $32D59F
+CODE_32D5A3:
+  RTS                                   ; $32D5A3
+DATA_32D5A4:
+; data, 16 bytes (extent guessed); from read at $32D5ED
+  incbin "!baserom":$1955A4..$1955B4    ; $32D5A4-$32D5B3 (16 bytes)
+DATA_32D5B4:
+; data, 16 bytes (extent guessed); from read at $32D5F6
+  incbin "!baserom":$1955B4..$1955C4    ; $32D5B4-$32D5C3 (16 bytes)
+DATA_32D5C4:
+; data, 16 bytes (extent guessed); from read at $32D5FC
+  incbin "!baserom":$1955C4..$1955D4    ; $32D5C4-$32D5D3 (16 bytes)
+DATA_32D5D4:
+; data, 16 bytes (extent guessed); from read at $32D602
+  incbin "!baserom":$1955D4..$1955E4    ; $32D5D4-$32D5E3 (16 bytes)
+
+CODE_32D5E4:
+  JSR CODE_32D378                       ; $32D5E4
+  PHX                                   ; $32D5E7
+  LDX.b #$0F                            ; $32D5E8
+CODE_32D5EA:
+  LDA.b $00                             ; $32D5EA
+  CLC                                   ; $32D5EC
+  ADC.w DATA_32D5A4,x                   ; $32D5ED
+  STA.w $0300,y                         ; $32D5F0
+  LDA.b $01                             ; $32D5F3
+  CLC                                   ; $32D5F5
+  ADC.w DATA_32D5B4,x                   ; $32D5F6
+  STA.w $0301,y                         ; $32D5F9
+  LDA.w DATA_32D5C4,x                   ; $32D5FC
+  STA.w $0302,y                         ; $32D5FF
+  LDA.w DATA_32D5D4,x                   ; $32D602
+  STA.w $0303,y                         ; $32D605
+  INY                                   ; $32D608
+  INY                                   ; $32D609
+  INY                                   ; $32D60A
+  INY                                   ; $32D60B
+  DEX                                   ; $32D60C
+  BPL CODE_32D5EA                       ; $32D60D
+  PLX                                   ; $32D60F
+  LDY.b #$02                            ; $32D610
+  LDA.b #$0F                            ; $32D612
+  JMP CODE_32B7A7                       ; $32D614
+
+CODE_32D617:
+  PHB                                   ; $32D617
+  PHK                                   ; $32D618
+  PLB                                   ; $32D619
+  LDA.b $9E,x                           ; $32D61A
+  CMP.b #$9F                            ; $32D61C
+  BNE CODE_32D625                       ; $32D61E
+  JSR CODE_32D587                       ; $32D620
+  BRA CODE_32D628                       ; $32D623
+CODE_32D625:
+  JSR CODE_32D62A                       ; $32D625
+CODE_32D628:
+  PLB                                   ; $32D628
+  RTL                                   ; $32D629
+
+CODE_32D62A:
+  JSR CODE_32D017                       ; $32D62A
+  LDA.b $9D                             ; $32D62D
+  BNE CODE_32D653                       ; $32D62F
+  LDA.b $E4,x                           ; $32D631
+  LDY.b #$02                            ; $32D633
+  AND.b #$10                            ; $32D635
+  BNE CODE_32D63B                       ; $32D637
+  LDY.b #$FE                            ; $32D639
+CODE_32D63B:
+  TYA                                   ; $32D63B
+  LDY.b #$00                            ; $32D63C
+  CMP.b #$00                            ; $32D63E
+  BPL CODE_32D643                       ; $32D640
+  DEY                                   ; $32D642
+CODE_32D643:
+  CLC                                   ; $32D643
+  ADC.w $1602,x                         ; $32D644
+  STA.w $1602,x                         ; $32D647
+  TYA                                   ; $32D64A
+  ADC.w $151C,x                         ; $32D64B
+  AND.b #$01                            ; $32D64E
+  STA.w $151C,x                         ; $32D650
+CODE_32D653:
+  LDA.w $151C,x                         ; $32D653
+  STA.b $01                             ; $32D656
+  LDA.w $1602,x                         ; $32D658
+  STA.b $00                             ; $32D65B
+  REP.b #$30                            ; $32D65D
+  LDA.b $00                             ; $32D65F
+  CLC                                   ; $32D661
+  ADC.w #$0080                          ; $32D662
+  AND.w #$01FF                          ; $32D665
+  STA.b $02                             ; $32D668
+  LDA.b $00                             ; $32D66A
+  AND.w #$00FF                          ; $32D66C
+  ASL                                   ; $32D66F
+  TAX                                   ; $32D670
+  LDA.l DATA_37F7DB,x                   ; $32D671
+  STA.b $04                             ; $32D675
+  LDA.b $02                             ; $32D677
+  AND.w #$00FF                          ; $32D679
+  ASL                                   ; $32D67C
+  TAX                                   ; $32D67D
+  LDA.l DATA_37F7DB,x                   ; $32D67E
+  STA.b $06                             ; $32D682
+  SEP.b #$30                            ; $32D684
+  LDX.w $15E9                           ; $32D686
+  LDA.b $04                             ; $32D689
+  STA.w $4202                           ; $32D68B
+  LDA.w $187B,x                         ; $32D68E
+  LDY.b $05                             ; $32D691
+  BNE CODE_32D6A3                       ; $32D693
+  STA.w $4203                           ; $32D695
+  JSR CODE_32D800                       ; $32D698
+  ASL.w $4216                           ; $32D69B
+  LDA.w $4217                           ; $32D69E
+  ADC.b #$00                            ; $32D6A1
+CODE_32D6A3:
+  LSR.b $01                             ; $32D6A3
+  BCC CODE_32D6AA                       ; $32D6A5
+  EOR.b #$FF                            ; $32D6A7
+  INC                                   ; $32D6A9
+CODE_32D6AA:
+  STA.b $04                             ; $32D6AA
+  LDA.b $06                             ; $32D6AC
+  STA.w $4202                           ; $32D6AE
+  LDA.w $187B,x                         ; $32D6B1
+  LDY.b $07                             ; $32D6B4
+  BNE CODE_32D6C6                       ; $32D6B6
+  STA.w $4203                           ; $32D6B8
+  JSR CODE_32D800                       ; $32D6BB
+  ASL.w $4216                           ; $32D6BE
+  LDA.w $4217                           ; $32D6C1
+  ADC.b #$00                            ; $32D6C4
+CODE_32D6C6:
+  LSR.b $03                             ; $32D6C6
+  BCC CODE_32D6CD                       ; $32D6C8
+  EOR.b #$FF                            ; $32D6CA
+  INC                                   ; $32D6CC
+CODE_32D6CD:
+  STA.b $06                             ; $32D6CD
+  LDA.b $E4,x                           ; $32D6CF
+  PHA                                   ; $32D6D1
+  LDA.w $14E0,x                         ; $32D6D2
+  PHA                                   ; $32D6D5
+  LDA.b $D8,x                           ; $32D6D6
+  PHA                                   ; $32D6D8
+  LDA.w $14D4,x                         ; $32D6D9
+  PHA                                   ; $32D6DC
+  LDY.w $0F86,x                         ; $32D6DD
+  STZ.b $00                             ; $32D6E0
+  LDA.b $04                             ; $32D6E2
+  BPL CODE_32D6E8                       ; $32D6E4
+  DEC.b $00                             ; $32D6E6
+CODE_32D6E8:
+  CLC                                   ; $32D6E8
+  ADC.b $E4,x                           ; $32D6E9
+  STA.b $E4,x                           ; $32D6EB
+  PHP                                   ; $32D6ED
+  PHA                                   ; $32D6EE
+  SEC                                   ; $32D6EF
+  SBC.w $1534,x                         ; $32D6F0
+  STA.w $1528,x                         ; $32D6F3
+  PLA                                   ; $32D6F6
+  STA.w $1534,x                         ; $32D6F7
+  PLP                                   ; $32D6FA
+  LDA.w $14E0,x                         ; $32D6FB
+  ADC.b $00                             ; $32D6FE
+  STA.w $14E0,x                         ; $32D700
+  STZ.b $01                             ; $32D703
+  LDA.b $06                             ; $32D705
+  BPL CODE_32D70B                       ; $32D707
+  DEC.b $01                             ; $32D709
+CODE_32D70B:
+  CLC                                   ; $32D70B
+  ADC.b $D8,x                           ; $32D70C
+  STA.b $D8,x                           ; $32D70E
+  LDA.w $14D4,x                         ; $32D710
+  ADC.b $01                             ; $32D713
+  STA.w $14D4,x                         ; $32D715
+  LDA.b $9E,x                           ; $32D718
+  CMP.b #$9E                            ; $32D71A
+  BEQ CODE_32D750                       ; $32D71C
+  JSL CODE_31B44F                       ; $32D71E
+  BCC CODE_32D73D                       ; $32D722
+  LDA.b #$03                            ; $32D724
+  STA.w $160E,x                         ; $32D726
+  STA.w $1471                           ; $32D729
+  LDA.w $187A                           ; $32D72C
+  BNE CODE_32D74B                       ; $32D72F
+  PHX                                   ; $32D731
+  JSL CODE_30E2BD                       ; $32D732
+  PLX                                   ; $32D736
+  LDA.b #$FF                            ; $32D737
+  STA.b $78                             ; $32D739
+  BRA CODE_32D74B                       ; $32D73B
+CODE_32D73D:
+  LDA.w $160E,x                         ; $32D73D
+  BEQ CODE_32D74B                       ; $32D740
+  STZ.w $160E,x                         ; $32D742
+  PHX                                   ; $32D745
+  JSL CODE_30E2BD                       ; $32D746
+  PLX                                   ; $32D74A
+CODE_32D74B:
+  JSR CODE_32D848                       ; $32D74B
+  BRA CODE_32D757                       ; $32D74E
+CODE_32D750:
+  JSL CODE_31A7DC                       ; $32D750
+  JSR CODE_32D813                       ; $32D754
+CODE_32D757:
+  PLA                                   ; $32D757
+  STA.w $14D4,x                         ; $32D758
+  PLA                                   ; $32D75B
+  STA.b $D8,x                           ; $32D75C
+  PLA                                   ; $32D75E
+  STA.w $14E0,x                         ; $32D75F
+  PLA                                   ; $32D762
+  STA.b $E4,x                           ; $32D763
+  LDA.b $00                             ; $32D765
+  CLC                                   ; $32D767
+  ADC.b $1A                             ; $32D768
+  SEC                                   ; $32D76A
+  SBC.b $E4,x                           ; $32D76B
+  JSR CODE_32D870                       ; $32D76D
+  CLC                                   ; $32D770
+  ADC.b $E4,x                           ; $32D771
+  SEC                                   ; $32D773
+  SBC.b $1A                             ; $32D774
+  STA.b $00                             ; $32D776
+  LDA.b $01                             ; $32D778
+  CLC                                   ; $32D77A
+  ADC.b $1C                             ; $32D77B
+  SEC                                   ; $32D77D
+  SBC.b $D8,x                           ; $32D77E
+  JSR CODE_32D870                       ; $32D780
+  CLC                                   ; $32D783
+  ADC.b $D8,x                           ; $32D784
+  SEC                                   ; $32D786
+  SBC.b $1C                             ; $32D787
+  STA.b $01                             ; $32D789
+  LDA.w $15C4,x                         ; $32D78B
+  BNE CODE_32D806                       ; $32D78E
+  LDA.w $15EA,x                         ; $32D790
+  CLC                                   ; $32D793
+  ADC.b #$10                            ; $32D794
+  TAY                                   ; $32D796
+  PHX                                   ; $32D797
+  LDA.b $E4,x                           ; $32D798
+  STA.b $0A                             ; $32D79A
+  LDA.b $D8,x                           ; $32D79C
+  STA.b $0B                             ; $32D79E
+  LDA.b $9E,x                           ; $32D7A0
+  TAX                                   ; $32D7A2
+  LDA.b #$E8                            ; $32D7A3
+  CPX.b #$9E                            ; $32D7A5
+  BEQ CODE_32D7AB                       ; $32D7A7
+  LDA.b #$A2                            ; $32D7A9
+CODE_32D7AB:
+  STA.b $08                             ; $32D7AB
+  LDX.b #$01                            ; $32D7AD
+CODE_32D7AF:
+  LDA.b $00                             ; $32D7AF
+  STA.w $0300,y                         ; $32D7B1
+  LDA.b $01                             ; $32D7B4
+  STA.w $0301,y                         ; $32D7B6
+  LDA.b $08                             ; $32D7B9
+  STA.w $0302,y                         ; $32D7BB
+  LDA.b #$33                            ; $32D7BE
+  STA.w $0303,y                         ; $32D7C0
+  LDA.b $00                             ; $32D7C3
+  CLC                                   ; $32D7C5
+  ADC.b $1A                             ; $32D7C6
+  SEC                                   ; $32D7C8
+  SBC.b $0A                             ; $32D7C9
+  STA.b $00                             ; $32D7CB
+  ASL                                   ; $32D7CD
+  ROR.b $00                             ; $32D7CE
+  LDA.b $00                             ; $32D7D0
+  SEC                                   ; $32D7D2
+  SBC.b $1A                             ; $32D7D3
+  CLC                                   ; $32D7D5
+  ADC.b $0A                             ; $32D7D6
+  STA.b $00                             ; $32D7D8
+  LDA.b $01                             ; $32D7DA
+  CLC                                   ; $32D7DC
+  ADC.b $1C                             ; $32D7DD
+  SEC                                   ; $32D7DF
+  SBC.b $0B                             ; $32D7E0
+  STA.b $01                             ; $32D7E2
+  ASL                                   ; $32D7E4
+  ROR.b $01                             ; $32D7E5
+  LDA.b $01                             ; $32D7E7
+  SEC                                   ; $32D7E9
+  SBC.b $1C                             ; $32D7EA
+  CLC                                   ; $32D7EC
+  ADC.b $0B                             ; $32D7ED
+  STA.b $01                             ; $32D7EF
+  INY                                   ; $32D7F1
+  INY                                   ; $32D7F2
+  INY                                   ; $32D7F3
+  INY                                   ; $32D7F4
+  DEX                                   ; $32D7F5
+  BPL CODE_32D7AF                       ; $32D7F6
+  PLX                                   ; $32D7F8
+  LDY.b #$02                            ; $32D7F9
+  LDA.b #$05                            ; $32D7FB
+  JMP CODE_32B7A7                       ; $32D7FD
+
+CODE_32D800:
+  NOP                                   ; $32D800
+  NOP                                   ; $32D801
+  NOP                                   ; $32D802
+  NOP                                   ; $32D803
+  NOP                                   ; $32D804
+  NOP                                   ; $32D805
+CODE_32D806:
+  RTS                                   ; $32D806
+DATA_32D807:
+; data, 4 bytes (extent guessed); from read at $32D81C
+  incbin "!baserom":$195807..$19580B    ; $32D807-$32D80A (4 bytes)
+DATA_32D80B:
+; data, 4 bytes (extent guessed); from read at $32D825
+  incbin "!baserom":$19580B..$19580F    ; $32D80B-$32D80E (4 bytes)
+DATA_32D80F:
+; data, 4 bytes (extent guessed); from read at $32D831
+  incbin "!baserom":$19580F..$195813    ; $32D80F-$32D812 (4 bytes)
+
+CODE_32D813:
+  JSR CODE_32D378                       ; $32D813
+  PHX                                   ; $32D816
+  LDX.b #$03                            ; $32D817
+CODE_32D819:
+  LDA.b $00                             ; $32D819
+  CLC                                   ; $32D81B
+  ADC.w DATA_32D807,x                   ; $32D81C
+  STA.w $0300,y                         ; $32D81F
+  LDA.b $01                             ; $32D822
+  CLC                                   ; $32D824
+  ADC.w DATA_32D80B,x                   ; $32D825
+  STA.w $0301,y                         ; $32D828
+  LDA.w CODE_32D800,x                   ; $32D82B
+  STA.w $0302,y                         ; $32D82E
+  LDA.w DATA_32D80F,x                   ; $32D831
+  STA.w $0303,y                         ; $32D834
+  INY                                   ; $32D837
+  INY                                   ; $32D838
+  INY                                   ; $32D839
+  INY                                   ; $32D83A
+  DEX                                   ; $32D83B
+  BPL CODE_32D819                       ; $32D83C
+  PLX                                   ; $32D83E
+  RTS                                   ; $32D83F
+DATA_32D840:
+; data, 4 bytes (extent guessed); from read at $32D851
+  incbin "!baserom":$195840..$195844    ; $32D840-$32D843 (4 bytes)
+DATA_32D844:
+; data, 4 bytes (extent guessed); from read at $32D85C
+  incbin "!baserom":$195844..$195848    ; $32D844-$32D847 (4 bytes)
+
+CODE_32D848:
+  JSR CODE_32D378                       ; $32D848
+  PHX                                   ; $32D84B
+  LDX.b #$03                            ; $32D84C
+CODE_32D84E:
+  LDA.b $00                             ; $32D84E
+  CLC                                   ; $32D850
+  ADC.w DATA_32D840,x                   ; $32D851
+  STA.w $0300,y                         ; $32D854
+  LDA.b $01                             ; $32D857
+  STA.w $0301,y                         ; $32D859
+  LDA.w DATA_32D844,x                   ; $32D85C
+  STA.w $0302,y                         ; $32D85F
+  LDA.b #$33                            ; $32D862
+  STA.w $0303,y                         ; $32D864
+  INY                                   ; $32D867
+  INY                                   ; $32D868
+  INY                                   ; $32D869
+  INY                                   ; $32D86A
+  DEX                                   ; $32D86B
+  BPL CODE_32D84E                       ; $32D86C
+  PLX                                   ; $32D86E
+  RTS                                   ; $32D86F
+
+CODE_32D870:
+  PHP                                   ; $32D870
+  BPL CODE_32D876                       ; $32D871
+  EOR.b #$FF                            ; $32D873
+  INC                                   ; $32D875
+CODE_32D876:
+  STA.w $4205                           ; $32D876
+  STZ.w $4204                           ; $32D879
+  LDA.w $187B,x                         ; $32D87C
+  LSR                                   ; $32D87F
+  STA.w $4206                           ; $32D880
+  JSR CODE_32D800                       ; $32D883
+  LDA.w $4214                           ; $32D886
+  STA.b $0E                             ; $32D889
+  LDA.w $4215                           ; $32D88B
+  ASL.b $0E                             ; $32D88E
+  ROL                                   ; $32D890
+  ASL.b $0E                             ; $32D891
+  ROL                                   ; $32D893
+  ASL.b $0E                             ; $32D894
+  ROL                                   ; $32D896
+  ASL.b $0E                             ; $32D897
+  ROL                                   ; $32D899
+  PLP                                   ; $32D89A
+  BPL CODE_32D8A0                       ; $32D89B
+  EOR.b #$FF                            ; $32D89D
+  INC                                   ; $32D89F
+CODE_32D8A0:
+  RTS                                   ; $32D8A0
+DATA_32D8A1:
+; data, 4 bytes (extent guessed); from read at $32D8DC
+  incbin "!baserom":$1958A1..$1958A5    ; $32D8A1-$32D8A4 (4 bytes)
+DATA_32D8A5:
+; data, 4 bytes (extent guessed); from read at $32D8E1
+  incbin "!baserom":$1958A5..$1958A9    ; $32D8A5-$32D8A8 (4 bytes)
+DATA_32D8A9:
+; data, 4 bytes (extent guessed); from read at $32D8CF
+  incbin "!baserom":$1958A9..$1958AD    ; $32D8A9-$32D8AC (4 bytes)
+
+CODE_32D8AD:
+  PHB                                   ; $32D8AD
+  PHK                                   ; $32D8AE
+  PLB                                   ; $32D8AF
+  JSR CODE_32D8BB                       ; $32D8B0
+  PLB                                   ; $32D8B3
+  RTL                                   ; $32D8B4
+DATA_32D8B5:
+; data, 2 bytes (extent guessed); from read at $32D937
+  incbin "!baserom":$1958B5..$1958B7    ; $32D8B5-$32D8B6 (2 bytes)
+DATA_32D8B7:
+; data, 2 bytes (extent guessed); from read at $32D94B
+  incbin "!baserom":$1958B7..$1958B9    ; $32D8B7-$32D8B8 (2 bytes)
+DATA_32D8B9:
+; data, 2 bytes (extent guessed); from read at $32D950
+  incbin "!baserom":$1958B9..$1958BB    ; $32D8B9-$32D8BA (2 bytes)
+
+CODE_32D8BB:
+  LDA.w $15EA,x                         ; $32D8BB
+  CLC                                   ; $32D8BE
+  ADC.b #$14                            ; $32D8BF
+  STA.w $15EA,x                         ; $32D8C1
+  JSL CODE_3190B2                       ; $32D8C4
+  PHX                                   ; $32D8C8
+  LDA.b $C2,x                           ; $32D8C9
+  LDY.w $15EA,x                         ; $32D8CB
+  TAX                                   ; $32D8CE
+  LDA.w DATA_32D8A9,x                   ; $32D8CF
+  ORA.b $64                             ; $32D8D2
+  STA.w $0303,y                         ; $32D8D4
+  LDA.b $14                             ; $32D8D7
+  ASL                                   ; $32D8D9
+  ASL                                   ; $32D8DA
+  ASL                                   ; $32D8DB
+  LDA.w DATA_32D8A1,x                   ; $32D8DC
+  BCC CODE_32D8E4                       ; $32D8DF
+  LDA.w DATA_32D8A5,x                   ; $32D8E1
+CODE_32D8E4:
+  STA.w $0302,y                         ; $32D8E4
+  PLX                                   ; $32D8E7
+  LDA.w $1534,x                         ; $32D8E8
+  CMP.b #$60                            ; $32D8EB
+  BCS CODE_32D8F3                       ; $32D8ED
+  AND.b #$02                            ; $32D8EF
+  BEQ CODE_32D8F6                       ; $32D8F1
+CODE_32D8F3:
+  JSR CODE_32D9D6                       ; $32D8F3
+CODE_32D8F6:
+  LDA.w $14C8,x                         ; $32D8F6
+  CMP.b #$02                            ; $32D8F9
+  BNE CODE_32D904                       ; $32D8FB
+  LDA.b #$08                            ; $32D8FD
+  STA.w $14C8,x                         ; $32D8FF
+  BRA CODE_32D96B                       ; $32D902
+CODE_32D904:
+  LDA.b $9D                             ; $32D904
+  BNE CODE_32D977                       ; $32D906
+  LDA.b $13                             ; $32D908
+  AND.b #$01                            ; $32D90A
+  BNE CODE_32D91D                       ; $32D90C
+  DEC.w $1534,x                         ; $32D90E
+  LDA.w $1534,x                         ; $32D911
+  CMP.b #$04                            ; $32D914
+  BNE CODE_32D91D                       ; $32D916
+  LDA.b #$19                            ; $32D918
+  STA.w $1DFC                           ; $32D91A
+CODE_32D91D:
+  LDA.w $1534,x                         ; $32D91D
+  DEC                                   ; $32D920
+  BEQ CODE_32D978                       ; $32D921
+  CMP.b #$07                            ; $32D923
+  BCC CODE_32D977                       ; $32D925
+  JSR CODE_32D025                       ; $32D927
+  JSR CODE_32D288                       ; $32D92A
+  JSR CODE_32D294                       ; $32D92D
+  JSL CODE_319138                       ; $32D930
+  LDY.w $157C,x                         ; $32D934
+  LDA.w DATA_32D8B5,y                   ; $32D937
+  STA.b $B6,x                           ; $32D93A
+  LDA.b $13                             ; $32D93C
+  AND.b #$01                            ; $32D93E
+  BNE CODE_32D958                       ; $32D940
+  LDA.w $151C,x                         ; $32D942
+  AND.b #$01                            ; $32D945
+  TAY                                   ; $32D947
+  LDA.b $AA,x                           ; $32D948
+  CLC                                   ; $32D94A
+  ADC.w DATA_32D8B7,y                   ; $32D94B
+  STA.b $AA,x                           ; $32D94E
+  CMP.w DATA_32D8B9,y                   ; $32D950
+  BNE CODE_32D958                       ; $32D953
+  INC.w $151C,x                         ; $32D955
+CODE_32D958:
+  LDA.w $1588,x                         ; $32D958
+  BNE CODE_32D96B                       ; $32D95B
+  JSL CODE_318032                       ; $32D95D
+  JSL CODE_31A7DC                       ; $32D961
+  BCC CODE_32D9A0                       ; $32D965
+  STZ.b $7D                             ; $32D967
+  STZ.b $7B                             ; $32D969
+CODE_32D96B:
+  LDA.w $1534,x                         ; $32D96B
+  CMP.b #$07                            ; $32D96E
+  BCC CODE_32D977                       ; $32D970
+  LDA.b #$06                            ; $32D972
+  STA.w $1534,x                         ; $32D974
+CODE_32D977:
+  RTS                                   ; $32D977
+CODE_32D978:
+  LDY.b $C2,x                           ; $32D978
+  LDA.w DATA_32D9A1,y                   ; $32D97A
+  STA.b $9E,x                           ; $32D97D
+  PHA                                   ; $32D97F
+  JSL CODE_37F7D2                       ; $32D980
+  PLY                                   ; $32D984
+  LDA.b #$20                            ; $32D985
+  CPY.b #$74                            ; $32D987
+  BNE CODE_32D98D                       ; $32D989
+  LDA.b #$04                            ; $32D98B
+CODE_32D98D:
+  STA.w $154C,x                         ; $32D98D
+  LDA.b $9E,x                           ; $32D990
+  CMP.b #$0D                            ; $32D992
+  BNE CODE_32D999                       ; $32D994
+  DEC.w $1540,x                         ; $32D996
+CODE_32D999:
+  JSR CODE_32D4FA                       ; $32D999
+  TYA                                   ; $32D99C
+  STA.w $157C,x                         ; $32D99D
+CODE_32D9A0:
+  RTS                                   ; $32D9A0
+DATA_32D9A1:
+; data, 4 bytes (extent guessed); from read at $32D97A
+  incbin "!baserom":$1959A1..$1959A5    ; $32D9A1-$32D9A4 (4 bytes)
+DATA_32D9A5:
+; data, 15 bytes (extent guessed); from read at $32DA01
+  incbin "!baserom":$1959A5..$1959B4    ; $32D9A5-$32D9B3 (15 bytes)
+DATA_32D9B4:
+; data, 15 bytes (extent guessed); from read at $32DA0A
+  incbin "!baserom":$1959B4..$1959C3    ; $32D9B4-$32D9C2 (15 bytes)
+DATA_32D9C3:
+; data, 5 bytes (extent guessed); from read at $32DA11
+  incbin "!baserom":$1959C3..$1959C8    ; $32D9C3-$32D9C7 (5 bytes)
+DATA_32D9C8:
+; data, 5 bytes (extent guessed); from read at $32DA17
+  incbin "!baserom":$1959C8..$1959CD    ; $32D9C8-$32D9CC (5 bytes)
+DATA_32D9CD:
+; data, 5 bytes (extent guessed); from read at $32DA3C
+  incbin "!baserom":$1959CD..$1959D2    ; $32D9CD-$32D9D1 (5 bytes)
+DATA_32D9D2:
+; data, 4 bytes (extent guessed); from read at $32D9E1
+  incbin "!baserom":$1959D2..$1959D6    ; $32D9D2-$32D9D5 (4 bytes)
+
+CODE_32D9D6:
+  JSR CODE_32D378                       ; $32D9D6
+  LDA.b $14                             ; $32D9D9
+  LSR                                   ; $32D9DB
+  LSR                                   ; $32D9DC
+  LSR                                   ; $32D9DD
+  AND.b #$03                            ; $32D9DE
+  TAY                                   ; $32D9E0
+  LDA.w DATA_32D9D2,y                   ; $32D9E1
+  STA.b $02                             ; $32D9E4
+  LDA.w $15EA,x                         ; $32D9E6
+  SEC                                   ; $32D9E9
+  SBC.b #$14                            ; $32D9EA
+  STA.w $15EA,x                         ; $32D9EC
+  TAY                                   ; $32D9EF
+  PHX                                   ; $32D9F0
+  LDA.w $1534,x                         ; $32D9F1
+  STA.b $03                             ; $32D9F4
+  LDX.b #$04                            ; $32D9F6
+CODE_32D9F8:
+  PHX                                   ; $32D9F8
+  TXA                                   ; $32D9F9
+  CLC                                   ; $32D9FA
+  ADC.b $02                             ; $32D9FB
+  TAX                                   ; $32D9FD
+  LDA.b $00                             ; $32D9FE
+  CLC                                   ; $32DA00
+  ADC.w DATA_32D9A5,x                   ; $32DA01
+  STA.w $0300,y                         ; $32DA04
+  LDA.b $01                             ; $32DA07
+  CLC                                   ; $32DA09
+  ADC.w DATA_32D9B4,x                   ; $32DA0A
+  STA.w $0301,y                         ; $32DA0D
+  PLX                                   ; $32DA10
+  LDA.w DATA_32D9C3,x                   ; $32DA11
+  STA.w $0302,y                         ; $32DA14
+  LDA.w DATA_32D9C8,x                   ; $32DA17
+  ORA.b $64                             ; $32DA1A
+  STA.w $0303,y                         ; $32DA1C
+  LDA.b $03                             ; $32DA1F
+  CMP.b #$06                            ; $32DA21
+  BCS CODE_32DA37                       ; $32DA23
+  CMP.b #$03                            ; $32DA25
+  LDA.b #$02                            ; $32DA27
+  ORA.b $64                             ; $32DA29
+  STA.w $0303,y                         ; $32DA2B
+  LDA.b #$64                            ; $32DA2E
+  BCS CODE_32DA34                       ; $32DA30
+  LDA.b #$66                            ; $32DA32
+CODE_32DA34:
+  STA.w $0302,y                         ; $32DA34
+CODE_32DA37:
+  PHY                                   ; $32DA37
+  TYA                                   ; $32DA38
+  LSR                                   ; $32DA39
+  LSR                                   ; $32DA3A
+  TAY                                   ; $32DA3B
+  LDA.w DATA_32D9CD,x                   ; $32DA3C
+  STA.w $0460,y                         ; $32DA3F
+  PLY                                   ; $32DA42
+  INY                                   ; $32DA43
+  INY                                   ; $32DA44
+  INY                                   ; $32DA45
+  INY                                   ; $32DA46
+  DEX                                   ; $32DA47
+  BPL CODE_32D9F8                       ; $32DA48
+  PLX                                   ; $32DA4A
+  LDY.b #$FF                            ; $32DA4B
+  LDA.b #$04                            ; $32DA4D
+  JMP CODE_32B7A7                       ; $32DA4F
+
+CODE_32DA52:
+  PHB                                   ; $32DA52
+  PHK                                   ; $32DA53
+  PLB                                   ; $32DA54
+  JSR CODE_32DA5A                       ; $32DA55
+  PLB                                   ; $32DA58
 
 CODE_32DA59:
   RTL                                   ; $32DA59
-  incbin "!baserom":$195A5A..$195EA8    ; $32DA5A-$32DEA7 (1102 bytes)
+
+CODE_32DA5A:
+  STZ.w $157C,x                         ; $32DA5A
+  LDA.w $14C8,x                         ; $32DA5D
+  CMP.b #$02                            ; $32DA60
+  BNE CODE_32DA6E                       ; $32DA62
+  JMP CODE_32DAFD                       ; $32DA64
+DATA_32DA67:
+; data, 7 bytes (extent guessed); from read at $32DA9A
+  incbin "!baserom":$195A67..$195A6E    ; $32DA67-$32DA6D (7 bytes)
+CODE_32DA6E:
+  LDA.b $9D                             ; $32DA6E
+  BNE CODE_32DAE8                       ; $32DA70
+  JSL CODE_31803A                       ; $32DA72
+  JSR CODE_32D01F                       ; $32DA76
+  LDY.w $0DB3                           ; $32DA79
+  LDA.w $1F11,y                         ; $32DA7C
+  TAY                                   ; $32DA7F
+  LDA.b $13                             ; $32DA80
+  AND.b #$03                            ; $32DA82
+  BEQ CODE_32DA89                       ; $32DA84
+  INC.w $1570,x                         ; $32DA86
+CODE_32DA89:
+  LDA.w $1570,x                         ; $32DA89
+  ASL                                   ; $32DA8C
+  CPY.b #$00                            ; $32DA8D
+  BEQ CODE_32DA92                       ; $32DA8F
+  ASL                                   ; $32DA91
+CODE_32DA92:
+  AND.b #$40                            ; $32DA92
+  STA.w $157C,x                         ; $32DA94
+  LDA.w $1570,x                         ; $32DA97
+  AND.w DATA_32DA67,y                   ; $32DA9A
+  ORA.w $15A0,x                         ; $32DA9D
+  ORA.w $186C,x                         ; $32DAA0
+  ORA.w $1540,x                         ; $32DAA3
+  BNE CODE_32DAE8                       ; $32DAA6
+  LDA.b #$03                            ; $32DAA8
+  STA.w $1540,x                         ; $32DAAA
+  LDY.b #$10                            ; $32DAAD
+  LDA.w $157C,x                         ; $32DAAF
+  BNE CODE_32DAB6                       ; $32DAB2
+  LDY.b #$F0                            ; $32DAB4
+CODE_32DAB6:
+  STY.b $00                             ; $32DAB6
+  LDY.b #$07                            ; $32DAB8
+CODE_32DABA:
+  LDA.w $170B,y                         ; $32DABA
+  BEQ CODE_32DAC3                       ; $32DABD
+  DEY                                   ; $32DABF
+  BPL CODE_32DABA                       ; $32DAC0
+  RTS                                   ; $32DAC2
+CODE_32DAC3:
+  LDA.b #$04                            ; $32DAC3
+  STA.w $170B,y                         ; $32DAC5
+  LDA.b $E4,x                           ; $32DAC8
+  STA.w $171F,y                         ; $32DACA
+  LDA.w $14E0,x                         ; $32DACD
+  STA.w $1733,y                         ; $32DAD0
+  LDA.b $D8,x                           ; $32DAD3
+  STA.w $1715,y                         ; $32DAD5
+  LDA.w $14D4,x                         ; $32DAD8
+  STA.w $1729,y                         ; $32DADB
+  LDA.b #$D0                            ; $32DADE
+  STA.w $173D,y                         ; $32DAE0
+  LDA.b $00                             ; $32DAE3
+  STA.w $1747,y                         ; $32DAE5
+CODE_32DAE8:
+  RTS                                   ; $32DAE8
+DATA_32DAE9:
+; data, 4 bytes (extent guessed); from read at $32DB0B
+  incbin "!baserom":$195AE9..$195AED    ; $32DAE9-$32DAEC (4 bytes)
+DATA_32DAED:
+; data, 4 bytes (extent guessed); from read at $32DB14
+  incbin "!baserom":$195AED..$195AF1    ; $32DAED-$32DAF0 (4 bytes)
+DATA_32DAF1:
+; data, 8 bytes (extent guessed); from read at $32DB2A
+  incbin "!baserom":$195AF1..$195AF9    ; $32DAF1-$32DAF8 (8 bytes)
+DATA_32DAF9:
+; data, 4 bytes (extent guessed); from read at $32DB36
+  incbin "!baserom":$195AF9..$195AFD    ; $32DAF9-$32DAFC (4 bytes)
+
+CODE_32DAFD:
+  JSR CODE_32D378                       ; $32DAFD
+  LDA.w $157C,x                         ; $32DB00
+  STA.b $02                             ; $32DB03
+  PHX                                   ; $32DB05
+  LDX.b #$03                            ; $32DB06
+CODE_32DB08:
+  LDA.b $00                             ; $32DB08
+  CLC                                   ; $32DB0A
+  ADC.w DATA_32DAE9,x                   ; $32DB0B
+  STA.w $0300,y                         ; $32DB0E
+  LDA.b $01                             ; $32DB11
+  CLC                                   ; $32DB13
+  ADC.w DATA_32DAED,x                   ; $32DB14
+  STA.w $0301,y                         ; $32DB17
+  PHX                                   ; $32DB1A
+  LDA.b $02                             ; $32DB1B
+  PHA                                   ; $32DB1D
+  ORA.b #$37                            ; $32DB1E
+  STA.w $0303,y                         ; $32DB20
+  PLA                                   ; $32DB23
+  BEQ CODE_32DB2A                       ; $32DB24
+  INX                                   ; $32DB26
+  INX                                   ; $32DB27
+  INX                                   ; $32DB28
+  INX                                   ; $32DB29
+CODE_32DB2A:
+  LDA.w DATA_32DAF1,x                   ; $32DB2A
+  STA.w $0302,y                         ; $32DB2D
+  PLX                                   ; $32DB30
+  PHY                                   ; $32DB31
+  TYA                                   ; $32DB32
+  LSR                                   ; $32DB33
+  LSR                                   ; $32DB34
+  TAY                                   ; $32DB35
+  LDA.w DATA_32DAF9,x                   ; $32DB36
+  STA.w $0460,y                         ; $32DB39
+  PLY                                   ; $32DB3C
+  INY                                   ; $32DB3D
+  INY                                   ; $32DB3E
+  INY                                   ; $32DB3F
+  INY                                   ; $32DB40
+  DEX                                   ; $32DB41
+  BPL CODE_32DB08                       ; $32DB42
+
+CODE_32DB44:
+  PLX                                   ; $32DB44
+  LDY.b #$FF                            ; $32DB45
+  LDA.b #$03                            ; $32DB47
+  JMP CODE_32B7A7                       ; $32DB49
+
+CODE_32DB4C:
+  PHB                                   ; $32DB4C
+  PHK                                   ; $32DB4D
+  PLB                                   ; $32DB4E
+  JSR CODE_32DB5C                       ; $32DB4F
+  PLB                                   ; $32DB52
+  RTL                                   ; $32DB53
+DATA_32DB54:
+; data, 2 bytes (extent guessed); from read at $32DBB4
+  incbin "!baserom":$195B54..$195B56    ; $32DB54-$32DB55 (2 bytes)
+DATA_32DB56:
+; data, 2 bytes (extent guessed); from read at $32DBB9
+  incbin "!baserom":$195B56..$195B58    ; $32DB56-$32DB57 (2 bytes)
+DATA_32DB58:
+; data, 2 bytes (extent guessed); from read at $32DBCA
+  incbin "!baserom":$195B58..$195B5A    ; $32DB58-$32DB59 (2 bytes)
+DATA_32DB5A:
+; data, 2 bytes (extent guessed); from read at $32DBCF
+  incbin "!baserom":$195B5A..$195B5C    ; $32DB5A-$32DB5B (2 bytes)
+
+CODE_32DB5C:
+  JSR CODE_32DC3F                       ; $32DB5C
+  LDA.b #$FF                            ; $32DB5F
+  STA.w $1594,x                         ; $32DB61
+  LDY.b #$09                            ; $32DB64
+CODE_32DB66:
+  LDA.w $14C8,y                         ; $32DB66
+  CMP.b #$08                            ; $32DB69
+  BNE CODE_32DB74                       ; $32DB6B
+  LDA.w $009E,y                         ; $32DB6D
+  CMP.b #$9B                            ; $32DB70
+  BEQ CODE_32DB79                       ; $32DB72
+CODE_32DB74:
+  DEY                                   ; $32DB74
+  BPL CODE_32DB66                       ; $32DB75
+  BRA CODE_32DB9E                       ; $32DB77
+CODE_32DB79:
+  TYA                                   ; $32DB79
+  STA.w $1594,x                         ; $32DB7A
+  LDA.b $E4,x                           ; $32DB7D
+  STA.w $00E4,y                         ; $32DB7F
+  LDA.w $14E0,x                         ; $32DB82
+  STA.w $14E0,y                         ; $32DB85
+  LDA.b $D8,x                           ; $32DB88
+  SEC                                   ; $32DB8A
+  SBC.b #$10                            ; $32DB8B
+  STA.w $00D8,y                         ; $32DB8D
+  LDA.w $14D4,x                         ; $32DB90
+  SBC.b #$00                            ; $32DB93
+  STA.w $14D4,y                         ; $32DB95
+  PHX                                   ; $32DB98
+  TYX                                   ; $32DB99
+  JSR CODE_32DAFD                       ; $32DB9A
+  PLX                                   ; $32DB9D
+CODE_32DB9E:
+  LDA.b $9D                             ; $32DB9E
+  BNE CODE_32DC0E                       ; $32DBA0
+  JSR CODE_32D01F                       ; $32DBA2
+  LDA.b $13                             ; $32DBA5
+  AND.b #$01                            ; $32DBA7
+  BNE CODE_32DBD7                       ; $32DBA9
+  LDA.w $1534,x                         ; $32DBAB
+  AND.b #$01                            ; $32DBAE
+  TAY                                   ; $32DBB0
+  LDA.b $B6,x                           ; $32DBB1
+  CLC                                   ; $32DBB3
+  ADC.w DATA_32DB54,y                   ; $32DBB4
+  STA.b $B6,x                           ; $32DBB7
+  CMP.w DATA_32DB56,y                   ; $32DBB9
+  BNE CODE_32DBC1                       ; $32DBBC
+  INC.w $1534,x                         ; $32DBBE
+CODE_32DBC1:
+  LDA.w $151C,x                         ; $32DBC1
+  AND.b #$01                            ; $32DBC4
+  TAY                                   ; $32DBC6
+  LDA.b $AA,x                           ; $32DBC7
+  CLC                                   ; $32DBC9
+  ADC.w DATA_32DB58,y                   ; $32DBCA
+  STA.b $AA,x                           ; $32DBCD
+  CMP.w DATA_32DB5A,y                   ; $32DBCF
+  BNE CODE_32DBD7                       ; $32DBD2
+  INC.w $151C,x                         ; $32DBD4
+CODE_32DBD7:
+  JSR CODE_32D294                       ; $32DBD7
+  JSR CODE_32D288                       ; $32DBDA
+  STA.w $1528,x                         ; $32DBDD
+  JSL CODE_31B44F                       ; $32DBE0
+  LDA.w $1558,x                         ; $32DBE4
+  BEQ CODE_32DC0E                       ; $32DBE7
+  LDA.b #$01                            ; $32DBE9
+  STA.b $C2,x                           ; $32DBEB
+  JSR CODE_32D4FA                       ; $32DBED
+  LDA.b $0F                             ; $32DBF0
+  CMP.b #$08                            ; $32DBF2
+  BMI CODE_32DBF8                       ; $32DBF4
+  INC.b $C2,x                           ; $32DBF6
+CODE_32DBF8:
+  LDY.w $1594,x                         ; $32DBF8
+  BMI CODE_32DC0E                       ; $32DBFB
+  LDA.b #$02                            ; $32DBFD
+  STA.w $14C8,y                         ; $32DBFF
+  LDA.b #$C0                            ; $32DC02
+  STA.w $00AA,y                         ; $32DC04
+  PHX                                   ; $32DC07
+  TYX                                   ; $32DC08
+  JSL CODE_31AB6F                       ; $32DC09
+  PLX                                   ; $32DC0D
+CODE_32DC0E:
+  RTS                                   ; $32DC0E
+DATA_32DC0F:
+; data, 8 bytes (extent guessed); from read at $32DC66
+  incbin "!baserom":$195C0F..$195C17    ; $32DC0F-$32DC16 (8 bytes)
+DATA_32DC17:
+; data, 8 bytes (extent guessed); from read at $32DC6F
+  incbin "!baserom":$195C17..$195C1F    ; $32DC17-$32DC1E (8 bytes)
+DATA_32DC1F:
+; data, 8 bytes (extent guessed); from read at $32DC8B
+  incbin "!baserom":$195C1F..$195C27    ; $32DC1F-$32DC26 (8 bytes)
+DATA_32DC27:
+; data, 8 bytes (extent guessed); from read at $32DC91
+  incbin "!baserom":$195C27..$195C2F    ; $32DC27-$32DC2E (8 bytes)
+DATA_32DC2F:
+; data, 8 bytes (extent guessed); from read at $32DC9C
+  incbin "!baserom":$195C2F..$195C37    ; $32DC2F-$32DC36 (8 bytes)
+DATA_32DC37:
+; data, 8 bytes (extent guessed); from read at $32DC4B
+  incbin "!baserom":$195C37..$195C3F    ; $32DC37-$32DC3E (8 bytes)
+
+CODE_32DC3F:
+  JSR CODE_32D378                       ; $32DC3F
+  LDA.b $C2,x                           ; $32DC42
+  STA.b $07                             ; $32DC44
+  LDA.w $1558,x                         ; $32DC46
+  LSR                                   ; $32DC49
+  TAY                                   ; $32DC4A
+  LDA.w DATA_32DC37,y                   ; $32DC4B
+  STA.b $05                             ; $32DC4E
+  LDY.w $15EA,x                         ; $32DC50
+  PHX                                   ; $32DC53
+  LDA.b $14                             ; $32DC54
+  LSR                                   ; $32DC56
+  AND.b #$04                            ; $32DC57
+  STA.b $02                             ; $32DC59
+  LDX.b #$03                            ; $32DC5B
+CODE_32DC5D:
+  STX.b $06                             ; $32DC5D
+  TXA                                   ; $32DC5F
+  ORA.b $02                             ; $32DC60
+  TAX                                   ; $32DC62
+  LDA.b $00                             ; $32DC63
+  CLC                                   ; $32DC65
+  ADC.w DATA_32DC0F,x                   ; $32DC66
+  STA.w $0300,y                         ; $32DC69
+  LDA.b $01                             ; $32DC6C
+  CLC                                   ; $32DC6E
+  ADC.w DATA_32DC17,x                   ; $32DC6F
+  STA.w $0301,y                         ; $32DC72
+  PHX                                   ; $32DC75
+  LDX.b $06                             ; $32DC76
+  CPX.b #$02                            ; $32DC78
+  BCS CODE_32DC8A                       ; $32DC7A
+  INX                                   ; $32DC7C
+  CPX.b $07                             ; $32DC7D
+  BNE CODE_32DC8A                       ; $32DC7F
+  LDA.w $0301,y                         ; $32DC81
+  SEC                                   ; $32DC84
+  SBC.b $05                             ; $32DC85
+  STA.w $0301,y                         ; $32DC87
+CODE_32DC8A:
+  PLX                                   ; $32DC8A
+  LDA.w DATA_32DC1F,x                   ; $32DC8B
+  STA.w $0302,y                         ; $32DC8E
+  LDA.w DATA_32DC27,x                   ; $32DC91
+  STA.w $0303,y                         ; $32DC94
+  PHY                                   ; $32DC97
+  TYA                                   ; $32DC98
+  LSR                                   ; $32DC99
+  LSR                                   ; $32DC9A
+  TAY                                   ; $32DC9B
+  LDA.w DATA_32DC2F,x                   ; $32DC9C
+  STA.w $0460,y                         ; $32DC9F
+  PLY                                   ; $32DCA2
+  INY                                   ; $32DCA3
+  INY                                   ; $32DCA4
+  INY                                   ; $32DCA5
+  INY                                   ; $32DCA6
+  LDX.b $06                             ; $32DCA7
+  DEX                                   ; $32DCA9
+  BPL CODE_32DC5D                       ; $32DCAA
+  JMP CODE_32DB44                       ; $32DCAC
+
+CODE_32DCAF:
+  PHB                                   ; $32DCAF
+  PHK                                   ; $32DCB0
+  PLB                                   ; $32DCB1
+  JSR CODE_32DCB7                       ; $32DCB2
+  PLB                                   ; $32DCB5
+  RTL                                   ; $32DCB6
+
+CODE_32DCB7:
+  JSR CODE_32DE3E                       ; $32DCB7
+  LDA.b $9D                             ; $32DCBA
+  BNE CODE_32DCE9                       ; $32DCBC
+  LDA.w $14C8,x                         ; $32DCBE
+  CMP.b #$08                            ; $32DCC1
+  BNE CODE_32DCE9                       ; $32DCC3
+  JSR CODE_32D025                       ; $32DCC5
+  JSL CODE_31803A                       ; $32DCC8
+  JSL CODE_31802A                       ; $32DCCC
+  LDA.w $1588,x                         ; $32DCD0
+  AND.b #$04                            ; $32DCD3
+  BEQ CODE_32DCDB                       ; $32DCD5
+  STZ.b $AA,x                           ; $32DCD7
+  STZ.b $B6,x                           ; $32DCD9
+CODE_32DCDB:
+  LDA.b $C2,x                           ; $32DCDB
+  JSL SMW_JumpEngine                    ; $32DCDD
+DATA_32DCE1:
+  dw CODE_32DCEA                        ; $32DCE1
+  dw CODE_32DCFF                        ; $32DCE3
+  dw CODE_32DD0E                        ; $32DCE5
+  dw CODE_32DD4B                        ; $32DCE7
+CODE_32DCE9:
+  RTS                                   ; $32DCE9
+CODE_32DCEA:
+  LDA.b #$01                            ; $32DCEA
+  STA.w $1602,x                         ; $32DCEC
+  LDA.w $1540,x                         ; $32DCEF
+  BNE CODE_32DCFE                       ; $32DCF2
+  STZ.w $1602,x                         ; $32DCF4
+  LDA.b #$03                            ; $32DCF7
+
+CODE_32DCF9:
+  STA.w $1540,x                         ; $32DCF9
+  INC.b $C2,x                           ; $32DCFC
+CODE_32DCFE:
+  RTS                                   ; $32DCFE
+CODE_32DCFF:
+  LDA.w $1540,x                         ; $32DCFF
+  BNE CODE_32DD0B                       ; $32DD02
+  INC.w $1602,x                         ; $32DD04
+  LDA.b #$03                            ; $32DD07
+  BRA CODE_32DCF9                       ; $32DD09
+CODE_32DD0B:
+  RTS                                   ; $32DD0B
+  incbin "!baserom":$195D0C..$195D0E    ; $32DD0C-$32DD0D (2 bytes)
+CODE_32DD0E:
+  LDA.w $1558,x                         ; $32DD0E
+  BNE CODE_32DD45                       ; $32DD11
+  LDY.w $157C,x                         ; $32DD13
+  LDA.w $DD0C,y                         ; $32DD16
+  STA.b $B6,x                           ; $32DD19
+  LDA.w $1540,x                         ; $32DD1B
+  BNE CODE_32DD44                       ; $32DD1E
+  INC.w $1570,x                         ; $32DD20
+  LDA.w $1570,x                         ; $32DD23
+  AND.b #$01                            ; $32DD26
+  BNE CODE_32DD2F                       ; $32DD28
+  LDA.b #$20                            ; $32DD2A
+  STA.w $1558,x                         ; $32DD2C
+CODE_32DD2F:
+  LDA.w $1570,x                         ; $32DD2F
+  CMP.b #$03                            ; $32DD32
+  BNE CODE_32DD3D                       ; $32DD34
+  STZ.w $1570,x                         ; $32DD36
+  LDA.b #$70                            ; $32DD39
+  BRA CODE_32DCF9                       ; $32DD3B
+CODE_32DD3D:
+  LDA.b #$03                            ; $32DD3D
+
+CODE_32DD3F:
+  JSR CODE_32DCF9                       ; $32DD3F
+  STZ.b $C2,x                           ; $32DD42
+CODE_32DD44:
+  RTS                                   ; $32DD44
+CODE_32DD45:
+  LDA.b #$01                            ; $32DD45
+  STA.w $1602,x                         ; $32DD47
+  RTS                                   ; $32DD4A
+CODE_32DD4B:
+  LDA.b #$03                            ; $32DD4B
+  LDY.w $1540,x                         ; $32DD4D
+  BEQ CODE_32DD81                       ; $32DD50
+  CPY.b #$2E                            ; $32DD52
+  BNE CODE_32DD6F                       ; $32DD54
+  PHA                                   ; $32DD56
+  LDA.w $15A0,x                         ; $32DD57
+  ORA.w $186C,x                         ; $32DD5A
+  BNE CODE_32DD6E                       ; $32DD5D
+  LDA.b #$30                            ; $32DD5F
+  STA.w $1887                           ; $32DD61
+  LDA.b #$09                            ; $32DD64
+  STA.w $1DFC                           ; $32DD66
+  PHY                                   ; $32DD69
+  JSR CODE_32DD8F                       ; $32DD6A
+  PLY                                   ; $32DD6D
+CODE_32DD6E:
+  PLA                                   ; $32DD6E
+CODE_32DD6F:
+  CPY.b #$30                            ; $32DD6F
+  BCC CODE_32DD7D                       ; $32DD71
+  CPY.b #$50                            ; $32DD73
+  BCS CODE_32DD7D                       ; $32DD75
+  INC                                   ; $32DD77
+  CPY.b #$44                            ; $32DD78
+  BCS CODE_32DD7D                       ; $32DD7A
+  INC                                   ; $32DD7C
+CODE_32DD7D:
+  STA.w $1602,x                         ; $32DD7D
+  RTS                                   ; $32DD80
+CODE_32DD81:
+  LDA.w $157C,x                         ; $32DD81
+  EOR.b #$01                            ; $32DD84
+  STA.w $157C,x                         ; $32DD86
+  LDA.b #$40                            ; $32DD89
+  JSR CODE_32DD3F                       ; $32DD8B
+  RTS                                   ; $32DD8E
+
+CODE_32DD8F:
+  JSL CODE_32A9E4                       ; $32DD8F
+  BMI CODE_32DDC5                       ; $32DD93
+  LDA.b #$2B                            ; $32DD95
+  STA.w $009E,y                         ; $32DD97
+  LDA.b #$08                            ; $32DD9A
+  STA.w $14C8,y                         ; $32DD9C
+  LDA.b $E4,x                           ; $32DD9F
+  ADC.b #$04                            ; $32DDA1
+  STA.w $00E4,y                         ; $32DDA3
+  LDA.w $14E0,x                         ; $32DDA6
+  ADC.b #$00                            ; $32DDA9
+  STA.w $14E0,y                         ; $32DDAB
+  LDA.b $D8,x                           ; $32DDAE
+  STA.w $00D8,y                         ; $32DDB0
+  LDA.w $14D4,x                         ; $32DDB3
+  STA.w $14D4,y                         ; $32DDB6
+  PHX                                   ; $32DDB9
+  TYX                                   ; $32DDBA
+  JSL CODE_37F7D2                       ; $32DDBB
+  LDA.b #$10                            ; $32DDBF
+  STA.w $1FE2,x                         ; $32DDC1
+  PLX                                   ; $32DDC4
+CODE_32DDC5:
+  RTS                                   ; $32DDC5
+DATA_32DDC6:
+; data, 48 bytes (extent guessed); from read at $32DE68
+  incbin "!baserom":$195DC6..$195DF6    ; $32DDC6-$32DDF5 (48 bytes)
+DATA_32DDF6:
+; data, 24 bytes (extent guessed); from read at $32DE72
+  incbin "!baserom":$195DF6..$195E0E    ; $32DDF6-$32DE0D (24 bytes)
+DATA_32DE0E:
+; data, 24 bytes (extent guessed); from read at $32DE78
+  incbin "!baserom":$195E0E..$195E26    ; $32DE0E-$32DE25 (24 bytes)
+DATA_32DE26:
+; data, 24 bytes (extent guessed); from read at $32DE90
+  incbin "!baserom":$195E26..$195E3E    ; $32DE26-$32DE3D (24 bytes)
+
+CODE_32DE3E:
+  JSR CODE_32D378                       ; $32DE3E
+  LDA.w $157C,x                         ; $32DE41
+  LSR                                   ; $32DE44
+  ROR                                   ; $32DE45
+  ROR                                   ; $32DE46
+  AND.b #$40                            ; $32DE47
+  EOR.b #$40                            ; $32DE49
+  STA.b $02                             ; $32DE4B
+  LDY.w $15EA,x                         ; $32DE4D
+  LDA.w $1602,x                         ; $32DE50
+  ASL                                   ; $32DE53
+  ASL                                   ; $32DE54
+  PHX                                   ; $32DE55
+  TAX                                   ; $32DE56
+  LDA.b #$03                            ; $32DE57
+  STA.b $05                             ; $32DE59
+CODE_32DE5B:
+  PHX                                   ; $32DE5B
+  LDA.b $02                             ; $32DE5C
+  BEQ CODE_32DE65                       ; $32DE5E
+  TXA                                   ; $32DE60
+  CLC                                   ; $32DE61
+  ADC.b #$18                            ; $32DE62
+  TAX                                   ; $32DE64
+CODE_32DE65:
+  LDA.b $00                             ; $32DE65
+  CLC                                   ; $32DE67
+  ADC.w DATA_32DDC6,x                   ; $32DE68
+  STA.w $0300,y                         ; $32DE6B
+  PLX                                   ; $32DE6E
+  LDA.b $01                             ; $32DE6F
+  CLC                                   ; $32DE71
+  ADC.w DATA_32DDF6,x                   ; $32DE72
+  STA.w $0301,y                         ; $32DE75
+  LDA.w DATA_32DE0E,x                   ; $32DE78
+  STA.w $0302,y                         ; $32DE7B
+  CMP.b #$66                            ; $32DE7E
+  SEC                                   ; $32DE80
+  BNE CODE_32DE84                       ; $32DE81
+  CLC                                   ; $32DE83
+CODE_32DE84:
+  LDA.b #$34                            ; $32DE84
+  ADC.b $02                             ; $32DE86
+  STA.w $0303,y                         ; $32DE88
+  PHY                                   ; $32DE8B
+  TYA                                   ; $32DE8C
+  LSR                                   ; $32DE8D
+  LSR                                   ; $32DE8E
+  TAY                                   ; $32DE8F
+  LDA.w DATA_32DE26,x                   ; $32DE90
+  STA.w $0460,y                         ; $32DE93
+  PLY                                   ; $32DE96
+  INY                                   ; $32DE97
+  INY                                   ; $32DE98
+  INY                                   ; $32DE99
+  INY                                   ; $32DE9A
+  INX                                   ; $32DE9B
+  DEC.b $05                             ; $32DE9C
+  BPL CODE_32DE5B                       ; $32DE9E
+  PLX                                   ; $32DEA0
+  LDY.b #$FF                            ; $32DEA1
+  LDA.b #$03                            ; $32DEA3
+  JMP CODE_32B7A7                       ; $32DEA5
 
 CODE_32DEA8:
   PHB                                   ; $32DEA8
@@ -8170,7 +12137,649 @@ CODE_32DF4C:
   STA.w $1892,y                         ; $32DF87
 CODE_32DF8A:
   RTS                                   ; $32DF8A
-  incbin "!baserom":$195F8B..$196463    ; $32DF8B-$32E462 (1240 bytes)
+
+CODE_32DF8B:
+  PHB                                   ; $32DF8B
+  PHK                                   ; $32DF8C
+  PLB                                   ; $32DF8D
+  JSR CODE_32DF93                       ; $32DF8E
+  PLB                                   ; $32DF91
+  RTL                                   ; $32DF92
+
+CODE_32DF93:
+  JSR CODE_32E00B                       ; $32DF93
+  LDA.b $9D                             ; $32DF96
+  BNE CODE_32DFC8                       ; $32DF98
+  STZ.w $151C,x                         ; $32DF9A
+  JSL CODE_31803A                       ; $32DF9D
+  JSR CODE_32D025                       ; $32DFA1
+  JSR CODE_32D294                       ; $32DFA4
+  LDA.b $AA,x                           ; $32DFA7
+  CMP.b #$40                            ; $32DFA9
+  BPL CODE_32DFAF                       ; $32DFAB
+  INC.b $AA,x                           ; $32DFAD
+CODE_32DFAF:
+  JSL CODE_319138                       ; $32DFAF
+  LDA.w $1588,x                         ; $32DFB3
+  AND.b #$04                            ; $32DFB6
+  BEQ CODE_32DFBC                       ; $32DFB8
+  STZ.b $AA,x                           ; $32DFBA
+CODE_32DFBC:
+  LDA.b $C2,x                           ; $32DFBC
+  JSL SMW_JumpEngine                    ; $32DFBE
+DATA_32DFC2:
+  dw CODE_32DFC9                        ; $32DFC2
+  dw CODE_32DFDF                        ; $32DFC4
+  dw CODE_32DFEF                        ; $32DFC6
+CODE_32DFC8:
+  RTS                                   ; $32DFC8
+CODE_32DFC9:
+  LDA.w $1540,x                         ; $32DFC9
+  BNE CODE_32DFD6                       ; $32DFCC
+  LDA.b #$40                            ; $32DFCE
+
+CODE_32DFD0:
+  STA.w $1540,x                         ; $32DFD0
+  INC.b $C2,x                           ; $32DFD3
+  RTS                                   ; $32DFD5
+CODE_32DFD6:
+  LSR                                   ; $32DFD6
+  LSR                                   ; $32DFD7
+  LSR                                   ; $32DFD8
+  AND.b #$01                            ; $32DFD9
+  STA.w $1602,x                         ; $32DFDB
+  RTS                                   ; $32DFDE
+CODE_32DFDF:
+  LDA.w $1540,x                         ; $32DFDF
+  BNE CODE_32DFE8                       ; $32DFE2
+  LDA.b #$40                            ; $32DFE4
+  BRA CODE_32DFD0                       ; $32DFE6
+CODE_32DFE8:
+  LSR                                   ; $32DFE8
+  AND.b #$01                            ; $32DFE9
+  STA.w $151C,x                         ; $32DFEB
+  RTS                                   ; $32DFEE
+CODE_32DFEF:
+  LDA.w $1540,x                         ; $32DFEF
+  BNE CODE_32DFFB                       ; $32DFF2
+  LDA.b #$80                            ; $32DFF4
+  JSR CODE_32DFD0                       ; $32DFF6
+  STZ.b $C2,x                           ; $32DFF9
+CODE_32DFFB:
+  CMP.b #$38                            ; $32DFFB
+  BNE CODE_32E002                       ; $32DFFD
+  JSR CODE_32E079                       ; $32DFFF
+CODE_32E002:
+  LDA.b #$02                            ; $32E002
+  STA.w $1602,x                         ; $32E004
+  RTS                                   ; $32E007
+DATA_32E008:
+; data, 3 bytes (extent guessed); from read at $32E045
+  incbin "!baserom":$196008..$19600B    ; $32E008-$32E00A (3 bytes)
+
+CODE_32E00B:
+  JSR CODE_32E57E                       ; $32E00B
+  LDY.w $15EA,x                         ; $32E00E
+  LDA.b #$CE                            ; $32E011
+  STA.w $0302,y                         ; $32E013
+  STA.w $0306,y                         ; $32E016
+  LDA.w $0303,y                         ; $32E019
+  AND.b #$30                            ; $32E01C
+  ORA.b #$0B                            ; $32E01E
+  STA.w $0303,y                         ; $32E020
+  ORA.b #$40                            ; $32E023
+  STA.w $0307,y                         ; $32E025
+  LDA.w $0300,y                         ; $32E028
+  CLC                                   ; $32E02B
+  ADC.b #$08                            ; $32E02C
+  STA.w $0308,y                         ; $32E02E
+  CLC                                   ; $32E031
+  ADC.b #$08                            ; $32E032
+  STA.w $030C,y                         ; $32E034
+  LDA.w $0301,y                         ; $32E037
+  STA.w $0309,y                         ; $32E03A
+  STA.w $030D,y                         ; $32E03D
+  PHX                                   ; $32E040
+  LDA.w $1602,x                         ; $32E041
+  TAX                                   ; $32E044
+  LDA.w DATA_32E008,x                   ; $32E045
+  STA.w $030A,y                         ; $32E048
+  INC                                   ; $32E04B
+  STA.w $030E,y                         ; $32E04C
+  PLX                                   ; $32E04F
+  LDA.w $151C,x                         ; $32E050
+  CMP.b #$01                            ; $32E053
+  LDA.b #$39                            ; $32E055
+  BCC CODE_32E05B                       ; $32E057
+  LDA.b #$35                            ; $32E059
+CODE_32E05B:
+  STA.w $030B,y                         ; $32E05B
+  STA.w $030F,y                         ; $32E05E
+  LDA.w $15EA,x                         ; $32E061
+  CLC                                   ; $32E064
+  ADC.b #$08                            ; $32E065
+  STA.w $15EA,x                         ; $32E067
+  LDY.b #$00                            ; $32E06A
+  LDA.b #$01                            ; $32E06C
+  JMP CODE_32B7A7                       ; $32E06E
+  incbin "!baserom":$196071..$196079    ; $32E071-$32E078 (8 bytes)
+
+CODE_32E079:
+  LDA.w $15A0,x                         ; $32E079
+  ORA.w $186C,x                         ; $32E07C
+  BNE CODE_32E0C4                       ; $32E07F
+  LDA.b #$03                            ; $32E081
+  STA.b $00                             ; $32E083
+CODE_32E085:
+  LDY.b #$07                            ; $32E085
+CODE_32E087:
+  LDA.w $170B,y                         ; $32E087
+  BEQ CODE_32E090                       ; $32E08A
+  DEY                                   ; $32E08C
+  BPL CODE_32E087                       ; $32E08D
+  RTS                                   ; $32E08F
+CODE_32E090:
+  LDA.b #$0C                            ; $32E090
+  STA.w $170B,y                         ; $32E092
+  LDA.b $E4,x                           ; $32E095
+  CLC                                   ; $32E097
+  ADC.b #$04                            ; $32E098
+  STA.w $171F,y                         ; $32E09A
+  LDA.w $14E0,x                         ; $32E09D
+  ADC.b #$00                            ; $32E0A0
+  STA.w $1733,y                         ; $32E0A2
+  LDA.b $D8,x                           ; $32E0A5
+  STA.w $1715,y                         ; $32E0A7
+  LDA.w $14D4,x                         ; $32E0AA
+  STA.w $1729,y                         ; $32E0AD
+  PHX                                   ; $32E0B0
+  LDX.b $00                             ; $32E0B1
+  LDA.w $E071,x                         ; $32E0B3
+  STA.w $1747,y                         ; $32E0B6
+  LDA.w $E075,x                         ; $32E0B9
+  STA.w $173D,y                         ; $32E0BC
+  PLX                                   ; $32E0BF
+  DEC.b $00                             ; $32E0C0
+  BPL CODE_32E085                       ; $32E0C2
+CODE_32E0C4:
+  RTS                                   ; $32E0C4
+
+CODE_32E0C5:
+  PHB                                   ; $32E0C5
+  PHK                                   ; $32E0C6
+  PLB                                   ; $32E0C7
+  JSR CODE_32E0CD                       ; $32E0C8
+  PLB                                   ; $32E0CB
+  RTL                                   ; $32E0CC
+
+CODE_32E0CD:
+  JSL CODE_37F78B                       ; $32E0CD
+  LDA.b $64                             ; $32E0D1
+  PHA                                   ; $32E0D3
+  LDA.b #$10                            ; $32E0D4
+  STA.b $64                             ; $32E0D6
+  LDA.w $1570,x                         ; $32E0D8
+  AND.b #$08                            ; $32E0DB
+  LSR                                   ; $32E0DD
+  LSR                                   ; $32E0DE
+  EOR.b #$02                            ; $32E0DF
+  STA.w $1602,x                         ; $32E0E1
+  JSL CODE_3190B2                       ; $32E0E4
+  LDA.w $15EA,x                         ; $32E0E8
+  CLC                                   ; $32E0EB
+  ADC.b #$04                            ; $32E0EC
+  STA.w $15EA,x                         ; $32E0EE
+  LDA.w $151C,x                         ; $32E0F1
+  AND.b #$04                            ; $32E0F4
+  LSR                                   ; $32E0F6
+  LSR                                   ; $32E0F7
+  INC                                   ; $32E0F8
+  STA.w $1602,x                         ; $32E0F9
+  LDA.b $D8,x                           ; $32E0FC
+  PHA                                   ; $32E0FE
+  CLC                                   ; $32E0FF
+  ADC.b #$08                            ; $32E100
+  STA.b $D8,x                           ; $32E102
+  LDA.w $14D4,x                         ; $32E104
+  PHA                                   ; $32E107
+  ADC.b #$00                            ; $32E108
+  STA.w $14D4,x                         ; $32E10A
+  LDA.b #$0A                            ; $32E10D
+  STA.w $15F6,x                         ; $32E10F
+  LDA.b #$01                            ; $32E112
+  JSL CODE_318042                       ; $32E114
+  PLA                                   ; $32E118
+  STA.w $14D4,x                         ; $32E119
+  PLA                                   ; $32E11C
+  STA.b $D8,x                           ; $32E11D
+  PLA                                   ; $32E11F
+  STA.b $64                             ; $32E120
+  LDA.b $9D                             ; $32E122
+  BNE CODE_32E158                       ; $32E124
+  JSR CODE_32D025                       ; $32E126
+  JSL CODE_31803A                       ; $32E129
+  JSR CODE_32D294                       ; $32E12D
+  LDA.b $C2,x                           ; $32E130
+  JSL SMW_JumpEngine                    ; $32E132
+DATA_32E136:
+  dw CODE_32E13C                        ; $32E136
+  dw CODE_32E159                        ; $32E138
+  dw CODE_32E177                        ; $32E13A
+CODE_32E13C:
+  STZ.b $AA,x                           ; $32E13C
+  LDA.w $1540,x                         ; $32E13E
+  BNE CODE_32E158                       ; $32E141
+  JSR CODE_32D4FA                       ; $32E143
+  LDA.b $0F                             ; $32E146
+  CLC                                   ; $32E148
+  ADC.b #$1B                            ; $32E149
+  CMP.b #$37                            ; $32E14B
+  BCC CODE_32E158                       ; $32E14D
+  LDA.b #$C0                            ; $32E14F
+  STA.b $AA,x                           ; $32E151
+  INC.b $C2,x                           ; $32E153
+  STZ.w $1602,x                         ; $32E155
+CODE_32E158:
+  RTS                                   ; $32E158
+CODE_32E159:
+  LDA.b $AA,x                           ; $32E159
+  BMI CODE_32E161                       ; $32E15B
+  CMP.b #$40                            ; $32E15D
+  BCS CODE_32E166                       ; $32E15F
+CODE_32E161:
+  CLC                                   ; $32E161
+  ADC.b #$02                            ; $32E162
+  STA.b $AA,x                           ; $32E164
+CODE_32E166:
+  INC.w $1570,x                         ; $32E166
+  LDA.b $AA,x                           ; $32E169
+  CMP.b #$F0                            ; $32E16B
+  BMI CODE_32E176                       ; $32E16D
+  LDA.b #$50                            ; $32E16F
+  STA.w $1540,x                         ; $32E171
+  INC.b $C2,x                           ; $32E174
+CODE_32E176:
+  RTS                                   ; $32E176
+CODE_32E177:
+  INC.w $151C,x                         ; $32E177
+  LDA.w $1540,x                         ; $32E17A
+  BNE CODE_32E1A4                       ; $32E17D
+CODE_32E17F:
+  INC.w $1570,x                         ; $32E17F
+  LDA.b $14                             ; $32E182
+  AND.b #$03                            ; $32E184
+  BNE CODE_32E191                       ; $32E186
+  LDA.b $AA,x                           ; $32E188
+  CMP.b #$08                            ; $32E18A
+  BPL CODE_32E191                       ; $32E18C
+  INC                                   ; $32E18E
+  STA.b $AA,x                           ; $32E18F
+CODE_32E191:
+  JSL CODE_319138                       ; $32E191
+  LDA.w $1588,x                         ; $32E195
+  AND.b #$04                            ; $32E198
+  BEQ CODE_32E176                       ; $32E19A
+  STZ.b $C2,x                           ; $32E19C
+  LDA.b #$40                            ; $32E19E
+  STA.w $1540,x                         ; $32E1A0
+  RTS                                   ; $32E1A3
+CODE_32E1A4:
+  LDY.b $9E,x                           ; $32E1A4
+  CPY.b #$50                            ; $32E1A6
+  BNE CODE_32E1F7                       ; $32E1A8
+  STZ.w $1570,x                         ; $32E1AA
+  CMP.b #$40                            ; $32E1AD
+  BNE CODE_32E1F7                       ; $32E1AF
+  LDA.w $15A0,x                         ; $32E1B1
+  ORA.w $186C,x                         ; $32E1B4
+  BNE CODE_32E1F7                       ; $32E1B7
+  LDA.b #$10                            ; $32E1B9
+  JSR CODE_32E1C0                       ; $32E1BB
+  LDA.b #$F0                            ; $32E1BE
+
+CODE_32E1C0:
+  STA.b $00                             ; $32E1C0
+  LDY.b #$07                            ; $32E1C2
+CODE_32E1C4:
+  LDA.w $170B,y                         ; $32E1C4
+  BEQ CODE_32E1CD                       ; $32E1C7
+  DEY                                   ; $32E1C9
+  BPL CODE_32E1C4                       ; $32E1CA
+  RTS                                   ; $32E1CC
+CODE_32E1CD:
+  LDA.b #$0B                            ; $32E1CD
+  STA.w $170B,y                         ; $32E1CF
+  LDA.b $E4,x                           ; $32E1D2
+  CLC                                   ; $32E1D4
+  ADC.b #$04                            ; $32E1D5
+  STA.w $171F,y                         ; $32E1D7
+  LDA.w $14E0,x                         ; $32E1DA
+  ADC.b #$00                            ; $32E1DD
+  STA.w $1733,y                         ; $32E1DF
+  LDA.b $D8,x                           ; $32E1E2
+  STA.w $1715,y                         ; $32E1E4
+  LDA.w $14D4,x                         ; $32E1E7
+  STA.w $1729,y                         ; $32E1EA
+  LDA.b #$D0                            ; $32E1ED
+  STA.w $173D,y                         ; $32E1EF
+  LDA.b $00                             ; $32E1F2
+  STA.w $1747,y                         ; $32E1F4
+CODE_32E1F7:
+  BRA CODE_32E17F                       ; $32E1F7
+DATA_32E1F9:
+; data, 4 bytes (extent guessed); from read at $32E28A
+  incbin "!baserom":$1961F9..$1961FD    ; $32E1F9-$32E1FC (4 bytes)
+DATA_32E1FD:
+; data, 4 bytes (extent guessed); from read at $32E28F
+  incbin "!baserom":$1961FD..$196201    ; $32E1FD-$32E200 (4 bytes)
+DATA_32E201:
+; data, 16 bytes (extent guessed); from read at $32E2A1
+  incbin "!baserom":$196201..$196211    ; $32E201-$32E210 (16 bytes)
+DATA_32E211:
+; data, 4 bytes (extent guessed); from read at $32E2A5
+  incbin "!baserom":$196211..$196215    ; $32E211-$32E214 (4 bytes)
+
+CODE_32E215:
+  PHB                                   ; $32E215
+  PHK                                   ; $32E216
+  PLB                                   ; $32E217
+  JSR CODE_32E21D                       ; $32E218
+  PLB                                   ; $32E21B
+  RTL                                   ; $32E21C
+
+CODE_32E21D:
+  LDA.b $64                             ; $32E21D
+  PHA                                   ; $32E21F
+  LDA.w $1540,x                         ; $32E220
+  CMP.b #$30                            ; $32E223
+  BCC CODE_32E22B                       ; $32E225
+  LDA.b #$10                            ; $32E227
+  STA.b $64                             ; $32E229
+CODE_32E22B:
+  LDA.b $1C                             ; $32E22B
+  PHA                                   ; $32E22D
+  CLC                                   ; $32E22E
+  ADC.b #$01                            ; $32E22F
+  STA.b $1C                             ; $32E231
+  LDA.b $1D                             ; $32E233
+  PHA                                   ; $32E235
+  ADC.b #$00                            ; $32E236
+  STA.b $1D                             ; $32E238
+  LDA.w $14AD                           ; $32E23A
+  BNE CODE_32E245                       ; $32E23D
+  JSL CODE_31C641                       ; $32E23F
+  BRA CODE_32E259                       ; $32E243
+CODE_32E245:
+  JSL CODE_3190B2                       ; $32E245
+  LDY.w $15EA,x                         ; $32E249
+  LDA.b #$2E                            ; $32E24C
+  STA.w $0302,y                         ; $32E24E
+  LDA.w $0303,y                         ; $32E251
+  AND.b #$3F                            ; $32E254
+  STA.w $0303,y                         ; $32E256
+CODE_32E259:
+  PLA                                   ; $32E259
+  STA.b $1D                             ; $32E25A
+  PLA                                   ; $32E25C
+  STA.b $1C                             ; $32E25D
+  PLA                                   ; $32E25F
+  STA.b $64                             ; $32E260
+  LDA.b $9D                             ; $32E262
+  BNE CODE_32E2DE                       ; $32E264
+  LDA.b $13                             ; $32E266
+  AND.b #$03                            ; $32E268
+  BNE CODE_32E288                       ; $32E26A
+  DEC.w $190C                           ; $32E26C
+  BNE CODE_32E288                       ; $32E26F
+
+CODE_32E271:
+  STZ.w $190C                           ; $32E271
+  STZ.w $14C8,x                         ; $32E274
+  LDA.w $14AD                           ; $32E277
+  ORA.w $14AE                           ; $32E27A
+  BNE CODE_32E287                       ; $32E27D
+  LDA.w $0DDA                           ; $32E27F
+  BMI CODE_32E287                       ; $32E282
+  STA.w $1DFB                           ; $32E284
+CODE_32E287:
+  RTS                                   ; $32E287
+CODE_32E288:
+  LDY.b $C2,x                           ; $32E288
+  LDA.w DATA_32E1F9,y                   ; $32E28A
+  STA.b $B6,x                           ; $32E28D
+  LDA.w DATA_32E1FD,y                   ; $32E28F
+  STA.b $AA,x                           ; $32E292
+  JSR CODE_32D294                       ; $32E294
+  JSR CODE_32D288                       ; $32E297
+  LDA.b $15                             ; $32E29A
+  AND.b #$0F                            ; $32E29C
+  BEQ CODE_32E2B0                       ; $32E29E
+  TAY                                   ; $32E2A0
+  LDA.w DATA_32E201,y                   ; $32E2A1
+  TAY                                   ; $32E2A4
+  LDA.w DATA_32E211,y                   ; $32E2A5
+  CMP.b $C2,x                           ; $32E2A8
+  BEQ CODE_32E2B0                       ; $32E2AA
+  TYA                                   ; $32E2AC
+  STA.w $151C,x                         ; $32E2AD
+CODE_32E2B0:
+  LDA.b $D8,x                           ; $32E2B0
+  AND.b #$0F                            ; $32E2B2
+  STA.b $00                             ; $32E2B4
+  LDA.b $E4,x                           ; $32E2B6
+  AND.b #$0F                            ; $32E2B8
+  ORA.b $00                             ; $32E2BA
+  BNE CODE_32E2DE                       ; $32E2BC
+  LDA.w $151C,x                         ; $32E2BE
+  STA.b $C2,x                           ; $32E2C1
+  LDA.b $E4,x                           ; $32E2C3
+  STA.b $9A                             ; $32E2C5
+  LDA.w $14E0,x                         ; $32E2C7
+  STA.b $9B                             ; $32E2CA
+  LDA.b $D8,x                           ; $32E2CC
+  STA.b $98                             ; $32E2CE
+  LDA.w $14D4,x                         ; $32E2D0
+  STA.b $99                             ; $32E2D3
+  LDA.b #$06                            ; $32E2D5
+  STA.b $9C                             ; $32E2D7
+  JSL CODE_30BEB0                       ; $32E2D9
+  RTS                                   ; $32E2DD
+CODE_32E2DE:
+  JSL CODE_319138                       ; $32E2DE
+  LDA.b $B6,x                           ; $32E2E2
+  BNE CODE_32E2F3                       ; $32E2E4
+  LDA.w $18D7                           ; $32E2E6
+  BNE CODE_32E2FF                       ; $32E2E9
+  LDA.w $185F                           ; $32E2EB
+  CMP.b #$25                            ; $32E2EE
+  BNE CODE_32E2FF                       ; $32E2F0
+  RTS                                   ; $32E2F2
+CODE_32E2F3:
+  LDA.w $1862                           ; $32E2F3
+  BNE CODE_32E2FF                       ; $32E2F6
+  LDA.w $1860                           ; $32E2F8
+  CMP.b #$25                            ; $32E2FB
+  BEQ CODE_32E302                       ; $32E2FD
+CODE_32E2FF:
+  JSR CODE_32E271                       ; $32E2FF
+CODE_32E302:
+  RTS                                   ; $32E302
+
+CODE_32E303:
+  PHB                                   ; $32E303
+  PHK                                   ; $32E304
+  PLB                                   ; $32E305
+  JSR CODE_32E311                       ; $32E306
+  PLB                                   ; $32E309
+  RTL                                   ; $32E30A
+DATA_32E30B:
+; data, 2 bytes (extent guessed); from read at $32E322
+  incbin "!baserom":$19630B..$19630D    ; $32E30B-$32E30C (2 bytes)
+DATA_32E30D:
+; data, 2 bytes (extent guessed); from read at $32E338
+  incbin "!baserom":$19630D..$19630F    ; $32E30D-$32E30E (2 bytes)
+DATA_32E30F:
+; data, 2 bytes (extent guessed); from read at $32E33D
+  incbin "!baserom":$19630F..$196311    ; $32E30F-$32E310 (2 bytes)
+
+CODE_32E311:
+  JSR CODE_32E3AA                       ; $32E311
+  LDA.b $9D                             ; $32E314
+  BNE CODE_32E351                       ; $32E316
+  LDA.w $14C8,x                         ; $32E318
+  CMP.b #$08                            ; $32E31B
+  BNE CODE_32E351                       ; $32E31D
+  LDY.w $157C,x                         ; $32E31F
+  LDA.w DATA_32E30B,y                   ; $32E322
+  STA.b $B6,x                           ; $32E325
+  JSR CODE_32D288                       ; $32E327
+  LDA.b $13                             ; $32E32A
+  AND.b #$03                            ; $32E32C
+  BNE CODE_32E344                       ; $32E32E
+  LDA.b $C2,x                           ; $32E330
+  AND.b #$01                            ; $32E332
+  TAY                                   ; $32E334
+  LDA.b $AA,x                           ; $32E335
+  CLC                                   ; $32E337
+  ADC.w DATA_32E30D,y                   ; $32E338
+  STA.b $AA,x                           ; $32E33B
+  CMP.w DATA_32E30F,y                   ; $32E33D
+  BNE CODE_32E344                       ; $32E340
+  INC.b $C2,x                           ; $32E342
+CODE_32E344:
+  JSR CODE_32D294                       ; $32E344
+  INC.w $1570,x                         ; $32E347
+  JSR CODE_32D025                       ; $32E34A
+  JSL CODE_31A7DC                       ; $32E34D
+CODE_32E351:
+  RTS                                   ; $32E351
+DATA_32E352:
+; data, 16 bytes (extent guessed); from read at $32E3C9
+  incbin "!baserom":$196352..$196362    ; $32E352-$32E361 (16 bytes)
+DATA_32E362:
+; data, 16 bytes (extent guessed); from read at $32E3E4
+  incbin "!baserom":$196362..$196372    ; $32E362-$32E371 (16 bytes)
+DATA_32E372:
+; data, 16 bytes (extent guessed); from read at $32E3FC
+  incbin "!baserom":$196372..$196382    ; $32E372-$32E381 (16 bytes)
+DATA_32E382:
+; data, 16 bytes (extent guessed); from read at $32E402
+  incbin "!baserom":$196382..$196392    ; $32E382-$32E391 (16 bytes)
+DATA_32E392:
+; data, 16 bytes (extent guessed); from read at $32E3CD
+  incbin "!baserom":$196392..$1963A2    ; $32E392-$32E3A1 (16 bytes)
+DATA_32E3A2:
+; data, 4 bytes (extent guessed); from read at $32E3B6
+  incbin "!baserom":$1963A2..$1963A6    ; $32E3A2-$32E3A5 (4 bytes)
+DATA_32E3A6:
+; data, 4 bytes (extent guessed); from read at $32E3BB
+  incbin "!baserom":$1963A6..$1963AA    ; $32E3A6-$32E3A9 (4 bytes)
+
+CODE_32E3AA:
+  JSR CODE_32D378                       ; $32E3AA
+  LDA.w $1570,x                         ; $32E3AD
+  LSR                                   ; $32E3B0
+  LSR                                   ; $32E3B1
+  LSR                                   ; $32E3B2
+  AND.b #$03                            ; $32E3B3
+  TAY                                   ; $32E3B5
+  LDA.w DATA_32E3A2,y                   ; $32E3B6
+  STA.b $02                             ; $32E3B9
+  LDA.w DATA_32E3A6,y                   ; $32E3BB
+  STA.b $03                             ; $32E3BE
+  LDY.w $15EA,x                         ; $32E3C0
+  PHX                                   ; $32E3C3
+  LDX.b #$0F                            ; $32E3C4
+CODE_32E3C6:
+  LDA.b $00                             ; $32E3C6
+  CLC                                   ; $32E3C8
+  ADC.w DATA_32E352,x                   ; $32E3C9
+  PHA                                   ; $32E3CC
+  LDA.w DATA_32E392,x                   ; $32E3CD
+  AND.b #$02                            ; $32E3D0
+  BNE CODE_32E3DA                       ; $32E3D2
+  PLA                                   ; $32E3D4
+  CLC                                   ; $32E3D5
+  ADC.b $02                             ; $32E3D6
+  BRA CODE_32E3DE                       ; $32E3D8
+CODE_32E3DA:
+  PLA                                   ; $32E3DA
+  SEC                                   ; $32E3DB
+  SBC.b $02                             ; $32E3DC
+CODE_32E3DE:
+  STA.w $0300,y                         ; $32E3DE
+  LDA.b $01                             ; $32E3E1
+  CLC                                   ; $32E3E3
+  ADC.w DATA_32E362,x                   ; $32E3E4
+  PHA                                   ; $32E3E7
+  LDA.w DATA_32E392,x                   ; $32E3E8
+  AND.b #$01                            ; $32E3EB
+  BNE CODE_32E3F5                       ; $32E3ED
+  PLA                                   ; $32E3EF
+  CLC                                   ; $32E3F0
+  ADC.b $03                             ; $32E3F1
+  BRA CODE_32E3F9                       ; $32E3F3
+CODE_32E3F5:
+  PLA                                   ; $32E3F5
+  SEC                                   ; $32E3F6
+  SBC.b $03                             ; $32E3F7
+CODE_32E3F9:
+  STA.w $0301,y                         ; $32E3F9
+  LDA.w DATA_32E372,x                   ; $32E3FC
+  STA.w $0302,y                         ; $32E3FF
+  LDA.w DATA_32E382,x                   ; $32E402
+  STA.w $0303,y                         ; $32E405
+  INY                                   ; $32E408
+  INY                                   ; $32E409
+  INY                                   ; $32E40A
+  INY                                   ; $32E40B
+  DEX                                   ; $32E40C
+  BPL CODE_32E3C6                       ; $32E40D
+  PLX                                   ; $32E40F
+  LDY.b #$02                            ; $32E410
+  LDA.b #$0F                            ; $32E412
+  JMP CODE_32B7A7                       ; $32E414
+
+CODE_32E417:
+  PHB                                   ; $32E417
+  PHK                                   ; $32E418
+  PLB                                   ; $32E419
+  JSR CODE_32E41F                       ; $32E41A
+  PLB                                   ; $32E41D
+  RTL                                   ; $32E41E
+
+CODE_32E41F:
+  JSL CODE_3190B2                       ; $32E41F
+  LDA.b $9D                             ; $32E423
+  BNE CODE_32E462                       ; $32E425
+  BRA CODE_32E42D                       ; $32E427
+  incbin "!baserom":$196429..$19642D    ; $32E429-$32E42C (4 bytes)
+CODE_32E42D:
+  LDY.b #$00                            ; $32E42D
+  INC.w $1570,x                         ; $32E42F
+  LDA.w $1570,x                         ; $32E432
+  AND.b #$40                            ; $32E435
+  BEQ CODE_32E444                       ; $32E437
+  LDY.b #$04                            ; $32E439
+  LDA.w $1570,x                         ; $32E43B
+  AND.b #$04                            ; $32E43E
+  BEQ CODE_32E444                       ; $32E440
+  LDY.b #$FC                            ; $32E442
+CODE_32E444:
+  STY.b $B6,x                           ; $32E444
+  JSR CODE_32D288                       ; $32E446
+  JSL CODE_31803A                       ; $32E449
+  JSR CODE_32D4FA                       ; $32E44D
+  LDA.b $0F                             ; $32E450
+  CLC                                   ; $32E452
+  ADC.b #$60                            ; $32E453
+  CMP.b #$C0                            ; $32E455
+  BCS CODE_32E462                       ; $32E457
+  LDY.w $15A0,x                         ; $32E459
+  BNE CODE_32E462                       ; $32E45C
+  JSL CODE_32E463                       ; $32E45E
+CODE_32E462:
+  RTS                                   ; $32E462
 
 CODE_32E463:
   LDA.b $C2,x                           ; $32E463
@@ -8197,7 +12806,266 @@ CODE_32E463:
   JSL CODE_328663                       ; $32E48F
   PLB                                   ; $32E493
   RTL                                   ; $32E494
-  incbin "!baserom":$196495..$196672    ; $32E495-$32E671 (477 bytes)
+
+CODE_32E495:
+  LDA.w $15EA,x                         ; $32E495
+  PHA                                   ; $32E498
+  PHB                                   ; $32E499
+  PHK                                   ; $32E49A
+  PLB                                   ; $32E49B
+  JSR CODE_32E4A5                       ; $32E49C
+  PLB                                   ; $32E49F
+  PLA                                   ; $32E4A0
+  STA.w $15EA,x                         ; $32E4A1
+  RTL                                   ; $32E4A4
+
+CODE_32E4A5:
+  JSR CODE_32D01B                       ; $32E4A5
+  STZ.w $185E                           ; $32E4A8
+  LDA.b $E4,x                           ; $32E4AB
+  PHA                                   ; $32E4AD
+  LDA.w $14E0,x                         ; $32E4AE
+  PHA                                   ; $32E4B1
+  LDA.b $D8,x                           ; $32E4B2
+  PHA                                   ; $32E4B4
+  LDA.w $14D4,x                         ; $32E4B5
+  PHA                                   ; $32E4B8
+  LDA.w $151C,x                         ; $32E4B9
+  STA.w $14D4,x                         ; $32E4BC
+  LDA.w $1534,x                         ; $32E4BF
+  STA.b $D8,x                           ; $32E4C2
+  LDA.b $C2,x                           ; $32E4C4
+  STA.b $E4,x                           ; $32E4C6
+  LDA.w $1602,x                         ; $32E4C8
+  STA.w $14E0,x                         ; $32E4CB
+  LDY.b #$02                            ; $32E4CE
+  JSR CODE_32E524                       ; $32E4D0
+  PLA                                   ; $32E4D3
+  STA.w $14D4,x                         ; $32E4D4
+  PLA                                   ; $32E4D7
+  STA.b $D8,x                           ; $32E4D8
+  PLA                                   ; $32E4DA
+  STA.w $14E0,x                         ; $32E4DB
+  PLA                                   ; $32E4DE
+  STA.b $E4,x                           ; $32E4DF
+  BCC CODE_32E4EB                       ; $32E4E1
+  INC.w $185E                           ; $32E4E3
+  LDA.b #$F8                            ; $32E4E6
+  JSR CODE_32E559                       ; $32E4E8
+CODE_32E4EB:
+  LDA.w $15EA,x                         ; $32E4EB
+  CLC                                   ; $32E4EE
+  ADC.b #$08                            ; $32E4EF
+  STA.w $15EA,x                         ; $32E4F1
+  LDY.b #$00                            ; $32E4F4
+  JSR CODE_32E524                       ; $32E4F6
+  BCC CODE_32E503                       ; $32E4F9
+  INC.w $185E                           ; $32E4FB
+  LDA.b #$08                            ; $32E4FE
+  JSR CODE_32E559                       ; $32E500
+CODE_32E503:
+  LDA.w $185E                           ; $32E503
+  BNE CODE_32E51F                       ; $32E506
+  LDY.b #$02                            ; $32E508
+  LDA.b $D8,x                           ; $32E50A
+  CMP.w $1534,x                         ; $32E50C
+  BEQ CODE_32E51F                       ; $32E50F
+  LDA.w $14D4,x                         ; $32E511
+  SBC.w $151C,x                         ; $32E514
+  BMI CODE_32E51B                       ; $32E517
+  LDY.b #$FE                            ; $32E519
+CODE_32E51B:
+  TYA                                   ; $32E51B
+  JSR CODE_32E559                       ; $32E51C
+CODE_32E51F:
+  RTS                                   ; $32E51F
+DATA_32E520:
+; data, 4 bytes (extent guessed); from read at $32E533
+  incbin "!baserom":$196520..$196524    ; $32E520-$32E523 (4 bytes)
+
+CODE_32E524:
+  LDA.b $D8,x                           ; $32E524
+  AND.b #$0F                            ; $32E526
+  BNE CODE_32E54E                       ; $32E528
+  LDA.b $AA,x                           ; $32E52A
+  BEQ CODE_32E54E                       ; $32E52C
+  LDA.b $AA,x                           ; $32E52E
+  BPL CODE_32E533                       ; $32E530
+  INY                                   ; $32E532
+CODE_32E533:
+  LDA.w DATA_32E520,y                   ; $32E533
+  STA.b $9C                             ; $32E536
+  LDA.b $E4,x                           ; $32E538
+  STA.b $9A                             ; $32E53A
+  LDA.w $14E0,x                         ; $32E53C
+  STA.b $9B                             ; $32E53F
+  LDA.b $D8,x                           ; $32E541
+  STA.b $98                             ; $32E543
+  LDA.w $14D4,x                         ; $32E545
+  STA.b $99                             ; $32E548
+  JSL CODE_30BEB0                       ; $32E54A
+CODE_32E54E:
+  JSR CODE_32E57E                       ; $32E54E
+  STZ.w $1528,x                         ; $32E551
+  JSL CODE_31B44F                       ; $32E554
+  RTS                                   ; $32E558
+
+CODE_32E559:
+  LDY.b $9D                             ; $32E559
+  BNE CODE_32E57D                       ; $32E55B
+  PHA                                   ; $32E55D
+  JSR CODE_32D294                       ; $32E55E
+  PLA                                   ; $32E561
+  STA.b $AA,x                           ; $32E562
+  LDY.b #$00                            ; $32E564
+  LDA.w $1491                           ; $32E566
+  EOR.b #$FF                            ; $32E569
+  INC                                   ; $32E56B
+  BPL CODE_32E56F                       ; $32E56C
+  DEY                                   ; $32E56E
+CODE_32E56F:
+  CLC                                   ; $32E56F
+  ADC.w $1534,x                         ; $32E570
+  STA.w $1534,x                         ; $32E573
+  TYA                                   ; $32E576
+  ADC.w $151C,x                         ; $32E577
+  STA.w $151C,x                         ; $32E57A
+CODE_32E57D:
+  RTS                                   ; $32E57D
+
+CODE_32E57E:
+  JSR CODE_32D378                       ; $32E57E
+  LDA.b $00                             ; $32E581
+  SEC                                   ; $32E583
+  SBC.b #$08                            ; $32E584
+  STA.w $0300,y                         ; $32E586
+  CLC                                   ; $32E589
+  ADC.b #$10                            ; $32E58A
+  STA.w $0304,y                         ; $32E58C
+  LDA.b $01                             ; $32E58F
+  DEC                                   ; $32E591
+  STA.w $0301,y                         ; $32E592
+  STA.w $0305,y                         ; $32E595
+  LDA.b #$80                            ; $32E598
+  STA.w $0302,y                         ; $32E59A
+  STA.w $0306,y                         ; $32E59D
+  LDA.w $15F6,x                         ; $32E5A0
+  ORA.b $64                             ; $32E5A3
+  STA.w $0303,y                         ; $32E5A5
+  ORA.b #$40                            ; $32E5A8
+  STA.w $0307,y                         ; $32E5AA
+  LDA.b #$01                            ; $32E5AD
+  LDY.b #$02                            ; $32E5AF
+  JMP CODE_32B7A7                       ; $32E5B1
+
+CODE_32E5B4:
+  PHB                                   ; $32E5B4
+  PHK                                   ; $32E5B5
+  PLB                                   ; $32E5B6
+  JSR CODE_32E5BC                       ; $32E5B7
+  PLB                                   ; $32E5BA
+  RTL                                   ; $32E5BB
+
+CODE_32E5BC:
+  JSR CODE_32D025                       ; $32E5BC
+  LDA.b $9D                             ; $32E5BF
+  BNE CODE_32E5D7                       ; $32E5C1
+  INC.w $1570,x                         ; $32E5C3
+  LDY.b #$10                            ; $32E5C6
+  LDA.w $1570,x                         ; $32E5C8
+  AND.b #$80                            ; $32E5CB
+  BNE CODE_32E5D1                       ; $32E5CD
+  LDY.b #$F0                            ; $32E5CF
+CODE_32E5D1:
+  TYA                                   ; $32E5D1
+  STA.b $B6,x                           ; $32E5D2
+  JSR CODE_32D288                       ; $32E5D4
+CODE_32E5D7:
+  JSR CODE_32E637                       ; $32E5D7
+  JSR CODE_32E5F7                       ; $32E5DA
+  LDA.w $185C                           ; $32E5DD
+  BEQ CODE_32E5E8                       ; $32E5E0
+  DEC                                   ; $32E5E2
+  CMP.w $15E9                           ; $32E5E3
+  BNE CODE_32E5F6                       ; $32E5E6
+CODE_32E5E8:
+  JSL CODE_31A7DC                       ; $32E5E8
+  STZ.w $185C                           ; $32E5EC
+  BCC CODE_32E5F6                       ; $32E5EF
+  INX                                   ; $32E5F1
+  STX.w $185C                           ; $32E5F2
+  DEX                                   ; $32E5F5
+CODE_32E5F6:
+  RTS                                   ; $32E5F6
+
+CODE_32E5F7:
+  LDY.b #$0B                            ; $32E5F7
+CODE_32E5F9:
+  CPY.w $15E9                           ; $32E5F9
+  BEQ CODE_32E633                       ; $32E5FC
+  TYA                                   ; $32E5FE
+  EOR.b $13                             ; $32E5FF
+  AND.b #$03                            ; $32E601
+  BNE CODE_32E633                       ; $32E603
+  LDA.w $14C8,y                         ; $32E605
+  CMP.b #$08                            ; $32E608
+  BCC CODE_32E633                       ; $32E60A
+  LDA.w $15DC,y                         ; $32E60C
+  BEQ CODE_32E617                       ; $32E60F
+  DEC                                   ; $32E611
+  CMP.w $15E9                           ; $32E612
+  BNE CODE_32E633                       ; $32E615
+CODE_32E617:
+  TYX                                   ; $32E617
+  JSL CODE_33B6F3                       ; $32E618
+  LDX.w $15E9                           ; $32E61C
+  JSL CODE_33B6AD                       ; $32E61F
+  JSL CODE_33B739                       ; $32E623
+  LDA.b #$00                            ; $32E627
+  STA.w $15DC,y                         ; $32E629
+  BCC CODE_32E633                       ; $32E62C
+  TXA                                   ; $32E62E
+  INC                                   ; $32E62F
+  STA.w $15DC,y                         ; $32E630
+CODE_32E633:
+  DEY                                   ; $32E633
+  BPL CODE_32E5F9                       ; $32E634
+  RTS                                   ; $32E636
+
+CODE_32E637:
+  JSR CODE_32D378                       ; $32E637
+  PHX                                   ; $32E63A
+  LDX.b #$03                            ; $32E63B
+CODE_32E63D:
+  LDA.b $00                             ; $32E63D
+  CLC                                   ; $32E63F
+  ADC.w DATA_32E666,x                   ; $32E640
+  STA.w $0300,y                         ; $32E643
+  LDA.b $01                             ; $32E646
+  STA.w $0301,y                         ; $32E648
+  LDA.w DATA_32E66A,x                   ; $32E64B
+  STA.w $0302,y                         ; $32E64E
+  LDA.w DATA_32E66E,x                   ; $32E651
+  STA.w $0303,y                         ; $32E654
+  INY                                   ; $32E657
+  INY                                   ; $32E658
+  INY                                   ; $32E659
+  INY                                   ; $32E65A
+  DEX                                   ; $32E65B
+  BPL CODE_32E63D                       ; $32E65C
+  PLX                                   ; $32E65E
+  LDA.b #$03                            ; $32E65F
+  LDY.b #$02                            ; $32E661
+  JMP CODE_32B7A7                       ; $32E663
+DATA_32E666:
+; data, 4 bytes (extent guessed); from read at $32E640
+  incbin "!baserom":$196666..$19666A    ; $32E666-$32E669 (4 bytes)
+DATA_32E66A:
+; data, 4 bytes (extent guessed); from read at $32E64B
+  incbin "!baserom":$19666A..$19666E    ; $32E66A-$32E66D (4 bytes)
+DATA_32E66E:
+; data, 4 bytes (extent guessed); from read at $32E651
+  incbin "!baserom":$19666E..$196672    ; $32E66E-$32E671 (4 bytes)
 
 CODE_32E672:
   PHB                                   ; $32E672
@@ -8288,7 +13156,432 @@ CODE_32E6F4:
   LDA.b #$07                            ; $32E718
   LDY.b #$00                            ; $32E71A
   JMP CODE_32B7A7                       ; $32E71C
-  incbin "!baserom":$19671F..$196A25    ; $32E71F-$32EA24 (774 bytes)
+
+CODE_32E71F:
+  PHB                                   ; $32E71F
+  PHK                                   ; $32E720
+  PLB                                   ; $32E721
+  JSR CODE_32E727                       ; $32E722
+  PLB                                   ; $32E725
+  RTL                                   ; $32E726
+
+CODE_32E727:
+  JSL CODE_3190B2                       ; $32E727
+  LDA.b $9D                             ; $32E72B
+  BNE CODE_32E74B                       ; $32E72D
+  JSR CODE_32D025                       ; $32E72F
+  JSL CODE_31803A                       ; $32E732
+  JSL CODE_319138                       ; $32E736
+  LDY.b #$00                            ; $32E73A
+  JSR CODE_32EB3D                       ; $32E73C
+  LDA.b $C2,x                           ; $32E73F
+  AND.b #$01                            ; $32E741
+  JSL SMW_JumpEngine                    ; $32E743
+DATA_32E747:
+  dw CODE_32E74E                        ; $32E747
+  dw CODE_32E788                        ; $32E749
+CODE_32E74B:
+  RTS                                   ; $32E74B
+  incbin "!baserom":$19674C..$19674E    ; $32E74C-$32E74D (2 bytes)
+CODE_32E74E:
+  LDY.w $157C,x                         ; $32E74E
+  LDA.w $E74C,y                         ; $32E751
+  STA.b $B6,x                           ; $32E754
+  JSR CODE_32D288                       ; $32E756
+  LDA.w $1540,x                         ; $32E759
+  BNE CODE_32E77B                       ; $32E75C
+  INC.w $1570,x                         ; $32E75E
+  LDY.w $1570,x                         ; $32E761
+  CPY.b #$04                            ; $32E764
+  BEQ CODE_32E77C                       ; $32E766
+  LDA.w $157C,x                         ; $32E768
+  EOR.b #$01                            ; $32E76B
+  STA.w $157C,x                         ; $32E76D
+  LDA.b #$20                            ; $32E770
+  CPY.b #$03                            ; $32E772
+  BEQ CODE_32E778                       ; $32E774
+  LDA.b #$40                            ; $32E776
+CODE_32E778:
+  STA.w $1540,x                         ; $32E778
+CODE_32E77B:
+  RTS                                   ; $32E77B
+CODE_32E77C:
+  INC.b $C2,x                           ; $32E77C
+  LDA.b #$80                            ; $32E77E
+  STA.w $1540,x                         ; $32E780
+  LDA.b #$A0                            ; $32E783
+  STA.b $AA,x                           ; $32E785
+  RTS                                   ; $32E787
+CODE_32E788:
+  LDA.w $1540,x                         ; $32E788
+  BEQ CODE_32E7A4                       ; $32E78B
+  CMP.b #$70                            ; $32E78D
+  BCS CODE_32E7A3                       ; $32E78F
+  STZ.b $B6,x                           ; $32E791
+  JSR CODE_32D294                       ; $32E793
+  LDA.b $AA,x                           ; $32E796
+  BMI CODE_32E79E                       ; $32E798
+  CMP.b #$30                            ; $32E79A
+  BCS CODE_32E7A3                       ; $32E79C
+CODE_32E79E:
+  CLC                                   ; $32E79E
+  ADC.b #$02                            ; $32E79F
+  STA.b $AA,x                           ; $32E7A1
+CODE_32E7A3:
+  RTS                                   ; $32E7A3
+CODE_32E7A4:
+  LDA.b $D8,x                           ; $32E7A4
+  AND.b #$F0                            ; $32E7A6
+  STA.b $D8,x                           ; $32E7A8
+  INC.b $C2,x                           ; $32E7AA
+  STZ.w $1570,x                         ; $32E7AC
+  LDA.b #$20                            ; $32E7AF
+  STA.w $1540,x                         ; $32E7B1
+  RTS                                   ; $32E7B4
+
+CODE_32E7B5:
+  PHB                                   ; $32E7B5
+  PHK                                   ; $32E7B6
+  PLB                                   ; $32E7B7
+  JSR CODE_32E7BD                       ; $32E7B8
+  PLB                                   ; $32E7BB
+  RTL                                   ; $32E7BC
+
+CODE_32E7BD:
+  LDA.b $64                             ; $32E7BD
+  PHA                                   ; $32E7BF
+  LDA.w $1540,x                         ; $32E7C0
+  BEQ CODE_32E7C9                       ; $32E7C3
+  LDA.b #$10                            ; $32E7C5
+  STA.b $64                             ; $32E7C7
+CODE_32E7C9:
+  JSL CODE_3190B2                       ; $32E7C9
+  PLA                                   ; $32E7CD
+  STA.b $64                             ; $32E7CE
+  LDA.b $9D                             ; $32E7D0
+  BNE CODE_32E82C                       ; $32E7D2
+  LDA.w $1540,x                         ; $32E7D4
+  CMP.b #$08                            ; $32E7D7
+  BCS CODE_32E82C                       ; $32E7D9
+  LDY.b #$00                            ; $32E7DB
+  LDA.b $13                             ; $32E7DD
+  LSR                                   ; $32E7DF
+  JSR CODE_32EB3D                       ; $32E7E0
+  JSR CODE_32D025                       ; $32E7E3
+  JSL CODE_31802A                       ; $32E7E6
+  LDA.w $1540,x                         ; $32E7EA
+  BNE CODE_32E828                       ; $32E7ED
+  LDA.w $1588,x                         ; $32E7EF
+  AND.b #$03                            ; $32E7F2
+  BEQ CODE_32E7FD                       ; $32E7F4
+  LDA.b $B6,x                           ; $32E7F6
+  EOR.b #$FF                            ; $32E7F8
+  INC                                   ; $32E7FA
+  STA.b $B6,x                           ; $32E7FB
+CODE_32E7FD:
+  LDA.w $1588,x                         ; $32E7FD
+  AND.b #$08                            ; $32E800
+  BEQ CODE_32E808                       ; $32E802
+  LDA.b #$10                            ; $32E804
+  STA.b $AA,x                           ; $32E806
+CODE_32E808:
+  LDA.w $1588,x                         ; $32E808
+  AND.b #$04                            ; $32E80B
+  BEQ CODE_32E828                       ; $32E80D
+  LDA.b $AA,x                           ; $32E80F
+  CMP.b #$38                            ; $32E811
+  LDA.b #$E0                            ; $32E813
+  BCC CODE_32E819                       ; $32E815
+  LDA.b #$D0                            ; $32E817
+CODE_32E819:
+  STA.b $AA,x                           ; $32E819
+  LDA.b #$08                            ; $32E81B
+  LDY.w $15B8,x                         ; $32E81D
+  BEQ CODE_32E828                       ; $32E820
+  BPL CODE_32E826                       ; $32E822
+  LDA.b #$F8                            ; $32E824
+CODE_32E826:
+  STA.b $B6,x                           ; $32E826
+CODE_32E828:
+  JSL CODE_31803A                       ; $32E828
+CODE_32E82C:
+  RTS                                   ; $32E82C
+
+CODE_32E82D:
+  PHB                                   ; $32E82D
+  PHK                                   ; $32E82E
+  PLB                                   ; $32E82F
+  JSR CODE_32E845                       ; $32E830
+  PLB                                   ; $32E833
+  RTL                                   ; $32E834
+DATA_32E835:
+; data, 4 bytes (extent guessed); from read at $32E8A2
+  incbin "!baserom":$196835..$196839    ; $32E835-$32E838 (4 bytes)
+DATA_32E839:
+; data, 4 bytes (extent guessed); from read at $32E896
+  incbin "!baserom":$196839..$19683D    ; $32E839-$32E83C (4 bytes)
+DATA_32E83D:
+; data, 4 bytes (extent guessed); from read at $32E8BA
+  incbin "!baserom":$19683D..$196841    ; $32E83D-$32E840 (4 bytes)
+DATA_32E841:
+; data, 4 bytes (extent guessed); from read at $32E8C0
+  incbin "!baserom":$196841..$196845    ; $32E841-$32E844 (4 bytes)
+
+CODE_32E845:
+  LDA.w $1534,x                         ; $32E845
+  BMI CODE_32E872                       ; $32E848
+  LDA.b $D8,x                           ; $32E84A
+  PHA                                   ; $32E84C
+  SEC                                   ; $32E84D
+  SBC.w $1534,x                         ; $32E84E
+  STA.b $D8,x                           ; $32E851
+  LDA.w $14D4,x                         ; $32E853
+  PHA                                   ; $32E856
+  SBC.b #$00                            ; $32E857
+  STA.w $14D4,x                         ; $32E859
+  LDY.b #$03                            ; $32E85C
+  JSR CODE_32E8BA                       ; $32E85E
+  PLA                                   ; $32E861
+  STA.w $14D4,x                         ; $32E862
+  PLA                                   ; $32E865
+  STA.b $D8,x                           ; $32E866
+  LDA.w $1534,x                         ; $32E868
+  SEC                                   ; $32E86B
+  SBC.b #$10                            ; $32E86C
+  STA.w $1534,x                         ; $32E86E
+  RTS                                   ; $32E871
+CODE_32E872:
+  JSR CODE_32E902                       ; $32E872
+  JSR CODE_32D025                       ; $32E875
+  LDA.b $9D                             ; $32E878
+  ORA.w $15A0,x                         ; $32E87A
+  BNE CODE_32E8B5                       ; $32E87D
+  JSR CODE_32D4FA                       ; $32E87F
+  LDA.b $0F                             ; $32E882
+  CLC                                   ; $32E884
+  ADC.b #$50                            ; $32E885
+  CMP.b #$A0                            ; $32E887
+  BCS CODE_32E8B5                       ; $32E889
+  LDA.b $C2,x                           ; $32E88B
+  AND.b #$03                            ; $32E88D
+  TAY                                   ; $32E88F
+  INC.w $1570,x                         ; $32E890
+  LDA.w $1570,x                         ; $32E893
+  CMP.w DATA_32E839,y                   ; $32E896
+  BNE CODE_32E8A2                       ; $32E899
+  STZ.w $1570,x                         ; $32E89B
+  INC.b $C2,x                           ; $32E89E
+  BRA CODE_32E8B5                       ; $32E8A0
+CODE_32E8A2:
+  LDA.w DATA_32E835,y                   ; $32E8A2
+  STA.b $AA,x                           ; $32E8A5
+  BEQ CODE_32E8B2                       ; $32E8A7
+  LDA.b $D8,x                           ; $32E8A9
+  AND.b #$0F                            ; $32E8AB
+  BNE CODE_32E8B2                       ; $32E8AD
+  JSR CODE_32E8BA                       ; $32E8AF
+CODE_32E8B2:
+  JSR CODE_32D294                       ; $32E8B2
+CODE_32E8B5:
+  JSL CODE_31B44F                       ; $32E8B5
+  RTS                                   ; $32E8B9
+
+CODE_32E8BA:
+  LDA.w DATA_32E83D,y                   ; $32E8BA
+  STA.w $185E                           ; $32E8BD
+  LDA.w DATA_32E841,y                   ; $32E8C0
+  STA.w $18B6                           ; $32E8C3
+  LDA.w $185E                           ; $32E8C6
+  STA.b $9C                             ; $32E8C9
+  LDA.b $E4,x                           ; $32E8CB
+  STA.b $9A                             ; $32E8CD
+  LDA.w $14E0,x                         ; $32E8CF
+  STA.b $9B                             ; $32E8D2
+  LDA.b $D8,x                           ; $32E8D4
+  STA.b $98                             ; $32E8D6
+  LDA.w $14D4,x                         ; $32E8D8
+  STA.b $99                             ; $32E8DB
+  JSL CODE_30BEB0                       ; $32E8DD
+  LDA.w $18B6                           ; $32E8E1
+  STA.b $9C                             ; $32E8E4
+  LDA.b $E4,x                           ; $32E8E6
+  CLC                                   ; $32E8E8
+  ADC.b #$10                            ; $32E8E9
+  STA.b $9A                             ; $32E8EB
+  LDA.w $14E0,x                         ; $32E8ED
+  ADC.b #$00                            ; $32E8F0
+  STA.b $9B                             ; $32E8F2
+  LDA.b $D8,x                           ; $32E8F4
+  STA.b $98                             ; $32E8F6
+  LDA.w $14D4,x                         ; $32E8F8
+  STA.b $99                             ; $32E8FB
+  JSL CODE_30BEB0                       ; $32E8FD
+  RTS                                   ; $32E901
+
+CODE_32E902:
+  JSR CODE_32D378                       ; $32E902
+  LDA.b $00                             ; $32E905
+  STA.w $0300,y                         ; $32E907
+  CLC                                   ; $32E90A
+  ADC.b #$10                            ; $32E90B
+  STA.w $0304,y                         ; $32E90D
+  LDA.b $01                             ; $32E910
+  DEC                                   ; $32E912
+  STA.w $0301,y                         ; $32E913
+  STA.w $0305,y                         ; $32E916
+  LDA.b #$A4                            ; $32E919
+  STA.w $0302,y                         ; $32E91B
+  LDA.b #$A6                            ; $32E91E
+  STA.w $0306,y                         ; $32E920
+  LDA.w $15F6,x                         ; $32E923
+  ORA.b $64                             ; $32E926
+  STA.w $0303,y                         ; $32E928
+  STA.w $0307,y                         ; $32E92B
+
+CODE_32E92E:
+  LDA.b #$01                            ; $32E92E
+  LDY.b #$02                            ; $32E930
+  JMP CODE_32B7A7                       ; $32E932
+
+CODE_32E935:
+  PHB                                   ; $32E935
+  PHK                                   ; $32E936
+  PLB                                   ; $32E937
+  JSR CODE_32E93D                       ; $32E938
+  PLB                                   ; $32E93B
+  RTL                                   ; $32E93C
+
+CODE_32E93D:
+  LDA.w $14C8,x                         ; $32E93D
+  CMP.b #$02                            ; $32E940
+  BNE CODE_32E94C                       ; $32E942
+  LDA.b #$02                            ; $32E944
+  STA.w $1602,x                         ; $32E946
+  JMP CODE_32E9EC                       ; $32E949
+CODE_32E94C:
+  JSR CODE_32E9EC                       ; $32E94C
+  LDA.b $9D                             ; $32E94F
+  BNE CODE_32E985                       ; $32E951
+  STZ.w $1602,x                         ; $32E953
+  JSR CODE_32D025                       ; $32E956
+  JSL CODE_31803A                       ; $32E959
+  LDA.b $C2,x                           ; $32E95D
+  JSL SMW_JumpEngine                    ; $32E95F
+DATA_32E963:
+  dw CODE_32E96D                        ; $32E963
+  dw CODE_32E986                        ; $32E965
+  dw CODE_32E9B4                        ; $32E967
+  dw CODE_32E9BD                        ; $32E969
+  dw CODE_32E9D5                        ; $32E96B
+CODE_32E96D:
+  LDA.w $1540,x                         ; $32E96D
+  BNE CODE_32E985                       ; $32E970
+  JSR CODE_32D4FA                       ; $32E972
+  LDA.b $0F                             ; $32E975
+  CLC                                   ; $32E977
+  ADC.b #$13                            ; $32E978
+  CMP.b #$36                            ; $32E97A
+  BCC CODE_32E985                       ; $32E97C
+  LDA.b #$90                            ; $32E97E
+
+CODE_32E980:
+  STA.w $1540,x                         ; $32E980
+  INC.b $C2,x                           ; $32E983
+CODE_32E985:
+  RTS                                   ; $32E985
+CODE_32E986:
+  LDA.w $1540,x                         ; $32E986
+  BNE CODE_32E996                       ; $32E989
+  JSR CODE_32D4FA                       ; $32E98B
+  TYA                                   ; $32E98E
+  STA.w $157C,x                         ; $32E98F
+  LDA.b #$0C                            ; $32E992
+  BRA CODE_32E980                       ; $32E994
+CODE_32E996:
+  CMP.b #$7C                            ; $32E996
+  BCC CODE_32E9A2                       ; $32E998
+CODE_32E99A:
+  LDA.b #$F8                            ; $32E99A
+CODE_32E99C:
+  STA.b $AA,x                           ; $32E99C
+  JSR CODE_32D294                       ; $32E99E
+  RTS                                   ; $32E9A1
+CODE_32E9A2:
+  CMP.b #$50                            ; $32E9A2
+  BCS CODE_32E9B3                       ; $32E9A4
+  LDY.b #$00                            ; $32E9A6
+  LDA.b $13                             ; $32E9A8
+  AND.b #$20                            ; $32E9AA
+  BEQ CODE_32E9AF                       ; $32E9AC
+  INY                                   ; $32E9AE
+CODE_32E9AF:
+  TYA                                   ; $32E9AF
+  STA.w $157C,x                         ; $32E9B0
+CODE_32E9B3:
+  RTS                                   ; $32E9B3
+CODE_32E9B4:
+  LDA.w $1540,x                         ; $32E9B4
+  BNE CODE_32E99A                       ; $32E9B7
+  LDA.b #$80                            ; $32E9B9
+  BRA CODE_32E980                       ; $32E9BB
+CODE_32E9BD:
+  LDA.w $1540,x                         ; $32E9BD
+  BNE CODE_32E9C6                       ; $32E9C0
+  LDA.b #$20                            ; $32E9C2
+  BRA CODE_32E980                       ; $32E9C4
+CODE_32E9C6:
+  CMP.b #$40                            ; $32E9C6
+  BNE CODE_32E9CF                       ; $32E9C8
+  JSL CODE_31EA19                       ; $32E9CA
+  RTS                                   ; $32E9CE
+CODE_32E9CF:
+  BCS CODE_32E9D4                       ; $32E9CF
+  INC.w $1602,x                         ; $32E9D1
+CODE_32E9D4:
+  RTS                                   ; $32E9D4
+CODE_32E9D5:
+  LDA.w $1540,x                         ; $32E9D5
+  BNE CODE_32E9E2                       ; $32E9D8
+  LDA.b #$50                            ; $32E9DA
+  JSR CODE_32E980                       ; $32E9DC
+  STZ.b $C2,x                           ; $32E9DF
+  RTS                                   ; $32E9E1
+CODE_32E9E2:
+  LDA.b #$08                            ; $32E9E2
+  BRA CODE_32E99C                       ; $32E9E4
+DATA_32E9E6:
+; data, 3 bytes (extent guessed); from read at $32EA07
+  incbin "!baserom":$1969E6..$1969E9    ; $32E9E6-$32E9E8 (3 bytes)
+DATA_32E9E9:
+; data, 3 bytes (extent guessed); from read at $32EA0D
+  incbin "!baserom":$1969E9..$1969EC    ; $32E9E9-$32E9EB (3 bytes)
+
+CODE_32E9EC:
+  JSR CODE_32D378                       ; $32E9EC
+  LDA.b $00                             ; $32E9EF
+  STA.w $0300,y                         ; $32E9F1
+  STA.w $0304,y                         ; $32E9F4
+  LDA.b $01                             ; $32E9F7
+  STA.w $0301,y                         ; $32E9F9
+  CLC                                   ; $32E9FC
+  ADC.b #$10                            ; $32E9FD
+  STA.w $0305,y                         ; $32E9FF
+  PHX                                   ; $32EA02
+  LDA.w $1602,x                         ; $32EA03
+  TAX                                   ; $32EA06
+  LDA.w DATA_32E9E6,x                   ; $32EA07
+  STA.w $0302,y                         ; $32EA0A
+  LDA.w DATA_32E9E9,x                   ; $32EA0D
+  STA.w $0306,y                         ; $32EA10
+  PLX                                   ; $32EA13
+  LDA.w $157C,x                         ; $32EA14
+  LSR                                   ; $32EA17
+  ROR                                   ; $32EA18
+  LSR                                   ; $32EA19
+  EOR.b #$5B                            ; $32EA1A
+  STA.w $0303,y                         ; $32EA1C
+  STA.w $0307,y                         ; $32EA1F
+  JMP CODE_32E92E                       ; $32EA22
 
 CODE_32EA25:
   LDY.w $15EA,x                         ; $32EA25
@@ -8378,7 +13671,29 @@ CODE_32EACD:
 CODE_32EACE:
   STZ.w $163E,x                         ; $32EACE
   RTS                                   ; $32EAD1
-  incbin "!baserom":$196AD2..$196AF2    ; $32EAD2-$32EAF1 (32 bytes)
+
+CODE_32EAD2:
+  PHB                                   ; $32EAD2
+  PHK                                   ; $32EAD3
+  PLB                                   ; $32EAD4
+  JSR CODE_32EADA                       ; $32EAD5
+  PLB                                   ; $32EAD8
+  RTL                                   ; $32EAD9
+
+CODE_32EADA:
+  JSL CODE_31A7DC                       ; $32EADA
+  BCC CODE_32EAF0                       ; $32EADE
+  STZ.b $7B                             ; $32EAE0
+  LDA.b $E4,x                           ; $32EAE2
+  CLC                                   ; $32EAE4
+  ADC.b #$0A                            ; $32EAE5
+  STA.b $94                             ; $32EAE7
+  LDA.w $14E0,x                         ; $32EAE9
+  ADC.b #$00                            ; $32EAEC
+  STA.b $95                             ; $32EAEE
+CODE_32EAF0:
+  RTS                                   ; $32EAF0
+  incbin "!baserom":$196AF1..$196AF2    ; $32EAF1-$32EAF1 (1 bytes)
 
 CODE_32EAF2:
   JSL CODE_32A9E4                       ; $32EAF2
@@ -8403,7 +13718,254 @@ CODE_32EAF2:
   STA.b $AA,x                           ; $32EB24
 CODE_32EB26:
   RTL                                   ; $32EB26
-  incbin "!baserom":$196B27..$196D7F    ; $32EB27-$32ED7E (600 bytes)
+
+CODE_32EB27:
+  PHB                                   ; $32EB27
+  PHK                                   ; $32EB28
+  PLB                                   ; $32EB29
+  JSR CODE_32EB31                       ; $32EB2A
+  PLB                                   ; $32EB2D
+  RTL                                   ; $32EB2E
+DATA_32EB2F:
+; data, 2 bytes (extent guessed); from read at $32EB63
+  incbin "!baserom":$196B2F..$196B31    ; $32EB2F-$32EB30 (2 bytes)
+
+CODE_32EB31:
+  JSR CODE_32ECDE                       ; $32EB31
+  LDA.w $14C8,x                         ; $32EB34
+  CMP.b #$02                            ; $32EB37
+  BNE CODE_32EB49                       ; $32EB39
+  LDY.b #$04                            ; $32EB3B
+
+CODE_32EB3D:
+  LDA.b $14                             ; $32EB3D
+  AND.b #$04                            ; $32EB3F
+  BEQ CODE_32EB44                       ; $32EB41
+  INY                                   ; $32EB43
+CODE_32EB44:
+  TYA                                   ; $32EB44
+  STA.w $1602,x                         ; $32EB45
+  RTS                                   ; $32EB48
+CODE_32EB49:
+  LDA.b $9D                             ; $32EB49
+  BNE CODE_32EB7C                       ; $32EB4B
+  JSR CODE_32D025                       ; $32EB4D
+  JSL CODE_31803A                       ; $32EB50
+  JSR CODE_32D288                       ; $32EB54
+  JSR CODE_32D294                       ; $32EB57
+  LDA.b $9E,x                           ; $32EB5A
+  CMP.b #$73                            ; $32EB5C
+  BEQ CODE_32EB7D                       ; $32EB5E
+  LDY.w $157C,x                         ; $32EB60
+  LDA.w DATA_32EB2F,y                   ; $32EB63
+  STA.b $B6,x                           ; $32EB66
+  JSR CODE_32EBF8                       ; $32EB68
+  LDA.b $13                             ; $32EB6B
+  AND.b #$01                            ; $32EB6D
+  BNE CODE_32EB7C                       ; $32EB6F
+  LDA.b $AA,x                           ; $32EB71
+  CMP.b #$F0                            ; $32EB73
+  BMI CODE_32EB7C                       ; $32EB75
+  CLC                                   ; $32EB77
+  ADC.b #$FF                            ; $32EB78
+  STA.b $AA,x                           ; $32EB7A
+CODE_32EB7C:
+  RTS                                   ; $32EB7C
+CODE_32EB7D:
+  LDA.b $C2,x                           ; $32EB7D
+  JSL SMW_JumpEngine                    ; $32EB7F
+DATA_32EB83:
+  dw CODE_32EB8D                        ; $32EB83
+  dw CODE_32EBD1                        ; $32EB85
+  dw CODE_32EBE7                        ; $32EB87
+  incbin "!baserom":$196B89..$196B8D    ; $32EB89-$32EB8C (4 bytes)
+CODE_32EB8D:
+  LDA.b $13                             ; $32EB8D
+  AND.b #$00                            ; $32EB8F
+  STA.b $01                             ; $32EB91
+  STZ.b $00                             ; $32EB93
+  LDY.w $157C,x                         ; $32EB95
+  LDA.b $B6,x                           ; $32EB98
+  CMP.w $EB89,y                         ; $32EB9A
+  BEQ CODE_32EBAB                       ; $32EB9D
+  CLC                                   ; $32EB9F
+  ADC.w $EB8B,y                         ; $32EBA0
+  LDY.b $01                             ; $32EBA3
+  BNE CODE_32EBA9                       ; $32EBA5
+  STA.b $B6,x                           ; $32EBA7
+CODE_32EBA9:
+  INC.b $00                             ; $32EBA9
+CODE_32EBAB:
+  INC.w $151C,x                         ; $32EBAB
+  LDA.w $151C,x                         ; $32EBAE
+  CMP.b #$30                            ; $32EBB1
+  BEQ CODE_32EBCA                       ; $32EBB3
+
+CODE_32EBB5:
+  LDY.b #$00                            ; $32EBB5
+  LDA.b $13                             ; $32EBB7
+  AND.b #$04                            ; $32EBB9
+  BEQ CODE_32EBBE                       ; $32EBBB
+  INY                                   ; $32EBBD
+CODE_32EBBE:
+  TYA                                   ; $32EBBE
+  LDY.b $00                             ; $32EBBF
+  BNE CODE_32EBC6                       ; $32EBC1
+  CLC                                   ; $32EBC3
+  ADC.b #$06                            ; $32EBC4
+CODE_32EBC6:
+  STA.w $1602,x                         ; $32EBC6
+  RTS                                   ; $32EBC9
+CODE_32EBCA:
+  INC.b $C2,x                           ; $32EBCA
+  LDA.b #$D0                            ; $32EBCC
+  STA.b $AA,x                           ; $32EBCE
+  RTS                                   ; $32EBD0
+CODE_32EBD1:
+  LDA.b $AA,x                           ; $32EBD1
+  CLC                                   ; $32EBD3
+  ADC.b #$02                            ; $32EBD4
+  STA.b $AA,x                           ; $32EBD6
+  CMP.b #$14                            ; $32EBD8
+  BMI CODE_32EBDE                       ; $32EBDA
+  INC.b $C2,x                           ; $32EBDC
+CODE_32EBDE:
+  STZ.b $00                             ; $32EBDE
+  JSR CODE_32EBB5                       ; $32EBE0
+  INC.w $1602,x                         ; $32EBE3
+  RTS                                   ; $32EBE6
+CODE_32EBE7:
+  LDY.w $157C,x                         ; $32EBE7
+  LDA.w $EB89,y                         ; $32EBEA
+  STA.b $B6,x                           ; $32EBED
+  LDA.b $AA,x                           ; $32EBEF
+  BEQ CODE_32EBF8                       ; $32EBF1
+  CLC                                   ; $32EBF3
+  ADC.b #$FF                            ; $32EBF4
+  STA.b $AA,x                           ; $32EBF6
+
+CODE_32EBF8:
+  LDY.b #$02                            ; $32EBF8
+  LDA.b $13                             ; $32EBFA
+  AND.b #$04                            ; $32EBFC
+  BEQ CODE_32EC01                       ; $32EBFE
+  INY                                   ; $32EC00
+CODE_32EC01:
+  TYA                                   ; $32EC01
+  STA.w $1602,x                         ; $32EC02
+  RTS                                   ; $32EC05
+DATA_32EC06:
+; data, 72 bytes (extent guessed); from read at $32ED65
+  incbin "!baserom":$196C06..$196C4E    ; $32EC06-$32EC4D (72 bytes)
+DATA_32EC4E:
+; data, 36 bytes (extent guessed); from read at $32ED00
+  incbin "!baserom":$196C4E..$196C72    ; $32EC4E-$32EC71 (36 bytes)
+DATA_32EC72:
+; data, 36 bytes (extent guessed); from read at $32ED06
+  incbin "!baserom":$196C72..$196C96    ; $32EC72-$32EC95 (36 bytes)
+DATA_32EC96:
+; data, 36 bytes (extent guessed); from read at $32ED1B
+  incbin "!baserom":$196C96..$196CBA    ; $32EC96-$32ECB9 (36 bytes)
+DATA_32ECBA:
+; data, 36 bytes (extent guessed); from read at $32ED11
+  incbin "!baserom":$196CBA..$196CDE    ; $32ECBA-$32ECDD (36 bytes)
+
+CODE_32ECDE:
+  JSR CODE_32D378                       ; $32ECDE
+  LDA.w $157C,x                         ; $32ECE1
+  STA.b $02                             ; $32ECE4
+  LDA.w $15F6,x                         ; $32ECE6
+  AND.b #$0E                            ; $32ECE9
+  STA.b $05                             ; $32ECEB
+  LDA.w $1602,x                         ; $32ECED
+  ASL                                   ; $32ECF0
+  ASL                                   ; $32ECF1
+  STA.b $03                             ; $32ECF2
+  PHX                                   ; $32ECF4
+  STZ.b $04                             ; $32ECF5
+CODE_32ECF7:
+  LDA.b $03                             ; $32ECF7
+  CLC                                   ; $32ECF9
+  ADC.b $04                             ; $32ECFA
+  TAX                                   ; $32ECFC
+  LDA.b $01                             ; $32ECFD
+  CLC                                   ; $32ECFF
+  ADC.w DATA_32EC4E,x                   ; $32ED00
+  STA.w $0301,y                         ; $32ED03
+  LDA.w DATA_32EC72,x                   ; $32ED06
+  STA.w $0302,y                         ; $32ED09
+  PHY                                   ; $32ED0C
+  TYA                                   ; $32ED0D
+  LSR                                   ; $32ED0E
+  LSR                                   ; $32ED0F
+  TAY                                   ; $32ED10
+  LDA.w DATA_32ECBA,x                   ; $32ED11
+  STA.w $0460,y                         ; $32ED14
+  PLY                                   ; $32ED17
+  LDA.b $02                             ; $32ED18
+  LSR                                   ; $32ED1A
+  LDA.w DATA_32EC96,x                   ; $32ED1B
+  AND.b #$02                            ; $32ED1E
+  BEQ CODE_32ED4D                       ; $32ED20
+  PHP                                   ; $32ED22
+  PHX                                   ; $32ED23
+  LDX.w $15E9                           ; $32ED24
+  LDA.w $1534,x                         ; $32ED27
+  BEQ CODE_32ED3B                       ; $32ED2A
+  LDA.b $14                             ; $32ED2C
+  LSR                                   ; $32ED2E
+  AND.b #$01                            ; $32ED2F
+  PHY                                   ; $32ED31
+  TAY                                   ; $32ED32
+  LDA.w DATA_32ED39,y                   ; $32ED33
+  PLY                                   ; $32ED36
+  BRA CODE_32ED44                       ; $32ED37
+DATA_32ED39:
+; data, 2 bytes (extent guessed); from read at $32ED33
+  incbin "!baserom":$196D39..$196D3B    ; $32ED39-$32ED3A (2 bytes)
+CODE_32ED3B:
+  LDA.b $9E,x                           ; $32ED3B
+  CMP.b #$72                            ; $32ED3D
+  LDA.b #$08                            ; $32ED3F
+  BCC CODE_32ED44                       ; $32ED41
+  LSR                                   ; $32ED43
+CODE_32ED44:
+  PLX                                   ; $32ED44
+  PLP                                   ; $32ED45
+  ORA.w DATA_32EC96,x                   ; $32ED46
+  AND.b #$FD                            ; $32ED49
+  BRA CODE_32ED52                       ; $32ED4B
+CODE_32ED4D:
+  LDA.w DATA_32EC96,x                   ; $32ED4D
+  ORA.b $05                             ; $32ED50
+CODE_32ED52:
+  ORA.b $64                             ; $32ED52
+  BCS CODE_32ED5F                       ; $32ED54
+  PHA                                   ; $32ED56
+  TXA                                   ; $32ED57
+  CLC                                   ; $32ED58
+  ADC.b #$24                            ; $32ED59
+  TAX                                   ; $32ED5B
+  PLA                                   ; $32ED5C
+  ORA.b #$40                            ; $32ED5D
+CODE_32ED5F:
+  STA.w $0303,y                         ; $32ED5F
+  LDA.b $00                             ; $32ED62
+  CLC                                   ; $32ED64
+  ADC.w DATA_32EC06,x                   ; $32ED65
+  STA.w $0300,y                         ; $32ED68
+  INY                                   ; $32ED6B
+  INY                                   ; $32ED6C
+  INY                                   ; $32ED6D
+  INY                                   ; $32ED6E
+  INC.b $04                             ; $32ED6F
+  LDA.b $04                             ; $32ED71
+  CMP.b #$04                            ; $32ED73
+  BNE CODE_32ECF7                       ; $32ED75
+  PLX                                   ; $32ED77
+  LDY.b #$FF                            ; $32ED78
+  LDA.b #$03                            ; $32ED7A
+  JMP CODE_32B7A7                       ; $32ED7C
 DATA_32ED7F:
 ; data, 3 bytes (extent guessed); from read at $32EDB0
   incbin "!baserom":$196D7F..$196D82    ; $32ED7F-$32ED81 (3 bytes)
@@ -8449,7 +14011,297 @@ CODE_32EDCB:
   DEC.b $00                             ; $32EDCB
   BPL CODE_32ED93                       ; $32EDCD
   RTS                                   ; $32EDCF
-  incbin "!baserom":$196DD0..$196FEA    ; $32EDD0-$32EFE9 (538 bytes)
+
+CODE_32EDD0:
+  PHB                                   ; $32EDD0
+  PHK                                   ; $32EDD1
+  PLB                                   ; $32EDD2
+  JSR CODE_32EDD8                       ; $32EDD3
+  PLB                                   ; $32EDD6
+  RTL                                   ; $32EDD7
+
+CODE_32EDD8:
+  LDA.b $C2,x                           ; $32EDD8
+  BEQ CODE_32EDF6                       ; $32EDDA
+  JSR CODE_32D025                       ; $32EDDC
+  LDA.w $14C8,x                         ; $32EDDF
+  BNE CODE_32EDF6                       ; $32EDE2
+  LDY.b #$09                            ; $32EDE4
+CODE_32EDE6:
+  LDA.w $009E,y                         ; $32EDE6
+  CMP.b #$61                            ; $32EDE9
+  BNE CODE_32EDF2                       ; $32EDEB
+  LDA.b #$00                            ; $32EDED
+  STA.w $14C8,y                         ; $32EDEF
+CODE_32EDF2:
+  DEY                                   ; $32EDF2
+  BPL CODE_32EDE6                       ; $32EDF3
+CODE_32EDF5:
+  RTS                                   ; $32EDF5
+CODE_32EDF6:
+  JSL CODE_3190B2                       ; $32EDF6
+  LDY.w $15EA,x                         ; $32EDFA
+  LDA.b $14                             ; $32EDFD
+  LSR                                   ; $32EDFF
+  LSR                                   ; $32EE00
+  LSR                                   ; $32EE01
+  LSR                                   ; $32EE02
+  LDA.b #$E0                            ; $32EE03
+  BCC CODE_32EE09                       ; $32EE05
+  LDA.b #$E2                            ; $32EE07
+CODE_32EE09:
+  STA.w $0302,y                         ; $32EE09
+  LDA.w $0301,y                         ; $32EE0C
+  CMP.b #$F0                            ; $32EE0F
+  BCS CODE_32EE19                       ; $32EE11
+  CLC                                   ; $32EE13
+  ADC.b #$03                            ; $32EE14
+  STA.w $0301,y                         ; $32EE16
+CODE_32EE19:
+  LDA.b $9D                             ; $32EE19
+  BNE CODE_32EDF5                       ; $32EE1B
+  STZ.b $00                             ; $32EE1D
+  LDY.b #$09                            ; $32EE1F
+CODE_32EE21:
+  LDA.w $14C8,y                         ; $32EE21
+  BEQ CODE_32EE36                       ; $32EE24
+  LDA.w $009E,y                         ; $32EE26
+  CMP.b #$61                            ; $32EE29
+  BNE CODE_32EE36                       ; $32EE2B
+  LDA.w $1588,y                         ; $32EE2D
+  AND.b #$0F                            ; $32EE30
+  BEQ CODE_32EE36                       ; $32EE32
+  STA.b $00                             ; $32EE34
+CODE_32EE36:
+  DEY                                   ; $32EE36
+  BPL CODE_32EE21                       ; $32EE37
+  LDA.w $18BC                           ; $32EE39
+  STA.b $B6,x                           ; $32EE3C
+  LDA.b $AA,x                           ; $32EE3E
+  CMP.b #$20                            ; $32EE40
+  BMI CODE_32EE48                       ; $32EE42
+  LDA.b #$20                            ; $32EE44
+  STA.b $AA,x                           ; $32EE46
+CODE_32EE48:
+  JSL CODE_31802A                       ; $32EE48
+  LDA.w $1588,x                         ; $32EE4C
+  AND.b #$04                            ; $32EE4F
+  BEQ CODE_32EE57                       ; $32EE51
+  LDA.b #$10                            ; $32EE53
+  STA.b $AA,x                           ; $32EE55
+CODE_32EE57:
+  JSL CODE_31A7DC                       ; $32EE57
+  BCC CODE_32EEA8                       ; $32EE5B
+  LDA.b $7D                             ; $32EE5D
+  BMI CODE_32EEA8                       ; $32EE5F
+  LDA.b #$0C                            ; $32EE61
+  STA.w $18BC                           ; $32EE63
+  LDA.w $15EA,x                         ; $32EE66
+  TAX                                   ; $32EE69
+  INC.w $0301,x                         ; $32EE6A
+  LDX.w $15E9                           ; $32EE6D
+  LDA.b #$01                            ; $32EE70
+  STA.w $1471                           ; $32EE72
+  STZ.b $72                             ; $32EE75
+  LDA.b #$1C                            ; $32EE77
+  LDY.w $187A                           ; $32EE79
+  BEQ CODE_32EE80                       ; $32EE7C
+  LDA.b #$2C                            ; $32EE7E
+CODE_32EE80:
+  STA.b $01                             ; $32EE80
+  LDA.b $D8,x                           ; $32EE82
+  SEC                                   ; $32EE84
+  SBC.b $01                             ; $32EE85
+  STA.b $96                             ; $32EE87
+  LDA.w $14D4,x                         ; $32EE89
+  SBC.b #$00                            ; $32EE8C
+  STA.b $97                             ; $32EE8E
+  LDA.b $77                             ; $32EE90
+  AND.b #$01                            ; $32EE92
+  BNE CODE_32EEA8                       ; $32EE94
+  LDY.b #$00                            ; $32EE96
+  LDA.w $1491                           ; $32EE98
+  BPL CODE_32EE9E                       ; $32EE9B
+  DEY                                   ; $32EE9D
+CODE_32EE9E:
+  CLC                                   ; $32EE9E
+  ADC.b $94                             ; $32EE9F
+  STA.b $94                             ; $32EEA1
+  TYA                                   ; $32EEA3
+  ADC.b $95                             ; $32EEA4
+  STA.b $95                             ; $32EEA6
+CODE_32EEA8:
+  RTS                                   ; $32EEA8
+
+CODE_32EEA9:
+  PHB                                   ; $32EEA9
+  PHK                                   ; $32EEAA
+  PLB                                   ; $32EEAB
+  JSR CODE_32EEB5                       ; $32EEAC
+  PLB                                   ; $32EEAF
+  RTL                                   ; $32EEB0
+DATA_32EEB1:
+; data, 2 bytes (extent guessed); from read at $32EF0D
+  incbin "!baserom":$196EB1..$196EB3    ; $32EEB1-$32EEB2 (2 bytes)
+DATA_32EEB3:
+; data, 2 bytes (extent guessed); from read at $32EF07
+  incbin "!baserom":$196EB3..$196EB5    ; $32EEB3-$32EEB4 (2 bytes)
+
+CODE_32EEB5:
+  LDA.b $C2,x                           ; $32EEB5
+  BNE CODE_32EEBE                       ; $32EEB7
+  INC.b $C2,x                           ; $32EEB9
+  STZ.w $18E3                           ; $32EEBB
+CODE_32EEBE:
+  LDA.b $9D                             ; $32EEBE
+  BNE CODE_32EF1C                       ; $32EEC0
+  LDA.b $14                             ; $32EEC2
+  AND.b #$7F                            ; $32EEC4
+  BNE CODE_32EED5                       ; $32EEC6
+  LDA.w $1570,x                         ; $32EEC8
+  CMP.b #$0B                            ; $32EECB
+  BCS CODE_32EED5                       ; $32EECD
+  INC.w $1570,x                         ; $32EECF
+  JSR CODE_32EF67                       ; $32EED2
+CODE_32EED5:
+  LDA.b $14                             ; $32EED5
+  AND.b #$01                            ; $32EED7
+  BNE CODE_32EF12                       ; $32EED9
+  LDA.b $D8,x                           ; $32EEDB
+  STA.b $00                             ; $32EEDD
+  LDA.w $14D4,x                         ; $32EEDF
+  STA.b $01                             ; $32EEE2
+  LDA.b #$10                            ; $32EEE4
+  STA.b $02                             ; $32EEE6
+  LDA.b #$01                            ; $32EEE8
+  STA.b $03                             ; $32EEEA
+  REP.b #$20                            ; $32EEEC
+  LDA.b $00                             ; $32EEEE
+  CMP.b $02                             ; $32EEF0
+  SEP.b #$20                            ; $32EEF2
+  LDY.b #$00                            ; $32EEF4
+  BCC CODE_32EEF9                       ; $32EEF6
+  INY                                   ; $32EEF8
+CODE_32EEF9:
+  LDA.w $1570,x                         ; $32EEF9
+  CMP.b #$0B                            ; $32EEFC
+  BCC CODE_32EF05                       ; $32EEFE
+  JSR CODE_32D025                       ; $32EF00
+  LDY.b #$01                            ; $32EF03
+CODE_32EF05:
+  LDA.b $AA,x                           ; $32EF05
+  CMP.w DATA_32EEB3,y                   ; $32EF07
+  BEQ CODE_32EF12                       ; $32EF0A
+  CLC                                   ; $32EF0C
+  ADC.w DATA_32EEB1,y                   ; $32EF0D
+  STA.b $AA,x                           ; $32EF10
+CODE_32EF12:
+  JSR CODE_32D294                       ; $32EF12
+  LDA.b #$08                            ; $32EF15
+  STA.b $B6,x                           ; $32EF17
+  JSR CODE_32D288                       ; $32EF19
+CODE_32EF1C:
+  LDA.w $15EA,x                         ; $32EF1C
+  PHA                                   ; $32EF1F
+  CLC                                   ; $32EF20
+  ADC.b #$04                            ; $32EF21
+  STA.w $15EA,x                         ; $32EF23
+  JSL CODE_3190B2                       ; $32EF26
+  LDY.w $15EA,x                         ; $32EF2A
+  LDA.b #$60                            ; $32EF2D
+  STA.w $0302,y                         ; $32EF2F
+  LDA.b $14                             ; $32EF32
+  ASL                                   ; $32EF34
+  ASL                                   ; $32EF35
+  ASL                                   ; $32EF36
+  AND.b #$C0                            ; $32EF37
+  ORA.b #$30                            ; $32EF39
+  STA.w $0303,y                         ; $32EF3B
+  PLA                                   ; $32EF3E
+  STA.w $15EA,x                         ; $32EF3F
+  JSR CODE_32D378                       ; $32EF42
+  LDA.b $00                             ; $32EF45
+  CLC                                   ; $32EF47
+  ADC.b #$04                            ; $32EF48
+  STA.w $0300,y                         ; $32EF4A
+  LDA.b $01                             ; $32EF4D
+  CLC                                   ; $32EF4F
+  ADC.b #$04                            ; $32EF50
+  STA.w $0301,y                         ; $32EF52
+  LDA.b #$4D                            ; $32EF55
+  STA.w $0302,y                         ; $32EF57
+  LDA.b #$39                            ; $32EF5A
+  STA.w $0303,y                         ; $32EF5C
+  LDY.b #$00                            ; $32EF5F
+  LDA.b #$00                            ; $32EF61
+  JSR CODE_32B7A7                       ; $32EF63
+  RTS                                   ; $32EF66
+
+CODE_32EF67:
+  LDA.w $18E3                           ; $32EF67
+  CMP.b #$0A                            ; $32EF6A
+  BCC CODE_32EFAA                       ; $32EF6C
+  LDY.b #$0B                            ; $32EF6E
+CODE_32EF70:
+  LDA.w $14C8,y                         ; $32EF70
+  BEQ CODE_32EF7B                       ; $32EF73
+  DEY                                   ; $32EF75
+  CPY.b #$09                            ; $32EF76
+  BNE CODE_32EF70                       ; $32EF78
+  RTS                                   ; $32EF7A
+CODE_32EF7B:
+  LDA.b #$08                            ; $32EF7B
+  STA.w $14C8,y                         ; $32EF7D
+  LDA.b #$78                            ; $32EF80
+  STA.w $009E,y                         ; $32EF82
+  LDA.b $E4,x                           ; $32EF85
+  STA.w $00E4,y                         ; $32EF87
+  LDA.w $14E0,x                         ; $32EF8A
+  STA.w $14E0,y                         ; $32EF8D
+  LDA.b $D8,x                           ; $32EF90
+  STA.w $00D8,y                         ; $32EF92
+  LDA.w $14D4,x                         ; $32EF95
+  STA.w $14D4,y                         ; $32EF98
+  PHX                                   ; $32EF9B
+  TYX                                   ; $32EF9C
+  JSL CODE_37F7D2                       ; $32EF9D
+  LDA.b #$E0                            ; $32EFA1
+  STA.b $AA,x                           ; $32EFA3
+  INC.w $157C,x                         ; $32EFA5
+  PLX                                   ; $32EFA8
+  RTS                                   ; $32EFA9
+CODE_32EFAA:
+  LDA.w $1570,x                         ; $32EFAA
+  CMP.b #$0B                            ; $32EFAD
+  BCS CODE_32EFBB                       ; $32EFAF
+  LDY.b #$07                            ; $32EFB1
+CODE_32EFB3:
+  LDA.w $170B,y                         ; $32EFB3
+  BEQ CODE_32EFBC                       ; $32EFB6
+  DEY                                   ; $32EFB8
+  BPL CODE_32EFB3                       ; $32EFB9
+CODE_32EFBB:
+  RTS                                   ; $32EFBB
+CODE_32EFBC:
+  LDA.b #$0A                            ; $32EFBC
+  STA.w $170B,y                         ; $32EFBE
+  LDA.b $E4,x                           ; $32EFC1
+  CLC                                   ; $32EFC3
+  ADC.b #$04                            ; $32EFC4
+  STA.w $171F,y                         ; $32EFC6
+  LDA.w $14E0,x                         ; $32EFC9
+  ADC.b #$00                            ; $32EFCC
+  STA.w $1733,y                         ; $32EFCE
+  LDA.b $D8,x                           ; $32EFD1
+  STA.w $1715,y                         ; $32EFD3
+  LDA.w $14D4,x                         ; $32EFD6
+  STA.w $1729,y                         ; $32EFD9
+  LDA.b #$D0                            ; $32EFDC
+  STA.w $173D,y                         ; $32EFDE
+  LDA.b #$00                            ; $32EFE1
+  STA.w $1747,y                         ; $32EFE3
+  STA.w $1765,y                         ; $32EFE6
+  RTS                                   ; $32EFE9
 DATA_32EFEA:
 ; data, 4 bytes (extent guessed); from read at $32F018
   incbin "!baserom":$196FEA..$196FEE    ; $32EFEA-$32EFED (4 bytes)
@@ -8493,7 +14345,747 @@ CODE_32F011:
   LDA.b #$7F                            ; $32F024
   STA.b $D7                             ; $32F026
   RTS                                   ; $32F028
-  incbin "!baserom":$197029..$19757C    ; $32F029-$32F57B (1363 bytes)
+
+CODE_32F029:
+  PHB                                   ; $32F029
+  PHK                                   ; $32F02A
+  PLB                                   ; $32F02B
+  JSR CODE_32F035                       ; $32F02C
+  PLB                                   ; $32F02F
+  RTL                                   ; $32F030
+DATA_32F031:
+; data, 4 bytes (extent guessed); from read at $32F090
+  incbin "!baserom":$197031..$197035    ; $32F031-$32F034 (4 bytes)
+
+CODE_32F035:
+  JSR CODE_32F011                       ; $32F035
+  LDA.b $9D                             ; $32F038
+  BEQ CODE_32F03F                       ; $32F03A
+  JMP CODE_32F0D8                       ; $32F03C
+CODE_32F03F:
+  JSL CODE_318032                       ; $32F03F
+  LDA.w $1540,x                         ; $32F043
+  BEQ CODE_32F061                       ; $32F046
+  CMP.b #$01                            ; $32F048
+  BNE CODE_32F050                       ; $32F04A
+  LDA.b #$08                            ; $32F04C
+  BRA CODE_32F052                       ; $32F04E
+CODE_32F050:
+  AND.b #$0E                            ; $32F050
+CODE_32F052:
+  STA.b $00                             ; $32F052
+  LDA.w $15F6,x                         ; $32F054
+  AND.b #$F1                            ; $32F057
+  ORA.b $00                             ; $32F059
+  STA.w $15F6,x                         ; $32F05B
+  JMP CODE_32F0D8                       ; $32F05E
+CODE_32F061:
+  JSR CODE_32D288                       ; $32F061
+  JSR CODE_32D294                       ; $32F064
+  JSR CODE_32D025                       ; $32F067
+  INC.w $1570,x                         ; $32F06A
+  LDA.w $151C,x                         ; $32F06D
+  BEQ CODE_32F086                       ; $32F070
+  INC.w $1570,x                         ; $32F072
+  INC.w $1534,x                         ; $32F075
+  LDA.w $1534,x                         ; $32F078
+  AND.b #$3F                            ; $32F07B
+  BNE CODE_32F086                       ; $32F07D
+  JSR CODE_32D4FA                       ; $32F07F
+  TYA                                   ; $32F082
+  STA.w $157C,x                         ; $32F083
+CODE_32F086:
+  LDY.w $157C,x                         ; $32F086
+  LDA.w $151C,x                         ; $32F089
+  BEQ CODE_32F090                       ; $32F08C
+  INY                                   ; $32F08E
+  INY                                   ; $32F08F
+CODE_32F090:
+  LDA.w DATA_32F031,y                   ; $32F090
+  STA.b $B6,x                           ; $32F093
+  INC.b $AA,x                           ; $32F095
+  JSL CODE_319138                       ; $32F097
+  LDA.w $1588,x                         ; $32F09B
+  AND.b #$03                            ; $32F09E
+  BNE CODE_32F0AE                       ; $32F0A0
+  LDA.w $1588,x                         ; $32F0A2
+  AND.b #$04                            ; $32F0A5
+  BEQ CODE_32F0AE                       ; $32F0A7
+  JSR CODE_32FFD1                       ; $32F0A9
+  BRA CODE_32F0C3                       ; $32F0AC
+CODE_32F0AE:
+  LDA.w $15AC,x                         ; $32F0AE
+  BNE CODE_32F0C3                       ; $32F0B1
+  LDA.w $157C,x                         ; $32F0B3
+  EOR.b #$01                            ; $32F0B6
+  STA.w $157C,x                         ; $32F0B8
+  STZ.w $1602,x                         ; $32F0BB
+  LDA.b #$08                            ; $32F0BE
+  STA.w $15AC,x                         ; $32F0C0
+CODE_32F0C3:
+  JSR CODE_32F0DB                       ; $32F0C3
+  LDA.w $1602,x                         ; $32F0C6
+  INC.w $1602,x                         ; $32F0C9
+  AND.b #$07                            ; $32F0CC
+  BNE CODE_32F0D8                       ; $32F0CE
+  LDA.b $C2,x                           ; $32F0D0
+  ASL                                   ; $32F0D2
+  ORA.w $157C,x                         ; $32F0D3
+  STA.b $C2,x                           ; $32F0D6
+
+CODE_32F0D8:
+  JMP CODE_32F110                       ; $32F0D8
+
+CODE_32F0DB:
+  PHX                                   ; $32F0DB
+  PHB                                   ; $32F0DC
+  REP.b #$30                            ; $32F0DD
+  LDA.b $D5                             ; $32F0DF
+  CLC                                   ; $32F0E1
+  ADC.w #$007D                          ; $32F0E2
+  TAX                                   ; $32F0E5
+  LDA.b $D5                             ; $32F0E6
+  CLC                                   ; $32F0E8
+  ADC.w #$007F                          ; $32F0E9
+  TAY                                   ; $32F0EC
+  LDA.w #$007D                          ; $32F0ED
+  MVP $7F,$7F                           ; $32F0F0
+  SEP.b #$30                            ; $32F0F3
+  PLB                                   ; $32F0F5
+  PLX                                   ; $32F0F6
+  LDY.b #$00                            ; $32F0F7
+  LDA.b $E4,x                           ; $32F0F9
+  STA.b [$D5],y                         ; $32F0FB
+  LDA.b $D8,x                           ; $32F0FD
+  INY                                   ; $32F0FF
+  STA.b [$D5],y                         ; $32F100
+  RTS                                   ; $32F102
+DATA_32F103:
+; data, 5 bytes (extent guessed); from read at $32F141
+  incbin "!baserom":$197103..$197108    ; $32F103-$32F107 (5 bytes)
+DATA_32F108:
+; data, 4 bytes (extent guessed); from read at $32F165
+  incbin "!baserom":$197108..$19710C    ; $32F108-$32F10B (4 bytes)
+DATA_32F10C:
+; data, 4 bytes (extent guessed); from read at $32F175
+  incbin "!baserom":$19710C..$197110    ; $32F10C-$32F10F (4 bytes)
+
+CODE_32F110:
+  JSR CODE_32D378                       ; $32F110
+  LDA.w $1570,x                         ; $32F113
+  STA.b $03                             ; $32F116
+  LDA.w $15F6,x                         ; $32F118
+  STA.b $07                             ; $32F11B
+  LDA.w $151C,x                         ; $32F11D
+  STA.b $08                             ; $32F120
+  LDA.b $C2,x                           ; $32F122
+  STA.b $02                             ; $32F124
+  TYA                                   ; $32F126
+  CLC                                   ; $32F127
+  ADC.b #$04                            ; $32F128
+  TAY                                   ; $32F12A
+  LDX.b #$00                            ; $32F12B
+CODE_32F12D:
+  PHX                                   ; $32F12D
+  STX.b $05                             ; $32F12E
+  LDA.b $03                             ; $32F130
+  LSR                                   ; $32F132
+  LSR                                   ; $32F133
+  LSR                                   ; $32F134
+  NOP                                   ; $32F135
+  NOP                                   ; $32F136
+  NOP                                   ; $32F137
+  NOP                                   ; $32F138
+  CLC                                   ; $32F139
+  ADC.b $05                             ; $32F13A
+  AND.b #$03                            ; $32F13C
+  STA.b $06                             ; $32F13E
+  PHY                                   ; $32F140
+  LDY.w DATA_32F103,x                   ; $32F141
+  LDA.b $08                             ; $32F144
+  BEQ CODE_32F14D                       ; $32F146
+  TYA                                   ; $32F148
+  LSR                                   ; $32F149
+  AND.b #$FE                            ; $32F14A
+  TAY                                   ; $32F14C
+CODE_32F14D:
+  STY.b $09                             ; $32F14D
+  LDA.b [$D5],y                         ; $32F14F
+  PLY                                   ; $32F151
+  SEC                                   ; $32F152
+  SBC.b $1A                             ; $32F153
+  STA.w $0300,y                         ; $32F155
+  PHY                                   ; $32F158
+  LDY.b $09                             ; $32F159
+  INY                                   ; $32F15B
+  LDA.b [$D5],y                         ; $32F15C
+  PLY                                   ; $32F15E
+  SEC                                   ; $32F15F
+  SBC.b $1C                             ; $32F160
+  LDX.b $06                             ; $32F162
+  SEC                                   ; $32F164
+  SBC.w DATA_32F108,x                   ; $32F165
+  STA.w $0301,y                         ; $32F168
+  PLX                                   ; $32F16B
+  PHX                                   ; $32F16C
+  LDA.b #$8C                            ; $32F16D
+  CPX.b #$00                            ; $32F16F
+  BEQ CODE_32F178                       ; $32F171
+  LDX.b $06                             ; $32F173
+  LDA.w DATA_32F10C,x                   ; $32F175
+CODE_32F178:
+  STA.w $0302,y                         ; $32F178
+  PLX                                   ; $32F17B
+  LDA.b $07                             ; $32F17C
+  ORA.b $64                             ; $32F17E
+  LSR.b $02                             ; $32F180
+  BCS CODE_32F186                       ; $32F182
+  ORA.b #$40                            ; $32F184
+CODE_32F186:
+  STA.w $0303,y                         ; $32F186
+  PHY                                   ; $32F189
+  TYA                                   ; $32F18A
+  LSR                                   ; $32F18B
+  LSR                                   ; $32F18C
+  TAY                                   ; $32F18D
+  LDA.b #$02                            ; $32F18E
+  STA.w $0460,y                         ; $32F190
+  PLY                                   ; $32F193
+  INY                                   ; $32F194
+  INY                                   ; $32F195
+  INY                                   ; $32F196
+  INY                                   ; $32F197
+  INX                                   ; $32F198
+  CPX.b #$05                            ; $32F199
+  BNE CODE_32F12D                       ; $32F19B
+  LDX.w $15E9                           ; $32F19D
+  LDA.b $08                             ; $32F1A0
+  BEQ CODE_32F1C7                       ; $32F1A2
+  PHX                                   ; $32F1A4
+  LDY.w $15EA,x                         ; $32F1A5
+  LDA.w $157C,x                         ; $32F1A8
+  TAX                                   ; $32F1AB
+  LDA.w $0304,y                         ; $32F1AC
+  CLC                                   ; $32F1AF
+  ADC.w DATA_32F2D5,x                   ; $32F1B0
+  PLX                                   ; $32F1B3
+  STA.w $0300,y                         ; $32F1B4
+  LDA.w $0305,y                         ; $32F1B7
+  STA.w $0301,y                         ; $32F1BA
+  LDA.b #$88                            ; $32F1BD
+  STA.w $0302,y                         ; $32F1BF
+  LDA.w $0307,y                         ; $32F1C2
+  BRA CODE_32F1EF                       ; $32F1C5
+CODE_32F1C7:
+  PHX                                   ; $32F1C7
+  LDY.w $15EA,x                         ; $32F1C8
+  LDA.w $157C,x                         ; $32F1CB
+  TAX                                   ; $32F1CE
+  LDA.w $0304,y                         ; $32F1CF
+  CLC                                   ; $32F1D2
+  ADC.w DATA_32F2D3,x                   ; $32F1D3
+  PLX                                   ; $32F1D6
+  STA.w $0300,y                         ; $32F1D7
+  LDA.w $0305,y                         ; $32F1DA
+  SEC                                   ; $32F1DD
+  SBC.b #$08                            ; $32F1DE
+  STA.w $0301,y                         ; $32F1E0
+  LDA.b #$98                            ; $32F1E3
+  STA.w $0302,y                         ; $32F1E5
+  LDA.w $0307,y                         ; $32F1E8
+  AND.b #$F1                            ; $32F1EB
+  ORA.b #$0A                            ; $32F1ED
+CODE_32F1EF:
+  STA.w $0303,y                         ; $32F1EF
+  TYA                                   ; $32F1F2
+  LSR                                   ; $32F1F3
+  LSR                                   ; $32F1F4
+  TAY                                   ; $32F1F5
+  LDA.b #$00                            ; $32F1F6
+  STA.w $0460,y                         ; $32F1F8
+  LDA.b #$05                            ; $32F1FB
+  LDY.b #$FF                            ; $32F1FD
+  JSR CODE_32B7A7                       ; $32F1FF
+  LDA.b $E4,x                           ; $32F202
+  STA.b $00                             ; $32F204
+  LDA.w $14E0,x                         ; $32F206
+  STA.b $01                             ; $32F209
+  REP.b #$20                            ; $32F20B
+  LDA.b $00                             ; $32F20D
+  SEC                                   ; $32F20F
+  SBC.b $94                             ; $32F210
+  CLC                                   ; $32F212
+  ADC.w #$0050                          ; $32F213
+  CMP.w #$00A0                          ; $32F216
+  SEP.b #$20                            ; $32F219
+  BCS CODE_32F295                       ; $32F21B
+  LDA.w $14C8,x                         ; $32F21D
+  CMP.b #$08                            ; $32F220
+  BNE CODE_32F295                       ; $32F222
+  LDA.b #$04                            ; $32F224
+  STA.b $00                             ; $32F226
+  LDY.w $15EA,x                         ; $32F228
+
+CODE_32F22B:
+  LDA.w $0304,y                         ; $32F22B
+  SEC                                   ; $32F22E
+  SBC.b $7E                             ; $32F22F
+  ADC.b #$0C                            ; $32F231
+  CMP.b #$18                            ; $32F233
+  BCS CODE_32F29B                       ; $32F235
+  LDA.w $0305,y                         ; $32F237
+  SEC                                   ; $32F23A
+  SBC.b $80                             ; $32F23B
+  SBC.b #$10                            ; $32F23D
+  PHY                                   ; $32F23F
+  LDY.w $187A                           ; $32F240
+  BEQ CODE_32F247                       ; $32F243
+  SBC.b #$10                            ; $32F245
+CODE_32F247:
+  PLY                                   ; $32F247
+  CLC                                   ; $32F248
+  ADC.b #$0C                            ; $32F249
+  CMP.b #$18                            ; $32F24B
+  BCS CODE_32F29B                       ; $32F24D
+  LDA.w $1490                           ; $32F24F
+  BNE CODE_32F29D                       ; $32F252
+  LDA.w $154C,x                         ; $32F254
+  ORA.b $81                             ; $32F257
+  BNE CODE_32F29B                       ; $32F259
+  LDA.b #$08                            ; $32F25B
+  STA.w $154C,x                         ; $32F25D
+  LDA.w $1697                           ; $32F260
+  BNE CODE_32F26B                       ; $32F263
+  LDA.b $7D                             ; $32F265
+  CMP.b #$08                            ; $32F267
+  BMI CODE_32F296                       ; $32F269
+CODE_32F26B:
+  LDA.b #$03                            ; $32F26B
+  STA.w $1DF9                           ; $32F26D
+  JSL CODE_31AA33                       ; $32F270
+  LDA.w $151C,x                         ; $32F274
+  ORA.w $15D0,x                         ; $32F277
+  BNE CODE_32F295                       ; $32F27A
+  JSL CODE_31AB99                       ; $32F27C
+  LDA.w $1697                           ; $32F280
+  INC.w $1697                           ; $32F283
+  JSL CODE_32ACE5                       ; $32F286
+  LDA.b #$40                            ; $32F28A
+  STA.w $1540,x                         ; $32F28C
+  INC.w $151C,x                         ; $32F28F
+  JSR CODE_32F2D7                       ; $32F292
+CODE_32F295:
+  RTS                                   ; $32F295
+CODE_32F296:
+  JSL CODE_30F5B7                       ; $32F296
+  RTS                                   ; $32F29A
+CODE_32F29B:
+  BRA CODE_32F2C7                       ; $32F29B
+CODE_32F29D:
+  LDA.b #$02                            ; $32F29D
+  STA.w $14C8,x                         ; $32F29F
+  LDA.b #$D0                            ; $32F2A2
+  STA.b $AA,x                           ; $32F2A4
+  INC.w $18D2                           ; $32F2A6
+  LDA.w $18D2                           ; $32F2A9
+  CMP.b #$09                            ; $32F2AC
+  BCC CODE_32F2B5                       ; $32F2AE
+  LDA.b #$09                            ; $32F2B0
+  STA.w $18D2                           ; $32F2B2
+CODE_32F2B5:
+  JSL CODE_32ACE5                       ; $32F2B5
+  LDY.w $18D2                           ; $32F2B9
+  CPY.b #$08                            ; $32F2BC
+  BCS CODE_32F2C6                       ; $32F2BE
+  LDA.w DATA_32D57F,y                   ; $32F2C0
+  STA.w $1DF9                           ; $32F2C3
+CODE_32F2C6:
+  RTS                                   ; $32F2C6
+CODE_32F2C7:
+  INY                                   ; $32F2C7
+  INY                                   ; $32F2C8
+  INY                                   ; $32F2C9
+  INY                                   ; $32F2CA
+  DEC.b $00                             ; $32F2CB
+  BMI CODE_32F2D2                       ; $32F2CD
+  JMP CODE_32F22B                       ; $32F2CF
+CODE_32F2D2:
+  RTS                                   ; $32F2D2
+DATA_32F2D3:
+; data, 2 bytes (extent guessed); from read at $32F1D3
+  incbin "!baserom":$1972D3..$1972D5    ; $32F2D3-$32F2D4 (2 bytes)
+DATA_32F2D5:
+; data, 2 bytes (extent guessed); from read at $32F1B0
+  incbin "!baserom":$1972D5..$1972D7    ; $32F2D5-$32F2D6 (2 bytes)
+
+CODE_32F2D7:
+  LDY.b #$07                            ; $32F2D7
+CODE_32F2D9:
+  LDA.w $170B,y                         ; $32F2D9
+  BEQ CODE_32F2E2                       ; $32F2DC
+  DEY                                   ; $32F2DE
+  BPL CODE_32F2D9                       ; $32F2DF
+  RTS                                   ; $32F2E1
+CODE_32F2E2:
+  LDA.b #$0E                            ; $32F2E2
+  STA.w $170B,y                         ; $32F2E4
+  LDA.b #$01                            ; $32F2E7
+  STA.w $1765,y                         ; $32F2E9
+  LDA.b $E4,x                           ; $32F2EC
+  STA.w $171F,y                         ; $32F2EE
+  LDA.w $14E0,x                         ; $32F2F1
+  STA.w $1733,y                         ; $32F2F4
+  LDA.b $D8,x                           ; $32F2F7
+  STA.w $1715,y                         ; $32F2F9
+  LDA.b $D8,x                           ; $32F2FC
+  STA.w $1729,y                         ; $32F2FE
+  LDA.b #$D0                            ; $32F301
+  STA.w $173D,y                         ; $32F303
+  LDA.b $B6,x                           ; $32F306
+  EOR.b #$FF                            ; $32F308
+  INC                                   ; $32F30A
+  STA.w $1747,y                         ; $32F30B
+  RTS                                   ; $32F30E
+
+CODE_32F30F:
+  PHB                                   ; $32F30F
+  PHK                                   ; $32F310
+  PLB                                   ; $32F311
+  JSR CODE_32F317                       ; $32F312
+  PLB                                   ; $32F315
+  RTL                                   ; $32F316
+
+CODE_32F317:
+  LDA.w $15AC,x                         ; $32F317
+  BEQ CODE_32F321                       ; $32F31A
+  LDA.b #$04                            ; $32F31C
+  STA.w $1602,x                         ; $32F31E
+CODE_32F321:
+  JSR CODE_32F3EA                       ; $32F321
+  JSR CODE_32D288                       ; $32F324
+  JSR CODE_32D294                       ; $32F327
+  LDA.b $AA,x                           ; $32F32A
+  CLC                                   ; $32F32C
+  ADC.b #$03                            ; $32F32D
+  STA.b $AA,x                           ; $32F32F
+  LDA.b $C2,x                           ; $32F331
+  JSL SMW_JumpEngine                    ; $32F333
+DATA_32F337:
+  dw CODE_32F342                        ; $32F337
+  dw CODE_32F38F                        ; $32F339
+  incbin "!baserom":$19733B..$197342    ; $32F33B-$32F341 (7 bytes)
+CODE_32F342:
+  LDY.w $157C,x                         ; $32F342
+  LDA.w $F340,y                         ; $32F345
+  STA.b $B6,x                           ; $32F348
+  STZ.w $1602,x                         ; $32F34A
+  LDA.b $AA,x                           ; $32F34D
+  BMI CODE_32F370                       ; $32F34F
+  LDA.b $D8,x                           ; $32F351
+  CMP.b #$E8                            ; $32F353
+  BCC CODE_32F370                       ; $32F355
+  AND.b #$F8                            ; $32F357
+  STA.b $D8,x                           ; $32F359
+  LDA.b #$F0                            ; $32F35B
+  STA.b $AA,x                           ; $32F35D
+  LDA.b $E4,x                           ; $32F35F
+  CLC                                   ; $32F361
+  ADC.b #$30                            ; $32F362
+  CMP.b #$60                            ; $32F364
+  BCC CODE_32F381                       ; $32F366
+  LDA.w $1570,x                         ; $32F368
+  BEQ CODE_32F371                       ; $32F36B
+  DEC.w $1570,x                         ; $32F36D
+CODE_32F370:
+  RTS                                   ; $32F370
+CODE_32F371:
+  INC.b $C2,x                           ; $32F371
+  JSL CODE_31ACF9                       ; $32F373
+  AND.b #$03                            ; $32F377
+  TAY                                   ; $32F379
+  LDA.w $F33C,y                         ; $32F37A
+  STA.w $1570,x                         ; $32F37D
+  RTS                                   ; $32F380
+CODE_32F381:
+  LDA.w $154C,x                         ; $32F381
+  BNE CODE_32F38E                       ; $32F384
+  JSR CODE_32F3C1                       ; $32F386
+  LDA.b #$10                            ; $32F389
+  STA.w $154C,x                         ; $32F38B
+CODE_32F38E:
+  RTS                                   ; $32F38E
+CODE_32F38F:
+  STZ.b $AA,x                           ; $32F38F
+  STZ.b $B6,x                           ; $32F391
+  STZ.w $1602,x                         ; $32F393
+  LDA.w $1540,x                         ; $32F396
+  BEQ CODE_32F3A3                       ; $32F399
+  CMP.b #$08                            ; $32F39B
+  BCS CODE_32F3A2                       ; $32F39D
+  INC.w $1602,x                         ; $32F39F
+CODE_32F3A2:
+  RTS                                   ; $32F3A2
+CODE_32F3A3:
+  LDA.w $1570,x                         ; $32F3A3
+  BEQ CODE_32F3B7                       ; $32F3A6
+  DEC.w $1570,x                         ; $32F3A8
+  JSL CODE_31ACF9                       ; $32F3AB
+  AND.b #$1F                            ; $32F3AF
+  ORA.b #$0A                            ; $32F3B1
+  STA.w $1540,x                         ; $32F3B3
+  RTS                                   ; $32F3B6
+CODE_32F3B7:
+  STZ.b $C2,x                           ; $32F3B7
+  JSL CODE_31ACF9                       ; $32F3B9
+  AND.b #$01                            ; $32F3BD
+  BNE CODE_32F3CE                       ; $32F3BF
+
+CODE_32F3C1:
+  LDA.w $157C,x                         ; $32F3C1
+  EOR.b #$01                            ; $32F3C4
+  STA.w $157C,x                         ; $32F3C6
+  LDA.b #$0A                            ; $32F3C9
+  STA.w $15AC,x                         ; $32F3CB
+CODE_32F3CE:
+  JSL CODE_31ACF9                       ; $32F3CE
+  AND.b #$03                            ; $32F3D2
+  CLC                                   ; $32F3D4
+  ADC.b #$02                            ; $32F3D5
+  STA.w $1570,x                         ; $32F3D7
+  RTS                                   ; $32F3DA
+DATA_32F3DB:
+; data, 5 bytes (extent guessed); from read at $32F416
+  incbin "!baserom":$1973DB..$1973E0    ; $32F3DB-$32F3DF (5 bytes)
+DATA_32F3E0:
+; data, 2 bytes (extent guessed); from read at $32F3F4
+  incbin "!baserom":$1973E0..$1973E2    ; $32F3E0-$32F3E1 (2 bytes)
+DATA_32F3E2:
+; data, 4 bytes (extent guessed); from read at $32F3EE
+  incbin "!baserom":$1973E2..$1973E6    ; $32F3E2-$32F3E5 (4 bytes)
+DATA_32F3E6:
+; data, 4 bytes (extent guessed); from read at $32F3FD
+  incbin "!baserom":$1973E6..$1973EA    ; $32F3E6-$32F3E9 (4 bytes)
+
+CODE_32F3EA:
+  TXA                                   ; $32F3EA
+  AND.b #$03                            ; $32F3EB
+  TAY                                   ; $32F3ED
+  LDA.w DATA_32F3E2,y                   ; $32F3EE
+  LDY.w $157C,x                         ; $32F3F1
+  ORA.w DATA_32F3E0,y                   ; $32F3F4
+  STA.b $02                             ; $32F3F7
+  TXA                                   ; $32F3F9
+  AND.b #$03                            ; $32F3FA
+  TAY                                   ; $32F3FC
+  LDA.w DATA_32F3E6,y                   ; $32F3FD
+  TAY                                   ; $32F400
+  LDA.b $E4,x                           ; $32F401
+  SEC                                   ; $32F403
+  SBC.b $1A                             ; $32F404
+  STA.w $0200,y                         ; $32F406
+  LDA.b $D8,x                           ; $32F409
+  SEC                                   ; $32F40B
+  SBC.b $1C                             ; $32F40C
+  STA.w $0201,y                         ; $32F40E
+  PHX                                   ; $32F411
+  LDA.w $1602,x                         ; $32F412
+  TAX                                   ; $32F415
+  LDA.w DATA_32F3DB,x                   ; $32F416
+  STA.w $0202,y                         ; $32F419
+  PLX                                   ; $32F41C
+  LDA.b $02                             ; $32F41D
+  STA.w $0203,y                         ; $32F41F
+  TYA                                   ; $32F422
+  LSR                                   ; $32F423
+  LSR                                   ; $32F424
+  TAY                                   ; $32F425
+  LDA.b #$00                            ; $32F426
+  STA.w $0420,y                         ; $32F428
+  RTS                                   ; $32F42B
+
+CODE_32F42C:
+  PHB                                   ; $32F42C
+  PHK                                   ; $32F42D
+  PLB                                   ; $32F42E
+  JSR CODE_32F434                       ; $32F42F
+  PLB                                   ; $32F432
+  RTL                                   ; $32F433
+
+CODE_32F434:
+  INC.w $1570,x                         ; $32F434
+  LDY.b #$04                            ; $32F437
+  LDA.w $1570,x                         ; $32F439
+  AND.b #$40                            ; $32F43C
+  BEQ CODE_32F442                       ; $32F43E
+  LDY.b #$FE                            ; $32F440
+CODE_32F442:
+  STY.b $B6,x                           ; $32F442
+  LDA.b #$FC                            ; $32F444
+  STA.b $AA,x                           ; $32F446
+  JSR CODE_32D294                       ; $32F448
+  LDA.w $1540,x                         ; $32F44B
+  BNE CODE_32F453                       ; $32F44E
+  JSR CODE_32D288                       ; $32F450
+CODE_32F453:
+  JSR CODE_32F47C                       ; $32F453
+  LDA.b $D8,x                           ; $32F456
+  SEC                                   ; $32F458
+  SBC.b $1C                             ; $32F459
+  CMP.b #$F0                            ; $32F45B
+  BNE CODE_32F462                       ; $32F45D
+  STZ.w $14C8,x                         ; $32F45F
+CODE_32F462:
+  RTS                                   ; $32F462
+DATA_32F463:
+; data, 25 bytes (extent guessed); from read at $32F488
+  incbin "!baserom":$197463..$19747C    ; $32F463-$32F47B (25 bytes)
+
+CODE_32F47C:
+  LDA.b $14                             ; $32F47C
+  AND.b #$0F                            ; $32F47E
+  BNE CODE_32F485                       ; $32F480
+  INC.w $151C,x                         ; $32F482
+CODE_32F485:
+  LDY.w $151C,x                         ; $32F485
+  LDA.w DATA_32F463,y                   ; $32F488
+  STA.b $00                             ; $32F48B
+  LDY.w $15EA,x                         ; $32F48D
+  LDA.b $E4,x                           ; $32F490
+  SEC                                   ; $32F492
+  SBC.b $1A                             ; $32F493
+  PHA                                   ; $32F495
+  SEC                                   ; $32F496
+  SBC.b $00                             ; $32F497
+  STA.w $0300,y                         ; $32F499
+  PLA                                   ; $32F49C
+  CLC                                   ; $32F49D
+  ADC.b $00                             ; $32F49E
+  STA.w $0304,y                         ; $32F4A0
+  LDA.b $D8,x                           ; $32F4A3
+  SEC                                   ; $32F4A5
+  SBC.b $1C                             ; $32F4A6
+  STA.w $0301,y                         ; $32F4A8
+  STA.w $0305,y                         ; $32F4AB
+  LDA.b #$C5                            ; $32F4AE
+  STA.w $0302,y                         ; $32F4B0
+  STA.w $0306,y                         ; $32F4B3
+  LDA.b #$05                            ; $32F4B6
+  STA.w $0303,y                         ; $32F4B8
+  ORA.b #$40                            ; $32F4BB
+  STA.w $0307,y                         ; $32F4BD
+  TYA                                   ; $32F4C0
+  LSR                                   ; $32F4C1
+  LSR                                   ; $32F4C2
+  TAY                                   ; $32F4C3
+  LDA.b #$02                            ; $32F4C4
+  STA.w $0460,y                         ; $32F4C6
+  STA.w $0461,y                         ; $32F4C9
+  RTS                                   ; $32F4CC
+
+CODE_32F4CD:
+  PHB                                   ; $32F4CD
+  PHK                                   ; $32F4CE
+  PLB                                   ; $32F4CF
+  JSR CODE_32F4D5                       ; $32F4D0
+  PLB                                   ; $32F4D3
+  RTL                                   ; $32F4D4
+
+CODE_32F4D5:
+  LDA.b #$01                            ; $32F4D5
+  STA.w $1B96                           ; $32F4D7
+  LDA.b $E4,x                           ; $32F4DA
+  AND.b #$10                            ; $32F4DC
+  BNE CODE_32F4E6                       ; $32F4DE
+  JSR CODE_32F4EB                       ; $32F4E0
+  JSR CODE_32F53E                       ; $32F4E3
+CODE_32F4E6:
+  RTS                                   ; $32F4E6
+DATA_32F4E7:
+; data, 2 bytes (extent guessed); from read at $32F51C
+  incbin "!baserom":$1974E7..$1974E9    ; $32F4E7-$32F4E8 (2 bytes)
+DATA_32F4E9:
+; data, 2 bytes (extent guessed); from read at $32F522
+  incbin "!baserom":$1974E9..$1974EB    ; $32F4E9-$32F4EA (2 bytes)
+
+CODE_32F4EB:
+  LDA.w $15EA,x                         ; $32F4EB
+  CLC                                   ; $32F4EE
+  ADC.b #$08                            ; $32F4EF
+  TAY                                   ; $32F4F1
+  LDA.b #$B8                            ; $32F4F2
+  STA.w $0300,y                         ; $32F4F4
+  STA.w $0304,y                         ; $32F4F7
+  LDA.b #$B0                            ; $32F4FA
+  STA.w $0301,y                         ; $32F4FC
+  LDA.b #$B8                            ; $32F4FF
+  STA.w $0305,y                         ; $32F501
+  LDA.b $13                             ; $32F504
+  AND.b #$03                            ; $32F506
+  BNE CODE_32F516                       ; $32F508
+  PHY                                   ; $32F50A
+  JSL CODE_31ACF9                       ; $32F50B
+  PLY                                   ; $32F50F
+  AND.b #$03                            ; $32F510
+  BNE CODE_32F516                       ; $32F512
+  INC.b $C2,x                           ; $32F514
+CODE_32F516:
+  PHX                                   ; $32F516
+  LDA.b $C2,x                           ; $32F517
+  AND.b #$01                            ; $32F519
+  TAX                                   ; $32F51B
+  LDA.w DATA_32F4E7,x                   ; $32F51C
+  STA.w $0302,y                         ; $32F51F
+  LDA.w DATA_32F4E9,x                   ; $32F522
+  STA.w $0306,y                         ; $32F525
+  LDA.b #$35                            ; $32F528
+  STA.w $0303,y                         ; $32F52A
+  STA.w $0307,y                         ; $32F52D
+  TYA                                   ; $32F530
+  LSR                                   ; $32F531
+  LSR                                   ; $32F532
+  TAY                                   ; $32F533
+  LDA.b #$00                            ; $32F534
+  STA.w $0460,y                         ; $32F536
+  STA.w $0461,y                         ; $32F539
+  PLX                                   ; $32F53C
+  RTS                                   ; $32F53D
+
+CODE_32F53E:
+  LDA.b $14                             ; $32F53E
+  AND.b #$3F                            ; $32F540
+  BNE CODE_32F547                       ; $32F542
+  JSR CODE_32F548                       ; $32F544
+CODE_32F547:
+  RTS                                   ; $32F547
+
+CODE_32F548:
+  LDY.b #$09                            ; $32F548
+CODE_32F54A:
+  LDA.w $14C8,y                         ; $32F54A
+  BEQ CODE_32F553                       ; $32F54D
+  DEY                                   ; $32F54F
+  BPL CODE_32F54A                       ; $32F550
+  RTS                                   ; $32F552
+CODE_32F553:
+  LDA.b #$8B                            ; $32F553
+  STA.w $009E,y                         ; $32F555
+  LDA.b #$08                            ; $32F558
+  STA.w $14C8,y                         ; $32F55A
+  PHX                                   ; $32F55D
+  TYX                                   ; $32F55E
+  JSL CODE_37F7D2                       ; $32F55F
+  LDA.b #$BB                            ; $32F563
+  STA.b $E4,x                           ; $32F565
+  LDA.b #$00                            ; $32F567
+  STA.w $14E0,x                         ; $32F569
+  LDA.b #$00                            ; $32F56C
+  STA.w $14D4,x                         ; $32F56E
+  LDA.b #$E0                            ; $32F571
+  STA.b $D8,x                           ; $32F573
+  LDA.b #$20                            ; $32F575
+  STA.w $1540,x                         ; $32F577
+  PLX                                   ; $32F57A
+  RTS                                   ; $32F57B
 
 CODE_32F57C:
   PHB                                   ; $32F57C
@@ -8518,7 +15110,74 @@ CODE_32F58C:
   JSR CODE_32F639                       ; $32F58F
   PLB                                   ; $32F592
   RTL                                   ; $32F593
-  incbin "!baserom":$197594..$197619    ; $32F594-$32F618 (133 bytes)
+
+CODE_32F594:
+  PHB                                   ; $32F594
+  PHK                                   ; $32F595
+  PLB                                   ; $32F596
+  PHX                                   ; $32F597
+  JSR CODE_32F5D0                       ; $32F598
+  PLX                                   ; $32F59B
+  PLB                                   ; $32F59C
+  RTL                                   ; $32F59D
+DATA_32F59E:
+; data, 10 bytes (extent guessed); from read at $32F5DC
+  incbin "!baserom":$19759E..$1975A8    ; $32F59E-$32F5A7 (10 bytes)
+DATA_32F5A8:
+; data, 10 bytes (extent guessed); from read at $32F5E4
+  incbin "!baserom":$1975A8..$1975B2    ; $32F5A8-$32F5B1 (10 bytes)
+DATA_32F5B2:
+; data, 10 bytes (extent guessed); from read at $32F5F2
+  incbin "!baserom":$1975B2..$1975BC    ; $32F5B2-$32F5BB (10 bytes)
+DATA_32F5BC:
+; data, 10 bytes (extent guessed); from read at $32F5F8
+  incbin "!baserom":$1975BC..$1975C6    ; $32F5BC-$32F5C5 (10 bytes)
+DATA_32F5C6:
+; data, 10 bytes (extent guessed); from read at $32F5FE
+  incbin "!baserom":$1975C6..$1975D0    ; $32F5C6-$32F5CF (10 bytes)
+
+CODE_32F5D0:
+  LDA.b $1A                             ; $32F5D0
+  CMP.b #$46                            ; $32F5D2
+  BCS CODE_32F618                       ; $32F5D4
+  LDX.b #$09                            ; $32F5D6
+  LDY.b #$A0                            ; $32F5D8
+CODE_32F5DA:
+  STZ.b $02                             ; $32F5DA
+  LDA.w DATA_32F59E,x                   ; $32F5DC
+  SEC                                   ; $32F5DF
+  SBC.b $1A                             ; $32F5E0
+  STA.b $00                             ; $32F5E2
+  LDA.w DATA_32F5A8,x                   ; $32F5E4
+  SBC.b $1B                             ; $32F5E7
+  BEQ CODE_32F5ED                       ; $32F5E9
+  INC.b $02                             ; $32F5EB
+CODE_32F5ED:
+  LDA.b $00                             ; $32F5ED
+  STA.w $0300,y                         ; $32F5EF
+  LDA.w DATA_32F5B2,x                   ; $32F5F2
+  STA.w $0301,y                         ; $32F5F5
+  LDA.w DATA_32F5BC,x                   ; $32F5F8
+  STA.w $0302,y                         ; $32F5FB
+  LDA.w DATA_32F5C6,x                   ; $32F5FE
+  STA.w $0303,y                         ; $32F601
+  PHY                                   ; $32F604
+  TYA                                   ; $32F605
+  LSR                                   ; $32F606
+  LSR                                   ; $32F607
+  TAY                                   ; $32F608
+  LDA.b #$02                            ; $32F609
+  ORA.b $02                             ; $32F60B
+  STA.w $0460,y                         ; $32F60D
+  PLY                                   ; $32F610
+  INY                                   ; $32F611
+  INY                                   ; $32F612
+  INY                                   ; $32F613
+  INY                                   ; $32F614
+  DEX                                   ; $32F615
+  BPL CODE_32F5DA                       ; $32F616
+CODE_32F618:
+  RTS                                   ; $32F618
 DATA_32F619:
 ; data, 8 bytes (extent guessed); from read at $32F640
   incbin "!baserom":$197619..$197621    ; $32F619-$32F620 (8 bytes)
@@ -8777,7 +15436,7 @@ CODE_32F820:
   RTS                                   ; $32F820
 
 CODE_32F821:
-  JSL CODE_3086C3                       ; $32F821
+  JSL SMW_JumpEngine                    ; $32F821
 DATA_32F825:
   dw CODE_32F820                        ; $32F825
   dw CODE_32FDBC                        ; $32F827
@@ -9671,4 +16330,16 @@ CODE_32FFC2:
   ADC.w $1E2A,x                         ; $32FFCA
   STA.w $1E2A,x                         ; $32FFCD
   RTS                                   ; $32FFD0
-  incbin "!baserom":$197FD1..$198000    ; $32FFD1-$32FFFF (47 bytes)
+
+CODE_32FFD1:
+  LDA.w $1588,x                         ; $32FFD1
+  BMI CODE_32FFDD                       ; $32FFD4
+  LDA.b #$00                            ; $32FFD6
+  LDY.w $15B8,x                         ; $32FFD8
+  BEQ CODE_32FFDF                       ; $32FFDB
+CODE_32FFDD:
+  LDA.b #$18                            ; $32FFDD
+CODE_32FFDF:
+  STA.b $AA,x                           ; $32FFDF
+  RTS                                   ; $32FFE1
+  incbin "!baserom":$197FE2..$198000    ; $32FFE2-$32FFFF (30 bytes)

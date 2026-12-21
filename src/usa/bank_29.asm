@@ -13,7 +13,7 @@ org $298000
 ;===========================================================================
 ; Module 4 (Super Mario Bros. 3) - bank $29
 ;===========================================================================
-CODE_298000:
+SMB3_ObjInit_9E:
   LDA.b $5F,x                           ; $298000
   CLC                                   ; $298002
   ADC.b #$08                            ; $298003
@@ -23,7 +23,7 @@ CODE_298000:
   LDA.b $56,x                           ; $29800B
   STA.b $4D,x                           ; $29800D
   RTL                                   ; $29800F
-CODE_298010:
+SMB3_ObjMain_9E:
   LDA.w $0691,x                         ; $298010
   BEQ CODE_298018                       ; $298013
   DEC.w $0691,x                         ; $298015
@@ -177,12 +177,12 @@ CODE_29813F:
 CODE_298143:
   JSL CODE_279EDE                       ; $298143
   RTL                                   ; $298147
-CODE_298148:
+SMB3_ObjInit_B3:
   JSL CODE_27A838                       ; $298148
   LDA.w $C55E,y                         ; $29814C
   STA.b $8C,x                           ; $29814F
   RTL                                   ; $298151
-CODE_298152:
+SMB3_ObjMain_B3:
   LDA.w $0565                           ; $298152
   LSR                                   ; $298155
   LSR                                   ; $298156
@@ -227,7 +227,7 @@ CODE_2981AE:
 CODE_2981B3:
   LDA.b $A7,x                           ; $2981B3
   AND.b #$03                            ; $2981B5
-  BEQ CODE_2981CA                       ; $2981B7
+  BEQ SMB3_ObjInit_B0                   ; $2981B7
 
 CODE_2981B9:
   LDA.b #$20                            ; $2981B9
@@ -235,16 +235,16 @@ CODE_2981B9:
   JSL CODE_279906                       ; $2981BE
   JSL CODE_27A7F0                       ; $2981C2
   JSL CODE_27A7F0                       ; $2981C6
-CODE_2981CA:
+SMB3_ObjInit_B0:
   RTL                                   ; $2981CA
-CODE_2981CB:
+SMB3_ObjMain_B0:
   JSL CODE_279BC4                       ; $2981CB
   JSR CODE_2981E6                       ; $2981CF
   LDA.w $0661,x                         ; $2981D2
   CMP.b #$02                            ; $2981D5
-  BNE CODE_2981CA                       ; $2981D7
+  BNE SMB3_ObjInit_B0                   ; $2981D7
   LDA.b $9C                             ; $2981D9
-  BNE CODE_2981CA                       ; $2981DB
+  BNE SMB3_ObjInit_B0                   ; $2981DB
   JSL CODE_27A7F0                       ; $2981DD
   JSL CODE_279B70                       ; $2981E1
   RTL                                   ; $2981E5
@@ -352,7 +352,7 @@ CODE_29824C:
   SEP.b #$10                            ; $2982BC
 CODE_2982BE:
   RTS                                   ; $2982BE
-CODE_2982BF:
+SMB3_ObjInit_9D:
   LDA.b $71,x                           ; $2982BF
   CLC                                   ; $2982C1
   ADC.b #$0F                            ; $2982C2
@@ -361,7 +361,7 @@ CODE_2982BF:
   ADC.b #$00                            ; $2982C8
   STA.b $56,x                           ; $2982CA
   RTL                                   ; $2982CC
-CODE_2982CD:
+SMB3_ObjInit_B2:
   DEC.b $71,x                           ; $2982CD
   LDA.b $71,x                           ; $2982CF
   CMP.b #$FF                            ; $2982D1
@@ -369,7 +369,7 @@ CODE_2982CD:
   DEC.b $56,x                           ; $2982D5
 CODE_2982D7:
   RTL                                   ; $2982D7
-CODE_2982D8:
+SMB3_ObjMain_9D:
   JSL CODE_279BC4                       ; $2982D8
   LDA.b $9C                             ; $2982DC
   BNE CODE_298301                       ; $2982DE
@@ -548,7 +548,7 @@ CODE_2983FE:
   STA.b $01                             ; $298411
 CODE_298413:
   LDA.b $01                             ; $298413
-  JSL CODE_2989AB                       ; $298415
+  JSL SMB3_ObjMain_AB                   ; $298415
   BCC CODE_29841E                       ; $298419
   BRL CODE_2984D8                       ; $29841B
 CODE_29841E:
@@ -666,11 +666,11 @@ CODE_2984EA:
   JSL CODE_279B70                       ; $2984F0
 CODE_2984F4:
   RTS                                   ; $2984F4
-CODE_2984F5:
+SMB3_ObjInit_A3:
   LDY.b #$21                            ; $2984F5
   LDA.b #$10                            ; $2984F7
   BNE CODE_2984FF                       ; $2984F9
-CODE_2984FB:
+SMB3_ObjInit_A1:
   LDY.b #$19                            ; $2984FB
   LDA.b #$08                            ; $2984FD
 CODE_2984FF:
@@ -680,10 +680,10 @@ CODE_2984FF:
   LDA.b #$80                            ; $298504
   STA.w $0679,x                         ; $298506
   BNE CODE_298511                       ; $298509
-CODE_29850B:
+SMB3_ObjInit_A2:
   LDY.b #$21                            ; $29850B
   BNE CODE_298511                       ; $29850D
-CODE_29850F:
+SMB3_ObjInit_A0:
   LDY.b #$19                            ; $29850F
 CODE_298511:
   LDA.b $71,x                           ; $298511
@@ -700,7 +700,7 @@ CODE_298511:
   ADC.b #$08                            ; $298527
   STA.b $5F,x                           ; $298529
   RTL                                   ; $29852B
-CODE_29852C:
+SMB3_ObjMain_A0:
   JSL CODE_279BC4                       ; $29852C
   LDA.b $4D,x                           ; $298530
   LDY.w $0679,x                         ; $298532
@@ -965,7 +965,7 @@ CODE_298751:
   INC.w $1FD2,x                         ; $298755
   LDA.b $4D,x                           ; $298758
   AND.b #$03                            ; $29875A
-  JSL CODE_20FB20                       ; $29875C
+  JSL SMB3_JumpEngine                   ; $29875C
 DATA_298760:
   dw CODE_2987F6                        ; $298760
   dw CODE_298768                        ; $298762
@@ -1143,14 +1143,14 @@ CODE_2988A6:
   STA.w $05A1,y                         ; $2988AE
   LDX.b $9B                             ; $2988B1
   RTS                                   ; $2988B3
-CODE_2988B4:
+SMB3_ObjInit_AA:
   LDA.b $71,x                           ; $2988B4
   CLC                                   ; $2988B6
   ADC.b #$03                            ; $2988B7
   STA.b $71,x                           ; $2988B9
 CODE_2988BB:
   RTL                                   ; $2988BB
-CODE_2988BC:
+SMB3_ObjMain_AA:
   JSL CODE_279BC4                       ; $2988BC
   LDA.w $0681,x                         ; $2988C0
   BNE CODE_2988BB                       ; $2988C3
@@ -1263,7 +1263,7 @@ CODE_29896C:
   LDX.b $9B                             ; $2989A8
   RTL                                   ; $2989AA
 
-CODE_2989AB:
+SMB3_ObjMain_AB:
   STX.b $03                             ; $2989AB
   STY.b $02                             ; $2989AD
   STA.b $01                             ; $2989AF
@@ -1302,15 +1302,15 @@ CODE_2989E8:
   LDA.b $01                             ; $2989EA
   LDX.b $03                             ; $2989EC
   RTL                                   ; $2989EE
-CODE_2989EF:
+SMB3_ObjInit_AC:
   DEC.b $71,x                           ; $2989EF
   LDY.b $71,x                           ; $2989F1
   INY                                   ; $2989F3
-  BNE CODE_2989F8                       ; $2989F4
+  BNE SMB3_ObjInit_AB                   ; $2989F4
   DEC.b $56,x                           ; $2989F6
-CODE_2989F8:
+SMB3_ObjInit_AB:
   RTL                                   ; $2989F8
-CODE_2989F9:
+SMB3_ObjInit_AD:
   INC.b $4D,x                           ; $2989F9
 
 CODE_2989FB:
@@ -1318,7 +1318,7 @@ CODE_2989FB:
   LDA.w $C5CF,y                         ; $2989FF
   STA.w $0679,x                         ; $298A02
   RTL                                   ; $298A05
-CODE_298A06:
+SMB3_ObjMain_AD:
   LDA.w $0661,x                         ; $298A06
   CMP.b #$02                            ; $298A09
   BEQ CODE_298A11                       ; $298A0B
@@ -1404,7 +1404,7 @@ CODE_298AA9:
 
 CODE_298AAA:
   LDA.b $68,x                           ; $298AAA
-  JSL CODE_20FB20                       ; $298AAC
+  JSL SMB3_JumpEngine                   ; $298AAC
 DATA_298AB0:
   dw CODE_298ABE                        ; $298AB0
   dw CODE_298AD7                        ; $298AB2
@@ -1593,7 +1593,7 @@ CODE_298BFC:
   STA.w $0679,x                         ; $298C02
   JSL CODE_279EE2                       ; $298C05
   RTS                                   ; $298C09
-CODE_298C0A:
+SMB3_ObjInit_AE:
   LDA.b $71,x                           ; $298C0A
   SEC                                   ; $298C0C
   SBC.b #$01                            ; $298C0D
@@ -1603,7 +1603,7 @@ CODE_298C0A:
   STA.b $56,x                           ; $298C15
 CODE_298C17:
   RTL                                   ; $298C17
-CODE_298C18:
+SMB3_ObjMain_AE:
   JSL CODE_279BC4                       ; $298C18
   JSL CODE_279EBC                       ; $298C1C
   LDA.w $0651,x                         ; $298C20
@@ -1785,14 +1785,14 @@ CODE_298D57:
 
 CODE_298D58:
   LDA.w $0681,x                         ; $298D58
-  BNE CODE_298DCE                       ; $298D5B
+  BNE SMB3_ObjInit_AF                   ; $298D5B
   LDA.w $0651,x                         ; $298D5D
   AND.b #$C0                            ; $298D60
   CMP.b #$C0                            ; $298D62
-  BEQ CODE_298DCE                       ; $298D64
+  BEQ SMB3_ObjInit_AF                   ; $298D64
   JSL CODE_27A43A                       ; $298D66
   TXA                                   ; $298D6A
-  BEQ CODE_298DCE                       ; $298D6B
+  BEQ SMB3_ObjInit_AF                   ; $298D6B
   DEX                                   ; $298D6D
 CODE_298D6E:
   LDA.w $0661,x                         ; $298D6E
@@ -1842,9 +1842,9 @@ CODE_298DC9:
   DEX                                   ; $298DC9
   BPL CODE_298D6E                       ; $298DCA
   LDX.b $9B                             ; $298DCC
-CODE_298DCE:
+SMB3_ObjInit_AF:
   RTL                                   ; $298DCE
-CODE_298DCF:
+SMB3_ObjMain_AF:
   LDA.w $0661,x                         ; $298DCF
   CMP.b #$02                            ; $298DD2
   BEQ CODE_298DDF                       ; $298DD4
@@ -1891,7 +1891,7 @@ CODE_298E1B:
 
 CODE_298E1C:
   LDA.w $1021,x                         ; $298E1C
-  JSL CODE_20FB20                       ; $298E1F
+  JSL SMB3_JumpEngine                   ; $298E1F
 DATA_298E23:
   dw CODE_298E31                        ; $298E23
   dw CODE_298E46                        ; $298E25
@@ -2188,7 +2188,7 @@ CODE_298F9D:
   SEP.b #$10                            ; $299074
 CODE_299076:
   RTS                                   ; $299076
-CODE_299077:
+SMB3_ObjMain_A8:
   JSR CODE_29915E                       ; $299077
   LDA.b $83,x                           ; $29907A
   CMP.b #$C8                            ; $29907C
@@ -2515,13 +2515,13 @@ CODE_2992C8:
 CODE_2992D0:
   STA.w $0679,x                         ; $2992D0
   RTS                                   ; $2992D3
-CODE_2992D4:
+SMB3_ObjInit_9F:
   JSL CODE_27A838                       ; $2992D4
   LDA.w $C61C,y                         ; $2992D8
   STA.b $8C,x                           ; $2992DB
 CODE_2992DD:
   RTL                                   ; $2992DD
-CODE_2992DE:
+SMB3_ObjMain_9F:
   LDA.b $8C,x                           ; $2992DE
   BPL CODE_2992E6                       ; $2992E0
   JSL CODE_27A85A                       ; $2992E2
@@ -2623,10 +2623,10 @@ CODE_2993A1:
   DEC.b $9E,x                           ; $2993A1
 CODE_2993A3:
   RTL                                   ; $2993A3
-CODE_2993A4:
+SMB3_ObjInit_93:
   LDA.b #$02                            ; $2993A4
   STA.w $0679,x                         ; $2993A6
-CODE_2993A9:
+SMB3_ObjInit_90:
   LDA.b #$00                            ; $2993A9
   STA.b $94,x                           ; $2993AB
   STA.b $68,x                           ; $2993AD
@@ -2639,7 +2639,7 @@ CODE_2993A9:
   SBC.b #$00                            ; $2993BB
   STA.b $56,x                           ; $2993BD
   RTL                                   ; $2993BF
-CODE_2993C0:
+SMB3_ObjMain_91:
   LDA.b #$30                            ; $2993C0
   STA.b $68,x                           ; $2993C2
 
@@ -2648,7 +2648,7 @@ CODE_2993C4:
   JSR CODE_2995F3                       ; $2993C7
   JSR CODE_2996A7                       ; $2993CA
   JMP CODE_299431                       ; $2993CD
-CODE_2993D0:
+SMB3_ObjMain_92:
   JSL CODE_2993C4                       ; $2993D0
   LDA.b $9C                             ; $2993D4
   BNE CODE_2993FE                       ; $2993D6
@@ -2672,7 +2672,7 @@ CODE_2993ED:
   STA.b $68,x                           ; $2993FC
 CODE_2993FE:
   RTL                                   ; $2993FE
-CODE_2993FF:
+SMB3_ObjMain_90:
   LDA.w $0518,x                         ; $2993FF
   BNE CODE_299427                       ; $299402
   LDA.b $15                             ; $299404
@@ -3331,7 +3331,7 @@ CODE_29986E:
   STA.b $0C                             ; $299870
 CODE_299872:
   RTS                                   ; $299872
-CODE_299873:
+SMB3_ObjInit_94:
   LDA.b $71,x                           ; $299873
   BNE CODE_299879                       ; $299875
   DEC.b $56,x                           ; $299877
@@ -3344,7 +3344,7 @@ CODE_299879:
   INC.w $0669,x                         ; $299885
 CODE_299888:
   RTL                                   ; $299888
-CODE_299889:
+SMB3_ObjMain_94:
   JSL CODE_279BC4                       ; $299889
   JSR CODE_299994                       ; $29988D
   LDA.b $9C                             ; $299890
@@ -4169,7 +4169,7 @@ CODE_299E7B:
 CODE_299E7F:
   LDA.w $0566                           ; $299E7F
   BEQ CODE_299EA4                       ; $299E82
-  JSL CODE_20FB20                       ; $299E84
+  JSL SMB3_JumpEngine                   ; $299E84
 DATA_299E88:
   dw CODE_299E7A                        ; $299E88
   dw CODE_299FD1                        ; $299E8A
@@ -5232,7 +5232,7 @@ CODE_29A7C3:
 
 CODE_29A821:
   LDA.b $59                             ; $29A821
-  JSL CODE_20FB20                       ; $29A823
+  JSL SMB3_JumpEngine                   ; $29A823
 DATA_29A827:
   dw CODE_29A88D                        ; $29A827
   dw CODE_29A8D7                        ; $29A829
@@ -5423,7 +5423,7 @@ CODE_29A9AB:
   JMP CODE_29A927                       ; $29A9AB
 CODE_29A9AE:
   LDA.w $072E                           ; $29A9AE
-  JSL CODE_20FB20                       ; $29A9B1
+  JSL SMB3_JumpEngine                   ; $29A9B1
 DATA_29A9B5:
   dw CODE_29A9BB                        ; $29A9B5
   dw CODE_29A9D9                        ; $29A9B7
@@ -6454,7 +6454,7 @@ CODE_29B195:
 
 CODE_29B1A1:
   LDA.b $0F                             ; $29B1A1
-  JSL CODE_20FB20                       ; $29B1A3
+  JSL SMB3_JumpEngine                   ; $29B1A3
 DATA_29B1A7:
   dw CODE_29B1AF                        ; $29B1A7
   dw CODE_29B22C                        ; $29B1A9
@@ -6645,7 +6645,7 @@ CODE_29B332:
   LDY.w $053C,x                         ; $29B343
   BEQ CODE_29B331                       ; $29B346
 CODE_29B348:
-  JSL CODE_20FB20                       ; $29B348
+  JSL SMB3_JumpEngine                   ; $29B348
 DATA_29B34C:
   dw CODE_29B331                        ; $29B34C
   dw CODE_29B331                        ; $29B34E
@@ -7288,7 +7288,7 @@ CODE_29B7FC:
   BEQ CODE_29B808                       ; $29B805
   RTS                                   ; $29B807
 CODE_29B808:
-  JSL CODE_20FB20                       ; $29B808
+  JSL SMB3_JumpEngine                   ; $29B808
 DATA_29B80C:
   dw CODE_29B331                        ; $29B80C
   dw CODE_29B82E                        ; $29B80E
@@ -7464,7 +7464,7 @@ CODE_29B953:
 
 CODE_29B9C4:
   LDA.w $0059                           ; $29B9C4
-  JSL CODE_20FB20                       ; $29B9C7
+  JSL SMB3_JumpEngine                   ; $29B9C7
 DATA_29B9CB:
   dw CODE_29B9D5                        ; $29B9CB
   dw CODE_29A8D7                        ; $29B9CD
@@ -8413,7 +8413,7 @@ CODE_29C06B:
   RTL                                   ; $29C06E
 
 CODE_29C06F:
-  JSL CODE_20FB20                       ; $29C06F
+  JSL SMB3_JumpEngine                   ; $29C06F
 DATA_29C073:
   dw CODE_29C10B                        ; $29C073
   dw CODE_29C10B                        ; $29C075
@@ -8638,7 +8638,7 @@ CODE_29C29E:
 
 CODE_29C2AC:
   LDA.w $0728                           ; $29C2AC
-  JSL CODE_20FB20                       ; $29C2AF
+  JSL SMB3_JumpEngine                   ; $29C2AF
 DATA_29C2B3:
   dw CODE_29C2BD                        ; $29C2B3
   dw CODE_29C43A                        ; $29C2B5
@@ -10746,7 +10746,7 @@ CODE_29D8F2:
 
 CODE_29D8F6:
   LDA.w $041C                           ; $29D8F6
-  JSL CODE_20FB20                       ; $29D8F9
+  JSL SMB3_JumpEngine                   ; $29D8F9
 DATA_29D8FD:
   dw CODE_29D907                        ; $29D8FD
   dw CODE_29D93D                        ; $29D8FF
@@ -10963,7 +10963,7 @@ CODE_29DA80:
 CODE_29DA81:
   LDA.w $041B                           ; $29DA81
   AND.b #$07                            ; $29DA84
-  JSL CODE_20FB20                       ; $29DA86
+  JSL SMB3_JumpEngine                   ; $29DA86
 DATA_29DA8A:
   dw CODE_29DA80                        ; $29DA8A
   dw CODE_29DA80                        ; $29DA8C
@@ -11205,7 +11205,7 @@ CODE_29DC49:
 
 CODE_29DC65:
   LDA.w $1D80,y                         ; $29DC65
-  JSL CODE_20FB20                       ; $29DC68
+  JSL SMB3_JumpEngine                   ; $29DC68
 DATA_29DC6C:
   dw CODE_29DBBA                        ; $29DC6C
   dw CODE_29DC88                        ; $29DC6E
@@ -11675,7 +11675,7 @@ CODE_29E017:
 
 CODE_29E01B:
   LDA.w $0414                           ; $29E01B
-  JSL CODE_20FB20                       ; $29E01E
+  JSL SMB3_JumpEngine                   ; $29E01E
 DATA_29E022:
   dw $0000                              ; $29E022
   dw CODE_29E02E                        ; $29E024
@@ -13331,12 +13331,12 @@ CODE_29F15D:
   PLB                                   ; $29F19A
   RTS                                   ; $29F19B
   incbin "!baserom":$14F19C..$14F800    ; $29F19C-$29F7FF (1636 bytes)
-CODE_29F800:
+SMB3_ObjInit_18:
   LDA.b #$22                            ; $29F800
   STA.w $1CF6,x                         ; $29F802
   INC.w $1FF9,x                         ; $29F805
   RTL                                   ; $29F808
-CODE_29F809:
+SMB3_ObjMain_18:
   LDA.b $9C                             ; $29F809
   BNE CODE_29F851                       ; $29F80B
   LDA.w $0520,x                         ; $29F80D
@@ -13383,7 +13383,7 @@ CODE_29F863:
 
 CODE_29F864:
   LDA.b $68,x                           ; $29F864
-  JSL CODE_20FB20                       ; $29F866
+  JSL SMB3_JumpEngine                   ; $29F866
 DATA_29F86A:
   dw CODE_29F876                        ; $29F86A
   dw CODE_29F8AB                        ; $29F86C
@@ -13432,7 +13432,7 @@ CODE_29F8AB:
   STA.w $1A64                           ; $29F8C7
 CODE_29F8CA:
   LDA.b $4D,x                           ; $29F8CA
-  JSL CODE_20FB20                       ; $29F8CC
+  JSL SMB3_JumpEngine                   ; $29F8CC
 DATA_29F8D0:
   dw CODE_29F8D8                        ; $29F8D0
   dw CODE_29F964                        ; $29F8D2

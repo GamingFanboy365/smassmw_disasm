@@ -572,7 +572,7 @@ CODE_34F847:
   JSR CODE_34F870                       ; $34F847
   BNE CODE_34F81C                       ; $34F84A
   LDA.w $0DE5,x                         ; $34F84C
-  JSL CODE_30872E                       ; $34F84F
+  JSL SMW_JumpEngine                    ; $34F84F
 DATA_34F853:
   dw CODE_34F81C                        ; $34F853
   incbin "!baserom":$1A7855..$1A7869    ; $34F855-$34F868 (20 bytes)

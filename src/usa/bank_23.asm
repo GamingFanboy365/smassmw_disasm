@@ -262,7 +262,7 @@ CODE_238269:
   RTL                                   ; $23826E
 CODE_23826F:
   LDA.w $0729                           ; $23826F
-  JSL CODE_20FB3B                       ; $238272
+  JSL SMB3_JumpEngineLong               ; $238272
 DATA_238276:
   dl CODE_2382C5                        ; $238276
   dl CODE_238631                        ; $238279
@@ -300,7 +300,7 @@ CODE_2382C4:
   RTL                                   ; $2382C4
 CODE_2382C5:
   LDA.w $0728                           ; $2382C5
-  JSL CODE_20FB20                       ; $2382C8
+  JSL SMB3_JumpEngine                   ; $2382C8
 DATA_2382CC:
   dw CODE_2382D2                        ; $2382CC
   dw CODE_238338                        ; $2382CE
@@ -394,7 +394,7 @@ CODE_238408:
 
 CODE_23840D:
   LDA.w $0728                           ; $23840D
-  JSL CODE_20FB3B                       ; $238410
+  JSL SMB3_JumpEngineLong               ; $238410
 DATA_238414:
   dl CODE_23842F                        ; $238414
   dl CODE_238441                        ; $238417
@@ -942,7 +942,7 @@ CODE_23887F:
 
 CODE_238891:
   LDA.w $0417                           ; $238891
-  JSL CODE_20FB20                       ; $238894
+  JSL SMB3_JumpEngine                   ; $238894
 DATA_238898:
   dw CODE_2388A6                        ; $238898
   dw CODE_2388A6                        ; $23889A
@@ -1846,7 +1846,7 @@ CODE_239139:
   TAX                                   ; $239140
   DEX                                   ; $239141
   TXA                                   ; $239142
-  JSL CODE_20FB3B                       ; $239143
+  JSL SMB3_JumpEngineLong               ; $239143
 DATA_239147:
   dl CODE_2392D2                        ; $239147
 CODE_23914A:
@@ -1855,7 +1855,7 @@ CODE_23914A:
 
 CODE_23914E:
   LDA.w $0706                           ; $23914E
-  JSL CODE_20FB3B                       ; $239151
+  JSL SMB3_JumpEngineLong               ; $239151
 DATA_239155:
   dl CODE_2391EF                        ; $239155
   dl CODE_23922C                        ; $239158
@@ -2112,7 +2112,7 @@ CODE_23934E:
 
 CODE_23934F:
   LDA.w $1034                           ; $23934F
-  JSL CODE_20FB20                       ; $239352
+  JSL SMB3_JumpEngine                   ; $239352
 DATA_239356:
   dw CODE_23935E                        ; $239356
   dw CODE_239362                        ; $239358
@@ -2298,7 +2298,7 @@ CODE_23949E:
 
 CODE_2394A2:
   LDA.w $1040                           ; $2394A2
-  JSL CODE_20FB20                       ; $2394A5
+  JSL SMB3_JumpEngine                   ; $2394A5
 DATA_2394A9:
   dw CODE_2394BD                        ; $2394A9
   dw CODE_239513                        ; $2394AB
@@ -2588,7 +2588,7 @@ CODE_239768:
   RTS                                   ; $239771
 CODE_239772:
   LDA.w $0059                           ; $239772
-  JSL CODE_20FB20                       ; $239775
+  JSL SMB3_JumpEngine                   ; $239775
 DATA_239779:
   dw CODE_23977D                        ; $239779
   dw CODE_2397B1                        ; $23977B
@@ -2847,7 +2847,7 @@ DATA_23995F:
   dw CODE_23997B                        ; $239961
 CODE_239963:
   LDA.w $100A                           ; $239963
-  JSL CODE_20FB20                       ; $239966
+  JSL SMB3_JumpEngine                   ; $239966
 DATA_23996A:
   dw CODE_23996E                        ; $23996A
   dw CODE_239972                        ; $23996C
@@ -2950,7 +2950,7 @@ CODE_239A35:
 
 CODE_239A3C:
   LDA.w $100C,x                         ; $239A3C
-  JSL CODE_20FB20                       ; $239A3F
+  JSL SMB3_JumpEngine                   ; $239A3F
 DATA_239A43:
   dw CODE_239A4F                        ; $239A43
   dw CODE_239A6F                        ; $239A45
@@ -3411,7 +3411,7 @@ CODE_239DE8:
 
 CODE_239DEC:
   LDA.w $1041                           ; $239DEC
-  JSL CODE_20FB20                       ; $239DEF
+  JSL SMB3_JumpEngine                   ; $239DEF
 DATA_239DF3:
   dw CODE_239DF9                        ; $239DF3
   dw CODE_239E18                        ; $239DF5
@@ -3486,7 +3486,7 @@ CODE_239E72:
 
 CODE_239E76:
   LDA.w $1034                           ; $239E76
-  JSL CODE_20FB20                       ; $239E79
+  JSL SMB3_JumpEngine                   ; $239E79
 DATA_239E7D:
   dw CODE_239E8F                        ; $239E7D
   dw CODE_239E99                        ; $239E7F
@@ -4282,7 +4282,7 @@ CODE_23A569:
   TAX                                   ; $23A57E
   DEX                                   ; $23A57F
   TXA                                   ; $23A580
-  JSL CODE_20FB3B                       ; $23A581
+  JSL SMB3_JumpEngineLong               ; $23A581
 DATA_23A585:
   dl CODE_23A5FE                        ; $23A585
   dl CODE_23A603                        ; $23A588
@@ -4297,7 +4297,7 @@ CODE_23A5E8:
   CLC                                   ; $23A5ED
   ADC.w $0706                           ; $23A5EE
   TAX                                   ; $23A5F1
-  JSL CODE_20FB20                       ; $23A5F2
+  JSL SMB3_JumpEngine                   ; $23A5F2
 DATA_23A5F6:
   dw CODE_23A635                        ; $23A5F6
   dw CODE_23A63A                        ; $23A5F8
@@ -10873,8 +10873,8 @@ CODE_23D573:
 CODE_23D57E:
   LDA.w $0603,x                         ; $23D57E
   SEC                                   ; $23D581
-  SBC.w DATA_21EC13,y                   ; $23D582
-  CMP.w DATA_21EC03,y                   ; $23D585
+  SBC.w $EC13,y                         ; $23D582
+  CMP.w $EC03,y                         ; $23D585
   BCC CODE_23D590                       ; $23D588
 CODE_23D58A:
   DEY                                   ; $23D58A
@@ -10882,15 +10882,15 @@ CODE_23D58A:
   JMP CODE_23D619                       ; $23D58D
 CODE_23D590:
   CLC                                   ; $23D590
-  ADC.w DATA_21EC0B,y                   ; $23D591
+  ADC.w $EC0B,y                         ; $23D591
   STA.b $05                             ; $23D594
-  LDA.w DATA_21EC23,x                   ; $23D596
-  AND.w DATA_21EC1B,y                   ; $23D599
+  LDA.w $EC23,x                         ; $23D596
+  AND.w $EC1B,y                         ; $23D599
   BEQ CODE_23D58A                       ; $23D59C
   LDA.b #$10                            ; $23D59E
   STA.w $1A45                           ; $23D5A0
   LDY.b $05                             ; $23D5A3
-  LDA.w DATA_21EBC3,y                   ; $23D5A5
+  LDA.w $EBC3,y                         ; $23D5A5
   JSR CODE_23D61C                       ; $23D5A8
   TYA                                   ; $23D5AB
   BNE CODE_23D5B1                       ; $23D5AC
@@ -10898,7 +10898,7 @@ CODE_23D590:
 CODE_23D5B1:
   BMI CODE_23D5D6                       ; $23D5B1
   LDY.b $05                             ; $23D5B3
-  ORA.w DATA_21EBE3,y                   ; $23D5B5
+  ORA.w $EBE3,y                         ; $23D5B5
   STA.w $057C                           ; $23D5B8
   LDA.b #$01                            ; $23D5BB
   STA.w $1200                           ; $23D5BD
@@ -12624,7 +12624,7 @@ CODE_23E1E2:
 
 CODE_23E1E6:
   LDA.w $0075                           ; $23E1E6
-  JSL CODE_20FB20                       ; $23E1E9
+  JSL SMB3_JumpEngine                   ; $23E1E9
 DATA_23E1ED:
   dw CODE_23E1FD                        ; $23E1ED
   dw CODE_23E2AB                        ; $23E1EF
@@ -12652,7 +12652,7 @@ CODE_23E20C:
   LDA.l DATA_23E1F1,x                   ; $23E222
   STA.w $199A                           ; $23E226
   TXA                                   ; $23E229
-  JSL CODE_20FB20                       ; $23E22A
+  JSL SMB3_JumpEngine                   ; $23E22A
 DATA_23E22E:
   dw CODE_23E24B                        ; $23E22E
   dw CODE_23E24B                        ; $23E230
@@ -12726,7 +12726,7 @@ CODE_23E2AB:
   JSR CODE_23E0F3                       ; $23E2AB
   JSR CODE_23E000                       ; $23E2AE
   LDA.w $1F26                           ; $23E2B1
-  JSL CODE_20FB20                       ; $23E2B4
+  JSL SMB3_JumpEngine                   ; $23E2B4
 DATA_23E2B8:
   dw CODE_23E2D0                        ; $23E2B8
   dw CODE_23E2D0                        ; $23E2BA
@@ -12994,7 +12994,7 @@ CODE_23E4D2:
   RTS                                   ; $23E4D5
 CODE_23E4D6:
   LDA.w $1800,x                         ; $23E4D6
-  JSL CODE_20FB20                       ; $23E4D9
+  JSL SMB3_JumpEngine                   ; $23E4D9
 DATA_23E4DD:
   dw CODE_23E4E5                        ; $23E4DD
   dw CODE_23E51E                        ; $23E4DF
@@ -14184,7 +14184,7 @@ CODE_23EDB1:
   TAX                                   ; $23EDCA
   LDA.l DATA_23ECE6,x                   ; $23EDCB
   PLX                                   ; $23EDCF
-  JSL CODE_20FB20                       ; $23EDD0
+  JSL SMB3_JumpEngine                   ; $23EDD0
 DATA_23EDD4:
   dw CODE_23EE02                        ; $23EDD4
   dw CODE_23EDF6                        ; $23EDD6
@@ -14290,7 +14290,7 @@ CODE_23EE7F:
 CODE_23EE87:
   LDA.w $1802,x                         ; $23EE87
   BEQ CODE_23EE76                       ; $23EE8A
-  JSL CODE_20FB20                       ; $23EE8C
+  JSL SMB3_JumpEngine                   ; $23EE8C
 DATA_23EE90:
   dw CODE_23EE76                        ; $23EE90
   dw CODE_23EE98                        ; $23EE92
@@ -14333,7 +14333,7 @@ CODE_23EED4:
 CODE_23EEE0:
   STA.w $1962,x                         ; $23EEE0
   LDA.w $18BB,x                         ; $23EEE3
-  JSL CODE_20FB20                       ; $23EEE6
+  JSL SMB3_JumpEngine                   ; $23EEE6
 DATA_23EEEA:
   dw CODE_23F129                        ; $23EEEA
   dw CODE_23F074                        ; $23EEEC

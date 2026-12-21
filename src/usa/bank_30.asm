@@ -22,7 +22,7 @@ SMW_NMI_Jump:
 
 SMW_IRQ_Jump:
   JMP SMW_IRQ                           ; $308006
-CODE_308009:
+SMW_CopierCheckFailed:
   JML CopierWarningScreen               ; $308009
 
 SMW_Init:
@@ -31,11 +31,11 @@ SMW_Init:
   LDA.b #$AA                            ; $30800F
   STA.l $702000                         ; $308011
   CMP.l $700000                         ; $308015
-  BNE CODE_308009                       ; $308019
+  BNE SMW_CopierCheckFailed             ; $308019
   LDA.b #$55                            ; $30801B
   STA.l $702000                         ; $30801D
   CMP.l $700000                         ; $308021
-  BNE CODE_308009                       ; $308025
+  BNE SMW_CopierCheckFailed             ; $308025
   SEI                                   ; $308027
   STZ.w $4200                           ; $308028
   STZ.w $420C                           ; $30802B
@@ -72,14 +72,14 @@ CODE_308047:
   LDA.b #$03                            ; $308074
   STA.w $2101                           ; $308076
   INC.b $10                             ; $308079
-CODE_30807B:
-  LDA.b $10                             ; $30807B
-  BEQ CODE_30807B                       ; $30807D
+SMW_MainLoop:
+  LDA.b $10                             ; $30807B  waits for $10 (cleared by NMI), INC $13, runs the game mode
+  BEQ SMW_MainLoop                      ; $30807D
   CLI                                   ; $30807F
   INC.b $13                             ; $308080
-  JSR CODE_309306                       ; $308082
+  JSR SMW_RunGameMode                   ; $308082
   STZ.b $10                             ; $308085
-  BRA CODE_30807B                       ; $308087
+  BRA SMW_MainLoop                      ; $308087
 
 SMW_UploadToSPC700:
   PHP                                   ; $308089
@@ -732,8 +732,8 @@ CODE_3086B3:
   JSL $7F812E                           ; $3086BE
   RTS                                   ; $3086C2
 
-CODE_3086C3:
-  STY.b $03                             ; $3086C3
+SMW_JumpEngine:
+  STY.b $03                             ; $3086C3  JSL here, then a dw table: A = index
   PLY                                   ; $3086C5
   STY.b $00                             ; $3086C6
   REP.b #$30                            ; $3086C8
@@ -749,8 +749,8 @@ CODE_3086C3:
   LDY.b $03                             ; $3086D9
   JML [$0000]                           ; $3086DB
 
-CODE_3086DE:
-  STY.b $05                             ; $3086DE
+SMW_JumpEngineLong:
+  STY.b $05                             ; $3086DE  JSL here, then a dl table: A = index
   PLY                                   ; $3086E0
   STY.b $02                             ; $3086E1
   REP.b #$30                            ; $3086E3
@@ -1949,52 +1949,52 @@ CODE_3092D9:
   RTS                                   ; $3092F6
   incbin "!baserom":$1812F7..$181306    ; $3092F7-$309305 (15 bytes)
 
-CODE_309306:
-  LDA.w $0100                           ; $309306
-  JSL CODE_3086C3                       ; $309309
+SMW_RunGameMode:
+  LDA.w $0100                           ; $309306  JSL SMW_JumpEngine on $0100
+  JSL SMW_JumpEngine                    ; $309309
 DATA_30930D:
-  dw CODE_309375                        ; $30930D
-  dw CODE_3093C3                        ; $30930F
-  dw CODE_309F82                        ; $309311
-  dw CODE_30967E                        ; $309313
-  dw CODE_309A5B                        ; $309315
-  dw CODE_309F82                        ; $309317
-  dw CODE_3093D1                        ; $309319
-  dw CODE_309C5C                        ; $30931B
-  dw CODE_309CEA                        ; $30931D
-  dw CODE_309AF8                        ; $30931F
-  dw CODE_309DF6                        ; $309321
-  dw CODE_309F82                        ; $309323
-  dw CODE_30A09A                        ; $309325
-  dw CODE_309F82                        ; $309327
-  dw CODE_30A1D1                        ; $309329
-  dw CODE_309F39                        ; $30932B
-  dw CODE_30965E                        ; $30932D
-  dw CODE_3096A5                        ; $30932F
-  dw CODE_30A5B7                        ; $309331
-  dw CODE_309F39                        ; $309333
-  dw CODE_30A1ED                        ; $309335
-  dw CODE_309F82                        ; $309337
-  dw CODE_309720                        ; $309339
-  dw CODE_309729                        ; $30933B
-  dw CODE_309F82                        ; $30933D
-  dw CODE_309438                        ; $30933F
-  dw CODE_309F82                        ; $309341
-  dw CODE_3094CD                        ; $309343
-  dw CODE_309F82                        ; $309345
-  dw CODE_309553                        ; $309347
-  dw CODE_309F82                        ; $309349
-  dw CODE_30957B                        ; $30934B
-  dw CODE_309F82                        ; $30934D
-  dw CODE_30958C                        ; $30934F
-  dw CODE_309F82                        ; $309351
-  dw CODE_309591                        ; $309353
-  dw CODE_309F82                        ; $309355
-  dw CODE_3095FC                        ; $309357
-  dw CODE_309F82                        ; $309359
-  dw CODE_30960D                        ; $30935B
-  dw CODE_309F8F                        ; $30935D
-  dw CODE_30965D                        ; $30935F
+  dw SMW_GameMode_00                    ; $30930D
+  dw SMW_GameMode_01                    ; $30930F
+  dw SMW_GameMode_02                    ; $309311
+  dw SMW_GameMode_03                    ; $309313
+  dw SMW_GameMode_04                    ; $309315
+  dw SMW_GameMode_02                    ; $309317
+  dw SMW_GameMode_06                    ; $309319
+  dw SMW_GameMode_07                    ; $30931B
+  dw SMW_GameMode_08                    ; $30931D
+  dw SMW_GameMode_09                    ; $30931F
+  dw SMW_GameMode_0A                    ; $309321
+  dw SMW_GameMode_02                    ; $309323
+  dw SMW_GameMode_0C                    ; $309325
+  dw SMW_GameMode_02                    ; $309327
+  dw SMW_GameMode_0E                    ; $309329
+  dw SMW_GameMode_0F                    ; $30932B
+  dw SMW_GameMode_10                    ; $30932D
+  dw SMW_GameMode_11                    ; $30932F
+  dw SMW_GameMode_12                    ; $309331
+  dw SMW_GameMode_0F                    ; $309333
+  dw SMW_GameMode_14                    ; $309335
+  dw SMW_GameMode_02                    ; $309337
+  dw SMW_GameMode_16                    ; $309339
+  dw SMW_GameMode_17                    ; $30933B
+  dw SMW_GameMode_02                    ; $30933D
+  dw SMW_GameMode_19                    ; $30933F
+  dw SMW_GameMode_02                    ; $309341
+  dw SMW_GameMode_1B                    ; $309343
+  dw SMW_GameMode_02                    ; $309345
+  dw SMW_GameMode_1D                    ; $309347
+  dw SMW_GameMode_02                    ; $309349
+  dw SMW_GameMode_1F                    ; $30934B
+  dw SMW_GameMode_02                    ; $30934D
+  dw SMW_GameMode_21                    ; $30934F
+  dw SMW_GameMode_02                    ; $309351
+  dw SMW_GameMode_23                    ; $309353
+  dw SMW_GameMode_02                    ; $309355
+  dw SMW_GameMode_25                    ; $309357
+  dw SMW_GameMode_02                    ; $309359
+  dw SMW_GameMode_27                    ; $30935B
+  dw SMW_GameMode_28                    ; $30935D
+  dw SMW_GameMode_29                    ; $30935F
 
 CODE_309361:
   STZ.w $4200                           ; $309361
@@ -2003,7 +2003,7 @@ CODE_309361:
   STA.w $2100                           ; $309369
   RTS                                   ; $30936C
   incbin "!baserom":$18136D..$181375    ; $30936D-$309374 (8 bytes)
-CODE_309375:
+SMW_GameMode_00:
   JSR CODE_3085D9                       ; $309375
   JSR CODE_308A5D                       ; $309378
   JSR CODE_30A9AE                       ; $30937B
@@ -2044,7 +2044,7 @@ CODE_3093B1:
   STZ.w $212E                           ; $3093BC
   STZ.w $212F                           ; $3093BF
   RTS                                   ; $3093C2
-CODE_3093C3:
+SMW_GameMode_01:
   JSR CODE_30B898                       ; $3093C3
   JSL Shell_ReadJoyPortBit0             ; $3093C6
   INC.w $0100                           ; $3093CA
@@ -2053,7 +2053,7 @@ CODE_3093CD:
   INC.w $0100                           ; $3093CD
 CODE_3093D0:
   RTS                                   ; $3093D0
-CODE_3093D1:
+SMW_GameMode_06:
   JSR CODE_309A44                       ; $3093D1
   JSR CODE_309CCD                       ; $3093D4
   BEQ CODE_3093FE                       ; $3093D7
@@ -2093,7 +2093,7 @@ CODE_309413:
   STA.b $01                             ; $30941C
   JMP CODE_30CA88                       ; $30941E
   incbin "!baserom":$181421..$181438    ; $309421-$309437 (23 bytes)
-CODE_309438:
+SMW_GameMode_19:
   JSR CODE_3085D9                       ; $309438
   JSR CODE_30A1B9                       ; $30943B
   JSR CODE_308A5D                       ; $30943E
@@ -2155,7 +2155,7 @@ CODE_3094B2:
   LDX.b #$17                            ; $3094C6
   LDY.b #$00                            ; $3094C8
   JSR CODE_3095F2                       ; $3094CA
-CODE_3094CD:
+SMW_GameMode_1B:
   JSL $7F8000                           ; $3094CD
   LDA.w $13C6                           ; $3094D1
   CMP.b #$08                            ; $3094D4
@@ -2223,7 +2223,7 @@ CODE_309544:
   BNE CODE_309544                       ; $30954E
   SEP.b #$30                            ; $309550
   RTS                                   ; $309552
-CODE_309553:
+SMW_GameMode_1D:
   INC.w $13C6                           ; $309553
   LDA.b #$28                            ; $309556
   LDY.b #$01                            ; $309558
@@ -2231,23 +2231,23 @@ CODE_309553:
   DEC.w $0100                           ; $30955D
   LDA.b #$16                            ; $309560
   STA.w $192B                           ; $309562
-  JSR CODE_30A5B7                       ; $309565
+  JSR SMW_GameMode_12                   ; $309565
   DEC.w $0100                           ; $309568
   JSR CODE_309361                       ; $30956B
   JSR CODE_3085D9                       ; $30956E
   JSR CODE_30A9AE                       ; $309571
   JSL CODE_2BA3C9                       ; $309574
   JSR CODE_3095EE                       ; $309578
-CODE_30957B:
+SMW_GameMode_1F:
   JSL $7F8000                           ; $30957B
   JSL CODE_2B939A                       ; $30957F
   INC.b $14                             ; $309583
   JSL CODE_35BB43                       ; $309585
   JMP CODE_308473                       ; $309589
-CODE_30958C:
+SMW_GameMode_21:
   JSL CODE_2B93AD                       ; $30958C
   RTS                                   ; $309590
-CODE_309591:
+SMW_GameMode_23:
   JSR CODE_3085D9                       ; $309591
   JSR CODE_30A1B9                       ; $309594
   JSR CODE_308A5D                       ; $309597
@@ -2285,7 +2285,7 @@ CODE_3095E2:
   JSR CODE_309213                       ; $3095E2
   JSR CODE_309296                       ; $3095E5
   JSR CODE_3085B1                       ; $3095E8
-  JSR CODE_3095FC                       ; $3095EB
+  JSR SMW_GameMode_25                   ; $3095EB
 
 CODE_3095EE:
   LDX.b #$15                            ; $3095EE
@@ -2297,13 +2297,13 @@ CODE_3095F2:
   STA.b $3E                             ; $3095F7
   JMP CODE_30939E                       ; $3095F9
 
-CODE_3095FC:
+SMW_GameMode_25:
   STZ.w $0D84                           ; $3095FC
   JSR CODE_3092D1                       ; $3095FF
   JSL $7F8000                           ; $309602
   JSL CODE_2B93A5                       ; $309606
   JMP CODE_308473                       ; $30960A
-CODE_30960D:
+SMW_GameMode_27:
   JSR CODE_3085D9                       ; $30960D
   JSR CODE_30A1B9                       ; $309610
   JSR CODE_308A5D                       ; $309613
@@ -2335,9 +2335,9 @@ CODE_309630:
   LDX.b #$14                            ; $309656
   LDY.b #$00                            ; $309658
   JMP CODE_3095F2                       ; $30965A
-CODE_30965D:
+SMW_GameMode_29:
   RTS                                   ; $30965D
-CODE_30965E:
+SMW_GameMode_10:
   JSR CODE_3085D9                       ; $30965E
   LDA.w $1425                           ; $309661
   BNE CODE_309678                       ; $309664
@@ -2352,7 +2352,7 @@ CODE_309678:
   JSR CODE_309195                       ; $309678
 CODE_30967B:
   JMP CODE_30937E                       ; $30967B
-CODE_30967E:
+SMW_GameMode_03:
   STZ.w $4200                           ; $30967E
   JSR CODE_308A32                       ; $309681
   LDX.b #$07                            ; $309684
@@ -2373,7 +2373,7 @@ CODE_30969B:
 CODE_30969F:
   STA.w $0109                           ; $30969F
   STY.w $1F11                           ; $3096A2
-CODE_3096A5:
+SMW_GameMode_11:
   STZ.w $4200                           ; $3096A5
   JSR CODE_30F62D                       ; $3096A8
   LDA.w $141A                           ; $3096AB
@@ -2429,11 +2429,11 @@ CODE_309710:
 CODE_30971C:
   JSR CODE_309029                       ; $30971C
   RTL                                   ; $30971F
-CODE_309720:
+SMW_GameMode_16:
   JSR CODE_3085D9                       ; $309720
   JSR CODE_30A848                       ; $309723
   JMP CODE_30937E                       ; $309726
-CODE_309729:
+SMW_GameMode_17:
   JSL $7F8000                           ; $309729
   LDA.w $143C                           ; $30972D
   BNE CODE_30975B                       ; $309730
@@ -2811,9 +2811,9 @@ CODE_309A56:
 CODE_309A57:
   STA.w $0DA0                           ; $309A57
   RTS                                   ; $309A5A
-CODE_309A5B:
+SMW_GameMode_04:
   JSR CODE_309A44                       ; $309A5B
-  JSR CODE_30A5B7                       ; $309A5E
+  JSR SMW_GameMode_12                   ; $309A5E
   STZ.w $0F31                           ; $309A61
   JSR CODE_3085D9                       ; $309A64
   LDA.b #$03                            ; $309A67
@@ -2896,7 +2896,7 @@ CODE_309AF1:
 CODE_309AF4:
   RTS                                   ; $309AF4
   incbin "!baserom":$181AF5..$181AF8    ; $309AF5-$309AF7 (3 bytes)
-CODE_309AF8:
+SMW_GameMode_09:
   REP.b #$20                            ; $309AF8
   LDA.w #$39C9                          ; $309AFA
   LDY.b #$60                            ; $309AFD
@@ -2957,7 +2957,7 @@ CODE_309B5E:
 
 CODE_309B66:
   DEC                                   ; $309B66
-  JSL CODE_3086C3                       ; $309B67
+  JSL SMW_JumpEngine                    ; $309B67
 DATA_309B6B:
   dw CODE_309B6F                        ; $309B6B
   dw CODE_309B78                        ; $309B6D
@@ -3064,7 +3064,7 @@ CODE_309C0B:
   JSR CODE_309D1F                       ; $309C13
   RTL                                   ; $309C16
   incbin "!baserom":$181C17..$181C5C    ; $309C17-$309C5B (69 bytes)
-CODE_309C5C:
+SMW_GameMode_07:
   JSR CODE_309A44                       ; $309C5C
   JSR CODE_309CCD                       ; $309C5F
   BNE CODE_309C97                       ; $309C62
@@ -3096,7 +3096,7 @@ CODE_309C87:
   AND.b #$9F                            ; $309C90
 CODE_309C92:
   STA.b $16                             ; $309C92
-  JMP CODE_30A1ED                       ; $309C94
+  JMP SMW_GameMode_14                   ; $309C94
 
 CODE_309C97:
   LDA.l $701FF2                         ; $309C97
@@ -3140,7 +3140,7 @@ DATA_309CE2:
 DATA_309CE6:
 ; data, 4 bytes (extent guessed); from read at $309BCB
   incbin "!baserom":$181CE6..$181CEA    ; $309CE6-$309CE9 (4 bytes)
-CODE_309CEA:
+SMW_GameMode_08:
   REP.b #$20                            ; $309CEA
   LDA.w #$7393                          ; $309CEC
   LDY.b #$20                            ; $309CEF
@@ -3290,7 +3290,7 @@ CODE_309DF0:
   JSR CODE_309DAB                       ; $309DF0
   SEP.b #$10                            ; $309DF3
   RTL                                   ; $309DF5
-CODE_309DF6:
+SMW_GameMode_0A:
   LDA.w $0DA4                           ; $309DF6
   ORA.w $0DA2                           ; $309DF9
   ORA.w $0DA5                           ; $309DFC
@@ -3428,7 +3428,7 @@ DATA_309F31:
 DATA_309F35:
 ; data, 4 bytes (extent guessed); from read at $349E46
   incbin "!baserom":$181F35..$181F39    ; $309F35-$309F38 (4 bytes)
-CODE_309F39:
+SMW_GameMode_0F:
   DEC.w $0DB1                           ; $309F39
   BPL CODE_309F81                       ; $309F3C
   JSR CODE_309F2B                       ; $309F3E
@@ -3463,14 +3463,14 @@ CODE_309F79:
   STA.w $2106                           ; $309F7E
 CODE_309F81:
   RTS                                   ; $309F81
-CODE_309F82:
+SMW_GameMode_02:
   DEC.w $0DB1                           ; $309F82
   BPL CODE_309F81                       ; $309F85
   JSR CODE_309F2B                       ; $309F87
 CODE_309F8A:
   LDY.w $0DAF                           ; $309F8A
   BRA CODE_309F4E                       ; $309F8D
-CODE_309F8F:
+SMW_GameMode_28:
   DEC.w $0DB1                           ; $309F8F
   BPL CODE_309F81                       ; $309F92
   LDA.b #$08                            ; $309F94
@@ -3582,7 +3582,7 @@ CODE_30A063:
   TSB.b $5B                             ; $30A07B
   RTS                                   ; $30A07D
   incbin "!baserom":$18207E..$18209A    ; $30A07E-$30A099 (28 bytes)
-CODE_30A09A:
+SMW_GameMode_0C:
   JSR CODE_309361                       ; $30A09A
   LDA.w $1B9C                           ; $30A09D
   BEQ CODE_30A0A6                       ; $30A0A0
@@ -3720,7 +3720,7 @@ CODE_30A1C8:
   BPL CODE_30A1C8                       ; $30A1CC
   SEP.b #$10                            ; $30A1CE
   RTS                                   ; $30A1D0
-CODE_30A1D1:
+SMW_GameMode_0E:
   JSR CODE_309A44                       ; $30A1D1
   INC.b $14                             ; $30A1D4
   JSL $7F8000                           ; $30A1D6
@@ -3728,7 +3728,7 @@ CODE_30A1D1:
   JMP CODE_308473                       ; $30A1DE
   incbin "!baserom":$1821E1..$1821ED    ; $30A1E1-$30A1EC (12 bytes)
 
-CODE_30A1ED:
+SMW_GameMode_14:
   LDA.w $1426                           ; $30A1ED
   BEQ CODE_30A1F7                       ; $30A1F0
   JSL CODE_35B10C                       ; $30A1F2
@@ -4176,7 +4176,7 @@ CODE_30A5AF:
   PLB                                   ; $30A5B5
   RTL                                   ; $30A5B6
 
-CODE_30A5B7:
+SMW_GameMode_12:
   JSR CODE_3085D9                       ; $30A5B7
   JSR CODE_30F62D                       ; $30A5BA
   STZ.w $143A                           ; $30A5BD
@@ -5819,7 +5819,7 @@ CODE_30BFC0:
   DEC                                   ; $30BFC4
   PHK                                   ; $30BFC5
   db $62,$03,$00  ; PER                 ; $30BFC6
-  JML CODE_3086C3                       ; $30BFC9
+  JML SMW_JumpEngine                    ; $30BFC9
   incbin "!baserom":$183FCD..$18447E    ; $30BFCD-$30C47D (1201 bytes)
 
 CODE_30C47E:
@@ -5966,7 +5966,7 @@ CODE_30C592:
 
 CODE_30C593:
   LDA.b $71                             ; $30C593
-  JSL CODE_3086C3                       ; $30C595
+  JSL SMW_JumpEngine                    ; $30C595
 DATA_30C599:
   dw CODE_30CC68                        ; $30C599
   dw CODE_30D129                        ; $30C59B
@@ -11022,7 +11022,151 @@ CODE_30FA45:
   LDA.b #$5F                            ; $30FA7A
   STA.w $1540,y                         ; $30FA7C
   RTS                                   ; $30FA7F
-  incbin "!baserom":$187A80..$187BA4    ; $30FA80-$30FBA3 (292 bytes)
+
+CODE_30FA80:
+  STZ.w $13F3                           ; $30FA80
+  STZ.w $1891                           ; $30FA83
+  STZ.w $18C0                           ; $30FA86
+  STZ.w $18B9                           ; $30FA89
+  STZ.w $18DD                           ; $30FA8C
+  LDY.b #$0B                            ; $30FA8F
+CODE_30FA91:
+  LDA.w $14C8,y                         ; $30FA91
+  CMP.b #$08                            ; $30FA94
+  BCC CODE_30FAD1                       ; $30FA96
+  CMP.b #$0B                            ; $30FA98
+  BNE CODE_30FAA3                       ; $30FA9A
+  PHX                                   ; $30FA9C
+  JSR CODE_30FB00                       ; $30FA9D
+  PLX                                   ; $30FAA0
+  BRA CODE_30FAD1                       ; $30FAA1
+CODE_30FAA3:
+  LDA.w $009E,y                         ; $30FAA3
+  CMP.b #$7B                            ; $30FAA6
+  BEQ CODE_30FAB2                       ; $30FAA8
+  LDA.w $15A0,y                         ; $30FAAA
+  ORA.w $186C,y                         ; $30FAAD
+  BNE CODE_30FAC5                       ; $30FAB0
+CODE_30FAB2:
+  LDA.w $1686,y                         ; $30FAB2
+  AND.b #$20                            ; $30FAB5
+  BNE CODE_30FAC5                       ; $30FAB7
+  LDA.b #$10                            ; $30FAB9
+  STA.w $1540,y                         ; $30FABB
+  LDA.b #$06                            ; $30FABE
+  STA.w $14C8,y                         ; $30FAC0
+  BRA CODE_30FAD1                       ; $30FAC3
+CODE_30FAC5:
+  LDA.w $190F,y                         ; $30FAC5
+  AND.b #$02                            ; $30FAC8
+  BNE CODE_30FAD1                       ; $30FACA
+  LDA.b #$00                            ; $30FACC
+  STA.w $14C8,y                         ; $30FACE
+CODE_30FAD1:
+  DEY                                   ; $30FAD1
+  BPL CODE_30FA91                       ; $30FAD2
+  LDY.b #$07                            ; $30FAD4
+  LDA.b #$00                            ; $30FAD6
+CODE_30FAD8:
+  STA.w $170B,y                         ; $30FAD8
+  DEY                                   ; $30FADB
+  BPL CODE_30FAD8                       ; $30FADC
+  RTL                                   ; $30FADE
+DATA_30FADF:
+; data, 28 bytes (extent guessed); from read at $30FB32
+  incbin "!baserom":$187ADF..$187AFB    ; $30FADF-$30FAFA (28 bytes)
+DATA_30FAFB:
+; data, 5 bytes (extent guessed); from read at $30FB39
+  incbin "!baserom":$187AFB..$187B00    ; $30FAFB-$30FAFF (5 bytes)
+
+CODE_30FB00:
+  LDX.b $19                             ; $30FB00
+  LDA.w $1490                           ; $30FB02
+  BEQ CODE_30FB09                       ; $30FB05
+  LDX.b #$04                            ; $30FB07
+CODE_30FB09:
+  LDA.w $187A                           ; $30FB09
+  BEQ CODE_30FB10                       ; $30FB0C
+  LDX.b #$05                            ; $30FB0E
+CODE_30FB10:
+  LDA.w $009E,y                         ; $30FB10
+  CMP.b #$2F                            ; $30FB13
+  BEQ CODE_30FB2D                       ; $30FB15
+  CMP.b #$3E                            ; $30FB17
+  BEQ CODE_30FB2D                       ; $30FB19
+  CMP.b #$80                            ; $30FB1B
+  BEQ CODE_30FB28                       ; $30FB1D
+  CMP.b #$2D                            ; $30FB1F
+  BNE CODE_30FB32                       ; $30FB21
+  TXA                                   ; $30FB23
+  CLC                                   ; $30FB24
+  ADC.b #$07                            ; $30FB25
+  TAX                                   ; $30FB27
+CODE_30FB28:
+  TXA                                   ; $30FB28
+  CLC                                   ; $30FB29
+  ADC.b #$07                            ; $30FB2A
+  TAX                                   ; $30FB2C
+CODE_30FB2D:
+  TXA                                   ; $30FB2D
+  CLC                                   ; $30FB2E
+  ADC.b #$07                            ; $30FB2F
+  TAX                                   ; $30FB31
+CODE_30FB32:
+  LDA.l DATA_30FADF,x                   ; $30FB32
+  LDX.w $0DC2                           ; $30FB36
+  CMP.l DATA_30FAFB,x                   ; $30FB39
+  BNE CODE_30FB41                       ; $30FB3D
+  LDA.b #$78                            ; $30FB3F
+CODE_30FB41:
+  STZ.b $0F                             ; $30FB41
+  CMP.b #$E0                            ; $30FB43
+  BCC CODE_30FB55                       ; $30FB45
+  PHA                                   ; $30FB47
+  AND.b #$0F                            ; $30FB48
+  STA.b $0F                             ; $30FB4A
+  PLA                                   ; $30FB4C
+  CMP.b #$F0                            ; $30FB4D
+  LDA.b #$78                            ; $30FB4F
+  BCS CODE_30FB55                       ; $30FB51
+  LDA.b #$78                            ; $30FB53
+CODE_30FB55:
+  STA.w $009E,y                         ; $30FB55
+  CMP.b #$76                            ; $30FB58
+  BNE CODE_30FB5F                       ; $30FB5A
+  INC.w $13CB                           ; $30FB5C
+CODE_30FB5F:
+  TYX                                   ; $30FB5F
+  JSL CODE_37F7D2                       ; $30FB60
+  LDA.b $0F                             ; $30FB64
+  STA.w $1594,y                         ; $30FB66
+  LDA.b #$0C                            ; $30FB69
+  STA.w $14C8,y                         ; $30FB6B
+  LDA.b #$D0                            ; $30FB6E
+  STA.w $00AA,y                         ; $30FB70
+  LDA.b #$05                            ; $30FB73
+  STA.w $00B6,y                         ; $30FB75
+  LDA.b #$20                            ; $30FB78
+  STA.w $154C,y                         ; $30FB7A
+  LDA.b #$0C                            ; $30FB7D
+  STA.w $1DF9                           ; $30FB7F
+  LDX.b #$03                            ; $30FB82
+CODE_30FB84:
+  LDA.w $17C0,x                         ; $30FB84
+  BEQ CODE_30FB8D                       ; $30FB87
+  DEX                                   ; $30FB89
+  BPL CODE_30FB84                       ; $30FB8A
+  RTS                                   ; $30FB8C
+CODE_30FB8D:
+  LDA.b #$01                            ; $30FB8D
+  STA.w $17C0,x                         ; $30FB8F
+  LDA.w $00D8,y                         ; $30FB92
+  STA.w $17C4,x                         ; $30FB95
+  LDA.w $00E4,y                         ; $30FB98
+  STA.w $17C8,x                         ; $30FB9B
+  LDA.b #$1B                            ; $30FB9E
+  STA.w $17CC,x                         ; $30FBA0
+  RTS                                   ; $30FBA3
 DATA_30FBA4:
 ; data, 8 bytes (extent guessed); from read at $30FBE8
   incbin "!baserom":$187BA4..$187BAC    ; $30FBA4-$30FBAB (8 bytes)
@@ -11434,4 +11578,84 @@ CODE_30FEDF:
   LDA.w $13F9                           ; $30FF00
   STA.w $1779,x                         ; $30FF03
   RTS                                   ; $30FF06
-  incbin "!baserom":$187F07..$188000    ; $30FF07-$30FFFF (249 bytes)
+
+CODE_30FF07:
+  REP.b #$20                            ; $30FF07
+  LDA.w $17BC                           ; $30FF09
+  AND.w #$FF00                          ; $30FF0C
+  BPL CODE_30FF14                       ; $30FF0F
+  ORA.w #$00FF                          ; $30FF11
+CODE_30FF14:
+  XBA                                   ; $30FF14
+  CLC                                   ; $30FF15
+  ADC.b $94                             ; $30FF16
+  STA.b $94                             ; $30FF18
+  LDA.w $17BB                           ; $30FF1A
+  AND.w #$FF00                          ; $30FF1D
+  BPL CODE_30FF25                       ; $30FF20
+  ORA.w #$00FF                          ; $30FF22
+CODE_30FF25:
+  XBA                                   ; $30FF25
+  EOR.w #$FFFF                          ; $30FF26
+  INC                                   ; $30FF29
+  CLC                                   ; $30FF2A
+  ADC.b $96                             ; $30FF2B
+  STA.b $96                             ; $30FF2D
+  SEP.b #$20                            ; $30FF2F
+  RTL                                   ; $30FF31
+
+CODE_30FF32:
+  LDA.w $14E0,x                         ; $30FF32
+  XBA                                   ; $30FF35
+  LDA.b $E4,x                           ; $30FF36
+  REP.b #$20                            ; $30FF38
+  SEC                                   ; $30FF3A
+  SBC.b $1A                             ; $30FF3B
+  STA.b $00                             ; $30FF3D
+  LDA.w #$0030                          ; $30FF3F
+  SEC                                   ; $30FF42
+  SBC.b $00                             ; $30FF43
+  STA.b $22                             ; $30FF45
+  SEP.b #$20                            ; $30FF47
+  LDA.w $14D4,x                         ; $30FF49
+  XBA                                   ; $30FF4C
+  LDA.b $D8,x                           ; $30FF4D
+  REP.b #$20                            ; $30FF4F
+  SEC                                   ; $30FF51
+  SBC.b $1C                             ; $30FF52
+  STA.b $00                             ; $30FF54
+  LDA.w #$0100                          ; $30FF56
+  SEC                                   ; $30FF59
+  SBC.b $00                             ; $30FF5A
+  STA.b $24                             ; $30FF5C
+  SEP.b #$20                            ; $30FF5E
+  RTL                                   ; $30FF60
+
+CODE_30FF61:
+  LDA.w $14E0,x                         ; $30FF61
+  XBA                                   ; $30FF64
+  LDA.b $E4,x                           ; $30FF65
+  REP.b #$20                            ; $30FF67
+  CMP.w #$FF00                          ; $30FF69
+  BMI CODE_30FF73                       ; $30FF6C
+  CMP.w #$0100                          ; $30FF6E
+  BMI CODE_30FF76                       ; $30FF71
+CODE_30FF73:
+  LDA.w #$0100                          ; $30FF73
+CODE_30FF76:
+  STA.b $22                             ; $30FF76
+  SEP.b #$20                            ; $30FF78
+  LDA.w $14D4,x                         ; $30FF7A
+  XBA                                   ; $30FF7D
+  LDA.b $D8,x                           ; $30FF7E
+  REP.b #$20                            ; $30FF80
+  STA.b $00                             ; $30FF82
+  LDA.w #$00A0                          ; $30FF84
+  SEC                                   ; $30FF87
+  SBC.b $00                             ; $30FF88
+  CLC                                   ; $30FF8A
+  ADC.w $1888                           ; $30FF8B
+  STA.b $24                             ; $30FF8E
+  SEP.b #$20                            ; $30FF90
+  RTL                                   ; $30FF92
+  incbin "!baserom":$187F93..$188000    ; $30FF93-$30FFFF (109 bytes)

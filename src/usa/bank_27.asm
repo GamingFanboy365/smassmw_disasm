@@ -80,7 +80,7 @@ CODE_278079:
   RTL                                   ; $27807C
 
 CODE_27807D:
-  JSL CODE_20FB20                       ; $27807D
+  JSL SMB3_JumpEngine                   ; $27807D
 DATA_278081:
   dw CODE_278144                        ; $278081
   dw CODE_2780B3                        ; $278083
@@ -479,7 +479,7 @@ CODE_278522:
 
 CODE_278526:
   LDA.w $1A01                           ; $278526
-  JSL CODE_20FB20                       ; $278529
+  JSL SMB3_JumpEngine                   ; $278529
 DATA_27852D:
   dw CODE_27855A                        ; $27852D
   dw CODE_27855A                        ; $27852F
@@ -1744,11 +1744,11 @@ CODE_278ED2:
   BEQ CODE_278EEA                       ; $278ED5
   LDY.b #$03                            ; $278ED7
 CODE_278ED9:
-  CMP.w DATA_21AF92,y                   ; $278ED9
+  CMP.w $AF92,y                         ; $278ED9
   BNE CODE_278EE7                       ; $278EDC
-  LDA.w DATA_21AF9A,y                   ; $278EDE
+  LDA.w $AF9A,y                         ; $278EDE
   STA.b $B4                             ; $278EE1
-  LDA.w DATA_21AF96,y                   ; $278EE3
+  LDA.w $AF96,y                         ; $278EE3
   RTL                                   ; $278EE6
 CODE_278EE7:
   DEY                                   ; $278EE7
@@ -2030,10 +2030,10 @@ CODE_27910D:
   JSL CODE_27A2C9                       ; $279111
   JSL CODE_27A27D                       ; $279115
   LDA.w $0661,x                         ; $279119
-  JSL CODE_20FB20                       ; $27911C
+  JSL SMB3_JumpEngine                   ; $27911C
 DATA_279120:
   dw CODE_279B7C                        ; $279120
-  dw CODE_279B7E                        ; $279122
+  dw SMB3_RunObjectInit_Near            ; $279122
   dw CODE_279D15                        ; $279124
   dw CODE_2791E8                        ; $279126
   dw CODE_2795A2                        ; $279128
@@ -2835,7 +2835,7 @@ CODE_27974B:
   STA.w $0669,x                         ; $27975F
   PLA                                   ; $279762
 CODE_279763:
-  JSL CODE_20FB20                       ; $279763
+  JSL SMB3_JumpEngine                   ; $279763
 DATA_279767:
   dw CODE_27977B                        ; $279767
   dw CODE_2797B9                        ; $279769
@@ -2846,15 +2846,15 @@ DATA_279767:
   dw CODE_27978E                        ; $279773
   dw CODE_279795                        ; $279775
   dw CODE_2797A0                        ; $279777
-  dw CODE_279789                        ; $279779
+  dw SMB3_RunObjectMain_Near            ; $279779
 CODE_27977B:
   JSL CODE_279D6F                       ; $27977B
   JMP CODE_2797BC                       ; $27977F
 CODE_279782:
-  JSL CODE_279D45                       ; $279782
+  JSL SMB3_RunObjectMain                ; $279782
   JMP CODE_2797BC                       ; $279786
-CODE_279789:
-  JSL CODE_279D45                       ; $279789
+SMB3_RunObjectMain_Near:
+  JSL SMB3_RunObjectMain                ; $279789
   RTS                                   ; $27978D
 CODE_27978E:
   JSL CODE_22C964                       ; $27978E
@@ -3397,11 +3397,11 @@ CODE_279B7C:
   RTS                                   ; $279B7C
 CODE_279B7D:
   RTL                                   ; $279B7D
-CODE_279B7E:
-  JSL CODE_279B83                       ; $279B7E
+SMB3_RunObjectInit_Near:
+  JSL SMB3_RunObjectInit                ; $279B7E
   RTS                                   ; $279B82
 
-CODE_279B83:
+SMB3_RunObjectInit:
   JSL CODE_279C97                       ; $279B83
   INC.w $0661,x                         ; $279B87
   JSL CODE_279BB8                       ; $279B8A
@@ -3415,7 +3415,7 @@ CODE_279B83:
   ADC.b $00                             ; $279B9B
   TAX                                   ; $279B9D
   SEP.b #$20                            ; $279B9E
-  LDA.l DATA_288000,x                   ; $279BA0
+  LDA.l SMB3_ObjInitPtrs,x              ; $279BA0
   STA.b $00                             ; $279BA4
   LDA.l $288001,x                       ; $279BA6
   STA.b $01                             ; $279BAA
@@ -3639,10 +3639,10 @@ CODE_279D2C:
   BEQ CODE_279D40                       ; $279D3D
   RTS                                   ; $279D3F
 CODE_279D40:
-  JSL CODE_279D45                       ; $279D40
+  JSL SMB3_RunObjectMain                ; $279D40
   RTS                                   ; $279D44
 
-CODE_279D45:
+SMB3_RunObjectMain:
   PHX                                   ; $279D45
   REP.b #$30                            ; $279D46
   LDA.w $0671,x                         ; $279D48
@@ -3653,7 +3653,7 @@ CODE_279D45:
   ADC.b $00                             ; $279D52
   TAX                                   ; $279D54
   SEP.b #$20                            ; $279D55
-  LDA.l DATA_28821C,x                   ; $279D57
+  LDA.l SMB3_ObjMainPtrs,x              ; $279D57
   STA.b $00                             ; $279D5B
   LDA.l $28821D,x                       ; $279D5D
   STA.b $01                             ; $279D61
@@ -4236,7 +4236,7 @@ CODE_27A1A1:
   CLC                                   ; $27A1AA
   ADC.b $06                             ; $27A1AB
   TAY                                   ; $27A1AD
-  LDA.w DATA_21AFFB,y                   ; $27A1AE
+  LDA.w $AFFB,y                         ; $27A1AE
   TAY                                   ; $27A1B1
   STY.b $08                             ; $27A1B2
   LDA.w $0661,y                         ; $27A1B4
@@ -4262,7 +4262,7 @@ CODE_27A1D2:
   ASL                                   ; $27A1D7
   TAY                                   ; $27A1D8
   REP.b #$20                            ; $27A1D9
-  LDA.w DATA_21AF6E,y                   ; $27A1DB
+  LDA.w $AF6E,y                         ; $27A1DB
   STA.b $D8                             ; $27A1DE
   SEP.b #$20                            ; $27A1E0
   REP.b #$10                            ; $27A1E2
@@ -4289,7 +4289,7 @@ CODE_27A203:
   REP.b #$30                            ; $27A204
   LDY.w #$000E                          ; $27A206
 CODE_27A209:
-  LDA.w DATA_21AF6E,y                   ; $27A209
+  LDA.w $AF6E,y                         ; $27A209
   STA.b $D8                             ; $27A20C
   TAX                                   ; $27A20E
   LDA.w $0801,x                         ; $27A20F
@@ -4361,7 +4361,7 @@ CODE_27A26C:
 
 CODE_27A27D:
   LDY.w $0671,x                         ; $27A27D
-  LDA.w DATA_21B047,y                   ; $27A280
+  LDA.w $B047,y                         ; $27A280
   AND.b #$70                            ; $27A283
   LSR                                   ; $27A285
   LSR                                   ; $27A286
@@ -4385,7 +4385,7 @@ CODE_27A29C:
   LDA.b $44,x                           ; $27A2A0
   STA.b $0F                             ; $27A2A2
   REP.b #$20                            ; $27A2A4
-  LDA.w DATA_21B00A,y                   ; $27A2A6
+  LDA.w $B00A,y                         ; $27A2A6
   AND.w #$00FF                          ; $27A2A9
   CLC                                   ; $27A2AC
   ADC.b $0E                             ; $27A2AD
@@ -4395,7 +4395,7 @@ CODE_27A29C:
   BCC CODE_27A2C3                       ; $27A2B6
   SEP.b #$20                            ; $27A2B8
   LDA.w $0651,x                         ; $27A2BA
-  ORA.w DATA_21B010,y                   ; $27A2BD
+  ORA.w $B010,y                         ; $27A2BD
   STA.w $0651,x                         ; $27A2C0
 CODE_27A2C3:
   SEP.b #$20                            ; $27A2C3
@@ -4405,7 +4405,7 @@ CODE_27A2C3:
 
 CODE_27A2C9:
   LDY.w $0671,x                         ; $27A2C9
-  LDA.w DATA_21B047,y                   ; $27A2CC
+  LDA.w $B047,y                         ; $27A2CC
   AND.b #$0C                            ; $27A2CF
   LSR                                   ; $27A2D1
   LSR                                   ; $27A2D2
@@ -4588,22 +4588,22 @@ CODE_27A412:
 
 CODE_27A414:
   LDY.w $0671,x                         ; $27A414
-  LDA.w DATA_21AE78,y                   ; $27A417
+  LDA.w $AE78,y                         ; $27A417
   AND.b #$0F                            ; $27A41A
   ASL                                   ; $27A41C
   ASL                                   ; $27A41D
   TAY                                   ; $27A41E
   LDA.b $7A,x                           ; $27A41F
   CLC                                   ; $27A421
-  ADC.w DATA_21AE38,y                   ; $27A422
+  ADC.w $AE38,y                         ; $27A422
   STA.b $00                             ; $27A425
   LDA.b $83,x                           ; $27A427
   CLC                                   ; $27A429
-  ADC.w DATA_21AE3A,y                   ; $27A42A
+  ADC.w $AE3A,y                         ; $27A42A
   STA.b $04                             ; $27A42D
-  LDA.w DATA_21AE39,y                   ; $27A42F
+  LDA.w $AE39,y                         ; $27A42F
   STA.b $01                             ; $27A432
-  LDA.w DATA_21AE3B,y                   ; $27A434
+  LDA.w $AE3B,y                         ; $27A434
   STA.b $05                             ; $27A437
   RTL                                   ; $27A439
 
@@ -4711,7 +4711,7 @@ CODE_27A4EB:
   BRA CODE_27A4FE                       ; $27A4F7
 CODE_27A4F9:
   LDY.b $BB                             ; $27A4F9
-  LDA.w DATA_21B024,y                   ; $27A4FB
+  LDA.w $B024,y                         ; $27A4FB
 CODE_27A4FE:
   STA.b $00                             ; $27A4FE
   JSR CODE_27A580                       ; $27A500
@@ -4915,7 +4915,7 @@ CODE_27A67A:
   LDA.b #$03                            ; $27A67F
   STA.w $1200                           ; $27A681
   LDY.w $0671,x                         ; $27A684
-  LDA.w DATA_21B1AF,y                   ; $27A687
+  LDA.w $B1AF,y                         ; $27A687
   AND.b #$40                            ; $27A68A
   BNE CODE_27A69E                       ; $27A68C
   LDA.w $0545                           ; $27A68E
@@ -4959,7 +4959,7 @@ CODE_27A6CB:
 CODE_27A6D8:
   STA.b $9E,x                           ; $27A6D8
   JSL CODE_27A838                       ; $27A6DA
-  LDA.w DATA_21B02B,y                   ; $27A6DE
+  LDA.w $B02B,y                         ; $27A6DE
   STA.b $8C,x                           ; $27A6E1
   LDA.w $0679,x                         ; $27A6E3
   ORA.b #$80                            ; $27A6E6
@@ -5130,7 +5130,7 @@ CODE_27A7F0:
   BEQ CODE_27A806                       ; $27A7F6
   PHA                                   ; $27A7F8
   LDY.w $0671                           ; $27A7F9
-  LDA.w DATA_21B0FB,x                   ; $27A7FC
+  LDA.w $B0FB,x                         ; $27A7FC
   AND.b #$08                            ; $27A7FF
   BNE CODE_27A805                       ; $27A801
   STA.b $44,x                           ; $27A803
@@ -8343,7 +8343,7 @@ CODE_27C5D1:
   JMP CODE_27D382                       ; $27C5D3
 CODE_27C5D6:
   LDA.w $1FC8,x                         ; $27C5D6
-  JSL CODE_20FB20                       ; $27C5D9
+  JSL SMB3_JumpEngine                   ; $27C5D9
 DATA_27C5DD:
   dw CODE_27C545                        ; $27C5DD
   dw CODE_27D178                        ; $27C5DF
@@ -10774,7 +10774,7 @@ CODE_27D861:
   DEC.w $1A57,x                         ; $27D866
 CODE_27D869:
   PLA                                   ; $27D869
-  JSL CODE_20FB20                       ; $27D86A
+  JSL SMB3_JumpEngine                   ; $27D86A
 DATA_27D86E:
   dw CODE_27D852                        ; $27D86E
   dw CODE_27DBE7                        ; $27D870

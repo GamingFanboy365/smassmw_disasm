@@ -3128,7 +3128,7 @@ CODE_209BAC:
 
 CODE_209BC5:
   LDA.w $070A                           ; $209BC5
-  JSL CODE_20FB3B                       ; $209BC8
+  JSL SMB3_JumpEngineLong               ; $209BC8
 DATA_209BCC:
   dl CODE_29BE08                        ; $209BCC
   dl CODE_248920                        ; $209BCF
@@ -3152,7 +3152,7 @@ DATA_209BCC:
 
 CODE_209C05:
   LDA.w $070A                           ; $209C05
-  JSL CODE_20FB3B                       ; $209C08
+  JSL SMB3_JumpEngineLong               ; $209C08
 DATA_209C0C:
   dl CODE_29C1EC                        ; $209C0C
   dl CODE_24893D                        ; $209C0F
@@ -3176,7 +3176,7 @@ DATA_209C0C:
 
 CODE_209C45:
   LDA.w $070A                           ; $209C45
-  JSL CODE_20FB3B                       ; $209C48
+  JSL SMB3_JumpEngineLong               ; $209C48
 DATA_209C4C:
   dl CODE_29C1EC                        ; $209C4C
   dl CODE_2489EA                        ; $209C4F
@@ -3629,7 +3629,7 @@ CODE_209F86:
   CPY.b #$00                            ; $209F86
   BMI CODE_209F98                       ; $209F88
   CLC                                   ; $209F8A
-  ADC.w DATA_21CEB2,y                   ; $209F8B
+  ADC.w $CEB2,y                         ; $209F8B
   BCS CODE_209F94                       ; $209F8E
   CMP.b #$F0                            ; $209F90
   BCC CODE_209F98                       ; $209F92
@@ -5531,7 +5531,7 @@ CODE_20B643:
 
 CODE_20B646:
   LDA.b $BC                             ; $20B646
-  JSL CODE_20FB20                       ; $20B648
+  JSL SMB3_JumpEngine                   ; $20B648
 DATA_20B64C:
   dw CODE_20B660                        ; $20B64C
   dw CODE_20B660                        ; $20B64E
@@ -6940,7 +6940,7 @@ CODE_20C109:
   STZ.b $6D,x                           ; $20C113
   INC.b $A6,x                           ; $20C115
   TXA                                   ; $20C117
-  JSL CODE_20FB20                       ; $20C118
+  JSL SMB3_JumpEngine                   ; $20C118
 DATA_20C11C:
   dw CODE_20C136                        ; $20C11C
   dw CODE_20C136                        ; $20C11E
@@ -6964,7 +6964,7 @@ CODE_20C137:
 
 CODE_20C13D:
   TXA                                   ; $20C13D
-  JSL CODE_20FB20                       ; $20C13E
+  JSL SMB3_JumpEngine                   ; $20C13E
 DATA_20C142:
   dw CODE_20C14E                        ; $20C142
   dw CODE_20C161                        ; $20C144
@@ -7143,7 +7143,7 @@ CODE_20C270:
   LDA.b $A6,x                           ; $20C270
   SEC                                   ; $20C272
   SBC.b #$02                            ; $20C273
-  JSL CODE_20FB20                       ; $20C275
+  JSL SMB3_JumpEngine                   ; $20C275
 DATA_20C279:
   dw CODE_20C283                        ; $20C279
   dw CODE_20C2A5                        ; $20C27B
@@ -7866,7 +7866,7 @@ CODE_20C7FF:
 
 CODE_20C806:
   LDA.b $A3                             ; $20C806
-  JSL CODE_20FB20                       ; $20C808
+  JSL SMB3_JumpEngine                   ; $20C808
 DATA_20C80C:
   dw CODE_20C81C                        ; $20C80C
   dw CODE_20C853                        ; $20C80E
@@ -8089,7 +8089,7 @@ CODE_20C9D8:
 
 CODE_20C9E0:
   LDA.b $A7                             ; $20C9E0
-  JSL CODE_20FB20                       ; $20C9E2
+  JSL SMB3_JumpEngine                   ; $20C9E2
 DATA_20C9E6:
   dw CODE_20CA66                        ; $20C9E6
   dw CODE_20CB23                        ; $20C9E8
@@ -8653,7 +8653,7 @@ CODE_20CF5F:
 CODE_20CF66:
   DEC.b $C2                             ; $20CF66
   LDA.b $C2                             ; $20CF68
-  JSL CODE_20FB20                       ; $20CF6A
+  JSL SMB3_JumpEngine                   ; $20CF6A
 DATA_20CF6E:
   dw CODE_20D117                        ; $20CF6E
   dw CODE_20D154                        ; $20CF70
@@ -8783,7 +8783,7 @@ CODE_20D0B7:
   LDA.b #$00                            ; $20D0B7
   STA.b $C2                             ; $20D0B9
   LDA.b $43                             ; $20D0BB
-  JSL CODE_20FB20                       ; $20D0BD
+  JSL SMB3_JumpEngine                   ; $20D0BD
 DATA_20D0C1:
   dw CODE_20D0DC                        ; $20D0C1
   dw CODE_20D0FF                        ; $20D0C3
@@ -10130,7 +10130,7 @@ CODE_20E970:
   RTL                                   ; $20E974
 
 CODE_20E975:
-  JSL CODE_20FB20                       ; $20E975
+  JSL SMB3_JumpEngine                   ; $20E975
 DATA_20E979:
   dw CODE_20E983                        ; $20E979
   dw CODE_20E984                        ; $20E97B
@@ -12264,8 +12264,8 @@ CODE_20FA1B:
   RTS                                   ; $20FA97
   incbin "!baserom":$107A98..$107B20    ; $20FA98-$20FB1F (136 bytes)
 
-CODE_20FB20:
-  STY.b $03                             ; $20FB20
+SMB3_JumpEngine:
+  STY.b $03                             ; $20FB20  JSL here, then a dw table: A = index
   PLY                                   ; $20FB22
   STY.b $00                             ; $20FB23
   REP.b #$30                            ; $20FB25
@@ -12281,8 +12281,8 @@ CODE_20FB20:
   LDY.b $03                             ; $20FB36
   JML [$0000]                           ; $20FB38
 
-CODE_20FB3B:
-  STY.b $05                             ; $20FB3B
+SMB3_JumpEngineLong:
+  STY.b $05                             ; $20FB3B  JSL here, then a dl table: A = index
   PLY                                   ; $20FB3D
   STY.b $02                             ; $20FB3E
   REP.b #$30                            ; $20FB40

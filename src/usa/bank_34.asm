@@ -549,7 +549,7 @@ CODE_348547:
 
 CODE_348582:
   LDA.w $13D9                           ; $348582
-  JSL CODE_3086DE                       ; $348585
+  JSL SMW_JumpEngineLong                ; $348585
 DATA_348589:
   dl CODE_348EFD                        ; $348589
   dl CODE_34E570                        ; $34858C
@@ -3019,7 +3019,7 @@ CODE_34DAE9:
 CODE_34DAEF:
   SEP.b #$30                            ; $34DAEF
   LDA.w $1DE8                           ; $34DAF1
-  JSL CODE_3086C3                       ; $34DAF4
+  JSL SMW_JumpEngine                    ; $34DAF4
 DATA_34DAF8:
   dw CODE_34DB18                        ; $34DAF8
   dw CODE_34DCB6                        ; $34DAFA
@@ -3529,7 +3529,7 @@ CODE_34E56B:
   RTS                                   ; $34E56F
 CODE_34E570:
   LDA.w $1B86                           ; $34E570
-  JSL CODE_3086C3                       ; $34E573
+  JSL SMW_JumpEngine                    ; $34E573
 DATA_34E577:
   dw CODE_34E5EE                        ; $34E577
   dw CODE_34EBEB                        ; $34E579
@@ -4670,7 +4670,7 @@ CODE_34F392:
 
 CODE_34F3B8:
   DEC                                   ; $34F3B8
-  JSL CODE_3086C3                       ; $34F3B9
+  JSL SMW_JumpEngine                    ; $34F3B9
 DATA_34F3BD:
   dw CODE_34F3DF                        ; $34F3BD
   dw CODE_34F3F5                        ; $34F3BF
@@ -5143,7 +5143,7 @@ CODE_34F847:
   JSR CODE_34F870                       ; $34F847
   BNE CODE_34F81C                       ; $34F84A
   LDA.w $0DE5,x                         ; $34F84C
-  JSL CODE_3086C3                       ; $34F84F
+  JSL SMW_JumpEngine                    ; $34F84F
 DATA_34F853:
   dw CODE_34F81C                        ; $34F853
   dw CODE_34F8C0                        ; $34F855

@@ -78,7 +78,7 @@ CODE_268891:
   TAX                                   ; $2688A7
   DEX                                   ; $2688A8
   TXA                                   ; $2688A9
-  JSL CODE_20FB3B                       ; $2688AA
+  JSL SMB3_JumpEngineLong               ; $2688AA
 DATA_2688AE:
   dl CODE_23AD6F                        ; $2688AE
   dl CODE_23AD73                        ; $2688B1
@@ -146,7 +146,7 @@ CODE_26895F:
   CLC                                   ; $268964
   ADC.w $0706                           ; $268965
   TAX                                   ; $268968
-  JSL CODE_20FB3B                       ; $268969
+  JSL SMB3_JumpEngineLong               ; $268969
 DATA_26896D:
   dl CODE_23A699                        ; $26896D
   dl CODE_268BCD                        ; $268970
@@ -673,7 +673,7 @@ CODE_26B045:
   TAX                                   ; $26B05B
   DEX                                   ; $26B05C
   TXA                                   ; $26B05D
-  JSL CODE_20FB3B                       ; $26B05E
+  JSL SMB3_JumpEngineLong               ; $26B05E
 DATA_26B062:
   dl CODE_26B1C2                        ; $26B062
   dl CODE_26B1FF                        ; $26B065
@@ -741,7 +741,7 @@ CODE_26B113:
   CLC                                   ; $26B118
   ADC.w $0706                           ; $26B119
   TAX                                   ; $26B11C
-  JSL CODE_20FB3B                       ; $26B11D
+  JSL SMB3_JumpEngineLong               ; $26B11D
 DATA_26B121:
   dl CODE_26B51E                        ; $26B121
   dl CODE_26B51E                        ; $26B124

@@ -704,7 +704,7 @@ CODE_2BA1CD:
 CODE_2BA1D4:
   JSR CODE_2BAB1F                       ; $2BA1D4
   LDA.w $1442                           ; $2BA1D7
-  JSL CODE_3086DE                       ; $2BA1DA
+  JSL SMW_JumpEngineLong                ; $2BA1DA
 DATA_2BA1DE:
   dl CODE_2BA1ED                        ; $2BA1DE
   dl CODE_2BA43C                        ; $2BA1E1
@@ -2200,7 +2200,7 @@ CODE_2BC99A:
   JSR CODE_2BD803                       ; $2BC99A
   LDA.w $13C6                           ; $2BC99D
   DEC                                   ; $2BC9A0
-  JSL CODE_3086C3                       ; $2BC9A1
+  JSL SMW_JumpEngine                    ; $2BC9A1
 DATA_2BC9A5:
   dw CODE_2BC9B3                        ; $2BC9A5
   incbin "!baserom":$15C9A7..$15C9B3    ; $2BC9A7-$2BC9B2 (12 bytes)
@@ -2208,7 +2208,7 @@ CODE_2BC9B3:
   JSR CODE_2BCB5B                       ; $2BC9B3
   JSR CODE_2BCACE                       ; $2BC9B6
   LDA.w $1442                           ; $2BC9B9
-  JSL CODE_3086C3                       ; $2BC9BC
+  JSL SMW_JumpEngine                    ; $2BC9BC
 DATA_2BC9C0:
   dw CODE_2BCB1C                        ; $2BC9C0
   dw CODE_2BD295                        ; $2BC9C2

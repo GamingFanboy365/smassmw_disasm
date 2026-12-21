@@ -24,7 +24,7 @@ CODE_2CA106:
   SEP.b #$30                            ; $2CA106
   LDA.b $59                             ; $2CA108
   TAX                                   ; $2CA10A
-  JSL CODE_3086DE                       ; $2CA10B
+  JSL SMW_JumpEngineLong                ; $2CA10B
 DATA_2CA10F:
   dl CODE_2CA512                        ; $2CA10F
   dl CODE_2CA53D                        ; $2CA112
@@ -40,7 +40,7 @@ CODE_2CA40F:
 CODE_2CA415:
   SEP.b #$30                            ; $2CA415
   LDA.w $1931                           ; $2CA417
-  JSL CODE_3086DE                       ; $2CA41A
+  JSL SMW_JumpEngineLong                ; $2CA41A
 DATA_2CA41E:
   dl CODE_2CA44B                        ; $2CA41E
   dl CODE_2CC190                        ; $2CA421
@@ -62,7 +62,7 @@ CODE_2CA44B:
   LDX.b $5A                             ; $2CA44D
   DEX                                   ; $2CA44F
   TXA                                   ; $2CA450
-  JSL CODE_3086DE                       ; $2CA451
+  JSL SMW_JumpEngineLong                ; $2CA451
 DATA_2CA455:
   dl CODE_2CA8C3                        ; $2CA455
   dl CODE_2CA8C3                        ; $2CA458
@@ -573,7 +573,7 @@ CODE_2CAB42:
   SBC.b #$0A                            ; $2CAB47
   JMP CODE_2CAB42                       ; $2CAB49
 CODE_2CAB4C:
-  JSL CODE_3086DE                       ; $2CAB4C
+  JSL SMW_JumpEngineLong                ; $2CAB4C
 DATA_2CAB50:
   dl CODE_2CAB6E                        ; $2CAB50
   dl CODE_2CAC21                        ; $2CAB53
@@ -2690,7 +2690,7 @@ CODE_2CC190:
   LDX.b $5A                             ; $2CC192
   DEX                                   ; $2CC194
   TXA                                   ; $2CC195
-  JSL CODE_3086DE                       ; $2CC196
+  JSL SMW_JumpEngineLong                ; $2CC196
 DATA_2CC19A:
   dl CODE_2CA8C3                        ; $2CC19A
   dl CODE_2CA8C3                        ; $2CC19D
@@ -2760,7 +2760,7 @@ CODE_2CC341:
   LDA.b $59                             ; $2CC341
   AND.b #$02                            ; $2CC343
   LSR                                   ; $2CC345
-  JSL CODE_3086DE                       ; $2CC346
+  JSL SMW_JumpEngineLong                ; $2CC346
 DATA_2CC34A:
   dl CODE_2CC358                        ; $2CC34A
   dl CODE_2CC3D8                        ; $2CC34D
@@ -3156,7 +3156,7 @@ CODE_2CCD90:
   LDX.b $5A                             ; $2CCD92
   DEX                                   ; $2CCD94
   TXA                                   ; $2CCD95
-  JSL CODE_3086DE                       ; $2CCD96
+  JSL SMW_JumpEngineLong                ; $2CCD96
 DATA_2CCD9A:
   dl CODE_2CA8C3                        ; $2CCD9A
   dl CODE_2CA8C3                        ; $2CCD9D
@@ -3290,7 +3290,7 @@ CODE_2CCF53:
   LDA.b $59                             ; $2CCF53
   AND.b #$0F                            ; $2CCF55
   TAX                                   ; $2CCF57
-  JSL CODE_3086DE                       ; $2CCF58
+  JSL SMW_JumpEngineLong                ; $2CCF58
 DATA_2CCF5C:
   dl CODE_2CCF6E                        ; $2CCF5C
   dl CODE_2CCFB1                        ; $2CCF5F
@@ -3470,7 +3470,7 @@ CODE_2CD070:
   LSR                                   ; $2CD073
   LSR                                   ; $2CD074
   LSR                                   ; $2CD075
-  JSL CODE_3086DE                       ; $2CD076
+  JSL SMW_JumpEngineLong                ; $2CD076
 DATA_2CD07A:
   dl CODE_2CD080                        ; $2CD07A
   dl CODE_2CD0C3                        ; $2CD07D
@@ -3773,7 +3773,7 @@ CODE_2CD990:
   LDX.b $5A                             ; $2CD992
   DEX                                   ; $2CD994
   TXA                                   ; $2CD995
-  JSL CODE_3086DE                       ; $2CD996
+  JSL SMW_JumpEngineLong                ; $2CD996
 DATA_2CD99A:
   dl CODE_2CA8C3                        ; $2CD99A
   dl CODE_2CA8C3                        ; $2CD99D
@@ -3872,7 +3872,7 @@ CODE_2CDAE8:
 CODE_2CDAF2:
   LDA.b $59                             ; $2CDAF2
   AND.b #$03                            ; $2CDAF4
-  JSL CODE_3086DE                       ; $2CDAF6
+  JSL SMW_JumpEngineLong                ; $2CDAF6
 DATA_2CDAFA:
   dl CODE_2CDB06                        ; $2CDAFA
   dl CODE_2CDB8F                        ; $2CDAFD
@@ -4261,7 +4261,7 @@ CODE_2CDD87:
   LSR                                   ; $2CDD8B
   LSR                                   ; $2CDD8C
   AND.b #$01                            ; $2CDD8D
-  JSL CODE_3086DE                       ; $2CDD8F
+  JSL SMW_JumpEngineLong                ; $2CDD8F
 DATA_2CDD93:
   dl CODE_2CDD99                        ; $2CDD93
   dl CODE_2CDE3C                        ; $2CDD96
@@ -4690,7 +4690,7 @@ CODE_2CE890:
   LDX.b $5A                             ; $2CE892
   DEX                                   ; $2CE894
   TXA                                   ; $2CE895
-  JSL CODE_3086DE                       ; $2CE896
+  JSL SMW_JumpEngineLong                ; $2CE896
 DATA_2CE89A:
   dl CODE_2CA8C3                        ; $2CE89A
   dl CODE_2CA8C3                        ; $2CE89D

@@ -195,22 +195,10 @@ DATA_21AD83:
 ; data, 1 bytes (extent guessed); from read at $23D36D
   incbin "!baserom":$10AD83..$10AD84    ; $21AD83-$21AD83 (1 bytes)
 DATA_21AD84:
-; data, 180 bytes (extent guessed); from read at $23C4E1
-  incbin "!baserom":$10AD84..$10AE38    ; $21AD84-$21AE37 (180 bytes)
-DATA_21AE38:
-; data, 1 bytes (extent guessed); from read at $27A422
-  incbin "!baserom":$10AE38..$10AE39    ; $21AE38-$21AE38 (1 bytes)
-DATA_21AE39:
-; data, 1 bytes (extent guessed); from read at $27A42F
-  incbin "!baserom":$10AE39..$10AE3A    ; $21AE39-$21AE39 (1 bytes)
-DATA_21AE3A:
-; data, 1 bytes (extent guessed); from read at $27A42A
-  incbin "!baserom":$10AE3A..$10AE3B    ; $21AE3A-$21AE3A (1 bytes)
-DATA_21AE3B:
-; data, 61 bytes (extent guessed); from read at $27A434
-  incbin "!baserom":$10AE3B..$10AE78    ; $21AE3B-$21AE77 (61 bytes)
+; data, 244 bytes (extent guessed); from read at $23C4E1
+  incbin "!baserom":$10AD84..$10AE78    ; $21AD84-$21AE77 (244 bytes)
 DATA_21AE78:
-; data, 194 bytes (extent guessed); from read at $27A417
+; data, 194 bytes (extent guessed); from read at $27B8A5
   incbin "!baserom":$10AE78..$10AF3A    ; $21AE78-$21AF39 (194 bytes)
 DATA_21AF3A:
 ; data, 14 bytes (extent guessed); from read at $23DC16
@@ -225,38 +213,14 @@ DATA_21AF64:
 ; data, 10 bytes (extent guessed); from read at $23CD40
   incbin "!baserom":$10AF64..$10AF6E    ; $21AF64-$21AF6D (10 bytes)
 DATA_21AF6E:
-; data, 36 bytes (extent guessed); from read at $279063
-  incbin "!baserom":$10AF6E..$10AF92    ; $21AF6E-$21AF91 (36 bytes)
-DATA_21AF92:
-; data, 4 bytes (extent guessed); from read at $278ED9
-  incbin "!baserom":$10AF92..$10AF96    ; $21AF92-$21AF95 (4 bytes)
-DATA_21AF96:
-; data, 4 bytes (extent guessed); from read at $278EE3
-  incbin "!baserom":$10AF96..$10AF9A    ; $21AF96-$21AF99 (4 bytes)
-DATA_21AF9A:
-; data, 7 bytes (extent guessed); from read at $278EDE
-  incbin "!baserom":$10AF9A..$10AFA1    ; $21AF9A-$21AFA0 (7 bytes)
+; data, 51 bytes (extent guessed); from read at $279063
+  incbin "!baserom":$10AF6E..$10AFA1    ; $21AF6E-$21AFA0 (51 bytes)
 DATA_21AFA1:
 ; data, 1 bytes (extent guessed); from read at $279106
   incbin "!baserom":$10AFA1..$10AFA2    ; $21AFA1-$21AFA1 (1 bytes)
 DATA_21AFA2:
-; data, 89 bytes (extent guessed); from read at $2790FA
-  incbin "!baserom":$10AFA2..$10AFFB    ; $21AFA2-$21AFFA (89 bytes)
-DATA_21AFFB:
-; data, 15 bytes (extent guessed); from read at $27A1AE
-  incbin "!baserom":$10AFFB..$10B00A    ; $21AFFB-$21B009 (15 bytes)
-DATA_21B00A:
-; data, 6 bytes (extent guessed); from read at $27A2A6
-  incbin "!baserom":$10B00A..$10B010    ; $21B00A-$21B00F (6 bytes)
-DATA_21B010:
-; data, 20 bytes (extent guessed); from read at $27A2BD
-  incbin "!baserom":$10B010..$10B024    ; $21B010-$21B023 (20 bytes)
-DATA_21B024:
-; data, 7 bytes (extent guessed); from read at $27A4FB
-  incbin "!baserom":$10B024..$10B02B    ; $21B024-$21B02A (7 bytes)
-DATA_21B02B:
-; data, 2 bytes (extent guessed); from read at $27A6DE
-  incbin "!baserom":$10B02B..$10B02D    ; $21B02B-$21B02C (2 bytes)
+; data, 139 bytes (extent guessed); from read at $2790FA
+  incbin "!baserom":$10AFA2..$10B02D    ; $21AFA2-$21B02C (139 bytes)
 DATA_21B02D:
 ; data, 4 bytes (extent guessed); from read at $27A5F7
   incbin "!baserom":$10B02D..$10B031    ; $21B02D-$21B030 (4 bytes)
@@ -270,14 +234,8 @@ DATA_21B03C:
 ; data, 4 bytes (extent guessed); from read at $27A906
   incbin "!baserom":$10B03C..$10B040    ; $21B03C-$21B03F (4 bytes)
 DATA_21B040:
-; data, 7 bytes (extent guessed); from read at $27A91A
-  incbin "!baserom":$10B040..$10B047    ; $21B040-$21B046 (7 bytes)
-DATA_21B047:
-; data, 180 bytes (extent guessed); from read at $27A280
-  incbin "!baserom":$10B047..$10B0FB    ; $21B047-$21B0FA (180 bytes)
-DATA_21B0FB:
-; data, 180 bytes (extent guessed); from read at $27A7FC
-  incbin "!baserom":$10B0FB..$10B1AF    ; $21B0FB-$21B1AE (180 bytes)
+; data, 367 bytes (extent guessed); from read at $27A91A
+  incbin "!baserom":$10B040..$10B1AF    ; $21B040-$21B1AE (367 bytes)
 DATA_21B1AF:
 ; data, 720 bytes (extent guessed); from read at $27A638
   incbin "!baserom":$10B1AF..$10B47F    ; $21B1AF-$21B47E (720 bytes)
@@ -543,7 +501,7 @@ DATA_21CE97:
 ; data, 27 bytes (extent guessed); from read at $209CA9
   incbin "!baserom":$10CE97..$10CEB2    ; $21CE97-$21CEB1 (27 bytes)
 DATA_21CEB2:
-; data, 17 bytes (extent guessed); from read at $209F8C
+; data, 17 bytes (extent guessed); from read at $209F9F
   incbin "!baserom":$10CEB2..$10CEC3    ; $21CEB2-$21CEC2 (17 bytes)
 DATA_21CEC3:
 ; data, 8 bytes (extent guessed); from read at $20F01C
@@ -941,29 +899,8 @@ DATA_21EBAC:
 ; data, 2 bytes (extent guessed); from read at $23D948
   incbin "!baserom":$10EBAC..$10EBAE    ; $21EBAC-$21EBAD (2 bytes)
 DATA_21EBAE:
-; data, 21 bytes (extent guessed); from read at $23D977
-  incbin "!baserom":$10EBAE..$10EBC3    ; $21EBAE-$21EBC2 (21 bytes)
-DATA_21EBC3:
-; data, 32 bytes (extent guessed); from read at $23D59E
-  incbin "!baserom":$10EBC3..$10EBE3    ; $21EBC3-$21EBE2 (32 bytes)
-DATA_21EBE3:
-; data, 32 bytes (extent guessed); from read at $23D5AE
-  incbin "!baserom":$10EBE3..$10EC03    ; $21EBE3-$21EC02 (32 bytes)
-DATA_21EC03:
-; data, 8 bytes (extent guessed); from read at $23D57E
-  incbin "!baserom":$10EC03..$10EC0B    ; $21EC03-$21EC0A (8 bytes)
-DATA_21EC0B:
-; data, 8 bytes (extent guessed); from read at $23D58A
-  incbin "!baserom":$10EC0B..$10EC13    ; $21EC0B-$21EC12 (8 bytes)
-DATA_21EC13:
-; data, 8 bytes (extent guessed); from read at $23D57B
-  incbin "!baserom":$10EC13..$10EC1B    ; $21EC13-$21EC1A (8 bytes)
-DATA_21EC1B:
-; data, 8 bytes (extent guessed); from read at $23D592
-  incbin "!baserom":$10EC1B..$10EC23    ; $21EC1B-$21EC22 (8 bytes)
-DATA_21EC23:
-; data, 5 bytes (extent guessed); from read at $23D58F
-  incbin "!baserom":$10EC23..$10EC28    ; $21EC23-$21EC27 (5 bytes)
+; data, 122 bytes (extent guessed); from read at $23D977
+  incbin "!baserom":$10EBAE..$10EC28    ; $21EBAE-$21EC27 (122 bytes)
 DATA_21EC28:
 ; data, 1 bytes (extent guessed); from read at $23D818
   incbin "!baserom":$10EC28..$10EC29    ; $21EC28-$21EC28 (1 bytes)

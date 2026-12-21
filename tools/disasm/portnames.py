@@ -244,6 +244,17 @@ def main(argv=None):
         if addr in scfg.comments and qa not in dcfg.comments:
             for c in scfg.comments[addr]:
                 lines.append(f"comment {qa >> 16:02X}:{qa & 0xFFFF:04X} {c}")
+    # Jump tables sized by hand carry over when the instruction that reads
+    # them is aligned (the size is a property of the code, not the region).
+    for addr, (count, size, m_, x_) in sorted(scfg.ptrs.items()):
+        if not inside(addr):
+            continue
+        q = pm.get(snes_to_pc(addr, na))
+        if q is None:
+            continue
+        qa = pc_to_snes(q)
+        if qa not in dcfg.ptrs:
+            lines.append(f"ptrs {qa >> 16:02X}:{qa & 0xFFFF:04X} {count} size={size}")
     dtabs = {t[0] for t in dcfg.tablenames}
     for addr, prefix, first in scfg.tablenames:
         if not inside(addr):

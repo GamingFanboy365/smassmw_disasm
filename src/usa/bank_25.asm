@@ -123,7 +123,7 @@ CODE_25892F:
   TAX                                   ; $258945
   DEX                                   ; $258946
   TXA                                   ; $258947
-  JSL CODE_20FB3B                       ; $258948
+  JSL SMB3_JumpEngineLong               ; $258948
 DATA_25894C:
   dl CODE_258A98                        ; $25894C
   dl CODE_258B1F                        ; $25894F
@@ -191,7 +191,7 @@ CODE_2589FD:
   CLC                                   ; $258A02
   ADC.w $0706                           ; $258A03
   TAX                                   ; $258A06
-  JSL CODE_20FB3B                       ; $258A07
+  JSL SMB3_JumpEngineLong               ; $258A07
 DATA_258A0B:
   dl CODE_258C31                        ; $258A0B
   dl CODE_258C31                        ; $258A0E
@@ -1113,7 +1113,7 @@ CODE_25B06A:
   TAX                                   ; $25B080
   DEX                                   ; $25B081
   TXA                                   ; $25B082
-  JSL CODE_20FB3B                       ; $25B083
+  JSL SMB3_JumpEngineLong               ; $25B083
 DATA_25B087:
   dl CODE_25B1CE                        ; $25B087
   dl CODE_25B1CE                        ; $25B08A
@@ -1175,7 +1175,7 @@ CODE_25B126:
   CLC                                   ; $25B12B
   ADC.w $0706                           ; $25B12C
   TAX                                   ; $25B12F
-  JSL CODE_20FB3B                       ; $25B130
+  JSL SMB3_JumpEngineLong               ; $25B130
 DATA_25B134:
   dl CODE_25B2EE                        ; $25B134
   dl CODE_25B2EE                        ; $25B137
@@ -2073,7 +2073,7 @@ CODE_25D540:
   TAX                                   ; $25D556
   DEX                                   ; $25D557
   TXA                                   ; $25D558
-  JSL CODE_20FB3B                       ; $25D559
+  JSL SMB3_JumpEngineLong               ; $25D559
 DATA_25D55D:
   dl CODE_25D6A3                        ; $25D55D
   dl CODE_25D6C8                        ; $25D560
@@ -2144,7 +2144,7 @@ CODE_25D617:
   CLC                                   ; $25D61C
   ADC.w $0706                           ; $25D61D
   TAX                                   ; $25D620
-  JSL CODE_20FB3B                       ; $25D621
+  JSL SMB3_JumpEngineLong               ; $25D621
 DATA_25D625:
   dl CODE_25DC98                        ; $25D625
   dl CODE_25DD15                        ; $25D628

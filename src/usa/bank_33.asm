@@ -99,7 +99,7 @@ CODE_3380A2:
   LDA.b $9D                             ; $3380A6
   BNE CODE_3380D4                       ; $3380A8
   LDA.b $C2,x                           ; $3380AA
-  JSL CODE_3086C3                       ; $3380AC
+  JSL SMW_JumpEngine                    ; $3380AC
 DATA_3380B0:
   dw CODE_3380BE                        ; $3380B0
   dw CODE_3380D5                        ; $3380B2
@@ -1079,7 +1079,7 @@ CODE_3388C0:
   JSL CODE_318022                       ; $3388CB
   JSL CODE_31801A                       ; $3388CF
   LDA.b $C2,x                           ; $3388D3
-  JSL CODE_3086C3                       ; $3388D5
+  JSL SMW_JumpEngine                    ; $3388D5
 DATA_3388D9:
   dw CODE_3388E4                        ; $3388D9
   dw CODE_338905                        ; $3388DB
@@ -1286,7 +1286,7 @@ CODE_338A3C:
   BNE CODE_338A68                       ; $338A41
   JSR CODE_33B86B                       ; $338A43
   LDA.b $C2,x                           ; $338A46
-  JSL CODE_3086C3                       ; $338A48
+  JSL SMW_JumpEngine                    ; $338A48
 DATA_338A4C:
   dw CODE_338A57                        ; $338A4C
   dw CODE_338A54                        ; $338A4E
@@ -2323,7 +2323,7 @@ CODE_339237:
   JSR CODE_33B86B                       ; $33923B
   JSL CODE_31802A                       ; $33923E
   LDA.b $C2,x                           ; $339242
-  JSL CODE_3086C3                       ; $339244
+  JSL SMW_JumpEngine                    ; $339244
 DATA_339248:
   dw CODE_33924C                        ; $339248
   dw CODE_339262                        ; $33924A
@@ -2512,7 +2512,7 @@ CODE_339423:
   JSR CODE_339488                       ; $33942D
   LDA.b $C2,x                           ; $339430
   AND.b #$03                            ; $339432
-  JSL CODE_3086C3                       ; $339434
+  JSL SMW_JumpEngine                    ; $339434
 DATA_339438:
   dw CODE_339458                        ; $339438
   dw CODE_33944E                        ; $33943A
@@ -2905,7 +2905,7 @@ CODE_3396F6:
   STA.w $1558,x                         ; $33971D
 CODE_339720:
   LDA.b $C2,x                           ; $339720
-  JSL CODE_3086C3                       ; $339722
+  JSL SMW_JumpEngine                    ; $339722
 DATA_339726:
   dw CODE_33972F                        ; $339726
   dw CODE_33975E                        ; $339728
@@ -3596,7 +3596,370 @@ CODE_339BEB:
   LDA.b #$01                            ; $339C2D
   JSL CODE_31B7B3                       ; $339C2F
   RTS                                   ; $339C33
-  incbin "!baserom":$199C34..$199F38    ; $339C34-$339F37 (772 bytes)
+
+CODE_339C34:
+  LDA.b $9E,x                           ; $339C34
+  CMP.b #$6D                            ; $339C36
+  BNE CODE_339C3F                       ; $339C38
+  JSL CODE_31B44F                       ; $339C3A
+  RTL                                   ; $339C3E
+CODE_339C3F:
+  PHB                                   ; $339C3F
+  PHK                                   ; $339C40
+  PLB                                   ; $339C41
+  JSR CODE_339C47                       ; $339C42
+  PLB                                   ; $339C45
+  RTL                                   ; $339C46
+
+CODE_339C47:
+  JSR CODE_339E49                       ; $339C47
+  LDA.b $9D                             ; $339C4A
+  BNE CODE_339CA3                       ; $339C4C
+  LDA.w $14C8,x                         ; $339C4E
+  CMP.b #$08                            ; $339C51
+  BNE CODE_339CA3                       ; $339C53
+  JSR CODE_33B86B                       ; $339C55
+  JSL CODE_31A7DC                       ; $339C58
+  JSL CODE_31802A                       ; $339C5C
+  LDA.b $C2,x                           ; $339C60
+  JSL SMW_JumpEngine                    ; $339C62
+DATA_339C66:
+  dw CODE_339CA8                        ; $339C66
+  dw CODE_339D41                        ; $339C68
+  dw CODE_339D41                        ; $339C6A
+  dw CODE_339C74                        ; $339C6C
+  incbin "!baserom":$199C6E..$199C74    ; $339C6E-$339C73 (6 bytes)
+CODE_339C74:
+  LDA.b $AA,x                           ; $339C74
+  BMI CODE_339C89                       ; $339C76
+  STZ.b $C2,x                           ; $339C78
+  LDA.w $1588,x                         ; $339C7A
+  AND.b #$03                            ; $339C7D
+  BEQ CODE_339C89                       ; $339C7F
+  LDA.w $157C,x                         ; $339C81
+  EOR.b #$01                            ; $339C84
+  STA.w $157C,x                         ; $339C86
+CODE_339C89:
+  STZ.w $1602,x                         ; $339C89
+  LDA.w $1588,x                         ; $339C8C
+  AND.b #$03                            ; $339C8F
+  TAY                                   ; $339C91
+  LDA.b $E4,x                           ; $339C92
+  CLC                                   ; $339C94
+  ADC.w $9C6E,y                         ; $339C95
+  STA.b $E4,x                           ; $339C98
+  LDA.w $14E0,x                         ; $339C9A
+  ADC.w $9C71,y                         ; $339C9D
+  STA.w $14E0,x                         ; $339CA0
+CODE_339CA3:
+  RTS                                   ; $339CA3
+  incbin "!baserom":$199CA4..$199CA8    ; $339CA4-$339CA7 (4 bytes)
+CODE_339CA8:
+  LDA.w $1588,x                         ; $339CA8
+  AND.b #$04                            ; $339CAB
+  BEQ CODE_339C89                       ; $339CAD
+  LDA.w $1540,x                         ; $339CAF
+  BNE CODE_339CC8                       ; $339CB2
+  LDA.b $9E,x                           ; $339CB4
+  CMP.b #$6E                            ; $339CB6
+  BEQ CODE_339CC8                       ; $339CB8
+  LDA.b #$FF                            ; $339CBA
+  STA.w $1540,x                         ; $339CBC
+  JSL CODE_31ACF9                       ; $339CBF
+  AND.b #$01                            ; $339CC3
+  INC                                   ; $339CC5
+  STA.b $C2,x                           ; $339CC6
+CODE_339CC8:
+  TXA                                   ; $339CC8
+  ASL                                   ; $339CC9
+  ASL                                   ; $339CCA
+  ASL                                   ; $339CCB
+  ASL                                   ; $339CCC
+  ADC.b $14                             ; $339CCD
+  AND.b #$3F                            ; $339CCF
+  BNE CODE_339CDA                       ; $339CD1
+  JSR CODE_33B825                       ; $339CD3
+  TYA                                   ; $339CD6
+  STA.w $157C,x                         ; $339CD7
+CODE_339CDA:
+  LDA.b #$10                            ; $339CDA
+  STA.b $AA,x                           ; $339CDC
+  LDY.w $157C,x                         ; $339CDE
+  LDA.b $9E,x                           ; $339CE1
+  CMP.b #$6E                            ; $339CE3
+  BEQ CODE_339CE9                       ; $339CE5
+  INY                                   ; $339CE7
+  INY                                   ; $339CE8
+CODE_339CE9:
+  LDA.w $9CA4,y                         ; $339CE9
+  STA.b $B6,x                           ; $339CEC
+  JSR CODE_339DEF                       ; $339CEE
+  LDA.w $1588,x                         ; $339CF1
+  AND.b #$03                            ; $339CF4
+  BEQ CODE_339D00                       ; $339CF6
+  LDA.b #$C0                            ; $339CF8
+  STA.b $AA,x                           ; $339CFA
+  LDA.b #$03                            ; $339CFC
+  STA.b $C2,x                           ; $339CFE
+CODE_339D00:
+  RTS                                   ; $339D00
+  incbin "!baserom":$199D01..$199D41    ; $339D01-$339D40 (64 bytes)
+CODE_339D41:
+  STZ.b $B6,x                           ; $339D41
+  LDA.w $1540,x                         ; $339D43
+  BNE CODE_339D51                       ; $339D46
+  STZ.b $C2,x                           ; $339D48
+  LDA.b #$40                            ; $339D4A
+  STA.w $1540,x                         ; $339D4C
+  LDA.b #$00                            ; $339D4F
+CODE_339D51:
+  CMP.b #$C0                            ; $339D51
+  BNE CODE_339D5A                       ; $339D53
+  LDY.b #$17                            ; $339D55
+  STY.w $1DFC                           ; $339D57
+CODE_339D5A:
+  LSR                                   ; $339D5A
+  LSR                                   ; $339D5B
+  LSR                                   ; $339D5C
+  LDY.b $C2,x                           ; $339D5D
+  CPY.b #$02                            ; $339D5F
+  BNE CODE_339D66                       ; $339D61
+  CLC                                   ; $339D63
+  ADC.b #$20                            ; $339D64
+CODE_339D66:
+  TAY                                   ; $339D66
+  LDA.w $9D01,y                         ; $339D67
+  PHA                                   ; $339D6A
+  AND.b #$0F                            ; $339D6B
+  STA.w $1602,x                         ; $339D6D
+  PLA                                   ; $339D70
+  LSR                                   ; $339D71
+  LSR                                   ; $339D72
+  LSR                                   ; $339D73
+  LSR                                   ; $339D74
+  STA.w $151C,x                         ; $339D75
+  BNE CODE_339D9D                       ; $339D78
+  LDA.b $9E,x                           ; $339D7A
+  CMP.b #$6E                            ; $339D7C
+  BEQ CODE_339D9D                       ; $339D7E
+  TXA                                   ; $339D80
+  EOR.b $13                             ; $339D81
+  AND.b #$03                            ; $339D83
+  BNE CODE_339D9D                       ; $339D85
+  JSR CODE_339DB6                       ; $339D87
+  JSL CODE_33B672                       ; $339D8A
+  JSL CODE_33B739                       ; $339D8E
+  BCC CODE_339D9D                       ; $339D92
+  LDA.w $1490                           ; $339D94
+  BNE CODE_339D9D                       ; $339D97
+  JSL CODE_30F5B7                       ; $339D99
+CODE_339D9D:
+  RTS                                   ; $339D9D
+  incbin "!baserom":$199D9E..$199DB6    ; $339D9E-$339DB5 (24 bytes)
+
+CODE_339DB6:
+  LDA.w $1602,x                         ; $339DB6
+  SEC                                   ; $339DB9
+  SBC.b #$02                            ; $339DBA
+  TAY                                   ; $339DBC
+  LDA.w $157C,x                         ; $339DBD
+  BNE CODE_339DC4                       ; $339DC0
+  INY                                   ; $339DC2
+  INY                                   ; $339DC3
+CODE_339DC4:
+  LDA.b $E4,x                           ; $339DC4
+  CLC                                   ; $339DC6
+  ADC.w $9D9E,y                         ; $339DC7
+  STA.b $04                             ; $339DCA
+  LDA.w $14E0,x                         ; $339DCC
+  ADC.w $9DA2,y                         ; $339DCF
+  STA.b $0A                             ; $339DD2
+  LDA.w $9DA6,y                         ; $339DD4
+  STA.b $06                             ; $339DD7
+  LDA.b $D8,x                           ; $339DD9
+  CLC                                   ; $339DDB
+  ADC.w $9DAA,y                         ; $339DDC
+  STA.b $05                             ; $339DDF
+  LDA.w $14D4,x                         ; $339DE1
+  ADC.w $9DAE,y                         ; $339DE4
+  STA.b $0B                             ; $339DE7
+  LDA.w $9DB2,y                         ; $339DE9
+  STA.b $07                             ; $339DEC
+  RTS                                   ; $339DEE
+
+CODE_339DEF:
+  INC.w $1570,x                         ; $339DEF
+  LDA.w $1570,x                         ; $339DF2
+  AND.b #$08                            ; $339DF5
+  LSR                                   ; $339DF7
+  LSR                                   ; $339DF8
+  LSR                                   ; $339DF9
+  STA.w $1602,x                         ; $339DFA
+  RTS                                   ; $339DFD
+DATA_339DFE:
+; data, 10 bytes (extent guessed); from read at $339ED6
+  incbin "!baserom":$199DFE..$199E08    ; $339DFE-$339E07 (10 bytes)
+DATA_339E08:
+; data, 10 bytes (extent guessed); from read at $339EE7
+  incbin "!baserom":$199E08..$199E12    ; $339E08-$339E11 (10 bytes)
+DATA_339E12:
+; data, 10 bytes (extent guessed); from read at $339EFD
+  incbin "!baserom":$199E12..$199E1C    ; $339E12-$339E1B (10 bytes)
+DATA_339E1C:
+; data, 5 bytes (extent guessed); from read at $339F13
+  incbin "!baserom":$199E1C..$199E21    ; $339E1C-$339E20 (5 bytes)
+DATA_339E21:
+; data, 4 bytes (extent guessed); from read at $339EF8
+  incbin "!baserom":$199E21..$199E25    ; $339E21-$339E24 (4 bytes)
+DATA_339E25:
+; data, 8 bytes (extent guessed); from read at $339E72
+  incbin "!baserom":$199E25..$199E2D    ; $339E25-$339E2C (8 bytes)
+DATA_339E2D:
+; data, 8 bytes (extent guessed); from read at $339E6C
+  incbin "!baserom":$199E2D..$199E35    ; $339E2D-$339E34 (8 bytes)
+DATA_339E35:
+; data, 4 bytes (extent guessed); from read at $339E81
+  incbin "!baserom":$199E35..$199E39    ; $339E35-$339E38 (4 bytes)
+DATA_339E39:
+; data, 16 bytes (extent guessed); from read at $339E90
+  incbin "!baserom":$199E39..$199E49    ; $339E39-$339E48 (16 bytes)
+
+CODE_339E49:
+  JSR CODE_33B76E                       ; $339E49
+  LDA.w $157C,x                         ; $339E4C
+  STA.b $02                             ; $339E4F
+  LDA.w $1602,x                         ; $339E51
+  STA.b $04                             ; $339E54
+  LDA.b $9E,x                           ; $339E56
+  CMP.b #$6F                            ; $339E58
+  BEQ CODE_339EA9                       ; $339E5A
+  PHX                                   ; $339E5C
+  LDX.b #$03                            ; $339E5D
+CODE_339E5F:
+  STX.b $0F                             ; $339E5F
+  LDA.b $02                             ; $339E61
+  CMP.b #$01                            ; $339E63
+  BCS CODE_339E6C                       ; $339E65
+  TXA                                   ; $339E67
+  CLC                                   ; $339E68
+  ADC.b #$04                            ; $339E69
+  TAX                                   ; $339E6B
+CODE_339E6C:
+  LDA.w DATA_339E2D,x                   ; $339E6C
+  STA.w $0303,y                         ; $339E6F
+  LDA.w DATA_339E25,x                   ; $339E72
+  CLC                                   ; $339E75
+  ADC.b $00                             ; $339E76
+  STA.w $0300,y                         ; $339E78
+  LDA.b $04                             ; $339E7B
+  CMP.b #$01                            ; $339E7D
+  LDX.b $0F                             ; $339E7F
+  LDA.w DATA_339E35,x                   ; $339E81
+  ADC.b $01                             ; $339E84
+  STA.w $0301,y                         ; $339E86
+  LDA.b $04                             ; $339E89
+  ASL                                   ; $339E8B
+  ASL                                   ; $339E8C
+  ADC.b $0F                             ; $339E8D
+  TAX                                   ; $339E8F
+  LDA.w DATA_339E39,x                   ; $339E90
+  STA.w $0302,y                         ; $339E93
+  INY                                   ; $339E96
+  INY                                   ; $339E97
+  INY                                   ; $339E98
+  INY                                   ; $339E99
+  LDX.b $0F                             ; $339E9A
+  DEX                                   ; $339E9C
+  BPL CODE_339E5F                       ; $339E9D
+  PLX                                   ; $339E9F
+  LDA.b #$03                            ; $339EA0
+  LDY.b #$02                            ; $339EA2
+  JSL CODE_31B7B3                       ; $339EA4
+  RTS                                   ; $339EA8
+CODE_339EA9:
+  LDA.w $151C,x                         ; $339EA9
+  STA.b $03                             ; $339EAC
+  LDA.w $1602,x                         ; $339EAE
+  STA.b $04                             ; $339EB1
+  PHX                                   ; $339EB3
+  LDA.b $14                             ; $339EB4
+  AND.b #$02                            ; $339EB6
+  ASL                                   ; $339EB8
+  ASL                                   ; $339EB9
+  ASL                                   ; $339EBA
+  ASL                                   ; $339EBB
+  ASL                                   ; $339EBC
+  LDX.b $04                             ; $339EBD
+  CPX.b #$03                            ; $339EBF
+  BEQ CODE_339EC4                       ; $339EC1
+  ASL                                   ; $339EC3
+CODE_339EC4:
+  STA.b $05                             ; $339EC4
+  LDX.b #$04                            ; $339EC6
+CODE_339EC8:
+  STX.b $06                             ; $339EC8
+  LDA.b $04                             ; $339ECA
+  CMP.b #$03                            ; $339ECC
+  BNE CODE_339ED5                       ; $339ECE
+  TXA                                   ; $339ED0
+  CLC                                   ; $339ED1
+  ADC.b #$05                            ; $339ED2
+  TAX                                   ; $339ED4
+CODE_339ED5:
+  PHX                                   ; $339ED5
+  LDA.w DATA_339DFE,x                   ; $339ED6
+  LDX.b $02                             ; $339ED9
+  BNE CODE_339EE0                       ; $339EDB
+  EOR.b #$FF                            ; $339EDD
+  INC                                   ; $339EDF
+CODE_339EE0:
+  PLX                                   ; $339EE0
+  CLC                                   ; $339EE1
+  ADC.b $00                             ; $339EE2
+  STA.w $0300,y                         ; $339EE4
+  LDA.w DATA_339E08,x                   ; $339EE7
+  CLC                                   ; $339EEA
+  ADC.b $01                             ; $339EEB
+  STA.w $0301,y                         ; $339EED
+  LDA.b $06                             ; $339EF0
+  CMP.b #$04                            ; $339EF2
+  BNE CODE_339EFD                       ; $339EF4
+  LDX.b $04                             ; $339EF6
+  LDA.w DATA_339E21,x                   ; $339EF8
+  BRA CODE_339F00                       ; $339EFB
+CODE_339EFD:
+  LDA.w DATA_339E12,x                   ; $339EFD
+CODE_339F00:
+  STA.w $0302,y                         ; $339F00
+  LDA.b #$00                            ; $339F03
+  LDX.b $02                             ; $339F05
+  BNE CODE_339F0B                       ; $339F07
+  ORA.b #$40                            ; $339F09
+CODE_339F0B:
+  LDX.b $06                             ; $339F0B
+  CPX.b #$04                            ; $339F0D
+  BEQ CODE_339F13                       ; $339F0F
+  EOR.b $05                             ; $339F11
+CODE_339F13:
+  ORA.w DATA_339E1C,x                   ; $339F13
+  ORA.b $64                             ; $339F16
+  STA.w $0303,y                         ; $339F18
+  INY                                   ; $339F1B
+  INY                                   ; $339F1C
+  INY                                   ; $339F1D
+  INY                                   ; $339F1E
+  DEX                                   ; $339F1F
+  CPX.b $03                             ; $339F20
+  BPL CODE_339EC8                       ; $339F22
+  PLX                                   ; $339F24
+  LDY.w $151C,x                         ; $339F25
+  LDA.w DATA_339F32,y                   ; $339F28
+  LDY.b #$02                            ; $339F2B
+  JSL CODE_31B7B3                       ; $339F2D
+  RTS                                   ; $339F31
+DATA_339F32:
+; data, 6 bytes (extent guessed); from read at $339F28
+  incbin "!baserom":$199F32..$199F38    ; $339F32-$339F37 (6 bytes)
 
 CODE_339F38:
   JSR CODE_33A062                       ; $339F38
@@ -3605,7 +3968,7 @@ CODE_339F38:
   JSL CODE_31A7DC                       ; $339F3F
   JSR CODE_33B86B                       ; $339F43
   LDA.b $C2,x                           ; $339F46
-  JSL CODE_3086C3                       ; $339F48
+  JSL SMW_JumpEngine                    ; $339F48
 DATA_339F4C:
   dw CODE_339F57                        ; $339F4C
   dw CODE_339F8B                        ; $339F4E
@@ -4158,7 +4521,7 @@ CODE_33A31A:
   JSL CODE_318022                       ; $33A31D
   JSL CODE_31801A                       ; $33A321
   LDA.w $151C,x                         ; $33A325
-  JSL CODE_3086C3                       ; $33A328
+  JSL SMW_JumpEngine                    ; $33A328
 DATA_33A32C:
   dw CODE_33A441                        ; $33A32C
   dw CODE_33A6F8                        ; $33A32E
@@ -5211,7 +5574,7 @@ CODE_33AD26:
   LDA.b #$04                            ; $33AD2A
   STA.w $1602,x                         ; $33AD2C
   LDA.b $C2,x                           ; $33AD2F
-  JSL CODE_3086C3                       ; $33AD31
+  JSL SMW_JumpEngine                    ; $33AD31
 DATA_33AD35:
   dw CODE_33AD45                        ; $33AD35
   dw CODE_33ADC1                        ; $33AD37
@@ -6670,8 +7033,27 @@ DATA_33B910:
 ; data, 128 bytes (extent guessed); from read at $31C036
   incbin "!baserom":$19B910..$19B990    ; $33B910-$33B98F (128 bytes)
 DATA_33B990:
-; data, 1683 bytes (extent guessed); from read at $338254
-  incbin "!baserom":$19B990..$19C023    ; $33B990-$33C022 (1683 bytes)
+; data, 1648 bytes (extent guessed); from read at $338254
+  incbin "!baserom":$19B990..$19C000    ; $33B990-$33BFFF (1648 bytes)
+
+CODE_33C000:
+  STA.b $9C                             ; $33C000
+  LDA.b $E4,x                           ; $33C002
+  SEC                                   ; $33C004
+  SBC.b #$08                            ; $33C005
+  STA.b $9A                             ; $33C007
+  LDA.w $14E0,x                         ; $33C009
+  SBC.b #$00                            ; $33C00C
+  STA.b $9B                             ; $33C00E
+  LDA.b $D8,x                           ; $33C010
+  CLC                                   ; $33C012
+  ADC.b #$08                            ; $33C013
+  STA.b $98                             ; $33C015
+  LDA.w $14D4,x                         ; $33C017
+  ADC.b #$00                            ; $33C01A
+  STA.b $99                             ; $33C01C
+  JSL CODE_30BEB0                       ; $33C01E
+  RTL                                   ; $33C022
 
 CODE_33C023:
   PHB                                   ; $33C023
@@ -7527,7 +7909,7 @@ CODE_33C810:
 
 CODE_33C816:
   LDA.b $C2,x                           ; $33C816
-  JSL CODE_3086C3                       ; $33C818
+  JSL SMW_JumpEngine                    ; $33C818
 DATA_33C81C:
   dw CODE_33C828                        ; $33C81C
   dw CODE_33C845                        ; $33C81E
@@ -7977,7 +8359,55 @@ CODE_33CB8C:
 CODE_33CBAB:
   PLX                                   ; $33CBAB
   RTS                                   ; $33CBAC
-  incbin "!baserom":$19CBAD..$19D674    ; $33CBAD-$33D673 (2759 bytes)
+DATA_33CBAD:
+; data, 2 bytes (extent guessed); from read at $33CBE6
+  incbin "!baserom":$19CBAD..$19CBAF    ; $33CBAD-$33CBAE (2 bytes)
+DATA_33CBAF:
+; data, 2 bytes (extent guessed); from read at $33CBEF
+  incbin "!baserom":$19CBAF..$19CBB1    ; $33CBAF-$33CBB0 (2 bytes)
+DATA_33CBB1:
+; data, 2 bytes (extent guessed); from read at $33CBF6
+  incbin "!baserom":$19CBB1..$19CBB3    ; $33CBB1-$33CBB2 (2 bytes)
+
+CODE_33CBB3:
+  JSL CODE_32A9E4                       ; $33CBB3
+  BMI CODE_33CC08                       ; $33CBB7
+  LDA.b #$1B                            ; $33CBB9
+  STA.w $009E,y                         ; $33CBBB
+  PHX                                   ; $33CBBE
+  TYX                                   ; $33CBBF
+  JSL CODE_37F7D2                       ; $33CBC0
+  PLX                                   ; $33CBC4
+  LDA.b #$08                            ; $33CBC5
+  STA.w $14C8,y                         ; $33CBC7
+  LDA.b $D8,x                           ; $33CBCA
+  STA.w $00D8,y                         ; $33CBCC
+  LDA.w $14D4,x                         ; $33CBCF
+  STA.w $14D4,y                         ; $33CBD2
+  LDA.b $E4,x                           ; $33CBD5
+  STA.b $01                             ; $33CBD7
+  LDA.w $14E0,x                         ; $33CBD9
+  STA.b $00                             ; $33CBDC
+  PHX                                   ; $33CBDE
+  LDA.w $157C,x                         ; $33CBDF
+  TAX                                   ; $33CBE2
+  LDA.b $01                             ; $33CBE3
+  CLC                                   ; $33CBE5
+  ADC.l DATA_33CBAD,x                   ; $33CBE6
+  STA.w $00E4,y                         ; $33CBEA
+  LDA.b $00                             ; $33CBED
+  ADC.l DATA_33CBAF,x                   ; $33CBEF
+  STA.w $14E0,y                         ; $33CBF3
+  LDA.l DATA_33CBB1,x                   ; $33CBF6
+  STA.w $00B6,y                         ; $33CBFA
+  LDA.b #$E0                            ; $33CBFD
+  STA.w $00AA,y                         ; $33CBFF
+  LDA.b #$10                            ; $33CC02
+  STA.w $1540,y                         ; $33CC04
+  PLX                                   ; $33CC07
+CODE_33CC08:
+  RTL                                   ; $33CC08
+  incbin "!baserom":$19CC09..$19D674    ; $33CC09-$33D673 (2667 bytes)
 
 CODE_33D674:
   PHX                                   ; $33D674

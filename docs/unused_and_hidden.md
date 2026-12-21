@@ -197,6 +197,21 @@ never be used. The lists affected belong to the last two levels (`$0533` = `$13`
 The EUR ROM keeps these lists in bank `$15`, well away from the bank end, so nothing crosses
 there. Not yet checked in an emulator.
 
+### SMW sprite `$36` has no main routine
+
+The sprite main-routine table (`$31:85CC`, 201 entries indexed by the
+sprite number in `$9E,x`, run from `SMW_RunSpriteMain` at `$31:85C3`) holds
+`$E41F` for sprite `$36`. That address is not code: it is a 2-byte table
+that the routine at `$31:E4CA` reads with `LDA $E41F,y`, indexed by the
+sprite's direction `$157C,x`. Decoded as code it begins `PHP / SED / COP`.
+Sprite `$36`'s init pointer is `$85C2`, the shared one used by many plain
+sprites. Same bytes in USA and EUR.
+
+So sprite `$36` is a placeholder number: no level data loaded by the game
+has been found to spawn it, and a sprite of that number would run data as
+code once its main routine is called. *Not checked in an emulator.*
+Config: `config/*/32_smw_names.cfg`.
+
 ## Region differences
 
 See [generated/region_diff.md](generated/region_diff.md). 39 of 80 banks are identical between

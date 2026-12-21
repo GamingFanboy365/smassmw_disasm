@@ -973,7 +973,7 @@ CODE_35883D:
 CODE_35883F:
   SEP.b #$30                            ; $35883F
   LDA.w $1925                           ; $358841
-  JSL CODE_308749                       ; $358844
+  JSL SMW_JumpEngineLong                ; $358844
 DATA_358848:
   dl CODE_3589F3                        ; $358848
   dl CODE_3589F3                        ; $35884B
@@ -1011,7 +1011,7 @@ DATA_358848:
 CODE_3588A8:
   SEP.b #$30                            ; $3588A8
   LDA.w $1925                           ; $3588AA
-  JSL CODE_308749                       ; $3588AD
+  JSL SMW_JumpEngineLong                ; $3588AD
 DATA_3588B1:
   dl CODE_358C95                        ; $3588B1
   dl CODE_358BB2                        ; $3588B4
@@ -1049,7 +1049,7 @@ DATA_3588B1:
 CODE_358911:
   SEP.b #$30                            ; $358911
   LDA.w $1925                           ; $358913
-  JSL CODE_308749                       ; $358916
+  JSL SMW_JumpEngineLong                ; $358916
 DATA_35891A:
   dl CODE_3589F3                        ; $35891A
   dl CODE_3589F3                        ; $35891D
@@ -1087,7 +1087,7 @@ DATA_35891A:
 CODE_35897A:
   SEP.b #$30                            ; $35897A
   LDA.w $1925                           ; $35897C
-  JSL CODE_308749                       ; $35897F
+  JSL SMW_JumpEngineLong                ; $35897F
 DATA_358983:
   dl CODE_358D9F                        ; $358983
   dl CODE_358BB2                        ; $358986
@@ -2210,7 +2210,7 @@ CODE_35BC76:
   BNE CODE_35BC49                       ; $35BC7C
   LDA.w $143E                           ; $35BC7E
   BEQ CODE_35BC49                       ; $35BC81
-  JSL CODE_30872E                       ; $35BC83
+  JSL SMW_JumpEngine                    ; $35BC83
 DATA_35BC87:
   dw CODE_35C04D                        ; $35BC87
   dw CODE_35C04D                        ; $35BC89
@@ -2235,7 +2235,7 @@ CODE_35BCA5:
   BEQ CODE_35BC49                       ; $35BCAD
   LDY.w $009D                           ; $35BCAF
   BNE CODE_35BC49                       ; $35BCB2
-  JSL CODE_30872E                       ; $35BCB4
+  JSL SMW_JumpEngine                    ; $35BCB4
 DATA_35BCB8:
   dw CODE_35C04D                        ; $35BCB8
   dw CODE_35C198                        ; $35BCBA
@@ -2267,7 +2267,7 @@ CODE_35BCD6:
 
 CODE_35BCE9:
   LDA.w $143E                           ; $35BCE9
-  JSL CODE_30872E                       ; $35BCEC
+  JSL SMW_JumpEngine                    ; $35BCEC
 DATA_35BCF0:
   dw CODE_35BD36                        ; $35BCF0
   dw CODE_35BD36                        ; $35BCF2
@@ -2288,7 +2288,7 @@ DATA_35BCF0:
 CODE_35BD0E:
   LDA.w $143F                           ; $35BD0E
   BEQ CODE_35BD35                       ; $35BD11
-  JSL CODE_30872E                       ; $35BD13
+  JSL SMW_JumpEngine                    ; $35BD13
 DATA_35BD17:
   dw CODE_35BD4C                        ; $35BD17
   dw CODE_35BD4C                        ; $35BD19
@@ -3710,7 +3710,7 @@ CODE_35CBFF:
 
 CODE_35CC07:
   LDA.w $13D9                           ; $35CC07
-  JSL CODE_30872E                       ; $35CC0A
+  JSL SMW_JumpEngine                    ; $35CC0A
 DATA_35CC0E:
   dw CODE_35CC66                        ; $35CC0E
   dw CODE_35CD76                        ; $35CC10
@@ -4621,7 +4621,7 @@ CODE_35DAEF:
   ROL                                   ; $35DAF8
   ROL                                   ; $35DAF9
   ROL                                   ; $35DAFA
-  JSL CODE_308749                       ; $35DAFB
+  JSL SMW_JumpEngineLong                ; $35DAFB
 DATA_35DAFF:
   dl CODE_35DB3E                        ; $35DAFF
   dl CODE_35DB6E                        ; $35DB02
