@@ -196,7 +196,7 @@ The USA changes all come from the European original, byte for byte apart from ad
 == See also ==
 * [[Regional differences]]
 * [[Game-select shell]]
-* [[Super Mario Bros. (SMAS+SMW)]], [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]], [[Super Mario Bros. 2 (SMAS+SMW)]], [[Super Mario Bros. 3 (SMAS+SMW)]]
+* [[Super Mario Bros. (SMAS+SMW)]], [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Super Mario Bros.: The Lost Levels (SMAS+SMW)]], [[Super Mario Bros. 2 (SMAS+SMW)]], [[Super Mario Bros. 3 (SMAS+SMW)]]
 
 '''Sources in the repository:''' <code>docs/comparison/README.md</code>, <code>docs/comparison/shell.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>docs/comparison/smb3.md</code>, <code>tools/checks/smb3_door_tiles.py</code>, <code>tools/checks/smb3_status_bar.py</code>, <code>tools/checks/smw_save_files.py</code>.
 

@@ -137,6 +137,8 @@ See [[Regional differences]].
 
 == See also ==
 * [[Save data]]
+* [[Graphics and sound data#Sound uploads]] (the upload stream format and every stream)
+* Engines of the games the shell starts: [[Super Mario Bros. engine (SMAS+SMW)]], [[Super Mario Bros. 2 engine (SMAS+SMW)]], [[Super Mario Bros. 3 engine (SMAS+SMW)]], [[Super Mario World engine (SMAS+SMW)]]
 * [[ROM map]]
 * [[Unused content]] (alternate checksum entry at <code>$00:91B7</code>)
 * [[Differences from Super Mario All-Stars]]

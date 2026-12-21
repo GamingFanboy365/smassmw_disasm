@@ -72,7 +72,7 @@ What has been located in them so far, with the code that proves each block, is i
   See `tools/disasm/smb3.py`.
 * **SMB1 / Lost Levels areas**, banks `$04` (`$04:C1D8`–`$04:D775`) and `$0E`
   (`$0E:C300`–`$0E:F4C7`), through split pointer tables read by `SMB1_LoadAreaPointers`
-  (`$04:C041`) and `LL_LoadAreaPointers` (`$0E:C3BD`). Formats in `tools/disasm/smb1.py`.
+  (`$04:C041`) and `SMBLL_LoadAreaPointers` (`$0E:C3BD`). Formats in `tools/disasm/smb1.py`.
 * **SMB2 areas**: 210 slots (21 levels × 10 areas), each with two object streams reached
   through a per-level base table plus split low/high pointer tables. Area objects
   (`$11:D098`/`$D0AD`/`$D17F` USA, `$11:D130`/`$D145`/`$D217` EUR, loaded by

@@ -44,6 +44,13 @@ Joypads are read by <code>SMB1_ReadJoypads</code> (<code>$05:C800</code>), and <
 === Graphics ===
 The tile-bank DMA (<code>SMB1_DMAToVRAM_0285</code>, <code>$05:E89D</code>) takes source, bank and length from RAM <code>$0285</code>–<code>$0289</code>, filled from parallel tables at <code>$05:E7E5</code> (addresses), <code>$05:E7B3</code> (banks) and <code>$05:E849</code> (lengths), or <code>$04:DD9B</code>/<code>$04:DD87</code> for 2 KiB blocks. Banks <code>$08</code>, <code>$1E</code>, <code>$2F</code> and <code>$38</code> are reached this way. Init also sends <code>$06:8000</code> and <code>$07:8000</code> (16 KiB each) to VRAM.
 
+== How the game works ==
+<code>SMB1_MainLoop</code> (<code>$03:81A9</code>) waits for the NMI, reads the joypads, passes the sound queues <code>$1600</code>–<code>$1603</code> to the APU and runs the operation mode <code>$0770</code> (title, game, victory, game over). During play the game-engine subroutine <code>$0F</code> selects what the player is doing (entering, normal control, pipes, flagpole, death and so on). The level is built one column at a time into a block buffer as the screen scrolls, from the area objects and enemy lists of the current area. The SNES remake adds a second background layer, a colour gradient by HDMA and a mid-screen IRQ that sets a second horizontal scroll value. Details:
+* [[Super Mario Bros. engine (SMAS+SMW)]] – frame loop, operation modes, NMI/IRQ, area building, scrolling, objects, and what The Lost Levels changes;
+* [[Super Mario Bros. RAM map (SMAS+SMW)]] – RAM addresses with their evidence;
+* [[Level data formats#Super Mario Bros. and The Lost Levels]] – area objects and enemy lists.
+
+
 == Level data ==
 '''Where''': bank <code>$04</code>, <code>$04:C1D8</code>–<code>$04:D775</code>. <code>SMB1_LoadAreaPointers</code> (<code>$04:C041</code>) picks an area from split low/high pointer tables in that bank: enemy lists at <code>$04:C14C</code>/<code>$04:C16E</code> and area objects at <code>$04:C194</code>/<code>$04:C1B6</code>, 34 areas. All of them parse.
 
@@ -107,12 +114,15 @@ See [[Differences from Super Mario All-Stars]].
 Code in banks <code>$03</code>–<code>$05</code> differs between USA and EUR. The EUR module matches the European original, including its PAL speed and timing changes, which the USA module did not take; many addresses shift as a result (for example the castle text moves by <code>$11</code>, and the NMI and IRQ entries move). The European PAL changes were not reviewed one by one. See [[Regional differences]].
 
 == See also ==
-* [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]]
+* [[Super Mario Bros. engine (SMAS+SMW)]]
+* [[Super Mario Bros. RAM map (SMAS+SMW)]]
+* [[Level data formats]]
+* [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Super Mario Bros.: The Lost Levels (SMAS+SMW)]]
 * [[Debug features]]
 * [[Unused content]]
 * [[ROM map]]
 
-'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/eur/50_smb1_levels.cfg</code>, <code>tools/disasm/smb1.py</code>, <code>tools/checks/smb1_debug_mode.py</code>.
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/eur/50_smb1_levels.cfg</code>, <code>tools/disasm/smb1.py</code>, <code>tools/checks/smb1_debug_mode.py</code>, <code>src/usa/bank_03.asm</code>.
 
 [[Category:Super Mario All-Stars + Super Mario World]]
 [[Category:Super Mario Bros.]]

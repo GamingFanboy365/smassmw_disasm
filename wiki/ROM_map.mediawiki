@@ -239,6 +239,9 @@ The formats are described in each game's article.
 
 == See also ==
 * [[Super Mario All-Stars + Super Mario World]]
+* [[Level data formats]] (the level streams listed above, field by field)
+* [[Graphics and sound data]] (sound uploads, compressed graphics, palettes)
+* [[Tools and method]] (how the classification and data finding work)
 * [[Differences from Super Mario All-Stars]] (where each bank came from)
 * [[Regional differences]]
 

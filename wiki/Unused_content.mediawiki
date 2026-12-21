@@ -43,8 +43,10 @@ See [[Super Mario Bros. (SMAS+SMW)]].
 | '''Unreferenced area''': 116 bytes that parse as a complete area and exactly fill the gap after the area at <code>$0E:E4DB</code>; no table entry or 16-bit immediate names it. Same in USA and EUR. Not yet loaded in an emulator. || <code>$0E:E4EC</code> || Candidate
 |-
 | Ending and World 9 texts in a 34-entry table (<code>$0F:F391</code>/<code>$0F:F3B3</code>); which entries are reachable is not worked out yet || <code>$0F:F3D5</code>–<code>$0F:F6E9</code> || not determined
+|-
+| '''"WE PRESENT FANTASY WORLD"''' (list <code>$1D</code>): queued once per session by screen task 7 (<code>$0D:9A4C</code>) but written outside the visible half of BG1, so it never shows; visible when BG1 is scrolled by 256 pixels in memory. Same in the original ''Super Mario All-Stars'' || <code>$0F:F58D</code> || Checked in the emulator
 |}
-See [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]].
+See [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Super Mario Bros.: The Lost Levels (SMAS+SMW)]].
 
 == Super Mario Bros. 2 ==
 {| class="wikitable"
@@ -260,7 +262,7 @@ The routine-naming passes found more unreachable code, empty stubs and leftovers
 * [[Save data]]
 * [[Differences from Super Mario All-Stars]] (leftovers removed from the original)
 
-'''Sources in the repository:''' <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/shell.md</code>, <code>PROGRESS.md</code>, <code>config/usa/00_shell.cfg</code>, <code>config/usa/31_smw_unused_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/usa/41_smb3_unused_levels.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/eur/50_smb1_levels.cfg</code>, <code>tools/checks/smw_unused_levels.py</code>.
+'''Sources in the repository:''' <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/shell.md</code>, <code>PROGRESS.md</code>, <code>config/usa/00_shell.cfg</code>, <code>config/usa/31_smw_unused_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/usa/41_smb3_unused_levels.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/eur/50_smb1_levels.cfg</code>, <code>tools/checks/smw_unused_levels.py</code>, <code>tools/checks/lostlevels_fantasy_world_text.py</code>.
 
 [[Category:Super Mario All-Stars + Super Mario World]]
 [[Category:Unused content]]

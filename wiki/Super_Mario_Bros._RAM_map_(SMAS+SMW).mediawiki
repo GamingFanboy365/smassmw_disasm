@@ -1,0 +1,201 @@
+The '''Super Mario Bros. RAM map''' lists work-RAM addresses used by modules 1 and 2 of [[Super Mario All-Stars + Super Mario World]] (Super Mario Bros. and The Lost Levels, which share their engine) whose meaning is stated in the disassembly's annotations. Each entry names a routine that reads or writes the address. Addresses not listed have not been described yet. For how the pieces fit together see [[Super Mario Bros. engine (SMAS+SMW)]].
+
+All addresses are in bank <code>$7E</code> unless written with a bank; routine addresses are Super Mario Bros. USA unless they start with <code>SMBLL_</code>. Meanings are read from the code and were not checked in an emulator unless stated.
+
+== Frame and system ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$0154</code> || NMI flag: the main loop waits on it; while it is set the NMI skips its uploads || <code>SMB1_MainLoop</code> <code>$03:81A9</code>, <code>SMB1_NMI</code> <code>$03:8308</code>
+|-
+| <code>$0770</code> || operation mode (0 title, 1 game, 2 victory, 3 game over) || <code>SMB1_OperModeExecutionTree</code> <code>$03:8545</code>
+|-
+| <code>$0772</code> || task within the operation mode || <code>SMB1_TitleScreenMode</code> <code>$03:868D</code>, <code>SMB1_GameMode</code> <code>$03:AD60</code>
+|-
+| <code>$073C</code> || screen-routine task || <code>SMB1_ScreenRoutines</code> <code>$03:8C25</code>
+|-
+| <code>$0F</code> || game-engine subroutine (player state machine) || <code>SMB1_GameRoutines</code> <code>$03:AF21</code>
+|-
+| <code>$9E</code> || current object slot || comment at the top of <code>config/usa/51_smb1_names.cfg</code>
+|-
+| <code>$0FF4</code>–<code>$0FFB</code> || joypad bytes: held <code>$0FF8</code>/<code>$0FF4</code>, newly pressed <code>$0FFA</code>/<code>$0FF6</code> (player 2 at +1) || <code>SMB1_ReadJoypads</code> <code>$05:C800</code>
+|-
+| <code>$07B7</code>–<code>$07BD</code> || pseudo-random bytes, shifted every frame || <code>SMB1_MainLoop</code>; used by <code>SMB1_InitCheepCheep</code> <code>$03:C738</code>
+|-
+| <code>$0776</code> || paused (pause menu running) || <code>SMB1_InitPauseMenu</code> <code>$05:DE82</code>
+|-
+| <code>$0E7F</code> || screen fade in progress || <code>SMB1_ScreenFadeHandler</code> <code>$03:C29E</code>, <code>SMB1_ChgAreaMode</code> <code>$03:B248</code>
+|-
+| <code>$1201</code> || screen brightness || <code>SMB1_ScreenFadeHandler</code>, <code>SMB1_NMI</code>
+|-
+| <code>$0ED6</code> || <code>$80</code> on the title screen, where X returns to the game select || <code>SMB1_DrawTitleScreen</code> (write at <code>$03:8EA9</code>), <code>SMB1_MainLoop</code> (<code>$03:8218</code>)
+|-
+| <code>$0F06</code> || game-over menu cursor || <code>SMB1_GameOverMenu</code> <code>$03:A0CF</code>
+|}
+
+== Video buffers ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$0773</code> || VRAM update list to send in the next NMI (19 lists, 0 = the buffer at <code>$1700</code>) || <code>SMB1_NMI</code>, <code>SMB1_PrintVictoryMessages</code> <code>$03:8A78</code>
+|-
+| <code>$1700</code>/<code>$1702</code> || VRAM update buffer (offset, then records) || <code>SMB1_WriteBlockMetatile</code> <code>$03:939D</code>
+|-
+| <code>$0800</code> || OAM buffer (<code>$220</code> bytes sent) || <code>SMB1_DMA_OAMAndDynamicTiles</code> <code>$03:9B2A</code>
+|-
+| <code>$0D00</code>,y || ninth X bit per sprite, packed into the OAM high table at <code>$0A00</code> || <code>SMB1_SetSpriteXHighBit</code> <code>$03:FEC5</code>, <code>SMB1_PackOAMHighBits</code> <code>$05:DDCB</code>
+|-
+| <code>$0285</code>–<code>$028A</code> || source, bank and length of a queued graphics DMA || <code>SMB1_DMAToVRAM_0285</code> <code>$05:E89D</code>
+|-
+| <code>$1000</code> || palette buffer (512 bytes) || <code>SMB1_LoadAreaBGPalettes</code> <code>$04:95E2</code>
+|-
+| <code>$1200</code> || send the palette buffer in the next NMI || <code>SMB1_NMI</code>
+|-
+| <code>$1203</code>–<code>$1210</code> || HDMA enable and mirrors of window, colour-math and BG registers || <code>SMB1_NMI_WritePPURegs</code> <code>$03:8448</code>
+|-
+| <code>$0EE0</code>–<code>$0EE2</code> || fixed colour (backdrop) || <code>SMB1_LoadBackdropAndPlayerPalette</code> <code>$04:9A88</code>
+|-
+| <code>$0EFD</code>, <code>$0EEE</code> || horizontal scroll values for BG2 and BG3, rewritten mid-frame by the IRQ || <code>SMB1_ScrollScreen</code> <code>$03:AE82</code>, <code>SMB1_IRQ</code> <code>$03:850D</code>
+|-
+| <code>$7F:2000</code> || per-line horizontal scroll table (wave effect) || <code>SMB1_UpdateWaveScrollTable</code> <code>$04:88BF</code>
+|-
+| <code>$7F:3000</code> || map of the second background layer || <code>SMB1_DecodeBG2RunList</code> <code>$04:973C</code>
+|-
+| <code>$7F:F000</code> || window table (pause menu, ending iris) || <code>SMB1_PauseMenu_Open</code> <code>$05:E104</code>, <code>SMB1_ComputeIrisWindowTable</code> <code>$04:871F</code>
+|}
+
+== Area and scrolling ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$075F</code> || world (0–7; The Lost Levels 0–12 for worlds 1–9 and A–D) || <code>SMB1_SetWorldNumber</code> <code>$03:8846</code>, <code>SMBLL_SetWorldNumber</code> <code>$0D:8663</code>
+|-
+| <code>$075C</code> || level || <code>SMBLL_NextArea</code> <code>$0D:B0B0</code>
+|-
+| <code>$0760</code> || area (The Lost Levels notes call it the level) || comments in <code>config/usa/51_smb1_names.cfg</code> and <code>55_smbll_names.cfg</code>
+|-
+| <code>$5C</code> || area type (bits 5–6 of the area number) || <code>SMB1_GetAreaTypeFromWorld</code> <code>$04:C00B</code>
+|-
+| <code>$DB</code> || area data index; selects the second background and the background palette rows || comment at <code>$04:C07A</code>, <code>SMB1_LoadAreaBGPalettes</code>
+|-
+| <code>$FA</code>–<code>$FC</code>, <code>$FD</code>–<code>$FF</code> || pointers to the area objects and the enemy list || <code>SMB1_LoadAreaPointers</code> <code>$04:C041</code>
+|-
+| <code>$072C</code> || offset of the next area object || <code>SMB1_IncAreaObjOffset</code> <code>$03:A675</code>
+|-
+| <code>$072A</code> || page of the next area object || <code>SMB1_ProcessAreaData</code> <code>$03:A5CC</code>
+|-
+| <code>$1300</code>,x || area objects in progress (slots 4…0) || <code>SMB1_ProcessAreaData</code>
+|-
+| <code>$0725</code>/<code>$0726</code> || page and column being built || <code>SMB1_IncrementColumnPos</code> <code>$03:A315</code>
+|-
+| <code>$071F</code> || area-parser task (8 per column) || <code>SMB1_AreaParserTaskHandler</code> <code>$03:A295</code>
+|-
+| <code>$06A1</code>–<code>$06AD</code> || metatile column being built || <code>SMB1_AreaParserCore</code> <code>$03:A436</code>
+|-
+| <code>$05D0</code>–<code>$069F</code> || block buffer (metatiles that collision reads) || <code>SMB1_ResetBlockBuffer</code> <code>$04:8817</code>
+|-
+| <code>$1A00</code> || tile column to send to VRAM || <code>SMB1_RenderAreaGraphics</code> <code>$03:923A</code>
+|-
+| <code>$071A</code>/<code>$071C</code> || page and X of the screen's left edge || <code>SMB1_ScrollScreen</code>
+|-
+| <code>$0755</code> || player X used for scrolling (scrolls from <code>$50</code>) || <code>SMB1_ScrollHandler</code> <code>$03:AE4E</code>
+|-
+| <code>$073D</code> || pixels scrolled since the last parser run || <code>SMB1_UpdScrollVar</code> <code>$03:AE2C</code>
+|-
+| <code>$0723</code> || scroll lock || <code>SMB1_ScrollLockObject</code> <code>$03:A87C</code>
+|}
+
+== Player and game ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$0753</code> || current player (nonzero = Luigi) || <code>SMB1_TransposePlayers</code> <code>$03:A22B</code>, <code>SMBLL_WriteTopStatusLine</code> <code>$0D:8A32</code>
+|-
+| <code>$075A</code> || lives || <code>SMB1_PlayerLoseLife</code> <code>$03:A060</code>, <code>SMB1_GiveExtraLife</code> <code>$04:8596</code>
+|-
+| <code>$0754</code> || size (0 = big) || <code>SMB1_InitChangeSize</code> <code>$03:B290</code>, <code>SMB1_EndingRunUntilBig</code> <code>$03:892E</code>
+|-
+| <code>$0756</code> || power-up (selects the player palette) || <code>SMB1_LoadBackdropAndPlayerPalette</code>
+|-
+| <code>$28</code> || player movement state (ground, jump/swim, falling, climbing) || <code>SMB1_PlayerMovementSubs</code> <code>$03:B373</code>
+|-
+| <code>$0747</code> || timer for size changes and the fire-flower palette cycle || <code>SMB1_PlayerChangeSize</code> <code>$03:B26E</code>
+|-
+| <code>$075E</code> || coins (100 gives a life) || <code>SMB1_GiveOneCoin</code> <code>$03:BD34</code>
+|-
+| <code>$07E9</code>–<code>$07EB</code> || timer digits || <code>SMB1_RunGameTimer</code> <code>$03:B7DE</code>
+|-
+| <code>$0759</code> || timer ran out || <code>SMB1_DisplayTimeUp</code> <code>$03:8D0C</code>
+|-
+| <code>$07CE</code>, <code>$07D4</code> || score digits of each player || <code>SMB1_UpdateTopScore</code> <code>$05:EE8B</code>
+|-
+| <code>$07C8</code>–<code>$07CD</code> || top score digits || <code>SMB1_ClearTopScore</code> <code>$03:86E6</code>
+|-
+| <code>$70:1FE0</code>–<code>$70:1FE5</code> || top score kept in SRAM (Super Mario Bros.) || <code>SMB1_ClearTopScore</code>
+|-
+| <code>$70:1FE8</code>–<code>$70:1FED</code> || top score kept in SRAM (The Lost Levels) || <code>SMBLL_ClearTopScore</code> <code>$0D:8524</code>, <code>SMBLL_LoadTopScore</code> <code>$0F:D085</code>
+|-
+| <code>$076A</code> || hard mode (second quest; in The Lost Levels set in worlds A–D) || <code>SMB1_InitNormalEnemy</code> <code>$03:C6D3</code>, <code>SMB1_StartSecondQuest</code> <code>$05:EBAB</code>
+|-
+| <code>$0745</code> || counter read by the castle-maze loop check || <code>SMB1_ProcLoopCommand</code> <code>$03:C43C</code>
+|}
+
+== Objects ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$10</code>,x || enemy slot in use || <code>SMB1_FindEmptyEnemySlot</code> <code>$03:AA5E</code>
+|-
+| <code>$1C</code>,x || enemy ID || <code>SMB1_KillEnemies</code> <code>$03:A885</code>
+|-
+| <code>$29</code>,x || enemy state || slot comment in <code>config/usa/51_smb1_names.cfg</code>
+|-
+| <code>$5E</code>,x / <code>$A1</code>,x || X / Y speed || same
+|-
+| <code>$021A</code>,x, <code>$79</code>,x, <code>$0238</code>,x, <code>$BC</code>,x || X, page, Y, Y high || same
+|-
+| <code>$47</code>,x || moving direction || same
+|-
+| <code>$0490</code>,x || bounding-box control || same
+|-
+| <code>$03AD</code>,y / <code>$03B8</code>,y || screen-relative X / Y || <code>SMB1_GetObjRelativePosition</code> <code>$03:FD58</code>
+|-
+| <code>$0F9C</code>–<code>$0F9F</code>,y || bounding-box corners || <code>SMB1_BoundingBoxCore</code> <code>$03:EA2D</code>
+|}
+
+== Debug ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$70:0007</code> || debug switch in SRAM || see [[Debug features]]
+|-
+| <code>$15E5</code> || debug freeze (L toggles, R steps a frame) || comment at <code>$03:81DF</code>
+|-
+| <code>$0E73</code> || debug free movement (Select toggles) || comment at <code>$03:B035</code>
+|}
+
+== The Lost Levels only ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$07FB</code> || set in worlds A–D (copied to <code>$076A</code>) || <code>SMBLL_StartGame</code> <code>$0D:85FE</code>, <code>SMBLL_NextArea</code>
+|-
+| <code>$0F2B</code> || a warp zone was used in worlds 1–8 (World 9 is then skipped) || <code>SMBLL_PlayerEndWorld</code> <code>$0D:8857</code>
+|-
+| <code>$0EC4</code> || set in worlds 8 and D (final-castle worlds) || <code>SMBLL_ResetAfterFadeOut</code> <code>$0D:C14F</code>
+|-
+| <code>$0F04</code> || wind blowing || <code>SMBLL_WindOn</code> <code>$0F:F32A</code>
+|-
+| <code>$0F07</code> || "fantasy world" text already shown this session || <code>SMBLL_QueueFantasyWorldText</code> <code>$0D:9A4C</code>
+|}
+
+== See also ==
+* [[Super Mario Bros. (SMAS+SMW)]]
+* [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Super Mario Bros.: The Lost Levels (SMAS+SMW)]]
+* [[Super Mario Bros. engine (SMAS+SMW)]]
+* [[Save data]]
+
+'''Sources in the repository:''' <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/usa/55_smbll_names.cfg</code>, <code>src/usa/bank_03.asm</code> (<code>SMB1_MainLoop</code>, <code>SMB1_NMI</code>, <code>SMB1_DrawTitleScreen</code>, <code>SMB1_ProcessAreaData</code>).
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros.]]

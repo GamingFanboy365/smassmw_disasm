@@ -31,6 +31,13 @@ The module was identified from text in bank <code>$0F</code> ("THANK YOU LUIGI",
 === Graphics ===
 Like Super Mario Bros., The Lost Levels loads tile banks with a DMA that takes source, bank and length from RAM <code>$0285</code>–<code>$0289</code> (its DMA is at <code>$0F:F249</code>).
 
+== How the game works ==
+The Lost Levels runs the Super Mario Bros. engine with its own copies of most routines in banks <code>$0D</code>–<code>$0F</code>; its names were carried over from Super Mario Bros. by the project's name porter. The main changes recorded in the annotations are 13 worlds (<code>$075F</code> = 0–12, worlds 1–9 and A–D), a hard-mode flag set in worlds A–D, the warp-zone flag <code>$0F2B</code> that skips World 9, wind objects, the poison mushroom and the upside-down pipe. Details:
+* [[Super Mario Bros. engine (SMAS+SMW)#The Lost Levels]] – the engine, and what The Lost Levels changes;
+* [[Super Mario Bros. RAM map (SMAS+SMW)#The Lost Levels only]] – RAM addresses;
+* [[Level data formats#Super Mario Bros. and The Lost Levels]] – area formats.
+
+
 == Level data ==
 '''Where''': bank <code>$0E</code>, <code>$0E:C300</code>–<code>$0E:F4C7</code>. <code>SMBLL_LoadAreaPointers</code> (<code>$0E:C3BD</code>) picks an area from split low/high pointer tables: enemy lists at <code>$0E:C4F0</code>/<code>$0E:C537</code> and area objects at <code>$0E:C582</code>/<code>$0E:C5C9</code>, 71 areas. All of them parse.
 
@@ -46,7 +53,7 @@ The game reads the SRAM debug flag <code>$70:0007</code> at <code>$0D:8097</code
 The R-held commands are the same: R+Up runs <code>$0F:DF81</code> (extra life), R+Down <code>$0F:DF88</code> (does nothing). The on-screen timer is not redrawn at once after R+Right or R+Left changes it. See [[Debug features#The Lost Levels]].
 
 == Ending and World 9 text ==
-The Lost Levels has its own 34-entry table of VRAM string lists at <code>$0F:F391</code>/<code>$0F:F3B3</code>. It also points at its ending and World 9 texts in <code>$0F:F3D5</code>–<code>$0F:F6E9</code> ("WE PRESENT FANTASY WORLD", "YOU'RE A SUPER PLAYER!", "PEACE IS PAVED WITH KINGDOM SAVED", …). Which of those entries are reachable is not worked out yet.
+The Lost Levels has its own 34-entry table of VRAM string lists at <code>$0F:F391</code>/<code>$0F:F3B3</code>. It also points at its ending and World 9 texts in <code>$0F:F3D5</code>–<code>$0F:F6E9</code> ("WE PRESENT FANTASY WORLD", "YOU'RE A SUPER PLAYER!", "PEACE IS PAVED WITH KINGDOM SAVED", …). Which of those entries are reachable is not worked out yet for the table as a whole. One entry is accounted for: screen task 7 (<code>SMBLL_QueueFantasyWorldText</code>, <code>$0D:9A4C</code>) queues list <code>$1D</code>, "WE PRESENT FANTASY WORLD / LET'S TRY 9 WORLD / WITH ONE GAME" (text at <code>$0F:F58D</code>), once per session at the first world-number screen. It never shows: the list writes into the right half of BG1's 64×32 map while BG1 is scrolled to 0, and the tilemaps are cleared before BG1 ever scrolls. Scrolling BG1 by 256 pixels in memory shows all three lines ('''checked in the emulator''', <code>tools/checks/lostlevels_fantasy_world_text.py</code>). The same routine queues list <code>$1E</code>, "YOU'RE A SUPER PLAYER", after a game over (read from the code).
 
 == Differences from Super Mario All-Stars ==
 As with Super Mario Bros., the USA module's changes are all in the original European ''Super Mario All-Stars''; the EUR module matches the European original except for addresses that point into the shell.
@@ -56,12 +63,14 @@ As with Super Mario Bros., the USA module's changes are all in the original Euro
 The game-over menu here still clears 18 score bytes, unlike the fixed Super Mario Bros. routine. See [[Differences from Super Mario All-Stars]].
 
 == See also ==
+* [[Super Mario Bros. engine (SMAS+SMW)]]
+* [[Super Mario Bros. RAM map (SMAS+SMW)]]
 * [[Super Mario Bros. (SMAS+SMW)]]
 * [[Game-select shell]]
 * [[Debug features]]
 * [[Unused content]]
 
-'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>docs/naming.md</code>, <code>config/usa/05_shell_names.cfg</code>, <code>config/usa/10_games.cfg</code>, <code>config/eur/10_games.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/91_ported_smb1_to_smbll.cfg</code>, <code>tools/disasm/smb1.py</code>, <code>tools/checks/lostlevels_debug_mode.py</code>.
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>docs/naming.md</code>, <code>config/usa/05_shell_names.cfg</code>, <code>config/usa/10_games.cfg</code>, <code>config/eur/10_games.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/91_ported_smb1_to_smbll.cfg</code>, <code>tools/disasm/smb1.py</code>, <code>tools/checks/lostlevels_debug_mode.py</code>, <code>config/usa/55_smbll_names.cfg</code>, <code>tools/checks/lostlevels_fantasy_world_text.py</code>.
 
 [[Category:Super Mario All-Stars + Super Mario World]]
 [[Category:Super Mario Bros.: The Lost Levels]]

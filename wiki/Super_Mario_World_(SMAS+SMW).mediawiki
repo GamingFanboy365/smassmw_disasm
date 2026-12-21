@@ -26,7 +26,7 @@
 |}
 
 == Identification ==
-The project's ROM map identifies module 5 by elimination and by code structure (a 201-entry sprite pointer table pair at <code>$31:817D</code>/<code>$31:85CC</code>) and lists an in-emulator confirmation as still to do. Later emulator checks run this module's code directly; for example, the unused-level check enters Yoshi's House.
+The project's ROM map identifies module 5 by elimination and by code structure (a 201-entry sprite pointer table pair at <code>$31:817D</code>/<code>$31:85CC</code>) and now records it as confirmed in the emulator: Yoshi's House was entered from the game-select screen. Emulator checks also run this module's code directly; for example, the unused-level check enters Yoshi's House.
 
 == Structure ==
 * '''Main loop''': <code>SMW_MainLoop</code> (<code>$30:807B</code>) waits for the NMI, increments the frame counter <code>$13</code> and runs the game mode.
@@ -106,6 +106,14 @@ From the title screen, the X button (or a press during a demo) returns to the sh
 === Sprites ===
 <code>SMW_RunSpriteInit</code> (<code>$31:8172</code>) and <code>SMW_RunSpriteMain</code> (<code>$31:85C3</code>) run each sprite's handlers from the tables at <code>$31:817D</code> (init) and <code>$31:85CC</code> (main), indexed by the sprite number <code>$9E,x</code> (201 numbers). Other sprite classes (extended, minor extended, bounce, smoke, cluster sprites, shooters, generators) have their own jump tables in bank <code>$32</code>.
 
+== How the game works ==
+A frame starts in <code>SMW_MainLoop</code> (<code>$30:807B</code>), which waits for the NMI, increments the frame counter <code>$13</code> and runs the current game mode <code>$0100</code>. The NMI (<code>$30:8167</code>) sends the sound requests to the APU, uploads the palette stripes, status bar, new layer 1/2 tile strips, player tiles and OAM, and sets up an IRQ at line <code>$24</code> that changes the layer 3 scroll for the rest of the screen. A level is loaded by <code>SMW_LoadLevel</code> (<code>$35:801E</code>) into a Map16 map in banks <code>$7E</code>/<code>$7F</code>, and is drawn on screen strip by strip as it scrolls. Twelve sprite slots are run each frame by <code>SMW_RunSprites</code> (<code>$31:808C</code>), with separate slot sets for extended, cluster, smoke, bounce and score sprites. Details:
+* [[Super Mario World engine (SMAS+SMW)]] – start-up, frame loop, NMI/IRQ, level loading, scrolling, player, sprites, overworld;
+* [[Super Mario World RAM map (SMAS+SMW)]] – RAM addresses with their evidence;
+* [[Level data formats#Super Mario World]] – level header, objects and sprite lists;
+* [[Graphics and sound data#Super Mario World]] – compressed graphics, sound banks and palettes.
+
+
 == Level data ==
 Level tables are indexed by the 9-bit level number in <code>$0E</code>/<code>$0F</code> (loader <code>SMW_LoadLevelPointers</code>, <code>$35:D8B7</code>):
 {| class="wikitable"
@@ -176,12 +184,16 @@ Read from the code; not checked in an emulator:
 Most SMW banks differ between USA and EUR; in a byte-for-byte comparison, bank <code>$30</code> and the compressed-graphics banks <code>$4B</code>–<code>$4D</code> differ in nearly every byte, while bank <code>$37</code> and the sound banks <code>$4E</code>/<code>$4F</code> are identical. Large counts usually mean that code or data moved rather than changed meaning. Differences documented so far: the copy-offset byte order of the decompressor, the EUR <code>SEI</code> wrapper around the sound upload, the debug blocks above, and the EUR save repair. Many routine addresses shift. See [[Regional differences]].
 
 == See also ==
+* [[Super Mario World engine (SMAS+SMW)]]
+* [[Super Mario World RAM map (SMAS+SMW)]]
+* [[Level data formats]]
+* [[Graphics and sound data]]
 * [[Save data]]
 * [[Debug features]]
 * [[Unused content]]
 * [[ROM map]]
 
-'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/shell.md</code>, <code>docs/generated/region_diff.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/20_data_loaders.cfg</code>, <code>config/usa/30_smw_levels.cfg</code>, <code>config/usa/31_smw_unused_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/33_smw_names_b.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/eur/20_data_loaders.cfg</code>, <code>config/eur/34_smw_debug.cfg</code>, <code>tools/checks/smw_unused_levels.py</code>, <code>tools/checks/smw_save_files.py</code>.
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/shell.md</code>, <code>docs/generated/region_diff.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/20_data_loaders.cfg</code>, <code>config/usa/30_smw_levels.cfg</code>, <code>config/usa/31_smw_unused_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/33_smw_names_b.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/eur/20_data_loaders.cfg</code>, <code>config/eur/34_smw_debug.cfg</code>, <code>tools/checks/smw_unused_levels.py</code>, <code>tools/checks/smw_save_files.py</code>, <code>src/usa/bank_30.asm</code>, <code>src/usa/bank_35.asm</code>.
 
 [[Category:Super Mario All-Stars + Super Mario World]]
 [[Category:Super Mario World]]

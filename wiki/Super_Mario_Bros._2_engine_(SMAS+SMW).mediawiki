@@ -1,0 +1,96 @@
+The '''Super Mario Bros. 2 engine''' is the code of module 3 of [[Super Mario All-Stars + Super Mario World]] (banks <code>$11</code>–<code>$15</code>), as far as the disassembly has worked it out: start-up, frame synchronisation, the NMI's upload modes, the area loops, area loading and scrolling, and the object slots. For the module as a whole see [[Super Mario Bros. 2 (SMAS+SMW)]]; RAM is collected in [[Super Mario Bros. 2 RAM map (SMAS+SMW)]] and the area formats in [[Level data formats#Super Mario Bros. 2]].
+
+Addresses are USA. Statements marked "read from the code" were not checked in an emulator.
+
+{| class="wikitable"
+|+ Engine summary
+|-
+! Entry
+| <code>SMB2_Entry</code> <code>$11:8000</code> (<code>JMP</code> to Init, NMI <code>$11:921E</code>, IRQ <code>$11:95C8</code>)
+|-
+! Frame wait
+| <code>SMB2_WaitForNMI</code> <code>$11:8014</code>
+|-
+! Jump engine
+| <code>SMB2_JumpEngine</code> <code>$11:87D2</code> (<code>JSL</code>, then a table of 2-byte pointers; A = index)
+|-
+! Area loops
+| horizontal <code>$11:82CE</code>, vertical <code>$11:83F9</code>, sub-area <code>$11:86D4</code>
+|-
+! Area loader
+| <code>SMB2_EnterArea</code> <code>$11:81B5</code>, <code>SMB2_LoadArea</code> <code>$12:F55F</code>
+|-
+! Object slots
+| 9 (index 8…0)
+|}
+
+== Start-up ==
+<code>SMB2_Init</code> (<code>$11:803C</code>) repeats the shell's SRAM-mirroring test (writing <code>$AA</code> and <code>$55</code> to <code>$70:2000</code> and comparing with <code>$70:0000</code>), jumps to the shell's copier warning if the two read back the same, then disables interrupts, DMA and HDMA, clears the APU ports and forces blank (<code>$11:803C</code>–<code>$11:806E</code>). Later in Init it starts a screen wipe (<code>SMB2_StartScreenWipe</code>, <code>$14:D78D</code>) and runs the title screen (<code>SMB2_TitleScreen</code>, <code>$12:8F48</code>). The title screen returns to the game select when the shell's demo flag <code>$70:1FF2</code> is set or bit 6 of the new-press bytes is set (<code>$FA</code>/<code>$FC</code>).
+
+== Frame synchronisation ==
+The game does not have one central main loop. Each loop (title, character select, the area loops, pause, bonus chance) calls <code>SMB2_WaitForNMI</code> (<code>$11:8014</code>) once per frame. That routine:
+# picks a VRAM upload list for this frame: the 3-byte pointer at <code>$11:C1D0</code> + 3 × <code>$11</code> goes to <code>$F0</code>–<code>$F2</code> (a second variant, <code>SMB2_WaitForNMI_Table15E000</code> <code>$14:F908</code>, takes it from <code>$15:E000</code>);
+# clears <code>$0154</code> and waits until the NMI sets bit 7 of it;
+# reads the controllers (<code>SMB2_ReadJoypads</code>, <code>$14:FA99</code>: held buttons in <code>$F8</code>/<code>$F6</code>, new presses in <code>$FC</code>/<code>$FA</code>; the port comes from the shell's <code>$70:1FF4</code>).
+Two entry points in front of it set the brightness shadow <code>$FE</code> first: <code>SMB2_WaitForNMI_ScreenOff</code> (<code>$11:8009</code>, also clears the HDMA shadow <code>$023A</code>) and <code>SMB2_WaitForNMI_ScreenOn</code> (<code>$11:8010</code>).
+
+== NMI ==
+<code>SMB2_NMI</code> (<code>$11:921E</code>) forces blank, turns HDMA off and uploads the animated tiles (<code>SMB2_NMI_UploadAnimatedTiles</code>, <code>$13:8B2A</code>: to VRAM <code>$6000</code> by the frame counter <code>$10</code>, when <code>$0217</code> is set). Then:
+* '''Lag frame''': if <code>$0154</code> is not 0 the main code has not reached its wait yet; <code>SMB2_NMI_LagFrame</code> (<code>$11:9216</code>) writes only the brightness and PPU registers.
+* Otherwise it sends OAM from <code>$0400</code> (with the high table packed first), the screen-wipe tilemap buffer at <code>$7F:F600</code> and the palette at <code>$0B00</code> when <code>$02A9</code> is set (<code>SMB2_NMI_DMAOAMAndBuffers</code>, <code>$11:937D</code>), and queued graphics.
+* The '''NMI mode''' is in bits 7 and 6 of <code>$0100</code> (set for example by <code>SMB2_SetNMIMode_C0</code>, <code>$11:8890</code>):
+** bit 7 clear: only the list at <code>[$F0]</code> chosen by <code>SMB2_WaitForNMI</code> (<code>SMB2_NMI_IndirectBufferOnly</code>, <code>$11:9204</code>);
+** <code>$80</code>: no tile uploads, only brightness and registers (<code>SMB2_NMI_NoUploads</code>, <code>$11:91F0</code>);
+** <code>$C0</code>: the list at <code>[$F0]</code> and the buffers at <code>$7F:0000</code> and <code>$7F:0800</code>. (A fourth buffer, at <code>$0300</code>, is sent by <code>SMB2_NMI_UploadBuffer0300</code>, <code>$11:9451</code>, which is called from the main code at <code>$11:825D</code> and <code>$11:8341</code>, not from the NMI.)
+:Each buffer is a list of records: VRAM address, flags (bit 7: step 32, bit 6: fill) and length, sent by DMA channel 1 (<code>SMB2_NMI_IndirectBufferRecord</code>, <code>$11:9533</code>).
+* <code>SMB2_NMI_ResetVRAMBuffers</code> (<code>$11:9288</code>) ends the buffers and decrements <code>$0154</code> (0 → <code>$FF</code>), which releases the wait.
+* <code>SMB2_NMI_WritePPURegisters</code> (<code>$11:92B7</code>) copies the scroll shadows <code>$0200</code>–<code>$020B</code> to <code>$210D</code>–<code>$2112</code>, the window and layer registers, the IRQ line <code>$024B</code>, the brightness <code>$FE</code> and the HDMA enable.
+* <code>SMB2_NMI_WriteAPUPorts</code> (<code>$11:9640</code>) sends the sound requests <code>$1DE0</code>–<code>$1DE3</code> to <code>$2140</code>–<code>$2143</code> and clears them.
+
+== IRQ ==
+<code>SMB2_IRQ</code> (<code>$11:95C8</code>) does one thing: unless the line value <code>$024B</code> is <code>$BE</code>, it waits for H-blank and writes the BG2 horizontal scroll from <code>$0202</code>/<code>$0203</code> (<code>SMB2_IRQ_SetBG2HScroll</code>, <code>$11:9603</code>). This lets the background layer scroll differently above and below the split (read from the code).
+
+== Game flow ==
+* '''Starting a level''': <code>SMB2_StartWorldFirstLevel</code> (<code>$11:8172</code>) sets the level <code>$0533</code> from the world table <code>$11:C9B4</code>[<code>$0635</code>] and runs the character select (<code>SMB2_CharacterSelectScreen</code> <code>$11:8983</code>; left/right change <code>$8F</code>) and the level title card (<code>SMB2_ShowLevelTitleCard</code> <code>$11:8921</code>).
+* '''Entering an area''': <code>SMB2_EnterArea</code> (<code>$11:81B5</code>) turns NMI off and loads the graphics, the enemy list, the tile map, the second object stream and the palettes for level <code>$0533</code> and area <code>$0534</code>. The area's orientation <code>$EB</code> then picks the loop.
+* '''Area loops''': <code>SMB2_HorizAreaMainLoop</code> (<code>$11:82CE</code>, <code>$EB</code> ≠ 0) and <code>SMB2_VertAreaMainLoop</code> (<code>$11:83F9</code>) wait for the frame, check Start for pause (<code>SMB2_CheckPause</code>, <code>$11:848F</code>) and run the frame body: <code>SMB2_HorizAreaFrame</code> (<code>$14:DF1F</code>) or <code>SMB2_VertAreaFrame</code> (<code>$14:DFCB</code>), each running the player, the scroll and the objects (<code>SMB2_AreaFrameCommon</code>, <code>$14:DF7D</code>). A jar or sub-area (<code>$0628</code> ≠ 0) has its own loop (<code>SMB2_SubAreaMainLoop</code>, <code>$11:86D4</code>).
+* '''Leaving''': the loops exit through <code>$04ED</code> or <code>$0627</code>. <code>SMB2_HandleAreaExit</code> (<code>$11:8B8D</code>) acts on <code>$04ED</code>: 1 life lost, 2 game over (<code>$11:8BED</code>), 3 warp to a world (<code>SMB2_WarpToWorld</code>, <code>$11:8D1A</code>, table <code>$11:CDB4</code>), 4 level cleared (<code>SMB2_LevelCleared</code>, <code>$11:8DF9</code>, which counts clears per character in <code>$062D</code>). The bonus chance slot machine (<code>SMB2_BonusChanceSpin</code>, <code>$11:8F1A</code>) spends coins <code>$062B</code> for lives. Level <code>$13</code> leads to the ending (<code>SMB2_RunEnding</code>, <code>$11:90B6</code>).
+* '''Doors and pages''': moving between areas through a door uses the page pointers stored by the area loader in <code>$051F</code>: <code>SMB2_FollowPagePointer</code> (<code>$14:E30F</code>) sets level, area and entry from <code>$051F</code>[<code>$0537</code> × 2], where <code>$0537</code> is the page the player is on.
+* '''Pause''': <code>SMB2_PauseGame</code> (<code>$11:84C0</code>) and <code>SMB2_PauseLoop</code> (<code>$11:8515</code>); L+R held with Select there kills the player. The pause menu has three options (<code>SMB2_RunPauseChoice</code>, <code>$14:DAF4</code>): continue, save, and save and quit, the last of which fades out and jumps to <code>Shell_ExitToGameSelect</code> (<code>$14:DB29</code>). See [[Save data]].
+
+== Area loading ==
+<code>SMB2_LoadArea</code> (<code>$12:F55F</code>) reads the area header through <code>($D9)</code> (<code>SMB2_GetAreaDataPointer</code>, <code>$12:F5D2</code>):
+* byte 0, bit 7 → <code>$EB</code> (1 = horizontal area);
+* byte 1, bits 0–4 → <code>$0543</code> (ground setting; <code>$1F</code> = no ground);
+* byte 2, high nibble → <code>$0541</code> (pages), bits 0–1 → <code>$0544</code>, bits 2–3 → <code>$0545</code>;
+* byte 3, bits 2–4 (shifted to a multiple of 4) → <code>$0560</code> (ground type).
+It then draws the ground over all pages (<code>SMB2_DrawAreaGround</code>, <code>$12:F720</code>, or the SNES version with edge tiles <code>SMB2_DrawAreaGroundEnhanced</code> <code>$15:9400</code>, chosen per level and area by the table at <code>$15:A400</code>) and parses the objects from offset 4 (<code>SMB2_ParseAreaObjects</code>, <code>$12:F60E</code>): small objects, large objects (type 3 and up, <code>SMB2_DrawLargeObject</code>) and <code>$Fx</code> commands such as next page (<code>$F2</code>), skip a page (<code>$F3</code>), first page (<code>$F4</code>) and page pointers. Some objects are drawn again over the ground in a second pass (<code>SMB2_ParseAreaObjectsSecondPass</code>, <code>$12:FBA8</code>).
+
+The tile map of the whole level is cleared first (<code>SMB2_ClearTileMap7F2000</code>, <code>$12:F29A</code>: <code>$A000</code> bytes of <code>$FF</code> at <code>$7F:2000</code>); a parallel byte per tile at +<code>$7000</code> holds a flag (<code>SMB2_SetTileFlag</code>/<code>SMB2_ClearTileFlag</code>, <code>$12:F154</code>/<code>$12:F13A</code>). A second object stream per area (tables at <code>$13:9E00</code>) is parsed for every area of the level by <code>SMB2_LoadLevelStream2</code> (<code>$12:FD9A</code>). Area 4 of a level is the jar interior: it is copied to <code>$1A00</code> (<code>SMB2_LoadJarAreaData</code>, <code>$14:E425</code>) and built from there with <code>$EB</code> = 0 (<code>SMB2_BuildJarArea</code>, <code>$12:F44F</code>). Subspace mirrors the visible screen into a separate map (<code>SMB2_BuildSubspace</code>, <code>$12:F394</code>).
+
+The enemy list of the area is copied as a 256-byte block to <code>$1B00</code> (<code>SMB2_LoadAreaEnemies</code>, <code>$14:E3DE</code>).
+
+== Scrolling ==
+* '''Horizontal areas''': <code>SMB2_CalcHorizScrollDelta</code> (<code>$14:E137</code>) computes <code>$BA</code> = player X − <code>$78</code> − <code>$04C1</code>; <code>SMB2_UpdateHorizScroll</code> (<code>$14:EE7A</code>) moves the BG1 horizontal shadow <code>$0200</code> by it, moves the parallax layers <code>$0202</code>/<code>$0204</code>, and queues new columns.
+* '''Vertical areas''': <code>SMB2_UpdateVertScroll</code> (<code>$14:E754</code>) moves the BG1 vertical shadow <code>$0206</code> by up to 4 pixels a frame, queues rows and moves the parallax layers <code>$0208</code>/<code>$020A</code>.
+* '''Counters''': the position of the next tile column or row is kept as counters per layer: BG1 <code>$CE</code>–<code>$D3</code>, BG2 <code>$0257</code>–<code>$025C</code>, BG3 <code>$0725</code>–<code>$073D</code>.
+* '''Sub-areas''': the scroll is saved before entering one and restored after (<code>SMB2_SaveScrollForSubArea</code>, <code>$14:F0F7</code>; <code>SMB2_RestoreScrollAfterSubArea</code>, <code>$14:F139</code>).
+
+== Player ==
+<code>SMB2_UpdatePlayer</code> (<code>$12:8008</code>) checks health and dispatches on the player state <code>$50</code> (<code>SMB2_RunPlayerState</code>, <code>$12:8037</code>, table <code>$12:803F</code>): normal (<code>$12:8071</code>, which also holds the <code>$70:0007</code> debug keys, see [[Debug features]]), dying (<code>$12:80DE</code>), lifting (<code>$12:8109</code>), climbing (<code>$12:813B</code>), going down into a jar or pipe (<code>$12:81A7</code>), coming up (<code>$12:81D5</code>), climbing into another area (<code>$12:81F1</code>) and changing size (<code>$12:824D</code>). Positions are moved by speed in 4.4 fixed point with a fraction byte (<code>SMB2_ApplyPlayerPhysics</code>, <code>$12:8525</code>). <code>SMB2_KillPlayer</code> (<code>$14:E39F</code>) sets state 7 and health 0. The character <code>$8F</code> selects stats (<code>SMB2_LoadCharacterStats</code>, <code>$12:FA39</code>), palette and graphics.
+
+== Objects ==
+Object slots 8…0 hold the object type <code>$90,x</code>, state <code>$51,x</code>, position and speeds. <code>SMB2_RunObjects</code> (<code>$12:9B00</code>) initialises the area's objects on the first call (<code>$04AE</code>) and afterwards runs <code>SMB2_UpdateObjects</code> (<code>$12:9C6B</code>): spawn enemies at the screen edge, then for each slot timers, collisions and the state handler (<code>SMB2_RunObjectState</code>, <code>$12:9D57</code>, table <code>$12:9D5D</code>). State 1 runs the per-type main handler (<code>SMB2_RunObjectMain</code>, <code>$12:A93D</code>, table <code>$12:A943</code>).
+
+Enemies come from the list at <code>$1B00</code>: in horizontal areas a column just off screen in the scroll direction (<code>SMB2_SpawnEnemiesHoriz</code>, <code>$12:9D80</code>), in vertical areas a row (<code>SMB2_SpawnEnemiesVert</code>, <code>$12:9E09</code>). A spawned entry is marked with bit 7 so that it is not spawned twice (<code>SMB2_SpawnEnemyFromEntry</code>, <code>$12:9E93</code>), and per-type attributes come from tables in bank <code>$11</code> (<code>SMB2_SetObjectAttributes</code>, <code>$12:9F81</code>).
+
+== See also ==
+* [[Super Mario Bros. 2 (SMAS+SMW)]]
+* [[Super Mario Bros. 2 RAM map (SMAS+SMW)]]
+* [[Level data formats]]
+* [[Graphics and sound data]]
+
+'''Sources in the repository:''' <code>config/usa/10_games.cfg</code>, <code>config/usa/52_smb2_levels.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>config/usa/54_smb2_names_b.cfg</code>, <code>config/usa/56_smb2_names_c.cfg</code>, <code>src/usa/bank_11.asm</code> (<code>SMB2_Init</code>, <code>SMB2_WaitForNMI</code>, <code>SMB2_NMI</code>, <code>SMB2_IRQ</code>), <code>src/usa/bank_12.asm</code> (<code>SMB2_LoadArea</code>), <code>tools/disasm/smb2.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros. 2]]

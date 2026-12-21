@@ -135,9 +135,10 @@ The two regions differ in the first block:
 * '''EUR''' skips the mode switch as well. Its version presses L to flip <code>$1E01</code> between 0 and 2 (setting the power-up to 1), and in mode 2 lets A cycle the power-up in addition to free movement. The separate Select + Up power-up block is not in the EUR ROM at all.
 
 == See also ==
+* [[Tools and method#Checks]] (the emulator scripts that confirm these features)
 * [[Unused content]]
 * [[Save data]] (<code>$70:0007</code> in the SRAM layout)
-* [[Super Mario Bros. (SMAS+SMW)]], [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]], [[Super Mario Bros. 2 (SMAS+SMW)]], [[Super Mario Bros. 3 (SMAS+SMW)]], [[Super Mario World (SMAS+SMW)]]
+* [[Super Mario Bros. (SMAS+SMW)]], [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Super Mario Bros.: The Lost Levels (SMAS+SMW)]], [[Super Mario Bros. 2 (SMAS+SMW)]], [[Super Mario Bros. 3 (SMAS+SMW)]], [[Super Mario World (SMAS+SMW)]]
 
 '''Sources in the repository:''' <code>docs/unused_and_hidden.md</code> (section "Debug mode"), <code>docs/emulator.md</code>, <code>config/usa/05_shell_names.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/eur/34_smw_debug.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>tools/checks/smb1_debug_mode.py</code>, <code>tools/checks/lostlevels_debug_mode.py</code>, <code>tools/checks/smb2_debug_mode.py</code>, <code>tools/checks/smb3_debug_mode.py</code>, <code>tools/checks/smb3_hidden_title_menu.py</code>, <code>tools/checks/smb3_debug_flag_0160.py</code>.
 

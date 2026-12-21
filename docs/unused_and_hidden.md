@@ -300,8 +300,9 @@ instruction (`$03:8AB5`), so it has no effect.
 Lost Levels has its own 34-entry table at `$0F:F391`/`$0F:F3B3`, which
 also points at its FDS ending and World 9 texts in `$0F:F3D5`-`$0F:F6E9`
 ("WE PRESENT FANTASY WORLD", "YOU'RE A SUPER PLAYER!", "PEACE IS PAVED
-WITH KINGDOM SAVED", ...). Which of those entries are reachable is not
-worked out yet.
+WITH KINGDOM SAVED", ...). Which of the ending texts are reachable is not
+worked out yet; the World 9 message (list `$1D`) is covered below under
+"Second naming round" / The Lost Levels: queued, but never visible.
 
 ## Debug mode (SRAM `$70:0007`)
 

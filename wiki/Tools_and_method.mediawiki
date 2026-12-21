@@ -1,0 +1,193 @@
+The '''tools and method''' of the ''smassmw_disasm'' project describe how the disassembly of [[Super Mario All-Stars + Super Mario World]] is produced and checked: a tracer that generates the assembly source from the base ROMs and hand-written annotation files, a byte-exact rebuild of both releases, a data finder, a progress tracker, and a scriptable emulator used to confirm findings. Everything here comes from the repository's own documentation and tool sources.
+
+{| class="wikitable"
+|+ Summary
+|-
+! Releases
+| USA and EUR, 2,621,440 bytes each, no copier header
+|-
+! Source of truth
+| annotation files <code>config/usa/*.cfg</code> and <code>config/eur/*.cfg</code>
+|-
+! Generated output
+| <code>src/usa/</code>, <code>src/eur/</code> (one assembly file per 32 KiB bank), <code>progress/</code>, <code>docs/generated/</code>, <code>PROGRESS.md</code>
+|-
+! Generator
+| <code>tools/disasm/</code> (recursive-descent 65C816 tracer, data finder, emitter, classifier)
+|-
+! Build check
+| both rebuilt images must match the SHA-1 of the base ROMs
+|-
+! Emulator harness
+| <code>tools/emu/</code>, checks in <code>tools/checks/</code>
+|-
+! ROM images
+| not part of the repository; each user supplies their own
+|}
+
+== Overview ==
+The assembly in <code>src/</code> is never edited by hand. It is regenerated from two inputs: the base ROM of each region and the annotation files in <code>config/&lt;region&gt;/</code>. All knowledge gained about the cartridge (entry points, names, comments, data declarations, pointer tables, unused-content notes) is written into the annotation files, and the generator turns it into source. Anything the generator cannot classify yet is emitted as an <code>incbin</code> range of the base ROM, so the build is exact at every stage of the work.
+
+The day-to-day cycle (<code>docs/workflow.md</code>):
+# edit a file in <code>config/&lt;region&gt;/</code>;
+# <code>make disasm</code> regenerates <code>src/</code>, <code>progress/</code>, <code>docs/generated/</code> and <code>PROGRESS.md</code>;
+# <code>make</code> rebuilds both ROMs and checks that they still match;
+# the config change is committed together with the regenerated output.
+
+== Building ==
+<code>make</code> assembles <code>src/usa/main.asm</code> and <code>src/eur/main.asm</code> into <code>build/smas_smw_usa.sfc</code> and <code>build/smas_smw_eur.sfc</code> and compares their SHA-1 with the known values of the base ROMs (<code>d245e41a…</code> for USA, <code>be560f0a…</code> for EUR). The Makefile passes the base ROM to the assembler as a define, so the source can pull unclassified ranges from it, and turns off checksum fixing. The pinned assembler (version 1.91) is built into <code>tools/bin/</code> the first time if it is not supplied. Requirements are Python 3.9 or later, GNU make and that assembler.
+
+<code>make disasm</code> runs, in order:
+# the generator for USA and for EUR;
+# the name porter three times: Super Mario Bros. names to The Lost Levels (banks <code>$03</code>→<code>$0D</code>, <code>$04</code>→<code>$0E</code>, <code>$05</code>→<code>$0F</code>), Super Mario Bros. names to the copy of its code in bank <code>$00</code>, and USA names to EUR;
+# the generator again for both regions, now with the ported names;
+# <code>tools/romdiff.py</code> (USA/EUR comparison report) and <code>tools/progress.py</code> (progress tracker).
+
+== Annotation files ==
+The files in <code>config/&lt;region&gt;/</code> are read in name order. One directive per line; <code>#</code> starts a comment line, and text after <code>;</code> on a directive line is copied into the generated source as an end-of-line comment. These <code>;</code> notes are where the project records the evidence for each name (which RAM byte selects a table entry, what a routine writes), and they are the basis of the engine and RAM-map articles in this wiki. Addresses are SNES addresses (<code>BB:AAAA</code>).
+
+{| class="wikitable"
+! Directive !! Meaning
+|-
+| <code>code ADDR [NAME] [m=] [x=]</code> || entry point the tracer cannot find on its own, with register widths
+|-
+| <code>name ADDR NAME</code> || name a routine or data label
+|-
+| <code>data ADDR LEN [NAME] [kind=…]</code> || declare data (counts as classified)
+|-
+| <code>ptrs ADDR COUNT [size=2/3]</code> || table of code pointers
+|-
+| <code>split LO HI BANK COUNT</code> || code pointers stored as separate low/high/bank byte arrays
+|-
+| <code>inline ADDR</code> / <code>notinline ADDR</code> || calls to ADDR are (or are not) followed by an inline pointer table (a "jump engine")
+|-
+| <code>noreturn ADDR</code> || calls to ADDR never return
+|-
+| <code>datacall ADDR src=DP [len=…] [kind=…]</code> || ADDR loads data from a 24-bit pointer its callers put in direct page; kinds <code>gfx</code>, <code>palette</code>, <code>spc</code>, <code>bin</code>, <code>lz</code>
+|-
+| <code>dataptrs ADDR COUNT …</code> || table of data pointers; with a record layout or a built-in sizer (<code>format=smw_layer1</code>) each target's size is measured
+|-
+| <code>flags ADDR [m=] [x=]</code> || force register widths
+|-
+| <code>comment ADDR TEXT</code> || comment line above ADDR
+|-
+| <code>unused ADDR LEN TEXT</code> || confirmed unused content (counted in <code>PROGRESS.md</code>)
+|-
+| <code>region START END NAME</code> || heading in the generated source; the module number in it also tells the data finder which game a bank belongs to
+|-
+| <code>tablenames ADDR Prefix</code> || name every target of a jump table <code>Prefix_NN</code>
+|}
+
+Game-specific directives (<code>smb1levels</code>, <code>smb2levels</code>, <code>smb2enemies</code>, <code>smb3levels</code>, <code>smb3special</code>, <code>smb3playergfx</code>) hand level tables to the format parsers in <code>tools/disasm/smb1.py</code>, <code>smb2.py</code> and <code>smb3.py</code>, which measure every stream; see [[Level data formats]].
+
+=== Naming conventions ===
+* Prefixes: <code>SMB1_</code>, <code>SMBLL_</code>, <code>SMB2_</code>, <code>SMB3_</code>, <code>SMW_</code>; the shell uses <code>Shell_</code>, <code>ShellState_</code>, <code>Save_</code>, <code>SRAM_</code>, <code>DMA_</code>.
+* <code>CODE_BBAAAA</code> and <code>DATA_BBAAAA</code> are automatic labels meaning "not yet named".
+* A name states what the code is seen to do, not what a routine is believed to be from outside sources.
+* Names are written for USA addresses and carried to EUR automatically; a name in an EUR file overrides the carried one. USA and EUR names are kept identical for the same routine so that the two trees can later be merged.
+* '''Derived names''' follow mechanically from another name and are counted separately: entry <code>NN</code> of a named jump table (<code>Prefix_NN</code>), and thin wrappers (<code>_Long</code> for a <code>JSR</code>/<code>RTL</code> wrapper, <code>_Near</code> for a <code>JSL</code>/<code>RTS</code> wrapper). Hand-written names always win.
+
+== The tracer ==
+<code>tools/disasm/tracer.py</code> is a recursive-descent 65C816 tracer for LoROM images. It starts from the hardware vectors and the configured entry points and follows every branch, jump and call while tracking the M and X register-width flags, including routines that return in a different width. It also:
+* resolves "jump engine" routines that are followed by an inline pointer table (each game has several, for example <code>SMW_JumpEngine</code> <code>$30:86C3</code> and <code>SMB3_JumpEngineLong</code> <code>$20:FB3B</code>);
+* recognises pointer tables that feed <code>JMP (abs,x)</code>, <code>JMP (ptr)</code> and <code>JML [ptr]</code>;
+* handles the NES-style <code>BIT abs</code> skip trick used by the ported games;
+* traces guessed tables speculatively and truncates them if they lead into garbage;
+* tracks constants and table loads along each path, so that it sees the source and size of every DMA and of every call to a declared data loader.
+
+Places where it stops (unresolved indirect jumps, paths that run into data, width conflicts) are written to <code>build/&lt;region&gt;/trace_issues.txt</code>; each one is a lead for a new <code>code</code>, <code>ptrs</code>, <code>flags</code> or <code>data</code> directive. Some tables cannot be sized automatically; <code>config/usa/60_table_fixes.cfg</code> gives their real lengths, each count read from the indexing code (for example the 256-entry Super Mario World extended-object table at <code>$2C:A10F</code>, where the tracer had stopped at the first null entry).
+
+== The data finder ==
+<code>tools/disasm/data.py</code> locates data from the way the traced code uses it. Its sources, strongest first:
+# DMA transfers whose source and length the tracer saw written to the DMA registers; the B-bus target gives the kind (VRAM → graphics, CGRAM → palette, OAM, WRAM).
+# Calls to routines declared with <code>datacall</code>: the pointer (and length) passed in direct page.
+# Tables from which 1. or 2. loaded their pointers: every entry gives one data block.
+# SPC700 upload streams: the upload format is parsed to get the exact size (see [[Graphics and sound data]]).
+# Plain references such as <code>LDA table,x</code>: the start is known and the extent is guessed up to the next known boundary.
+
+Many loaders keep their pointer in a RAM variable. The tracer logs every store to low RAM (<code>$0100</code>–<code>$1FFF</code>) with the address of the store, and the finder pairs the stored values back up: a 16-bit store keeps its bytes together, the bank byte and the length come from the stores nearest to the low byte's store, and only stores in the same game module count. Every region found records where the knowledge came from; the result is <code>docs/generated/data_map_&lt;region&gt;.md</code>.
+
+== Unused-code finder ==
+<code>tools/disasm/unused.py</code> reports gaps in code banks that look like unreferenced routines: a gap that starts right after an instruction that does not fall through, decodes cleanly as straight-line code with the register widths in effect, ends exactly at the end of the gap with an instruction that does not fall through, and whose start address is never used as an operand or a table entry. The candidates (<code>docs/generated/unused_candidates_&lt;region&gt;.md</code>) are reported, not trusted: each needs a human look before it becomes an <code>unused</code> directive and an entry in <code>docs/unused_and_hidden.md</code>. See [[Unused content]].
+
+== Carrying names across ==
+<code>tools/disasm/portnames.py</code> matches routines between two traces by their instruction sequence with ROM addresses masked out:
+# routines whose masked body is unique within their bank on both sides;
+# the callees of matched routines, paired in call order when their bodies agree;
+# runs of unmatched routines between two matched neighbours, when the runs have the same length and agree pairwise.
+Matched routines of equal length are aligned instruction by instruction, which also maps their branch targets and data references. Names and comments that map across, and that the destination does not already have, are written to a generated file (<code>config/eur/90_ported_from_usa.cfg</code>, <code>config/usa/91_ported_smb1_to_smbll.cfg</code>, <code>config/usa/92_ported_smb1_to_bank00.cfg</code>). This is how most of [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|The Lost Levels]] got its names from [[Super Mario Bros. (SMAS+SMW)|Super Mario Bros.]]
+
+== Progress tracker ==
+<code>tools/progress.py</code> builds <code>PROGRESS.md</code> and the progress table of <code>README.md</code>, using the per-byte classification of <code>tools/disasm/classify.py</code>. Every ROM byte falls into exactly one class:
+{| class="wikitable"
+! Class !! Meaning
+|-
+| code || decoded as an instruction by the tracer
+|-
+| table || pointer table found by the tracer or declared in config
+|-
+| data || declared in config, or located exactly by the data finder
+|-
+| padding || a trailing run (16 bytes or more) of <code>$FF</code> at the end of a bank, or any run of 256 or more identical <code>$00</code>/<code>$FF</code> bytes that nothing else covers
+|-
+| probable || data whose start code refers to, but whose size is not known yet
+|-
+| unknown || everything else
+|}
+"Classified" is everything except ''unknown'' and ''probable''. "Named" counts routines (call, jump or table targets and declared entry points) that have a real name; derived names are counted and shown separately. "Overall" is the mean of the two. The figures are reported per region, per module and per bank.
+
+== USA/EUR comparison ==
+<code>tools/romdiff.py</code> compares the two base ROMs bank by bank and writes <code>docs/generated/region_diff.md</code>; see [[Regional differences]]. Differences between this cartridge and the original ''Super Mario All-Stars'' are described in <code>docs/comparison/</code> in words and addresses only; the project states that no bytes of the original are included. See [[Differences from Super Mario All-Stars]].
+
+== Emulator harness ==
+<code>tools/emu</code> runs the base ROMs headless in a patched build of the snes9x libretro core (<code>make emu</code> fetches a pinned version, applies <code>tools/emu/snes9x_hooks.patch</code> and builds <code>tools/bin/snes9x_libretro.so</code>). The patch adds a coverage map and watchpoints to the CPU core. From Python a script can:
+* feed joypad input frame by frame (both controllers);
+* read and write WRAM, SRAM, VRAM and ROM by SNES address;
+* stop when an address is executed, read or written (up to 64 watches; mirrors are folded, and read watches also see the source block of a CPU-to-PPU DMA);
+* log every watch hit, record per-byte execution coverage with the register widths used, save and load states, and take PNG screenshots.
+The USA image runs at 60 Hz and the EUR image at 50 Hz (picked from the header). Watches do not see HDMA table reads from direct memory pointers, writes to WRAM through <code>$2180</code> or by DMA, or SPC700 activity, and there is no audio output.
+
+=== Checks ===
+The scripts in <code>tools/checks/</code> each test one finding and print the RAM, register writes or screenshots that show it. A typical check boots the ROM, picks a game from the game-select screen, and then pokes RAM or SRAM or patches code in memory. Examples:
+{| class="wikitable"
+! Script !! What it checks
+|-
+| <code>smb1_debug_mode.py</code>, <code>lostlevels_debug_mode.py</code>, <code>smb2_debug_mode.py</code>, <code>smb3_debug_mode.py</code> || the SRAM debug switch <code>$70:0007</code>, set during play; see [[Debug features]]
+|-
+| <code>smb3_hidden_title_menu.py</code>, <code>smb3_hidden_menu_p2.py</code>, <code>smb3_debug_flag_0160.py</code> || the hidden Super Mario Bros. 3 title menu and the <code>$0160</code> switch
+|-
+| <code>smw_debug_bra.py</code> || Super Mario World debug blocks, switched on by rewriting their <code>BRA</code> in memory
+|-
+| <code>smw_unused_levels.py</code> || unreferenced Super Mario World level streams, loaded by patching a used level's pointers
+|-
+| <code>smw_save_files.py</code> || the Super Mario World save files and the power-on check; see [[Save data]]
+|-
+| <code>smb3_door_tiles.py</code>, <code>smb3_status_bar.py</code> || behaviour that differs from the original; run once on each ROM and compare
+|-
+| <code>lostlevels_fantasy_world_text.py</code>, <code>lostlevels_clear_top_score.py</code>, <code>smb2_unused_title_card.py</code>, <code>smb3_object_49.py</code>, <code>smb3_touch_21_23.py</code>, <code>smb3_battle_transition.py</code>, <code>smb3_eur_map_debug.py</code>, <code>smw_disabled_yoshi_effect.py</code>, <code>smw_quake_position.py</code> || single routines or code paths read from the code
+|}
+The wiki marks a claim "checked in the emulator" only where such a check exists; claims read from the code alone are marked as not checked.
+
+=== Static trace against execution ===
+<code>tools/emu_coverage.py &lt;region&gt; [frames]</code> runs the game (by default 40,000 frames of the attract demos with no input), records which ROM bytes execute, and prints <code>code</code> lines for executed code that the static trace does not cover, with the register widths the CPU used. Those lines go into <code>config/&lt;region&gt;/61_emu_coverage.cfg</code>, and the cycle repeats until nothing is printed. It also flags immediate operands that the trace decoded at a different width from the one the CPU used. According to <code>docs/emulator.md</code>, after this round every byte that the attract demos execute is traced in both regions, and the roughly 3,900 executed immediate operands per region all have the width the CPU used.
+
+== Status words ==
+The project's documents grade findings, and this wiki keeps their wording:
+* '''Confirmed''' – shown by the code and, where stated, checked in the emulator.
+* '''Candidate''' – looks unused or meaningful from the code, but not yet confirmed (for example not yet loaded in the emulator).
+* '''Not checked in an emulator''' or '''unconfirmed''' – read from the code only.
+
+== Roadmap ==
+<code>docs/roadmap.md</code> plans the remaining work in phases: complete code coverage (remaining trace issues, unused-routine candidates); data (graphics, sound, level data and text, replacing <code>incbin</code> ranges with extracted assets); naming of all routines and RAM and merging the USA and EUR trees into one source with region conditionals; articles; and, later, ports that still require the player's own ROM for assets.
+
+== See also ==
+* [[Super Mario All-Stars + Super Mario World]]
+* [[ROM map]]
+* [[Level data formats]]
+* [[Graphics and sound data]]
+* [[Unused content]]
+
+'''Sources in the repository:''' <code>README.md</code>, <code>Makefile</code>, <code>PROGRESS.md</code>, <code>docs/workflow.md</code>, <code>docs/naming.md</code>, <code>docs/emulator.md</code>, <code>docs/roadmap.md</code>, <code>tools/disasm/tracer.py</code>, <code>tools/disasm/data.py</code>, <code>tools/disasm/classify.py</code>, <code>tools/disasm/unused.py</code>, <code>tools/disasm/portnames.py</code>, <code>tools/disasm/config.py</code>, <code>tools/emu_coverage.py</code>, <code>tools/emu/__init__.py</code>, <code>tools/checks/*.py</code>, <code>config/usa/60_table_fixes.cfg</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:SNES ROM documentation]]

@@ -1,0 +1,128 @@
+The '''Super Mario Bros. engine''' is the code shared by modules 1 and 2 of [[Super Mario All-Stars + Super Mario World]]: [[Super Mario Bros. (SMAS+SMW)|Super Mario Bros.]] (banks <code>$03</code>–<code>$05</code>) and [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|The Lost Levels]] (banks <code>$0D</code>–<code>$0F</code>, which also call bank <code>$04</code> and a copy of Super Mario Bros. code in bank <code>$00</code>). The Lost Levels' routines were named by carrying the Super Mario Bros. names across automatically, so the two games are described together here, with the Lost Levels' own changes in a separate section. RAM is listed in [[Super Mario Bros. RAM map (SMAS+SMW)]], area formats in [[Level data formats#Super Mario Bros. and The Lost Levels]].
+
+Addresses are Super Mario Bros. USA unless marked. Statements marked "read from the code" were not checked in an emulator.
+
+{| class="wikitable"
+|+ Engine summary
+! !! Super Mario Bros. !! The Lost Levels
+|-
+! Main loop
+| <code>SMB1_MainLoop</code> <code>$03:81A9</code> || <code>SMBLL_MainLoop</code>, bank <code>$0D</code>
+|-
+! Operation modes
+| <code>SMB1_OperModeExecutionTree</code> <code>$03:8545</code> on <code>$0770</code> || same structure
+|-
+! Jump engine
+| <code>SMB1_JumpEngine</code> <code>$03:9B15</code> || ported copy
+|-
+! Interrupts
+| NMI <code>$03:8308</code>, IRQ <code>$03:850D</code> || NMI <code>$0D:818D</code>, IRQ <code>$0D:83A0</code>
+|-
+! Area loader
+| <code>SMB1_LoadAreaPointers</code> <code>$04:C041</code> || <code>SMBLL_LoadAreaPointers</code> <code>$0E:C3BD</code>
+|-
+! Worlds
+| 8 || 13 (1–9, then A–D)
+|}
+
+== Frame loop ==
+<code>SMB1_MainLoop</code> (<code>$03:81A9</code>) waits for the NMI flag <code>$0154</code>, then:
+# reads the joypads (<code>SMB1_ReadJoypads</code>, <code>$05:C800</code>; the shell's controller-port values <code>$70:1FF4</code>/<code>$70:1FF6</code> select the ports), steps a pseudo-random shift register in <code>$07B7</code>–<code>$07BD</code>, and passes the sound queues to the APU (<code>SMB1_UpdateSoundPorts</code>, <code>$04:8163</code>: <code>$1600</code>–<code>$1603</code> to <code>$2140</code>–<code>$2143</code>);
+# handles the debug switch <code>$70:0007</code> (L freezes, R steps one frame; see [[Debug features]]);
+# queues the animated tiles (<code>SMB1_QueueAnimatedTiles</code>, <code>$05:E685</code>: every 8 frames one of eight <code>$800</code>-byte frames to VRAM <code>$1C00</code>), runs the pause check, updates the top score, and for area type 0 the per-line wave table (<code>SMB1_UpdateWaveScrollTable</code>, <code>$04:88BF</code>);
+# on the title screen (<code>$0ED6</code> = <code>$80</code>, set by <code>SMB1_DrawTitleScreen</code> at <code>$03:8EA9</code>), X at full brightness jumps to <code>Shell_ExitToGameSelect</code> (read from the code, <code>$03:823B</code>–<code>$03:825B</code>);
+# runs a screen fade when <code>$0E7F</code> is set, otherwise counts down the game timers and runs the operation mode;
+# ends with <code>SMB1_MainLoop_EndFrame</code> (<code>$03:82D4</code>), which packs the OAM high bits and clears <code>$0154</code>.
+While the game is paused (<code>$0776</code> bit 0) the pause menu runs instead (<code>SMB1_RunPauseMenu</code>, <code>$05:DE9D</code>); its option 2 returns to the game select (<code>SMB1_PauseMenu_Exit</code>, <code>$05:E200</code>).
+
+=== Operation modes and tasks ===
+<code>SMB1_OperModeExecutionTree</code> (<code>$03:8545</code>) jumps on <code>$0770</code>: 0 title (<code>$03:868D</code>), 1 game (<code>$03:AD60</code>), 2 victory (<code>$03:88BB</code>), 3 game over (<code>$03:A0A8</code>). Each mode has a task counter in <code>$0772</code>. The game mode's tasks set up an area (<code>SMB1_InitializeArea</code>, <code>$03:9E0C</code>), run the screen routines and then <code>SMB1_GameCoreRoutine</code> (<code>$03:AD70</code>).
+
+'''Screen routines''' (<code>SMB1_ScreenRoutines</code>, <code>$03:8C25</code>, task <code>$073C</code>) prepare each screen in steps: initialise, intermediate screen set-up, top and bottom status lines, "time up", the intermediate world/lives screen, the area parser (<code>SMB1_AreaParserTaskControl</code>, <code>$03:8E44</code>, until the first screen is built), area palette and background colour, title screen, buffer clearing and top score.
+
+'''Game engine subroutines''' (<code>SMB1_GameRoutines</code>, <code>$03:AF21</code>, on <code>$0F</code>):
+{| class="wikitable"
+! <code>$0F</code> !! Routine !! What it does
+|-
+| 0 || <code>SMB1_Entrance_GameTimerSetup</code> <code>$03:9FBD</code> || start position and timer, then 7
+|-
+| 1 || <code>SMB1_Vine_AutoClimb</code> <code>$03:B1E3</code> || climb a vine into a new area
+|-
+| 2 || <code>SMB1_SideExitPipeEntry</code> <code>$03:B233</code> || walk into a side pipe
+|-
+| 3 || <code>SMB1_VerticalPipeEntry</code> <code>$03:B205</code> || sink into a pipe
+|-
+| 4 || <code>SMB1_FlagpoleSlide</code> <code>$03:B309</code> || slide down the flagpole
+|-
+| 5 || <code>SMB1_PlayerEndLevel</code> <code>$03:B32B</code> || walk to the castle, next area
+|-
+| 6 || <code>SMB1_PlayerLoseLife</code> <code>$03:A060</code> || lose a life or go to game over
+|-
+| 7 || <code>SMB1_PlayerEntrance</code> <code>$03:AF42</code> || rise out of a pipe or other entrance, then 8
+|-
+| 8 || <code>SMB1_PlayerCtrlRoutine</code> <code>$03:AFF4</code> || normal control
+|-
+| 9 || <code>SMB1_PlayerChangeSize</code> <code>$03:B26E</code> || grow or shrink
+|-
+| 10 || <code>SMB1_PlayerInjuryBlink</code> <code>$03:B280</code> || injury blink
+|-
+| 11 || <code>SMB1_PlayerDeath</code> <code>$03:B2A4</code> || death
+|-
+| 12 || <code>SMB1_PlayerFireFlower</code> <code>$03:B2BA</code> || fire-flower palette cycle
+|}
+
+In normal control the player's movement state <code>$28</code> selects ground (0), jump/swim (1), falling (2) or climbing (3) through <code>SMB1_PlayerMovementSubs</code> (<code>$03:B373</code>).
+
+== NMI and IRQ ==
+<code>SMB1_NMI</code> (<code>$03:8308</code>) writes the brightness <code>$1201</code> (or forced blank) and turns HDMA off. If the main loop has not finished (<code>$0154</code> still set) it jumps straight to the register writes, so a lag frame does no uploads. Otherwise it:
+* sends the VRAM update list selected by <code>$0773</code> (table <code>$03:82DE</code>/<code>$03:82F1</code>, 19 entries; entry 0 is the buffer at <code>$1700</code>) through <code>SMB1_UpdateScreen</code> (<code>$03:9BC9</code>): a list of VRAM address, length/flags (bit 7: step 32, bit 6: fill) and data, sent by DMA channel 1;
+* sends queued columns of the second background layer from the lists at <code>$7F:0000</code> (when <code>$0EF9</code> is set) and <code>$7F:2000</code> (when <code>$0ED4</code> is set);
+* sends OAM from <code>$0800</code> (<code>$220</code> bytes) and any queued tile DMAs (<code>SMB1_DMA_OAMAndDynamicTiles</code>, <code>$03:9B2A</code>), and the palette buffer <code>$1000</code> (512 bytes) to CGRAM when <code>$1200</code> is set;
+* resets the VRAM buffers and <code>$0773</code>.
+<code>SMB1_NMI_WritePPURegs</code> (<code>$03:8448</code>) then copies the register mirrors <code>$1204</code>–<code>$1210</code> (windows, colour math, mosaic), the fixed colour <code>$0EE0</code>–<code>$0EE2</code>, the HDMA enable <code>$1203</code> and the scroll values: BG1 horizontal from <code>$071A</code>:<code>$073F</code>, BG1 vertical <code>$0740</code>, BG2 from <code>$0EFD</code> and <code>$0ED2</code>. When <code>$0EDE</code> is set it also asks for a V-IRQ at line <code>$0EF2</code>.
+
+<code>SMB1_IRQ</code> (<code>$03:850D</code>) waits for H-blank and rewrites one horizontal scroll register mid-frame: BG2's from <code>$0EFD</code> when <code>$0ED1</code> is set (the NMI having written <code>$0EEE</code> to it), otherwise BG3's from <code>$0EEE</code> (read from the code).
+
+== Areas ==
+=== Loading ===
+<code>SMB1_LoadAreaPointers</code> (<code>$04:C041</code>) picks the area for the world and level: <code>SMB1_FindAreaPointer</code> (<code>$04:C01F</code>) looks up <code>$04:C124</code>[<code>$04:C11C</code>[world] + area] (worlds from 8 wrap to 1-1), the area type (<code>$5C</code>) comes from bits 5–6 of that value, and split pointer tables in bank <code>$04</code> give the enemy list (into <code>$FD</code>–<code>$FF</code>) and the area objects (into <code>$FA</code>–<code>$FC</code>). The area data index <code>$DB</code> (set at <code>$04:C07A</code>; bases <code>$00</code> water, <code>$03</code> ground, <code>$19</code> underground, <code>$1C</code> castle) selects the SNES background for the second layer and the background palette rows.
+
+=== Building columns ===
+The level is built column by column as the screen scrolls. <code>SMB1_AreaParserTaskHandler</code> (<code>$03:A295</code>) splits the work into eight tasks per column (<code>$071F</code>). <code>SMB1_AreaParserCore</code> (<code>$03:A436</code>) clears a 13-entry metatile column (<code>$06A1</code>–<code>$06AD</code>), adds background scenery, runs the area objects that cover this column (<code>SMB1_ProcessAreaData</code>, <code>$03:A5CC</code>, up to five objects in progress in <code>$1300,x</code>), and writes the column into the '''block buffer''' at <code>$05D0</code>–<code>$069F</code>, which collision code reads. <code>SMB1_RenderAreaGraphics</code> (<code>$03:923A</code>) turns the metatile column into a tile column in the buffer at <code>$1A00</code> for the name-table address in <code>$0720</code>/<code>$0721</code>. The column position is <code>$0726</code>, the page <code>$0725</code> (<code>SMB1_IncrementColumnPos</code>, <code>$03:A315</code>).
+
+=== Second background layer ===
+The SNES remake adds a second background layer. <code>SMB1_DecodeBG2RunList</code> (<code>$04:973C</code>) fills a map at <code>$7F:3000</code> from a run list; <code>SMB1_RenderBG2Column</code> (<code>$04:8B4E</code>) builds its columns by area type (water or ground variants) into lists that the NMI sends. Other SNES additions are a colour gradient by indirect HDMA on channels 5–7 to the fixed colour (<code>SMB1_InitGradientHDMA</code>, <code>$04:825E</code>; cycled in water areas by <code>$04:8378</code>), the wave scroll table at <code>$7F:2000</code> and an iris window for the ending (<code>$04:871F</code>, table at <code>$7F:F000</code>).
+
+== Scrolling ==
+<code>SMB1_ScrollHandler</code> (<code>$03:AE4E</code>) scrolls when the player's position for scrolling <code>$0755</code> is <code>$50</code> or more (plus any platform scroll <code>$03A1</code>). <code>SMB1_ScrollScreen</code> (<code>$03:AE82</code>) advances the screen's left edge (<code>$071C</code>, page <code>$071A</code>) and the scroll registers' mirrors; <code>SMB1_UpdScrollVar</code> (<code>$03:AE2C</code>) runs the area parser each time 32 pixels have scrolled (<code>$073D</code>). Scroll lock objects toggle <code>$0723</code>.
+
+== Objects ==
+* '''Enemy slots''': per-slot tables indexed by X: enemy flag <code>$10,x</code>, enemy ID <code>$1C,x</code>, state <code>$29,x</code>, speeds <code>$5E,x</code>/<code>$A1,x</code>, position <code>$021A,x</code> (X), <code>$79,x</code> (page), <code>$0238,x</code> (Y). <code>SMB1_FindEmptyEnemySlot</code> (<code>$03:AA5E</code>) uses slots 0–7. Fixed slots are used for special objects: the flag on the flagpole in slot 5, power-ups and vines in slot 9.
+* '''Enemy lists''' are read as the screen advances by <code>SMB1_ProcessEnemyData</code> (<code>$03:C4DA</code>); an enemy ID goes through the init table at <code>$03:C62F</code> (<code>SMB1_CheckpointEnemyID</code>, <code>$03:C60B</code>), and <code>SMB1_EnemiesAndLoopsCore</code> (<code>$03:C3B0</code>) runs each slot or processes the list. Castle mazes loop back through <code>SMB1_ProcLoopCommand</code> (<code>$03:C43C</code>).
+* '''Other objects''': two fireballs (<code>SMB1_FireballObjCore</code>, <code>$03:B6E6</code>), misc slots for hammers and jumping coins (<code>SMB1_MiscObjectsCore</code>, <code>$03:BCC1</code>), two block objects for bumped blocks and brick chunks (<code>SMB1_BlockObjectsCore</code>, <code>$03:C027</code>), cannons (<code>SMB1_ProcessCannons</code>, <code>$03:BAAA</code>) and whirlpools.
+* '''Collision''': objects test the block buffer (<code>SMB1_BlockBufferCollision</code>, <code>$03:EB83</code>) and each other with bounding boxes at <code>$0F9C</code>–<code>$0F9F,y</code> (<code>SMB1_BoundingBoxCore</code>, <code>$03:EA2D</code>). Metatiles are grouped by their top two bits (palette group); solidity and climbability are thresholds per group (<code>$03:E6F7</code>/<code>$03:E702</code>).
+* '''Drawing''': sprites are written to the OAM buffer at <code>$0800</code>; screen-relative positions go to <code>$03AD</code>/<code>$03B8</code> (<code>SMB1_GetObjRelativePosition</code>, <code>$03:FD58</code>), the ninth X bit of each sprite to <code>$0D00,y</code> (<code>SMB1_SetSpriteXHighBit</code>, <code>$03:FEC5</code>), and <code>SMB1_PackOAMHighBits</code> (<code>$05:DDCB</code>) packs those into the OAM high table at <code>$0A00</code> at the end of each frame.
+
+== Victory and ending ==
+Operation mode 2 runs the castle sequence: the timer is counted into the score, the player walks to the retainer, and the messages are printed through the VRAM list numbers 12 + message (<code>SMB1_PrintVictoryMessages</code>, <code>$03:8A78</code>). World 8 uses its own task table (<code>$03:88FA</code>), a scripted walk (<code>$04:DBDA</code>), the princess script (<code>$04:DC5F</code>) and the ending scene (<code>$04:DE8B</code>); see [[Super Mario Bros. (SMAS+SMW)#Unused text]] for the castle texts that are never selected.
+
+== The Lost Levels ==
+The Lost Levels runs the same engine with these changes, as recorded in its annotation files:
+* '''Worlds''': <code>$075F</code> counts 0–12 (worlds 1–9, then A–D). <code>SMBLL_InitializeArea</code> compares with 13 worlds where Super Mario Bros. compares with 8. In worlds A–D <code>$07FB</code> is set and copied to <code>$076A</code>, Super Mario Bros.' hard-mode flag. Using a warp zone in worlds 1–8 sets <code>$0F2B</code>; after the World 8 ending, <code>SMBLL_EndingSetNextWorld</code> (<code>$0E:819D</code>) then skips World 9 and goes on to World A.
+* '''Area objects''': its object table (<code>$0D:A513</code>) has 55 entries against 47 in Super Mario Bros. New ones include wind on/off (objects <code>$34</code>/<code>$35</code>, flag <code>$0F04</code>; <code>SMBLL_ApplyWindToPlayer</code> <code>$0F:F24F</code> pushes the player and <code>$0F:F2A8</code> draws 12 leaves) and an upside-down pipe drawn from the top with a piranha plant at its mouth (<code>SMBLL_UpsideDownPipe</code>, <code>$0D:AACC</code>).
+* '''Power-ups''': power-up type 4, the poison mushroom, hurts the player (<code>SMBLL_HandlePowerUpCollision</code>, <code>$0D:DD18</code>).
+* '''Screens''': screen task 7 queues "WE PRESENT FANTASY WORLD / LET'S TRY 9 WORLD / WITH ONE GAME" once per session (<code>$0F07</code>), or "YOU'RE A SUPER PLAYER" after a game over (<code>SMBLL_QueueFantasyWorldText</code>, <code>$0D:9A4C</code>). The first text is written into the right half of BG1's map while BG1 is scrolled to 0, so it never shows; this was checked in the emulator (<code>tools/checks/lostlevels_fantasy_world_text.py</code>).
+* '''Title''': holding B+A+L+R on the title screen clears the top score (<code>SMBLL_ClearTopScore</code>, <code>$0D:8524</code>; checked in the emulator). The top score is kept in SRAM at <code>$70:1FE8</code>.
+* '''Shared code''': castle and rescue scenes run from the copy of Super Mario Bros. code in bank <code>$00</code> (<code>$00:C000</code>–<code>$00:E5C3</code>), which tests <code>$70:000F</code> to tell the two games apart; see [[Game-select shell#Super Mario Bros. code in bank $00]].
+
+== See also ==
+* [[Super Mario Bros. (SMAS+SMW)]]
+* [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Super Mario Bros.: The Lost Levels (SMAS+SMW)]]
+* [[Super Mario Bros. RAM map (SMAS+SMW)]]
+* [[Level data formats]]
+* [[Graphics and sound data]]
+
+'''Sources in the repository:''' <code>config/usa/10_games.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/usa/55_smbll_names.cfg</code>, <code>config/usa/57_smb1_shell_ll_names.cfg</code>, <code>src/usa/bank_03.asm</code> (<code>SMB1_MainLoop</code>, <code>SMB1_NMI</code>, <code>SMB1_IRQ</code>, <code>SMB1_DrawTitleScreen</code>), <code>tools/disasm/smb1.py</code>, <code>tools/checks/lostlevels_fantasy_world_text.py</code>, <code>tools/checks/lostlevels_clear_top_score.py</code>, <code>docs/rom_map.md</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros.]]

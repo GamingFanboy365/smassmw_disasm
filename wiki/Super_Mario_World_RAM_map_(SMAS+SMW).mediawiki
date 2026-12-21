@@ -1,0 +1,288 @@
+The '''Super Mario World RAM map''' lists work-RAM addresses used by module 5 of [[Super Mario All-Stars + Super Mario World]] whose meaning is stated in the disassembly's annotations. Each entry names a routine that reads or writes the address, so the claim can be checked in the generated source. Addresses not listed here are not necessarily unused; they have simply not been described yet. For how the pieces fit together see [[Super Mario World engine (SMAS+SMW)]].
+
+All addresses are in bank <code>$7E</code> unless written with a bank, and routine addresses are USA. Meanings are read from the code and were not checked in an emulator unless stated.
+
+== Frame, input and display ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$10</code> || set by the NMI when the main loop has finished its frame; the main loop waits for it || <code>SMW_MainLoop</code> <code>$30:807B</code>, <code>SMW_NMI</code> <code>$30:8167</code>
+|-
+| <code>$13</code> || frame counter, incremented once per main-loop frame || <code>SMW_MainLoop</code>
+|-
+| <code>$15</code>, <code>$16</code> || controller bytes the title demo writes its recorded input into || <code>SMW_GM_TitleDemo</code> <code>$30:9C5C</code>
+|-
+| <code>$17</code>, <code>$18</code> || second controller byte, held (<code>$17</code>; bit 5 = L) and newly pressed (<code>$18</code>; <code>$80</code> = A) || <code>SMW_DebugModeCounter</code> <code>$30:CC68</code>, <code>SMW_HandleLRScroll</code> <code>$30:CDDD</code>
+|-
+| <code>$0DA2</code>–<code>$0DAD</code> || held and new-press bytes per controller, read from <code>$4218</code>/<code>$4219</code> || <code>SMW_ReadControllers</code> <code>$30:862F</code>
+|-
+| <code>$0100</code> || game mode || <code>SMW_RunGameMode</code> <code>$30:9306</code>
+|-
+| <code>$0109</code> || level override used when loading special levels (title level, file select) || <code>SMW_SetLevelOverrideAndLoad</code> <code>$30:969F</code>, <code>SMW_GM_LoadTitleLevel</code> <code>$30:967E</code>
+|-
+| <code>$0101</code>–<code>$0108</code> || numbers of the graphics files currently in VRAM || <code>SMW_UploadLevelGfx</code> <code>$30:A9F5</code>
+|-
+| <code>$0200</code>–<code>$041F</code> || OAM buffer (<code>$220</code> bytes); the player uses <code>$0300</code> || <code>SMW_UploadOAM</code> <code>$30:8428</code>, <code>SMW_DrawPlayer</code> <code>$30:E2BD</code>
+|-
+| <code>$0680</code> || palette stripe list to send in the next NMI || <code>SMW_UploadPaletteStripes</code> <code>$30:A4A3</code>
+|-
+| <code>$0701</code>, <code>$0703</code> || backdrop colour and palette buffer || <code>SMW_LoadLevelPalettes</code> <code>$30:AC08</code>, <code>SMW_LoadEndingScenePalette</code> <code>$2B:ABB2</code>
+|-
+| <code>$0D9B</code> || display mode: bit 7 Mode 7 NMI path, bit 6 Mode 7 boss room, bit 0 no status bar || <code>SMW_NMI</code>, <code>SMW_NMI_Mode7</code> <code>$30:82B6</code>, <code>SMW_UpdateMode7BossLevel</code> <code>$30:9A22</code>
+|-
+| <code>$0D9D</code>, <code>$0D9E</code> || main and sub screen designations, from the level mode || <code>SMW_ParseLevelHeader</code> <code>$35:84E3</code>, <code>SMW_DrawInitialLevelTilemaps</code> <code>$35:809E</code>
+|-
+| <code>$0D9F</code> || HDMA channel enable, written to <code>$420C</code> by the NMI || <code>SMW_NMI_Finish</code> <code>$30:8273</code>, <code>SMW_EnableWindowHDMA</code> <code>$30:9284</code>
+|-
+| <code>$0DAE</code> || screen brightness, written to <code>$2100</code> by the NMI || <code>SMW_NMI_Finish</code>, <code>SMW_GM_Fade</code> <code>$30:9F82</code>
+|-
+| <code>$0DB0</code> || mosaic size || <code>SMW_GM_MosaicFade</code> <code>$30:9F39</code>
+|-
+| <code>$3E</code> || BG mode register value, written to <code>$2105</code> in the IRQ || <code>SMW_IRQ_SetLayer3Scroll</code> <code>$30:8372</code>
+|-
+| <code>$40</code> || colour math register value (<code>$2131</code>) || <code>SMW_NMI</code>, <code>SMW_IRQ_SetLayer3Scroll</code>
+|-
+| <code>$41</code>–<code>$44</code> || window register values (<code>$2123</code>–<code>$2125</code>, <code>$2130</code>) || <code>SMW_NMI</code>, <code>SMW_ClearWindowSettings</code> <code>$34:F3E7</code>
+|-
+| <code>$1433</code> || radius of the circle window used in transitions || <code>SMW_BuildCircleWindowHDMA</code> <code>$30:CA88</code>
+|-
+| <code>$143A</code> || large-letter message graphics ready for upload || <code>SMW_BuildBigTextGfx</code> <code>$30:A848</code>, <code>SMW_UploadBigTextGfx</code> <code>$30:A7DD</code>
+|-
+| <code>$1426</code> || message box number || <code>SMW_RunMessageBox</code> <code>$35:B10C</code>
+|-
+| <code>$1E01</code> || debug mode counter; cycles 0–2, nothing reads it || <code>SMW_DebugModeCounter</code> <code>$30:CC68</code>
+|}
+
+== Sound ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$1DF9</code>, <code>$1DFA</code>, <code>$1DFC</code> || sound requests for APU ports 0, 1 and 3, cleared after sending || <code>SMW_NMI</code>
+|-
+| <code>$1DFB</code> || music request (APU port 2) || <code>SMW_NMI</code>, <code>SMW_Spr45_EraseRestoreMusic</code> <code>$32:E271</code>
+|-
+| <code>$1DFF</code> || last music number sent || <code>SMW_NMI</code>
+|-
+| <code>$0DDA</code> || level music (from the header); bit 7 set during star power || <code>SMW_ParseLevelHeader</code>, <code>SMW_GiveStarPower</code> <code>$31:C580</code>
+|}
+
+== Scrolling and layers ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$1A</code>/<code>$1C</code> || layer 1 X and Y scroll || <code>SMW_NMI</code>, <code>SMW_UpdateScreenScroll</code> <code>$30:F6DB</code>
+|-
+| <code>$1E</code>/<code>$20</code> || layer 2 X and Y scroll || same
+|-
+| <code>$22</code>/<code>$24</code> || layer 3 X and Y scroll || <code>SMW_IRQ_SetLayer3Scroll</code>, <code>SMW_UpdateLayer3Scroll</code> <code>$35:C40C</code>
+|-
+| <code>$1462</code>–<code>$1468</code> || layer positions copied into <code>$1A</code>–<code>$20</code> || <code>SMW_UpdateScreenScroll</code>
+|-
+| <code>$1887</code> || screen-shake timer || <code>SMW_GM_Level_RunObjects</code> <code>$30:A2BC</code>, <code>SMW_ShakeGroundKnockSprites</code> <code>$32:94C1</code>
+|-
+| <code>$1888</code>/<code>$1889</code> || shake offset added to the layer 1 Y scroll || <code>SMW_GM_Level_RunObjects</code>, <code>SMW_NMI</code>
+|-
+| <code>$143E</code>, <code>$143F</code> || layer 1 and layer 2 scroll command || <code>SMW_RunLayerScrollCommands</code> <code>$35:BC00</code>
+|-
+| <code>$1403</code> || layer 3 setting (1 = tide) || <code>SMW_InitLayer3Setting</code> <code>$30:9FCB</code>, <code>SMW_UpdateLayer3Scroll_Tide</code> <code>$35:C494</code>
+|-
+| <code>$1412</code> || vertical scrolling toward the player enabled || <code>SMW_UpdateScrollY</code> <code>$30:F7F4</code>
+|-
+| <code>$1BE4</code>/<code>$1BE6</code> || VRAM address and tile buffer of the new layer 1 strip || <code>SMW_UploadLayer12ScrollTiles</code> <code>$30:8791</code>
+|-
+| <code>$1CE6</code>/<code>$1CE8</code> || same for layer 2 || same
+|-
+| <code>$2A</code>–<code>$35</code> || Mode 7 matrix and centre values || <code>SMW_NMI_Mode7</code>
+|-
+| <code>$3A</code>–<code>$3D</code> || Mode 7 BG1 scroll || <code>SMW_IRQ_SetMode7Scroll</code> <code>$30:83D2</code>
+|}
+
+== Level ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$65</code>–<code>$67</code>, <code>$68</code>–<code>$6A</code>, <code>$CE</code>–<code>$D0</code> || pointers to the layer 1 data, layer 2 data and sprite list || <code>SMW_LoadLevelPointers</code> <code>$35:D8B7</code>
+|-
+| <code>$6B</code>, <code>$6E</code> || pointers into the Map16 map (low and high bytes) used by objects || <code>SMW_ObjStoreTileStepRight</code> <code>$2C:A95B</code>, <code>SMW_CutsceneInitMap16Pointers</code> <code>$2B:94C0</code>
+|-
+| <code>$7E:C800</code>, <code>$7F:C800</code> || Map16 map, low and high bytes, <code>$1B0</code> bytes per screen || <code>SMW_ClearMap16LowBytes</code> <code>$35:82C8</code>, <code>SMW_ObjStepRight</code> <code>$2C:A95D</code>
+|-
+| <code>$5B</code> || layout flags: bit 0 vertical layer 1, bit 1 vertical layer 2, bit 7 layer 2 interacts || <code>SMW_SwapObjectXYVertical</code> <code>$35:85D8</code>, <code>SMW_PlayerObjectInteract</code> <code>$30:E92B</code>
+|-
+| <code>$5D</code> || number of screens || <code>SMW_ParseLevelHeader</code>
+|-
+| <code>$1925</code> || level mode || <code>SMW_ParseLevelHeader</code>, <code>SMW_BuildLayer1Strip</code> <code>$35:881A</code>
+|-
+| <code>$1928</code> || screen counter while parsing objects || <code>SMW_ParseLevelObjects</code> <code>$35:85FF</code>, <code>SMW_ExtObj_ScreenJump</code> <code>$2C:A53D</code>
+|-
+| <code>$192B</code> || sprite graphics set || <code>SMW_UploadLevelGfx</code>
+|-
+| <code>$192D</code>–<code>$1930</code> || palette numbers || <code>SMW_LoadLevelPalettes</code>
+|-
+| <code>$1931</code> || tileset || <code>SMW_UploadLevelGfx</code>, <code>SMW_RunObjTS0</code> <code>$2C:A44B</code>
+|-
+| <code>$1933</code> || layer being processed (0 = layer 1, 1 = layer 2) || <code>SMW_LoadLevelLayers</code> <code>$35:83AC</code>, <code>SMW_ChangeMap16Tile</code> <code>$30:BEB0</code>
+|-
+| <code>$59</code> || object size byte, or extended-object number || <code>SMW_RunExtendedObject</code> <code>$2C:A106</code>
+|-
+| <code>$9C</code> || Map16 change type || <code>SMW_ChangeMap16Tile</code>
+|-
+| <code>$98</code>/<code>$9A</code> || position of a block being tested or changed || <code>SMW_GetMap16TileAtPoint</code> <code>$30:F465</code>
+|-
+| <code>$1693</code> || Map16 tile number found at a point || <code>SMW_GetMap16TileAtPoint</code>
+|-
+| <code>$13BF</code> || level number used for per-level flags and the castle check || <code>SMW_EndLevelWithExit</code> <code>$30:C9FE</code>, <code>SMW_GetLevelFlagBit</code> <code>$30:F3B2</code>
+|-
+| <code>$13FC</code> || Mode 7 boss/arena number || <code>SMW_LoadBossMode7Gfx</code> <code>$33:DD7D</code>, <code>SMW_PlayerArenaInteract</code> <code>$30:F8F2</code>
+|-
+| <code>$0DD5</code> || exit taken from the level || <code>SMW_EndLevelWithExit</code>, <code>SMW_OWMarkLevelExitDirection</code> <code>$34:990F</code>
+|-
+| <code>$0F31</code>–<code>$0F33</code> || timer digits || <code>SMW_UpdateStatusBar</code> <code>$30:8DFE</code>, <code>SMW_CalcTimeBonus</code> <code>$35:CE4C</code>
+|-
+| <code>$0EF9</code>, <code>$0F15</code> || status bar tile buffers || <code>SMW_UploadStatusBar</code> <code>$30:8D90</code>
+|-
+| <code>$1421</code> || 1-up checkpoint tiles touched in order || <code>SMW_PlayerTouch1UpCheckpoint</code> <code>$30:F28C</code>
+|-
+| <code>$1493</code> || goal sequence timer || <code>SMW_PlayerGoalSequence</code> <code>$30:C915</code>
+|-
+| <code>$1938</code> || per-entry "already loaded" flags of the sprite list || <code>SMW_LoadSpritesListLoop</code> (<code>$32:A82E</code>), <code>SMW_EraseSprite</code> <code>$31:AC80</code>
+|}
+
+== Player ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$94</code>/<code>$96</code> || X and Y position || <code>SMW_UpdatePlayerPosition</code> <code>$30:DC2D</code>
+|-
+| <code>$7B</code>/<code>$7D</code> || X and Y speed || same
+|-
+| <code>$71</code> || player state (1 power change, 9 dying, …) || <code>SMW_RunPlayerState</code> <code>$30:C593</code>
+|-
+| <code>$19</code> || power-up (0 small, 2 cape, 3 fire) || <code>SMW_HurtPlayer</code> <code>$30:F5B7</code>, <code>SMW_CheckPowerUpAttack</code> <code>$30:D062</code>
+|-
+| <code>$72</code> || in the air (<code>$24</code> when falling) || <code>SMW_SetPlayerFalling</code> <code>$30:EE35</code>
+|-
+| <code>$74</code> || climbing || <code>SMW_PlayerClimbMovement</code> <code>$30:DB17</code>
+|-
+| <code>$75</code> || swimming || <code>SMW_PlayerHandleControls</code> <code>$30:CD39</code>
+|-
+| <code>$76</code> || facing direction || <code>SMW_SprFaceAwayWhenCarried</code> <code>$31:A169</code>
+|-
+| <code>$9D</code> || freeze (set while the player dies, grows or enters a pipe) || <code>SMW_SetPlayerStateNormal</code> <code>$30:D158</code>, <code>SMW_PowerUpGiveMushroom</code> <code>$31:C561</code>
+|-
+| <code>$187A</code> || riding Yoshi || <code>SMW_KnockMarioOffYoshi</code> <code>$32:A473</code>
+|-
+| <code>$1490</code> || star power timer || <code>SMW_GiveStarPower</code> <code>$31:C580</code>
+|-
+| <code>$1497</code> || timer during which <code>SMW_HurtPlayer</code> ignores hits || <code>SMW_HurtPlayer</code>, <code>SMW_KnockMarioOffYoshi</code>
+|-
+| <code>$0D85</code>–<code>$0D99</code> || DMA sources of the player's tiles for this frame || <code>SMW_SetPlayerGfxPointers</code> <code>$30:F636</code>
+|}
+
+== Game state ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$0DB3</code> || current player (nonzero = second player) || <code>SMW_BuildLivesStripe</code> <code>$35:DBF2</code>
+|-
+| <code>$0DB4</code>/<code>$0DB5</code> || lives of each player || <code>SMW_InitNewGameState</code> <code>$30:9E19</code>, <code>SMW_OWLivesExchange</code> <code>$34:F507</code>
+|-
+| <code>$0DC2</code> || item box || <code>SMW_DrawReserveItem</code> <code>$30:905D</code>, <code>SMW_DropReserveItem</code> <code>$32:8008</code>
+|-
+| <code>$13CC</code> || coin counter input: <code>SMW_AddCoin</code> increments it, <code>SMW_AddCoins</code> (<code>$35:B330</code>) adds A to it || <code>SMW_AddCoin</code> <code>$35:B34A</code>
+|-
+| <code>$0DBA</code>,x || Yoshi colour per player || <code>SMW_DrawOWPlayerBody</code> <code>$34:895B</code>
+|-
+| <code>$1F49</code> || save buffer, <code>$8D</code> bytes || <code>SMW_SaveGameToSRAM</code> <code>$30:9BC1</code>
+|-
+| <code>$1EA2</code> || overworld progress (level flags and more), copied to and from the save buffer || <code>SMW_CopyFileToOWState</code> <code>$30:A1A8</code>, <code>SMW_OWStartSavePrompt</code> <code>$34:9043</code>
+|-
+| <code>$010A</code> || save file number || <code>SMW_SaveGameToSRAM</code>
+|}
+
+== Overworld ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$13D9</code> || overworld process (also the goal tally step in levels) || <code>SMW_RunOWProcess</code> <code>$34:8582</code>, <code>SMW_RunGoalTally</code> <code>$35:CC07</code>
+|-
+| <code>$1F11</code> || current submap || <code>SMW_LoadOverworldMap</code> <code>$34:DC09</code>
+|-
+| <code>$1F17</code>/<code>$1F19</code> || player position on the map || <code>SMW_OWCenterCamera</code> <code>$34:983D</code>
+|-
+| <code>$0DD6</code> || current player × 4 on the map || <code>SMW_OWInitPlayerTile</code> <code>$34:8E61</code>
+|-
+| <code>$1B86</code> || event step || <code>SMW_RunOWEvent</code> <code>$34:E570</code>
+|-
+| <code>$1B87</code> || prompt window number (1 lives exchange, 5/7 save prompt, 9 pause menu, …) || <code>SMW_RunOWPrompt</code> <code>$34:F3B8</code>, <code>SMW_OWHandleButtons</code> <code>$34:8356</code>
+|-
+| <code>$1DE8</code> || switch-palace sequence step || <code>SMW_RunOWSwitchMode</code> <code>$34:DAEF</code>
+|-
+| <code>$13C6</code> || cutscene number || <code>SMW_RunCutsceneByNumber</code> <code>$2B:C98C</code>
+|-
+| <code>$1442</code> || cutscene / ending step || <code>SMW_RunEndingStep</code> <code>$2B:A1D4</code>
+|-
+| <code>$1DE9</code> || credits page || <code>SMW_AdvanceCreditsPage</code> <code>$2B:AD8F</code>
+|}
+
+== Sprites ==
+Twelve slots, index X = 0…11.
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$9E</code>,x || sprite number || <code>SMW_LoadSpriteTweakers</code> <code>$37:F7A0</code>
+|-
+| <code>$14C8</code>,x || status (0 free, 1 init, 8 normal, 9 stunned, <code>$0A</code> kicked, <code>$0B</code> carried, …) || <code>SMW_RunSpriteByStatus</code> <code>$31:8127</code>
+|-
+| <code>$E4</code>/<code>$14E0</code>,x || X position (low/high) || slot table comment in <code>config/usa/32_smw_names.cfg</code>
+|-
+| <code>$D8</code>/<code>$14D4</code>,x || Y position (low/high) || same
+|-
+| <code>$B6</code>,x / <code>$AA</code>,x || X / Y speed || <code>SMW_SprFaceXSpeed</code> <code>$31:9A15</code>
+|-
+| <code>$C2</code>,x || per-sprite state || <code>SMW_ChuckMain</code> <code>$32:C22C</code>
+|-
+| <code>$157C</code>,x || direction || <code>SMW_SprFlipXSpeedAndDir</code> <code>$31:90A2</code>
+|-
+| <code>$1588</code>,x || blocked flags (bits 0–1 walls, bit 2 floor) || <code>SMW_SprIsTouchingWall</code> <code>$31:8008</code>
+|-
+| <code>$15EA</code>,x || OAM index || <code>SMW_SprSetOAMIndexAndTimers</code> <code>$31:80D2</code>
+|-
+| <code>$1602</code>,x || animation frame || <code>SMW_SprAnimateTwoFrames</code> <code>$31:8E5F</code>
+|-
+| <code>$15F6</code>,x || palette and OAM properties || <code>SMW_LoadSpritePalAndTweakers</code> <code>$37:F78B</code>
+|-
+| <code>$1656</code>, <code>$1662</code>, <code>$166E</code>, <code>$167A</code>, <code>$1686</code>, <code>$190F</code> (,x) || six per-sprite property bytes copied from tables by sprite number || <code>SMW_LoadSpriteTweakers</code>
+|-
+| <code>$161A</code>,x || sprite-list entry the slot was loaded from (<code>$FF</code> = none) || <code>SMW_SprStatus00_Free</code> <code>$31:8151</code>
+|}
+
+Other sprite classes and their slot tables:
+{| class="wikitable"
+! Address !! Class !! Slots !! Evidence
+|-
+| <code>$170B</code>,x || extended sprites (fireballs and others) || 10 (new ones placed in 0–7) || <code>SMW_RunExtendedSprites</code> <code>$32:9B0A</code>
+|-
+| <code>$17F0</code>,x || minor extended sprites || 12 || <code>SMW_RunMinorExtSprites</code> <code>$32:8B67</code>
+|-
+| <code>$1699</code>,x / <code>$16CD</code>,x / <code>$17C0</code>,x || bounce, quake and smoke sprites || 4 each || <code>SMW_RunBounceQuakeSmokeSprites</code> <code>$32:902D</code>
+|-
+| <code>$17D0</code>,x || spinning coins from blocks || 4 || <code>SMW_RunSpinningCoins</code> <code>$32:99D2</code>
+|-
+| <code>$16E1</code>,x || score sprites || 6 || <code>SMW_RunScoreSprites</code> <code>$32:ADA4</code>
+|-
+| <code>$1892</code>,x || cluster sprites || 20 || <code>SMW_RunClusterSpritesLoop</code> <code>$32:F810</code>
+|-
+| <code>$1783</code>,x || shooters || 8 || <code>SMW_RunShooters</code> <code>$32:B387</code>
+|}
+
+== See also ==
+* [[Super Mario World (SMAS+SMW)]]
+* [[Super Mario World engine (SMAS+SMW)]]
+* [[Save data]]
+* [[Debug features]]
+
+'''Sources in the repository:''' <code>config/usa/30_smw_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/33_smw_names_b.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/usa/35_smw_names_c.cfg</code>, <code>config/usa/36_smw_names_d.cfg</code>, <code>config/usa/37_smw_names_e.cfg</code>, <code>src/usa/bank_30.asm</code> (<code>SMW_MainLoop</code>, <code>SMW_NMI</code>), <code>src/usa/bank_31.asm</code>, <code>src/usa/bank_32.asm</code>, <code>src/usa/bank_35.asm</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario World]]

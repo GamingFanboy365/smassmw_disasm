@@ -32,6 +32,13 @@ The module was identified from its character-select text naming TOAD and the tex
 * '''Level loading''' (bank <code>$12</code>): <code>SMB2_LoadLevelAreas</code> (<code>$12:F4F1</code> USA, <code>$12:F4FB</code> EUR), <code>SMB2_LoadArea</code> (<code>$12:F55F</code>), <code>SMB2_ParseAreaObjects</code> (<code>$12:F60E</code>).
 * '''Graphics''': two VRAM-DMA helpers (<code>SMB2_DMAToVRAM_A</code> <code>$13:8AC4</code>, <code>_B</code> <code>$13:8AE7</code>) and per-area loaders in bank <code>$13</code>.
 
+== How the game works ==
+Super Mario Bros. 2 has no single main loop: each loop (title, character select, the horizontal and vertical area loops, pause, bonus chance) calls <code>SMB2_WaitForNMI</code> (<code>$11:8014</code>) once a frame, choosing which VRAM list the NMI should send. The NMI's upload mode is set by bits 7 and 6 of <code>$0100</code>. An area is loaded by <code>SMB2_EnterArea</code> (<code>$11:81B5</code>) into a tile map at <code>$7F:2000</code>; its orientation <code>$EB</code> decides whether the horizontal or vertical loop runs. Nine object slots hold enemies and carried objects; the player state <code>$50</code> covers lifting, climbing, going into jars and doors, and dying. Details:
+* [[Super Mario Bros. 2 engine (SMAS+SMW)]] – frame synchronisation, NMI modes, area loops, loading, scrolling, player and objects;
+* [[Super Mario Bros. 2 RAM map (SMAS+SMW)]] – RAM addresses with their evidence;
+* [[Level data formats#Super Mario Bros. 2]] – area header, objects, second stream and enemy lists.
+
+
 == Level data ==
 Areas are numbered per level (<code>$0533</code>) and area (<code>$0534</code>). Two sets of tables give each area two object streams: a per-level base table plus split low/high pointer tables (210 entries each).
 
@@ -74,12 +81,15 @@ The USA module's changes are all in the original European ''Super Mario All-Star
 See [[Differences from Super Mario All-Stars]].
 
 == See also ==
+* [[Super Mario Bros. 2 engine (SMAS+SMW)]]
+* [[Super Mario Bros. 2 RAM map (SMAS+SMW)]]
+* [[Level data formats]]
 * [[Debug features]]
 * [[Unused content]]
 * [[Regional differences]]
 * [[ROM map]]
 
-'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/52_smb2_levels.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>config/eur/52_smb2_levels.cfg</code>, <code>tools/disasm/smb2.py</code>, <code>tools/checks/smb2_debug_mode.py</code>.
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/52_smb2_levels.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>config/eur/52_smb2_levels.cfg</code>, <code>tools/disasm/smb2.py</code>, <code>tools/checks/smb2_debug_mode.py</code>, <code>src/usa/bank_11.asm</code>, <code>src/usa/bank_12.asm</code>.
 
 [[Category:Super Mario All-Stars + Super Mario World]]
 [[Category:Super Mario Bros. 2]]

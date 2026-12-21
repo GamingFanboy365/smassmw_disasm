@@ -1,0 +1,156 @@
+The '''Super Mario Bros. 2 RAM map''' lists work-RAM addresses used by module 3 of [[Super Mario All-Stars + Super Mario World]] whose meaning is stated in the disassembly's annotations. Each entry names a routine that reads or writes the address. Addresses not listed have not been described yet. For how the pieces fit together see [[Super Mario Bros. 2 engine (SMAS+SMW)]].
+
+All addresses are in bank <code>$7E</code> unless written with a bank, and routine addresses are USA. Meanings are read from the code and were not checked in an emulator unless stated.
+
+== Frame, input and display ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$0154</code> || frame sync: cleared by the main code, bit 7 set by the NMI when it has run || <code>SMB2_WaitForNMI</code> <code>$11:8014</code>, <code>SMB2_NMI_ResetVRAMBuffers</code> <code>$11:9288</code>
+|-
+| <code>$0100</code> || NMI mode (bit 7 clear: list <code>[$F0]</code> only; <code>$80</code>: no uploads; <code>$C0</code>: all buffers) || <code>SMB2_NMI</code> <code>$11:921E</code>, <code>SMB2_SetNMIMode_C0</code> <code>$11:8890</code>
+|-
+| <code>$10</code> || frame counter || <code>SMB2_NMI</code>, <code>SMB2_NMI_UploadAnimatedTiles</code> <code>$13:8B2A</code>
+|-
+| <code>$11</code> || number of the VRAM list for the next frame || <code>SMB2_WaitForNMI</code>
+|-
+| <code>$F0</code>–<code>$F2</code> || pointer to that VRAM list || <code>SMB2_WaitForNMI</code>, <code>SMB2_NMI_UploadIndirectBuffer</code> <code>$11:9523</code>
+|-
+| <code>$F6</code>/<code>$F8</code>, <code>$FA</code>/<code>$FC</code> || held and newly pressed buttons || <code>SMB2_ReadJoypads</code> <code>$14:FA99</code>
+|-
+| <code>$FE</code> || screen brightness shadow || <code>SMB2_WaitForNMI_ScreenOn</code> <code>$11:8010</code>
+|-
+| <code>$0200</code>–<code>$020B</code> || BG scroll shadows (BG1 X <code>$0200</code>, BG2 X <code>$0202</code>, BG1 Y <code>$0206</code>, …) || <code>SMB2_NMI_WritePPURegisters</code> <code>$11:92B7</code>, <code>SMB2_ClearScrollShadows</code> <code>$14:F92E</code>
+|-
+| <code>$023A</code> || HDMA enable shadow || <code>SMB2_WaitForNMI_ScreenOff</code> <code>$11:8009</code>
+|-
+| <code>$024B</code> || IRQ line; <code>$BE</code> = no split || <code>SMB2_IRQ_SetBG2HScroll</code> <code>$11:9603</code>
+|-
+| <code>$0217</code> || animated tiles enabled || <code>SMB2_NMI_UploadAnimatedTiles</code>
+|-
+| <code>$0300</code>, <code>$7F:0000</code>, <code>$7F:0800</code> || VRAM update buffers || <code>SMB2_NMI_UploadBuffer0300</code> <code>$11:9451</code>, <code>SMB2_NMI_UploadBuffer7F0000</code> <code>$11:94B6</code>, <code>SMB2_NMI_UploadBuffer7F0800</code> <code>$15:8419</code>
+|-
+| <code>$0400</code> || OAM buffer || <code>SMB2_NMI_DMAOAMAndBuffers</code> <code>$11:937D</code>
+|-
+| <code>$0B00</code>, <code>$02A9</code> || palette buffer, and the flag that sends it || <code>SMB2_NMI_DMAOAMAndBuffers</code>, <code>SMB2_LoadAreaPalettes</code> <code>$12:F2EF</code>
+|-
+| <code>$7F:F600</code> || screen-wipe tilemap buffer || <code>SMB2_UpdateScreenWipe</code> <code>$14:D7CF</code>
+|-
+| <code>$1DE0</code>–<code>$1DE3</code> || sound requests for the four APU ports || <code>SMB2_NMI_WriteAPUPorts</code> <code>$11:9640</code>
+|-
+| <code>$0546</code>, <code>$0547</code> || area music, and the music now playing || <code>SMB2_SetAreaMusic</code> <code>$14:E32E</code>, <code>SMB2_PlayAreaMusicIfChanged</code> <code>$14:E341</code>
+|-
+| <code>$0585</code>–<code>$0588</code> || random number bytes || <code>SMB2_UpdateRandomBytes</code> <code>$12:9D28</code>
+|-
+| <code>$078E</code> || pause / game-over menu cursor || <code>SMB2_RunPauseChoice</code> <code>$14:DAF4</code>, <code>SMB2_GameOverScreen</code> <code>$11:8BED</code>
+|}
+
+== Level and area ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$0533</code> || level (<code>$13</code> = the ending) || <code>SMB2_StartWorldFirstLevel</code> <code>$11:8172</code>, <code>SMB2_RunEnding</code> <code>$11:90B6</code>
+|-
+| <code>$0534</code> || area within the level || <code>SMB2_EnterArea</code> <code>$11:81B5</code>
+|-
+| <code>$0535</code> || page the player enters on || <code>SMB2_InitPlayerForArea</code> <code>$12:8DB6</code>, <code>SMB2_FollowPagePointer</code> <code>$14:E30F</code>
+|-
+| <code>$0536</code> || how the area is entered (4 = door, 3 = climbing) || <code>SMB2_ObjContact_EnterDoor</code> <code>$12:DFBB</code>, <code>SMB2_PlayerState_ClimbToArea</code> <code>$12:81F1</code>
+|-
+| <code>$0635</code> || world || <code>SMB2_StartWorldFirstLevel</code>
+|-
+| <code>$EB</code> || 1 = horizontal area, 0 = vertical || <code>SMB2_LoadArea</code> <code>$12:F55F</code>
+|-
+| <code>$D9</code> || pointer to the area data || <code>SMB2_GetAreaDataPointer</code> <code>$12:F5D2</code>
+|-
+| <code>$0541</code> || number of pages || <code>SMB2_LoadArea</code>
+|-
+| <code>$0543</code>, <code>$0560</code> || ground setting and ground type || <code>SMB2_LoadArea</code>, <code>SMB2_GroundCmd_SetGroundType</code> <code>$12:F713</code>
+|-
+| <code>$051F</code> || page pointers (destination of each page's door) || <code>SMB2_ReadPagePointer</code> <code>$12:F6CD</code>, <code>SMB2_FollowPagePointer</code>
+|-
+| <code>$0537</code> || page the player is on || <code>SMB2_UpdatePlayerPage</code> <code>$14:E2B1</code>
+|-
+| <code>$7F:2000</code> || tile map of the level (cleared to <code>$FF</code>, <code>$A000</code> bytes), with a flag byte per tile at +<code>$7000</code> || <code>SMB2_ClearTileMap7F2000</code> <code>$12:F29A</code>, <code>SMB2_SetTileFlag</code> <code>$12:F154</code>
+|-
+| <code>$1A00</code> || copy of area 4 (jar interior) || <code>SMB2_LoadJarAreaData</code> <code>$14:E425</code>
+|-
+| <code>$1B00</code> || enemy list of the area || <code>SMB2_LoadAreaEnemies</code> <code>$14:E3DE</code>
+|-
+| <code>$04ED</code> || how the area loop ended (1 life lost, 2 game over, 3 warp, 4 level cleared) || <code>SMB2_HandleAreaExit</code> <code>$11:8B8D</code>
+|-
+| <code>$0627</code>, <code>$0628</code> || area transition requested; sub-area (jar) active || <code>SMB2_HorizAreaMainLoop</code> <code>$11:82CE</code>, <code>SMB2_SubAreaMainLoop</code> <code>$11:86D4</code>
+|-
+| <code>$04EF</code> || where going down leads: 0 ends the level (<code>$04ED</code> = 4), 1 enters a sub-area (<code>$0628</code>), other values another area (<code>$0627</code>) || <code>SMB2_PlayerState_GoingDown</code> <code>$12:81A7</code>
+|-
+| <code>$BA</code> || horizontal scroll step for this frame || <code>SMB2_CalcHorizScrollDelta</code> <code>$14:E137</code>
+|-
+| <code>$CE</code>–<code>$D3</code>, <code>$0257</code>–<code>$025C</code>, <code>$0725</code>–<code>$073D</code> || next column/row counters of BG1, BG2 and BG3 || comment in <code>config/usa/56_smb2_names_c.cfg</code>
+|}
+
+== Player ==
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$28</code>/<code>$14</code> || X position (low/high) || player comment in <code>config/usa/53_smb2_names.cfg</code>
+|-
+| <code>$32</code>/<code>$1E</code> || Y position (low/high) || same; <code>SMB2_MovePlayerUp16</code> <code>$12:8E58</code>
+|-
+| <code>$3C</code>/<code>$46</code> || X / Y speed || <code>SMB2_ApplyPlayerPhysics</code> <code>$12:8525</code>, <code>SMB2_ApplyPlayerGravity</code> <code>$12:834B</code>
+|-
+| <code>$50</code> || player state (2 lifting, 7 dying, …) || <code>SMB2_RunPlayerState</code> <code>$12:8037</code>, <code>SMB2_KillPlayer</code> <code>$14:E39F</code>
+|-
+| <code>$99</code> || in the air || <code>SMB2_SetPlayerAirborneAtX78</code> <code>$12:8ED1</code>
+|-
+| <code>$9A</code> || ducking || player comment
+|-
+| <code>$9C</code> || carrying an object || <code>SMB2_StartLifting</code> <code>$13:F9D7</code>
+|-
+| <code>$C7</code> || animation frame || <code>SMB2_SelectPlayerGfx</code> <code>$14:E57C</code>
+|-
+| <code>$8F</code> || character || <code>SMB2_CharacterSelectLoop</code> <code>$11:89EC</code>
+|-
+| <code>$04C3</code> || health || <code>SMB2_DamagePlayer</code> <code>$12:9A52</code>, <code>SMB2_RefillPlayerHealth</code> <code>$14:E098</code>
+|-
+| <code>$85</code> || invulnerability after damage || <code>SMB2_DamagePlayer</code>
+|-
+| <code>$06C2</code> || small/large size || <code>SMB2_PlayerState_ChangeSize</code> <code>$12:824D</code>
+|-
+| <code>$04EE</code> || lives || <code>SMB2_ContinueWith5Lives</code> <code>$11:816B</code>
+|-
+| <code>$062B</code> || coins for the bonus chance || <code>SMB2_BonusChanceSpin</code> <code>$11:8F1A</code>
+|-
+| <code>$062D</code>,x || levels cleared per character || <code>SMB2_LevelCleared</code> <code>$11:8DF9</code>
+|}
+
+== Objects ==
+Nine slots, index X = 8…0.
+{| class="wikitable"
+! Address !! Meaning !! Evidence
+|-
+| <code>$90</code>,x || object type || <code>SMB2_SpawnEnemyFromEntry</code> <code>$12:9E93</code>, <code>SMB2_RunObjectMain</code> <code>$12:A93D</code>
+|-
+| <code>$51</code>,x || object state (0 empty, 1 alive, 4 explode, 5 vanish, …) || <code>SMB2_RunObjectState</code> <code>$12:9D57</code>, <code>SMB2_StartObjectExplode</code> <code>$12:B126</code>
+|-
+| <code>$29</code>,x/<code>$15</code>,x || X position (low/high) || object comment in <code>config/usa/53_smb2_names.cfg</code>
+|-
+| <code>$33</code>,x/<code>$1F</code>,x || Y position (low/high) || same; <code>SMB2_LandObject</code> <code>$12:B65F</code>
+|-
+| <code>$3D</code>,x/<code>$47</code>,x || X / Y speed || same
+|-
+| <code>$86</code>,x || timer || <code>SMB2_ObjInit_Default</code> <code>$12:9F9D</code>
+|-
+| <code>$04AE</code> || objects of the area initialised || <code>SMB2_RunObjects</code> <code>$12:9B00</code>
+|-
+| <code>$04AF</code> || type of the object being carried into the next area || <code>SMB2_FindCarriedObjectType</code> <code>$14:D965</code>
+|}
+
+== See also ==
+* [[Super Mario Bros. 2 (SMAS+SMW)]]
+* [[Super Mario Bros. 2 engine (SMAS+SMW)]]
+* [[Save data]]
+
+'''Sources in the repository:''' <code>config/usa/52_smb2_levels.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>config/usa/54_smb2_names_b.cfg</code>, <code>config/usa/56_smb2_names_c.cfg</code>, <code>src/usa/bank_11.asm</code> (<code>SMB2_WaitForNMI</code>, <code>SMB2_NMI</code>), <code>src/usa/bank_12.asm</code> (<code>SMB2_LoadArea</code>).
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros. 2]]

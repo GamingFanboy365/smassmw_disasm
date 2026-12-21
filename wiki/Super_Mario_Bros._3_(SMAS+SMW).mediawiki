@@ -23,7 +23,7 @@
 |}
 
 == Identification ==
-The project's ROM map identifies module 4 by elimination and code structure and lists an in-emulator confirmation as still to do. Later emulator checks exercise this module's code directly; for example, the door-tile check starts the door animation in World 1-1.
+The project's ROM map first identified module 4 by elimination and code structure, and now records it as confirmed in the emulator: World 1-1 was entered from the game-select screen. Emulator checks also exercise this module's code directly; for example, the door-tile check starts the door animation in World 1-1.
 
 == Structure ==
 * '''Jump engines''': <code>SMB3_JumpEngine</code> (<code>$20:FB20</code>, 2-byte table) and <code>SMB3_JumpEngineLong</code> (<code>$20:FB3B</code>, 3-byte table).
@@ -33,6 +33,14 @@ The project's ROM map identifies module 4 by elimination and code structure and 
 * '''Objects''': the object engine is in bank <code>$27</code>; per-object init, main and player-touch handlers are in tables at <code>$28:8000</code>, <code>$28:821C</code> and <code>$28:8438</code> (180 entries each, indexed by the object ID <code>$0671,x</code>), run by <code>SMB3_RunObjectInit</code> (<code>$27:9B83</code>) and <code>SMB3_RunObjectMain</code> (<code>$27:9D45</code>). Per-ID attribute tables are in bank <code>$21</code>.
 * '''Player''': position <code>$5E</code>/<code>$43</code> (X), <code>$70</code>/<code>$55</code> (Y), power-up form <code>$BB</code>.
 * '''Graphics''': VRAM-DMA helpers <code>SMB3_DMAToVRAM</code> (<code>$20:AFED</code>) and variants; the player's sprite tiles are set up by <code>SMB3_SetupPlayerTileDMA</code> (<code>$20:E079</code> USA, <code>$20:E040</code> EUR).
+
+== How the game works ==
+Like Super Mario Bros. 2, the game waits for each frame from several loops, through <code>SMB3_WaitNMI_LoadStripe</code> (<code>$20:801F</code>). The NMI and IRQ each pick a handler by a mode byte (<code>$0100</code>, <code>$0101</code>). The flow goes from the title screen to the world map, into a level through the tileset's init routine and <code>SMB3_ParseLevelData</code> (<code>$20:98D0</code>), and around the level frame loop <code>SMB3_LevelFrameLoop</code> (<code>$20:8CE5</code>). Levels are held as 16×16 tiles in a 15-screen map at <code>$7E:2000</code>; objects run in 8 slots with init and main handlers from two 180-entry tables in bank <code>$28</code>. Details:
+* [[Super Mario Bros. 3 engine (SMAS+SMW)]] – frame wait, NMI/IRQ modes, game flow, level loading, scrolling, objects;
+* [[Super Mario Bros. 3 RAM map (SMAS+SMW)]] – RAM addresses with their evidence;
+* [[Level data formats#Super Mario Bros. 3]] – layout header, objects and enemy lists;
+* [[Graphics and sound data#Super Mario Bros. 3]] – decompressor, graphics and palettes.
+
 
 == Level data ==
 '''Where''': layouts in banks <code>$24</code>–<code>$26</code>, enemy lists in bank <code>$27</code>, level tables in bank <code>$21</code>.
@@ -84,12 +92,16 @@ Read from the code; not checked in an emulator:
 See [[Differences from Super Mario All-Stars#Super Mario Bros. 3]].
 
 == See also ==
+* [[Super Mario Bros. 3 engine (SMAS+SMW)]]
+* [[Super Mario Bros. 3 RAM map (SMAS+SMW)]]
+* [[Level data formats]]
+* [[Graphics and sound data]]
 * [[Debug features]]
 * [[Unused content]]
 * [[Differences from Super Mario All-Stars]]
 * [[ROM map]]
 
-'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb3.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/40_smb3_objects.cfg</code>, <code>config/usa/41_smb3_unused_levels.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/43_smb3_names_b.cfg</code>, <code>config/eur/40_smb3_objects.cfg</code>, <code>tools/disasm/smb3.py</code>, <code>tools/checks/smb3_debug_mode.py</code>, <code>tools/checks/smb3_hidden_title_menu.py</code>, <code>tools/checks/smb3_debug_flag_0160.py</code>, <code>tools/checks/smb3_door_tiles.py</code>.
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb3.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/40_smb3_objects.cfg</code>, <code>config/usa/41_smb3_unused_levels.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/43_smb3_names_b.cfg</code>, <code>config/eur/40_smb3_objects.cfg</code>, <code>tools/disasm/smb3.py</code>, <code>tools/checks/smb3_debug_mode.py</code>, <code>tools/checks/smb3_hidden_title_menu.py</code>, <code>tools/checks/smb3_debug_flag_0160.py</code>, <code>tools/checks/smb3_door_tiles.py</code>, <code>src/usa/bank_20.asm</code>.
 
 [[Category:Super Mario All-Stars + Super Mario World]]
 [[Category:Super Mario Bros. 3]]

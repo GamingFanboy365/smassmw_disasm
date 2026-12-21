@@ -1,0 +1,120 @@
+'''Graphics and sound data''' describes how [[Super Mario All-Stars + Super Mario World]] stores and loads its sound programs, graphics and palettes, as far as the disassembly shows: the SPC700 upload streams, the compressed graphics of Super Mario World and Super Mario Bros. 3, the uncompressed tile banks of the other games, and the palette buffers each game sends to CGRAM in its NMI. Level data is described separately in [[Level data formats]].
+
+Addresses are USA unless marked. Nothing here was checked in an emulator unless stated.
+
+== Sound uploads ==
+The SNES sound processor (SPC700) receives its program and data from the main CPU through the four APU ports <code>$2140</code>–<code>$2143</code>, using what the annotations call the standard IPL handshake. The cartridge has two copies of the upload routine: the shell's <code>UploadToSPC700</code> (<code>$00:8BFD</code>) and Super Mario World's own <code>SMW_UploadToSPC700</code> (<code>$30:8089</code>; called through a small <code>SEI</code>/<code>CLI</code> wrapper at <code>$30:815D</code> in EUR).
+
+=== Stream format ===
+Both routines read the same stream from a 24-bit pointer in direct page <code>$00</code>:
+{| class="wikitable"
+! Field !! Size !! Meaning
+|-
+| length || 2 bytes (little-endian) || number of data bytes in this block; 0 ends the stream
+|-
+| destination || 2 bytes || SPC700 address to write the block to
+|-
+| data || length bytes || the block
+|}
+Blocks repeat until a zero length; the destination word after the zero length is the address where the SPC700 starts running. The data finder sizes every stream by walking these blocks (<code>spc_length</code> in <code>tools/disasm/data.py</code>), rejecting a stream whose block would run past the bank or past SPC address <code>$FFFF</code>.
+
+=== The streams ===
+According to <code>docs/rom_map.md</code> all nine streams end with entry address <code>$0500</code>.
+{| class="wikitable"
+! Address !! Loaded by !! Used for
+|-
+| <code>$0B:8000</code> || <code>Shell_UploadMenuSPC</code> <code>$00:8AFA</code> || title and game-select screens
+|-
+| <code>$1F:8000</code> || <code>Shell_UploadSPC_SMB1LL</code> <code>$00:8B55</code> || Super Mario Bros. and The Lost Levels (shared)
+|-
+| <code>$1F:C000</code> || <code>Shell_UploadSPC_SMB2</code> <code>$00:8B65</code> || Super Mario Bros. 2
+|-
+| <code>$0C:8000</code> || <code>Shell_UploadSPC_SMB3</code> <code>$00:8B75</code>; also <code>Shell_UploadSPC_SMB3_Long</code> <code>$00:8B98</code>, called by the game || Super Mario Bros. 3
+|-
+| <code>$4E:8000</code> || <code>Shell_UploadSPC_SMW</code> <code>$00:8B85</code> || Super Mario World (from the shell)
+|-
+| <code>$4F:8000</code> || <code>SMW_UploadSPCEngine</code> <code>$30:80F8</code> || Super Mario World, at game start
+|-
+| <code>$4E:98E9</code> || <code>SMW_UploadMusicBank_4E98E9</code> <code>$30:8109</code> || Super Mario World title screen and overworld
+|-
+| <code>$4E:AF0E</code> || <code>SMW_UploadLevelMusicBank</code> <code>$30:8131</code> || Super Mario World levels (skipped when already loaded)
+|-
+| <code>$33:E400</code> || <code>SMW_UploadMusicBank_33E400</code> <code>$30:8156</code> || Super Mario World cutscenes (game mode <code>$19</code>)
+|}
+The shell picks the stream for the selected game from the table <code>GameSPCUploadPtrs</code> (<code>$00:8A2D</code>, indexed by <code>$D0</code>) in state 7 of its state machine (<code>ShellState_UploadGameSPC</code>, <code>$00:8A37</code>). At power-on it assembles a boot program from <code>$07:FC00</code> and <code>$3B:8000</code> at <code>$7F:0000</code> and uploads that (<code>Shell_UploadBootSPC</code>, <code>$00:8A8D</code>). Super Mario Bros. 3 also uploads <code>$2800</code> bytes from <code>$07:C000</code> through <code>$7F:0000</code> (<code>Shell_UploadSPCFrom07C000</code>, <code>$00:8BB4</code>). The sound programs themselves (SPC700 code and music data) are not disassembled.
+
+=== Sound requests at run time ===
+Once a program is running, each game passes requests to it by writing the APU ports in its NMI or main loop:
+{| class="wikitable"
+! Game !! Queue in RAM !! Written by
+|-
+| Super Mario Bros., The Lost Levels || <code>$1600</code>–<code>$1603</code> || <code>SMB1_UpdateSoundPorts</code> <code>$04:8163</code> (main loop)
+|-
+| Super Mario Bros. 2 || <code>$1DE0</code>–<code>$1DE3</code> || <code>SMB2_NMI_WriteAPUPorts</code> <code>$11:9640</code>
+|-
+| Super Mario Bros. 3 || <code>$1200</code>–<code>$1203</code> || <code>SMB3_UpdateSoundPorts</code> <code>$22:E677</code> (with resend counters from <code>$120A</code>)
+|-
+| Super Mario World || <code>$1DF9</code>, <code>$1DFA</code>, <code>$1DFB</code> (music), <code>$1DFC</code> || <code>SMW_NMI</code> <code>$30:8167</code> (skipped while the shell's demo flag <code>$70:1FF2</code> is set)
+|}
+
+== Super Mario World ==
+=== Compressed graphics ===
+Super Mario World keeps its graphics files compressed in banks <code>$4A</code>–<code>$4D</code>: 54 streams, about 114 KB in all, each unpacking to 1–9 KiB (<code>docs/rom_map.md</code>). <code>SMW_DecompressGfxFile</code> (<code>$30:BA38</code>) takes a file number in Y, finds the stream through the split pointer tables <code>$30:B9A2</code>/<code>$30:B9D4</code>/<code>$30:BA06</code> (low, high, bank) and unpacks it to <code>$7E:AD00</code> with <code>SMW_Decompress</code> (<code>$30:B8EE</code>; EUR <code>$30:B8CE</code>).
+
+The stream format, as decoded by <code>SMW_Decompress</code> and sized by <code>lz_length</code> in <code>tools/disasm/data.py</code>:
+* A header byte <code>$FF</code> ends the stream.
+* Otherwise bits 7–5 of the header are the command and bits 4–0 are length − 1.
+* Command 7 is the extended header: the command is then bits 4–2, and length − 1 is 10 bits (bits 1–0 of the header and the next byte).
+* Commands:
+** 0: copy length literal bytes from the stream;
+** 1: repeat one byte;
+** 2: repeat a byte pair;
+** 3: write an incrementing byte;
+** 4–6: copy length bytes from an earlier position of the output, given as a 2-byte offset.
+* The copy offset is big-endian in USA and little-endian in EUR; the EUR decoder has one extra <code>XBA</code>.
+* Reading continues at <code>$8000</code> of the next bank after <code>$FFFF</code>.
+
+=== 3bpp files and conversion ===
+Most graphics files are stored with three bitplanes per tile. <code>SMW_UploadGfxFile</code> (<code>$30:AA86</code>) unpacks a file and writes it to VRAM while expanding it to the four bitplanes the PPU uses; <code>SMW_UploadGfxFile_HighPlaneOr</code> (<code>$30:AB1D</code>) is a variant for files <code>$08</code> (tilesets from <code>$11</code>) and <code>$1E</code> whose fourth plane is the OR of the other three. For the Mode 7 boss rooms, <code>SMW_ConvertTile3bppToMode7</code> (<code>$33:DDE7</code>) turns each 8×8 3bpp tile into 64 pixel bytes (<code>SMW_LoadBossMode7Gfx</code>, <code>$33:DD7D</code>). The title screen unpacks <code>$4A:BFC0</code> to <code>$7E:2000</code> and expands its bytes into words (<code>SMW_DecompressGfx_4ABFC0</code>, <code>$30:B898</code>).
+
+=== Which files a level loads ===
+<code>SMW_UploadLevelGfx</code> (<code>$30:A9F5</code>) loads the file sets for the sprite graphics set <code>$192B</code> and the tileset <code>$1931</code> from the level header, and skips files already loaded (their numbers are kept in <code>$0101</code>–<code>$0108</code>). Layer 3 and the shared sprite files are loaded by <code>SMW_UploadLayer3AndSpriteGfx</code> (<code>$30:A9AE</code>: files <code>$28</code>–<code>$2B</code> to VRAM <code>$4000</code>, file 0 to <code>$6000</code>).
+
+=== Player graphics ===
+The player's tiles are not in VRAM all the time: each frame <code>SMW_SetPlayerGfxPointers</code> (<code>$30:F636</code>) builds DMA source pointers in <code>$0D85</code>–<code>$0D99</code> from the tile numbers of the current pose, and the NMI sends them to VRAM <code>$6000</code>/<code>$67F0</code> (<code>SMW_UploadPlayerGfx</code>, <code>$30:A313</code>). For the second player a separate path reads them from another source (<code>SMW_UploadPlayerGfxAlt</code>, <code>$33:E05E</code>).
+
+=== Palettes ===
+The level palette is built in RAM at <code>$0703</code> (backdrop colour <code>$0701</code>) from the palette numbers <code>$192D</code>–<code>$1930</code> in the level header (<code>SMW_LoadLevelPalettes</code>, <code>$30:AC08</code>). Smaller palette changes are sent as palette stripes chosen by <code>$0680</code>: lists of (count, CGRAM index, colours) that the NMI sends (<code>SMW_UploadPaletteStripes</code>, <code>$30:A4A3</code>).
+
+== Super Mario Bros. 3 ==
+=== Compressed graphics ===
+<code>SMB3_Decompress</code> (<code>$20:A1CF</code>) unpacks from <code>[$08]</code> to <code>[$00]</code>. A command byte <code>$FF</code> ends the data, and reads wrap to <code>$8000</code> of the next bank (<code>SMB3_DecompReadByte</code>, <code>$20:A26A</code>). Helpers unpack to fixed places: <code>$7F:A500</code> (<code>$20:A183</code>), <code>$7E:6000</code> (<code>$20:A197</code>) and <code>$7E:8000</code> (<code>$20:A1AB</code>). The annotations call the format "LZ-style" without listing its commands, and the routine is not declared as a data loader, so the data finder does not size these streams yet.
+
+=== Graphics loading ===
+<code>SMB3_DMAToVRAM</code> (<code>$20:AFED</code>, and the variants <code>$20:B010</code>/<code>$20:B013</code>) sends a block whose source and length are passed in direct page (<code>$0D</code>, <code>$0B</code>). <code>SMB3_LoadLevelGraphics</code> (<code>$20:AC81</code>) picks the level's block from the graphics set <code>$1EBF</code> through the tables at <code>$20:A5A1</code>/<code>$20:A601</code> and sends <code>$1000</code> bytes to VRAM <code>$2000</code>, with more per tileset. Animated tiles are stepped by <code>SMB3_StepAnimTileDMA8</code> (<code>$20:A040</code>) into VRAM <code>$2800</code>. The player's tiles are sent per frame in 64-byte slots from <code>$0220</code> onward (<code>SMB3_NMI_DMAUploads</code>, <code>$20:F651</code>).
+
+=== Palettes ===
+The palette buffer is <code>$1300</code>–<code>$14FF</code> (all 256 colours); setting <code>$1500</code> makes the NMI send it to CGRAM (<code>SMB3_NMI_UploadPalette</code>, <code>$20:F924</code>). Base palettes are copied into it from bank <code>$3C</code> (for example <code>SMB3_CopyPalette3CA400</code>, <code>$22:E65F</code>, which also sets <code>$1500</code>).
+
+== Super Mario Bros. and The Lost Levels ==
+Graphics are not compressed. The module's init code sends whole banks to VRAM, for example <code>$06:8000</code> and <code>$07:8000</code> (16 KiB each). During play, graphics sets are sent by a DMA routine (<code>SMB1_DMAToVRAM_0285</code>, <code>$05:E89D</code>; Lost Levels twin at <code>$0F:F249</code>) that takes its source, bank and length from <code>$0285</code>–<code>$0289</code>, filled from parallel tables such as <code>$05:E7E5</code> (addresses), <code>$05:E7B3</code> (banks) and <code>$05:E849</code> (lengths), or <code>$04:DD9B</code>/<code>$04:DD87</code> (2 KiB blocks); this reaches banks <code>$08</code>, <code>$1E</code>, <code>$2F</code>, <code>$38</code> and others (<code>docs/rom_map.md</code>). <code>SMB1_LoadGraphicsSet</code> (<code>$05:E702</code>) selects a set by <code>$99</code>. The animated tiles are eight <code>$800</code>-byte frames sent to VRAM <code>$1C00</code> every 8 frames (<code>SMB1_QueueAnimatedTiles</code>, <code>$05:E685</code>).
+
+The palette buffer is <code>$1000</code> (512 bytes), sent to CGRAM by the NMI when <code>$1200</code> is set. <code>SMB1_LoadAreaBGPalettes</code> (<code>$04:95E2</code>) fills 15 palette rows from <code>$04:97CD</code> + 16 × the area data index <code>$DB</code>; the backdrop colour goes to the fixed-colour registers through <code>$0EE0</code>–<code>$0EE2</code> and the player's palette by player and power-up (<code>SMB1_LoadBackdropAndPlayerPalette</code>, <code>$04:9A88</code>).
+
+== Super Mario Bros. 2 ==
+Graphics are sent by <code>SMB2_DMAToVRAM_A</code>/<code>_B</code> (<code>$13:8AC4</code>/<code>$13:8AE7</code>) from a source and length in direct page (<code>$0D</code>, <code>$0B</code>). Animated tiles go to VRAM <code>$6000</code> by the frame counter (<code>SMB2_NMI_UploadAnimatedTiles</code>, <code>$13:8B2A</code>). The palette buffer starts at <code>$0B00</code> and is sent by the NMI when <code>$02A9</code> is set; area palettes come from per-world tables (<code>SMB2_LoadAreaPalettes</code>, <code>$12:F2EF</code>), the character palette from <code>$8F</code> (<code>SMB2_LoadCharacterPalette</code>, <code>$12:FA14</code>) and the level's sprite palette from <code>$14:B65C</code> + 32 × level (<code>SMB2_LoadLevelSpritePalette</code>, <code>$13:DC00</code>).
+
+== Game-select shell ==
+The shell loads its title graphics from <code>$02:8000</code> and palettes from <code>$07:F800</code>/<code>$07:FA00</code> (<code>Shell_TitleStep_FadeOutLogo</code>, <code>$00:9AB4</code>; <code>Shell_TitleStep_Init</code>, <code>$00:9A39</code>). See [[Game-select shell]].
+
+== See also ==
+* [[ROM map]]
+* [[Level data formats]]
+* [[Super Mario World engine (SMAS+SMW)]]
+* [[Super Mario Bros. 3 engine (SMAS+SMW)]]
+* [[Tools and method]]
+
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>tools/disasm/data.py</code> (<code>lz_length</code>, <code>spc_length</code>), <code>config/usa/05_shell_names.cfg</code>, <code>config/usa/20_data_loaders.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/33_smw_names_b.cfg</code>, <code>config/usa/36_smw_names_d.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>config/usa/56_smb2_names_c.cfg</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:SNES ROM documentation]]

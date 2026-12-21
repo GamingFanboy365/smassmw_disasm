@@ -57,7 +57,7 @@ The cartridge consists of a '''shell''' in bank <code>$00</code> and five '''gam
 | 5 || [[Super Mario World (SMAS+SMW)|Super Mario World]] || <code>$30</code> || <code>$2B</code>, <code>$2C</code>, <code>$30</code>–<code>$37</code> || <code>$30:800D</code> || <code>$30:8167</code> / <code>$30:81D0</code> || <code>$30:8366</code> / <code>$30:83D1</code>
 |}
 
-The modules were identified from the shell's game index and from text found in their banks (for example "THANK YOU MARIO! BUT OUR PRINCESS IS IN…" in bank <code>$03</code>, and character-select text naming TOAD in the Super Mario Bros. 2 banks). The project's ROM map records that the identities of modules 4 and 5 rest on elimination and code structure and lists an in-emulator confirmation as still to do.
+The modules were identified from the shell's game index and from text found in their banks (for example "THANK YOU MARIO! BUT OUR PRINCESS IS IN…" in bank <code>$03</code>, and character-select text naming TOAD in the Super Mario Bros. 2 banks). The project's ROM map records that the identities of modules 4 and 5 were first worked out by elimination and code structure, and that both are now confirmed in the emulator: Super Mario Bros. 3 World 1-1 and Super Mario World's Yoshi's House were entered from the game-select screen.
 
 The remaining banks hold graphics, sound programs and music, level data and tables. Super Mario World uses compressed graphics in banks <code>$4A</code>–<code>$4D</code> and sound data in <code>$4E</code>–<code>$4F</code>; eight banks of Super Mario Bros. 3 data sit in <code>$40</code>–<code>$47</code>. See [[ROM map]] for a bank-by-bank table.
 
@@ -98,6 +98,11 @@ The project's documentation states that the repository contains no bytes from th
 == See also ==
 * [[ROM map]]
 * [[Game-select shell]]
+* Engines: [[Super Mario Bros. engine (SMAS+SMW)]], [[Super Mario Bros. 2 engine (SMAS+SMW)]], [[Super Mario Bros. 3 engine (SMAS+SMW)]], [[Super Mario World engine (SMAS+SMW)]]
+* RAM maps: [[Super Mario Bros. RAM map (SMAS+SMW)]], [[Super Mario Bros. 2 RAM map (SMAS+SMW)]], [[Super Mario Bros. 3 RAM map (SMAS+SMW)]], [[Super Mario World RAM map (SMAS+SMW)]]
+* [[Level data formats]]
+* [[Graphics and sound data]]
+* [[Tools and method]]
 * [[Save data]]
 * [[Debug features]]
 * [[Unused content]]

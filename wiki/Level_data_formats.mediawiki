@@ -1,0 +1,219 @@
+'''Level data formats''' describes how the five games of [[Super Mario All-Stars + Super Mario World]] store their levels, as far as the disassembly's parsers and level-table annotations show. Each format given here is the one the project's data finder uses to measure every level stream in the ROM (<code>tools/disasm/smb1.py</code>, <code>smb2.py</code>, <code>smb3.py</code> and the Super Mario World sizer in <code>tools/disasm/data.py</code>), and the bit meanings come from the parsing code named in each section.
+
+Addresses are USA. The meaning of a field is given only where the code that reads it, or an annotation, shows where it goes; many fields only have a RAM destination so far. Nothing here was checked in an emulator unless stated.
+
+{| class="wikitable"
+|+ Summary
+! Game !! Level unit !! Object stream !! Enemy / sprite list
+|-
+| Super Mario Bros., The Lost Levels || area || 2-byte header, 2- or 3-byte objects, <code>$FD</code> end || 2- or 3-byte records, <code>$FF</code> end
+|-
+| Super Mario Bros. 2 || area (level <code>$0533</code>, area <code>$0534</code>) || 4-byte header, 2-byte objects and <code>$Fx</code> commands, <code>$FF</code> end; second stream with 2-byte header || page-length-prefixed pages
+|-
+| Super Mario Bros. 3 || level layout || 13-byte header, 3-byte objects (plus generator extras), <code>$FF</code> end || 1 header byte, 3-byte records, <code>$FF</code> end
+|-
+| Super Mario World || level (9-bit number) || 5-byte header, 3- or 4-byte objects, <code>$FF</code> end (layer 1 and layer 2) || 1 header byte, 3-byte records, <code>$FF</code> end
+|}
+
+== Super Mario Bros. and The Lost Levels ==
+=== Finding an area ===
+The area loader (<code>SMB1_LoadAreaPointers</code>, <code>$04:C041</code>; <code>SMBLL_LoadAreaPointers</code>, <code>$0E:C3BD</code> in The Lost Levels) turns world and level into an area number through <code>$04:C11C</code>/<code>$04:C124</code>. The area type (water, ground, underground, castle) is in bits 5–6 of that number and goes to <code>$5C</code>. Two pairs of split pointer tables (all low bytes, then all high bytes, fixed bank) give the enemy list (into <code>$FD</code>–<code>$FF</code>) and the object stream (into <code>$FA</code>–<code>$FC</code>). Super Mario Bros. has 34 entries (tables at <code>$04:C14C</code>–<code>$04:C1B6</code>), The Lost Levels 71 (<code>$0E:C4F0</code>–<code>$0E:C5C9</code>).
+
+=== Area objects ===
+A 2-byte header, then objects until a byte <code>$FD</code> (parser <code>SMB1_ProcessAreaData</code>, <code>$03:A5CC</code>; <code>$0D:A3BF</code> in The Lost Levels). The meaning of the two header bytes is not recorded in the annotations.
+
+An object is normally 2 bytes. Read from <code>SMB1_ProcessAreaData</code> and <code>SMB1_DecodeAreaData</code> (<code>$03:A693</code>):
+{| class="wikitable"
+! Byte !! Bits !! Meaning
+|-
+| 0 || 7–4 || column within the page (compared with the column being built, <code>$0726</code>)
+|-
+| 0 || 3–0 || row <code>$0</code>–<code>$B</code>, or a special row <code>$C</code>, <code>$D</code>, <code>$E</code>, <code>$F</code>
+|-
+| last || 7 || start of a new page (advances the object page <code>$072A</code> once)
+|-
+| last || 6–4 || object kind
+|-
+| last || 3–0 || size or length, or a sub-kind
+|}
+If the low nibble of byte 0 is <code>$F</code>, the object has a third byte between the two (flag <code>$010B</code>; <code>SMB1_IncAreaObjOffset</code> <code>$03:A675</code> then steps by 3). Such objects are handled by <code>SMB1_DecodeAreaObjRow0F</code> (<code>$04:8E15</code>), which jumps on the third byte & <code>$7F</code>; the entries it reaches draw extra metatile patterns (objects <code>$12</code>, <code>$28</code>, <code>$32</code>–<code>$3E</code>).
+
+How the object number (the index into the jump table <code>$03:A7C9</code>, 47 entries) is formed:
+* rows <code>$0</code>–<code>$B</code>: if bits 6–4 of the last byte are 0, the object is <code>$16</code> + the low nibble (single blocks: question blocks, hidden 1-up, bricks with items, empty block, jumpspring, etc.); otherwise it is bits 6–4 (1 area style, 2 row of bricks, 3 row of solid blocks, 4 coins, 5 column of bricks, 6 column of solid blocks, 7 vertical pipe), with kind 7 and bit 3 set mapped to 0;
+* row <code>$C</code>: 8 + bits 6–4 (holes, pulley rope, bridges at three heights, water hole, question-block rows);
+* row <code>$D</code>: if bit 6 of the last byte is clear, the entry is a page command that sets the object page to its low 5 bits; otherwise <code>$22</code> + the low 6 bits (intro pipe, flagpole, axe, chain, bridge, scroll locks and warp zone, enemy frenzies); the value <code>$4B</code> also increments <code>$0745</code>, which the maze-loop check <code>SMB1_ProcLoopCommand</code> reads;
+* row <code>$E</code>: object <code>$2E</code>, which changes the area attributes (<code>SMB1_AlterAreaAttributes</code>).
+The Lost Levels' table (<code>$0D:A513</code>) has 55 entries; its additions include wind on/off (objects <code>$34</code>/<code>$35</code>) and the upside-down pipe.
+
+=== Enemy lists ===
+Records of 2 bytes, 3 bytes when the low nibble of the first byte is <code>$E</code>, until <code>$FF</code> (parser <code>SMB1_ProcessEnemyData</code>, <code>$03:C4DA</code>; step <code>$03:C5F1</code>). The 3-byte records carry an area pointer (the note on <code>SMB1_ProcessEnemyData</code> lists "page skips, area pointer, spawns").
+
+=== SNES additions ===
+The second background layer is not in the area data: it is chosen by the area data index <code>$DB</code> and decoded from a run list into <code>$7F:3000</code> (<code>SMB1_DecodeBG2RunList</code>, <code>$04:973C</code>). See [[Super Mario Bros. engine (SMAS+SMW)#Second background layer]].
+
+== Super Mario Bros. 2 ==
+=== Finding an area ===
+Areas are numbered by level <code>$0533</code> (21 levels) and area <code>$0534</code> (up to 10). A per-level base table plus the area number indexes split low/high pointer tables of 210 entries (<code>SMB2_GetAreaDataPointer</code>, <code>$12:F5D2</code>):
+* object stream: base <code>$11:D098</code>, pointers <code>$11:D0AD</code>/<code>$11:D17F</code>, bank <code>$11</code>;
+* second object stream: base <code>$13:9E00</code>, pointers <code>$13:9E16</code>/<code>$13:9EE8</code>, bank byte at <code>$13:9E15</code>.
+
+=== Area header and objects ===
+A 4-byte header, read by <code>SMB2_LoadArea</code> (<code>$12:F55F</code>):
+{| class="wikitable"
+! Byte !! Bits !! Destination
+|-
+| 0 || 7 || <code>$EB</code>: 1 = horizontal area, 0 = vertical
+|-
+| 1 || 4–0 || <code>$0543</code>: ground setting (<code>$1F</code> = draw no ground)
+|-
+| 2 || 7–4 || <code>$0541</code>: number of pages
+|-
+| 2 || 3–2, 1–0 || <code>$0545</code>, <code>$0544</code> (used when small objects pick their tile, <code>$12:E4CE</code>)
+|-
+| 3 || 4–2 || <code>$0560</code>: ground type (× 4)
+|}
+Then objects until <code>$FF</code>. An object is 2 bytes; object types from 3 up are large objects, type 1 small (<code>SMB2_ParseAreaObjects</code>, <code>$12:F60E</code>). A byte with high nibble <code>$F</code> is a command: <code>$F5</code> takes 3 bytes, <code>$F0</code>/<code>$F1</code>/<code>$F6</code> take 2, the rest 1. Named commands: <code>$F2</code> next page, <code>$F3</code> skip a page, <code>$F4</code> back to the first page, and page pointers (two bytes stored in <code>$051F</code> per page, used by doors). The ground is drawn from the same stream by a separate walk with its own command meanings (<code>$F0</code>/<code>$F1</code> set the ground row, <code>$F6</code> sets the ground type, <code>$F5</code> does nothing; <code>SMB2_DrawAreaGround</code>, <code>$12:F720</code>), in which each ground byte holds four 2-bit ground codes.
+
+=== Second object stream ===
+A 2-byte header, then 2-byte entries until <code>$FF</code> (header read at <code>$12:FCFB</code>, walked at <code>$13:9729</code>); <code>$F0</code> (next page) and <code>$F1</code> (skip a page) are commands (<code>SMB2_RunStream2Command</code>, <code>$13:97C1</code>). It is parsed for every area of the level when the level is loaded (<code>SMB2_LoadLevelStream2</code>, <code>$12:FD9A</code>).
+
+=== Enemy lists ===
+Per level, two 10-byte tables (indexed by area) give the high and low byte of each area's enemy list (<code>SMB2_LoadAreaEnemies</code>, <code>$14:E3DE</code>; tables at <code>$11:F4BB</code>–<code>$11:F4FA</code>). The list is copied as a 256-byte block to <code>$1B00</code>. It is a run of pages, each starting with its own length (1 + 2 bytes per enemy). The game walks pages only up to the one it needs, so a list's total length is not stored; the data finder takes each list up to the next one and checks that this is a whole number of pages.
+
+== Super Mario Bros. 3 ==
+=== Finding a level ===
+The world-map lookup at <code>$29:BF84</code> uses five tables of 16-bit pointers per world (bank <code>$21</code>): a screen index, row bytes (high nibble = map row, low nibble = tileset), column bytes, 3-byte enemy-list pointers and 3-byte layout pointers. A world's entry count is the distance from its row list to its column list.
+
+=== Layout header ===
+The 13-byte header is read through <code>[$2B]</code> by <code>SMB3_ParseLevelData</code> (<code>$20:98D0</code>):
+{| class="wikitable"
+! Byte !! Bits !! Destination
+|-
+| 0–5 || all || <code>$1DFE</code>–<code>$1E03</code>: alternate layout and enemy pointers (used by doors and pipes, <code>SMB3_RunLevelTransition0414</code>)
+|-
+| 6 || 7–5 || start position: index into <code>$20:CE2A</code>/<code>$20:CE32</code>/<code>$20:CE3A</code> (player Y and vertical scroll), unless <code>$0414</code> is set
+|-
+| 6 || 3–0 || <code>$22</code> and <code>$0376</code>
+|-
+| 7 || 1–0, 4–2, 6–5, 7 || <code>$073B</code>, <code>$073C</code>, <code>$0426</code>, <code>$0562</code>
+|-
+| 8 || 7 || <code>$0379</code>
+|-
+| 8 || 6–5 || <code>$0424</code> (vertical scroll mode; 2 starts the vertical scroll at 0 or <code>$EF</code>)
+|-
+| 8 || 4 || <code>$0425</code>: vertical level
+|-
+| 8 || 3–0 || <code>$1EBA</code>
+|-
+| 9 || 7–5 || <code>$0545</code>
+|-
+| 9 || 4–0 || <code>$1EBF</code> bits 0–4: graphics set
+|-
+| 10 || 5–4 || <code>$1EBF</code> bits 5–6
+|-
+| 10 || 7–6 || timer: index into <code>$20:CE42</code> → <code>$05EE</code> (a value of 0 sets <code>$05F3</code>)
+|-
+| 10 || 3–0 || index into <code>$20:CE46</code> → <code>$1061</code>/<code>$1062</code>
+|-
+| 11 || 3–0, 7–4 || <code>$02BF</code> (layer-3 background type), <code>$02BE</code> (palette)
+|-
+| 12 || all || <code>$0350</code> (background map builder)
+|}
+
+=== Layout objects ===
+After the header, an optional 3-byte entry whose top three bits are <code>%110</code>: if its low nibble equals <code>$0211</code>, its second byte replaces <code>$073B</code>/<code>$073C</code> (low and high nibble) and its third byte the tileset <code>$070A</code> (<code>$20:9A6B</code>–<code>$20:9A91</code>). Then objects until <code>$FF</code> (<code>SMB3_ParseLevelObjects</code>, <code>$20:9AA5</code>). An object is 3 bytes, <code>$0E</code>, <code>$0F</code> and <code>$0706</code>:
+* bytes 0 and 1 give the position (<code>SMB3_SetObjectTilePtr</code>, <code>$20:9B2A</code>, turns them into a row/column in <code>$0700</code> and a screen pointer);
+* the top three bits of byte 0 are the object group; <code>%111</code> marks a 3-byte special entry stored for later (<code>SMB3_StoreLevelJumpEntry</code>, <code>$23:BED4</code>: <code>$1F56</code>/<code>$1F66</code> indexed by the low nibble);
+* byte 2 is the object ID. If its high nibble is 0 the object is fixed-size, handler index = group × 16 + ID (<code>SMB3_RunFixedSizeObject</code>, <code>$20:9C45</code>); otherwise variable-size, index = base[group] + (ID >> 4) − 1 (<code>SMB3_RunVarSizeObject</code>, <code>$20:9C05</code>). Both handler lists are chosen by the tileset <code>$070A</code>.
+A generator may read extra bytes after its 3 by advancing <code>$2B</code>: usually none, sometimes one or two, and for some generators only for some object values. The data finder therefore walks each layout with a model of every generator's extra bytes.
+
+=== Enemy lists ===
+1 header byte, then 3-byte records until <code>$FF</code> (copied to <code>$1B40</code> by <code>SMB3_CopyListTo1B40</code>, <code>$29:EB42</code>). Entries are spawned as their column or row comes into view (<code>SMB3_SpawnListObjectsHoriz</code>/<code>Vert</code>, <code>$29:9AE0</code>/<code>$29:9DCD</code>).
+
+=== Level map ===
+Objects write tile numbers into the level map at <code>$7E:2000</code> (15 screens of <code>$1B0</code> bytes, attributes at <code>$7E:4000</code>). See [[Super Mario Bros. 3 engine (SMAS+SMW)#Level loading]].
+
+== Super Mario World ==
+=== Finding a level ===
+<code>SMW_LoadLevelPointers</code> (<code>$35:D8B7</code>) reads three 512-entry tables indexed by the level number: layer 1 objects (<code>$35:E000</code>, 3-byte pointers, into <code>$65</code>–<code>$67</code>), layer 2 (<code>$35:E600</code>, into <code>$68</code>–<code>$6A</code>) and the sprite list (<code>$35:EC00</code>, 2-byte pointers into bank <code>$37</code>, into <code>$CE</code>–<code>$D0</code>). Six special levels chosen by the game mode use separate tables (<code>$35:D766</code>/<code>$35:D778</code>) and always the empty sprite list at <code>$37:C3EE</code>.
+
+=== Level header ===
+Five bytes, read by <code>SMW_ParseLevelHeader</code> (<code>$35:84E3</code>):
+{| class="wikitable"
+! Byte !! Bits !! Destination
+|-
+| 0 || 4–0 || <code>$5D</code>: number of screens − 1
+|-
+| 0 || 7–5 || <code>$1930</code>: palette number
+|-
+| 1 || 4–0 || <code>$1925</code>: level mode (selects layout, screen designations, colour math and the scroll strip builders)
+|-
+| 1 || 7–5 || <code>$192F</code>: palette number
+|-
+| 2 || 3–0 || <code>$192B</code>: sprite graphics set
+|-
+| 2 || 6–4 || music, through <code>$35:84DB</code> → <code>$0DDA</code>
+|-
+| 2 || 7 || sets bit 3 of <code>$3E</code> (BG mode register)
+|-
+| 3 || 7–6 || time limit, through <code>$35:84D7</code> → <code>$0F31</code> (unless <code>$141A</code> is set)
+|-
+| 3 || 2–0, 5–3 || <code>$192D</code>, <code>$192E</code>: palette numbers
+|-
+| 4 || 3–0 || <code>$1931</code>/<code>$1932</code>: tileset
+|-
+| 4 || 7–6 || <code>$13BE</code>
+|-
+| 4 || 5–4 || <code>$1412</code> (when set, <code>SMW_UpdateScrollY</code> scrolls vertically toward the player; 3 is stored as 0 and also clears <code>$1411</code>)
+|}
+
+=== Level objects ===
+After the header, objects until a byte <code>$FF</code> (<code>SMW_ParseLevelObjects</code>, <code>$35:85FF</code>). An object is 3 bytes:
+{| class="wikitable"
+! Byte !! Bits !! Meaning
+|-
+| 0 || 7 || next screen (increments the screen counter <code>$1928</code>)
+|-
+| 0 || 6–5 || object number bits 5–4
+|-
+| 0 || 4 || lower half of the screen
+|-
+| 0 || 3–0 || row
+|-
+| 1 || 7–4 || object number bits 3–0
+|-
+| 1 || 3–0 || column
+|-
+| 2 || all || size (into <code>$59</code>), or for object 0 the extended-object number
+|}
+In vertical layouts (level mode with <code>$5B</code> bit 0) the position nibbles are swapped (<code>SMW_SwapObjectXYVertical</code>, <code>$35:85D8</code>). Extended object 0 is a screen exit and reads one more byte (handled at <code>$2C:A512</code>), so that object is 4 bytes; extended object 1 is a screen jump that sets <code>$1928</code> directly. Objects 1–<code>$3F</code> are dispatched through the table for the tileset; see [[Super Mario World engine (SMAS+SMW)#Level objects]].
+
+The layer 2 stream has the same format and is parsed as a second pass starting 5 bytes in, for level modes that have layer 2 objects. A layer 2 pointer whose bank byte is <code>$FF</code> points instead to an RLE background tilemap (bit 7 of a control byte marks a run; <code>$FFFF</code> ends it; <code>SMW_DecodeBGTilemapRLE</code>, <code>$35:8126</code>).
+
+=== Sprite lists ===
+1 header byte, then 3-byte records until a record starting with <code>$FF</code> (reader at <code>$32:A82E</code>, starting at offset 1, stepping by 3):
+{| class="wikitable"
+! Byte !! Bits !! Meaning
+|-
+| 0 || 1 || screen number bit 4
+|-
+| 1 || 3–0 || screen number bits 3–0
+|-
+| 1 || 7–4 || column within the screen
+|-
+| 2 || all || sprite number (<code>$C9</code> and up: shooters and generators; <code>$DE</code>, <code>$E0</code>: groups; <code>$E1</code>–<code>$E6</code>: cluster sprites; <code>$E7</code> and up: layer scroll command number − <code>$E7</code>)
+|}
+Records are in screen order: the reader stops at the first record past the wanted screen. Each record has a "loaded" flag in <code>$1938</code> so that it is not spawned twice. The other bits of byte 0 are read elsewhere and are not described in the annotations.
+
+== See also ==
+* [[Super Mario Bros. engine (SMAS+SMW)]]
+* [[Super Mario Bros. 2 engine (SMAS+SMW)]]
+* [[Super Mario Bros. 3 engine (SMAS+SMW)]]
+* [[Super Mario World engine (SMAS+SMW)]]
+* [[Unused content]]
+* [[Tools and method]]
+
+'''Sources in the repository:''' <code>tools/disasm/smb1.py</code>, <code>tools/disasm/smb2.py</code>, <code>tools/disasm/smb3.py</code>, <code>tools/disasm/data.py</code> (<code>smw_layer1_length</code>), <code>config/usa/30_smw_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/35_smw_names_c.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/usa/52_smb2_levels.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>config/usa/55_smbll_names.cfg</code>, <code>src/usa/bank_03.asm</code> (<code>SMB1_ProcessAreaData</code>, <code>SMB1_DecodeAreaData</code>), <code>src/usa/bank_12.asm</code> (<code>SMB2_LoadArea</code>), <code>src/usa/bank_20.asm</code> (<code>SMB3_ParseLevelData</code>, <code>SMB3_ParseLevelObjects</code>), <code>src/usa/bank_32.asm</code> (<code>$32:A82E</code>), <code>src/usa/bank_35.asm</code> (<code>SMW_ParseLevelHeader</code>, <code>SMW_ParseLevelObjects</code>).
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:SNES ROM documentation]]

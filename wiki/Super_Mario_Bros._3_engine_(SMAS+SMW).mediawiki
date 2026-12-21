@@ -1,0 +1,103 @@
+The '''Super Mario Bros. 3 engine''' is the code of module 4 of [[Super Mario All-Stars + Super Mario World]] (banks <code>$20</code>–<code>$29</code> plus data banks), as far as the disassembly has worked it out: start-up, the frame wait, the NMI and IRQ modes, the flow between title, map and level, level loading, scrolling and the object engine. For the module as a whole see [[Super Mario Bros. 3 (SMAS+SMW)]]; RAM is collected in [[Super Mario Bros. 3 RAM map (SMAS+SMW)]] and the level formats in [[Level data formats#Super Mario Bros. 3]].
+
+Addresses are USA. Statements marked "read from the code" were not checked in an emulator.
+
+{| class="wikitable"
+|+ Engine summary
+|-
+! Entry
+| <code>SMB3_Entry</code> <code>$20:8000</code> (<code>JMP</code> to Init <code>$20:A0DB</code>, NMI <code>$20:F000</code>, IRQ <code>$20:F304</code>)
+|-
+! Frame wait
+| <code>SMB3_WaitNMI_LoadStripe</code> <code>$20:801F</code>
+|-
+! Jump engines
+| <code>SMB3_JumpEngine</code> <code>$20:FB20</code> (2-byte table), <code>SMB3_JumpEngineLong</code> <code>$20:FB3B</code> (3-byte table)
+|-
+! NMI / IRQ modes
+| <code>$0100</code> / <code>$0101</code>
+|-
+! Level frame loop
+| <code>SMB3_LevelFrameLoop</code> <code>$20:8CE5</code>
+|-
+! Object slots
+| 8 (0–4 enemies and items), plus 10 special-object slots
+|}
+
+== Start-up ==
+<code>SMB3_Init</code> (<code>$20:A0DB</code>) repeats the shell's SRAM-mirroring test (<code>$AA</code> and <code>$55</code> written to <code>$70:2000</code> and compared with <code>$70:0000</code>), turns off NMI, DMA and HDMA, forces blank, fills the PPU register shadows at <code>$0200</code>–<code>$0209</code> and <code>$021E</code>, clears the sound queues <code>$1208</code>–<code>$120F</code> and jumps to <code>SMB3_MainStart</code> (read from the code, <code>$20:A0DB</code>–<code>$20:A180</code>). The shadows are copied to the PPU by <code>SMB3_CopyPPUShadowRegs</code> (<code>$20:F20B</code>).
+
+== Frame wait ==
+Like [[Super Mario Bros. 2 engine (SMAS+SMW)|Super Mario Bros. 2]], the game has no single main loop; each loop calls <code>SMB3_WaitNMI_LoadStripe</code> (<code>$20:801F</code>) once a frame. It takes a stripe (VRAM update list) pointer from <code>$22:8B5C</code> + 3 × <code>$28</code> into <code>$36</code>–<code>$38</code>, sets <code>$1C</code> and waits until the NMI has counted <code>$0154</code> down. In the NMI, <code>SMB3_NMI_ReadInputAndCount</code> (<code>$20:F0AC</code>) does that only when <code>$1C</code> is set: it reads the controllers (<code>SMB3_ReadJoypads</code>, <code>$20:FB5F</code>: held <code>$F2</code>–<code>$F5</code>, new presses <code>$F6</code>–<code>$F9</code>; ports from the shell's <code>$70:1FF4</code>/<code>$70:1FF6</code>), steps the random generator (<code>SMB3_UpdateRNG</code>, <code>$22:E103</code>: a shift register in <code>$0782</code>–<code>$078B</code>) and decrements <code>$0154</code>. A variant, <code>SMB3_WaitNMI_LoadStripeB20</code> (<code>$20:A4B6</code>), takes the pointer from <code>$20:D2FE</code>.
+
+=== Stripe format ===
+Stripes are sent by <code>SMB3_DMAStripeToVRAM</code> (<code>$29:E8AB</code>) from <code>[$36]</code>: VRAM address (high, low), a flags-and-length byte, then data, repeated until a byte with bit 7 set, by DMA channel 1. The stripe buffer that game code appends to is at <code>$1600</code> (sent from <code>$1602</code>, <code>SMB3_DMAStripeBuf1602_Near</code> <code>$2A:8C9A</code>). <code>SMB3_UploadStripeNow</code> (<code>$20:95D5</code>) sends a stripe from the <code>$22:8B5C</code> table at once.
+
+== NMI ==
+<code>SMB3_NMI</code> (<code>$20:F000</code>) forces blank, turns HDMA off and writes <code>$021E</code> to <code>$2101</code>. If <code>$0427</code> is set it first takes new NMI and IRQ modes from the tables <code>$21:CEC3</code>/<code>$21:CECB</code>. While <code>$7E:3955</code> is set it skips straight to the end. Otherwise it dispatches on the NMI mode <code>$0100</code> (read from the code, <code>$20:F000</code>–<code>$20:F05E</code>):
+{| class="wikitable"
+! <code>$0100</code> !! Handler !! Notes from the annotations
+|-
+| <code>$00</code> || <code>SMB3_NMI_Mode00</code> <code>$20:F11A</code> ||
+|-
+| <code>$80</code> || <code>SMB3_NMI_Mode80</code> <code>$20:F0CF</code> ||
+|-
+| <code>$40</code> || <code>SMB3_NMI_Mode40</code> <code>$20:F25A</code> || also reads the joypads and runs the reel game (<code>SMB3_ReelGame_Update</code>)
+|-
+| <code>$A0</code> || <code>SMB3_NMI_ModeA0</code> <code>$20:F141</code> || IRQ at line <code>$A0</code>
+|-
+| <code>$20</code> || <code>SMB3_NMI_Mode20</code> <code>$20:F18C</code> || ending effects (<code>SMB3_NMI_Mode20Effects</code>, on <code>$02D3</code>)
+|-
+| <code>$95</code> || <code>SMB3_NMI_Mode95</code> <code>$20:F1C0</code> || IRQ at line <code>$91</code>
+|-
+| other || <code>SMB3_NMI_ModeDefault</code> <code>$20:F05E</code> || uploads, stripe, scroll, IRQ at line <code>$C0</code>; used in levels
+|}
+All modes end in <code>SMB3_NMI_Finish</code> (<code>$20:F0BA</code>): increment the frame counter <code>$15</code>, write the brightness <code>$16</code> to <code>$2100</code> and the HDMA enable <code>$0293</code>, and pass the sound queues <code>$1200</code>–<code>$1203</code> to the APU (<code>SMB3_UpdateSoundPorts</code>, <code>$22:E677</code>, with resend counters from <code>$120A</code>). Other uploads done in the NMI: player and object tiles in 64-byte slots from <code>$0220</code> onward to VRAM <code>$6000</code> (<code>SMB3_NMI_DMAUploads</code>, <code>$20:F651</code>); the palette buffer <code>$1300</code>–<code>$14FF</code> to CGRAM when the flag <code>$1500</code> is set (<code>SMB3_NMI_UploadPalette</code>, <code>$20:F924</code>); OAM from <code>$0800</code>–<code>$0A1F</code>, after packing the 2-bit entries at <code>$0A20</code>–<code>$0A9F</code> into the high table at <code>$0A00</code> (<code>SMB3_NMI_UploadOAM</code>, <code>$20:F94C</code>); and the BG scroll from <code>$0210</code>–<code>$0219</code> (<code>SMB3_WriteBGScrollRegs</code>, <code>$20:FBC6</code>).
+
+== IRQ ==
+<code>SMB3_IRQ</code> (<code>$20:F304</code>) dispatches on the IRQ mode <code>$0101</code>: <code>$80</code> does nothing, and <code>$40</code>, <code>$20</code>, <code>$60</code>, <code>$A0</code>, <code>$55</code>, <code>$75</code> and <code>$95</code> have their own handlers (<code>$20:F392</code>, <code>$20:F4C4</code>, <code>$20:F408</code>, <code>$20:F462</code>, <code>$20:F4C7</code>, <code>$20:F4F5</code>, <code>$20:F529</code>), with <code>SMB3_IRQ_ModeDefault</code> (<code>$20:F34D</code>) for the rest. The annotations name these handlers but do not yet record what each one writes, so the purpose of each split is left open here.
+
+== Game flow ==
+All of these are in bank <code>$20</code> and reached by <code>JMP</code>:
+* '''Title''': <code>SMB3_MainStart</code> (<code>$20:8051</code>) turns NMI on and runs the title screen (<code>SMB3_TitleScreen</code>, <code>$20:B0FB</code>; state <code>$AC</code>, table <code>$20:B3AD</code>). The player count <code>$072B</code> selects 1 or 2 players; 3 starts the battle game (<code>SMB3_Battle_Start</code>, <code>$20:A295</code>). Title state 7 is the hidden menu described in [[Debug features]].
+* '''World map''': <code>SMB3_StartNewGame</code> (<code>$20:80B9</code>) and <code>SMB3_EnterWorldMap</code> (<code>$20:80E5</code>) set up the map for the current player <code>$0726</code>; players take turns (<code>SMB3_NextPlayerTurn</code>, <code>$20:84F8</code>). Each map frame runs <code>SMB3_WorldMapFrame</code> (<code>$29:BD35</code>) and <code>SMB3_WorldMap_Update</code> (<code>$23:80AB</code>); the map state <code>$0728</code> is dispatched by <code>SMB3_RunMapState0728</code> (<code>$23:840D</code>, table <code>$23:8414</code>). The level lookup on the map is at <code>$29:BF84</code>.
+* '''Entering a level''': <code>SMB3_EnterLevel</code> (<code>$20:8753</code>) runs the init routine of the tileset <code>$070A</code> (<code>SMB3_RunTilesetInit</code>, <code>$20:9BC5</code>; targets in banks <code>$23</code>–<code>$29</code>), which ends by parsing the level (see below). Tileset <code>$11</code> is the card game (<code>SMB3_EnterLevel_CardGame</code>, <code>$20:87F0</code>), tileset <code>$12</code> has its own set-up and loop (<code>SMB3_EnterTileset12</code>, <code>$20:9473</code>). <code>SMB3_LevelSetup_StatusBarAndColumns</code> (<code>$20:8982</code>) draws the status bar and the first screen of columns, and <code>SMB3_StartLevelLoop</code> (<code>$20:8CC0</code>) enables NMI and IRQ (<code>$4200</code> = <code>$A1</code>).
+* '''Level frame''': <code>SMB3_LevelFrameLoop</code> (<code>$20:8CE5</code>) waits for the frame, steps the animated-tile DMAs, then checks pause (<code>SMB3_LevelFrame_AfterPauseCheck</code>, <code>$20:8E19</code>; pause state <code>$028C</code>, <code>SMB3_TogglePause</code> <code>$29:EBB7</code>). The frame body (from <code>$20:8EE6</code>) calls, in order: <code>SMB3_UpdateScrollTiles</code>, <code>SMB3_PlayerMain</code> (<code>$23:BFA7</code>), <code>SMB3_UpdateObjects</code>, <code>SMB3_UpdateScorePopups</code>, <code>SMB3_UpdateLevelEffects</code>, <code>SMB3_UpdateDoorEnterAnim</code>, <code>SMB3_UpdateAutoScroll</code> (<code>$27:8500</code>), <code>SMB3_ProcessBlockChange</code> (<code>$27:8000</code>) and <code>SMB3_UpdateStatusBar</code>. The level timer <code>$05EE</code>–<code>$05F0</code> counts down in BCD every <code>$29</code> frames (<code>SMB3_TickLevelTimer</code>, <code>$29:E5FE</code>). The debug keys of the level loop (<code>$20:8D90</code>) are described in [[Debug features]].
+* '''Leaving''': <code>SMB3_LeaveLevel</code> (<code>$20:8F6A</code>) fades out and returns to the map (<code>SMB3_ReturnToMapAfterLevel</code>, <code>$20:90BF</code>) or starts the ending (<code>SMB3_Ending_Init</code>, <code>$20:C614</code>). Doors, pipes and warps go through <code>SMB3_RunLevelTransition0414</code> (<code>$29:E01B</code>) on <code>$0414</code>; door 1 loads the alternate area pointers from the header copy <code>$1DFE</code>–<code>$1E02</code>.
+
+== Level loading ==
+<code>SMB3_ParseLevelData</code> (<code>$20:98D0</code>) reads the 13-byte level header through <code>[$2B]</code> and then the object stream up to <code>$FF</code>. The header sets, among others, the alternate area and enemy pointers (<code>$1DFE</code>–<code>$1E03</code>), the start position, the graphics set <code>$1EBF</code>, the vertical-level flag <code>$0425</code>, the timer <code>$05EE</code>, palettes <code>$02BE</code>/<code>$02BF</code> and the background builder <code>$0350</code>; the bit layout is in [[Level data formats#Super Mario Bros. 3]].
+
+Each object is handed to a generator chosen by the tileset: <code>SMB3_RunFixedSizeObject</code> (<code>$20:9C45</code>) or <code>SMB3_RunVarSizeObject</code> (<code>$20:9C05</code>, when <code>$0706</code> & <code>$F0</code> ≠ 0), each with a per-tileset table. Generators write 16×16 tile numbers into the level map at <code>$7E:2000</code>: 15 screens of <code>$1B0</code> bytes, with an attribute map at <code>$7E:4000</code> (<code>SMB3_StoreTileAllScreens_Row00</code>, <code>$20:9809</code>; screen pointers <code>$20:8200</code>, <code>SMB3_SetObjectTilePtr</code> <code>$20:9B2A</code>). Vertical levels use a different screen-base table (<code>$21:823C</code>/<code>$21:824C</code>). <code>SMB3_GetLevelTileAt</code> (<code>$20:9FA5</code>) reads a tile back for collision.
+
+The enemy list of the level is copied to <code>$1B40</code> (<code>SMB3_CopyListTo1B40</code>, <code>$29:EB42</code>). Graphics are loaded by <code>SMB3_LoadLevelGraphics</code> (<code>$20:AC81</code>) from the graphics set <code>$1EBF</code>; see [[Graphics and sound data#Super Mario Bros. 3]].
+
+== Scrolling ==
+<code>SMB3_UpdateScrollTiles</code> (<code>$20:9D1F</code>) builds a new tile column when the horizontal scroll <code>$0210</code> crosses an 8-pixel boundary (<code>SMB3_BuildScrollColumn</code>, <code>$20:9D7A</code>; direction <code>$25</code>; VRAM address in <code>$0380</code>) or, in vertical levels (<code>$0425</code>), a new row (<code>SMB3_UpdateVerticalScrollRow</code>, <code>$20:9D63</code>). As the screen advances, objects of the level list whose column (or row) comes into view are spawned (<code>SMB3_SpawnListObjectsHoriz</code> <code>$29:9AE0</code>, <code>SMB3_SpawnListObjectsVert</code> <code>$29:9DCD</code>; spawn flags <code>$1B10</code>). Auto-scrolling levels follow a step table (<code>SMB3_UpdateAutoScroll</code>, <code>$27:8500</code>).
+
+== Objects ==
+The object engine (banks <code>$27</code> and <code>$28</code>) has 8 slots, index in <code>$9B</code>; slots 0–4 are enemies and items. Each slot has a state <code>$0661,x</code> and an object ID <code>$0671,x</code>; position, speed, collision flags and drawing data are in further per-slot tables (see the [[Super Mario Bros. 3 RAM map (SMAS+SMW)|RAM map]]).
+
+* '''Per frame''': <code>SMB3_UpdateObjects</code> (<code>$27:8FD3</code>) counts down the object timers, rotates the OAM slots and runs every slot by state: 0 empty, 1 init (<code>SMB3_RunObjectInit</code>, <code>$27:9B83</code>), 2 normal (runs the main handler, <code>$27:9D15</code>), 3 stunned, 4 held, 5 kicked, 6 killed, 7 squashed, 8 puff of smoke.
+* '''Handlers''': init and main handlers come from two 180-entry tables of 3-byte pointers, <code>$28:8000</code> and <code>$28:821C</code>, indexed by the object ID. Per-ID attribute tables (hitbox, off-screen width, tile-detection offsets, draw routine, palette, death style) are in bank <code>$21</code>. A third 180-entry table, <code>$28:8438</code>, gives what happens when the player touches each object.
+* '''Free slots''': <code>SMB3_FindFreeObjSlotX</code> (<code>$23:D548</code>) and <code>SMB3_FindFreeObjSlotOrAbort</code> (<code>$29:A0D0</code>) look for a slot among 4…0.
+* '''Special objects''': ten slots by type <code>$1FC8,x</code> (<code>SMB3_UpdateSpecialObjects</code>, <code>$27:C536</code>); a new one is placed in a free slot among 5…0 (<code>SMB3_FindFreeSpecObjSlot</code>, <code>$27:8A72</code>).
+* '''Block changes''': requests queued in <code>$052E</code> are applied one at a time by <code>SMB3_ProcessBlockChange</code> (<code>$27:8000</code>), which writes the level map and queues the VRAM update.
+
+== Player ==
+The player's position (<code>$5E</code>/<code>$43</code> X, <code>$70</code>/<code>$55</code> Y), speeds (<code>$8B</code>/<code>$9D</code>), power-up <code>$BB</code> and facing <code>$BD</code> are updated by <code>SMB3_PlayerMain</code> (<code>$23:BFA7</code>) and drawn by <code>SMB3_DrawPlayer</code> (<code>$20:E237</code>), which also sets up the DMA of the player's tiles. Items and cards collected are kept per player: up to 27 inventory items at <code>$1D80</code> (<code>SMB3_AddToPlayerItemList</code>, <code>$20:F635</code>) and the end-of-level cards at <code>$1D9C</code>, both offset by <code>$23</code> for player 2.
+
+== Decompression ==
+Several graphics blocks are compressed. <code>SMB3_Decompress</code> (<code>$20:A1CF</code>) unpacks from <code>[$08]</code> to <code>[$00]</code>, with a command byte of <code>$FF</code> ending the data and reads wrapping to <code>$8000</code> of the next bank; helpers unpack to <code>$7F:A500</code>, <code>$7E:6000</code> and <code>$7E:8000</code>. See [[Graphics and sound data#Super Mario Bros. 3]].
+
+== See also ==
+* [[Super Mario Bros. 3 (SMAS+SMW)]]
+* [[Super Mario Bros. 3 RAM map (SMAS+SMW)]]
+* [[Level data formats]]
+* [[Graphics and sound data]]
+* [[Debug features]]
+
+'''Sources in the repository:''' <code>config/usa/10_games.cfg</code>, <code>config/usa/40_smb3_objects.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/43_smb3_names_b.cfg</code>, <code>config/usa/44_smb3_names_c.cfg</code>, <code>config/usa/45_smb3_names_d.cfg</code>, <code>config/usa/46_smb3_names_e.cfg</code>, <code>config/usa/47_smb3_names_f.cfg</code>, <code>src/usa/bank_20.asm</code> (<code>SMB3_Init</code>, <code>SMB3_NMI</code>, <code>SMB3_IRQ</code>, <code>SMB3_LevelFrameLoop</code>), <code>src/usa/bank_27.asm</code> (<code>SMB3_FindFreeSpecObjSlot</code>, <code>SMB3_UpdateSpecialObjects</code>), <code>tools/disasm/smb3.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros. 3]]
