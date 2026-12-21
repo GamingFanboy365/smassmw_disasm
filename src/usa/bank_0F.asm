@@ -14,8 +14,8 @@ org $0F8000
 ; Module 2 (Super Mario Bros.: The Lost Levels) - bank $0F
 ;===========================================================================
 
-CODE_0F8000:
-  JSL CODE_0E8F35                       ; $0F8000
+SMBLL_BuildAreaBackground:
+  JSL SMBLL_SetAreaStyle0F26            ; $0F8000  = SMB1_BuildAreaBackground; area $23 at page $0C uses BG set $47
   STZ.w $0EDC                           ; $0F8004
   PHB                                   ; $0F8007
   LDA.b #$7E                            ; $0F8008
@@ -207,7 +207,7 @@ CODE_0F88C3:
   BEQ CODE_0F893B                       ; $0F88C8
   CMP.b #$FE                            ; $0F88CA
   BEQ CODE_0F8916                       ; $0F88CC
-  JSR CODE_0F88E9                       ; $0F88CE
+  JSR SMBLL_MergeBGTileOverlap          ; $0F88CE
   STA.l $7ED000,x                       ; $0F88D1
   INY                                   ; $0F88D5
   INX                                   ; $0F88D6
@@ -223,31 +223,31 @@ CODE_0F88E5:
   SEP.b #$20                            ; $0F88E5
   BRA CODE_0F88C3                       ; $0F88E7
 
-CODE_0F88E9:
-  STA.b $E4                             ; $0F88E9
+SMBLL_MergeBGTileOverlap:
+  STA.b $E4                             ; $0F88E9  BuildAreaBackground: new BG map tile A vs the tile already at $7E:D000,x; tiles $12/$03/$04/$05/$18/$07 combine, else A
   CMP.b #$12                            ; $0F88EB
   BNE CODE_0F88F2                       ; $0F88ED
-  JMP CODE_0F8940                       ; $0F88EF
+  JMP SMBLL_MergeBGTile12               ; $0F88EF
 CODE_0F88F2:
   CMP.b #$03                            ; $0F88F2
   BNE CODE_0F88F9                       ; $0F88F4
-  JMP CODE_0F896D                       ; $0F88F6
+  JMP SMBLL_MergeBGTile03               ; $0F88F6
 CODE_0F88F9:
   CMP.b #$04                            ; $0F88F9
   BNE CODE_0F8900                       ; $0F88FB
-  JMP CODE_0F897A                       ; $0F88FD
+  JMP SMBLL_MergeBGTile04               ; $0F88FD
 CODE_0F8900:
   CMP.b #$05                            ; $0F8900
   BNE CODE_0F8907                       ; $0F8902
-  JMP CODE_0F898F                       ; $0F8904
+  JMP SMBLL_MergeBGTile05               ; $0F8904
 CODE_0F8907:
   CMP.b #$18                            ; $0F8907
   BNE CODE_0F890E                       ; $0F8909
-  JMP CODE_0F89A4                       ; $0F890B
+  JMP SMBLL_MergeBGTile18               ; $0F890B
 CODE_0F890E:
   CMP.b #$07                            ; $0F890E
   BNE CODE_0F8915                       ; $0F8910
-  JMP CODE_0F89C1                       ; $0F8912
+  JMP SMBLL_MergeBGTile07               ; $0F8912
 CODE_0F8915:
   RTS                                   ; $0F8915
 CODE_0F8916:
@@ -276,8 +276,8 @@ CODE_0F893B:
   REP.b #$20                            ; $0F893B
   JMP SMBLL_DecodeBackgroundObject      ; $0F893D
 
-CODE_0F8940:
-  LDA.l $7ED000,x                       ; $0F8940
+SMBLL_MergeBGTile12:
+  LDA.l $7ED000,x                       ; $0F8940  existing $18 -> $02, $06 -> $11, $16 -> $01, $05 -> $62, other -> $10
   BEQ CODE_0F896A                       ; $0F8944
   CMP.b #$18                            ; $0F8946
   BNE CODE_0F894E                       ; $0F8948
@@ -308,8 +308,8 @@ CODE_0F896A:
 CODE_0F896C:
   RTS                                   ; $0F896C
 
-CODE_0F896D:
-  LDA.l $7ED000,x                       ; $0F896D
+SMBLL_MergeBGTile03:
+  LDA.l $7ED000,x                       ; $0F896D  any existing tile -> $36
   BEQ CODE_0F8977                       ; $0F8971
   LDA.b #$36                            ; $0F8973
   BRA CODE_0F8979                       ; $0F8975
@@ -319,8 +319,8 @@ CODE_0F8977:
 CODE_0F8979:
   RTS                                   ; $0F8979
 
-CODE_0F897A:
-  LDA.l $7ED000,x                       ; $0F897A
+SMBLL_MergeBGTile04:
+  LDA.l $7ED000,x                       ; $0F897A  existing $12 -> $14, other -> $37
   BEQ CODE_0F898C                       ; $0F897E
   CMP.b #$12                            ; $0F8980
   BNE CODE_0F8988                       ; $0F8982
@@ -335,8 +335,8 @@ CODE_0F898C:
 CODE_0F898E:
   RTS                                   ; $0F898E
 
-CODE_0F898F:
-  LDA.l $7ED000,x                       ; $0F898F
+SMBLL_MergeBGTile05:
+  LDA.l $7ED000,x                       ; $0F898F  existing $13 -> $15, other -> $38
   BEQ CODE_0F89A1                       ; $0F8993
   CMP.b #$13                            ; $0F8995
   BNE CODE_0F899D                       ; $0F8997
@@ -351,8 +351,8 @@ CODE_0F89A1:
 CODE_0F89A3:
   RTS                                   ; $0F89A3
 
-CODE_0F89A4:
-  LDA.l $7ED000,x                       ; $0F89A4
+SMBLL_MergeBGTile18:
+  LDA.l $7ED000,x                       ; $0F89A4  existing $16/$13 -> $1E, other -> $1D
   BEQ CODE_0F89BE                       ; $0F89A8
   CMP.b #$16                            ; $0F89AA
   BNE CODE_0F89B2                       ; $0F89AC
@@ -372,8 +372,8 @@ CODE_0F89BE:
 CODE_0F89C0:
   RTS                                   ; $0F89C0
 
-CODE_0F89C1:
-  LDA.l $7ED000,x                       ; $0F89C1
+SMBLL_MergeBGTile07:
+  LDA.l $7ED000,x                       ; $0F89C1  tile 7 over an existing tile
   BEQ CODE_0F89E3                       ; $0F89C5
   CMP.b #$16                            ; $0F89C7
   BNE CODE_0F89CF                       ; $0F89C9
@@ -473,21 +473,21 @@ SMBLL_RunBGSpecialObject:
   STA.b $00                             ; $0F8FBC
   JMP ($0000)                           ; $0F8FBE
 DATA_0F8FC1:
-  dw CODE_0F9152                        ; $0F8FC1
-  dw CODE_0F9156                        ; $0F8FC3
-  dw CODE_0F917F                        ; $0F8FC5
-  dw CODE_0F9196                        ; $0F8FC7
-  dw CODE_0F91BA                        ; $0F8FC9
-  dw CODE_0F9135                        ; $0F8FCB
-  dw CODE_0F90FB                        ; $0F8FCD
-  dw CODE_0F90D9                        ; $0F8FCF
-  dw CODE_0F90A0                        ; $0F8FD1
-  dw CODE_0F9096                        ; $0F8FD3
-  dw CODE_0F9033                        ; $0F8FD5
-  dw CODE_0F91C3                        ; $0F8FD7
-  dw CODE_0F900B                        ; $0F8FD9
+  dw SMBLL_BGSpecialObj_00              ; $0F8FC1
+  dw SMBLL_BGSpecialObj_01              ; $0F8FC3
+  dw SMBLL_BGSpecialObj_02              ; $0F8FC5
+  dw SMBLL_BGSpecialObj_03              ; $0F8FC7
+  dw SMBLL_BGSpecialObj_04              ; $0F8FC9
+  dw SMBLL_BGSpecialObj_05              ; $0F8FCB
+  dw SMBLL_BGSpecialObj_06              ; $0F8FCD
+  dw SMBLL_BGSpecialObj_07              ; $0F8FCF
+  dw SMBLL_BGSpecialObj_08              ; $0F8FD1
+  dw SMBLL_BGSpecialObj_09              ; $0F8FD3
+  dw SMBLL_BGSpecialObj_0A              ; $0F8FD5
+  dw SMBLL_BGSpecialObj_0B              ; $0F8FD7
+  dw SMBLL_BGSpecialObj_0C              ; $0F8FD9  RunBGSpecialObject table (13 entries, same order as SMB1_BGSpecialObj)
   incbin "!baserom":$078FDB..$07900B    ; $0F8FDB-$0F900A (48 bytes)
-CODE_0F900B:
+SMBLL_BGSpecialObj_0C:
   LDX.w #$00D0                          ; $0F900B
   LDY.w #$0000                          ; $0F900E
   SEP.b #$20                            ; $0F9011
@@ -501,7 +501,7 @@ CODE_0F9013:
   REP.b #$20                            ; $0F9020
   RTS                                   ; $0F9022
   incbin "!baserom":$079023..$079033    ; $0F9023-$0F9032 (16 bytes)
-CODE_0F9033:
+SMBLL_BGSpecialObj_0A:
   STZ.b $E4                             ; $0F9033
 CODE_0F9035:
   LDA.b $E4                             ; $0F9035
@@ -546,13 +546,13 @@ CODE_0F9083:
   CMP.w #$0008                          ; $0F9090
   BNE CODE_0F9035                       ; $0F9093
   RTS                                   ; $0F9095
-CODE_0F9096:
+SMBLL_BGSpecialObj_09:
   SEP.b #$20                            ; $0F9096
   LDA.b $F1                             ; $0F9098
   STA.w $0EDC                           ; $0F909A
   REP.b #$20                            ; $0F909D
   RTS                                   ; $0F909F
-CODE_0F90A0:
+SMBLL_BGSpecialObj_08:
   LDX.w #$0080                          ; $0F90A0
 CODE_0F90A3:
   LDA.w #$0403                          ; $0F90A3
@@ -576,7 +576,7 @@ CODE_0F90A3:
   CPX.w #$1000                          ; $0F90D3
   BCC CODE_0F90A3                       ; $0F90D6
   RTS                                   ; $0F90D8
-CODE_0F90D9:
+SMBLL_BGSpecialObj_07:
   LDX.w #$0000                          ; $0F90D9
   LDA.w #$0202                          ; $0F90DC
 CODE_0F90DF:
@@ -594,7 +594,7 @@ CODE_0F90EC:
   BNE CODE_0F90EC                       ; $0F90F4
   RTS                                   ; $0F90F6
   incbin "!baserom":$0790F7..$0790FB    ; $0F90F7-$0F90FA (4 bytes)
-CODE_0F90FB:
+SMBLL_BGSpecialObj_06:
   LDX.w #$0000                          ; $0F90FB
   SEP.b #$20                            ; $0F90FE
 CODE_0F9100:
@@ -621,7 +621,7 @@ CODE_0F9100:
   BNE CODE_0F9100                       ; $0F9130
   REP.b #$20                            ; $0F9132
   RTS                                   ; $0F9134
-CODE_0F9135:
+SMBLL_BGSpecialObj_05:
   SEP.b #$20                            ; $0F9135
   LDA.b $5C                             ; $0F9137
   CMP.b #$02                            ; $0F9139
@@ -639,10 +639,10 @@ CODE_0F9146:
   BNE CODE_0F9146                       ; $0F914D
   REP.b #$20                            ; $0F914F
   RTS                                   ; $0F9151
-CODE_0F9152:
+SMBLL_BGSpecialObj_00:
   INC.w $0EC0                           ; $0F9152
   RTS                                   ; $0F9155
-CODE_0F9156:
+SMBLL_BGSpecialObj_01:
   SEP.b #$30                            ; $0F9156
   LDA.w $075F                           ; $0F9158
   CMP.b #$01                            ; $0F915B
@@ -665,14 +665,14 @@ CODE_0F9178:
   JSL SMB1_InitGradientHDMA             ; $0F9178
   REP.b #$30                            ; $0F917C
   RTS                                   ; $0F917E
-CODE_0F917F:
+SMBLL_BGSpecialObj_02:
   SEP.b #$30                            ; $0F917F
   LDA.b #$02                            ; $0F9181
   JSL SMB1_InitGradientHDMA             ; $0F9183
   REP.b #$30                            ; $0F9187
   RTS                                   ; $0F9189
   incbin "!baserom":$07918A..$079196    ; $0F918A-$0F9195 (12 bytes)
-CODE_0F9196:
+SMBLL_BGSpecialObj_03:
   LDX.w #$00D0                          ; $0F9196
   LDY.b $F1                             ; $0F9199
   LDA.w $918A,y                         ; $0F919B
@@ -690,12 +690,12 @@ CODE_0F91AA:
   LDA.w #$0050                          ; $0F91B3
   JSR SMBLL_FillBGColumn                ; $0F91B6
   RTS                                   ; $0F91B9
-CODE_0F91BA:
+SMBLL_BGSpecialObj_04:
   LDA.b $F1                             ; $0F91BA
   STA.b $99                             ; $0F91BC
   JSL SMBLL_LoadGraphicsSet             ; $0F91BE
   RTS                                   ; $0F91C2
-CODE_0F91C3:
+SMBLL_BGSpecialObj_0B:
   LDA.b $F1                             ; $0F91C3
   ORA.w #$0010                          ; $0F91C5
   STA.b $99                             ; $0F91C8
@@ -769,8 +769,8 @@ DATA_0FAE02:
 ; data, 8702 bytes (extent guessed); from read at $0F807F
   incbin "!baserom":$07AE02..$07D000    ; $0FAE02-$0FCFFF (8702 bytes)
 
-CODE_0FD000:
-  PHB                                   ; $0FD000
+SMBLL_MergeJoypadButtons:
+  PHB                                   ; $0FD000  game core: A/X ($0FF8/$0FFA bits 7-6) into $0FF4/$0FF6; button type $70:0006 remaps B/Y
   PHK                                   ; $0FD001
   PLB                                   ; $0FD002
   LDA.l $700006                         ; $0FD003
@@ -809,8 +809,8 @@ CODE_0FD04F:
   PLB                                   ; $0FD04F
   RTL                                   ; $0FD050
 
-CODE_0FD051:
-  LDA.w $0F03                           ; $0FD051
+SMBLL_LoadSavedProgress:
+  LDA.w $0F03                           ; $0FD051  world/level/lives from $7F:FB00-$FB04 (incl. warp flag $0F2B), then LoadTopScore; $0F03 set: fresh start values
   BNE CODE_0FD096                       ; $0FD054
   LDA.l $7FFB00                         ; $0FD056
   STA.w $075F                           ; $0FD05A
@@ -859,8 +859,8 @@ CODE_0FD0B1:
   PLX                                   ; $0FD0B9
   RTL                                   ; $0FD0BA
 
-CODE_0FD0BB:
-  PHX                                   ; $0FD0BB
+SMBLL_DrawCollapsingBridge:
+  PHX                                   ; $0FD0BB  while $0369 counts: bowser's OAM moved $0900 -> $0800, falling bridge pieces from $0300 (13 entries)
   PHY                                   ; $0FD0BC
   LDA.w $0369                           ; $0FD0BD
   BEQ CODE_0FD0FB                       ; $0FD0C0
@@ -897,7 +897,7 @@ CODE_0FD0FB:
 CODE_0FD0FF:
   LDA.w $0300,x                         ; $0FD0FF
   BEQ CODE_0FD10E                       ; $0FD102
-  JSR CODE_0FD116                       ; $0FD104
+  JSR SMBLL_DrawBridgePiece             ; $0FD104
   LDA.b $E7                             ; $0FD107
   CLC                                   ; $0FD109
   ADC.b #$20                            ; $0FD10A
@@ -910,8 +910,8 @@ CODE_0FD10E:
   PLX                                   ; $0FD114
   RTS                                   ; $0FD115
 
-CODE_0FD116:
-  LDA.b $9E                             ; $0FD116
+SMBLL_DrawBridgePiece:
+  LDA.b $9E                             ; $0FD116  one falling piece: X $031A,x, Y from $D215/$D216 by $030D,x
   INC                                   ; $0FD118
   STA.w $02FC                           ; $0FD119
   PHX                                   ; $0FD11C
@@ -1381,8 +1381,8 @@ DATA_0FD4CD:
 ; data, 6 bytes (extent guessed); from read at $0FD4AB
   incbin "!baserom":$07D4CD..$07D4D3    ; $0FD4CD-$0FD4D2 (6 bytes)
 
-CODE_0FD4D3:
-  PHB                                   ; $0FD4D3
+SMBLL_DrawCloudPlatform:
+  PHB                                   ; $0FD4D3  cloud levels ($0743): 5 animated sprites at the platform position, $02FF = 4 (also from ChgAreaMode)
   PHK                                   ; $0FD4D4
   PLB                                   ; $0FD4D5
   LDY.b #$04                            ; $0FD4D6
@@ -1554,8 +1554,8 @@ DATA_0FD6C3:
 ; data, 13 bytes (extent guessed); from read at $0FD730
   incbin "!baserom":$07D6C3..$07D6D0    ; $0FD6C3-$0FD6CF (13 bytes)
 
-CODE_0FD6D0:
-  PHX                                   ; $0FD6D0
+SMBLL_DrawBowserLastHitEffect:
+  PHX                                   ; $0FD6D0  $03CB set when a fireball leaves bowser hit count $0283 = 1: 2 sprites at $08F8/$08FC for $34 frames ($03CA)
   INC.w $03CA                           ; $0FD6D1
   LDA.w $03CA                           ; $0FD6D4
   CMP.b #$34                            ; $0FD6D7
@@ -1612,13 +1612,13 @@ CODE_0FD73B:
   PLX                                   ; $0FD73B
   RTS                                   ; $0FD73C
 
-CODE_0FD73D:
-  PHB                                   ; $0FD73D
+SMBLL_DrawBowser:
+  PHB                                   ; $0FD73D  = SMB1_DrawBowser
   PHK                                   ; $0FD73E
   PLB                                   ; $0FD73F
   LDA.w $03CB                           ; $0FD740
   BEQ CODE_0FD748                       ; $0FD743
-  JSR CODE_0FD6D0                       ; $0FD745
+  JSR SMBLL_DrawBowserLastHitEffect     ; $0FD745
 CODE_0FD748:
   LDA.w $0F4C                           ; $0FD748
   BEQ CODE_0FD762                       ; $0FD74B
@@ -1827,7 +1827,7 @@ CODE_0FD8B3:
   STA.w $0909,y                         ; $0FD8E5
   STA.w $0915,y                         ; $0FD8E8
 CODE_0FD8EB:
-  JSR CODE_0FD0BB                       ; $0FD8EB
+  JSR SMBLL_DrawCollapsingBridge        ; $0FD8EB
   PLB                                   ; $0FD8EE
   RTL                                   ; $0FD8EF
 DATA_0FD8F0:
@@ -1886,8 +1886,8 @@ CODE_0FD94C:
   PLB                                   ; $0FD94D
   RTL                                   ; $0FD94E
 
-CODE_0FD94F:
-  PHB                                   ; $0FD94F
+SMBLL_PauseRoutine:
+  PHB                                   ; $0FD94F  main loop every frame (JSL): mode 1 task 3, $1201 = $0F, start -> pause menu
   PHK                                   ; $0FD950
   PLB                                   ; $0FD951
   LDA.w $0770                           ; $0FD952
@@ -2014,8 +2014,8 @@ SMBLL_RunPauseMenu:
   RTL                                   ; $0FDA43
 DATA_0FDA44:
   dw SMBLL_PauseMenu_Open               ; $0FDA44
-  dw CODE_0FDA6F                        ; $0FDA46
-  dw CODE_0FDDFC                        ; $0FDA48
+  dw SMBLL_PauseMenu_Input              ; $0FDA46
+  dw SMBLL_PauseMenu_Exit               ; $0FDA48
   dw SMBLL_PauseMenu_Close              ; $0FDA4A
 
 SMBLL_InitPauseWindowSize:
@@ -2032,8 +2032,8 @@ SMBLL_InitPauseWindowSize:
   STA.w $0B73                           ; $0FDA69
   SEP.b #$20                            ; $0FDA6C
   RTS                                   ; $0FDA6E
-CODE_0FDA6F:
-  JSR SMBLL_DrawPauseMenuText           ; $0FDA6F
+SMBLL_PauseMenu_Input:
+  JSR SMBLL_DrawPauseMenuText           ; $0FDA6F  pause state 1: cursor $0B77; while $1680 is set (ending) Select/Up/Down only toggle 0/2
   LDA.w $0FF6                           ; $0FDA72
   STA.b $F2                             ; $0FDA75
   AND.b #$2C                            ; $0FDA77
@@ -2388,8 +2388,8 @@ CODE_0FDDCD:
 CODE_0FDDF8:
   JSR SMBLL_DrawPauseMenuText           ; $0FDDF8
   RTS                                   ; $0FDDFB
-CODE_0FDDFC:
-  DEC.w $0F8A                           ; $0FDDFC
+SMBLL_PauseMenu_Exit:
+  DEC.w $0F8A                           ; $0FDDFC  pause state 2
   BNE CODE_0FDE1E                       ; $0FDDFF
   INC.w $0B75                           ; $0FDE01
   LDA.b #$10                            ; $0FDE04
@@ -2500,8 +2500,8 @@ CODE_0FDE8F:
   PLB                                   ; $0FDEFC
   RTS                                   ; $0FDEFD
 
-CODE_0FDEFE:
-  PHB                                   ; $0FDEFE
+SMBLL_DebugPlayerControls:
+  PHB                                   ; $0FDEFE  $70:0007 debug: A big / X fire, Select free movement $0E73, R+dpad timer/lives (see tools/checks/lostlevels_debug_mode.py)
   PHK                                   ; $0FDEFF
   PLB                                   ; $0FDF00
   PHX                                   ; $0FDF01
@@ -2694,17 +2694,17 @@ CODE_0FE102:
   AND.b #$0C                            ; $0FE10B
   STA.b $E4                             ; $0FE10D
   BNE CODE_0FE116                       ; $0FE10F
-  JSR CODE_0FE134                       ; $0FE111
+  JSR SMBLL_DrawHitEffectFrame0         ; $0FE111
   BRA CODE_0FE12B                       ; $0FE114
 CODE_0FE116:
   CMP.b #$04                            ; $0FE116
   BNE CODE_0FE11F                       ; $0FE118
-  JSR CODE_0FE16F                       ; $0FE11A
+  JSR SMBLL_DrawHitEffectFrame1         ; $0FE11A
   BRA CODE_0FE12B                       ; $0FE11D
 CODE_0FE11F:
   CMP.b #$08                            ; $0FE11F
   BNE CODE_0FE128                       ; $0FE121
-  JSR CODE_0FE1AF                       ; $0FE123
+  JSR SMBLL_DrawHitEffectFrame2         ; $0FE123
   BRA CODE_0FE12B                       ; $0FE126
 CODE_0FE128:
   STZ.w $0B25,x                         ; $0FE128
@@ -2717,8 +2717,8 @@ CODE_0FE12B:
   PLB                                   ; $0FE132
   RTL                                   ; $0FE133
 
-CODE_0FE134:
-  JSR SMBLL_GetHitEffectPos             ; $0FE134
+SMBLL_DrawHitEffectFrame0:
+  JSR SMBLL_GetHitEffectPos             ; $0FE134  ProcessHitEffects frame 0: tile $26 attr $25 at the effect position
   LDA.w $0B3B                           ; $0FE137
   CLC                                   ; $0FE13A
   ADC.b #$04                            ; $0FE13B
@@ -2745,8 +2745,8 @@ CODE_0FE168:
   INC.w $0B25,x                         ; $0FE16B
   RTS                                   ; $0FE16E
 
-CODE_0FE16F:
-  JSR SMBLL_GetHitEffectPos             ; $0FE16F
+SMBLL_DrawHitEffectFrame1:
+  JSR SMBLL_GetHitEffectPos             ; $0FE16F  frame 1: tile $60 attr $25
   LDA.w $0B3B                           ; $0FE172
   STA.w $0801,y                         ; $0FE175
   LDA.b #$60                            ; $0FE178
@@ -2778,8 +2778,8 @@ DATA_0FE1AB:
 ; data, 4 bytes (extent guessed); from read at $0FE1CB
   incbin "!baserom":$07E1AB..$07E1AF    ; $0FE1AB-$0FE1AE (4 bytes)
 
-CODE_0FE1AF:
-  STX.b $F1                             ; $0FE1AF
+SMBLL_DrawHitEffectFrame2:
+  STX.b $F1                             ; $0FE1AF  frame 2: two sprites, offsets $E1A7/$E1AB by $0B25 & 3
   JSR SMBLL_GetHitEffectPos             ; $0FE1B1
   LDA.w $0B25,x                         ; $0FE1B4
   AND.b #$03                            ; $0FE1B7
@@ -2933,7 +2933,7 @@ CODE_0FE2DC:
 CODE_0FE2E6:
   JSR SMBLL_DrawLavaSplash              ; $0FE2E6
 CODE_0FE2E9:
-  JMP CODE_0FED86                       ; $0FE2E9
+  JMP SMBLL_CyclePalettes               ; $0FE2E9
   incbin "!baserom":$07E2EC..$07E2ED    ; $0FE2EC-$0FE2EC (1 bytes)
 
 SMBLL_DrawLavaSplash:
@@ -3060,7 +3060,7 @@ SMBLL_RunPodobooEffect:
   CLC                                   ; $0FE448
   ADC.b #$04                            ; $0FE449
   STA.b $F2                             ; $0FE44B
-  JSR CODE_0FE537                       ; $0FE44D
+  JSR SMBLL_DrawPodobooEffectRow        ; $0FE44D
   BRA CODE_0FE467                       ; $0FE450
 CODE_0FE452:
   BRA CODE_0FE498                       ; $0FE452
@@ -3180,8 +3180,8 @@ CODE_0FE52B:
 CODE_0FE534:
   JMP CODE_0FE467                       ; $0FE534
 
-CODE_0FE537:
-  STY.b $EC                             ; $0FE537
+SMBLL_DrawPodobooEffectRow:
+  STY.b $EC                             ; $0FE537  RunPodobooEffect helper: sprites at Y $D8 + $E3ED offsets ($F0 in area type 0)
   LDX.b #$00                            ; $0FE539
 CODE_0FE53B:
   LDA.b $EC                             ; $0FE53B
@@ -3246,17 +3246,17 @@ DATA_0FE5A0:
 ; data, 4 bytes (extent guessed); from read at $0FE5C7
   incbin "!baserom":$07E5A0..$07E5A4    ; $0FE5A0-$0FE5A3 (4 bytes)
 
-CODE_0FE5A4:
-  PHB                                   ; $0FE5A4
+SMBLL_RunPlayerPuffs:
+  PHB                                   ; $0FE5A4  player gfx code, frame $06D5 = $18/$78 (seen when reversing direction at run speed): 4 small sprites (attr $38), timers $0E42-$0E45
   PHK                                   ; $0FE5A5
   PLB                                   ; $0FE5A6
   PHX                                   ; $0FE5A7
   PHY                                   ; $0FE5A8
   LDA.w $0E40                           ; $0FE5A9
   BNE CODE_0FE5B1                       ; $0FE5AC
-  JSR CODE_0FE5C5                       ; $0FE5AE
+  JSR SMBLL_InitPlayerPuffs             ; $0FE5AE
 CODE_0FE5B1:
-  JSR CODE_0FE5D4                       ; $0FE5B1
+  JSR SMBLL_DrawPlayerPuffs             ; $0FE5B1
   LDA.w $0E42                           ; $0FE5B4
   AND.b #$20                            ; $0FE5B7
   BEQ CODE_0FE5C1                       ; $0FE5B9
@@ -3268,8 +3268,8 @@ CODE_0FE5C1:
   PLB                                   ; $0FE5C3
   RTL                                   ; $0FE5C4
 
-CODE_0FE5C5:
-  LDX.b #$03                            ; $0FE5C5
+SMBLL_InitPlayerPuffs:
+  LDX.b #$03                            ; $0FE5C5  $0E42-$0E45 = $0F:E5A0 timers, $0E40 = 1
 CODE_0FE5C7:
   LDA.w DATA_0FE5A0,x                   ; $0FE5C7
   STA.w $0E42,x                         ; $0FE5CA
@@ -3278,14 +3278,14 @@ CODE_0FE5C7:
   INC.w $0E40                           ; $0FE5D0
   RTS                                   ; $0FE5D3
 
-CODE_0FE5D4:
-  LDX.b #$03                            ; $0FE5D4
+SMBLL_DrawPlayerPuffs:
+  LDX.b #$03                            ; $0FE5D4  frames from $E59C, X $0E46,x - $071C, OAM from $0830
   LDY.b #$30                            ; $0FE5D6
 CODE_0FE5D8:
   LDA.w $0E42,x                         ; $0FE5D8
   BMI CODE_0FE608                       ; $0FE5DB
   BNE CODE_0FE5E2                       ; $0FE5DD
-  JSR CODE_0FE618                       ; $0FE5DF
+  JSR SMBLL_SetPlayerPuffPos            ; $0FE5DF
 CODE_0FE5E2:
   LSR                                   ; $0FE5E2
   LSR                                   ; $0FE5E3
@@ -3318,8 +3318,8 @@ CODE_0FE60D:
   BPL CODE_0FE5D8                       ; $0FE615
   RTS                                   ; $0FE617
 
-CODE_0FE618:
-  LDA.w $0202                           ; $0FE618
+SMBLL_SetPlayerPuffPos:
+  LDA.w $0202                           ; $0FE618  puff X = player X + 2/6 by facing, Y from $03B8 ($F8 = hidden unless frame $18/$78)
   LSR                                   ; $0FE61B
   BCC CODE_0FE626                       ; $0FE61C
   LDA.w $0219                           ; $0FE61E
@@ -3355,8 +3355,8 @@ DATA_0FE653:
 ; data, 576 bytes (extent guessed); from read at $0FE8A3
   incbin "!baserom":$07E653..$07E893    ; $0FE653-$0FE892 (576 bytes)
 
-CODE_0FE893:
-  PHB                                   ; $0FE893
+SMBLL_CopyTitleScreenList:
+  PHB                                   ; $0FE893  copies $0F:E653 list to VRAM buffer $1702, $0EC8 = 1, clears warp flag $0F2B
   PHK                                   ; $0FE894
   PLB                                   ; $0FE895
   LDA.b #$01                            ; $0FE896
@@ -3392,7 +3392,7 @@ SMBLL_DrawVine:
   LDY.w $0B46,x                         ; $0FE8C9
   STY.b $02                             ; $0FE8CC
   DEC                                   ; $0FE8CE
-  JSR CODE_0FE94B                       ; $0FE8CF
+  JSR SMBLL_DrawVineColumn              ; $0FE8CF
   LDA.w $03AE                           ; $0FE8D2
   STA.w $0900,y                         ; $0FE8D5
   STA.w $0908,y                         ; $0FE8D8
@@ -3457,8 +3457,8 @@ CODE_0FE946:
   PLB                                   ; $0FE949
   RTL                                   ; $0FE94A
 
-CODE_0FE94B:
-  LDX.b #$09                            ; $0FE94B
+SMBLL_DrawVineColumn:
+  LDX.b #$09                            ; $0FE94B  DrawVine helper: 9 sprites down the column from A, X from $0223/$82 - $42, hides wraps
 CODE_0FE94D:
   STA.w $0901,y                         ; $0FE94D
   PHA                                   ; $0FE950
@@ -3501,8 +3501,8 @@ CODE_0FE987:
   LDY.b $02                             ; $0FE992
   RTS                                   ; $0FE994
 
-CODE_0FE995:
-  LDY.w $0B53                           ; $0FE995
+SMBLL_DrawCoinSparkle:
+  LDY.w $0B53                           ; $0FE995  DrawMiscObject: sparkle at $0E70/$0E6D, frame $0E6F every 6 frames ($0E6E)
   REP.b #$20                            ; $0FE998
   LDA.w $0E70                           ; $0FE99A
   SEC                                   ; $0FE99D
@@ -3514,7 +3514,7 @@ CODE_0FE995:
   LDA.w $0E6D                           ; $0FE9AA
   STA.w $0801,y                         ; $0FE9AD
   LDA.w $0E6B                           ; $0FE9B0
-  JSR CODE_0FEB06                       ; $0FE9B3
+  JSR SMBLL_ChkSpriteXOffLeft           ; $0FE9B3
   STA.w $0800,y                         ; $0FE9B6
   LDA.b #$26                            ; $0FE9B9
   STA.w $0802,y                         ; $0FE9BB
@@ -3533,7 +3533,7 @@ CODE_0FE9D5:
   CMP.b #$06                            ; $0FE9D8
   BCS CODE_0FEA0F                       ; $0FE9DA
   PHX                                   ; $0FE9DC
-  JSR CODE_0FEA41                       ; $0FE9DD
+  JSR SMBLL_DrawCoinSparkleFrame        ; $0FE9DD
   LDX.w $0E6F                           ; $0FE9E0
   DEX                                   ; $0FE9E3
   TXA                                   ; $0FE9E4
@@ -3586,10 +3586,10 @@ CODE_0FEA34:
   STA.w $0803,y                         ; $0FEA36
   LDA.b #$2E                            ; $0FEA39
   STA.w $0802,y                         ; $0FEA3B
-  JMP CODE_0FE995                       ; $0FEA3E
+  JMP SMBLL_DrawCoinSparkle             ; $0FEA3E
 
-CODE_0FEA41:
-  LDX.w $0E6F                           ; $0FEA41
+SMBLL_DrawCoinSparkleFrame:
+  LDX.w $0E6F                           ; $0FEA41  sparkle frames 1+: 2 sprites at offsets $EACC/$EAD8 by $0E6F
   REP.b #$20                            ; $0FEA44
   LDA.w DATA_0FEACC,x                   ; $0FEA46
   AND.w #$00FF                          ; $0FEA49
@@ -3599,7 +3599,7 @@ CODE_0FEA41:
   SEP.b #$20                            ; $0FEA53
   STA.w $0800,y                         ; $0FEA55
   STA.w $0804,y                         ; $0FEA58
-  JSR CODE_0FEB06                       ; $0FEA5B
+  JSR SMBLL_ChkSpriteXOffLeft           ; $0FEA5B
   XBA                                   ; $0FEA5E
   BEQ CODE_0FEA69                       ; $0FEA5F
   LDA.b #$01                            ; $0FEA61
@@ -3629,7 +3629,7 @@ CODE_0FEA89:
   SEP.b #$20                            ; $0FEA95
   STA.w $0808,y                         ; $0FEA97
   STA.w $080C,y                         ; $0FEA9A
-  JSR CODE_0FEB06                       ; $0FEA9D
+  JSR SMBLL_ChkSpriteXOffLeft           ; $0FEA9D
   XBA                                   ; $0FEAA0
   BEQ CODE_0FEAAB                       ; $0FEAA1
   LDA.b #$01                            ; $0FEAA3
@@ -3668,8 +3668,8 @@ DATA_0FEAF2:
 ; data, 20 bytes (extent guessed); from read at $0FE9F2
   incbin "!baserom":$07EAF2..$07EB06    ; $0FEAF2-$0FEB05 (20 bytes)
 
-CODE_0FEB06:
-  PHA                                   ; $0FEB06
+SMBLL_ChkSpriteXOffLeft:
+  PHA                                   ; $0FEB06  A >= $F8: OAM high bit 1 for entries y and y+4; A preserved
   CMP.b #$F8                            ; $0FEB07
   BCC CODE_0FEB13                       ; $0FEB09
   LDA.b #$01                            ; $0FEB0B
@@ -3679,8 +3679,8 @@ CODE_0FEB13:
   PLA                                   ; $0FEB13
   RTS                                   ; $0FEB14
 
-CODE_0FEB15:
-  LDA.w $0248,x                         ; $0FEB15
+SMBLL_InitCoinSparkle:
+  LDA.w $0248,x                         ; $0FEB15  block coin ($B1,x = 0): sparkle position from misc object x, timer 6, frame 0
   CLC                                   ; $0FEB18
   ADC.b #$04                            ; $0FEB19
   STA.w $0E6D                           ; $0FEB1B
@@ -3708,7 +3708,7 @@ SMBLL_DrawMiscObject:
 CODE_0FEB46:
   LDA.b $B1,x                           ; $0FEB46
   BMI CODE_0FEB4D                       ; $0FEB48
-  JMP CODE_0FE995                       ; $0FEB4A
+  JMP SMBLL_DrawCoinSparkle             ; $0FEB4A
 CODE_0FEB4D:
   LDA.w $0248,x                         ; $0FEB4D
   CMP.b #$B0                            ; $0FEB50
@@ -3942,8 +3942,8 @@ DATA_0FECF2:
 ; data, 148 bytes (extent guessed); from read at $0FEDD9
   incbin "!baserom":$07ECF2..$07ED86    ; $0FECF2-$0FED85 (148 bytes)
 
-CODE_0FED86:
-  LDA.w $0200                           ; $0FED86
+SMBLL_CyclePalettes:
+  LDA.w $0200                           ; $0FED86  tail of ChkLavaSplash: $0E74 frame counter, every 8 frames step $0E75 (3 colour sets), area-style animation by $0F26 (table $EE00)
   BEQ CODE_0FED8D                       ; $0FED89
   PLB                                   ; $0FED8B
   RTL                                   ; $0FED8C
@@ -3986,7 +3986,7 @@ CODE_0FEDA9:
   STA.w $1030                           ; $0FEDE2
   SEP.b #$20                            ; $0FEDE5
   LDA.w $0F26                           ; $0FEDE7
-  BEQ CODE_0FEE08                       ; $0FEDEA
+  BEQ SMBLL_PaletteAnimStyle2           ; $0FEDEA
   DEC                                   ; $0FEDEC
   ASL                                   ; $0FEDED
   TAX                                   ; $0FEDEE
@@ -3998,13 +3998,13 @@ CODE_0FEDA9:
   STA.b $E6                             ; $0FEDFB
   JMP ($00E4)                           ; $0FEDFD
 DATA_0FEE00:
-  dw CODE_0FEE44                        ; $0FEE00
-  dw CODE_0FEE08                        ; $0FEE02
-  dw CODE_0FEE71                        ; $0FEE04
-  dw CODE_0FEF53                        ; $0FEE06
+  dw SMBLL_PaletteAnimStyle1            ; $0FEE00
+  dw SMBLL_PaletteAnimStyle2            ; $0FEE02
+  dw SMBLL_PaletteAnimStyle3            ; $0FEE04
+  dw SMBLL_PaletteAnimStyle4            ; $0FEE06
 
-CODE_0FEE08:
-  LDA.b #$01                            ; $0FEE08
+SMBLL_PaletteAnimStyle2:
+  LDA.b #$01                            ; $0FEE08  $0F26 = 2 (and fallback): $1200 = 1, second colour cycle $0E76
   STA.w $1200                           ; $0FEE0A
 
 CODE_0FEE0D:
@@ -4035,8 +4035,8 @@ CODE_0FEE23:
 CODE_0FEE42:
   PLB                                   ; $0FEE42
   RTL                                   ; $0FEE43
-CODE_0FEE44:
-  LDA.w $0E74                           ; $0FEE44
+SMBLL_PaletteAnimStyle1:
+  LDA.w $0E74                           ; $0FEE44  $0F26 = 1: palette words $10E6/$10E8/$10FA-$10FE from $EEA3.. by $0E74
   AND.b #$38                            ; $0FEE47
   LSR                                   ; $0FEE49
   LSR                                   ; $0FEE4A
@@ -4053,9 +4053,9 @@ CODE_0FEE44:
   LDA.w $EEE3,x                         ; $0FEE66
   STA.w $10FE                           ; $0FEE69
   SEP.b #$20                            ; $0FEE6C
-  JMP CODE_0FEE08                       ; $0FEE6E
-CODE_0FEE71:
-  LDA.w $0E74                           ; $0FEE71
+  JMP SMBLL_PaletteAnimStyle2           ; $0FEE6E
+SMBLL_PaletteAnimStyle3:
+  LDA.w $0E74                           ; $0FEE71  $0F26 = 3: palette words $10E6-$10EC.. from $ED06.. by $0E74
   AND.b #$38                            ; $0FEE74
   ASL                                   ; $0FEE76
   TAX                                   ; $0FEE77
@@ -4073,10 +4073,10 @@ CODE_0FEE71:
   LDA.w $ED10,x                         ; $0FEE98
   STA.w $10F0                           ; $0FEE9B
   SEP.b #$20                            ; $0FEE9E
-  JMP CODE_0FEE08                       ; $0FEEA0
+  JMP SMBLL_PaletteAnimStyle2           ; $0FEEA0
   incbin "!baserom":$07EEA3..$07EF53    ; $0FEEA3-$0FEF52 (176 bytes)
-CODE_0FEF53:
-  LDA.w $0E74                           ; $0FEF53
+SMBLL_PaletteAnimStyle4:
+  LDA.w $0E74                           ; $0FEF53  $0F26 = 4
   AND.b #$38                            ; $0FEF56
   TAX                                   ; $0FEF58
   LSR                                   ; $0FEF59
@@ -4151,10 +4151,10 @@ CODE_0FEFDA:
   STA.w $10E2                           ; $0FEFF8
   SEP.b #$20                            ; $0FEFFB
 CODE_0FEFFD:
-  JMP CODE_0FEE08                       ; $0FEFFD
+  JMP SMBLL_PaletteAnimStyle2           ; $0FEFFD
 
-CODE_0FF000:
-  STZ.w $028D                           ; $0FF000
+SMBLL_QueueAnimatedTiles:
+  STZ.w $028D                           ; $0FF000  main loop unless $0B76: every 8 frames DMA $600 bytes of animated tiles to VRAM $1C00 ($0285-$028D)
   LDA.b $09                             ; $0FF003
   AND.b #$07                            ; $0FF005
   BNE CODE_0FF041                       ; $0FF007
@@ -4365,8 +4365,8 @@ SMBLL_DMAToVRAM_0285:
   SEP.b #$20                            ; $0FF24C
   RTS                                   ; $0FF24E
 
-CODE_0FF24F:
-  LDA.w $0F04                           ; $0FF24F
+SMBLL_ApplyWindToPlayer:
+  LDA.w $0F04                           ; $0FF24F  $0F04 set, area type 1: player X + 1 every 2nd or 4th frame, $06FF++
   BEQ CODE_0FF283                       ; $0FF252
   LDA.b $5C                             ; $0FF254
   CMP.b #$01                            ; $0FF256
@@ -4401,15 +4401,15 @@ DATA_0FF29C:
 ; data, 12 bytes (extent guessed); from read at $0FF2D4
   incbin "!baserom":$07F29C..$07F2A8    ; $0FF29C-$0FF2A7 (12 bytes)
 
-CODE_0FF2A8:
-  PHB                                   ; $0FF2A8
+SMBLL_DrawWindLeaves:
+  PHB                                   ; $0FF2A8  $0F04 set: moves and draws 12 leaf sprites (tile from $F29C, attr $2A) in free OAM slots
   PHK                                   ; $0FF2A9
   PLB                                   ; $0FF2AA
   LDA.w $0E67                           ; $0FF2AB
   BNE CODE_0FF2F3                       ; $0FF2AE
   LDA.w $0F04                           ; $0FF2B0
   BEQ CODE_0FF2F3                       ; $0FF2B3
-  JSR CODE_0FF30D                       ; $0FF2B5
+  JSR SMBLL_MoveWindLeaves              ; $0FF2B5
   LDX.b #$00                            ; $0FF2B8
   LDY.b #$00                            ; $0FF2BA
 CODE_0FF2BC:
@@ -4449,8 +4449,8 @@ DATA_0FF2F5:
 ; data, 24 bytes (extent guessed); from read at $0FF313
   incbin "!baserom":$07F2F5..$07F30D    ; $0FF2F5-$0FF30C (24 bytes)
 
-CODE_0FF30D:
-  LDX.b #$0B                            ; $0FF30D
+SMBLL_MoveWindLeaves:
+  LDX.b #$0B                            ; $0FF30D  12 leaves: $0F0C += 2*speed, $0F18 += speed ($F2F5)
 CODE_0FF30F:
   LDA.w $0F0C,x                         ; $0FF30F
   CLC                                   ; $0FF312
@@ -4465,8 +4465,8 @@ CODE_0FF30F:
   BPL CODE_0FF30F                       ; $0FF327
   RTS                                   ; $0FF329
 
-CODE_0FF32A:
-  PHB                                   ; $0FF32A
+SMBLL_WindOn:
+  PHB                                   ; $0FF32A  area object $34: leaf positions $0F0C/$0F18 from tables, $0F4B = $10, sound bit $10 in $1601, $0F04 = 1
   PHK                                   ; $0FF32B
   PLB                                   ; $0FF32C
   PHX                                   ; $0FF32D
@@ -4486,8 +4486,8 @@ CODE_0FF330:
   LDA.b #$01                            ; $0FF349
   BNE CODE_0FF357                       ; $0FF34B
 
-CODE_0FF34D:
-  STZ.w $0F4B                           ; $0FF34D
+SMBLL_WindOff:
+  STZ.w $0F4B                           ; $0FF34D  area object $35: $0F4B = 0, sound bit $20 in $1601, $0F04 = 0
   LDA.b #$20                            ; $0FF350
   TSB.w $1601                           ; $0FF352
   LDA.b #$00                            ; $0FF355
@@ -4498,8 +4498,8 @@ DATA_0FF35B:
 ; data, 13 bytes (extent guessed); from read at $0FF36D
   incbin "!baserom":$07F35B..$07F368    ; $0FF35B-$0FF367 (13 bytes)
 
-CODE_0FF368:
-  PHB                                   ; $0FF368
+SMBLL_DrawMushroomIcon:
+  PHB                                   ; $0FF368  title menu template $F35B into $1700; $077A set: second option tiles
   PHK                                   ; $0FF369
   PLB                                   ; $0FF36A
   LDY.b #$0C                            ; $0FF36B
@@ -4534,8 +4534,8 @@ DATA_0FF74D:
 ; data, 19 bytes (extent guessed); from read at $0FF770
   incbin "!baserom":$07F74D..$07F760    ; $0FF74D-$0FF75F (19 bytes)
 
-CODE_0FF760:
-  PHB                                   ; $0FF760
+SMBLL_DemoEngine:
+  PHB                                   ; $0FF760  demo input: action $0717 / timer $0718 from $F74D/$F73C into $0FF4; C=1 when done
   PHK                                   ; $0FF761
   PLB                                   ; $0FF762
   LDX.w $0717                           ; $0FF763
@@ -4556,8 +4556,8 @@ CODE_0FF782:
   PLB                                   ; $0FF782
   RTL                                   ; $0FF783
 
-CODE_0FF784:
-  LDX.b #$07                            ; $0FF784
+SMBLL_InitializeMemory:
+  LDX.b #$07                            ; $0FF784  clears $0000-$07FF (stack page partly), $0B25-$0B29, $0F40-$0FFF
   LDA.b #$00                            ; $0FF786
   STA.b $06                             ; $0FF788
 CODE_0FF78A:
@@ -4655,8 +4655,8 @@ CODE_0FF98A:
 CODE_0FF9BC:
   RTL                                   ; $0FF9BC
 
-CODE_0FF9BD:
-  PHB                                   ; $0FF9BD
+SMBLL_DrawShellEnemy:
+  PHB                                   ; $0FF9BD  enemies 0-3 stunned/shell ($29,x 2-4 or bit 7): spin frame $0F40,x, buzzy beetle (2) +$10, upside down (state 4) +$20; C=1 when drawn
   PHK                                   ; $0FF9BE
   PLB                                   ; $0FF9BF
   STZ.w $0F49                           ; $0FF9C0
@@ -4738,7 +4738,7 @@ CODE_0FFA31:
 CODE_0FFA3C:
   PLA                                   ; $0FFA3C
 CODE_0FFA3D:
-  JSR CODE_0FFB01                       ; $0FFA3D
+  JSR SMBLL_DrawShellSpriteRow          ; $0FFA3D
   LDA.b $04                             ; $0FFA40
   BPL CODE_0FFA4C                       ; $0FFA42
   LDA.w $03B9                           ; $0FFA44
@@ -4750,7 +4750,7 @@ CODE_0FFA4C:
   CLC                                   ; $0FFA4F
   ADC.b #$10                            ; $0FFA50
 CODE_0FFA52:
-  JSR CODE_0FFB01                       ; $0FFA52
+  JSR SMBLL_DrawShellSpriteRow          ; $0FFA52
   LDX.b $E4                             ; $0FFA55
   LDA.w DATA_0FFB6A,x                   ; $0FFA57
   ORA.b $04                             ; $0FFA5A
@@ -4773,8 +4773,8 @@ DATA_0FFA7E:
 ; data, 32 bytes (extent guessed); from read at $0FFAB9
   incbin "!baserom":$07FA7E..$07FA9E    ; $0FFA7E-$0FFA9D (32 bytes)
 
-CODE_0FFA9E:
-  PHB                                   ; $0FFA9E
+SMBLL_BobRetainerSprites:
+  PHB                                   ; $0FFA9E  enemy $35 outside worlds 8/D: Y of its 6 sprites += $FA7E[$0F4A & $1F]
   PHK                                   ; $0FFA9F
   PLB                                   ; $0FFAA0
   PHX                                   ; $0FFAA1
@@ -4791,12 +4791,12 @@ CODE_0FFA9E:
   TAX                                   ; $0FFAB8
   LDA.w DATA_0FFA7E,x                   ; $0FFAB9
   STA.b $DD                             ; $0FFABC
-  JSR CODE_0FFAF3                       ; $0FFABE
-  JSR CODE_0FFAF3                       ; $0FFAC1
-  JSR CODE_0FFAF3                       ; $0FFAC4
-  JSR CODE_0FFAF3                       ; $0FFAC7
-  JSR CODE_0FFAF3                       ; $0FFACA
-  JSR CODE_0FFAF3                       ; $0FFACD
+  JSR SMBLL_AddToSpriteY                ; $0FFABE
+  JSR SMBLL_AddToSpriteY                ; $0FFAC1
+  JSR SMBLL_AddToSpriteY                ; $0FFAC4
+  JSR SMBLL_AddToSpriteY                ; $0FFAC7
+  JSR SMBLL_AddToSpriteY                ; $0FFACA
+  JSR SMBLL_AddToSpriteY                ; $0FFACD
   PLY                                   ; $0FFAD0
   CPX.b #$10                            ; $0FFAD1
   BCS CODE_0FFAED                       ; $0FFAD3
@@ -4816,8 +4816,8 @@ CODE_0FFAF0:
   PLB                                   ; $0FFAF1
   RTL                                   ; $0FFAF2
 
-CODE_0FFAF3:
-  LDA.w $0901,y                         ; $0FFAF3
+SMBLL_AddToSpriteY:
+  LDA.w $0901,y                         ; $0FFAF3  OAM Y at $0901,y += $DD, Y += 4
   CLC                                   ; $0FFAF6
   ADC.b $DD                             ; $0FFAF7
   STA.w $0901,y                         ; $0FFAF9
@@ -4827,8 +4827,8 @@ CODE_0FFAF3:
   INY                                   ; $0FFAFF
   RTS                                   ; $0FFB00
 
-CODE_0FFB01:
-  STA.w $0901,y                         ; $0FFB01
+SMBLL_DrawShellSpriteRow:
+  STA.w $0901,y                         ; $0FFB01  two 8x8 sprites at $03AE and +8, tiles $FB2A/$FB2B,x
   STA.w $0905,y                         ; $0FFB04
   LDA.w $03AE                           ; $0FFB07
   STA.w $0900,y                         ; $0FFB0A
@@ -4881,8 +4881,8 @@ DATA_0FFB92:
 ; data, 8 bytes (extent guessed); from read at $0FFBB8
   incbin "!baserom":$07FB92..$07FB9A    ; $0FFB92-$0FFB99 (8 bytes)
 
-CODE_0FFB9A:
-  PHB                                   ; $0FFB9A
+SMBLL_CycleTitlePalette:
+  PHB                                   ; $0FFB9A  title: colours $10CC/$10CE/$10D0/$10DA from $FB7A.. by ($09 & $18)
   PHK                                   ; $0FFB9B
   PLB                                   ; $0FFB9C
   LDA.b $09                             ; $0FFB9D
@@ -4914,8 +4914,8 @@ DATA_0FFC8E:
 ; data, 3 bytes (extent guessed); from read at $0FFCE0
   incbin "!baserom":$07FC8E..$07FC91    ; $0FFC8E-$0FFC90 (3 bytes)
 
-CODE_0FFC91:
-  PHB                                   ; $0FFC91
+SMBLL_DrawFlagpoleFlag:
+  PHB                                   ; $0FFC91  = SMB1_DrawFlagpoleFlag
   PHK                                   ; $0FFC92
   PLB                                   ; $0FFC93
   LDY.b #$F0                            ; $0FFC94

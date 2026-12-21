@@ -1,0 +1,147 @@
+The '''game-select shell''' is the code in bank <code>$00</code> of [[Super Mario All-Stars + Super Mario World]]. It boots the console, runs the title screen, the game-select ring and the file windows, manages the save data, starts the five games and dispatches the NMI and IRQ interrupts to whichever game is running. Addresses are USA unless marked; most are the same in EUR.
+
+{| class="wikitable"
+|+ Shell summary
+|-
+! Bank
+| <code>$00</code>
+|-
+! Vectors
+| RESET <code>$00:8000</code> (<code>Reset</code>), NMI <code>$00:830E</code>, IRQ <code>$00:83A9</code>; COP/BRK/ABORT <code>$00:8334</code> (<code>RTI</code>)
+|-
+! State machine
+| <code>RunShellState</code> <code>$00:80C7</code>, tables <code>$00:80A6</code>/<code>$00:80B1</code>/<code>$00:80BC</code>, index <code>$E0</code>
+|-
+! Running game
+| <code>$7F:FF00</code> (0 = shell, 1–5 = games)
+|-
+! Progress (snapshot, December 2026)
+| USA 75.5% classified, 191 of 231 routines named; EUR 75.5%, 177 of 230
+|}
+
+== Boot ==
+<code>Reset</code> (<code>$00:8000</code>) initialises the hardware, checks the console region and the SRAM, then enters the main loop.
+* '''Region check''': bit 4 of <code>$213F</code> (STAT78) is set on PAL consoles. USA sends a PAL console to <code>RegionLockoutScreen</code> (<code>$00:9385</code>); EUR sends an NTSC console to <code>$00:9384</code>.
+* '''Copier / SRAM check''' (<code>$00:8065</code>): <code>$AA</code> and then <code>$55</code> are written to <code>$70:2000</code> and compared with <code>$70:0000</code>. On the real cartridge the SRAM is mirrored, so they match. Otherwise <code>Reset_CopierCheckFailed</code> (<code>$00:8037</code>) jumps to <code>CopierWarningScreen</code> (<code>$00:95FF</code> USA, <code>$00:9632</code> EUR).
+* Both error screens end in <code>Shell_ShowErrorScreen</code> (<code>$00:9417</code>) and the endless <code>Shell_ErrorScreenLoop</code> (<code>$00:9473</code>), which rotates three colours every <code>$18</code> frames.
+* <code>Shell_InitSystem</code> (<code>$00:83F8</code>) uploads the boot sound program (assembled at <code>$7F:0000</code> from <code>$07:FC00</code> and <code>$3B:8000</code>) and then clears RAM and sets up the PPU.
+* <code>Shell_CheckSRAM</code> (<code>$00:8C6C</code>) verifies or rebuilds the save data; see [[Save data]].
+
+The main loop, <code>Shell_MainLoop</code> (<code>$00:807D</code>), waits for <code>$0122</code> (set by the NMI handler), reads the joypads and runs the current state.
+
+== States ==
+{| class="wikitable"
+! <code>$E0</code> !! Routine !! Address !! What it does
+|-
+| 0 || <code>ShellState_TitleScreen</code> || <code>$00:99C0</code> || Title screen; runs steps through <code>ShellTitleStepPtrs</code> (<code>$00:9980</code>) indexed by <code>$E1</code>. Start skips to step <code>$1E</code>.
+|-
+| 1 || <code>ShellState_InitGameSelect</code> || <code>$00:A108</code> || Restores the selected game and file from SRAM, sets up the screen, uploads the menu sound program.
+|-
+| 2 || <code>ShellState_GameSelect</code> || <code>$00:A19B</code> || Left/Right picks the game (<code>$0218</code>); Start opens its file window.
+|-
+| 3 || <code>ShellState_OpenEraseWindow</code> || <code>$00:B2AB</code> || Draws the erase window over four frames, then state 4.
+|-
+| 4 || <code>ShellState_EraseConfirm</code> || <code>$00:B51F</code> || Select/Up/Down toggle the answer (<code>$0222</code>); A/Start confirm.
+|-
+| 5 || <code>ShellState_CloseEraseWindow</code> || <code>$00:B37E</code> || Closes the window, back to state 2.
+|-
+| 6 || <code>ShellState_FadeOutToGame</code> || <code>$00:A0F5</code> || Fades out, then state 7.
+|-
+| 7 || <code>ShellState_UploadGameSPC</code> || <code>$00:8A37</code> || Sends the selected game's sound program to the SPC700.
+|-
+| 8 || <code>ShellState_LaunchGame</code> || <code>$00:81A3</code> || Clears WRAM, sets <code>$7F:FF00</code> and jumps to the game.
+|-
+| 9 || <code>ShellState_LaunchDemo</code> || <code>$00:822E</code> || Starts the attract demo of the next game.
+|}
+
+=== Title screen ===
+The title screen's steps (<code>Shell_TitleStep_*</code>) fade the intro logo in and out, load the title graphics and palettes, animate parts of the title tilemap (<code>Shell_AnimateTitleTilemap</code>, <code>$00:B73F</code>, with a set of <code>Shell_TitleTileAnim_*</code> routines), draw the sprite layer (<code>Shell_DrawTitleSprites</code>, <code>$00:9EE1</code>) and, after a delay, fade out to the demo (<code>Shell_TitleStep_FadeOutToDemo</code>, <code>$00:9D89</code>, sets <code>$E0</code> = 9).
+
+=== Game select and file windows ===
+* <code>Shell_LoadSaveSummaries</code> (<code>$00:A13C</code>) reads all 16 save slots to show world, level and flags per file.
+* Each game has its own file-window routine (<code>ShellFileWindowHandlers</code>, <code>$00:A664</code>): <code>Shell_FileWindow_SMB1</code> <code>$00:A99A</code>, <code>_SMBLL</code> <code>$00:AA34</code>, <code>_SMB2</code> <code>$00:AB05</code>, <code>_SMB3</code> <code>$00:ABD4</code>, <code>_SMW</code> <code>$00:AC80</code> (EUR <code>$00:AC94</code>).
+* The Super Mario World window shows a two-digit exit count per file (<code>Shell_BuildSMWFileCounts</code>, <code>$00:AD3F</code>, from <code>$70:108C,x</code>), a special icon at 96 (<code>$60</code>) exits or more, and a blank for an empty file.
+* Select toggles the button-layout option <code>$70:0006</code>, read by Super Mario Bros., Super Mario Bros. 2 and Super Mario Bros. 3 (<code>$00:A30D</code>). For Super Mario World, Select and Left/Right (world select) give the error sound, and A opens the erase window only if the file exists.
+* Erasing a slot (<code>Save_EraseSlot</code>, <code>$00:A5EA</code>) marks it <code>$FFFF</code> so that <code>Shell_CheckSRAM</code> rebuilds it; Super Mario World files are cleared by <code>Save_EraseSMWFile</code> (<code>$00:B6A8</code>).
+
+=== Demo ===
+<code>ShellState_LaunchDemo</code> cycles <code>$70:1FF0</code> through 0–4 and starts that game with <code>$70:1FF2</code> = 1. The game's default save data (<code>DefaultSaveData</code>) is copied to <code>$7F:FB00</code>. Because that copy uses "game AND 3", Super Mario World's demo gets Super Mario Bros.'s default save.
+
+== Interrupts ==
+* <code>NMI</code> (<code>$00:830E</code>) does <code>JSR (NMIGameDispatch,x)</code> with X = <code>$7FFF00</code>. Entry 0 is the shell's own <code>Shell_NMI</code> (<code>$00:8335</code>); entries 1–5 call <code>JSL $xx8003</code> in the game modules.
+* <code>IRQGameDispatch</code> (<code>$00:839D</code>) works the same way. Entry 0, <code>Shell_IRQ</code> (<code>$00:83C8</code>), sets a mid-frame BG1 horizontal scroll from <code>$0214</code>.
+* Super Mario World's entries are small stubs that call its NMI/IRQ at <code>$30:8003</code>/<code>$30:8006</code>.
+
+== Sound uploads ==
+<code>UploadToSPC700</code> (<code>$00:8BFD</code> USA, <code>$00:8BFF</code> EUR) sends a stream of <code>[length][destination][data]</code> blocks; a length of 0 ends it. <code>GameSPCUploadPtrs</code> (<code>$00:8A2D</code>, indexed by <code>$D0</code>) selects the game's program:
+{| class="wikitable"
+! Routine !! Address !! Source
+|-
+| <code>Shell_UploadSPC_SMB1LL</code> || <code>$00:8B55</code> || <code>$1F:8000</code> (shared by Super Mario Bros. and The Lost Levels)
+|-
+| <code>Shell_UploadSPC_SMB2</code> || <code>$00:8B65</code> || <code>$1F:C000</code>
+|-
+| <code>Shell_UploadSPC_SMB3</code> || <code>$00:8B75</code> || <code>$0C:8000</code>
+|-
+| <code>Shell_UploadSPC_SMW</code> || <code>$00:8B85</code> || <code>$4E:8000</code>
+|-
+| <code>Shell_UploadMenuSPC</code> || <code>$00:8AFA</code> || <code>$0B:8000</code>
+|}
+
+== Shell RAM ==
+{| class="wikitable"
+! Address !! Use
+|-
+| <code>$E0</code> / <code>$E1</code> || shell state / sub-state
+|-
+| <code>$E3</code> || frame timer
+|-
+| <code>$D0</code> || selected game (0 SMB1, 1 Lost Levels, 2 SMB2, 3 SMB3, 4 SMW), kept in SRAM at <code>$70:000F</code>
+|-
+| <code>$D1</code> || selected file (0–3), kept in SRAM at <code>$70:000E</code>
+|-
+| <code>$F0</code>–<code>$FB</code> || joypads: held <code>$F0</code>–<code>$F3</code>, newly pressed <code>$F4</code>–<code>$F7</code>, previous <code>$F8</code>–<code>$FB</code>
+|-
+| <code>$7F:8000</code>/<code>$7F:8002</code> || VRAM stripe list sent in NMI
+|-
+| <code>$7F:9200</code> || CGRAM buffer, uploaded when <code>$0AC0</code> is set
+|-
+| <code>$7F:FF00</code> || running game
+|}
+
+== Super Mario Bros. code in bank $00 ==
+<code>$00:C000</code>–<code>$00:E5C3</code> is a byte-identical copy of Super Mario Bros. code from <code>$04:D800</code>–<code>$04:FDC3</code> (castle and rescue scenes). Only [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|The Lost Levels]] calls it. Several of its routines check <code>$70:000F</code> (game last launched) to tell Super Mario Bros. (0) from The Lost Levels. <code>$00:E5C4</code>–<code>$00:FFAF</code> is <code>$FF</code> filler.
+
+== New compared with Super Mario All-Stars ==
+The project's comparison finds the shell '''rewritten for five games''' rather than patched: about half of its bytes differ (54% equal in USA, 53% in EUR). Every "game number AND 3" became AND 7 or an explicit wrap at 5, and many instructions changed from 3-byte to 2-byte forms with the same effect, which suggests the shell was reassembled from source. Main changes:
+* A fifth entry in <code>GameEntryPtrs</code>, <code>NMIGameDispatch</code>, <code>IRQGameDispatch</code> and <code>GameSPCUploadPtrs</code>.
+* <code>Shell_CheckSRAM</code> also calls Super Mario World's save verifier (<code>$30:9DF0</code>) and erases bad files; see [[Save data]].
+* Game-select graphics come from the new banks <code>$48</code>/<code>$49</code>; the ring of game panels has five positions and new scroll speeds.
+* A Super Mario World file window with its own rules (exit count, no world select, no button-layout option).
+* New title art: background tint, a hand-placed sprite layer, new tile animations (with a new animated element at tilemap <code>$03EE</code>) and an extra palette step (<code>Shell_StepTitlePaletteWipe</code>, <code>$00:BED2</code>).
+* Two leftovers of the original are gone: unreachable code that wrote fixed progress values into the fourth save slot, and an unused "erase mode" input path (the flag <code>$D2</code> is still read and cleared but never set).
+
+Unchanged apart from addresses: the region lockout and copier checks, the SRAM signatures, the save routines for the four NES games (<code>Save_SMB1</code>–<code>Save_SMB3</code>, <code>$00:8EC1</code>–<code>$00:91EB</code>), and the Super Mario Bros. code copy. Details: [[Differences from Super Mario All-Stars]].
+
+== Region differences ==
+* Region check: USA locks out PAL consoles, EUR locks out NTSC consoles.
+* EUR has a new copier-warning text ("WARNING - IT IS A SERIOUS CRIME TO COPY VIDEO GAMES ACCORDING TO COPYRIGHT LAW…"); the USA text is unchanged from the original.
+* EUR masks the button-layout option to 0/1 (<code>AND #$01</code> at <code>$00:A31C</code>).
+* The copyright row and one title tint differ; EUR waits for vblank before showing the game-select screen.
+See [[Regional differences]].
+
+== Open questions ==
+* <code>docs/unused_and_hidden.md</code> lists the text of the region-lockout and copier-warning screens as not decoded yet.
+* The pictures drawn by the new title tile animations are not decoded.
+* The starting scroll for the Super Mario Bros. 3 panel is <code>$1120</code> rather than <code>$0120</code> (table at <code>$00:859B</code>); the extra bit is ignored by the hardware, so it is probably a harmless typo.
+
+== See also ==
+* [[Save data]]
+* [[ROM map]]
+* [[Unused content]] (alternate checksum entry at <code>$00:91B7</code>)
+* [[Differences from Super Mario All-Stars]]
+
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/comparison/shell.md</code>, <code>docs/unused_and_hidden.md</code>, <code>config/usa/00_shell.cfg</code>, <code>config/usa/05_shell_names.cfg</code>, <code>config/eur/00_shell.cfg</code>, <code>src/usa/bank_00.asm</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:SNES ROM documentation]]

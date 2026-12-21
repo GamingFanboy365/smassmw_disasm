@@ -25,14 +25,15 @@ Each module begins with three `JMP`s at `$xx:8000`: Init, NMI, IRQ.
 | 1 | $03 | $03–$05 | Super Mario Bros. | text "THANK YOU MARIO! BUT OUR PRINCESS IS IN…" in bank $03 |
 | 2 | $0D | $0D–$0F, also calls into $04 | Super Mario Bros.: The Lost Levels | shares SMB1 code in bank $04; "THANK YOU LUIGI", "YOU'RE A SUP…" in bank $0F |
 | 3 | $11 | $11–$15 | Super Mario Bros. 2 | character-select text naming TOAD; "EXTRA LIFE" |
-| 4 | $20 | $20, $22–$2A | Super Mario Bros. 3 | largest module; remaining module by elimination |
-| 5 | $30 | $30–$35, $37, plus $2B–$2C | Super Mario World | 201-entry object pointer table at `$31:817D` / `$31:85CC` |
+| 4 | $20 | $20, $22–$2A | Super Mario Bros. 3 | largest module; confirmed in the emulator |
+| 5 | $30 | $30–$35, $37, plus $2B–$2C | Super Mario World | 201-entry sprite init / main tables at `$31:817D` / `$31:85CC` |
 
 Text in these games is stored as 16-bit tilemap words; in modules 1–2 and the shell, letters
 start at tile `$0A` (`A` = `$0A`), digits at `$00`.
 
-Module identities for 4 and 5 are by elimination and code structure; they still need an
-in-emulator confirmation (see roadmap).
+Module identities for 4 and 5 were first worked out by elimination and code structure; both
+are now confirmed in the emulator (Super Mario Bros. 3 World 1-1 and Super Mario World's
+Yoshi's House were entered from the game-select screen; see `tools/checks/`).
 
 ## Data banks
 

@@ -72,7 +72,7 @@ CODE_308053:
   STZ.w $0109                           ; $308074
   JSR SMW_ClearRAM                      ; $308077
   JSR CODE_308163                       ; $30807A
-  JSR CODE_3092A1                       ; $30807D
+  JSR SMW_InitWindowHDMAChannel7        ; $30807D
   LDA.b #$03                            ; $308080
   STA.w $2101                           ; $308082
   INC.b $10                             ; $308085
@@ -109,7 +109,7 @@ CODE_3080B2:
   STZ.w $0DA9                           ; $3080D3
 CODE_3080D6:
   INC.b $13                             ; $3080D6
-  JSR CODE_309373                       ; $3080D8
+  JSR SMW_RunGameMode                   ; $3080D8
   STZ.b $10                             ; $3080DB
   BRA CODE_308087                       ; $3080DD
 
@@ -197,8 +197,8 @@ CODE_308163:
   STA.w $0002                           ; $30816F
   BRA CODE_308183                       ; $308172
 
-CODE_308174:
-  LDA.b #$E9                            ; $308174
+SMW_UploadMusicBank_4E98E9:
+  LDA.b #$E9                            ; $308174  SPC upload from $4E:98E9 (title screen and overworld loaders)
   STA.w $0000                           ; $308176
   LDA.b #$98                            ; $308179
   STA.w $0001                           ; $30817B
@@ -218,8 +218,8 @@ CODE_30818D:
 CODE_308199:
   RTS                                   ; $308199
 
-CODE_30819A:
-  LDA.w $1425                           ; $30819A
+SMW_UploadLevelMusicBank:
+  LDA.w $1425                           ; $30819A  SPC upload from $4E:AF0E unless already loaded ($0109/$141A/$141D checks)
   BNE CODE_3081AE                       ; $30819D
   LDA.w $0109                           ; $30819F
   CMP.b #$E9                            ; $3081A2
@@ -235,7 +235,15 @@ CODE_3081AE:
   LDA.b #$4E                            ; $3081B8
   STA.w $0002                           ; $3081BA
   BRA CODE_308183                       ; $3081BD
-  incbin "!baserom":$1801BF..$1801D0    ; $3081BF-$3081CF (17 bytes)
+
+SMW_UploadMusicBank_33E400:
+  LDA.b #$00                            ; $3081BF  SPC upload from $33:E400 (cutscene loader, game mode $19)
+  STA.w $0000                           ; $3081C1
+  LDA.b #$E4                            ; $3081C4
+  STA.w $0001                           ; $3081C6
+  LDA.b #$33                            ; $3081C9
+  STA.w $0002                           ; $3081CB
+  BRA CODE_308183                       ; $3081CE
 
 SMW_NMI:
   LDA.b #$30                            ; $3081D0
@@ -404,7 +412,7 @@ CODE_308331:
   JSR SMW_UploadPlayerGfx               ; $308334
   BIT.w $0D9B                           ; $308337
   BVC CODE_308345                       ; $30833A
-  JSR CODE_3098D1                       ; $30833C
+  JSR SMW_UploadMode7AnimTiles          ; $30833C
   LDA.w $0D9B                           ; $30833F
   LSR                                   ; $308342
   BCS CODE_308348                       ; $308343
@@ -448,7 +456,7 @@ CODE_308354:
   STA.w $211E                           ; $308397
   LDA.b $35                             ; $30839A
   STA.w $211E                           ; $30839C
-  JSR CODE_308460                       ; $30839F
+  JSR SMW_SetBG1ScrollFrom1A            ; $30839F
   LDA.w $0D9B                           ; $3083A2
   LSR                                   ; $3083A5
   BCC CODE_3083B9                       ; $3083A6
@@ -506,7 +514,7 @@ CODE_308404:
   STA.w $4200                           ; $30840D
   LDY.b #$14                            ; $308410
   JSR SMW_WaitHBlankDelay               ; $308412
-  JSR CODE_308460                       ; $308415
+  JSR SMW_SetBG1ScrollFrom1A            ; $308415
   BRA CODE_3083F9                       ; $308418
 CODE_30841A:
   INC.b $11                             ; $30841A
@@ -543,8 +551,8 @@ CODE_30843D:
   STA.w $210E                           ; $30845B
   BRA CODE_308403                       ; $30845E
 
-CODE_308460:
-  LDA.b #$59                            ; $308460
+SMW_SetBG1ScrollFrom1A:
+  LDA.b #$59                            ; $308460  $2107=$59, $210B=7, $210D/$210E from $1A/$1C (+$1888 shake)
   STA.w $2107                           ; $308462
   LDA.b #$07                            ; $308465
   STA.w $210B                           ; $308467
@@ -632,23 +640,15 @@ SMW_UploadStripeByIndex_Long:
   JSR SMW_UploadStripeByIndex           ; $308515
   PLB                                   ; $308518
   RTL                                   ; $308519
-DATA_30851A:
-; data, 1 bytes (extent guessed); from read at $30861E
-  incbin "!baserom":$18051A..$18051B    ; $30851A-$30851A (1 bytes)
-DATA_30851B:
-; data, 1 bytes (extent guessed); from read at $308623
-  incbin "!baserom":$18051B..$18051C    ; $30851B-$30851B (1 bytes)
-DATA_30851C:
-; data, 256 bytes (extent guessed); from read at $308628
-  incbin "!baserom":$18051C..$18061C    ; $30851C-$30861B (256 bytes)
+  incbin "!baserom":$18051A..$18061C    ; $30851A-$30861B (258 bytes)
 
 SMW_UploadStripeByIndex:
   LDY.b $12                             ; $30861C  $12 = index into 3-byte pointer table $3084AF, clears $12
-  LDA.w DATA_30851A,y                   ; $30861E
+  LDA.w $851A,y                         ; $30861E
   STA.b $00                             ; $308621
-  LDA.w DATA_30851B,y                   ; $308623
+  LDA.w $851B,y                         ; $308623
   STA.b $01                             ; $308626
-  LDA.w DATA_30851C,y                   ; $308628
+  LDA.w $851C,y                         ; $308628
   STA.b $02                             ; $30862B
   JSR SMW_UploadStripeImage             ; $30862D
   LDA.b $12                             ; $308630
@@ -748,8 +748,8 @@ SMW_ReadControllers:
   STA.b $18                             ; $308713
   RTS                                   ; $308715
 
-CODE_308716:
-  REP.b #$30                            ; $308716
+SMW_SetOAMLargeAndHideAll:
+  REP.b #$30                            ; $308716  $0420-$0483 = 2, then $7F812E with Y=$F0
   LDX.w #$0062                          ; $308718
   LDA.w #$0202                          ; $30871B
 CODE_30871E:
@@ -898,7 +898,7 @@ CODE_30880F:
   STA.w $2117                           ; $30881D
   LDX.b #$06                            ; $308820
 CODE_308822:
-  LDA.w DATA_308A65,x                   ; $308822
+  LDA.w $8A65,x                         ; $308822
   STA.w $4310,x                         ; $308825
   DEX                                   ; $308828
   BPL CODE_308822                       ; $308829
@@ -913,7 +913,7 @@ CODE_308822:
   STA.w $2117                           ; $30883F
   LDX.b #$06                            ; $308842
 CODE_308844:
-  LDA.w DATA_308A6C,x                   ; $308844
+  LDA.w $8A6C,x                         ; $308844
   STA.w $4310,x                         ; $308847
   DEX                                   ; $30884A
   BPL CODE_308844                       ; $30884B
@@ -927,7 +927,7 @@ CODE_308844:
   STA.w $2117                           ; $30885F
   LDX.b #$06                            ; $308862
 CODE_308864:
-  LDA.w DATA_308A73,x                   ; $308864
+  LDA.w $8A73,x                         ; $308864
   STA.w $4310,x                         ; $308867
   DEX                                   ; $30886A
   BPL CODE_308864                       ; $30886B
@@ -943,7 +943,7 @@ CODE_308864:
   STA.w $2117                           ; $308882
   LDX.b #$06                            ; $308885
 CODE_308887:
-  LDA.w DATA_308A7A,x                   ; $308887
+  LDA.w $8A7A,x                         ; $308887
   STA.w $4310,x                         ; $30888A
   DEX                                   ; $30888D
   BPL CODE_308887                       ; $30888E
@@ -960,7 +960,7 @@ CODE_308898:
   STA.w $2117                           ; $3088A6
   LDX.b #$06                            ; $3088A9
 CODE_3088AB:
-  LDA.w DATA_308A65,x                   ; $3088AB
+  LDA.w $8A65,x                         ; $3088AB
   STA.w $4310,x                         ; $3088AE
   DEX                                   ; $3088B1
   BPL CODE_3088AB                       ; $3088B2
@@ -975,7 +975,7 @@ CODE_3088AB:
   STA.w $2117                           ; $3088C8
   LDX.b #$06                            ; $3088CB
 CODE_3088CD:
-  LDA.w DATA_308A6C,x                   ; $3088CD
+  LDA.w $8A6C,x                         ; $3088CD
   STA.w $4310,x                         ; $3088D0
   DEX                                   ; $3088D3
   BPL CODE_3088CD                       ; $3088D4
@@ -992,7 +992,7 @@ CODE_3088CD:
   STA.w $2117                           ; $3088EF
   LDX.b #$06                            ; $3088F2
 CODE_3088F4:
-  LDA.w DATA_308A73,x                   ; $3088F4
+  LDA.w $8A73,x                         ; $3088F4
   STA.w $4310,x                         ; $3088F7
   DEX                                   ; $3088FA
   BPL CODE_3088F4                       ; $3088FB
@@ -1009,7 +1009,7 @@ CODE_3088F4:
   STA.w $2117                           ; $308914
   LDX.b #$06                            ; $308917
 CODE_308919:
-  LDA.w DATA_308A7A,x                   ; $308919
+  LDA.w $8A7A,x                         ; $308919
   STA.w $4310,x                         ; $30891C
   DEX                                   ; $30891F
   BPL CODE_308919                       ; $308920
@@ -1038,7 +1038,7 @@ CODE_308942:
   STA.w $2117                           ; $308950
   LDX.b #$06                            ; $308953
 CODE_308955:
-  LDA.w DATA_308A81,x                   ; $308955
+  LDA.w $8A81,x                         ; $308955
   STA.w $4310,x                         ; $308958
   DEX                                   ; $30895B
   BPL CODE_308955                       ; $30895C
@@ -1053,7 +1053,7 @@ CODE_308955:
   STA.w $2117                           ; $308972
   LDX.b #$06                            ; $308975
 CODE_308977:
-  LDA.w DATA_308A88,x                   ; $308977
+  LDA.w $8A88,x                         ; $308977
   STA.w $4310,x                         ; $30897A
   DEX                                   ; $30897D
   BPL CODE_308977                       ; $30897E
@@ -1067,7 +1067,7 @@ CODE_308977:
   STA.w $2117                           ; $308992
   LDX.b #$06                            ; $308995
 CODE_308997:
-  LDA.w DATA_308A8F,x                   ; $308997
+  LDA.w $8A8F,x                         ; $308997
   STA.w $4310,x                         ; $30899A
   DEX                                   ; $30899D
   BPL CODE_308997                       ; $30899E
@@ -1083,7 +1083,7 @@ CODE_308997:
   STA.w $2117                           ; $3089B5
   LDX.b #$06                            ; $3089B8
 CODE_3089BA:
-  LDA.w DATA_308A96,x                   ; $3089BA
+  LDA.w $8A96,x                         ; $3089BA
   STA.w $4310,x                         ; $3089BD
   DEX                                   ; $3089C0
   BPL CODE_3089BA                       ; $3089C1
@@ -1100,7 +1100,7 @@ CODE_3089CB:
   STA.w $2117                           ; $3089D9
   LDX.b #$06                            ; $3089DC
 CODE_3089DE:
-  LDA.w DATA_308A81,x                   ; $3089DE
+  LDA.w $8A81,x                         ; $3089DE
   STA.w $4310,x                         ; $3089E1
   DEX                                   ; $3089E4
   BPL CODE_3089DE                       ; $3089E5
@@ -1115,7 +1115,7 @@ CODE_3089DE:
   STA.w $2117                           ; $3089FB
   LDX.b #$06                            ; $3089FE
 CODE_308A00:
-  LDA.w DATA_308A88,x                   ; $308A00
+  LDA.w $8A88,x                         ; $308A00
   STA.w $4310,x                         ; $308A03
   DEX                                   ; $308A06
   BPL CODE_308A00                       ; $308A07
@@ -1132,7 +1132,7 @@ CODE_308A00:
   STA.w $2117                           ; $308A22
   LDX.b #$06                            ; $308A25
 CODE_308A27:
-  LDA.w DATA_308A8F,x                   ; $308A27
+  LDA.w $8A8F,x                         ; $308A27
   STA.w $4310,x                         ; $308A2A
   DEX                                   ; $308A2D
   BPL CODE_308A27                       ; $308A2E
@@ -1149,7 +1149,7 @@ CODE_308A27:
   STA.w $2117                           ; $308A47
   LDX.b #$06                            ; $308A4A
 CODE_308A4C:
-  LDA.w DATA_308A96,x                   ; $308A4C
+  LDA.w $8A96,x                         ; $308A4C
   STA.w $4310,x                         ; $308A4F
   DEX                                   ; $308A52
   BPL CODE_308A4C                       ; $308A53
@@ -1162,30 +1162,7 @@ CODE_308A5F:
   LDA.b #$00                            ; $308A5F
   STA.w $1CE6                           ; $308A61
   RTL                                   ; $308A64
-DATA_308A65:
-; data, 7 bytes (extent guessed); from read at $308822
-  incbin "!baserom":$180A65..$180A6C    ; $308A65-$308A6B (7 bytes)
-DATA_308A6C:
-; data, 7 bytes (extent guessed); from read at $308844
-  incbin "!baserom":$180A6C..$180A73    ; $308A6C-$308A72 (7 bytes)
-DATA_308A73:
-; data, 7 bytes (extent guessed); from read at $308864
-  incbin "!baserom":$180A73..$180A7A    ; $308A73-$308A79 (7 bytes)
-DATA_308A7A:
-; data, 7 bytes (extent guessed); from read at $308887
-  incbin "!baserom":$180A7A..$180A81    ; $308A7A-$308A80 (7 bytes)
-DATA_308A81:
-; data, 7 bytes (extent guessed); from read at $308955
-  incbin "!baserom":$180A81..$180A88    ; $308A81-$308A87 (7 bytes)
-DATA_308A88:
-; data, 7 bytes (extent guessed); from read at $308977
-  incbin "!baserom":$180A88..$180A8F    ; $308A88-$308A8E (7 bytes)
-DATA_308A8F:
-; data, 7 bytes (extent guessed); from read at $308997
-  incbin "!baserom":$180A8F..$180A96    ; $308A8F-$308A95 (7 bytes)
-DATA_308A96:
-; data, 7 bytes (extent guessed); from read at $3089BA
-  incbin "!baserom":$180A96..$180A9D    ; $308A96-$308A9C (7 bytes)
+  incbin "!baserom":$180A65..$180A9D    ; $308A65-$308A9C (56 bytes)
 
 SMW_ClearRAM:
   REP.b #$30                            ; $308A9D  zero $0000-$1FFF except $0100-$01FF; $7F837B/$7F837D stripe buffer reset
@@ -1792,7 +1769,73 @@ CODE_3091F7:
   STA.w $0DC0                           ; $3091FE
 CODE_309201:
   RTS                                   ; $309201
-  incbin "!baserom":$181202..$181280    ; $309202-$30927F (126 bytes)
+
+SMW_SetupLevelIntroText:
+  JSR SMW_BuildBigTextGfx               ; $309202  $0F31-$0F33 timer from level header, SMW_BuildBigTextGfx
+  LDX.b #$00                            ; $309205
+  LDA.b #$B0                            ; $309207
+  LDY.w $1425                           ; $309209
+  BEQ CODE_30921B                       ; $30920C
+  STZ.w $0F31                           ; $30920E
+  STZ.w $0F32                           ; $309211
+  STZ.w $0F33                           ; $309214
+  LDX.b #$26                            ; $309217
+  LDA.b #$A4                            ; $309219
+CODE_30921B:
+  STA.b $00                             ; $30921B
+  STZ.b $01                             ; $30921D
+  LDY.b #$70                            ; $30921F
+CODE_309221:
+  JSR SMW_DrawIntroTextColumn           ; $309221
+  INX                                   ; $309224
+  CPX.b #$08                            ; $309225
+  BNE CODE_309230                       ; $309227
+  LDA.w $0DB3                           ; $309229
+  BEQ CODE_309230                       ; $30922C
+  LDX.b #$0E                            ; $30922E
+CODE_309230:
+  TYA                                   ; $309230
+  SEC                                   ; $309231
+  SBC.b #$08                            ; $309232
+  TAY                                   ; $309234
+  BNE CODE_309221                       ; $309235
+  JMP SMW_PackOAMSizeBits               ; $309237
+
+SMW_DrawIntroTextColumn:
+  LDA.w $918A,x                         ; $30923A  level intro: two OAM tiles at $0308,y from $30911D/$30914E/$3090B5
+  STA.w $030B,y                         ; $30923D
+  LDA.w $91BB,x                         ; $309240
+  STA.w $030F,y                         ; $309243
+  LDA.b $00                             ; $309246
+  STA.w $0308,y                         ; $309248
+  STA.w $030C,y                         ; $30924B
+  SEC                                   ; $30924E
+  SBC.b #$08                            ; $30924F
+  STA.b $00                             ; $309251
+  BCS CODE_309257                       ; $309253
+  DEC.b $01                             ; $309255
+CODE_309257:
+  PHY                                   ; $309257
+  TYA                                   ; $309258
+  LSR                                   ; $309259
+  LSR                                   ; $30925A
+  TAY                                   ; $30925B
+  LDA.b $01                             ; $30925C
+  AND.b #$01                            ; $30925E
+  STA.w $0462,y                         ; $309260
+  STA.w $0463,y                         ; $309263
+  PLY                                   ; $309266
+  LDA.w $9122,x                         ; $309267
+  BMI CODE_30927F                       ; $30926A
+  STA.w $030A,y                         ; $30926C
+  LDA.w $9156,x                         ; $30926F
+  STA.w $030E,y                         ; $309272
+  LDA.b #$68                            ; $309275
+  STA.w $0309,y                         ; $309277
+  LDA.b #$70                            ; $30927A
+  STA.w $030D,y                         ; $30927C
+CODE_30927F:
+  RTS                                   ; $30927F
 
 SMW_UploadPalette:
   STZ.w $0703                           ; $309280  DMA ch2 $0703 (256 colours) -> CGRAM
@@ -1809,8 +1852,8 @@ CODE_30928B:
   RTS                                   ; $309299
   incbin "!baserom":$18129A..$1812A1    ; $30929A-$3092A0 (7 bytes)
 
-CODE_3092A1:
-  LDX.b #$04                            ; $3092A1
+SMW_InitWindowHDMAChannel7:
+  LDX.b #$04                            ; $3092A1  $4370-$4374 from $30925B, then SMW_DisableHDMAClearWindow
 CODE_3092A3:
   LDA.w DATA_3092C8,x                   ; $3092A3
   STA.w $4370,x                         ; $3092A6
@@ -1819,8 +1862,8 @@ CODE_3092A3:
   LDA.b #$00                            ; $3092AC
   STA.w $4377                           ; $3092AE
 
-CODE_3092B1:
-  STZ.w $0D9F                           ; $3092B1
+SMW_DisableHDMAClearWindow:
+  STZ.w $0D9F                           ; $3092B1  $0D9F = 0 then SMW_ClearWindowHDMATable
 
 SMW_ClearWindowHDMATable:
   REP.b #$10                            ; $3092B4  $04A0-$065F = $FF,$00 pairs
@@ -1842,7 +1885,7 @@ CODE_3092D4:
   JSR SMW_ClearWindowHDMATable          ; $3092D4
   LDA.w $0D9B                           ; $3092D7
   LSR                                   ; $3092DA
-  BCS CODE_3092F1                       ; $3092DB
+  BCS SMW_EnableWindowHDMA              ; $3092DB
   REP.b #$10                            ; $3092DD
   LDX.w #$01DE                          ; $3092DF
 CODE_3092E2:
@@ -1853,8 +1896,9 @@ CODE_3092E2:
   INX                                   ; $3092EB
   CPX.w #$01E0                          ; $3092EC
   BCC CODE_3092E2                       ; $3092EF
-CODE_3092F1:
-  LDA.b #$80                            ; $3092F1
+
+SMW_EnableWindowHDMA:
+  LDA.b #$80                            ; $3092F1  $0D9F = $80
   STA.w $0D9F                           ; $3092F3
   SEP.b #$10                            ; $3092F6
   RTS                                   ; $3092F8
@@ -1864,21 +1908,101 @@ CODE_3092F9:
   REP.b #$10                            ; $3092FC
   LDX.w #$0198                          ; $3092FE
   BRA CODE_3092E2                       ; $309301
-  incbin "!baserom":$181303..$181373    ; $309303-$309372 (112 bytes)
 
-CODE_309373:
-  LDA.w $0100                           ; $309373
+SMW_InitScrollHDMA:
+  LDA.b #$58                            ; $309303  HDMA channels 5-7 from $3092F7/$3092FC/$309301, tables at $04A0
+  STA.w $04A0                           ; $309305
+  STA.w $04AA                           ; $309308
+  STA.w $04B4                           ; $30930B
+  STZ.w $04A9                           ; $30930E
+  STZ.w $04B3                           ; $309311
+  STZ.w $04BD                           ; $309314
+  LDX.b #$04                            ; $309317
+CODE_309319:
+  LDA.w $9364,x                         ; $309319
+  STA.w $4350,x                         ; $30931C
+  LDA.w $9369,x                         ; $30931F
+  STA.w $4360,x                         ; $309322
+  LDA.w $936E,x                         ; $309325
+  STA.w $4370,x                         ; $309328
+  DEX                                   ; $30932B
+  BPL CODE_309319                       ; $30932C
+  LDA.b #$00                            ; $30932E
+  STA.w $4357                           ; $309330
+  STA.w $4367                           ; $309333
+  STA.w $4377                           ; $309336
+  LDA.b #$E0                            ; $309339
+  STA.w $0D9F                           ; $30933B
+
+SMW_UpdateScrollHDMA:
+  REP.b #$30                            ; $30933E  $1A-$20 and $1462.. into the $04A0 HDMA tables
+  LDY.w #$0008                          ; $309340
+  LDX.w #$0014                          ; $309343
+CODE_309346:
+  LDA.w $001A,y                         ; $309346
+  STA.w $04A1,x                         ; $309349
+  STA.w $04A4,x                         ; $30934C
+  LDA.w $1462,y                         ; $30934F
+  STA.w $04A7,x                         ; $309352
+  TXA                                   ; $309355
+  SEC                                   ; $309356
+  SBC.w #$000A                          ; $309357
+  TAX                                   ; $30935A
+  DEY                                   ; $30935B
+  DEY                                   ; $30935C
+  DEY                                   ; $30935D
+  DEY                                   ; $30935E
+  BPL CODE_309346                       ; $30935F
+  SEP.b #$30                            ; $309361
+  RTS                                   ; $309363
+  incbin "!baserom":$181364..$181373    ; $309364-$309372 (15 bytes)
+
+SMW_RunGameMode:
+  LDA.w $0100                           ; $309373  JSL SMW_JumpEngine on $0100
   JSL SMW_JumpEngine                    ; $309376
 DATA_30937A:
-  dw CODE_3093E2                        ; $30937A
+  dw SMW_GM_InitFirstScreen             ; $30937A
   dw SMW_GM_LoadTitleGfx                ; $30937C
   dw SMW_GM_Fade                        ; $30937E
-  dw CODE_3096D1                        ; $309380
+  dw SMW_GM_LoadTitleLevel              ; $309380
   dw SMW_GM_PrepareTitle                ; $309382
   dw SMW_GM_Fade                        ; $309384
-  dw CODE_30943E                        ; $309386
-  dw CODE_309CA6                        ; $309388
-  incbin "!baserom":$18138A..$1813CE    ; $30938A-$3093CD (68 bytes)
+  dw SMW_GameMode_06                    ; $309386
+  dw SMW_GM_TitleDemo                   ; $309388
+  dw SMW_GameMode_08                    ; $30938A
+  dw SMW_GM_EraseFileMenu               ; $30938C
+  dw SMW_GameMode_0A                    ; $30938E
+  dw SMW_GM_Fade                        ; $309390
+  dw SMW_GM_LoadOverworld               ; $309392
+  dw SMW_GM_Fade                        ; $309394
+  dw SMW_GM_Overworld                   ; $309396
+  dw SMW_GM_MosaicFade                  ; $309398
+  dw SMW_GM_PrepareLevelIntro           ; $30939A
+  dw SMW_GM_LoadLevel                   ; $30939C
+  dw SMW_GM_PrepareLevel                ; $30939E
+  dw SMW_GM_MosaicFade                  ; $3093A0
+  dw SMW_GM_Level                       ; $3093A2
+  dw SMW_GM_Fade                        ; $3093A4
+  dw SMW_GM_LoadGameOver                ; $3093A6
+  dw SMW_GameMode_17                    ; $3093A8
+  dw SMW_GM_Fade                        ; $3093AA
+  dw SMW_GM_LoadCutscene                ; $3093AC
+  dw SMW_GM_Fade                        ; $3093AE
+  dw SMW_GM_Cutscene                    ; $3093B0
+  dw SMW_GM_Fade                        ; $3093B2
+  dw SMW_GM_LoadEnding                  ; $3093B4
+  dw SMW_GM_Fade                        ; $3093B6
+  dw SMW_GM_Ending                      ; $3093B8
+  dw SMW_GM_Fade                        ; $3093BA
+  dw SMW_GM_EndingWait                  ; $3093BC
+  dw SMW_GM_Fade                        ; $3093BE
+  dw SMW_GM_LoadCreditsPage             ; $3093C0
+  dw SMW_GM_Fade                        ; $3093C2
+  dw SMW_GM_Credits                     ; $3093C4
+  dw SMW_GM_Fade                        ; $3093C6
+  dw SMW_GM_LoadFinalScreen             ; $3093C8
+  dw SMW_GM_SlowFade                    ; $3093CA
+  dw SMW_GM_FinalScreenIdle             ; $3093CC
 
 SMW_DisableNMIForceBlank:
   STZ.w $4200                           ; $3093CE  $4200=0, $420C=0, $2100=$80
@@ -1887,11 +2011,13 @@ SMW_DisableNMIForceBlank:
   STA.w $2100                           ; $3093D6
   RTS                                   ; $3093D9
   incbin "!baserom":$1813DA..$1813E2    ; $3093DA-$3093E1 (8 bytes)
-CODE_3093E2:
-  JSR SMW_ClearLayer3AndOAM             ; $3093E2
+SMW_GM_InitFirstScreen:
+  JSR SMW_ClearLayer3AndOAM             ; $3093E2  mode 00: clear layer 3/OAM, PPU init, base GFX, palettes, fade-in setup
   JSR SMW_InitPPURegisters              ; $3093E5
   JSR SMW_UploadLayer3AndSpriteGfx      ; $3093E8
-  LDA.b #$0F                            ; $3093EB
+
+SMW_InitFadeIn:
+  LDA.b #$0F                            ; $3093EB  $0DAE=$0F/$0DAF=1, palettes, layer setup, then next mode
   STA.w $0DAE                           ; $3093ED
   LDA.b #$01                            ; $3093F0
   STA.w $0DAF                           ; $3093F2
@@ -1903,7 +2029,9 @@ CODE_3093E2:
   STZ.w $1B92                           ; $309404
   LDX.b #$10                            ; $309407
   LDY.b #$04                            ; $309409
-  LDA.b #$01                            ; $30940B
+
+SMW_SetIRQMode1NextGameMode:
+  LDA.b #$01                            ; $30940B  $0D9B = 1, SMW_SetMainSubScreens($20), INC $0100, NMI on
   STA.w $0D9B                           ; $30940D
   LDA.b #$20                            ; $309410
   JSR SMW_SetMainSubScreens             ; $309412
@@ -1933,14 +2061,14 @@ CODE_30943A:
   INC.w $0100                           ; $30943A
 CODE_30943D:
   RTS                                   ; $30943D
-CODE_30943E:
+SMW_GameMode_06:
   JSR SMW_ReadControllerPortBits        ; $30943E
   JSR SMW_CheckAnyButton                ; $309441
   BEQ CODE_309451                       ; $309444
   LDA.b #$EC                            ; $309446
   JSR CODE_309463                       ; $309448
   INC.w $0100                           ; $30944B
-  JMP CODE_309CE1                       ; $30944E
+  JMP SMW_TitleStartGame                ; $30944E
 CODE_309451:
   DEC.w $1DF5                           ; $309451
   BNE CODE_30943D                       ; $309454
@@ -1954,16 +2082,275 @@ CODE_309451:
 CODE_309463:
   STA.w $1433                           ; $309463
 
-CODE_309466:
-  JSR SMW_SetCircleWindowTable          ; $309466
+SMW_BuildCenteredCircleWindow:
+  JSR SMW_SetCircleWindowTable          ; $309466  SMW_SetCircleWindowTable, centre $80,$70, SMW_BuildCircleWindowHDMA
   LDA.b #$80                            ; $309469
   STA.b $00                             ; $30946B
   LDA.b #$78                            ; $30946D
   STA.b $01                             ; $30946F
   JMP SMW_BuildCircleWindowHDMA         ; $309471
-  incbin "!baserom":$181474..$1816D1    ; $309474-$3096D0 (605 bytes)
-CODE_3096D1:
-  STZ.w $4200                           ; $3096D1
+  incbin "!baserom":$181474..$18148B    ; $309474-$30948A (23 bytes)
+SMW_GM_LoadCutscene:
+  JSR SMW_ClearLayer3AndOAM             ; $30948B  mode 19: tables indexed by $13C6
+  JSR SMW_ClearLevelRAM                 ; $30948E
+  JSR SMW_InitPPURegisters              ; $309491
+  LDX.w $13C6                           ; $309494
+  LDA.b #$18                            ; $309497
+  STA.w $1931                           ; $309499
+  LDA.b #$14                            ; $30949C
+  STA.w $192B                           ; $30949E
+  LDA.w $9473,x                         ; $3094A1
+  STA.w $192F                           ; $3094A4
+  LDA.w $947B,x                         ; $3094A7
+  STA.w $1930                           ; $3094AA
+  STZ.w $192E                           ; $3094AD
+  LDA.b #$01                            ; $3094B0
+  STA.w $192D                           ; $3094B2
+  CPX.b #$08                            ; $3094B5
+  BNE CODE_3094D5                       ; $3094B7
+  JSR SMW_UploadGfx2FToVRAM4600         ; $3094B9
+  LDA.b #$D2                            ; $3094BC
+  STA.b $12                             ; $3094BE
+  JSR SMW_UploadStripeByIndex           ; $3094C0
+  JSR SMW_UploadMusicBank_33E400        ; $3094C3
+  JSL SMW_LoadCutsceneLevel             ; $3094C6
+  JSR SMW_DisableHDMAClearWindow        ; $3094CA
+  INC.w $1931                           ; $3094CD
+  INC.w $192B                           ; $3094D0
+  BRA CODE_3094FA                       ; $3094D3
+CODE_3094D5:
+  LDA.b #$15                            ; $3094D5
+  STA.w $1DFB                           ; $3094D7
+  LDA.w $9483,x                         ; $3094DA
+  STA.b $12                             ; $3094DD
+  JSR SMW_UploadStripeByIndex           ; $3094DF
+  LDA.b #$CF                            ; $3094E2
+  STA.b $12                             ; $3094E4
+  JSR SMW_UploadStripeByIndex           ; $3094E6
+  REP.b #$20                            ; $3094E9
+  LDA.w #$0090                          ; $3094EB
+  STA.b $94                             ; $3094EE
+  LDA.w #$0058                          ; $3094F0
+  STA.b $96                             ; $3094F3
+  SEP.b #$20                            ; $3094F5
+  INC.w $148F                           ; $3094F7
+CODE_3094FA:
+  JSR SMW_UploadLevelGfx                ; $3094FA
+  JSR SMW_LoadLevelPalettes             ; $3094FD
+  JSR SMW_UploadPalette                 ; $309500
+  LDX.b #$0B                            ; $309503
+CODE_309505:
+  STZ.b $1A,x                           ; $309505
+  DEX                                   ; $309507
+  BPL CODE_309505                       ; $309508
+  LDA.b #$20                            ; $30950A
+  STA.b $64                             ; $30950C
+  JSR SMW_ClearPowerTimersOnLoad        ; $30950E
+  STZ.b $76                             ; $309511
+  STZ.b $72                             ; $309513
+  JSL SMW_SetPlayerPose                 ; $309515
+  LDX.b #$17                            ; $309519
+  LDY.b #$00                            ; $30951B
+  JSR SMW_FadeDelay1AndBGMode9          ; $30951D
+SMW_GM_Cutscene:
+  JSL $7F8000                           ; $309520  mode 1B
+  LDA.w $13C6                           ; $309524
+  CMP.b #$08                            ; $309527
+  BEQ CODE_30957A                       ; $309529
+  LDA.b $17                             ; $30952B
+  AND.b #$00                            ; $30952D
+  CMP.b #$30                            ; $30952F
+  BNE CODE_30954C                       ; $309531
+  LDA.b $15                             ; $309533
+  AND.b #$08                            ; $309535
+  BEQ CODE_309546                       ; $309537
+  LDA.w $13C6                           ; $309539
+  INC                                   ; $30953C
+  CMP.b #$09                            ; $30953D
+  BCC CODE_309543                       ; $30953F
+  LDA.b #$01                            ; $309541
+CODE_309543:
+  STA.w $13C6                           ; $309543
+CODE_309546:
+  LDA.b #$18                            ; $309546
+  STA.w $0100                           ; $309548
+  RTS                                   ; $30954B
+CODE_30954C:
+  JSL SMW_RunCutscene                   ; $30954C
+  REP.b #$20                            ; $309550
+  LDA.b $1A                             ; $309552
+  PHA                                   ; $309554
+  LDA.b $1C                             ; $309555
+  PHA                                   ; $309557
+  LDA.b $1E                             ; $309558
+  STA.b $1A                             ; $30955A
+  LDA.b $20                             ; $30955C
+  STA.b $1C                             ; $30955E
+  SEP.b #$20                            ; $309560
+  JSL SMW_DrawPlayer                    ; $309562
+  REP.b #$20                            ; $309566
+  PLA                                   ; $309568
+  STA.b $1C                             ; $309569
+  PLA                                   ; $30956B
+  STA.b $1A                             ; $30956C
+  SEP.b #$20                            ; $30956E
+  LDA.b #$0C                            ; $309570
+  STA.b $71                             ; $309572
+  JSR SMW_ProcessPlayer                 ; $309574
+  JMP SMW_PackOAMSizeBits               ; $309577
+CODE_30957A:
+  JSL SMW_CutsceneFrame                 ; $30957A
+  JMP SMW_PackOAMSizeBits               ; $30957E
+
+SMW_UploadGfx2FToVRAM4600:
+  LDY.b #$2F                            ; $309581  decompress GFX file $2F, $400 bytes -> VRAM $4600
+  JSL SMW_DecompressGfxFile             ; $309583
+  LDA.b #$80                            ; $309587
+  STA.w $2115                           ; $309589
+  REP.b #$30                            ; $30958C
+  LDA.w #$4600                          ; $30958E
+  STA.w $2116                           ; $309591
+  LDX.w #$0200                          ; $309594
+CODE_309597:
+  LDA.b [$00]                           ; $309597
+  STA.w $2118                           ; $309599
+  INC.b $00                             ; $30959C
+  INC.b $00                             ; $30959E
+  DEX                                   ; $3095A0
+  BNE CODE_309597                       ; $3095A1
+  SEP.b #$30                            ; $3095A3
+  RTS                                   ; $3095A5
+SMW_GM_LoadEnding:
+  INC.w $13C6                           ; $3095A6  mode 1D
+  LDA.b #$28                            ; $3095A9
+  LDY.b #$01                            ; $3095AB
+  JSR SMW_SetLevelOverrideAndLoad       ; $3095AD
+  DEC.w $0100                           ; $3095B0
+  LDA.b #$16                            ; $3095B3
+  STA.w $192B                           ; $3095B5
+  JSR SMW_GM_PrepareLevel               ; $3095B8
+  DEC.w $0100                           ; $3095BB
+  JSR SMW_DisableNMIForceBlank          ; $3095BE
+  JSR SMW_ClearLayer3AndOAM             ; $3095C1
+  JSR SMW_UploadLayer3AndSpriteGfx      ; $3095C4
+  JSL SMW_InitEnding                    ; $3095C7
+  JSR CODE_309641                       ; $3095CB
+SMW_GM_Ending:
+  JSL $7F8000                           ; $3095CE  mode 1F
+  JSL SMW_EndingFrame                   ; $3095D2
+  INC.b $14                             ; $3095D6
+  JSL SMW_UpdateAnimatedTiles           ; $3095D8
+  JMP SMW_PackOAMSizeBits               ; $3095DC
+SMW_GM_EndingWait:
+  JSL SMW_EndingWaitTimer               ; $3095DF  mode 21: $145B countdown -> mode $23
+  RTS                                   ; $3095E3
+SMW_GM_LoadCreditsPage:
+  JSR SMW_ClearLayer3AndOAM             ; $3095E4  mode 23: page $1DE9
+  JSR SMW_ClearLevelRAM                 ; $3095E7
+  JSR SMW_InitPPURegisters              ; $3095EA
+  JSL SMW_AdvanceCreditsPage            ; $3095ED
+  JSL SMW_LoadLevel                     ; $3095F1
+  LDA.w $1DE9                           ; $3095F5
+  CMP.b #$0A                            ; $3095F8
+  BNE CODE_309603                       ; $3095FA
+  LDA.b #$13                            ; $3095FC
+  STA.w $192B                           ; $3095FE
+  BRA CODE_30960C                       ; $309601
+CODE_309603:
+  CMP.b #$0C                            ; $309603
+  BNE CODE_30960C                       ; $309605
+  LDA.b #$17                            ; $309607
+  STA.w $192B                           ; $309609
+CODE_30960C:
+  JSR SMW_UploadLevelGfx                ; $30960C
+  JSR SMW_LoadLevelPalettes             ; $30960F
+  JSL SMW_DrawInitialLevelTilemaps      ; $309612
+  JSR SMW_RunAllAnimatedTileFrames      ; $309616
+  JSL SMW_InitCreditsPage               ; $309619
+  LDA.w $1DE9                           ; $30961D
+  CMP.b #$0C                            ; $309620
+  BNE CODE_309635                       ; $309622
+  LDX.b #$0B                            ; $309624
+CODE_309626:
+  LDA.w $B3B0,x                         ; $309626
+  STA.w $0807,x                         ; $309629
+  LDA.w $B3BC,x                         ; $30962C
+  STA.w $0827,x                         ; $30962F
+  DEX                                   ; $309632
+  BPL CODE_309626                       ; $309633
+CODE_309635:
+  JSR SMW_UploadPalette                 ; $309635
+  JSR SMW_InitScrollHDMA                ; $309638
+  JSR SMW_UploadStripeByIndex           ; $30963B
+  JSR SMW_GM_Credits                    ; $30963E
+
+CODE_309641:
+  LDX.b #$15                            ; $309641
+  LDY.b #$02                            ; $309643
+
+SMW_FadeDelay1AndBGMode9:
+  JSR SMW_SetFadeDelay1                 ; $309645  SMW_SetFadeDelay1, $3E = 9, then $0D9B=1, screens $20, next mode
+  LDA.b #$09                            ; $309648
+  STA.b $3E                             ; $30964A
+  JMP SMW_SetIRQMode1NextGameMode       ; $30964C
+
+SMW_GM_Credits:
+  STZ.w $0D84                           ; $30964F  mode 25
+  JSR SMW_UpdateScrollHDMA              ; $309652
+  JSL $7F8000                           ; $309655
+  JSL SMW_RunCreditsFrame_Long          ; $309659
+  JMP SMW_PackOAMSizeBits               ; $30965D
+SMW_GM_LoadFinalScreen:
+  JSR SMW_ClearLayer3AndOAM             ; $309660  mode 27
+  JSR SMW_ClearLevelRAM                 ; $309663
+  JSR SMW_InitPPURegisters              ; $309666
+  JSR SMW_UploadGfx2FToVRAM4600         ; $309669
+  LDA.b #$19                            ; $30966C
+  STA.w $192B                           ; $30966E
+  LDA.b #$03                            ; $309671
+  STA.w $192F                           ; $309673
+  LDA.b #$03                            ; $309676
+  STA.w $1930                           ; $309678
+  JSR SMW_UploadLevelGfx                ; $30967B
+  JSR SMW_LoadLevelPalettes             ; $30967E
+  LDX.b #$0B                            ; $309681
+CODE_309683:
+  LDA.w $B6FE,x                         ; $309683
+  STA.w $08A7,x                         ; $309686
+  LDA.w $B70A,x                         ; $309689
+  STA.w $08C7,x                         ; $30968C
+  LDA.w $B716,x                         ; $30968F
+  STA.w $08E7,x                         ; $309692
+  DEX                                   ; $309695
+  BPL CODE_309683                       ; $309696
+  JSR SMW_UploadPalette                 ; $309698
+  LDA.b #$D5                            ; $30969B
+  STA.b $12                             ; $30969D
+  JSR SMW_UploadStripeByIndex           ; $30969F
+  JSL SMW_DrawFinalScreenSprites        ; $3096A2
+  JSR SMW_PackOAMSizeBits               ; $3096A6
+  LDX.b #$14                            ; $3096A9
+  LDY.b #$00                            ; $3096AB
+  JMP SMW_FadeDelay1AndBGMode9          ; $3096AD
+SMW_GM_FinalScreenIdle:
+  RTS                                   ; $3096B0  mode 29: RTS (game stays here)
+SMW_GM_PrepareLevelIntro:
+  JSR SMW_ClearLayer3AndOAM             ; $3096B1  mode 10: big-text message ("start") setup unless bonus/no-intro level
+  LDA.w $1425                           ; $3096B4
+  BNE CODE_3096CB                       ; $3096B7
+  LDA.w $141A                           ; $3096B9
+  ORA.w $141D                           ; $3096BC
+  ORA.w $0109                           ; $3096BF
+  BNE CODE_3096CE                       ; $3096C2
+  LDA.w $13C1                           ; $3096C4
+  CMP.b #$56                            ; $3096C7
+  BEQ CODE_3096CE                       ; $3096C9
+CODE_3096CB:
+  JSR SMW_SetupLevelIntroText           ; $3096CB
+CODE_3096CE:
+  JMP SMW_InitFadeIn                    ; $3096CE
+SMW_GM_LoadTitleLevel:
+  STZ.w $4200                           ; $3096D1  mode 03: clear RAM, music, $0109=$EB then falls into the level loader
   JSR SMW_ClearRAM                      ; $3096D4
   LDX.b #$07                            ; $3096D7
   LDA.b #$FF                            ; $3096D9
@@ -1973,15 +2360,18 @@ CODE_3096DB:
   BPL CODE_3096DB                       ; $3096DF
   LDA.w $0109                           ; $3096E1
   BNE CODE_3096EE                       ; $3096E4
-  JSR CODE_308174                       ; $3096E6
+  JSR SMW_UploadMusicBank_4E98E9        ; $3096E6
   LDA.b #$01                            ; $3096E9
   STA.w $1DFB                           ; $3096EB
 CODE_3096EE:
   LDA.b #$EB                            ; $3096EE
   LDY.b #$00                            ; $3096F0
-  STA.w $0109                           ; $3096F2
+
+SMW_SetLevelOverrideAndLoad:
+  STA.w $0109                           ; $3096F2  A -> $0109, Y -> $1F11, then SMW_GM_LoadLevel
   STY.w $1F11                           ; $3096F5
-  STZ.w $4200                           ; $3096F8
+SMW_GM_LoadLevel:
+  STZ.w $4200                           ; $3096F8  mode 11
   JSR SMW_ClearControllerInput          ; $3096FB
   LDA.w $141A                           ; $3096FE
   BNE CODE_30970C                       ; $309701
@@ -2000,11 +2390,11 @@ CODE_30971D:
   STA.w $1462,x                         ; $30971F
   DEX                                   ; $309722
   BPL CODE_30971D                       ; $309723
-  JSR CODE_30819A                       ; $309725
+  JSR SMW_UploadLevelMusicBank          ; $309725
   JSR SMW_ClearPowerTimersOnLoad        ; $309728
   LDA.b #$20                            ; $30972B
   STA.b $5E                             ; $30972D
-  JSR CODE_30A78F                       ; $30972F
+  JSR SMW_InitLayer2VertOffset          ; $30972F
   INC.w $1404                           ; $309732
   JSL SMW_UpdateScreenScroll            ; $309735
   JSL SMW_LoadLevel                     ; $309739
@@ -2032,13 +2422,74 @@ CODE_309763:
   STZ.w $0DAF                           ; $309766
   INC.w $0100                           ; $309769
   JMP SMW_EnableNMIAndAutoJoy           ; $30976C
-  incbin "!baserom":$18176F..$1817E4    ; $30976F-$3097E3 (117 bytes)
+
+SMW_SplitDecimalDigits_Long:
+  JSR SMW_SplitDecimalDigits            ; $30976F
+  RTL                                   ; $309772
+SMW_GM_LoadGameOver:
+  JSR SMW_ClearLayer3AndOAM             ; $309773  mode 16: SMW_BuildBigTextGfx
+  JSR SMW_BuildBigTextGfx               ; $309776
+  JMP SMW_InitFadeIn                    ; $309779
+SMW_GameMode_17:
+  JSL $7F8000                           ; $30977C
+  LDA.w $143C                           ; $309780
+  BNE CODE_3097B3                       ; $309783
+  DEC.w $143D                           ; $309785
+  LDY.w $143D                           ; $309788
+  CPY.b #$30                            ; $30978B
+  BCS CODE_3097B6                       ; $30978D
+  LDA.w $0DBE                           ; $30978F
+  BPL CODE_3097B0                       ; $309792
+  STZ.w $0DC1                           ; $309794
+  LDA.w $0DB4                           ; $309797
+  ORA.w $0DB5                           ; $30979A
+  BPL CODE_3097B0                       ; $30979D
+  LDX.b #$0C                            ; $30979F
+CODE_3097A1:
+  STZ.w $1F2F,x                         ; $3097A1
+  STZ.w $0006,x                         ; $3097A4
+  STZ.w $1FEE,x                         ; $3097A7
+  DEX                                   ; $3097AA
+  BPL CODE_3097A1                       ; $3097AB
+  INC.w $13C9                           ; $3097AD
+CODE_3097B0:
+  JMP CODE_309ED5                       ; $3097B0
+CODE_3097B3:
+  SEC                                   ; $3097B3
+  SBC.b #$04                            ; $3097B4
+CODE_3097B6:
+  STA.w $143C                           ; $3097B6
+  CLC                                   ; $3097B9
+  ADC.b #$A0                            ; $3097BA
+  STA.b $00                             ; $3097BC
+  ROL.b $01                             ; $3097BE
+  LDX.w $143B                           ; $3097C0
+  LDY.b #$48                            ; $3097C3
+CODE_3097C5:
+  CPY.b #$28                            ; $3097C5
+  BNE CODE_3097D6                       ; $3097C7
+  LDA.b #$78                            ; $3097C9
+  SEC                                   ; $3097CB
+  SBC.w $143C                           ; $3097CC
+  STA.b $00                             ; $3097CF
+  ROL                                   ; $3097D1
+  EOR.b #$01                            ; $3097D2
+  STA.b $01                             ; $3097D4
+CODE_3097D6:
+  JSR SMW_DrawIntroTextColumn           ; $3097D6
+  INX                                   ; $3097D9
+  TYA                                   ; $3097DA
+  SEC                                   ; $3097DB
+  SBC.b #$08                            ; $3097DC
+  TAY                                   ; $3097DE
+  BNE CODE_3097C5                       ; $3097DF
+  JMP SMW_PackOAMSizeBits               ; $3097E1
 
 SMW_InitMode7Level:
   LDA.b #$0F                            ; $3097E4  $38/$39 scale = $20, $1931=$FF, mode 7 setup (game mode $12 when $0D9B bit 6)
   STA.w $0DAE                           ; $3097E6
   STZ.w $0DB0                           ; $3097E9
-  JSR CODE_309FCE                       ; $3097EC
+  JSR SMW_FinishFade                    ; $3097EC
   LDA.b #$20                            ; $3097EF
   STA.b $38                             ; $3097F1
   STA.b $39                             ; $3097F3
@@ -2046,10 +2497,10 @@ SMW_InitMode7Level:
   JSR SMW_ClearLayer3AndOAM             ; $3097F8
   LDA.b #$FF                            ; $3097FB
   STA.w $1931                           ; $3097FD
-  JSL CODE_33D958                       ; $309800
+  JSL SMW_InitMode7Tilemap              ; $309800
   BIT.w $0D9B                           ; $309804
   BVC CODE_309829                       ; $309807
-  JSR CODE_30994D                       ; $309809
+  JSR SMW_InitMode7Arena                ; $309809
   LDY.w $13FC                           ; $30980C
   CPY.b #$03                            ; $30980F
   BCC CODE_309819                       ; $309811
@@ -2066,10 +2517,10 @@ CODE_309824:
   DEC.w $1931                           ; $309824
   BRA CODE_309865                       ; $309827
 CODE_309829:
-  JSR CODE_30ADD2                       ; $309829
+  JSR SMW_LoadMode7LevelPalettes        ; $309829
   JSR CODE_3092F9                       ; $30982C
   LDX.b #$50                            ; $30982F
-  JSR CODE_309A65                       ; $309831
+  JSR SMW_FillArenaMap16Row05           ; $309831
   REP.b #$20                            ; $309834
   LDA.w #$0050                          ; $309836
   STA.b $94                             ; $309839
@@ -2107,8 +2558,8 @@ CODE_309865:
   JSR SMW_InitStatusBarTilemap          ; $309882
   JSR SMW_CalcMode7Matrix               ; $309885
 
-CODE_309888:
-  JSL SMW_DrawPlayer                    ; $309888
+SMW_RunPlayerAndSpritesOnce:
+  JSL SMW_DrawPlayer                    ; $309888  draw player, SMW_RunPlayerState, $7D=0, SMW_RunSprites, $7F8000
   JSR SMW_CopyPlayerPosToD1             ; $30988C
   JSR SMW_RunPlayerState                ; $30988F
   STZ.b $7D                             ; $309892
@@ -2117,21 +2568,21 @@ CODE_309888:
   RTS                                   ; $30989C
   incbin "!baserom":$18189D..$1818A5    ; $30989D-$3098A4 (8 bytes)
 
-CODE_3098A5:
-  JSR SMW_CalcMode7Matrix               ; $3098A5
+SMW_UpdateMode7Level:
+  JSR SMW_CalcMode7Matrix               ; $3098A5  SMW_CalcMode7Matrix, then $33C0C6 or the $0D9B bit-6 path
   BIT.w $0D9B                           ; $3098A8
   BVC CODE_3098B0                       ; $3098AB
   JMP CODE_309A7A                       ; $3098AD
 CODE_3098B0:
   JSL $7F8000                           ; $3098B0
-  JSL CODE_33C0C6                       ; $3098B4
+  JSL SMW_DrawFloorRowMode7             ; $3098B4
   RTS                                   ; $3098B8
 DATA_3098B9:
 ; data, 24 bytes (extent guessed); from read at $30992E
   incbin "!baserom":$1818B9..$1818D1    ; $3098B9-$3098D0 (24 bytes)
 
-CODE_3098D1:
-  LDA.w $0D9B                           ; $3098D1
+SMW_UploadMode7AnimTiles:
+  LDA.w $0D9B                           ; $3098D1  NMI: $80 bytes from $7E:(table $35BA43 by $14) -> VRAM $7800
   LSR                                   ; $3098D4
   BCS CODE_309909                       ; $3098D5
   LDA.b $14                             ; $3098D7
@@ -2189,8 +2640,8 @@ CODE_30992E:
   SEP.b #$20                            ; $30994A
   RTS                                   ; $30994C
 
-CODE_30994D:
-  STZ.b $97                             ; $30994D
+SMW_InitMode7Arena:
+  STZ.b $97                             ; $30994D  player X $20, scroll 0, $2A/$2C = $80/$A0, palettes, SMW_RunSprites
   REP.b #$20                            ; $30994F
   LDA.w #$0020                          ; $309951
   STA.b $94                             ; $309954
@@ -2203,7 +2654,7 @@ CODE_30994D:
   LDA.w #$00A0                          ; $309965
   STA.b $2C                             ; $309968
   SEP.b #$20                            ; $30996A
-  JSR CODE_30AE0E                       ; $30996C
+  JSR SMW_LoadArenaPalettes             ; $30996C
   JSL SMW_RunSprites                    ; $30996F
   LDA.w $0D9B                           ; $309973
   LSR                                   ; $309976
@@ -2297,11 +2748,11 @@ CODE_309A2F:
 
 CODE_309A3F:
   STA.b $96                             ; $309A3F
-  JSR CODE_309A47                       ; $309A41
+  JSR SMW_FillArenaMap16Rows            ; $309A41
   JMP CODE_3092D4                       ; $309A44
 
-CODE_309A47:
-  LDY.b #$10                            ; $309A47
+SMW_FillArenaMap16Rows:
+  LDY.b #$10                            ; $309A47  $10 tiles $32 into $7EC700/$7EC8B0/$7FC700/$7FC8B0 at X
   LDA.b #$32                            ; $309A49
 CODE_309A4B:
   STA.l $7EC700,x                       ; $309A4B
@@ -2315,8 +2766,8 @@ CODE_309A4B:
   BNE CODE_309A75                       ; $309A61
   LDX.b #$E0                            ; $309A63
 
-CODE_309A65:
-  LDY.b #$10                            ; $309A65
+SMW_FillArenaMap16Row05:
+  LDY.b #$10                            ; $309A65  $10 tiles $05 into $7EC700/$7EC8B0 at X
   LDA.b #$05                            ; $309A67
 CODE_309A69:
   STA.l $7EC700,x                       ; $309A69
@@ -2337,7 +2788,7 @@ CODE_309A7A:
   LDA.w $13FC                           ; $309A88
   CMP.b #$04                            ; $309A8B
   BEQ CODE_309A97                       ; $309A8D
-  JSR CODE_308716                       ; $309A8F
+  JSR SMW_SetOAMLargeAndHideAll         ; $309A8F
   JSL CODE_32827D                       ; $309A92
   RTS                                   ; $309A96
 CODE_309A97:
@@ -2380,15 +2831,236 @@ SMW_GM_PrepareTitle:
   STA.b $43                             ; $309ADF
   LDA.b #$12                            ; $309AE1
   STA.b $44                             ; $309AE3
-  JSR CODE_309466                       ; $309AE5
+  JSR SMW_BuildCenteredCircleWindow     ; $309AE5
   LDA.b #$10                            ; $309AE8
   STA.w $1DF5                           ; $309AEA
   JMP SMW_EnableNMIAndAutoJoy           ; $309AED
-  incbin "!baserom":$181AF0..$181CA6    ; $309AF0-$309CA5 (438 bytes)
-CODE_309CA6:
-  JSR SMW_ReadControllerPortBits        ; $309CA6
+  incbin "!baserom":$181AF0..$181AF3    ; $309AF0-$309AF2 (3 bytes)
+
+SMW_ReadPortBitsAndUpdateCursor:
+  PHY                                   ; $309AF3  SMW_ReadControllerPortBits then SMW_UpdateMenuCursor
+  JSR SMW_ReadControllerPortBits        ; $309AF4
+  PLY                                   ; $309AF7
+
+SMW_UpdateMenuCursor:
+  INC.w $1B91                           ; $309AF8  Y = option count*2; Up/Down/Select move $1B92 (stripe redraw), A/B/Start confirm
+  JSR SMW_DrawMenuCursor                ; $309AFB
+  LDX.w $1B92                           ; $309AFE
+  LDA.b $16                             ; $309B01
+  AND.b #$90                            ; $309B03
+  BNE CODE_309B0B                       ; $309B05
+  LDA.b $18                             ; $309B07
+  BPL CODE_309B12                       ; $309B09
+CODE_309B0B:
+  LDA.b #$01                            ; $309B0B
+  STA.w $1DFC                           ; $309B0D
+  BRA SMW_ResetMenuCursor               ; $309B10
+CODE_309B12:
+  PLA                                   ; $309B12
+  PLA                                   ; $309B13
+  LDA.b $16                             ; $309B14
+  AND.b #$20                            ; $309B16
+  LSR                                   ; $309B18
+  LSR                                   ; $309B19
+  LSR                                   ; $309B1A
+  ORA.b $16                             ; $309B1B
+  AND.b #$0C                            ; $309B1D
+  BEQ CODE_309B3E                       ; $309B1F
+  LDY.b #$06                            ; $309B21
+  STY.w $1DFC                           ; $309B23
+  STZ.w $1B91                           ; $309B26
+  LSR                                   ; $309B29
+  LSR                                   ; $309B2A
+  TAY                                   ; $309B2B
+  TXA                                   ; $309B2C
+  ADC.w $9AEF,y                         ; $309B2D
+  BPL CODE_309B35                       ; $309B30
+  LDA.b $8A                             ; $309B32
+  DEC                                   ; $309B34
+CODE_309B35:
+  CMP.b $8A                             ; $309B35
+  BCC CODE_309B3B                       ; $309B37
+
+SMW_ResetMenuCursor:
+  LDA.b #$00                            ; $309B39  $1B92 = 0
+CODE_309B3B:
+  STA.w $1B92                           ; $309B3B
+CODE_309B3E:
+  RTS                                   ; $309B3E
+  incbin "!baserom":$181B3F..$181B42    ; $309B3F-$309B41 (3 bytes)
+SMW_GM_EraseFileMenu:
+  REP.b #$20                            ; $309B42  mode 09: clears the marked files ($0DDE) in SRAM, old 3-file layout
+  LDA.w #$39C9                          ; $309B44
+  LDY.b #$60                            ; $309B47
+  JSR SMW_SetBackdropAndColorMath       ; $309B49
+  LDA.b $16                             ; $309B4C
+  ORA.b $18                             ; $309B4E
+  AND.b #$40                            ; $309B50
+  BEQ CODE_309B60                       ; $309B52
+  DEC.w $0100                           ; $309B54
+  DEC.w $0100                           ; $309B57
+  JSR SMW_ResetMenuCursor               ; $309B5A
+  JMP CODE_309D0C                       ; $309B5D
+CODE_309B60:
+  LDY.b #$08                            ; $309B60
+  JSR SMW_UpdateMenuCursor              ; $309B62
+  CPX.b #$03                            ; $309B65
+  BNE CODE_309B95                       ; $309B67
+  LDY.b #$02                            ; $309B69
+CODE_309B6B:
+  LSR.w $0DDE                           ; $309B6B
+  BCC CODE_309B8F                       ; $309B6E
+  PHY                                   ; $309B70
+  LDA.w $9D2C,y                         ; $309B71
+  XBA                                   ; $309B74
+  LDA.w $9D30,y                         ; $309B75
+  REP.b #$10                            ; $309B78
+  TAX                                   ; $309B7A
+  LDY.w #$008F                          ; $309B7B
+  LDA.b #$00                            ; $309B7E
+; Erase loop uses the 3-file layout (copy at +$1AD) though saves use 4 slots and a copy at +$23C
+CODE_309B80:
+  STA.l $701000,x                       ; $309B80
+  STA.l $70123C,x                       ; $309B84
+  INX                                   ; $309B88
+  DEY                                   ; $309B89
+  BNE CODE_309B80                       ; $309B8A
+  SEP.b #$10                            ; $309B8C
+  PLY                                   ; $309B8E
+CODE_309B8F:
+  DEY                                   ; $309B8F
+  BPL CODE_309B6B                       ; $309B90
+  JMP SMW_SetGameMode02                 ; $309B92
+CODE_309B95:
+  STX.w $1B92                           ; $309B95
+  LDA.w $9B3F,x                         ; $309B98
+  ORA.w $0DDE                           ; $309B9B
+  STA.w $0DDE                           ; $309B9E
+  STA.b $05                             ; $309BA1
+  LDX.b #$00                            ; $309BA3
+  JMP SMW_CopyStripeTemplate            ; $309BA5
+
+SMW_RunContinuePrompt_Long:
+  PHB                                   ; $309BA8
+  PHK                                   ; $309BA9
+  PLB                                   ; $309BAA
+  JSR SMW_RunContinuePrompt             ; $309BAB
+  PLB                                   ; $309BAE
+  RTL                                   ; $309BAF
+
+SMW_RunContinuePrompt:
+  DEC                                   ; $309BB0  $13C9-1 -> table (from the overworld at $34:827A)
+  JSL SMW_JumpEngine                    ; $309BB1
+DATA_309BB5:
+  dw SMW_ContinuePrompt_00              ; $309BB5
+  dw SMW_ContinuePrompt_01              ; $309BB7
+SMW_ContinuePrompt_00:
+  LDY.b #$0C                            ; $309BB9
+  JSR SMW_SetStripeIndexEmptyBuffer     ; $309BBB
+  INC.w $13C9                           ; $309BBE
+  RTS                                   ; $309BC1
+SMW_ContinuePrompt_01:
+  LDY.b #$00                            ; $309BC2
+  JSR SMW_UpdateMenuCursor              ; $309BC4
+  TXA                                   ; $309BC7
+  BNE CODE_309BCD                       ; $309BC8
+  JMP SMW_InitNewGameState              ; $309BCA
+CODE_309BCD:
+  JML Shell_ExitToGameSelect_Copy       ; $309BCD
+
+SMW_OWSavePrompt_Long:
+  PHB                                   ; $309BD1
+  PHK                                   ; $309BD2
+  PLB                                   ; $309BD3
+  JSR SMW_OWSavePrompt                  ; $309BD4
+  PLB                                   ; $309BD7
+  RTL                                   ; $309BD8
+
+SMW_OWSavePrompt:
+  LDY.b #$06                            ; $309BD9  overworld prompt $1B87=7: option 0 saves (SMW_SaveGameToSRAM)
+  JSR SMW_UpdateMenuCursor              ; $309BDB
+  TXA                                   ; $309BDE
+  BNE SMW_CloseOWPrompt_Near            ; $309BDF
+  STZ.w $1DFC                           ; $309BE1
+  LDA.b #$05                            ; $309BE4
+  STA.w $1DF9                           ; $309BE6
+  JSL SMW_SaveGameToSRAM                ; $309BE9
+SMW_CloseOWPrompt_Near:
+  JSL SMW_CloseOWPrompt                 ; $309BED
+  RTS                                   ; $309BF1
+
+SMW_OWPauseMenu_Long:
+  PHB                                   ; $309BF2
+  PHK                                   ; $309BF3
+  PLB                                   ; $309BF4
+  JSR SMW_OWPauseMenu                   ; $309BF5
+  PLB                                   ; $309BF8
+  RTL                                   ; $309BF9
+
+SMW_OWPauseMenu:
+  LDY.b #$06                            ; $309BFA  overworld prompt $1B87=$0B (opened by Select, $34:8375): option 1 -> Shell_ExitToGameSelect
+  JSR SMW_UpdateMenuCursor              ; $309BFC
+  TXA                                   ; $309BFF
+  BEQ CODE_309C06                       ; $309C00
+  JML Shell_ExitToGameSelect            ; $309C02
+CODE_309C06:
+  JSL SMW_CloseOWPrompt                 ; $309C06
+  RTS                                   ; $309C0A
+
+SMW_SaveGameToSRAM:
+  PHB                                   ; $309C0B  $1F49 ($8D bytes) + checksum $5A5A-sum to the slot of file $010A, twice (main + copy at +$23C)
+  PHK                                   ; $309C0C
+  PLB                                   ; $309C0D
+  LDX.w $010A                           ; $309C0E
+  LDA.w DATA_309D2C,x                   ; $309C11
+  XBA                                   ; $309C14
+  LDA.w DATA_309D30,x                   ; $309C15
+  REP.b #$10                            ; $309C18
+  TAX                                   ; $309C1A
+CODE_309C1B:
+  LDY.w #$0000                          ; $309C1B
+  STY.b $8A                             ; $309C1E
+CODE_309C20:
+  LDA.w $1F49,y                         ; $309C20
+  STA.l $701000,x                       ; $309C23
+  CLC                                   ; $309C27
+  ADC.b $8A                             ; $309C28
+  STA.b $8A                             ; $309C2A
+  BCC CODE_309C30                       ; $309C2C
+  INC.b $8B                             ; $309C2E
+CODE_309C30:
+  INX                                   ; $309C30
+  INY                                   ; $309C31
+  CPY.w #$008D                          ; $309C32
+  BCC CODE_309C20                       ; $309C35
+  REP.b #$20                            ; $309C37
+  LDA.w #$5A5A                          ; $309C39
+  SEC                                   ; $309C3C
+  SBC.b $8A                             ; $309C3D
+  STA.l $701000,x                       ; $309C3F
+  CPX.w #$023C                          ; $309C43
+  BCS CODE_309C51                       ; $309C46
+  TXA                                   ; $309C48
+  ADC.w #$01AF                          ; $309C49
+  TAX                                   ; $309C4C
+  SEP.b #$20                            ; $309C4D
+  BRA CODE_309C1B                       ; $309C4F
+CODE_309C51:
+  SEP.b #$30                            ; $309C51
+  PLB                                   ; $309C53
+  RTL                                   ; $309C54
+
+SMW_CloseOWPrompt:
+  INC.w $1B87                           ; $309C55  INC $1B87/$1B88, stripe $1B
+  INC.w $1B88                           ; $309C58
+  LDY.b #$1B                            ; $309C5B
+  JSR SMW_SetStripeIndexEmptyBuffer     ; $309C5D
+  RTL                                   ; $309C60
+  incbin "!baserom":$181C61..$181CA6    ; $309C61-$309CA5 (69 bytes)
+SMW_GM_TitleDemo:
+  JSR SMW_ReadControllerPortBits        ; $309CA6  mode 07: replays input from $309C15 into $15/$16 and runs SMW_GM_Level
   JSR SMW_CheckAnyButton                ; $309CA9
-  BNE CODE_309CE1                       ; $309CAC
+  BNE SMW_TitleStartGame                ; $309CAC
   JSR SMW_ClearControllerInput          ; $309CAE
   LDX.w $1DF4                           ; $309CB1
   DEC.w $1DF5                           ; $309CB4
@@ -2402,8 +3074,12 @@ CODE_309CC4:
   LDA.w $9C5F,x                         ; $309CC4
   CMP.b #$FF                            ; $309CC7
   BNE CODE_309CD1                       ; $309CC9
-  LDY.b #$02                            ; $309CCB
-  STY.w $0100                           ; $309CCD
+
+SMW_SetGameMode02:
+  LDY.b #$02                            ; $309CCB  Y=2
+
+SMW_SetGameModeY:
+  STY.w $0100                           ; $309CCD  STY $0100
   RTS                                   ; $309CD0
 CODE_309CD1:
   AND.b #$DF                            ; $309CD1
@@ -2415,8 +3091,8 @@ CODE_309CDC:
   STA.b $16                             ; $309CDC
   JMP SMW_GM_Level                      ; $309CDE
 
-CODE_309CE1:
-  LDA.w $0DA6                           ; $309CE1
+SMW_TitleStartGame:
+  LDA.w $0DA6                           ; $309CE1  title button press: demo flag $701FF2 or X button -> Shell_ExitToGameSelect, else set up the file load
   ORA.w $0DA7                           ; $309CE4
   AND.b #$40                            ; $309CE7
   STA.b $00                             ; $309CE9
@@ -2433,6 +3109,8 @@ CODE_309CFB:
   LDA.b #$13                            ; $309D04
   STA.w $212D                           ; $309D06
   STZ.w $0D9F                           ; $309D09
+
+CODE_309D0C:
   LDA.b #$E9                            ; $309D0C
   STA.w $0109                           ; $309D0E
   JSR SMW_ClearSaveBuffer               ; $309D11
@@ -2450,16 +3128,135 @@ SMW_CheckAnyButton:
 CODE_309D2B:
   RTS                                   ; $309D2B
 DATA_309D2C:
-; data, 4 bytes (extent guessed); from read at $309E16
+; data, 4 bytes (extent guessed); from read at $309C11
   incbin "!baserom":$181D2C..$181D30    ; $309D2C-$309D2F (4 bytes)
 DATA_309D30:
-; data, 230 bytes (extent guessed); from read at $309E1A
-  incbin "!baserom":$181D30..$181E16    ; $309D30-$309E15 (230 bytes)
+; data, 4 bytes (extent guessed); from read at $309C15
+  incbin "!baserom":$181D30..$181D34    ; $309D30-$309D33 (4 bytes)
+SMW_GameMode_08:
+  REP.b #$20                            ; $309D34
+  LDA.w #$7393                          ; $309D36
+  LDY.b #$20                            ; $309D39
+  JSR SMW_SetBackdropAndColorMath       ; $309D3B
+  INC.w $0100                           ; $309D3E
+  LDA.l $70000E                         ; $309D41
+  TAX                                   ; $309D45
+  BRA CODE_309D50                       ; $309D46
+  incbin "!baserom":$181D48..$181D50    ; $309D48-$309D4F (8 bytes)
+CODE_309D50:
+  STX.w $010A                           ; $309D50
+  JSR SMW_VerifySaveFile                ; $309D53
+  BNE CODE_309D83                       ; $309D56
+  PHX                                   ; $309D58
+  STZ.w $0109                           ; $309D59
+  LDA.b #$8F                            ; $309D5C
+  STA.b $00                             ; $309D5E
+CODE_309D60:
+  LDA.l $701000,x                       ; $309D60
+  PHX                                   ; $309D64
+  TYX                                   ; $309D65
+  STA.l $701000,x                       ; $309D66
+  PLX                                   ; $309D6A
+  INX                                   ; $309D6B
+  INY                                   ; $309D6C
+  DEC.b $00                             ; $309D6D
+  BNE CODE_309D60                       ; $309D6F
+  PLX                                   ; $309D71
+  LDY.w #$0000                          ; $309D72
+CODE_309D75:
+  LDA.l $701000,x                       ; $309D75
+  STA.w $1F49,y                         ; $309D79
+  INX                                   ; $309D7C
+  INY                                   ; $309D7D
+  CPY.w #$008D                          ; $309D7E
+  BCC CODE_309D75                       ; $309D81
+CODE_309D83:
+  SEP.b #$10                            ; $309D83
+  LDY.b #$12                            ; $309D85
+  INC.w $0100                           ; $309D87
+
+SMW_SetStripeIndexEmptyBuffer:
+  STY.b $12                             ; $309D8A  STY $12, X=0 -> SMW_SetStripeBufferEnd
+  LDX.b #$00                            ; $309D8C
+  JMP SMW_SetStripeBufferEnd            ; $309D8E
+
+SMW_SetBackdropAndColorMath:
+  STA.w $0701                           ; $309D91  A -> $0701 (backdrop colour), Y -> $40
+  STY.b $40                             ; $309D94
+  SEP.b #$20                            ; $309D96
+  RTS                                   ; $309D98
+  incbin "!baserom":$181D99..$181D9D    ; $309D99-$309D9C (4 bytes)
+
+SMW_CopyStripeTemplate:
+  REP.b #$10                            ; $309D9D  $CC bytes from $35B708,x -> stripe buffer $7F837D
+  LDY.w #$0000                          ; $309D9F
+CODE_309DA2:
+  LDA.l DATA_35B718,x                   ; $309DA2
+  PHX                                   ; $309DA6
+  TYX                                   ; $309DA7
+  STA.l $7F837D,x                       ; $309DA8
+  PLX                                   ; $309DAC
+  INX                                   ; $309DAD
+  INY                                   ; $309DAE
+  CPY.w #$00CC                          ; $309DAF
+  BNE CODE_309DA2                       ; $309DB2
+  SEP.b #$10                            ; $309DB4
+  LDA.b #$84                            ; $309DB6
+  STA.b $00                             ; $309DB8
+  LDX.b #$02                            ; $309DBA
+CODE_309DBC:
+  STX.b $04                             ; $309DBC
+  LSR.b $05                             ; $309DBE
+  BCS CODE_309E07                       ; $309DC0
+  JSR SMW_VerifySaveFile                ; $309DC2
+  BNE CODE_309E07                       ; $309DC5
+  LDA.l $70108C,x                       ; $309DC7
+  SEP.b #$10                            ; $309DCB
+  CMP.b #$60                            ; $309DCD
+  BCC CODE_309DD7                       ; $309DCF
+  LDY.b #$87                            ; $309DD1
+  LDA.b #$88                            ; $309DD3
+  BRA CODE_309DDB                       ; $309DD5
+CODE_309DD7:
+  JSR SMW_SplitDecimalDigits            ; $309DD7
+  TXY                                   ; $309DDA
+CODE_309DDB:
+  LDX.b $00                             ; $309DDB
+  STA.l $7F8381,x                       ; $309DDD
+  TYA                                   ; $309DE1
+  BNE CODE_309DE6                       ; $309DE2
+  LDY.b #$FC                            ; $309DE4
+CODE_309DE6:
+  TYA                                   ; $309DE6
+  STA.l $7F837F,x                       ; $309DE7
+  LDA.b #$38                            ; $309DEB
+  STA.l $7F8380,x                       ; $309DED
+  STA.l $7F8382,x                       ; $309DF1
+  REP.b #$20                            ; $309DF5
+  LDY.b #$03                            ; $309DF7
+CODE_309DF9:
+  LDA.w #$38FC                          ; $309DF9
+  STA.l $7F8383,x                       ; $309DFC
+  INX                                   ; $309E00
+  INX                                   ; $309E01
+  DEY                                   ; $309E02
+  BNE CODE_309DF9                       ; $309E03
+  SEP.b #$20                            ; $309E05
+CODE_309E07:
+  SEP.b #$10                            ; $309E07
+  LDA.b $00                             ; $309E09
+  SEC                                   ; $309E0B
+  SBC.b #$24                            ; $309E0C
+  STA.b $00                             ; $309E0E
+  LDX.b $04                             ; $309E10
+  DEX                                   ; $309E12
+  BPL CODE_309DBC                       ; $309E13
+  RTS                                   ; $309E15
 
 SMW_VerifySaveFile:
-  LDA.w DATA_309D2C,x                   ; $309E16  X = file: checksum to $5A5A, falls back to the copy at +$23C; slot offsets $309CE2/$309CE6 (4 files)
+  LDA.w $9D2C,x                         ; $309E16  X = file: checksum to $5A5A, falls back to the copy at +$23C; slot offsets $309CE2/$309CE6 (4 files)
   XBA                                   ; $309E19
-  LDA.w DATA_309D30,x                   ; $309E1A
+  LDA.w $9D30,x                         ; $309E1A
   REP.b #$30                            ; $309E1D
   TAX                                   ; $309E1F
   CLC                                   ; $309E20
@@ -2499,11 +3296,116 @@ CODE_309E58:
   SEP.b #$20                            ; $309E58
   RTS                                   ; $309E5A
 
-CODE_309E5B:
-  JSR SMW_VerifySaveFile                ; $309E5B
+SMW_VerifySaveFileForShell:
+  JSR SMW_VerifySaveFile                ; $309E5B  JSL'd from bank $00: SMW_VerifySaveFile, SEP #$10, RTL
   SEP.b #$10                            ; $309E5E
   RTL                                   ; $309E60
-  incbin "!baserom":$181E61..$181F79    ; $309E61-$309F78 (280 bytes)
+SMW_GameMode_0A:
+  LDA.w $0DA6                           ; $309E61
+  ORA.w $0DA7                           ; $309E64
+  STA.b $16                             ; $309E67
+  LDA.w $0DA8                           ; $309E69
+  ORA.w $0DA9                           ; $309E6C
+  STA.b $18                             ; $309E6F
+  ORA.b $16                             ; $309E71
+  AND.b #$40                            ; $309E73
+  BEQ CODE_309E7B                       ; $309E75
+  JML Shell_ExitToGameSelect_Copy       ; $309E77
+CODE_309E7B:
+  LDY.b #$04                            ; $309E7B
+  JSR SMW_ReadPortBitsAndUpdateCursor   ; $309E7D
+  STX.w $0DB2                           ; $309E80
+  JSR SMW_CopyFileToOWState             ; $309E83
+  JSL SMW_OWLoadLayer1Map               ; $309E86
+
+SMW_InitNewGameState:
+  LDA.b #$80                            ; $309E8A  lives $0DB4/$0DB5, clears coins/score/yoshi/powerup RAM
+  STA.w $1DFB                           ; $309E8C
+  LDA.b #$FF                            ; $309E8F
+  STA.w $0DB5                           ; $309E91
+  LDX.w $0DB2                           ; $309E94
+  LDA.b #$04                            ; $309E97
+CODE_309E99:
+  STA.w $0DB4,x                         ; $309E99
+  DEX                                   ; $309E9C
+  BPL CODE_309E99                       ; $309E9D
+  STA.w $0DBE                           ; $309E9F
+  STZ.w $0DBF                           ; $309EA2
+  STZ.w $0DC1                           ; $309EA5
+  STZ.b $19                             ; $309EA8
+  STZ.w $0DC2                           ; $309EAA
+  STZ.w $13C9                           ; $309EAD
+  REP.b #$20                            ; $309EB0
+  STZ.w $0DB6                           ; $309EB2
+  STZ.w $0DB8                           ; $309EB5
+  STZ.w $0DBA                           ; $309EB8
+  STZ.w $0DC2                           ; $309EBB
+  STZ.w $0F48                           ; $309EBE
+  STZ.w $0F34                           ; $309EC1
+  STZ.w $0F37                           ; $309EC4
+  SEP.b #$20                            ; $309EC7
+  STZ.w $0F36                           ; $309EC9
+  STZ.w $0F39                           ; $309ECC
+  STZ.w $0DD5                           ; $309ECF
+  STZ.w $0DB3                           ; $309ED2
+
+CODE_309ED5:
+  JSR SMW_SetFadeDelay1                 ; $309ED5
+  LDY.b #$0B                            ; $309ED8
+  JMP SMW_SetGameModeY                  ; $309EDA
+  incbin "!baserom":$181EDD..$181EF5    ; $309EDD-$309EF4 (24 bytes)
+
+SMW_DrawMenuCursor:
+  LDX.w $1B92                           ; $309EF5  blinks the cursor of $1B92 via the stripe buffer ($1B91 timer)
+  LDA.w $9EF1,x                         ; $309EF8
+  TAX                                   ; $309EFB
+  LDA.w $1B91                           ; $309EFC
+  EOR.b #$1F                            ; $309EFF
+  AND.b #$18                            ; $309F01
+  BNE CODE_309F07                       ; $309F03
+  LDX.b #$00                            ; $309F05
+CODE_309F07:
+  STX.b $00                             ; $309F07
+  LDA.l $7F837B                         ; $309F09
+  TAX                                   ; $309F0D
+  REP.b #$20                            ; $309F0E
+  LDA.w $9EDD,y                         ; $309F10
+  STA.b $8A                             ; $309F13
+  STA.b $02                             ; $309F15
+  LDA.w $9EE7,y                         ; $309F17
+CODE_309F1A:
+  XBA                                   ; $309F1A
+  STA.l $7F837D,x                       ; $309F1B
+  XBA                                   ; $309F1F
+  CLC                                   ; $309F20
+  ADC.w #$0040                          ; $309F21
+  PHA                                   ; $309F24
+  LDA.w #$0100                          ; $309F25
+  STA.l $7F837F,x                       ; $309F28
+  LDA.w #$38FC                          ; $309F2C
+  LSR.b $00                             ; $309F2F
+  BCC CODE_309F36                       ; $309F31
+  LDA.w #$3D2E                          ; $309F33
+CODE_309F36:
+  STA.l $7F8381,x                       ; $309F36
+  PLA                                   ; $309F3A
+  INX                                   ; $309F3B
+  INX                                   ; $309F3C
+  INX                                   ; $309F3D
+  INX                                   ; $309F3E
+  INX                                   ; $309F3F
+  INX                                   ; $309F40
+  DEC.b $02                             ; $309F41
+  BNE CODE_309F1A                       ; $309F43
+  SEP.b #$20                            ; $309F45
+
+SMW_SetStripeBufferEnd:
+  TXA                                   ; $309F47  $7F837B = X, $7F837D,x = $FF
+  STA.l $7F837B                         ; $309F48
+  LDA.b #$FF                            ; $309F4C
+  STA.l $7F837D,x                       ; $309F4E
+  RTS                                   ; $309F52
+  incbin "!baserom":$181F53..$181F79    ; $309F53-$309F78 (38 bytes)
 
 SMW_ClearSaveBuffer:
   LDX.b #$8D                            ; $309F79  zero $1F49 file buffer, defaults from $309EE2
@@ -2529,9 +3431,25 @@ CODE_309F92:
 
 SMW_SetFadeDelay1:
   LDA.b #$01                            ; $309F9C  $0DB1 = 1
-  STA.w $0DB1                           ; $309F9E
+
+SMW_SetFadeDelay:
+  STA.w $0DB1                           ; $309F9E  $0DB1 = A
   RTS                                   ; $309FA1
-  incbin "!baserom":$181FA2..$181FBF    ; $309FA2-$309FBE (29 bytes)
+DATA_309FA2:
+; data, 4 bytes (extent guessed); from read at $349E3F
+  incbin "!baserom":$181FA2..$181FA6    ; $309FA2-$309FA5 (4 bytes)
+DATA_309FA6:
+; data, 4 bytes (extent guessed); from read at $349E46
+  incbin "!baserom":$181FA6..$181FAA    ; $309FA6-$309FA9 (4 bytes)
+SMW_GM_MosaicFade:
+  DEC.w $0DB1                           ; $309FAA  modes 0F/13: brightness plus mosaic $0DB0
+  BPL CODE_309FF2                       ; $309FAD
+  JSR SMW_SetFadeDelay1                 ; $309FAF
+  LDY.w $0DAF                           ; $309FB2
+  LDA.w $0DB0                           ; $309FB5
+  CLC                                   ; $309FB8
+  ADC.w $9FA4,y                         ; $309FB9
+  STA.w $0DB0                           ; $309FBC
 CODE_309FBF:
   LDA.w $0DAE                           ; $309FBF
   CLC                                   ; $309FC2
@@ -2540,8 +3458,8 @@ CODE_309FBF:
   CMP.w $9FA6,y                         ; $309FC9
   BNE CODE_309FEA                       ; $309FCC
 
-CODE_309FCE:
-  INC.w $0100                           ; $309FCE
+SMW_FinishFade:
+  INC.w $0100                           ; $309FCE  INC $0100 (mode 3 with $701FF2 -> Shell_ExitToGameSelect), flip $0DAF, mosaic $2106
   LDA.l $701FF2                         ; $309FD1
   BEQ CODE_309FE2                       ; $309FD5
   LDA.w $0100                           ; $309FD7
@@ -2562,12 +3480,19 @@ SMW_GM_Fade:
   DEC.w $0DB1                           ; $309FF3  modes 02/05/0B/0D/15/18/1A/1C/1E/20/22/24/26: step brightness $0DAE, then next mode
   BPL CODE_309FF2                       ; $309FF6
   JSR SMW_SetFadeDelay1                 ; $309FF8
+CODE_309FFB:
   LDY.w $0DAF                           ; $309FFB
   BRA CODE_309FBF                       ; $309FFE
-  incbin "!baserom":$182000..$18203C    ; $30A000-$30A03B (60 bytes)
+SMW_GM_SlowFade:
+  DEC.w $0DB1                           ; $30A000  mode 28: fade with 8-frame step delay
+  BPL CODE_309FF2                       ; $30A003
+  LDA.b #$08                            ; $30A005
+  JSR SMW_SetFadeDelay                  ; $30A007
+  BRA CODE_309FFB                       ; $30A00A
+  incbin "!baserom":$18200C..$18203C    ; $30A00C-$30A03B (48 bytes)
 
-CODE_30A03C:
-  LDA.w $1931                           ; $30A03C
+SMW_InitLayer3Setting:
+  LDA.w $1931                           ; $30A03C  $1BE3 by tileset $1931 (table $309F9B) -> $1403, layer 3 offsets
   ASL                                   ; $30A03F
   CLC                                   ; $30A040
   ADC.w $1931                           ; $30A041
@@ -2583,7 +3508,7 @@ CODE_30A03C:
   STA.w $1403                           ; $30A055
   LSR                                   ; $30A058
   PHP                                   ; $30A059
-  JSR CODE_30A0C9                       ; $30A05A
+  JSR SMW_ClearLayer2TileArea           ; $30A05A
   LDA.b #$70                            ; $30A05D
   PLP                                   ; $30A05F
   BEQ CODE_30A064                       ; $30A060
@@ -2647,8 +3572,8 @@ CODE_30A0A3:
 CODE_30A0C8:
   RTS                                   ; $30A0C8
 
-CODE_30A0C9:
-  REP.b #$30                            ; $30A0C9
+SMW_ClearLayer2TileArea:
+  REP.b #$30                            ; $30A0C9  zero $58 words per $200 of $7EE300-$7EFAFF, $5B |= $80
   LDX.w #$0100                          ; $30A0CB
 CODE_30A0CE:
   LDY.w #$0058                          ; $30A0CE
@@ -2669,7 +3594,152 @@ CODE_30A0D4:
   LDA.b #$80                            ; $30A0EA
   TSB.b $5B                             ; $30A0EC
   RTS                                   ; $30A0EE
-  incbin "!baserom":$1820EF..$18225E    ; $30A0EF-$30A25D (367 bytes)
+  incbin "!baserom":$1820EF..$18210B    ; $30A0EF-$30A10A (28 bytes)
+SMW_GM_LoadOverworld:
+  JSR SMW_DisableNMIForceBlank          ; $30A10B  mode 0C
+  LDA.w $1B9C                           ; $30A10E
+  BEQ CODE_30A117                       ; $30A111
+  JSL SMW_SetOWPlayerWarpPos            ; $30A113
+CODE_30A117:
+  JSR SMW_ClearLevelRAM                 ; $30A117
+  LDA.w $0109                           ; $30A11A
+  BEQ CODE_30A134                       ; $30A11D
+  LDA.b #$90                            ; $30A11F
+  STA.w $1DF5                           ; $30A121
+  STZ.w $1F11                           ; $30A124
+  LDA.b #$F0                            ; $30A127
+  STA.w $0DB0                           ; $30A129
+  LDA.b #$10                            ; $30A12C
+  STA.w $0100                           ; $30A12E
+  JMP SMW_EnableNMIAndAutoJoy           ; $30A131
+CODE_30A134:
+  JSR SMW_ClearLayer3AndOAM             ; $30A134
+  JSR SMW_UploadMusicBank_4E98E9        ; $30A137
+  JSR SMW_InitPPURegisters              ; $30A13A
+  STZ.w $0DDA                           ; $30A13D
+  LDX.w $0DB3                           ; $30A140
+  LDA.w $0DBE                           ; $30A143
+  BPL CODE_30A14B                       ; $30A146
+  INC.w $1B87                           ; $30A148
+CODE_30A14B:
+  STA.w $0DB4,x                         ; $30A14B
+  LDA.b $19                             ; $30A14E
+  STA.w $0DB8,x                         ; $30A150
+  LDA.w $0DBF                           ; $30A153
+  STA.w $0DB6,x                         ; $30A156
+  LDA.w $0DC1                           ; $30A159
+  BEQ CODE_30A161                       ; $30A15C
+  LDA.w $13C7                           ; $30A15E
+CODE_30A161:
+  STA.w $0DBA,x                         ; $30A161
+  LDA.w $0DC2                           ; $30A164
+  STA.w $0DBC,x                         ; $30A167
+  LDA.b #$03                            ; $30A16A
+  STA.b $44                             ; $30A16C
+  LDA.b #$30                            ; $30A16E
+  LDX.b #$15                            ; $30A170
+  LDY.w $13C9                           ; $30A172
+  BEQ CODE_30A19F                       ; $30A175
+  JSR SMW_CopyFileToOWState             ; $30A177
+  LDA.w $1F2E                           ; $30A17A
+  BNE CODE_30A185                       ; $30A17D
+  JSR SMW_SetGameMode02                 ; $30A17F
+  JMP SMW_NextGameModeEnableNMI         ; $30A182
+CODE_30A185:
+  JSL SMW_OWLoadLayer1Map               ; $30A185
+  REP.b #$20                            ; $30A189
+  LDA.w #$318C                          ; $30A18B
+  STA.w $0701                           ; $30A18E
+  SEP.b #$20                            ; $30A191
+  LDA.b #$30                            ; $30A193
+  STA.b $43                             ; $30A195
+  LDA.b #$20                            ; $30A197
+  STA.b $44                             ; $30A199
+  LDA.b #$B3                            ; $30A19B
+  LDX.b #$17                            ; $30A19D
+CODE_30A19F:
+  LDY.b #$02                            ; $30A19F
+  JSR SMW_SetMainSubScreens             ; $30A1A1
+  STX.w $212E                           ; $30A1A4
+  STY.w $212F                           ; $30A1A7
+  JSL SMW_LoadOverworldMap              ; $30A1AA
+  LDX.w $0DB3                           ; $30A1AE
+  LDA.w $1F11,x                         ; $30A1B1
+  ASL                                   ; $30A1B4
+  TAX                                   ; $30A1B5
+  REP.b #$20                            ; $30A1B6
+  LDA.w $A0EF,x                         ; $30A1B8
+  STA.b $1A                             ; $30A1BB
+  STA.b $1E                             ; $30A1BD
+  LDA.w $A0FD,x                         ; $30A1BF
+  STA.b $1C                             ; $30A1C2
+  STA.b $20                             ; $30A1C4
+  SEP.b #$20                            ; $30A1C6
+  JSR SMW_UploadLevelGfx                ; $30A1C8
+  LDY.b #$14                            ; $30A1CB
+  JSL SMW_DecompressGfxFile             ; $30A1CD
+  JSR SMW_LoadOverworldPalettes         ; $30A1D1
+  JSR SMW_UploadPalette                 ; $30A1D4
+  LDA.b #$06                            ; $30A1D7
+  STA.b $12                             ; $30A1D9
+  JSR SMW_UploadStripeByIndex           ; $30A1DB
+  JSL SMW_BuildLivesStripe              ; $30A1DE
+  JSR SMW_UploadStripeByIndex           ; $30A1E2
+  JSL SMW_InitOverworldPlayer           ; $30A1E5
+  JSL SMW_OWBuildInitialTilemaps        ; $30A1E9
+  LDA.b #$F0                            ; $30A1ED
+  STA.b $3F                             ; $30A1EF
+  JSR SMW_PackOAMSizeBits               ; $30A1F1
+  JSR SMW_UploadStripeByIndex           ; $30A1F4
+  STZ.w $13D9                           ; $30A1F7
+  JSR SMW_SetFadeDelay1                 ; $30A1FA
+  LDA.b #$02                            ; $30A1FD
+  STA.w $0D9B                           ; $30A1FF
+  REP.b #$10                            ; $30A202
+  LDX.w #$01DE                          ; $30A204
+  LDA.b #$FF                            ; $30A207
+CODE_30A209:
+  STZ.w $04A0,x                         ; $30A209
+  STA.w $04A1,x                         ; $30A20C
+  DEX                                   ; $30A20F
+  DEX                                   ; $30A210
+  BPL CODE_30A209                       ; $30A211
+  JSR SMW_EnableWindowHDMA              ; $30A213
+  JMP SMW_NextGameModeEnableNMI         ; $30A216
+
+SMW_CopyFileToOWState:
+  REP.b #$10                            ; $30A219  $1F49 -> $1EA2 ($8D bytes)
+  LDX.w #$008C                          ; $30A21B
+CODE_30A21E:
+  LDA.w $1F49,x                         ; $30A21E
+  STA.w $1EA2,x                         ; $30A221
+  DEX                                   ; $30A224
+  BPL CODE_30A21E                       ; $30A225
+  SEP.b #$10                            ; $30A227
+  RTS                                   ; $30A229
+
+SMW_ClearLevelRAM:
+  REP.b #$10                            ; $30A22A  zero $1A-$D7 and $13D3-$1BA1
+  SEP.b #$20                            ; $30A22C
+  LDX.w #$00BD                          ; $30A22E
+CODE_30A231:
+  STZ.b $1A,x                           ; $30A231
+  DEX                                   ; $30A233
+  BPL CODE_30A231                       ; $30A234
+  LDX.w #$07CE                          ; $30A236
+CODE_30A239:
+  STZ.w $13D3,x                         ; $30A239
+  DEX                                   ; $30A23C
+  BPL CODE_30A239                       ; $30A23D
+  SEP.b #$10                            ; $30A23F
+  RTS                                   ; $30A241
+SMW_GM_Overworld:
+  JSR SMW_ReadControllerPortBits        ; $30A242  mode 0E: JSL overworld main $34:8241 each frame
+  INC.b $14                             ; $30A245
+  JSL $7F8000                           ; $30A247
+  JSL SMW_OverworldMain                 ; $30A24B
+  JMP SMW_PackOAMSizeBits               ; $30A24F
+  incbin "!baserom":$182252..$18225E    ; $30A252-$30A25D (12 bytes)
 
 SMW_GM_Level:
   LDA.w $1426                           ; $30A25E  mode 14: main level frame
@@ -2686,7 +3756,7 @@ CODE_30A268:
   JSR SMW_ClearControllerInput          ; $30A276
   CMP.b #$24                            ; $30A279
   BCS CODE_30A284                       ; $30A27B
-  JSR CODE_30CA14                       ; $30A27D
+  JSR SMW_SetPlayerGoalPose             ; $30A27D
   LDA.b #$0D                            ; $30A280
   STA.b $71                             ; $30A282
 CODE_30A284:
@@ -2752,7 +3822,7 @@ CODE_30A30D:
 CODE_30A30E:
   LDA.w $0D9B                           ; $30A30E
   BPL CODE_30A319                       ; $30A311
-  JSR CODE_3098A5                       ; $30A313
+  JSR SMW_UpdateMode7Level              ; $30A313
   JMP CODE_30A32D                       ; $30A316
 CODE_30A319:
   JSL $7F8000                           ; $30A319
@@ -2875,9 +3945,9 @@ CODE_30A417:
   LSR                                   ; $30A41E
   ADC.b $00                             ; $30A41F
   TAY                                   ; $30A421
-  LDA.w DATA_30B5FC,y                   ; $30A422
+  LDA.w $B5FC,y                         ; $30A422
   STA.w $2122                           ; $30A425
-  LDA.w DATA_30B5FD,y                   ; $30A428
+  LDA.w $B5FD,y                         ; $30A428
   STA.w $2122                           ; $30A42B
   RTS                                   ; $30A42E
 
@@ -3065,7 +4135,7 @@ SMW_GM_PrepareLevel:
   STZ.w $143A                           ; $30A59B
   JSR SMW_InitPPURegisters              ; $30A59E
   JSR SMW_InitStatusBarTilemap          ; $30A5A1
-  JSL CODE_3580AB                       ; $30A5A4
+  JSL SMW_DrawInitialLevelTilemaps      ; $30A5A4
   LDA.w $0D9B                           ; $30A5A8
   BPL CODE_30A5B2                       ; $30A5AB
   JSR SMW_InitMode7Level                ; $30A5AD
@@ -3074,10 +4144,10 @@ CODE_30A5B2:
   JSR SMW_UploadLevelGfx                ; $30A5B2
   JSR SMW_LoadLevelPalettes             ; $30A5B5
   JSL SMW_InitLayer3Scroll              ; $30A5B8
-  JSR CODE_30A03C                       ; $30A5BC
-  JSR CODE_30A5F2                       ; $30A5BF
-  JSR CODE_3092B1                       ; $30A5C2
-  JSR CODE_309888                       ; $30A5C5
+  JSR SMW_InitLayer3Setting             ; $30A5BC
+  JSR SMW_RunAllAnimatedTileFrames      ; $30A5BF
+  JSR SMW_DisableHDMAClearWindow        ; $30A5C2
+  JSR SMW_RunPlayerAndSpritesOnce       ; $30A5C5
 CODE_30A5C8:
   JSR SMW_UploadPalette                 ; $30A5C8
   JSR SMW_SetFadeDelay1                 ; $30A5CB
@@ -3096,8 +4166,8 @@ CODE_30A5C8:
   JSR SMW_PackOAMSizeBits               ; $30A5EC
   JMP SMW_NextGameModeEnableNMI         ; $30A5EF
 
-CODE_30A5F2:
-  LDA.b #$E7                            ; $30A5F2
+SMW_RunAllAnimatedTileFrames:
+  LDA.b #$E7                            ; $30A5F2  $14 &= $18, then 8 frames of SMW_UpdateAnimatedTiles + upload
   TRB.b $14                             ; $30A5F4
 CODE_30A5F6:
   JSL SMW_UpdateAnimatedTiles           ; $30A5F6
@@ -3177,11 +4247,11 @@ CODE_30A6AF:
   LDX.b #$0A                            ; $30A6B5
   LDY.b #$00                            ; $30A6B7
   LDA.w $0DC1                           ; $30A6B9
-  BEQ CODE_30A6C0                       ; $30A6BC
+  BEQ SMW_SetPlayerStateAndPipeTimer    ; $30A6BC
   LDY.b #$0F                            ; $30A6BE
 
-CODE_30A6C0:
-  STX.b $71                             ; $30A6C0
+SMW_SetPlayerStateAndPipeTimer:
+  STX.b $71                             ; $30A6C0  STX $71, STY $88
   STY.b $88                             ; $30A6C2
   RTS                                   ; $30A6C4
 CODE_30A6C5:
@@ -3237,7 +4307,7 @@ CODE_30A70F:
   TSB.b $96                             ; $30A725
   LDX.b #$07                            ; $30A727
   LDY.b #$20                            ; $30A729
-  BRA CODE_30A6C0                       ; $30A72B
+  BRA SMW_SetPlayerStateAndPipeTimer    ; $30A72B
 CODE_30A72D:
   STY.b $85                             ; $30A72D
   LDA.w $13CF                           ; $30A72F
@@ -3270,7 +4340,7 @@ CODE_30A761:
   LDY.b #$1C                            ; $30A761
 CODE_30A763:
   STY.b $7D                             ; $30A763
-  JSR CODE_30A6C0                       ; $30A765
+  JSR SMW_SetPlayerStateAndPipeTimer    ; $30A765
   LDA.w $187A                           ; $30A768
   BEQ CODE_30A78E                       ; $30A76B
   LDX.b $89                             ; $30A76D
@@ -3294,8 +4364,8 @@ CODE_30A763:
 CODE_30A78E:
   RTS                                   ; $30A78E
 
-CODE_30A78F:
-  REP.b #$20                            ; $30A78F
+SMW_InitLayer2VertOffset:
+  REP.b #$20                            ; $30A78F  $1417 from $20/$1C by scroll type $1414; $142A = $80
   LDY.w $1414                           ; $30A791
   BEQ CODE_30A7B2                       ; $30A794
   DEY                                   ; $30A796
@@ -3363,7 +4433,85 @@ SMW_UploadBigTextGfx:
   STX.w $420B                           ; $30A820
   SEP.b #$20                            ; $30A823
   RTS                                   ; $30A825
-  incbin "!baserom":$182826..$18298C    ; $30A826-$30A98B (358 bytes)
+
+SMW_BuildBigTextGfx:
+  LDY.b #$0F                            ; $30A826  builds the large-letter message tiles into $7F977B/$0BF6 and sets $143A
+  JSL SMW_DecompressGfxFile             ; $30A828
+  LDA.w $1425                           ; $30A82C
+  REP.b #$30                            ; $30A82F
+  BEQ CODE_30A83B                       ; $30A831
+  LDA.b $00                             ; $30A833
+  CLC                                   ; $30A835
+  ADC.w #$0030                          ; $30A836
+  STA.b $00                             ; $30A839
+CODE_30A83B:
+  LDX.w #$0000                          ; $30A83B
+CODE_30A83E:
+  LDY.w #$0008                          ; $30A83E
+CODE_30A841:
+  LDA.b [$00]                           ; $30A841
+  STA.l $7F977B,x                       ; $30A843
+  INX                                   ; $30A847
+  INX                                   ; $30A848
+  INC.b $00                             ; $30A849
+  INC.b $00                             ; $30A84B
+  DEY                                   ; $30A84D
+  BNE CODE_30A841                       ; $30A84E
+  LDY.w #$0008                          ; $30A850
+CODE_30A853:
+  LDA.b [$00]                           ; $30A853
+  AND.w #$00FF                          ; $30A855
+  STA.l $7F977B,x                       ; $30A858
+  INX                                   ; $30A85C
+  INX                                   ; $30A85D
+  INC.b $00                             ; $30A85E
+  DEY                                   ; $30A860
+  BNE CODE_30A853                       ; $30A861
+  CPX.w #$0300                          ; $30A863
+  BCC CODE_30A83E                       ; $30A866
+  SEP.b #$30                            ; $30A868
+  LDY.b #$00                            ; $30A86A
+  JSL SMW_DecompressGfxFile             ; $30A86C
+  REP.b #$30                            ; $30A870
+  LDA.w #$B3F0                          ; $30A872
+  STA.b $00                             ; $30A875
+  LDA.w #$7EB3                          ; $30A877
+  STA.b $01                             ; $30A87A
+  LDX.w #$0000                          ; $30A87C
+CODE_30A87F:
+  LDY.w #$0008                          ; $30A87F
+CODE_30A882:
+  LDA.b [$00]                           ; $30A882
+  STA.w $0BF6,x                         ; $30A884
+  INX                                   ; $30A887
+  INX                                   ; $30A888
+  INC.b $00                             ; $30A889
+  INC.b $00                             ; $30A88B
+  DEY                                   ; $30A88D
+  BNE CODE_30A882                       ; $30A88E
+  LDY.w #$0008                          ; $30A890
+CODE_30A893:
+  LDA.b [$00]                           ; $30A893
+  AND.w #$00FF                          ; $30A895
+  STA.w $0BF6,x                         ; $30A898
+  INX                                   ; $30A89B
+  INX                                   ; $30A89C
+  INC.b $00                             ; $30A89D
+  DEY                                   ; $30A89F
+  BNE CODE_30A893                       ; $30A8A0
+  CPX.w #$00C0                          ; $30A8A2
+  BNE CODE_30A8AC                       ; $30A8A5
+  LDA.w #$B570                          ; $30A8A7
+  STA.b $00                             ; $30A8AA
+CODE_30A8AC:
+  CPX.w #$0180                          ; $30A8AC
+  BCC CODE_30A87F                       ; $30A8AF
+  SEP.b #$30                            ; $30A8B1
+  LDA.b #$01                            ; $30A8B3
+  STA.w $143A                           ; $30A8B5
+  STA.w $1935                           ; $30A8B8
+  RTS                                   ; $30A8BB
+  incbin "!baserom":$1828BC..$18298C    ; $30A8BC-$30A98B (208 bytes)
 
 SMW_UploadLayer3AndSpriteGfx:
   STZ.w $2116                           ; $30A98C  GFX files $28-$2B -> VRAM $4000, file 0 -> VRAM $6000
@@ -3472,7 +4620,7 @@ CODE_30AA4B:
   RTS                                   ; $30AA53
 CODE_30AA54:
   BEQ CODE_30AA59                       ; $30AA54
-  JSR CODE_30AB3B                       ; $30AA56
+  JSR SMW_UploadGfx27                   ; $30AA56
 CODE_30AA59:
   LDX.b #$03                            ; $30AA59
   LDA.b #$80                            ; $30AA5B
@@ -3603,8 +4751,8 @@ CODE_30AB1C:
   SEP.b #$20                            ; $30AB38
   RTS                                   ; $30AB3A
 
-CODE_30AB3B:
-  LDY.b #$27                            ; $30AB3B
+SMW_UploadGfx27:
+  LDY.b #$27                            ; $30AB3B  decompress GFX file $27 and write it to VRAM as 3bpp -> 4bpp
   JSL SMW_DecompressGfxFile             ; $30AB3D
   REP.b #$10                            ; $30AB41
   LDY.w #$0000                          ; $30AB43
@@ -3901,8 +5049,8 @@ SMW_LoadTitlePalettes:
   SEP.b #$30                            ; $30ADCF
   RTS                                   ; $30ADD1
 
-CODE_30ADD2:
-  JSR SMW_LoadLevelPalettes             ; $30ADD2
+SMW_LoadMode7LevelPalettes:
+  JSR SMW_LoadLevelPalettes             ; $30ADD2  SMW_LoadLevelPalettes, backdrop $0017, colours $30B180/$30B66C
   REP.b #$30                            ; $30ADD5
   LDA.w #$0017                          ; $30ADD7
   STA.w $0701                           ; $30ADDA
@@ -3927,8 +5075,8 @@ CODE_30ADD2:
   SEP.b #$30                            ; $30AE0B
   RTS                                   ; $30AE0D
 
-CODE_30AE0E:
-  LDA.b #$02                            ; $30AE0E
+SMW_LoadArenaPalettes:
+  LDA.b #$02                            ; $30AE0E  $192E=2/$192D=7, SMW_LoadLevelPalettes, colours $30B604
   STA.w $192E                           ; $30AE10
   LDA.b #$07                            ; $30AE13
   STA.w $192D                           ; $30AE15
@@ -3972,10 +5120,13 @@ CODE_30AE50:
   DEX                                   ; $30AE5A
   BPL CODE_30AE42                       ; $30AE5B
   RTS                                   ; $30AE5D
-  incbin "!baserom":$182E5E..$182F10    ; $30AE5E-$30AF0F (178 bytes)
+  incbin "!baserom":$182E5E..$182EF0    ; $30AE5E-$30AEEF (146 bytes)
+DATA_30AEF0:
+; data, 32 bytes (extent guessed); from read at $30AFB3
+  incbin "!baserom":$182EF0..$182F10    ; $30AEF0-$30AF0F (32 bytes)
 
-CODE_30AF10:
-  LDY.w $1493                           ; $30AF10
+SMW_LevelEndFadeFrame:
+  LDY.w $1493                           ; $30AF10  DEC $1493 every other frame, goal tally under $A0, palette fade
   LDA.b $13                             ; $30AF13
   LSR                                   ; $30AF15
   BCC CODE_30AF1E                       ; $30AF16
@@ -3984,21 +5135,21 @@ CODE_30AF10:
   STY.w $1493                           ; $30AF1B
 CODE_30AF1E:
   CPY.b #$B0                            ; $30AF1E
-  BCS CODE_30AF2E                       ; $30AF20
+  BCS SMW_FadeLevelPaletteStep          ; $30AF20
   LDA.b #$04                            ; $30AF22
   TRB.b $40                             ; $30AF24
   LDA.b #$09                            ; $30AF26
   STA.b $3E                             ; $30AF28
   JSL SMW_RunGoalTally_Long             ; $30AF2A
 
-CODE_30AF2E:
-  LDA.b $13                             ; $30AF2E
+SMW_FadeLevelPaletteStep:
+  LDA.b $13                             ; $30AF2E  every 4 frames until $1495 >= $40: $0703 colours faded into $0905, $0680=3
   AND.b #$03                            ; $30AF30
   BNE CODE_30AF9B                       ; $30AF32
   LDA.w $1495                           ; $30AF34
   CMP.b #$40                            ; $30AF37
   BCS CODE_30AF9B                       ; $30AF39
-  JSR CODE_30AF9C                       ; $30AF3B
+  JSR SMW_GetFadeStepMask               ; $30AF3B
   LDA.w #$01FE                          ; $30AF3E
   STA.w $0905                           ; $30AF41
   LDX.w #$00EE                          ; $30AF44
@@ -4009,7 +5160,7 @@ CODE_30AF4C:
   LDA.w $0905,x                         ; $30AF4C
   STA.b $02                             ; $30AF4F
   LDA.w $0703,x                         ; $30AF51
-  JSR CODE_30AFB9                       ; $30AF54
+  JSR SMW_FadeColorStep                 ; $30AF54
   LDA.b $04                             ; $30AF57
   STA.w $0905,x                         ; $30AF59
   DEX                                   ; $30AF5C
@@ -4026,7 +5177,7 @@ CODE_30AF6D:
   LDA.w $091F,x                         ; $30AF6D
   STA.b $02                             ; $30AF70
   LDA.w $071D,x                         ; $30AF72
-  JSR CODE_30AFB9                       ; $30AF75
+  JSR SMW_FadeColorStep                 ; $30AF75
   LDA.b $04                             ; $30AF78
   STA.w $091F,x                         ; $30AF7A
   DEX                                   ; $30AF7D
@@ -4035,7 +5186,7 @@ CODE_30AF6D:
   LDA.w $0701                           ; $30AF81
   STA.b $02                             ; $30AF84
   LDA.w $0903                           ; $30AF86
-  JSR CODE_30AFB9                       ; $30AF89
+  JSR SMW_FadeColorStep                 ; $30AF89
   LDA.b $04                             ; $30AF8C
   STA.w $0701                           ; $30AF8E
   SEP.b #$30                            ; $30AF91
@@ -4045,8 +5196,8 @@ CODE_30AF6D:
 CODE_30AF9B:
   RTS                                   ; $30AF9B
 
-CODE_30AF9C:
-  TAY                                   ; $30AF9C
+SMW_GetFadeStepMask:
+  TAY                                   ; $30AF9C  $1495 += 2; $0C/$0E step mask from table $30AF12
   INC                                   ; $30AF9D
   INC                                   ; $30AF9E
   STA.w $1495                           ; $30AF9F
@@ -4061,12 +5212,12 @@ CODE_30AF9C:
   TYA                                   ; $30AFAE
   AND.w #$001E                          ; $30AFAF
   TAY                                   ; $30AFB2
-  LDA.w $AEF0,y                         ; $30AFB3
+  LDA.w DATA_30AEF0,y                   ; $30AFB3
   STA.b $0E                             ; $30AFB6
   RTS                                   ; $30AFB8
 
-CODE_30AFB9:
-  STA.b $0A                             ; $30AFB9
+SMW_FadeColorStep:
+  STA.b $0A                             ; $30AFB9  BGR555 A split into R/G/B (indices $06/$08/$0A), stepped by mask $0E -> $04
   AND.w #$001F                          ; $30AFBB
   ASL                                   ; $30AFBE
   ASL                                   ; $30AFBF
@@ -4104,10 +5255,43 @@ CODE_30AFF2:
   DEY                                   ; $30AFFB
   BPL CODE_30AFD8                       ; $30AFFC
   RTS                                   ; $30AFFE
-  incbin "!baserom":$182FFF..$183037    ; $30AFFF-$30B036 (56 bytes)
 
-CODE_30B037:
-  JSR CODE_30AF2E                       ; $30B037
+SMW_FadeOWPaletteStep:
+  PHB                                   ; $30AFFF  overworld: $0783 colours faded into $0907, difference -> $0979
+  PHK                                   ; $30B000
+  PLB                                   ; $30B001
+  JSR SMW_GetFadeStepMask               ; $30B002
+  LDX.w #$006E                          ; $30B005
+CODE_30B008:
+  LDY.w #$0008                          ; $30B008
+CODE_30B00B:
+  LDA.w $0907,x                         ; $30B00B
+  STA.b $02                             ; $30B00E
+  LDA.w $0783,x                         ; $30B010
+  PHY                                   ; $30B013
+  JSR SMW_FadeColorStep                 ; $30B014
+  PLY                                   ; $30B017
+  LDA.b $04                             ; $30B018
+  STA.w $0907,x                         ; $30B01A
+  LDA.w $0783,x                         ; $30B01D
+  SEC                                   ; $30B020
+  SBC.b $04                             ; $30B021
+  STA.w $0979,x                         ; $30B023
+  DEX                                   ; $30B026
+  DEX                                   ; $30B027
+  DEY                                   ; $30B028
+  BNE CODE_30B00B                       ; $30B029
+  TXA                                   ; $30B02B
+  SEC                                   ; $30B02C
+  SBC.w #$0010                          ; $30B02D
+  TAX                                   ; $30B030
+  BPL CODE_30B008                       ; $30B031
+  SEP.b #$30                            ; $30B033
+  PLB                                   ; $30B035
+  RTL                                   ; $30B036
+
+SMW_FadeLevelAndPlayerPalette:
+  JSR SMW_FadeLevelPaletteStep          ; $30B037  SMW_FadeLevelPaletteStep, then player palette [$0D82] -> $0A11 and $0823 -> $0A25 faded
   LDA.w $0680                           ; $30B03A
   CMP.b #$03                            ; $30B03D
   BNE CODE_30B089                       ; $30B03F
@@ -4133,7 +5317,7 @@ CODE_30B066:
   LDA.w $0A25,x                         ; $30B066
   STA.b $02                             ; $30B069
   LDA.w $0823,x                         ; $30B06B
-  JSR CODE_30AFB9                       ; $30B06E
+  JSR SMW_FadeColorStep                 ; $30B06E
   LDA.b $04                             ; $30B071
   STA.w $0A25,x                         ; $30B073
   DEX                                   ; $30B076
@@ -4154,14 +5338,8 @@ DATA_30B090:
 ; data, 1342 bytes (extent guessed); from read at $2BABE9
   incbin "!baserom":$183090..$1835CE    ; $30B090-$30B5CD (1342 bytes)
 DATA_30B5CE:
-; data, 46 bytes (extent guessed); from read at $33E02F
-  incbin "!baserom":$1835CE..$1835FC    ; $30B5CE-$30B5FB (46 bytes)
-DATA_30B5FC:
-; data, 1 bytes (extent guessed); from read at $30A422
-  incbin "!baserom":$1835FC..$1835FD    ; $30B5FC-$30B5FC (1 bytes)
-DATA_30B5FD:
-; data, 145 bytes (extent guessed); from read at $30A428
-  incbin "!baserom":$1835FD..$18368E    ; $30B5FD-$30B68D (145 bytes)
+; data, 192 bytes (extent guessed); from read at $33E02F
+  incbin "!baserom":$1835CE..$18368E    ; $30B5CE-$30B68D (192 bytes)
 DATA_30B68E:
 ; data, 490 bytes (extent guessed); from read at $33E044
   incbin "!baserom":$18368E..$183878    ; $30B68E-$30B877 (490 bytes)
@@ -4620,8 +5798,8 @@ DATA_30BFE9:
 ; data, 8 bytes (extent guessed); from read at $30C03F
   incbin "!baserom":$183FE9..$183FF1    ; $30BFE9-$30BFF0 (8 bytes)
 
-CODE_30BFF1:
-  REP.b #$30                            ; $30BFF1  executed in the emulator, not reached by the static trace
+SMW_SetItemMemoryBit:
+  REP.b #$30                            ; $30BFF1  block $9A/$98 -> bit in $19F8 (set selected by $13BE)
   LDA.b $9A                             ; $30BFF3
   AND.w #$FF00                          ; $30BFF5
   LSR                                   ; $30BFF8
@@ -4676,7 +5854,7 @@ DATA_30C04F:
   incbin "!baserom":$18404F..$184058    ; $30C04F-$30C057 (9 bytes)
 
 SMW_Map16Change_00:
-  JSR CODE_30BFF1                       ; $30C058  executed in the emulator, not reached by the static trace
+  JSR SMW_SetItemMemoryBit              ; $30C058  executed in the emulator, not reached by the static trace
 SMW_Map16Change_01:
   REP.b #$30                            ; $30C05B
   LDA.b $98                             ; $30C05D
@@ -4710,7 +5888,7 @@ DATA_30C096:
   incbin "!baserom":$184096..$1840A5    ; $30C096-$30C0A4 (15 bytes)
 
 SMW_Map16Change_15:
-  JSR CODE_30BFF1                       ; $30C0A5  executed in the emulator, not reached by the static trace
+  JSR SMW_SetItemMemoryBit              ; $30C0A5  executed in the emulator, not reached by the static trace
 SMW_Map16Change_08:
   REP.b #$30                            ; $30C0A8
   LDA.b $98                             ; $30C0AA
@@ -4828,7 +6006,7 @@ CODE_30C18F:
   RTS                                   ; $30C18F
 
 SMW_Map16Change_17:
-  JSR CODE_30BFF1                       ; $30C190  executed in the emulator, not reached by the static trace
+  JSR SMW_SetItemMemoryBit              ; $30C190  executed in the emulator, not reached by the static trace
   REP.b #$30                            ; $30C193
   LDA.b $98                             ; $30C195
   AND.w #$01F0                          ; $30C197
@@ -5095,7 +6273,7 @@ SMW_ProcessPlayer:
   STZ.b $78                             ; $30C46E  circle-window transition ($1433/$1434) then SMW_RunPlayerState
   LDA.w $13CB                           ; $30C470
   BPL CODE_30C47C                       ; $30C473
-  JSL CODE_31C58A                       ; $30C475
+  JSL SMW_GiveStarPower                 ; $30C475
   STZ.w $13CB                           ; $30C479
 CODE_30C47C:
   LDY.w $1434                           ; $30C47C
@@ -5115,7 +6293,7 @@ CODE_30C47C:
   JSR SMW_ClearSpriteStatuses           ; $30C49B
   LDA.b #$02                            ; $30C49E
   LDY.b #$0B                            ; $30C4A0
-  JSR CODE_30C9E1                       ; $30C4A2
+  JSR SMW_EndLevelWithExit              ; $30C4A2
   LDY.b #$00                            ; $30C4A5
 CODE_30C4A7:
   STY.w $1434                           ; $30C4A7
@@ -5251,7 +6429,7 @@ SMW_PlayerState_0B:
   STZ.w $13ED                           ; $30C595
   LDA.w $1493                           ; $30C598
   BEQ CODE_30C5AB                       ; $30C59B
-  JSL CODE_2BAB13                       ; $30C59D
+  JSL SMW_UpdateEndingWindow_Long       ; $30C59D
   LDA.w $0100                           ; $30C5A1
   CMP.b #$14                            ; $30C5A4
   BEQ CODE_30C5AE                       ; $30C5A6
@@ -5264,7 +6442,7 @@ CODE_30C5AE:
   LDA.b #$07                            ; $30C5B3
   STA.w $1928                           ; $30C5B5
   JSR SMW_ClearControllerInput          ; $30C5B8
-  JMP CODE_30CD11                       ; $30C5BB
+  JMP SMW_PlayerMoveAndInteract         ; $30C5BB
   incbin "!baserom":$1845BE..$1846C4    ; $30C5BE-$30C6C3 (262 bytes)
 SMW_PlayerState_0C:
   JSR SMW_ClearControllerInput          ; $30C6C4
@@ -5342,7 +6520,7 @@ CODE_30C74B:
   PHA                                   ; $30C74B
   AND.b #$10                            ; $30C74C
   BEQ CODE_30C754                       ; $30C74E
-  JSL CODE_2BD4A4                       ; $30C750
+  JSL SMW_CutsceneDrawTilesAtPlayer     ; $30C750
 CODE_30C754:
   PLA                                   ; $30C754
   TAY                                   ; $30C755
@@ -5412,7 +6590,7 @@ CODE_30C7C6:
   LDA.w $C5B7,y                         ; $30C7C7
   STA.w $13E0                           ; $30C7CA
   STZ.w $148F                           ; $30C7CD
-  JSR CODE_30D7EB                       ; $30C7D0
+  JSR SMW_PlayerCapeFlight              ; $30C7D0
 CODE_30C7D3:
   DEC.b $88                             ; $30C7D3
 
@@ -5423,7 +6601,7 @@ SMW_PlayerState_08:
   JSR SMW_ClearControllerInput          ; $30C7DA
   LDA.b #$0B                            ; $30C7DD
   STA.b $72                             ; $30C7DF
-  JSR CODE_30D7EB                       ; $30C7E1
+  JSR SMW_PlayerCapeFlight              ; $30C7E1
   LDA.b $7D                             ; $30C7E4
   BPL CODE_30C7EC                       ; $30C7E6
   CMP.b #$90                            ; $30C7E8
@@ -5458,7 +6636,7 @@ CODE_30C804:
   INY                                   ; $30C81A
   INY                                   ; $30C81B
   STY.w $1B95                           ; $30C81C
-  JSR CODE_30D260                       ; $30C81F
+  JSR SMW_StartSublevelTransition       ; $30C81F
 CODE_30C822:
   JMP CODE_30CD7C                       ; $30C822
   incbin "!baserom":$184825..$18484D    ; $30C825-$30C84C (40 bytes)
@@ -5468,13 +6646,13 @@ SMW_PlayerState_0A:
   BIT.w $A61E,x                         ; $30C853
   BMI CODE_30C866                       ; $30C856
   BVS CODE_30C860                       ; $30C858
-  JSL CODE_32F570                       ; $30C85A
+  JSL SMW_PlayerState0A_Anim_Long       ; $30C85A
   BRA CODE_30C86A                       ; $30C85E
 CODE_30C860:
-  JSL CODE_32F580                       ; $30C860
+  JSL SMW_PlayerState0A_DrawTilesBit6_Long; $30C860
   BRA CODE_30C86A                       ; $30C864
 CODE_30C866:
-  JSL CODE_32F578                       ; $30C866
+  JSL SMW_PlayerState0A_AnimBit7_Long   ; $30C866
 CODE_30C86A:
   LDX.b $88                             ; $30C86A
   LDA.b $16                             ; $30C86C
@@ -5565,7 +6743,7 @@ CODE_30C8F2:
 CODE_30C912:
   LDA.w $13D2                           ; $30C912
   BNE CODE_30C925                       ; $30C915
-  JSR CODE_30B037                       ; $30C917
+  JSR SMW_FadeLevelAndPlayerPalette     ; $30C917
   LDA.w $1495                           ; $30C91A
   CMP.b #$40                            ; $30C91D
   BCC CODE_30C94C                       ; $30C91F
@@ -5587,7 +6765,7 @@ CODE_30C925:
 CODE_30C93D:
   LDY.b #$0B                            ; $30C93D
   LDA.b #$01                            ; $30C93F
-  JMP CODE_30C9E1                       ; $30C941
+  JMP SMW_EndLevelWithExit              ; $30C941
 CODE_30C944:
   LDA.b #$6A                            ; $30C944
   STA.w $1DF5                           ; $30C946
@@ -5595,7 +6773,7 @@ CODE_30C944:
 CODE_30C94C:
   RTS                                   ; $30C94C
 CODE_30C94D:
-  JSR CODE_30AF10                       ; $30C94D
+  JSR SMW_LevelEndFadeFrame             ; $30C94D
   LDA.w $1B99                           ; $30C950
   BNE CODE_30C992                       ; $30C953
   LDA.w $1493                           ; $30C955
@@ -5614,7 +6792,7 @@ CODE_30C96D:
   LDA.b $7B                             ; $30C96D
   BNE CODE_30C987                       ; $30C96F
   STZ.w $1411                           ; $30C971
-  JSR CODE_30CA21                       ; $30C974
+  JSR SMW_SetCircleWindowFull           ; $30C974
   INC.w $1B99                           ; $30C977
   LDA.b #$6E                            ; $30C97A
   STA.w $1492                           ; $30C97C
@@ -5622,10 +6800,10 @@ CODE_30C96D:
   STA.w $1494                           ; $30C981
   STZ.w $1495                           ; $30C984
 CODE_30C987:
-  JMP CODE_30CD11                       ; $30C987
+  JMP SMW_PlayerMoveAndInteract         ; $30C987
   incbin "!baserom":$18498A..$184992    ; $30C98A-$30C991 (8 bytes)
 CODE_30C992:
-  JSR CODE_30CA14                       ; $30C992
+  JSR SMW_SetPlayerGoalPose             ; $30C992
   LDA.w $1492                           ; $30C995
   BEQ CODE_30C9A5                       ; $30C998
   DEC.w $1492                           ; $30C99A
@@ -5638,7 +6816,7 @@ CODE_30C9A5:
   JSR CODE_30CA27                       ; $30C9A5
   LDA.b #$01                            ; $30C9A8
   STA.b $15                             ; $30C9AA
-  JSR CODE_30CD11                       ; $30C9AC
+  JSR SMW_PlayerMoveAndInteract         ; $30C9AC
   LDA.w $1433                           ; $30C9AF
   BNE CODE_30CA13                       ; $30C9B2
   LDA.w $141C                           ; $30C9B4
@@ -5663,8 +6841,8 @@ CODE_30C9DB:
   STZ.w $0DAE                           ; $30C9DB
   STZ.w $0DAF                           ; $30C9DE
 
-CODE_30C9E1:
-  STA.w $0DD5                           ; $30C9E1
+SMW_EndLevelWithExit:
+  STA.w $0DD5                           ; $30C9E1  A -> $0DD5; castle levels (table $30C9A6, $13BF) pick cutscene mode $18; Y -> $0100; INC $1DE9
   LDA.w $13C6                           ; $30C9E4
   BEQ CODE_30CA08                       ; $30C9E7
   LDX.b #$08                            ; $30C9E9
@@ -5688,14 +6866,14 @@ CODE_30CA08:
   STY.w $0100                           ; $30CA08
   INC.w $1DE9                           ; $30CA0B
 
-CODE_30CA0E:
-  LDA.b #$01                            ; $30CA0E
+SMW_SetMidwayFlag:
+  LDA.b #$01                            ; $30CA0E  $13CE = 1 (midway bar, also level end)
   STA.w $13CE                           ; $30CA10
 CODE_30CA13:
   RTS                                   ; $30CA13
 
-CODE_30CA14:
-  LDA.b #$26                            ; $30CA14
+SMW_SetPlayerGoalPose:
+  LDA.b #$26                            ; $30CA14  $13E0 = $26 ($14 on Yoshi)
   LDY.w $187A                           ; $30CA16
   BEQ CODE_30CA1D                       ; $30CA19
   LDA.b #$14                            ; $30CA1B
@@ -5703,8 +6881,8 @@ CODE_30CA1D:
   STA.w $13E0                           ; $30CA1D
   RTS                                   ; $30CA20
 
-CODE_30CA21:
-  LDA.b #$F0                            ; $30CA21
+SMW_SetCircleWindowFull:
+  LDA.b #$F0                            ; $30CA21  $1433 = $F0
   STA.w $1433                           ; $30CA23
   RTS                                   ; $30CA26
 
@@ -5883,7 +7061,7 @@ CODE_30CCA8:
   BEQ CODE_30CCB0                       ; $30CCAB
   JMP CODE_30C8F2                       ; $30CCAD
 CODE_30CCB0:
-  JSR CODE_30CDCA                       ; $30CCB0
+  JSR SMW_HandleLRScroll                ; $30CCB0
   LDA.b $9D                             ; $30CCB3
   BNE CODE_30CCCC                       ; $30CCB5
   STZ.w $13E8                           ; $30CCB7
@@ -5899,9 +7077,9 @@ CODE_30CCCC:
 
 CODE_30CCCD:
   LDA.w $0D9B                           ; $30CCCD
-  BPL CODE_30CD11                       ; $30CCD0
+  BPL SMW_PlayerMoveAndInteract         ; $30CCD0
   LSR                                   ; $30CCD2
-  BCS CODE_30CD11                       ; $30CCD3
+  BCS SMW_PlayerMoveAndInteract         ; $30CCD3
   BIT.w $0D9B                           ; $30CCD5
   BVS CODE_30CD09                       ; $30CCD8
   LDA.b $72                             ; $30CCDA
@@ -5926,11 +7104,11 @@ CODE_30CCCD:
 CODE_30CD09:
   JSR SMW_UpdatePlayerPosition          ; $30CD09
 CODE_30CD0C:
-  JSR CODE_30F92F                       ; $30CD0C
+  JSR SMW_PlayerArenaInteract           ; $30CD0C
   BRA CODE_30CD23                       ; $30CD0F
 
-CODE_30CD11:
-  LDA.b $7D                             ; $30CD11
+SMW_PlayerMoveAndInteract:
+  LDA.b $7D                             ; $30CD11  ceiling stops rise, SMW_UpdatePlayerPosition, SMW_PlayerObjectInteract, below-screen check
   BPL CODE_30CD1D                       ; $30CD13
   LDA.b $77                             ; $30CD15
   AND.b #$08                            ; $30CD17
@@ -5938,7 +7116,7 @@ CODE_30CD11:
   STZ.b $7D                             ; $30CD1B
 CODE_30CD1D:
   JSR SMW_UpdatePlayerPosition          ; $30CD1D
-  JSR CODE_30E968                       ; $30CD20
+  JSR SMW_PlayerObjectInteract          ; $30CD20
 CODE_30CD23:
   JSR SMW_CheckPlayerBelowScreen        ; $30CD23
 
@@ -5977,16 +7155,16 @@ CODE_30CD5F:
 CODE_30CD66:
   LDA.b $75                             ; $30CD66
   BEQ CODE_30CD6F                       ; $30CD68
-  JSR CODE_30D9A9                       ; $30CD6A
+  JSR SMW_PlayerSwimMovement            ; $30CD6A
   BRA CODE_30CD7C                       ; $30CD6D
 
 CODE_30CD6F:
-  JSR CODE_30D5DF                       ; $30CD6F
-  JSR CODE_30D04F                       ; $30CD72
-  JSR CODE_30D7EB                       ; $30CD75
+  JSR SMW_PlayerHandleDuckAndJump       ; $30CD6F
+  JSR SMW_CheckPowerUpAttack            ; $30CD72
+  JSR SMW_PlayerCapeFlight              ; $30CD75
 
 CODE_30CD78:
-  JSL CODE_30CE9E                       ; $30CD78
+  JSL SMW_SetPlayerPose                 ; $30CD78
 
 CODE_30CD7C:
   LDY.w $187A                           ; $30CD7C
@@ -6033,8 +7211,8 @@ CODE_30CDB3:
 CODE_30CDC9:
   RTS                                   ; $30CDC9
 
-CODE_30CDCA:
-  LDA.w $1411                           ; $30CDCA
+SMW_HandleLRScroll:
+  LDA.w $1411                           ; $30CDCA  L/R ($17 & $30) screen scroll: $13FD/$13FE/$1400/$1401 (when $1411)
   BEQ CODE_30CDC9                       ; $30CDCD
   LDY.w $13FE                           ; $30CDCF
   LDA.w $13FD                           ; $30CDD2
@@ -6115,8 +7293,8 @@ CODE_30CE5D:
   RTS                                   ; $30CE65
   incbin "!baserom":$184E66..$184E9E    ; $30CE66-$30CE9D (56 bytes)
 
-CODE_30CE9E:
-  LDA.w $14A2                           ; $30CE9E
+SMW_SetPlayerPose:
+  LDA.w $14A2                           ; $30CE9E  walk frame $13DF/timer $14A2, spin ($140D/$14A6) facing, -> pose $13E0
   BNE CODE_30CF03                       ; $30CEA1
   LDX.w $13DF                           ; $30CEA3
   LDA.b $72                             ; $30CEA6
@@ -6206,7 +7384,7 @@ CODE_30CF27:
   LDY.b $19                             ; $30CF2C
   CPY.b #$02                            ; $30CF2E
   BNE CODE_30CF35                       ; $30CF30
-  JSR CODE_30D031                       ; $30CF32
+  JSR SMW_SetCapeSpinHitbox             ; $30CF32
 CODE_30CF35:
   LDA.w $CE86,x                         ; $30CF35
   JMP CODE_30D007                       ; $30CF38
@@ -6342,8 +7520,8 @@ CODE_30D01D:
   RTL                                   ; $30D020
   incbin "!baserom":$185021..$185031    ; $30D021-$30D030 (16 bytes)
 
-CODE_30D031:
-  LDY.b #$01                            ; $30D031
+SMW_SetCapeSpinHitbox:
+  LDY.b #$01                            ; $30D031  $13E8=1, $13E9/$13EB = $94/$96 + offsets $30D034/$30D03C
   STY.w $13E8                           ; $30D033
   ASL                                   ; $30D036
   TAY                                   ; $30D037
@@ -6359,8 +7537,8 @@ CODE_30D031:
   SEP.b #$20                            ; $30D04C
   RTS                                   ; $30D04E
 
-CODE_30D04F:
-  LDA.b $19                             ; $30D04F
+SMW_CheckPowerUpAttack:
+  LDA.b $19                             ; $30D04F  $19=2 cape: X/Y starts spin $14A6=$12 (sound $04); $19=3: fireball
   CMP.b #$02                            ; $30D051
   BNE CODE_30D06E                       ; $30D053
   BIT.b $16                             ; $30D055
@@ -6445,7 +7623,7 @@ CODE_30D0F5:
   BCS CODE_30D109                       ; $30D0F7
   STZ.b $7B                             ; $30D0F9
   JSR SMW_UpdatePlayerPosition          ; $30D0FB
-  JSR CODE_30D945                       ; $30D0FE
+  JSR SMW_ApplyPlayerGravity            ; $30D0FE
   LDA.b $13                             ; $30D101
   LSR                                   ; $30D103
   LSR                                   ; $30D104
@@ -6520,7 +7698,7 @@ CODE_30D174:
 SMW_PlayerState_05:
   JSR SMW_ClearControllerInput          ; $30D184
   STZ.w $13DE                           ; $30D187
-  JSL CODE_30CE9E                       ; $30D18A
+  JSL SMW_SetPlayerPose                 ; $30D18A
   JSL CODE_30CFA9                       ; $30D18E
   JSR CODE_30D1E1                       ; $30D192
   LDA.w $187A                           ; $30D195
@@ -6624,15 +7802,15 @@ CODE_30D246:
   STZ.b $72                             ; $30D250
   JMP SMW_UpdatePlayerPosition          ; $30D252
 CODE_30D255:
-  BCC CODE_30D260                       ; $30D255
+  BCC SMW_StartSublevelTransition       ; $30D255
 
 CODE_30D257:
   STZ.w $13F9                           ; $30D257
   STZ.w $1419                           ; $30D25A
   JMP CODE_30D145                       ; $30D25D
 
-CODE_30D260:
-  INC.w $141A                           ; $30D260
+SMW_StartSublevelTransition:
+  INC.w $141A                           ; $30D260  INC $141A, game mode $0F
   LDA.b #$0F                            ; $30D263
   STA.w $0100                           ; $30D265
   RTS                                   ; $30D268
@@ -6666,8 +7844,8 @@ CODE_30D29F:
   JMP SMW_UpdatePlayerPosition          ; $30D2A7
   incbin "!baserom":$1852AA..$1855DF    ; $30D2AA-$30D5DE (821 bytes)
 
-CODE_30D5DF:
-  LDA.b $72                             ; $30D5DF
+SMW_PlayerHandleDuckAndJump:
+  LDA.b $72                             ; $30D5DF  on ground: Down -> duck $73, B/A press -> jump
   BEQ CODE_30D5E6                       ; $30D5E1
   JMP CODE_30D66F                       ; $30D5E3
 CODE_30D5E6:
@@ -6696,7 +7874,7 @@ CODE_30D60B:
   BEQ CODE_30D61A                       ; $30D611
   LDA.b $86                             ; $30D613
   BNE CODE_30D61A                       ; $30D615
-  JSR CODE_30FE9A                       ; $30D617
+  JSR SMW_SpawnPlayerSkidSmoke          ; $30D617
 CODE_30D61A:
   JMP CODE_30D751                       ; $30D61A
 CODE_30D61D:
@@ -6754,10 +7932,10 @@ CODE_30D67A:
   LDA.w $13ED                           ; $30D67A
   BEQ CODE_30D69B                       ; $30D67D
 CODE_30D67F:
-  JSR CODE_30FE9A                       ; $30D67F
+  JSR SMW_SpawnPlayerSkidSmoke          ; $30D67F
   LDA.w $13EE                           ; $30D682
   BEQ CODE_30D69B                       ; $30D685
-  JSR CODE_30D989                       ; $30D687
+  JSR SMW_UpdateRunMeter                ; $30D687
   LDA.w $13E1                           ; $30D68A
   LSR                                   ; $30D68D
   LSR                                   ; $30D68E
@@ -6818,7 +7996,7 @@ CODE_30D6D9:
   BNE CODE_30D6FB                       ; $30D6F1
   LDA.b #$0D                            ; $30D6F3
   STA.w $13DD                           ; $30D6F5
-  JSR CODE_30FE9A                       ; $30D6F8
+  JSR SMW_SpawnPlayerSkidSmoke          ; $30D6F8
 CODE_30D6FB:
   TXA                                   ; $30D6FB
   CLC                                   ; $30D6FC
@@ -6849,7 +8027,7 @@ CODE_30D71F:
 CODE_30D723:
   INY                                   ; $30D723
 CODE_30D724:
-  JSR CODE_30D98B                       ; $30D724
+  JSR SMW_UpdateRunMeterByY             ; $30D724
   TYA                                   ; $30D727
   ASL                                   ; $30D728
   ORA.w $13E1                           ; $30D729
@@ -6876,7 +8054,7 @@ CODE_30D74C:
   BRA CODE_30D78D                       ; $30D74F
 
 CODE_30D751:
-  JSR CODE_30D989                       ; $30D751
+  JSR SMW_UpdateRunMeter                ; $30D751
   LDA.b $72                             ; $30D754
   BNE CODE_30D791                       ; $30D756
 
@@ -6921,8 +8099,8 @@ CODE_30D791:
   RTS                                   ; $30D791
   incbin "!baserom":$185792..$1857EB    ; $30D792-$30D7EA (89 bytes)
 
-CODE_30D7EB:
-  LDY.w $1407                           ; $30D7EB
+SMW_PlayerCapeFlight:
+  LDY.w $1407                           ; $30D7EB  $1407 flight phase / $149F take-off with cape ($19=2)
   BNE CODE_30D82B                       ; $30D7EE
   LDA.b $72                             ; $30D7F0
   BEQ CODE_30D818                       ; $30D7F2
@@ -7113,8 +8291,8 @@ CODE_30D93F:
   LDA.b $15                             ; $30D941
   BMI CODE_30D947                       ; $30D943
 
-CODE_30D945:
-  LDY.b #$00                            ; $30D945
+SMW_ApplyPlayerGravity:
+  LDY.b #$00                            ; $30D945  $7D capped at $30D7AF,y then + gravity $30D7A5,y
 CODE_30D947:
   TYA                                   ; $30D947
   ASL                                   ; $30D948
@@ -7160,11 +8338,11 @@ CODE_30D979:
 CODE_30D988:
   RTS                                   ; $30D988
 
-CODE_30D989:
-  LDY.b #$00                            ; $30D989
+SMW_UpdateRunMeter:
+  LDY.b #$00                            ; $30D989  $13E4 += table $30D5EB,y, clamped 0..$70
 
-CODE_30D98B:
-  LDA.w $13E4                           ; $30D98B
+SMW_UpdateRunMeterByY:
+  LDA.w $13E4                           ; $30D98B  entry of SMW_UpdateRunMeter with table index Y
   CLC                                   ; $30D98E
   ADC.w $D5D8,y                         ; $30D98F
   BPL CODE_30D996                       ; $30D992
@@ -7179,8 +8357,8 @@ CODE_30D99D:
   RTS                                   ; $30D9A0
   incbin "!baserom":$1859A1..$1859A9    ; $30D9A1-$30D9A8 (8 bytes)
 
-CODE_30D9A9:
-  STZ.w $13ED                           ; $30D9A9
+SMW_PlayerSwimMovement:
+  STZ.w $13ED                           ; $30D9A9  clears spin/flight, swim strokes on B/A, Y speed limits
   STZ.b $73                             ; $30D9AC
   STZ.w $1407                           ; $30D9AE
   STZ.w $140D                           ; $30D9B1
@@ -7202,7 +8380,7 @@ CODE_30D9D0:
   AND.b #$04                            ; $30D9D2
   BEQ CODE_30D9DE                       ; $30D9D4
 CODE_30D9D6:
-  JSR CODE_30DACA                       ; $30D9D6
+  JSR SMW_PlaySwimStrokeSound           ; $30D9D6
   TYA                                   ; $30D9D9
   CLC                                   ; $30D9DA
   ADC.b #$08                            ; $30D9DB
@@ -7242,7 +8420,7 @@ CODE_30DA0C:
   BPL CODE_30DA2C                       ; $30DA10
   LDA.w $13FA                           ; $30DA12
   BNE CODE_30DA2C                       ; $30DA15
-  JSR CODE_30DACA                       ; $30DA17
+  JSR SMW_PlaySwimStrokeSound           ; $30DA17
   LDA.b $72                             ; $30DA1A
   BNE CODE_30DA27                       ; $30DA1C
   LDA.b #$0B                            ; $30DA1E
@@ -7328,8 +8506,8 @@ CODE_30DA8A:
 CODE_30DA9A:
   JSR CODE_30D75F                       ; $30DA9A
 CODE_30DA9D:
-  JSR CODE_30D04F                       ; $30DA9D
-  JSL CODE_30CE9E                       ; $30DAA0
+  JSR SMW_CheckPowerUpAttack            ; $30DA9D
+  JSL SMW_SetPlayerPose                 ; $30DAA0
   LDA.w $14A6                           ; $30DAA4
   BNE CODE_30DAAD                       ; $30DAA7
   LDA.b $72                             ; $30DAA9
@@ -7354,8 +8532,8 @@ CODE_30DAC6:
   STA.w $13E0                           ; $30DAC6
   RTS                                   ; $30DAC9
 
-CODE_30DACA:
-  LDA.b #$0E                            ; $30DACA
+SMW_PlaySwimStrokeSound:
+  LDA.b #$0E                            ; $30DACA  sound $0E on $1DF9, $1496 |= $10
   STA.w $1DF9                           ; $30DACC
   LDA.w $1496                           ; $30DACF
   ORA.b #$10                            ; $30DAD2
@@ -7429,7 +8607,7 @@ CODE_30DB9E:
   TXA                                   ; $30DBAA
   INC                                   ; $30DBAB
   INC                                   ; $30DBAC
-  JSR CODE_30D031                       ; $30DBAD
+  JSR SMW_SetCapeSpinHitbox             ; $30DBAD
   LDA.w $DAFE,x                         ; $30DBB0
 CODE_30DBB3:
   STA.w $13E0                           ; $30DBB3
@@ -7665,7 +8843,7 @@ SMW_DrawPlayer:
   LDA.b $78                             ; $30E2FD
   CMP.b #$FF                            ; $30E2FF
   BEQ CODE_30E307                       ; $30E301
-  JSL CODE_31EA70                       ; $30E303
+  JSL SMW_RunRiddenYoshi                ; $30E303
 CODE_30E307:
   LDY.w $149B                           ; $30E307
   BNE CODE_30E345                       ; $30E30A
@@ -7936,8 +9114,8 @@ DATA_30E57A:
 ; data, 1006 bytes (extent guessed); from read at $319371
   incbin "!baserom":$18657A..$186968    ; $30E57A-$30E967 (1006 bytes)
 
-CODE_30E968:
-  JSR CODE_30EAE3                       ; $30E968
+SMW_PlayerObjectInteract:
+  JSR SMW_ClearPlayerBlockedFlags       ; $30E968  clears flags, layer 1 and layer 2 ($5B) block interaction for the player
   LDA.w $185C                           ; $30E96B
   BEQ CODE_30E975                       ; $30E96E
   JSR CODE_30EE5A                       ; $30E970
@@ -7994,7 +9172,7 @@ CODE_30E9C9:
   CMP.w #$00FA                          ; $30E9D2
   SEP.b #$20                            ; $30E9D5
   BCC CODE_30EA38                       ; $30E9D7
-  JSL CODE_35B160                       ; $30E9D9
+  JSL SMW_SetGameMode0BNoExit           ; $30E9D9
   RTS                                   ; $30E9DD
 CODE_30E9DE:
   LDA.b $7E                             ; $30E9DE
@@ -8052,7 +9230,7 @@ CODE_30EA38:
   LDA.w $1471                           ; $30EA40
   BNE CODE_30EA4A                       ; $30EA43
 CODE_30EA45:
-  JSR CODE_30F666                       ; $30EA45
+  JSR SMW_KillPlayerClearInput          ; $30EA45
   BRA CODE_30EA6F                       ; $30EA48
 CODE_30EA4A:
   LDA.b $77                             ; $30EA4A
@@ -8094,7 +9272,7 @@ CODE_30EA7F:
   BMI CODE_30EAA2                       ; $30EA90
   LSR.b $8A                             ; $30EA92
   BCC CODE_30EAE2                       ; $30EA94
-  JSR CODE_30FDF5                       ; $30EA96
+  JSR SMW_SpawnWaterSplash              ; $30EA96
   STZ.b $7D                             ; $30EA99
 CODE_30EA9B:
   LDA.b #$01                            ; $30EA9B
@@ -8128,7 +9306,7 @@ CODE_30EACF:
   LDA.b $77                             ; $30EACF
   AND.b #$08                            ; $30EAD1
   BNE CODE_30EA9F                       ; $30EAD3
-  JSR CODE_30FDF5                       ; $30EAD5
+  JSR SMW_SpawnWaterSplash              ; $30EAD5
   LDA.b #$0B                            ; $30EAD8
   STA.b $72                             ; $30EADA
   LDA.b #$AA                            ; $30EADC
@@ -8138,8 +9316,8 @@ CODE_30EAE0:
 CODE_30EAE2:
   RTS                                   ; $30EAE2
 
-CODE_30EAE3:
-  STZ.w $13E5                           ; $30EAE3
+SMW_ClearPlayerBlockedFlags:
+  STZ.w $13E5                           ; $30EAE3  zero $13E5, $77, $13E1, $13EE, $8A, $8B, $140E
   STZ.b $77                             ; $30EAE6
   STZ.w $13E1                           ; $30EAE8
   STZ.w $13EE                           ; $30EAEB
@@ -8290,7 +9468,7 @@ CODE_30EBE2:
   CPY.b #$6E                            ; $30EBF5
   BCC CODE_30EC06                       ; $30EBF7
   TYA                                   ; $30EBF9
-  JSL CODE_30F08A                       ; $30EBFA
+  JSL SMW_IsTileInTable_30EAC1          ; $30EBFA
   BCC CODE_30EC61                       ; $30EBFE
   LDA.b #$01                            ; $30EC00
   TSB.b $8A                             ; $30EC02
@@ -8330,7 +9508,7 @@ CODE_30EC3A:
   LDA.b $19                             ; $30EC3A
   BNE CODE_30EC61                       ; $30EC3C
 CODE_30EC3E:
-  JSR CODE_30F480                       ; $30EC3E
+  JSR SMW_CheckPlayerXTileHalf          ; $30EC3E
   BCS CODE_30EC61                       ; $30EC41
 CODE_30EC43:
   LDA.b $8F                             ; $30EC43
@@ -8340,13 +9518,13 @@ CODE_30EC43:
   BEQ CODE_30EC61                       ; $30EC4B
   LDA.b #$0F                            ; $30EC4D
   STA.w $1DFC                           ; $30EC4F
-  JSR CODE_30D260                       ; $30EC52
+  JSR SMW_StartSublevelTransition       ; $30EC52
   LDA.b #$0D                            ; $30EC55
   STA.b $71                             ; $30EC57
   JSR SMW_ClearControllerInput          ; $30EC59
   BRA CODE_30EC61                       ; $30EC5C
 CODE_30EC5E:
-  JSR CODE_30F2C9                       ; $30EC5E
+  JSR SMW_PlayerTouch1UpCheckpoint      ; $30EC5E
 CODE_30EC61:
   JSR SMW_GetTileAtPlayerPoint          ; $30EC61
   BEQ CODE_30EC72                       ; $30EC64
@@ -8359,12 +9537,12 @@ CODE_30EC61:
   BRA CODE_30EC8B                       ; $30EC70
 CODE_30EC72:
   LDA.b #$10                            ; $30EC72
-  JSR CODE_30F306                       ; $30EC74
+  JSR SMW_TouchMidwayBar                ; $30EC74
 CODE_30EC77:
   JSR SMW_GetTileAtPlayerPoint          ; $30EC77
   BNE CODE_30EC83                       ; $30EC7A
   LDA.b #$08                            ; $30EC7C
-  JSR CODE_30F306                       ; $30EC7E
+  JSR SMW_TouchMidwayBar                ; $30EC7E
   BRA CODE_30ECC7                       ; $30EC81
 CODE_30EC83:
   CPY.b #$11                            ; $30EC83
@@ -8375,9 +9553,9 @@ CODE_30EC8B:
   LDA.b $76                             ; $30EC8B
   CMP.b $93                             ; $30EC8D
   BEQ CODE_30EC9C                       ; $30EC8F
-  JSR CODE_30F401                       ; $30EC91
+  JSR SMW_CheckEnterPipeTile3F          ; $30EC91
   PHX                                   ; $30EC94
-  JSR CODE_30F2A4                       ; $30EC95
+  JSR SMW_TryGrabThrowBlock             ; $30EC95
   LDY.w $1693                           ; $30EC98
   PLX                                   ; $30EC9B
 CODE_30EC9C:
@@ -8466,7 +9644,7 @@ CODE_30ED35:
   BRA CODE_30ED87                       ; $30ED35
 CODE_30ED37:
   LDA.b #$02                            ; $30ED37
-  JSR CODE_30F426                       ; $30ED39
+  JSR SMW_CheckEnterVerticalPipe        ; $30ED39
   TYA                                   ; $30ED3C
   LDY.b #$00                            ; $30ED3D
   JSL CODE_30F164                       ; $30ED3F
@@ -8518,14 +9696,14 @@ CODE_30ED8F:
   CPY.b #$6E                            ; $30ED8F
   BCS CODE_30ED9B                       ; $30ED91
   LDA.b #$03                            ; $30ED93
-  JSR CODE_30F426                       ; $30ED95
+  JSR SMW_CheckEnterVerticalPipe        ; $30ED95
   JMP CODE_30EE34                       ; $30ED98
 CODE_30ED9B:
   CPY.b #$D8                            ; $30ED9B
   BCC CODE_30EDC3                       ; $30ED9D
   CPY.b #$FB                            ; $30ED9F
   BCC CODE_30EDA6                       ; $30EDA1
-  JMP CODE_30F666                       ; $30EDA3
+  JMP SMW_KillPlayerClearInput          ; $30EDA3
 CODE_30EDA6:
   REP.b #$20                            ; $30EDA6
   LDA.b $98                             ; $30EDA8
@@ -8588,13 +9766,13 @@ CODE_30EDF6:
   STA.w $14A1                           ; $30EE0C
   JMP CODE_30EF0E                       ; $30EE0F
 CODE_30EE12:
-  JSR CODE_30EFF9                       ; $30EE12
+  JSR SMW_PlayerConveyorMove            ; $30EE12
   JMP CODE_30EEC2                       ; $30EE15
 
 CODE_30EE18:
   CPY.b #$05                            ; $30EE18
   BNE CODE_30EE21                       ; $30EE1A
-  JSR CODE_30F666                       ; $30EE1C
+  JSR SMW_KillPlayerClearInput          ; $30EE1C
   BRA CODE_30EE26                       ; $30EE1F
 CODE_30EE21:
   LDA.b #$04                            ; $30EE21
@@ -8602,7 +9780,7 @@ CODE_30EE21:
 CODE_30EE26:
   JSR SMW_GetTileAtPlayerPoint          ; $30EE26
   BNE CODE_30EE30                       ; $30EE29
-  JSR CODE_30F346                       ; $30EE2B
+  JSR SMW_PlayerTouchCollectible        ; $30EE2B
   BRA CODE_30EE5A                       ; $30EE2E
 CODE_30EE30:
   CPY.b #$6E                            ; $30EE30
@@ -8664,10 +9842,10 @@ CODE_30EE85:
   BCS CODE_30EE94                       ; $30EE8B
   ASL                                   ; $30EE8D
   TAX                                   ; $30EE8E
-  JSR CODE_30F00A                       ; $30EE8F
+  JSR SMW_MovePlayerByConveyor          ; $30EE8F
   BRA CODE_30EEC0                       ; $30EE92
 CODE_30EE94:
-  JSR CODE_30F2A4                       ; $30EE94
+  JSR SMW_TryGrabThrowBlock             ; $30EE94
   LDY.b #$03                            ; $30EE97
   LDA.w $1693                           ; $30EE99
   CMP.b #$1E                            ; $30EE9C
@@ -8831,7 +10009,7 @@ CODE_30EFA5:
   BEQ CODE_30EFD2                       ; $30EFC2
   LDA.w $18E7                           ; $30EFC4
   BEQ CODE_30EFD2                       ; $30EFC7
-  JSL CODE_3286BF                       ; $30EFC9
+  JSL SMW_SpawnQuakeBelowMario          ; $30EFC9
   LDA.b #$25                            ; $30EFCD
   STA.w $1DFC                           ; $30EFCF
 CODE_30EFD2:
@@ -8852,14 +10030,14 @@ CODE_30EFEA:
 CODE_30EFEB:
   LDA.b $8F                             ; $30EFEB
   BEQ CODE_30EFF8                       ; $30EFED
-  JSL CODE_3294C1                       ; $30EFEF
+  JSL SMW_ShakeGroundKnockSprites       ; $30EFEF
   LDA.b #$09                            ; $30EFF3
   STA.w $1DFC                           ; $30EFF5
 CODE_30EFF8:
   RTS                                   ; $30EFF8
 
-CODE_30EFF9:
-  LDX.w $1693                           ; $30EFF9
+SMW_PlayerConveyorMove:
+  LDX.w $1693                           ; $30EFF9  tiles $CE-$D1 under the player: SMW_MovePlayerByConveyor
   CPX.b #$CE                            ; $30EFFC
   BCC CODE_30F024                       ; $30EFFE
   CPX.b #$D2                            ; $30F000
@@ -8870,8 +10048,8 @@ CODE_30EFF9:
   ASL                                   ; $30F008
   TAX                                   ; $30F009
 
-CODE_30F00A:
-  LDA.b $13                             ; $30F00A
+SMW_MovePlayerByConveyor:
+  LDA.b $13                             ; $30F00A  every 4 frames $94/$96 += tables $30E913/$30E91F by X
   AND.b #$03                            ; $30F00C
   BNE CODE_30F024                       ; $30F00E
   REP.b #$20                            ; $30F010
@@ -8890,7 +10068,7 @@ CODE_30F024:
 CODE_30F025:
   JSR SMW_GetTileAtPlayerPoint          ; $30F025
   BNE CODE_30F02D                       ; $30F028
-  JMP CODE_30F346                       ; $30F02A
+  JMP SMW_PlayerTouchCollectible        ; $30F02A
 CODE_30F02D:
   CPY.b #$11                            ; $30F02D
   BCC CODE_30F041                       ; $30F02F
@@ -8898,7 +10076,7 @@ CODE_30F02D:
   BCS CODE_30F041                       ; $30F033
   TYA                                   ; $30F035
   LDY.b #$00                            ; $30F036
-  JSL CODE_30F19D                       ; $30F038
+  JSL SMW_HitBlock                      ; $30F038
   PLA                                   ; $30F03C
   PLA                                   ; $30F03D
   JMP CODE_30EB7F                       ; $30F03E
@@ -8947,8 +10125,8 @@ CODE_30F072:
 CODE_30F089:
   RTS                                   ; $30F089
 
-CODE_30F08A:
-  PHX                                   ; $30F08A
+SMW_IsTileInTable_30EAC1:
+  PHX                                   ; $30F08A  C set if A is one of the 26 bytes at $30EAC1
   LDX.b #$19                            ; $30F08B
 CODE_30F08D:
   CMP.l DATA_30EAFE,x                   ; $30F08D
@@ -9006,9 +10184,9 @@ CODE_30F17D:
   BCC CODE_30F189                       ; $30F17F
 CODE_30F181:
   CMP.b #$66                            ; $30F181
-  BCC CODE_30F19D                       ; $30F183
+  BCC SMW_HitBlock                      ; $30F183
   CMP.b #$6A                            ; $30F185
-  BCS CODE_30F19D                       ; $30F187
+  BCS SMW_HitBlock                      ; $30F187
 CODE_30F189:
   XBA                                   ; $30F189
   LDA.w $1931                           ; $30F18A
@@ -9025,8 +10203,8 @@ CODE_30F191:
 CODE_30F19C:
   XBA                                   ; $30F19C
 
-CODE_30F19D:
-  SEC                                   ; $30F19D
+SMW_HitBlock:
+  SEC                                   ; $30F19D  A = Map16 tile, Y = side: bounce block / contents from tables $30F05C-$30F0EC
   SBC.b #$11                            ; $30F19E
   CMP.b #$1D                            ; $30F1A0
   BCC CODE_30F1BC                       ; $30F1A2
@@ -9110,7 +10288,7 @@ CODE_30F229:
   LDA.b #$32                            ; $30F22A
   PHA                                   ; $30F22C
   PLB                                   ; $30F22D
-  JSL CODE_328752                       ; $30F22E
+  JSL SMW_SpawnBounceSprite             ; $30F22E
   PLB                                   ; $30F232
 
 CODE_30F233:
@@ -9164,7 +10342,7 @@ CODE_30F273:
   LDA.b #$32                            ; $30F27C
   PHA                                   ; $30F27E
   PLB                                   ; $30F27F
-  JSL CODE_328752                       ; $30F280
+  JSL SMW_SpawnBounceSprite             ; $30F280
   PLB                                   ; $30F284
   PLY                                   ; $30F285
   LDX.b #$07                            ; $30F286
@@ -9184,8 +10362,8 @@ CODE_30F29E:
   BPL CODE_30F28B                       ; $30F29F
   JMP CODE_30F233                       ; $30F2A1
 
-CODE_30F2A4:
-  CPY.b #$2E                            ; $30F2A4
+SMW_TryGrabThrowBlock:
+  CPY.b #$2E                            ; $30F2A4  tile $2E + X/Y press, not carrying: SMW_SpawnThrowBlockInHands, Map16 change 2
   BNE CODE_30F2C8                       ; $30F2A6
   BIT.b $16                             ; $30F2A8
   BVC CODE_30F2C8                       ; $30F2AA
@@ -9206,8 +10384,8 @@ CODE_30F2C6:
 CODE_30F2C8:
   RTS                                   ; $30F2C8
 
-CODE_30F2C9:
-  TYA                                   ; $30F2C9
+SMW_PlayerTouch1UpCheckpoint:
+  TYA                                   ; $30F2C9  tiles $6F-$72 in order -> $1421; the 4th gives a 1-up and sets $1F3C bit
   SEC                                   ; $30F2CA
   SBC.b #$6F                            ; $30F2CB
   CMP.b #$04                            ; $30F2CD
@@ -9227,7 +10405,7 @@ CODE_30F2E5:
   CMP.b #$04                            ; $30F2E9
   BNE CODE_30F2FC                       ; $30F2EB
   PHX                                   ; $30F2ED
-  JSL CODE_33C2D9                       ; $30F2EE
+  JSL SMW_SpawnSprite78AtMario          ; $30F2EE
   JSR SMW_GetLevelFlagBit               ; $30F2F2
   ORA.w $1F3C,y                         ; $30F2F5
   STA.w $1F3C,y                         ; $30F2F8
@@ -9239,12 +10417,12 @@ CODE_30F2FD:
 
 CODE_30F2FF:
   CPY.b #$06                            ; $30F2FF
-  BCS CODE_30F306                       ; $30F301
+  BCS SMW_TouchMidwayBar                ; $30F301
   TSB.b $8A                             ; $30F303
   RTS                                   ; $30F305
 
-CODE_30F306:
-  CPY.b #$38                            ; $30F306
+SMW_TouchMidwayBar:
+  CPY.b #$38                            ; $30F306  tile $38: erase, smoke, SMW_SetMidwayFlag, small -> big, sound 5
   BNE CODE_30F32B                       ; $30F308
   LDA.b #$02                            ; $30F30A
   STA.b $9C                             ; $30F30C
@@ -9252,7 +10430,7 @@ CODE_30F306:
   JSR SMW_SpawnSmoke5AtBlock            ; $30F312
   LDA.w $13CD                           ; $30F315
   BEQ CODE_30F31D                       ; $30F318
-  JSR CODE_30CA0E                       ; $30F31A
+  JSR SMW_SetMidwayFlag                 ; $30F31A
 CODE_30F31D:
   LDA.b $19                             ; $30F31D
   BNE CODE_30F325                       ; $30F31F
@@ -9266,9 +10444,9 @@ CODE_30F32B:
   CPY.b #$06                            ; $30F32B
   BEQ CODE_30F339                       ; $30F32D
   CPY.b #$07                            ; $30F32F
-  BCC CODE_30F346                       ; $30F331
+  BCC SMW_PlayerTouchCollectible        ; $30F331
   CPY.b #$1D                            ; $30F333
-  BCS CODE_30F346                       ; $30F335
+  BCS SMW_PlayerTouchCollectible        ; $30F335
   ORA.b #$80                            ; $30F337
 CODE_30F339:
   CMP.b #$01                            ; $30F339
@@ -9280,8 +10458,8 @@ CODE_30F33F:
   STA.b $8C                             ; $30F343
   RTS                                   ; $30F345
 
-CODE_30F346:
-  CPY.b #$2F                            ; $30F346
+SMW_PlayerTouchCollectible:
+  CPY.b #$2F                            ; $30F346  coin tiles $2A-$2E (P-switch $14AD), tile $6E: score $0F, INC $13C5, level bit $1FEE
   BCS CODE_30F34E                       ; $30F348
   CPY.b #$2A                            ; $30F34A
   BCS CODE_30F368                       ; $30F34C
@@ -9289,7 +10467,7 @@ CODE_30F34E:
   CPY.b #$6E                            ; $30F34E
   BNE CODE_30F3B3                       ; $30F350
   LDA.b #$0F                            ; $30F352
-  JSL CODE_30F3C7                       ; $30F354
+  JSL SMW_SpawnScoreAtPlayer            ; $30F354
   INC.w $13C5                           ; $30F358
   PHX                                   ; $30F35B
   JSR SMW_GetLevelFlagBit               ; $30F35C
@@ -9310,7 +10488,7 @@ CODE_30F36F:
   SBC.b #$10                            ; $30F378
   STA.b $98                             ; $30F37A
 CODE_30F37C:
-  JSL CODE_30F3B4                       ; $30F37C
+  JSL SMW_SpawnBigCoinScore             ; $30F37C
   INC.w $1422                           ; $30F380
   LDA.w $1422                           ; $30F383
   CMP.b #$05                            ; $30F386
@@ -9338,8 +10516,8 @@ CODE_30F3AA:
 CODE_30F3B3:
   RTS                                   ; $30F3B3
 
-CODE_30F3B4:
-  LDA.w $1420                           ; $30F3B4
+SMW_SpawnBigCoinScore:
+  LDA.w $1420                           ; $30F3B4  INC $1420: score sprite $09+count (max $0D)
   INC.w $1420                           ; $30F3B7
   CLC                                   ; $30F3BA
   ADC.b #$09                            ; $30F3BB
@@ -9347,13 +10525,13 @@ CODE_30F3B4:
   BCC CODE_30F3C3                       ; $30F3BF
   LDA.b #$0D                            ; $30F3C1
 CODE_30F3C3:
-  BRA CODE_30F3C7                       ; $30F3C3
+  BRA SMW_SpawnScoreAtPlayer            ; $30F3C3
 
-CODE_30F3C5:
-  LDA.b #$0D                            ; $30F3C5
+SMW_SpawnOneUpAtPlayer:
+  LDA.b #$0D                            ; $30F3C5  score sprite $0D
 
-CODE_30F3C7:
-  PHA                                   ; $30F3C7
+SMW_SpawnScoreAtPlayer:
+  PHA                                   ; $30F3C7  A = score sprite type at $94/$96 (SMW_FindScoreSpriteSlot)
   JSL SMW_FindScoreSpriteSlot           ; $30F3C8
   PLA                                   ; $30F3CC
   STA.w $16E1,y                         ; $30F3CD
@@ -9383,8 +10561,8 @@ SMW_GetLevelFlagBit:
   LDA.l DATA_35B35B,x                   ; $30F3FC
   RTS                                   ; $30F400
 
-CODE_30F401:
-  CPY.b #$3F                            ; $30F401
+SMW_CheckEnterPipeTile3F:
+  CPY.b #$3F                            ; $30F401  tile $3F, on ground: pipe timer from player X within the tile
   BNE CODE_30F3B3                       ; $30F403
   LDY.b $8F                             ; $30F405
   BEQ CODE_30F40C                       ; $30F407
@@ -9406,8 +10584,8 @@ CODE_30F416:
   BRA CODE_30F447                       ; $30F41E
   incbin "!baserom":$187420..$187426    ; $30F420-$30F425 (6 bytes)
 
-CODE_30F426:
-  XBA                                   ; $30F426
+SMW_CheckEnterVerticalPipe:
+  XBA                                   ; $30F426  tiles $37/$38 with matching d-pad: pipe timer $88, $9D freeze
   TYA                                   ; $30F427
   SEC                                   ; $30F428
   SBC.b #$37                            ; $30F429
@@ -9462,8 +10640,8 @@ CODE_30F47C:
 CODE_30F47F:
   RTS                                   ; $30F47F
 
-CODE_30F480:
-  LDA.b $94                             ; $30F480
+SMW_CheckPlayerXTileHalf:
+  LDA.b $94                             ; $30F480  C = (($94+4) & $0F) >= 8
   CLC                                   ; $30F482
   ADC.b #$04                            ; $30F483
   AND.b #$0F                            ; $30F485
@@ -9555,7 +10733,7 @@ CODE_30F50A:
   INC.b $02                             ; $30F515
   PLX                                   ; $30F517
   LDA.b [$00]                           ; $30F518
-  JSL CODE_30F582                       ; $30F51A
+  JSL SMW_RemapMap16ForPSwitch          ; $30F51A
   LDY.w $1693                           ; $30F51E
   CMP.b #$00                            ; $30F521
   RTS                                   ; $30F523
@@ -9612,8 +10790,8 @@ CODE_30F558:
   ADC.l DATA_30BAAA,x                   ; $30F57B
   JMP CODE_30F50A                       ; $30F57F
 
-CODE_30F582:
-  TAY                                   ; $30F582
+SMW_RemapMap16ForPSwitch:
+  TAY                                   ; $30F582  page A: coin $2B <-> block $132 by $14AD/$14AE, $29 -> $24, $EC-$FB sets $1423
   BNE CODE_30F5B4                       ; $30F583
   LDY.w $1693                           ; $30F585
   CPY.b #$29                            ; $30F588
@@ -9743,8 +10921,8 @@ CODE_30F65F:
 CODE_30F665:
   RTL                                   ; $30F665
 
-CODE_30F666:
-  JSL SMW_KillPlayer                    ; $30F666
+SMW_KillPlayerClearInput:
+  JSL SMW_KillPlayer                    ; $30F666  JSL SMW_KillPlayer then SMW_ClearControllerInput
 
 SMW_ClearControllerInput:
   STZ.b $15                             ; $30F66A  zero $15-$18
@@ -10113,11 +11291,11 @@ DATA_30F925:
 ; data, 10 bytes (extent guessed); from read at $3083C5
   incbin "!baserom":$187925..$18792F    ; $30F925-$30F92E (10 bytes)
 
-CODE_30F92F:
-  JSR CODE_30EAE3                       ; $30F92F
+SMW_PlayerArenaInteract:
+  JSR SMW_ClearPlayerBlockedFlags       ; $30F92F  mode 7 arenas ($0D9B bit 6): floor height table $30F8E8 by $13FC
   BIT.w $0D9B                           ; $30F932
   BVC CODE_30F98B                       ; $30F935
-  JSR CODE_30E968                       ; $30F937
+  JSR SMW_PlayerObjectInteract          ; $30F937
   LDA.w $13FC                           ; $30F93A
   ASL                                   ; $30F93D
   TAX                                   ; $30F93E
@@ -10166,7 +11344,7 @@ CODE_30F98B:
   BPL CODE_30F994                       ; $30F98F
   JMP CODE_30F9D4                       ; $30F991
 CODE_30F994:
-  JSR CODE_30F9E5                       ; $30F994
+  JSR SMW_CheckTileBelowPlayer          ; $30F994
   BCS CODE_30F99F                       ; $30F997
   JSR CODE_30EE5A                       ; $30F999
   JMP CODE_30F9D4                       ; $30F99C
@@ -10203,12 +11381,12 @@ CODE_30F9D4:
   CMP.w #$00AE                          ; $30F9D8
   SEP.b #$20                            ; $30F9DB
   BMI CODE_30F9E2                       ; $30F9DD
-  JSR CODE_30F666                       ; $30F9DF
+  JSR SMW_KillPlayerClearInput          ; $30F9DF
 CODE_30F9E2:
   JMP CODE_30E9C9                       ; $30F9E2
 
-CODE_30F9E5:
-  REP.b #$20                            ; $30F9E5
+SMW_CheckTileBelowPlayer:
+  REP.b #$20                            ; $30F9E5  $14B4/$14B6 = player + 8/+$20, then SMW_CheckTileAt14B4
   LDA.b $94                             ; $30F9E7
   CLC                                   ; $30F9E9
   ADC.w #$0008                          ; $30F9EA
@@ -10218,8 +11396,8 @@ CODE_30F9E5:
   ADC.w #$0020                          ; $30F9F3
   STA.w $14B6                           ; $30F9F6
 
-CODE_30F9F9:
-  SEP.b #$20                            ; $30F9F9
+SMW_CheckTileAt14B4_Near:
+  SEP.b #$20                            ; $30F9F9  DB = $31, JSL SMW_CheckTileAt14B4
   PHB                                   ; $30F9FB
   LDA.b #$31                            ; $30F9FC
   PHA                                   ; $30F9FE
@@ -10234,7 +11412,7 @@ CODE_30FA06:
   EOR.w #$FFFF                          ; $30FA09
   INC                                   ; $30FA0C
   STA.b $36                             ; $30FA0D
-  JSR CODE_30F9F9                       ; $30FA0F
+  JSR SMW_CheckTileAt14B4_Near          ; $30FA0F
   REP.b #$20                            ; $30FA12
   PLA                                   ; $30FA14
   STA.b $36                             ; $30FA15
@@ -10252,8 +11430,8 @@ CODE_30FA06:
   RTS                                   ; $30FA31
   incbin "!baserom":$187A32..$187A69    ; $30FA32-$30FA68 (55 bytes)
 
-CODE_30FA69:
-  LDY.b #$6F                            ; $30FA69
+SMW_GetSlopeShapeIndex:
+  LDY.b #$6F                            ; $30FA69  A = tile: [$82],(tile-$6E) -> $08, Y = row/column offset from $0A/$0C; $05-$07 = $30E632
   STY.b $05                             ; $30FA6B
   LDY.b #$E6                            ; $30FA6D
   STY.b $06                             ; $30FA6F
@@ -10310,8 +11488,8 @@ SMW_SpawnSprite60AtBlock:
   STA.w $1540,y                         ; $30FACC
   RTS                                   ; $30FACF
 
-CODE_30FAD0:
-  STZ.w $13F3                           ; $30FAD0
+SMW_GoalClearSprites:
+  STZ.w $13F3                           ; $30FAD0  goal tape: clears $13F3/$1891/..., turns sprites on screen into rewards
   STZ.w $1891                           ; $30FAD3
   STZ.w $18C0                           ; $30FAD6
   STZ.w $18B9                           ; $30FAD9
@@ -10324,7 +11502,7 @@ CODE_30FAE1:
   CMP.b #$0B                            ; $30FAE8
   BNE CODE_30FAF3                       ; $30FAEA
   PHX                                   ; $30FAEC
-  JSR CODE_30FB50                       ; $30FAED
+  JSR SMW_GoalConvertCarriedSprite      ; $30FAED
   PLX                                   ; $30FAF0
   BRA CODE_30FB21                       ; $30FAF1
 CODE_30FAF3:
@@ -10366,8 +11544,8 @@ DATA_30FB4B:
 ; data, 5 bytes (extent guessed); from read at $30FB89
   incbin "!baserom":$187B4B..$187B50    ; $30FB4B-$30FB4F (5 bytes)
 
-CODE_30FB50:
-  LDX.b $19                             ; $30FB50
+SMW_GoalConvertCarriedSprite:
+  LDX.b $19                             ; $30FB50  carried sprite ($2F/$3E/$80/$2D) -> reward by $19/$1490/$187A
   LDA.w $1490                           ; $30FB52
   BEQ CODE_30FB59                       ; $30FB55
   LDX.b #$04                            ; $30FB57
@@ -10458,16 +11636,16 @@ DATA_30FBF4:
 ; data, 8 bytes (extent guessed); from read at $30FC38
   incbin "!baserom":$187BF4..$187BFC    ; $30FBF4-$30FBFB (8 bytes)
 
-CODE_30FBFC:
+SMW_SprStatus06Main_Long:
   PHB                                   ; $30FBFC
   PHK                                   ; $30FBFD
   PLB                                   ; $30FBFE
-  JSR CODE_30FC04                       ; $30FBFF
+  JSR SMW_SprStatus06Main               ; $30FBFF
   PLB                                   ; $30FC02
   RTL                                   ; $30FC03
 
-CODE_30FC04:
-  LDY.b #$00                            ; $30FC04
+SMW_SprStatus06Main:
+  LDY.b #$00                            ; $30FC04  rides $17BD scroll; $1540 timer: Y speed $D0, palette 4, one tile
   LDA.w $17BD                           ; $30FC06
   BPL CODE_30FC0C                       ; $30FC09
   DEY                                   ; $30FC0B
@@ -10505,7 +11683,7 @@ CODE_30FC40:
   INC.b $AA,x                           ; $30FC49
   LDA.b $AA,x                           ; $30FC4B
   CMP.b #$20                            ; $30FC4D
-  BMI CODE_30FC6E                       ; $30FC4F
+  BMI SMW_SprDrawCoin_Long_Near         ; $30FC4F
   JSL SMW_AddCoin                       ; $30FC51
   LDA.w $18DD                           ; $30FC55
   CMP.b #$0D                            ; $30FC58
@@ -10518,13 +11696,13 @@ CODE_30FC5E:
   ADC.b #$02                            ; $30FC66
   STA.w $18DD                           ; $30FC68
   STZ.w $14C8,x                         ; $30FC6B
-CODE_30FC6E:
-  JSL CODE_31C64B                       ; $30FC6E
+SMW_SprDrawCoin_Long_Near:
+  JSL SMW_SprDrawCoin_Long              ; $30FC6E
   RTS                                   ; $30FC72
   incbin "!baserom":$187C73..$187CCA    ; $30FC73-$30FCC9 (87 bytes)
 
-CODE_30FCCA:
-  LDA.b #$02                            ; $30FCCA
+SMW_SpawnYoshiAtPlayer:
+  LDA.b #$02                            ; $30FCCA  sound 2 ($1DFA), sprite $35 status 8 at Mario's position
   STA.w $1DFA                           ; $30FCCC
   LDX.b #$00                            ; $30FCCF
   LDA.w $1B94                           ; $30FCD1
@@ -10584,8 +11762,8 @@ CODE_30FD3E:
   BPL CODE_30FD3E                       ; $30FD42
   RTS                                   ; $30FD44
 
-CODE_30FD45:
-  LDA.b #$A0                            ; $30FD45
+SMW_SprSetPosA0_0:
+  LDA.b #$A0                            ; $30FD45  X = $00A0, Y = $0000
   STA.b $E4,x                           ; $30FD47
   LDA.b #$00                            ; $30FD49
   STA.w $14E0,x                         ; $30FD4B
@@ -10682,8 +11860,8 @@ CODE_30FDE7:
   RTS                                   ; $30FDEC
   incbin "!baserom":$187DED..$187DF5    ; $30FDED-$30FDF4 (8 bytes)
 
-CODE_30FDF5:
-  LDA.b $72                             ; $30FDF5
+SMW_SpawnWaterSplash:
+  LDA.b $72                             ; $30FDF5  minor extended sprite 7 at the player's tile-aligned Y; stops falling ($7D=0)
   BEQ CODE_30FE03                       ; $30FDF7
   LDY.b #$0B                            ; $30FDF9
 CODE_30FDFB:
@@ -10773,8 +11951,8 @@ CODE_30FE66:
   STA.w $176F,y                         ; $30FE94
   JMP CODE_30FE5A                       ; $30FE97
 
-CODE_30FE9A:
-  LDA.b $13                             ; $30FE9A
+SMW_SpawnPlayerSkidSmoke:
+  LDA.b $13                             ; $30FE9A  every 4 frames on the ground, smoke type 3 at the player's feet
   AND.b #$03                            ; $30FE9C
   ORA.b $72                             ; $30FE9E
   ORA.b $7F                             ; $30FEA0
@@ -10866,8 +12044,8 @@ CODE_30FF2F:
   STA.w $1779,x                         ; $30FF53
   RTS                                   ; $30FF56
 
-CODE_30FF57:
-  REP.b #$20                            ; $30FF57
+SMW_MovePlayerByLayerDelta:
+  REP.b #$20                            ; $30FF57  $94 += high($17BC), $96 -= high($17BB) (sign-extended)
   LDA.w $17BC                           ; $30FF59
   AND.w #$FF00                          ; $30FF5C
   BPL CODE_30FF64                       ; $30FF5F
@@ -10891,8 +12069,8 @@ CODE_30FF75:
   SEP.b #$20                            ; $30FF7F
   RTL                                   ; $30FF81
 
-CODE_30FF82:
-  LDA.w $14E0,x                         ; $30FF82
+SMW_SetLayer3ScrollFromSprite:
+  LDA.w $14E0,x                         ; $30FF82  $22 = $30 - (spr X - $1A), $24 = $100 - (spr Y - $1C)
   XBA                                   ; $30FF85
   LDA.b $E4,x                           ; $30FF86
   REP.b #$20                            ; $30FF88
@@ -10918,8 +12096,8 @@ CODE_30FF82:
   SEP.b #$20                            ; $30FFAE
   RTL                                   ; $30FFB0
 
-CODE_30FFB1:
-  LDA.w $14E0,x                         ; $30FFB1
+SMW_SetLayer3ScrollFromSprite2:
+  LDA.w $14E0,x                         ; $30FFB1  $22 = spr X (clamped), $24 = $A0 - spr Y + $1888
   XBA                                   ; $30FFB4
   LDA.b $E4,x                           ; $30FFB5
   REP.b #$20                            ; $30FFB7

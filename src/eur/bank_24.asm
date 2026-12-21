@@ -48,54 +48,54 @@ SMB3_LvlObjVar_TS01:
   TXA                                   ; $248955
   JSL SMB3_JumpEngineLong               ; $248956
 DATA_24895A:
-  dl CODE_23B089                        ; $24895A
-  dl CODE_23B089                        ; $24895D
-  dl CODE_23B089                        ; $248960
-  dl CODE_23B089                        ; $248963
-  dl CODE_23B1BC                        ; $248966
-  dl CODE_23B1BC                        ; $248969
-  dl CODE_23B1BC                        ; $24896C
-  dl CODE_23B1BC                        ; $24896F
-  dl CODE_23B254                        ; $248972
-  dl CODE_23B269                        ; $248975
-  dl CODE_23B028                        ; $248978
-  dl CODE_23B2BE                        ; $24897B
-  dl CODE_23B2BE                        ; $24897E
-  dl CODE_23B369                        ; $248981
-  dl CODE_23B26D                        ; $248984
-  dl CODE_23AA8A                        ; $248987
-  dl CODE_23AA8A                        ; $24898A
-  dl CODE_23AA8A                        ; $24898D
-  dl CODE_23AA8A                        ; $248990
-  dl CODE_23AA8A                        ; $248993
-  dl CODE_23AA8A                        ; $248996
-  dl CODE_23AA8A                        ; $248999
-  dl CODE_23AA8A                        ; $24899C
-  dl CODE_23A6C1                        ; $24899F
-  dl CODE_23A6C1                        ; $2489A2
-  dl CODE_23A6C1                        ; $2489A5
-  dl CODE_23A728                        ; $2489A8
-  dl CODE_23A728                        ; $2489AB
-  dl CODE_23A81D                        ; $2489AE
-  dl CODE_23A81D                        ; $2489B1
-  dl CODE_23A8AE                        ; $2489B4
-  dl CODE_23A8AE                        ; $2489B7
-  dl CODE_23AE7B                        ; $2489BA
-  dl CODE_23AEC7                        ; $2489BD
-  dl CODE_23AEC7                        ; $2489C0
-  dl CODE_23AF2A                        ; $2489C3
-  dl CODE_23AF2A                        ; $2489C6
-  dl CODE_23AF2A                        ; $2489C9
-  dl CODE_23AF2A                        ; $2489CC
-  dl CODE_23AF2A                        ; $2489CF
-  dl CODE_23AF2A                        ; $2489D2
-  dl CODE_23AF2A                        ; $2489D5
-  dl CODE_23AF2A                        ; $2489D8
-  dl CODE_23AABC                        ; $2489DB
-  dl CODE_23A790                        ; $2489DE
-  dl CODE_23B024                        ; $2489E1
-  dl CODE_2A8674                        ; $2489E4
-  dl CODE_2A8394                        ; $2489E7
+  dl SMB3_LvlGen_StackA5EA              ; $24895A
+  dl SMB3_LvlGen_StackA5EA              ; $24895D
+  dl SMB3_LvlGen_StackA5EA              ; $248960
+  dl SMB3_LvlGen_StackA5EA              ; $248963
+  dl SMB3_LvlGen_CappedRowsA648         ; $248966
+  dl SMB3_LvlGen_CappedRowsA648         ; $248969
+  dl SMB3_LvlGen_CappedRowsA648         ; $24896C
+  dl SMB3_LvlGen_CappedRowsA648         ; $24896F
+  dl SMB3_LvlGen_Row86                  ; $248972
+  dl SMB3_LvlGen_CappedRectA67B         ; $248975
+  dl SMB3_LvlGen_RowA5E5                ; $248978
+  dl SMB3_LvlGen_RectA687               ; $24897B
+  dl SMB3_LvlGen_RectA687               ; $24897E
+  dl SMB3_LvlGen_None                   ; $248981
+  dl SMB3_LvlGen_CappedRectA67D         ; $248984
+  dl SMB3_LvlGen_RowA4AE                ; $248987
+  dl SMB3_LvlGen_RowA4AE                ; $24898A
+  dl SMB3_LvlGen_RowA4AE                ; $24898D
+  dl SMB3_LvlGen_RowA4AE                ; $248990
+  dl SMB3_LvlGen_RowA4AE                ; $248993
+  dl SMB3_LvlGen_RowA4AE                ; $248996
+  dl SMB3_LvlGen_RowA4AE                ; $248999
+  dl SMB3_LvlGen_RowA4AE                ; $24899C
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $24899F
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $2489A2
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $2489A5
+  dl SMB3_LvlGen_2WideColumnCapBottom   ; $2489A8
+  dl SMB3_LvlGen_2WideColumnCapBottom   ; $2489AB
+  dl SMB3_LvlGen_2HighRowCapLeft        ; $2489AE
+  dl SMB3_LvlGen_2HighRowCapLeft        ; $2489B1
+  dl SMB3_LvlGen_2HighRowCapRight       ; $2489B4
+  dl SMB3_LvlGen_2HighRowCapRight       ; $2489B7
+  dl SMB3_LvlGen_Column76_77_78         ; $2489BA
+  dl SMB3_LvlGen_BlockA5CF              ; $2489BD
+  dl SMB3_LvlGen_BlockA5CF              ; $2489C0
+  dl SMB3_LvlGen_RectA5D3               ; $2489C3
+  dl SMB3_LvlGen_RectA5D3               ; $2489C6
+  dl SMB3_LvlGen_RectA5D3               ; $2489C9
+  dl SMB3_LvlGen_RectA5D3               ; $2489CC
+  dl SMB3_LvlGen_RectA5D3               ; $2489CF
+  dl SMB3_LvlGen_RectA5D3               ; $2489D2
+  dl SMB3_LvlGen_RectA5D3               ; $2489D5
+  dl SMB3_LvlGen_RectA5D3               ; $2489D8
+  dl SMB3_LvlGen_RowA4AE_8              ; $2489DB
+  dl SMB3_LvlGen_2WideColumnCapTop6     ; $2489DE
+  dl SMB3_LvlGen_RowA5E6                ; $2489E1
+  dl SMB3_LvlGen_TS01V_2E               ; $2489E4
+  dl SMB3_LvlGen_TS01V_2F               ; $2489E7
 SMB3_LvlObjFixed_TS01:
   LDA.b $0E                             ; $2489EA
   AND.b #$E0                            ; $2489EC
@@ -105,14 +105,14 @@ SMB3_LvlObjFixed_TS01:
   TAX                                   ; $2489F3
   JSL SMB3_JumpEngineLong               ; $2489F4
 DATA_2489F8:
-  dl CODE_23AAC1                        ; $2489F8
-  dl CODE_23AAC7                        ; $2489FB
-  dl CODE_23AACD                        ; $2489FE
-  dl CODE_23B233                        ; $248A01
-  dl CODE_23A699                        ; $248A04
-  dl CODE_23A682                        ; $248A07
-  dl CODE_23B23D                        ; $248A0A
-  dl CODE_23B06C                        ; $248A0D
+  dl SMB3_LvlGen_RowsA4B7_Set0          ; $2489F8
+  dl SMB3_LvlGen_RowsA4B7_Set1          ; $2489FB
+  dl SMB3_LvlGen_RowsA4B7_Set2          ; $2489FE
+  dl SMB3_LvlGen_Set05ED                ; $248A01
+  dl SMB3_LvlGen_Tile00Over43           ; $248A04
+  dl SMB3_LvlGen_Tile42Column2          ; $248A07
+  dl SMB3_LvlGen_Replace80With85Down    ; $248A0A
+  dl SMB3_LvlGen_Tile06                 ; $248A0D
   dl $000000                            ; $248A10
   dl $000000                            ; $248A13
   dl $000000                            ; $248A16
@@ -121,32 +121,32 @@ DATA_2489F8:
   dl $000000                            ; $248A1F
   dl $000000                            ; $248A22
   dl $000000                            ; $248A25
-  dl CODE_23AA47                        ; $248A28
-  dl CODE_23AA47                        ; $248A2B
-  dl CODE_23AA47                        ; $248A2E
-  dl CODE_23AA47                        ; $248A31
-  dl CODE_23AA47                        ; $248A34
-  dl CODE_23AA47                        ; $248A37
-  dl CODE_23AA47                        ; $248A3A
-  dl CODE_23AA47                        ; $248A3D
-  dl CODE_23AA47                        ; $248A40
-  dl CODE_23AA47                        ; $248A43
-  dl CODE_23AA47                        ; $248A46
-  dl CODE_23AA47                        ; $248A49
-  dl CODE_23AA47                        ; $248A4C
-  dl CODE_23AA47                        ; $248A4F
-  dl CODE_23AA47                        ; $248A52
-  dl CODE_23AA47                        ; $248A55
-  dl CODE_23AA47                        ; $248A58
-  dl CODE_23AA47                        ; $248A5B
-  dl CODE_23AA47                        ; $248A5E
-  dl CODE_23AA47                        ; $248A61
-  dl CODE_23AA47                        ; $248A64
-  dl CODE_23AA47                        ; $248A67
-  dl CODE_23AA47                        ; $248A6A
-  dl CODE_23AA47                        ; $248A6D
-  dl CODE_23AA47                        ; $248A70
-  dl CODE_23A943                        ; $248A73
+  dl SMB3_LvlGen_SingleA495             ; $248A28
+  dl SMB3_LvlGen_SingleA495             ; $248A2B
+  dl SMB3_LvlGen_SingleA495             ; $248A2E
+  dl SMB3_LvlGen_SingleA495             ; $248A31
+  dl SMB3_LvlGen_SingleA495             ; $248A34
+  dl SMB3_LvlGen_SingleA495             ; $248A37
+  dl SMB3_LvlGen_SingleA495             ; $248A3A
+  dl SMB3_LvlGen_SingleA495             ; $248A3D
+  dl SMB3_LvlGen_SingleA495             ; $248A40
+  dl SMB3_LvlGen_SingleA495             ; $248A43
+  dl SMB3_LvlGen_SingleA495             ; $248A46
+  dl SMB3_LvlGen_SingleA495             ; $248A49
+  dl SMB3_LvlGen_SingleA495             ; $248A4C
+  dl SMB3_LvlGen_SingleA495             ; $248A4F
+  dl SMB3_LvlGen_SingleA495             ; $248A52
+  dl SMB3_LvlGen_SingleA495             ; $248A55
+  dl SMB3_LvlGen_SingleA495             ; $248A58
+  dl SMB3_LvlGen_SingleA495             ; $248A5B
+  dl SMB3_LvlGen_SingleA495             ; $248A5E
+  dl SMB3_LvlGen_SingleA495             ; $248A61
+  dl SMB3_LvlGen_SingleA495             ; $248A64
+  dl SMB3_LvlGen_SingleA495             ; $248A67
+  dl SMB3_LvlGen_SingleA495             ; $248A6A
+  dl SMB3_LvlGen_SingleA495             ; $248A6D
+  dl SMB3_LvlGen_SingleA495             ; $248A70
+  dl SMB3_LvlGen_FullHeightColumns      ; $248A73
 LEVEL_248A76:
 ; level, 195 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120A76..$120B39    ; $248A76-$248B38 (195 bytes)
@@ -314,87 +314,87 @@ SMB3_LvlObjVar_TS03:
   TXA                                   ; $24ADFB
   JSL SMB3_JumpEngineLong               ; $24ADFC
 DATA_24AE00:
-  dl CODE_23B4A3                        ; $24AE00
-  dl CODE_23B50E                        ; $24AE03
-  dl CODE_23B5AA                        ; $24AE06
-  dl CODE_23B622                        ; $24AE09
-  dl CODE_23B4A3                        ; $24AE0C
-  dl CODE_23B50E                        ; $24AE0F
-  dl CODE_23B5AA                        ; $24AE12
-  dl CODE_23B622                        ; $24AE15
-  dl CODE_23B4A3                        ; $24AE18
-  dl CODE_23B50E                        ; $24AE1B
-  dl CODE_23B5AA                        ; $24AE1E
-  dl CODE_23B622                        ; $24AE21
-  dl CODE_23B8E5                        ; $24AE24
-  dl CODE_23B8E5                        ; $24AE27
-  dl CODE_23B8E5                        ; $24AE2A
-  dl CODE_23AA8A                        ; $24AE2D
-  dl CODE_23AA8A                        ; $24AE30
-  dl CODE_23AA8A                        ; $24AE33
-  dl CODE_23AA8A                        ; $24AE36
-  dl CODE_23AA8A                        ; $24AE39
-  dl CODE_23AA8A                        ; $24AE3C
-  dl CODE_23AA8A                        ; $24AE3F
-  dl CODE_23AA8A                        ; $24AE42
-  dl CODE_23A6C1                        ; $24AE45
-  dl CODE_23A6C1                        ; $24AE48
-  dl CODE_23A6C1                        ; $24AE4B
-  dl CODE_23A728                        ; $24AE4E
-  dl CODE_23A728                        ; $24AE51
-  dl CODE_23A81D                        ; $24AE54
-  dl CODE_23A81D                        ; $24AE57
-  dl CODE_23A8AE                        ; $24AE5A
-  dl CODE_23A8AE                        ; $24AE5D
-  dl CODE_23AE7B                        ; $24AE60
-  dl CODE_23AEC7                        ; $24AE63
-  dl CODE_23AEC7                        ; $24AE66
-  dl CODE_23AF2A                        ; $24AE69
-  dl CODE_23AF2A                        ; $24AE6C
-  dl CODE_23AF2A                        ; $24AE6F
-  dl CODE_23AF2A                        ; $24AE72
-  dl CODE_23AF2A                        ; $24AE75
-  dl CODE_23AF2A                        ; $24AE78
-  dl CODE_23AF2A                        ; $24AE7B
-  dl CODE_23AF2A                        ; $24AE7E
-  dl CODE_23AABC                        ; $24AE81
-  dl CODE_23A790                        ; $24AE84
-  dl CODE_23B698                        ; $24AE87
-  dl CODE_23B720                        ; $24AE8A
-  dl CODE_23B7E4                        ; $24AE8D
-  dl CODE_23B86B                        ; $24AE90
-  dl CODE_23B698                        ; $24AE93
-  dl CODE_23B720                        ; $24AE96
-  dl CODE_23B7E4                        ; $24AE99
-  dl CODE_23B86B                        ; $24AE9C
-  dl CODE_23B698                        ; $24AE9F
-  dl CODE_23B720                        ; $24AEA2
-  dl CODE_23B7E4                        ; $24AEA5
-  dl CODE_23B86B                        ; $24AEA8
-  dl CODE_23B946                        ; $24AEAB
-  dl CODE_23B946                        ; $24AEAE
-  dl CODE_23B946                        ; $24AEB1
-  dl CODE_23BB32                        ; $24AEB4
-  dl CODE_23BB32                        ; $24AEB7
-  dl CODE_23BB32                        ; $24AEBA
-  dl CODE_23B960                        ; $24AEBD
-  dl CODE_23B960                        ; $24AEC0
-  dl CODE_23B960                        ; $24AEC3
-  dl CODE_23B960                        ; $24AEC6
-  dl CODE_23B960                        ; $24AEC9
-  dl CODE_23B960                        ; $24AECC
-  dl CODE_23BA32                        ; $24AECF
-  dl CODE_23BA32                        ; $24AED2
-  dl CODE_23BA32                        ; $24AED5
-  dl CODE_23BC59                        ; $24AED8
-  dl CODE_23A811                        ; $24AEDB
-  dl CODE_23BCB5                        ; $24AEDE
-  dl CODE_23BD06                        ; $24AEE1
-  dl CODE_23BD06                        ; $24AEE4
-  dl CODE_23B369                        ; $24AEE7
-  dl CODE_2A8674                        ; $24AEEA
-  dl CODE_2AB753                        ; $24AEED
-  dl CODE_2AB787                        ; $24AEF0
+  dl SMB3_LvlGen_ShapeA6A7_A6AA         ; $24AE00
+  dl SMB3_LvlGen_ShapeA6AD_A6A7         ; $24AE03
+  dl SMB3_LvlGen_ShapeA6B0_A6A7         ; $24AE06
+  dl SMB3_LvlGen_ShapeA6A7_A6B3         ; $24AE09
+  dl SMB3_LvlGen_ShapeA6A7_A6AA         ; $24AE0C
+  dl SMB3_LvlGen_ShapeA6AD_A6A7         ; $24AE0F
+  dl SMB3_LvlGen_ShapeA6B0_A6A7         ; $24AE12
+  dl SMB3_LvlGen_ShapeA6A7_A6B3         ; $24AE15
+  dl SMB3_LvlGen_ShapeA6A7_A6AA         ; $24AE18
+  dl SMB3_LvlGen_ShapeA6AD_A6A7         ; $24AE1B
+  dl SMB3_LvlGen_ShapeA6B0_A6A7         ; $24AE1E
+  dl SMB3_LvlGen_ShapeA6A7_A6B3         ; $24AE21
+  dl SMB3_LvlGen_ColumnA6CE             ; $24AE24
+  dl SMB3_LvlGen_ColumnA6CE             ; $24AE27
+  dl SMB3_LvlGen_ColumnA6CE             ; $24AE2A
+  dl SMB3_LvlGen_RowA4AE                ; $24AE2D
+  dl SMB3_LvlGen_RowA4AE                ; $24AE30
+  dl SMB3_LvlGen_RowA4AE                ; $24AE33
+  dl SMB3_LvlGen_RowA4AE                ; $24AE36
+  dl SMB3_LvlGen_RowA4AE                ; $24AE39
+  dl SMB3_LvlGen_RowA4AE                ; $24AE3C
+  dl SMB3_LvlGen_RowA4AE                ; $24AE3F
+  dl SMB3_LvlGen_RowA4AE                ; $24AE42
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $24AE45
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $24AE48
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $24AE4B
+  dl SMB3_LvlGen_2WideColumnCapBottom   ; $24AE4E
+  dl SMB3_LvlGen_2WideColumnCapBottom   ; $24AE51
+  dl SMB3_LvlGen_2HighRowCapLeft        ; $24AE54
+  dl SMB3_LvlGen_2HighRowCapLeft        ; $24AE57
+  dl SMB3_LvlGen_2HighRowCapRight       ; $24AE5A
+  dl SMB3_LvlGen_2HighRowCapRight       ; $24AE5D
+  dl SMB3_LvlGen_Column76_77_78         ; $24AE60
+  dl SMB3_LvlGen_BlockA5CF              ; $24AE63
+  dl SMB3_LvlGen_BlockA5CF              ; $24AE66
+  dl SMB3_LvlGen_RectA5D3               ; $24AE69
+  dl SMB3_LvlGen_RectA5D3               ; $24AE6C
+  dl SMB3_LvlGen_RectA5D3               ; $24AE6F
+  dl SMB3_LvlGen_RectA5D3               ; $24AE72
+  dl SMB3_LvlGen_RectA5D3               ; $24AE75
+  dl SMB3_LvlGen_RectA5D3               ; $24AE78
+  dl SMB3_LvlGen_RectA5D3               ; $24AE7B
+  dl SMB3_LvlGen_RectA5D3               ; $24AE7E
+  dl SMB3_LvlGen_RowA4AE_8              ; $24AE81
+  dl SMB3_LvlGen_2WideColumnCapTop6     ; $24AE84
+  dl SMB3_LvlGen_ShapeA6A7_A6B6         ; $24AE87
+  dl SMB3_LvlGen_ShapeA6BC_A6BF         ; $24AE8A
+  dl SMB3_LvlGen_ShapeA6C2_A6C5         ; $24AE8D
+  dl SMB3_LvlGen_ShapeA6A7_A6C8         ; $24AE90
+  dl SMB3_LvlGen_ShapeA6A7_A6B6         ; $24AE93
+  dl SMB3_LvlGen_ShapeA6BC_A6BF         ; $24AE96
+  dl SMB3_LvlGen_ShapeA6C2_A6C5         ; $24AE99
+  dl SMB3_LvlGen_ShapeA6A7_A6C8         ; $24AE9C
+  dl SMB3_LvlGen_ShapeA6A7_A6B6         ; $24AE9F
+  dl SMB3_LvlGen_ShapeA6BC_A6BF         ; $24AEA2
+  dl SMB3_LvlGen_ShapeA6C2_A6C5         ; $24AEA5
+  dl SMB3_LvlGen_ShapeA6A7_A6C8         ; $24AEA8
+  dl SMB3_LvlGen_ColumnA6CE_B           ; $24AEAB
+  dl SMB3_LvlGen_ColumnA6CE_B           ; $24AEAE
+  dl SMB3_LvlGen_ColumnA6CE_B           ; $24AEB1
+  dl SMB3_LvlGen_RectA6E6               ; $24AEB4
+  dl SMB3_LvlGen_RectA6E6               ; $24AEB7
+  dl SMB3_LvlGen_RectA6E6               ; $24AEBA
+  dl SMB3_LvlGen_RectA6D4               ; $24AEBD
+  dl SMB3_LvlGen_RectA6D4               ; $24AEC0
+  dl SMB3_LvlGen_RectA6D4               ; $24AEC3
+  dl SMB3_LvlGen_RectA6D4               ; $24AEC6
+  dl SMB3_LvlGen_RectA6D4               ; $24AEC9
+  dl SMB3_LvlGen_RectA6D4               ; $24AECC
+  dl SMB3_LvlGen_RectA6E0               ; $24AECF
+  dl SMB3_LvlGen_RectA6E0               ; $24AED2
+  dl SMB3_LvlGen_RectA6E0               ; $24AED5
+  dl SMB3_LvlGen_Row81_82_83            ; $24AED8
+  dl SMB3_LvlGen_2WideColumnCapBottom8  ; $24AEDB
+  dl SMB3_LvlGen_RectA6EF               ; $24AEDE
+  dl SMB3_LvlGen_DiagUpRightA6F5        ; $24AEE1
+  dl SMB3_LvlGen_DiagUpRightA6F5        ; $24AEE4
+  dl SMB3_LvlGen_None                   ; $24AEE7
+  dl SMB3_LvlGen_TS01V_2E               ; $24AEEA
+  dl SMB3_LvlGen_TS03V_4F               ; $24AEED
+  dl SMB3_LvlGen_TS03V_50               ; $24AEF0
 SMB3_LvlObjFixed_TS03:
   LDA.b $0E                             ; $24AEF3
   AND.b #$E0                            ; $24AEF5
@@ -404,73 +404,73 @@ SMB3_LvlObjFixed_TS03:
   TAX                                   ; $24AEFC
   JSL SMB3_JumpEngineLong               ; $24AEFD
 DATA_24AF01:
-  dl CODE_23B3B8                        ; $24AF01
-  dl CODE_23B3B8                        ; $24AF04
-  dl CODE_23B3B8                        ; $24AF07
-  dl CODE_23B3B8                        ; $24AF0A
-  dl CODE_23B3B8                        ; $24AF0D
-  dl CODE_23B3B8                        ; $24AF10
-  dl CODE_23B3B8                        ; $24AF13
-  dl CODE_23B3B8                        ; $24AF16
-  dl CODE_23B3B8                        ; $24AF19
-  dl CODE_23B3B8                        ; $24AF1C
-  dl CODE_23B3B8                        ; $24AF1F
-  dl CODE_23B3B8                        ; $24AF22
-  dl CODE_23BBAE                        ; $24AF25
-  dl CODE_23BBAE                        ; $24AF28
-  dl CODE_23BBAE                        ; $24AF2B
-  dl CODE_23A699                        ; $24AF2E
-  dl CODE_23AA47                        ; $24AF31
-  dl CODE_23AA47                        ; $24AF34
-  dl CODE_23AA47                        ; $24AF37
-  dl CODE_23AA47                        ; $24AF3A
-  dl CODE_23AA47                        ; $24AF3D
-  dl CODE_23AA47                        ; $24AF40
-  dl CODE_23AA47                        ; $24AF43
-  dl CODE_23AA47                        ; $24AF46
-  dl CODE_23AA47                        ; $24AF49
-  dl CODE_23AA47                        ; $24AF4C
-  dl CODE_23AA47                        ; $24AF4F
-  dl CODE_23AA47                        ; $24AF52
-  dl CODE_23AA47                        ; $24AF55
-  dl CODE_23AA47                        ; $24AF58
-  dl CODE_23AA47                        ; $24AF5B
-  dl CODE_23AA47                        ; $24AF5E
-  dl CODE_23AA47                        ; $24AF61
-  dl CODE_23AA47                        ; $24AF64
-  dl CODE_23AA47                        ; $24AF67
-  dl CODE_23AA47                        ; $24AF6A
-  dl CODE_23AA47                        ; $24AF6D
-  dl CODE_23AA47                        ; $24AF70
-  dl CODE_23AA47                        ; $24AF73
-  dl CODE_23AA47                        ; $24AF76
-  dl CODE_23AA47                        ; $24AF79
-  dl CODE_23A943                        ; $24AF7C
-  dl CODE_23AAC1                        ; $24AF7F
-  dl CODE_23AAC7                        ; $24AF82
-  dl CODE_23AACD                        ; $24AF85
-  dl CODE_23BBAF                        ; $24AF88
-  dl CODE_23BBAF                        ; $24AF8B
-  dl CODE_23BBAF                        ; $24AF8E
-  dl CODE_23BD3C                        ; $24AF91
-  dl CODE_23BD3C                        ; $24AF94
-  dl CODE_23BD3C                        ; $24AF97
-  dl CODE_23BD3C                        ; $24AF9A
-  dl CODE_23BD3C                        ; $24AF9D
-  dl CODE_23BD3C                        ; $24AFA0
-  dl CODE_23BD3C                        ; $24AFA3
-  dl CODE_23BD3C                        ; $24AFA6
-  dl CODE_23BD3C                        ; $24AFA9
-  dl CODE_23BD3C                        ; $24AFAC
-  dl CODE_23BD3C                        ; $24AFAF
-  dl CODE_23BD3C                        ; $24AFB2
-  dl CODE_23BD3C                        ; $24AFB5
-  dl CODE_23BD3C                        ; $24AFB8
-  dl CODE_23BD3C                        ; $24AFBB
-  dl CODE_23BD3C                        ; $24AFBE
-  dl CODE_23BD30                        ; $24AFC1
-  dl CODE_23BD30                        ; $24AFC4
-  dl CODE_23BD30                        ; $24AFC7
+  dl SMB3_LvlGen_SingleA69B             ; $24AF01
+  dl SMB3_LvlGen_SingleA69B             ; $24AF04
+  dl SMB3_LvlGen_SingleA69B             ; $24AF07
+  dl SMB3_LvlGen_SingleA69B             ; $24AF0A
+  dl SMB3_LvlGen_SingleA69B             ; $24AF0D
+  dl SMB3_LvlGen_SingleA69B             ; $24AF10
+  dl SMB3_LvlGen_SingleA69B             ; $24AF13
+  dl SMB3_LvlGen_SingleA69B             ; $24AF16
+  dl SMB3_LvlGen_SingleA69B             ; $24AF19
+  dl SMB3_LvlGen_SingleA69B             ; $24AF1C
+  dl SMB3_LvlGen_SingleA69B             ; $24AF1F
+  dl SMB3_LvlGen_SingleA69B             ; $24AF22
+  dl SMB3_LvlGen_None2                  ; $24AF25
+  dl SMB3_LvlGen_None2                  ; $24AF28
+  dl SMB3_LvlGen_None2                  ; $24AF2B
+  dl SMB3_LvlGen_Tile00Over43           ; $24AF2E
+  dl SMB3_LvlGen_SingleA495             ; $24AF31
+  dl SMB3_LvlGen_SingleA495             ; $24AF34
+  dl SMB3_LvlGen_SingleA495             ; $24AF37
+  dl SMB3_LvlGen_SingleA495             ; $24AF3A
+  dl SMB3_LvlGen_SingleA495             ; $24AF3D
+  dl SMB3_LvlGen_SingleA495             ; $24AF40
+  dl SMB3_LvlGen_SingleA495             ; $24AF43
+  dl SMB3_LvlGen_SingleA495             ; $24AF46
+  dl SMB3_LvlGen_SingleA495             ; $24AF49
+  dl SMB3_LvlGen_SingleA495             ; $24AF4C
+  dl SMB3_LvlGen_SingleA495             ; $24AF4F
+  dl SMB3_LvlGen_SingleA495             ; $24AF52
+  dl SMB3_LvlGen_SingleA495             ; $24AF55
+  dl SMB3_LvlGen_SingleA495             ; $24AF58
+  dl SMB3_LvlGen_SingleA495             ; $24AF5B
+  dl SMB3_LvlGen_SingleA495             ; $24AF5E
+  dl SMB3_LvlGen_SingleA495             ; $24AF61
+  dl SMB3_LvlGen_SingleA495             ; $24AF64
+  dl SMB3_LvlGen_SingleA495             ; $24AF67
+  dl SMB3_LvlGen_SingleA495             ; $24AF6A
+  dl SMB3_LvlGen_SingleA495             ; $24AF6D
+  dl SMB3_LvlGen_SingleA495             ; $24AF70
+  dl SMB3_LvlGen_SingleA495             ; $24AF73
+  dl SMB3_LvlGen_SingleA495             ; $24AF76
+  dl SMB3_LvlGen_SingleA495             ; $24AF79
+  dl SMB3_LvlGen_FullHeightColumns      ; $24AF7C
+  dl SMB3_LvlGen_RowsA4B7_Set0          ; $24AF7F
+  dl SMB3_LvlGen_RowsA4B7_Set1          ; $24AF82
+  dl SMB3_LvlGen_RowsA4B7_Set2          ; $24AF85
+  dl SMB3_LvlGen_FillRows00_0C          ; $24AF88
+  dl SMB3_LvlGen_FillRows00_0C          ; $24AF8B
+  dl SMB3_LvlGen_FillRows00_0C          ; $24AF8E
+  dl SMB3_LvlGen_PatternA817            ; $24AF91
+  dl SMB3_LvlGen_PatternA817            ; $24AF94
+  dl SMB3_LvlGen_PatternA817            ; $24AF97
+  dl SMB3_LvlGen_PatternA817            ; $24AF9A
+  dl SMB3_LvlGen_PatternA817            ; $24AF9D
+  dl SMB3_LvlGen_PatternA817            ; $24AFA0
+  dl SMB3_LvlGen_PatternA817            ; $24AFA3
+  dl SMB3_LvlGen_PatternA817            ; $24AFA6
+  dl SMB3_LvlGen_PatternA817            ; $24AFA9
+  dl SMB3_LvlGen_PatternA817            ; $24AFAC
+  dl SMB3_LvlGen_PatternA817            ; $24AFAF
+  dl SMB3_LvlGen_PatternA817            ; $24AFB2
+  dl SMB3_LvlGen_PatternA817            ; $24AFB5
+  dl SMB3_LvlGen_PatternA817            ; $24AFB8
+  dl SMB3_LvlGen_PatternA817            ; $24AFBB
+  dl SMB3_LvlGen_PatternA817            ; $24AFBE
+  dl SMB3_LvlGen_SingleA6F7             ; $24AFC1
+  dl SMB3_LvlGen_SingleA6F7             ; $24AFC4
+  dl SMB3_LvlGen_SingleA6F7             ; $24AFC7
 LEVEL_24AFCA:
 ; level, 434 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$122FCA..$12317C    ; $24AFCA-$24B17B (434 bytes)
@@ -659,55 +659,55 @@ DATA_24E6B2:
   dl SMB3_LvlGen_TS04V_04               ; $24E6BE
   dl SMB3_LvlGen_TS04V_05               ; $24E6C1
   dl SMB3_LvlGen_TS04V_05               ; $24E6C4
-  dl CODE_23AC19                        ; $24E6C7
-  dl CODE_23AC2A                        ; $24E6CA
-  dl CODE_23AC42                        ; $24E6CD
-  dl CODE_23AC61                        ; $24E6D0
+  dl SMB3_LvlGen_RowA5B3                ; $24E6C7
+  dl SMB3_LvlGen_ColumnA5B5             ; $24E6CA
+  dl SMB3_LvlGen_DiagDownRightA5B7      ; $24E6CD
+  dl SMB3_LvlGen_DiagUpRightA5B9        ; $24E6D0
   dl SMB3_LvlGen_TS04V_0B               ; $24E6D3
-  dl CODE_23AC80                        ; $24E6D6
-  dl CODE_23ACAF                        ; $24E6D9
+  dl SMB3_LvlGen_DiagDownRight2A5BB     ; $24E6D6
+  dl SMB3_LvlGen_DiagDownLeft2A5BF      ; $24E6D9
   dl SMB3_LvlGen_TS04V_0E               ; $24E6DC
-  dl CODE_23AA8A                        ; $24E6DF
-  dl CODE_23AA8A                        ; $24E6E2
-  dl CODE_23AA8A                        ; $24E6E5
-  dl CODE_23AA8A                        ; $24E6E8
-  dl CODE_23AA8A                        ; $24E6EB
-  dl CODE_23AA8A                        ; $24E6EE
-  dl CODE_23AA8A                        ; $24E6F1
-  dl CODE_23AA8A                        ; $24E6F4
-  dl CODE_23A6C1                        ; $24E6F7
-  dl CODE_23A6C1                        ; $24E6FA
-  dl CODE_23A6C1                        ; $24E6FD
-  dl CODE_23A728                        ; $24E700
-  dl CODE_23A728                        ; $24E703
-  dl CODE_23A81D                        ; $24E706
-  dl CODE_23A81D                        ; $24E709
-  dl CODE_23A8AE                        ; $24E70C
-  dl CODE_23A8AE                        ; $24E70F
-  dl CODE_23AE7B                        ; $24E712
-  dl CODE_23AEC7                        ; $24E715
-  dl CODE_23AEC7                        ; $24E718
-  dl CODE_23AF2A                        ; $24E71B
-  dl CODE_23AF2A                        ; $24E71E
-  dl CODE_23AF2A                        ; $24E721
-  dl CODE_23AF2A                        ; $24E724
-  dl CODE_23AF2A                        ; $24E727
-  dl CODE_23AF2A                        ; $24E72A
-  dl CODE_23AF2A                        ; $24E72D
-  dl CODE_23AF2A                        ; $24E730
-  dl CODE_23AABC                        ; $24E733
-  dl CODE_23A790                        ; $24E736
+  dl SMB3_LvlGen_RowA4AE                ; $24E6DF
+  dl SMB3_LvlGen_RowA4AE                ; $24E6E2
+  dl SMB3_LvlGen_RowA4AE                ; $24E6E5
+  dl SMB3_LvlGen_RowA4AE                ; $24E6E8
+  dl SMB3_LvlGen_RowA4AE                ; $24E6EB
+  dl SMB3_LvlGen_RowA4AE                ; $24E6EE
+  dl SMB3_LvlGen_RowA4AE                ; $24E6F1
+  dl SMB3_LvlGen_RowA4AE                ; $24E6F4
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $24E6F7
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $24E6FA
+  dl SMB3_LvlGen_2WideColumnCapTop      ; $24E6FD
+  dl SMB3_LvlGen_2WideColumnCapBottom   ; $24E700
+  dl SMB3_LvlGen_2WideColumnCapBottom   ; $24E703
+  dl SMB3_LvlGen_2HighRowCapLeft        ; $24E706
+  dl SMB3_LvlGen_2HighRowCapLeft        ; $24E709
+  dl SMB3_LvlGen_2HighRowCapRight       ; $24E70C
+  dl SMB3_LvlGen_2HighRowCapRight       ; $24E70F
+  dl SMB3_LvlGen_Column76_77_78         ; $24E712
+  dl SMB3_LvlGen_BlockA5CF              ; $24E715
+  dl SMB3_LvlGen_BlockA5CF              ; $24E718
+  dl SMB3_LvlGen_RectA5D3               ; $24E71B
+  dl SMB3_LvlGen_RectA5D3               ; $24E71E
+  dl SMB3_LvlGen_RectA5D3               ; $24E721
+  dl SMB3_LvlGen_RectA5D3               ; $24E724
+  dl SMB3_LvlGen_RectA5D3               ; $24E727
+  dl SMB3_LvlGen_RectA5D3               ; $24E72A
+  dl SMB3_LvlGen_RectA5D3               ; $24E72D
+  dl SMB3_LvlGen_RectA5D3               ; $24E730
+  dl SMB3_LvlGen_RowA4AE_8              ; $24E733
+  dl SMB3_LvlGen_2WideColumnCapTop6     ; $24E736
   dl SMB3_LvlGen_TS04V_2D               ; $24E739
   dl SMB3_LvlGen_TS04V_2D               ; $24E73C
   dl SMB3_LvlGen_TS04V_2D               ; $24E73F
-  dl CODE_23B074                        ; $24E742
-  dl CODE_23B04A                        ; $24E745
-  dl CODE_23B04A                        ; $24E748
-  dl CODE_23B042                        ; $24E74B
+  dl SMB3_LvlGen_Row5B                  ; $24E742
+  dl SMB3_LvlGen_RowA5E7                ; $24E745
+  dl SMB3_LvlGen_RowA5E7                ; $24E748
+  dl SMB3_LvlGen_RowA5E9                ; $24E74B
   dl SMB3_LvlGen_TS04V_34               ; $24E74E
-  dl CODE_23B028                        ; $24E751
+  dl SMB3_LvlGen_RowA5E5                ; $24E751
   dl SMB3_LvlGen_TS04V_36               ; $24E754
-  dl CODE_2AB77C                        ; $24E757
+  dl SMB3_LvlGen_TS04V_37               ; $24E757
 SMB3_LvlObjFixed_TS04:
   LDA.b $0E                             ; $24E75A
   AND.b #$E0                            ; $24E75C
@@ -722,7 +722,7 @@ DATA_24E768:
   dl SMB3_LvlGen_TS04F_02               ; $24E76E
   dl SMB3_LvlGen_TS04F_03               ; $24E771
   dl SMB3_LvlGen_TS04F_04               ; $24E774
-  dl CODE_23A699                        ; $24E777
+  dl SMB3_LvlGen_Tile00Over43           ; $24E777
   dl SMB3_LvlGen_TS04F_06               ; $24E77A
   dl SMB3_LvlGen_TS04F_06               ; $24E77D
   dl $000000                            ; $24E780
@@ -733,32 +733,32 @@ DATA_24E768:
   dl $000000                            ; $24E78F
   dl $000000                            ; $24E792
   dl $000000                            ; $24E795
-  dl CODE_23AA47                        ; $24E798
-  dl CODE_23AA47                        ; $24E79B
-  dl CODE_23AA47                        ; $24E79E
-  dl CODE_23AA47                        ; $24E7A1
-  dl CODE_23AA47                        ; $24E7A4
-  dl CODE_23AA47                        ; $24E7A7
-  dl CODE_23AA47                        ; $24E7AA
-  dl CODE_23AA47                        ; $24E7AD
-  dl CODE_23AA47                        ; $24E7B0
-  dl CODE_23AA47                        ; $24E7B3
-  dl CODE_23AA47                        ; $24E7B6
-  dl CODE_23AA47                        ; $24E7B9
-  dl CODE_23AA47                        ; $24E7BC
-  dl CODE_23AA47                        ; $24E7BF
-  dl CODE_23AA47                        ; $24E7C2
-  dl CODE_23AA47                        ; $24E7C5
-  dl CODE_23AA47                        ; $24E7C8
-  dl CODE_23AA47                        ; $24E7CB
-  dl CODE_23AA47                        ; $24E7CE
-  dl CODE_23AA47                        ; $24E7D1
-  dl CODE_23AA47                        ; $24E7D4
-  dl CODE_23AA47                        ; $24E7D7
-  dl CODE_23AA47                        ; $24E7DA
-  dl CODE_23AA47                        ; $24E7DD
-  dl CODE_23AA47                        ; $24E7E0
-  dl CODE_23A943                        ; $24E7E3
+  dl SMB3_LvlGen_SingleA495             ; $24E798
+  dl SMB3_LvlGen_SingleA495             ; $24E79B
+  dl SMB3_LvlGen_SingleA495             ; $24E79E
+  dl SMB3_LvlGen_SingleA495             ; $24E7A1
+  dl SMB3_LvlGen_SingleA495             ; $24E7A4
+  dl SMB3_LvlGen_SingleA495             ; $24E7A7
+  dl SMB3_LvlGen_SingleA495             ; $24E7AA
+  dl SMB3_LvlGen_SingleA495             ; $24E7AD
+  dl SMB3_LvlGen_SingleA495             ; $24E7B0
+  dl SMB3_LvlGen_SingleA495             ; $24E7B3
+  dl SMB3_LvlGen_SingleA495             ; $24E7B6
+  dl SMB3_LvlGen_SingleA495             ; $24E7B9
+  dl SMB3_LvlGen_SingleA495             ; $24E7BC
+  dl SMB3_LvlGen_SingleA495             ; $24E7BF
+  dl SMB3_LvlGen_SingleA495             ; $24E7C2
+  dl SMB3_LvlGen_SingleA495             ; $24E7C5
+  dl SMB3_LvlGen_SingleA495             ; $24E7C8
+  dl SMB3_LvlGen_SingleA495             ; $24E7CB
+  dl SMB3_LvlGen_SingleA495             ; $24E7CE
+  dl SMB3_LvlGen_SingleA495             ; $24E7D1
+  dl SMB3_LvlGen_SingleA495             ; $24E7D4
+  dl SMB3_LvlGen_SingleA495             ; $24E7D7
+  dl SMB3_LvlGen_SingleA495             ; $24E7DA
+  dl SMB3_LvlGen_SingleA495             ; $24E7DD
+  dl SMB3_LvlGen_SingleA495             ; $24E7E0
+  dl SMB3_LvlGen_FullHeightColumns      ; $24E7E3
 DATA_24E7E6:
 ; data, 2 bytes (extent guessed); from read at $24E7F2
   incbin "!baserom":$1267E6..$1267E8    ; $24E7E6-$24E7E7 (2 bytes)
@@ -772,7 +772,7 @@ SMB3_LvlGen_TS04F_06:
   STA.b [$2E],y                         ; $24E7F6
   RTL                                   ; $24E7F8
 SMB3_LvlGen_TS04V_00:
-  JSR CODE_24EA81                       ; $24E7F9
+  JSR SMB3_LvlGenReadByteToX_TS04       ; $24E7F9
   LDY.w $0700                           ; $24E7FC
   LDA.b #$4A                            ; $24E7FF
   STA.b [$2E],y                         ; $24E801
@@ -1134,7 +1134,7 @@ CODE_24EA55:
 CODE_24EA6C:
   RTL                                   ; $24EA6C
 SMB3_LvlGen_TS04V_36:
-  JSR CODE_24EA81                       ; $24EA6D
+  JSR SMB3_LvlGenReadByteToX_TS04       ; $24EA6D
   LDY.w $0700                           ; $24EA70
 CODE_24EA73:
   LDA.b #$66                            ; $24EA73
@@ -1145,8 +1145,8 @@ CODE_24EA73:
   BNE CODE_24EA73                       ; $24EA7E
   RTL                                   ; $24EA80
 
-CODE_24EA81:
-  LDY.b #$00                            ; $24EA81
+SMB3_LvlGenReadByteToX_TS04:
+  LDY.b #$00                            ; $24EA81  X = [$2B], $2B++
   LDA.b [$2B],y                         ; $24EA83
   TAX                                   ; $24EA85
   REP.b #$20                            ; $24EA86

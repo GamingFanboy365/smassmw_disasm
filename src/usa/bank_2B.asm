@@ -22,8 +22,8 @@ SMW_CutsceneFrame:
   PHK                                   ; $2B938E
   PLB                                   ; $2B938F
   SEP.b #$30                            ; $2B9390
-  JSR CODE_2B9F6A                       ; $2B9392
-  JSR CODE_2BAB1F                       ; $2B9395
+  JSR SMW_EndingScrollLayers            ; $2B9392
+  JSR SMW_UpdateEndingWindow            ; $2B9395
   PLB                                   ; $2B9398
   RTL                                   ; $2B9399
 
@@ -31,7 +31,7 @@ SMW_EndingFrame:
   PHB                                   ; $2B939A  game mode $1F
   PHK                                   ; $2B939B
   PLB                                   ; $2B939C
-  JSR CODE_2BA0E3                       ; $2B939D
+  JSR SMW_DrawEndingTileList            ; $2B939D
   JSR SMW_RunEndingStep                 ; $2B93A0
   PLB                                   ; $2B93A3
   RTL                                   ; $2B93A4
@@ -96,8 +96,8 @@ CODE_2B9409:
   LDX.w #$B900                          ; $2B941B
   STX.b $0D                             ; $2B941E
   REP.b #$20                            ; $2B9420
-  JSR CODE_2B944C                       ; $2B9422
-  JSR CODE_2B94C0                       ; $2B9425
+  JSR SMW_CutsceneDecodeLevelRLE        ; $2B9422
+  JSR SMW_CutsceneInitMap16Pointers     ; $2B9425
   INC.w $1928                           ; $2B9428
   LDA.w $1928                           ; $2B942B
   CMP.w #$0007                          ; $2B942E
@@ -108,13 +108,13 @@ CODE_2B9409:
   STZ.b $67                             ; $2B943A
   STZ.w $1928                           ; $2B943C
   JSL SMW_UploadCutsceneTilemap         ; $2B943F
-  JSR CODE_2BA051                       ; $2B9443
+  JSR SMW_InitEndingObjects             ; $2B9443
   LDA.b #$09                            ; $2B9446
   STA.w $1DFB                           ; $2B9448
   RTL                                   ; $2B944B
 
-CODE_2B944C:
-  REP.b #$30                            ; $2B944C
+SMW_CutsceneDecodeLevelRLE:
+  REP.b #$30                            ; $2B944C  [$68] bytes: bit 7 = run, else literal (bank $7E target $0F)
   LDY.w #$0000                          ; $2B944E
   STY.b $03                             ; $2B9451
   STY.b $05                             ; $2B9453
@@ -180,8 +180,8 @@ CODE_2B94AB:
   BNE CODE_2B94AB                       ; $2B94BD
   RTS                                   ; $2B94BF
 
-CODE_2B94C0:
-  SEP.b #$20                            ; $2B94C0
+SMW_CutsceneInitMap16Pointers:
+  SEP.b #$20                            ; $2B94C0  $6B = $7EB900, $6E = $7EBD00, $6A = $2C, page from $1928
   REP.b #$10                            ; $2B94C2
   LDX.w #$B900                          ; $2B94C4
   STX.b $6B                             ; $2B94C7
@@ -326,8 +326,8 @@ DATA_2B9EAC:
 ; data, 5 bytes (extent guessed); from read at $2B9ECB
   incbin "!baserom":$159EAC..$159EB1    ; $2B9EAC-$2B9EB0 (5 bytes)
 
-CODE_2B9EB1:
-  REP.b #$30                            ; $2B9EB1
+SMW_CutsceneQueueStripe:
+  REP.b #$30                            ; $2B9EB1  stripe header $66/$65 + 5 bytes from $2B9EAC appended at $7F837B
   LDA.l $7F837B                         ; $2B9EB3
   TAX                                   ; $2B9EB7
   LDY.w #$0000                          ; $2B9EB8
@@ -414,14 +414,14 @@ DATA_2B9F5C:
 ; data, 14 bytes (extent guessed); from read at $2B9FB0
   incbin "!baserom":$159F5C..$159F6A    ; $2B9F5C-$2B9F69 (14 bytes)
 
-CODE_2B9F6A:
-  REP.b #$20                            ; $2B9F6A
+SMW_EndingScrollLayers:
+  REP.b #$20                            ; $2B9F6A  SMW_AddFixedSpeed16 on $1E (speed $FF80) and $24 (speed $40, stops at $0559)
   LDX.b #$00                            ; $2B9F6C
   LDA.w #$FF80                          ; $2B9F6E
   STA.w $1446,x                         ; $2B9F71
   LDA.b $1E,x                           ; $2B9F74
   STA.b $00,x                           ; $2B9F76
-  JSR CODE_2B9FCB                       ; $2B9F78
+  JSR SMW_AddFixedSpeed16               ; $2B9F78
   LDA.b $00,x                           ; $2B9F7B
   STA.b $1E,x                           ; $2B9F7D
   LDA.b $24                             ; $2B9F7F
@@ -433,7 +433,7 @@ CODE_2B9F6A:
   LDA.b $24                             ; $2B9F8E
   STA.b $00,x                           ; $2B9F90
   STA.b $04                             ; $2B9F92
-  JSR CODE_2B9FCB                       ; $2B9F94
+  JSR SMW_AddFixedSpeed16               ; $2B9F94
   LDA.b $00,x                           ; $2B9F97
   CMP.b $04                             ; $2B9F99
   BEQ CODE_2B9FAC                       ; $2B9F9B
@@ -442,7 +442,7 @@ CODE_2B9F6A:
   AND.w #$0007                          ; $2B9FA1
   CMP.w #$0001                          ; $2B9FA4
   BNE CODE_2B9FAC                       ; $2B9FA7
-  JSR CODE_2B9EB1                       ; $2B9FA9
+  JSR SMW_CutsceneQueueStripe           ; $2B9FA9
 CODE_2B9FAC:
   LDX.b #$0C                            ; $2B9FAC
 CODE_2B9FAE:
@@ -462,8 +462,8 @@ CODE_2B9FC6:
   SEP.b #$20                            ; $2B9FC6
   BRL CODE_2B9FEA                       ; $2B9FC8
 
-CODE_2B9FCB:
-  LDA.w $144E,x                         ; $2B9FCB
+SMW_AddFixedSpeed16:
+  LDA.w $144E,x                         ; $2B9FCB  16-bit: $144E,x += $1446,x; high byte (sign-ext) added to $00,x
   AND.w #$00FF                          ; $2B9FCE
   CLC                                   ; $2B9FD1
   ADC.w $1446,x                         ; $2B9FD2
@@ -491,7 +491,7 @@ CODE_2B9FEA:
   STA.b $19                             ; $2B9FFA
   LDA.b #$08                            ; $2B9FFC
   STA.w $007B                           ; $2B9FFE
-  JSR CODE_2BA75A                       ; $2BA001
+  JSR SMW_EndingSetPlayerPose           ; $2BA001
   LDA.b #$52                            ; $2BA004
   STA.b $E4                             ; $2BA006
   STZ.w $14E0                           ; $2BA008
@@ -500,7 +500,7 @@ CODE_2B9FEA:
   STZ.w $14D4                           ; $2BA00F
   LDA.b #$A0                            ; $2BA012
   STA.w $15EA                           ; $2BA014
-  JSR CODE_2BA778                       ; $2BA017
+  JSR SMW_EndingDrawYoshi               ; $2BA017
   LDX.w $1602                           ; $2BA01A
   LDA.b #$51                            ; $2BA01D
   STA.b $00                             ; $2BA01F
@@ -517,10 +517,10 @@ CODE_2B9FEA:
   JSR SMW_EndingDrawTile                ; $2BA031
   LDA.b #$A0                            ; $2BA034
   STA.b $0E                             ; $2BA036
-  JSR CODE_2BA8A3                       ; $2BA038
+  JSR SMW_EndingBounceObjects7To13      ; $2BA038
   LDA.b #$10                            ; $2BA03B
   STA.b $02                             ; $2BA03D
-  JSR CODE_2BA8DF                       ; $2BA03F
+  JSR SMW_EndingDrawObjects7To13        ; $2BA03F
   RTS                                   ; $2BA042
 DATA_2BA043:
 ; data, 7 bytes (extent guessed); from read at $2BA06C
@@ -529,8 +529,8 @@ DATA_2BA04A:
 ; data, 7 bytes (extent guessed); from read at $2BA063
   incbin "!baserom":$15A04A..$15A051    ; $2BA04A-$2BA050 (7 bytes)
 
-CODE_2BA051:
-  PHB                                   ; $2BA051
+SMW_InitEndingObjects:
+  PHB                                   ; $2BA051  zero $0B23/$0B32 fractions; objects 7-$0D from $2BA043/$2BA04A
   PHK                                   ; $2BA052
   PLB                                   ; $2BA053
   LDX.b #$0E                            ; $2BA054
@@ -568,8 +568,8 @@ DATA_2BA0B9:
 ; data, 42 bytes (extent guessed); from read at $2BA0FB
   incbin "!baserom":$15A0B9..$15A0E3    ; $2BA0B9-$2BA0E2 (42 bytes)
 
-CODE_2BA0E3:
-  LDA.b #$10                            ; $2BA0E3
+SMW_DrawEndingTileList:
+  LDA.b #$10                            ; $2BA0E3  OAM from $0390: tiles/props $2BA08F/$2BA0B9 until $FF
   STA.b $00                             ; $2BA0E5
   STA.b $02                             ; $2BA0E7
   LDA.b #$2F                            ; $2BA0E9
@@ -702,7 +702,7 @@ CODE_2BA1CD:
   RTS                                   ; $2BA1D3
 
 SMW_RunEndingStep:
-  JSR CODE_2BAB1F                       ; $2BA1D4  JSL SMW_JumpEngineLong on $1442
+  JSR SMW_UpdateEndingWindow            ; $2BA1D4  JSL SMW_JumpEngineLong on $1442
   LDA.w $1442                           ; $2BA1D7
   JSL SMW_JumpEngineLong                ; $2BA1DA
 DATA_2BA1DE:
@@ -712,7 +712,7 @@ DATA_2BA1DE:
   dl SMW_EndingStep_03                  ; $2BA1E7
   dl SMW_EndingStep_04                  ; $2BA1EA
 SMW_EndingStep_00:
-  JSR CODE_2BA315                       ; $2BA1ED
+  JSR SMW_EndingBounceObject1           ; $2BA1ED
   LDA.w $1B89                           ; $2BA1F0
   BEQ CODE_2BA1F6                       ; $2BA1F3
   RTS                                   ; $2BA1F5
@@ -728,7 +728,7 @@ CODE_2BA1F6:
   STZ.w $18E2                           ; $2BA207
   LDA.b #$0F                            ; $2BA20A
   STA.w $13E0                           ; $2BA20C
-  JSR CODE_2BA764                       ; $2BA20F
+  JSR SMW_EndingTickPlayerTimers        ; $2BA20F
   JSR SMW_DrawPlayer_Near               ; $2BA212
   LDA.w $1442                           ; $2BA215
   BNE CODE_2BA22D                       ; $2BA218
@@ -740,7 +740,7 @@ CODE_2BA1F6:
   LDX.b #$B4                            ; $2BA224
   LDA.b #$01                            ; $2BA226
   STA.b $0E                             ; $2BA228
-  JSR CODE_2BAA15                       ; $2BA22A
+  JSR SMW_EndingDrawTallTile            ; $2BA22A
 CODE_2BA22D:
   STZ.b $01                             ; $2BA22D
   LDA.w $0B50                           ; $2BA22F
@@ -762,7 +762,7 @@ CODE_2BA22D:
 CODE_2BA24F:
   LDA.b #$F8                            ; $2BA24F
   STA.w $0B14,x                         ; $2BA251
-  JSR CODE_2BA74F                       ; $2BA254
+  JSR SMW_EndingObjApplyXSpeed          ; $2BA254
   LDA.w $0B50,x                         ; $2BA257
   STA.b $94                             ; $2BA25A
   LDA.w $0B6E,x                         ; $2BA25C
@@ -771,7 +771,7 @@ CODE_2BA24F:
   STA.b $19                             ; $2BA263
   LDA.b #$08                            ; $2BA265
   STA.w $007B                           ; $2BA267
-  JSR CODE_2BA75A                       ; $2BA26A
+  JSR SMW_EndingSetPlayerPose           ; $2BA26A
   LDA.w $0B50                           ; $2BA26D
   CLC                                   ; $2BA270
   ADC.b #$30                            ; $2BA271
@@ -785,7 +785,7 @@ CODE_2BA24F:
   STA.w $14D4                           ; $2BA283
   LDA.b #$30                            ; $2BA286
   STA.w $15EA                           ; $2BA288
-  JSR CODE_2BA778                       ; $2BA28B
+  JSR SMW_EndingDrawYoshi               ; $2BA28B
   STZ.b $01                             ; $2BA28E
   LDA.w $0B50                           ; $2BA290
   CLC                                   ; $2BA293
@@ -837,7 +837,7 @@ CODE_2BA2E4:
 CODE_2BA2EF:
   LDA.b #$F8                            ; $2BA2EF
   STA.w $0B14,x                         ; $2BA2F1
-  JSR CODE_2BA74F                       ; $2BA2F4
+  JSR SMW_EndingObjApplyXSpeed          ; $2BA2F4
 CODE_2BA2F7:
   DEX                                   ; $2BA2F7
   CPX.b #$06                            ; $2BA2F8
@@ -847,20 +847,20 @@ CODE_2BA2FC:
   SEP.b #$20                            ; $2BA2FC
   LDA.b #$AF                            ; $2BA2FE
   STA.b $0E                             ; $2BA300
-  JSR CODE_2BA8A3                       ; $2BA302
+  JSR SMW_EndingBounceObjects7To13      ; $2BA302
   LDA.b #$88                            ; $2BA305
   STA.b $02                             ; $2BA307
-  JSR CODE_2BA8DF                       ; $2BA309
+  JSR SMW_EndingDrawObjects7To13        ; $2BA309
   RTS                                   ; $2BA30C
   incbin "!baserom":$15A30D..$15A315    ; $2BA30D-$2BA314 (8 bytes)
 
-CODE_2BA315:
-  LDX.b #$01                            ; $2BA315
+SMW_EndingBounceObject1:
+  LDX.b #$01                            ; $2BA315  object 1 falls (speed+1) and bounces at Y $9F; draws when $1457=1
   LDA.w $0B05,x                         ; $2BA317
   CLC                                   ; $2BA31A
   ADC.b #$01                            ; $2BA31B
   STA.w $0B05,x                         ; $2BA31D
-  JSR CODE_2BA721                       ; $2BA320
+  JSR SMW_EndingObjApplyYSpeed          ; $2BA320
   LDA.w $0B41,x                         ; $2BA323
   CMP.b #$9F                            ; $2BA326
   BCC CODE_2BA334                       ; $2BA328
@@ -931,7 +931,7 @@ CODE_2BA355:
   LDX.b #$F0                            ; $2BA3AA
   LDA.b #$00                            ; $2BA3AC
   STA.b $0E                             ; $2BA3AE
-  JSR CODE_2BAA15                       ; $2BA3B0
+  JSR SMW_EndingDrawTallTile            ; $2BA3B0
 CODE_2BA3B3:
   RTS                                   ; $2BA3B3
 DATA_2BA3B4:
@@ -998,7 +998,7 @@ SMW_EndingStep_01:
   LDA.w $1458                           ; $2BA43C
   CMP.b #$08                            ; $2BA43F
   BCS CODE_2BA45C                       ; $2BA441
-  JSR CODE_2BA315                       ; $2BA443
+  JSR SMW_EndingBounceObject1           ; $2BA443
   LDA.w $1458                           ; $2BA446
   BNE CODE_2BA457                       ; $2BA449
   LDA.w $0B42                           ; $2BA44B
@@ -1069,7 +1069,7 @@ CODE_2BA4B6:
   ASL                                   ; $2BA4C7
   TAY                                   ; $2BA4C8
   LDX.b #$C0                            ; $2BA4C9
-  JSR CODE_2BA99E                       ; $2BA4CB
+  JSR SMW_EndingDrawTilePair            ; $2BA4CB
   LDA.b #$CC                            ; $2BA4CE
   STA.b $00                             ; $2BA4D0
   STZ.b $01                             ; $2BA4D2
@@ -1084,7 +1084,7 @@ CODE_2BA4B6:
   ASL                                   ; $2BA4E2
   TAY                                   ; $2BA4E3
   LDX.b #$D8                            ; $2BA4E4
-  JSR CODE_2BA99E                       ; $2BA4E6
+  JSR SMW_EndingDrawTilePair            ; $2BA4E6
 CODE_2BA4E9:
   LDA.w $1458                           ; $2BA4E9
   AND.b #$03                            ; $2BA4EC
@@ -1099,7 +1099,7 @@ CODE_2BA4E9:
   LDX.b #$F0                            ; $2BA4FC
   LDA.b #$00                            ; $2BA4FE
   STA.b $0E                             ; $2BA500
-  JSR CODE_2BAA15                       ; $2BA502
+  JSR SMW_EndingDrawTallTile            ; $2BA502
   LDA.w $1458                           ; $2BA505
   AND.b #$03                            ; $2BA508
   TAY                                   ; $2BA50A
@@ -1114,7 +1114,7 @@ CODE_2BA510:
   LDX.b #$B4                            ; $2BA518
   LDA.b #$01                            ; $2BA51A
   STA.b $0E                             ; $2BA51C
-  JSR CODE_2BAA15                       ; $2BA51E
+  JSR SMW_EndingDrawTallTile            ; $2BA51E
   BRL CODE_2BA1F6                       ; $2BA521
   incbin "!baserom":$15A524..$15A532    ; $2BA524-$2BA531 (14 bytes)
 SMW_EndingStep_02:
@@ -1206,8 +1206,8 @@ CODE_2BA5F2:
   TAY                                   ; $2BA5F6
   LDA.w $A5DA,y                         ; $2BA5F7
   STA.w $0B14,x                         ; $2BA5FA
-  JSR CODE_2BA721                       ; $2BA5FD
-  JSR CODE_2BA74F                       ; $2BA600
+  JSR SMW_EndingObjApplyYSpeed          ; $2BA5FD
+  JSR SMW_EndingObjApplyXSpeed          ; $2BA600
   DEX                                   ; $2BA603
   CPX.b #$02                            ; $2BA604
   BNE CODE_2BA5E5                       ; $2BA606
@@ -1264,7 +1264,7 @@ SMW_EndingStep_03:
   SEC                                   ; $2BA660
   SBC.b #$04                            ; $2BA661
   STA.w $0B14,x                         ; $2BA663
-  JSR CODE_2BA74F                       ; $2BA666
+  JSR SMW_EndingObjApplyXSpeed          ; $2BA666
   LDA.w $0B50,x                         ; $2BA669
   CMP.b #$F8                            ; $2BA66C
   BCC CODE_2BA67A                       ; $2BA66E
@@ -1300,7 +1300,7 @@ CODE_2BA6AC:
   RTS                                   ; $2BA6AF
 SMW_EndingStep_04:
   JSR CODE_2BA146                       ; $2BA6B0
-  JSR CODE_2BA315                       ; $2BA6B3
+  JSR SMW_EndingBounceObject1           ; $2BA6B3
   JSR CODE_2BA2FC                       ; $2BA6B6
   LDA.b #$60                            ; $2BA6B9
   STA.b $96                             ; $2BA6BB
@@ -1309,7 +1309,7 @@ SMW_EndingStep_04:
   STZ.w $18E2                           ; $2BA6C1
   LDA.b #$26                            ; $2BA6C4
   STA.w $13E0                           ; $2BA6C6
-  JSR CODE_2BA764                       ; $2BA6C9
+  JSR SMW_EndingTickPlayerTimers        ; $2BA6C9
   JSR SMW_DrawPlayer_Near               ; $2BA6CC
   LDY.w $1458                           ; $2BA6CF
   LDA.w $A311,y                         ; $2BA6D2
@@ -1322,7 +1322,7 @@ SMW_EndingStep_04:
   LDX.b #$B4                            ; $2BA6E0
   LDA.b #$01                            ; $2BA6E2
   STA.b $0E                             ; $2BA6E4
-  JSR CODE_2BAA15                       ; $2BA6E6
+  JSR SMW_EndingDrawTallTile            ; $2BA6E6
   STZ.b $01                             ; $2BA6E9
   LDA.w $0B50                           ; $2BA6EB
   CLC                                   ; $2BA6EE
@@ -1354,8 +1354,8 @@ SMW_EndingStep_04:
 CODE_2BA720:
   RTS                                   ; $2BA720
 
-CODE_2BA721:
-  LDA.w $0B05,x                         ; $2BA721
+SMW_EndingObjApplyYSpeed:
+  LDA.w $0B05,x                         ; $2BA721  $0B05,x (4.4) -> $0B23 fraction, $0B41/$0B5F position
   ASL                                   ; $2BA724
   ASL                                   ; $2BA725
   ASL                                   ; $2BA726
@@ -1383,26 +1383,26 @@ CODE_2BA740:
   STA.w $0B5F,x                         ; $2BA74B
   RTS                                   ; $2BA74E
 
-CODE_2BA74F:
-  PHX                                   ; $2BA74F
+SMW_EndingObjApplyXSpeed:
+  PHX                                   ; $2BA74F  X+$0F then SMW_EndingObjApplyYSpeed ($0B14 -> $0B50/$0B6E)
   TXA                                   ; $2BA750
   CLC                                   ; $2BA751
   ADC.b #$0F                            ; $2BA752
   TAX                                   ; $2BA754
-  JSR CODE_2BA721                       ; $2BA755
+  JSR SMW_EndingObjApplyYSpeed          ; $2BA755
   PLX                                   ; $2BA758
   RTS                                   ; $2BA759
 
-CODE_2BA75A:
-  PHB                                   ; $2BA75A
+SMW_EndingSetPlayerPose:
+  PHB                                   ; $2BA75A  DB=$30, JSL SMW_SetPlayerPose, then SMW_EndingTickPlayerTimers
   LDA.b #$30                            ; $2BA75B
   PHA                                   ; $2BA75D
   PLB                                   ; $2BA75E
-  JSL CODE_30CEB1                       ; $2BA75F
+  JSL SMW_SetPlayerPose                 ; $2BA75F
   PLB                                   ; $2BA763
 
-CODE_2BA764:
-  STZ.w $13F9                           ; $2BA764
+SMW_EndingTickPlayerTimers:
+  STZ.w $13F9                           ; $2BA764  STZ $13F9, DEC $1496 and $14A2 when nonzero
   LDA.w $1496                           ; $2BA767
   BEQ CODE_2BA76F                       ; $2BA76A
   DEC.w $1496                           ; $2BA76C
@@ -1413,8 +1413,8 @@ CODE_2BA76F:
 CODE_2BA777:
   RTS                                   ; $2BA777
 
-CODE_2BA778:
-  LDX.b #$00                            ; $2BA778
+SMW_EndingDrawYoshi:
+  LDX.b #$00                            ; $2BA778  sprite $35 in slot 0 via SMW_InitSpriteSlot, frame $1602 cycles by $1456, then SMW_DrawPlayer
   STX.w $15E9                           ; $2BA77A
   LDA.b #$35                            ; $2BA77D
   STA.b $9E                             ; $2BA77F
@@ -1518,14 +1518,14 @@ CODE_2BA8A0:
   SEP.b #$30                            ; $2BA8A0
   RTS                                   ; $2BA8A2
 
-CODE_2BA8A3:
-  LDX.b #$0D                            ; $2BA8A3
+SMW_EndingBounceObjects7To13:
+  LDX.b #$0D                            ; $2BA8A3  objects $0D..$07: gravity $0AF6, bounce ($F6) at Y $0E
 CODE_2BA8A5:
   LDA.w $0B05,x                         ; $2BA8A5
   CLC                                   ; $2BA8A8
   ADC.w $0AF6,x                         ; $2BA8A9
   STA.w $0B05,x                         ; $2BA8AC
-  JSR CODE_2BA721                       ; $2BA8AF
+  JSR SMW_EndingObjApplyYSpeed          ; $2BA8AF
   LDA.w $0B41,x                         ; $2BA8B2
   CMP.b $0E                             ; $2BA8B5
   BCC CODE_2BA8CB                       ; $2BA8B7
@@ -1543,8 +1543,8 @@ CODE_2BA8CB:
   RTS                                   ; $2BA8D0
   incbin "!baserom":$15A8D1..$15A8DF    ; $2BA8D1-$2BA8DE (14 bytes)
 
-CODE_2BA8DF:
-  LDA.w $145A                           ; $2BA8DF
+SMW_EndingDrawObjects7To13:
+  LDA.w $145A                           ; $2BA8DF  OAM at $02 for objects $0D..$07 on screen 0, tile $86 or $EA by $145A bits
   STA.b $0E                             ; $2BA8E2
   LDY.b #$0D                            ; $2BA8E4
 CODE_2BA8E6:
@@ -1595,8 +1595,8 @@ CODE_2BA934:
   RTS                                   ; $2BA939
   incbin "!baserom":$15A93A..$15A99E    ; $2BA93A-$2BA99D (100 bytes)
 
-CODE_2BA99E:
-  TYA                                   ; $2BA99E
+SMW_EndingDrawTilePair:
+  TYA                                   ; $2BA99E  Y/4 -> $2BA99A list: 2 OAM tiles with offset tables $A96A/$A982
   LSR                                   ; $2BA99F
   LSR                                   ; $2BA9A0
   TAY                                   ; $2BA9A1
@@ -1657,8 +1657,8 @@ CODE_2BA9F6:
   RTS                                   ; $2BAA0A
   incbin "!baserom":$15AA0B..$15AA15    ; $2BAA0B-$2BAA14 (10 bytes)
 
-CODE_2BAA15:
-  PHY                                   ; $2BAA15
+SMW_EndingDrawTallTile:
+  PHY                                   ; $2BAA15  two 16x16 OAM entries stacked (Y, Y+16), tiles $2BAA0B, props $2BAA11 by $0E
   LDA.b $0E                             ; $2BAA16
   ASL                                   ; $2BAA18
   TAY                                   ; $2BAA19
@@ -1733,11 +1733,11 @@ CODE_2BAAE5:
   PLB                                   ; $2BAB11
   RTL                                   ; $2BAB12
 
-CODE_2BAB13:
+SMW_UpdateEndingWindow_Long:
   PHB                                   ; $2BAB13
   PHK                                   ; $2BAB14
   PLB                                   ; $2BAB15
-  JSR CODE_2BAB1F                       ; $2BAB16
+  JSR SMW_UpdateEndingWindow            ; $2BAB16
   PLB                                   ; $2BAB19
   RTL                                   ; $2BAB1A
 DATA_2BAB1B:
@@ -1747,8 +1747,8 @@ DATA_2BAB1D:
 ; data, 2 bytes (extent guessed); from read at $2BAB40
   incbin "!baserom":$15AB1D..$15AB1F    ; $2BAB1D-$2BAB1E (2 bytes)
 
-CODE_2BAB1F:
-  LDX.w $1B88                           ; $2BAB1F
+SMW_UpdateEndingWindow:
+  LDX.w $1B88                           ; $2BAB1F  $1B89 steps by $2BAB1B toward $2BAB1D; window table $04A0 top/bottom; next scene or INC $0100
   LDA.b #$33                            ; $2BAB22
   STA.b $41                             ; $2BAB24
   LDY.w $1928                           ; $2BAB26
@@ -1781,7 +1781,7 @@ CODE_2BAB57:
   PHX                                   ; $2BAB58
   INC.w $1FFE                           ; $2BAB59
   INC.w $1928                           ; $2BAB5C
-  JSR CODE_2BABB2                       ; $2BAB5F
+  JSR SMW_LoadEndingScenePalette        ; $2BAB5F
   PLX                                   ; $2BAB62
   PLA                                   ; $2BAB63
 CODE_2BAB64:
@@ -1824,8 +1824,8 @@ DATA_2BABAB:
 ; data, 7 bytes (extent guessed); from read at $2BABE3
   incbin "!baserom":$15ABAB..$15ABB2    ; $2BABAB-$2BABB1 (7 bytes)
 
-CODE_2BABB2:
-  SEP.b #$30                            ; $2BABB2
+SMW_LoadEndingScenePalette:
+  SEP.b #$30                            ; $2BABB2  $0682 CGRAM stripes from $30B0C0 lists, backdrop $0701 from $30B0B0 by $1928
   LDA.b #$0C                            ; $2BABB4
   STA.w $0682                           ; $2BABB6
   STA.w $0690                           ; $2BABB9
@@ -2184,7 +2184,7 @@ SMW_RunCutscene:
   PHK                                   ; $2BC97F
   PLB                                   ; $2BC980
   JSR CODE_2BC94E                       ; $2BC981
-  JSR CODE_2BCA8F                       ; $2BC984
+  JSR SMW_CutsceneDrawOverlay           ; $2BC984
   JSR SMW_RunCutsceneByNumber           ; $2BC987
   PLB                                   ; $2BC98A
   RTL                                   ; $2BC98B
@@ -2231,8 +2231,8 @@ DATA_2BCA86:
 ; data, 9 bytes (extent guessed); from read at $2BCAA9
   incbin "!baserom":$15CA86..$15CA8F    ; $2BCA86-$2BCA8E (9 bytes)
 
-CODE_2BCA8F:
-  LDA.w $144A                           ; $2BCA8F
+SMW_CutsceneDrawOverlay:
+  LDA.w $144A                           ; $2BCA8F  when $144A: OAM $03E0.. from $2BCA83 (props forced to priority 2)
   BEQ CODE_2BCACD                       ; $2BCA92
   LDY.b #$00                            ; $2BCA94
   TYX                                   ; $2BCA96
@@ -2285,7 +2285,7 @@ CODE_2BCADD:
   LDX.b #$01                            ; $2BCAE9
   LDA.b #$F0                            ; $2BCAEB
   STA.w $0B14,x                         ; $2BCAED
-  JSR CODE_2BD368                       ; $2BCAF0
+  JSR SMW_CutsceneObjApplyXSpeed        ; $2BCAF0
 CODE_2BCAF3:
   LDX.b #$30                            ; $2BCAF3
   LDA.b #$AB                            ; $2BCAF5
@@ -2328,7 +2328,7 @@ CODE_2BCB30:
 CODE_2BCB3C:
   TYA                                   ; $2BCB3C
   STA.w $0B14,x                         ; $2BCB3D
-  JSR CODE_2BD368                       ; $2BCB40
+  JSR SMW_CutsceneObjApplyXSpeed        ; $2BCB40
   DEC.w $143F                           ; $2BCB43
   BPL CODE_2BCB55                       ; $2BCB46
   LDA.b #$01                            ; $2BCB48
@@ -2337,7 +2337,7 @@ CODE_2BCB3C:
   EOR.b #$01                            ; $2BCB50
   STA.w $1440                           ; $2BCB52
 CODE_2BCB55:
-  JSR CODE_2BCBFA                       ; $2BCB55
+  JSR SMW_CutsceneDraw2x2At0380         ; $2BCB55
   BRL CODE_2BCB80                       ; $2BCB58
 
 CODE_2BCB5B:
@@ -2427,8 +2427,8 @@ CODE_2BCBE9:
 CODE_2BCBF9:
   RTS                                   ; $2BCBF9
 
-CODE_2BCBFA:
-  LDX.b #$04                            ; $2BCBFA
+SMW_CutsceneDraw2x2At0380:
+  LDX.b #$04                            ; $2BCBFA  four 8x8 at X=$A8 Y=$5F (tiles $2BCB7C, props $2D) into OAM $0380
 CODE_2BCBFC:
   LDA.b #$A8                            ; $2BCBFC
   STA.b $00                             ; $2BCBFE
@@ -2487,7 +2487,7 @@ SMW_CutsceneStep_02:
   SEP.b #$20                            ; $2BCC5E
   DEC.w $1441                           ; $2BCC60
   BPL CODE_2BCC82                       ; $2BCC63
-  JSR CODE_2BD373                       ; $2BCC65
+  JSR SMW_CutsceneClearObjFractions     ; $2BCC65
   LDX.w $13C6                           ; $2BCC68
   LDA.l $309420,x                       ; $2BCC6B
   ASL                                   ; $2BCC6F
@@ -2593,8 +2593,8 @@ CODE_2BCD31:
   STA.w $0B5F,x                         ; $2BCD36
   LDA.b #$F0                            ; $2BCD39
   STA.w $0B05,x                         ; $2BCD3B
-  JSR CODE_2BD33A                       ; $2BCD3E
-  JSR CODE_2BD283                       ; $2BCD41
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BCD3E
+  JSR SMW_JitterLayer1X                 ; $2BCD41
   SEP.b #$20                            ; $2BCD44
   LDA.w $0B5F,x                         ; $2BCD46
   STA.b $1D                             ; $2BCD49
@@ -2608,14 +2608,14 @@ CODE_2BCD59:
   LDA.b $1C                             ; $2BCD59
   CMP.b #$E8                            ; $2BCD5B
   BNE CODE_2BCD62                       ; $2BCD5D
-  JSR CODE_2BD5C9                       ; $2BCD5F
+  JSR SMW_CutsceneStartMusic13          ; $2BCD5F
 CODE_2BCD62:
   LDA.b $1C                             ; $2BCD62
   CMP.b #$C0                            ; $2BCD64
   BNE CODE_2BCD75                       ; $2BCD66
   LDA.b #$22                            ; $2BCD68
   STA.w $1DF9                           ; $2BCD6A
-  JSR CODE_2BD1D0                       ; $2BCD6D
+  JSR SMW_CutsceneAppendStripe_D1A7     ; $2BCD6D
   LDA.b #$08                            ; $2BCD70
   STA.w $0B06                           ; $2BCD72
 CODE_2BCD75:
@@ -2633,12 +2633,12 @@ CODE_2BCD85:
   INC.w $1442                           ; $2BCD8C
   BRA CODE_2BCD9E                       ; $2BCD8F
 CODE_2BCD91:
-  JSR CODE_2BD33A                       ; $2BCD91
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BCD91
 CODE_2BCD94:
   LDX.b #$00                            ; $2BCD94
   LDA.b #$04                            ; $2BCD96
   STA.w $0B14,x                         ; $2BCD98
-  JSR CODE_2BD368                       ; $2BCD9B
+  JSR SMW_CutsceneObjApplyXSpeed        ; $2BCD9B
 CODE_2BCD9E:
   BRL CODE_2BCE2A                       ; $2BCD9E
   incbin "!baserom":$15CDA1..$15CE20    ; $2BCDA1-$2BCE1F (127 bytes)
@@ -2750,8 +2750,8 @@ CODE_2BCFF6:
   RTS                                   ; $2BCFF6
   incbin "!baserom":$15CFF7..$15D1D0    ; $2BCFF7-$2BD1CF (473 bytes)
 
-CODE_2BD1D0:
-  LDY.b #$28                            ; $2BD1D0
+SMW_CutsceneAppendStripe_D1A7:
+  LDY.b #$28                            ; $2BD1D0  $29 bytes from $2BD1A7 appended to the stripe buffer
   TYA                                   ; $2BD1D2
   CLC                                   ; $2BD1D3
   ADC.l $7F837B                         ; $2BD1D4
@@ -2769,8 +2769,8 @@ CODE_2BD1D9:
   RTS                                   ; $2BD1EF
   incbin "!baserom":$15D1F0..$15D283    ; $2BD1F0-$2BD282 (147 bytes)
 
-CODE_2BD283:
-  REP.b #$20                            ; $2BD283
+SMW_JitterLayer1X:
+  REP.b #$20                            ; $2BD283  $1A alternately +1 / -1 by frame parity
   LDA.b $13                             ; $2BD285
   AND.w #$0001                          ; $2BD287
   BEQ CODE_2BD290                       ; $2BD28A
@@ -2791,7 +2791,7 @@ SMW_CutsceneStep_01:
   LDA.b #$01                            ; $2BD2A4
   STA.w $143F                           ; $2BD2A6
   INC.w $1442                           ; $2BD2A9
-  JSR CODE_2BCBFA                       ; $2BD2AC
+  JSR SMW_CutsceneDraw2x2At0380         ; $2BD2AC
   BRL SMW_CutsceneStep_02               ; $2BD2AF
 SMW_CutsceneStep_03:
   LDA.b #$21                            ; $2BD2B2
@@ -2811,11 +2811,11 @@ CODE_2BD31A:
   LDA.b #$05                            ; $2BD32C
   STA.w $143F                           ; $2BD32E
   INC.w $1442                           ; $2BD331
-  JSR CODE_2BD373                       ; $2BD334
-  BRL CODE_2BCBFA                       ; $2BD337
+  JSR SMW_CutsceneClearObjFractions     ; $2BD334
+  BRL SMW_CutsceneDraw2x2At0380         ; $2BD337
 
-CODE_2BD33A:
-  LDA.w $0B05,x                         ; $2BD33A
+SMW_CutsceneObjApplyYSpeed:
+  LDA.w $0B05,x                         ; $2BD33A  copy of SMW_EndingObjApplyYSpeed for the cutscenes
   ASL                                   ; $2BD33D
   ASL                                   ; $2BD33E
   ASL                                   ; $2BD33F
@@ -2843,18 +2843,18 @@ CODE_2BD359:
   STA.w $0B5F,x                         ; $2BD364
   RTS                                   ; $2BD367
 
-CODE_2BD368:
-  PHX                                   ; $2BD368
+SMW_CutsceneObjApplyXSpeed:
+  PHX                                   ; $2BD368  X+$0F then SMW_CutsceneObjApplyYSpeed
   TXA                                   ; $2BD369
   CLC                                   ; $2BD36A
   ADC.b #$0F                            ; $2BD36B
   TAX                                   ; $2BD36D
-  JSR CODE_2BD33A                       ; $2BD36E
+  JSR SMW_CutsceneObjApplyYSpeed        ; $2BD36E
   PLX                                   ; $2BD371
   RTS                                   ; $2BD372
 
-CODE_2BD373:
-  STZ.w $0B23                           ; $2BD373
+SMW_CutsceneClearObjFractions:
+  STZ.w $0B23                           ; $2BD373  zero $0B23/$0B24/$0B32/$0B33/$0B34
   STZ.w $0B32                           ; $2BD376
   STZ.w $0B24                           ; $2BD379
   STZ.w $0B33                           ; $2BD37C
@@ -2869,8 +2869,8 @@ DATA_2BD484:
 ; data, 32 bytes (extent guessed); from read at $2BD4BD
   incbin "!baserom":$15D484..$15D4A4    ; $2BD484-$2BD4A3 (32 bytes)
 
-CODE_2BD4A4:
-  PHB                                   ; $2BD4A4
+SMW_CutsceneDrawTilesAtPlayer:
+  PHB                                   ; $2BD4A4  tile $B6 props $31 around $94/$96 from $2BD464/$2BD484 by $1445
   PHK                                   ; $2BD4A5
   PLB                                   ; $2BD4A6
   LDX.b #$00                            ; $2BD4A7
@@ -2922,8 +2922,8 @@ CODE_2BD4ED:
   RTL                                   ; $2BD4F3
   incbin "!baserom":$15D4F4..$15D5C9    ; $2BD4F4-$2BD5C8 (213 bytes)
 
-CODE_2BD5C9:
-  LDA.b #$FF                            ; $2BD5C9
+SMW_CutsceneStartMusic13:
+  LDA.b #$FF                            ; $2BD5C9  $1443 = $FF, $144D = $D0, music $13
   STA.w $1443                           ; $2BD5CB
   LDA.b #$D0                            ; $2BD5CE
   STA.w $144D                           ; $2BD5D0

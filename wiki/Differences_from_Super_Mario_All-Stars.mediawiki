@@ -1,0 +1,204 @@
+The '''differences from Super Mario All-Stars''' are what changed when the original ''Super Mario All-Stars'' cartridge became [[Super Mario All-Stars + Super Mario World]]. The cartridge is often described as the original with ''Super Mario World'' added; the disassembly project compared the two bank by bank and routine by routine to show what actually changed.
+
+"Original" means the original ''Super Mario All-Stars'' of the same region; addresses are those of SMAS+SMW (USA unless marked) with the original's address where it differs. The project's documentation states that the original ROMs are not part of the repository and nothing from them is copied there; the comparison was made from dumps the maintainers own, and only addresses and descriptions are given. This article follows the same rule.
+
+== Summary ==
+* '''The cartridge grew from 2 MB (64 banks) to 2.5 MB (80 banks).''' Super Mario World occupies banks <code>$2B</code>, <code>$2C</code>, <code>$30</code>–<code>$37</code> and <code>$4A</code>–<code>$4F</code>.
+* '''The four NES remakes keep their code banks''' (<code>$03</code>–<code>$05</code>, <code>$0D</code>–<code>$0F</code>, <code>$11</code>–<code>$15</code>, <code>$20</code>–<code>$2A</code>) at the same bank numbers. Most of their graphics and level data are byte-identical.
+* '''Eight banks of Super Mario Bros. 3 data moved''', unchanged, from <code>$30</code>–<code>$37</code> to <code>$40</code>–<code>$47</code> to make room for Super Mario World's code. Every Super Mario Bros. 3 routine that names one of those banks was updated.
+* '''The shell (bank <code>$00</code>) is largely rewritten''': about half of its bytes differ. It handles a fifth game, a Super Mario World file window and save format, and a new game-select screen whose graphics live in the new banks <code>$48</code>/<code>$49</code>.
+* '''The USA cartridge uses the European revision of the NES games.''' About a dozen small logic changes separate USA SMAS+SMW from the original USA ''Super Mario All-Stars'', and every one is already in the original European ''Super Mario All-Stars'', without its PAL timing changes.
+* '''Super Mario Bros. 3 follows the same pattern''', plus one fix that is new in SMAS+SMW.
+* '''The European cartridge has a few changes of its own''': a new copier-warning text, a guard on the button-layout setting, a different title copyright row, and more Super Mario Bros. 3 level types that reload their graphics and sound on entry.
+
+== Bank map ==
+Percentages are the share of bytes that are equal at the same offset in the same bank. "Moved" means the whole bank is byte-identical to a different bank of the original.
+{| class="wikitable"
+! Banks !! Contents !! USA !! EUR
+|-
+| <code>$00</code> || shell code || rewritten, 54% equal || rewritten, 53% equal
+|-
+| <code>$01</code> || shell graphics || 90% equal || 90% equal
+|-
+| <code>$02</code> || graphics || '''new''' (part of the original <code>$02</code> now sits in <code>$05</code>/<code>$07</code>) || '''new'''
+|-
+| <code>$03</code>–<code>$05</code> || Super Mario Bros. || <code>$03</code> 77%, <code>$04</code> 99.9%, <code>$05</code> 73% || <code>$03</code> 99.99%, <code>$04</code> same, <code>$05</code> 88%
+|-
+| <code>$06</code>–<code>$0B</code> || graphics and data || same (<code>$07</code> 85%) || same (<code>$07</code> 85%)
+|-
+| <code>$0C</code> || graphics and data || 88% equal || 88% equal
+|-
+| <code>$0D</code>–<code>$0F</code> || The Lost Levels || <code>$0D</code>/<code>$0E</code> 99.9%, <code>$0F</code> 86% || same
+|-
+| <code>$10</code> || graphics || same || same
+|-
+| <code>$11</code>–<code>$15</code> || Super Mario Bros. 2 || <code>$11</code> 84%, <code>$12</code> 62%, <code>$13</code>–<code>$15</code> 99.9%+ || same
+|-
+| <code>$16</code>–<code>$1F</code> || graphics and data || same || same
+|-
+| <code>$20</code>–<code>$2A</code> || Super Mario Bros. 3 || <code>$20</code> 35% (code shifted), <code>$27</code> 70%, others 99%+ || <code>$20</code> 76%, <code>$27</code> 97%, others 99.9%+
+|-
+| <code>$2B</code>, <code>$2C</code> || original: game-select graphics; now: Super Mario World || '''new''' || '''new'''
+|-
+| <code>$2D</code>–<code>$2F</code> || graphics and data || same || same
+|-
+| <code>$30</code>–<code>$37</code> || original: Super Mario Bros. 3 data; now: Super Mario World code and levels || '''new''' || '''new'''
+|-
+| <code>$38</code>–<code>$3F</code> || graphics and data || same (<code>$3C</code> 97%, <code>$3D</code> 80%) || same (<code>$3C</code> 98%, <code>$3D</code> 80%)
+|-
+| <code>$40</code>–<code>$47</code> || Super Mario Bros. 3 data || '''moved''' from <code>$30</code>–<code>$37</code>, unchanged || '''moved''' from <code>$30</code>–<code>$37</code>, unchanged
+|-
+| <code>$48</code>, <code>$49</code> || new game-select screen graphics || '''new''' || '''new'''
+|-
+| <code>$4A</code>–<code>$4D</code> || Super Mario World compressed graphics || '''new''' || '''new'''
+|-
+| <code>$4E</code>, <code>$4F</code> || Super Mario World music and sound data || '''new''' || '''new'''
+|}
+
+== Routine counts ==
+Routines were matched by their instructions with ROM addresses masked out. A routine is '''identical''' when only addresses differ, '''modified''' when at least 30% of it still lines up with the original, and '''new''' otherwise. "Modified" counts are upper bounds: many turned out to be relocation only.
+{| class="wikitable"
+! Part !! USA identical !! USA modified !! USA new !! EUR identical !! EUR modified !! EUR new
+|-
+| Shell (bank <code>$00</code>) || 170 || 47 || 14 || 165 || 51 || 14
+|-
+| Super Mario Bros. || 811 || 8 || 2 || 822 || 0 || 0
+|-
+| The Lost Levels || 762 || 3 || 1 || 767 || 0 || 0
+|-
+| Super Mario Bros. 2 || 904 || 20 || 1 || 928 || 0 || 0
+|-
+| Super Mario Bros. 3 || 2594 || 23 || 0 || 2609 || 14 || 0
+|-
+| Super Mario World || – || – || 2074 || – || – || 1811
+|}
+
+== Shell ==
+The shell was '''rewritten for five games, not patched''': every "game number AND 3" became AND 7 or an explicit wrap at 5, the ring of game panels got five positions and new scroll speeds, and many instructions changed from 3-byte to 2-byte forms with the same effect (<code>STA $0063</code> → <code>STA $63</code>), which suggests the shell was reassembled from source.
+
+{| class="wikitable"
+! Address !! Name !! Original !! What changed
+|-
+| <code>$00:FFC0</code> || ROM header || same || title <code>ALL_STARS + WORLD</code>; size byte 2 MB → 4 MB (the ROM is 2.5 MB); new vectors. Only EUR has an extended header.
+|-
+| <code>$00:8194</code> || <code>GameEntryPtrs</code> || <code>$00:8194</code> || fifth entry: Super Mario World at bank <code>$30</code>
+|-
+| <code>$00:8302</code>, <code>$00:839D</code> || <code>NMIGameDispatch</code>, <code>IRQGameDispatch</code> || <code>$00:82CE</code>, <code>$00:8362</code> || an extra entry each, plus stubs that call SMW's NMI/IRQ at <code>$30:8003</code>/<code>$30:8006</code>
+|-
+| <code>$00:8A2D</code>, <code>$00:8B85</code> || <code>GameSPCUploadPtrs</code>, <code>Shell_UploadSPC_SMW</code> || <code>$00:89F1</code> || fifth sound-program pointer; the new routine uploads SMW's sound program from <code>$4E:8000</code>
+|-
+| <code>$00:8C6C</code> || <code>Shell_CheckSRAM</code> || <code>$00:8C1B</code> || also calls SMW's save verifier (<code>$30:9DF0</code>) and erases bad SMW files; see [[Save data]]
+|-
+| <code>$00:8643</code> || <code>Shell_UploadGameSelectGFX</code> || <code>$00:85FF</code> || game-select graphics from <code>$48</code>/<code>$49</code> instead of <code>$2B</code>/<code>$2C</code>
+|-
+| <code>$00:8907</code> || <code>Shell_NMI_VRAMUploads</code> || <code>$00:88C3</code> || the file-window graphics swap reads its source from a pointer (<code>$0228</code>), so SMW's window can use another page
+|-
+| <code>$00:84DE</code> || <code>Shell_SetupScreen</code> || <code>$00:849C</code> || five starting scroll positions instead of four
+|-
+| <code>$00:A19B</code> || <code>ShellState_GameSelect</code> || <code>$00:A39B</code> || five ring positions with explicit wrap-around; new frames-per-move table
+|-
+| <code>$00:A275</code>–<code>$00:A527</code> || game-select buttons || <code>$00:A476</code>–<code>$00:A7D5</code> || for SMW, Select (button layout) and Left/Right (world select) give the error sound; A opens the erase window only if the file exists
+|-
+| <code>$00:AC80</code>, <code>$00:AD3F</code> || <code>Shell_FileWindow_SMW</code>, <code>Shell_BuildSMWFileCounts</code> || new || SMW file window: two-digit exit count, special icon at 96 or more, blank for an empty file
+|-
+| <code>$00:A867</code>, <code>$00:A8C3</code> || tile animations || new || small tile animations on the SMW panel
+|-
+| <code>$00:B51F</code>, <code>$00:B6A8</code> || <code>ShellState_EraseConfirm</code>, <code>Save_EraseSMWFile</code> || <code>$00:B440</code> || erasing an SMW file also clears its backup copy (+<code>$23C</code>)
+|-
+| <code>$00:822E</code> || <code>ShellState_LaunchDemo</code> || <code>$00:822B</code> || the demo cycles through five games, blanks the screen and stops interrupts first, and uploads SMW's sound for the SMW demo; SMW's demo still gets Super Mario Bros.'s default save
+|-
+| <code>$00:85BE</code> || <code>Shell_UploadTitleGFX</code> || <code>$00:857A</code> || same uploads from moved sources (<code>$02</code> → <code>$07</code>/<code>$05</code>); one block grew from <code>$1400</code> to <code>$2000</code> bytes
+|-
+| <code>$00:99C0</code>–<code>$00:9D6E</code> || title-screen steps || <code>$00:9BC0</code>–<code>$00:9F6A</code> || background tint changed from blue to orange; the logo fade loads its graphics from <code>$02:8000</code>
+|-
+| <code>$00:9EE1</code>, <code>$00:A087</code> || title sprites || <code>$00:A0E3</code> || sprite layer rewritten: hard-coded loops instead of two sprite lists
+|-
+| <code>$00:B717</code>–<code>$00:BA59</code> || title tile animations || <code>$00:B62B</code>–<code>$00:B9AA</code> || same animator, retargeted, with a new animated element at tilemap <code>$03EE</code>
+|-
+| <code>$00:BED2</code> || <code>Shell_StepTitlePaletteWipe</code> || <code>$00:BD8D</code> || extra step that copies 5 colours per frame into a title palette
+|-
+| <code>$00:A99A</code>–<code>$00:AC7F</code> || NES file windows || <code>$00:AA05</code>–<code>$00:ACEF</code> || new positions and shapes; the SMB2 and SMB3 window styles swapped
+|-
+| <code>$00:B2AB</code>, <code>$00:B37E</code> || erase window open/close || <code>$00:B1CE</code>, <code>$00:B2A5</code> || hard-coded tests for games 0 and 2 replaced by a five-entry table
+|}
+
+'''Removed from the original''':
+* Original <code>$00:8CC4</code>–<code>$00:8D7F</code>: unreachable code that wrote fixed, progress-like values into the fourth save slot of the four NES games and adjusted nearby words so the checksums still matched. It looks like a developer "unlock" patch left in the original. Its space now holds the SMW save check.
+* Original <code>$00:A709</code>, <code>$00:A7D6</code>: an "erase mode" flag (<code>$D2</code>) and its input path. SMAS+SMW still reads and clears <code>$D2</code> but never sets it.
+
+'''Unchanged''' apart from addresses: about 170 routines, including <code>RunShellState</code>, <code>UploadToSPC700</code>, the save routines <code>Save_SMB1</code>–<code>Save_SMB3</code>, the region lockout and copier checks, the SRAM signatures, and the copy of Super Mario Bros. code at <code>$00:C000</code>–<code>$00:E5C3</code>.
+
+== Super Mario Bros., The Lost Levels and Super Mario Bros. 2 ==
+The USA changes all come from the European original, byte for byte apart from addresses. The EUR cartridge matches the European original in these banks except for 21 addresses that point into the rewritten shell. About 1,450 further operand and table changes are relocation only. No routine of the original was removed.
+
+{| class="wikitable"
+! Game !! Address !! What changed !! Kind
+|-
+| SMB1 || <code>$03:DCD8</code> || fireball hitting an enemy plays sound <code>$01</code> (bump) instead of <code>$03</code> (kick) || behaviour
+|-
+| SMB1 || <code>$03:BA95</code> || <code>SMB1_VineObjectHandler</code>: a normal vine no longer writes its climbable tile when the target map offset is <code>$80</code> or more (the original USA ''Lost Levels'' already had this check) || bug fix
+|-
+| SMB1 || <code>$03:898B</code>, <code>$04:8640</code> || a new ending step fades the screen out after the World 8 ending music || behaviour
+|-
+| SMB1 || <code>$03:A1BF</code> || <code>SMB1_GameOverMenu</code> clears 24 score bytes instead of 18 || bug fix
+|-
+| SMB1 || <code>$04:86BC</code> || a two-player "continue" resets 6 score digits instead of 7, so it no longer wipes a digit of the other player's score || bug fix
+|-
+| SMB1 || <code>$05:DB49</code>–<code>$05:DD3B</code> || coin-sparkle pieces near the screen edge no longer wrap; pieces with Y in <code>$B0</code>–<code>$F7</code> are hidden || bug fix
+|-
+| SMB1 || <code>$05:F000</code>–<code>$05:FFFF</code> || 4 KB of graphics for the new shell title screen, in former padding (USA and EUR) || new data
+|-
+| Lost Levels || <code>$0D:DBEF</code> || fireball "bump" sound || behaviour
+|-
+| Lost Levels || <code>$0F:E995</code>–<code>$0F:EB87</code> || coin-sparkle fix; EUR also hides the first sparkle frame when Y ≥ <code>$B0</code> || bug fix
+|-
+| Lost Levels || <code>$0F:C93F</code> || one scenery object moves from position <code>$42</code> to <code>$44</code> in one area (not decoded which) || level data
+|-
+| SMB2 || <code>$11:82EE</code>, <code>$11:8419</code> || no re-pause within 16 frames of unpausing || behaviour
+|-
+| SMB2 || <code>$11:8515</code>–<code>$11:8574</code> || the pause menu cannot be closed within about half a second of opening || behaviour
+|-
+| SMB2 || <code>$11:8701</code> || leaving a jar reloads the area's enemies || bug fix
+|-
+| SMB2 || <code>$12:9BE5</code> || a Phanto spawned when the key is carried into a new area gets a positive X speed || bug fix
+|-
+| SMB2 || <code>$12:A761</code> || <code>CPY $0041</code> (RAM) corrected to <code>CPY #$41</code> || bug fix
+|-
+| SMB2 || <code>$12:F4E9</code> || the screen is blanked and HDMA stopped before loading the next level || bug fix
+|}
+
+'''Open questions''': the vine guard's visible effect; the reason for the SMB2 pause delay; which Lost Levels area has the moved scenery. The European original's PAL timing and physics changes were not reviewed one by one, so a non-PAL European fix that USA SMAS+SMW lacks could have been missed.
+
+== Super Mario Bros. 3 ==
+* '''Relocation''': 593 bank bytes <code>$3x</code> → <code>$4x</code> (USA and EUR); about 1,900 pointer and operand changes after code shifts in banks <code>$20</code> and <code>$27</code> (USA); 16 calls into the rewritten shell. This is why USA bank <code>$20</code> is only 35% byte-identical.
+* '''Taken from the European original''' (USA):
+{| class="wikitable"
+! Address !! What changed
+|-
+| <code>$20:F4A4</code> || '''Status-bar split''' in <code>SMB3_IRQ_ModeA0</code>: the BG1 scroll writes now finish early in the line and the colour-math/window writes move to the next H-blank. Timing checked in the emulator; snes9x draws each line in one go, so it cannot show a visible difference.
+|-
+| <code>$27:946A</code> || '''Combo sound''': the pitch now rises one step per enemy hit by a kicked shell.
+|-
+| <code>$27:D15B</code> || '''16-bit index bug''' in a draw routine for special object 6, masked with <code>AND #$00FF</code>.
+|-
+| <code>$29:9029</code>, <code>$29:9055</code> || '''Upside-down tiles''' of object <code>$AF</code>: the swapped halves are put in order.
+|-
+| <code>$29:CC4F</code> || '''World 5 map palette''': an off-by-one in a boundary test (<code>$E0</code> → <code>$E1</code>).
+|-
+| <code>$20:8CC0</code> || '''Removed dead set-up''' of an HDMA effect whose per-frame routine (<code>$2A:841C</code>) is just <code>RTL</code>; the European original removes both.
+|}
+* '''New in SMAS+SMW''' (both regions): the door-entry sprite-tile upload (USA <code>$27:DD8B</code>, EUR <code>$27:DD9C</code>) also sets tile rows 5 and 6 (<code>STA $0234</code> / <code>STA $0236</code>). In both originals those rows kept address 0, so the DMA read the first 64 bytes of work RAM. Checked in the emulator on all four ROMs: no sprite uses those tiles during the door animation, so the fix has no visible effect.
+* '''EUR only''' (<code>$20:8629</code>–<code>$20:8647</code>): on level entry, the European original reloads the <code>$47:F000</code> graphics and the sound program for level type 3; EUR SMAS+SMW also does it for types 2, 4, 5, 6 and <code>$B</code>. USA does it only for type 3. The reason is not clear from the code.
+* No Super Mario World integration code lives in these banks.
+
+'''Open questions''': which in-game objects object <code>$AF</code> and special object 6 are; what the World 5 palette boundary looks like; whether the status-bar fix is visible on real hardware; the European original's 50 Hz timing changes were not reviewed one by one.
+
+== See also ==
+* [[Regional differences]]
+* [[Game-select shell]]
+* [[Super Mario Bros. (SMAS+SMW)]], [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]], [[Super Mario Bros. 2 (SMAS+SMW)]], [[Super Mario Bros. 3 (SMAS+SMW)]]
+
+'''Sources in the repository:''' <code>docs/comparison/README.md</code>, <code>docs/comparison/shell.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>docs/comparison/smb3.md</code>, <code>tools/checks/smb3_door_tiles.py</code>, <code>tools/checks/smb3_status_bar.py</code>, <code>tools/checks/smw_save_files.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario All-Stars]]

@@ -18,8 +18,8 @@ CODE_238000:
   RTL                                   ; $238000
   incbin "!baserom":$118001..$118036    ; $238001-$238035 (53 bytes)
 
-CODE_238036:
-  LDX.b #$51                            ; $238036
+SMB3_QueueMapHeaderDigits:
+  LDX.b #$51                            ; $238036  stripe at VRAM $5251: world $0727+1, and at $51B4 digits of $1F4A/$1F4B ($AD shown as $0E)
   STX.w $1602                           ; $238038
   LDA.b #$52                            ; $23803B
   STA.w $1603                           ; $23803D
@@ -57,8 +57,8 @@ CODE_23806A:
   RTL                                   ; $23808B
   incbin "!baserom":$11808C..$1180AB    ; $23808C-$2380AA (31 bytes)
 
-CODE_2380AB:
-  JSL CODE_2382A3                       ; $2380AB
+SMB3_WorldMap_Update:
+  JSL SMB3_MapDrawSpritesWorld4Scr      ; $2380AB  music $21:8B03[world] at phase $0D, player state $59, scrolling $0710, Start/Select menus, then the phase $0729
   LDA.w $0729                           ; $2380AF
   CMP.b #$0D                            ; $2380B2
   BNE CODE_23810B                       ; $2380B4
@@ -152,7 +152,7 @@ CODE_238162:
 CODE_238175:
   BRA CODE_238177                       ; $238175
 CODE_238177:
-  JSL CODE_29EBB7                       ; $238177
+  JSL SMB3_TogglePause                  ; $238177
   LDA.w $0598                           ; $23817B
   BEQ CODE_23818F                       ; $23817E
   LDA.b #$13                            ; $238180
@@ -219,7 +219,7 @@ CODE_2381F9:
   STA.w $0211                           ; $23820D
   STA.b $12                             ; $238210
   JSL SMB3_SetTileColumnsFromScroll     ; $238212
-  JSL CODE_209D1F                       ; $238216
+  JSL SMB3_UpdateScrollTiles            ; $238216
   JSL CODE_238DD7                       ; $23821A
   DEC.w $0710                           ; $23821E
   DEC.w $0710                           ; $238221
@@ -264,24 +264,24 @@ CODE_23826F:
   LDA.w $0729                           ; $23826F
   JSL SMB3_JumpEngineLong               ; $238272
 DATA_238276:
-  dl CODE_2382C5                        ; $238276
-  dl CODE_238631                        ; $238279
-  dl CODE_29AC7A                        ; $23827C
-  dl CODE_29ADFC                        ; $23827F
-  dl CODE_29AE52                        ; $238282
-  dl CODE_29AEAA                        ; $238285
-  dl CODE_23863B                        ; $238288
-  dl CODE_29AF05                        ; $23828B
-  dl CODE_238652                        ; $23828E
-  dl CODE_29B17F                        ; $238291
-  dl CODE_23863B                        ; $238294
-  dl CODE_2387E4                        ; $238297
-  dl CODE_23882E                        ; $23829A
-  dl CODE_238A4E                        ; $23829D
-  dl CODE_29A9AE                        ; $2382A0
+  dl SMB3_MapPhase00_RunState           ; $238276
+  dl SMB3_MapPhase01                    ; $238279
+  dl SMB3_MapPhase_02                   ; $23827C
+  dl SMB3_Map0729_03_WalkToScreenEdge   ; $23827F
+  dl SMB3_Map0729_04_RestorePos         ; $238282
+  dl SMB3_Map0729_05_WalkToSavedX       ; $238285
+  dl SMB3_MapPhaseWait0E                ; $238288
+  dl SMB3_MapPhase_07                   ; $23828B
+  dl SMB3_MapPhase_08                   ; $23828E
+  dl SMB3_Map0729_09_CheckMapObjs       ; $238291
+  dl SMB3_MapPhaseWait0E                ; $238294
+  dl SMB3_MapPhase0B                    ; $238297
+  dl SMB3_MapPhase0C                    ; $23829A
+  dl SMB3_MapPhase0D_PlayerControl      ; $23829D
+  dl SMB3_Map0729_0E                    ; $2382A0  dl table indexed by $0729 (map phase; some handlers are in bank $29)
 
-CODE_2382A3:
-  LDA.w $0727                           ; $2382A3
+SMB3_MapDrawSpritesWorld4Scr:
+  LDA.w $0727                           ; $2382A3  world $0727 = 4 and map screen $45,x != 0: OAM $0850-$0857 from $21:8B0C
   CMP.b #$04                            ; $2382A6
   BNE CODE_2382C4                       ; $2382A8
   LDX.w $0726                           ; $2382AA
@@ -298,15 +298,15 @@ CODE_2382B3:
   STA.w $0A35                           ; $2382C1
 CODE_2382C4:
   RTL                                   ; $2382C4
-CODE_2382C5:
-  LDA.w $0728                           ; $2382C5
+SMB3_MapPhase00_RunState:
+  LDA.w $0728                           ; $2382C5  dw table on $0728
   JSL SMB3_JumpEngine                   ; $2382C8
 DATA_2382CC:
-  dw CODE_2382D2                        ; $2382CC
-  dw CODE_238338                        ; $2382CE
-  dw CODE_2383D1                        ; $2382D0
-CODE_2382D2:
-  JSR CODE_238306                       ; $2382D2
+  dw SMB3_MapPhase00State_00            ; $2382CC
+  dw SMB3_MapPhase00State_01            ; $2382CE
+  dw SMB3_MapPhase00State_02            ; $2382D0
+SMB3_MapPhase00State_00:
+  JSR SMB3_MapSetPlayerIconOAM          ; $2382D2
   LDA.w $0711                           ; $2382D5
   BNE CODE_2382E3                       ; $2382D8
   LDA.b #$80                            ; $2382DA
@@ -321,21 +321,21 @@ CODE_2382EE:
   JSL SMB3_InitWindowShape              ; $2382EE
   RTL                                   ; $2382F2
 
-CODE_2382F3:
-  LDA.w $0711                           ; $2382F3
-  BNE CODE_2382FD                       ; $2382F6
+SMB3_MapCountdown0711:
+  LDA.w $0711                           ; $2382F3  $0711 = $80 when 0, then SMB3_MapDec0711NextState
+  BNE SMB3_MapDec0711NextState          ; $2382F6
   LDA.b #$80                            ; $2382F8
   STA.w $0711                           ; $2382FA
 
-CODE_2382FD:
-  DEC.w $0711                           ; $2382FD
+SMB3_MapDec0711NextState:
+  DEC.w $0711                           ; $2382FD  DEC $0711; at 0 INC $0728
   BNE CODE_238305                       ; $238300
   INC.w $0728                           ; $238302
 CODE_238305:
   RTL                                   ; $238305
 
-CODE_238306:
-  LDY.b #$03                            ; $238306
+SMB3_MapSetPlayerIconOAM:
+  LDY.b #$03                            ; $238306  OAM $0884 from $23:8B14 (palette bit for player 2), tile $23:8B18[power-up $0747,x (+7)]
 CODE_238308:
   LDA.w $8B14,y                         ; $238308
   STA.w $0884,y                         ; $23830B
@@ -360,12 +360,12 @@ CODE_23832C:
   LDA.b #$02                            ; $238332
   STA.w $0A41                           ; $238334
   RTS                                   ; $238337
-CODE_238338:
+SMB3_MapPhase00State_01:
   JSL SMB3_InitWindowShape              ; $238338
   RTL                                   ; $23833C
   incbin "!baserom":$11833D..$1183D1    ; $23833D-$2383D0 (148 bytes)
-CODE_2383D1:
-  JSL CODE_29B9D1                       ; $2383D1
+SMB3_MapPhase00State_02:
+  JSL SMB3_RunMapPlayerState59B_Long    ; $2383D1
   LDA.w $0059                           ; $2383D5
   BNE CODE_2383F1                       ; $2383D8
   INC.w $0729                           ; $2383DA
@@ -384,7 +384,7 @@ SMB3_MapState_08:
   LDA.b #$10                            ; $2383F7
   STA.w $0711                           ; $2383F9
 CODE_2383FC:
-  JSL CODE_2382FD                       ; $2383FC
+  JSL SMB3_MapDec0711NextState          ; $2383FC
   LDA.w $0711                           ; $238400
   BNE CODE_238408                       ; $238403
   STZ.w $0500                           ; $238405
@@ -412,7 +412,7 @@ SMB3_MapState_00:
   STZ.w $02DD                           ; $238437
 CODE_23843A:
   JSL SMB3_InitWindowShape              ; $23843A
-  JMP CODE_2385B0                       ; $23843E
+  JMP SMB3_MapSetPlayerIconOAM_B        ; $23843E
 SMB3_MapState_01:
   LDA.w $02DD                           ; $238441
   BEQ CODE_238452                       ; $238444
@@ -592,8 +592,8 @@ CODE_238593:
 CODE_2385AD:
   INC.w $028F                           ; $2385AD
 
-CODE_2385B0:
-  LDY.b #$03                            ; $2385B0
+SMB3_MapSetPlayerIconOAM_B:
+  LDY.b #$03                            ; $2385B0  OAM $0884 from $23:8B26 (tile $42 when $034D = 0, $7E for player 2)
 CODE_2385B2:
   LDA.w $8B26,y                         ; $2385B2
   STA.w $0884,y                         ; $2385B5
@@ -637,7 +637,7 @@ SMB3_MapState_03:
   LDA.b #$10                            ; $238610
   STA.w $0711                           ; $238612
 CODE_238615:
-  JSL CODE_2382F3                       ; $238615
+  JSL SMB3_MapCountdown0711             ; $238615
   LDA.w $0728                           ; $238619
   CMP.b #$04                            ; $23861C
   BNE CODE_23862C                       ; $23861E
@@ -650,13 +650,13 @@ CODE_238629:
 CODE_23862C:
   JSL SMB3_DrawMapPlayer                ; $23862C
   RTL                                   ; $238630
-CODE_238631:
-  LDA.b #$0D                            ; $238631
+SMB3_MapPhase01:
+  LDA.b #$0D                            ; $238631  $0729 = $0D, SMB3_DrawMapPlayer
   STA.w $0729                           ; $238633
   JSL SMB3_DrawMapPlayer                ; $238636
   RTL                                   ; $23863A
-CODE_23863B:
-  LDA.w $0711                           ; $23863B
+SMB3_MapPhaseWait0E:
+  LDA.w $0711                           ; $23863B  waits 14 frames ($0711), then INC $0729
   BNE CODE_238645                       ; $23863E
   LDA.b #$0E                            ; $238640
   STA.w $0711                           ; $238642
@@ -667,7 +667,7 @@ CODE_238645:
 CODE_23864D:
   JSL SMB3_DrawMapPlayer                ; $23864D
   RTL                                   ; $238651
-CODE_238652:
+SMB3_MapPhase_08:
   LDA.b $20                             ; $238652
   BEQ CODE_238659                       ; $238654
   JMP CODE_238758                       ; $238656
@@ -681,7 +681,7 @@ CODE_238661:
   LDA.b #$20                            ; $238666
   STA.w $0711                           ; $238668
 CODE_23866B:
-  JSL CODE_23878D                       ; $23866B
+  JSL SMB3_MapFlashBackdrop0711         ; $23866B
   LDA.w $0711                           ; $23866F
   BEQ CODE_238679                       ; $238672
   JSL SMB3_DrawMapPlayer                ; $238674
@@ -822,8 +822,8 @@ CODE_238785:
   JSL SMB3_DrawMapPlayer                ; $238788
   RTL                                   ; $23878C
 
-CODE_23878D:
-  LDA.w $0711                           ; $23878D
+SMB3_MapFlashBackdrop0711:
+  LDA.w $0711                           ; $23878D  BG mode regs; backdrop $1300 alternates between $23:87E0 entries by $0711 bit 2; DEC $0711, restores regs at 0
   AND.b #$1F                            ; $238790
   BNE CODE_2387B2                       ; $238792
   LDA.b #$12                            ; $238794
@@ -862,8 +862,8 @@ CODE_2387DF:
 DATA_2387E0:
 ; data, 4 bytes (extent guessed); from read at $2387BB
   incbin "!baserom":$1187E0..$1187E4    ; $2387E0-$2387E3 (4 bytes)
-CODE_2387E4:
-  LDA.l $7E396D                         ; $2387E4
+SMB3_MapPhase0B:
+  LDA.l $7E396D                         ; $2387E4  $7E396D set: $0729 = $0C
   BEQ CODE_2387F4                       ; $2387E8
   LDA.b #$0C                            ; $2387EA
   STA.w $0729                           ; $2387EC
@@ -899,8 +899,8 @@ CODE_23880C:
   BPL CODE_23880C                       ; $23882B
 CODE_23882D:
   RTL                                   ; $23882D
-CODE_23882E:
-  LDA.w $0711                           ; $23882E
+SMB3_MapPhase0C:
+  LDA.w $0711                           ; $23882E  after 8 frames: clears pad input, $7E3950,x = $FF; world 3 toggles $07BC; 2 players: $073F,x = 1, $0729 = $0F
   BNE CODE_238838                       ; $238831
   LDA.b #$08                            ; $238833
   STA.w $0711                           ; $238835
@@ -944,14 +944,14 @@ SMB3_RunMap0417Handler:
   LDA.w $0417                           ; $238891  dw table $23:8898 by $0417
   JSL SMB3_JumpEngine                   ; $238894
 DATA_238898:
-  dw CODE_2388A6                        ; $238898
-  dw CODE_2388A6                        ; $23889A
-  dw CODE_238922                        ; $23889C
-  dw CODE_238922                        ; $23889E
-  dw CODE_238951                        ; $2388A0
-  dw CODE_238956                        ; $2388A2
-  dw CODE_2389FE                        ; $2388A4
-CODE_2388A6:
+  dw SMB3_Map0417Step_00                ; $238898
+  dw SMB3_Map0417Step_00                ; $23889A
+  dw SMB3_Map0417Step_02                ; $23889C
+  dw SMB3_Map0417Step_02                ; $23889E
+  dw SMB3_Map0417Step_04                ; $2388A0
+  dw SMB3_Map0417Step_05                ; $2388A2
+  dw SMB3_Map0417Step_06                ; $2388A4  indexed by $0417 (SMB3_RunMap0417Handler)
+SMB3_Map0417Step_00:
   LDX.b $20                             ; $2388A6
   LDA.b $24                             ; $2388A8
   CLC                                   ; $2388AA
@@ -1024,7 +1024,7 @@ CODE_2388D3:
   STA.b $20                             ; $23891D
 CODE_23891F:
   JMP CODE_23894C                       ; $23891F
-CODE_238922:
+SMB3_Map0417Step_02:
   LDA.w $0417                           ; $238922
   CMP.b #$02                            ; $238925
   BNE CODE_23893D                       ; $238927
@@ -1050,10 +1050,10 @@ CODE_23893D:
 CODE_23894C:
   JSL CODE_238DD7                       ; $23894C
   RTL                                   ; $238950
-CODE_238951:
+SMB3_Map0417Step_04:
   STZ.b $20                             ; $238951
   INC.w $0417                           ; $238953
-CODE_238956:
+SMB3_Map0417Step_05:
   LDY.b $20                             ; $238956
   LDA.b $24                             ; $238958
   CLC                                   ; $23895A
@@ -1148,7 +1148,7 @@ CODE_2389EB:
   INC.w $0417                           ; $2389F8
 CODE_2389FB:
   JMP CODE_23894C                       ; $2389FB
-CODE_2389FE:
+SMB3_Map0417Step_06:
   INC.b $20                             ; $2389FE
   LDA.b $20                             ; $238A00
   AND.b #$01                            ; $238A02
@@ -1158,14 +1158,14 @@ CODE_2389FE:
 CODE_238A0B:
   JMP CODE_23894C                       ; $238A0B
   incbin "!baserom":$118A0E..$118A4E    ; $238A0E-$238A4D (64 bytes)
-CODE_238A4E:
-  LDA.b #$00                            ; $238A4E
+SMB3_MapPhase0D_PlayerControl:
+  LDA.b #$00                            ; $238A4E  clears $7E396D/$7E3972; moving ($49,x) -> SMB3_MapMovePlayerStep; else d-pad / A handling
   STA.l $7E396D                         ; $238A50
   STA.l $7E3972                         ; $238A54
   LDX.w $0726                           ; $238A58
   LDA.b $49,x                           ; $238A5B
   BEQ CODE_238A62                       ; $238A5D
-  JMP CODE_238BD5                       ; $238A5F
+  JMP SMB3_MapMovePlayerStep            ; $238A5F
 CODE_238A62:
   LDA.w $0710                           ; $238A62
   BEQ CODE_238A6A                       ; $238A65
@@ -1205,7 +1205,7 @@ CODE_238A9F:
 CODE_238AA2:
   LDA.w $1DD5                           ; $238AA2
   PHA                                   ; $238AA5
-  JSR CODE_238E15                       ; $238AA6
+  JSR SMB3_MapTryMoveInDPadDir          ; $238AA6
   PLA                                   ; $238AA9
   STA.w $1DD5                           ; $238AAA
   LDA.w $1203                           ; $238AAD
@@ -1258,13 +1258,13 @@ CODE_238B05:
 CODE_238B17:
   JMP CODE_238B1D                       ; $238B17
 CODE_238B1A:
-  JSR CODE_238E15                       ; $238B1A
+  JSR SMB3_MapTryMoveInDPadDir          ; $238B1A
 
 CODE_238B1D:
   LDX.w $0726                           ; $238B1D
   LDA.b $49,x                           ; $238B20
   BEQ CODE_238B27                       ; $238B22
-  JMP CODE_238BD5                       ; $238B24
+  JMP SMB3_MapMovePlayerStep            ; $238B24
 
 CODE_238B27:
   LDA.b $B3                             ; $238B27
@@ -1360,8 +1360,8 @@ CODE_238BD0:
   JSL SMB3_DrawMapPlayer                ; $238BD0
   RTL                                   ; $238BD4
 
-CODE_238BD5:
-  DEC.b $49,x                           ; $238BD5
+SMB3_MapMovePlayerStep:
+  DEC.b $49,x                           ; $238BD5  $49,x -= 2; $43/$47/$45,x += $23:8C9B/$23:8CA4/$23:8CAD[direction $4B,x (+$1B)]
   DEC.b $49,x                           ; $238BD7
   LDA.b $4B,x                           ; $238BD9
   LDY.w $0597                           ; $238BDB
@@ -1464,7 +1464,7 @@ CODE_238C97:
   STA.w $02C6                           ; $238CA3
   INC.w $02C7                           ; $238CA6
 CODE_238CA9:
-  JSL CODE_29CDB2                       ; $238CA9
+  JSL SMB3_LoadSpritePalette02C7        ; $238CA9
 CODE_238CAD:
   LDA.b #$02                            ; $238CAD
   STA.w $0A41                           ; $238CAF
@@ -1581,17 +1581,17 @@ CODE_238D9E:
   LDA.w $0729                           ; $238D9E
   CMP.b #$01                            ; $238DA1
   BCC CODE_238DA9                       ; $238DA3
-  JSL CODE_29B7AE                       ; $238DA5
+  JSL SMB3_UpdateMapObjects             ; $238DA5
 CODE_238DA9:
   LDA.w $0727                           ; $238DA9
   CMP.b #$08                            ; $238DAC
   BNE CODE_238DB3                       ; $238DAE
-  JSR CODE_238DB4                       ; $238DB0
+  JSR SMB3_MapLoadSprites0898           ; $238DB0
 CODE_238DB3:
   RTS                                   ; $238DB3
 
-CODE_238DB4:
-  LDY.b #$1B                            ; $238DB4
+SMB3_MapLoadSprites0898:
+  LDY.b #$1B                            ; $238DB4  28 bytes $21:8D98 -> OAM $0898, clears high bits $0A46-$0A4C
 CODE_238DB6:
   LDA.w DATA_218D98,y                   ; $238DB6
   STA.w $0898,y                         ; $238DB9
@@ -1639,8 +1639,8 @@ SMB3_GetMapTilePtrAtPlayer:
   RTL                                   ; $238E04
   incbin "!baserom":$118E05..$118E15    ; $238E05-$238E14 (16 bytes)
 
-CODE_238E15:
-  LDA.b $17                             ; $238E15
+SMB3_MapTryMoveInDPadDir:
+  LDA.b $17                             ; $238E15  d-pad ($17) direction via $23:8DB4; tile ahead (SMB3_GetMapTilePtrAtPlayerDir) checked against a 9-byte list per direction
   STA.b $03                             ; $238E17
   LDA.w $0597                           ; $238E19
   BNE CODE_238E2C                       ; $238E1C
@@ -2102,39 +2102,39 @@ CODE_2392DF:
   RTS                                   ; $2392F5
   incbin "!baserom":$1192F6..$119344    ; $2392F6-$239343 (78 bytes)
 
-CODE_239344:
-  LDA.w $1EBF                           ; $239344
+SMB3_BonusDrawSpriteSet:
+  LDA.w $1EBF                           ; $239344  only when $1EBF = $0F: SMB3_BonusRunSpriteSet
   CMP.b #$0F                            ; $239347
   BNE CODE_23934E                       ; $239349
-  JSR CODE_23934F                       ; $23934B
+  JSR SMB3_BonusRunSpriteSet            ; $23934B
 CODE_23934E:
   RTL                                   ; $23934E
 
-CODE_23934F:
-  LDA.w $1034                           ; $23934F
+SMB3_BonusRunSpriteSet:
+  LDA.w $1034                           ; $23934F  dw table on $1034
   JSL SMB3_JumpEngine                   ; $239352
 DATA_239356:
-  dw CODE_23935E                        ; $239356
-  dw CODE_239362                        ; $239358
-  dw CODE_23936B                        ; $23935A
-  dw CODE_23936F                        ; $23935C
-CODE_23935E:
-  JSR CODE_239373                       ; $23935E
+  dw SMB3_BonusSpriteSet_00             ; $239356
+  dw SMB3_BonusSpriteSet_01             ; $239358
+  dw SMB3_BonusSpriteSet_02             ; $23935A
+  dw SMB3_BonusSpriteSet_03             ; $23935C
+SMB3_BonusSpriteSet_00:
+  JSR SMB3_BonusDrawSprites9737         ; $23935E
   RTS                                   ; $239361
-CODE_239362:
-  JSR CODE_2393BC                       ; $239362
+SMB3_BonusSpriteSet_01:
+  JSR SMB3_BonusDrawSprites9742         ; $239362
   LDA.b #$3F                            ; $239365
-  JSR CODE_239410                       ; $239367
+  JSR SMB3_BonusDrawSprites976C         ; $239367
   RTS                                   ; $23936A
-CODE_23936B:
-  JSR CODE_2393BC                       ; $23936B
+SMB3_BonusSpriteSet_02:
+  JSR SMB3_BonusDrawSprites9742         ; $23936B
   RTS                                   ; $23936E
-CODE_23936F:
-  JSR CODE_2393E6                       ; $23936F
+SMB3_BonusSpriteSet_03:
+  JSR SMB3_BonusDrawSprites9756         ; $23936F
   RTS                                   ; $239372
 
-CODE_239373:
-  LDA.b #$94                            ; $239373
+SMB3_BonusDrawSprites9737:
+  LDA.b #$94                            ; $239373  11 16x16 sprites at OAM $0810+: X $23:9737, Y $23:972C, tiles from $94, attribute $2A
   STA.b $0A                             ; $239375
   LDY.b #$00                            ; $239377
   LDX.b #$0A                            ; $239379
@@ -2173,8 +2173,8 @@ CODE_23937B:
   BPL CODE_23937B                       ; $2393B9
   RTS                                   ; $2393BB
 
-CODE_2393BC:
-  LDA.b #$99                            ; $2393BC
+SMB3_BonusDrawSprites9742:
+  LDA.b #$99                            ; $2393BC  10 sprites: X $23:9742, attributes $23:974C, tiles from $99 down
   STA.b $0A                             ; $2393BE
   LDY.b #$00                            ; $2393C0
   LDX.b #$09                            ; $2393C2
@@ -2197,8 +2197,8 @@ CODE_2393C4:
   BPL CODE_2393C4                       ; $2393E3
   RTS                                   ; $2393E5
 
-CODE_2393E6:
-  LDA.b #$AF                            ; $2393E6
+SMB3_BonusDrawSprites9756:
+  LDA.b #$AF                            ; $2393E6  11 sprites: X $23:9756, attributes $23:9761, tiles from $AF down
   STA.b $0A                             ; $2393E8
   LDY.b #$00                            ; $2393EA
   LDX.b #$0A                            ; $2393EC
@@ -2221,8 +2221,8 @@ CODE_2393EE:
   BPL CODE_2393EE                       ; $23940D
   RTS                                   ; $23940F
 
-CODE_239410:
-  STA.b $0A                             ; $239410
+SMB3_BonusDrawSprites976C:
+  STA.b $0A                             ; $239410  8 sprites from $23:976C/$23:9774, tile A down; more when $1040 >= 2
   LDX.b #$07                            ; $239412
 CODE_239414:
   LDA.w $976C,x                         ; $239414
@@ -2281,36 +2281,36 @@ CODE_23944B:
 CODE_239485:
   RTS                                   ; $239485
 
-CODE_239486:
-  JSR CODE_23934F                       ; $239486
+SMB3_Bonus1040_Update:
+  JSR SMB3_BonusRunSpriteSet            ; $239486  JSL from $20:8C2E; from $1040 >= 7 a face button sets $1040 = 9, $14 = 1
   LDA.w $1040                           ; $239489
   CMP.b #$07                            ; $23948C
-  BCC CODE_23949E                       ; $23948E
+  BCC SMB3_Bonus1040_RunState_Long      ; $23948E
   JSR SMB3_CheckFaceButtonPressed       ; $239490
-  BCC CODE_23949E                       ; $239493
+  BCC SMB3_Bonus1040_RunState_Long      ; $239493
   LDA.b #$09                            ; $239495
   STA.w $1040                           ; $239497
   LDA.b #$01                            ; $23949A
   STA.b $14                             ; $23949C
-CODE_23949E:
-  JSR CODE_2394A2                       ; $23949E
+SMB3_Bonus1040_RunState_Long:
+  JSR SMB3_Bonus1040_RunState           ; $23949E
   RTL                                   ; $2394A1
 
-CODE_2394A2:
-  LDA.w $1040                           ; $2394A2
+SMB3_Bonus1040_RunState:
+  LDA.w $1040                           ; $2394A2  dw table on $1040
   JSL SMB3_JumpEngine                   ; $2394A5
 DATA_2394A9:
-  dw CODE_2394BD                        ; $2394A9
-  dw CODE_239513                        ; $2394AB
-  dw CODE_2395F5                        ; $2394AD
-  dw CODE_239752                        ; $2394AF
-  dw CODE_239853                        ; $2394B1
-  dw CODE_2396EB                        ; $2394B3
-  dw CODE_2395B0                        ; $2394B5
-  dw CODE_239513                        ; $2394B7
-  dw CODE_2394FC                        ; $2394B9
-  dw CODE_2395B1                        ; $2394BB
-CODE_2394BD:
+  dw SMB3_Bonus1040State_00             ; $2394A9
+  dw SMB3_Bonus1040State_01             ; $2394AB
+  dw SMB3_Bonus1040State_02             ; $2394AD
+  dw SMB3_Bonus1040State_03             ; $2394AF
+  dw SMB3_Bonus1040State_04             ; $2394B1
+  dw SMB3_Bonus1040State_05             ; $2394B3
+  dw SMB3_Bonus1040State_06             ; $2394B5
+  dw SMB3_Bonus1040State_01             ; $2394B7
+  dw SMB3_Bonus1040State_08             ; $2394B9
+  dw SMB3_Bonus1040State_09             ; $2394BB
+SMB3_Bonus1040State_00:
   LDA.b #$51                            ; $2394BD
   STA.w $2109                           ; $2394BF
   LDA.w $1028                           ; $2394C2
@@ -2341,7 +2341,7 @@ CODE_2394F2:
   STA.w $1040                           ; $2394F8
 CODE_2394FB:
   RTS                                   ; $2394FB
-CODE_2394FC:
+SMB3_Bonus1040State_08:
   LDA.w $0711                           ; $2394FC
   BNE CODE_239506                       ; $2394FF
   LDA.b #$A0                            ; $239501
@@ -2354,7 +2354,7 @@ CODE_239506:
   STA.b $14                             ; $239510
 CODE_239512:
   RTS                                   ; $239512
-CODE_239513:
+SMB3_Bonus1040State_01:
   DEC.w $070E                           ; $239513
   BEQ CODE_239519                       ; $239516
   RTS                                   ; $239518
@@ -2430,9 +2430,9 @@ CODE_2395A1:
   LDA.b [$2E],y                         ; $2395AA
   STA.w $102A                           ; $2395AC
   RTS                                   ; $2395AF
-CODE_2395B0:
+SMB3_Bonus1040State_06:
   RTS                                   ; $2395B0
-CODE_2395B1:
+SMB3_Bonus1040State_09:
   LDA.w $1034                           ; $2395B1
   CMP.b #$01                            ; $2395B4
   BNE CODE_2395BF                       ; $2395B6
@@ -2442,7 +2442,7 @@ CODE_2395B1:
 CODE_2395BF:
   RTS                                   ; $2395BF
   incbin "!baserom":$1195C0..$1195F5    ; $2395C0-$2395F4 (53 bytes)
-CODE_2395F5:
+SMB3_Bonus1040State_02:
   INC.w $069A                           ; $2395F5
   LDA.w $069A                           ; $2395F8
   AND.b #$03                            ; $2395FB
@@ -2457,7 +2457,7 @@ CODE_2395F5:
 CODE_239612:
   LDA.b $18                             ; $239612
   AND.b #$80                            ; $239614
-  BEQ CODE_239657                       ; $239616
+  BEQ SMB3_Bonus1040_DrawCursor         ; $239616
   LDA.b #$00                            ; $239618
   STA.w $069A                           ; $23961A
   STA.w $070F                           ; $23961D
@@ -2478,7 +2478,7 @@ CODE_23962E:
 CODE_23963F:
   LDA.b #$04                            ; $23963F
   STA.w $1040                           ; $239641
-  JMP CODE_239657                       ; $239644
+  JMP SMB3_Bonus1040_DrawCursor         ; $239644
 CODE_239647:
   LDA.l $7E3991                         ; $239647
   TAX                                   ; $23964B
@@ -2489,8 +2489,8 @@ CODE_239647:
 CODE_239654:
   INC.w $1040                           ; $239654
 
-CODE_239657:
-  LDA.b $96                             ; $239657
+SMB3_Bonus1040_DrawCursor:
+  LDA.b $96                             ; $239657  OAM $08F8/$08FC at $96/$95, tile ($7E3991 * 2) | $10
   STA.w $08F8                           ; $239659
   CLC                                   ; $23965C
   ADC.b #$08                            ; $23965D
@@ -2512,7 +2512,7 @@ CODE_239657:
   STA.w $0A5F                           ; $239686
   RTS                                   ; $239689
   incbin "!baserom":$11968A..$1196EB    ; $23968A-$2396EA (97 bytes)
-CODE_2396EB:
+SMB3_Bonus1040State_05:
   LDA.b $15                             ; $2396EB
   AND.b #$01                            ; $2396ED
   BNE CODE_239704                       ; $2396EF
@@ -2571,7 +2571,7 @@ CODE_23974C:
   STA.w $1040                           ; $23974E
 CODE_239751:
   RTS                                   ; $239751
-CODE_239752:
+SMB3_Bonus1040State_03:
   LDA.l $7E3991                         ; $239752
   CMP.b #$02                            ; $239756
   BCS CODE_239772                       ; $239758
@@ -2590,9 +2590,9 @@ CODE_239772:
   LDA.w $0059                           ; $239772
   JSL SMB3_JumpEngine                   ; $239775
 DATA_239779:
-  dw CODE_23977D                        ; $239779
-  dw CODE_2397B1                        ; $23977B
-CODE_23977D:
+  dw SMB3_Bonus1040Items_00             ; $239779
+  dw SMB3_Bonus1040Items_01             ; $23977B  indexed by $0059
+SMB3_Bonus1040Items_00:
   LDA.l $7E3991                         ; $23977D
   TAY                                   ; $239781
 CODE_239782:
@@ -2620,19 +2620,19 @@ CODE_239795:
   BPL CODE_239782                       ; $2397AB
   INC.w $0059                           ; $2397AD
   RTS                                   ; $2397B0
-CODE_2397B1:
+SMB3_Bonus1040Items_01:
   LDA.l $7E3991                         ; $2397B1
   TAY                                   ; $2397B5
 CODE_2397B6:
-  JSR CODE_2397EC                       ; $2397B6
-  JSR CODE_2397DE                       ; $2397B9
+  JSR SMB3_BonusItem_CapYSpeedAndMove   ; $2397B6
+  JSR SMB3_BonusItem_MoveX              ; $2397B9
   LDA.w $0619,y                         ; $2397BC
   CLC                                   ; $2397BF
   ADC.b #$02                            ; $2397C0
   STA.w $0619,y                         ; $2397C2
   DEY                                   ; $2397C5
   BPL CODE_2397B6                       ; $2397C6
-  JSR CODE_239827                       ; $2397C8
+  JSR SMB3_BonusItem_Draw               ; $2397C8
   LDA.l $7E3991                         ; $2397CB
   TAY                                   ; $2397CF
 CODE_2397D0:
@@ -2645,28 +2645,28 @@ CODE_2397D0:
 CODE_2397DD:
   RTS                                   ; $2397DD
 
-CODE_2397DE:
-  TYA                                   ; $2397DE
+SMB3_BonusItem_MoveX:
+  TYA                                   ; $2397DE  SMB3_BonusItem_ApplySpeed on slot Y + $0C
   CLC                                   ; $2397DF
   ADC.b #$0C                            ; $2397E0
   TAY                                   ; $2397E2
-  JSR CODE_2397FA                       ; $2397E3
+  JSR SMB3_BonusItem_ApplySpeed         ; $2397E3
   TYA                                   ; $2397E6
   SEC                                   ; $2397E7
   SBC.b #$0C                            ; $2397E8
   TAY                                   ; $2397EA
   RTS                                   ; $2397EB
 
-CODE_2397EC:
-  LDA.w $0619,y                         ; $2397EC
-  BMI CODE_2397FA                       ; $2397EF
+SMB3_BonusItem_CapYSpeedAndMove:
+  LDA.w $0619,y                         ; $2397EC  caps $0619,y at $40, then SMB3_BonusItem_ApplySpeed
+  BMI SMB3_BonusItem_ApplySpeed         ; $2397EF
   CMP.b #$40                            ; $2397F1
-  BMI CODE_2397FA                       ; $2397F3
+  BMI SMB3_BonusItem_ApplySpeed         ; $2397F3
   LDA.b #$40                            ; $2397F5
   STA.w $0619,y                         ; $2397F7
 
-CODE_2397FA:
-  LDA.w $0619,y                         ; $2397FA
+SMB3_BonusItem_ApplySpeed:
+  LDA.w $0619,y                         ; $2397FA  4.4 speed $0619,y -> fraction $0631,y, position $061F,y
   ASL                                   ; $2397FD
   ASL                                   ; $2397FE
   ASL                                   ; $2397FF
@@ -2693,8 +2693,8 @@ CODE_239813:
   STA.w $061F,y                         ; $239823
   RTS                                   ; $239826
 
-CODE_239827:
-  LDA.l $7E3991                         ; $239827
+SMB3_BonusItem_Draw:
+  LDA.l $7E3991                         ; $239827  OAM $0880 + 4*Y: X $062B,y, Y $061F,y (hidden below $C0), tile $61
   TAY                                   ; $23982B
 CODE_23982C:
   TYA                                   ; $23982C
@@ -2717,7 +2717,7 @@ CODE_23983C:
   DEY                                   ; $23984F
   BPL CODE_23982C                       ; $239850
   RTS                                   ; $239852
-CODE_239853:
+SMB3_Bonus1040State_04:
   LDA.w $0711                           ; $239853
   BNE CODE_23985D                       ; $239856
   LDA.b #$80                            ; $239858
@@ -2734,8 +2734,8 @@ CODE_23985D:
 CODE_239870:
   RTS                                   ; $239870
 
-CODE_239871:
-  REP.b #$10                            ; $239871
+SMB3_SetupBonusSpriteGrid:
+  REP.b #$10                            ; $239871  JSL from $20:879F: OAM from $0960 in rows of 8-pixel sprites starting at Y $1F
   LDA.b #$1F                            ; $239873
   STA.b $00                             ; $239875
   LDY.w #$0160                          ; $239877
@@ -2843,10 +2843,10 @@ SMB3_ReelGame_RunState1009:
   TAX                                   ; $23995B
   JMP (DATA_23995F,x)                   ; $23995C
 DATA_23995F:
-  dw CODE_239963                        ; $23995F
-  dw CODE_23997B                        ; $239961
-CODE_239963:
-  LDA.w $100A                           ; $239963
+  dw SMB3_ReelGame_RunState100A         ; $23995F
+  dw SMB3_ReelGame_RunState100B         ; $239961
+SMB3_ReelGame_RunState100A:
+  LDA.w $100A                           ; $239963  dw table on $100A
   JSL SMB3_JumpEngine                   ; $239966
 DATA_23996A:
   dw CODE_23996E                        ; $23996A
@@ -2859,20 +2859,20 @@ CODE_239972:
   LDA.b #$00                            ; $239975
   STA.w $1019                           ; $239977
   RTS                                   ; $23997A
-CODE_23997B:
-  JSL SMB3_ReelGame_Sub2A               ; $23997B
+SMB3_ReelGame_RunState100B:
+  JSL SMB3_ReelGame_Sub2A               ; $23997B  SMB3_ReelGame_Sub2A, then JMP ($23:9987[$100B])
   LDA.w $100B                           ; $23997F
   ASL                                   ; $239982
   TAX                                   ; $239983
   JMP (DATA_239987,x)                   ; $239984
 DATA_239987:
-  dw CODE_239993                        ; $239987
-  dw CODE_2399D5                        ; $239989
-  dw CODE_239B98                        ; $23998B
-  dw CODE_239BB5                        ; $23998D
-  dw CODE_239BCD                        ; $23998F
-  dw CODE_239BE1                        ; $239991
-CODE_239993:
+  dw SMB3_ReelGameState_00              ; $239987
+  dw SMB3_ReelGameState_01              ; $239989
+  dw SMB3_ReelGameState_02              ; $23998B
+  dw SMB3_ReelGameState_03              ; $23998D
+  dw SMB3_ReelGameState_04              ; $23998F
+  dw SMB3_ReelGameState_05              ; $239991
+SMB3_ReelGameState_00:
   STZ.w $100C                           ; $239993
   STZ.w $100D                           ; $239996
   STZ.w $100E                           ; $239999
@@ -2897,7 +2897,7 @@ CODE_239993:
   STA.w $1A60                           ; $2399CE
   INC.w $100B                           ; $2399D1
   RTS                                   ; $2399D4
-CODE_2399D5:
+SMB3_ReelGameState_01:
   JSR SMB3_CheckFaceButtonPressed       ; $2399D5
   BCC CODE_239A29                       ; $2399D8
   LDA.w $100C                           ; $2399DA
@@ -2952,15 +2952,15 @@ SMB3_ReelGame_RunSlotState:
   LDA.w $100C,x                         ; $239A3C  dw table $23:9A43 by $100C,x
   JSL SMB3_JumpEngine                   ; $239A3F
 DATA_239A43:
-  dw CODE_239A4F                        ; $239A43
-  dw CODE_239A6F                        ; $239A45
-  dw CODE_239A7A                        ; $239A47
-  dw CODE_239ABB                        ; $239A49
-  dw CODE_239AE5                        ; $239A4B
-  dw CODE_239B6D                        ; $239A4D
+  dw SMB3_ReelGame_SpinReel             ; $239A43
+  dw SMB3_ReelSlotState_01              ; $239A45
+  dw SMB3_ReelSlotState_02              ; $239A47
+  dw SMB3_ReelSlotState_03              ; $239A49
+  dw SMB3_ReelSlotState_04              ; $239A4B
+  dw SMB3_ReelSlotState_05              ; $239A4D
 
-CODE_239A4F:
-  CPX.b #$02                            ; $239A4F
+SMB3_ReelGame_SpinReel:
+  CPX.b #$02                            ; $239A4F  common tail of the reel states: reel 2 adds $1A60 to $1A5F and ticks sound $41 every 7 frames; then SMB3_ReelGame_MoveReel
   BNE CODE_239A6C                       ; $239A51
   LDA.w $1A5F                           ; $239A53
   CLC                                   ; $239A56
@@ -2973,20 +2973,20 @@ CODE_239A4F:
   LDA.b #$41                            ; $239A67
   STA.w $1200                           ; $239A69
 CODE_239A6C:
-  JMP CODE_239CC5                       ; $239A6C
-CODE_239A6F:
+  JMP SMB3_ReelGame_MoveReel            ; $239A6C
+SMB3_ReelSlotState_01:
   LDA.w $1012,x                         ; $239A6F
-  BNE CODE_239A4F                       ; $239A72
+  BNE SMB3_ReelGame_SpinReel            ; $239A72
   INC.w $100C,x                         ; $239A74
-  JMP CODE_239A4F                       ; $239A77
-CODE_239A7A:
+  JMP SMB3_ReelGame_SpinReel            ; $239A77
+SMB3_ReelSlotState_02:
   LDA.w $100F,x                         ; $239A7A
   CLC                                   ; $239A7D
   ADC.b #$3F                            ; $239A7E
   CMP.b #$7F                            ; $239A80
   BCS CODE_239A8A                       ; $239A82
   INC.w $100C,x                         ; $239A84
-  JMP CODE_239A4F                       ; $239A87
+  JMP SMB3_ReelGame_SpinReel            ; $239A87
 CODE_239A8A:
   CPX.b #$02                            ; $239A8A
   BNE CODE_239AA1                       ; $239A8C
@@ -3010,8 +3010,8 @@ CODE_239AAF:
   SEC                                   ; $239AB2
   SBC.b #$02                            ; $239AB3
   STA.w $100F,x                         ; $239AB5
-  JMP CODE_239A4F                       ; $239AB8
-CODE_239ABB:
+  JMP SMB3_ReelGame_SpinReel            ; $239AB8
+SMB3_ReelSlotState_03:
   LDA.w $1000,x                         ; $239ABB
   AND.b #$7C                            ; $239ABE
   BNE CODE_239AE2                       ; $239AC0
@@ -3029,8 +3029,8 @@ CODE_239ABB:
   STA.w $1003,x                         ; $239ADC
   INC.w $100C,x                         ; $239ADF
 CODE_239AE2:
-  JMP CODE_239A4F                       ; $239AE2
-CODE_239AE5:
+  JMP SMB3_ReelGame_SpinReel            ; $239AE2
+SMB3_ReelSlotState_04:
   LDA.w $1012,x                         ; $239AE5
   BNE CODE_239B5E                       ; $239AE8
   LDA.w $1000,x                         ; $239AEA
@@ -3066,7 +3066,7 @@ CODE_239B26:
   LDX.w $1006                           ; $239B29
   LDA.l DATA_2199C3,x                   ; $239B2C
   STA.w $1FF9                           ; $239B30
-  JSL CODE_2A810D                       ; $239B33
+  JSL SMB3_ReelGame_DrawTiles           ; $239B33
   LDA.b #$07                            ; $239B37
   STA.w $1202                           ; $239B39
   LDA.b #$60                            ; $239B3C
@@ -3095,8 +3095,8 @@ CODE_239B5E:
 CODE_239B66:
   TYA                                   ; $239B66
   STA.w $100F,x                         ; $239B67
-  JMP CODE_239A4F                       ; $239B6A
-CODE_239B6D:
+  JMP SMB3_ReelGame_SpinReel            ; $239B6A
+SMB3_ReelSlotState_05:
   CPX.b #$02                            ; $239B6D
   BNE CODE_239B76                       ; $239B6F
   LDA.w $1012,x                         ; $239B71
@@ -3119,13 +3119,13 @@ CODE_239B8B:
   PLA                                   ; $239B8B
   PLA                                   ; $239B8C
 
-CODE_239B8D:
-  LDA.b #$02                            ; $239B8D
+SMB3_ReelGame_Retry:
+  LDA.b #$02                            ; $239B8D  $100B = 2, $100C = 0
   STA.w $100B                           ; $239B8F
   LDA.b #$00                            ; $239B92
   STA.w $100C                           ; $239B94
   RTS                                   ; $239B97
-CODE_239B98:
+SMB3_ReelGameState_02:
   LDA.w $100C                           ; $239B98
   BNE CODE_239BA5                       ; $239B9B
   INC.w $100C                           ; $239B9D
@@ -3141,7 +3141,7 @@ CODE_239BA5:
   INC.w $100B                           ; $239BB1
 CODE_239BB4:
   RTS                                   ; $239BB4
-CODE_239BB5:
+SMB3_ReelGameState_03:
   LDA.b #$01                            ; $239BB5
   STA.w $101E                           ; $239BB7
   LDA.b #$01                            ; $239BBA
@@ -3153,7 +3153,7 @@ CODE_239BB5:
   LDA.b #$00                            ; $239BC7
   STA.w $0427                           ; $239BC9
   RTS                                   ; $239BCC
-CODE_239BCD:
+SMB3_ReelGameState_04:
   LDA.w $02D8                           ; $239BCD
   BNE CODE_239BD8                       ; $239BD0
   LDA.b #$05                            ; $239BD2
@@ -3164,12 +3164,12 @@ CODE_239BD8:
 CODE_239BDB:
   RTS                                   ; $239BDB
   incbin "!baserom":$119BDC..$119BE1    ; $239BDC-$239BE0 (5 bytes)
-CODE_239BE1:
+SMB3_ReelGameState_05:
   LDA.w $1012                           ; $239BE1
   BEQ CODE_239C14                       ; $239BE4
   DEC.w $1012                           ; $239BE6
   BNE CODE_239BEE                       ; $239BE9
-  JMP CODE_239B8D                       ; $239BEB
+  JMP SMB3_ReelGame_Retry               ; $239BEB
 CODE_239BEE:
   LDA.b $15                             ; $239BEE
   AND.b #$1F                            ; $239BF0
@@ -3186,7 +3186,7 @@ CODE_239BEE:
   BMI CODE_239C11                       ; $239C0C
   INC.w $0736,x                         ; $239C0E
 CODE_239C11:
-  JMP CODE_239C32                       ; $239C11
+  JMP SMB3_ReelGame_DrawSprites         ; $239C11
 CODE_239C14:
   DEC.w $100C                           ; $239C14
   DEC.w $100C                           ; $239C17
@@ -3194,14 +3194,14 @@ CODE_239C14:
   DEC.w $100C                           ; $239C1D
   LDA.w $100C                           ; $239C20
   CMP.b #$60                            ; $239C23
-  BCS CODE_239C32                       ; $239C25
+  BCS SMB3_ReelGame_DrawSprites         ; $239C25
   LDA.w $1FF9                           ; $239C27
   STA.w $100D                           ; $239C2A
   LDA.b #$50                            ; $239C2D
   STA.w $1012                           ; $239C2F
 
-CODE_239C32:
-  LDA.b #$70                            ; $239C32
+SMB3_ReelGame_DrawSprites:
+  LDA.b #$70                            ; $239C32  OAM $09D0-$09E7: X $70/$7C/$84, Y $100C, tiles by $1FF9
   STA.w $09D0                           ; $239C34
   STA.w $09DC                           ; $239C37
   LDA.b #$7C                            ; $239C3A
@@ -3249,8 +3249,8 @@ CODE_239C32:
   RTS                                   ; $239CA9
   incbin "!baserom":$119CAA..$119CC5    ; $239CAA-$239CC4 (27 bytes)
 
-CODE_239CC5:
-  LDA.w $100F,x                         ; $239CC5
+SMB3_ReelGame_MoveReel:
+  LDA.w $100F,x                         ; $239CC5  4.4 speed $100F,x added to $1015,x / reel position $1000,x
   ASL                                   ; $239CC8
   ASL                                   ; $239CC9
   ASL                                   ; $239CCA
@@ -3284,22 +3284,22 @@ CODE_239CE4:
   STA.w $1003,x                         ; $239CFC
   RTS                                   ; $239CFF
 
-CODE_239D00:
-  JSL SMB3_FillVRAM1000WithFC           ; $239D00
+SMB3_ReelGame_SetupVRAM:
+  JSL SMB3_FillVRAM1000WithFC           ; $239D00  JSL from $20:879B: SMB3_FillVRAM1000WithFC, then reel tilemaps at VRAM $0080 and $0480
   LDX.b #$80                            ; $239D04
   STX.w $2115                           ; $239D06
   LDA.b #$80                            ; $239D09
   STA.w $2116                           ; $239D0B
   LDA.b #$00                            ; $239D0E
   STA.w $2117                           ; $239D10
-  JSL CODE_239D21                       ; $239D13
+  JSL SMB3_ReelGame_WriteReelTilemap    ; $239D13
   LDA.b #$80                            ; $239D17
   STA.w $2116                           ; $239D19
   LDA.b #$04                            ; $239D1C
   STA.w $2117                           ; $239D1E
 
-CODE_239D21:
-  REP.b #$30                            ; $239D21
+SMB3_ReelGame_WriteReelTilemap:
+  REP.b #$30                            ; $239D21  $130 words of $00FC, then 6-word rows from pointers $22:82FB
   LDY.w #$0000                          ; $239D23
 CODE_239D26:
   LDA.w #$00FC                          ; $239D26
@@ -3406,18 +3406,18 @@ CODE_239DE2:
 CODE_239DE5:
   BRL CODE_239D40                       ; $239DE5
 
-CODE_239DE8:
-  JSR CODE_239DEC                       ; $239DE8
+SMB3_CardGame_RunSetupState_Long:
+  JSR SMB3_CardGame_RunSetupState       ; $239DE8
   RTL                                   ; $239DEB
 
-CODE_239DEC:
-  LDA.w $1041                           ; $239DEC
+SMB3_CardGame_RunSetupState:
+  LDA.w $1041                           ; $239DEC  dw table on $1041
   JSL SMB3_JumpEngine                   ; $239DEF
 DATA_239DF3:
-  dw CODE_239DF9                        ; $239DF3
-  dw CODE_239E18                        ; $239DF5
-  dw CODE_239E36                        ; $239DF7
-CODE_239DF9:
+  dw SMB3_CardGameSetup_00              ; $239DF3
+  dw SMB3_CardGameSetup_01              ; $239DF5
+  dw SMB3_CardGameSetup_02              ; $239DF7
+SMB3_CardGameSetup_00:
   LDA.w $0742                           ; $239DF9
   BNE CODE_239E0F                       ; $239DFC
   LDY.b #$11                            ; $239DFE
@@ -3426,23 +3426,23 @@ CODE_239E00:
   STA.w $1E84,y                         ; $239E03
   DEY                                   ; $239E06
   BPL CODE_239E00                       ; $239E07
-  JSR CODE_239FE6                       ; $239E09
+  JSR SMB3_CardGame_Shuffle             ; $239E09
   INC.w $0742                           ; $239E0C
 CODE_239E0F:
   INC.w $1041                           ; $239E0F
   LDA.b #$11                            ; $239E12
   STA.w $1028                           ; $239E14
   RTS                                   ; $239E17
-CODE_239E18:
+SMB3_CardGameSetup_01:
   LDY.w $1028                           ; $239E18
   STY.b $0A                             ; $239E1B
   LDA.w $1E84,y                         ; $239E1D
   AND.b #$80                            ; $239E20
   BNE CODE_239E2A                       ; $239E22
-  JSR CODE_23A0DA                       ; $239E24
+  JSR SMB3_CardGame_QueueCard9B3D       ; $239E24
   JMP CODE_239E2D                       ; $239E27
 CODE_239E2A:
-  JSR CODE_23A02A                       ; $239E2A
+  JSR SMB3_CardGame_QueueCard9AC3       ; $239E2A
 
 CODE_239E2D:
   DEC.w $1028                           ; $239E2D
@@ -3450,7 +3450,7 @@ CODE_239E2D:
   INC.w $1041                           ; $239E32
 CODE_239E35:
   RTS                                   ; $239E35
-CODE_239E36:
+SMB3_CardGameSetup_02:
   INC.w $1041                           ; $239E36
   LDY.b #$19                            ; $239E39
 CODE_239E3B:
@@ -3474,36 +3474,36 @@ CODE_239E45:
   STA.w $1035                           ; $239E5E
   RTS                                   ; $239E61
 
-CODE_239E62:
-  LDA.w $103E                           ; $239E62
-  BEQ CODE_239E72                       ; $239E65
+SMB3_CardGame_Update:
+  LDA.w $103E                           ; $239E62  pays out $103E coins ($0422, $069C = $0A), then SMB3_CardGame_RunState
+  BEQ SMB3_CardGame_RunState_Long       ; $239E65
   INC.w $0422                           ; $239E67
   LDA.b #$0A                            ; $239E6A
   STA.w $069C                           ; $239E6C
   DEC.w $103E                           ; $239E6F
-CODE_239E72:
-  JSR CODE_239E76                       ; $239E72
+SMB3_CardGame_RunState_Long:
+  JSR SMB3_CardGame_RunState            ; $239E72
   RTL                                   ; $239E75
 
-CODE_239E76:
-  LDA.w $1034                           ; $239E76
+SMB3_CardGame_RunState:
+  LDA.w $1034                           ; $239E76  dw table on $1034
   JSL SMB3_JumpEngine                   ; $239E79
 DATA_239E7D:
-  dw CODE_239E8F                        ; $239E7D
-  dw CODE_239E99                        ; $239E7F
-  dw CODE_239EC4                        ; $239E81
-  dw CODE_239EF0                        ; $239E83
-  dw CODE_239EF7                        ; $239E85
-  dw CODE_239F46                        ; $239E87
-  dw CODE_239F7E                        ; $239E89
-  dw CODE_239F86                        ; $239E8B
-  dw CODE_239FA6                        ; $239E8D
-CODE_239E8F:
+  dw SMB3_CardGameState_00              ; $239E7D
+  dw SMB3_CardGameState_01              ; $239E7F
+  dw SMB3_CardGameState_02              ; $239E81
+  dw SMB3_CardGameState_03              ; $239E83
+  dw SMB3_CardGameState_04              ; $239E85
+  dw SMB3_CardGameState_05              ; $239E87
+  dw SMB3_CardGameState_06              ; $239E89
+  dw SMB3_CardGameState_07              ; $239E8B
+  dw SMB3_CardGameState_08              ; $239E8D
+SMB3_CardGameState_00:
   JSR CODE_23A269                       ; $239E8F
-  JSR CODE_23A309                       ; $239E92
+  JSR SMB3_CardGame_DrawCursor          ; $239E92
   STZ.w $02D2                           ; $239E95
   RTS                                   ; $239E98
-CODE_239E99:
+SMB3_CardGameState_01:
   LDY.w $1028                           ; $239E99
   LDA.w $1E84,y                         ; $239E9C
   AND.b #$80                            ; $239E9F
@@ -3512,18 +3512,18 @@ CODE_239E99:
   STA.w $1036                           ; $239EA5
   LDA.w $1028                           ; $239EA8
   STA.b $0A                             ; $239EAB
-  JSR CODE_23A1C0                       ; $239EAD
+  JSR SMB3_CardGame_QueueCard9AFF       ; $239EAD
   LDA.b #$00                            ; $239EB0
   STA.w $102D                           ; $239EB2
   INC.w $1034                           ; $239EB5
   LDA.b #$41                            ; $239EB8
   STA.w $1200                           ; $239EBA
-  JMP CODE_239EC4                       ; $239EBD
+  JMP SMB3_CardGameState_02             ; $239EBD
 CODE_239EC0:
   DEC.w $1034                           ; $239EC0
   RTS                                   ; $239EC3
 
-CODE_239EC4:
+SMB3_CardGameState_02:
   LDA.w $102D                           ; $239EC4
   BEQ CODE_239ECD                       ; $239EC7
   DEC.w $102D                           ; $239EC9
@@ -3538,17 +3538,17 @@ CODE_239ECD:
   BNE CODE_239EEA                       ; $239EDD
   LDA.w $1028                           ; $239EDF
   STA.b $0A                             ; $239EE2
-  JSR CODE_23A02A                       ; $239EE4
+  JSR SMB3_CardGame_QueueCard9AC3       ; $239EE4
   INC.w $1034                           ; $239EE7
 CODE_239EEA:
   LDA.b #$04                            ; $239EEA
   STA.w $102D                           ; $239EEC
   RTS                                   ; $239EEF
-CODE_239EF0:
+SMB3_CardGameState_03:
   INC.w $1030                           ; $239EF0
   JSR CODE_23A20B                       ; $239EF3
   RTS                                   ; $239EF6
-CODE_239EF7:
+SMB3_CardGameState_04:
   LDY.w $1028                           ; $239EF7
   LDA.w $1E84,y                         ; $239EFA
   ORA.b #$80                            ; $239EFD
@@ -3557,14 +3557,14 @@ CODE_239EF7:
   STA.w $1034                           ; $239F04
   LDA.w $103D                           ; $239F07
   BNE CODE_239F12                       ; $239F0A
-  JSR CODE_23A454                       ; $239F0C
+  JSR SMB3_CardGame_AwardPrize          ; $239F0C
   INC.w $0741                           ; $239F0F
 CODE_239F12:
   INC.w $103D                           ; $239F12
   LDA.w $103D                           ; $239F15
   CMP.b #$51                            ; $239F18
   BEQ CODE_239F20                       ; $239F1A
-  JSR CODE_23A49F                       ; $239F1C
+  JSR SMB3_CardGame_SetColorsByCount    ; $239F1C
   RTS                                   ; $239F1F
 CODE_239F20:
   STZ.w $1034                           ; $239F20
@@ -3583,7 +3583,7 @@ CODE_239F20:
   STZ.w $0741                           ; $239F42
 CODE_239F45:
   RTS                                   ; $239F45
-CODE_239F46:
+SMB3_CardGameState_05:
   LDA.b #$00                            ; $239F46
   STA.w $1036                           ; $239F48
   LDA.b #$01                            ; $239F4B
@@ -3607,13 +3607,13 @@ CODE_239F46:
   DEC.w $1034                           ; $239F7A
 CODE_239F7D:
   RTS                                   ; $239F7D
-CODE_239F7E:
+SMB3_CardGameState_06:
   DEC.w $102B                           ; $239F7E
   BPL CODE_239F85                       ; $239F81
   INC.b $14                             ; $239F83
 CODE_239F85:
   RTS                                   ; $239F85
-CODE_239F86:
+SMB3_CardGameState_07:
   LDA.w $102B                           ; $239F86
   BEQ CODE_239F8F                       ; $239F89
   DEC.w $102B                           ; $239F8B
@@ -3624,11 +3624,11 @@ CODE_239F8F:
   LDY.b $0B                             ; $239F94
   LDA.w $1028,y                         ; $239F96
   STA.b $0A                             ; $239F99
-  JSR CODE_23A1C0                       ; $239F9B
+  JSR SMB3_CardGame_QueueCard9AFF       ; $239F9B
   INC.w $1034                           ; $239F9E
   LDA.b #$00                            ; $239FA1
   STA.w $102D                           ; $239FA3
-CODE_239FA6:
+SMB3_CardGameState_08:
   LDA.w $102D                           ; $239FA6
   BEQ CODE_239FAF                       ; $239FA9
   DEC.w $102D                           ; $239FAB
@@ -3645,7 +3645,7 @@ CODE_239FAF:
   LDY.b $0B                             ; $239FC3
   LDA.w $1028,y                         ; $239FC5
   STA.b $0A                             ; $239FC8
-  JSR CODE_23A0DA                       ; $239FCA
+  JSR SMB3_CardGame_QueueCard9B3D       ; $239FCA
   DEC.b $0B                             ; $239FCD
   BPL CODE_239FD7                       ; $239FCF
   LDA.b #$00                            ; $239FD1
@@ -3661,8 +3661,8 @@ CODE_239FE0:
   STA.w $102D                           ; $239FE2
   RTS                                   ; $239FE5
 
-CODE_239FE6:
-  LDA.b #$02                            ; $239FE6
+SMB3_CardGame_Shuffle:
+  LDA.b #$02                            ; $239FE6  rotates $1E84-$1E92 by an RNG amount, then swaps the three rows of five
   STA.b $0A                             ; $239FE8
 CODE_239FEA:
   JSL SMB3_UpdateRNG                    ; $239FEA
@@ -3698,8 +3698,8 @@ CODE_23A00B:
   BPL CODE_239FEA                       ; $23A027
   RTS                                   ; $23A029
 
-CODE_23A02A:
-  REP.b #$20                            ; $23A02A
+SMB3_CardGame_QueueCard9AC3:
+  REP.b #$20                            ; $23A02A  stripe template $23:9AC3 at the card position $23:9A2E[$0A]; used for cards with bit 7 set
   LDY.b #$3A                            ; $23A02C
 CODE_23A02E:
   LDA.w $9AC3,y                         ; $23A02E
@@ -3785,8 +3785,8 @@ CODE_23A0BF:
   STA.w $0839                           ; $23A0D6
   RTS                                   ; $23A0D9
 
-CODE_23A0DA:
-  REP.b #$20                            ; $23A0DA
+SMB3_CardGame_QueueCard9B3D:
+  REP.b #$20                            ; $23A0DA  stripe template $23:9B3D at the card position; used for cards with bit 7 clear
   LDY.b #$3A                            ; $23A0DC
 CODE_23A0DE:
   LDA.w $9B3D,y                         ; $23A0DE
@@ -3837,8 +3837,8 @@ CODE_23A0F9:
   RTS                                   ; $23A143
   incbin "!baserom":$11A144..$11A1C0    ; $23A144-$23A1BF (124 bytes)
 
-CODE_23A1C0:
-  REP.b #$20                            ; $23A1C0
+SMB3_CardGame_QueueCard9AFF:
+  REP.b #$20                            ; $23A1C0  stripe template $23:9AFF ($3C bytes) when a card is selected
   LDY.b #$3C                            ; $23A1C2
 CODE_23A1C4:
   LDA.w $9AFF,y                         ; $23A1C4
@@ -3989,8 +3989,8 @@ CODE_23A2D9:
 CODE_23A2E9:
   RTS                                   ; $23A2E9
 
-CODE_23A2EA:
-  LDA.w $1026                           ; $23A2EA
+SMB3_CardGame_PutCursorTile:
+  LDA.w $1026                           ; $23A2EA  OAM $0804,y at $1026/$1027, tile/attr $23:99CE/$23:99D4,x
   STA.w $0804,y                         ; $23A2ED
   LDA.w $1027                           ; $23A2F0
   STA.w $0805,y                         ; $23A2F3
@@ -4005,8 +4005,8 @@ CODE_23A2EA:
   INX                                   ; $23A307
   RTS                                   ; $23A308
 
-CODE_23A309:
-  LDX.w $1028                           ; $23A309
+SMB3_CardGame_DrawCursor:
+  LDX.w $1028                           ; $23A309  cursor at $23:99DA/$23:99EC[$1028], 2x2 via SMB3_CardGame_PutCursorTile
   LDA.w $99DA,x                         ; $23A30C
   STA.w $1026                           ; $23A30F
   STA.w $102A                           ; $23A312
@@ -4015,7 +4015,7 @@ CODE_23A309:
   LDX.b #$00                            ; $23A31B
   LDY.b #$00                            ; $23A31D
 CODE_23A31F:
-  JSR CODE_23A2EA                       ; $23A31F
+  JSR SMB3_CardGame_PutCursorTile       ; $23A31F
   LDA.w $1026                           ; $23A322
   CLC                                   ; $23A325
   ADC.b #$10                            ; $23A326
@@ -4028,12 +4028,12 @@ CODE_23A31F:
   STA.w $1027                           ; $23A335
   LDA.w $102A                           ; $23A338
   STA.w $1026                           ; $23A33B
-  JSR CODE_23A2EA                       ; $23A33E
+  JSR SMB3_CardGame_PutCursorTile       ; $23A33E
   LDA.w $1026                           ; $23A341
   CLC                                   ; $23A344
   ADC.b #$10                            ; $23A345
   STA.w $1026                           ; $23A347
-  JSR CODE_23A2EA                       ; $23A34A
+  JSR SMB3_CardGame_PutCursorTile       ; $23A34A
   LDA.w $1027                           ; $23A34D
   CLC                                   ; $23A350
   ADC.b #$10                            ; $23A351
@@ -4041,7 +4041,7 @@ CODE_23A31F:
   LDA.w $102A                           ; $23A356
   STA.w $1026                           ; $23A359
 CODE_23A35C:
-  JSR CODE_23A2EA                       ; $23A35C
+  JSR SMB3_CardGame_PutCursorTile       ; $23A35C
   LDA.w $1026                           ; $23A35F
   CLC                                   ; $23A362
   ADC.b #$10                            ; $23A363
@@ -4163,8 +4163,8 @@ DATA_23A451:
 ; data, 3 bytes (extent guessed); from read at $23A491
   incbin "!baserom":$11A451..$11A454    ; $23A451-$23A453 (3 bytes)
 
-CODE_23A454:
-  LDY.w $1028                           ; $23A454
+SMB3_CardGame_AwardPrize:
+  LDY.w $1028                           ; $23A454  card $1E84,y & $0F: 3 = extra life, 4/5 = 10/20 coins into $103E, 0-2 = item $23:A451 via SMB3_AddToPlayerItemList
   LDA.w $1E84,y                         ; $23A457
   AND.b #$0F                            ; $23A45A
   STA.b $0C                             ; $23A45C
@@ -4202,8 +4202,8 @@ CODE_23A48A:
 CODE_23A49E:
   RTS                                   ; $23A49E
 
-CODE_23A49F:
-  LDA.w $103D                           ; $23A49F
+SMB3_CardGame_SetColorsByCount:
+  LDA.w $103D                           ; $23A49F  colours $1386-$139C from $23:9A93.. by ($103D - 1), $02D2 = bits 3-4; palette upload flag
   DEC                                   ; $23A4A2
   PHA                                   ; $23A4A3
   AND.b #$06                            ; $23A4A4
@@ -4389,8 +4389,8 @@ CODE_23A669:
   CPX.b #$14                            ; $23A67D
   BNE CODE_23A662                       ; $23A67F
   RTL                                   ; $23A681
-CODE_23A682:
-  LDY.w $0700                           ; $23A682
+SMB3_LvlGen_Tile42Column2:
+  LDY.w $0700                           ; $23A682  tile $42 at the position and 16 below
   LDA.b #$42                            ; $23A685
   STA.b [$2E],y                         ; $23A687
   TYA                                   ; $23A689
@@ -4403,8 +4403,8 @@ CODE_23A682:
   LDA.b #$42                            ; $23A694
   STA.b [$2E],y                         ; $23A696
   RTL                                   ; $23A698
-CODE_23A699:
-  LDY.w $0700                           ; $23A699
+SMB3_LvlGen_Tile00Over43:
+  LDY.w $0700                           ; $23A699  tile $00 with attribute 1, tile $43 below
   LDA.b #$00                            ; $23A69C
   STA.b [$2E],y                         ; $23A69E
   REP.b #$30                            ; $23A6A0
@@ -4426,8 +4426,8 @@ CODE_23A699:
   LDA.b #$43                            ; $23A6BC
   STA.b [$2E],y                         ; $23A6BE
   RTL                                   ; $23A6C0
-CODE_23A6C1:
-  LDA.b $2E                             ; $23A6C1
+SMB3_LvlGen_2WideColumnCapTop:
+  LDA.b $2E                             ; $23A6C1  cap $23:A483/$A484[type] on top, then $BA/$BB rows below; type = ($0706 - $90) >> 4
   STA.b $00                             ; $23A6C3
   LDA.b $2F                             ; $23A6C5
   STA.b $01                             ; $23A6C7
@@ -4475,8 +4475,8 @@ CODE_23A706:
   DEC.b $02                             ; $23A723
   BPL CODE_23A6F3                       ; $23A725
   RTL                                   ; $23A727
-CODE_23A728:
-  LDA.w $0706                           ; $23A728
+SMB3_LvlGen_2WideColumnCapBottom:
+  LDA.w $0706                           ; $23A728  $BA/$BB rows, then the cap $23:A483/$A484[type] at the bottom; type = ($0706 - $C0) >> 4
   PHA                                   ; $23A72B
   SEC                                   ; $23A72C
   SBC.b #$C0                            ; $23A72D
@@ -4526,8 +4526,8 @@ CODE_23A742:
   STA.b [$2E],y                         ; $23A789
   JSL SMB3_ClearTileAttrAtY             ; $23A78B
   RTL                                   ; $23A78F
-CODE_23A790:
-  LDA.b $2E                             ; $23A790
+SMB3_LvlGen_2WideColumnCapTop6:
+  LDA.b $2E                             ; $23A790  cap pair 6 on top (left alone if already there), $BA/$BB below
   STA.b $00                             ; $23A792
   LDA.b $2F                             ; $23A794
   STA.b $01                             ; $23A796
@@ -4580,14 +4580,14 @@ CODE_23A7DA:
   STA.b [$2E],y                         ; $23A80A
   JSL SMB3_ClearTileAttrAtY             ; $23A80C
   RTL                                   ; $23A810
-CODE_23A811:
-  LDX.b #$08                            ; $23A811
+SMB3_LvlGen_2WideColumnCapBottom8:
+  LDX.b #$08                            ; $23A811  cap pair 8 at the bottom
   LDA.w $0706                           ; $23A813
   AND.b #$0F                            ; $23A816
   STA.b $02                             ; $23A818
   JMP CODE_23A73A                       ; $23A81A
-CODE_23A81D:
-  LDA.w $0706                           ; $23A81D
+SMB3_LvlGen_2HighRowCapLeft:
+  LDA.w $0706                           ; $23A81D  cap $23:A48D/$A490[type] at the left, rows $A6 (top) / $AB (bottom); type = ($0706 - $E0) >> 4
   SEC                                   ; $23A820
   SBC.b #$E0                            ; $23A821
   LSR                                   ; $23A823
@@ -4668,8 +4668,8 @@ CODE_23A8A1:
   DEC.b $02                             ; $23A8A9
   BPL CODE_23A88B                       ; $23A8AB
   RTL                                   ; $23A8AD
-CODE_23A8AE:
-  LDA.b $2E                             ; $23A8AE
+SMB3_LvlGen_2HighRowCapRight:
+  LDA.b $2E                             ; $23A8AE  rows $B8 (top) / $B9 (bottom), cap $23:A48D/$A490[type] at the right
   STA.b $00                             ; $23A8B0
   LDA.b $2F                             ; $23A8B2
   STA.b $01                             ; $23A8B4
@@ -4721,8 +4721,8 @@ CODE_23A901:
   STA.b [$2E],y                         ; $23A914
   JSL SMB3_ClearTileAttrAtY             ; $23A916
   RTL                                   ; $23A91A
-CODE_23A91B:
-  LDX.b #$02                            ; $23A91B
+SMB3_LvlGen_2HighRowCapLeft2:
+  LDX.b #$02                            ; $23A91B  same with cap 2
   JMP CODE_23A828                       ; $23A91D
 SMB3_TS12_VarObj_03:
   LDA.w $0706                           ; $23A920
@@ -4731,7 +4731,7 @@ SMB3_TS12_VarObj_03:
   LDY.w $0700                           ; $23A927
 CODE_23A92A:
   LDX.b #$41                            ; $23A92A
-  JSR CODE_23BE71                       ; $23A92C
+  JSR SMB3_GetBitInTable1E04            ; $23A92C
   CMP.b #$00                            ; $23A92F
   BNE CODE_23A935                       ; $23A931
   LDX.b #$40                            ; $23A933
@@ -4743,8 +4743,8 @@ CODE_23A935:
   DEC.b $02                             ; $23A93E
   BPL CODE_23A92A                       ; $23A940
   RTL                                   ; $23A942
-CODE_23A943:
-  LDA.b $2E                             ; $23A943
+SMB3_LvlGen_FullHeightColumns:
+  LDA.b $2E                             ; $23A943  26-row columns of $23:A493,x for the width; a bottom $2C/$9A becomes $0D; some tilesets then SMB3_LvlGen_CopyBlockByTileset
   STA.b $00                             ; $23A945
   LDA.b $2F                             ; $23A947
   STA.b $01                             ; $23A949
@@ -4811,7 +4811,7 @@ CODE_23A9B7:
   LDA.b $03                             ; $23A9B7
   CMP.b #$01                            ; $23A9B9
   BNE CODE_23A9C0                       ; $23A9BB
-  JSR CODE_23A9E5                       ; $23A9BD
+  JSR SMB3_LvlGen_CopyBlockByTileset    ; $23A9BD
 CODE_23A9C0:
   REP.b #$20                            ; $23A9C0
   LDA.b $2E                             ; $23A9C2
@@ -4834,8 +4834,8 @@ CODE_23A9D6:
 CODE_23A9E4:
   RTL                                   ; $23A9E4
 
-CODE_23A9E5:
-  PHB                                   ; $23A9E5
+SMB3_LvlGen_CopyBlockByTileset:
+  PHB                                   ; $23A9E5  tileset found in $2A:B9F1: 16-byte tile/attribute rows from $2A:B9E3/$2A:BBD8 copied below the object
   LDA.b #$2A                            ; $23A9E6
   PHA                                   ; $23A9E8
   PLB                                   ; $23A9E9
@@ -4892,8 +4892,8 @@ CODE_23AA29:
   STA.b $2F                             ; $23AA43
   PLB                                   ; $23AA45
   RTS                                   ; $23AA46
-CODE_23AA47:
-  TXA                                   ; $23AA47
+SMB3_LvlGen_SingleA495:
+  TXA                                   ; $23AA47  tile $23:A495[index - $10]; indices $0B/$0F depend on SMB3_GetBitInTable1E04
   SEC                                   ; $23AA48
   SBC.b #$10                            ; $23AA49
   TAX                                   ; $23AA4B
@@ -4903,7 +4903,7 @@ CODE_23AA47:
   CPX.b #$0F                            ; $23AA53
   BNE CODE_23AA67                       ; $23AA55
 CODE_23AA57:
-  JSR CODE_23BE71                       ; $23AA57
+  JSR SMB3_GetBitInTable1E04            ; $23AA57
   CMP.b #$00                            ; $23AA5A
   BEQ CODE_23AA67                       ; $23AA5C
   LDA.b #$5F                            ; $23AA5E
@@ -4932,8 +4932,8 @@ CODE_23AA6A:
 
 CODE_23AA89:
   RTL                                   ; $23AA89
-CODE_23AA8A:
-  LDA.w $0706                           ; $23AA8A
+SMB3_LvlGen_RowA4AE:
+  LDA.w $0706                           ; $23AA8A  row of $23:A4AE[type] (type = ($0706 - $10) >> 4); type 7 skips cells flagged in $1E04
   SEC                                   ; $23AA8D
   SBC.b #$10                            ; $23AA8E
   LSR                                   ; $23AA90
@@ -4950,7 +4950,7 @@ CODE_23AA95:
 CODE_23AA9F:
   CPX.b #$07                            ; $23AA9F
   BNE CODE_23AAAA                       ; $23AAA1
-  JSR CODE_23BE71                       ; $23AAA3
+  JSR SMB3_GetBitInTable1E04            ; $23AAA3
   CMP.b #$00                            ; $23AAA6
   BNE CODE_23AAB3                       ; $23AAA8
 CODE_23AAAA:
@@ -4962,19 +4962,19 @@ CODE_23AAB3:
   DEC.b $02                             ; $23AAB7
   BPL CODE_23AA9F                       ; $23AAB9
   RTL                                   ; $23AABB
-CODE_23AABC:
-  LDX.b #$08                            ; $23AABC
+SMB3_LvlGen_RowA4AE_8:
+  LDX.b #$08                            ; $23AABC  same with entry 8
   JMP CODE_23AA95                       ; $23AABE
-CODE_23AAC1:
-  LDX.b #$00                            ; $23AAC1
+SMB3_LvlGen_RowsA4B7_Set0:
+  LDX.b #$00                            ; $23AAC1  rows from $23:A4B7 (X = 0), widths $23:A5B0; attributes by $1EBF
   LDY.b #$00                            ; $23AAC3
   BRA CODE_23AAD1                       ; $23AAC5
-CODE_23AAC7:
-  LDX.b #$15                            ; $23AAC7
+SMB3_LvlGen_RowsA4B7_Set1:
+  LDX.b #$15                            ; $23AAC7  X = $15
   LDY.b #$01                            ; $23AAC9
   BRA CODE_23AAD1                       ; $23AACB
-CODE_23AACD:
-  LDX.b #$22                            ; $23AACD
+SMB3_LvlGen_RowsA4B7_Set2:
+  LDX.b #$22                            ; $23AACD  X = $22
   LDY.b #$02                            ; $23AACF
 CODE_23AAD1:
   LDA.b $30                             ; $23AAD1
@@ -5157,8 +5157,8 @@ CODE_23ABF5:
   JMP CODE_23AAFE                       ; $23AC15
 CODE_23AC18:
   RTL                                   ; $23AC18
-CODE_23AC19:
-  JSR SMB3_ObjGetSizeAndPos             ; $23AC19
+SMB3_LvlGen_RowA5B3:
+  JSR SMB3_ObjGetSizeAndPos             ; $23AC19  via SMB3_ObjGetSizeAndPos
 CODE_23AC1C:
   LDA.w $A5B3,x                         ; $23AC1C
   STA.b [$2E],y                         ; $23AC1F
@@ -5166,7 +5166,7 @@ CODE_23AC1C:
   DEC.b $02                             ; $23AC25
   BPL CODE_23AC1C                       ; $23AC27
   RTL                                   ; $23AC29
-CODE_23AC2A:
+SMB3_LvlGen_ColumnA5B5:
   JSR SMB3_ObjGetSizeAndPos             ; $23AC2A
 CODE_23AC2D:
   LDA.w $A5B5,x                         ; $23AC2D
@@ -5181,8 +5181,8 @@ CODE_23AC2D:
   DEC.b $02                             ; $23AC3D
   BPL CODE_23AC2D                       ; $23AC3F
   RTL                                   ; $23AC41
-CODE_23AC42:
-  JSR SMB3_ObjGetSizeAndPos             ; $23AC42
+SMB3_LvlGen_DiagDownRightA5B7:
+  JSR SMB3_ObjGetSizeAndPos             ; $23AC42  one tile per step, down and right
 CODE_23AC45:
   LDA.w $A5B7,x                         ; $23AC45
   STA.b [$2E],y                         ; $23AC48
@@ -5198,8 +5198,8 @@ CODE_23AC45:
   DEC.b $02                             ; $23AC5C
   BPL CODE_23AC45                       ; $23AC5E
   RTL                                   ; $23AC60
-CODE_23AC61:
-  JSR SMB3_ObjGetSizeAndPos             ; $23AC61
+SMB3_LvlGen_DiagUpRightA5B9:
+  JSR SMB3_ObjGetSizeAndPos             ; $23AC61  one tile per step, up and right
 CODE_23AC64:
   LDA.w $A5B9,x                         ; $23AC64
   STA.b [$2E],y                         ; $23AC67
@@ -5215,8 +5215,8 @@ CODE_23AC64:
   DEC.b $02                             ; $23AC7B
   BPL CODE_23AC64                       ; $23AC7D
   RTL                                   ; $23AC7F
-CODE_23AC80:
-  JSR SMB3_ObjGetSizeAndPos             ; $23AC80
+SMB3_LvlGen_DiagDownRight2A5BB:
+  JSR SMB3_ObjGetSizeAndPos             ; $23AC80  two tiles ($A5BB over $A5BD) per step
 CODE_23AC83:
   LDA.w $A5BB,x                         ; $23AC83
   STA.b [$2E],y                         ; $23AC86
@@ -5241,8 +5241,8 @@ CODE_23AC83:
   DEC.b $02                             ; $23ACAA
   BPL CODE_23AC83                       ; $23ACAC
   RTL                                   ; $23ACAE
-CODE_23ACAF:
-  JSR SMB3_ObjGetSizeAndPos             ; $23ACAF
+SMB3_LvlGen_DiagDownLeft2A5BF:
+  JSR SMB3_ObjGetSizeAndPos             ; $23ACAF  two tiles ($A5BF over $A5C1) per step, moving left (wraps to the previous screen)
 CODE_23ACB2:
   LDA.w $A5BF,x                         ; $23ACB2
   STA.b [$2E],y                         ; $23ACB5
@@ -5296,8 +5296,8 @@ SMB3_ObjGetSizeAndPos:
   LDX.b #$01                            ; $23AD06
 CODE_23AD08:
   RTS                                   ; $23AD08
-CODE_23AD09:
-  LDY.b #$00                            ; $23AD09
+SMB3_LvlGen_RectA5C3:
+  LDY.b #$00                            ; $23AD09  4-byte object: width from the extra byte [$2B]; world 4 uses tile $8B for negative widths
   LDA.b [$2B],y                         ; $23AD0B
   STA.b $02                             ; $23AD0D
   REP.b #$20                            ; $23AD0F
@@ -5348,11 +5348,11 @@ CODE_23AD41:
   DEC.b $03                             ; $23AD6A
   BPL CODE_23AD22                       ; $23AD6C
   RTL                                   ; $23AD6E
-CODE_23AD6F:
-  LDX.b #$00                            ; $23AD6F
+SMB3_LvlGen_ColumnToFloorA5C5:
+  LDX.b #$00                            ; $23AD6F  top $23:A5C5, then $A5C7 down while the cell below is $02
   BEQ CODE_23AD75                       ; $23AD71
-CODE_23AD73:
-  LDX.b #$01                            ; $23AD73
+SMB3_LvlGen_ColumnToFloorA5C6:
+  LDX.b #$01                            ; $23AD73  same with set 1
 CODE_23AD75:
   STX.b $02                             ; $23AD75
   LDA.b $2E                             ; $23AD77
@@ -5458,8 +5458,8 @@ CODE_23AE24:
   JMP CODE_23AD89                       ; $23AE2A
 CODE_23AE2D:
   RTL                                   ; $23AE2D
-CODE_23AE2E:
-  LDA.b $2E                             ; $23AE2E
+SMB3_LvlGen_Rows9C_90_8E:
+  LDA.b $2E                             ; $23AE2E  a row of $9C, a row of $90, then rows of $8E
   STA.b $00                             ; $23AE30
   LDA.b $2F                             ; $23AE32
   STA.b $01                             ; $23AE34
@@ -5500,8 +5500,8 @@ CODE_23AE73:
   DEX                                   ; $23AE77
   BPL CODE_23AE6F                       ; $23AE78
   RTL                                   ; $23AE7A
-CODE_23AE7B:
-  LDA.w $0706                           ; $23AE7B
+SMB3_LvlGen_Column76_77_78:
+  LDA.w $0706                           ; $23AE7B  $76, $77, then $78 down to the size
   AND.b #$0F                            ; $23AE7E
   TAX                                   ; $23AE80
   LDY.w $0700                           ; $23AE81
@@ -5544,8 +5544,8 @@ CODE_23AEB0:
   BPL CODE_23AEB0                       ; $23AEC4
 CODE_23AEC6:
   RTL                                   ; $23AEC6
-CODE_23AEC7:
-  LDA.b $2E                             ; $23AEC7
+SMB3_LvlGen_BlockA5CF:
+  LDA.b $2E                             ; $23AEC7  square of $23:A5CF[type] (type = ($0706 - $40) >> 4), side = size + 1
   STA.b $00                             ; $23AEC9
   LDA.b $2F                             ; $23AECB
   STA.b $01                             ; $23AECD
@@ -5596,8 +5596,8 @@ CODE_23AF14:
   BPL CODE_23AF14                       ; $23AF27
 CODE_23AF29:
   RTL                                   ; $23AF29
-CODE_23AF2A:
-  LDY.b #$00                            ; $23AF2A
+SMB3_LvlGen_RectA5D3:
+  LDY.b #$00                            ; $23AF2A  4-byte object (extra byte = height); edges $23:A5D3/$A5DC by type; $02BF 1/5/6/7/$0D variant
   LDA.b [$2B],y                         ; $23AF2C
   STA.b $02                             ; $23AF2E
   REP.b #$20                            ; $23AF30
@@ -5726,10 +5726,10 @@ CODE_23AFFE:
   CMP.b #$FF                            ; $23B01D
   BNE CODE_23AFCF                       ; $23B01F
   JMP CODE_23AF82                       ; $23B021
-CODE_23B024:
+SMB3_LvlGen_RowA5E6:
   LDX.b #$01                            ; $23B024
   BEQ CODE_23B02A                       ; $23B026
-CODE_23B028:
+SMB3_LvlGen_RowA5E5:
   LDX.b #$00                            ; $23B028
 CODE_23B02A:
   LDA.w $0706                           ; $23B02A
@@ -5743,12 +5743,12 @@ CODE_23B034:
   DEC.b $02                             ; $23B03D
   BPL CODE_23B034                       ; $23B03F
   RTL                                   ; $23B041
-CODE_23B042:
+SMB3_LvlGen_RowA5E9:
   LDX.b #$02                            ; $23B042
   LDA.w $0706                           ; $23B044
   JMP CODE_23B057                       ; $23B047
-CODE_23B04A:
-  LDA.w $0706                           ; $23B04A
+SMB3_LvlGen_RowA5E7:
+  LDA.w $0706                           ; $23B04A  type = ($0706 - $50) >> 4
   PHA                                   ; $23B04D
   SEC                                   ; $23B04E
   SBC.b #$50                            ; $23B04F
@@ -5770,12 +5770,12 @@ CODE_23B05E:
   DEC.b $02                             ; $23B067
   BPL CODE_23B05E                       ; $23B069
   RTL                                   ; $23B06B
-CODE_23B06C:
+SMB3_LvlGen_Tile06:
   LDY.w $0700                           ; $23B06C
   LDA.b #$06                            ; $23B06F
   STA.b [$2E],y                         ; $23B071
   RTL                                   ; $23B073
-CODE_23B074:
+SMB3_LvlGen_Row5B:
   LDA.w $0706                           ; $23B074
   AND.b #$0F                            ; $23B077
   TAX                                   ; $23B079
@@ -5787,8 +5787,8 @@ CODE_23B07D:
   DEX                                   ; $23B085
   BPL CODE_23B07D                       ; $23B086
   RTL                                   ; $23B088
-CODE_23B089:
-  STX.b $0B                             ; $23B089
+SMB3_LvlGen_StackA5EA:
+  STX.b $0B                             ; $23B089  column pieces $23:A5EA/$A5F6/$A602/$A627 selected through $23:A644; background $0350 = $0C variant
   REP.b #$20                            ; $23B08B
   LDA.b $2E                             ; $23B08D
   STA.b $02                             ; $23B08F
@@ -5962,8 +5962,8 @@ SMB3_SetTileAttrAtY_1:
   PLY                                   ; $23B1B9
   PLX                                   ; $23B1BA
   RTS                                   ; $23B1BB
-CODE_23B1BC:
-  LDA.b $2E                             ; $23B1BC
+SMB3_LvlGen_CappedRowsA648:
+  LDA.b $2E                             ; $23B1BC  per row: left $23:A648, middle $A654, right $A660
   STA.b $00                             ; $23B1BE
   LDA.b $2F                             ; $23B1C0
   STA.b $01                             ; $23B1C2
@@ -6023,13 +6023,13 @@ CODE_23B1F3:
   CMP.b #$02                            ; $23B22E
   BNE CODE_23B1DC                       ; $23B230
   RTL                                   ; $23B232
-CODE_23B233:
-  LDA.b #$3B                            ; $23B233
+SMB3_LvlGen_Set05ED:
+  LDA.b #$3B                            ; $23B233  places no tiles: $05ED = $3B, SMB3_UpdateRNG
   STA.w $05ED                           ; $23B235
   JSL SMB3_UpdateRNG                    ; $23B238
   RTL                                   ; $23B23C
-CODE_23B23D:
-  LDY.w $0700                           ; $23B23D
+SMB3_LvlGen_Replace80With85Down:
+  LDY.w $0700                           ; $23B23D  walks down from the position turning tiles $80 into $85
 CODE_23B240:
   LDA.b [$2E],y                         ; $23B240
   CMP.b #$80                            ; $23B242
@@ -6043,7 +6043,7 @@ CODE_23B24A:
   BRA CODE_23B240                       ; $23B251
 CODE_23B253:
   RTL                                   ; $23B253
-CODE_23B254:
+SMB3_LvlGen_Row86:
   LDA.w $0706                           ; $23B254
   AND.b #$0F                            ; $23B257
   TAX                                   ; $23B259
@@ -6055,11 +6055,11 @@ CODE_23B25D:
   DEX                                   ; $23B265
   BPL CODE_23B25D                       ; $23B266
   RTL                                   ; $23B268
-CODE_23B269:
-  LDX.b #$00                            ; $23B269
+SMB3_LvlGen_CappedRectA67B:
+  LDX.b #$00                            ; $23B269  edges $23:A67B/$A67F/$A683 (set 0)
   BEQ CODE_23B26F                       ; $23B26B
-CODE_23B26D:
-  LDX.b #$02                            ; $23B26D
+SMB3_LvlGen_CappedRectA67D:
+  LDX.b #$02                            ; $23B26D  set 2
 CODE_23B26F:
   LDA.b $2E                             ; $23B26F
   STA.b $00                             ; $23B271
@@ -6101,8 +6101,8 @@ CODE_23B291:
   CPY.b #$B0                            ; $23B2B9
   BCC CODE_23B281                       ; $23B2BB
   RTL                                   ; $23B2BD
-CODE_23B2BE:
-  LDY.b #$00                            ; $23B2BE
+SMB3_LvlGen_RectA687:
+  LDY.b #$00                            ; $23B2BE  4-byte object; corner/edge tiles $23:A687-$A68F by $23:A693[type]
   LDA.b [$2B],y                         ; $23B2C0
   STA.b $02                             ; $23B2C2
   LDA.b $2B                             ; $23B2C4
@@ -6184,8 +6184,8 @@ CODE_23B363:
   STA.b [$2E],y                         ; $23B366
 CODE_23B368:
   RTL                                   ; $23B368
-CODE_23B369:
-  RTL                                   ; $23B369
+SMB3_LvlGen_None:
+  RTL                                   ; $23B369  RTL
 
 SMB3_LevelTileStepDown:
   TYA                                   ; $23B36A  Y += $10 with carry into $2F
@@ -6197,8 +6197,8 @@ SMB3_LevelTileStepDown:
   STA.b $2F                             ; $23B373
   RTS                                   ; $23B375
   incbin "!baserom":$11B376..$11B3B8    ; $23B376-$23B3B7 (66 bytes)
-CODE_23B3B8:
-  LDX.w $0706                           ; $23B3B8
+SMB3_LvlGen_SingleA69B:
+  LDX.w $0706                           ; $23B3B8  one tile $23:A69B[$0706]; tiles $33/$35/$A7/$AC/$A9 get extra handling
   LDY.w $0700                           ; $23B3BB
   LDA.w $A69B,x                         ; $23B3BE
   STA.b [$2E],y                         ; $23B3C1
@@ -6334,8 +6334,8 @@ CODE_23B49D:
 DATA_23B49E:
 ; data, 5 bytes (extent guessed); from read at $23B45E
   incbin "!baserom":$11B49E..$11B4A3    ; $23B49E-$23B4A2 (5 bytes)
-CODE_23B4A3:
-  LDA.b $2E                             ; $23B4A3
+SMB3_LvlGen_ShapeA6A7_A6AA:
+  LDA.b $2E                             ; $23B4A3  body $23:A6A7, end $A6AA (variant by bits 6-7 of the type)
   STA.b $00                             ; $23B4A5
   LDA.b $2F                             ; $23B4A7
   STA.b $01                             ; $23B4A9
@@ -6377,7 +6377,7 @@ CODE_23B4DD:
 CODE_23B4E5:
   LDA.w $A6AA,x                         ; $23B4E5
   STA.b [$2E],y                         ; $23B4E8
-  JSL CODE_2A89DC                       ; $23B4EA
+  JSL SMB3_LvlGenFixTileLeftOfC2        ; $23B4EA
   LDA.b $00                             ; $23B4EE
   STA.b $2E                             ; $23B4F0
   LDA.b $01                             ; $23B4F2
@@ -6394,7 +6394,7 @@ CODE_23B4E5:
   DEC.b $03                             ; $23B509
   BPL CODE_23B4C0                       ; $23B50B
   RTL                                   ; $23B50D
-CODE_23B50E:
+SMB3_LvlGen_ShapeA6AD_A6A7:
   LDA.b $2E                             ; $23B50E
   STA.b $00                             ; $23B510
   LDA.b $2F                             ; $23B512
@@ -6419,7 +6419,7 @@ CODE_23B52B:
   STA.b $04                             ; $23B530
   LDA.w $A6AD,x                         ; $23B532
   STA.b [$2E],y                         ; $23B535
-  JSL CODE_2A8AE2                       ; $23B537
+  JSL SMB3_LvlGenSetTileBelow           ; $23B537
   BRA CODE_23B55F                       ; $23B53B
 CODE_23B53D:
   REP.b #$21                            ; $23B53D
@@ -6480,7 +6480,7 @@ CODE_23B5A2:
   DEC.b $03                             ; $23B5A5
   BPL CODE_23B52B                       ; $23B5A7
   RTL                                   ; $23B5A9
-CODE_23B5AA:
+SMB3_LvlGen_ShapeA6B0_A6A7:
   LDA.b $2E                             ; $23B5AA
   STA.b $00                             ; $23B5AC
   LDA.b $2F                             ; $23B5AE
@@ -6507,7 +6507,7 @@ CODE_23B5C5:
   STA.b [$2E],y                         ; $23B5CF
   TXA                                   ; $23B5D1
   BEQ CODE_23B5DF                       ; $23B5D2
-  JSL CODE_2A881E                       ; $23B5D4
+  JSL SMB3_LvlGenSetTileAboveTo05       ; $23B5D4
   BRA CODE_23B5DF                       ; $23B5D8
 CODE_23B5DA:
   LDA.w $A6A7,x                         ; $23B5DA
@@ -6550,8 +6550,8 @@ CODE_23B617:
   JMP CODE_23B5C5                       ; $23B61E
 CODE_23B621:
   RTL                                   ; $23B621
-CODE_23B622:
-  LDA.b $2E                             ; $23B622
+SMB3_LvlGen_ShapeA6A7_A6B3:
+  LDA.b $2E                             ; $23B622  only fills cells whose attribute is 0
   STA.b $00                             ; $23B624
   LDA.b $2F                             ; $23B626
   STA.b $01                             ; $23B628
@@ -6615,7 +6615,7 @@ CODE_23B67A:
   DEC.b $02                             ; $23B693
   BPL CODE_23B63D                       ; $23B695
   RTL                                   ; $23B697
-CODE_23B698:
+SMB3_LvlGen_ShapeA6A7_A6B6:
   LDA.b $2E                             ; $23B698
   STA.b $00                             ; $23B69A
   LDA.b $2F                             ; $23B69C
@@ -6663,7 +6663,7 @@ CODE_23B6DF:
   BNE CODE_23B6EF                       ; $23B6E5
   PHX                                   ; $23B6E7
   LDX.b #$04                            ; $23B6E8
-  JSL CODE_2A89DC                       ; $23B6EA
+  JSL SMB3_LvlGenFixTileLeftOfC2        ; $23B6EA
   PLX                                   ; $23B6EE
 CODE_23B6EF:
   JSL SMB3_LevelTileStepRight           ; $23B6EF
@@ -6671,7 +6671,7 @@ CODE_23B6EF:
   STA.b [$2E],y                         ; $23B6F6
   CMP.b #$9F                            ; $23B6F8
   BNE CODE_23B700                       ; $23B6FA
-  JSL CODE_2A89DC                       ; $23B6FC
+  JSL SMB3_LvlGenFixTileLeftOfC2        ; $23B6FC
 CODE_23B700:
   LDA.b $00                             ; $23B700
   STA.b $2E                             ; $23B702
@@ -6689,7 +6689,7 @@ CODE_23B700:
   DEC.b $03                             ; $23B71B
   BPL CODE_23B6B7                       ; $23B71D
   RTL                                   ; $23B71F
-CODE_23B720:
+SMB3_LvlGen_ShapeA6BC_A6BF:
   LDA.b $2E                             ; $23B720
   STA.b $00                             ; $23B722
   LDA.b $2F                             ; $23B724
@@ -6720,7 +6720,7 @@ CODE_23B73F:
   BNE CODE_23B757                       ; $23B74D
   PHX                                   ; $23B74F
   LDX.b #$03                            ; $23B750
-  JSL CODE_2A8AE2                       ; $23B752
+  JSL SMB3_LvlGenSetTileBelow           ; $23B752
   PLX                                   ; $23B756
 CODE_23B757:
   JSL SMB3_LevelTileStepRight           ; $23B757
@@ -6796,7 +6796,7 @@ CODE_23B7D7:
   JMP CODE_23B73F                       ; $23B7E0
 CODE_23B7E3:
   RTL                                   ; $23B7E3
-CODE_23B7E4:
+SMB3_LvlGen_ShapeA6C2_A6C5:
   REP.b #$20                            ; $23B7E4
   LDA.b $2E                             ; $23B7E6
   STA.b $00                             ; $23B7E8
@@ -6869,7 +6869,7 @@ CODE_23B863:
   DEC.b $02                             ; $23B866
   BPL CODE_23B7FF                       ; $23B868
   RTL                                   ; $23B86A
-CODE_23B86B:
+SMB3_LvlGen_ShapeA6A7_A6C8:
   LDA.b $2E                             ; $23B86B
   STA.b $00                             ; $23B86D
   LDA.b $2F                             ; $23B86F
@@ -6933,8 +6933,8 @@ CODE_23B8C7:
   DEC.b $02                             ; $23B8E0
   BPL CODE_23B886                       ; $23B8E2
   RTL                                   ; $23B8E4
-CODE_23B8E5:
-  LDA.w $0706                           ; $23B8E5
+SMB3_LvlGen_ColumnA6CE:
+  LDA.w $0706                           ; $23B8E5  type = ($0706 - $D0) >> 4; tiles $25/$26/$33 found beside get $09
   PHA                                   ; $23B8E8
   AND.b #$0F                            ; $23B8E9
   STA.b $00                             ; $23B8EB
@@ -6995,7 +6995,7 @@ CODE_23B932:
   DEC.b $00                             ; $23B941
   BPL CODE_23B8F9                       ; $23B943
   RTL                                   ; $23B945
-CODE_23B946:
+SMB3_LvlGen_ColumnA6CE_B:
   LDA.w $0706                           ; $23B946
   PHA                                   ; $23B949
   AND.b #$0F                            ; $23B94A
@@ -7012,8 +7012,8 @@ CODE_23B946:
   TAX                                   ; $23B959
   LDY.w $0700                           ; $23B95A
   JMP CODE_23B8F9                       ; $23B95D
-CODE_23B960:
-  LDY.b #$00                            ; $23B960
+SMB3_LvlGen_RectA6D4:
+  LDY.b #$00                            ; $23B960  4-byte object
   LDA.b [$2B],y                         ; $23B962
   STA.b $02                             ; $23B964
   LDA.b $2B                             ; $23B966
@@ -7121,8 +7121,8 @@ CODE_23BA0F:
   DEC.b $04                             ; $23BA2D
   BPL CODE_23B9E7                       ; $23BA2F
   RTL                                   ; $23BA31
-CODE_23BA32:
-  LDY.b #$00                            ; $23BA32
+SMB3_LvlGen_RectA6E0:
+  LDY.b #$00                            ; $23BA32  4-byte object
   LDA.b [$2B],y                         ; $23BA34
   STA.b $02                             ; $23BA36
   LDA.b $2B                             ; $23BA38
@@ -7255,8 +7255,8 @@ CODE_23BB16:
   STA.b [$D8],y                         ; $23BB2F
 CODE_23BB31:
   RTL                                   ; $23BB31
-CODE_23BB32:
-  LDY.b #$00                            ; $23BB32
+SMB3_LvlGen_RectA6E6:
+  LDY.b #$00                            ; $23BB32  4-byte object
   LDA.b [$2B],y                         ; $23BB34
   STA.b $02                             ; $23BB36
   LDA.b $2B                             ; $23BB38
@@ -7322,10 +7322,10 @@ CODE_23BB90:
   DEC.b $03                             ; $23BBA9
   BPL CODE_23BB7C                       ; $23BBAB
   RTL                                   ; $23BBAD
-CODE_23BBAE:
-  RTL                                   ; $23BBAE
-CODE_23BBAF:
-  LDA.w $0706                           ; $23BBAF
+SMB3_LvlGen_None2:
+  RTL                                   ; $23BBAE  RTL
+SMB3_LvlGen_FillRows00_0C:
+  LDA.w $0706                           ; $23BBAF  SMB3_StoreTileAllScreens_Row00 / _Row0C across the level
   SEC                                   ; $23BBB2
   SBC.b #$0D                            ; $23BBB3
   TAY                                   ; $23BBB5
@@ -7340,23 +7340,23 @@ CODE_23BBC3:
   SEC                                   ; $23BBC4
   SBC.b #$C0                            ; $23BBC5
   TAX                                   ; $23BBC7
-  JMP CODE_23BBD6                       ; $23BBC8
+  JMP SMB3_LvlGen_FillRow0C             ; $23BBC8
 CODE_23BBCB:
   LDA.w $A6EC,y                         ; $23BBCB
   JSL SMB3_StoreTileAllScreens_Row00    ; $23BBCE
   CPX.b #$00                            ; $23BBD2
   BNE CODE_23BBCB                       ; $23BBD4
 
-CODE_23BBD6:
+SMB3_LvlGen_FillRow0C:
   LDA.w $A6EC,y                         ; $23BBD6
   JSL SMB3_StoreTileAllScreens_Row0C    ; $23BBD9
   INX                                   ; $23BBDD
   CPX.b #$F0                            ; $23BBDE
-  BNE CODE_23BBD6                       ; $23BBE0
+  BNE SMB3_LvlGen_FillRow0C             ; $23BBE0
   RTL                                   ; $23BBE2
   incbin "!baserom":$11BBE3..$11BC59    ; $23BBE3-$23BC58 (118 bytes)
-CODE_23BC59:
-  LDA.w $0706                           ; $23BC59
+SMB3_LvlGen_Row81_82_83:
+  LDA.w $0706                           ; $23BC59  $81 left end, $82 middle, $83 right end; $9A below becomes $0D
   AND.b #$0F                            ; $23BC5C
   STA.b $02                             ; $23BC5E
   LDA.b $30                             ; $23BC60
@@ -7402,8 +7402,8 @@ SMB3_ReplaceTileBelow9A:
   STA.b [$D8],y                         ; $23BCB2
 CODE_23BCB4:
   RTS                                   ; $23BCB4
-CODE_23BCB5:
-  LDA.b $2E                             ; $23BCB5
+SMB3_LvlGen_RectA6EF:
+  LDA.b $2E                             ; $23BCB5  edges $23:A6EF/$A6F1/$A6F3
   STA.b $00                             ; $23BCB7
   LDA.b $2F                             ; $23BCB9
   STA.b $01                             ; $23BCBB
@@ -7444,7 +7444,7 @@ CODE_23BCD9:
   CPX.b #$02                            ; $23BD01
   BNE CODE_23BCC9                       ; $23BD03
   RTL                                   ; $23BD05
-CODE_23BD06:
+SMB3_LvlGen_DiagUpRightA6F5:
   LDA.w $0706                           ; $23BD06
   PHA                                   ; $23BD09
   SEC                                   ; $23BD0A
@@ -7469,14 +7469,14 @@ CODE_23BD1E:
   BPL CODE_23BD1E                       ; $23BD2D
 CODE_23BD2F:
   RTL                                   ; $23BD2F
-CODE_23BD30:
+SMB3_LvlGen_SingleA6F7:
   LDX.w $0706                           ; $23BD30
   LDY.w $0700                           ; $23BD33
   LDA.w $A6F7,x                         ; $23BD36
   STA.b [$2E],y                         ; $23BD39
   RTL                                   ; $23BD3B
-CODE_23BD3C:
-  LDA.b $2E                             ; $23BD3C
+SMB3_LvlGen_PatternA817:
+  LDA.b $2E                             ; $23BD3C  pattern pointer $23:A817[$0706 * 16]; cells with a set attribute go through the $2A:88xx tile fixers
   STA.b $00                             ; $23BD3E
   LDA.b $2F                             ; $23BD40
   STA.b $01                             ; $23BD42
@@ -7536,14 +7536,14 @@ CODE_23BDA1:
   BNE CODE_23BDAD                       ; $23BDA3
   PHX                                   ; $23BDA5
   LDX.b #$02                            ; $23BDA6
-  JSL CODE_2A89DC                       ; $23BDA8
+  JSL SMB3_LvlGenFixTileLeftOfC2        ; $23BDA8
   PLX                                   ; $23BDAC
 CODE_23BDAD:
   CMP.b #$99                            ; $23BDAD
   BNE CODE_23BDB9                       ; $23BDAF
   PHX                                   ; $23BDB1
   LDX.b #$02                            ; $23BDB2
-  JSL CODE_2A8AE2                       ; $23BDB4
+  JSL SMB3_LvlGenSetTileBelow           ; $23BDB4
   PLX                                   ; $23BDB8
 CODE_23BDB9:
   CMP.b #$A8                            ; $23BDB9
@@ -7565,7 +7565,7 @@ CODE_23BDC9:
 CODE_23BDD5:
   CMP.b #$A0                            ; $23BDD5
   BNE CODE_23BDDD                       ; $23BDD7
-  JSL CODE_2A881E                       ; $23BDD9
+  JSL SMB3_LvlGenSetTileAboveTo05       ; $23BDD9
 CODE_23BDDD:
   CMP.b #$26                            ; $23BDDD
   BNE CODE_23BDE5                       ; $23BDDF
@@ -7628,8 +7628,8 @@ CODE_23BE2B:
   JMP CODE_23BD4C                       ; $23BE4D
 CODE_23BE50:
   RTL                                   ; $23BE50
-CODE_23BE51:
-  LDY.w $0700                           ; $23BE51
+SMB3_LvlGen_CopyListA917:
+  LDY.w $0700                           ; $23BE51  bytes from $23:A917,y into [$2E],y until $FF
   LDA.b #$17                            ; $23BE54
   STA.b $00                             ; $23BE56
   LDA.b #$A9                            ; $23BE58
@@ -7650,8 +7650,8 @@ CODE_23BE6D:
 CODE_23BE70:
   RTL                                   ; $23BE70
 
-CODE_23BE71:
-  STX.b $0B                             ; $23BE71
+SMB3_GetBitInTable1E04:
+  STX.b $0B                             ; $23BE71  reads the bit SMB3_SetBitInTable1E04 sets for this column (+$40 when $0415)
   STY.b $0C                             ; $23BE73
   LDA.b $0E                             ; $23BE75
   AND.b #$10                            ; $23BE77
@@ -7820,7 +7820,7 @@ SMB3_PlayerMain:
   STA.w $0560                           ; $23BFAD
   JSL SMB3_GetPlayerInput               ; $23BFB0
   JSR SMB3_InitPlayerForLevel           ; $23BFB4
-  JSR CODE_23C1E7                       ; $23BFB7
+  JSR SMB3_PlayerLevelStartSetup        ; $23BFB7
   LDA.w $070A                           ; $23BFBA
   CMP.b #$07                            ; $23BFBD
   BEQ CODE_23BFCD                       ; $23BFBF
@@ -7926,7 +7926,7 @@ SMB3_DrawPlayer_Near:
 
 SMB3_PlayerPreUpdate:
   STZ.w $058C                           ; $23C08F
-  JSL CODE_20E856                       ; $23C092
+  JSL SMB3_PlayerSpecialStates          ; $23C092
   LDA.w $0280                           ; $23C096
   BEQ CODE_23C09F                       ; $23C099
   STZ.b $17                             ; $23C09B
@@ -7983,10 +7983,10 @@ CODE_23C0D2:
   LDA.b #$FF                            ; $23C103
   STA.w $056E                           ; $23C105
 CODE_23C108:
-  JSR CODE_23C1C9                       ; $23C108
+  JSR SMB3_SetFlag0563ByTileset         ; $23C108
 
-CODE_23C10B:
-  LDA.w $0425                           ; $23C10B
+SMB3_InitPlayerScrollY:
+  LDA.w $0425                           ; $23C10B  vertical levels: $0542/$0543 from $21:CEED/$21:CEFD[$55], Y wrapped, $0562 = 1; else $0543/$0542 = $0216/$13
   BEQ CODE_23C130                       ; $23C10E
   LDY.b $55                             ; $23C110
   LDA.w DATA_21CEED,y                   ; $23C112
@@ -8009,13 +8009,13 @@ CODE_23C130:
   RTS                                   ; $23C13B
 DATA_23C13C:
   dw CODE_23C173                        ; $23C13C
-  dw CODE_23C167                        ; $23C13E
-  dw CODE_23C174                        ; $23C140
-  dw CODE_23C17B                        ; $23C142
-  dw CODE_23C182                        ; $23C144
-  dw CODE_23C189                        ; $23C146
-  dw CODE_23C190                        ; $23C148
-  dw CODE_23C19F                        ; $23C14A
+  dw SMB3_PlayerEvent_01                ; $23C13E
+  dw SMB3_PlayerEvent_PipeUp            ; $23C140
+  dw SMB3_PlayerEvent_PipeDown          ; $23C142
+  dw SMB3_PlayerEvent_PipeRight         ; $23C144
+  dw SMB3_PlayerEvent_PipeLeft          ; $23C146
+  dw SMB3_PlayerEvent_ScriptedWalk1     ; $23C148
+  dw SMB3_PlayerEvent_ScriptedWalk4     ; $23C14A
 
 SMB3_RunPlayerEvent0545:
   PHB                                   ; $23C14C  one-shot jump via $23:C13C on $0545, then clears it
@@ -8032,33 +8032,33 @@ SMB3_RunPlayerEvent0545:
   STA.w $0545                           ; $23C160
   PLB                                   ; $23C163
   JMP ($0000)                           ; $23C164
-CODE_23C167:
-  LDY.b $BB                             ; $23C167
+SMB3_PlayerEvent_01:
+  LDY.b $BB                             ; $23C167  INC $0545 unless $21:AF64[power-up] bit 1
   LDA.w $AF64,y                         ; $23C169
   AND.b #$02                            ; $23C16C
   BNE CODE_23C173                       ; $23C16E
   INC.w $0545                           ; $23C170
 CODE_23C173:
   RTS                                   ; $23C173
-CODE_23C174:
-  LDA.b #$83                            ; $23C174
+SMB3_PlayerEvent_PipeUp:
+  LDA.b #$83                            ; $23C174  $0571 = $83, $0377 = 1
   LDY.b #$01                            ; $23C176
-  JMP CODE_23C1BF                       ; $23C178
-CODE_23C17B:
-  LDA.b #$82                            ; $23C17B
+  JMP SMB3_PlayerSetPipeState           ; $23C178
+SMB3_PlayerEvent_PipeDown:
+  LDA.b #$82                            ; $23C17B  $0571 = $82, $0377 = 2
   LDY.b #$02                            ; $23C17D
-  JMP CODE_23C1BF                       ; $23C17F
-CODE_23C182:
-  LDA.b #$80                            ; $23C182
+  JMP SMB3_PlayerSetPipeState           ; $23C17F
+SMB3_PlayerEvent_PipeRight:
+  LDA.b #$80                            ; $23C182  $0571 = $80, $0377 = 3
   LDY.b #$03                            ; $23C184
-  JMP CODE_23C1BF                       ; $23C186
-CODE_23C189:
-  LDA.b #$81                            ; $23C189
+  JMP SMB3_PlayerSetPipeState           ; $23C186
+SMB3_PlayerEvent_PipeLeft:
+  LDA.b #$81                            ; $23C189  $0571 = $81, $0377 = 4
   LDY.b #$04                            ; $23C18B
-  JMP CODE_23C1BF                       ; $23C18D
+  JMP SMB3_PlayerSetPipeState           ; $23C18D
 
-CODE_23C190:
-  LDA.b #$01                            ; $23C190
+SMB3_PlayerEvent_ScriptedWalk1:
+  LDA.b #$01                            ; $23C190  $055A = 1, $0427 = 6, $0216 = 3
   STA.w $055A                           ; $23C192
   LDA.b #$06                            ; $23C195
   STA.w $0427                           ; $23C197
@@ -8066,8 +8066,8 @@ CODE_23C190:
   STA.w $0216                           ; $23C19B
   RTS                                   ; $23C19E
 
-CODE_23C19F:
-  LDA.b #$04                            ; $23C19F
+SMB3_PlayerEvent_ScriptedWalk4:
+  LDA.b #$04                            ; $23C19F  $055A = 4, facing $40, Y speed / X $90, Y from $0216 + $80
   STA.w $055A                           ; $23C1A1
   LDA.b #$40                            ; $23C1A4
   STA.b $BD                             ; $23C1A6
@@ -8084,13 +8084,13 @@ CODE_23C19F:
   STA.b $55                             ; $23C1BC
   RTS                                   ; $23C1BE
 
-CODE_23C1BF:
-  STA.w $0571                           ; $23C1BF
+SMB3_PlayerSetPipeState:
+  STA.w $0571                           ; $23C1BF  A -> $0571, Y -> $0377, SMB3_PlayerStartPipe, SMB3_SetFlag0563ByTileset
   STY.w $0377                           ; $23C1C2
-  JSL CODE_23C227                       ; $23C1C5
+  JSL SMB3_PlayerStartPipe              ; $23C1C5
 
-CODE_23C1C9:
-  LDY.b #$01                            ; $23C1C9
+SMB3_SetFlag0563ByTileset:
+  LDY.b #$01                            ; $23C1C9  $0563 = 1 for tilesets 3, $0E, and 5 when $1E9E = 2
   LDA.w $070A                           ; $23C1CB
   CMP.b #$03                            ; $23C1CE
   BEQ CODE_23C1E3                       ; $23C1D0
@@ -8107,8 +8107,8 @@ CODE_23C1E3:
   STY.w $0563                           ; $23C1E3
   RTS                                   ; $23C1E6
 
-CODE_23C1E7:
-  LDA.w $055F                           ; $23C1E7
+SMB3_PlayerLevelStartSetup:
+  LDA.w $055F                           ; $23C1E7  once when $055F is set: clears flags, SMB3_SetPlayerPalette, scroll Y, $055A/$0545 entry events, SMB3_PlayerStartPipe; returns from the caller
   BEQ CODE_23C226                       ; $23C1EA
   LDA.b #$00                            ; $23C1EC
   STA.w $055F                           ; $23C1EE
@@ -8117,29 +8117,29 @@ CODE_23C1E7:
   STA.w $0569                           ; $23C1F7
   STA.w $0561                           ; $23C1FA
   JSR SMB3_SetPlayerPalette             ; $23C1FD
-  JSR CODE_23C10B                       ; $23C200
-  JSR CODE_23C1C9                       ; $23C203
+  JSR SMB3_InitPlayerScrollY            ; $23C200
+  JSR SMB3_SetFlag0563ByTileset         ; $23C203
   LDA.w $055A                           ; $23C206
   BEQ CODE_23C215                       ; $23C209
   LDA.b #$00                            ; $23C20B
   STA.b $8B                             ; $23C20D
   STA.w $0545                           ; $23C20F
-  JSR CODE_23C19F                       ; $23C212
+  JSR SMB3_PlayerEvent_ScriptedWalk4    ; $23C212
 CODE_23C215:
   LDA.w $0545                           ; $23C215
   CMP.b #$06                            ; $23C218
   BNE CODE_23C21F                       ; $23C21A
-  JSR CODE_23C190                       ; $23C21C
+  JSR SMB3_PlayerEvent_ScriptedWalk1    ; $23C21C
 CODE_23C21F:
-  JSL CODE_23C227                       ; $23C21F
+  JSL SMB3_PlayerStartPipe              ; $23C21F
   PLA                                   ; $23C223
   PLA                                   ; $23C224
   RTL                                   ; $23C225
 CODE_23C226:
   RTS                                   ; $23C226
 
-CODE_23C227:
-  LDA.w $0571                           ; $23C227
+SMB3_PlayerStartPipe:
+  LDA.w $0571                           ; $23C227  if $0571: sound $1200 = 4, $52/$53 = player X / Y row, scroll Y saved, timer $0510 = $21:EA05[$0377]
   BEQ CODE_23C260                       ; $23C22A
   LDA.b #$04                            ; $23C22C
   STA.w $1200                           ; $23C22E
@@ -8323,25 +8323,25 @@ CODE_23C37D:
   STZ.b $18                             ; $23C38E
 CODE_23C390:
   JSR SMB3_DebugFreeMove                ; $23C390
-  JSR CODE_23C3DE                       ; $23C393
-  JSL CODE_23CFCA                       ; $23C396
+  JSR SMB3_Tick056EAndSound41           ; $23C393
+  JSL SMB3_UpdateScrollFromPlayer       ; $23C396
   JSL SMB3_ApplyScrollDeltaToPlayer     ; $23C39A
   JSR CODE_23D364                       ; $23C39E
-  JSR CODE_23D810                       ; $23C3A1
-  JSR CODE_23DAF9                       ; $23C3A4
-  JSR CODE_23C3BC                       ; $23C3A7
+  JSR SMB3_PlayerSwingHitTile           ; $23C3A1
+  JSR SMB3_PlayerCheckEnterPipe         ; $23C3A4
+  JSR SMB3_UpdateScreenShake            ; $23C3A7
   LDA.b $BC                             ; $23C3AA
   CMP.b #$2E                            ; $23C3AC
   BEQ CODE_23C3B3                       ; $23C3AE
-  JSR CODE_23CD71                       ; $23C3B0
+  JSR SMB3_PlayerSetFastRunFrame        ; $23C3B0
 CODE_23C3B3:
   JSR SMB3_DrawPlayer_Near              ; $23C3B3
   LDA.b #$00                            ; $23C3B6
   STA.w $1020                           ; $23C3B8
   RTS                                   ; $23C3BB
 
-CODE_23C3BC:
-  LDA.w $1CF3                           ; $23C3BC
+SMB3_UpdateScreenShake:
+  LDA.w $1CF3                           ; $23C3BC  while $1CF3: DEC, offset $21:EA0A[$1CF3 & 3 (+4)] added to $0543 and stored in $1CF2
   BEQ CODE_23C3DA                       ; $23C3BF
   DEC.w $1CF3                           ; $23C3C1
   AND.b #$03                            ; $23C3C4
@@ -8360,11 +8360,11 @@ CODE_23C3DA:
   STA.w $1CF2                           ; $23C3DA
   RTS                                   ; $23C3DD
 
-CODE_23C3DE:
-  LDY.w $056E                           ; $23C3DE
+SMB3_Tick056EAndSound41:
+  LDY.w $056E                           ; $23C3DE  $056E counts down every other frame (at 0 clears meter $0413); then SMB3_TickSound41
   BEQ CODE_23C40C                       ; $23C3E1
   CPY.b #$FF                            ; $23C3E3
-  BEQ CODE_23C3F7                       ; $23C3E5
+  BEQ SMB3_TickSound41                  ; $23C3E5
   LDA.b $15                             ; $23C3E7
   AND.b #$01                            ; $23C3E9
   BEQ CODE_23C3F1                       ; $23C3EB
@@ -8372,11 +8372,11 @@ CODE_23C3DE:
   STY.w $056E                           ; $23C3EE
 CODE_23C3F1:
   TYA                                   ; $23C3F1
-  BNE CODE_23C3F7                       ; $23C3F2
+  BNE SMB3_TickSound41                  ; $23C3F2
   STY.w $0413                           ; $23C3F4
 
-CODE_23C3F7:
-  LDA.w $02D8                           ; $23C3F7
+SMB3_TickSound41:
+  LDA.w $02D8                           ; $23C3F7  unless $02D8: sound $1200 = $41 every 7 frames ($02E0)
   BNE CODE_23C40B                       ; $23C3FA
   DEC.w $02E0                           ; $23C3FC
   BPL CODE_23C40B                       ; $23C3FF
@@ -8390,7 +8390,7 @@ CODE_23C40C:
   LDA.w $0413                           ; $23C40C
   CMP.b #$7F                            ; $23C40F
   BNE CODE_23C420                       ; $23C411
-  JSR CODE_23C3F7                       ; $23C413
+  JSR SMB3_TickSound41                  ; $23C413
   LDA.w $057B                           ; $23C416
   BEQ CODE_23C420                       ; $23C419
   LDY.b #$10                            ; $23C41B
@@ -8872,7 +8872,7 @@ CODE_23C77E:
 CODE_23C790:
   JSL SMB3_PlayerApplyXSpeed            ; $23C790
   JSL SMB3_PlayerApplyYSpeed            ; $23C794
-  JSR CODE_23CECA                       ; $23C798
+  JSR SMB3_PlayerSetFrame056B           ; $23C798
   JSR SMB3_DrawPlayer_Near              ; $23C79B
   RTS                                   ; $23C79E
 
@@ -8942,23 +8942,23 @@ CODE_23C7FF:
   PLX                                   ; $23C812
   JMP ($0000)                           ; $23C813
 DATA_23C816:
-  dw CODE_23C834                        ; $23C816
-  dw CODE_23C85F                        ; $23C818
-  dw CODE_23C86A                        ; $23C81A
-  dw CODE_23C884                        ; $23C81C
-  dw CODE_23C892                        ; $23C81E
-  dw CODE_23C972                        ; $23C820
-  dw CODE_23C86A                        ; $23C822
-  dw CODE_23C855                        ; $23C824
-  dw CODE_23C855                        ; $23C826
-  dw CODE_23C877                        ; $23C828
-  dw CODE_23C855                        ; $23C82A
-  dw CODE_23C8D2                        ; $23C82C
-  dw CODE_23C982                        ; $23C82E
-  dw CODE_23C877                        ; $23C830
-  dw CODE_23C98F                        ; $23C832
-CODE_23C834:
-  JSR CODE_23C9D8                       ; $23C834
+  dw SMB3_PlayerMoveForm_00             ; $23C816
+  dw SMB3_PlayerMoveForm_01             ; $23C818
+  dw SMB3_PlayerMoveForm_02             ; $23C81A
+  dw SMB3_PlayerMoveForm_03             ; $23C81C
+  dw SMB3_PlayerMoveForm_04             ; $23C81E
+  dw SMB3_PlayerMoveForm_05             ; $23C820
+  dw SMB3_PlayerMoveForm_02             ; $23C822
+  dw SMB3_PlayerMoveForm_07             ; $23C824
+  dw SMB3_PlayerMoveForm_07             ; $23C826
+  dw SMB3_PlayerMoveForm_09             ; $23C828
+  dw SMB3_PlayerMoveForm_07             ; $23C82A
+  dw SMB3_PlayerMoveForm_0B             ; $23C82C
+  dw SMB3_PlayerMoveForm_0C             ; $23C82E
+  dw SMB3_PlayerMoveForm_09             ; $23C830
+  dw SMB3_PlayerMoveForm_0E             ; $23C832  indexed by power-up $BB, +7 while $0575, $0E while $0577
+SMB3_PlayerMoveForm_00:
+  JSR SMB3_PlayerUpdateXAccel           ; $23C834
   JSR SMB3_PlayerCheckJump              ; $23C837
   LDA.w $058A                           ; $23C83A
   LSR                                   ; $23C83D
@@ -8975,38 +8975,38 @@ CODE_23C852:
   STA.b $BC                             ; $23C852
 CODE_23C854:
   RTS                                   ; $23C854
-CODE_23C855:
-  JSR CODE_23CA96                       ; $23C855
-  JSR CODE_23CBBB                       ; $23C858
-  JSR CODE_23CC08                       ; $23C85B
+SMB3_PlayerMoveForm_07:
+  JSR SMB3_PlayerSwimXAccel             ; $23C855
+  JSR SMB3_PlayerSwimStroke             ; $23C858
+  JSR SMB3_PlayerSwimAnimate            ; $23C85B
   RTS                                   ; $23C85E
-CODE_23C85F:
-  JSR CODE_23C9D8                       ; $23C85F
+SMB3_PlayerMoveForm_01:
+  JSR SMB3_PlayerUpdateXAccel           ; $23C85F
   JSR SMB3_PlayerCheckJump              ; $23C862
-  JSR CODE_23CF4E                       ; $23C865
+  JSR SMB3_PlayerSetAirFrame            ; $23C865
   RTS                                   ; $23C868
   incbin "!baserom":$11C869..$11C86A    ; $23C869-$23C869 (1 bytes)
-CODE_23C86A:
-  JSR CODE_23C9D8                       ; $23C86A
+SMB3_PlayerMoveForm_02:
+  JSR SMB3_PlayerUpdateXAccel           ; $23C86A
   JSR SMB3_PlayerCheckJump              ; $23C86D
-  JSR CODE_23CF4E                       ; $23C870
-  JSR CODE_23CFB5                       ; $23C873
+  JSR SMB3_PlayerSetAirFrame            ; $23C870
+  JSR SMB3_PlayerThrowFrame0513         ; $23C873
   RTS                                   ; $23C876
-CODE_23C877:
-  JSR CODE_23CA96                       ; $23C877
-  JSR CODE_23CBBB                       ; $23C87A
-  JSR CODE_23CC08                       ; $23C87D
-  JSR CODE_23CFB5                       ; $23C880
+SMB3_PlayerMoveForm_09:
+  JSR SMB3_PlayerSwimXAccel             ; $23C877
+  JSR SMB3_PlayerSwimStroke             ; $23C87A
+  JSR SMB3_PlayerSwimAnimate            ; $23C87D
+  JSR SMB3_PlayerThrowFrame0513         ; $23C880
   RTS                                   ; $23C883
-CODE_23C884:
-  JSR CODE_23C9D8                       ; $23C884
+SMB3_PlayerMoveForm_03:
+  JSR SMB3_PlayerUpdateXAccel           ; $23C884
   JSR SMB3_PlayerCheckJump              ; $23C887
-  JSR CODE_23CEE6                       ; $23C88A
-  JSR CODE_23CF74                       ; $23C88D
+  JSR SMB3_PlayerAirBPress              ; $23C88A
+  JSR SMB3_PlayerCheckSwing0517         ; $23C88D
   RTS                                   ; $23C890
   incbin "!baserom":$11C891..$11C892    ; $23C891-$23C891 (1 bytes)
-CODE_23C892:
-  JSR CODE_23C9D8                       ; $23C892
+SMB3_PlayerMoveForm_04:
+  JSR SMB3_PlayerUpdateXAccel           ; $23C892
   JSR SMB3_PlayerCheckJump              ; $23C895
   LDA.w $06A4                           ; $23C898
   BNE CODE_23C8D1                       ; $23C89B
@@ -9041,7 +9041,7 @@ CODE_23C8CC:
   STA.b $BC                             ; $23C8CF
 CODE_23C8D1:
   RTS                                   ; $23C8D1
-CODE_23C8D2:
+SMB3_PlayerMoveForm_0B:
   LDX.b #$FF                            ; $23C8D2
   LDA.b $17                             ; $23C8D4
   AND.b #$0C                            ; $23C8D6
@@ -9148,21 +9148,21 @@ CODE_23C96E:
 CODE_23C96F:
   STA.b $BC                             ; $23C96F
   RTS                                   ; $23C971
-CODE_23C972:
-  JSR CODE_23CE61                       ; $23C972
-  JSR CODE_23C9D8                       ; $23C975
+SMB3_PlayerMoveForm_05:
+  JSR SMB3_PlayerCheckDownPlusY         ; $23C972
+  JSR SMB3_PlayerUpdateXAccel           ; $23C975
   JSR SMB3_PlayerCheckJump              ; $23C978
-  JSR CODE_23CEE6                       ; $23C97B
-  JSR CODE_23CF74                       ; $23C97E
+  JSR SMB3_PlayerAirBPress              ; $23C97B
+  JSR SMB3_PlayerCheckSwing0517         ; $23C97E
   RTS                                   ; $23C981
-CODE_23C982:
-  JSR CODE_23CE61                       ; $23C982
-  JSR CODE_23CA96                       ; $23C985
-  JSR CODE_23CBBB                       ; $23C988
-  JSR CODE_23CC08                       ; $23C98B
+SMB3_PlayerMoveForm_0C:
+  JSR SMB3_PlayerCheckDownPlusY         ; $23C982
+  JSR SMB3_PlayerSwimXAccel             ; $23C985
+  JSR SMB3_PlayerSwimStroke             ; $23C988
+  JSR SMB3_PlayerSwimAnimate            ; $23C98B
   RTS                                   ; $23C98E
-CODE_23C98F:
-  JSR CODE_23C9D8                       ; $23C98F
+SMB3_PlayerMoveForm_0E:
+  JSR SMB3_PlayerUpdateXAccel           ; $23C98F
   JSR SMB3_PlayerCheckJump              ; $23C992
   LDA.b $A6                             ; $23C995
   BNE CODE_23C99C                       ; $23C997
@@ -9201,8 +9201,8 @@ CODE_23C9C8:
 CODE_23C9D7:
   RTS                                   ; $23C9D7
 
-CODE_23C9D8:
-  LDA.w $0546                           ; $23C9D8
+SMB3_PlayerUpdateXAccel:
+  LDA.w $0546                           ; $23C9D8  walk/run speed limits ($0546, $06B6, $0589) -> SMB3_PlayerAccelFromDPad
   BEQ CODE_23C9EA                       ; $23C9DB
   INC.w $0574                           ; $23C9DD
   LDY.b #$0A                            ; $23C9E0
@@ -9257,14 +9257,14 @@ CODE_23CA2C:
   TAY                                   ; $23CA31
 CODE_23CA32:
   BIT.b $17                             ; $23CA32
-  BVC CODE_23CA3A                       ; $23CA34
+  BVC SMB3_PlayerAccelFromDPad          ; $23CA34
   INY                                   ; $23CA36
   INY                                   ; $23CA37
   INY                                   ; $23CA38
   INY                                   ; $23CA39
 
-CODE_23CA3A:
-  LDA.b $17                             ; $23CA3A
+SMB3_PlayerAccelFromDPad:
+  LDA.b $17                             ; $23CA3A  d-pad L/R ($17) accelerates $8B by $21:EAA2,y; no input decelerates on the ground
   AND.b #$03                            ; $23CA3C
   BNE CODE_23CA4C                       ; $23CA3E
   LDA.b $A6                             ; $23CA40
@@ -9318,8 +9318,8 @@ CODE_23CA89:
 CODE_23CA95:
   RTS                                   ; $23CA95
 
-CODE_23CA96:
-  LDY.b #$38                            ; $23CA96
+SMB3_PlayerSwimXAccel:
+  LDY.b #$38                            ; $23CA96  limits $08 (on the ground) / $18, SMB3_PlayerAccelFromDPad with $A6 cleared
   LDA.b #$08                            ; $23CA98
   STA.b $0D                             ; $23CA9A
   LDA.b $A6                             ; $23CA9C
@@ -9335,7 +9335,7 @@ CODE_23CAA8:
   PHA                                   ; $23CAAA
   LDA.b #$00                            ; $23CAAB
   STA.b $A6                             ; $23CAAD
-  JSR CODE_23CA3A                       ; $23CAAF
+  JSR SMB3_PlayerAccelFromDPad          ; $23CAAF
   PLA                                   ; $23CAB2
   STA.b $A6                             ; $23CAB3
   RTS                                   ; $23CAB5
@@ -9479,8 +9479,8 @@ CODE_23CBA6:
 CODE_23CBBA:
   RTS                                   ; $23CBBA
 
-CODE_23CBBB:
-  LDA.b $18                             ; $23CBBB
+SMB3_PlayerSwimStroke:
+  LDA.b $18                             ; $23CBBB  B newly pressed: sound $0E, Y speed up by $20; gravity every other frame, capped by $0544 / $82
   BPL CODE_23CBD5                       ; $23CBBD
   LDA.b #$0E                            ; $23CBBF
   STA.w $1200                           ; $23CBC1
@@ -9528,8 +9528,8 @@ CODE_23CBFE:
 CODE_23CC07:
   RTS                                   ; $23CC07
 
-CODE_23CC08:
-  LDA.b $A6                             ; $23CC08
+SMB3_PlayerSwimAnimate:
+  LDA.b $A6                             ; $23CC08  stroke counter $0576, frames from $BA/$BB
   BEQ CODE_23CC45                       ; $23CC0A
   LDA.b $18                             ; $23CC0C
   BPL CODE_23CC23                       ; $23CC0E
@@ -9726,8 +9726,8 @@ CODE_23CD6E:
 CODE_23CD70:
   RTS                                   ; $23CD70
 
-CODE_23CD71:
-  LDA.b $8B                             ; $23CD71
+SMB3_PlayerSetFastRunFrame:
+  LDA.b $8B                             ; $23CD71  |$8B| >= $37 and no special state: frame $21:E9B2; $054F effects
   BPL CODE_23CD79                       ; $23CD73
   JSL SMB3_NegateA                      ; $23CD75
 CODE_23CD79:
@@ -9864,8 +9864,8 @@ CODE_23CE54:
 CODE_23CE60:
   RTS                                   ; $23CE60
 
-CODE_23CE61:
-  LDA.b $17                             ; $23CE61
+SMB3_PlayerCheckDownPlusY:
+  LDA.b $17                             ; $23CE61  Down held and Y/X newly pressed: sound $0C, $0578 = $20, $0554 = $17 (forms 5 and 12 of SMB3_PlayerMoveForm)
   AND.b #$04                            ; $23CE63
   TAY                                   ; $23CE65
   BEQ CODE_23CE96                       ; $23CE66
@@ -9924,8 +9924,8 @@ SMB3_QueueSound1200_0C:
   STA.w $1200                           ; $23CEC6
   RTS                                   ; $23CEC9
 
-CODE_23CECA:
-  LDA.w $056B                           ; $23CECA
+SMB3_PlayerSetFrame056B:
+  LDA.w $056B                           ; $23CECA  while $056B: frame $21:E9DE[$BB]; d-pad flips $BD with the frame counter
   BEQ CODE_23CEE5                       ; $23CECD
   LDY.b $BB                             ; $23CECF
   LDA.w DATA_21E9DE,y                   ; $23CED1
@@ -9942,8 +9942,8 @@ CODE_23CECA:
 CODE_23CEE5:
   RTS                                   ; $23CEE5
 
-CODE_23CEE6:
-  LDA.w $058A                           ; $23CEE6
+SMB3_PlayerAirBPress:
+  LDA.w $058A                           ; $23CEE6  in the air: B newly pressed sets $0511 = $0A (sound 4 unless $1201 = 1); frame from $0511
   LSR                                   ; $23CEE9
   BCS CODE_23CF4D                       ; $23CEEA
   LDA.w $101F                           ; $23CEEC
@@ -10001,8 +10001,8 @@ CODE_23CF43:
 CODE_23CF4D:
   RTS                                   ; $23CF4D
 
-CODE_23CF4E:
-  LDA.w $058A                           ; $23CF4E
+SMB3_PlayerSetAirFrame:
+  LDA.w $058A                           ; $23CF4E  in the air: frame $70 ($056E set), $9E (rising) or $0C
   LSR                                   ; $23CF51
   BCS CODE_23CF73                       ; $23CF52
   LDA.w $101F                           ; $23CF54
@@ -10023,8 +10023,8 @@ CODE_23CF71:
 CODE_23CF73:
   RTS                                   ; $23CF73
 
-CODE_23CF74:
-  LDA.b $17                             ; $23CF74
+SMB3_PlayerCheckSwing0517:
+  LDA.b $17                             ; $23CF74  Y/X newly pressed (not Down): $0517 = $12, sound $1203 = 4; frames $21:E99A by $0517
   AND.b #$04                            ; $23CF76
   BNE CODE_23CFB4                       ; $23CF78
   BIT.b $18                             ; $23CF7A
@@ -10063,8 +10063,8 @@ CODE_23CFAE:
 CODE_23CFB4:
   RTS                                   ; $23CFB4
 
-CODE_23CFB5:
-  LDA.w $0513                           ; $23CFB5
+SMB3_PlayerThrowFrame0513:
+  LDA.w $0513                           ; $23CFB5  while $0513: frame $21:E9A8[$0513/4 (+3 in the air)]
   BEQ CODE_23CFC9                       ; $23CFB8
   LSR                                   ; $23CFBA
   LSR                                   ; $23CFBB
@@ -10079,10 +10079,10 @@ CODE_23CFC3:
 CODE_23CFC9:
   RTS                                   ; $23CFC9
 
-CODE_23CFCA:
-  LDA.w $0425                           ; $23CFCA
+SMB3_UpdateScrollFromPlayer:
+  LDA.w $0425                           ; $23CFCA  vertical levels: SMB3_UpdateScrollFromPlayerVert; else clamps screen X $79 at $E8 and moves $0210/$0216 with the player
   BEQ CODE_23CFD2                       ; $23CFCD
-  JMP CODE_23D1FC                       ; $23CFCF
+  JMP SMB3_UpdateScrollFromPlayerVert   ; $23CFCF
 CODE_23CFD2:
   LDA.w $1EB8                           ; $23CFD2
   BEQ CODE_23CFDA                       ; $23CFD5
@@ -10380,7 +10380,7 @@ CODE_23D1F2:
   STA.w $0542                           ; $23D1F8
   RTL                                   ; $23D1FB
 
-CODE_23D1FC:
+SMB3_UpdateScrollFromPlayerVert:
   LDA.b #$00                            ; $23D1FC
   STA.b $43                             ; $23D1FE
   LDY.b $22                             ; $23D200
@@ -10535,7 +10535,7 @@ CODE_23D310:
 CODE_23D31B:
   STY.b $09                             ; $23D31B
   STX.b $0A                             ; $23D31D
-  JSL CODE_209FA5                       ; $23D31F
+  JSL SMB3_GetLevelTileAt               ; $23D31F
   LDX.b $0A                             ; $23D323
   LDY.w $0571                           ; $23D325
   BNE CODE_23D32E                       ; $23D328
@@ -10563,7 +10563,7 @@ CODE_23D347:
   ADC.b $0A                             ; $23D34A
   STA.b $0F                             ; $23D34C
   STY.b $09                             ; $23D34E
-  JSL CODE_209F2E                       ; $23D350
+  JSL SMB3_GetLevelTileVertical         ; $23D350
   LDY.w $0571                           ; $23D354
   BNE CODE_23D35D                       ; $23D357
   JSL SMB3_ApplyPSwitchTileSwap         ; $23D359
@@ -10638,7 +10638,7 @@ CODE_23D3BB:
   ROL                                   ; $23D3D3
   STA.w $0608,x                         ; $23D3D4
   PLA                                   ; $23D3D7
-  JSR CODE_23D4C9                       ; $23D3D8
+  JSR SMB3_PlayerCheckLiftTile32        ; $23D3D8
   PLA                                   ; $23D3DB
   TAY                                   ; $23D3DC
   DEY                                   ; $23D3DD
@@ -10648,7 +10648,7 @@ CODE_23D3BB:
   JMP CODE_23D3BB                       ; $23D3E2
 CODE_23D3E5:
   LDY.b #$02                            ; $23D3E5
-  JSR CODE_23D4B4                       ; $23D3E7
+  JSR SMB3_PlayerProbesSolid            ; $23D3E7
   BCC CODE_23D42D                       ; $23D3EA
   LDA.w $0585                           ; $23D3EC
   BNE CODE_23D42D                       ; $23D3EF
@@ -10697,7 +10697,7 @@ CODE_23D42D:
   LDA.b $A6                             ; $23D431
   BEQ CODE_23D453                       ; $23D433
   LDY.b #$00                            ; $23D435
-  JSR CODE_23D4B4                       ; $23D437
+  JSR SMB3_PlayerProbesSolid            ; $23D437
   BCC CODE_23D452                       ; $23D43A
   LDA.b #$01                            ; $23D43C
   STA.w $1200                           ; $23D43E
@@ -10764,8 +10764,8 @@ CODE_23D4AA:
 CODE_23D4B3:
   RTS                                   ; $23D4B3
 
-CODE_23D4B4:
-  LDX.w $0609,y                         ; $23D4B4
+SMB3_PlayerProbesSolid:
+  LDX.w $0609,y                         ; $23D4B4  carry set if probe $0603/$0604,y is at or above the solid threshold $1E9A[class $0608/$0609,y]
   LDA.w $0604,y                         ; $23D4B7
   CMP.w $1E9A,x                         ; $23D4BA
   BCS CODE_23D4C8                       ; $23D4BD
@@ -10775,8 +10775,8 @@ CODE_23D4B4:
 CODE_23D4C8:
   RTS                                   ; $23D4C8
 
-CODE_23D4C9:
-  TYA                                   ; $23D4C9
+SMB3_PlayerCheckLiftTile32:
+  TYA                                   ; $23D4C9  tile $32 under a probe with Y/X newly pressed and a free object slot: SMB3_SetTileChangeRequest 2
   PHA                                   ; $23D4CA
   LDY.w $0577                           ; $23D4CB
   BNE CODE_23D4FC                       ; $23D4CE
@@ -10833,7 +10833,7 @@ CODE_23D519:
   STA.w $1202                           ; $23D53C
   JMP CODE_23D545                       ; $23D53F
 CODE_23D542:
-  JSR CODE_23D567                       ; $23D542
+  JSR SMB3_PlayerBumpTile               ; $23D542
 
 CODE_23D545:
   PLA                                   ; $23D545
@@ -10858,8 +10858,8 @@ CODE_23D553:
   STA.w $06A6,x                         ; $23D563
   RTS                                   ; $23D566
 
-CODE_23D567:
-  TYA                                   ; $23D567
+SMB3_PlayerBumpTile:
+  TYA                                   ; $23D567  tile $0603,x matched against ranges $21:EC13/$21:EC03 -> SMB3_RunBumpedTileHandler
   PHA                                   ; $23D568
   LDY.b #$03                            ; $23D569
   CPX.b #$04                            ; $23D56B
@@ -10895,7 +10895,7 @@ CODE_23D590:
   STA.w $1A45                           ; $23D5A0
   LDY.b $05                             ; $23D5A3
   LDA.w $EBC3,y                         ; $23D5A5
-  JSR CODE_23D61C                       ; $23D5A8
+  JSR SMB3_RunBumpedTileHandler         ; $23D5A8
   TYA                                   ; $23D5AB
   BNE CODE_23D5B1                       ; $23D5AC
   JMP CODE_23D619                       ; $23D5AE
@@ -10959,8 +10959,8 @@ CODE_23D619:
   TAY                                   ; $23D61A
   RTS                                   ; $23D61B
 
-CODE_23D61C:
-  STA.b $00                             ; $23D61C
+SMB3_RunBumpedTileHandler:
+  STA.b $00                             ; $23D61C  skipped while objects 6/7 or block slot 5 are busy; JMP ($23:D663[A])
   LDA.w $057C                           ; $23D61E
   BNE CODE_23D645                       ; $23D621
   LDY.b #$06                            ; $23D623
@@ -10998,22 +10998,22 @@ CODE_23D648:
   PLB                                   ; $23D65F
   JMP ($0000)                           ; $23D660
 DATA_23D663:
-  dw CODE_23D67B                        ; $23D663
-  dw CODE_23D67E                        ; $23D665
-  dw CODE_23D68C                        ; $23D667
-  dw CODE_23D69A                        ; $23D669
-  dw CODE_23D6A2                        ; $23D66B
-  dw CODE_23D6C2                        ; $23D66D
-  dw CODE_23D6D2                        ; $23D66F
-  dw CODE_23D74D                        ; $23D671
-  dw CODE_23D757                        ; $23D673
-  dw CODE_23D76B                        ; $23D675
-  dw CODE_23D777                        ; $23D677
-  dw CODE_23D7C8                        ; $23D679
-CODE_23D67B:
+  dw SMB3_BumpedTile_00                 ; $23D663
+  dw SMB3_BumpedTile_01                 ; $23D665
+  dw SMB3_BumpedTile_02                 ; $23D667
+  dw SMB3_BumpedTile_03                 ; $23D669
+  dw SMB3_BumpedTile_04                 ; $23D66B
+  dw SMB3_BumpedTile_05                 ; $23D66D
+  dw SMB3_BumpedTile_06                 ; $23D66F
+  dw SMB3_BumpedTile_07                 ; $23D671
+  dw SMB3_BumpedTile_08                 ; $23D673
+  dw SMB3_BumpedTile_09                 ; $23D675
+  dw SMB3_BumpedTile_0A                 ; $23D677
+  dw SMB3_BumpedTile_0B                 ; $23D679
+SMB3_BumpedTile_00:
   LDY.b #$01                            ; $23D67B
   RTS                                   ; $23D67D
-CODE_23D67E:
+SMB3_BumpedTile_01:
   LDA.b #$00                            ; $23D67E
   STA.w $0586                           ; $23D680
   LDY.b #$05                            ; $23D683
@@ -11022,7 +11022,7 @@ CODE_23D67E:
   LDY.b #$02                            ; $23D689
 CODE_23D68B:
   RTS                                   ; $23D68B
-CODE_23D68C:
+SMB3_BumpedTile_02:
   LDA.b #$00                            ; $23D68C
   STA.w $0586                           ; $23D68E
   LDY.b #$05                            ; $23D691
@@ -11031,14 +11031,14 @@ CODE_23D68C:
   LDY.b #$03                            ; $23D697
 CODE_23D699:
   RTS                                   ; $23D699
-CODE_23D69A:
+SMB3_BumpedTile_03:
   LDA.b #$80                            ; $23D69A
   STA.w $0586                           ; $23D69C
   LDY.b #$04                            ; $23D69F
   RTS                                   ; $23D6A1
 
-CODE_23D6A2:
-  JSR CODE_23D7D2                       ; $23D6A2
+SMB3_BumpedTile_04:
+  JSR SMB3_CollectBlockCoin             ; $23D6A2
   LDY.b #$01                            ; $23D6A5
   LDA.b $0F                             ; $23D6A7
   ORA.b $0E                             ; $23D6A9
@@ -11053,18 +11053,18 @@ CODE_23D6A2:
   STA.b $05                             ; $23D6BF
 CODE_23D6C1:
   RTS                                   ; $23D6C1
-CODE_23D6C2:
+SMB3_BumpedTile_05:
   LDA.b #$80                            ; $23D6C2
   STA.w $0586                           ; $23D6C4
   LDY.b #$04                            ; $23D6C7
   LDA.w $0553                           ; $23D6C9
   BNE CODE_23D6D1                       ; $23D6CC
-  JMP CODE_23D6A2                       ; $23D6CE
+  JMP SMB3_BumpedTile_04                ; $23D6CE
 CODE_23D6D1:
   RTS                                   ; $23D6D1
 
-CODE_23D6D2:
-  JSR CODE_23D7ED                       ; $23D6D2
+SMB3_BumpedTile_06:
+  JSR SMB3_CollectCoinAboveBlock        ; $23D6D2
   CPX.b #$04                            ; $23D6D5
   BEQ CODE_23D6E0                       ; $23D6D7
   LDA.b $BB                             ; $23D6D9
@@ -11121,13 +11121,13 @@ CODE_23D6E0:
   STY.b $0B                             ; $23D748
   LDY.b #$80                            ; $23D74A
   RTS                                   ; $23D74C
-CODE_23D74D:
+SMB3_BumpedTile_07:
   LDY.b #$00                            ; $23D74D
   LDA.b #$03                            ; $23D74F
   STA.w $1203                           ; $23D751
   LDY.b #$06                            ; $23D754
   RTS                                   ; $23D756
-CODE_23D757:
+SMB3_BumpedTile_08:
   LDA.b $0F                             ; $23D757
   ORA.b $0E                             ; $23D759
   STA.w $0582                           ; $23D75B
@@ -11135,14 +11135,14 @@ CODE_23D757:
   STA.w $0581                           ; $23D760
   LDA.b #$C8                            ; $23D763
   STA.w $0516                           ; $23D765
-  JMP CODE_23D6A2                       ; $23D768
-CODE_23D76B:
+  JMP SMB3_BumpedTile_04                ; $23D768
+SMB3_BumpedTile_09:
   JSL SMB3_SetBitInTable1E04            ; $23D76B
   LDA.b #$00                            ; $23D76F
   STA.w $0586                           ; $23D771
   LDY.b #$07                            ; $23D774
   RTS                                   ; $23D776
-CODE_23D777:
+SMB3_BumpedTile_0A:
   LDY.b #$05                            ; $23D777
 CODE_23D779:
   LDA.w $1FC8,y                         ; $23D779
@@ -11187,16 +11187,16 @@ CODE_23D7B8:
   STA.w $0564                           ; $23D7C2
   LDY.b #$01                            ; $23D7C5
   RTS                                   ; $23D7C7
-CODE_23D7C8:
-  JSR CODE_23D6D2                       ; $23D7C8
+SMB3_BumpedTile_0B:
+  JSR SMB3_BumpedTile_06                ; $23D7C8
   BEQ CODE_23D7D1                       ; $23D7CB
   LDA.b #$0C                            ; $23D7CD
   STA.b $0B                             ; $23D7CF
 CODE_23D7D1:
   RTS                                   ; $23D7D1
 
-CODE_23D7D2:
-  INC.w $0422                           ; $23D7D2
+SMB3_CollectBlockCoin:
+  INC.w $0422                           ; $23D7D2  INC $0422 and $7E3966, SMB3_SpawnBlockCoin at $0D / $0F
   LDA.l $7E3966                         ; $23D7D5
   INC                                   ; $23D7D9
   STA.l $7E3966                         ; $23D7DA
@@ -11208,14 +11208,14 @@ CODE_23D7D2:
   JSL SMB3_SpawnBlockCoin               ; $23D7E8
   RTS                                   ; $23D7EC
 
-CODE_23D7ED:
-  LDA.b $0D                             ; $23D7ED
+SMB3_CollectCoinAboveBlock:
+  LDA.b $0D                             ; $23D7ED  tile above is $40: SMB3_SetTileChangeRequest 2 and SMB3_CollectBlockCoin
   PHA                                   ; $23D7EF
   SEC                                   ; $23D7F0
   SBC.b #$10                            ; $23D7F1
   STA.b $0D                             ; $23D7F3
   STX.b $04                             ; $23D7F5
-  JSL CODE_209FA5                       ; $23D7F7
+  JSL SMB3_GetLevelTileAt               ; $23D7F7
   LDX.b $04                             ; $23D7FB
   CMP.b #$40                            ; $23D7FD
   BNE CODE_23D80C                       ; $23D7FF
@@ -11223,14 +11223,14 @@ CODE_23D7ED:
   JSR SMB3_SetTileChangeRequest         ; $23D803
   PLA                                   ; $23D806
   STA.b $0D                             ; $23D807
-  JMP CODE_23D7D2                       ; $23D809
+  JMP SMB3_CollectBlockCoin             ; $23D809
 CODE_23D80C:
   PLA                                   ; $23D80C
   STA.b $0D                             ; $23D80D
   RTS                                   ; $23D80F
 
-CODE_23D810:
-  LDA.w $0517                           ; $23D810
+SMB3_PlayerSwingHitTile:
+  LDA.w $0517                           ; $23D810  at $0517 = 9: probe $21:EC28 by facing, SMB3_PlayerBumpTile, $057D = 1
   CMP.b #$09                            ; $23D813
   BNE CODE_23D83A                       ; $23D815
   LDY.b #$00                            ; $23D817
@@ -11245,18 +11245,18 @@ CODE_23D81F:
   JSL SMB3_GetTileAtPlayerOffset        ; $23D829
   LDX.b #$04                            ; $23D82D
   STA.w $0603,x                         ; $23D82F
-  JSR CODE_23D567                       ; $23D832
+  JSR SMB3_PlayerBumpTile               ; $23D832
   LDA.b #$01                            ; $23D835
   STA.w $057D                           ; $23D837
 CODE_23D83A:
   RTS                                   ; $23D83A
 
-CODE_23D83B:
-  LDX.b #$04                            ; $23D83B
+SMB3_ObjBumpTile:
+  LDX.b #$04                            ; $23D83B  JSL from the kicked/held object states in bank $27: probe slot 4, SMB3_PlayerBumpTile
   STA.w $0603,x                         ; $23D83D
   LDA.w $057C                           ; $23D840
   BNE CODE_23D895                       ; $23D843
-  JSR CODE_23D567                       ; $23D845
+  JSR SMB3_PlayerBumpTile               ; $23D845
   LDA.w $057C                           ; $23D848
   BEQ CODE_23D855                       ; $23D84B
   LDA.b #$01                            ; $23D84D
@@ -11318,7 +11318,7 @@ CODE_23D8B0:
   LDX.b #$03                            ; $23D8B0
 CODE_23D8B2:
   JSR SMB3_PlayerProbeTile              ; $23D8B2
-  JSR CODE_23D4C9                       ; $23D8B5
+  JSR SMB3_PlayerCheckLiftTile32        ; $23D8B5
   DEY                                   ; $23D8B8
   DEY                                   ; $23D8B9
   DEX                                   ; $23D8BA
@@ -11391,7 +11391,7 @@ CODE_23D930:
   JSR SMB3_PlayerProbeTile              ; $23D931
 CODE_23D934:
   LDY.b #$02                            ; $23D934
-  JSR CODE_23D4B4                       ; $23D936
+  JSR SMB3_PlayerProbesSolid            ; $23D936
   BCC CODE_23D979                       ; $23D939
   LDA.w $0585                           ; $23D93B
   BNE CODE_23D979                       ; $23D93E
@@ -11648,8 +11648,8 @@ SMB3_PlayerProbeTile:
   STA.w $060D,x                         ; $23DAF5
   RTS                                   ; $23DAF8
 
-CODE_23DAF9:
-  LDA.w $057A                           ; $23DAF9
+SMB3_PlayerCheckEnterPipe:
+  LDA.w $057A                           ; $23DAF9  on tiles $B5 / $9E (vertical) / $BF with the right input and alignment: SMB3_PlayerStartPipeEntry
   ORA.w $0517                           ; $23DAFC
   ORA.w $054F                           ; $23DAFF
   BNE CODE_23DB4E                       ; $23DB02
@@ -11691,9 +11691,9 @@ CODE_23DB39:
   BEQ CODE_23DB4B                       ; $23DB48
   DEY                                   ; $23DB4A
 CODE_23DB4B:
-  JSR CODE_23DDCD                       ; $23DB4B
+  JSR SMB3_PlayerStartPipeEntry         ; $23DB4B
 CODE_23DB4E:
-  JMP CODE_23DBF3                       ; $23DB4E
+  JMP SMB3_PlayerCheckFloorEffects      ; $23DB4E
 CODE_23DB51:
   LDX.b #$02                            ; $23DB51
   LDA.w $0603                           ; $23DB53
@@ -11703,7 +11703,7 @@ CODE_23DB51:
   BEQ CODE_23DB4E                       ; $23DB5D
   LDY.w $056F                           ; $23DB5F
   BEQ CODE_23DB67                       ; $23DB62
-  JMP CODE_23DBF3                       ; $23DB64
+  JMP SMB3_PlayerCheckFloorEffects      ; $23DB64
 CODE_23DB67:
   INX                                   ; $23DB67
   LDA.w $0604                           ; $23DB68
@@ -11737,7 +11737,7 @@ CODE_23DB98:
   SEC                                   ; $23DB98
   SBC.b $00                             ; $23DB99
   CMP.b #$02                            ; $23DB9B
-  BCS CODE_23DBF3                       ; $23DB9D
+  BCS SMB3_PlayerCheckFloorEffects      ; $23DB9D
   LDY.b #$04                            ; $23DB9F
 CODE_23DBA1:
   STY.b $00                             ; $23DBA1
@@ -11749,9 +11749,9 @@ CODE_23DBA1:
   STA.b $01                             ; $23DBA9
   LDA.b $17                             ; $23DBAB
   AND.w DATA_21EC43,x                   ; $23DBAD
-  BEQ CODE_23DBF3                       ; $23DBB0
+  BEQ SMB3_PlayerCheckFloorEffects      ; $23DBB0
   LDA.w $0571                           ; $23DBB2
-  BNE CODE_23DBF3                       ; $23DBB5
+  BNE SMB3_PlayerCheckFloorEffects      ; $23DBB5
   LDY.b #$00                            ; $23DBB7
   LDA.b $A6                             ; $23DBB9
   ORA.w $0563                           ; $23DBBB
@@ -11778,19 +11778,19 @@ CODE_23DBD7:
   SEC                                   ; $23DBDB
   SBC.b #$03                            ; $23DBDC
   CMP.b #$0A                            ; $23DBDE
-  BCS CODE_23DBF3                       ; $23DBE0
+  BCS SMB3_PlayerCheckFloorEffects      ; $23DBE0
   LDA.b $00                             ; $23DBE2
   LSR                                   ; $23DBE4
   TAY                                   ; $23DBE5
-  JSR CODE_23DDCD                       ; $23DBE6
-  JSL CODE_23DDBB                       ; $23DBE9
+  JSR SMB3_PlayerStartPipeEntry         ; $23DBE6
+  JSL SMB3_SetPlayerFrontFrame          ; $23DBE9
   JSR SMB3_DrawPlayer_Near              ; $23DBED
   PLA                                   ; $23DBF0
   PLA                                   ; $23DBF1
   RTS                                   ; $23DBF2
 
-CODE_23DBF3:
-  LDY.w $0560                           ; $23DBF3
+SMB3_PlayerCheckFloorEffects:
+  LDY.w $0560                           ; $23DBF3  $0569 push from $21:AF48 tiles; hurt tiles $21:AF3A -> SMB3_HurtPlayer
   LDA.b $A6                             ; $23DBF6
   BNE CODE_23DC1B                       ; $23DBF8
   LDA.w $0567                           ; $23DBFA
@@ -12045,8 +12045,8 @@ CODE_23DDAB:
 CODE_23DDBA:
   RTS                                   ; $23DDBA
 
-CODE_23DDBB:
-  LDY.b $BB                             ; $23DDBB
+SMB3_SetPlayerFrontFrame:
+  LDY.b $BB                             ; $23DDBB  $BC = $21:E980[0 small / 2 big (+1 with $0577)]
   BEQ CODE_23DDC1                       ; $23DDBD
   LDY.b #$02                            ; $23DDBF
 CODE_23DDC1:
@@ -12058,8 +12058,8 @@ CODE_23DDC7:
   STA.b $BC                             ; $23DDCA
   RTL                                   ; $23DDCC
 
-CODE_23DDCD:
-  STX.w $0571                           ; $23DDCD
+SMB3_PlayerStartPipeEntry:
+  STX.w $0571                           ; $23DDCD  $0571 = X | (exit type << 2), sound 4, music $1202 = $80 (unless $1503), timer $3C
   LDA.b #$04                            ; $23DDD0
   STA.w $1200                           ; $23DDD2
   LDA.w $1503                           ; $23DDD5
@@ -12361,16 +12361,16 @@ CODE_23DFDE:
   RTL                                   ; $23DFEC
   incbin "!baserom":$11DFED..$11E000    ; $23DFED-$23DFFF (19 bytes)
 
-CODE_23E000:
-  JSR CODE_23E071                       ; $23E000
+SMB3_2P_CheckCardSets:
+  JSR SMB3_2P_TickCardBonusTimers       ; $23E000  per player: SMB3_2P_TickCardBonusTimers, then SMB3_2P_CheckCardTriple
   LDX.b #$00                            ; $23E003
   LDY.b #$00                            ; $23E005
-  JSR CODE_23E00E                       ; $23E007
+  JSR SMB3_2P_CheckCardTriple           ; $23E007
   LDX.b #$23                            ; $23E00A
   LDY.b #$01                            ; $23E00C
 
-CODE_23E00E:
-  STY.b $00                             ; $23E00E
+SMB3_2P_CheckCardTriple:
+  STY.b $00                             ; $23E00E  three cards $1D9C-$1D9E,x: sound/bonus display $19A1, adds $23:EC59[set] to $0736,x, clears the cards
   STX.b $01                             ; $23E010
   LDA.w $1D9C,x                         ; $23E012
   BEQ CODE_23E021                       ; $23E015
@@ -12415,17 +12415,17 @@ CODE_23E022:
 CODE_23E070:
   RTS                                   ; $23E070
 
-CODE_23E071:
+SMB3_2P_TickCardBonusTimers:
   LDX.b #$01                            ; $23E071
 CODE_23E073:
   STX.b $00                             ; $23E073
-  JSR CODE_23E07C                       ; $23E075
+  JSR SMB3_2P_TickCardBonusTimer        ; $23E075
   DEX                                   ; $23E078
   BPL CODE_23E073                       ; $23E079
   RTS                                   ; $23E07B
 
-CODE_23E07C:
-  LDA.w $19A1,x                         ; $23E07C
+SMB3_2P_TickCardBonusTimer:
+  LDA.w $19A1,x                         ; $23E07C  $19A1,x counts; cleared at $20
   BEQ CODE_23E08A                       ; $23E07F
   CMP.b #$20                            ; $23E081
   BCC CODE_23E08B                       ; $23E083
@@ -12485,8 +12485,8 @@ CODE_23E0EB:
   LDX.b $00                             ; $23E0F0
   RTS                                   ; $23E0F2
 
-CODE_23E0F3:
-  STZ.b $00                             ; $23E0F3
+SMB3_2P_DrawCardIcons:
+  STZ.b $00                             ; $23E0F3  OAM $09E1+ from cards $1D9C (player 0) / $1DBF (player 1)
   LDA.b #$02                            ; $23E0F5
 CODE_23E0F7:
   STA.b $01                             ; $23E0F7
@@ -12552,8 +12552,8 @@ CODE_23E156:
   BMI CODE_23E0F7                       ; $23E15E
   RTS                                   ; $23E160
 
-CODE_23E161:
-  TXA                                   ; $23E161
+SMB3_2P_QueueScoreStripe:
+  TXA                                   ; $23E161  copies 8 bytes $23:EC7C to the $1600 stripe buffer with digit $23:EC8C[$0F] + $192E,y
   PHA                                   ; $23E162
   REP.b #$30                            ; $23E163
   LDY.w #$0000                          ; $23E165
@@ -12658,25 +12658,25 @@ CODE_23E20C:
   TXA                                   ; $23E229
   JSL SMB3_JumpEngine                   ; $23E22A
 DATA_23E22E:
-  dw CODE_23E24B                        ; $23E22E
-  dw CODE_23E24B                        ; $23E230
-  dw CODE_23E24B                        ; $23E232
-  dw CODE_23E28E                        ; $23E234
-  dw CODE_23E24B                        ; $23E236
-  dw CODE_23E24B                        ; $23E238
-  dw CODE_23E24B                        ; $23E23A
-  dw CODE_23E246                        ; $23E23C
-  dw CODE_23E24B                        ; $23E23E
-  dw CODE_23E24B                        ; $23E240
-  dw CODE_23E24B                        ; $23E242
-  dw CODE_23E24C                        ; $23E244
-CODE_23E246:
+  dw SMB3_2P_SetupMode_00               ; $23E22E
+  dw SMB3_2P_SetupMode_00               ; $23E230
+  dw SMB3_2P_SetupMode_00               ; $23E232
+  dw SMB3_2P_Setup_PlaceFixedObjects    ; $23E234
+  dw SMB3_2P_SetupMode_00               ; $23E236
+  dw SMB3_2P_SetupMode_00               ; $23E238
+  dw SMB3_2P_SetupMode_00               ; $23E23A
+  dw SMB3_2P_Setup_Set1A6D              ; $23E23C
+  dw SMB3_2P_SetupMode_00               ; $23E23E
+  dw SMB3_2P_SetupMode_00               ; $23E240
+  dw SMB3_2P_SetupMode_00               ; $23E242
+  dw SMB3_2P_Setup_PlaceRandomObjects   ; $23E244  by $1F26 (battle stage)
+SMB3_2P_Setup_Set1A6D:
   LDA.b #$01                            ; $23E246
   STA.w $1A6D                           ; $23E248
-CODE_23E24B:
+SMB3_2P_SetupMode_00:
   RTS                                   ; $23E24B
-CODE_23E24C:
-  LDX.b #$0D                            ; $23E24C
+SMB3_2P_Setup_PlaceRandomObjects:
+  LDX.b #$0D                            ; $23E24C  5 objects at random distinct positions ($23:EC94/$23:ECA2), type $0B
 CODE_23E24E:
   TXA                                   ; $23E24E
   STA.b $00,x                           ; $23E24F
@@ -12687,7 +12687,7 @@ CODE_23E24E:
   STA.b $0F                             ; $23E258
   LDX.b #$04                            ; $23E25A
 CODE_23E25C:
-  JSR CODE_23E27A                       ; $23E25C
+  JSR SMB3_2P_PickUnusedRandom          ; $23E25C
   TAY                                   ; $23E25F
   LDA.w $EC94,y                         ; $23E260
   STA.w $1824,x                         ; $23E263
@@ -12701,19 +12701,19 @@ CODE_23E25C:
   BPL CODE_23E25C                       ; $23E277
   RTS                                   ; $23E279
 
-CODE_23E27A:
-  JSL CODE_25F805                       ; $23E27A
+SMB3_2P_PickUnusedRandom:
+  JSL SMB3_2P_Random                    ; $23E27A  random 0-15 not yet taken in $00-$0F (taken entries set to $FF)
   AND.b #$0F                            ; $23E27E
   TAY                                   ; $23E280
   LDA.w $0000,y                         ; $23E281
-  BMI CODE_23E27A                       ; $23E284
+  BMI SMB3_2P_PickUnusedRandom          ; $23E284
   PHA                                   ; $23E286
   LDA.b #$FF                            ; $23E287
   STA.w $0000,y                         ; $23E289
   PLA                                   ; $23E28C
   RTS                                   ; $23E28D
-CODE_23E28E:
-  LDX.b #$04                            ; $23E28E
+SMB3_2P_Setup_PlaceFixedObjects:
+  LDX.b #$04                            ; $23E28E  5 objects at $23:ECB5/$23:ECB0, type $0B
 CODE_23E290:
   INC.w $1802,x                         ; $23E290
   LDA.b #$0B                            ; $23E293
@@ -12727,52 +12727,52 @@ CODE_23E290:
   BPL CODE_23E290                       ; $23E2A8
   RTS                                   ; $23E2AA
 SMB3_2P_Play:
-  JSR CODE_23E0F3                       ; $23E2AB  per-frame updates, set chosen by $1F26 via $23:E2B8
-  JSR CODE_23E000                       ; $23E2AE
+  JSR SMB3_2P_DrawCardIcons             ; $23E2AB  per-frame updates, set chosen by $1F26 via $23:E2B8
+  JSR SMB3_2P_CheckCardSets             ; $23E2AE
   LDA.w $1F26                           ; $23E2B1
   JSL SMB3_JumpEngine                   ; $23E2B4
 DATA_23E2B8:
-  dw CODE_23E2D0                        ; $23E2B8
-  dw CODE_23E2D0                        ; $23E2BA
-  dw CODE_23E2D0                        ; $23E2BC
-  dw CODE_23E2FA                        ; $23E2BE
-  dw CODE_23E2D0                        ; $23E2C0
-  dw CODE_23E2D0                        ; $23E2C2
-  dw CODE_23E2D0                        ; $23E2C4
-  dw CODE_23E2ED                        ; $23E2C6
-  dw CODE_23E2D0                        ; $23E2C8
-  dw CODE_23E2D0                        ; $23E2CA
-  dw CODE_23E2D0                        ; $23E2CC
-  dw CODE_23E2E3                        ; $23E2CE
-CODE_23E2D0:
-  JSR SMB3_2P_ProcessInput              ; $23E2D0
-  JSR CODE_23ED04                       ; $23E2D3
+  dw SMB3_2P_Play_Standard              ; $23E2B8
+  dw SMB3_2P_Play_Standard              ; $23E2BA
+  dw SMB3_2P_Play_Standard              ; $23E2BC
+  dw SMB3_2P_Play_NoCenterBlock         ; $23E2BE
+  dw SMB3_2P_Play_Standard              ; $23E2C0
+  dw SMB3_2P_Play_Standard              ; $23E2C2
+  dw SMB3_2P_Play_Standard              ; $23E2C4
+  dw SMB3_2P_Play_Launcher              ; $23E2C6
+  dw SMB3_2P_Play_Standard              ; $23E2C8
+  dw SMB3_2P_Play_Standard              ; $23E2CA
+  dw SMB3_2P_Play_Standard              ; $23E2CC
+  dw SMB3_2P_Play_NoSpawns              ; $23E2CE  by $1F26 (battle stage)
+SMB3_2P_Play_Standard:
+  JSR SMB3_2P_ProcessInput              ; $23E2D0  input, spawn timer, objects, bumped blocks, center block, pause sprites
+  JSR SMB3_2P_TickSpawnTimer            ; $23E2D3
   JSR SMB3_2P_UpdateObjects             ; $23E2D6
-  JSR CODE_23F85D                       ; $23E2D9
-  JSR CODE_23F6D9                       ; $23E2DC
-  JSR CODE_23F9C3                       ; $23E2DF
+  JSR SMB3_2P_UpdateBumpedBlocks        ; $23E2D9
+  JSR SMB3_2P_UpdateCenterBlock         ; $23E2DC
+  JSR SMB3_2P_DrawPauseSprites          ; $23E2DF
   RTS                                   ; $23E2E2
-CODE_23E2E3:
-  JSR SMB3_2P_ProcessInput              ; $23E2E3
+SMB3_2P_Play_NoSpawns:
+  JSR SMB3_2P_ProcessInput              ; $23E2E3  input, objects, pause sprites
   JSR SMB3_2P_UpdateObjects             ; $23E2E6
-  JSR CODE_23F9C3                       ; $23E2E9
+  JSR SMB3_2P_DrawPauseSprites          ; $23E2E9
   RTS                                   ; $23E2EC
-CODE_23E2ED:
-  JSR SMB3_2P_ProcessInput              ; $23E2ED
-  JSR CODE_23E31B                       ; $23E2F0
+SMB3_2P_Play_Launcher:
+  JSR SMB3_2P_ProcessInput              ; $23E2ED  input, SMB3_2P_LaunchObjects, objects, pause sprites
+  JSR SMB3_2P_LaunchObjects             ; $23E2F0
   JSR SMB3_2P_UpdateObjects             ; $23E2F3
-  JSR CODE_23F9C3                       ; $23E2F6
+  JSR SMB3_2P_DrawPauseSprites          ; $23E2F6
   RTS                                   ; $23E2F9
-CODE_23E2FA:
-  JSR SMB3_2P_ProcessInput              ; $23E2FA
+SMB3_2P_Play_NoCenterBlock:
+  JSR SMB3_2P_ProcessInput              ; $23E2FA  input, objects, bumped blocks, pause sprites
   JSR SMB3_2P_UpdateObjects             ; $23E2FD
-  JSR CODE_23F85D                       ; $23E300
-  JSR CODE_23F9C3                       ; $23E303
+  JSR SMB3_2P_UpdateBumpedBlocks        ; $23E300
+  JSR SMB3_2P_DrawPauseSprites          ; $23E303
   RTS                                   ; $23E306
   incbin "!baserom":$11E307..$11E31B    ; $23E307-$23E31A (20 bytes)
 
-CODE_23E31B:
-  LDA.w $18CB                           ; $23E31B
+SMB3_2P_LaunchObjects:
+  LDA.w $18CB                           ; $23E31B  sound $1C every $20 frames; every 8 frames launches an object from a free slot
   ORA.w $18CC                           ; $23E31E
   ORA.w $1930                           ; $23E321
   ORA.w $0076                           ; $23E324
@@ -12790,13 +12790,13 @@ CODE_23E338:
   LDX.b #$09                            ; $23E33E
 CODE_23E340:
   LDA.w $1802,x                         ; $23E340
-  BEQ CODE_23E349                       ; $23E343
+  BEQ SMB3_2P_LaunchObjectFromCenter    ; $23E343
   DEX                                   ; $23E345
   BPL CODE_23E340                       ; $23E346
 CODE_23E348:
   RTS                                   ; $23E348
-CODE_23E349:
-  INC.w $1802,x                         ; $23E349
+SMB3_2P_LaunchObjectFromCenter:
+  INC.w $1802,x                         ; $23E349  type $0B or 6 (by $192D), at ($7C,$B0) with random upward / sideways speed
   LDY.b #$0B                            ; $23E34C
   LDA.w $192D                           ; $23E34E
   AND.b #$1C                            ; $23E351
@@ -12809,11 +12809,11 @@ CODE_23E357:
   STA.w $1813,x                         ; $23E35D
   LDA.b #$7C                            ; $23E360
   STA.w $1824,x                         ; $23E362
-  JSL CODE_25F805                       ; $23E365
+  JSL SMB3_2P_Random                    ; $23E365
   AND.b #$0F                            ; $23E369
   ADC.b #$A8                            ; $23E36B
   STA.w $1835,x                         ; $23E36D
-  JSL CODE_25F805                       ; $23E370
+  JSL SMB3_2P_Random                    ; $23E370
   AND.b #$1F                            ; $23E374
   SBC.b #$10                            ; $23E376
   STA.w $1846,x                         ; $23E378
@@ -12823,8 +12823,8 @@ CODE_23E357:
   STA.w $191E,x                         ; $23E383
   RTS                                   ; $23E386
 
-CODE_23E387:
-  LDX.b #$02                            ; $23E387
+SMB3_2P_PlayerUseCard:
+  LDX.b #$02                            ; $23E387  top card $1D9C,y spawns an object of type card + $0B beside the player (sound $0F), card removed
   LDY.b #$02                            ; $23E389
   LDA.w $190E                           ; $23E38B
   BEQ CODE_23E392                       ; $23E38E
@@ -12921,10 +12921,10 @@ CODE_23E43C:
   DEX                                   ; $23E442
   BPL CODE_23E40C                       ; $23E443
   LDA.w $0076                           ; $23E445
-  BNE CODE_23E44D                       ; $23E448
-  JSR CODE_23EBDD                       ; $23E44A
-CODE_23E44D:
-  JSL CODE_25F8CE                       ; $23E44D
+  BNE SMB3_2P_SetupPlayerTileDMA_Near   ; $23E448
+  JSR SMB3_2P_CheckPlayersCollide       ; $23E44A
+SMB3_2P_SetupPlayerTileDMA_Near:
+  JSL SMB3_2P_SetupPlayerTileDMA        ; $23E44D
   RTS                                   ; $23E451
 
 CODE_23E452:
@@ -12959,7 +12959,7 @@ CODE_23E480:
   LDA.w $1930                           ; $23E487
   BNE CODE_23E49B                       ; $23E48A
   INC.w $1930                           ; $23E48C
-  JSR CODE_23E6CC                       ; $23E48F
+  JSR SMB3_2P_PlayerUpdateRoundEnd      ; $23E48F
 
 CODE_23E492:
   LDA.b #$01                            ; $23E492
@@ -12994,18 +12994,18 @@ CODE_23E4B9:
 CODE_23E4CF:
   JMP CODE_23E816                       ; $23E4CF
 CODE_23E4D2:
-  JSR CODE_23E6CC                       ; $23E4D2
+  JSR SMB3_2P_PlayerUpdateRoundEnd      ; $23E4D2
   RTS                                   ; $23E4D5
 CODE_23E4D6:
   LDA.w $1800,x                         ; $23E4D6
   JSL SMB3_JumpEngine                   ; $23E4D9
 DATA_23E4DD:
-  dw CODE_23E4E5                        ; $23E4DD
-  dw CODE_23E51E                        ; $23E4DF
-  dw CODE_23E82C                        ; $23E4E1
-  dw CODE_23E78E                        ; $23E4E3
-CODE_23E4E5:
-  LDY.w $18E7,x                         ; $23E4E5
+  dw SMB3_2P_PlayerState_Respawn        ; $23E4DD
+  dw SMB3_2P_PlayerState_Normal         ; $23E4DF
+  dw SMB3_2P_PlayerState_Dying          ; $23E4E1
+  dw SMB3_2P_PlayerState_03             ; $23E4E3  by $1800,x
+SMB3_2P_PlayerState_Respawn:
+  LDY.w $18E7,x                         ; $23E4E5  waits $18E7,x; then $1800,x = 1 at the start position
   BEQ CODE_23E4F4                       ; $23E4E8
   DEY                                   ; $23E4EA
   BNE CODE_23E51D                       ; $23E4EB
@@ -13034,13 +13034,13 @@ CODE_23E517:
   STA.w $1822,x                         ; $23E51A
 CODE_23E51D:
   RTS                                   ; $23E51D
-CODE_23E51E:
-  JSR CODE_23E525                       ; $23E51E
-  JSR CODE_23E6CC                       ; $23E521
+SMB3_2P_PlayerState_Normal:
+  JSR SMB3_2P_PlayerMove                ; $23E51E
+  JSR SMB3_2P_PlayerUpdateRoundEnd      ; $23E521
   RTS                                   ; $23E524
 
-CODE_23E525:
-  LDA.w $18B9                           ; $23E525
+SMB3_2P_PlayerMove:
+  LDA.w $18B9                           ; $23E525  d-pad, jump, speed, tile checks, draw
   BNE CODE_23E54C                       ; $23E528
   LDA.b $F2,x                           ; $23E52A
   AND.b #$0C                            ; $23E52C
@@ -13055,7 +13055,7 @@ CODE_23E525:
   STA.w $1833,x                         ; $23E541
   LDA.b #$03                            ; $23E544
   STA.w $1800,x                         ; $23E546
-  JMP CODE_23EAA1                       ; $23E549
+  JMP SMB3_2P_DrawPlayer                ; $23E549
 CODE_23E54C:
   LDA.b $F2,x                           ; $23E54C
   BEQ CODE_23E555                       ; $23E54E
@@ -13066,7 +13066,7 @@ CODE_23E555:
   BEQ CODE_23E567                       ; $23E558
   CMP.b #$08                            ; $23E55A
   BNE CODE_23E561                       ; $23E55C
-  JSR CODE_23E387                       ; $23E55E
+  JSR SMB3_2P_PlayerUseCard             ; $23E55E
 CODE_23E561:
   LDA.b #$00                            ; $23E561
   STA.b $F2,x                           ; $23E563
@@ -13273,8 +13273,8 @@ CODE_23E6C5:
 CODE_23E6CB:
   RTS                                   ; $23E6CB
 
-CODE_23E6CC:
-  LDA.w $1930                           ; $23E6CC
+SMB3_2P_PlayerUpdateRoundEnd:
+  LDA.w $1930                           ; $23E6CC  while $1930: winner $078C faces / poses
   BEQ CODE_23E6F5                       ; $23E6CF
   TXA                                   ; $23E6D1
   EOR.w $078C                           ; $23E6D2
@@ -13291,10 +13291,10 @@ CODE_23E6CC:
 CODE_23E6EA:
   LDA.b #$98                            ; $23E6EA
   STA.b $8D,x                           ; $23E6EC
-  JSR CODE_23EAA1                       ; $23E6EE
+  JSR SMB3_2P_DrawPlayer                ; $23E6EE
   RTS                                   ; $23E6F1
 CODE_23E6F2:
-  JSR CODE_23E525                       ; $23E6F2
+  JSR SMB3_2P_PlayerMove                ; $23E6F2
 CODE_23E6F5:
   LDY.b #$58                            ; $23E6F5
   LDA.w $1844,x                         ; $23E6F7
@@ -13376,11 +13376,11 @@ CODE_23E776:
   LDA.b #$04                            ; $23E782
   STA.w $1201                           ; $23E784
 CODE_23E787:
-  JSR CODE_23EAA1                       ; $23E787
+  JSR SMB3_2P_DrawPlayer                ; $23E787
   JSR SMB3_2P_CheckTiles                ; $23E78A
   RTS                                   ; $23E78D
-CODE_23E78E:
-  LDA.b $F2,x                           ; $23E78E
+SMB3_2P_PlayerState_03:
+  LDA.b $F2,x                           ; $23E78E  entered on Up/Down over tile $C0; d-pad steps $1822,x to the tile grid
   AND.b #$0C                            ; $23E790
   BEQ CODE_23E7B0                       ; $23E792
   AND.w $1895,x                         ; $23E794
@@ -13457,11 +13457,11 @@ CODE_23E816:
   LSR                                   ; $23E823
   ADC.b #$01                            ; $23E824
   STA.w $1864,x                         ; $23E826
-  JMP CODE_23EAA1                       ; $23E829
-CODE_23E82C:
-  LDA.b #$90                            ; $23E82C
+  JMP SMB3_2P_DrawPlayer                ; $23E829
+SMB3_2P_PlayerState_Dying:
+  LDA.b #$90                            ; $23E82C  frame $90, falls; off screen: $18E7 = $40, $1800,x = 0
   STA.b $8D,x                           ; $23E82E
-  JSR CODE_23EAA1                       ; $23E830
+  JSR SMB3_2P_DrawPlayer                ; $23E830
   LDA.w $18E7,x                         ; $23E833
   BNE CODE_23E863                       ; $23E836
   JSR SMB3_2P_ApplyVelocity             ; $23E838
@@ -13514,7 +13514,7 @@ CODE_23E88E:
   CLC                                   ; $23E891
   ADC.w $ECE7,y                         ; $23E892
   STA.b $01                             ; $23E895
-  JSR CODE_23EA61                       ; $23E897
+  JSR SMB3_2P_GetTileAtProbe            ; $23E897
   LDY.b $0F                             ; $23E89A
   BCS CODE_23E8A1                       ; $23E89C
   JMP CODE_23E9E8                       ; $23E89E
@@ -13589,7 +13589,7 @@ CODE_23E900:
   LDY.b $02                             ; $23E92F
   LDA.b #$00                            ; $23E931
   STA.b [$2E],y                         ; $23E933
-  JSR CODE_23EA0F                       ; $23E935
+  JSR SMB3_2P_QueueTileStripe           ; $23E935
   LDX.b #$06                            ; $23E938
 CODE_23E93A:
   LDA.w $1802,x                         ; $23E93A
@@ -13703,8 +13703,8 @@ CODE_23EA06:
 CODE_23EA0E:
   RTS                                   ; $23EA0E
 
-CODE_23EA0F:
-  LDY.w $1600                           ; $23EA0F
+SMB3_2P_QueueTileStripe:
+  LDY.w $1600                           ; $23EA0F  2x2 tile write for map offset $02 into the $1600 buffer
   LDA.b #$08                            ; $23EA12
   STA.b $03                             ; $23EA14
   LDA.b $02                             ; $23EA16
@@ -13743,8 +13743,8 @@ CODE_23EA0F:
   STA.w $1600                           ; $23EA5D
   RTS                                   ; $23EA60
 
-CODE_23EA61:
-  LDA.b $01                             ; $23EA61
+SMB3_2P_GetTileAtProbe:
+  LDA.b $01                             ; $23EA61  tile at ($00 row, $01 column) of $7E2000; tiles $FE/$FF read through $23:EC57
   LSR                                   ; $23EA63
   LSR                                   ; $23EA64
   LSR                                   ; $23EA65
@@ -13786,8 +13786,8 @@ SMB3_2P_CheckTilesSlot2:
   LDX.w $190E                           ; $23EA9D
   RTS                                   ; $23EAA0
 
-CODE_23EAA1:
-  LDA.w $1942,x                         ; $23EAA1
+SMB3_2P_DrawPlayer:
+  LDA.w $1942,x                         ; $23EAA1  skipped every other frame while $190A,x flashes; OAM $0880 + X*$20
   BPL CODE_23EAAE                       ; $23EAA4
   LDA.w $1811,x                         ; $23EAA6
   CMP.b #$F0                            ; $23EAA9
@@ -13944,8 +13944,8 @@ CODE_23EBCE:
   STA.w $0A43,y                         ; $23EBD9
   RTS                                   ; $23EBDC
 
-CODE_23EBDD:
-  LDA.w $1800                           ; $23EBDD
+SMB3_2P_CheckPlayersCollide:
+  LDA.w $1800                           ; $23EBDD  both players in state 2 skipped; overlap -> both $1800 = 1, $18B9 = 8
   CMP.b #$02                            ; $23EBE0
   BEQ CODE_23EC16                       ; $23EBE2
   LDA.w $1801                           ; $23EBE4
@@ -14092,8 +14092,8 @@ DATA_23ECE6:
 ; data, 30 bytes (extent guessed); from read at $23EDCB
   incbin "!baserom":$11ECE6..$11ED04    ; $23ECE6-$23ED03 (30 bytes)
 
-CODE_23ED04:
-  LDA.w $18CB                           ; $23ED04
+SMB3_2P_TickSpawnTimer:
+  LDA.w $18CB                           ; $23ED04  every 32 frames INC $190D; on wrap SMB3_2P_SpawnEnemy
   ORA.w $18CC                           ; $23ED07
   ORA.w $1930                           ; $23ED0A
   BNE CODE_23ED2C                       ; $23ED0D
@@ -14103,7 +14103,7 @@ CODE_23ED04:
   BNE CODE_23ED2D                       ; $23ED15
   INC.w $190D                           ; $23ED17
   BNE CODE_23ED2D                       ; $23ED1A
-  JSR CODE_23ED3D                       ; $23ED1C
+  JSR SMB3_2P_SpawnEnemy                ; $23ED1C
   TXA                                   ; $23ED1F
   BMI CODE_23ED2D                       ; $23ED20
   LDA.b #$10                            ; $23ED22
@@ -14121,15 +14121,15 @@ CODE_23ED2D:
   AND.b #$07                            ; $23ED39
   BNE CODE_23EDB1                       ; $23ED3B
 
-CODE_23ED3D:
+SMB3_2P_SpawnEnemy:
   LDX.b #$06                            ; $23ED3D
-  JSR CODE_23EE04                       ; $23ED3F
+  JSR SMB3_2P_FindFreeObjSlotBelowX     ; $23ED3F
   TXA                                   ; $23ED42
   BMI CODE_23EDB0                       ; $23ED43
   DEC.w $18CA                           ; $23ED45
   CPX.b #$05                            ; $23ED48
   BCS CODE_23ED4F                       ; $23ED4A
-  JMP CODE_23F6B3                       ; $23ED4C
+  JMP SMB3_2P_DeleteObject              ; $23ED4C
 CODE_23ED4F:
   LDA.w $190C                           ; $23ED4F
   LSR                                   ; $23ED52
@@ -14139,7 +14139,7 @@ CODE_23ED4F:
   STA.w $1846,x                         ; $23ED59
   LDA.w $ED3A,y                         ; $23ED5C
   STA.w $1824,x                         ; $23ED5F
-  JSL CODE_25F805                       ; $23ED62
+  JSL SMB3_2P_Random                    ; $23ED62
   LDA.w $192D                           ; $23ED66
   AND.b #$01                            ; $23ED69
   TAY                                   ; $23ED6B
@@ -14190,11 +14190,11 @@ CODE_23EDB1:
   PLX                                   ; $23EDCF
   JSL SMB3_JumpEngine                   ; $23EDD0
 DATA_23EDD4:
-  dw CODE_23EE02                        ; $23EDD4
-  dw CODE_23EDF6                        ; $23EDD6
-  dw CODE_23EDDA                        ; $23EDD8
-CODE_23EDDA:
-  JSR CODE_23EE02                       ; $23EDDA
+  dw SMB3_2P_FindFreeObjSlot            ; $23EDD4
+  dw SMB3_2P_SpawnKind_01               ; $23EDD6
+  dw SMB3_2P_SpawnKind_02               ; $23EDD8  by $23:ECE6[$199A]
+SMB3_2P_SpawnKind_02:
+  JSR SMB3_2P_FindFreeObjSlot           ; $23EDDA
   TXA                                   ; $23EDDD
   BMI CODE_23EDF5                       ; $23EDDE
   LDA.b #$02                            ; $23EDE0
@@ -14204,11 +14204,11 @@ CODE_23EDDA:
   DEC.w $1960                           ; $23EDEA
   LDA.b #$01                            ; $23EDED
   STA.w $1953,x                         ; $23EDEF
-  JSR CODE_23EE2C                       ; $23EDF2
+  JSR SMB3_2P_SetObjSpeedBySide         ; $23EDF2
 CODE_23EDF5:
   RTS                                   ; $23EDF5
-CODE_23EDF6:
-  JSR CODE_23EE02                       ; $23EDF6
+SMB3_2P_SpawnKind_01:
+  JSR SMB3_2P_FindFreeObjSlot           ; $23EDF6
   TXA                                   ; $23EDF9
   BMI CODE_23EE01                       ; $23EDFA
   LDA.b #$03                            ; $23EDFC
@@ -14216,14 +14216,14 @@ CODE_23EDF6:
 CODE_23EE01:
   RTS                                   ; $23EE01
 
-CODE_23EE02:
-  LDX.b #$04                            ; $23EE02
+SMB3_2P_FindFreeObjSlot:
+  LDX.b #$04                            ; $23EE02  X = 4..0 with $1802,x = 0, else X = $FF
 
-CODE_23EE04:
+SMB3_2P_FindFreeObjSlotBelowX:
   LDA.w $1802,x                         ; $23EE04
   BEQ CODE_23EE0D                       ; $23EE07
   DEX                                   ; $23EE09
-  BPL CODE_23EE04                       ; $23EE0A
+  BPL SMB3_2P_FindFreeObjSlotBelowX     ; $23EE0A
   RTS                                   ; $23EE0C
 CODE_23EE0D:
   INC.w $18CA                           ; $23EE0D
@@ -14239,15 +14239,15 @@ CODE_23EE0D:
   LDA.b #$30                            ; $23EE27
   STA.w $191E,x                         ; $23EE29
 
-CODE_23EE2C:
-  LDA.w $18CA                           ; $23EE2C
+SMB3_2P_SetObjSpeedBySide:
+  LDA.w $18CA                           ; $23EE2C  X position / speed from $23:ED32 / $23:ED34 by $18CA parity
   AND.b #$01                            ; $23EE2F
   TAY                                   ; $23EE31
   LDA.w $ED32,y                         ; $23EE32
   STA.w $1824,x                         ; $23EE35
 
-CODE_23EE38:
-  LDA.w $18CA                           ; $23EE38
+SMB3_2P_SetObjXSpeed:
+  LDA.w $18CA                           ; $23EE38  $1846,x = $23:ED34,y (+3 when $18CA = 5 and $19A0)
   CMP.b #$05                            ; $23EE3B
   BNE CODE_23EE4A                       ; $23EE3D
   LDA.w $19A0                           ; $23EE3F
@@ -14276,15 +14276,15 @@ CODE_23EE5D:
   TAY                                   ; $23EE65
   LDA.w $ED3E,y                         ; $23EE66
   STA.w $18C8                           ; $23EE69
-  JSL CODE_25F805                       ; $23EE6C
-  JSR CODE_23EE77                       ; $23EE70
+  JSL SMB3_2P_Random                    ; $23EE6C
+  JSR SMB3_2P_RunObject                 ; $23EE70
   DEX                                   ; $23EE73
   BPL CODE_23EE5D                       ; $23EE74
-CODE_23EE76:
+SMB3_2P_ObjState_00:
   RTS                                   ; $23EE76
 
-CODE_23EE77:
-  LDA.w $18CD,x                         ; $23EE77
+SMB3_2P_RunObject:
+  LDA.w $18CD,x                         ; $23EE77  ticks $18CD,x / $197C,x, then jumps on $1802,x
   BEQ CODE_23EE7F                       ; $23EE7A
   DEC.w $18CD,x                         ; $23EE7C
 CODE_23EE7F:
@@ -14293,24 +14293,24 @@ CODE_23EE7F:
   DEC.w $197C,x                         ; $23EE84
 CODE_23EE87:
   LDA.w $1802,x                         ; $23EE87
-  BEQ CODE_23EE76                       ; $23EE8A
+  BEQ SMB3_2P_ObjState_00               ; $23EE8A
   JSL SMB3_JumpEngine                   ; $23EE8C
 DATA_23EE90:
-  dw CODE_23EE76                        ; $23EE90
-  dw CODE_23EE98                        ; $23EE92
-  dw CODE_23F605                        ; $23EE94
-  dw CODE_23F69D                        ; $23EE96
-CODE_23EE98:
-  LDA.w $18CD,x                         ; $23EE98
+  dw SMB3_2P_ObjState_00                ; $23EE90
+  dw SMB3_2P_ObjState_Active            ; $23EE92
+  dw SMB3_2P_ObjState_Stunned           ; $23EE94
+  dw SMB3_2P_ObjState_Falling           ; $23EE96
+SMB3_2P_ObjState_Active:
+  LDA.w $18CD,x                         ; $23EE98  jumps on type $18BB,x
   ORA.w $197C,x                         ; $23EE9B
   ORA.w $1930                           ; $23EE9E
   BEQ CODE_23EEB3                       ; $23EEA1
   JSR SMB3_2P_CheckTilesSlot2           ; $23EEA3
-  JSR CODE_23F1A5                       ; $23EEA6
+  JSR SMB3_2P_ObjCheckBumpedFromBelow   ; $23EEA6
   LDA.w $18BB,x                         ; $23EEA9
   CMP.b #$0B                            ; $23EEAC
   BEQ CODE_23EEC3                       ; $23EEAE
-  JMP CODE_23F22E                       ; $23EEB0
+  JMP SMB3_2P_DrawObject                ; $23EEB0
 CODE_23EEB3:
   LDA.w $18DA,x                         ; $23EEB3
   BEQ CODE_23EEBB                       ; $23EEB6
@@ -14339,24 +14339,24 @@ CODE_23EEE0:
   LDA.w $18BB,x                         ; $23EEE3
   JSL SMB3_JumpEngine                   ; $23EEE6
 DATA_23EEEA:
-  dw CODE_23F129                        ; $23EEEA
-  dw CODE_23F074                        ; $23EEEC
-  dw CODE_23F129                        ; $23EEEE
-  dw CODE_23F08E                        ; $23EEF0
-  dw CODE_23F79C                        ; $23EEF2
-  dw CODE_23F79C                        ; $23EEF4
-  dw CODE_23F79C                        ; $23EEF6
-  dw CODE_23F79C                        ; $23EEF8
-  dw CODE_23F79C                        ; $23EEFA
-  dw CODE_23F79C                        ; $23EEFC
-  dw CODE_23EF34                        ; $23EEFE
-  dw CODE_23EF9B                        ; $23EF00
-  dw CODE_23EF3A                        ; $23EF02
-  dw CODE_23EF35                        ; $23EF04
-  dw CODE_23EF3A                        ; $23EF06
-  dw CODE_23EF0A                        ; $23EF08
-CODE_23EF0A:
-  JSR SMB3_2P_ApplyYVelocitySlot2       ; $23EF0A
+  dw SMB3_2P_ObjType_Walker             ; $23EEEA
+  dw SMB3_2P_ObjApplyYSpeedSlope        ; $23EEEC
+  dw SMB3_2P_ObjType_Walker             ; $23EEEE
+  dw SMB3_2P_ObjType_03                 ; $23EEF0
+  dw SMB3_2P_ObjType_Card               ; $23EEF2
+  dw SMB3_2P_ObjType_Card               ; $23EEF4
+  dw SMB3_2P_ObjType_Card               ; $23EEF6
+  dw SMB3_2P_ObjType_Card               ; $23EEF8
+  dw SMB3_2P_ObjType_Card               ; $23EEFA
+  dw SMB3_2P_ObjType_Card               ; $23EEFC
+  dw SMB3_2P_ObjType_0A                 ; $23EEFE
+  dw SMB3_2P_ObjType_0B                 ; $23EF00
+  dw SMB3_2P_ObjType_Bouncer            ; $23EF02
+  dw SMB3_2P_ObjType_0D                 ; $23EF04
+  dw SMB3_2P_ObjType_Bouncer            ; $23EF06
+  dw SMB3_2P_ObjType_0F                 ; $23EF08  by $18BB,x
+SMB3_2P_ObjType_0F:
+  JSR SMB3_2P_ApplyYVelocitySlot2       ; $23EF0A  flies off with rising speed; deleted below Y $E0
   JSR SMB3_2P_ApplyVelocitySlot2        ; $23EF0D
   LDA.w $1835,x                         ; $23EF10
   BMI CODE_23EF19                       ; $23EF13
@@ -14372,16 +14372,16 @@ CODE_23EF22:
   BCC CODE_23EF31                       ; $23EF27
   LDA.w $1944,x                         ; $23EF29
   BNE CODE_23EF31                       ; $23EF2C
-  JMP CODE_23F6B3                       ; $23EF2E
+  JMP SMB3_2P_DeleteObject              ; $23EF2E
 CODE_23EF31:
-  JSR CODE_23F22E                       ; $23EF31
-CODE_23EF34:
+  JSR SMB3_2P_DrawObject                ; $23EF31
+SMB3_2P_ObjType_0A:
   RTS                                   ; $23EF34
-CODE_23EF35:
+SMB3_2P_ObjType_0D:
   LDA.b #$00                            ; $23EF35
   STA.w $1846,x                         ; $23EF37
-CODE_23EF3A:
-  JSR SMB3_2P_ApplyYVelocitySlot2       ; $23EF3A
+SMB3_2P_ObjType_Bouncer:
+  JSR SMB3_2P_ApplyYVelocitySlot2       ; $23EF3A  types $0C / $0E: bounce off floors and walls
   JSR SMB3_2P_ApplyVelocitySlot2        ; $23EF3D
   JSR SMB3_2P_CheckTilesSlot2           ; $23EF40
   INC.w $1835,x                         ; $23EF43
@@ -14413,7 +14413,7 @@ CODE_23EF69:
   LDA.b #$DC                            ; $23EF7F
   STA.w $1835,x                         ; $23EF81
 CODE_23EF84:
-  JSR CODE_23F1A5                       ; $23EF84
+  JSR SMB3_2P_ObjCheckBumpedFromBelow   ; $23EF84
 CODE_23EF87:
   LDY.w $18BB,x                         ; $23EF87
   LDX.w $ED81,y                         ; $23EF8A
@@ -14423,15 +14423,15 @@ CODE_23EF87:
   LSR                                   ; $23EF91
   AND.b #$06                            ; $23EF92
   JSR CODE_23F256                       ; $23EF94
-  JSR CODE_23F458                       ; $23EF97
+  JSR SMB3_2P_ObjCheckPlayers           ; $23EF97
 CODE_23EF9A:
   RTS                                   ; $23EF9A
-CODE_23EF9B:
+SMB3_2P_ObjType_0B:
   LDY.w $18E9,x                         ; $23EF9B
   BEQ CODE_23EFA6                       ; $23EF9E
   DEY                                   ; $23EFA0
   BNE CODE_23EFD8                       ; $23EFA1
-  JMP CODE_23F6B3                       ; $23EFA3
+  JMP SMB3_2P_DeleteObject              ; $23EFA3
 CODE_23EFA6:
   LDA.w $1930                           ; $23EFA6
   ORA.w $0076                           ; $23EFA9
@@ -14451,7 +14451,7 @@ CODE_23EFA6:
   STA.w $1802,x                         ; $23EFCE
   RTS                                   ; $23EFD1
 CODE_23EFD2:
-  JSR CODE_23F458                       ; $23EFD2
+  JSR SMB3_2P_ObjCheckPlayers           ; $23EFD2
   INC.w $1857,x                         ; $23EFD5
 CODE_23EFD8:
   REP.b #$30                            ; $23EFD8
@@ -14534,8 +14534,8 @@ CODE_23F065:
   SEP.b #$30                            ; $23F071
   RTS                                   ; $23F073
 
-CODE_23F074:
-  LDA.w $1846,x                         ; $23F074
+SMB3_2P_ObjApplyYSpeedSlope:
+  LDA.w $1846,x                         ; $23F074  temporary Y speed $23:ED6A while $191E,x
   PHA                                   ; $23F077
   LDA.w $191E,x                         ; $23F078
   BEQ CODE_23F086                       ; $23F07B
@@ -14547,8 +14547,8 @@ CODE_23F086:
   PLA                                   ; $23F089
   STA.w $1846,x                         ; $23F08A
   RTS                                   ; $23F08D
-CODE_23F08E:
-  JSR CODE_23F0EF                       ; $23F08E
+SMB3_2P_ObjType_03:
+  JSR SMB3_2P_ObjWrapBottomToTop        ; $23F08E
   LDY.w $18E9,x                         ; $23F091
   BEQ CODE_23F09E                       ; $23F094
   DEY                                   ; $23F096
@@ -14556,7 +14556,7 @@ CODE_23F08E:
   LDA.b #$E4                            ; $23F099
   STA.w $1835,x                         ; $23F09B
 CODE_23F09E:
-  JSR CODE_23F074                       ; $23F09E
+  JSR SMB3_2P_ObjApplyYSpeedSlope       ; $23F09E
   JSR SMB3_2P_ApplyVelocitySlot2        ; $23F0A1
   LDA.w $1835,x                         ; $23F0A4
   BMI CODE_23F0AD                       ; $23F0A7
@@ -14583,7 +14583,7 @@ CODE_23F0C6:
   STA.w $18E9,x                         ; $23F0D1
 CODE_23F0D4:
   JSR SMB3_2P_AlignXAndStop             ; $23F0D4
-  JSR CODE_23F1A5                       ; $23F0D7
+  JSR SMB3_2P_ObjCheckBumpedFromBelow   ; $23F0D7
   LDA.w $191E,x                         ; $23F0DA
   BEQ CODE_23F0EC                       ; $23F0DD
   LDA.b #$00                            ; $23F0DF
@@ -14593,10 +14593,10 @@ CODE_23F0D4:
   STA.w $1857,x                         ; $23F0E9
 
 CODE_23F0EC:
-  JMP CODE_23F18D                       ; $23F0EC
+  JMP SMB3_2P_ObjDrawAndCollide         ; $23F0EC
 
-CODE_23F0EF:
-  LDA.w $1813,x                         ; $23F0EF
+SMB3_2P_ObjWrapBottomToTop:
+  LDA.w $1813,x                         ; $23F0EF  low objects at ($23:ED64/$23:ED66): wraps to the top pipe and reverses
   CMP.b #$A0                            ; $23F0F2
   BCC CODE_23F128                       ; $23F0F4
   LDY.w $1866,x                         ; $23F0F6
@@ -14624,9 +14624,9 @@ CODE_23F126:
   PLA                                   ; $23F127
 CODE_23F128:
   RTS                                   ; $23F128
-CODE_23F129:
-  JSR CODE_23F0EF                       ; $23F129
-  JSR CODE_23F074                       ; $23F12C
+SMB3_2P_ObjType_Walker:
+  JSR SMB3_2P_ObjWrapBottomToTop        ; $23F129
+  JSR SMB3_2P_ObjApplyYSpeedSlope       ; $23F12C
   JSR SMB3_2P_ApplyVelocitySlot2        ; $23F12F
   LDA.w $1835,x                         ; $23F132
   BMI CODE_23F13B                       ; $23F135
@@ -14641,12 +14641,12 @@ CODE_23F141:
   AND.b #$04                            ; $23F147
   BNE CODE_23F151                       ; $23F149
   STA.w $1857,x                         ; $23F14B
-  JMP CODE_23F18D                       ; $23F14E
+  JMP SMB3_2P_ObjDrawAndCollide         ; $23F14E
 CODE_23F151:
   LDA.w $1835,x                         ; $23F151
   PHA                                   ; $23F154
   JSR SMB3_2P_AlignXAndStop             ; $23F155
-  JSR CODE_23F1A5                       ; $23F158
+  JSR SMB3_2P_ObjCheckBumpedFromBelow   ; $23F158
   LDA.w $18BB,x                         ; $23F15B
   CMP.b #$02                            ; $23F15E
   BNE CODE_23F165                       ; $23F160
@@ -14664,17 +14664,17 @@ CODE_23F170:
 CODE_23F17B:
   PLA                                   ; $23F17B
   CMP.b #$10                            ; $23F17C
-  BCC CODE_23F18D                       ; $23F17E
+  BCC SMB3_2P_ObjDrawAndCollide         ; $23F17E
   LDA.w $196F,x                         ; $23F180
-  BEQ CODE_23F18D                       ; $23F183
+  BEQ SMB3_2P_ObjDrawAndCollide         ; $23F183
   STA.w $1846,x                         ; $23F185
   LDA.b #$00                            ; $23F188
   STA.w $196F,x                         ; $23F18A
 
-CODE_23F18D:
-  JSR CODE_23F22E                       ; $23F18D
-  JSR CODE_23F358                       ; $23F190
-  JSR CODE_23F458                       ; $23F193
+SMB3_2P_ObjDrawAndCollide:
+  JSR SMB3_2P_DrawObject                ; $23F18D  draw, object-object, player-object
+  JSR SMB3_2P_ObjCheckOtherObjects      ; $23F190
+  JSR SMB3_2P_ObjCheckPlayers           ; $23F193
   RTS                                   ; $23F196
 
 SMB3_2P_AlignXAndStop:
@@ -14686,8 +14686,8 @@ SMB3_2P_AlignXAndStop:
 CODE_23F1A4:
   RTS                                   ; $23F1A4
 
-CODE_23F1A5:
-  LDA.w $1835,x                         ; $23F1A5
+SMB3_2P_ObjCheckBumpedFromBelow:
+  LDA.w $1835,x                         ; $23F1A5  on a bumped tile ($18FA = $C2) or screen shake $18BA: sound 2, stunned / flipped
   BMI CODE_23F1A4                       ; $23F1A8
   LDA.w $191E,x                         ; $23F1AA
   BNE CODE_23F1A4                       ; $23F1AD
@@ -14715,7 +14715,7 @@ CODE_23F1BB:
   LDA.b #$01                            ; $23F1DF
   STA.w $1953,x                         ; $23F1E1
   LDA.w $1846,x                         ; $23F1E4
-  JSR CODE_23F626                       ; $23F1E7
+  JSR SMB3_2P_SetObjXSpeedByDistance    ; $23F1E7
   JMP CODE_23F204                       ; $23F1EA
 CODE_23F1ED:
   LDA.w $1802,x                         ; $23F1ED
@@ -14725,7 +14725,7 @@ CODE_23F1ED:
   BNE CODE_23F204                       ; $23F1F7
   LDY.w $1866,x                         ; $23F1F9
   DEY                                   ; $23F1FC
-  JSR CODE_23EE38                       ; $23F1FD
+  JSR SMB3_2P_SetObjXSpeed              ; $23F1FD
   LDA.b #$00                            ; $23F200
   BEQ CODE_23F206                       ; $23F202
 
@@ -14748,14 +14748,14 @@ CODE_23F209:
 CODE_23F21F:
   LDA.w $1846,x                         ; $23F21F
   STA.w $196F,x                         ; $23F222
-  JSR CODE_23EE38                       ; $23F225
+  JSR SMB3_2P_SetObjXSpeed              ; $23F225
 CODE_23F228:
   LDA.b #$E0                            ; $23F228
   STA.w $1835,x                         ; $23F22A
 CODE_23F22D:
   RTS                                   ; $23F22D
 
-CODE_23F22E:
+SMB3_2P_DrawObject:
   LDY.w $18BB,x                         ; $23F22E
   CPY.b #$04                            ; $23F231
   BEQ CODE_23F239                       ; $23F233
@@ -14913,8 +14913,8 @@ CODE_23F354:
   LDX.w $190E                           ; $23F354
   RTS                                   ; $23F357
 
-CODE_23F358:
-  CPX.b #$00                            ; $23F358
+SMB3_2P_ObjCheckOtherObjects:
+  CPX.b #$00                            ; $23F358  every other frame, against slots below X
   BEQ CODE_23F36F                       ; $23F35A
   TXA                                   ; $23F35C
   CLC                                   ; $23F35D
@@ -14926,13 +14926,13 @@ CODE_23F358:
   DEY                                   ; $23F365
   STY.b $0F                             ; $23F366
 CODE_23F368:
-  JSR CODE_23F370                       ; $23F368
+  JSR SMB3_2P_ObjCheckObjectY           ; $23F368
   DEC.b $0F                             ; $23F36B
   BPL CODE_23F368                       ; $23F36D
 CODE_23F36F:
   RTS                                   ; $23F36F
 
-CODE_23F370:
+SMB3_2P_ObjCheckObjectY:
   LDY.b $0F                             ; $23F370
   LDA.w $18BB,y                         ; $23F372
   CMP.b #$04                            ; $23F375
@@ -15021,8 +15021,8 @@ SMB3_2P_NegateYSpeed:
   STA.w $1846,x                         ; $23F422
   RTS                                   ; $23F425
 
-CODE_23F426:
-  LDA.w $1822,y                         ; $23F426
+SMB3_2P_GetSideOfObjectY:
+  LDA.w $1822,y                         ; $23F426  Y = 1 when $1822,y - $1824,x is negative
   LDY.b #$00                            ; $23F429
   SBC.w $1824,x                         ; $23F42B
   BPL CODE_23F431                       ; $23F42E
@@ -15051,8 +15051,8 @@ CODE_23F454:
 CODE_23F457:
   RTS                                   ; $23F457
 
-CODE_23F458:
-  LDA.w $1800                           ; $23F458
+SMB3_2P_ObjCheckPlayers:
+  LDA.w $1800                           ; $23F458  every other frame against both players in states 1/3
   CMP.b #$03                            ; $23F45B
   BEQ CODE_23F463                       ; $23F45D
   CMP.b #$01                            ; $23F45F
@@ -15099,7 +15099,7 @@ CODE_23F496:
   LDA.w $18BB,x                         ; $23F4AA
   CMP.b #$0C                            ; $23F4AD
   BCC CODE_23F4B4                       ; $23F4AF
-  JMP CODE_23F5D3                       ; $23F4B1
+  JMP SMB3_2P_PlayerCollectCard         ; $23F4B1
 CODE_23F4B4:
   CMP.b #$0B                            ; $23F4B4
   BNE CODE_23F4FC                       ; $23F4B6
@@ -15117,8 +15117,8 @@ CODE_23F4B4:
   CMP.b #$05                            ; $23F4D2
   BNE CODE_23F4F8                       ; $23F4D4
 
-CODE_23F4D6:
-  LDY.b #$0B                            ; $23F4D6
+SMB3_2P_StartRoundEnd:
+  LDY.b #$0B                            ; $23F4D6  freezes objects, winner $078C by $192E vs $192F, $1930 = $C0, music 7, SMB3_2P_QueueScoreStripe
   LDA.b #$FF                            ; $23F4D8
 CODE_23F4DA:
   STA.w $18CD,y                         ; $23F4DA
@@ -15136,7 +15136,7 @@ CODE_23F4EB:
   LDA.b #$07                            ; $23F4F3
   STA.w $1202                           ; $23F4F5
 CODE_23F4F8:
-  JSR CODE_23E161                       ; $23F4F8
+  JSR SMB3_2P_QueueScoreStripe          ; $23F4F8
   RTS                                   ; $23F4FB
 CODE_23F4FC:
   LDA.w $1802,x                         ; $23F4FC
@@ -15175,7 +15175,7 @@ CODE_23F527:
   BEQ CODE_23F551                       ; $23F543
   CMP.b #$05                            ; $23F545
   BEQ CODE_23F551                       ; $23F547
-  JSR CODE_23F426                       ; $23F549
+  JSR SMB3_2P_GetSideOfObjectY          ; $23F549
   INY                                   ; $23F54C
   TYA                                   ; $23F54D
   STA.w $1866,x                         ; $23F54E
@@ -15233,24 +15233,24 @@ CODE_23F5B0:
   BMI CODE_23F5C5                       ; $23F5B3
 CODE_23F5B5:
   LDA.w $1846,x                         ; $23F5B5
-  JSR CODE_23F626                       ; $23F5B8
+  JSR SMB3_2P_SetObjXSpeedByDistance    ; $23F5B8
   LDA.b #$01                            ; $23F5BB
   STA.w $1931,x                         ; $23F5BD
   BNE CODE_23F5C5                       ; $23F5C0
 CODE_23F5C2:
-  JSR CODE_23F4D6                       ; $23F5C2
+  JSR SMB3_2P_StartRoundEnd             ; $23F5C2
 CODE_23F5C5:
   LDX.w $190E                           ; $23F5C5
   LDY.b $0F                             ; $23F5C8
   LDA.b #$05                            ; $23F5CA
   STA.w $00BC,y                         ; $23F5CC
-  JSR CODE_23E161                       ; $23F5CF
+  JSR SMB3_2P_QueueScoreStripe          ; $23F5CF
   RTS                                   ; $23F5D2
 
-CODE_23F5D3:
-  LDA.w $18E9,x                         ; $23F5D3
+SMB3_2P_PlayerCollectCard:
+  LDA.w $18E9,x                         ; $23F5D3  sound 5, $1989,y = $40, card (type - $0B) pushed into $1D9C,y
   BNE CODE_23F604                       ; $23F5D6
-  JSR CODE_23F6B3                       ; $23F5D8
+  JSR SMB3_2P_DeleteObject              ; $23F5D8
   LDA.b #$05                            ; $23F5DB
   STA.w $1200                           ; $23F5DD
   LDY.b $0F                             ; $23F5E0
@@ -15271,14 +15271,14 @@ CODE_23F5EF:
   STA.w $1D9C,y                         ; $23F601
 CODE_23F604:
   RTS                                   ; $23F604
-CODE_23F605:
-  LDA.w $18CD,x                         ; $23F605
+SMB3_2P_ObjState_Stunned:
+  LDA.w $18CD,x                         ; $23F605  after $18CD,x: back to state 1 with X speed by SMB3_2P_SetObjXSpeedByDistance
   BNE CODE_23F684                       ; $23F608
   LDA.b #$00                            ; $23F60A
   STA.w $1857,x                         ; $23F60C
   LDA.w $18E9,x                         ; $23F60F
   BNE CODE_23F647                       ; $23F612
-  JSR CODE_23F22E                       ; $23F614
+  JSR SMB3_2P_DrawObject                ; $23F614
   LDA.b #$01                            ; $23F617
   STA.w $1802,x                         ; $23F619
   LDA.w $196F,x                         ; $23F61C
@@ -15287,8 +15287,8 @@ CODE_23F605:
   STA.w $196F,x                         ; $23F622
   PLA                                   ; $23F625
 
-CODE_23F626:
-  PHP                                   ; $23F626
+SMB3_2P_SetObjXSpeedByDistance:
+  PHP                                   ; $23F626  $1846,x from $23:EDD5 by |A| thresholds $0A/$0C and sign
   BPL CODE_23F62E                       ; $23F627
   EOR.b #$FF                            ; $23F629
   CLC                                   ; $23F62B
@@ -15341,11 +15341,11 @@ CODE_23F66C:
   JSR SMB3_2P_AlignXAndStop             ; $23F676
   LDA.b #$00                            ; $23F679
   STA.w $1846,x                         ; $23F67B
-  JSR CODE_23F1A5                       ; $23F67E
+  JSR SMB3_2P_ObjCheckBumpedFromBelow   ; $23F67E
 CODE_23F681:
   JSR CODE_23F687                       ; $23F681
 CODE_23F684:
-  JMP CODE_23F18D                       ; $23F684
+  JMP SMB3_2P_ObjDrawAndCollide         ; $23F684
 
 CODE_23F687:
   JSR SMB3_2P_ApplyYVelocitySlot2       ; $23F687
@@ -15359,8 +15359,8 @@ CODE_23F696:
   INC.w $1835,x                         ; $23F699
 CODE_23F69C:
   RTS                                   ; $23F69C
-CODE_23F69D:
-  LDA.w $1931,x                         ; $23F69D
+SMB3_2P_ObjState_Falling:
+  LDA.w $1931,x                         ; $23F69D  falls; deleted below Y $E0
   BNE CODE_23F6A7                       ; $23F6A0
   LDA.w $18CD,x                         ; $23F6A2
   BNE CODE_23F6D5                       ; $23F6A5
@@ -15371,8 +15371,8 @@ CODE_23F6A7:
   LDA.w $1944,x                         ; $23F6AE
   BNE CODE_23F6B9                       ; $23F6B1
 
-CODE_23F6B3:
-  LDA.b #$00                            ; $23F6B3
+SMB3_2P_DeleteObject:
+  LDA.b #$00                            ; $23F6B3  $1802,x = 0
   STA.w $1802,x                         ; $23F6B5
   RTS                                   ; $23F6B8
 CODE_23F6B9:
@@ -15389,12 +15389,12 @@ CODE_23F6B9:
 CODE_23F6D2:
   INC.w $1846,x                         ; $23F6D2
 CODE_23F6D5:
-  JMP CODE_23F22E                       ; $23F6D5
+  JMP SMB3_2P_DrawObject                ; $23F6D5
 CODE_23F6D8:
   RTS                                   ; $23F6D8
 
-CODE_23F6D9:
-  LDA.w $18BA                           ; $23F6D9
+SMB3_2P_UpdateCenterBlock:
+  LDA.w $18BA                           ; $23F6D9  screen shake $18BA -> $0216 ($23:EDDD); sprite at ($78,$98-scroll) by hits $193E (3 = gone)
   STA.b $00                             ; $23F6DC
   BEQ CODE_23F6ED                       ; $23F6DE
   DEC.w $18BA                           ; $23F6E0
@@ -15423,8 +15423,8 @@ CODE_23F6ED:
   STA.w $0A28                           ; $23F713
   LDX.b #$01                            ; $23F716
 
-CODE_23F718:
-  LDA.w $193E                           ; $23F718
+SMB3_2P_PlayerCheckHitCenterBlock:
+  LDA.w $193E                           ; $23F718  hit from below: sound $1203 = 9, INC $193E, $18BA = $10
   CMP.b #$03                            ; $23F71B
   BEQ CODE_23F795                       ; $23F71D
   LDA.w $1800,x                         ; $23F71F
@@ -15481,19 +15481,19 @@ CODE_23F765:
 CODE_23F795:
   DEX                                   ; $23F795
   BMI CODE_23F79B                       ; $23F796
-  JMP CODE_23F718                       ; $23F798
+  JMP SMB3_2P_PlayerCheckHitCenterBlock ; $23F798
 CODE_23F79B:
   RTS                                   ; $23F79B
-CODE_23F79C:
-  LDA.w $18E9,x                         ; $23F79C
+SMB3_2P_ObjType_Card:
+  LDA.w $18E9,x                         ; $23F79C  types 4-9: deleted after $18E9,x reaches $20
   BEQ CODE_23F7AB                       ; $23F79F
   CMP.b #$20                            ; $23F7A1
   BNE CODE_23F7A8                       ; $23F7A3
-  JMP CODE_23F6B3                       ; $23F7A5
+  JMP SMB3_2P_DeleteObject              ; $23F7A5
 CODE_23F7A8:
-  JMP CODE_23F22E                       ; $23F7A8
+  JMP SMB3_2P_DrawObject                ; $23F7A8
 CODE_23F7AB:
-  JSR CODE_23F22E                       ; $23F7AB
+  JSR SMB3_2P_DrawObject                ; $23F7AB
   LDY.w $18C8                           ; $23F7AE
   LDA.w $1857,x                         ; $23F7B1
   AND.b #$10                            ; $23F7B4
@@ -15514,7 +15514,7 @@ CODE_23F7C0:
   LDA.b #$40                            ; $23F7D8
   STA.w $18E9,x                         ; $23F7DA
 CODE_23F7DD:
-  JSR CODE_23F458                       ; $23F7DD
+  JSR SMB3_2P_ObjCheckPlayers           ; $23F7DD
   JSR SMB3_2P_CheckTilesSlot2           ; $23F7E0
   LDA.w $18BA                           ; $23F7E3
   BNE CODE_23F7EF                       ; $23F7E6
@@ -15577,8 +15577,8 @@ CODE_23F847:
 CODE_23F85C:
   RTS                                   ; $23F85C
 
-CODE_23F85D:
-  LDX.b #$01                            ; $23F85D
+SMB3_2P_UpdateBumpedBlocks:
+  LDX.b #$01                            ; $23F85D  per player $180F,x timer: bounce sprite, restores tile ($0E start, 1 end)
 CODE_23F85F:
   STX.w $190E                           ; $23F85F
   TXA                                   ; $23F862
@@ -15592,12 +15592,12 @@ CODE_23F85F:
   PHA                                   ; $23F873
   CMP.b #$0E                            ; $23F874
   BNE CODE_23F87B                       ; $23F876
-  JSR CODE_23F8F0                       ; $23F878
+  JSR SMB3_2P_QueueBlankBumpedTile      ; $23F878
 CODE_23F87B:
   PLA                                   ; $23F87B
   CMP.b #$01                            ; $23F87C
   BNE CODE_23F896                       ; $23F87E
-  JSR CODE_23F8DD                       ; $23F880
+  JSR SMB3_2P_QueueRestoreBumpedTile    ; $23F880
   LDA.b #$00                            ; $23F883
   STA.b $2E                             ; $23F885
   LDA.b #$20                            ; $23F887
@@ -15608,20 +15608,20 @@ CODE_23F87B:
   LDA.b #$C1                            ; $23F892
   STA.b [$2E],y                         ; $23F894
 CODE_23F896:
-  JSR CODE_23F89D                       ; $23F896
+  JSR SMB3_2P_DrawBumpedBlock           ; $23F896
 CODE_23F899:
   DEX                                   ; $23F899
   BPL CODE_23F85F                       ; $23F89A
   RTS                                   ; $23F89C
 
-CODE_23F89D:
+SMB3_2P_DrawBumpedBlock:
   LDA.w $0076                           ; $23F89D
   ORA.w $18CB                           ; $23F8A0
   ORA.w $18CC                           ; $23F8A3
   ORA.w $1930                           ; $23F8A6
   BNE CODE_23F8BA                       ; $23F8A9
   DEC.w $180F,x                         ; $23F8AB
-  JSR CODE_23F96B                       ; $23F8AE
+  JSR SMB3_2P_ApplyVelocitySlotF        ; $23F8AE
   LDA.w $1842,x                         ; $23F8B1
   CLC                                   ; $23F8B4
   ADC.b #$05                            ; $23F8B5
@@ -15644,8 +15644,8 @@ CODE_23F8BA:
   STA.w $0A60,y                         ; $23F8D9
   RTS                                   ; $23F8DC
 
-CODE_23F8DD:
-  LDA.b #$02                            ; $23F8DD
+SMB3_2P_QueueRestoreBumpedTile:
+  LDA.b #$02                            ; $23F8DD  tiles 02 03 12 13
   STA.b $0C                             ; $23F8DF
   LDA.b #$03                            ; $23F8E1
   STA.b $0D                             ; $23F8E3
@@ -15655,8 +15655,8 @@ CODE_23F8DD:
   STA.b $0F                             ; $23F8EB
   JMP CODE_23F8FA                       ; $23F8ED
 
-CODE_23F8F0:
-  LDA.b #$FF                            ; $23F8F0
+SMB3_2P_QueueBlankBumpedTile:
+  LDA.b #$FF                            ; $23F8F0  tiles $FF
   STA.b $0C                             ; $23F8F2
   STA.b $0D                             ; $23F8F4
   STA.b $0E                             ; $23F8F6
@@ -15715,8 +15715,8 @@ CODE_23F8FA:
   STA.w $1600                           ; $23F967
   RTS                                   ; $23F96A
 
-CODE_23F96B:
-  TXA                                   ; $23F96B
+SMB3_2P_ApplyVelocitySlotF:
+  TXA                                   ; $23F96B  slot X+$0F (bumped block)
   CLC                                   ; $23F96C
   ADC.b #$0F                            ; $23F96D
   BPL CODE_23F97B                       ; $23F96F
@@ -15780,8 +15780,8 @@ CODE_23F9AE:
 CODE_23F9C2:
   RTS                                   ; $23F9C2
 
-CODE_23F9C3:
-  LDA.w $0076                           ; $23F9C3
+SMB3_2P_DrawPauseSprites:
+  LDA.w $0076                           ; $23F9C3  while paused ($0076): 10 sprites from $23:FA17 / $23:FA2B into OAM $0830
   BEQ CODE_23F9E7                       ; $23F9C6
   PHB                                   ; $23F9C8
   PHK                                   ; $23F9C9

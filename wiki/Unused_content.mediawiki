@@ -1,0 +1,239 @@
+'''Unused content''' in [[Super Mario All-Stars + Super Mario World]] includes screens that only appear on the wrong hardware, code and level data that nothing references, text that is never selected, and debug code. This article lists what the disassembly has found, grouped by part of the cartridge. Each entry gives the release that was checked.
+
+== Status ==
+The project uses two labels:
+* '''Confirmed''': verified by reading the code (and, where stated, in the emulator).
+* '''Candidate''': looks unused, but is not yet proven; something not yet traced might still reach it.
+Some findings in the project's notes carry no label; they are marked here as "read from the code", with any emulator check noted. At the time of writing (December 2026) the progress tracker counts 65 documented unused-content entries in USA and 64 in EUR. Automatic, unchecked leads are listed separately in <code>docs/generated/unused_candidates_usa.md</code> and <code>docs/generated/unused_candidates_eur.md</code> and are not repeated here.
+
+== Game-select shell ==
+{| class="wikitable"
+! Item !! Address !! Status
+|-
+| '''Region lockout screen''': <code>Reset</code> tests bit 4 of <code>$213F</code>; a PAL console (USA) or NTSC console (EUR) is sent to this screen. Normal play never shows it. Its text is not decoded yet. || USA <code>$00:9385</code>, EUR <code>$00:9384</code> || Confirmed (USA, EUR)
+|-
+| '''Copier warning screen''': shown when <code>$70:2000</code> does not mirror <code>$70:0000</code>; every game module's Init repeats the test. || USA <code>$00:95FF</code>, EUR <code>$00:9632</code> || Confirmed (USA, EUR)
+|-
+| '''Alternate entry into the save-checksum code''': no instruction or table references <code>$91B7</code>. It clears <code>$00</code>/<code>$01</code>, sums <code>$70:0010,x</code> three times (X unchanged) and <code>$062D</code>–<code>$0630</code>, then jumps to <code>$919E</code>, whose <code>PLB/PLY/PLX/RTL</code> epilogue this entry never set up. Looks like a leftover or debug variant. Whether EUR keeps it is not checked. || <code>$00:91B7</code>–<code>$00:91EA</code> (USA) || Candidate (USA)
+|-
+| '''Erase-mode flag''': the flag <code>$D2</code> is still read and cleared but never set; its input path was removed from the original. || — || read from the code
+|}
+See [[Game-select shell]] and [[Save data]].
+
+== Super Mario Bros. ==
+{| class="wikitable"
+! Item !! Address !! Status
+|-
+| '''NES ending text''' "YOUR QUEST IS OVER.", "WE PRESENT YOU A NEW QUEST.", "PUSH BUTTON Y", "TO START A URA-WORLD": entries 15–18 of the castle-message table are never selected, because World 8 never reaches the message routine (<code>$03:8A78</code>). The text was edited for this release but stayed unused. || <code>$03:9A63</code>–<code>$03:9B14</code> (EUR <code>$03:9A74</code>) || read from the code
+|-
+| A <code>CPY #$03 / BNE</code> whose target is the next instruction || <code>$03:8AB5</code> || read from the code
+|-
+| Area objects <code>$10</code>–<code>$15</code> point to an <code>RTS</code> stub and cannot be reached; most of the 48 entries of the bank-<code>$04</code> table point to a <code>PLB</code>/<code>RTL</code> stub || <code>$03:A7C9</code>, <code>$03:A827</code>; <code>$04:8E43</code>, <code>$04:8EA3</code> || read from the code
+|-
+| Retainer-scene tables with 13 entries by world; entries 9–13 repeat earlier scenes, entry 8 is never used || <code>$04:EE45</code>, <code>$04:FBE4</code> || read from the code
+|-
+| A bare <code>RTS</code> called every frame || <code>$03:935F</code> || read from the code
+|}
+See [[Super Mario Bros. (SMAS+SMW)]].
+
+== The Lost Levels ==
+{| class="wikitable"
+! Item !! Address !! Status
+|-
+| '''Unreferenced area''': 116 bytes that parse as a complete area and exactly fill the gap after the area at <code>$0E:E4DB</code>; no table entry or 16-bit immediate names it. Same in USA and EUR. Not yet loaded in an emulator. || <code>$0E:E4EC</code> || Candidate
+|-
+| Ending and World 9 texts in a 34-entry table (<code>$0F:F391</code>/<code>$0F:F3B3</code>); which entries are reachable is not worked out yet || <code>$0F:F3D5</code>–<code>$0F:F6E9</code> || not determined
+|}
+See [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]].
+
+== Super Mario Bros. 2 ==
+{| class="wikitable"
+! Item !! Address !! Status
+|-
+| Unreferenced code: <code>$11:819D</code> (starts the music and calls the also-unreferenced <code>$11:88BA</code>–<code>$11:8920</code>, an alternate title-card / restart sequence), <code>$11:87FD</code>, <code>$11:9106</code> (53-byte fade and title-card fragment), <code>$11:91C6</code> (a second number-to-tile converter), <code>$11:9066</code> || bank <code>$11</code> || read from the code
+|-
+| Four short runs between second-stream level data that start mid-command; they look like leftover tails of edited streams || <code>$13:A16D</code>, <code>$13:A2B7</code>, <code>$13:A551</code>, <code>$13:A608</code> || read from the data
+|}
+See [[Super Mario Bros. 2 (SMAS+SMW)]].
+
+== Super Mario Bros. 3 ==
+=== Hidden menu and switch ===
+* '''Hidden title-screen menu''' (<code>$20:B940</code> USA, <code>$20:B953</code> EUR): the eighth title state, which no code selects. Confirmed (USA, EUR), forced in the emulator.
+* '''Switch <code>$0160</code> = <code>$80</code>''': only set by that menu; enables power-up cycling, the Goomba shoe toggle and no time-up death. Confirmed (USA, EUR), checked in the emulator.
+See [[Debug features]].
+
+=== Unreferenced level layouts ===
+'''Status: Candidates.''' 32 streams sit in gaps between the referenced layouts: 27 layouts and 5 enemy lists that only their headers name. Each layout has a well-formed header and parses to its <code>$FF</code> with at least one tileset. Nothing points to them: there is no 3-byte pointer anywhere in the ROM except from another layout in the list, and no 16-bit immediate with the address in traced code. Addresses and bytes are the same in USA and EUR. A tileset that parses is not proof of the tileset used.
+
+{| class="wikitable sortable"
+! Start !! Bytes !! Tileset that parses !! Alt. layout !! Alt. enemies
+|-
+| <code>$24:8C99</code> || 30 || 1 || — || —
+|-
+| <code>$24:8CB7</code> || 301 || 1 || <code>$24:A129</code> || <code>$27:EB10</code>
+|-
+| <code>$24:8ED4</code> || 161 || 1 || <code>$24:A147</code> || <code>$27:EB2F</code>
+|-
+| <code>$24:9B8B</code> || 24 || 1 || — || —
+|-
+| <code>$24:A147</code> || 52 || 1 || <code>$25:B79D</code> || <code>$27:F439</code>
+|-
+| <code>$24:A1D9</code> || 39 || 1 || — || —
+|-
+| <code>$24:B17C</code> || 153 || 3 || — || —
+|-
+| <code>$24:B215</code> || 67 || 3 || — || —
+|-
+| <code>$24:B449</code> || 67 || 3 || — || —
+|-
+| <code>$24:BC3B</code> || 412 || 3 || <code>$25:BE39</code> || <code>$27:F57D</code>
+|-
+| <code>$24:BF99</code> || 95 || 3 || <code>$24:BFF8</code> || <code>$27:ED57</code>
+|-
+| <code>$24:BFF8</code> || 372 || 3 || <code>$24:BF99</code> || <code>$27:E5B6</code>
+|-
+| <code>$24:CCDC</code> || 36 || 3 || — || —
+|-
+| <code>$24:DD01</code> || 39 || 3 || — || —
+|-
+| <code>$24:F026</code> || 313 || 3 || — || —
+|-
+| <code>$24:F234</code> || 140 || 4 || — || —
+|-
+| <code>$24:F2C0</code> || 140 || 4 || — || —
+|-
+| <code>$24:F890</code> || 347 || 3 || <code>$24:F9EB</code> || <code>$27:F285</code>
+|-
+| <code>$24:F9EB</code> || 30 || 12 || — || —
+|-
+| <code>$25:B8E6</code> || 97 || 1 || <code>$25:B782</code> || <code>$27:F431</code>
+|-
+| <code>$25:B947</code> || 108 || 5 || — || —
+|-
+| <code>$25:B9B3</code> || 91 || 3 || — || —
+|-
+| <code>$25:BE39</code> || 162 || 13 || <code>$24:BC3B</code> || <code>$27:EC8C</code>
+|-
+| <code>$25:C2F5</code> || 111 || 5 || — || —
+|-
+| <code>$25:E302</code> || 26 || 1 || — || —
+|-
+| <code>$26:8DA3</code> || 49 || 2 || — || —
+|-
+| <code>$26:9B7E</code> || 298 || 2 || — || —
+|}
+
+* Several link to each other as main area and alternate area, the way real levels do: <code>$24:8ED4</code> ↔ <code>$24:A147</code>, <code>$24:BC3B</code> ↔ <code>$25:BE39</code>, <code>$24:BF99</code> ↔ <code>$24:BFF8</code>, <code>$24:F890</code> → <code>$24:F9EB</code>.
+* <code>$24:8CB7</code> and <code>$25:B8E6</code> name alternate areas that ''are'' used by other levels.
+* <code>$25:9382</code> was left out: its only reference is from <code>$25:E33F</code>, an empty layout (header plus <code>$FF</code>) that nothing points to either.
+* Still to do: load each in an emulator.
+
+=== Other ===
+{| class="wikitable"
+! Item !! Address !! Status
+|-
+| '''Development text''': ASCII <code>NAK1989 S-CG-CADVer1.23 9b0</code> and 46 binary bytes after the last level data, before the padding; no code or pointer refers to it. Looks like a header left by a graphics tool. Identical in USA and EUR. || <code>$25:FF27</code>–<code>$25:FF6F</code> || read from the data
+|-
+| Object IDs <code>$0F</code>–<code>$16</code>, <code>$1D</code>, <code>$20</code>, <code>$4D</code>, <code>$4E</code>, <code>$9B</code>, <code>$9C</code> have init and main handlers that do nothing; <code>$0F</code>–<code>$15</code> and <code>$20</code> also have all-zero attributes || object tables in bank <code>$28</code> || Candidate unused object slots
+|-
+| <code>RTL</code> stub called every level frame; the 90 bytes after it are unreferenced || <code>$2A:841C</code> || read from the code
+|-
+| <code>$1019</code> is only ever written as 0, so the reel game's retry branch never runs || <code>$23:9977</code>, <code>$23:9B77</code> || read from the code
+|-
+| Tileset 0's handler entries point into <code>$FF</code> padding || <code>$29:C1EC</code> || read from the code
+|-
+| <code>NOP</code> runs that look like patched-out code || <code>$20:B7A3</code>, <code>$20:D0D9</code>, <code>$27:C527</code> || read from the code
+|}
+See [[Super Mario Bros. 3 (SMAS+SMW)]].
+
+== Super Mario World ==
+=== Unreferenced level data ===
+17 object streams sit in the gaps between the referenced ones in banks <code>$36</code>/<code>$37</code>. Each parses as a complete stream, together they fill their gaps exactly, and nothing in the ROM points at them (no 3-byte pointer anywhere, no 16-bit immediate in traced code). Bytes and addresses are identical in USA and EUR.
+
+'''Status: loaded in the emulator (USA).''' The check enters Yoshi's House and swaps in a used "donor" level whose layer 1, layer 2 and sprite-table entries are patched to point at the stream. Every stream loads and runs. The donor supplies the entrance, so some start positions are wrong; that comes from the test, not the data.
+
+{| class="wikitable"
+! Stream !! Bytes !! Screens !! What it is
+|-
+| <code>$36:8063</code> || 90 || 8 || Sky room: a small starting ledge, rows of coins, two rows of cloud blocks, columns of yellow blocks, and a ledge with an upright green pipe at the end. Looks like a complete bonus room.
+|-
+| <code>$36:80BD</code> || 123 || 8 || Mushroom-top platforms on trellis stalks, bare thin poles, pipes of different heights, an upside-down hanging pipe and a row of question blocks.
+|-
+| <code>$36:8138</code> || 282 || 11 || Castle: a flat stone floor with nine doors, each labelled in coins: "B", then the Roman numerals I to VIII. A door hub.
+|-
+| <code>$36:8264</code> + <code>$36:82EB</code> || 135 + 177 || 11 || One cave room: layer 1 is orange hills and staircases; layer 2 is the rock ceiling, lava, a pipe and a sideways exit pipe at the right end.
+|-
+| <code>$36:839C</code> || 15 || 2 || Castle: a stone floor with two stone blocks.
+|-
+| <code>$36:83AB</code> + <code>$36:8501</code> || 342 + 60 || 12 || Castle: a variant of used level <code>$1A</code> with the same header and many of the same objects; it ends in pits with crushers instead of the exit section.
+|-
+| <code>$36:853D</code> || 36 || 8 || No timer: a flat grass floor across every screen and a tall yellow pipe hanging from the top at the left. Looks like a test room.
+|-
+| <code>$36:8675</code> || 18 || 2 || A house front with a doorway and two goal posts; the same objects as the room of used level <code>$C4</code>.
+|-
+| <code>$36:E9FB</code> || 181 || 7 || Side-pipe room: dirt hills, pits, pipes, a large coin, exit pipe on the right.
+|-
+| <code>$36:EAB0</code> || 91 || 7 || Side-pipe room: diagonal dirt ridges, exit pipe on the right.
+|-
+| <code>$36:EB72</code> || 76 || 4 || Side-pipe room: rolling hills, exit pipe on the right.
+|-
+| <code>$36:EBBE</code> || 102 || 4 || Side-pipe room: blue pipes, piles of blue blocks, dotted-outline blocks, a gap and a staircase.
+|-
+| <code>$36:EC7E</code> || 75 || 4 || Side-pipe room: a pit, a stepped mound, an arrow sign and goal posts on screen 2, where used level <code>$CD</code> has its goal.
+|-
+| <code>$37:8060</code> + <code>$37:8081</code> || 33 + 15 || 2 || A house front and goal posts on layer 1; bushes and clouds on layer 2.
+|}
+The five side-pipe rooms have nearly the same headers as used levels <code>$CF</code>, <code>$CE</code> and <code>$CD</code> but different layouts, so they look like earlier versions of those rooms. The three pairs with identical headers are the two layers of one room each.
+
+=== Unreferenced sprite lists ===
+Seven sprite lists in <code>$37:C300</code>–<code>$37:C406</code> are not pointed to by any entry of the sprite-list table at <code>$35:EC00</code>. Each parses as a complete list, and together they fill the space between <code>$FF</code> filler and the referenced lists exactly. Same bytes in USA and EUR. Loaded with the unused levels in the emulator (USA):
+{| class="wikitable"
+! Start !! Bytes !! Sprites !! Header !! Fit
+|-
+| <code>$37:C300</code> || 14 || 4 || <code>$03</code> || no match found
+|-
+| <code>$37:C30E</code> || 50 || 16 || <code>$00</code> || fits <code>$36:80BD</code>: 14 of 16 sprites on solid ground; the <code>$8F</code> sprites appear as small checkered caps on the bare poles
+|-
+| <code>$37:C375</code> || 38 || 12 || <code>$80</code> || fits the <code>$36:8264</code> cave pair best by position, but its sprites appear and then vanish; not confirmed
+|-
+| <code>$37:C39B</code> || 14 || 4 || <code>$00</code> || fits <code>$36:839C</code>: all four sprites stand on the two stone blocks as fire sparks circling them
+|-
+| <code>$37:C3A9</code> || 50 || 16 || <code>$00</code> || fits the <code>$36:83AB</code> pair: almost the same list as used level <code>$1A</code>'s own
+|-
+| <code>$37:C3FD</code> || 5 || 1 || <code>$00</code> || puts the goal tape between the posts of the two goal rooms
+|-
+| <code>$37:C402</code> || 5 || 1 || <code>$00</code> || puts a goal tape on screen 1; fits none of the unused rooms
+|}
+
+=== Other ===
+{| class="wikitable"
+! Item !! Address !! Status
+|-
+| '''Debug code behind <code>BRA</code>''': five blocks in USA, four in EUR (free movement, power-up cycle, input test, Yoshi-colour cycle, overworld tile test); see [[Debug features#Super Mario World]] || banks <code>$30</code>, <code>$34</code> || Confirmed in code (USA, EUR); not checked in an emulator
+|-
+| '''File-erase menu''' (game mode 9) built for an older three-file layout; no code dispatches mode 9 || USA <code>$30:9AF8</code>, EUR <code>$30:9B42</code> || unreachable, confirmed in the emulator
+|-
+| '''Sprite <code>$36</code>''': its main-routine pointer <code>$E41F</code> points at a 2-byte data table; no level data found spawns it || table entry <code>$31:8638</code>, data <code>$31:E41F</code> || read from the code; not checked in an emulator
+|-
+| Sprite <code>$12</code>'s main routine is a bare <code>RTS</code> || <code>$31:F87B</code> || read from the code
+|-
+| Cluster sprite type 2 has a null pointer || <code>$32:F825</code> || read from the code
+|-
+| The third shooter entry points at the <code>RTS</code> that ends <code>SMW_RunShooters</code> || <code>$32:B3AA</code> || read from the code
+|-
+| The 15th entry of the rectangle tile table (tile <code>$165</code>) is never used || <code>$2C:A8C2</code> || read from the code
+|}
+See [[Super Mario World (SMAS+SMW)]].
+
+== Further candidates ==
+The second routine-naming pass found more unreachable code, empty stubs and possible bugs in every game (for example an unused level-start path with its own title card in Super Mario Bros. 2, a stubbed object handler in Super Mario Bros. 3, and a disabled Yoshi effect in Super Mario World). They are read from the code and not yet checked in the emulator; the list is in <code>docs/unused_and_hidden.md</code>, section "Second naming round".
+
+== See also ==
+* [[Debug features]]
+* [[Save data]]
+* [[Differences from Super Mario All-Stars]] (leftovers removed from the original)
+
+'''Sources in the repository:''' <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/shell.md</code>, <code>PROGRESS.md</code>, <code>config/usa/00_shell.cfg</code>, <code>config/usa/31_smw_unused_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/usa/41_smb3_unused_levels.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/eur/50_smb1_levels.cfg</code>, <code>tools/checks/smw_unused_levels.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Unused content]]

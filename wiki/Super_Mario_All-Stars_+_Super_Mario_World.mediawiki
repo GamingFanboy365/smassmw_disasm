@@ -1,0 +1,113 @@
+'''Super Mario All-Stars + Super Mario World''' is a Super Nintendo Entertainment System cartridge that holds the four NES remakes of ''Super Mario All-Stars'' together with ''Super Mario World''. ''Super Mario All-Stars'' itself is a 1993 compilation developed and published by Nintendo, containing remakes of four Super Mario games first released for the NES; Nintendo re-released it as ''Super Mario All-Stars + Super Mario World'', in North America in December 1994; sources differ on the European release date.<ref>https://en.wikipedia.org/wiki/Super_Mario_All-Stars</ref><ref>https://www.mariowiki.com/Super_Mario_All-Stars_%2B_Super_Mario_World</ref>
+
+This article describes the cartridge as it is documented by the ''smassmw_disasm'' project, a disassembly that covers both the USA and the European (EUR) release and rebuilds both ROM images byte for byte. Technical statements come from the project's documentation, annotation files and generated source.
+
+{| class="wikitable"
+|+ Summary
+|-
+! Platform
+| Super NES (SNES)
+|-
+! Releases covered
+| USA and Europe
+|-
+! Internal title
+| USA: <code>ALL_STARS + WORLD</code><br/>EUR: <code>MARIO_ALLSTARS+WORLD</code>
+|-
+! ROM size
+| 2,621,440 bytes (2.5 MiB), 80 banks of 32 KiB, SNES banks <code>$00</code>–<code>$4F</code>
+|-
+! Mapping
+| LoROM, SlowROM (header map mode <code>$20</code>)
+|-
+! Cartridge type
+| <code>$02</code>: ROM + SRAM + battery
+|-
+! Header ROM size byte
+| <code>$0C</code> (4 MB), although the image is 2.5 MB
+|-
+! Header location
+| <code>$00:FFC0</code>; only EUR has an extended header
+|-
+! SHA-1 (USA)
+| <code>d245e41a2b590f7d63666b0772cbddfb26f254a2</code> (no copier header)
+|-
+! SHA-1 (EUR)
+| <code>be560f0a8de05e432b34be768198ef3defb13cb6</code> (no copier header)
+|-
+! Contents
+| a game-select shell and five game modules
+|}
+
+== Contents of the cartridge ==
+The cartridge consists of a '''shell''' in bank <code>$00</code> and five '''game modules'''. The shell boots the console, shows the title and game-select screens, manages the save data and dispatches the interrupts; see [[Game-select shell]]. Each game module begins with three <code>JMP</code> instructions at <code>$xx:8000</code>: Init, NMI and IRQ.
+
+{| class="wikitable"
+|+ Game modules
+! Index (<code>$7FFF00</code>) !! Game !! Entry bank !! Banks !! Init (USA / EUR) !! NMI (USA / EUR) !! IRQ (USA / EUR)
+|-
+| 1 || [[Super Mario Bros. (SMAS+SMW)|Super Mario Bros.]] || <code>$03</code> || <code>$03</code>–<code>$05</code> || <code>$03:8015</code> || <code>$03:8308</code> / <code>$03:830D</code> || <code>$03:850D</code> / <code>$03:8518</code>
+|-
+| 2 || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Super Mario Bros.: The Lost Levels]] || <code>$0D</code> || <code>$0D</code>–<code>$0F</code>, also calls into <code>$04</code> || <code>$0D:800D</code> || <code>$0D:818D</code> / <code>$0D:8176</code> || <code>$0D:83A0</code> / <code>$0D:838F</code>
+|-
+| 3 || [[Super Mario Bros. 2 (SMAS+SMW)|Super Mario Bros. 2]] || <code>$11</code> || <code>$11</code>–<code>$15</code> || <code>$11:803C</code> || <code>$11:921E</code> / <code>$11:921B</code> || <code>$11:95C8</code> / <code>$11:95C5</code>
+|-
+| 4 || [[Super Mario Bros. 3 (SMAS+SMW)|Super Mario Bros. 3]] || <code>$20</code> || <code>$20</code>–<code>$2A</code> || <code>$20:A0DB</code> / <code>$20:A0DC</code> || <code>$20:F000</code> || <code>$20:F304</code>
+|-
+| 5 || [[Super Mario World (SMAS+SMW)|Super Mario World]] || <code>$30</code> || <code>$2B</code>, <code>$2C</code>, <code>$30</code>–<code>$37</code> || <code>$30:800D</code> || <code>$30:8167</code> / <code>$30:81D0</code> || <code>$30:8366</code> / <code>$30:83D1</code>
+|}
+
+The modules were identified from the shell's game index and from text found in their banks (for example "THANK YOU MARIO! BUT OUR PRINCESS IS IN…" in bank <code>$03</code>, and character-select text naming TOAD in the Super Mario Bros. 2 banks). The project's ROM map records that the identities of modules 4 and 5 rest on elimination and code structure and lists an in-emulator confirmation as still to do.
+
+The remaining banks hold graphics, sound programs and music, level data and tables. Super Mario World uses compressed graphics in banks <code>$4A</code>–<code>$4D</code> and sound data in <code>$4E</code>–<code>$4F</code>; eight banks of Super Mario Bros. 3 data sit in <code>$40</code>–<code>$47</code>. See [[ROM map]] for a bank-by-bank table.
+
+== How the shell starts a game ==
+* The shell's state machine (<code>RunShellState</code>, <code>$00:80C7</code>) jumps through three byte tables indexed by <code>$E0</code>.
+* State 7 (<code>ShellState_UploadGameSPC</code>, <code>$00:8A37</code>) sends the selected game's sound program to the SPC700.
+* State 8 (<code>ShellState_LaunchGame</code>, <code>$00:81A3</code>) clears WRAM, sets <code>$7F:FF00</code> to the game number and jumps (<code>JML</code>) to the game's entry at <code>bank:8000</code>, taken from <code>GameEntryPtrs</code> (<code>$00:8194</code>; banks <code>$03</code>, <code>$0D</code>, <code>$11</code>, <code>$20</code>, <code>$30</code>).
+* While a game runs, the shell's NMI handler (<code>$00:830E</code>) calls the game's NMI through <code>NMIGameDispatch</code> (<code>$00:8302</code>), indexed by <code>$7FFF00</code>: entries 1–5 call <code>JSL $xx8003</code>. The IRQ handler works the same way through <code>IRQGameDispatch</code> (<code>$00:839D</code>).
+* Each game's Init repeats the shell's SRAM-mirroring (copier) test.
+* Games return to the menu by jumping to <code>Shell_ExitToGameSelect</code> (<code>$00:80DE</code>).
+
+== Text ==
+Text in the games is stored as 16-bit tilemap words. In modules 1 and 2 and in the shell, letters start at tile <code>$0A</code> (<code>A</code> = <code>$0A</code>) and digits at <code>$00</code>.
+
+== The two regions ==
+The project covers the USA and the European release. Both are 2,621,440 bytes. A byte-for-byte comparison finds 39 of the 80 banks identical; all five game modules' code banks differ. At boot, the shell checks the console's region (bit 4 of <code>$213F</code>) and shows a lockout screen on the wrong console type.
+
+According to the project's comparison with the original ''Super Mario All-Stars'', the USA cartridge uses the European revision of the NES games (without their PAL timing changes), while the European cartridge has a few changes of its own. See [[Regional differences]] and [[Differences from Super Mario All-Stars]].
+
+== State of the disassembly ==
+The assembly source is generated from the base ROMs and hand-written annotation files (<code>config/usa/*.cfg</code>, <code>config/eur/*.cfg</code>) by a recursive-descent 65C816 tracer. Anything not yet classified is included as <code>incbin</code> ranges of the base ROM, so the build is always exact. ROM images are not part of the repository.
+
+The progress tracker (<code>PROGRESS.md</code>) reports the following figures. They are a '''snapshot''' taken when this article was written (December 2026); the tracker is regenerated as work continues, so the current numbers may differ.
+
+{| class="wikitable"
+|+ Progress snapshot
+! ROM !! Overall !! Classified bytes !! Named routines
+|-
+| USA || 77.46% || 74.33% || 80.59% (6111 of 7583; 1548 derived)
+|-
+| EUR || 75.53% || 74.45% || 76.61% (5820 of 7597; 1326 derived)
+|}
+
+"Classified" counts ROM bytes whose role is known (traced code, pointer tables, data with known start and size, and padding). "Named" counts routines with a real name instead of an automatic <code>CODE_xxxxxx</code> label. "Overall" is the mean of the two.
+
+The project's documentation states that the repository contains no bytes from the original ''Super Mario All-Stars'' ROMs; differences from that game are described in words and addresses only.
+
+== See also ==
+* [[ROM map]]
+* [[Game-select shell]]
+* [[Save data]]
+* [[Debug features]]
+* [[Unused content]]
+* [[Differences from Super Mario All-Stars]]
+* [[Regional differences]]
+
+'''Sources in the repository:''' <code>README.md</code>, <code>PROGRESS.md</code>, <code>docs/rom_map.md</code>, <code>docs/comparison/README.md</code>, <code>docs/comparison/shell.md</code>, <code>docs/generated/region_diff.md</code>, <code>config/usa/00_shell.cfg</code>, <code>config/usa/05_shell_names.cfg</code>, <code>config/usa/10_games.cfg</code>, <code>config/eur/10_games.cfg</code>.
+
+== References ==
+<references/>
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:SNES ROM documentation]]

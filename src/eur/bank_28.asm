@@ -1491,14 +1491,14 @@ CODE_288D65:
   INY                                   ; $288D6E
   STY.w $0578                           ; $288D6F
 
-CODE_288D72:
-  LDA.b #$17                            ; $288D72
+SMB3_ItemCollect_Sound0C:
+  LDA.b #$17                            ; $288D72  $0554 = $17, sound $1200 = $0C, then SMB3_ItemCollectAndDelete
   STA.w $0554                           ; $288D74
   LDA.b #$0C                            ; $288D77
   STA.w $1200                           ; $288D79
   BRA CODE_288D81                       ; $288D7C
 CODE_288D7E:
-  JSR CODE_288EBF                       ; $288D7E
+  JSR SMB3_QueueSound1200_0A            ; $288D7E
 CODE_288D81:
   JSL SMB3_ItemCollectAndDelete         ; $288D81
   RTL                                   ; $288D85
@@ -1508,26 +1508,26 @@ SMB3_ObjInit_Mushroom:
   STA.w $0520,x                         ; $288D8B
   LDA.w $0586                           ; $288D8E
   BEQ CODE_288D9E                       ; $288D91
-  JSR CODE_288DB0                       ; $288D93
+  JSR SMB3_ItemSetXSpeedFromPlayerX     ; $288D93
   LDY.b #$C8                            ; $288D96
-  JSL CODE_288DAB                       ; $288D98
+  JSL SMB3_ObjSetYSpeedAndA7FromY       ; $288D98
   BRA CODE_288DA5                       ; $288D9C
 CODE_288D9E:
   LDY.b #$10                            ; $288D9E
   LDA.w $057D                           ; $288DA0
-  BEQ CODE_288DAB                       ; $288DA3
+  BEQ SMB3_ObjSetYSpeedAndA7FromY       ; $288DA3
 CODE_288DA5:
   LDA.b #$3D                            ; $288DA5
   STA.w $0518,x                         ; $288DA7
   RTL                                   ; $288DAA
 
-CODE_288DAB:
-  STY.b $9E,x                           ; $288DAB
+SMB3_ObjSetYSpeedAndA7FromY:
+  STY.b $9E,x                           ; $288DAB  $9E,x = $A7,x = Y
   STY.b $A7,x                           ; $288DAD
   RTL                                   ; $288DAF
 
-CODE_288DB0:
-  LDY.b #$10                            ; $288DB0
+SMB3_ItemSetXSpeedFromPlayerX:
+  LDY.b #$10                            ; $288DB0  $8C,x = +$10 if player X bit 4 set, else -$10
   LDA.b $5E                             ; $288DB2
   AND.b #$10                            ; $288DB4
   BNE CODE_288DBA                       ; $288DB6
@@ -1643,14 +1643,14 @@ SMB3_SuperMushroomTouch:
   STA.b $00                             ; $288E96
 
 CODE_288E98:
-  JSR CODE_288EBF                       ; $288E98
+  JSR SMB3_QueueSound1200_0A            ; $288E98
   LDA.b $BB                             ; $288E9B
   BNE SMB3_ItemCollectAndDelete         ; $288E9D
   LDA.b #$02                            ; $288E9F
   STA.w $0578                           ; $288EA1
   LDA.w $0577                           ; $288EA4
   BEQ CODE_288EAE                       ; $288EA7
-  JSL CODE_288D72                       ; $288EA9
+  JSL SMB3_ItemCollect_Sound0C          ; $288EA9
   RTL                                   ; $288EAD
 CODE_288EAE:
   LDA.b #$2F                            ; $288EAE
@@ -1663,8 +1663,8 @@ SMB3_ItemCollectAndDelete:
   STA.w $0661,x                         ; $288EBB
   RTL                                   ; $288EBE
 
-CODE_288EBF:
-  LDA.b #$0A                            ; $288EBF
+SMB3_QueueSound1200_0A:
+  LDA.b #$0A                            ; $288EBF  $1200 = $0A
   STA.w $1200                           ; $288EC1
   RTS                                   ; $288EC4
 
@@ -1846,7 +1846,7 @@ SMB3_ObjInit_19:
   STA.w $0520,x                         ; $289007
   LDA.w $0586                           ; $28900A
   BEQ CODE_289015                       ; $28900D
-  JSR CODE_288DB0                       ; $28900F
+  JSR SMB3_ItemSetXSpeedFromPlayerX     ; $28900F
   JMP CODE_28901C                       ; $289012
 CODE_289015:
   LDY.b #$10                            ; $289015
@@ -1898,7 +1898,7 @@ CODE_289064:
   LDA.b #$03                            ; $28906D
   STA.w $0578                           ; $28906F
 CODE_289072:
-  JSR CODE_288EBF                       ; $289072
+  JSR SMB3_QueueSound1200_0A            ; $289072
   LDA.b #$00                            ; $289075
   STA.w $0661,x                         ; $289077
   STA.w $057A                           ; $28907A
@@ -2175,7 +2175,7 @@ SMB3_ObjTouch_1E:
 CODE_2892A1:
   CMP.b #$03                            ; $2892A1
   BNE CODE_2892AA                       ; $2892A3
-  JSR CODE_288EBF                       ; $2892A5
+  JSR SMB3_QueueSound1200_0A            ; $2892A5
   BNE CODE_2892B9                       ; $2892A8
 CODE_2892AA:
   LDA.b #$0C                            ; $2892AA
@@ -2412,7 +2412,7 @@ CODE_28946C:
   JSL SMB3_ObjDraw32x16_Long            ; $28946C
   RTL                                   ; $289470
 SMB3_ObjMain_21:
-  JSR CODE_28949B                       ; $289471
+  JSR SMB3_WorldBossMoveAndTurnAtWalls  ; $289471
   LDA.w $0565                           ; $289474
   ORA.b #$04                            ; $289477
   STA.w $0769,x                         ; $289479
@@ -2426,12 +2426,12 @@ SMB3_ObjTouch_21:
   LDA.w $0671,x                         ; $28948E
   SEC                                   ; $289491
   SBC.b #$20                            ; $289492
-  JSL CODE_20F58A                       ; $289494
+  JSL SMB3_PushPlayerSlot1D9CAndQueue   ; $289494
   LDX.b $9B                             ; $289498
   RTL                                   ; $28949A
 
-CODE_28949B:
-  JSL SMB3_ObjMoveWithGravity           ; $28949B
+SMB3_WorldBossMoveAndTurnAtWalls:
+  JSL SMB3_ObjMoveWithGravity           ; $28949B  gravity move, ceiling stop, reverse at walls, floor align
   LDA.b $A7,x                           ; $28949F
   AND.b #$08                            ; $2894A1
   BEQ CODE_2894A7                       ; $2894A3
@@ -2492,7 +2492,7 @@ DATA_289500:
   dw SMB3_WorldBossState_06             ; $28950C
   dw SMB3_WorldBossState_07             ; $28950E
 SMB3_WorldBossState_01:
-  JSR CODE_28981D                       ; $289510
+  JSR SMB3_WorldBossAnimate             ; $289510
   LDA.b $9C                             ; $289513
   BNE CODE_289555                       ; $289515
   LDA.w $0520,x                         ; $289517
@@ -2548,11 +2548,11 @@ CODE_289560:
   BNE CODE_289580                       ; $28957C
   DEC.b $55                             ; $28957E
 CODE_289580:
-  JSR CODE_28981D                       ; $289580
+  JSR SMB3_WorldBossAnimate             ; $289580
   LDA.b $9C                             ; $289583
   BNE CODE_2895BD                       ; $289585
   JSR CODE_289C50                       ; $289587
-  JSR CODE_28964E                       ; $28958A
+  JSR SMB3_WorldBossCheckDefeated       ; $28958A
   JSL SMB3_ObjCheckPlayerContactRun_Long; $28958D
   JSL SMB3_ObjCalcXDistToPlayerDiv4     ; $289591
   LDA.w $0520,x                         ; $289595
@@ -2653,8 +2653,8 @@ CODE_28964A:
 CODE_28964D:
   RTS                                   ; $28964D
 
-CODE_28964E:
-  LDA.w $1CF6,x                         ; $28964E
+SMB3_WorldBossCheckDefeated:
+  LDA.w $1CF6,x                         ; $28964E  hit counter $1CF6,x = 0: $4D,x = 2, SMB3_WorldBossTakeStomp
   BNE CODE_28964D                       ; $289651
   LDA.b #$02                            ; $289653
   STA.b $4D,x                           ; $289655
@@ -2860,7 +2860,7 @@ CODE_2897B8:
   LDA.w $0727                           ; $2897C6
   CMP.b #$05                            ; $2897C9
   BNE SMB3_WorldBossTakeStomp           ; $2897CB
-  JSR CODE_289E2A                       ; $2897CD
+  JSR SMB3_WorldBossSpawnObj75          ; $2897CD
 
 SMB3_WorldBossTakeStomp:
   LDA.b #$00                            ; $2897D0  $4D hits; at 3 every other object becomes a puff (state 8)
@@ -2906,8 +2906,8 @@ CODE_2897FD:
 CODE_28981C:
   RTL                                   ; $28981C
 
-CODE_28981D:
-  LDA.b $9C                             ; $28981D
+SMB3_WorldBossAnimate:
+  LDA.b $9C                             ; $28981D  while $0520: frame $0669,x cycles via $21:B991/$21:B993, attr $21:B995; sound $48 every 10 ($02E1)
   BNE CODE_28985C                       ; $28981F
   LDA.w $0520,x                         ; $289821
   BEQ CODE_28985C                       ; $289824
@@ -3281,7 +3281,7 @@ SMB3_WorldBossState_06:
   LDA.w $0518,x                         ; $289AFE
   CMP.b #$9A                            ; $289B01
   BCS CODE_289B08                       ; $289B03
-  JSR CODE_289EA7                       ; $289B05
+  JSR SMB3_StepFixedColorUp             ; $289B05
 CODE_289B08:
   LDA.w $0518,x                         ; $289B08
   BNE CODE_289B10                       ; $289B0B
@@ -3292,7 +3292,7 @@ CODE_289B10:
   JSL SMB3_CountDownTimeBonus           ; $289B13
   RTS                                   ; $289B17
 SMB3_WorldBossState_07:
-  JSR CODE_289EA7                       ; $289B18
+  JSR SMB3_StepFixedColorUp             ; $289B18
   JSR CODE_289B10                       ; $289B1B
   BNE CODE_289B37                       ; $289B1E
   LDA.b $55                             ; $289B20
@@ -3531,7 +3531,7 @@ CODE_289CC3:
 CODE_289CC4:
   JSR CODE_289D49                       ; $289CC4
   JSL SMB3_ObjCheckPlayerContactRun_Long; $289CC7
-  JSR CODE_28964E                       ; $289CCB
+  JSR SMB3_WorldBossCheckDefeated       ; $289CCB
   LDA.b $9C                             ; $289CCE
   ORA.w $0520,x                         ; $289CD0
   BNE CODE_289D48                       ; $289CD3
@@ -3572,7 +3572,7 @@ CODE_289D0D:
   AND.b #$3F                            ; $289D1D
   ORA.b #$80                            ; $289D1F
   STA.w $1FD2,x                         ; $289D21
-  JSR CODE_289E2A                       ; $289D24
+  JSR SMB3_WorldBossSpawnObj75          ; $289D24
 CODE_289D27:
   LDA.w $0776,x                         ; $289D27
   AND.b #$01                            ; $289D2A
@@ -3611,7 +3611,7 @@ CODE_289D53:
   PHA                                   ; $289D5F
   SBC.b #$00                            ; $289D60
   STA.b $56,x                           ; $289D62
-  JSR CODE_28981D                       ; $289D64
+  JSR SMB3_WorldBossAnimate             ; $289D64
   PLA                                   ; $289D67
   STA.b $56,x                           ; $289D68
   PLA                                   ; $289D6A
@@ -3704,8 +3704,8 @@ CODE_289DD3:
 CODE_289E29:
   RTS                                   ; $289E29
 
-CODE_289E2A:
-  LDY.b #$02                            ; $289E2A
+SMB3_WorldBossSpawnObj75:
+  LDY.b #$02                            ; $289E2A  ID $75 in the first free slot 2..0, 32 px below / 4 px right of the boss
 CODE_289E2C:
   LDA.w $0661,y                         ; $289E2C
   BEQ CODE_289E35                       ; $289E2F
@@ -3746,7 +3746,7 @@ CODE_289E35:
   RTS                                   ; $289E78
 
 CODE_289E79:
-  JSR CODE_289E2A                       ; $289E79
+  JSR SMB3_WorldBossSpawnObj75          ; $289E79
   BMI CODE_289EA6                       ; $289E7C
   LDA.b #$01                            ; $289E7E
   STA.w $0068,y                         ; $289E80
@@ -3769,8 +3769,8 @@ CODE_289E9E:
 CODE_289EA6:
   RTS                                   ; $289EA6
 
-CODE_289EA7:
-  LDA.b $15                             ; $289EA7
+SMB3_StepFixedColorUp:
+  LDA.b $15                             ; $289EA7  COLDATA shadows (see SMB3_SetFixedColorFromPal1300): every 4 frames G $0206 -> $57, B $0207 -> $9F; every 8 frames R $0205 -> $2D
   BIT.b #$03                            ; $289EA9
   BNE CODE_289EC9                       ; $289EAB
   INC.w $0206                           ; $289EAD
@@ -4139,7 +4139,7 @@ SMB3_ObjMain_40:
   BNE CODE_28B272                       ; $28B275
   JSL SMB3_ObjMoveWithGravity           ; $28B277
   JSL SMB3_ObjInteractBumpAndPlayer_Long; $28B27B
-  JSR CODE_28B91F                       ; $28B27F
+  JSR SMB3_ObjAlignToFloorIfLanded      ; $28B27F
   LDA.b $A7,x                           ; $28B282
   AND.b #$03                            ; $28B284
   BEQ CODE_28B2DA                       ; $28B286
@@ -4352,7 +4352,7 @@ CODE_28B3FD:
   ROR                                   ; $28B422
   ROR                                   ; $28B423
   TSB.b $07                             ; $28B424
-  JSL CODE_27AA8E                       ; $28B426
+  JSL SMB3_GetCyclingPalette4           ; $28B426
   ASL                                   ; $28B42A
   STA.b $03                             ; $28B42B
   PLA                                   ; $28B42D
@@ -4410,13 +4410,13 @@ CODE_28B489:
   AND.b #$0F                            ; $28B489
   STA.l $7E3977,x                       ; $28B48B
   LDA.w $BC50,y                         ; $28B48F
-  JSR CODE_28B4C7                       ; $28B492
+  JSR SMB3_SelectNibbleBy00Bit7         ; $28B492
   STA.l $7E3979,x                       ; $28B495
   LDA.w $BC68,y                         ; $28B499
-  JSR CODE_28B4C7                       ; $28B49C
+  JSR SMB3_SelectNibbleBy00Bit7         ; $28B49C
   STA.l $7E3975,x                       ; $28B49F
   LDA.w $BC80,y                         ; $28B4A3
-  JSR CODE_28B4C7                       ; $28B4A6
+  JSR SMB3_SelectNibbleBy00Bit7         ; $28B4A6
   TAY                                   ; $28B4A9
   AND.b #$80                            ; $28B4AA
   STA.w $0722,x                         ; $28B4AC
@@ -4441,8 +4441,8 @@ CODE_28B4C3:
   LSR                                   ; $28B4C5
   RTS                                   ; $28B4C6
 
-CODE_28B4C7:
-  BIT.b $00                             ; $28B4C7
+SMB3_SelectNibbleBy00Bit7:
+  BIT.b $00                             ; $28B4C7  A & $F0, or (A << 4) & $F0 when $00 bit 7 is set
   BPL CODE_28B4CF                       ; $28B4C9
   ASL                                   ; $28B4CB
   ASL                                   ; $28B4CC
@@ -4506,7 +4506,7 @@ CODE_28B51A:
   TYA                                   ; $28B52A
   PHA                                   ; $28B52B
   LDY.b #$00                            ; $28B52C
-  JSL CODE_27DF0B                       ; $28B52E
+  JSL SMB3_ObjSplashAtWaterSurface      ; $28B52E
   BCC CODE_28B538                       ; $28B532
   JSL SMB3_ObjReadCollisionTiles        ; $28B534
 CODE_28B538:
@@ -4526,7 +4526,7 @@ CODE_28B538:
   LDY.b $9E,x                           ; $28B552
   BMI CODE_28B587                       ; $28B554
   LDY.b #$01                            ; $28B556
-  JSL CODE_27DF0B                       ; $28B558
+  JSL SMB3_ObjSplashAtWaterSurface      ; $28B558
   BCS CODE_28B575                       ; $28B55C
   LDA.b $5F,x                           ; $28B55E
   AND.b #$08                            ; $28B560
@@ -4600,8 +4600,8 @@ SMB3_ObjMain_30:
   BNE CODE_28B5E1                       ; $28B5DB
   JSL SMB3_ObjMoveX                     ; $28B5DD
 CODE_28B5E1:
-  JSR CODE_28B91F                       ; $28B5E1
-  JSR CODE_28B6BC                       ; $28B5E4
+  JSR SMB3_ObjAlignToFloorIfLanded      ; $28B5E1
+  JSR SMB3_ObjCountWhileUnwatched       ; $28B5E4
   LDY.b #$04                            ; $28B5E7
   LDA.b $A7,x                           ; $28B5E9
   AND.b #$04                            ; $28B5EB
@@ -4714,8 +4714,8 @@ CODE_28B6B8:
   JSR CODE_28B5F8                       ; $28B6B8
   RTL                                   ; $28B6BB
 
-CODE_28B6BC:
-  LDY.b $68,x                           ; $28B6BC
+SMB3_ObjCountWhileUnwatched:
+  LDY.b $68,x                           ; $28B6BC  $68,x counts up to $14 while the player ($BD) faces away, reset to 0 when facing it
   JSL SMB3_ObjCalcXDistToPlayerDiv4     ; $28B6BE
   EOR.b $BD                             ; $28B6C2
   ASL                                   ; $28B6C4
@@ -4729,7 +4729,7 @@ CODE_28B6C9:
 CODE_28B6D0:
   RTS                                   ; $28B6D0
 SMB3_ObjMain_2F:
-  JSR CODE_28B6BC                       ; $28B6D1
+  JSR SMB3_ObjCountWhileUnwatched       ; $28B6D1
   BCS CODE_28B6DE                       ; $28B6D4
   LDA.b #$00                            ; $28B6D6
   STA.b $8C,x                           ; $28B6D8
@@ -4774,7 +4774,7 @@ CODE_28B729:
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $28B729
   JSL SMB3_ObjCalcHOffscreen            ; $28B72D
   JSL SMB3_ObjDraw16x16_Long            ; $28B731
-  JSL CODE_29A3C2                       ; $28B735
+  JSL SMB3_ObjDrawWithAfterimages       ; $28B735
   RTL                                   ; $28B739
 
 SMB3_ObjCullAndDraw16x16:
@@ -5056,13 +5056,13 @@ SMB3_ObjMoveAndTurnAtWalls:
 CODE_28B911:
   LDA.b $A7,x                           ; $28B911
   AND.b #$03                            ; $28B913
-  BEQ CODE_28B91F                       ; $28B915
+  BEQ SMB3_ObjAlignToFloorIfLanded      ; $28B915
   LDA.b $8C,x                           ; $28B917
-  BEQ CODE_28B91F                       ; $28B919
+  BEQ SMB3_ObjAlignToFloorIfLanded      ; $28B919
   JSL SMB3_ObjReverseXSpeed             ; $28B91B
 
-CODE_28B91F:
-  LDA.b $A7,x                           ; $28B91F
+SMB3_ObjAlignToFloorIfLanded:
+  LDA.b $A7,x                           ; $28B91F  SMB3_ObjAlignToFloor when $A7,x bit 2 (floor)
   AND.b #$04                            ; $28B921
   BEQ CODE_28B929                       ; $28B923
   JSL SMB3_ObjAlignToFloor              ; $28B925
@@ -5309,7 +5309,7 @@ CODE_28BADC:
   BEQ CODE_28BB00                       ; $28BAE3
   LSR                                   ; $28BAE5
   BNE CODE_28BAF2                       ; $28BAE6
-  JSR CODE_28BC0C                       ; $28BAE8
+  JSR SMB3_ObjSpawnSpecObj07            ; $28BAE8
   LDA.b $68,x                           ; $28BAEB
   BEQ CODE_28BAF2                       ; $28BAED
   INC.w $0518,x                         ; $28BAEF
@@ -5322,7 +5322,7 @@ CODE_28BAF2:
   STA.w $0669,x                         ; $28BAFB
   BPL CODE_28BB59                       ; $28BAFE
 CODE_28BB00:
-  JSR CODE_28BC43                       ; $28BB00
+  JSR SMB3_ObjSetXSpeedFromFacing       ; $28BB00
   LDA.b $A7,x                           ; $28BB03
   AND.b #$04                            ; $28BB05
   BEQ CODE_28BB44                       ; $28BB07
@@ -5456,8 +5456,8 @@ CODE_28BBB5:
   SEP.b #$10                            ; $28BC09
   RTL                                   ; $28BC0B
 
-CODE_28BC0C:
-  JSL SMB3_FindFreeSpecObjSlot          ; $28BC0C
+SMB3_ObjSpawnSpecObj07:
+  JSL SMB3_FindFreeSpecObjSlot          ; $28BC0C  special object 7 at the object's X, 14 px up, X speed 4x facing speed
   BNE CODE_28BC42                       ; $28BC10
   STA.b $68,x                           ; $28BC12
   LDA.b #$07                            ; $28BC14
@@ -5473,7 +5473,7 @@ CODE_28BC0C:
   LDA.b $56,x                           ; $28BC2B
   SBC.b #$00                            ; $28BC2D
   STA.w $1FD7,y                         ; $28BC2F
-  JSR CODE_28BC43                       ; $28BC32
+  JSR SMB3_ObjSetXSpeedFromFacing       ; $28BC32
   ASL                                   ; $28BC35
   ASL                                   ; $28BC36
   STA.w $05DD,y                         ; $28BC37
@@ -5483,8 +5483,8 @@ CODE_28BC0C:
 CODE_28BC42:
   RTS                                   ; $28BC42
 
-CODE_28BC43:
-  LDA.w $0679,x                         ; $28BC43
+SMB3_ObjSetXSpeedFromFacing:
+  LDA.w $0679,x                         ; $28BC43  $8C,x = +8 when h-flipped, else -8
   ASL                                   ; $28BC46
   ASL                                   ; $28BC47
   LDA.b #$08                            ; $28BC48
@@ -5733,7 +5733,7 @@ CODE_28BDE9:
   XBA                                   ; $28BE15
   STA.b $44,x                           ; $28BE16
   LDY.b #$00                            ; $28BE18
-  JSL CODE_27A2D4                       ; $28BE1A
+  JSL SMB3_ObjCalcVOffscreenY           ; $28BE1A
   JSL SMB3_ObjCalcHOffscreen            ; $28BE1E
   JSL SMB3_ObjPrepDraw                  ; $28BE22
   LDX.b $9B                             ; $28BE26
@@ -5882,7 +5882,7 @@ CODE_28BF43:
 CODE_28BF4B:
   CPY.b #$0B                            ; $28BF4B
   BNE CODE_28BF56                       ; $28BF4D
-  JSR CODE_28BF68                       ; $28BF4F
+  JSR SMB3_SpawnKilledObj72             ; $28BF4F
   INC.b $4D,x                           ; $28BF52
 CODE_28BF54:
   LDY.b #$00                            ; $28BF54
@@ -5901,8 +5901,8 @@ CODE_28BF63:
 CODE_28BF67:
   RTL                                   ; $28BF67
 
-CODE_28BF68:
-  LDX.b #$04                            ; $28BF68
+SMB3_SpawnKilledObj72:
+  LDX.b #$04                            ; $28BF68  ID $72 in state 6 (falling) in a free slot 4..0, 16 px above the object
 CODE_28BF6A:
   LDA.w $0661,x                         ; $28BF6A
   BEQ CODE_28BF74                       ; $28BF6D
@@ -6090,7 +6090,7 @@ CODE_28C0B7:
   STA.b $8C,x                           ; $28C0D0
   RTL                                   ; $28C0D2
 CODE_28C0D3:
-  JSR CODE_28BC43                       ; $28C0D3
+  JSR SMB3_ObjSetXSpeedFromFacing       ; $28C0D3
   LDA.b #$F0                            ; $28C0D6
   STA.b $9E,x                           ; $28C0D8
 CODE_28C0DA:
@@ -6123,19 +6123,19 @@ CODE_28C0E5:
 SMB3_ObjMain_34:
   JSL SMB3_ObjCalcXDistToPlayerDiv4     ; $28C110
   STA.w $0679,x                         ; $28C114
-  JSR CODE_28C122                       ; $28C117
+  JSR SMB3_Obj34_RunState               ; $28C117
   JSL SMB3_ObjDraw32x16_Long            ; $28C11A
-  JSR CODE_28C122                       ; $28C11E
+  JSR SMB3_Obj34_RunState               ; $28C11E
   RTL                                   ; $28C121
 
-CODE_28C122:
-  LDA.b $4D,x                           ; $28C122
+SMB3_Obj34_RunState:
+  LDA.b $4D,x                           ; $28C122  A = $4D,x
   JSL SMB3_JumpEngine                   ; $28C124
 DATA_28C128:
-  dw CODE_28C12E                        ; $28C128
-  dw CODE_28C1A0                        ; $28C12A
-  dw CODE_28C217                        ; $28C12C
-CODE_28C12E:
+  dw SMB3_Obj34_State_00                ; $28C128
+  dw SMB3_Obj34_State_01                ; $28C12A
+  dw SMB3_Obj34_State_02                ; $28C12C
+SMB3_Obj34_State_00:
   LDX.w $1600                           ; $28C12E
   LDA.w $070B                           ; $28C131
   STA.w $1602,x                         ; $28C134
@@ -6190,9 +6190,9 @@ CODE_28C15A:
   INC.b $4D,x                           ; $28C19D
 CODE_28C19F:
   RTS                                   ; $28C19F
-CODE_28C1A0:
+SMB3_Obj34_State_01:
   LDA.w $0518,x                         ; $28C1A0
-  BNE CODE_28C217                       ; $28C1A3
+  BNE SMB3_Obj34_State_02               ; $28C1A3
   LDY.w $02D4                           ; $28C1A5
   LDA.w $BE1C,y                         ; $28C1A8
   PHA                                   ; $28C1AB
@@ -6244,7 +6244,7 @@ CODE_28C207:
 CODE_28C212:
   LDA.b #$03                            ; $28C212
   STA.w $0518,x                         ; $28C214
-CODE_28C217:
+SMB3_Obj34_State_02:
   RTS                                   ; $28C217
 SMB3_ObjMain_35:
   LDA.w $0556                           ; $28C218
@@ -6541,7 +6541,7 @@ CODE_28C45D:
   DEC.b $56,x                           ; $28C471
 CODE_28C473:
   LDY.b #$01                            ; $28C473
-  JSL CODE_27A2D4                       ; $28C475
+  JSL SMB3_ObjCalcVOffscreenY           ; $28C475
   JSL SMB3_ObjDraw32x16_Long            ; $28C479
   PLA                                   ; $28C47D
   STA.b $71,x                           ; $28C47E
@@ -6566,7 +6566,7 @@ CODE_28C48C:
   DEC.b $44,x                           ; $28C4A0
 CODE_28C4A2:
   LDY.b #$02                            ; $28C4A2
-  JSL CODE_27A28A                       ; $28C4A4
+  JSL SMB3_ObjCalcHOffscreenY           ; $28C4A4
   JSL SMB3_ObjPrepDraw                  ; $28C4A8
   LDX.b $9B                             ; $28C4AC
   LDY.w $0669,x                         ; $28C4AE
@@ -6878,7 +6878,7 @@ CODE_28C702:
   LDA.b $83,x                           ; $28C706
   CMP.b #$A0                            ; $28C708
   BCC CODE_28C73C                       ; $28C70A
-  JSR CODE_28C73D                       ; $28C70C
+  JSR SMB3_SpawnSplashAtObjX            ; $28C70C
   LDA.b $71,x                           ; $28C70F
   SEC                                   ; $28C711
   SBC.b #$18                            ; $28C712
@@ -6909,8 +6909,8 @@ CODE_28C739:
 CODE_28C73C:
   RTL                                   ; $28C73C
 
-CODE_28C73D:
-  LDY.b #$02                            ; $28C73D
+SMB3_SpawnSplashAtObjX:
+  LDY.b #$02                            ; $28C73D  splash slot $1F90 (1 or 2), type $93 at the object's X
   LDA.w $1F90,y                         ; $28C73F
   BEQ CODE_28C745                       ; $28C742
   DEY                                   ; $28C744
@@ -7315,7 +7315,7 @@ SMB3_GoalCardState_02:
   STA.b $D9                             ; $28CA35
   LDA.l DATA_228B5E,x                   ; $28CA37
   STA.b $DA                             ; $28CA3B
-  JSL CODE_2AFDFA                       ; $28CA3D
+  JSL SMB3_ExpandBitsToTiles7FA000      ; $28CA3D
   LDA.b #$01                            ; $28CA41
   STA.w $02BB                           ; $28CA43
   STZ.w $0238                           ; $28CA46
@@ -7354,7 +7354,7 @@ CODE_28CA8A:
   STA.w $0520,x                         ; $28CA8C
   JMP CODE_28CCAB                       ; $28CA8F
 CODE_28CA92:
-  JSR CODE_28CD15                       ; $28CA92
+  JSR SMB3_GoalCardBlinkLastCard        ; $28CA92
 CODE_28CA95:
   JSL SMB3_CountDownTimeBonus           ; $28CA95
   ORA.w $0518,x                         ; $28CA99
@@ -7373,7 +7373,7 @@ CODE_28CAB6:
   JSR CODE_28C9E5                       ; $28CAB6
 
 CODE_28CAB9:
-  JSR CODE_28CD4F                       ; $28CAB9
+  JSR SMB3_HidePlayerOAMLeftOf40        ; $28CAB9
   LDA.b #$41                            ; $28CABC
   STA.b $BD                             ; $28CABE
   STZ.w $056E                           ; $28CAC0
@@ -7458,13 +7458,13 @@ CODE_28CB60:
 CODE_28CB63:
   LDA.w $0518,x                         ; $28CB63
   BNE CODE_28CB6B                       ; $28CB66
-  JSR CODE_28CD15                       ; $28CB68
+  JSR SMB3_GoalCardBlinkLastCard        ; $28CB68
 CODE_28CB6B:
   RTS                                   ; $28CB6B
 SMB3_GoalCardState_06:
   LDA.b #$FF                            ; $28CB6C
   STA.w $0556                           ; $28CB6E
-  JSR CODE_28CD4F                       ; $28CB71
+  JSR SMB3_HidePlayerOAMLeftOf40        ; $28CB71
   JSR CODE_28CBCE                       ; $28CB74
   LDA.b $71,x                           ; $28CB77
   CMP.b #$80                            ; $28CB79
@@ -7493,7 +7493,7 @@ CODE_28CBA1:
   RTS                                   ; $28CBA1
 SMB3_GoalCardState_07:
   JSR SMB3_FlashIfCardsMatch            ; $28CBA2
-  JSR CODE_28CD4F                       ; $28CBA5
+  JSR SMB3_HidePlayerOAMLeftOf40        ; $28CBA5
   JSR SMB3_GetPlayerCardOffset          ; $28CBA8
   LDA.w $0518,x                         ; $28CBAB
   BNE CODE_28CBC7                       ; $28CBAE
@@ -7509,7 +7509,7 @@ SMB3_GoalCardState_07:
 CODE_28CBC7:
   LDA.b $68,x                           ; $28CBC7
   BNE CODE_28CBCE                       ; $28CBC9
-  JMP CODE_28CD15                       ; $28CBCB
+  JMP SMB3_GoalCardBlinkLastCard        ; $28CBCB
 
 CODE_28CBCE:
   LDA.w $0689,x                         ; $28CBCE
@@ -7689,8 +7689,8 @@ CODE_28CD02:
   STY.w $1600                           ; $28CD0F
   JMP CODE_28CD3B                       ; $28CD12
 
-CODE_28CD15:
-  JSR SMB3_SetFrameFromLastCard         ; $28CD15
+SMB3_GoalCardBlinkLastCard:
+  JSR SMB3_SetFrameFromLastCard         ; $28CD15  every 16 frames clears/restores the newest card $1D9C,y (SMB3_QueuePlayerSlot1D9C)
   LDA.b $15                             ; $28CD18
   AND.b #$10                            ; $28CD1A
   ORA.w $0520,x                         ; $28CD1C
@@ -7726,8 +7726,8 @@ CODE_28CD4B:
   STA.w $0669,x                         ; $28CD4B
   RTS                                   ; $28CD4E
 
-CODE_28CD4F:
-  REP.b #$10                            ; $28CD4F
+SMB3_HidePlayerOAMLeftOf40:
+  REP.b #$10                            ; $28CD4F  12 OAM entries from $C4: Y = $F0 for X < $40
   LDY.b $C4                             ; $28CD51
   LDA.b #$0B                            ; $28CD53
   STA.b $00                             ; $28CD55
@@ -7769,9 +7769,9 @@ CODE_28CD92:
   CMP.b #$07                            ; $28CD9A
   BEQ CODE_28CDE0                       ; $28CD9C
   LDY.b #$00                            ; $28CD9E
-  JSL CODE_27A28A                       ; $28CDA0
+  JSL SMB3_ObjCalcHOffscreenY           ; $28CDA0
   LDY.b #$00                            ; $28CDA4
-  JSL CODE_27A2D4                       ; $28CDA6
+  JSL SMB3_ObjCalcVOffscreenY           ; $28CDA6
   JSL SMB3_ObjGetOffscreenFlags         ; $28CDAA
   BNE CODE_28CDE0                       ; $28CDAE
   LDA.b #$01                            ; $28CDB0
@@ -7816,7 +7816,7 @@ CODE_28CDE5:
   STA.w $0669,x                         ; $28CE07
   INY                                   ; $28CE0A
   TYA                                   ; $28CE0B
-  JSL CODE_20F60D                       ; $28CE0C
+  JSL SMB3_PushPlayerSlot1D9C           ; $28CE0C
   LDX.b $9B                             ; $28CE10
   LDA.b #$04                            ; $28CE12
   STA.b $A7,x                           ; $28CE14
@@ -7954,7 +7954,7 @@ CODE_28D02E:
 CODE_28D02F:
   LDA.b $4D,x                           ; $28D02F
   BNE CODE_28D065                       ; $28D031
-  JSL CODE_28D72F                       ; $28D033
+  JSL SMB3_ObjMoveAndBounceOnFloor      ; $28D033
   JSL SMB3_ObjCheckPlayerContact_Long   ; $28D037
   BCC CODE_28D05B                       ; $28D03B
   LDA.b #$38                            ; $28D03D
@@ -8508,31 +8508,31 @@ SMB3_ObjInit_50:
   INC.w $1021,x                         ; $28D481
   RTL                                   ; $28D484
 
-CODE_28D485:
-  JSR CODE_28D53B                       ; $28D485
+SMB3_Obj50_TakeHit_Long:
+  JSR SMB3_Obj50_TakeHit                ; $28D485
   RTL                                   ; $28D488
 SMB3_ObjMain_50:
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $28D489
   LDA.b $68,x                           ; $28D48D
   CMP.b #$02                            ; $28D48F
-  BEQ CODE_28D49E                       ; $28D491
+  BEQ SMB3_Obj50_RunState_Long          ; $28D491
   JSL SMB3_ObjDraw16x16_Long            ; $28D493
   LDA.b $9C                             ; $28D497
   BNE CODE_28D4A1                       ; $28D499
   JSR SMB3_ObjFaceMoveDir               ; $28D49B
-CODE_28D49E:
-  JSR CODE_28D4A2                       ; $28D49E
+SMB3_Obj50_RunState_Long:
+  JSR SMB3_Obj50_RunState               ; $28D49E
 CODE_28D4A1:
   RTL                                   ; $28D4A1
 
-CODE_28D4A2:
-  LDA.b $68,x                           ; $28D4A2
+SMB3_Obj50_RunState:
+  LDA.b $68,x                           ; $28D4A2  A = $68,x
   JSL SMB3_JumpEngine                   ; $28D4A4
 DATA_28D4A8:
-  dw CODE_28D4AE                        ; $28D4A8
-  dw CODE_28D529                        ; $28D4AA
-  dw CODE_28D5D4                        ; $28D4AC
-CODE_28D4AE:
+  dw SMB3_Obj50_State_00                ; $28D4A8
+  dw SMB3_Obj50_State_01                ; $28D4AA
+  dw SMB3_Obj50_State_02                ; $28D4AC
+SMB3_Obj50_State_00:
   JSL SMB3_ObjMoveWithGravity           ; $28D4AE
   LDA.w $1021,x                         ; $28D4B2
   BEQ CODE_28D4C5                       ; $28D4B5
@@ -8590,7 +8590,7 @@ CODE_28D515:
   JMP CODE_28D5C4                       ; $28D525
 CODE_28D528:
   RTS                                   ; $28D528
-CODE_28D529:
+SMB3_Obj50_State_01:
   LDY.b #$02                            ; $28D529
   LDA.b $15                             ; $28D52B
   AND.b #$08                            ; $28D52D
@@ -8602,8 +8602,8 @@ CODE_28D532:
   LDA.w $0518,x                         ; $28D536
   BNE CODE_28D557                       ; $28D539
 
-CODE_28D53B:
-  LDA.b #$00                            ; $28D53B
+SMB3_Obj50_TakeHit:
+  LDA.b #$00                            ; $28D53B  $68,x = 2, $0518 = $28, sound $1203 = $4A, INC $1A49,x, palette flash
   STA.w $1FD2,x                         ; $28D53D
   LDA.b #$02                            ; $28D540
   STA.b $68,x                           ; $28D542
@@ -8613,8 +8613,8 @@ CODE_28D53B:
   STA.w $1203                           ; $28D54B
   INC.w $1A49,x                         ; $28D54E
 
-CODE_28D551:
-  LDA.b #$20                            ; $28D551
+SMB3_StartPaletteFlash1CFB:
+  LDA.b #$20                            ; $28D551  $1CFB = $20 (see SMB3_UpdatePaletteFlash1CFB)
   STA.w $1CFB                           ; $28D553
   RTS                                   ; $28D556
 CODE_28D557:
@@ -8683,7 +8683,7 @@ CODE_28D5C4:
   LDA.b #$03                            ; $28D5CE
   STA.w $1200                           ; $28D5D0
   RTS                                   ; $28D5D3
-CODE_28D5D4:
+SMB3_Obj50_State_02:
   LDA.b $9C                             ; $28D5D4
   BNE CODE_28D5DA                       ; $28D5D6
   INC.b $4D,x                           ; $28D5D8
@@ -8778,7 +8778,7 @@ CODE_28D60B:
   SEP.b #$10                            ; $28D67C
   PLA                                   ; $28D67E
   STA.b $0F                             ; $28D67F
-  JSR CODE_28EC58                       ; $28D681
+  JSR SMB3_CheckPointTouchesPlayer      ; $28D681
 CODE_28D684:
   DEC.b $0F                             ; $28D684
   BMI CODE_28D68B                       ; $28D686
@@ -8863,8 +8863,8 @@ CODE_28D723:
   STA.w $0679,x                         ; $28D728
   JSL SMB3_ObjDraw16x16_Long            ; $28D72B
 
-CODE_28D72F:
-  JSL SMB3_ObjMoveWithGravity           ; $28D72F
+SMB3_ObjMoveAndBounceOnFloor:
+  JSL SMB3_ObjMoveWithGravity           ; $28D72F  on landing: conveyor, align, Y speed = -(old Y speed / 4)
   LDA.b $A7,x                           ; $28D733
   AND.b #$04                            ; $28D735
   BEQ CODE_28D75E                       ; $28D737
@@ -8917,10 +8917,10 @@ CODE_28D825:
   STA.b $68,x                           ; $28D831
   LDA.b #$50                            ; $28D833
   STA.w $0518,x                         ; $28D835
-  JSR CODE_28DB79                       ; $28D838
+  JSR SMB3_Obj4B_Draw                   ; $28D838
   RTL                                   ; $28D83B
 CODE_28D83C:
-  JSR CODE_28DB79                       ; $28D83C
+  JSR SMB3_Obj4B_Draw                   ; $28D83C
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $28D83F
   JSR SMB3_ObjCheckStateNormal          ; $28D843
   BEQ CODE_28D860                       ; $28D846
@@ -8934,7 +8934,7 @@ CODE_28D83C:
   LDA.b #$01                            ; $28D857
   STA.b $56,x                           ; $28D859
   LSR                                   ; $28D85B
-  JSR CODE_28DCA3                       ; $28D85C
+  JSR SMB3_ObjBecome4AWithPuff          ; $28D85C
   RTL                                   ; $28D85F
 CODE_28D860:
   LDA.b $9C                             ; $28D860
@@ -8942,7 +8942,7 @@ CODE_28D860:
   LDA.b $68,x                           ; $28D864
   CMP.b #$05                            ; $28D866
   BNE CODE_28D86F                       ; $28D868
-  JSR CODE_28D8E7                       ; $28D86A
+  JSR SMB3_Obj4B_RunState               ; $28D86A
   BRA CODE_28D899                       ; $28D86D
 CODE_28D86F:
   LDY.w $0520,x                         ; $28D86F
@@ -9005,28 +9005,28 @@ CODE_28D8C5:
 CODE_28D8D4:
   DEC.b $8C,x                           ; $28D8D4
 CODE_28D8D6:
-  JSR CODE_28DC4D                       ; $28D8D6
-  JSR CODE_28D99D                       ; $28D8D9
+  JSR SMB3_Obj4B_InteractPlayer         ; $28D8D6
+  JSR SMB3_ObjMoveAndBumpBlocks         ; $28D8D9
   RTL                                   ; $28D8DC
 CODE_28D8DD:
   JSR CODE_28D8E1                       ; $28D8DD
   RTL                                   ; $28D8E0
 
 CODE_28D8E1:
-  JSR CODE_28DC4D                       ; $28D8E1
+  JSR SMB3_Obj4B_InteractPlayer         ; $28D8E1
   INC.w $1FD2,x                         ; $28D8E4
 
-CODE_28D8E7:
-  LDA.b $68,x                           ; $28D8E7
+SMB3_Obj4B_RunState:
+  LDA.b $68,x                           ; $28D8E7  A = $68,x
   JSL SMB3_JumpEngine                   ; $28D8E9
 DATA_28D8ED:
-  dw CODE_28D8F9                        ; $28D8ED
-  dw CODE_28D92D                        ; $28D8EF
-  dw CODE_28D930                        ; $28D8F1
-  dw CODE_28D9F2                        ; $28D8F3
-  dw CODE_28DB2D                        ; $28D8F5
-  dw CODE_28DC96                        ; $28D8F7
-CODE_28D8F9:
+  dw SMB3_Obj4B_State_00                ; $28D8ED
+  dw SMB3_Obj4B_State_01                ; $28D8EF
+  dw SMB3_Obj4B_State_02                ; $28D8F1
+  dw SMB3_Obj4B_State_03                ; $28D8F3
+  dw SMB3_Obj4B_State_04                ; $28D8F5
+  dw SMB3_Obj4B_State_05                ; $28D8F7
+SMB3_Obj4B_State_00:
   LDA.b #$07                            ; $28D8F9
   STA.w $0669,x                         ; $28D8FB
   STA.w $0651,x                         ; $28D8FE
@@ -9052,10 +9052,10 @@ CODE_28D927:
   STA.w $0771,x                         ; $28D929
 CODE_28D92C:
   RTS                                   ; $28D92C
-CODE_28D92D:
+SMB3_Obj4B_State_01:
   INC.b $68,x                           ; $28D92D
   RTS                                   ; $28D92F
-CODE_28D930:
+SMB3_Obj4B_State_02:
   LDA.w $0691,x                         ; $28D930
   BEQ CODE_28D959                       ; $28D933
   JSL SMB3_ObjCalcPlayerXDiff           ; $28D935
@@ -9073,7 +9073,7 @@ CODE_28D949:
   LDA.b #$3F                            ; $28D951
   STA.w $0771,x                         ; $28D953
 CODE_28D956:
-  JMP CODE_28D987                       ; $28D956
+  JMP SMB3_ObjAnimate6AndMove           ; $28D956
 CODE_28D959:
   INC.w $0689,x                         ; $28D959
   LDA.w $0689,x                         ; $28D95C
@@ -9093,24 +9093,24 @@ DATA_28D978:
   incbin "!baserom":$145978..$14597A    ; $28D978-$28D979 (2 bytes)
 CODE_28D97A:
   AND.b #$3F                            ; $28D97A
-  BNE CODE_28D987                       ; $28D97C
+  BNE SMB3_ObjAnimate6AndMove           ; $28D97C
   JSL SMB3_ObjCalcPlayerXDiff           ; $28D97E
   LDA.w $C12A,y                         ; $28D982
   STA.b $8C,x                           ; $28D985
 
-CODE_28D987:
-  LDA.w $1FD2,x                         ; $28D987
+SMB3_ObjAnimate6AndMove:
+  LDA.w $1FD2,x                         ; $28D987  frame $0669,x 0-5 every 4 frames, then SMB3_ObjMoveAndBumpBlocks
   AND.b #$03                            ; $28D98A
-  BNE CODE_28D99D                       ; $28D98C
+  BNE SMB3_ObjMoveAndBumpBlocks         ; $28D98C
   INC.w $0669,x                         ; $28D98E
   LDA.w $0669,x                         ; $28D991
   CMP.b #$06                            ; $28D994
-  BCC CODE_28D99D                       ; $28D996
+  BCC SMB3_ObjMoveAndBumpBlocks         ; $28D996
   LDA.b #$00                            ; $28D998
   STA.w $0669,x                         ; $28D99A
 
-CODE_28D99D:
-  JSL SMB3_ObjMoveWithGravity           ; $28D99D
+SMB3_ObjMoveAndBumpBlocks:
+  JSL SMB3_ObjMoveWithGravity           ; $28D99D  gravity move, floor align; ceiling hit -> SMB3_ObjHitBlockAtTilePos
   LDA.b $A7,x                           ; $28D9A1
   AND.b #$04                            ; $28D9A3
   BEQ CODE_28D9AB                       ; $28D9A5
@@ -9139,8 +9139,8 @@ CODE_28D9D5:
   AND.b #$03                            ; $28D9D7
   BNE CODE_28D9ED                       ; $28D9D9
 
-CODE_28D9DB:
-  LDA.b $8C,x                           ; $28D9DB
+SMB3_ObjReverseAtScreenEdge:
+  LDA.b $8C,x                           ; $28D9DB  reverses X speed at screen X < 8 (moving left) / >= $E0 (moving right)
   BPL CODE_28D9E7                       ; $28D9DD
   LDA.b $7A,x                           ; $28D9DF
   CMP.b #$08                            ; $28D9E1
@@ -9154,7 +9154,7 @@ CODE_28D9ED:
   JSL SMB3_ObjReverseXSpeed             ; $28D9ED
 CODE_28D9F1:
   RTS                                   ; $28D9F1
-CODE_28D9F2:
+SMB3_Obj4B_State_03:
   LDA.w $0671,x                         ; $28D9F2
   CMP.b #$4C                            ; $28D9F5
   BNE CODE_28D9FC                       ; $28D9F7
@@ -9179,7 +9179,7 @@ CODE_28DA13:
   BNE CODE_28DA24                       ; $28DA1B
   LDA.b #$A0                            ; $28DA1D
   STA.b $9E,x                           ; $28DA1F
-  JSR CODE_28DA77                       ; $28DA21
+  JSR SMB3_ObjSetXSpeedTowardPlayer     ; $28DA21
 CODE_28DA24:
   LDA.w $0691,x                         ; $28DA24
   BEQ CODE_28DA2D                       ; $28DA27
@@ -9192,7 +9192,7 @@ CODE_28DA2E:
   BNE CODE_28DA38                       ; $28DA32
   JSL SMB3_ObjMoveX                     ; $28DA34
 CODE_28DA38:
-  JSR CODE_28D987                       ; $28DA38
+  JSR SMB3_ObjAnimate6AndMove           ; $28DA38
   LDA.b $A7,x                           ; $28DA3B
   AND.b #$04                            ; $28DA3D
   BEQ CODE_28DA80                       ; $28DA3F
@@ -9211,7 +9211,7 @@ CODE_28DA5A:
 CODE_28DA5D:
   LDA.b $15                             ; $28DA5D
   AND.b #$3F                            ; $28DA5F
-  BEQ CODE_28DA77                       ; $28DA61
+  BEQ SMB3_ObjSetXSpeedTowardPlayer     ; $28DA61
 
 CODE_28DA63:
   LDA.b $15                             ; $28DA63
@@ -9227,8 +9227,8 @@ CODE_28DA73:
   STA.w $1021,x                         ; $28DA73
   RTS                                   ; $28DA76
 
-CODE_28DA77:
-  JSL SMB3_ObjCalcPlayerXDiff           ; $28DA77
+SMB3_ObjSetXSpeedTowardPlayer:
+  JSL SMB3_ObjCalcPlayerXDiff           ; $28DA77  $8C,x = $21:C12A[player side]
   LDA.w $C12A,y                         ; $28DA7B
   STA.b $8C,x                           ; $28DA7E
 CODE_28DA80:
@@ -9257,13 +9257,13 @@ CODE_28DA87:
   STA.b $8C,x                           ; $28DA9B
 CODE_28DA9D:
   PLB                                   ; $28DA9D
-  JSR CODE_28D9DB                       ; $28DA9E
+  JSR SMB3_ObjReverseAtScreenEdge       ; $28DA9E
   LDA.w $1CD7,x                         ; $28DAA1
   JSL SMB3_JumpEngine                   ; $28DAA4
 DATA_28DAA8:
-  dw CODE_28DAAC                        ; $28DAA8
-  dw CODE_28DAED                        ; $28DAAA
-CODE_28DAAC:
+  dw SMB3_Obj4B_Mode1CD7_00             ; $28DAA8
+  dw SMB3_Obj4B_Mode1CD7_01             ; $28DAAA
+SMB3_Obj4B_Mode1CD7_00:
   JSL SMB3_ObjMoveX                     ; $28DAAC
   JSL SMB3_ObjMoveY                     ; $28DAB0
   LDY.b #$00                            ; $28DAB4
@@ -9290,14 +9290,14 @@ CODE_28DACF:
   INC.w $1CDC,x                         ; $28DAD6
   LDA.w $1CDC,x                         ; $28DAD9
   BNE CODE_28DAE9                       ; $28DADC
-  JSR CODE_28DB6A                       ; $28DADE
+  JSR SMB3_ObjSetSpeedAimAtPlayer       ; $28DADE
   INC.w $1CD7,x                         ; $28DAE1
   LDA.b #$18                            ; $28DAE4
   STA.w $0518,x                         ; $28DAE6
 CODE_28DAE9:
   LDA.b #$03                            ; $28DAE9
   BNE CODE_28DB19                       ; $28DAEB
-CODE_28DAED:
+SMB3_Obj4B_Mode1CD7_01:
   LDA.w $0518,x                         ; $28DAED
   BEQ CODE_28DAF8                       ; $28DAF0
   LDA.b #$0C                            ; $28DAF2
@@ -9329,9 +9329,9 @@ CODE_28DB19:
   STA.w $0669,x                         ; $28DB29
 CODE_28DB2C:
   RTS                                   ; $28DB2C
-CODE_28DB2D:
+SMB3_Obj4B_State_04:
   INC.w $1FD2,x                         ; $28DB2D
-  JSR CODE_28D987                       ; $28DB30
+  JSR SMB3_ObjAnimate6AndMove           ; $28DB30
   LDA.b $A7,x                           ; $28DB33
   AND.b #$04                            ; $28DB35
   BEQ CODE_28DB69                       ; $28DB37
@@ -9362,9 +9362,9 @@ CODE_28DB64:
 CODE_28DB69:
   RTS                                   ; $28DB69
 
-CODE_28DB6A:
-  LDA.b #$20                            ; $28DB6A
-  JSR CODE_28EBD0                       ; $28DB6C
+SMB3_ObjSetSpeedAimAtPlayer:
+  LDA.b #$20                            ; $28DB6A  SMB3_ObjAimAtPlayer with magnitude $20 -> $9E,x / $8C,x
+  JSR SMB3_ObjAimAtPlayer               ; $28DB6C
   LDA.b $00                             ; $28DB6F
   STA.b $9E,x                           ; $28DB71
   LDA.b $01                             ; $28DB73
@@ -9373,8 +9373,8 @@ CODE_28DB6A:
 CODE_28DB78:
   RTS                                   ; $28DB78
 
-CODE_28DB79:
-  LDA.w $0651,x                         ; $28DB79
+SMB3_Obj4B_Draw:
+  LDA.w $0651,x                         ; $28DB79  32x16 mirrored, 8 px right (2 px lower while $1021,x)
   STA.w $1CEF                           ; $28DB7C
   LDA.b $71,x                           ; $28DB7F
   PHA                                   ; $28DB81
@@ -9476,8 +9476,8 @@ CODE_28DBF0:
   SEP.b #$10                            ; $28DC4A
   RTS                                   ; $28DC4C
 
-CODE_28DC4D:
-  JSL SMB3_ObjInteractBumpAndPlayer_Long; $28DC4D
+SMB3_Obj4B_InteractPlayer:
+  JSL SMB3_ObjInteractBumpAndPlayer_Long; $28DC4D  stomp: sound 2, score $68,x+7, player bounce $D0, $68,x counts to 4
   LDA.w $0797,x                         ; $28DC51
   BEQ CODE_28DC95                       ; $28DC54
   LDA.w $0669,x                         ; $28DC56
@@ -9512,15 +9512,15 @@ CODE_28DC90:
   STA.w $0518,x                         ; $28DC92
 CODE_28DC95:
   RTS                                   ; $28DC95
-CODE_28DC96:
+SMB3_Obj4B_State_05:
   LDA.b #$08                            ; $28DC96
   STA.w $0651,x                         ; $28DC98
   STA.w $0669,x                         ; $28DC9B
   LDA.w $0518,x                         ; $28DC9E
   BNE CODE_28DCF4                       ; $28DCA1
 
-CODE_28DCA3:
-  STA.w $0679,x                         ; $28DCA3
+SMB3_ObjBecome4AWithPuff:
+  STA.w $0679,x                         ; $28DCA3  ID $4A, palette 4, block-effect puff ($1F9C) at the object
   LDA.b #$4A                            ; $28DCA6
   STA.w $0671,x                         ; $28DCA8
   LDA.b #$04                            ; $28DCAB
@@ -9554,7 +9554,7 @@ CODE_28DCA3:
   STA.b $9E,x                           ; $28DCE7
   LDA.b #$3A                            ; $28DCE9
   STA.w $1203                           ; $28DCEB
-  JSR CODE_28D551                       ; $28DCEE
+  JSR SMB3_StartPaletteFlash1CFB        ; $28DCEE
   JMP CODE_28DCF8                       ; $28DCF1
 CODE_28DCF4:
   STA.w $0769,x                         ; $28DCF4
@@ -9613,7 +9613,7 @@ SMB3_ObjInit_56:
   RTL                                   ; $28DD55
 SMB3_ObjMain_56:
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $28DD56
-  JSR CODE_28DDBE                       ; $28DD5A
+  JSR SMB3_Obj56_Draw                   ; $28DD5A
   JSL SMB3_ObjInteractPlayer_Long       ; $28DD5D
   LDA.b $9C                             ; $28DD61
   BNE CODE_28DD79                       ; $28DD63
@@ -9626,20 +9626,20 @@ SMB3_ObjMain_56:
 CODE_28DD72:
   TYA                                   ; $28DD72
   STA.w $0669,x                         ; $28DD73
-  JSR CODE_28DD7A                       ; $28DD76
+  JSR SMB3_Obj56_RunState               ; $28DD76
 CODE_28DD79:
   RTL                                   ; $28DD79
 
-CODE_28DD7A:
-  LDA.b $4D,x                           ; $28DD7A
+SMB3_Obj56_RunState:
+  LDA.b $4D,x                           ; $28DD7A  A = $4D,x & 3
   AND.b #$03                            ; $28DD7C
   JSL SMB3_JumpEngine                   ; $28DD7E
 DATA_28DD82:
-  dw CODE_28DDB6                        ; $28DD82
-  dw CODE_28DD8A                        ; $28DD84
-  dw CODE_28DDA9                        ; $28DD86
-  dw CODE_28DD97                        ; $28DD88
-CODE_28DD8A:
+  dw SMB3_Obj56_State_00                ; $28DD82
+  dw SMB3_Obj56_State_01                ; $28DD84
+  dw SMB3_Obj56_State_02                ; $28DD86
+  dw SMB3_Obj56_State_03                ; $28DD88
+SMB3_Obj56_State_01:
   LDA.b $68,x                           ; $28DD8A
   SEC                                   ; $28DD8C
   SBC.b #$19                            ; $28DD8D
@@ -9647,7 +9647,7 @@ CODE_28DD8A:
   BCS CODE_28DDAE                       ; $28DD91
   LDA.b #$F0                            ; $28DD93
   BNE CODE_28DDA2                       ; $28DD95
-CODE_28DD97:
+SMB3_Obj56_State_03:
   LDA.b $5F,x                           ; $28DD97
   CLC                                   ; $28DD99
   ADC.b #$01                            ; $28DD9A
@@ -9658,7 +9658,7 @@ CODE_28DDA2:
   STA.b $8C,x                           ; $28DDA2
   JSL SMB3_ObjMoveX                     ; $28DDA4
   RTS                                   ; $28DDA8
-CODE_28DDA9:
+SMB3_Obj56_State_02:
   LDA.w $0518,x                         ; $28DDA9
   BNE CODE_28DDBD                       ; $28DDAC
 CODE_28DDAE:
@@ -9666,14 +9666,14 @@ CODE_28DDAE:
   LDA.b #$38                            ; $28DDB0
   STA.w $0518,x                         ; $28DDB2
   RTS                                   ; $28DDB5
-CODE_28DDB6:
+SMB3_Obj56_State_00:
   LDA.w $0518,x                         ; $28DDB6
   BNE CODE_28DDBD                       ; $28DDB9
   BEQ CODE_28DDAE                       ; $28DDBB
 CODE_28DDBD:
   RTS                                   ; $28DDBD
 
-CODE_28DDBE:
+SMB3_Obj56_Draw:
   LDA.b #$10                            ; $28DDBE
   LDY.w $0671,x                         ; $28DDC0
   CPY.b #$56                            ; $28DDC3
@@ -9774,7 +9774,7 @@ CODE_28DE77:
   LDA.b $4D,x                           ; $28DE82
   BEQ CODE_28DE8B                       ; $28DE84
   DEC.b $4D,x                           ; $28DE86
-  JSR CODE_28DF2A                       ; $28DE88
+  JSR SMB3_ObjSpawnSpecObj0F            ; $28DE88
 CODE_28DE8B:
   JMP CODE_28DE97                       ; $28DE8B
 CODE_28DE8E:
@@ -9854,8 +9854,8 @@ CODE_28DEE0:
   LDX.b $9B                             ; $28DF27
   RTL                                   ; $28DF29
 
-CODE_28DF2A:
-  JSL SMB3_ObjGetOffscreenFlags         ; $28DF2A
+SMB3_ObjSpawnSpecObj0F:
+  JSL SMB3_ObjGetOffscreenFlags         ; $28DF2A  special object $0F in a free slot 7..0 when on screen
   BNE CODE_28DF3A                       ; $28DF2E
   LDY.b #$07                            ; $28DF30
 CODE_28DF32:
@@ -9961,12 +9961,12 @@ CODE_28DFF1:
   LDA.b $68,x                           ; $28DFF3
   AND.b #$0F                            ; $28DFF5
   BNE CODE_28DFFC                       ; $28DFF7
-  JSR CODE_28DFFD                       ; $28DFF9
+  JSR SMB3_ObjSpawnSpecObj0E            ; $28DFF9
 CODE_28DFFC:
   RTL                                   ; $28DFFC
 
-CODE_28DFFD:
-  LDY.b #$01                            ; $28DFFD
+SMB3_ObjSpawnSpecObj0E:
+  LDY.b #$01                            ; $28DFFD  special object $0E in slot 0/1, X jittered by the RNG $0783
   JSL SMB3_FindFreeSpecObjSlotY         ; $28DFFF
   TYA                                   ; $28E003
   BMI CODE_28E046                       ; $28E004
@@ -10020,11 +10020,11 @@ CODE_28E066:
 SMB3_ObjMain_63:
   JSR SMB3_ObjCheckStateNormal          ; $28E067
   BEQ CODE_28E070                       ; $28E06A
-  JSR CODE_28E111                       ; $28E06C
+  JSR SMB3_Obj63_Draw                   ; $28E06C
   RTL                                   ; $28E06F
 CODE_28E070:
   JSR SMB3_ObjFaceMoveDir               ; $28E070
-  JSR CODE_28E111                       ; $28E073
+  JSR SMB3_Obj63_Draw                   ; $28E073
   JSL SMB3_ObjDeleteIfOffscreenM2_Long  ; $28E076
   LDA.b $9C                             ; $28E07A
   BNE CODE_28E066                       ; $28E07C
@@ -10045,7 +10045,7 @@ CODE_28E096:
   BNE CODE_28E0AA                       ; $28E09F
   JSL SMB3_ObjGetOffscreenFlags         ; $28E0A1
   BNE CODE_28E0AF                       ; $28E0A5
-  JSR CODE_28E221                       ; $28E0A7
+  JSR SMB3_ObjSpawnObj48Below           ; $28E0A7
 CODE_28E0AA:
   LDA.b #$01                            ; $28E0AA
   STA.w $0669,x                         ; $28E0AC
@@ -10103,8 +10103,8 @@ CODE_28E0F7:
 CODE_28E110:
   RTL                                   ; $28E110
 
-CODE_28E111:
-  LDA.b $5F,x                           ; $28E111
+SMB3_Obj63_Draw:
+  LDA.b $5F,x                           ; $28E111  32x16, shifted 8 px when facing right
   PHA                                   ; $28E113
   LDA.b $44,x                           ; $28E114
   PHA                                   ; $28E116
@@ -10241,8 +10241,8 @@ CODE_28E20C:
   LDX.b $9B                             ; $28E21E
   RTS                                   ; $28E220
 
-CODE_28E221:
-  LDY.b #$04                            ; $28E221
+SMB3_ObjSpawnObj48Below:
+  LDY.b #$04                            ; $28E221  ID $48 in a free slot 4..0, 14 px below the object
 CODE_28E223:
   LDA.w $0661,y                         ; $28E223
   BEQ CODE_28E22C                       ; $28E226
@@ -10740,10 +10740,10 @@ CODE_28E5B6:
   JSL SMB3_ObjInteractPlayer_Long       ; $28E5B6
   BRA CODE_28E5C7                       ; $28E5BA
 CODE_28E5BC:
-  JSR CODE_28ED19                       ; $28E5BC
+  JSR SMB3_Obj58_RunState               ; $28E5BC
   LDA.b $9C                             ; $28E5BF
   BEQ CODE_28E5C7                       ; $28E5C1
-  JSR CODE_28E999                       ; $28E5C3
+  JSR SMB3_ObjDrawWithTrail             ; $28E5C3
   RTL                                   ; $28E5C6
 CODE_28E5C7:
   LDA.w $0518,x                         ; $28E5C7
@@ -10753,9 +10753,9 @@ CODE_28E5C7:
   BNE CODE_28E5DB                       ; $28E5D1
   LDA.b #$00                            ; $28E5D3
   STA.w $1021,x                         ; $28E5D5
-  JSR CODE_28E6AB                       ; $28E5D8
+  JSR SMB3_ObjSpawnSpecObj14Burst       ; $28E5D8
 CODE_28E5DB:
-  JMP CODE_28E6A2                       ; $28E5DB
+  JMP SMB3_ObjRecordTrail_Long          ; $28E5DB
 CODE_28E5DE:
   LDA.b $68,x                           ; $28E5DE
   AND.b #$01                            ; $28E5E0
@@ -10848,29 +10848,29 @@ CODE_28E675:
   CMP.b #$62                            ; $28E67F
   BEQ CODE_28E6A6                       ; $28E681
   CMP.b #$6A                            ; $28E683
-  BNE CODE_28E6A2                       ; $28E685
+  BNE SMB3_ObjRecordTrail_Long          ; $28E685
   INC.w $0691,x                         ; $28E687
   LDA.w $0691,x                         ; $28E68A
   AND.b #$3F                            ; $28E68D
-  BNE CODE_28E6A2                       ; $28E68F
+  BNE SMB3_ObjRecordTrail_Long          ; $28E68F
   LDA.w $1021,x                         ; $28E691
   CMP.b #$04                            ; $28E694
   BNE CODE_28E69F                       ; $28E696
   LDA.b #$40                            ; $28E698
   STA.w $0518,x                         ; $28E69A
-  BNE CODE_28E6A2                       ; $28E69D
+  BNE SMB3_ObjRecordTrail_Long          ; $28E69D
 CODE_28E69F:
   INC.w $1021,x                         ; $28E69F
 
-CODE_28E6A2:
-  JSR CODE_28E91B                       ; $28E6A2
+SMB3_ObjRecordTrail_Long:
+  JSR SMB3_ObjRecordTrail               ; $28E6A2
   RTL                                   ; $28E6A5
 CODE_28E6A6:
   JSL SMB3_ObjDraw16x16Mirrored_Long    ; $28E6A6
   RTL                                   ; $28E6AA
 
-CODE_28E6AB:
-  LDA.b #$03                            ; $28E6AB
+SMB3_ObjSpawnSpecObj14Burst:
+  LDA.b #$03                            ; $28E6AB  4 special objects $14 with speeds $21:C2DE/$21:C2E2
   STA.b $00                             ; $28E6AD
 CODE_28E6AF:
   JSL SMB3_FindFreeSpecObjSlot          ; $28E6AF
@@ -10955,12 +10955,12 @@ CODE_28E73E:
 SMB3_ObjMain_4F:
   JSR SMB3_ObjCheckStateNormal          ; $28E742
   BEQ CODE_28E74B                       ; $28E745
-  JSR CODE_28E91B                       ; $28E747
+  JSR SMB3_ObjRecordTrail               ; $28E747
   RTL                                   ; $28E74A
 CODE_28E74B:
   LDA.b $9C                             ; $28E74B
   BEQ CODE_28E753                       ; $28E74D
-  JSR CODE_28E999                       ; $28E74F
+  JSR SMB3_ObjDrawWithTrail             ; $28E74F
   RTL                                   ; $28E752
 CODE_28E753:
   JSR SMB3_ObjFaceMoveDir               ; $28E753
@@ -10974,7 +10974,7 @@ CODE_28E753:
   JSL SMB3_ObjInteractBumpAndPlayer_Long; $28E764
   LDA.b $9C                             ; $28E768
   BEQ CODE_28E770                       ; $28E76A
-  JSR CODE_28E999                       ; $28E76C
+  JSR SMB3_ObjDrawWithTrail             ; $28E76C
   RTL                                   ; $28E76F
 CODE_28E770:
   LDA.w $0518,x                         ; $28E770
@@ -11010,7 +11010,7 @@ CODE_28E78C:
   LDA.w $C2F0,y                         ; $28E7AD
   STA.b $8C,x                           ; $28E7B0
 CODE_28E7B2:
-  JSL CODE_28E862                       ; $28E7B2
+  JSL SMB3_ObjCullAndRecordTrail        ; $28E7B2
   RTL                                   ; $28E7B6
 SMB3_ObjInit_59:
   JSR SMB3_ObjAllocGfxSlot06B4          ; $28E7B7
@@ -11073,10 +11073,10 @@ CODE_28E809:
   LDX.b $9B                             ; $28E81D
   RTS                                   ; $28E81F
 SMB3_ObjMain_58:
-  JSR CODE_28ED19                       ; $28E820
+  JSR SMB3_Obj58_RunState               ; $28E820
   LDA.b $9C                             ; $28E823
   BEQ CODE_28E82A                       ; $28E825
-  JMP CODE_28ECBA                       ; $28E827
+  JMP SMB3_ObjDrawWithTrail_Long        ; $28E827
 CODE_28E82A:
   LDA.b #$00                            ; $28E82A
   STA.w $0669,x                         ; $28E82C
@@ -11091,7 +11091,7 @@ CODE_28E82A:
   LDA.b #$FF                            ; $28E841
   STA.b $4D,x                           ; $28E843
 CODE_28E845:
-  JSR CODE_28EB97                       ; $28E845
+  JSR SMB3_ObjFireSpecObj12AtPlayer     ; $28E845
 CODE_28E848:
   INC.w $0669,x                         ; $28E848
   LDA.w $0518,x                         ; $28E84B
@@ -11101,15 +11101,15 @@ CODE_28E848:
   BCS CODE_28E858                       ; $28E853
   INC.w $0669,x                         ; $28E855
 CODE_28E858:
-  JSR CODE_28E8F3                       ; $28E858
-  JSR CODE_28E999                       ; $28E85B
+  JSR SMB3_ObjShiftTrailByScroll        ; $28E858
+  JSR SMB3_ObjDrawWithTrail             ; $28E85B
   RTL                                   ; $28E85E
 CODE_28E85F:
   JSR CODE_28E86A                       ; $28E85F
 
-CODE_28E862:
+SMB3_ObjCullAndRecordTrail:
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $28E862
-  JSR CODE_28E91B                       ; $28E866
+  JSR SMB3_ObjRecordTrail               ; $28E866
   RTL                                   ; $28E869
 
 CODE_28E86A:
@@ -11123,7 +11123,7 @@ CODE_28E86A:
   BNE CODE_28E897                       ; $28E879
   LDA.b #$55                            ; $28E87B
   STA.w $0671,x                         ; $28E87D
-  JMP CODE_28D53B                       ; $28E880
+  JMP SMB3_Obj50_TakeHit                ; $28E880
 CODE_28E883:
   INC.w $0691,x                         ; $28E883
   LDA.w $0691,x                         ; $28E886
@@ -11181,8 +11181,8 @@ SMB3_ObjMoveY_Near:
   JSL SMB3_ObjMoveY                     ; $28E8EE
   RTS                                   ; $28E8F2
 
-CODE_28E8F3:
-  LDA.w $0771,x                         ; $28E8F3
+SMB3_ObjShiftTrailByScroll:
+  LDA.w $0771,x                         ; $28E8F3  history entries -= $0781 / $0780 (scroll delta)
   LSR                                   ; $28E8F6
   ROR                                   ; $28E8F7
   LSR                                   ; $28E8F8
@@ -11206,8 +11206,8 @@ CODE_28E900:
   LDX.b $9B                             ; $28E918
   RTS                                   ; $28E91A
 
-CODE_28E91B:
-  JSL SMB3_ObjCalcHOffscreen            ; $28E91B
+SMB3_ObjRecordTrail:
+  JSL SMB3_ObjCalcHOffscreen            ; $28E91B  screen position into the history rings $1C20/$1C60 (slot from $0771,x)
   LDA.w $0771,x                         ; $28E91F
   LSR                                   ; $28E922
   ROR                                   ; $28E923
@@ -11277,8 +11277,8 @@ CODE_28E97B:
   DEX                                   ; $28E996
   BPL CODE_28E964                       ; $28E997
 
-CODE_28E999:
-  LDX.b $9B                             ; $28E999
+SMB3_ObjDrawWithTrail:
+  LDX.b $9B                             ; $28E999  IDs $58/$61/$6A: body, then sprites from the position history
   LDA.w $0671,x                         ; $28E99B
   CMP.b #$6A                            ; $28E99E
   BEQ CODE_28E9A6                       ; $28E9A0
@@ -11552,15 +11552,15 @@ CODE_28EB90:
 CODE_28EB96:
   RTS                                   ; $28EB96
 
-CODE_28EB97:
-  JSL SMB3_FindFreeSpecObjSlot          ; $28EB97
+SMB3_ObjFireSpecObj12AtPlayer:
+  JSL SMB3_FindFreeSpecObjSlot          ; $28EB97  special object $12, sound $27, speed $14 aimed at the player
   BCS CODE_28EB96                       ; $28EB9B
   LDA.b #$12                            ; $28EB9D
   STA.w $1FC8,y                         ; $28EB9F
   LDA.b #$27                            ; $28EBA2
   STA.w $1203                           ; $28EBA4
   LDA.b #$14                            ; $28EBA7
-  JSR CODE_28EBD0                       ; $28EBA9
+  JSR SMB3_ObjAimAtPlayer               ; $28EBA9
   LDA.b $00                             ; $28EBAC
   STA.w $05D3,y                         ; $28EBAE
   LDA.b $01                             ; $28EBB1
@@ -11578,8 +11578,8 @@ CODE_28EB97:
   STA.w $1FD7,y                         ; $28EBCC
   RTS                                   ; $28EBCF
 
-CODE_28EBD0:
-  STA.b $01                             ; $28EBD0
+SMB3_ObjAimAtPlayer:
+  STA.b $01                             ; $28EBD0  A = speed: $00 = Y speed, $01 = X speed toward the player
   TXA                                   ; $28EBD2
   PHA                                   ; $28EBD3
   TYA                                   ; $28EBD4
@@ -11661,8 +11661,8 @@ CODE_28EC4B:
   LDA.w $0689,x                         ; $28EC53
   BNE CODE_28EC9B                       ; $28EC56
 
-CODE_28EC58:
-  LDY.b #$00                            ; $28EC58
+SMB3_CheckPointTouchesPlayer:
+  LDY.b #$00                            ; $28EC58  screen point $00 (Y) / $01 (X) inside the player box ($21:C323/$21:C325 by size)
   LDA.b $BB                             ; $28EC5A
   BEQ CODE_28EC64                       ; $28EC5C
   LDA.w $056F                           ; $28EC5E
@@ -11709,12 +11709,12 @@ SMB3_ObjMain_59:
   LDA.w $C32D,y                         ; $28ECA9
   STA.w $0669,x                         ; $28ECAC
   JSL SMB3_ObjTileCollision4            ; $28ECAF
-  JSR CODE_28ED19                       ; $28ECB3
+  JSR SMB3_Obj58_RunState               ; $28ECB3
   LDA.b $9C                             ; $28ECB6
   BEQ CODE_28ECBE                       ; $28ECB8
 
-CODE_28ECBA:
-  JSR CODE_28E999                       ; $28ECBA
+SMB3_ObjDrawWithTrail_Long:
+  JSR SMB3_ObjDrawWithTrail             ; $28ECBA
   RTL                                   ; $28ECBD
 CODE_28ECBE:
   LDA.w $0518,x                         ; $28ECBE
@@ -11754,23 +11754,23 @@ CODE_28ED08:
   LDA.w $C327,y                         ; $28ED0C
   STA.b $8C,x                           ; $28ED0F
 CODE_28ED11:
-  JSL CODE_28E862                       ; $28ED11
+  JSL SMB3_ObjCullAndRecordTrail        ; $28ED11
   RTL                                   ; $28ED15
   incbin "!baserom":$146D16..$146D19    ; $28ED16-$28ED18 (3 bytes)
 
-CODE_28ED19:
-  LDA.w $0689,x                         ; $28ED19
-  BEQ CODE_28ED2F                       ; $28ED1C
+SMB3_Obj58_RunState:
+  LDA.w $0689,x                         ; $28ED19  IDs $58/$59/$61: A = $0689,x (draw only while frozen $9C)
+  BEQ SMB3_Obj58_State_00               ; $28ED1C
   LDY.b $9C                             ; $28ED1E
   BEQ CODE_28ED25                       ; $28ED20
-  JMP CODE_28E999                       ; $28ED22
+  JMP SMB3_ObjDrawWithTrail             ; $28ED22
 CODE_28ED25:
   JSL SMB3_JumpEngine                   ; $28ED25
 DATA_28ED29:
-  dw CODE_28ED2F                        ; $28ED29
-  dw CODE_28ED5A                        ; $28ED2B
-  dw CODE_28ED6D                        ; $28ED2D
-CODE_28ED2F:
+  dw SMB3_Obj58_State_00                ; $28ED29
+  dw SMB3_Obj58_State_01                ; $28ED2B
+  dw SMB3_Obj58_State_02                ; $28ED2D
+SMB3_Obj58_State_00:
   JSR SMB3_ObjCheckStateNormal          ; $28ED2F
   BEQ CODE_28ED49                       ; $28ED32
   LDA.b #$01                            ; $28ED34
@@ -11792,7 +11792,7 @@ CODE_28ED49:
 SMB3_ObjInteractPlayer_Long_Near:
   JSL SMB3_ObjInteractPlayer_Long       ; $28ED55
   RTS                                   ; $28ED59
-CODE_28ED5A:
+SMB3_Obj58_State_01:
   LDA.w $0520,x                         ; $28ED5A
   BNE CODE_28ED67                       ; $28ED5D
   INC.w $0689,x                         ; $28ED5F
@@ -11802,9 +11802,9 @@ CODE_28ED5A:
 CODE_28ED67:
   PLA                                   ; $28ED67
   PLA                                   ; $28ED68
-  JMP CODE_28E862                       ; $28ED69
+  JMP SMB3_ObjCullAndRecordTrail        ; $28ED69
   incbin "!baserom":$146D6C..$146D6D    ; $28ED6C-$28ED6C (1 bytes)
-CODE_28ED6D:
+SMB3_Obj58_State_02:
   LDA.w $0520,x                         ; $28ED6D
   BNE CODE_28ED82                       ; $28ED70
   STA.w $0689,x                         ; $28ED72
@@ -11902,12 +11902,12 @@ SMB3_ObjMain_51:
   BEQ CODE_28EE3F                       ; $28EE2F
   CMP.b #$5F                            ; $28EE31
   BNE CODE_28EE3B                       ; $28EE33
-  JSL CODE_29A57E                       ; $28EE35
+  JSL SMB3_ObjMirrorXAroundPivot        ; $28EE35
   BRA CODE_28EE43                       ; $28EE39
 CODE_28EE3B:
-  JSL CODE_29A57E                       ; $28EE3B
+  JSL SMB3_ObjMirrorXAroundPivot        ; $28EE3B
 CODE_28EE3F:
-  JSL CODE_29A5E4                       ; $28EE3F
+  JSL SMB3_ObjMirrorYAroundPivot        ; $28EE3F
 CODE_28EE43:
   JSL SMB3_ObjCalcHOffscreen            ; $28EE43
   JSL SMB3_ObjCalcVOffscreen            ; $28EE47
@@ -11958,6 +11958,6 @@ CODE_28EE9B:
   LSR                                   ; $28EEA5
   STA.w $0769,x                         ; $28EEA6
   JSL SMB3_ObjCalcHOffscreen            ; $28EEA9
-  JSL CODE_29A3C2                       ; $28EEAD
+  JSL SMB3_ObjDrawWithAfterimages       ; $28EEAD
   RTL                                   ; $28EEB1
   incbin "!baserom":$146EB2..$148000    ; $28EEB2-$28FFFF (4430 bytes)

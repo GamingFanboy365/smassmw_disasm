@@ -20,7 +20,7 @@ are given.
 ## Summary
 
 * **The cartridge grew from 2 MB (64 banks) to 2.5 MB (80 banks).** Super
-  Mario World takes 18 banks: `$2B`, `$2C`, `$30`-`$37` and `$4A`-`$4F`.
+  Mario World takes 16 banks: `$2B`, `$2C`, `$30`-`$37` and `$4A`-`$4F`.
 * **The four NES remakes keep their code banks** (`$03`-`$05`, `$0D`-`$0F`,
   `$11`-`$15`, `$20`-`$2A`) at the same bank numbers. Most of their graphics
   and level data are byte-identical.
@@ -108,4 +108,6 @@ of the original.
 3. **Changes:** each changed routine was read side by side with its original
    counterpart to decide whether only addresses moved or the logic changed.
 
-Nothing here has been checked on hardware or in an emulator yet.
+The comparison itself is from the code. Some of the differences were then
+checked in the emulator; those are marked in the per-game pages. Nothing has
+been checked on real hardware.

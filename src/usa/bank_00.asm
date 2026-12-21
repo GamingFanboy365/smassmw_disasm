@@ -1615,7 +1615,7 @@ CODE_008D12:
 CODE_008D21:
   STX.b $00                             ; $008D21
   PHX                                   ; $008D23
-  JSL CODE_309DF0                       ; $008D24
+  JSL SMW_VerifySaveFileForShell        ; $008D24
   BEQ CODE_008D2E                       ; $008D28
   JSL Save_EraseSMWFile                 ; $008D2A
 CODE_008D2E:

@@ -1,0 +1,187 @@
+'''Super Mario World''' is module 5 of [[Super Mario All-Stars + Super Mario World]], the game that this cartridge adds to ''Super Mario All-Stars''. Its code is in banks <code>$2B</code>, <code>$2C</code>, <code>$30</code>–<code>$35</code> and <code>$37</code>; its level data in <code>$36</code>–<code>$37</code>; its compressed graphics in <code>$4A</code>–<code>$4D</code>; and its sound data in <code>$4E</code>–<code>$4F</code>. Routine names use the prefix <code>SMW_</code>. Addresses are USA unless marked.
+
+{| class="wikitable"
+|+ Module summary
+|-
+! Module index
+| 5 (<code>$7FFF00</code> = 5)
+|-
+! Banks
+| code <code>$2B</code>, <code>$2C</code>, <code>$30</code> (entry)–<code>$35</code>, <code>$37</code>; level data <code>$36</code>, <code>$37</code>; graphics <code>$4A</code>–<code>$4D</code>; sound <code>$4E</code>, <code>$4F</code>
+|-
+! Entry points
+| Init <code>$30:800D</code>; NMI <code>$30:8167</code> (EUR <code>$30:81D0</code>); IRQ <code>$30:8366</code> (EUR <code>$30:83D1</code>)
+|-
+! Sound program
+| uploaded by the shell from <code>$4E:8000</code>
+|-
+! Sprite numbers
+| 201
+|-
+! Save files
+| 4, each with a backup copy
+|-
+! Progress (snapshot, December 2026)
+| USA 63.1% classified, 1762 of 2155 routines named; EUR 63.0%, 1752 of 2157
+|}
+
+== Identification ==
+The project's ROM map identifies module 5 by elimination and by code structure (a 201-entry sprite pointer table pair at <code>$31:817D</code>/<code>$31:85CC</code>) and lists an in-emulator confirmation as still to do. Later emulator checks run this module's code directly; for example, the unused-level check enters Yoshi's House.
+
+== Structure ==
+* '''Main loop''': <code>SMW_MainLoop</code> (<code>$30:807B</code>) waits for the NMI, increments the frame counter <code>$13</code> and runs the game mode.
+* '''Game modes''': <code>SMW_RunGameMode</code> (<code>$30:9306</code>) jumps on <code>$0100</code> through the table at <code>$30:930D</code>, using <code>SMW_JumpEngine</code> (<code>$30:86C3</code>).
+* '''Copier check''': like every module, Init repeats the shell's SRAM-mirroring test and jumps to the shell's copier-warning screen if it fails (<code>$30:8009</code>).
+
+{| class="wikitable"
+|+ Game modes (<code>$0100</code>)
+! Mode !! Routine !! Address
+|-
+| <code>$00</code> || <code>SMW_GM_InitFirstScreen</code> || <code>$30:9375</code>
+|-
+| <code>$01</code> || <code>SMW_GM_LoadTitleGfx</code> || <code>$30:93C3</code>
+|-
+| <code>$03</code> || <code>SMW_GM_LoadTitleLevel</code> || <code>$30:967E</code>
+|-
+| <code>$04</code> || <code>SMW_GM_PrepareTitle</code> || <code>$30:9A5B</code>
+|-
+| <code>$06</code> || <code>SMW_GM_TitleCircleOpen</code> || <code>$30:93D1</code>
+|-
+| <code>$07</code> || <code>SMW_GM_TitleDemo</code> (replays input from <code>$30:9C15</code>) || <code>$30:9C5C</code>
+|-
+| <code>$08</code> || <code>SMW_GM_LoadSaveFile</code> || <code>$30:9CEA</code>
+|-
+| <code>$09</code> || <code>SMW_GM_EraseFileMenu</code> (unreachable) || <code>$30:9AF8</code>
+|-
+| <code>$0A</code> || <code>SMW_GM_PlayerSelect</code> || <code>$30:9DF6</code>
+|-
+| <code>$0C</code> || <code>SMW_GM_LoadOverworld</code> || <code>$30:A09A</code>
+|-
+| <code>$0E</code> || <code>SMW_GM_Overworld</code> (calls <code>$34:8241</code>) || <code>$30:A1D1</code>
+|-
+| <code>$10</code> || <code>SMW_GM_PrepareLevelIntro</code> || <code>$30:965E</code>
+|-
+| <code>$11</code> || <code>SMW_GM_LoadLevel</code> || <code>$30:96A5</code>
+|-
+| <code>$12</code> || <code>SMW_GM_PrepareLevel</code> || <code>$30:A5B7</code>
+|-
+| <code>$14</code> || <code>SMW_GM_Level</code> (main level frame) || <code>$30:A1ED</code>
+|-
+| <code>$16</code>, <code>$17</code> || game over || <code>$30:9720</code>, <code>$30:9729</code>
+|-
+| <code>$19</code>, <code>$1B</code> || cutscene || <code>$30:9438</code>, <code>$30:94CD</code>
+|-
+| <code>$1D</code>, <code>$1F</code>, <code>$21</code> || ending || <code>$30:9553</code>, <code>$30:957B</code>, <code>$30:958C</code>
+|-
+| <code>$23</code>, <code>$25</code> || credits || <code>$30:9591</code>, <code>$30:95FC</code>
+|-
+| <code>$27</code>, <code>$29</code> || final screen; mode <code>$29</code> is an <code>RTS</code> where the game stays || <code>$30:960D</code>, <code>$30:965D</code>
+|-
+| others || fades (<code>SMW_GM_Fade</code> <code>$30:9F82</code>, <code>SMW_GM_MosaicFade</code> <code>$30:9F39</code>, <code>SMW_GM_SlowFade</code> <code>$30:9F8F</code>) ||
+|}
+
+From the title screen, the X button (or a press during a demo) returns to the shell through <code>Shell_ExitToGameSelect</code> (<code>SMW_TitleStartGame</code>, <code>$30:9C97</code>); the overworld pause menu (Select) also offers a return to the game select (<code>SMW_OWPauseMenu</code>, <code>$30:9BB0</code>).
+
+=== Banks ===
+{| class="wikitable"
+! Bank !! Main contents
+|-
+| <code>$2B</code> || cutscenes, ending and credits
+|-
+| <code>$2C</code> || level-object routines; extended-object table <code>$2C:A10F</code> and per-tileset object tables
+|-
+| <code>$30</code> || core: init, NMI helpers, PPU/DMA utilities, game modes, player, status bar, saving, decompressor
+|-
+| <code>$31</code>–<code>$33</code> || sprites (12 slots; number <code>$9E,x</code>, status <code>$14C8,x</code>)
+|-
+| <code>$34</code> || overworld
+|-
+| <code>$35</code> || level loading, scrolling, goal tally, level pointer tables
+|-
+| <code>$36</code> || level object data
+|-
+| <code>$37</code> || level data, sprite lists, sprite set-up helpers
+|}
+
+=== Sprites ===
+<code>SMW_RunSpriteInit</code> (<code>$31:8172</code>) and <code>SMW_RunSpriteMain</code> (<code>$31:85C3</code>) run each sprite's handlers from the tables at <code>$31:817D</code> (init) and <code>$31:85CC</code> (main), indexed by the sprite number <code>$9E,x</code> (201 numbers). Other sprite classes (extended, minor extended, bounce, smoke, cluster sprites, shooters, generators) have their own jump tables in bank <code>$32</code>.
+
+== Level data ==
+Level tables are indexed by the 9-bit level number in <code>$0E</code>/<code>$0F</code> (loader <code>SMW_LoadLevelPointers</code>, <code>$35:D8B7</code>):
+{| class="wikitable"
+! Table !! Address !! Entries !! Points to
+|-
+| layer 1 || <code>$35:E000</code> || 512 × 3 bytes || object streams
+|-
+| layer 2 || <code>$35:E600</code> || 512 × 3 bytes || object streams in the layer 1 format; entries with bank <code>$FF</code> (486 in USA) select a background instead
+|-
+| sprite lists || <code>$35:EC00</code> || 512 × 2 bytes || lists in bank <code>$37</code>
+|-
+| special levels || <code>$35:D766</code> / <code>$35:D778</code> || 6 × 3 bytes || layer 1 / layer 2 of six levels picked from the game mode; they use the empty sprite list at <code>$37:C3EE</code>
+|}
+
+* '''Object streams''' (parser <code>SMW_ParseLevelObjects</code>, <code>$35:85FF</code> USA, <code>$35:8624</code> EUR): a 5-byte header, then 3-byte objects, a 4-byte object for extended object 0, and <code>$FF</code> to end. Object 0 is an extended object whose number is in <code>$59</code>; objects 1–<code>$3F</code> go through a per-tileset table chosen by <code>$1931</code>.
+* '''Sprite lists''' (reader at <code>$32:A82E</code>): one header byte, then 3-byte records until a record starting with <code>$FF</code>.
+All 211 referenced object streams in banks <code>$36</code>/<code>$37</code> parse cleanly.
+
+== Compressed graphics ==
+Banks <code>$4A</code>–<code>$4D</code> hold 54 compressed streams (about 114 KB, unpacking to 1–9 KiB each), read by <code>SMW_Decompress</code> (<code>$30:B8EE</code> USA, <code>$30:B8CE</code> EUR) through the split pointer tables at <code>$30:B9A2</code>/<code>$B9D4</code>/<code>$BA06</code> (USA). <code>SMW_DecompressGfxFile</code> (<code>$30:BA38</code> USA) decompresses a graphics file by number to <code>$7E:AD00</code>.
+
+Format:
+* <code>$FF</code> ends the stream.
+* Header bits 7–5 give the command and bits 4–0 give length − 1. Command 7 is the extended header: the command moves to bits 4–2 and length − 1 becomes 10 bits.
+* Commands: 0 copies literal bytes; 1 fills with one byte; 2 fills with a byte pair; 3 fills with an incrementing byte; 4–6 copy from an earlier position in the output.
+* The 2-byte copy offset is '''big-endian in USA and little-endian in EUR''' (the EUR decoder has one extra <code>XBA</code>).
+
+== Sound ==
+The shell uploads Super Mario World's sound program from <code>$4E:8000</code>. The game has its own uploader, <code>SMW_UploadToSPC700</code> (<code>$30:8089</code> USA), used for <code>$4F:8000</code> (<code>SMW_UploadSPCEngine</code>), <code>$4E:98E9</code> (title screen and overworld), <code>$4E:AF0E</code> (level music) and <code>$33:E400</code> (cutscenes). In EUR the upload is called through a small <code>SEI</code>/<code>CLI</code> wrapper at <code>$30:815D</code>.
+
+== Save files ==
+Super Mario World keeps four files of <code>$8F</code> bytes at <code>$70:1000</code> with backup copies at <code>+$23C</code>, checksummed to <code>$5A5A</code>. It saves from the overworld prompt (<code>SMW_SaveGameToSRAM</code>, <code>$30:9BC1</code>). The shell checks only three of the four files at power-on, and EUR repairs a bad main copy from the backup on loading while USA does not. See [[Save data]].
+
+== Debug code ==
+Super Mario World does not use the SRAM debug flag <code>$70:0007</code>. Instead, several blocks of controller-driven debug code sit directly behind a <code>BRA</code>, so they can never run ('''Confirmed in code, USA and EUR; not checked in an emulator'''):
+{| class="wikitable"
+! USA !! EUR !! Skipped code
+|-
+| <code>$30:CC86</code>–<code>$30:CCBA</code> (53 bytes) || <code>$30:CC4D</code>–<code>$30:CCA7</code> (91 bytes) || free movement: the d-pad adds a speed to the player position, faster while Y is held
+|-
+| <code>$30:C578</code>–<code>$30:C584</code> (13 bytes) || not present || Select + Up cycles the power-up <code>$19</code> through 0–3
+|-
+| <code>$30:A25C</code>–<code>$30:A26D</code> (18 bytes) || <code>$30:A2CD</code> (same bytes) || test of raw controller bytes and the frame counter
+|-
+| <code>$34:824D</code>–<code>$34:8260</code> (20 bytes) || same || overworld: cycles <code>$0DBA,x</code> (Yoshi colour)
+|-
+| <code>$34:9144</code>–<code>$34:914C</code> (9 bytes) || same || overworld: test of the current tile <code>$13C1</code>
+|}
+In USA the mode switch in front of the first <code>BRA</code> still runs (<code>SMW_DebugModeCounter</code>, <code>$30:CC68</code>: hold L and press A to step <code>$1E01</code> through 0, 1, 2), but nothing uses the value. In EUR the mode switch is skipped too. See [[Debug features#Super Mario World]].
+
+== Unused content ==
+* '''17 unreferenced level object streams''' in banks <code>$36</code>/<code>$37</code> (same in USA and EUR), all loaded and run in the emulator (USA) by patching a used level's pointers. They include a sky bonus room, a castle door hub with coin labels "B" and I–VIII, a variant of used level <code>$1A</code>, a test-like room, and five side-pipe rooms that look like earlier versions of used levels <code>$CD</code>–<code>$CF</code>.
+* '''Seven unreferenced sprite lists''' at <code>$37:C300</code>–<code>$37:C406</code>; several fit the unused rooms.
+* '''Sprite <code>$36</code> has no main routine''': its main pointer <code>$E41F</code> points at a 2-byte data table, which would run as code (begins <code>PHP / SED / COP</code>). No level data found spawns it. Not checked in an emulator.
+* '''Unreachable file-erase menu''' (game mode 9), built for an older three-file layout; confirmed in the emulator.
+Details: [[Unused content#Super Mario World]].
+
+== Possible bugs and oddities ==
+Read from the code; not checked in an emulator:
+* <code>SMW_SpawnThrowBlockInHands</code> (<code>$32:8648</code>): <code>LDA $95,x</code> runs with X holding the new sprite's slot, not Mario's.
+* Sprite <code>$12</code>'s main routine (<code>$31:F87B</code>) is a bare <code>RTS</code>.
+* Cluster sprite type 2 has a null pointer in the table at <code>$32:F825</code>.
+* The third shooter entry points at the <code>RTS</code> that ends <code>SMW_RunShooters</code> (<code>$32:B3AA</code>).
+* Level objects <code>$22</code> and up point to <code>SMW_ObjFillTopAndBody</code>, which indexes a 4-entry tile table with <code>object − $18</code>, so they would read past it.
+* The 15th entry of the rectangle tile table (<code>$2C:A8C2</code>, tile <code>$165</code>) is never used.
+
+== Region differences ==
+Most SMW banks differ between USA and EUR; in a byte-for-byte comparison, bank <code>$30</code> and the compressed-graphics banks <code>$4B</code>–<code>$4D</code> differ in nearly every byte, while bank <code>$37</code> and the sound banks <code>$4E</code>/<code>$4F</code> are identical. Large counts usually mean that code or data moved rather than changed meaning. Differences documented so far: the copy-offset byte order of the decompressor, the EUR <code>SEI</code> wrapper around the sound upload, the debug blocks above, and the EUR save repair. Many routine addresses shift. See [[Regional differences]].
+
+== See also ==
+* [[Save data]]
+* [[Debug features]]
+* [[Unused content]]
+* [[ROM map]]
+
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/shell.md</code>, <code>docs/generated/region_diff.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/20_data_loaders.cfg</code>, <code>config/usa/30_smw_levels.cfg</code>, <code>config/usa/31_smw_unused_levels.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/33_smw_names_b.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/eur/20_data_loaders.cfg</code>, <code>config/eur/34_smw_debug.cfg</code>, <code>tools/checks/smw_unused_levels.py</code>, <code>tools/checks/smw_save_files.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario World]]

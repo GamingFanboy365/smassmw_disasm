@@ -753,14 +753,14 @@ SMW_ExtObj_91:
   JSR SMW_ObjSetHighByte1               ; $2CA814
   LDA.l DATA_2CA809,x                   ; $2CA817
   STA.b [$6B],y                         ; $2CA81B
-  JSR CODE_2CA82A                       ; $2CA81D
+  JSR SMW_ObjStepDownPage2              ; $2CA81D
   JSR SMW_ObjSetHighByte1               ; $2CA820
   LDA.l DATA_2CA80B,x                   ; $2CA823
   STA.b [$6B],y                         ; $2CA827
   RTS                                   ; $2CA829
 
-CODE_2CA82A:
-  LDA.b $57                             ; $2CA82A
+SMW_ObjStepDownPage2:
+  LDA.b $57                             ; $2CA82A  $57 += $10 -> Y; carry adds 2 to $6C/$6F
   CLC                                   ; $2CA82C
   ADC.b #$10                            ; $2CA82D
   STA.b $57                             ; $2CA82F
@@ -797,7 +797,7 @@ SMW_ExtObj_93:
   JSR SMW_ObjSetHighByte1               ; $2CA857
   LDA.l DATA_2CA840,x                   ; $2CA85A
   STA.b [$6B],y                         ; $2CA85E
-  JSR CODE_2CA82A                       ; $2CA860
+  JSR SMW_ObjStepDownPage2              ; $2CA860
   JSR SMW_ObjSetHighByte1               ; $2CA863
   LDA.l DATA_2CA842,x                   ; $2CA866
   JSR SMW_ObjStoreTileStepRight         ; $2CA86A
@@ -823,11 +823,11 @@ SMW_ExtObj_95:
   JSR SMW_ObjSetHighByte1               ; $2CA884
   LDA.l DATA_2CA877,x                   ; $2CA887
   STA.b [$6B],y                         ; $2CA88B
-  JSR CODE_2CA82A                       ; $2CA88D
+  JSR SMW_ObjStepDownPage2              ; $2CA88D
   JSR SMW_ObjSetHighByte1               ; $2CA890
   LDA.l DATA_2CA879,x                   ; $2CA893
   STA.b [$6B],y                         ; $2CA897
-  JSR CODE_2CA82A                       ; $2CA899
+  JSR SMW_ObjStepDownPage2              ; $2CA899
   JSR SMW_ObjSetHighByte1               ; $2CA89C
   LDA.l DATA_2CA87B,x                   ; $2CA89F
   STA.b [$6B],y                         ; $2CA8A3
@@ -997,8 +997,8 @@ CODE_2CA9B1:
   STY.b $57                             ; $2CA9B1
   RTS                                   ; $2CA9B3
 
-CODE_2CA9B4:
-  LDA.b $57                             ; $2CA9B4
+SMW_ObjStepDownRight:
+  LDA.b $57                             ; $2CA9B4  Y = $57 + $11 with page/screen wrap
   CLC                                   ; $2CA9B6
   ADC.b #$11                            ; $2CA9B7
   TAY                                   ; $2CA9B9
@@ -1891,7 +1891,7 @@ CODE_2CAFC1:
   SBC.b #$10                            ; $2CAFCA
   TAY                                   ; $2CAFCC
   BCS CODE_2CAFD2                       ; $2CAFCD
-  JSR CODE_2CAFDF                       ; $2CAFCF
+  JSR SMW_ObjBorrowPointerHigh          ; $2CAFCF
 CODE_2CAFD2:
   JSR SMW_ObjNextScreen                 ; $2CAFD2
 
@@ -1903,8 +1903,8 @@ CODE_2CAFD5:
 CODE_2CAFDE:
   RTS                                   ; $2CAFDE
 
-CODE_2CAFDF:
-  LDA.b $6C                             ; $2CAFDF
+SMW_ObjBorrowPointerHigh:
+  LDA.b $6C                             ; $2CAFDF  $6C/$6F/$05 = $6C - borrow
   SBC.b #$00                            ; $2CAFE1
   STA.b $6C                             ; $2CAFE3
   STA.b $6F                             ; $2CAFE5
@@ -3036,7 +3036,7 @@ CODE_2CB836:
   LDA.b #$A6                            ; $2CB83C
   JSR SMW_ObjStoreTileOverBg            ; $2CB83E
   JSR SMW_ObjRestorePointer             ; $2CB841
-  JSR CODE_2CA9B4                       ; $2CB844
+  JSR SMW_ObjStepDownRight              ; $2CB844
   LDX.b $01                             ; $2CB847
   DEC.b $03                             ; $2CB849
   BPL CODE_2CB823                       ; $2CB84B
@@ -3582,15 +3582,15 @@ SMW_ObjTS1_3D:
   LSR                                   ; $2CC345
   JSL SMW_JumpEngineLong                ; $2CC346
 DATA_2CC34A:
-  dl CODE_2CC358                        ; $2CC34A
-  dl CODE_2CC3D8                        ; $2CC34D
+  dl SMW_ObjTS1_3D_Var_00               ; $2CC34A
+  dl SMW_ObjTS1_3D_Var_01               ; $2CC34D  $59 bit 1
 DATA_2CC350:
 ; data, 4 bytes (extent guessed); from read at $2CC377
   incbin "!baserom":$164350..$164354    ; $2CC350-$2CC353 (4 bytes)
 DATA_2CC354:
 ; data, 4 bytes (extent guessed); from read at $2CC385
   incbin "!baserom":$164354..$164358    ; $2CC354-$2CC357 (4 bytes)
-CODE_2CC358:
+SMW_ObjTS1_3D_Var_00:
   LDY.b $57                             ; $2CC358
   LDA.b #$00                            ; $2CC35A
   STA.b $02                             ; $2CC35C
@@ -3666,7 +3666,7 @@ CODE_2CC3CD:
 
 CODE_2CC3D7:
   RTS                                   ; $2CC3D7
-CODE_2CC3D8:
+SMW_ObjTS1_3D_Var_01:
   LDY.b $57                             ; $2CC3D8
   LDA.b #$00                            ; $2CC3DA
   STA.b $02                             ; $2CC3DC
@@ -4194,13 +4194,13 @@ SMW_ObjTS2_3A:
   TAX                                   ; $2CCF57
   JSL SMW_JumpEngineLong                ; $2CCF58
 DATA_2CCF5C:
-  dl CODE_2CCF6E                        ; $2CCF5C
-  dl CODE_2CCFB1                        ; $2CCF5F
-  dl CODE_2CCFF0                        ; $2CCF62
-  dl CODE_2CD034                        ; $2CCF65
-  dl CODE_2CCFB1                        ; $2CCF68
-  dl CODE_2CD034                        ; $2CCF6B
-CODE_2CCF6E:
+  dl SMW_ObjTS2_3A_Var_00               ; $2CCF5C
+  dl SMW_ObjTS2_3A_Var_01               ; $2CCF5F
+  dl SMW_ObjTS2_3A_Var_02               ; $2CCF62
+  dl SMW_ObjTS2_3A_Var_03               ; $2CCF65
+  dl SMW_ObjTS2_3A_Var_01               ; $2CCF68
+  dl SMW_ObjTS2_3A_Var_03               ; $2CCF6B  $59 & $0F
+SMW_ObjTS2_3A_Var_00:
   LDY.b $57                             ; $2CCF6E
   LDA.b $59                             ; $2CCF70
   LSR                                   ; $2CCF72
@@ -4241,7 +4241,7 @@ CODE_2CCFAB:
   DEX                                   ; $2CCFAD
   BPL CODE_2CCF7A                       ; $2CCFAE
   RTS                                   ; $2CCFB0
-CODE_2CCFB1:
+SMW_ObjTS2_3A_Var_01:
   LDA.b #$86                            ; $2CCFB1
   CPX.b #$04                            ; $2CCFB3
   BNE CODE_2CCFB9                       ; $2CCFB5
@@ -4283,7 +4283,7 @@ CODE_2CCFEA:
   DEX                                   ; $2CCFEC
   BPL CODE_2CCFC4                       ; $2CCFED
   RTS                                   ; $2CCFEF
-CODE_2CCFF0:
+SMW_ObjTS2_3A_Var_02:
   LDY.b $57                             ; $2CCFF0
   LDA.b $59                             ; $2CCFF2
   LSR                                   ; $2CCFF4
@@ -4325,7 +4325,7 @@ CODE_2CD02E:
   DEX                                   ; $2CD030
   BPL CODE_2CCFFC                       ; $2CD031
   RTS                                   ; $2CD033
-CODE_2CD034:
+SMW_ObjTS2_3A_Var_03:
   LDA.b #$87                            ; $2CD034
   CPX.b #$05                            ; $2CD036
   BNE CODE_2CD03C                       ; $2CD038
@@ -4374,9 +4374,9 @@ SMW_ObjTS2_3B:
   LSR                                   ; $2CD075
   JSL SMW_JumpEngineLong                ; $2CD076
 DATA_2CD07A:
-  dl CODE_2CD080                        ; $2CD07A
-  dl CODE_2CD0C3                        ; $2CD07D
-CODE_2CD080:
+  dl SMW_ObjTS2_3B_Var_00               ; $2CD07A
+  dl SMW_ObjTS2_3B_Var_01               ; $2CD07D  $59 >> 4
+SMW_ObjTS2_3B_Var_00:
   LDY.b $57                             ; $2CD080
   LDA.b $59                             ; $2CD082
   AND.b #$0F                            ; $2CD084
@@ -4419,7 +4419,7 @@ CODE_2CD0BD:
   DEX                                   ; $2CD0BF
   BPL CODE_2CD087                       ; $2CD0C0
   RTS                                   ; $2CD0C2
-CODE_2CD0C3:
+SMW_ObjTS2_3B_Var_01:
   LDY.b $57                             ; $2CD0C3
   LDA.b $59                             ; $2CD0C5
   AND.b #$0F                            ; $2CD0C7
@@ -4834,11 +4834,11 @@ SMW_ObjTS3_39:
   AND.b #$03                            ; $2CDAF4
   JSL SMW_JumpEngineLong                ; $2CDAF6
 DATA_2CDAFA:
-  dl CODE_2CDB06                        ; $2CDAFA
-  dl CODE_2CDB8F                        ; $2CDAFD
-  dl CODE_2CDC02                        ; $2CDB00
-  dl CODE_2CDC61                        ; $2CDB03
-CODE_2CDB06:
+  dl SMW_ObjTS3_39_Var_00               ; $2CDAFA
+  dl SMW_ObjTS3_39_Var_01               ; $2CDAFD
+  dl SMW_ObjTS3_39_Var_02               ; $2CDB00
+  dl SMW_ObjTS3_39_Var_03               ; $2CDB03  $59 & 3
+SMW_ObjTS3_39_Var_00:
   LDY.b $57                             ; $2CDB06
   LDA.b #$01                            ; $2CDB08
   STA.b $02                             ; $2CDB0A
@@ -4921,7 +4921,7 @@ CODE_2CDB84:
 
 CODE_2CDB8E:
   RTS                                   ; $2CDB8E
-CODE_2CDB8F:
+SMW_ObjTS3_39_Var_01:
   LDY.b $57                             ; $2CDB8F
   LDA.b #$00                            ; $2CDB91
   STA.b $02                             ; $2CDB93
@@ -4993,7 +4993,7 @@ CODE_2CDBF9:
 
 CODE_2CDC01:
   RTS                                   ; $2CDC01
-CODE_2CDC02:
+SMW_ObjTS3_39_Var_02:
   LDY.b $57                             ; $2CDC02
   LDX.b #$01                            ; $2CDC04
   STX.b $02                             ; $2CDC06
@@ -5045,7 +5045,7 @@ CODE_2CDC5D:
   RTS                                   ; $2CDC5D
 CODE_2CDC5E:
   JMP CODE_2CDC23                       ; $2CDC5E
-CODE_2CDC61:
+SMW_ObjTS3_39_Var_03:
   LDY.b $57                             ; $2CDC61
   LDX.b #$00                            ; $2CDC63
   STX.b $02                             ; $2CDC65
@@ -5223,9 +5223,9 @@ SMW_ObjTS3_3C:
   AND.b #$01                            ; $2CDD8D
   JSL SMW_JumpEngineLong                ; $2CDD8F
 DATA_2CDD93:
-  dl CODE_2CDD99                        ; $2CDD93
-  dl CODE_2CDE3C                        ; $2CDD96
-CODE_2CDD99:
+  dl SMW_ObjTS3_3C_Var_00               ; $2CDD93
+  dl SMW_ObjTS3_3C_Var_01               ; $2CDD96  $59 bit 4
+SMW_ObjTS3_3C_Var_00:
   LDY.b $57                             ; $2CDD99
   LDA.b $59                             ; $2CDD9B
   AND.b #$0F                            ; $2CDD9D
@@ -5326,7 +5326,7 @@ CODE_2CDE2E:
   JMP CODE_2CDDA7                       ; $2CDE38
 CODE_2CDE3B:
   RTS                                   ; $2CDE3B
-CODE_2CDE3C:
+SMW_ObjTS3_3C_Var_01:
   LDY.b $57                             ; $2CDE3C
   LDA.b $59                             ; $2CDE3E
   AND.b #$0F                            ; $2CDE40
@@ -6112,8 +6112,8 @@ SMW_ObjTS4_38:
   AND.b #$0F                            ; $2CED47
   TAX                                   ; $2CED49
 
-CODE_2CED4A:
-  JSR SMW_ObjSetHighByte1               ; $2CED4A
+SMW_ObjStoreRow10A_10B_10C:
+  JSR SMW_ObjSetHighByte1               ; $2CED4A  tile $10A, X tiles $10B, then $10C
   LDA.b #$0A                            ; $2CED4D
   JMP CODE_2CED57                       ; $2CED4F
 CODE_2CED52:
@@ -6346,7 +6346,7 @@ SMW_ObjTS4_34:
   LSR                                   ; $2CEED3
   STA.b $01                             ; $2CEED4
   JSR SMW_ObjSavePointer                ; $2CEED6
-  JSR CODE_2CED4A                       ; $2CEED9
+  JSR SMW_ObjStoreRow10A_10B_10C        ; $2CEED9
   JSR SMW_ObjRestorePointer             ; $2CEEDC
   LDA.b $57                             ; $2CEEDF
   CLC                                   ; $2CEEE1

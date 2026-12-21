@@ -1,0 +1,95 @@
+'''Super Mario Bros. 3''' is module 4 of [[Super Mario All-Stars + Super Mario World]] and the largest of the four NES remakes: its code fills banks <code>$20</code>–<code>$2A</code>, and eight banks of its data sit in <code>$40</code>–<code>$47</code>. Routine names use the prefix <code>SMB3_</code>. Addresses are USA unless marked.
+
+{| class="wikitable"
+|+ Module summary
+|-
+! Module index
+| 4 (<code>$7FFF00</code> = 4)
+|-
+! Banks
+| code <code>$20</code> (entry), <code>$22</code>–<code>$2A</code>; tables <code>$21</code>; data <code>$40</code>–<code>$47</code>
+|-
+! Entry points
+| Init <code>$20:A0DB</code> (EUR <code>$20:A0DC</code>); NMI <code>$20:F000</code>; IRQ <code>$20:F304</code>
+|-
+! Sound program
+| <code>$0C:8000</code>
+|-
+! Object IDs
+| 180
+|-
+! Progress (snapshot, December 2026)
+| USA 72.2% classified, 1990 of 2632 routines named; EUR 72.5%, 1835 of 2638
+|}
+
+== Identification ==
+The project's ROM map identifies module 4 by elimination and code structure and lists an in-emulator confirmation as still to do. Later emulator checks exercise this module's code directly; for example, the door-tile check starts the door animation in World 1-1.
+
+== Structure ==
+* '''Jump engines''': <code>SMB3_JumpEngine</code> (<code>$20:FB20</code>, 2-byte table) and <code>SMB3_JumpEngineLong</code> (<code>$20:FB3B</code>, 3-byte table).
+* '''Frame loop''': <code>SMB3_LevelFrameLoop</code> (<code>$20:8CE5</code>).
+* '''Interrupts''': <code>SMB3_NMI</code> and <code>SMB3_IRQ</code> select a handler by <code>$0100</code> / <code>$0101</code> through comparison chains (for example <code>SMB3_NMI_ModeA0</code> <code>$20:F141</code>, <code>SMB3_IRQ_ModeA0</code> <code>$20:F462</code>).
+* '''Decompression''': <code>SMB3_Decompress</code> (<code>$20:A1CF</code>), an LZ-style decoder; a command byte <code>$FF</code> ends the stream.
+* '''Objects''': the object engine is in bank <code>$27</code>; per-object init, main and player-touch handlers are in tables at <code>$28:8000</code>, <code>$28:821C</code> and <code>$28:8438</code> (180 entries each, indexed by the object ID <code>$0671,x</code>), run by <code>SMB3_RunObjectInit</code> (<code>$27:9B83</code>) and <code>SMB3_RunObjectMain</code> (<code>$27:9D45</code>). Per-ID attribute tables are in bank <code>$21</code>.
+* '''Player''': position <code>$5E</code>/<code>$43</code> (X), <code>$70</code>/<code>$55</code> (Y), power-up form <code>$BB</code>.
+* '''Graphics''': VRAM-DMA helpers <code>SMB3_DMAToVRAM</code> (<code>$20:AFED</code>) and variants; the player's sprite tiles are set up by <code>SMB3_SetupPlayerTileDMA</code> (<code>$20:E079</code> USA, <code>$20:E040</code> EUR).
+
+== Level data ==
+'''Where''': layouts in banks <code>$24</code>–<code>$26</code>, enemy lists in bank <code>$27</code>, level tables in bank <code>$21</code>.
+
+* The world-map level lookup at <code>$29:BF84</code> uses five per-world tables of 16-bit pointers in bank <code>$21</code> (from <code>$21:D86B</code>): a screen index, row bytes (high nibble map row, low nibble tileset), column bytes, 3-byte enemy-list pointers and 3-byte layout pointers. There are 9 worlds.
+* Seven per-world special-level tables: <code>$21:D7C2</code>, <code>$21:D7DD</code>, <code>$21:D80D</code>, <code>$21:D835</code>, <code>$21:D865</code>, <code>$21:EF56</code>, <code>$21:EF9E</code> (EUR moves the last two to <code>$21:EF58</code>/<code>$21:EFA0</code>).
+* Every layout header names an alternate area: bytes 0–2 its layout, 3–5 its enemy list, and the low nibble of byte 8 its tileset.
+
+'''Layout format''' (parser at <code>$20:9A5E</code>–<code>$20:9AEB</code>): a 13-byte header; an optional first 3-byte entry whose top three bits are <code>%110</code>; then objects until a <code>$FF</code> byte. An object is 3 bytes plus any extra bytes its generator reads from the stream; entries with top bits <code>%111</code> are 3 bytes. The generator is chosen by tileset (<code>$070A</code>) through the handler lists at <code>$20:9C0C</code> (object byte 2 ≥ <code>$10</code>, variable size) and <code>$20:9C4C</code> (fixed size); EUR <code>$20:9C0D</code>/<code>$20:9C4D</code>. Each handler ends in <code>JSL $20:FB3B</code> followed by an inline table of generator pointers.
+
+'''Enemy lists''' (reader at <code>$29:EB42</code>): one header byte, 3-byte records, <code>$FF</code>.
+
+Unreferenced layouts are listed under [[#Unused content|Unused content]] below.
+
+== Debug features ==
+'''SRAM flag <code>$70:0007</code>''' (read at <code>$20:8D90</code> (EUR <code>$20:8D91</code>), <code>$23:C340</code>, <code>$23:C4FA</code>; checked in the emulator, USA and EUR):
+* '''L''' toggles a freeze counter (<code>$EC</code>); while it is odd no game logic runs, and '''R''' runs exactly one frame.
+* '''A''' toggles free movement (<code>$023D</code>): the d-pad sets the speeds directly, with no gravity.
+* '''X''' steps the power-up form (<code>$BB</code>) through all seven forms with no transformation animation.
+* '''Select''' gives a star, without the star music.
+EUR also reads the flag at <code>$23:8AAD</code> (map code, also in the European original; not tested).
+
+'''Hidden title-screen menu''' (Confirmed, USA and EUR). The title screen's state table (<code>$20:B3AD</code>, index <code>$AC</code>) has an eighth entry, <code>SMB3_TitleState_HiddenMenu</code> (<code>$20:B940</code> USA, <code>$20:B953</code> EUR), that no code selects. Forced in the emulator: Up/Down choose the starting world, Select switches one/two players, B adds five lives, and Start turns on the <code>$0160</code> switch and starts the game on the chosen world's map.
+
+'''Switch <code>$0160</code> = <code>$80</code>''' (Confirmed, USA and EUR): Select cycles the power-up form with the normal transformation; Select with B or Y held puts Mario in a Goomba shoe or takes it off; the player is not killed when the timer runs out.
+
+Details: [[Debug features#Super Mario Bros. 3]].
+
+== Unused content ==
+* '''27 unreferenced layouts and 5 enemy lists''' in the gaps between referenced level data in banks <code>$24</code>–<code>$27</code> (Candidates). Several link to each other as main and alternate area, the way real levels do. Same addresses and bytes in USA and EUR. Not yet loaded in an emulator. Full table: [[Unused content#Super Mario Bros. 3]].
+* '''Development text''' at <code>$25:FF27</code>–<code>$25:FF6F</code>: the ASCII string <code>NAK1989 S-CG-CADVer1.23 9b0</code> followed by 46 binary bytes, after the last level data in the bank. Nothing refers to it.
+* <code>$1019</code> is only ever written as 0 (<code>$23:9977</code>), so a retry branch in the reel game (<code>$23:9B77</code>) never runs.
+* Object IDs <code>$0F</code>–<code>$16</code>, <code>$1D</code>, <code>$20</code>, <code>$4D</code>, <code>$4E</code>, <code>$9B</code> and <code>$9C</code> have init and main handlers that do nothing (candidate unused object slots).
+* <code>$2A:841C</code>, called every level frame, is an <code>RTL</code> stub; the 90 bytes after it are unreferenced.
+
+== Possible bugs and oddities ==
+Read from the code; not checked in an emulator:
+* <code>$27:A7F0</code>: loads <code>$0671</code> without <code>,x</code>, then indexes a table with X, so the two index registers appear swapped.
+* <code>$27:A64C</code>–<code>$27:A661</code>: a 16-bit sign extension runs with an 8-bit accumulator, so the high byte written to <code>$027E</code> is stale.
+* Tileset 0's handler entries point into <code>$FF</code> padding at <code>$29:C1EC</code>; <code>$29:BE08</code> ends with <code>RTS</code> although it is reached with <code>JSL</code>.
+* <code>$2A:9779</code> duplicates <code>$2A:974B</code>.
+* <code>NOP</code> runs at <code>$20:B7A3</code>, <code>$20:D0D9</code> and <code>$27:C527</code> look like patched-out code.
+
+== Differences from Super Mario All-Stars ==
+* Most differences are relocation: the eight data banks moved from <code>$30</code>–<code>$37</code> to <code>$40</code>–<code>$47</code>, so 593 bank numbers in the code changed from <code>$3x</code> to <code>$4x</code> (USA and EUR).
+* Six real changes in USA come from the European revision, including a status-bar split timing change in <code>SMB3_IRQ_ModeA0</code> (<code>$20:F4A4</code>), a rising combo sound (<code>$27:946A</code>), a 16-bit index fix (<code>$27:D15B</code>), upside-down tiles for object <code>$AF</code> (<code>$29:9029</code>, <code>$29:9055</code>), a World 5 map palette boundary (<code>$29:CC4F</code>) and removed dead HDMA set-up (<code>$20:8CC0</code>).
+* '''New in SMAS+SMW''', in neither original: the door-entry sprite-tile upload (USA <code>$27:DD8B</code>, EUR <code>$27:DD9C</code>) sets all six tile rows instead of four. Checked in the emulator: no visible effect.
+* '''EUR only''': more level types reload graphics and the sound program on level entry (EUR <code>$20:8629</code>–<code>$20:8647</code>).
+See [[Differences from Super Mario All-Stars#Super Mario Bros. 3]].
+
+== See also ==
+* [[Debug features]]
+* [[Unused content]]
+* [[Differences from Super Mario All-Stars]]
+* [[ROM map]]
+
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb3.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/40_smb3_objects.cfg</code>, <code>config/usa/41_smb3_unused_levels.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/43_smb3_names_b.cfg</code>, <code>config/eur/40_smb3_objects.cfg</code>, <code>tools/disasm/smb3.py</code>, <code>tools/checks/smb3_debug_mode.py</code>, <code>tools/checks/smb3_hidden_title_menu.py</code>, <code>tools/checks/smb3_debug_flag_0160.py</code>, <code>tools/checks/smb3_door_tiles.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros. 3]]

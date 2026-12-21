@@ -1,0 +1,110 @@
+The '''save data''' of [[Super Mario All-Stars + Super Mario World]] lives in battery-backed SRAM, addressed by the CPU in bank <code>$70</code>. The [[Game-select shell]] keeps four files for each of the four NES games in one shared format and checks them at power-on; [[Super Mario World (SMAS+SMW)|Super Mario World]] keeps four files of its own, each with a backup copy. Addresses are the same in USA and EUR unless marked.
+
+== SRAM layout ==
+{| class="wikitable"
+! Address !! Contents !! Notes
+|-
+| <code>$70:0002</code> || signature word <code>$9743</code> || checked by <code>Shell_CheckSRAM</code>
+|-
+| <code>$70:0004</code>/<code>$0005</code> || offset of the chosen save slot || used as a slot counter during the power-on check
+|-
+| <code>$70:0006</code> || button-layout option || toggled with Select on the game-select screen
+|-
+| <code>$70:0007</code> || debug flag || cleared by the shell, never set; see [[Debug features]]
+|-
+| <code>$70:0008</code>/<code>$0009</code> || starting world / level || read when a slot is copied to WRAM
+|-
+| <code>$70:000E</code> || selected file (0–3) ||
+|-
+| <code>$70:000F</code> || selected game (0–4); the game last launched ||
+|-
+| from <code>$70:0010</code> || 16 save slots for the four NES games || slot ''n'' = game ''n'' AND 3, file ''n'' / 4; offsets from the table at <code>$00:A5CA</code>
+|-
+| <code>$70:1000</code>–<code>$70:123B</code> || Super Mario World files, main copies || four files of <code>$8F</code> (143) bytes at <code>+$000</code>, <code>+$08F</code>, <code>+$11E</code>, <code>+$1AD</code>
+|-
+| <code>$70:123C</code>–<code>$70:1477</code> || Super Mario World files, backup copies || each at main copy + <code>$23C</code>
+|-
+| <code>$70:1FE0</code> || Super Mario Bros. top score || written by <code>Save_SMB1TopScore</code> (<code>$00:9041</code>) if higher
+|-
+| <code>$70:1FE8</code> || The Lost Levels top score || written by <code>Save_SMBLLTopScore</code> (<code>$00:90E7</code>)
+|-
+| <code>$70:1FF0</code> || game whose demo plays next (0–4) ||
+|-
+| <code>$70:1FF2</code> || 1 while a demo is running ||
+|-
+| <code>$70:1FF4</code>, <code>$70:1FF6</code> || controller-port values || written by <code>Shell_ReadJoyPortBit0</code> (<code>$00:86F9</code>); read by the games' joypad readers
+|-
+| <code>$70:1FF8</code>/<code>$1FF9</code> || Super Mario Bros. second-quest state || written by <code>SMB1_StartSecondQuest</code> (<code>$05:EBAB</code>)
+|-
+| <code>$70:1FFC</code> || signature word <code>$5321</code> || checked by <code>Shell_CheckSRAM</code>
+|}
+
+The copier check at boot writes to <code>$70:2000</code> and expects to read the value back at <code>$70:0000</code>, because the cartridge's SRAM is mirrored there; see [[Game-select shell#Boot]].
+
+== NES games: slots and checksums ==
+The four NES games share one save system in the shell. Each slot holds the game's data followed by a 2-byte checksum. The checksum is chosen so that the 16-bit sum of the slot's bytes plus the checksum word is 0: the writer stores <code>0 − sum</code>, and the checker adds the stored word to its sum and tests for 0. The slot sizes (<code>SaveSlotSizes</code>, <code>$00:8D99</code>) and default contents (<code>DefaultSaveData</code>, <code>$00:8DA1</code>, with <code>DefaultSaveDataOffsets</code> at <code>$00:8D91</code>) are kept per game.
+
+Saving is done by the shell's routines, called from inside each game:
+{| class="wikitable"
+! Routine !! USA !! EUR
+|-
+| <code>Save_SMB1</code> || <code>$00:8EC1</code> || <code>$00:8EC3</code>
+|-
+| <code>Save_SMBLL</code> || <code>$00:906A</code> || <code>$00:906C</code>
+|-
+| <code>Save_SMB2</code> || <code>$00:9110</code> || <code>$00:9112</code>
+|-
+| <code>Save_SMB3</code> || <code>$00:91EB</code> || <code>$00:91EB</code>
+|-
+| <code>SRAM_StoreByteAndSum</code> (stores a byte and adds it to the sum) || <code>$00:92B4</code> || <code>$00:92B3</code>
+|}
+
+When a game is launched, <code>Shell_CopySaveSlotToWRAM</code> (<code>$00:A607</code>) copies <code>$120</code> bytes of the chosen slot to <code>$7F:FB00</code>.
+
+== Super Mario World files ==
+Super Mario World saves from its overworld prompt. <code>SMW_SaveGameToSRAM</code> (<code>$30:9BC1</code> USA) writes the <code>$8D</code>-byte file buffer at <code>$1F49</code> and a checksum word to the file's slot '''twice''': the main copy and the backup copy <code>$23C</code> bytes later. Here the checksum is chosen so that the byte sum plus the checksum word equals <code>$5A5A</code>.
+
+<code>SMW_VerifySaveFile</code> (<code>$30:9DAB</code> USA, <code>$30:9E16</code> EUR) checks a file and falls back to the backup copy if the main copy is bad. Its file offsets come from the tables at <code>$30:9CE2</code>/<code>$30:9CE6</code>, which list four files. Game mode 8 (<code>SMW_GM_LoadSaveFile</code>, <code>$30:9CEA</code> USA) takes the file number from <code>$70:000E</code> and copies the file to <code>$1F49</code> if it is valid.
+
+The shell's file window shows each file's exit count, read from <code>$70:108C,x</code>.
+
+== Power-on check ==
+<code>Shell_CheckSRAM</code> (<code>$00:8C6C</code> USA, <code>$00:8C6E</code> EUR) runs at boot:
+# It clears <code>$70:0007</code> (store at <code>$00:8C70</code>).
+# If either signature (<code>$9743</code> at <code>$70:0002</code>, <code>$5321</code> at <code>$70:1FFC</code>) is wrong, it clears <code>$2000</code> bytes of SRAM, writes the default data into all 16 slots, writes both signatures and starts the check again.
+# It verifies the 16 NES slots. A slot with a bad checksum is rewritten with the game's default data by <code>Save_WriteDefaultSlot</code> (<code>$00:8D41</code>).
+# It calls Super Mario World's verifier through <code>$30:9DF0</code> for each Super Mario World file it checks and erases any bad one with <code>Save_EraseSMWFile</code> (<code>$00:B6A8</code> USA, <code>$00:B6B8</code> EUR), which clears both the main copy and the backup.
+
+=== Bug: the fourth Super Mario World file is not checked ===
+'''Status: Confirmed (USA, EUR), checked in the emulator.''' The loop in step 4 stops after three files (<code>CPX #$03</code>), but the offset table <code>SMWSaveFileOffsets</code> (<code>$00:B70C</code> USA, <code>$00:B71C</code> EUR) lists four (<code>$000</code>, <code>$08F</code>, <code>$11E</code>, <code>$1AD</code>). The emulator check made four real saves with the game's own save prompt and damaged them before power-on:
+
+{| class="wikitable"
+! Damage !! At power-on !! When the file is opened
+|-
+| File A, main and backup copy || verified, found bad, erased; shows NEW || —
+|-
+| File D, main and backup copy || '''not checked'''; the window still shows its old exit count || both copies fail Super Mario World's check, nothing is loaded, and a new game starts (intro)
+|-
+| File A or D, main copy only || not erased (the check falls back to the backup) || the backup copy is loaded
+|}
+
+So a damaged fourth file keeps showing its progress on the game-select screen but opens as a new game.
+
+=== EUR repair difference ===
+With only the main copy damaged, the USA release never repairs it. The EUR load routine (around <code>$30:9D58</code>) copies the good copy over the bad one (143 bytes), so both copies are valid afterwards.
+
+== Leftovers ==
+* '''Old three-file erase menu.''' Super Mario World's own file-erase menu (<code>SMW_GM_EraseFileMenu</code>, game mode 9, <code>$30:9AF8</code> USA, <code>$30:9B42</code> EUR) loops over three files and clears backups at <code>$70:11AD,x</code>, which in the four-file layout is the fourth file's main copy. It is unreachable, confirmed in the emulator: the only code that writes 9 to the game mode is the first of two <code>INC</code>s in mode 8 (USA <code>$30:9CF4</code>), so mode 9 is never dispatched. The shell's erase window replaced it.
+* '''Alternate checksum entry''' (Candidate, USA): <code>$00:91B7</code>–<code>$00:91EA</code> is unreferenced code that sums <code>$70:0010,x</code> three times and four RAM bytes and then jumps into the checksum store at <code>$00:919E</code>; see [[Unused content]].
+* '''Removed from the original''': the original ''Super Mario All-Stars'' had unreachable code (original <code>$00:8CC4</code>–<code>$00:8D7F</code>) that wrote fixed, progress-like values into the fourth save slot of the four NES games and fixed up the checksums. It is gone; its space holds the Super Mario World save check.
+
+== See also ==
+* [[Game-select shell]]
+* [[Super Mario World (SMAS+SMW)]]
+* [[Debug features]] (<code>$70:0007</code>)
+* [[Regional differences]]
+
+'''Sources in the repository:''' <code>config/usa/05_shell_names.cfg</code>, <code>config/usa/32_smw_names.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>docs/comparison/shell.md</code>, <code>docs/unused_and_hidden.md</code>, <code>src/usa/bank_00.asm</code> (<code>Shell_CheckSRAM</code>), <code>src/usa/bank_30.asm</code> (<code>SMW_VerifySaveFile</code>), <code>tools/checks/smw_save_files.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:SNES ROM documentation]]

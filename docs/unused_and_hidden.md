@@ -20,7 +20,8 @@ lands in `RegionLockoutScreen` at `$00:9385`. EUR has `BNE` instead, sending NTS
 
 The SRAM mirroring test at `$00:8065` jumps to `$00:8037` → `JML $0095FF` (USA) /
 `JML $009632` (EUR) when `$70:2000` does not mirror `$70:0000`. Every game module's Init
-repeats the same test. The screen's text is not decoded yet.
+repeats the same test. The EUR text is quoted in `docs/comparison/shell.md` (it is new in
+SMAS + SMW); the USA text is not decoded yet.
 
 ## Unreferenced code
 
@@ -47,7 +48,7 @@ SMW level data is reached through these tables (`config/*/30_smw_levels.cfg`):
 * six special levels at `$35:D766`/`$35:D778`.
 
 All 211 referenced object streams in banks `$36`/`$37` parse cleanly. The object format
-comes from the parser at `$35:85FF`: a 5-byte header, 3-byte objects, a 4-byte object for
+comes from the parser at `$35:85FF` (EUR `$35:8624`): a 5-byte header, 3-byte objects, a 4-byte object for
 extended object 0, and `$FF` to end.
 
 17 further streams sit in the gaps between the referenced ones. Each parses as a complete
@@ -508,6 +509,83 @@ suggest it should not.
   a 4-entry tile table with `object - $18`, so they would read past it.
 * The 15th entry of the rectangle tile table (`$2C:A8C2`, tile `$165`) is
   never used.
+
+### Second naming round
+
+Also read from the code (USA addresses); not checked in the emulator unless
+stated.
+
+**Super Mario Bros.: The Lost Levels**
+* Screen task 7 (`$0D:9A4C`, new in Lost Levels) queues the World 9 message
+  "WE PRESENT FANTASY WORLD / LET'S TRY 9 WORLD / WITH ONE GAME" (list `$1D`,
+  text at `$0F:F58D`). Its guard flag `$0F07` is only ever incremented. In
+  the emulator it ran at the start of an ordinary World 1-1 game without the
+  text appearing on screen. Not understood yet.
+* `$0D:9024` and `$0D:9025` are bare `RTS` stubs (one called after the BG2
+  column upload, one every frame); area object `$33` (`$0D:A4C4`) is only
+  `SEP #$10 / RTS`, as in Super Mario Bros.
+* At the title, holding B+A+L+R clears the top score.
+
+**Super Mario Bros. 2**
+* `$11:819D`-`$11:81A7` (11 bytes after a `BRA`, never reached) would clear
+  `$0217`, set music `$80` and call `$11:88BA`. That routine
+  (`$11:88BA`-`$11:8920`, 103 bytes, also never reached) fades out, loads
+  graphics through `$13:8936`, sets palettes and builds a title card. The
+  loader `$13:8936`-`$13:89A2` (109 bytes, never reached) DMAs five 2 KB blocks
+  from banks `$18`, `$19`, `$1B` and `$1C` to VRAM. An unused alternative
+  level-start path.
+* `$11:91C6`-`$11:91DA`: an unreached decimal-to-tiles routine like the one
+  used for the score, but with tile base `$D0` and blank tile `$FB`.
+* The jump table at `$14:F534` (indexed by bits 6-7 of a stream-2 header) has
+  one entry; values 1 and 2 would jump through the data after it. All 210
+  headers in the ROM use only 0 and 3, so this never happens.
+* Every eighth defeated object (`$04AD`) that falls off screen comes back as
+  object type `$00`, `$60` pixels higher (`$12:A073`).
+
+**Super Mario Bros. 3**
+* Possible bug: `$20:F58A` calls `$20:F60D` with a near `JSR`, but
+  `$20:F60D` returns with `RTL` (it is correctly called with `JSL` from
+  `$28:CE0C`). `$20:F58A` is the touch handler for object IDs `$21`-`$23`
+  (via `$28:9494`), so either those objects never touch the player or doing
+  so would return to the wrong address.
+* Possible bug: the battle-mode screen transition (`$25:F965`, `$25:F9AE`)
+  writes its shape index with `STA $3002` while the data bank is `$25`, an
+  address with no RAM behind it. The routine that uses the index
+  (`$25:F9C2`) reads `$7F:3002`, which nothing writes, so the shape never
+  changes.
+* Object `$49`'s main routine (`$28:D75F`) is a bare `RTL`. The 165 bytes
+  after it (`$28:D760`-`$28:D804`), which nothing references, look like its
+  original handler.
+* `$26:CD2F`-`$26:CD8D` (95 bytes) and `$29:C095`-`$29:C0C6` (50 bytes):
+  unreferenced code. The first matches a two-player set-up variant at
+  `$23:E24C`.
+* The stand-alone battle mode (`$25:F05A`, `$26:CBB0`) runs a second copy of
+  the two-player engine in bank `$23` (about two thirds of the instructions
+  line up).
+* Empty stubs: `$23:8000` and `$23:8DD7` (bare `RTL`, called from several
+  places), `$20:9E42` and `$20:95D4` (bare `RTS`), level-object generators
+  `$23:B369` and `$23:BBAE` (bare `RTL`); generator `$23:B233` places no
+  tiles. `$23:833D`-`$23:83D0` (148 bytes) is unreferenced data.
+* `$28:9EDC`-`$28:AFFF`, `$28:EEB2`-`$28:FFFF` and `$2A:FE8B`-`$2A:FFFF` are
+  free space (`$FF`).
+
+**Super Mario World**
+* `$32:8BB8`, called from Yoshi code, is a lone `RTS`; the code after it
+  (`$32:8BB9`-`$32:8C0E`, spawns a pair of minor extended sprites `$0B`) never
+  runs.
+* Possible bug: `$32:86D6` (spawning a quake sprite below Mario) stores
+  Mario's X high byte into the sprite's Y high byte; it is overwritten a few
+  instructions later, so the X high byte keeps the block's value.
+* Two `STZ $0F / BRA` pairs skip the vertical-level paths of two berry checks
+  (`$32:B9FE`-`$32:BA46`, 73 bytes; `$32:D0EA`-`$32:D147`, 94 bytes).
+* Sprite `$4C`'s main routine skips a `JSL $32:C0CF` with a `BRA`
+  (`$32:E425`).
+* Several routines read code bytes as data tables: `$33:DFCE` (random flash
+  timers), `$34:F873` (a mask table starting on an `RTS`), `$32:8810`,
+  `$32:966C`, and the stomp-combo sounds at `$33:8000` (the first bytes of
+  the bank, read as `$7FFF,y`).
+* `$2B:D373` clears `$0B34` twice in a row; the second store was probably
+  meant for another byte.
 
 ## Leftover development text (bank `$25`)
 

@@ -1,0 +1,105 @@
+The '''regional differences''' of [[Super Mario All-Stars + Super Mario World]] are the differences between its USA and European (EUR) releases, as found by the disassembly project. Both images are 2,621,440 bytes with the same bank layout, but 41 of the 80 banks differ, including every game module's code banks.
+
+{| class="wikitable"
+|+ The two releases
+! !! USA !! EUR
+|-
+! Internal title
+| <code>ALL_STARS + WORLD</code> || <code>MARIO_ALLSTARS+WORLD</code>
+|-
+! SHA-1
+| <code>d245e41a2b590f7d63666b0772cbddfb26f254a2</code> || <code>be560f0a8de05e432b34be768198ef3defb13cb6</code>
+|-
+! Extended header
+| no || yes
+|-
+! Locked-out consoles
+| PAL || NTSC
+|-
+! Frame rate in the project's emulator harness (picked from the header)
+| 60 Hz || 50 Hz
+|-
+! Routines found / named (snapshot, December 2026)
+| 7561 / 3948 || 7349 / 3702
+|}
+
+== Byte comparison ==
+A byte-for-byte comparison (<code>tools/romdiff.py</code>) finds 39 identical banks: <code>$01</code>, <code>$06</code>, <code>$08</code>–<code>$0C</code>, <code>$10</code>, <code>$16</code>–<code>$1F</code>, <code>$2D</code>–<code>$2F</code>, <code>$37</code>, <code>$38</code>–<code>$3B</code>, <code>$3D</code>–<code>$47</code>, <code>$4E</code> and <code>$4F</code>. Large counts of differing bytes usually mean that code moved, not that every byte changed meaning.
+
+{| class="wikitable"
+! Banks !! Part !! Differing bytes (of 32,768 per bank)
+|-
+| <code>$00</code> || shell || 14,249
+|-
+| <code>$02</code>, <code>$07</code> || graphics || 352, 64
+|-
+| <code>$03</code>–<code>$05</code> || Super Mario Bros. || 31,763 / 11,035 / 12,059
+|-
+| <code>$0D</code>–<code>$0F</code> || The Lost Levels || 26,801 / 15,057 / 17,587
+|-
+| <code>$11</code>–<code>$15</code> || Super Mario Bros. 2 || 28,191 / 31,693 / 3,239 / 3,898 / 29,087
+|-
+| <code>$20</code>–<code>$2A</code> || Super Mario Bros. 3 || from 3 (<code>$2A</code>) to 21,144 (<code>$20</code>)
+|-
+| <code>$2B</code>, <code>$2C</code>, <code>$30</code>–<code>$36</code> || Super Mario World || from 27 (<code>$34</code>) to 31,630 (<code>$30</code>)
+|-
+| <code>$3C</code> || graphics || 12
+|-
+| <code>$48</code>, <code>$49</code> || game-select graphics || 8,812, 939
+|-
+| <code>$4A</code>–<code>$4D</code> || Super Mario World compressed graphics || 13,890 to 31,734
+|}
+
+== Shell ==
+{| class="wikitable"
+! Address !! Difference
+|-
+| <code>$00:8032</code> || '''Region check''': USA branches with <code>BEQ</code> past <code>JMP $9385</code>, so a PAL console reaches the lockout screen (<code>$00:9385</code>); EUR has <code>BNE</code>, sending NTSC consoles to <code>$00:9384</code>.
+|-
+| <code>$00:95FF</code> / <code>$00:9632</code> || '''Copier-warning screen.''' EUR has a new text ("WARNING - IT IS A SERIOUS CRIME TO COPY VIDEO GAMES ACCORDING TO COPYRIGHT LAW…") with rows one tile wider; the European original said "TO RESUME GAME PLAY, TURN OFF YOUR CONTROL DECK AND DISCONNECT ANY ATTACHMENT…". The USA text is unchanged from its original.
+|-
+| <code>$00:A31C</code> (EUR) || The button-layout toggle masks <code>$70:0006</code> to 0/1 (<code>AND #$01</code>). USA and both originals do not.
+|-
+| <code>$00:9EE1</code> || The copyright row under the logo: EUR draws 10 sprites from a tile list, USA 7 consecutive tiles.
+|-
+| <code>$00:99C0</code>–<code>$00:9D6E</code> || One title step's tint is magenta in USA and orange in EUR.
+|-
+| <code>$00:822E</code> || The demo launcher writes an end marker to <code>$7F:8002</code> only for the SMW demo in USA, and only for the other demos in EUR. SMW rebuilds that area on reset, so this probably has no visible effect.
+|-
+| <code>$00:A108</code> || EUR waits for vblank before showing the game-select screen (already in the European original).
+|}
+Many shell routines sit at slightly different addresses in EUR (for example <code>UploadToSPC700</code> <code>$00:8BFD</code> / <code>$00:8BFF</code>, <code>Shell_CheckSRAM</code> <code>$00:8C6C</code> / <code>$00:8C6E</code>, <code>SMWSaveFileOffsets</code> <code>$00:B70C</code> / <code>$00:B71C</code>). See [[Game-select shell]].
+
+== NES games ==
+* '''Super Mario Bros., The Lost Levels and Super Mario Bros. 2''': the EUR cartridge matches the original European ''Super Mario All-Stars'' in these banks except for 21 addresses that point into the shell. The USA cartridge took the European bug fixes but not its PAL speed and timing changes. Besides moved addresses, the EUR release therefore has the European PAL changes in these games and the USA release does not; the project has not reviewed those changes one by one. See [[Differences from Super Mario All-Stars]].
+* '''Lost Levels coin sparkle''': EUR also hides the first sparkle frame when Y ≥ <code>$B0</code> (6 extra bytes at EUR <code>$0F:E9AD</code>); USA does not.
+* '''Super Mario Bros. castle text''' is at <code>$03:99C6</code> in USA and <code>$03:99D7</code> in EUR.
+* '''Super Mario Bros. 2 enemy lists''': USA keeps them at the end of bank <code>$11</code> (tables <code>$11:F4BB</code>), where 12 lists start above <code>$11:FF00</code> and the 256-byte copy runs past the bank end; EUR keeps them in bank <code>$15</code> (tables <code>$15:EF90</code>), away from the bank end. The area-object tables also move (<code>$11:D098</code> USA, <code>$11:D130</code> EUR).
+* '''Super Mario Bros. 3''':
+** EUR only: more level types reload graphics and the sound program on level entry (EUR <code>$20:8629</code>–<code>$20:8647</code>: types 2, 3, 4, 5, 6 and <code>$B</code>; USA only type 3).
+** EUR also reads the debug flag <code>$70:0007</code> in map code at <code>$23:8AAD</code> (also in the European original; not tested).
+** Table addresses shift slightly: tileset handler lists <code>$20:9C0C</code>/<code>$20:9C4C</code> (USA) and <code>$20:9C0D</code>/<code>$20:9C4D</code> (EUR); two special-level tables move from <code>$21:EF56</code>/<code>$21:EF9E</code> to <code>$21:EF58</code>/<code>$21:EFA0</code>.
+** The door-tile fix is at USA <code>$27:DD8B</code>, EUR <code>$27:DD9C</code>.
+
+== Super Mario World ==
+* '''Decompressor''': the 2-byte copy offset in compressed graphics is big-endian in USA and little-endian in EUR; the EUR decoder (<code>SMW_Decompress</code>, <code>$30:B8CE</code>; USA <code>$30:B8EE</code>) has one extra <code>XBA</code>.
+* '''Sound upload''': EUR calls the upload through a small <code>SEI</code>/<code>CLI</code> wrapper at <code>$30:815D</code>.
+* '''Debug code behind <code>BRA</code>''': in USA the L+A mode counter (<code>$30:CC68</code>) still runs in front of the <code>BRA</code> and the skipped free-movement block is 53 bytes; EUR skips the mode switch too, in one 91-byte block (<code>$30:CC4D</code>–<code>$30:CCA7</code>) that also lets A cycle the power-up. The separate Select + Up power-up block (USA <code>$30:C578</code>) is not in the EUR ROM. See [[Debug features#Super Mario World]].
+* '''Save repair''': with only the main copy of a file damaged, EUR's load routine (around <code>$30:9D58</code>) copies the good backup over it; USA never repairs it. See [[Save data]].
+* '''Addresses''' shift in banks <code>$30</code> and <code>$35</code>, for example the NMI (<code>$30:8167</code> / <code>$30:81D0</code>), the file-erase menu (<code>$30:9AF8</code> / <code>$30:9B42</code>), <code>SMW_VerifySaveFile</code> (<code>$30:9DAB</code> / <code>$30:9E16</code>) and the level-object parser (<code>$35:85FF</code> / <code>$35:8624</code>). The unused level streams and sprite lists are at the same addresses with the same bytes in both releases.
+
+== Unchanged between the releases ==
+* The four-file Super Mario World save layout and the power-on check that tests only three files (see [[Save data]]).
+* The <code>$70:0007</code> debug features of the four NES games (checked in the emulator in both releases, except Super Mario Bros., checked in USA).
+* The Super Mario Bros. 3 hidden title menu and <code>$0160</code> switch.
+* The unused level data of Super Mario Bros. 3, Super Mario World and The Lost Levels, and the development text at <code>$25:FF27</code>.
+
+== See also ==
+* [[Differences from Super Mario All-Stars]]
+* [[ROM map]]
+* [[Super Mario All-Stars + Super Mario World]]
+
+'''Sources in the repository:''' <code>README.md</code>, <code>PROGRESS.md</code>, <code>docs/generated/region_diff.md</code>, <code>docs/emulator.md</code>, <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/*.md</code>, <code>config/eur/*.cfg</code> (in particular <code>00_shell.cfg</code>, <code>20_data_loaders.cfg</code>, <code>34_smw_debug.cfg</code>, <code>40_smb3_objects.cfg</code>, <code>52_smb2_levels.cfg</code>).
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:SNES ROM documentation]]

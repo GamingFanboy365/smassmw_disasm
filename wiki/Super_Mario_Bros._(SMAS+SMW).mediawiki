@@ -1,0 +1,118 @@
+'''Super Mario Bros.''' is module 1 of [[Super Mario All-Stars + Super Mario World]]: the SNES remake of the NES game, in banks <code>$03</code>–<code>$05</code>. Its code in bank <code>$04</code> is also called by [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|The Lost Levels]], and a copy of part of it sits in the [[Game-select shell|shell]] bank. Routine names use the prefix <code>SMB1_</code>. Addresses are USA unless marked.
+
+{| class="wikitable"
+|+ Module summary
+|-
+! Module index
+| 1 (<code>$7FFF00</code> = 1)
+|-
+! Banks
+| <code>$03</code> (entry), <code>$04</code>, <code>$05</code>
+|-
+! Entry points
+| Init <code>$03:8015</code>; NMI <code>$03:8308</code> (EUR <code>$03:830D</code>); IRQ <code>$03:850D</code> (EUR <code>$03:8518</code>)
+|-
+! Sound program
+| <code>$1F:8000</code>, shared with The Lost Levels
+|-
+! Area data
+| bank <code>$04</code>, 34 areas
+|-
+! Progress (snapshot, December 2026)
+| USA 59.5% classified, 705 of 842 routines named; EUR 59.6%, 668 of 843
+|}
+
+== Structure ==
+The module begins with <code>JMP</code> Init / NMI / IRQ at <code>$03:8000</code>. The main loop <code>SMB1_MainLoop</code> (<code>$03:81A9</code>) waits for the NMI flag <code>$0154</code> and runs one frame. <code>SMB1_OperModeExecutionTree</code> (<code>$03:8545</code>) dispatches on the operation mode <code>$0770</code>:
+
+{| class="wikitable"
+! <code>$0770</code> !! Mode !! Routine
+|-
+| 0 || title || <code>SMB1_TitleScreenMode</code> <code>$03:868D</code>
+|-
+| 1 || game || <code>SMB1_GameMode</code> <code>$03:AD60</code>
+|-
+| 2 || victory || <code>SMB1_VictoryMode</code> <code>$03:88BB</code>
+|-
+| 3 || game over || <code>SMB1_GameOverMode</code> <code>$03:A0A8</code>
+|}
+
+Each mode has tasks in <code>$0772</code>; screen set-up runs through <code>SMB1_ScreenRoutines</code> (<code>$03:8C25</code>, task <code>$073C</code>). The jump engine is <code>SMB1_JumpEngine</code> (<code>$03:9B15</code>). Other RAM used as evidence for names: <code>$075F</code> world, <code>$075C</code> level, <code>$0760</code> area, <code>$0753</code> current player, <code>$0800</code> OAM buffer, <code>$1700</code> VRAM update buffer.
+
+Joypads are read by <code>SMB1_ReadJoypads</code> (<code>$05:C800</code>), and <code>SMB1_MergeJoypadButtons</code> (<code>$05:C860</code>) maps A/X onto B/Y according to the shell's button-layout option <code>$70:0006</code>. The game saves through the shell's <code>Save_SMB1</code>; see [[Save data]].
+
+=== Graphics ===
+The tile-bank DMA (<code>SMB1_DMAToVRAM_0285</code>, <code>$05:E89D</code>) takes source, bank and length from RAM <code>$0285</code>–<code>$0289</code>, filled from parallel tables at <code>$05:E7E5</code> (addresses), <code>$05:E7B3</code> (banks) and <code>$05:E849</code> (lengths), or <code>$04:DD9B</code>/<code>$04:DD87</code> for 2 KiB blocks. Banks <code>$08</code>, <code>$1E</code>, <code>$2F</code> and <code>$38</code> are reached this way. Init also sends <code>$06:8000</code> and <code>$07:8000</code> (16 KiB each) to VRAM.
+
+== Level data ==
+'''Where''': bank <code>$04</code>, <code>$04:C1D8</code>–<code>$04:D775</code>. <code>SMB1_LoadAreaPointers</code> (<code>$04:C041</code>) picks an area from split low/high pointer tables in that bank: enemy lists at <code>$04:C14C</code>/<code>$04:C16E</code> and area objects at <code>$04:C194</code>/<code>$04:C1B6</code>, 34 areas. All of them parse.
+
+'''Area objects''' (parser <code>$03:A5CC</code>): a 2-byte header, then 2-byte objects until a <code>$FD</code> byte. An object whose first byte has the low nibble <code>$F</code> takes 3 bytes. The low nibble is the row; row <code>$0F</code> objects are handled in bank <code>$04</code>.
+
+'''Enemy lists''' (parser <code>$03:C4DA</code>): 2-byte records, 3 bytes when the first byte's low nibble is <code>$E</code>, until <code>$FF</code>.
+
+The area data index <code>$DB</code> (set at <code>$04:C07A</code>) selects the BG2 background and the background palette rows.
+
+== Debug mode ==
+When SRAM byte <code>$70:0007</code> is non-zero, the game reads debug keys (<code>$03:81DF</code> in the frame loop and <code>$03:B035</code> in the player code). The shell clears the byte at every boot and nothing sets it. '''Checked in the emulator (USA).''' Summary:
+* '''L''' toggles a pause (<code>$15E5</code>); '''R''' runs one frame while paused.
+* '''A''' makes Mario big, '''X''' gives fire (power-up state <code>$0756</code> = 1 / 2).
+* '''Select''' toggles free movement (<code>$0E73</code>), with the star timer held for invincibility and the d-pad moving the player directly.
+* In free movement with '''R''' held: Right sets the timer to 999, Left clears it and ends free movement, Up gives an extra life; Down does nothing.
+Full details: [[Debug features#Super Mario Bros.]]
+
+== Unused text ==
+The castle messages are chosen from a 19-entry table of VRAM string lists (<code>$03:82DE</code>/<code>$03:82F1</code>, index <code>$0773</code>). Entries 12–18 point at text in <code>$03:99C6</code>–<code>$03:9B14</code> (EUR <code>$03:99D7</code>). Entries 15–18 are never selected:
+
+{| class="wikitable"
+! Entry !! Text !! Used
+|-
+| 12 || THANK YOU MARIO! || yes
+|-
+| 13 || THANK YOU LUIGI! || yes
+|-
+| 14 || BUT OUR PRINCESS IS IN / ANOTHER CASTLE! || yes
+|-
+| 15 || YOUR QUEST IS OVER. || no
+|-
+| 16 || WE PRESENT YOU A NEW QUEST. || no
+|-
+| 17 || PUSH BUTTON Y || no
+|-
+| 18 || TO START A URA-WORLD || no
+|}
+
+The message routine at <code>$03:8A78</code> stores 12 + Y. Outside World 8, Y never exceeds 2, and World 8 never reaches the routine: the castle-clear handler at <code>$03:88D0</code> sends World 8 to its own two-entry table at <code>$03:88FA</code> (the All-Stars ending). The text was edited for this release ("BUTTON Y", "START A URA-WORLD") but stayed unused. '''Status: Confirmed in code.'''
+
+== Dead code and oddities ==
+Read from the code; not checked in an emulator:
+* Area objects <code>$10</code>–<code>$15</code> in the table at <code>$03:A7C9</code> point to an <code>RTS</code> stub (<code>$03:A827</code>) and cannot be reached. Most of the 48 entries of the bank-<code>$04</code> table (<code>$04:8E43</code>) point to a <code>PLB</code>/<code>RTL</code> stub (<code>$04:8EA3</code>).
+* The retainer-scene tables at <code>$04:EE45</code> and <code>$04:FBE4</code> have 13 entries indexed by world, which fits The Lost Levels' 13 worlds; entries 9–13 repeat earlier scenes, and entry 8 is never used because World 8 shows the princess.
+* <code>$03:935F</code>, called every frame, is a bare <code>RTS</code>.
+* At <code>$03:CBAE</code>, <code>LDA #$09</code> is immediately overwritten by <code>LDA #$0C</code>.
+* Branches to the next instruction at <code>$03:8AB5</code> and <code>$05:CC3C</code>.
+* Area background indexes <code>$19</code> and <code>$1A</code> have byte-identical background data and palette rows.
+
+== Differences from Super Mario All-Stars ==
+The USA module carries a handful of changes that are all already in the original European ''Super Mario All-Stars'' (without its PAL timing changes). The EUR module matches the European original except for addresses that point into the shell.
+* Fireball hitting an enemy plays the "bump" sound <code>$01</code> instead of <code>$03</code> (<code>$03:DCD8</code>).
+* <code>SMB1_VineObjectHandler</code> (<code>$03:BA95</code>) no longer writes its climbable tile when the target map offset is <code>$80</code> or more.
+* A new ending step fades the screen out after the World 8 ending music (<code>$03:898B</code>, routed by <code>$04:8640</code>).
+* The game-over menu clears 24 score bytes instead of 18 (<code>$03:A1BF</code>); a two-player "continue" no longer wipes a digit of the other player's score (<code>$04:86BC</code>).
+* The coin sparkle no longer wraps at the screen edge (<code>$05:DB49</code>–<code>$05:DD3B</code>, new helper <code>$05:DBF5</code>).
+* 4 KiB of new shell title-screen graphics at <code>$05:F000</code> (both regions), in what was padding.
+See [[Differences from Super Mario All-Stars]].
+
+== Region differences ==
+Code in banks <code>$03</code>–<code>$05</code> differs between USA and EUR. The EUR module matches the European original, including its PAL speed and timing changes, which the USA module did not take; many addresses shift as a result (for example the castle text moves by <code>$11</code>, and the NMI and IRQ entries move). The European PAL changes were not reviewed one by one. See [[Regional differences]].
+
+== See also ==
+* [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]]
+* [[Debug features]]
+* [[Unused content]]
+* [[ROM map]]
+
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/50_smb1_levels.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/eur/50_smb1_levels.cfg</code>, <code>tools/disasm/smb1.py</code>, <code>tools/checks/smb1_debug_mode.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros.]]

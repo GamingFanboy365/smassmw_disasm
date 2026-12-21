@@ -1350,6 +1350,7 @@ Only regions whose start **and** size are known from the code are listed;
 | `$30B983` | `$30B9B4` | 50 | ptrtable | call at $30BA38, read at $30BA1D |
 | `$30B9B5` | `$30B9E6` | 50 | ptrtable | call at $30BA38, read at $30BA22 |
 | `$30B9E7` | `$30BA18` | 50 | ptrtable | call at $30BA38, read at $30BA27 |
+| `$33E400` | `$33FDCD` | 6606 | spc | call at $308188 |
 | `$35D766` | `$35D777` | 18 | ptrtable | table $35D766, read at $35DAB2, contains $35D767 (data), contains $35D768 (data) |
 | `$35D778` | `$35D789` | 18 | ptrtable | table $35D778, read at $35DAC1, contains $35D779 (data), contains $35D77A (data) |
 | `$35E000` | `$35E5FF` | 1536 | ptrtable | table $35E000, read at $35D8C2, contains $35E001 (data), contains $35E002 (data) |

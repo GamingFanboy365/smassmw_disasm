@@ -4,8 +4,9 @@
 
 * Resolve the remaining entries in `build/<region>/trace_issues.txt` (indirect jumps through RAM,
   the few paths that run into data).
-* Confirm module identities 4 and 5 in an emulator; decode the region-lockout and copier-warning
-  screen text.
+* ~~Confirm module identities 4 and 5 in an emulator~~ (done). Decode the region-lockout
+  screen text and the USA copier-warning text (the EUR copier text is quoted in
+  `docs/comparison/shell.md`).
 * Review `docs/generated/unused_candidates_*.md`; confirm or reject each.
 
 ## Phase 2 — data

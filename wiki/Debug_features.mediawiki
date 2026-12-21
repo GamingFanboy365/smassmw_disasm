@@ -1,0 +1,145 @@
+The '''debug features''' of [[Super Mario All-Stars + Super Mario World]] are leftover developer controls that normal play cannot reach. Four of the five games share one switch, the SRAM byte <code>$70:0007</code>; [[Super Mario Bros. 3 (SMAS+SMW)|Super Mario Bros. 3]] also has a hidden title-screen menu and a second switch; [[Super Mario World (SMAS+SMW)|Super Mario World]] keeps its debug code behind branches that always skip it.
+
+{| class="wikitable"
+|+ Overview
+! Feature !! Games !! How to reach it !! Status
+|-
+| [[#The $70:0007 switch|SRAM flag <code>$70:0007</code>]] || SMB1, Lost Levels, SMB2, SMB3 || write a non-zero value to <code>$70:0007</code> while the game runs || checked in the emulator (SMB1 USA; others USA and EUR)
+|-
+| [[#Hidden title-screen menu|SMB3 hidden title menu]] || SMB3 || force title state <code>$AC</code> = 7 || Confirmed, checked in the emulator (USA, EUR)
+|-
+| [[#Switch $0160|SMB3 switch <code>$0160</code> = <code>$80</code>]] || SMB3 || hidden menu, or write <code>$80</code> to <code>$7E:0160</code> || Confirmed, checked in the emulator (USA, EUR)
+|-
+| [[#Super Mario World|SMW code behind <code>BRA</code>]] || SMW || cannot run without changing the code || Confirmed in code; not checked in an emulator
+|}
+
+== The $70:0007 switch ==
+The shell clears SRAM byte <code>$70:0007</code> whenever it checks the SRAM at boot (<code>Shell_CheckSRAM</code>, store at <code>$00:8C70</code>), and nothing in the ROM ever sets it. Four of the five games test it every frame:
+
+{| class="wikitable"
+! Game !! Reads of <code>$70:0007</code>
+|-
+| Super Mario Bros. || <code>$03:81DF</code> (frame loop), <code>$03:B035</code> (player)
+|-
+| The Lost Levels || <code>$0D:8097</code>, <code>$0D:AE5F</code>
+|-
+| Super Mario Bros. 2 || <code>$11:82D2</code>, <code>$11:83FD</code>, <code>$12:8075</code>
+|-
+| Super Mario Bros. 3 || <code>$20:8D90</code> (EUR <code>$20:8D91</code>), <code>$23:C340</code>, <code>$23:C4FA</code>; EUR also <code>$23:8AAD</code> (map code, also in the European original; not tested)
+|-
+| Super Mario World || none
+|}
+
+'''How to enable''': because the byte is cleared at every boot, it has to be written while a game is running, for example with an emulator or debugger (the project's harness does <code>emu.write(0x700007, 1)</code>). Setting the byte in SRAM is the only way to reach these features.
+
+All four games share the same pair of controls: '''L''' freezes the game and '''R''' advances one frame while frozen.
+
+=== Super Mario Bros. ===
+'''Checked in the emulator (USA).''' Joypad copies: <code>$0FF6</code>/<code>$0FF8</code> held, <code>$0FFA</code> newly pressed.
+{| class="wikitable"
+! Input !! Effect !! Address
+|-
+| L || toggles a pause flag (<code>$15E5</code>); while set, the frame's game logic is skipped || <code>$03:81DF</code>
+|-
+| R (while paused) || runs one frame || <code>$03:81DF</code>
+|-
+| A || power-up state <code>$0756</code> = 1 (big) || <code>$03:B035</code>
+|-
+| X || power-up state <code>$0756</code> = 2 (fire) || <code>$03:B035</code>
+|-
+| Select || toggles free movement (<code>$0E73</code>, also copied to <code>$0716</code>); the star timer <code>$07AF</code> is held at <code>$10</code> and the d-pad moves the player directly || <code>$03:B0CD</code>
+|-
+| B (free movement) || toggles size every 8 frames while held || <code>$03:B0CD</code>
+|-
+| R + Right (free movement) || timer set to 999 || <code>$03:B0A6</code>
+|-
+| R + Left (free movement) || timer cleared and free movement ended || <code>$03:B0B4</code>
+|-
+| R + Up (free movement) || extra life || <code>$03:B0C3</code>
+|-
+| R + Down (free movement) || reaches a branch that does nothing || <code>$03:B0CA</code>
+|}
+The R-held commands act every 8 frames. With the byte at 0, A did nothing in the emulator test.
+
+=== The Lost Levels ===
+'''Checked in the emulator (USA and EUR).''' Works like Super Mario Bros., with two differences:
+* A and X read the newly-pressed copy (<code>$0FFA</code>) instead of the held one.
+* In free movement, B toggles big/small only when pressed on a frame where the frame counter's low three bits are 0, so about one press in eight works; holding B does nothing.
+R+Up runs <code>$0F:DF81</code> (extra life) and R+Down <code>$0F:DF88</code> (does nothing). The on-screen timer is not redrawn at once after R+Right or R+Left.
+
+=== Super Mario Bros. 2 ===
+'''Checked in the emulator (USA and EUR).'''
+{| class="wikitable"
+! Input !! Effect !! Address
+|-
+| L || toggles a freeze bit (<code>$021D</code>) || <code>$11:82D2</code>, <code>$11:83FD</code>
+|-
+| R (while frozen) || runs exactly one frame || <code>$11:82D2</code>, <code>$11:83FD</code>
+|-
+| A (player state 0) || toggles free movement (<code>$0214</code>): the d-pad moves the player with no gravity; the player falls again once it is off || <code>$12:8075</code>, <code>SMB2_DebugFreeRoamMove</code> <code>$12:80A5</code>
+|-
+| X (player state 0) || star (<code>$04E1</code> = <code>$30</code>), health refilled to four hearts (<code>$04C3</code> = <code>$3F</code>, <code>$04C4</code> = 2), sound <code>$0D</code> || <code>$12:8075</code>
+|}
+
+Not gated by the switch: on the pause screen, holding exactly L+R and pressing Select calls <code>SMB2_KillPlayer</code> (<code>$11:851D</code>) and the player loses a life. This is reachable in normal play.
+
+=== Super Mario Bros. 3 ===
+'''Checked in the emulator (USA and EUR).'''
+{| class="wikitable"
+! Input !! Effect !! Address
+|-
+| L || toggles a freeze counter (<code>$EC</code>); while it is odd no game logic runs || <code>$20:8D90</code>
+|-
+| R (while frozen) || runs exactly one frame || <code>$20:8D90</code>
+|-
+| A || toggles free movement (<code>$023D</code>): the d-pad sets the speeds directly, with no gravity || <code>$23:C340</code>
+|-
+| X || steps the power-up form (<code>$BB</code>) through all seven forms (0–6) with no transformation animation || <code>$23:C340</code>
+|-
+| Select || star (<code>$0553</code> = <code>$E0</code>), without the star music || <code>$23:C340</code>
+|}
+
+== Hidden title-screen menu ==
+'''Confirmed (USA, EUR).''' The Super Mario Bros. 3 title screen's state table (<code>$20:B3AD</code>, index <code>$AC</code>) has an eighth entry, <code>SMB3_TitleState_HiddenMenu</code> (<code>$20:B940</code> USA, <code>$20:B953</code> EUR), that no code selects. Forced in the emulator by writing <code>$AC</code> = 7 on the title screen:
+* '''Up/Down''' change the starting world (<code>$03FE</code>, 0–7, wrapping).
+* '''Select''' switches between one and two players (<code>$072B</code>); only the small player cursor is drawn, no other text.
+* '''B''' adds five lives (<code>$0736</code>, up to 99).
+* '''Start''' turns on the <code>$0160</code> switch below and starts the game on the chosen world's map.
+* From the code only (not tried): on controller 2, B+Y+R and B+Y+Down jump to <code>$20:CB93</code> and <code>$20:C614</code>.
+
+== Switch $0160 ==
+'''Confirmed (USA, EUR).''' A second Super Mario Bros. 3 switch is the RAM byte <code>$7E:0160</code> (code at <code>$23:CCB0</code> and <code>$23:C2F0</code>). Only the hidden menu sets it to <code>$80</code>; in World 1-1 it reads <code>$55</code>. Set by hand during play (checked in the emulator):
+* '''Select''' starts the normal transformation into the next power-up form (<code>$0578</code>), cycling through all seven.
+* '''Select with B or Y held''' puts Mario in a Goomba shoe, or takes it off (<code>$0577</code>). With the "type A" button layout, A and X count as B and Y.
+* When the timer runs out, the player is not killed.
+
+== Super Mario World ==
+'''Confirmed in code (USA, EUR); not checked in an emulator.''' Super Mario World does not read <code>$70:0007</code>. Several blocks of controller-driven debug code sit directly behind a <code>BRA</code> (branch always), so they can never run:
+
+{| class="wikitable"
+! USA !! EUR !! Skipped code
+|-
+| <code>$30:CC84</code> → skips <code>$30:CC86</code>–<code>$30:CCBA</code> (53 bytes) || <code>$30:CC4B</code> → skips <code>$30:CC4D</code>–<code>$30:CCA7</code> (91 bytes) || free movement: the d-pad adds a speed from the table at <code>$30:CC5C</code> (USA) to the player position <code>$94</code>/<code>$96</code>, faster while Y is held
+|-
+| <code>$30:C576</code> → skips <code>$30:C578</code>–<code>$30:C584</code> (13 bytes) || not present || Select + Up cycles the power-up <code>$19</code> through 0–3
+|-
+| <code>$30:A25A</code> → skips <code>$30:A25C</code>–<code>$30:A26D</code> (18 bytes) || <code>$30:A2CB</code> → same bytes || test of <code>$0DA7</code>/<code>$0DA3</code> (raw controller bytes) and the frame counter <code>$13</code>
+|-
+| <code>$34:824B</code> → skips <code>$34:824D</code>–<code>$34:8260</code> (20 bytes) || same address || overworld: cycles <code>$0DBA,x</code> through 4, 6, 8, <code>$0A</code> (Yoshi colour)
+|-
+| <code>$34:9142</code> → skips <code>$34:9144</code>–<code>$34:914C</code> (9 bytes) || same address || overworld: test of the current tile <code>$13C1</code>
+|}
+
+The two regions differ in the first block:
+* '''USA''' still runs the mode switch in front of the <code>BRA</code> (<code>SMW_DebugModeCounter</code>, <code>$30:CC68</code>): holding L and pressing A steps <code>$1E01</code> through 0, 1, 2. The <code>BRA</code> follows immediately, so the value is never used. The skipped code would only move the player when <code>$1E01</code> is 2.
+* '''EUR''' skips the mode switch as well. Its version presses L to flip <code>$1E01</code> between 0 and 2 (setting the power-up to 1), and in mode 2 lets A cycle the power-up in addition to free movement. The separate Select + Up power-up block is not in the EUR ROM at all.
+
+== See also ==
+* [[Unused content]]
+* [[Save data]] (<code>$70:0007</code> in the SRAM layout)
+* [[Super Mario Bros. (SMAS+SMW)]], [[Super Mario Bros.: The Lost Levels (SMAS+SMW)]], [[Super Mario Bros. 2 (SMAS+SMW)]], [[Super Mario Bros. 3 (SMAS+SMW)]], [[Super Mario World (SMAS+SMW)]]
+
+'''Sources in the repository:''' <code>docs/unused_and_hidden.md</code> (section "Debug mode"), <code>docs/emulator.md</code>, <code>config/usa/05_shell_names.cfg</code>, <code>config/usa/34_smw_debug.cfg</code>, <code>config/eur/34_smw_debug.cfg</code>, <code>config/usa/42_smb3_names.cfg</code>, <code>config/usa/51_smb1_names.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>tools/checks/smb1_debug_mode.py</code>, <code>tools/checks/lostlevels_debug_mode.py</code>, <code>tools/checks/smb2_debug_mode.py</code>, <code>tools/checks/smb3_debug_mode.py</code>, <code>tools/checks/smb3_hidden_title_menu.py</code>, <code>tools/checks/smb3_debug_flag_0160.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Debug features]]

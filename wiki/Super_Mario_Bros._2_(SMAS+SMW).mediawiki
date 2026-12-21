@@ -1,0 +1,85 @@
+'''Super Mario Bros. 2''' is module 3 of [[Super Mario All-Stars + Super Mario World]], in banks <code>$11</code>–<code>$15</code>. Routine names use the prefix <code>SMB2_</code>. Addresses are USA unless marked.
+
+{| class="wikitable"
+|+ Module summary
+|-
+! Module index
+| 3 (<code>$7FFF00</code> = 3)
+|-
+! Banks
+| <code>$11</code> (entry), <code>$12</code>, <code>$13</code>, <code>$14</code>, <code>$15</code>
+|-
+! Entry points
+| Init <code>$11:803C</code>; NMI <code>$11:921E</code> (EUR <code>$11:921B</code>); IRQ <code>$11:95C8</code> (EUR <code>$11:95C5</code>)
+|-
+! Sound program
+| <code>$1F:C000</code>
+|-
+! Areas
+| 210 slots: 21 levels × 10 areas
+|-
+! Progress (snapshot, December 2026)
+| USA 52.5% classified, 748 of 936 routines named; EUR 53.8%, 700 of 940
+|}
+
+== Structure ==
+The module was identified from its character-select text naming TOAD and the text "EXTRA LIFE".
+
+* '''Frame sync''': <code>SMB2_WaitForNMI</code> (<code>$11:8014</code>) sets the VRAM-update pointer and waits for NMI; <code>SMB2_ReadJoypads</code> (<code>$14:FA99</code>) reads the pads. The jump engine is <code>SMB2_JumpEngine</code> (<code>$11:87D2</code>).
+* '''Game flow''' (bank <code>$11</code>): horizontal and vertical area loops (<code>SMB2_HorizAreaMainLoop</code> <code>$11:82CE</code>, <code>SMB2_VertAreaMainLoop</code> <code>$11:83F9</code>), a sub-area loop for jars (<code>$11:86D4</code>), the character select (<code>SMB2_CharacterSelectScreen</code> <code>$11:8983</code>), the level title card, area exits (<code>SMB2_HandleAreaExit</code> <code>$11:8B8D</code>: lost life, game over, warp, level cleared) and the bonus chance (<code>SMB2_BonusChanceSpin</code> <code>$11:8F1A</code>). The ending runs when the level <code>$0533</code> reaches <code>$13</code>.
+* '''Player''' (bank <code>$12</code>): <code>SMB2_UpdatePlayer</code> (<code>$12:8008</code>) dispatches on the player state <code>$50</code> through <code>SMB2_PlayerState</code> (<code>$12:803F</code>).
+* '''Objects''' (bank <code>$12</code>): object type <code>$90,x</code>, state <code>$51,x</code>; index 0 is the player.
+* '''Level loading''' (bank <code>$12</code>): <code>SMB2_LoadLevelAreas</code> (<code>$12:F4F1</code> USA, <code>$12:F4FB</code> EUR), <code>SMB2_LoadArea</code> (<code>$12:F55F</code>), <code>SMB2_ParseAreaObjects</code> (<code>$12:F60E</code>).
+* '''Graphics''': two VRAM-DMA helpers (<code>SMB2_DMAToVRAM_A</code> <code>$13:8AC4</code>, <code>_B</code> <code>$13:8AE7</code>) and per-area loaders in bank <code>$13</code>.
+
+== Level data ==
+Areas are numbered per level (<code>$0533</code>) and area (<code>$0534</code>). Two sets of tables give each area two object streams: a per-level base table plus split low/high pointer tables (210 entries each).
+
+{| class="wikitable"
+! Stream !! Tables (USA) !! Tables (EUR) !! Data
+|-
+| Area objects || <code>$11:D098</code> / <code>$11:D0AD</code> / <code>$11:D17F</code> || <code>$11:D130</code> / <code>$11:D145</code> / <code>$11:D217</code> || USA <code>$11:D251</code>–<code>$11:F4B1</code>, one stream after another
+|-
+| Second stream || <code>$13:9E00</code> / <code>$13:9E16</code> / <code>$13:9EE8</code>, bank byte <code>$13:9E15</code> || same || bank <code>$13</code>
+|-
+| Enemy lists || <code>$11:F4BB</code> tables, lists <code>$11:F6B3</code>–<code>$11:FFDF</code> || <code>$15:EF90</code> tables, lists from <code>$15:F188</code> || 124 lists
+|}
+
+* '''Area objects''': a 4-byte header, then objects until <code>$FF</code>. An object is 2 bytes; a byte with high nibble <code>$F</code> is a command (<code>$F5</code> takes 3 bytes, <code>$F0</code>/<code>$F1</code>/<code>$F6</code> 2 bytes, the rest 1 byte).
+* '''Second stream''' (header read at <code>$12:FCFB</code>, walked at <code>$13:9729</code>): a 2-byte header, then 2-byte entries until <code>$FF</code>. Between its streams are four short runs (<code>$13:A16D</code>, <code>$A2B7</code>, <code>$A551</code>, <code>$A608</code>) that start mid-command; they look like leftover tails of edited streams.
+* '''Enemy lists''': <code>SMB2_LoadAreaEnemies</code> (<code>$14:E3DE</code>) takes, per level, two 10-byte lists holding the high and low bytes of each area's list, then copies 256 bytes to RAM <code>$1B00</code>. There, <code>$12:9E2D</code> walks it as pages, each starting with its own length (1 + 2 bytes per enemy). A list's length is not stored; each is sized up to where the next one starts.
+
+== Debug mode ==
+When SRAM byte <code>$70:0007</code> is non-zero ('''checked in the emulator, USA and EUR'''):
+* '''L''' toggles a freeze bit (<code>$021D</code>, tested at <code>$11:82D2</code> and <code>$11:83FD</code>); while frozen, '''R''' runs exactly one frame.
+* In player state 0 (<code>$12:8075</code>), '''A''' toggles free movement (<code>$0214</code>, <code>SMB2_DebugFreeRoamMove</code> <code>$12:80A5</code>): the d-pad moves the player with no gravity.
+* '''X''' gives a star (<code>$04E1</code> = <code>$30</code>), refills health to four hearts and plays sound <code>$0D</code>.
+
+Separately, in normal play, holding exactly L+R on the pause screen and pressing Select calls <code>SMB2_KillPlayer</code> (<code>$11:851D</code>): the player loses a life. See [[Debug features#Super Mario Bros. 2]].
+
+== Unused code and oddities ==
+Read from the code; not checked in an emulator:
+* Unreferenced code in bank <code>$11</code>: <code>$11:819D</code> (starts the music and calls the also-unreferenced <code>$11:88BA</code>–<code>$11:8920</code>, an alternate title-card / restart sequence), <code>$11:87FD</code>, <code>$11:9106</code> (a 53-byte fade and title-card fragment), <code>$11:91C6</code> (a second number-to-tile converter) and <code>$11:9066</code>.
+* The number-to-tile converter exists four times (<code>$11:91B1</code>, <code>$12:9820</code>, <code>$14:DAA4</code>, <code>$15:A395</code>); object physics is duplicated at <code>$12:9880</code>.
+* '''Animation DMA reads past the end of bank <code>$1A</code>.''' The DMA at <code>$13:8C9D</code> copies <code>$800</code> bytes to VRAM <code>$2000</code> from one of eight windows in bank <code>$1A</code> (<code>$D000</code> … <code>$FA00</code>, table <code>PTRS_138BED</code>, selected by <code>$021A</code> AND 7). The last window starts at <code>$1A:FA00</code>, so its last <code>$200</code> bytes wrap within the bank to <code>$1A:0000</code>–<code>$01FF</code>, which is the low-RAM mirror. Whether that part of VRAM is ever shown is not checked.
+* '''Enemy-list copy reads past the end of bank <code>$11</code> (USA).''' The loader always copies 256 bytes, and 12 USA lists start above <code>$11:FF00</code>, so the copy continues into <code>$12:0000</code> onward, the low-RAM mirror. The page walker only reads the pages that exist, so the extra bytes should never be used. The affected lists belong to the last two levels. EUR keeps the lists in bank <code>$15</code>, away from the bank end.
+
+== Differences from Super Mario All-Stars ==
+The USA module's changes are all in the original European ''Super Mario All-Stars''; the EUR module matches the European original except for addresses that point into the shell.
+* You cannot pause again within 16 frames of unpausing (<code>$11:82EE</code>, <code>$11:8419</code>), and the pause menu cannot be closed within about half a second of opening it (<code>SMB2_PauseLoop</code>, <code>$11:8515</code>).
+* Coming out of a jar reloads the area's enemies (<code>$11:8701</code>).
+* A Phanto spawned when the key is carried into a new area gets a positive X speed (<code>$12:9BE5</code>).
+* <code>SMB2_DespawnIfOffscreen</code> (<code>$12:A761</code>): the original compared with the RAM byte <code>$0041</code> where the number <code>$41</code> was meant; fixed.
+* <code>SMB2_FadeOutAndLoadLevel</code> blanks the screen and stops HDMA before loading the next level (<code>$12:F4E9</code>).
+See [[Differences from Super Mario All-Stars]].
+
+== See also ==
+* [[Debug features]]
+* [[Unused content]]
+* [[Regional differences]]
+* [[ROM map]]
+
+'''Sources in the repository:''' <code>docs/rom_map.md</code>, <code>docs/unused_and_hidden.md</code>, <code>docs/comparison/smb1_ll_smb2.md</code>, <code>config/usa/10_games.cfg</code>, <code>config/usa/52_smb2_levels.cfg</code>, <code>config/usa/53_smb2_names.cfg</code>, <code>config/eur/52_smb2_levels.cfg</code>, <code>tools/disasm/smb2.py</code>, <code>tools/checks/smb2_debug_mode.py</code>.
+
+[[Category:Super Mario All-Stars + Super Mario World]]
+[[Category:Super Mario Bros. 2]]

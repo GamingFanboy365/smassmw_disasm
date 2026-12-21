@@ -8,8 +8,10 @@ column list.
 
 Layout streams (parser at $20:9A5E-$20:9AEB):
   13-byte header; an optional first 3-byte entry whose top three bits are
-  %110; then objects until a $FF byte.  An object is 3 bytes, or 4 when its
-  generator reads one more byte (by writing the stream pointer $2B).
+  %110; then objects until a $FF byte.  An object is 3 bytes plus any extra
+  bytes its generator reads (by advancing the stream pointer $2B): usually
+  none, sometimes one or two, and for some generators only for some values of
+  the object bytes.
   Objects whose top three bits are %111 are 3-byte special entries.
   Generators are chosen per tileset ($070A) through the handler lists at
   $20:9C0C (variable size, object id >= $10) and $20:9C4C (fixed size):

@@ -181,13 +181,13 @@ CODE_118146:
   STA.w $02E6                           ; $118168
   BRA CODE_118181                       ; $11816B
 
-CODE_11816D:
-  LDA.b #$05                            ; $11816D
+SMB2_ContinueWith5Lives:
+  LDA.b #$05                            ; $11816D  game-over continue (JMP from $118D11): $04EE = 5, then character select
   STA.w $04EE                           ; $11816F
   BRA CODE_118181                       ; $118172
 
-CODE_118174:
-  LDX.w $0635                           ; $118174
+SMB2_StartWorldFirstLevel:
+  LDX.w $0635                           ; $118174  $0533 = $11:C9B4[$0635], character select, area reset, title card
   LDA.l DATA_11CA7E,x                   ; $118177
   STA.w $0533                           ; $11817B
   STA.w $04E8                           ; $11817E
@@ -198,24 +198,25 @@ CODE_118181:
   JSR SMB2_ShowLevelTitleCard           ; $11818A
   LDA.b #$FF                            ; $11818D
   STA.w $0547                           ; $11818F
-  BRA CODE_1181AA                       ; $118192
+  BRA SMB2_FadeOutAndEnterArea          ; $118192
 
-CODE_118194:
-  STZ.w $0217                           ; $118194
+SMB2_StartLevelFromCharSelect:
+  STZ.w $0217                           ; $118194  character select + title card, no SMB2_ResetAreaState (after clear/bonus)
   JSR SMB2_CharacterSelectScreen        ; $118197
   JSR SMB2_ShowLevelTitleCard           ; $11819A
-  BRA CODE_1181AA                       ; $11819D
+; The 11 bytes after this BRA are never reached: STZ $0217, LDA #$80 / STA $1DE2, JSR $88BA (the unused title-card setup at $11:88BA)
+  BRA SMB2_FadeOutAndEnterArea          ; $11819D
   incbin "!baserom":$08819F..$0881AA    ; $11819F-$1181A9 (11 bytes)
 
-CODE_1181AA:
-  LDA.b $FE                             ; $1181AA
+SMB2_FadeOutAndEnterArea:
+  LDA.b $FE                             ; $1181AA  fades out unless $FE bit 7 already set, then SMB2_EnterArea
   AND.b #$80                            ; $1181AC
-  BNE CODE_1181B7                       ; $1181AE
+  BNE SMB2_EnterArea                    ; $1181AE
   JSR SMB2_FadeOut                      ; $1181B0
   JSL SMB2_WaitForNMI_ScreenOff         ; $1181B3
 
-CODE_1181B7:
-  LDA.b #$B0                            ; $1181B7
+SMB2_EnterArea:
+  LDA.b #$B0                            ; $1181B7  NMI off; gfx, enemies, map, stream 2, palettes for $0533/$0534; $EB picks loop
   ORA.w $0201                           ; $1181B9
   LDY.b $EB                             ; $1181BC
   BNE CODE_1181C5                       ; $1181BE
@@ -250,7 +251,7 @@ CODE_1181E2:
   JSL SMB2_LoadCurrentArea              ; $118209
   JSL SMB2_ReadAreaStream2Header        ; $11820D
   JSL SMB2_ApplyAreaTilePatches         ; $118211
-  JSL CODE_14F500                       ; $118215
+  JSL SMB2_BuildBGPatternMap            ; $118215
   LDA.w $0772                           ; $118219
   BEQ CODE_118222                       ; $11821C
   LDA.b #$09                            ; $11821E
@@ -274,10 +275,10 @@ CODE_118224:
   STA.b $FF                             ; $11824C
   JSL SMB2_LoadGfx_5800                 ; $11824E
   LDA.b $EB                             ; $118252
-  BNE CODE_118259                       ; $118254
-  BRL CODE_11833D                       ; $118256
-CODE_118259:
-  STZ.w $420C                           ; $118259
+  BNE SMB2_BuildHorizAreaScreen         ; $118254
+  BRL SMB2_BuildVertAreaScreen          ; $118256
+SMB2_BuildHorizAreaScreen:
+  STZ.w $420C                           ; $118259  loops SMB2_DrawInitialHorizScreen (3 layers) until $13 set, then fade in
   STZ.w $4200                           ; $11825C
   JSR SMB2_NMI_UploadBuffer0300         ; $11825F
   JSR SMB2_NMI_UploadBuffer7F0000       ; $118262
@@ -298,7 +299,7 @@ CODE_118259:
   JSL SMB2_DrawInitialHorizScreen_BG3   ; $118295
   JSL SMB2_SetAreaMusic                 ; $118299
   LDA.b $13                             ; $11829D
-  BEQ CODE_118259                       ; $11829F
+  BEQ SMB2_BuildHorizAreaScreen         ; $11829F
   LDA.b #$81                            ; $1182A1
   STA.w $4200                           ; $1182A3
   STZ.b $13                             ; $1182A6
@@ -341,16 +342,16 @@ CODE_1182F0:
   INC.w $07A3                           ; $1182F5
   LDA.w $07A3                           ; $1182F8
   CMP.b #$10                            ; $1182FB
-  BNE CODE_11830B                       ; $1182FD
+  BNE SMB2_HorizAreaRunFrame            ; $1182FD
   INC.w $07A2                           ; $1182FF
 CODE_118302:
   LDA.b $FA                             ; $118302
   AND.b #$10                            ; $118304
-  BEQ CODE_11830B                       ; $118306
+  BEQ SMB2_HorizAreaRunFrame            ; $118306
   JMP SMB2_CheckPause                   ; $118308
 
-CODE_11830B:
-  LDA.w $0628                           ; $11830B
+SMB2_HorizAreaRunFrame:
+  LDA.w $0628                           ; $11830B  enters the sub-area if $0628, else hides sprites, SMB2_HorizAreaFrame, exit check (also from SMB2_CheckPause)
   BEQ CODE_118313                       ; $11830E
   JMP SMB2_EnterSubArea                 ; $118310
 CODE_118313:
@@ -367,9 +368,9 @@ CODE_118323:
   JSL SMB2_SaveAreaEntryState           ; $11832F
   STZ.w $0627                           ; $118333
   JSL SMB2_WaitForNMI_ScreenOff         ; $118336
-  JMP CODE_1181B7                       ; $11833A
-CODE_11833D:
-  STZ.w $420C                           ; $11833D
+  JMP SMB2_EnterArea                    ; $11833A
+SMB2_BuildVertAreaScreen:
+  STZ.w $420C                           ; $11833D  vertical counterpart, also sets BG2/BG3 V-scroll by $0535 parity
   STZ.w $4200                           ; $118340
   JSR SMB2_NMI_UploadBuffer0300         ; $118343
   JSR SMB2_NMI_UploadBuffer7F0000       ; $118346
@@ -390,7 +391,7 @@ CODE_11833D:
   JSL SMB2_DrawInitialVertScreen_BG3    ; $118379
   JSL SMB2_SetAreaMusic                 ; $11837D
   LDA.b $13                             ; $118381
-  BEQ CODE_11833D                       ; $118383
+  BEQ SMB2_BuildVertAreaScreen          ; $118383
   LDA.b #$81                            ; $118385
   STA.w $4200                           ; $118387
   STZ.b $13                             ; $11838A
@@ -464,15 +465,15 @@ CODE_11841B:
   INC.w $07A3                           ; $118420
   LDA.w $07A3                           ; $118423
   CMP.b #$10                            ; $118426
-  BNE CODE_118433                       ; $118428
+  BNE SMB2_VertAreaRunFrame             ; $118428
   INC.w $07A2                           ; $11842A
 CODE_11842D:
   LDA.b $FA                             ; $11842D
   AND.b #$10                            ; $11842F
   BNE SMB2_CheckPause                   ; $118431
 
-CODE_118433:
-  JSL SMB2_HideAllSprites               ; $118433
+SMB2_VertAreaRunFrame:
+  JSL SMB2_HideAllSprites               ; $118433  vertical counterpart (also from SMB2_CheckPause)
   JSL SMB2_VertAreaFrame                ; $118437
   JSL SMB2_UpdateJarWindowHDMA          ; $11843B
   LDY.w $04ED                           ; $11843F
@@ -507,7 +508,7 @@ CODE_118484:
   STZ.w $0627                           ; $118484
   STZ.w $0D0B                           ; $118487
   JSL SMB2_WaitForNMI_ScreenOff         ; $11848A
-  JMP CODE_1181B7                       ; $11848E
+  JMP SMB2_EnterArea                    ; $11848E
 
 SMB2_CheckPause:
   LDA.w $2142                           ; $118491  Start pressed: refuses during several player/scene states, else pause loop
@@ -530,9 +531,9 @@ SMB2_CheckPause:
 CODE_1184B8:
   LDA.b $EB                             ; $1184B8
   BEQ CODE_1184BF                       ; $1184BA
-  JMP CODE_11830B                       ; $1184BC
+  JMP SMB2_HorizAreaRunFrame            ; $1184BC
 CODE_1184BF:
-  JMP CODE_118433                       ; $1184BF
+  JMP SMB2_VertAreaRunFrame             ; $1184BF
 SMB2_PauseGame:
   STZ.w $0D0B                           ; $1184C2  pause: sound $43, $0722 pause gfx, wait for fade
   STZ.w $078E                           ; $1184C5
@@ -581,11 +582,11 @@ CODE_118531:
   LDA.b $FA                             ; $118539
   AND.b #$10                            ; $11853B
   BNE CODE_118558                       ; $11853D
-  JSR CODE_118545                       ; $11853F
+  JSR SMB2_TickPauseExitDelay           ; $11853F
   JMP CODE_118517                       ; $118542
 
-CODE_118545:
-  LDA.w $07A2                           ; $118545
+SMB2_TickPauseExitDelay:
+  LDA.w $07A2                           ; $118545  $07A3 counts to $20, then $07A2 = 1 (Start may leave pause)
   BNE CODE_118557                       ; $118548
   INC.w $07A3                           ; $11854A
   LDA.w $07A3                           ; $11854D
@@ -595,7 +596,7 @@ CODE_118545:
 CODE_118557:
   RTS                                   ; $118557
 CODE_118558:
-  JSR CODE_118545                       ; $118558
+  JSR SMB2_TickPauseExitDelay           ; $118558
   LDA.w $07A2                           ; $11855B
   BNE CODE_11856A                       ; $11855E
   JSL SMB2_DrawPauseCursor              ; $118560
@@ -712,7 +713,7 @@ CODE_118666:
   JSL SMB2_LoadGfx_4000                 ; $11867D
   JSL CODE_139D53                       ; $118681
   JSL SMB2_LoadAreaBGGfx                ; $118685
-  JSL CODE_14F666                       ; $118689
+  JSL SMB2_BuildSubAreaBGPattern        ; $118689
   JSL SMB2_SetupAreaColorHDMA           ; $11868D
   STZ.w $0770                           ; $118691
   STZ.w $04AE                           ; $118694
@@ -857,8 +858,8 @@ SMB2_JumpEngine:
   LDY.b $0D                             ; $1187E5
   JML [$000A]                           ; $1187E7
 
-CODE_1187EA:
-  JSR SMB2_EnableNMI                    ; $1187EA
+SMB2_EnableNMIAndClearTilemap:
+  JSR SMB2_EnableNMI                    ; $1187EA  SMB2_EnableNMI, two frames, SMB2_ForceBlankClearTilemap4800
   JSL SMB2_WaitForNMI_ScreenOff         ; $1187ED
   JSL SMB2_WaitForNMI                   ; $1187F1
   JSL CODE_14F9A0                       ; $1187F5
@@ -874,7 +875,7 @@ SMB2_BuildTitleCardBuffer:
   STA.w $118F                           ; $118818
   LDY.w $04EE                           ; $11881B
   TYA                                   ; $11881E
-  JSR CODE_1191D8                       ; $11881F
+  JSR SMB2_ToDecimalTiles_80            ; $11881F
   STY.w $11B4                           ; $118822
   STA.w $11B6                           ; $118825
   LDA.b #$0C                            ; $118828
@@ -948,6 +949,7 @@ SMB2_ResetAreaState:
   STZ.w $04EF                           ; $1188AD
   STZ.w $0500                           ; $1188B0
   STZ.w $06C2                           ; $1188B3
+; $11:88BA-$11:8920 is never reached: fade out, gfx ($13:8936), palettes, title card buffer, fade in, falling into SMB2_ShowLevelTitleCard
   RTS                                   ; $1188B6
   incbin "!baserom":$0888B7..$08891E    ; $1188B7-$11891D (103 bytes)
 
@@ -1053,8 +1055,8 @@ CODE_118A09:
   LDA.w $0635                           ; $118A13
   STA.w $0405                           ; $118A16
 
-CODE_118A19:
-  JSL SMB2_WaitForNMI                   ; $118A19
+SMB2_CharSelectInputLoop:
+  JSL SMB2_WaitForNMI                   ; $118A19  left/right ($FA & $23) move $8F, A/Start ($FA & $90, $FC & $80) confirm
   LDA.b $FA                             ; $118A1D
   AND.b #$23                            ; $118A1F
   BNE CODE_118A26                       ; $118A21
@@ -1090,7 +1092,7 @@ CODE_118A54:
   AND.b #$80                            ; $118A5D
   ORA.w $0712                           ; $118A5F
   BNE CODE_118A67                       ; $118A62
-  JMP CODE_118A19                       ; $118A64
+  JMP SMB2_CharSelectInputLoop          ; $118A64
 CODE_118A67:
   LDA.b #$3C                            ; $118A67
   STA.w $1DE0                           ; $118A69
@@ -1209,7 +1211,7 @@ SMB2_FadeIn:
 CODE_118B5F:
   JSL SMB2_WaitForNMI                   ; $118B5F
   JSL SMB2_FadeInStep                   ; $118B63
-  JSR CODE_118B78                       ; $118B67
+  JSR SMB2_RunObjectsDuringFade         ; $118B67
   LDA.b $1E                             ; $118B6A
   BNE CODE_118B72                       ; $118B6C
   JSL SMB2_DrawLevel11DoorSprites       ; $118B6E
@@ -1218,8 +1220,8 @@ CODE_118B72:
   BEQ CODE_118B5F                       ; $118B75
   RTS                                   ; $118B77
 
-CODE_118B78:
-  LDA.w $0D13                           ; $118B78
+SMB2_RunObjectsDuringFade:
+  LDA.w $0D13                           ; $118B78  only while $0D13 != 0: health meter and SMB2_RunObjects
   BEQ CODE_118B85                       ; $118B7B
   JSL SMB2_UpdateHealthMeter            ; $118B7D
   JSL SMB2_RunObjects                   ; $118B81
@@ -1253,7 +1255,7 @@ SMB2_HandleAreaExit:
   LDA.b #$80                            ; $118BBD
   STA.b $FE                             ; $118BBF
   STZ.w $0239                           ; $118BC1
-  JSR CODE_1187EA                       ; $118BC4
+  JSR SMB2_EnableNMIAndClearTilemap     ; $118BC4
   JSL SMB2_WaitForNMI                   ; $118BC7
   JSL SMB2_ForceBlankClearTilemap4800   ; $118BCB
   JSL SMB2_RestartAfterDeath            ; $118BCF
@@ -1263,7 +1265,7 @@ SMB2_HandleAreaExit:
   STZ.w $0217                           ; $118BDA
   JSR SMB2_CharacterSelectLoop          ; $118BDD
   JSR SMB2_ShowLevelTitleCard           ; $118BE0
-  JMP CODE_1181AA                       ; $118BE3
+  JMP SMB2_FadeOutAndEnterArea          ; $118BE3
 DATA_118BE6:
 ; data, 4 bytes (extent guessed); from read at $118CCB
   incbin "!baserom":$088BE6..$088BEA    ; $118BE6-$118BE9 (4 bytes)
@@ -1293,7 +1295,7 @@ CODE_118C0C:
   JSL SMB2_ClearScrollShadows           ; $118C26
   JSL SMB2_LoadGfx_2000_2400            ; $118C2A
   JSL SMB2_LoadGfx_3000_3800            ; $118C2E
-  JSL CODE_13DC5E                       ; $118C32
+  JSL SMB2_LoadMenuPalettes             ; $118C32
   JSL SMB2_LoadGfx_2400                 ; $118C36
   LDA.b #$01                            ; $118C3A
   STA.b $11                             ; $118C3C
@@ -1383,7 +1385,7 @@ CODE_118CEC:
   ADC.w $0635                           ; $118D05
   STA.w $0533                           ; $118D08
   STA.w $04E8                           ; $118D0B
-  JMP CODE_11816D                       ; $118D0E
+  JMP SMB2_ContinueWith5Lives           ; $118D0E
 
 CODE_118D11:
   DEY                                   ; $118D11
@@ -1437,7 +1439,7 @@ CODE_118D26:
   STA.w $0201                           ; $118D8F
   STA.w $0207                           ; $118D92
   JSL SMB2_ForceBlankClearTilemap4800   ; $118D95
-  JSL CODE_13DE8C                       ; $118D99
+  JSL SMB2_LoadBonusChancePalettes      ; $118D99
   LDA.b #$01                            ; $118D9D
   STA.w $0243                           ; $118D9F
   JSR SMB2_EnableNMI                    ; $118DA2
@@ -1469,7 +1471,7 @@ CODE_118DC8:
   JSR SMB2_ResetAreaState               ; $118DEB
   LDA.b #$13                            ; $118DEE
   STA.w $0243                           ; $118DF0
-  JMP CODE_118194                       ; $118DF3
+  JMP SMB2_StartLevelFromCharSelect     ; $118DF3
 SMB2_LevelCleared:
   LDA.b #$80                            ; $118DF6  $04ED = 4: per-character clear count $062D,$8F (max 99), last level -> ending
   STA.w $1DE2                           ; $118DF8
@@ -1539,7 +1541,7 @@ CODE_118E7C:
   STA.w $0100                           ; $118E9D
   JSR SMB2_DisableNMI                   ; $118EA0
   STZ.w $0789                           ; $118EA3
-  JSR CODE_11913E                       ; $118EA6
+  JSR SMB2_SetupBonusChanceScreen       ; $118EA6
   LDA.b #$0C                            ; $118EA9
   STA.w $1DE2                           ; $118EAB
   LDA.w $062B                           ; $118EAE
@@ -1552,12 +1554,12 @@ CODE_118EB6:
   INC.w $0789                           ; $118EC1
   JSR SMB2_FadeIn                       ; $118EC4
 
-CODE_118EC7:
-  LDA.w $062B                           ; $118EC7
+SMB2_BonusChanceCheckCoins:
+  LDA.w $062B                           ; $118EC7  coins $062B left -> SMB2_BonusChanceSpin
   BNE SMB2_BonusChanceSpin              ; $118ECA
 
-CODE_118ECC:
-  LDX.b #$5C                            ; $118ECC
+SMB2_ExitBonusChance:
+  LDX.b #$5C                            ; $118ECC  clears $28-$5C; $0D08 -> SMB2_StartWorldFirstLevel, else next level entry
   LDA.b #$00                            ; $118ECE
 CODE_118ED0:
   STA.w $0000,x                         ; $118ED0
@@ -1569,7 +1571,7 @@ CODE_118ED0:
   JSR SMB2_SetNMIMode_C0                ; $118EDD
   LDA.b #$FF                            ; $118EE0
   STA.w $0547                           ; $118EE2
-  JMP CODE_118174                       ; $118EE5
+  JMP SMB2_StartWorldFirstLevel         ; $118EE5
 CODE_118EE8:
   LDA.w $0533                           ; $118EE8
   STA.w $04E8                           ; $118EEB
@@ -1585,7 +1587,7 @@ CODE_118EE8:
   STY.w $0547                           ; $118F06
   JSR SMB2_SetNMIMode_C0                ; $118F09
   JSL SMB2_HideAllSprites               ; $118F0C
-  JMP CODE_118194                       ; $118F10
+  JMP SMB2_StartLevelFromCharSelect     ; $118F10
 DATA_118F13:
 ; data, 4 bytes (extent guessed); from read at $118F50
   incbin "!baserom":$088F13..$088F17    ; $118F13-$118F16 (4 bytes)
@@ -1710,7 +1712,7 @@ CODE_11900B:
   LDA.b #$01                            ; $119011
   STA.w $0793                           ; $119013
   JSL SMB2_BonusFlashPalette            ; $119016
-  JSL CODE_14D0CA                       ; $11901A
+  JSL SMB2_SetBonusBlinkColor           ; $11901A
   LDA.b $56                             ; $11901E
   LSR                                   ; $119020
   LSR                                   ; $119021
@@ -1725,7 +1727,7 @@ CODE_11900B:
   LDA.b #$01                            ; $119030
   STA.b $33                             ; $119032
   JSL SMB2_BonusFlashPalette            ; $119034
-  JSL CODE_14D0CA                       ; $119038
+  JSL SMB2_SetBonusBlinkColor           ; $119038
   BRA CODE_11904D                       ; $11903C
 CODE_11903E:
   LDA.b #$09                            ; $11903E
@@ -1742,7 +1744,7 @@ CODE_119058:
   LDA.b #$11                            ; $119058
   STA.b $11                             ; $11905A
   JSL SMB2_WaitForNMI                   ; $11905C
-  JMP CODE_118EC7                       ; $119060
+  JMP SMB2_BonusChanceCheckCoins        ; $119060
   incbin "!baserom":$089063..$08906E    ; $119063-$11906D (11 bytes)
 
 SMB2_BonusChanceNoCoins:
@@ -1767,7 +1769,7 @@ CODE_119091:
   BNE CODE_119091                       ; $119098
   DEC.w $0782                           ; $11909A
   BPL CODE_119081                       ; $11909D
-  JMP CODE_118ECC                       ; $11909F
+  JMP SMB2_ExitBonusChance              ; $11909F
 
 SMB2_WaitFrames_50:
   LDA.b #$50                            ; $1190A2  $50 x SMB2_WaitForNMI_ScreenOn
@@ -1819,9 +1821,9 @@ SMB2_EnableNMI:
   STA.w $4200                           ; $11913A
   RTS                                   ; $11913D
 
-CODE_11913E:
-  JSL SMB2_ClearScrollShadows           ; $11913E
-  JSL CODE_13DE8C                       ; $119142
+SMB2_SetupBonusChanceScreen:
+  JSL SMB2_ClearScrollShadows           ; $11913E  clears scroll shadows, bonus palettes (SMB2_LoadBonusChancePalettes), then SMB2_DrawLivesAndCoins
+  JSL SMB2_LoadBonusChancePalettes      ; $119142
 
 SMB2_DrawLivesAndCoins:
   JSL SMB2_CopyBonusTextTemplate        ; $119146  $04EE and $062B as digit tiles into $142A/$1408
@@ -1887,12 +1889,13 @@ CODE_1191BA:
   CPY.b #$C0                            ; $1191BC
   BNE CODE_1191C2                       ; $1191BE
   LDY.b #$BF                            ; $1191C0
+; $11:91C6-$11:91DA is never reached: a decimal-to-tile routine like SMB2_ToDecimalTiles_80 with tile base $D0 (blank $FB)
 CODE_1191C2:
   RTS                                   ; $1191C2
   incbin "!baserom":$0891C3..$0891D8    ; $1191C3-$1191D7 (21 bytes)
 
-CODE_1191D8:
-  LDY.b #$80                            ; $1191D8
+SMB2_ToDecimalTiles_80:
+  LDY.b #$80                            ; $1191D8  A -> Y = tens tile $80+n ($BF if 0), A = ones | $80
 
 CODE_1191DA:
   CMP.b #$0A                            ; $1191DA
@@ -1907,26 +1910,26 @@ CODE_1191E4:
   LDY.b #$BF                            ; $1191EA
 CODE_1191EC:
   RTS                                   ; $1191EC
-CODE_1191ED:
-  LDA.b $FE                             ; $1191ED
+SMB2_NMI_NoUploads:
+  LDA.b $FE                             ; $1191ED  $0100 = $80 mode: brightness, NMITIMEN, registers only
   STA.w $2100                           ; $1191EF
   LDA.b $FF                             ; $1191F2
   AND.b #$80                            ; $1191F4
   ORA.b #$01                            ; $1191F6
   STA.w $4200                           ; $1191F8
   DEC.w $0154                           ; $1191FB
-  JMP CODE_1192B4                       ; $1191FE
-CODE_119201:
-  JSR SMB2_NMI_UploadIndirectBuffer     ; $119201
+  JMP SMB2_NMI_WritePPURegisters        ; $1191FE
+SMB2_NMI_IndirectBufferOnly:
+  JSR SMB2_NMI_UploadIndirectBuffer     ; $119201  $0100 bit 7 clear: SMB2_NMI_UploadIndirectBuffer, V-scroll shadows cleared
   STZ.w $0206                           ; $119204
   STZ.w $0207                           ; $119207
   STZ.w $04C6                           ; $11920A
   STZ.w $04C7                           ; $11920D
-  JMP CODE_119285                       ; $119210
-CODE_119213:
-  LDA.b $FE                             ; $119213
+  JMP SMB2_NMI_ResetVRAMBuffers         ; $119210
+SMB2_NMI_LagFrame:
+  LDA.b $FE                             ; $119213  $0154 != 0 (main loop not done): only INIDISP and the PPU registers
   STA.w $2100                           ; $119215
-  JMP CODE_1192B4                       ; $119218
+  JMP SMB2_NMI_WritePPURegisters        ; $119218
 
 SMB2_NMI:
   PHB                                   ; $11921B
@@ -1938,13 +1941,13 @@ SMB2_NMI:
   STZ.w $420C                           ; $119226
   JSL SMB2_NMI_UploadAnimatedTiles      ; $119229
   LDA.w $0154                           ; $11922D
-  BNE CODE_119213                       ; $119230
+  BNE SMB2_NMI_LagFrame                 ; $119230
   JSR SMB2_NMI_DMAOAMAndBuffers         ; $119232
   JSL SMB2_NMI_UploadQueuedGfx          ; $119235
   BIT.w $0100                           ; $119239
-  BPL CODE_119201                       ; $11923C
+  BPL SMB2_NMI_IndirectBufferOnly       ; $11923C
   BVS CODE_119242                       ; $11923E
-  BRA CODE_1191ED                       ; $119240
+  BRA SMB2_NMI_NoUploads                ; $119240
 CODE_119242:
   LDA.b $EB                             ; $119242
   BEQ CODE_11925A                       ; $119244
@@ -1973,11 +1976,11 @@ CODE_119272:
   INC.w $0254                           ; $119278
   LDA.w $0254                           ; $11927B
   CMP.b #$06                            ; $11927E
-  BCC CODE_119285                       ; $119280
+  BCC SMB2_NMI_ResetVRAMBuffers         ; $119280
   STZ.w $0254                           ; $119282
 
-CODE_119285:
-  LDA.b #$00                            ; $119285
+SMB2_NMI_ResetVRAMBuffers:
+  LDA.b #$00                            ; $119285  terminates $7F0000/$7F0800 (and $0300 unless $11) buffers, DEC $0154
   STA.l $7F0000                         ; $119287
   STA.l $7F0001                         ; $11928B
   STA.l $7F0800                         ; $11928F
@@ -1995,8 +1998,8 @@ CODE_1192AF:
   STZ.b $11                             ; $1192AF
   DEC.w $0154                           ; $1192B1
 
-CODE_1192B4:
-  PHD                                   ; $1192B4
+SMB2_NMI_WritePPURegisters:
+  PHD                                   ; $1192B4  scroll shadows $0200-$020B -> $210D-$2112, window/layer regs, IRQ line $024B, INIDISP, HDMA
   LDA.b #$21                            ; $1192B5
   XBA                                   ; $1192B7
   LDA.b #$00                            ; $1192B8
@@ -2415,7 +2418,7 @@ SMB2_IRQ:
   BEQ CODE_1195FE                       ; $1195D0
   CMP.b #$BE                            ; $1195D2
   BEQ CODE_1195D9                       ; $1195D4
-  BRL CODE_119600                       ; $1195D6
+  BRL SMB2_IRQ_SetBG2HScroll            ; $1195D6
 CODE_1195D9:
   BIT.w $4212                           ; $1195D9
   BVC CODE_1195D9                       ; $1195DC
@@ -2435,9 +2438,9 @@ CODE_1195EF:
 CODE_1195FE:
   PLB                                   ; $1195FE
   RTL                                   ; $1195FF
-CODE_119600:
-  BIT.w $4212                           ; $119600
-  BVC CODE_119600                       ; $119603
+SMB2_IRQ_SetBG2HScroll:
+  BIT.w $4212                           ; $119600  $024B != $BE: waits for H-blank, BG2 H-scroll = $0202/$0203
+  BVC SMB2_IRQ_SetBG2HScroll            ; $119603
   LDA.w $0202                           ; $119605
   STA.w $210F                           ; $119608
   LDA.w $0203                           ; $11960B
