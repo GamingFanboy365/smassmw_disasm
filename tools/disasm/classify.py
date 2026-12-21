@@ -5,7 +5,8 @@ Every ROM byte falls in exactly one class:
   code     decoded as an instruction by the tracer
   table    pointer table found by the tracer or declared in config
   data     declared in config, or located exactly by tools/disasm/data.py
-  padding  trailing run (>= 16 bytes) of $FF at the end of a bank
+  padding  trailing run (>= 16 bytes) of $FF at the end of a bank, or any
+           run of >= 256 identical $00 / $FF bytes that nothing else covers
   probable data whose start code refers to, extent not yet known
   unknown  everything else - not yet understood
 
@@ -18,6 +19,7 @@ from .tracer import pc_to_snes, snes_to_pc
 
 BANK = 0x8000
 PAD_MIN = 16
+FILL_MIN = 256
 
 
 def classify(rom, t, cfg, labels, regions=()):
@@ -50,6 +52,20 @@ def classify(rom, t, cfg, labels, regions=()):
         if end - p >= PAD_MIN:
             for b in range(p, end):
                 cls[b] = 4
+    # Fill: long runs of one $00/$FF byte that nothing classified covers
+    # (free space before the header or a bank's data, blank tile areas).
+    p = 0
+    while p < n:
+        if cls[p] == 0 and rom[p] in (0x00, 0xFF):
+            q = p
+            while q < n and cls[q] == 0 and rom[q] == rom[p] and q // BANK == p // BANK:
+                q += 1
+            if q - p >= FILL_MIN:
+                for b in range(p, q):
+                    cls[b] = 4
+            p = max(q, p + 1)
+        else:
+            p += 1
     names = ["unknown", "code", "table", "data", "padding", "probable"]
     totals = {k: 0 for k in names}
     banks = []

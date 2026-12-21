@@ -23,18 +23,18 @@ SMB2_NMI_Jump:
 SMB2_IRQ_Jump:
   JMP SMB2_IRQ                          ; $118006
 
-CODE_118009:
-  STZ.w $023A                           ; $118009
+SMB2_WaitForNMI_ScreenOff:
+  STZ.w $023A                           ; $118009  $023A (HDMA) = 0, $FE (INIDISP) = $80, then waits
   LDA.b #$80                            ; $11800C
   BRA CODE_118012                       ; $11800E
 
-CODE_118010:
-  LDA.b #$0F                            ; $118010
+SMB2_WaitForNMI_ScreenOn:
+  LDA.b #$0F                            ; $118010  $FE (INIDISP) = $0F, then waits
 CODE_118012:
   STA.b $FE                             ; $118012
 
-CODE_118014:
-  LDA.b $11                             ; $118014
+SMB2_WaitForNMI:
+  LDA.b $11                             ; $118014  $F0-$F2 = VRAM-update ptr from $11:C1D0[$11*3], spin until NMI sets $0154 bit 7, read pads
   ASL                                   ; $118016
   CLC                                   ; $118017
   ADC.b $11                             ; $118018
@@ -49,7 +49,7 @@ CODE_118014:
 CODE_11802D:
   LDA.w $0154                           ; $11802D
   BPL CODE_11802D                       ; $118030
-  JSL CODE_14FA99                       ; $118032
+  JSL SMB2_ReadJoypads                  ; $118032
   CLI                                   ; $118036
   RTL                                   ; $118037
 CODE_118038:
@@ -151,7 +151,7 @@ SMB2_Init:
   STA.w $0217                           ; $118117
   STA.w $0722                           ; $11811A
   STA.w $0D0B                           ; $11811D
-  JSL CODE_14D790                       ; $118120
+  JSL SMB2_StartScreenWipe              ; $118120
   LDA.l $7FFB00                         ; $118124
   STA.w $0635                           ; $118128
   ASL                                   ; $11812B
@@ -193,17 +193,17 @@ CODE_118174:
   STA.w $04E8                           ; $11817E
 CODE_118181:
   STZ.w $0217                           ; $118181
-  JSR CODE_118980                       ; $118184
-  JSR CODE_118893                       ; $118187
-  JSR CODE_11891E                       ; $11818A
+  JSR SMB2_CharacterSelectScreen        ; $118184
+  JSR SMB2_ResetAreaState               ; $118187
+  JSR SMB2_ShowLevelTitleCard           ; $11818A
   LDA.b #$FF                            ; $11818D
   STA.w $0547                           ; $11818F
   BRA CODE_1181AA                       ; $118192
 
 CODE_118194:
   STZ.w $0217                           ; $118194
-  JSR CODE_118980                       ; $118197
-  JSR CODE_11891E                       ; $11819A
+  JSR SMB2_CharacterSelectScreen        ; $118197
+  JSR SMB2_ShowLevelTitleCard           ; $11819A
   BRA CODE_1181AA                       ; $11819D
   incbin "!baserom":$08819F..$0881AA    ; $11819F-$1181A9 (11 bytes)
 
@@ -211,8 +211,8 @@ CODE_1181AA:
   LDA.b $FE                             ; $1181AA
   AND.b #$80                            ; $1181AC
   BNE CODE_1181B7                       ; $1181AE
-  JSR CODE_118B2B                       ; $1181B0
-  JSL CODE_118009                       ; $1181B3
+  JSR SMB2_FadeOut                      ; $1181B0
+  JSL SMB2_WaitForNMI_ScreenOff         ; $1181B3
 
 CODE_1181B7:
   LDA.b #$B0                            ; $1181B7
@@ -227,7 +227,7 @@ CODE_1181C5:
   PHA                                   ; $1181CA
   LDA.w $02B8                           ; $1181CB
   BNE CODE_1181D4                       ; $1181CE
-  JSL CODE_14E35A                       ; $1181D0
+  JSL SMB2_ClearAllObjects              ; $1181D0
 CODE_1181D4:
   LDA.w $079C                           ; $1181D4
   BEQ CODE_1181E2                       ; $1181D7
@@ -243,13 +243,13 @@ CODE_1181E2:
   LDA.b #$80                            ; $1181F1
   STA.w $0100                           ; $1181F3
   STA.w $0217                           ; $1181F6
-  JSL CODE_13873D                       ; $1181F9
-  JSL CODE_1385DA                       ; $1181FD
+  JSL SMB2_LoadAreaSpriteGfx            ; $1181F9
+  JSL SMB2_LoadAreaBGGfx                ; $1181FD
   JSL SMB2_LoadAreaEnemies              ; $118201
-  JSL CODE_14F64A                       ; $118205
-  JSL CODE_12FADF                       ; $118209
-  JSL CODE_12FD05                       ; $11820D
-  JSL CODE_12FF28                       ; $118211
+  JSL SMB2_ClearBGMap                   ; $118205
+  JSL SMB2_LoadCurrentArea              ; $118209
+  JSL SMB2_ReadAreaStream2Header        ; $11820D
+  JSL SMB2_ApplyAreaTilePatches         ; $118211
   JSL CODE_14F500                       ; $118215
   LDA.w $0772                           ; $118219
   BEQ CODE_118222                       ; $11821C
@@ -259,29 +259,29 @@ CODE_118222:
   LDA.b #$01                            ; $118222
 CODE_118224:
   STA.w $0775                           ; $118224
-  JSL CODE_12F2F9                       ; $118227
-  JSL CODE_14D0F5                       ; $11822B
-  JSL CODE_138780                       ; $11822F
-  JSL CODE_14F9F0                       ; $118233
-  JSL CODE_14F953                       ; $118237
+  JSL SMB2_LoadAreaPalettes             ; $118227
+  JSL SMB2_SetupAreaColorMath           ; $11822B
+  JSL SMB2_LoadAreaExtraGfx             ; $11822F
+  JSL SMB2_HideAllSprites               ; $118233
+  JSL SMB2_ForceBlankClearTilemap4800   ; $118237
   PLA                                   ; $11823B
   AND.b #$80                            ; $11823C
   ORA.b #$01                            ; $11823E
   STA.w $4200                           ; $118240
-  JSL CODE_118014                       ; $118243
-  JSR CODE_11888D                       ; $118247
+  JSL SMB2_WaitForNMI                   ; $118243
+  JSR SMB2_SetNMIMode_C0                ; $118247
   LDA.b #$B0                            ; $11824A
   STA.b $FF                             ; $11824C
-  JSL CODE_1389A3                       ; $11824E
+  JSL SMB2_LoadGfx_5800                 ; $11824E
   LDA.b $EB                             ; $118252
   BNE CODE_118259                       ; $118254
   BRL CODE_11833D                       ; $118256
 CODE_118259:
   STZ.w $420C                           ; $118259
   STZ.w $4200                           ; $11825C
-  JSR CODE_11944E                       ; $11825F
-  JSR CODE_1194B3                       ; $118262
-  JSL CODE_158419                       ; $118265
+  JSR SMB2_NMI_UploadBuffer0300         ; $11825F
+  JSR SMB2_NMI_UploadBuffer7F0000       ; $118262
+  JSL SMB2_NMI_UploadBuffer7F0800       ; $118265
   LDA.b #$00                            ; $118269
   STA.w $0300                           ; $11826B
   STA.w $0301                           ; $11826E
@@ -293,10 +293,10 @@ CODE_118259:
   STA.w $0302                           ; $118282
   STA.l $7F0002                         ; $118285
   STA.l $7F0802                         ; $118289
-  JSL CODE_14ED60                       ; $11828D
-  JSL CODE_13F000                       ; $118291
-  JSL CODE_158000                       ; $118295
-  JSL CODE_14E32E                       ; $118299
+  JSL SMB2_DrawInitialHorizScreen       ; $11828D
+  JSL SMB2_DrawInitialHorizScreen_BG2   ; $118291
+  JSL SMB2_DrawInitialHorizScreen_BG3   ; $118295
+  JSL SMB2_SetAreaMusic                 ; $118299
   LDA.b $13                             ; $11829D
   BEQ CODE_118259                       ; $11829F
   LDA.b #$81                            ; $1182A1
@@ -314,13 +314,14 @@ CODE_118259:
   BNE CODE_1182C3                       ; $1182BF
   INC.b $11                             ; $1182C1
 CODE_1182C3:
-  JSL CODE_13FC89                       ; $1182C3
+  JSL SMB2_SetupAreaColorHDMA           ; $1182C3
   INC.w $0D13                           ; $1182C7
-  JSR CODE_118B57                       ; $1182CA
+  JSR SMB2_FadeIn                       ; $1182CA
   STZ.w $0D13                           ; $1182CD
 
-CODE_1182D0:
-  JSL CODE_118014                       ; $1182D0
+SMB2_HorizAreaMainLoop:
+  JSL SMB2_WaitForNMI                   ; $1182D0  $EB != 0 area loop: wait frame, Start -> pause, $14DF1F, exits via $04ED/$0627
+; Debug: with $70:0007 != 0, L (new press) toggles freeze ($021D bit 0); while frozen, R advances one frame
   LDA.l $700007                         ; $1182D4
   BEQ CODE_1182F0                       ; $1182D8
   LDA.b $FC                             ; $1182DA
@@ -346,33 +347,33 @@ CODE_118302:
   LDA.b $FA                             ; $118302
   AND.b #$10                            ; $118304
   BEQ CODE_11830B                       ; $118306
-  JMP CODE_118491                       ; $118308
+  JMP SMB2_CheckPause                   ; $118308
 
 CODE_11830B:
   LDA.w $0628                           ; $11830B
   BEQ CODE_118313                       ; $11830E
-  JMP CODE_1185ED                       ; $118310
+  JMP SMB2_EnterSubArea                 ; $118310
 CODE_118313:
-  JSL CODE_14F9F0                       ; $118313
-  JSL CODE_14DF1F                       ; $118317
+  JSL SMB2_HideAllSprites               ; $118313
+  JSL SMB2_HorizAreaFrame               ; $118317
   LDY.w $04ED                           ; $11831B
   BEQ CODE_118323                       ; $11831E
-  JMP CODE_118B8A                       ; $118320
+  JMP SMB2_HandleAreaExit               ; $118320
 CODE_118323:
   LDA.w $0627                           ; $118323
-  BEQ CODE_1182D0                       ; $118326
-  JSR CODE_118B2B                       ; $118328
-  JSL CODE_14E30F                       ; $11832B
-  JSL CODE_14E02E                       ; $11832F
+  BEQ SMB2_HorizAreaMainLoop            ; $118326
+  JSR SMB2_FadeOut                      ; $118328
+  JSL SMB2_FollowPagePointer            ; $11832B
+  JSL SMB2_SaveAreaEntryState           ; $11832F
   STZ.w $0627                           ; $118333
-  JSL CODE_118009                       ; $118336
+  JSL SMB2_WaitForNMI_ScreenOff         ; $118336
   JMP CODE_1181B7                       ; $11833A
 CODE_11833D:
   STZ.w $420C                           ; $11833D
   STZ.w $4200                           ; $118340
-  JSR CODE_11944E                       ; $118343
-  JSR CODE_1194B3                       ; $118346
-  JSL CODE_158419                       ; $118349
+  JSR SMB2_NMI_UploadBuffer0300         ; $118343
+  JSR SMB2_NMI_UploadBuffer7F0000       ; $118346
+  JSL SMB2_NMI_UploadBuffer7F0800       ; $118349
   LDA.b #$00                            ; $11834D
   STA.w $0300                           ; $11834F
   STA.w $0301                           ; $118352
@@ -384,10 +385,10 @@ CODE_11833D:
   STA.w $0302                           ; $118366
   STA.l $7F0002                         ; $118369
   STA.l $7F0802                         ; $11836D
-  JSL CODE_14E6B0                       ; $118371
-  JSL CODE_13F500                       ; $118375
-  JSL CODE_158490                       ; $118379
-  JSL CODE_14E32E                       ; $11837D
+  JSL SMB2_DrawInitialVertScreen        ; $118371
+  JSL SMB2_DrawInitialVertScreen_BG2    ; $118375
+  JSL SMB2_DrawInitialVertScreen_BG3    ; $118379
+  JSL SMB2_SetAreaMusic                 ; $11837D
   LDA.b $13                             ; $118381
   BEQ CODE_11833D                       ; $118383
   LDA.b #$81                            ; $118385
@@ -405,7 +406,7 @@ CODE_11833D:
   STZ.w $0D09                           ; $1183A4
   LDA.b #$00                            ; $1183A7
   STA.b $50                             ; $1183A9
-  JSR CODE_1187C6                       ; $1183AB
+  JSR SMB2_ClearObjectTable042F         ; $1183AB
 CODE_1183AE:
   LDA.w $02C3                           ; $1183AE
   BNE CODE_1183C4                       ; $1183B1
@@ -435,14 +436,15 @@ CODE_1183E2:
   LDA.b #$01                            ; $1183E5
   STA.w $020B                           ; $1183E7
 CODE_1183EA:
-  JSL CODE_13FC89                       ; $1183EA
-  JSL CODE_14D877                       ; $1183EE
+  JSL SMB2_SetupAreaColorHDMA           ; $1183EA
+  JSL SMB2_SetupJarWindowHDMA           ; $1183EE
   INC.w $0D13                           ; $1183F2
-  JSR CODE_118B57                       ; $1183F5
+  JSR SMB2_FadeIn                       ; $1183F5
   STZ.w $0D13                           ; $1183F8
 
-CODE_1183FB:
-  JSL CODE_118014                       ; $1183FB
+SMB2_VertAreaMainLoop:
+  JSL SMB2_WaitForNMI                   ; $1183FB  $EB == 0 counterpart, runs $14DFCB/$14D8A2
+; Debug: same L freeze / R frame-advance check for vertical areas
   LDA.l $700007                         ; $1183FF
   BEQ CODE_11841B                       ; $118403
   LDA.b $FC                             ; $118405
@@ -467,19 +469,19 @@ CODE_11841B:
 CODE_11842D:
   LDA.b $FA                             ; $11842D
   AND.b #$10                            ; $11842F
-  BNE CODE_118491                       ; $118431
+  BNE SMB2_CheckPause                   ; $118431
 
 CODE_118433:
-  JSL CODE_14F9F0                       ; $118433
-  JSL CODE_14DFCB                       ; $118437
-  JSL CODE_14D8A5                       ; $11843B
+  JSL SMB2_HideAllSprites               ; $118433
+  JSL SMB2_VertAreaFrame                ; $118437
+  JSL SMB2_UpdateJarWindowHDMA          ; $11843B
   LDY.w $04ED                           ; $11843F
   BEQ CODE_118447                       ; $118442
-  JMP CODE_118B8A                       ; $118444
+  JMP SMB2_HandleAreaExit               ; $118444
 CODE_118447:
   LDA.w $0627                           ; $118447
-  BEQ CODE_1183FB                       ; $11844A
-  JSR CODE_118B2B                       ; $11844C
+  BEQ SMB2_VertAreaMainLoop             ; $11844A
+  JSR SMB2_FadeOut                      ; $11844C
   LDA.w $04EF                           ; $11844F
   CMP.b #$02                            ; $118452
   BNE CODE_11846C                       ; $118454
@@ -495,8 +497,8 @@ CODE_118447:
 CODE_11846C:
   STZ.w $04EF                           ; $11846C
   STZ.w $078C                           ; $11846F
-  JSL CODE_14E30F                       ; $118472
-  JSL CODE_14E02E                       ; $118476
+  JSL SMB2_FollowPagePointer            ; $118472
+  JSL SMB2_SaveAreaEntryState           ; $118476
   LDA.w $0627                           ; $11847A
   CMP.b #$02                            ; $11847D
   BNE CODE_118484                       ; $11847F
@@ -504,11 +506,11 @@ CODE_11846C:
 CODE_118484:
   STZ.w $0627                           ; $118484
   STZ.w $0D0B                           ; $118487
-  JSL CODE_118009                       ; $11848A
+  JSL SMB2_WaitForNMI_ScreenOff         ; $11848A
   JMP CODE_1181B7                       ; $11848E
 
-CODE_118491:
-  LDA.w $2142                           ; $118491
+SMB2_CheckPause:
+  LDA.w $2142                           ; $118491  Start pressed: refuses during several player/scene states, else pause loop
   CMP.b #$0B                            ; $118494
   BEQ CODE_1184B8                       ; $118496
   LDA.b $D8                             ; $118498
@@ -524,20 +526,20 @@ CODE_118491:
   LDA.w $04B4                           ; $1184AE
   BNE CODE_1184B8                       ; $1184B1
   LDA.w $041B                           ; $1184B3
-  BEQ CODE_1184C2                       ; $1184B6
+  BEQ SMB2_PauseGame                    ; $1184B6
 CODE_1184B8:
   LDA.b $EB                             ; $1184B8
   BEQ CODE_1184BF                       ; $1184BA
   JMP CODE_11830B                       ; $1184BC
 CODE_1184BF:
   JMP CODE_118433                       ; $1184BF
-CODE_1184C2:
-  STZ.w $0D0B                           ; $1184C2
+SMB2_PauseGame:
+  STZ.w $0D0B                           ; $1184C2  pause: sound $43, $0722 pause gfx, wait for fade
   STZ.w $078E                           ; $1184C5
-  JSL CODE_138FD5                       ; $1184C8
-  JSL CODE_14F9F0                       ; $1184CC
-  JSL CODE_13FB47                       ; $1184D0
-  JSL CODE_138E3B                       ; $1184D4
+  JSL SMB2_ClearWindowTable             ; $1184C8
+  JSL SMB2_HideAllSprites               ; $1184CC
+  JSL SMB2_DrawHealthMeter              ; $1184D0
+  JSL SMB2_SetupPauseWindowHDMA         ; $1184D4
   STZ.w $0231                           ; $1184D8
   INC.w $0722                           ; $1184DB
   STZ.w $07A2                           ; $1184DE
@@ -551,9 +553,9 @@ CODE_1184C2:
   LDA.b #$01                            ; $1184F4
   STA.w $0775                           ; $1184F6
 CODE_1184F9:
-  JSL CODE_118014                       ; $1184F9
-  JSL CODE_14D26C                       ; $1184FD
-  JSL CODE_138EEB                       ; $118501
+  JSL SMB2_WaitForNMI                   ; $1184F9
+  JSL SMB2_DrawPauseSprites             ; $1184FD
+  JSL SMB2_UpdatePauseWindow            ; $118501
   LDA.w $0232                           ; $118505
   BEQ CODE_1184F9                       ; $118508
   LDA.b #$10                            ; $11850A
@@ -563,19 +565,19 @@ CODE_1184F9:
   STA.w $022B                           ; $118514
 
 CODE_118517:
-  JSL CODE_118014                       ; $118517
-  JSL CODE_138EEB                       ; $11851B
+  JSL SMB2_WaitForNMI                   ; $118517
+  JSL SMB2_UpdatePauseWindow            ; $11851B
   LDA.b $F8                             ; $11851F
   CMP.b #$30                            ; $118521
   BNE CODE_118531                       ; $118523
   LDA.b $FA                             ; $118525
   AND.b #$20                            ; $118527
   BEQ CODE_118531                       ; $118529
-  JSL CODE_14E39F                       ; $11852B
+  JSL SMB2_KillPlayer                   ; $11852B
   BRA CODE_118573                       ; $11852F
 CODE_118531:
-  JSL CODE_14DABB                       ; $118531
-  JSL CODE_14D2FD                       ; $118535
+  JSL SMB2_MovePauseCursor              ; $118531
+  JSL SMB2_DrawPauseCursor              ; $118535
   LDA.b $FA                             ; $118539
   AND.b #$10                            ; $11853B
   BNE CODE_118558                       ; $11853D
@@ -596,11 +598,11 @@ CODE_118558:
   JSR CODE_118545                       ; $118558
   LDA.w $07A2                           ; $11855B
   BNE CODE_11856A                       ; $11855E
-  JSL CODE_14D2FD                       ; $118560
-  JSL CODE_118014                       ; $118564
+  JSL SMB2_DrawPauseCursor              ; $118560
+  JSL SMB2_WaitForNMI                   ; $118564
   BRA CODE_118558                       ; $118568
 CODE_11856A:
-  JSL CODE_14DAF7                       ; $11856A
+  JSL SMB2_RunPauseChoice               ; $11856A
   LDA.b #$F2                            ; $11856E
   STA.w $1DE2                           ; $118570
 CODE_118573:
@@ -608,14 +610,14 @@ CODE_118573:
   STA.w $0231                           ; $118575
   STZ.w $0232                           ; $118578
 CODE_11857B:
-  JSL CODE_118014                       ; $11857B
-  JSL CODE_138EEB                       ; $11857F
+  JSL SMB2_WaitForNMI                   ; $11857B
+  JSL SMB2_UpdatePauseWindow            ; $11857F
   LDA.w $0232                           ; $118583
   BEQ CODE_11857B                       ; $118586
-  JSL CODE_14D0F5                       ; $118588
+  JSL SMB2_SetupAreaColorMath           ; $118588
   LDA.w $04EF                           ; $11858C
   BEQ CODE_118597                       ; $11858F
-  JSL CODE_14D8EF                       ; $118591
+  JSL SMB2_SetupJarColorMath            ; $118591
   BRA CODE_1185BB                       ; $118595
 CODE_118597:
   LDY.w $0533                           ; $118597
@@ -636,11 +638,11 @@ CODE_1185AF:
   STZ.w $0236                           ; $1185B5
   STZ.w $0237                           ; $1185B8
 CODE_1185BB:
-  JSL CODE_14F9F0                       ; $1185BB
-  JSL CODE_13FB47                       ; $1185BF
-  JSL CODE_118014                       ; $1185C3
-  JSL CODE_138FD5                       ; $1185C7
-  JSL CODE_14D877                       ; $1185CB
+  JSL SMB2_HideAllSprites               ; $1185BB
+  JSL SMB2_DrawHealthMeter              ; $1185BF
+  JSL SMB2_WaitForNMI                   ; $1185C3
+  JSL SMB2_ClearWindowTable             ; $1185C7
+  JSL SMB2_SetupJarWindowHDMA           ; $1185CB
   LDA.w $0774                           ; $1185CF
   STA.w $0775                           ; $1185D2
   LDA.w $0628                           ; $1185D5
@@ -651,34 +653,34 @@ CODE_1185DD:
   STZ.w $07A3                           ; $1185E0
   LDA.b $EB                             ; $1185E3
   BNE CODE_1185EA                       ; $1185E5
-  JMP CODE_1183FB                       ; $1185E7
+  JMP SMB2_VertAreaMainLoop             ; $1185E7
 CODE_1185EA:
-  JMP CODE_1182D0                       ; $1185EA
+  JMP SMB2_HorizAreaMainLoop            ; $1185EA
 
-CODE_1185ED:
-  JSR CODE_118B2B                       ; $1185ED
-  JSL CODE_118014                       ; $1185F0
+SMB2_EnterSubArea:
+  JSR SMB2_FadeOut                      ; $1185ED  $0628 = 1 loads enemies, $0628 = 2 reuses the area
+  JSL SMB2_WaitForNMI                   ; $1185F0
   STZ.w $023A                           ; $1185F4
   STZ.w $4200                           ; $1185F7
   STZ.w $025F                           ; $1185FA
   STZ.w $0773                           ; $1185FD
-  JSL CODE_14F953                       ; $118600
+  JSL SMB2_ForceBlankClearTilemap4800   ; $118600
   STZ.w $0622                           ; $118604
   LDA.w $0628                           ; $118607
   CMP.b #$02                            ; $11860A
   BEQ CODE_11862D                       ; $11860C
-  JSR CODE_1187C6                       ; $11860E
-  JSL CODE_14E425                       ; $118611
+  JSR SMB2_ClearObjectTable042F         ; $11860E
+  JSL SMB2_LoadJarAreaData              ; $118611
   JSL SMB2_LoadAreaEnemies              ; $118615
-  JSL CODE_12F459                       ; $118619
+  JSL SMB2_BuildJarArea                 ; $118619
   LDA.b #$06                            ; $11861D
   STA.w $0546                           ; $11861F
-  JSL CODE_14E32E                       ; $118622
+  JSL SMB2_SetAreaMusic                 ; $118622
   LDA.b #$01                            ; $118626
   STA.w $0776                           ; $118628
   BRA CODE_118657                       ; $11862B
 CODE_11862D:
-  JSL CODE_12F39E                       ; $11862D
+  JSL SMB2_BuildSubspace                ; $11862D
   LDA.w $079C                           ; $118631
   BEQ CODE_11863F                       ; $118634
   LDA.w $079D                           ; $118636
@@ -687,31 +689,31 @@ CODE_11862D:
 CODE_11863F:
   LDA.b #$05                            ; $11863F
   STA.w $0546                           ; $118641
-  JSL CODE_14E341                       ; $118644
-  JSL CODE_14E35A                       ; $118648
+  JSL SMB2_PlayAreaMusicIfChanged       ; $118644
+  JSL SMB2_ClearAllObjects              ; $118648
   STZ.w $0244                           ; $11864C
   LDA.b #$02                            ; $11864F
   STA.w $0776                           ; $118651
   STZ.w $079B                           ; $118654
 CODE_118657:
-  JSL CODE_14F0F7                       ; $118657
-  JSL CODE_13F143                       ; $11865B
-  JSL CODE_158141                       ; $11865F
-  JSR CODE_119138                       ; $118663
+  JSL SMB2_SaveScrollForSubArea         ; $118657
+  JSL SMB2_SaveBG2ScrollForSubArea      ; $11865B
+  JSL SMB2_SaveBG3ScrollForSubArea      ; $11865F
+  JSR SMB2_EnableNMI                    ; $118663
 CODE_118666:
-  JSL CODE_118014                       ; $118666
-  JSL CODE_14F19A                       ; $11866A
+  JSL SMB2_WaitForNMI                   ; $118666
+  JSL SMB2_BuildScreenColumnStep        ; $11866A
   LDA.w $0539                           ; $11866E
   BEQ CODE_118666                       ; $118671
   STZ.w $4200                           ; $118673
   LDA.w $0628                           ; $118676
   CMP.b #$01                            ; $118679
   BNE CODE_118697                       ; $11867B
-  JSL CODE_138AAB                       ; $11867D
+  JSL SMB2_LoadGfx_4000                 ; $11867D
   JSL CODE_139D53                       ; $118681
-  JSL CODE_1385DA                       ; $118685
+  JSL SMB2_LoadAreaBGGfx                ; $118685
   JSL CODE_14F666                       ; $118689
-  JSL CODE_13FC89                       ; $11868D
+  JSL SMB2_SetupAreaColorHDMA           ; $11868D
   STZ.w $0770                           ; $118691
   STZ.w $04AE                           ; $118694
 CODE_118697:
@@ -723,25 +725,25 @@ CODE_118697:
   LDA.w $0628                           ; $1186A5
   CMP.b #$02                            ; $1186A8
   BEQ CODE_1186BF                       ; $1186AA
-  JSL CODE_12F2F9                       ; $1186AC
-  JSL CODE_14D0F5                       ; $1186B0
+  JSL SMB2_LoadAreaPalettes             ; $1186AC
+  JSL SMB2_SetupAreaColorMath           ; $1186B0
   INC.w $0D09                           ; $1186B4
-  JSL CODE_14D877                       ; $1186B7
+  JSL SMB2_SetupJarWindowHDMA           ; $1186B7
   LDA.b #$00                            ; $1186BB
   STA.b $50                             ; $1186BD
 CODE_1186BF:
   INC.w $0D13                           ; $1186BF
   LDA.b #$81                            ; $1186C2
   STA.w $4200                           ; $1186C4
-  JSR CODE_118B57                       ; $1186C7
+  JSR SMB2_FadeIn                       ; $1186C7
   STZ.w $0D13                           ; $1186CA
 CODE_1186CD:
-  JSL CODE_118014                       ; $1186CD
-  JSL CODE_14F9F0                       ; $1186D1
-  JSL CODE_14DEBC                       ; $1186D5
+  JSL SMB2_WaitForNMI                   ; $1186CD
+  JSL SMB2_HideAllSprites               ; $1186D1
+  JSL SMB2_SubAreaFrame                 ; $1186D5
   LDY.w $04ED                           ; $1186D9
   BEQ CODE_1186E1                       ; $1186DC
-  JMP CODE_118B8A                       ; $1186DE
+  JMP SMB2_HandleAreaExit               ; $1186DE
 CODE_1186E1:
   LDA.w $0628                           ; $1186E1
   BNE CODE_1186CD                       ; $1186E4
@@ -751,22 +753,22 @@ CODE_1186E1:
 CODE_1186EE:
   LDA.w $051B                           ; $1186EE
   STA.w $0534                           ; $1186F1
-  JSR CODE_118B2B                       ; $1186F4
+  JSR SMB2_FadeOut                      ; $1186F4
   LDA.w $04EF                           ; $1186F7
   BEQ CODE_118706                       ; $1186FA
-  JSL CODE_14E35A                       ; $1186FC
+  JSL SMB2_ClearAllObjects              ; $1186FC
   JSL SMB2_LoadAreaEnemies              ; $118700
   BRA CODE_11870A                       ; $118704
 CODE_118706:
-  JSL CODE_14D968                       ; $118706
+  JSL SMB2_FindCarriedObjectType        ; $118706
 CODE_11870A:
   STZ.w $0D0B                           ; $11870A
-  JSL CODE_118009                       ; $11870D
-  JSL CODE_14F953                       ; $118711
-  JSL CODE_1385DA                       ; $118715
-  JSL CODE_12F2F9                       ; $118719
-  JSL CODE_14D0F5                       ; $11871D
-  JSL CODE_14F9F0                       ; $118721
+  JSL SMB2_WaitForNMI_ScreenOff         ; $11870D
+  JSL SMB2_ForceBlankClearTilemap4800   ; $118711
+  JSL SMB2_LoadAreaBGGfx                ; $118715
+  JSL SMB2_LoadAreaPalettes             ; $118719
+  JSL SMB2_SetupAreaColorMath           ; $11871D
+  JSL SMB2_HideAllSprites               ; $118721
   STZ.w $04AE                           ; $118725
   LDA.w $0D09                           ; $118728
   BEQ CODE_118744                       ; $11872B
@@ -782,26 +784,26 @@ CODE_11870A:
 CODE_118744:
   LDY.w $0546                           ; $118744
   STY.w $0547                           ; $118747
-  JSL CODE_14E32E                       ; $11874A
+  JSL SMB2_SetAreaMusic                 ; $11874A
   STZ.b $3C                             ; $11874E
   STZ.w $0407                           ; $118750
   STZ.w $020B                           ; $118753
   LDA.w $0776                           ; $118756
   CMP.b #$02                            ; $118759
   BEQ CODE_118761                       ; $11875B
-  JSL CODE_12FADF                       ; $11875D
+  JSL SMB2_LoadCurrentArea              ; $11875D
 CODE_118761:
-  JSL CODE_12FD05                       ; $118761
-  JSL CODE_12FF28                       ; $118765
-  JSL CODE_14F139                       ; $118769
-  JSL CODE_13F184                       ; $11876D
-  JSL CODE_158182                       ; $118771
+  JSL SMB2_ReadAreaStream2Header        ; $118761
+  JSL SMB2_ApplyAreaTilePatches         ; $118765
+  JSL SMB2_RestoreScrollAfterSubArea    ; $118769
+  JSL SMB2_RestoreBG2ScrollAfterSubArea ; $11876D
+  JSL SMB2_RestoreBG3ScrollAfterSubArea ; $118771
   STZ.w $0776                           ; $118775
 CODE_118778:
-  JSL CODE_118014                       ; $118778
-  JSL CODE_14F19A                       ; $11877C
-  JSL CODE_13F1BF                       ; $118780
-  JSL CODE_1581BD                       ; $118784
+  JSL SMB2_WaitForNMI                   ; $118778
+  JSL SMB2_BuildScreenColumnStep        ; $11877C
+  JSL SMB2_BuildScreenColumnStep_BG2    ; $118780
+  JSL SMB2_BuildScreenColumnStep_BG3    ; $118784
   LDA.w $0539                           ; $118788
   BEQ CODE_118778                       ; $11878B
   LDA.w $0772                           ; $11878D
@@ -821,25 +823,25 @@ CODE_118798:
   BNE CODE_1187AD                       ; $1187A9
   INC.b $11                             ; $1187AB
 CODE_1187AD:
-  JSL CODE_13FC89                       ; $1187AD
+  JSL SMB2_SetupAreaColorHDMA           ; $1187AD
   INC.w $0D13                           ; $1187B1
   STZ.w $0235                           ; $1187B4
   STZ.w $0236                           ; $1187B7
   STZ.w $0237                           ; $1187BA
-  JSR CODE_118B57                       ; $1187BD
+  JSR SMB2_FadeIn                       ; $1187BD
   STZ.w $0D13                           ; $1187C0
-  JMP CODE_1182D0                       ; $1187C3
+  JMP SMB2_HorizAreaMainLoop            ; $1187C3
 
-CODE_1187C6:
-  LDX.b #$08                            ; $1187C6
+SMB2_ClearObjectTable042F:
+  LDX.b #$08                            ; $1187C6  $042F,x = 0 for x = 8..0
 CODE_1187C8:
   STZ.w $042F,x                         ; $1187C8
   DEX                                   ; $1187CB
   BPL CODE_1187C8                       ; $1187CC
   RTS                                   ; $1187CE
 
-CODE_1187CF:
-  STY.b $0D                             ; $1187CF
+SMB2_JumpEngine:
+  STY.b $0D                             ; $1187CF  JSL here, then a dw table: A = index
   PLY                                   ; $1187D1
   STY.b $0A                             ; $1187D2
   REP.b #$30                            ; $1187D4
@@ -856,15 +858,15 @@ CODE_1187CF:
   JML [$000A]                           ; $1187E7
 
 CODE_1187EA:
-  JSR CODE_119138                       ; $1187EA
-  JSL CODE_118009                       ; $1187ED
-  JSL CODE_118014                       ; $1187F1
+  JSR SMB2_EnableNMI                    ; $1187EA
+  JSL SMB2_WaitForNMI_ScreenOff         ; $1187ED
+  JSL SMB2_WaitForNMI                   ; $1187F1
   JSL CODE_14F9A0                       ; $1187F5
   RTS                                   ; $1187F9
   incbin "!baserom":$0887FA..$08880F    ; $1187FA-$11880E (21 bytes)
 
-CODE_11880F:
-  TXA                                   ; $11880F
+SMB2_BuildTitleCardBuffer:
+  TXA                                   ; $11880F  lives digits ($04EE) and level dots ($EB/$EC tiles, current = $0629) into $116C+
   INC                                   ; $118810
   ORA.b #$80                            ; $118811
   STA.w $118E                           ; $118813
@@ -928,13 +930,13 @@ CODE_118877:
   STA.b $11                             ; $11888A
   RTL                                   ; $11888C
 
-CODE_11888D:
-  LDA.b #$C0                            ; $11888D
+SMB2_SetNMIMode_C0:
+  LDA.b #$C0                            ; $11888D  $0100 = $C0 (NMI tests bits 7/6 of $0100)
   STA.w $0100                           ; $11888F
   RTS                                   ; $118892
 
-CODE_118893:
-  STZ.w $0534                           ; $118893
+SMB2_ResetAreaState:
+  STZ.w $0534                           ; $118893  zeroes area/page/transition bytes $0534-$0536, $04E7-$04EB, $50, $0628, $04EF
   STZ.w $04E9                           ; $118896
   STZ.w $0535                           ; $118899
   STZ.w $04EA                           ; $11889C
@@ -949,21 +951,21 @@ CODE_118893:
   RTS                                   ; $1188B6
   incbin "!baserom":$0888B7..$08891E    ; $1188B7-$11891D (103 bytes)
 
-CODE_11891E:
-  LDA.b #$80                            ; $11891E
+SMB2_ShowLevelTitleCard:
+  LDA.b #$80                            ; $11891E  waits $80 frames or A/Start, reloads data if $0533 changed
   STA.w $1DE2                           ; $118920
-  JSL CODE_14E098                       ; $118923
+  JSL SMB2_RefillPlayerHealth           ; $118923
   LDA.w $0533                           ; $118927
   CMP.w $02E6                           ; $11892A
   BEQ CODE_118939                       ; $11892D
   STA.w $02E6                           ; $11892F
   INC.w $0768                           ; $118932
-  JSL CODE_12FDA4                       ; $118935
+  JSL SMB2_LoadLevelStream2             ; $118935
 CODE_118939:
   LDA.b #$80                            ; $118939
   STA.w $0210                           ; $11893B
 CODE_11893E:
-  JSL CODE_118014                       ; $11893E
+  JSL SMB2_WaitForNMI                   ; $11893E
   LDA.b $FA                             ; $118942
   AND.b #$90                            ; $118944
   STA.w $0712                           ; $118946
@@ -976,30 +978,30 @@ CODE_11893E:
 CODE_118957:
   LDA.w $0768                           ; $118957
   BEQ CODE_118965                       ; $11895A
-  JSL CODE_12F4DA                       ; $11895C
+  JSL SMB2_FadeOutAndLoadLevel          ; $11895C
   STZ.w $0768                           ; $118960
   BRA CODE_118968                       ; $118963
 CODE_118965:
-  JSR CODE_118B2B                       ; $118965
+  JSR SMB2_FadeOut                      ; $118965
 CODE_118968:
-  JSL CODE_118009                       ; $118968
-  JSR CODE_1190FB                       ; $11896C
-  JSL CODE_138062                       ; $11896F
+  JSL SMB2_WaitForNMI_ScreenOff         ; $118968
+  JSR SMB2_DisableNMI                   ; $11896C
+  JSL SMB2_LoadGfx_6000_6800            ; $11896F
   LDA.b #$17                            ; $118973
   STA.w $0243                           ; $118975
-  JSL CODE_12FA1E                       ; $118978
-  JSR CODE_119138                       ; $11897C
+  JSL SMB2_LoadCharacterPalette         ; $118978
+  JSR SMB2_EnableNMI                    ; $11897C
   RTS                                   ; $11897F
 
-CODE_118980:
-  JSL CODE_12FA43                       ; $118980
+SMB2_CharacterSelectScreen:
+  JSL SMB2_LoadCharacterStats           ; $118980  title card build, screen wipe in, then the select loop
   LDX.w $0635                           ; $118984
   LDY.w $0533                           ; $118987
-  JSL CODE_11880F                       ; $11898A
-  JSL CODE_138D67                       ; $11898E
+  JSL SMB2_BuildTitleCardBuffer         ; $11898A
+  JSL SMB2_CopyTitleCardTemplate        ; $11898E
   LDY.w $04EE                           ; $118992
   TYA                                   ; $118995
-  JSR CODE_1191AE                       ; $118996
+  JSR SMB2_ToDecimalTiles               ; $118996
   STA.w $11B6                           ; $118999
   LDA.b #$15                            ; $11899C
   STA.w $11B7                           ; $11899E
@@ -1014,30 +1016,30 @@ CODE_1189AC:
 CODE_1189AE:
   STX.w $11B4                           ; $1189AE
   STA.w $11B5                           ; $1189B1
-  JSL CODE_118014                       ; $1189B4
-  JSL CODE_118ADD                       ; $1189B8
-  JSL CODE_118014                       ; $1189BC
-  JSL CODE_14D1D6                       ; $1189C0
-  JSL CODE_14F9F0                       ; $1189C4
+  JSL SMB2_WaitForNMI                   ; $1189B4
+  JSL SMB2_QueueCharSelectHighlight     ; $1189B8
+  JSL SMB2_WaitForNMI                   ; $1189BC
+  JSL SMB2_QueueCharSelectStrips        ; $1189C0
+  JSL SMB2_HideAllSprites               ; $1189C4
 CODE_1189C8:
-  JSL CODE_118014                       ; $1189C8
-  JSL CODE_14D7D2                       ; $1189CC
+  JSL SMB2_WaitForNMI                   ; $1189C8
+  JSL SMB2_UpdateScreenWipe             ; $1189CC
   LDA.l $7FF804                         ; $1189D0
   DEC                                   ; $1189D4
   STA.l $7FF804                         ; $1189D5
   BPL CODE_1189C8                       ; $1189D9
-  JSL CODE_118014                       ; $1189DB
+  JSL SMB2_WaitForNMI                   ; $1189DB
   LDA.b #$00                            ; $1189DF
   STA.l $7FF800                         ; $1189E1
   STA.l $7FF801                         ; $1189E5
 
-CODE_1189E9:
-  LDA.b #$10                            ; $1189E9
+SMB2_CharacterSelectLoop:
+  LDA.b #$10                            ; $1189E9  left/right changes $8F (character), A/Start confirms
   STA.w $0759                           ; $1189EB
   INC.w $0217                           ; $1189EE
-  JSL CODE_13DCF6                       ; $1189F1
-  JSL CODE_14D197                       ; $1189F5
-  JSL CODE_14F92E                       ; $1189F9
+  JSL SMB2_LoadWorldBGColor             ; $1189F1
+  JSL SMB2_ResetColorMathShadows        ; $1189F5
+  JSL SMB2_ClearScrollShadows           ; $1189F9
   LDA.w $0636                           ; $1189FD
   CMP.b #$A5                            ; $118A00
   BEQ CODE_118A09                       ; $118A02
@@ -1052,7 +1054,7 @@ CODE_118A09:
   STA.w $0405                           ; $118A16
 
 CODE_118A19:
-  JSL CODE_118014                       ; $118A19
+  JSL SMB2_WaitForNMI                   ; $118A19
   LDA.b $FA                             ; $118A1D
   AND.b #$23                            ; $118A1F
   BNE CODE_118A26                       ; $118A21
@@ -1061,7 +1063,7 @@ CODE_118A26:
   LDA.b $FA                             ; $118A26
   AND.b #$21                            ; $118A28
   BEQ CODE_118A36                       ; $118A2A
-  JSR CODE_118B04                       ; $118A2C
+  JSR SMB2_QueueCharSelectUnhighlight   ; $118A2C
   DEC.b $8F                             ; $118A2F
   LDA.b #$01                            ; $118A31
   STA.w $1DE3                           ; $118A33
@@ -1069,7 +1071,7 @@ CODE_118A36:
   LDA.b $FA                             ; $118A36
   AND.b #$02                            ; $118A38
   BEQ CODE_118A46                       ; $118A3A
-  JSR CODE_118B04                       ; $118A3C
+  JSR SMB2_QueueCharSelectUnhighlight   ; $118A3C
   INC.b $8F                             ; $118A3F
   LDA.b #$01                            ; $118A41
   STA.w $1DE3                           ; $118A43
@@ -1077,8 +1079,8 @@ CODE_118A46:
   LDA.b $8F                             ; $118A46
   AND.b #$03                            ; $118A48
   STA.b $8F                             ; $118A4A
-  JSL CODE_14D1D6                       ; $118A4C
-  JSL CODE_118ADD                       ; $118A50
+  JSL SMB2_QueueCharSelectStrips        ; $118A4C
+  JSL SMB2_QueueCharSelectHighlight     ; $118A50
 
 CODE_118A54:
   LDA.b $FA                             ; $118A54
@@ -1094,7 +1096,7 @@ CODE_118A67:
   STA.w $1DE0                           ; $118A69
   LDA.b #$40                            ; $118A6C
   STA.w $0210                           ; $118A6E
-  JSL CODE_118014                       ; $118A71
+  JSL SMB2_WaitForNMI                   ; $118A71
   LDY.b #$00                            ; $118A75
   LDX.b $8F                             ; $118A77
   LDA.l DATA_15DE2A,x                   ; $118A79
@@ -1109,28 +1111,28 @@ CODE_118A7E:
   LDA.b #$FF                            ; $118A8B
   STA.w $031A                           ; $118A8D
 CODE_118A90:
-  JSL CODE_118014                       ; $118A90
+  JSL SMB2_WaitForNMI                   ; $118A90
   DEC.w $0210                           ; $118A94
   BPL CODE_118A90                       ; $118A97
-  JSL CODE_118ADD                       ; $118A99
+  JSL SMB2_QueueCharSelectHighlight     ; $118A99
   LDA.b #$40                            ; $118A9D
   STA.w $0210                           ; $118A9F
 CODE_118AA2:
-  JSL CODE_118014                       ; $118AA2
+  JSL SMB2_WaitForNMI                   ; $118AA2
   DEC.w $0210                           ; $118AA6
   BPL CODE_118AA2                       ; $118AA9
   LDA.b #$02                            ; $118AAB
-  JSL CODE_14D790                       ; $118AAD
+  JSL SMB2_StartScreenWipe              ; $118AAD
   LDA.b #$01                            ; $118AB1
   STA.w $0201                           ; $118AB3
 CODE_118AB6:
-  JSL CODE_118014                       ; $118AB6
-  JSL CODE_14D7D2                       ; $118ABA
+  JSL SMB2_WaitForNMI                   ; $118AB6
+  JSL SMB2_UpdateScreenWipe             ; $118ABA
   LDA.l $7FF804                         ; $118ABE
   DEC                                   ; $118AC2
   STA.l $7FF804                         ; $118AC3
   BPL CODE_118AB6                       ; $118AC7
-  JSL CODE_118014                       ; $118AC9
+  JSL SMB2_WaitForNMI                   ; $118AC9
   LDA.b #$00                            ; $118ACD
   STA.l $7FF800                         ; $118ACF
   STA.l $7FF801                         ; $118AD3
@@ -1138,8 +1140,8 @@ CODE_118AB6:
   STA.w $0775                           ; $118AD9
   RTS                                   ; $118ADC
 
-CODE_118ADD:
-  LDA.b #$17                            ; $118ADD
+SMB2_QueueCharSelectHighlight:
+  LDA.b #$17                            ; $118ADD  $18 bytes from $15:EAE1 (by $8F) into $0302 buffer
   STA.w $0712                           ; $118ADF
   LDY.w $0300                           ; $118AE2
   LDX.b $8F                             ; $118AE5
@@ -1158,8 +1160,8 @@ CODE_118AEC:
   STA.w $0300                           ; $118B00
   RTL                                   ; $118B03
 
-CODE_118B04:
-  LDA.b #$17                            ; $118B04
+SMB2_QueueCharSelectUnhighlight:
+  LDA.b #$17                            ; $118B04  $18 bytes from $11:C6AB (by $8F) into $0302 buffer
   STA.w $0712                           ; $118B06
   LDY.w $0300                           ; $118B09
   LDX.b $8F                             ; $118B0C
@@ -1178,18 +1180,18 @@ CODE_118B13:
   STA.w $0300                           ; $118B27
   RTS                                   ; $118B2A
 
-CODE_118B2B:
-  STZ.w $02B7                           ; $118B2B
+SMB2_FadeOut:
+  STZ.w $02B7                           ; $118B2B  loops SMB2_FadeOutStep until $02B7
 CODE_118B2E:
-  JSL CODE_118014                       ; $118B2E
-  JSL CODE_14D1B5                       ; $118B32
+  JSL SMB2_WaitForNMI                   ; $118B2E
+  JSL SMB2_FadeOutStep                  ; $118B32
   LDA.w $02B7                           ; $118B36
   BEQ CODE_118B2E                       ; $118B39
   LDA.w $04EF                           ; $118B3B
   BEQ CODE_118B48                       ; $118B3E
   CMP.b #$01                            ; $118B40
   BEQ CODE_118B48                       ; $118B42
-  JSL CODE_14E35A                       ; $118B44
+  JSL SMB2_ClearAllObjects              ; $118B44
 CODE_118B48:
   LDA.w $024B                           ; $118B48
   BEQ CODE_118B56                       ; $118B4B
@@ -1200,17 +1202,17 @@ CODE_118B48:
 CODE_118B56:
   RTS                                   ; $118B56
 
-CODE_118B57:
-  STZ.w $02B7                           ; $118B57
+SMB2_FadeIn:
+  STZ.w $02B7                           ; $118B57  loops SMB2_FadeInStep until $02B7
   STZ.b $FE                             ; $118B5A
   STZ.w $04AE                           ; $118B5C
 CODE_118B5F:
-  JSL CODE_118014                       ; $118B5F
-  JSL CODE_14D1C5                       ; $118B63
+  JSL SMB2_WaitForNMI                   ; $118B5F
+  JSL SMB2_FadeInStep                   ; $118B63
   JSR CODE_118B78                       ; $118B67
   LDA.b $1E                             ; $118B6A
   BNE CODE_118B72                       ; $118B6C
-  JSL CODE_15CBBE                       ; $118B6E
+  JSL SMB2_DrawLevel11DoorSprites       ; $118B6E
 CODE_118B72:
   LDA.w $02B7                           ; $118B72
   BEQ CODE_118B5F                       ; $118B75
@@ -1219,26 +1221,26 @@ CODE_118B72:
 CODE_118B78:
   LDA.w $0D13                           ; $118B78
   BEQ CODE_118B85                       ; $118B7B
-  JSL CODE_13FB12                       ; $118B7D
-  JSL CODE_129859                       ; $118B81
+  JSL SMB2_UpdateHealthMeter            ; $118B7D
+  JSL SMB2_RunObjects                   ; $118B81
 CODE_118B85:
   RTS                                   ; $118B85
 
-CODE_118B86:
-  JSR CODE_1194B3                       ; $118B86
+SMB2_NMI_UploadBuffer7F0000_Long:
+  JSR SMB2_NMI_UploadBuffer7F0000       ; $118B86
   RTL                                   ; $118B89
 
-CODE_118B8A:
-  LDY.w $04ED                           ; $118B8A
+SMB2_HandleAreaExit:
+  LDY.w $04ED                           ; $118B8A  dispatches on $04ED: 1 lost life, 2 game over, 3 warp, 4 level cleared
   STZ.w $04ED                           ; $118B8D
   STZ.w $04E1                           ; $118B90
   STZ.w $062C                           ; $118B93
   STZ.w $062A                           ; $118B96
   STZ.w $0500                           ; $118B99
   DEY                                   ; $118B9C
-  BNE CODE_118BEA                       ; $118B9D
+  BNE SMB2_GameOverScreen               ; $118B9D
   STY.w $06C2                           ; $118B9F
-  JSL CODE_14E061                       ; $118BA2
+  JSL SMB2_RestoreAreaEntryState        ; $118BA2
   LDA.b #$FF                            ; $118BA6
   STA.w $0547                           ; $118BA8
   LDA.b #$69                            ; $118BAB
@@ -1247,26 +1249,26 @@ CODE_118B8A:
   STA.w $1195                           ; $118BB2
   LDA.b #$15                            ; $118BB5
   STA.w $0596                           ; $118BB7
-  JSR CODE_118B2B                       ; $118BBA
+  JSR SMB2_FadeOut                      ; $118BBA
   LDA.b #$80                            ; $118BBD
   STA.b $FE                             ; $118BBF
   STZ.w $0239                           ; $118BC1
   JSR CODE_1187EA                       ; $118BC4
-  JSL CODE_118014                       ; $118BC7
-  JSL CODE_14F953                       ; $118BCB
-  JSL CODE_14DA0D                       ; $118BCF
-  JSR CODE_118B57                       ; $118BD3
+  JSL SMB2_WaitForNMI                   ; $118BC7
+  JSL SMB2_ForceBlankClearTilemap4800   ; $118BCB
+  JSL SMB2_RestartAfterDeath            ; $118BCF
+  JSR SMB2_FadeIn                       ; $118BD3
   LDA.b #$0F                            ; $118BD6
   STA.b $FE                             ; $118BD8
   STZ.w $0217                           ; $118BDA
-  JSR CODE_1189E9                       ; $118BDD
-  JSR CODE_11891E                       ; $118BE0
+  JSR SMB2_CharacterSelectLoop          ; $118BDD
+  JSR SMB2_ShowLevelTitleCard           ; $118BE0
   JMP CODE_1181AA                       ; $118BE3
 DATA_118BE6:
 ; data, 4 bytes (extent guessed); from read at $118CCB
   incbin "!baserom":$088BE6..$088BEA    ; $118BE6-$118BE9 (4 bytes)
-CODE_118BEA:
-  LDA.b #$1F                            ; $118BEA
+SMB2_GameOverScreen:
+  LDA.b #$1F                            ; $118BEA  $04ED = 2: cursor $078E, Start confirms
   STA.w $04C3                           ; $118BEC
   LDA.b #$00                            ; $118BEF
   STA.w $04C4                           ; $118BF1
@@ -1283,29 +1285,29 @@ CODE_118C0C:
   STY.w $06C2                           ; $118C0C
   LDA.b #$0A                            ; $118C0F
   STA.w $1DE2                           ; $118C11
-  JSR CODE_118B2B                       ; $118C14
-  JSL CODE_118009                       ; $118C17
+  JSR SMB2_FadeOut                      ; $118C14
+  JSL SMB2_WaitForNMI_ScreenOff         ; $118C17
   STZ.w $0217                           ; $118C1B
-  JSL CODE_14D197                       ; $118C1E
-  JSL CODE_14F953                       ; $118C22
-  JSL CODE_14F92E                       ; $118C26
-  JSL CODE_1387D8                       ; $118C2A
-  JSL CODE_138846                       ; $118C2E
+  JSL SMB2_ResetColorMathShadows        ; $118C1E
+  JSL SMB2_ForceBlankClearTilemap4800   ; $118C22
+  JSL SMB2_ClearScrollShadows           ; $118C26
+  JSL SMB2_LoadGfx_2000_2400            ; $118C2A
+  JSL SMB2_LoadGfx_3000_3800            ; $118C2E
   JSL CODE_13DC5E                       ; $118C32
-  JSL CODE_13882D                       ; $118C36
+  JSL SMB2_LoadGfx_2400                 ; $118C36
   LDA.b #$01                            ; $118C3A
   STA.b $11                             ; $118C3C
-  JSL CODE_14F908                       ; $118C3E
+  JSL SMB2_WaitForNMI_Table15E000       ; $118C3E
   LDA.b #$02                            ; $118C42
   STA.b $11                             ; $118C44
-  JSL CODE_14F908                       ; $118C46
+  JSL SMB2_WaitForNMI_Table15E000       ; $118C46
   LDA.b #$03                            ; $118C4A
   STA.b $11                             ; $118C4C
-  JSL CODE_14F908                       ; $118C4E
-  JSL CODE_14D851                       ; $118C52
+  JSL SMB2_WaitForNMI_Table15E000       ; $118C4E
+  JSL SMB2_LoadGfxSets3And4             ; $118C52
   LDA.b #$05                            ; $118C56
   STA.b $11                             ; $118C58
-  JSL CODE_118014                       ; $118C5A
+  JSL SMB2_WaitForNMI                   ; $118C5A
   REP.b #$20                            ; $118C5E
   LDA.w #$09BD                          ; $118C60
   STA.w $11C8                           ; $118C63
@@ -1321,16 +1323,16 @@ CODE_118C0C:
   STA.w $0243                           ; $118C7C
   STZ.w $0211                           ; $118C7F
   STZ.w $078E                           ; $118C82
-  JSR CODE_119138                       ; $118C85
+  JSR SMB2_EnableNMI                    ; $118C85
   STZ.w $0D13                           ; $118C88
   INC.w $078F                           ; $118C8B
-  JSR CODE_118B57                       ; $118C8E
+  JSR SMB2_FadeIn                       ; $118C8E
 CODE_118C91:
-  JSL CODE_118014                       ; $118C91
+  JSL SMB2_WaitForNMI                   ; $118C91
   LDA.b $FA                             ; $118C95
   AND.b #$2C                            ; $118C97
   BEQ CODE_118C9F                       ; $118C99
-  JSL CODE_14DABB                       ; $118C9B
+  JSL SMB2_MovePauseCursor              ; $118C9B
 CODE_118C9F:
   LDA.w $078E                           ; $118C9F
   ASL                                   ; $118CA2
@@ -1362,14 +1364,14 @@ CODE_118C9F:
   LDA.b $FA                             ; $118CD8
   AND.b #$10                            ; $118CDA
   BEQ CODE_118C91                       ; $118CDC
-  JSL CODE_14DAF7                       ; $118CDE
+  JSL SMB2_RunPauseChoice               ; $118CDE
   LDA.w $078E                           ; $118CE2
   BNE CODE_118CEC                       ; $118CE5
   LDA.b #$29                            ; $118CE7
   STA.w $1DE3                           ; $118CE9
 CODE_118CEC:
   LDA.b #$04                            ; $118CEC
-  JSL CODE_14D790                       ; $118CEE
+  JSL SMB2_StartScreenWipe              ; $118CEE
   STZ.w $0207                           ; $118CF2
   STZ.w $062B                           ; $118CF5
   LDA.b #$13                            ; $118CF8
@@ -1385,23 +1387,23 @@ CODE_118CEC:
 
 CODE_118D11:
   DEY                                   ; $118D11
-  BNE CODE_118D17                       ; $118D12
-  BRL CODE_118DF6                       ; $118D14
-CODE_118D17:
-  LDA.b #$13                            ; $118D17
+  BNE SMB2_WarpToWorld                  ; $118D12
+  BRL SMB2_LevelCleared                 ; $118D14
+SMB2_WarpToWorld:
+  LDA.b #$13                            ; $118D17  $04ED = 3: next world from $11:CDB4[$0635]
   STA.w $1DE2                           ; $118D19
-  JSL CODE_14F9F0                       ; $118D1C
+  JSL SMB2_HideAllSprites               ; $118D1C
   LDX.b #$00                            ; $118D20
-  JSL CODE_14D348                       ; $118D22
+  JSL SMB2_InitWarpZoomEffect           ; $118D22
 CODE_118D26:
-  JSL CODE_118014                       ; $118D26
-  JSL CODE_14D3A7                       ; $118D2A
+  JSL SMB2_WaitForNMI                   ; $118D26
+  JSL SMB2_UpdateWarpZoomEffect         ; $118D2A
   LDA.w $022B                           ; $118D2E
   CMP.b #$80                            ; $118D31
   BCC CODE_118D26                       ; $118D33
   STZ.w $023A                           ; $118D35
   STZ.b $FE                             ; $118D38
-  JSL CODE_14D4C7                       ; $118D3A
+  JSL SMB2_ClearHDMATable7FF400         ; $118D3A
   LDY.w $0635                           ; $118D3E
   STY.w $0405                           ; $118D41
   LDA.w DATA_11CE7E,y                   ; $118D44
@@ -1424,52 +1426,52 @@ CODE_118D26:
   LDA.w DATA_11CE95,y                   ; $118D6A
   STA.w $11C1                           ; $118D6D
   SEP.b #$20                            ; $118D70
-  JSL CODE_118009                       ; $118D72
-  JSL CODE_14D197                       ; $118D76
-  JSL CODE_138A68                       ; $118D7A
-  JSL CODE_138846                       ; $118D7E
-  JSL CODE_138A92                       ; $118D82
+  JSL SMB2_WaitForNMI_ScreenOff         ; $118D72
+  JSL SMB2_ResetColorMathShadows        ; $118D76
+  JSL SMB2_LoadGfx_0000_7800            ; $118D7A
+  JSL SMB2_LoadGfx_3000_3800            ; $118D7E
+  JSL SMB2_LoadGfx_2C00                 ; $118D82
   STZ.w $0217                           ; $118D86
-  JSL CODE_14F92E                       ; $118D89
+  JSL SMB2_ClearScrollShadows           ; $118D89
   LDA.b #$01                            ; $118D8D
   STA.w $0201                           ; $118D8F
   STA.w $0207                           ; $118D92
-  JSL CODE_14F953                       ; $118D95
+  JSL SMB2_ForceBlankClearTilemap4800   ; $118D95
   JSL CODE_13DE8C                       ; $118D99
   LDA.b #$01                            ; $118D9D
   STA.w $0243                           ; $118D9F
-  JSR CODE_119138                       ; $118DA2
-  JSL CODE_14D851                       ; $118DA5
+  JSR SMB2_EnableNMI                    ; $118DA2
+  JSL SMB2_LoadGfxSets3And4             ; $118DA5
   LDA.b #$01                            ; $118DA9
   STA.b $11                             ; $118DAB
-  JSL CODE_14F908                       ; $118DAD
+  JSL SMB2_WaitForNMI_Table15E000       ; $118DAD
   LDA.b #$04                            ; $118DB1
   STA.b $11                             ; $118DB3
-  JSL CODE_14F908                       ; $118DB5
+  JSL SMB2_WaitForNMI_Table15E000       ; $118DB5
   LDA.b #$12                            ; $118DB9
   STA.b $11                             ; $118DBB
   LDA.b #$0F                            ; $118DBD
   STA.w $1DE2                           ; $118DBF
   LDX.b #$01                            ; $118DC2
-  JSL CODE_14D348                       ; $118DC4
+  JSL SMB2_InitWarpZoomEffect           ; $118DC4
 CODE_118DC8:
-  JSL CODE_118014                       ; $118DC8
-  JSL CODE_14D3A7                       ; $118DCC
+  JSL SMB2_WaitForNMI                   ; $118DC8
+  JSL SMB2_UpdateWarpZoomEffect         ; $118DCC
   LDA.w $022B                           ; $118DD0
   CMP.b #$F0                            ; $118DD3
   BCC CODE_118DC8                       ; $118DD5
   STZ.w $023A                           ; $118DD7
-  JSL CODE_14D4C7                       ; $118DDA
+  JSL SMB2_ClearHDMATable7FF400         ; $118DDA
   LDA.b #$00                            ; $118DDE
-  JSL CODE_14D790                       ; $118DE0
-  JSL CODE_14F92E                       ; $118DE4
-  JSR CODE_1190A6                       ; $118DE8
-  JSR CODE_118893                       ; $118DEB
+  JSL SMB2_StartScreenWipe              ; $118DE0
+  JSL SMB2_ClearScrollShadows           ; $118DE4
+  JSR SMB2_WaitFrames_A0                ; $118DE8
+  JSR SMB2_ResetAreaState               ; $118DEB
   LDA.b #$13                            ; $118DEE
   STA.w $0243                           ; $118DF0
   JMP CODE_118194                       ; $118DF3
-CODE_118DF6:
-  LDA.b #$80                            ; $118DF6
+SMB2_LevelCleared:
+  LDA.b #$80                            ; $118DF6  $04ED = 4: per-character clear count $062D,$8F (max 99), last level -> ending
   STA.w $1DE2                           ; $118DF8
   LDX.b $8F                             ; $118DFB
   LDA.w $062D,x                         ; $118DFD
@@ -1480,22 +1482,22 @@ CODE_118E07:
   LDA.w $0533                           ; $118E07
   CMP.b #$13                            ; $118E0A
   BNE CODE_118E11                       ; $118E0C
-  JMP CODE_1190B3                       ; $118E0E
+  JMP SMB2_RunEnding                    ; $118E0E
 CODE_118E11:
   STY.w $06C2                           ; $118E11
   STZ.w $0217                           ; $118E14
-  JSR CODE_118B2B                       ; $118E17
-  JSL CODE_118009                       ; $118E1A
-  JSL CODE_14F9F0                       ; $118E1E
-  JSL CODE_14F953                       ; $118E22
-  JSR CODE_119138                       ; $118E26
-  JSL CODE_14D197                       ; $118E29
-  JSL CODE_118014                       ; $118E2D
+  JSR SMB2_FadeOut                      ; $118E17
+  JSL SMB2_WaitForNMI_ScreenOff         ; $118E1A
+  JSL SMB2_HideAllSprites               ; $118E1E
+  JSL SMB2_ForceBlankClearTilemap4800   ; $118E22
+  JSR SMB2_EnableNMI                    ; $118E26
+  JSL SMB2_ResetColorMathShadows        ; $118E29
+  JSL SMB2_WaitForNMI                   ; $118E2D
   LDA.b #$00                            ; $118E31
-  JSL CODE_14D790                       ; $118E33
-  JSL CODE_14F92E                       ; $118E37
-  JSL CODE_138A68                       ; $118E3B
-  JSL CODE_138846                       ; $118E3F
+  JSL SMB2_StartScreenWipe              ; $118E33
+  JSL SMB2_ClearScrollShadows           ; $118E37
+  JSL SMB2_LoadGfx_0000_7800            ; $118E3B
+  JSL SMB2_LoadGfx_3000_3800            ; $118E3F
   STZ.w $0D08                           ; $118E43
   LDY.w $0635                           ; $118E46
   LDA.w DATA_11CA7F,y                   ; $118E49
@@ -1507,7 +1509,7 @@ CODE_118E11:
   INC.w $0D08                           ; $118E57
   BRA CODE_118E7C                       ; $118E5A
 CODE_118E5C:
-  JSL CODE_14E30F                       ; $118E5C
+  JSL SMB2_FollowPagePointer            ; $118E5C
   LDA.w $0533                           ; $118E60
   LDY.b #$00                            ; $118E63
 CODE_118E65:
@@ -1522,37 +1524,37 @@ CODE_118E65:
   SBC.w DATA_11CA7E,y                   ; $118E76
   STA.w $0629                           ; $118E79
 CODE_118E7C:
-  JSL CODE_14D851                       ; $118E7C
+  JSL SMB2_LoadGfxSets3And4             ; $118E7C
   STZ.w $0796                           ; $118E80
   LDA.b #$01                            ; $118E83
   STA.b $11                             ; $118E85
-  JSL CODE_14F908                       ; $118E87
+  JSL SMB2_WaitForNMI_Table15E000       ; $118E87
   LDA.b #$17                            ; $118E8B
   STA.b $11                             ; $118E8D
   LDA.b #$40                            ; $118E8F
   STA.w $0100                           ; $118E91
-  JSR CODE_119138                       ; $118E94
-  JSL CODE_118014                       ; $118E97
+  JSR SMB2_EnableNMI                    ; $118E94
+  JSL SMB2_WaitForNMI                   ; $118E97
   LDA.b #$C0                            ; $118E9B
   STA.w $0100                           ; $118E9D
-  JSR CODE_1190FB                       ; $118EA0
+  JSR SMB2_DisableNMI                   ; $118EA0
   STZ.w $0789                           ; $118EA3
   JSR CODE_11913E                       ; $118EA6
   LDA.b #$0C                            ; $118EA9
   STA.w $1DE2                           ; $118EAB
   LDA.w $062B                           ; $118EAE
   BNE CODE_118EB6                       ; $118EB1
-  JMP CODE_11906E                       ; $118EB3
+  JMP SMB2_BonusChanceNoCoins           ; $118EB3
 CODE_118EB6:
-  JSL CODE_14CD7D                       ; $118EB6
-  JSL CODE_118014                       ; $118EBA
+  JSL SMB2_BonusInitReelSymbols         ; $118EB6
+  JSL SMB2_WaitForNMI                   ; $118EBA
   STZ.w $0D13                           ; $118EBE
   INC.w $0789                           ; $118EC1
-  JSR CODE_118B57                       ; $118EC4
+  JSR SMB2_FadeIn                       ; $118EC4
 
 CODE_118EC7:
   LDA.w $062B                           ; $118EC7
-  BNE CODE_118F17                       ; $118ECA
+  BNE SMB2_BonusChanceSpin              ; $118ECA
 
 CODE_118ECC:
   LDX.b #$5C                            ; $118ECC
@@ -1564,7 +1566,7 @@ CODE_118ED0:
   BNE CODE_118ED0                       ; $118ED6
   LDA.w $0D08                           ; $118ED8
   BEQ CODE_118EE8                       ; $118EDB
-  JSR CODE_11888D                       ; $118EDD
+  JSR SMB2_SetNMIMode_C0                ; $118EDD
   LDA.b #$FF                            ; $118EE0
   STA.w $0547                           ; $118EE2
   JMP CODE_118174                       ; $118EE5
@@ -1581,23 +1583,23 @@ CODE_118EE8:
   STY.w $04EB                           ; $118F02
   DEY                                   ; $118F05
   STY.w $0547                           ; $118F06
-  JSR CODE_11888D                       ; $118F09
-  JSL CODE_14F9F0                       ; $118F0C
+  JSR SMB2_SetNMIMode_C0                ; $118F09
+  JSL SMB2_HideAllSprites               ; $118F0C
   JMP CODE_118194                       ; $118F10
 DATA_118F13:
 ; data, 4 bytes (extent guessed); from read at $118F50
   incbin "!baserom":$088F13..$088F17    ; $118F13-$118F16 (4 bytes)
-CODE_118F17:
-  DEC.w $062B                           ; $118F17
+SMB2_BonusChanceSpin:
+  DEC.w $062B                           ; $118F17  spends a coin ($062B), slot reels; matches add lives to $04EE
   STZ.w $0793                           ; $118F1A
   STZ.w $078A                           ; $118F1D
   STZ.w $079A                           ; $118F20
-  JSL CODE_118014                       ; $118F23
-  JSR CODE_119146                       ; $118F27
-  JSL CODE_14CD50                       ; $118F2A
+  JSL SMB2_WaitForNMI                   ; $118F23
+  JSR SMB2_DrawLivesAndCoins            ; $118F27
+  JSL SMB2_BonusInitReels               ; $118F2A
 CODE_118F2E:
-  JSL CODE_118014                       ; $118F2E
-  JSL CODE_14F9F0                       ; $118F32
+  JSL SMB2_WaitForNMI                   ; $118F2E
+  JSL SMB2_HideAllSprites               ; $118F32
   INC.b $10                             ; $118F36
   INC.w $079A                           ; $118F38
   LDA.b $3D                             ; $118F3B
@@ -1620,12 +1622,12 @@ CODE_118F4A:
   STA.w $1DE0                           ; $118F58
   STZ.w $079A                           ; $118F5B
 CODE_118F5E:
-  JSL CODE_14CDA7                       ; $118F5E
-  JSL CODE_14CE08                       ; $118F62
-  JSL CODE_14CDD4                       ; $118F66
-  JSL CODE_14CF49                       ; $118F6A
+  JSL SMB2_BonusStopReelOnButton        ; $118F5E
+  JSL SMB2_BonusSettleReels             ; $118F62
+  JSL SMB2_BonusSpinReels               ; $118F66
+  JSL SMB2_BonusDrawReels               ; $118F6A
   STZ.b $33                             ; $118F6E
-  JSL CODE_14D015                       ; $118F70
+  JSL SMB2_BonusUpdatePalette           ; $118F70
   LDA.w DATA_11CBBF                     ; $118F74
   STA.b $11                             ; $118F77
   INC.b $06                             ; $118F79
@@ -1635,10 +1637,10 @@ CODE_118F5E:
   BNE CODE_118F2E                       ; $118F81
   LDA.b #$01                            ; $118F83
   STA.b $33                             ; $118F85
-  JSL CODE_14D024                       ; $118F87
+  JSL SMB2_BonusFlashPalette            ; $118F87
   LDA.b #$10                            ; $118F8B
   STA.b $11                             ; $118F8D
-  JSL CODE_118014                       ; $118F8F
+  JSL SMB2_WaitForNMI                   ; $118F8F
   LDY.b #$00                            ; $118F93
   LDX.b $2F                             ; $118F95
   BNE CODE_118FBA                       ; $118F97
@@ -1684,7 +1686,7 @@ CODE_118FD9:
   STA.w $04EE                           ; $118FD9
   TYA                                   ; $118FDC
   BEQ CODE_11903E                       ; $118FDD
-  JSR CODE_1191AE                       ; $118FDF
+  JSR SMB2_ToDecimalTiles               ; $118FDF
   STA.w $0698                           ; $118FE2
   STY.w $0696                           ; $118FE5
   LDA.b #$15                            ; $118FE8
@@ -1700,14 +1702,14 @@ CODE_118FF8:
   STA.w $1DE2                           ; $118FFD
   LDA.b #$90                            ; $119000
   STA.b $56                             ; $119002
-  JSL CODE_118014                       ; $119004
-  JSR CODE_119146                       ; $119008
+  JSL SMB2_WaitForNMI                   ; $119004
+  JSR SMB2_DrawLivesAndCoins            ; $119008
 CODE_11900B:
-  JSL CODE_118014                       ; $11900B
+  JSL SMB2_WaitForNMI                   ; $11900B
   STZ.b $33                             ; $11900F
   LDA.b #$01                            ; $119011
   STA.w $0793                           ; $119013
-  JSL CODE_14D024                       ; $119016
+  JSL SMB2_BonusFlashPalette            ; $119016
   JSL CODE_14D0CA                       ; $11901A
   LDA.b $56                             ; $11901E
   LSR                                   ; $119020
@@ -1722,31 +1724,31 @@ CODE_11900B:
   BNE CODE_11900B                       ; $11902E
   LDA.b #$01                            ; $119030
   STA.b $33                             ; $119032
-  JSL CODE_14D024                       ; $119034
+  JSL SMB2_BonusFlashPalette            ; $119034
   JSL CODE_14D0CA                       ; $119038
   BRA CODE_11904D                       ; $11903C
 CODE_11903E:
   LDA.b #$09                            ; $11903E
   STA.w $1DE2                           ; $119040
-  JSL CODE_118014                       ; $119043
-  JSR CODE_119146                       ; $119047
-  JSR CODE_1190A6                       ; $11904A
+  JSL SMB2_WaitForNMI                   ; $119043
+  JSR SMB2_DrawLivesAndCoins            ; $119047
+  JSR SMB2_WaitFrames_A0                ; $11904A
 CODE_11904D:
   LDA.w $0796                           ; $11904D
   CMP.b #$01                            ; $119050
   BNE CODE_119058                       ; $119052
-  JSL CODE_15A1A3                       ; $119054
+  JSL SMB2_BonusAwardCoins              ; $119054
 CODE_119058:
   LDA.b #$11                            ; $119058
   STA.b $11                             ; $11905A
-  JSL CODE_118014                       ; $11905C
+  JSL SMB2_WaitForNMI                   ; $11905C
   JMP CODE_118EC7                       ; $119060
   incbin "!baserom":$089063..$08906E    ; $119063-$11906D (11 bytes)
 
-CODE_11906E:
+SMB2_BonusChanceNoCoins:
   STZ.w $0D13                           ; $11906E
-  JSR CODE_118B57                       ; $119071
-  JSR CODE_1190A2                       ; $119074
+  JSR SMB2_FadeIn                       ; $119071
+  JSR SMB2_WaitFrames_50                ; $119074
   LDA.b #$09                            ; $119077
   STA.w $1DE2                           ; $119079
   LDA.b #$0A                            ; $11907C
@@ -1760,72 +1762,72 @@ CODE_119081:
   LDA.b #$0A                            ; $11908C
   STA.w $0783                           ; $11908E
 CODE_119091:
-  JSL CODE_118014                       ; $119091
+  JSL SMB2_WaitForNMI                   ; $119091
   DEC.w $0783                           ; $119095
   BNE CODE_119091                       ; $119098
   DEC.w $0782                           ; $11909A
   BPL CODE_119081                       ; $11909D
   JMP CODE_118ECC                       ; $11909F
 
-CODE_1190A2:
-  LDA.b #$50                            ; $1190A2
+SMB2_WaitFrames_50:
+  LDA.b #$50                            ; $1190A2  $50 x SMB2_WaitForNMI_ScreenOn
   BRA CODE_1190A8                       ; $1190A4
 
-CODE_1190A6:
-  LDA.b #$60                            ; $1190A6
+SMB2_WaitFrames_A0:
+  LDA.b #$60                            ; $1190A6  $A0 x SMB2_WaitForNMI_ScreenOn
 CODE_1190A8:
   STA.b $07                             ; $1190A8
 CODE_1190AA:
-  JSL CODE_118010                       ; $1190AA
+  JSL SMB2_WaitForNMI_ScreenOn          ; $1190AA
   DEC.b $07                             ; $1190AE
   BNE CODE_1190AA                       ; $1190B0
   RTS                                   ; $1190B2
 
-CODE_1190B3:
-  STZ.w $0607                           ; $1190B3
+SMB2_RunEnding:
+  STZ.w $0607                           ; $1190B3  reached when $0533 == $13
   LDA.b #$01                            ; $1190B6
   STA.w $0217                           ; $1190B8
-  JSL CODE_128FC0                       ; $1190BB
-  JSL CODE_118009                       ; $1190BF
+  JSL SMB2_EndingScene1                 ; $1190BB
+  JSL SMB2_WaitForNMI_ScreenOff         ; $1190BF
   STZ.w $0217                           ; $1190C3
-  JSR CODE_1190FB                       ; $1190C6
-  JSL CODE_1388A0                       ; $1190C9
-  JSR CODE_119138                       ; $1190CD
-  JSL CODE_118014                       ; $1190D0
+  JSR SMB2_DisableNMI                   ; $1190C6
+  JSL SMB2_LoadEndingGfxA               ; $1190C9
+  JSR SMB2_EnableNMI                    ; $1190CD
+  JSL SMB2_WaitForNMI                   ; $1190D0
   INC.w $06BF                           ; $1190D4
   STZ.w $023B                           ; $1190D7
   STZ.w $023C                           ; $1190DA
-  JSL CODE_1291E6                       ; $1190DD
-  JSL CODE_118009                       ; $1190E1
-  JSR CODE_1190FB                       ; $1190E5
-  JSL CODE_1388F5                       ; $1190E8
-  JSR CODE_119138                       ; $1190EC
-  JSL CODE_118014                       ; $1190EF
+  JSL SMB2_EndingScene2                 ; $1190DD
+  JSL SMB2_WaitForNMI_ScreenOff         ; $1190E1
+  JSR SMB2_DisableNMI                   ; $1190E5
+  JSL SMB2_LoadEndingGfxB               ; $1190E8
+  JSR SMB2_EnableNMI                    ; $1190EC
+  JSL SMB2_WaitForNMI                   ; $1190EF
   INC.w $06BF                           ; $1190F3
-  JSL CODE_13E731                       ; $1190F6
+  JSL SMB2_EndingScene3                 ; $1190F6
   RTS                                   ; $1190FA
 
-CODE_1190FB:
-  LDA.b #$30                            ; $1190FB
+SMB2_DisableNMI:
+  LDA.b #$30                            ; $1190FB  $FF = $30, $4200 = 0
   STA.b $FF                             ; $1190FD
   STZ.w $4200                           ; $1190FF
   RTS                                   ; $119102
   incbin "!baserom":$089103..$089138    ; $119103-$119137 (53 bytes)
 
-CODE_119138:
-  LDA.b #$81                            ; $119138
+SMB2_EnableNMI:
+  LDA.b #$81                            ; $119138  $4200 = $81
   STA.w $4200                           ; $11913A
   RTS                                   ; $11913D
 
 CODE_11913E:
-  JSL CODE_14F92E                       ; $11913E
+  JSL SMB2_ClearScrollShadows           ; $11913E
   JSL CODE_13DE8C                       ; $119142
 
-CODE_119146:
-  JSL CODE_138D56                       ; $119146
+SMB2_DrawLivesAndCoins:
+  JSL SMB2_CopyBonusTextTemplate        ; $119146  $04EE and $062B as digit tiles into $142A/$1408
   LDY.w $04EE                           ; $11914A
   TYA                                   ; $11914D
-  JSR CODE_1191AE                       ; $11914E
+  JSR SMB2_ToDecimalTiles               ; $11914E
   STY.w $142A                           ; $119151
   STA.w $142C                           ; $119154
   LDA.b #$15                            ; $119157
@@ -1838,7 +1840,7 @@ CODE_119146:
 CODE_119167:
   STA.w $142B                           ; $119167
   LDA.w $062B                           ; $11916A
-  JSR CODE_1191AE                       ; $11916D
+  JSR SMB2_ToDecimalTiles               ; $11916D
   CPY.b #$BF                            ; $119170
   BNE CODE_119177                       ; $119172
   TAX                                   ; $119174
@@ -1867,12 +1869,12 @@ CODE_11919A:
   STA.b $11                             ; $11919F
   LDA.b #$40                            ; $1191A1
   STA.w $0100                           ; $1191A3
-  JSR CODE_119138                       ; $1191A6
-  JSL CODE_118014                       ; $1191A9
+  JSR SMB2_EnableNMI                    ; $1191A6
+  JSL SMB2_WaitForNMI                   ; $1191A9
   RTS                                   ; $1191AD
 
-CODE_1191AE:
-  LDY.b #$C0                            ; $1191AE
+SMB2_ToDecimalTiles:
+  LDY.b #$C0                            ; $1191AE  A -> Y = tens tile ($C0+n, $BF = blank), A = ones tile
 
 CODE_1191B0:
   CMP.b #$0A                            ; $1191B0
@@ -1915,7 +1917,7 @@ CODE_1191ED:
   DEC.w $0154                           ; $1191FB
   JMP CODE_1192B4                       ; $1191FE
 CODE_119201:
-  JSR CODE_119520                       ; $119201
+  JSR SMB2_NMI_UploadIndirectBuffer     ; $119201
   STZ.w $0206                           ; $119204
   STZ.w $0207                           ; $119207
   STZ.w $04C6                           ; $11920A
@@ -1934,11 +1936,11 @@ SMB2_NMI:
   LDA.b #$80                            ; $119221
   STA.w $2100                           ; $119223
   STZ.w $420C                           ; $119226
-  JSL CODE_138B2A                       ; $119229
+  JSL SMB2_NMI_UploadAnimatedTiles      ; $119229
   LDA.w $0154                           ; $11922D
   BNE CODE_119213                       ; $119230
-  JSR CODE_11937A                       ; $119232
-  JSL CODE_138A10                       ; $119235
+  JSR SMB2_NMI_DMAOAMAndBuffers         ; $119232
+  JSL SMB2_NMI_UploadQueuedGfx          ; $119235
   BIT.w $0100                           ; $119239
   BPL CODE_119201                       ; $11923C
   BVS CODE_119242                       ; $11923E
@@ -1955,9 +1957,9 @@ CODE_119242:
   STA.b $01                             ; $119256
   STZ.b $02                             ; $119258
 CODE_11925A:
-  JSR CODE_119520                       ; $11925A
-  JSR CODE_1194B3                       ; $11925D
-  JSL CODE_158419                       ; $119260
+  JSR SMB2_NMI_UploadIndirectBuffer     ; $11925A
+  JSR SMB2_NMI_UploadBuffer7F0000       ; $11925D
+  JSL SMB2_NMI_UploadBuffer7F0800       ; $119260
   LDA.b #$B0                            ; $119264
   ORA.w $0201                           ; $119266
   LDY.b $EB                             ; $119269
@@ -2076,14 +2078,14 @@ CODE_119364:
   STA.w $2100                           ; $119367
   LDA.w $023A                           ; $11936A
   STA.w $420C                           ; $11936D
-  JSL CODE_138C0B                       ; $119370
-  JSR CODE_11963D                       ; $119374
+  JSL SMB2_UpdateAnimatedTileSource     ; $119370
+  JSR SMB2_NMI_WriteAPUPorts            ; $119374
   PLB                                   ; $119377
   RTL                                   ; $119378
   incbin "!baserom":$089379..$08937A    ; $119379-$119379 (1 bytes)
 
-CODE_11937A:
-  JSR CODE_1193F5                       ; $11937A
+SMB2_NMI_DMAOAMAndBuffers:
+  JSR SMB2_BuildOAMHighTable            ; $11937A  packs OAM hi table, DMA $0400->OAM, $7FF600 wipe buffer, $0B00 palette when $02A9
   PHD                                   ; $11937D
   LDX.b #$80                            ; $11937E
   STX.w $2115                           ; $119380
@@ -2138,8 +2140,8 @@ CODE_1193EE:
   PLD                                   ; $1193F3
   RTS                                   ; $1193F4
 
-CODE_1193F5:
-  PHD                                   ; $1193F5
+SMB2_BuildOAMHighTable:
+  PHD                                   ; $1193F5  ORs 2-bit size/X9 values from $0A20+ into $0A00-$0A1F
   LDA.b #$0A                            ; $1193F6
   XBA                                   ; $1193F8
   LDA.b #$00                            ; $1193F9
@@ -2202,8 +2204,8 @@ CODE_1193FE:
   PLD                                   ; $11944C
   RTS                                   ; $11944D
 
-CODE_11944E:
-  LDX.b #$44                            ; $11944E
+SMB2_NMI_UploadBuffer0300:
+  LDX.b #$44                            ; $11944E  DMA VRAM strips listed in $0300 buffer
   LDY.b #$00                            ; $119450
   LDA.w $0628                           ; $119452
   CMP.b #$01                            ; $119455
@@ -2255,8 +2257,8 @@ CODE_1194B0:
   SEP.b #$30                            ; $1194B0
   RTS                                   ; $1194B2
 
-CODE_1194B3:
-  LDX.b #$44                            ; $1194B3
+SMB2_NMI_UploadBuffer7F0000:
+  LDX.b #$44                            ; $1194B3  DMA VRAM strips listed in $7F0000 buffer
   LDY.b #$80                            ; $1194B5
   LDA.w $0628                           ; $1194B7
   CMP.b #$01                            ; $1194BA
@@ -2311,8 +2313,8 @@ CODE_11951D:
   SEP.b #$30                            ; $11951D
   RTS                                   ; $11951F
 
-CODE_119520:
-  LDA.b $F2                             ; $119520
+SMB2_NMI_UploadIndirectBuffer:
+  LDA.b $F2                             ; $119520  DMA VRAM strips from [$F0] (set by SMB2_WaitForNMI)
   STA.w $4314                           ; $119522
   REP.b #$10                            ; $119525
   LDY.w #$0000                          ; $119527
@@ -2444,27 +2446,27 @@ CODE_119600:
   STZ.w $2110                           ; $119614
   BRA CODE_1195EF                       ; $119617
 
-CODE_119619:
-  STZ.w $02B7                           ; $119619
+SMB2_FadeOut_Table15E000:
+  STZ.w $02B7                           ; $119619  SMB2_FadeOutStep until $02B7 set, using SMB2_WaitForNMI_Table15E000
 CODE_11961C:
-  JSL CODE_14F908                       ; $11961C
-  JSL CODE_14D1B5                       ; $119620
+  JSL SMB2_WaitForNMI_Table15E000       ; $11961C
+  JSL SMB2_FadeOutStep                  ; $119620
   LDA.w $02B7                           ; $119624
   BEQ CODE_11961C                       ; $119627
   RTL                                   ; $119629
 
-CODE_11962A:
+SMB2_FadeIn_Table15E000:
   STZ.w $02B7                           ; $11962A
   STZ.b $FE                             ; $11962D
 CODE_11962F:
-  JSL CODE_14F908                       ; $11962F
-  JSL CODE_14D1C5                       ; $119633
+  JSL SMB2_WaitForNMI_Table15E000       ; $11962F
+  JSL SMB2_FadeInStep                   ; $119633
   LDA.w $02B7                           ; $119637
   BEQ CODE_11962F                       ; $11963A
   RTL                                   ; $11963C
 
-CODE_11963D:
-  LDA.w $1DE0                           ; $11963D
+SMB2_NMI_WriteAPUPorts:
+  LDA.w $1DE0                           ; $11963D  $1DE0-$1DE3 sound requests -> $2140-$2143, then cleared
   BNE CODE_119656                       ; $119640
   LDA.w $2140                           ; $119642
   CMP.w $1DE4                           ; $119645

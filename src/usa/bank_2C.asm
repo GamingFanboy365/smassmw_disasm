@@ -15,120 +15,120 @@ org $2C8000
 ;===========================================================================
   incbin "!baserom":$160000..$162100    ; $2C8000-$2CA0FF (8448 bytes)
 
-CODE_2CA100:
-  SEP.b #$30                            ; $2CA100
-  JSR CODE_2CA106                       ; $2CA102
+SMW_RunExtendedObjectL:
+  SEP.b #$30                            ; $2CA100  SEP/JSR/RTL wrapper
+  JSR SMW_RunExtendedObject             ; $2CA102
   RTL                                   ; $2CA105
 
-CODE_2CA106:
-  SEP.b #$30                            ; $2CA106
+SMW_RunExtendedObject:
+  SEP.b #$30                            ; $2CA106  JSL SMW_JumpEngineLong on $59
   LDA.b $59                             ; $2CA108
   TAX                                   ; $2CA10A
   JSL SMW_JumpEngineLong                ; $2CA10B
 DATA_2CA10F:
-  dl CODE_2CA512                        ; $2CA10F
-  dl CODE_2CA53D                        ; $2CA112
+  dl SMW_ExtObj_ScreenExit              ; $2CA10F
+  dl SMW_ExtObj_ScreenJump              ; $2CA112
   dl $000000                            ; $2CA115
   dl $000000                            ; $2CA118
   incbin "!baserom":$16211B..$16240F    ; $2CA11B-$2CA40E (756 bytes)
 
-CODE_2CA40F:
-  SEP.b #$30                            ; $2CA40F
-  JSR CODE_2CA415                       ; $2CA411
+SMW_RunStandardObjectL:
+  SEP.b #$30                            ; $2CA40F  SEP/JSR/RTL wrapper
+  JSR SMW_RunStandardObject             ; $2CA411
   RTL                                   ; $2CA414
 
-CODE_2CA415:
-  SEP.b #$30                            ; $2CA415
+SMW_RunStandardObject:
+  SEP.b #$30                            ; $2CA415  JSL SMW_JumpEngineLong on tileset $1931
   LDA.w $1931                           ; $2CA417
   JSL SMW_JumpEngineLong                ; $2CA41A
 DATA_2CA41E:
-  dl CODE_2CA44B                        ; $2CA41E
-  dl CODE_2CC190                        ; $2CA421
-  dl CODE_2CCD90                        ; $2CA424
-  dl CODE_2CD990                        ; $2CA427
-  dl CODE_2CE890                        ; $2CA42A
-  dl CODE_2CE890                        ; $2CA42D
-  dl CODE_2CCD90                        ; $2CA430
-  dl CODE_2CA44B                        ; $2CA433
-  dl CODE_2CCD90                        ; $2CA436
-  dl CODE_2CD990                        ; $2CA439
-  dl CODE_2CD990                        ; $2CA43C
-  dl CODE_2CD990                        ; $2CA43F
-  dl CODE_2CA44B                        ; $2CA442
-  dl CODE_2CE890                        ; $2CA445
-  dl CODE_2CD990                        ; $2CA448
-CODE_2CA44B:
-  SEP.b #$30                            ; $2CA44B
+  dl SMW_RunObjTS0                      ; $2CA41E
+  dl SMW_RunObjTS1                      ; $2CA421
+  dl SMW_RunObjTS2                      ; $2CA424
+  dl SMW_RunObjTS3                      ; $2CA427
+  dl SMW_RunObjTS4                      ; $2CA42A
+  dl SMW_RunObjTS4                      ; $2CA42D
+  dl SMW_RunObjTS2                      ; $2CA430
+  dl SMW_RunObjTS0                      ; $2CA433
+  dl SMW_RunObjTS2                      ; $2CA436
+  dl SMW_RunObjTS3                      ; $2CA439
+  dl SMW_RunObjTS3                      ; $2CA43C
+  dl SMW_RunObjTS3                      ; $2CA43F
+  dl SMW_RunObjTS0                      ; $2CA442
+  dl SMW_RunObjTS4                      ; $2CA445
+  dl SMW_RunObjTS3                      ; $2CA448
+SMW_RunObjTS0:
+  SEP.b #$30                            ; $2CA44B  $5A-1 -> table $2CA455
   LDX.b $5A                             ; $2CA44D
   DEX                                   ; $2CA44F
   TXA                                   ; $2CA450
   JSL SMW_JumpEngineLong                ; $2CA451
 DATA_2CA455:
-  dl CODE_2CA8C3                        ; $2CA455
-  dl CODE_2CA8C3                        ; $2CA458
-  dl CODE_2CA8C3                        ; $2CA45B
-  dl CODE_2CA8C3                        ; $2CA45E
-  dl CODE_2CA8C3                        ; $2CA461
-  dl CODE_2CA8C3                        ; $2CA464
-  dl CODE_2CA8C3                        ; $2CA467
-  dl CODE_2CA8C3                        ; $2CA46A
-  dl CODE_2CA8C3                        ; $2CA46D
-  dl CODE_2CA8C3                        ; $2CA470
-  dl CODE_2CA8C3                        ; $2CA473
-  dl CODE_2CA8C3                        ; $2CA476
-  dl CODE_2CA8C3                        ; $2CA479
-  dl CODE_2CA8C3                        ; $2CA47C
-  dl CODE_2CAA26                        ; $2CA47F
-  dl CODE_2CAAB4                        ; $2CA482
-  dl CODE_2CAB0D                        ; $2CA485
-  dl CODE_2CAB3E                        ; $2CA488
-  dl CODE_2CB075                        ; $2CA48B
-  dl CODE_2CB1D4                        ; $2CA48E
-  dl CODE_2CB224                        ; $2CA491
-  dl CODE_2CB336                        ; $2CA494
-  dl CODE_2CB3BD                        ; $2CA497
-  dl CODE_2CB3E3                        ; $2CA49A
-  dl CODE_2CB3E3                        ; $2CA49D
-  dl CODE_2CB3E3                        ; $2CA4A0
-  dl CODE_2CB3E3                        ; $2CA4A3
-  dl CODE_2CB42D                        ; $2CA4A6
-  dl CODE_2CB461                        ; $2CA4A9
-  dl CODE_2CB49E                        ; $2CA4AC
-  dl CODE_2CB51F                        ; $2CA4AF
-  dl CODE_2CB547                        ; $2CA4B2
-  dl CODE_2CB1C8                        ; $2CA4B5
-  dl CODE_2CB3E3                        ; $2CA4B8
-  dl CODE_2CB3E3                        ; $2CA4BB
-  dl CODE_2CB3E3                        ; $2CA4BE
-  dl CODE_2CB3E3                        ; $2CA4C1
-  dl CODE_2CB3E3                        ; $2CA4C4
-  dl CODE_2CB3E3                        ; $2CA4C7
-  dl CODE_2CB3E3                        ; $2CA4CA
-  dl CODE_2CB3E3                        ; $2CA4CD
-  dl CODE_2CB3E3                        ; $2CA4D0
-  dl CODE_2CB3E3                        ; $2CA4D3
-  dl CODE_2CB3E3                        ; $2CA4D6
-  dl CODE_2CB3E3                        ; $2CA4D9
-  dl CODE_2CB3E3                        ; $2CA4DC
-  dl CODE_2CB3E3                        ; $2CA4DF
-  dl CODE_2CBB2C                        ; $2CA4E2
-  dl CODE_2CBB63                        ; $2CA4E5
-  dl CODE_2CB916                        ; $2CA4E8
-  dl CODE_2CBADC                        ; $2CA4EB
-  dl CODE_2CBA4C                        ; $2CA4EE
-  dl CODE_2CBA0A                        ; $2CA4F1
-  dl CODE_2CB9C0                        ; $2CA4F4
-  dl CODE_2CB966                        ; $2CA4F7
-  dl CODE_2CB91E                        ; $2CA4FA
-  dl CODE_2CB73F                        ; $2CA4FD
-  dl CODE_2CB7AA                        ; $2CA500
-  dl CODE_2CB863                        ; $2CA503
-  dl CODE_2CB604                        ; $2CA506
-  dl CODE_2CB6C3                        ; $2CA509
-  dl CODE_2CB705                        ; $2CA50C
-  dl CODE_2CB5B7                        ; $2CA50F
-CODE_2CA512:
-  LDY.b #$00                            ; $2CA512
+  dl SMW_ObjFillRectangle               ; $2CA455
+  dl SMW_ObjFillRectangle               ; $2CA458
+  dl SMW_ObjFillRectangle               ; $2CA45B
+  dl SMW_ObjFillRectangle               ; $2CA45E
+  dl SMW_ObjFillRectangle               ; $2CA461
+  dl SMW_ObjFillRectangle               ; $2CA464
+  dl SMW_ObjFillRectangle               ; $2CA467
+  dl SMW_ObjFillRectangle               ; $2CA46A
+  dl SMW_ObjFillRectangle               ; $2CA46D
+  dl SMW_ObjFillRectangle               ; $2CA470
+  dl SMW_ObjFillRectangle               ; $2CA473
+  dl SMW_ObjFillRectangle               ; $2CA476
+  dl SMW_ObjFillRectangle               ; $2CA479
+  dl SMW_ObjFillRectangle               ; $2CA47C
+  dl SMW_Obj_0F                         ; $2CA47F
+  dl SMW_Obj_10                         ; $2CA482
+  dl SMW_Obj_11                         ; $2CA485
+  dl SMW_Obj_12                         ; $2CA488
+  dl SMW_Obj_13                         ; $2CA48B
+  dl SMW_Obj_14                         ; $2CA48E
+  dl SMW_Obj_15                         ; $2CA491
+  dl SMW_Obj_16                         ; $2CA494
+  dl SMW_Obj_17                         ; $2CA497
+  dl SMW_ObjFillTopAndBody              ; $2CA49A
+  dl SMW_ObjFillTopAndBody              ; $2CA49D
+  dl SMW_ObjFillTopAndBody              ; $2CA4A0
+  dl SMW_ObjFillTopAndBody              ; $2CA4A3
+  dl SMW_Obj_1C                         ; $2CA4A6
+  dl SMW_Obj_1D                         ; $2CA4A9
+  dl SMW_Obj_1E                         ; $2CA4AC
+  dl SMW_Obj_1F                         ; $2CA4AF
+  dl SMW_Obj_20                         ; $2CA4B2
+  dl SMW_Obj_21                         ; $2CA4B5
+  dl SMW_ObjFillTopAndBody              ; $2CA4B8
+  dl SMW_ObjFillTopAndBody              ; $2CA4BB
+  dl SMW_ObjFillTopAndBody              ; $2CA4BE
+  dl SMW_ObjFillTopAndBody              ; $2CA4C1
+  dl SMW_ObjFillTopAndBody              ; $2CA4C4
+  dl SMW_ObjFillTopAndBody              ; $2CA4C7
+  dl SMW_ObjFillTopAndBody              ; $2CA4CA
+  dl SMW_ObjFillTopAndBody              ; $2CA4CD
+  dl SMW_ObjFillTopAndBody              ; $2CA4D0
+  dl SMW_ObjFillTopAndBody              ; $2CA4D3
+  dl SMW_ObjFillTopAndBody              ; $2CA4D6
+  dl SMW_ObjFillTopAndBody              ; $2CA4D9
+  dl SMW_ObjFillTopAndBody              ; $2CA4DC
+  dl SMW_ObjFillTopAndBody              ; $2CA4DF
+  dl SMW_Obj_30                         ; $2CA4E2
+  dl SMW_Obj_31                         ; $2CA4E5
+  dl SMW_Obj_32                         ; $2CA4E8
+  dl SMW_Obj_33                         ; $2CA4EB
+  dl SMW_Obj_34                         ; $2CA4EE
+  dl SMW_Obj_35                         ; $2CA4F1
+  dl SMW_Obj_36                         ; $2CA4F4
+  dl SMW_Obj_37                         ; $2CA4F7
+  dl SMW_Obj_38                         ; $2CA4FA
+  dl SMW_Obj_39                         ; $2CA4FD
+  dl SMW_Obj_3A                         ; $2CA500
+  dl SMW_Obj_3B                         ; $2CA503
+  dl SMW_Obj_3C                         ; $2CA506
+  dl SMW_Obj_3D                         ; $2CA509
+  dl SMW_Obj_3E                         ; $2CA50C
+  dl SMW_Obj_3F                         ; $2CA50F
+SMW_ExtObj_ScreenExit:
+  LDY.b #$00                            ; $2CA512  extended object 0: extra byte -> $19B8,x/$19D8,x for screen $0A&$1F, $1B93
   LDA.b [$65],y                         ; $2CA514
   STA.b $5A                             ; $2CA516
   INY                                   ; $2CA518
@@ -151,23 +151,23 @@ CODE_2CA512:
   LSR                                   ; $2CA538
   STA.w $1B93                           ; $2CA539
   RTS                                   ; $2CA53C
-CODE_2CA53D:
-  LDA.b $0A                             ; $2CA53D
+SMW_ExtObj_ScreenJump:
+  LDA.b $0A                             ; $2CA53D  extended object 1: $1928/$1BA1 = $0A & $1F
   AND.b #$1F                            ; $2CA53F
   STA.w $1928                           ; $2CA541
   STA.w $1BA1                           ; $2CA544
   RTS                                   ; $2CA547
   incbin "!baserom":$162548..$1626B1    ; $2CA548-$2CA6B0 (361 bytes)
 
-CODE_2CA6B1:
-  LDA.b $6B                             ; $2CA6B1
+SMW_ObjSavePointer:
+  LDA.b $6B                             ; $2CA6B1  $6B/$6C -> $04/$05 (start of row)
   STA.b $04                             ; $2CA6B3
   LDA.b $6C                             ; $2CA6B5
   STA.b $05                             ; $2CA6B7
   RTS                                   ; $2CA6B9
 
-CODE_2CA6BA:
-  LDA.b $04                             ; $2CA6BA
+SMW_ObjRestorePointer:
+  LDA.b $04                             ; $2CA6BA  $04/$05 -> $6B/$6E pointers, $1BA1 = $1928
   STA.b $6B                             ; $2CA6BC
   STA.b $6E                             ; $2CA6BE
   LDA.b $05                             ; $2CA6C0
@@ -190,8 +190,8 @@ DATA_2CA8B4:
 ; data, 15 bytes (extent guessed); from read at $2CA92E
   incbin "!baserom":$1628B4..$1628C3    ; $2CA8B4-$2CA8C2 (15 bytes)
 
-CODE_2CA8C3:
-  LDY.b $57                             ; $2CA8C3
+SMW_ObjFillRectangle:
+  LDY.b $57                             ; $2CA8C3  objects 1-$E: W x H of tile $2CA8B4[obj-1] (obj 5 skips collected coins, item memory $19F8+)
   LDA.b $59                             ; $2CA8C5
   AND.b #$0F                            ; $2CA8C7
   STA.b $00                             ; $2CA8C9
@@ -202,7 +202,7 @@ CODE_2CA8C3:
   LSR                                   ; $2CA8D1
   LSR                                   ; $2CA8D2
   STA.b $01                             ; $2CA8D3
-  JSR CODE_2CA6B1                       ; $2CA8D5
+  JSR SMW_ObjSavePointer                ; $2CA8D5
 
 CODE_2CA8D8:
   CPX.b #$04                            ; $2CA8D8
@@ -250,25 +250,25 @@ CODE_2CA912:
   TAX                                   ; $2CA923
   LDA.b $0F                             ; $2CA924
   BEQ CODE_2CA92E                       ; $2CA926
-  JSR CODE_2CA95D                       ; $2CA928
+  JSR SMW_ObjStepRight                  ; $2CA928
   JMP CODE_2CA943                       ; $2CA92B
 CODE_2CA92E:
   LDA.l DATA_2CA8B4,x                   ; $2CA92E
   STA.b $0C                             ; $2CA932
-  JSR CODE_2CAA0D                       ; $2CA934
+  JSR SMW_ObjSetHighByte0               ; $2CA934
   CPX.b #$07                            ; $2CA937
   BMI CODE_2CA93E                       ; $2CA939
-  JSR CODE_2CAA08                       ; $2CA93B
+  JSR SMW_ObjSetHighByte1               ; $2CA93B
 CODE_2CA93E:
   LDA.b $0C                             ; $2CA93E
-  JSR CODE_2CA95B                       ; $2CA940
+  JSR SMW_ObjStoreTileStepRight         ; $2CA940
 
 CODE_2CA943:
   DEC.b $02                             ; $2CA943
   LDA.b $02                             ; $2CA945
   BPL CODE_2CA8D8                       ; $2CA947
-  JSR CODE_2CA6BA                       ; $2CA949
-  JSR CODE_2CA97D                       ; $2CA94C
+  JSR SMW_ObjRestorePointer             ; $2CA949
+  JSR SMW_ObjStepDown                   ; $2CA94C
   LDA.b $00                             ; $2CA94F
   STA.b $02                             ; $2CA951
   DEC.b $01                             ; $2CA953
@@ -277,11 +277,11 @@ CODE_2CA943:
 CODE_2CA95A:
   RTS                                   ; $2CA95A
 
-CODE_2CA95B:
-  STA.b [$6B],y                         ; $2CA95B
+SMW_ObjStoreTileStepRight:
+  STA.b [$6B],y                         ; $2CA95B  STA [$6B],y then SMW_ObjStepRight; 180 callers
 
-CODE_2CA95D:
-  INY                                   ; $2CA95D
+SMW_ObjStepRight:
+  INY                                   ; $2CA95D  INY; on a 16-column wrap moves pointers +$1B0 to the next screen
   TYA                                   ; $2CA95E
   AND.b #$0F                            ; $2CA95F
   BNE CODE_2CA97C                       ; $2CA961
@@ -301,16 +301,16 @@ CODE_2CA95D:
 CODE_2CA97C:
   RTS                                   ; $2CA97C
 
-CODE_2CA97D:
-  LDA.b $57                             ; $2CA97D
+SMW_ObjStepDown:
+  LDA.b $57                             ; $2CA97D  $57 += $10 -> Y, carry into the pointer high bytes
   CLC                                   ; $2CA97F
   ADC.b #$10                            ; $2CA980
   STA.b $57                             ; $2CA982
   TAY                                   ; $2CA984
   BCC CODE_2CA991                       ; $2CA985
 
-CODE_2CA987:
-  LDA.b $6C                             ; $2CA987
+SMW_ObjCarryPointerHigh:
+  LDA.b $6C                             ; $2CA987  $6C/$6F += carry
   ADC.b #$00                            ; $2CA989
   STA.b $6C                             ; $2CA98B
   STA.b $6F                             ; $2CA98D
@@ -318,13 +318,13 @@ CODE_2CA987:
 CODE_2CA991:
   RTS                                   ; $2CA991
 
-CODE_2CA992:
-  LDA.b $57                             ; $2CA992
+SMW_ObjStepDownLeft:
+  LDA.b $57                             ; $2CA992  Y = $57+$0F with screen wrap
   CLC                                   ; $2CA994
   ADC.b #$0F                            ; $2CA995
   TAY                                   ; $2CA997
   BCC CODE_2CA99D                       ; $2CA998
-  JSR CODE_2CA987                       ; $2CA99A
+  JSR SMW_ObjCarryPointerHigh           ; $2CA99A
 CODE_2CA99D:
   TYA                                   ; $2CA99D
   AND.b #$0F                            ; $2CA99E
@@ -335,9 +335,9 @@ CODE_2CA99D:
   ADC.b #$10                            ; $2CA9A6
   TAY                                   ; $2CA9A8
   BCC CODE_2CA9AE                       ; $2CA9A9
-  JSR CODE_2CA987                       ; $2CA9AB
+  JSR SMW_ObjCarryPointerHigh           ; $2CA9AB
 CODE_2CA9AE:
-  JSR CODE_2CA9D6                       ; $2CA9AE
+  JSR SMW_ObjPrevScreen                 ; $2CA9AE
 CODE_2CA9B1:
   STY.b $57                             ; $2CA9B1
   RTS                                   ; $2CA9B3
@@ -348,7 +348,7 @@ CODE_2CA9B4:
   ADC.b #$11                            ; $2CA9B7
   TAY                                   ; $2CA9B9
   BCC CODE_2CA9BF                       ; $2CA9BA
-  JSR CODE_2CA987                       ; $2CA9BC
+  JSR SMW_ObjCarryPointerHigh           ; $2CA9BC
 CODE_2CA9BF:
   TYA                                   ; $2CA9BF
   AND.b #$0F                            ; $2CA9C0
@@ -359,15 +359,15 @@ CODE_2CA9BF:
   SBC.b #$10                            ; $2CA9C8
   TAY                                   ; $2CA9CA
   BCS CODE_2CA9D0                       ; $2CA9CB
-  JSR CODE_2CA987                       ; $2CA9CD
+  JSR SMW_ObjCarryPointerHigh           ; $2CA9CD
 CODE_2CA9D0:
-  JSR CODE_2CA9EF                       ; $2CA9D0
+  JSR SMW_ObjNextScreen                 ; $2CA9D0
 CODE_2CA9D3:
   STY.b $57                             ; $2CA9D3
   RTS                                   ; $2CA9D5
 
-CODE_2CA9D6:
-  LDA.b $6B                             ; $2CA9D6
+SMW_ObjPrevScreen:
+  LDA.b $6B                             ; $2CA9D6  pointers -$1B0, DEC $1BA1
   SEC                                   ; $2CA9D8
   SBC.b #$B0                            ; $2CA9D9
   STA.b $6B                             ; $2CA9DB
@@ -381,8 +381,8 @@ CODE_2CA9D6:
   DEC.w $1BA1                           ; $2CA9EB
   RTS                                   ; $2CA9EE
 
-CODE_2CA9EF:
-  LDA.b $6B                             ; $2CA9EF
+SMW_ObjNextScreen:
+  LDA.b $6B                             ; $2CA9EF  pointers +$1B0, INC $1BA1
   CLC                                   ; $2CA9F1
   ADC.b #$B0                            ; $2CA9F2
   STA.b $6B                             ; $2CA9F4
@@ -396,13 +396,13 @@ CODE_2CA9EF:
   INC.w $1BA1                           ; $2CAA04
   RTS                                   ; $2CAA07
 
-CODE_2CAA08:
-  LDA.b #$01                            ; $2CAA08
+SMW_ObjSetHighByte1:
+  LDA.b #$01                            ; $2CAA08  [$6E],y = $01 (tiles $1xx); 197 callers
   STA.b [$6E],y                         ; $2CAA0A
   RTS                                   ; $2CAA0C
 
-CODE_2CAA0D:
-  LDA.b #$00                            ; $2CAA0D
+SMW_ObjSetHighByte0:
+  LDA.b #$00                            ; $2CAA0D  [$6E],y = $00
   STA.b [$6E],y                         ; $2CAA0F
   RTS                                   ; $2CAA11
 DATA_2CAA12:
@@ -417,7 +417,7 @@ DATA_2CAA1C:
 DATA_2CAA21:
 ; data, 5 bytes (extent guessed); from read at $2CAA9D
   incbin "!baserom":$162A21..$162A26    ; $2CAA21-$2CAA25 (5 bytes)
-CODE_2CAA26:
+SMW_Obj_0F:
   LDY.b $57                             ; $2CAA26
   LDA.b $59                             ; $2CAA28
   LSR                                   ; $2CAA2A
@@ -428,37 +428,37 @@ CODE_2CAA26:
   LDA.b $59                             ; $2CAA30
   AND.b #$0F                            ; $2CAA32
   TAX                                   ; $2CAA34
-  JSR CODE_2CA6B1                       ; $2CAA35
+  JSR SMW_ObjSavePointer                ; $2CAA35
   CPX.b #$03                            ; $2CAA38
   BPL CODE_2CAA52                       ; $2CAA3A
-  JSR CODE_2CAA08                       ; $2CAA3C
+  JSR SMW_ObjSetHighByte1               ; $2CAA3C
   LDA.l DATA_2CAA12,x                   ; $2CAA3F
-  JSR CODE_2CA95B                       ; $2CAA43
-  JSR CODE_2CAA08                       ; $2CAA46
+  JSR SMW_ObjStoreTileStepRight         ; $2CAA43
+  JSR SMW_ObjSetHighByte1               ; $2CAA46
   LDA.l DATA_2CAA17,x                   ; $2CAA49
   STA.b [$6B],y                         ; $2CAA4D
   JMP CODE_2CAA77                       ; $2CAA4F
 CODE_2CAA52:
   CPX.b #$05                            ; $2CAA52
   BNE CODE_2CAA68                       ; $2CAA54
-  JSR CODE_2CAA08                       ; $2CAA56
+  JSR SMW_ObjSetHighByte1               ; $2CAA56
   LDA.b #$68                            ; $2CAA59
-  JSR CODE_2CA95B                       ; $2CAA5B
-  JSR CODE_2CAA08                       ; $2CAA5E
+  JSR SMW_ObjStoreTileStepRight         ; $2CAA5B
+  JSR SMW_ObjSetHighByte1               ; $2CAA5E
   LDA.b #$69                            ; $2CAA61
   STA.b [$6B],y                         ; $2CAA63
   JMP CODE_2CAA77                       ; $2CAA65
 CODE_2CAA68:
-  JSR CODE_2CAA08                       ; $2CAA68
+  JSR SMW_ObjSetHighByte1               ; $2CAA68
   LDA.b #$35                            ; $2CAA6B
-  JSR CODE_2CA95B                       ; $2CAA6D
-  JSR CODE_2CAA08                       ; $2CAA70
+  JSR SMW_ObjStoreTileStepRight         ; $2CAA6D
+  JSR SMW_ObjSetHighByte1               ; $2CAA70
   LDA.b #$36                            ; $2CAA73
   STA.b [$6B],y                         ; $2CAA75
 
 CODE_2CAA77:
-  JSR CODE_2CA6BA                       ; $2CAA77
-  JSR CODE_2CA97D                       ; $2CAA7A
+  JSR SMW_ObjRestorePointer             ; $2CAA77
+  JSR SMW_ObjStepDown                   ; $2CAA7A
   CPX.b #$05                            ; $2CAA7D
   BEQ CODE_2CAA85                       ; $2CAA7F
   CPX.b #$02                            ; $2CAA81
@@ -470,10 +470,10 @@ CODE_2CAA85:
 CODE_2CAA8C:
   DEC.b $00                             ; $2CAA8C
   BNE CODE_2CAA68                       ; $2CAA8E
-  JSR CODE_2CAA08                       ; $2CAA90
+  JSR SMW_ObjSetHighByte1               ; $2CAA90
   LDA.l DATA_2CAA1C,x                   ; $2CAA93
-  JSR CODE_2CA95B                       ; $2CAA97
-  JSR CODE_2CAA08                       ; $2CAA9A
+  JSR SMW_ObjStoreTileStepRight         ; $2CAA97
+  JSR SMW_ObjSetHighByte1               ; $2CAA9A
   LDA.l DATA_2CAA21,x                   ; $2CAA9D
   STA.b [$6B],y                         ; $2CAAA1
 
@@ -485,7 +485,7 @@ DATA_2CAAA4:
 DATA_2CAAAC:
 ; data, 8 bytes (extent guessed); from read at $2CAADD
   incbin "!baserom":$162AAC..$162AB4    ; $2CAAAC-$2CAAB3 (8 bytes)
-CODE_2CAAB4:
+SMW_Obj_10:
   LDY.b $57                             ; $2CAAB4
   LDA.b $59                             ; $2CAAB6
   AND.b #$0F                            ; $2CAAB8
@@ -497,18 +497,18 @@ CODE_2CAAB4:
   LSR                                   ; $2CAAC3
   LSR                                   ; $2CAAC4
   TAX                                   ; $2CAAC5
-  JSR CODE_2CA6B1                       ; $2CAAC6
+  JSR SMW_ObjSavePointer                ; $2CAAC6
 CODE_2CAAC9:
   CPX.b #$04                            ; $2CAAC9
   BPL CODE_2CAADA                       ; $2CAACB
-  JSR CODE_2CAA08                       ; $2CAACD
+  JSR SMW_ObjSetHighByte1               ; $2CAACD
   LDA.l DATA_2CAAA4,x                   ; $2CAAD0
-  JSR CODE_2CA95B                       ; $2CAAD4
+  JSR SMW_ObjStoreTileStepRight         ; $2CAAD4
   JMP CODE_2CAAE4                       ; $2CAAD7
 CODE_2CAADA:
-  JSR CODE_2CAA08                       ; $2CAADA
+  JSR SMW_ObjSetHighByte1               ; $2CAADA
   LDA.l DATA_2CAAAC,x                   ; $2CAADD
-  JSR CODE_2CA95B                       ; $2CAAE1
+  JSR SMW_ObjStoreTileStepRight         ; $2CAAE1
 
 CODE_2CAAE4:
   CPX.b #$04                            ; $2CAAE4
@@ -519,21 +519,21 @@ CODE_2CAAE4:
 CODE_2CAAEF:
   DEC.b $01                             ; $2CAAEF
   BNE CODE_2CAAC9                       ; $2CAAF1
-  JSR CODE_2CAA08                       ; $2CAAF3
+  JSR SMW_ObjSetHighByte1               ; $2CAAF3
   LDA.l DATA_2CAAA4,x                   ; $2CAAF6
   STA.b [$6B],y                         ; $2CAAFA
 
 CODE_2CAAFC:
   LDA.b $00                             ; $2CAAFC
   STA.b $01                             ; $2CAAFE
-  JSR CODE_2CA6BA                       ; $2CAB00
-  JSR CODE_2CA97D                       ; $2CAB03
+  JSR SMW_ObjRestorePointer             ; $2CAB00
+  JSR SMW_ObjStepDown                   ; $2CAB03
   INX                                   ; $2CAB06
   TXA                                   ; $2CAB07
   AND.b #$01                            ; $2CAB08
   BNE CODE_2CAAC9                       ; $2CAB0A
   RTS                                   ; $2CAB0C
-CODE_2CAB0D:
+SMW_Obj_11:
   LDY.b $57                             ; $2CAB0D
   LDA.b $59                             ; $2CAB0F
   LSR                                   ; $2CAB11
@@ -541,56 +541,56 @@ CODE_2CAB0D:
   LSR                                   ; $2CAB13
   LSR                                   ; $2CAB14
   TAX                                   ; $2CAB15
-  JSR CODE_2CAA08                       ; $2CAB16
+  JSR SMW_ObjSetHighByte1               ; $2CAB16
   LDA.b #$41                            ; $2CAB19
   STA.b [$6B],y                         ; $2CAB1B
-  JSR CODE_2CA97D                       ; $2CAB1D
+  JSR SMW_ObjStepDown                   ; $2CAB1D
   DEX                                   ; $2CAB20
   BMI CODE_2CAB3D                       ; $2CAB21
-  JSR CODE_2CAA08                       ; $2CAB23
+  JSR SMW_ObjSetHighByte1               ; $2CAB23
   LDA.b #$42                            ; $2CAB26
   STA.b [$6B],y                         ; $2CAB28
-  JSR CODE_2CA97D                       ; $2CAB2A
+  JSR SMW_ObjStepDown                   ; $2CAB2A
   DEX                                   ; $2CAB2D
   BMI CODE_2CAB3D                       ; $2CAB2E
 CODE_2CAB30:
-  JSR CODE_2CAA08                       ; $2CAB30
+  JSR SMW_ObjSetHighByte1               ; $2CAB30
   LDA.b #$43                            ; $2CAB33
   STA.b [$6B],y                         ; $2CAB35
-  JSR CODE_2CA97D                       ; $2CAB37
+  JSR SMW_ObjStepDown                   ; $2CAB37
   DEX                                   ; $2CAB3A
   BPL CODE_2CAB30                       ; $2CAB3B
 CODE_2CAB3D:
   RTS                                   ; $2CAB3D
-CODE_2CAB3E:
+SMW_Obj_12:
   LDA.b $59                             ; $2CAB3E
   AND.b #$0F                            ; $2CAB40
 
 CODE_2CAB42:
   CMP.b #$0A                            ; $2CAB42
-  BMI CODE_2CAB4C                       ; $2CAB44
+  BMI SMW_RunSlopeObject                ; $2CAB44
   SEC                                   ; $2CAB46
   SBC.b #$0A                            ; $2CAB47
   JMP CODE_2CAB42                       ; $2CAB49
-CODE_2CAB4C:
-  JSL SMW_JumpEngineLong                ; $2CAB4C
+SMW_RunSlopeObject:
+  JSL SMW_JumpEngineLong                ; $2CAB4C  object $12: JSL SMW_JumpEngineLong on ($59 & $0F) mod 10
 DATA_2CAB50:
-  dl CODE_2CAB6E                        ; $2CAB50
-  dl CODE_2CAC21                        ; $2CAB53
-  dl CODE_2CAC92                        ; $2CAB56
-  dl CODE_2CAD44                        ; $2CAB59
-  dl CODE_2CADA3                        ; $2CAB5C
-  dl CODE_2CADEB                        ; $2CAB5F
-  dl CODE_2CAE6D                        ; $2CAB62
-  dl CODE_2CAEFC                        ; $2CAB65
-  dl CODE_2CAF61                        ; $2CAB68
-  dl CODE_2CAFEA                        ; $2CAB6B
-CODE_2CAB6E:
+  dl SMW_SlopeObj_00                    ; $2CAB50
+  dl SMW_SlopeObj_01                    ; $2CAB53
+  dl SMW_SlopeObj_02                    ; $2CAB56
+  dl SMW_SlopeObj_03                    ; $2CAB59
+  dl SMW_SlopeObj_04                    ; $2CAB5C
+  dl SMW_SlopeObj_05                    ; $2CAB5F
+  dl SMW_SlopeObj_06                    ; $2CAB62
+  dl SMW_SlopeObj_07                    ; $2CAB65
+  dl SMW_SlopeObj_08                    ; $2CAB68
+  dl SMW_SlopeObj_09                    ; $2CAB6B
+SMW_SlopeObj_00:
   LDY.b $57                             ; $2CAB6E
   LDA.b #$01                            ; $2CAB70
   STA.b $02                             ; $2CAB72
   STA.b $00                             ; $2CAB74
-  JSR CODE_2CA6B1                       ; $2CAB76
+  JSR SMW_ObjSavePointer                ; $2CAB76
   LDA.b $59                             ; $2CAB79
   LSR                                   ; $2CAB7B
   LSR                                   ; $2CAB7C
@@ -601,35 +601,35 @@ CODE_2CAB6E:
 
 CODE_2CAB83:
   LDX.b $02                             ; $2CAB83
-  JSR CODE_2CAA08                       ; $2CAB85
+  JSR SMW_ObjSetHighByte1               ; $2CAB85
   LDA.b #$96                            ; $2CAB88
-  JSR CODE_2CABFD                       ; $2CAB8A
-  JSR CODE_2CAA08                       ; $2CAB8D
+  JSR SMW_ObjStoreTileBlend             ; $2CAB8A
+  JSR SMW_ObjSetHighByte1               ; $2CAB8D
   LDA.b #$9B                            ; $2CAB90
-  JSR CODE_2CABFD                       ; $2CAB92
+  JSR SMW_ObjStoreTileBlend             ; $2CAB92
   DEX                                   ; $2CAB95
   DEX                                   ; $2CAB96
   BMI CODE_2CABB8                       ; $2CAB97
 
 CODE_2CAB99:
-  JSR CODE_2CAA08                       ; $2CAB99
+  JSR SMW_ObjSetHighByte1               ; $2CAB99
   LDA.b #$DE                            ; $2CAB9C
-  JSR CODE_2CA95B                       ; $2CAB9E
-  JSR CODE_2CAA08                       ; $2CABA1
+  JSR SMW_ObjStoreTileStepRight         ; $2CAB9E
+  JSR SMW_ObjSetHighByte1               ; $2CABA1
   LDA.b #$E6                            ; $2CABA4
-  JSR CODE_2CA95B                       ; $2CABA6
+  JSR SMW_ObjStoreTileStepRight         ; $2CABA6
   DEX                                   ; $2CABA9
   JMP CODE_2CABB5                       ; $2CABAA
 CODE_2CABAD:
-  JSR CODE_2CAA0D                       ; $2CABAD
+  JSR SMW_ObjSetHighByte0               ; $2CABAD
   LDA.b #$3F                            ; $2CABB0
-  JSR CODE_2CA95B                       ; $2CABB2
+  JSR SMW_ObjStoreTileStepRight         ; $2CABB2
 
 CODE_2CABB5:
   DEX                                   ; $2CABB5
   BPL CODE_2CABAD                       ; $2CABB6
 CODE_2CABB8:
-  JSR CODE_2CA6BA                       ; $2CABB8
+  JSR SMW_ObjRestorePointer             ; $2CABB8
   INC.b $02                             ; $2CABBB
   INC.b $02                             ; $2CABBD
   DEC.b $00                             ; $2CABBF
@@ -642,7 +642,7 @@ CODE_2CABC8:
   ADC.b #$0E                            ; $2CABCB
   TAY                                   ; $2CABCD
   BCC CODE_2CABD3                       ; $2CABCE
-  JSR CODE_2CA987                       ; $2CABD0
+  JSR SMW_ObjCarryPointerHigh           ; $2CABD0
 CODE_2CABD3:
   TYA                                   ; $2CABD3
   AND.b #$0F                            ; $2CABD4
@@ -653,9 +653,9 @@ CODE_2CABD3:
   ADC.b #$10                            ; $2CABDC
   TAY                                   ; $2CABDE
   BCC CODE_2CABE4                       ; $2CABDF
-  JSR CODE_2CA987                       ; $2CABE1
+  JSR SMW_ObjCarryPointerHigh           ; $2CABE1
 CODE_2CABE4:
-  JSR CODE_2CA9D6                       ; $2CABE4
+  JSR SMW_ObjPrevScreen                 ; $2CABE4
 CODE_2CABE7:
   STY.b $57                             ; $2CABE7
   JMP CODE_2CAB83                       ; $2CABE9
@@ -663,7 +663,7 @@ CODE_2CABEC:
   LDX.b $02                             ; $2CABEC
   DEX                                   ; $2CABEE
   DEX                                   ; $2CABEF
-  JSR CODE_2CA97D                       ; $2CABF0
+  JSR SMW_ObjStepDown                   ; $2CABF0
   JMP CODE_2CAB99                       ; $2CABF3
 
 CODE_2CABF6:
@@ -675,8 +675,8 @@ DATA_2CABFA:
 ; data, 3 bytes (extent guessed); from read at $2CAC14
   incbin "!baserom":$162BFA..$162BFD    ; $2CABFA-$2CABFC (3 bytes)
 
-CODE_2CABFD:
-  STA.b $0C                             ; $2CABFD
+SMW_ObjStoreTileBlend:
+  STA.b $0C                             ; $2CABFD  tile A, +offset $2CABFA if the existing tile is in $2CABF7
   TXA                                   ; $2CABFF
   PHA                                   ; $2CAC00
   LDX.b #$02                            ; $2CAC01
@@ -697,8 +697,8 @@ CODE_2CAC1A:
   PLA                                   ; $2CAC1A
   TAX                                   ; $2CAC1B
   LDA.b $0C                             ; $2CAC1C
-  JMP CODE_2CA95B                       ; $2CAC1E
-CODE_2CAC21:
+  JMP SMW_ObjStoreTileStepRight         ; $2CAC1E
+SMW_SlopeObj_01:
   LDY.b $57                             ; $2CAC21
   LDA.b $59                             ; $2CAC23
   LSR                                   ; $2CAC25
@@ -709,31 +709,31 @@ CODE_2CAC21:
   INC.b $00                             ; $2CAC2B
   LDA.b #$00                            ; $2CAC2D
   STA.b $02                             ; $2CAC2F
-  JSR CODE_2CA6B1                       ; $2CAC31
+  JSR SMW_ObjSavePointer                ; $2CAC31
 
 CODE_2CAC34:
   LDX.b $02                             ; $2CAC34
-  JSR CODE_2CAA08                       ; $2CAC36
+  JSR SMW_ObjSetHighByte1               ; $2CAC36
   LDA.b #$AA                            ; $2CAC39
-  JSR CODE_2CABFD                       ; $2CAC3B
+  JSR SMW_ObjStoreTileBlend             ; $2CAC3B
 
 CODE_2CAC3E:
   DEX                                   ; $2CAC3E
   BMI CODE_2CAC57                       ; $2CAC3F
-  JSR CODE_2CAA08                       ; $2CAC41
+  JSR SMW_ObjSetHighByte1               ; $2CAC41
   LDA.b #$E2                            ; $2CAC44
-  JSR CODE_2CA95B                       ; $2CAC46
+  JSR SMW_ObjStoreTileStepRight         ; $2CAC46
   JMP CODE_2CAC54                       ; $2CAC49
 CODE_2CAC4C:
-  JSR CODE_2CAA0D                       ; $2CAC4C
+  JSR SMW_ObjSetHighByte0               ; $2CAC4C
   LDA.b #$3F                            ; $2CAC4F
-  JSR CODE_2CA95B                       ; $2CAC51
+  JSR SMW_ObjStoreTileStepRight         ; $2CAC51
 
 CODE_2CAC54:
   DEX                                   ; $2CAC54
   BPL CODE_2CAC4C                       ; $2CAC55
 CODE_2CAC57:
-  JSR CODE_2CA6BA                       ; $2CAC57
+  JSR SMW_ObjRestorePointer             ; $2CAC57
   INC.b $02                             ; $2CAC5A
   DEC.b $00                             ; $2CAC5C
   BEQ CODE_2CAC89                       ; $2CAC5E
@@ -745,7 +745,7 @@ CODE_2CAC65:
   ADC.b #$0F                            ; $2CAC68
   TAY                                   ; $2CAC6A
   BCC CODE_2CAC70                       ; $2CAC6B
-  JSR CODE_2CA987                       ; $2CAC6D
+  JSR SMW_ObjCarryPointerHigh           ; $2CAC6D
 CODE_2CAC70:
   TYA                                   ; $2CAC70
   AND.b #$0F                            ; $2CAC71
@@ -756,25 +756,25 @@ CODE_2CAC70:
   ADC.b #$10                            ; $2CAC79
   TAY                                   ; $2CAC7B
   BCC CODE_2CAC81                       ; $2CAC7C
-  JSR CODE_2CA987                       ; $2CAC7E
+  JSR SMW_ObjCarryPointerHigh           ; $2CAC7E
 CODE_2CAC81:
-  JSR CODE_2CA9D6                       ; $2CAC81
+  JSR SMW_ObjPrevScreen                 ; $2CAC81
 CODE_2CAC84:
   STY.b $57                             ; $2CAC84
   JMP CODE_2CAC34                       ; $2CAC86
 CODE_2CAC89:
   LDX.b $02                             ; $2CAC89
-  JSR CODE_2CA97D                       ; $2CAC8B
+  JSR SMW_ObjStepDown                   ; $2CAC8B
   JMP CODE_2CAC3E                       ; $2CAC8E
 
 CODE_2CAC91:
   RTS                                   ; $2CAC91
-CODE_2CAC92:
+SMW_SlopeObj_02:
   LDY.b $57                             ; $2CAC92
   LDA.b #$03                            ; $2CAC94
   STA.b $02                             ; $2CAC96
   STA.b $00                             ; $2CAC98
-  JSR CODE_2CA6B1                       ; $2CAC9A
+  JSR SMW_ObjSavePointer                ; $2CAC9A
   LDA.b $59                             ; $2CAC9D
   LSR                                   ; $2CAC9F
   LSR                                   ; $2CACA0
@@ -785,18 +785,18 @@ CODE_2CAC92:
 
 CODE_2CACA7:
   LDX.b $02                             ; $2CACA7
-  JSR CODE_2CAA08                       ; $2CACA9
+  JSR SMW_ObjSetHighByte1               ; $2CACA9
   LDA.b #$6E                            ; $2CACAC
-  JSR CODE_2CABFD                       ; $2CACAE
-  JSR CODE_2CAA08                       ; $2CACB1
+  JSR SMW_ObjStoreTileBlend             ; $2CACAE
+  JSR SMW_ObjSetHighByte1               ; $2CACB1
   LDA.b #$73                            ; $2CACB4
-  JSR CODE_2CABFD                       ; $2CACB6
-  JSR CODE_2CAA08                       ; $2CACB9
+  JSR SMW_ObjStoreTileBlend             ; $2CACB6
+  JSR SMW_ObjSetHighByte1               ; $2CACB9
   LDA.b #$78                            ; $2CACBC
-  JSR CODE_2CABFD                       ; $2CACBE
-  JSR CODE_2CAA08                       ; $2CACC1
+  JSR SMW_ObjStoreTileBlend             ; $2CACBE
+  JSR SMW_ObjSetHighByte1               ; $2CACC1
   LDA.b #$7D                            ; $2CACC4
-  JSR CODE_2CABFD                       ; $2CACC6
+  JSR SMW_ObjStoreTileBlend             ; $2CACC6
   DEX                                   ; $2CACC9
   DEX                                   ; $2CACCA
   DEX                                   ; $2CACCB
@@ -804,32 +804,32 @@ CODE_2CACA7:
   BMI CODE_2CAD00                       ; $2CACCD
 
 CODE_2CACCF:
-  JSR CODE_2CAA08                       ; $2CACCF
+  JSR SMW_ObjSetHighByte1               ; $2CACCF
   LDA.b #$D8                            ; $2CACD2
-  JSR CODE_2CA95B                       ; $2CACD4
-  JSR CODE_2CAA08                       ; $2CACD7
+  JSR SMW_ObjStoreTileStepRight         ; $2CACD4
+  JSR SMW_ObjSetHighByte1               ; $2CACD7
   LDA.b #$DA                            ; $2CACDA
-  JSR CODE_2CA95B                       ; $2CACDC
-  JSR CODE_2CAA08                       ; $2CACDF
+  JSR SMW_ObjStoreTileStepRight         ; $2CACDC
+  JSR SMW_ObjSetHighByte1               ; $2CACDF
   LDA.b #$E6                            ; $2CACE2
-  JSR CODE_2CA95B                       ; $2CACE4
-  JSR CODE_2CAA08                       ; $2CACE7
+  JSR SMW_ObjStoreTileStepRight         ; $2CACE4
+  JSR SMW_ObjSetHighByte1               ; $2CACE7
   LDA.b #$E6                            ; $2CACEA
-  JSR CODE_2CA95B                       ; $2CACEC
+  JSR SMW_ObjStoreTileStepRight         ; $2CACEC
   DEX                                   ; $2CACEF
   DEX                                   ; $2CACF0
   DEX                                   ; $2CACF1
   JMP CODE_2CACFD                       ; $2CACF2
 CODE_2CACF5:
-  JSR CODE_2CAA0D                       ; $2CACF5
+  JSR SMW_ObjSetHighByte0               ; $2CACF5
   LDA.b #$3F                            ; $2CACF8
-  JSR CODE_2CA95B                       ; $2CACFA
+  JSR SMW_ObjStoreTileStepRight         ; $2CACFA
 
 CODE_2CACFD:
   DEX                                   ; $2CACFD
   BPL CODE_2CACF5                       ; $2CACFE
 CODE_2CAD00:
-  JSR CODE_2CA6BA                       ; $2CAD00
+  JSR SMW_ObjRestorePointer             ; $2CAD00
   LDA.b $02                             ; $2CAD03
   CLC                                   ; $2CAD05
   ADC.b #$04                            ; $2CAD06
@@ -844,7 +844,7 @@ CODE_2CAD13:
   ADC.b #$0C                            ; $2CAD16
   TAY                                   ; $2CAD18
   BCC CODE_2CAD1E                       ; $2CAD19
-  JSR CODE_2CA987                       ; $2CAD1B
+  JSR SMW_ObjCarryPointerHigh           ; $2CAD1B
 CODE_2CAD1E:
   TYA                                   ; $2CAD1E
   AND.b #$0F                            ; $2CAD1F
@@ -855,9 +855,9 @@ CODE_2CAD1E:
   ADC.b #$10                            ; $2CAD27
   TAY                                   ; $2CAD29
   BCC CODE_2CAD2F                       ; $2CAD2A
-  JSR CODE_2CA987                       ; $2CAD2C
+  JSR SMW_ObjCarryPointerHigh           ; $2CAD2C
 CODE_2CAD2F:
-  JSR CODE_2CA9D6                       ; $2CAD2F
+  JSR SMW_ObjPrevScreen                 ; $2CAD2F
 CODE_2CAD32:
   STY.b $57                             ; $2CAD32
   JMP CODE_2CACA7                       ; $2CAD34
@@ -867,17 +867,17 @@ CODE_2CAD37:
   DEX                                   ; $2CAD3A
   DEX                                   ; $2CAD3B
   DEX                                   ; $2CAD3C
-  JSR CODE_2CA97D                       ; $2CAD3D
+  JSR SMW_ObjStepDown                   ; $2CAD3D
   JMP CODE_2CACCF                       ; $2CAD40
 
 CODE_2CAD43:
   RTS                                   ; $2CAD43
-CODE_2CAD44:
+SMW_SlopeObj_03:
   LDY.b $57                             ; $2CAD44
   LDX.b #$01                            ; $2CAD46
   STX.b $02                             ; $2CAD48
   STX.b $00                             ; $2CAD4A
-  JSR CODE_2CA6B1                       ; $2CAD4C
+  JSR SMW_ObjSavePointer                ; $2CAD4C
   LDA.b $59                             ; $2CAD4F
   LSR                                   ; $2CAD51
   LSR                                   ; $2CAD52
@@ -887,34 +887,34 @@ CODE_2CAD44:
   INC.b $00                             ; $2CAD57
   JMP CODE_2CAD7F                       ; $2CAD59
 CODE_2CAD5C:
-  JSR CODE_2CAA0D                       ; $2CAD5C
+  JSR SMW_ObjSetHighByte0               ; $2CAD5C
   LDA.b #$3F                            ; $2CAD5F
-  JSR CODE_2CA95B                       ; $2CAD61
+  JSR SMW_ObjStoreTileStepRight         ; $2CAD61
   DEX                                   ; $2CAD64
 
 CODE_2CAD65:
   CPX.b #$03                            ; $2CAD65
   BNE CODE_2CAD5C                       ; $2CAD67
-  JSR CODE_2CAA08                       ; $2CAD69
+  JSR SMW_ObjSetHighByte1               ; $2CAD69
   LDA.b #$E6                            ; $2CAD6C
-  JSR CODE_2CA95B                       ; $2CAD6E
-  JSR CODE_2CAA08                       ; $2CAD71
+  JSR SMW_ObjStoreTileStepRight         ; $2CAD6E
+  JSR SMW_ObjSetHighByte1               ; $2CAD71
   LDA.b #$E0                            ; $2CAD74
-  JSR CODE_2CA95B                       ; $2CAD76
+  JSR SMW_ObjStoreTileStepRight         ; $2CAD76
   DEX                                   ; $2CAD79
   DEX                                   ; $2CAD7A
   LDA.b $00                             ; $2CAD7B
   BEQ CODE_2CAD9F                       ; $2CAD7D
 
 CODE_2CAD7F:
-  JSR CODE_2CAA08                       ; $2CAD7F
+  JSR SMW_ObjSetHighByte1               ; $2CAD7F
   LDA.b #$A0                            ; $2CAD82
-  JSR CODE_2CABFD                       ; $2CAD84
-  JSR CODE_2CAA08                       ; $2CAD87
+  JSR SMW_ObjStoreTileBlend             ; $2CAD84
+  JSR SMW_ObjSetHighByte1               ; $2CAD87
   LDA.b #$A5                            ; $2CAD8A
-  JSR CODE_2CABFD                       ; $2CAD8C
-  JSR CODE_2CA6BA                       ; $2CAD8F
-  JSR CODE_2CA97D                       ; $2CAD92
+  JSR SMW_ObjStoreTileBlend             ; $2CAD8C
+  JSR SMW_ObjRestorePointer             ; $2CAD8F
+  JSR SMW_ObjStepDown                   ; $2CAD92
   INC.b $02                             ; $2CAD95
   INC.b $02                             ; $2CAD97
   LDX.b $02                             ; $2CAD99
@@ -924,12 +924,12 @@ CODE_2CAD9F:
   RTS                                   ; $2CAD9F
 CODE_2CADA0:
   JMP CODE_2CAD65                       ; $2CADA0
-CODE_2CADA3:
+SMW_SlopeObj_04:
   LDY.b $57                             ; $2CADA3
   LDX.b #$00                            ; $2CADA5
   STX.b $02                             ; $2CADA7
   STX.b $00                             ; $2CADA9
-  JSR CODE_2CA6B1                       ; $2CADAB
+  JSR SMW_ObjSavePointer                ; $2CADAB
   LDA.b $59                             ; $2CADAE
   LSR                                   ; $2CADB0
   LSR                                   ; $2CADB1
@@ -939,36 +939,36 @@ CODE_2CADA3:
   INC.b $00                             ; $2CADB6
   JMP CODE_2CADD0                       ; $2CADB8
 CODE_2CADBB:
-  JSR CODE_2CAA0D                       ; $2CADBB
+  JSR SMW_ObjSetHighByte0               ; $2CADBB
   LDA.b #$3F                            ; $2CADBE
-  JSR CODE_2CA95B                       ; $2CADC0
+  JSR SMW_ObjStoreTileStepRight         ; $2CADC0
   DEX                                   ; $2CADC3
 CODE_2CADC4:
   CPX.b #$01                            ; $2CADC4
   BNE CODE_2CADBB                       ; $2CADC6
-  JSR CODE_2CAA08                       ; $2CADC8
+  JSR SMW_ObjSetHighByte1               ; $2CADC8
   LDA.b #$E4                            ; $2CADCB
-  JSR CODE_2CA95B                       ; $2CADCD
+  JSR SMW_ObjStoreTileStepRight         ; $2CADCD
 
 CODE_2CADD0:
   LDA.b $00                             ; $2CADD0
   BEQ CODE_2CADEA                       ; $2CADD2
-  JSR CODE_2CAA08                       ; $2CADD4
+  JSR SMW_ObjSetHighByte1               ; $2CADD4
   LDA.b #$AF                            ; $2CADD7
-  JSR CODE_2CABFD                       ; $2CADD9
-  JSR CODE_2CA6BA                       ; $2CADDC
-  JSR CODE_2CA97D                       ; $2CADDF
+  JSR SMW_ObjStoreTileBlend             ; $2CADD9
+  JSR SMW_ObjRestorePointer             ; $2CADDC
+  JSR SMW_ObjStepDown                   ; $2CADDF
   INC.b $02                             ; $2CADE2
   LDX.b $02                             ; $2CADE4
   DEC.b $00                             ; $2CADE6
   BPL CODE_2CADC4                       ; $2CADE8
 CODE_2CADEA:
   RTS                                   ; $2CADEA
-CODE_2CADEB:
+SMW_SlopeObj_05:
   LDY.b $57                             ; $2CADEB
   LDX.b #$03                            ; $2CADED
   STX.b $02                             ; $2CADEF
-  JSR CODE_2CA6B1                       ; $2CADF1
+  JSR SMW_ObjSavePointer                ; $2CADF1
   LDA.b $59                             ; $2CADF4
   LSR                                   ; $2CADF6
   LSR                                   ; $2CADF7
@@ -978,26 +978,26 @@ CODE_2CADEB:
   INC.b $00                             ; $2CADFC
   JMP CODE_2CAE36                       ; $2CADFE
 CODE_2CAE01:
-  JSR CODE_2CAA0D                       ; $2CAE01
+  JSR SMW_ObjSetHighByte0               ; $2CAE01
   LDA.b #$3F                            ; $2CAE04
-  JSR CODE_2CA95B                       ; $2CAE06
+  JSR SMW_ObjStoreTileStepRight         ; $2CAE06
   DEX                                   ; $2CAE09
 
 CODE_2CAE0A:
   CPX.b #$07                            ; $2CAE0A
   BNE CODE_2CAE01                       ; $2CAE0C
-  JSR CODE_2CAA08                       ; $2CAE0E
+  JSR SMW_ObjSetHighByte1               ; $2CAE0E
   LDA.b #$E6                            ; $2CAE11
-  JSR CODE_2CA95B                       ; $2CAE13
-  JSR CODE_2CAA08                       ; $2CAE16
+  JSR SMW_ObjStoreTileStepRight         ; $2CAE13
+  JSR SMW_ObjSetHighByte1               ; $2CAE16
   LDA.b #$E6                            ; $2CAE19
-  JSR CODE_2CA95B                       ; $2CAE1B
-  JSR CODE_2CAA08                       ; $2CAE1E
+  JSR SMW_ObjStoreTileStepRight         ; $2CAE1B
+  JSR SMW_ObjSetHighByte1               ; $2CAE1E
   LDA.b #$DB                            ; $2CAE21
-  JSR CODE_2CA95B                       ; $2CAE23
-  JSR CODE_2CAA08                       ; $2CAE26
+  JSR SMW_ObjStoreTileStepRight         ; $2CAE23
+  JSR SMW_ObjSetHighByte1               ; $2CAE26
   LDA.b #$DC                            ; $2CAE29
-  JSR CODE_2CA95B                       ; $2CAE2B
+  JSR SMW_ObjStoreTileStepRight         ; $2CAE2B
   DEX                                   ; $2CAE2E
   DEX                                   ; $2CAE2F
   DEX                                   ; $2CAE30
@@ -1006,20 +1006,20 @@ CODE_2CAE0A:
   BEQ CODE_2CAE69                       ; $2CAE34
 
 CODE_2CAE36:
-  JSR CODE_2CAA08                       ; $2CAE36
+  JSR SMW_ObjSetHighByte1               ; $2CAE36
   LDA.b #$82                            ; $2CAE39
-  JSR CODE_2CABFD                       ; $2CAE3B
-  JSR CODE_2CAA08                       ; $2CAE3E
+  JSR SMW_ObjStoreTileBlend             ; $2CAE3B
+  JSR SMW_ObjSetHighByte1               ; $2CAE3E
   LDA.b #$87                            ; $2CAE41
-  JSR CODE_2CABFD                       ; $2CAE43
-  JSR CODE_2CAA08                       ; $2CAE46
+  JSR SMW_ObjStoreTileBlend             ; $2CAE43
+  JSR SMW_ObjSetHighByte1               ; $2CAE46
   LDA.b #$8C                            ; $2CAE49
-  JSR CODE_2CABFD                       ; $2CAE4B
-  JSR CODE_2CAA08                       ; $2CAE4E
+  JSR SMW_ObjStoreTileBlend             ; $2CAE4B
+  JSR SMW_ObjSetHighByte1               ; $2CAE4E
   LDA.b #$91                            ; $2CAE51
-  JSR CODE_2CABFD                       ; $2CAE53
-  JSR CODE_2CA6BA                       ; $2CAE56
-  JSR CODE_2CA97D                       ; $2CAE59
+  JSR SMW_ObjStoreTileBlend             ; $2CAE53
+  JSR SMW_ObjRestorePointer             ; $2CAE56
+  JSR SMW_ObjStepDown                   ; $2CAE59
   LDA.b $02                             ; $2CAE5C
   CLC                                   ; $2CAE5E
   ADC.b #$04                            ; $2CAE5F
@@ -1031,7 +1031,7 @@ CODE_2CAE69:
   RTS                                   ; $2CAE69
 CODE_2CAE6A:
   JMP CODE_2CAE0A                       ; $2CAE6A
-CODE_2CAE6D:
+SMW_SlopeObj_06:
   LDY.b $57                             ; $2CAE6D
   LDA.b $59                             ; $2CAE6F
   LSR                                   ; $2CAE71
@@ -1045,44 +1045,44 @@ CODE_2CAE6D:
   LDA.b #$00                            ; $2CAE7C
   STA.b $01                             ; $2CAE7E
   LDX.b $02                             ; $2CAE80
-  JSR CODE_2CA6B1                       ; $2CAE82
+  JSR SMW_ObjSavePointer                ; $2CAE82
   JMP CODE_2CAE9E                       ; $2CAE85
 
 CODE_2CAE88:
   LDX.b $02                             ; $2CAE88
-  JSR CODE_2CAA08                       ; $2CAE8A
+  JSR SMW_ObjSetHighByte1               ; $2CAE8A
   LDA.b #$C6                            ; $2CAE8D
-  JSR CODE_2CA95B                       ; $2CAE8F
-  JSR CODE_2CAA08                       ; $2CAE92
+  JSR SMW_ObjStoreTileStepRight         ; $2CAE8F
+  JSR SMW_ObjSetHighByte1               ; $2CAE92
   LDA.b #$C7                            ; $2CAE95
-  JSR CODE_2CA95B                       ; $2CAE97
+  JSR SMW_ObjStoreTileStepRight         ; $2CAE97
   DEX                                   ; $2CAE9A
   DEX                                   ; $2CAE9B
   BMI CODE_2CAEBD                       ; $2CAE9C
 
 CODE_2CAE9E:
-  JSR CODE_2CAA08                       ; $2CAE9E
+  JSR SMW_ObjSetHighByte1               ; $2CAE9E
   LDA.b #$EE                            ; $2CAEA1
-  JSR CODE_2CA95B                       ; $2CAEA3
-  JSR CODE_2CAA08                       ; $2CAEA6
+  JSR SMW_ObjStoreTileStepRight         ; $2CAEA3
+  JSR SMW_ObjSetHighByte1               ; $2CAEA6
   LDA.b #$F0                            ; $2CAEA9
-  JSR CODE_2CA95B                       ; $2CAEAB
+  JSR SMW_ObjStoreTileStepRight         ; $2CAEAB
   DEX                                   ; $2CAEAE
   JMP CODE_2CAEBA                       ; $2CAEAF
 CODE_2CAEB2:
-  JSR CODE_2CAA08                       ; $2CAEB2
+  JSR SMW_ObjSetHighByte1               ; $2CAEB2
   LDA.b #$65                            ; $2CAEB5
-  JSR CODE_2CA95B                       ; $2CAEB7
+  JSR SMW_ObjStoreTileStepRight         ; $2CAEB7
 
 CODE_2CAEBA:
   DEX                                   ; $2CAEBA
   BPL CODE_2CAEB2                       ; $2CAEBB
 CODE_2CAEBD:
-  JSR CODE_2CA6BA                       ; $2CAEBD
+  JSR SMW_ObjRestorePointer             ; $2CAEBD
   LDA.b $01                             ; $2CAEC0
   BNE CODE_2CAECC                       ; $2CAEC2
   INC.b $01                             ; $2CAEC4
-  JSR CODE_2CA97D                       ; $2CAEC6
+  JSR SMW_ObjStepDown                   ; $2CAEC6
   JMP CODE_2CAEF2                       ; $2CAEC9
 CODE_2CAECC:
   LDA.b $02                             ; $2CAECC
@@ -1094,7 +1094,7 @@ CODE_2CAECC:
   ADC.b #$12                            ; $2CAED6
   TAY                                   ; $2CAED8
   BCC CODE_2CAEDE                       ; $2CAED9
-  JSR CODE_2CA987                       ; $2CAEDB
+  JSR SMW_ObjCarryPointerHigh           ; $2CAEDB
 CODE_2CAEDE:
   TYA                                   ; $2CAEDE
   AND.b #$0F                            ; $2CAEDF
@@ -1105,9 +1105,9 @@ CODE_2CAEDE:
   SBC.b #$10                            ; $2CAEE7
   TAY                                   ; $2CAEE9
   BCS CODE_2CAEEF                       ; $2CAEEA
-  JSR CODE_2CA987                       ; $2CAEEC
+  JSR SMW_ObjCarryPointerHigh           ; $2CAEEC
 CODE_2CAEEF:
-  JSR CODE_2CA9EF                       ; $2CAEEF
+  JSR SMW_ObjNextScreen                 ; $2CAEEF
 
 CODE_2CAEF2:
   STY.b $57                             ; $2CAEF2
@@ -1116,7 +1116,7 @@ CODE_2CAEF2:
   JMP CODE_2CAE88                       ; $2CAEF8
 CODE_2CAEFB:
   RTS                                   ; $2CAEFB
-CODE_2CAEFC:
+SMW_SlopeObj_07:
   LDY.b $57                             ; $2CAEFC
   LDA.b $59                             ; $2CAEFE
   LSR                                   ; $2CAF00
@@ -1129,13 +1129,13 @@ CODE_2CAEFC:
   INC.b $02                             ; $2CAF09
   LDA.b #$00                            ; $2CAF0B
   STA.b $01                             ; $2CAF0D
-  JSR CODE_2CA6B1                       ; $2CAF0F
+  JSR SMW_ObjSavePointer                ; $2CAF0F
   LDX.b $02                             ; $2CAF12
   JMP CODE_2CAF20                       ; $2CAF14
 CODE_2CAF17:
-  JSR CODE_2CAA08                       ; $2CAF17
+  JSR SMW_ObjSetHighByte1               ; $2CAF17
   LDA.b #$65                            ; $2CAF1A
-  JSR CODE_2CA95B                       ; $2CAF1C
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF1C
   DEX                                   ; $2CAF1F
 
 CODE_2CAF20:
@@ -1143,34 +1143,34 @@ CODE_2CAF20:
   BPL CODE_2CAF17                       ; $2CAF22
   CPX.b #$02                            ; $2CAF24
   BMI CODE_2CAF3C                       ; $2CAF26
-  JSR CODE_2CAA08                       ; $2CAF28
+  JSR SMW_ObjSetHighByte1               ; $2CAF28
   LDA.b #$F0                            ; $2CAF2B
-  JSR CODE_2CA95B                       ; $2CAF2D
-  JSR CODE_2CAA08                       ; $2CAF30
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF2D
+  JSR SMW_ObjSetHighByte1               ; $2CAF30
   LDA.b #$EF                            ; $2CAF33
-  JSR CODE_2CA95B                       ; $2CAF35
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF35
   LDA.b $01                             ; $2CAF38
   BEQ CODE_2CAF4C                       ; $2CAF3A
 CODE_2CAF3C:
-  JSR CODE_2CAA08                       ; $2CAF3C
+  JSR SMW_ObjSetHighByte1               ; $2CAF3C
   LDA.b #$C8                            ; $2CAF3F
-  JSR CODE_2CA95B                       ; $2CAF41
-  JSR CODE_2CAA08                       ; $2CAF44
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF41
+  JSR SMW_ObjSetHighByte1               ; $2CAF44
   LDA.b #$C9                            ; $2CAF47
-  JSR CODE_2CA95B                       ; $2CAF49
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF49
 CODE_2CAF4C:
-  JSR CODE_2CA6BA                       ; $2CAF4C
+  JSR SMW_ObjRestorePointer             ; $2CAF4C
   LDA.b $02                             ; $2CAF4F
   SEC                                   ; $2CAF51
   SBC.b #$02                            ; $2CAF52
   STA.b $02                             ; $2CAF54
   TAX                                   ; $2CAF56
   INC.b $01                             ; $2CAF57
-  JSR CODE_2CA97D                       ; $2CAF59
+  JSR SMW_ObjStepDown                   ; $2CAF59
   DEC.b $00                             ; $2CAF5C
   BPL CODE_2CAF20                       ; $2CAF5E
   RTS                                   ; $2CAF60
-CODE_2CAF61:
+SMW_SlopeObj_08:
   LDY.b $57                             ; $2CAF61
   LDA.b $59                             ; $2CAF63
   LSR                                   ; $2CAF65
@@ -1183,37 +1183,37 @@ CODE_2CAF61:
   LDA.b #$00                            ; $2CAF6F
   STA.b $01                             ; $2CAF71
   LDX.b $02                             ; $2CAF73
-  JSR CODE_2CA6B1                       ; $2CAF75
+  JSR SMW_ObjSavePointer                ; $2CAF75
   JMP CODE_2CAF88                       ; $2CAF78
 
 CODE_2CAF7B:
   LDX.b $02                             ; $2CAF7B
-  JSR CODE_2CAA08                       ; $2CAF7D
+  JSR SMW_ObjSetHighByte1               ; $2CAF7D
   LDA.b #$C4                            ; $2CAF80
-  JSR CODE_2CA95B                       ; $2CAF82
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF82
   DEX                                   ; $2CAF85
   BMI CODE_2CAF9E                       ; $2CAF86
 
 CODE_2CAF88:
-  JSR CODE_2CAA08                       ; $2CAF88
+  JSR SMW_ObjSetHighByte1               ; $2CAF88
   LDA.b #$EC                            ; $2CAF8B
-  JSR CODE_2CA95B                       ; $2CAF8D
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF8D
   JMP CODE_2CAF9B                       ; $2CAF90
 CODE_2CAF93:
-  JSR CODE_2CAA08                       ; $2CAF93
+  JSR SMW_ObjSetHighByte1               ; $2CAF93
   LDA.b #$65                            ; $2CAF96
-  JSR CODE_2CA95B                       ; $2CAF98
+  JSR SMW_ObjStoreTileStepRight         ; $2CAF98
 
 CODE_2CAF9B:
   DEX                                   ; $2CAF9B
   BPL CODE_2CAF93                       ; $2CAF9C
 CODE_2CAF9E:
-  JSR CODE_2CA6BA                       ; $2CAF9E
+  JSR SMW_ObjRestorePointer             ; $2CAF9E
   LDA.b $01                             ; $2CAFA1
   BNE CODE_2CAFAF                       ; $2CAFA3
   INC.b $01                             ; $2CAFA5
   LDX.b $02                             ; $2CAFA7
-  JSR CODE_2CA97D                       ; $2CAFA9
+  JSR SMW_ObjStepDown                   ; $2CAFA9
   JMP CODE_2CAFD5                       ; $2CAFAC
 CODE_2CAFAF:
   LDA.b $02                             ; $2CAFAF
@@ -1225,7 +1225,7 @@ CODE_2CAFAF:
   ADC.b #$11                            ; $2CAFB9
   TAY                                   ; $2CAFBB
   BCC CODE_2CAFC1                       ; $2CAFBC
-  JSR CODE_2CA987                       ; $2CAFBE
+  JSR SMW_ObjCarryPointerHigh           ; $2CAFBE
 CODE_2CAFC1:
   TYA                                   ; $2CAFC1
   AND.b #$0F                            ; $2CAFC2
@@ -1238,7 +1238,7 @@ CODE_2CAFC1:
   BCS CODE_2CAFD2                       ; $2CAFCD
   JSR CODE_2CAFDF                       ; $2CAFCF
 CODE_2CAFD2:
-  JSR CODE_2CA9EF                       ; $2CAFD2
+  JSR SMW_ObjNextScreen                 ; $2CAFD2
 
 CODE_2CAFD5:
   STY.b $57                             ; $2CAFD5
@@ -1255,7 +1255,7 @@ CODE_2CAFDF:
   STA.b $6F                             ; $2CAFE5
   STA.b $05                             ; $2CAFE7
   RTS                                   ; $2CAFE9
-CODE_2CAFEA:
+SMW_SlopeObj_09:
   LDY.b $57                             ; $2CAFEA
   LDA.b $59                             ; $2CAFEC
   LSR                                   ; $2CAFEE
@@ -1266,13 +1266,13 @@ CODE_2CAFEA:
   STA.b $02                             ; $2CAFF4
   LDA.b #$00                            ; $2CAFF6
   STA.b $01                             ; $2CAFF8
-  JSR CODE_2CA6B1                       ; $2CAFFA
+  JSR SMW_ObjSavePointer                ; $2CAFFA
   LDX.b $02                             ; $2CAFFD
   JMP CODE_2CB00B                       ; $2CAFFF
 CODE_2CB002:
-  JSR CODE_2CAA08                       ; $2CB002
+  JSR SMW_ObjSetHighByte1               ; $2CB002
   LDA.b #$65                            ; $2CB005
-  JSR CODE_2CA95B                       ; $2CB007
+  JSR SMW_ObjStoreTileStepRight         ; $2CB007
   DEX                                   ; $2CB00A
 
 CODE_2CB00B:
@@ -1280,22 +1280,22 @@ CODE_2CB00B:
   BPL CODE_2CB002                       ; $2CB00D
   CPX.b #$01                            ; $2CB00F
   BMI CODE_2CB01F                       ; $2CB011
-  JSR CODE_2CAA08                       ; $2CB013
+  JSR SMW_ObjSetHighByte1               ; $2CB013
   LDA.b #$ED                            ; $2CB016
-  JSR CODE_2CA95B                       ; $2CB018
+  JSR SMW_ObjStoreTileStepRight         ; $2CB018
   LDA.b $01                             ; $2CB01B
   BEQ CODE_2CB027                       ; $2CB01D
 CODE_2CB01F:
-  JSR CODE_2CAA08                       ; $2CB01F
+  JSR SMW_ObjSetHighByte1               ; $2CB01F
   LDA.b #$C5                            ; $2CB022
-  JSR CODE_2CA95B                       ; $2CB024
+  JSR SMW_ObjStoreTileStepRight         ; $2CB024
 CODE_2CB027:
-  JSR CODE_2CA6BA                       ; $2CB027
+  JSR SMW_ObjRestorePointer             ; $2CB027
   LDX.b $02                             ; $2CB02A
   DEX                                   ; $2CB02C
   STX.b $02                             ; $2CB02D
   INC.b $01                             ; $2CB02F
-  JSR CODE_2CA97D                       ; $2CB031
+  JSR SMW_ObjStepDown                   ; $2CB031
   DEC.b $00                             ; $2CB034
   BPL CODE_2CB00B                       ; $2CB036
   RTS                                   ; $2CB038
@@ -1311,7 +1311,7 @@ DATA_2CB057:
 DATA_2CB066:
 ; data, 15 bytes (extent guessed); from read at $2CB0E9
   incbin "!baserom":$163066..$163075    ; $2CB066-$2CB074 (15 bytes)
-CODE_2CB075:
+SMW_Obj_13:
   LDY.b $57                             ; $2CB075
   LDA.b $59                             ; $2CB077
   LSR                                   ; $2CB079
@@ -1322,18 +1322,18 @@ CODE_2CB075:
   LDA.b $59                             ; $2CB07F
   AND.b #$0F                            ; $2CB081
   TAX                                   ; $2CB083
-  JSR CODE_2CAA0D                       ; $2CB084
+  JSR SMW_ObjSetHighByte0               ; $2CB084
   CPX.b #$03                            ; $2CB087
   BMI CODE_2CB08E                       ; $2CB089
-  JSR CODE_2CAA08                       ; $2CB08B
+  JSR SMW_ObjSetHighByte1               ; $2CB08B
 CODE_2CB08E:
   LDA.l DATA_2CB039,x                   ; $2CB08E
   JSR CODE_2CB114                       ; $2CB092
   STA.b [$6B],y                         ; $2CB095
-  JSR CODE_2CA97D                       ; $2CB097
+  JSR SMW_ObjStepDown                   ; $2CB097
   DEC.b $00                             ; $2CB09A
   BMI CODE_2CB0E2                       ; $2CB09C
-  JSR CODE_2CAA0D                       ; $2CB09E
+  JSR SMW_ObjSetHighByte0               ; $2CB09E
   CPX.b #$09                            ; $2CB0A1
   BPL CODE_2CB0AD                       ; $2CB0A3
   CPX.b #$07                            ; $2CB0A5
@@ -1341,16 +1341,16 @@ CODE_2CB08E:
   CPX.b #$03                            ; $2CB0A9
   BMI CODE_2CB0B0                       ; $2CB0AB
 CODE_2CB0AD:
-  JSR CODE_2CAA08                       ; $2CB0AD
+  JSR SMW_ObjSetHighByte1               ; $2CB0AD
 CODE_2CB0B0:
   LDA.l DATA_2CB048,x                   ; $2CB0B0
   JSR CODE_2CB198                       ; $2CB0B4
   STA.b [$6B],y                         ; $2CB0B7
-  JSR CODE_2CA97D                       ; $2CB0B9
+  JSR SMW_ObjStepDown                   ; $2CB0B9
   DEC.b $00                             ; $2CB0BC
   BMI CODE_2CB0E2                       ; $2CB0BE
 CODE_2CB0C0:
-  JSR CODE_2CAA0D                       ; $2CB0C0
+  JSR SMW_ObjSetHighByte0               ; $2CB0C0
   CPX.b #$09                            ; $2CB0C3
   BPL CODE_2CB0CF                       ; $2CB0C5
   CPX.b #$07                            ; $2CB0C7
@@ -1358,18 +1358,18 @@ CODE_2CB0C0:
   CPX.b #$03                            ; $2CB0CB
   BMI CODE_2CB0D2                       ; $2CB0CD
 CODE_2CB0CF:
-  JSR CODE_2CAA08                       ; $2CB0CF
+  JSR SMW_ObjSetHighByte1               ; $2CB0CF
 CODE_2CB0D2:
   LDA.l DATA_2CB057,x                   ; $2CB0D2
   JSR CODE_2CB198                       ; $2CB0D6
   STA.b [$6B],y                         ; $2CB0D9
-  JSR CODE_2CA97D                       ; $2CB0DB
+  JSR SMW_ObjStepDown                   ; $2CB0DB
   DEC.b $00                             ; $2CB0DE
   BPL CODE_2CB0C0                       ; $2CB0E0
 CODE_2CB0E2:
   CPX.b #$0B                            ; $2CB0E2
   BMI CODE_2CB0EF                       ; $2CB0E4
-  JSR CODE_2CAA08                       ; $2CB0E6
+  JSR SMW_ObjSetHighByte1               ; $2CB0E6
   LDA.l DATA_2CB066,x                   ; $2CB0E9
   STA.b [$6B],y                         ; $2CB0ED
 CODE_2CB0EF:
@@ -1417,7 +1417,7 @@ CODE_2CB14D:
   LDA.b $0C                             ; $2CB14D
   JMP CODE_2CB159                       ; $2CB14F
 CODE_2CB152:
-  JSR CODE_2CAA08                       ; $2CB152
+  JSR SMW_ObjSetHighByte1               ; $2CB152
   LDA.l DATA_2CB102,x                   ; $2CB155
 
 CODE_2CB159:
@@ -1453,21 +1453,21 @@ CODE_2CB1B0:
   LDA.b $0C                             ; $2CB1B9
   JMP CODE_2CB1C5                       ; $2CB1BB
 CODE_2CB1BE:
-  JSR CODE_2CAA08                       ; $2CB1BE
+  JSR SMW_ObjSetHighByte1               ; $2CB1BE
   LDA.l DATA_2CB17A,x                   ; $2CB1C1
 
 CODE_2CB1C5:
   LDX.b $0B                             ; $2CB1C5
 CODE_2CB1C7:
   RTS                                   ; $2CB1C7
-CODE_2CB1C8:
+SMW_Obj_21:
   LDA.b $59                             ; $2CB1C8
   STA.b $00                             ; $2CB1CA
   TAX                                   ; $2CB1CC
   LDA.b #$02                            ; $2CB1CD
   STA.b $02                             ; $2CB1CF
   JMP CODE_2CB1E3                       ; $2CB1D1
-CODE_2CB1D4:
+SMW_Obj_14:
   LDA.b $59                             ; $2CB1D4
   AND.b #$0F                            ; $2CB1D6
   STA.b $00                             ; $2CB1D8
@@ -1480,27 +1480,27 @@ CODE_2CB1D4:
   STA.b $02                             ; $2CB1E1
 
 CODE_2CB1E3:
-  JSR CODE_2CA6B1                       ; $2CB1E3
+  JSR SMW_ObjSavePointer                ; $2CB1E3
   LDY.b $57                             ; $2CB1E6
 CODE_2CB1E8:
-  JSR CODE_2CAA08                       ; $2CB1E8
+  JSR SMW_ObjSetHighByte1               ; $2CB1E8
   LDA.b #$00                            ; $2CB1EB
-  JSR CODE_2CA95B                       ; $2CB1ED
+  JSR SMW_ObjStoreTileStepRight         ; $2CB1ED
   DEX                                   ; $2CB1F0
   CPX.b #$FF                            ; $2CB1F1
   BNE CODE_2CB1E8                       ; $2CB1F3
   JMP CODE_2CB205                       ; $2CB1F5
 CODE_2CB1F8:
-  JSR CODE_2CAA0D                       ; $2CB1F8
+  JSR SMW_ObjSetHighByte0               ; $2CB1F8
   LDA.b #$3F                            ; $2CB1FB
-  JSR CODE_2CA95B                       ; $2CB1FD
+  JSR SMW_ObjStoreTileStepRight         ; $2CB1FD
   DEX                                   ; $2CB200
   CPX.b #$FF                            ; $2CB201
   BNE CODE_2CB1F8                       ; $2CB203
 
 CODE_2CB205:
-  JSR CODE_2CA6BA                       ; $2CB205
-  JSR CODE_2CA97D                       ; $2CB208
+  JSR SMW_ObjRestorePointer             ; $2CB205
+  JSR SMW_ObjStepDown                   ; $2CB208
   LDX.b $00                             ; $2CB20B
   DEC.b $02                             ; $2CB20D
   BPL CODE_2CB1F8                       ; $2CB20F
@@ -1523,7 +1523,7 @@ DATA_2CB21E:
 DATA_2CB221:
 ; data, 3 bytes (extent guessed); from read at $2CB299
   incbin "!baserom":$163221..$163224    ; $2CB221-$2CB223 (3 bytes)
-CODE_2CB224:
+SMW_Obj_15:
   LDY.b $57                             ; $2CB224
   LDA.b $59                             ; $2CB226
   AND.b #$0F                            ; $2CB228
@@ -1535,7 +1535,7 @@ CODE_2CB224:
   LSR                                   ; $2CB231
   STA.b $00                             ; $2CB232
   STA.b $01                             ; $2CB234
-  JSR CODE_2CA6B1                       ; $2CB236
+  JSR SMW_ObjSavePointer                ; $2CB236
   LDX.b #$00                            ; $2CB239
 
 CODE_2CB23B:
@@ -1546,7 +1546,7 @@ CODE_2CB23B:
   LDA.l DATA_2CB21B,x                   ; $2CB245
   STA.b $03                             ; $2CB249
 CODE_2CB24B:
-  JSR CODE_2CAA0D                       ; $2CB24B
+  JSR SMW_ObjSetHighByte0               ; $2CB24B
   LDA.b $03                             ; $2CB24E
   STA.b [$6B],y                         ; $2CB250
   TYA                                   ; $2CB252
@@ -1569,7 +1569,7 @@ CODE_2CB265:
   LDA.l DATA_2CB21E,x                   ; $2CB26F
   STA.b $03                             ; $2CB273
 CODE_2CB275:
-  JSR CODE_2CAA0D                       ; $2CB275
+  JSR SMW_ObjSetHighByte0               ; $2CB275
   LDA.b $03                             ; $2CB278
   STA.b [$6B],y                         ; $2CB27A
   TYA                                   ; $2CB27C
@@ -1592,17 +1592,17 @@ CODE_2CB28F:
   LDA.l DATA_2CB221,x                   ; $2CB299
   STA.b $03                             ; $2CB29D
 CODE_2CB29F:
-  JSR CODE_2CAA0D                       ; $2CB29F
+  JSR SMW_ObjSetHighByte0               ; $2CB29F
   LDA.b $03                             ; $2CB2A2
   STA.b [$6B],y                         ; $2CB2A4
-  JSR CODE_2CA6BA                       ; $2CB2A6
+  JSR SMW_ObjRestorePointer             ; $2CB2A6
   LDA.b $57                             ; $2CB2A9
   CLC                                   ; $2CB2AB
   ADC.b #$01                            ; $2CB2AC
   TAY                                   ; $2CB2AE
   AND.b #$0F                            ; $2CB2AF
   BNE CODE_2CB2BB                       ; $2CB2B1
-  JSR CODE_2CA9EF                       ; $2CB2B3
+  JSR SMW_ObjNextScreen                 ; $2CB2B3
   LDA.b $57                             ; $2CB2B6
   AND.b #$F0                            ; $2CB2B8
   TAY                                   ; $2CB2BA
@@ -1617,7 +1617,7 @@ CODE_2CB2BB:
 CODE_2CB2C9:
   RTS                                   ; $2CB2C9
   incbin "!baserom":$1632CA..$163336    ; $2CB2CA-$2CB335 (108 bytes)
-CODE_2CB336:
+SMW_Obj_16:
   LDY.b $57                             ; $2CB336
   LDA.b $59                             ; $2CB338
   AND.b #$0F                            ; $2CB33A
@@ -1629,7 +1629,7 @@ CODE_2CB336:
   LSR                                   ; $2CB343
   LSR                                   ; $2CB344
   STA.b $01                             ; $2CB345
-  JSR CODE_2CA6B1                       ; $2CB347
+  JSR SMW_ObjSavePointer                ; $2CB347
 
 CODE_2CB34A:
   TYA                                   ; $2CB34A
@@ -1673,22 +1673,22 @@ CODE_2CB380:
   TAX                                   ; $2CB38F
   PLA                                   ; $2CB390
   TAY                                   ; $2CB391
-  JSR CODE_2CAA0D                       ; $2CB392
+  JSR SMW_ObjSetHighByte0               ; $2CB392
   LDA.b #$2C                            ; $2CB395
   STA.b $0C                             ; $2CB397
   LDA.b $0F                             ; $2CB399
   BEQ CODE_2CB3A3                       ; $2CB39B
-  JSR CODE_2CA987                       ; $2CB39D
+  JSR SMW_ObjCarryPointerHigh           ; $2CB39D
   JMP CODE_2CB3A8                       ; $2CB3A0
 CODE_2CB3A3:
   LDA.b $0C                             ; $2CB3A3
-  JSR CODE_2CA95B                       ; $2CB3A5
+  JSR SMW_ObjStoreTileStepRight         ; $2CB3A5
 
 CODE_2CB3A8:
   DEX                                   ; $2CB3A8
   BPL CODE_2CB34A                       ; $2CB3A9
-  JSR CODE_2CA6BA                       ; $2CB3AB
-  JSR CODE_2CA97D                       ; $2CB3AE
+  JSR SMW_ObjRestorePointer             ; $2CB3AB
+  JSR SMW_ObjStepDown                   ; $2CB3AE
   LDX.b $00                             ; $2CB3B1
   DEC.b $01                             ; $2CB3B3
   BMI CODE_2CB3BA                       ; $2CB3B5
@@ -1698,7 +1698,7 @@ CODE_2CB3BA:
 DATA_2CB3BB:
 ; data, 2 bytes (extent guessed); from read at $2CB3CF
   incbin "!baserom":$1633BB..$1633BD    ; $2CB3BB-$2CB3BC (2 bytes)
-CODE_2CB3BD:
+SMW_Obj_17:
   LDY.b $57                             ; $2CB3BD
   LDA.b $59                             ; $2CB3BF
   AND.b #$0F                            ; $2CB3C1
@@ -1710,9 +1710,9 @@ CODE_2CB3BD:
   LSR                                   ; $2CB3CA
   TAX                                   ; $2CB3CB
 CODE_2CB3CC:
-  JSR CODE_2CAA08                       ; $2CB3CC
+  JSR SMW_ObjSetHighByte1               ; $2CB3CC
   LDA.l DATA_2CB3BB,x                   ; $2CB3CF
-  JSR CODE_2CA95B                       ; $2CB3D3
+  JSR SMW_ObjStoreTileStepRight         ; $2CB3D3
   DEC.b $00                             ; $2CB3D6
   BPL CODE_2CB3CC                       ; $2CB3D8
   RTS                                   ; $2CB3DA
@@ -1722,8 +1722,8 @@ DATA_2CB3DB:
 DATA_2CB3DF:
 ; data, 4 bytes (extent guessed); from read at $2CB411
   incbin "!baserom":$1633DF..$1633E3    ; $2CB3DF-$2CB3E2 (4 bytes)
-CODE_2CB3E3:
-  LDY.b $57                             ; $2CB3E3
+SMW_ObjFillTopAndBody:
+  LDY.b $57                             ; $2CB3E3  objects $18-$1B: top row from $2CB3DB, body from $2CB3DF (index obj-$18)
   LDA.b $59                             ; $2CB3E5
   AND.b #$0F                            ; $2CB3E7
   STA.b $00                             ; $2CB3E9
@@ -1738,24 +1738,24 @@ CODE_2CB3E3:
   SEC                                   ; $2CB3F6
   SBC.b #$17                            ; $2CB3F7
   TAX                                   ; $2CB3F9
-  JSR CODE_2CA6B1                       ; $2CB3FA
+  JSR SMW_ObjSavePointer                ; $2CB3FA
 CODE_2CB3FD:
-  JSR CODE_2CAA0D                       ; $2CB3FD
+  JSR SMW_ObjSetHighByte0               ; $2CB3FD
   LDA.l DATA_2CB3DB,x                   ; $2CB400
-  JSR CODE_2CA95B                       ; $2CB404
+  JSR SMW_ObjStoreTileStepRight         ; $2CB404
   DEC.b $02                             ; $2CB407
   BPL CODE_2CB3FD                       ; $2CB409
   JMP CODE_2CB41C                       ; $2CB40B
 CODE_2CB40E:
-  JSR CODE_2CAA0D                       ; $2CB40E
+  JSR SMW_ObjSetHighByte0               ; $2CB40E
   LDA.l DATA_2CB3DF,x                   ; $2CB411
-  JSR CODE_2CA95B                       ; $2CB415
+  JSR SMW_ObjStoreTileStepRight         ; $2CB415
   DEC.b $02                             ; $2CB418
   BPL CODE_2CB40E                       ; $2CB41A
 
 CODE_2CB41C:
-  JSR CODE_2CA6BA                       ; $2CB41C
-  JSR CODE_2CA97D                       ; $2CB41F
+  JSR SMW_ObjRestorePointer             ; $2CB41C
+  JSR SMW_ObjStepDown                   ; $2CB41F
   LDA.b $00                             ; $2CB422
   STA.b $02                             ; $2CB424
   DEC.b $01                             ; $2CB426
@@ -1764,33 +1764,33 @@ CODE_2CB41C:
 DATA_2CB42B:
 ; data, 2 bytes (extent guessed); from read at $2CB446
   incbin "!baserom":$16342B..$16342D    ; $2CB42B-$2CB42C (2 bytes)
-CODE_2CB42D:
+SMW_Obj_1C:
   LDY.b $57                             ; $2CB42D
   LDA.b $59                             ; $2CB42F
   AND.b #$0F                            ; $2CB431
   STA.b $00                             ; $2CB433
   STA.b $01                             ; $2CB435
-  JSR CODE_2CA6B1                       ; $2CB437
+  JSR SMW_ObjSavePointer                ; $2CB437
   LDX.b #$00                            ; $2CB43A
 CODE_2CB43C:
-  JSR CODE_2CAA0D                       ; $2CB43C
+  JSR SMW_ObjSetHighByte0               ; $2CB43C
   CPX.b #$00                            ; $2CB43F
   BEQ CODE_2CB446                       ; $2CB441
-  JSR CODE_2CAA08                       ; $2CB443
+  JSR SMW_ObjSetHighByte1               ; $2CB443
 CODE_2CB446:
   LDA.l DATA_2CB42B,x                   ; $2CB446
-  JSR CODE_2CA95B                       ; $2CB44A
+  JSR SMW_ObjStoreTileStepRight         ; $2CB44A
   DEC.b $01                             ; $2CB44D
   BPL CODE_2CB43C                       ; $2CB44F
-  JSR CODE_2CA6BA                       ; $2CB451
-  JSR CODE_2CA97D                       ; $2CB454
+  JSR SMW_ObjRestorePointer             ; $2CB451
+  JSR SMW_ObjStepDown                   ; $2CB454
   LDA.b $00                             ; $2CB457
   STA.b $01                             ; $2CB459
   INX                                   ; $2CB45B
   CPX.b #$02                            ; $2CB45C
   BNE CODE_2CB43C                       ; $2CB45E
   RTS                                   ; $2CB460
-CODE_2CB461:
+SMW_Obj_1D:
   LDY.b $57                             ; $2CB461
   LDA.b $59                             ; $2CB463
   LSR                                   ; $2CB465
@@ -1802,31 +1802,31 @@ CODE_2CB461:
   AND.b #$0F                            ; $2CB46D
   STA.b $01                             ; $2CB46F
   TAX                                   ; $2CB471
-  JSR CODE_2CA6B1                       ; $2CB472
+  JSR SMW_ObjSavePointer                ; $2CB472
   LDA.b $00                             ; $2CB475
   BEQ CODE_2CB490                       ; $2CB477
 CODE_2CB479:
-  JSR CODE_2CAA0D                       ; $2CB479
+  JSR SMW_ObjSetHighByte0               ; $2CB479
   LDA.b #$0B                            ; $2CB47C
-  JSR CODE_2CA95B                       ; $2CB47E
+  JSR SMW_ObjStoreTileStepRight         ; $2CB47E
   DEX                                   ; $2CB481
   BPL CODE_2CB479                       ; $2CB482
-  JSR CODE_2CA6BA                       ; $2CB484
-  JSR CODE_2CA97D                       ; $2CB487
+  JSR SMW_ObjRestorePointer             ; $2CB484
+  JSR SMW_ObjStepDown                   ; $2CB487
   LDX.b $01                             ; $2CB48A
   DEC.b $00                             ; $2CB48C
   BNE CODE_2CB479                       ; $2CB48E
 CODE_2CB490:
-  JSR CODE_2CAA0D                       ; $2CB490
+  JSR SMW_ObjSetHighByte0               ; $2CB490
   LDA.b #$0E                            ; $2CB493
-  JSR CODE_2CA95B                       ; $2CB495
+  JSR SMW_ObjStoreTileStepRight         ; $2CB495
   DEX                                   ; $2CB498
   BPL CODE_2CB490                       ; $2CB499
   RTS                                   ; $2CB49B
 DATA_2CB49C:
 ; data, 2 bytes (extent guessed); from read at $2CB4AD
   incbin "!baserom":$16349C..$16349E    ; $2CB49C-$2CB49D (2 bytes)
-CODE_2CB49E:
+SMW_Obj_1E:
   LDY.b $57                             ; $2CB49E
   LDA.b $59                             ; $2CB4A0
   LSR                                   ; $2CB4A2
@@ -1841,7 +1841,7 @@ CODE_2CB49E:
   JSR CODE_2CB4D9                       ; $2CB4B1
   JMP CODE_2CB4C0                       ; $2CB4B4
 CODE_2CB4B7:
-  JSR CODE_2CAA0D                       ; $2CB4B7
+  JSR SMW_ObjSetHighByte0               ; $2CB4B7
   LDA.l DATA_2CB49C,x                   ; $2CB4BA
   STA.b [$6B],y                         ; $2CB4BE
 
@@ -1851,7 +1851,7 @@ CODE_2CB4C0:
   ADC.b #$10                            ; $2CB4C2
   TAY                                   ; $2CB4C4
   BCC CODE_2CB4CA                       ; $2CB4C5
-  JSR CODE_2CA987                       ; $2CB4C7
+  JSR SMW_ObjCarryPointerHigh           ; $2CB4C7
 CODE_2CB4CA:
   DEC.b $00                             ; $2CB4CA
   BNE CODE_2CB4B7                       ; $2CB4CC
@@ -1879,7 +1879,7 @@ CODE_2CB4E8:
 CODE_2CB4F0:
   STA.b $0C                             ; $2CB4F0
 CODE_2CB4F2:
-  JSR CODE_2CAA0D                       ; $2CB4F2
+  JSR SMW_ObjSetHighByte0               ; $2CB4F2
   LDA.b $0C                             ; $2CB4F5
   STA.b [$6B],y                         ; $2CB4F7
   RTS                                   ; $2CB4F9
@@ -1905,11 +1905,11 @@ CODE_2CB50D:
 CODE_2CB515:
   STA.b $0C                             ; $2CB515
 CODE_2CB517:
-  JSR CODE_2CAA0D                       ; $2CB517
+  JSR SMW_ObjSetHighByte0               ; $2CB517
   LDA.b $0C                             ; $2CB51A
   STA.b [$6B],y                         ; $2CB51C
   RTS                                   ; $2CB51E
-CODE_2CB51F:
+SMW_Obj_1F:
   LDY.b $57                             ; $2CB51F
   LDA.b $59                             ; $2CB521
   AND.b #$F0                            ; $2CB523
@@ -1918,39 +1918,39 @@ CODE_2CB51F:
   LSR                                   ; $2CB527
   LSR                                   ; $2CB528
   TAX                                   ; $2CB529
-  JSR CODE_2CAA08                       ; $2CB52A
+  JSR SMW_ObjSetHighByte1               ; $2CB52A
   LDA.b #$53                            ; $2CB52D
   JMP CODE_2CB537                       ; $2CB52F
 CODE_2CB532:
-  JSR CODE_2CAA08                       ; $2CB532
+  JSR SMW_ObjSetHighByte1               ; $2CB532
   LDA.b #$54                            ; $2CB535
 
 CODE_2CB537:
   STA.b [$6B],y                         ; $2CB537
-  JSR CODE_2CA97D                       ; $2CB539
+  JSR SMW_ObjStepDown                   ; $2CB539
   DEX                                   ; $2CB53C
   BNE CODE_2CB532                       ; $2CB53D
-  JSR CODE_2CAA08                       ; $2CB53F
+  JSR SMW_ObjSetHighByte1               ; $2CB53F
   LDA.b #$55                            ; $2CB542
   STA.b [$6B],y                         ; $2CB544
   RTS                                   ; $2CB546
-CODE_2CB547:
+SMW_Obj_20:
   LDY.b $57                             ; $2CB547
   LDA.b $59                             ; $2CB549
   AND.b #$0F                            ; $2CB54B
   TAX                                   ; $2CB54D
-  JSR CODE_2CAA08                       ; $2CB54E
+  JSR SMW_ObjSetHighByte1               ; $2CB54E
   LDA.b #$56                            ; $2CB551
   JMP CODE_2CB55B                       ; $2CB553
 CODE_2CB556:
-  JSR CODE_2CAA08                       ; $2CB556
+  JSR SMW_ObjSetHighByte1               ; $2CB556
   LDA.b #$57                            ; $2CB559
 
 CODE_2CB55B:
-  JSR CODE_2CA95B                       ; $2CB55B
+  JSR SMW_ObjStoreTileStepRight         ; $2CB55B
   DEX                                   ; $2CB55E
   BNE CODE_2CB556                       ; $2CB55F
-  JSR CODE_2CAA08                       ; $2CB561
+  JSR SMW_ObjSetHighByte1               ; $2CB561
   LDA.b #$58                            ; $2CB564
   STA.b [$6B],y                         ; $2CB566
   RTS                                   ; $2CB568
@@ -1964,7 +1964,7 @@ DATA_2CB5AD:
 DATA_2CB5B2:
 ; data, 5 bytes (extent guessed); from read at $2CB5E1
   incbin "!baserom":$1635B2..$1635B7    ; $2CB5B2-$2CB5B6 (5 bytes)
-CODE_2CB5B7:
+SMW_Obj_3F:
   LDY.b $57                             ; $2CB5B7
   LDA.b $59                             ; $2CB5B9
   AND.b #$0F                            ; $2CB5BB
@@ -1975,18 +1975,18 @@ CODE_2CB5B7:
   LSR                                   ; $2CB5C3
   LSR                                   ; $2CB5C4
   TAX                                   ; $2CB5C5
-  JSR CODE_2CAA0D                       ; $2CB5C6
+  JSR SMW_ObjSetHighByte0               ; $2CB5C6
   LDA.l DATA_2CB5A8,x                   ; $2CB5C9
   JMP CODE_2CB5D7                       ; $2CB5CD
 CODE_2CB5D0:
-  JSR CODE_2CAA0D                       ; $2CB5D0
+  JSR SMW_ObjSetHighByte0               ; $2CB5D0
   LDA.l DATA_2CB5AD,x                   ; $2CB5D3
 
 CODE_2CB5D7:
-  JSR CODE_2CA95B                       ; $2CB5D7
+  JSR SMW_ObjStoreTileStepRight         ; $2CB5D7
   DEC.b $00                             ; $2CB5DA
   BNE CODE_2CB5D0                       ; $2CB5DC
-  JSR CODE_2CAA0D                       ; $2CB5DE
+  JSR SMW_ObjSetHighByte0               ; $2CB5DE
   LDA.l DATA_2CB5B2,x                   ; $2CB5E1
   STA.b [$6B],y                         ; $2CB5E5
   RTS                                   ; $2CB5E7
@@ -1999,38 +1999,38 @@ DATA_2CB5E9:
 DATA_2CB5EA:
 ; data, 26 bytes (extent guessed); from read at $2CB647
   incbin "!baserom":$1635EA..$163604    ; $2CB5EA-$2CB603 (26 bytes)
-CODE_2CB604:
+SMW_Obj_3C:
   LDA.b $59                             ; $2CB604
   AND.b #$0F                            ; $2CB606
   STA.b $00                             ; $2CB608
   LDA.b #$03                            ; $2CB60A
   STA.b $03                             ; $2CB60C
   LDX.b #$00                            ; $2CB60E
-  JSR CODE_2CA6B1                       ; $2CB610
+  JSR SMW_ObjSavePointer                ; $2CB610
   LDY.b $57                             ; $2CB613
   LDA.b $00                             ; $2CB615
   STA.b $02                             ; $2CB617
   LDA.b #$02                            ; $2CB619
   STA.b $01                             ; $2CB61B
 CODE_2CB61D:
-  JSR CODE_2CAA08                       ; $2CB61D
+  JSR SMW_ObjSetHighByte1               ; $2CB61D
   LDA.l DATA_2CB5E8,x                   ; $2CB620
-  JSR CODE_2CA95B                       ; $2CB624
+  JSR SMW_ObjStoreTileStepRight         ; $2CB624
   INX                                   ; $2CB627
   DEC.b $01                             ; $2CB628
   BPL CODE_2CB61D                       ; $2CB62A
   DEC.b $02                             ; $2CB62C
   BEQ CODE_2CB652                       ; $2CB62E
 CODE_2CB630:
-  JSR CODE_2CAA08                       ; $2CB630
+  JSR SMW_ObjSetHighByte1               ; $2CB630
   LDA.l DATA_2CB5E8,x                   ; $2CB633
-  JSR CODE_2CA95B                       ; $2CB637
-  JSR CODE_2CAA08                       ; $2CB63A
+  JSR SMW_ObjStoreTileStepRight         ; $2CB637
+  JSR SMW_ObjSetHighByte1               ; $2CB63A
   LDA.l DATA_2CB5E9,x                   ; $2CB63D
-  JSR CODE_2CA95B                       ; $2CB641
-  JSR CODE_2CAA08                       ; $2CB644
+  JSR SMW_ObjStoreTileStepRight         ; $2CB641
+  JSR SMW_ObjSetHighByte1               ; $2CB644
   LDA.l DATA_2CB5EA,x                   ; $2CB647
-  JSR CODE_2CA95B                       ; $2CB64B
+  JSR SMW_ObjStoreTileStepRight         ; $2CB64B
   DEC.b $02                             ; $2CB64E
   BNE CODE_2CB630                       ; $2CB650
 CODE_2CB652:
@@ -2038,9 +2038,9 @@ CODE_2CB652:
   CLC                                   ; $2CB653
   ADC.b #$03                            ; $2CB654
   TAX                                   ; $2CB656
-  JSR CODE_2CAA08                       ; $2CB657
+  JSR SMW_ObjSetHighByte1               ; $2CB657
   LDA.l DATA_2CB5E8,x                   ; $2CB65A
-  JSR CODE_2CA95B                       ; $2CB65E
+  JSR SMW_ObjStoreTileStepRight         ; $2CB65E
   JMP CODE_2CB6B2                       ; $2CB661
 
 CODE_2CB664:
@@ -2050,24 +2050,24 @@ CODE_2CB664:
   LDA.b #$02                            ; $2CB66A
   STA.b $01                             ; $2CB66C
 CODE_2CB66E:
-  JSR CODE_2CAA0D                       ; $2CB66E
+  JSR SMW_ObjSetHighByte0               ; $2CB66E
   LDA.l DATA_2CB5E8,x                   ; $2CB671
-  JSR CODE_2CA95B                       ; $2CB675
+  JSR SMW_ObjStoreTileStepRight         ; $2CB675
   INX                                   ; $2CB678
   DEC.b $01                             ; $2CB679
   BPL CODE_2CB66E                       ; $2CB67B
   DEC.b $02                             ; $2CB67D
   BEQ CODE_2CB6A3                       ; $2CB67F
 CODE_2CB681:
-  JSR CODE_2CAA0D                       ; $2CB681
+  JSR SMW_ObjSetHighByte0               ; $2CB681
   LDA.l DATA_2CB5E8,x                   ; $2CB684
-  JSR CODE_2CA95B                       ; $2CB688
-  JSR CODE_2CAA0D                       ; $2CB68B
+  JSR SMW_ObjStoreTileStepRight         ; $2CB688
+  JSR SMW_ObjSetHighByte0               ; $2CB68B
   LDA.l DATA_2CB5E9,x                   ; $2CB68E
-  JSR CODE_2CA95B                       ; $2CB692
-  JSR CODE_2CAA0D                       ; $2CB695
+  JSR SMW_ObjStoreTileStepRight         ; $2CB692
+  JSR SMW_ObjSetHighByte0               ; $2CB695
   LDA.l DATA_2CB5EA,x                   ; $2CB698
-  JSR CODE_2CA95B                       ; $2CB69C
+  JSR SMW_ObjStoreTileStepRight         ; $2CB69C
   DEC.b $02                             ; $2CB69F
   BNE CODE_2CB681                       ; $2CB6A1
 CODE_2CB6A3:
@@ -2075,14 +2075,14 @@ CODE_2CB6A3:
   CLC                                   ; $2CB6A4
   ADC.b #$03                            ; $2CB6A5
   TAX                                   ; $2CB6A7
-  JSR CODE_2CAA0D                       ; $2CB6A8
+  JSR SMW_ObjSetHighByte0               ; $2CB6A8
   LDA.l DATA_2CB5E8,x                   ; $2CB6AB
-  JSR CODE_2CA95B                       ; $2CB6AF
+  JSR SMW_ObjStoreTileStepRight         ; $2CB6AF
 
 CODE_2CB6B2:
   INX                                   ; $2CB6B2
-  JSR CODE_2CA6BA                       ; $2CB6B3
-  JSR CODE_2CA97D                       ; $2CB6B6
+  JSR SMW_ObjRestorePointer             ; $2CB6B3
+  JSR SMW_ObjStepDown                   ; $2CB6B6
   DEC.b $03                             ; $2CB6B9
   BMI CODE_2CB6C0                       ; $2CB6BB
   JMP CODE_2CB664                       ; $2CB6BD
@@ -2091,7 +2091,7 @@ CODE_2CB6C0:
 DATA_2CB6C1:
 ; data, 2 bytes (extent guessed); from read at $2CB6D5
   incbin "!baserom":$1636C1..$1636C3    ; $2CB6C1-$2CB6C2 (2 bytes)
-CODE_2CB6C3:
+SMW_Obj_3D:
   LDY.b $57                             ; $2CB6C3
   LDA.b $59                             ; $2CB6C5
   AND.b #$0F                            ; $2CB6C7
@@ -2103,9 +2103,9 @@ CODE_2CB6C3:
   LSR                                   ; $2CB6D0
   TAX                                   ; $2CB6D1
 CODE_2CB6D2:
-  JSR CODE_2CAA0D                       ; $2CB6D2
+  JSR SMW_ObjSetHighByte0               ; $2CB6D2
   LDA.l DATA_2CB6C1,x                   ; $2CB6D5
-  JSR CODE_2CA95B                       ; $2CB6D9
+  JSR SMW_ObjStoreTileStepRight         ; $2CB6D9
   DEC.b $00                             ; $2CB6DC
   BPL CODE_2CB6D2                       ; $2CB6DE
   RTS                                   ; $2CB6E0
@@ -2116,7 +2116,7 @@ DATA_2CB6F5:
 DATA_2CB6FD:
 ; data, 8 bytes (extent guessed); from read at $2CB721
   incbin "!baserom":$1636FD..$163705    ; $2CB6FD-$2CB704 (8 bytes)
-CODE_2CB705:
+SMW_Obj_3E:
   LDY.b $57                             ; $2CB705
   LDA.b $59                             ; $2CB707
   LSR                                   ; $2CB709
@@ -2127,23 +2127,23 @@ CODE_2CB705:
   LDA.b $59                             ; $2CB70F
   AND.b #$0F                            ; $2CB711
   TAX                                   ; $2CB713
-  JSR CODE_2CAA0D                       ; $2CB714
+  JSR SMW_ObjSetHighByte0               ; $2CB714
   LDA.l DATA_2CB6F5,x                   ; $2CB717
   JMP CODE_2CB725                       ; $2CB71B
 CODE_2CB71E:
-  JSR CODE_2CAA0D                       ; $2CB71E
+  JSR SMW_ObjSetHighByte0               ; $2CB71E
   LDA.l DATA_2CB6FD,x                   ; $2CB721
 
 CODE_2CB725:
   STA.b [$6B],y                         ; $2CB725
-  JSR CODE_2CA97D                       ; $2CB727
+  JSR SMW_ObjStepDown                   ; $2CB727
   DEC.b $00                             ; $2CB72A
   BPL CODE_2CB71E                       ; $2CB72C
   RTS                                   ; $2CB72E
 DATA_2CB72F:
 ; data, 16 bytes (extent guessed); from read at $2CB759
   incbin "!baserom":$16372F..$16373F    ; $2CB72F-$2CB73E (16 bytes)
-CODE_2CB73F:
+SMW_Obj_39:
   LDY.b $57                             ; $2CB73F
   LDA.b $59                             ; $2CB741
   LSR                                   ; $2CB743
@@ -2154,19 +2154,19 @@ CODE_2CB73F:
   LDA.b #$01                            ; $2CB749
   STA.b $01                             ; $2CB74B
   LDX.b #$00                            ; $2CB74D
-  JSR CODE_2CA6B1                       ; $2CB74F
+  JSR SMW_ObjSavePointer                ; $2CB74F
 CODE_2CB752:
   LDA.b $01                             ; $2CB752
   STA.b $02                             ; $2CB754
 CODE_2CB756:
-  JSR CODE_2CAA08                       ; $2CB756
+  JSR SMW_ObjSetHighByte1               ; $2CB756
   LDA.l DATA_2CB72F,x                   ; $2CB759
-  JSR CODE_2CA95B                       ; $2CB75D
+  JSR SMW_ObjStoreTileStepRight         ; $2CB75D
   INX                                   ; $2CB760
   DEC.b $02                             ; $2CB761
   BPL CODE_2CB756                       ; $2CB763
-  JSR CODE_2CA6BA                       ; $2CB765
-  JSR CODE_2CA992                       ; $2CB768
+  JSR SMW_ObjRestorePointer             ; $2CB765
+  JSR SMW_ObjStepDownLeft               ; $2CB768
   INC.b $01                             ; $2CB76B
   INC.b $01                             ; $2CB76D
   DEC.b $00                             ; $2CB76F
@@ -2178,14 +2178,14 @@ CODE_2CB779:
   LDA.b $01                             ; $2CB779
   STA.b $02                             ; $2CB77B
 CODE_2CB77D:
-  JSR CODE_2CAA08                       ; $2CB77D
+  JSR SMW_ObjSetHighByte1               ; $2CB77D
   LDA.l DATA_2CB72F,x                   ; $2CB780
-  JSR CODE_2CA95B                       ; $2CB784
+  JSR SMW_ObjStoreTileStepRight         ; $2CB784
   INX                                   ; $2CB787
   DEC.b $02                             ; $2CB788
   BPL CODE_2CB77D                       ; $2CB78A
-  JSR CODE_2CA6BA                       ; $2CB78C
-  JSR CODE_2CA992                       ; $2CB78F
+  JSR SMW_ObjRestorePointer             ; $2CB78C
+  JSR SMW_ObjStepDownLeft               ; $2CB78F
   CPX.b #$10                            ; $2CB792
   BNE CODE_2CB79B                       ; $2CB794
   TXA                                   ; $2CB796
@@ -2196,12 +2196,12 @@ CODE_2CB79B:
   DEC.b $00                             ; $2CB79B
   BPL CODE_2CB779                       ; $2CB79D
 CODE_2CB79F:
-  JSR CODE_2CA95D                       ; $2CB79F
-  JSR CODE_2CAA08                       ; $2CB7A2
+  JSR SMW_ObjStepRight                  ; $2CB79F
+  JSR SMW_ObjSetHighByte1               ; $2CB7A2
   LDA.b #$EB                            ; $2CB7A5
   STA.b [$6B],y                         ; $2CB7A7
   RTS                                   ; $2CB7A9
-CODE_2CB7AA:
+SMW_Obj_3A:
   LDY.b $57                             ; $2CB7AA
   LDA.b $59                             ; $2CB7AC
   AND.b #$0F                            ; $2CB7AE
@@ -2215,77 +2215,77 @@ CODE_2CB7AA:
   STA.b $03                             ; $2CB7BA
   LDX.b #$01                            ; $2CB7BC
   STX.b $01                             ; $2CB7BE
-  JSR CODE_2CA6B1                       ; $2CB7C0
-  JSR CODE_2CAA08                       ; $2CB7C3
+  JSR SMW_ObjSavePointer                ; $2CB7C0
+  JSR SMW_ObjSetHighByte1               ; $2CB7C3
   LDA.b #$AA                            ; $2CB7C6
-  JSR CODE_2CABFD                       ; $2CB7C8
+  JSR SMW_ObjStoreTileBlend             ; $2CB7C8
   LDA.w $AA0D                           ; $2CB7CB
   LDA.b #$A1                            ; $2CB7CE
-  JSR CODE_2CB84E                       ; $2CB7D0
+  JSR SMW_ObjStoreTileOverBg            ; $2CB7D0
   JMP CODE_2CB7FD                       ; $2CB7D3
 CODE_2CB7D6:
-  JSR CODE_2CAA08                       ; $2CB7D6
+  JSR SMW_ObjSetHighByte1               ; $2CB7D6
   LDA.b #$AA                            ; $2CB7D9
-  JSR CODE_2CABFD                       ; $2CB7DB
+  JSR SMW_ObjStoreTileBlend             ; $2CB7DB
   DEX                                   ; $2CB7DE
-  JSR CODE_2CAA08                       ; $2CB7DF
+  JSR SMW_ObjSetHighByte1               ; $2CB7DF
   LDA.b #$E2                            ; $2CB7E2
-  JSR CODE_2CA95B                       ; $2CB7E4
+  JSR SMW_ObjStoreTileStepRight         ; $2CB7E4
   JMP CODE_2CB7F2                       ; $2CB7E7
 CODE_2CB7EA:
-  JSR CODE_2CAA0D                       ; $2CB7EA
+  JSR SMW_ObjSetHighByte0               ; $2CB7EA
   LDA.b #$3F                            ; $2CB7ED
-  JSR CODE_2CA95B                       ; $2CB7EF
+  JSR SMW_ObjStoreTileStepRight         ; $2CB7EF
 
 CODE_2CB7F2:
   DEX                                   ; $2CB7F2
   BNE CODE_2CB7EA                       ; $2CB7F3
-  JSR CODE_2CAA0D                       ; $2CB7F5
+  JSR SMW_ObjSetHighByte0               ; $2CB7F5
   LDA.b #$A6                            ; $2CB7F8
-  JSR CODE_2CB84E                       ; $2CB7FA
+  JSR SMW_ObjStoreTileOverBg            ; $2CB7FA
 
 CODE_2CB7FD:
-  JSR CODE_2CA6BA                       ; $2CB7FD
-  JSR CODE_2CA992                       ; $2CB800
+  JSR SMW_ObjRestorePointer             ; $2CB7FD
+  JSR SMW_ObjStepDownLeft               ; $2CB800
   INC.b $01                             ; $2CB803
   INC.b $01                             ; $2CB805
   LDX.b $01                             ; $2CB807
   DEC.b $02                             ; $2CB809
   BPL CODE_2CB7D6                       ; $2CB80B
-  JSR CODE_2CA95D                       ; $2CB80D
+  JSR SMW_ObjStepRight                  ; $2CB80D
   STY.b $57                             ; $2CB810
-  JSR CODE_2CA6B1                       ; $2CB812
+  JSR SMW_ObjSavePointer                ; $2CB812
   DEX                                   ; $2CB815
   STX.b $01                             ; $2CB816
-  JSR CODE_2CAA08                       ; $2CB818
+  JSR SMW_ObjSetHighByte1               ; $2CB818
   LDA.b #$F7                            ; $2CB81B
-  JSR CODE_2CABFD                       ; $2CB81D
+  JSR SMW_ObjStoreTileBlend             ; $2CB81D
   JMP CODE_2CB836                       ; $2CB820
 CODE_2CB823:
-  JSR CODE_2CAA0D                       ; $2CB823
+  JSR SMW_ObjSetHighByte0               ; $2CB823
   LDA.b #$A3                            ; $2CB826
-  JSR CODE_2CB84E                       ; $2CB828
+  JSR SMW_ObjStoreTileOverBg            ; $2CB828
   JMP CODE_2CB836                       ; $2CB82B
 CODE_2CB82E:
-  JSR CODE_2CAA0D                       ; $2CB82E
+  JSR SMW_ObjSetHighByte0               ; $2CB82E
   LDA.b #$3F                            ; $2CB831
-  JSR CODE_2CA95B                       ; $2CB833
+  JSR SMW_ObjStoreTileStepRight         ; $2CB833
 
 CODE_2CB836:
   DEX                                   ; $2CB836
   BNE CODE_2CB82E                       ; $2CB837
-  JSR CODE_2CAA0D                       ; $2CB839
+  JSR SMW_ObjSetHighByte0               ; $2CB839
   LDA.b #$A6                            ; $2CB83C
-  JSR CODE_2CB84E                       ; $2CB83E
-  JSR CODE_2CA6BA                       ; $2CB841
+  JSR SMW_ObjStoreTileOverBg            ; $2CB83E
+  JSR SMW_ObjRestorePointer             ; $2CB841
   JSR CODE_2CA9B4                       ; $2CB844
   LDX.b $01                             ; $2CB847
   DEC.b $03                             ; $2CB849
   BPL CODE_2CB823                       ; $2CB84B
   RTS                                   ; $2CB84D
 
-CODE_2CB84E:
-  STA.b $0F                             ; $2CB84E
+SMW_ObjStoreTileOverBg:
+  STA.b $0F                             ; $2CB84E  tile A, A+1 or A+2 by the existing tile ($25 / $3F / other)
   LDA.b [$6B],y                         ; $2CB850
   CMP.b #$25                            ; $2CB852
   BEQ CODE_2CB85E                       ; $2CB854
@@ -2296,8 +2296,8 @@ CODE_2CB85C:
   INC.b $0F                             ; $2CB85C
 CODE_2CB85E:
   LDA.b $0F                             ; $2CB85E
-  JMP CODE_2CA95B                       ; $2CB860
-CODE_2CB863:
+  JMP SMW_ObjStoreTileStepRight         ; $2CB860
+SMW_Obj_3B:
   LDY.b $57                             ; $2CB863
   LDA.b $59                             ; $2CB865
   AND.b #$0F                            ; $2CB867
@@ -2311,38 +2311,38 @@ CODE_2CB863:
   STA.b $03                             ; $2CB873
   LDX.b #$01                            ; $2CB875
   STX.b $01                             ; $2CB877
-  JSR CODE_2CA6B1                       ; $2CB879
+  JSR SMW_ObjSavePointer                ; $2CB879
   LDA.w $AA0D                           ; $2CB87C
   LDA.b #$AF                            ; $2CB87F
-  JSR CODE_2CB84E                       ; $2CB881
-  JSR CODE_2CAA08                       ; $2CB884
+  JSR SMW_ObjStoreTileOverBg            ; $2CB881
+  JSR SMW_ObjSetHighByte1               ; $2CB884
   LDA.b #$AF                            ; $2CB887
-  JSR CODE_2CABFD                       ; $2CB889
+  JSR SMW_ObjStoreTileBlend             ; $2CB889
   JMP CODE_2CB8B7                       ; $2CB88C
 CODE_2CB88F:
-  JSR CODE_2CAA0D                       ; $2CB88F
+  JSR SMW_ObjSetHighByte0               ; $2CB88F
   LDA.b #$A9                            ; $2CB892
-  JSR CODE_2CB84E                       ; $2CB894
+  JSR SMW_ObjStoreTileOverBg            ; $2CB894
   JMP CODE_2CB8A2                       ; $2CB897
 CODE_2CB89A:
-  JSR CODE_2CAA0D                       ; $2CB89A
+  JSR SMW_ObjSetHighByte0               ; $2CB89A
   LDA.b #$3F                            ; $2CB89D
-  JSR CODE_2CA95B                       ; $2CB89F
+  JSR SMW_ObjStoreTileStepRight         ; $2CB89F
 
 CODE_2CB8A2:
   DEX                                   ; $2CB8A2
   CPX.b #$01                            ; $2CB8A3
   BNE CODE_2CB89A                       ; $2CB8A5
-  JSR CODE_2CAA08                       ; $2CB8A7
+  JSR SMW_ObjSetHighByte1               ; $2CB8A7
   LDA.b #$E4                            ; $2CB8AA
-  JSR CODE_2CA95B                       ; $2CB8AC
-  JSR CODE_2CAA08                       ; $2CB8AF
+  JSR SMW_ObjStoreTileStepRight         ; $2CB8AC
+  JSR SMW_ObjSetHighByte1               ; $2CB8AF
   LDA.b #$AF                            ; $2CB8B2
-  JSR CODE_2CABFD                       ; $2CB8B4
+  JSR SMW_ObjStoreTileBlend             ; $2CB8B4
 
 CODE_2CB8B7:
-  JSR CODE_2CA6BA                       ; $2CB8B7
-  JSR CODE_2CA992                       ; $2CB8BA
+  JSR SMW_ObjRestorePointer             ; $2CB8B7
+  JSR SMW_ObjStepDownLeft               ; $2CB8BA
   INC.b $01                             ; $2CB8BD
   INC.b $01                             ; $2CB8BF
   LDX.b $01                             ; $2CB8C1
@@ -2350,47 +2350,47 @@ CODE_2CB8B7:
   BPL CODE_2CB88F                       ; $2CB8C5
   DEX                                   ; $2CB8C7
   STX.b $01                             ; $2CB8C8
-  JSR CODE_2CAA0D                       ; $2CB8CA
+  JSR SMW_ObjSetHighByte0               ; $2CB8CA
   LDA.b #$A9                            ; $2CB8CD
-  JSR CODE_2CB84E                       ; $2CB8CF
+  JSR SMW_ObjStoreTileOverBg            ; $2CB8CF
   JMP CODE_2CB8DD                       ; $2CB8D2
 CODE_2CB8D5:
-  JSR CODE_2CAA0D                       ; $2CB8D5
+  JSR SMW_ObjSetHighByte0               ; $2CB8D5
   LDA.b #$3F                            ; $2CB8D8
-  JSR CODE_2CA95B                       ; $2CB8DA
+  JSR SMW_ObjStoreTileStepRight         ; $2CB8DA
 
 CODE_2CB8DD:
   DEX                                   ; $2CB8DD
   BNE CODE_2CB8D5                       ; $2CB8DE
-  JSR CODE_2CAA08                       ; $2CB8E0
+  JSR SMW_ObjSetHighByte1               ; $2CB8E0
   LDA.b #$F9                            ; $2CB8E3
-  JSR CODE_2CB84E                       ; $2CB8E5
+  JSR SMW_ObjStoreTileOverBg            ; $2CB8E5
   JMP CODE_2CB909                       ; $2CB8E8
 CODE_2CB8EB:
-  JSR CODE_2CAA0D                       ; $2CB8EB
+  JSR SMW_ObjSetHighByte0               ; $2CB8EB
   LDA.b #$A9                            ; $2CB8EE
-  JSR CODE_2CB84E                       ; $2CB8F0
+  JSR SMW_ObjStoreTileOverBg            ; $2CB8F0
   JMP CODE_2CB8FE                       ; $2CB8F3
 CODE_2CB8F6:
-  JSR CODE_2CAA0D                       ; $2CB8F6
+  JSR SMW_ObjSetHighByte0               ; $2CB8F6
   LDA.b #$3F                            ; $2CB8F9
-  JSR CODE_2CA95B                       ; $2CB8FB
+  JSR SMW_ObjStoreTileStepRight         ; $2CB8FB
 
 CODE_2CB8FE:
   DEX                                   ; $2CB8FE
   BNE CODE_2CB8F6                       ; $2CB8FF
-  JSR CODE_2CAA0D                       ; $2CB901
+  JSR SMW_ObjSetHighByte0               ; $2CB901
   LDA.b #$AC                            ; $2CB904
-  JSR CODE_2CB84E                       ; $2CB906
+  JSR SMW_ObjStoreTileOverBg            ; $2CB906
 
 CODE_2CB909:
-  JSR CODE_2CA6BA                       ; $2CB909
-  JSR CODE_2CA992                       ; $2CB90C
+  JSR SMW_ObjRestorePointer             ; $2CB909
+  JSR SMW_ObjStepDownLeft               ; $2CB90C
   LDX.b $01                             ; $2CB90F
   DEC.b $03                             ; $2CB911
   BPL CODE_2CB8EB                       ; $2CB913
   RTS                                   ; $2CB915
-CODE_2CB916:
+SMW_Obj_32:
   LDX.b #$00                            ; $2CB916
   BEQ CODE_2CB920                       ; $2CB918
 DATA_2CB91A:
@@ -2399,7 +2399,7 @@ DATA_2CB91A:
 DATA_2CB91C:
 ; data, 2 bytes (extent guessed); from read at $2CB948
   incbin "!baserom":$16391C..$16391E    ; $2CB91C-$2CB91D (2 bytes)
-CODE_2CB91E:
+SMW_Obj_38:
   LDX.b #$01                            ; $2CB91E
 CODE_2CB920:
   LDY.b $57                             ; $2CB920
@@ -2415,23 +2415,23 @@ CODE_2CB920:
 CODE_2CB930:
   LDA.b $00                             ; $2CB930
   STA.b $02                             ; $2CB932
-  JSR CODE_2CA6B1                       ; $2CB934
+  JSR SMW_ObjSavePointer                ; $2CB934
 CODE_2CB937:
-  JSR CODE_2CAA0D                       ; $2CB937
+  JSR SMW_ObjSetHighByte0               ; $2CB937
   LDA.l DATA_2CB91A,x                   ; $2CB93A
   STA.b $0F                             ; $2CB93E
   LDA.w $1F29,x                         ; $2CB940
   BEQ CODE_2CB94E                       ; $2CB943
-  JSR CODE_2CAA08                       ; $2CB945
+  JSR SMW_ObjSetHighByte1               ; $2CB945
   LDA.l DATA_2CB91C,x                   ; $2CB948
   STA.b $0F                             ; $2CB94C
 CODE_2CB94E:
   LDA.b $0F                             ; $2CB94E
-  JSR CODE_2CA95B                       ; $2CB950
+  JSR SMW_ObjStoreTileStepRight         ; $2CB950
   DEC.b $02                             ; $2CB953
   BPL CODE_2CB937                       ; $2CB955
-  JSR CODE_2CA6BA                       ; $2CB957
-  JSR CODE_2CA97D                       ; $2CB95A
+  JSR SMW_ObjRestorePointer             ; $2CB957
+  JSR SMW_ObjStepDown                   ; $2CB95A
   DEC.b $01                             ; $2CB95D
   BPL CODE_2CB930                       ; $2CB95F
   RTS                                   ; $2CB961
@@ -2441,7 +2441,7 @@ DATA_2CB962:
 DATA_2CB964:
 ; data, 2 bytes (extent guessed); from read at $2CB989
   incbin "!baserom":$163964..$163966    ; $2CB964-$2CB965 (2 bytes)
-CODE_2CB966:
+SMW_Obj_37:
   LDY.b $57                             ; $2CB966
   LDA.b $59                             ; $2CB968
   AND.b #$0F                            ; $2CB96A
@@ -2453,16 +2453,16 @@ CODE_2CB966:
   LSR                                   ; $2CB972
   STA.b $00                             ; $2CB973
 CODE_2CB975:
-  JSR CODE_2CAA0D                       ; $2CB975
+  JSR SMW_ObjSetHighByte0               ; $2CB975
   LDA.l DATA_2CB962,x                   ; $2CB978
   JSR CODE_2CB997                       ; $2CB97C
-  JSR CODE_2CA97D                       ; $2CB97F
+  JSR SMW_ObjStepDown                   ; $2CB97F
   DEC.b $00                             ; $2CB982
   BMI CODE_2CB996                       ; $2CB984
-  JSR CODE_2CAA0D                       ; $2CB986
+  JSR SMW_ObjSetHighByte0               ; $2CB986
   LDA.l DATA_2CB964,x                   ; $2CB989
   STA.b [$6B],y                         ; $2CB98D
-  JSR CODE_2CA97D                       ; $2CB98F
+  JSR SMW_ObjStepDown                   ; $2CB98F
   DEC.b $00                             ; $2CB992
   BPL CODE_2CB975                       ; $2CB994
 CODE_2CB996:
@@ -2485,7 +2485,7 @@ CODE_2CB9AE:
   LDA.b [$6B],y                         ; $2CB9AE
   CMP.b #$0E                            ; $2CB9B0
   BNE CODE_2CB9BB                       ; $2CB9B2
-  JSR CODE_2CAA08                       ; $2CB9B4
+  JSR SMW_ObjSetHighByte1               ; $2CB9B4
   LDA.b #$0D                            ; $2CB9B7
   STA.b $0F                             ; $2CB9B9
 
@@ -2493,7 +2493,7 @@ CODE_2CB9BB:
   LDA.b $0F                             ; $2CB9BB
   STA.b [$6B],y                         ; $2CB9BD
   RTS                                   ; $2CB9BF
-CODE_2CB9C0:
+SMW_Obj_36:
   LDY.b $57                             ; $2CB9C0
   LDA.b $59                             ; $2CB9C2
   LSR                                   ; $2CB9C4
@@ -2502,21 +2502,21 @@ CODE_2CB9C0:
   LSR                                   ; $2CB9C7
   STA.b $00                             ; $2CB9C8
 CODE_2CB9CA:
-  JSR CODE_2CA6B1                       ; $2CB9CA
+  JSR SMW_ObjSavePointer                ; $2CB9CA
   LDX.b #$B9                            ; $2CB9CD
   JSR CODE_2CB9F6                       ; $2CB9CF
-  JSR CODE_2CA6BA                       ; $2CB9D2
-  JSR CODE_2CA97D                       ; $2CB9D5
+  JSR SMW_ObjRestorePointer             ; $2CB9D2
+  JSR SMW_ObjStepDown                   ; $2CB9D5
   DEC.b $00                             ; $2CB9D8
   BMI CODE_2CB9F5                       ; $2CB9DA
-  JSR CODE_2CAA0D                       ; $2CB9DC
+  JSR SMW_ObjSetHighByte0               ; $2CB9DC
   LDA.b #$BB                            ; $2CB9DF
-  JSR CODE_2CA95B                       ; $2CB9E1
-  JSR CODE_2CAA0D                       ; $2CB9E4
+  JSR SMW_ObjStoreTileStepRight         ; $2CB9E1
+  JSR SMW_ObjSetHighByte0               ; $2CB9E4
   LDA.b #$BC                            ; $2CB9E7
   STA.b [$6B],y                         ; $2CB9E9
-  JSR CODE_2CA6BA                       ; $2CB9EB
-  JSR CODE_2CA97D                       ; $2CB9EE
+  JSR SMW_ObjRestorePointer             ; $2CB9EB
+  JSR SMW_ObjStepDown                   ; $2CB9EE
   DEC.b $00                             ; $2CB9F1
   BPL CODE_2CB9CA                       ; $2CB9F3
 CODE_2CB9F5:
@@ -2526,16 +2526,16 @@ CODE_2CB9F6:
   LDA.b [$6B],y                         ; $2CB9F6
   CMP.b #$0E                            ; $2CB9F8
   BNE CODE_2CBA01                       ; $2CB9FA
-  JSR CODE_2CAA08                       ; $2CB9FC
+  JSR SMW_ObjSetHighByte1               ; $2CB9FC
   LDX.b #$0B                            ; $2CB9FF
 CODE_2CBA01:
   TXA                                   ; $2CBA01
-  JSR CODE_2CA95B                       ; $2CBA02
+  JSR SMW_ObjStoreTileStepRight         ; $2CBA02
   INX                                   ; $2CBA05
   TXA                                   ; $2CBA06
   STA.b [$6B],y                         ; $2CBA07
   RTS                                   ; $2CBA09
-CODE_2CBA0A:
+SMW_Obj_35:
   LDY.b $57                             ; $2CBA0A
   LDA.b $59                             ; $2CBA0C
   AND.b #$0F                            ; $2CBA0E
@@ -2547,24 +2547,24 @@ CODE_2CBA0A:
   LSR                                   ; $2CBA17
   LSR                                   ; $2CBA18
   STA.b $01                             ; $2CBA19
-  JSR CODE_2CA6B1                       ; $2CBA1B
+  JSR SMW_ObjSavePointer                ; $2CBA1B
 CODE_2CBA1E:
-  JSR CODE_2CAA08                       ; $2CBA1E
+  JSR SMW_ObjSetHighByte1               ; $2CBA1E
   LDA.b #$0E                            ; $2CBA21
-  JSR CODE_2CA95B                       ; $2CBA23
+  JSR SMW_ObjStoreTileStepRight         ; $2CBA23
   DEX                                   ; $2CBA26
   BPL CODE_2CBA1E                       ; $2CBA27
   JMP CODE_2CBA37                       ; $2CBA29
 CODE_2CBA2C:
-  JSR CODE_2CAA0D                       ; $2CBA2C
+  JSR SMW_ObjSetHighByte0               ; $2CBA2C
   LDA.b #$B8                            ; $2CBA2F
-  JSR CODE_2CA95B                       ; $2CBA31
+  JSR SMW_ObjStoreTileStepRight         ; $2CBA31
   DEX                                   ; $2CBA34
   BPL CODE_2CBA2C                       ; $2CBA35
 
 CODE_2CBA37:
-  JSR CODE_2CA6BA                       ; $2CBA37
-  JSR CODE_2CA97D                       ; $2CBA3A
+  JSR SMW_ObjRestorePointer             ; $2CBA37
+  JSR SMW_ObjStepDown                   ; $2CBA3A
   LDX.b $00                             ; $2CBA3D
   DEC.b $01                             ; $2CBA3F
   BPL CODE_2CBA2C                       ; $2CBA41
@@ -2575,7 +2575,7 @@ DATA_2CBA44:
 DATA_2CBA48:
 ; data, 4 bytes (extent guessed); from read at $2CBA6E
   incbin "!baserom":$163A48..$163A4C    ; $2CBA48-$2CBA4B (4 bytes)
-CODE_2CBA4C:
+SMW_Obj_34:
   LDY.b $57                             ; $2CBA4C
   LDA.b $59                             ; $2CBA4E
   AND.b #$0F                            ; $2CBA50
@@ -2586,27 +2586,27 @@ CODE_2CBA4C:
   LSR                                   ; $2CBA57
   LSR                                   ; $2CBA58
   STA.b $00                             ; $2CBA59
-  JSR CODE_2CAA08                       ; $2CBA5B
+  JSR SMW_ObjSetHighByte1               ; $2CBA5B
   LDA.l DATA_2CBA44,x                   ; $2CBA5E
   STA.b [$6B],y                         ; $2CBA62
   JMP CODE_2CBA74                       ; $2CBA64
 CODE_2CBA67:
   CPX.b #$02                            ; $2CBA67
   BPL CODE_2CBA6E                       ; $2CBA69
-  JSR CODE_2CAA08                       ; $2CBA6B
+  JSR SMW_ObjSetHighByte1               ; $2CBA6B
 CODE_2CBA6E:
   LDA.l DATA_2CBA48,x                   ; $2CBA6E
   STA.b [$6B],y                         ; $2CBA72
 
 CODE_2CBA74:
-  JSR CODE_2CA97D                       ; $2CBA74
+  JSR SMW_ObjStepDown                   ; $2CBA74
   DEC.b $00                             ; $2CBA77
   BPL CODE_2CBA67                       ; $2CBA79
   RTS                                   ; $2CBA7B
 DATA_2CBA7C:
 ; data, 96 bytes (extent guessed); from read at $2CBAF6
   incbin "!baserom":$163A7C..$163ADC    ; $2CBA7C-$2CBADB (96 bytes)
-CODE_2CBADC:
+SMW_Obj_33:
   LDA.b $59                             ; $2CBADC
   STA.b $0F                             ; $2CBADE
 CODE_2CBAE0:
@@ -2618,24 +2618,24 @@ CODE_2CBAE0:
   STA.b $01                             ; $2CBAE9
   LDA.b #$0F                            ; $2CBAEB
   STA.b $00                             ; $2CBAED
-  JSR CODE_2CA6B1                       ; $2CBAEF
+  JSR SMW_ObjSavePointer                ; $2CBAEF
 CODE_2CBAF2:
   LDA.b $00                             ; $2CBAF2
   STA.b $02                             ; $2CBAF4
 CODE_2CBAF6:
   LDA.l DATA_2CBA7C,x                   ; $2CBAF6
-  JSR CODE_2CA95B                       ; $2CBAFA
+  JSR SMW_ObjStoreTileStepRight         ; $2CBAFA
   INX                                   ; $2CBAFD
   DEC.b $02                             ; $2CBAFE
   BPL CODE_2CBAF6                       ; $2CBB00
-  JSR CODE_2CA6BA                       ; $2CBB02
+  JSR SMW_ObjRestorePointer             ; $2CBB02
   LDA.b $0E                             ; $2CBB05
   CLC                                   ; $2CBB07
   ADC.b #$10                            ; $2CBB08
   STA.b $0E                             ; $2CBB0A
   TAY                                   ; $2CBB0C
   BCC CODE_2CBB12                       ; $2CBB0D
-  JSR CODE_2CA987                       ; $2CBB0F
+  JSR SMW_ObjCarryPointerHigh           ; $2CBB0F
 CODE_2CBB12:
   DEC.b $01                             ; $2CBB12
   BPL CODE_2CBAF2                       ; $2CBB14
@@ -2651,7 +2651,7 @@ CODE_2CBB12:
   DEC.b $0F                             ; $2CBB27
   BPL CODE_2CBAE0                       ; $2CBB29
   RTS                                   ; $2CBB2B
-CODE_2CBB2C:
+SMW_Obj_30:
   LDY.b $57                             ; $2CBB2C
   LDA.b $59                             ; $2CBB2E
   LSR                                   ; $2CBB30
@@ -2659,104 +2659,104 @@ CODE_2CBB2C:
   LSR                                   ; $2CBB32
   LSR                                   ; $2CBB33
   TAX                                   ; $2CBB34
-  JSR CODE_2CA6B1                       ; $2CBB35
-  JSR CODE_2CAA08                       ; $2CBB38
+  JSR SMW_ObjSavePointer                ; $2CBB35
+  JSR SMW_ObjSetHighByte1               ; $2CBB38
   LDA.b #$61                            ; $2CBB3B
-  JSR CODE_2CA95B                       ; $2CBB3D
-  JSR CODE_2CAA08                       ; $2CBB40
+  JSR SMW_ObjStoreTileStepRight         ; $2CBB3D
+  JSR SMW_ObjSetHighByte1               ; $2CBB40
   LDA.b #$62                            ; $2CBB43
   STA.b [$6B],y                         ; $2CBB45
   JMP CODE_2CBB59                       ; $2CBB47
 CODE_2CBB4A:
-  JSR CODE_2CAA08                       ; $2CBB4A
+  JSR SMW_ObjSetHighByte1               ; $2CBB4A
   LDA.b #$63                            ; $2CBB4D
-  JSR CODE_2CA95B                       ; $2CBB4F
-  JSR CODE_2CAA08                       ; $2CBB52
+  JSR SMW_ObjStoreTileStepRight         ; $2CBB4F
+  JSR SMW_ObjSetHighByte1               ; $2CBB52
   LDA.b #$64                            ; $2CBB55
   STA.b [$6B],y                         ; $2CBB57
 
 CODE_2CBB59:
-  JSR CODE_2CA6BA                       ; $2CBB59
-  JSR CODE_2CA97D                       ; $2CBB5C
+  JSR SMW_ObjRestorePointer             ; $2CBB59
+  JSR SMW_ObjStepDown                   ; $2CBB5C
   DEX                                   ; $2CBB5F
   BPL CODE_2CBB4A                       ; $2CBB60
   RTS                                   ; $2CBB62
-CODE_2CBB63:
+SMW_Obj_31:
   LDX.b #$0E                            ; $2CBB63
-  JMP CODE_2CA8C3                       ; $2CBB65
+  JMP SMW_ObjFillRectangle              ; $2CBB65
   incbin "!baserom":$163B68..$164190    ; $2CBB68-$2CC18F (1576 bytes)
-CODE_2CC190:
-  SEP.b #$30                            ; $2CC190
+SMW_RunObjTS1:
+  SEP.b #$30                            ; $2CC190  table $2CC19A
   LDX.b $5A                             ; $2CC192
   DEX                                   ; $2CC194
   TXA                                   ; $2CC195
   JSL SMW_JumpEngineLong                ; $2CC196
 DATA_2CC19A:
-  dl CODE_2CA8C3                        ; $2CC19A
-  dl CODE_2CA8C3                        ; $2CC19D
-  dl CODE_2CA8C3                        ; $2CC1A0
-  dl CODE_2CA8C3                        ; $2CC1A3
-  dl CODE_2CA8C3                        ; $2CC1A6
-  dl CODE_2CA8C3                        ; $2CC1A9
-  dl CODE_2CA8C3                        ; $2CC1AC
-  dl CODE_2CA8C3                        ; $2CC1AF
-  dl CODE_2CA8C3                        ; $2CC1B2
-  dl CODE_2CA8C3                        ; $2CC1B5
-  dl CODE_2CA8C3                        ; $2CC1B8
-  dl CODE_2CA8C3                        ; $2CC1BB
-  dl CODE_2CA8C3                        ; $2CC1BE
-  dl CODE_2CA8C3                        ; $2CC1C1
-  dl CODE_2CAA26                        ; $2CC1C4
-  dl CODE_2CAAB4                        ; $2CC1C7
-  dl CODE_2CAB0D                        ; $2CC1CA
-  dl CODE_2CAB3E                        ; $2CC1CD
-  dl CODE_2CB075                        ; $2CC1D0
-  dl CODE_2CB1D4                        ; $2CC1D3
-  dl CODE_2CB224                        ; $2CC1D6
-  dl CODE_2CB336                        ; $2CC1D9
-  dl CODE_2CB3BD                        ; $2CC1DC
-  dl CODE_2CB3E3                        ; $2CC1DF
-  dl CODE_2CB3E3                        ; $2CC1E2
-  dl CODE_2CB3E3                        ; $2CC1E5
-  dl CODE_2CB3E3                        ; $2CC1E8
-  dl CODE_2CB42D                        ; $2CC1EB
-  dl CODE_2CB461                        ; $2CC1EE
-  dl CODE_2CB49E                        ; $2CC1F1
-  dl CODE_2CB51F                        ; $2CC1F4
-  dl CODE_2CB547                        ; $2CC1F7
-  dl CODE_2CB1C8                        ; $2CC1FA
-  dl CODE_2CB3E3                        ; $2CC1FD
-  dl CODE_2CB3E3                        ; $2CC200
-  dl CODE_2CB3E3                        ; $2CC203
-  dl CODE_2CB3E3                        ; $2CC206
-  dl CODE_2CB3E3                        ; $2CC209
-  dl CODE_2CB3E3                        ; $2CC20C
-  dl CODE_2CB3E3                        ; $2CC20F
-  dl CODE_2CB3E3                        ; $2CC212
-  dl CODE_2CB3E3                        ; $2CC215
-  dl CODE_2CB3E3                        ; $2CC218
-  dl CODE_2CB3E3                        ; $2CC21B
-  dl CODE_2CB3E3                        ; $2CC21E
-  dl CODE_2CB3E3                        ; $2CC221
-  dl CODE_2CB3E3                        ; $2CC224
-  dl CODE_2CB3E3                        ; $2CC227
-  dl CODE_2CB3E3                        ; $2CC22A
-  dl CODE_2CB3E3                        ; $2CC22D
-  dl CODE_2CB3E3                        ; $2CC230
-  dl CODE_2CC5D8                        ; $2CC233
-  dl CODE_2CC58A                        ; $2CC236
-  dl CODE_2CC4EF                        ; $2CC239
-  dl CODE_2CCF12                        ; $2CC23C
-  dl CODE_2CCF33                        ; $2CC23F
-  dl CODE_2CB916                        ; $2CC242
-  dl CODE_2CB91E                        ; $2CC245
-  dl CODE_2CC4C9                        ; $2CC248
-  dl CODE_2CC478                        ; $2CC24B
-  dl CODE_2CC341                        ; $2CC24E
-  dl CODE_2CC42E                        ; $2CC251
-  dl CODE_2CC44F                        ; $2CC254
+  dl SMW_ObjFillRectangle               ; $2CC19A
+  dl SMW_ObjFillRectangle               ; $2CC19D
+  dl SMW_ObjFillRectangle               ; $2CC1A0
+  dl SMW_ObjFillRectangle               ; $2CC1A3
+  dl SMW_ObjFillRectangle               ; $2CC1A6
+  dl SMW_ObjFillRectangle               ; $2CC1A9
+  dl SMW_ObjFillRectangle               ; $2CC1AC
+  dl SMW_ObjFillRectangle               ; $2CC1AF
+  dl SMW_ObjFillRectangle               ; $2CC1B2
+  dl SMW_ObjFillRectangle               ; $2CC1B5
+  dl SMW_ObjFillRectangle               ; $2CC1B8
+  dl SMW_ObjFillRectangle               ; $2CC1BB
+  dl SMW_ObjFillRectangle               ; $2CC1BE
+  dl SMW_ObjFillRectangle               ; $2CC1C1
+  dl SMW_Obj_0F                         ; $2CC1C4
+  dl SMW_Obj_10                         ; $2CC1C7
+  dl SMW_Obj_11                         ; $2CC1CA
+  dl SMW_Obj_12                         ; $2CC1CD
+  dl SMW_Obj_13                         ; $2CC1D0
+  dl SMW_Obj_14                         ; $2CC1D3
+  dl SMW_Obj_15                         ; $2CC1D6
+  dl SMW_Obj_16                         ; $2CC1D9
+  dl SMW_Obj_17                         ; $2CC1DC
+  dl SMW_ObjFillTopAndBody              ; $2CC1DF
+  dl SMW_ObjFillTopAndBody              ; $2CC1E2
+  dl SMW_ObjFillTopAndBody              ; $2CC1E5
+  dl SMW_ObjFillTopAndBody              ; $2CC1E8
+  dl SMW_Obj_1C                         ; $2CC1EB
+  dl SMW_Obj_1D                         ; $2CC1EE
+  dl SMW_Obj_1E                         ; $2CC1F1
+  dl SMW_Obj_1F                         ; $2CC1F4
+  dl SMW_Obj_20                         ; $2CC1F7
+  dl SMW_Obj_21                         ; $2CC1FA
+  dl SMW_ObjFillTopAndBody              ; $2CC1FD
+  dl SMW_ObjFillTopAndBody              ; $2CC200
+  dl SMW_ObjFillTopAndBody              ; $2CC203
+  dl SMW_ObjFillTopAndBody              ; $2CC206
+  dl SMW_ObjFillTopAndBody              ; $2CC209
+  dl SMW_ObjFillTopAndBody              ; $2CC20C
+  dl SMW_ObjFillTopAndBody              ; $2CC20F
+  dl SMW_ObjFillTopAndBody              ; $2CC212
+  dl SMW_ObjFillTopAndBody              ; $2CC215
+  dl SMW_ObjFillTopAndBody              ; $2CC218
+  dl SMW_ObjFillTopAndBody              ; $2CC21B
+  dl SMW_ObjFillTopAndBody              ; $2CC21E
+  dl SMW_ObjFillTopAndBody              ; $2CC221
+  dl SMW_ObjFillTopAndBody              ; $2CC224
+  dl SMW_ObjFillTopAndBody              ; $2CC227
+  dl SMW_ObjFillTopAndBody              ; $2CC22A
+  dl SMW_ObjFillTopAndBody              ; $2CC22D
+  dl SMW_ObjFillTopAndBody              ; $2CC230
+  dl SMW_ObjTS1_34                      ; $2CC233
+  dl SMW_ObjTS1_35                      ; $2CC236
+  dl SMW_ObjTS1_36                      ; $2CC239
+  dl SMW_ObjTS1_37                      ; $2CC23C
+  dl SMW_ObjTS1_38                      ; $2CC23F
+  dl SMW_Obj_32                         ; $2CC242
+  dl SMW_Obj_38                         ; $2CC245
+  dl SMW_ObjTS1_3B                      ; $2CC248
+  dl SMW_ObjTS1_3C                      ; $2CC24B
+  dl SMW_ObjTS1_3D                      ; $2CC24E
+  dl SMW_ObjTS1_3E                      ; $2CC251
+  dl SMW_ObjTS1_3F                      ; $2CC254
   incbin "!baserom":$164257..$164341    ; $2CC257-$2CC340 (234 bytes)
-CODE_2CC341:
+SMW_ObjTS1_3D:
   LDA.b $59                             ; $2CC341
   AND.b #$02                            ; $2CC343
   LSR                                   ; $2CC345
@@ -2777,7 +2777,7 @@ CODE_2CC358:
   LDA.b $59                             ; $2CC35E
   AND.b #$03                            ; $2CC360
   TAX                                   ; $2CC362
-  JSR CODE_2CA6B1                       ; $2CC363
+  JSR SMW_ObjSavePointer                ; $2CC363
   LDA.b $59                             ; $2CC366
   LSR                                   ; $2CC368
   LSR                                   ; $2CC369
@@ -2789,27 +2789,27 @@ CODE_2CC358:
 CODE_2CC370:
   LDA.b $02                             ; $2CC370
   STA.b $03                             ; $2CC372
-  JSR CODE_2CAA08                       ; $2CC374
+  JSR SMW_ObjSetHighByte1               ; $2CC374
   LDA.l DATA_2CC350,x                   ; $2CC377
-  JSR CODE_2CA95B                       ; $2CC37B
+  JSR SMW_ObjStoreTileStepRight         ; $2CC37B
 
 CODE_2CC37E:
   DEC.b $03                             ; $2CC37E
   BMI CODE_2CC39B                       ; $2CC380
-  JSR CODE_2CAA08                       ; $2CC382
+  JSR SMW_ObjSetHighByte1               ; $2CC382
   LDA.l DATA_2CC354,x                   ; $2CC385
-  JSR CODE_2CA95B                       ; $2CC389
+  JSR SMW_ObjStoreTileStepRight         ; $2CC389
   JMP CODE_2CC397                       ; $2CC38C
 CODE_2CC38F:
-  JSR CODE_2CAA0D                       ; $2CC38F
+  JSR SMW_ObjSetHighByte0               ; $2CC38F
   LDA.b #$3F                            ; $2CC392
-  JSR CODE_2CA95B                       ; $2CC394
+  JSR SMW_ObjStoreTileStepRight         ; $2CC394
 
 CODE_2CC397:
   DEC.b $03                             ; $2CC397
   BPL CODE_2CC38F                       ; $2CC399
 CODE_2CC39B:
-  JSR CODE_2CA6BA                       ; $2CC39B
+  JSR SMW_ObjRestorePointer             ; $2CC39B
   INC.b $02                             ; $2CC39E
   DEC.b $00                             ; $2CC3A0
   BEQ CODE_2CC3CD                       ; $2CC3A2
@@ -2821,7 +2821,7 @@ CODE_2CC3A9:
   ADC.b #$0F                            ; $2CC3AC
   TAY                                   ; $2CC3AE
   BCC CODE_2CC3B4                       ; $2CC3AF
-  JSR CODE_2CA987                       ; $2CC3B1
+  JSR SMW_ObjCarryPointerHigh           ; $2CC3B1
 CODE_2CC3B4:
   TYA                                   ; $2CC3B4
   AND.b #$0F                            ; $2CC3B5
@@ -2832,16 +2832,16 @@ CODE_2CC3B4:
   ADC.b #$10                            ; $2CC3BD
   TAY                                   ; $2CC3BF
   BCC CODE_2CC3C5                       ; $2CC3C0
-  JSR CODE_2CA987                       ; $2CC3C2
+  JSR SMW_ObjCarryPointerHigh           ; $2CC3C2
 CODE_2CC3C5:
-  JSR CODE_2CA9D6                       ; $2CC3C5
+  JSR SMW_ObjPrevScreen                 ; $2CC3C5
 CODE_2CC3C8:
   STY.b $57                             ; $2CC3C8
   JMP CODE_2CC370                       ; $2CC3CA
 CODE_2CC3CD:
   LDA.b $02                             ; $2CC3CD
   STA.b $03                             ; $2CC3CF
-  JSR CODE_2CA97D                       ; $2CC3D1
+  JSR SMW_ObjStepDown                   ; $2CC3D1
   JMP CODE_2CC37E                       ; $2CC3D4
 
 CODE_2CC3D7:
@@ -2853,7 +2853,7 @@ CODE_2CC3D8:
   LDA.b $59                             ; $2CC3DE
   AND.b #$03                            ; $2CC3E0
   TAX                                   ; $2CC3E2
-  JSR CODE_2CA6B1                       ; $2CC3E3
+  JSR SMW_ObjSavePointer                ; $2CC3E3
   LDA.b $59                             ; $2CC3E6
   LSR                                   ; $2CC3E8
   LSR                                   ; $2CC3E9
@@ -2863,26 +2863,26 @@ CODE_2CC3D8:
   INC.b $00                             ; $2CC3EE
   JMP CODE_2CC40D                       ; $2CC3F0
 CODE_2CC3F3:
-  JSR CODE_2CAA0D                       ; $2CC3F3
+  JSR SMW_ObjSetHighByte0               ; $2CC3F3
   LDA.b #$3F                            ; $2CC3F6
-  JSR CODE_2CA95B                       ; $2CC3F8
+  JSR SMW_ObjStoreTileStepRight         ; $2CC3F8
   DEC.b $03                             ; $2CC3FB
 CODE_2CC3FD:
   LDA.b $03                             ; $2CC3FD
   CMP.b #$01                            ; $2CC3FF
   BNE CODE_2CC3F3                       ; $2CC401
-  JSR CODE_2CAA08                       ; $2CC403
+  JSR SMW_ObjSetHighByte1               ; $2CC403
   LDA.l DATA_2CC354,x                   ; $2CC406
-  JSR CODE_2CA95B                       ; $2CC40A
+  JSR SMW_ObjStoreTileStepRight         ; $2CC40A
 
 CODE_2CC40D:
   LDA.b $00                             ; $2CC40D
   BEQ CODE_2CC42B                       ; $2CC40F
-  JSR CODE_2CAA08                       ; $2CC411
+  JSR SMW_ObjSetHighByte1               ; $2CC411
   LDA.l DATA_2CC350,x                   ; $2CC414
-  JSR CODE_2CA95B                       ; $2CC418
-  JSR CODE_2CA6BA                       ; $2CC41B
-  JSR CODE_2CA97D                       ; $2CC41E
+  JSR SMW_ObjStoreTileStepRight         ; $2CC418
+  JSR SMW_ObjRestorePointer             ; $2CC41B
+  JSR SMW_ObjStepDown                   ; $2CC41E
   INC.b $02                             ; $2CC421
   LDA.b $02                             ; $2CC423
   STA.b $03                             ; $2CC425
@@ -2893,7 +2893,7 @@ CODE_2CC42B:
 DATA_2CC42C:
 ; data, 2 bytes (extent guessed); from read at $2CC440
   incbin "!baserom":$16442C..$16442E    ; $2CC42C-$2CC42D (2 bytes)
-CODE_2CC42E:
+SMW_ObjTS1_3E:
   LDY.b $57                             ; $2CC42E
   LDA.b $59                             ; $2CC430
   AND.b #$0F                            ; $2CC432
@@ -2905,16 +2905,16 @@ CODE_2CC42E:
   LSR                                   ; $2CC43B
   TAX                                   ; $2CC43C
 CODE_2CC43D:
-  JSR CODE_2CAA08                       ; $2CC43D
+  JSR SMW_ObjSetHighByte1               ; $2CC43D
   LDA.l DATA_2CC42C,x                   ; $2CC440
-  JSR CODE_2CA95B                       ; $2CC444
+  JSR SMW_ObjStoreTileStepRight         ; $2CC444
   DEC.b $00                             ; $2CC447
   BPL CODE_2CC43D                       ; $2CC449
   RTS                                   ; $2CC44B
 DATA_2CC44C:
 ; data, 3 bytes (extent guessed); from read at $2CC461
   incbin "!baserom":$16444C..$16444F    ; $2CC44C-$2CC44E (3 bytes)
-CODE_2CC44F:
+SMW_ObjTS1_3F:
   LDY.b $57                             ; $2CC44F
   LDA.b $59                             ; $2CC451
   LSR                                   ; $2CC453
@@ -2926,10 +2926,10 @@ CODE_2CC44F:
   AND.b #$0F                            ; $2CC45B
   TAX                                   ; $2CC45D
 CODE_2CC45E:
-  JSR CODE_2CAA08                       ; $2CC45E
+  JSR SMW_ObjSetHighByte1               ; $2CC45E
   LDA.l DATA_2CC44C,x                   ; $2CC461
   STA.b [$6B],y                         ; $2CC465
-  JSR CODE_2CA97D                       ; $2CC467
+  JSR SMW_ObjStepDown                   ; $2CC467
   DEC.b $00                             ; $2CC46A
   BPL CODE_2CC45E                       ; $2CC46C
   RTS                                   ; $2CC46E
@@ -2942,7 +2942,7 @@ DATA_2CC472:
 DATA_2CC475:
 ; data, 3 bytes (extent guessed); from read at $2CC4AF
   incbin "!baserom":$164475..$164478    ; $2CC475-$2CC477 (3 bytes)
-CODE_2CC478:
+SMW_ObjTS1_3C:
   LDY.b $57                             ; $2CC478
   LDA.b $59                             ; $2CC47A
   AND.b #$0F                            ; $2CC47C
@@ -2953,29 +2953,29 @@ CODE_2CC478:
   LSR                                   ; $2CC484
   LSR                                   ; $2CC485
   STA.b $01                             ; $2CC486
-  JSR CODE_2CA6B1                       ; $2CC488
+  JSR SMW_ObjSavePointer                ; $2CC488
   LDX.b #$00                            ; $2CC48B
 
 CODE_2CC48D:
   LDA.b $00                             ; $2CC48D
   STA.b $02                             ; $2CC48F
-  JSR CODE_2CAA08                       ; $2CC491
+  JSR SMW_ObjSetHighByte1               ; $2CC491
   LDA.l DATA_2CC46F,x                   ; $2CC494
-  JSR CODE_2CA95B                       ; $2CC498
+  JSR SMW_ObjStoreTileStepRight         ; $2CC498
   JMP CODE_2CC4A8                       ; $2CC49B
 CODE_2CC49E:
-  JSR CODE_2CAA08                       ; $2CC49E
+  JSR SMW_ObjSetHighByte1               ; $2CC49E
   LDA.l DATA_2CC472,x                   ; $2CC4A1
-  JSR CODE_2CA95B                       ; $2CC4A5
+  JSR SMW_ObjStoreTileStepRight         ; $2CC4A5
 
 CODE_2CC4A8:
   DEC.b $02                             ; $2CC4A8
   BNE CODE_2CC49E                       ; $2CC4AA
-  JSR CODE_2CAA08                       ; $2CC4AC
+  JSR SMW_ObjSetHighByte1               ; $2CC4AC
   LDA.l DATA_2CC475,x                   ; $2CC4AF
   STA.b [$6B],y                         ; $2CC4B3
-  JSR CODE_2CA6BA                       ; $2CC4B5
-  JSR CODE_2CA97D                       ; $2CC4B8
+  JSR SMW_ObjRestorePointer             ; $2CC4B5
+  JSR SMW_ObjStepDown                   ; $2CC4B8
   LDX.b #$01                            ; $2CC4BB
   DEC.b $01                             ; $2CC4BD
   BMI CODE_2CC4C8                       ; $2CC4BF
@@ -2985,28 +2985,28 @@ CODE_2CC4C5:
   JMP CODE_2CC48D                       ; $2CC4C5
 CODE_2CC4C8:
   RTS                                   ; $2CC4C8
-CODE_2CC4C9:
+SMW_ObjTS1_3B:
   LDY.b $57                             ; $2CC4C9
   LDA.b $59                             ; $2CC4CB
   AND.b #$0F                            ; $2CC4CD
   STA.b $00                             ; $2CC4CF
   LDX.b $00                             ; $2CC4D1
 CODE_2CC4D3:
-  JSR CODE_2CAA08                       ; $2CC4D3
+  JSR SMW_ObjSetHighByte1               ; $2CC4D3
   LDA.b #$09                            ; $2CC4D6
-  JSR CODE_2CA95B                       ; $2CC4D8
+  JSR SMW_ObjStoreTileStepRight         ; $2CC4D8
   DEX                                   ; $2CC4DB
   BPL CODE_2CC4D3                       ; $2CC4DC
-  JSR CODE_2CA97D                       ; $2CC4DE
+  JSR SMW_ObjStepDown                   ; $2CC4DE
   LDX.b $00                             ; $2CC4E1
 CODE_2CC4E3:
-  JSR CODE_2CAA0D                       ; $2CC4E3
+  JSR SMW_ObjSetHighByte0               ; $2CC4E3
   LDA.b #$86                            ; $2CC4E6
-  JSR CODE_2CA95B                       ; $2CC4E8
+  JSR SMW_ObjStoreTileStepRight         ; $2CC4E8
   DEX                                   ; $2CC4EB
   BPL CODE_2CC4E3                       ; $2CC4EC
   RTS                                   ; $2CC4EE
-CODE_2CC4EF:
+SMW_ObjTS1_36:
   LDY.b $57                             ; $2CC4EF
   LDA.b $59                             ; $2CC4F1
   AND.b #$0F                            ; $2CC4F3
@@ -3017,64 +3017,64 @@ CODE_2CC4EF:
   LSR                                   ; $2CC4FA
   LSR                                   ; $2CC4FB
   STA.b $00                             ; $2CC4FC
-  JSR CODE_2CA6B1                       ; $2CC4FE
+  JSR SMW_ObjSavePointer                ; $2CC4FE
   CPX.b #$00                            ; $2CC501
   BEQ CODE_2CC51E                       ; $2CC503
-  JSR CODE_2CA95D                       ; $2CC505
-  JSR CODE_2CAA0D                       ; $2CC508
+  JSR SMW_ObjStepRight                  ; $2CC505
+  JSR SMW_ObjSetHighByte0               ; $2CC508
   LDA.b #$87                            ; $2CC50B
-  JSR CODE_2CA95B                       ; $2CC50D
-  JSR CODE_2CAA0D                       ; $2CC510
+  JSR SMW_ObjStoreTileStepRight         ; $2CC50D
+  JSR SMW_ObjSetHighByte0               ; $2CC510
   LDA.b #$88                            ; $2CC513
-  JSR CODE_2CA95B                       ; $2CC515
-  JSR CODE_2CA6BA                       ; $2CC518
-  JSR CODE_2CA97D                       ; $2CC51B
+  JSR SMW_ObjStoreTileStepRight         ; $2CC515
+  JSR SMW_ObjRestorePointer             ; $2CC518
+  JSR SMW_ObjStepDown                   ; $2CC51B
 CODE_2CC51E:
-  JSR CODE_2CAA0D                       ; $2CC51E
+  JSR SMW_ObjSetHighByte0               ; $2CC51E
   LDA.b #$89                            ; $2CC521
-  JSR CODE_2CA95B                       ; $2CC523
-  JSR CODE_2CAA08                       ; $2CC526
+  JSR SMW_ObjStoreTileStepRight         ; $2CC523
+  JSR SMW_ObjSetHighByte1               ; $2CC526
   LDA.b #$66                            ; $2CC529
-  JSR CODE_2CA95B                       ; $2CC52B
-  JSR CODE_2CAA08                       ; $2CC52E
+  JSR SMW_ObjStoreTileStepRight         ; $2CC52B
+  JSR SMW_ObjSetHighByte1               ; $2CC52E
   LDA.b #$67                            ; $2CC531
-  JSR CODE_2CA95B                       ; $2CC533
-  JSR CODE_2CAA0D                       ; $2CC536
+  JSR SMW_ObjStoreTileStepRight         ; $2CC533
+  JSR SMW_ObjSetHighByte0               ; $2CC536
   LDA.b #$8A                            ; $2CC539
-  JSR CODE_2CA95B                       ; $2CC53B
-  JSR CODE_2CA6BA                       ; $2CC53E
-  JSR CODE_2CA97D                       ; $2CC541
+  JSR SMW_ObjStoreTileStepRight         ; $2CC53B
+  JSR SMW_ObjRestorePointer             ; $2CC53E
+  JSR SMW_ObjStepDown                   ; $2CC541
   DEC.b $00                             ; $2CC544
   BMI CODE_2CC572                       ; $2CC546
-  JSR CODE_2CAA0D                       ; $2CC548
+  JSR SMW_ObjSetHighByte0               ; $2CC548
   LDA.b #$8B                            ; $2CC54B
-  JSR CODE_2CA95B                       ; $2CC54D
-  JSR CODE_2CAA08                       ; $2CC550
+  JSR SMW_ObjStoreTileStepRight         ; $2CC54D
+  JSR SMW_ObjSetHighByte1               ; $2CC550
   LDA.b #$68                            ; $2CC553
-  JSR CODE_2CA95B                       ; $2CC555
-  JSR CODE_2CAA08                       ; $2CC558
+  JSR SMW_ObjStoreTileStepRight         ; $2CC555
+  JSR SMW_ObjSetHighByte1               ; $2CC558
   LDA.b #$69                            ; $2CC55B
-  JSR CODE_2CA95B                       ; $2CC55D
-  JSR CODE_2CAA0D                       ; $2CC560
+  JSR SMW_ObjStoreTileStepRight         ; $2CC55D
+  JSR SMW_ObjSetHighByte0               ; $2CC560
   LDA.b #$8C                            ; $2CC563
-  JSR CODE_2CA95B                       ; $2CC565
-  JSR CODE_2CA6BA                       ; $2CC568
-  JSR CODE_2CA97D                       ; $2CC56B
+  JSR SMW_ObjStoreTileStepRight         ; $2CC565
+  JSR SMW_ObjRestorePointer             ; $2CC568
+  JSR SMW_ObjStepDown                   ; $2CC56B
   DEC.b $00                             ; $2CC56E
   BPL CODE_2CC51E                       ; $2CC570
 CODE_2CC572:
   CPX.b #$00                            ; $2CC572
   BNE CODE_2CC589                       ; $2CC574
-  JSR CODE_2CA95D                       ; $2CC576
-  JSR CODE_2CAA0D                       ; $2CC579
+  JSR SMW_ObjStepRight                  ; $2CC576
+  JSR SMW_ObjSetHighByte0               ; $2CC579
   LDA.b #$8D                            ; $2CC57C
-  JSR CODE_2CA95B                       ; $2CC57E
-  JSR CODE_2CAA0D                       ; $2CC581
+  JSR SMW_ObjStoreTileStepRight         ; $2CC57E
+  JSR SMW_ObjSetHighByte0               ; $2CC581
   LDA.b #$8E                            ; $2CC584
-  JSR CODE_2CA95B                       ; $2CC586
+  JSR SMW_ObjStoreTileStepRight         ; $2CC586
 CODE_2CC589:
   RTS                                   ; $2CC589
-CODE_2CC58A:
+SMW_ObjTS1_35:
   LDY.b $57                             ; $2CC58A
   LDA.b $59                             ; $2CC58C
   AND.b #$0F                            ; $2CC58E
@@ -3085,36 +3085,36 @@ CODE_2CC58A:
   LSR                                   ; $2CC596
   LSR                                   ; $2CC597
   STA.b $01                             ; $2CC598
-  JSR CODE_2CA6B1                       ; $2CC59A
+  JSR SMW_ObjSavePointer                ; $2CC59A
 CODE_2CC59D:
   LDX.b $00                             ; $2CC59D
 CODE_2CC59F:
-  JSR CODE_2CAA0D                       ; $2CC59F
+  JSR SMW_ObjSetHighByte0               ; $2CC59F
   LDA.b #$94                            ; $2CC5A2
-  JSR CODE_2CA95B                       ; $2CC5A4
-  JSR CODE_2CAA0D                       ; $2CC5A7
+  JSR SMW_ObjStoreTileStepRight         ; $2CC5A4
+  JSR SMW_ObjSetHighByte0               ; $2CC5A7
   LDA.b #$95                            ; $2CC5AA
-  JSR CODE_2CA95B                       ; $2CC5AC
+  JSR SMW_ObjStoreTileStepRight         ; $2CC5AC
   DEX                                   ; $2CC5AF
   BPL CODE_2CC59F                       ; $2CC5B0
-  JSR CODE_2CA6BA                       ; $2CC5B2
-  JSR CODE_2CA97D                       ; $2CC5B5
+  JSR SMW_ObjRestorePointer             ; $2CC5B2
+  JSR SMW_ObjStepDown                   ; $2CC5B5
   LDX.b $00                             ; $2CC5B8
 CODE_2CC5BA:
-  JSR CODE_2CAA0D                       ; $2CC5BA
+  JSR SMW_ObjSetHighByte0               ; $2CC5BA
   LDA.b #$96                            ; $2CC5BD
-  JSR CODE_2CA95B                       ; $2CC5BF
-  JSR CODE_2CAA0D                       ; $2CC5C2
+  JSR SMW_ObjStoreTileStepRight         ; $2CC5BF
+  JSR SMW_ObjSetHighByte0               ; $2CC5C2
   LDA.b #$97                            ; $2CC5C5
-  JSR CODE_2CA95B                       ; $2CC5C7
+  JSR SMW_ObjStoreTileStepRight         ; $2CC5C7
   DEX                                   ; $2CC5CA
   BPL CODE_2CC5BA                       ; $2CC5CB
-  JSR CODE_2CA6BA                       ; $2CC5CD
-  JSR CODE_2CA97D                       ; $2CC5D0
+  JSR SMW_ObjRestorePointer             ; $2CC5CD
+  JSR SMW_ObjStepDown                   ; $2CC5D0
   DEC.b $01                             ; $2CC5D3
   BPL CODE_2CC59D                       ; $2CC5D5
   RTS                                   ; $2CC5D7
-CODE_2CC5D8:
+SMW_ObjTS1_34:
   LDY.b $57                             ; $2CC5D8
   LDA.b $59                             ; $2CC5DA
   LSR                                   ; $2CC5DC
@@ -3122,110 +3122,110 @@ CODE_2CC5D8:
   LSR                                   ; $2CC5DE
   LSR                                   ; $2CC5DF
   STA.b $00                             ; $2CC5E0
-  JSR CODE_2CA6B1                       ; $2CC5E2
-  JSR CODE_2CAA08                       ; $2CC5E5
+  JSR SMW_ObjSavePointer                ; $2CC5E2
+  JSR SMW_ObjSetHighByte1               ; $2CC5E5
   LDA.b #$33                            ; $2CC5E8
-  JSR CODE_2CA95B                       ; $2CC5EA
-  JSR CODE_2CAA08                       ; $2CC5ED
+  JSR SMW_ObjStoreTileStepRight         ; $2CC5EA
+  JSR SMW_ObjSetHighByte1               ; $2CC5ED
   LDA.b #$34                            ; $2CC5F0
   STA.b [$6B],y                         ; $2CC5F2
   JMP CODE_2CC606                       ; $2CC5F4
 CODE_2CC5F7:
-  JSR CODE_2CAA0D                       ; $2CC5F7
+  JSR SMW_ObjSetHighByte0               ; $2CC5F7
   LDA.b #$9D                            ; $2CC5FA
-  JSR CODE_2CA95B                       ; $2CC5FC
-  JSR CODE_2CAA0D                       ; $2CC5FF
+  JSR SMW_ObjStoreTileStepRight         ; $2CC5FC
+  JSR SMW_ObjSetHighByte0               ; $2CC5FF
   LDA.b #$9E                            ; $2CC602
   STA.b [$6B],y                         ; $2CC604
 
 CODE_2CC606:
-  JSR CODE_2CA6BA                       ; $2CC606
-  JSR CODE_2CA97D                       ; $2CC609
+  JSR SMW_ObjRestorePointer             ; $2CC606
+  JSR SMW_ObjStepDown                   ; $2CC609
   DEC.b $00                             ; $2CC60C
   BNE CODE_2CC5F7                       ; $2CC60E
-  JSR CODE_2CAA08                       ; $2CC610
+  JSR SMW_ObjSetHighByte1               ; $2CC610
   LDA.b #$33                            ; $2CC613
-  JSR CODE_2CA95B                       ; $2CC615
-  JSR CODE_2CAA08                       ; $2CC618
+  JSR SMW_ObjStoreTileStepRight         ; $2CC615
+  JSR SMW_ObjSetHighByte1               ; $2CC618
   LDA.b #$34                            ; $2CC61B
   STA.b [$6B],y                         ; $2CC61D
   RTS                                   ; $2CC61F
   incbin "!baserom":$164620..$164D90    ; $2CC620-$2CCD8F (1904 bytes)
-CODE_2CCD90:
-  SEP.b #$30                            ; $2CCD90
+SMW_RunObjTS2:
+  SEP.b #$30                            ; $2CCD90  table $2CCD9A
   LDX.b $5A                             ; $2CCD92
   DEX                                   ; $2CCD94
   TXA                                   ; $2CCD95
   JSL SMW_JumpEngineLong                ; $2CCD96
 DATA_2CCD9A:
-  dl CODE_2CA8C3                        ; $2CCD9A
-  dl CODE_2CA8C3                        ; $2CCD9D
-  dl CODE_2CA8C3                        ; $2CCDA0
-  dl CODE_2CA8C3                        ; $2CCDA3
-  dl CODE_2CA8C3                        ; $2CCDA6
-  dl CODE_2CA8C3                        ; $2CCDA9
-  dl CODE_2CA8C3                        ; $2CCDAC
-  dl CODE_2CA8C3                        ; $2CCDAF
-  dl CODE_2CA8C3                        ; $2CCDB2
-  dl CODE_2CA8C3                        ; $2CCDB5
-  dl CODE_2CA8C3                        ; $2CCDB8
-  dl CODE_2CA8C3                        ; $2CCDBB
-  dl CODE_2CA8C3                        ; $2CCDBE
-  dl CODE_2CA8C3                        ; $2CCDC1
-  dl CODE_2CAA26                        ; $2CCDC4
-  dl CODE_2CAAB4                        ; $2CCDC7
-  dl CODE_2CAB0D                        ; $2CCDCA
-  dl CODE_2CAB3E                        ; $2CCDCD
-  dl CODE_2CB075                        ; $2CCDD0
-  dl CODE_2CB1D4                        ; $2CCDD3
-  dl CODE_2CB224                        ; $2CCDD6
-  dl CODE_2CB336                        ; $2CCDD9
-  dl CODE_2CB3BD                        ; $2CCDDC
-  dl CODE_2CB3E3                        ; $2CCDDF
-  dl CODE_2CB3E3                        ; $2CCDE2
-  dl CODE_2CB3E3                        ; $2CCDE5
-  dl CODE_2CB3E3                        ; $2CCDE8
-  dl CODE_2CB42D                        ; $2CCDEB
-  dl CODE_2CB461                        ; $2CCDEE
-  dl CODE_2CB49E                        ; $2CCDF1
-  dl CODE_2CB51F                        ; $2CCDF4
-  dl CODE_2CB547                        ; $2CCDF7
-  dl CODE_2CB1C8                        ; $2CCDFA
-  dl CODE_2CB3E3                        ; $2CCDFD
-  dl CODE_2CB3E3                        ; $2CCE00
-  dl CODE_2CB3E3                        ; $2CCE03
-  dl CODE_2CB3E3                        ; $2CCE06
-  dl CODE_2CB3E3                        ; $2CCE09
-  dl CODE_2CB3E3                        ; $2CCE0C
-  dl CODE_2CB3E3                        ; $2CCE0F
-  dl CODE_2CB3E3                        ; $2CCE12
-  dl CODE_2CB3E3                        ; $2CCE15
-  dl CODE_2CB3E3                        ; $2CCE18
-  dl CODE_2CB3E3                        ; $2CCE1B
-  dl CODE_2CB3E3                        ; $2CCE1E
-  dl CODE_2CB3E3                        ; $2CCE21
-  dl CODE_2CB3E3                        ; $2CCE24
-  dl CODE_2CB3E3                        ; $2CCE27
-  dl CODE_2CB3E3                        ; $2CCE2A
-  dl CODE_2CD24E                        ; $2CCE2D
-  dl CODE_2CB916                        ; $2CCE30
-  dl CODE_2CB91E                        ; $2CCE33
-  dl CODE_2CD1D9                        ; $2CCE36
-  dl CODE_2CCEF2                        ; $2CCE39
-  dl CODE_2CC341                        ; $2CCE3C
-  dl CODE_2CCF12                        ; $2CCE3F
-  dl CODE_2CCF33                        ; $2CCE42
-  dl CODE_2CCF53                        ; $2CCE45
-  dl CODE_2CD070                        ; $2CCE48
-  dl CODE_2CD103                        ; $2CCE4B
-  dl CODE_2CD145                        ; $2CCE4E
-  dl CODE_2CD182                        ; $2CCE51
-  dl CODE_2CD1A5                        ; $2CCE54
+  dl SMW_ObjFillRectangle               ; $2CCD9A
+  dl SMW_ObjFillRectangle               ; $2CCD9D
+  dl SMW_ObjFillRectangle               ; $2CCDA0
+  dl SMW_ObjFillRectangle               ; $2CCDA3
+  dl SMW_ObjFillRectangle               ; $2CCDA6
+  dl SMW_ObjFillRectangle               ; $2CCDA9
+  dl SMW_ObjFillRectangle               ; $2CCDAC
+  dl SMW_ObjFillRectangle               ; $2CCDAF
+  dl SMW_ObjFillRectangle               ; $2CCDB2
+  dl SMW_ObjFillRectangle               ; $2CCDB5
+  dl SMW_ObjFillRectangle               ; $2CCDB8
+  dl SMW_ObjFillRectangle               ; $2CCDBB
+  dl SMW_ObjFillRectangle               ; $2CCDBE
+  dl SMW_ObjFillRectangle               ; $2CCDC1
+  dl SMW_Obj_0F                         ; $2CCDC4
+  dl SMW_Obj_10                         ; $2CCDC7
+  dl SMW_Obj_11                         ; $2CCDCA
+  dl SMW_Obj_12                         ; $2CCDCD
+  dl SMW_Obj_13                         ; $2CCDD0
+  dl SMW_Obj_14                         ; $2CCDD3
+  dl SMW_Obj_15                         ; $2CCDD6
+  dl SMW_Obj_16                         ; $2CCDD9
+  dl SMW_Obj_17                         ; $2CCDDC
+  dl SMW_ObjFillTopAndBody              ; $2CCDDF
+  dl SMW_ObjFillTopAndBody              ; $2CCDE2
+  dl SMW_ObjFillTopAndBody              ; $2CCDE5
+  dl SMW_ObjFillTopAndBody              ; $2CCDE8
+  dl SMW_Obj_1C                         ; $2CCDEB
+  dl SMW_Obj_1D                         ; $2CCDEE
+  dl SMW_Obj_1E                         ; $2CCDF1
+  dl SMW_Obj_1F                         ; $2CCDF4
+  dl SMW_Obj_20                         ; $2CCDF7
+  dl SMW_Obj_21                         ; $2CCDFA
+  dl SMW_ObjFillTopAndBody              ; $2CCDFD
+  dl SMW_ObjFillTopAndBody              ; $2CCE00
+  dl SMW_ObjFillTopAndBody              ; $2CCE03
+  dl SMW_ObjFillTopAndBody              ; $2CCE06
+  dl SMW_ObjFillTopAndBody              ; $2CCE09
+  dl SMW_ObjFillTopAndBody              ; $2CCE0C
+  dl SMW_ObjFillTopAndBody              ; $2CCE0F
+  dl SMW_ObjFillTopAndBody              ; $2CCE12
+  dl SMW_ObjFillTopAndBody              ; $2CCE15
+  dl SMW_ObjFillTopAndBody              ; $2CCE18
+  dl SMW_ObjFillTopAndBody              ; $2CCE1B
+  dl SMW_ObjFillTopAndBody              ; $2CCE1E
+  dl SMW_ObjFillTopAndBody              ; $2CCE21
+  dl SMW_ObjFillTopAndBody              ; $2CCE24
+  dl SMW_ObjFillTopAndBody              ; $2CCE27
+  dl SMW_ObjFillTopAndBody              ; $2CCE2A
+  dl SMW_ObjTS2_32                      ; $2CCE2D
+  dl SMW_Obj_32                         ; $2CCE30
+  dl SMW_Obj_38                         ; $2CCE33
+  dl SMW_ObjTS2_35                      ; $2CCE36
+  dl SMW_ObjTS2_36                      ; $2CCE39
+  dl SMW_ObjTS1_3D                      ; $2CCE3C
+  dl SMW_ObjTS1_37                      ; $2CCE3F
+  dl SMW_ObjTS1_38                      ; $2CCE42
+  dl SMW_ObjTS2_3A                      ; $2CCE45
+  dl SMW_ObjTS2_3B                      ; $2CCE48
+  dl SMW_ObjTS2_3C                      ; $2CCE4B
+  dl SMW_ObjTS2_3D                      ; $2CCE4E
+  dl SMW_ObjTS2_3E                      ; $2CCE51
+  dl SMW_ObjTS2_3F                      ; $2CCE54
   incbin "!baserom":$164E57..$164EF0    ; $2CCE57-$2CCEEF (153 bytes)
 DATA_2CCEF0:
 ; data, 2 bytes (extent guessed); from read at $2CCF04
   incbin "!baserom":$164EF0..$164EF2    ; $2CCEF0-$2CCEF1 (2 bytes)
-CODE_2CCEF2:
+SMW_ObjTS2_36:
   LDY.b $57                             ; $2CCEF2
   LDA.b $59                             ; $2CCEF4
   AND.b #$0F                            ; $2CCEF6
@@ -3237,16 +3237,16 @@ CODE_2CCEF2:
   LSR                                   ; $2CCEFF
   TAX                                   ; $2CCF00
 CODE_2CCF01:
-  JSR CODE_2CAA08                       ; $2CCF01
+  JSR SMW_ObjSetHighByte1               ; $2CCF01
   LDA.l DATA_2CCEF0,x                   ; $2CCF04
-  JSR CODE_2CA95B                       ; $2CCF08
+  JSR SMW_ObjStoreTileStepRight         ; $2CCF08
   DEC.b $00                             ; $2CCF0B
   BPL CODE_2CCF01                       ; $2CCF0D
   RTS                                   ; $2CCF0F
 DATA_2CCF10:
 ; data, 2 bytes (extent guessed); from read at $2CCF24
   incbin "!baserom":$164F10..$164F12    ; $2CCF10-$2CCF11 (2 bytes)
-CODE_2CCF12:
+SMW_ObjTS1_37:
   LDY.b $57                             ; $2CCF12
   LDA.b $59                             ; $2CCF14
   AND.b #$0F                            ; $2CCF16
@@ -3258,16 +3258,16 @@ CODE_2CCF12:
   LSR                                   ; $2CCF1F
   TAX                                   ; $2CCF20
 CODE_2CCF21:
-  JSR CODE_2CAA0D                       ; $2CCF21
+  JSR SMW_ObjSetHighByte0               ; $2CCF21
   LDA.l DATA_2CCF10,x                   ; $2CCF24
-  JSR CODE_2CA95B                       ; $2CCF28
+  JSR SMW_ObjStoreTileStepRight         ; $2CCF28
   DEC.b $00                             ; $2CCF2B
   BPL CODE_2CCF21                       ; $2CCF2D
   RTS                                   ; $2CCF2F
 DATA_2CCF30:
 ; data, 3 bytes (extent guessed); from read at $2CCF45
   incbin "!baserom":$164F30..$164F33    ; $2CCF30-$2CCF32 (3 bytes)
-CODE_2CCF33:
+SMW_ObjTS1_38:
   LDY.b $57                             ; $2CCF33
   LDA.b $59                             ; $2CCF35
   AND.b #$0F                            ; $2CCF37
@@ -3279,14 +3279,14 @@ CODE_2CCF33:
   LSR                                   ; $2CCF3F
   STA.b $00                             ; $2CCF40
 CODE_2CCF42:
-  JSR CODE_2CAA0D                       ; $2CCF42
+  JSR SMW_ObjSetHighByte0               ; $2CCF42
   LDA.l DATA_2CCF30,x                   ; $2CCF45
   STA.b [$6B],y                         ; $2CCF49
-  JSR CODE_2CA97D                       ; $2CCF4B
+  JSR SMW_ObjStepDown                   ; $2CCF4B
   DEC.b $00                             ; $2CCF4E
   BPL CODE_2CCF42                       ; $2CCF50
   RTS                                   ; $2CCF52
-CODE_2CCF53:
+SMW_ObjTS2_3A:
   LDA.b $59                             ; $2CCF53
   AND.b #$0F                            ; $2CCF55
   TAX                                   ; $2CCF57
@@ -3306,21 +3306,21 @@ CODE_2CCF6E:
   LSR                                   ; $2CCF74
   LSR                                   ; $2CCF75
   TAX                                   ; $2CCF76
-  JSR CODE_2CA6B1                       ; $2CCF77
+  JSR SMW_ObjSavePointer                ; $2CCF77
 CODE_2CCF7A:
-  JSR CODE_2CAA0D                       ; $2CCF7A
+  JSR SMW_ObjSetHighByte0               ; $2CCF7A
   LDA.b #$8C                            ; $2CCF7D
-  JSR CODE_2CA95B                       ; $2CCF7F
-  JSR CODE_2CAA0D                       ; $2CCF82
+  JSR SMW_ObjStoreTileStepRight         ; $2CCF7F
+  JSR SMW_ObjSetHighByte0               ; $2CCF82
   LDA.b #$8D                            ; $2CCF85
   STA.b [$6B],y                         ; $2CCF87
-  JSR CODE_2CA6BA                       ; $2CCF89
+  JSR SMW_ObjRestorePointer             ; $2CCF89
   LDA.b $57                             ; $2CCF8C
   CLC                                   ; $2CCF8E
   ADC.b #$0E                            ; $2CCF8F
   TAY                                   ; $2CCF91
   BCC CODE_2CCF97                       ; $2CCF92
-  JSR CODE_2CA987                       ; $2CCF94
+  JSR SMW_ObjCarryPointerHigh           ; $2CCF94
 CODE_2CCF97:
   TYA                                   ; $2CCF97
   AND.b #$0F                            ; $2CCF98
@@ -3331,9 +3331,9 @@ CODE_2CCF97:
   ADC.b #$10                            ; $2CCFA0
   TAY                                   ; $2CCFA2
   BCC CODE_2CCFA8                       ; $2CCFA3
-  JSR CODE_2CA987                       ; $2CCFA5
+  JSR SMW_ObjCarryPointerHigh           ; $2CCFA5
 CODE_2CCFA8:
-  JSR CODE_2CA9D6                       ; $2CCFA8
+  JSR SMW_ObjPrevScreen                 ; $2CCFA8
 CODE_2CCFAB:
   STY.b $57                             ; $2CCFAB
   DEX                                   ; $2CCFAD
@@ -3354,7 +3354,7 @@ CODE_2CCFB9:
   LSR                                   ; $2CCFC2
   TAX                                   ; $2CCFC3
 CODE_2CCFC4:
-  JSR CODE_2CAA0D                       ; $2CCFC4
+  JSR SMW_ObjSetHighByte0               ; $2CCFC4
   LDA.b $00                             ; $2CCFC7
   STA.b [$6B],y                         ; $2CCFC9
   LDA.b $57                             ; $2CCFCB
@@ -3362,7 +3362,7 @@ CODE_2CCFC4:
   ADC.b #$0F                            ; $2CCFCE
   TAY                                   ; $2CCFD0
   BCC CODE_2CCFD6                       ; $2CCFD1
-  JSR CODE_2CA987                       ; $2CCFD3
+  JSR SMW_ObjCarryPointerHigh           ; $2CCFD3
 CODE_2CCFD6:
   TYA                                   ; $2CCFD6
   AND.b #$0F                            ; $2CCFD7
@@ -3373,9 +3373,9 @@ CODE_2CCFD6:
   ADC.b #$10                            ; $2CCFDF
   TAY                                   ; $2CCFE1
   BCC CODE_2CCFE7                       ; $2CCFE2
-  JSR CODE_2CA987                       ; $2CCFE4
+  JSR SMW_ObjCarryPointerHigh           ; $2CCFE4
 CODE_2CCFE7:
-  JSR CODE_2CA9D6                       ; $2CCFE7
+  JSR SMW_ObjPrevScreen                 ; $2CCFE7
 CODE_2CCFEA:
   STY.b $57                             ; $2CCFEA
   DEX                                   ; $2CCFEC
@@ -3389,21 +3389,21 @@ CODE_2CCFF0:
   LSR                                   ; $2CCFF6
   LSR                                   ; $2CCFF7
   TAX                                   ; $2CCFF8
-  JSR CODE_2CA6B1                       ; $2CCFF9
+  JSR SMW_ObjSavePointer                ; $2CCFF9
 CODE_2CCFFC:
-  JSR CODE_2CAA0D                       ; $2CCFFC
+  JSR SMW_ObjSetHighByte0               ; $2CCFFC
   LDA.b #$8E                            ; $2CCFFF
-  JSR CODE_2CA95B                       ; $2CD001
-  JSR CODE_2CAA0D                       ; $2CD004
+  JSR SMW_ObjStoreTileStepRight         ; $2CD001
+  JSR SMW_ObjSetHighByte0               ; $2CD004
   LDA.b #$8F                            ; $2CD007
   STA.b [$6B],y                         ; $2CD009
-  JSR CODE_2CA6BA                       ; $2CD00B
+  JSR SMW_ObjRestorePointer             ; $2CD00B
   LDA.b $57                             ; $2CD00E
   CLC                                   ; $2CD010
   ADC.b #$10                            ; $2CD011
   TAY                                   ; $2CD013
   BCC CODE_2CD019                       ; $2CD014
-  JSR CODE_2CA987                       ; $2CD016
+  JSR SMW_ObjCarryPointerHigh           ; $2CD016
 CODE_2CD019:
   TYA                                   ; $2CD019
   CLC                                   ; $2CD01A
@@ -3417,7 +3417,7 @@ CODE_2CD019:
   SBC.b #$10                            ; $2CD026
   AND.b #$F1                            ; $2CD028
   TAY                                   ; $2CD02A
-  JSR CODE_2CA9EF                       ; $2CD02B
+  JSR SMW_ObjNextScreen                 ; $2CD02B
 CODE_2CD02E:
   STY.b $57                             ; $2CD02E
   DEX                                   ; $2CD030
@@ -3438,7 +3438,7 @@ CODE_2CD03C:
   LSR                                   ; $2CD045
   TAX                                   ; $2CD046
 CODE_2CD047:
-  JSR CODE_2CAA0D                       ; $2CD047
+  JSR SMW_ObjSetHighByte0               ; $2CD047
   LDA.b $00                             ; $2CD04A
   STA.b [$6B],y                         ; $2CD04C
   LDA.b $57                             ; $2CD04E
@@ -3446,7 +3446,7 @@ CODE_2CD047:
   ADC.b #$10                            ; $2CD051
   TAY                                   ; $2CD053
   BCC CODE_2CD059                       ; $2CD054
-  JSR CODE_2CA987                       ; $2CD056
+  JSR SMW_ObjCarryPointerHigh           ; $2CD056
 CODE_2CD059:
   TYA                                   ; $2CD059
   CLC                                   ; $2CD05A
@@ -3458,13 +3458,13 @@ CODE_2CD059:
   TYA                                   ; $2CD063
   AND.b #$F0                            ; $2CD064
   TAY                                   ; $2CD066
-  JSR CODE_2CA9EF                       ; $2CD067
+  JSR SMW_ObjNextScreen                 ; $2CD067
 CODE_2CD06A:
   STY.b $57                             ; $2CD06A
   DEX                                   ; $2CD06C
   BPL CODE_2CD047                       ; $2CD06D
   RTS                                   ; $2CD06F
-CODE_2CD070:
+SMW_ObjTS2_3B:
   LDA.b $59                             ; $2CD070
   LSR                                   ; $2CD072
   LSR                                   ; $2CD073
@@ -3480,7 +3480,7 @@ CODE_2CD080:
   AND.b #$0F                            ; $2CD084
   TAX                                   ; $2CD086
 CODE_2CD087:
-  JSR CODE_2CAA0D                       ; $2CD087
+  JSR SMW_ObjSetHighByte0               ; $2CD087
   LDA.b #$88                            ; $2CD08A
   STA.b [$6B],y                         ; $2CD08C
   TYA                                   ; $2CD08E
@@ -3488,9 +3488,9 @@ CODE_2CD087:
   ADC.b #$10                            ; $2CD090
   TAY                                   ; $2CD092
   BCC CODE_2CD098                       ; $2CD093
-  JSR CODE_2CA987                       ; $2CD095
+  JSR SMW_ObjCarryPointerHigh           ; $2CD095
 CODE_2CD098:
-  JSR CODE_2CAA0D                       ; $2CD098
+  JSR SMW_ObjSetHighByte0               ; $2CD098
   LDA.b #$8A                            ; $2CD09B
   STA.b [$6B],y                         ; $2CD09D
   TYA                                   ; $2CD09F
@@ -3498,7 +3498,7 @@ CODE_2CD098:
   ADC.b #$0F                            ; $2CD0A1
   TAY                                   ; $2CD0A3
   BCC CODE_2CD0A9                       ; $2CD0A4
-  JSR CODE_2CA987                       ; $2CD0A6
+  JSR SMW_ObjCarryPointerHigh           ; $2CD0A6
 CODE_2CD0A9:
   TYA                                   ; $2CD0A9
   AND.b #$0F                            ; $2CD0AA
@@ -3509,9 +3509,9 @@ CODE_2CD0A9:
   ADC.b #$10                            ; $2CD0B2
   TAY                                   ; $2CD0B4
   BCC CODE_2CD0BA                       ; $2CD0B5
-  JSR CODE_2CA987                       ; $2CD0B7
+  JSR SMW_ObjCarryPointerHigh           ; $2CD0B7
 CODE_2CD0BA:
-  JSR CODE_2CA9D6                       ; $2CD0BA
+  JSR SMW_ObjPrevScreen                 ; $2CD0BA
 CODE_2CD0BD:
   STY.b $57                             ; $2CD0BD
   DEX                                   ; $2CD0BF
@@ -3523,7 +3523,7 @@ CODE_2CD0C3:
   AND.b #$0F                            ; $2CD0C7
   TAX                                   ; $2CD0C9
 CODE_2CD0CA:
-  JSR CODE_2CAA0D                       ; $2CD0CA
+  JSR SMW_ObjSetHighByte0               ; $2CD0CA
   LDA.b #$89                            ; $2CD0CD
   STA.b [$6B],y                         ; $2CD0CF
   TYA                                   ; $2CD0D1
@@ -3531,9 +3531,9 @@ CODE_2CD0CA:
   ADC.b #$10                            ; $2CD0D3
   TAY                                   ; $2CD0D5
   BCC CODE_2CD0DB                       ; $2CD0D6
-  JSR CODE_2CA987                       ; $2CD0D8
+  JSR SMW_ObjCarryPointerHigh           ; $2CD0D8
 CODE_2CD0DB:
-  JSR CODE_2CAA0D                       ; $2CD0DB
+  JSR SMW_ObjSetHighByte0               ; $2CD0DB
   LDA.b #$8B                            ; $2CD0DE
   STA.b [$6B],y                         ; $2CD0E0
   TYA                                   ; $2CD0E2
@@ -3541,7 +3541,7 @@ CODE_2CD0DB:
   ADC.b #$10                            ; $2CD0E4
   TAY                                   ; $2CD0E6
   BCC CODE_2CD0EC                       ; $2CD0E7
-  JSR CODE_2CA987                       ; $2CD0E9
+  JSR SMW_ObjCarryPointerHigh           ; $2CD0E9
 CODE_2CD0EC:
   TYA                                   ; $2CD0EC
   CLC                                   ; $2CD0ED
@@ -3553,18 +3553,18 @@ CODE_2CD0EC:
   TYA                                   ; $2CD0F6
   AND.b #$F0                            ; $2CD0F7
   TAY                                   ; $2CD0F9
-  JSR CODE_2CA9EF                       ; $2CD0FA
+  JSR SMW_ObjNextScreen                 ; $2CD0FA
 CODE_2CD0FD:
   STY.b $57                             ; $2CD0FD
   DEX                                   ; $2CD0FF
   BPL CODE_2CD0CA                       ; $2CD100
   RTS                                   ; $2CD102
-CODE_2CD103:
+SMW_ObjTS2_3C:
   LDY.b $57                             ; $2CD103
   LDA.b $59                             ; $2CD105
   AND.b #$0F                            ; $2CD107
   STA.b $00                             ; $2CD109
-  JSR CODE_2CAA08                       ; $2CD10B
+  JSR SMW_ObjSetHighByte1               ; $2CD10B
   LDX.b #$07                            ; $2CD10E
   LDA.b [$6B],y                         ; $2CD110
   CMP.b #$73                            ; $2CD112
@@ -3574,17 +3574,17 @@ CODE_2CD103:
   LDX.b #$0A                            ; $2CD11A
 CODE_2CD11C:
   TXA                                   ; $2CD11C
-  JSR CODE_2CA95B                       ; $2CD11D
+  JSR SMW_ObjStoreTileStepRight         ; $2CD11D
   JMP CODE_2CD12B                       ; $2CD120
 CODE_2CD123:
-  JSR CODE_2CAA08                       ; $2CD123
+  JSR SMW_ObjSetHighByte1               ; $2CD123
   LDA.b #$08                            ; $2CD126
-  JSR CODE_2CA95B                       ; $2CD128
+  JSR SMW_ObjStoreTileStepRight         ; $2CD128
 
 CODE_2CD12B:
   DEC.b $00                             ; $2CD12B
   BNE CODE_2CD123                       ; $2CD12D
-  JSR CODE_2CAA08                       ; $2CD12F
+  JSR SMW_ObjSetHighByte1               ; $2CD12F
   LDX.b #$09                            ; $2CD132
   LDA.b [$6B],y                         ; $2CD134
   CMP.b #$73                            ; $2CD136
@@ -3594,9 +3594,9 @@ CODE_2CD12B:
   LDX.b #$0B                            ; $2CD13E
 CODE_2CD140:
   TXA                                   ; $2CD140
-  JSR CODE_2CA95B                       ; $2CD141
+  JSR SMW_ObjStoreTileStepRight         ; $2CD141
   RTS                                   ; $2CD144
-CODE_2CD145:
+SMW_ObjTS2_3D:
   LDY.b $57                             ; $2CD145
   LDA.b $59                             ; $2CD147
   AND.b #$0F                            ; $2CD149
@@ -3607,50 +3607,50 @@ CODE_2CD145:
   LSR                                   ; $2CD151
   LSR                                   ; $2CD152
   STA.b $01                             ; $2CD153
-  JSR CODE_2CA6B1                       ; $2CD155
+  JSR SMW_ObjSavePointer                ; $2CD155
 CODE_2CD158:
   LDX.b $00                             ; $2CD158
-  JSR CODE_2CAA0D                       ; $2CD15A
+  JSR SMW_ObjSetHighByte0               ; $2CD15A
   LDA.b #$73                            ; $2CD15D
   JMP CODE_2CD167                       ; $2CD15F
 CODE_2CD162:
-  JSR CODE_2CAA0D                       ; $2CD162
+  JSR SMW_ObjSetHighByte0               ; $2CD162
   LDA.b #$74                            ; $2CD165
 
 CODE_2CD167:
-  JSR CODE_2CA95B                       ; $2CD167
+  JSR SMW_ObjStoreTileStepRight         ; $2CD167
   DEX                                   ; $2CD16A
   BNE CODE_2CD162                       ; $2CD16B
-  JSR CODE_2CAA0D                       ; $2CD16D
+  JSR SMW_ObjSetHighByte0               ; $2CD16D
   LDA.b #$75                            ; $2CD170
-  JSR CODE_2CA95B                       ; $2CD172
-  JSR CODE_2CA6BA                       ; $2CD175
+  JSR SMW_ObjStoreTileStepRight         ; $2CD172
+  JSR SMW_ObjRestorePointer             ; $2CD175
   LDX.b $00                             ; $2CD178
-  JSR CODE_2CA97D                       ; $2CD17A
+  JSR SMW_ObjStepDown                   ; $2CD17A
   DEC.b $01                             ; $2CD17D
   BPL CODE_2CD158                       ; $2CD17F
   RTS                                   ; $2CD181
-CODE_2CD182:
+SMW_ObjTS2_3E:
   LDY.b $57                             ; $2CD182
   LDA.b $59                             ; $2CD184
   AND.b #$0F                            ; $2CD186
   TAX                                   ; $2CD188
-  JSR CODE_2CAA08                       ; $2CD189
+  JSR SMW_ObjSetHighByte1               ; $2CD189
   LDA.b #$59                            ; $2CD18C
   JMP CODE_2CD196                       ; $2CD18E
 CODE_2CD191:
-  JSR CODE_2CAA08                       ; $2CD191
+  JSR SMW_ObjSetHighByte1               ; $2CD191
   LDA.b #$5A                            ; $2CD194
 
 CODE_2CD196:
-  JSR CODE_2CA95B                       ; $2CD196
+  JSR SMW_ObjStoreTileStepRight         ; $2CD196
   DEX                                   ; $2CD199
   BNE CODE_2CD191                       ; $2CD19A
-  JSR CODE_2CAA08                       ; $2CD19C
+  JSR SMW_ObjSetHighByte1               ; $2CD19C
   LDA.b #$5B                            ; $2CD19F
-  JSR CODE_2CA95B                       ; $2CD1A1
+  JSR SMW_ObjStoreTileStepRight         ; $2CD1A1
   RTS                                   ; $2CD1A4
-CODE_2CD1A5:
+SMW_ObjTS2_3F:
   LDY.b $57                             ; $2CD1A5
   LDA.b $59                             ; $2CD1A7
   LSR                                   ; $2CD1A9
@@ -3658,19 +3658,19 @@ CODE_2CD1A5:
   LSR                                   ; $2CD1AB
   LSR                                   ; $2CD1AC
   TAX                                   ; $2CD1AD
-  JSR CODE_2CAA08                       ; $2CD1AE
+  JSR SMW_ObjSetHighByte1               ; $2CD1AE
   LDA.b #$5C                            ; $2CD1B1
   JMP CODE_2CD1BB                       ; $2CD1B3
 CODE_2CD1B6:
-  JSR CODE_2CAA08                       ; $2CD1B6
+  JSR SMW_ObjSetHighByte1               ; $2CD1B6
   LDA.b #$5D                            ; $2CD1B9
 
 CODE_2CD1BB:
   STA.b [$6B],y                         ; $2CD1BB
-  JSR CODE_2CA97D                       ; $2CD1BD
+  JSR SMW_ObjStepDown                   ; $2CD1BD
   DEX                                   ; $2CD1C0
   BNE CODE_2CD1B6                       ; $2CD1C1
-  JSR CODE_2CAA08                       ; $2CD1C3
+  JSR SMW_ObjSetHighByte1               ; $2CD1C3
   LDA.b #$5E                            ; $2CD1C6
   STA.b [$6B],y                         ; $2CD1C8
   RTS                                   ; $2CD1CA
@@ -3683,7 +3683,7 @@ DATA_2CD1CF:
 DATA_2CD1D3:
 ; data, 6 bytes (extent guessed); from read at $2CD229
   incbin "!baserom":$1651D3..$1651D9    ; $2CD1D3-$2CD1D8 (6 bytes)
-CODE_2CD1D9:
+SMW_ObjTS2_35:
   LDY.b $57                             ; $2CD1D9
   LDA.b $59                             ; $2CD1DB
   AND.b #$0F                            ; $2CD1DD
@@ -3694,41 +3694,41 @@ CODE_2CD1D9:
   LSR                                   ; $2CD1E4
   LSR                                   ; $2CD1E5
   STA.b $00                             ; $2CD1E6
-  JSR CODE_2CA6B1                       ; $2CD1E8
-  JSR CODE_2CAA0D                       ; $2CD1EB
+  JSR SMW_ObjSavePointer                ; $2CD1E8
+  JSR SMW_ObjSetHighByte0               ; $2CD1EB
   LDA.l DATA_2CD1CB,x                   ; $2CD1EE
-  JSR CODE_2CA95B                       ; $2CD1F2
-  JSR CODE_2CAA0D                       ; $2CD1F5
+  JSR SMW_ObjStoreTileStepRight         ; $2CD1F2
+  JSR SMW_ObjSetHighByte0               ; $2CD1F5
   LDA.l DATA_2CD1CF,x                   ; $2CD1F8
   STA.b [$6B],y                         ; $2CD1FC
   DEC.b $00                             ; $2CD1FE
   BPL CODE_2CD205                       ; $2CD200
   JMP CODE_2CD24B                       ; $2CD202
 CODE_2CD205:
-  JSR CODE_2CA6BA                       ; $2CD205
-  JSR CODE_2CA97D                       ; $2CD208
-  JSR CODE_2CAA08                       ; $2CD20B
+  JSR SMW_ObjRestorePointer             ; $2CD205
+  JSR SMW_ObjStepDown                   ; $2CD208
+  JSR SMW_ObjSetHighByte1               ; $2CD20B
   LDA.b #$5F                            ; $2CD20E
-  JSR CODE_2CA95B                       ; $2CD210
-  JSR CODE_2CAA08                       ; $2CD213
+  JSR SMW_ObjStoreTileStepRight         ; $2CD210
+  JSR SMW_ObjSetHighByte1               ; $2CD213
   LDA.b #$60                            ; $2CD216
   STA.b [$6B],y                         ; $2CD218
   DEC.b $00                             ; $2CD21A
   BMI CODE_2CD24B                       ; $2CD21C
-  JSR CODE_2CA6BA                       ; $2CD21E
-  JSR CODE_2CA97D                       ; $2CD221
+  JSR SMW_ObjRestorePointer             ; $2CD21E
+  JSR SMW_ObjStepDown                   ; $2CD221
   LDX.b #$00                            ; $2CD224
 CODE_2CD226:
-  JSR CODE_2CAA08                       ; $2CD226
+  JSR SMW_ObjSetHighByte1               ; $2CD226
   LDA.l DATA_2CD1D3,x                   ; $2CD229
-  JSR CODE_2CA95B                       ; $2CD22D
+  JSR SMW_ObjStoreTileStepRight         ; $2CD22D
   INX                                   ; $2CD230
-  JSR CODE_2CAA08                       ; $2CD231
+  JSR SMW_ObjSetHighByte1               ; $2CD231
   LDA.l DATA_2CD1D3,x                   ; $2CD234
   STA.b [$6B],y                         ; $2CD238
   INX                                   ; $2CD23A
-  JSR CODE_2CA6BA                       ; $2CD23B
-  JSR CODE_2CA97D                       ; $2CD23E
+  JSR SMW_ObjRestorePointer             ; $2CD23B
+  JSR SMW_ObjStepDown                   ; $2CD23E
   CPX.b #$06                            ; $2CD241
   BNE CODE_2CD247                       ; $2CD243
   LDX.b #$00                            ; $2CD245
@@ -3741,26 +3741,26 @@ CODE_2CD24B:
 DATA_2CD24C:
 ; data, 2 bytes (extent guessed); from read at $2CD267
   incbin "!baserom":$16524C..$16524E    ; $2CD24C-$2CD24D (2 bytes)
-CODE_2CD24E:
+SMW_ObjTS2_32:
   LDY.b $57                             ; $2CD24E
   LDA.b $59                             ; $2CD250
   AND.b #$0F                            ; $2CD252
   STA.b $00                             ; $2CD254
   STA.b $01                             ; $2CD256
-  JSR CODE_2CA6B1                       ; $2CD258
+  JSR SMW_ObjSavePointer                ; $2CD258
   LDX.b #$00                            ; $2CD25B
 CODE_2CD25D:
-  JSR CODE_2CAA0D                       ; $2CD25D
+  JSR SMW_ObjSetHighByte0               ; $2CD25D
   CPX.b #$00                            ; $2CD260
   BEQ CODE_2CD267                       ; $2CD262
-  JSR CODE_2CAA08                       ; $2CD264
+  JSR SMW_ObjSetHighByte1               ; $2CD264
 CODE_2CD267:
   LDA.l DATA_2CD24C,x                   ; $2CD267
-  JSR CODE_2CA95B                       ; $2CD26B
+  JSR SMW_ObjStoreTileStepRight         ; $2CD26B
   DEC.b $01                             ; $2CD26E
   BPL CODE_2CD25D                       ; $2CD270
-  JSR CODE_2CA6BA                       ; $2CD272
-  JSR CODE_2CA97D                       ; $2CD275
+  JSR SMW_ObjRestorePointer             ; $2CD272
+  JSR SMW_ObjStepDown                   ; $2CD275
   LDA.b $00                             ; $2CD278
   STA.b $01                             ; $2CD27A
   INX                                   ; $2CD27C
@@ -3768,76 +3768,76 @@ CODE_2CD267:
   BNE CODE_2CD25D                       ; $2CD27F
   RTS                                   ; $2CD281
   incbin "!baserom":$165282..$165990    ; $2CD282-$2CD98F (1806 bytes)
-CODE_2CD990:
-  SEP.b #$30                            ; $2CD990
+SMW_RunObjTS3:
+  SEP.b #$30                            ; $2CD990  table $2CD99A
   LDX.b $5A                             ; $2CD992
   DEX                                   ; $2CD994
   TXA                                   ; $2CD995
   JSL SMW_JumpEngineLong                ; $2CD996
 DATA_2CD99A:
-  dl CODE_2CA8C3                        ; $2CD99A
-  dl CODE_2CA8C3                        ; $2CD99D
-  dl CODE_2CA8C3                        ; $2CD9A0
-  dl CODE_2CA8C3                        ; $2CD9A3
-  dl CODE_2CA8C3                        ; $2CD9A6
-  dl CODE_2CA8C3                        ; $2CD9A9
-  dl CODE_2CA8C3                        ; $2CD9AC
-  dl CODE_2CA8C3                        ; $2CD9AF
-  dl CODE_2CA8C3                        ; $2CD9B2
-  dl CODE_2CA8C3                        ; $2CD9B5
-  dl CODE_2CA8C3                        ; $2CD9B8
-  dl CODE_2CA8C3                        ; $2CD9BB
-  dl CODE_2CA8C3                        ; $2CD9BE
-  dl CODE_2CA8C3                        ; $2CD9C1
-  dl CODE_2CAA26                        ; $2CD9C4
-  dl CODE_2CAAB4                        ; $2CD9C7
-  dl CODE_2CAB0D                        ; $2CD9CA
-  dl CODE_2CAB3E                        ; $2CD9CD
-  dl CODE_2CB075                        ; $2CD9D0
-  dl CODE_2CB1D4                        ; $2CD9D3
-  dl CODE_2CB224                        ; $2CD9D6
-  dl CODE_2CB336                        ; $2CD9D9
-  dl CODE_2CB3BD                        ; $2CD9DC
-  dl CODE_2CB3E3                        ; $2CD9DF
-  dl CODE_2CB3E3                        ; $2CD9E2
-  dl CODE_2CB3E3                        ; $2CD9E5
-  dl CODE_2CB3E3                        ; $2CD9E8
-  dl CODE_2CB42D                        ; $2CD9EB
-  dl CODE_2CB461                        ; $2CD9EE
-  dl CODE_2CB49E                        ; $2CD9F1
-  dl CODE_2CB51F                        ; $2CD9F4
-  dl CODE_2CB547                        ; $2CD9F7
-  dl CODE_2CB1C8                        ; $2CD9FA
-  dl CODE_2CB3E3                        ; $2CD9FD
-  dl CODE_2CB3E3                        ; $2CDA00
-  dl CODE_2CB3E3                        ; $2CDA03
-  dl CODE_2CB3E3                        ; $2CDA06
-  dl CODE_2CB3E3                        ; $2CDA09
-  dl CODE_2CB3E3                        ; $2CDA0C
-  dl CODE_2CB3E3                        ; $2CDA0F
-  dl CODE_2CB3E3                        ; $2CDA12
-  dl CODE_2CB3E3                        ; $2CDA15
-  dl CODE_2CB3E3                        ; $2CDA18
-  dl CODE_2CB3E3                        ; $2CDA1B
-  dl CODE_2CB3E3                        ; $2CDA1E
-  dl CODE_2CB3E3                        ; $2CDA21
-  dl CODE_2CB3E3                        ; $2CDA24
-  dl CODE_2CB3E3                        ; $2CDA27
-  dl CODE_2CB3E3                        ; $2CDA2A
-  dl CODE_2CB3E3                        ; $2CDA2D
-  dl CODE_2CB3E3                        ; $2CDA30
-  dl CODE_2CB916                        ; $2CDA33
-  dl CODE_2CB91E                        ; $2CDA36
-  dl CODE_2CE135                        ; $2CDA39
-  dl CODE_2CDF3A                        ; $2CDA3C
-  dl CODE_2CDAC8                        ; $2CDA3F
-  dl CODE_2CDAF2                        ; $2CDA42
-  dl CODE_2CDCA9                        ; $2CDA45
-  dl CODE_2CDCA9                        ; $2CDA48
-  dl CODE_2CDD87                        ; $2CDA4B
-  dl CODE_2CDCEA                        ; $2CDA4E
-  dl CODE_2CDD2E                        ; $2CDA51
-  dl CODE_2CDD5C                        ; $2CDA54
+  dl SMW_ObjFillRectangle               ; $2CD99A
+  dl SMW_ObjFillRectangle               ; $2CD99D
+  dl SMW_ObjFillRectangle               ; $2CD9A0
+  dl SMW_ObjFillRectangle               ; $2CD9A3
+  dl SMW_ObjFillRectangle               ; $2CD9A6
+  dl SMW_ObjFillRectangle               ; $2CD9A9
+  dl SMW_ObjFillRectangle               ; $2CD9AC
+  dl SMW_ObjFillRectangle               ; $2CD9AF
+  dl SMW_ObjFillRectangle               ; $2CD9B2
+  dl SMW_ObjFillRectangle               ; $2CD9B5
+  dl SMW_ObjFillRectangle               ; $2CD9B8
+  dl SMW_ObjFillRectangle               ; $2CD9BB
+  dl SMW_ObjFillRectangle               ; $2CD9BE
+  dl SMW_ObjFillRectangle               ; $2CD9C1
+  dl SMW_Obj_0F                         ; $2CD9C4
+  dl SMW_Obj_10                         ; $2CD9C7
+  dl SMW_Obj_11                         ; $2CD9CA
+  dl SMW_Obj_12                         ; $2CD9CD
+  dl SMW_Obj_13                         ; $2CD9D0
+  dl SMW_Obj_14                         ; $2CD9D3
+  dl SMW_Obj_15                         ; $2CD9D6
+  dl SMW_Obj_16                         ; $2CD9D9
+  dl SMW_Obj_17                         ; $2CD9DC
+  dl SMW_ObjFillTopAndBody              ; $2CD9DF
+  dl SMW_ObjFillTopAndBody              ; $2CD9E2
+  dl SMW_ObjFillTopAndBody              ; $2CD9E5
+  dl SMW_ObjFillTopAndBody              ; $2CD9E8
+  dl SMW_Obj_1C                         ; $2CD9EB
+  dl SMW_Obj_1D                         ; $2CD9EE
+  dl SMW_Obj_1E                         ; $2CD9F1
+  dl SMW_Obj_1F                         ; $2CD9F4
+  dl SMW_Obj_20                         ; $2CD9F7
+  dl SMW_Obj_21                         ; $2CD9FA
+  dl SMW_ObjFillTopAndBody              ; $2CD9FD
+  dl SMW_ObjFillTopAndBody              ; $2CDA00
+  dl SMW_ObjFillTopAndBody              ; $2CDA03
+  dl SMW_ObjFillTopAndBody              ; $2CDA06
+  dl SMW_ObjFillTopAndBody              ; $2CDA09
+  dl SMW_ObjFillTopAndBody              ; $2CDA0C
+  dl SMW_ObjFillTopAndBody              ; $2CDA0F
+  dl SMW_ObjFillTopAndBody              ; $2CDA12
+  dl SMW_ObjFillTopAndBody              ; $2CDA15
+  dl SMW_ObjFillTopAndBody              ; $2CDA18
+  dl SMW_ObjFillTopAndBody              ; $2CDA1B
+  dl SMW_ObjFillTopAndBody              ; $2CDA1E
+  dl SMW_ObjFillTopAndBody              ; $2CDA21
+  dl SMW_ObjFillTopAndBody              ; $2CDA24
+  dl SMW_ObjFillTopAndBody              ; $2CDA27
+  dl SMW_ObjFillTopAndBody              ; $2CDA2A
+  dl SMW_ObjFillTopAndBody              ; $2CDA2D
+  dl SMW_ObjFillTopAndBody              ; $2CDA30
+  dl SMW_Obj_32                         ; $2CDA33
+  dl SMW_Obj_38                         ; $2CDA36
+  dl SMW_ObjTS3_36                      ; $2CDA39
+  dl SMW_ObjTS3_37                      ; $2CDA3C
+  dl SMW_ObjTS3_38                      ; $2CDA3F
+  dl SMW_ObjTS3_39                      ; $2CDA42
+  dl SMW_ObjTS3_3A                      ; $2CDA45
+  dl SMW_ObjTS3_3A                      ; $2CDA48
+  dl SMW_ObjTS3_3C                      ; $2CDA4B
+  dl SMW_ObjTS3_3D                      ; $2CDA4E
+  dl SMW_ObjTS3_3E                      ; $2CDA51
+  dl SMW_ObjTS3_3F                      ; $2CDA54
   incbin "!baserom":$165A57..$165AC4    ; $2CDA57-$2CDAC3 (109 bytes)
 DATA_2CDAC4:
 ; data, 2 bytes (extent guessed); from read at $2CDADA
@@ -3845,7 +3845,7 @@ DATA_2CDAC4:
 DATA_2CDAC6:
 ; data, 2 bytes (extent guessed); from read at $2CDAE4
   incbin "!baserom":$165AC6..$165AC8    ; $2CDAC6-$2CDAC7 (2 bytes)
-CODE_2CDAC8:
+SMW_ObjTS3_38:
   LDY.b $57                             ; $2CDAC8
   LDA.b $59                             ; $2CDACA
   AND.b #$0F                            ; $2CDACC
@@ -3856,20 +3856,20 @@ CODE_2CDAC8:
   LSR                                   ; $2CDAD3
   LSR                                   ; $2CDAD4
   STA.b $00                             ; $2CDAD5
-  JSR CODE_2CAA08                       ; $2CDAD7
+  JSR SMW_ObjSetHighByte1               ; $2CDAD7
   LDA.l DATA_2CDAC4,x                   ; $2CDADA
   JMP CODE_2CDAE8                       ; $2CDADE
 CODE_2CDAE1:
-  JSR CODE_2CAA08                       ; $2CDAE1
+  JSR SMW_ObjSetHighByte1               ; $2CDAE1
   LDA.l DATA_2CDAC6,x                   ; $2CDAE4
 
 CODE_2CDAE8:
   STA.b [$6B],y                         ; $2CDAE8
-  JSR CODE_2CA97D                       ; $2CDAEA
+  JSR SMW_ObjStepDown                   ; $2CDAEA
   DEC.b $00                             ; $2CDAED
   BPL CODE_2CDAE1                       ; $2CDAEF
   RTS                                   ; $2CDAF1
-CODE_2CDAF2:
+SMW_ObjTS3_39:
   LDA.b $59                             ; $2CDAF2
   AND.b #$03                            ; $2CDAF4
   JSL SMW_JumpEngineLong                ; $2CDAF6
@@ -3883,7 +3883,7 @@ CODE_2CDB06:
   LDA.b #$01                            ; $2CDB08
   STA.b $02                             ; $2CDB0A
   STA.b $00                             ; $2CDB0C
-  JSR CODE_2CA6B1                       ; $2CDB0E
+  JSR SMW_ObjSavePointer                ; $2CDB0E
   LDA.b $59                             ; $2CDB11
   LSR                                   ; $2CDB13
   LSR                                   ; $2CDB14
@@ -3894,35 +3894,35 @@ CODE_2CDB06:
 
 CODE_2CDB1B:
   LDX.b $02                             ; $2CDB1B
-  JSR CODE_2CAA08                       ; $2CDB1D
+  JSR SMW_ObjSetHighByte1               ; $2CDB1D
   LDA.b #$D2                            ; $2CDB20
-  JSR CODE_2CA95B                       ; $2CDB22
-  JSR CODE_2CAA08                       ; $2CDB25
+  JSR SMW_ObjStoreTileStepRight         ; $2CDB22
+  JSR SMW_ObjSetHighByte1               ; $2CDB25
   LDA.b #$D3                            ; $2CDB28
-  JSR CODE_2CA95B                       ; $2CDB2A
+  JSR SMW_ObjStoreTileStepRight         ; $2CDB2A
   DEX                                   ; $2CDB2D
   DEX                                   ; $2CDB2E
   BMI CODE_2CDB50                       ; $2CDB2F
 
 CODE_2CDB31:
-  JSR CODE_2CAA08                       ; $2CDB31
+  JSR SMW_ObjSetHighByte1               ; $2CDB31
   LDA.b #$FB                            ; $2CDB34
-  JSR CODE_2CA95B                       ; $2CDB36
-  JSR CODE_2CAA08                       ; $2CDB39
+  JSR SMW_ObjStoreTileStepRight         ; $2CDB36
+  JSR SMW_ObjSetHighByte1               ; $2CDB39
   LDA.b #$FF                            ; $2CDB3C
-  JSR CODE_2CA95B                       ; $2CDB3E
+  JSR SMW_ObjStoreTileStepRight         ; $2CDB3E
   DEX                                   ; $2CDB41
   JMP CODE_2CDB4D                       ; $2CDB42
 CODE_2CDB45:
-  JSR CODE_2CAA08                       ; $2CDB45
+  JSR SMW_ObjSetHighByte1               ; $2CDB45
   LDA.b #$FF                            ; $2CDB48
-  JSR CODE_2CA95B                       ; $2CDB4A
+  JSR SMW_ObjStoreTileStepRight         ; $2CDB4A
 
 CODE_2CDB4D:
   DEX                                   ; $2CDB4D
   BPL CODE_2CDB45                       ; $2CDB4E
 CODE_2CDB50:
-  JSR CODE_2CA6BA                       ; $2CDB50
+  JSR SMW_ObjRestorePointer             ; $2CDB50
   INC.b $02                             ; $2CDB53
   INC.b $02                             ; $2CDB55
   DEC.b $00                             ; $2CDB57
@@ -3935,7 +3935,7 @@ CODE_2CDB60:
   ADC.b #$0E                            ; $2CDB63
   TAY                                   ; $2CDB65
   BCC CODE_2CDB6B                       ; $2CDB66
-  JSR CODE_2CA987                       ; $2CDB68
+  JSR SMW_ObjCarryPointerHigh           ; $2CDB68
 CODE_2CDB6B:
   TYA                                   ; $2CDB6B
   AND.b #$0F                            ; $2CDB6C
@@ -3946,9 +3946,9 @@ CODE_2CDB6B:
   ADC.b #$10                            ; $2CDB74
   TAY                                   ; $2CDB76
   BCC CODE_2CDB7C                       ; $2CDB77
-  JSR CODE_2CA987                       ; $2CDB79
+  JSR SMW_ObjCarryPointerHigh           ; $2CDB79
 CODE_2CDB7C:
-  JSR CODE_2CA9D6                       ; $2CDB7C
+  JSR SMW_ObjPrevScreen                 ; $2CDB7C
 CODE_2CDB7F:
   STY.b $57                             ; $2CDB7F
   JMP CODE_2CDB1B                       ; $2CDB81
@@ -3956,7 +3956,7 @@ CODE_2CDB84:
   LDX.b $02                             ; $2CDB84
   DEX                                   ; $2CDB86
   DEX                                   ; $2CDB87
-  JSR CODE_2CA97D                       ; $2CDB88
+  JSR SMW_ObjStepDown                   ; $2CDB88
   JMP CODE_2CDB31                       ; $2CDB8B
 
 CODE_2CDB8E:
@@ -3966,7 +3966,7 @@ CODE_2CDB8F:
   LDA.b #$00                            ; $2CDB91
   STA.b $02                             ; $2CDB93
   STA.b $00                             ; $2CDB95
-  JSR CODE_2CA6B1                       ; $2CDB97
+  JSR SMW_ObjSavePointer                ; $2CDB97
   LDA.b $59                             ; $2CDB9A
   LSR                                   ; $2CDB9C
   LSR                                   ; $2CDB9D
@@ -3977,27 +3977,27 @@ CODE_2CDB8F:
 
 CODE_2CDBA4:
   LDX.b $02                             ; $2CDBA4
-  JSR CODE_2CAA08                       ; $2CDBA6
+  JSR SMW_ObjSetHighByte1               ; $2CDBA6
   LDA.b #$D6                            ; $2CDBA9
-  JSR CODE_2CA95B                       ; $2CDBAB
+  JSR SMW_ObjStoreTileStepRight         ; $2CDBAB
 
 CODE_2CDBAE:
   DEX                                   ; $2CDBAE
   BMI CODE_2CDBC7                       ; $2CDBAF
-  JSR CODE_2CAA08                       ; $2CDBB1
+  JSR SMW_ObjSetHighByte1               ; $2CDBB1
   LDA.b #$FD                            ; $2CDBB4
-  JSR CODE_2CA95B                       ; $2CDBB6
+  JSR SMW_ObjStoreTileStepRight         ; $2CDBB6
   JMP CODE_2CDBC4                       ; $2CDBB9
 CODE_2CDBBC:
-  JSR CODE_2CAA08                       ; $2CDBBC
+  JSR SMW_ObjSetHighByte1               ; $2CDBBC
   LDA.b #$FF                            ; $2CDBBF
-  JSR CODE_2CA95B                       ; $2CDBC1
+  JSR SMW_ObjStoreTileStepRight         ; $2CDBC1
 
 CODE_2CDBC4:
   DEX                                   ; $2CDBC4
   BPL CODE_2CDBBC                       ; $2CDBC5
 CODE_2CDBC7:
-  JSR CODE_2CA6BA                       ; $2CDBC7
+  JSR SMW_ObjRestorePointer             ; $2CDBC7
   INC.b $02                             ; $2CDBCA
   DEC.b $00                             ; $2CDBCC
   BEQ CODE_2CDBF9                       ; $2CDBCE
@@ -4009,7 +4009,7 @@ CODE_2CDBD5:
   ADC.b #$0F                            ; $2CDBD8
   TAY                                   ; $2CDBDA
   BCC CODE_2CDBE0                       ; $2CDBDB
-  JSR CODE_2CA987                       ; $2CDBDD
+  JSR SMW_ObjCarryPointerHigh           ; $2CDBDD
 CODE_2CDBE0:
   TYA                                   ; $2CDBE0
   AND.b #$0F                            ; $2CDBE1
@@ -4020,15 +4020,15 @@ CODE_2CDBE0:
   ADC.b #$10                            ; $2CDBE9
   TAY                                   ; $2CDBEB
   BCC CODE_2CDBF1                       ; $2CDBEC
-  JSR CODE_2CA987                       ; $2CDBEE
+  JSR SMW_ObjCarryPointerHigh           ; $2CDBEE
 CODE_2CDBF1:
-  JSR CODE_2CA9D6                       ; $2CDBF1
+  JSR SMW_ObjPrevScreen                 ; $2CDBF1
 CODE_2CDBF4:
   STY.b $57                             ; $2CDBF4
   JMP CODE_2CDBA4                       ; $2CDBF6
 CODE_2CDBF9:
   LDX.b $02                             ; $2CDBF9
-  JSR CODE_2CA97D                       ; $2CDBFB
+  JSR SMW_ObjStepDown                   ; $2CDBFB
   JMP CODE_2CDBAE                       ; $2CDBFE
 
 CODE_2CDC01:
@@ -4038,7 +4038,7 @@ CODE_2CDC02:
   LDX.b #$01                            ; $2CDC04
   STX.b $02                             ; $2CDC06
   STX.b $00                             ; $2CDC08
-  JSR CODE_2CA6B1                       ; $2CDC0A
+  JSR SMW_ObjSavePointer                ; $2CDC0A
   LDA.b $59                             ; $2CDC0D
   LSR                                   ; $2CDC0F
   LSR                                   ; $2CDC10
@@ -4048,34 +4048,34 @@ CODE_2CDC02:
   INC.b $00                             ; $2CDC15
   JMP CODE_2CDC3D                       ; $2CDC17
 CODE_2CDC1A:
-  JSR CODE_2CAA08                       ; $2CDC1A
+  JSR SMW_ObjSetHighByte1               ; $2CDC1A
   LDA.b #$FF                            ; $2CDC1D
-  JSR CODE_2CA95B                       ; $2CDC1F
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC1F
   DEX                                   ; $2CDC22
 
 CODE_2CDC23:
   CPX.b #$03                            ; $2CDC23
   BNE CODE_2CDC1A                       ; $2CDC25
-  JSR CODE_2CAA08                       ; $2CDC27
+  JSR SMW_ObjSetHighByte1               ; $2CDC27
   LDA.b #$FF                            ; $2CDC2A
-  JSR CODE_2CA95B                       ; $2CDC2C
-  JSR CODE_2CAA08                       ; $2CDC2F
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC2C
+  JSR SMW_ObjSetHighByte1               ; $2CDC2F
   LDA.b #$FC                            ; $2CDC32
-  JSR CODE_2CA95B                       ; $2CDC34
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC34
   DEX                                   ; $2CDC37
   DEX                                   ; $2CDC38
   LDA.b $00                             ; $2CDC39
   BEQ CODE_2CDC5D                       ; $2CDC3B
 
 CODE_2CDC3D:
-  JSR CODE_2CAA08                       ; $2CDC3D
+  JSR SMW_ObjSetHighByte1               ; $2CDC3D
   LDA.b #$D4                            ; $2CDC40
-  JSR CODE_2CA95B                       ; $2CDC42
-  JSR CODE_2CAA08                       ; $2CDC45
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC42
+  JSR SMW_ObjSetHighByte1               ; $2CDC45
   LDA.b #$D5                            ; $2CDC48
-  JSR CODE_2CA95B                       ; $2CDC4A
-  JSR CODE_2CA6BA                       ; $2CDC4D
-  JSR CODE_2CA97D                       ; $2CDC50
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC4A
+  JSR SMW_ObjRestorePointer             ; $2CDC4D
+  JSR SMW_ObjStepDown                   ; $2CDC50
   INC.b $02                             ; $2CDC53
   INC.b $02                             ; $2CDC55
   LDX.b $02                             ; $2CDC57
@@ -4090,7 +4090,7 @@ CODE_2CDC61:
   LDX.b #$00                            ; $2CDC63
   STX.b $02                             ; $2CDC65
   STX.b $00                             ; $2CDC67
-  JSR CODE_2CA6B1                       ; $2CDC69
+  JSR SMW_ObjSavePointer                ; $2CDC69
   LDA.b $59                             ; $2CDC6C
   LSR                                   ; $2CDC6E
   LSR                                   ; $2CDC6F
@@ -4100,32 +4100,32 @@ CODE_2CDC61:
   INC.b $00                             ; $2CDC74
   JMP CODE_2CDC8E                       ; $2CDC76
 CODE_2CDC79:
-  JSR CODE_2CAA08                       ; $2CDC79
+  JSR SMW_ObjSetHighByte1               ; $2CDC79
   LDA.b #$FF                            ; $2CDC7C
-  JSR CODE_2CA95B                       ; $2CDC7E
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC7E
   DEX                                   ; $2CDC81
 CODE_2CDC82:
   CPX.b #$01                            ; $2CDC82
   BNE CODE_2CDC79                       ; $2CDC84
-  JSR CODE_2CAA08                       ; $2CDC86
+  JSR SMW_ObjSetHighByte1               ; $2CDC86
   LDA.b #$FE                            ; $2CDC89
-  JSR CODE_2CA95B                       ; $2CDC8B
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC8B
 
 CODE_2CDC8E:
   LDA.b $00                             ; $2CDC8E
   BEQ CODE_2CDCA8                       ; $2CDC90
-  JSR CODE_2CAA08                       ; $2CDC92
+  JSR SMW_ObjSetHighByte1               ; $2CDC92
   LDA.b #$D7                            ; $2CDC95
-  JSR CODE_2CA95B                       ; $2CDC97
-  JSR CODE_2CA6BA                       ; $2CDC9A
-  JSR CODE_2CA97D                       ; $2CDC9D
+  JSR SMW_ObjStoreTileStepRight         ; $2CDC97
+  JSR SMW_ObjRestorePointer             ; $2CDC9A
+  JSR SMW_ObjStepDown                   ; $2CDC9D
   INC.b $02                             ; $2CDCA0
   LDX.b $02                             ; $2CDCA2
   DEC.b $00                             ; $2CDCA4
   BPL CODE_2CDC82                       ; $2CDCA6
 CODE_2CDCA8:
   RTS                                   ; $2CDCA8
-CODE_2CDCA9:
+SMW_ObjTS3_3A:
   LDY.b $57                             ; $2CDCA9
   LDA.b $59                             ; $2CDCAB
   AND.b #$0F                            ; $2CDCAD
@@ -4136,34 +4136,34 @@ CODE_2CDCA9:
   LSR                                   ; $2CDCB5
   LSR                                   ; $2CDCB6
   STA.b $01                             ; $2CDCB7
-  JSR CODE_2CA6B1                       ; $2CDCB9
+  JSR SMW_ObjSavePointer                ; $2CDCB9
   TXA                                   ; $2CDCBC
   LDX.b $00                             ; $2CDCBD
   SEC                                   ; $2CDCBF
   SBC.b #$39                            ; $2CDCC0
   BNE CODE_2CDCD2                       ; $2CDCC2
 CODE_2CDCC4:
-  JSR CODE_2CAA08                       ; $2CDCC4
+  JSR SMW_ObjSetHighByte1               ; $2CDCC4
   LDA.b #$59                            ; $2CDCC7
-  JSR CODE_2CA95B                       ; $2CDCC9
+  JSR SMW_ObjStoreTileStepRight         ; $2CDCC9
   DEX                                   ; $2CDCCC
   BPL CODE_2CDCC4                       ; $2CDCCD
   JMP CODE_2CDCDD                       ; $2CDCCF
 CODE_2CDCD2:
-  JSR CODE_2CAA08                       ; $2CDCD2
+  JSR SMW_ObjSetHighByte1               ; $2CDCD2
   LDA.b #$FF                            ; $2CDCD5
-  JSR CODE_2CA95B                       ; $2CDCD7
+  JSR SMW_ObjStoreTileStepRight         ; $2CDCD7
   DEX                                   ; $2CDCDA
   BPL CODE_2CDCD2                       ; $2CDCDB
 
 CODE_2CDCDD:
-  JSR CODE_2CA6BA                       ; $2CDCDD
-  JSR CODE_2CA97D                       ; $2CDCE0
+  JSR SMW_ObjRestorePointer             ; $2CDCDD
+  JSR SMW_ObjStepDown                   ; $2CDCE0
   LDX.b $00                             ; $2CDCE3
   DEC.b $01                             ; $2CDCE5
   BPL CODE_2CDCD2                       ; $2CDCE7
   RTS                                   ; $2CDCE9
-CODE_2CDCEA:
+SMW_ObjTS3_3D:
   LDY.b $57                             ; $2CDCEA
   LDA.b $59                             ; $2CDCEC
   LSR                                   ; $2CDCEE
@@ -4174,27 +4174,27 @@ CODE_2CDCEA:
   LDA.b $59                             ; $2CDCF4
   AND.b #$0F                            ; $2CDCF6
   STA.b $01                             ; $2CDCF8
-  JSR CODE_2CA6B1                       ; $2CDCFA
+  JSR SMW_ObjSavePointer                ; $2CDCFA
   LDA.b $00                             ; $2CDCFD
   BEQ CODE_2CDD18                       ; $2CDCFF
 CODE_2CDD01:
   LDX.b $01                             ; $2CDD01
 CODE_2CDD03:
-  JSR CODE_2CAA08                       ; $2CDD03
+  JSR SMW_ObjSetHighByte1               ; $2CDD03
   LDA.b #$65                            ; $2CDD06
-  JSR CODE_2CA95B                       ; $2CDD08
+  JSR SMW_ObjStoreTileStepRight         ; $2CDD08
   DEX                                   ; $2CDD0B
   BPL CODE_2CDD03                       ; $2CDD0C
-  JSR CODE_2CA6BA                       ; $2CDD0E
-  JSR CODE_2CA97D                       ; $2CDD11
+  JSR SMW_ObjRestorePointer             ; $2CDD0E
+  JSR SMW_ObjStepDown                   ; $2CDD11
   DEC.b $00                             ; $2CDD14
   BNE CODE_2CDD01                       ; $2CDD16
 CODE_2CDD18:
   LDX.b $01                             ; $2CDD18
 CODE_2CDD1A:
-  JSR CODE_2CAA08                       ; $2CDD1A
+  JSR SMW_ObjSetHighByte1               ; $2CDD1A
   LDA.b #$4E                            ; $2CDD1D
-  JSR CODE_2CA95B                       ; $2CDD1F
+  JSR SMW_ObjStoreTileStepRight         ; $2CDD1F
   DEX                                   ; $2CDD22
   BPL CODE_2CDD1A                       ; $2CDD23
   RTS                                   ; $2CDD25
@@ -4204,7 +4204,7 @@ DATA_2CDD26:
 DATA_2CDD2A:
 ; data, 4 bytes (extent guessed); from read at $2CDD54
   incbin "!baserom":$165D2A..$165D2E    ; $2CDD2A-$2CDD2D (4 bytes)
-CODE_2CDD2E:
+SMW_ObjTS3_3E:
   LDY.b $57                             ; $2CDD2E
   LDA.b $59                             ; $2CDD30
   LSR                                   ; $2CDD32
@@ -4218,18 +4218,18 @@ CODE_2CDD2E:
   LDA.b $00                             ; $2CDD3D
   BEQ CODE_2CDD51                       ; $2CDD3F
 CODE_2CDD41:
-  JSR CODE_2CAA08                       ; $2CDD41
+  JSR SMW_ObjSetHighByte1               ; $2CDD41
   LDA.l DATA_2CDD26,x                   ; $2CDD44
   STA.b [$6B],y                         ; $2CDD48
-  JSR CODE_2CA97D                       ; $2CDD4A
+  JSR SMW_ObjStepDown                   ; $2CDD4A
   DEC.b $00                             ; $2CDD4D
   BNE CODE_2CDD41                       ; $2CDD4F
 CODE_2CDD51:
-  JSR CODE_2CAA08                       ; $2CDD51
+  JSR SMW_ObjSetHighByte1               ; $2CDD51
   LDA.l DATA_2CDD2A,x                   ; $2CDD54
-  JSR CODE_2CA95B                       ; $2CDD58
+  JSR SMW_ObjStoreTileStepRight         ; $2CDD58
   RTS                                   ; $2CDD5B
-CODE_2CDD5C:
+SMW_ObjTS3_3F:
   LDY.b $57                             ; $2CDD5C
   LDA.b $59                             ; $2CDD5E
   LSR                                   ; $2CDD60
@@ -4240,21 +4240,21 @@ CODE_2CDD5C:
   LDA.b $59                             ; $2CDD66
   AND.b #$0F                            ; $2CDD68
   STA.b $01                             ; $2CDD6A
-  JSR CODE_2CA6B1                       ; $2CDD6C
+  JSR SMW_ObjSavePointer                ; $2CDD6C
 CODE_2CDD6F:
   LDX.b $01                             ; $2CDD6F
 CODE_2CDD71:
-  JSR CODE_2CAA08                       ; $2CDD71
+  JSR SMW_ObjSetHighByte1               ; $2CDD71
   LDA.b #$65                            ; $2CDD74
-  JSR CODE_2CA95B                       ; $2CDD76
+  JSR SMW_ObjStoreTileStepRight         ; $2CDD76
   DEX                                   ; $2CDD79
   BPL CODE_2CDD71                       ; $2CDD7A
-  JSR CODE_2CA6BA                       ; $2CDD7C
-  JSR CODE_2CA97D                       ; $2CDD7F
+  JSR SMW_ObjRestorePointer             ; $2CDD7C
+  JSR SMW_ObjStepDown                   ; $2CDD7F
   DEC.b $00                             ; $2CDD82
   BPL CODE_2CDD6F                       ; $2CDD84
   RTS                                   ; $2CDD86
-CODE_2CDD87:
+SMW_ObjTS3_3C:
   LDA.b $59                             ; $2CDD87
   LSR                                   ; $2CDD89
   LSR                                   ; $2CDD8A
@@ -4276,9 +4276,9 @@ CODE_2CDD99:
   STA.b $01                             ; $2CDDA5
 
 CODE_2CDDA7:
-  JSR CODE_2CA6B1                       ; $2CDDA7
+  JSR SMW_ObjSavePointer                ; $2CDDA7
   LDX.b $01                             ; $2CDDAA
-  JSR CODE_2CAA08                       ; $2CDDAC
+  JSR SMW_ObjSetHighByte1               ; $2CDDAC
   LDA.b #$CA                            ; $2CDDAF
   STA.b [$6B],y                         ; $2CDDB1
   TYA                                   ; $2CDDB3
@@ -4291,7 +4291,7 @@ CODE_2CDDA7:
   STA.b $6C                             ; $2CDDBE
   STA.b $6F                             ; $2CDDC0
 CODE_2CDDC2:
-  JSR CODE_2CAA08                       ; $2CDDC2
+  JSR SMW_ObjSetHighByte1               ; $2CDDC2
   LDA.b #$CB                            ; $2CDDC5
   STA.b [$6B],y                         ; $2CDDC7
   TYA                                   ; $2CDDC9
@@ -4304,7 +4304,7 @@ CODE_2CDDC2:
   STA.b $6C                             ; $2CDDD4
   STA.b $6F                             ; $2CDDD6
 CODE_2CDDD8:
-  JSR CODE_2CAA08                       ; $2CDDD8
+  JSR SMW_ObjSetHighByte1               ; $2CDDD8
   LDA.b #$F1                            ; $2CDDDB
   STA.b [$6B],y                         ; $2CDDDD
   TYA                                   ; $2CDDDF
@@ -4321,7 +4321,7 @@ CODE_2CDDEE:
   DEX                                   ; $2CDDEF
   JMP CODE_2CDE09                       ; $2CDDF0
 CODE_2CDDF3:
-  JSR CODE_2CAA0D                       ; $2CDDF3
+  JSR SMW_ObjSetHighByte0               ; $2CDDF3
   LDA.b #$3F                            ; $2CDDF6
   STA.b [$6B],y                         ; $2CDDF8
   TYA                                   ; $2CDDFA
@@ -4337,13 +4337,13 @@ CODE_2CDDF3:
 CODE_2CDE09:
   DEX                                   ; $2CDE09
   BPL CODE_2CDDF3                       ; $2CDE0A
-  JSR CODE_2CA6BA                       ; $2CDE0C
+  JSR SMW_ObjRestorePointer             ; $2CDE0C
   LDA.b $57                             ; $2CDE0F
   CLC                                   ; $2CDE11
   ADC.b #$1F                            ; $2CDE12
   TAY                                   ; $2CDE14
   BCC CODE_2CDE1A                       ; $2CDE15
-  JSR CODE_2CA987                       ; $2CDE17
+  JSR SMW_ObjCarryPointerHigh           ; $2CDE17
 CODE_2CDE1A:
   TYA                                   ; $2CDE1A
   AND.b #$0F                            ; $2CDE1B
@@ -4354,9 +4354,9 @@ CODE_2CDE1A:
   ADC.b #$10                            ; $2CDE23
   TAY                                   ; $2CDE25
   BCC CODE_2CDE2B                       ; $2CDE26
-  JSR CODE_2CA987                       ; $2CDE28
+  JSR SMW_ObjCarryPointerHigh           ; $2CDE28
 CODE_2CDE2B:
-  JSR CODE_2CA9D6                       ; $2CDE2B
+  JSR SMW_ObjPrevScreen                 ; $2CDE2B
 CODE_2CDE2E:
   STY.b $57                             ; $2CDE2E
   DEC.b $01                             ; $2CDE30
@@ -4377,9 +4377,9 @@ CODE_2CDE3C:
   STA.b $01                             ; $2CDE48
 
 CODE_2CDE4A:
-  JSR CODE_2CA6B1                       ; $2CDE4A
+  JSR SMW_ObjSavePointer                ; $2CDE4A
   LDX.b $01                             ; $2CDE4D
-  JSR CODE_2CAA08                       ; $2CDE4F
+  JSR SMW_ObjSetHighByte1               ; $2CDE4F
   LDA.b #$CC                            ; $2CDE52
   STA.b [$6B],y                         ; $2CDE54
   TYA                                   ; $2CDE56
@@ -4392,7 +4392,7 @@ CODE_2CDE4A:
   STA.b $6C                             ; $2CDE61
   STA.b $6F                             ; $2CDE63
 CODE_2CDE65:
-  JSR CODE_2CAA08                       ; $2CDE65
+  JSR SMW_ObjSetHighByte1               ; $2CDE65
   LDA.b #$CD                            ; $2CDE68
   STA.b [$6B],y                         ; $2CDE6A
   TYA                                   ; $2CDE6C
@@ -4405,7 +4405,7 @@ CODE_2CDE65:
   STA.b $6C                             ; $2CDE77
   STA.b $6F                             ; $2CDE79
 CODE_2CDE7B:
-  JSR CODE_2CAA08                       ; $2CDE7B
+  JSR SMW_ObjSetHighByte1               ; $2CDE7B
   LDA.b #$F2                            ; $2CDE7E
   STA.b [$6B],y                         ; $2CDE80
   TYA                                   ; $2CDE82
@@ -4422,7 +4422,7 @@ CODE_2CDE91:
   DEX                                   ; $2CDE92
   JMP CODE_2CDEAC                       ; $2CDE93
 CODE_2CDE96:
-  JSR CODE_2CAA0D                       ; $2CDE96
+  JSR SMW_ObjSetHighByte0               ; $2CDE96
   LDA.b #$3F                            ; $2CDE99
   STA.b [$6B],y                         ; $2CDE9B
   TYA                                   ; $2CDE9D
@@ -4438,13 +4438,13 @@ CODE_2CDE96:
 CODE_2CDEAC:
   DEX                                   ; $2CDEAC
   BPL CODE_2CDE96                       ; $2CDEAD
-  JSR CODE_2CA6BA                       ; $2CDEAF
+  JSR SMW_ObjRestorePointer             ; $2CDEAF
   LDA.b $57                             ; $2CDEB2
   CLC                                   ; $2CDEB4
   ADC.b #$20                            ; $2CDEB5
   TAY                                   ; $2CDEB7
   BCC CODE_2CDEBD                       ; $2CDEB8
-  JSR CODE_2CA987                       ; $2CDEBA
+  JSR SMW_ObjCarryPointerHigh           ; $2CDEBA
 CODE_2CDEBD:
   TYA                                   ; $2CDEBD
   CLC                                   ; $2CDEBE
@@ -4452,7 +4452,7 @@ CODE_2CDEBD:
   TAY                                   ; $2CDEC1
   AND.b #$0F                            ; $2CDEC2
   BNE CODE_2CDECE                       ; $2CDEC4
-  JSR CODE_2CA9EF                       ; $2CDEC6
+  JSR SMW_ObjNextScreen                 ; $2CDEC6
   DEY                                   ; $2CDEC9
   TYA                                   ; $2CDECA
   AND.b #$F0                            ; $2CDECB
@@ -4487,11 +4487,11 @@ DATA_2CDEFA:
 DATA_2CDF1A:
 ; data, 32 bytes (extent guessed); from read at $2CE022
   incbin "!baserom":$165F1A..$165F3A    ; $2CDF1A-$2CDF39 (32 bytes)
-CODE_2CDF3A:
+SMW_ObjTS3_37:
   LDA.b $59                             ; $2CDF3A
   AND.b #$0F                            ; $2CDF3C
   STA.b $59                             ; $2CDF3E
-  JSR CODE_2CA6B1                       ; $2CDF40
+  JSR SMW_ObjSavePointer                ; $2CDF40
   LDY.b #$50                            ; $2CDF43
   STY.b $57                             ; $2CDF45
   LDA.b #$0F                            ; $2CDF47
@@ -4501,19 +4501,19 @@ CODE_2CDF3A:
 CODE_2CDF4F:
   LDX.b $00                             ; $2CDF4F
 CODE_2CDF51:
-  JSR CODE_2CAA08                       ; $2CDF51
+  JSR SMW_ObjSetHighByte1               ; $2CDF51
   LDA.b #$61                            ; $2CDF54
-  JSR CODE_2CA95B                       ; $2CDF56
+  JSR SMW_ObjStoreTileStepRight         ; $2CDF56
   DEX                                   ; $2CDF59
   BPL CODE_2CDF51                       ; $2CDF5A
-  JSR CODE_2CA6BA                       ; $2CDF5C
+  JSR SMW_ObjRestorePointer             ; $2CDF5C
   LDA.b $57                             ; $2CDF5F
   CLC                                   ; $2CDF61
   ADC.b #$40                            ; $2CDF62
   STA.b $57                             ; $2CDF64
   TAY                                   ; $2CDF66
   BCC CODE_2CDF6C                       ; $2CDF67
-  JSR CODE_2CA987                       ; $2CDF69
+  JSR SMW_ObjCarryPointerHigh           ; $2CDF69
 CODE_2CDF6C:
   DEC.b $01                             ; $2CDF6C
   BPL CODE_2CDF4F                       ; $2CDF6E
@@ -4541,25 +4541,25 @@ CODE_2CDF80:
   STA.b $02                             ; $2CDF99
   LDX.b #$00                            ; $2CDF9B
 CODE_2CDF9D:
-  JSR CODE_2CAA08                       ; $2CDF9D
+  JSR SMW_ObjSetHighByte1               ; $2CDF9D
   LDA.l DATA_2CDEDC,x                   ; $2CDFA0
-  JSR CODE_2CA95B                       ; $2CDFA4
+  JSR SMW_ObjStoreTileStepRight         ; $2CDFA4
   INX                                   ; $2CDFA7
   DEC.b $02                             ; $2CDFA8
   BPL CODE_2CDF9D                       ; $2CDFAA
-  JSR CODE_2CA6BA                       ; $2CDFAC
-  JSR CODE_2CA97D                       ; $2CDFAF
+  JSR SMW_ObjRestorePointer             ; $2CDFAC
+  JSR SMW_ObjStepDown                   ; $2CDFAF
 CODE_2CDFB2:
-  JSR CODE_2CAA0D                       ; $2CDFB2
+  JSR SMW_ObjSetHighByte0               ; $2CDFB2
   LDA.l DATA_2CDEDC,x                   ; $2CDFB5
-  JSR CODE_2CA95B                       ; $2CDFB9
-  JSR CODE_2CAA0D                       ; $2CDFBC
+  JSR SMW_ObjStoreTileStepRight         ; $2CDFB9
+  JSR SMW_ObjSetHighByte0               ; $2CDFBC
   LDA.l DATA_2CDEDD,x                   ; $2CDFBF
-  JSR CODE_2CA95B                       ; $2CDFC3
-  JSR CODE_2CAA0D                       ; $2CDFC6
+  JSR SMW_ObjStoreTileStepRight         ; $2CDFC3
+  JSR SMW_ObjSetHighByte0               ; $2CDFC6
   LDA.l DATA_2CDEDE,x                   ; $2CDFC9
   STA.b [$6B],y                         ; $2CDFCD
-  JSR CODE_2CA97D                       ; $2CDFCF
+  JSR SMW_ObjStepDown                   ; $2CDFCF
   DEC.b $01                             ; $2CDFD2
   BPL CODE_2CDFB2                       ; $2CDFD4
   INX                                   ; $2CDFD6
@@ -4568,20 +4568,20 @@ CODE_2CDFB2:
   LDA.b #$03                            ; $2CDFD9
   STA.b $02                             ; $2CDFDB
 CODE_2CDFDD:
-  JSR CODE_2CAA08                       ; $2CDFDD
+  JSR SMW_ObjSetHighByte1               ; $2CDFDD
   LDA.l DATA_2CDEDC,x                   ; $2CDFE0
-  JSR CODE_2CA95B                       ; $2CDFE4
+  JSR SMW_ObjStoreTileStepRight         ; $2CDFE4
   INX                                   ; $2CDFE7
   DEC.b $02                             ; $2CDFE8
   BPL CODE_2CDFDD                       ; $2CDFEA
-  JSR CODE_2CA6BA                       ; $2CDFEC
+  JSR SMW_ObjRestorePointer             ; $2CDFEC
   LDA.b #$02                            ; $2CDFEF
   STA.b $02                             ; $2CDFF1
-  JSR CODE_2CA97D                       ; $2CDFF3
+  JSR SMW_ObjStepDown                   ; $2CDFF3
 CODE_2CDFF6:
-  JSR CODE_2CAA0D                       ; $2CDFF6
+  JSR SMW_ObjSetHighByte0               ; $2CDFF6
   LDA.l DATA_2CDEDC,x                   ; $2CDFF9
-  JSR CODE_2CA95B                       ; $2CDFFD
+  JSR SMW_ObjStoreTileStepRight         ; $2CDFFD
   INX                                   ; $2CE000
   DEC.b $02                             ; $2CE001
   BPL CODE_2CDFF6                       ; $2CE003
@@ -4641,7 +4641,7 @@ DATA_2CE12F:
 DATA_2CE132:
 ; data, 3 bytes (extent guessed); from read at $2CE16C
   incbin "!baserom":$166132..$166135    ; $2CE132-$2CE134 (3 bytes)
-CODE_2CE135:
+SMW_ObjTS3_36:
   LDY.b $57                             ; $2CE135
   LDA.b $59                             ; $2CE137
   AND.b #$0F                            ; $2CE139
@@ -4652,29 +4652,29 @@ CODE_2CE135:
   LSR                                   ; $2CE141
   LSR                                   ; $2CE142
   STA.b $01                             ; $2CE143
-  JSR CODE_2CA6B1                       ; $2CE145
+  JSR SMW_ObjSavePointer                ; $2CE145
   LDX.b #$00                            ; $2CE148
 
 CODE_2CE14A:
   LDA.b $00                             ; $2CE14A
   STA.b $02                             ; $2CE14C
-  JSR CODE_2CAA08                       ; $2CE14E
+  JSR SMW_ObjSetHighByte1               ; $2CE14E
   LDA.l DATA_2CE12C,x                   ; $2CE151
-  JSR CODE_2CA95B                       ; $2CE155
+  JSR SMW_ObjStoreTileStepRight         ; $2CE155
   JMP CODE_2CE165                       ; $2CE158
 CODE_2CE15B:
-  JSR CODE_2CAA08                       ; $2CE15B
+  JSR SMW_ObjSetHighByte1               ; $2CE15B
   LDA.l DATA_2CE12F,x                   ; $2CE15E
-  JSR CODE_2CA95B                       ; $2CE162
+  JSR SMW_ObjStoreTileStepRight         ; $2CE162
 
 CODE_2CE165:
   DEC.b $02                             ; $2CE165
   BNE CODE_2CE15B                       ; $2CE167
-  JSR CODE_2CAA08                       ; $2CE169
+  JSR SMW_ObjSetHighByte1               ; $2CE169
   LDA.l DATA_2CE132,x                   ; $2CE16C
   STA.b [$6B],y                         ; $2CE170
-  JSR CODE_2CA6BA                       ; $2CE172
-  JSR CODE_2CA97D                       ; $2CE175
+  JSR SMW_ObjRestorePointer             ; $2CE172
+  JSR SMW_ObjStepDown                   ; $2CE175
   LDX.b #$01                            ; $2CE178
   DEC.b $01                             ; $2CE17A
   BMI CODE_2CE185                       ; $2CE17C
@@ -4685,81 +4685,81 @@ CODE_2CE182:
 CODE_2CE185:
   RTS                                   ; $2CE185
   incbin "!baserom":$166186..$166890    ; $2CE186-$2CE88F (1802 bytes)
-CODE_2CE890:
-  SEP.b #$30                            ; $2CE890
+SMW_RunObjTS4:
+  SEP.b #$30                            ; $2CE890  table $2CE89A
   LDX.b $5A                             ; $2CE892
   DEX                                   ; $2CE894
   TXA                                   ; $2CE895
   JSL SMW_JumpEngineLong                ; $2CE896
 DATA_2CE89A:
-  dl CODE_2CA8C3                        ; $2CE89A
-  dl CODE_2CA8C3                        ; $2CE89D
-  dl CODE_2CA8C3                        ; $2CE8A0
-  dl CODE_2CA8C3                        ; $2CE8A3
-  dl CODE_2CA8C3                        ; $2CE8A6
-  dl CODE_2CA8C3                        ; $2CE8A9
-  dl CODE_2CA8C3                        ; $2CE8AC
-  dl CODE_2CA8C3                        ; $2CE8AF
-  dl CODE_2CA8C3                        ; $2CE8B2
-  dl CODE_2CA8C3                        ; $2CE8B5
-  dl CODE_2CA8C3                        ; $2CE8B8
-  dl CODE_2CA8C3                        ; $2CE8BB
-  dl CODE_2CA8C3                        ; $2CE8BE
-  dl CODE_2CA8C3                        ; $2CE8C1
-  dl CODE_2CAA26                        ; $2CE8C4
-  dl CODE_2CAAB4                        ; $2CE8C7
-  dl CODE_2CAB0D                        ; $2CE8CA
-  dl CODE_2CAB3E                        ; $2CE8CD
-  dl CODE_2CB075                        ; $2CE8D0
-  dl CODE_2CB1D4                        ; $2CE8D3
-  dl CODE_2CB224                        ; $2CE8D6
-  dl CODE_2CB336                        ; $2CE8D9
-  dl CODE_2CB3BD                        ; $2CE8DC
-  dl CODE_2CB3E3                        ; $2CE8DF
-  dl CODE_2CB3E3                        ; $2CE8E2
-  dl CODE_2CB3E3                        ; $2CE8E5
-  dl CODE_2CB3E3                        ; $2CE8E8
-  dl CODE_2CB42D                        ; $2CE8EB
-  dl CODE_2CB461                        ; $2CE8EE
-  dl CODE_2CB49E                        ; $2CE8F1
-  dl CODE_2CB51F                        ; $2CE8F4
-  dl CODE_2CB547                        ; $2CE8F7
-  dl CODE_2CB1C8                        ; $2CE8FA
-  dl CODE_2CB3E3                        ; $2CE8FD
-  dl CODE_2CB3E3                        ; $2CE900
-  dl CODE_2CB3E3                        ; $2CE903
-  dl CODE_2CB3E3                        ; $2CE906
-  dl CODE_2CB3E3                        ; $2CE909
-  dl CODE_2CB3E3                        ; $2CE90C
-  dl CODE_2CB3E3                        ; $2CE90F
-  dl CODE_2CB3E3                        ; $2CE912
-  dl CODE_2CB3E3                        ; $2CE915
-  dl CODE_2CB3E3                        ; $2CE918
-  dl CODE_2CB3E3                        ; $2CE91B
-  dl CODE_2CB3E3                        ; $2CE91E
-  dl CODE_2CF06C                        ; $2CE921
-  dl CODE_2CF066                        ; $2CE924
-  dl CODE_2CF02B                        ; $2CE927
-  dl CODE_2CEFA8                        ; $2CE92A
-  dl CODE_2CEF67                        ; $2CE92D
-  dl CODE_2CEF45                        ; $2CE930
-  dl CODE_2CEEC0                        ; $2CE933
-  dl CODE_2CECC9                        ; $2CE936
-  dl CODE_2CECC9                        ; $2CE939
-  dl CODE_2CED12                        ; $2CE93C
-  dl CODE_2CED43                        ; $2CE93F
-  dl CODE_2CED6B                        ; $2CE942
-  dl CODE_2CED99                        ; $2CE945
-  dl CODE_2CEDB9                        ; $2CE948
-  dl CODE_2CEDDB                        ; $2CE94B
-  dl CODE_2CEE17                        ; $2CE94E
-  dl CODE_2CEE52                        ; $2CE951
-  dl CODE_2CEE89                        ; $2CE954
+  dl SMW_ObjFillRectangle               ; $2CE89A
+  dl SMW_ObjFillRectangle               ; $2CE89D
+  dl SMW_ObjFillRectangle               ; $2CE8A0
+  dl SMW_ObjFillRectangle               ; $2CE8A3
+  dl SMW_ObjFillRectangle               ; $2CE8A6
+  dl SMW_ObjFillRectangle               ; $2CE8A9
+  dl SMW_ObjFillRectangle               ; $2CE8AC
+  dl SMW_ObjFillRectangle               ; $2CE8AF
+  dl SMW_ObjFillRectangle               ; $2CE8B2
+  dl SMW_ObjFillRectangle               ; $2CE8B5
+  dl SMW_ObjFillRectangle               ; $2CE8B8
+  dl SMW_ObjFillRectangle               ; $2CE8BB
+  dl SMW_ObjFillRectangle               ; $2CE8BE
+  dl SMW_ObjFillRectangle               ; $2CE8C1
+  dl SMW_Obj_0F                         ; $2CE8C4
+  dl SMW_Obj_10                         ; $2CE8C7
+  dl SMW_Obj_11                         ; $2CE8CA
+  dl SMW_Obj_12                         ; $2CE8CD
+  dl SMW_Obj_13                         ; $2CE8D0
+  dl SMW_Obj_14                         ; $2CE8D3
+  dl SMW_Obj_15                         ; $2CE8D6
+  dl SMW_Obj_16                         ; $2CE8D9
+  dl SMW_Obj_17                         ; $2CE8DC
+  dl SMW_ObjFillTopAndBody              ; $2CE8DF
+  dl SMW_ObjFillTopAndBody              ; $2CE8E2
+  dl SMW_ObjFillTopAndBody              ; $2CE8E5
+  dl SMW_ObjFillTopAndBody              ; $2CE8E8
+  dl SMW_Obj_1C                         ; $2CE8EB
+  dl SMW_Obj_1D                         ; $2CE8EE
+  dl SMW_Obj_1E                         ; $2CE8F1
+  dl SMW_Obj_1F                         ; $2CE8F4
+  dl SMW_Obj_20                         ; $2CE8F7
+  dl SMW_Obj_21                         ; $2CE8FA
+  dl SMW_ObjFillTopAndBody              ; $2CE8FD
+  dl SMW_ObjFillTopAndBody              ; $2CE900
+  dl SMW_ObjFillTopAndBody              ; $2CE903
+  dl SMW_ObjFillTopAndBody              ; $2CE906
+  dl SMW_ObjFillTopAndBody              ; $2CE909
+  dl SMW_ObjFillTopAndBody              ; $2CE90C
+  dl SMW_ObjFillTopAndBody              ; $2CE90F
+  dl SMW_ObjFillTopAndBody              ; $2CE912
+  dl SMW_ObjFillTopAndBody              ; $2CE915
+  dl SMW_ObjFillTopAndBody              ; $2CE918
+  dl SMW_ObjFillTopAndBody              ; $2CE91B
+  dl SMW_ObjFillTopAndBody              ; $2CE91E
+  dl SMW_ObjTS4_2E                      ; $2CE921
+  dl SMW_ObjTS4_2F                      ; $2CE924
+  dl SMW_ObjTS4_30                      ; $2CE927
+  dl SMW_ObjTS4_31                      ; $2CE92A
+  dl SMW_ObjTS4_32                      ; $2CE92D
+  dl SMW_ObjTS4_33                      ; $2CE930
+  dl SMW_ObjTS4_34                      ; $2CE933
+  dl SMW_ObjTS4_35                      ; $2CE936
+  dl SMW_ObjTS4_35                      ; $2CE939
+  dl SMW_ObjTS4_37                      ; $2CE93C
+  dl SMW_ObjTS4_38                      ; $2CE93F
+  dl SMW_ObjTS4_39                      ; $2CE942
+  dl SMW_ObjTS4_3A                      ; $2CE945
+  dl SMW_ObjTS4_3B                      ; $2CE948
+  dl SMW_ObjTS4_3C                      ; $2CE94B
+  dl SMW_ObjTS4_3D                      ; $2CE94E
+  dl SMW_ObjTS4_3E                      ; $2CE951
+  dl SMW_ObjTS4_3F                      ; $2CE954
   incbin "!baserom":$166957..$166CC6    ; $2CE957-$2CECC5 (879 bytes)
 DATA_2CECC6:
 ; data, 3 bytes (extent guessed); from read at $2CECED
   incbin "!baserom":$166CC6..$166CC9    ; $2CECC6-$2CECC8 (3 bytes)
-CODE_2CECC9:
+SMW_ObjTS4_35:
   TXA                                   ; $2CECC9
   SEC                                   ; $2CECCA
   SBC.b #$34                            ; $2CECCB
@@ -4777,20 +4777,20 @@ CODE_2CECCE:
   LSR                                   ; $2CECDC
   LSR                                   ; $2CECDD
   STA.b $01                             ; $2CECDE
-  JSR CODE_2CA6B1                       ; $2CECE0
+  JSR SMW_ObjSavePointer                ; $2CECE0
 CODE_2CECE3:
-  JSR CODE_2CAA0D                       ; $2CECE3
+  JSR SMW_ObjSetHighByte0               ; $2CECE3
   CPX.b #$01                            ; $2CECE6
   BNE CODE_2CECED                       ; $2CECE8
-  JSR CODE_2CAA08                       ; $2CECEA
+  JSR SMW_ObjSetHighByte1               ; $2CECEA
 CODE_2CECED:
   LDA.l DATA_2CECC6,x                   ; $2CECED
-  JSR CODE_2CA95B                       ; $2CECF1
+  JSR SMW_ObjStoreTileStepRight         ; $2CECF1
   DEC.b $02                             ; $2CECF4
   LDA.b $02                             ; $2CECF6
   BPL CODE_2CECE3                       ; $2CECF8
-  JSR CODE_2CA6BA                       ; $2CECFA
-  JSR CODE_2CA97D                       ; $2CECFD
+  JSR SMW_ObjRestorePointer             ; $2CECFA
+  JSR SMW_ObjStepDown                   ; $2CECFD
   LDA.b $00                             ; $2CED00
   STA.b $02                             ; $2CED02
   DEC.b $01                             ; $2CED04
@@ -4805,7 +4805,7 @@ DATA_2CED0C:
 DATA_2CED0F:
 ; data, 3 bytes (extent guessed); from read at $2CED3C
   incbin "!baserom":$166D0F..$166D12    ; $2CED0F-$2CED11 (3 bytes)
-CODE_2CED12:
+SMW_ObjTS4_37:
   LDY.b $57                             ; $2CED12
   LDA.b $59                             ; $2CED14
   AND.b #$0F                            ; $2CED16
@@ -4816,40 +4816,40 @@ CODE_2CED12:
   LSR                                   ; $2CED1E
   LSR                                   ; $2CED1F
   TAX                                   ; $2CED20
-  JSR CODE_2CAA0D                       ; $2CED21
+  JSR SMW_ObjSetHighByte0               ; $2CED21
   LDA.l DATA_2CED09,x                   ; $2CED24
   JMP CODE_2CED32                       ; $2CED28
 CODE_2CED2B:
-  JSR CODE_2CAA0D                       ; $2CED2B
+  JSR SMW_ObjSetHighByte0               ; $2CED2B
   LDA.l DATA_2CED0C,x                   ; $2CED2E
 
 CODE_2CED32:
-  JSR CODE_2CA95B                       ; $2CED32
+  JSR SMW_ObjStoreTileStepRight         ; $2CED32
   DEC.b $00                             ; $2CED35
   BNE CODE_2CED2B                       ; $2CED37
-  JSR CODE_2CAA0D                       ; $2CED39
+  JSR SMW_ObjSetHighByte0               ; $2CED39
   LDA.l DATA_2CED0F,x                   ; $2CED3C
   STA.b [$6B],y                         ; $2CED40
   RTS                                   ; $2CED42
-CODE_2CED43:
+SMW_ObjTS4_38:
   LDY.b $57                             ; $2CED43
   LDA.b $59                             ; $2CED45
   AND.b #$0F                            ; $2CED47
   TAX                                   ; $2CED49
 
 CODE_2CED4A:
-  JSR CODE_2CAA08                       ; $2CED4A
+  JSR SMW_ObjSetHighByte1               ; $2CED4A
   LDA.b #$0A                            ; $2CED4D
   JMP CODE_2CED57                       ; $2CED4F
 CODE_2CED52:
-  JSR CODE_2CAA08                       ; $2CED52
+  JSR SMW_ObjSetHighByte1               ; $2CED52
   LDA.b #$0B                            ; $2CED55
 
 CODE_2CED57:
-  JSR CODE_2CA95B                       ; $2CED57
+  JSR SMW_ObjStoreTileStepRight         ; $2CED57
   DEX                                   ; $2CED5A
   BNE CODE_2CED52                       ; $2CED5B
-  JSR CODE_2CAA08                       ; $2CED5D
+  JSR SMW_ObjSetHighByte1               ; $2CED5D
   LDA.b #$0C                            ; $2CED60
   STA.b [$6B],y                         ; $2CED62
   RTS                                   ; $2CED64
@@ -4859,7 +4859,7 @@ DATA_2CED65:
 DATA_2CED68:
 ; data, 3 bytes (extent guessed); from read at $2CED87
   incbin "!baserom":$166D68..$166D6B    ; $2CED68-$2CED6A (3 bytes)
-CODE_2CED6B:
+SMW_ObjTS4_39:
   LDY.b $57                             ; $2CED6B
   LDA.b $59                             ; $2CED6D
   LSR                                   ; $2CED6F
@@ -4870,23 +4870,23 @@ CODE_2CED6B:
   LDA.b $59                             ; $2CED75
   AND.b #$0F                            ; $2CED77
   TAX                                   ; $2CED79
-  JSR CODE_2CAA0D                       ; $2CED7A
+  JSR SMW_ObjSetHighByte0               ; $2CED7A
   LDA.l DATA_2CED65,x                   ; $2CED7D
   JMP CODE_2CED8B                       ; $2CED81
 CODE_2CED84:
-  JSR CODE_2CAA0D                       ; $2CED84
+  JSR SMW_ObjSetHighByte0               ; $2CED84
   LDA.l DATA_2CED68,x                   ; $2CED87
 
 CODE_2CED8B:
   STA.b [$6B],y                         ; $2CED8B
-  JSR CODE_2CA97D                       ; $2CED8D
+  JSR SMW_ObjStepDown                   ; $2CED8D
   DEC.b $00                             ; $2CED90
   BPL CODE_2CED84                       ; $2CED92
   RTS                                   ; $2CED94
 DATA_2CED95:
 ; data, 4 bytes (extent guessed); from read at $2CEDAB
   incbin "!baserom":$166D95..$166D99    ; $2CED95-$2CED98 (4 bytes)
-CODE_2CED99:
+SMW_ObjTS4_3A:
   LDA.b $59                             ; $2CED99
   AND.b #$0F                            ; $2CED9B
   TAX                                   ; $2CED9D
@@ -4898,34 +4898,34 @@ CODE_2CED99:
   LSR                                   ; $2CEDA5
   STA.b $00                             ; $2CEDA6
 CODE_2CEDA8:
-  JSR CODE_2CAA08                       ; $2CEDA8
+  JSR SMW_ObjSetHighByte1               ; $2CEDA8
   LDA.l DATA_2CED95,x                   ; $2CEDAB
   STA.b [$6B],y                         ; $2CEDAF
-  JSR CODE_2CA97D                       ; $2CEDB1
+  JSR SMW_ObjStepDown                   ; $2CEDB1
   DEC.b $00                             ; $2CEDB4
   BPL CODE_2CEDA8                       ; $2CEDB6
   RTS                                   ; $2CEDB8
-CODE_2CEDB9:
+SMW_ObjTS4_3B:
   LDY.b $57                             ; $2CEDB9
   LDA.b $59                             ; $2CEDBB
   AND.b #$0F                            ; $2CEDBD
   TAX                                   ; $2CEDBF
-  JSR CODE_2CAA08                       ; $2CEDC0
+  JSR SMW_ObjSetHighByte1               ; $2CEDC0
   LDA.b #$07                            ; $2CEDC3
   JMP CODE_2CEDCD                       ; $2CEDC5
 CODE_2CEDC8:
-  JSR CODE_2CAA08                       ; $2CEDC8
+  JSR SMW_ObjSetHighByte1               ; $2CEDC8
   LDA.b #$08                            ; $2CEDCB
 
 CODE_2CEDCD:
-  JSR CODE_2CA95B                       ; $2CEDCD
+  JSR SMW_ObjStoreTileStepRight         ; $2CEDCD
   DEX                                   ; $2CEDD0
   BNE CODE_2CEDC8                       ; $2CEDD1
-  JSR CODE_2CAA08                       ; $2CEDD3
+  JSR SMW_ObjSetHighByte1               ; $2CEDD3
   LDA.b #$09                            ; $2CEDD6
   STA.b [$6B],y                         ; $2CEDD8
   RTS                                   ; $2CEDDA
-CODE_2CEDDB:
+SMW_ObjTS4_3C:
   LDY.b $57                             ; $2CEDDB
   LDA.b $59                             ; $2CEDDD
   AND.b #$0F                            ; $2CEDDF
@@ -4936,29 +4936,29 @@ CODE_2CEDDB:
   LSR                                   ; $2CEDE7
   LSR                                   ; $2CEDE8
   STA.b $01                             ; $2CEDE9
-  JSR CODE_2CA6B1                       ; $2CEDEB
+  JSR SMW_ObjSavePointer                ; $2CEDEB
   LDX.b $00                             ; $2CEDEE
   LDA.b $01                             ; $2CEDF0
   BEQ CODE_2CEE0B                       ; $2CEDF2
 CODE_2CEDF4:
-  JSR CODE_2CAA08                       ; $2CEDF4
+  JSR SMW_ObjSetHighByte1               ; $2CEDF4
   LDA.b #$53                            ; $2CEDF7
-  JSR CODE_2CA95B                       ; $2CEDF9
+  JSR SMW_ObjStoreTileStepRight         ; $2CEDF9
   DEX                                   ; $2CEDFC
   BPL CODE_2CEDF4                       ; $2CEDFD
-  JSR CODE_2CA6BA                       ; $2CEDFF
-  JSR CODE_2CA97D                       ; $2CEE02
+  JSR SMW_ObjRestorePointer             ; $2CEDFF
+  JSR SMW_ObjStepDown                   ; $2CEE02
   LDX.b $00                             ; $2CEE05
   DEC.b $01                             ; $2CEE07
   BNE CODE_2CEDF4                       ; $2CEE09
 CODE_2CEE0B:
-  JSR CODE_2CAA08                       ; $2CEE0B
+  JSR SMW_ObjSetHighByte1               ; $2CEE0B
   LDA.b #$54                            ; $2CEE0E
-  JSR CODE_2CA95B                       ; $2CEE10
+  JSR SMW_ObjStoreTileStepRight         ; $2CEE10
   DEX                                   ; $2CEE13
   BPL CODE_2CEE0B                       ; $2CEE14
   RTS                                   ; $2CEE16
-CODE_2CEE17:
+SMW_ObjTS4_3D:
   LDY.b $57                             ; $2CEE17
   LDA.b $59                             ; $2CEE19
   AND.b #$0F                            ; $2CEE1B
@@ -4969,30 +4969,30 @@ CODE_2CEE17:
   LSR                                   ; $2CEE23
   LSR                                   ; $2CEE24
   STA.b $01                             ; $2CEE25
-  JSR CODE_2CA6B1                       ; $2CEE27
+  JSR SMW_ObjSavePointer                ; $2CEE27
   LDX.b $00                             ; $2CEE2A
 CODE_2CEE2C:
-  JSR CODE_2CAA08                       ; $2CEE2C
+  JSR SMW_ObjSetHighByte1               ; $2CEE2C
   LDA.b #$5D                            ; $2CEE2F
-  JSR CODE_2CA95B                       ; $2CEE31
+  JSR SMW_ObjStoreTileStepRight         ; $2CEE31
   DEX                                   ; $2CEE34
   BPL CODE_2CEE2C                       ; $2CEE35
   JMP CODE_2CEE45                       ; $2CEE37
 CODE_2CEE3A:
-  JSR CODE_2CAA08                       ; $2CEE3A
+  JSR SMW_ObjSetHighByte1               ; $2CEE3A
   LDA.b #$53                            ; $2CEE3D
-  JSR CODE_2CA95B                       ; $2CEE3F
+  JSR SMW_ObjStoreTileStepRight         ; $2CEE3F
   DEX                                   ; $2CEE42
   BPL CODE_2CEE3A                       ; $2CEE43
 
 CODE_2CEE45:
-  JSR CODE_2CA6BA                       ; $2CEE45
-  JSR CODE_2CA97D                       ; $2CEE48
+  JSR SMW_ObjRestorePointer             ; $2CEE45
+  JSR SMW_ObjStepDown                   ; $2CEE48
   LDX.b $00                             ; $2CEE4B
   DEC.b $01                             ; $2CEE4D
   BPL CODE_2CEE3A                       ; $2CEE4F
   RTS                                   ; $2CEE51
-CODE_2CEE52:
+SMW_ObjTS4_3E:
   LDY.b $57                             ; $2CEE52
   LDA.b $59                             ; $2CEE54
   AND.b #$0F                            ; $2CEE56
@@ -5003,27 +5003,27 @@ CODE_2CEE52:
   LSR                                   ; $2CEE5E
   LSR                                   ; $2CEE5F
   STA.b $01                             ; $2CEE60
-  JSR CODE_2CA6B1                       ; $2CEE62
+  JSR SMW_ObjSavePointer                ; $2CEE62
 CODE_2CEE65:
   LDX.b $00                             ; $2CEE65
   BEQ CODE_2CEE74                       ; $2CEE67
 CODE_2CEE69:
-  JSR CODE_2CAA08                       ; $2CEE69
+  JSR SMW_ObjSetHighByte1               ; $2CEE69
   LDA.b #$53                            ; $2CEE6C
-  JSR CODE_2CA95B                       ; $2CEE6E
+  JSR SMW_ObjStoreTileStepRight         ; $2CEE6E
   DEX                                   ; $2CEE71
   BNE CODE_2CEE69                       ; $2CEE72
 CODE_2CEE74:
-  JSR CODE_2CAA08                       ; $2CEE74
+  JSR SMW_ObjSetHighByte1               ; $2CEE74
   LDA.b #$55                            ; $2CEE77
-  JSR CODE_2CA95B                       ; $2CEE79
-  JSR CODE_2CA6BA                       ; $2CEE7C
-  JSR CODE_2CA97D                       ; $2CEE7F
+  JSR SMW_ObjStoreTileStepRight         ; $2CEE79
+  JSR SMW_ObjRestorePointer             ; $2CEE7C
+  JSR SMW_ObjStepDown                   ; $2CEE7F
   LDX.b $00                             ; $2CEE82
   DEC.b $01                             ; $2CEE84
   BPL CODE_2CEE65                       ; $2CEE86
   RTS                                   ; $2CEE88
-CODE_2CEE89:
+SMW_ObjTS4_3F:
   LDY.b $57                             ; $2CEE89
   LDA.b $59                             ; $2CEE8B
   AND.b #$0F                            ; $2CEE8D
@@ -5034,27 +5034,27 @@ CODE_2CEE89:
   LSR                                   ; $2CEE95
   LSR                                   ; $2CEE96
   STA.b $01                             ; $2CEE97
-  JSR CODE_2CA6B1                       ; $2CEE99
+  JSR SMW_ObjSavePointer                ; $2CEE99
 CODE_2CEE9C:
-  JSR CODE_2CAA08                       ; $2CEE9C
+  JSR SMW_ObjSetHighByte1               ; $2CEE9C
   LDA.b #$5C                            ; $2CEE9F
-  JSR CODE_2CA95B                       ; $2CEEA1
+  JSR SMW_ObjStoreTileStepRight         ; $2CEEA1
   LDX.b $00                             ; $2CEEA4
   BEQ CODE_2CEEB3                       ; $2CEEA6
 CODE_2CEEA8:
-  JSR CODE_2CAA08                       ; $2CEEA8
+  JSR SMW_ObjSetHighByte1               ; $2CEEA8
   LDA.b #$53                            ; $2CEEAB
-  JSR CODE_2CA95B                       ; $2CEEAD
+  JSR SMW_ObjStoreTileStepRight         ; $2CEEAD
   DEX                                   ; $2CEEB0
   BPL CODE_2CEEA8                       ; $2CEEB1
 CODE_2CEEB3:
-  JSR CODE_2CA6BA                       ; $2CEEB3
-  JSR CODE_2CA97D                       ; $2CEEB6
+  JSR SMW_ObjRestorePointer             ; $2CEEB3
+  JSR SMW_ObjStepDown                   ; $2CEEB6
   LDX.b $00                             ; $2CEEB9
   DEC.b $01                             ; $2CEEBB
   BPL CODE_2CEE9C                       ; $2CEEBD
   RTS                                   ; $2CEEBF
-CODE_2CEEC0:
+SMW_ObjTS4_34:
   LDY.b $57                             ; $2CEEC0
   LDA.b $59                             ; $2CEEC2
   AND.b #$0F                            ; $2CEEC4
@@ -5070,9 +5070,9 @@ CODE_2CEEC0:
   LSR                                   ; $2CEED2
   LSR                                   ; $2CEED3
   STA.b $01                             ; $2CEED4
-  JSR CODE_2CA6B1                       ; $2CEED6
+  JSR SMW_ObjSavePointer                ; $2CEED6
   JSR CODE_2CED4A                       ; $2CEED9
-  JSR CODE_2CA6BA                       ; $2CEEDC
+  JSR SMW_ObjRestorePointer             ; $2CEEDC
   LDA.b $57                             ; $2CEEDF
   CLC                                   ; $2CEEE1
   ADC.b #$01                            ; $2CEEE2
@@ -5082,7 +5082,7 @@ CODE_2CEEC0:
   LDA.b $57                             ; $2CEEE9
   AND.b #$F0                            ; $2CEEEB
   TAY                                   ; $2CEEED
-  JSR CODE_2CA9EF                       ; $2CEEEE
+  JSR SMW_ObjNextScreen                 ; $2CEEEE
 CODE_2CEEF1:
   TYA                                   ; $2CEEF1
   CLC                                   ; $2CEEF2
@@ -5090,16 +5090,16 @@ CODE_2CEEF1:
   STA.b $57                             ; $2CEEF5
   TAY                                   ; $2CEEF7
   BCC CODE_2CEEFD                       ; $2CEEF8
-  JSR CODE_2CA987                       ; $2CEEFA
+  JSR SMW_ObjCarryPointerHigh           ; $2CEEFA
 
 CODE_2CEEFD:
-  JSR CODE_2CA6BA                       ; $2CEEFD
+  JSR SMW_ObjRestorePointer             ; $2CEEFD
   LDX.b $01                             ; $2CEF00
-  JSR CODE_2CAA0D                       ; $2CEF02
+  JSR SMW_ObjSetHighByte0               ; $2CEF02
   LDA.b #$78                            ; $2CEF05
   JMP CODE_2CEF0F                       ; $2CEF07
 CODE_2CEF0A:
-  JSR CODE_2CAA0D                       ; $2CEF0A
+  JSR SMW_ObjSetHighByte0               ; $2CEF0A
   LDA.b #$79                            ; $2CEF0D
 
 CODE_2CEF0F:
@@ -5117,7 +5117,7 @@ CODE_2CEF0F:
 CODE_2CEF21:
   DEX                                   ; $2CEF21
   BNE CODE_2CEF0A                       ; $2CEF22
-  JSR CODE_2CA6BA                       ; $2CEF24
+  JSR SMW_ObjRestorePointer             ; $2CEF24
   LDA.b $57                             ; $2CEF27
   CLC                                   ; $2CEF29
   ADC.b #$04                            ; $2CEF2A
@@ -5129,7 +5129,7 @@ CODE_2CEF21:
   SEC                                   ; $2CEF34
   SBC.b #$10                            ; $2CEF35
   TAY                                   ; $2CEF37
-  JSR CODE_2CA9EF                       ; $2CEF38
+  JSR SMW_ObjNextScreen                 ; $2CEF38
 CODE_2CEF3B:
   STY.b $57                             ; $2CEF3B
   DEC.b $00                             ; $2CEF3D
@@ -5137,27 +5137,27 @@ CODE_2CEF3B:
   JMP CODE_2CEEFD                       ; $2CEF41
 CODE_2CEF44:
   RTS                                   ; $2CEF44
-CODE_2CEF45:
+SMW_ObjTS4_33:
   LDY.b $57                             ; $2CEF45
   LDA.b $59                             ; $2CEF47
   AND.b #$0F                            ; $2CEF49
   TAX                                   ; $2CEF4B
-  JSR CODE_2CAA0D                       ; $2CEF4C
+  JSR SMW_ObjSetHighByte0               ; $2CEF4C
   LDA.b #$A0                            ; $2CEF4F
   JMP CODE_2CEF59                       ; $2CEF51
 CODE_2CEF54:
-  JSR CODE_2CAA0D                       ; $2CEF54
+  JSR SMW_ObjSetHighByte0               ; $2CEF54
   LDA.b #$A1                            ; $2CEF57
 
 CODE_2CEF59:
-  JSR CODE_2CA95B                       ; $2CEF59
+  JSR SMW_ObjStoreTileStepRight         ; $2CEF59
   DEX                                   ; $2CEF5C
   BNE CODE_2CEF54                       ; $2CEF5D
-  JSR CODE_2CAA0D                       ; $2CEF5F
+  JSR SMW_ObjSetHighByte0               ; $2CEF5F
   LDA.b #$A2                            ; $2CEF62
   STA.b [$6B],y                         ; $2CEF64
   RTS                                   ; $2CEF66
-CODE_2CEF67:
+SMW_ObjTS4_32:
   LDY.b $57                             ; $2CEF67
   LDA.b $59                             ; $2CEF69
   AND.b #$0F                            ; $2CEF6B
@@ -5169,24 +5169,24 @@ CODE_2CEF67:
   LSR                                   ; $2CEF74
   STA.b $01                             ; $2CEF75
   LDX.b $00                             ; $2CEF77
-  JSR CODE_2CA6B1                       ; $2CEF79
+  JSR SMW_ObjSavePointer                ; $2CEF79
 CODE_2CEF7C:
-  JSR CODE_2CAA08                       ; $2CEF7C
+  JSR SMW_ObjSetHighByte1               ; $2CEF7C
   LDA.b #$0E                            ; $2CEF7F
-  JSR CODE_2CA95B                       ; $2CEF81
+  JSR SMW_ObjStoreTileStepRight         ; $2CEF81
   DEX                                   ; $2CEF84
   BPL CODE_2CEF7C                       ; $2CEF85
 
 CODE_2CEF87:
   DEC.b $01                             ; $2CEF87
   BMI CODE_2CEFA1                       ; $2CEF89
-  JSR CODE_2CA6BA                       ; $2CEF8B
-  JSR CODE_2CA97D                       ; $2CEF8E
+  JSR SMW_ObjRestorePointer             ; $2CEF8B
+  JSR SMW_ObjStepDown                   ; $2CEF8E
   LDX.b $00                             ; $2CEF91
 CODE_2CEF93:
-  JSR CODE_2CAA0D                       ; $2CEF93
+  JSR SMW_ObjSetHighByte0               ; $2CEF93
   LDA.b #$A3                            ; $2CEF96
-  JSR CODE_2CA95B                       ; $2CEF98
+  JSR SMW_ObjStoreTileStepRight         ; $2CEF98
   DEX                                   ; $2CEF9B
   BPL CODE_2CEF93                       ; $2CEF9C
   JMP CODE_2CEF87                       ; $2CEF9E
@@ -5201,7 +5201,7 @@ DATA_2CEFA4:
 DATA_2CEFA6:
 ; data, 2 bytes (extent guessed); from read at $2CEFF8
   incbin "!baserom":$166FA6..$166FA8    ; $2CEFA6-$2CEFA7 (2 bytes)
-CODE_2CEFA8:
+SMW_ObjTS4_31:
   LDY.b $57                             ; $2CEFA8
   LDA.b $59                             ; $2CEFAA
   AND.b #$0F                            ; $2CEFAC
@@ -5212,64 +5212,64 @@ CODE_2CEFA8:
   LSR                                   ; $2CEFB4
   LSR                                   ; $2CEFB5
   STA.b $01                             ; $2CEFB6
-  JSR CODE_2CA6B1                       ; $2CEFB8
+  JSR SMW_ObjSavePointer                ; $2CEFB8
   LDA.b $00                             ; $2CEFBB
   STA.b $02                             ; $2CEFBD
-  JSR CODE_2CAA08                       ; $2CEFBF
+  JSR SMW_ObjSetHighByte1               ; $2CEFBF
   LDA.b #$61                            ; $2CEFC2
   BNE CODE_2CEFCB                       ; $2CEFC4
 CODE_2CEFC6:
-  JSR CODE_2CAA08                       ; $2CEFC6
+  JSR SMW_ObjSetHighByte1               ; $2CEFC6
   LDA.b #$0D                            ; $2CEFC9
 CODE_2CEFCB:
-  JSR CODE_2CA95B                       ; $2CEFCB
+  JSR SMW_ObjStoreTileStepRight         ; $2CEFCB
   DEC.b $02                             ; $2CEFCE
   BNE CODE_2CEFC6                       ; $2CEFD0
-  JSR CODE_2CAA08                       ; $2CEFD2
+  JSR SMW_ObjSetHighByte1               ; $2CEFD2
   LDA.b #$62                            ; $2CEFD5
   STA.b [$6B],y                         ; $2CEFD7
   LDX.b #$01                            ; $2CEFD9
   JMP CODE_2CEFFE                       ; $2CEFDB
 CODE_2CEFDE:
-  JSR CODE_2CAA08                       ; $2CEFDE
+  JSR SMW_ObjSetHighByte1               ; $2CEFDE
   LDA.l DATA_2CEFA2,x                   ; $2CEFE1
   BNE CODE_2CEFEE                       ; $2CEFE5
 CODE_2CEFE7:
-  JSR CODE_2CAA0D                       ; $2CEFE7
+  JSR SMW_ObjSetHighByte0               ; $2CEFE7
   LDA.l DATA_2CEFA4,x                   ; $2CEFEA
 CODE_2CEFEE:
-  JSR CODE_2CA95B                       ; $2CEFEE
+  JSR SMW_ObjStoreTileStepRight         ; $2CEFEE
   DEC.b $02                             ; $2CEFF1
   BNE CODE_2CEFE7                       ; $2CEFF3
-  JSR CODE_2CAA08                       ; $2CEFF5
+  JSR SMW_ObjSetHighByte1               ; $2CEFF5
   LDA.l DATA_2CEFA6,x                   ; $2CEFF8
   STA.b [$6B],y                         ; $2CEFFC
 
 CODE_2CEFFE:
-  JSR CODE_2CA6BA                       ; $2CEFFE
+  JSR SMW_ObjRestorePointer             ; $2CEFFE
   LDA.b $00                             ; $2CF001
   STA.b $02                             ; $2CF003
   TXA                                   ; $2CF005
   EOR.b #$01                            ; $2CF006
   TAX                                   ; $2CF008
-  JSR CODE_2CA97D                       ; $2CF009
+  JSR SMW_ObjStepDown                   ; $2CF009
   DEC.b $01                             ; $2CF00C
   BNE CODE_2CEFDE                       ; $2CF00E
-  JSR CODE_2CAA08                       ; $2CF010
+  JSR SMW_ObjSetHighByte1               ; $2CF010
   LDA.b #$6B                            ; $2CF013
   BNE CODE_2CF01C                       ; $2CF015
 CODE_2CF017:
-  JSR CODE_2CAA08                       ; $2CF017
+  JSR SMW_ObjSetHighByte1               ; $2CF017
   LDA.b #$6C                            ; $2CF01A
 CODE_2CF01C:
-  JSR CODE_2CA95B                       ; $2CF01C
+  JSR SMW_ObjStoreTileStepRight         ; $2CF01C
   DEC.b $00                             ; $2CF01F
   BNE CODE_2CF017                       ; $2CF021
-  JSR CODE_2CAA08                       ; $2CF023
+  JSR SMW_ObjSetHighByte1               ; $2CF023
   LDA.b #$6D                            ; $2CF026
   STA.b [$6B],y                         ; $2CF028
   RTS                                   ; $2CF02A
-CODE_2CF02B:
+SMW_ObjTS4_30:
   LDY.b $57                             ; $2CF02B
   LDA.b $59                             ; $2CF02D
   AND.b #$0F                            ; $2CF02F
@@ -5280,37 +5280,37 @@ CODE_2CF02B:
   LSR                                   ; $2CF037
   LSR                                   ; $2CF038
   STA.b $01                             ; $2CF039
-  JSR CODE_2CA6B1                       ; $2CF03B
+  JSR SMW_ObjSavePointer                ; $2CF03B
   LDX.b $00                             ; $2CF03E
 CODE_2CF040:
-  JSR CODE_2CAA08                       ; $2CF040
+  JSR SMW_ObjSetHighByte1               ; $2CF040
   LDA.b #$0F                            ; $2CF043
-  JSR CODE_2CA95B                       ; $2CF045
+  JSR SMW_ObjStoreTileStepRight         ; $2CF045
   DEX                                   ; $2CF048
   BPL CODE_2CF040                       ; $2CF049
   JMP CODE_2CF05B                       ; $2CF04B
 CODE_2CF04E:
   LDX.b $00                             ; $2CF04E
 CODE_2CF050:
-  JSR CODE_2CAA0D                       ; $2CF050
+  JSR SMW_ObjSetHighByte0               ; $2CF050
   LDA.b #$EA                            ; $2CF053
-  JSR CODE_2CA95B                       ; $2CF055
+  JSR SMW_ObjStoreTileStepRight         ; $2CF055
   DEX                                   ; $2CF058
   BPL CODE_2CF050                       ; $2CF059
 
 CODE_2CF05B:
-  JSR CODE_2CA6BA                       ; $2CF05B
-  JSR CODE_2CA97D                       ; $2CF05E
+  JSR SMW_ObjRestorePointer             ; $2CF05B
+  JSR SMW_ObjStepDown                   ; $2CF05E
   DEC.b $01                             ; $2CF061
   BPL CODE_2CF04E                       ; $2CF063
   RTS                                   ; $2CF065
-CODE_2CF066:
+SMW_ObjTS4_2F:
   LDX.b #$02                            ; $2CF066
   JMP CODE_2CECCE                       ; $2CF068
 DATA_2CF06B:
 ; data, 1 bytes (extent guessed); from read at $2CF07E
   incbin "!baserom":$16706B..$16706C    ; $2CF06B-$2CF06B (1 bytes)
-CODE_2CF06C:
+SMW_ObjTS4_2E:
   LDY.b $57                             ; $2CF06C
   LDA.b $59                             ; $2CF06E
   AND.b #$0F                            ; $2CF070
@@ -5322,9 +5322,9 @@ CODE_2CF06C:
   LSR                                   ; $2CF079
   TAX                                   ; $2CF07A
 CODE_2CF07B:
-  JSR CODE_2CAA08                       ; $2CF07B
+  JSR SMW_ObjSetHighByte1               ; $2CF07B
   LDA.l DATA_2CF06B,x                   ; $2CF07E
-  JSR CODE_2CA95B                       ; $2CF082
+  JSR SMW_ObjStoreTileStepRight         ; $2CF082
   DEC.b $00                             ; $2CF085
   BPL CODE_2CF07B                       ; $2CF087
   RTS                                   ; $2CF089

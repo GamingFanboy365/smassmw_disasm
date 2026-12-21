@@ -14,8 +14,8 @@ org $158000
 ; Module 3 (Super Mario Bros. 2) - bank $15
 ;===========================================================================
 
-CODE_158000:
-  LDA.w $0724                           ; $158000
+SMB2_DrawInitialHorizScreen_BG3:
+  LDA.w $0724                           ; $158000  $0204/$0205 BG3 layer, buffer $7F0800
   BNE CODE_158079                       ; $158003
   LDA.w $0772                           ; $158005
   BEQ CODE_158017                       ; $158008
@@ -67,9 +67,9 @@ CODE_158055:
   LDA.b #$0F                            ; $15806E
   STA.w $072B                           ; $158070
   JSR CODE_158083                       ; $158073
-  JSR CODE_1583F2                       ; $158076
+  JSR SMB2_GetBG3TilesetPointer         ; $158076
 CODE_158079:
-  JSL CODE_1581BD                       ; $158079
+  JSL SMB2_BuildScreenColumnStep_BG3    ; $158079
   LDA.w $0729                           ; $15807D
   BNE CODE_158082                       ; $158080
 CODE_158082:
@@ -143,7 +143,7 @@ CODE_1580E5:
 
 CODE_158100:
   STZ.w $072C                           ; $158100
-  JSR CODE_15832E                       ; $158103
+  JSR SMB2_CalcBG3Scroll                ; $158103
   RTS                                   ; $158106
 
 CODE_158107:
@@ -180,7 +180,7 @@ CODE_15813D:
   STA.w $0730                           ; $15813D
   RTS                                   ; $158140
 
-CODE_158141:
+SMB2_SaveBG3ScrollForSubArea:
   LDA.w $0204                           ; $158141
   STA.w $0732                           ; $158144
   LDA.w $0205                           ; $158147
@@ -206,7 +206,7 @@ CODE_158141:
   STA.w $072A                           ; $15817E
   RTL                                   ; $158181
 
-CODE_158182:
+SMB2_RestoreBG3ScrollAfterSubArea:
   LDA.w $0732                           ; $158182
   STA.w $0204                           ; $158185
   STA.w $0737                           ; $158188
@@ -231,13 +231,13 @@ CODE_158182:
 CODE_1581BC:
   RTL                                   ; $1581BC
 
-CODE_1581BD:
+SMB2_BuildScreenColumnStep_BG3:
   LDX.b #$00                            ; $1581BD
   STX.w $0739                           ; $1581BF
   STX.w $073A                           ; $1581C2
   STX.b $D8                             ; $1581C5
-  JSL CODE_158236                       ; $1581C7
-  JSL CODE_15826D                       ; $1581CB
+  JSL SMB2_GetBG3ColumnPointer          ; $1581C7
+  JSL SMB2_QueueBG3Column               ; $1581CB
   LDA.w $0730                           ; $1581CF
   CMP.w $073B                           ; $1581D2
   BNE CODE_1581F1                       ; $1581D5
@@ -287,7 +287,7 @@ CODE_15821B:
 CODE_158235:
   RTL                                   ; $158235
 
-CODE_158236:
+SMB2_GetBG3ColumnPointer:
   STY.b $0F                             ; $158236
   LDA.w $0725,x                         ; $158238
   AND.b #$0F                            ; $15823B
@@ -316,8 +316,8 @@ CODE_158267:
   LDY.b $0F                             ; $15826A
   RTL                                   ; $15826C
 
-CODE_15826D:
-  LDA.l $7F0800                         ; $15826D
+SMB2_QueueBG3Column:
+  LDA.l $7F0800                         ; $15826D  into the $7F0800 VRAM buffer
   TAX                                   ; $158271
   LDA.w $073F                           ; $158272
   STA.b $C4                             ; $158275
@@ -409,8 +409,8 @@ DATA_15832A:
 ; data, 4 bytes (extent guessed); from read at $15838C
   incbin "!baserom":$0A832A..$0A832E    ; $15832A-$15832D (4 bytes)
 
-CODE_15832E:
-  LDA.w $0772                           ; $15832E
+SMB2_CalcBG3Scroll:
+  LDA.w $0772                           ; $15832E  $0204/$0205 from $0200 (1/4 speed) or same as BG1 when $0772
   BEQ CODE_158342                       ; $158331
   LDA.w $0200                           ; $158333
   STA.w $0204                           ; $158336
@@ -507,8 +507,8 @@ CODE_1583E6:
   STZ.w $0751                           ; $1583EE
   RTS                                   ; $1583F1
 
-CODE_1583F2:
-  LDX.w $0533                           ; $1583F2
+SMB2_GetBG3TilesetPointer:
+  LDX.w $0533                           ; $1583F2  $0744-$0746 from $15:9233[$15:916B[level+area]]
   LDA.l BIN_11D098,x                    ; $1583F5
   CLC                                   ; $1583F9
   ADC.w $0534                           ; $1583FA
@@ -525,8 +525,8 @@ CODE_1583F2:
   STA.w $0746                           ; $158415
   RTS                                   ; $158418
 
-CODE_158419:
-  LDX.b #$44                            ; $158419
+SMB2_NMI_UploadBuffer7F0800:
+  LDX.b #$44                            ; $158419  DMA VRAM strips listed in $7F0800 buffer
   LDY.b #$00                            ; $15841B
   LDA.w $0628                           ; $15841D
   CMP.b #$01                            ; $158420
@@ -580,7 +580,7 @@ CODE_15847F:
   RTL                                   ; $158481
   incbin "!baserom":$0A8482..$0A8500    ; $158482-$1584FF (126 bytes)
 
-CODE_158500:
+SMB2_DrawInitialVertScreen_BG3:
   LDA.w $0724                           ; $158500
   BNE CODE_158554                       ; $158503
   LDA.b #$02                            ; $158505
@@ -613,7 +613,7 @@ CODE_158523:
   STA.w $0729                           ; $15854A
   LSR                                   ; $15854D
   STA.w $073C                           ; $15854E
-  JSR CODE_1583F2                       ; $158551
+  JSR SMB2_GetBG3TilesetPointer         ; $158551
 CODE_158554:
   STZ.b $06                             ; $158554
   LDA.b #$FF                            ; $158556
@@ -634,8 +634,8 @@ CODE_158571:
 CODE_1585F8:
   LDX.b #$00                            ; $1585F8
   STX.w $0739                           ; $1585FA
-  JSL CODE_1586F1                       ; $1585FD
-  JSL CODE_15876F                       ; $158601
+  JSL SMB2_GetBG3RowPointer             ; $1585FD
+  JSL SMB2_QueueBG3Row                  ; $158601
   LDX.b #$00                            ; $158605
   JSL CODE_15866E                       ; $158607
   LDA.w $0730                           ; $15860B
@@ -765,7 +765,7 @@ CODE_1586CA:
 CODE_1586F0:
   RTL                                   ; $1586F0
 
-CODE_1586F1:
+SMB2_GetBG3RowPointer:
   PHX                                   ; $1586F1
   LDA.w $0725,x                         ; $1586F2
   AND.b #$0F                            ; $1586F5
@@ -816,7 +816,7 @@ CODE_15873F:
   SEC                                   ; $15874B
   SBC.b $01                             ; $15874C
   STA.w $0725,x                         ; $15874E
-  JSL CODE_1586F1                       ; $158751
+  JSL SMB2_GetBG3RowPointer             ; $158751
   LDA.b #$0F                            ; $158755
   STA.b $E3                             ; $158757
   LDA.b #$00                            ; $158759
@@ -828,9 +828,9 @@ CODE_15875E:
   LDA.b $03                             ; $158764
   STA.w $0725,x                         ; $158766
   DEC.b $E4                             ; $158769
-  JML CODE_1586F1                       ; $15876B
+  JML SMB2_GetBG3RowPointer             ; $15876B
 
-CODE_15876F:
+SMB2_QueueBG3Row:
   LDA.l $7F0800                         ; $15876F
   TAX                                   ; $158773
   LDA.w $073F                           ; $158774
@@ -937,8 +937,8 @@ DATA_159371:
 ; data, 143 bytes (extent guessed); from read at $14F78B
   incbin "!baserom":$0A9371..$0A9400    ; $159371-$1593FF (143 bytes)
 
-CODE_159400:
-  LDA.w $0533                           ; $159400
+SMB2_DrawAreaGroundEnhanced:
+  LDA.w $0533                           ; $159400  ground strips with edge tiles and $7000 flags
   CMP.b #$0E                            ; $159403
   BNE CODE_159411                       ; $159405
   LDA.w $0534                           ; $159407
@@ -1020,7 +1020,7 @@ CODE_159489:
   JSR CODE_159995                       ; $15948C
   LDA.w $0764                           ; $15948F
   BEQ CODE_15949A                       ; $159492
-  JSL CODE_12F7D2                       ; $159494
+  JSL SMB2_DrawGroundStrip              ; $159494
   BRA CODE_1594A6                       ; $159498
 CODE_15949A:
   LDA.b $EB                             ; $15949A
@@ -1556,7 +1556,7 @@ CODE_159882:
 
 CODE_159895:
   STY.w $0712                           ; $159895
-  JSR CODE_159929                       ; $159898
+  JSR SMB2_ReadTileFlag                 ; $159898
   LDA.w $0713                           ; $15989B
   BEQ CODE_1598DE                       ; $15989E
   LDA.b [$01],y                         ; $1598A0
@@ -1599,7 +1599,7 @@ CODE_1598DE:
 
 CODE_1598DF:
   STY.w $0712                           ; $1598DF
-  JSR CODE_159929                       ; $1598E2
+  JSR SMB2_ReadTileFlag                 ; $1598E2
   LDA.w $0713                           ; $1598E5
   BEQ CODE_159928                       ; $1598E8
   LDA.b [$01],y                         ; $1598EA
@@ -1640,8 +1640,8 @@ CODE_159923:
 CODE_159928:
   RTL                                   ; $159928
 
-CODE_159929:
-  REP.b #$30                            ; $159929
+SMB2_ReadTileFlag:
+  REP.b #$30                            ; $159929  $0713 = [$01],y + $7000
   TYA                                   ; $15992B
   AND.w #$00FF                          ; $15992C
   CLC                                   ; $15992F
@@ -1653,8 +1653,8 @@ CODE_159929:
   SEP.b #$10                            ; $15993B
   RTS                                   ; $15993D
 
-CODE_15993E:
-  LDA.w $0533                           ; $15993E
+SMB2_ApplyLevelTilePatches:
+  LDA.w $0533                           ; $15993E  ($15:B3F8[level]) list of address/tile pairs, sets $7000 flag
   ASL                                   ; $159941
   TAX                                   ; $159942
   LDA.l DATA_15B3F8,x                   ; $159943
@@ -2503,7 +2503,7 @@ CODE_159F64:
   TAY                                   ; $159F69
   LDA.b [$C4],y                         ; $159F6A
   STA.b [$01]                           ; $159F6C
-  JSR CODE_15A06B                       ; $159F6E
+  JSR SMB2_SetTileFlag_15               ; $159F6E
   DEC.w $0721                           ; $159F71
   BMI CODE_159F87                       ; $159F74
   INC.w $0712                           ; $159F76
@@ -2525,7 +2525,7 @@ CODE_159F8B:
   TAY                                   ; $159F90
   LDA.b [$C4],y                         ; $159F91
   STA.b [$01]                           ; $159F93
-  JSR CODE_15A06B                       ; $159F95
+  JSR SMB2_SetTileFlag_15               ; $159F95
   DEC.w $0721                           ; $159F98
   BMI CODE_159FC0                       ; $159F9B
   INC.w $0712                           ; $159F9D
@@ -2653,7 +2653,7 @@ CODE_15A04F:
   BNE CODE_15A04F                       ; $15A068
   RTL                                   ; $15A06A
 
-CODE_15A06B:
+SMB2_SetTileFlag_15:
   LDY.b #$00                            ; $15A06B
 
 CODE_15A06D:
@@ -2995,8 +2995,8 @@ CODE_15A2B7:
 CODE_15A2E5:
   RTL                                   ; $15A2E5
 
-CODE_15A2E6:
-  LDA.b #$02                            ; $15A2E6
+SMB2_BonusAwardCoins:
+  LDA.b #$02                            ; $15A2E6  when $0796 == 1: three times $062B++, digit redraw, palette flash
   STA.w $0712                           ; $15A2E8
   STZ.w $0713                           ; $15A2EB
   STZ.w $0714                           ; $15A2EE
@@ -3004,7 +3004,7 @@ CODE_15A2E6:
   JSR CODE_15A3D4                       ; $15A2F3
   LDY.w $04EE                           ; $15A2F6
   TYA                                   ; $15A2F9
-  JSR CODE_15A395                       ; $15A2FA
+  JSR SMB2_ToDecimalTiles_15            ; $15A2FA
   STY.w $142A                           ; $15A2FD
   STA.w $142C                           ; $15A300
   LDA.b #$15                            ; $15A303
@@ -3019,7 +3019,7 @@ CODE_15A313:
 CODE_15A316:
   INC.w $062B                           ; $15A316
   LDA.w $062B                           ; $15A319
-  JSR CODE_15A395                       ; $15A31C
+  JSR SMB2_ToDecimalTiles_15            ; $15A31C
   CPY.b #$BF                            ; $15A31F
   BNE CODE_15A326                       ; $15A321
   TAX                                   ; $15A323
@@ -3048,7 +3048,7 @@ CODE_15A349:
   STA.b $11                             ; $15A34E
   LDA.b #$01                            ; $15A350
   STA.w $1DE3                           ; $15A352
-  JSL CODE_118014                       ; $15A355
+  JSL SMB2_WaitForNMI                   ; $15A355
   LDA.b #$04                            ; $15A359
   STA.w $0782                           ; $15A35B
 CODE_15A35E:
@@ -3057,7 +3057,7 @@ CODE_15A35E:
   LDA.b #$0A                            ; $15A363
   STA.w $0783                           ; $15A365
 CODE_15A368:
-  JSL CODE_118014                       ; $15A368
+  JSL SMB2_WaitForNMI                   ; $15A368
   JSR CODE_15A3B9                       ; $15A36C
   INC.w $0713                           ; $15A36F
   DEC.w $0783                           ; $15A372
@@ -3072,10 +3072,10 @@ CODE_15A368:
   JSR CODE_15A3D4                       ; $15A388
   LDA.w DATA_11CAFB                     ; $15A38B
   STA.b $11                             ; $15A38E
-  JSL CODE_118014                       ; $15A390
+  JSL SMB2_WaitForNMI                   ; $15A390
   RTL                                   ; $15A394
 
-CODE_15A395:
+SMB2_ToDecimalTiles_15:
   LDY.b #$C0                            ; $15A395
 CODE_15A397:
   CMP.b #$0A                            ; $15A397
@@ -3212,8 +3212,8 @@ CODE_15D038:
   PLX                                   ; $15D038
   RTL                                   ; $15D039
 
-CODE_15D03A:
-  PHB                                   ; $15D03A
+SMB2_RunDoorOpenAnimation:
+  PHB                                   ; $15D03A  door sprites by phase $0779 (table $15:D055), $04BE offset
   PHK                                   ; $15D03B
   PLB                                   ; $15D03C
   PHX                                   ; $15D03D
@@ -3328,8 +3328,8 @@ CODE_15D117:
   PLB                                   ; $15D11B
   RTL                                   ; $15D11C
 
-CODE_15D11D:
-  LDA.w $0779                           ; $15D11D
+SMB2_DrawLevel11DoorSprites:
+  LDA.w $0779                           ; $15D11D  level $11 area 1, X page >= 4 only
   BNE CODE_15D196                       ; $15D120
   LDA.w $0533                           ; $15D122
   CMP.b #$11                            ; $15D125
@@ -3417,8 +3417,8 @@ DATA_15D1BD:
 ; data, 8 bytes (extent guessed); from read at $15D0C1
   incbin "!baserom":$0AD1BD..$0AD1C5    ; $15D1BD-$15D1C4 (8 bytes)
 
-CODE_15D1C5:
-  LDA.w $0533                           ; $15D1C5
+SMB2_CheckLevel11DoorSpot:
+  LDA.w $0533                           ; $15D1C5  carry set at fixed X spots in level $11 areas 1/2
   CMP.b #$11                            ; $15D1C8
   BNE CODE_15D1F9                       ; $15D1CA
   LDA.w $0534                           ; $15D1CC
@@ -3538,7 +3538,7 @@ CODE_15D2AC:
   STA.w $0803,y                         ; $15D2AE
   STA.w $0807,y                         ; $15D2B1
   STA.w $0714                           ; $15D2B4
-  JSL CODE_14E483                       ; $15D2B7
+  JSL SMB2_FindFreeOAMPair              ; $15D2B7
   REP.b #$10                            ; $15D2BB
   LDY.w $02F8                           ; $15D2BD
   STY.w $070D                           ; $15D2C0
@@ -3566,8 +3566,8 @@ DATA_15D2F6:
 ; data, 36 bytes (extent guessed); from read at $15D31C
   incbin "!baserom":$0AD2F6..$0AD31A    ; $15D2F6-$15D319 (36 bytes)
 
-CODE_15D31A:
-  LDX.b #$23                            ; $15D31A
+SMB2_InitQuitMenuSprites:
+  LDX.b #$23                            ; $15D31A  $15:D2F6 -> OAM $0900
 CODE_15D31C:
   LDA.l DATA_15D2F6,x                   ; $15D31C
   STA.w $0900,x                         ; $15D320

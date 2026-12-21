@@ -21,8 +21,8 @@ DATA_2B9560:
 ; data, 7 bytes (extent guessed); from read at $2B95A8
   incbin "!baserom":$159560..$159567    ; $2B9560-$2B9566 (7 bytes)
 
-CODE_2B9567:
-  SEP.b #$30                            ; $2B9567
+SMW_UploadCutsceneTilemap:
+  SEP.b #$30                            ; $2B9567  NMI (cutscene 8, $1FFE set): DMA to VRAM $30C0
   PHB                                   ; $2B9569
   PHK                                   ; $2B956A
   PLB                                   ; $2B956B

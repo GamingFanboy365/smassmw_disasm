@@ -212,6 +212,186 @@ has been found to spawn it, and a sprite of that number would run data as
 code once its main routine is called. *Not checked in an emulator.*
 Config: `config/*/32_smw_names.cfg`.
 
+## Unused text
+
+### Super Mario Bros.: the NES ending messages
+
+SMB1 prints its castle messages through a 19-entry table of VRAM string
+lists (`$03:82DE` low bytes / `$03:82F1` high bytes, indexed by `$0773`).
+Entries 12-18 point at text in `$03:99C6`-`$03:9B14` (EUR `$03:99D7`):
+
+| Entry | Text |
+|---|---|
+| 12 | THANK YOU MARIO! |
+| 13 | THANK YOU LUIGI! |
+| 14 | BUT OUR PRINCESS IS IN / ANOTHER CASTLE! |
+| 15 | YOUR QUEST IS OVER. |
+| 16 | WE PRESENT YOU A NEW QUEST. |
+| 17 | PUSH BUTTON Y |
+| 18 | TO START A URA-WORLD |
+
+The message routine at `$03:8A78` stores `12 + Y`. Outside World 8, `Y`
+never exceeds 2. Only World 8 could go higher, and World 8 never reaches
+the routine: the castle-clear handler at `$03:88D0` sends `$075F == 7`
+to its own two-entry table at `$03:88FA` (the All-Stars ending). So
+entries 15-18 are never selected. The text was edited for this release
+("BUTTON Y", "START A URA-WORLD") but stayed unused.
+
+The same routine keeps a `CPY #$03 / BNE` whose target is the next
+instruction (`$03:8AB5`), so it has no effect.
+
+Lost Levels has its own 34-entry table at `$0F:F391`/`$0F:F3B3`, which
+also points at its FDS ending and World 9 texts in `$0F:F3D5`-`$0F:F6E9`
+("WE PRESENT FANTASY WORLD", "YOU'RE A SUPER PLAYER!", "PEACE IS PAVED
+WITH KINGDOM SAVED", ...). Which of those entries are reachable is not
+worked out yet.
+
+## Debug mode (SRAM `$70:0007`)
+
+The shell clears SRAM byte `$70:0007` when it initialises SRAM
+(`Shell_CheckSRAM`, store at `$00:8C70`) and nothing in the ROM ever sets
+it. Four of the five games test it every frame:
+
+| Game | Reads of `$70:0007` |
+|---|---|
+| Super Mario Bros. | `$03:81DF` (frame loop), `$03:B035` (player) |
+| Lost Levels | `$0D:8097`, `$0D:AE5F` |
+| Super Mario Bros. 2 | `$11:82D2`, `$11:83FD`, `$12:8075` |
+| Super Mario Bros. 3 | `$20:8D90`, `$23:C340`, `$23:C4FA` |
+| Super Mario World | none |
+
+In Super Mario Bros. (read from the code at those addresses; the joypad
+copies are `$0FF6`/`$0FF8` held and `$0FFA` newly pressed, per player
+`$0EC3`):
+
+* **L** toggles a pause flag (`$15E5`); while it is set the frame's game
+  logic is skipped, and **R** lets one frame run.
+* **A** sets the power-up state `$0756` to 1 (big), **X** to 2 (fire).
+* **Select** toggles `$0E73`, which is copied to `$0716`.
+
+* **Select** also starts free movement: it sets the star timer `$07AF` to
+  `$10` and the d-pad then moves the player directly (`$03:B0CD`).
+* With **R** held, every 8 frames: Right sets the timer to 999
+  (`$03:B0A6`), Left clears it and leaves free movement (`$03:B0B4`), Down
+  gives an extra life (`$03:B0C3`).
+
+In Super Mario Bros. 2:
+
+* **L** toggles a freeze bit (`$021D`, tested at `$11:82D2` and `$11:83FD`);
+  while frozen, **R** runs one frame.
+* In player state 0 (`$12:8075`), **A** toggles free movement (`$0214`,
+  `SMB2_DebugFreeRoamMove` `$12:80A5`) and **X** sets the star timer `$04E1`
+  to `$30`.
+
+The other games' branches are named in their config files. Setting the
+byte to `$01` in SRAM is the only way to reach any of this.
+*Not checked in an emulator.*
+
+### Super Mario World: debug code behind `BRA` — Confirmed in code (USA, EUR)
+
+Super Mario World does not use `$70:0007`. Instead, several blocks of
+controller-driven debug code sit directly behind a `BRA` (branch always), so
+they can never run. Disassembled from our ROMs:
+
+| USA | EUR | Skipped code |
+|---|---|---|
+| `$30:CC84` → skips `$30:CC86`-`$30:CCBA` (53 B) | `$30:CC4B` → skips `$30:CC4D`-`$30:CCA7` (91 B) | Free movement: the d-pad adds a speed from the table at `$30:CC5C` (USA) to the player position `$94`/`$96`, faster while Y is held |
+| `$30:C576` → skips `$30:C578`-`$30:C584` (13 B) | *not present* | Select + Up cycles the power-up `$19` through 0-3 |
+| `$30:A25A` → skips `$30:A25C`-`$30:A26D` (18 B) | `$30:A2CB` → same bytes | Test of `$0DA7`/`$0DA3` (raw controller bytes) and the frame counter `$13` |
+| `$34:824B` → skips `$34:824D`-`$34:8260` (20 B) | same address | Overworld: cycles `$0DBA,x` through 4, 6, 8, `$0A` (Yoshi colour) |
+| `$34:9142` → skips `$34:9144`-`$34:914C` (9 B) | same address | Overworld: test of the current tile `$13C1` |
+
+The two regions differ in the first block:
+
+* **USA** still runs the mode switch in front of the `BRA`
+  (`SMW_DebugModeCounter`, `$30:CC68`): holding L and pressing A steps `$1E01`
+  through 0, 1, 2. The `BRA` follows immediately, so the value is never used.
+  The skipped code would only move the player when `$1E01` is 2.
+* **EUR** skips the mode switch as well. Its version presses L to flip `$1E01`
+  between 0 and 2 (setting the power-up to 1), and in mode 2 it lets A cycle
+  the power-up in addition to free movement. The separate Select + Up
+  power-up block is not in the EUR ROM at all.
+
+*Not checked in an emulator.*
+
+## Dead code and possible bugs (found while naming)
+
+Everything here was read from the code; none of it has been checked in an
+emulator. "Possible bug" means the code does something its surroundings
+suggest it should not.
+
+### Shell
+* `$00:C000`-`$00:E5C3` is a byte-identical copy of Super Mario Bros. code
+  from `$04:D800`-`$04:FDC3` (castle and rescue scenes). Only Lost Levels
+  calls it. `$00:E5C4`-`$00:FFAF` is `$FF` filler.
+
+### Super Mario Bros.
+* Area objects `$10`-`$15` in the table at `$03:A7C9` point to an `RTS` stub
+  (`$03:A827`); they cannot be reached because row-`$0F` objects are sent to
+  bank `$04` first. Most of the 48 entries of that bank-`$04` table
+  (`$04:8E43`) point to a `PLB`/`RTL` stub (`$04:8EA3`).
+* The retainer-scene tables at `$04:EE45` and `$04:FBE4` have 13 entries
+  indexed by world, which fits Lost Levels' 13 worlds; entries 9-13 repeat
+  earlier scenes, and entry 8 is never used because World 8 shows the
+  princess instead (`$03:EF2B`).
+* `$03:935F`, called every frame by the game engine, is a bare `RTS`.
+* `$03:CBAE`: `LDA #$09` is immediately overwritten by `LDA #$0C`.
+* Branches to the next instruction at `$03:8AB5` and `$05:CC3C`.
+* Area background indexes `$19` and `$1A` (selected by `$DB`, set at
+  `$04:C07A`) have byte-identical background data and palette rows.
+
+### Super Mario Bros. 2
+* Unreferenced code in bank `$11`: `$11:819D` (starts the music and calls the
+  also-unreferenced `$11:88BA`-`$11:8920`, an alternate title-card / restart
+  sequence), `$11:87FD`, `$11:9106` (53-byte fade and title-card fragment),
+  `$11:91C6` (a second number-to-tile converter) and `$11:9066`.
+* The number-to-tile converter exists four times (`$11:91B1`, `$12:9820`,
+  `$14:DAA4`, `$15:A395`); object physics is duplicated at `$12:9880`.
+* On the pause screen, holding exactly L+R and pressing Select calls
+  `SMB2_KillPlayer` (`$11:851D`). This is reachable in normal play.
+
+### Super Mario Bros. 3
+* Title-screen menu state 7 (`$20:B940`) exists, but nothing sets `$AC` to 7.
+* `$1019` is only ever written as 0 (`$23:9977`), so the branch that tests it
+  at `$23:9B77` always goes the same way.
+* Object IDs `$0F`-`$16`, `$1D`, `$20`, `$4D`, `$4E`, `$9B` and `$9C` have
+  init and main handlers that do nothing; `$0F`-`$15` and `$20` also have
+  all-zero attributes. Candidate unused object slots.
+* Tileset 0's handler entries point into `$FF` padding at `$29:C1EC`;
+  `$29:BE08` ends with `RTS` although it is reached with `JSL`.
+* `$2A:841C` is an `RTL` stub, and the 90 bytes after it are unreferenced.
+* `$2A:9779` is a duplicate of `$2A:974B`.
+* `NOP` runs at `$20:B7A3`, `$20:D0D9` and `$27:C527` (seven `NOP`s before a
+  `JMP`) look like patched-out code.
+* Possible bug, `$27:A7F0`: loads `$0671` without `,x`, then indexes a table
+  with X, so the two index registers appear swapped.
+* Possible bug, `$27:A64C`-`$27:A661`: a 16-bit sign extension runs with an
+  8-bit accumulator, so the high byte written to `$027E` is stale.
+
+### Super Mario World
+* Possible bug, `$32:8648` (`SMW_SpawnThrowBlockInHands`): `LDA $95,x` runs
+  with X holding the new sprite's slot, not Mario's.
+* Possible bug, file-erase menu (`SMW_GM_EraseFileMenu`, `$30:9B21`): it
+  loops over three files and clears backups at `$70:11AD,x`, which is file
+  4's area in this four-file layout. Nothing appears to select that game
+  mode, so it is probably unreachable.
+* Sprite `$12`: its main routine (`$31:F87B`) is a bare `RTS`.
+* Cluster sprite type 2 has a null pointer in the table at `$32:F825`.
+* The third shooter entry points at the `RTS` that ends `SMW_RunShooters`
+  (`$32:B3AA`).
+* Level objects `$22` and up point to `SMW_ObjFillTopAndBody`, which indexes
+  a 4-entry tile table with `object - $18`, so they would read past it.
+* The 15th entry of the rectangle tile table (`$2C:A8C2`, tile `$165`) is
+  never used.
+
+## Leftover development text (bank `$25`)
+
+`$25:FF27`-`$25:FF6F` (73 bytes, after the last Super Mario Bros. 3 level
+data in the bank and before the `$FF` padding) hold the ASCII string
+`NAK1989 S-CG-CADVer1.23 9b0` followed by 46 binary bytes. No code or
+pointer refers to it; it looks like a header left behind by a graphics
+tool. Identical in USA and EUR.
+
 ## Region differences
 
 See [generated/region_diff.md](generated/region_diff.md). 39 of 80 banks are identical between

@@ -17,8 +17,8 @@ DATA_2B8000:
 ; data, 5005 bytes (extent guessed); from read at $34EAF4
   incbin "!baserom":$158000..$15938D    ; $2B8000-$2B938C (5005 bytes)
 
-CODE_2B938D:
-  PHB                                   ; $2B938D
+SMW_CutsceneFrame:
+  PHB                                   ; $2B938D  game mode $1B helper: SMW_RunCutsceneSprites + window
   PHK                                   ; $2B938E
   PLB                                   ; $2B938F
   SEP.b #$30                            ; $2B9390
@@ -27,25 +27,25 @@ CODE_2B938D:
   PLB                                   ; $2B9398
   RTL                                   ; $2B9399
 
-CODE_2B939A:
-  PHB                                   ; $2B939A
+SMW_EndingFrame:
+  PHB                                   ; $2B939A  game mode $1F
   PHK                                   ; $2B939B
   PLB                                   ; $2B939C
   JSR CODE_2BA0E3                       ; $2B939D
-  JSR CODE_2BA1D4                       ; $2B93A0
+  JSR SMW_RunEndingStep                 ; $2B93A0
   PLB                                   ; $2B93A3
   RTL                                   ; $2B93A4
 
-CODE_2B93A5:
+SMW_RunCreditsFrame_Long:
   PHB                                   ; $2B93A5
   PHK                                   ; $2B93A6
   PLB                                   ; $2B93A7
-  JSR CODE_2BAEB0                       ; $2B93A8
+  JSR SMW_RunCreditsFrame               ; $2B93A8
   PLB                                   ; $2B93AB
   RTL                                   ; $2B93AC
 
-CODE_2B93AD:
-  PHB                                   ; $2B93AD
+SMW_EndingWaitTimer:
+  PHB                                   ; $2B93AD  DEC $145B -> game mode $23, $1DE9=$FF
   PHK                                   ; $2B93AE
   PLB                                   ; $2B93AF
   DEC.w $145B                           ; $2B93B0
@@ -64,8 +64,8 @@ DATA_2B93CF:
 ; data, 14 bytes (extent guessed); from read at $2B93F0
   incbin "!baserom":$1593CF..$1593DD    ; $2B93CF-$2B93DC (14 bytes)
 
-CODE_2B93DD:
-  REP.b #$30                            ; $2B93DD
+SMW_LoadCutsceneLevel:
+  REP.b #$30                            ; $2B93DD  game mode $19: level pointers $2B93C1/$2B93CF by $1928
   STZ.w $1928                           ; $2B93DF
 CODE_2B93E2:
   LDA.w $1928                           ; $2B93E2
@@ -107,7 +107,7 @@ CODE_2B9409:
   SEP.b #$30                            ; $2B9438
   STZ.b $67                             ; $2B943A
   STZ.w $1928                           ; $2B943C
-  JSL CODE_2B9567                       ; $2B943F
+  JSL SMW_UploadCutsceneTilemap         ; $2B943F
   JSR CODE_2BA051                       ; $2B9443
   LDA.b #$09                            ; $2B9446
   STA.w $1DFB                           ; $2B9448
@@ -265,8 +265,8 @@ DATA_2B9560:
 ; data, 7 bytes (extent guessed); from read at $2B95A8
   incbin "!baserom":$159560..$159567    ; $2B9560-$2B9566 (7 bytes)
 
-CODE_2B9567:
-  SEP.b #$30                            ; $2B9567
+SMW_UploadCutsceneTilemap:
+  SEP.b #$30                            ; $2B9567  NMI (cutscene 8, $1FFE set): DMA to VRAM $30C0
   PHB                                   ; $2B9569
   PHK                                   ; $2B956A
   PLB                                   ; $2B956B
@@ -514,7 +514,7 @@ CODE_2B9FEA:
   ASL                                   ; $2BA02D
   TAY                                   ; $2BA02E
   LDX.b #$00                            ; $2BA02F
-  JSR CODE_2BA821                       ; $2BA031
+  JSR SMW_EndingDrawTile                ; $2BA031
   LDA.b #$A0                            ; $2BA034
   STA.b $0E                             ; $2BA036
   JSR CODE_2BA8A3                       ; $2BA038
@@ -701,17 +701,17 @@ CODE_2BA1CD:
   BNE CODE_2BA183                       ; $2BA1D1
   RTS                                   ; $2BA1D3
 
-CODE_2BA1D4:
-  JSR CODE_2BAB1F                       ; $2BA1D4
+SMW_RunEndingStep:
+  JSR CODE_2BAB1F                       ; $2BA1D4  JSL SMW_JumpEngineLong on $1442
   LDA.w $1442                           ; $2BA1D7
   JSL SMW_JumpEngineLong                ; $2BA1DA
 DATA_2BA1DE:
-  dl CODE_2BA1ED                        ; $2BA1DE
-  dl CODE_2BA43C                        ; $2BA1E1
-  dl CODE_2BA532                        ; $2BA1E4
-  dl CODE_2BA65B                        ; $2BA1E7
-  dl CODE_2BA6B0                        ; $2BA1EA
-CODE_2BA1ED:
+  dl SMW_EndingStep_00                  ; $2BA1DE
+  dl SMW_EndingStep_01                  ; $2BA1E1
+  dl SMW_EndingStep_02                  ; $2BA1E4
+  dl SMW_EndingStep_03                  ; $2BA1E7
+  dl SMW_EndingStep_04                  ; $2BA1EA
+SMW_EndingStep_00:
   JSR CODE_2BA315                       ; $2BA1ED
   LDA.w $1B89                           ; $2BA1F0
   BEQ CODE_2BA1F6                       ; $2BA1F3
@@ -729,7 +729,7 @@ CODE_2BA1F6:
   LDA.b #$0F                            ; $2BA20A
   STA.w $13E0                           ; $2BA20C
   JSR CODE_2BA764                       ; $2BA20F
-  JSR CODE_2BA7B4                       ; $2BA212
+  JSR SMW_DrawPlayer_Near               ; $2BA212
   LDA.w $1442                           ; $2BA215
   BNE CODE_2BA22D                       ; $2BA218
   LDA.b $E4                             ; $2BA21A
@@ -757,7 +757,7 @@ CODE_2BA22D:
   ASL                                   ; $2BA245
   TAY                                   ; $2BA246
   LDX.b #$A4                            ; $2BA247
-  JSR CODE_2BA821                       ; $2BA249
+  JSR SMW_EndingDrawTile                ; $2BA249
   BRL CODE_2BA2C3                       ; $2BA24C
 CODE_2BA24F:
   LDA.b #$F8                            ; $2BA24F
@@ -811,7 +811,7 @@ CODE_2BA2B5:
   ASL                                   ; $2BA2BC
   TAY                                   ; $2BA2BD
   LDX.b #$A4                            ; $2BA2BE
-  JSR CODE_2BA821                       ; $2BA2C0
+  JSR SMW_EndingDrawTile                ; $2BA2C0
 CODE_2BA2C3:
   LDA.w $0B57                           ; $2BA2C3
   STA.b $00                             ; $2BA2C6
@@ -905,7 +905,7 @@ CODE_2BA355:
   ASL                                   ; $2BA376
   TAY                                   ; $2BA377
   LDX.b #$D0                            ; $2BA378
-  JSR CODE_2BA821                       ; $2BA37A
+  JSR SMW_EndingDrawTile                ; $2BA37A
   LDA.b #$D4                            ; $2BA37D
   STA.b $00                             ; $2BA37F
   STZ.b $01                             ; $2BA381
@@ -919,7 +919,7 @@ CODE_2BA355:
   ASL                                   ; $2BA392
   TAY                                   ; $2BA393
   LDX.b #$F0                            ; $2BA394
-  JSR CODE_2BA821                       ; $2BA396
+  JSR SMW_EndingDrawTile                ; $2BA396
   LDY.w $1458                           ; $2BA399
   LDA.w $A311,y                         ; $2BA39C
   ASL                                   ; $2BA39F
@@ -944,8 +944,8 @@ DATA_2BA3C2:
 ; data, 7 bytes (extent guessed); from read at $2BA075
   incbin "!baserom":$15A3C2..$15A3C9    ; $2BA3C2-$2BA3C8 (7 bytes)
 
-CODE_2BA3C9:
-  PHB                                   ; $2BA3C9
+SMW_InitEnding:
+  PHB                                   ; $2BA3C9  game mode $1D
   PHK                                   ; $2BA3CA
   PLB                                   ; $2BA3CB
   LDA.b #$01                            ; $2BA3CC
@@ -994,7 +994,7 @@ CODE_2BA414:
   PLB                                   ; $2BA437
   RTL                                   ; $2BA438
   incbin "!baserom":$15A439..$15A43C    ; $2BA439-$2BA43B (3 bytes)
-CODE_2BA43C:
+SMW_EndingStep_01:
   LDA.w $1458                           ; $2BA43C
   CMP.b #$08                            ; $2BA43F
   BCS CODE_2BA45C                       ; $2BA441
@@ -1039,7 +1039,7 @@ CODE_2BA478:
   ASL                                   ; $2BA492
   TAY                                   ; $2BA493
   LDX.b #$D0                            ; $2BA494
-  JSR CODE_2BA821                       ; $2BA496
+  JSR SMW_EndingDrawTile                ; $2BA496
   LDA.b #$D4                            ; $2BA499
   STA.b $00                             ; $2BA49B
   STZ.b $01                             ; $2BA49D
@@ -1053,7 +1053,7 @@ CODE_2BA478:
   ASL                                   ; $2BA4AC
   TAY                                   ; $2BA4AD
   LDX.b #$F0                            ; $2BA4AE
-  JSR CODE_2BA821                       ; $2BA4B0
+  JSR SMW_EndingDrawTile                ; $2BA4B0
   BRL CODE_2BA4E9                       ; $2BA4B3
 
 CODE_2BA4B6:
@@ -1117,7 +1117,7 @@ CODE_2BA510:
   JSR CODE_2BAA15                       ; $2BA51E
   BRL CODE_2BA1F6                       ; $2BA521
   incbin "!baserom":$15A524..$15A532    ; $2BA524-$2BA531 (14 bytes)
-CODE_2BA532:
+SMW_EndingStep_02:
   LDA.w $145C                           ; $2BA532
   BEQ CODE_2BA53A                       ; $2BA535
   BRL CODE_2BA5CB                       ; $2BA537
@@ -1258,7 +1258,7 @@ CODE_2BA655:
   BNE CODE_2BA618                       ; $2BA658
 CODE_2BA65A:
   RTS                                   ; $2BA65A
-CODE_2BA65B:
+SMW_EndingStep_03:
   LDX.b #$02                            ; $2BA65B
   LDA.w $0B14,x                         ; $2BA65D
   SEC                                   ; $2BA660
@@ -1298,7 +1298,7 @@ CODE_2BA67A:
 CODE_2BA6AC:
   JSR CODE_2BA478                       ; $2BA6AC
   RTS                                   ; $2BA6AF
-CODE_2BA6B0:
+SMW_EndingStep_04:
   JSR CODE_2BA146                       ; $2BA6B0
   JSR CODE_2BA315                       ; $2BA6B3
   JSR CODE_2BA2FC                       ; $2BA6B6
@@ -1310,7 +1310,7 @@ CODE_2BA6B0:
   LDA.b #$26                            ; $2BA6C4
   STA.w $13E0                           ; $2BA6C6
   JSR CODE_2BA764                       ; $2BA6C9
-  JSR CODE_2BA7B4                       ; $2BA6CC
+  JSR SMW_DrawPlayer_Near               ; $2BA6CC
   LDY.w $1458                           ; $2BA6CF
   LDA.w $A311,y                         ; $2BA6D2
   ASL                                   ; $2BA6D5
@@ -1344,7 +1344,7 @@ CODE_2BA6B0:
   ASL                                   ; $2BA709
   TAY                                   ; $2BA70A
   LDX.b #$A4                            ; $2BA70B
-  JSR CODE_2BA821                       ; $2BA70D
+  JSR SMW_EndingDrawTile                ; $2BA70D
   DEC.w $145D                           ; $2BA710
   LDA.w $145D                           ; $2BA713
   BNE CODE_2BA720                       ; $2BA716
@@ -1420,7 +1420,7 @@ CODE_2BA778:
   STA.b $9E                             ; $2BA77F
   LDA.w $1602                           ; $2BA781
   PHA                                   ; $2BA784
-  JSL CODE_37F7D2                       ; $2BA785
+  JSL SMW_InitSpriteSlot                ; $2BA785
   PLA                                   ; $2BA789
   STA.w $1602                           ; $2BA78A
   LDA.b #$02                            ; $2BA78D
@@ -1442,13 +1442,13 @@ CODE_2BA7AF:
   LDA.b #$01                            ; $2BA7AF
   STA.w $18E2                           ; $2BA7B1
 
-CODE_2BA7B4:
-  JSL CODE_30E2BD                       ; $2BA7B4
+SMW_DrawPlayer_Near:
+  JSL SMW_DrawPlayer                    ; $2BA7B4
   RTS                                   ; $2BA7B8
   incbin "!baserom":$15A7B9..$15A821    ; $2BA7B9-$2BA820 (104 bytes)
 
-CODE_2BA821:
-  REP.b #$30                            ; $2BA821
+SMW_EndingDrawTile:
+  REP.b #$30                            ; $2BA821  two OAM entries at $0200 from tile tables $2BA7B9/$2BA7ED
   TXA                                   ; $2BA823
   AND.w #$00FF                          ; $2BA824
   TAX                                   ; $2BA827
@@ -1700,8 +1700,8 @@ DATA_2BAA56:
 ; data, 137 bytes (extent guessed); from read at $2BAAF7
   incbin "!baserom":$15AA56..$15AADF    ; $2BAA56-$2BAADE (137 bytes)
 
-CODE_2BAADF:
-  PHB                                   ; $2BAADF
+SMW_DrawFinalScreenSprites:
+  PHB                                   ; $2BAADF  OAM from $2BAA53 table (game mode $27)
   PHK                                   ; $2BAAE0
   PLB                                   ; $2BAAE1
   LDX.b #$00                            ; $2BAAE2
@@ -1889,8 +1889,8 @@ DATA_2BAD75:
 ; data, 26 bytes (extent guessed); from read at $2BADAF
   incbin "!baserom":$15AD75..$15AD8F    ; $2BAD75-$2BAD8E (26 bytes)
 
-CODE_2BAD8F:
-  PHB                                   ; $2BAD8F
+SMW_AdvanceCreditsPage:
+  PHB                                   ; $2BAD8F  INC $1DE9, page data pointers $65-$6A
   PHK                                   ; $2BAD90
   PLB                                   ; $2BAD91
   INC.w $1DE9                           ; $2BAD92
@@ -1926,7 +1926,7 @@ DATA_2BADE0:
 ; data, 25 bytes (extent guessed); from read at $2BAE21
   incbin "!baserom":$15ADE0..$15ADF9    ; $2BADE0-$2BADF8 (25 bytes)
 
-CODE_2BADF9:
+SMW_InitCreditsPage:
   PHB                                   ; $2BADF9
   PHK                                   ; $2BADFA
   PLB                                   ; $2BADFB
@@ -1941,7 +1941,7 @@ CODE_2BADF9:
   STA.b $12                             ; $2BAE09
   PHY                                   ; $2BAE0B
   PHX                                   ; $2BAE0C
-  JSL CODE_3084A7                       ; $2BAE0D
+  JSL SMW_UploadStripeByIndex_Long      ; $2BAE0D
   LDA.w $1EEB                           ; $2BAE11
   BPL CODE_2BAE4B                       ; $2BAE14
   LDA.w $1DE9                           ; $2BAE16
@@ -2014,7 +2014,7 @@ CODE_2BAEA6:
   PLB                                   ; $2BAEAE
   RTL                                   ; $2BAEAF
 
-CODE_2BAEB0:
+SMW_RunCreditsFrame:
   SEP.b #$20                            ; $2BAEB0
   LDA.w $1DE9                           ; $2BAEB2
   CMP.b #$0C                            ; $2BAEB5
@@ -2179,18 +2179,18 @@ CODE_2BC94E:
 CODE_2BC97D:
   RTS                                   ; $2BC97D
 
-CODE_2BC97E:
-  PHB                                   ; $2BC97E
+SMW_RunCutscene:
+  PHB                                   ; $2BC97E  game mode $1B
   PHK                                   ; $2BC97F
   PLB                                   ; $2BC980
   JSR CODE_2BC94E                       ; $2BC981
   JSR CODE_2BCA8F                       ; $2BC984
-  JSR CODE_2BC98C                       ; $2BC987
+  JSR SMW_RunCutsceneByNumber           ; $2BC987
   PLB                                   ; $2BC98A
   RTL                                   ; $2BC98B
 
-CODE_2BC98C:
-  LDA.b $13                             ; $2BC98C
+SMW_RunCutsceneByNumber:
+  LDA.b $13                             ; $2BC98C  JSL SMW_JumpEngine on $13C6-1
   AND.b #$03                            ; $2BC98E
   BNE CODE_2BC99A                       ; $2BC990
   LDA.w $144D                           ; $2BC992
@@ -2202,21 +2202,21 @@ CODE_2BC99A:
   DEC                                   ; $2BC9A0
   JSL SMW_JumpEngine                    ; $2BC9A1
 DATA_2BC9A5:
-  dw CODE_2BC9B3                        ; $2BC9A5
+  dw SMW_RunCutsceneStep                ; $2BC9A5
   incbin "!baserom":$15C9A7..$15C9B3    ; $2BC9A7-$2BC9B2 (12 bytes)
-CODE_2BC9B3:
-  JSR CODE_2BCB5B                       ; $2BC9B3
+SMW_RunCutsceneStep:
+  JSR CODE_2BCB5B                       ; $2BC9B3  by $1442
   JSR CODE_2BCACE                       ; $2BC9B6
   LDA.w $1442                           ; $2BC9B9
   JSL SMW_JumpEngine                    ; $2BC9BC
 DATA_2BC9C0:
-  dw CODE_2BCB1C                        ; $2BC9C0
-  dw CODE_2BD295                        ; $2BC9C2
-  dw CODE_2BCC51                        ; $2BC9C4
-  dw CODE_2BD2B2                        ; $2BC9C6
-  dw CODE_2BCD23                        ; $2BC9C8
-  dw CODE_2BCFDE                        ; $2BC9CA
-  dw CODE_2BCE20                        ; $2BC9CC
+  dw SMW_CutsceneStep_00                ; $2BC9C0
+  dw SMW_CutsceneStep_01                ; $2BC9C2
+  dw SMW_CutsceneStep_02                ; $2BC9C4
+  dw SMW_CutsceneStep_03                ; $2BC9C6
+  dw SMW_CutsceneStep_04                ; $2BC9C8
+  dw SMW_CutsceneStep_05                ; $2BC9CA
+  dw SMW_CutsceneStep_06                ; $2BC9CC
   incbin "!baserom":$15C9CE..$15CA83    ; $2BC9CE-$2BCA82 (181 bytes)
 DATA_2BCA83:
 ; data, 1 bytes (extent guessed); from read at $2BCA97
@@ -2309,7 +2309,7 @@ CODE_2BCAFD:
   LDA.b #$02                            ; $2BCB16
   STA.w $0480,x                         ; $2BCB18
   RTS                                   ; $2BCB1B
-CODE_2BCB1C:
+SMW_CutsceneStep_00:
   LDA.w $143E                           ; $2BCB1C
   BNE CODE_2BCB30                       ; $2BCB1F
   LDA.b #$60                            ; $2BCB21
@@ -2477,7 +2477,7 @@ CODE_2BCC40:
   BNE CODE_2BCC08                       ; $2BCC46
   RTS                                   ; $2BCC48
   incbin "!baserom":$15CC49..$15CC51    ; $2BCC49-$2BCC50 (8 bytes)
-CODE_2BCC51:
+SMW_CutsceneStep_02:
   LDA.b $13                             ; $2BCC51
   AND.b #$02                            ; $2BCC53
   TAX                                   ; $2BCC55
@@ -2579,7 +2579,7 @@ CODE_2BCD1E:
   CPX.b #$18                            ; $2BCD1E
   BNE CODE_2BCCD2                       ; $2BCD20
   RTS                                   ; $2BCD22
-CODE_2BCD23:
+SMW_CutsceneStep_04:
   LDX.b #$00                            ; $2BCD23
   LDA.b $1C                             ; $2BCD25
   CMP.b #$C0                            ; $2BCD27
@@ -2642,7 +2642,7 @@ CODE_2BCD94:
 CODE_2BCD9E:
   BRL CODE_2BCE2A                       ; $2BCD9E
   incbin "!baserom":$15CDA1..$15CE20    ; $2BCDA1-$2BCE1F (127 bytes)
-CODE_2BCE20:
+SMW_CutsceneStep_06:
   SEC                                   ; $2BCE20
   SBC.w $0B41                           ; $2BCE21
   STA.w $0B43                           ; $2BCE24
@@ -2735,7 +2735,7 @@ CODE_2BCEAB:
   STA.w $0420,x                         ; $2BCED0
   RTS                                   ; $2BCED3
   incbin "!baserom":$15CED4..$15CFDE    ; $2BCED4-$2BCFDD (266 bytes)
-CODE_2BCFDE:
+SMW_CutsceneStep_05:
   LDA.w $1443                           ; $2BCFDE
   ORA.w $144D                           ; $2BCFE1
   BNE CODE_2BCFF6                       ; $2BCFE4
@@ -2781,7 +2781,7 @@ CODE_2BD290:
 CODE_2BD292:
   SEP.b #$20                            ; $2BD292
   RTS                                   ; $2BD294
-CODE_2BD295:
+SMW_CutsceneStep_01:
   LDA.b #$1A                            ; $2BD295
   STA.w $1DFC                           ; $2BD297
   LDA.b #$FF                            ; $2BD29A
@@ -2792,12 +2792,12 @@ CODE_2BD295:
   STA.w $143F                           ; $2BD2A6
   INC.w $1442                           ; $2BD2A9
   JSR CODE_2BCBFA                       ; $2BD2AC
-  BRL CODE_2BCC51                       ; $2BD2AF
-CODE_2BD2B2:
+  BRL SMW_CutsceneStep_02               ; $2BD2AF
+SMW_CutsceneStep_03:
   LDA.b #$21                            ; $2BD2B2
   STA.w $1DF9                           ; $2BD2B4
   JSR CODE_2BD31A                       ; $2BD2B7
-  BRL CODE_2BCD23                       ; $2BD2BA
+  BRL SMW_CutsceneStep_04               ; $2BD2BA
   incbin "!baserom":$15D2BD..$15D31A    ; $2BD2BD-$2BD319 (93 bytes)
 
 CODE_2BD31A:

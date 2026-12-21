@@ -17,8 +17,8 @@ DATA_358000:
 ; data, 30 bytes (extent guessed); from read at $358240
   incbin "!baserom":$1A8000..$1A801E    ; $358000-$35801D (30 bytes)
 
-CODE_35801E:
-  PHP                                   ; $35801E
+SMW_LoadLevel:
+  PHP                                   ; $35801E  clears Map16 tables, parses header/objects/layer 2
   SEP.b #$20                            ; $35801F
   REP.b #$10                            ; $358021
   LDX.w #$0000                          ; $358023
@@ -61,19 +61,19 @@ CODE_358074:
   LDX.w #$0000                          ; $358076
 CODE_358079:
   LDA.b #$00                            ; $358079
-  JSR CODE_35835F                       ; $35807B
+  JSR SMW_ClearMap16HighBytes           ; $35807B
   DEX                                   ; $35807E
   LDA.b #$25                            ; $35807F
-  JSR CODE_3582ED                       ; $358081
+  JSR SMW_ClearMap16LowBytes            ; $358081
   CPX.w #$0200                          ; $358084
   BNE CODE_358079                       ; $358087
   STZ.w $1928                           ; $358089
-  JSR CODE_3583D1                       ; $35808C
+  JSR SMW_LoadLevelLayers               ; $35808C
   SEP.b #$30                            ; $35808F
   LDA.w $0100                           ; $358091
   CMP.b #$22                            ; $358094
   BPL CODE_35809C                       ; $358096
-  JSL CODE_32A751                       ; $358098
+  JSL SMW_InitLevelSprites              ; $358098
 CODE_35809C:
   PLP                                   ; $35809C
   RTL                                   ; $35809D
@@ -91,7 +91,7 @@ CODE_3580B0:
   DEX                                   ; $3580B8
   BPL CODE_3580B0                       ; $3580B9
   STZ.b $12                             ; $3580BB
-  JSL CODE_308512                       ; $3580BD
+  JSL SMW_UploadStripeByIndex_Long      ; $3580BD
   LDA.b #$80                            ; $3580C1
   STA.w $211A                           ; $3580C3
   STZ.w $1928                           ; $3580C6
@@ -108,9 +108,9 @@ CODE_3580B0:
   STA.b $55                             ; $3580E0
 CODE_3580E2:
   REP.b #$30                            ; $3580E2
-  JSL CODE_358911                       ; $3580E4
-  JSL CODE_35897A                       ; $3580E8
-  JSL CODE_3087FC                       ; $3580EC
+  JSL SMW_BuildLayer1StripInit          ; $3580E4
+  JSL SMW_BuildLayer2StripInit          ; $3580E8
+  JSL SMW_UploadLayer12ScrollTiles      ; $3580EC
   REP.b #$30                            ; $3580F0
   INC.b $47                             ; $3580F2
   INC.b $4B                             ; $3580F4
@@ -352,8 +352,8 @@ CODE_3582EA:
   SEP.b #$30                            ; $3582EA
   RTS                                   ; $3582EC
 
-CODE_3582ED:
-  STA.l $7EC700,x                       ; $3582ED
+SMW_ClearMap16LowBytes:
+  STA.l $7EC700,x                       ; $3582ED  $7EC700-$7EE2FF
   STA.l $7EC900,x                       ; $3582F1
   STA.l $7ECB00,x                       ; $3582F5
   STA.l $7ECD00,x                       ; $3582F9
@@ -384,8 +384,8 @@ CODE_3582ED:
   INX                                   ; $35835D
   RTS                                   ; $35835E
 
-CODE_35835F:
-  STA.l $7FC700,x                       ; $35835F
+SMW_ClearMap16HighBytes:
+  STA.l $7FC700,x                       ; $35835F  $7FC700-$7FE2FF
   STA.l $7FC900,x                       ; $358363
   STA.l $7FCB00,x                       ; $358367
   STA.l $7FCD00,x                       ; $35836B
@@ -416,11 +416,11 @@ CODE_35835F:
   INX                                   ; $3583CF
   RTS                                   ; $3583D0
 
-CODE_3583D1:
+SMW_LoadLevelLayers:
   PHP                                   ; $3583D1
   SEP.b #$30                            ; $3583D2
   STZ.w $1933                           ; $3583D4
-  JSR CODE_358508                       ; $3583D7
+  JSR SMW_ParseLevelHeader              ; $3583D7
   JSR CODE_358220                       ; $3583DA
 
 CODE_3583DD:
@@ -435,7 +435,7 @@ CODE_3583DD:
   LDA.b [$65],y                         ; $3583EE
   CMP.b #$FF                            ; $3583F0
   BEQ CODE_3583F7                       ; $3583F2
-  JSR CODE_358624                       ; $3583F4
+  JSR SMW_ParseLevelObjects             ; $3583F4
 CODE_3583F7:
   SEP.b #$30                            ; $3583F7
   LDA.w $1925                           ; $3583F9
@@ -496,8 +496,8 @@ DATA_358500:
 ; data, 8 bytes (extent guessed); from read at $358576
   incbin "!baserom":$1A8500..$1A8508    ; $358500-$358507 (8 bytes)
 
-CODE_358508:
-  LDY.b #$00                            ; $358508
+SMW_ParseLevelHeader:
+  LDY.b #$00                            ; $358508  [$65] header -> $1930/$1925/$192F/$192B/$5B/$5D...
   LDA.b [$65],y                         ; $35850A
   TAX                                   ; $35850C
   AND.b #$1F                            ; $35850D
@@ -632,8 +632,8 @@ CODE_3585EC:
   STA.b $66                             ; $3585FA
   RTS                                   ; $3585FC
 
-CODE_3585FD:
-  LDA.b $5A                             ; $3585FD
+SMW_SwapObjectXYVertical:
+  LDA.b $5A                             ; $3585FD  vertical levels ($5B bit 0): swaps position nibbles of $0A/$0B
   BNE CODE_358607                       ; $3585FF
   LDA.b $59                             ; $358601
   CMP.b #$02                            ; $358603
@@ -656,8 +656,8 @@ CODE_358607:
 CODE_358623:
   RTS                                   ; $358623
 
-CODE_358624:
-  SEP.b #$30                            ; $358624
+SMW_ParseLevelObjects:
+  SEP.b #$30                            ; $358624  3-byte objects at [$65] until $FF; object 0 = extended ($59)
   LDY.b #$00                            ; $358626
   LDA.b [$65],y                         ; $358628
   STA.b $0A                             ; $35862A
@@ -693,7 +693,7 @@ CODE_358624:
 CODE_35865C:
   AND.b #$01                            ; $35865C
   BEQ CODE_358663                       ; $35865E
-  JSR CODE_3585FD                       ; $358660
+  JSR SMW_SwapObjectXYVertical          ; $358660
 CODE_358663:
   LDA.b $0A                             ; $358663
   AND.b #$0F                            ; $358665
@@ -767,10 +767,10 @@ CODE_358663:
 CODE_3586EA:
   LDA.b $5A                             ; $3586EA
   BNE CODE_3586F4                       ; $3586EC
-  JSR CODE_358708                       ; $3586EE
+  JSR SMW_CallExtendedObject            ; $3586EE
   JMP CODE_3586F7                       ; $3586F1
 CODE_3586F4:
-  JSR CODE_35870F                       ; $3586F4
+  JSR SMW_CallStandardObject            ; $3586F4
 
 CODE_3586F7:
   SEP.b #$20                            ; $3586F7
@@ -779,22 +779,22 @@ CODE_3586F7:
   LDA.b [$65],y                         ; $3586FE
   CMP.b #$FF                            ; $358700
   BEQ CODE_358707                       ; $358702
-  JMP CODE_358624                       ; $358704
+  JMP SMW_ParseLevelObjects             ; $358704
 CODE_358707:
   RTS                                   ; $358707
 
-CODE_358708:
+SMW_CallExtendedObject:
   SEP.b #$30                            ; $358708
-  JSL CODE_2CA100                       ; $35870A
+  JSL SMW_RunExtendedObjectL            ; $35870A
   RTS                                   ; $35870E
 
-CODE_35870F:
+SMW_CallStandardObject:
   SEP.b #$30                            ; $35870F
-  JSL CODE_2CA40F                       ; $358711
+  JSL SMW_RunStandardObjectL            ; $358711
   RTS                                   ; $358715
 
-CODE_358716:
-  PHP                                   ; $358716
+SMW_UpdateLevelScrollStrips:
+  PHP                                   ; $358716  per frame: builds layer 1/2 strips for the scroll direction
   REP.b #$30                            ; $358717
   JSR CODE_3587A3                       ; $358719
   SEP.b #$20                            ; $35871C
@@ -827,7 +827,7 @@ CODE_358749:
   TAX                                   ; $35874F
   LDA.w #$FFFF                          ; $358750
   STA.b $4D,x                           ; $358753
-  JSL CODE_35883F                       ; $358755
+  JSL SMW_BuildLayer1Strip              ; $358755
   JMP CODE_358799                       ; $358759
 CODE_35875C:
   SEP.b #$20                            ; $35875C
@@ -860,7 +860,7 @@ CODE_358789:
   TAX                                   ; $35878F
   LDA.w #$FFFF                          ; $358790
   STA.b $51,x                           ; $358793
-  JSL CODE_3588A8                       ; $358795
+  JSL SMW_BuildLayer2Strip              ; $358795
 
 CODE_358799:
   PLP                                   ; $358799
@@ -970,160 +970,160 @@ CODE_35883D:
   PLP                                   ; $35883D
   RTS                                   ; $35883E
 
-CODE_35883F:
-  SEP.b #$30                            ; $35883F
+SMW_BuildLayer1Strip:
+  SEP.b #$30                            ; $35883F  JSL SMW_JumpEngineLong on $1925 (level mode)
   LDA.w $1925                           ; $358841
   JSL SMW_JumpEngineLong                ; $358844
 DATA_358848:
-  dl CODE_3589F3                        ; $358848
-  dl CODE_3589F3                        ; $35884B
-  dl CODE_3589F3                        ; $35884E
-  dl CODE_358AC0                        ; $358851
-  dl CODE_358AC0                        ; $358854
-  dl CODE_3589F3                        ; $358857
-  dl CODE_3589F3                        ; $35885A
-  dl CODE_358AC0                        ; $35885D
-  dl CODE_358AC0                        ; $358860
-  dl CODE_358ABF                        ; $358863
-  dl CODE_358AC0                        ; $358866
-  dl CODE_358ABF                        ; $358869
-  dl CODE_3589F3                        ; $35886C
-  dl CODE_358AC0                        ; $35886F
-  dl CODE_3589F3                        ; $358872
-  dl CODE_3589F3                        ; $358875
-  dl CODE_358ABF                        ; $358878
-  dl CODE_3589F3                        ; $35887B
-  dl CODE_358ABF                        ; $35887E
-  dl CODE_358ABF                        ; $358881
-  dl CODE_358ABF                        ; $358884
-  dl CODE_358ABF                        ; $358887
-  dl CODE_358ABF                        ; $35888A
-  dl CODE_358ABF                        ; $35888D
-  dl CODE_358ABF                        ; $358890
-  dl CODE_358ABF                        ; $358893
-  dl CODE_358ABF                        ; $358896
-  dl CODE_358ABF                        ; $358899
-  dl CODE_358ABF                        ; $35889C
-  dl CODE_358ABF                        ; $35889F
-  dl CODE_3589F3                        ; $3588A2
-  dl CODE_3589F3                        ; $3588A5
+  dl SMW_BuildLayer1Column              ; $358848
+  dl SMW_BuildLayer1Column              ; $35884B
+  dl SMW_BuildLayer1Column              ; $35884E
+  dl SMW_BuildLayer1Row                 ; $358851
+  dl SMW_BuildLayer1Row                 ; $358854
+  dl SMW_BuildLayer1Column              ; $358857
+  dl SMW_BuildLayer1Column              ; $35885A
+  dl SMW_BuildLayer1Row                 ; $35885D
+  dl SMW_BuildLayer1Row                 ; $358860
+  dl SMW_NoLayer1Strip                  ; $358863
+  dl SMW_BuildLayer1Row                 ; $358866
+  dl SMW_NoLayer1Strip                  ; $358869
+  dl SMW_BuildLayer1Column              ; $35886C
+  dl SMW_BuildLayer1Row                 ; $35886F
+  dl SMW_BuildLayer1Column              ; $358872
+  dl SMW_BuildLayer1Column              ; $358875
+  dl SMW_NoLayer1Strip                  ; $358878
+  dl SMW_BuildLayer1Column              ; $35887B
+  dl SMW_NoLayer1Strip                  ; $35887E
+  dl SMW_NoLayer1Strip                  ; $358881
+  dl SMW_NoLayer1Strip                  ; $358884
+  dl SMW_NoLayer1Strip                  ; $358887
+  dl SMW_NoLayer1Strip                  ; $35888A
+  dl SMW_NoLayer1Strip                  ; $35888D
+  dl SMW_NoLayer1Strip                  ; $358890
+  dl SMW_NoLayer1Strip                  ; $358893
+  dl SMW_NoLayer1Strip                  ; $358896
+  dl SMW_NoLayer1Strip                  ; $358899
+  dl SMW_NoLayer1Strip                  ; $35889C
+  dl SMW_NoLayer1Strip                  ; $35889F
+  dl SMW_BuildLayer1Column              ; $3588A2
+  dl SMW_BuildLayer1Column              ; $3588A5
 
-CODE_3588A8:
-  SEP.b #$30                            ; $3588A8
+SMW_BuildLayer2Strip:
+  SEP.b #$30                            ; $3588A8  by $1925
   LDA.w $1925                           ; $3588AA
   JSL SMW_JumpEngineLong                ; $3588AD
 DATA_3588B1:
-  dl CODE_358C95                        ; $3588B1
-  dl CODE_358BB2                        ; $3588B4
-  dl CODE_358BB2                        ; $3588B7
-  dl CODE_358BB2                        ; $3588BA
-  dl CODE_358BB2                        ; $3588BD
-  dl CODE_358C96                        ; $3588C0
-  dl CODE_358C96                        ; $3588C3
-  dl CODE_358C96                        ; $3588C6
-  dl CODE_358C96                        ; $3588C9
-  dl CODE_358C95                        ; $3588CC
-  dl CODE_358C95                        ; $3588CF
-  dl CODE_358C95                        ; $3588D2
-  dl CODE_358C95                        ; $3588D5
-  dl CODE_358C95                        ; $3588D8
-  dl CODE_358C95                        ; $3588DB
-  dl CODE_358BB2                        ; $3588DE
-  dl CODE_358C95                        ; $3588E1
-  dl CODE_358C95                        ; $3588E4
-  dl CODE_358C95                        ; $3588E7
-  dl CODE_358C95                        ; $3588EA
-  dl CODE_358C95                        ; $3588ED
-  dl CODE_358C95                        ; $3588F0
-  dl CODE_358C95                        ; $3588F3
-  dl CODE_358C95                        ; $3588F6
-  dl CODE_358C95                        ; $3588F9
-  dl CODE_358C95                        ; $3588FC
-  dl CODE_358C95                        ; $3588FF
-  dl CODE_358C95                        ; $358902
-  dl CODE_358C95                        ; $358905
-  dl CODE_358C95                        ; $358908
-  dl CODE_358C95                        ; $35890B
-  dl CODE_358BB2                        ; $35890E
+  dl SMW_NoLayer2Strip                  ; $3588B1
+  dl SMW_BuildLayer2Column              ; $3588B4
+  dl SMW_BuildLayer2Column              ; $3588B7
+  dl SMW_BuildLayer2Column              ; $3588BA
+  dl SMW_BuildLayer2Column              ; $3588BD
+  dl SMW_BuildLayer2Row                 ; $3588C0
+  dl SMW_BuildLayer2Row                 ; $3588C3
+  dl SMW_BuildLayer2Row                 ; $3588C6
+  dl SMW_BuildLayer2Row                 ; $3588C9
+  dl SMW_NoLayer2Strip                  ; $3588CC
+  dl SMW_NoLayer2Strip                  ; $3588CF
+  dl SMW_NoLayer2Strip                  ; $3588D2
+  dl SMW_NoLayer2Strip                  ; $3588D5
+  dl SMW_NoLayer2Strip                  ; $3588D8
+  dl SMW_NoLayer2Strip                  ; $3588DB
+  dl SMW_BuildLayer2Column              ; $3588DE
+  dl SMW_NoLayer2Strip                  ; $3588E1
+  dl SMW_NoLayer2Strip                  ; $3588E4
+  dl SMW_NoLayer2Strip                  ; $3588E7
+  dl SMW_NoLayer2Strip                  ; $3588EA
+  dl SMW_NoLayer2Strip                  ; $3588ED
+  dl SMW_NoLayer2Strip                  ; $3588F0
+  dl SMW_NoLayer2Strip                  ; $3588F3
+  dl SMW_NoLayer2Strip                  ; $3588F6
+  dl SMW_NoLayer2Strip                  ; $3588F9
+  dl SMW_NoLayer2Strip                  ; $3588FC
+  dl SMW_NoLayer2Strip                  ; $3588FF
+  dl SMW_NoLayer2Strip                  ; $358902
+  dl SMW_NoLayer2Strip                  ; $358905
+  dl SMW_NoLayer2Strip                  ; $358908
+  dl SMW_NoLayer2Strip                  ; $35890B
+  dl SMW_BuildLayer2Column              ; $35890E
 
-CODE_358911:
-  SEP.b #$30                            ; $358911
+SMW_BuildLayer1StripInit:
+  SEP.b #$30                            ; $358911  by $1925, at level load
   LDA.w $1925                           ; $358913
   JSL SMW_JumpEngineLong                ; $358916
 DATA_35891A:
-  dl CODE_3589F3                        ; $35891A
-  dl CODE_3589F3                        ; $35891D
-  dl CODE_3589F3                        ; $358920
-  dl CODE_358AC0                        ; $358923
-  dl CODE_358AC0                        ; $358926
-  dl CODE_3589F3                        ; $358929
-  dl CODE_3589F3                        ; $35892C
-  dl CODE_358AC0                        ; $35892F
-  dl CODE_358AC0                        ; $358932
-  dl CODE_358ABF                        ; $358935
-  dl CODE_358AC0                        ; $358938
-  dl CODE_358ABF                        ; $35893B
-  dl CODE_3589F3                        ; $35893E
-  dl CODE_358AC0                        ; $358941
-  dl CODE_3589F3                        ; $358944
-  dl CODE_3589F3                        ; $358947
-  dl CODE_358ABF                        ; $35894A
-  dl CODE_3589F3                        ; $35894D
-  dl CODE_358ABF                        ; $358950
-  dl CODE_358ABF                        ; $358953
-  dl CODE_358ABF                        ; $358956
-  dl CODE_358ABF                        ; $358959
-  dl CODE_358ABF                        ; $35895C
-  dl CODE_358ABF                        ; $35895F
-  dl CODE_358ABF                        ; $358962
-  dl CODE_358ABF                        ; $358965
-  dl CODE_358ABF                        ; $358968
-  dl CODE_358ABF                        ; $35896B
-  dl CODE_358ABF                        ; $35896E
-  dl CODE_358ABF                        ; $358971
-  dl CODE_3589F3                        ; $358974
-  dl CODE_3589F3                        ; $358977
+  dl SMW_BuildLayer1Column              ; $35891A
+  dl SMW_BuildLayer1Column              ; $35891D
+  dl SMW_BuildLayer1Column              ; $358920
+  dl SMW_BuildLayer1Row                 ; $358923
+  dl SMW_BuildLayer1Row                 ; $358926
+  dl SMW_BuildLayer1Column              ; $358929
+  dl SMW_BuildLayer1Column              ; $35892C
+  dl SMW_BuildLayer1Row                 ; $35892F
+  dl SMW_BuildLayer1Row                 ; $358932
+  dl SMW_NoLayer1Strip                  ; $358935
+  dl SMW_BuildLayer1Row                 ; $358938
+  dl SMW_NoLayer1Strip                  ; $35893B
+  dl SMW_BuildLayer1Column              ; $35893E
+  dl SMW_BuildLayer1Row                 ; $358941
+  dl SMW_BuildLayer1Column              ; $358944
+  dl SMW_BuildLayer1Column              ; $358947
+  dl SMW_NoLayer1Strip                  ; $35894A
+  dl SMW_BuildLayer1Column              ; $35894D
+  dl SMW_NoLayer1Strip                  ; $358950
+  dl SMW_NoLayer1Strip                  ; $358953
+  dl SMW_NoLayer1Strip                  ; $358956
+  dl SMW_NoLayer1Strip                  ; $358959
+  dl SMW_NoLayer1Strip                  ; $35895C
+  dl SMW_NoLayer1Strip                  ; $35895F
+  dl SMW_NoLayer1Strip                  ; $358962
+  dl SMW_NoLayer1Strip                  ; $358965
+  dl SMW_NoLayer1Strip                  ; $358968
+  dl SMW_NoLayer1Strip                  ; $35896B
+  dl SMW_NoLayer1Strip                  ; $35896E
+  dl SMW_NoLayer1Strip                  ; $358971
+  dl SMW_BuildLayer1Column              ; $358974
+  dl SMW_BuildLayer1Column              ; $358977
 
-CODE_35897A:
-  SEP.b #$30                            ; $35897A
+SMW_BuildLayer2StripInit:
+  SEP.b #$30                            ; $35897A  by $1925, at level load
   LDA.w $1925                           ; $35897C
   JSL SMW_JumpEngineLong                ; $35897F
 DATA_358983:
-  dl CODE_358D9F                        ; $358983
-  dl CODE_358BB2                        ; $358986
-  dl CODE_358BB2                        ; $358989
-  dl CODE_358BB2                        ; $35898C
-  dl CODE_358BB2                        ; $35898F
-  dl CODE_358C96                        ; $358992
-  dl CODE_358C96                        ; $358995
-  dl CODE_358C96                        ; $358998
-  dl CODE_358C96                        ; $35899B
-  dl CODE_358C95                        ; $35899E
-  dl CODE_358D9F                        ; $3589A1
-  dl CODE_358C95                        ; $3589A4
-  dl CODE_358D9F                        ; $3589A7
-  dl CODE_358D9F                        ; $3589AA
-  dl CODE_358D9F                        ; $3589AD
-  dl CODE_358BB2                        ; $3589B0
-  dl CODE_358C95                        ; $3589B3
-  dl CODE_358D9F                        ; $3589B6
-  dl CODE_358C95                        ; $3589B9
-  dl CODE_358C95                        ; $3589BC
-  dl CODE_358C95                        ; $3589BF
-  dl CODE_358C95                        ; $3589C2
-  dl CODE_358C95                        ; $3589C5
-  dl CODE_358C95                        ; $3589C8
-  dl CODE_358C95                        ; $3589CB
-  dl CODE_358C95                        ; $3589CE
-  dl CODE_358C95                        ; $3589D1
-  dl CODE_358C95                        ; $3589D4
-  dl CODE_358C95                        ; $3589D7
-  dl CODE_358C95                        ; $3589DA
-  dl CODE_358D9F                        ; $3589DD
-  dl CODE_358BB2                        ; $3589E0
+  dl SMW_BuildLayer2BGColumn            ; $358983
+  dl SMW_BuildLayer2Column              ; $358986
+  dl SMW_BuildLayer2Column              ; $358989
+  dl SMW_BuildLayer2Column              ; $35898C
+  dl SMW_BuildLayer2Column              ; $35898F
+  dl SMW_BuildLayer2Row                 ; $358992
+  dl SMW_BuildLayer2Row                 ; $358995
+  dl SMW_BuildLayer2Row                 ; $358998
+  dl SMW_BuildLayer2Row                 ; $35899B
+  dl SMW_NoLayer2Strip                  ; $35899E
+  dl SMW_BuildLayer2BGColumn            ; $3589A1
+  dl SMW_NoLayer2Strip                  ; $3589A4
+  dl SMW_BuildLayer2BGColumn            ; $3589A7
+  dl SMW_BuildLayer2BGColumn            ; $3589AA
+  dl SMW_BuildLayer2BGColumn            ; $3589AD
+  dl SMW_BuildLayer2Column              ; $3589B0
+  dl SMW_NoLayer2Strip                  ; $3589B3
+  dl SMW_BuildLayer2BGColumn            ; $3589B6
+  dl SMW_NoLayer2Strip                  ; $3589B9
+  dl SMW_NoLayer2Strip                  ; $3589BC
+  dl SMW_NoLayer2Strip                  ; $3589BF
+  dl SMW_NoLayer2Strip                  ; $3589C2
+  dl SMW_NoLayer2Strip                  ; $3589C5
+  dl SMW_NoLayer2Strip                  ; $3589C8
+  dl SMW_NoLayer2Strip                  ; $3589CB
+  dl SMW_NoLayer2Strip                  ; $3589CE
+  dl SMW_NoLayer2Strip                  ; $3589D1
+  dl SMW_NoLayer2Strip                  ; $3589D4
+  dl SMW_NoLayer2Strip                  ; $3589D7
+  dl SMW_NoLayer2Strip                  ; $3589DA
+  dl SMW_BuildLayer2BGColumn            ; $3589DD
+  dl SMW_BuildLayer2Column              ; $3589E0
   incbin "!baserom":$1A89E3..$1A89F3    ; $3589E3-$3589F2 (16 bytes)
-CODE_3589F3:
-  PHP                                   ; $3589F3
+SMW_BuildLayer1Column:
+  PHP                                   ; $3589F3  Map16 -> $1BE6 column buffer, VRAM addr $1BE4
   REP.b #$30                            ; $3589F4
   LDA.w $1925                           ; $3589F6
   AND.w #$00FF                          ; $3589F9
@@ -1229,10 +1229,10 @@ CODE_358A7A:
   CMP.w #$01B0                          ; $358AB9
   BCC CODE_358A7A                       ; $358ABC
   PLP                                   ; $358ABE
-CODE_358ABF:
-  RTL                                   ; $358ABF
-CODE_358AC0:
-  PHP                                   ; $358AC0
+SMW_NoLayer1Strip:
+  RTL                                   ; $358ABF  RTL for level modes without a layer 1 strip
+SMW_BuildLayer1Row:
+  PHP                                   ; $358AC0  Map16 -> $1BE6/$1C66 row buffer
   REP.b #$30                            ; $358AC1
   LDA.w $1925                           ; $358AC3
   AND.w #$00FF                          ; $358AC6
@@ -1364,8 +1364,8 @@ CODE_358BA9:
   BNE CODE_358B5A                       ; $358BAE
   PLP                                   ; $358BB0
   RTL                                   ; $358BB1
-CODE_358BB2:
-  PHP                                   ; $358BB2
+SMW_BuildLayer2Column:
+  PHP                                   ; $358BB2  -> $1CE8 buffer, VRAM addr $1CE6
   REP.b #$30                            ; $358BB3
   LDA.w $1925                           ; $358BB5
   AND.w #$00FF                          ; $358BB8
@@ -1482,10 +1482,10 @@ CODE_358C48:
   CMP.w #$01B0                          ; $358C8F
   BCC CODE_358C48                       ; $358C92
   PLP                                   ; $358C94
-CODE_358C95:
+SMW_NoLayer2Strip:
   RTL                                   ; $358C95
-CODE_358C96:
-  PHP                                   ; $358C96
+SMW_BuildLayer2Row:
+  PHP                                   ; $358C96  -> $1CE8/$1D68
   REP.b #$30                            ; $358C97
   LDA.w $1925                           ; $358C99
   AND.w #$00FF                          ; $358C9C
@@ -1628,8 +1628,8 @@ CODE_358D96:
   BNE CODE_358D3F                       ; $358D9B
   PLP                                   ; $358D9D
   RTL                                   ; $358D9E
-CODE_358D9F:
-  PHP                                   ; $358D9F
+SMW_BuildLayer2BGColumn:
+  PHP                                   ; $358D9F  background tilemap ($1928) column
   SEP.b #$30                            ; $358DA0
   LDA.w $1928                           ; $358DA2
   AND.b #$0F                            ; $358DA5
@@ -1744,8 +1744,8 @@ DATA_35B10A:
 ; data, 2 bytes (extent guessed); from read at $35B257
   incbin "!baserom":$1AB10A..$1AB10C    ; $35B10A-$35B10B (2 bytes)
 
-CODE_35B10C:
-  PHB                                   ; $35B10C
+SMW_RunMessageBox:
+  PHB                                   ; $35B10C  $1426 message: window grows/shrinks with $1B88/$1B89
   PHK                                   ; $35B10D
   PLB                                   ; $35B10E
   LDX.w $1B88                           ; $35B10F
@@ -2012,14 +2012,14 @@ CODE_35B31F:
   BPL CODE_35B31F                       ; $35B326
   RTS                                   ; $35B328
 
-CODE_35B329:
-  PHA                                   ; $35B329
+SMW_AddCoinsWithSound:
+  PHA                                   ; $35B329  A coins, SFX 1
   LDA.b #$01                            ; $35B32A
   STA.w $1DFC                           ; $35B32C
   PLA                                   ; $35B32F
 
-CODE_35B330:
-  STA.b $00                             ; $35B330
+SMW_AddCoins:
+  STA.b $00                             ; $35B330  A coins to $13CC
   CLC                                   ; $35B332
   ADC.w $13CC                           ; $35B333
   STA.w $13CC                           ; $35B336
@@ -2033,8 +2033,8 @@ CODE_35B345:
   STA.w $0DC0                           ; $35B345
   BRA CODE_35B35A                       ; $35B348
 
-CODE_35B34A:
-  INC.w $13CC                           ; $35B34A
+SMW_AddCoin:
+  INC.w $13CC                           ; $35B34A  INC $13CC, SFX 1, DEC $0DC0
   LDA.b #$01                            ; $35B34D
   STA.w $1DFC                           ; $35B34F
   LDA.w $0DC0                           ; $35B352
@@ -2070,8 +2070,8 @@ DATA_35BA53:
 ; data, 256 bytes (extent guessed); from read at $3098F1
   incbin "!baserom":$1ABA53..$1ABB53    ; $35BA53-$35BB52 (256 bytes)
 
-CODE_35BB53:
-  PHB                                   ; $35BB53
+SMW_UpdateAnimatedTiles:
+  PHB                                   ; $35BB53  sets $0D76-$0D80 DMA sources/targets by frame $14 and $1931
   PHK                                   ; $35BB54
   PLB                                   ; $35BB55
   LDA.b $14                             ; $35BB56
@@ -2136,13 +2136,13 @@ CODE_35BBA2:
   RTL                                   ; $35BBBF
   incbin "!baserom":$1ABBC0..$1ABC00    ; $35BBC0-$35BBFF (64 bytes)
 
-CODE_35BC00:
-  PHB                                   ; $35BC00
+SMW_RunLayerScrollCommands:
+  PHB                                   ; $35BC00  $143E (layer 1) / $143F (layer 2) scroll types
   PHK                                   ; $35BC01
   PLB                                   ; $35BC02
-  JSR CODE_35BC76                       ; $35BC03
-  JSR CODE_35BCA5                       ; $35BC06
-  JSR CODE_35BC4A                       ; $35BC09
+  JSR SMW_RunLayer1Scroll               ; $35BC03
+  JSR SMW_RunLayer2Scroll               ; $35BC06
+  JSR SMW_CalcLayer2Offset              ; $35BC09
   LDA.w $1462                           ; $35BC0C
   SEC                                   ; $35BC0F
   SBC.b $1A                             ; $35BC10
@@ -2170,15 +2170,15 @@ CODE_35BC33:
   STA.w $17BE                           ; $35BC3C
   LDA.w $13D5                           ; $35BC3F
   BNE CODE_35BC47                       ; $35BC42
-  JSR CODE_35C40C                       ; $35BC44
+  JSR SMW_UpdateLayer3Scroll            ; $35BC44
 CODE_35BC47:
   PLB                                   ; $35BC47
   RTL                                   ; $35BC48
-CODE_35BC49:
-  RTS                                   ; $35BC49
+SMW_ScrollNone:
+  RTS                                   ; $35BC49  RTS used by many scroll table entries
 
-CODE_35BC4A:
-  REP.b #$20                            ; $35BC4A
+SMW_CalcLayer2Offset:
+  REP.b #$20                            ; $35BC4A  $26/$28 = layer 2 - layer 1 position
   LDY.w $1403                           ; $35BC4C
   BNE CODE_35BC5F                       ; $35BC4F
   LDA.w $1466                           ; $35BC51
@@ -2200,114 +2200,114 @@ CODE_35BC69:
   SEP.b #$20                            ; $35BC6F
   RTS                                   ; $35BC71
 
-CODE_35BC72:
-  JSR CODE_35BC4A                       ; $35BC72
+SMW_CalcLayer2Offset_Long:
+  JSR SMW_CalcLayer2Offset              ; $35BC72
   RTL                                   ; $35BC75
 
-CODE_35BC76:
+SMW_RunLayer1Scroll:
   STZ.w $1456                           ; $35BC76
   LDA.w $009D                           ; $35BC79
-  BNE CODE_35BC49                       ; $35BC7C
+  BNE SMW_ScrollNone                    ; $35BC7C
   LDA.w $143E                           ; $35BC7E
-  BEQ CODE_35BC49                       ; $35BC81
+  BEQ SMW_ScrollNone                    ; $35BC81
   JSL SMW_JumpEngine                    ; $35BC83
 DATA_35BC87:
-  dw CODE_35C04D                        ; $35BC87
-  dw CODE_35C04D                        ; $35BC89
-  dw CODE_35BC49                        ; $35BC8B
-  dw CODE_35BC49                        ; $35BC8D
-  dw CODE_35C283                        ; $35BC8F
-  dw CODE_35C69E                        ; $35BC91
-  dw CODE_35BC49                        ; $35BC93
-  dw CODE_35BFF5                        ; $35BC95
-  dw CODE_35C51F                        ; $35BC97
-  dw CODE_35BC49                        ; $35BC99
-  dw CODE_35C32E                        ; $35BC9B
-  dw CODE_35C727                        ; $35BC9D
-  dw CODE_35C787                        ; $35BC9F
-  dw CODE_35BC49                        ; $35BCA1
-  dw CODE_35BC49                        ; $35BCA3
+  dw SMW_L1Scroll_00                    ; $35BC87
+  dw SMW_L1Scroll_00                    ; $35BC89
+  dw SMW_ScrollNone                     ; $35BC8B
+  dw SMW_ScrollNone                     ; $35BC8D
+  dw SMW_L1Scroll_04                    ; $35BC8F
+  dw SMW_L1Scroll_05                    ; $35BC91
+  dw SMW_ScrollNone                     ; $35BC93
+  dw SMW_L1Scroll_07                    ; $35BC95
+  dw SMW_L1Scroll_08                    ; $35BC97
+  dw SMW_ScrollNone                     ; $35BC99
+  dw SMW_L1Scroll_0A                    ; $35BC9B
+  dw SMW_L1Scroll_0B                    ; $35BC9D
+  dw SMW_L1Scroll_0C                    ; $35BC9F
+  dw SMW_ScrollNone                     ; $35BCA1
+  dw SMW_ScrollNone                     ; $35BCA3
 
-CODE_35BCA5:
+SMW_RunLayer2Scroll:
   LDA.b #$04                            ; $35BCA5
   STA.w $1456                           ; $35BCA7
   LDA.w $143F                           ; $35BCAA
-  BEQ CODE_35BC49                       ; $35BCAD
+  BEQ SMW_ScrollNone                    ; $35BCAD
   LDY.w $009D                           ; $35BCAF
-  BNE CODE_35BC49                       ; $35BCB2
+  BNE SMW_ScrollNone                    ; $35BCB2
   JSL SMW_JumpEngine                    ; $35BCB4
 DATA_35BCB8:
-  dw CODE_35C04D                        ; $35BCB8
-  dw CODE_35C198                        ; $35BCBA
-  dw CODE_35C955                        ; $35BCBC
-  dw CODE_35C5BB                        ; $35BCBE
-  dw CODE_35C283                        ; $35BCC0
-  dw CODE_35BC49                        ; $35BCC2
-  dw CODE_35C659                        ; $35BCC4
-  dw CODE_35BFF5                        ; $35BCC6
-  dw CODE_35C51F                        ; $35BCC8
-  dw CODE_35C7C1                        ; $35BCCA
-  dw CODE_35C32E                        ; $35BCCC
-  dw CODE_35C727                        ; $35BCCE
-  dw CODE_35C787                        ; $35BCD0
-  dw CODE_35C7BC                        ; $35BCD2
-  dw CODE_35C81C                        ; $35BCD4
+  dw SMW_L1Scroll_00                    ; $35BCB8
+  dw SMW_L2Scroll_01                    ; $35BCBA
+  dw SMW_L2Scroll_02                    ; $35BCBC
+  dw SMW_L2Scroll_03                    ; $35BCBE
+  dw SMW_L1Scroll_04                    ; $35BCC0
+  dw SMW_ScrollNone                     ; $35BCC2
+  dw SMW_L2Scroll_06                    ; $35BCC4
+  dw SMW_L1Scroll_07                    ; $35BCC6
+  dw SMW_L1Scroll_08                    ; $35BCC8
+  dw SMW_L2Scroll_09                    ; $35BCCA
+  dw SMW_L1Scroll_0A                    ; $35BCCC
+  dw SMW_L1Scroll_0B                    ; $35BCCE
+  dw SMW_L1Scroll_0C                    ; $35BCD0
+  dw SMW_L2Scroll_0D                    ; $35BCD2
+  dw SMW_L2Scroll_0E                    ; $35BCD4
 
 CODE_35BCD6:
   PHB                                   ; $35BCD6
   PHK                                   ; $35BCD7
   PLB                                   ; $35BCD8
   STZ.w $1456                           ; $35BCD9
-  JSR CODE_35BCE9                       ; $35BCDC
+  JSR SMW_InitLayer1Scroll              ; $35BCDC
   LDA.b #$04                            ; $35BCDF
   STA.w $1456                           ; $35BCE1
-  JSR CODE_35BD0E                       ; $35BCE4
+  JSR SMW_InitLayer2Scroll              ; $35BCE4
   PLB                                   ; $35BCE7
   RTL                                   ; $35BCE8
 
-CODE_35BCE9:
+SMW_InitLayer1Scroll:
   LDA.w $143E                           ; $35BCE9
   JSL SMW_JumpEngine                    ; $35BCEC
 DATA_35BCF0:
-  dw CODE_35BD36                        ; $35BCF0
-  dw CODE_35BD36                        ; $35BCF2
-  dw CODE_35BF6A                        ; $35BCF4
-  dw CODE_35BF0A                        ; $35BCF6
-  dw CODE_35BDDD                        ; $35BCF8
-  dw CODE_35BFBA                        ; $35BCFA
-  dw CODE_35BF97                        ; $35BCFC
-  dw CODE_35BD35                        ; $35BCFE
-  dw CODE_35BEA6                        ; $35BD00
-  dw CODE_35BC49                        ; $35BD02
-  dw CODE_35BE3A                        ; $35BD04
-  dw CODE_35BFF6                        ; $35BD06
-  dw CODE_35C005                        ; $35BD08
-  dw CODE_35C01A                        ; $35BD0A
-  dw CODE_35C036                        ; $35BD0C
+  dw SMW_L1ScrollInit_00                ; $35BCF0
+  dw SMW_L1ScrollInit_00                ; $35BCF2
+  dw SMW_L1ScrollInit_02                ; $35BCF4
+  dw SMW_L1ScrollInit_03                ; $35BCF6
+  dw SMW_L1ScrollInit_04                ; $35BCF8
+  dw SMW_L1ScrollInit_05                ; $35BCFA
+  dw SMW_L1ScrollInit_06                ; $35BCFC
+  dw SMW_L1ScrollInit_07                ; $35BCFE
+  dw SMW_L1ScrollInit_08                ; $35BD00
+  dw SMW_ScrollNone                     ; $35BD02
+  dw SMW_L1ScrollInit_0A                ; $35BD04
+  dw SMW_L1ScrollInit_0B                ; $35BD06
+  dw SMW_L1ScrollInit_0C                ; $35BD08
+  dw SMW_L1ScrollInit_0D                ; $35BD0A
+  dw SMW_L1ScrollInit_0E                ; $35BD0C
 
-CODE_35BD0E:
+SMW_InitLayer2Scroll:
   LDA.w $143F                           ; $35BD0E
-  BEQ CODE_35BD35                       ; $35BD11
+  BEQ SMW_L1ScrollInit_07               ; $35BD11
   JSL SMW_JumpEngine                    ; $35BD13
 DATA_35BD17:
-  dw CODE_35BD4C                        ; $35BD17
-  dw CODE_35BD4C                        ; $35BD19
-  dw CODE_35BC49                        ; $35BD1B
-  dw CODE_35BF20                        ; $35BD1D
-  dw CODE_35BDF0                        ; $35BD1F
-  dw CODE_35BC49                        ; $35BD21
-  dw CODE_35BC49                        ; $35BD23
-  dw CODE_35BD35                        ; $35BD25
-  dw CODE_35BEC6                        ; $35BD27
-  dw CODE_35C022                        ; $35BD29
-  dw CODE_35BE4D                        ; $35BD2B
-  dw CODE_35BC49                        ; $35BD2D
-  dw CODE_35BC49                        ; $35BD2F
-  dw CODE_35BC49                        ; $35BD31
-  dw CODE_35BC49                        ; $35BD33
-CODE_35BD35:
+  dw SMW_L2ScrollInit_00                ; $35BD17
+  dw SMW_L2ScrollInit_00                ; $35BD19
+  dw SMW_ScrollNone                     ; $35BD1B
+  dw SMW_L2ScrollInit_03                ; $35BD1D
+  dw SMW_L2ScrollInit_04                ; $35BD1F
+  dw SMW_ScrollNone                     ; $35BD21
+  dw SMW_ScrollNone                     ; $35BD23
+  dw SMW_L1ScrollInit_07                ; $35BD25
+  dw SMW_L2ScrollInit_08                ; $35BD27
+  dw SMW_L2ScrollInit_09                ; $35BD29
+  dw SMW_L2ScrollInit_0A                ; $35BD2B
+  dw SMW_ScrollNone                     ; $35BD2D
+  dw SMW_ScrollNone                     ; $35BD2F
+  dw SMW_ScrollNone                     ; $35BD31
+  dw SMW_ScrollNone                     ; $35BD33
+SMW_L1ScrollInit_07:
   RTS                                   ; $35BD35
-CODE_35BD36:
+SMW_L1ScrollInit_00:
   STZ.w $1411                           ; $35BD36
   LDA.w $1440                           ; $35BD39
   ASL                                   ; $35BD3C
@@ -2317,7 +2317,7 @@ CODE_35BD36:
   STA.w $143E                           ; $35BD43
   LDA.w $C9DB,y                         ; $35BD46
   STA.w $1440                           ; $35BD49
-CODE_35BD4C:
+SMW_L2ScrollInit_00:
   LDX.w $1456                           ; $35BD4C
   REP.b #$20                            ; $35BD4F
   STZ.w $1446,x                         ; $35BD51
@@ -2355,7 +2355,7 @@ CODE_35BDCF:
   LDA.b #$FF                            ; $35BDD7
   STA.w $1444,x                         ; $35BDD9
   RTS                                   ; $35BDDC
-CODE_35BDDD:
+SMW_L1ScrollInit_04:
   LDA.w $1440                           ; $35BDDD
   ASL                                   ; $35BDE0
   TAY                                   ; $35BDE1
@@ -2364,7 +2364,7 @@ CODE_35BDDD:
   STA.w $143E                           ; $35BDE7
   LDA.w $CA0C,y                         ; $35BDEA
   STA.w $1440                           ; $35BDED
-CODE_35BDF0:
+SMW_L2ScrollInit_04:
   REP.b #$20                            ; $35BDF0
   LDY.w $1440                           ; $35BDF2
   LDA.w $1456                           ; $35BDF5
@@ -2402,7 +2402,7 @@ CODE_35BE27:
   STZ.w $1450,x                         ; $35BE34
   SEP.b #$20                            ; $35BE37
   RTS                                   ; $35BE39
-CODE_35BE3A:
+SMW_L1ScrollInit_0A:
   LDA.w $1440                           ; $35BE3A
   ASL                                   ; $35BE3D
   TAY                                   ; $35BE3E
@@ -2411,7 +2411,7 @@ CODE_35BE3A:
   STA.w $143E                           ; $35BE44
   LDA.w $CA1E,y                         ; $35BE47
   STA.w $1440                           ; $35BE4A
-CODE_35BE4D:
+SMW_L2ScrollInit_0A:
   REP.b #$20                            ; $35BE4D
   LDY.w $1440                           ; $35BE4F
   LDA.w $1456                           ; $35BE52
@@ -2441,7 +2441,7 @@ CODE_35BE7B:
   SEP.b #$20                            ; $35BE87
   RTS                                   ; $35BE89
 
-CODE_35BE8A:
+SMW_InitLayer3Scroll:
   PHB                                   ; $35BE8A
   PHK                                   ; $35BE8B
   PLB                                   ; $35BE8C
@@ -2456,7 +2456,7 @@ CODE_35BE8A:
   SEP.b #$20                            ; $35BEA2
   PLB                                   ; $35BEA4
   RTL                                   ; $35BEA5
-CODE_35BEA6:
+SMW_L1ScrollInit_08:
   STZ.w $1411                           ; $35BEA6
   LDA.w $1440                           ; $35BEA9
   ASL                                   ; $35BEAC
@@ -2470,7 +2470,7 @@ CODE_35BEA6:
   STZ.w $1462                           ; $35BEBE
   STZ.b $1E                             ; $35BEC1
   STZ.w $1466                           ; $35BEC3
-CODE_35BEC6:
+SMW_L2ScrollInit_08:
   REP.b #$20                            ; $35BEC6
   LDY.w $1440                           ; $35BEC8
   LDA.w $1456                           ; $35BECB
@@ -2503,7 +2503,7 @@ CODE_35BEF7:
   STA.w $1450,x                         ; $35BF01
   STZ.w $144E,x                         ; $35BF04
   JMP CODE_35BDC9                       ; $35BF07
-CODE_35BF0A:
+SMW_L1ScrollInit_03:
   STZ.w $1414                           ; $35BF0A
   LDA.w $1440                           ; $35BF0D
   ASL                                   ; $35BF10
@@ -2513,7 +2513,7 @@ CODE_35BF0A:
   STA.w $143E                           ; $35BF17
   LDA.w $CA52,y                         ; $35BF1A
   STA.w $1440                           ; $35BF1D
-CODE_35BF20:
+SMW_L2ScrollInit_03:
   REP.b #$20                            ; $35BF20
   LDY.w $1440                           ; $35BF22
   LDA.w $1456                           ; $35BF25
@@ -2548,7 +2548,7 @@ CODE_35BF51:
   STZ.w $1448,x                         ; $35BF61
   STZ.w $1448,x                         ; $35BF64
   JMP CODE_35BDCF                       ; $35BF67
-CODE_35BF6A:
+SMW_L1ScrollInit_02:
   LDY.w $1440                           ; $35BF6A
   LDA.w $C94F,y                         ; $35BF6D
   STA.w $1440                           ; $35BF70
@@ -2567,7 +2567,7 @@ CODE_35BF6A:
   LDA.w $1468                           ; $35BF8F
   STA.b $20                             ; $35BF92
   JMP CODE_35C32B                       ; $35BF94
-CODE_35BF97:
+SMW_L1ScrollInit_06:
   STZ.w $1411                           ; $35BF97
   REP.b #$20                            ; $35BF9A
   STZ.b $1A                             ; $35BF9C
@@ -2582,7 +2582,7 @@ CODE_35BF97:
   LDA.b #$60                            ; $35BFB4
   STA.w $1441                           ; $35BFB6
   RTS                                   ; $35BFB9
-CODE_35BFBA:
+SMW_L1ScrollInit_05:
   STZ.w $1411                           ; $35BFBA
   REP.b #$20                            ; $35BFBD
   STZ.b $1E                             ; $35BFBF
@@ -2608,14 +2608,14 @@ CODE_35BFD5:
   STZ.w $1452                           ; $35BFED
   STZ.w $1454                           ; $35BFF0
   SEP.b #$20                            ; $35BFF3
-CODE_35BFF5:
+SMW_L1Scroll_07:
   RTS                                   ; $35BFF5
-CODE_35BFF6:
+SMW_L1ScrollInit_0B:
   REP.b #$20                            ; $35BFF6
   LDA.w #$0B00                          ; $35BFF8
   BRA CODE_35BFD2                       ; $35BFFB
   incbin "!baserom":$1ABFFD..$1AC005    ; $35BFFD-$35C004 (8 bytes)
-CODE_35C005:
+SMW_L1ScrollInit_0C:
   STZ.w $1411                           ; $35C005
   LDA.w $1440                           ; $35C008
   ASL                                   ; $35C00B
@@ -2625,11 +2625,11 @@ CODE_35C005:
   STA.w $1440                           ; $35C012
   LDA.w #$000C                          ; $35C015
   BRA CODE_35BFD2                       ; $35C018
-CODE_35C01A:
+SMW_L1ScrollInit_0D:
   REP.b #$20                            ; $35C01A
   LDA.w #$0D00                          ; $35C01C
   JSR CODE_35BFD2                       ; $35C01F
-CODE_35C022:
+SMW_L2ScrollInit_09:
   STZ.w $1413                           ; $35C022
   REP.b #$20                            ; $35C025
   STZ.w $144A                           ; $35C027
@@ -2638,7 +2638,7 @@ CODE_35C022:
   STZ.w $1454                           ; $35C030
   SEP.b #$20                            ; $35C033
   RTS                                   ; $35C035
-CODE_35C036:
+SMW_L1ScrollInit_0E:
   LDY.w $1440                           ; $35C036
   LDA.w $C808,y                         ; $35C039
   STA.w $1444                           ; $35C03C
@@ -2648,7 +2648,7 @@ CODE_35C036:
   LDA.w #$0E00                          ; $35C047
   JMP CODE_35BFD5                       ; $35C04A
 
-CODE_35C04D:
+SMW_L1Scroll_00:
   LDA.w $1456                           ; $35C04D
   LSR                                   ; $35C050
   LSR                                   ; $35C051
@@ -2763,7 +2763,7 @@ CODE_35C0F5:
   INC.w $1442,x                         ; $35C118
   SEP.b #$20                            ; $35C11B
   DEC.w $1444,x                         ; $35C11D
-  JMP CODE_35C04D                       ; $35C120
+  JMP SMW_L1Scroll_00                   ; $35C120
 CODE_35C123:
   STA.b $0A                             ; $35C123
   LDA.b $0C                             ; $35C125
@@ -2831,15 +2831,15 @@ CODE_35C183:
   ADC.w $CB5F,y                         ; $35C187
   STA.w $1446,x                         ; $35C18A
 CODE_35C18D:
-  JSR CODE_35C4F9                       ; $35C18D
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C18D
   PLX                                   ; $35C190
   DEX                                   ; $35C191
   DEX                                   ; $35C192
   BPL CODE_35C15D                       ; $35C193
   SEP.b #$20                            ; $35C195
   RTS                                   ; $35C197
-CODE_35C198:
-  JSR CODE_35C04D                       ; $35C198
+SMW_L2Scroll_01:
+  JSR SMW_L1Scroll_00                   ; $35C198
   REP.b #$20                            ; $35C19B
   LDA.w $1466                           ; $35C19D
   STA.w $1462                           ; $35C1A0
@@ -2850,7 +2850,7 @@ CODE_35C198:
   SEP.b #$20                            ; $35C1AB
   RTS                                   ; $35C1AD
   incbin "!baserom":$1AC1AE..$1AC283    ; $35C1AE-$35C282 (213 bytes)
-CODE_35C283:
+SMW_L1Scroll_04:
   REP.b #$20                            ; $35C283
   LDY.w $1456                           ; $35C285
   LDA.w $144E,y                         ; $35C288
@@ -2939,12 +2939,12 @@ CODE_35C31D:
   TAX                                   ; $35C327
 
 CODE_35C328:
-  JSR CODE_35C4F9                       ; $35C328
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C328
 
 CODE_35C32B:
   SEP.b #$20                            ; $35C32B
   RTS                                   ; $35C32D
-CODE_35C32E:
+SMW_L1Scroll_0A:
   REP.b #$20                            ; $35C32E
   LDY.w $1456                           ; $35C330
   LDA.w $1450,y                         ; $35C333
@@ -3053,7 +3053,7 @@ CODE_35C3F3:
   STA.w $1446,x                         ; $35C3FA
 CODE_35C3FD:
   LDX.w $1456                           ; $35C3FD
-  JSR CODE_35C4F9                       ; $35C400
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C400
   SEP.b #$20                            ; $35C403
   RTS                                   ; $35C405
 DATA_35C406:
@@ -3066,8 +3066,8 @@ DATA_35C40A:
 ; data, 2 bytes (extent guessed); from read at $35C4C2
   incbin "!baserom":$1AC40A..$1AC40C    ; $35C40A-$35C40B (2 bytes)
 
-CODE_35C40C:
-  LDA.w $1403                           ; $35C40C
+SMW_UpdateLayer3Scroll:
+  LDA.w $1403                           ; $35C40C  $22/$24 from $1458-$1460
   BEQ CODE_35C414                       ; $35C40F
   JMP CODE_35C494                       ; $35C411
 CODE_35C414:
@@ -3200,8 +3200,8 @@ CODE_35C4EC:
   STA.b $23                             ; $35C4F6
   RTS                                   ; $35C4F8
 
-CODE_35C4F9:
-  LDA.w $144E,x                         ; $35C4F9
+SMW_ApplyLayerScrollSpeed:
+  LDA.w $144E,x                         ; $35C4F9  $144E fraction + $1446 speed -> $1462,x
   AND.w #$00FF                          ; $35C4FC
   CLC                                   ; $35C4FF
   ADC.w $1446,x                         ; $35C500
@@ -3219,7 +3219,7 @@ CODE_35C50E:
   INC                                   ; $35C51B
   STA.b $08                             ; $35C51C
   RTS                                   ; $35C51E
-CODE_35C51F:
+SMW_L1Scroll_08:
   REP.b #$30                            ; $35C51F
   LDY.w $1456                           ; $35C521
   REP.b #$30                            ; $35C524
@@ -3298,7 +3298,7 @@ CODE_35C5AE:
   STA.w $1446,x                         ; $35C5B5
 CODE_35C5B8:
   JMP CODE_35C328                       ; $35C5B8
-CODE_35C5BB:
+SMW_L2Scroll_03:
   REP.b #$30                            ; $35C5BB
   LDY.w $1456                           ; $35C5BD
   REP.b #$30                            ; $35C5C0
@@ -3379,7 +3379,7 @@ CODE_35C654:
   INX                                   ; $35C654
   INX                                   ; $35C655
   JMP CODE_35C328                       ; $35C656
-CODE_35C659:
+SMW_L2Scroll_06:
   LDA.w $1441                           ; $35C659
   BEQ CODE_35C674                       ; $35C65C
   DEC.w $1441                           ; $35C65E
@@ -3412,9 +3412,9 @@ CODE_35C68F:
   STY.w $1441                           ; $35C693
 CODE_35C696:
   LDX.b #$06                            ; $35C696
-  JSR CODE_35C4F9                       ; $35C698
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C698
   JMP CODE_35C32B                       ; $35C69B
-CODE_35C69E:
+SMW_L1Scroll_05:
   LDA.b #$02                            ; $35C69E
   STA.b $55                             ; $35C6A0
   STZ.b $56                             ; $35C6A2
@@ -3453,7 +3453,7 @@ CODE_35C6DB:
 CODE_35C6EC:
   LDX.b #$06                            ; $35C6EC
 CODE_35C6EE:
-  JSR CODE_35C4F9                       ; $35C6EE
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C6EE
   DEX                                   ; $35C6F1
   DEX                                   ; $35C6F2
   BPL CODE_35C6EE                       ; $35C6F3
@@ -3477,7 +3477,7 @@ CODE_35C711:
   STY.b $5B                             ; $35C716
   JMP CODE_35C32B                       ; $35C718
   incbin "!baserom":$1AC71B..$1AC727    ; $35C71B-$35C726 (12 bytes)
-CODE_35C727:
+SMW_L1Scroll_0B:
   LDX.w $14AF                           ; $35C727
   BEQ CODE_35C72E                       ; $35C72A
   LDX.b #$02                            ; $35C72C
@@ -3520,10 +3520,10 @@ CODE_35C770:
   STA.w $144C                           ; $35C77C
 CODE_35C77F:
   LDX.b #$06                            ; $35C77F
-  JSR CODE_35C4F9                       ; $35C781
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C781
 CODE_35C784:
   JMP CODE_35C32B                       ; $35C784
-CODE_35C787:
+SMW_L1Scroll_0C:
   LDA.b #$02                            ; $35C787
   STA.b $55                             ; $35C789
   STA.b $56                             ; $35C78B
@@ -3548,12 +3548,12 @@ CODE_35C7A4:
   BNE CODE_35C7B6                       ; $35C7B1
   STZ.w $1446,x                         ; $35C7B3
 CODE_35C7B6:
-  JSR CODE_35C4F9                       ; $35C7B6
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C7B6
   JMP CODE_35C32B                       ; $35C7B9
-CODE_35C7BC:
+SMW_L2Scroll_0D:
   LDA.w $1B9A                           ; $35C7BC
   BEQ CODE_35C7ED                       ; $35C7BF
-CODE_35C7C1:
+SMW_L2Scroll_09:
   LDA.b #$02                            ; $35C7C1
   STA.b $56                             ; $35C7C3
   REP.b #$20                            ; $35C7C5
@@ -3564,7 +3564,7 @@ CODE_35C7C1:
 CODE_35C7D0:
   STA.w $144A                           ; $35C7D0
   LDX.b #$04                            ; $35C7D3
-  JSR CODE_35C4F9                       ; $35C7D5
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C7D5
   LDA.w $17BD                           ; $35C7D8
   AND.w #$00FF                          ; $35C7DB
   CMP.w #$0080                          ; $35C7DE
@@ -3577,7 +3577,7 @@ CODE_35C7E6:
 CODE_35C7ED:
   JMP CODE_35C32B                       ; $35C7ED
   incbin "!baserom":$1AC7F0..$1AC81C    ; $35C7F0-$35C81B (44 bytes)
-CODE_35C81C:
+SMW_L2Scroll_0E:
   REP.b #$20                            ; $35C81C
   STZ.b $00                             ; $35C81E
   LDY.w $1445                           ; $35C820
@@ -3621,12 +3621,12 @@ CODE_35C84C:
 CODE_35C875:
   STA.w $144C                           ; $35C875
   LDX.b #$06                            ; $35C878
-  JSR CODE_35C4F9                       ; $35C87A
+  JSR SMW_ApplyLayerScrollSpeed         ; $35C87A
 CODE_35C87D:
   SEP.b #$20                            ; $35C87D
   RTS                                   ; $35C87F
   incbin "!baserom":$1AC880..$1AC955    ; $35C880-$35C954 (213 bytes)
-CODE_35C955:
+SMW_L2Scroll_02:
   LDX.w $1440                           ; $35C955
   LDY.w $1441                           ; $35C958
 
@@ -3700,24 +3700,24 @@ DATA_35CBEB:
 ; data, 20 bytes (extent guessed); from read at $35C434
   incbin "!baserom":$1ACBEB..$1ACBFF    ; $35CBEB-$35CBFE (20 bytes)
 
-CODE_35CBFF:
+SMW_RunGoalTally_Long:
   PHB                                   ; $35CBFF
   PHK                                   ; $35CC00
   PLB                                   ; $35CC01
-  JSR CODE_35CC07                       ; $35CC02
+  JSR SMW_RunGoalTally                  ; $35CC02
   PLB                                   ; $35CC05
   RTL                                   ; $35CC06
 
-CODE_35CC07:
-  LDA.w $13D9                           ; $35CC07
+SMW_RunGoalTally:
+  LDA.w $13D9                           ; $35CC07  JSL SMW_JumpEngine on $13D9 (level end tally)
   JSL SMW_JumpEngine                    ; $35CC0A
 DATA_35CC0E:
-  dw CODE_35CC66                        ; $35CC0E
-  dw CODE_35CD76                        ; $35CC10
-  dw CODE_35CECA                        ; $35CC12
-  dw CODE_35CFE9                        ; $35CC14
+  dw SMW_GoalTally_00                   ; $35CC0E
+  dw SMW_GoalTally_01                   ; $35CC10
+  dw SMW_GoalTally_02                   ; $35CC12
+  dw SMW_GoalTally_03                   ; $35CC14
   incbin "!baserom":$1ACC16..$1ACC66    ; $35CC16-$35CC65 (80 bytes)
-CODE_35CC66:
+SMW_GoalTally_00:
   LDY.b #$00                            ; $35CC66
   LDX.w $0DB3                           ; $35CC68
   LDA.w $0F48,x                         ; $35CC6B
@@ -3795,14 +3795,14 @@ CODE_35CCE4:
   BNE CODE_35CCE4                       ; $35CCF7
 CODE_35CCF9:
   SEP.b #$10                            ; $35CCF9
-  JSR CODE_35CE4C                       ; $35CCFB
+  JSR SMW_CalcTimeBonus                 ; $35CCFB
   REP.b #$20                            ; $35CCFE
   STZ.b $00                             ; $35CD00
   LDA.b $02                             ; $35CD02
   STA.w $0F40                           ; $35CD04
   LDX.b #$42                            ; $35CD07
   LDY.b #$00                            ; $35CD09
-  JSR CODE_35CDFD                       ; $35CD0B
+  JSR SMW_WriteStripeDigits             ; $35CD0B
   LDX.b #$00                            ; $35CD0E
 CODE_35CD10:
   LDA.l $7F83BD,x                       ; $35CD10
@@ -3833,7 +3833,7 @@ DATA_35CD62:
 DATA_35CD63:
 ; data, 19 bytes (extent guessed); from read at $35CFBC
   incbin "!baserom":$1ACD63..$1ACD76    ; $35CD63-$35CD75 (19 bytes)
-CODE_35CD76:
+SMW_GoalTally_01:
   LDA.w $1900                           ; $35CD76
   BEQ CODE_35CDD5                       ; $35CD79
   DEC.w $1424                           ; $35CD7B
@@ -3895,7 +3895,7 @@ DATA_35CDEB:
 ; data, 18 bytes (extent guessed); from read at $35CE0D
   incbin "!baserom":$1ACDEB..$1ACDFD    ; $35CDEB-$35CDFC (18 bytes)
 
-CODE_35CDFD:
+SMW_WriteStripeDigits:
   LDA.l $7F837B,x                       ; $35CDFD
   AND.w #$FF00                          ; $35CE01
   STA.l $7F837B,x                       ; $35CE04
@@ -3927,12 +3927,12 @@ CODE_35CE2F:
   INY                                   ; $35CE33
   INY                                   ; $35CE34
   CPY.b #$14                            ; $35CE35
-  BNE CODE_35CDFD                       ; $35CE37
+  BNE SMW_WriteStripeDigits             ; $35CE37
   RTS                                   ; $35CE39
   incbin "!baserom":$1ACE3A..$1ACE4C    ; $35CE3A-$35CE4B (18 bytes)
 
-CODE_35CE4C:
-  REP.b #$20                            ; $35CE4C
+SMW_CalcTimeBonus:
+  REP.b #$20                            ; $35CE4C  timer $0F31-$0F33 x 50 -> score digits
   LDA.w $0F31                           ; $35CE4E
   ASL                                   ; $35CE51
   TAX                                   ; $35CE52
@@ -3985,7 +3985,7 @@ DATA_35CEC2:
 DATA_35CEC6:
 ; data, 4 bytes (extent guessed); from read at $35CEF2
   incbin "!baserom":$1ACEC6..$1ACECA    ; $35CEC6-$35CEC9 (4 bytes)
-CODE_35CECA:
+SMW_GoalTally_02:
   PHB                                   ; $35CECA
   PHK                                   ; $35CECB
   PLB                                   ; $35CECC
@@ -4072,7 +4072,7 @@ CODE_35CF59:
   ADC.w #$0006                          ; $35CF72
   TAX                                   ; $35CF75
   LDY.b #$00                            ; $35CF76
-  JSR CODE_35CDFD                       ; $35CF78
+  JSR SMW_WriteStripeDigits             ; $35CF78
   LDA.l $7F837B                         ; $35CF7B
   CLC                                   ; $35CF7F
   ADC.w #$0008                          ; $35CF80
@@ -4122,7 +4122,7 @@ CODE_35CFDC:
   STA.l $7F837B                         ; $35CFE2
   SEP.b #$30                            ; $35CFE6
   PLB                                   ; $35CFE8
-CODE_35CFE9:
+SMW_GoalTally_03:
   RTS                                   ; $35CFE9
   incbin "!baserom":$1ACFEA..$1AD608    ; $35CFEA-$35D607 (1566 bytes)
 DATA_35D608:
@@ -4176,8 +4176,8 @@ DATA_35D790:
 ; data, 6 bytes (extent guessed); from read at $35DA65
   incbin "!baserom":$1AD790..$1AD796    ; $35D790-$35D795 (6 bytes)
 
-CODE_35D796:
-  PHB                                   ; $35D796
+SMW_InitLevelEntry:
+  PHB                                   ; $35D796  entrance: SMW_LoadLevelPointers, player position $94/$96
   PHK                                   ; $35D797
   PLB                                   ; $35D798
   SEP.b #$30                            ; $35D799
@@ -4187,7 +4187,7 @@ CODE_35D796:
   LDY.w $1425                           ; $35D7A3
   BEQ CODE_35D7AB                       ; $35D7A6
 CODE_35D7A8:
-  JSR CODE_35DBAC                       ; $35D7A8
+  JSR SMW_SetScreenExit                 ; $35D7A8
 CODE_35D7AB:
   LDA.w $141A                           ; $35D7AB
   BNE CODE_35D7B3                       ; $35D7AE
@@ -4693,8 +4693,8 @@ DATA_35DBA9:
 ; data, 3 bytes (extent guessed); from read at $35DBBF
   incbin "!baserom":$1ADBA9..$1ADBAC    ; $35DBA9-$35DBAB (3 bytes)
 
-CODE_35DBAC:
-  LDY.b #$00                            ; $35DBAC
+SMW_SetScreenExit:
+  LDY.b #$00                            ; $35DBAC  $19B8,x for the current screen, INC $141A
   LDA.w $1B95                           ; $35DBAE
   BEQ CODE_35DBB5                       ; $35DBB1
   LDY.b #$01                            ; $35DBB3

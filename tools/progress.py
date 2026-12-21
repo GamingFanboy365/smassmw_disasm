@@ -111,7 +111,7 @@ def main():
            summary, "",
            "* **Classified**: ROM bytes whose role is known - traced code, pointer tables, "
            "data whose start *and* size are known from the code (DMA setups, loader calls, "
-           "SPC upload streams) or declared in `config/`, and end-of-bank `$FF` padding. "
+           "SPC upload streams) or declared in `config/`, and padding (end-of-bank `$FF` runs, and any run of 256+ identical `$00`/`$FF` bytes that no code or data reference covers). "
            "Data whose start is referenced but whose size is not yet known is reported as "
            "*probable data* and not counted.",
            "* **Named**: routines (call / jump / table targets) with a real name instead of "

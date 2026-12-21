@@ -14,21 +14,21 @@ org $248000
 ; Module 4 (Super Mario Bros. 3) - bank $24
 ;===========================================================================
   incbin "!baserom":$120000..$120920    ; $248000-$24891F (2336 bytes)
-CODE_248920:
-  LDX.b #$00                            ; $248920
+SMB3_FillLevelBG_TS01:
+  LDX.b #$00                            ; $248920  fill rows via $20:986D/$20:9809, then SMB3_ParseLevelData
 CODE_248922:
   LDA.b #$80                            ; $248922
-  JSL CODE_20986D                       ; $248924
-  JSL CODE_209809                       ; $248928
+  JSL SMB3_StoreTileAllScreens_Row0C    ; $248924
+  JSL SMB3_StoreTileAllScreens_Row00    ; $248928
   CPX.b #$F0                            ; $24892C
   BNE CODE_248922                       ; $24892E
-  JSL CODE_2098D0                       ; $248930
+  JSL SMB3_ParseLevelData               ; $248930
   RTL                                   ; $248934
 DATA_248935:
 ; data, 8 bytes (extent guessed); from read at $24894F
   incbin "!baserom":$120935..$12093D    ; $248935-$24893C (8 bytes)
-CODE_24893D:
-  LDA.b $0E                             ; $24893D
+SMB3_LvlObjVar_TS01:
+  LDA.b $0E                             ; $24893D  variable-size objects: index from $0E bits 5-7 and $0706 >> 4
   AND.b #$E0                            ; $24893F
   LSR                                   ; $248941
   LSR                                   ; $248942
@@ -96,7 +96,7 @@ DATA_24895A:
   dl CODE_23B024                        ; $2489E1
   dl CODE_2A8674                        ; $2489E4
   dl CODE_2A8394                        ; $2489E7
-CODE_2489EA:
+SMB3_LvlObjFixed_TS01:
   LDA.b $0E                             ; $2489EA
   AND.b #$E0                            ; $2489EC
   LSR                                   ; $2489EE
@@ -274,27 +274,27 @@ LEVEL_24A327:
 ; level, 38 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122327..$12234D    ; $24A327-$24A34C (38 bytes)
   incbin "!baserom":$12234D..$122DB8    ; $24A34D-$24ADB7 (2667 bytes)
-CODE_24ADB8:
-  LDX.b #$00                            ; $24ADB8
+SMB3_FillLevelBG_TS03:
+  LDX.b #$00                            ; $24ADB8  also tileset 14
 CODE_24ADBA:
   LDA.b #$02                            ; $24ADBA
-  JSL CODE_20986D                       ; $24ADBC
-  JSL CODE_209809                       ; $24ADC0
+  JSL SMB3_StoreTileAllScreens_Row0C    ; $24ADBC
+  JSL SMB3_StoreTileAllScreens_Row00    ; $24ADC0
   CPX.b #$10                            ; $24ADC4
   BNE CODE_24ADBA                       ; $24ADC6
 CODE_24ADC8:
   LDA.b #$02                            ; $24ADC8
-  JSL CODE_20986D                       ; $24ADCA
-  JSL CODE_209809                       ; $24ADCE
+  JSL SMB3_StoreTileAllScreens_Row0C    ; $24ADCA
+  JSL SMB3_StoreTileAllScreens_Row00    ; $24ADCE
   CPX.b #$F0                            ; $24ADD2
   BNE CODE_24ADC8                       ; $24ADD4
-  JSL CODE_2098D0                       ; $24ADD6
+  JSL SMB3_ParseLevelData               ; $24ADD6
   RTL                                   ; $24ADDA
 DATA_24ADDB:
 ; data, 8 bytes (extent guessed); from read at $24ADF5
   incbin "!baserom":$122DDB..$122DE3    ; $24ADDB-$24ADE2 (8 bytes)
-CODE_24ADE3:
-  LDA.b $0E                             ; $24ADE3
+SMB3_LvlObjVar_TS03:
+  LDA.b $0E                             ; $24ADE3  also tileset 14
   AND.b #$E0                            ; $24ADE5
   LSR                                   ; $24ADE7
   LSR                                   ; $24ADE8
@@ -395,7 +395,7 @@ DATA_24AE00:
   dl CODE_2A8674                        ; $24AEEA
   dl CODE_2AB753                        ; $24AEED
   dl CODE_2AB787                        ; $24AEF0
-CODE_24AEF3:
+SMB3_LvlObjFixed_TS03:
   LDA.b $0E                             ; $24AEF3
   AND.b #$E0                            ; $24AEF5
   LSR                                   ; $24AEF7
@@ -611,28 +611,28 @@ LEVEL_24DB5E:
 SMB3_UnrefLayout_24DD01:
   incbin "!baserom":$125D01..$125D28    ; $24DD01-$24DD27 (39 bytes)
   incbin "!baserom":$125D28..$126668    ; $24DD28-$24E667 (2368 bytes)
-CODE_24E668:
-  LDX.b #$00                            ; $24E668
+SMB3_FillLevelBG_TS04:
+  LDX.b #$00                            ; $24E668  also tileset 12
 CODE_24E66A:
   LDA.b #$80                            ; $24E66A
-  JSL CODE_20986D                       ; $24E66C
+  JSL SMB3_StoreTileAllScreens_Row0C    ; $24E66C
   LDA.b #$86                            ; $24E670
-  JSL CODE_209809                       ; $24E672
+  JSL SMB3_StoreTileAllScreens_Row00    ; $24E672
   CPX.b #$10                            ; $24E676
   BNE CODE_24E66A                       ; $24E678
 CODE_24E67A:
   LDA.b #$80                            ; $24E67A
-  JSL CODE_20986D                       ; $24E67C
-  JSL CODE_209809                       ; $24E680
+  JSL SMB3_StoreTileAllScreens_Row0C    ; $24E67C
+  JSL SMB3_StoreTileAllScreens_Row00    ; $24E680
   CPX.b #$F0                            ; $24E684
   BNE CODE_24E67A                       ; $24E686
-  JSL CODE_2098D0                       ; $24E688
+  JSL SMB3_ParseLevelData               ; $24E688
   RTL                                   ; $24E68C
 DATA_24E68D:
 ; data, 8 bytes (extent guessed); from read at $24E6A7
   incbin "!baserom":$12668D..$126695    ; $24E68D-$24E694 (8 bytes)
-CODE_24E695:
-  LDA.b $0E                             ; $24E695
+SMB3_LvlObjVar_TS04:
+  LDA.b $0E                             ; $24E695  also tileset 12
   AND.b #$E0                            ; $24E697
   LSR                                   ; $24E699
   LSR                                   ; $24E69A
@@ -652,21 +652,21 @@ CODE_24E695:
   TXA                                   ; $24E6AD
   JSL SMB3_JumpEngineLong               ; $24E6AE
 DATA_24E6B2:
-  dl CODE_24E7F9                        ; $24E6B2
-  dl CODE_24E821                        ; $24E6B5
-  dl CODE_24E821                        ; $24E6B8
-  dl CODE_24E876                        ; $24E6BB
-  dl CODE_24E8AC                        ; $24E6BE
-  dl CODE_24E8D9                        ; $24E6C1
-  dl CODE_24E8D9                        ; $24E6C4
+  dl SMB3_LvlGen_TS04V_00               ; $24E6B2
+  dl SMB3_LvlGen_TS04V_01               ; $24E6B5
+  dl SMB3_LvlGen_TS04V_01               ; $24E6B8
+  dl SMB3_LvlGen_TS04V_03               ; $24E6BB
+  dl SMB3_LvlGen_TS04V_04               ; $24E6BE
+  dl SMB3_LvlGen_TS04V_05               ; $24E6C1
+  dl SMB3_LvlGen_TS04V_05               ; $24E6C4
   dl CODE_23AC19                        ; $24E6C7
   dl CODE_23AC2A                        ; $24E6CA
   dl CODE_23AC42                        ; $24E6CD
   dl CODE_23AC61                        ; $24E6D0
-  dl CODE_24E9DE                        ; $24E6D3
+  dl SMB3_LvlGen_TS04V_0B               ; $24E6D3
   dl CODE_23AC80                        ; $24E6D6
   dl CODE_23ACAF                        ; $24E6D9
-  dl CODE_24E938                        ; $24E6DC
+  dl SMB3_LvlGen_TS04V_0E               ; $24E6DC
   dl CODE_23AA8A                        ; $24E6DF
   dl CODE_23AA8A                        ; $24E6E2
   dl CODE_23AA8A                        ; $24E6E5
@@ -697,18 +697,18 @@ DATA_24E6B2:
   dl CODE_23AF2A                        ; $24E730
   dl CODE_23AABC                        ; $24E733
   dl CODE_23A790                        ; $24E736
-  dl CODE_24E978                        ; $24E739
-  dl CODE_24E978                        ; $24E73C
-  dl CODE_24E978                        ; $24E73F
+  dl SMB3_LvlGen_TS04V_2D               ; $24E739
+  dl SMB3_LvlGen_TS04V_2D               ; $24E73C
+  dl SMB3_LvlGen_TS04V_2D               ; $24E73F
   dl CODE_23B074                        ; $24E742
   dl CODE_23B04A                        ; $24E745
   dl CODE_23B04A                        ; $24E748
   dl CODE_23B042                        ; $24E74B
-  dl CODE_24E99F                        ; $24E74E
+  dl SMB3_LvlGen_TS04V_34               ; $24E74E
   dl CODE_23B028                        ; $24E751
-  dl CODE_24EA6D                        ; $24E754
+  dl SMB3_LvlGen_TS04V_36               ; $24E754
   dl CODE_2AB77C                        ; $24E757
-CODE_24E75A:
+SMB3_LvlObjFixed_TS04:
   LDA.b $0E                             ; $24E75A
   AND.b #$E0                            ; $24E75C
   LSR                                   ; $24E75E
@@ -717,14 +717,14 @@ CODE_24E75A:
   TAX                                   ; $24E763
   JSL SMB3_JumpEngineLong               ; $24E764
 DATA_24E768:
-  dl CODE_24EA1B                        ; $24E768
-  dl CODE_24EA1C                        ; $24E76B
-  dl CODE_24EA1D                        ; $24E76E
-  dl CODE_24EA25                        ; $24E771
-  dl CODE_24EA52                        ; $24E774
+  dl SMB3_LvlGen_TS04F_00               ; $24E768
+  dl SMB3_LvlGen_TS04F_01               ; $24E76B
+  dl SMB3_LvlGen_TS04F_02               ; $24E76E
+  dl SMB3_LvlGen_TS04F_03               ; $24E771
+  dl SMB3_LvlGen_TS04F_04               ; $24E774
   dl CODE_23A699                        ; $24E777
-  dl CODE_24E7E8                        ; $24E77A
-  dl CODE_24E7E8                        ; $24E77D
+  dl SMB3_LvlGen_TS04F_06               ; $24E77A
+  dl SMB3_LvlGen_TS04F_06               ; $24E77D
   dl $000000                            ; $24E780
   dl $000000                            ; $24E783
   dl $000000                            ; $24E786
@@ -762,7 +762,7 @@ DATA_24E768:
 DATA_24E7E6:
 ; data, 2 bytes (extent guessed); from read at $24E7F2
   incbin "!baserom":$1267E6..$1267E8    ; $24E7E6-$24E7E7 (2 bytes)
-CODE_24E7E8:
+SMB3_LvlGen_TS04F_06:
   LDA.w $0706                           ; $24E7E8
   SEC                                   ; $24E7EB
   SBC.b #$06                            ; $24E7EC
@@ -771,7 +771,7 @@ CODE_24E7E8:
   LDA.l DATA_24E7E6,x                   ; $24E7F2
   STA.b [$2E],y                         ; $24E7F6
   RTL                                   ; $24E7F8
-CODE_24E7F9:
+SMB3_LvlGen_TS04V_00:
   JSR CODE_24EA81                       ; $24E7F9
   LDY.w $0700                           ; $24E7FC
   LDA.b #$4A                            ; $24E7FF
@@ -781,7 +781,7 @@ CODE_24E805:
   LDA.b #$4B                            ; $24E805
   STA.b [$2E],y                         ; $24E807
 CODE_24E809:
-  JSL CODE_23BEBB                       ; $24E809
+  JSL SMB3_LevelTileStepRight           ; $24E809
   DEX                                   ; $24E80D
   BNE CODE_24E805                       ; $24E80E
   LDA.b #$4C                            ; $24E810
@@ -796,7 +796,7 @@ DATA_24E819:
 DATA_24E81D:
 ; data, 4 bytes (extent guessed); from read at $24E856
   incbin "!baserom":$12681D..$126821    ; $24E81D-$24E820 (4 bytes)
-CODE_24E821:
+SMB3_LvlGen_TS04V_01:
   LDA.b $2E                             ; $24E821
   STA.b $00                             ; $24E823
   LDA.b $2F                             ; $24E825
@@ -819,7 +819,7 @@ CODE_24E848:
   LDA.l DATA_24E819,x                   ; $24E848
   STA.b [$2E],y                         ; $24E84C
 CODE_24E84E:
-  JSL CODE_23BEBB                       ; $24E84E
+  JSL SMB3_LevelTileStepRight           ; $24E84E
   DEC.b $02                             ; $24E852
   BNE CODE_24E848                       ; $24E854
   LDA.l DATA_24E81D,x                   ; $24E856
@@ -838,7 +838,7 @@ CODE_24E84E:
   AND.b #$01                            ; $24E871
   BNE CODE_24E836                       ; $24E873
   RTL                                   ; $24E875
-CODE_24E876:
+SMB3_LvlGen_TS04V_03:
   LDA.b $2E                             ; $24E876
   STA.b $00                             ; $24E878
   LDA.b $2F                             ; $24E87A
@@ -851,23 +851,23 @@ CODE_24E876:
 CODE_24E889:
   LDA.b #$81                            ; $24E889
   STA.b [$2E],y                         ; $24E88B
-  JSL CODE_23BEBB                       ; $24E88D
+  JSL SMB3_LevelTileStepRight           ; $24E88D
   DEX                                   ; $24E891
   BPL CODE_24E889                       ; $24E892
   LDA.w $070A                           ; $24E894
   CMP.b #$0C                            ; $24E897
   BNE CODE_24E8AB                       ; $24E899
-  JSR CODE_24EA8D                       ; $24E89B
+  JSR SMB3_LvlGenNextRow_TS04           ; $24E89B
   LDX.b $02                             ; $24E89E
 CODE_24E8A0:
   LDA.b #$25                            ; $24E8A0
   STA.b [$2E],y                         ; $24E8A2
-  JSL CODE_23BEBB                       ; $24E8A4
+  JSL SMB3_LevelTileStepRight           ; $24E8A4
   DEX                                   ; $24E8A8
   BPL CODE_24E8A0                       ; $24E8A9
 CODE_24E8AB:
   RTL                                   ; $24E8AB
-CODE_24E8AC:
+SMB3_LvlGen_TS04V_04:
   LDA.w $0706                           ; $24E8AC
   AND.b #$0F                            ; $24E8AF
   STA.b $02                             ; $24E8B1
@@ -879,7 +879,7 @@ CODE_24E8BC:
   LDA.b #$83                            ; $24E8BC
   STA.b [$2E],y                         ; $24E8BE
 CODE_24E8C0:
-  JSL CODE_23BEBB                       ; $24E8C0
+  JSL SMB3_LevelTileStepRight           ; $24E8C0
   DEC.b $02                             ; $24E8C4
   BNE CODE_24E8BC                       ; $24E8C6
   LDA.b #$84                            ; $24E8C8
@@ -894,7 +894,7 @@ DATA_24E8D1:
 DATA_24E8D5:
 ; data, 4 bytes (extent guessed); from read at $24E922
   incbin "!baserom":$1268D5..$1268D9    ; $24E8D5-$24E8D8 (4 bytes)
-CODE_24E8D9:
+SMB3_LvlGen_TS04V_05:
   LDA.b $2E                             ; $24E8D9
   STA.b $00                             ; $24E8DB
   LDA.b $2F                             ; $24E8DD
@@ -920,7 +920,7 @@ CODE_24E906:
   LDA.l DATA_24E8D1,x                   ; $24E906
   STA.b [$2E],y                         ; $24E90A
 CODE_24E90C:
-  JSL CODE_23BEBB                       ; $24E90C
+  JSL SMB3_LevelTileStepRight           ; $24E90C
   DEC.b $02                             ; $24E910
   BNE CODE_24E906                       ; $24E912
   CPX.b #$02                            ; $24E914
@@ -934,7 +934,7 @@ CODE_24E922:
   LDA.l DATA_24E8D5,x                   ; $24E922
 CODE_24E926:
   STA.b [$2E],y                         ; $24E926
-  JSR CODE_24EA8D                       ; $24E928
+  JSR SMB3_LvlGenNextRow_TS04           ; $24E928
   TXA                                   ; $24E92B
   ORA.b #$01                            ; $24E92C
   TAX                                   ; $24E92E
@@ -950,7 +950,7 @@ DATA_24E934:
 DATA_24E936:
 ; data, 2 bytes (extent guessed); from read at $24E966
   incbin "!baserom":$126936..$126938    ; $24E936-$24E937 (2 bytes)
-CODE_24E938:
+SMB3_LvlGen_TS04V_0E:
   REP.b #$20                            ; $24E938
   LDA.b $2E                             ; $24E93A
   STA.b $00                             ; $24E93C
@@ -970,12 +970,12 @@ CODE_24E958:
   LDA.l DATA_24E934,x                   ; $24E958
   STA.b [$2E],y                         ; $24E95C
 CODE_24E95E:
-  JSL CODE_23BEBB                       ; $24E95E
+  JSL SMB3_LevelTileStepRight           ; $24E95E
   DEC.b $03                             ; $24E962
   BNE CODE_24E958                       ; $24E964
   LDA.l DATA_24E936,x                   ; $24E966
   STA.b [$2E],y                         ; $24E96A
-  JSR CODE_24EA8D                       ; $24E96C
+  JSR SMB3_LvlGenNextRow_TS04           ; $24E96C
   INX                                   ; $24E96F
   CPX.b #$02                            ; $24E970
   BNE CODE_24E94C                       ; $24E972
@@ -983,7 +983,7 @@ CODE_24E95E:
 DATA_24E975:
 ; data, 3 bytes (extent guessed); from read at $24E98C
   incbin "!baserom":$126975..$126978    ; $24E975-$24E977 (3 bytes)
-CODE_24E978:
+SMB3_LvlGen_TS04V_2D:
   LDA.w $0706                           ; $24E978
   PHA                                   ; $24E97B
   SEC                                   ; $24E97C
@@ -1000,7 +1000,7 @@ CODE_24E978:
 CODE_24E98C:
   LDA.l DATA_24E975,x                   ; $24E98C
   STA.b [$2E],y                         ; $24E990
-  JSL CODE_23BEBB                       ; $24E992
+  JSL SMB3_LevelTileStepRight           ; $24E992
   DEC.b $02                             ; $24E996
   BPL CODE_24E98C                       ; $24E998
   RTL                                   ; $24E99A
@@ -1010,7 +1010,7 @@ DATA_24E99B:
 DATA_24E99D:
 ; data, 2 bytes (extent guessed); from read at $24E9C1
   incbin "!baserom":$12699D..$12699F    ; $24E99D-$24E99E (2 bytes)
-CODE_24E99F:
+SMB3_LvlGen_TS04V_34:
   LDA.b $2E                             ; $24E99F
   STA.b $00                             ; $24E9A1
   LDA.b $2F                             ; $24E9A3
@@ -1026,13 +1026,13 @@ CODE_24E9B3:
 CODE_24E9B7:
   LDA.l DATA_24E99B,x                   ; $24E9B7
   STA.b [$2E],y                         ; $24E9BB
-  JSL CODE_23BEBB                       ; $24E9BD
+  JSL SMB3_LevelTileStepRight           ; $24E9BD
   LDA.l DATA_24E99D,x                   ; $24E9C1
   STA.b [$2E],y                         ; $24E9C5
-  JSL CODE_23BEBB                       ; $24E9C7
+  JSL SMB3_LevelTileStepRight           ; $24E9C7
   DEC.b $03                             ; $24E9CB
   BPL CODE_24E9B7                       ; $24E9CD
-  JSR CODE_24EA8D                       ; $24E9CF
+  JSR SMB3_LvlGenNextRow_TS04           ; $24E9CF
   INX                                   ; $24E9D2
   CPX.b #$02                            ; $24E9D3
   BNE CODE_24E9B3                       ; $24E9D5
@@ -1046,7 +1046,7 @@ DATA_24E9DA:
 DATA_24E9DC:
 ; data, 2 bytes (extent guessed); from read at $24EA0C
   incbin "!baserom":$1269DC..$1269DE    ; $24E9DC-$24E9DD (2 bytes)
-CODE_24E9DE:
+SMB3_LvlGen_TS04V_0B:
   LDA.b $2E                             ; $24E9DE
   STA.b $00                             ; $24E9E0
   LDA.b $2F                             ; $24E9E2
@@ -1066,21 +1066,21 @@ CODE_24E9FE:
   LDA.l DATA_24E9DA,x                   ; $24E9FE
   STA.b [$2E],y                         ; $24EA02
 CODE_24EA04:
-  JSL CODE_23BEBB                       ; $24EA04
+  JSL SMB3_LevelTileStepRight           ; $24EA04
   DEC.b $03                             ; $24EA08
   BNE CODE_24E9FE                       ; $24EA0A
   LDA.l DATA_24E9DC,x                   ; $24EA0C
   STA.b [$2E],y                         ; $24EA10
-  JSR CODE_24EA8D                       ; $24EA12
+  JSR SMB3_LvlGenNextRow_TS04           ; $24EA12
   INX                                   ; $24EA15
   CPX.b #$02                            ; $24EA16
   BNE CODE_24E9F2                       ; $24EA18
   RTL                                   ; $24EA1A
-CODE_24EA1B:
+SMB3_LvlGen_TS04F_00:
   RTL                                   ; $24EA1B
-CODE_24EA1C:
+SMB3_LvlGen_TS04F_01:
   RTL                                   ; $24EA1C
-CODE_24EA1D:
+SMB3_LvlGen_TS04F_02:
   LDX.b #$00                            ; $24EA1D
   BRA CODE_24EA27                       ; $24EA1F
 DATA_24EA21:
@@ -1089,7 +1089,7 @@ DATA_24EA21:
 DATA_24EA23:
 ; data, 2 bytes (extent guessed); from read at $24EA38
   incbin "!baserom":$126A23..$126A25    ; $24EA23-$24EA24 (2 bytes)
-CODE_24EA25:
+SMB3_LvlGen_TS04F_03:
   LDX.b #$01                            ; $24EA25
 CODE_24EA27:
   LDY.w $0700                           ; $24EA27
@@ -1115,7 +1115,7 @@ CODE_24EA4B:
   LDA.l DATA_24EA23,x                   ; $24EA4B
   STA.b [$2E],y                         ; $24EA4F
   RTL                                   ; $24EA51
-CODE_24EA52:
+SMB3_LvlGen_TS04F_04:
   LDY.w $0700                           ; $24EA52
 CODE_24EA55:
   LDA.b [$2E],y                         ; $24EA55
@@ -1133,13 +1133,13 @@ CODE_24EA55:
   BRA CODE_24EA55                       ; $24EA6A
 CODE_24EA6C:
   RTL                                   ; $24EA6C
-CODE_24EA6D:
+SMB3_LvlGen_TS04V_36:
   JSR CODE_24EA81                       ; $24EA6D
   LDY.w $0700                           ; $24EA70
 CODE_24EA73:
   LDA.b #$66                            ; $24EA73
   STA.b [$2E],y                         ; $24EA75
-  JSL CODE_23BEBB                       ; $24EA77
+  JSL SMB3_LevelTileStepRight           ; $24EA77
   DEX                                   ; $24EA7B
   CPX.b #$FF                            ; $24EA7C
   BNE CODE_24EA73                       ; $24EA7E
@@ -1154,8 +1154,8 @@ CODE_24EA81:
   SEP.b #$20                            ; $24EA8A
   RTS                                   ; $24EA8C
 
-CODE_24EA8D:
-  REP.b #$20                            ; $24EA8D
+SMB3_LvlGenNextRow_TS04:
+  REP.b #$20                            ; $24EA8D  $2E/$2F = $00/$01, $0700 += $10 (next tile row), Y = $0700
   LDA.b $00                             ; $24EA8F
   STA.b $2E                             ; $24EA91
   SEP.b #$20                            ; $24EA93

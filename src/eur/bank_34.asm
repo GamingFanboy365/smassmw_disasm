@@ -18,8 +18,8 @@ DATA_34D678:
 ; data, 248 bytes (extent guessed); from read at $34D841
   incbin "!baserom":$1A5678..$1A5770    ; $34D678-$34D76F (248 bytes)
 
-CODE_34D770:
-  STA.l $7FC700,x                       ; $34D770
+SMW_ClearOWLayer2Map:
+  STA.l $7FC700,x                       ; $34D770  $7FC700.. columns
   STA.l $7FC8B0,x                       ; $34D774
   STA.l $7FCA60,x                       ; $34D778
   STA.l $7FCC10,x                       ; $34D77C
@@ -178,8 +178,8 @@ DATA_34DC02:
 ; data, 7 bytes (extent guessed); from read at $34DC15
   incbin "!baserom":$1A5C02..$1A5C09    ; $34DC02-$34DC08 (7 bytes)
 
-CODE_34DC09:
-  SEP.b #$30                            ; $34DC09
+SMW_LoadOverworldMap:
+  SEP.b #$30                            ; $34DC09  submap $1F11 of player $0DD6: tilemaps into $7EC700.. / $7FC700..
   LDA.w $0DD6                           ; $34DC0B
   LSR                                   ; $34DC0E
   LSR                                   ; $34DC0F
@@ -198,7 +198,7 @@ CODE_34DC09:
   LDX.w #$0000                          ; $34DC2C
   TXA                                   ; $34DC2F
 CODE_34DC30:
-  JSR CODE_34D770                       ; $34DC30
+  JSR SMW_ClearOWLayer2Map              ; $34DC30
   CPX.w #$01B0                          ; $34DC33
   BNE CODE_34DC30                       ; $34DC36
   REP.b #$30                            ; $34DC38
@@ -504,8 +504,8 @@ DATA_34F659:
 ; data, 16 bytes (extent guessed); from read at $34F6AF
   incbin "!baserom":$1A7659..$1A7669    ; $34F659-$34F668 (16 bytes)
 
-CODE_34F669:
-  PHB                                   ; $34F669
+SMW_InitOWSprites:
+  PHB                                   ; $34F669  $0DE8-$0EB5 sprite tables
   PHK                                   ; $34F66A
   PLB                                   ; $34F66B
   LDX.b #$0C                            ; $34F66C
@@ -545,7 +545,7 @@ CODE_34F6A5:
 CODE_34F6B2:
   PHA                                   ; $34F6B2
   STX.w $0DDE                           ; $34F6B3
-  JSR CODE_34F847                       ; $34F6B6
+  JSR SMW_RunOWSprite                   ; $34F6B6
   PLA                                   ; $34F6B9
   DEC                                   ; $34F6BA
   BNE CODE_34F6B2                       ; $34F6BB
@@ -561,20 +561,20 @@ DATA_34F6EC:
 DATA_34F6F4:
 ; data, 8 bytes (extent guessed); from read at $33E00B
   incbin "!baserom":$1A76F4..$1A76FC    ; $34F6F4-$34F6FB (8 bytes)
-DATA_34F6FC:
+SMW_ProcessOWSprites:
 ; data, 288 bytes (extent guessed); from read at $33DFFD
-  incbin "!baserom":$1A76FC..$1A781C    ; $34F6FC-$34F81B (288 bytes)
-CODE_34F81C:
+  incbin "!baserom":$1A76FC..$1A781C    ; $34F6FC-$34F81B (288 bytes)  $0DE5,x types
+SMW_OWSpr_00:
   RTS                                   ; $34F81C
   incbin "!baserom":$1A781D..$1A7847    ; $34F81D-$34F846 (42 bytes)
 
-CODE_34F847:
-  JSR CODE_34F870                       ; $34F847
-  BNE CODE_34F81C                       ; $34F84A
+SMW_RunOWSprite:
+  JSR CODE_34F870                       ; $34F847  JSL SMW_JumpEngine on $0DE5,x
+  BNE SMW_OWSpr_00                      ; $34F84A
   LDA.w $0DE5,x                         ; $34F84C
   JSL SMW_JumpEngine                    ; $34F84F
 DATA_34F853:
-  dw CODE_34F81C                        ; $34F853
+  dw SMW_OWSpr_00                       ; $34F853
   incbin "!baserom":$1A7855..$1A7869    ; $34F855-$34F868 (20 bytes)
 DATA_34F869:
 ; data, 7 bytes (extent guessed); from read at $34F890
@@ -582,7 +582,7 @@ DATA_34F869:
 
 CODE_34F870:
   LDY.w $0DE5,x                         ; $34F870
-  LDA.w CODE_34F81C,y                   ; $34F873
+  LDA.w SMW_OWSpr_00,y                  ; $34F873
   STA.b $00                             ; $34F876
   LDY.w $13D9                           ; $34F878
   CPY.b #$0A                            ; $34F87B

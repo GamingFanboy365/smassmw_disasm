@@ -811,8 +811,8 @@ DATA_37F1AA:
 ; data, 32 bytes (extent guessed); from read at $37F1D7
   incbin "!baserom":$1BF1AA..$1BF1CA    ; $37F1AA-$37F1C9 (32 bytes)
 
-CODE_37F1CA:
-  LDA.w $1540,x                         ; $37F1CA
+SMW_DrawSpriteTwoDigits:
+  LDA.w $1540,x                         ; $37F1CA  two digit tiles from $37F1AA[$1594/4] to OAM
   STA.b $04                             ; $37F1CD
   STZ.b $02                             ; $37F1CF
   LDA.w $1594,x                         ; $37F1D1
@@ -830,7 +830,7 @@ CODE_37F1CA:
   LDA.l DATA_37F1A0,x                   ; $37F1E3
   TAX                                   ; $37F1E7
   LDY.b #$20                            ; $37F1E8
-  JSR CODE_37F200                       ; $37F1EA
+  JSR SMW_DrawDigitTiles                ; $37F1EA
 CODE_37F1ED:
   PLA                                   ; $37F1ED
   AND.b #$0F                            ; $37F1EE
@@ -840,11 +840,11 @@ CODE_37F1ED:
   LDA.b #$20                            ; $37F1F6
   STA.b $02                             ; $37F1F8
   LDY.b #$54                            ; $37F1FA
-  JSR CODE_37F200                       ; $37F1FC
+  JSR SMW_DrawDigitTiles                ; $37F1FC
   RTL                                   ; $37F1FF
 
-CODE_37F200:
-  LDA.l DATA_37F0C8,x                   ; $37F200
+SMW_DrawDigitTiles:
+  LDA.l DATA_37F0C8,x                   ; $37F200  one digit from $37F0C8/$37F134 tile tables
   BMI CODE_37F24A                       ; $37F204
   CLC                                   ; $37F206
   ADC.b #$64                            ; $37F207
@@ -886,7 +886,7 @@ CODE_37F22A:
   INY                                   ; $37F245
   INY                                   ; $37F246
   INX                                   ; $37F247
-  BRA CODE_37F200                       ; $37F248
+  BRA SMW_DrawDigitTiles                ; $37F248
 CODE_37F24A:
   LDX.w $15E9                           ; $37F24A
   RTS                                   ; $37F24D
@@ -894,8 +894,8 @@ DATA_37F24E:
 ; data, 4 bytes (extent guessed); from read at $37F226
   incbin "!baserom":$1BF24E..$1BF252    ; $37F24E-$37F251 (4 bytes)
 
-CODE_37F252:
-  PHX                                   ; $37F252
+SMW_SetBonusValueFromSprite:
+  PHX                                   ; $37F252  $1900 = $37F1AA[$1594/4]; $50 -> JSL $32ACE5 with A=$0A
   LDA.w $1594,x                         ; $37F253
   LSR                                   ; $37F256
   LSR                                   ; $37F257
@@ -906,7 +906,7 @@ CODE_37F252:
   CMP.b #$50                            ; $37F261
   BNE CODE_37F26B                       ; $37F263
   LDA.b #$0A                            ; $37F265
-  JSL CODE_32ACE5                       ; $37F267
+  JSL SMW_GiveScoreAtSprite             ; $37F267
 CODE_37F26B:
   RTL                                   ; $37F26B
 DATA_37F26C:
@@ -928,8 +928,8 @@ DATA_37F659:
 ; data, 201 bytes (extent guessed); from read at $32A9A7
   incbin "!baserom":$1BF659..$1BF722    ; $37F659-$37F721 (201 bytes)
 
-CODE_37F722:
-  STZ.w $164A,x                         ; $37F722
+SMW_ClearSpriteTables:
+  STZ.w $164A,x                         ; $37F722  zero ~35 per-slot tables, $15A0,x = 1
   STZ.w $1632,x                         ; $37F725
   STZ.b $C2,x                           ; $37F728
   STZ.w $151C,x                         ; $37F72A
@@ -967,8 +967,8 @@ CODE_37F722:
   STA.w $15A0,x                         ; $37F787
   RTL                                   ; $37F78A
 
-CODE_37F78B:
-  PHY                                   ; $37F78B
+SMW_LoadSpritePalAndTweakers:
+  PHY                                   ; $37F78B  $15F6,x = palette/props from $37F3FE, then SMW_LoadSpriteTweakers
   PHX                                   ; $37F78C
   LDA.b $9E,x                           ; $37F78D
   TAX                                   ; $37F78F
@@ -976,12 +976,12 @@ CODE_37F78B:
   AND.b #$0F                            ; $37F794
   PLX                                   ; $37F796
   STA.w $15F6,x                         ; $37F797
-  JSL CODE_37F7A0                       ; $37F79A
+  JSL SMW_LoadSpriteTweakers            ; $37F79A
   PLY                                   ; $37F79E
   RTL                                   ; $37F79F
 
-CODE_37F7A0:
-  PHY                                   ; $37F7A0
+SMW_LoadSpriteTweakers:
+  PHY                                   ; $37F7A0  six tables by sprite number $9E -> $1656/$1662/$166E/$167A/$1686/$190F
   PHX                                   ; $37F7A1
   TXY                                   ; $37F7A2
   LDX.b $9E,y                           ; $37F7A3
@@ -1001,9 +1001,9 @@ CODE_37F7A0:
   PLY                                   ; $37F7D0
   RTL                                   ; $37F7D1
 
-CODE_37F7D2:
-  JSL CODE_37F722                       ; $37F7D2
-  JSL CODE_37F78B                       ; $37F7D6
+SMW_InitSpriteSlot:
+  JSL SMW_ClearSpriteTables             ; $37F7D2  SMW_ClearSpriteTables + SMW_LoadSpritePalAndTweakers; 67 callers
+  JSL SMW_LoadSpritePalAndTweakers      ; $37F7D6
   RTL                                   ; $37F7DA
 DATA_37F7DB:
 ; data, 1048 bytes (extent guessed); from read at $31CB2F
@@ -1021,18 +1021,18 @@ DATA_37FC37:
 ; data, 4 bytes (extent guessed); from read at $37FC83
   incbin "!baserom":$1BFC37..$1BFC3B    ; $37FC37-$37FC3A (4 bytes)
 
-CODE_37FC3B:
-  PHX                                   ; $37FC3B
+SMW_SpawnFourExtSprite10:
+  PHX                                   ; $37FC3B  4 x SMW_SpawnExtSprite10
   LDX.b #$03                            ; $37FC3C
 CODE_37FC3E:
-  JSL CODE_37FC47                       ; $37FC3E
+  JSL SMW_SpawnExtSprite10              ; $37FC3E
   DEX                                   ; $37FC42
   BPL CODE_37FC3E                       ; $37FC43
   PLX                                   ; $37FC45
   RTL                                   ; $37FC46
 
-CODE_37FC47:
-  LDY.b #$07                            ; $37FC47
+SMW_SpawnExtSprite10:
+  LDY.b #$07                            ; $37FC47  free $170B slot (0-7) = $10 at sprite $15E9's position, speeds $37FC33/$37FC37
 CODE_37FC49:
   LDA.w $170B,y                         ; $37FC49
   BEQ CODE_37FC52                       ; $37FC4C
