@@ -113,6 +113,24 @@ def main(argv=None):
     # Reports -----------------------------------------------------------
     stats = classify.classify(rom, t, cfg, em.labels, regions)
     routines = stats.pop("_routines")
+    cls = stats.pop("_cls")
+    os.makedirs(os.path.join(ROOT, "build", args.region), exist_ok=True)
+    # Unclassified runs (unknown / probable data), one per line, for annotation work.
+    with open(os.path.join(ROOT, "build", args.region, "unclassified.txt"), "w") as fh:
+        fh.write("# start      end        bytes  class     label at start / first bytes\n")
+        p = 0
+        while p < len(cls):
+            if cls[p] in (0, 5):
+                q = p
+                while q < len(cls) and cls[q] == cls[p] and q // emit.BANK == p // emit.BANK:
+                    q += 1
+                s0, s1 = pc_to_snes(p), pc_to_snes(q - 1)
+                lab = em.labels.by_pc.get(p, "")
+                fh.write(f"${s0:06X}  ${s1:06X}  {q - p:6d}  {'probable' if cls[p] == 5 else 'unknown':8}  "
+                         f"{lab} {rom[p:p + 8].hex(' ')}\n")
+                p = q
+            else:
+                p += 1
     write_data_map(regions, args.region)
     os.makedirs(os.path.join(ROOT, "progress"), exist_ok=True)
     with open(os.path.join(ROOT, "progress", f"{args.region}.json"), "w") as fh:

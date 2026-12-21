@@ -109,6 +109,7 @@ def classify(rom, t, cfg, labels, regions=()):
         "labels": {"total": total_labels, "named": named_labels},
         "unused_entries": len(cfg.unused),
         "_routines": sorted(routines),
+        "_cls": cls,
         "percent": {
             "classified": round(pct_class, 3),
             "named": round(pct_named, 3),
