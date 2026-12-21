@@ -613,7 +613,7 @@ CODE_048727:
   AND.w #$00FF                          ; $04873B
   ASL                                   ; $04873E
   TAX                                   ; $04873F
-  LDA.l DATA_00973E,x                   ; $048740
+  LDA.l Shell_ReciprocalTable,x         ; $048740
   STA.b $94                             ; $048744
   LDA.w #$0078                          ; $048746
   STA.b $96                             ; $048749
@@ -637,7 +637,7 @@ SMB1_ComputeIrisWindowTable_LineLoop:
   LSR                                   ; $048769
   SEP.b #$30                            ; $04876A
   TAX                                   ; $04876C
-  LDA.l DATA_0096BD,x                   ; $04876D
+  LDA.l Shell_IrisCircleTable,x         ; $04876D
   STA.w $4202                           ; $048771
   LDA.b $9A                             ; $048774
   STA.w $4203                           ; $048776

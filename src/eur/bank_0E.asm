@@ -248,7 +248,7 @@ CODE_0E821A:
   AND.w #$00FF                          ; $0E822E
   ASL                                   ; $0E8231
   TAX                                   ; $0E8232
-  LDA.l DATA_009777,x                   ; $0E8233
+  LDA.l Shell_ReciprocalTable,x         ; $0E8233
   STA.b $94                             ; $0E8237
   LDA.w #$0078                          ; $0E8239
   STA.b $96                             ; $0E823C
@@ -272,7 +272,7 @@ SMBLL_ComputeIrisWindowTable_LineLoop:
   LSR                                   ; $0E825C
   SEP.b #$30                            ; $0E825D
   TAX                                   ; $0E825F
-  LDA.l DATA_0096F6,x                   ; $0E8260
+  LDA.l Shell_IrisCircleTable,x         ; $0E8260
   STA.w $4202                           ; $0E8264
   LDA.b $9A                             ; $0E8267
   STA.w $4203                           ; $0E8269

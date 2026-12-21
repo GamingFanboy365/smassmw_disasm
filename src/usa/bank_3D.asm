@@ -9,7 +9,24 @@
 
 org $3D8000
 
-  incbin "!baserom":$1E8000..$1EA000    ; $3D8000-$3D9FFF (8192 bytes)
+DATA_3D8000:
+  incbin "!baserom":$1E8000..$1E8140    ; $3D8000-$3D813F (320 bytes)  SMB3 battle player tiles, table before $25:F8CE
+  incbin "!baserom":$1E8140..$1E8180    ; $3D8140-$3D817F (64 bytes)
+DATA_3D8180:
+  incbin "!baserom":$1E8180..$1E88C0    ; $3D8180-$3D88BF (1856 bytes)  SMB3 battle player tiles, table before $25:F8CE
+  incbin "!baserom":$1E88C0..$1E8900    ; $3D88C0-$3D88FF (64 bytes)
+DATA_3D8900:
+  incbin "!baserom":$1E8900..$1E8F80    ; $3D8900-$3D8F7F (1664 bytes)  SMB3 battle player tiles, table before $25:F8CE
+  incbin "!baserom":$1E8F80..$1E9000    ; $3D8F80-$3D8FFF (128 bytes)
+DATA_3D9000:
+  incbin "!baserom":$1E9000..$1E9140    ; $3D9000-$3D913F (320 bytes)  SMB3 battle player tiles, table before $25:F8CE
+  incbin "!baserom":$1E9140..$1E9180    ; $3D9140-$3D917F (64 bytes)
+DATA_3D9180:
+  incbin "!baserom":$1E9180..$1E98C0    ; $3D9180-$3D98BF (1856 bytes)  SMB3 battle player tiles, table before $25:F8CE
+  incbin "!baserom":$1E98C0..$1E9900    ; $3D98C0-$3D98FF (64 bytes)
+DATA_3D9900:
+  incbin "!baserom":$1E9900..$1E9F80    ; $3D9900-$3D9F7F (1664 bytes)  SMB3 battle player tiles, table before $25:F8CE
+  incbin "!baserom":$1E9F80..$1EA000    ; $3D9F80-$3D9FFF (128 bytes)
 GFX_3DA000:
 ; gfx, 8192 bytes (exact); from DMA at $25F11D, call at $20AFE7, contains $3DA800 (gfx)
   incbin "!baserom":$1EA000..$1EC000    ; $3DA000-$3DBFFF (8192 bytes)

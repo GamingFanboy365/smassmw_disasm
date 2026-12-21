@@ -9,7 +9,30 @@
 
 org $2F8000
 
-  incbin "!baserom":$178000..$17D100    ; $2F8000-$2FD0FF (20736 bytes)
+DATA_2F8000:
+  incbin "!baserom":$178000..$179100    ; $2F8000-$2F90FF (4352 bytes)  SMB2 player tiles, character base $0000
+  incbin "!baserom":$179100..$179200    ; $2F9100-$2F91FF (256 bytes)
+DATA_2F9200:
+  incbin "!baserom":$179200..$1792FD    ; $2F9200-$2F92FC (253 bytes)  SMB2 player tiles, character base $0000 (offsets $1200-$12FF)
+  incbin "!baserom":$1792FD..$179402    ; $2F92FD-$2F9401 (261 bytes)
+DATA_2F9402:
+  incbin "!baserom":$179402..$17A500    ; $2F9402-$2FA4FF (4350 bytes)  SMB2 player tiles, character base $1400
+  incbin "!baserom":$17A500..$17A600    ; $2FA500-$2FA5FF (256 bytes)
+DATA_2FA600:
+  incbin "!baserom":$17A600..$17A6FD    ; $2FA600-$2FA6FC (253 bytes)  SMB2 player tiles, character base $1400
+  incbin "!baserom":$17A6FD..$17A800    ; $2FA6FD-$2FA7FF (259 bytes)
+DATA_2FA800:
+  incbin "!baserom":$17A800..$17B900    ; $2FA800-$2FB8FF (4352 bytes)  SMB2 player tiles, character base $2800
+  incbin "!baserom":$17B900..$17BA00    ; $2FB900-$2FB9FF (256 bytes)
+DATA_2FBA00:
+  incbin "!baserom":$17BA00..$17BB00    ; $2FBA00-$2FBAFF (256 bytes)  SMB2 player tiles, character base $2800
+  incbin "!baserom":$17BB00..$17BC0B    ; $2FBB00-$2FBC0A (267 bytes)
+DATA_2FBC0B:
+  incbin "!baserom":$17BC0B..$17CD00    ; $2FBC0B-$2FCCFF (4341 bytes)  SMB2 player tiles, character base $3C00
+  incbin "!baserom":$17CD00..$17CE00    ; $2FCD00-$2FCDFF (256 bytes)
+DATA_2FCE00:
+  incbin "!baserom":$17CE00..$17CEFE    ; $2FCE00-$2FCEFD (254 bytes)  SMB2 player tiles, character base $3C00
+  incbin "!baserom":$17CEFE..$17D100    ; $2FCEFE-$2FD0FF (514 bytes)
 GFX_2FD100:
 ; gfx, 1792 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$17D100..$17D800    ; $2FD100-$2FD7FF (1792 bytes)

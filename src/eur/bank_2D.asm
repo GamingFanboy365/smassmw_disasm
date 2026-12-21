@@ -9,11 +9,21 @@
 
 org $2D8000
 
-  incbin "!baserom":$168000..$16A000    ; $2D8000-$2D9FFF (8192 bytes)
+DATA_2D8000:
+  incbin "!baserom":$168000..$168800    ; $2D8000-$2D87FF (2048 bytes)  SMB3 sprite gfx $2D:8000, $0350 table entry ($20:AD3B), $0800 bytes
+DATA_2D8800:
+  incbin "!baserom":$168800..$169000    ; $2D8800-$2D8FFF (2048 bytes)  SMB3 sprite gfx $2D:8800, $0350 table entry ($20:AD65), $0800 bytes
+DATA_2D9000:
+  incbin "!baserom":$169000..$169800    ; $2D9000-$2D97FF (2048 bytes)  SMB3 sprite gfx $2D:9000, $0350 table entry ($20:AD3B), $0800 bytes
+DATA_2D9800:
+  incbin "!baserom":$169800..$16A000    ; $2D9800-$2D9FFF (2048 bytes)  SMB3 sprite gfx $2D:9800, $0350 table entry ($20:AD65), $0800 bytes
 GFX_2DA000:
 ; gfx, 2048 bytes (exact); from call at $20AD11
   incbin "!baserom":$16A000..$16A800    ; $2DA000-$2DA7FF (2048 bytes)
-  incbin "!baserom":$16A800..$16B800    ; $2DA800-$2DB7FF (4096 bytes)
+DATA_2DA800:
+  incbin "!baserom":$16A800..$16B000    ; $2DA800-$2DAFFF (2048 bytes)  SMB3 sprite gfx $2D:A800, $0350 table entry ($20:AD65), $0800 bytes
+DATA_2DB000:
+  incbin "!baserom":$16B000..$16B800    ; $2DB000-$2DB7FF (2048 bytes)  SMB3 sprite gfx $2D:B000, $0350 table entry ($20:AD3B), $0800 bytes
 GFX_2DB800:
 ; gfx, 2048 bytes (exact); from call at $20D026
   incbin "!baserom":$16B800..$16C000    ; $2DB800-$2DBFFF (2048 bytes)
@@ -29,7 +39,10 @@ GFX_2DD000:
 GFX_2DD800:
 ; gfx, 2048 bytes (exact); from call at $20D026
   incbin "!baserom":$16D800..$16E000    ; $2DD800-$2DDFFF (2048 bytes)
-  incbin "!baserom":$16E000..$16F000    ; $2DE000-$2DEFFF (4096 bytes)
+DATA_2DE000:
+  incbin "!baserom":$16E000..$16E800    ; $2DE000-$2DE7FF (2048 bytes)  SMB3 sprite gfx $2D:E000, $0350 table entry ($20:AD3B), $0800 bytes
+DATA_2DE800:
+  incbin "!baserom":$16E800..$16F000    ; $2DE800-$2DEFFF (2048 bytes)  SMB3 sprite gfx $2D:E800, $0350 table entry ($20:AD65), $0800 bytes
 GFX_2DF000:
 ; gfx, 2048 bytes (exact); from call at $20D026
   incbin "!baserom":$16F000..$16F800    ; $2DF000-$2DF7FF (2048 bytes)

@@ -36,4 +36,7 @@ GFX_3AE000:
 GFX_3AE800:
 ; gfx, 2048 bytes (exact); from call at $20D01B, call at $20AD11, call at $20AD87
   incbin "!baserom":$1D6800..$1D7000    ; $3AE800-$3AEFFF (2048 bytes)
-  incbin "!baserom":$1D7000..$1D8000    ; $3AF000-$3AFFFF (4096 bytes)
+DATA_3AF000:
+  incbin "!baserom":$1D7000..$1D7800    ; $3AF000-$3AF7FF (2048 bytes)  SMB3 sprite gfx $3A:F000, $0350 table entry ($20:AD3B), $0800 bytes
+DATA_3AF800:
+  incbin "!baserom":$1D7800..$1D8000    ; $3AF800-$3AFFFF (2048 bytes)  SMB3 sprite gfx $3A:F800, $0350 table entry ($20:AD3B/$20:AD65), $0800 bytes

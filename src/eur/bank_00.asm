@@ -102,7 +102,8 @@ ShellStatePtrs_Lo:
   db ShellState_UploadGameSPC&$FF       ; $0080AD
   db ShellState_LaunchGame&$FF          ; $0080AE
   db ShellState_09&$FF                  ; $0080AF
-  incbin "!baserom":$0000B0..$0000B1    ; $0080B0-$0080B0 (1 bytes)
+DATA_0080B0:
+  incbin "!baserom":$0000B0..$0000B1    ; $0080B0-$0080B0 (1 bytes)  USA $00:80B0; EUR read at the same code. USA note: 11th entry of ShellStatePtrs_Lo (tables are 11 bytes apart: $80A6/$80B1/$80BC); entry = $00:0000
 ShellStatePtrs_Hi:
   db (ShellState_00>>8)&$FF             ; $0080B1
   db (ShellState_01>>8)&$FF             ; $0080B2
@@ -114,7 +115,8 @@ ShellStatePtrs_Hi:
   db (ShellState_UploadGameSPC>>8)&$FF  ; $0080B8
   db (ShellState_LaunchGame>>8)&$FF     ; $0080B9
   db (ShellState_09>>8)&$FF             ; $0080BA
-  incbin "!baserom":$0000BB..$0000BC    ; $0080BB-$0080BB (1 bytes)
+DATA_0080BB:
+  incbin "!baserom":$0000BB..$0000BC    ; $0080BB-$0080BB (1 bytes)  USA $00:80BB; EUR read at the same code. USA note: 11th entry of ShellStatePtrs_Hi
 ShellStatePtrs_Bank:
   db (ShellState_00>>16)&$FF            ; $0080BC
   db (ShellState_01>>16)&$FF            ; $0080BD
@@ -126,7 +128,8 @@ ShellStatePtrs_Bank:
   db (ShellState_UploadGameSPC>>16)&$FF ; $0080C3
   db (ShellState_LaunchGame>>16)&$FF    ; $0080C4
   db (ShellState_09>>16)&$FF            ; $0080C5
-  incbin "!baserom":$0000C6..$0000C7    ; $0080C6-$0080C6 (1 bytes)
+DATA_0080C6:
+  incbin "!baserom":$0000C6..$0000C7    ; $0080C6-$0080C6 (1 bytes)  USA $00:80C6; EUR read at the same code. USA note: 11th entry of ShellStatePtrs_Bank
 
 RunShellState:
   LDX.b $E0                             ; $0080C7  JML through the state tables, indexed by $E0
@@ -217,13 +220,13 @@ Shell_ExitToGameSelect_Copy:
   JMP Shell_MainLoop                    ; $008191
 GameEntryPtrs_Lo:
 ; data, 5 bytes (extent guessed); from read at $0081D5
-  incbin "!baserom":$000194..$000199    ; $008194-$008198 (5 bytes)  indexed by game; entry = bank:8000
+  incbin "!baserom":$000194..$000199    ; $008194-$008198 (5 bytes)  GameEntryPtrs_Lo, read at $00:81D5 indexed by game $D0 (0-4)
 GameEntryPtrs_Hi:
 ; data, 5 bytes (extent guessed); from read at $0081DB
-  incbin "!baserom":$000199..$00019E    ; $008199-$00819D (5 bytes)
+  incbin "!baserom":$000199..$00019E    ; $008199-$00819D (5 bytes)  GameEntryPtrs_Hi, read at $00:81DB, same index
 GameEntryPtrs_Bank:
 ; data, 5 bytes (extent guessed); from read at $0081E1
-  incbin "!baserom":$00019E..$0001A3    ; $00819E-$0081A2 (5 bytes)  $03, $0D, $11, $20, $30
+  incbin "!baserom":$00019E..$0001A3    ; $00819E-$0081A2 (5 bytes)  GameEntryPtrs_Bank, read at $00:81E1, same index
 ShellState_LaunchGame:
   LDX.b #$0F                            ; $0081A3  state 8: saves $70-$7F, clears WRAM, sets $7FFF00, JMLs to the game
 CODE_0081A5:
@@ -714,7 +717,8 @@ CODE_00851B:
   JSL DMA_ROMToWRAM                     ; $008596
   SEP.b #$20                            ; $00859A
   RTL                                   ; $00859C
-  incbin "!baserom":$00059D..$0005A7    ; $00859D-$0085A6 (10 bytes)
+Shell_GameSelectScrollByGame:
+  incbin "!baserom":$00059D..$0005A7    ; $00859D-$0085A6 (10 bytes)  USA $00:859B (4th value $0120 instead of $1120 in EUR); EUR read at $00:8505. USA note: 5 words, read at $00:8503 indexed by game $D0*2 (stored to $0214); ends at ShellScreenGFXUploaders
 DATA_0085A7:
   dw Shell_UploadTitleGFX               ; $0085A7
   dw Shell_UploadGameSelectGFX          ; $0085A9
@@ -1090,7 +1094,12 @@ Shell_ForceBlank:
   RTL                                   ; $008882
 ShellStateUsesOAM:
 ; data, 134 bytes (extent guessed); from read at $00808A
-  incbin "!baserom":$000883..$000909    ; $008883-$008908 (134 bytes)  per $E0: nonzero -> main loop clears and packs OAM
+  incbin "!baserom":$000883..$0008A3    ; $008883-$0088A2 (32 bytes)  per $E0: nonzero -> main loop clears and packs OAM
+Shell_SetupScreenParams:
+  incbin "!baserom":$0008A3..$0008BD    ; $0088A3-$0088BC (26 bytes)  USA $00:88A1; EUR read at $00:851B, $00:8520, $00:8525, $00:852A, $00:8531, $00:8536. USA note: 13 two-entry tables ($88A1,$88A3..$88B9), read at $00:8519-$00:8562 indexed by X = screen (0 title, 1 game select)
+  incbin "!baserom":$0008BD..$000905    ; $0088BD-$008904 (72 bytes)
+Shell_ScreenPalettePtrs:
+  incbin "!baserom":$000905..$000909    ; $008905-$008908 (4 bytes)  USA $00:8903; EUR read at $00:8588, $00:8A5E. USA note: 2 words, read at $00:8586 indexed by screen*2: $3C:8E00 / $3C:B400, 512 bytes to $7F:9200
 
 Shell_NMI_VRAMUploads:
   LDA.b #$43                            ; $008909  queued tile/tilemap DMAs during vblank
@@ -1677,13 +1686,14 @@ CODE_008D90:
   RTS                                   ; $008D92
 DefaultSaveDataOffsets:
 ; data, 8 bytes (extent guessed); from read at $008D53
-  incbin "!baserom":$000D93..$000D9B    ; $008D93-$008D9A (8 bytes)  per game (SMB1, LL, SMB2, SMB3) into DefaultSaveData
+  incbin "!baserom":$000D93..$000D9B    ; $008D93-$008D9A (8 bytes)  DefaultSaveDataOffsets, read at $00:8D51 indexed by ($70:0004&3)*2
 SaveSlotSizes:
 ; data, 8 bytes (extent guessed); from read at $008CCE
-  incbin "!baserom":$000D9B..$000DA3    ; $008D9B-$008DA2 (8 bytes)  per game, bytes incl. 2-byte checksum
+  incbin "!baserom":$000D9B..$000DA3    ; $008D9B-$008DA2 (8 bytes)  SaveSlotSizes, read at $00:8D4A with the same index
 DefaultSaveData:
 ; data, 288 bytes (extent guessed); from read at $008D5B
-  incbin "!baserom":$000DA3..$000EC3    ; $008DA3-$008EC2 (288 bytes)
+  incbin "!baserom":$000DA3..$000EC1    ; $008DA3-$008EC0 (286 bytes)  DefaultSaveData: largest copy is offset $1A + ($0106-2) bytes, loop at $00:8D59
+  incbin "!baserom":$000EC1..$000EC3    ; $008EC1-$008EC2 (2 bytes)
 
 Save_SMB1:
   PHX                                   ; $008EC3  called from SMB1; writes the slot at $70:0004
@@ -2183,7 +2193,8 @@ SRAM_StoreByteAndSum:
   ADC.b #$00                            ; $0092BF
   STA.b $01                             ; $0092C1
   RTS                                   ; $0092C3
-  incbin "!baserom":$0012C4..$001384    ; $0092C4-$009383 (192 bytes)
+Shell_RegionLockoutText:
+  incbin "!baserom":$0012C4..$001384    ; $0092C4-$009383 (192 bytes)  USA $00:92C5; EUR read at $00:93F8, $00:93FE, $00:9404, $00:940A. USA note: 4 rows x 48 bytes, copied at $00:93F9 from $92C5/$92F5/$9325/$9355 (X < $30)
 
 RegionLockoutScreen:
   JSR Shell_ClearRAMAndInitPPU          ; $009384  shown when the console region is wrong
@@ -2323,7 +2334,8 @@ CODE_0094BE:
   BIT.w $4212                           ; $0094BE
   BMI CODE_0094BE                       ; $0094C1
   JMP Shell_ErrorScreenLoop             ; $0094C3
-  incbin "!baserom":$0014C6..$001632    ; $0094C6-$009631 (364 bytes)
+Shell_CopierWarningText:
+  incbin "!baserom":$0014C6..$001632    ; $0094C6-$009631 (364 bytes)  7 rows x 52 bytes (EUR has one row more than USA), copied at $00:96C3 from $94C6..$95FE (X < $34)
 
 CopierWarningScreen:
   SEI                                   ; $009632  shown when the SRAM mirroring check fails
@@ -2405,12 +2417,12 @@ CODE_0096C3:
   CPX.b #$34                            ; $0096EF
   BNE CODE_0096C3                       ; $0096F1
   JMP Shell_ShowErrorScreen             ; $0096F3
-DATA_0096F6:
+Shell_IrisCircleTable:
 ; data, 129 bytes (extent guessed); from read at $04876D
-  incbin "!baserom":$0016F6..$001777    ; $0096F6-$009776 (129 bytes)
-DATA_009777:
+  incbin "!baserom":$0016F6..$001777    ; $0096F6-$009776 (129 bytes)  USA $00:96BD; EUR read at $00:8C7C, $00:8CB0, $04:876D, $0E:8260, $2A:FAEE. USA note: quarter circle $FF..$00, read at $04:876D, $0E:8244, $2A:FAEE with an index 0-128
+Shell_ReciprocalTable:
 ; data, 514 bytes (extent guessed); from read at $048740
-  incbin "!baserom":$001777..$001979    ; $009777-$009978 (514 bytes)
+  incbin "!baserom":$001777..$001979    ; $009777-$009978 (514 bytes)  USA $00:973E; EUR read at $00:93E0, $00:96AB, $04:8740, $0E:8233, $2A:FAA2. USA note: words 65536/n for n=0..256 (n=0,1: $FFFF), read at $04:8740, $0E:8217, $2A:FAA2 indexed by radius*2
 DATA_009979:
   dw Shell_TitleStep_Init               ; $009979
   dw Shell_TitleStep_FadeInLogo         ; $00997B
@@ -2895,7 +2907,7 @@ CODE_009DA5:
   RTS                                   ; $009DA5
 ShellTitleBGFrames:
 ; data, 70 bytes (extent guessed); from read at $009DF5
-  incbin "!baserom":$001DA6..$001DEC    ; $009DA6-$009DEB (70 bytes)  $07:xxxx tilemap sources for NMI $E5 upload
+  incbin "!baserom":$001DA6..$001DEC    ; $009DA6-$009DEB (70 bytes)  title BG frame words, loop at $00:9E07 steps X by 2 until CPX #$46
 Shell_TitleStep_PlayExitAnim:
   LDA.b $FD                             ; $009DEC  $E5 = next BG frame from ShellTitleBGFrames; then $E0=1
   LSR                                   ; $009DEE
@@ -2917,7 +2929,8 @@ Shell_TitleStep_PlayExitAnim:
 CODE_009E0F:
   SEP.b #$20                            ; $009E0F
   RTS                                   ; $009E11
-  incbin "!baserom":$001E12..$001E26    ; $009E12-$009E25 (20 bytes)
+DATA_009E12:
+  incbin "!baserom":$001E12..$001E26    ; $009E12-$009E25 (20 bytes)  USA $00:9E1A; EUR read at $00:9E3B. USA note: title logo sprite tiles, 5 rows x 4 columns (loop $00:9E35-$00:9E72)
 
 Shell_DrawIntroLogoSprites:
   LDY.b #$00                            ; $009E26  4x4 grid of 16x16 sprites at $60-$A0
@@ -2962,7 +2975,8 @@ CODE_009E31:
   CMP.b #$A0                            ; $009E68
   BCC CODE_009E2D                       ; $009E6A
   RTS                                   ; $009E6C
-  incbin "!baserom":$001E6D..$001E9D    ; $009E6D-$009E9C (48 bytes)
+DATA_009E6D:
+  incbin "!baserom":$001E6D..$001E9D    ; $009E6D-$009E9C (48 bytes)  USA $00:9E75; EUR read at $00:9EA9, $00:9EB0. USA note: two 24-byte color tables $9E75/$9E8D, read at $00:9EB1/$00:9EB8 with Y = 6*$23 + 0..5 ($23 < 4)
 
 Shell_CycleIntroLogoPalette:
   LDA.b $23                             ; $009E9D  $7F:93EC/$7F:93FA colours from tables
@@ -3229,7 +3243,9 @@ Shell_DrawSpriteRowY54:
   BNE Shell_DrawSpriteRowY54            ; $00A0A5
 CODE_00A0A7:
   RTS                                   ; $00A0A7
-  incbin "!baserom":$0020A8..$0020F6    ; $00A0A8-$00A0F5 (78 bytes)
+DATA_00A0A8:
+  incbin "!baserom":$0020A8..$0020EC    ; $00A0A8-$00A0EB (68 bytes)  USA $00:A0B1; EUR read at the same code. USA note: game-select sprite tiles, read at $00:9F51/$00:9F94/$00:9FC5/$00:9FF4 as $A0B0+X, X = 1..$44 (emulator watch confirms)
+  incbin "!baserom":$0020EC..$0020F6    ; $00A0EC-$00A0F5 (10 bytes)
 ShellState_FadeOutToGame:
   DEC.w $0100                           ; $00A0F6  DEC $0100 to 0, then state 7
   BNE CODE_00A106                       ; $00A0F9
@@ -3319,7 +3335,8 @@ CODE_00A181:
   BCC CODE_00A150                       ; $00A1A0
   SEP.b #$10                            ; $00A1A2
   RTS                                   ; $00A1A4
-  incbin "!baserom":$0021A5..$0021AA    ; $00A1A5-$00A1A9 (5 bytes)
+DATA_00A1A5:
+  incbin "!baserom":$0021A5..$0021AA    ; $00A1A5-$00A1A9 (5 bytes)  USA $00:A196; EUR read at $00:A218, $00:A259. USA note: one byte per game, read at $00:A209/$00:A24A
 ShellState_02:
   LDA.b $E1                             ; $00A1AA
   BNE CODE_00A1EF                       ; $00A1AC
@@ -3898,7 +3915,9 @@ CODE_00A5C3:
   LDA.w $A5DE,x                         ; $00A5D3
   STA.l $700005                         ; $00A5D6
   RTL                                   ; $00A5DA
-  incbin "!baserom":$0025DB..$0025FD    ; $00A5DB-$00A5FC (34 bytes)
+  incbin "!baserom":$0025DB..$0025DD    ; $00A5DB-$00A5DC (2 bytes)
+DATA_00A5DD:
+  incbin "!baserom":$0025DD..$0025FD    ; $00A5DD-$00A5FC (32 bytes)  USA $00:A5CA; EUR read at $00:A157, $00:A5CC, $00:A5D3, $00:A608. USA note: 16 SRAM slot offsets (file*4 + game), read at $00:A148/$00:A5BB/$00:A5C2/$00:A5F5
 
 Save_EraseSlot:
   LDA.b $D1                             ; $00A5FD  marks slot (file*4+game) $FFFF, then Shell_CheckSRAM rebuilds it
@@ -4136,7 +4155,15 @@ CODE_00A7B4:
   CPX.b #$0C                            ; $00A7DA
   BNE CODE_00A7B4                       ; $00A7DC
   RTS                                   ; $00A7DE
-  incbin "!baserom":$0027DF..$00287B    ; $00A7DF-$00A87A (156 bytes)
+DATA_00A7DF:
+  incbin "!baserom":$0027DF..$0027F5    ; $00A7DF-$00A7F4 (22 bytes)  USA $00:A7CB; EUR read at $00:A6AE. USA note: $FFFF-terminated word list, read at $00:A69B
+DATA_00A7F5:
+  incbin "!baserom":$0027F5..$002815    ; $00A7F5-$00A814 (32 bytes)  USA $00:A7E1; EUR read at $00:868A, $00:A732, $00:A738, $00:A73E, $00:A744. USA note: four 8-byte tables $A7E1/$A7E9/$A7F1/$A7F9, X < 8 ($00:A71E-$00:A730)
+  incbin "!baserom":$002815..$00282F    ; $00A815-$00A82E (26 bytes)
+DATA_00A82F:
+  incbin "!baserom":$00282F..$002833    ; $00A82F-$00A832 (4 bytes)  USA $00:A81B; EUR read at $00:A6A3. USA note: file row offsets 0/$54/$A8/$FC, LDX $A81B,y at $00:A690
+DATA_00A833:
+  incbin "!baserom":$002833..$00287B    ; $00A833-$00A87A (72 bytes)  USA $00:A81F; EUR read at $00:A7B4, $00:A7BA, $00:A7C0, $00:A7C6, $00:A7CC, $00:A7D2. USA note: six 12-byte tables, X < $0C ($00:A7A0-$00:A7BE)
 
 Shell_QueueTileAnimFrame_7EDC:
   LDY.w $0227                           ; $00A87B  stripe at VRAM $7EDC, next delay to $0210
@@ -4170,7 +4197,11 @@ Shell_QueueTileAnimFrame_7EDC:
   STZ.w $0227                           ; $00A8C7
 CODE_00A8CA:
   RTS                                   ; $00A8CA
-  incbin "!baserom":$0028CB..$0028D7    ; $00A8CB-$00A8D6 (12 bytes)
+DATA_00A8CB:
+  incbin "!baserom":$0028CB..$0028D1    ; $00A8CB-$00A8D0 (6 bytes)  USA $00:A8B7; EUR read at $00:A893. USA note: animation stripe words, read at $00:A87F
+DATA_00A8D1:
+  incbin "!baserom":$0028D1..$0028D4    ; $00A8D1-$00A8D3 (3 bytes)  USA $00:A8BD; EUR read at $00:A8BD. USA note: animation delays read at $00:A8A9 until $80
+  incbin "!baserom":$0028D4..$0028D7    ; $00A8D4-$00A8D6 (3 bytes)
 
 Shell_QueueTileAnimFrame_7EFB:
   LDX.w $0227                           ; $00A8D7  3 stripes $7EFB/$7F1B/$7F3B
@@ -4230,7 +4261,7 @@ CODE_00A969:
   RTS                                   ; $00A969
 DATA_00A96A:
 ; data, 8 bytes (extent guessed); from read at $00A8F0
-  incbin "!baserom":$00296A..$002972    ; $00A96A-$00A971 (8 bytes)
+  incbin "!baserom":$00296A..$002972    ; $00A96A-$00A971 (8 bytes)  USA $00:A956; EUR read at $00:A8F0, $00:A8F7, $00:A90A, $00:A911, $00:A918, $00:A92B. USA note: eight 8-byte tables and 4 delays at $A996 (ends at $80), $00:A8DC-$00:A948
 DATA_00A972:
 ; data, 8 bytes (extent guessed); from read at $00A8F7
   incbin "!baserom":$002972..$00297A    ; $00A972-$00A979 (8 bytes)
@@ -4753,7 +4784,8 @@ CODE_00ADB6:
   DEC.b $02                             ; $00ADC2
   BNE Shell_BuildSMWFileCounts          ; $00ADC4
   RTS                                   ; $00ADC6
-  incbin "!baserom":$002DC7..$002DDF    ; $00ADC7-$00ADDE (24 bytes)
+DATA_00ADC7:
+  incbin "!baserom":$002DC7..$002DDF    ; $00ADC7-$00ADDE (24 bytes)  USA $00:ADB3; EUR read at $00:ACB3. USA note: 12 words, loop ends CPY #$18 ($00:ACA6)
 
 Shell_BuildFileWorldDigits:
   LDX.b #$00                            ; $00ADDF  digit tiles $0341+n for 4 files from ($00)
@@ -5187,7 +5219,8 @@ Shell_QueueButtonConfigTiles:
   STA.l $7F8000                         ; $00B145
   SEP.b #$20                            ; $00B149
   RTS                                   ; $00B14B
-  incbin "!baserom":$00314C..$003160    ; $00B14C-$00B15F (20 bytes)
+DATA_00B14C:
+  incbin "!baserom":$00314C..$003160    ; $00B14C-$00B15F (20 bytes)  USA $00:B138; EUR read at $00:B0EA, $00:B104, $00:B11C. USA note: $B138 and $B140: 4 words by game ($00:B0D6/$00:B108), $B148: 2 words by $70:0006&1 ($00:B0F0)
 
 Shell_QueueFileCursor:
   REP.b #$20                            ; $00B160  cursor tile $034F on row $D1
@@ -5238,7 +5271,8 @@ CODE_00B1A3:
   STA.l $7F8000                         ; $00B1BA
   SEP.b #$20                            ; $00B1BE
   RTS                                   ; $00B1C0
-  incbin "!baserom":$0031C1..$0031CB    ; $00B1C1-$00B1CA (10 bytes)
+DATA_00B1C1:
+  incbin "!baserom":$0031C1..$0031CB    ; $00B1C1-$00B1CA (10 bytes)  USA $00:B1AD; EUR read at $00:B18D. USA note: 5 words by game, read at $00:B179
 
 Shell_QueueFileWorldDigit:
   PHX                                   ; $00B1CB
@@ -5361,7 +5395,8 @@ Shell_QueueFileLevelDigit_SMBLL:
   PLY                                   ; $00B2B0
   PLX                                   ; $00B2B1
   RTS                                   ; $00B2B2
-  incbin "!baserom":$0032B3..$0032BF    ; $00B2B3-$00B2BE (12 bytes)
+DATA_00B2B3:
+  incbin "!baserom":$0032B3..$0032BF    ; $00B2B3-$00B2BE (12 bytes)  USA $00:B29F; EUR read at $00:B1E6, $00:B242. USA note: $B29F: 4 words by game ($00:B1D2), $B2A7: 2 words ($00:B22E)
 ShellState_OpenEraseWindow:
   REP.b #$30                            ; $00B2BF  4 frames of rows, then state 4
   LDA.w $0218                           ; $00B2C1
@@ -5547,7 +5582,12 @@ CODE_00B413:
   STZ.b $1A                             ; $00B432
 CODE_00B434:
   RTL                                   ; $00B434
-  incbin "!baserom":$003435..$003533    ; $00B435-$00B532 (254 bytes)
+DATA_00B435:
+  incbin "!baserom":$003435..$00345D    ; $00B435-$00B45C (40 bytes)  USA $00:B421; EUR read at $00:B2D7, $00:B2DF, $00:B2FC, $00:B30B, $00:B314, $00:B31C. USA note: erase window open/close: four 5-word tables $B421/$B42B/$B435/$B43F by game ($00:B2C3, $00:B39B)
+DATA_00B45D:
+  incbin "!baserom":$00345D..$00346D    ; $00B45D-$00B46C (16 bytes)  USA $00:B449 (pointer words +$14 in EUR); EUR read at $00:B2EC, $00:B329. USA note: two 4-word pointer tables $B449/$B451 indexed by $0221 (< 4)
+DATA_00B46D:
+  incbin "!baserom":$00346D..$003533    ; $00B46D-$00B532 (198 bytes)  USA $00:B459; EUR read at $00:B3BC, $00:B3F1. USA note: nine 22-byte stripe rows, pointed to by the $B449/$B451 tables (last one #$B509)
 ShellState_04:
   LDA.b $F6                             ; $00B533
   ORA.b $F7                             ; $00B535
@@ -5765,10 +5805,15 @@ CODE_00B6CD:
   SEP.b #$30                            ; $00B6E2
   PLB                                   ; $00B6E4
   RTL                                   ; $00B6E5
-  incbin "!baserom":$0036E6..$00371C    ; $00B6E6-$00B71B (54 bytes)
+DATA_00B6E6:
+  incbin "!baserom":$0036E6..$003704    ; $00B6E6-$00B703 (30 bytes)  USA $00:B6D6; EUR read at $00:B562, $00:B5F9, $00:B60A, $00:B63A, $00:B64E. USA note: three 5-word tables by game ($00:B54E, $00:B5E5/$00:B628, $00:B5F7/$00:B63D)
+DATA_00B704:
+  incbin "!baserom":$003704..$00371C    ; $00B704-$00B71B (24 bytes)  USA $00:B6F4; EUR read at $00:B6A5. USA note: tiles for the erased-file stripe, read at $00:B695
 SMWSaveFileOffsets:
 ; data, 11 bytes (extent guessed); from read at $00B6C4
-  incbin "!baserom":$00371C..$003727    ; $00B71C-$00B726 (11 bytes)
+  incbin "!baserom":$00371C..$003724    ; $00B71C-$00B723 (8 bytes)  SMW save file offsets, ($00&3)*2 at $00:B6B4/$00:A55E
+DATA_00B724:
+  incbin "!baserom":$003724..$003727    ; $00B724-$00B726 (3 bytes)  USA $00:B714; EUR read at $00:A33E. USA note: cursor deltas 0/+1/-1 by up/down bits, X = 0..2 at $00:A32D
 
 Shell_AnimateTitleTilemapAlt:
   PHB                                   ; $00B727  timers $020F/$0211
@@ -5890,10 +5935,10 @@ CODE_00B80C:
   RTS                                   ; $00B80C
 DATA_00B80D:
 ; data, 8 bytes (extent guessed); from read at $00B7D3
-  incbin "!baserom":$00380D..$003815    ; $00B80D-$00B814 (8 bytes)
+  incbin "!baserom":$00380D..$003815    ; $00B80D-$00B814 (8 bytes)  USA $00:B7FD (pointer words +$10 in EUR); EUR read at $00:B7D3. USA note: title tile-animation pointer table (index &3)
 DATA_00B815:
 ; data, 22 bytes (extent guessed); from read at $00B7F0
-  incbin "!baserom":$003815..$00382B    ; $00B815-$00B82A (22 bytes)
+  incbin "!baserom":$003815..$00382B    ; $00B815-$00B82A (22 bytes)  USA $00:B805 (pointer words +$10 in EUR); EUR read at $00:B7F0. USA note: title tile-animation table (index < $0B)
 
 Shell_TitleTileAnim_0392:
   REP.b #$30                            ; $00B82B
@@ -5911,7 +5956,7 @@ Shell_TitleTileAnim_0392:
   RTS                                   ; $00B847
 DATA_00B848:
 ; data, 4 bytes (extent guessed); from read at $00B835
-  incbin "!baserom":$003848..$00384C    ; $00B848-$00B84B (4 bytes)
+  incbin "!baserom":$003848..$00384C    ; $00B848-$00B84B (4 bytes)  USA $00:B838 (pointer words +$10 in EUR); EUR read at $00:B835. USA note: title tile-animation table (index &1)
 
 Shell_TitleTileAnim_04EC:
   REP.b #$30                            ; $00B84C
@@ -5940,10 +5985,10 @@ CODE_00B881:
   RTS                                   ; $00B881
 DATA_00B882:
 ; data, 4 bytes (extent guessed); from read at $00B856
-  incbin "!baserom":$003882..$003886    ; $00B882-$00B885 (4 bytes)
+  incbin "!baserom":$003882..$003886    ; $00B882-$00B885 (4 bytes)  USA $00:B872 (pointer words +$10 in EUR); EUR read at $00:B856. USA note: title tile-animation table (index &1)
 DATA_00B886:
 ; data, 8 bytes (extent guessed); from read at $00B86B
-  incbin "!baserom":$003886..$00388E    ; $00B886-$00B88D (8 bytes)
+  incbin "!baserom":$003886..$00388E    ; $00B886-$00B88D (8 bytes)  USA $00:B876; EUR read at $00:B86B. USA note: title tile-animation table (index &3)
 
 Shell_TitleTileAnim_05B4:
   REP.b #$30                            ; $00B88E
@@ -5980,10 +6025,34 @@ CODE_00B8CE:
   RTS                                   ; $00B8CE
 DATA_00B8CF:
 ; data, 4 bytes (extent guessed); from read at $00B898
-  incbin "!baserom":$0038CF..$0038D3    ; $00B8CF-$00B8D2 (4 bytes)
+  incbin "!baserom":$0038CF..$0038D3    ; $00B8CF-$00B8D2 (4 bytes)  USA $00:B8BF (pointer words +$10 in EUR); EUR read at $00:B898. USA note: title tile-animation table (index &1)
 DATA_00B8D3:
-; data, 55 bytes (extent guessed); from read at $00B8B2
-  incbin "!baserom":$0038D3..$00390A    ; $00B8D3-$00B909 (55 bytes)
+; data, 6 bytes (extent guessed); from read at $00B8B2
+  incbin "!baserom":$0038D3..$0038D9    ; $00B8D3-$00B8D8 (6 bytes)  USA $00:B8C3 (pointer words +$10 in EUR); EUR read at $00:B8B2. USA note: title tile-animation table (index < 3)
+
+Shell_UnusedTitleTileAnim_054E:
+  REP.b #$30                            ; $00B8D9
+  LDA.w $0207                           ; $00B8DB
+  AND.w #$0003                          ; $00B8DE
+  ASL                                   ; $00B8E1
+  TAX                                   ; $00B8E2
+  LDA.w $B904,x                         ; $00B8E3
+  STA.b $00                             ; $00B8E6
+  LDA.w #$054E                          ; $00B8E8
+  STA.b $04                             ; $00B8EB
+  JSR Shell_PatchTitleTilemap           ; $00B8ED
+  SEP.b #$30                            ; $00B8F0
+  INC.w $0207                           ; $00B8F2
+  LDA.w $0207                           ; $00B8F5
+  AND.b #$0F                            ; $00B8F8
+  CMP.b #$03                            ; $00B8FA
+  BNE CODE_00B903                       ; $00B8FC
+  LDA.b #$80                            ; $00B8FE
+  STA.w $0207                           ; $00B900
+CODE_00B903:
+  RTS                                   ; $00B903
+DATA_00B904:
+  incbin "!baserom":$003904..$00390A    ; $00B904-$00B909 (6 bytes)  USA $00:B8F4 (pointer words +$10 in EUR); EUR read at the same code. USA note: table of the unreferenced routine at $00:B8C9
 
 Shell_TitleTileAnim_00F4:
   REP.b #$30                            ; $00B90A
@@ -6001,7 +6070,7 @@ Shell_TitleTileAnim_00F4:
   RTS                                   ; $00B926
 DATA_00B927:
 ; data, 8 bytes (extent guessed); from read at $00B914
-  incbin "!baserom":$003927..$00392F    ; $00B927-$00B92E (8 bytes)
+  incbin "!baserom":$003927..$00392F    ; $00B927-$00B92E (8 bytes)  USA $00:B917 (pointer words +$10 in EUR); EUR read at $00:B914. USA note: title tile-animation table (index &3)
 
 Shell_TitleTileAnim_0458:
   REP.b #$30                            ; $00B92F
@@ -6065,16 +6134,16 @@ Shell_TitleTileSet_045C:
   RTS                                   ; $00B9AD
 DATA_00B9AE:
 ; data, 20 bytes (extent guessed); from read at $00B939
-  incbin "!baserom":$0039AE..$0039C2    ; $00B9AE-$00B9C1 (20 bytes)
+  incbin "!baserom":$0039AE..$0039C2    ; $00B9AE-$00B9C1 (20 bytes)  USA $00:B99E (pointer words +$10 in EUR); EUR read at $00:B939. USA note: title tile-animation table (index < $0A)
 DATA_00B9C2:
 ; data, 20 bytes (extent guessed); from read at $00B946
-  incbin "!baserom":$0039C2..$0039D6    ; $00B9C2-$00B9D5 (20 bytes)
+  incbin "!baserom":$0039C2..$0039D6    ; $00B9C2-$00B9D5 (20 bytes)  USA $00:B9B2 (pointer words +$10 in EUR); EUR read at $00:B946. USA note: title tile-animation table (index < $0A)
 DATA_00B9D6:
 ; data, 8 bytes (extent guessed); from read at $00B981
-  incbin "!baserom":$0039D6..$0039DE    ; $00B9D6-$00B9DD (8 bytes)
+  incbin "!baserom":$0039D6..$0039DE    ; $00B9D6-$00B9DD (8 bytes)  USA $00:B9C6; EUR read at $00:B981. USA note: title tile-animation table (index &3)
 DATA_00B9DE:
 ; data, 8 bytes (extent guessed); from read at $00B988
-  incbin "!baserom":$0039DE..$0039E6    ; $00B9DE-$00B9E5 (8 bytes)
+  incbin "!baserom":$0039DE..$0039E6    ; $00B9DE-$00B9E5 (8 bytes)  USA $00:B9CE (pointer words +$10 in EUR); EUR read at $00:B988. USA note: title tile-animation table (index &3)
 
 Shell_TitleTileAnim_040E:
   REP.b #$30                            ; $00B9E6
@@ -6097,7 +6166,7 @@ CODE_00BA0C:
   RTS                                   ; $00BA0C
 DATA_00BA0D:
 ; data, 16 bytes (extent guessed); from read at $00B9F0
-  incbin "!baserom":$003A0D..$003A1D    ; $00BA0D-$00BA1C (16 bytes)
+  incbin "!baserom":$003A0D..$003A1D    ; $00BA0D-$00BA1C (16 bytes)  USA $00:B9FD (pointer words +$10 in EUR); EUR read at $00:B9F0. USA note: title tile-animation table (index < 8)
 
 Shell_TitleTileAnim_03EE:
   REP.b #$30                            ; $00BA1D
@@ -6138,13 +6207,13 @@ CODE_00BA69:
   RTS                                   ; $00BA69
 DATA_00BA6A:
 ; data, 4 bytes (extent guessed); from read at $00BA27
-  incbin "!baserom":$003A6A..$003A6E    ; $00BA6A-$00BA6D (4 bytes)
+  incbin "!baserom":$003A6A..$003A6E    ; $00BA6A-$00BA6D (4 bytes)  USA $00:BA5A (pointer words +$10 in EUR); EUR read at $00:BA27. USA note: title tile-animation table (index &1)
 DATA_00BA6E:
 ; data, 10 bytes (extent guessed); from read at $00BA44
-  incbin "!baserom":$003A6E..$003A78    ; $00BA6E-$00BA77 (10 bytes)
+  incbin "!baserom":$003A6E..$003A78    ; $00BA6E-$00BA77 (10 bytes)  USA $00:BA5E (pointer words +$10 in EUR); EUR read at $00:BA44. USA note: title tile-animation table (index < 5)
 DATA_00BA78:
 ; data, 10 bytes (extent guessed); from read at $00BA51
-  incbin "!baserom":$003A78..$003A82    ; $00BA78-$00BA81 (10 bytes)
+  incbin "!baserom":$003A78..$003A82    ; $00BA78-$00BA81 (10 bytes)  USA $00:BA68; EUR read at $00:BA51. USA note: title tile-animation table (index < 5)
 
 Shell_PatchTitleTilemap:
   PHX                                   ; $00BA82  word runs from ($00) into $7F:0000+$04; 0 = next row, <0 = end
@@ -6174,7 +6243,8 @@ CODE_00BAA5:
   PLY                                   ; $00BAA5
   PLX                                   ; $00BAA6
   RTS                                   ; $00BAA7
-  incbin "!baserom":$003AA8..$003EE2    ; $00BAA8-$00BEE1 (1082 bytes)
+Shell_TitleTilemapPatches:
+  incbin "!baserom":$003AA8..$003EE2    ; $00BAA8-$00BEE1 (1082 bytes)  USA $00:BA98; EUR read at $00:8C05. USA note: 43 word runs parsed back-to-back by Shell_PatchTitleTilemap $00:BA72 (0 = next row, negative = end); stream ends exactly at $BED1
 
 Shell_StepTitlePaletteWipe:
   LDA.b $22                             ; $00BEE2  every 4 frames writes more colours to $7F:9300
@@ -6272,10 +6342,13 @@ CODE_00BF7D:
   RTS                                   ; $00BF7D
 DATA_00BF7E:
 ; data, 30 bytes (extent guessed); from read at $00BF0D
-  incbin "!baserom":$003F7E..$003F9C    ; $00BF7E-$00BF9B (30 bytes)
+  incbin "!baserom":$003F7E..$003F9C    ; $00BF7E-$00BF9B (30 bytes)  USA $00:BF6E; EUR read at $00:BF0D, $00:BF2E. USA note: title palette wipe colors ($00:BED2-$00:BF49)
 DATA_00BF9C:
 ; data, 100 bytes (extent guessed); from read at $00BF43
-  incbin "!baserom":$003F9C..$004000    ; $00BF9C-$00BFFF (100 bytes)
+  incbin "!baserom":$003F9C..$003FAE    ; $00BF9C-$00BFAD (18 bytes)  USA $00:BF8C (pointer words +$10 in EUR); EUR read at $00:BF43. USA note: title palette wipe colors ($00:BED2-$00:BF49)
+DATA_00BFAE:
+  incbin "!baserom":$003FAE..$003FFE    ; $00BFAE-$00BFFD (80 bytes)  USA $00:BF9E; EUR read at the same code. USA note: title palette wipe colors ($00:BED2-$00:BF49)
+  incbin "!baserom":$003FFE..$004000    ; $00BFFE-$00BFFF (2 bytes)
 ; Lost Levels copy of SMB1 $04:D800-$04:FDC3 (called from banks $0D-$0F).
 
 SMBLL_QueuePlayerGFXUpload:
@@ -6345,10 +6418,10 @@ CODE_00C073:
   RTL                                   ; $00C082
 DATA_00C083:
 ; data, 32 bytes (extent guessed); from read at $00C06F
-  incbin "!baserom":$004083..$0040A3    ; $00C083-$00C0A2 (32 bytes)
+  incbin "!baserom":$004083..$0040A3    ; $00C083-$00C0A2 (32 bytes)  USA $00:C083; EUR read at $00:C06F. USA note: colors copied with X = $1E..0 at $00:C069
 DATA_00C0A3:
 ; data, 32 bytes (extent guessed); from read at $00C069
-  incbin "!baserom":$0040A3..$0040C3    ; $00C0A3-$00C0C2 (32 bytes)
+  incbin "!baserom":$0040A3..$0040C3    ; $00C0A3-$00C0C2 (32 bytes)  USA $00:C0A3; EUR read at $00:C069. USA note: colors copied with X = $1E..0 at $00:C06F
 
 SMBLL_QueueVictoryMessageText:
   PHB                                   ; $00C0C3  text by player and world>=9 into $1700 stripe buffer
@@ -6392,7 +6465,7 @@ CODE_00C0F2:
   TXY                                   ; $00C10D
   LDX.w $1700                           ; $00C10E
 CODE_00C111:
-  LDA.w DATA_00C12E,y                   ; $00C111
+  LDA.w SMBLL_VictoryMessageText,y      ; $00C111
   STA.w $1702,x                         ; $00C114
   INC                                   ; $00C117
   BEQ CODE_00C11E                       ; $00C118
@@ -6407,10 +6480,10 @@ CODE_00C11E:
   RTS                                   ; $00C125
 DATA_00C126:
 ; data, 8 bytes (extent guessed); from read at $00C10A
-  incbin "!baserom":$004126..$00412E    ; $00C126-$00C12D (8 bytes)
-DATA_00C12E:
+  incbin "!baserom":$004126..$00412E    ; $00C126-$00C12D (8 bytes)  USA $00:C126; EUR read at $00:C10A. USA note: string offsets, read at $00:C10A indexed by player*4 + (world&8)/4
+SMBLL_VictoryMessageText:
 ; data, 684 bytes (extent guessed); from read at $00C111
-  incbin "!baserom":$00412E..$0043DA    ; $00C12E-$00C3D9 (684 bytes)
+  incbin "!baserom":$00412E..$0043DA    ; $00C12E-$00C3D9 (684 bytes)  USA $00:C12E; EUR read at $00:C111. USA note: four $FF-terminated stripe strings copied at $00:C111 (offsets $0000/$00A4/$0156/$01FA)
 
 SMBLL_StepVictoryInputScript:
   PHX                                   ; $00C3DA  duration/value pairs -> $0F85/$0F86
@@ -6616,13 +6689,46 @@ CODE_00C586:
   RTL                                   ; $00C586
 DATA_00C587:
 ; data, 20 bytes (extent guessed); from read at $00C565
-  incbin "!baserom":$004587..$00459B    ; $00C587-$00C59A (20 bytes)
+  incbin "!baserom":$004587..$00459B    ; $00C587-$00C59A (20 bytes)  USA $00:C587; EUR read at $00:C565. USA note: SMBLL ending gfx chunk banks (words), read at $00:C565 indexed by $0F83*2 ($0F83 < 10)
 DATA_00C59B:
 ; data, 20 bytes (extent guessed); from read at $00C579
-  incbin "!baserom":$00459B..$0045AF    ; $00C59B-$00C5AE (20 bytes)
+  incbin "!baserom":$00459B..$0045AF    ; $00C59B-$00C5AE (20 bytes)  USA $00:C59B; EUR read at $00:C579. USA note: chunk source addresses, read at $00:C579
 DATA_00C5AF:
-; data, 126 bytes (extent guessed); from read at $00C573
-  incbin "!baserom":$0045AF..$00462D    ; $00C5AF-$00C62C (126 bytes)
+; data, 20 bytes (extent guessed); from read at $00C573
+  incbin "!baserom":$0045AF..$0045C3    ; $00C5AF-$00C5C2 (20 bytes)  USA $00:C5AF; EUR read at $00:C573. USA note: chunk VRAM addresses, read at $00:C573
+
+SMBLL_UnusedQueueEndingGfxChunk:
+  PHB                                   ; $00C5C3
+  PHK                                   ; $00C5C4
+  PLB                                   ; $00C5C5
+  PHX                                   ; $00C5C6
+  LDA.w $0F83                           ; $00C5C7
+  ASL                                   ; $00C5CA
+  TAX                                   ; $00C5CB
+  INC.w $0F83                           ; $00C5CC
+  LDA.w DATA_00C5F1,x                   ; $00C5CF
+  STA.w $0287                           ; $00C5D2
+  REP.b #$20                            ; $00C5D5
+  LDA.w #$0800                          ; $00C5D7
+  STA.w $0288                           ; $00C5DA
+  LDA.w DATA_00C619,x                   ; $00C5DD
+  STA.w $028A                           ; $00C5E0
+  LDA.w DATA_00C605,x                   ; $00C5E3
+  STA.w $0285                           ; $00C5E6
+  SEP.b #$20                            ; $00C5E9
+  INC.w $0B76                           ; $00C5EB
+  PLX                                   ; $00C5EE
+  PLB                                   ; $00C5EF
+  RTL                                   ; $00C5F0
+DATA_00C5F1:
+; data, 20 bytes (extent guessed); from read at $00C5CF
+  incbin "!baserom":$0045F1..$004605    ; $00C5F1-$00C604 (20 bytes)  USA $00:C5F1; EUR read at the same code. USA note: banks for the unreferenced copy at $00:C5C3 ($08, then $07 x9)
+DATA_00C605:
+; data, 20 bytes (extent guessed); from read at $00C5E3
+  incbin "!baserom":$004605..$004619    ; $00C605-$00C618 (20 bytes)  USA $00:C605; EUR read at the same code. USA note: source addresses for $00:C5C3
+DATA_00C619:
+; data, 20 bytes (extent guessed); from read at $00C5DD
+  incbin "!baserom":$004619..$00462D    ; $00C619-$00C62C (20 bytes)  USA $00:C619; EUR read at the same code. USA note: VRAM addresses for $00:C5C3
 
 SMBLL_SpawnEndingPowerUp:
   LDA.b #$2E                            ; $00C62D  enemy slot 9 = power-up ($2E) at the player's X, Y $18
@@ -9151,4 +9257,6 @@ SMBLL_QueuePushStartText:
   LDA.b #$15                            ; $00E5BE
   STA.w $1603                           ; $00E5C0
   RTS                                   ; $00E5C3
-  incbin "!baserom":$0065C4..$008000    ; $00E5C4-$00FFFF (6716 bytes)
+  incbin "!baserom":$0065C4..$007FC0    ; $00E5C4-$00FFBF (6652 bytes)
+DATA_00FFC0:
+  incbin "!baserom":$007FC0..$008000    ; $00FFC0-$00FFFF (64 bytes)  cartridge header (EUR title "MARIO_ALLSTARS+WORLD") and interrupt vectors

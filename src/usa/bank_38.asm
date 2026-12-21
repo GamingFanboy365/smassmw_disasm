@@ -40,7 +40,10 @@ GFX_389700:
 BIN_38A000:
 ; bin, 1024 bytes (exact); from DMA at $20AF6A
   incbin "!baserom":$1C2000..$1C2400    ; $38A000-$38A3FF (1024 bytes)
-  incbin "!baserom":$1C2400..$1C2C00    ; $38A400-$38ABFF (2048 bytes)
+DATA_38A400:
+  incbin "!baserom":$1C2400..$1C2800    ; $38A400-$38A7FF (1024 bytes)  SMB3: constant DMA source set up at $20:AF27, sent by $20:AF6A to VRAM $5800
+DATA_38A800:
+  incbin "!baserom":$1C2800..$1C2C00    ; $38A800-$38ABFF (1024 bytes)  SMB3: constant DMA source set up at $20:AF3A, sent by $20:AF6A to VRAM $5800
 BIN_38AC00:
 ; bin, 1024 bytes (exact); from DMA at $20AF6A
   incbin "!baserom":$1C2C00..$1C3000    ; $38AC00-$38AFFF (1024 bytes)

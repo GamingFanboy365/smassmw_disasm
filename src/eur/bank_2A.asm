@@ -1447,7 +1447,7 @@ CODE_2A8B47:
   RTL                                   ; $2A8B4A
 
 SMB3_FillVRAMRowsViaStripe:
-  REP.b #$20                            ; $2A8B4B  stripe fill entries (flag $40) at VRAM $1000, $1300, $1060, each sent via SMB3_DMAStripeBuf1602
+  REP.b #$20                            ; $2A8B4B  stripe fill entries (flag $40) at VRAM $1000, $1300, $1060, each sent via SMB3_DMAStripeBuf1602_Near
   LDA.w #$1000                          ; $2A8B4D
   XBA                                   ; $2A8B50
   STA.w $1602                           ; $2A8B51
@@ -6642,7 +6642,7 @@ CODE_2AFA93:
   AND.w #$00FF                          ; $2AFA9D
   ASL                                   ; $2AFAA0
   TAX                                   ; $2AFAA1
-  LDA.l DATA_009777,x                   ; $2AFAA2
+  LDA.l Shell_ReciprocalTable,x         ; $2AFAA2
   STA.b $A9                             ; $2AFAA6
   LDA.b $94                             ; $2AFAA8
   AND.w #$00FF                          ; $2AFAAA
@@ -6680,7 +6680,7 @@ CODE_2AFAD1:
   LSR                                   ; $2AFAEA
   SEP.b #$30                            ; $2AFAEB
   TAX                                   ; $2AFAED
-  LDA.l DATA_0096F6,x                   ; $2AFAEE
+  LDA.l Shell_IrisCircleTable,x         ; $2AFAEE
   STA.w $4202                           ; $2AFAF2
   LDA.b $81                             ; $2AFAF5
   STA.w $4203                           ; $2AFAF7
