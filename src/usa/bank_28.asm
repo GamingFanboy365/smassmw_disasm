@@ -376,18 +376,18 @@ SMB3_ObjMainPtrs:
   dl SMB3_ObjMain_9D                    ; $288432
   dl SMB3_ObjMain_B3                    ; $288435
 ; Per-ID player-touch table (180 x 3 bytes, run by $27:A49D). Not all entries are pointers: $08xx = ID the object becomes when stomped, $0400 = bonus score flag, $0000 = none.
-DATA_288438:
+SMB3_ObjTouchPtrs:
   dl SMB3_ObjInit_00                    ; $288438
-  dl CODE_288715                        ; $28843B
+  dl SMB3_ObjTouch_01                   ; $28843B
   dl SMB3_ObjInit_00                    ; $28843E
   dl SMB3_ObjInit_00                    ; $288441
-  dl CODE_288822                        ; $288444
-  dl CODE_2888BF                        ; $288447
+  dl SMB3_ObjTouch_04                   ; $288444
+  dl SMB3_ObjTouch_05                   ; $288447
   dl SMB3_ObjInit_00                    ; $28844A
   dl SMB3_ObjInit_00                    ; $28844D
   dl SMB3_ObjInit_00                    ; $288450
   dl SMB3_ObjInit_00                    ; $288453
-  dl CODE_288C47                        ; $288456
+  dl SMB3_ObjTouch_0A                   ; $288456
   dl SMB3_OneUpMushroomTouch            ; $288459
   dl SMB3_PowerUpTouch                  ; $28845C
   dl SMB3_SuperMushroomTouch            ; $28845F
@@ -401,7 +401,162 @@ DATA_288438:
   dl SMB3_ObjInit_00                    ; $288477
   dl SMB3_ObjInit_00                    ; $28847A
   dl SMB3_ObjInit_00                    ; $28847D
-  incbin "!baserom":$140480..$140654    ; $288480-$288653 (468 bytes)
+  dl $000400                            ; $288480
+  dl SMB3_ObjTouch_19                   ; $288483
+  dl SMB3_ObjTouch_1A                   ; $288486
+  dl SMB3_ObjTouch_1B                   ; $288489
+  dl SMB3_ObjInit_00                    ; $28848C
+  dl SMB3_ObjInit_00                    ; $28848F
+  dl SMB3_ObjTouch_1E                   ; $288492
+  dl SMB3_ObjInit_00                    ; $288495
+  dl SMB3_ObjInit_00                    ; $288498
+  dl SMB3_ObjTouch_21                   ; $28849B
+  dl SMB3_ObjTouch_21                   ; $28849E
+  dl SMB3_ObjTouch_21                   ; $2884A1
+  dl SMB3_ObjTouch_24                   ; $2884A4
+  dl SMB3_ObjInit_2B                    ; $2884A7
+  dl SMB3_ObjInit_2B                    ; $2884AA
+  dl SMB3_ObjInit_2B                    ; $2884AD
+  dl SMB3_ObjInit_2B                    ; $2884B0
+  dl SMB3_ObjInit_2B                    ; $2884B3
+  dl SMB3_ObjTouch_2A                   ; $2884B6
+  dl SMB3_ObjTouch_2B                   ; $2884B9
+  dl SMB3_ObjTouch_24                   ; $2884BC
+  dl SMB3_ObjInit_2B                    ; $2884BF
+  dl SMB3_ObjInit_2B                    ; $2884C2
+  dl SMB3_ObjTouch_2A                   ; $2884C5
+  dl SMB3_ObjTouch_2A                   ; $2884C8
+  dl SMB3_ObjTouch_2A                   ; $2884CB
+  dl SMB3_ObjTouch_2A                   ; $2884CE
+  dl SMB3_ObjTouch_2A                   ; $2884D1
+  dl SMB3_ObjInit_2B                    ; $2884D4
+  dl SMB3_ObjInit_2B                    ; $2884D7
+  dl SMB3_ObjInit_2B                    ; $2884DA
+  dl SMB3_ObjInit_2B                    ; $2884DD
+  dl SMB3_ObjInit_2B                    ; $2884E0
+  dl SMB3_ObjTouch_2A                   ; $2884E3
+  dl SMB3_ObjInit_2B                    ; $2884E6
+  dl SMB3_ObjTouch_2A                   ; $2884E9
+  dl SMB3_ObjInit_2B                    ; $2884EC
+  dl SMB3_ObjTouch_2A                   ; $2884EF
+  dl SMB3_ObjInit_2B                    ; $2884F2
+  dl SMB3_ObjTouch_3F                   ; $2884F5
+  dl SMB3_ObjInit_2B                    ; $2884F8
+  dl SMB3_ObjTouch_41                   ; $2884FB
+  dl SMB3_ObjTouch_2A                   ; $2884FE
+  dl SMB3_ObjTouch_2A                   ; $288501
+  dl SMB3_ObjInit_2B                    ; $288504
+  dl SMB3_ObjTouch_2A                   ; $288507
+  dl SMB3_ObjTouch_2A                   ; $28850A
+  dl SMB3_ObjInit_2B                    ; $28850D
+  dl SMB3_ObjInit_2B                    ; $288510
+  dl SMB3_ObjInit_2B                    ; $288513
+  dl SMB3_ObjInit_2B                    ; $288516
+  dl SMB3_ObjInit_2B                    ; $288519
+  dl SMB3_ObjInit_2B                    ; $28851C
+  dl SMB3_ObjInit_2B                    ; $28851F
+  dl SMB3_ObjInit_2B                    ; $288522
+  dl SMB3_ObjInit_2B                    ; $288525
+  dl SMB3_ObjInit_2B                    ; $288528
+  dl SMB3_ObjInit_2B                    ; $28852B
+  dl SMB3_ObjInit_2B                    ; $28852E
+  dl SMB3_ObjInit_2B                    ; $288531
+  dl SMB3_ObjInit_2B                    ; $288534
+  dl SMB3_ObjInit_2B                    ; $288537
+  dl SMB3_ObjInit_2B                    ; $28853A
+  dl SMB3_ObjInit_2B                    ; $28853D
+  dl SMB3_ObjInit_2B                    ; $288540
+  dl SMB3_ObjInit_2B                    ; $288543
+  dl SMB3_ObjInit_2B                    ; $288546
+  dl SMB3_ObjInit_2B                    ; $288549
+  dl SMB3_ObjInit_2B                    ; $28854C
+  dl SMB3_ObjInit_2B                    ; $28854F
+  dl SMB3_ObjInit_2B                    ; $288552
+  dl SMB3_ObjInit_2B                    ; $288555
+  dl SMB3_ObjInit_2B                    ; $288558
+  dl SMB3_ObjInit_2B                    ; $28855B
+  dl SMB3_ObjInit_2B                    ; $28855E
+  dl SMB3_ObjInit_2B                    ; $288561
+  dl SMB3_ObjInit_2B                    ; $288564
+  dl SMB3_ObjInit_2B                    ; $288567
+  dl SMB3_ObjInit_2B                    ; $28856A
+  dl SMB3_ObjInit_2B                    ; $28856D
+  dl $000870                            ; $288570
+  dl $000871                            ; $288573
+  dl SMB3_ObjInit_2B                    ; $288576
+  dl SMB3_ObjInit_2B                    ; $288579
+  dl $000000                            ; $28857C
+  dl $000000                            ; $28857F
+  dl $00086C                            ; $288582
+  dl $00086D                            ; $288585
+  dl $000000                            ; $288588
+  dl $000000                            ; $28858B
+  dl $000000                            ; $28858E
+  dl $000872                            ; $288591
+  dl $000872                            ; $288594
+  dl $000872                            ; $288597
+  dl $000000                            ; $28859A
+  dl $000000                            ; $28859D
+  dl $000000                            ; $2885A0
+  dl $000000                            ; $2885A3
+  dl $000000                            ; $2885A6
+  dl $000000                            ; $2885A9
+  dl $000000                            ; $2885AC
+  dl $000000                            ; $2885AF
+  dl $00087A                            ; $2885B2
+  dl $000000                            ; $2885B5
+  dl $00086C                            ; $2885B8
+  dl $000400                            ; $2885BB
+  dl $000400                            ; $2885BE
+  dl $000400                            ; $2885C1
+  dl $000000                            ; $2885C4
+  dl $000000                            ; $2885C7
+  dl $000400                            ; $2885CA
+  dl $000400                            ; $2885CD
+  dl $000000                            ; $2885D0
+  dl $000000                            ; $2885D3
+  dl $000000                            ; $2885D6
+  dl $000000                            ; $2885D9
+  dl $000000                            ; $2885DC
+  dl $000000                            ; $2885DF
+  dl $000000                            ; $2885E2
+  dl $000000                            ; $2885E5
+  dl SMB3_ObjInit_2B                    ; $2885E8
+  dl SMB3_ObjInit_2B                    ; $2885EB
+  dl SMB3_ObjInit_2B                    ; $2885EE
+  dl SMB3_ObjInit_2B                    ; $2885F1
+  dl SMB3_ObjInit_2B                    ; $2885F4
+  dl SMB3_ObjInit_2B                    ; $2885F7
+  dl SMB3_ObjInit_2B                    ; $2885FA
+  dl SMB3_ObjInit_2B                    ; $2885FD
+  dl SMB3_ObjInit_2B                    ; $288600
+  dl SMB3_ObjInit_2B                    ; $288603
+  dl SMB3_ObjInit_2B                    ; $288606
+  dl SMB3_ObjInit_2B                    ; $288609
+  dl SMB3_ObjInit_2B                    ; $28860C
+  dl SMB3_ObjInit_2B                    ; $28860F
+  dl SMB3_ObjInit_2B                    ; $288612
+  dl SMB3_ObjInit_2B                    ; $288615
+  dl SMB3_ObjInit_2B                    ; $288618
+  dl SMB3_ObjInit_2B                    ; $28861B
+  dl SMB3_ObjInit_2B                    ; $28861E
+  dl SMB3_ObjInit_2B                    ; $288621
+  dl SMB3_ObjInit_2B                    ; $288624
+  dl SMB3_ObjInit_2B                    ; $288627
+  dl SMB3_ObjInit_2B                    ; $28862A
+  dl SMB3_ObjInit_2B                    ; $28862D
+  dl SMB3_ObjInit_2B                    ; $288630
+  dl SMB3_ObjInit_2B                    ; $288633
+  dl SMB3_ObjInit_2B                    ; $288636
+  dl SMB3_ObjInit_2B                    ; $288639
+  dl SMB3_ObjInit_2B                    ; $28863C
+  dl SMB3_ObjInit_2B                    ; $28863F
+  dl SMB3_ObjInit_2B                    ; $288642
+  dl SMB3_ObjInit_2B                    ; $288645
+  dl $000000                            ; $288648
+  dl $000000                            ; $28864B
+  dl $000000                            ; $28864E
+  dl $000000                            ; $288651
 SMB3_ObjInit_PatrolSwimmer:
   INC.w $06B7,x                         ; $288654  in water ($06B7), turn points X-$30 / X+$30
   JSL SMB3_ObjCalcPlayerXDiff           ; $288657
@@ -476,7 +631,7 @@ SMB3_ObjMain_01:
   JSL SMB3_ObjCheckPlayerContactRun_Long; $2886E3
   JMP CODE_2886EE                       ; $2886E7
 CODE_2886EA:
-  JSL CODE_288715                       ; $2886EA
+  JSL SMB3_ObjTouch_01                  ; $2886EA
 
 CODE_2886EE:
   JSR SMB3_ItemMoveAndTurnAtWalls       ; $2886EE
@@ -499,7 +654,7 @@ CODE_28870C:
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $288710
   RTL                                   ; $288714
 
-CODE_288715:
+SMB3_ObjTouch_01:
   LDA.b $A6                             ; $288715
   BEQ CODE_288724                       ; $288717
   LDA.b $9D                             ; $288719
@@ -639,7 +794,7 @@ SMB3_ObjMain_04:
   JSL SMB3_ObjDraw32x16_Long            ; $288819
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $28881D
   RTL                                   ; $288821
-CODE_288822:
+SMB3_ObjTouch_04:
   LDA.b $9D                             ; $288822
   STA.b $9E,x                           ; $288824
   LDA.b $8B                             ; $288826
@@ -719,7 +874,7 @@ CODE_2888AE:
   JSL SMB3_ObjDraw16x16_Long            ; $2888B6
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $2888BA
   RTL                                   ; $2888BE
-CODE_2888BF:
+SMB3_ObjTouch_05:
   LDA.w $0520,x                         ; $2888BF
   BNE CODE_2888EA                       ; $2888C2
   LDA.b $55                             ; $2888C4
@@ -1179,7 +1334,7 @@ SMB3_ObjMain_0A:
   JSL SMB3_ObjDraw16x16_Long            ; $288C3E
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $288C42
   RTL                                   ; $288C46
-CODE_288C47:
+SMB3_ObjTouch_0A:
   LDA.b $9D                             ; $288C47
   BMI CODE_288C69                       ; $288C49
   LDA.b $83,x                           ; $288C4B
@@ -1486,6 +1641,8 @@ CODE_288E8F:
 SMB3_SuperMushroomTouch:
   LDA.b #$01                            ; $288E94  sound $0A, grow when small ($0578 = 2), score
   STA.b $00                             ; $288E96
+
+CODE_288E98:
   JSR CODE_288EBF                       ; $288E98
   LDA.b $BB                             ; $288E9B
   BNE SMB3_ItemCollectAndDelete         ; $288E9D
@@ -1727,7 +1884,26 @@ CODE_289042:
 CODE_289053:
   JSL SMB3_ItemCheckPlayerAfterDelay    ; $289053
   RTL                                   ; $289057
-  incbin "!baserom":$141058..$141082    ; $289058-$289081 (42 bytes)
+SMB3_ObjTouch_19:
+  LDA.b $BB                             ; $289058
+  BNE CODE_289064                       ; $28905A
+  LDY.w $0586                           ; $28905C
+  BNE CODE_289064                       ; $28905F
+  JMP CODE_288E98                       ; $289061
+CODE_289064:
+  CMP.b #$02                            ; $289064
+  BEQ CODE_289072                       ; $289066
+  LDA.b #$1F                            ; $289068
+  STA.w $0555                           ; $28906A
+  LDA.b #$03                            ; $28906D
+  STA.w $0578                           ; $28906F
+CODE_289072:
+  JSR CODE_288EBF                       ; $289072
+  LDA.b #$00                            ; $289075
+  STA.w $0661,x                         ; $289077
+  STA.w $057A                           ; $28907A
+  JSL SMB3_ItemCollectAndDelete         ; $28907D
+  RTL                                   ; $289081
 SMB3_ObjMain_1A:
   LDA.b $A7,x                           ; $289082
   AND.b #$04                            ; $289084
@@ -1738,7 +1914,14 @@ CODE_28908C:
   JSL SMB3_ObjDraw16x16_Long            ; $289090
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $289094
   RTL                                   ; $289098
-  incbin "!baserom":$141099..$1410A7    ; $289099-$2890A6 (14 bytes)
+SMB3_ObjTouch_1A:
+  LDA.b #$00                            ; $289099
+  STA.w $0661,x                         ; $28909B
+  LDA.b #$00                            ; $28909E
+  STA.b $8B                             ; $2890A0
+  STA.b $9D                             ; $2890A2
+  LDX.b $9B                             ; $2890A4
+  RTL                                   ; $2890A6
 SMB3_ObjInit_BumpedBlockSide:
   LDA.w $057D                           ; $2890A7  as BumpedBlock, moving sideways ($057D = 2: left)
   STA.w $0691,x                         ; $2890AA
@@ -1841,7 +2024,28 @@ CODE_289178:
   STA.b $8C,x                           ; $289178
   DEC.w $0526,x                         ; $28917A
   RTL                                   ; $28917D
-  incbin "!baserom":$14117E..$1411A1    ; $28917E-$2891A0 (35 bytes)
+SMB3_ObjTouch_1B:
+  LDY.b #$10                            ; $28917E
+  LDA.b $5E                             ; $289180
+  CMP.b $5F,x                           ; $289182
+  BPL CODE_289188                       ; $289184
+  LDY.b #$F0                            ; $289186
+CODE_289188:
+  STY.b $8B                             ; $289188
+  LDY.b #$0F                            ; $28918A
+  LDA.b $5E                             ; $28918C
+  PHA                                   ; $28918E
+  AND.b #$0F                            ; $28918F
+  CMP.b #$08                            ; $289191
+  BPL CODE_289197                       ; $289193
+  LDY.b #$00                            ; $289195
+CODE_289197:
+  STY.b $00                             ; $289197
+  PLA                                   ; $289199
+  AND.b #$F0                            ; $28919A
+  ORA.b $00                             ; $28919C
+  STA.b $5E                             ; $28919E
+  RTL                                   ; $2891A0
 SMB3_ObjInit_1C:
   LDA.b #$40                            ; $2891A1
   LDY.b $5F,x                           ; $2891A3
@@ -1962,7 +2166,29 @@ CODE_289284:
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $28928C
   JSL SMB3_ItemCheckPlayerAfterDelay    ; $289290
   RTL                                   ; $289294
-  incbin "!baserom":$141295..$1412C3    ; $289295-$2892C2 (46 bytes)
+SMB3_ObjTouch_1E:
+  LDA.b $BB                             ; $289295
+  BNE CODE_2892A1                       ; $289297
+  LDA.w $0586                           ; $289299
+  BNE CODE_2892A1                       ; $28929C
+  JMP CODE_288E98                       ; $28929E
+CODE_2892A1:
+  CMP.b #$03                            ; $2892A1
+  BNE CODE_2892AA                       ; $2892A3
+  JSR CODE_288EBF                       ; $2892A5
+  BNE CODE_2892B9                       ; $2892A8
+CODE_2892AA:
+  LDA.b #$0C                            ; $2892AA
+  STA.w $1200                           ; $2892AC
+  LDA.b #$17                            ; $2892AF
+  STA.w $0554                           ; $2892B1
+  LDA.b #$04                            ; $2892B4
+  STA.w $0578                           ; $2892B6
+CODE_2892B9:
+  LDA.b #$00                            ; $2892B9
+  STA.w $057A                           ; $2892BB
+  JSL SMB3_ItemCollectAndDelete         ; $2892BE
+  RTL                                   ; $2892C2
 SMB3_ObjInit_GrowingVine:
   LDA.b #$20                            ; $2892C3
   STA.w $0679,x                         ; $2892C5
@@ -2194,7 +2420,15 @@ SMB3_ObjMain_21:
   JSL SMB3_ObjDraw16x16Mirrored_Long    ; $289480
   JSL SMB3_ObjCheckPlayerContactRun_Long; $289484
   RTL                                   ; $289488
-  incbin "!baserom":$141489..$14149B    ; $289489-$28949A (18 bytes)
+SMB3_ObjTouch_21:
+  LDA.b #$00                            ; $289489
+  STA.w $0661,x                         ; $28948B
+  LDA.w $0671,x                         ; $28948E
+  SEC                                   ; $289491
+  SBC.b #$20                            ; $289492
+  JSL CODE_20F58A                       ; $289494
+  LDX.b $9B                             ; $289498
+  RTL                                   ; $28949A
 
 CODE_28949B:
   JSL SMB3_ObjMoveWithGravity           ; $28949B
@@ -4763,7 +4997,12 @@ SMB3_ObjMain_24:
   JSL SMB3_ObjMoveX                     ; $28B8AE
   JSL SMB3_ObjCheckPlayerContactRun_Long; $28B8B2
   RTL                                   ; $28B8B6
-  incbin "!baserom":$1438B7..$1438C0    ; $28B8B7-$28B8BF (9 bytes)
+SMB3_ObjTouch_24:
+  LDA.b $0B                             ; $28B8B7
+  LSR                                   ; $28B8B9
+  BCC CODE_28B8E1                       ; $28B8BA
+  LDA.b $9D                             ; $28B8BC
+  BMI CODE_28B8E1                       ; $28B8BE
 
 SMB3_PlatformCarryPlayer:
   LDA.b $71,x                           ; $28B8C0  player Y = platform Y - $1F, X += platform delta $074D
@@ -4785,6 +5024,7 @@ CODE_28B8D7:
   TYA                                   ; $28B8DC
   ADC.b $43                             ; $28B8DD
   STA.b $43                             ; $28B8DF
+CODE_28B8E1:
   RTL                                   ; $28B8E1
 SMB3_ObjMain_PlatformStartOnStand:
   JSL SMB3_PlatformCullAndDraw          ; $28B8E2  starts moving right (up to $10) once stood on
@@ -5698,7 +5938,27 @@ CODE_28BF74:
 CODE_28BFAF:
   LDX.b $9B                             ; $28BFAF
   RTS                                   ; $28BFB1
-  incbin "!baserom":$143FB2..$143FD9    ; $28BFB2-$28BFD8 (39 bytes)
+SMB3_ObjTouch_2B:
+  LDA.b $4D,x                           ; $28BFB2
+  BEQ CODE_28BFC5                       ; $28BFB4
+  LDA.b #$02                            ; $28BFB6
+  STA.w $1200                           ; $28BFB8
+  LDA.b #$80                            ; $28BFBB
+  STA.w $0578                           ; $28BFBD
+  ASL                                   ; $28BFC0
+  STA.w $0661,x                         ; $28BFC1
+  RTL                                   ; $28BFC4
+CODE_28BFC5:
+  LDA.w $0689,x                         ; $28BFC5
+  BNE CODE_28BFD4                       ; $28BFC8
+  LDA.b $0B                             ; $28BFCA
+  LSR                                   ; $28BFCC
+  BCS CODE_28BFD4                       ; $28BFCD
+  JSL SMB3_ObjTouch_2A                  ; $28BFCF
+  RTL                                   ; $28BFD3
+CODE_28BFD4:
+  JSL SMB3_ObjStompedByPlayer_Long      ; $28BFD4
+  RTL                                   ; $28BFD8
 
 CODE_28BFD9:
   JSL SMB3_ObjPrepDraw                  ; $28BFD9
@@ -6346,7 +6606,28 @@ CODE_28C4CA:
   JSL SMB3_ObjCalcHOffscreen            ; $28C4F4
   JSL SMB3_ObjCalcScreenPos             ; $28C4F8
   RTL                                   ; $28C4FC
-  incbin "!baserom":$1444FD..$144527    ; $28C4FD-$28C526 (42 bytes)
+SMB3_ObjTouch_3F:
+  LDA.b $68,x                           ; $28C4FD
+  BNE CODE_28C521                       ; $28C4FF
+  LDA.b $0B                             ; $28C501
+  LSR                                   ; $28C503
+  BCC CODE_28C522                       ; $28C504
+  LDA.b #$09                            ; $28C506
+  STA.b $68,x                           ; $28C508
+  LDA.b #$00                            ; $28C50A
+  STA.b $8C,x                           ; $28C50C
+  LDA.b #$C0                            ; $28C50E
+  STA.b $9D                             ; $28C510
+  LDA.b #$07                            ; $28C512
+  STA.w $1200                           ; $28C514
+  LDA.w $05F4                           ; $28C517
+  JSL SMB3_ObjGiveScore                 ; $28C51A
+  INC.w $05F4                           ; $28C51E
+CODE_28C521:
+  RTL                                   ; $28C521
+CODE_28C522:
+  JSL SMB3_ObjTouch_2A                  ; $28C522
+  RTL                                   ; $28C526
 
 CODE_28C527:
   TXA                                   ; $28C527
@@ -7465,7 +7746,120 @@ CODE_28CD63:
   BPL CODE_28CD57                       ; $28CD69
   SEP.b #$10                            ; $28CD6B
   RTS                                   ; $28CD6D
-  incbin "!baserom":$144D6E..$144E71    ; $28CD6E-$28CE70 (259 bytes)
+SMB3_ObjTouch_41:
+  STZ.w $0553                           ; $28CD6E
+  STZ.w $05F4                           ; $28CD71
+  STZ.w $0567                           ; $28CD74
+  STZ.w $05FC                           ; $28CD77
+  STZ.b $9D                             ; $28CD7A
+  STZ.w $1CE1                           ; $28CD7C
+  STZ.w $1CE2                           ; $28CD7F
+  JSL SMB3_SetPlayerPalette_Long        ; $28CD82
+  LDY.b #$09                            ; $28CD86
+  LDA.b #$00                            ; $28CD88
+CODE_28CD8A:
+  STA.w $1FC8,y                         ; $28CD8A
+  DEY                                   ; $28CD8D
+  BPL CODE_28CD8A                       ; $28CD8E
+  LDX.b #$04                            ; $28CD90
+CODE_28CD92:
+  LDA.w $0661,x                         ; $28CD92
+  BEQ CODE_28CDE5                       ; $28CD95
+  LDA.w $0671,x                         ; $28CD97
+  CMP.b #$07                            ; $28CD9A
+  BEQ CODE_28CDE0                       ; $28CD9C
+  LDY.b #$00                            ; $28CD9E
+  JSL CODE_27A28A                       ; $28CDA0
+  LDY.b #$00                            ; $28CDA4
+  JSL CODE_27A2D4                       ; $28CDA6
+  JSL SMB3_ObjGetOffscreenFlags         ; $28CDAA
+  BNE CODE_28CDE0                       ; $28CDAE
+  LDA.b #$01                            ; $28CDB0
+  STA.w $1203                           ; $28CDB2
+  LDA.b #$11                            ; $28CDB5
+  STA.w $1FC8,x                         ; $28CDB7
+  LDA.b $5F,x                           ; $28CDBA
+  STA.w $05C9,x                         ; $28CDBC
+  LDA.b $44,x                           ; $28CDBF
+  STA.b $E2,x                           ; $28CDC1
+  LDA.b $71,x                           ; $28CDC3
+  STA.w $05BF,x                         ; $28CDC5
+  LDA.b $56,x                           ; $28CDC8
+  STA.w $1FD7,x                         ; $28CDCA
+  LDA.b #$D8                            ; $28CDCD
+  STA.w $05D3,x                         ; $28CDCF
+  LDA.b #$00                            ; $28CDD2
+  STA.w $05DD,x                         ; $28CDD4
+  LDA.b #$1F                            ; $28CDD7
+  STA.w $0518,x                         ; $28CDD9
+  LDA.b #$08                            ; $28CDDC
+  BNE CODE_28CDE2                       ; $28CDDE
+CODE_28CDE0:
+  LDA.b #$00                            ; $28CDE0
+CODE_28CDE2:
+  STA.w $0661,x                         ; $28CDE2
+CODE_28CDE5:
+  DEX                                   ; $28CDE5
+  BPL CODE_28CD92                       ; $28CDE6
+  LDX.b $9B                             ; $28CDE8
+  LDA.b #$81                            ; $28CDEA
+  STA.w $05F3                           ; $28CDEC
+  STA.l $7E3973                         ; $28CDEF
+  LDA.b #$FF                            ; $28CDF3
+  STA.b $8C,x                           ; $28CDF5
+  LDA.b #$D8                            ; $28CDF7
+  STA.b $9E,x                           ; $28CDF9
+  LDY.w $0669,x                         ; $28CDFB
+  LDA.w $BFF1,y                         ; $28CDFE
+  STA.w $0689,x                         ; $28CE01
+  LDA.w $BFF4,y                         ; $28CE04
+  STA.w $0669,x                         ; $28CE07
+  INY                                   ; $28CE0A
+  TYA                                   ; $28CE0B
+  JSL CODE_20F60D                       ; $28CE0C
+  LDX.b $9B                             ; $28CE10
+  LDA.b #$04                            ; $28CE12
+  STA.b $A7,x                           ; $28CE14
+  LDA.w $02D1                           ; $28CE16
+  BNE CODE_28CE26                       ; $28CE19
+  DEC.w $02D1                           ; $28CE1B
+  LDA.b #$FF                            ; $28CE1E
+  STA.w $021A                           ; $28CE20
+  STZ.w $021B                           ; $28CE23
+CODE_28CE26:
+  LDA.b #$0C                            ; $28CE26
+  STA.w $1202                           ; $28CE28
+  LDA.b #$05                            ; $28CE2B
+  STA.w $1200                           ; $28CE2D
+  LDA.b #$A8                            ; $28CE30
+  STA.w $02E3                           ; $28CE32
+  LDA.b #$00                            ; $28CE35
+  STA.w $02E4                           ; $28CE37
+  JSR SMB3_GetPlayerCardOffset          ; $28CE3A
+  LDA.w $1D9E,y                         ; $28CE3D
+  BEQ CODE_28CE70                       ; $28CE40
+  PHA                                   ; $28CE42
+  LDA.b #$07                            ; $28CE43
+  STA.w $1202                           ; $28CE45
+  PLA                                   ; $28CE48
+  CMP.w $1D9C,y                         ; $28CE49
+  BNE CODE_28CE70                       ; $28CE4C
+  CMP.w $1D9D,y                         ; $28CE4E
+  BNE CODE_28CE70                       ; $28CE51
+  STA.b $68,x                           ; $28CE53
+  LDA.b #$01                            ; $28CE55
+  STA.b $A7,x                           ; $28CE57
+  LSR.w $05F3                           ; $28CE59
+  LDA.b #$0B                            ; $28CE5C
+  STA.w $1202                           ; $28CE5E
+  LDA.b #$29                            ; $28CE61
+  STA.w $1200                           ; $28CE63
+  LDA.b #$E0                            ; $28CE66
+  STA.w $02E3                           ; $28CE68
+  LDA.b #$00                            ; $28CE6B
+  STA.w $02E4                           ; $28CE6D
+CODE_28CE70:
+  RTL                                   ; $28CE70
 
 CODE_28CE71:
   LDA.w $0669,x                         ; $28CE71
@@ -7492,7 +7886,10 @@ CODE_28CE71:
   LDX.b $9B                             ; $28CEA5
 CODE_28CEA7:
   RTL                                   ; $28CEA7
-  incbin "!baserom":$144EA8..$144EAD    ; $28CEA8-$28CEAC (5 bytes)
+
+SMB3_ObjTouch_2A:
+  JSL SMB3_HurtPlayer                   ; $28CEA8
+  RTL                                   ; $28CEAC
 DATA_28CEAD:
 ; data, 31 bytes (extent guessed); from read at $28CEFA
   incbin "!baserom":$144EAD..$144ECC    ; $28CEAD-$28CECB (31 bytes)
@@ -8000,7 +8397,7 @@ CODE_28D39B:
   CLC                                   ; $28D3AC
   ADC.b $D8                             ; $28D3AD
   TAX                                   ; $28D3AF
-  LDA.l DATA_288438,x                   ; $28D3B0
+  LDA.l SMB3_ObjTouchPtrs,x             ; $28D3B0
   SEP.b #$30                            ; $28D3B4
   PLX                                   ; $28D3B6
   STA.w $0671,x                         ; $28D3B7

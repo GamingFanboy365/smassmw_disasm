@@ -19,6 +19,8 @@ Syntax (one directive per line, ``#`` starts a whole-line comment and
     inline   ADDR [size=2|3] [m=..] [x=..]  calls to ADDR are followed by
                                              an inline table of code pointers
     noreturn ADDR                            calls to ADDR never return
+    notinline ADDR                           ADDR is not a jump engine: calls to it
+                                             return normally (overrides learning)
     datacall ADDR src=DP [len=DP|N] [kind=K] [NAME]
                                              ADDR takes a 24-bit data pointer in
                                              direct page DP..DP+2 (and a 16-bit
@@ -66,6 +68,7 @@ class Config:
     inline: dict = field(default_factory=dict)     # addr -> (size, m, x)
     split: dict = field(default_factory=dict)      # lo addr -> (hi, bank|None, count, m, x)
     noreturn: set = field(default_factory=set)
+    notinline: set = field(default_factory=set)
     datacalls: dict = field(default_factory=dict)  # addr -> (src dp, len dp|("n",N)|None, kind)
     dataptrs: dict = field(default_factory=dict)   # addr -> dict (see dataptrs directive)
     smb3levels: list = field(default_factory=list)  # dicts, see tools/disasm/smb3.py
@@ -175,6 +178,8 @@ def _directive(cfg, d, toks, trailing, raw):
         cfg.inline[addr] = (int(kv.get("size", "2")), m, x)
         if len(rest) > 1:
             _setname(cfg, addr, rest[1])
+    elif d == "notinline":
+        cfg.notinline.add(addr)
     elif d == "noreturn":
         cfg.noreturn.add(addr)
         if len(rest) > 1:

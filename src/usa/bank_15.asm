@@ -973,7 +973,7 @@ CODE_159433:
   LDA.b ($D9),y                         ; $159440
   AND.b #$0F                            ; $159442
   STY.b $0F                             ; $159444
-  JSL $12F6A3                           ; $159446
+  JSL CODE_12F6A3                       ; $159446
   LDY.b $0F                             ; $15944A
   LDA.b ($D9),y                         ; $15944C
   AND.b #$0F                            ; $15944E
@@ -1076,13 +1076,13 @@ CODE_1594EC:
 
 CODE_1594F1:
   LDY.w $0534                           ; $1594F1
-  LDA.w DATA_11AB11,y                   ; $1594F4
+  LDA.w $AB11,y                         ; $1594F4
   CLC                                   ; $1594F7
-  ADC.w DATA_11AAFB,x                   ; $1594F8
+  ADC.w $AAFB,x                         ; $1594F8
   STA.b $02                             ; $1594FB
-  LDA.w DATA_11AAF0,x                   ; $1594FD
+  LDA.w $AAF0,x                         ; $1594FD
   STA.b $01                             ; $159500
-  LDA.w DATA_11AB06,x                   ; $159502
+  LDA.w $AB06,x                         ; $159502
   STA.b $03                             ; $159505
   LDA.b $E6                             ; $159507
   CLC                                   ; $159509

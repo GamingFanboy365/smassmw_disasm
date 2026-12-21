@@ -1782,12 +1782,12 @@ Only regions whose start **and** size are known from the code are listed;
 | `$3B8000` | `$3BFFFF` | 32768 | bin | call at $008ABB, contains $3BA251 (spc) |
 | `$3C8000` | `$3C87FF` | 2048 | gfx | DMA at $008641, MVN at $00B7A1 |
 | `$3C8800` | `$3C889F` | 160 | bin | MVN at $29CDF1, MVN at $29C852, MVN at $20C6A0, MVN at $29CEB6 ... |
-| `$3C88A0` | `$3C88BF` | 32 | bin | MVN at $29CE09, MVN at $29CCF0, MVN at $29CCA3, MVN at $20C6C5 ... |
-| `$3C88C0` | `$3C88DF` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $29CF00, MVN at $238B04 |
-| `$3C88E0` | `$3C88FF` | 32 | bin | MVN at $29C8E1, MVN at $29CCA3, MVN at $20C6C5, MVN at $23C49F ... |
-| `$3C8900` | `$3C891F` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $29CF00, MVN at $238B04 |
-| `$3C8920` | `$3C893F` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $238B04 |
-| `$3C8940` | `$3C895F` | 32 | bin | MVN at $29CCA3, MVN at $23C49F, MVN at $238B04 |
+| `$3C88A0` | `$3C88BF` | 32 | bin | MVN at $23C49F, MVN at $29CE09, MVN at $29CCF0, MVN at $29CCA3 ... |
+| `$3C88C0` | `$3C88DF` | 32 | bin | MVN at $23C49F, MVN at $29CCA3, MVN at $29CF00, MVN at $238B04 |
+| `$3C88E0` | `$3C88FF` | 32 | bin | MVN at $23C49F, MVN at $29C8E1, MVN at $29CCA3, MVN at $20C6C5 ... |
+| `$3C8900` | `$3C891F` | 32 | bin | MVN at $23C49F, MVN at $29CCA3, MVN at $29CF00, MVN at $238B04 |
+| `$3C8920` | `$3C893F` | 32 | bin | MVN at $23C49F, MVN at $29CCA3, MVN at $238B04 |
+| `$3C8940` | `$3C895F` | 32 | bin | MVN at $23C49F, MVN at $29CCA3, MVN at $238B04 |
 | `$3C8960` | `$3C897F` | 32 | bin | MVN at $29CC0F |
 | `$3C8980` | `$3C899F` | 32 | bin | MVN at $29CC0F |
 | `$3C89A0` | `$3C89BF` | 32 | bin | MVN at $29CC0F |

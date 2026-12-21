@@ -5,6 +5,7 @@
 #   make disasm     regenerate src/ from the ROMs + config/ annotations
 #                   (names are carried SMB1 -> Lost Levels and USA -> EUR)
 #   make progress   refresh PROGRESS.md (also done by `make disasm`)
+#   make emu        build the snes9x libretro core for tools/emu (docs/emulator.md)
 #
 # Base ROMs (not included, bring your own):
 #   baserom_usa.sfc  SHA-1 d245e41a2b590f7d63666b0772cbddfb26f254a2
@@ -17,7 +18,7 @@ REGIONS := usa eur
 SHA1_usa := d245e41a2b590f7d63666b0772cbddfb26f254a2
 SHA1_eur := be560f0a8de05e432b34be768198ef3defb13cb6
 
-.PHONY: all $(REGIONS) disasm progress clean check
+.PHONY: all $(REGIONS) disasm progress clean check emu
 
 all: $(REGIONS)
 
@@ -50,6 +51,9 @@ disasm:
 
 progress:
 	$(PYTHON) tools/progress.py
+
+emu:
+	sh tools/setup_emu.sh
 
 check: all
 

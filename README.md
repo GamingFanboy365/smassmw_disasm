@@ -8,8 +8,8 @@ covering both the **USA** and the **Europe** release. The source rebuilds both R
 <!-- progress:start -->
 | ROM | Overall | Classified bytes | Named routines |
 |---|---|---:|---:|
-| USA | **63.31%** `███████████████████░░░░░░░░░░░` | 74.06% | 52.57% (3908/7434; 957 derived) |
-| EUR | **61.73%** `███████████████████░░░░░░░░░░░` | 73.27% | 50.20% (3605/7181; 778 derived) |
+| USA | **63.47%** `███████████████████░░░░░░░░░░░` | 74.24% | 52.70% (3957/7508; 1011 derived) |
+| EUR | **62.00%** `███████████████████░░░░░░░░░░░` | 73.40% | 50.61% (3665/7242; 842 derived) |
 <!-- progress:end -->
 
 Details per module and per bank: [PROGRESS.md](PROGRESS.md). How the numbers are computed is
@@ -85,6 +85,10 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 * [Data map (USA)](docs/generated/data_map_usa.md) / [(EUR)](docs/generated/data_map_eur.md) —
   graphics, sound and other data located from the code, with provenance.
 * [USA vs EUR differences](docs/generated/region_diff.md).
+* [Comparison with the original Super Mario All-Stars](docs/comparison/README.md) —
+  what this cartridge changed, bank by bank and game by game.
+* [Emulator harness](docs/emulator.md) — scriptable snes9x for checking findings
+  (`make emu`); checks live in `tools/checks/`.
 * [Roadmap](docs/roadmap.md) — including the planned MediaWiki articles and ports.
 
 ## License

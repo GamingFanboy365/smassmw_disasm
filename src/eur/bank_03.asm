@@ -5109,7 +5109,7 @@ SMB1_Debug_ClearTimeExitRoam:
   STZ.w $0E73                           ; $03B14D
   JMP SMB1_PlayerCtrlRoutine_Common     ; $03B150
 SMB1_Debug_GiveExtraLife:
-  JSL SMB1_GiveExtraLife                ; $03B153  free roam + R + down: JSL $04:8596
+  JSL SMB1_GiveExtraLife                ; $03B153  free roam + R + Up: JSL $04:8596 (checked in emulator)
   JMP SMB1_PlayerCtrlRoutine_Common     ; $03B157
 CODE_03B15A:
   JMP SMB1_PlayerCtrlRoutine_Common     ; $03B15A

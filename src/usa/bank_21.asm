@@ -525,26 +525,8 @@ DATA_21CEFD:
 ; data, 1 bytes (extent guessed); from read at $23C118
   incbin "!baserom":$10CEFD..$10CEFE    ; $21CEFD-$21CEFD (1 bytes)
 DATA_21CEFE:
-; data, 15 bytes (extent guessed); from read at $299DED
-  incbin "!baserom":$10CEFE..$10CF0D    ; $21CEFE-$21CF0C (15 bytes)
-DATA_21CF0D:
-; data, 8 bytes (extent guessed); from read at $20F5B3
-  incbin "!baserom":$10CF0D..$10CF15    ; $21CF0D-$21CF14 (8 bytes)
-DATA_21CF15:
-; data, 8 bytes (extent guessed); from read at $20F5B9
-  incbin "!baserom":$10CF15..$10CF1D    ; $21CF15-$21CF1C (8 bytes)
-DATA_21CF1D:
-; data, 8 bytes (extent guessed); from read at $20F5BF
-  incbin "!baserom":$10CF1D..$10CF25    ; $21CF1D-$21CF24 (8 bytes)
-DATA_21CF25:
-; data, 8 bytes (extent guessed); from read at $20F5C5
-  incbin "!baserom":$10CF25..$10CF2D    ; $21CF25-$21CF2C (8 bytes)
-DATA_21CF2D:
-; data, 3 bytes (extent guessed); from read at $20F5DC
-  incbin "!baserom":$10CF2D..$10CF30    ; $21CF2D-$21CF2F (3 bytes)
-DATA_21CF30:
-; data, 2118 bytes (extent guessed); from read at $20F5E2
-  incbin "!baserom":$10CF30..$10D776    ; $21CF30-$21D775 (2118 bytes)
+; data, 2168 bytes (extent guessed); from read at $299DED
+  incbin "!baserom":$10CEFE..$10D776    ; $21CEFE-$21D775 (2168 bytes)
 DATA_21D776:
 ; data, 9 bytes (extent guessed); from read at $29BEAA
   incbin "!baserom":$10D776..$10D77F    ; $21D776-$21D77E (9 bytes)

@@ -4872,7 +4872,10 @@ SMW_ShiftOut3Bits:
   ROL.b $0F                             ; $30ABE9
   ROL.b $04                             ; $30ABEB
   RTS                                   ; $30ABED
-  incbin "!baserom":$182BEE..$182C08    ; $30ABEE-$30AC07 (26 bytes)
+  incbin "!baserom":$182BEE..$182BFA    ; $30ABEE-$30ABF9 (12 bytes)
+DATA_30ABFA:
+; data, 14 bytes (extent guessed); from read at $30AD5F
+  incbin "!baserom":$182BFA..$182C08    ; $30ABFA-$30AC07 (14 bytes)
 
 SMW_LoadLevelPalettes:
   REP.b #$30                            ; $30AC08  fills $0703 palette RAM from $192D/$192E/$192F/$1930 palette numbers
@@ -5012,6 +5015,8 @@ CODE_30AD1E:
   DEC.b $08                             ; $30AD34
   BPL SMW_CopyColorsToPalette           ; $30AD36
   RTS                                   ; $30AD38
+DATA_30AD39:
+; data, 7 bytes (extent guessed); from read at $30AD57
   incbin "!baserom":$182D39..$182D40    ; $30AD39-$30AD3F (7 bytes)
 
 SMW_LoadOverworldPalettes:
@@ -5026,11 +5031,11 @@ CODE_30AD4D:
   AND.w #$000F                          ; $30AD52
   DEC                                   ; $30AD55
   TAY                                   ; $30AD56
-  LDA.w $AD39,y                         ; $30AD57
+  LDA.w DATA_30AD39,y                   ; $30AD57
   AND.w #$00FF                          ; $30AD5A
   ASL                                   ; $30AD5D
   TAY                                   ; $30AD5E
-  LDA.w $ABFA,y                         ; $30AD5F
+  LDA.w DATA_30ABFA,y                   ; $30AD5F
   CLC                                   ; $30AD62
   ADC.b $00                             ; $30AD63
   STA.b $00                             ; $30AD65
@@ -5823,7 +5828,507 @@ SMW_RunMap16ChangeType:
   PHK                                   ; $30BFC5
   db $62,$03,$00  ; PER                 ; $30BFC6
   JML SMW_JumpEngine                    ; $30BFC9
-  incbin "!baserom":$183FCD..$18447E    ; $30BFCD-$30C47D (1201 bytes)
+DATA_30BFCD:
+  dw SMW_Map16Change_00                 ; $30BFCD
+  dw SMW_Map16Change_01                 ; $30BFCF
+  dw SMW_Map16Change_01                 ; $30BFD1
+  dw SMW_Map16Change_01                 ; $30BFD3
+  dw SMW_Map16Change_01                 ; $30BFD5
+  dw SMW_Map16Change_01                 ; $30BFD7
+  dw SMW_Map16Change_01                 ; $30BFD9
+  dw SMW_Map16Change_01                 ; $30BFDB
+  dw SMW_Map16Change_08                 ; $30BFDD
+  dw SMW_Map16Change_08                 ; $30BFDF
+  dw SMW_Map16Change_08                 ; $30BFE1
+  dw SMW_Map16Change_08                 ; $30BFE3
+  dw SMW_Map16Change_08                 ; $30BFE5
+  dw SMW_Map16Change_08                 ; $30BFE7
+  dw SMW_Map16Change_08                 ; $30BFE9
+  dw SMW_Map16Change_08                 ; $30BFEB
+  dw SMW_Map16Change_08                 ; $30BFED
+  dw SMW_Map16Change_08                 ; $30BFEF
+  dw SMW_Map16Change_08                 ; $30BFF1
+  dw SMW_Map16Change_08                 ; $30BFF3
+  dw SMW_Map16Change_08                 ; $30BFF5
+  dw SMW_Map16Change_15                 ; $30BFF7
+  dw SMW_Map16Change_15                 ; $30BFF9
+  dw SMW_Map16Change_17                 ; $30BFFB
+  dw SMW_Map16Change_18                 ; $30BFFD
+  dw SMW_Map16Change_18                 ; $30BFFF
+  dw SMW_Map16Change_1A                 ; $30C001
+DATA_30C003:
+; data, 6 bytes (extent guessed); from read at $30C046
+  incbin "!baserom":$184003..$184009    ; $30C003-$30C008 (6 bytes)
+DATA_30C009:
+; data, 8 bytes (extent guessed); from read at $30C05F
+  incbin "!baserom":$184009..$184011    ; $30C009-$30C010 (8 bytes)
+
+CODE_30C011:
+  REP.b #$30                            ; $30C011
+  LDA.b $9A                             ; $30C013
+  AND.w #$FF00                          ; $30C015
+  LSR                                   ; $30C018
+  LSR                                   ; $30C019
+  LSR                                   ; $30C01A
+  LSR                                   ; $30C01B
+  LSR                                   ; $30C01C
+  LSR                                   ; $30C01D
+  STA.b $04                             ; $30C01E
+  LDA.b $9A                             ; $30C020
+  AND.w #$0080                          ; $30C022
+  LSR                                   ; $30C025
+  LSR                                   ; $30C026
+  LSR                                   ; $30C027
+  LSR                                   ; $30C028
+  LSR                                   ; $30C029
+  LSR                                   ; $30C02A
+  LSR                                   ; $30C02B
+  ORA.b $04                             ; $30C02C
+  STA.b $04                             ; $30C02E
+  LDA.b $98                             ; $30C030
+  AND.w #$0100                          ; $30C032
+  BEQ CODE_30C03E                       ; $30C035
+  LDA.b $04                             ; $30C037
+  ORA.w #$0002                          ; $30C039
+  STA.b $04                             ; $30C03C
+CODE_30C03E:
+  LDA.w $13BE                           ; $30C03E
+  AND.w #$000F                          ; $30C041
+  ASL                                   ; $30C044
+  TAX                                   ; $30C045
+  LDA.l DATA_30C003,x                   ; $30C046
+  CLC                                   ; $30C04A
+  ADC.b $04                             ; $30C04B
+  STA.b $04                             ; $30C04D
+  TAY                                   ; $30C04F
+  LDA.b $9A                             ; $30C050
+  AND.w #$0070                          ; $30C052
+  LSR                                   ; $30C055
+  LSR                                   ; $30C056
+  LSR                                   ; $30C057
+  LSR                                   ; $30C058
+  TAX                                   ; $30C059
+  SEP.b #$20                            ; $30C05A
+  LDA.w $19F8,y                         ; $30C05C
+  ORA.l DATA_30C009,x                   ; $30C05F
+  STA.w $19F8,y                         ; $30C063
+  RTS                                   ; $30C066
+  incbin "!baserom":$184067..$18406F    ; $30C067-$30C06E (8 bytes)
+DATA_30C06F:
+; data, 9 bytes (extent guessed); from read at $30C09E
+  incbin "!baserom":$18406F..$184078    ; $30C06F-$30C077 (9 bytes)
+SMW_Map16Change_00:
+  JSR CODE_30C011                       ; $30C078
+SMW_Map16Change_01:
+  REP.b #$30                            ; $30C07B
+  LDA.b $98                             ; $30C07D
+  AND.w #$01F0                          ; $30C07F
+  STA.b $04                             ; $30C082
+  LDA.b $9A                             ; $30C084
+  LSR                                   ; $30C086
+  LSR                                   ; $30C087
+  LSR                                   ; $30C088
+  LSR                                   ; $30C089
+  AND.w #$000F                          ; $30C08A
+  ORA.b $04                             ; $30C08D
+  TAY                                   ; $30C08F
+  LDA.b $9C                             ; $30C090
+  AND.w #$00FF                          ; $30C092
+  TAX                                   ; $30C095
+  SEP.b #$20                            ; $30C096
+  LDA.b [$6E],y                         ; $30C098
+  AND.b #$FE                            ; $30C09A
+  STA.b [$6E],y                         ; $30C09C
+  LDA.l DATA_30C06F,x                   ; $30C09E
+  STA.b [$6B],y                         ; $30C0A2
+  REP.b #$20                            ; $30C0A4
+  AND.w #$00FF                          ; $30C0A6
+  ASL                                   ; $30C0A9
+  TAY                                   ; $30C0AA
+  JMP CODE_30C0FF                       ; $30C0AB
+  incbin "!baserom":$1840AE..$1840B6    ; $30C0AE-$30C0B5 (8 bytes)
+DATA_30C0B6:
+; data, 15 bytes (extent guessed); from read at $30C0EF
+  incbin "!baserom":$1840B6..$1840C5    ; $30C0B6-$30C0C4 (15 bytes)
+SMW_Map16Change_15:
+  JSR CODE_30C011                       ; $30C0C5
+SMW_Map16Change_08:
+  REP.b #$30                            ; $30C0C8
+  LDA.b $98                             ; $30C0CA
+  AND.w #$01F0                          ; $30C0CC
+  STA.b $04                             ; $30C0CF
+  LDA.b $9A                             ; $30C0D1
+  LSR                                   ; $30C0D3
+  LSR                                   ; $30C0D4
+  LSR                                   ; $30C0D5
+  LSR                                   ; $30C0D6
+  AND.w #$000F                          ; $30C0D7
+  ORA.b $04                             ; $30C0DA
+  TAY                                   ; $30C0DC
+  LDA.b $9C                             ; $30C0DD
+  SEC                                   ; $30C0DF
+  SBC.w #$0009                          ; $30C0E0
+  AND.w #$00FF                          ; $30C0E3
+  TAX                                   ; $30C0E6
+  SEP.b #$20                            ; $30C0E7
+  LDA.b [$6E],y                         ; $30C0E9
+  ORA.b #$01                            ; $30C0EB
+  STA.b [$6E],y                         ; $30C0ED
+  LDA.l DATA_30C0B6,x                   ; $30C0EF
+  STA.b [$6B],y                         ; $30C0F3
+  REP.b #$20                            ; $30C0F5
+  AND.w #$00FF                          ; $30C0F7
+  ORA.w #$0100                          ; $30C0FA
+  ASL                                   ; $30C0FD
+  TAY                                   ; $30C0FE
+
+CODE_30C0FF:
+  LDA.b $5B                             ; $30C0FF
+  STA.b $00                             ; $30C101
+  LDA.w $1933                           ; $30C103
+  BEQ CODE_30C10A                       ; $30C106
+  LSR.b $00                             ; $30C108
+CODE_30C10A:
+  LDA.b $00                             ; $30C10A
+  AND.w #$0001                          ; $30C10C
+  BNE CODE_30C12B                       ; $30C10F
+  LDA.b $08                             ; $30C111
+  AND.w #$FFF0                          ; $30C113
+  BMI CODE_30C11E                       ; $30C116
+  CMP.b $0C                             ; $30C118
+  BEQ CODE_30C142                       ; $30C11A
+  BCS CODE_30C128                       ; $30C11C
+CODE_30C11E:
+  CLC                                   ; $30C11E
+  ADC.w #$0200                          ; $30C11F
+  CMP.b $0C                             ; $30C122
+  BEQ CODE_30C128                       ; $30C124
+  BCS CODE_30C142                       ; $30C126
+CODE_30C128:
+  JMP CODE_30C1AF                       ; $30C128
+CODE_30C12B:
+  LDA.b $0A                             ; $30C12B
+  AND.w #$FFF0                          ; $30C12D
+  BMI CODE_30C138                       ; $30C130
+  CMP.b $0E                             ; $30C132
+  BEQ CODE_30C142                       ; $30C134
+  BCS CODE_30C1AF                       ; $30C136
+CODE_30C138:
+  CLC                                   ; $30C138
+  ADC.w #$0200                          ; $30C139
+  CMP.b $0E                             ; $30C13C
+  BEQ CODE_30C1AF                       ; $30C13E
+  BCC CODE_30C1AF                       ; $30C140
+CODE_30C142:
+  LDA.l $7F837B                         ; $30C142
+  TAX                                   ; $30C146
+  SEP.b #$20                            ; $30C147
+  LDA.b $06                             ; $30C149
+  STA.l $7F837D,x                       ; $30C14B
+  STA.l $7F8385,x                       ; $30C14F
+  LDA.b $07                             ; $30C153
+  STA.l $7F837E,x                       ; $30C155
+  CLC                                   ; $30C159
+  ADC.b #$20                            ; $30C15A
+  STA.l $7F8386,x                       ; $30C15C
+  LDA.b #$00                            ; $30C160
+  STA.l $7F837F,x                       ; $30C162
+  STA.l $7F8387,x                       ; $30C166
+  LDA.b #$03                            ; $30C16A
+  STA.l $7F8380,x                       ; $30C16C
+  STA.l $7F8388,x                       ; $30C170
+  LDA.b #$FF                            ; $30C174
+  STA.l $7F838D,x                       ; $30C176
+  LDA.b #$2C                            ; $30C17A
+  STA.b $06                             ; $30C17C
+  REP.b #$20                            ; $30C17E
+  LDA.w $0FBE,y                         ; $30C180
+  STA.b $04                             ; $30C183
+  LDY.w #$0000                          ; $30C185
+  LDA.b [$04],y                         ; $30C188
+  STA.l $7F8381,x                       ; $30C18A
+  INY                                   ; $30C18E
+  INY                                   ; $30C18F
+  LDA.b [$04],y                         ; $30C190
+  STA.l $7F8389,x                       ; $30C192
+  INY                                   ; $30C196
+  INY                                   ; $30C197
+  LDA.b [$04],y                         ; $30C198
+  STA.l $7F8383,x                       ; $30C19A
+  INY                                   ; $30C19E
+  INY                                   ; $30C19F
+  LDA.b [$04],y                         ; $30C1A0
+  STA.l $7F838B,x                       ; $30C1A2
+  TXA                                   ; $30C1A6
+  CLC                                   ; $30C1A7
+  ADC.w #$0010                          ; $30C1A8
+  STA.l $7F837B                         ; $30C1AB
+
+CODE_30C1AF:
+  RTS                                   ; $30C1AF
+SMW_Map16Change_17:
+  JSR CODE_30C011                       ; $30C1B0
+  REP.b #$30                            ; $30C1B3
+  LDA.b $98                             ; $30C1B5
+  AND.w #$01F0                          ; $30C1B7
+  STA.b $04                             ; $30C1BA
+  LDA.b $9A                             ; $30C1BC
+  LSR                                   ; $30C1BE
+  LSR                                   ; $30C1BF
+  LSR                                   ; $30C1C0
+  LSR                                   ; $30C1C1
+  AND.w #$000F                          ; $30C1C2
+  ORA.b $04                             ; $30C1C5
+  TAY                                   ; $30C1C7
+  SEP.b #$20                            ; $30C1C8
+  LDA.b #$25                            ; $30C1CA
+  STA.b [$6B],y                         ; $30C1CC
+  REP.b #$20                            ; $30C1CE
+  TYA                                   ; $30C1D0
+  CLC                                   ; $30C1D1
+  ADC.w #$0010                          ; $30C1D2
+  TAY                                   ; $30C1D5
+  SEP.b #$20                            ; $30C1D6
+  LDA.b #$25                            ; $30C1D8
+  STA.b [$6B],y                         ; $30C1DA
+  REP.b #$20                            ; $30C1DC
+  AND.w #$00FF                          ; $30C1DE
+  ASL                                   ; $30C1E1
+  TAY                                   ; $30C1E2
+  LDA.b $5B                             ; $30C1E3
+  STA.b $00                             ; $30C1E5
+  LDA.w $1933                           ; $30C1E7
+  BEQ CODE_30C1EE                       ; $30C1EA
+  LSR.b $00                             ; $30C1EC
+CODE_30C1EE:
+  LDA.b $00                             ; $30C1EE
+  AND.w #$0001                          ; $30C1F0
+  BNE CODE_30C20F                       ; $30C1F3
+  LDA.b $08                             ; $30C1F5
+  AND.w #$FFF0                          ; $30C1F7
+  BMI CODE_30C202                       ; $30C1FA
+  CMP.b $0C                             ; $30C1FC
+  BEQ CODE_30C226                       ; $30C1FE
+  BCS CODE_30C1AF                       ; $30C200
+CODE_30C202:
+  CLC                                   ; $30C202
+  ADC.w #$0200                          ; $30C203
+  CMP.b $0C                             ; $30C206
+  BCC CODE_30C1AF                       ; $30C208
+  BEQ CODE_30C1AF                       ; $30C20A
+  JMP CODE_30C226                       ; $30C20C
+CODE_30C20F:
+  LDA.b $0A                             ; $30C20F
+  AND.w #$FFF0                          ; $30C211
+  BMI CODE_30C21C                       ; $30C214
+  CMP.b $0E                             ; $30C216
+  BEQ CODE_30C226                       ; $30C218
+  BCS CODE_30C1AF                       ; $30C21A
+CODE_30C21C:
+  CLC                                   ; $30C21C
+  ADC.w #$0200                          ; $30C21D
+  CMP.b $0E                             ; $30C220
+  BEQ CODE_30C1AF                       ; $30C222
+  BCC CODE_30C1AF                       ; $30C224
+
+CODE_30C226:
+  LDA.l $7F837B                         ; $30C226
+  TAX                                   ; $30C22A
+  SEP.b #$20                            ; $30C22B
+  LDA.b $06                             ; $30C22D
+  STA.l $7F837D,x                       ; $30C22F
+  STA.l $7F8389,x                       ; $30C233
+  LDA.b $07                             ; $30C237
+  STA.l $7F837E,x                       ; $30C239
+  INC                                   ; $30C23D
+  STA.l $7F838A,x                       ; $30C23E
+  LDA.b #$80                            ; $30C242
+  STA.l $7F837F,x                       ; $30C244
+  STA.l $7F838B,x                       ; $30C248
+  LDA.b #$07                            ; $30C24C
+  STA.l $7F8380,x                       ; $30C24E
+  STA.l $7F838C,x                       ; $30C252
+  LDA.b #$FF                            ; $30C256
+  STA.l $7F8395,x                       ; $30C258
+  LDA.b #$2C                            ; $30C25C
+  STA.b $06                             ; $30C25E
+  REP.b #$20                            ; $30C260
+  LDA.w $0FBE,y                         ; $30C262
+  STA.b $04                             ; $30C265
+  LDY.w #$0000                          ; $30C267
+  LDA.b [$04],y                         ; $30C26A
+  STA.l $7F8381,x                       ; $30C26C
+  STA.l $7F8385,x                       ; $30C270
+  INY                                   ; $30C274
+  INY                                   ; $30C275
+  LDA.b [$04],y                         ; $30C276
+  STA.l $7F838D,x                       ; $30C278
+  STA.l $7F8391,x                       ; $30C27C
+  INY                                   ; $30C280
+  INY                                   ; $30C281
+  LDA.b [$04],y                         ; $30C282
+  STA.l $7F8383,x                       ; $30C284
+  STA.l $7F8387,x                       ; $30C288
+  INY                                   ; $30C28C
+  INY                                   ; $30C28D
+  LDA.b [$04],y                         ; $30C28E
+  STA.l $7F838F,x                       ; $30C290
+  STA.l $7F8393,x                       ; $30C294
+  TXA                                   ; $30C298
+  CLC                                   ; $30C299
+  ADC.w #$0018                          ; $30C29A
+  STA.l $7F837B                         ; $30C29D
+  RTS                                   ; $30C2A1
+  incbin "!baserom":$1842A2..$184332    ; $30C2A2-$30C331 (144 bytes)
+DATA_30C332:
+; data, 2 bytes (extent guessed); from read at $30C35B
+  incbin "!baserom":$184332..$184334    ; $30C332-$30C333 (2 bytes)
+DATA_30C334:
+; data, 4 bytes (extent guessed); from read at $30C353
+  incbin "!baserom":$184334..$184338    ; $30C334-$30C337 (4 bytes)
+SMW_Map16Change_18:
+  INC.b $07                             ; $30C338
+  LDA.b $07                             ; $30C33A
+  CLC                                   ; $30C33C
+  ADC.b #$20                            ; $30C33D
+  STA.b $07                             ; $30C33F
+  LDA.b $06                             ; $30C341
+  ADC.b #$00                            ; $30C343
+  STA.b $06                             ; $30C345
+  LDA.b $9C                             ; $30C347
+  SEC                                   ; $30C349
+  SBC.b #$19                            ; $30C34A
+  STA.b $00                             ; $30C34C
+  ASL                                   ; $30C34E
+  CLC                                   ; $30C34F
+  ADC.b $00                             ; $30C350
+  TAX                                   ; $30C352
+  LDA.l DATA_30C334,x                   ; $30C353
+  STA.b $04                             ; $30C357
+  REP.b #$30                            ; $30C359
+  LDA.l DATA_30C332,x                   ; $30C35B
+  STA.b $02                             ; $30C35F
+  LDA.l $7F837B                         ; $30C361
+  TAX                                   ; $30C365
+  LDY.w #$0005                          ; $30C366
+CODE_30C369:
+  SEP.b #$20                            ; $30C369
+  LDA.b $06                             ; $30C36B
+  STA.l $7F837D,x                       ; $30C36D
+  LDA.b $07                             ; $30C371
+  STA.l $7F837E,x                       ; $30C373
+  LDA.b #$00                            ; $30C377
+  STA.l $7F837F,x                       ; $30C379
+  LDA.b #$0B                            ; $30C37D
+  STA.l $7F8380,x                       ; $30C37F
+  LDA.b $07                             ; $30C383
+  CLC                                   ; $30C385
+  ADC.b #$20                            ; $30C386
+  STA.b $07                             ; $30C388
+  LDA.b $06                             ; $30C38A
+  ADC.b #$00                            ; $30C38C
+  STA.b $06                             ; $30C38E
+  REP.b #$20                            ; $30C390
+  TXA                                   ; $30C392
+  CLC                                   ; $30C393
+  ADC.w #$0010                          ; $30C394
+  TAX                                   ; $30C397
+  DEY                                   ; $30C398
+  BPL CODE_30C369                       ; $30C399
+  LDA.l $7F837B                         ; $30C39B
+  TAX                                   ; $30C39F
+  LDY.w #$0000                          ; $30C3A0
+CODE_30C3A3:
+  LDA.w #$0005                          ; $30C3A3
+  STA.b $00                             ; $30C3A6
+CODE_30C3A8:
+  LDA.b [$02],y                         ; $30C3A8
+  STA.l $7F8381,x                       ; $30C3AA
+  INY                                   ; $30C3AE
+  INY                                   ; $30C3AF
+  INX                                   ; $30C3B0
+  INX                                   ; $30C3B1
+  DEC.b $00                             ; $30C3B2
+  BPL CODE_30C3A8                       ; $30C3B4
+  TXA                                   ; $30C3B6
+  CLC                                   ; $30C3B7
+  ADC.w #$0004                          ; $30C3B8
+  TAX                                   ; $30C3BB
+  CPY.w #$0048                          ; $30C3BC
+  BNE CODE_30C3A3                       ; $30C3BF
+  LDA.w #$00FF                          ; $30C3C1
+  STA.l $7F837D,x                       ; $30C3C4
+  LDA.l $7F837B                         ; $30C3C8
+  CLC                                   ; $30C3CC
+  ADC.w #$0060                          ; $30C3CD
+  STA.l $7F837B                         ; $30C3D0
+  RTS                                   ; $30C3D4
+SMW_Map16Change_1A:
+  REP.b #$30                            ; $30C3D5
+  LDA.b $98                             ; $30C3D7
+  AND.w #$01F0                          ; $30C3D9
+  STA.b $04                             ; $30C3DC
+  LDA.b $9A                             ; $30C3DE
+  LSR                                   ; $30C3E0
+  LSR                                   ; $30C3E1
+  LSR                                   ; $30C3E2
+  LSR                                   ; $30C3E3
+  AND.w #$000F                          ; $30C3E4
+  ORA.b $04                             ; $30C3E7
+  TAY                                   ; $30C3E9
+  LDA.l $7F837B                         ; $30C3EA
+  TAX                                   ; $30C3EE
+  SEP.b #$20                            ; $30C3EF
+  LDA.b #$25                            ; $30C3F1
+  STA.b [$6B],y                         ; $30C3F3
+  INY                                   ; $30C3F5
+  LDA.b #$25                            ; $30C3F6
+  STA.b [$6B],y                         ; $30C3F8
+  REP.b #$20                            ; $30C3FA
+  TYA                                   ; $30C3FC
+  CLC                                   ; $30C3FD
+  ADC.w #$0010                          ; $30C3FE
+  TAY                                   ; $30C401
+  SEP.b #$20                            ; $30C402
+  LDA.b #$25                            ; $30C404
+  STA.b [$6B],y                         ; $30C406
+  DEY                                   ; $30C408
+  LDA.b #$25                            ; $30C409
+  STA.b [$6B],y                         ; $30C40B
+  LDY.w #$0003                          ; $30C40D
+CODE_30C410:
+  LDA.b $06                             ; $30C410
+  STA.l $7F837D,x                       ; $30C412
+  LDA.b $07                             ; $30C416
+  STA.l $7F837E,x                       ; $30C418
+  LDA.b #$40                            ; $30C41C
+  STA.l $7F837F,x                       ; $30C41E
+  LDA.b #$06                            ; $30C422
+  STA.l $7F8380,x                       ; $30C424
+  REP.b #$20                            ; $30C428
+  LDA.w #$18F8                          ; $30C42A
+  STA.l $7F8381,x                       ; $30C42D
+  TXA                                   ; $30C431
+  CLC                                   ; $30C432
+  ADC.w #$0006                          ; $30C433
+  TAX                                   ; $30C436
+  SEP.b #$20                            ; $30C437
+  LDA.b $07                             ; $30C439
+  CLC                                   ; $30C43B
+  ADC.b #$20                            ; $30C43C
+  STA.b $07                             ; $30C43E
+  LDA.b $06                             ; $30C440
+  ADC.b #$00                            ; $30C442
+  STA.b $06                             ; $30C444
+  DEY                                   ; $30C446
+  BPL CODE_30C410                       ; $30C447
+  LDA.b #$FF                            ; $30C449
+  STA.l $7F837D,x                       ; $30C44B
+  REP.b #$20                            ; $30C44F
+  TXA                                   ; $30C451
+  STA.l $7F837B                         ; $30C452
+  RTS                                   ; $30C456
+  incbin "!baserom":$184457..$18447E    ; $30C457-$30C47D (39 bytes)
 
 SMW_ProcessPlayer:
   STZ.b $78                             ; $30C47E  circle-window transition ($1433/$1434) then SMW_RunPlayerState

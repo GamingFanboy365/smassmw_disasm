@@ -10056,7 +10056,10 @@ CODE_31CD0F:
   ADC.w $1528,x                         ; $31CD17
   STA.w $1528,x                         ; $31CD1A
   RTS                                   ; $31CD1D
-  incbin "!baserom":$18CD1E..$18CD2F    ; $31CD1E-$31CD2E (17 bytes)
+  incbin "!baserom":$18CD1E..$18CD2A    ; $31CD1E-$31CD29 (12 bytes)
+CODE_31CD2A:
+  JSL CODE_33CC09                       ; $31CD2A
+  RTS                                   ; $31CD2E
 SMW_SprInit_KoopaKid:
   LDA.b $D8,x                           ; $31CD2F  $29
   LSR                                   ; $31CD31
@@ -15725,7 +15728,531 @@ DATA_31FAC7:
   dw CODE_31CDAB                        ; $31FAC7
   dw CODE_31CDAB                        ; $31FAC9
   dw CODE_31CDAB                        ; $31FACB
-  incbin "!baserom":$18FACD..$18FF98    ; $31FACD-$31FF97 (1227 bytes)
+  dw CODE_31FAF5                        ; $31FACD
+  dw CODE_31FAF5                        ; $31FACF
+  dw CODE_31CD2A                        ; $31FAD1
+  dw CODE_31CD2A                        ; $31FAD3
+  incbin "!baserom":$18FAD5..$18FAF5    ; $31FAD5-$31FAF4 (32 bytes)
+CODE_31FAF5:
+  LDA.b $9D                             ; $31FAF5
+  ORA.w $154C,x                         ; $31FAF7
+  BNE CODE_31FB1A                       ; $31FAFA
+  JSR SMW_SprGetMarioSideX              ; $31FAFC
+  STY.b $00                             ; $31FAFF
+  LDA.b $36                             ; $31FB01
+  ASL                                   ; $31FB03
+  ROL                                   ; $31FB04
+  AND.b #$01                            ; $31FB05
+  CMP.b $00                             ; $31FB07
+  BNE CODE_31FB1A                       ; $31FB09
+  INC.w $1534,x                         ; $31FB0B
+  LDA.w $1534,x                         ; $31FB0E
+  AND.b #$7F                            ; $31FB11
+  BNE CODE_31FB1A                       ; $31FB13
+  LDA.b #$7F                            ; $31FB15
+  STA.w $1564,x                         ; $31FB17
+CODE_31FB1A:
+  STZ.w $15A0,x                         ; $31FB1A
+  LDA.w $163E,x                         ; $31FB1D
+  BEQ CODE_31FB36                       ; $31FB20
+  DEC                                   ; $31FB22
+  BNE CODE_31FB35                       ; $31FB23
+  INC.w $13C6                           ; $31FB25
+  LDA.b #$FF                            ; $31FB28
+  STA.w $1493                           ; $31FB2A
+  LDA.b #$0B                            ; $31FB2D
+  STA.w $1DFB                           ; $31FB2F
+  STZ.w $14C8,x                         ; $31FB32
+CODE_31FB35:
+  RTS                                   ; $31FB35
+CODE_31FB36:
+  JSL SMW_LoadSpriteTweakers            ; $31FB36
+  LDA.b $9D                             ; $31FB3A
+  BEQ CODE_31FB41                       ; $31FB3C
+  JMP CODE_31FC08                       ; $31FB3E
+CODE_31FB41:
+  LDA.w $160E,x                         ; $31FB41
+  BEQ CODE_31FB7B                       ; $31FB44
+  JSR SMW_SprApplyXSpeed                ; $31FB46
+  JSR SMW_SprApplyYSpeed                ; $31FB49
+  LDA.b $AA,x                           ; $31FB4C
+  CMP.b #$40                            ; $31FB4E
+  BPL CODE_31FB56                       ; $31FB50
+  INC.b $AA,x                           ; $31FB52
+  INC.b $AA,x                           ; $31FB54
+CODE_31FB56:
+  LDA.b $D8,x                           ; $31FB56
+  CMP.b #$58                            ; $31FB58
+  BCC CODE_31FB6E                       ; $31FB5A
+  CMP.b #$80                            ; $31FB5C
+  BCS CODE_31FB6E                       ; $31FB5E
+  LDA.b #$20                            ; $31FB60
+  STA.w $1DFC                           ; $31FB62
+  LDA.b #$50                            ; $31FB65
+  STA.w $163E,x                         ; $31FB67
+  JSL SMW_PuffAllSpritesExceptBosses    ; $31FB6A
+CODE_31FB6E:
+  LDA.b $E4,x                           ; $31FB6E
+  STA.w $14B8                           ; $31FB70
+  LDA.b $D8,x                           ; $31FB73
+  STA.w $14BA                           ; $31FB75
+  JMP CODE_31FC0E                       ; $31FB78
+CODE_31FB7B:
+  JSR SMW_SprApplyXSpeed                ; $31FB7B
+  LDA.b $13                             ; $31FB7E
+  AND.b #$1F                            ; $31FB80
+  ORA.w $1564,x                         ; $31FB82
+  BNE CODE_31FB99                       ; $31FB85
+  LDA.w $157C,x                         ; $31FB87
+  PHA                                   ; $31FB8A
+  JSR SMW_SprInitFaceMario              ; $31FB8B
+  PLA                                   ; $31FB8E
+  CMP.w $157C,x                         ; $31FB8F
+  BEQ CODE_31FB99                       ; $31FB92
+  LDA.b #$10                            ; $31FB94
+  STA.w $15AC,x                         ; $31FB96
+CODE_31FB99:
+  STZ.b $AA,x                           ; $31FB99
+  STZ.b $B6,x                           ; $31FB9B
+  LDA.b $36                             ; $31FB9D
+  BPL CODE_31FBA4                       ; $31FB9F
+  CLC                                   ; $31FBA1
+  ADC.b #$08                            ; $31FBA2
+CODE_31FBA4:
+  LSR                                   ; $31FBA4
+  LSR                                   ; $31FBA5
+  LSR                                   ; $31FBA6
+  LSR                                   ; $31FBA7
+  TAY                                   ; $31FBA8
+  STY.b $00                             ; $31FBA9
+  EOR.b #$FF                            ; $31FBAB
+  INC                                   ; $31FBAD
+  AND.b #$0F                            ; $31FBAE
+  STA.b $01                             ; $31FBB0
+  LDA.w $154C,x                         ; $31FBB2
+  BNE CODE_31FBD9                       ; $31FBB5
+  LDA.b $37                             ; $31FBB7
+  BNE CODE_31FBC9                       ; $31FBB9
+  LDA.b $E4,x                           ; $31FBBB
+  CMP.b #$78                            ; $31FBBD
+  BCC CODE_31FBC5                       ; $31FBBF
+  LDA.b #$FF                            ; $31FBC1
+  BRA CODE_31FBEE                       ; $31FBC3
+CODE_31FBC5:
+  LDA.b #$01                            ; $31FBC5
+  BRA CODE_31FBEE                       ; $31FBC7
+CODE_31FBC9:
+  LDY.b $01                             ; $31FBC9
+  LDA.b $E4,x                           ; $31FBCB
+  CMP.b #$78                            ; $31FBCD
+  BCS CODE_31FBD5                       ; $31FBCF
+  LDA.b #$01                            ; $31FBD1
+  BRA CODE_31FBEE                       ; $31FBD3
+CODE_31FBD5:
+  LDA.b #$FF                            ; $31FBD5
+  BRA CODE_31FBEE                       ; $31FBD7
+CODE_31FBD9:
+  LDA.b $37                             ; $31FBD9
+  BNE CODE_31FBE7                       ; $31FBDB
+  LDY.b $00                             ; $31FBDD
+  LDA.w $FADD,y                         ; $31FBDF
+  EOR.b #$FF                            ; $31FBE2
+  INC                                   ; $31FBE4
+  BRA CODE_31FBEC                       ; $31FBE5
+CODE_31FBE7:
+  LDY.b $01                             ; $31FBE7
+  LDA.w $FADD,y                         ; $31FBE9
+CODE_31FBEC:
+  ASL                                   ; $31FBEC
+  ASL                                   ; $31FBED
+CODE_31FBEE:
+  STA.b $B6,x                           ; $31FBEE
+  INC.w $1570,x                         ; $31FBF0
+  LDA.b $B6,x                           ; $31FBF3
+  BEQ CODE_31FBFA                       ; $31FBF5
+  INC.w $1570,x                         ; $31FBF7
+CODE_31FBFA:
+  LDA.w $1570,x                         ; $31FBFA
+  LSR                                   ; $31FBFD
+  LSR                                   ; $31FBFE
+  AND.b #$0F                            ; $31FBFF
+  TAY                                   ; $31FC01
+  LDA.w $FAE5,y                         ; $31FC02
+  STA.w $1602,x                         ; $31FC05
+
+CODE_31FC08:
+  JSR CODE_31FD50                       ; $31FC08
+  JSR CODE_31FC62                       ; $31FC0B
+
+CODE_31FC0E:
+  LDA.w $154C,x                         ; $31FC0E
+  BNE CODE_31FC4E                       ; $31FC11
+  LDA.w $157C,x                         ; $31FC13
+  PHA                                   ; $31FC16
+  LDY.w $15AC,x                         ; $31FC17
+  BEQ CODE_31FC2A                       ; $31FC1A
+  CPY.b #$08                            ; $31FC1C
+  BCC CODE_31FC25                       ; $31FC1E
+  EOR.b #$01                            ; $31FC20
+  STA.w $157C,x                         ; $31FC22
+CODE_31FC25:
+  LDA.b #$06                            ; $31FC25
+  STA.w $1602,x                         ; $31FC27
+CODE_31FC2A:
+  LDA.w $1564,x                         ; $31FC2A
+  BEQ CODE_31FC46                       ; $31FC2D
+  PHA                                   ; $31FC2F
+  LSR                                   ; $31FC30
+  LSR                                   ; $31FC31
+  LSR                                   ; $31FC32
+  TAY                                   ; $31FC33
+  LDA.w $FD95,y                         ; $31FC34
+  STA.w $1602,x                         ; $31FC37
+  PLA                                   ; $31FC3A
+  CMP.b #$28                            ; $31FC3B
+  BNE CODE_31FC46                       ; $31FC3D
+  LDA.b $9D                             ; $31FC3F
+  BNE CODE_31FC46                       ; $31FC41
+  JSR CODE_31FDA7                       ; $31FC43
+CODE_31FC46:
+  JSR CODE_31FEBC                       ; $31FC46
+  PLA                                   ; $31FC49
+  STA.w $157C,x                         ; $31FC4A
+  RTS                                   ; $31FC4D
+CODE_31FC4E:
+  CMP.b #$10                            ; $31FC4E
+  BCC CODE_31FC5A                       ; $31FC50
+CODE_31FC52:
+  LDA.b #$03                            ; $31FC52
+  STA.w $1602,x                         ; $31FC54
+  JMP CODE_31FEBC                       ; $31FC57
+CODE_31FC5A:
+  CMP.b #$08                            ; $31FC5A
+  BCC CODE_31FC52                       ; $31FC5C
+  JSR CODE_31FF5B                       ; $31FC5E
+CODE_31FC61:
+  RTS                                   ; $31FC61
+
+CODE_31FC62:
+  LDA.b $71                             ; $31FC62
+  CMP.b #$01                            ; $31FC64
+  BCS CODE_31FC61                       ; $31FC66
+  LDA.w $160E,x                         ; $31FC68
+  BNE CODE_31FC61                       ; $31FC6B
+  LDA.b $E4,x                           ; $31FC6D
+  CMP.b #$20                            ; $31FC6F
+  BCC CODE_31FC77                       ; $31FC71
+  CMP.b #$D8                            ; $31FC73
+  BCC CODE_31FC84                       ; $31FC75
+CODE_31FC77:
+  LDA.w $14B8                           ; $31FC77
+  STA.b $E4,x                           ; $31FC7A
+  LDA.w $14BA                           ; $31FC7C
+  STA.b $D8,x                           ; $31FC7F
+  INC.w $160E,x                         ; $31FC81
+CODE_31FC84:
+  LDA.w $14B8                           ; $31FC84
+  SEC                                   ; $31FC87
+  SBC.b #$08                            ; $31FC88
+  STA.b $00                             ; $31FC8A
+  LDA.w $14BA                           ; $31FC8C
+  CLC                                   ; $31FC8F
+  ADC.b #$60                            ; $31FC90
+  STA.b $01                             ; $31FC92
+  LDA.b #$0F                            ; $31FC94
+  STA.b $02                             ; $31FC96
+  LDA.b #$0C                            ; $31FC98
+  STA.b $03                             ; $31FC9A
+  STZ.b $08                             ; $31FC9C
+  STZ.b $09                             ; $31FC9E
+  LDA.b $7E                             ; $31FCA0
+  CLC                                   ; $31FCA2
+  ADC.b #$02                            ; $31FCA3
+  STA.b $04                             ; $31FCA5
+  LDA.b $80                             ; $31FCA7
+  CLC                                   ; $31FCA9
+  ADC.b #$10                            ; $31FCAA
+  STA.b $05                             ; $31FCAC
+  LDA.b #$0C                            ; $31FCAE
+  STA.b $06                             ; $31FCB0
+  LDA.b #$0E                            ; $31FCB2
+  STA.b $07                             ; $31FCB4
+  STZ.b $0A                             ; $31FCB6
+  STZ.b $0B                             ; $31FCB8
+  JSL SMW_CheckForContact               ; $31FCBA
+  BCC CODE_31FD0A                       ; $31FCBE
+  LDA.w $1558,x                         ; $31FCC0
+  BNE CODE_31FD09                       ; $31FCC3
+  LDA.b #$08                            ; $31FCC5
+  STA.w $1558,x                         ; $31FCC7
+  LDA.b $72                             ; $31FCCA
+  BEQ CODE_31FD05                       ; $31FCCC
+  LDA.b #$28                            ; $31FCCE
+  STA.w $1DFC                           ; $31FCD0
+  JSL SMW_BounceMarioOffSprite          ; $31FCD3
+  LDA.b $E4,x                           ; $31FCD7
+  PHA                                   ; $31FCD9
+  LDA.b $D8,x                           ; $31FCDA
+  PHA                                   ; $31FCDC
+  LDA.w $14B8                           ; $31FCDD
+  SEC                                   ; $31FCE0
+  SBC.b #$08                            ; $31FCE1
+  STA.b $E4,x                           ; $31FCE3
+  LDA.w $14BA                           ; $31FCE5
+  SEC                                   ; $31FCE8
+  SBC.b #$10                            ; $31FCE9
+  STA.b $D8,x                           ; $31FCEB
+  STZ.w $15A0,x                         ; $31FCED
+  JSL SMW_SpawnContactGfxAtMario        ; $31FCF0
+  PLA                                   ; $31FCF4
+  STA.b $D8,x                           ; $31FCF5
+  PLA                                   ; $31FCF7
+  STA.b $E4,x                           ; $31FCF8
+  LDA.w $154C,x                         ; $31FCFA
+  BNE CODE_31FD09                       ; $31FCFD
+  LDA.b #$18                            ; $31FCFF
+  STA.w $154C,x                         ; $31FD01
+  RTS                                   ; $31FD04
+CODE_31FD05:
+  JSL SMW_HurtPlayer                    ; $31FD05
+CODE_31FD09:
+  RTS                                   ; $31FD09
+CODE_31FD0A:
+  LDY.b #$0A                            ; $31FD0A
+CODE_31FD0C:
+  STY.w $1695                           ; $31FD0C
+  LDA.w $170B,y                         ; $31FD0F
+  CMP.b #$05                            ; $31FD12
+  BNE CODE_31FD4A                       ; $31FD14
+  LDA.w $171F,y                         ; $31FD16
+  SEC                                   ; $31FD19
+  SBC.b $1A                             ; $31FD1A
+  STA.b $04                             ; $31FD1C
+  STZ.b $0A                             ; $31FD1E
+  LDA.w $1715,y                         ; $31FD20
+  SEC                                   ; $31FD23
+  SBC.b $1C                             ; $31FD24
+  STA.b $05                             ; $31FD26
+  STZ.b $0B                             ; $31FD28
+  LDA.b #$08                            ; $31FD2A
+  STA.b $06                             ; $31FD2C
+  STA.b $07                             ; $31FD2E
+  JSL SMW_CheckForContact               ; $31FD30
+  BCC CODE_31FD4A                       ; $31FD34
+  LDA.b #$01                            ; $31FD36
+  STA.w $170B,y                         ; $31FD38
+  LDA.b #$0F                            ; $31FD3B
+  STA.w $176F,y                         ; $31FD3D
+  LDA.b #$01                            ; $31FD40
+  STA.w $1DF9                           ; $31FD42
+  LDA.b #$10                            ; $31FD45
+  STA.w $154C,x                         ; $31FD47
+CODE_31FD4A:
+  DEY                                   ; $31FD4A
+  CPY.b #$07                            ; $31FD4B
+  BNE CODE_31FD0C                       ; $31FD4D
+  RTS                                   ; $31FD4F
+
+CODE_31FD50:
+  LDA.b $E4,x                           ; $31FD50
+  CLC                                   ; $31FD52
+  ADC.b #$08                            ; $31FD53
+  STA.w $14B4                           ; $31FD55
+  LDA.w $14E0,x                         ; $31FD58
+  ADC.b #$00                            ; $31FD5B
+  STA.w $14B5                           ; $31FD5D
+  LDA.b $D8,x                           ; $31FD60
+  CLC                                   ; $31FD62
+  ADC.b #$2F                            ; $31FD63
+  STA.w $14B6                           ; $31FD65
+  LDA.w $14D4,x                         ; $31FD68
+  ADC.b #$00                            ; $31FD6B
+  STA.w $14B7                           ; $31FD6D
+  REP.b #$20                            ; $31FD70
+  LDA.b $36                             ; $31FD72
+  EOR.w #$01FF                          ; $31FD74
+  INC                                   ; $31FD77
+  AND.w #$01FF                          ; $31FD78
+  STA.b $36                             ; $31FD7B
+  SEP.b #$20                            ; $31FD7D
+  PHX                                   ; $31FD7F
+  JSL SMW_CheckTileAt14B4               ; $31FD80
+  PLX                                   ; $31FD84
+  REP.b #$20                            ; $31FD85
+  LDA.b $36                             ; $31FD87
+  EOR.w #$01FF                          ; $31FD89
+  INC                                   ; $31FD8C
+  AND.w #$01FF                          ; $31FD8D
+  STA.b $36                             ; $31FD90
+  SEP.b #$20                            ; $31FD92
+  RTS                                   ; $31FD94
+  incbin "!baserom":$18FD95..$18FDA7    ; $31FD95-$31FDA6 (18 bytes)
+
+CODE_31FDA7:
+  LDY.b #$05                            ; $31FDA7
+CODE_31FDA9:
+  LDA.w $14C8,y                         ; $31FDA9
+  BEQ CODE_31FDB2                       ; $31FDAC
+  DEY                                   ; $31FDAE
+  BPL CODE_31FDA9                       ; $31FDAF
+  RTS                                   ; $31FDB1
+CODE_31FDB2:
+  LDA.b #$20                            ; $31FDB2
+  STA.w $1DF9                           ; $31FDB4
+  LDA.b #$08                            ; $31FDB7
+  STA.w $14C8,y                         ; $31FDB9
+  LDA.b #$A7                            ; $31FDBC
+  STA.w $009E,y                         ; $31FDBE
+  PHX                                   ; $31FDC1
+  TYX                                   ; $31FDC2
+  JSL SMW_InitSpriteSlot                ; $31FDC3
+  PLX                                   ; $31FDC7
+  PHX                                   ; $31FDC8
+  LDA.w $157C,x                         ; $31FDC9
+  STA.w $157C,y                         ; $31FDCC
+  TAX                                   ; $31FDCF
+  LDA.w $14B8                           ; $31FDD0
+  SEC                                   ; $31FDD3
+  SBC.b #$08                            ; $31FDD4
+  ADC.w $FDA5,x                         ; $31FDD6
+  STA.w $00E4,y                         ; $31FDD9
+  LDA.b #$00                            ; $31FDDC
+  STA.w $14E0,y                         ; $31FDDE
+  LDA.w $14BA                           ; $31FDE1
+  SEC                                   ; $31FDE4
+  SBC.b #$18                            ; $31FDE5
+  STA.w $00D8,y                         ; $31FDE7
+  LDA.b #$00                            ; $31FDEA
+  SBC.b #$00                            ; $31FDEC
+  STA.w $14D4,y                         ; $31FDEE
+  PLX                                   ; $31FDF1
+  RTS                                   ; $31FDF2
+  incbin "!baserom":$18FDF3..$18FEBC    ; $31FDF3-$31FEBB (201 bytes)
+
+CODE_31FEBC:
+  LDY.b $C2,x                           ; $31FEBC
+  LDA.w $FEB7,y                         ; $31FEBE
+  STA.b $0D                             ; $31FEC1
+  STY.b $05                             ; $31FEC3
+  LDY.w $15EA,x                         ; $31FEC5
+  LDA.w $157C,x                         ; $31FEC8
+  LSR                                   ; $31FECB
+  ROR                                   ; $31FECC
+  LSR                                   ; $31FECD
+  AND.b #$40                            ; $31FECE
+  EOR.b #$40                            ; $31FED0
+  STA.b $02                             ; $31FED2
+  LDA.w $1602,x                         ; $31FED4
+  ASL                                   ; $31FED7
+  ASL                                   ; $31FED8
+  STA.b $03                             ; $31FED9
+  PHX                                   ; $31FEDB
+  LDX.b #$03                            ; $31FEDC
+CODE_31FEDE:
+  PHX                                   ; $31FEDE
+  TXA                                   ; $31FEDF
+  CLC                                   ; $31FEE0
+  ADC.b $03                             ; $31FEE1
+  TAX                                   ; $31FEE3
+  PHX                                   ; $31FEE4
+  LDA.b $02                             ; $31FEE5
+  BEQ CODE_31FEEE                       ; $31FEE7
+  TXA                                   ; $31FEE9
+  CLC                                   ; $31FEEA
+  ADC.b #$30                            ; $31FEEB
+  TAX                                   ; $31FEED
+CODE_31FEEE:
+  LDA.w $14B8                           ; $31FEEE
+  SEC                                   ; $31FEF1
+  SBC.b #$08                            ; $31FEF2
+  CLC                                   ; $31FEF4
+  ADC.w $FDF3,x                         ; $31FEF5
+  STA.w $0300,y                         ; $31FEF8
+  PLX                                   ; $31FEFB
+  LDA.w $14BA                           ; $31FEFC
+  CLC                                   ; $31FEFF
+  ADC.b #$60                            ; $31FF00
+  CLC                                   ; $31FF02
+  ADC.w $FE53,x                         ; $31FF03
+  STA.w $0301,y                         ; $31FF06
+  LDA.w $FE83,x                         ; $31FF09
+  STA.w $0302,y                         ; $31FF0C
+  PHX                                   ; $31FF0F
+  LDX.b $05                             ; $31FF10
+  CPX.b #$03                            ; $31FF12
+  BNE CODE_31FF22                       ; $31FF14
+  CMP.b #$05                            ; $31FF16
+  BCS CODE_31FF22                       ; $31FF18
+  LSR                                   ; $31FF1A
+  TAX                                   ; $31FF1B
+  LDA.w $FEB3,x                         ; $31FF1C
+  STA.w $0302,y                         ; $31FF1F
+CODE_31FF22:
+  LDA.w $0302,y                         ; $31FF22
+  CMP.b #$4A                            ; $31FF25
+  LDA.b $0D                             ; $31FF27
+  BCC CODE_31FF2D                       ; $31FF29
+  LDA.b #$35                            ; $31FF2B
+CODE_31FF2D:
+  ORA.b $02                             ; $31FF2D
+  STA.w $0303,y                         ; $31FF2F
+  PLA                                   ; $31FF32
+  AND.b #$03                            ; $31FF33
+  TAX                                   ; $31FF35
+  PHY                                   ; $31FF36
+  TYA                                   ; $31FF37
+  LSR                                   ; $31FF38
+  LSR                                   ; $31FF39
+  TAY                                   ; $31FF3A
+  LDA.w $FEB6,x                         ; $31FF3B
+  STA.w $0460,y                         ; $31FF3E
+  PLY                                   ; $31FF41
+  INY                                   ; $31FF42
+  INY                                   ; $31FF43
+  INY                                   ; $31FF44
+  INY                                   ; $31FF45
+  PLX                                   ; $31FF46
+  DEX                                   ; $31FF47
+  BPL CODE_31FEDE                       ; $31FF48
+  PLX                                   ; $31FF4A
+  LDY.b #$FF                            ; $31FF4B
+  LDA.b #$03                            ; $31FF4D
+  JSR SMW_FinishOAMWrite                ; $31FF4F
+  RTS                                   ; $31FF52
+  incbin "!baserom":$18FF53..$18FF5B    ; $31FF53-$31FF5A (8 bytes)
+
+CODE_31FF5B:
+  PHX                                   ; $31FF5B
+  LDY.b $C2,x                           ; $31FF5C
+  LDA.w $FEB7,y                         ; $31FF5E
+  STA.b $0D                             ; $31FF61
+  LDY.b #$70                            ; $31FF63
+  LDA.w $14B8                           ; $31FF65
+  SEC                                   ; $31FF68
+  SBC.b #$08                            ; $31FF69
+  STA.w $0300,y                         ; $31FF6B
+  LDA.w $14BA                           ; $31FF6E
+  CLC                                   ; $31FF71
+  ADC.b #$60                            ; $31FF72
+  STA.w $0301,y                         ; $31FF74
+  LDA.b $14                             ; $31FF77
+  LSR                                   ; $31FF79
+  AND.b #$03                            ; $31FF7A
+  TAX                                   ; $31FF7C
+  LDA.w $FF53,x                         ; $31FF7D
+  STA.w $0302,y                         ; $31FF80
+  LDA.b #$30                            ; $31FF83
+  ORA.w $FF57,x                         ; $31FF85
+  ORA.b $0D                             ; $31FF88
+  STA.w $0303,y                         ; $31FF8A
+  TYA                                   ; $31FF8D
+  LSR                                   ; $31FF8E
+  LSR                                   ; $31FF8F
+  TAY                                   ; $31FF90
+  LDA.b #$02                            ; $31FF91
+  STA.w $0460,y                         ; $31FF93
+  PLX                                   ; $31FF96
+  RTS                                   ; $31FF97
 
 SMW_SprCheckArenaFloor:
   LDA.b $E4,x                           ; $31FF98  tile under sprite X+8, Y+15 via $31:CC9D

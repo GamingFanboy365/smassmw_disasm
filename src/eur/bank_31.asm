@@ -898,7 +898,7 @@ DATA_3185CC:
   dw SMW_SprMain_Thwomp                 ; $318618
   dw SMW_SprMain_Thwimp                 ; $31861A
   dw SMW_SprMain_BigBoo                 ; $31861C
-  dw SMW_SprMain_KoopaKid               ; $31861E
+  dw SMW_SprMain_29                     ; $31861E
   dw SMW_SprMain_PipePiranha            ; $318620
   dw SMW_SprMain_2B                     ; $318622
   dw SMW_SprMain_YoshiEgg               ; $318624
@@ -15729,8 +15729,8 @@ CODE_31FAA3:
 CODE_31FAB3:
   RTS                                   ; $31FAB3
   incbin "!baserom":$18FAB4..$18FAC1    ; $31FAB4-$31FAC0 (13 bytes)
-SMW_SprMain_KoopaKid:
-  LDA.b $C2,x                           ; $31FAC1  $29: state table at $31:FAC7 ($C2)
+SMW_SprMain_29:
+  LDA.b $C2,x                           ; $31FAC1
   JSL SMW_JumpEngine                    ; $31FAC3
 DATA_31FAC7:
   dw CODE_31CDB9                        ; $31FAC7

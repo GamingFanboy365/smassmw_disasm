@@ -3105,7 +3105,7 @@ CODE_27994C:
   CLC                                   ; $279958
   ADC.b $D8                             ; $279959
   TAX                                   ; $27995B
-  LDA.l DATA_288438,x                   ; $27995C
+  LDA.l SMB3_ObjTouchPtrs,x             ; $27995C
   STA.b $D8                             ; $279960
   SEP.b #$30                            ; $279962
   PLX                                   ; $279964
@@ -3271,7 +3271,7 @@ SMB3_ObjStompedByPlayer:
   CLC                                   ; $279A95
   ADC.b $D8                             ; $279A96
   TAX                                   ; $279A98
-  LDA.l DATA_288438,x                   ; $279A99
+  LDA.l SMB3_ObjTouchPtrs,x             ; $279A99
   STA.b $D8                             ; $279A9D
   SEP.b #$30                            ; $279A9F
   PLX                                   ; $279AA1
@@ -3388,7 +3388,10 @@ SMB3_ObjInteractBumpAndPlayer_Long:
 SMB3_ObjInteractPlayer_Long:
   JSR SMB3_ObjInteractPlayer            ; $279B70
   RTL                                   ; $279B73
-  incbin "!baserom":$139B74..$139B78    ; $279B74-$279B77 (4 bytes)
+
+SMB3_ObjStompedByPlayer_Long:
+  JSR SMB3_ObjStompedByPlayer           ; $279B74
+  RTL                                   ; $279B77
 
 SMB3_ObjBecomeStunned_Long:
   JSR SMB3_ObjBecomeStunned             ; $279B78
@@ -4677,7 +4680,7 @@ SMB3_ObjRunTouchHandler:
   ADC.b $00                             ; $27A4A9
   TAX                                   ; $27A4AB
   SEP.b #$20                            ; $27A4AC
-  LDA.l DATA_288438,x                   ; $27A4AE
+  LDA.l SMB3_ObjTouchPtrs,x             ; $27A4AE
   STA.b $00                             ; $27A4B2
   LDA.l $288439,x                       ; $27A4B4
   STA.b $01                             ; $27A4B8
@@ -4936,7 +4939,7 @@ CODE_27A69E:
   CLC                                   ; $27A6AA
   ADC.b $D8                             ; $27A6AB
   TAX                                   ; $27A6AD
-  LDA.l DATA_288438,x                   ; $27A6AE
+  LDA.l SMB3_ObjTouchPtrs,x             ; $27A6AE
   STA.b $D8                             ; $27A6B2
   SEP.b #$30                            ; $27A6B4
   PLX                                   ; $27A6B6

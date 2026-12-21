@@ -11669,7 +11669,9 @@ CODE_20F560:
   STZ.w $037C                           ; $20F581
   INC.w $021C                           ; $20F584
   JMP SMB3_IRQ_Return                   ; $20F587
-  incbin "!baserom":$10758A..$10758D    ; $20F58A-$20F58C (3 bytes)
+
+CODE_20F58A:
+  JSR CODE_20F60D                       ; $20F58A
 
 SMB3_QueueAllPlayerSlots1D9C:
   LDA.w $0726                           ; $20F58D  SMB3_QueuePlayerSlot1D9C for the 3 slots of the current player
@@ -11694,13 +11696,13 @@ SMB3_QueuePlayerSlot1D9C:
   TAX                                   ; $20F5AD
   LDY.w $1600                           ; $20F5AE
   REP.b #$20                            ; $20F5B1
-  LDA.w DATA_21CF0D,x                   ; $20F5B3
+  LDA.w $CF0D,x                         ; $20F5B3
   STA.w $1606,y                         ; $20F5B6
-  LDA.w DATA_21CF15,x                   ; $20F5B9
+  LDA.w $CF15,x                         ; $20F5B9
   STA.w $1608,y                         ; $20F5BC
-  LDA.w DATA_21CF1D,x                   ; $20F5BF
+  LDA.w $CF1D,x                         ; $20F5BF
   STA.w $160E,y                         ; $20F5C2
-  LDA.w DATA_21CF25,x                   ; $20F5C5
+  LDA.w $CF25,x                         ; $20F5C5
   STA.w $1610,y                         ; $20F5C8
   SEP.b #$20                            ; $20F5CB
   LDX.w $0726                           ; $20F5CD
@@ -11712,9 +11714,9 @@ CODE_20F5D4:
   SEC                                   ; $20F5D8
   SBC.b $02                             ; $20F5D9
   TAX                                   ; $20F5DB
-  LDA.w DATA_21CF2D,x                   ; $20F5DC
+  LDA.w $CF2D,x                         ; $20F5DC
   STA.w $1603,y                         ; $20F5DF
-  LDA.w DATA_21CF30,x                   ; $20F5E2
+  LDA.w $CF30,x                         ; $20F5E2
   STA.w $160B,y                         ; $20F5E5
   LDA.b #$0F                            ; $20F5E8
   STA.w $1602,y                         ; $20F5EA
@@ -11732,7 +11734,30 @@ CODE_20F5D4:
   ADC.b #$10                            ; $20F607
   STA.w $1600                           ; $20F609
   RTL                                   ; $20F60C
-  incbin "!baserom":$10760D..$107635    ; $20F60D-$20F634 (40 bytes)
+
+CODE_20F60D:
+  PHA                                   ; $20F60D
+  LDY.w $0726                           ; $20F60E
+  BEQ CODE_20F615                       ; $20F611
+  LDY.b #$23                            ; $20F613
+CODE_20F615:
+  LDA.w $1D9C,y                         ; $20F615
+  BEQ CODE_20F630                       ; $20F618
+  INY                                   ; $20F61A
+  CPY.b #$03                            ; $20F61B
+  BEQ CODE_20F623                       ; $20F61D
+  CPY.b #$26                            ; $20F61F
+  BNE CODE_20F615                       ; $20F621
+CODE_20F623:
+  LDA.w $1D9A,y                         ; $20F623
+  STA.w $1D99,y                         ; $20F626
+  LDA.w $1D9B,y                         ; $20F629
+  STA.w $1D9A,y                         ; $20F62C
+  DEY                                   ; $20F62F
+CODE_20F630:
+  PLA                                   ; $20F630
+  STA.w $1D9C,y                         ; $20F631
+  RTL                                   ; $20F634
 
 SMB3_AddToPlayerItemList:
   PHA                                   ; $20F635  stores A in the first zero byte of $1D80 (+$23 for player 2), 27 slots

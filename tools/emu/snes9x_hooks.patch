@@ -1,0 +1,416 @@
+diff --git a/cpuexec.cpp b/cpuexec.cpp
+index 0494810..e0fd956 100644
+--- a/cpuexec.cpp
++++ b/cpuexec.cpp
+@@ -21,6 +21,34 @@
+ 
+ static inline void S9xReschedule (void);
+ 
++// Debug hooks for tools/emu, see s9xhooks.h.
++#include "s9xhooks.h"
++extern "C" {
++int32   s9xh_on = 0;
++uint16 *s9xh_cov = NULL;
++int32   s9xh_nwatch = 0;
++uint32  s9xh_wlo[S9XH_MAXWATCH], s9xh_whi[S9XH_MAXWATCH], s9xh_wkind[S9XH_MAXWATCH];
++int32   s9xh_hit = 0;
++uint32  s9xh_hit_pc = 0, s9xh_hit_addr = 0, s9xh_hit_kind = 0, s9xh_hit_value = 0;
++int32   s9xh_broke = 0;
++uint32  s9xh_cur_pc = 0;
++uint32 *s9xh_log = NULL;
++int32   s9xh_log_cap = 0, s9xh_log_n = 0;
++static uint32 s9xh_resume_pc = 0xffffffff;
++
++// Registers as of the last S9xMainLoop exit:
++// PB, PC, A, X, Y, S, D, DB, P (incl. E in bit 8), V counter, cycles, frame.
++void s9xh_get_regs (uint32 *out)
++{
++	out[0] = Registers.PB;  out[1] = Registers.PCw;
++	out[2] = Registers.A.W; out[3] = Registers.X.W;
++	out[4] = Registers.Y.W; out[5] = Registers.S.W;
++	out[6] = Registers.D.W; out[7] = Registers.DB;
++	out[8] = Registers.P.W; out[9] = CPU.V_Counter;
++	out[10] = CPU.Cycles;   out[11] = IPPU.TotalEmulatedFrames;
++}
++}
++
+ void S9xMainLoop (void)
+ {
+ 	#define CHECK_FOR_IRQ_CHANGE() \
+@@ -43,6 +71,8 @@ void S9xMainLoop (void)
+ 		CPU.Flags &= ~SCAN_KEYS_FLAG;
+ 	}
+ 
++	s9xh_broke = 0;
++
+ 	for (;;)
+ 	{
+ 		if (CPU.NMIPending)
+@@ -136,6 +166,36 @@ void S9xMainLoop (void)
+ 			break;
+ 		}
+ 
++		if (s9xh_on)
++		{
++			// A read/write watch fired during the previous instruction.
++			if (s9xh_hit)
++			{
++				s9xh_broke = 1;
++				break;
++			}
++			uint32 pc = Registers.PBPC & 0xffffff;
++			if (pc == s9xh_resume_pc)
++				s9xh_resume_pc = 0xffffffff;
++			else
++			{
++				s9xh_resume_pc = 0xffffffff;
++				uint32 c = s9xh_canon(pc);
++				s9xh_cur_pc = pc;
++				for (int32 i = 0; i < s9xh_nwatch; i++)
++					if ((s9xh_wkind[i] & S9XH_W_EXEC) && c >= s9xh_wlo[i] && c <= s9xh_whi[i])
++						s9xh_record(i, S9XH_W_EXEC, pc, 0);
++				if (s9xh_hit)
++				{
++					// Stop before executing; skip this check once on resume.
++					s9xh_resume_pc = pc;
++					s9xh_broke = 1;
++					break;
++				}
++			}
++			s9xh_cur_pc = pc;
++		}
++
+ 		uint8				Op;
+ 		struct	SOpcodes	*Opcodes;
+ 
+@@ -168,6 +228,19 @@ void S9xMainLoop (void)
+ 				Opcodes = S9xOpcodesSlow;
+ 		}
+ 
++		if (s9xh_on && s9xh_cov)
++		{
++			uint32 pc = s9xh_cur_pc, c = s9xh_canon(pc);
++			uint16 f = S9XH_EXEC;
++			if (CheckEmulation())
++				f |= S9XH_EMU | S9XH_M8 | S9XH_X8;
++			else
++				f |= (CheckMemory() ? S9XH_M8 : S9XH_M16) | (CheckIndex() ? S9XH_X8 : S9XH_X16);
++			s9xh_cov[c] |= f;
++			for (int k = 1; k < ICPU.S9xOpLengths[Op]; k++)
++				s9xh_cov[s9xh_canon((pc & 0xff0000) | ((pc + k) & 0xffff))] |= S9XH_OPERAND;
++		}
++
+ 		Registers.PCw++;
+ 		(*Opcodes[Op].S9xOpcode)();
+ 
+diff --git a/dma.cpp b/dma.cpp
+index 95cb1a9..107ca52 100644
+--- a/dma.cpp
++++ b/dma.cpp
+@@ -121,6 +121,27 @@ bool8 S9xDoDMA (uint8 Channel)
+ 	if (count == 0)
+ 		count = 0x10000;
+ 
++	// tools/emu hooks: a CPU -> PPU DMA reads its whole source block.
++	// One log record per watch per DMA: first matching address, value = count << 8 | $21xx.
++	if (s9xh_on && !d->ReverseTransfer)
++	{
++		uint32 a = d->AAddress, logged = 0;
++		for (int32 k = 0; k < count; k++, a += inc)
++		{
++			uint32 addr = (d->ABank << 16) | (a & 0xffff), c = s9xh_canon(addr);
++			if (s9xh_cov)
++				s9xh_cov[c] |= S9XH_DMAREAD;
++			for (int32 i = 0; i < s9xh_nwatch && i < 32; i++)
++				if (!(logged & (1u << i)) && (s9xh_wkind[i] & S9XH_W_READ) && c >= s9xh_wlo[i] && c <= s9xh_whi[i])
++				{
++					logged |= 1u << i;
++					s9xh_record(i, S9XH_W_READ, addr, ((uint32) count << 8) | d->BAddress);
++				}
++			if (inc == 0)
++				break;
++		}
++	}
++
+ 	// Prepare for custom chip DMA
+ 
+ 	// S-DD1
+diff --git a/getset.h b/getset.h
+index bd3b365..1f61e94 100644
+--- a/getset.h
++++ b/getset.h
+@@ -17,6 +17,7 @@
+ #include "seta.h"
+ #include "bsx.h"
+ #include "msu1.h"
++#include "s9xhooks.h"
+ 
+ #define addCyclesInMemoryAccess \
+ 	if (!CPU.InDMAorHDMA) \
+@@ -55,7 +56,7 @@ static inline int32 memory_speed (uint32 address)
+ 	return (TWO_CYCLES);
+ }
+ 
+-inline uint8 S9xGetByte (uint32 Address)
++inline uint8 S9xGetByte_Raw (uint32 Address)
+ {
+ 	int		block = (Address & 0xffffff) >> MEMMAP_SHIFT;
+ 	uint8	*GetAddress = Memory.Map[block];
+@@ -168,7 +169,7 @@ inline uint8 S9xGetByte (uint32 Address)
+ 	}
+ }
+ 
+-inline uint16 S9xGetWord (uint32 Address, enum s9xwrap_t w = WRAP_NONE)
++inline uint16 S9xGetWord_Raw (uint32 Address, enum s9xwrap_t w)
+ {
+ 	uint16	word;
+ 
+@@ -177,23 +178,23 @@ inline uint16 S9xGetWord (uint32 Address, enum s9xwrap_t w = WRAP_NONE)
+ 	{
+ 		PC_t	a;
+ 
+-		word = OpenBus = S9xGetByte(Address);
++		word = OpenBus = S9xGetByte_Raw(Address);
+ 
+ 		switch (w)
+ 		{
+ 			case WRAP_PAGE:
+ 				a.xPBPC = Address;
+ 				a.B.xPCl++;
+-				return (word | (S9xGetByte(a.xPBPC) << 8));
++				return (word | (S9xGetByte_Raw(a.xPBPC) << 8));
+ 
+ 			case WRAP_BANK:
+ 				a.xPBPC = Address;
+ 				a.W.xPC++;
+-				return (word | (S9xGetByte(a.xPBPC) << 8));
++				return (word | (S9xGetByte_Raw(a.xPBPC) << 8));
+ 
+ 			case WRAP_NONE:
+ 			default:
+-				return (word | (S9xGetByte(Address + 1) << 8));
++				return (word | (S9xGetByte_Raw(Address + 1) << 8));
+ 		}
+ 	}
+ 
+@@ -220,8 +221,8 @@ inline uint16 S9xGetWord (uint32 Address, enum s9xwrap_t w = WRAP_NONE)
+ 		case CMemory::MAP_PPU:
+ 			if (CPU.InDMAorHDMA)
+ 			{
+-				word = OpenBus = S9xGetByte(Address);
+-				return (word | (S9xGetByte(Address + 1) << 8));
++				word = OpenBus = S9xGetByte_Raw(Address);
++				return (word | (S9xGetByte_Raw(Address + 1) << 8));
+ 			}
+ 
+ 			word  = S9xGetPPU(Address & 0xffff);
+@@ -337,7 +338,7 @@ inline uint16 S9xGetWord (uint32 Address, enum s9xwrap_t w = WRAP_NONE)
+ 	}
+ }
+ 
+-inline void S9xSetByte (uint8 Byte, uint32 Address)
++inline void S9xSetByte_Raw (uint8 Byte, uint32 Address)
+ {
+ 	int		block = (Address & 0xffffff) >> MEMMAP_SHIFT;
+ 	uint8	*SetAddress = Memory.WriteMap[block];
+@@ -448,7 +449,7 @@ inline void S9xSetByte (uint8 Byte, uint32 Address)
+ 	}
+ }
+ 
+-inline void S9xSetWord (uint16 Word, uint32 Address, enum s9xwrap_t w = WRAP_NONE, enum s9xwriteorder_t o = WRITE_01)
++inline void S9xSetWord_Raw (uint16 Word, uint32 Address, enum s9xwrap_t w, enum s9xwriteorder_t o)
+ {
+ 	uint32	mask = MEMMAP_MASK & (w == WRAP_PAGE ? 0xff : (w == WRAP_BANK ? 0xffff : 0xffffff));
+ 	if ((Address & mask) == mask)
+@@ -456,30 +457,30 @@ inline void S9xSetWord (uint16 Word, uint32 Address, enum s9xwrap_t w = WRAP_NON
+ 		PC_t	a;
+ 
+ 		if (!o)
+-			S9xSetByte((uint8) Word, Address);
++			S9xSetByte_Raw((uint8) Word, Address);
+ 
+ 		switch (w)
+ 		{
+ 			case WRAP_PAGE:
+ 				a.xPBPC = Address;
+ 				a.B.xPCl++;
+-				S9xSetByte(Word >> 8, a.xPBPC);
++				S9xSetByte_Raw(Word >> 8, a.xPBPC);
+ 				break;
+ 
+ 			case WRAP_BANK:
+ 				a.xPBPC = Address;
+ 				a.W.xPC++;
+-				S9xSetByte(Word >> 8, a.xPBPC);
++				S9xSetByte_Raw(Word >> 8, a.xPBPC);
+ 				break;
+ 
+ 			case WRAP_NONE:
+ 			default:
+-				S9xSetByte(Word >> 8, Address + 1);
++				S9xSetByte_Raw(Word >> 8, Address + 1);
+ 				break;
+ 		}
+ 
+ 		if (o)
+-			S9xSetByte((uint8) Word, Address);
++			S9xSetByte_Raw((uint8) Word, Address);
+ 
+ 		return;
+ 	}
+@@ -726,6 +727,52 @@ inline void S9xSetWord (uint16 Word, uint32 Address, enum s9xwrap_t w = WRAP_NON
+ 	}
+ }
+ 
++// Hooked accessors (tools/emu): every CPU read/write goes through these.
++static inline uint32 s9xh_next (uint32 Address, enum s9xwrap_t w)
++{
++	if (w == WRAP_PAGE)
++		return (Address & 0xffff00) | ((Address + 1) & 0xff);
++	if (w == WRAP_BANK)
++		return (Address & 0xff0000) | ((Address + 1) & 0xffff);
++	return (Address + 1) & 0xffffff;
++}
++
++inline uint8 S9xGetByte (uint32 Address)
++{
++	uint8 v = S9xGetByte_Raw(Address);
++	if (s9xh_on)
++		s9xh_access(Address, v, S9XH_W_READ);
++	return (v);
++}
++
++inline uint16 S9xGetWord (uint32 Address, enum s9xwrap_t w = WRAP_NONE)
++{
++	uint16 v = S9xGetWord_Raw(Address, w);
++	if (s9xh_on)
++	{
++		s9xh_access(Address, v & 0xff, S9XH_W_READ);
++		s9xh_access(s9xh_next(Address, w), v >> 8, S9XH_W_READ);
++	}
++	return (v);
++}
++
++inline void S9xSetByte (uint8 Byte, uint32 Address)
++{
++	S9xSetByte_Raw(Byte, Address);
++	if (s9xh_on)
++		s9xh_access(Address, Byte, S9XH_W_WRITE);
++}
++
++inline void S9xSetWord (uint16 Word, uint32 Address, enum s9xwrap_t w = WRAP_NONE, enum s9xwriteorder_t o = WRITE_01)
++{
++	S9xSetWord_Raw(Word, Address, w, o);
++	if (s9xh_on)
++	{
++		s9xh_access(Address, Word & 0xff, S9XH_W_WRITE);
++		s9xh_access(s9xh_next(Address, w), Word >> 8, S9XH_W_WRITE);
++	}
++}
++
+ inline void S9xSetPCBase (uint32 Address)
+ {
+ 	Registers.PBPC = Address & 0xffffff;
+diff --git a/libretro/link.T b/libretro/link.T
+index 9e82b5d..b74033b 100644
+--- a/libretro/link.T
++++ b/libretro/link.T
+@@ -1,4 +1,4 @@
+ {
+-   global: retro_*;
++   global: retro_*; s9xh_*;
+    local: *;
+ };
+diff --git a/s9xhooks.h b/s9xhooks.h
+new file mode 100644
+index 0000000..aff912f
+--- /dev/null
++++ b/s9xhooks.h
+@@ -0,0 +1,87 @@
++/* Debug hooks for the smassmw_disasm emulator harness (tools/emu).
++   All state is plain C data that the Python frontend reads and writes with
++   ctypes; nothing here runs unless s9xh_on is nonzero. */
++
++#ifndef _S9XHOOKS_H_
++#define _S9XHOOKS_H_
++
++#include "snes9x.h"
++
++/* Coverage bits, one uint16 per canonical 24-bit address. */
++#define S9XH_EXEC     0x0001  /* opcode byte executed */
++#define S9XH_OPERAND  0x0002  /* operand byte of an executed instruction */
++#define S9XH_READ     0x0004  /* read by the CPU */
++#define S9XH_WRITE    0x0008  /* written by the CPU */
++#define S9XH_DMAREAD  0x0010  /* read as a DMA/HDMA source */
++#define S9XH_M8       0x0020  /* executed with M=1 (8-bit A) */
++#define S9XH_M16      0x0040  /* executed with M=0 */
++#define S9XH_X8       0x0080  /* executed with X=1 (8-bit index) */
++#define S9XH_X16      0x0100  /* executed with X=0 */
++#define S9XH_EMU      0x0200  /* executed in emulation mode */
++
++/* Watch kinds. */
++#define S9XH_W_EXEC   1
++#define S9XH_W_READ   2
++#define S9XH_W_WRITE  4
++#define S9XH_W_BREAK  0x100   /* stop the CPU (else only log) */
++
++#define S9XH_MAXWATCH 64
++
++extern "C" {
++extern int32   s9xh_on;
++extern uint16 *s9xh_cov;
++extern int32   s9xh_nwatch;
++extern uint32  s9xh_wlo[S9XH_MAXWATCH], s9xh_whi[S9XH_MAXWATCH], s9xh_wkind[S9XH_MAXWATCH];
++extern int32   s9xh_hit;          /* watch index + 1 of the last breaking hit, 0 = none */
++extern uint32  s9xh_hit_pc, s9xh_hit_addr, s9xh_hit_kind, s9xh_hit_value;
++extern int32   s9xh_broke;        /* last S9xMainLoop returned early because of a hit */
++extern uint32  s9xh_cur_pc;       /* PB:PC of the instruction being executed */
++extern uint32 *s9xh_log;          /* NULL or room for s9xh_log_cap records of 4 uint32 */
++extern int32   s9xh_log_cap, s9xh_log_n;
++}
++
++/* Fold bank mirrors: $80-$FD -> $00-$7D, low WRAM mirror -> $7E. */
++static inline uint32 s9xh_canon (uint32 a)
++{
++	uint32 b = (a >> 16) & 0xff, o = a & 0xffff;
++	if (b >= 0x80 && b < 0xfe)
++		b -= 0x80;
++	if (b < 0x40 && o < 0x2000)
++		b = 0x7e;
++	return (b << 16) | o;
++}
++
++static inline void s9xh_record (int32 i, uint32 kind, uint32 addr, uint32 value)
++{
++	if (s9xh_log && s9xh_log_n < s9xh_log_cap)
++	{
++		uint32 *r = s9xh_log + 4 * s9xh_log_n;
++		r[0] = s9xh_cur_pc;
++		r[1] = addr;
++		r[2] = kind | ((uint32) i << 8);
++		r[3] = value;
++	}
++	if (s9xh_log)
++		s9xh_log_n++;
++	if (s9xh_wkind[i] & S9XH_W_BREAK)
++	{
++		s9xh_hit = i + 1;
++		s9xh_hit_pc = s9xh_cur_pc;
++		s9xh_hit_addr = addr;
++		s9xh_hit_kind = kind;
++		s9xh_hit_value = value;
++	}
++}
++
++static inline void s9xh_access (uint32 addr, uint32 value, uint32 kind)
++{
++	uint32 c = s9xh_canon(addr);
++	if (s9xh_cov)
++		s9xh_cov[c] |= (kind == S9XH_W_WRITE) ? S9XH_WRITE :
++			(CPU.InDMAorHDMA ? S9XH_DMAREAD : S9XH_READ);
++	for (int32 i = 0; i < s9xh_nwatch; i++)
++		if ((s9xh_wkind[i] & kind) && c >= s9xh_wlo[i] && c <= s9xh_whi[i])
++			s9xh_record(i, kind, addr & 0xffffff, value);
++}
++
++#endif

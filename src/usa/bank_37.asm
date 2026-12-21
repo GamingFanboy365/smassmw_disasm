@@ -253,7 +253,11 @@ LEVEL_37BDE5:
 LEVEL_37BF65:
 ; level, 705 bytes (exact); from table $35E000
   incbin "!baserom":$1BBF65..$1BC226    ; $37BF65-$37C225 (705 bytes)
-  incbin "!baserom":$1BC226..$1BC340    ; $37C226-$37C33F (282 bytes)
+  incbin "!baserom":$1BC226..$1BC300    ; $37C226-$37C2FF (218 bytes)
+SMW_UnrefSprites_37C300:
+  incbin "!baserom":$1BC300..$1BC30E    ; $37C300-$37C30D (14 bytes)
+SMW_UnrefSprites_37C30E:
+  incbin "!baserom":$1BC30E..$1BC340    ; $37C30E-$37C33F (50 bytes)
 SPRLIST_37C340:
 ; sprites, 5 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC340..$1BC345    ; $37C340-$37C344 (5 bytes)
@@ -275,8 +279,12 @@ SPRLIST_37C359:
 SPRLIST_37C367:
 ; sprites, 14 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC367..$1BC375    ; $37C367-$37C374 (14 bytes)
-SMW_UnrefLevel_37C375:
-  incbin "!baserom":$1BC375..$1BC3DB    ; $37C375-$37C3DA (102 bytes)
+SMW_UnrefSprites_37C375:
+  incbin "!baserom":$1BC375..$1BC39B    ; $37C375-$37C39A (38 bytes)
+SMW_UnrefSprites_37C39B:
+  incbin "!baserom":$1BC39B..$1BC3A9    ; $37C39B-$37C3A8 (14 bytes)
+SMW_UnrefSprites_37C3A9:
+  incbin "!baserom":$1BC3A9..$1BC3DB    ; $37C3A9-$37C3DA (50 bytes)
 SPRLIST_37C3DB:
 ; sprites, 8 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC3DB..$1BC3E3    ; $37C3DB-$37C3E2 (8 bytes)
@@ -292,7 +300,10 @@ SPRLIST_37C3F0:
 SPRLIST_37C3F5:
 ; sprites, 8 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC3F5..$1BC3FD    ; $37C3F5-$37C3FC (8 bytes)
-  incbin "!baserom":$1BC3FD..$1BC407    ; $37C3FD-$37C406 (10 bytes)
+SMW_UnrefSprites_37C3FD:
+  incbin "!baserom":$1BC3FD..$1BC402    ; $37C3FD-$37C401 (5 bytes)
+SMW_UnrefSprites_37C402:
+  incbin "!baserom":$1BC402..$1BC407    ; $37C402-$37C406 (5 bytes)
 SPRLIST_37C407:
 ; sprites, 5 bytes (exact); from table $35EC00
   incbin "!baserom":$1BC407..$1BC40C    ; $37C407-$37C40B (5 bytes)

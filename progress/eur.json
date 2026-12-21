@@ -202,7 +202,7 @@
    "bank": "12",
    "code": 31327,
    "data": 0,
-   "named": 184,
+   "named": 235,
    "padding": 0,
    "probable": 334,
    "routines": 465,
@@ -354,14 +354,14 @@
   },
   {
    "bank": "20",
-   "code": 25110,
+   "code": 25153,
    "data": 248,
    "named": 91,
    "padding": 135,
    "probable": 4125,
-   "routines": 292,
+   "routines": 294,
    "table": 2011,
-   "unknown": 1139
+   "unknown": 1096
   },
   {
    "bank": "21",
@@ -431,25 +431,25 @@
   },
   {
    "bank": "27",
-   "code": 22430,
+   "code": 22434,
    "data": 5580,
-   "named": 202,
+   "named": 203,
    "padding": 424,
    "probable": 2578,
-   "routines": 296,
+   "routines": 297,
    "table": 239,
-   "unknown": 1517
+   "unknown": 1513
   },
   {
    "bank": "28",
-   "code": 21257,
+   "code": 21766,
    "data": 0,
-   "named": 192,
+   "named": 206,
    "padding": 8818,
    "probable": 56,
-   "routines": 355,
-   "table": 1234,
-   "unknown": 1403
+   "routines": 366,
+   "table": 1702,
+   "unknown": 426
   },
   {
    "bank": "29",
@@ -486,14 +486,14 @@
   },
   {
    "bank": "2C",
-   "code": 8193,
+   "code": 9887,
    "data": 0,
-   "named": 112,
+   "named": 106,
    "padding": 5251,
-   "probable": 645,
-   "routines": 245,
-   "table": 1080,
-   "unknown": 17599
+   "probable": 1557,
+   "routines": 292,
+   "table": 1836,
+   "unknown": 14237
   },
   {
    "bank": "2D",
@@ -608,13 +608,13 @@
   {
    "bank": "37",
    "code": 428,
-   "data": 24840,
+   "data": 24914,
    "named": 9,
    "padding": 4232,
    "probable": 2788,
    "routines": 9,
    "table": 0,
-   "unknown": 480
+   "unknown": 406
   },
   {
    "bank": "38",
@@ -882,12 +882,12 @@
   }
  ],
  "bytes": {
-  "code": 450528,
-  "data": 1323272,
+  "code": 452778,
+  "data": 1323346,
   "padding": 124069,
-  "probable": 266479,
-  "table": 22726,
-  "unknown": 434366
+  "probable": 267391,
+  "table": 23950,
+  "unknown": 429906
  },
  "data_kinds": {
   "bin": 58055,
@@ -899,20 +899,20 @@
   "sprites": 20010
  },
  "labels": {
-  "named": 3751,
-  "total": 29797
+  "named": 3818,
+  "total": 29979
  },
  "percent": {
-  "classified": 73.265,
-  "named": 50.202,
-  "overall": 61.733
+  "classified": 73.4,
+  "named": 50.608,
+  "overall": 62.004
  },
  "routines": {
-  "derived": 778,
-  "named": 3605,
-  "total": 7181
+  "derived": 842,
+  "named": 3665,
+  "total": 7242
  },
  "total": 2621440,
- "unused_candidates": 107,
- "unused_entries": 58
+ "unused_candidates": 97,
+ "unused_entries": 64
 }

@@ -50,7 +50,7 @@ All 211 referenced object streams in banks `$36`/`$37` parse cleanly. The object
 comes from the parser at `$35:85FF`: a 5-byte header, 3-byte objects, a 4-byte object for
 extended object 0, and `$FF` to end.
 
-18 further streams sit in the gaps between the referenced ones. Each parses as a complete
+17 further streams sit in the gaps between the referenced ones. Each parses as a complete
 stream, and together they fill their gaps exactly. Nothing in the ROM points at them:
 * no 3-byte pointer anywhere in the ROM;
 * no 16-bit immediate in traced code.
@@ -76,7 +76,6 @@ The bytes and addresses are identical in USA and EUR.
 | `$36:EC7E` | 75 | `C3 C0 08 80 00` |
 | `$37:8060` | 33 | `C1 61 47 04 85` |
 | `$37:8081` | 15 | `C1 61 47 04 85` |
-| `$37:C375` | 102 | `80 00 80 F5 F0` |
 
 **Status: candidates.**
 * Pairs with identical headers (`$36:8264`/`$82EB`, `$36:83AB`/`$8501`, `$37:8060`/`$8081`)
@@ -84,6 +83,28 @@ The bytes and addresses are identical in USA and EUR.
 * Still to do: load each one in an emulator, by temporarily pointing a level-table entry
   at it, to see what it is and whether it is a leftover from the original game or from
   this compilation.
+
+### Unreferenced sprite lists (Super Mario World)
+
+Seven sprite lists in `$37:C300`-`$37:C406` are not pointed to by any entry
+of the sprite-list table at `$35:EC00`. Each parses as a complete list in the
+game's format (one header byte, 3-byte sprite entries, `$FF` to end), and
+together they fill the space between `$FF` filler and the referenced lists
+exactly. Same bytes in USA and EUR.
+
+| Start | Bytes | Sprites | Header |
+|---|---:|---:|---|
+| `$37:C300` | 14 | 4 | `$03` |
+| `$37:C30E` | 50 | 16 | `$00` |
+| `$37:C375` | 38 | 12 | `$80` |
+| `$37:C39B` | 14 | 4 | `$00` |
+| `$37:C3A9` | 50 | 16 | `$00` |
+| `$37:C3FD` | 5 | 1 | `$00` |
+| `$37:C402` | 5 | 1 | `$00` |
+
+`$37:C375` was previously listed as a level object stream; its structure
+matches a sprite list, not a level. Which unused levels (if any) these
+belong to is not known yet. *Not checked in an emulator.*
 
 ## Unreferenced level data (Super Mario Bros. 3)
 
@@ -267,13 +288,22 @@ copies are `$0FF6`/`$0FF8` held and `$0FFA` newly pressed, per player
 * **L** toggles a pause flag (`$15E5`); while it is set the frame's game
   logic is skipped, and **R** lets one frame run.
 * **A** sets the power-up state `$0756` to 1 (big), **X** to 2 (fire).
-* **Select** toggles `$0E73`, which is copied to `$0716`.
+* **Select** toggles free movement (`$0E73`, also copied to `$0716`). While
+  it is on, the star timer `$07AF` is held at `$10` (invincible) and the
+  d-pad moves the player directly (`$03:B0CD`).
+* During free movement, with **R** held, every 8 frames: Right sets the
+  timer to 999 (`$03:B0A6`), Left clears the timer and ends free movement
+  (`$03:B0B4`), Up gives an extra life (`$03:B0C3`). Down reaches a branch
+  that does nothing (`$03:B0CA`).
 
-* **Select** also starts free movement: it sets the star timer `$07AF` to
-  `$10` and the d-pad then moves the player directly (`$03:B0CD`).
-* With **R** held, every 8 frames: Right sets the timer to 999
-  (`$03:B0A6`), Left clears it and leaves free movement (`$03:B0B4`), Down
-  gives an extra life (`$03:B0C3`).
+**Checked in the emulator (USA):** with `$70:0007` written to 1 during
+play, A and X changed `$0756` to 1 and 2 (Mario turned big, then fiery),
+L stopped the frame counter `$09` and R advanced it by exactly one frame,
+Select set `$0E73` and `$07AF`, R+Right set the timer digits to 9-9-9,
+R+Left cleared them and ended free movement, R+Up ran `$03:B0C3` and
+R+Down ran `$03:B0CA`. With the byte at 0, A did nothing. The byte is
+cleared on every boot (`$00:8C70`), so it has to be written while the game
+is running. See [emulator.md](emulator.md).
 
 In Super Mario Bros. 2:
 
@@ -284,8 +314,9 @@ In Super Mario Bros. 2:
   to `$30`.
 
 The other games' branches are named in their config files. Setting the
-byte to `$01` in SRAM is the only way to reach any of this.
-*Not checked in an emulator.*
+byte to `$01` in SRAM is the only way to reach any of this. The Lost Levels,
+Super Mario Bros. 2 and Super Mario Bros. 3 behaviour has not been checked in
+the emulator yet.
 
 ### Super Mario World: debug code behind `BRA` — Confirmed in code (USA, EUR)
 

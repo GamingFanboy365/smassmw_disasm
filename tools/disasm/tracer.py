@@ -657,7 +657,7 @@ class Tracer:
         inline = None
         if canon in cfg.inline:
             inline = cfg.inline[canon]
-        elif tpc in self.learned["inline"]:
+        elif tpc in self.learned["inline"] and canon not in cfg.notinline:
             # auto-detected: widths are those in effect at the engine's jump
             inline = self.learned["inline"][tpc]
         if inline is not None:
@@ -775,12 +775,14 @@ def learn(t, sticky=True):
     # speculative code decoded from its own tables hide it again, which
     # made the learning loop oscillate (EUR SMB1 engine at $03:9B26).
     inline, exits = dict(t.learned.get("inline", {})), {}
+    for tgt in [k for k in inline if pc_to_snes(k) in t.cfg.notinline]:
+        del inline[tgt]
     for tgt, callers in t.callers.items():
         if tgt not in t.insns:
             continue
         if not any(t.insns[c].mnem in ("JSR", "JSL") for c in callers):
             continue
-        size = _is_jump_engine(t, tgt)
+        size = 0 if pc_to_snes(tgt) in t.cfg.notinline else _is_jump_engine(t, tgt)
         if size:
             inline[tgt] = size
             continue
