@@ -830,7 +830,7 @@ CODE_0FD071:
   STA.w $0F2B                           ; $0FD082
 
 SMBLL_LoadTopScore:
-  PHX                                   ; $0FD085  $70:1FE0-$1FE5 -> $07C8
+  PHX                                   ; $0FD085  $70:1FE8-$1FED -> $07C8
   LDX.b #$00                            ; $0FD086
 CODE_0FD088:
   LDA.l $701FE8,x                       ; $0FD088
