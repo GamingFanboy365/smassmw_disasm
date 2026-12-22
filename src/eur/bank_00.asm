@@ -92,42 +92,42 @@ CODE_0080A0:
   STZ.w $0122                           ; $0080A0
   JMP Shell_MainLoop                    ; $0080A3
 ShellStatePtrs_Lo:
-  db ShellState_00&$FF                  ; $0080A6
-  db ShellState_01&$FF                  ; $0080A7
-  db ShellState_02&$FF                  ; $0080A8
+  db ShellState_TitleScreen&$FF         ; $0080A6
+  db ShellState_InitGameSelect&$FF      ; $0080A7
+  db ShellState_GameSelect&$FF          ; $0080A8
   db ShellState_OpenEraseWindow&$FF     ; $0080A9
-  db ShellState_04&$FF                  ; $0080AA
+  db ShellState_EraseConfirm&$FF        ; $0080AA
   db ShellState_CloseEraseWindow&$FF    ; $0080AB
   db ShellState_FadeOutToGame&$FF       ; $0080AC
   db ShellState_UploadGameSPC&$FF       ; $0080AD
   db ShellState_LaunchGame&$FF          ; $0080AE
-  db ShellState_09&$FF                  ; $0080AF
+  db ShellState_LaunchDemo&$FF          ; $0080AF
 DATA_0080B0:
   incbin "!baserom":$0000B0..$0000B1    ; $0080B0-$0080B0 (1 bytes)  USA $00:80B0; EUR read at the same code. USA note: 11th entry of ShellStatePtrs_Lo (tables are 11 bytes apart: $80A6/$80B1/$80BC); entry = $00:0000
 ShellStatePtrs_Hi:
-  db (ShellState_00>>8)&$FF             ; $0080B1
-  db (ShellState_01>>8)&$FF             ; $0080B2
-  db (ShellState_02>>8)&$FF             ; $0080B3
+  db (ShellState_TitleScreen>>8)&$FF    ; $0080B1
+  db (ShellState_InitGameSelect>>8)&$FF ; $0080B2
+  db (ShellState_GameSelect>>8)&$FF     ; $0080B3
   db (ShellState_OpenEraseWindow>>8)&$FF; $0080B4
-  db (ShellState_04>>8)&$FF             ; $0080B5
+  db (ShellState_EraseConfirm>>8)&$FF   ; $0080B5
   db (ShellState_CloseEraseWindow>>8)&$FF; $0080B6
   db (ShellState_FadeOutToGame>>8)&$FF  ; $0080B7
   db (ShellState_UploadGameSPC>>8)&$FF  ; $0080B8
   db (ShellState_LaunchGame>>8)&$FF     ; $0080B9
-  db (ShellState_09>>8)&$FF             ; $0080BA
+  db (ShellState_LaunchDemo>>8)&$FF     ; $0080BA
 DATA_0080BB:
   incbin "!baserom":$0000BB..$0000BC    ; $0080BB-$0080BB (1 bytes)  USA $00:80BB; EUR read at the same code. USA note: 11th entry of ShellStatePtrs_Hi
 ShellStatePtrs_Bank:
-  db (ShellState_00>>16)&$FF            ; $0080BC
-  db (ShellState_01>>16)&$FF            ; $0080BD
-  db (ShellState_02>>16)&$FF            ; $0080BE
+  db (ShellState_TitleScreen>>16)&$FF   ; $0080BC
+  db (ShellState_InitGameSelect>>16)&$FF; $0080BD
+  db (ShellState_GameSelect>>16)&$FF    ; $0080BE
   db (ShellState_OpenEraseWindow>>16)&$FF; $0080BF
-  db (ShellState_04>>16)&$FF            ; $0080C0
+  db (ShellState_EraseConfirm>>16)&$FF  ; $0080C0
   db (ShellState_CloseEraseWindow>>16)&$FF; $0080C1
   db (ShellState_FadeOutToGame>>16)&$FF ; $0080C2
   db (ShellState_UploadGameSPC>>16)&$FF ; $0080C3
   db (ShellState_LaunchGame>>16)&$FF    ; $0080C4
-  db (ShellState_09>>16)&$FF            ; $0080C5
+  db (ShellState_LaunchDemo>>16)&$FF    ; $0080C5
 DATA_0080C6:
   incbin "!baserom":$0000C6..$0000C7    ; $0080C6-$0080C6 (1 bytes)  USA $00:80C6; EUR read at the same code. USA note: 11th entry of ShellStatePtrs_Bank
 
@@ -285,8 +285,8 @@ CODE_0081A5:
   STA.l $7FFF02                         ; $008225
   SEP.b #$10                            ; $008229
   JML [$0003]                           ; $00822B
-ShellState_09:
-  SEI                                   ; $00822E
+ShellState_LaunchDemo:
+  SEI                                   ; $00822E  same routine as USA $00:822E (instructions identical)
   STZ.w $4200                           ; $00822F
   STZ.w $420C                           ; $008232
   STZ.b $E1                             ; $008235
@@ -2478,15 +2478,15 @@ DATA_009979:
   dw Shell_TitleStep_FadeOutToDemo      ; $0099B3
   dw Shell_TitleStep_StartPressed       ; $0099B5
   dw Shell_TitleStep_PlayExitAnim       ; $0099B7
-ShellState_00:
-  LDA.b $E1                             ; $0099B9
+ShellState_TitleScreen:
+  LDA.b $E1                             ; $0099B9  same routine as USA $00:99C0 (instructions identical)
   ASL                                   ; $0099BB
   TAX                                   ; $0099BC
   JSR (DATA_009979,x)                   ; $0099BD
   LDA.b $E1                             ; $0099C0
   CMP.b #$04                            ; $0099C2
   BCC CODE_009A30                       ; $0099C4
-  JSR CODE_009ED9                       ; $0099C6
+  JSR Shell_DrawTitleSprites            ; $0099C6
   LDA.b $E1                             ; $0099C9
   CMP.b #$05                            ; $0099CB
   BCC CODE_009A30                       ; $0099CD
@@ -3035,8 +3035,8 @@ CODE_009ED4:
 CODE_009ED8:
   RTS                                   ; $009ED8
 
-CODE_009ED9:
-  LDA.b #$38                            ; $009ED9
+Shell_DrawTitleSprites:
+  LDA.b #$38                            ; $009ED9  counterpart of USA $00:9EE1; EUR draws 10 sprites from X=$38 with tiles from the list at $00:A0EC (USA: 7 sprites from X=$48, tile $E0+2n)
   STA.b $00                             ; $009EDB
   LDY.b #$00                            ; $009EDD
   TYX                                   ; $009EDF
@@ -3279,8 +3279,8 @@ ShellState_FadeOutToGame:
 CODE_00A106:
   SEP.b #$20                            ; $00A106
   RTL                                   ; $00A108
-ShellState_01:
-  LDA.l $70000E                         ; $00A109
+ShellState_InitGameSelect:
+  LDA.l $70000E                         ; $00A109  counterpart of USA $00:A108; EUR adds JSL Shell_GameSelectStepBGFrame
   STA.b $D1                             ; $00A10D
   LDA.l $70000F                         ; $00A10F
   STA.b $D0                             ; $00A113
@@ -3297,7 +3297,7 @@ ShellState_01:
   STA.b $E5                             ; $00A12E
   STZ.b $FD                             ; $00A130
   JSR Shell_LoadSaveSummaries           ; $00A132
-  JSL CODE_00A1B3                       ; $00A135
+  JSL Shell_GameSelectStepBGFrame       ; $00A135
 CODE_00A139:
   LDA.w $4212                           ; $00A139
   BPL CODE_00A139                       ; $00A13C
@@ -3359,15 +3359,15 @@ CODE_00A181:
   RTS                                   ; $00A1A4
 DATA_00A1A5:
   incbin "!baserom":$0021A5..$0021AA    ; $00A1A5-$00A1A9 (5 bytes)  USA $00:A196; EUR read at $00:A218, $00:A259. USA note: one byte per game, read at $00:A209/$00:A24A
-ShellState_02:
-  LDA.b $E1                             ; $00A1AA
+ShellState_GameSelect:
+  LDA.b $E1                             ; $00A1AA  same routine as USA $00:A19B (instructions identical)
   BNE CODE_00A1EF                       ; $00A1AC
   LDA.b $FD                             ; $00A1AE
   LSR                                   ; $00A1B0
   BCS CODE_00A1EC                       ; $00A1B1
 
-CODE_00A1B3:
-  REP.b #$20                            ; $00A1B3
+Shell_GameSelectStepBGFrame:
+  REP.b #$20                            ; $00A1B3  counterpart of USA code point $00:A1A4 inside ShellState_GameSelect; EUR-only: ShellState_InitGameSelect also JSLs here once
   LDX.b $E3                             ; $00A1B5
   LDA.l ShellTitleBGFrames,x            ; $00A1B7
   STA.b $E5                             ; $00A1BB
@@ -5611,8 +5611,8 @@ DATA_00B45D:
   incbin "!baserom":$00345D..$00346D    ; $00B45D-$00B46C (16 bytes)  USA $00:B449 (pointer words +$14 in EUR); EUR read at $00:B2EC, $00:B329. USA note: two 4-word pointer tables $B449/$B451 indexed by $0221 (< 4)
 DATA_00B46D:
   incbin "!baserom":$00346D..$003533    ; $00B46D-$00B532 (198 bytes)  USA $00:B459; EUR read at $00:B3BC, $00:B3F1. USA note: nine 22-byte stripe rows, pointed to by the $B449/$B451 tables (last one #$B509)
-ShellState_04:
-  LDA.b $F6                             ; $00B533
+ShellState_EraseConfirm:
+  LDA.b $F6                             ; $00B533  same routine as USA $00:B51F (instructions identical)
   ORA.b $F7                             ; $00B535
   AND.b #$80                            ; $00B537
   STA.b $00                             ; $00B539

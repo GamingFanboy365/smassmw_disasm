@@ -22,7 +22,7 @@
 | 4, each with a backup copy
 |-
 ! Progress (snapshot, December 2026)
-| USA 99.6% classified, 2203 of 2205 routines named; EUR 99.6%, 2187 of 2207
+| USA 99.6% classified, 2205 of 2205 routines named; EUR 99.6%, 2207 of 2207
 |}
 
 == Identification ==

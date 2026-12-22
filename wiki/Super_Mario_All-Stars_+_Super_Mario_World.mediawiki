@@ -75,7 +75,13 @@ Text in the games is stored as 16-bit tilemap words. In modules 1 and 2 and in t
 == The two regions ==
 The project covers the USA and the European release. Both are 2,621,440 bytes. A byte-for-byte comparison finds 39 of the 80 banks identical; all five game modules' code banks differ. At boot, the shell checks the console's region (bit 4 of <code>$213F</code>) and shows a lockout screen on the wrong console type.
 
-According to the project's comparison with the original ''Super Mario All-Stars'', the USA cartridge uses the European revision of the NES games (without their PAL timing changes), while the European cartridge has a few changes of its own. See [[Regional differences]] and [[Differences from Super Mario All-Stars]].
+According to the project's comparison with the original ''Super Mario All-Stars'', the USA cartridge uses the European revision of the NES games (without their PAL timing changes), while the European cartridge has a few changes of its own. Most are 50 Hz adjustments, but some go further:
+* Each fireball that hits Bowser without defeating him plays a sound in the European version (Super Mario Bros. and The Lost Levels); the USA version is silent.
+* The status bar of Super Mario Bros. and The Lost Levels is built in one template and sent by DMA, instead of number by number.
+* In ''Super Mario Bros. 3'' two-player and battle modes, players accelerate through new helper routines and have higher speed caps.
+* ''Super Mario World'' keeps a fraction byte for Mario's vertical speed, adding gravity in 16 bits.
+* The screen's overscan mode is switched on.
+See [[Regional differences]] and [[Differences from Super Mario All-Stars]].
 
 == State of the disassembly ==
 The assembly source is generated from the base ROMs and hand-written annotation files (<code>config/usa/*.cfg</code>, <code>config/eur/*.cfg</code>) by a recursive-descent 65C816 tracer. Anything not yet classified is included as <code>incbin</code> ranges of the base ROM, so the build is always exact. ROM images are not part of the repository.
@@ -86,9 +92,9 @@ The progress tracker (<code>PROGRESS.md</code>) reports the following figures. T
 |+ Progress snapshot
 ! ROM !! Overall !! Classified bytes !! Named routines
 |-
-| USA || 99.54% || 99.57% || 99.51% (7860 of 7899; 1561 derived)
+| USA || 99.78% || 99.57% || 100.00% (7899 of 7899; 1561 derived)
 |-
-| EUR || 99.30% || 99.56% || 99.04% (7836 of 7912; 1330 derived)
+| EUR || 99.78% || 99.56% || 100.00% (7912 of 7912; 1325 derived)
 |}
 
 "Classified" counts ROM bytes whose role is known (traced code, pointer tables, data with known start and size, and padding). "Named" counts routines with a real name instead of an automatic <code>CODE_xxxxxx</code> label. "Overall" is the mean of the two.

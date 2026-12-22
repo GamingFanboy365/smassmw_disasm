@@ -9246,8 +9246,8 @@ SMB3_SpecObjMove:
   JSR SMB3_SpecObjAddXSpeed             ; $27CC23
   JSR SMB3_SpecObjAddYSpeed             ; $27CC26
 
-CODE_27CC29:
-  LDA.w $05D3,x                         ; $27CC29
+SMB3_SpecObjApplyGravity:
+  LDA.w $05D3,x                         ; $27CC29  EUR-only entry: the gravity tail of SMB3_SpecObjMove ($05D3,x += 2 up to $6E; USA $27:CC21 has no entry here), called again on even frames from $27:D241
   BMI CODE_27CC32                       ; $27CC2C
   CMP.b #$6E                            ; $27CC2E
   BCS CODE_27CC38                       ; $27CC30
@@ -10038,7 +10038,7 @@ CODE_27D236:
   LDA.b $15                             ; $27D23C
   LSR                                   ; $27D23E
   BCS SMB3_DrawSpecObjFacingSpeed       ; $27D23F
-  JSR CODE_27CC29                       ; $27D241
+  JSR SMB3_SpecObjApplyGravity          ; $27D241
 
 SMB3_DrawSpecObjFacingSpeed:
   JSR SMB3_SpecObjAllocOAM              ; $27D244  h-flip from the sign of $05DD,x (inverted for types other than 1)

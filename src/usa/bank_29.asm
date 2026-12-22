@@ -5248,24 +5248,24 @@ CODE_29A7F2:
   LDA.w $1DC6,x                         ; $29A7F5
   JSL SMB3_JumpEngine                   ; $29A7F8
 DATA_29A7FC:
-  dw CODE_29B99E                        ; $29A7FC
-  dw CODE_29A81C                        ; $29A7FE
-  dw CODE_29A81C                        ; $29A800
-  dw CODE_29A81C                        ; $29A802
-  dw CODE_29A81C                        ; $29A804
-  dw CODE_29B99E                        ; $29A806
-  dw CODE_29A81C                        ; $29A808
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A7FC
+  dw SMB3_Unref_MapObj_DrawPlayer       ; $29A7FE
+  dw SMB3_Unref_MapObj_DrawPlayer       ; $29A800
+  dw SMB3_Unref_MapObj_DrawPlayer       ; $29A802
+  dw SMB3_Unref_MapObj_DrawPlayer       ; $29A804
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A806
+  dw SMB3_Unref_MapObj_DrawPlayer       ; $29A808
   dw SMB3_RunMapPlayerState59           ; $29A80A
-  dw CODE_29A81C                        ; $29A80C
-  dw CODE_29A81C                        ; $29A80E
-  dw CODE_29B99E                        ; $29A810
-  dw CODE_29B99E                        ; $29A812
-  dw CODE_29B99E                        ; $29A814
-  dw CODE_29B99E                        ; $29A816
-  dw CODE_29B99E                        ; $29A818
-  dw CODE_29B99E                        ; $29A81A
-CODE_29A81C:
-  JSL SMB3_DrawMapPlayer                ; $29A81C
+  dw SMB3_Unref_MapObj_DrawPlayer       ; $29A80C
+  dw SMB3_Unref_MapObj_DrawPlayer       ; $29A80E
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A810
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A812
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A814
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A816
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A818
+  dw SMB3_Unref_MapObj_TryState59B      ; $29A81A
+SMB3_Unref_MapObj_DrawPlayer:
+  JSL SMB3_DrawMapPlayer                ; $29A81C  10 entries of the $1DC6 table at $29:A7FC: just JSL SMB3_DrawMapPlayer
   RTS                                   ; $29A820
 
 SMB3_RunMapPlayerState59:
@@ -7541,8 +7541,8 @@ SMB3_Unref_MapTileAtOffset:
   TAY                                   ; $29B99A
   LDA.b ($2E),y                         ; $29B99B
   RTS                                   ; $29B99D
-CODE_29B99E:
-  LDX.w $0738                           ; $29B99E
+SMB3_Unref_MapObj_TryState59B:
+  LDX.w $0738                           ; $29B99E  8 entries of $29:A7FC: $1DC6,x < 9 runs SMB3_RunMapPlayerState59B; else $92 = 1 and runs it only when $49,x = ($7E3991+1)*32
   LDA.w $1DC6,x                         ; $29B9A1
   CMP.b #$09                            ; $29B9A4
   BCC SMB3_RunMapPlayerState59B         ; $29B9A6
@@ -12301,7 +12301,7 @@ CODE_29E37D:
   DEY                                   ; $29E37D
   BPL CODE_29E328                       ; $29E37E
 CODE_29E380:
-  JSR CODE_29E3B7                       ; $29E380
+  JSR SMB3_Unref_MapClearSpiralAdvance  ; $29E380
   INC.w $104F                           ; $29E383
   LDA.w $104F                           ; $29E386
   AND.b #$03                            ; $29E389
@@ -12328,16 +12328,16 @@ CODE_29E3B5:
   PLB                                   ; $29E3B5
   RTL                                   ; $29E3B6
 
-CODE_29E3B7:
-  LDA.w $104F                           ; $29E3B7
+SMB3_Unref_MapClearSpiralAdvance:
+  LDA.w $104F                           ; $29E3B7  called by SMB3_Unref_MapClearSpiral: dw table by side $104F (0-3) moves the VRAM pointer $1047/$104B to the next side
   JSL SMB3_JumpEngine                   ; $29E3BA
 DATA_29E3BE:
-  dw CODE_29E3C6                        ; $29E3BE
-  dw CODE_29E429                        ; $29E3C0
-  dw CODE_29E405                        ; $29E3C2
-  dw CODE_29E444                        ; $29E3C4
-CODE_29E3C6:
-  LDX.w $104F                           ; $29E3C6
+  dw SMB3_Unref_MapClearSpiralAdv_0     ; $29E3BE
+  dw SMB3_Unref_MapClearSpiralAdv_1     ; $29E3C0
+  dw SMB3_Unref_MapClearSpiralAdv_2     ; $29E3C2
+  dw SMB3_Unref_MapClearSpiralAdv_3     ; $29E3C4
+SMB3_Unref_MapClearSpiralAdv_0:
+  LDX.w $104F                           ; $29E3C6  side 0: $104B += $21 (or +1 at column $1F), carry into $1047 (skips to next nametable)
   LDA.w $104B,x                         ; $29E3C9
   AND.b #$1F                            ; $29E3CC
   CMP.b #$1F                            ; $29E3CE
@@ -12367,8 +12367,8 @@ CODE_29E3F3:
   ADC.b #$00                            ; $29E3FF
   STA.w $1047,x                         ; $29E401
   RTS                                   ; $29E404
-CODE_29E405:
-  LDX.w $104F                           ; $29E405
+SMB3_Unref_MapClearSpiralAdv_2:
+  LDX.w $104F                           ; $29E405  side 2: $104B += $1F, carry into $1047
   LDA.w $104B,x                         ; $29E408
   CLC                                   ; $29E40B
   ADC.b #$1F                            ; $29E40C
@@ -12385,8 +12385,8 @@ CODE_29E405:
   STA.w $1047,x                         ; $29E425
 CODE_29E428:
   RTS                                   ; $29E428
-CODE_29E429:
-  LDX.w $104F                           ; $29E429
+SMB3_Unref_MapClearSpiralAdv_1:
+  LDX.w $104F                           ; $29E429  side 1: $1047/$104B -= $1F, row length $1045 -= 2
   LDA.w $104B,x                         ; $29E42C
   SEC                                   ; $29E42F
   SBC.b #$1F                            ; $29E430
@@ -12397,8 +12397,8 @@ CODE_29E429:
   DEC.w $1045                           ; $29E43D
   DEC.w $1045                           ; $29E440
   RTS                                   ; $29E443
-CODE_29E444:
-  LDX.w $104F                           ; $29E444
+SMB3_Unref_MapClearSpiralAdv_3:
+  LDX.w $104F                           ; $29E444  side 3: $104B += $21, column length $1046 -= 2
   LDA.w $104B,x                         ; $29E447
   CLC                                   ; $29E44A
   ADC.b #$21                            ; $29E44B
@@ -12451,7 +12451,7 @@ CODE_29E49B:
   DEY                                   ; $29E4AC
   DEY                                   ; $29E4AD
   BPL CODE_29E49B                       ; $29E4AE
-  JMP CODE_29E4D7                       ; $29E4B0
+  JMP SMB3_Unref_MapSpiralTilesFrom0382_NextSide; $29E4B0
 CODE_29E4B3:
   LDA.b #$FE                            ; $29E4B3
   STA.w $105F                           ; $29E4B5
@@ -12471,8 +12471,8 @@ CODE_29E4C7:
   DEY                                   ; $29E4D4
   BPL CODE_29E4C7                       ; $29E4D5
 
-CODE_29E4D7:
-  JSR CODE_29E4EA                       ; $29E4D7
+SMB3_Unref_MapSpiralTilesFrom0382_NextSide:
+  JSR SMB3_Unref_MapSpiralTilesAdvance  ; $29E4D7  tail: SMB3_Unref_MapSpiralTilesAdvance, $104F = ($104F+1) & 3, INC $1050
   INC.w $104F                           ; $29E4DA
   LDA.w $104F                           ; $29E4DD
   AND.b #$03                            ; $29E4E0
@@ -12481,16 +12481,16 @@ CODE_29E4D7:
   PLB                                   ; $29E4E8
   RTL                                   ; $29E4E9
 
-CODE_29E4EA:
-  LDA.w $104F                           ; $29E4EA
+SMB3_Unref_MapSpiralTilesAdvance:
+  LDA.w $104F                           ; $29E4EA  dw table by side $104F (0-3) moves the VRAM pointer $1047/$104B outwards (limits from $EFDC/$EFE1/$EFE6 by $1060)
   JSL SMB3_JumpEngine                   ; $29E4ED
 DATA_29E4F1:
-  dw CODE_29E4F9                        ; $29E4F1
-  dw CODE_29E568                        ; $29E4F3
-  dw CODE_29E52F                        ; $29E4F5
-  dw CODE_29E5B9                        ; $29E4F7
-CODE_29E4F9:
-  LDY.w $1060                           ; $29E4F9
+  dw SMB3_Unref_MapSpiralTilesAdv_0     ; $29E4F1
+  dw SMB3_Unref_MapSpiralTilesAdv_1     ; $29E4F3
+  dw SMB3_Unref_MapSpiralTilesAdv_2     ; $29E4F5
+  dw SMB3_Unref_MapSpiralTilesAdv_3     ; $29E4F7
+SMB3_Unref_MapSpiralTilesAdv_0:
+  LDY.w $1060                           ; $29E4F9  side 0: $104B -= $21 unless at the $EFDC/$EFE1 limit; $1047 7 wraps to 3
   LDX.w $104F                           ; $29E4FC
   LDA.w $EFDC,y                         ; $29E4FF
   CMP.w $1047,x                         ; $29E502
@@ -12515,8 +12515,8 @@ CODE_29E522:
   STA.w $1047,x                         ; $29E52B
 CODE_29E52E:
   RTS                                   ; $29E52E
-CODE_29E52F:
-  LDX.w $1060                           ; $29E52F
+SMB3_Unref_MapSpiralTilesAdv_2:
+  LDX.w $1060                           ; $29E52F  side 2: $104B -= $1F (or +1 at column $1E of the $EFDC page)
   LDA.w $EFDC,x                         ; $29E532
   LDX.w $104F                           ; $29E535
   CMP.w $1047,x                         ; $29E538
@@ -12525,7 +12525,7 @@ CODE_29E52F:
   CMP.b #$1E                            ; $29E540
   BNE CODE_29E54A                       ; $29E542
   INC.w $104B,x                         ; $29E544
-  JMP CODE_29E55B                       ; $29E547
+  JMP SMB3_Unref_MapSpiralTilesAdv_2_Wrap; $29E547
 CODE_29E54A:
   LDA.w $104B,x                         ; $29E54A
   SEC                                   ; $29E54D
@@ -12535,16 +12535,16 @@ CODE_29E54A:
   SBC.b #$00                            ; $29E556
   STA.w $1047,x                         ; $29E558
 
-CODE_29E55B:
-  LDA.w $1047,x                         ; $29E55B
+SMB3_Unref_MapSpiralTilesAdv_2_Wrap:
+  LDA.w $1047,x                         ; $29E55B  tail of side 2 (JMP target): $1047 = 7 wraps to 3
   CMP.b #$07                            ; $29E55E
   BNE CODE_29E567                       ; $29E560
   LDA.b #$03                            ; $29E562
   STA.w $1047,x                         ; $29E564
 CODE_29E567:
   RTS                                   ; $29E567
-CODE_29E568:
-  LDX.w $1060                           ; $29E568
+SMB3_Unref_MapSpiralTilesAdv_1:
+  LDX.w $1060                           ; $29E568  side 1: $104B += $1F, row length $1045 += 2 (limit $EFE6); $1047 4 -> 8
   LDA.w $EFE6,x                         ; $29E56B
   LDX.w $104F                           ; $29E56E
   CMP.w $1047,x                         ; $29E571
@@ -12580,8 +12580,8 @@ CODE_29E59D:
   STA.w $104B,x                         ; $29E5B5
 CODE_29E5B8:
   RTS                                   ; $29E5B8
-CODE_29E5B9:
-  LDX.w $1060                           ; $29E5B9
+SMB3_Unref_MapSpiralTilesAdv_3:
+  LDX.w $1060                           ; $29E5B9  side 3: $104B -= $21, column length $1046 += 2 (or -1 at column 2 of the $EFDC page)
   LDA.w $EFDC,x                         ; $29E5BC
   LDX.w $104F                           ; $29E5BF
   CMP.w $1047,x                         ; $29E5C2

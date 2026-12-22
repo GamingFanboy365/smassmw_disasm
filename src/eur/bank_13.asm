@@ -1330,17 +1330,17 @@ CODE_139050:
   CPX.b #$FF                            ; $139058
   BNE CODE_139050                       ; $13905A
   STX.w $14C5                           ; $13905C
-  JSR CODE_139067                       ; $13905F
+  JSR SMB2_Unref_FillTitleCardText      ; $13905F
   LDA.b #$02                            ; $139062
   STA.b $11                             ; $139064
   RTL                                   ; $139066
 
-CODE_139067:
-  LDX.w $0635                           ; $139067
+SMB2_Unref_FillTitleCardText:
+  LDX.w $0635                           ; $139067  same routine as USA $13:9067 (instructions identical)
   LDY.w $0533                           ; $13906A
   INY                                   ; $13906D
   TYA                                   ; $13906E
-  JSR CODE_1390C9                       ; $13906F
+  JSR SMB2_Unref_NumberToTiles00        ; $13906F
   INX                                   ; $139072
   TXA                                   ; $139073
   ORA.b #$00                            ; $139074
@@ -1348,7 +1348,7 @@ CODE_139067:
   LDY.w $04EE                           ; $139079
   DEY                                   ; $13907C
   TYA                                   ; $13907D
-  JSR CODE_1390C9                       ; $13907E
+  JSR SMB2_Unref_NumberToTiles00        ; $13907E
   STY.w $14C9                           ; $139081
   STA.w $14CB                           ; $139084
   LDY.b #$0C                            ; $139087
@@ -1389,15 +1389,15 @@ CODE_1390BC:
   BCC CODE_1390B3                       ; $1390C6
   RTS                                   ; $1390C8
 
-CODE_1390C9:
-  LDY.b #$00                            ; $1390C9
+SMB2_Unref_NumberToTiles00:
+  LDY.b #$00                            ; $1390C9  same routine as USA $13:90C9 (instructions identical)
 
-CODE_1390CB:
-  CMP.b #$0A                            ; $1390CB
+SMB2_Unref_NumberToTiles00_Loop:
+  CMP.b #$0A                            ; $1390CB  same routine as USA $13:90CB (instructions identical)
   BCC CODE_1390D5                       ; $1390CD
   SBC.b #$0A                            ; $1390CF
   INY                                   ; $1390D1
-  JMP CODE_1390CB                       ; $1390D2
+  JMP SMB2_Unref_NumberToTiles00_Loop   ; $1390D2
 CODE_1390D5:
   ORA.b #$00                            ; $1390D5
   CPY.b #$00                            ; $1390D7
@@ -1440,8 +1440,8 @@ DATA_139103:
 ; data, 13 bytes (extent guessed); from read at $139179
   incbin "!baserom":$099103..$099110    ; $139103-$13910F (13 bytes)
 
-CODE_139110:
-  LDA.w $021F                           ; $139110
+SMB2_DrawWideObjectSprites:
+  LDA.w $021F                           ; $139110  counterpart of USA $13:9110 (same JSL from SMB2_RenderType0A_0C); EUR adds X/Y off-screen checks first
   STA.w $0713                           ; $139113
   XBA                                   ; $139116
   LDA.w $0429                           ; $139117
@@ -1452,7 +1452,7 @@ CODE_139110:
   CMP.w #$0200                          ; $139123
   SEP.b #$20                            ; $139126
   BCS CODE_139130                       ; $139128
-  JSL CODE_15CDDF                       ; $13912A
+  JSL SMB2_IsObjectYOffscreen           ; $13912A
   BCC CODE_139131                       ; $13912E
 CODE_139130:
   RTL                                   ; $139130
@@ -1605,7 +1605,7 @@ CODE_13921F:
   ADC.b #$FF                            ; $139248
   XBA                                   ; $13924A
   LDA.w $07A5                           ; $13924B
-  JSL CODE_15CDE6                       ; $13924E
+  JSL SMB2_IsScreenYOffscreen           ; $13924E
   BCC CODE_139255                       ; $139252
 CODE_139254:
   RTL                                   ; $139254
@@ -4387,7 +4387,7 @@ CODE_13E72E:
 
 SMB2_EndingScene3:
   JSR SMB2_WaitForNMI_Table11BDA6_ScreenOff; $13E731
-  JSL SMB2_ForceBlankClearTilemap4800   ; $13E734
+  JSL SMB2_ForceBlankClearVRAM          ; $13E734
   LDA.b #$40                            ; $13E738
   STA.w $0100                           ; $13E73A
   JSR SMB2_SetNMITIMEN_B0               ; $13E73D
@@ -6337,21 +6337,21 @@ CODE_13F7F6:
   STA.l $7F0002,x                       ; $13F81B
   TXA                                   ; $13F81F
   STA.l $7F0000                         ; $13F820
-  BRA CODE_13F862                       ; $13F824
+  BRA SMB2_QueueBG2Row_ToggleHalf       ; $13F824
 
 SMB2_Unref_BG2RowStep:
   LDA.b $E4                             ; $13F826  60 bytes, unreferenced: $E4/$D8 row step checks on $0258,x, toggles $02C1
   BEQ CODE_13F82F                       ; $13F828
   DEC.b $E4                             ; $13F82A
-  JMP CODE_13F837                       ; $13F82C
+  JMP SMB2_Unref_BG2RowStep_CheckRow    ; $13F82C
 CODE_13F82F:
   LDA.b $D8                             ; $13F82F
   LSR                                   ; $13F831
-  BCS CODE_13F837                       ; $13F832
-  JMP CODE_13F837                       ; $13F834
+  BCS SMB2_Unref_BG2RowStep_CheckRow    ; $13F832
+  JMP SMB2_Unref_BG2RowStep_CheckRow    ; $13F834
 
-CODE_13F837:
-  LDX.b #$00                            ; $13F837
+SMB2_Unref_BG2RowStep_CheckRow:
+  LDX.b #$00                            ; $13F837  same routine as USA $13:F837 (instructions identical)
   LDA.b $D8                             ; $13F839
   LSR                                   ; $13F83B
   BCC CODE_13F852                       ; $13F83C
@@ -6362,20 +6362,20 @@ CODE_13F837:
   BEQ CODE_13F84F                       ; $13F846
   LDA.w $0258,x                         ; $13F848
   AND.b #$10                            ; $13F84B
-  BNE CODE_13F862                       ; $13F84D
+  BNE SMB2_QueueBG2Row_ToggleHalf       ; $13F84D
 CODE_13F84F:
-  JMP CODE_13F862                       ; $13F84F
+  JMP SMB2_QueueBG2Row_ToggleHalf       ; $13F84F
 CODE_13F852:
   LDA.w $0258,x                         ; $13F852
   AND.b #$F0                            ; $13F855
   CMP.b #$E0                            ; $13F857
-  BEQ CODE_13F862                       ; $13F859
+  BEQ SMB2_QueueBG2Row_ToggleHalf       ; $13F859
   LDA.w $0258,x                         ; $13F85B
   AND.b #$10                            ; $13F85E
-  BEQ CODE_13F862                       ; $13F860
+  BEQ SMB2_QueueBG2Row_ToggleHalf       ; $13F860
 
-CODE_13F862:
-  LDA.w $02C1                           ; $13F862
+SMB2_QueueBG2Row_ToggleHalf:
+  LDA.w $02C1                           ; $13F862  same routine as USA $13:F862 (instructions identical)
   EOR.b #$01                            ; $13F865
   STA.w $02C1                           ; $13F867
   RTL                                   ; $13F86A

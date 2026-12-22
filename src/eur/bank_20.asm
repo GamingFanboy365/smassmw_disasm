@@ -2676,15 +2676,15 @@ SMB3_Unref_MapCopyTileTo0382:
   STA.b $2E                             ; $20975A
   LDA.w $824C,y                         ; $20975C
   STA.b $2F                             ; $20975F
-  JMP CODE_20976E                       ; $209761
+  JMP SMB3_Unref_MapCopyTileTo0382_ReadTile; $209761
 CODE_209764:
   LDA.w $8200                           ; $209764
   STA.b $2E                             ; $209767
   LDA.w $8201                           ; $209769
   STA.b $2F                             ; $20976C
 
-CODE_20976E:
-  LDA.w $1051                           ; $20976E
+SMB3_Unref_MapCopyTileTo0382_ReadTile:
+  LDA.w $1051                           ; $20976E  same routine as USA $20:976D (instructions identical)
   AND.b #$08                            ; $209771
   BEQ CODE_209777                       ; $209773
   INC.b $2F                             ; $209775
@@ -12551,8 +12551,8 @@ CODE_20FAE4:
   LDA.b #$80                            ; $20FAF3
   STA.w $2115                           ; $20FAF5
 
-CODE_20FAF8:
-  REP.b #$20                            ; $20FAF8
+SMB3_Unref_FillBGMapWith0739_SetAddr:
+  REP.b #$20                            ; $20FAF8  same routine as USA $20:FAF8 (instructions identical)
   LDA.b $00                             ; $20FAFA
   STA.w $2116                           ; $20FAFC
 CODE_20FAFF:
@@ -12568,7 +12568,7 @@ CODE_20FAFF:
   BNE CODE_20FAFF                       ; $20FB13
   LDA.w #$0800                          ; $20FB15
   STA.b $00                             ; $20FB18
-  JMP CODE_20FAF8                       ; $20FB1A
+  JMP SMB3_Unref_FillBGMapWith0739_SetAddr; $20FB1A
 CODE_20FB1D:
   SEP.b #$30                            ; $20FB1D
   RTS                                   ; $20FB1F

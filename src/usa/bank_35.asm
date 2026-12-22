@@ -3024,7 +3024,7 @@ CODE_35C276:
   ADC.w $CB7B,y                         ; $35C27A
   STA.w $1448,x                         ; $35C27D
 CODE_35C280:
-  JMP CODE_35C31D                       ; $35C280
+  JMP SMW_ApplyLayerYScrollSpeedAndExit ; $35C280
 SMW_L1Scroll_04:
   REP.b #$20                            ; $35C283
   LDY.w $1456                           ; $35C285
@@ -3098,7 +3098,7 @@ CODE_35C305:
   LDX.w $1456                           ; $35C305
   LDY.b #$00                            ; $35C308
   CMP.w $1448,x                         ; $35C30A
-  BEQ CODE_35C31D                       ; $35C30D
+  BEQ SMW_ApplyLayerYScrollSpeedAndExit ; $35C30D
   BPL CODE_35C313                       ; $35C30F
   LDY.b #$02                            ; $35C311
 CODE_35C313:
@@ -3107,8 +3107,8 @@ CODE_35C313:
   ADC.w $CB9B,y                         ; $35C317
   STA.w $1448,x                         ; $35C31A
 
-CODE_35C31D:
-  LDA.w $1456                           ; $35C31D
+SMW_ApplyLayerYScrollSpeedAndExit:
+  LDA.w $1456                           ; $35C31D  X = $1456 + 2 (the Y speed/position of the layer), then SMW_ApplyScrollSpeedAndExit
   AND.w #$00FF                          ; $35C320
   CLC                                   ; $35C323
   ADC.w #$0002                          ; $35C324

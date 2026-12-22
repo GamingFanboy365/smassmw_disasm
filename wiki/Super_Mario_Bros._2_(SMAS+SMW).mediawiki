@@ -19,7 +19,7 @@
 | 210 slots: 21 levels × 10 areas
 |-
 ! Progress (snapshot, December 2026)
-| USA 99.7% classified, 960 of 967 routines named; EUR 99.7%, 904 of 971
+| USA 99.7% classified, 967 of 967 routines named; EUR 99.7%, 971 of 971
 |}
 
 == Structure ==

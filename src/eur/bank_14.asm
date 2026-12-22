@@ -1322,8 +1322,8 @@ SMB2_LoadGfxSets3And4:
   STA.b $11                             ; $14D853
   JSL SMB2_WaitForNMI                   ; $14D855
 
-CODE_14D859:
-  LDA.b #$04                            ; $14D859
+SMB2_LoadGfxSet4AndDrawWorldTilemap:
+  LDA.b #$04                            ; $14D859  same routine as USA $14:D856 (instructions identical)
   STA.b $11                             ; $14D85B
   JSL SMB2_WaitForNMI                   ; $14D85D
   JSL SMB2_DrawWorldTilemap             ; $14D861
@@ -5305,8 +5305,8 @@ SMB2_ClearScrollShadows:
   STZ.w $020B                           ; $14F94F
   RTL                                   ; $14F952
 
-SMB2_ForceBlankClearTilemap4800:
-  LDA.b #$80                            ; $14F953  fills VRAM $4800-$4FFF from fixed word
+SMB2_ForceBlankClearVRAM:
+  LDA.b #$80                            ; $14F953  same routine as USA $14:F953: $2100=$80, fixed-source DMA clears VRAM, then the $4800 tilemap
   STA.b $FE                             ; $14F955
   STA.w $2100                           ; $14F957
   STZ.w $420C                           ; $14F95A
@@ -5335,8 +5335,8 @@ SMB2_ForceBlankClearTilemap4800:
   STY.w $420B                           ; $14F99B
   BRA CODE_14F9B0                       ; $14F99E
 
-CODE_14F9A0:
-  SEP.b #$20                            ; $14F9A0
+SMB2_ForceBlankClearTilemap4800:
+  SEP.b #$20                            ; $14F9A0  same routine as USA $14:F9A0: fills VRAM $4800-$4FFF from fixed word
   LDA.b #$80                            ; $14F9A2
   STA.b $FE                             ; $14F9A4
   STA.w $2100                           ; $14F9A6

@@ -16,7 +16,7 @@ The '''game-select shell''' is the code in bank <code>$00</code> of [[Super Mari
 | <code>$7F:FF00</code> (0 = shell, 1–5 = games)
 |-
 ! Progress (snapshot, December 2026)
-| USA 99.9% classified, 236 of 236 routines named; EUR 99.8%, 210 of 234
+| USA 99.9% classified, 236 of 236 routines named; EUR 99.8%, 234 of 234
 |}
 
 == Boot ==

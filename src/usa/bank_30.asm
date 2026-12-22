@@ -6067,14 +6067,14 @@ CODE_30C10A:
   AND.w #$FFF0                          ; $30C113
   BMI CODE_30C11E                       ; $30C116
   CMP.b $0C                             ; $30C118
-  BEQ CODE_30C142                       ; $30C11A
+  BEQ SMW_Map16Change_WriteStripe       ; $30C11A
   BCS CODE_30C128                       ; $30C11C
 CODE_30C11E:
   CLC                                   ; $30C11E
   ADC.w #$0200                          ; $30C11F
   CMP.b $0C                             ; $30C122
   BEQ CODE_30C128                       ; $30C124
-  BCS CODE_30C142                       ; $30C126
+  BCS SMW_Map16Change_WriteStripe       ; $30C126
 CODE_30C128:
   JMP SMW_Map16Change_Return            ; $30C128
 CODE_30C12B:
@@ -6082,7 +6082,7 @@ CODE_30C12B:
   AND.w #$FFF0                          ; $30C12D
   BMI CODE_30C138                       ; $30C130
   CMP.b $0E                             ; $30C132
-  BEQ CODE_30C142                       ; $30C134
+  BEQ SMW_Map16Change_WriteStripe       ; $30C134
   BCS SMW_Map16Change_Return            ; $30C136
 CODE_30C138:
   CLC                                   ; $30C138
@@ -6090,8 +6090,8 @@ CODE_30C138:
   CMP.b $0E                             ; $30C13C
   BEQ SMW_Map16Change_Return            ; $30C13E
   BCC SMW_Map16Change_Return            ; $30C140
-CODE_30C142:
-  LDA.l $7F837B                         ; $30C142
+SMW_Map16Change_WriteStripe:
+  LDA.l $7F837B                         ; $30C142  tile is on screen: append a 2x2 stripe at $7F837D+$7F837B (VRAM $06/$07) from the $0FBE tile pointer
   TAX                                   ; $30C146
   SEP.b #$20                            ; $30C147
   LDA.b $06                             ; $30C149

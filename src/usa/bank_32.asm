@@ -1474,11 +1474,11 @@ SMW_SpawnMinorExt0BPair_Disabled:
 
 SMW_Unref_SpawnTwoMinorExt0B:
   STZ.b $00                             ; $328BB9
-  JSR CODE_328BC0                       ; $328BBB
+  JSR SMW_Unref_SpawnOneMinorExt0B      ; $328BBB
   INC.b $00                             ; $328BBE
 
-CODE_328BC0:
-  LDY.b #$0B                            ; $328BC0
+SMW_Unref_SpawnOneMinorExt0B:
+  LDY.b #$0B                            ; $328BC0  free $17F0 slot (11..0) gets type $0B below the sprite ($D8+$1C), X offset/speed from $32:8C09 by $00
 CODE_328BC2:
   LDA.w $17F0,y                         ; $328BC2
   BEQ CODE_328BCB                       ; $328BC5

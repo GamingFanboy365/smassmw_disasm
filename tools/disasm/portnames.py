@@ -226,6 +226,7 @@ def main(argv=None):
     inside = (lambda addr: (snes_to_pc(addr, na) or 0) >> 15 in bmap) if bmap else (lambda addr: True)
     lines, ported, missing = [], 0, []
     taken = set(dcfg.names.values())
+    named_at = set()   # one ported name per destination address
     for addr in sorted(set(scfg.names) | set(scfg.comments)):
         if not inside(addr):
             continue
@@ -236,10 +237,11 @@ def main(argv=None):
             continue
         qa = pc_to_snes(q)
         new = rename(scfg.names[addr]) if addr in scfg.names else None
-        if new and qa not in dcfg.names and new not in taken:
+        if new and qa not in dcfg.names and new not in taken and qa not in named_at:
             eol = scfg.eol.get(addr)
             lines.append(f"name {qa >> 16:02X}:{qa & 0xFFFF:04X} {new}" + (f"   ; {eol}" if eol else ""))
             taken.add(new)
+            named_at.add(qa)
             ported += 1
         if addr in scfg.comments and qa not in dcfg.comments:
             for c in scfg.comments[addr]:

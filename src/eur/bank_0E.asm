@@ -14,8 +14,8 @@ org $0E8000
 ; Module 2 (Super Mario Bros.: The Lost Levels) - bank $0E
 ;===========================================================================
 
-CODE_0E8000:
-  LDA.b #$01                            ; $0E8000
+SMBLL_InitPPUAndLoadSavedWorld:
+  LDA.b #$01                            ; $0E8000  counterpart of USA $0E:8000; EUR writes $2133 = $04 (overscan), clears the $1620 stripe and $1608-$160F
   STA.w $028C                           ; $0E8002
   LDA.b #$03                            ; $0E8005
   STA.w $0F0B                           ; $0E8007

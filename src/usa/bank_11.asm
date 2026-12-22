@@ -984,7 +984,7 @@ CODE_1188C7:
   JSR SMB2_EnableNMI                    ; $1188DA
   JSL SMB2_HideAllSprites               ; $1188DD
   JSL SMB2_LoadWorldBGColor             ; $1188E1
-  JSL CODE_14D856                       ; $1188E5
+  JSL SMB2_LoadGfxSet4AndDrawWorldTilemap; $1188E5
   JSL SMB2_WaitForNMI                   ; $1188E9
   LDX.w $0635                           ; $1188ED
   LDY.w $0533                           ; $1188F0
@@ -1967,19 +1967,19 @@ CODE_1191BD:
   CPY.b #$C0                            ; $1191BF
   BNE CODE_1191C5                       ; $1191C1
   LDY.b #$BF                            ; $1191C3
-; $11:91C6-$11:91DA is never reached: a decimal-to-tile routine like SMB2_ToDecimalTiles_80 with tile base $D0 (blank $FB)
+; the 21 bytes after this instruction are never reached: a decimal-to-tile routine like SMB2_ToDecimalTiles_80 with tile base $D0 (blank $FB)
 CODE_1191C5:
   RTS                                   ; $1191C5
 
 SMB2_Unref_NumberToTilesD0:
   LDY.b #$D0                            ; $1191C6  21 bytes, unreferenced: A -> tens in Y / ones in A as tile $D0+n, blank $FB for a zero tens digit
 
-CODE_1191C8:
-  CMP.b #$0A                            ; $1191C8
+SMB2_Unref_NumberToTilesD0_Loop:
+  CMP.b #$0A                            ; $1191C8  tens loop of SMB2_Unref_NumberToTilesD0 (A >= 10: A -= 10, Y++), like SMB2_ToDecimalTiles_Loop
   BCC CODE_1191D2                       ; $1191CA
   SBC.b #$0A                            ; $1191CC
   INY                                   ; $1191CE
-  JMP CODE_1191C8                       ; $1191CF
+  JMP SMB2_Unref_NumberToTilesD0_Loop   ; $1191CF
 CODE_1191D2:
   ORA.b #$D0                            ; $1191D2
   CPY.b #$D0                            ; $1191D4

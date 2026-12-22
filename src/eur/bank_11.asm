@@ -173,7 +173,7 @@ CODE_118146:
   LDA.w $0533                           ; $118150
   STA.w $04E8                           ; $118153
   JSL Shell_ReadJoyPortBit0             ; $118156
-  JSL CODE_15CFF3                       ; $11815A
+  JSL SMB2_TitleScreen                  ; $11815A
   INC.w $06BF                           ; $11815E
   LDA.b #$02                            ; $118161
   STA.w $059E                           ; $118163
@@ -269,7 +269,7 @@ CODE_118224:
   JSL SMB2_SetupAreaColorMath           ; $11822B
   JSL SMB2_LoadAreaExtraGfx             ; $11822F
   JSL SMB2_HideAllSprites               ; $118233
-  JSL SMB2_ForceBlankClearTilemap4800   ; $118237
+  JSL SMB2_ForceBlankClearVRAM          ; $118237
   PLA                                   ; $11823B
   AND.b #$80                            ; $11823C
   ORA.b #$01                            ; $11823E
@@ -670,7 +670,7 @@ SMB2_EnterSubArea:
   STZ.w $4200                           ; $1185F7
   STZ.w $025F                           ; $1185FA
   STZ.w $0773                           ; $1185FD
-  JSL SMB2_ForceBlankClearTilemap4800   ; $118600
+  JSL SMB2_ForceBlankClearVRAM          ; $118600
   STZ.w $0622                           ; $118604
   LDA.w $0628                           ; $118607
   CMP.b #$02                            ; $11860A
@@ -770,7 +770,7 @@ CODE_118706:
 CODE_11870A:
   STZ.w $0D0B                           ; $11870A
   JSL SMB2_WaitForNMI_ScreenOff         ; $11870D
-  JSL SMB2_ForceBlankClearTilemap4800   ; $118711
+  JSL SMB2_ForceBlankClearVRAM          ; $118711
   JSL SMB2_LoadAreaBGGfx                ; $118715
   JSL SMB2_LoadAreaPalettes             ; $118719
   JSL SMB2_SetupAreaColorMath           ; $11871D
@@ -867,7 +867,7 @@ SMB2_EnableNMIAndClearTilemap:
   JSR SMB2_EnableNMI                    ; $1187EA  SMB2_EnableNMI, two frames, SMB2_ForceBlankClearTilemap4800
   JSL SMB2_WaitForNMI_ScreenOff         ; $1187ED
   JSL SMB2_WaitForNMI                   ; $1187F1
-  JSL CODE_14F9A0                       ; $1187F5
+  JSL SMB2_ForceBlankClearTilemap4800   ; $1187F5
   RTS                                   ; $1187F9
 
 SMB2_Unref_FadeAndSetMode3:
@@ -977,11 +977,11 @@ CODE_1188C4:
   JSL SMB2_Unref_LoadAltTitleGfx        ; $1188C7
   JSL SMB2_ResetColorMathShadows        ; $1188CB
   JSL SMB2_LoadCharacterPalette         ; $1188CF
-  JSL SMB2_ForceBlankClearTilemap4800   ; $1188D3
+  JSL SMB2_ForceBlankClearVRAM          ; $1188D3
   JSR SMB2_EnableNMI                    ; $1188D7
   JSL SMB2_HideAllSprites               ; $1188DA
   JSL SMB2_LoadWorldBGColor             ; $1188DE
-  JSL CODE_14D859                       ; $1188E2
+  JSL SMB2_LoadGfxSet4AndDrawWorldTilemap; $1188E2
   JSL SMB2_WaitForNMI                   ; $1188E6
   LDX.w $0635                           ; $1188EA
   LDY.w $0533                           ; $1188ED
@@ -1305,7 +1305,7 @@ SMB2_HandleAreaExit:
   STZ.w $0239                           ; $118BC1
   JSR SMB2_EnableNMIAndClearTilemap     ; $118BC4
   JSL SMB2_WaitForNMI                   ; $118BC7
-  JSL SMB2_ForceBlankClearTilemap4800   ; $118BCB
+  JSL SMB2_ForceBlankClearVRAM          ; $118BCB
   JSL SMB2_RestartAfterDeath            ; $118BCF
   JSR SMB2_FadeIn                       ; $118BD3
   LDA.b #$0F                            ; $118BD6
@@ -1339,7 +1339,7 @@ CODE_118C0C:
   JSL SMB2_WaitForNMI_ScreenOff         ; $118C17
   STZ.w $0217                           ; $118C1B
   JSL SMB2_ResetColorMathShadows        ; $118C1E
-  JSL SMB2_ForceBlankClearTilemap4800   ; $118C22
+  JSL SMB2_ForceBlankClearVRAM          ; $118C22
   JSL SMB2_ClearScrollShadows           ; $118C26
   JSL SMB2_LoadGfx_2000_2400            ; $118C2A
   JSL SMB2_LoadGfx_3000_3800            ; $118C2E
@@ -1486,7 +1486,7 @@ CODE_118D26:
   LDA.b #$01                            ; $118D8D
   STA.w $0201                           ; $118D8F
   STA.w $0207                           ; $118D92
-  JSL SMB2_ForceBlankClearTilemap4800   ; $118D95
+  JSL SMB2_ForceBlankClearVRAM          ; $118D95
   JSL SMB2_LoadBonusChancePalettes      ; $118D99
   LDA.b #$01                            ; $118D9D
   STA.w $0243                           ; $118D9F
@@ -1539,7 +1539,7 @@ CODE_118E11:
   JSR SMB2_FadeOut                      ; $118E17
   JSL SMB2_WaitForNMI_ScreenOff         ; $118E1A
   JSL SMB2_HideAllSprites               ; $118E1E
-  JSL SMB2_ForceBlankClearTilemap4800   ; $118E22
+  JSL SMB2_ForceBlankClearVRAM          ; $118E22
   JSR SMB2_EnableNMI                    ; $118E26
   JSL SMB2_ResetColorMathShadows        ; $118E29
   JSL SMB2_WaitForNMI                   ; $118E2D
@@ -1964,19 +1964,19 @@ CODE_1191BA:
   CPY.b #$C0                            ; $1191BC
   BNE CODE_1191C2                       ; $1191BE
   LDY.b #$BF                            ; $1191C0
-; $11:91C6-$11:91DA is never reached: a decimal-to-tile routine like SMB2_ToDecimalTiles_80 with tile base $D0 (blank $FB)
+; the 21 bytes after this instruction are never reached: a decimal-to-tile routine like SMB2_ToDecimalTiles_80 with tile base $D0 (blank $FB)
 CODE_1191C2:
   RTS                                   ; $1191C2
 
 SMB2_Unref_NumberToTilesD0:
   LDY.b #$D0                            ; $1191C3  21 bytes, unreferenced: A -> tens in Y / ones in A as tile $D0+n, blank $FB for a zero tens digit
 
-CODE_1191C5:
-  CMP.b #$0A                            ; $1191C5
+SMB2_Unref_NumberToTilesD0_Loop:
+  CMP.b #$0A                            ; $1191C5  same routine as USA $11:91C8 (instructions identical)
   BCC CODE_1191CF                       ; $1191C7
   SBC.b #$0A                            ; $1191C9
   INY                                   ; $1191CB
-  JMP CODE_1191C5                       ; $1191CC
+  JMP SMB2_Unref_NumberToTilesD0_Loop   ; $1191CC
 CODE_1191CF:
   ORA.b #$D0                            ; $1191CF
   CPY.b #$D0                            ; $1191D1

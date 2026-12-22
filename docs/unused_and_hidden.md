@@ -911,3 +911,41 @@ with the graphics.
 
 See [generated/region_diff.md](generated/region_diff.md). 39 of 80 banks are identical between
 USA and EUR; the differing ones include all five game modules' code banks.
+
+### EUR changes found while naming the last EUR routines
+
+Read from the code of both regions; not run in the emulator. Most are 50 Hz
+adjustments. The overscan, status-bar, Bowser-fireball, SMB3 speed-cap and SMW gravity
+and graphics-upload items were checked against both disassemblies by hand; the others
+are from the naming pass's reading of the code.
+
+* **Screen overscan:** the EUR shell, SMB1, Lost Levels and SMW init routines write `$04`
+  to `$2133` (overscan on); USA writes 0.
+* **SMB1 / Lost Levels status bar:** EUR builds the status bar in a 35-byte stripe template
+  at `$1620`, patches the digits into it (`SMB1_CopyDigitsToStatusStripe`, EUR `$03:9CF3`)
+  and uploads it by DMA (`SMB1_UploadStatusStripe`, EUR `$03:9D6A`); USA writes each
+  number into the VRAM buffer separately. Lost Levels has the same change (EUR `$0D:987F`,
+  `$0D:98E3`).
+* **Bowser and fireballs (SMB1 and Lost Levels):** a fireball hit that does not defeat
+  Bowser jumps to the exit in USA (`$03:DD11`/`$03:DD1C`) but in EUR to the entry that writes
+  `$03` to the sound byte `$1600` (`$03:DD61`/`$03:DD6C`), so EUR plays a sound on each hit.
+  On defeat, EUR no longer calls `SMB1_SpawnHitEffect`.
+* **Flying Cheep-Cheep (enemy `$14`, SMB1 and Lost Levels):** rewritten in EUR (`$03:D40D`,
+  `$0D:D2AF`); the vertical bobbing from a wave table is gone, replaced by fixed speed
+  values and the shared X-move and gravity routines.
+* **SMB2 sprites:** EUR checks whether a sprite is off screen vertically in 16 bits before
+  writing its Y (new routines at EUR `$15:CDDF`-`$15:CDF2`, RAM `$07A4`-`$07A9`), which
+  avoids the 8-bit wraparound USA has; it also has its own free-OAM search (EUR `$15:CE17`)
+  that scans `$0920`-`$09D7`.
+* **SMB2 title screen:** moved from `$12:8F48` to EUR `$15:CFF3`, with 50 Hz timings.
+* **SMB3 two-player and battle modes:** acceleration goes through new helpers (EUR
+  `$23:FAF3`/`$23:FB01` and `$26:FBCC`/`$26:FBDA`) that add or subtract 1 per frame plus 1
+  more every 4th frame, and the speed caps are raised (run `$18` → `$1C`, walk `$0C` →
+  `$0E`). Battle-mode timers are shortened to about 0.8×, and the two-player enemy spawner
+  waits `$13` frames instead of `$10`.
+* **SMB3 special objects:** EUR adds an entry into the gravity part of `SMB3_SpecObjMove`
+  (EUR `$27:CC29`) that its caller runs again on even frames, giving extra gravity.
+* **SMW player:** gravity is a 16-bit add with a fraction byte in EUR (`SMW_AddPlayerGravityY`,
+  EUR `$30:D964`), an 8-bit add in USA. The player-graphics upload is a stub in EUR
+  (`$30:A384`) calling a merged routine at `$36:F600`; the old location of the second
+  upload routine (`$33:E05E`) is `$FF` filler in EUR.

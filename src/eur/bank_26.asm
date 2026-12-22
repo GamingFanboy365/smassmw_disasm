@@ -2237,7 +2237,7 @@ CODE_26CD31:
   STA.b $0F                             ; $26CD3B
   LDX.b #$04                            ; $26CD3D
 CODE_26CD3F:
-  JSR CODE_26CD5D                       ; $26CD3F
+  JSR SMB3_Unref_PickUnusedRandomSlot   ; $26CD3F
   TAY                                   ; $26CD42
   LDA.w $EC94,y                         ; $26CD43
   STA.w $1824,x                         ; $26CD46
@@ -2251,12 +2251,12 @@ CODE_26CD3F:
   BPL CODE_26CD3F                       ; $26CD5A
   RTS                                   ; $26CD5C
 
-CODE_26CD5D:
-  JSL SMB3_2P_Random                    ; $26CD5D
+SMB3_Unref_PickUnusedRandomSlot:
+  JSL SMB3_2P_Random                    ; $26CD5D  same routine as USA $26:CD5D (instructions identical)
   AND.b #$0F                            ; $26CD61
   TAY                                   ; $26CD63
   LDA.w $0000,y                         ; $26CD64
-  BMI CODE_26CD5D                       ; $26CD67
+  BMI SMB3_Unref_PickUnusedRandomSlot   ; $26CD67
   PHA                                   ; $26CD69
   LDA.b #$FF                            ; $26CD6A
   STA.w $0000,y                         ; $26CD6C
@@ -2635,7 +2635,7 @@ CODE_26D0B6:
   LDA.w $1844,x                         ; $26D0CC
   CMP.w $ED2E,y                         ; $26D0CF
   BPL CODE_26D0D7                       ; $26D0D2
-  JSR CODE_26FBCC                       ; $26D0D4
+  JSR SMB3_BattleMode_IncSpeed50Hz      ; $26D0D4
 CODE_26D0D7:
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D0D7
 CODE_26D0DA:
@@ -2643,10 +2643,10 @@ CODE_26D0DA:
   CMP.w $ED2A,y                         ; $26D0DD
   BEQ CODE_26D0ED                       ; $26D0E0
   BPL CODE_26D0EA                       ; $26D0E2
-  JSR CODE_26FBCC                       ; $26D0E4
+  JSR SMB3_BattleMode_IncSpeed50Hz      ; $26D0E4
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D0E7
 CODE_26D0EA:
-  JSR CODE_26FBDA                       ; $26D0EA
+  JSR SMB3_BattleMode_DecSpeed50Hz      ; $26D0EA
 CODE_26D0ED:
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D0ED
 CODE_26D0F0:
@@ -2658,7 +2658,7 @@ CODE_26D0F0:
   LDA.w $1844,x                         ; $26D0F8
   CMP.w $ED2E,y                         ; $26D0FB
   BMI CODE_26D103                       ; $26D0FE
-  JSR CODE_26FBDA                       ; $26D100
+  JSR SMB3_BattleMode_DecSpeed50Hz      ; $26D100
 CODE_26D103:
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D103
 CODE_26D106:
@@ -2666,11 +2666,11 @@ CODE_26D106:
   CMP.w $ED2A,y                         ; $26D109
   BEQ SMB3_BattleMode_PlayerControl_SetXSpeed; $26D10C
   BMI CODE_26D116                       ; $26D10E
-  JSR CODE_26FBDA                       ; $26D110
+  JSR SMB3_BattleMode_DecSpeed50Hz      ; $26D110
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D113
 CODE_26D116:
   INC                                   ; $26D116
-  JSR CODE_26FBCC                       ; $26D117
+  JSR SMB3_BattleMode_IncSpeed50Hz      ; $26D117
 
 SMB3_BattleMode_PlayerControl_SetXSpeed:
   STA.w $1844,x                         ; $26D11A  same routine as USA $26:D10A (instructions identical; matched through neighbouring names)
@@ -2754,11 +2754,11 @@ CODE_26D1A9:
   LDA.w $1844,x                         ; $26D1AF
   BEQ SMB3_BattleMode_PlayerControl_Move; $26D1B2
   BPL CODE_26D1BE                       ; $26D1B4
-  JSR CODE_26FBCC                       ; $26D1B6
+  JSR SMB3_BattleMode_IncSpeed50Hz      ; $26D1B6
   STA.w $1844,x                         ; $26D1B9
   BRA SMB3_BattleMode_PlayerControl_Move; $26D1BC
 CODE_26D1BE:
-  JSR CODE_26FBDA                       ; $26D1BE
+  JSR SMB3_BattleMode_DecSpeed50Hz      ; $26D1BE
   STA.w $1844,x                         ; $26D1C1
 
 SMB3_BattleMode_PlayerControl_Move:
@@ -4518,7 +4518,7 @@ DATA_26DF08:
   dw SMB3_BattleMode_ObjState_00        ; $26DF08
   dw SMB3_BattleMode_ObjState_01        ; $26DF0A
   dw SMB3_BattleMode_ObjState_02        ; $26DF0C
-  dw CODE_26ED6A                        ; $26DF0E
+  dw SMB3_BattleMode_ObjState_03        ; $26DF0E
   dw SMB3_BattleMode_ObjState_04        ; $26DF10
 SMB3_BattleMode_ObjState_00:
   TYX                                   ; $26DF12  same routine as USA $26:DED9 (instructions identical; matched through neighbouring names)
@@ -4596,13 +4596,13 @@ DATA_26DF8A:
   dw SMB3_BattleMode_ObjType_0C         ; $26DFA2
   dw SMB3_BattleMode_ObjType_0D         ; $26DFA4
   dw SMB3_BattleMode_ObjType_0C         ; $26DFA6
-  dw CODE_26DFB2                        ; $26DFA8
+  dw SMB3_BattleMode_ObjType_0F         ; $26DFA8
   dw SMB3_BattleMode_ObjType_0C         ; $26DFAA
   dw SMB3_BattleMode_ObjType_0C         ; $26DFAC
   dw SMB3_BattleMode_ObjType_0C         ; $26DFAE
   dw SMB3_BattleMode_ObjType_13         ; $26DFB0
-CODE_26DFB2:
-  TYX                                   ; $26DFB2
+SMB3_BattleMode_ObjType_0F:
+  TYX                                   ; $26DFB2  entry $0F of the $18BB,x type table ($26:DF8A); USA $26:DF79, EUR adds an extra INC $1835,x on even frames (50 Hz)
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26DFB3
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26DFB6
   LDA.w $1835,x                         ; $26DFB9
@@ -4951,7 +4951,7 @@ SMB3_BattleMode_ObjBottomPipeWarp:
   CMP.b #$A0                            ; $26E26D
   BCS CODE_26E274                       ; $26E26F
 CODE_26E271:
-  JMP CODE_26E301                       ; $26E271
+  JMP SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E271
 CODE_26E274:
   LDA.w $1944,x                         ; $26E274
   BNE CODE_26E271                       ; $26E277
@@ -4967,15 +4967,15 @@ CODE_26E28B:
   STA.w $191E,x                         ; $26E28D
   LDA.w $18BB,x                         ; $26E290
   CMP.b #$0A                            ; $26E293
-  BNE CODE_26E301                       ; $26E295
+  BNE SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E295
   LDA.b #$53                            ; $26E297
   STA.w $191E,x                         ; $26E299
   LDA.w $1802,x                         ; $26E29C
   CMP.b #$04                            ; $26E29F
-  BNE CODE_26E301                       ; $26E2A1
+  BNE SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E2A1
   LDA.b #$20                            ; $26E2A3
   STA.w $191E,x                         ; $26E2A5
-  BRA CODE_26E301                       ; $26E2A8
+  BRA SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E2A8
 CODE_26E2AA:
   JSR SMB3_BattleMode_DeleteObject      ; $26E2AA
   STZ.b $A9                             ; $26E2AD
@@ -4987,9 +4987,9 @@ CODE_26E2B4:
   BRA CODE_26E2FF                       ; $26E2BA
 CODE_26E2BC:
   CMP.w $ED66,y                         ; $26E2BC
-  BNE CODE_26E301                       ; $26E2BF
+  BNE SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E2BF
   LDA.w $191E,x                         ; $26E2C1
-  BEQ CODE_26E301                       ; $26E2C4
+  BEQ SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E2C4
   LDA.w $18BB,x                         ; $26E2C6
   CMP.b #$13                            ; $26E2C9
   BEQ CODE_26E2AA                       ; $26E2CB
@@ -5019,8 +5019,8 @@ CODE_26E2FF:
   PLA                                   ; $26E2FF
   PLA                                   ; $26E300
 
-CODE_26E301:
-  RTS                                   ; $26E301
+SMB3_BattleMode_ObjBottomPipeWarp_Return:
+  RTS                                   ; $26E301  RTS ending SMB3_BattleMode_ObjBottomPipeWarp; USA $26:E296 (same name; EUR reaches it by JMP), timers $60/$68/$28 become $4C/$53/$20 in EUR
 SMB3_BattleMode_ObjType_00:
   TYX                                   ; $26E302  same routine as USA $26:E297 (instructions identical; matched through neighbouring names)
   JSR SMB3_BattleMode_ObjBottomPipeWarp ; $26E303
@@ -6397,8 +6397,8 @@ CODE_26ED5A:
   INC.w $1835,x                         ; $26ED66
 CODE_26ED69:
   RTS                                   ; $26ED69
-CODE_26ED6A:
-  TYX                                   ; $26ED6A
+SMB3_BattleMode_ObjState_03:
+  TYX                                   ; $26ED6A  entry 3 of the $1802,x state table ($26:DF08); USA $26:ECDD, EUR adds $19C0/$19AF/$19B0 freeze checks and 50 Hz timer/speed steps
   LDA.w $1931,x                         ; $26ED6B
   BNE CODE_26ED7E                       ; $26ED6E
   LDA.w $18CD,x                         ; $26ED70
@@ -7916,8 +7916,8 @@ DATA_26FBBE:
 ; data, 14 bytes (extent guessed); from read at $26F4CB
   incbin "!baserom":$137BBE..$137BCC    ; $26FBBE-$26FBCB (14 bytes)  read at $26:F4CB; emulator reads ($26:F4CB) reach +13
 
-CODE_26FBCC:
-  PHA                                   ; $26FBCC
+SMB3_BattleMode_IncSpeed50Hz:
+  PHA                                   ; $26FBCC  EUR-only: copy of SMB3_2P_IncSpeed50Hz used by SMB3_BattleMode_PlayerControl X acceleration
   LDA.b $15                             ; $26FBCD
   BIT.b #$03                            ; $26FBCF
   BEQ CODE_26FBD6                       ; $26FBD1
@@ -7930,8 +7930,8 @@ CODE_26FBD8:
   INC                                   ; $26FBD8
   RTS                                   ; $26FBD9
 
-CODE_26FBDA:
-  PHA                                   ; $26FBDA
+SMB3_BattleMode_DecSpeed50Hz:
+  PHA                                   ; $26FBDA  EUR-only: copy of SMB3_2P_DecSpeed50Hz used by SMB3_BattleMode_PlayerControl
   LDA.b $15                             ; $26FBDB
   BIT.b #$03                            ; $26FBDD
   BEQ CODE_26FBE4                       ; $26FBDF

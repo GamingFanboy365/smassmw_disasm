@@ -1065,7 +1065,7 @@ SMB3_Unref_Map0728Dispatch:
   LDA.w $0728                           ; $238884  LDA $0728, JSL SMB3_JumpEngineLong: dl $23:8A0E, $23:8A4E
   JSL SMB3_JumpEngineLong               ; $238887
 DATA_23888B:
-  dl CODE_238A0E                        ; $23888B
+  dl SMB3_Unref_Map0728Step_00          ; $23888B
   dl SMB3_MapPhase0D_PlayerControl      ; $23888E
 
 SMB3_RunMap0417Handler:
@@ -1285,8 +1285,8 @@ SMB3_Map0417Step_06:
   STZ.b $20                             ; $238A09
 CODE_238A0B:
   JMP SMB3_Map0417Step_Done             ; $238A0B
-CODE_238A0E:
-  INC.w $0728                           ; $238A0E
+SMB3_Unref_Map0728Step_00:
+  INC.w $0728                           ; $238A0E  entry 0 of the dl table at $23:888B ($0728): INC $0728, SMB3_DrawMapPlayer
   JSL SMB3_DrawMapPlayer                ; $238A11
   RTL                                   ; $238A15
 
@@ -2009,7 +2009,7 @@ CODE_238F6F:
   SEC                                   ; $238F7C
   SBC.b #$10                            ; $238F7D
   STA.w $105D                           ; $238F7F
-  JMP CODE_238FAD                       ; $238F82
+  JMP SMB3_Unref_MapDrawTileStripe_Build; $238F82
 CODE_238F85:
   LDY.b #$06                            ; $238F85
   STY.b $02                             ; $238F87
@@ -2033,29 +2033,29 @@ CODE_238F9A:
   SBC.b #$10                            ; $238FA8
   STA.w $105C                           ; $238FAA
 
-CODE_238FAD:
-  LDA.w $105D                           ; $238FAD
+SMB3_Unref_MapDrawTileStripe_Build:
+  LDA.w $105D                           ; $238FAD  common tail: VRAM address from $105C/$105D, tile index, SMB3_Unref_MapStripeWriteTileRow, $FF terminator at $1602,y
   SEC                                   ; $238FB0
   SBC.b #$10                            ; $238FB1
   LDX.w $105C                           ; $238FB3
-  JSR CODE_2390AA                       ; $238FB6
+  JSR SMB3_Unref_MapPosToVRAMAddrB      ; $238FB6
   LDA.b $0E                             ; $238FB9
   STA.w $1047                           ; $238FBB
   LDA.b $0F                             ; $238FBE
   STA.w $104B                           ; $238FC0
-  JSR CODE_239052                       ; $238FC3
+  JSR SMB3_Unref_MapPosToTileIndex105A  ; $238FC3
   LDA.w $1047                           ; $238FC6
   STA.w $1051                           ; $238FC9
   LDA.w $104B                           ; $238FCC
   STA.w $1053                           ; $238FCF
-  JSR CODE_238FDE                       ; $238FD2
+  JSR SMB3_Unref_MapStripeWriteTileRow  ; $238FD2
   LDA.b #$FF                            ; $238FD5
   STA.w $1602,y                         ; $238FD7
   STY.w $1600                           ; $238FDA
   RTL                                   ; $238FDD
 
-CODE_238FDE:
-  LDA.w $105B                           ; $238FDE
+SMB3_Unref_MapStripeWriteTileRow:
+  LDA.w $105B                           ; $238FDE  stripe header ($1051/$1053, flags/length from $02) then 6 tile words into $1602,y; step +1 or +$20 by $105B
   AND.b #$03                            ; $238FE1
   BNE CODE_238FEA                       ; $238FE3
   LDA.b #$01                            ; $238FE5
@@ -2093,7 +2093,7 @@ CODE_239017:
   LDA.b #$FF                            ; $239021
   BNE CODE_23902A                       ; $239023
 CODE_239025:
-  JSR CODE_239068                       ; $239025
+  JSR SMB3_Unref_MapStripeTileWord      ; $239025
   BRA CODE_23902D                       ; $239028
 CODE_23902A:
   STA.w $1602,y                         ; $23902A
@@ -2119,8 +2119,8 @@ CODE_23904E:
   BPL CODE_239017                       ; $23904F
   RTS                                   ; $239051
 
-CODE_239052:
-  LDA.w $105D                           ; $239052
+SMB3_Unref_MapPosToTileIndex105A:
+  LDA.w $105D                           ; $239052  $105A = ($105D & $F0) | ($105C >> 4)
   AND.b #$F0                            ; $239055
   STA.w $105A                           ; $239057
   LDA.w $105C                           ; $23905A
@@ -2132,10 +2132,10 @@ CODE_239052:
   STA.w $105A                           ; $239064
   RTS                                   ; $239067
 
-CODE_239068:
-  STY.b $01                             ; $239068
+SMB3_Unref_MapStripeTileWord:
+  STY.b $01                             ; $239068  map tile $7E2450[$105A] -> SMB3_GetTilesetTilePtrs -> one 8x8 tile word into $1602,x
   STX.b $04                             ; $23906A
-  JSR CODE_2390C9                       ; $23906C
+  JSR SMB3_Unref_MapPosToColumnParityB  ; $23906C
   LDX.w $105A                           ; $23906F
   LDA.l $7E2450,x                       ; $239072
   STA.b $0A                             ; $239076
@@ -2167,8 +2167,8 @@ CODE_239068:
   LDX.b $04                             ; $2390A7
   RTS                                   ; $2390A9
 
-CODE_2390AA:
-  ASL                                   ; $2390AA
+SMB3_Unref_MapPosToVRAMAddrB:
+  ASL                                   ; $2390AA  copy of SMB3_MapPosToVRAMAddr ($20:9701) with AND #$E0 for the row bits: $0E/$0F = BG VRAM address
   ADC.b #$00                            ; $2390AB
   ASL                                   ; $2390AD
   ADC.b #$00                            ; $2390AE
@@ -2188,8 +2188,8 @@ CODE_2390AA:
   STA.b $0F                             ; $2390C6
   RTS                                   ; $2390C8
 
-CODE_2390C9:
-  LDA.w $1053                           ; $2390C9
+SMB3_Unref_MapPosToColumnParityB:
+  LDA.w $1053                           ; $2390C9  byte-identical copy of SMB3_Unref_MapPosToColumnParity ($20:96E8): $1055 from $1053 bits 0 and 5
   AND.b #$01                            ; $2390CC
   STA.w $1055                           ; $2390CE
   LDA.w $1053                           ; $2390D1
@@ -3002,14 +3002,14 @@ SMB3_Unref_TextStripeFrom9982:
   AND.b #$03                            ; $239696
   BNE CODE_2396EA                       ; $239698
 
-CODE_23969A:
-  LDX.w $02D4                           ; $23969A
+SMB3_Unref_TextStripeFrom9982_NextChar:
+  LDX.w $02D4                           ; $23969A  reads byte $02D4 of $21:9982: $00 = new line ($070C = $55, next byte), $FF = end, else one tile into the stripe
   LDA.w $9982,x                         ; $23969D
   BNE CODE_2396AD                       ; $2396A0
   LDA.b #$55                            ; $2396A2
   STA.w $070C                           ; $2396A4
   INC.w $02D4                           ; $2396A7
-  JMP CODE_23969A                       ; $2396AA
+  JMP SMB3_Unref_TextStripeFrom9982_NextChar; $2396AA
 CODE_2396AD:
   CMP.b #$FF                            ; $2396AD
   BNE CODE_2396BF                       ; $2396AF
@@ -14848,17 +14848,17 @@ CODE_23ED2C:
 CODE_23ED2D:
   LDA.b $A9                             ; $23ED2D
   CMP.b #$80                            ; $23ED2F
-  BNE CODE_23EDB1                       ; $23ED31
+  BNE SMB3_2P_RunPeriodicSpawn          ; $23ED31
   INC.w $190C                           ; $23ED33
   LDA.w $190C                           ; $23ED36
   AND.b #$07                            ; $23ED39
-  BNE CODE_23EDB1                       ; $23ED3B
+  BNE SMB3_2P_RunPeriodicSpawn          ; $23ED3B
 
 SMB3_2P_SpawnEnemy:
   LDX.b #$06                            ; $23ED3D
   JSR SMB3_2P_FindFreeObjSlotBelowX     ; $23ED3F
   TXA                                   ; $23ED42
-  BMI CODE_23EDB0                       ; $23ED43
+  BMI SMB3_2P_SpawnEnemy_Return         ; $23ED43
   DEC.w $18CA                           ; $23ED45
   CPX.b #$05                            ; $23ED48
   BCS CODE_23ED4F                       ; $23ED4A
@@ -14903,15 +14903,15 @@ SMB3_2P_ClearObjectState:
   STA.w $197C,x                         ; $23EDA7
   STA.w $18E9,x                         ; $23EDAA
   STA.w $196F,x                         ; $23EDAD
-CODE_23EDB0:
-  RTS                                   ; $23EDB0
-CODE_23EDB1:
-  LDA.w $18CA                           ; $23EDB1
+SMB3_2P_SpawnEnemy_Return:
+  RTS                                   ; $23EDB0  RTS shared by SMB3_2P_SpawnEnemy (no free slot) and SMB3_2P_RunPeriodicSpawn
+SMB3_2P_RunPeriodicSpawn:
+  LDA.w $18CA                           ; $23EDB1  when $A9 = 0 and $18CA != 5: spawn kind $23:ECE6[$199A*5 + $18CA] via SMB3_2P_SpawnKind table
   CMP.b #$05                            ; $23EDB4
-  BEQ CODE_23EDB0                       ; $23EDB6
+  BEQ SMB3_2P_SpawnEnemy_Return         ; $23EDB6
   LDA.b $A9                             ; $23EDB8
   AND.b #$FF                            ; $23EDBA
-  BNE CODE_23EDB0                       ; $23EDBC
+  BNE SMB3_2P_SpawnEnemy_Return         ; $23EDBC
   PHX                                   ; $23EDBE
   LDA.w $199A                           ; $23EDBF
   ASL                                   ; $23EDC2

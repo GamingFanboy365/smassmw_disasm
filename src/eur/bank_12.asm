@@ -2222,7 +2222,7 @@ CODE_128FC2:
   LDA.b $E6                             ; $128FC8
   BEQ CODE_128FC2                       ; $128FCA
   JSL SMB2_ClearScrollShadows           ; $128FCC
-  JSL SMB2_ForceBlankClearTilemap4800   ; $128FD0
+  JSL SMB2_ForceBlankClearVRAM          ; $128FD0
   JSL SMB2_LoadGfx_3400                 ; $128FD4
   JSL SMB2_LoadEndingScene1Palette      ; $128FD8
   JSL SMB2_SetupEndingColorMath         ; $128FDC
@@ -2505,7 +2505,7 @@ CODE_1291D5:
 SMB2_EndingScene2:
   JSR SMB2_WaitForNMI_Table119C17_ScreenOff; $1291E6
   JSL SMB2_ResetColorMathShadows        ; $1291E9
-  JSL SMB2_ForceBlankClearTilemap4800   ; $1291ED
+  JSL SMB2_ForceBlankClearVRAM          ; $1291ED
   LDA.b #$40                            ; $1291F1
   STA.w $0100                           ; $1291F3
   JSR SMB2_SetNMITIMEN_B0_12            ; $1291F6
@@ -4411,7 +4411,7 @@ CODE_129F43:
   ADC.w #$FFFC                          ; $129F76
   STA.w $0716                           ; $129F79
   SEP.b #$20                            ; $129F7C
-  JSL CODE_15CDE6                       ; $129F7E
+  JSL SMB2_IsScreenYOffscreen           ; $129F7E
   BCS CODE_129FCB                       ; $129F82
   LDY.w $02F8                           ; $129F84
   LDA.w $0712                           ; $129F87
@@ -4526,7 +4526,7 @@ CODE_12A050:
   ADC.l DATA_12A024,x                   ; $12A05E
   XBA                                   ; $12A062
   LDA.w $07A5                           ; $12A063
-  JSL CODE_15CDE6                       ; $12A066
+  JSL SMB2_IsScreenYOffscreen           ; $12A066
   BCS CODE_12A0B1                       ; $12A06A
   LDA.w $0429                           ; $12A06C
   CLC                                   ; $12A06F
@@ -4979,7 +4979,7 @@ CODE_12A3AE:
   XBA                                   ; $12A3B1
   LDA.w $042C                           ; $12A3B2
   STA.w $0713                           ; $12A3B5
-  JSL CODE_15CDE6                       ; $12A3B8
+  JSL SMB2_IsScreenYOffscreen           ; $12A3B8
   BCS CODE_12A3C8                       ; $12A3BC
   LDA.l SMB2_Table_A5CF,x               ; $12A3BE
   STA.w $0712                           ; $12A3C2
@@ -5002,7 +5002,7 @@ CODE_12A3C8:
   ADC.b #$00                            ; $12A3E9
   XBA                                   ; $12A3EB
   LDA.w $0713                           ; $12A3EC
-  JSL CODE_15CDE6                       ; $12A3EF
+  JSL SMB2_IsScreenYOffscreen           ; $12A3EF
   BCS CODE_12A3F8                       ; $12A3F3
   JSR SMB2_WriteMirroredSpritePair      ; $12A3F5
 CODE_12A3F8:
@@ -5968,8 +5968,8 @@ CODE_12AB20:
   STZ.w $02F9                           ; $12AB25
   LDX.b #$94                            ; $12AB28
 CODE_12AB2A:
-  JSR CODE_12BEA0                       ; $12AB2A
-  JSR CODE_12BEA0                       ; $12AB2D
+  JSR SMB2_DrawObjectSpriteTile         ; $12AB2A
+  JSR SMB2_DrawObjectSpriteTile         ; $12AB2D
   LDX.b $12                             ; $12AB30
   LDA.b $90,x                           ; $12AB32
   CMP.b #$2D                            ; $12AB34
@@ -6149,7 +6149,7 @@ SMB2_RenderType00:
   BNE CODE_12ACEB                       ; $12AC84
   REP.b #$10                            ; $12AC86
   LDY.w $02F6                           ; $12AC88
-  JSL CODE_15CDDF                       ; $12AC8B
+  JSL SMB2_IsObjectYOffscreen           ; $12AC8B
   BCS CODE_12AC97                       ; $12AC8F
   LDA.w $042C                           ; $12AC91
   STA.w $0801,y                         ; $12AC94
@@ -6162,7 +6162,7 @@ CODE_12AC97:
   ADC.b #$00                            ; $12ACA3
   XBA                                   ; $12ACA5
   LDA.w $07A5                           ; $12ACA6
-  JSL CODE_15CDE6                       ; $12ACA9
+  JSL SMB2_IsScreenYOffscreen           ; $12ACA9
   BCS CODE_12ACB5                       ; $12ACAD
   LDA.w $07A5                           ; $12ACAF
   STA.w $0805,y                         ; $12ACB2
@@ -6466,7 +6466,7 @@ SMB2_TickType37Fuse:
 
 SMB2_StartObjectExplode:
   LDA.b #$00                            ; $12AEDF  $51,x = 4 (SMB2_ObjState_Explode), $86,x = $20, sound $4A, $042F,x = 0
-  JSL CODE_15CDF2                       ; $12AEE1
+  JSL SMB2_IsObjectYOffsetOffscreen     ; $12AEE1
   BCS CODE_12AEF4                       ; $12AEE5
   LDA.b #$04                            ; $12AEE7
   STA.b $51,x                           ; $12AEE9
@@ -7604,7 +7604,7 @@ CODE_12B6FA:
   ADC.b #$00                            ; $12B70A
   XBA                                   ; $12B70C
   LDA.w $07A5                           ; $12B70D
-  JSL CODE_15CDE6                       ; $12B710
+  JSL SMB2_IsScreenYOffscreen           ; $12B710
   BCS CODE_12B758                       ; $12B714
   LDA.l DATA_12B6B0,x                   ; $12B716
   CLC                                   ; $12B71A
@@ -8134,7 +8134,7 @@ CODE_12BA83:
   LDA.w $07A6                           ; $12BAA3
   XBA                                   ; $12BAA6
   LDA.w $07A5                           ; $12BAA7
-  JSL CODE_15CDE6                       ; $12BAAA
+  JSL SMB2_IsScreenYOffscreen           ; $12BAAA
   BCS CODE_12BAED                       ; $12BAAE
   LDA.l SMB2_Table_BC1C,x               ; $12BAB0
   STA.w $0714                           ; $12BAB4
@@ -8172,7 +8172,7 @@ CODE_12BAED:
 SMB2_RenderType0A_0C:
   LDA.b $ED                             ; $12BAF2  types $0A-$0C
   PHA                                   ; $12BAF4
-  JSL CODE_139110                       ; $12BAF5
+  JSL SMB2_DrawWideObjectSprites        ; $12BAF5
   PLA                                   ; $12BAF9
   ASL                                   ; $12BAFA
   STA.b $ED                             ; $12BAFB
@@ -8202,7 +8202,7 @@ SMB2_RenderType0A_0C:
   JSL SMB2_FindFreeOAMPair              ; $12BB30
   STZ.b $0B                             ; $12BB34
   LDX.b #$14                            ; $12BB36
-  JMP CODE_12BD1B                       ; $12BB38
+  JMP SMB2_RenderObjectFinalPair        ; $12BB38
 
 SMB2_RenderObject:
   LDY.b $90,x                           ; $12BB3B  per-type renderer or generic draw with tile $11:993B[type] ($FF = none)
@@ -8422,7 +8422,7 @@ CODE_12BCBF:
   STA.w $02F9                           ; $12BCC8
   LDA.b $05                             ; $12BCCB
   AND.b #$40                            ; $12BCCD
-  BEQ CODE_12BD1B                       ; $12BCCF
+  BEQ SMB2_RenderObjectFinalPair        ; $12BCCF
   LDA.b $05                             ; $12BCD1
   AND.b #$04                            ; $12BCD3
   BEQ SMB2_RenderObjectTilePairs        ; $12BCD5
@@ -8438,10 +8438,10 @@ CODE_12BCBF:
   ASL.b $ED                             ; $12BCE9
 
 SMB2_RenderObjectTilePairs:
-  JSR CODE_12BEA0                       ; $12BCEB  EUR counterpart of USA $12:BED6 (instruction match 0.92; the code differs; matched through neighbouring names)
+  JSR SMB2_DrawObjectSpriteTile         ; $12BCEB  EUR counterpart of USA $12:BED6 (instruction match 0.92; the code differs; matched through neighbouring names)
   LDA.b $05                             ; $12BCEE
   AND.b #$04                            ; $12BCF0
-  BEQ CODE_12BD1B                       ; $12BCF2
+  BEQ SMB2_RenderObjectFinalPair        ; $12BCF2
   LDA.w $042C                           ; $12BCF4
   STA.b $00                             ; $12BCF7
   STA.w $07A5                           ; $12BCF9
@@ -8453,15 +8453,15 @@ SMB2_RenderObjectTilePairs:
   STA.b $ED                             ; $12BD09
   LDA.b $02                             ; $12BD0B
   CMP.b #$01                            ; $12BD0D
-  BEQ CODE_12BD1B                       ; $12BD0F
+  BEQ SMB2_RenderObjectFinalPair        ; $12BD0F
   LDA.b $01                             ; $12BD11
   ADC.b #$0F                            ; $12BD13
   STA.b $01                             ; $12BD15
   ASL.b $ED                             ; $12BD17
   ASL.b $ED                             ; $12BD19
 
-CODE_12BD1B:
-  JSR CODE_12BEA0                       ; $12BD1B
+SMB2_RenderObjectFinalPair:
+  JSR SMB2_DrawObjectSpriteTile         ; $12BD1B  counterpart of USA $12:BEFD (follows SMB2_RenderObjectTilePairs); EUR code differs slightly
   LDA.b $05                             ; $12BD1E
   CMP.b #$40                            ; $12BD20
   BNE CODE_12BD28                       ; $12BD22
@@ -8654,8 +8654,8 @@ CODE_12BE9B:
   LDX.b $12                             ; $12BE9D
   RTS                                   ; $12BE9F
 
-CODE_12BEA0:
-  STZ.w $07A9                           ; $12BEA0
+SMB2_DrawObjectSpriteTile:
+  STZ.w $07A9                           ; $12BEA0  counterpart of USA $12:C041; EUR adds a 16-bit Y check (SMB2_IsScreenYOffscreen on $07A6:$07A5 -> flag $07A9)
   LDA.w $021F                           ; $12BEA3
   XBA                                   ; $12BEA6
   LDA.w $0429                           ; $12BEA7
@@ -8668,12 +8668,12 @@ CODE_12BEA0:
   LDA.w $07A6                           ; $12BEB7
   XBA                                   ; $12BEBA
   LDA.w $07A5                           ; $12BEBB
-  JSL CODE_15CDE6                       ; $12BEBE
+  JSL SMB2_IsScreenYOffscreen           ; $12BEBE
   BCC CODE_12BECC                       ; $12BEC2
   INC.w $07A9                           ; $12BEC4
   BRA CODE_12BECC                       ; $12BEC7
 CODE_12BEC9:
-  JMP CODE_12BF7D                       ; $12BEC9
+  JMP SMB2_DrawObjectSpriteTile_Offscreen; $12BEC9
 CODE_12BECC:
   SEP.b #$20                            ; $12BECC
   LDA.b $0C                             ; $12BECE
@@ -8766,8 +8766,8 @@ CODE_12BF37:
   INX                                   ; $12BF7B
   INX                                   ; $12BF7C
 
-CODE_12BF7D:
-  RTS                                   ; $12BF7D
+SMB2_DrawObjectSpriteTile_Offscreen:
+  RTS                                   ; $12BF7D  same as USA $12:C104 (RTS before SMB2_DrawObjectSpritePair8)
 
 SMB2_DrawObjectSpritePair8:
   LDA.b $02                             ; $12BF7E  same routine as USA $12:C105 (instructions identical; matched through neighbouring names)
@@ -9920,7 +9920,7 @@ SMB2_RenderType08:
   STA.w $07A6                           ; $12C7E6
 CODE_12C7E9:
   LDX.b #$78                            ; $12C7E9
-  JSR CODE_12BEA0                       ; $12C7EB
+  JSR SMB2_DrawObjectSpriteTile         ; $12C7EB
   PLA                                   ; $12C7EE
   STA.w $0213                           ; $12C7EF
   LDX.b $12                             ; $12C7F2
@@ -10148,7 +10148,7 @@ CODE_12C9B2:
   STY.w $02F8                           ; $12C9B8
   LDY.b #$01                            ; $12C9BB
   STY.w $02F9                           ; $12C9BD
-  JSR CODE_12BEA0                       ; $12C9C0
+  JSR SMB2_DrawObjectSpriteTile         ; $12C9C0
   LDX.b $12                             ; $12C9C3
   LDA.b #$13                            ; $12C9C5
   STA.w $046E,x                         ; $12C9C7
@@ -10186,7 +10186,7 @@ CODE_12CA03:
   LDY.b #$50                            ; $12CA03
   STY.w $02F8                           ; $12CA05
   STZ.w $02F9                           ; $12CA08
-  JSR CODE_12BEA0                       ; $12CA0B
+  JSR SMB2_DrawObjectSpriteTile         ; $12CA0B
   LDX.b $12                             ; $12CA0E
   LDA.b $33,x                           ; $12CA10
   CLC                                   ; $12CA12
@@ -10222,7 +10222,7 @@ CODE_12CA49:
   LDY.b #$68                            ; $12CA49
   STY.w $02F8                           ; $12CA4B
   STZ.w $02F9                           ; $12CA4E
-  JSR CODE_12BEA0                       ; $12CA51
+  JSR SMB2_DrawObjectSpriteTile         ; $12CA51
   LDX.b $12                             ; $12CA54
   LDA.b #$13                            ; $12CA56
   STA.w $046E,x                         ; $12CA58
@@ -10234,7 +10234,7 @@ CODE_12CA49:
   ADC.b #$00                            ; $12CA65
   XBA                                   ; $12CA67
   LDA.w $07A5                           ; $12CA68
-  JSL CODE_15CDE6                       ; $12CA6B
+  JSL SMB2_IsScreenYOffscreen           ; $12CA6B
   BCS CODE_12CA98                       ; $12CA6F
   LDA.b $01                             ; $12CA71
   CLC                                   ; $12CA73
@@ -10262,7 +10262,7 @@ CODE_12CA98:
   ADC.b #$FF                            ; $12CAA2
   XBA                                   ; $12CAA4
   LDA.w $07A5                           ; $12CAA5
-  JSL CODE_15CDE6                       ; $12CAA8
+  JSL SMB2_IsScreenYOffscreen           ; $12CAA8
   BCS CODE_12CACC                       ; $12CAAC
   LDA.w $07A5                           ; $12CAAE
   STA.w $0821                           ; $12CAB1
@@ -10691,7 +10691,7 @@ CODE_12CDC3:
   LDA.w $9ADE,x                         ; $12CDF0
   JSR SMB2_SetSpriteXOffset             ; $12CDF3
   LDX.b #$6C                            ; $12CDF6
-  JSR CODE_12BEA0                       ; $12CDF8
+  JSR SMB2_DrawObjectSpriteTile         ; $12CDF8
   DEC.b $09                             ; $12CDFB
   BEQ CODE_12CE31                       ; $12CDFD
   JSL SMB2_FindFreeOAMPair              ; $12CDFF
@@ -10702,7 +10702,7 @@ CODE_12CDC3:
   LDA.w $9ADF,x                         ; $12CE0D
   JSR SMB2_SetSpriteXOffset             ; $12CE10
   LDX.b #$6C                            ; $12CE13
-  JSR CODE_12BEA0                       ; $12CE15
+  JSR SMB2_DrawObjectSpriteTile         ; $12CE15
   DEC.b $09                             ; $12CE18
   BEQ CODE_12CE31                       ; $12CE1A
   LDA.b #$30                            ; $12CE1C
@@ -10712,7 +10712,7 @@ CODE_12CDC3:
   LDA.w $9AE0,x                         ; $12CE26
   JSR SMB2_SetSpriteXOffset             ; $12CE29
   LDX.b #$6C                            ; $12CE2C
-  JSR CODE_12BEA0                       ; $12CE2E
+  JSR SMB2_DrawObjectSpriteTile         ; $12CE2E
 CODE_12CE31:
   LDX.b $12                             ; $12CE31
   RTS                                   ; $12CE33
@@ -11549,9 +11549,9 @@ SMB2_RenderType28:
   LDA.b #$9F                            ; $12D4DB
 CODE_12D4DD:
   STA.b $04                             ; $12D4DD
-  JSL CODE_15CDDF                       ; $12D4DF
+  JSL SMB2_IsObjectYOffscreen           ; $12D4DF
   BCS CODE_12D4EC                       ; $12D4E3
-  JSL CODE_15CE17                       ; $12D4E5
+  JSL SMB2_FindFreeOAMPairScan0920      ; $12D4E5
   JSR SMB2_WriteBlinkSpritePair2        ; $12D4E9
 CODE_12D4EC:
   REP.b #$10                            ; $12D4EC
@@ -11584,7 +11584,7 @@ CODE_12D509:
   LDA.b #$04                            ; $12D525
   STA.b $ED                             ; $12D527
 CODE_12D529:
-  JSL CODE_15CE17                       ; $12D529
+  JSL SMB2_FindFreeOAMPairScan0920      ; $12D529
   LDA.b #$E0                            ; $12D52D
   STA.b $02                             ; $12D52F
   LDA.b #$E4                            ; $12D531
@@ -11603,8 +11603,8 @@ CODE_12D529:
   STA.w $0714                           ; $12D550
   SEP.b #$20                            ; $12D553
   PHP                                   ; $12D555
-  JSR CODE_12D5CD                       ; $12D556
-  JSL CODE_15CE17                       ; $12D559
+  JSR SMB2_DrawType28SegmentPair        ; $12D556
+  JSL SMB2_FindFreeOAMPairScan0920      ; $12D559
   LDA.b #$E8                            ; $12D55D
   STA.b $02                             ; $12D55F
   LDA.b #$EC                            ; $12D561
@@ -11619,8 +11619,8 @@ CODE_12D529:
   STA.w $0714                           ; $12D576
   SEP.b #$20                            ; $12D579
   PHP                                   ; $12D57B
-  JSR CODE_12D5CD                       ; $12D57C
-  JSL CODE_15CE17                       ; $12D57F
+  JSR SMB2_DrawType28SegmentPair        ; $12D57C
+  JSL SMB2_FindFreeOAMPairScan0920      ; $12D57F
   LDA.b #$F0                            ; $12D583
   STA.b $02                             ; $12D585
   LDA.b #$F4                            ; $12D587
@@ -11635,8 +11635,8 @@ CODE_12D529:
   STA.w $0714                           ; $12D59C
   SEP.b #$20                            ; $12D59F
   PHP                                   ; $12D5A1
-  JSR CODE_12D5CD                       ; $12D5A2
-  JSL CODE_15CE17                       ; $12D5A5
+  JSR SMB2_DrawType28SegmentPair        ; $12D5A2
+  JSL SMB2_FindFreeOAMPairScan0920      ; $12D5A5
   LDX.b $12                             ; $12D5A9
   LDA.b #$F8                            ; $12D5AB
   STA.b $02                             ; $12D5AD
@@ -11650,12 +11650,12 @@ CODE_12D529:
   ADC.w #$0008                          ; $12D5BF
   STA.w $0714                           ; $12D5C2
   SEP.b #$20                            ; $12D5C5
-  JSR CODE_12D5CD                       ; $12D5C7
+  JSR SMB2_DrawType28SegmentPair        ; $12D5C7
   LDX.b $12                             ; $12D5CA
   RTS                                   ; $12D5CC
 
-CODE_12D5CD:
-  LDA.b #$8E                            ; $12D5CD
+SMB2_DrawType28SegmentPair:
+  LDA.b #$8E                            ; $12D5CD  counterpart of USA $12:D6D6; EUR drops the $0712 < $F0 test and writes each Y only when SMB2_IsScreenYOffscreen says visible
   LDX.b $07                             ; $12D5CF
   CPX.b $02                             ; $12D5D1
   BCC CODE_12D5D7                       ; $12D5D3
@@ -11685,7 +11685,7 @@ CODE_12D5E0:
   LDA.w $0713                           ; $12D602
   XBA                                   ; $12D605
   LDA.w $0712                           ; $12D606
-  JSL CODE_15CDE6                       ; $12D609
+  JSL SMB2_IsScreenYOffscreen           ; $12D609
   BCS CODE_12D615                       ; $12D60D
   LDA.w $0712                           ; $12D60F
   STA.w $0801,y                         ; $12D612
@@ -11693,7 +11693,7 @@ CODE_12D615:
   LDA.w $0715                           ; $12D615
   XBA                                   ; $12D618
   LDA.w $0714                           ; $12D619
-  JSL CODE_15CDE6                       ; $12D61C
+  JSL SMB2_IsScreenYOffscreen           ; $12D61C
   BCS CODE_12D628                       ; $12D620
   LDA.w $0714                           ; $12D622
   STA.w $0805,y                         ; $12D625
@@ -11715,7 +11715,7 @@ CODE_12D628:
 
 SMB2_WriteBlinkSpritePair2:
   JSR SMB2_WriteBlinkSpritePair         ; $12D63F  same routine as USA $12:D73A (instructions identical; matched through neighbouring names)
-  JSL CODE_15CE17                       ; $12D642
+  JSL SMB2_FindFreeOAMPairScan0920      ; $12D642
 
 SMB2_WriteBlinkSpritePair:
   REP.b #$10                            ; $12D646  tile $04 twice at $0429/$042C, H-flip toggles every 4 frames
@@ -11998,7 +11998,7 @@ CODE_12D86A:
   STA.w $0804,y                         ; $12D874
   STA.w $0712                           ; $12D877
   LDX.w #$0060                          ; $12D87A
-  JSL CODE_15CDDF                       ; $12D87D
+  JSL SMB2_IsObjectYOffscreen           ; $12D87D
   BCS CODE_12D889                       ; $12D881
   LDA.w $0801,x                         ; $12D883
   STA.w $0801,y                         ; $12D886
@@ -12006,7 +12006,7 @@ CODE_12D889:
   LDA.w $07A8                           ; $12D889
   XBA                                   ; $12D88C
   LDA.w $07A7                           ; $12D88D
-  JSL CODE_15CDE6                       ; $12D890
+  JSL SMB2_IsScreenYOffscreen           ; $12D890
   BCS CODE_12D89F                       ; $12D894
   LDA.w $0801,x                         ; $12D896
   CLC                                   ; $12D899
@@ -12059,7 +12059,7 @@ CODE_12D8D7:
   LDA.w $07A8                           ; $12D903
   XBA                                   ; $12D906
   LDA.w $07A7                           ; $12D907
-  JSL CODE_15CDE6                       ; $12D90A
+  JSL SMB2_IsScreenYOffscreen           ; $12D90A
   BCS CODE_12D919                       ; $12D90E
   LDA.w $0801,x                         ; $12D910
   CLC                                   ; $12D913
@@ -12074,7 +12074,7 @@ CODE_12D919:
   ADC.b #$00                            ; $12D925
   XBA                                   ; $12D927
   LDA.w $07A7                           ; $12D928
-  JSL CODE_15CDE6                       ; $12D92B
+  JSL SMB2_IsScreenYOffscreen           ; $12D92B
   BCS CODE_12D93A                       ; $12D92F
   LDA.w $0801,x                         ; $12D931
   CLC                                   ; $12D934
@@ -12115,7 +12115,7 @@ CODE_12D95E:
   ADC.b #$00                            ; $12D982
   XBA                                   ; $12D984
   LDA.w $07A7                           ; $12D985
-  JSL CODE_15CDE6                       ; $12D988
+  JSL SMB2_IsScreenYOffscreen           ; $12D988
   BCS CODE_12D997                       ; $12D98C
   LDA.w $0801,x                         ; $12D98E
   CLC                                   ; $12D991
@@ -12179,7 +12179,7 @@ CODE_12D9F5:
   ADC.b #$00                            ; $12DA12
   XBA                                   ; $12DA14
   LDA.w $07A7                           ; $12DA15
-  JSL CODE_15CDE6                       ; $12DA18
+  JSL SMB2_IsScreenYOffscreen           ; $12DA18
   BCS CODE_12DA27                       ; $12DA1C
   LDA.w $0801,x                         ; $12DA1E
   CLC                                   ; $12DA21
@@ -12194,7 +12194,7 @@ CODE_12DA27:
   ADC.b #$00                            ; $12DA33
   XBA                                   ; $12DA35
   LDA.w $07A7                           ; $12DA36
-  JSL CODE_15CDE6                       ; $12DA39
+  JSL SMB2_IsScreenYOffscreen           ; $12DA39
   BCS CODE_12DA48                       ; $12DA3D
   LDA.w $0801,x                         ; $12DA3F
   CLC                                   ; $12DA42
@@ -12231,7 +12231,7 @@ CODE_12DA61:
   ADC.b #$00                            ; $12DA85
   XBA                                   ; $12DA87
   LDA.w $07A7                           ; $12DA88
-  JSL CODE_15CDE6                       ; $12DA8B
+  JSL SMB2_IsScreenYOffscreen           ; $12DA8B
   BCS CODE_12DA9A                       ; $12DA8F
   LDA.w $0801,x                         ; $12DA91
   CLC                                   ; $12DA94
@@ -12555,7 +12555,7 @@ CODE_12DCBE:
   LDA.w $0714                           ; $12DD0E
   XBA                                   ; $12DD11
   LDA.w $0713                           ; $12DD12
-  JSL CODE_15CDE6                       ; $12DD15
+  JSL SMB2_IsScreenYOffscreen           ; $12DD15
   BCS CODE_12DD21                       ; $12DD19
   LDA.w $0713                           ; $12DD1B
   STA.w $0801,y                         ; $12DD1E
@@ -12563,7 +12563,7 @@ CODE_12DD21:
   LDA.w $0716                           ; $12DD21
   XBA                                   ; $12DD24
   LDA.w $0715                           ; $12DD25
-  JSL CODE_15CDE6                       ; $12DD28
+  JSL SMB2_IsScreenYOffscreen           ; $12DD28
   BCS CODE_12DD34                       ; $12DD2C
   LDA.w $0715                           ; $12DD2E
   STA.w $0805,y                         ; $12DD31
@@ -12596,7 +12596,7 @@ CODE_12DD34:
   LDA.w $0718                           ; $12DD6C
   XBA                                   ; $12DD6F
   LDA.w $0717                           ; $12DD70
-  JSL CODE_15CDE6                       ; $12DD73
+  JSL SMB2_IsScreenYOffscreen           ; $12DD73
   BCS CODE_12DD9E                       ; $12DD77
   LDA.w $0717                           ; $12DD79
   STA.w $0801,y                         ; $12DD7C

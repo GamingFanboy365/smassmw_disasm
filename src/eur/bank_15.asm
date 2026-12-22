@@ -3530,7 +3530,7 @@ CODE_15CCC5:
   CMP.w #$0200                          ; $15CCD2
   SEP.b #$20                            ; $15CCD5
   BCS CODE_15CCBC                       ; $15CCD7
-  JSL CODE_15CDDF                       ; $15CCD9
+  JSL SMB2_IsObjectYOffscreen           ; $15CCD9
   BCS CODE_15CCBC                       ; $15CCDD
   LDA.w $02F8                           ; $15CCDF
   STA.w $070B                           ; $15CCE2
@@ -3629,21 +3629,21 @@ CODE_15CDB9:
   STZ.w $0A68                           ; $15CDDB
   RTL                                   ; $15CDDE
 
-CODE_15CDDF:
-  LDA.w $07A4                           ; $15CDDF
+SMB2_IsObjectYOffscreen:
+  LDA.w $07A4                           ; $15CDDF  EUR-only: A:B = $07A4:$042C (16-bit object screen Y); carry set when outside -$10..$EF
   XBA                                   ; $15CDE2
   LDA.w $042C                           ; $15CDE3
 
-CODE_15CDE6:
-  REP.b #$20                            ; $15CDE6
+SMB2_IsScreenYOffscreen:
+  REP.b #$20                            ; $15CDE6  EUR-only: 16-bit Y in A; (Y + $10) >= $100 -> carry set (off screen)
   CLC                                   ; $15CDE8
   ADC.w #$0010                          ; $15CDE9
   CMP.w #$0100                          ; $15CDEC
   SEP.b #$20                            ; $15CDEF
   RTL                                   ; $15CDF1
 
-CODE_15CDF2:
-  STZ.w $0715                           ; $15CDF2
+SMB2_IsObjectYOffsetOffscreen:
+  STZ.w $0715                           ; $15CDF2  EUR-only: $07A5 = $042C + signed A (high byte via $0715 and $07A4); carry set when outside -$10..$FF
   BPL CODE_15CDFA                       ; $15CDF5
   DEC.w $0715                           ; $15CDF7
 CODE_15CDFA:
@@ -3661,8 +3661,8 @@ CODE_15CDFA:
   SEP.b #$20                            ; $15CE14
   RTL                                   ; $15CE16
 
-CODE_15CE17:
-  REP.b #$30                            ; $15CE17
+SMB2_FindFreeOAMPairScan0920:
+  REP.b #$30                            ; $15CE17  EUR-only variant of SMB2_FindFreeOAMPair: same rotated search ($11:CCED), fallback scan OAM $0920-$09D7 (USA $0890-$099F)
   LDX.w #$0008                          ; $15CE19
 CODE_15CE1C:
   LDA.b $51,x                           ; $15CE1C
@@ -3713,11 +3713,11 @@ CODE_15CE70:
   RTL                                   ; $15CE77
   incbin "!baserom":$0ACE78..$0ACFF3    ; $15CE78-$15CFF2 (379 bytes)
 
-CODE_15CFF3:
-  JSL SMB2_LoadGfx_2000_2400            ; $15CFF3
+SMB2_TitleScreen:
+  JSL SMB2_LoadGfx_2000_2400            ; $15CFF3  counterpart of USA $12:8F48 (same JSL from $11:815A), moved to bank $15; 50 Hz timings ($25->$1E, $40->$36, $14->$17)
   JSL SMB2_LoadGfx_3000_3800            ; $15CFF7
-CODE_15CFFB:
-  LDA.b #$FF                            ; $15CFFB
+SMB2_TitleScreenRestart:
+  LDA.b #$FF                            ; $15CFFB  same place as USA $12:8F50 (BRL target when the title times out: EUR $0210 reaches $17, USA $14)
   STA.w $0302                           ; $15CFFD
   STA.l $7F0002                         ; $15D000
   LDA.b #$13                            ; $15D004
@@ -3726,7 +3726,7 @@ CODE_15CFFB:
   STA.w $024C                           ; $15D00B
   LDA.b #$02                            ; $15D00E
   STA.w $0775                           ; $15D010
-  JSL SMB2_ForceBlankClearTilemap4800   ; $15D013
+  JSL SMB2_ForceBlankClearVRAM          ; $15D013
   JSL SMB2_LoadMenuPalettes             ; $15D017
   LDA.b #$40                            ; $15D01B
   STA.w $0100                           ; $15D01D
@@ -4022,7 +4022,7 @@ CODE_15D270:
   BEQ CODE_15D285                       ; $15D27F
   JML Shell_ExitToGameSelect_Copy       ; $15D281
 CODE_15D285:
-  BRL CODE_15CFFB                       ; $15D285
+  BRL SMB2_TitleScreenRestart           ; $15D285
   incbin "!baserom":$0AD288..$0AD289    ; $15D288-$15D288 (1 bytes)
 SMB2_NMIBufferPtrs:
 ; data, 1 bytes (extent guessed); from read at $14F90F

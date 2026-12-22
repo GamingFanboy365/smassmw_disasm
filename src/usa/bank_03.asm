@@ -11175,7 +11175,8 @@ CODE_03DDAA:
   LDA.w $1600                           ; $03DDAD
   CMP.b #$03                            ; $03DDB0
   BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DDB2
-  LDA.b #$03                            ; $03DDB4
+SMB1_HandleEnemyFBallCol_Sound3:
+  LDA.b #$03                            ; $03DDB4  $1600 = 3 then SMB1_SpawnHitEffect; EUR jumps here also for a non-fatal Bowser hit (USA exits silently)
   STA.w $1600                           ; $03DDB6
   JSL SMB1_SpawnHitEffect               ; $03DDB9
 

@@ -88,6 +88,30 @@ Many shell routines sit at slightly different addresses in EUR (for example <cod
 * '''Save repair''': with only the main copy of a file damaged, EUR's load routine (around <code>$30:9D58</code>) copies the good backup over it; USA never repairs it. See [[Save data]].
 * '''Addresses''' shift in banks <code>$30</code> and <code>$35</code>, for example the NMI (<code>$30:8167</code> / <code>$30:81D0</code>), the file-erase menu (<code>$30:9AF8</code> / <code>$30:9B42</code>), <code>SMW_VerifySaveFile</code> (<code>$30:9DAB</code> / <code>$30:9E16</code>) and the level-object parser (<code>$35:85FF</code> / <code>$35:8624</code>). The unused level streams and sprite lists are at the same addresses with the same bytes in both releases.
 
+== Code changes found while naming ==
+Naming the last European routines turned up these changes. They are read from the code of both versions and have not been tried in an emulator. USA addresses are given first.
+{| class="wikitable"
+! Game !! Where (EUR) !! Change
+|-
+| All || shell, SMB1, Lost Levels and SMW init || <code>$04</code> written to <code>$2133</code> (overscan on); the USA version writes 0.
+|-
+| Super Mario Bros., The Lost Levels || <code>$03:9CF3</code>, <code>$03:9D6A</code>; <code>$0D:987F</code>, <code>$0D:98E3</code> || The status bar is built in a 35-byte template at <code>$1620</code>, digits patched in, and sent by DMA.
+|-
+| Super Mario Bros., The Lost Levels || <code>$03:DD61</code>, <code>$03:DD6C</code> || A fireball hit that does not defeat Bowser writes sound <code>$03</code>; the USA version (<code>$03:DD11</code>) goes straight to the exit.
+|-
+| Super Mario Bros., The Lost Levels || <code>$03:D40D</code>, <code>$0D:D2AF</code> || Flying Cheep-Cheep movement rewritten without the wave-table bobbing.
+|-
+| Super Mario Bros. 2 || <code>$15:CDDF</code>–<code>$15:CE17</code> || 16-bit vertical off-screen checks before writing sprite Y, and a free-sprite search over a different part of the sprite table.
+|-
+| Super Mario Bros. 2 || <code>$15:CFF3</code> || The title screen routine, moved from <code>$12:8F48</code>, with 50 Hz timings.
+|-
+| Super Mario Bros. 3 || <code>$23:FAF3</code>, <code>$26:FBCC</code> || Two-player and battle-mode acceleration: +1 per frame and +1 more every 4th frame; run cap <code>$18</code> → <code>$1C</code>, walk cap <code>$0C</code> → <code>$0E</code>.
+|-
+| Super Mario World || <code>$30:D964</code> || Gravity added to Mario's vertical speed in 16 bits, with a fraction byte (8 bits in the USA version).
+|-
+| Super Mario World || <code>$30:A384</code>, <code>$36:F600</code> || The player-graphics upload moved to bank <code>$36</code>; its old second routine's place is empty.
+|}
+
 == Unchanged between the releases ==
 * The four-file Super Mario World save layout and the power-on check that tests only three files (see [[Save data]]).
 * The <code>$70:0007</code> debug features of the four NES games (checked in the emulator in both releases, except Super Mario Bros., checked in USA).

@@ -1330,17 +1330,17 @@ CODE_139050:
   CPX.b #$FF                            ; $139058
   BNE CODE_139050                       ; $13905A
   STX.w $14C5                           ; $13905C
-  JSR CODE_139067                       ; $13905F
+  JSR SMB2_Unref_FillTitleCardText      ; $13905F
   LDA.b #$02                            ; $139062
   STA.b $11                             ; $139064
   RTL                                   ; $139066
 
-CODE_139067:
-  LDX.w $0635                           ; $139067
+SMB2_Unref_FillTitleCardText:
+  LDX.w $0635                           ; $139067  JSR from SMB2_Unref_BuildTitleCardText: world ($0635+1) and level digits into $14BF/$14C9/$14CB, lives ($04EE-1), $2F blanks, level dots ($FD, current $F6) at $14D1+
   LDY.w $0533                           ; $13906A
   INY                                   ; $13906D
   TYA                                   ; $13906E
-  JSR CODE_1390C9                       ; $13906F
+  JSR SMB2_Unref_NumberToTiles00        ; $13906F
   INX                                   ; $139072
   TXA                                   ; $139073
   ORA.b #$00                            ; $139074
@@ -1348,7 +1348,7 @@ CODE_139067:
   LDY.w $04EE                           ; $139079
   DEY                                   ; $13907C
   TYA                                   ; $13907D
-  JSR CODE_1390C9                       ; $13907E
+  JSR SMB2_Unref_NumberToTiles00        ; $13907E
   STY.w $14C9                           ; $139081
   STA.w $14CB                           ; $139084
   LDY.b #$0C                            ; $139087
@@ -1389,15 +1389,15 @@ CODE_1390BC:
   BCC CODE_1390B3                       ; $1390C6
   RTS                                   ; $1390C8
 
-CODE_1390C9:
-  LDY.b #$00                            ; $1390C9
+SMB2_Unref_NumberToTiles00:
+  LDY.b #$00                            ; $1390C9  A -> tens in Y / ones in A, tile base $00, blank $2F for a zero tens digit (sibling of SMB2_Unref_NumberToTilesD0)
 
-CODE_1390CB:
-  CMP.b #$0A                            ; $1390CB
+SMB2_Unref_NumberToTiles00_Loop:
+  CMP.b #$0A                            ; $1390CB  tens loop of SMB2_Unref_NumberToTiles00
   BCC CODE_1390D5                       ; $1390CD
   SBC.b #$0A                            ; $1390CF
   INY                                   ; $1390D1
-  JMP CODE_1390CB                       ; $1390D2
+  JMP SMB2_Unref_NumberToTiles00_Loop   ; $1390D2
 CODE_1390D5:
   ORA.b #$00                            ; $1390D5
   CPY.b #$00                            ; $1390D7
@@ -6343,21 +6343,21 @@ CODE_13F7F6:
   STA.l $7F0002,x                       ; $13F81B
   TXA                                   ; $13F81F
   STA.l $7F0000                         ; $13F820
-  BRA CODE_13F862                       ; $13F824
+  BRA SMB2_QueueBG2Row_ToggleHalf       ; $13F824
 
 SMB2_Unref_BG2RowStep:
   LDA.b $E4                             ; $13F826  60 bytes, unreferenced: $E4/$D8 row step checks on $0258,x, toggles $02C1
   BEQ CODE_13F82F                       ; $13F828
   DEC.b $E4                             ; $13F82A
-  JMP CODE_13F837                       ; $13F82C
+  JMP SMB2_Unref_BG2RowStep_CheckRow    ; $13F82C
 CODE_13F82F:
   LDA.b $D8                             ; $13F82F
   LSR                                   ; $13F831
-  BCS CODE_13F837                       ; $13F832
-  JMP CODE_13F837                       ; $13F834
+  BCS SMB2_Unref_BG2RowStep_CheckRow    ; $13F832
+  JMP SMB2_Unref_BG2RowStep_CheckRow    ; $13F834
 
-CODE_13F837:
-  LDX.b #$00                            ; $13F837
+SMB2_Unref_BG2RowStep_CheckRow:
+  LDX.b #$00                            ; $13F837  inside SMB2_Unref_BG2RowStep: tests $0258,x (bit 0 of $D8 picks X) for $Ex / bit 4; every path ends at SMB2_QueueBG2Row_ToggleHalf
   LDA.b $D8                             ; $13F839
   LSR                                   ; $13F83B
   BCC CODE_13F852                       ; $13F83C
@@ -6368,20 +6368,20 @@ CODE_13F837:
   BEQ CODE_13F84F                       ; $13F846
   LDA.w $0258,x                         ; $13F848
   AND.b #$10                            ; $13F84B
-  BNE CODE_13F862                       ; $13F84D
+  BNE SMB2_QueueBG2Row_ToggleHalf       ; $13F84D
 CODE_13F84F:
-  JMP CODE_13F862                       ; $13F84F
+  JMP SMB2_QueueBG2Row_ToggleHalf       ; $13F84F
 CODE_13F852:
   LDA.w $0258,x                         ; $13F852
   AND.b #$F0                            ; $13F855
   CMP.b #$E0                            ; $13F857
-  BEQ CODE_13F862                       ; $13F859
+  BEQ SMB2_QueueBG2Row_ToggleHalf       ; $13F859
   LDA.w $0258,x                         ; $13F85B
   AND.b #$10                            ; $13F85E
-  BEQ CODE_13F862                       ; $13F860
+  BEQ SMB2_QueueBG2Row_ToggleHalf       ; $13F860
 
-CODE_13F862:
-  LDA.w $02C1                           ; $13F862
+SMB2_QueueBG2Row_ToggleHalf:
+  LDA.w $02C1                           ; $13F862  end of SMB2_QueueBG2Row (BRA): $02C1 ^= 1 (selects the +4 half of the row data at $13:F7EA), RTL
   EOR.b #$01                            ; $13F865
   STA.w $02C1                           ; $13F867
   RTL                                   ; $13F86A

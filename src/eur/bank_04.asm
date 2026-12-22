@@ -1799,7 +1799,7 @@ CODE_0492F4:
   LDX.w $0753                           ; $04933F
   STX.w $0EC3                           ; $049342
   LDA.l DATA_03BDB8,x                   ; $049345
-  JSL CODE_039D57                       ; $049349
+  JSL SMB1_PrintStatusBarNumbers_Long   ; $049349
   LDY.w $1700                           ; $04934D
   LDA.w $077A                           ; $049350
   BEQ CODE_0493AA                       ; $049353

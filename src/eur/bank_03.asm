@@ -374,7 +374,7 @@ CODE_038328:
   STA.b $02                             ; $038352
   JSR SMB1_UpdateScreen                 ; $038354
 CODE_038357:
-  JSR CODE_039D6A                       ; $038357
+  JSR SMB1_UploadStatusStripe           ; $038357
   PHD                                   ; $03835A
   LDA.b #$43                            ; $03835B
   XBA                                   ; $03835D
@@ -2524,14 +2524,14 @@ CODE_039CB9:
   LDX.w $0EC3                           ; $039CC2
   LDA.w DATA_03BDB8,x                   ; $039CC5
   AND.b #$0F                            ; $039CC8
-  JSR CODE_039CF3                       ; $039CCA
+  JSR SMB1_CopyDigitsToStatusStripe     ; $039CCA
   LDX.w $0EC3                           ; $039CCD
   LDA.w DATA_03BDB8,x                   ; $039CD0
   LSR                                   ; $039CD3
   LSR                                   ; $039CD4
   LSR                                   ; $039CD5
   LSR                                   ; $039CD6
-  JSR CODE_039CF3                       ; $039CD7
+  JSR SMB1_CopyDigitsToStatusStripe     ; $039CD7
   LDA.w $162C                           ; $039CDA
   BNE CODE_039CE4                       ; $039CDD
   LDA.b #$28                            ; $039CDF
@@ -2545,8 +2545,8 @@ CODE_039CE4:
   STA.w $1638                           ; $039CEE
   LDA.b #$04                            ; $039CF1
 
-CODE_039CF3:
-  INC                                   ; $039CF3
+SMB1_CopyDigitsToStatusStripe:
+  INC                                   ; $039CF3  EUR-only: digit group A+1 -> copies $07C8,y digits into the status-bar stripe at $1620 (offsets $03:9CA5/$03:9CAB); replaces USA SMB1_OutputNumbers
   TAY                                   ; $039CF4
   LDA.w DATA_039CA5,y                   ; $039CF5
   TAX                                   ; $039CF8
@@ -2602,8 +2602,8 @@ CODE_039D2E:
 CODE_039D56:
   RTS                                   ; $039D56
 
-CODE_039D57:
-  PHB                                   ; $039D57
+SMB1_PrintStatusBarNumbers_Long:
+  PHB                                   ; $039D57  counterpart of USA $03:9CFE (same caller $04:9349); EUR also sets $163C/$163E/$1640 = $28
   PHK                                   ; $039D58
   PLB                                   ; $039D59
   JSR SMB1_PrintStatusBarNumbers        ; $039D5A
@@ -2614,8 +2614,8 @@ CODE_039D57:
   PLB                                   ; $039D68
   RTL                                   ; $039D69
 
-CODE_039D6A:
-  LDA.w $1620                           ; $039D6A
+SMB1_UploadStatusStripe:
+  LDA.w $1620                           ; $039D6A  EUR-only: from the NMI ($03:8357), DMA ch0 uploads each $1620 stripe record (VRAM addr, length, data) until a negative byte
   BMI CODE_039DB6                       ; $039D6D
   LDA.b #$00                            ; $039D6F
   STA.w $4304                           ; $039D71
@@ -9045,7 +9045,7 @@ DATA_03CDC8:
   dw SMB1_MoveLakitu                    ; $03CDEA
   dw SMB1_MoveNormalEnemy               ; $03CDEC
   dw SMB1_NoMoveCode                    ; $03CDEE
-  dw CODE_03D40D                        ; $03CDF0
+  dw SMB1_MoveFlyingCheepCheep          ; $03CDF0
 SMB1_NoMoveCode:
   RTS                                   ; $03CDF2  RTS
 SMB1_RunBowserFlame:
@@ -9851,8 +9851,8 @@ CODE_03D3F2:
   LDA.w $D24F,y                         ; $03D407
   STA.b $03                             ; $03D40A
   RTS                                   ; $03D40C
-CODE_03D40D:
-  LDY.b #$20                            ; $03D40D
+SMB1_MoveFlyingCheepCheep:
+  LDY.b #$20                            ; $03D40D  counterpart by role: enemy $14 entry of the move table ($03:CDF0). EUR rewrite: Y = $17 ($20 when defeated), A = 5, SMB1_SetXMoveAmt; no $043D wave table
   LDA.b $29,x                           ; $03D40F
   AND.b #$20                            ; $03D411
   BNE CODE_03D41A                       ; $03D413
@@ -11119,12 +11119,12 @@ CODE_03DD4B:
   LDA.w $0283                           ; $03DD5A
   CMP.b #$01                            ; $03DD5D
   BEQ CODE_03DD64                       ; $03DD5F
-  JMP CODE_03DE04                       ; $03DD61
+  JMP SMB1_HandleEnemyFBallCol_Sound3   ; $03DD61
 CODE_03DD64:
   STZ.w $03CA                           ; $03DD64
   LDA.b #$01                            ; $03DD67
   STA.w $03CB                           ; $03DD69
-  JMP CODE_03DE04                       ; $03DD6C
+  JMP SMB1_HandleEnemyFBallCol_Sound3   ; $03DD6C
 CODE_03DD6F:
   LDA.b #$08                            ; $03DD6F
   STA.w $014B                           ; $03DD71
@@ -11206,8 +11206,8 @@ CODE_03DDFA:
   CMP.b #$03                            ; $03DE00
   BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DE02
 
-CODE_03DE04:
-  LDA.b #$03                            ; $03DE04
+SMB1_HandleEnemyFBallCol_Sound3:
+  LDA.b #$03                            ; $03DE04  counterpart of USA code point $03:DDB4: $1600 = 3. EUR also comes here on a non-fatal Bowser hit and has no SMB1_SpawnHitEffect call
   STA.w $1600                           ; $03DE06
 
 SMB1_HandleEnemyFBallCol_Exit:

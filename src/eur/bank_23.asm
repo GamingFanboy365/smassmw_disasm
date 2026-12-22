@@ -1065,7 +1065,7 @@ SMB3_Unref_Map0728Dispatch:
   LDA.w $0728                           ; $238884  LDA $0728, JSL SMB3_JumpEngineLong: dl $23:8A0E, $23:8A4E
   JSL SMB3_JumpEngineLong               ; $238887
 DATA_23888B:
-  dl CODE_238A0E                        ; $23888B
+  dl SMB3_Unref_Map0728Step_00          ; $23888B
   dl SMB3_MapPhase_0D                   ; $23888E
 
 SMB3_RunMap0417Handler:
@@ -1285,8 +1285,8 @@ SMB3_Map0417Step_06:
   STZ.b $20                             ; $238A09
 CODE_238A0B:
   JMP SMB3_Map0417Step_Done             ; $238A0B
-CODE_238A0E:
-  INC.w $0728                           ; $238A0E
+SMB3_Unref_Map0728Step_00:
+  INC.w $0728                           ; $238A0E  same routine as USA $23:8A0E (instructions identical)
   JSL SMB3_DrawMapPlayer                ; $238A11
   RTL                                   ; $238A15
 
@@ -2011,7 +2011,7 @@ CODE_238F75:
   SEC                                   ; $238F82
   SBC.b #$10                            ; $238F83
   STA.w $105D                           ; $238F85
-  JMP CODE_238FB3                       ; $238F88
+  JMP SMB3_Unref_MapDrawTileStripe_Build; $238F88
 CODE_238F8B:
   LDY.b #$06                            ; $238F8B
   STY.b $02                             ; $238F8D
@@ -2035,29 +2035,29 @@ CODE_238FA0:
   SBC.b #$10                            ; $238FAE
   STA.w $105C                           ; $238FB0
 
-CODE_238FB3:
-  LDA.w $105D                           ; $238FB3
+SMB3_Unref_MapDrawTileStripe_Build:
+  LDA.w $105D                           ; $238FB3  same routine as USA $23:8FAD (instructions identical)
   SEC                                   ; $238FB6
   SBC.b #$10                            ; $238FB7
   LDX.w $105C                           ; $238FB9
-  JSR CODE_2390B0                       ; $238FBC
+  JSR SMB3_Unref_MapPosToVRAMAddrB      ; $238FBC
   LDA.b $0E                             ; $238FBF
   STA.w $1047                           ; $238FC1
   LDA.b $0F                             ; $238FC4
   STA.w $104B                           ; $238FC6
-  JSR CODE_239058                       ; $238FC9
+  JSR SMB3_Unref_MapPosToTileIndex105A  ; $238FC9
   LDA.w $1047                           ; $238FCC
   STA.w $1051                           ; $238FCF
   LDA.w $104B                           ; $238FD2
   STA.w $1053                           ; $238FD5
-  JSR CODE_238FE4                       ; $238FD8
+  JSR SMB3_Unref_MapStripeWriteTileRow  ; $238FD8
   LDA.b #$FF                            ; $238FDB
   STA.w $1602,y                         ; $238FDD
   STY.w $1600                           ; $238FE0
   RTL                                   ; $238FE3
 
-CODE_238FE4:
-  LDA.w $105B                           ; $238FE4
+SMB3_Unref_MapStripeWriteTileRow:
+  LDA.w $105B                           ; $238FE4  same routine as USA $23:8FDE (instructions identical)
   AND.b #$03                            ; $238FE7
   BNE CODE_238FF0                       ; $238FE9
   LDA.b #$01                            ; $238FEB
@@ -2095,7 +2095,7 @@ CODE_23901D:
   LDA.b #$FF                            ; $239027
   BNE CODE_239030                       ; $239029
 CODE_23902B:
-  JSR CODE_23906E                       ; $23902B
+  JSR SMB3_Unref_MapStripeTileWord      ; $23902B
   BRA CODE_239033                       ; $23902E
 CODE_239030:
   STA.w $1602,y                         ; $239030
@@ -2121,8 +2121,8 @@ CODE_239054:
   BPL CODE_23901D                       ; $239055
   RTS                                   ; $239057
 
-CODE_239058:
-  LDA.w $105D                           ; $239058
+SMB3_Unref_MapPosToTileIndex105A:
+  LDA.w $105D                           ; $239058  same routine as USA $23:9052 (instructions identical)
   AND.b #$F0                            ; $23905B
   STA.w $105A                           ; $23905D
   LDA.w $105C                           ; $239060
@@ -2134,10 +2134,10 @@ CODE_239058:
   STA.w $105A                           ; $23906A
   RTS                                   ; $23906D
 
-CODE_23906E:
-  STY.b $01                             ; $23906E
+SMB3_Unref_MapStripeTileWord:
+  STY.b $01                             ; $23906E  same routine as USA $23:9068 (instructions identical)
   STX.b $04                             ; $239070
-  JSR CODE_2390CF                       ; $239072
+  JSR SMB3_Unref_MapPosToColumnParityB  ; $239072
   LDX.w $105A                           ; $239075
   LDA.l $7E2450,x                       ; $239078
   STA.b $0A                             ; $23907C
@@ -2169,8 +2169,8 @@ CODE_23906E:
   LDX.b $04                             ; $2390AD
   RTS                                   ; $2390AF
 
-CODE_2390B0:
-  ASL                                   ; $2390B0
+SMB3_Unref_MapPosToVRAMAddrB:
+  ASL                                   ; $2390B0  same routine as USA $23:90AA (instructions identical)
   ADC.b #$00                            ; $2390B1
   ASL                                   ; $2390B3
   ADC.b #$00                            ; $2390B4
@@ -2190,8 +2190,8 @@ CODE_2390B0:
   STA.b $0F                             ; $2390CC
   RTS                                   ; $2390CE
 
-CODE_2390CF:
-  LDA.w $1053                           ; $2390CF
+SMB3_Unref_MapPosToColumnParityB:
+  LDA.w $1053                           ; $2390CF  same routine as USA $23:90C9 (instructions identical)
   AND.b #$01                            ; $2390D2
   STA.w $1055                           ; $2390D4
   LDA.w $1053                           ; $2390D7
@@ -3004,14 +3004,14 @@ SMB3_Unref_TextStripeFrom9982:
   AND.b #$03                            ; $239696
   BNE CODE_2396EA                       ; $239698
 
-CODE_23969A:
-  LDX.w $02D4                           ; $23969A
+SMB3_Unref_TextStripeFrom9982_NextChar:
+  LDX.w $02D4                           ; $23969A  same routine as USA $23:969A (instructions identical)
   LDA.w $9982,x                         ; $23969D
   BNE CODE_2396AD                       ; $2396A0
   LDA.b #$55                            ; $2396A2
   STA.w $070C                           ; $2396A4
   INC.w $02D4                           ; $2396A7
-  JMP CODE_23969A                       ; $2396AA
+  JMP SMB3_Unref_TextStripeFrom9982_NextChar; $2396AA
 CODE_2396AD:
   CMP.b #$FF                            ; $2396AD
   BNE CODE_2396BF                       ; $2396AF
@@ -13821,7 +13821,7 @@ CODE_23E56B:
   LDA.w $1844,x                         ; $23E57D
   CMP.b #$1C                            ; $23E580
   BPL CODE_23E587                       ; $23E582
-  JSR CODE_23FAF3                       ; $23E584
+  JSR SMB3_2P_IncSpeed50Hz              ; $23E584
 CODE_23E587:
   JMP SMB3_2P_PlayerMove_SetXSpeed      ; $23E587
 CODE_23E58A:
@@ -13829,10 +13829,10 @@ CODE_23E58A:
   CMP.b #$0E                            ; $23E58D
   BEQ CODE_23E59C                       ; $23E58F
   BPL CODE_23E599                       ; $23E591
-  JSR CODE_23FAF3                       ; $23E593
+  JSR SMB3_2P_IncSpeed50Hz              ; $23E593
   JMP SMB3_2P_PlayerMove_SetXSpeed      ; $23E596
 CODE_23E599:
-  JSR CODE_23FB01                       ; $23E599
+  JSR SMB3_2P_DecSpeed50Hz              ; $23E599
 CODE_23E59C:
   JMP SMB3_2P_PlayerMove_SetXSpeed      ; $23E59C
 CODE_23E59F:
@@ -13842,7 +13842,7 @@ CODE_23E59F:
   LDA.w $1844,x                         ; $23E5A5
   CMP.b #$E5                            ; $23E5A8
   BMI CODE_23E5AF                       ; $23E5AA
-  JSR CODE_23FB01                       ; $23E5AC
+  JSR SMB3_2P_DecSpeed50Hz              ; $23E5AC
 CODE_23E5AF:
   JMP SMB3_2P_PlayerMove_SetXSpeed      ; $23E5AF
 CODE_23E5B2:
@@ -13850,10 +13850,10 @@ CODE_23E5B2:
   CMP.b #$F2                            ; $23E5B5
   BEQ SMB3_2P_PlayerMove_SetXSpeed      ; $23E5B7
   BMI CODE_23E5C1                       ; $23E5B9
-  JSR CODE_23FB01                       ; $23E5BB
+  JSR SMB3_2P_DecSpeed50Hz              ; $23E5BB
   JMP SMB3_2P_PlayerMove_SetXSpeed      ; $23E5BE
 CODE_23E5C1:
-  JSR CODE_23FAF3                       ; $23E5C1
+  JSR SMB3_2P_IncSpeed50Hz              ; $23E5C1
 
 SMB3_2P_PlayerMove_SetXSpeed:
   STA.w $1844,x                         ; $23E5C4  same routine as USA $23:E5C0 (instructions identical; matched through neighbouring names)
@@ -13928,11 +13928,11 @@ CODE_23E63E:
   LDA.w $1844,x                         ; $23E644
   BEQ SMB3_2P_PlayerMove_ApplyX         ; $23E647
   BPL CODE_23E654                       ; $23E649
-  JSR CODE_23FAF3                       ; $23E64B
+  JSR SMB3_2P_IncSpeed50Hz              ; $23E64B
   STA.w $1844,x                         ; $23E64E
   JMP SMB3_2P_PlayerMove_ApplyX         ; $23E651
 CODE_23E654:
-  JSR CODE_23FB01                       ; $23E654
+  JSR SMB3_2P_DecSpeed50Hz              ; $23E654
   STA.w $1844,x                         ; $23E657
 
 SMB3_2P_PlayerMove_ApplyX:
@@ -14859,7 +14859,7 @@ SMB3_2P_TickSpawnTimer:
   BNE CODE_23ED57                       ; $23ED3F
   INC.w $190D                           ; $23ED41
   BNE CODE_23ED57                       ; $23ED44
-  JSR CODE_23ED6D                       ; $23ED46
+  JSR SMB3_2P_SpawnEnemy                ; $23ED46
   TXA                                   ; $23ED49
   BMI CODE_23ED57                       ; $23ED4A
   LDA.b #$13                            ; $23ED4C
@@ -14872,20 +14872,20 @@ CODE_23ED57:
   LDA.b $A9                             ; $23ED57
   CMP.b #$80                            ; $23ED59
   BEQ CODE_23ED60                       ; $23ED5B
-  JMP CODE_23EDF5                       ; $23ED5D
+  JMP SMB3_2P_RunPeriodicSpawn          ; $23ED5D
 CODE_23ED60:
   INC.w $190C                           ; $23ED60
   LDA.w $190C                           ; $23ED63
   AND.b #$07                            ; $23ED66
-  BEQ CODE_23ED6D                       ; $23ED68
-  JMP CODE_23EDF5                       ; $23ED6A
+  BEQ SMB3_2P_SpawnEnemy                ; $23ED68
+  JMP SMB3_2P_RunPeriodicSpawn          ; $23ED6A
 
-CODE_23ED6D:
-  LDX.b #$06                            ; $23ED6D
+SMB3_2P_SpawnEnemy:
+  LDX.b #$06                            ; $23ED6D  EUR counterpart of USA $23:ED3D (reached by JSR from SMB3_2P_TickSpawnTimer; EUR adds a clamp: $1813,x forced to $10 when $1942,y is set or it is below $10)
   JSR SMB3_2P_FindFreeObjSlotBelowX     ; $23ED6F
   TXA                                   ; $23ED72
   BPL CODE_23ED78                       ; $23ED73
-  JMP CODE_23EDF4                       ; $23ED75
+  JMP SMB3_2P_SpawnEnemy_Return         ; $23ED75
 CODE_23ED78:
   DEC.w $18CA                           ; $23ED78
   CPX.b #$05                            ; $23ED7B
@@ -14941,16 +14941,16 @@ SMB3_2P_ClearObjectState:
   STA.w $18E9,x                         ; $23EDEE
   STA.w $196F,x                         ; $23EDF1
 
-CODE_23EDF4:
-  RTS                                   ; $23EDF4
+SMB3_2P_SpawnEnemy_Return:
+  RTS                                   ; $23EDF4  RTS at the end of SMB3_2P_ClearObjectState; USA $23:EDB0 (EUR reaches it by JMP)
 
-CODE_23EDF5:
-  LDA.w $18CA                           ; $23EDF5
+SMB3_2P_RunPeriodicSpawn:
+  LDA.w $18CA                           ; $23EDF5  same code as USA $23:EDB1 (EUR reaches it by JMP from SMB3_2P_TickSpawnTimer)
   CMP.b #$05                            ; $23EDF8
-  BEQ CODE_23EDF4                       ; $23EDFA
+  BEQ SMB3_2P_SpawnEnemy_Return         ; $23EDFA
   LDA.b $A9                             ; $23EDFC
   AND.b #$FF                            ; $23EDFE
-  BNE CODE_23EDF4                       ; $23EE00
+  BNE SMB3_2P_SpawnEnemy_Return         ; $23EE00
   PHX                                   ; $23EE02
   LDA.w $199A                           ; $23EE03
   ASL                                   ; $23EE06
@@ -16661,8 +16661,8 @@ SMB3_2P_DrawPauseSprites_Loop:
   RTS                                   ; $23FACA
   incbin "!baserom":$11FACB..$11FAF3    ; $23FACB-$23FAF2 (40 bytes)
 
-CODE_23FAF3:
-  PHA                                   ; $23FAF3
+SMB3_2P_IncSpeed50Hz:
+  PHA                                   ; $23FAF3  EUR-only: A += 1, +1 more when frame counter $15 & 3 = 0 (x1.25 for 50 Hz); replaces USA's ADC #$01 in SMB3_2P_PlayerMove X acceleration
   LDA.b $15                             ; $23FAF4
   BIT.b #$03                            ; $23FAF6
   BEQ CODE_23FAFD                       ; $23FAF8
@@ -16675,8 +16675,8 @@ CODE_23FAFF:
   INC                                   ; $23FAFF
   RTS                                   ; $23FB00
 
-CODE_23FB01:
-  PHA                                   ; $23FB01
+SMB3_2P_DecSpeed50Hz:
+  PHA                                   ; $23FB01  EUR-only: A -= 1, -1 more when $15 & 3 = 0; replaces USA's SBC #$01 in SMB3_2P_PlayerMove
   LDA.b $15                             ; $23FB02
   BIT.b #$03                            ; $23FB04
   BEQ CODE_23FB0B                       ; $23FB06

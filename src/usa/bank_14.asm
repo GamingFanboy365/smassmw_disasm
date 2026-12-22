@@ -1319,8 +1319,8 @@ SMB2_LoadGfxSets3And4:
   STA.b $11                             ; $14D850
   JSL SMB2_WaitForNMI                   ; $14D852
 
-CODE_14D856:
-  LDA.b #$04                            ; $14D856
+SMB2_LoadGfxSet4AndDrawWorldTilemap:
+  LDA.b #$04                            ; $14D856  second half of SMB2_LoadGfxSets3And4: $11 = 4, SMB2_WaitForNMI, SMB2_DrawWorldTilemap; JSL from SMB2_Unref_AltTitleCardSequence
   STA.b $11                             ; $14D858
   JSL SMB2_WaitForNMI                   ; $14D85A
   JSL SMB2_DrawWorldTilemap             ; $14D85E

@@ -44,7 +44,7 @@ SMBLL_Init:
   STA.w $2100                           ; $0D8033
   PHK                                   ; $0D8036
   PLB                                   ; $0D8037
-  JSL CODE_0E8000                       ; $0D8038
+  JSL SMBLL_InitPPUAndLoadSavedWorld    ; $0D8038
   JSL SMB1_ClearTilemap_5800            ; $0D803C
   JSR SMBLL_ResetOAM                    ; $0D8040
   LDA.b #$81                            ; $0D8043
@@ -178,7 +178,7 @@ CODE_0D8146:
   LDA.b $1B                             ; $0D814F
   LSR                                   ; $0D8151
   BCS CODE_0D8157                       ; $0D8152
-  JSR CODE_0D83DB                       ; $0D8154
+  JSR SMBLL_ResetSpriteOffsetsAndClearOAM; $0D8154
 CODE_0D8157:
   JSR SMBLL_OperModeExecutionTree       ; $0D8157
   LDA.w $1680                           ; $0D815A
@@ -247,7 +247,7 @@ CODE_0D81AE:
   STA.b $02                             ; $0D81DC
   JSR SMBLL_UpdateScreen                ; $0D81DE
 CODE_0D81E1:
-  JSR CODE_0D98E3                       ; $0D81E1
+  JSR SMBLL_UploadStatusStripe          ; $0D81E1
   PHD                                   ; $0D81E4
   LDA.b #$43                            ; $0D81E5
   XBA                                   ; $0D81E7
@@ -488,8 +488,8 @@ SMBLL_ClearOAMBuffer_Long:
   JSR SMBLL_ClearOAMBuffer              ; $0D83D7
   RTL                                   ; $0D83DA
 
-CODE_0D83DB:
-  PHD                                   ; $0D83DB
+SMBLL_ResetSpriteOffsetsAndClearOAM:
+  PHD                                   ; $0D83DB  same routine as USA $0D:83EC (instructions identical)
   LDA.b #$0B                            ; $0D83DC
   XBA                                   ; $0D83DE
   LDA.b #$00                            ; $0D83DF
@@ -514,8 +514,8 @@ CODE_0D83DB:
   STA.b $6A                             ; $0D8404
   PLD                                   ; $0D8406
 
-CODE_0D8407:
-  LDA.b $96                             ; $0D8407
+SMBLL_ResetOAMOrKeepFirst16:
+  LDA.b $96                             ; $0D8407  same routine as USA $0D:8418 (instructions identical)
   BNE CODE_0D844D                       ; $0D8409
 
 SMBLL_ResetOAM:
@@ -1044,8 +1044,8 @@ SMBLL_PlayerEndWorld:
   LDA.w $07B1                           ; $0D884C  world + 1 (past D, FindAreaPointer wraps to 1); entering World 9 with $0F2B set skips to A and sets $07FB
   BNE CODE_0D888D                       ; $0D884F
 
-CODE_0D8851:
-  STZ.w $0760                           ; $0D8851
+SMBLL_PlayerEndWorld_NextWorld:
+  STZ.w $0760                           ; $0D8851  same routine as USA $0D:885C (instructions identical)
   STZ.w $075C                           ; $0D8854
   STZ.w $0772                           ; $0D8857
   LDA.w $1680                           ; $0D885A
@@ -2170,13 +2170,13 @@ CODE_0D984B:
   BPL CODE_0D984B                       ; $0D9852
   LDA.w $BB3F                           ; $0D9854
   AND.b #$0F                            ; $0D9857
-  JSR CODE_0D987F                       ; $0D9859
+  JSR SMBLL_CopyDigitsToStatusStripe    ; $0D9859
   LDA.w $BB3F                           ; $0D985C
   LSR                                   ; $0D985F
   LSR                                   ; $0D9860
   LSR                                   ; $0D9861
   LSR                                   ; $0D9862
-  JSR CODE_0D987F                       ; $0D9863
+  JSR SMBLL_CopyDigitsToStatusStripe    ; $0D9863
   LDA.w $162C                           ; $0D9866
   BNE CODE_0D9870                       ; $0D9869
   LDA.b #$28                            ; $0D986B
@@ -2190,8 +2190,8 @@ CODE_0D9870:
   STA.w $1638                           ; $0D987A
   LDA.b #$04                            ; $0D987D
 
-CODE_0D987F:
-  INC                                   ; $0D987F
+SMBLL_CopyDigitsToStatusStripe:
+  INC                                   ; $0D987F  EUR-only: Lost Levels copy of SMB1_CopyDigitsToStatusStripe ($1620 stripe, offsets $0D:9837/$0D:983D)
   TAY                                   ; $0D9880
   LDA.w $9837,y                         ; $0D9881
   TAX                                   ; $0D9884
@@ -2247,8 +2247,8 @@ CODE_0D98BA:
 CODE_0D98E2:
   RTS                                   ; $0D98E2
 
-CODE_0D98E3:
-  LDA.w $1620                           ; $0D98E3
+SMBLL_UploadStatusStripe:
+  LDA.w $1620                           ; $0D98E3  EUR-only: Lost Levels copy of SMB1_UploadStatusStripe (DMA ch0 of the $1620 stripe records)
   BMI CODE_0D992F                       ; $0D98E6
   LDA.b #$00                            ; $0D98E8
   STA.w $4304                           ; $0D98EA
@@ -2545,8 +2545,8 @@ SMBLL_Unref_StartContinueTimer:
 CODE_0D9B2D:
   INC.w $0772                           ; $0D9B2D
 
-CODE_0D9B30:
-  LDA.b #$00                            ; $0D9B30
+SMBLL_Unref_ClearContinueCounters:
+  LDA.b #$00                            ; $0D9B30  same routine as USA $0D:9AF0 (instructions identical)
   STA.w $0F27                           ; $0D9B32
   STA.w $0F28                           ; $0D9B35
   STA.w $0F29                           ; $0D9B38
@@ -2580,7 +2580,7 @@ SMBLL_Unref_InitContinueScreen:
 
 SMBLL_Unref_ContinueScreenStep:
   INC.w $0772                           ; $0D9B72
-  JSR CODE_0D9B30                       ; $0D9B75
+  JSR SMBLL_Unref_ClearContinueCounters ; $0D9B75
   LDA.b #$60                            ; $0D9B78
   STA.w $0F2A                           ; $0D9B7A
   RTS                                   ; $0D9B7D
@@ -2640,7 +2640,7 @@ SMBLL_Unref_ContinueOrNextWorld:
   STA.w $0F08                           ; $0D9C2A
   STA.w $075A                           ; $0D9C2D
   INC.w $075F                           ; $0D9C30
-  JMP CODE_0D8851                       ; $0D9C33
+  JMP SMBLL_PlayerEndWorld_NextWorld    ; $0D9C33
 CODE_0D9C36:
   LDA.b #$00                            ; $0D9C36
   STA.w $0F08                           ; $0D9C38
@@ -2651,7 +2651,7 @@ CODE_0D9C41:
   STA.w $0F08                           ; $0D9C43
   STA.w $075A                           ; $0D9C46
   STA.w $0F07                           ; $0D9C49
-  JMP CODE_0D8851                       ; $0D9C4C
+  JMP SMBLL_PlayerEndWorld_NextWorld    ; $0D9C4C
 DATA_0D9C4F:
   incbin "!baserom":$069C4F..$069C55    ; $0D9C4F-$0D9C54 (6 bytes)  read at $0D:9CBC by the unreferenced code
 DATA_0D9C55:
@@ -2668,30 +2668,30 @@ SMBLL_Unref_ContinueCursor:
   RTS                                   ; $0D9C73
 
 SMBLL_Unref_ContinueSprites:
-  JSR CODE_0D8407                       ; $0D9C74
+  JSR SMBLL_ResetOAMOrKeepFirst16       ; $0D9C74
   LDX.w $0F28                           ; $0D9C77
   CPX.b #$07                            ; $0D9C7A
   BEQ CODE_0D9C90                       ; $0D9C7C
   LDA.w $0F27                           ; $0D9C7E
   AND.b #$1F                            ; $0D9C81
-  BNE CODE_0D9CA6                       ; $0D9C83
+  BNE SMBLL_Unref_ContinueSprites_Draw  ; $0D9C83
   INC.w $0F28                           ; $0D9C85
   LDA.b #$01                            ; $0D9C88
   STA.w $1603                           ; $0D9C8A
-  JMP CODE_0D9CA6                       ; $0D9C8D
+  JMP SMBLL_Unref_ContinueSprites_Draw  ; $0D9C8D
 CODE_0D9C90:
   LDA.w $0F27                           ; $0D9C90
   AND.b #$1F                            ; $0D9C93
-  BNE CODE_0D9CA6                       ; $0D9C95
+  BNE SMBLL_Unref_ContinueSprites_Draw  ; $0D9C95
   INC.w $0F29                           ; $0D9C97
   LDA.w $0F29                           ; $0D9C9A
   CMP.b #$0B                            ; $0D9C9D
-  BCC CODE_0D9CA6                       ; $0D9C9F
+  BCC SMBLL_Unref_ContinueSprites_Draw  ; $0D9C9F
   LDA.b #$04                            ; $0D9CA1
   STA.w $0F29                           ; $0D9CA3
 
-CODE_0D9CA6:
-  INC.w $0F27                           ; $0D9CA6
+SMBLL_Unref_ContinueSprites_Draw:
+  INC.w $0F27                           ; $0D9CA6  same routine as USA $0D:9C66 (instructions identical)
   LDA.w $075F                           ; $0D9CA9
   PHA                                   ; $0D9CAC
   LDA.w $0F28                           ; $0D9CAD
@@ -9059,7 +9059,7 @@ DATA_0DCC80:
   dw SMBLL_MoveLakitu                   ; $0DCCA2
   dw SMBLL_MoveNormalEnemy              ; $0DCCA4
   dw SMBLL_NoMoveCode                   ; $0DCCA6
-  dw CODE_0DD2AF                        ; $0DCCA8
+  dw SMBLL_MoveFlyingCheepCheep         ; $0DCCA8
 SMBLL_NoMoveCode:
   RTS                                   ; $0DCCAA  RTS
 SMBLL_RunBowserFlame:
@@ -9854,8 +9854,8 @@ CODE_0DD294:
   LDA.w $D0FD,y                         ; $0DD2A9
   STA.b $03                             ; $0DD2AC
   RTS                                   ; $0DD2AE
-CODE_0DD2AF:
-  LDY.b #$20                            ; $0DD2AF
+SMBLL_MoveFlyingCheepCheep:
+  LDY.b #$20                            ; $0DD2AF  counterpart by role: enemy $14 entry of the move table ($0D:CCA8). EUR rewrite as in SMB1 (Y = $17/$20, A = 5, ImposeGravityNextSlot; no wave table)
   LDA.b $29,x                           ; $0DD2B1
   AND.b #$20                            ; $0DD2B3
   BNE CODE_0DD2BC                       ; $0DD2B5
@@ -11142,12 +11142,12 @@ CODE_0DDC02:
   LDA.w $0283                           ; $0DDC11
   CMP.b #$01                            ; $0DDC14
   BEQ CODE_0DDC1B                       ; $0DDC16
-  JMP CODE_0DDCC3                       ; $0DDC18
+  JMP SMBLL_HandleEnemyFBallCol_Sound3  ; $0DDC18
 CODE_0DDC1B:
   STZ.w $03CA                           ; $0DDC1B
   LDA.b #$01                            ; $0DDC1E
   STA.w $03CB                           ; $0DDC20
-  JMP CODE_0DDCC3                       ; $0DDC23
+  JMP SMBLL_HandleEnemyFBallCol_Sound3  ; $0DDC23
 CODE_0DDC26:
   LDA.b #$08                            ; $0DDC26
   STA.w $014B                           ; $0DDC28
@@ -11236,8 +11236,8 @@ CODE_0DDCBC:
   CMP.b #$03                            ; $0DDCBF
   BEQ SMBLL_HandleEnemyFBallCol_Exit    ; $0DDCC1
 
-CODE_0DDCC3:
-  LDA.b #$03                            ; $0DDCC3
+SMBLL_HandleEnemyFBallCol_Sound3:
+  LDA.b #$03                            ; $0DDCC3  counterpart of USA code point $0D:DCD3: $1600 = 3. EUR also comes here on a non-fatal Bowser hit
   STA.w $1600                           ; $0DDCC5
 
 SMBLL_HandleEnemyFBallCol_Exit:

@@ -2237,7 +2237,7 @@ CODE_26CD31:
   STA.b $0F                             ; $26CD3B
   LDX.b #$04                            ; $26CD3D
 CODE_26CD3F:
-  JSR CODE_26CD5D                       ; $26CD3F
+  JSR SMB3_Unref_PickUnusedRandomSlot   ; $26CD3F
   TAY                                   ; $26CD42
   LDA.w $EC94,y                         ; $26CD43
   STA.w $1824,x                         ; $26CD46
@@ -2251,12 +2251,12 @@ CODE_26CD3F:
   BPL CODE_26CD3F                       ; $26CD5A
   RTS                                   ; $26CD5C
 
-CODE_26CD5D:
-  JSL SMB3_2P_Random                    ; $26CD5D
+SMB3_Unref_PickUnusedRandomSlot:
+  JSL SMB3_2P_Random                    ; $26CD5D  SMB3_2P_Random & $0F until $00,y is not negative; marks $00,y = $FF, returns its old value
   AND.b #$0F                            ; $26CD61
   TAY                                   ; $26CD63
   LDA.w $0000,y                         ; $26CD64
-  BMI CODE_26CD5D                       ; $26CD67
+  BMI SMB3_Unref_PickUnusedRandomSlot   ; $26CD67
   PHA                                   ; $26CD69
   LDA.b #$FF                            ; $26CD6A
   STA.w $0000,y                         ; $26CD6C

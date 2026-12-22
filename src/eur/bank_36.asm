@@ -465,8 +465,8 @@ LEVEL_36F511:
 DATA_36F539:
   incbin "!baserom":$1B7539..$1B7600    ; $36F539-$36F5FF (199 bytes)  $FF fill, nothing reads it (EUR: no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 
-CODE_36F600:
-  REP.b #$20                            ; $36F600
+SMW_UploadPlayerGfxMain:
+  REP.b #$20                            ; $36F600  EUR-only: body of SMW_UploadPlayerGfx moved to free space (EUR $30:A384 is a JSL stub); merges USA SMW_UploadPlayerGfxAlt (second player $0DB3: bank $02, +$8000 for the first 2 tiles of each row)
   LDA.w $0DB3                           ; $36F602
   AND.w #$00FF                          ; $36F605
   BEQ CODE_36F613                       ; $36F608

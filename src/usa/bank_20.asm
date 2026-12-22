@@ -2675,15 +2675,15 @@ SMB3_Unref_MapCopyTileTo0382:
   STA.b $2E                             ; $209759
   LDA.w $824C,y                         ; $20975B
   STA.b $2F                             ; $20975E
-  JMP CODE_20976D                       ; $209760
+  JMP SMB3_Unref_MapCopyTileTo0382_ReadTile; $209760
 CODE_209763:
   LDA.w $8200                           ; $209763
   STA.b $2E                             ; $209766
   LDA.w $8201                           ; $209768
   STA.b $2F                             ; $20976B
 
-CODE_20976D:
-  LDA.w $1051                           ; $20976D
+SMB3_Unref_MapCopyTileTo0382_ReadTile:
+  LDA.w $1051                           ; $20976D  JMP target once [$2E] is set: +1 page when $1051 bit 3, then reads the map tile at [$2E],$1054 and its 16x16 definition
   AND.b #$08                            ; $209770
   BEQ CODE_209776                       ; $209772
   INC.b $2F                             ; $209774
@@ -12543,8 +12543,8 @@ CODE_20FAE4:
   LDA.b #$80                            ; $20FAF3
   STA.w $2115                           ; $20FAF5
 
-CODE_20FAF8:
-  REP.b #$20                            ; $20FAF8
+SMB3_Unref_FillBGMapWith0739_SetAddr:
+  REP.b #$20                            ; $20FAF8  sets VRAM address $00 and writes $0739 words; re-entered with $00 = $0800 when the address crosses a $400 boundary
   LDA.b $00                             ; $20FAFA
   STA.w $2116                           ; $20FAFC
 CODE_20FAFF:
@@ -12560,7 +12560,7 @@ CODE_20FAFF:
   BNE CODE_20FAFF                       ; $20FB13
   LDA.w #$0800                          ; $20FB15
   STA.b $00                             ; $20FB18
-  JMP CODE_20FAF8                       ; $20FB1A
+  JMP SMB3_Unref_FillBGMapWith0739_SetAddr; $20FB1A
 CODE_20FB1D:
   SEP.b #$30                            ; $20FB1D
   RTS                                   ; $20FB1F

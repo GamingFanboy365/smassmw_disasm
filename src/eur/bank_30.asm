@@ -3896,7 +3896,7 @@ SMW_CopyPlayerPosToD1:
   RTS                                   ; $30A383
 
 SMW_UploadPlayerGfx:
-  JSL CODE_36F600                       ; $30A384  CGRAM $86 from $0D82, player tiles from $0D85/$0D8F/$0D99 to VRAM $6000/$67F0
+  JSL SMW_UploadPlayerGfxMain           ; $30A384  CGRAM $86 from $0D82, player tiles from $0D85/$0D8F/$0D99 to VRAM $6000/$67F0
   RTS                                   ; $30A388
 
 SMW_UploadAnimatedTiles:
@@ -6011,14 +6011,14 @@ CODE_30C0EA:
   AND.w #$FFF0                          ; $30C0F3
   BMI CODE_30C0FE                       ; $30C0F6
   CMP.b $0C                             ; $30C0F8
-  BEQ CODE_30C122                       ; $30C0FA
+  BEQ SMW_Map16Change_WriteStripe       ; $30C0FA
   BCS CODE_30C108                       ; $30C0FC
 CODE_30C0FE:
   CLC                                   ; $30C0FE
   ADC.w #$0200                          ; $30C0FF
   CMP.b $0C                             ; $30C102
   BEQ CODE_30C108                       ; $30C104
-  BCS CODE_30C122                       ; $30C106
+  BCS SMW_Map16Change_WriteStripe       ; $30C106
 CODE_30C108:
   JMP SMW_Map16Change_Return            ; $30C108
 CODE_30C10B:
@@ -6026,7 +6026,7 @@ CODE_30C10B:
   AND.w #$FFF0                          ; $30C10D
   BMI CODE_30C118                       ; $30C110
   CMP.b $0E                             ; $30C112
-  BEQ CODE_30C122                       ; $30C114
+  BEQ SMW_Map16Change_WriteStripe       ; $30C114
   BCS SMW_Map16Change_Return            ; $30C116
 CODE_30C118:
   CLC                                   ; $30C118
@@ -6035,8 +6035,8 @@ CODE_30C118:
   BEQ SMW_Map16Change_Return            ; $30C11E
   BCC SMW_Map16Change_Return            ; $30C120
 
-CODE_30C122:
-  LDA.l $7F837B                         ; $30C122  executed in the emulator, not reached by the static trace
+SMW_Map16Change_WriteStripe:
+  LDA.l $7F837B                         ; $30C122  same code as USA $30:C142 (a branch target there; EUR reaches it from the emulator-coverage entry)
   TAX                                   ; $30C126
   SEP.b #$20                            ; $30C127
   LDA.b $06                             ; $30C129
@@ -8338,7 +8338,7 @@ CODE_30D8D8:
   TAY                                   ; $30D8DD
   REP.b #$20                            ; $30D8DE
   PLA                                   ; $30D8E0
-  JMP CODE_30D964                       ; $30D8E1
+  JMP SMW_AddPlayerGravityY             ; $30D8E1
 
 SMW_PlayerCapeFlight_NotFlying:
   LDA.b $72                             ; $30D8E4  same routine as USA $30:D8CD (instructions identical; matched through neighbouring names)
@@ -8403,20 +8403,20 @@ CODE_30D947:
   TAY                                   ; $30D949
   REP.b #$20                            ; $30D94A
   LDA.b $7C                             ; $30D94C
-  BMI CODE_30D964                       ; $30D94E
+  BMI SMW_AddPlayerGravityY             ; $30D94E
   CMP.w $D7A6,y                         ; $30D950
   BCC CODE_30D958                       ; $30D953
   LDA.w $D7A6,y                         ; $30D955
 CODE_30D958:
   LDX.b $72                             ; $30D958
-  BEQ CODE_30D964                       ; $30D95A
+  BEQ SMW_AddPlayerGravityY             ; $30D95A
   CPX.b #$0B                            ; $30D95C
-  BNE CODE_30D964                       ; $30D95E
+  BNE SMW_AddPlayerGravityY             ; $30D95E
   LDX.b #$24                            ; $30D960
   STX.b $72                             ; $30D962
 
-CODE_30D964:
-  CLC                                   ; $30D964
+SMW_AddPlayerGravityY:
+  CLC                                   ; $30D964  EUR counterpart of USA $30:D948: 16-bit add of the word table $30:D792,y to $7C/$7D (EUR keeps a fraction byte $7C for the player Y speed)
   ADC.w $D792,y                         ; $30D965
   SEP.b #$20                            ; $30D968
   STA.b $7C                             ; $30D96A

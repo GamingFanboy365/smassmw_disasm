@@ -3365,7 +3365,8 @@ ShellState_GameSelect:
   LDA.b $FD                             ; $00A19F
   LSR                                   ; $00A1A1
   BCS CODE_00A1DD                       ; $00A1A2
-  REP.b #$20                            ; $00A1A4
+Shell_GameSelectStepBGFrame:
+  REP.b #$20                            ; $00A1A4  inside ShellState_GameSelect: $E5 = ShellTitleBGFrames[$E3], $E3 -= 2; when done $E1++ and menu setup. EUR also JSLs this from ShellState_InitGameSelect
   LDX.b $E3                             ; $00A1A6
   LDA.l ShellTitleBGFrames,x            ; $00A1A8
   STA.b $E5                             ; $00A1AC
