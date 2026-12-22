@@ -22,7 +22,7 @@ SMW_NMI_Jump:
 
 SMW_IRQ_Jump:
   JMP SMW_IRQ                           ; $308006
-CODE_308009:
+SMW_Init_GoToCopierWarningScreen:
   JML CopierWarningScreen               ; $308009
 
 SMW_Init:
@@ -31,11 +31,11 @@ SMW_Init:
   LDA.b #$AA                            ; $30800F
   STA.l $702000                         ; $308011
   CMP.l $700000                         ; $308015
-  BNE CODE_308009                       ; $308019
+  BNE SMW_Init_GoToCopierWarningScreen  ; $308019
   LDA.b #$55                            ; $30801B
   STA.l $702000                         ; $30801D
   CMP.l $700000                         ; $308021
-  BNE CODE_308009                       ; $308025
+  BNE SMW_Init_GoToCopierWarningScreen  ; $308025
   SEI                                   ; $308027
   STZ.w $4200                           ; $308028
   STZ.w $420C                           ; $30802B
@@ -53,7 +53,7 @@ SMW_Init:
   STA.l $7F8000                         ; $308049
   LDX.w #$017D                          ; $30804D
   LDY.w #$03FD                          ; $308050
-CODE_308053:
+SMW_Init_Loop:
   LDA.w #$008D                          ; $308053
   STA.l $7F8002,x                       ; $308056
   TYA                                   ; $30805A
@@ -64,7 +64,7 @@ CODE_308053:
   DEX                                   ; $308064
   DEX                                   ; $308065
   DEX                                   ; $308066
-  BPL CODE_308053                       ; $308067
+  BPL SMW_Init_Loop                     ; $308067
   SEP.b #$30                            ; $308069
   LDA.b #$6B                            ; $30806B
   STA.l $7F8182                         ; $30806D
@@ -76,12 +76,12 @@ CODE_308053:
   LDA.b #$03                            ; $308080
   STA.w $2101                           ; $308082
   INC.b $10                             ; $308085
-CODE_308087:
+SMW_Init_Loop_2:
   LDA.b $10                             ; $308087
-  BEQ CODE_308087                       ; $308089
+  BEQ SMW_Init_Loop_2                   ; $308089
   CLI                                   ; $30808B
   LDA.l $701FF2                         ; $30808C
-  BEQ CODE_3080D6                       ; $308090
+  BEQ SMW_Init_IncFrameCounter          ; $308090
   LDA.w $0DA6                           ; $308092
   ORA.w $0DA7                           ; $308095
   ORA.w $0DA8                           ; $308098
@@ -92,9 +92,9 @@ CODE_308087:
   ORA.w $0DA7                           ; $3080A5
   AND.b #$10                            ; $3080A8
   ORA.b $00                             ; $3080AA
-  BEQ CODE_3080B2                       ; $3080AC
+  BEQ SMW_Init_ClearJoyHeld             ; $3080AC
   JML Shell_ExitToGameSelect_Copy       ; $3080AE
-CODE_3080B2:
+SMW_Init_ClearJoyHeld:
   STZ.w $0015                           ; $3080B2
   STZ.w $0016                           ; $3080B5
   STZ.w $0017                           ; $3080B8
@@ -107,51 +107,51 @@ CODE_3080B2:
   STZ.w $0DA7                           ; $3080CD
   STZ.w $0DA8                           ; $3080D0
   STZ.w $0DA9                           ; $3080D3
-CODE_3080D6:
+SMW_Init_IncFrameCounter:
   INC.b $13                             ; $3080D6
   JSR SMW_RunGameMode                   ; $3080D8
   STZ.b $10                             ; $3080DB
-  BRA CODE_308087                       ; $3080DD
+  BRA SMW_Init_Loop_2                   ; $3080DD
 
 SMW_UploadToSPC700:
   PHP                                   ; $3080DF
   REP.b #$30                            ; $3080E0
   LDY.w #$0000                          ; $3080E2
   LDA.w #$BBAA                          ; $3080E5
-CODE_3080E8:
+SMW_UploadToSPC700_Loop:
   CMP.w $2140                           ; $3080E8
-  BNE CODE_3080E8                       ; $3080EB
+  BNE SMW_UploadToSPC700_Loop           ; $3080EB
   SEP.b #$20                            ; $3080ED
   LDA.b #$CC                            ; $3080EF
-  BRA CODE_308119                       ; $3080F1
-CODE_3080F3:
+  BRA SMW_UploadToSPC700_SetAPUIO2      ; $3080F1
+SMW_UploadToSPC700_Loop_2:
   LDA.b [$00],y                         ; $3080F3
   INY                                   ; $3080F5
   XBA                                   ; $3080F6
   LDA.b #$00                            ; $3080F7
-  BRA CODE_308106                       ; $3080F9
-CODE_3080FB:
+  BRA SMW_UploadToSPC700_SetAPUIO0      ; $3080F9
+SMW_UploadToSPC700_Loop_3:
   XBA                                   ; $3080FB
   LDA.b [$00],y                         ; $3080FC
   INY                                   ; $3080FE
   XBA                                   ; $3080FF
-CODE_308100:
+SMW_UploadToSPC700_Loop_4:
   CMP.w $2140                           ; $308100
-  BNE CODE_308100                       ; $308103
+  BNE SMW_UploadToSPC700_Loop_4         ; $308103
   INC                                   ; $308105
-CODE_308106:
+SMW_UploadToSPC700_SetAPUIO0:
   REP.b #$20                            ; $308106
   STA.w $2140                           ; $308108
   SEP.b #$20                            ; $30810B
   DEX                                   ; $30810D
-  BNE CODE_3080FB                       ; $30810E
-CODE_308110:
+  BNE SMW_UploadToSPC700_Loop_3         ; $30810E
+SMW_UploadToSPC700_Loop_5:
   CMP.w $2140                           ; $308110
-  BNE CODE_308110                       ; $308113
-CODE_308115:
+  BNE SMW_UploadToSPC700_Loop_5         ; $308113
+SMW_UploadToSPC700_Loop_6:
   ADC.b #$03                            ; $308115
-  BEQ CODE_308115                       ; $308117
-CODE_308119:
+  BEQ SMW_UploadToSPC700_Loop_6         ; $308117
+SMW_UploadToSPC700_SetAPUIO2:
   PHA                                   ; $308119
   REP.b #$20                            ; $30811A
   LDA.b [$00],y                         ; $30811C
@@ -170,10 +170,10 @@ CODE_308119:
   ADC.b #$7F                            ; $308133
   PLA                                   ; $308135
   STA.w $2140                           ; $308136
-CODE_308139:
+SMW_UploadToSPC700_Loop_7:
   CMP.w $2140                           ; $308139
-  BNE CODE_308139                       ; $30813C
-  BVS CODE_3080F3                       ; $30813E
+  BNE SMW_UploadToSPC700_Loop_7         ; $30813C
+  BVS SMW_UploadToSPC700_Loop_2         ; $30813E
   STZ.w $2140                           ; $308140
   STZ.w $2141                           ; $308143
   STZ.w $2142                           ; $308146
@@ -195,7 +195,7 @@ SMW_UploadSPCEngine:
   STA.w $0001                           ; $30816A
   LDA.b #$4F                            ; $30816D
   STA.w $0002                           ; $30816F
-  BRA CODE_308183                       ; $308172
+  BRA SMW_UploadMusicBank_4E98E9_SetAPUIO1; $308172
 
 SMW_UploadMusicBank_4E98E9:
   LDA.b #$E9                            ; $308174  SPC upload from $4E:98E9 (title screen and overworld loaders)
@@ -204,37 +204,37 @@ SMW_UploadMusicBank_4E98E9:
   STA.w $0001                           ; $30817B
   LDA.b #$4E                            ; $30817E
   STA.w $0002                           ; $308180
-CODE_308183:
+SMW_UploadMusicBank_4E98E9_SetAPUIO1:
   LDA.b #$FF                            ; $308183
   STA.w $2141                           ; $308185
   JSR SMW_UploadToSPC700_NoIRQ          ; $308188
   LDX.b #$03                            ; $30818B
-CODE_30818D:
+SMW_UploadMusicBank_4E98E9_Loop:
   STZ.w $2140,x                         ; $30818D
   STZ.w $1DF9,x                         ; $308190
   STZ.w $1DFD,x                         ; $308193
   DEX                                   ; $308196
-  BPL CODE_30818D                       ; $308197
-CODE_308199:
+  BPL SMW_UploadMusicBank_4E98E9_Loop   ; $308197
+SMW_UploadMusicBank_4E98E9_Return:
   RTS                                   ; $308199
 
 SMW_UploadLevelMusicBank:
   LDA.w $1425                           ; $30819A  SPC upload from $4E:AF0E unless already loaded ($0109/$141A/$141D checks)
-  BNE CODE_3081AE                       ; $30819D
+  BNE SMW_UploadLevelMusicBank_SetTemp00; $30819D
   LDA.w $0109                           ; $30819F
   CMP.b #$E9                            ; $3081A2
-  BEQ CODE_3081AE                       ; $3081A4
+  BEQ SMW_UploadLevelMusicBank_SetTemp00; $3081A4
   ORA.w $141A                           ; $3081A6
   ORA.w $141D                           ; $3081A9
-  BNE CODE_308199                       ; $3081AC
-CODE_3081AE:
+  BNE SMW_UploadMusicBank_4E98E9_Return ; $3081AC
+SMW_UploadLevelMusicBank_SetTemp00:
   LDA.b #$0E                            ; $3081AE
   STA.w $0000                           ; $3081B0
   LDA.b #$AF                            ; $3081B3
   STA.w $0001                           ; $3081B5
   LDA.b #$4E                            ; $3081B8
   STA.w $0002                           ; $3081BA
-  BRA CODE_308183                       ; $3081BD
+  BRA SMW_UploadMusicBank_4E98E9_SetAPUIO1; $3081BD
 
 SMW_UploadMusicBank_33E400:
   LDA.b #$00                            ; $3081BF  SPC upload from $33:E400 (cutscene loader, game mode $19)
@@ -243,7 +243,7 @@ SMW_UploadMusicBank_33E400:
   STA.w $0001                           ; $3081C6
   LDA.b #$33                            ; $3081C9
   STA.w $0002                           ; $3081CB
-  BRA CODE_308183                       ; $3081CE
+  BRA SMW_UploadMusicBank_4E98E9_SetAPUIO1; $3081CE
 
 SMW_NMI:
   LDA.b #$30                            ; $3081D0
@@ -251,17 +251,17 @@ SMW_NMI:
   PLB                                   ; $3081D3
   LDA.w $4210                           ; $3081D4
   LDA.l $701FF2                         ; $3081D7
-  BNE CODE_30820E                       ; $3081DB
+  BNE SMW_NMI_SetINIDISP                ; $3081DB
   LDA.w $1DFB                           ; $3081DD
-  BNE CODE_3081EA                       ; $3081E0
+  BNE SMW_NMI_SetAPUIO2                 ; $3081E0
   LDY.w $2142                           ; $3081E2
   CPY.w $1DFF                           ; $3081E5
-  BNE CODE_3081F3                       ; $3081E8
-CODE_3081EA:
+  BNE SMW_NMI_SetAPUIO0                 ; $3081E8
+SMW_NMI_SetAPUIO2:
   STA.w $2142                           ; $3081EA
   STA.w $1DFF                           ; $3081ED
   STZ.w $1DFB                           ; $3081F0
-CODE_3081F3:
+SMW_NMI_SetAPUIO0:
   LDA.w $1DF9                           ; $3081F3
   STA.w $2140                           ; $3081F6
   LDA.w $1DFA                           ; $3081F9
@@ -271,7 +271,7 @@ CODE_3081F3:
   STZ.w $1DF9                           ; $308205
   STZ.w $1DFA                           ; $308208
   STZ.w $1DFC                           ; $30820B
-CODE_30820E:
+SMW_NMI_SetINIDISP:
   LDA.b #$80                            ; $30820E
   STA.w $2100                           ; $308210
   STZ.w $420C                           ; $308213
@@ -284,68 +284,68 @@ CODE_30820E:
   LDA.b $44                             ; $308225
   STA.w $2130                           ; $308227
   LDA.w $0D9B                           ; $30822A
-  BPL CODE_308232                       ; $30822D
+  BPL SMW_NMI_SetCGADSUB                ; $30822D
   JMP SMW_NMI_Mode7                     ; $30822F
-CODE_308232:
+SMW_NMI_SetCGADSUB:
   LDA.b $40                             ; $308232
   AND.b #$FB                            ; $308234
   STA.w $2131                           ; $308236
   LDA.b #$09                            ; $308239
   STA.w $2105                           ; $30823B
   LDA.b $10                             ; $30823E
-  BEQ CODE_30824B                       ; $308240
+  BEQ SMW_NMI_IncFrameDone              ; $308240
   LDA.w $0D9B                           ; $308242
   LSR                                   ; $308245
-  BEQ CODE_3082AA                       ; $308246
+  BEQ SMW_NMI_SetBG1HOFS                ; $308246
   JMP SMW_NMI_Finish                    ; $308248
-CODE_30824B:
+SMW_NMI_IncFrameDone:
   INC.b $10                             ; $30824B
   JSR SMW_UploadPaletteStripes          ; $30824D
   LDA.w $0D9B                           ; $308250
   LSR                                   ; $308253
-  BNE CODE_308286                       ; $308254
-  BCS CODE_30825B                       ; $308256
+  BNE SMW_NMI_CheckOWProcess            ; $308254
+  BCS SMW_NMI_CheckCutscene             ; $308256
   JSR SMW_UploadStatusBar               ; $308258
-CODE_30825B:
+SMW_NMI_CheckCutscene:
   LDA.w $13C6                           ; $30825B
   CMP.b #$08                            ; $30825E
-  BNE CODE_30826D                       ; $308260
+  BNE SMW_NMI_CallUploadLayer12ScrollTiles; $308260
   LDA.w $1FFE                           ; $308262
-  BEQ CODE_30827E                       ; $308265
+  BEQ SMW_NMI_CallUploadText0BF6        ; $308265
   JSL SMW_UploadCutsceneTilemap         ; $308267
-  BRA CODE_30827E                       ; $30826B
-CODE_30826D:
+  BRA SMW_NMI_CallUploadText0BF6        ; $30826B
+SMW_NMI_CallUploadLayer12ScrollTiles:
   JSL SMW_UploadLayer12ScrollTiles      ; $30826D
   LDA.w $143A                           ; $308271
-  BEQ CODE_30827B                       ; $308274
+  BEQ SMW_NMI_CallUploadAnimatedTiles   ; $308274
   JSR SMW_UploadBigTextGfx              ; $308276
-  BRA CODE_3082A1                       ; $308279
-CODE_30827B:
+  BRA SMW_NMI_CallUploadStripeByIndex   ; $308279
+SMW_NMI_CallUploadAnimatedTiles:
   JSR SMW_UploadAnimatedTiles           ; $30827B
-CODE_30827E:
+SMW_NMI_CallUploadText0BF6:
   JSR SMW_UploadText0BF6                ; $30827E
   JSR SMW_UploadPlayerGfx               ; $308281
-  BRA CODE_3082A1                       ; $308284
-CODE_308286:
+  BRA SMW_NMI_CallUploadStripeByIndex   ; $308284
+SMW_NMI_CheckOWProcess:
   LDA.w $13D9                           ; $308286
   CMP.b #$0A                            ; $308289
-  BNE CODE_30829B                       ; $30828B
+  BNE SMW_NMI_CallUploadOWAnimation     ; $30828B
   LDY.w $1DE8                           ; $30828D
   DEY                                   ; $308290
   DEY                                   ; $308291
   CPY.b #$04                            ; $308292
-  BCS CODE_30829B                       ; $308294
+  BCS SMW_NMI_CallUploadOWAnimation     ; $308294
   JSR SMW_UploadOWTilemapBy1DE8         ; $308296
-  BRA CODE_3082A7                       ; $308299
-CODE_30829B:
+  BRA SMW_NMI_CallReadControllers       ; $308299
+SMW_NMI_CallUploadOWAnimation:
   JSR SMW_UploadOWAnimation             ; $30829B
   JSR SMW_UploadPlayerGfx               ; $30829E
-CODE_3082A1:
+SMW_NMI_CallUploadStripeByIndex:
   JSR SMW_UploadStripeByIndex           ; $3082A1
   JSR SMW_UploadOAM                     ; $3082A4
-CODE_3082A7:
+SMW_NMI_CallReadControllers:
   JSR SMW_ReadControllers               ; $3082A7
-CODE_3082AA:
+SMW_NMI_SetBG1HOFS:
   LDA.b $1A                             ; $3082AA
   STA.w $210D                           ; $3082AC
   LDA.b $1B                             ; $3082AF
@@ -366,19 +366,19 @@ CODE_3082AA:
   LDA.b $21                             ; $3082D4
   STA.w $2110                           ; $3082D6
   LDA.w $0D9B                           ; $3082D9
-  BEQ CODE_3082F6                       ; $3082DC
+  BEQ SMW_NMI_Load24                    ; $3082DC
 
 SMW_NMI_Finish:
   LDA.b #$81                            ; $3082DE  A=$81 NMI/joypad; cutscene 8 -> IRQ layer-3 code; else zero BG3 scroll, $0DAE->$2100, $0D9F->$420C, RTL
   LDY.w $13C6                           ; $3082E0
   CPY.b #$08                            ; $3082E3
-  BNE CODE_308305                       ; $3082E5
+  BNE SMW_NMI_SetIRQLineY_SetNMITIMEN   ; $3082E5
   LDY.w $0DAE                           ; $3082E7
   STY.w $2100                           ; $3082EA
   LDY.w $0D9F                           ; $3082ED
   STY.w $420C                           ; $3082F0
   JMP SMW_IRQ_SetLayer3Scroll           ; $3082F3
-CODE_3082F6:
+SMW_NMI_Load24:
   LDY.b #$24                            ; $3082F6
 
 SMW_NMI_SetIRQLineY:
@@ -387,7 +387,7 @@ SMW_NMI_SetIRQLineY:
   STZ.w $420A                           ; $3082FE
   STZ.b $11                             ; $308301
   LDA.b #$A1                            ; $308303
-CODE_308305:
+SMW_NMI_SetIRQLineY_SetNMITIMEN:
   STA.w $4200                           ; $308305
   STZ.w $2111                           ; $308308
   STZ.w $2111                           ; $30830B
@@ -401,29 +401,29 @@ CODE_308305:
 
 SMW_NMI_Mode7:
   LDA.b $10                             ; $308321  $0D9B bit 7: text/player/mode-7 tile uploads, matrix $2A-$35 -> $211B-$2120
-  BNE CODE_308354                       ; $308323
+  BNE SMW_NMI_Mode7_SetBGMODE           ; $308323
   INC.b $10                             ; $308325
   LDA.w $143A                           ; $308327
-  BEQ CODE_308331                       ; $30832A
+  BEQ SMW_NMI_Mode7_CallUploadText0BF6  ; $30832A
   JSR SMW_UploadBigTextGfx              ; $30832C
-  BRA CODE_308345                       ; $30832F
-CODE_308331:
+  BRA SMW_NMI_Mode7_CallUploadStatusBar ; $30832F
+SMW_NMI_Mode7_CallUploadText0BF6:
   JSR SMW_UploadText0BF6                ; $308331
   JSR SMW_UploadPlayerGfx               ; $308334
   BIT.w $0D9B                           ; $308337
-  BVC CODE_308345                       ; $30833A
+  BVC SMW_NMI_Mode7_CallUploadStatusBar ; $30833A
   JSR SMW_UploadMode7AnimTiles          ; $30833C
   LDA.w $0D9B                           ; $30833F
   LSR                                   ; $308342
-  BCS CODE_308348                       ; $308343
-CODE_308345:
+  BCS SMW_NMI_Mode7_CallUploadPaletteStripes; $308343
+SMW_NMI_Mode7_CallUploadStatusBar:
   JSR SMW_UploadStatusBar               ; $308345
-CODE_308348:
+SMW_NMI_Mode7_CallUploadPaletteStripes:
   JSR SMW_UploadPaletteStripes          ; $308348
   JSR SMW_UploadStripeByIndex           ; $30834B
   JSR SMW_UploadOAM                     ; $30834E
   JSR SMW_ReadControllers               ; $308351
-CODE_308354:
+SMW_NMI_Mode7_SetBGMODE:
   LDA.b #$09                            ; $308354
   STA.w $2105                           ; $308356
   LDA.b $2A                             ; $308359
@@ -459,33 +459,33 @@ CODE_308354:
   JSR SMW_SetBG1ScrollFrom1A            ; $30839F
   LDA.w $0D9B                           ; $3083A2
   LSR                                   ; $3083A5
-  BCC CODE_3083B9                       ; $3083A6
+  BCC SMW_NMI_Mode7_CheckDisplayMode    ; $3083A6
   LDA.w $0DAE                           ; $3083A8
   STA.w $2100                           ; $3083AB
   LDA.w $0D9F                           ; $3083AE
   STA.w $420C                           ; $3083B1
   LDA.b #$81                            ; $3083B4
   JMP SMW_IRQ_SetMode7Scroll            ; $3083B6
-CODE_3083B9:
+SMW_NMI_Mode7_CheckDisplayMode:
   LDY.b #$24                            ; $3083B9
   BIT.w $0D9B                           ; $3083BB
-  BVC CODE_3083CE                       ; $3083BE
+  BVC SMW_NMI_Mode7_GoToNMI_SetIRQLineY ; $3083BE
   LDA.w $13FC                           ; $3083C0
   ASL                                   ; $3083C3
   TAX                                   ; $3083C4
-  LDA.w DATA_30F925,x                   ; $3083C5
+  LDA.w SMW_NMI_Mode7_Table,x           ; $3083C5
   CMP.b #$2A                            ; $3083C8
-  BNE CODE_3083CE                       ; $3083CA
+  BNE SMW_NMI_Mode7_GoToNMI_SetIRQLineY ; $3083CA
   LDY.b #$2D                            ; $3083CC
-CODE_3083CE:
+SMW_NMI_Mode7_GoToNMI_SetIRQLineY:
   JMP SMW_NMI_SetIRQLineY               ; $3083CE
 
 SMW_IRQ:
   LDA.w $4211                           ; $3083D1
-  BPL CODE_308403                       ; $3083D4
+  BPL SMW_IRQ_SetLayer3Scroll_Return    ; $3083D4
   LDA.b #$81                            ; $3083D6
   LDY.w $0D9B                           ; $3083D8
-  BMI CODE_308404                       ; $3083DB
+  BMI SMW_IRQ_CheckDisplayMode          ; $3083DB
 
 SMW_IRQ_SetLayer3Scroll:
   STA.w $4200                           ; $3083DD  $4200 = A, wait H-blank, $22-$25 -> BG3 scroll, $3E -> $2105, $40 -> $2131
@@ -499,24 +499,24 @@ SMW_IRQ_SetLayer3Scroll:
   STA.w $2112                           ; $3083F1
   LDA.b $25                             ; $3083F4
   STA.w $2112                           ; $3083F6
-CODE_3083F9:
+SMW_IRQ_SetLayer3Scroll_SetBGMODE:
   LDA.b $3E                             ; $3083F9
   STA.w $2105                           ; $3083FB
   LDA.b $40                             ; $3083FE
   STA.w $2131                           ; $308400
-CODE_308403:
+SMW_IRQ_SetLayer3Scroll_Return:
   RTL                                   ; $308403
-CODE_308404:
+SMW_IRQ_CheckDisplayMode:
   BIT.w $0D9B                           ; $308404
-  BVC CODE_30842D                       ; $308407
+  BVC SMW_IRQ_CheckGoalTimer            ; $308407
   LDY.b $11                             ; $308409
-  BEQ CODE_30841A                       ; $30840B
+  BEQ SMW_IRQ_Inc11                     ; $30840B
   STA.w $4200                           ; $30840D
   LDY.b #$14                            ; $308410
   JSR SMW_WaitHBlankDelay               ; $308412
   JSR SMW_SetBG1ScrollFrom1A            ; $308415
-  BRA CODE_3083F9                       ; $308418
-CODE_30841A:
+  BRA SMW_IRQ_SetLayer3Scroll_SetBGMODE ; $308418
+SMW_IRQ_Inc11:
   INC.b $11                             ; $30841A
   LDA.w $4211                           ; $30841C
   LDA.b #$AE                            ; $30841F
@@ -525,7 +525,7 @@ CODE_30841A:
   STA.w $4209                           ; $308425
   STZ.w $420A                           ; $308428
   LDA.b #$A1                            ; $30842B
-CODE_30842D:
+SMW_IRQ_CheckGoalTimer:
   LDY.w $1493                           ; $30842D
   BEQ SMW_IRQ_SetMode7Scroll            ; $308430
   LDY.w $1495                           ; $308432
@@ -549,7 +549,7 @@ SMW_IRQ_SetMode7Scroll:
   STA.w $210E                           ; $308456
   LDA.b $3D                             ; $308459
   STA.w $210E                           ; $30845B
-  BRA CODE_308403                       ; $30845E
+  BRA SMW_IRQ_SetLayer3Scroll_Return    ; $30845E
 
 SMW_SetBG1ScrollFrom1A:
   LDA.b #$59                            ; $308460  $2107=$59, $210B=7, $210D/$210E from $1A/$1C (+$1888 shake)
@@ -574,12 +574,12 @@ SMW_WaitHBlank20:
 SMW_WaitHBlankDelay:
   BIT.w $4212                           ; $308485  wait for $4212 H-blank edge then DEY loop
   BVS SMW_WaitHBlank20                  ; $308488
-CODE_30848A:
+SMW_WaitHBlankDelay_Loop:
   BIT.w $4212                           ; $30848A
-  BVC CODE_30848A                       ; $30848D
-CODE_30848F:
+  BVC SMW_WaitHBlankDelay_Loop          ; $30848D
+SMW_WaitHBlankDelay_Loop_2:
   DEY                                   ; $30848F
-  BNE CODE_30848F                       ; $308490
+  BNE SMW_WaitHBlankDelay_Loop_2        ; $308490
   RTS                                   ; $308492
 
 SMW_UploadOAM:
@@ -600,12 +600,12 @@ SMW_UploadOAM:
   LDA.b $3F                             ; $3084B9
   STA.w $2102                           ; $3084BB
   RTS                                   ; $3084BE
-DATA_3084BF:
+SMW_IRQ_SetMode7Scroll_Data:
   incbin "!baserom":$1804BF..$1804DE    ; $3084BF-$3084DD (31 bytes)  same bytes as USA $30:8454; USA evidence: read at $30:8475 LDX $8454,y; table; emulator reads every table to its end
 
 SMW_PackOAMSizeBits:
   LDY.b #$1E                            ; $3084DE  packs $0420+ (one byte per tile) into the OAM high table $0400
-CODE_3084E0:
+SMW_PackOAMSizeBits_Loop:
   LDX.w $84BF,y                         ; $3084E0
   LDA.w $0423,x                         ; $3084E3
   ASL                                   ; $3084E6
@@ -631,7 +631,7 @@ CODE_3084E0:
   STA.w $0401,y                         ; $30850A
   DEY                                   ; $30850D
   DEY                                   ; $30850E
-  BPL CODE_3084E0                       ; $30850F
+  BPL SMW_PackOAMSizeBits_Loop          ; $30850F
   RTS                                   ; $308511
 
 SMW_UploadStripeByIndex_Long:
@@ -654,12 +654,12 @@ SMW_UploadStripeByIndex:
   STA.b $02                             ; $30862B
   JSR SMW_UploadStripeImage             ; $30862D
   LDA.b $12                             ; $308630
-  BNE CODE_308641                       ; $308632
+  BNE SMW_UploadStripeByIndex_Clear12   ; $308632
   STA.l $7F837B                         ; $308634
   STA.l $7F837C                         ; $308638
   DEC                                   ; $30863C
   STA.l $7F837D                         ; $30863D
-CODE_308641:
+SMW_UploadStripeByIndex_Clear12:
   STZ.b $12                             ; $308641
   RTS                                   ; $308643
 
@@ -672,11 +672,11 @@ SMW_ClearLayer3AndOAM:
   LDA.b #$50                            ; $308651
   STA.w $2117                           ; $308653
   LDX.b #$06                            ; $308656
-CODE_308658:
+SMW_ClearLayer3AndOAM_Loop:
   LDA.w $8693,x                         ; $308658
   STA.w $4310,x                         ; $30865B
   DEX                                   ; $30865E
-  BPL CODE_308658                       ; $30865F
+  BPL SMW_ClearLayer3AndOAM_Loop        ; $30865F
   LDY.b #$02                            ; $308661
   STY.w $420B                           ; $308663
   LDA.b #$38                            ; $308666
@@ -687,18 +687,18 @@ CODE_308658:
   LDA.b #$50                            ; $308672
   STA.w $2117                           ; $308674
   LDX.b #$06                            ; $308677
-CODE_308679:
+SMW_ClearLayer3AndOAM_Loop_2:
   LDA.w $8693,x                         ; $308679
   STA.w $4310,x                         ; $30867C
   DEX                                   ; $30867F
-  BPL CODE_308679                       ; $308680
+  BPL SMW_ClearLayer3AndOAM_Loop_2      ; $308680
   LDA.b #$19                            ; $308682
   STA.w $4311                           ; $308684
   STY.w $420B                           ; $308687
   STZ.b $3F                             ; $30868A
   JSL $7F8000                           ; $30868C
   JMP SMW_UploadOAM                     ; $308690
-DATA_308693:
+SMW_UploadStripeByIndex_Data:
   incbin "!baserom":$180693..$18069A    ; $308693-$308699 (7 bytes)  same bytes as USA $30:8628; USA evidence: read at $30:85ED LDA $8628,x, $30:860E LDA $8628,x; table; emulator reads every byte
 
 SMW_ReadControllers:
@@ -755,11 +755,11 @@ SMW_SetOAMLargeAndHideAll:
   REP.b #$30                            ; $308716  $0420-$0483 = 2, then $7F812E with Y=$F0
   LDX.w #$0062                          ; $308718
   LDA.w #$0202                          ; $30871B
-CODE_30871E:
+SMW_SetOAMLargeAndHideAll_Loop:
   STA.w $0420,x                         ; $30871E
   DEX                                   ; $308721
   DEX                                   ; $308722
-  BPL CODE_30871E                       ; $308723
+  BPL SMW_SetOAMLargeAndHideAll_Loop    ; $308723
   SEP.b #$30                            ; $308725
   LDA.b #$F0                            ; $308727
   JSL $7F812E                           ; $308729
@@ -811,10 +811,10 @@ SMW_UploadStripeImage:
 
 SMW_UploadStripeImage_NextEntry:
   LDA.b [$00],y                         ; $308775  header byte with bit 7 set ends the list
-  BPL CODE_30877C                       ; $308777
+  BPL SMW_UploadStripeImage_NextEntry_SetDMA1; $308777
   SEP.b #$30                            ; $308779
   RTS                                   ; $30877B
-CODE_30877C:
+SMW_UploadStripeImage_NextEntry_SetDMA1:
   STA.b $04                             ; $30877C
   INY                                   ; $30877E
   LDA.b [$00],y                         ; $30877F
@@ -851,7 +851,7 @@ CODE_30877C:
   STA.w $4312                           ; $3087B5
   STX.w $4315                           ; $3087B8
   LDA.b $05                             ; $3087BB
-  BEQ CODE_3087E4                       ; $3087BD
+  BEQ SMW_UploadStripeImage_NextEntry_SetVMAIN; $3087BD
   SEP.b #$20                            ; $3087BF
   LDA.b $07                             ; $3087C1
   STA.w $2115                           ; $3087C3
@@ -868,7 +868,7 @@ CODE_30877C:
   STA.w $4312                           ; $3087DB
   STX.w $4315                           ; $3087DE
   LDX.w #$0002                          ; $3087E1
-CODE_3087E4:
+SMW_UploadStripeImage_NextEntry_SetVMAIN:
   STX.b $03                             ; $3087E4
   TYA                                   ; $3087E6
   CLC                                   ; $3087E7
@@ -885,14 +885,14 @@ CODE_3087E4:
 SMW_UploadLayer12ScrollTiles:
   SEP.b #$30                            ; $3087FC  DMA tile rows/columns from $1BE6/$1CE8 to VRAM at $1BE4/$1CE6
   LDA.w $1BE4                           ; $3087FE
-  BNE CODE_308806                       ; $308801
+  BNE SMW_UploadLayer12ScrollTiles_CheckScreenMode; $308801
   JMP SMW_UploadLayer12ScrollTiles_Layer2; $308803
-CODE_308806:
+SMW_UploadLayer12ScrollTiles_CheckScreenMode:
   LDA.b $5B                             ; $308806
   AND.b #$01                            ; $308808
-  BEQ CODE_30880F                       ; $30880A
+  BEQ SMW_UploadLayer12ScrollTiles_SetVMAIN; $30880A
   JMP SMW_UploadLayer12ScrollTiles_L1Row; $30880C
-CODE_30880F:
+SMW_UploadLayer12ScrollTiles_SetVMAIN:
   LDY.b #$81                            ; $30880F
   STY.w $2115                           ; $308811
   LDA.w $1BE5                           ; $308814
@@ -900,11 +900,11 @@ CODE_30880F:
   LDA.w $1BE4                           ; $30881A
   STA.w $2117                           ; $30881D
   LDX.b #$06                            ; $308820
-CODE_308822:
+SMW_UploadLayer12ScrollTiles_Loop:
   LDA.w $8A65,x                         ; $308822
   STA.w $4310,x                         ; $308825
   DEX                                   ; $308828
-  BPL CODE_308822                       ; $308829
+  BPL SMW_UploadLayer12ScrollTiles_Loop ; $308829
   LDA.b #$02                            ; $30882B
   STA.w $420B                           ; $30882D
   STY.w $2115                           ; $308830
@@ -915,11 +915,11 @@ CODE_308822:
   ADC.b #$08                            ; $30883D
   STA.w $2117                           ; $30883F
   LDX.b #$06                            ; $308842
-CODE_308844:
+SMW_UploadLayer12ScrollTiles_Loop_2:
   LDA.w $8A6C,x                         ; $308844
   STA.w $4310,x                         ; $308847
   DEX                                   ; $30884A
-  BPL CODE_308844                       ; $30884B
+  BPL SMW_UploadLayer12ScrollTiles_Loop_2; $30884B
   LDA.b #$02                            ; $30884D
   STA.w $420B                           ; $30884F
   STY.w $2115                           ; $308852
@@ -929,11 +929,11 @@ CODE_308844:
   LDA.w $1BE4                           ; $30885C
   STA.w $2117                           ; $30885F
   LDX.b #$06                            ; $308862
-CODE_308864:
+SMW_UploadLayer12ScrollTiles_Loop_3:
   LDA.w $8A73,x                         ; $308864
   STA.w $4310,x                         ; $308867
   DEX                                   ; $30886A
-  BPL CODE_308864                       ; $30886B
+  BPL SMW_UploadLayer12ScrollTiles_Loop_3; $30886B
   LDA.b #$02                            ; $30886D
   STA.w $420B                           ; $30886F
   STY.w $2115                           ; $308872
@@ -945,11 +945,11 @@ CODE_308864:
   ADC.b #$08                            ; $308880
   STA.w $2117                           ; $308882
   LDX.b #$06                            ; $308885
-CODE_308887:
+SMW_UploadLayer12ScrollTiles_Loop_4:
   LDA.w $8A7A,x                         ; $308887
   STA.w $4310,x                         ; $30888A
   DEX                                   ; $30888D
-  BPL CODE_308887                       ; $30888E
+  BPL SMW_UploadLayer12ScrollTiles_Loop_4; $30888E
   LDA.b #$02                            ; $308890
   STA.w $420B                           ; $308892
   JMP SMW_UploadLayer12ScrollTiles_Layer2; $308895
@@ -962,11 +962,11 @@ SMW_UploadLayer12ScrollTiles_L1Row:
   LDA.w $1BE4                           ; $3088A3
   STA.w $2117                           ; $3088A6
   LDX.b #$06                            ; $3088A9
-CODE_3088AB:
+SMW_UploadLayer12ScrollTiles_L1Row_Loop:
   LDA.w $8A65,x                         ; $3088AB
   STA.w $4310,x                         ; $3088AE
   DEX                                   ; $3088B1
-  BPL CODE_3088AB                       ; $3088B2
+  BPL SMW_UploadLayer12ScrollTiles_L1Row_Loop; $3088B2
   LDA.b #$02                            ; $3088B4
   STA.w $420B                           ; $3088B6
   STY.w $2115                           ; $3088B9
@@ -977,11 +977,11 @@ CODE_3088AB:
   ADC.b #$04                            ; $3088C6
   STA.w $2117                           ; $3088C8
   LDX.b #$06                            ; $3088CB
-CODE_3088CD:
+SMW_UploadLayer12ScrollTiles_L1Row_Loop_2:
   LDA.w $8A6C,x                         ; $3088CD
   STA.w $4310,x                         ; $3088D0
   DEX                                   ; $3088D3
-  BPL CODE_3088CD                       ; $3088D4
+  BPL SMW_UploadLayer12ScrollTiles_L1Row_Loop_2; $3088D4
   LDA.b #$40                            ; $3088D6
   STA.w $4315                           ; $3088D8
   LDA.b #$02                            ; $3088DB
@@ -994,11 +994,11 @@ CODE_3088CD:
   LDA.w $1BE4                           ; $3088EC
   STA.w $2117                           ; $3088EF
   LDX.b #$06                            ; $3088F2
-CODE_3088F4:
+SMW_UploadLayer12ScrollTiles_L1Row_Loop_3:
   LDA.w $8A73,x                         ; $3088F4
   STA.w $4310,x                         ; $3088F7
   DEX                                   ; $3088FA
-  BPL CODE_3088F4                       ; $3088FB
+  BPL SMW_UploadLayer12ScrollTiles_L1Row_Loop_3; $3088FB
   LDA.b #$02                            ; $3088FD
   STA.w $420B                           ; $3088FF
   STY.w $2115                           ; $308902
@@ -1011,11 +1011,11 @@ CODE_3088F4:
   ADC.b #$04                            ; $308912
   STA.w $2117                           ; $308914
   LDX.b #$06                            ; $308917
-CODE_308919:
+SMW_UploadLayer12ScrollTiles_L1Row_Loop_4:
   LDA.w $8A7A,x                         ; $308919
   STA.w $4310,x                         ; $30891C
   DEX                                   ; $30891F
-  BPL CODE_308919                       ; $308920
+  BPL SMW_UploadLayer12ScrollTiles_L1Row_Loop_4; $308920
   LDA.b #$40                            ; $308922
   STA.w $4315                           ; $308924
   LDA.b #$02                            ; $308927
@@ -1025,14 +1025,14 @@ SMW_UploadLayer12ScrollTiles_Layer2:
   LDA.b #$00                            ; $30892C  STZ $1BE4, then layer 2 from $1CE6/$1CE7
   STA.w $1BE4                           ; $30892E
   LDA.w $1CE6                           ; $308931
-  BNE CODE_308939                       ; $308934
+  BNE SMW_UploadLayer12ScrollTiles_Layer2_CheckScreenMode; $308934
   JMP SMW_UploadLayer12ScrollTiles_Done ; $308936
-CODE_308939:
+SMW_UploadLayer12ScrollTiles_Layer2_CheckScreenMode:
   LDA.b $5B                             ; $308939
   AND.b #$02                            ; $30893B
-  BEQ CODE_308942                       ; $30893D
+  BEQ SMW_UploadLayer12ScrollTiles_Layer2_SetVMAIN; $30893D
   JMP SMW_UploadLayer12ScrollTiles_L2Row; $30893F
-CODE_308942:
+SMW_UploadLayer12ScrollTiles_Layer2_SetVMAIN:
   LDY.b #$81                            ; $308942
   STY.w $2115                           ; $308944
   LDA.w $1CE7                           ; $308947
@@ -1040,11 +1040,11 @@ CODE_308942:
   LDA.w $1CE6                           ; $30894D
   STA.w $2117                           ; $308950
   LDX.b #$06                            ; $308953
-CODE_308955:
+SMW_UploadLayer12ScrollTiles_Layer2_Loop:
   LDA.w $8A81,x                         ; $308955
   STA.w $4310,x                         ; $308958
   DEX                                   ; $30895B
-  BPL CODE_308955                       ; $30895C
+  BPL SMW_UploadLayer12ScrollTiles_Layer2_Loop; $30895C
   LDA.b #$02                            ; $30895E
   STA.w $420B                           ; $308960
   STY.w $2115                           ; $308963
@@ -1055,11 +1055,11 @@ CODE_308955:
   ADC.b #$08                            ; $308970
   STA.w $2117                           ; $308972
   LDX.b #$06                            ; $308975
-CODE_308977:
+SMW_UploadLayer12ScrollTiles_Layer2_Loop_2:
   LDA.w $8A88,x                         ; $308977
   STA.w $4310,x                         ; $30897A
   DEX                                   ; $30897D
-  BPL CODE_308977                       ; $30897E
+  BPL SMW_UploadLayer12ScrollTiles_Layer2_Loop_2; $30897E
   LDA.b #$02                            ; $308980
   STA.w $420B                           ; $308982
   STY.w $2115                           ; $308985
@@ -1069,11 +1069,11 @@ CODE_308977:
   LDA.w $1CE6                           ; $30898F
   STA.w $2117                           ; $308992
   LDX.b #$06                            ; $308995
-CODE_308997:
+SMW_UploadLayer12ScrollTiles_Layer2_Loop_3:
   LDA.w $8A8F,x                         ; $308997
   STA.w $4310,x                         ; $30899A
   DEX                                   ; $30899D
-  BPL CODE_308997                       ; $30899E
+  BPL SMW_UploadLayer12ScrollTiles_Layer2_Loop_3; $30899E
   LDA.b #$02                            ; $3089A0
   STA.w $420B                           ; $3089A2
   STY.w $2115                           ; $3089A5
@@ -1085,11 +1085,11 @@ CODE_308997:
   ADC.b #$08                            ; $3089B3
   STA.w $2117                           ; $3089B5
   LDX.b #$06                            ; $3089B8
-CODE_3089BA:
+SMW_UploadLayer12ScrollTiles_Layer2_Loop_4:
   LDA.w $8A96,x                         ; $3089BA
   STA.w $4310,x                         ; $3089BD
   DEX                                   ; $3089C0
-  BPL CODE_3089BA                       ; $3089C1
+  BPL SMW_UploadLayer12ScrollTiles_Layer2_Loop_4; $3089C1
   LDA.b #$02                            ; $3089C3
   STA.w $420B                           ; $3089C5
   JMP SMW_UploadLayer12ScrollTiles_Done ; $3089C8
@@ -1102,11 +1102,11 @@ SMW_UploadLayer12ScrollTiles_L2Row:
   LDA.w $1CE6                           ; $3089D6
   STA.w $2117                           ; $3089D9
   LDX.b #$06                            ; $3089DC
-CODE_3089DE:
+SMW_UploadLayer12ScrollTiles_L2Row_Loop:
   LDA.w $8A81,x                         ; $3089DE
   STA.w $4310,x                         ; $3089E1
   DEX                                   ; $3089E4
-  BPL CODE_3089DE                       ; $3089E5
+  BPL SMW_UploadLayer12ScrollTiles_L2Row_Loop; $3089E5
   LDA.b #$02                            ; $3089E7
   STA.w $420B                           ; $3089E9
   STY.w $2115                           ; $3089EC
@@ -1117,11 +1117,11 @@ CODE_3089DE:
   ADC.b #$04                            ; $3089F9
   STA.w $2117                           ; $3089FB
   LDX.b #$06                            ; $3089FE
-CODE_308A00:
+SMW_UploadLayer12ScrollTiles_L2Row_Loop_2:
   LDA.w $8A88,x                         ; $308A00
   STA.w $4310,x                         ; $308A03
   DEX                                   ; $308A06
-  BPL CODE_308A00                       ; $308A07
+  BPL SMW_UploadLayer12ScrollTiles_L2Row_Loop_2; $308A07
   LDA.b #$40                            ; $308A09
   STA.w $4315                           ; $308A0B
   LDA.b #$02                            ; $308A0E
@@ -1134,11 +1134,11 @@ CODE_308A00:
   LDA.w $1CE6                           ; $308A1F
   STA.w $2117                           ; $308A22
   LDX.b #$06                            ; $308A25
-CODE_308A27:
+SMW_UploadLayer12ScrollTiles_L2Row_Loop_3:
   LDA.w $8A8F,x                         ; $308A27
   STA.w $4310,x                         ; $308A2A
   DEX                                   ; $308A2D
-  BPL CODE_308A27                       ; $308A2E
+  BPL SMW_UploadLayer12ScrollTiles_L2Row_Loop_3; $308A2E
   LDA.b #$02                            ; $308A30
   STA.w $420B                           ; $308A32
   STY.w $2115                           ; $308A35
@@ -1151,11 +1151,11 @@ CODE_308A27:
   ADC.b #$04                            ; $308A45
   STA.w $2117                           ; $308A47
   LDX.b #$06                            ; $308A4A
-CODE_308A4C:
+SMW_UploadLayer12ScrollTiles_L2Row_Loop_4:
   LDA.w $8A96,x                         ; $308A4C
   STA.w $4310,x                         ; $308A4F
   DEX                                   ; $308A52
-  BPL CODE_308A4C                       ; $308A53
+  BPL SMW_UploadLayer12ScrollTiles_L2Row_Loop_4; $308A53
   LDA.b #$40                            ; $308A55
   STA.w $4315                           ; $308A57
   LDA.b #$02                            ; $308A5A
@@ -1165,24 +1165,24 @@ SMW_UploadLayer12ScrollTiles_Done:
   LDA.b #$00                            ; $308A5F  STZ $1CE6, RTL
   STA.w $1CE6                           ; $308A61
   RTL                                   ; $308A64
-DATA_308A65:
+SMW_UploadStripeImage_NextEntry_Data:
   incbin "!baserom":$180A65..$180A9D    ; $308A65-$308A9C (56 bytes)  same bytes as USA $30:89FA; USA evidence: read at $30:87B7 LDA $89FA,x, $30:87D9 LDA $8A01,x, $30:87F9 LDA $8A08,x, $30:881C LDA $8A0F,x and 12 more; 8 tables; emulator reads every byte
 
 SMW_ClearRAM:
   REP.b #$30                            ; $308A9D  zero $0000-$1FFF except $0100-$01FF; $7F837B/$7F837D stripe buffer reset
   LDX.w #$1FFE                          ; $308A9F
-CODE_308AA2:
+SMW_ClearRAM_Loop:
   STZ.b $00,x                           ; $308AA2
-CODE_308AA4:
+SMW_ClearRAM_Loop_2:
   DEX                                   ; $308AA4
   DEX                                   ; $308AA5
   CPX.w #$01FF                          ; $308AA6
-  BPL CODE_308AB0                       ; $308AA9
+  BPL SMW_ClearRAM_Test                 ; $308AA9
   CPX.w #$0100                          ; $308AAB
-  BPL CODE_308AA4                       ; $308AAE
-CODE_308AB0:
+  BPL SMW_ClearRAM_Loop_2               ; $308AAE
+SMW_ClearRAM_Test:
   CPX.w #$FFFE                          ; $308AB0
-  BNE CODE_308AA2                       ; $308AB3
+  BNE SMW_ClearRAM_Loop                 ; $308AB3
   LDA.w #$0000                          ; $308AB5
   STA.l $7F837B                         ; $308AB8
   STZ.w $0681                           ; $308ABC
@@ -1217,9 +1217,9 @@ SMW_InitPPURegisters:
   LDA.b #$80                            ; $308AFF
   STA.w $211A                           ; $308B01
   RTS                                   ; $308B04
-DATA_308B05:
+SMW_InitPPURegisters_BG3SCTable:
   incbin "!baserom":$180B05..$180B15    ; $308B05-$308B14 (16 bytes)  same bytes as USA $30:8A98; USA evidence: two 4-word quadrant tables (EOR mask $8A98, offset $8AA0), read at $30:8ADA/$8ADE with Y = ($36 high bits & 3)*2 = 0-6
-DATA_308B15:
+SMW_InitPPURegisters_BG3SCTable_Plus10:
   incbin "!baserom":$180B15..$180B1E    ; $308B15-$308B1D (9 bytes)  follows the table at $30:8B0D (read at $30:8B4B); no reader of its own found; not read in the emulator runs
 
 SMW_CalcMode7Matrix:
@@ -1253,10 +1253,10 @@ SMW_CalcMode7SinCos:
   TAX                                   ; $308B4E
   JSR SMW_MulSineByScale                ; $308B4F
   CPY.w #$0004                          ; $308B52
-  BCC CODE_308B5B                       ; $308B55
+  BCC SMW_CalcMode7SinCos_SetMode7      ; $308B55
   EOR.w #$FFFF                          ; $308B57
   INC                                   ; $308B5A
-CODE_308B5B:
+SMW_CalcMode7SinCos_SetMode7:
   STA.b $30                             ; $308B5B
   TXA                                   ; $308B5D
   EOR.w #$00FE                          ; $308B5E
@@ -1268,10 +1268,10 @@ CODE_308B5B:
   DEY                                   ; $308B6C
   DEY                                   ; $308B6D
   CPY.w #$0004                          ; $308B6E
-  BCS CODE_308B77                       ; $308B71
+  BCS SMW_CalcMode7SinCos_SetMode7_2    ; $308B71
   EOR.w #$FFFF                          ; $308B73
   INC                                   ; $308B76
-CODE_308B77:
+SMW_CalcMode7SinCos_SetMode7_2:
   STA.b $2E                             ; $308B77
   SEP.b #$30                            ; $308B79
   RTS                                   ; $308B7B
@@ -1279,9 +1279,9 @@ CODE_308B77:
 SMW_MulSineByScale:
   SEP.b #$20                            ; $308B7C  $4202/$4203 product of sine table $8B3B and scale $00
   LDA.w $8BA9,x                         ; $308B7E
-  BEQ CODE_308B85                       ; $308B81
+  BEQ SMW_MulSineByScale_SetWRMPYA      ; $308B81
   LDA.b $00                             ; $308B83
-CODE_308B85:
+SMW_MulSineByScale_SetWRMPYA:
   STA.b $01                             ; $308B85
   LDA.w $8BA8,x                         ; $308B87
   STA.w $4202                           ; $308B8A
@@ -1303,10 +1303,10 @@ CODE_308B85:
   LSR                                   ; $308BA5
   LSR                                   ; $308BA6
   RTS                                   ; $308BA7
-DATA_308BA8:
+SMW_CalcMode7SinCos_Data:
   incbin "!baserom":$180BA8..$180CAA    ; $308BA8-$308CA9 (258 bytes)  same bytes as USA $30:8B3B; USA evidence: quarter sine table, 129 words for angles 0-$80: SMW_MulSineByScale reads $8B3B,x/$8B3C,x ($30:8B1A/$8B11) with X = (angle*2 & $FE) EOR/ADD the $30:8A98/$8AA0 quadrant values = 0-$100
   incbin "!baserom":$180CAA..$180CD2    ; $308CAA-$308CD1 (40 bytes)
-DATA_308CD2:
+SMW_InitStatusBarTilemap_Data:
   incbin "!baserom":$180CD2..$180D50    ; $308CD2-$308D4F (126 bytes)  same bytes as USA $30:8C65; USA evidence: status bar tilemap rows DMA'd to VRAM by SMW_InitStatusBarTilemap: DMA blocks $30:8D74/$8D7B/$8D82/$8D89 give $8C65 (8 bytes), $8C6D (56), $8CA5 (54), $8CDB (8); $8C6D is also copied at $30:8D63 (Y = $6C..0 step 2)
 
 SMW_InitStatusBarTilemap:
@@ -1317,11 +1317,11 @@ SMW_InitStatusBarTilemap:
   LDA.b #$50                            ; $308D5A
   STA.w $2117                           ; $308D5C
   LDX.b #$06                            ; $308D5F
-CODE_308D61:
+SMW_InitStatusBarTilemap_Loop:
   LDA.w $8DE1,x                         ; $308D61
   STA.w $4310,x                         ; $308D64
   DEX                                   ; $308D67
-  BPL CODE_308D61                       ; $308D68
+  BPL SMW_InitStatusBarTilemap_Loop     ; $308D68
   LDA.b #$02                            ; $308D6A
   STA.w $420B                           ; $308D6C
   LDA.b #$80                            ; $308D6F
@@ -1331,11 +1331,11 @@ CODE_308D61:
   LDA.b #$50                            ; $308D79
   STA.w $2117                           ; $308D7B
   LDX.b #$06                            ; $308D7E
-CODE_308D80:
+SMW_InitStatusBarTilemap_Loop_2:
   LDA.w $8DE8,x                         ; $308D80
   STA.w $4310,x                         ; $308D83
   DEX                                   ; $308D86
-  BPL CODE_308D80                       ; $308D87
+  BPL SMW_InitStatusBarTilemap_Loop_2   ; $308D87
   LDA.b #$02                            ; $308D89
   STA.w $420B                           ; $308D8B
   LDA.b #$80                            ; $308D8E
@@ -1345,11 +1345,11 @@ CODE_308D80:
   LDA.b #$50                            ; $308D98
   STA.w $2117                           ; $308D9A
   LDX.b #$06                            ; $308D9D
-CODE_308D9F:
+SMW_InitStatusBarTilemap_Loop_3:
   LDA.w $8DEF,x                         ; $308D9F
   STA.w $4310,x                         ; $308DA2
   DEX                                   ; $308DA5
-  BPL CODE_308D9F                       ; $308DA6
+  BPL SMW_InitStatusBarTilemap_Loop_3   ; $308DA6
   LDA.b #$02                            ; $308DA8
   STA.w $420B                           ; $308DAA
   LDA.b #$80                            ; $308DAD
@@ -1359,26 +1359,26 @@ CODE_308D9F:
   LDA.b #$50                            ; $308DB7
   STA.w $2117                           ; $308DB9
   LDX.b #$06                            ; $308DBC
-CODE_308DBE:
+SMW_InitStatusBarTilemap_Loop_4:
   LDA.w $8DF6,x                         ; $308DBE
   STA.w $4310,x                         ; $308DC1
   DEX                                   ; $308DC4
-  BPL CODE_308DBE                       ; $308DC5
+  BPL SMW_InitStatusBarTilemap_Loop_4   ; $308DC5
   LDA.b #$02                            ; $308DC7
   STA.w $420B                           ; $308DC9
   LDX.b #$36                            ; $308DCC
   LDY.b #$6C                            ; $308DCE
-CODE_308DD0:
+SMW_InitStatusBarTilemap_Loop_5:
   LDA.w $8CDA,y                         ; $308DD0
   STA.w $0EF9,x                         ; $308DD3
   DEY                                   ; $308DD6
   DEY                                   ; $308DD7
   DEX                                   ; $308DD8
-  BPL CODE_308DD0                       ; $308DD9
+  BPL SMW_InitStatusBarTilemap_Loop_5   ; $308DD9
   LDA.b #$22                            ; $308DDB
   STA.w $0F30                           ; $308DDD
   RTS                                   ; $308DE0
-DATA_308DE1:
+SMW_InitStatusBarTilemap_Data_2:
   incbin "!baserom":$180DE1..$180DFD    ; $308DE1-$308DFC (28 bytes)  EUR copy of USA $30:8D74, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:8CF4 LDA $8D74,x, $30:8D13 LDA $8D7B,x, $30:8D32 LDA $8D82,x, $30:8D51 LDA $8D89,x; 4 tables; emulator reads every byte
 
 SMW_UploadStatusBar:
@@ -1388,11 +1388,11 @@ SMW_UploadStatusBar:
   LDA.b #$50                            ; $308E05
   STA.w $2117                           ; $308E07
   LDX.b #$06                            ; $308E0A
-CODE_308E0C:
-  LDA.w DATA_308E38,x                   ; $308E0C
+SMW_UploadStatusBar_Loop:
+  LDA.w SMW_UploadStatusBar_DMA1Table,x ; $308E0C
   STA.w $4310,x                         ; $308E0F
   DEX                                   ; $308E12
-  BPL CODE_308E0C                       ; $308E13
+  BPL SMW_UploadStatusBar_Loop          ; $308E13
   LDA.b #$02                            ; $308E15
   STA.w $420B                           ; $308E17
   STZ.w $2115                           ; $308E1A
@@ -1401,60 +1401,60 @@ CODE_308E0C:
   LDA.b #$50                            ; $308E22
   STA.w $2117                           ; $308E24
   LDX.b #$06                            ; $308E27
-CODE_308E29:
-  LDA.w DATA_308E3F,x                   ; $308E29
+SMW_UploadStatusBar_Loop_2:
+  LDA.w SMW_UploadStatusBar_DMA1Table_2,x; $308E29
   STA.w $4310,x                         ; $308E2C
   DEX                                   ; $308E2F
-  BPL CODE_308E29                       ; $308E30
+  BPL SMW_UploadStatusBar_Loop_2        ; $308E30
   LDA.b #$02                            ; $308E32
   STA.w $420B                           ; $308E34
   RTS                                   ; $308E37
-DATA_308E38:
+SMW_UploadStatusBar_DMA1Table:
 ; data, 7 bytes (extent guessed); from read at $308E0C
   incbin "!baserom":$180E38..$180E3F    ; $308E38-$308E3E (7 bytes)  same bytes as USA $30:8DCB; USA evidence: read at $30:8D9F LDA $8DCB,x, $30:8DBC LDA $8DD2,x, $30:8F98 LDA $8DEA,y, $30:8F9E LDA $8DEB,y and 4 more; 8 tables, each to the next table; emulator reads 38 of 51 bytes
-DATA_308E3F:
+SMW_UploadStatusBar_DMA1Table_2:
 ; data, 44 bytes (extent guessed); from read at $308E29
   incbin "!baserom":$180E3F..$180E6B    ; $308E3F-$308E6A (44 bytes)
 
 SMW_UpdateStatusBar:
   LDA.w $1493                           ; $308E6B  timer $0F31-$0F33 countdown, kills player at 000, fills $0EF9/$0F15 buffers
   ORA.b $9D                             ; $308E6E
-  BNE CODE_308EC0                       ; $308E70
+  BNE SMW_UpdateStatusBar_SetStatusBar  ; $308E70
   LDA.w $0D9B                           ; $308E72
   CMP.b #$C1                            ; $308E75
-  BEQ CODE_308EC0                       ; $308E77
+  BEQ SMW_UpdateStatusBar_SetStatusBar  ; $308E77
   DEC.w $0F30                           ; $308E79
-  BPL CODE_308EC0                       ; $308E7C
+  BPL SMW_UpdateStatusBar_SetStatusBar  ; $308E7C
   LDA.b #$22                            ; $308E7E
   STA.w $0F30                           ; $308E80
   LDA.w $0F31                           ; $308E83
   ORA.w $0F32                           ; $308E86
   ORA.w $0F33                           ; $308E89
-  BEQ CODE_308EC0                       ; $308E8C
+  BEQ SMW_UpdateStatusBar_SetStatusBar  ; $308E8C
   LDX.b #$02                            ; $308E8E
-CODE_308E90:
+SMW_UpdateStatusBar_Loop:
   DEC.w $0F31,x                         ; $308E90
-  BPL CODE_308E9D                       ; $308E93
+  BPL SMW_UpdateStatusBar_CheckTimer    ; $308E93
   LDA.b #$09                            ; $308E95
   STA.w $0F31,x                         ; $308E97
   DEX                                   ; $308E9A
-  BPL CODE_308E90                       ; $308E9B
-CODE_308E9D:
+  BPL SMW_UpdateStatusBar_Loop          ; $308E9B
+SMW_UpdateStatusBar_CheckTimer:
   LDA.w $0F31                           ; $308E9D
-  BNE CODE_308EB1                       ; $308EA0
+  BNE SMW_UpdateStatusBar_CheckTimer_2  ; $308EA0
   LDA.w $0F32                           ; $308EA2
   AND.w $0F33                           ; $308EA5
   CMP.b #$09                            ; $308EA8
-  BNE CODE_308EB1                       ; $308EAA
+  BNE SMW_UpdateStatusBar_CheckTimer_2  ; $308EAA
   LDA.b #$FF                            ; $308EAC
   STA.w $1DF9                           ; $308EAE
-CODE_308EB1:
+SMW_UpdateStatusBar_CheckTimer_2:
   LDA.w $0F31                           ; $308EB1
   ORA.w $0F32                           ; $308EB4
   ORA.w $0F33                           ; $308EB7
-  BNE CODE_308EC0                       ; $308EBA
+  BNE SMW_UpdateStatusBar_SetStatusBar  ; $308EBA
   JSL SMW_KillPlayer                    ; $308EBC
-CODE_308EC0:
+SMW_UpdateStatusBar_SetStatusBar:
   LDA.w $0F31                           ; $308EC0
   STA.w $0F25                           ; $308EC3
   LDA.w $0F32                           ; $308EC6
@@ -1463,18 +1463,18 @@ CODE_308EC0:
   STA.w $0F27                           ; $308ECF
   LDX.b #$10                            ; $308ED2
   LDY.b #$00                            ; $308ED4
-CODE_308ED6:
+SMW_UpdateStatusBar_Loop_2:
   LDA.w $0F31,y                         ; $308ED6
-  BNE CODE_308EE6                       ; $308ED9
+  BNE SMW_UpdateStatusBar_Load03        ; $308ED9
   LDA.b #$FC                            ; $308EDB
   STA.w $0F15,x                         ; $308EDD
   INY                                   ; $308EE0
   INX                                   ; $308EE1
   CPY.b #$02                            ; $308EE2
-  BNE CODE_308ED6                       ; $308EE4
-CODE_308EE6:
+  BNE SMW_UpdateStatusBar_Loop_2        ; $308EE4
+SMW_UpdateStatusBar_Load03:
   LDX.b #$03                            ; $308EE6
-CODE_308EE8:
+SMW_UpdateStatusBar_Loop_3:
   LDA.w $0F36,x                         ; $308EE8
   STA.b $00                             ; $308EEB
   STZ.b $01                             ; $308EED
@@ -1484,7 +1484,7 @@ CODE_308EE8:
   SBC.w #$423F                          ; $308EF5
   LDA.b $00                             ; $308EF8
   SBC.w #$000F                          ; $308EFA
-  BCC CODE_308F10                       ; $308EFD
+  BCC SMW_UpdateStatusBar_Test          ; $308EFD
   SEP.b #$20                            ; $308EFF
   LDA.b #$0F                            ; $308F01
   STA.w $0F36,x                         ; $308F03
@@ -1492,12 +1492,12 @@ CODE_308EE8:
   STA.w $0F35,x                         ; $308F08
   LDA.b #$3F                            ; $308F0B
   STA.w $0F34,x                         ; $308F0D
-CODE_308F10:
+SMW_UpdateStatusBar_Test:
   SEP.b #$20                            ; $308F10
   DEX                                   ; $308F12
   DEX                                   ; $308F13
   DEX                                   ; $308F14
-  BPL CODE_308EE8                       ; $308F15
+  BPL SMW_UpdateStatusBar_Loop_3        ; $308F15
   LDA.w $0F36                           ; $308F17
   STA.b $00                             ; $308F1A
   STZ.b $01                             ; $308F1C
@@ -1509,17 +1509,17 @@ CODE_308F10:
   LDY.b #$00                            ; $308F2A
   JSR SMW_Score24ToDigits               ; $308F2C
   LDX.b #$00                            ; $308F2F
-CODE_308F31:
+SMW_UpdateStatusBar_Loop_4:
   LDA.w $0F29,x                         ; $308F31
-  BNE CODE_308F40                       ; $308F34
+  BNE SMW_UpdateStatusBar_CheckCurrentPlayer; $308F34
   LDA.b #$FC                            ; $308F36
   STA.w $0F29,x                         ; $308F38
   INX                                   ; $308F3B
   CPX.b #$06                            ; $308F3C
-  BNE CODE_308F31                       ; $308F3E
-CODE_308F40:
+  BNE SMW_UpdateStatusBar_Loop_4        ; $308F3E
+SMW_UpdateStatusBar_CheckCurrentPlayer:
   LDA.w $0DB3                           ; $308F40
-  BEQ CODE_308F6E                       ; $308F43
+  BEQ SMW_UpdateStatusBar_CheckCoinsToAdd; $308F43
   LDA.w $0F39                           ; $308F45
   STA.b $00                             ; $308F48
   STZ.b $01                             ; $308F4A
@@ -1531,61 +1531,61 @@ CODE_308F40:
   LDY.b #$00                            ; $308F58
   JSR SMW_Score24ToDigits               ; $308F5A
   LDX.b #$00                            ; $308F5D
-CODE_308F5F:
+SMW_UpdateStatusBar_Loop_5:
   LDA.w $0F29,x                         ; $308F5F
-  BNE CODE_308F6E                       ; $308F62
+  BNE SMW_UpdateStatusBar_CheckCoinsToAdd; $308F62
   LDA.b #$FC                            ; $308F64
   STA.w $0F29,x                         ; $308F66
   INX                                   ; $308F69
   CPX.b #$06                            ; $308F6A
-  BNE CODE_308F5F                       ; $308F6C
-CODE_308F6E:
+  BNE SMW_UpdateStatusBar_Loop_5        ; $308F6C
+SMW_UpdateStatusBar_CheckCoinsToAdd:
   LDA.w $13CC                           ; $308F6E
-  BEQ CODE_308F8C                       ; $308F71
+  BEQ SMW_UpdateStatusBar_Check0DBE     ; $308F71
   DEC.w $13CC                           ; $308F73
   INC.w $0DBF                           ; $308F76
   LDA.w $0DBF                           ; $308F79
   CMP.b #$64                            ; $308F7C
-  BCC CODE_308F8C                       ; $308F7E
+  BCC SMW_UpdateStatusBar_Check0DBE     ; $308F7E
   INC.w $18E4                           ; $308F80
   LDA.w $0DBF                           ; $308F83
   SEC                                   ; $308F86
   SBC.b #$64                            ; $308F87
   STA.w $0DBF                           ; $308F89
-CODE_308F8C:
+SMW_UpdateStatusBar_Check0DBE:
   LDA.w $0DBE                           ; $308F8C
-  BMI CODE_308F9A                       ; $308F8F
+  BMI SMW_UpdateStatusBar_CallSplitDecimalDigits; $308F8F
   CMP.b #$62                            ; $308F91
-  BCC CODE_308F9A                       ; $308F93
+  BCC SMW_UpdateStatusBar_CallSplitDecimalDigits; $308F93
   LDA.b #$62                            ; $308F95
   STA.w $0DBE                           ; $308F97
-CODE_308F9A:
+SMW_UpdateStatusBar_CallSplitDecimalDigits:
   LDA.w $0DBE                           ; $308F9A
   INC                                   ; $308F9D
   JSR SMW_SplitDecimalDigits            ; $308F9E
   TXY                                   ; $308FA1
-  BNE CODE_308FA6                       ; $308FA2
+  BNE SMW_UpdateStatusBar_SetStatusBar_2; $308FA2
   LDX.b #$FC                            ; $308FA4
-CODE_308FA6:
+SMW_UpdateStatusBar_SetStatusBar_2:
   STX.w $0F16                           ; $308FA6
   STA.w $0F17                           ; $308FA9
   LDX.w $0DB3                           ; $308FAC
   LDA.w $0F48,x                         ; $308FAF
   CMP.b #$64                            ; $308FB2
-  BCC CODE_308FC4                       ; $308FB4
+  BCC SMW_UpdateStatusBar_CallSplitDecimalDigits_2; $308FB4
   LDA.b #$FF                            ; $308FB6
   STA.w $1425                           ; $308FB8
   LDA.w $0F48,x                         ; $308FBB
   SEC                                   ; $308FBE
   SBC.b #$64                            ; $308FBF
   STA.w $0F48,x                         ; $308FC1
-CODE_308FC4:
+SMW_UpdateStatusBar_CallSplitDecimalDigits_2:
   LDA.w $0DBF                           ; $308FC4
   JSR SMW_SplitDecimalDigits            ; $308FC7
   TXY                                   ; $308FCA
-  BNE CODE_308FCF                       ; $308FCB
+  BNE SMW_UpdateStatusBar_SetStatusBar_3; $308FCB
   LDX.b #$FC                            ; $308FCD
-CODE_308FCF:
+SMW_UpdateStatusBar_SetStatusBar_3:
   STA.w $0F14                           ; $308FCF
   STX.w $0F13                           ; $308FD2
   SEP.b #$20                            ; $308FD5
@@ -1599,16 +1599,16 @@ CODE_308FCF:
   LDY.b #$10                            ; $308FE7
   JSR SMW_Value16ToDigits               ; $308FE9
   LDX.b #$00                            ; $308FEC
-CODE_308FEE:
+SMW_UpdateStatusBar_Loop_6:
   LDA.w $0F1E,x                         ; $308FEE
-  BNE CODE_309000                       ; $308FF1
+  BNE SMW_UpdateStatusBar_Loop_7        ; $308FF1
   LDA.b #$FC                            ; $308FF3
   STA.w $0F1E,x                         ; $308FF5
   STA.w $0F03,x                         ; $308FF8
   INX                                   ; $308FFB
   CPX.b #$01                            ; $308FFC
-  BNE CODE_308FEE                       ; $308FFE
-CODE_309000:
+  BNE SMW_UpdateStatusBar_Loop_6        ; $308FFE
+SMW_UpdateStatusBar_Loop_7:
   LDA.w $0F1E,x                         ; $309000
   ASL                                   ; $309003
   TAY                                   ; $309004
@@ -1618,45 +1618,45 @@ CODE_309000:
   STA.w $0F1E,x                         ; $30900E
   INX                                   ; $309011
   CPX.b #$02                            ; $309012
-  BNE CODE_309000                       ; $309014
+  BNE SMW_UpdateStatusBar_Loop_7        ; $309014
   JSR SMW_DrawReserveItem               ; $309016
   LDA.w $0DB3                           ; $309019
-  BEQ CODE_309029                       ; $30901C
+  BEQ SMW_UpdateStatusBar_Check1422     ; $30901C
   LDX.b #$04                            ; $30901E
-CODE_309020:
+SMW_UpdateStatusBar_Loop_8:
   LDA.w $8E46,x                         ; $309020
   STA.w $0EF9,x                         ; $309023
   DEX                                   ; $309026
-  BPL CODE_309020                       ; $309027
-CODE_309029:
+  BPL SMW_UpdateStatusBar_Loop_8        ; $309027
+SMW_UpdateStatusBar_Check1422:
   LDA.w $1422                           ; $309029
   CMP.b #$05                            ; $30902C
-  BCC CODE_309032                       ; $30902E
+  BCC SMW_UpdateStatusBar_SetTemp00     ; $30902E
   LDA.b #$00                            ; $309030
-CODE_309032:
+SMW_UpdateStatusBar_SetTemp00:
   DEC                                   ; $309032
   STA.b $00                             ; $309033
   LDX.b #$00                            ; $309035
-CODE_309037:
+SMW_UpdateStatusBar_Loop_9:
   LDY.b #$FC                            ; $309037
   LDA.b $00                             ; $309039
-  BMI CODE_30903F                       ; $30903B
+  BMI SMW_UpdateStatusBar_SetStatusBar_4; $30903B
   LDY.b #$2E                            ; $30903D
-CODE_30903F:
+SMW_UpdateStatusBar_SetStatusBar_4:
   TYA                                   ; $30903F
   STA.w $0EFF,x                         ; $309040
   DEC.b $00                             ; $309043
   INX                                   ; $309045
   CPX.b #$04                            ; $309046
-  BNE CODE_309037                       ; $309048
+  BNE SMW_UpdateStatusBar_Loop_9        ; $309048
   RTS                                   ; $30904A
-DATA_30904B:
+SMW_UpdateStatusBar_Data:
   incbin "!baserom":$18104B..$181063    ; $30904B-$309062 (24 bytes)  same bytes as USA $30:8FDE; USA evidence: read at $30:9000 SBC $8FE0,y, $30:9007 SBC $8FDE,y, $30:903F SBC $8FE0,y; 2 tables; emulator reads every byte
 
 SMW_Score24ToDigits:
   SEP.b #$20                            ; $309063  24-bit value -> decimal digits at $0F15,x (powers $308FDE/$308FE0)
   STZ.w $0F15,x                         ; $309065
-CODE_309068:
+SMW_Score24ToDigits_Loop:
   REP.b #$20                            ; $309068
   LDA.b $02                             ; $30906A
   SEC                                   ; $30906C
@@ -1665,15 +1665,15 @@ CODE_309068:
   LDA.b $00                             ; $309072
   SBC.w $904B,y                         ; $309074
   STA.b $04                             ; $309077
-  BCC CODE_30908A                       ; $309079
+  BCC SMW_Score24ToDigits_Test          ; $309079
   LDA.b $06                             ; $30907B
   STA.b $02                             ; $30907D
   LDA.b $04                             ; $30907F
   STA.b $00                             ; $309081
   SEP.b #$20                            ; $309083
   INC.w $0F15,x                         ; $309085
-  BRA CODE_309068                       ; $309088
-CODE_30908A:
+  BRA SMW_Score24ToDigits_Loop          ; $309088
+SMW_Score24ToDigits_Test:
   INX                                   ; $30908A
   INY                                   ; $30908B
   INY                                   ; $30908C
@@ -1686,31 +1686,31 @@ CODE_30908A:
 
 SMW_SplitDecimalDigits:
   LDX.b #$00                            ; $309096  A -> X tens, A ones
-CODE_309098:
+SMW_SplitDecimalDigits_Loop:
   CMP.b #$0A                            ; $309098
-  BCC CODE_3090A1                       ; $30909A
+  BCC SMW_SplitDecimalDigits_Return     ; $30909A
   SBC.b #$0A                            ; $30909C
   INX                                   ; $30909E
-  BRA CODE_309098                       ; $30909F
-CODE_3090A1:
+  BRA SMW_SplitDecimalDigits_Loop       ; $30909F
+SMW_SplitDecimalDigits_Return:
   RTS                                   ; $3090A1
 
 SMW_Value16ToDigits:
   SEP.b #$20                            ; $3090A2  16-bit value -> decimal digits at $0F15,x
   STZ.w $0F15,x                         ; $3090A4
-CODE_3090A7:
+SMW_Value16ToDigits_Loop:
   REP.b #$20                            ; $3090A7
   LDA.b $02                             ; $3090A9
   SEC                                   ; $3090AB
   SBC.w $904D,y                         ; $3090AC
   STA.b $06                             ; $3090AF
-  BCC CODE_3090BE                       ; $3090B1
+  BCC SMW_Value16ToDigits_Test          ; $3090B1
   LDA.b $06                             ; $3090B3
   STA.b $02                             ; $3090B5
   SEP.b #$20                            ; $3090B7
   INC.w $0F15,x                         ; $3090B9
-  BRA CODE_3090A7                       ; $3090BC
-CODE_3090BE:
+  BRA SMW_Value16ToDigits_Loop          ; $3090BC
+SMW_Value16ToDigits_Test:
   INX                                   ; $3090BE
   INY                                   ; $3090BF
   INY                                   ; $3090C0
@@ -1724,21 +1724,21 @@ CODE_3090BE:
 SMW_DrawReserveItem:
   LDY.b #$E0                            ; $3090CA  item box $0DC2 -> OAM $0200,y
   BIT.w $0D9B                           ; $3090CC
-  BVC CODE_3090DF                       ; $3090CF
+  BVC SMW_DrawReserveItem_CheckItemBox  ; $3090CF
   LDY.b #$00                            ; $3090D1
   LDA.w $0D9B                           ; $3090D3
   CMP.b #$C1                            ; $3090D6
-  BEQ CODE_3090DF                       ; $3090D8
+  BEQ SMW_DrawReserveItem_CheckItemBox  ; $3090D8
   LDA.b #$F0                            ; $3090DA
   STA.w $0201,y                         ; $3090DC
-CODE_3090DF:
+SMW_DrawReserveItem_CheckItemBox:
   STY.b $01                             ; $3090DF
   LDY.w $0DC2                           ; $3090E1
-  BEQ CODE_309121                       ; $3090E4
+  BEQ SMW_DrawReserveItem_Return        ; $3090E4
   LDA.w $8E52,y                         ; $3090E6
   STA.b $00                             ; $3090E9
   CPY.b #$03                            ; $3090EB
-  BNE CODE_3090FC                       ; $3090ED
+  BNE SMW_DrawReserveItem_SetOAM        ; $3090ED
   LDA.b $13                             ; $3090EF
   LSR                                   ; $3090F1
   AND.b #$03                            ; $3090F2
@@ -1747,7 +1747,7 @@ CODE_3090DF:
   LDA.w $8E4F,y                         ; $3090F6
   PLY                                   ; $3090F9
   STA.b $00                             ; $3090FA
-CODE_3090FC:
+SMW_DrawReserveItem_SetOAM:
   LDY.b $01                             ; $3090FC
   LDA.b #$78                            ; $3090FE
   STA.w $0200,y                         ; $309100
@@ -1765,23 +1765,23 @@ CODE_3090FC:
   TAY                                   ; $30911B
   LDA.b #$02                            ; $30911C
   STA.w $0420,y                         ; $30911E
-CODE_309121:
+SMW_DrawReserveItem_Return:
   RTS                                   ; $309121
-DATA_309122:
+SMW_Value16ToDigits_Data:
   incbin "!baserom":$181122..$1811EC    ; $309122-$3091EB (202 bytes)  same bytes as USA $30:90B5; USA evidence: read at $30:91CD LDA $911D,x, $30:91D3 LDA $914E,x, $30:91FA LDA $90B5,x, $30:9202 LDA $90E9,x; 4 tables, each to the next table; emulator reads 89 of 202 bytes
 
 SMW_RunPlayerState0AOrSet0DC0:
   LDA.b $71                             ; $3091EC  end of level load: $71 = $0A -> SMW_RunPlayerState, else $0DC0 = $1E unless $141A
   CMP.b #$0A                            ; $3091EE
-  BNE CODE_3091F7                       ; $3091F0
+  BNE SMW_RunPlayerState0AOrSet0DC0_Check141A; $3091F0
   JSR SMW_RunPlayerState                ; $3091F2
-  BRA CODE_309201                       ; $3091F5
-CODE_3091F7:
+  BRA SMW_RunPlayerState0AOrSet0DC0_Return; $3091F5
+SMW_RunPlayerState0AOrSet0DC0_Check141A:
   LDA.w $141A                           ; $3091F7
-  BNE CODE_309201                       ; $3091FA
+  BNE SMW_RunPlayerState0AOrSet0DC0_Return; $3091FA
   LDA.b #$1E                            ; $3091FC
   STA.w $0DC0                           ; $3091FE
-CODE_309201:
+SMW_RunPlayerState0AOrSet0DC0_Return:
   RTS                                   ; $309201
 
 SMW_SetupLevelIntroText:
@@ -1789,30 +1789,30 @@ SMW_SetupLevelIntroText:
   LDX.b #$00                            ; $309205
   LDA.b #$B0                            ; $309207
   LDY.w $1425                           ; $309209
-  BEQ CODE_30921B                       ; $30920C
+  BEQ SMW_SetupLevelIntroText_SetTemp00 ; $30920C
   STZ.w $0F31                           ; $30920E
   STZ.w $0F32                           ; $309211
   STZ.w $0F33                           ; $309214
   LDX.b #$26                            ; $309217
   LDA.b #$A4                            ; $309219
-CODE_30921B:
+SMW_SetupLevelIntroText_SetTemp00:
   STA.b $00                             ; $30921B
   STZ.b $01                             ; $30921D
   LDY.b #$70                            ; $30921F
-CODE_309221:
+SMW_SetupLevelIntroText_Loop:
   JSR SMW_DrawIntroTextColumn           ; $309221
   INX                                   ; $309224
   CPX.b #$08                            ; $309225
-  BNE CODE_309230                       ; $309227
+  BNE SMW_SetupLevelIntroText_Test      ; $309227
   LDA.w $0DB3                           ; $309229
-  BEQ CODE_309230                       ; $30922C
+  BEQ SMW_SetupLevelIntroText_Test      ; $30922C
   LDX.b #$0E                            ; $30922E
-CODE_309230:
+SMW_SetupLevelIntroText_Test:
   TYA                                   ; $309230
   SEC                                   ; $309231
   SBC.b #$08                            ; $309232
   TAY                                   ; $309234
-  BNE CODE_309221                       ; $309235
+  BNE SMW_SetupLevelIntroText_Loop      ; $309235
   JMP SMW_PackOAMSizeBits               ; $309237
 
 SMW_DrawIntroTextColumn:
@@ -1826,9 +1826,9 @@ SMW_DrawIntroTextColumn:
   SEC                                   ; $30924E
   SBC.b #$08                            ; $30924F
   STA.b $00                             ; $309251
-  BCS CODE_309257                       ; $309253
+  BCS SMW_DrawIntroTextColumn_SetOAMSize; $309253
   DEC.b $01                             ; $309255
-CODE_309257:
+SMW_DrawIntroTextColumn_SetOAMSize:
   PHY                                   ; $309257
   TYA                                   ; $309258
   LSR                                   ; $309259
@@ -1840,7 +1840,7 @@ CODE_309257:
   STA.w $0463,y                         ; $309263
   PLY                                   ; $309266
   LDA.w $9122,x                         ; $309267
-  BMI CODE_30927F                       ; $30926A
+  BMI SMW_DrawIntroTextColumn_Return    ; $30926A
   STA.w $030A,y                         ; $30926C
   LDA.w $9156,x                         ; $30926F
   STA.w $030E,y                         ; $309272
@@ -1848,7 +1848,7 @@ CODE_309257:
   STA.w $0309,y                         ; $309277
   LDA.b #$70                            ; $30927A
   STA.w $030D,y                         ; $30927C
-CODE_30927F:
+SMW_DrawIntroTextColumn_Return:
   RTS                                   ; $30927F
 
 SMW_UploadPalette:
@@ -1856,24 +1856,24 @@ SMW_UploadPalette:
   STZ.w $0704                           ; $309283
   STZ.w $2121                           ; $309286
   LDX.b #$06                            ; $309289
-CODE_30928B:
+SMW_UploadPalette_Loop:
   LDA.w $929A,x                         ; $30928B
   STA.w $4320,x                         ; $30928E
   DEX                                   ; $309291
-  BPL CODE_30928B                       ; $309292
+  BPL SMW_UploadPalette_Loop            ; $309292
   LDA.b #$04                            ; $309294
   STA.w $420B                           ; $309296
   RTS                                   ; $309299
-DATA_30929A:
+SMW_UploadPalette_Data:
   incbin "!baserom":$18129A..$1812A1    ; $30929A-$3092A0 (7 bytes)  same bytes as USA $30:922D; USA evidence: read at $30:921E LDA $922D,x; table; emulator reads every byte
 
 SMW_InitWindowHDMAChannel7:
   LDX.b #$04                            ; $3092A1  $4370-$4374 from $30925B, then SMW_DisableHDMAClearWindow
-CODE_3092A3:
-  LDA.w DATA_3092C8,x                   ; $3092A3
+SMW_InitWindowHDMAChannel7_Loop:
+  LDA.w SMW_InitWindowHDMAChannel7_DMA7Table,x; $3092A3
   STA.w $4370,x                         ; $3092A6
   DEX                                   ; $3092A9
-  BPL CODE_3092A3                       ; $3092AA
+  BPL SMW_InitWindowHDMAChannel7_Loop   ; $3092AA
   LDA.b #$00                            ; $3092AC
   STA.w $4377                           ; $3092AE
 
@@ -1884,15 +1884,15 @@ SMW_ClearWindowHDMATable:
   REP.b #$10                            ; $3092B4  $04A0-$065F = $FF,$00 pairs
   LDX.w #$01DE                          ; $3092B6
   LDA.b #$FF                            ; $3092B9
-CODE_3092BB:
+SMW_ClearWindowHDMATable_Loop:
   STA.w $04A0,x                         ; $3092BB
   STZ.w $04A1,x                         ; $3092BE
   DEX                                   ; $3092C1
   DEX                                   ; $3092C2
-  BPL CODE_3092BB                       ; $3092C3
+  BPL SMW_ClearWindowHDMATable_Loop     ; $3092C3
   SEP.b #$10                            ; $3092C5
   RTS                                   ; $3092C7
-DATA_3092C8:
+SMW_InitWindowHDMAChannel7_DMA7Table:
 ; data, 12 bytes (extent guessed); from read at $3092A3
   incbin "!baserom":$1812C8..$1812D4    ; $3092C8-$3092D3 (12 bytes)  EUR copy of USA $30:925B: EUR reader $30:92A3 LDA $92C8,x (USA $30:9236); the register bytes point at the EUR HDMA table $30:92CD; USA evidence: window HDMA channel 7 setup: 5 register bytes ($41 indirect, $2126, table $30:9260) copied to $4370-$4374 at $30:9236 with X = 4..0, then the 7-byte indirect HDMA table they point at ($F0 lines -> $04A0, $F0 lines -> $0580, $00 end); emulator reads every byte
 
@@ -1903,14 +1903,14 @@ SMW_ResetWindowHDMA:
   BCS SMW_EnableWindowHDMA              ; $3092DB
   REP.b #$10                            ; $3092DD
   LDX.w #$01DE                          ; $3092DF
-CODE_3092E2:
+SMW_ResetWindowHDMA_Loop:
   STZ.w $04A0,x                         ; $3092E2
   LDA.b #$FF                            ; $3092E5
   STA.w $04A1,x                         ; $3092E7
   INX                                   ; $3092EA
   INX                                   ; $3092EB
   CPX.w #$01E0                          ; $3092EC
-  BCC CODE_3092E2                       ; $3092EF
+  BCC SMW_ResetWindowHDMA_Loop          ; $3092EF
 
 SMW_EnableWindowHDMA:
   LDA.b #$80                            ; $3092F1  $0D9F = $80
@@ -1922,7 +1922,7 @@ SMW_ResetWindowHDMAFromLine66:
   JSR SMW_ClearWindowHDMATable          ; $3092F9  clear table, entries from $04A0+$198 = (0,$FF), $0D9F = $80
   REP.b #$10                            ; $3092FC
   LDX.w #$0198                          ; $3092FE
-  BRA CODE_3092E2                       ; $309301
+  BRA SMW_ResetWindowHDMA_Loop          ; $309301
 
 SMW_InitScrollHDMA:
   LDA.b #$58                            ; $309303  HDMA channels 5-7 from $3092F7/$3092FC/$309301, tables at $04A0
@@ -1933,7 +1933,7 @@ SMW_InitScrollHDMA:
   STZ.w $04B3                           ; $309311
   STZ.w $04BD                           ; $309314
   LDX.b #$04                            ; $309317
-CODE_309319:
+SMW_InitScrollHDMA_Loop:
   LDA.w $9364,x                         ; $309319
   STA.w $4350,x                         ; $30931C
   LDA.w $9369,x                         ; $30931F
@@ -1941,7 +1941,7 @@ CODE_309319:
   LDA.w $936E,x                         ; $309325
   STA.w $4370,x                         ; $309328
   DEX                                   ; $30932B
-  BPL CODE_309319                       ; $30932C
+  BPL SMW_InitScrollHDMA_Loop           ; $30932C
   LDA.b #$00                            ; $30932E
   STA.w $4357                           ; $309330
   STA.w $4367                           ; $309333
@@ -1953,7 +1953,7 @@ SMW_UpdateScrollHDMA:
   REP.b #$30                            ; $30933E  $1A-$20 and $1462.. into the $04A0 HDMA tables
   LDY.w #$0008                          ; $309340
   LDX.w #$0014                          ; $309343
-CODE_309346:
+SMW_UpdateScrollHDMA_Loop:
   LDA.w $001A,y                         ; $309346
   STA.w $04A1,x                         ; $309349
   STA.w $04A4,x                         ; $30934C
@@ -1967,16 +1967,16 @@ CODE_309346:
   DEY                                   ; $30935C
   DEY                                   ; $30935D
   DEY                                   ; $30935E
-  BPL CODE_309346                       ; $30935F
+  BPL SMW_UpdateScrollHDMA_Loop         ; $30935F
   SEP.b #$30                            ; $309361
   RTS                                   ; $309363
-DATA_309364:
+SMW_InitWindowHDMAChannel7_DMA7Table_2:
   incbin "!baserom":$181364..$181373    ; $309364-$309372 (15 bytes)  same bytes as USA $30:92F7; USA evidence: read at $30:92AC LDA $92F7,x, $30:92B2 LDA $92FC,x, $30:92B8 LDA $9301,x; 3 tables; emulator reads every byte
 
 SMW_RunGameMode:
   LDA.w $0100                           ; $309373  JSL SMW_JumpEngine on $0100
   JSL SMW_JumpEngine                    ; $309376
-DATA_30937A:
+SMW_RunGameMode_Ptrs:
   dw SMW_GM_InitFirstScreen             ; $30937A
   dw SMW_GM_LoadTitleGfx                ; $30937C
   dw SMW_GM_Fade                        ; $30937E
@@ -2075,19 +2075,19 @@ SMW_GM_LoadTitleGfx:
 
 SMW_IncGameMode:
   INC.w $0100                           ; $30943A  INC $0100, RTS
-CODE_30943D:
+SMW_IncGameMode_Return:
   RTS                                   ; $30943D
 SMW_GameMode_06:
   JSR SMW_ReadControllerPortBits        ; $30943E
   JSR SMW_CheckAnyButton                ; $309441
-  BEQ CODE_309451                       ; $309444
+  BEQ SMW_GameMode_06_Dec1DF5           ; $309444
   LDA.b #$EC                            ; $309446
   JSR SMW_SetCircleRadiusAndBuild       ; $309448
   INC.w $0100                           ; $30944B
   JMP SMW_TitleStartGame                ; $30944E
-CODE_309451:
+SMW_GameMode_06_Dec1DF5:
   DEC.w $1DF5                           ; $309451
-  BNE CODE_30943D                       ; $309454
+  BNE SMW_IncGameMode_Return            ; $309454
   INC.w $1DF5                           ; $309456
   LDA.w $1433                           ; $309459
   CLC                                   ; $30945C
@@ -2105,7 +2105,7 @@ SMW_BuildCenteredCircleWindow:
   LDA.b #$78                            ; $30946D
   STA.b $01                             ; $30946F
   JMP SMW_BuildCircleWindowHDMA         ; $309471
-DATA_309474:
+SMW_SetMainSubScreens_Data:
   incbin "!baserom":$181474..$18148B    ; $309474-$30948A (23 bytes)  same bytes as USA $30:9421; USA evidence: read at $2B:CC6B LDA $309420,x, $30:944E LDA $9420,x, $30:9454 LDA $9428,x, $30:9487 LDA $9430,x; 2 tables; emulator reads every byte
 SMW_GM_LoadCutscene:
   JSR SMW_ClearLayer3AndOAM             ; $30948B  mode 19: tables indexed by $13C6
@@ -2124,7 +2124,7 @@ SMW_GM_LoadCutscene:
   LDA.b #$01                            ; $3094B0
   STA.w $192D                           ; $3094B2
   CPX.b #$08                            ; $3094B5
-  BNE CODE_3094D5                       ; $3094B7
+  BNE SMW_GM_LoadCutscene_SetMusic      ; $3094B7
   JSR SMW_UploadGfx2FToVRAM4600         ; $3094B9
   LDA.b #$D2                            ; $3094BC
   STA.b $12                             ; $3094BE
@@ -2134,8 +2134,8 @@ SMW_GM_LoadCutscene:
   JSR SMW_DisableHDMAClearWindow        ; $3094CA
   INC.w $1931                           ; $3094CD
   INC.w $192B                           ; $3094D0
-  BRA CODE_3094FA                       ; $3094D3
-CODE_3094D5:
+  BRA SMW_GM_LoadCutscene_CallUploadLevelGfx; $3094D3
+SMW_GM_LoadCutscene_SetMusic:
   LDA.b #$15                            ; $3094D5
   STA.w $1DFB                           ; $3094D7
   LDA.w $9483,x                         ; $3094DA
@@ -2151,15 +2151,15 @@ CODE_3094D5:
   STA.b $96                             ; $3094F3
   SEP.b #$20                            ; $3094F5
   INC.w $148F                           ; $3094F7
-CODE_3094FA:
+SMW_GM_LoadCutscene_CallUploadLevelGfx:
   JSR SMW_UploadLevelGfx                ; $3094FA
   JSR SMW_LoadLevelPalettes             ; $3094FD
   JSR SMW_UploadPalette                 ; $309500
   LDX.b #$0B                            ; $309503
-CODE_309505:
+SMW_GM_LoadCutscene_Loop:
   STZ.b $1A,x                           ; $309505
   DEX                                   ; $309507
-  BPL CODE_309505                       ; $309508
+  BPL SMW_GM_LoadCutscene_Loop          ; $309508
   LDA.b #$20                            ; $30950A
   STA.b $64                             ; $30950C
   JSR SMW_ClearPowerTimersOnLoad        ; $30950E
@@ -2173,26 +2173,26 @@ SMW_GM_Cutscene:
   JSL $7F8000                           ; $309520  mode 1B
   LDA.w $13C6                           ; $309524
   CMP.b #$08                            ; $309527
-  BEQ CODE_30957A                       ; $309529
+  BEQ SMW_GM_Cutscene_CallCutsceneFrame ; $309529
   LDA.b $17                             ; $30952B
   AND.b #$00                            ; $30952D
   CMP.b #$30                            ; $30952F
-  BNE CODE_30954C                       ; $309531
+  BNE SMW_GM_Cutscene_CallRunCutscene   ; $309531
   LDA.b $15                             ; $309533
   AND.b #$08                            ; $309535
-  BEQ CODE_309546                       ; $309537
+  BEQ SMW_GM_Cutscene_SetGameMode       ; $309537
   LDA.w $13C6                           ; $309539
   INC                                   ; $30953C
   CMP.b #$09                            ; $30953D
-  BCC CODE_309543                       ; $30953F
+  BCC SMW_GM_Cutscene_SetCutscene       ; $30953F
   LDA.b #$01                            ; $309541
-CODE_309543:
+SMW_GM_Cutscene_SetCutscene:
   STA.w $13C6                           ; $309543
-CODE_309546:
+SMW_GM_Cutscene_SetGameMode:
   LDA.b #$18                            ; $309546
   STA.w $0100                           ; $309548
   RTS                                   ; $30954B
-CODE_30954C:
+SMW_GM_Cutscene_CallRunCutscene:
   JSL SMW_RunCutscene                   ; $30954C
   REP.b #$20                            ; $309550
   LDA.b $1A                             ; $309552
@@ -2215,7 +2215,7 @@ CODE_30954C:
   STA.b $71                             ; $309572
   JSR SMW_ProcessPlayer                 ; $309574
   JMP SMW_PackOAMSizeBits               ; $309577
-CODE_30957A:
+SMW_GM_Cutscene_CallCutsceneFrame:
   JSL SMW_CutsceneFrame                 ; $30957A
   JMP SMW_PackOAMSizeBits               ; $30957E
 
@@ -2228,13 +2228,13 @@ SMW_UploadGfx2FToVRAM4600:
   LDA.w #$4600                          ; $30958E
   STA.w $2116                           ; $309591
   LDX.w #$0200                          ; $309594
-CODE_309597:
+SMW_UploadGfx2FToVRAM4600_Loop:
   LDA.b [$00]                           ; $309597
   STA.w $2118                           ; $309599
   INC.b $00                             ; $30959C
   INC.b $00                             ; $30959E
   DEX                                   ; $3095A0
-  BNE CODE_309597                       ; $3095A1
+  BNE SMW_UploadGfx2FToVRAM4600_Loop    ; $3095A1
   SEP.b #$30                            ; $3095A3
   RTS                                   ; $3095A5
 SMW_GM_LoadEnding:
@@ -2269,16 +2269,16 @@ SMW_GM_LoadCreditsPage:
   JSL SMW_LoadLevel                     ; $3095F1
   LDA.w $1DE9                           ; $3095F5
   CMP.b #$0A                            ; $3095F8
-  BNE CODE_309603                       ; $3095FA
+  BNE SMW_GM_LoadCreditsPage_Test       ; $3095FA
   LDA.b #$13                            ; $3095FC
   STA.w $192B                           ; $3095FE
-  BRA CODE_30960C                       ; $309601
-CODE_309603:
+  BRA SMW_GM_LoadCreditsPage_CallUploadLevelGfx; $309601
+SMW_GM_LoadCreditsPage_Test:
   CMP.b #$0C                            ; $309603
-  BNE CODE_30960C                       ; $309605
+  BNE SMW_GM_LoadCreditsPage_CallUploadLevelGfx; $309605
   LDA.b #$17                            ; $309607
   STA.w $192B                           ; $309609
-CODE_30960C:
+SMW_GM_LoadCreditsPage_CallUploadLevelGfx:
   JSR SMW_UploadLevelGfx                ; $30960C
   JSR SMW_LoadLevelPalettes             ; $30960F
   JSL SMW_DrawInitialLevelTilemaps      ; $309612
@@ -2286,16 +2286,16 @@ CODE_30960C:
   JSL SMW_InitCreditsPage               ; $309619
   LDA.w $1DE9                           ; $30961D
   CMP.b #$0C                            ; $309620
-  BNE CODE_309635                       ; $309622
+  BNE SMW_GM_LoadCreditsPage_CallUploadPalette; $309622
   LDX.b #$0B                            ; $309624
-CODE_309626:
+SMW_GM_LoadCreditsPage_Loop:
   LDA.w $B3B0,x                         ; $309626
   STA.w $0807,x                         ; $309629
   LDA.w $B3BC,x                         ; $30962C
   STA.w $0827,x                         ; $30962F
   DEX                                   ; $309632
-  BPL CODE_309626                       ; $309633
-CODE_309635:
+  BPL SMW_GM_LoadCreditsPage_Loop       ; $309633
+SMW_GM_LoadCreditsPage_CallUploadPalette:
   JSR SMW_UploadPalette                 ; $309635
   JSR SMW_InitScrollHDMA                ; $309638
   JSR SMW_UploadStripeByIndex           ; $30963B
@@ -2331,7 +2331,7 @@ SMW_GM_LoadFinalScreen:
   JSR SMW_UploadLevelGfx                ; $30967B
   JSR SMW_LoadLevelPalettes             ; $30967E
   LDX.b #$0B                            ; $309681
-CODE_309683:
+SMW_GM_LoadFinalScreen_Loop:
   LDA.w $B6FE,x                         ; $309683
   STA.w $08A7,x                         ; $309686
   LDA.w $B70A,x                         ; $309689
@@ -2339,7 +2339,7 @@ CODE_309683:
   LDA.w $B716,x                         ; $30968F
   STA.w $08E7,x                         ; $309692
   DEX                                   ; $309695
-  BPL CODE_309683                       ; $309696
+  BPL SMW_GM_LoadFinalScreen_Loop       ; $309696
   JSR SMW_UploadPalette                 ; $309698
   LDA.b #$D5                            ; $30969B
   STA.b $12                             ; $30969D
@@ -2354,33 +2354,33 @@ SMW_GM_FinalScreenIdle:
 SMW_GM_PrepareLevelIntro:
   JSR SMW_ClearLayer3AndOAM             ; $3096B1  mode 10: big-text message ("start") setup unless bonus/no-intro level
   LDA.w $1425                           ; $3096B4
-  BNE CODE_3096CB                       ; $3096B7
+  BNE SMW_GM_PrepareLevelIntro_CallSetupLevelIntroText; $3096B7
   LDA.w $141A                           ; $3096B9
   ORA.w $141D                           ; $3096BC
   ORA.w $0109                           ; $3096BF
-  BNE CODE_3096CE                       ; $3096C2
+  BNE SMW_GM_PrepareLevelIntro_GoToInitFadeIn; $3096C2
   LDA.w $13C1                           ; $3096C4
   CMP.b #$56                            ; $3096C7
-  BEQ CODE_3096CE                       ; $3096C9
-CODE_3096CB:
+  BEQ SMW_GM_PrepareLevelIntro_GoToInitFadeIn; $3096C9
+SMW_GM_PrepareLevelIntro_CallSetupLevelIntroText:
   JSR SMW_SetupLevelIntroText           ; $3096CB
-CODE_3096CE:
+SMW_GM_PrepareLevelIntro_GoToInitFadeIn:
   JMP SMW_InitFadeIn                    ; $3096CE
 SMW_GM_LoadTitleLevel:
   STZ.w $4200                           ; $3096D1  mode 03: clear RAM, music, $0109=$EB then falls into the level loader
   JSR SMW_ClearRAM                      ; $3096D4
   LDX.b #$07                            ; $3096D7
   LDA.b #$FF                            ; $3096D9
-CODE_3096DB:
+SMW_GM_LoadTitleLevel_Loop:
   STA.w $0101,x                         ; $3096DB
   DEX                                   ; $3096DE
-  BPL CODE_3096DB                       ; $3096DF
+  BPL SMW_GM_LoadTitleLevel_Loop        ; $3096DF
   LDA.w $0109                           ; $3096E1
-  BNE CODE_3096EE                       ; $3096E4
+  BNE SMW_GM_LoadTitleLevel_LoadEB      ; $3096E4
   JSR SMW_UploadMusicBank_4E98E9        ; $3096E6
   LDA.b #$01                            ; $3096E9
   STA.w $1DFB                           ; $3096EB
-CODE_3096EE:
+SMW_GM_LoadTitleLevel_LoadEB:
   LDA.b #$EB                            ; $3096EE
   LDY.b #$00                            ; $3096F0
 
@@ -2391,22 +2391,22 @@ SMW_GM_LoadLevel:
   STZ.w $4200                           ; $3096F8  mode 11
   JSR SMW_ClearControllerInput          ; $3096FB
   LDA.w $141A                           ; $3096FE
-  BNE CODE_30970C                       ; $309701
+  BNE SMW_GM_LoadLevel_Clear13D5        ; $309701
   LDA.w $141D                           ; $309703
-  BEQ CODE_30970C                       ; $309706
+  BEQ SMW_GM_LoadLevel_Clear13D5        ; $309706
   JSL SMW_LoadOverworldMap              ; $309708
-CODE_30970C:
+SMW_GM_LoadLevel_Clear13D5:
   STZ.w $13D5                           ; $30970C
   STZ.w $13D9                           ; $30970F
   LDA.b #$50                            ; $309712
   STA.w $13D6                           ; $309714
   JSL SMW_InitLevelEntry                ; $309717
   LDX.b #$07                            ; $30971B
-CODE_30971D:
+SMW_GM_LoadLevel_Loop:
   LDA.b $1A,x                           ; $30971D
   STA.w $1462,x                         ; $30971F
   DEX                                   ; $309722
-  BPL CODE_30971D                       ; $309723
+  BPL SMW_GM_LoadLevel_Loop             ; $309723
   JSR SMW_UploadLevelMusicBank          ; $309725
   JSR SMW_ClearPowerTimersOnLoad        ; $309728
   LDA.b #$20                            ; $30972B
@@ -2416,25 +2416,25 @@ CODE_30971D:
   JSL SMW_UpdateScreenScroll            ; $309735
   JSL SMW_LoadLevel                     ; $309739
   LDA.w $0109                           ; $30973D
-  BEQ CODE_30974B                       ; $309740
+  BEQ SMW_GM_LoadLevel_CheckLevelMusic  ; $309740
   CMP.b #$E9                            ; $309742
-  BNE CODE_309763                       ; $309744
+  BNE SMW_GM_LoadLevel_ClearBrightness  ; $309744
   LDA.b #$13                            ; $309746
   STA.w $0DDA                           ; $309748
-CODE_30974B:
+SMW_GM_LoadLevel_CheckLevelMusic:
   LDA.w $0DDA                           ; $30974B
   CMP.b #$40                            ; $30974E
-  BCS CODE_30975E                       ; $309750
+  BCS SMW_GM_LoadLevel_SetLevelMusic    ; $309750
   LDY.w $0D9B                           ; $309752
   CPY.b #$C1                            ; $309755
-  BNE CODE_30975B                       ; $309757
+  BNE SMW_GM_LoadLevel_SetMusic         ; $309757
   LDA.b #$16                            ; $309759
-CODE_30975B:
+SMW_GM_LoadLevel_SetMusic:
   STA.w $1DFB                           ; $30975B
-CODE_30975E:
+SMW_GM_LoadLevel_SetLevelMusic:
   AND.b #$BF                            ; $30975E
   STA.w $0DDA                           ; $309760
-CODE_309763:
+SMW_GM_LoadLevel_ClearBrightness:
   STZ.w $0DAE                           ; $309763
   STZ.w $0DAF                           ; $309766
   INC.w $0100                           ; $309769
@@ -2450,31 +2450,31 @@ SMW_GM_LoadGameOver:
 SMW_GameMode_17:
   JSL $7F8000                           ; $30977C
   LDA.w $143C                           ; $309780
-  BNE CODE_3097B3                       ; $309783
+  BNE SMW_GameMode_17_Next              ; $309783
   DEC.w $143D                           ; $309785
   LDY.w $143D                           ; $309788
   CPY.b #$30                            ; $30978B
-  BCS CODE_3097B6                       ; $30978D
+  BCS SMW_GameMode_17_Set143C           ; $30978D
   LDA.w $0DBE                           ; $30978F
-  BPL CODE_3097B0                       ; $309792
+  BPL SMW_GameMode_17_GoToFadeToGameMode0B; $309792
   STZ.w $0DC1                           ; $309794
   LDA.w $0DB4                           ; $309797
   ORA.w $0DB5                           ; $30979A
-  BPL CODE_3097B0                       ; $30979D
+  BPL SMW_GameMode_17_GoToFadeToGameMode0B; $30979D
   LDX.b #$0C                            ; $30979F
-CODE_3097A1:
+SMW_GameMode_17_Loop:
   STZ.w $1F2F,x                         ; $3097A1
   STZ.w $0006,x                         ; $3097A4
   STZ.w $1FEE,x                         ; $3097A7
   DEX                                   ; $3097AA
-  BPL CODE_3097A1                       ; $3097AB
+  BPL SMW_GameMode_17_Loop              ; $3097AB
   INC.w $13C9                           ; $3097AD
-CODE_3097B0:
+SMW_GameMode_17_GoToFadeToGameMode0B:
   JMP SMW_FadeToGameMode0B              ; $3097B0
-CODE_3097B3:
+SMW_GameMode_17_Next:
   SEC                                   ; $3097B3
   SBC.b #$04                            ; $3097B4
-CODE_3097B6:
+SMW_GameMode_17_Set143C:
   STA.w $143C                           ; $3097B6
   CLC                                   ; $3097B9
   ADC.b #$A0                            ; $3097BA
@@ -2482,9 +2482,9 @@ CODE_3097B6:
   ROL.b $01                             ; $3097BE
   LDX.w $143B                           ; $3097C0
   LDY.b #$48                            ; $3097C3
-CODE_3097C5:
+SMW_GameMode_17_Loop_2:
   CPY.b #$28                            ; $3097C5
-  BNE CODE_3097D6                       ; $3097C7
+  BNE SMW_GameMode_17_CallDrawIntroTextColumn; $3097C7
   LDA.b #$78                            ; $3097C9
   SEC                                   ; $3097CB
   SBC.w $143C                           ; $3097CC
@@ -2492,14 +2492,14 @@ CODE_3097C5:
   ROL                                   ; $3097D1
   EOR.b #$01                            ; $3097D2
   STA.b $01                             ; $3097D4
-CODE_3097D6:
+SMW_GameMode_17_CallDrawIntroTextColumn:
   JSR SMW_DrawIntroTextColumn           ; $3097D6
   INX                                   ; $3097D9
   TYA                                   ; $3097DA
   SEC                                   ; $3097DB
   SBC.b #$08                            ; $3097DC
   TAY                                   ; $3097DE
-  BNE CODE_3097C5                       ; $3097DF
+  BNE SMW_GameMode_17_Loop_2            ; $3097DF
   JMP SMW_PackOAMSizeBits               ; $3097E1
 
 SMW_InitMode7Level:
@@ -2516,24 +2516,24 @@ SMW_InitMode7Level:
   STA.w $1931                           ; $3097FD
   JSL SMW_InitMode7Tilemap              ; $309800
   BIT.w $0D9B                           ; $309804
-  BVC CODE_309829                       ; $309807
+  BVC SMW_InitMode7Level_CallLoadMode7LevelPalettes; $309807
   JSR SMW_InitMode7Arena                ; $309809
   LDY.w $13FC                           ; $30980C
   CPY.b #$03                            ; $30980F
-  BCC CODE_309819                       ; $309811
-  BNE CODE_309863                       ; $309813
+  BCC SMW_InitMode7Level_Set13F9        ; $309811
+  BNE SMW_InitMode7Level_Load13         ; $309813
   LDA.b #$18                            ; $309815
-  BRA CODE_309824                       ; $309817
-CODE_309819:
+  BRA SMW_InitMode7Level_DecTileset     ; $309817
+SMW_InitMode7Level_Set13F9:
   LDA.b #$03                            ; $309819
   STA.w $13F9                           ; $30981B
   LDA.b #$C8                            ; $30981E
   STA.b $3F                             ; $309820
   LDA.b #$12                            ; $309822
-CODE_309824:
+SMW_InitMode7Level_DecTileset:
   DEC.w $1931                           ; $309824
-  BRA CODE_309865                       ; $309827
-CODE_309829:
+  BRA SMW_InitMode7Level_SetSpriteGfxSet; $309827
+SMW_InitMode7Level_CallLoadMode7LevelPalettes:
   JSR SMW_LoadMode7LevelPalettes        ; $309829
   JSR SMW_ResetWindowHDMAFromLine66     ; $30982C
   LDX.b #$50                            ; $30982F
@@ -2557,9 +2557,9 @@ CODE_309829:
   LDA.w #$0010                          ; $30985C
   STA.b $3C                             ; $30985F
   SEP.b #$20                            ; $309861
-CODE_309863:
+SMW_InitMode7Level_Load13:
   LDA.b #$13                            ; $309863
-CODE_309865:
+SMW_InitMode7Level_SetSpriteGfxSet:
   STA.w $192B                           ; $309865
   JSR SMW_UploadLevelGfx                ; $309868
   LDA.b #$11                            ; $30986B
@@ -2588,20 +2588,20 @@ SMW_RunPlayerAndSpritesOnce:
 SMW_UpdateMode7Level:
   JSR SMW_CalcMode7Matrix               ; $3098A5  SMW_CalcMode7Matrix, then $33C0C6 or the $0D9B bit-6 path
   BIT.w $0D9B                           ; $3098A8
-  BVC CODE_3098B0                       ; $3098AB
+  BVC SMW_UpdateMode7Level_Next         ; $3098AB
   JMP SMW_UpdateMode7BossLevel          ; $3098AD
-CODE_3098B0:
+SMW_UpdateMode7Level_Next:
   JSL $7F8000                           ; $3098B0
   JSL SMW_DrawFloorRowMode7             ; $3098B4
   RTS                                   ; $3098B8
-DATA_3098B9:
+SMW_UploadMode7AnimTiles_VMADDLTable:
 ; data, 24 bytes (extent guessed); from read at $30992E
   incbin "!baserom":$1818B9..$1818D1    ; $3098B9-$3098D0 (24 bytes)  same bytes as USA $30:9861; USA evidence: read at $30:98D6 LDA $9861,y; table; emulator reads every byte
 
 SMW_UploadMode7AnimTiles:
   LDA.w $0D9B                           ; $3098D1  NMI: $80 bytes from $7E:(table $35BA43 by $14) -> VRAM $7800
   LSR                                   ; $3098D4
-  BCS CODE_309909                       ; $3098D5
+  BCS SMW_UploadMode7AnimTiles_Test     ; $3098D5
   LDA.b $14                             ; $3098D7
   LSR                                   ; $3098D9
   LSR                                   ; $3098DA
@@ -2614,7 +2614,7 @@ SMW_UploadMode7AnimTiles:
   STA.w $4320                           ; $3098E8
   LDA.w #$7800                          ; $3098EB
   STA.w $2116                           ; $3098EE
-  LDA.l DATA_35BA53,x                   ; $3098F1
+  LDA.l SMW_UploadMode7AnimTiles_DMA2Table,x; $3098F1
   STA.w $4322                           ; $3098F5
   LDY.b #$7E                            ; $3098F8
   STY.w $4324                           ; $3098FA
@@ -2623,14 +2623,14 @@ SMW_UploadMode7AnimTiles:
   LDY.b #$04                            ; $309903
   STY.w $420B                           ; $309905
   CLC                                   ; $309908
-CODE_309909:
+SMW_UploadMode7AnimTiles_Test:
   REP.b #$20                            ; $309909
   LDA.w #$0004                          ; $30990B
   LDY.b #$06                            ; $30990E
-  BCC CODE_309917                       ; $309910
+  BCC SMW_UploadMode7AnimTiles_ClearVMAIN; $309910
   LDA.w #$0008                          ; $309912
   LDY.b #$16                            ; $309915
-CODE_309917:
+SMW_UploadMode7AnimTiles_ClearVMAIN:
   STA.b $00                             ; $309917
   LDA.w #$C680                          ; $309919
   STA.b $02                             ; $30991C
@@ -2640,8 +2640,8 @@ CODE_309917:
   LDX.b #$7E                            ; $309927
   STX.w $4324                           ; $309929
   LDX.b #$04                            ; $30992C
-CODE_30992E:
-  LDA.w DATA_3098B9,y                   ; $30992E
+SMW_UploadMode7AnimTiles_Loop:
+  LDA.w SMW_UploadMode7AnimTiles_VMADDLTable,y; $30992E
   STA.w $2116                           ; $309931
   LDA.b $02                             ; $309934
   STA.w $4322                           ; $309936
@@ -2653,7 +2653,7 @@ CODE_30992E:
   STX.w $420B                           ; $309943
   DEY                                   ; $309946
   DEY                                   ; $309947
-  BPL CODE_30992E                       ; $309948
+  BPL SMW_UploadMode7AnimTiles_Loop     ; $309948
   SEP.b #$20                            ; $30994A
   RTS                                   ; $30994C
 
@@ -2677,10 +2677,10 @@ SMW_InitMode7Arena:
   LSR                                   ; $309976
   LDX.b #$D0                            ; $309977
   LDA.b #$B0                            ; $309979
-  BCC CODE_309983                       ; $30997B
+  BCC SMW_InitMode7Arena_CheckTable     ; $30997B
   STZ.w $1411                           ; $30997D
   JMP SMW_InitMode7Arena_SetPlayerY     ; $309980
-CODE_309983:
+SMW_InitMode7Arena_CheckTable:
   REP.b #$30                            ; $309983
   LDA.w $13FC                           ; $309985
   AND.w #$00FF                          ; $309988
@@ -2688,13 +2688,13 @@ CODE_309983:
   TAX                                   ; $30998C
   LDY.w #$0300                          ; $30998D
   LDA.w $F925,x                         ; $309990
-  BPL CODE_309998                       ; $309993
+  BPL SMW_InitMode7Arena_Test           ; $309993
   LDY.w #$FBC0                          ; $309995
-CODE_309998:
+SMW_InitMode7Arena_Test:
   CMP.w #$0012                          ; $309998
-  BNE CODE_3099A0                       ; $30999B
+  BNE SMW_InitMode7Arena_SetTemp00      ; $30999B
   LDY.w #$0360                          ; $30999D
-CODE_3099A0:
+SMW_InitMode7Arena_SetTemp00:
   STY.b $00                             ; $3099A0
   LDX.w #$0000                          ; $3099A2
   LDA.w #$C05A                          ; $3099A5
@@ -2716,7 +2716,7 @@ SMW_InitMode7Arena_StripeLoop:
   STA.l $7F8403,x                       ; $3099C6
   STA.l $7F8487,x                       ; $3099CA
   LDY.w #$0010                          ; $3099CE
-CODE_3099D1:
+SMW_InitMode7Arena_StripeLoop_Loop:
   LDA.w #$38A2                          ; $3099D1
   STA.l $7F8381,x                       ; $3099D4
   INC                                   ; $3099D8
@@ -2746,16 +2746,16 @@ CODE_3099D1:
   INX                                   ; $309A19
   INX                                   ; $309A1A
   DEY                                   ; $309A1B
-  BNE CODE_3099D1                       ; $309A1C
+  BNE SMW_InitMode7Arena_StripeLoop_Loop; $309A1C
   TXA                                   ; $309A1E
   CLC                                   ; $309A1F
   ADC.w #$014C                          ; $309A20
   TAX                                   ; $309A23
   LDA.w #$C05E                          ; $309A24
   CPX.w #$0318                          ; $309A27
-  BCS CODE_309A2F                       ; $309A2A
+  BCS SMW_InitMode7Arena_StripeLoop_Set7F837D; $309A2A
   JMP SMW_InitMode7Arena_StripeLoop     ; $309A2C
-CODE_309A2F:
+SMW_InitMode7Arena_StripeLoop_Set7F837D:
   LDA.w #$00FF                          ; $309A2F
   STA.l $7F837D,x                       ; $309A32
   SEP.b #$30                            ; $309A36
@@ -2771,44 +2771,44 @@ SMW_InitMode7Arena_SetPlayerY:
 SMW_FillArenaMap16Rows:
   LDY.b #$10                            ; $309A47  $10 tiles $32 into $7EC700/$7EC8B0/$7FC700/$7FC8B0 at X
   LDA.b #$32                            ; $309A49
-CODE_309A4B:
+SMW_FillArenaMap16Rows_Loop:
   STA.l $7EC700,x                       ; $309A4B
   STA.l $7EC8B0,x                       ; $309A4F
   STA.l $7FC700,x                       ; $309A53
   STA.l $7FC8B0,x                       ; $309A57
   INX                                   ; $309A5B
   DEY                                   ; $309A5C
-  BNE CODE_309A4B                       ; $309A5D
+  BNE SMW_FillArenaMap16Rows_Loop       ; $309A5D
   CPX.b #$C0                            ; $309A5F
-  BNE CODE_309A75                       ; $309A61
+  BNE SMW_FillArenaMap16Row05_Return    ; $309A61
   LDX.b #$E0                            ; $309A63
 
 SMW_FillArenaMap16Row05:
   LDY.b #$10                            ; $309A65  $10 tiles $05 into $7EC700/$7EC8B0 at X
   LDA.b #$05                            ; $309A67
-CODE_309A69:
+SMW_FillArenaMap16Row05_Loop:
   STA.l $7EC700,x                       ; $309A69
   STA.l $7EC8B0,x                       ; $309A6D
   INX                                   ; $309A71
   DEY                                   ; $309A72
-  BNE CODE_309A69                       ; $309A73
-CODE_309A75:
+  BNE SMW_FillArenaMap16Row05_Loop      ; $309A73
+SMW_FillArenaMap16Row05_Return:
   RTS                                   ; $309A75
   incbin "!baserom":$181A76..$181A7A    ; $309A76-$309A79 (4 bytes)
 
 SMW_UpdateMode7BossLevel:
   LDA.w $0D9B                           ; $309A7A  $0D9B bit 6: scroll + layer scroll commands; boss $13FC != 4 -> hide OAM, JSL $32:827D
   LSR                                   ; $309A7D
-  BCS CODE_309A97                       ; $309A7E
+  BCS SMW_UpdateMode7BossLevel_Next     ; $309A7E
   JSL SMW_UpdateScreenScroll            ; $309A80
   JSL SMW_RunLayerScrollCommands        ; $309A84
   LDA.w $13FC                           ; $309A88
   CMP.b #$04                            ; $309A8B
-  BEQ CODE_309A97                       ; $309A8D
+  BEQ SMW_UpdateMode7BossLevel_Next     ; $309A8D
   JSR SMW_SetOAMLargeAndHideAll         ; $309A8F
   JSL SMW_DrawBossRoomBgSprites         ; $309A92
   RTS                                   ; $309A96
-CODE_309A97:
+SMW_UpdateMode7BossLevel_Next:
   JSL $7F8000                           ; $309A97
   RTS                                   ; $309A9B
 
@@ -2818,13 +2818,13 @@ SMW_ReadControllerPortBits:
   LDA.w $4017                           ; $309AA0
   ROL                                   ; $309AA3
   AND.b #$03                            ; $309AA4
-  BEQ CODE_309AAF                       ; $309AA6
+  BEQ SMW_ReadControllerPortBits_Set0DA0; $309AA6
   CMP.b #$03                            ; $309AA8
-  BNE CODE_309AAE                       ; $309AAA
+  BNE SMW_ReadControllerPortBits_Next   ; $309AAA
   ORA.b #$80                            ; $309AAC
-CODE_309AAE:
+SMW_ReadControllerPortBits_Next:
   DEC                                   ; $309AAE
-CODE_309AAF:
+SMW_ReadControllerPortBits_Set0DA0:
   STA.w $0DA0                           ; $309AAF
   RTS                                   ; $309AB2
 SMW_GM_PrepareTitle:
@@ -2852,7 +2852,7 @@ SMW_GM_PrepareTitle:
   LDA.b #$10                            ; $309AE8
   STA.w $1DF5                           ; $309AEA
   JMP SMW_EnableNMIAndAutoJoy           ; $309AED
-DATA_309AF0:
+SMW_UpdateMenuCursor_Table:
   incbin "!baserom":$181AF0..$181AF3    ; $309AF0-$309AF2 (3 bytes)  read at $30:9B2D with a base just before it (index starts above 0); not read in the emulator runs
 
 SMW_ReadPortBitsAndUpdateCursor:
@@ -2866,14 +2866,14 @@ SMW_UpdateMenuCursor:
   LDX.w $1B92                           ; $309AFE
   LDA.b $16                             ; $309B01
   AND.b #$90                            ; $309B03
-  BNE CODE_309B0B                       ; $309B05
+  BNE SMW_UpdateMenuCursor_SetSound1DFC ; $309B05
   LDA.b $18                             ; $309B07
-  BPL CODE_309B12                       ; $309B09
-CODE_309B0B:
+  BPL SMW_UpdateMenuCursor_CheckJoyPressed; $309B09
+SMW_UpdateMenuCursor_SetSound1DFC:
   LDA.b #$01                            ; $309B0B
   STA.w $1DFC                           ; $309B0D
   BRA SMW_ResetMenuCursor               ; $309B10
-CODE_309B12:
+SMW_UpdateMenuCursor_CheckJoyPressed:
   PLA                                   ; $309B12
   PLA                                   ; $309B13
   LDA.b $16                             ; $309B14
@@ -2883,7 +2883,7 @@ CODE_309B12:
   LSR                                   ; $309B1A
   ORA.b $16                             ; $309B1B
   AND.b #$0C                            ; $309B1D
-  BEQ CODE_309B3E                       ; $309B1F
+  BEQ SMW_ResetMenuCursor_Return        ; $309B1F
   LDY.b #$06                            ; $309B21
   STY.w $1DFC                           ; $309B23
   STZ.w $1B91                           ; $309B26
@@ -2892,20 +2892,20 @@ CODE_309B12:
   TAY                                   ; $309B2B
   TXA                                   ; $309B2C
   ADC.w $9AEF,y                         ; $309B2D
-  BPL CODE_309B35                       ; $309B30
+  BPL SMW_UpdateMenuCursor_Check8A      ; $309B30
   LDA.b $8A                             ; $309B32
   DEC                                   ; $309B34
-CODE_309B35:
+SMW_UpdateMenuCursor_Check8A:
   CMP.b $8A                             ; $309B35
-  BCC CODE_309B3B                       ; $309B37
+  BCC SMW_ResetMenuCursor_Set1B92       ; $309B37
 
 SMW_ResetMenuCursor:
   LDA.b #$00                            ; $309B39  $1B92 = 0
-CODE_309B3B:
+SMW_ResetMenuCursor_Set1B92:
   STA.w $1B92                           ; $309B3B
-CODE_309B3E:
+SMW_ResetMenuCursor_Return:
   RTS                                   ; $309B3E
-DATA_309B3F:
+SMW_GM_EraseFileMenu_0DDETable:
   incbin "!baserom":$181B3F..$181B42    ; $309B3F-$309B41 (3 bytes)  read at $30:9B98 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_GM_EraseFileMenu:
   REP.b #$20                            ; $309B42  mode 09: clears the marked files ($0DDE) in SRAM, old 3-file layout
@@ -2915,20 +2915,20 @@ SMW_GM_EraseFileMenu:
   LDA.b $16                             ; $309B4C
   ORA.b $18                             ; $309B4E
   AND.b #$40                            ; $309B50
-  BEQ CODE_309B60                       ; $309B52
+  BEQ SMW_GM_EraseFileMenu_CallUpdateMenuCursor; $309B52
   DEC.w $0100                           ; $309B54
   DEC.w $0100                           ; $309B57
   JSR SMW_ResetMenuCursor               ; $309B5A
   JMP SMW_ClearSaveSet0109E9            ; $309B5D
-CODE_309B60:
+SMW_GM_EraseFileMenu_CallUpdateMenuCursor:
   LDY.b #$08                            ; $309B60
   JSR SMW_UpdateMenuCursor              ; $309B62
   CPX.b #$03                            ; $309B65
-  BNE CODE_309B95                       ; $309B67
+  BNE SMW_GM_EraseFileMenu_Set1B92      ; $309B67
   LDY.b #$02                            ; $309B69
-CODE_309B6B:
+SMW_GM_EraseFileMenu_Loop:
   LSR.w $0DDE                           ; $309B6B
-  BCC CODE_309B8F                       ; $309B6E
+  BCC SMW_GM_EraseFileMenu_Test         ; $309B6E
   PHY                                   ; $309B70
   LDA.w $9D2C,y                         ; $309B71
   XBA                                   ; $309B74
@@ -2938,19 +2938,19 @@ CODE_309B6B:
   LDY.w #$008F                          ; $309B7B
   LDA.b #$00                            ; $309B7E
 ; Erase loop uses the 3-file layout (copy at +$1AD) though saves use 4 slots and a copy at +$23C
-CODE_309B80:
+SMW_GM_EraseFileMenu_Loop_2:
   STA.l $701000,x                       ; $309B80
   STA.l $70123C,x                       ; $309B84
   INX                                   ; $309B88
   DEY                                   ; $309B89
-  BNE CODE_309B80                       ; $309B8A
+  BNE SMW_GM_EraseFileMenu_Loop_2       ; $309B8A
   SEP.b #$10                            ; $309B8C
   PLY                                   ; $309B8E
-CODE_309B8F:
+SMW_GM_EraseFileMenu_Test:
   DEY                                   ; $309B8F
-  BPL CODE_309B6B                       ; $309B90
+  BPL SMW_GM_EraseFileMenu_Loop         ; $309B90
   JMP SMW_SetGameMode02                 ; $309B92
-CODE_309B95:
+SMW_GM_EraseFileMenu_Set1B92:
   STX.w $1B92                           ; $309B95
   LDA.w $9B3F,x                         ; $309B98
   ORA.w $0DDE                           ; $309B9B
@@ -2970,7 +2970,7 @@ SMW_RunContinuePrompt_Long:
 SMW_RunContinuePrompt:
   DEC                                   ; $309BB0  $13C9-1 -> table (from the overworld at $34:827A)
   JSL SMW_JumpEngine                    ; $309BB1
-DATA_309BB5:
+SMW_RunContinuePrompt_Ptrs:
   dw SMW_ContinuePrompt_00              ; $309BB5
   dw SMW_ContinuePrompt_01              ; $309BB7
 SMW_ContinuePrompt_00:
@@ -2982,9 +2982,9 @@ SMW_ContinuePrompt_01:
   LDY.b #$00                            ; $309BC2
   JSR SMW_UpdateMenuCursor              ; $309BC4
   TXA                                   ; $309BC7
-  BNE CODE_309BCD                       ; $309BC8
+  BNE SMW_ContinuePrompt_01_GoToExitToGameSelect_Copy; $309BC8
   JMP SMW_InitNewGameState              ; $309BCA
-CODE_309BCD:
+SMW_ContinuePrompt_01_GoToExitToGameSelect_Copy:
   JML Shell_ExitToGameSelect_Copy       ; $309BCD
 
 SMW_OWSavePrompt_Long:
@@ -3020,9 +3020,9 @@ SMW_OWPauseMenu:
   LDY.b #$06                            ; $309BFA  overworld prompt $1B87=$0B (opened by Select, $34:8375): option 1 -> Shell_ExitToGameSelect
   JSR SMW_UpdateMenuCursor              ; $309BFC
   TXA                                   ; $309BFF
-  BEQ CODE_309C06                       ; $309C00
+  BEQ SMW_OWPauseMenu_CallCloseOWPrompt ; $309C00
   JML Shell_ExitToGameSelect            ; $309C02
-CODE_309C06:
+SMW_OWPauseMenu_CallCloseOWPrompt:
   JSL SMW_CloseOWPrompt                 ; $309C06
   RTS                                   ; $309C0A
 
@@ -3031,40 +3031,40 @@ SMW_SaveGameToSRAM:
   PHK                                   ; $309C0C
   PLB                                   ; $309C0D
   LDX.w $010A                           ; $309C0E
-  LDA.w DATA_309D2C,x                   ; $309C11
+  LDA.w SMW_SaveGameToSRAM_Table,x      ; $309C11
   XBA                                   ; $309C14
-  LDA.w DATA_309D30,x                   ; $309C15
+  LDA.w SMW_SaveGameToSRAM_Index,x      ; $309C15
   REP.b #$10                            ; $309C18
   TAX                                   ; $309C1A
-CODE_309C1B:
+SMW_SaveGameToSRAM_Loop:
   LDY.w #$0000                          ; $309C1B
   STY.b $8A                             ; $309C1E
-CODE_309C20:
+SMW_SaveGameToSRAM_Loop_2:
   LDA.w $1F49,y                         ; $309C20
   STA.l $701000,x                       ; $309C23
   CLC                                   ; $309C27
   ADC.b $8A                             ; $309C28
   STA.b $8A                             ; $309C2A
-  BCC CODE_309C30                       ; $309C2C
+  BCC SMW_SaveGameToSRAM_Test           ; $309C2C
   INC.b $8B                             ; $309C2E
-CODE_309C30:
+SMW_SaveGameToSRAM_Test:
   INX                                   ; $309C30
   INY                                   ; $309C31
   CPY.w #$008D                          ; $309C32
-  BCC CODE_309C20                       ; $309C35
+  BCC SMW_SaveGameToSRAM_Loop_2         ; $309C35
   REP.b #$20                            ; $309C37
   LDA.w #$5A5A                          ; $309C39
   SEC                                   ; $309C3C
   SBC.b $8A                             ; $309C3D
   STA.l $701000,x                       ; $309C3F
   CPX.w #$023C                          ; $309C43
-  BCS CODE_309C51                       ; $309C46
+  BCS SMW_SaveGameToSRAM_Return         ; $309C46
   TXA                                   ; $309C48
   ADC.w #$01AF                          ; $309C49
   TAX                                   ; $309C4C
   SEP.b #$20                            ; $309C4D
-  BRA CODE_309C1B                       ; $309C4F
-CODE_309C51:
+  BRA SMW_SaveGameToSRAM_Loop           ; $309C4F
+SMW_SaveGameToSRAM_Return:
   SEP.b #$30                            ; $309C51
   PLB                                   ; $309C53
   RTL                                   ; $309C54
@@ -3075,7 +3075,7 @@ SMW_CloseOWPrompt:
   LDY.b #$1B                            ; $309C5B
   JSR SMW_SetStripeIndexEmptyBuffer     ; $309C5D
   RTL                                   ; $309C60
-DATA_309C61:
+SMW_CloseOWPrompt_Data:
   incbin "!baserom":$181C61..$181CA6    ; $309C61-$309CA5 (69 bytes)  EUR copy of USA $30:9C17, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:9C6F LDA $9C18,x, $30:9C7A LDA $9C15,x, $30:9C8B CMP $9C15,x; table; emulator reads every byte
 SMW_GM_TitleDemo:
   JSR SMW_ReadControllerPortBits        ; $309CA6  mode 07: replays input from $309C15 into $15/$16 and runs SMW_GM_Level
@@ -3084,16 +3084,16 @@ SMW_GM_TitleDemo:
   JSR SMW_ClearControllerInput          ; $309CAE
   LDX.w $1DF4                           ; $309CB1
   DEC.w $1DF5                           ; $309CB4
-  BNE CODE_309CC4                       ; $309CB7
+  BNE SMW_GM_TitleDemo_CheckTable       ; $309CB7
   LDA.w $9C62,x                         ; $309CB9
   STA.w $1DF5                           ; $309CBC
   INX                                   ; $309CBF
   INX                                   ; $309CC0
   STX.w $1DF4                           ; $309CC1
-CODE_309CC4:
+SMW_GM_TitleDemo_CheckTable:
   LDA.w $9C5F,x                         ; $309CC4
   CMP.b #$FF                            ; $309CC7
-  BNE CODE_309CD1                       ; $309CC9
+  BNE SMW_GM_TitleDemo_SetJoyHeld       ; $309CC9
 
 SMW_SetGameMode02:
   LDY.b #$02                            ; $309CCB  Y=2
@@ -3101,13 +3101,13 @@ SMW_SetGameMode02:
 SMW_SetGameModeY:
   STY.w $0100                           ; $309CCD  STY $0100
   RTS                                   ; $309CD0
-CODE_309CD1:
+SMW_GM_TitleDemo_SetJoyHeld:
   AND.b #$DF                            ; $309CD1
   STA.b $15                             ; $309CD3
   CMP.w $9C5F,x                         ; $309CD5
-  BNE CODE_309CDC                       ; $309CD8
+  BNE SMW_GM_TitleDemo_SetJoyPressed    ; $309CD8
   AND.b #$9F                            ; $309CDA
-CODE_309CDC:
+SMW_GM_TitleDemo_SetJoyPressed:
   STA.b $16                             ; $309CDC
   JMP SMW_GM_Level                      ; $309CDE
 
@@ -3120,9 +3120,9 @@ SMW_TitleStartGame:
   ORA.w $0DA9                           ; $309CEE
   AND.b #$40                            ; $309CF1
   ORA.b $00                             ; $309CF3
-  BEQ CODE_309CFB                       ; $309CF5
+  BEQ SMW_TitleStartGame_Next           ; $309CF5
   JML Shell_ExitToGameSelect_Copy       ; $309CF7
-CODE_309CFB:
+SMW_TitleStartGame_Next:
   JSL $7F8000                           ; $309CFB
   LDA.b #$04                            ; $309CFF
   STA.w $212C                           ; $309D01
@@ -3140,17 +3140,17 @@ SMW_CheckAnyButton:
   LDA.w $0DA4                           ; $309D17  Z clear if any new press ($0DA4/$0DA5 & $C0) or held button
   ORA.w $0DA5                           ; $309D1A
   AND.b #$C0                            ; $309D1D
-  BNE CODE_309D2B                       ; $309D1F
+  BNE SMW_CheckAnyButton_Return         ; $309D1F
   LDA.w $0DA2                           ; $309D21
   ORA.w $0DA3                           ; $309D24
   AND.b #$F0                            ; $309D27
-  BNE CODE_309D2B                       ; $309D29
-CODE_309D2B:
+  BNE SMW_CheckAnyButton_Return         ; $309D29
+SMW_CheckAnyButton_Return:
   RTS                                   ; $309D2B
-DATA_309D2C:
+SMW_SaveGameToSRAM_Table:
 ; data, 4 bytes (extent guessed); from read at $309C11
   incbin "!baserom":$181D2C..$181D30    ; $309D2C-$309D2F (4 bytes)  read at $30:9B71, $30:9E16, $30:9C11, up to the next known address; 4 of 4 bytes read in the emulator
-DATA_309D30:
+SMW_SaveGameToSRAM_Index:
 ; data, 4 bytes (extent guessed); from read at $309C15
   incbin "!baserom":$181D30..$181D34    ; $309D30-$309D33 (4 bytes)  read at $30:9B75, $30:9E1A, $30:9C15, up to the next known address; 4 of 4 bytes read in the emulator
 SMW_GameMode_08:
@@ -3161,17 +3161,17 @@ SMW_GameMode_08:
   INC.w $0100                           ; $309D3E
   LDA.l $70000E                         ; $309D41
   TAX                                   ; $309D45
-  BRA CODE_309D50                       ; $309D46
+  BRA SMW_GameMode_08_SetSaveFile       ; $309D46
   incbin "!baserom":$181D48..$181D50    ; $309D48-$309D4F (8 bytes)
-CODE_309D50:
+SMW_GameMode_08_SetSaveFile:
   STX.w $010A                           ; $309D50
   JSR SMW_VerifySaveFile                ; $309D53
-  BNE CODE_309D83                       ; $309D56
+  BNE SMW_GameMode_08_IncGameMode       ; $309D56
   PHX                                   ; $309D58
   STZ.w $0109                           ; $309D59
   LDA.b #$8F                            ; $309D5C
   STA.b $00                             ; $309D5E
-CODE_309D60:
+SMW_GameMode_08_Loop:
   LDA.l $701000,x                       ; $309D60
   PHX                                   ; $309D64
   TYX                                   ; $309D65
@@ -3180,17 +3180,17 @@ CODE_309D60:
   INX                                   ; $309D6B
   INY                                   ; $309D6C
   DEC.b $00                             ; $309D6D
-  BNE CODE_309D60                       ; $309D6F
+  BNE SMW_GameMode_08_Loop              ; $309D6F
   PLX                                   ; $309D71
   LDY.w #$0000                          ; $309D72
-CODE_309D75:
+SMW_GameMode_08_Loop_2:
   LDA.l $701000,x                       ; $309D75
   STA.w $1F49,y                         ; $309D79
   INX                                   ; $309D7C
   INY                                   ; $309D7D
   CPY.w #$008D                          ; $309D7E
-  BCC CODE_309D75                       ; $309D81
-CODE_309D83:
+  BCC SMW_GameMode_08_Loop_2            ; $309D81
+SMW_GameMode_08_IncGameMode:
   SEP.b #$10                            ; $309D83
   LDY.b #$12                            ; $309D85
   INC.w $0100                           ; $309D87
@@ -3210,7 +3210,7 @@ SMW_SetBackdropAndColorMath:
 SMW_CopyStripeTemplate:
   REP.b #$10                            ; $309D9D  $CC bytes from $35B708,x -> stripe buffer $7F837D
   LDY.w #$0000                          ; $309D9F
-CODE_309DA2:
+SMW_CopyStripeTemplate_Loop:
   LDA.l SMW_StatusStripeTemplate,x      ; $309DA2
   PHX                                   ; $309DA6
   TYX                                   ; $309DA7
@@ -3219,34 +3219,34 @@ CODE_309DA2:
   INX                                   ; $309DAD
   INY                                   ; $309DAE
   CPY.w #$00CC                          ; $309DAF
-  BNE CODE_309DA2                       ; $309DB2
+  BNE SMW_CopyStripeTemplate_Loop       ; $309DB2
   SEP.b #$10                            ; $309DB4
   LDA.b #$84                            ; $309DB6
   STA.b $00                             ; $309DB8
   LDX.b #$02                            ; $309DBA
-CODE_309DBC:
+SMW_CopyStripeTemplate_Loop_2:
   STX.b $04                             ; $309DBC
   LSR.b $05                             ; $309DBE
-  BCS CODE_309E07                       ; $309DC0
+  BCS SMW_CopyStripeTemplate_CheckTemp04; $309DC0
   JSR SMW_VerifySaveFile                ; $309DC2
-  BNE CODE_309E07                       ; $309DC5
+  BNE SMW_CopyStripeTemplate_CheckTemp04; $309DC5
   LDA.l $70108C,x                       ; $309DC7
   SEP.b #$10                            ; $309DCB
   CMP.b #$60                            ; $309DCD
-  BCC CODE_309DD7                       ; $309DCF
+  BCC SMW_CopyStripeTemplate_CallSplitDecimalDigits; $309DCF
   LDY.b #$87                            ; $309DD1
   LDA.b #$88                            ; $309DD3
-  BRA CODE_309DDB                       ; $309DD5
-CODE_309DD7:
+  BRA SMW_CopyStripeTemplate_Set7F8381  ; $309DD5
+SMW_CopyStripeTemplate_CallSplitDecimalDigits:
   JSR SMW_SplitDecimalDigits            ; $309DD7
   TXY                                   ; $309DDA
-CODE_309DDB:
+SMW_CopyStripeTemplate_Set7F8381:
   LDX.b $00                             ; $309DDB
   STA.l $7F8381,x                       ; $309DDD
   TYA                                   ; $309DE1
-  BNE CODE_309DE6                       ; $309DE2
+  BNE SMW_CopyStripeTemplate_Set7F837F  ; $309DE2
   LDY.b #$FC                            ; $309DE4
-CODE_309DE6:
+SMW_CopyStripeTemplate_Set7F837F:
   TYA                                   ; $309DE6
   STA.l $7F837F,x                       ; $309DE7
   LDA.b #$38                            ; $309DEB
@@ -3254,15 +3254,15 @@ CODE_309DE6:
   STA.l $7F8382,x                       ; $309DF1
   REP.b #$20                            ; $309DF5
   LDY.b #$03                            ; $309DF7
-CODE_309DF9:
+SMW_CopyStripeTemplate_Loop_3:
   LDA.w #$38FC                          ; $309DF9
   STA.l $7F8383,x                       ; $309DFC
   INX                                   ; $309E00
   INX                                   ; $309E01
   DEY                                   ; $309E02
-  BNE CODE_309DF9                       ; $309E03
+  BNE SMW_CopyStripeTemplate_Loop_3     ; $309E03
   SEP.b #$20                            ; $309E05
-CODE_309E07:
+SMW_CopyStripeTemplate_CheckTemp04:
   SEP.b #$10                            ; $309E07
   LDA.b $00                             ; $309E09
   SEC                                   ; $309E0B
@@ -3270,7 +3270,7 @@ CODE_309E07:
   STA.b $00                             ; $309E0E
   LDX.b $04                             ; $309E10
   DEX                                   ; $309E12
-  BPL CODE_309DBC                       ; $309E13
+  BPL SMW_CopyStripeTemplate_Loop_2     ; $309E13
   RTS                                   ; $309E15
 
 SMW_VerifySaveFile:
@@ -3282,37 +3282,37 @@ SMW_VerifySaveFile:
   CLC                                   ; $309E20
   ADC.w #$023C                          ; $309E21
   TAY                                   ; $309E24
-CODE_309E25:
+SMW_VerifySaveFile_Loop:
   PHX                                   ; $309E25
   PHY                                   ; $309E26
   LDA.l $70108D,x                       ; $309E27
   STA.b $8A                             ; $309E2B
   SEP.b #$20                            ; $309E2D
   LDY.w #$008D                          ; $309E2F
-CODE_309E32:
+SMW_VerifySaveFile_Loop_2:
   LDA.l $701000,x                       ; $309E32
   CLC                                   ; $309E36
   ADC.b $8A                             ; $309E37
   STA.b $8A                             ; $309E39
-  BCC CODE_309E3F                       ; $309E3B
+  BCC SMW_VerifySaveFile_Test           ; $309E3B
   INC.b $8B                             ; $309E3D
-CODE_309E3F:
+SMW_VerifySaveFile_Test:
   INX                                   ; $309E3F
   DEY                                   ; $309E40
-  BNE CODE_309E32                       ; $309E41
+  BNE SMW_VerifySaveFile_Loop_2         ; $309E41
   REP.b #$20                            ; $309E43
   PLY                                   ; $309E45
   PLX                                   ; $309E46
   LDA.b $8A                             ; $309E47
   CMP.w #$5A5A                          ; $309E49
-  BEQ CODE_309E58                       ; $309E4C
+  BEQ SMW_VerifySaveFile_Return         ; $309E4C
   CPX.w #$023B                          ; $309E4E
-  BCS CODE_309E58                       ; $309E51
+  BCS SMW_VerifySaveFile_Return         ; $309E51
   PHX                                   ; $309E53
   TYX                                   ; $309E54
   PLY                                   ; $309E55
-  BRA CODE_309E25                       ; $309E56
-CODE_309E58:
+  BRA SMW_VerifySaveFile_Loop           ; $309E56
+SMW_VerifySaveFile_Return:
   SEP.b #$20                            ; $309E58
   RTS                                   ; $309E5A
 
@@ -3329,9 +3329,9 @@ SMW_GameMode_0A:
   STA.b $18                             ; $309E6F
   ORA.b $16                             ; $309E71
   AND.b #$40                            ; $309E73
-  BEQ CODE_309E7B                       ; $309E75
+  BEQ SMW_GameMode_0A_CallReadPortBitsAndUpdateCursor; $309E75
   JML Shell_ExitToGameSelect_Copy       ; $309E77
-CODE_309E7B:
+SMW_GameMode_0A_CallReadPortBitsAndUpdateCursor:
   LDY.b #$04                            ; $309E7B
   JSR SMW_ReadPortBitsAndUpdateCursor   ; $309E7D
   STX.w $0DB2                           ; $309E80
@@ -3345,10 +3345,10 @@ SMW_InitNewGameState:
   STA.w $0DB5                           ; $309E91
   LDX.w $0DB2                           ; $309E94
   LDA.b #$04                            ; $309E97
-CODE_309E99:
+SMW_InitNewGameState_Loop:
   STA.w $0DB4,x                         ; $309E99
   DEX                                   ; $309E9C
-  BPL CODE_309E99                       ; $309E9D
+  BPL SMW_InitNewGameState_Loop         ; $309E9D
   STA.w $0DBE                           ; $309E9F
   STZ.w $0DBF                           ; $309EA2
   STZ.w $0DC1                           ; $309EA5
@@ -3373,7 +3373,7 @@ SMW_FadeToGameMode0B:
   JSR SMW_SetFadeDelay1                 ; $309ED5  SMW_SetFadeDelay1, SMW_SetGameModeY($0B)
   LDY.b #$0B                            ; $309ED8
   JMP SMW_SetGameModeY                  ; $309EDA
-DATA_309EDD:
+SMW_GameMode_0A_Data:
   incbin "!baserom":$181EDD..$181EF5    ; $309EDD-$309EF4 (24 bytes)  same bytes as USA $30:9E6C; USA evidence: read at $30:9E87 LDA $9E80,x, $30:9E9F LDA $9E6C,y, $30:9EA6 LDA $9E76,y; 3 tables, each to the next table; emulator reads 10 of 24 bytes
 
 SMW_DrawMenuCursor:
@@ -3383,9 +3383,9 @@ SMW_DrawMenuCursor:
   LDA.w $1B91                           ; $309EFC
   EOR.b #$1F                            ; $309EFF
   AND.b #$18                            ; $309F01
-  BNE CODE_309F07                       ; $309F03
+  BNE SMW_DrawMenuCursor_Set8A          ; $309F03
   LDX.b #$00                            ; $309F05
-CODE_309F07:
+SMW_DrawMenuCursor_Set8A:
   STX.b $00                             ; $309F07
   LDA.l $7F837B                         ; $309F09
   TAX                                   ; $309F0D
@@ -3394,7 +3394,7 @@ CODE_309F07:
   STA.b $8A                             ; $309F13
   STA.b $02                             ; $309F15
   LDA.w $9EE7,y                         ; $309F17
-CODE_309F1A:
+SMW_DrawMenuCursor_Loop:
   XBA                                   ; $309F1A
   STA.l $7F837D,x                       ; $309F1B
   XBA                                   ; $309F1F
@@ -3405,9 +3405,9 @@ CODE_309F1A:
   STA.l $7F837F,x                       ; $309F28
   LDA.w #$38FC                          ; $309F2C
   LSR.b $00                             ; $309F2F
-  BCC CODE_309F36                       ; $309F31
+  BCC SMW_DrawMenuCursor_Set7F8381      ; $309F31
   LDA.w #$3D2E                          ; $309F33
-CODE_309F36:
+SMW_DrawMenuCursor_Set7F8381:
   STA.l $7F8381,x                       ; $309F36
   PLA                                   ; $309F3A
   INX                                   ; $309F3B
@@ -3417,7 +3417,7 @@ CODE_309F36:
   INX                                   ; $309F3F
   INX                                   ; $309F40
   DEC.b $02                             ; $309F41
-  BNE CODE_309F1A                       ; $309F43
+  BNE SMW_DrawMenuCursor_Loop           ; $309F43
   SEP.b #$20                            ; $309F45
 
 SMW_SetStripeBufferEnd:
@@ -3426,29 +3426,29 @@ SMW_SetStripeBufferEnd:
   LDA.b #$FF                            ; $309F4C
   STA.l $7F837D,x                       ; $309F4E
   RTS                                   ; $309F52
-DATA_309F53:
+SMW_DrawMenuCursor_Data:
   incbin "!baserom":$181F53..$181F79    ; $309F53-$309F78 (38 bytes)  same bytes as USA $30:9EE2; USA evidence: read at $30:9F12 LDY $9EE2,x, $30:9F15 LDA $9EE3,x, $30:9F21 LDA $9EF2,x; 3 tables; emulator reads every byte
 
 SMW_ClearSaveBuffer:
   LDX.b #$8D                            ; $309F79  zero $1F49 file buffer, defaults from $309EE2
-CODE_309F7B:
+SMW_ClearSaveBuffer_Loop:
   STZ.w $1F48,x                         ; $309F7B
   DEX                                   ; $309F7E
-  BNE CODE_309F7B                       ; $309F7F
+  BNE SMW_ClearSaveBuffer_Loop          ; $309F7F
   LDX.b #$0E                            ; $309F81
-CODE_309F83:
+SMW_ClearSaveBuffer_Loop_2:
   LDY.w $9F53,x                         ; $309F83
   LDA.w $9F54,x                         ; $309F86
   STA.w $1F49,y                         ; $309F89
   DEX                                   ; $309F8C
   DEX                                   ; $309F8D
-  BPL CODE_309F83                       ; $309F8E
+  BPL SMW_ClearSaveBuffer_Loop_2        ; $309F8E
   LDX.b #$15                            ; $309F90
-CODE_309F92:
+SMW_ClearSaveBuffer_Loop_3:
   LDA.w $9F63,x                         ; $309F92
   STA.w $1FB8,x                         ; $309F95
   DEX                                   ; $309F98
-  BPL CODE_309F92                       ; $309F99
+  BPL SMW_ClearSaveBuffer_Loop_3        ; $309F99
   RTS                                   ; $309F9B
 
 SMW_SetFadeDelay1:
@@ -3457,63 +3457,63 @@ SMW_SetFadeDelay1:
 SMW_SetFadeDelay:
   STA.w $0DB1                           ; $309F9E  $0DB1 = A
   RTS                                   ; $309FA1
-DATA_309FA2:
+SMW_OWProcess_06_BrightnessTable:
 ; data, 4 bytes (extent guessed); from read at $349E3F
   incbin "!baserom":$181FA2..$181FA4    ; $309FA2-$309FA3 (2 bytes)  read at $30:9FC3, $34:9E3F, up to the next known address; 2 of 2 bytes read in the emulator
-DATA_309FA4:
+SMW_GM_MosaicFade_MosaicTable:
   incbin "!baserom":$181FA4..$181FA6    ; $309FA4-$309FA5 (2 bytes)  read at $30:9FB9 (data bank worked out from the routine's other reads), up to the next known address; 2 of 2 bytes read in the emulator
-DATA_309FA6:
+SMW_OWProcess_06_Limit:
 ; data, 4 bytes (extent guessed); from read at $349E46
   incbin "!baserom":$181FA6..$181FAA    ; $309FA6-$309FA9 (4 bytes)  read at $30:9FC9, $34:9E46, up to the next known address; 2 of 4 bytes read in the emulator
 SMW_GM_MosaicFade:
   DEC.w $0DB1                           ; $309FAA  modes 0F/13: brightness plus mosaic $0DB0
-  BPL CODE_309FF2                       ; $309FAD
+  BPL SMW_FinishFade_Return             ; $309FAD
   JSR SMW_SetFadeDelay1                 ; $309FAF
   LDY.w $0DAF                           ; $309FB2
   LDA.w $0DB0                           ; $309FB5
   CLC                                   ; $309FB8
   ADC.w $9FA4,y                         ; $309FB9
   STA.w $0DB0                           ; $309FBC
-CODE_309FBF:
+SMW_GM_MosaicFade_SetBrightness:
   LDA.w $0DAE                           ; $309FBF
   CLC                                   ; $309FC2
   ADC.w $9FA2,y                         ; $309FC3
   STA.w $0DAE                           ; $309FC6
   CMP.w $9FA6,y                         ; $309FC9
-  BNE CODE_309FEA                       ; $309FCC
+  BNE SMW_FinishFade_SetMOSAIC          ; $309FCC
 
 SMW_FinishFade:
   INC.w $0100                           ; $309FCE  INC $0100 (mode 3 with $701FF2 -> Shell_ExitToGameSelect), flip $0DAF, mosaic $2106
   LDA.l $701FF2                         ; $309FD1
-  BEQ CODE_309FE2                       ; $309FD5
+  BEQ SMW_FinishFade_Set0DAF            ; $309FD5
   LDA.w $0100                           ; $309FD7
   CMP.b #$03                            ; $309FDA
-  BNE CODE_309FE2                       ; $309FDC
+  BNE SMW_FinishFade_Set0DAF            ; $309FDC
   JML Shell_ExitToGameSelect_Copy       ; $309FDE
-CODE_309FE2:
+SMW_FinishFade_Set0DAF:
   LDA.w $0DAF                           ; $309FE2
   EOR.b #$01                            ; $309FE5
   STA.w $0DAF                           ; $309FE7
-CODE_309FEA:
+SMW_FinishFade_SetMOSAIC:
   LDA.b #$03                            ; $309FEA
   ORA.w $0DB0                           ; $309FEC
   STA.w $2106                           ; $309FEF
-CODE_309FF2:
+SMW_FinishFade_Return:
   RTS                                   ; $309FF2
 SMW_GM_Fade:
   DEC.w $0DB1                           ; $309FF3  modes 02/05/0B/0D/15/18/1A/1C/1E/20/22/24/26: step brightness $0DAE, then next mode
-  BPL CODE_309FF2                       ; $309FF6
+  BPL SMW_FinishFade_Return             ; $309FF6
   JSR SMW_SetFadeDelay1                 ; $309FF8
-CODE_309FFB:
+SMW_GM_Fade_Read0DAF:
   LDY.w $0DAF                           ; $309FFB
-  BRA CODE_309FBF                       ; $309FFE
+  BRA SMW_GM_MosaicFade_SetBrightness   ; $309FFE
 SMW_GM_SlowFade:
   DEC.w $0DB1                           ; $30A000  mode 28: fade with 8-frame step delay
-  BPL CODE_309FF2                       ; $30A003
+  BPL SMW_FinishFade_Return             ; $30A003
   LDA.b #$08                            ; $30A005
   JSR SMW_SetFadeDelay                  ; $30A007
-  BRA CODE_309FFB                       ; $30A00A
-DATA_30A00C:
+  BRA SMW_GM_Fade_Read0DAF              ; $30A00A
+SMW_ClearSaveBuffer_Data:
   incbin "!baserom":$18200C..$18203C    ; $30A00C-$30A03B (48 bytes)  same bytes as USA $30:9F9B; USA evidence: read at $30:9FDF LDA $9F9B,x; table, each to the next table; emulator reads 6 of 48 bytes
 
 SMW_InitLayer3Setting:
@@ -3523,62 +3523,62 @@ SMW_InitLayer3Setting:
   ADC.w $1931                           ; $30A041
   STA.b $00                             ; $30A044
   LDA.w $1BE3                           ; $30A046
-  BEQ CODE_30A096                       ; $30A049
+  BEQ SMW_InitLayer3Setting_Inc13D5     ; $30A049
   DEC                                   ; $30A04B
   CLC                                   ; $30A04C
   ADC.b $00                             ; $30A04D
   TAX                                   ; $30A04F
   LDA.w $A00C,x                         ; $30A050
-  BMI CODE_30A06E                       ; $30A053
+  BMI SMW_InitLayer3Setting_Test        ; $30A053
   STA.w $1403                           ; $30A055
   LSR                                   ; $30A058
   PHP                                   ; $30A059
   JSR SMW_ClearLayer2TileArea           ; $30A05A
   LDA.b #$70                            ; $30A05D
   PLP                                   ; $30A05F
-  BEQ CODE_30A064                       ; $30A060
+  BEQ SMW_InitLayer3Setting_SetLayer3Y  ; $30A060
   LDA.b #$40                            ; $30A062
-CODE_30A064:
+SMW_InitLayer3Setting_SetLayer3Y:
   STA.b $24                             ; $30A064
   STZ.b $25                             ; $30A066
   JSL SMW_CalcLayer2Offset_Long         ; $30A068
-  BRA CODE_30A09F                       ; $30A06C
-CODE_30A06E:
+  BRA SMW_InitLayer3Setting_ModifyColorMath; $30A06C
+SMW_InitLayer3Setting_Test:
   ASL                                   ; $30A06E
-  BMI CODE_30A096                       ; $30A06F
-  BEQ CODE_30A08B                       ; $30A071
+  BMI SMW_InitLayer3Setting_Inc13D5     ; $30A06F
+  BEQ SMW_InitLayer3Setting_Load07      ; $30A071
   LDA.w $1931                           ; $30A073
   CMP.b #$01                            ; $30A076
-  BEQ CODE_30A07E                       ; $30A078
+  BEQ SMW_InitLayer3Setting_SetLayer3X  ; $30A078
   CMP.b #$03                            ; $30A07A
-  BNE CODE_30A0A3                       ; $30A07C
-CODE_30A07E:
+  BNE SMW_InitLayer3Setting_Check1BE3   ; $30A07C
+SMW_InitLayer3Setting_SetLayer3X:
   REP.b #$20                            ; $30A07E
   LDA.b $1A                             ; $30A080
   LSR                                   ; $30A082
   STA.b $22                             ; $30A083
   SEP.b #$20                            ; $30A085
   LDA.b #$C0                            ; $30A087
-  BRA CODE_30A09B                       ; $30A089
-CODE_30A08B:
+  BRA SMW_InitLayer3Setting_SetLayer3Y_2; $30A089
+SMW_InitLayer3Setting_Load07:
   LDX.b #$07                            ; $30A08B
-CODE_30A08D:
+SMW_InitLayer3Setting_Loop:
   LDA.w $B65C,x                         ; $30A08D
   STA.w $071B,x                         ; $30A090
   DEX                                   ; $30A093
-  BPL CODE_30A08D                       ; $30A094
-CODE_30A096:
+  BPL SMW_InitLayer3Setting_Loop        ; $30A094
+SMW_InitLayer3Setting_Inc13D5:
   INC.w $13D5                           ; $30A096
   LDA.b #$D0                            ; $30A099
-CODE_30A09B:
+SMW_InitLayer3Setting_SetLayer3Y_2:
   STA.b $24                             ; $30A09B
   STZ.b $25                             ; $30A09D
-CODE_30A09F:
+SMW_InitLayer3Setting_ModifyColorMath:
   LDA.b #$04                            ; $30A09F
   TRB.b $40                             ; $30A0A1
-CODE_30A0A3:
+SMW_InitLayer3Setting_Check1BE3:
   LDA.w $1BE3                           ; $30A0A3
-  BEQ CODE_30A0C8                       ; $30A0A6
+  BEQ SMW_InitLayer3Setting_Return      ; $30A0A6
   DEC                                   ; $30A0A8
   CLC                                   ; $30A0A9
   ADC.b $00                             ; $30A0AA
@@ -3589,47 +3589,47 @@ CODE_30A0A3:
   TAX                                   ; $30A0B2
   LDA.l SMW_Layer3ImagePtrs,x           ; $30A0B3
   STA.b $00                             ; $30A0B7
-  LDA.l DATA_359001,x                   ; $30A0B9
+  LDA.l SMW_InitLayer3Setting_Temp01Table,x; $30A0B9
   STA.b $01                             ; $30A0BD
-  LDA.l DATA_359002,x                   ; $30A0BF
+  LDA.l SMW_InitLayer3Setting_Temp02Table,x; $30A0BF
   STA.b $02                             ; $30A0C3
   JSR SMW_UploadStripeImage             ; $30A0C5
-CODE_30A0C8:
+SMW_InitLayer3Setting_Return:
   RTS                                   ; $30A0C8
 
 SMW_ClearLayer2TileArea:
   REP.b #$30                            ; $30A0C9  zero $58 words per $200 of $7EE300-$7EFAFF, $5B |= $80
   LDX.w #$0100                          ; $30A0CB
-CODE_30A0CE:
+SMW_ClearLayer2TileArea_Loop:
   LDY.w #$0058                          ; $30A0CE
   LDA.w #$0000                          ; $30A0D1
-CODE_30A0D4:
+SMW_ClearLayer2TileArea_Loop_2:
   STA.l $7EE200,x                       ; $30A0D4
   INX                                   ; $30A0D8
   INX                                   ; $30A0D9
   DEY                                   ; $30A0DA
-  BNE CODE_30A0D4                       ; $30A0DB
+  BNE SMW_ClearLayer2TileArea_Loop_2    ; $30A0DB
   TXA                                   ; $30A0DD
   CLC                                   ; $30A0DE
   ADC.w #$0100                          ; $30A0DF
   TAX                                   ; $30A0E2
   CPX.w #$1B00                          ; $30A0E3
-  BCC CODE_30A0CE                       ; $30A0E6
+  BCC SMW_ClearLayer2TileArea_Loop      ; $30A0E6
   SEP.b #$30                            ; $30A0E8
   LDA.b #$80                            ; $30A0EA
   TSB.b $5B                             ; $30A0EC
   RTS                                   ; $30A0EE
-DATA_30A0EF:
+SMW_InitLayer3Setting_Data:
   incbin "!baserom":$1820EF..$18210B    ; $30A0EF-$30A10A (28 bytes)  same bytes as USA $30:A07E; USA evidence: overworld camera X ($A07E) and Y ($A08C) per submap: 7 words each, read at $30:A147/$A14E with X = $1F11*2 (submaps 0-6)
 SMW_GM_LoadOverworld:
   JSR SMW_DisableNMIForceBlank          ; $30A10B  mode 0C
   LDA.w $1B9C                           ; $30A10E
-  BEQ CODE_30A117                       ; $30A111
+  BEQ SMW_GM_LoadOverworld_CallClearLevelRAM; $30A111
   JSL SMW_SetOWPlayerWarpPos            ; $30A113
-CODE_30A117:
+SMW_GM_LoadOverworld_CallClearLevelRAM:
   JSR SMW_ClearLevelRAM                 ; $30A117
   LDA.w $0109                           ; $30A11A
-  BEQ CODE_30A134                       ; $30A11D
+  BEQ SMW_GM_LoadOverworld_CallClearLayer3AndOAM; $30A11D
   LDA.b #$90                            ; $30A11F
   STA.w $1DF5                           ; $30A121
   STZ.w $1F11                           ; $30A124
@@ -3638,25 +3638,25 @@ CODE_30A117:
   LDA.b #$10                            ; $30A12C
   STA.w $0100                           ; $30A12E
   JMP SMW_EnableNMIAndAutoJoy           ; $30A131
-CODE_30A134:
+SMW_GM_LoadOverworld_CallClearLayer3AndOAM:
   JSR SMW_ClearLayer3AndOAM             ; $30A134
   JSR SMW_UploadMusicBank_4E98E9        ; $30A137
   JSR SMW_InitPPURegisters              ; $30A13A
   STZ.w $0DDA                           ; $30A13D
   LDX.w $0DB3                           ; $30A140
   LDA.w $0DBE                           ; $30A143
-  BPL CODE_30A14B                       ; $30A146
+  BPL SMW_GM_LoadOverworld_SetPlayerLives; $30A146
   INC.w $1B87                           ; $30A148
-CODE_30A14B:
+SMW_GM_LoadOverworld_SetPlayerLives:
   STA.w $0DB4,x                         ; $30A14B
   LDA.b $19                             ; $30A14E
   STA.w $0DB8,x                         ; $30A150
   LDA.w $0DBF                           ; $30A153
   STA.w $0DB6,x                         ; $30A156
   LDA.w $0DC1                           ; $30A159
-  BEQ CODE_30A161                       ; $30A15C
+  BEQ SMW_GM_LoadOverworld_SetYoshiColor; $30A15C
   LDA.w $13C7                           ; $30A15E
-CODE_30A161:
+SMW_GM_LoadOverworld_SetYoshiColor:
   STA.w $0DBA,x                         ; $30A161
   LDA.w $0DC2                           ; $30A164
   STA.w $0DBC,x                         ; $30A167
@@ -3665,13 +3665,13 @@ CODE_30A161:
   LDA.b #$30                            ; $30A16E
   LDX.b #$15                            ; $30A170
   LDY.w $13C9                           ; $30A172
-  BEQ CODE_30A19F                       ; $30A175
+  BEQ SMW_GM_LoadOverworld_CallSetMainSubScreens; $30A175
   JSR SMW_CopyFileToOWState             ; $30A177
   LDA.w $1F2E                           ; $30A17A
-  BNE CODE_30A185                       ; $30A17D
+  BNE SMW_GM_LoadOverworld_CallOWLoadLayer1Map; $30A17D
   JSR SMW_SetGameMode02                 ; $30A17F
   JMP SMW_NextGameModeEnableNMI         ; $30A182
-CODE_30A185:
+SMW_GM_LoadOverworld_CallOWLoadLayer1Map:
   JSL SMW_OWLoadLayer1Map               ; $30A185
   REP.b #$20                            ; $30A189
   LDA.w #$318C                          ; $30A18B
@@ -3683,7 +3683,7 @@ CODE_30A185:
   STA.b $44                             ; $30A199
   LDA.b #$B3                            ; $30A19B
   LDX.b #$17                            ; $30A19D
-CODE_30A19F:
+SMW_GM_LoadOverworld_CallSetMainSubScreens:
   LDY.b #$02                            ; $30A19F
   JSR SMW_SetMainSubScreens             ; $30A1A1
   STX.w $212E                           ; $30A1A4
@@ -3724,23 +3724,23 @@ CODE_30A19F:
   REP.b #$10                            ; $30A202
   LDX.w #$01DE                          ; $30A204
   LDA.b #$FF                            ; $30A207
-CODE_30A209:
+SMW_GM_LoadOverworld_Loop:
   STZ.w $04A0,x                         ; $30A209
   STA.w $04A1,x                         ; $30A20C
   DEX                                   ; $30A20F
   DEX                                   ; $30A210
-  BPL CODE_30A209                       ; $30A211
+  BPL SMW_GM_LoadOverworld_Loop         ; $30A211
   JSR SMW_EnableWindowHDMA              ; $30A213
   JMP SMW_NextGameModeEnableNMI         ; $30A216
 
 SMW_CopyFileToOWState:
   REP.b #$10                            ; $30A219  $1F49 -> $1EA2 ($8D bytes)
   LDX.w #$008C                          ; $30A21B
-CODE_30A21E:
+SMW_CopyFileToOWState_Loop:
   LDA.w $1F49,x                         ; $30A21E
   STA.w $1EA2,x                         ; $30A221
   DEX                                   ; $30A224
-  BPL CODE_30A21E                       ; $30A225
+  BPL SMW_CopyFileToOWState_Loop        ; $30A225
   SEP.b #$10                            ; $30A227
   RTS                                   ; $30A229
 
@@ -3748,15 +3748,15 @@ SMW_ClearLevelRAM:
   REP.b #$10                            ; $30A22A  zero $1A-$D7 and $13D3-$1BA1
   SEP.b #$20                            ; $30A22C
   LDX.w #$00BD                          ; $30A22E
-CODE_30A231:
+SMW_ClearLevelRAM_Loop:
   STZ.b $1A,x                           ; $30A231
   DEX                                   ; $30A233
-  BPL CODE_30A231                       ; $30A234
+  BPL SMW_ClearLevelRAM_Loop            ; $30A234
   LDX.w #$07CE                          ; $30A236
-CODE_30A239:
+SMW_ClearLevelRAM_Loop_2:
   STZ.w $13D3,x                         ; $30A239
   DEX                                   ; $30A23C
-  BPL CODE_30A239                       ; $30A23D
+  BPL SMW_ClearLevelRAM_Loop_2          ; $30A23D
   SEP.b #$10                            ; $30A23F
   RTS                                   ; $30A241
 SMW_GM_Overworld:
@@ -3765,95 +3765,95 @@ SMW_GM_Overworld:
   JSL $7F8000                           ; $30A247
   JSL SMW_OverworldMain                 ; $30A24B
   JMP SMW_PackOAMSizeBits               ; $30A24F
-DATA_30A252:
+SMW_GM_Level_RunObjects_ShakeOffsetTable:
   incbin "!baserom":$182252..$182256    ; $30A252-$30A255 (4 bytes)  read at $30:A344 (data bank worked out from the routine's other reads), up to the next known address; 4 of 4 bytes read in the emulator
-DATA_30A256:
+SMW_GM_Level_RunObjects_ShakeOffsetTable_2:
   incbin "!baserom":$182256..$18225E    ; $30A256-$30A25D (8 bytes)  read at $30:A34F (data bank worked out from the routine's other reads), up to the next known address; 4 of 8 bytes read in the emulator
 
 SMW_GM_Level:
   LDA.w $1426                           ; $30A25E  mode 14: main level frame
-  BEQ CODE_30A268                       ; $30A261
+  BEQ SMW_GM_Level_Check1425            ; $30A261
   JSL SMW_RunMessageBox                 ; $30A263
   RTS                                   ; $30A267
-CODE_30A268:
+SMW_GM_Level_Check1425:
   LDA.w $1425                           ; $30A268
-  BEQ CODE_30A284                       ; $30A26B
+  BEQ SMW_GM_Level_CheckPlayerState     ; $30A26B
   LDA.w $14AB                           ; $30A26D
-  BEQ CODE_30A284                       ; $30A270
+  BEQ SMW_GM_Level_CheckPlayerState     ; $30A270
   CMP.b #$48                            ; $30A272
-  BCS CODE_30A284                       ; $30A274
+  BCS SMW_GM_Level_CheckPlayerState     ; $30A274
   JSR SMW_ClearControllerInput          ; $30A276
   CMP.b #$24                            ; $30A279
-  BCS CODE_30A284                       ; $30A27B
+  BCS SMW_GM_Level_CheckPlayerState     ; $30A27B
   JSR SMW_SetPlayerGoalPose             ; $30A27D
   LDA.b #$0D                            ; $30A280
   STA.b $71                             ; $30A282
-CODE_30A284:
+SMW_GM_Level_CheckPlayerState:
   ORA.b $71                             ; $30A284
   ORA.w $1493                           ; $30A286
-  BEQ CODE_30A295                       ; $30A289
+  BEQ SMW_GM_Level_Check13D3            ; $30A289
   LDA.b #$04                            ; $30A28B
   TRB.b $15                             ; $30A28D
   LDA.b #$40                            ; $30A28F
   TRB.b $16                             ; $30A291
   TRB.b $18                             ; $30A293
-CODE_30A295:
+SMW_GM_Level_Check13D3:
   LDA.w $13D3                           ; $30A295
-  BEQ CODE_30A29F                       ; $30A298
+  BEQ SMW_GM_Level_CheckJoyPressed      ; $30A298
   DEC.w $13D3                           ; $30A29A
-  BRA CODE_30A2C6                       ; $30A29D
-CODE_30A29F:
+  BRA SMW_GM_Level_Check13D4            ; $30A29D
+SMW_GM_Level_CheckJoyPressed:
   LDA.b $16                             ; $30A29F
   AND.b #$10                            ; $30A2A1
-  BEQ CODE_30A2C6                       ; $30A2A3
+  BEQ SMW_GM_Level_Check13D4            ; $30A2A3
   LDA.w $1493                           ; $30A2A5
-  BNE CODE_30A2C6                       ; $30A2A8
+  BNE SMW_GM_Level_Check13D4            ; $30A2A8
   LDA.b $71                             ; $30A2AA
   CMP.b #$09                            ; $30A2AC
-  BCS CODE_30A2C6                       ; $30A2AE
+  BCS SMW_GM_Level_Check13D4            ; $30A2AE
   LDA.b #$3C                            ; $30A2B0
   STA.w $13D3                           ; $30A2B2
   LDY.b #$12                            ; $30A2B5
   LDA.w $13D4                           ; $30A2B7
   EOR.b #$01                            ; $30A2BA
   STA.w $13D4                           ; $30A2BC
-  BEQ CODE_30A2C3                       ; $30A2BF
+  BEQ SMW_GM_Level_SetSound1DF9         ; $30A2BF
   LDY.b #$11                            ; $30A2C1
-CODE_30A2C3:
+SMW_GM_Level_SetSound1DF9:
   STY.w $1DF9                           ; $30A2C3
-CODE_30A2C6:
+SMW_GM_Level_Check13D4:
   LDA.w $13D4                           ; $30A2C6
-  BEQ CODE_30A30E                       ; $30A2C9
+  BEQ SMW_GM_Level_CheckDisplayMode     ; $30A2C9
 ; BRA skips $30A25C-$30A26D: L/R and frame-count test ($0DA7/$0DA3/$13) never runs
-  BRA CODE_30A2DF                       ; $30A2CB
+  BRA SMW_GM_Level_CheckJoyHeld         ; $30A2CB
   incbin "!baserom":$1822CD..$1822DF    ; $30A2CD-$30A2DE (18 bytes)
-CODE_30A2DF:
+SMW_GM_Level_CheckJoyHeld:
   LDA.b $15                             ; $30A2DF
   AND.b #$20                            ; $30A2E1
-  BEQ CODE_30A30D                       ; $30A2E3
+  BEQ SMW_GM_Level_Return               ; $30A2E3
   LDY.w $13BF                           ; $30A2E5
   LDA.w $1EA2,y                         ; $30A2E8
-  BPL CODE_30A30D                       ; $30A2EB
+  BPL SMW_GM_Level_Return               ; $30A2EB
   LDA.w $0DD5                           ; $30A2ED
-  BEQ CODE_30A2F4                       ; $30A2F0
-  BPL CODE_30A30D                       ; $30A2F2
-CODE_30A2F4:
+  BEQ SMW_GM_Level_Load80               ; $30A2F0
+  BPL SMW_GM_Level_Return               ; $30A2F2
+SMW_GM_Level_Load80:
   LDA.b #$80                            ; $30A2F4
-  BRA CODE_30A302                       ; $30A2F6
+  BRA SMW_GM_Level_SetLevelExit         ; $30A2F6
   incbin "!baserom":$1822F8..$182302    ; $30A2F8-$30A301 (10 bytes)
-CODE_30A302:
+SMW_GM_Level_SetLevelExit:
   STA.w $0DD5                           ; $30A302
   INC.w $1DE9                           ; $30A305
   LDA.b #$0B                            ; $30A308
   STA.w $0100                           ; $30A30A
-CODE_30A30D:
+SMW_GM_Level_Return:
   RTS                                   ; $30A30D
-CODE_30A30E:
+SMW_GM_Level_CheckDisplayMode:
   LDA.w $0D9B                           ; $30A30E
-  BPL CODE_30A319                       ; $30A311
+  BPL SMW_GM_Level_Next                 ; $30A311
   JSR SMW_UpdateMode7Level              ; $30A313
   JMP SMW_GM_Level_RunObjects           ; $30A316
-CODE_30A319:
+SMW_GM_Level_Next:
   JSL $7F8000                           ; $30A319
   JSL SMW_UpdateScreenScroll            ; $30A31D
   JSL SMW_RunLayerScrollCommands        ; $30A321
@@ -3868,7 +3868,7 @@ SMW_GM_Level_RunObjects:
   STZ.w $1888                           ; $30A333
   STZ.w $1889                           ; $30A336
   LDA.w $1887                           ; $30A339
-  BEQ CODE_30A359                       ; $30A33C
+  BEQ SMW_GM_Level_RunObjects_CallUpdateStatusBar; $30A33C
   DEC.w $1887                           ; $30A33E
   AND.b #$03                            ; $30A341
   TAY                                   ; $30A343
@@ -3881,7 +3881,7 @@ SMW_GM_Level_RunObjects:
   STA.w $1889                           ; $30A352
   ADC.b $1D                             ; $30A355
   STA.b $1D                             ; $30A357
-CODE_30A359:
+SMW_GM_Level_RunObjects_CallUpdateStatusBar:
   JSR SMW_UpdateStatusBar               ; $30A359
   JSL SMW_DrawPlayer                    ; $30A35C
   JSR SMW_CopyPlayerPosToD1             ; $30A360
@@ -3917,35 +3917,35 @@ SMW_UploadAnimatedTiles:
   STY.w $4324                           ; $30A398
   LDX.b #$04                            ; $30A39B
   LDA.w $0D80                           ; $30A39D
-  BEQ CODE_30A3B4                       ; $30A3A0
+  BEQ SMW_UploadAnimatedTiles_Check0D7E ; $30A3A0
   STA.w $2116                           ; $30A3A2
   LDA.w $0D7A                           ; $30A3A5
   STA.w $4322                           ; $30A3A8
   LDA.w #$0080                          ; $30A3AB
   STA.w $4325                           ; $30A3AE
   STX.w $420B                           ; $30A3B1
-CODE_30A3B4:
+SMW_UploadAnimatedTiles_Check0D7E:
   LDA.w $0D7E                           ; $30A3B4
-  BEQ CODE_30A3CB                       ; $30A3B7
+  BEQ SMW_UploadAnimatedTiles_Check0D7C ; $30A3B7
   STA.w $2116                           ; $30A3B9
   LDA.w $0D78                           ; $30A3BC
   STA.w $4322                           ; $30A3BF
   LDA.w #$0080                          ; $30A3C2
   STA.w $4325                           ; $30A3C5
   STX.w $420B                           ; $30A3C8
-CODE_30A3CB:
+SMW_UploadAnimatedTiles_Check0D7C:
   LDA.w $0D7C                           ; $30A3CB
-  BEQ CODE_30A411                       ; $30A3CE
+  BEQ SMW_UploadAnimatedTiles_Next      ; $30A3CE
   STA.w $2116                           ; $30A3D0
   CMP.w #$0800                          ; $30A3D3
-  BEQ CODE_30A3E9                       ; $30A3D6
+  BEQ SMW_UploadAnimatedTiles_SetDMA2   ; $30A3D6
   LDA.w $0D76                           ; $30A3D8
   STA.w $4322                           ; $30A3DB
   LDA.w #$0080                          ; $30A3DE
   STA.w $4325                           ; $30A3E1
   STX.w $420B                           ; $30A3E4
-  BRA CODE_30A411                       ; $30A3E7
-CODE_30A3E9:
+  BRA SMW_UploadAnimatedTiles_Next      ; $30A3E7
+SMW_UploadAnimatedTiles_SetDMA2:
   LDA.w $0D76                           ; $30A3E9
   STA.w $4322                           ; $30A3EC
   LDA.w #$0040                          ; $30A3EF
@@ -3960,7 +3960,7 @@ CODE_30A3E9:
   LDA.w #$0040                          ; $30A408
   STA.w $4325                           ; $30A40B
   STX.w $420B                           ; $30A40E
-CODE_30A411:
+SMW_UploadAnimatedTiles_Next:
   SEP.b #$20                            ; $30A411
   LDA.b #$64                            ; $30A413
 
@@ -3982,7 +3982,7 @@ SMW_CycleColorFromFrameWithBase:
 
 SMW_UploadText0BF6:
   LDA.w $1935                           ; $30A42F  NMI when $1935 set: $0BF6/$0CB6 -> VRAM $64A0/$65A0
-  BEQ CODE_30A477                       ; $30A432
+  BEQ SMW_UploadText0BF6_Return         ; $30A432
   STZ.w $1935                           ; $30A434
   REP.b #$20                            ; $30A437
   LDY.b #$80                            ; $30A439
@@ -4007,33 +4007,33 @@ SMW_UploadText0BF6:
   STA.w $4325                           ; $30A46F
   STX.w $420B                           ; $30A472
   SEP.b #$20                            ; $30A475
-CODE_30A477:
+SMW_UploadText0BF6_Return:
   RTS                                   ; $30A477
-DATA_30A478:
+SMW_UploadPaletteStripes_Index:
 ; data, 1 bytes (extent guessed); from read at $30A493
   incbin "!baserom":$182478..$182479    ; $30A478-$30A478 (1 bytes)  read at $30:A493, up to the next known address; 1 of 1 bytes read in the emulator
-DATA_30A479:
+SMW_UploadPaletteStripes_Table:
 ; data, 1 bytes (extent guessed); from read at $30A48F
   incbin "!baserom":$182479..$18247A    ; $30A479-$30A479 (1 bytes)  read at $30:A48F, up to the next known address; 1 of 1 bytes read in the emulator
-DATA_30A47A:
+SMW_UploadPaletteStripes_Temp02Table:
 ; data, 7 bytes (extent guessed); from read at $30A484
   incbin "!baserom":$18247A..$182481    ; $30A47A-$30A480 (7 bytes)  read at $30:A484, up to the next known address; 4 of 7 bytes read in the emulator
 
 SMW_UploadPaletteStripes:
   LDY.w $0680                           ; $30A481  $0680 selects a list of (count, CGRAM index, colours) DMA'd to CGRAM
-  LDX.w DATA_30A47A,y                   ; $30A484
+  LDX.w SMW_UploadPaletteStripes_Temp02Table,y; $30A484
   STX.b $02                             ; $30A487
   STZ.b $01                             ; $30A489
   STZ.b $00                             ; $30A48B
   STZ.b $04                             ; $30A48D
-  LDA.w DATA_30A479,y                   ; $30A48F
+  LDA.w SMW_UploadPaletteStripes_Table,y; $30A48F
   XBA                                   ; $30A492
-  LDA.w DATA_30A478,y                   ; $30A493
+  LDA.w SMW_UploadPaletteStripes_Index,y; $30A493
   REP.b #$10                            ; $30A496
   TAY                                   ; $30A498
-CODE_30A499:
+SMW_UploadPaletteStripes_Loop:
   LDA.b [$00],y                         ; $30A499
-  BEQ CODE_30A4C8                       ; $30A49B
+  BEQ SMW_UploadPaletteStripes_CallSetFixedColorFromBackdrop; $30A49B
   STX.w $4324                           ; $30A49D
   STA.w $4325                           ; $30A4A0
   STA.b $03                             ; $30A4A3
@@ -4053,17 +4053,17 @@ CODE_30A499:
   SEP.b #$20                            ; $30A4BF
   LDA.b #$04                            ; $30A4C1
   STA.w $420B                           ; $30A4C3
-  BRA CODE_30A499                       ; $30A4C6
-CODE_30A4C8:
+  BRA SMW_UploadPaletteStripes_Loop     ; $30A4C6
+SMW_UploadPaletteStripes_CallSetFixedColorFromBackdrop:
   SEP.b #$10                            ; $30A4C8
   JSR SMW_SetFixedColorFromBackdrop     ; $30A4CA
   LDA.w $0680                           ; $30A4CD
-  BNE CODE_30A4D8                       ; $30A4D0
+  BNE SMW_UploadPaletteStripes_ClearPaletteStripe; $30A4D0
   STZ.w $0681                           ; $30A4D2
   STZ.w $0682                           ; $30A4D5
-CODE_30A4D8:
+SMW_UploadPaletteStripes_ClearPaletteStripe:
   STZ.w $0680                           ; $30A4D8
-CODE_30A4DB:
+SMW_UploadPaletteStripes_Return:
   RTS                                   ; $30A4DB
 
 SMW_UploadOWAnimation:
@@ -4084,17 +4084,17 @@ SMW_UploadOWAnimation:
   SEP.b #$10                            ; $30A503
   LDA.w $13D9                           ; $30A505
   CMP.b #$0A                            ; $30A508
-  BEQ CODE_30A4DB                       ; $30A50A
+  BEQ SMW_UploadPaletteStripes_Return   ; $30A50A
   LDA.b #$6D                            ; $30A50C
   JSR SMW_CycleColorFromFrame           ; $30A50E
   LDA.b #$10                            ; $30A511
   STA.b $00                             ; $30A513
   LDA.b #$7D                            ; $30A515
   JMP SMW_CycleColorFromFrameWithBase   ; $30A517
-DATA_30A51A:
+SMW_UploadOWTilemapBy1DE8_VMADDHTable:
 ; data, 4 bytes (extent guessed); from read at $30A52D
   incbin "!baserom":$18251A..$18251E    ; $30A51A-$30A51D (4 bytes)  read at $30:A52D, $30:A568, up to the next known address; not read in the emulator runs
-DATA_30A51E:
+SMW_UploadOWTilemapBy1DE8_DMA1Table:
 ; data, 4 bytes (extent guessed); from read at $30A552
   incbin "!baserom":$18251E..$182522    ; $30A51E-$30A521 (4 bytes)  read at $30:A552, up to the next known address; not read in the emulator runs
 
@@ -4104,26 +4104,26 @@ SMW_UploadOWTilemapBy1DE8:
   STZ.w $2116                           ; $30A527
   LDA.b #$30                            ; $30A52A
   CLC                                   ; $30A52C
-  ADC.w DATA_30A51A,y                   ; $30A52D
+  ADC.w SMW_UploadOWTilemapBy1DE8_VMADDHTable,y; $30A52D
   STA.w $2117                           ; $30A530
   LDX.b #$06                            ; $30A533
-CODE_30A535:
-  LDA.w DATA_30A57F,x                   ; $30A535
+SMW_UploadOWTilemapBy1DE8_Loop:
+  LDA.w SMW_UploadOWTilemapBy1DE8_DMA1Table_2,x; $30A535
   STA.w $4310,x                         ; $30A538
   DEX                                   ; $30A53B
-  BPL CODE_30A535                       ; $30A53C
+  BPL SMW_UploadOWTilemapBy1DE8_Loop    ; $30A53C
   LDA.w $0DD6                           ; $30A53E
   LSR                                   ; $30A541
   LSR                                   ; $30A542
   TAX                                   ; $30A543
   LDA.w $1F11,x                         ; $30A544
-  BEQ CODE_30A54E                       ; $30A547
+  BEQ SMW_UploadOWTilemapBy1DE8_SetDMA1 ; $30A547
   LDA.b #$60                            ; $30A549
   STA.w $4313                           ; $30A54B
-CODE_30A54E:
+SMW_UploadOWTilemapBy1DE8_SetDMA1:
   LDA.w $4313                           ; $30A54E
   CLC                                   ; $30A551
-  ADC.w DATA_30A51E,y                   ; $30A552
+  ADC.w SMW_UploadOWTilemapBy1DE8_DMA1Table,y; $30A552
   STA.w $4313                           ; $30A555
   LDA.b #$02                            ; $30A558
   STA.w $420B                           ; $30A55A
@@ -4132,21 +4132,21 @@ CODE_30A54E:
   STZ.w $2116                           ; $30A562
   LDA.b #$20                            ; $30A565
   CLC                                   ; $30A567
-  ADC.w DATA_30A51A,y                   ; $30A568
+  ADC.w SMW_UploadOWTilemapBy1DE8_VMADDHTable,y; $30A568
   STA.w $2117                           ; $30A56B
   LDX.b #$06                            ; $30A56E
-CODE_30A570:
-  LDA.w DATA_30A586,x                   ; $30A570
+SMW_UploadOWTilemapBy1DE8_Loop_2:
+  LDA.w SMW_UploadOWTilemapBy1DE8_DMA1Table_3,x; $30A570
   STA.w $4310,x                         ; $30A573
   DEX                                   ; $30A576
-  BPL CODE_30A570                       ; $30A577
+  BPL SMW_UploadOWTilemapBy1DE8_Loop_2  ; $30A577
   LDA.b #$02                            ; $30A579
   STA.w $420B                           ; $30A57B
   RTS                                   ; $30A57E
-DATA_30A57F:
+SMW_UploadOWTilemapBy1DE8_DMA1Table_2:
 ; data, 7 bytes (extent guessed); from read at $30A535
   incbin "!baserom":$18257F..$182586    ; $30A57F-$30A585 (7 bytes)  read at $30:A535, up to the next known address; not read in the emulator runs
-DATA_30A586:
+SMW_UploadOWTilemapBy1DE8_DMA1Table_3:
 ; data, 7 bytes (extent guessed); from read at $30A570
   incbin "!baserom":$182586..$18258D    ; $30A586-$30A58C (7 bytes)  read at $30:A570, up to the next known address; not read in the emulator runs
 
@@ -4166,10 +4166,10 @@ SMW_GM_PrepareLevel:
   JSR SMW_InitStatusBarTilemap          ; $30A5A1
   JSL SMW_DrawInitialLevelTilemaps      ; $30A5A4
   LDA.w $0D9B                           ; $30A5A8
-  BPL CODE_30A5B2                       ; $30A5AB
+  BPL SMW_GM_PrepareLevel_CallUploadLevelGfx; $30A5AB
   JSR SMW_InitMode7Level                ; $30A5AD
-  BRA CODE_30A5C8                       ; $30A5B0
-CODE_30A5B2:
+  BRA SMW_GM_PrepareLevel_CallUploadPalette; $30A5B0
+SMW_GM_PrepareLevel_CallUploadLevelGfx:
   JSR SMW_UploadLevelGfx                ; $30A5B2
   JSR SMW_LoadLevelPalettes             ; $30A5B5
   JSL SMW_InitLayer3Scroll              ; $30A5B8
@@ -4177,7 +4177,7 @@ CODE_30A5B2:
   JSR SMW_RunAllAnimatedTileFrames      ; $30A5BF
   JSR SMW_DisableHDMAClearWindow        ; $30A5C2
   JSR SMW_RunPlayerAndSpritesOnce       ; $30A5C5
-CODE_30A5C8:
+SMW_GM_PrepareLevel_CallUploadPalette:
   JSR SMW_UploadPalette                 ; $30A5C8
   JSR SMW_SetFadeDelay1                 ; $30A5CB
   JSR SMW_UpdateStatusBar               ; $30A5CE
@@ -4198,17 +4198,17 @@ CODE_30A5C8:
 SMW_RunAllAnimatedTileFrames:
   LDA.b #$E7                            ; $30A5F2  $14 &= $18, then 8 frames of SMW_UpdateAnimatedTiles + upload
   TRB.b $14                             ; $30A5F4
-CODE_30A5F6:
+SMW_RunAllAnimatedTileFrames_Loop:
   JSL SMW_UpdateAnimatedTiles           ; $30A5F6
   JSR SMW_UploadAnimatedTiles           ; $30A5FA
   INC.b $14                             ; $30A5FD
   LDA.b $14                             ; $30A5FF
   AND.b #$07                            ; $30A601
-  BNE CODE_30A5F6                       ; $30A603
+  BNE SMW_RunAllAnimatedTileFrames_Loop ; $30A603
   RTS                                   ; $30A605
-DATA_30A606:
+SMW_InitLayer2VertOffset_Data:
   incbin "!baserom":$182606..$18261E    ; $30A606-$30A61D (24 bytes)  same bytes as USA $30:A628; USA evidence: read at $30:A766 LDA $A624,y, $30:A794 ADC $A638,x, $30:A7A9 ADC $A62C,x; 2 tables, each to the next table; emulator reads 4 of 24 bytes
-DATA_30A61E:
+SMW_HitBlock_Table:
 ; data, 16 bytes (extent guessed); from read at $30F1A9
   incbin "!baserom":$18261E..$18262E    ; $30A61E-$30A62D (16 bytes)  same bytes as USA $30:A640; USA evidence: read at $30:A6B6 LDA $A640,x, $30:C876 BIT $A640,x, $30:C8C7 BIT $A640,x, $30:C8E4 BIT $A640,x and 1 more; table, each to the next table; emulator reads 13 of 16 bytes
 
@@ -4216,40 +4216,40 @@ SMW_ClearPowerTimersOnLoad:
   LDA.w $14AD                           ; $30A62E  clears $14AD/$14AE/$190C/$1490, music flag $0DDA
   ORA.w $14AE                           ; $30A631
   ORA.w $190C                           ; $30A634
-  BNE CODE_30A643                       ; $30A637
+  BNE SMW_ClearPowerTimersOnLoad_ReadLevelMusic; $30A637
   LDA.w $1490                           ; $30A639
-  BEQ CODE_30A659                       ; $30A63C
+  BEQ SMW_ClearPowerTimersOnLoad_Check13F4; $30A63C
   LDA.w $0DDA                           ; $30A63E
-  BPL CODE_30A648                       ; $30A641
-CODE_30A643:
+  BPL SMW_ClearPowerTimersOnLoad_SetLevelMusic; $30A641
+SMW_ClearPowerTimersOnLoad_ReadLevelMusic:
   LDA.w $0DDA                           ; $30A643
   AND.b #$7F                            ; $30A646
-CODE_30A648:
+SMW_ClearPowerTimersOnLoad_SetLevelMusic:
   ORA.b #$40                            ; $30A648
   STA.w $0DDA                           ; $30A64A
   STZ.w $14AD                           ; $30A64D
   STZ.w $14AE                           ; $30A650
   STZ.w $190C                           ; $30A653
   STZ.w $1490                           ; $30A656
-CODE_30A659:
+SMW_ClearPowerTimersOnLoad_Check13F4:
   LDA.w $13F4                           ; $30A659
   ORA.w $13F5                           ; $30A65C
   ORA.w $13F6                           ; $30A65F
   ORA.w $13F7                           ; $30A662
   ORA.w $13F8                           ; $30A665
-  BEQ CODE_30A66D                       ; $30A668
+  BEQ SMW_ClearPowerTimersOnLoad_Load23 ; $30A668
   STA.w $141B                           ; $30A66A
-CODE_30A66D:
+SMW_ClearPowerTimersOnLoad_Load23:
   LDX.b #$23                            ; $30A66D
-CODE_30A66F:
+SMW_ClearPowerTimersOnLoad_Loop:
   STZ.b $70,x                           ; $30A66F
   DEX                                   ; $30A671
-  BNE CODE_30A66F                       ; $30A672
+  BNE SMW_ClearPowerTimersOnLoad_Loop   ; $30A672
   LDX.b #$37                            ; $30A674
-CODE_30A676:
+SMW_ClearPowerTimersOnLoad_Loop_2:
   STZ.w $13D9,x                         ; $30A676
   DEX                                   ; $30A679
-  BNE CODE_30A676                       ; $30A67A
+  BNE SMW_ClearPowerTimersOnLoad_Loop_2 ; $30A67A
   ASL.w $13CB                           ; $30A67C
   STZ.w $149A                           ; $30A67F
   STZ.w $1498                           ; $30A682
@@ -4258,19 +4258,19 @@ CODE_30A676:
   LDY.b #$01                            ; $30A68B
   LDX.w $1931                           ; $30A68D
   CPX.b #$10                            ; $30A690
-  BCS CODE_30A6C5                       ; $30A692
+  BCS SMW_ClearPowerTimersOnLoad_CheckLayer1Y; $30A692
   LDA.w $A61E,x                         ; $30A694
   LSR                                   ; $30A697
-  BEQ CODE_30A6C5                       ; $30A698
+  BEQ SMW_ClearPowerTimersOnLoad_CheckLayer1Y; $30A698
   LDA.w $141D                           ; $30A69A
   ORA.w $141A                           ; $30A69D
   ORA.w $141F                           ; $30A6A0
-  BNE CODE_30A6C5                       ; $30A6A3
+  BNE SMW_ClearPowerTimersOnLoad_CheckLayer1Y; $30A6A3
   LDA.w $13CF                           ; $30A6A5
-  BEQ CODE_30A6AF                       ; $30A6A8
+  BEQ SMW_ClearPowerTimersOnLoad_ClearInAir; $30A6A8
   JSR SMW_Set1B9BPlaySound03            ; $30A6AA
-  BRA CODE_30A6C5                       ; $30A6AD
-CODE_30A6AF:
+  BRA SMW_ClearPowerTimersOnLoad_CheckLayer1Y; $30A6AD
+SMW_ClearPowerTimersOnLoad_ClearInAir:
   STZ.b $72                             ; $30A6AF
   STY.b $76                             ; $30A6B1
   STY.b $89                             ; $30A6B3
@@ -4284,24 +4284,24 @@ SMW_SetPlayerStateAndPipeTimer:
   STX.b $71                             ; $30A6C0  STX $71, STY $88
   STY.b $88                             ; $30A6C2
   RTS                                   ; $30A6C4
-CODE_30A6C5:
+SMW_ClearPowerTimersOnLoad_CheckLayer1Y:
   LDA.b $1C                             ; $30A6C5
   CMP.b #$C0                            ; $30A6C7
-  BEQ CODE_30A6CE                       ; $30A6C9
+  BEQ SMW_ClearPowerTimersOnLoad_Check192A; $30A6C9
   INC.w $13F1                           ; $30A6CB
-CODE_30A6CE:
+SMW_ClearPowerTimersOnLoad_Check192A:
   LDA.w $192A                           ; $30A6CE
-  BEQ CODE_30A6D9                       ; $30A6D1
+  BEQ SMW_ClearPowerTimersOnLoad_SetPlayerFacing; $30A6D1
   CMP.b #$05                            ; $30A6D3
-  BNE CODE_30A70F                       ; $30A6D5
+  BNE SMW_ClearPowerTimersOnLoad_Test   ; $30A6D5
   ROR.b $86                             ; $30A6D7
-CODE_30A6D9:
+SMW_ClearPowerTimersOnLoad_SetPlayerFacing:
   STY.b $76                             ; $30A6D9
   LDA.b #$24                            ; $30A6DB
   STA.b $72                             ; $30A6DD
   STZ.b $9D                             ; $30A6DF
   LDA.w $1434                           ; $30A6E1
-  BEQ CODE_30A6FD                       ; $30A6E4
+  BEQ SMW_ClearPowerTimersOnLoad_Check1B95; $30A6E4
   LDA.w $0DDA                           ; $30A6E6
   ORA.b #$7F                            ; $30A6E9
   STA.w $0DDA                           ; $30A6EB
@@ -4312,21 +4312,21 @@ CODE_30A6D9:
   CLC                                   ; $30A6F7
   ADC.b #$10                            ; $30A6F8
   STA.w $1438                           ; $30A6FA
-CODE_30A6FD:
+SMW_ClearPowerTimersOnLoad_Check1B95:
   LDA.w $1B95                           ; $30A6FD
-  BEQ CODE_30A70E                       ; $30A700
+  BEQ SMW_ClearPowerTimersOnLoad_Return ; $30A700
   LDA.b #$08                            ; $30A702
   STA.b $71                             ; $30A704
   LDA.b #$A0                            ; $30A706
   STA.b $96                             ; $30A708
   LDA.b #$90                            ; $30A70A
   STA.b $7D                             ; $30A70C
-CODE_30A70E:
+SMW_ClearPowerTimersOnLoad_Return:
   RTS                                   ; $30A70E
-CODE_30A70F:
+SMW_ClearPowerTimersOnLoad_Test:
   CMP.b #$06                            ; $30A70F
-  BCC CODE_30A739                       ; $30A711
-  BNE CODE_30A72D                       ; $30A713
+  BCC SMW_ClearPowerTimersOnLoad_Set89  ; $30A711
+  BNE SMW_ClearPowerTimersOnLoad_Set85  ; $30A713
   STY.b $76                             ; $30A715
   STY.w $13DF                           ; $30A717
   LDA.b #$FF                            ; $30A71A
@@ -4338,13 +4338,13 @@ CODE_30A70F:
   LDX.b #$07                            ; $30A727
   LDY.b #$20                            ; $30A729
   BRA SMW_SetPlayerStateAndPipeTimer    ; $30A72B
-CODE_30A72D:
+SMW_ClearPowerTimersOnLoad_Set85:
   STY.b $85                             ; $30A72D
   LDA.w $13CF                           ; $30A72F
   ORA.w $1434                           ; $30A732
-  BNE CODE_30A6D9                       ; $30A735
+  BNE SMW_ClearPowerTimersOnLoad_SetPlayerFacing; $30A735
   LDA.b #$04                            ; $30A737
-CODE_30A739:
+SMW_ClearPowerTimersOnLoad_Set89:
   CLC                                   ; $30A739
   ADC.b #$03                            ; $30A73A
   STA.b $89                             ; $30A73C
@@ -4356,23 +4356,23 @@ CODE_30A739:
   STA.b $76                             ; $30A747
   LDX.b #$05                            ; $30A749
   CPY.b #$06                            ; $30A74B
-  BCC CODE_30A761                       ; $30A74D
+  BCC SMW_ClearPowerTimersOnLoad_Load1C ; $30A74D
   LDA.b #$08                            ; $30A74F
   TSB.b $94                             ; $30A751
   LDX.b #$06                            ; $30A753
   CPY.b #$07                            ; $30A755
   LDY.b #$1E                            ; $30A757
-  BCC CODE_30A763                       ; $30A759
+  BCC SMW_ClearPowerTimersOnLoad_SetPlayerYSpeed; $30A759
   LDY.b #$0F                            ; $30A75B
   LDA.b $19                             ; $30A75D
-  BEQ CODE_30A763                       ; $30A75F
-CODE_30A761:
+  BEQ SMW_ClearPowerTimersOnLoad_SetPlayerYSpeed; $30A75F
+SMW_ClearPowerTimersOnLoad_Load1C:
   LDY.b #$1C                            ; $30A761
-CODE_30A763:
+SMW_ClearPowerTimersOnLoad_SetPlayerYSpeed:
   STY.b $7D                             ; $30A763
   JSR SMW_SetPlayerStateAndPipeTimer    ; $30A765
   LDA.w $187A                           ; $30A768
-  BEQ CODE_30A78E                       ; $30A76B
+  BEQ SMW_ClearPowerTimersOnLoad_Return_2; $30A76B
   LDX.b $89                             ; $30A76D
   LDA.b $88                             ; $30A76F
   CLC                                   ; $30A771
@@ -4391,34 +4391,34 @@ CODE_30A763:
   ADC.w $A60A,x                         ; $30A787
   STA.b $96                             ; $30A78A
   SEP.b #$20                            ; $30A78C
-CODE_30A78E:
+SMW_ClearPowerTimersOnLoad_Return_2:
   RTS                                   ; $30A78E
 
 SMW_InitLayer2VertOffset:
   REP.b #$20                            ; $30A78F  $1417 from $20/$1C by scroll type $1414; $142A = $80
   LDY.w $1414                           ; $30A791
-  BEQ CODE_30A7B2                       ; $30A794
+  BEQ SMW_InitLayer2VertOffset_Set142A  ; $30A794
   DEY                                   ; $30A796
-  BNE CODE_30A7A0                       ; $30A797
+  BNE SMW_InitLayer2VertOffset_Test     ; $30A797
   LDA.b $20                             ; $30A799
   SEC                                   ; $30A79B
   SBC.b $1C                             ; $30A79C
-  BRA CODE_30A7AF                       ; $30A79E
-CODE_30A7A0:
+  BRA SMW_InitLayer2VertOffset_Set1417  ; $30A79E
+SMW_InitLayer2VertOffset_Test:
   LDA.b $1C                             ; $30A7A0
   LSR                                   ; $30A7A2
   DEY                                   ; $30A7A3
-  BEQ CODE_30A7A8                       ; $30A7A4
+  BEQ SMW_InitLayer2VertOffset_Next     ; $30A7A4
   LSR                                   ; $30A7A6
   LSR                                   ; $30A7A7
-CODE_30A7A8:
+SMW_InitLayer2VertOffset_Next:
   EOR.w #$FFFF                          ; $30A7A8
   INC                                   ; $30A7AB
   CLC                                   ; $30A7AC
   ADC.b $20                             ; $30A7AD
-CODE_30A7AF:
+SMW_InitLayer2VertOffset_Set1417:
   STA.w $1417                           ; $30A7AF
-CODE_30A7B2:
+SMW_InitLayer2VertOffset_Set142A:
   LDA.w #$0080                          ; $30A7B2
   STA.w $142A                           ; $30A7B5
   SEP.b #$20                            ; $30A7B8
@@ -4469,16 +4469,16 @@ SMW_BuildBigTextGfx:
   JSL SMW_DecompressGfxFile             ; $30A828
   LDA.w $1425                           ; $30A82C
   REP.b #$30                            ; $30A82F
-  BEQ CODE_30A83B                       ; $30A831
+  BEQ SMW_BuildBigTextGfx_Load00        ; $30A831
   LDA.b $00                             ; $30A833
   CLC                                   ; $30A835
   ADC.w #$0030                          ; $30A836
   STA.b $00                             ; $30A839
-CODE_30A83B:
+SMW_BuildBigTextGfx_Load00:
   LDX.w #$0000                          ; $30A83B
-CODE_30A83E:
+SMW_BuildBigTextGfx_Loop:
   LDY.w #$0008                          ; $30A83E
-CODE_30A841:
+SMW_BuildBigTextGfx_Loop_2:
   LDA.b [$00]                           ; $30A841
   STA.l $7F977B,x                       ; $30A843
   INX                                   ; $30A847
@@ -4486,9 +4486,9 @@ CODE_30A841:
   INC.b $00                             ; $30A849
   INC.b $00                             ; $30A84B
   DEY                                   ; $30A84D
-  BNE CODE_30A841                       ; $30A84E
+  BNE SMW_BuildBigTextGfx_Loop_2        ; $30A84E
   LDY.w #$0008                          ; $30A850
-CODE_30A853:
+SMW_BuildBigTextGfx_Loop_3:
   LDA.b [$00]                           ; $30A853
   AND.w #$00FF                          ; $30A855
   STA.l $7F977B,x                       ; $30A858
@@ -4496,9 +4496,9 @@ CODE_30A853:
   INX                                   ; $30A85D
   INC.b $00                             ; $30A85E
   DEY                                   ; $30A860
-  BNE CODE_30A853                       ; $30A861
+  BNE SMW_BuildBigTextGfx_Loop_3        ; $30A861
   CPX.w #$0300                          ; $30A863
-  BCC CODE_30A83E                       ; $30A866
+  BCC SMW_BuildBigTextGfx_Loop          ; $30A866
   SEP.b #$30                            ; $30A868
   LDY.b #$00                            ; $30A86A
   JSL SMW_DecompressGfxFile             ; $30A86C
@@ -4508,9 +4508,9 @@ CODE_30A853:
   LDA.w #$7EB3                          ; $30A877
   STA.b $01                             ; $30A87A
   LDX.w #$0000                          ; $30A87C
-CODE_30A87F:
+SMW_BuildBigTextGfx_Loop_4:
   LDY.w #$0008                          ; $30A87F
-CODE_30A882:
+SMW_BuildBigTextGfx_Loop_5:
   LDA.b [$00]                           ; $30A882
   STA.w $0BF6,x                         ; $30A884
   INX                                   ; $30A887
@@ -4518,9 +4518,9 @@ CODE_30A882:
   INC.b $00                             ; $30A889
   INC.b $00                             ; $30A88B
   DEY                                   ; $30A88D
-  BNE CODE_30A882                       ; $30A88E
+  BNE SMW_BuildBigTextGfx_Loop_5        ; $30A88E
   LDY.w #$0008                          ; $30A890
-CODE_30A893:
+SMW_BuildBigTextGfx_Loop_6:
   LDA.b [$00]                           ; $30A893
   AND.w #$00FF                          ; $30A895
   STA.w $0BF6,x                         ; $30A898
@@ -4528,20 +4528,20 @@ CODE_30A893:
   INX                                   ; $30A89C
   INC.b $00                             ; $30A89D
   DEY                                   ; $30A89F
-  BNE CODE_30A893                       ; $30A8A0
+  BNE SMW_BuildBigTextGfx_Loop_6        ; $30A8A0
   CPX.w #$00C0                          ; $30A8A2
-  BNE CODE_30A8AC                       ; $30A8A5
+  BNE SMW_BuildBigTextGfx_Test          ; $30A8A5
   LDA.w #$B570                          ; $30A8A7
   STA.b $00                             ; $30A8AA
-CODE_30A8AC:
+SMW_BuildBigTextGfx_Test:
   CPX.w #$0180                          ; $30A8AC
-  BCC CODE_30A87F                       ; $30A8AF
+  BCC SMW_BuildBigTextGfx_Loop_4        ; $30A8AF
   SEP.b #$30                            ; $30A8B1
   LDA.b #$01                            ; $30A8B3
   STA.w $143A                           ; $30A8B5
   STA.w $1935                           ; $30A8B8
   RTS                                   ; $30A8BB
-DATA_30A8BC:
+SMW_BuildBigTextGfx_Data:
   incbin "!baserom":$1828BC..$18298C    ; $30A8BC-$30A98B (208 bytes)  same bytes as USA $30:A8DE; USA evidence: read at $30:AA02 LDA $A8DE,y, $30:AA43 LDA $A946,y; 2 tables; emulator reads every table to its end
 
 SMW_UploadLayer3AndSpriteGfx:
@@ -4552,31 +4552,31 @@ SMW_UploadLayer3AndSpriteGfx:
   STA.b $0F                             ; $30A996
   LDA.b #$28                            ; $30A998
   STA.b $0E                             ; $30A99A
-CODE_30A99C:
+SMW_UploadLayer3AndSpriteGfx_Loop:
   LDA.b $0E                             ; $30A99C
   TAY                                   ; $30A99E
   JSL SMW_DecompressGfxFile             ; $30A99F
   REP.b #$30                            ; $30A9A3
   LDX.w #$03FF                          ; $30A9A5
   LDY.w #$0000                          ; $30A9A8
-CODE_30A9AB:
+SMW_UploadLayer3AndSpriteGfx_Loop_2:
   LDA.b [$00],y                         ; $30A9AB
   STA.w $2118                           ; $30A9AD
   INY                                   ; $30A9B0
   INY                                   ; $30A9B1
   DEX                                   ; $30A9B2
-  BPL CODE_30A9AB                       ; $30A9B3
+  BPL SMW_UploadLayer3AndSpriteGfx_Loop_2; $30A9B3
   SEP.b #$30                            ; $30A9B5
   INC.b $0E                             ; $30A9B7
   DEC.b $0F                             ; $30A9B9
-  BPL CODE_30A99C                       ; $30A9BB
+  BPL SMW_UploadLayer3AndSpriteGfx_Loop ; $30A9BB
   STZ.w $2116                           ; $30A9BD
   LDA.b #$60                            ; $30A9C0
   STA.w $2117                           ; $30A9C2
   LDY.b #$00                            ; $30A9C5
   JSR SMW_UploadGfxFile                 ; $30A9C7
   RTS                                   ; $30A9CA
-DATA_30A9CB:
+SMW_UploadLevelGfx_Data:
   incbin "!baserom":$1829CB..$1829D3    ; $30A9CB-$30A9D2 (8 bytes)  same bytes as USA $30:A9ED; USA evidence: read at $30:AA14 LDA $A9ED,x, $30:AA55 LDA $A9F1,x; 2 tables; emulator reads every byte
 
 SMW_UploadLevelGfx:
@@ -4587,15 +4587,15 @@ SMW_UploadLevelGfx:
   ASL                                   ; $30A9DD
   ASL                                   ; $30A9DE
   TAY                                   ; $30A9DF
-CODE_30A9E0:
+SMW_UploadLevelGfx_Loop:
   LDA.w $A8BC,y                         ; $30A9E0
   STA.b $04,x                           ; $30A9E3
   INY                                   ; $30A9E5
   DEX                                   ; $30A9E6
-  BPL CODE_30A9E0                       ; $30A9E7
+  BPL SMW_UploadLevelGfx_Loop           ; $30A9E7
   LDA.b #$03                            ; $30A9E9
   STA.b $0F                             ; $30A9EB
-CODE_30A9ED:
+SMW_UploadLevelGfx_Loop_2:
   LDX.b $0F                             ; $30A9ED
   STZ.w $2116                           ; $30A9EF
   LDA.w $A9CB,x                         ; $30A9F2
@@ -4603,34 +4603,34 @@ CODE_30A9ED:
   LDY.b $04,x                           ; $30A9F8
   LDA.w $0101,x                         ; $30A9FA
   CMP.b $04,x                           ; $30A9FD
-  BEQ CODE_30AA04                       ; $30A9FF
+  BEQ SMW_UploadLevelGfx_CheckTemp0F    ; $30A9FF
   JSR SMW_UploadGfxFile                 ; $30AA01
-CODE_30AA04:
+SMW_UploadLevelGfx_CheckTemp0F:
   DEC.b $0F                             ; $30AA04
-  BPL CODE_30A9ED                       ; $30AA06
+  BPL SMW_UploadLevelGfx_Loop_2         ; $30AA06
   LDX.b #$03                            ; $30AA08
-CODE_30AA0A:
+SMW_UploadLevelGfx_Loop_3:
   LDA.b $04,x                           ; $30AA0A
   STA.w $0101,x                         ; $30AA0C
   DEX                                   ; $30AA0F
-  BPL CODE_30AA0A                       ; $30AA10
+  BPL SMW_UploadLevelGfx_Loop_3         ; $30AA10
   LDA.w $1931                           ; $30AA12
   CMP.b #$FE                            ; $30AA15
-  BCS CODE_30AA54                       ; $30AA17
+  BCS SMW_UploadLevelGfx_Test           ; $30AA17
   LDX.b #$03                            ; $30AA19
   LDA.w $1931                           ; $30AA1B
   ASL                                   ; $30AA1E
   ASL                                   ; $30AA1F
   TAY                                   ; $30AA20
-CODE_30AA21:
+SMW_UploadLevelGfx_Loop_4:
   LDA.w $A924,y                         ; $30AA21
   STA.b $04,x                           ; $30AA24
   INY                                   ; $30AA26
   DEX                                   ; $30AA27
-  BPL CODE_30AA21                       ; $30AA28
+  BPL SMW_UploadLevelGfx_Loop_4         ; $30AA28
   LDA.b #$03                            ; $30AA2A
   STA.b $0F                             ; $30AA2C
-CODE_30AA2E:
+SMW_UploadLevelGfx_Loop_5:
   LDX.b $0F                             ; $30AA2E
   STZ.w $2116                           ; $30AA30
   LDA.w $A9CF,x                         ; $30AA33
@@ -4638,85 +4638,85 @@ CODE_30AA2E:
   LDY.b $04,x                           ; $30AA39
   LDA.w $0105,x                         ; $30AA3B
   CMP.b $04,x                           ; $30AA3E
-  BEQ CODE_30AA45                       ; $30AA40
+  BEQ SMW_UploadLevelGfx_CheckTemp0F_2  ; $30AA40
   JSR SMW_UploadGfxFile                 ; $30AA42
-CODE_30AA45:
+SMW_UploadLevelGfx_CheckTemp0F_2:
   DEC.b $0F                             ; $30AA45
-  BPL CODE_30AA2E                       ; $30AA47
+  BPL SMW_UploadLevelGfx_Loop_5         ; $30AA47
   LDX.b #$03                            ; $30AA49
-CODE_30AA4B:
+SMW_UploadLevelGfx_Loop_6:
   LDA.b $04,x                           ; $30AA4B
   STA.w $0105,x                         ; $30AA4D
   DEX                                   ; $30AA50
-  BPL CODE_30AA4B                       ; $30AA51
+  BPL SMW_UploadLevelGfx_Loop_6         ; $30AA51
   RTS                                   ; $30AA53
-CODE_30AA54:
-  BEQ CODE_30AA59                       ; $30AA54
+SMW_UploadLevelGfx_Test:
+  BEQ SMW_UploadLevelGfx_Load03         ; $30AA54
   JSR SMW_UploadGfx27                   ; $30AA56
-CODE_30AA59:
+SMW_UploadLevelGfx_Load03:
   LDX.b #$03                            ; $30AA59
   LDA.b #$80                            ; $30AA5B
-CODE_30AA5D:
+SMW_UploadLevelGfx_Loop_7:
   STA.w $0105,x                         ; $30AA5D
   DEX                                   ; $30AA60
-  BPL CODE_30AA5D                       ; $30AA61
+  BPL SMW_UploadLevelGfx_Loop_7         ; $30AA61
   RTS                                   ; $30AA63
 
 SMW_UploadGfxFile:
   JSL SMW_DecompressGfxFile             ; $30AA64  Y = file: decompress via SMW_DecompressGfxFile and write 3bpp->4bpp to $2118
   CPY.b #$01                            ; $30AA68
-  BNE CODE_30AA79                       ; $30AA6A
+  BNE SMW_UploadGfxFile_CheckTileset    ; $30AA6A
   LDA.w $1EEB                           ; $30AA6C
-  BPL CODE_30AA79                       ; $30AA6F
+  BPL SMW_UploadGfxFile_CheckTileset    ; $30AA6F
   LDY.b #$31                            ; $30AA71
   JSL SMW_DecompressGfxFile             ; $30AA73
   LDY.b #$01                            ; $30AA77
-CODE_30AA79:
+SMW_UploadGfxFile_CheckTileset:
   REP.b #$20                            ; $30AA79
   LDA.w #$0000                          ; $30AA7B
   LDX.w $1931                           ; $30AA7E
   CPX.b #$11                            ; $30AA81
-  BCC CODE_30AA89                       ; $30AA83
+  BCC SMW_UploadGfxFile_Test            ; $30AA83
   CPY.b #$08                            ; $30AA85
-  BEQ CODE_30AA8F                       ; $30AA87
-CODE_30AA89:
+  BEQ SMW_UploadGfxFile_GoToUploadGfxFile_HighPlaneOr; $30AA87
+SMW_UploadGfxFile_Test:
   CPY.b #$1E                            ; $30AA89
-  BEQ CODE_30AA8F                       ; $30AA8B
-  BNE CODE_30AA92                       ; $30AA8D
-CODE_30AA8F:
+  BEQ SMW_UploadGfxFile_GoToUploadGfxFile_HighPlaneOr; $30AA8B
+  BNE SMW_UploadGfxFile_SetTemp0A       ; $30AA8D
+SMW_UploadGfxFile_GoToUploadGfxFile_HighPlaneOr:
   JMP SMW_UploadGfxFile_HighPlaneOr     ; $30AA8F
-CODE_30AA92:
+SMW_UploadGfxFile_SetTemp0A:
   STA.b $0A                             ; $30AA92
   LDA.w #$FFFF                          ; $30AA94
   CPY.b #$01                            ; $30AA97
-  BEQ CODE_30AAA2                       ; $30AA99
+  BEQ SMW_UploadGfxFile_Set1BBC         ; $30AA99
   CPY.b #$17                            ; $30AA9B
-  BEQ CODE_30AAA2                       ; $30AA9D
+  BEQ SMW_UploadGfxFile_Set1BBC         ; $30AA9D
   LDA.w #$0000                          ; $30AA9F
-CODE_30AAA2:
+SMW_UploadGfxFile_Set1BBC:
   STA.w $1BBC                           ; $30AAA2
   LDY.b #$7F                            ; $30AAA5
-CODE_30AAA7:
+SMW_UploadGfxFile_Loop:
   LDA.w $1BBC                           ; $30AAA7
-  BEQ CODE_30AAC6                       ; $30AAAA
+  BEQ SMW_UploadGfxFile_Load07          ; $30AAAA
   CPY.b #$7E                            ; $30AAAC
-  BCC CODE_30AAB7                       ; $30AAAE
-CODE_30AAB0:
+  BCC SMW_UploadGfxFile_Test_2          ; $30AAAE
+SMW_UploadGfxFile_Loop_2:
   LDA.w #$FF00                          ; $30AAB0
   STA.b $0A                             ; $30AAB3
-  BNE CODE_30AAC6                       ; $30AAB5
-CODE_30AAB7:
+  BNE SMW_UploadGfxFile_Load07          ; $30AAB5
+SMW_UploadGfxFile_Test_2:
   CPY.b #$6E                            ; $30AAB7
-  BCC CODE_30AAC1                       ; $30AAB9
+  BCC SMW_UploadGfxFile_SetTemp0A_2     ; $30AAB9
   CPY.b #$70                            ; $30AABB
-  BCS CODE_30AAC1                       ; $30AABD
-  BCC CODE_30AAB0                       ; $30AABF
-CODE_30AAC1:
+  BCS SMW_UploadGfxFile_SetTemp0A_2     ; $30AABD
+  BCC SMW_UploadGfxFile_Loop_2          ; $30AABF
+SMW_UploadGfxFile_SetTemp0A_2:
   LDA.w #$0000                          ; $30AAC1
   STA.b $0A                             ; $30AAC4
-CODE_30AAC6:
+SMW_UploadGfxFile_Load07:
   LDX.b #$07                            ; $30AAC6
-CODE_30AAC8:
+SMW_UploadGfxFile_Loop_3:
   LDA.b [$00]                           ; $30AAC8
   STA.w $2118                           ; $30AACA
   XBA                                   ; $30AACD
@@ -4725,9 +4725,9 @@ CODE_30AAC8:
   INC.b $00                             ; $30AAD3
   INC.b $00                             ; $30AAD5
   DEX                                   ; $30AAD7
-  BPL CODE_30AAC8                       ; $30AAD8
+  BPL SMW_UploadGfxFile_Loop_3          ; $30AAD8
   LDX.b #$07                            ; $30AADA
-CODE_30AADC:
+SMW_UploadGfxFile_Loop_4:
   LDA.b [$00]                           ; $30AADC
   AND.w #$00FF                          ; $30AADE
   STA.b $0C                             ; $30AAE1
@@ -4739,9 +4739,9 @@ CODE_30AADC:
   STA.w $2118                           ; $30AAED
   INC.b $00                             ; $30AAF0
   DEX                                   ; $30AAF2
-  BPL CODE_30AADC                       ; $30AAF3
+  BPL SMW_UploadGfxFile_Loop_4          ; $30AAF3
   DEY                                   ; $30AAF5
-  BPL CODE_30AAA7                       ; $30AAF6
+  BPL SMW_UploadGfxFile_Loop            ; $30AAF6
   SEP.b #$20                            ; $30AAF8
   RTS                                   ; $30AAFA
 
@@ -4749,12 +4749,12 @@ SMW_UploadGfxFile_HighPlaneOr:
   LDA.w #$FF00                          ; $30AAFB  files $08 (tileset >= $11) / $1E: 3bpp -> 4bpp, 4th plane = OR of the others
   STA.b $0A                             ; $30AAFE
   LDY.b #$7F                            ; $30AB00
-CODE_30AB02:
+SMW_UploadGfxFile_HighPlaneOr_Loop:
   CPY.b #$08                            ; $30AB02
-  BCS CODE_30AB06                       ; $30AB04
-CODE_30AB06:
+  BCS SMW_UploadGfxFile_HighPlaneOr_Load07; $30AB04
+SMW_UploadGfxFile_HighPlaneOr_Load07:
   LDX.b #$07                            ; $30AB06
-CODE_30AB08:
+SMW_UploadGfxFile_HighPlaneOr_Loop_2:
   LDA.b [$00]                           ; $30AB08
   STA.w $2118                           ; $30AB0A
   XBA                                   ; $30AB0D
@@ -4763,9 +4763,9 @@ CODE_30AB08:
   INC.b $00                             ; $30AB13
   INC.b $00                             ; $30AB15
   DEX                                   ; $30AB17
-  BPL CODE_30AB08                       ; $30AB18
+  BPL SMW_UploadGfxFile_HighPlaneOr_Loop_2; $30AB18
   LDX.b #$07                            ; $30AB1A
-CODE_30AB1C:
+SMW_UploadGfxFile_HighPlaneOr_Loop_3:
   LDA.b [$00]                           ; $30AB1C
   AND.w #$00FF                          ; $30AB1E
   STA.b $0C                             ; $30AB21
@@ -4777,9 +4777,9 @@ CODE_30AB1C:
   STA.w $2118                           ; $30AB2D
   INC.b $00                             ; $30AB30
   DEX                                   ; $30AB32
-  BPL CODE_30AB1C                       ; $30AB33
+  BPL SMW_UploadGfxFile_HighPlaneOr_Loop_3; $30AB33
   DEY                                   ; $30AB35
-  BPL CODE_30AB02                       ; $30AB36
+  BPL SMW_UploadGfxFile_HighPlaneOr_Loop; $30AB36
   SEP.b #$20                            ; $30AB38
   RTS                                   ; $30AB3A
 
@@ -4789,7 +4789,7 @@ SMW_UploadGfx27:
   REP.b #$10                            ; $30AB41
   LDY.w #$0000                          ; $30AB43
   LDX.w #$03FF                          ; $30AB46
-CODE_30AB49:
+SMW_UploadGfx27_Loop:
   LDA.b [$00],y                         ; $30AB49
   STA.b $0F                             ; $30AB4B
   JSR SMW_ShiftOut3Bits                 ; $30AB4D
@@ -4836,12 +4836,12 @@ CODE_30AB49:
   STA.w $2119                           ; $30ABAA
   INY                                   ; $30ABAD
   DEX                                   ; $30ABAE
-  BPL CODE_30AB49                       ; $30ABAF
+  BPL SMW_UploadGfx27_Loop              ; $30ABAF
   LDX.w #$2000                          ; $30ABB1
-CODE_30ABB4:
+SMW_UploadGfx27_Loop_2:
   STZ.w $2119                           ; $30ABB4
   DEX                                   ; $30ABB7
-  BNE CODE_30ABB4                       ; $30ABB8
+  BNE SMW_UploadGfx27_Loop_2            ; $30ABB8
   SEP.b #$10                            ; $30ABBA
   RTS                                   ; $30ABBC
 
@@ -4854,9 +4854,9 @@ SMW_ShiftOut3Bits:
   ROL.b $0F                             ; $30ABC7
   ROL.b $04                             ; $30ABC9
   RTS                                   ; $30ABCB
-DATA_30ABCC:
+SMW_LoadLevelPalettes_Temp00Table:
   incbin "!baserom":$182BCC..$182BD8    ; $30ABCC-$30ABD7 (12 bytes)  read at $30:AC46, $30:AC6F, $30:AC98 (data bank worked out from the routine's other reads), up to the next known address; 9 of 12 bytes read in the emulator
-DATA_30ABD8:
+SMW_LoadOverworldPalettes_Temp00Table:
 ; data, 14 bytes (extent guessed); from read at $30AD3D
   incbin "!baserom":$182BD8..$182BE6    ; $30ABD8-$30ABE5 (14 bytes)  read at $30:AD3D, up to the next known address; 2 of 14 bytes read in the emulator
 
@@ -4968,7 +4968,7 @@ SMW_LoadLevelPalettes:
 
 SMW_SetColorIn8Palettes:
   LDY.w #$0007                          ; $30ACE6  colour $04 into $0703+X for 8 palette rows
-CODE_30ACE9:
+SMW_SetColorIn8Palettes_Loop:
   LDA.b $04                             ; $30ACE9
   STA.w $0703,x                         ; $30ACEB
   TXA                                   ; $30ACEE
@@ -4976,13 +4976,13 @@ CODE_30ACE9:
   ADC.w #$0020                          ; $30ACF0
   TAX                                   ; $30ACF3
   DEY                                   ; $30ACF4
-  BPL CODE_30ACE9                       ; $30ACF5
+  BPL SMW_SetColorIn8Palettes_Loop      ; $30ACF5
   RTS                                   ; $30ACF7
 
 SMW_CopyColorsToPalette:
   LDX.b $04                             ; $30ACF8  ($00) -> $0703+$04: $06+1 colours x $08+1 rows
   LDY.b $06                             ; $30ACFA
-CODE_30ACFC:
+SMW_CopyColorsToPalette_Loop:
   LDA.b ($00)                           ; $30ACFC
   STA.w $0703,x                         ; $30ACFE
   INC.b $00                             ; $30AD01
@@ -4990,7 +4990,7 @@ CODE_30ACFC:
   INX                                   ; $30AD05
   INX                                   ; $30AD06
   DEY                                   ; $30AD07
-  BPL CODE_30ACFC                       ; $30AD08
+  BPL SMW_CopyColorsToPalette_Loop      ; $30AD08
   LDA.b $04                             ; $30AD0A
   CLC                                   ; $30AD0C
   ADC.w #$0020                          ; $30AD0D
@@ -4998,7 +4998,7 @@ CODE_30ACFC:
   DEC.b $08                             ; $30AD12
   BPL SMW_CopyColorsToPalette           ; $30AD14
   RTS                                   ; $30AD16
-DATA_30AD17:
+SMW_LoadOverworldPalettes_Index:
 ; data, 7 bytes (extent guessed); from read at $30AD35
   incbin "!baserom":$182D17..$182D1E    ; $30AD17-$30AD1D (7 bytes)  read at $30:AD35, up to the next known address; 2 of 7 bytes read in the emulator
 
@@ -5006,19 +5006,19 @@ SMW_LoadOverworldPalettes:
   REP.b #$30                            ; $30AD1E  palette set by $1931/$1EEA (overworld loaders)
   LDY.w #$B3C8                          ; $30AD20
   LDA.w $1EEA                           ; $30AD23
-  BPL CODE_30AD2B                       ; $30AD26
+  BPL SMW_LoadOverworldPalettes_SetTemp00; $30AD26
   LDY.w #$B722                          ; $30AD28
-CODE_30AD2B:
+SMW_LoadOverworldPalettes_SetTemp00:
   STY.b $00                             ; $30AD2B
   LDA.w $1931                           ; $30AD2D
   AND.w #$000F                          ; $30AD30
   DEC                                   ; $30AD33
   TAY                                   ; $30AD34
-  LDA.w DATA_30AD17,y                   ; $30AD35
+  LDA.w SMW_LoadOverworldPalettes_Index,y; $30AD35
   AND.w #$00FF                          ; $30AD38
   ASL                                   ; $30AD3B
   TAY                                   ; $30AD3C
-  LDA.w DATA_30ABD8,y                   ; $30AD3D
+  LDA.w SMW_LoadOverworldPalettes_Temp00Table,y; $30AD3D
   CLC                                   ; $30AD40
   ADC.b $00                             ; $30AD41
   STA.b $00                             ; $30AD43
@@ -5127,31 +5127,31 @@ SMW_LoadArenaPalettes:
   JSR SMW_CopyColorsToPalette           ; $30AE34
   SEP.b #$30                            ; $30AE37
   RTS                                   ; $30AE39
-DATA_30AE3A:
+SMW_SetFixedColorFromBackdrop_Index:
 ; data, 3 bytes (extent guessed); from read at $30AE47
   incbin "!baserom":$182E3A..$182E3D    ; $30AE3A-$30AE3C (3 bytes)  same bytes as USA $30:AE5C; USA evidence: read at $30:AE69 LDY $AE5C,x, $30:AE76 ORA $AE5F,x; 2 tables; emulator reads every byte
-DATA_30AE3D:
+SMW_SetFixedColorFromBackdrop_COLDATATable:
 ; data, 3 bytes (extent guessed); from read at $30AE54
   incbin "!baserom":$182E3D..$182E40    ; $30AE3D-$30AE3F (3 bytes)
 
 SMW_SetFixedColorFromBackdrop:
   LDX.b #$02                            ; $30AE40  $0701 split into R/G/B -> $2132
-CODE_30AE42:
+SMW_SetFixedColorFromBackdrop_Loop:
   REP.b #$20                            ; $30AE42
   LDA.w $0701                           ; $30AE44
-  LDY.w DATA_30AE3A,x                   ; $30AE47
-CODE_30AE4A:
+  LDY.w SMW_SetFixedColorFromBackdrop_Index,x; $30AE47
+SMW_SetFixedColorFromBackdrop_Loop_2:
   DEY                                   ; $30AE4A
-  BMI CODE_30AE50                       ; $30AE4B
+  BMI SMW_SetFixedColorFromBackdrop_SetCOLDATA; $30AE4B
   LSR                                   ; $30AE4D
-  BRA CODE_30AE4A                       ; $30AE4E
-CODE_30AE50:
+  BRA SMW_SetFixedColorFromBackdrop_Loop_2; $30AE4E
+SMW_SetFixedColorFromBackdrop_SetCOLDATA:
   SEP.b #$20                            ; $30AE50
   AND.b #$1F                            ; $30AE52
-  ORA.w DATA_30AE3D,x                   ; $30AE54
+  ORA.w SMW_SetFixedColorFromBackdrop_COLDATATable,x; $30AE54
   STA.w $2132                           ; $30AE57
   DEX                                   ; $30AE5A
-  BPL CODE_30AE42                       ; $30AE5B
+  BPL SMW_SetFixedColorFromBackdrop_Loop; $30AE5B
   RTS                                   ; $30AE5D
 SMW_FadeComponentMask:
   incbin "!baserom":$182E5E..$182E64    ; $30AE5E-$30AE63 (6 bytes)  same bytes as USA $30:AE80; USA evidence: 3 words, one per colour component, read at $30:B017 with Y = 4,2,0
@@ -5169,11 +5169,11 @@ SMW_LevelEndFadeFrame:
   LDY.w $1493                           ; $30AF10  DEC $1493 every other frame, goal tally under $A0, palette fade
   LDA.b $13                             ; $30AF13
   LSR                                   ; $30AF15
-  BCC CODE_30AF1E                       ; $30AF16
+  BCC SMW_LevelEndFadeFrame_Test        ; $30AF16
   DEY                                   ; $30AF18
-  BEQ CODE_30AF1E                       ; $30AF19
+  BEQ SMW_LevelEndFadeFrame_Test        ; $30AF19
   STY.w $1493                           ; $30AF1B
-CODE_30AF1E:
+SMW_LevelEndFadeFrame_Test:
   CPY.b #$B0                            ; $30AF1E
   BCS SMW_FadeLevelPaletteStep          ; $30AF20
   LDA.b #$04                            ; $30AF22
@@ -5185,18 +5185,18 @@ CODE_30AF1E:
 SMW_FadeLevelPaletteStep:
   LDA.b $13                             ; $30AF2E  every 4 frames until $1495 >= $40: $0703 colours faded into $0905, $0680=3
   AND.b #$03                            ; $30AF30
-  BNE CODE_30AF9B                       ; $30AF32
+  BNE SMW_FadeLevelPaletteStep_Return   ; $30AF32
   LDA.w $1495                           ; $30AF34
   CMP.b #$40                            ; $30AF37
-  BCS CODE_30AF9B                       ; $30AF39
+  BCS SMW_FadeLevelPaletteStep_Return   ; $30AF39
   JSR SMW_GetFadeStepMask               ; $30AF3B
   LDA.w #$01FE                          ; $30AF3E
   STA.w $0905                           ; $30AF41
   LDX.w #$00EE                          ; $30AF44
-CODE_30AF47:
+SMW_FadeLevelPaletteStep_Loop:
   LDA.w #$0007                          ; $30AF47
   STA.b $00                             ; $30AF4A
-CODE_30AF4C:
+SMW_FadeLevelPaletteStep_Loop_2:
   LDA.w $0905,x                         ; $30AF4C
   STA.b $02                             ; $30AF4F
   LDA.w $0703,x                         ; $30AF51
@@ -5206,14 +5206,14 @@ CODE_30AF4C:
   DEX                                   ; $30AF5C
   DEX                                   ; $30AF5D
   DEC.b $00                             ; $30AF5E
-  BNE CODE_30AF4C                       ; $30AF60
+  BNE SMW_FadeLevelPaletteStep_Loop_2   ; $30AF60
   TXA                                   ; $30AF62
   SEC                                   ; $30AF63
   SBC.w #$0012                          ; $30AF64
   TAX                                   ; $30AF67
-  BPL CODE_30AF47                       ; $30AF68
+  BPL SMW_FadeLevelPaletteStep_Loop     ; $30AF68
   LDX.w #$0004                          ; $30AF6A
-CODE_30AF6D:
+SMW_FadeLevelPaletteStep_Loop_3:
   LDA.w $091F,x                         ; $30AF6D
   STA.b $02                             ; $30AF70
   LDA.w $071D,x                         ; $30AF72
@@ -5222,7 +5222,7 @@ CODE_30AF6D:
   STA.w $091F,x                         ; $30AF7A
   DEX                                   ; $30AF7D
   DEX                                   ; $30AF7E
-  BPL CODE_30AF6D                       ; $30AF7F
+  BPL SMW_FadeLevelPaletteStep_Loop_3   ; $30AF7F
   LDA.w $0701                           ; $30AF81
   STA.b $02                             ; $30AF84
   LDA.w $0903                           ; $30AF86
@@ -5233,7 +5233,7 @@ CODE_30AF6D:
   STZ.w $0A05                           ; $30AF93
   LDA.b #$03                            ; $30AF96
   STA.w $0680                           ; $30AF98
-CODE_30AF9B:
+SMW_FadeLevelPaletteStep_Return:
   RTS                                   ; $30AF9B
 
 SMW_GetFadeStepMask:
@@ -5273,7 +5273,7 @@ SMW_FadeColorStep:
   STA.b $0A                             ; $30AFD1
   STZ.b $04                             ; $30AFD3
   LDY.w #$0004                          ; $30AFD5
-CODE_30AFD8:
+SMW_FadeColorStep_Loop:
   PHY                                   ; $30AFD8
   LDA.w $0006,y                         ; $30AFD9
   ORA.b $0C                             ; $30AFDC
@@ -5281,19 +5281,19 @@ CODE_30AFD8:
   LDA.w $AE70,y                         ; $30AFDF
   PLY                                   ; $30AFE2
   AND.b $0E                             ; $30AFE3
-  BEQ CODE_30AFF2                       ; $30AFE5
+  BEQ SMW_FadeColorStep_ModifyTemp04    ; $30AFE5
   LDA.w $AE64,y                         ; $30AFE7
   BIT.w $1493                           ; $30AFEA
-  BPL CODE_30AFF2                       ; $30AFED
+  BPL SMW_FadeColorStep_ModifyTemp04    ; $30AFED
   LDA.w $AE6A,y                         ; $30AFEF
-CODE_30AFF2:
+SMW_FadeColorStep_ModifyTemp04:
   CLC                                   ; $30AFF2
   ADC.b $02                             ; $30AFF3
   AND.w $AE5E,y                         ; $30AFF5
   TSB.b $04                             ; $30AFF8
   DEY                                   ; $30AFFA
   DEY                                   ; $30AFFB
-  BPL CODE_30AFD8                       ; $30AFFC
+  BPL SMW_FadeColorStep_Loop            ; $30AFFC
   RTS                                   ; $30AFFE
 
 SMW_FadeOWPaletteStep:
@@ -5302,9 +5302,9 @@ SMW_FadeOWPaletteStep:
   PLB                                   ; $30B001
   JSR SMW_GetFadeStepMask               ; $30B002
   LDX.w #$006E                          ; $30B005
-CODE_30B008:
+SMW_FadeOWPaletteStep_Loop:
   LDY.w #$0008                          ; $30B008
-CODE_30B00B:
+SMW_FadeOWPaletteStep_Loop_2:
   LDA.w $0907,x                         ; $30B00B
   STA.b $02                             ; $30B00E
   LDA.w $0783,x                         ; $30B010
@@ -5320,12 +5320,12 @@ CODE_30B00B:
   DEX                                   ; $30B026
   DEX                                   ; $30B027
   DEY                                   ; $30B028
-  BNE CODE_30B00B                       ; $30B029
+  BNE SMW_FadeOWPaletteStep_Loop_2      ; $30B029
   TXA                                   ; $30B02B
   SEC                                   ; $30B02C
   SBC.w #$0010                          ; $30B02D
   TAX                                   ; $30B030
-  BPL CODE_30B008                       ; $30B031
+  BPL SMW_FadeOWPaletteStep_Loop        ; $30B031
   SEP.b #$30                            ; $30B033
   PLB                                   ; $30B035
   RTL                                   ; $30B036
@@ -5334,26 +5334,26 @@ SMW_FadeLevelAndPlayerPalette:
   JSR SMW_FadeLevelPaletteStep          ; $30B037  SMW_FadeLevelPaletteStep, then player palette [$0D82] -> $0A11 and $0823 -> $0A25 faded
   LDA.w $0680                           ; $30B03A
   CMP.b #$03                            ; $30B03D
-  BNE CODE_30B089                       ; $30B03F
+  BNE SMW_FadeLevelAndPlayerPalette_Return; $30B03F
   LDA.b #$30                            ; $30B041
   STA.b $02                             ; $30B043
   REP.b #$30                            ; $30B045
   LDA.w $0D82                           ; $30B047
   STA.b $00                             ; $30B04A
   LDY.w #$0014                          ; $30B04C
-CODE_30B04F:
+SMW_FadeLevelAndPlayerPalette_Loop:
   LDA.b [$00],y                         ; $30B04F
   STA.w $0A11,y                         ; $30B051
   DEY                                   ; $30B054
   DEY                                   ; $30B055
-  BPL CODE_30B04F                       ; $30B056
+  BPL SMW_FadeLevelAndPlayerPalette_Loop; $30B056
   LDA.w #$81EE                          ; $30B058
   STA.w $0A05                           ; $30B05B
   LDX.w #$00CE                          ; $30B05E
-CODE_30B061:
+SMW_FadeLevelAndPlayerPalette_Loop_2:
   LDA.w #$0007                          ; $30B061
   STA.b $00                             ; $30B064
-CODE_30B066:
+SMW_FadeLevelAndPlayerPalette_Loop_3:
   LDA.w $0A25,x                         ; $30B066
   STA.b $02                             ; $30B069
   LDA.w $0823,x                         ; $30B06B
@@ -5363,19 +5363,19 @@ CODE_30B066:
   DEX                                   ; $30B076
   DEX                                   ; $30B077
   DEC.b $00                             ; $30B078
-  BNE CODE_30B066                       ; $30B07A
+  BNE SMW_FadeLevelAndPlayerPalette_Loop_3; $30B07A
   TXA                                   ; $30B07C
   SEC                                   ; $30B07D
   SBC.w #$0012                          ; $30B07E
   TAX                                   ; $30B081
-  BPL CODE_30B061                       ; $30B082
+  BPL SMW_FadeLevelAndPlayerPalette_Loop_2; $30B082
   SEP.b #$30                            ; $30B084
   STZ.w $0AF5                           ; $30B086
-CODE_30B089:
+SMW_FadeLevelAndPlayerPalette_Return:
   RTS                                   ; $30B089
-DATA_30B08A:
+SMW_FadeLevelAndPlayerPalette_Data:
   incbin "!baserom":$18308A..$18308C    ; $30B08A-$30B08B (2 bytes)  $FF fill, nothing reads it (EUR: no reference; no emulator read over all 512 levels, the cutscenes and the ending)
-DATA_30B08C:
+SMW_FadeLevelAndPlayerPalette_Data_2:
   incbin "!baserom":$18308C..$183090    ; $30B08C-$30B08F (4 bytes)  same bytes as USA $30:B0AC; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_BackAreaColors:
 ; data, 1342 bytes (extent guessed); from read at $2BABE9
@@ -5388,7 +5388,7 @@ SMW_FGPalettes:
   incbin "!baserom":$183180..$183240    ; $30B180-$30B23F (192 bytes)  same bytes as USA $30:B1A0; USA evidence: 8 x (6 colours x 2 rows): $30:AC5C adds SMW_PaletteOffsets[$192D]
 SMW_PaletteFixedB:
   incbin "!baserom":$183240..$1832B8    ; $30B240-$30B2B7 (120 bytes)  same bytes as USA $30:B260; USA evidence: 6 colours x 10 rows from $30:AC37; ends at the DMA'd palettes at $30:B2D8
-DATA_30B2B8:
+SMW_PaletteFixedB_Plus78:
   incbin "!baserom":$1832B8..$183308    ; $30B2B8-$30B307 (80 bytes)  four 10-colour player palettes at the targets of the $30:E2DF pointers ($B2B8/$B2CC/$B2E0/$B2F4, 20 bytes each); same bytes as USA $30:B2D8; the EUR emulator runs DMA all 80 bytes
 SMW_SpritePalettes:
   incbin "!baserom":$183308..$1833C8    ; $30B308-$30B3C7 (192 bytes)  same bytes as USA $30:B328; USA evidence: 8 x (6 colours x 2 rows): $30:AC85 adds SMW_PaletteOffsets[$192E]; the credits read row 7 at $30:95D3/$95D9 ($B3D0/$B3DC, X = $0B..0)
@@ -5398,35 +5398,35 @@ SMW_OWPaletteFixedA:
   incbin "!baserom":$183518..$18356C    ; $30B518-$30B56B (84 bytes)  same bytes as USA $30:B538; USA evidence: 7 colours x 6 rows from $30:AD79
 SMW_OWPaletteFixedB:
   incbin "!baserom":$18356C..$1835CE    ; $30B56C-$30B5CD (98 bytes)  same bytes as USA $30:B58C; USA evidence: 7 colours x 8 rows from $30:AD90 (its last words are also read at $33:E02F as $30:B5EE)
-DATA_30B5CE:
+SMW_SprA0_UpdateBGFlash_0684Table:
 ; data, 192 bytes (extent guessed); from read at $33E02F
   incbin "!baserom":$1835CE..$1835DC    ; $30B5CE-$30B5DB (14 bytes)
 SMW_OWPaletteFixedC:
   incbin "!baserom":$1835DC..$1835FC    ; $30B5DC-$30B5FB (32 bytes)  same bytes as USA $30:B5FC; USA evidence: 8 colours x 2 rows from $30:ADA7
-DATA_30B5FC:
+SMW_UploadText0BF6_DMA2Table:
   incbin "!baserom":$1835FC..$18361C    ; $30B5FC-$30B61B (32 bytes)  same bytes as USA $30:B61C; USA evidence: read at $30:A444 LDA $B61C,y, $30:A44A LDA $B61D,y; 2 tables; emulator reads every byte
 SMW_TitlePaletteA:
   incbin "!baserom":$18361C..$18362C    ; $30B61C-$30B62B (16 bytes)  same bytes as USA $30:B63C; USA evidence: 8 colours x 1 row from $30:ADDA
 SMW_TitlePaletteB:
   incbin "!baserom":$18362C..$18363C    ; $30B62C-$30B63B (16 bytes)  same bytes as USA $30:B64C; USA evidence: 8 colours x 1 row from $30:ADC3
-DATA_30B63C:
+SMW_LoadOverworldPalettes_Data:
   incbin "!baserom":$18363C..$18365C    ; $30B63C-$30B65B (32 bytes)  same bytes as USA $30:B65C; USA evidence: read at $30:AD1E LDA ($00); table; emulator reads every table to its end
-DATA_30B65C:
+SMW_LoadOverworldPalettes_Data_Plus20:
   incbin "!baserom":$18365C..$183664    ; $30B65C-$30B663 (8 bytes)  same bytes as USA $30:B67C; USA evidence: copied to $071B at $30:A01C with X = 7..0
 SMW_PaletteFixedC:
   incbin "!baserom":$183664..$18368E    ; $30B664-$30B68D (42 bytes)  same bytes as USA $30:B684; USA evidence: 7 colours x 3 rows from $30:ACD7 and $30:ACEE
-DATA_30B68E:
+SMW_SprA0_UpdateBGFlash_0686Table:
 ; data, 490 bytes (extent guessed); from read at $33E044
   incbin "!baserom":$18368E..$1836FE    ; $30B68E-$30B6FD (112 bytes)  same bytes as USA $30:B6AE; USA evidence: Bowser-fight palettes: 8 entries of 14 bytes (7 colours), X = $33:DFC6[$1429] = 0, $0E .. $62, copied 14 bytes at a time at $33:E044
-DATA_30B6FE:
+SMW_SprA0_UpdateBGFlash_0686Table_Plus70:
   incbin "!baserom":$1836FE..$18370A    ; $30B6FE-$30B709 (12 bytes)  same bytes as USA $30:B71E; USA evidence: copied to $08A7 at $30:9630 with X = $0B..0
-DATA_30B70A:
+SMW_SprA0_UpdateBGFlash_0686Table_Plus7C:
   incbin "!baserom":$18370A..$183716    ; $30B70A-$30B715 (12 bytes)  same bytes as USA $30:B72A; USA evidence: copied to $08C7 at $30:9636 with X = $0B..0
-DATA_30B716:
+SMW_SprA0_UpdateBGFlash_0686Table_Plus88:
   incbin "!baserom":$183716..$183722    ; $30B716-$30B721 (12 bytes)  same bytes as USA $30:B736; USA evidence: copied to $08E7 at $30:963C with X = $0B..0
 SMW_OWPalettesSpecial:
   incbin "!baserom":$183722..$183872    ; $30B722-$30B871 (336 bytes)  same bytes as USA $30:B742; USA evidence: 6 x (7 colours x 4 rows): used instead of SMW_OWPalettes when $1EEA is negative ($30:AD4A), same offsets
-DATA_30B872:
+SMW_OWPalettesSpecial_Plus150:
   incbin "!baserom":$183872..$183878    ; $30B872-$30B877 (6 bytes)  follows the table at $30:B090 (read at $30:AC34, $2B:CC73, $2B:ABE9); no reader of its own found; not read in the emulator runs
 
 SMW_DecompressGfx_4ABFC0:
@@ -5446,9 +5446,9 @@ SMW_DecompressGfx_4ABFC0:
   LDA.w #$ACFE                          ; $30B895
   STA.b $8D                             ; $30B898
   LDX.w #$23FF                          ; $30B89A
-CODE_30B89D:
+SMW_DecompressGfx_4ABFC0_Loop:
   LDY.w #$0008                          ; $30B89D
-CODE_30B8A0:
+SMW_DecompressGfx_4ABFC0_Loop_2:
   LDA.l $7E2000,x                       ; $30B8A0
   AND.w #$00FF                          ; $30B8A4
   STA.b [$8D]                           ; $30B8A7
@@ -5456,20 +5456,20 @@ CODE_30B8A0:
   DEC.b $8D                             ; $30B8AA
   DEC.b $8D                             ; $30B8AC
   DEY                                   ; $30B8AE
-  BNE CODE_30B8A0                       ; $30B8AF
+  BNE SMW_DecompressGfx_4ABFC0_Loop_2   ; $30B8AF
   LDY.w #$0008                          ; $30B8B1
-CODE_30B8B4:
+SMW_DecompressGfx_4ABFC0_Loop_3:
   DEX                                   ; $30B8B4
   LDA.l $7E2000,x                       ; $30B8B5
   STA.b [$8D]                           ; $30B8B9
   DEX                                   ; $30B8BB
-  BMI CODE_30B8C7                       ; $30B8BC
+  BMI SMW_DecompressGfx_4ABFC0_Set8A    ; $30B8BC
   DEC.b $8D                             ; $30B8BE
   DEC.b $8D                             ; $30B8C0
   DEY                                   ; $30B8C2
-  BNE CODE_30B8B4                       ; $30B8C3
-  BRA CODE_30B89D                       ; $30B8C5
-CODE_30B8C7:
+  BNE SMW_DecompressGfx_4ABFC0_Loop_3   ; $30B8C3
+  BRA SMW_DecompressGfx_4ABFC0_Loop     ; $30B8C5
+SMW_DecompressGfx_4ABFC0_Set8A:
   LDA.w #$8000                          ; $30B8C7
   STA.b $8A                             ; $30B8CA
   SEP.b #$20                            ; $30B8CC
@@ -5481,20 +5481,20 @@ SMW_Decompress:
 SMW_DecompNextCommand:
   JSR SMW_DecompReadByte                ; $30B8D3  same routine as USA $30:B8F3 (instructions identical; matched through neighbouring names)
   CMP.b #$FF                            ; $30B8D6
-  BNE CODE_30B8DD                       ; $30B8D8
+  BNE SMW_DecompNextCommand_Set8F       ; $30B8D8
   SEP.b #$10                            ; $30B8DA
   RTS                                   ; $30B8DC
-CODE_30B8DD:
+SMW_DecompNextCommand_Set8F:
   STA.b $8F                             ; $30B8DD
   AND.b #$E0                            ; $30B8DF
   CMP.b #$E0                            ; $30B8E1
-  BEQ CODE_30B8EF                       ; $30B8E3
+  BEQ SMW_DecompNextCommand_CallDecompReadByte; $30B8E3
   PHA                                   ; $30B8E5
   LDA.b $8F                             ; $30B8E6
   REP.b #$20                            ; $30B8E8
   AND.w #$001F                          ; $30B8EA
-  BRA CODE_30B901                       ; $30B8ED
-CODE_30B8EF:
+  BRA SMW_DecompNextCommand_Set8D       ; $30B8ED
+SMW_DecompNextCommand_CallDecompReadByte:
   LDA.b $8F                             ; $30B8EF
   ASL                                   ; $30B8F1
   ASL                                   ; $30B8F2
@@ -5506,69 +5506,69 @@ CODE_30B8EF:
   XBA                                   ; $30B8FB
   JSR SMW_DecompReadByte                ; $30B8FC
   REP.b #$20                            ; $30B8FF
-CODE_30B901:
+SMW_DecompNextCommand_Set8D:
   INC                                   ; $30B901
   STA.b $8D                             ; $30B902
   SEP.b #$20                            ; $30B904
   PLA                                   ; $30B906
-  BEQ CODE_30B920                       ; $30B907
-  BMI CODE_30B956                       ; $30B909
+  BEQ SMW_DecompNextCommand_Loop_2      ; $30B907
+  BMI SMW_DecompNextCommand_CallDecompReadByte_4; $30B909
   ASL                                   ; $30B90B
-  BPL CODE_30B92F                       ; $30B90C
+  BPL SMW_DecompNextCommand_CallDecompReadByte_2; $30B90C
   ASL                                   ; $30B90E
-  BPL CODE_30B93C                       ; $30B90F
+  BPL SMW_DecompNextCommand_CallDecompReadByte_3; $30B90F
   JSR SMW_DecompReadByte                ; $30B911
   LDX.b $8D                             ; $30B914
-CODE_30B916:
+SMW_DecompNextCommand_Loop:
   STA.b [$00],y                         ; $30B916
   INC                                   ; $30B918
   INY                                   ; $30B919
   DEX                                   ; $30B91A
-  BNE CODE_30B916                       ; $30B91B
+  BNE SMW_DecompNextCommand_Loop        ; $30B91B
   JMP SMW_DecompNextCommand             ; $30B91D
-CODE_30B920:
+SMW_DecompNextCommand_Loop_2:
   JSR SMW_DecompReadByte                ; $30B920
   STA.b [$00],y                         ; $30B923
   INY                                   ; $30B925
   LDX.b $8D                             ; $30B926
   DEX                                   ; $30B928
   STX.b $8D                             ; $30B929
-  BNE CODE_30B920                       ; $30B92B
+  BNE SMW_DecompNextCommand_Loop_2      ; $30B92B
   BRA SMW_DecompNextCommand             ; $30B92D
-CODE_30B92F:
+SMW_DecompNextCommand_CallDecompReadByte_2:
   JSR SMW_DecompReadByte                ; $30B92F
   LDX.b $8D                             ; $30B932
-CODE_30B934:
+SMW_DecompNextCommand_Loop_3:
   STA.b [$00],y                         ; $30B934
   INY                                   ; $30B936
   DEX                                   ; $30B937
-  BNE CODE_30B934                       ; $30B938
+  BNE SMW_DecompNextCommand_Loop_3      ; $30B938
   BRA SMW_DecompNextCommand             ; $30B93A
-CODE_30B93C:
+SMW_DecompNextCommand_CallDecompReadByte_3:
   JSR SMW_DecompReadByte                ; $30B93C
   XBA                                   ; $30B93F
   JSR SMW_DecompReadByte                ; $30B940
   LDX.b $8D                             ; $30B943
-CODE_30B945:
+SMW_DecompNextCommand_Loop_4:
   XBA                                   ; $30B945
   STA.b [$00],y                         ; $30B946
   INY                                   ; $30B948
   DEX                                   ; $30B949
-  BEQ CODE_30B953                       ; $30B94A
+  BEQ SMW_DecompNextCommand_GoToDecompNextCommand; $30B94A
   XBA                                   ; $30B94C
   STA.b [$00],y                         ; $30B94D
   INY                                   ; $30B94F
   DEX                                   ; $30B950
-  BNE CODE_30B945                       ; $30B951
-CODE_30B953:
+  BNE SMW_DecompNextCommand_Loop_4      ; $30B951
+SMW_DecompNextCommand_GoToDecompNextCommand:
   JMP SMW_DecompNextCommand             ; $30B953
-CODE_30B956:
+SMW_DecompNextCommand_CallDecompReadByte_4:
   JSR SMW_DecompReadByte                ; $30B956
   XBA                                   ; $30B959
   JSR SMW_DecompReadByte                ; $30B95A
   XBA                                   ; $30B95D
   TAX                                   ; $30B95E
-CODE_30B95F:
+SMW_DecompNextCommand_Loop_5:
   PHY                                   ; $30B95F
   TXY                                   ; $30B960
   LDA.b [$00],y                         ; $30B961
@@ -5580,26 +5580,26 @@ CODE_30B95F:
   REP.b #$20                            ; $30B969
   DEC.b $8D                             ; $30B96B
   SEP.b #$20                            ; $30B96D
-  BNE CODE_30B95F                       ; $30B96F
+  BNE SMW_DecompNextCommand_Loop_5      ; $30B96F
   JMP SMW_DecompNextCommand             ; $30B971
 
 SMW_DecompReadByte:
   LDA.b [$8A]                           ; $30B974  LDA [$8A], advance $8A, wraps to next bank at $10000
   LDX.b $8A                             ; $30B976
   INX                                   ; $30B978
-  BNE CODE_30B980                       ; $30B979
+  BNE SMW_DecompReadByte_Set8A          ; $30B979
   LDX.w #$8000                          ; $30B97B
   INC.b $8C                             ; $30B97E
-CODE_30B980:
+SMW_DecompReadByte_Set8A:
   STX.b $8A                             ; $30B980
   RTS                                   ; $30B982
-PTRS_30B983:
+SMW_DecompressGfxFile_Ptrs:
 ; ptrtable, 50 bytes (exact); from call at $30BA38, read at $30BA1D
   incbin "!baserom":$183983..$1839B5    ; $30B983-$30B9B4 (50 bytes)
-PTRS_30B9B5:
+SMW_DecompressGfxFile_Ptrs_2:
 ; ptrtable, 50 bytes (exact); from call at $30BA38, read at $30BA22
   incbin "!baserom":$1839B5..$1839E7    ; $30B9B5-$30B9E6 (50 bytes)
-PTRS_30B9E7:
+SMW_DecompressGfxFile_Ptrs_3:
 ; ptrtable, 50 bytes (exact); from call at $30BA38, read at $30BA27
   incbin "!baserom":$1839E7..$183A19    ; $30B9E7-$30BA18 (50 bytes)
 
@@ -5608,11 +5608,11 @@ SMW_DecompressGfxFile:
   PHY                                   ; $30BA1A
   PHK                                   ; $30BA1B
   PLB                                   ; $30BA1C
-  LDA.w PTRS_30B983,y                   ; $30BA1D
+  LDA.w SMW_DecompressGfxFile_Ptrs,y    ; $30BA1D
   STA.b $8A                             ; $30BA20
-  LDA.w PTRS_30B9B5,y                   ; $30BA22
+  LDA.w SMW_DecompressGfxFile_Ptrs_2,y  ; $30BA22
   STA.b $8B                             ; $30BA25
-  LDA.w PTRS_30B9E7,y                   ; $30BA27
+  LDA.w SMW_DecompressGfxFile_Ptrs_3,y  ; $30BA27
   STA.b $8C                             ; $30BA2A
   LDA.b #$00                            ; $30BA2C
   STA.b $00                             ; $30BA2E
@@ -5624,7 +5624,7 @@ SMW_DecompressGfxFile:
   PLY                                   ; $30BA3B
   PLB                                   ; $30BA3C
   RTL                                   ; $30BA3D
-DATA_30BA3E:
+SMW_DecompressGfxFile_Data:
   incbin "!baserom":$183A3E..$183A40    ; $30BA3E-$30BA3F (2 bytes)  $FF fill, nothing reads it (EUR: no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_Map16ScreenLoH:
 ; data, 16 bytes (extent guessed); from read at $30F4CF
@@ -5655,34 +5655,34 @@ SMW_ScreenRowPtrs:
 SMW_Layer1ColumnLo:
 ; data, 1 bytes (extent guessed); from read at $358A00
   incbin "!baserom":$183D88..$183D89    ; $30BD88-$30BD88 (1 bytes)  32 words, read at $35:8A00/$8A06 (and $35:8ACD/$8AD3) indexed by level mode $1925*2; targets in SMW_ScreenRowPtrs ($30:BAB8)
-DATA_30BD89:
+SMW_BuildLayer1Column_Temp0BTable:
 ; data, 63 bytes (extent guessed); from read at $358A06
   incbin "!baserom":$183D89..$183DC8    ; $30BD89-$30BDC7 (63 bytes)
 SMW_Layer1RowLo:
 ; data, 1 bytes (extent guessed); from read at $358BCE
   incbin "!baserom":$183DC8..$183DC9    ; $30BDC8-$30BDC8 (1 bytes)  32 words indexed by $1925*2 (same layout as USA $30:BDE8, 32 bytes lower)
-DATA_30BDC9:
+SMW_BuildLayer2Column_Temp0BTable:
 ; data, 63 bytes (extent guessed); from read at $358BD4
   incbin "!baserom":$183DC9..$183E08    ; $30BDC9-$30BE07 (63 bytes)
 SMW_Layer2ColumnLo:
 ; data, 1 bytes (extent guessed); from read at $358A0C
   incbin "!baserom":$183E08..$183E09    ; $30BE08-$30BE08 (1 bytes)  32 words, read at $35:8A0C/$8A12 and $35:8AD9/$8ADF indexed by $1925*2
-DATA_30BE09:
+SMW_BuildLayer1Column_Temp0ETable:
 ; data, 63 bytes (extent guessed); from read at $358A12
   incbin "!baserom":$183E09..$183E48    ; $30BE09-$30BE47 (63 bytes)
 SMW_Layer2RowLo:
 ; data, 1 bytes (extent guessed); from read at $358BDA
   incbin "!baserom":$183E48..$183E49    ; $30BE48-$30BE48 (1 bytes)  32 words indexed by $1925*2 (same layout as USA $30:BE68, 32 bytes lower)
-DATA_30BE49:
+SMW_BuildLayer2Column_Temp0ETable:
 ; data, 63 bytes (extent guessed); from read at $358BE0
   incbin "!baserom":$183E49..$183E88    ; $30BE49-$30BE87 (63 bytes)
-DATA_30BE88:
+SMW_ChangeMap16Tile_Layer1PtrTable:
 ; data, 1 bytes (extent guessed); from read at $30BED6
   incbin "!baserom":$183E88..$183E89    ; $30BE88-$30BE88 (1 bytes)  EUR copy of USA $30:BEA8, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:BEF6 LDA $30BEA8,x, $30:BEFC LDA $30BEA9,x, $35:865A LDA $30BEA8,x, $35:8660 LDA $30BEAC,x; 3 tables; emulator reads every byte
-DATA_30BE89:
+SMW_ChangeMap16Tile_Layer1PtrTable_2:
 ; data, 3 bytes (extent guessed); from read at $30BEDC
   incbin "!baserom":$183E89..$183E8C    ; $30BE89-$30BE8B (3 bytes)
-DATA_30BE8C:
+SMW_ParseLevelObjects_Temp06Table:
 ; data, 4 bytes (extent guessed); from read at $358685
   incbin "!baserom":$183E8C..$183E90    ; $30BE8C-$30BE8F (4 bytes)
 
@@ -5692,10 +5692,10 @@ SMW_ChangeMap16Tile:
   PHX                                   ; $30BE93
   LDA.b $9C                             ; $30BE94
   AND.w #$00FF                          ; $30BE96
-  BNE CODE_30BE9E                       ; $30BE99
-CODE_30BE9B:
+  BNE SMW_ChangeMap16Tile_CheckCurrentLayer; $30BE99
+SMW_ChangeMap16Tile_GoToChangeMap16Tile_Exit:
   JMP SMW_ChangeMap16Tile_Exit          ; $30BE9B
-CODE_30BE9E:
+SMW_ChangeMap16Tile_CheckCurrentLayer:
   LDA.b $9A                             ; $30BE9E
   STA.b $0C                             ; $30BEA0
   LDA.b $98                             ; $30BEA2
@@ -5705,13 +5705,13 @@ CODE_30BE9E:
   LDA.b $5B                             ; $30BEAB
   STA.b $09                             ; $30BEAD
   LDA.w $1933                           ; $30BEAF
-  BEQ CODE_30BEB6                       ; $30BEB2
+  BEQ SMW_ChangeMap16Tile_CheckTemp09   ; $30BEB2
   LSR.b $09                             ; $30BEB4
-CODE_30BEB6:
+SMW_ChangeMap16Tile_CheckTemp09:
   LDY.b $0E                             ; $30BEB6
   LDA.b $09                             ; $30BEB8
   AND.b #$01                            ; $30BEBA
-  BEQ CODE_30BECC                       ; $30BEBC
+  BEQ SMW_ChangeMap16Tile_Test          ; $30BEBC
   LDA.b $9B                             ; $30BEBE
   STA.b $00                             ; $30BEC0
   LDA.b $99                             ; $30BEC2
@@ -5719,15 +5719,15 @@ CODE_30BEB6:
   LDA.b $00                             ; $30BEC6
   STA.b $99                             ; $30BEC8
   LDY.b $0C                             ; $30BECA
-CODE_30BECC:
+SMW_ChangeMap16Tile_Test:
   CPY.w #$0200                          ; $30BECC
-  BCS CODE_30BE9B                       ; $30BECF
+  BCS SMW_ChangeMap16Tile_GoToChangeMap16Tile_Exit; $30BECF
   LDA.w $1933                           ; $30BED1
   ASL                                   ; $30BED4
   TAX                                   ; $30BED5
-  LDA.l DATA_30BE88,x                   ; $30BED6
+  LDA.l SMW_ChangeMap16Tile_Layer1PtrTable,x; $30BED6
   STA.b $65                             ; $30BEDA
-  LDA.l DATA_30BE89,x                   ; $30BEDC
+  LDA.l SMW_ChangeMap16Tile_Layer1PtrTable_2,x; $30BEDC
   STA.b $66                             ; $30BEE0
   LDA.b #$30                            ; $30BEE2
   STA.b $67                             ; $30BEE4
@@ -5760,13 +5760,13 @@ CODE_30BECC:
   STA.b $70                             ; $30BF13
   LDA.b $09                             ; $30BF15
   AND.b #$01                            ; $30BF17
-  BEQ CODE_30BF25                       ; $30BF19
+  BEQ SMW_ChangeMap16Tile_ReadBlockX    ; $30BF19
   LDA.b $99                             ; $30BF1B
   LSR                                   ; $30BF1D
   LDA.b $9B                             ; $30BF1E
   AND.b #$01                            ; $30BF20
   JMP SMW_ChangeMap16Tile_CalcVRAM      ; $30BF22
-CODE_30BF25:
+SMW_ChangeMap16Tile_ReadBlockX:
   LDA.b $9B                             ; $30BF25
   LSR                                   ; $30BF27
   LDA.b $99                             ; $30BF28
@@ -5778,11 +5778,11 @@ SMW_ChangeMap16Tile_CalcVRAM:
   ORA.b #$20                            ; $30BF2D
   STA.b $04                             ; $30BF2F
   CPX.w #$0000                          ; $30BF31
-  BEQ CODE_30BF3B                       ; $30BF34
+  BEQ SMW_ChangeMap16Tile_CalcVRAM_SetTemp05; $30BF34
   CLC                                   ; $30BF36
   ADC.b #$10                            ; $30BF37
   STA.b $04                             ; $30BF39
-CODE_30BF3B:
+SMW_ChangeMap16Tile_CalcVRAM_SetTemp05:
   LDA.b $98                             ; $30BF3B
   AND.b #$F0                            ; $30BF3D
   CLC                                   ; $30BF3F
@@ -5806,7 +5806,7 @@ CODE_30BF3B:
   REP.b #$20                            ; $30BF5C
   LDA.b $09                             ; $30BF5E
   AND.w #$0001                          ; $30BF60
-  BNE CODE_30BF7F                       ; $30BF63
+  BNE SMW_ChangeMap16Tile_CalcVRAM_CheckCurrentLayer; $30BF63
   LDA.b $1A                             ; $30BF65
   SEC                                   ; $30BF67
   SBC.w #$0080                          ; $30BF68
@@ -5820,7 +5820,7 @@ CODE_30BF3B:
   SBC.w #$0080                          ; $30BF78
   TAY                                   ; $30BF7B
   JMP SMW_ChangeMap16Tile_Dispatch      ; $30BF7C
-CODE_30BF7F:
+SMW_ChangeMap16Tile_CalcVRAM_CheckCurrentLayer:
   LDX.b $1A                             ; $30BF7F
   LDA.b $1C                             ; $30BF81
   SEC                                   ; $30BF83
@@ -5851,7 +5851,7 @@ SMW_RunMap16ChangeType:
   PHK                                   ; $30BFA5
   db $62,$03,$00  ; PER                 ; $30BFA6
   JML SMW_JumpEngine                    ; $30BFA9
-DATA_30BFAD:
+SMW_RunMap16ChangeType_Ptrs:
   dw SMW_Map16Change_00                 ; $30BFAD
   dw SMW_Map16Change_01                 ; $30BFAF
   dw SMW_Map16Change_01                 ; $30BFB1
@@ -5879,10 +5879,10 @@ DATA_30BFAD:
   dw SMW_Map16Change_18                 ; $30BFDD
   dw SMW_Map16Change_18                 ; $30BFDF
   dw SMW_Map16Change_1A                 ; $30BFE1
-DATA_30BFE3:
+SMW_SetItemMemoryBit_Temp04Table:
 ; data, 6 bytes (extent guessed); from read at $30C026
   incbin "!baserom":$183FE3..$183FE9    ; $30BFE3-$30BFE8 (6 bytes)  same bytes as USA $30:C003; USA evidence: read at $30:C046 LDA $30C003,x, $30:C05F ORA $30C009,x; 2 tables; emulator reads every byte
-DATA_30BFE9:
+SMW_SetItemMemoryBit_19F8Table:
 ; data, 8 bytes (extent guessed); from read at $30C03F
   incbin "!baserom":$183FE9..$183FF1    ; $30BFE9-$30BFF0 (8 bytes)
 
@@ -5910,16 +5910,16 @@ SMW_SetItemMemoryBit:
   STA.b $04                             ; $30C00E
   LDA.b $98                             ; $30C010
   AND.w #$0100                          ; $30C012
-  BEQ CODE_30C01E                       ; $30C015
+  BEQ SMW_SetItemMemoryBit_SetTemp04    ; $30C015
   LDA.b $04                             ; $30C017
   ORA.w #$0002                          ; $30C019
   STA.b $04                             ; $30C01C
-CODE_30C01E:
+SMW_SetItemMemoryBit_SetTemp04:
   LDA.w $13BE                           ; $30C01E
   AND.w #$000F                          ; $30C021
   ASL                                   ; $30C024
   TAX                                   ; $30C025
-  LDA.l DATA_30BFE3,x                   ; $30C026
+  LDA.l SMW_SetItemMemoryBit_Temp04Table,x; $30C026
   CLC                                   ; $30C02A
   ADC.b $04                             ; $30C02B
   STA.b $04                             ; $30C02D
@@ -5933,11 +5933,11 @@ CODE_30C01E:
   TAX                                   ; $30C039
   SEP.b #$20                            ; $30C03A
   LDA.w $19F8,y                         ; $30C03C
-  ORA.l DATA_30BFE9,x                   ; $30C03F
+  ORA.l SMW_SetItemMemoryBit_19F8Table,x; $30C03F
   STA.w $19F8,y                         ; $30C043
   RTS                                   ; $30C046
   incbin "!baserom":$184047..$18404F    ; $30C047-$30C04E (8 bytes)
-DATA_30C04F:
+SMW_Map16Change_01_Table:
 ; data, 9 bytes (extent guessed); from read at $30C07E
   incbin "!baserom":$18404F..$184058    ; $30C04F-$30C057 (9 bytes)  same bytes as USA $30:C06F; USA evidence: read at $30:C09E LDA $30C06F,x; table; emulator reads every table to its end
 
@@ -5963,7 +5963,7 @@ SMW_Map16Change_01:
   LDA.b [$6E],y                         ; $30C078
   AND.b #$FE                            ; $30C07A
   STA.b [$6E],y                         ; $30C07C
-  LDA.l DATA_30C04F,x                   ; $30C07E
+  LDA.l SMW_Map16Change_01_Table,x      ; $30C07E
   STA.b [$6B],y                         ; $30C082
   REP.b #$20                            ; $30C084
   AND.w #$00FF                          ; $30C086
@@ -5971,7 +5971,7 @@ SMW_Map16Change_01:
   TAY                                   ; $30C08A
   JMP SMW_Map16Change_QueueStripe       ; $30C08B
   incbin "!baserom":$18408E..$184096    ; $30C08E-$30C095 (8 bytes)
-DATA_30C096:
+SMW_Map16Change_08_Table:
 ; data, 15 bytes (extent guessed); from read at $30C0CF
   incbin "!baserom":$184096..$1840A5    ; $30C096-$30C0A4 (15 bytes)  same bytes as USA $30:C0B6; USA evidence: read at $30:C0EF LDA $30C0B6,x; table; emulator reads every table to its end
 
@@ -5999,7 +5999,7 @@ SMW_Map16Change_08:
   LDA.b [$6E],y                         ; $30C0C9
   ORA.b #$01                            ; $30C0CB
   STA.b [$6E],y                         ; $30C0CD
-  LDA.l DATA_30C096,x                   ; $30C0CF
+  LDA.l SMW_Map16Change_08_Table,x      ; $30C0CF
   STA.b [$6B],y                         ; $30C0D3
   REP.b #$20                            ; $30C0D5
   AND.w #$00FF                          ; $30C0D7
@@ -6011,34 +6011,34 @@ SMW_Map16Change_QueueStripe:
   LDA.b $5B                             ; $30C0DF  Y = tile*2: if on screen, append a 2x2 stripe from the $0FBE tile pointers
   STA.b $00                             ; $30C0E1
   LDA.w $1933                           ; $30C0E3
-  BEQ CODE_30C0EA                       ; $30C0E6
+  BEQ SMW_Map16Change_QueueStripe_CheckTemp00; $30C0E6
   LSR.b $00                             ; $30C0E8
-CODE_30C0EA:
+SMW_Map16Change_QueueStripe_CheckTemp00:
   LDA.b $00                             ; $30C0EA
   AND.w #$0001                          ; $30C0EC
-  BNE CODE_30C10B                       ; $30C0EF
+  BNE SMW_Map16Change_QueueStripe_CheckTemp0A; $30C0EF
   LDA.b $08                             ; $30C0F1
   AND.w #$FFF0                          ; $30C0F3
-  BMI CODE_30C0FE                       ; $30C0F6
+  BMI SMW_Map16Change_QueueStripe_CheckTemp0C; $30C0F6
   CMP.b $0C                             ; $30C0F8
   BEQ SMW_Map16Change_WriteStripe       ; $30C0FA
-  BCS CODE_30C108                       ; $30C0FC
-CODE_30C0FE:
+  BCS SMW_Map16Change_QueueStripe_GoToMap16Change_Return; $30C0FC
+SMW_Map16Change_QueueStripe_CheckTemp0C:
   CLC                                   ; $30C0FE
   ADC.w #$0200                          ; $30C0FF
   CMP.b $0C                             ; $30C102
-  BEQ CODE_30C108                       ; $30C104
+  BEQ SMW_Map16Change_QueueStripe_GoToMap16Change_Return; $30C104
   BCS SMW_Map16Change_WriteStripe       ; $30C106
-CODE_30C108:
+SMW_Map16Change_QueueStripe_GoToMap16Change_Return:
   JMP SMW_Map16Change_Return            ; $30C108
-CODE_30C10B:
+SMW_Map16Change_QueueStripe_CheckTemp0A:
   LDA.b $0A                             ; $30C10B
   AND.w #$FFF0                          ; $30C10D
-  BMI CODE_30C118                       ; $30C110
+  BMI SMW_Map16Change_QueueStripe_CheckTemp0E; $30C110
   CMP.b $0E                             ; $30C112
   BEQ SMW_Map16Change_WriteStripe       ; $30C114
   BCS SMW_Map16Change_Return            ; $30C116
-CODE_30C118:
+SMW_Map16Change_QueueStripe_CheckTemp0E:
   CLC                                   ; $30C118
   ADC.w #$0200                          ; $30C119
   CMP.b $0E                             ; $30C11C
@@ -6125,33 +6125,33 @@ SMW_Map16Change_17:
   LDA.b $5B                             ; $30C1C3
   STA.b $00                             ; $30C1C5
   LDA.w $1933                           ; $30C1C7
-  BEQ CODE_30C1CE                       ; $30C1CA
+  BEQ SMW_Map16Change_17_CheckTemp00    ; $30C1CA
   LSR.b $00                             ; $30C1CC
-CODE_30C1CE:
+SMW_Map16Change_17_CheckTemp00:
   LDA.b $00                             ; $30C1CE
   AND.w #$0001                          ; $30C1D0
-  BNE CODE_30C1EF                       ; $30C1D3
+  BNE SMW_Map16Change_17_CheckTemp0A    ; $30C1D3
   LDA.b $08                             ; $30C1D5
   AND.w #$FFF0                          ; $30C1D7
-  BMI CODE_30C1E2                       ; $30C1DA
+  BMI SMW_Map16Change_17_CheckTemp0C    ; $30C1DA
   CMP.b $0C                             ; $30C1DC
   BEQ SMW_Map16Change_17_QueueStripe    ; $30C1DE
   BCS SMW_Map16Change_Return            ; $30C1E0
-CODE_30C1E2:
+SMW_Map16Change_17_CheckTemp0C:
   CLC                                   ; $30C1E2
   ADC.w #$0200                          ; $30C1E3
   CMP.b $0C                             ; $30C1E6
   BCC SMW_Map16Change_Return            ; $30C1E8
   BEQ SMW_Map16Change_Return            ; $30C1EA
   JMP SMW_Map16Change_17_QueueStripe    ; $30C1EC
-CODE_30C1EF:
+SMW_Map16Change_17_CheckTemp0A:
   LDA.b $0A                             ; $30C1EF
   AND.w #$FFF0                          ; $30C1F1
-  BMI CODE_30C1FC                       ; $30C1F4
+  BMI SMW_Map16Change_17_CheckTemp0E    ; $30C1F4
   CMP.b $0E                             ; $30C1F6
   BEQ SMW_Map16Change_17_QueueStripe    ; $30C1F8
   BCS SMW_Map16Change_Return            ; $30C1FA
-CODE_30C1FC:
+SMW_Map16Change_17_CheckTemp0E:
   CLC                                   ; $30C1FC
   ADC.w #$0200                          ; $30C1FD
   CMP.b $0E                             ; $30C200
@@ -6206,12 +6206,12 @@ SMW_Map16Change_17_QueueStripe:
   ADC.w #$0018                          ; $30C27A
   STA.l $7F837B                         ; $30C27D
   RTS                                   ; $30C281
-DATA_30C282:
-  incbin "!baserom":$184282..$184312    ; $30C282-$30C311 (144 bytes)  same bytes as USA $30:C2A2; USA evidence: two 72-byte stripe tile blocks (6 rows of 12 bytes, LDY #5 loop) for Map16 changes $19/$1A: long pointers $30:C2A2/$30:C2EA in DATA_30C332, X = ($9C-$19)*3 at $30:C353/$C35B
-DATA_30C312:
+SMW_Map16Change_18_Data:
+  incbin "!baserom":$184282..$184312    ; $30C282-$30C311 (144 bytes)  same bytes as USA $30:C2A2; USA evidence: two 72-byte stripe tile blocks (6 rows of 12 bytes, LDY #5 loop) for Map16 changes $19/$1A: long pointers $30:C2A2/$30:C2EA in SMW_Map16Change_18_Temp02Table, X = ($9C-$19)*3 at $30:C353/$C35B
+SMW_Map16Change_18_Temp02Table:
 ; data, 2 bytes (extent guessed); from read at $30C33B
   incbin "!baserom":$184312..$184314    ; $30C312-$30C313 (2 bytes)  read at $30:C33B, up to the next known address; not read in the emulator runs
-DATA_30C314:
+SMW_Map16Change_18_Temp04Table:
 ; data, 4 bytes (extent guessed); from read at $30C333
   incbin "!baserom":$184314..$184318    ; $30C314-$30C317 (4 bytes)  read at $30:C333, up to the next known address; not read in the emulator runs
 SMW_Map16Change_18:
@@ -6231,15 +6231,15 @@ SMW_Map16Change_18:
   CLC                                   ; $30C32F
   ADC.b $00                             ; $30C330
   TAX                                   ; $30C332
-  LDA.l DATA_30C314,x                   ; $30C333
+  LDA.l SMW_Map16Change_18_Temp04Table,x; $30C333
   STA.b $04                             ; $30C337
   REP.b #$30                            ; $30C339
-  LDA.l DATA_30C312,x                   ; $30C33B
+  LDA.l SMW_Map16Change_18_Temp02Table,x; $30C33B
   STA.b $02                             ; $30C33F
   LDA.l $7F837B                         ; $30C341
   TAX                                   ; $30C345
   LDY.w #$0005                          ; $30C346
-CODE_30C349:
+SMW_Map16Change_18_Loop:
   SEP.b #$20                            ; $30C349
   LDA.b $06                             ; $30C34B
   STA.l $7F837D,x                       ; $30C34D
@@ -6262,14 +6262,14 @@ CODE_30C349:
   ADC.w #$0010                          ; $30C374
   TAX                                   ; $30C377
   DEY                                   ; $30C378
-  BPL CODE_30C349                       ; $30C379
+  BPL SMW_Map16Change_18_Loop           ; $30C379
   LDA.l $7F837B                         ; $30C37B
   TAX                                   ; $30C37F
   LDY.w #$0000                          ; $30C380
-CODE_30C383:
+SMW_Map16Change_18_Loop_2:
   LDA.w #$0005                          ; $30C383
   STA.b $00                             ; $30C386
-CODE_30C388:
+SMW_Map16Change_18_Loop_3:
   LDA.b [$02],y                         ; $30C388
   STA.l $7F8381,x                       ; $30C38A
   INY                                   ; $30C38E
@@ -6277,13 +6277,13 @@ CODE_30C388:
   INX                                   ; $30C390
   INX                                   ; $30C391
   DEC.b $00                             ; $30C392
-  BPL CODE_30C388                       ; $30C394
+  BPL SMW_Map16Change_18_Loop_3         ; $30C394
   TXA                                   ; $30C396
   CLC                                   ; $30C397
   ADC.w #$0004                          ; $30C398
   TAX                                   ; $30C39B
   CPY.w #$0048                          ; $30C39C
-  BNE CODE_30C383                       ; $30C39F
+  BNE SMW_Map16Change_18_Loop_2         ; $30C39F
   LDA.w #$00FF                          ; $30C3A1
   STA.l $7F837D,x                       ; $30C3A4
   LDA.l $7F837B                         ; $30C3A8
@@ -6324,7 +6324,7 @@ SMW_Map16Change_1A:
   LDA.b #$25                            ; $30C3E9
   STA.b [$6B],y                         ; $30C3EB
   LDY.w #$0003                          ; $30C3ED
-CODE_30C3F0:
+SMW_Map16Change_1A_Loop:
   LDA.b $06                             ; $30C3F0
   STA.l $7F837D,x                       ; $30C3F2
   LDA.b $07                             ; $30C3F6
@@ -6349,54 +6349,54 @@ CODE_30C3F0:
   ADC.b #$00                            ; $30C422
   STA.b $06                             ; $30C424
   DEY                                   ; $30C426
-  BPL CODE_30C3F0                       ; $30C427
+  BPL SMW_Map16Change_1A_Loop           ; $30C427
   LDA.b #$FF                            ; $30C429
   STA.l $7F837D,x                       ; $30C42B
   REP.b #$20                            ; $30C42F
   TXA                                   ; $30C431
   STA.l $7F837B                         ; $30C432
   RTS                                   ; $30C436
-DATA_30C437:
+SMW_Map16Change_1A_Data:
   incbin "!baserom":$184437..$184440    ; $30C437-$30C43F (9 bytes)  same bytes as USA $30:C457; USA evidence: $FF fill before two unreferenced bit-mask rows, nothing reads it (no reference; no emulator read)
-DATA_30C440:
+SMW_Map16Change_1A_Data_2:
   incbin "!baserom":$184440..$184450    ; $30C440-$30C44F (16 bytes)  $FF fill, nothing reads it (EUR: no reference; no emulator read over all 512 levels, the cutscenes and the ending)
   incbin "!baserom":$184450..$184460    ; $30C450-$30C45F (16 bytes)
-DATA_30C460:
+SMW_ProcessPlayer_Data:
   incbin "!baserom":$184460..$18446C    ; $30C460-$30C46B (12 bytes)  same bytes as USA $30:C470; USA evidence: keyhole circle-window phase tables (target size $C470, step $C474, window setting $C478), read at $30:C49C/$C4BD/$C4CB with X = phase $1435 (INC'd per phase, 4 entries each)
-DATA_30C46C:
+SMW_ProcessPlayer_Data_Plus0C:
   incbin "!baserom":$18446C..$18446E    ; $30C46C-$30C46D (2 bytes)  follows the table at $30:C468 (read at $30:C4BB); no reader of its own found; not read in the emulator runs
 
 SMW_ProcessPlayer:
   STZ.b $78                             ; $30C46E  circle-window transition ($1433/$1434) then SMW_RunPlayerState
   LDA.w $13CB                           ; $30C470
-  BPL CODE_30C47C                       ; $30C473
+  BPL SMW_ProcessPlayer_Check1434       ; $30C473
   JSL SMW_GiveStarPower                 ; $30C475
   STZ.w $13CB                           ; $30C479
-CODE_30C47C:
+SMW_ProcessPlayer_Check1434:
   LDY.w $1434                           ; $30C47C
-  BEQ CODE_30C4AA                       ; $30C47F
+  BEQ SMW_ProcessPlayer_Next            ; $30C47F
   STY.w $13FB                           ; $30C481
   STY.b $9D                             ; $30C484
   LDX.w $1435                           ; $30C486
   LDA.w $1433                           ; $30C489
   CMP.w $C460,x                         ; $30C48C
-  BNE CODE_30C4AC                       ; $30C48F
+  BNE SMW_ProcessPlayer_SetCircleRadius ; $30C48F
   DEY                                   ; $30C491
-  BNE CODE_30C4A7                       ; $30C492
+  BNE SMW_ProcessPlayer_Set1434         ; $30C492
   INC.w $1435                           ; $30C494
   TXA                                   ; $30C497
   LSR                                   ; $30C498
-  BCC CODE_30C4E8                       ; $30C499
+  BCC SMW_ProcessPlayer_Check13FB       ; $30C499
   JSR SMW_ClearSpriteStatuses           ; $30C49B
   LDA.b #$02                            ; $30C49E
   LDY.b #$0B                            ; $30C4A0
   JSR SMW_EndLevelWithExit              ; $30C4A2
   LDY.b #$00                            ; $30C4A5
-CODE_30C4A7:
+SMW_ProcessPlayer_Set1434:
   STY.w $1434                           ; $30C4A7
-CODE_30C4AA:
-  BRA CODE_30C4E8                       ; $30C4AA
-CODE_30C4AC:
+SMW_ProcessPlayer_Next:
+  BRA SMW_ProcessPlayer_Check13FB       ; $30C4AA
+SMW_ProcessPlayer_SetCircleRadius:
   CLC                                   ; $30C4AC
   ADC.w $C464,x                         ; $30C4AD
   STA.w $1433                           ; $30C4B0
@@ -6426,67 +6426,67 @@ CODE_30C4AC:
   ADC.b #$10                            ; $30C4E1
   STA.b $01                             ; $30C4E3
   JSR SMW_BuildCircleWindowHDMA         ; $30C4E5
-CODE_30C4E8:
+SMW_ProcessPlayer_Check13FB:
   LDA.w $13FB                           ; $30C4E8
-  BEQ CODE_30C4F0                       ; $30C4EB
+  BEQ SMW_ProcessPlayer_CheckSpritesLocked; $30C4EB
   JMP SMW_ProcessPlayer_Done            ; $30C4ED
-CODE_30C4F0:
+SMW_ProcessPlayer_CheckSpritesLocked:
   LDA.b $9D                             ; $30C4F0
-  BNE CODE_30C559                       ; $30C4F2
+  BNE SMW_ProcessPlayer_CallRunPlayerState; $30C4F2
   INC.b $14                             ; $30C4F4
   LDX.b #$13                            ; $30C4F6
-CODE_30C4F8:
+SMW_ProcessPlayer_Loop:
   LDA.w $1495,x                         ; $30C4F8
-  BEQ CODE_30C500                       ; $30C4FB
+  BEQ SMW_ProcessPlayer_Test            ; $30C4FB
   DEC.w $1495,x                         ; $30C4FD
-CODE_30C500:
+SMW_ProcessPlayer_Test:
   DEX                                   ; $30C500
-  BNE CODE_30C4F8                       ; $30C501
+  BNE SMW_ProcessPlayer_Loop            ; $30C501
   LDA.b $14                             ; $30C503
   AND.b #$03                            ; $30C505
-  BNE CODE_30C559                       ; $30C507
+  BNE SMW_ProcessPlayer_CallRunPlayerState; $30C507
   LDA.w $1425                           ; $30C509
-  BEQ CODE_30C523                       ; $30C50C
+  BEQ SMW_ProcessPlayer_Check14AD       ; $30C50C
   LDA.w $14AB                           ; $30C50E
   CMP.b #$44                            ; $30C511
-  BNE CODE_30C51A                       ; $30C513
+  BNE SMW_ProcessPlayer_Test_2          ; $30C513
   LDY.b #$14                            ; $30C515
   STY.w $1DFB                           ; $30C517
-CODE_30C51A:
+SMW_ProcessPlayer_Test_2:
   CMP.b #$08                            ; $30C51A
-  BNE CODE_30C523                       ; $30C51C
+  BNE SMW_ProcessPlayer_Check14AD       ; $30C51C
   LDY.b #$0B                            ; $30C51E
   STY.w $0100                           ; $30C520
-CODE_30C523:
+SMW_ProcessPlayer_Check14AD:
   LDY.w $14AD                           ; $30C523
   CPY.w $14AE                           ; $30C526
-  BCS CODE_30C52E                       ; $30C529
+  BCS SMW_ProcessPlayer_CheckLevelMusic ; $30C529
   LDY.w $14AE                           ; $30C52B
-CODE_30C52E:
+SMW_ProcessPlayer_CheckLevelMusic:
   LDA.w $0DDA                           ; $30C52E
-  BMI CODE_30C53F                       ; $30C531
+  BMI SMW_ProcessPlayer_Test_3          ; $30C531
   CPY.b #$01                            ; $30C533
-  BNE CODE_30C53F                       ; $30C535
+  BNE SMW_ProcessPlayer_Test_3          ; $30C535
   LDY.w $190C                           ; $30C537
-  BNE CODE_30C53F                       ; $30C53A
+  BNE SMW_ProcessPlayer_Test_3          ; $30C53A
   STA.w $1DFB                           ; $30C53C
-CODE_30C53F:
+SMW_ProcessPlayer_Test_3:
   CMP.b #$FF                            ; $30C53F
-  BEQ CODE_30C54C                       ; $30C541
+  BEQ SMW_ProcessPlayer_Load06          ; $30C541
   CPY.b #$18                            ; $30C543
-  BNE CODE_30C54C                       ; $30C545
+  BNE SMW_ProcessPlayer_Load06          ; $30C545
   LDA.b #$24                            ; $30C547
   STA.w $1DFC                           ; $30C549
-CODE_30C54C:
+SMW_ProcessPlayer_Load06:
   LDX.b #$06                            ; $30C54C
-CODE_30C54E:
+SMW_ProcessPlayer_Loop_2:
   LDA.w $14A8,x                         ; $30C54E
-  BEQ CODE_30C556                       ; $30C551
+  BEQ SMW_ProcessPlayer_Test_4          ; $30C551
   DEC.w $14A8,x                         ; $30C553
-CODE_30C556:
+SMW_ProcessPlayer_Test_4:
   DEX                                   ; $30C556
-  BNE CODE_30C54E                       ; $30C557
-CODE_30C559:
+  BNE SMW_ProcessPlayer_Loop_2          ; $30C557
+SMW_ProcessPlayer_CallRunPlayerState:
   JSR SMW_RunPlayerState                ; $30C559
   LDA.b $16                             ; $30C55C
   AND.b #$20                            ; $30C55E
@@ -6506,7 +6506,7 @@ SMW_PlayerState_0D:
 SMW_RunPlayerState:
   LDA.b $71                             ; $30C570  JSL SMW_JumpEngine on $71
   JSL SMW_JumpEngine                    ; $30C572
-DATA_30C576:
+SMW_RunPlayerState_Ptrs:
   dw SMW_PlayerState_00                 ; $30C576
   dw SMW_PlayerState_PowerChange        ; $30C578
   dw SMW_PlayerState_02                 ; $30C57A
@@ -6525,79 +6525,79 @@ SMW_PlayerState_0B:
   STZ.w $13DE                           ; $30C592
   STZ.w $13ED                           ; $30C595
   LDA.w $1493                           ; $30C598
-  BEQ CODE_30C5AB                       ; $30C59B
+  BEQ SMW_PlayerState_0B_ClearHDMAEnable; $30C59B
   JSL SMW_UpdateEndingWindow_Long       ; $30C59D
   LDA.w $0100                           ; $30C5A1
   CMP.b #$14                            ; $30C5A4
-  BEQ CODE_30C5AE                       ; $30C5A6
+  BEQ SMW_PlayerState_0B_Set1B88        ; $30C5A6
   JMP SMW_PlayerGoalSequence_EndLevel   ; $30C5A8
-CODE_30C5AB:
+SMW_PlayerState_0B_ClearHDMAEnable:
   STZ.w $0D9F                           ; $30C5AB
-CODE_30C5AE:
+SMW_PlayerState_0B_Set1B88:
   LDA.b #$01                            ; $30C5AE
   STA.w $1B88                           ; $30C5B0
   LDA.b #$07                            ; $30C5B3
   STA.w $1928                           ; $30C5B5
   JSR SMW_ClearControllerInput          ; $30C5B8
   JMP SMW_PlayerMoveAndInteract         ; $30C5BB
-DATA_30C5BE:
+SMW_PlayerState_0C_Data:
   incbin "!baserom":$1845BE..$1846C4    ; $30C5BE-$30C6C3 (262 bytes)  EUR copy of USA $30:C5E1, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:C745 ADC $C6DF,x, $30:C753 LDA $C5E9,x, $30:C758 LDA $C5E8,x, $30:C764 LDA $C5E8,x and 1 more; 3 tables; emulator reads every byte
 SMW_PlayerState_0C:
   JSR SMW_ClearControllerInput          ; $30C6C4
   STZ.w $13DE                           ; $30C6C7
   JSR SMW_UpdatePlayerPosition          ; $30C6CA
   LDA.b $7D                             ; $30C6CD
-  BMI CODE_30C71C                       ; $30C6CF
+  BMI SMW_PlayerState_0C_Check88        ; $30C6CF
   LDA.b $96                             ; $30C6D1
   CMP.b #$58                            ; $30C6D3
-  BCS CODE_30C716                       ; $30C6D5
+  BCS SMW_PlayerState_0C_ClearInAir     ; $30C6D5
   LDY.b $94                             ; $30C6D7
   CPY.b #$40                            ; $30C6D9
-  BCC CODE_30C71C                       ; $30C6DB
+  BCC SMW_PlayerState_0C_Check88        ; $30C6DB
   CPY.b #$60                            ; $30C6DD
-  BCC CODE_30C6F9                       ; $30C6DF
+  BCC SMW_PlayerState_0C_Test           ; $30C6DF
   LDY.b $1C                             ; $30C6E1
-  BEQ CODE_30C71C                       ; $30C6E3
+  BEQ SMW_PlayerState_0C_Check88        ; $30C6E3
   CLC                                   ; $30C6E5
   ADC.b $1C                             ; $30C6E6
   CMP.b #$1C                            ; $30C6E8
-  BMI CODE_30C71C                       ; $30C6EA
+  BMI SMW_PlayerState_0C_Check88        ; $30C6EA
   SEC                                   ; $30C6EC
   SBC.b $1C                             ; $30C6ED
   LDX.b #$D0                            ; $30C6EF
   LDY.b $76                             ; $30C6F1
-  BEQ CODE_30C70D                       ; $30C6F3
+  BEQ SMW_PlayerState_0C_SetPlayerYSpeed; $30C6F3
   LDY.b #$00                            ; $30C6F5
-  BRA CODE_30C70B                       ; $30C6F7
-CODE_30C6F9:
+  BRA SMW_PlayerState_0C_SetPlayerXSpeed; $30C6F7
+SMW_PlayerState_0C_Test:
   CMP.b #$4C                            ; $30C6F9
-  BCC CODE_30C71C                       ; $30C6FB
+  BCC SMW_PlayerState_0C_Check88        ; $30C6FB
   LDA.b #$1B                            ; $30C6FD
   STA.w $1DFC                           ; $30C6FF
   INC.w $143E                           ; $30C702
   LDA.b #$4C                            ; $30C705
   LDY.b #$F4                            ; $30C707
   LDX.b #$C0                            ; $30C709
-CODE_30C70B:
+SMW_PlayerState_0C_SetPlayerXSpeed:
   STY.b $7B                             ; $30C70B
-CODE_30C70D:
+SMW_PlayerState_0C_SetPlayerYSpeed:
   STX.b $7D                             ; $30C70D
   LDX.b #$01                            ; $30C70F
   STX.w $1DF9                           ; $30C711
-  BRA CODE_30C71A                       ; $30C714
-CODE_30C716:
+  BRA SMW_PlayerState_0C_SetPlayerY     ; $30C714
+SMW_PlayerState_0C_ClearInAir:
   STZ.b $72                             ; $30C716
   LDA.b #$58                            ; $30C718
-CODE_30C71A:
+SMW_PlayerState_0C_SetPlayerY:
   STA.b $96                             ; $30C71A
-CODE_30C71C:
+SMW_PlayerState_0C_Check88:
   LDX.w $13C6                           ; $30C71C
   LDA.b $8F                             ; $30C71F
   CLC                                   ; $30C721
   ADC.w $C6BC,x                         ; $30C722
   TAX                                   ; $30C725
   LDA.b $88                             ; $30C726
-  BNE CODE_30C741                       ; $30C728
+  BNE SMW_PlayerState_0C_CheckTable     ; $30C728
   INC.b $8F                             ; $30C72A
   INC.b $8F                             ; $30C72C
   INX                                   ; $30C72E
@@ -6606,95 +6606,95 @@ CODE_30C71C:
   STA.b $88                             ; $30C733
   LDA.w $C5C5,x                         ; $30C735
   CMP.b #$2D                            ; $30C738
-  BNE CODE_30C741                       ; $30C73A
+  BNE SMW_PlayerState_0C_CheckTable     ; $30C73A
   LDA.b #$1E                            ; $30C73C
   STA.w $1DF9                           ; $30C73E
-CODE_30C741:
+SMW_PlayerState_0C_CheckTable:
   LDA.w $C5C5,x                         ; $30C741
   CMP.b #$FF                            ; $30C744
-  BNE CODE_30C74B                       ; $30C746
+  BNE SMW_PlayerState_0C_Test_2         ; $30C746
   JMP SMW_PlayerState_0C_Return         ; $30C748
-CODE_30C74B:
+SMW_PlayerState_0C_Test_2:
   PHA                                   ; $30C74B
   AND.b #$10                            ; $30C74C
-  BEQ CODE_30C754                       ; $30C74E
+  BEQ SMW_PlayerState_0C_Test_3         ; $30C74E
   JSL SMW_CutsceneDrawTilesAtPlayer     ; $30C750
-CODE_30C754:
+SMW_PlayerState_0C_Test_3:
   PLA                                   ; $30C754
   TAY                                   ; $30C755
   AND.b #$20                            ; $30C756
-  BNE CODE_30C766                       ; $30C758
+  BNE SMW_PlayerState_0C_Test_4         ; $30C758
   STY.b $15                             ; $30C75A
   TYA                                   ; $30C75C
   AND.b #$BF                            ; $30C75D
   STA.b $16                             ; $30C75F
   JSR SMW_PlayerHandleControls          ; $30C761
-  BRA CODE_30C7D3                       ; $30C764
-CODE_30C766:
+  BRA SMW_PlayerState_0C_Dec88          ; $30C764
+SMW_PlayerState_0C_Test_4:
   TYA                                   ; $30C766
   AND.b #$0F                            ; $30C767
   CMP.b #$07                            ; $30C769
-  BCS CODE_30C7C6                       ; $30C76B
+  BCS SMW_PlayerState_0C_Set13E0        ; $30C76B
   DEC                                   ; $30C76D
-  BPL CODE_30C77F                       ; $30C76E
+  BPL SMW_PlayerState_0C_Test_5         ; $30C76E
   LDA.w $1498                           ; $30C770
-  BEQ CODE_30C77A                       ; $30C773
+  BEQ SMW_PlayerState_0C_IncLayer1Command; $30C773
   LDA.b #$09                            ; $30C775
   STA.w $1DF9                           ; $30C777
-CODE_30C77A:
+SMW_PlayerState_0C_IncLayer1Command:
   INC.w $143E                           ; $30C77A
-  BRA CODE_30C7D3                       ; $30C77D
-CODE_30C77F:
-  BNE CODE_30C786                       ; $30C77F
+  BRA SMW_PlayerState_0C_Dec88          ; $30C77D
+SMW_PlayerState_0C_Test_5:
+  BNE SMW_PlayerState_0C_Test_6         ; $30C77F
   INC.w $1445                           ; $30C781
-  BRA CODE_30C7D3                       ; $30C784
-CODE_30C786:
+  BRA SMW_PlayerState_0C_Dec88          ; $30C784
+SMW_PlayerState_0C_Test_6:
   DEC                                   ; $30C786
-  BNE CODE_30C793                       ; $30C787
+  BNE SMW_PlayerState_0C_Test_7         ; $30C787
   LDA.b #$0E                            ; $30C789
   STA.w $1DF9                           ; $30C78B
   INC.w $1446                           ; $30C78E
-  BRA CODE_30C7D3                       ; $30C791
-CODE_30C793:
+  BRA SMW_PlayerState_0C_Dec88          ; $30C791
+SMW_PlayerState_0C_Test_7:
   DEC                                   ; $30C793
-  BNE CODE_30C79D                       ; $30C794
+  BNE SMW_PlayerState_0C_Test_8         ; $30C794
   LDY.b #$88                            ; $30C796
   STY.w $1445                           ; $30C798
-  BRA CODE_30C7D3                       ; $30C79B
-CODE_30C79D:
+  BRA SMW_PlayerState_0C_Dec88          ; $30C79B
+SMW_PlayerState_0C_Test_8:
   DEC                                   ; $30C79D
-  BNE CODE_30C7AB                       ; $30C79E
+  BNE SMW_PlayerState_0C_Test_9         ; $30C79E
   LDA.b #$38                            ; $30C7A0
   STA.w $1446                           ; $30C7A2
   LDA.b #$07                            ; $30C7A5
   TRB.b $94                             ; $30C7A7
-  BRA CODE_30C7D3                       ; $30C7A9
-CODE_30C7AB:
+  BRA SMW_PlayerState_0C_Dec88          ; $30C7A9
+SMW_PlayerState_0C_Test_9:
   DEC                                   ; $30C7AB
-  BNE CODE_30C7BC                       ; $30C7AC
+  BNE SMW_PlayerState_0C_Set1498        ; $30C7AC
   LDA.b #$09                            ; $30C7AE
   STA.w $1DFC                           ; $30C7B0
   LDA.b #$D2                            ; $30C7B3
   STA.b $7B                             ; $30C7B5
   INC.w $143E                           ; $30C7B7
-  BRA CODE_30C77A                       ; $30C7BA
-CODE_30C7BC:
+  BRA SMW_PlayerState_0C_IncLayer1Command; $30C7BA
+SMW_PlayerState_0C_Set1498:
   LDA.b #$20                            ; $30C7BC
   STA.w $1498                           ; $30C7BE
   INC.w $148F                           ; $30C7C1
-  BRA CODE_30C7D3                       ; $30C7C4
-CODE_30C7C6:
+  BRA SMW_PlayerState_0C_Dec88          ; $30C7C4
+SMW_PlayerState_0C_Set13E0:
   TAY                                   ; $30C7C6
   LDA.w $C5B7,y                         ; $30C7C7
   STA.w $13E0                           ; $30C7CA
   STZ.w $148F                           ; $30C7CD
   JSR SMW_PlayerCapeFlight              ; $30C7D0
-CODE_30C7D3:
+SMW_PlayerState_0C_Dec88:
   DEC.b $88                             ; $30C7D3
 
 SMW_PlayerState_0C_Return:
   RTS                                   ; $30C7D5
-DATA_30C7D6:
+SMW_PlayerState_08_80Limit:
   incbin "!baserom":$1847D6..$1847DA    ; $30C7D6-$30C7D9 (4 bytes)  read at $30:C80E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_PlayerState_08:
   JSR SMW_ClearControllerInput          ; $30C7DA
@@ -6702,116 +6702,116 @@ SMW_PlayerState_08:
   STA.b $72                             ; $30C7DF
   JSR SMW_PlayerCapeFlight              ; $30C7E1
   LDA.b $7D                             ; $30C7E4
-  BPL CODE_30C7EC                       ; $30C7E6
+  BPL SMW_PlayerState_08_SetPlayerYSpeed; $30C7E6
   CMP.b #$90                            ; $30C7E8
-  BCC CODE_30C7F1                       ; $30C7EA
-CODE_30C7EC:
+  BCC SMW_PlayerState_08_CheckPlayerXSpeed; $30C7EA
+SMW_PlayerState_08_SetPlayerYSpeed:
   SEC                                   ; $30C7EC
   SBC.b #$0F                            ; $30C7ED
   STA.b $7D                             ; $30C7EF
-CODE_30C7F1:
+SMW_PlayerState_08_CheckPlayerXSpeed:
   LDA.b #$02                            ; $30C7F1
   LDY.b $7B                             ; $30C7F3
-  BEQ CODE_30C804                       ; $30C7F5
-  BMI CODE_30C7FB                       ; $30C7F7
+  BEQ SMW_PlayerState_08_CallUpdatePlayerPosition; $30C7F5
+  BMI SMW_PlayerState_08_SetPlayerXSpeed; $30C7F7
   LDA.b #$FE                            ; $30C7F9
-CODE_30C7FB:
+SMW_PlayerState_08_SetPlayerXSpeed:
   CLC                                   ; $30C7FB
   ADC.b $7B                             ; $30C7FC
   STA.b $7B                             ; $30C7FE
-  BVC CODE_30C804                       ; $30C800
+  BVC SMW_PlayerState_08_CallUpdatePlayerPosition; $30C800
   STZ.b $7B                             ; $30C802
-CODE_30C804:
+SMW_PlayerState_08_CallUpdatePlayerPosition:
   JSR SMW_UpdatePlayerPosition          ; $30C804
   REP.b #$20                            ; $30C807
   LDY.w $1B95                           ; $30C809
   LDA.b $80                             ; $30C80C
   CMP.w $C7D6,y                         ; $30C80E
   SEP.b #$20                            ; $30C811
-  BPL CODE_30C822                       ; $30C813
+  BPL SMW_PlayerState_08_GoToPlayerCheckRidingYoshi; $30C813
   STZ.b $71                             ; $30C815
   TYA                                   ; $30C817
-  BNE CODE_30C822                       ; $30C818
+  BNE SMW_PlayerState_08_GoToPlayerCheckRidingYoshi; $30C818
   INY                                   ; $30C81A
   INY                                   ; $30C81B
   STY.w $1B95                           ; $30C81C
   JSR SMW_StartSublevelTransition       ; $30C81F
-CODE_30C822:
+SMW_PlayerState_08_GoToPlayerCheckRidingYoshi:
   JMP SMW_PlayerCheckRidingYoshi        ; $30C822
-DATA_30C825:
+SMW_PlayerState_0A_Data:
   incbin "!baserom":$184825..$18484D    ; $30C825-$30C84C (40 bytes)  EUR copy of USA $30:C848: EUR readers $30:C880/$C885 use base $C824/$C823 (USA $C847/$C846), frame counts differ (PAL); USA evidence: two scripted-input lists of (buttons, frames) pairs, each ended by $FF ($C848-$C856, $C857-$C86F), read at $30:C8A3/$C8A8/$C8B3 with X = $88 stepping by 2; emulator reads the first list
 SMW_PlayerState_0A:
   STZ.w $13E2                           ; $30C84D
   LDX.w $1931                           ; $30C850
   BIT.w $A61E,x                         ; $30C853
-  BMI CODE_30C866                       ; $30C856
-  BVS CODE_30C860                       ; $30C858
+  BMI SMW_PlayerState_0A_CallPlayerState0A_AnimBit7_Long; $30C856
+  BVS SMW_PlayerState_0A_CallPlayerState0A_DrawTilesBit6_Long; $30C858
   JSL SMW_PlayerState0A_Anim_Long       ; $30C85A
-  BRA CODE_30C86A                       ; $30C85E
-CODE_30C860:
+  BRA SMW_PlayerState_0A_CallClearControllerInput; $30C85E
+SMW_PlayerState_0A_CallPlayerState0A_DrawTilesBit6_Long:
   JSL SMW_PlayerState0A_DrawTilesBit6_Long; $30C860
-  BRA CODE_30C86A                       ; $30C864
-CODE_30C866:
+  BRA SMW_PlayerState_0A_CallClearControllerInput; $30C864
+SMW_PlayerState_0A_CallPlayerState0A_AnimBit7_Long:
   JSL SMW_PlayerState0A_AnimBit7_Long   ; $30C866
-CODE_30C86A:
+SMW_PlayerState_0A_CallClearControllerInput:
   LDX.b $88                             ; $30C86A
   LDA.b $16                             ; $30C86C
   ORA.b $18                             ; $30C86E
   JSR SMW_ClearControllerInput          ; $30C870
-  BMI CODE_30C8D8                       ; $30C873
+  BMI SMW_PlayerState_0A_Inc141D        ; $30C873
   STZ.w $13DE                           ; $30C875
   DEC.b $89                             ; $30C878
-  BNE CODE_30C885                       ; $30C87A
+  BNE SMW_PlayerState_0A_CheckTable     ; $30C87A
   INX                                   ; $30C87C
   INX                                   ; $30C87D
   STX.b $88                             ; $30C87E
   LDA.w $C824,x                         ; $30C880
   STA.b $89                             ; $30C883
-CODE_30C885:
+SMW_PlayerState_0A_CheckTable:
   LDA.w $C823,x                         ; $30C885
   CMP.b #$FF                            ; $30C888
-  BEQ CODE_30C8D8                       ; $30C88A
+  BEQ SMW_PlayerState_0A_Inc141D        ; $30C88A
   AND.b #$DF                            ; $30C88C
   STA.b $15                             ; $30C88E
   CMP.w $C823,x                         ; $30C890
-  BEQ CODE_30C899                       ; $30C893
+  BEQ SMW_PlayerState_0A_Test           ; $30C893
   LDY.b #$80                            ; $30C895
   STY.b $18                             ; $30C897
-CODE_30C899:
+SMW_PlayerState_0A_Test:
   ASL                                   ; $30C899
-  BPL CODE_30C8AE                       ; $30C89A
+  BPL SMW_PlayerState_0A_CallUpdatePlayerPosition; $30C89A
   JSR SMW_ClearControllerInput          ; $30C89C
   LDY.b #$B0                            ; $30C89F
   LDX.w $1931                           ; $30C8A1
   BIT.w $A61E,x                         ; $30C8A4
-  BMI CODE_30C8AB                       ; $30C8A7
+  BMI SMW_PlayerState_0A_Set18D9        ; $30C8A7
   LDY.b #$7F                            ; $30C8A9
-CODE_30C8AB:
+SMW_PlayerState_0A_Set18D9:
   STY.w $18D9                           ; $30C8AB
-CODE_30C8AE:
+SMW_PlayerState_0A_CallUpdatePlayerPosition:
   JSR SMW_UpdatePlayerPosition          ; $30C8AE
   LDA.b #$24                            ; $30C8B1
   STA.b $72                             ; $30C8B3
   LDA.b #$6F                            ; $30C8B5
   LDY.w $187A                           ; $30C8B7
-  BEQ CODE_30C8BE                       ; $30C8BA
+  BEQ SMW_PlayerState_0A_CheckTable_2   ; $30C8BA
   LDA.b #$5F                            ; $30C8BC
-CODE_30C8BE:
+SMW_PlayerState_0A_CheckTable_2:
   LDX.w $1931                           ; $30C8BE
   BIT.w $A61E,x                         ; $30C8C1
-  BVC CODE_30C8C9                       ; $30C8C4
+  BVC SMW_PlayerState_0A_CheckPlayerY   ; $30C8C4
   SEC                                   ; $30C8C6
   SBC.b #$10                            ; $30C8C7
-CODE_30C8C9:
+SMW_PlayerState_0A_CheckPlayerY:
   CMP.b $96                             ; $30C8C9
-  BCS CODE_30C8D5                       ; $30C8CB
+  BCS SMW_PlayerState_0A_GoToPlayerRunMoveActions; $30C8CB
   INC                                   ; $30C8CD
   STA.b $96                             ; $30C8CE
   STZ.b $72                             ; $30C8D0
   STZ.w $140D                           ; $30C8D2
-CODE_30C8D5:
+SMW_PlayerState_0A_GoToPlayerRunMoveActions:
   JMP SMW_PlayerRunMoveActions          ; $30C8D5
-CODE_30C8D8:
+SMW_PlayerState_0A_Inc141D:
   INC.w $141D                           ; $30C8D8
   LDA.b #$0F                            ; $30C8DB
   STA.w $0100                           ; $30C8DD
@@ -6833,64 +6833,64 @@ SMW_PlayerGoalSequence:
   STZ.w $13ED                           ; $30C8FB
   LDA.b $5B                             ; $30C8FE
   LSR                                   ; $30C900
-  BCS CODE_30C921                       ; $30C901
+  BCS SMW_PlayerGoalSequence_CallRunGoalTally_Long; $30C901
   LDA.w $13C6                           ; $30C903
   ORA.w $13D2                           ; $30C906
-  BEQ CODE_30C94D                       ; $30C909
+  BEQ SMW_PlayerGoalSequence_CallLevelEndFadeFrame; $30C909
   LDA.b $72                             ; $30C90B
-  BEQ CODE_30C912                       ; $30C90D
+  BEQ SMW_PlayerGoalSequence_Check13D2  ; $30C90D
   JSR SMW_PlayerMoveInteractAndControl  ; $30C90F
-CODE_30C912:
+SMW_PlayerGoalSequence_Check13D2:
   LDA.w $13D2                           ; $30C912
-  BNE CODE_30C925                       ; $30C915
+  BNE SMW_PlayerGoalSequence_SetSpritesLocked; $30C915
   JSR SMW_FadeLevelAndPlayerPalette     ; $30C917
   LDA.w $1495                           ; $30C91A
   CMP.b #$40                            ; $30C91D
-  BCC CODE_30C94C                       ; $30C91F
-CODE_30C921:
+  BCC SMW_PlayerGoalSequence_Return     ; $30C91F
+SMW_PlayerGoalSequence_CallRunGoalTally_Long:
   JSL SMW_RunGoalTally_Long             ; $30C921
-CODE_30C925:
+SMW_PlayerGoalSequence_SetSpritesLocked:
   LDY.b #$01                            ; $30C925
   STY.b $9D                             ; $30C927
   LDA.b $13                             ; $30C929
   LSR                                   ; $30C92B
-  BCC CODE_30C94C                       ; $30C92C
+  BCC SMW_PlayerGoalSequence_Return     ; $30C92C
   DEC.w $1493                           ; $30C92E
   LDA.w $1493                           ; $30C931
   CMP.b #$50                            ; $30C934
-  BCS CODE_30C94C                       ; $30C936
+  BCS SMW_PlayerGoalSequence_Return     ; $30C936
   LDA.w $13D2                           ; $30C938
-  BNE CODE_30C944                       ; $30C93B
+  BNE SMW_PlayerGoalSequence_Set1DF5    ; $30C93B
 
 SMW_PlayerGoalSequence_EndLevel:
   LDY.b #$0B                            ; $30C93D  Y=$0B, A=1 -> SMW_EndLevelWithExit
   LDA.b #$01                            ; $30C93F
   JMP SMW_EndLevelWithExit              ; $30C941
-CODE_30C944:
+SMW_PlayerGoalSequence_Set1DF5:
   LDA.b #$6A                            ; $30C944
   STA.w $1DF5                           ; $30C946
   INC.w $1426                           ; $30C949
-CODE_30C94C:
+SMW_PlayerGoalSequence_Return:
   RTS                                   ; $30C94C
-CODE_30C94D:
+SMW_PlayerGoalSequence_CallLevelEndFadeFrame:
   JSR SMW_LevelEndFadeFrame             ; $30C94D
   LDA.w $1B99                           ; $30C950
-  BNE CODE_30C992                       ; $30C953
+  BNE SMW_PlayerGoalSequence_CallSetPlayerGoalPose; $30C953
   LDA.w $1493                           ; $30C955
   CMP.b #$50                            ; $30C958
-  BCC CODE_30C966                       ; $30C95A
+  BCC SMW_PlayerGoalSequence_CheckInAir ; $30C95A
   LDA.b #$01                            ; $30C95C
   STA.b $76                             ; $30C95E
   STA.b $15                             ; $30C960
   LDA.b #$05                            ; $30C962
   STA.b $7B                             ; $30C964
-CODE_30C966:
+SMW_PlayerGoalSequence_CheckInAir:
   LDA.b $72                             ; $30C966
-  BEQ CODE_30C96D                       ; $30C968
+  BEQ SMW_PlayerGoalSequence_CheckPlayerXSpeed; $30C968
   JSR SMW_PlayerDecelerateX             ; $30C96A
-CODE_30C96D:
+SMW_PlayerGoalSequence_CheckPlayerXSpeed:
   LDA.b $7B                             ; $30C96D
-  BNE CODE_30C987                       ; $30C96F
+  BNE SMW_PlayerGoalSequence_GoToPlayerMoveAndInteract; $30C96F
   STZ.w $1411                           ; $30C971
   JSR SMW_SetCircleWindowFull           ; $30C974
   INC.w $1B99                           ; $30C977
@@ -6899,38 +6899,38 @@ CODE_30C96D:
   LDA.b #$80                            ; $30C97F
   STA.w $1494                           ; $30C981
   STZ.w $1495                           ; $30C984
-CODE_30C987:
+SMW_PlayerGoalSequence_GoToPlayerMoveAndInteract:
   JMP SMW_PlayerMoveAndInteract         ; $30C987
-DATA_30C98A:
+SMW_EndLevelWithExit_Limit:
   incbin "!baserom":$18498A..$184992    ; $30C98A-$30C991 (8 bytes)  read at $30:C9F9 with a base just before it (index starts above 0); not read in the emulator runs
-CODE_30C992:
+SMW_PlayerGoalSequence_CallSetPlayerGoalPose:
   JSR SMW_SetPlayerGoalPose             ; $30C992
   LDA.w $1492                           ; $30C995
-  BEQ CODE_30C9A5                       ; $30C998
+  BEQ SMW_PlayerGoalSequence_CallShrinkCircleWindow; $30C998
   DEC.w $1492                           ; $30C99A
-  BNE CODE_30C9A4                       ; $30C99D
+  BNE SMW_PlayerGoalSequence_Return_2   ; $30C99D
   LDA.b #$11                            ; $30C99F
   STA.w $1DFB                           ; $30C9A1
-CODE_30C9A4:
+SMW_PlayerGoalSequence_Return_2:
   RTS                                   ; $30C9A4
-CODE_30C9A5:
+SMW_PlayerGoalSequence_CallShrinkCircleWindow:
   JSR SMW_ShrinkCircleWindow            ; $30C9A5
   LDA.b #$01                            ; $30C9A8
   STA.b $15                             ; $30C9AA
   JSR SMW_PlayerMoveAndInteract         ; $30C9AC
   LDA.w $1433                           ; $30C9AF
-  BNE CODE_30CA13                       ; $30C9B2
+  BNE SMW_SetMidwayFlag_Return          ; $30C9B2
   LDA.w $141C                           ; $30C9B4
   INC                                   ; $30C9B7
   CMP.b #$03                            ; $30C9B8
-  BNE CODE_30C9C2                       ; $30C9BA
+  BNE SMW_PlayerGoalSequence_Check1425  ; $30C9BA
   LDA.b #$01                            ; $30C9BC
   STA.w $1F11                           ; $30C9BE
   LSR                                   ; $30C9C1
-CODE_30C9C2:
+SMW_PlayerGoalSequence_Check1425:
   LDY.b #$0C                            ; $30C9C2
   LDX.w $1425                           ; $30C9C4
-  BEQ CODE_30C9DB                       ; $30C9C7
+  BEQ SMW_PlayerGoalSequence_ClearBrightness; $30C9C7
   LDX.b #$FF                            ; $30C9C9
   STX.w $1425                           ; $30C9CB
   LDX.b #$F0                            ; $30C9CE
@@ -6938,47 +6938,47 @@ CODE_30C9C2:
   STZ.w $1493                           ; $30C9D3
   STZ.w $0DDA                           ; $30C9D6
   LDY.b #$10                            ; $30C9D9
-CODE_30C9DB:
+SMW_PlayerGoalSequence_ClearBrightness:
   STZ.w $0DAE                           ; $30C9DB
   STZ.w $0DAF                           ; $30C9DE
 
 SMW_EndLevelWithExit:
   STA.w $0DD5                           ; $30C9E1  A -> $0DD5; castle levels (table $30C9A6, $13BF) pick cutscene mode $18; Y -> $0100; INC $1DE9
   LDA.w $13C6                           ; $30C9E4
-  BEQ CODE_30CA08                       ; $30C9E7
+  BEQ SMW_EndLevelWithExit_SetGameMode  ; $30C9E7
   LDX.b #$08                            ; $30C9E9
   LDA.w $13BF                           ; $30C9EB
   CMP.b #$13                            ; $30C9EE
-  BNE CODE_30C9F5                       ; $30C9F0
+  BNE SMW_EndLevelWithExit_Test         ; $30C9F0
   INC.w $0DD5                           ; $30C9F2
-CODE_30C9F5:
+SMW_EndLevelWithExit_Test:
   CMP.b #$31                            ; $30C9F5
-  BEQ CODE_30CA03                       ; $30C9F7
-CODE_30C9F9:
+  BEQ SMW_EndLevelWithExit_SetCutscene  ; $30C9F7
+SMW_EndLevelWithExit_Loop:
   CMP.w $C989,x                         ; $30C9F9
-  BEQ CODE_30CA03                       ; $30C9FC
+  BEQ SMW_EndLevelWithExit_SetCutscene  ; $30C9FC
   DEX                                   ; $30C9FE
-  BNE CODE_30C9F9                       ; $30C9FF
-  BRA CODE_30CA08                       ; $30CA01
-CODE_30CA03:
+  BNE SMW_EndLevelWithExit_Loop         ; $30C9FF
+  BRA SMW_EndLevelWithExit_SetGameMode  ; $30CA01
+SMW_EndLevelWithExit_SetCutscene:
   STX.w $13C6                           ; $30CA03
   LDY.b #$18                            ; $30CA06
-CODE_30CA08:
+SMW_EndLevelWithExit_SetGameMode:
   STY.w $0100                           ; $30CA08
   INC.w $1DE9                           ; $30CA0B
 
 SMW_SetMidwayFlag:
   LDA.b #$01                            ; $30CA0E  $13CE = 1 (midway bar, also level end)
   STA.w $13CE                           ; $30CA10
-CODE_30CA13:
+SMW_SetMidwayFlag_Return:
   RTS                                   ; $30CA13
 
 SMW_SetPlayerGoalPose:
   LDA.b #$26                            ; $30CA14  $13E0 = $26 ($14 on Yoshi)
   LDY.w $187A                           ; $30CA16
-  BEQ CODE_30CA1D                       ; $30CA19
+  BEQ SMW_SetPlayerGoalPose_Set13E0     ; $30CA19
   LDA.b #$14                            ; $30CA1B
-CODE_30CA1D:
+SMW_SetPlayerGoalPose_Set13E0:
   STA.w $13E0                           ; $30CA1D
   RTS                                   ; $30CA20
 
@@ -6989,9 +6989,9 @@ SMW_SetCircleWindowFull:
 
 SMW_ShrinkCircleWindow:
   LDA.w $1433                           ; $30CA27  when $1433: SMW_GrowCircleAroundPlayer(-4), window regs $41-$44
-  BNE CODE_30CA2D                       ; $30CA2A
+  BNE SMW_ShrinkCircleWindow_CallSetCircleWindowTable; $30CA2A
   RTS                                   ; $30CA2C
-CODE_30CA2D:
+SMW_ShrinkCircleWindow_CallSetCircleWindowTable:
   JSR SMW_SetCircleWindowTable          ; $30CA2D
   LDA.b #$FC                            ; $30CA30
   JSR SMW_GrowCircleAroundPlayer        ; $30CA32
@@ -7022,9 +7022,9 @@ SMW_GrowCircleAroundPlayer:
   STA.b $00                             ; $30CA5C
   LDA.b #$18                            ; $30CA5E
   LDY.b $19                             ; $30CA60
-  BEQ CODE_30CA66                       ; $30CA62
+  BEQ SMW_GrowCircleAroundPlayer_SetTemp01; $30CA62
   LDA.b #$10                            ; $30CA64
-CODE_30CA66:
+SMW_GrowCircleAroundPlayer_SetTemp01:
   CLC                                   ; $30CA66
   ADC.b $80                             ; $30CA67
   STA.b $01                             ; $30CA69
@@ -7038,79 +7038,79 @@ SMW_BuildCircleWindowHDMA:
   TAY                                   ; $30CA73
   SEP.b #$20                            ; $30CA74
   LDX.w #$0000                          ; $30CA76
-CODE_30CA79:
+SMW_BuildCircleWindowHDMA_Loop:
   LDA.b $01                             ; $30CA79
   CMP.w $1433                           ; $30CA7B
-  BCC CODE_30CAA0                       ; $30CA7E
+  BCC SMW_BuildCircleWindowHDMA_Loop_2  ; $30CA7E
   LDA.b #$FF                            ; $30CA80
   STA.w $04A0,x                         ; $30CA82
   STZ.w $04A1,x                         ; $30CA85
   CPY.w #$01E0                          ; $30CA88
-  BCS CODE_30CA94                       ; $30CA8B
+  BCS SMW_BuildCircleWindowHDMA_CheckTemp01; $30CA8B
   STA.w $04A0,y                         ; $30CA8D
   INC                                   ; $30CA90
   STA.w $04A1,y                         ; $30CA91
-CODE_30CA94:
+SMW_BuildCircleWindowHDMA_CheckTemp01:
   INX                                   ; $30CA94
   INX                                   ; $30CA95
   DEY                                   ; $30CA96
   DEY                                   ; $30CA97
   LDA.b $01                             ; $30CA98
-  BEQ CODE_30CAED                       ; $30CA9A
+  BEQ SMW_BuildCircleWindowHDMA_SetHDMAEnable; $30CA9A
   DEC.b $01                             ; $30CA9C
-  BRA CODE_30CA79                       ; $30CA9E
-CODE_30CAA0:
+  BRA SMW_BuildCircleWindowHDMA_Loop    ; $30CA9E
+SMW_BuildCircleWindowHDMA_Loop_2:
   JSR SMW_CalcCircleHalfWidth           ; $30CAA0
   CLC                                   ; $30CAA3
   ADC.b $00                             ; $30CAA4
-  BCC CODE_30CAAA                       ; $30CAA6
+  BCC SMW_BuildCircleWindowHDMA_Set04A1 ; $30CAA6
   LDA.b #$FF                            ; $30CAA8
-CODE_30CAAA:
+SMW_BuildCircleWindowHDMA_Set04A1:
   STA.w $04A1,x                         ; $30CAAA
   LDA.b $00                             ; $30CAAD
   SEC                                   ; $30CAAF
   SBC.b $02                             ; $30CAB0
-  BCS CODE_30CAB6                       ; $30CAB2
+  BCS SMW_BuildCircleWindowHDMA_Set04A0 ; $30CAB2
   LDA.b #$00                            ; $30CAB4
-CODE_30CAB6:
+SMW_BuildCircleWindowHDMA_Set04A0:
   STA.w $04A0,x                         ; $30CAB6
   CPY.w #$01E0                          ; $30CAB9
-  BCS CODE_30CAE1                       ; $30CABC
+  BCS SMW_BuildCircleWindowHDMA_CheckTemp01_2; $30CABC
   LDA.b $07                             ; $30CABE
-  BNE CODE_30CACA                       ; $30CAC0
+  BNE SMW_BuildCircleWindowHDMA_CheckTemp03; $30CAC0
   LDA.b #$00                            ; $30CAC2
   STA.w $04A1,y                         ; $30CAC4
   DEC                                   ; $30CAC7
-  BRA CODE_30CADE                       ; $30CAC8
-CODE_30CACA:
+  BRA SMW_BuildCircleWindowHDMA_Set04A0_2; $30CAC8
+SMW_BuildCircleWindowHDMA_CheckTemp03:
   LDA.b $03                             ; $30CACA
   ADC.b $00                             ; $30CACC
-  BCC CODE_30CAD2                       ; $30CACE
+  BCC SMW_BuildCircleWindowHDMA_Set04A1_2; $30CACE
   LDA.b #$FF                            ; $30CAD0
-CODE_30CAD2:
+SMW_BuildCircleWindowHDMA_Set04A1_2:
   STA.w $04A1,y                         ; $30CAD2
   LDA.b $00                             ; $30CAD5
   SEC                                   ; $30CAD7
   SBC.b $03                             ; $30CAD8
-  BCS CODE_30CADE                       ; $30CADA
+  BCS SMW_BuildCircleWindowHDMA_Set04A0_2; $30CADA
   LDA.b #$00                            ; $30CADC
-CODE_30CADE:
+SMW_BuildCircleWindowHDMA_Set04A0_2:
   STA.w $04A0,y                         ; $30CADE
-CODE_30CAE1:
+SMW_BuildCircleWindowHDMA_CheckTemp01_2:
   INX                                   ; $30CAE1
   INX                                   ; $30CAE2
   DEY                                   ; $30CAE3
   DEY                                   ; $30CAE4
   LDA.b $01                             ; $30CAE5
-  BEQ CODE_30CAED                       ; $30CAE7
+  BEQ SMW_BuildCircleWindowHDMA_SetHDMAEnable; $30CAE7
   DEC.b $01                             ; $30CAE9
-  BNE CODE_30CAA0                       ; $30CAEB
-CODE_30CAED:
+  BNE SMW_BuildCircleWindowHDMA_Loop_2  ; $30CAEB
+SMW_BuildCircleWindowHDMA_SetHDMAEnable:
   LDA.b #$80                            ; $30CAED
   STA.w $0D9F                           ; $30CAEF
   SEP.b #$10                            ; $30CAF2
   RTS                                   ; $30CAF4
-DATA_30CAF5:
+SMW_ProcessPlayer_Data_2:
   incbin "!baserom":$184AF5..$184BF7    ; $30CAF5-$30CBF6 (258 bytes)  same bytes as USA $30:CB12; USA evidence: two 129-byte window shape tables (circle $CB12 set at $30:CA63, keyhole $CB93 set at $30:C4D6), read as ($06),y/($04),y at $30:CC32/$CC46 with Y = quotient/2 (0-$80); each ends with $00
 
 SMW_CalcCircleHalfWidth:
@@ -7156,16 +7156,16 @@ SMW_CalcCircleHalfWidth:
   incbin "!baserom":$184C3F..$184C4B    ; $30CC3F-$30CC4A (12 bytes)
 ; BRA skips $30CC4D-$30CCA7: L toggles $1E01 (0/2, sets $19=1); mode 2 = free movement, A cycles power-up $19
 SMW_PlayerState_00:
-  BRA CODE_30CCA8                       ; $30CC4B
+  BRA SMW_PlayerState_00_CheckGoalTimer ; $30CC4B
   incbin "!baserom":$184C4D..$184CA8    ; $30CC4D-$30CCA7 (91 bytes)
-CODE_30CCA8:
+SMW_PlayerState_00_CheckGoalTimer:
   LDA.w $1493                           ; $30CCA8
-  BEQ CODE_30CCB0                       ; $30CCAB
+  BEQ SMW_PlayerState_00_CallHandleLRScroll; $30CCAB
   JMP SMW_PlayerGoalSequence            ; $30CCAD
-CODE_30CCB0:
+SMW_PlayerState_00_CallHandleLRScroll:
   JSR SMW_HandleLRScroll                ; $30CCB0
   LDA.b $9D                             ; $30CCB3
-  BNE CODE_30CCCC                       ; $30CCB5
+  BNE SMW_PlayerState_00_Return         ; $30CCB5
   STZ.w $13E8                           ; $30CCB7
   STZ.w $13DE                           ; $30CCBA
   LDA.w $18BD                           ; $30CCBD
@@ -7174,7 +7174,7 @@ CODE_30CCB0:
   STZ.b $7B                             ; $30CCC5
   LDA.b #$0F                            ; $30CCC7
   STA.w $13E0                           ; $30CCC9
-CODE_30CCCC:
+SMW_PlayerState_00_Return:
   RTS                                   ; $30CCCC
 
 SMW_PlayerMoveInteractAndControl:
@@ -7183,9 +7183,9 @@ SMW_PlayerMoveInteractAndControl:
   LSR                                   ; $30CCD2
   BCS SMW_PlayerMoveAndInteract         ; $30CCD3
   BIT.w $0D9B                           ; $30CCD5
-  BVS CODE_30CD09                       ; $30CCD8
+  BVS SMW_PlayerMoveInteractAndControl_CallUpdatePlayerPosition; $30CCD8
   LDA.b $72                             ; $30CCDA
-  BNE CODE_30CD09                       ; $30CCDC
+  BNE SMW_PlayerMoveInteractAndControl_CallUpdatePlayerPosition; $30CCDC
   REP.b #$20                            ; $30CCDE
   LDA.w $1436                           ; $30CCE0
   STA.b $94                             ; $30CCE3
@@ -7202,59 +7202,59 @@ SMW_PlayerMoveInteractAndControl:
   STA.w $1438                           ; $30CCFE
   STA.w $14B6                           ; $30CD01
   JSR SMW_SetPlayerPosFromRotated14B4   ; $30CD04
-  BRA CODE_30CD0C                       ; $30CD07
-CODE_30CD09:
+  BRA SMW_PlayerMoveInteractAndControl_CallPlayerArenaInteract; $30CD07
+SMW_PlayerMoveInteractAndControl_CallUpdatePlayerPosition:
   JSR SMW_UpdatePlayerPosition          ; $30CD09
-CODE_30CD0C:
+SMW_PlayerMoveInteractAndControl_CallPlayerArenaInteract:
   JSR SMW_PlayerArenaInteract           ; $30CD0C
-  BRA CODE_30CD23                       ; $30CD0F
+  BRA SMW_PlayerMoveAndInteract_CallCheckPlayerBelowScreen; $30CD0F
 
 SMW_PlayerMoveAndInteract:
   LDA.b $7D                             ; $30CD11  ceiling stops rise, SMW_UpdatePlayerPosition, SMW_PlayerObjectInteract, below-screen check
-  BPL CODE_30CD1D                       ; $30CD13
+  BPL SMW_PlayerMoveAndInteract_CallUpdatePlayerPosition; $30CD13
   LDA.b $77                             ; $30CD15
   AND.b #$08                            ; $30CD17
-  BEQ CODE_30CD1D                       ; $30CD19
+  BEQ SMW_PlayerMoveAndInteract_CallUpdatePlayerPosition; $30CD19
   STZ.b $7D                             ; $30CD1B
-CODE_30CD1D:
+SMW_PlayerMoveAndInteract_CallUpdatePlayerPosition:
   JSR SMW_UpdatePlayerPosition          ; $30CD1D
   JSR SMW_PlayerObjectInteract          ; $30CD20
-CODE_30CD23:
+SMW_PlayerMoveAndInteract_CallCheckPlayerBelowScreen:
   JSR SMW_CheckPlayerBelowScreen        ; $30CD23
 
 SMW_PlayerHandleControls:
   STZ.w $13DD                           ; $30CD26  climbing ($74/$8B), swimming ($75), ground/air actions, pose, Yoshi
   LDY.w $13F3                           ; $30CD29
-  BNE CODE_30CD82                       ; $30CD2C
+  BNE SMW_PlayerHandleControls_CheckPowerup; $30CD2C
   LDA.w $18BE                           ; $30CD2E
-  BEQ CODE_30CD37                       ; $30CD31
+  BEQ SMW_PlayerHandleControls_CheckClimbing; $30CD31
   LDA.b #$1F                            ; $30CD33
   STA.b $8B                             ; $30CD35
-CODE_30CD37:
+SMW_PlayerHandleControls_CheckClimbing:
   LDA.b $74                             ; $30CD37
-  BNE CODE_30CD5F                       ; $30CD39
+  BNE SMW_PlayerHandleControls_SetClimbing; $30CD39
   LDA.w $148F                           ; $30CD3B
   ORA.w $187A                           ; $30CD3E
-  BNE CODE_30CD66                       ; $30CD41
+  BNE SMW_PlayerHandleControls_CheckSwimming; $30CD41
   LDA.b $8B                             ; $30CD43
   AND.b #$1B                            ; $30CD45
   CMP.b #$1B                            ; $30CD47
-  BNE CODE_30CD66                       ; $30CD49
+  BNE SMW_PlayerHandleControls_CheckSwimming; $30CD49
   LDA.b $15                             ; $30CD4B
   AND.b #$0C                            ; $30CD4D
-  BEQ CODE_30CD66                       ; $30CD4F
+  BEQ SMW_PlayerHandleControls_CheckSwimming; $30CD4F
   LDY.b $72                             ; $30CD51
-  BNE CODE_30CD5F                       ; $30CD53
+  BNE SMW_PlayerHandleControls_SetClimbing; $30CD53
   AND.b #$08                            ; $30CD55
-  BNE CODE_30CD5F                       ; $30CD57
+  BNE SMW_PlayerHandleControls_SetClimbing; $30CD57
   LDA.b $8B                             ; $30CD59
   AND.b #$04                            ; $30CD5B
-  BEQ CODE_30CD66                       ; $30CD5D
-CODE_30CD5F:
+  BEQ SMW_PlayerHandleControls_CheckSwimming; $30CD5D
+SMW_PlayerHandleControls_SetClimbing:
   LDA.b $8B                             ; $30CD5F
   STA.b $74                             ; $30CD61
   JMP SMW_PlayerClimbMovement           ; $30CD63
-CODE_30CD66:
+SMW_PlayerHandleControls_CheckSwimming:
   LDA.b $75                             ; $30CD66
   BEQ SMW_PlayerRunMoveActions          ; $30CD68
   JSR SMW_PlayerSwimMovement            ; $30CD6A
@@ -7270,109 +7270,109 @@ SMW_PlayerSetPoseAndYoshi:
 
 SMW_PlayerCheckRidingYoshi:
   LDY.w $187A                           ; $30CD7C  $187A -> Yoshi pose / fireball ($141E)
-  BNE CODE_30CD9A                       ; $30CD7F
+  BNE SMW_PlayerCheckRidingYoshi_Check14A3; $30CD7F
   RTS                                   ; $30CD81
-CODE_30CD82:
+SMW_PlayerHandleControls_CheckPowerup:
   LDA.b #$42                            ; $30CD82
   LDX.b $19                             ; $30CD84
-  BEQ CODE_30CD8A                       ; $30CD86
+  BEQ SMW_PlayerHandleControls_Test     ; $30CD86
   LDA.b #$43                            ; $30CD88
-CODE_30CD8A:
+SMW_PlayerHandleControls_Test:
   DEY                                   ; $30CD8A
-  BEQ CODE_30CD92                       ; $30CD8B
+  BEQ SMW_PlayerHandleControls_Set13E0  ; $30CD8B
   STY.w $13F3                           ; $30CD8D
   LDA.b #$0F                            ; $30CD90
-CODE_30CD92:
+SMW_PlayerHandleControls_Set13E0:
   STA.w $13E0                           ; $30CD92
   RTS                                   ; $30CD95
-DATA_30CD96:
+SMW_PlayerHandleControls_Data:
   incbin "!baserom":$184D96..$184D9A    ; $30CD96-$30CD99 (4 bytes)  same bytes as USA $30:CDA9; USA evidence: read at $30:CDBA LDA $CDA8,y; table; emulator reads every table to its end
-CODE_30CD9A:
+SMW_PlayerCheckRidingYoshi_Check14A3:
   LDX.w $14A3                           ; $30CD9A
-  BEQ CODE_30CDA7                       ; $30CD9D
+  BEQ SMW_PlayerCheckRidingYoshi_Test   ; $30CD9D
   LDY.b #$03                            ; $30CD9F
   CPX.b #$0C                            ; $30CDA1
-  BCS CODE_30CDA7                       ; $30CDA3
+  BCS SMW_PlayerCheckRidingYoshi_Test   ; $30CDA3
   LDY.b #$04                            ; $30CDA5
-CODE_30CDA7:
+SMW_PlayerCheckRidingYoshi_Test:
   LDA.w $CD95,y                         ; $30CDA7
   DEY                                   ; $30CDAA
-  BNE CODE_30CDB3                       ; $30CDAB
+  BNE SMW_PlayerCheckRidingYoshi_Set13E0; $30CDAB
   LDY.b $73                             ; $30CDAD
-  BEQ CODE_30CDB3                       ; $30CDAF
+  BEQ SMW_PlayerCheckRidingYoshi_Set13E0; $30CDAF
   LDA.b #$1D                            ; $30CDB1
-CODE_30CDB3:
+SMW_PlayerCheckRidingYoshi_Set13E0:
   STA.w $13E0                           ; $30CDB3
   LDA.w $141E                           ; $30CDB6
   CMP.b #$01                            ; $30CDB9
-  BNE CODE_30CDC9                       ; $30CDBB
+  BNE SMW_PlayerCheckRidingYoshi_Return ; $30CDBB
   BIT.b $16                             ; $30CDBD
-  BVC CODE_30CDC9                       ; $30CDBF
+  BVC SMW_PlayerCheckRidingYoshi_Return ; $30CDBF
   LDA.b #$08                            ; $30CDC1
   STA.w $18DB                           ; $30CDC3
   JSR SMW_SpawnPlayerFireball           ; $30CDC6
-CODE_30CDC9:
+SMW_PlayerCheckRidingYoshi_Return:
   RTS                                   ; $30CDC9
 
 SMW_HandleLRScroll:
   LDA.w $1411                           ; $30CDCA  L/R ($17 & $30) screen scroll: $13FD/$13FE/$1400/$1401 (when $1411)
-  BEQ CODE_30CDC9                       ; $30CDCD
+  BEQ SMW_PlayerCheckRidingYoshi_Return ; $30CDCD
   LDY.w $13FE                           ; $30CDCF
   LDA.w $13FD                           ; $30CDD2
   STA.b $9D                             ; $30CDD5
-  BNE CODE_30CE39                       ; $30CDD7
+  BNE SMW_HandleLRScroll_Set13FF        ; $30CDD7
   LDA.w $1400                           ; $30CDD9
-  BEQ CODE_30CDE3                       ; $30CDDC
+  BEQ SMW_HandleLRScroll_CheckJoyHeld2  ; $30CDDC
   STZ.w $13FE                           ; $30CDDE
-  BRA CODE_30CE35                       ; $30CDE1
-CODE_30CDE3:
+  BRA SMW_HandleLRScroll_Next           ; $30CDE1
+SMW_HandleLRScroll_CheckJoyHeld2:
   LDA.b $17                             ; $30CDE3
   AND.b #$CF                            ; $30CDE5
   ORA.b $15                             ; $30CDE7
-  BNE CODE_30CE36                       ; $30CDE9
+  BNE SMW_HandleLRScroll_Clear1401      ; $30CDE9
   LDA.b $17                             ; $30CDEB
   AND.b #$30                            ; $30CDED
-  BEQ CODE_30CE36                       ; $30CDEF
+  BEQ SMW_HandleLRScroll_Clear1401      ; $30CDEF
   CMP.b #$30                            ; $30CDF1
-  BEQ CODE_30CE36                       ; $30CDF3
+  BEQ SMW_HandleLRScroll_Clear1401      ; $30CDF3
   LSR                                   ; $30CDF5
   LSR                                   ; $30CDF6
   LSR                                   ; $30CDF7
   INC.w $1401                           ; $30CDF8
   LDX.w $1401                           ; $30CDFB
   CPX.b #$10                            ; $30CDFE
-  BCC CODE_30CE39                       ; $30CE00
+  BCC SMW_HandleLRScroll_Set13FF        ; $30CE00
   TAX                                   ; $30CE02
   REP.b #$20                            ; $30CE03
   LDA.w $142A                           ; $30CE05
   CMP.w $F708,x                         ; $30CE08
   SEP.b #$20                            ; $30CE0B
-  BEQ CODE_30CE39                       ; $30CE0D
+  BEQ SMW_HandleLRScroll_Set13FF        ; $30CE0D
   LDA.b #$01                            ; $30CE0F
   TRB.w $142A                           ; $30CE11
   INC.w $13FD                           ; $30CE14
   LDA.b #$00                            ; $30CE17
   CPX.b #$02                            ; $30CE19
-  BNE CODE_30CE20                       ; $30CE1B
+  BNE SMW_HandleLRScroll_CheckLayer1X   ; $30CE1B
   LDA.b $5E                             ; $30CE1D
   DEC                                   ; $30CE1F
-CODE_30CE20:
+SMW_HandleLRScroll_CheckLayer1X:
   REP.b #$20                            ; $30CE20
   XBA                                   ; $30CE22
   AND.w #$FF00                          ; $30CE23
   CMP.b $1A                             ; $30CE26
   SEP.b #$20                            ; $30CE28
-  BEQ CODE_30CE31                       ; $30CE2A
+  BEQ SMW_HandleLRScroll_Set13FE        ; $30CE2A
   LDY.b #$0E                            ; $30CE2C
   STY.w $1DFC                           ; $30CE2E
-CODE_30CE31:
+SMW_HandleLRScroll_Set13FE:
   TXA                                   ; $30CE31
   STA.w $13FE                           ; $30CE32
-CODE_30CE35:
+SMW_HandleLRScroll_Next:
   TAY                                   ; $30CE35
-CODE_30CE36:
+SMW_HandleLRScroll_Clear1401:
   STZ.w $1401                           ; $30CE36
-CODE_30CE39:
+SMW_HandleLRScroll_Set13FF:
   LDX.b #$00                            ; $30CE39
   LDA.b $76                             ; $30CE3B
   ASL                                   ; $30CE3D
@@ -7380,208 +7380,208 @@ CODE_30CE39:
   REP.b #$20                            ; $30CE41
   LDA.w $142A                           ; $30CE43
   CMP.w $F708,y                         ; $30CE46
-  BEQ CODE_30CE5A                       ; $30CE49
+  BEQ SMW_HandleLRScroll_Set13FD        ; $30CE49
   CLC                                   ; $30CE4B
   ADC.w $F6FC,y                         ; $30CE4C
   LDY.w $13FF                           ; $30CE4F
   CMP.w $F6F0,y                         ; $30CE52
-  BNE CODE_30CE5D                       ; $30CE55
+  BNE SMW_HandleLRScroll_Set142A        ; $30CE55
   STX.w $13FE                           ; $30CE57
-CODE_30CE5A:
+SMW_HandleLRScroll_Set13FD:
   STX.w $13FD                           ; $30CE5A
-CODE_30CE5D:
+SMW_HandleLRScroll_Set142A:
   STA.w $142A                           ; $30CE5D
   STX.w $1400                           ; $30CE60
   SEP.b #$20                            ; $30CE63
   RTS                                   ; $30CE65
-DATA_30CE66:
+SMW_HandleLRScroll_Data:
   incbin "!baserom":$184E66..$184E9E    ; $30CE66-$30CE9D (56 bytes)  same bytes as USA $30:CE79; USA evidence: read at $30:CF2F LDA $CEA9,y, $30:CF3A LDA $CEA1,x, $30:CF48 LDA $CE99,x, $30:CF5D LDA $CE7F,y and 1 more; 4 tables, each to the next table; emulator reads 27 of 56 bytes
 
 SMW_SetPlayerPose:
   LDA.w $14A2                           ; $30CE9E  walk frame $13DF/timer $14A2, spin ($140D/$14A6) facing, -> pose $13E0
-  BNE CODE_30CF03                       ; $30CEA1
+  BNE SMW_SetPlayerPose_Check140D       ; $30CEA1
   LDX.w $13DF                           ; $30CEA3
   LDA.b $72                             ; $30CEA6
-  BEQ CODE_30CECB                       ; $30CEA8
+  BEQ SMW_SetPlayerPose_CheckPlayerXSpeed; $30CEA8
   LDY.b #$04                            ; $30CEAA
   BIT.b $7D                             ; $30CEAC
-  BPL CODE_30CEBA                       ; $30CEAE
+  BPL SMW_SetPlayerPose_Test            ; $30CEAE
   CMP.b #$0C                            ; $30CEB0
-  BEQ CODE_30CEEA                       ; $30CEB2
+  BEQ SMW_SetPlayerPose_Test_5          ; $30CEB2
   LDA.b $75                             ; $30CEB4
-  BNE CODE_30CEEA                       ; $30CEB6
-  BRA CODE_30CED1                       ; $30CEB8
-CODE_30CEBA:
+  BNE SMW_SetPlayerPose_Test_5          ; $30CEB6
+  BRA SMW_SetPlayerPose_Test_3          ; $30CEB8
+SMW_SetPlayerPose_Test:
   INX                                   ; $30CEBA
   CPX.b #$05                            ; $30CEBB
-  BCS CODE_30CEC3                       ; $30CEBD
+  BCS SMW_SetPlayerPose_Test_2          ; $30CEBD
   LDX.b #$05                            ; $30CEBF
-  BRA CODE_30CEF7                       ; $30CEC1
-CODE_30CEC3:
+  BRA SMW_SetPlayerPose_Set13DF         ; $30CEC1
+SMW_SetPlayerPose_Test_2:
   CPX.b #$0B                            ; $30CEC3
-  BCC CODE_30CEF7                       ; $30CEC5
+  BCC SMW_SetPlayerPose_Set13DF         ; $30CEC5
   LDX.b #$07                            ; $30CEC7
-  BRA CODE_30CEF7                       ; $30CEC9
-CODE_30CECB:
+  BRA SMW_SetPlayerPose_Set13DF         ; $30CEC9
+SMW_SetPlayerPose_CheckPlayerXSpeed:
   LDA.b $7B                             ; $30CECB
-  BNE CODE_30CEDD                       ; $30CECD
+  BNE SMW_SetPlayerPose_Test_4          ; $30CECD
   LDY.b #$08                            ; $30CECF
-CODE_30CED1:
+SMW_SetPlayerPose_Test_3:
   TXA                                   ; $30CED1
-  BEQ CODE_30CEF7                       ; $30CED2
+  BEQ SMW_SetPlayerPose_Set13DF         ; $30CED2
   DEX                                   ; $30CED4
   CPX.b #$03                            ; $30CED5
-  BCC CODE_30CEF7                       ; $30CED7
+  BCC SMW_SetPlayerPose_Set13DF         ; $30CED7
   LDX.b #$02                            ; $30CED9
-  BRA CODE_30CEF7                       ; $30CEDB
-CODE_30CEDD:
-  BPL CODE_30CEE2                       ; $30CEDD
+  BRA SMW_SetPlayerPose_Set13DF         ; $30CEDB
+SMW_SetPlayerPose_Test_4:
+  BPL SMW_SetPlayerPose_Next            ; $30CEDD
   EOR.b #$FF                            ; $30CEDF
   INC                                   ; $30CEE1
-CODE_30CEE2:
+SMW_SetPlayerPose_Next:
   LSR                                   ; $30CEE2
   LSR                                   ; $30CEE3
   LSR                                   ; $30CEE4
   TAY                                   ; $30CEE5
   LDA.w $DCB9,y                         ; $30CEE6
   TAY                                   ; $30CEE9
-CODE_30CEEA:
+SMW_SetPlayerPose_Test_5:
   INX                                   ; $30CEEA
   CPX.b #$03                            ; $30CEEB
-  BCS CODE_30CEF1                       ; $30CEED
+  BCS SMW_SetPlayerPose_Test_6          ; $30CEED
   LDX.b #$05                            ; $30CEEF
-CODE_30CEF1:
+SMW_SetPlayerPose_Test_6:
   CPX.b #$07                            ; $30CEF1
-  BCC CODE_30CEF7                       ; $30CEF3
+  BCC SMW_SetPlayerPose_Set13DF         ; $30CEF3
   LDX.b #$03                            ; $30CEF5
-CODE_30CEF7:
+SMW_SetPlayerPose_Set13DF:
   STX.w $13DF                           ; $30CEF7
   TYA                                   ; $30CEFA
   LDY.b $75                             ; $30CEFB
-  BEQ CODE_30CF00                       ; $30CEFD
+  BEQ SMW_SetPlayerPose_Set14A2         ; $30CEFD
   ASL                                   ; $30CEFF
-CODE_30CF00:
+SMW_SetPlayerPose_Set14A2:
   STA.w $14A2                           ; $30CF00
-CODE_30CF03:
+SMW_SetPlayerPose_Check140D:
   LDA.w $140D                           ; $30CF03
   ORA.w $14A6                           ; $30CF06
-  BEQ CODE_30CF3B                       ; $30CF09
+  BEQ SMW_SetPlayerPose_Check13ED       ; $30CF09
   STZ.b $73                             ; $30CF0B
   LDA.b $14                             ; $30CF0D
   AND.b #$06                            ; $30CF0F
   TAX                                   ; $30CF11
   TAY                                   ; $30CF12
   LDA.b $72                             ; $30CF13
-  BEQ CODE_30CF1C                       ; $30CF15
+  BEQ SMW_SetPlayerPose_Set13DF_2       ; $30CF15
   LDA.b $7D                             ; $30CF17
-  BMI CODE_30CF1C                       ; $30CF19
+  BMI SMW_SetPlayerPose_Set13DF_2       ; $30CF19
   INY                                   ; $30CF1B
-CODE_30CF1C:
+SMW_SetPlayerPose_Set13DF_2:
   LDA.w $CE96,y                         ; $30CF1C
   STA.w $13DF                           ; $30CF1F
   LDA.b $19                             ; $30CF22
-  BEQ CODE_30CF27                       ; $30CF24
+  BEQ SMW_SetPlayerPose_SetPlayerFacing ; $30CF24
   INX                                   ; $30CF26
-CODE_30CF27:
+SMW_SetPlayerPose_SetPlayerFacing:
   LDA.w $CE8E,x                         ; $30CF27
   STA.b $76                             ; $30CF2A
   LDY.b $19                             ; $30CF2C
   CPY.b #$02                            ; $30CF2E
-  BNE CODE_30CF35                       ; $30CF30
+  BNE SMW_SetPlayerPose_GoToSetPlayerPose_Store; $30CF30
   JSR SMW_SetCapeSpinHitbox             ; $30CF32
-CODE_30CF35:
+SMW_SetPlayerPose_GoToSetPlayerPose_Store:
   LDA.w $CE86,x                         ; $30CF35
   JMP SMW_SetPlayerPose_Store           ; $30CF38
-CODE_30CF3B:
+SMW_SetPlayerPose_Check13ED:
   LDA.w $13ED                           ; $30CF3B
-  BEQ CODE_30CF4F                       ; $30CF3E
-  BPL CODE_30CF72                       ; $30CF40
+  BEQ SMW_SetPlayerPose_Check148F       ; $30CF3E
+  BPL SMW_SetPlayerPose_GoToSetPlayerPose_Store_2; $30CF40
   LDA.w $13E1                           ; $30CF42
   LSR                                   ; $30CF45
   LSR                                   ; $30CF46
   ORA.b $76                             ; $30CF47
   TAY                                   ; $30CF49
   LDA.w $CE6C,y                         ; $30CF4A
-  BRA CODE_30CF72                       ; $30CF4D
-CODE_30CF4F:
+  BRA SMW_SetPlayerPose_GoToSetPlayerPose_Store_2; $30CF4D
+SMW_SetPlayerPose_Check148F:
   LDA.b #$3C                            ; $30CF4F
   LDY.w $148F                           ; $30CF51
-  BEQ CODE_30CF58                       ; $30CF54
+  BEQ SMW_SetPlayerPose_Check73         ; $30CF54
   LDA.b #$1D                            ; $30CF56
-CODE_30CF58:
+SMW_SetPlayerPose_Check73:
   LDY.b $73                             ; $30CF58
-  BNE CODE_30CF72                       ; $30CF5A
+  BNE SMW_SetPlayerPose_GoToSetPlayerPose_Store_2; $30CF5A
   LDA.w $149C                           ; $30CF5C
-  BEQ CODE_30CF6B                       ; $30CF5F
+  BEQ SMW_SetPlayerPose_Check149A       ; $30CF5F
   LDA.b #$3F                            ; $30CF61
   LDY.b $72                             ; $30CF63
-  BEQ CODE_30CF72                       ; $30CF65
+  BEQ SMW_SetPlayerPose_GoToSetPlayerPose_Store_2; $30CF65
   LDA.b #$16                            ; $30CF67
-  BRA CODE_30CF72                       ; $30CF69
-CODE_30CF6B:
+  BRA SMW_SetPlayerPose_GoToSetPlayerPose_Store_2; $30CF69
+SMW_SetPlayerPose_Check149A:
   LDA.b #$0E                            ; $30CF6B
   LDY.w $149A                           ; $30CF6D
-  BEQ CODE_30CF75                       ; $30CF70
-CODE_30CF72:
+  BEQ SMW_SetPlayerPose_Check1498       ; $30CF70
+SMW_SetPlayerPose_GoToSetPlayerPose_Store_2:
   JMP SMW_SetPlayerPose_Store           ; $30CF72
-CODE_30CF75:
+SMW_SetPlayerPose_Check1498:
   LDA.b #$1D                            ; $30CF75
   LDY.w $1498                           ; $30CF77
-  BNE CODE_30CF72                       ; $30CF7A
+  BNE SMW_SetPlayerPose_GoToSetPlayerPose_Store_2; $30CF7A
   LDA.b #$0F                            ; $30CF7C
   LDY.w $1499                           ; $30CF7E
-  BNE CODE_30CF72                       ; $30CF81
+  BNE SMW_SetPlayerPose_GoToSetPlayerPose_Store_2; $30CF81
   LDA.b #$00                            ; $30CF83
   LDX.w $18C2                           ; $30CF85
-  BNE CODE_30CFB0                       ; $30CF88
+  BNE SMW_SetPlayerWalkPose_Test        ; $30CF88
   LDA.b $72                             ; $30CF8A
-  BEQ CODE_30CFA4                       ; $30CF8C
+  BEQ SMW_SetPlayerPose_Check13DD       ; $30CF8C
   LDY.w $14A0                           ; $30CF8E
   BNE SMW_SetPlayerWalkPose             ; $30CF91
   LDY.w $1407                           ; $30CF93
-  BEQ CODE_30CF9B                       ; $30CF96
+  BEQ SMW_SetPlayerPose_Check148F_2     ; $30CF96
   LDA.w $CE65,y                         ; $30CF98
-CODE_30CF9B:
+SMW_SetPlayerPose_Check148F_2:
   LDY.w $148F                           ; $30CF9B
   BEQ SMW_SetPlayerPose_Store           ; $30CF9E
   LDA.b #$09                            ; $30CFA0
   BRA SMW_SetPlayerPose_Store           ; $30CFA2
-CODE_30CFA4:
+SMW_SetPlayerPose_Check13DD:
   LDA.w $13DD                           ; $30CFA4
   BNE SMW_SetPlayerPose_Store           ; $30CFA7
 
 SMW_SetPlayerWalkPose:
   LDA.b $7B                             ; $30CFA9  walk frame $13DB from |$7B| and timer $1496 (table $30DC7C)
-  BPL CODE_30CFB0                       ; $30CFAB
+  BPL SMW_SetPlayerWalkPose_Test        ; $30CFAB
   EOR.b #$FF                            ; $30CFAD
   INC                                   ; $30CFAF
-CODE_30CFB0:
+SMW_SetPlayerWalkPose_Test:
   TAX                                   ; $30CFB0
-  BNE CODE_30CFC1                       ; $30CFB1
+  BNE SMW_SetPlayerWalkPose_Check86     ; $30CFB1
   XBA                                   ; $30CFB3
   LDA.b $15                             ; $30CFB4
   AND.b #$08                            ; $30CFB6
-  BEQ CODE_30CFEF                       ; $30CFB8
+  BEQ SMW_SetPlayerWalkPose_Next        ; $30CFB8
   LDA.b #$03                            ; $30CFBA
   STA.w $13DE                           ; $30CFBC
-  BRA CODE_30CFEF                       ; $30CFBF
-CODE_30CFC1:
+  BRA SMW_SetPlayerWalkPose_Next        ; $30CFBF
+SMW_SetPlayerWalkPose_Check86:
   LDA.b $86                             ; $30CFC1
-  BEQ CODE_30CFD0                       ; $30CFC3
+  BEQ SMW_SetPlayerWalkPose_Check1496   ; $30CFC3
   LDA.b $15                             ; $30CFC5
   AND.b #$03                            ; $30CFC7
-  BEQ CODE_30CFF0                       ; $30CFC9
+  BEQ SMW_SetPlayerWalkPose_Set13DB     ; $30CFC9
   LDA.b #$68                            ; $30CFCB
   STA.w $13E5                           ; $30CFCD
-CODE_30CFD0:
+SMW_SetPlayerWalkPose_Check1496:
   LDA.w $13DB                           ; $30CFD0
   LDY.w $1496                           ; $30CFD3
-  BNE CODE_30CFF0                       ; $30CFD6
+  BNE SMW_SetPlayerWalkPose_Set13DB     ; $30CFD6
   DEC                                   ; $30CFD8
-  BPL CODE_30CFE0                       ; $30CFD9
+  BPL SMW_SetPlayerWalkPose_Set1496     ; $30CFD9
   LDY.b $19                             ; $30CFDB
   LDA.w $DCB5,y                         ; $30CFDD
-CODE_30CFE0:
+SMW_SetPlayerWalkPose_Set1496:
   XBA                                   ; $30CFE0
   TXA                                   ; $30CFE1
   LSR                                   ; $30CFE2
@@ -7591,38 +7591,38 @@ CODE_30CFE0:
   TAY                                   ; $30CFE8
   LDA.w $DCB9,y                         ; $30CFE9
   STA.w $1496                           ; $30CFEC
-CODE_30CFEF:
+SMW_SetPlayerWalkPose_Next:
   XBA                                   ; $30CFEF
-CODE_30CFF0:
+SMW_SetPlayerWalkPose_Set13DB:
   STA.w $13DB                           ; $30CFF0
   CLC                                   ; $30CFF3
   ADC.w $13DE                           ; $30CFF4
   LDY.w $148F                           ; $30CFF7
-  BEQ CODE_30D001                       ; $30CFFA
+  BEQ SMW_SetPlayerWalkPose_Test_2      ; $30CFFA
   CLC                                   ; $30CFFC
   ADC.b #$07                            ; $30CFFD
   BRA SMW_SetPlayerPose_Store           ; $30CFFF
-CODE_30D001:
+SMW_SetPlayerWalkPose_Test_2:
   CPX.b #$3A                            ; $30D001
   BCC SMW_SetPlayerPose_Store           ; $30D003
   ADC.b #$03                            ; $30D005
 
 SMW_SetPlayerPose_Store:
   LDY.w $13E3                           ; $30D007  $13E3 wall-run override, STA $13E0, RTL
-  BEQ CODE_30D01D                       ; $30D00A
+  BEQ SMW_SetPlayerPose_Store_Set13E0   ; $30D00A
   TYA                                   ; $30D00C
   AND.b #$01                            ; $30D00D
   STA.b $76                             ; $30D00F
   LDA.b #$10                            ; $30D011
   CPY.b #$06                            ; $30D013
-  BCC CODE_30D01D                       ; $30D015
+  BCC SMW_SetPlayerPose_Store_Set13E0   ; $30D015
   LDA.w $13DB                           ; $30D017
   CLC                                   ; $30D01A
   ADC.b #$11                            ; $30D01B
-CODE_30D01D:
+SMW_SetPlayerPose_Store_Set13E0:
   STA.w $13E0                           ; $30D01D
   RTL                                   ; $30D020
-DATA_30D021:
+SMW_CheckPowerUpAttack_Data:
   incbin "!baserom":$185021..$185031    ; $30D021-$30D030 (16 bytes)  same bytes as USA $30:D034; USA evidence: read at $30:D050 ADC $D034,y, $30:D059 ADC $D03C,y; 2 tables, each to the next table; emulator reads 8 of 16 bytes
 
 SMW_SetCapeSpinHitbox:
@@ -7645,42 +7645,42 @@ SMW_SetCapeSpinHitbox:
 SMW_CheckPowerUpAttack:
   LDA.b $19                             ; $30D04F  $19=2 cape: X/Y starts spin $14A6=$12 (sound $04); $19=3: fireball
   CMP.b #$02                            ; $30D051
-  BNE CODE_30D06E                       ; $30D053
+  BNE SMW_CheckPowerUpAttack_Test       ; $30D053
   BIT.b $16                             ; $30D055
-  BVC CODE_30D09A                       ; $30D057
+  BVC SMW_CheckPowerUpAttack_Return     ; $30D057
   LDA.b $73                             ; $30D059
   ORA.w $187A                           ; $30D05B
   ORA.w $140D                           ; $30D05E
-  BNE CODE_30D09A                       ; $30D061
+  BNE SMW_CheckPowerUpAttack_Return     ; $30D061
   LDA.b #$12                            ; $30D063
   STA.w $14A6                           ; $30D065
   LDA.b #$04                            ; $30D068
   STA.w $1DFC                           ; $30D06A
   RTS                                   ; $30D06D
-CODE_30D06E:
+SMW_CheckPowerUpAttack_Test:
   CMP.b #$03                            ; $30D06E
-  BNE CODE_30D09A                       ; $30D070
+  BNE SMW_CheckPowerUpAttack_Return     ; $30D070
   LDA.b $73                             ; $30D072
   ORA.w $187A                           ; $30D074
-  BNE CODE_30D09A                       ; $30D077
+  BNE SMW_CheckPowerUpAttack_Return     ; $30D077
   BIT.b $16                             ; $30D079
-  BVS CODE_30D097                       ; $30D07B
+  BVS SMW_CheckPowerUpAttack_CallSpawnPlayerFireball; $30D07B
   LDA.w $140D                           ; $30D07D
-  BEQ CODE_30D09A                       ; $30D080
+  BEQ SMW_CheckPowerUpAttack_Return     ; $30D080
   INC.w $13E2                           ; $30D082
   LDA.w $13E2                           ; $30D085
   AND.b #$0F                            ; $30D088
-  BNE CODE_30D09A                       ; $30D08A
+  BNE SMW_CheckPowerUpAttack_Return     ; $30D08A
   TAY                                   ; $30D08C
   LDA.w $13E2                           ; $30D08D
   AND.b #$10                            ; $30D090
-  BEQ CODE_30D095                       ; $30D092
+  BEQ SMW_CheckPowerUpAttack_SetPlayerFacing; $30D092
   INY                                   ; $30D094
-CODE_30D095:
+SMW_CheckPowerUpAttack_SetPlayerFacing:
   STY.b $76                             ; $30D095
-CODE_30D097:
+SMW_CheckPowerUpAttack_CallSpawnPlayerFireball:
   JSR SMW_SpawnPlayerFireball           ; $30D097
-CODE_30D09A:
+SMW_CheckPowerUpAttack_Return:
   RTS                                   ; $30D09A
   incbin "!baserom":$18509B..$1850A3    ; $30D09B-$30D0A2 (8 bytes)
 SMW_PlayerState_Dying:
@@ -7689,43 +7689,43 @@ SMW_PlayerState_Dying:
   STA.w $13E0                           ; $30D0A7
   LDA.b $13                             ; $30D0AA
   AND.b #$03                            ; $30D0AC
-  BNE CODE_30D0B3                       ; $30D0AE
+  BNE SMW_PlayerState_Dying_Check1496   ; $30D0AE
   DEC.w $1496                           ; $30D0B0
-CODE_30D0B3:
+SMW_PlayerState_Dying_Check1496:
   LDA.w $1496                           ; $30D0B3
-  BNE CODE_30D0F5                       ; $30D0B6
+  BNE SMW_PlayerState_Dying_Test        ; $30D0B6
   LDA.b #$80                            ; $30D0B8
   STA.w $0DD5                           ; $30D0BA
   LDA.w $1B9B                           ; $30D0BD
-  BNE CODE_30D0C5                       ; $30D0C0
+  BNE SMW_PlayerState_Dying_Dec0DBE     ; $30D0C0
   STZ.w $0DC1                           ; $30D0C2
-CODE_30D0C5:
+SMW_PlayerState_Dying_Dec0DBE:
   DEC.w $0DBE                           ; $30D0C5
-  BPL CODE_30D0D3                       ; $30D0C8
+  BPL SMW_PlayerState_Dying_CheckTimer  ; $30D0C8
   LDA.b #$0A                            ; $30D0CA
   STA.w $1DFB                           ; $30D0CC
   LDX.b #$14                            ; $30D0CF
-  BRA CODE_30D0E2                       ; $30D0D1
-CODE_30D0D3:
+  BRA SMW_PlayerState_Dying_Set143B     ; $30D0D1
+SMW_PlayerState_Dying_CheckTimer:
   LDY.b #$0B                            ; $30D0D3
   LDA.w $0F31                           ; $30D0D5
   ORA.w $0F32                           ; $30D0D8
   ORA.w $0F33                           ; $30D0DB
-  BNE CODE_30D0F1                       ; $30D0DE
+  BNE SMW_PlayerState_Dying_SetGameMode ; $30D0DE
   LDX.b #$1D                            ; $30D0E0
-CODE_30D0E2:
+SMW_PlayerState_Dying_Set143B:
   STX.w $143B                           ; $30D0E2
   LDA.b #$C0                            ; $30D0E5
   STA.w $143C                           ; $30D0E7
   LDA.b #$FF                            ; $30D0EA
   STA.w $143D                           ; $30D0EC
   LDY.b #$15                            ; $30D0EF
-CODE_30D0F1:
+SMW_PlayerState_Dying_SetGameMode:
   STY.w $0100                           ; $30D0F1
   RTS                                   ; $30D0F4
-CODE_30D0F5:
+SMW_PlayerState_Dying_Test:
   CMP.b #$26                            ; $30D0F5
-  BCS CODE_30D109                       ; $30D0F7
+  BCS SMW_PlayerState_Dying_Return      ; $30D0F7
   STZ.b $7B                             ; $30D0F9
   JSR SMW_UpdatePlayerPosition          ; $30D0FB
   JSR SMW_ApplyPlayerGravity            ; $30D0FE
@@ -7734,73 +7734,73 @@ CODE_30D0F5:
   LSR                                   ; $30D104
   AND.b #$01                            ; $30D105
   STA.b $76                             ; $30D107
-CODE_30D109:
+SMW_PlayerState_Dying_Return:
   RTS                                   ; $30D109
-DATA_30D10A:
+SMW_PlayerState_PowerChange_Data:
   incbin "!baserom":$18510A..$185116    ; $30D10A-$30D115 (12 bytes)  same bytes as USA $30:D11D; USA evidence: read at $30:D131 LDA $D11D,y; table; emulator reads every byte
 SMW_PlayerState_PowerChange:
   LDA.w $1496                           ; $30D116  $71=1 (set by SMW_HurtPlayer), timer $1496, pose $13E0/$1497
-  BEQ CODE_30D12D                       ; $30D119
+  BEQ SMW_PlayerState_PowerChange_SetHurtTimer; $30D119
   LSR                                   ; $30D11B
   LSR                                   ; $30D11C
-CODE_30D11D:
+SMW_PlayerState_PowerChange_Set13E0:
   TAY                                   ; $30D11D
   LDA.w $D10A,y                         ; $30D11E
   STA.w $13E0                           ; $30D121
 
 SMW_DecTimer1496:
   LDA.w $1496                           ; $30D124  DEC $1496 when non-zero
-  BEQ CODE_30D12C                       ; $30D127
+  BEQ SMW_DecTimer1496_Return           ; $30D127
   DEC.w $1496                           ; $30D129
-CODE_30D12C:
+SMW_DecTimer1496_Return:
   RTS                                   ; $30D12C
-CODE_30D12D:
+SMW_PlayerState_PowerChange_SetHurtTimer:
   LDA.b #$7F                            ; $30D12D
   STA.w $1497                           ; $30D12F
   BRA SMW_SetPlayerStateNormal          ; $30D132
 SMW_PlayerState_02:
   LDA.w $1496                           ; $30D134
-  BEQ CODE_30D143                       ; $30D137
+  BEQ SMW_PlayerState_02_IncPowerup     ; $30D137
   LSR                                   ; $30D139
   LSR                                   ; $30D13A
   EOR.b #$FF                            ; $30D13B
   INC                                   ; $30D13D
   CLC                                   ; $30D13E
   ADC.b #$0B                            ; $30D13F
-  BRA CODE_30D11D                       ; $30D141
-CODE_30D143:
+  BRA SMW_PlayerState_PowerChange_Set13E0; $30D141
+SMW_PlayerState_02_IncPowerup:
   INC.b $19                             ; $30D143
 
 SMW_SetPlayerStateNormal:
   LDA.b #$00                            ; $30D145  $71 = 0, $9D = 0
   STA.b $71                             ; $30D147
   STZ.b $9D                             ; $30D149
-CODE_30D14B:
+SMW_SetPlayerStateNormal_Return:
   RTS                                   ; $30D14B
 SMW_PlayerState_03:
   LDA.b #$7F                            ; $30D14C
   STA.b $78                             ; $30D14E
   DEC.w $1496                           ; $30D150
-  BNE CODE_30D14B                       ; $30D153
+  BNE SMW_SetPlayerStateNormal_Return   ; $30D153
   LDA.b $19                             ; $30D155
   LSR                                   ; $30D157
-  BEQ CODE_30D12D                       ; $30D158
+  BEQ SMW_PlayerState_PowerChange_SetHurtTimer; $30D158
   BNE SMW_SetPlayerStateNormal          ; $30D15A
 SMW_PlayerState_04:
   LDA.w $13ED                           ; $30D15C
   AND.b #$80                            ; $30D15F
   ORA.w $1407                           ; $30D161
-  BEQ CODE_30D174                       ; $30D164
+  BEQ SMW_PlayerState_04_Dec149B        ; $30D164
   STZ.w $1407                           ; $30D166
   LDA.w $13ED                           ; $30D169
   AND.b #$7F                            ; $30D16C
   STA.w $13ED                           ; $30D16E
   STZ.w $13E0                           ; $30D171
-CODE_30D174:
+SMW_PlayerState_04_Dec149B:
   DEC.w $149B                           ; $30D174
   BEQ SMW_SetPlayerStateNormal          ; $30D177
   RTS                                   ; $30D179
-DATA_30D17A:
+SMW_PlayerState_04_Data:
   incbin "!baserom":$18517A..$185184    ; $30D17A-$30D183 (10 bytes)  EUR copy of USA $30:D18D, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:D1C9 LDA $D192,y, $30:D1ED LDA $D193,y, $30:D259 LDA $D18D,y, $30:D25E LDA $D18F,y; 4 tables; emulator reads every byte
 SMW_PlayerState_05:
   JSR SMW_ClearControllerInput          ; $30D184
@@ -7809,10 +7809,10 @@ SMW_PlayerState_05:
   JSL SMW_SetPlayerWalkPose             ; $30D18E
   JSR SMW_DecTimers14A2And1496          ; $30D192
   LDA.w $187A                           ; $30D195
-  BEQ CODE_30D19F                       ; $30D198
+  BEQ SMW_PlayerState_05_SetPlayerY     ; $30D198
   LDA.b #$29                            ; $30D19A
   STA.w $13E0                           ; $30D19C
-CODE_30D19F:
+SMW_PlayerState_05_SetPlayerY:
   REP.b #$20                            ; $30D19F
   LDA.b $96                             ; $30D1A1
   SEC                                   ; $30D1A3
@@ -7827,61 +7827,61 @@ CODE_30D19F:
   INY                                   ; $30D1B5
   LDA.w $D17F,y                         ; $30D1B6
   LDX.w $148F                           ; $30D1B9
-  BEQ CODE_30D1C8                       ; $30D1BC
+  BEQ SMW_PlayerState_05_Check88        ; $30D1BC
   EOR.b #$1C                            ; $30D1BE
   DEC.w $1499                           ; $30D1C0
-  BPL CODE_30D1C8                       ; $30D1C3
+  BPL SMW_PlayerState_05_Check88        ; $30D1C3
   INC.w $1499                           ; $30D1C5
-CODE_30D1C8:
+SMW_PlayerState_05_Check88:
   LDX.b $88                             ; $30D1C8
   CPX.b #$1D                            ; $30D1CA
-  BCS CODE_30D1DD                       ; $30D1CC
+  BCS SMW_PlayerState_05_Set78          ; $30D1CC
   CPY.b #$03                            ; $30D1CE
-  BCC CODE_30D1DA                       ; $30D1D0
+  BCC SMW_PlayerState_05_Next           ; $30D1D0
   REP.b #$20                            ; $30D1D2
   INC.b $96                             ; $30D1D4
   INC.b $96                             ; $30D1D6
   SEP.b #$20                            ; $30D1D8
-CODE_30D1DA:
+SMW_PlayerState_05_Next:
   LDA.w $D180,y                         ; $30D1DA
-CODE_30D1DD:
+SMW_PlayerState_05_Set78:
   STA.b $78                             ; $30D1DD
-  BRA CODE_30D21A                       ; $30D1DF
+  BRA SMW_PlayerState_06_SetJoyHeld     ; $30D1DF
 
 SMW_DecTimers14A2And1496:
   LDA.w $14A2                           ; $30D1E1
-  BEQ CODE_30D1E9                       ; $30D1E4
+  BEQ SMW_DecTimers14A2And1496_GoToDecTimer1496; $30D1E4
   DEC.w $14A2                           ; $30D1E6
-CODE_30D1E9:
+SMW_DecTimers14A2And1496_GoToDecTimer1496:
   JMP SMW_DecTimer1496                  ; $30D1E9
-DATA_30D1EC:
+SMW_PlayerState_06_Limit:
   incbin "!baserom":$1851EC..$1851EE    ; $30D1EC-$30D1ED (2 bytes)  read at $30:D205 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_30D1EE:
+SMW_PlayerState_06_PlayerXTable:
   incbin "!baserom":$1851EE..$1851F0    ; $30D1EE-$30D1EF (2 bytes)  read at $30:D210 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_PlayerState_06:
   JSR SMW_ClearControllerInput          ; $30D1F0
   STZ.w $13DF                           ; $30D1F3
   LDA.b #$0F                            ; $30D1F6
   LDY.w $187A                           ; $30D1F8
-  BEQ CODE_30D217                       ; $30D1FB
+  BEQ SMW_PlayerState_06_Set13E0        ; $30D1FB
   LDX.b #$00                            ; $30D1FD
   LDY.b $76                             ; $30D1FF
   LDA.b $94                             ; $30D201
   AND.b #$0F                            ; $30D203
   CMP.w $D1EC,y                         ; $30D205
-  BEQ CODE_30D215                       ; $30D208
-  BPL CODE_30D20D                       ; $30D20A
+  BEQ SMW_PlayerState_06_Load21         ; $30D208
+  BPL SMW_PlayerState_06_SetPlayerX     ; $30D20A
   INX                                   ; $30D20C
-CODE_30D20D:
+SMW_PlayerState_06_SetPlayerX:
   LDA.b $94                             ; $30D20D
   CLC                                   ; $30D20F
   ADC.w $D1EE,x                         ; $30D210
   STA.b $94                             ; $30D213
-CODE_30D215:
+SMW_PlayerState_06_Load21:
   LDA.b #$21                            ; $30D215
-CODE_30D217:
+SMW_PlayerState_06_Set13E0:
   STA.w $13E0                           ; $30D217
-CODE_30D21A:
+SMW_PlayerState_06_SetJoyHeld:
   LDA.b #$40                            ; $30D21A
   STA.b $15                             ; $30D21C
   LDA.b #$02                            ; $30D21E
@@ -7889,29 +7889,29 @@ CODE_30D21A:
   LDA.b $89                             ; $30D223
   CMP.b #$04                            ; $30D225
   LDY.b $88                             ; $30D227
-  BEQ CODE_30D255                       ; $30D229
+  BEQ SMW_PlayerState_06_Test           ; $30D229
   AND.b #$03                            ; $30D22B
   TAY                                   ; $30D22D
   DEC.b $88                             ; $30D22E
-  BNE CODE_30D23B                       ; $30D230
-  BCS CODE_30D23B                       ; $30D232
+  BNE SMW_PlayerState_06_CheckPlayerXSpeed; $30D230
+  BCS SMW_PlayerState_06_CheckPlayerXSpeed; $30D232
   LDA.b #$7F                            ; $30D234
   STA.b $78                             ; $30D236
   INC.w $1405                           ; $30D238
-CODE_30D23B:
+SMW_PlayerState_06_CheckPlayerXSpeed:
   LDA.b $7B                             ; $30D23B
   ORA.b $7D                             ; $30D23D
-  BNE CODE_30D246                       ; $30D23F
+  BNE SMW_PlayerState_06_SetPlayerXSpeed; $30D23F
   LDA.b #$04                            ; $30D241
   STA.w $1DF9                           ; $30D243
-CODE_30D246:
+SMW_PlayerState_06_SetPlayerXSpeed:
   LDA.w $D17A,y                         ; $30D246
   STA.b $7B                             ; $30D249
   LDA.w $D17C,y                         ; $30D24B
   STA.b $7D                             ; $30D24E
   STZ.b $72                             ; $30D250
   JMP SMW_UpdatePlayerPosition          ; $30D252
-CODE_30D255:
+SMW_PlayerState_06_Test:
   BCC SMW_StartSublevelTransition       ; $30D255
 
 SMW_EndPlayerStateClear13F9:
@@ -7941,75 +7941,75 @@ SMW_PlayerState_07:
   STA.b $72                             ; $30D27E
   JSR SMW_PlayerSetPoseAndYoshi         ; $30D280
   DEC.b $88                             ; $30D283
-  BNE CODE_30D28A                       ; $30D285
+  BNE SMW_PlayerState_07_Check88        ; $30D285
   JMP SMW_EndPlayerStateClear13F9       ; $30D287
-CODE_30D28A:
+SMW_PlayerState_07_Check88:
   LDA.b $88                             ; $30D28A
   CMP.b #$18                            ; $30D28C
-  BCC CODE_30D297                       ; $30D28E
-  BNE CODE_30D29F                       ; $30D290
+  BCC SMW_PlayerState_07_Clear13F9      ; $30D28E
+  BNE SMW_PlayerState_07_SetPlayerXSpeed; $30D290
   LDA.b #$09                            ; $30D292
   STA.w $1DFC                           ; $30D294
-CODE_30D297:
+SMW_PlayerState_07_Clear13F9:
   STZ.w $13F9                           ; $30D297
   STZ.w $1419                           ; $30D29A
   STZ.b $9D                             ; $30D29D
-CODE_30D29F:
+SMW_PlayerState_07_SetPlayerXSpeed:
   LDA.b #$40                            ; $30D29F
   STA.b $7B                             ; $30D2A1
   LDA.b #$C0                            ; $30D2A3
   STA.b $7D                             ; $30D2A5
   JMP SMW_UpdatePlayerPosition          ; $30D2A7
-DATA_30D2AA:
+SMW_PlayerHandleDuckAndJump_PlayerYSpeedTable:
   incbin "!baserom":$1852AA..$1855DF    ; $30D2AA-$30D5DE (821 bytes)  EUR copy of USA $30:D2BD, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:D650 LDA $D5F0,y, $30:D663 LDA $D2BD,x, $30:D6C5 LDY $D5EE,x, $30:D6F8 EOR $D346,x and 12 more; 12 tables, each to the next table; emulator reads 268 of 821 bytes
 
 SMW_PlayerHandleDuckAndJump:
   LDA.b $72                             ; $30D5DF  on ground: Down -> duck $73, B/A press -> jump
-  BEQ CODE_30D5E6                       ; $30D5E1
+  BEQ SMW_PlayerHandleDuckAndJump_Clear73; $30D5E1
   JMP SMW_PlayerHorizontalInput         ; $30D5E3
-CODE_30D5E6:
+SMW_PlayerHandleDuckAndJump_Clear73:
   STZ.b $73                             ; $30D5E6
   LDA.w $13ED                           ; $30D5E8
-  BNE CODE_30D5F8                       ; $30D5EB
+  BNE SMW_PlayerHandleDuckAndJump_Check1471; $30D5EB
   LDA.b $15                             ; $30D5ED
   AND.b #$04                            ; $30D5EF
-  BEQ CODE_30D5F8                       ; $30D5F1
+  BEQ SMW_PlayerHandleDuckAndJump_Check1471; $30D5F1
   STA.b $73                             ; $30D5F3
   STZ.w $13E8                           ; $30D5F5
-CODE_30D5F8:
+SMW_PlayerHandleDuckAndJump_Check1471:
   LDA.w $1471                           ; $30D5F8
   CMP.b #$02                            ; $30D5FB
-  BEQ CODE_30D60B                       ; $30D5FD
+  BEQ SMW_PlayerHandleDuckAndJump_Check73; $30D5FD
   LDA.b $77                             ; $30D5FF
   AND.b #$08                            ; $30D601
-  BNE CODE_30D60B                       ; $30D603
+  BNE SMW_PlayerHandleDuckAndJump_Check73; $30D603
   LDA.b $16                             ; $30D605
   ORA.b $18                             ; $30D607
-  BMI CODE_30D61D                       ; $30D609
-CODE_30D60B:
+  BMI SMW_PlayerHandleDuckAndJump_CheckPlayerXSpeed; $30D609
+SMW_PlayerHandleDuckAndJump_Check73:
   LDA.b $73                             ; $30D60B
   BEQ SMW_PlayerHorizontalInput         ; $30D60D
   LDA.b $7B                             ; $30D60F
-  BEQ CODE_30D61A                       ; $30D611
+  BEQ SMW_PlayerHandleDuckAndJump_GoToPlayerNoInputSlowdown; $30D611
   LDA.b $86                             ; $30D613
-  BNE CODE_30D61A                       ; $30D615
+  BNE SMW_PlayerHandleDuckAndJump_GoToPlayerNoInputSlowdown; $30D615
   JSR SMW_SpawnPlayerSkidSmoke          ; $30D617
-CODE_30D61A:
+SMW_PlayerHandleDuckAndJump_GoToPlayerNoInputSlowdown:
   JMP SMW_PlayerNoInputSlowdown         ; $30D61A
-CODE_30D61D:
+SMW_PlayerHandleDuckAndJump_CheckPlayerXSpeed:
   LDA.b $7B                             ; $30D61D
-  BPL CODE_30D624                       ; $30D61F
+  BPL SMW_PlayerHandleDuckAndJump_CheckJoyPressed2; $30D61F
   EOR.b #$FF                            ; $30D621
   INC                                   ; $30D623
-CODE_30D624:
+SMW_PlayerHandleDuckAndJump_CheckJoyPressed2:
   LSR                                   ; $30D624
   LSR                                   ; $30D625
   AND.b #$FE                            ; $30D626
   TAX                                   ; $30D628
   LDA.b $18                             ; $30D629
-  BPL CODE_30D64B                       ; $30D62B
+  BPL SMW_PlayerHandleDuckAndJump_SetSound1DFA; $30D62B
   LDA.w $148F                           ; $30D62D
-  BNE CODE_30D64B                       ; $30D630
+  BNE SMW_PlayerHandleDuckAndJump_SetSound1DFA; $30D630
   INC                                   ; $30D632
   STA.w $140D                           ; $30D633
   LDA.b #$04                            ; $30D636
@@ -8020,40 +8020,40 @@ CODE_30D624:
   LDA.w $187A                           ; $30D643
   BNE SMW_PlayerHorizontalInput         ; $30D646
   INX                                   ; $30D648
-  BRA CODE_30D650                       ; $30D649
-CODE_30D64B:
+  BRA SMW_PlayerHandleDuckAndJump_SetPlayerYSpeed; $30D649
+SMW_PlayerHandleDuckAndJump_SetSound1DFA:
   LDA.b #$01                            ; $30D64B
   STA.w $1DFA                           ; $30D64D
-CODE_30D650:
+SMW_PlayerHandleDuckAndJump_SetPlayerYSpeed:
   LDA.w $D2AA,x                         ; $30D650
   STA.b $7D                             ; $30D653
   LDA.b #$0B                            ; $30D655
   LDY.w $13E4                           ; $30D657
   CPY.b #$68                            ; $30D65A
-  BCC CODE_30D66A                       ; $30D65C
+  BCC SMW_PlayerHandleDuckAndJump_SetInAir; $30D65C
   LDA.w $149F                           ; $30D65E
-  BNE CODE_30D668                       ; $30D661
+  BNE SMW_PlayerHandleDuckAndJump_Load0C; $30D661
   LDA.b #$50                            ; $30D663
   STA.w $149F                           ; $30D665
-CODE_30D668:
+SMW_PlayerHandleDuckAndJump_Load0C:
   LDA.b #$0C                            ; $30D668
-CODE_30D66A:
+SMW_PlayerHandleDuckAndJump_SetInAir:
   STA.b $72                             ; $30D66A
   STZ.w $13ED                           ; $30D66C
 
 SMW_PlayerHorizontalInput:
   LDA.w $13ED                           ; $30D66F  d-pad left/right: skid smoke, run meter, accelerate/decelerate $7A
-  BMI CODE_30D67F                       ; $30D672
+  BMI SMW_PlayerHorizontalInput_CallSpawnPlayerSkidSmoke; $30D672
   LDA.b $15                             ; $30D674
   AND.b #$03                            ; $30D676
-  BNE CODE_30D69E                       ; $30D678
-CODE_30D67A:
+  BNE SMW_PlayerHorizontalInput_Clear13ED; $30D678
+SMW_PlayerHorizontalInput_Check13ED:
   LDA.w $13ED                           ; $30D67A
-  BEQ CODE_30D69B                       ; $30D67D
-CODE_30D67F:
+  BEQ SMW_PlayerHorizontalInput_GoToPlayerNoInputSlowdown; $30D67D
+SMW_PlayerHorizontalInput_CallSpawnPlayerSkidSmoke:
   JSR SMW_SpawnPlayerSkidSmoke          ; $30D67F
   LDA.w $13EE                           ; $30D682
-  BEQ CODE_30D69B                       ; $30D685
+  BEQ SMW_PlayerHorizontalInput_GoToPlayerNoInputSlowdown; $30D685
   JSR SMW_UpdateRunMeter                ; $30D687
   LDA.w $13E1                           ; $30D68A
   LSR                                   ; $30D68D
@@ -8066,18 +8066,18 @@ CODE_30D67F:
   ADC.b #$87                            ; $30D695
   TAY                                   ; $30D697
   JMP SMW_PlayerAccelerateX             ; $30D698
-CODE_30D69B:
+SMW_PlayerHorizontalInput_GoToPlayerNoInputSlowdown:
   JMP SMW_PlayerNoInputSlowdown         ; $30D69B
-CODE_30D69E:
+SMW_PlayerHorizontalInput_Clear13ED:
   STZ.w $13ED                           ; $30D69E
   AND.b #$01                            ; $30D6A1
   LDY.w $1407                           ; $30D6A3
-  BEQ CODE_30D6C2                       ; $30D6A6
+  BEQ SMW_PlayerHorizontalInput_CheckPlayerFacing; $30D6A6
   CMP.b $76                             ; $30D6A8
-  BEQ CODE_30D6B0                       ; $30D6AA
+  BEQ SMW_PlayerHorizontalInput_Set13E1 ; $30D6AA
   LDY.b $16                             ; $30D6AC
-  BPL CODE_30D67A                       ; $30D6AE
-CODE_30D6B0:
+  BPL SMW_PlayerHorizontalInput_Check13ED; $30D6AE
+SMW_PlayerHorizontalInput_Set13E1:
   LDX.b $76                             ; $30D6B0
   LDY.w $D5DB,x                         ; $30D6B2
   STY.w $13E1                           ; $30D6B5
@@ -8086,66 +8086,66 @@ CODE_30D6B0:
   ASL                                   ; $30D6BB
   ORA.w $13E1                           ; $30D6BC
   TAX                                   ; $30D6BF
-  BRA CODE_30D700                       ; $30D6C0
-CODE_30D6C2:
+  BRA SMW_PlayerHorizontalInput_CheckJoyHeld; $30D6C0
+SMW_PlayerHorizontalInput_CheckPlayerFacing:
   LDY.b $76                             ; $30D6C2
   CMP.b $76                             ; $30D6C4
-  BEQ CODE_30D6D9                       ; $30D6C6
+  BEQ SMW_PlayerHorizontalInput_CheckPlayerXSpeed; $30D6C6
   LDY.w $148F                           ; $30D6C8
-  BEQ CODE_30D6D7                       ; $30D6CB
+  BEQ SMW_PlayerHorizontalInput_SetPlayerFacing; $30D6CB
   LDY.w $1499                           ; $30D6CD
-  BNE CODE_30D6D9                       ; $30D6D0
+  BNE SMW_PlayerHorizontalInput_CheckPlayerXSpeed; $30D6D0
   LDY.b #$08                            ; $30D6D2
   STY.w $1499                           ; $30D6D4
-CODE_30D6D7:
+SMW_PlayerHorizontalInput_SetPlayerFacing:
   STA.b $76                             ; $30D6D7
-CODE_30D6D9:
+SMW_PlayerHorizontalInput_CheckPlayerXSpeed:
   STA.b $01                             ; $30D6D9
   ASL                                   ; $30D6DB
   ASL                                   ; $30D6DC
   ORA.w $13E1                           ; $30D6DD
   TAX                                   ; $30D6E0
   LDA.b $7B                             ; $30D6E1
-  BEQ CODE_30D700                       ; $30D6E3
+  BEQ SMW_PlayerHorizontalInput_CheckJoyHeld; $30D6E3
   EOR.w $D333,x                         ; $30D6E5
-  BPL CODE_30D700                       ; $30D6E8
+  BPL SMW_PlayerHorizontalInput_CheckJoyHeld; $30D6E8
   LDA.w $14A1                           ; $30D6EA
-  BNE CODE_30D700                       ; $30D6ED
+  BNE SMW_PlayerHorizontalInput_CheckJoyHeld; $30D6ED
   LDA.b $86                             ; $30D6EF
-  BNE CODE_30D6FB                       ; $30D6F1
+  BNE SMW_PlayerHorizontalInput_Next    ; $30D6F1
   LDA.b #$0D                            ; $30D6F3
   STA.w $13DD                           ; $30D6F5
   JSR SMW_SpawnPlayerSkidSmoke          ; $30D6F8
-CODE_30D6FB:
+SMW_PlayerHorizontalInput_Next:
   TXA                                   ; $30D6FB
   CLC                                   ; $30D6FC
   ADC.b #$90                            ; $30D6FD
   TAX                                   ; $30D6FF
-CODE_30D700:
+SMW_PlayerHorizontalInput_CheckJoyHeld:
   LDY.b #$00                            ; $30D700
   BIT.b $15                             ; $30D702
-  BVC CODE_30D724                       ; $30D704
+  BVC SMW_PlayerHorizontalInput_CallUpdateRunMeterByY; $30D704
   INX                                   ; $30D706
   INX                                   ; $30D707
   INY                                   ; $30D708
   LDA.b $7B                             ; $30D709
-  BPL CODE_30D710                       ; $30D70B
+  BPL SMW_PlayerHorizontalInput_Test    ; $30D70B
   EOR.b #$FF                            ; $30D70D
   INC                                   ; $30D70F
-CODE_30D710:
+SMW_PlayerHorizontalInput_Test:
   CMP.b #$2C                            ; $30D710
-  BMI CODE_30D724                       ; $30D712
+  BMI SMW_PlayerHorizontalInput_CallUpdateRunMeterByY; $30D712
   LDA.b $72                             ; $30D714
-  BNE CODE_30D71F                       ; $30D716
+  BNE SMW_PlayerHorizontalInput_Test_2  ; $30D716
   LDA.b #$10                            ; $30D718
   STA.w $14A0                           ; $30D71A
-  BRA CODE_30D723                       ; $30D71D
-CODE_30D71F:
+  BRA SMW_PlayerHorizontalInput_Next_2  ; $30D71D
+SMW_PlayerHorizontalInput_Test_2:
   CMP.b #$0C                            ; $30D71F
-  BNE CODE_30D724                       ; $30D721
-CODE_30D723:
+  BNE SMW_PlayerHorizontalInput_CallUpdateRunMeterByY; $30D721
+SMW_PlayerHorizontalInput_Next_2:
   INY                                   ; $30D723
-CODE_30D724:
+SMW_PlayerHorizontalInput_CallUpdateRunMeterByY:
   JSR SMW_UpdateRunMeterByY             ; $30D724
   TYA                                   ; $30D727
   ASL                                   ; $30D728
@@ -8163,19 +8163,19 @@ SMW_PlayerAccelerateX:
   REP.b #$20                            ; $30D73C
   LDA.w $D332,x                         ; $30D73E
   LDY.b $86                             ; $30D741
-  BEQ CODE_30D74C                       ; $30D743
+  BEQ SMW_PlayerAccelerateX_Next        ; $30D743
   LDY.b $72                             ; $30D745
-  BNE CODE_30D74C                       ; $30D747
+  BNE SMW_PlayerAccelerateX_Next        ; $30D747
   LDA.w $D42A,x                         ; $30D749
-CODE_30D74C:
+SMW_PlayerAccelerateX_Next:
   CLC                                   ; $30D74C
   ADC.b $7A                             ; $30D74D
-  BRA CODE_30D78D                       ; $30D74F
+  BRA SMW_PlayerDecelerateXByIndex_Set7A_2; $30D74F
 
 SMW_PlayerNoInputSlowdown:
   JSR SMW_UpdateRunMeter                ; $30D751  SMW_UpdateRunMeter, on ground SMW_PlayerDecelerateX
   LDA.b $72                             ; $30D754
-  BNE CODE_30D791                       ; $30D756
+  BNE SMW_PlayerDecelerateXByIndex_Return_2; $30D756
 
 SMW_PlayerDecelerateX:
   LDA.w $13E1                           ; $30D758  index from slope $13E1
@@ -8188,119 +8188,119 @@ SMW_PlayerDecelerateXByIndex:
   LDA.b $7B                             ; $30D75F  X/Y preset: $7A toward $30D5C9,x by $30D2CD/$30D309
   SEC                                   ; $30D761
   SBC.w $D5B7,x                         ; $30D762
-  BPL CODE_30D769                       ; $30D765
+  BPL SMW_PlayerDecelerateXByIndex_CheckGoalTimer; $30D765
   INY                                   ; $30D767
   INY                                   ; $30D768
-CODE_30D769:
+SMW_PlayerDecelerateXByIndex_CheckGoalTimer:
   LDA.w $1493                           ; $30D769
   ORA.b $72                             ; $30D76C
   REP.b #$20                            ; $30D76E
-  BNE CODE_30D779                       ; $30D770
+  BNE SMW_PlayerDecelerateXByIndex_Next ; $30D770
   LDA.w $D2F6,y                         ; $30D772
   BIT.b $85                             ; $30D775
-  BMI CODE_30D77C                       ; $30D777
-CODE_30D779:
+  BMI SMW_PlayerDecelerateXByIndex_Set7A; $30D777
+SMW_PlayerDecelerateXByIndex_Next:
   LDA.w $D2BA,y                         ; $30D779
-CODE_30D77C:
+SMW_PlayerDecelerateXByIndex_Set7A:
   CLC                                   ; $30D77C
   ADC.b $7A                             ; $30D77D
   STA.b $7A                             ; $30D77F
   SEC                                   ; $30D781
   SBC.w $D5B6,x                         ; $30D782
   EOR.w $D2BA,y                         ; $30D785
-  BMI CODE_30D78F                       ; $30D788
+  BMI SMW_PlayerDecelerateXByIndex_Return; $30D788
   LDA.w $D5B6,x                         ; $30D78A
-CODE_30D78D:
+SMW_PlayerDecelerateXByIndex_Set7A_2:
   STA.b $7A                             ; $30D78D
-CODE_30D78F:
+SMW_PlayerDecelerateXByIndex_Return:
   SEP.b #$20                            ; $30D78F
-CODE_30D791:
+SMW_PlayerDecelerateXByIndex_Return_2:
   RTS                                   ; $30D791
-DATA_30D792:
+SMW_AddPlayerGravityY_7CTable:
   incbin "!baserom":$185792..$1857EB    ; $30D792-$30D7EA (89 bytes)  EUR player physics tables (USA $30:D7A5, laid out differently in EUR with some word entries): read at $30:D965 ADC $D792,y, $30:D950/$D955 $D7A6,y, $30:D928/$D92D/$D932 $D7BA,y, $30:D8A1/$D8A6 $D7C8,y, $30:D871 ADC $D7D6,x and $30:D86B CMP $D7DB,x (X = 4..0), $30:D97D LDA $D7E0,y; each table to the next, the last ends where code starts at $30:D7EB
 
 SMW_PlayerCapeFlight:
   LDY.w $1407                           ; $30D7EB  $1407 flight phase / $149F take-off with cape ($19=2)
-  BNE CODE_30D82B                       ; $30D7EE
+  BNE SMW_PlayerCapeFlight_Test         ; $30D7EE
   LDA.b $72                             ; $30D7F0
-  BEQ CODE_30D818                       ; $30D7F2
+  BEQ SMW_PlayerCapeFlight_GoToPlayerCapeFlight_NotFlying; $30D7F2
   LDA.w $148F                           ; $30D7F4
   ORA.w $187A                           ; $30D7F7
   ORA.w $140D                           ; $30D7FA
-  BNE CODE_30D818                       ; $30D7FD
+  BNE SMW_PlayerCapeFlight_GoToPlayerCapeFlight_NotFlying; $30D7FD
   LDA.w $13ED                           ; $30D7FF
-  BMI CODE_30D806                       ; $30D802
-  BNE CODE_30D818                       ; $30D804
-CODE_30D806:
+  BMI SMW_PlayerCapeFlight_Clear13ED    ; $30D802
+  BNE SMW_PlayerCapeFlight_GoToPlayerCapeFlight_NotFlying; $30D804
+SMW_PlayerCapeFlight_Clear13ED:
   STZ.w $13ED                           ; $30D806
   LDX.b $19                             ; $30D809
   CPX.b #$02                            ; $30D80B
-  BNE CODE_30D818                       ; $30D80D
+  BNE SMW_PlayerCapeFlight_GoToPlayerCapeFlight_NotFlying; $30D80D
   LDA.b $7D                             ; $30D80F
-  BMI CODE_30D818                       ; $30D811
+  BMI SMW_PlayerCapeFlight_GoToPlayerCapeFlight_NotFlying; $30D811
   LDA.w $149F                           ; $30D813
-  BNE CODE_30D81B                       ; $30D816
-CODE_30D818:
+  BNE SMW_PlayerCapeFlight_Clear73      ; $30D816
+SMW_PlayerCapeFlight_GoToPlayerCapeFlight_NotFlying:
   JMP SMW_PlayerCapeFlight_NotFlying    ; $30D818
-CODE_30D81B:
+SMW_PlayerCapeFlight_Clear73:
   STZ.b $73                             ; $30D81B
   LDA.b #$0B                            ; $30D81D
   STA.b $72                             ; $30D81F
   STZ.w $1409                           ; $30D821
   JSR SMW_UpdateFlightDivePeak          ; $30D824
   LDX.b #$02                            ; $30D827
-  BRA CODE_30D862                       ; $30D829
-CODE_30D82B:
+  BRA SMW_PlayerCapeFlight_CheckJoyHeld ; $30D829
+SMW_PlayerCapeFlight_Test:
   CPY.b #$02                            ; $30D82B
-  BCC CODE_30D832                       ; $30D82D
+  BCC SMW_PlayerCapeFlight_Check1408    ; $30D82D
   JSR SMW_UpdateFlightDivePeak          ; $30D82F
-CODE_30D832:
+SMW_PlayerCapeFlight_Check1408:
   LDX.w $1408                           ; $30D832
   CPX.b #$04                            ; $30D835
-  BEQ CODE_30D85D                       ; $30D837
+  BEQ SMW_PlayerCapeFlight_Check14A4    ; $30D837
   LDX.b #$03                            ; $30D839
   LDY.b $7D                             ; $30D83B
-  BMI CODE_30D85D                       ; $30D83D
+  BMI SMW_PlayerCapeFlight_Check14A4    ; $30D83D
   LDA.b $15                             ; $30D83F
   AND.b #$03                            ; $30D841
   TAY                                   ; $30D843
-  BNE CODE_30D850                       ; $30D844
+  BNE SMW_PlayerCapeFlight_CheckPlayerFacing; $30D844
   LDA.w $1407                           ; $30D846
   CMP.b #$04                            ; $30D849
-  BCS CODE_30D85D                       ; $30D84B
+  BCS SMW_PlayerCapeFlight_Check14A4    ; $30D84B
   DEX                                   ; $30D84D
-  BRA CODE_30D85D                       ; $30D84E
-CODE_30D850:
+  BRA SMW_PlayerCapeFlight_Check14A4    ; $30D84E
+SMW_PlayerCapeFlight_CheckPlayerFacing:
   LSR                                   ; $30D850
   LDY.b $76                             ; $30D851
-  BEQ CODE_30D857                       ; $30D853
+  BEQ SMW_PlayerCapeFlight_Check1408_2  ; $30D853
   EOR.b #$01                            ; $30D855
-CODE_30D857:
+SMW_PlayerCapeFlight_Check1408_2:
   TAX                                   ; $30D857
   CPX.w $1408                           ; $30D858
-  BNE CODE_30D862                       ; $30D85B
-CODE_30D85D:
+  BNE SMW_PlayerCapeFlight_CheckJoyHeld ; $30D85B
+SMW_PlayerCapeFlight_Check14A4:
   LDA.w $14A4                           ; $30D85D
-  BNE CODE_30D885                       ; $30D860
-CODE_30D862:
+  BNE SMW_PlayerCapeFlight_Set1408      ; $30D860
+SMW_PlayerCapeFlight_CheckJoyHeld:
   BIT.b $15                             ; $30D862
-  BVS CODE_30D868                       ; $30D864
+  BVS SMW_PlayerCapeFlight_Check1407    ; $30D864
   LDX.b #$04                            ; $30D866
-CODE_30D868:
+SMW_PlayerCapeFlight_Check1407:
   LDA.w $1407                           ; $30D868
   CMP.w $D7DB,x                         ; $30D86B
-  BEQ CODE_30D885                       ; $30D86E
+  BEQ SMW_PlayerCapeFlight_Set1408      ; $30D86E
   CLC                                   ; $30D870
   ADC.w $D7D6,x                         ; $30D871
   STA.w $1407                           ; $30D874
   LDA.b #$08                            ; $30D877
   LDY.w $1409                           ; $30D879
   CPY.b #$C8                            ; $30D87C
-  BNE CODE_30D882                       ; $30D87E
+  BNE SMW_PlayerCapeFlight_Set14A4      ; $30D87E
   LDA.b #$02                            ; $30D880
-CODE_30D882:
+SMW_PlayerCapeFlight_Set14A4:
   STA.w $14A4                           ; $30D882
-CODE_30D885:
+SMW_PlayerCapeFlight_Set1408:
   STX.w $1408                           ; $30D885
   LDY.w $1407                           ; $30D888
   BEQ SMW_PlayerCapeFlight_NotFlying    ; $30D88B
@@ -8310,42 +8310,42 @@ CODE_30D885:
   TAY                                   ; $30D890
   REP.b #$20                            ; $30D891
   LDA.b $7C                             ; $30D893
-  BPL CODE_30D8A1                       ; $30D895
+  BPL SMW_PlayerCapeFlight_CheckTable   ; $30D895
   CMP.w #$00C8                          ; $30D897
-  BCS CODE_30D8A9                       ; $30D89A
+  BCS SMW_PlayerCapeFlight_Test_2       ; $30D89A
   LDA.w #$00C8                          ; $30D89C
-  BRA CODE_30D8A9                       ; $30D89F
-CODE_30D8A1:
+  BRA SMW_PlayerCapeFlight_Test_2       ; $30D89F
+SMW_PlayerCapeFlight_CheckTable:
   CMP.w $D7C8,y                         ; $30D8A1
-  BCC CODE_30D8A9                       ; $30D8A4
+  BCC SMW_PlayerCapeFlight_Test_2       ; $30D8A4
   LDA.w $D7C8,y                         ; $30D8A6
-CODE_30D8A9:
+SMW_PlayerCapeFlight_Test_2:
   PLY                                   ; $30D8A9
   PHA                                   ; $30D8AA
   SEP.b #$20                            ; $30D8AB
   CPY.b #$01                            ; $30D8AD
-  BNE CODE_30D8D8                       ; $30D8AF
+  BNE SMW_PlayerCapeFlight_GoToAddPlayerGravityY; $30D8AF
   LDX.w $1409                           ; $30D8B1
-  BEQ CODE_30D8D6                       ; $30D8B4
+  BEQ SMW_PlayerCapeFlight_Load02       ; $30D8B4
   LDA.b $7D                             ; $30D8B6
-  BMI CODE_30D8C1                       ; $30D8B8
+  BMI SMW_PlayerCapeFlight_Check1409    ; $30D8B8
   LDA.b #$09                            ; $30D8BA
   STA.w $1DF9                           ; $30D8BC
-  BRA CODE_30D8CB                       ; $30D8BF
-CODE_30D8C1:
+  BRA SMW_PlayerCapeFlight_CheckPlayerXSpeed; $30D8BF
+SMW_PlayerCapeFlight_Check1409:
   CMP.w $1409                           ; $30D8C1
-  BCS CODE_30D8CB                       ; $30D8C4
+  BCS SMW_PlayerCapeFlight_CheckPlayerXSpeed; $30D8C4
   STX.b $7D                             ; $30D8C6
   STZ.w $1409                           ; $30D8C8
-CODE_30D8CB:
+SMW_PlayerCapeFlight_CheckPlayerXSpeed:
   LDX.b $76                             ; $30D8CB
   LDA.b $7B                             ; $30D8CD
-  BEQ CODE_30D8D6                       ; $30D8CF
+  BEQ SMW_PlayerCapeFlight_Load02       ; $30D8CF
   EOR.w $D522,x                         ; $30D8D1
-  BPL CODE_30D8D8                       ; $30D8D4
-CODE_30D8D6:
+  BPL SMW_PlayerCapeFlight_GoToAddPlayerGravityY; $30D8D4
+SMW_PlayerCapeFlight_Load02:
   LDY.b #$02                            ; $30D8D6
-CODE_30D8D8:
+SMW_PlayerCapeFlight_GoToAddPlayerGravityY:
   INY                                   ; $30D8D8
   INY                                   ; $30D8D9
   INY                                   ; $30D8DA
@@ -8358,62 +8358,62 @@ CODE_30D8D8:
 
 SMW_PlayerCapeFlight_NotFlying:
   LDA.b $72                             ; $30D8E4  same routine as USA $30:D8CD (instructions identical; matched through neighbouring names)
-  BEQ CODE_30D93F                       ; $30D8E6
+  BEQ SMW_PlayerCapeFlight_NotFlying_CheckJoyHeld; $30D8E6
   LDX.b #$00                            ; $30D8E8
   LDA.w $187A                           ; $30D8EA
-  BEQ CODE_30D8FE                       ; $30D8ED
+  BEQ SMW_PlayerCapeFlight_NotFlying_CheckPowerup; $30D8ED
   LDA.w $141E                           ; $30D8EF
   LSR                                   ; $30D8F2
-  BEQ CODE_30D8FE                       ; $30D8F3
+  BEQ SMW_PlayerCapeFlight_NotFlying_CheckPowerup; $30D8F3
   LDY.b #$02                            ; $30D8F5
   CPY.b $19                             ; $30D8F7
-  BEQ CODE_30D8FC                       ; $30D8F9
+  BEQ SMW_PlayerCapeFlight_NotFlying_Next; $30D8F9
   INX                                   ; $30D8FB
-CODE_30D8FC:
-  BRA CODE_30D916                       ; $30D8FC
-CODE_30D8FE:
+SMW_PlayerCapeFlight_NotFlying_Next:
+  BRA SMW_PlayerCapeFlight_NotFlying_Check14A5; $30D8FC
+SMW_PlayerCapeFlight_NotFlying_CheckPowerup:
   LDA.b $19                             ; $30D8FE
   CMP.b #$02                            ; $30D900
-  BNE CODE_30D93F                       ; $30D902
+  BNE SMW_PlayerCapeFlight_NotFlying_CheckJoyHeld; $30D902
   LDA.b $72                             ; $30D904
   CMP.b #$0C                            ; $30D906
-  BNE CODE_30D914                       ; $30D908
+  BNE SMW_PlayerCapeFlight_NotFlying_Load00; $30D908
   LDY.b #$01                            ; $30D90A
   CPY.w $149F                           ; $30D90C
-  BCC CODE_30D916                       ; $30D90F
+  BCC SMW_PlayerCapeFlight_NotFlying_Check14A5; $30D90F
   INC.w $149F                           ; $30D911
-CODE_30D914:
+SMW_PlayerCapeFlight_NotFlying_Load00:
   LDY.b #$00                            ; $30D914
-CODE_30D916:
+SMW_PlayerCapeFlight_NotFlying_Check14A5:
   LDA.w $14A5                           ; $30D916
-  BNE CODE_30D924                       ; $30D919
+  BNE SMW_PlayerCapeFlight_NotFlying_CheckPlayerYSpeed; $30D919
   LDA.b $15,x                           ; $30D91B
-  BPL CODE_30D93B                       ; $30D91D
+  BPL SMW_PlayerCapeFlight_NotFlying_Test; $30D91D
   LDA.b #$10                            ; $30D91F
   STA.w $14A5                           ; $30D921
-CODE_30D924:
+SMW_PlayerCapeFlight_NotFlying_CheckPlayerYSpeed:
   LDA.b $7D                             ; $30D924
-  BPL CODE_30D932                       ; $30D926
+  BPL SMW_PlayerCapeFlight_NotFlying_CheckTable; $30D926
   LDX.w $D7BA,y                         ; $30D928
-  BPL CODE_30D93B                       ; $30D92B
+  BPL SMW_PlayerCapeFlight_NotFlying_Test; $30D92B
   CMP.w $D7BA,y                         ; $30D92D
-  BCC CODE_30D93B                       ; $30D930
-CODE_30D932:
+  BCC SMW_PlayerCapeFlight_NotFlying_Test; $30D930
+SMW_PlayerCapeFlight_NotFlying_CheckTable:
   LDA.w $D7BA,y                         ; $30D932
   CMP.b $7D                             ; $30D935
-  BEQ CODE_30D96D                       ; $30D937
-  BMI CODE_30D96D                       ; $30D939
-CODE_30D93B:
+  BEQ SMW_AddPlayerGravityY_SetPlayerYSpeed; $30D937
+  BMI SMW_AddPlayerGravityY_SetPlayerYSpeed; $30D939
+SMW_PlayerCapeFlight_NotFlying_Test:
   CPY.b #$02                            ; $30D93B
-  BEQ CODE_30D947                       ; $30D93D
-CODE_30D93F:
+  BEQ SMW_ApplyPlayerGravity_Check7C    ; $30D93D
+SMW_PlayerCapeFlight_NotFlying_CheckJoyHeld:
   LDY.b #$01                            ; $30D93F
   LDA.b $15                             ; $30D941
-  BMI CODE_30D947                       ; $30D943
+  BMI SMW_ApplyPlayerGravity_Check7C    ; $30D943
 
 SMW_ApplyPlayerGravity:
   LDY.b #$00                            ; $30D945  $7D capped at $30D7AF,y then + gravity $30D7A5,y
-CODE_30D947:
+SMW_ApplyPlayerGravity_Check7C:
   TYA                                   ; $30D947
   ASL                                   ; $30D948
   TAY                                   ; $30D949
@@ -8421,9 +8421,9 @@ CODE_30D947:
   LDA.b $7C                             ; $30D94C
   BMI SMW_AddPlayerGravityY             ; $30D94E
   CMP.w $D7A6,y                         ; $30D950
-  BCC CODE_30D958                       ; $30D953
+  BCC SMW_ApplyPlayerGravity_CheckInAir ; $30D953
   LDA.w $D7A6,y                         ; $30D955
-CODE_30D958:
+SMW_ApplyPlayerGravity_CheckInAir:
   LDX.b $72                             ; $30D958
   BEQ SMW_AddPlayerGravityY             ; $30D95A
   CPX.b #$0B                            ; $30D95C
@@ -8437,25 +8437,25 @@ SMW_AddPlayerGravityY:
   SEP.b #$20                            ; $30D968
   STA.b $7C                             ; $30D96A
   XBA                                   ; $30D96C
-CODE_30D96D:
+SMW_AddPlayerGravityY_SetPlayerYSpeed:
   STA.b $7D                             ; $30D96D
   RTS                                   ; $30D96F
 
 SMW_UpdateFlightDivePeak:
   STZ.w $140A                           ; $30D970  STZ $140A; $1409 = min($1409, $30D7D9[$7D/8])
   LDA.b $7D                             ; $30D973
-  BPL CODE_30D979                       ; $30D975
+  BPL SMW_UpdateFlightDivePeak_CheckTable; $30D975
   LDA.b #$00                            ; $30D977
-CODE_30D979:
+SMW_UpdateFlightDivePeak_CheckTable:
   LSR                                   ; $30D979
   LSR                                   ; $30D97A
   LSR                                   ; $30D97B
   TAY                                   ; $30D97C
   LDA.w $D7E0,y                         ; $30D97D
   CMP.w $1409                           ; $30D980
-  BPL CODE_30D988                       ; $30D983
+  BPL SMW_UpdateFlightDivePeak_Return   ; $30D983
   STA.w $1409                           ; $30D985
-CODE_30D988:
+SMW_UpdateFlightDivePeak_Return:
   RTS                                   ; $30D988
 
 SMW_UpdateRunMeter:
@@ -8465,19 +8465,19 @@ SMW_UpdateRunMeterByY:
   LDA.w $13E4                           ; $30D98B  entry of SMW_UpdateRunMeter with table index Y
   CLC                                   ; $30D98E
   ADC.w $D5D8,y                         ; $30D98F
-  BPL CODE_30D996                       ; $30D992
+  BPL SMW_UpdateRunMeterByY_Test        ; $30D992
   LDA.b #$00                            ; $30D994
-CODE_30D996:
+SMW_UpdateRunMeterByY_Test:
   CMP.b #$68                            ; $30D996
-  BCC CODE_30D99D                       ; $30D998
+  BCC SMW_UpdateRunMeterByY_Set13E4     ; $30D998
   INY                                   ; $30D99A
   LDA.b #$68                            ; $30D99B
-CODE_30D99D:
+SMW_UpdateRunMeterByY_Set13E4:
   STA.w $13E4                           ; $30D99D
   RTS                                   ; $30D9A0
-DATA_30D9A1:
+SMW_PlayerSwimMovement_Table:
   incbin "!baserom":$1859A1..$1859A5    ; $30D9A1-$30D9A4 (4 bytes)  read at $30:DABD (data bank worked out from the routine's other reads), up to the next known address; 4 of 4 bytes read in the emulator
-DATA_30D9A5:
+SMW_PlayerSwimMovement_Limit:
   incbin "!baserom":$1859A5..$1859A9    ; $30D9A5-$30D9A8 (4 bytes)  read at $30:DA46, $30:DA4B (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
 
 SMW_PlayerSwimMovement:
@@ -8487,113 +8487,113 @@ SMW_PlayerSwimMovement:
   STZ.w $140D                           ; $30D9B1
   LDY.b $7D                             ; $30D9B4
   LDA.w $148F                           ; $30D9B6
-  BEQ CODE_30DA0C                       ; $30D9B9
+  BEQ SMW_PlayerSwimMovement_CheckJoyPressed; $30D9B9
   LDA.b $72                             ; $30D9BB
-  BNE CODE_30D9D0                       ; $30D9BD
+  BNE SMW_PlayerSwimMovement_CheckJoyHeld; $30D9BD
   LDA.b $16                             ; $30D9BF
   ORA.b $18                             ; $30D9C1
-  BPL CODE_30D9D0                       ; $30D9C3
+  BPL SMW_PlayerSwimMovement_CheckJoyHeld; $30D9C3
   LDA.b #$0B                            ; $30D9C5
   STA.b $72                             ; $30D9C7
   STZ.w $13ED                           ; $30D9C9
   LDY.b #$F0                            ; $30D9CC
-  BRA CODE_30D9D6                       ; $30D9CE
-CODE_30D9D0:
+  BRA SMW_PlayerSwimMovement_CallPlaySwimStrokeSound; $30D9CE
+SMW_PlayerSwimMovement_CheckJoyHeld:
   LDA.b $15                             ; $30D9D0
   AND.b #$04                            ; $30D9D2
-  BEQ CODE_30D9DE                       ; $30D9D4
-CODE_30D9D6:
+  BEQ SMW_PlayerSwimMovement_Check13FA  ; $30D9D4
+SMW_PlayerSwimMovement_CallPlaySwimStrokeSound:
   JSR SMW_PlaySwimStrokeSound           ; $30D9D6
   TYA                                   ; $30D9D9
   CLC                                   ; $30D9DA
   ADC.b #$08                            ; $30D9DB
   TAY                                   ; $30D9DD
-CODE_30D9DE:
+SMW_PlayerSwimMovement_Check13FA:
   INY                                   ; $30D9DE
   LDA.w $13FA                           ; $30D9DF
-  BNE CODE_30D9ED                       ; $30D9E2
+  BNE SMW_PlayerSwimMovement_Test       ; $30D9E2
   DEY                                   ; $30D9E4
   LDA.b $14                             ; $30D9E5
   AND.b #$03                            ; $30D9E7
-  BNE CODE_30D9ED                       ; $30D9E9
+  BNE SMW_PlayerSwimMovement_Test       ; $30D9E9
   DEY                                   ; $30D9EB
   DEY                                   ; $30D9EC
-CODE_30D9ED:
+SMW_PlayerSwimMovement_Test:
   TYA                                   ; $30D9ED
-  BMI CODE_30D9F8                       ; $30D9EE
+  BMI SMW_PlayerSwimMovement_Test_2     ; $30D9EE
   CMP.b #$10                            ; $30D9F0
-  BCC CODE_30D9FE                       ; $30D9F2
+  BCC SMW_PlayerSwimMovement_SetPlayerYSpeed; $30D9F2
   LDA.b #$10                            ; $30D9F4
-  BRA CODE_30D9FE                       ; $30D9F6
-CODE_30D9F8:
+  BRA SMW_PlayerSwimMovement_SetPlayerYSpeed; $30D9F6
+SMW_PlayerSwimMovement_Test_2:
   CMP.b #$F0                            ; $30D9F8
-  BCS CODE_30D9FE                       ; $30D9FA
+  BCS SMW_PlayerSwimMovement_SetPlayerYSpeed; $30D9FA
   LDA.b #$F0                            ; $30D9FC
-CODE_30D9FE:
+SMW_PlayerSwimMovement_SetPlayerYSpeed:
   STA.b $7D                             ; $30D9FE
   LDY.b #$80                            ; $30DA00
   LDA.b $15                             ; $30DA02
   AND.b #$03                            ; $30DA04
-  BNE CODE_30DA69                       ; $30DA06
+  BNE SMW_PlayerSwimMovement_SetPlayerFacing; $30DA06
   LDA.b $76                             ; $30DA08
-  BRA CODE_30DA67                       ; $30DA0A
-CODE_30DA0C:
+  BRA SMW_PlayerSwimMovement_Load78     ; $30DA0A
+SMW_PlayerSwimMovement_CheckJoyPressed:
   LDA.b $16                             ; $30DA0C
   ORA.b $18                             ; $30DA0E
-  BPL CODE_30DA2C                       ; $30DA10
+  BPL SMW_PlayerSwimMovement_Check14    ; $30DA10
   LDA.w $13FA                           ; $30DA12
-  BNE CODE_30DA2C                       ; $30DA15
+  BNE SMW_PlayerSwimMovement_Check14    ; $30DA15
   JSR SMW_PlaySwimStrokeSound           ; $30DA17
   LDA.b $72                             ; $30DA1A
-  BNE CODE_30DA27                       ; $30DA1C
+  BNE SMW_PlayerSwimMovement_Next       ; $30DA1C
   LDA.b #$0B                            ; $30DA1E
   STA.b $72                             ; $30DA20
   STZ.w $13ED                           ; $30DA22
   LDY.b #$F0                            ; $30DA25
-CODE_30DA27:
+SMW_PlayerSwimMovement_Next:
   TYA                                   ; $30DA27
   SEC                                   ; $30DA28
   SBC.b #$20                            ; $30DA29
   TAY                                   ; $30DA2B
-CODE_30DA2C:
+SMW_PlayerSwimMovement_Check14:
   LDA.b $14                             ; $30DA2C
   AND.b #$03                            ; $30DA2E
-  BNE CODE_30DA34                       ; $30DA30
+  BNE SMW_PlayerSwimMovement_Test_3     ; $30DA30
   INY                                   ; $30DA32
   INY                                   ; $30DA33
-CODE_30DA34:
+SMW_PlayerSwimMovement_Test_3:
   LDA.b $15                             ; $30DA34
   AND.b #$0C                            ; $30DA36
   LSR                                   ; $30DA38
   LSR                                   ; $30DA39
   TAX                                   ; $30DA3A
   TYA                                   ; $30DA3B
-  BMI CODE_30DA46                       ; $30DA3C
+  BMI SMW_PlayerSwimMovement_CheckTable ; $30DA3C
   CMP.b #$40                            ; $30DA3E
-  BCC CODE_30DA4E                       ; $30DA40
+  BCC SMW_PlayerSwimMovement_SetPlayerYSpeed_2; $30DA40
   LDA.b #$40                            ; $30DA42
-  BRA CODE_30DA4E                       ; $30DA44
-CODE_30DA46:
+  BRA SMW_PlayerSwimMovement_SetPlayerYSpeed_2; $30DA44
+SMW_PlayerSwimMovement_CheckTable:
   CMP.w $D9A5,x                         ; $30DA46
-  BCS CODE_30DA4E                       ; $30DA49
+  BCS SMW_PlayerSwimMovement_SetPlayerYSpeed_2; $30DA49
   LDA.w $D9A5,x                         ; $30DA4B
-CODE_30DA4E:
+SMW_PlayerSwimMovement_SetPlayerYSpeed_2:
   STA.b $7D                             ; $30DA4E
   LDA.b $72                             ; $30DA50
-  BNE CODE_30DA61                       ; $30DA52
+  BNE SMW_PlayerSwimMovement_CheckJoyHeld_2; $30DA52
   LDA.b $15                             ; $30DA54
   AND.b #$04                            ; $30DA56
-  BEQ CODE_30DA61                       ; $30DA58
+  BEQ SMW_PlayerSwimMovement_CheckJoyHeld_2; $30DA58
   STZ.w $13E8                           ; $30DA5A
   INC.b $73                             ; $30DA5D
-  BRA CODE_30DA8A                       ; $30DA5F
-CODE_30DA61:
+  BRA SMW_PlayerSwimMovement_CheckLayer3Setting; $30DA5F
+SMW_PlayerSwimMovement_CheckJoyHeld_2:
   LDA.b $15                             ; $30DA61
   AND.b #$03                            ; $30DA63
-  BEQ CODE_30DA8A                       ; $30DA65
-CODE_30DA67:
+  BEQ SMW_PlayerSwimMovement_CheckLayer3Setting; $30DA65
+SMW_PlayerSwimMovement_Load78:
   LDY.b #$78                            ; $30DA67
-CODE_30DA69:
+SMW_PlayerSwimMovement_SetPlayerFacing:
   STY.b $00                             ; $30DA69
   AND.b #$01                            ; $30DA6B
   STA.b $76                             ; $30DA6D
@@ -8604,54 +8604,54 @@ CODE_30DA69:
   PLA                                   ; $30DA73
   ORA.b $00                             ; $30DA74
   LDY.w $1403                           ; $30DA76
-  BEQ CODE_30DA7E                       ; $30DA79
+  BEQ SMW_PlayerSwimMovement_CheckInAir ; $30DA79
   CLC                                   ; $30DA7B
   ADC.b #$04                            ; $30DA7C
-CODE_30DA7E:
+SMW_PlayerSwimMovement_CheckInAir:
   TAY                                   ; $30DA7E
   LDA.b $72                             ; $30DA7F
-  BEQ CODE_30DA85                       ; $30DA81
+  BEQ SMW_PlayerSwimMovement_CallPlayerAccelerateX; $30DA81
   INY                                   ; $30DA83
   INY                                   ; $30DA84
-CODE_30DA85:
+SMW_PlayerSwimMovement_CallPlayerAccelerateX:
   JSR SMW_PlayerAccelerateX             ; $30DA85
-  BRA CODE_30DA9D                       ; $30DA88
-CODE_30DA8A:
+  BRA SMW_PlayerSwimMovement_CallCheckPowerUpAttack; $30DA88
+SMW_PlayerSwimMovement_CheckLayer3Setting:
   LDY.b #$00                            ; $30DA8A
   TYX                                   ; $30DA8C
   LDA.w $1403                           ; $30DA8D
-  BEQ CODE_30DA9A                       ; $30DA90
+  BEQ SMW_PlayerSwimMovement_CallPlayerDecelerateXByIndex; $30DA90
   LDX.b #$1E                            ; $30DA92
   LDA.b $72                             ; $30DA94
-  BNE CODE_30DA9A                       ; $30DA96
+  BNE SMW_PlayerSwimMovement_CallPlayerDecelerateXByIndex; $30DA96
   INX                                   ; $30DA98
   INX                                   ; $30DA99
-CODE_30DA9A:
+SMW_PlayerSwimMovement_CallPlayerDecelerateXByIndex:
   JSR SMW_PlayerDecelerateXByIndex      ; $30DA9A
-CODE_30DA9D:
+SMW_PlayerSwimMovement_CallCheckPowerUpAttack:
   JSR SMW_CheckPowerUpAttack            ; $30DA9D
   JSL SMW_SetPlayerPose                 ; $30DAA0
   LDA.w $14A6                           ; $30DAA4
-  BNE CODE_30DAAD                       ; $30DAA7
+  BNE SMW_PlayerSwimMovement_Return     ; $30DAA7
   LDA.b $72                             ; $30DAA9
-  BNE CODE_30DAAE                       ; $30DAAB
-CODE_30DAAD:
+  BNE SMW_PlayerSwimMovement_Check149C  ; $30DAAB
+SMW_PlayerSwimMovement_Return:
   RTS                                   ; $30DAAD
-CODE_30DAAE:
+SMW_PlayerSwimMovement_Check149C:
   LDA.b #$18                            ; $30DAAE
   LDY.w $149C                           ; $30DAB0
-  BNE CODE_30DAC0                       ; $30DAB3
+  BNE SMW_PlayerSwimMovement_Check148F  ; $30DAB3
   LDA.w $1496                           ; $30DAB5
   LSR                                   ; $30DAB8
   LSR                                   ; $30DAB9
   AND.b #$03                            ; $30DABA
   TAY                                   ; $30DABC
   LDA.w $D9A1,y                         ; $30DABD
-CODE_30DAC0:
+SMW_PlayerSwimMovement_Check148F:
   LDY.w $148F                           ; $30DAC0
-  BEQ CODE_30DAC6                       ; $30DAC3
+  BEQ SMW_PlayerSwimMovement_Set13E0    ; $30DAC3
   INC                                   ; $30DAC5
-CODE_30DAC6:
+SMW_PlayerSwimMovement_Set13E0:
   STA.w $13E0                           ; $30DAC6
   RTS                                   ; $30DAC9
 
@@ -8662,9 +8662,9 @@ SMW_PlaySwimStrokeSound:
   ORA.b #$10                            ; $30DAD2
   STA.w $1496                           ; $30DAD4
   RTS                                   ; $30DAD7
-DATA_30DAD8:
+SMW_PlayerClimbMovement_Data:
   incbin "!baserom":$185AD8..$185B36    ; $30DAD8-$30DB35 (94 bytes)  same bytes as USA $30:DAB7; USA evidence: climbing / net-punch tables: $DAB7/$DABB (read at $30:DBED/$DC11/$DBA0), $DABD/$DACD (16 each, Y = ($149D/2 & $0E) | $13F0 at $30:DB6C/$DB78), $DADF (18 bytes) and $DAF1 (18 words) with X = |$1878| (0-$11) at $30:DB33/$DB54; not exercised in the emulator runs
-DATA_30DB36:
+SMW_PlayerClimbMovement_Data_Plus5E:
   incbin "!baserom":$185B36..$185B38    ; $30DB36-$30DB37 (2 bytes)  follows the table at $30:DB12 (read at $30:DB75); no reader of its own found; not read in the emulator runs
 
 SMW_PlayerClimbMovement:
@@ -8673,40 +8673,40 @@ SMW_PlayerClimbMovement:
   STZ.w $13DF                           ; $30DB3C
   STZ.w $140D                           ; $30DB3F
   LDY.w $149D                           ; $30DB42
-  BEQ CODE_30DB9E                       ; $30DB45
+  BEQ SMW_PlayerClimbMovement_ClearPlayerXSpeed; $30DB45
   LDA.w $1878                           ; $30DB47
-  BPL CODE_30DB4F                       ; $30DB4A
+  BPL SMW_PlayerClimbMovement_Test      ; $30DB4A
   EOR.b #$FF                            ; $30DB4C
   INC                                   ; $30DB4E
-CODE_30DB4F:
+SMW_PlayerClimbMovement_Test:
   TAX                                   ; $30DB4F
   CPY.b #$1E                            ; $30DB50
-  BCC CODE_30DB66                       ; $30DB52
+  BCC SMW_PlayerClimbMovement_Test_2    ; $30DB52
   LDA.w $DB00,x                         ; $30DB54
   BIT.w $1878                           ; $30DB57
-  BPL CODE_30DB5F                       ; $30DB5A
+  BPL SMW_PlayerClimbMovement_SetPlayerXSpeed; $30DB5A
   EOR.b #$FF                            ; $30DB5C
   INC                                   ; $30DB5E
-CODE_30DB5F:
+SMW_PlayerClimbMovement_SetPlayerXSpeed:
   STA.b $7B                             ; $30DB5F
   STZ.b $7A                             ; $30DB61
   STZ.w $13DA                           ; $30DB63
-CODE_30DB66:
+SMW_PlayerClimbMovement_Test_2:
   TXA                                   ; $30DB66
   ASL                                   ; $30DB67
   TAX                                   ; $30DB68
   LDA.w $1878                           ; $30DB69
   CPY.b #$08                            ; $30DB6C
-  BCS CODE_30DB72                       ; $30DB6E
+  BCS SMW_PlayerClimbMovement_CheckTable; $30DB6E
   EOR.b #$80                            ; $30DB70
-CODE_30DB72:
+SMW_PlayerClimbMovement_CheckTable:
   ASL                                   ; $30DB72
   REP.b #$20                            ; $30DB73
   LDA.w $DB12,x                         ; $30DB75
-  BCS CODE_30DB7E                       ; $30DB78
+  BCS SMW_PlayerClimbMovement_Set7A     ; $30DB78
   EOR.w #$FFFF                          ; $30DB7A
   INC                                   ; $30DB7D
-CODE_30DB7E:
+SMW_PlayerClimbMovement_Set7A:
   CLC                                   ; $30DB7E
   ADC.b $7A                             ; $30DB7F
   STA.b $7A                             ; $30DB81
@@ -8718,41 +8718,41 @@ CODE_30DB7E:
   TAY                                   ; $30DB8C
   LDA.w $DADE,y                         ; $30DB8D
   BIT.w $1878                           ; $30DB90
-  BMI CODE_30DB97                       ; $30DB93
+  BMI SMW_PlayerClimbMovement_SetPlayerFacing; $30DB93
   EOR.b #$01                            ; $30DB95
-CODE_30DB97:
+SMW_PlayerClimbMovement_SetPlayerFacing:
   STA.b $76                             ; $30DB97
   LDA.w $DAEE,y                         ; $30DB99
-  BRA CODE_30DBB3                       ; $30DB9C
-CODE_30DB9E:
+  BRA SMW_PlayerClimbMovement_Set13E0   ; $30DB9C
+SMW_PlayerClimbMovement_ClearPlayerXSpeed:
   STZ.b $7B                             ; $30DB9E
   STZ.b $7A                             ; $30DBA0
   LDX.w $13F9                           ; $30DBA2
   LDA.w $149E                           ; $30DBA5
-  BEQ CODE_30DBB7                       ; $30DBA8
+  BEQ SMW_PlayerClimbMovement_CheckJoyPressed; $30DBA8
   TXA                                   ; $30DBAA
   INC                                   ; $30DBAB
   INC                                   ; $30DBAC
   JSR SMW_SetCapeSpinHitbox             ; $30DBAD
   LDA.w $DAFE,x                         ; $30DBB0
-CODE_30DBB3:
+SMW_PlayerClimbMovement_Set13E0:
   STA.w $13E0                           ; $30DBB3
   RTS                                   ; $30DBB6
-CODE_30DBB7:
+SMW_PlayerClimbMovement_CheckJoyPressed:
   LDY.b $75                             ; $30DBB7
   BIT.b $16                             ; $30DBB9
-  BPL CODE_30DBCD                       ; $30DBBB
+  BPL SMW_PlayerClimbMovement_Test_3    ; $30DBBB
   LDA.b #$0B                            ; $30DBBD
   STA.b $72                             ; $30DBBF
   LDA.w $DADC,y                         ; $30DBC1
   STA.b $7D                             ; $30DBC4
   LDA.b #$01                            ; $30DBC6
   STA.w $1DFA                           ; $30DBC8
-  BRA CODE_30DC21                       ; $30DBCB
-CODE_30DBCD:
-  BVC CODE_30DBEB                       ; $30DBCD
+  BRA SMW_PlayerClimbMovement_ClearClimbing; $30DBCB
+SMW_PlayerClimbMovement_Test_3:
+  BVC SMW_PlayerClimbMovement_Set13E0_2 ; $30DBCD
   LDA.b $74                             ; $30DBCF
-  BPL CODE_30DBEB                       ; $30DBD1
+  BPL SMW_PlayerClimbMovement_Set13E0_2 ; $30DBD1
   LDA.b #$01                            ; $30DBD3
   STA.w $1DF9                           ; $30DBD5
   STX.w $13F0                           ; $30DBD8
@@ -8765,80 +8765,80 @@ CODE_30DBCD:
   STA.b $76                             ; $30DBE4
   LDA.b #$08                            ; $30DBE6
   STA.w $149E                           ; $30DBE8
-CODE_30DBEB:
+SMW_PlayerClimbMovement_Set13E0_2:
   LDA.w $DAFC,x                         ; $30DBEB
   STA.w $13E0                           ; $30DBEE
   LDA.b $15                             ; $30DBF1
   AND.b #$03                            ; $30DBF3
-  BEQ CODE_30DC13                       ; $30DBF5
+  BEQ SMW_PlayerClimbMovement_CheckJoyHeld; $30DBF5
   LSR                                   ; $30DBF7
   TAX                                   ; $30DBF8
   LDA.b $8B                             ; $30DBF9
   AND.b #$18                            ; $30DBFB
   CMP.b #$18                            ; $30DBFD
-  BEQ CODE_30DC09                       ; $30DBFF
+  BEQ SMW_PlayerClimbMovement_SetPlayerXSpeed_2; $30DBFF
   LDA.b $74                             ; $30DC01
-  BPL CODE_30DC21                       ; $30DC03
+  BPL SMW_PlayerClimbMovement_ClearClimbing; $30DC03
   CPX.b $8C                             ; $30DC05
-  BEQ CODE_30DC13                       ; $30DC07
-CODE_30DC09:
+  BEQ SMW_PlayerClimbMovement_CheckJoyHeld; $30DC07
+SMW_PlayerClimbMovement_SetPlayerXSpeed_2:
   TXA                                   ; $30DC09
   ASL                                   ; $30DC0A
   ORA.b $75                             ; $30DC0B
   TAX                                   ; $30DC0D
   LDA.w $DAD8,x                         ; $30DC0E
   STA.b $7B                             ; $30DC11
-CODE_30DC13:
+SMW_PlayerClimbMovement_CheckJoyHeld:
   LDA.b $15                             ; $30DC13
   AND.b #$0C                            ; $30DC15
-  BEQ CODE_30DC37                       ; $30DC17
+  BEQ SMW_PlayerClimbMovement_CheckPlayerXSpeed; $30DC17
   AND.b #$08                            ; $30DC19
-  BNE CODE_30DC24                       ; $30DC1B
+  BNE SMW_PlayerClimbMovement_Check8B   ; $30DC1B
   LSR.b $8B                             ; $30DC1D
-  BCS CODE_30DC2C                       ; $30DC1F
-CODE_30DC21:
+  BCS SMW_PlayerClimbMovement_CheckClimbing; $30DC1F
+SMW_PlayerClimbMovement_ClearClimbing:
   STZ.b $74                             ; $30DC21
   RTS                                   ; $30DC23
-CODE_30DC24:
+SMW_PlayerClimbMovement_Check8B:
   INY                                   ; $30DC24
   INY                                   ; $30DC25
   LDA.b $8B                             ; $30DC26
   AND.b #$02                            ; $30DC28
-  BEQ CODE_30DC37                       ; $30DC2A
-CODE_30DC2C:
+  BEQ SMW_PlayerClimbMovement_CheckPlayerXSpeed; $30DC2A
+SMW_PlayerClimbMovement_CheckClimbing:
   LDA.b $74                             ; $30DC2C
-  BMI CODE_30DC32                       ; $30DC2E
+  BMI SMW_PlayerClimbMovement_SetPlayerYSpeed; $30DC2E
   STZ.b $7B                             ; $30DC30
-CODE_30DC32:
+SMW_PlayerClimbMovement_SetPlayerYSpeed:
   LDA.w $DAD8,y                         ; $30DC32
   STA.b $7D                             ; $30DC35
-CODE_30DC37:
+SMW_PlayerClimbMovement_CheckPlayerXSpeed:
   ORA.b $7B                             ; $30DC37
-  BEQ CODE_30DC4D                       ; $30DC39
+  BEQ SMW_PlayerClimbMovement_Return    ; $30DC39
   LDA.w $1496                           ; $30DC3B
   ORA.b #$08                            ; $30DC3E
   STA.w $1496                           ; $30DC40
   AND.b #$07                            ; $30DC43
-  BNE CODE_30DC4D                       ; $30DC45
+  BNE SMW_PlayerClimbMovement_Return    ; $30DC45
   LDA.b $76                             ; $30DC47
   EOR.b #$01                            ; $30DC49
   STA.b $76                             ; $30DC4B
-CODE_30DC4D:
+SMW_PlayerClimbMovement_Return:
   RTS                                   ; $30DC4D
 
 SMW_UpdatePlayerPosition:
   LDA.b $7D                             ; $30DC4E  applies $7B/$7D speeds to $94/$96 (both axes via SMW_ApplyPlayerSpeedAxis)
   STA.b $8A                             ; $30DC50
   LDA.w $13E3                           ; $30DC52
-  BEQ CODE_30DC61                       ; $30DC55
+  BEQ SMW_UpdatePlayerPosition_CallApplyPlayerSpeedAxis; $30DC55
   LSR                                   ; $30DC57
   LDA.b $7B                             ; $30DC58
-  BCC CODE_30DC5F                       ; $30DC5A
+  BCC SMW_UpdatePlayerPosition_SetPlayerYSpeed; $30DC5A
   EOR.b #$FF                            ; $30DC5C
   INC                                   ; $30DC5E
-CODE_30DC5F:
+SMW_UpdatePlayerPosition_SetPlayerYSpeed:
   STA.b $7D                             ; $30DC5F
-CODE_30DC61:
+SMW_UpdatePlayerPosition_CallApplyPlayerSpeedAxis:
   LDX.b #$00                            ; $30DC61
   JSR SMW_ApplyPlayerSpeedAxis          ; $30DC63
   LDX.b #$02                            ; $30DC66
@@ -8849,17 +8849,17 @@ CODE_30DC61:
 
 SMW_ApplyPlayerSpeedAxis:
   LDA.b $7B,x                           ; $30DC70
-  BPL CODE_30DC77                       ; $30DC72
+  BPL SMW_ApplyPlayerSpeedAxis_SetWRMPYA; $30DC72
   EOR.b #$FF                            ; $30DC74
   INC                                   ; $30DC76
-CODE_30DC77:
+SMW_ApplyPlayerSpeedAxis_SetWRMPYA:
   STA.b $01                             ; $30DC77
   STZ.b $00                             ; $30DC79
   STA.w $4202                           ; $30DC7B
   TXA                                   ; $30DC7E
-  BEQ CODE_30DC83                       ; $30DC7F
+  BEQ SMW_ApplyPlayerSpeedAxis_SetWRMPYB; $30DC7F
   LDA.b #$28                            ; $30DC81
-CODE_30DC83:
+SMW_ApplyPlayerSpeedAxis_SetWRMPYB:
   STA.w $4203                           ; $30DC83
   NOP                                   ; $30DC86
   REP.b #$20                            ; $30DC87
@@ -8872,11 +8872,11 @@ CODE_30DC83:
   LSR                                   ; $30DC92
   STZ.b $02                             ; $30DC93
   BIT.b $7A,x                           ; $30DC95
-  BPL CODE_30DC9F                       ; $30DC97
+  BPL SMW_ApplyPlayerSpeedAxis_Set13DA  ; $30DC97
   DEC.b $02                             ; $30DC99
   EOR.w #$FFFF                          ; $30DC9B
   INC                                   ; $30DC9E
-CODE_30DC9F:
+SMW_ApplyPlayerSpeedAxis_Set13DA:
   STA.b $00                             ; $30DC9F
   SEP.b #$20                            ; $30DCA1
   CLC                                   ; $30DCA3
@@ -8888,78 +8888,78 @@ CODE_30DC9F:
   STA.b $94,x                           ; $30DCB0
   SEP.b #$20                            ; $30DCB2
   RTS                                   ; $30DCB4
-DATA_30DCB5:
+SMW_SetPlayerWalkPose_Data:
   incbin "!baserom":$185CB5..$185D29    ; $30DCB5-$30DD28 (116 bytes)  EUR copy of USA $30:DC78, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:CEF9 LDA $DC7C,y, $30:CFF0 LDA $DC78,y, $30:CFFC LDA $DC7C,y; 2 tables, each to the next table; emulator reads 40 of 116 bytes
-DATA_30DD29:
+SMW_DrawPlayer_Index:
 ; data, 70 bytes (extent guessed); from read at $30E3D6
   incbin "!baserom":$185D29..$185D6F    ; $30DD29-$30DD6E (70 bytes)  same bytes as USA $30:DCEC; USA evidence: read at $30:E399; extent to the next table SMW_DrawPlayer reads
-DATA_30DD6F:
+SMW_DrawPlayer_Temp05Table:
 ; data, 28 bytes (extent guessed); from read at $30E3DC
   incbin "!baserom":$185D6F..$185D8B    ; $30DD6F-$30DD8A (28 bytes)  same bytes as USA $30:DD32; USA evidence: read at $30:E39F; extent to the next table SMW_DrawPlayer reads
-DATA_30DD8B:
+SMW_DrawPlayerTile_Table:
 ; data, 228 bytes (extent guessed); from read at $30E4C7
   incbin "!baserom":$185D8B..$185E6F    ; $30DD8B-$30DE6E (228 bytes)  same bytes as USA $30:DD4E; USA evidence: read at $30:E48A; extent to the next table SMW_DrawPlayer reads
-DATA_30DE6F:
+SMW_DrawPlayerTile_Table_2:
 ; data, 228 bytes (extent guessed); from read at $30E4AF
   incbin "!baserom":$185E6F..$185F53    ; $30DE6F-$30DF52 (228 bytes)  same bytes as USA $30:DE32; USA evidence: read at $30:E472; extent to the next table SMW_DrawPlayer reads
-DATA_30DF53:
+SMW_DrawPlayer_Index_2:
 ; data, 4 bytes (extent guessed); from read at $30E3EA
   incbin "!baserom":$185F53..$185F57    ; $30DF53-$30DF56 (4 bytes)  same bytes as USA $30:DF16; USA evidence: read at $30:E3AD; extent to the next table SMW_DrawPlayer reads
-DATA_30DF57:
+SMW_DrawPlayer_Temp06Table:
 ; data, 192 bytes (extent guessed); from read at $30E3EE
   incbin "!baserom":$185F57..$186017    ; $30DF57-$30E016 (192 bytes)  same bytes as USA $30:DF1A; USA evidence: read at $30:E3B1; extent to the next table SMW_DrawPlayer reads
-DATA_30E017:
+SMW_DrawPlayerTile_Table_3:
 ; data, 50 bytes (extent guessed); from read at $30E4A0
   incbin "!baserom":$186017..$186049    ; $30E017-$30E048 (50 bytes)  same bytes as USA $30:DFDA; USA evidence: read at $30:E463; extent to the next table SMW_DrawPlayer reads
-DATA_30E049:
+SMW_DrawPlayer_Temp0ATable:
 ; data, 192 bytes (extent guessed); from read at $30E3F3
   incbin "!baserom":$186049..$186109    ; $30E049-$30E108 (192 bytes)  same bytes as USA $30:E00C; USA evidence: read at $30:E3B6; extent to the next table SMW_DrawPlayer reads
-DATA_30E109:
+SMW_DrawPlayer_Temp0BTable:
 ; data, 192 bytes (extent guessed); from read at $30E3F8
   incbin "!baserom":$186109..$1861C9    ; $30E109-$30E1C8 (192 bytes)  same bytes as USA $30:E0CC; USA evidence: read at $30:E3BB; extent to the next table SMW_DrawPlayer reads
-DATA_30E1C9:
+SMW_DrawPlayer_OAMTable:
 ; data, 2 bytes (extent guessed); from read at $30E40C
   incbin "!baserom":$1861C9..$1861CB    ; $30E1C9-$30E1CA (2 bytes)  same bytes as USA $30:E18C; USA evidence: read at $30:E3CF; extent to the next table SMW_DrawPlayer reads
-DATA_30E1CB:
+SMW_DrawPlayer_Index_3:
 ; data, 70 bytes (extent guessed); from read at $30E446
   incbin "!baserom":$1861CB..$186211    ; $30E1CB-$30E210 (70 bytes)  same bytes as USA $30:E18E; USA evidence: read at $30:E409; extent to the next table SMW_DrawPlayer reads
-DATA_30E211:
+SMW_DrawPlayer_Table:
 ; data, 1 bytes (extent guessed); from read at $30E47B
   incbin "!baserom":$186211..$186212    ; $30E211-$30E211 (1 bytes)  same bytes as USA $30:E1D4; USA evidence: 5-byte records (offsets 0-4 read at $30:E43E/$E417/$E432/$E40D/$E412) indexed by SMW_DrawPlayer's $30:E18E[pose] (0-$43); the last record runs 2 bytes into the next table
-DATA_30E212:
+SMW_DrawPlayer_Temp0CTable:
 ; data, 1 bytes (extent guessed); from read at $30E454
   incbin "!baserom":$186212..$186213    ; $30E212-$30E212 (1 bytes)
-DATA_30E213:
+SMW_DrawPlayer_Index_4:
 ; data, 1 bytes (extent guessed); from read at $30E46F
   incbin "!baserom":$186213..$186214    ; $30E213-$30E213 (1 bytes)
-DATA_30E214:
+SMW_DrawPlayer_Temp0DTable:
 ; data, 1 bytes (extent guessed); from read at $30E44A
   incbin "!baserom":$186214..$186215    ; $30E214-$30E214 (1 bytes)
-DATA_30E215:
+SMW_DrawPlayer_Temp0ETable:
 ; data, 66 bytes (extent guessed); from read at $30E44F
   incbin "!baserom":$186215..$186257    ; $30E215-$30E256 (66 bytes)
-DATA_30E257:
+SMW_DrawPlayer_Temp05Table_2:
 ; data, 32 bytes (extent guessed); from read at $30E475
   incbin "!baserom":$186257..$186277    ; $30E257-$30E276 (32 bytes)  same bytes as USA $30:E21A; USA evidence: read at $30:E438; extent to the next table SMW_DrawPlayer reads
-DATA_30E277:
+SMW_DrawPlayer_Temp0CTable_2:
 ; data, 44 bytes (extent guessed); from read at $30E465
   incbin "!baserom":$186277..$1862A3    ; $30E277-$30E2A2 (44 bytes)  same bytes as USA $30:E23A; USA evidence: read at $30:E428; extent to the next table SMW_DrawPlayer reads
-DATA_30E2A3:
+SMW_DrawPlayer_Table_2:
 ; data, 44 bytes (extent guessed); from read at $30E46A
   incbin "!baserom":$1862A3..$1862CF    ; $30E2A3-$30E2CE (44 bytes)  same bytes as USA $30:E266; USA evidence: read at $30:E42D; extent to the next table SMW_DrawPlayer reads
-DATA_30E2CF:
+SMW_DrawPlayer_Table_3:
 ; data, 16 bytes (extent guessed); from read at $30E3B3
   incbin "!baserom":$1862CF..$1862DF    ; $30E2CF-$30E2DE (16 bytes)  same bytes as USA $30:E292; USA evidence: read at $30:E376; extent to the next table SMW_DrawPlayer reads
-DATA_30E2DF:
+SMW_DrawPlayer_0D82Table:
 ; data, 16 bytes (extent guessed); from read at $30E35B
   incbin "!baserom":$1862DF..$1862EF    ; $30E2DF-$30E2EE (16 bytes)  player palette pointers, 8 words ($B2B8/$B2CC three times, then $B2E0, $B2F4), read at $30:E35B LDA $E2DF,y with Y = (($13 >> 2) & 3) + 4 or $19*2 | $0DB3, times 2 = 0-$0E; EUR copy of the USA pointer table $30:E2A2 (USA reader $30:E31E), each pointer $20 lower
-DATA_30E2EF:
+SMW_DrawPlayer_Index_5:
 ; data, 4 bytes (extent guessed); from read at $30E407
   incbin "!baserom":$1862EF..$1862F3    ; $30E2EF-$30E2F2 (4 bytes)  same bytes as USA $30:E2B2; USA evidence: read at $30:E3C7 LDA $E2B9,x, $30:E3CA LDY $E2B2,x, $30:E44B LDY $E2B6,x; 3 tables; emulator reads every table to its end
-DATA_30E2F3:
+SMW_DrawPlayer_Index_6:
 ; data, 3 bytes (extent guessed); from read at $30E488
   incbin "!baserom":$1862F3..$1862F6    ; $30E2F3-$30E2F5 (3 bytes)
-DATA_30E2F6:
+SMW_DrawPlayer_Table_4:
 ; data, 4 bytes (extent guessed); from read at $30E404
   incbin "!baserom":$1862F6..$1862FA    ; $30E2F6-$30E2F9 (4 bytes)
 
@@ -8969,75 +8969,75 @@ SMW_DrawPlayer:
   PLB                                   ; $30E2FC
   LDA.b $78                             ; $30E2FD
   CMP.b #$FF                            ; $30E2FF
-  BEQ CODE_30E307                       ; $30E301
+  BEQ SMW_DrawPlayer_Check149B          ; $30E301
   JSL SMW_RunRiddenYoshi                ; $30E303
-CODE_30E307:
+SMW_DrawPlayer_Check149B:
   LDY.w $149B                           ; $30E307
-  BNE CODE_30E345                       ; $30E30A
+  BNE SMW_DrawPlayer_ReadFrameCounter   ; $30E30A
   LDY.w $1490                           ; $30E30C
-  BEQ CODE_30E351                       ; $30E30F
+  BEQ SMW_DrawPlayer_ReadPowerup        ; $30E30F
   LDA.b $78                             ; $30E311
   CMP.b #$FF                            ; $30E313
-  BEQ CODE_30E320                       ; $30E315
+  BEQ SMW_DrawPlayer_Test               ; $30E315
   LDA.b $14                             ; $30E317
   AND.b #$03                            ; $30E319
-  BNE CODE_30E320                       ; $30E31B
+  BNE SMW_DrawPlayer_Test               ; $30E31B
   DEC.w $1490                           ; $30E31D
-CODE_30E320:
+SMW_DrawPlayer_Test:
   LDA.b $13                             ; $30E320
   CPY.b #$18                            ; $30E322
-  BCC CODE_30E347                       ; $30E324
-  BNE CODE_30E349                       ; $30E326
+  BCC SMW_DrawPlayer_Next               ; $30E324
+  BNE SMW_DrawPlayer_Next_2             ; $30E326
   LDA.w $0DDA                           ; $30E328
   CMP.b #$FF                            ; $30E32B
-  BEQ CODE_30E345                       ; $30E32D
+  BEQ SMW_DrawPlayer_ReadFrameCounter   ; $30E32D
   AND.b #$7F                            ; $30E32F
   STA.w $0DDA                           ; $30E331
   TAX                                   ; $30E334
   LDA.w $14AD                           ; $30E335
   ORA.w $14AE                           ; $30E338
   ORA.w $190C                           ; $30E33B
-  BEQ CODE_30E342                       ; $30E33E
+  BEQ SMW_DrawPlayer_SetMusic           ; $30E33E
   LDX.b #$0E                            ; $30E340
-CODE_30E342:
+SMW_DrawPlayer_SetMusic:
   STX.w $1DFB                           ; $30E342
-CODE_30E345:
+SMW_DrawPlayer_ReadFrameCounter:
   LDA.b $13                             ; $30E345
-CODE_30E347:
+SMW_DrawPlayer_Next:
   LSR                                   ; $30E347
   LSR                                   ; $30E348
-CODE_30E349:
+SMW_DrawPlayer_Next_2:
   AND.b #$03                            ; $30E349
   INC                                   ; $30E34B
   INC                                   ; $30E34C
   INC                                   ; $30E34D
   INC                                   ; $30E34E
-  BRA CODE_30E357                       ; $30E34F
-CODE_30E351:
+  BRA SMW_DrawPlayer_Set0D82            ; $30E34F
+SMW_DrawPlayer_ReadPowerup:
   LDA.b $19                             ; $30E351
   ASL                                   ; $30E353
   ORA.w $0DB3                           ; $30E354
-CODE_30E357:
+SMW_DrawPlayer_Set0D82:
   ASL                                   ; $30E357
   TAY                                   ; $30E358
   REP.b #$20                            ; $30E359
-  LDA.w DATA_30E2DF,y                   ; $30E35B
+  LDA.w SMW_DrawPlayer_0D82Table,y      ; $30E35B
   STA.w $0D82                           ; $30E35E
   SEP.b #$20                            ; $30E361
   LDX.w $13E0                           ; $30E363
   LDA.b #$05                            ; $30E366
   CMP.w $13E3                           ; $30E368
-  BCS CODE_30E37B                       ; $30E36B
+  BCS SMW_DrawPlayer_Set7E              ; $30E36B
   LDA.w $13E3                           ; $30E36D
   LDY.b $19                             ; $30E370
-  BEQ CODE_30E378                       ; $30E372
+  BEQ SMW_DrawPlayer_Next_3             ; $30E372
   CPX.b #$13                            ; $30E374
-  BNE CODE_30E37A                       ; $30E376
-CODE_30E378:
+  BNE SMW_DrawPlayer_Next_4             ; $30E376
+SMW_DrawPlayer_Next_3:
   EOR.b #$01                            ; $30E378
-CODE_30E37A:
+SMW_DrawPlayer_Next_4:
   LSR                                   ; $30E37A
-CODE_30E37B:
+SMW_DrawPlayer_Set7E:
   REP.b #$20                            ; $30E37B
   LDA.b $94                             ; $30E37D
   SBC.b $1A                             ; $30E37F
@@ -9049,73 +9049,73 @@ CODE_30E37B:
   LDY.b $19                             ; $30E38C
   CPY.b #$01                            ; $30E38E
   LDY.b #$01                            ; $30E390
-  BCS CODE_30E396                       ; $30E392
+  BCS SMW_DrawPlayer_Test_2             ; $30E392
   DEC                                   ; $30E394
   DEY                                   ; $30E395
-CODE_30E396:
+SMW_DrawPlayer_Test_2:
   CPX.b #$0A                            ; $30E396
-  BCS CODE_30E39D                       ; $30E398
+  BCS SMW_DrawPlayer_Test_3             ; $30E398
   CPY.w $13DB                           ; $30E39A
-CODE_30E39D:
+SMW_DrawPlayer_Test_3:
   SBC.b $1C                             ; $30E39D
   CPX.b #$1C                            ; $30E39F
-  BNE CODE_30E3A6                       ; $30E3A1
+  BNE SMW_DrawPlayer_Set80              ; $30E3A1
   ADC.w #$0001                          ; $30E3A3
-CODE_30E3A6:
+SMW_DrawPlayer_Set80:
   STA.b $80                             ; $30E3A6
   SEP.b #$20                            ; $30E3A8
   LDA.w $1497                           ; $30E3AA
-  BEQ CODE_30E3C2                       ; $30E3AD
+  BEQ SMW_DrawPlayer_LoadC8             ; $30E3AD
   LSR                                   ; $30E3AF
   LSR                                   ; $30E3B0
   LSR                                   ; $30E3B1
   TAY                                   ; $30E3B2
-  LDA.w DATA_30E2CF,y                   ; $30E3B3
+  LDA.w SMW_DrawPlayer_Table_3,y        ; $30E3B3
   AND.w $1497                           ; $30E3B6
   ORA.b $9D                             ; $30E3B9
   ORA.w $13FB                           ; $30E3BB
-  BNE CODE_30E3C2                       ; $30E3BE
+  BNE SMW_DrawPlayer_LoadC8             ; $30E3BE
   PLB                                   ; $30E3C0
   RTL                                   ; $30E3C1
-CODE_30E3C2:
+SMW_DrawPlayer_LoadC8:
   LDA.b #$C8                            ; $30E3C2
   CPX.b #$43                            ; $30E3C4
-  BNE CODE_30E3CA                       ; $30E3C6
+  BNE SMW_DrawPlayer_SetTemp04          ; $30E3C6
   LDA.b #$E8                            ; $30E3C8
-CODE_30E3CA:
+SMW_DrawPlayer_SetTemp04:
   STA.b $04                             ; $30E3CA
   CPX.b #$29                            ; $30E3CC
-  BNE CODE_30E3D6                       ; $30E3CE
+  BNE SMW_DrawPlayer_Check13E0          ; $30E3CE
   LDA.b $19                             ; $30E3D0
-  BNE CODE_30E3D6                       ; $30E3D2
+  BNE SMW_DrawPlayer_Check13E0          ; $30E3D2
   LDX.b #$20                            ; $30E3D4
-CODE_30E3D6:
-  LDA.w DATA_30DD29,x                   ; $30E3D6
+SMW_DrawPlayer_Check13E0:
+  LDA.w SMW_DrawPlayer_Index,x          ; $30E3D6
   ORA.b $76                             ; $30E3D9
   TAY                                   ; $30E3DB
-  LDA.w DATA_30DD6F,y                   ; $30E3DC
+  LDA.w SMW_DrawPlayer_Temp05Table,y    ; $30E3DC
   STA.b $05                             ; $30E3DF
   LDY.b $19                             ; $30E3E1
   LDA.w $13E0                           ; $30E3E3
   CMP.b #$3D                            ; $30E3E6
-  BCS CODE_30E3ED                       ; $30E3E8
-  ADC.w DATA_30DF53,y                   ; $30E3EA
-CODE_30E3ED:
+  BCS SMW_DrawPlayer_Check13F9          ; $30E3E8
+  ADC.w SMW_DrawPlayer_Index_2,y        ; $30E3EA
+SMW_DrawPlayer_Check13F9:
   TAY                                   ; $30E3ED
-  LDA.w DATA_30DF57,y                   ; $30E3EE
+  LDA.w SMW_DrawPlayer_Temp06Table,y    ; $30E3EE
   STA.b $06                             ; $30E3F1
-  LDA.w DATA_30E049,y                   ; $30E3F3
+  LDA.w SMW_DrawPlayer_Temp0ATable,y    ; $30E3F3
   STA.b $0A                             ; $30E3F6
-  LDA.w DATA_30E109,y                   ; $30E3F8
+  LDA.w SMW_DrawPlayer_Temp0BTable,y    ; $30E3F8
   STA.b $0B                             ; $30E3FB
   LDA.b $64                             ; $30E3FD
   LDX.w $13F9                           ; $30E3FF
-  BEQ CODE_30E407                       ; $30E402
-  LDA.w DATA_30E2F6,x                   ; $30E404
-CODE_30E407:
-  LDY.w DATA_30E2EF,x                   ; $30E407
+  BEQ SMW_DrawPlayer_SetOAM             ; $30E402
+  LDA.w SMW_DrawPlayer_Table_4,x        ; $30E404
+SMW_DrawPlayer_SetOAM:
+  LDY.w SMW_DrawPlayer_Index_5,x        ; $30E407
   LDX.b $76                             ; $30E40A
-  ORA.w DATA_30E1C9,x                   ; $30E40C
+  ORA.w SMW_DrawPlayer_OAMTable,x       ; $30E40C
   STA.w $0303,y                         ; $30E40F
   STA.w $0307,y                         ; $30E412
   STA.w $030F,y                         ; $30E415
@@ -9124,9 +9124,9 @@ CODE_30E407:
   STA.w $02FF,y                         ; $30E41E
   LDX.b $04                             ; $30E421
   CPX.b #$E8                            ; $30E423
-  BNE CODE_30E429                       ; $30E425
+  BNE SMW_DrawPlayer_SetOAM_2           ; $30E425
   EOR.b #$40                            ; $30E427
-CODE_30E429:
+SMW_DrawPlayer_SetOAM_2:
   STA.w $030B,y                         ; $30E429
   JSR SMW_DrawPlayerTile                ; $30E42C
   JSR SMW_DrawPlayerTile                ; $30E42F
@@ -9134,89 +9134,89 @@ CODE_30E429:
   JSR SMW_DrawPlayerTile                ; $30E435
   LDA.b $19                             ; $30E438
   CMP.b #$02                            ; $30E43A
-  BNE CODE_30E495                       ; $30E43C
+  BNE SMW_DrawPlayer_CallSetPlayerGfxPointers; $30E43C
   PHY                                   ; $30E43E
   LDA.b #$2C                            ; $30E43F
   STA.b $06                             ; $30E441
   LDX.w $13E0                           ; $30E443
-  LDA.w DATA_30E1CB,x                   ; $30E446
+  LDA.w SMW_DrawPlayer_Index_3,x        ; $30E446
   TAX                                   ; $30E449
-  LDA.w DATA_30E214,x                   ; $30E44A
+  LDA.w SMW_DrawPlayer_Temp0DTable,x    ; $30E44A
   STA.b $0D                             ; $30E44D
-  LDA.w DATA_30E215,x                   ; $30E44F
+  LDA.w SMW_DrawPlayer_Temp0ETable,x    ; $30E44F
   STA.b $0E                             ; $30E452
-  LDA.w DATA_30E212,x                   ; $30E454
+  LDA.w SMW_DrawPlayer_Temp0CTable,x    ; $30E454
   STA.b $0C                             ; $30E457
   CMP.b #$04                            ; $30E459
-  BCS CODE_30E46F                       ; $30E45B
+  BCS SMW_DrawPlayer_Next_5             ; $30E45B
   LDA.w $13DF                           ; $30E45D
   ASL                                   ; $30E460
   ASL                                   ; $30E461
   ORA.b $0C                             ; $30E462
   TAY                                   ; $30E464
-  LDA.w DATA_30E277,y                   ; $30E465
+  LDA.w SMW_DrawPlayer_Temp0CTable_2,y  ; $30E465
   STA.b $0C                             ; $30E468
-  LDA.w DATA_30E2A3,y                   ; $30E46A
-  BRA CODE_30E472                       ; $30E46D
-CODE_30E46F:
-  LDA.w DATA_30E213,x                   ; $30E46F
-CODE_30E472:
+  LDA.w SMW_DrawPlayer_Table_2,y        ; $30E46A
+  BRA SMW_DrawPlayer_Modify78           ; $30E46D
+SMW_DrawPlayer_Next_5:
+  LDA.w SMW_DrawPlayer_Index_4,x        ; $30E46F
+SMW_DrawPlayer_Modify78:
   ORA.b $76                             ; $30E472
   TAY                                   ; $30E474
-  LDA.w DATA_30E257,y                   ; $30E475
+  LDA.w SMW_DrawPlayer_Temp05Table_2,y  ; $30E475
   STA.b $05                             ; $30E478
   PLY                                   ; $30E47A
-  LDA.w DATA_30E211,x                   ; $30E47B
+  LDA.w SMW_DrawPlayer_Table,x          ; $30E47B
   TSB.b $78                             ; $30E47E
-  BMI CODE_30E485                       ; $30E480
+  BMI SMW_DrawPlayer_CallDrawPlayerTile ; $30E480
   JSR SMW_DrawPlayerTile                ; $30E482
-CODE_30E485:
+SMW_DrawPlayer_CallDrawPlayerTile:
   LDX.w $13F9                           ; $30E485
-  LDY.w DATA_30E2F3,x                   ; $30E488
+  LDY.w SMW_DrawPlayer_Index_6,x        ; $30E488
   JSR SMW_DrawPlayerTile                ; $30E48B
   LDA.b $0E                             ; $30E48E
   STA.b $06                             ; $30E490
   JSR SMW_DrawPlayerTile                ; $30E492
-CODE_30E495:
+SMW_DrawPlayer_CallSetPlayerGfxPointers:
   JSR SMW_SetPlayerGfxPointers          ; $30E495
   PLB                                   ; $30E498
   RTL                                   ; $30E499
 
 SMW_DrawPlayerTile:
   LSR.b $78                             ; $30E49A  one player OAM tile from $DFDA/$DE32 tables
-  BCS CODE_30E4DC                       ; $30E49C
+  BCS SMW_DrawPlayerTile_SetOAMSize     ; $30E49C
   LDX.b $06                             ; $30E49E
-  LDA.w DATA_30E017,x                   ; $30E4A0
-  BMI CODE_30E4DC                       ; $30E4A3
+  LDA.w SMW_DrawPlayerTile_Table_3,x    ; $30E4A0
+  BMI SMW_DrawPlayerTile_SetOAMSize     ; $30E4A3
   STA.w $0302,y                         ; $30E4A5
   LDX.b $05                             ; $30E4A8
   REP.b #$20                            ; $30E4AA
   LDA.b $80                             ; $30E4AC
   CLC                                   ; $30E4AE
-  ADC.w DATA_30DE6F,x                   ; $30E4AF
+  ADC.w SMW_DrawPlayerTile_Table_2,x    ; $30E4AF
   PHA                                   ; $30E4B2
   CLC                                   ; $30E4B3
   ADC.w #$0010                          ; $30E4B4
   CMP.w #$0100                          ; $30E4B7
   PLA                                   ; $30E4BA
   SEP.b #$20                            ; $30E4BB
-  BCS CODE_30E4DC                       ; $30E4BD
+  BCS SMW_DrawPlayerTile_SetOAMSize     ; $30E4BD
   STA.w $0301,y                         ; $30E4BF
   REP.b #$20                            ; $30E4C2
   LDA.b $7E                             ; $30E4C4
   CLC                                   ; $30E4C6
-  ADC.w DATA_30DD8B,x                   ; $30E4C7
+  ADC.w SMW_DrawPlayerTile_Table,x      ; $30E4C7
   PHA                                   ; $30E4CA
   CLC                                   ; $30E4CB
   ADC.w #$0080                          ; $30E4CC
   CMP.w #$0200                          ; $30E4CF
   PLA                                   ; $30E4D2
   SEP.b #$20                            ; $30E4D3
-  BCS CODE_30E4DC                       ; $30E4D5
+  BCS SMW_DrawPlayerTile_SetOAMSize     ; $30E4D5
   STA.w $0300,y                         ; $30E4D7
   XBA                                   ; $30E4DA
   LSR                                   ; $30E4DB
-CODE_30E4DC:
+SMW_DrawPlayerTile_SetOAMSize:
   PHP                                   ; $30E4DC
   TYA                                   ; $30E4DD
   LSR                                   ; $30E4DE
@@ -9236,26 +9236,26 @@ CODE_30E4DC:
   INC.b $05                             ; $30E4F1
   INC.b $06                             ; $30E4F3
   RTS                                   ; $30E4F5
-DATA_30E4F6:
+SMW_PlayerCollide_SetSlope_Data:
   incbin "!baserom":$1864F6..$18657A    ; $30E4F6-$30E579 (132 bytes)  same bytes as USA $30:E4B9; USA evidence: four 33-byte slope tables ($E4B9, $E4DA, $E4FB, $E51C) indexed by slope type Y = 0-$20 (LDY #$20 at $30:EF2F), read at $30:EF05/$EF33/$EF38/$EF2A/$EDBD
-DATA_30E57A:
+SMW_SprCheckFloorCeiling_Table:
 ; data, 1006 bytes (extent guessed); from read at $319371
   incbin "!baserom":$18657A..$186968    ; $30E57A-$30E967 (1006 bytes)  same bytes as USA $30:E53D; USA evidence: player/sprite block-interaction tables, overlapping as the readers index them: $E53D slope table (33 bytes, Y = slope 0-$20, $30:EEE1/$EF13, $31:9365, $32:A720); slope type per tile $E55E (other tilesets) / $E5C8 (tilesets 0 and 7), [$82],y with $82 set at $35:8216/$828B and Y = tile-$6E ($30:ECE1/$ED9A/$FA29); slope heights $E632 = 32 slopes x 16 pixels (Y = slope*16 | x, $30:ECF1/$EDB1, $31:934B-$935D, $32:A714); interaction point X/Y offsets $E830/$E89C read with X+2 ($30:F454/$F45C, X <= $6C) and $E8A4 ($30:EBA8); small tables $E90A-$E912 ($30:E9E7-$EC7B); conveyor steps $E913/$E91F (6 words each, X = (tile-$CC)*2 at $30:EFD8/$EFE0). Emulator reads 463 of 1006 bytes
 
 SMW_PlayerObjectInteract:
   JSR SMW_ClearPlayerBlockedFlags       ; $30E968  clears flags, layer 1 and layer 2 ($5B) block interaction for the player
   LDA.w $185C                           ; $30E96B
-  BEQ CODE_30E975                       ; $30E96E
+  BEQ SMW_PlayerObjectInteract_Set8D    ; $30E96E
   JSR SMW_PlayerCollide_NoGround        ; $30E970
   BRA SMW_PlayerKeepOnScreenX           ; $30E973
-CODE_30E975:
+SMW_PlayerObjectInteract_Set8D:
   LDA.w $13EF                           ; $30E975
   STA.b $8D                             ; $30E978
   STZ.w $13EF                           ; $30E97A
   LDA.b $72                             ; $30E97D
   STA.b $8F                             ; $30E97F
   LDA.b $5B                             ; $30E981
-  BPL CODE_30E9B5                       ; $30E983
+  BPL SMW_PlayerObjectInteract_Shift13EF; $30E983
   AND.b #$82                            ; $30E985
   STA.b $8E                             ; $30E987
   LDA.b #$01                            ; $30E989
@@ -9281,7 +9281,7 @@ CODE_30E975:
   SBC.b $28                             ; $30E9AF
   STA.b $96                             ; $30E9B1
   SEP.b #$20                            ; $30E9B3
-CODE_30E9B5:
+SMW_PlayerObjectInteract_Shift13EF:
   ASL.w $13EF                           ; $30E9B5
   LDA.b $5B                             ; $30E9B8
   AND.b #$41                            ; $30E9BA
@@ -9294,21 +9294,21 @@ CODE_30E9B5:
 
 SMW_PlayerKeepOnScreenX:
   LDA.w $1B96                           ; $30E9C9  $1B96 + $7E >= $FA -> game mode $0B; else stop at screen edges ($1462)
-  BEQ CODE_30E9DE                       ; $30E9CC
+  BEQ SMW_PlayerKeepOnScreenX_Check7E   ; $30E9CC
   REP.b #$20                            ; $30E9CE
   LDA.b $7E                             ; $30E9D0
   CMP.w #$00FA                          ; $30E9D2
   SEP.b #$20                            ; $30E9D5
-  BCC CODE_30EA38                       ; $30E9D7
+  BCC SMW_PlayerKeepOnScreenX_Check_Check77; $30E9D7
   JSL SMW_SetGameMode0BNoExit           ; $30E9D9
   RTS                                   ; $30E9DD
-CODE_30E9DE:
+SMW_PlayerKeepOnScreenX_Check7E:
   LDA.b $7E                             ; $30E9DE
   CMP.b #$F0                            ; $30E9E0
-  BCS CODE_30EA45                       ; $30E9E2
+  BCS SMW_PlayerKeepOnScreenX_Check_CallKillPlayerClearInput; $30E9E2
   LDA.b $77                             ; $30E9E4
   AND.b #$03                            ; $30E9E6
-  BNE CODE_30EA38                       ; $30E9E8
+  BNE SMW_PlayerKeepOnScreenX_Check_Check77; $30E9E8
   REP.b #$20                            ; $30E9EA
   LDY.b #$00                            ; $30E9EC
   LDA.w $1462                           ; $30E9EE
@@ -9325,10 +9325,10 @@ CODE_30E9DE:
 
 SMW_PlayerKeepOnScreenX_Check:
   SEP.b #$20                            ; $30EA05
-  BEQ CODE_30EA38                       ; $30EA07
-  BPL CODE_30EA38                       ; $30EA09
+  BEQ SMW_PlayerKeepOnScreenX_Check_Check77; $30EA07
+  BPL SMW_PlayerKeepOnScreenX_Check_Check77; $30EA09
   LDA.w $1411                           ; $30EA0B
-  BNE CODE_30EA33                       ; $30EA0E
+  BNE SMW_PlayerKeepOnScreenX_Check_Modify77; $30EA0E
   LDA.b #$80                            ; $30EA10
   TSB.b $77                             ; $30EA12
   REP.b #$20                            ; $30EA14
@@ -9342,28 +9342,28 @@ SMW_PlayerKeepOnScreenX_Check:
   SEC                                   ; $30EA21
   SBC.b $7B                             ; $30EA22
   EOR.w $E94B,y                         ; $30EA24
-  BMI CODE_30EA33                       ; $30EA27
+  BMI SMW_PlayerKeepOnScreenX_Check_Modify77; $30EA27
   LDA.b $00                             ; $30EA29
   STA.b $7B                             ; $30EA2B
   LDA.w $144E                           ; $30EA2D
   STA.w $13DA                           ; $30EA30
-CODE_30EA33:
+SMW_PlayerKeepOnScreenX_Check_Modify77:
   LDA.w $E947,y                         ; $30EA33
   TSB.b $77                             ; $30EA36
-CODE_30EA38:
+SMW_PlayerKeepOnScreenX_Check_Check77:
   LDA.b $77                             ; $30EA38
   AND.b #$1C                            ; $30EA3A
   CMP.b #$1C                            ; $30EA3C
-  BNE CODE_30EA4A                       ; $30EA3E
+  BNE SMW_PlayerKeepOnScreenX_Check_Check77_2; $30EA3E
   LDA.w $1471                           ; $30EA40
-  BNE CODE_30EA4A                       ; $30EA43
-CODE_30EA45:
+  BNE SMW_PlayerKeepOnScreenX_Check_Check77_2; $30EA43
+SMW_PlayerKeepOnScreenX_Check_CallKillPlayerClearInput:
   JSR SMW_KillPlayerClearInput          ; $30EA45
-  BRA CODE_30EA6F                       ; $30EA48
-CODE_30EA4A:
+  BRA SMW_PlayerKeepOnScreenX_Check_ClearPlayerXSpeed; $30EA48
+SMW_PlayerKeepOnScreenX_Check_Check77_2:
   LDA.b $77                             ; $30EA4A
   AND.b #$03                            ; $30EA4C
-  BEQ CODE_30EA71                       ; $30EA4E
+  BEQ SMW_PlayerKeepOnScreenX_Check_Check13F9; $30EA4E
   AND.b #$02                            ; $30EA50
   TAY                                   ; $30EA52
   REP.b #$20                            ; $30EA53
@@ -9373,75 +9373,75 @@ CODE_30EA4A:
   STA.b $94                             ; $30EA5B
   SEP.b #$20                            ; $30EA5D
   LDA.b $77                             ; $30EA5F
-  BMI CODE_30EA71                       ; $30EA61
+  BMI SMW_PlayerKeepOnScreenX_Check_Check13F9; $30EA61
   LDA.b #$03                            ; $30EA63
   STA.w $13E5                           ; $30EA65
   LDA.b $7B                             ; $30EA68
   EOR.w $E94A,y                         ; $30EA6A
-  BPL CODE_30EA71                       ; $30EA6D
-CODE_30EA6F:
+  BPL SMW_PlayerKeepOnScreenX_Check_Check13F9; $30EA6D
+SMW_PlayerKeepOnScreenX_Check_ClearPlayerXSpeed:
   STZ.b $7B                             ; $30EA6F
-CODE_30EA71:
+SMW_PlayerKeepOnScreenX_Check_Check13F9:
   LDA.w $13F9                           ; $30EA71
   CMP.b #$01                            ; $30EA74
-  BNE CODE_30EA7F                       ; $30EA76
+  BNE SMW_PlayerKeepOnScreenX_Check_Clear13FA; $30EA76
   LDA.b $8B                             ; $30EA78
-  BNE CODE_30EA7F                       ; $30EA7A
+  BNE SMW_PlayerKeepOnScreenX_Check_Clear13FA; $30EA7A
   STZ.w $13F9                           ; $30EA7C
-CODE_30EA7F:
+SMW_PlayerKeepOnScreenX_Check_Clear13FA:
   STZ.w $13FA                           ; $30EA7F
   LDA.b $85                             ; $30EA82
-  BNE CODE_30EA9B                       ; $30EA84
+  BNE SMW_PlayerKeepOnScreenX_Check_SetSwimming; $30EA84
   LSR.b $8A                             ; $30EA86
-  BCC CODE_30EAE0                       ; $30EA88
+  BCC SMW_PlayerKeepOnScreenX_Check_ClearSwimming; $30EA88
   LDA.b $75                             ; $30EA8A
-  BNE CODE_30EAA2                       ; $30EA8C
+  BNE SMW_PlayerKeepOnScreenX_Check_Shift8A; $30EA8C
   LDA.b $7D                             ; $30EA8E
-  BMI CODE_30EAA2                       ; $30EA90
+  BMI SMW_PlayerKeepOnScreenX_Check_Shift8A; $30EA90
   LSR.b $8A                             ; $30EA92
-  BCC CODE_30EAE2                       ; $30EA94
+  BCC SMW_PlayerKeepOnScreenX_Check_Return; $30EA94
   JSR SMW_SpawnWaterSplash              ; $30EA96
   STZ.b $7D                             ; $30EA99
-CODE_30EA9B:
+SMW_PlayerKeepOnScreenX_Check_SetSwimming:
   LDA.b #$01                            ; $30EA9B
   STA.b $75                             ; $30EA9D
-CODE_30EA9F:
+SMW_PlayerKeepOnScreenX_Check_GoToSpawnPlayerExtSprite12Timed:
   JMP SMW_SpawnPlayerExtSprite12Timed   ; $30EA9F
-CODE_30EAA2:
+SMW_PlayerKeepOnScreenX_Check_Shift8A:
   LSR.b $8A                             ; $30EAA2
-  BCS CODE_30EA9B                       ; $30EAA4
+  BCS SMW_PlayerKeepOnScreenX_Check_SetSwimming; $30EAA4
   LDA.b $75                             ; $30EAA6
-  BEQ CODE_30EAE2                       ; $30EAA8
+  BEQ SMW_PlayerKeepOnScreenX_Check_Return; $30EAA8
   LDA.b #$FC                            ; $30EAAA
   CMP.b $7D                             ; $30EAAC
-  BMI CODE_30EAB2                       ; $30EAAE
+  BMI SMW_PlayerKeepOnScreenX_Check_Inc13FA; $30EAAE
   STA.b $7D                             ; $30EAB0
-CODE_30EAB2:
+SMW_PlayerKeepOnScreenX_Check_Inc13FA:
   INC.w $13FA                           ; $30EAB2
   LDA.b $15                             ; $30EAB5
   AND.b #$88                            ; $30EAB7
   CMP.b #$88                            ; $30EAB9
-  BNE CODE_30EA9F                       ; $30EABB
+  BNE SMW_PlayerKeepOnScreenX_Check_GoToSpawnPlayerExtSprite12Timed; $30EABB
   LDA.b $17                             ; $30EABD
-  BPL CODE_30EACF                       ; $30EABF
+  BPL SMW_PlayerKeepOnScreenX_Check_Check77_3; $30EABF
   LDA.w $148F                           ; $30EAC1
-  BNE CODE_30EACF                       ; $30EAC4
+  BNE SMW_PlayerKeepOnScreenX_Check_Check77_3; $30EAC4
   INC                                   ; $30EAC6
   STA.w $140D                           ; $30EAC7
   LDA.b #$04                            ; $30EACA
   STA.w $1DFC                           ; $30EACC
-CODE_30EACF:
+SMW_PlayerKeepOnScreenX_Check_Check77_3:
   LDA.b $77                             ; $30EACF
   AND.b #$08                            ; $30EAD1
-  BNE CODE_30EA9F                       ; $30EAD3
+  BNE SMW_PlayerKeepOnScreenX_Check_GoToSpawnPlayerExtSprite12Timed; $30EAD3
   JSR SMW_SpawnWaterSplash              ; $30EAD5
   LDA.b #$0B                            ; $30EAD8
   STA.b $72                             ; $30EADA
   LDA.b #$AA                            ; $30EADC
   STA.b $7D                             ; $30EADE
-CODE_30EAE0:
+SMW_PlayerKeepOnScreenX_Check_ClearSwimming:
   STZ.b $75                             ; $30EAE0
-CODE_30EAE2:
+SMW_PlayerKeepOnScreenX_Check_Return:
   RTS                                   ; $30EAE2
 
 SMW_ClearPlayerBlockedFlags:
@@ -9453,15 +9453,15 @@ SMW_ClearPlayerBlockedFlags:
   STZ.b $8B                             ; $30EAF0
   STZ.w $140E                           ; $30EAF2
   RTS                                   ; $30EAF5
-DATA_30EAF6:
+SMW_PlayerKeepOnScreenX_Check_Data:
   incbin "!baserom":$186AF6..$186AF8    ; $30EAF6-$30EAF7 (2 bytes)  EUR copy of USA $30:EAB9, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $30:EAEF SBC $EAB9,y, $30:EAF2 EOR $EAB9,y, $30:F038 SBC $EAB9,x, $30:F03B EOR $EAB9,x; table; emulator reads every table to its end
-DATA_30EAF8:
+SMW_PlayerEndWallRun_PlayerXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $30EB85
   incbin "!baserom":$186AF8..$186AFA    ; $30EAF8-$30EAF9 (2 bytes)  same bytes as USA $30:EABB; USA evidence: read at $30:EB48 LDA $EABB,y, $30:EB55 ADC $EABD,y, $30:F050 CMP $30EAC1,x; 3 tables; emulator reads every table to its end
-DATA_30EAFA:
+SMW_PlayerEndWallRun_PlayerXTable:
 ; data, 4 bytes (extent guessed); from read at $30EB92
   incbin "!baserom":$186AFA..$186AFE    ; $30EAFA-$30EAFD (4 bytes)
-DATA_30EAFE:
+SMW_IsTileInTable_30EAC1_Limit:
 ; data, 26 bytes (extent guessed); from read at $30F08D
   incbin "!baserom":$186AFE..$186B18    ; $30EAFE-$30EB17 (26 bytes)
 
@@ -9470,54 +9470,54 @@ SMW_PlayerTileCollision:
   AND.b #$0F                            ; $30EB1A
   STA.b $90                             ; $30EB1C
   LDA.w $13E3                           ; $30EB1E
-  BNE CODE_30EB26                       ; $30EB21
+  BNE SMW_PlayerTileCollision_CheckPlayerXSpeed; $30EB21
   JMP SMW_PlayerTileCollision_Points    ; $30EB23
-CODE_30EB26:
+SMW_PlayerTileCollision_CheckPlayerXSpeed:
   AND.b #$01                            ; $30EB26
   TAY                                   ; $30EB28
   LDA.b $7B                             ; $30EB29
   SEC                                   ; $30EB2B
   SBC.w $EAF6,y                         ; $30EB2C
   EOR.w $EAF6,y                         ; $30EB2F
-  BMI CODE_30EB85                       ; $30EB32
+  BMI SMW_PlayerEndWallRun_SetPlayerXSpeed; $30EB32
   LDA.b $72                             ; $30EB34
   ORA.w $148F                           ; $30EB36
   ORA.b $73                             ; $30EB39
   ORA.w $187A                           ; $30EB3B
-  BNE CODE_30EB85                       ; $30EB3E
+  BNE SMW_PlayerEndWallRun_SetPlayerXSpeed; $30EB3E
   LDA.w $13E3                           ; $30EB40
   CMP.b #$06                            ; $30EB43
-  BCS CODE_30EB5F                       ; $30EB45
+  BCS SMW_PlayerTileCollision_Load60    ; $30EB45
   LDX.b $90                             ; $30EB47
   CPX.b #$08                            ; $30EB49
-  BCC CODE_30EBB3                       ; $30EB4B
+  BCC SMW_PlayerEndWallRun_Return       ; $30EB4B
   CMP.b #$04                            ; $30EB4D
-  BCS CODE_30EBB0                       ; $30EB4F
+  BCS SMW_PlayerEndWallRun_Clear13E3    ; $30EB4F
   ORA.b #$04                            ; $30EB51
   STA.w $13E3                           ; $30EB53
-CODE_30EB56:
+SMW_PlayerTileCollision_SetPlayerX:
   LDA.b $94                             ; $30EB56
   AND.b #$F0                            ; $30EB58
   ORA.b #$08                            ; $30EB5A
   STA.b $94                             ; $30EB5C
   RTS                                   ; $30EB5E
-CODE_30EB5F:
+SMW_PlayerTileCollision_Load60:
   LDX.b #$60                            ; $30EB5F
   TYA                                   ; $30EB61
-  BEQ CODE_30EB66                       ; $30EB62
+  BEQ SMW_PlayerTileCollision_CallPlayerWallRunCheckTile; $30EB62
   LDX.b #$66                            ; $30EB64
-CODE_30EB66:
+SMW_PlayerTileCollision_CallPlayerWallRunCheckTile:
   JSR SMW_PlayerWallRunCheckTile        ; $30EB66
   LDA.b $19                             ; $30EB69
-  BNE CODE_30EB71                       ; $30EB6B
+  BNE SMW_PlayerTileCollision_CallPlayerWallRunCheckTile_2; $30EB6B
   INX                                   ; $30EB6D
   INX                                   ; $30EB6E
-  BRA CODE_30EB74                       ; $30EB6F
-CODE_30EB71:
+  BRA SMW_PlayerTileCollision_CallGetTileAtPlayerPoint; $30EB6F
+SMW_PlayerTileCollision_CallPlayerWallRunCheckTile_2:
   JSR SMW_PlayerWallRunCheckTile        ; $30EB71
-CODE_30EB74:
+SMW_PlayerTileCollision_CallGetTileAtPlayerPoint:
   JSR SMW_GetTileAtPlayerPoint          ; $30EB74
-  BNE CODE_30EB56                       ; $30EB77
+  BNE SMW_PlayerTileCollision_SetPlayerX; $30EB77
   LDA.b #$02                            ; $30EB79
   TRB.w $13E3                           ; $30EB7B
   RTS                                   ; $30EB7E
@@ -9526,8 +9526,8 @@ SMW_PlayerEndWallRun:
   LDA.w $13E3                           ; $30EB7F  X speed $30EABB, jump off ($72=$24, $7D=$E0), $13E3 = 0
   AND.b #$01                            ; $30EB82
   TAY                                   ; $30EB84
-CODE_30EB85:
-  LDA.w DATA_30EAF8,y                   ; $30EB85
+SMW_PlayerEndWallRun_SetPlayerXSpeed:
+  LDA.w SMW_PlayerEndWallRun_PlayerXSpeedTable,y; $30EB85
   STA.b $7B                             ; $30EB88
   TYA                                   ; $30EB8A
   ASL                                   ; $30EB8B
@@ -9535,13 +9535,13 @@ CODE_30EB85:
   REP.b #$20                            ; $30EB8D
   LDA.b $94                             ; $30EB8F
   CLC                                   ; $30EB91
-  ADC.w DATA_30EAFA,y                   ; $30EB92
+  ADC.w SMW_PlayerEndWallRun_PlayerXTable,y; $30EB92
   STA.b $94                             ; $30EB95
   LDA.w #$0008                          ; $30EB97
   LDY.b $19                             ; $30EB9A
-  BEQ CODE_30EBA1                       ; $30EB9C
+  BEQ SMW_PlayerEndWallRun_SetPlayerY   ; $30EB9C
   LDA.w #$0010                          ; $30EB9E
-CODE_30EBA1:
+SMW_PlayerEndWallRun_SetPlayerY:
   CLC                                   ; $30EBA1
   ADC.b $96                             ; $30EBA2
   STA.b $96                             ; $30EBA4
@@ -9550,26 +9550,26 @@ CODE_30EBA1:
   STA.b $72                             ; $30EBAA
   LDA.b #$E0                            ; $30EBAC
   STA.b $7D                             ; $30EBAE
-CODE_30EBB0:
+SMW_PlayerEndWallRun_Clear13E3:
   STZ.w $13E3                           ; $30EBB0
-CODE_30EBB3:
+SMW_PlayerEndWallRun_Return:
   RTS                                   ; $30EBB3
 
 SMW_PlayerTileCollision_Points:
   LDX.b #$00                            ; $30EBB4  point offsets by power-up/ducking/Yoshi; side points first
   LDA.b $19                             ; $30EBB6
-  BEQ CODE_30EBC0                       ; $30EBB8
+  BEQ SMW_PlayerTileCollision_Points_CheckRidingYoshi; $30EBB8
   LDA.b $73                             ; $30EBBA
-  BNE CODE_30EBC0                       ; $30EBBC
+  BNE SMW_PlayerTileCollision_Points_CheckRidingYoshi; $30EBBC
   LDX.b #$18                            ; $30EBBE
-CODE_30EBC0:
+SMW_PlayerTileCollision_Points_CheckRidingYoshi:
   LDA.w $187A                           ; $30EBC0
-  BEQ CODE_30EBCA                       ; $30EBC3
+  BEQ SMW_PlayerTileCollision_Points_Set92; $30EBC3
   TXA                                   ; $30EBC5
   CLC                                   ; $30EBC6
   ADC.b #$30                            ; $30EBC7
   TAX                                   ; $30EBC9
-CODE_30EBCA:
+SMW_PlayerTileCollision_Points_Set92:
   LDA.b $94                             ; $30EBCA
   AND.b #$0F                            ; $30EBCC
   TAY                                   ; $30EBCE
@@ -9579,30 +9579,30 @@ CODE_30EBCA:
   STA.b $92                             ; $30EBD4
   STZ.b $93                             ; $30EBD6
   CPY.b #$08                            ; $30EBD8
-  BCC CODE_30EBE2                       ; $30EBDA
+  BCC SMW_PlayerTileCollision_Points_Set91; $30EBDA
   TXA                                   ; $30EBDC
   ADC.b #$0B                            ; $30EBDD
   TAX                                   ; $30EBDF
   INC.b $93                             ; $30EBE0
-CODE_30EBE2:
+SMW_PlayerTileCollision_Points_Set91:
   LDA.b $90                             ; $30EBE2
   CLC                                   ; $30EBE4
   ADC.w $E8E1,x                         ; $30EBE5
   AND.b #$0F                            ; $30EBE8
   STA.b $91                             ; $30EBEA
   JSR SMW_GetTileAtPlayerPoint          ; $30EBEC
-  BEQ CODE_30EC1A                       ; $30EBEF
+  BEQ SMW_PlayerTileCollision_Points_Test_2; $30EBEF
   CPY.b #$11                            ; $30EBF1
-  BCC CODE_30EC61                       ; $30EBF3
+  BCC SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EBF3
   CPY.b #$6E                            ; $30EBF5
-  BCC CODE_30EC06                       ; $30EBF7
+  BCC SMW_PlayerTileCollision_Points_Test; $30EBF7
   TYA                                   ; $30EBF9
   JSL SMW_IsTileInTable_30EAC1          ; $30EBFA
-  BCC CODE_30EC61                       ; $30EBFE
+  BCC SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EBFE
   LDA.b #$01                            ; $30EC00
   TSB.b $8A                             ; $30EC02
-  BRA CODE_30EC61                       ; $30EC04
-CODE_30EC06:
+  BRA SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EC04
+SMW_PlayerTileCollision_Points_Test:
   INX                                   ; $30EC06
   INX                                   ; $30EC07
   INX                                   ; $30EC08
@@ -9610,139 +9610,139 @@ CODE_30EC06:
   TYA                                   ; $30EC0A
   LDY.b #$00                            ; $30EC0B
   CMP.b #$1E                            ; $30EC0D
-  BEQ CODE_30EC17                       ; $30EC0F
+  BEQ SMW_PlayerTileCollision_Points_GoToPlayerCollide_SideBlocked; $30EC0F
   CMP.b #$52                            ; $30EC11
-  BEQ CODE_30EC17                       ; $30EC13
+  BEQ SMW_PlayerTileCollision_Points_GoToPlayerCollide_SideBlocked; $30EC13
   LDY.b #$02                            ; $30EC15
-CODE_30EC17:
+SMW_PlayerTileCollision_Points_GoToPlayerCollide_SideBlocked:
   JMP SMW_PlayerCollide_SideBlocked     ; $30EC17
-CODE_30EC1A:
+SMW_PlayerTileCollision_Points_Test_2:
   CPY.b #$9C                            ; $30EC1A
-  BNE CODE_30EC25                       ; $30EC1C
+  BNE SMW_PlayerTileCollision_Points_Test_3; $30EC1C
   LDA.w $1931                           ; $30EC1E
   CMP.b #$01                            ; $30EC21
-  BEQ CODE_30EC43                       ; $30EC23
-CODE_30EC25:
+  BEQ SMW_PlayerTileCollision_Points_Check8F; $30EC23
+SMW_PlayerTileCollision_Points_Test_3:
   CPY.b #$20                            ; $30EC25
-  BEQ CODE_30EC3E                       ; $30EC27
+  BEQ SMW_PlayerTileCollision_Points_CallCheckPlayerXTileHalf; $30EC27
   CPY.b #$1F                            ; $30EC29
-  BEQ CODE_30EC3A                       ; $30EC2B
+  BEQ SMW_PlayerTileCollision_Points_CheckPowerup; $30EC2B
   LDA.w $14AD                           ; $30EC2D
-  BEQ CODE_30EC5E                       ; $30EC30
+  BEQ SMW_PlayerTileCollision_Points_CallPlayerTouch1UpCheckpoint; $30EC30
   CPY.b #$28                            ; $30EC32
-  BEQ CODE_30EC3E                       ; $30EC34
+  BEQ SMW_PlayerTileCollision_Points_CallCheckPlayerXTileHalf; $30EC34
   CPY.b #$27                            ; $30EC36
-  BNE CODE_30EC5E                       ; $30EC38
-CODE_30EC3A:
+  BNE SMW_PlayerTileCollision_Points_CallPlayerTouch1UpCheckpoint; $30EC38
+SMW_PlayerTileCollision_Points_CheckPowerup:
   LDA.b $19                             ; $30EC3A
-  BNE CODE_30EC61                       ; $30EC3C
-CODE_30EC3E:
+  BNE SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EC3C
+SMW_PlayerTileCollision_Points_CallCheckPlayerXTileHalf:
   JSR SMW_CheckPlayerXTileHalf          ; $30EC3E
-  BCS CODE_30EC61                       ; $30EC41
-CODE_30EC43:
+  BCS SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EC41
+SMW_PlayerTileCollision_Points_Check8F:
   LDA.b $8F                             ; $30EC43
-  BNE CODE_30EC61                       ; $30EC45
+  BNE SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EC45
   LDA.b $16                             ; $30EC47
   AND.b #$08                            ; $30EC49
-  BEQ CODE_30EC61                       ; $30EC4B
+  BEQ SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EC4B
   LDA.b #$0F                            ; $30EC4D
   STA.w $1DFC                           ; $30EC4F
   JSR SMW_StartSublevelTransition       ; $30EC52
   LDA.b #$0D                            ; $30EC55
   STA.b $71                             ; $30EC57
   JSR SMW_ClearControllerInput          ; $30EC59
-  BRA CODE_30EC61                       ; $30EC5C
-CODE_30EC5E:
+  BRA SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint; $30EC5C
+SMW_PlayerTileCollision_Points_CallPlayerTouch1UpCheckpoint:
   JSR SMW_PlayerTouch1UpCheckpoint      ; $30EC5E
-CODE_30EC61:
+SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint:
   JSR SMW_GetTileAtPlayerPoint          ; $30EC61
-  BEQ CODE_30EC72                       ; $30EC64
+  BEQ SMW_PlayerTileCollision_Points_CallTouchMidwayBar; $30EC64
   CPY.b #$11                            ; $30EC66
-  BCC CODE_30EC77                       ; $30EC68
+  BCC SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint_2; $30EC68
   CPY.b #$6E                            ; $30EC6A
-  BCS CODE_30EC77                       ; $30EC6C
+  BCS SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint_2; $30EC6C
   INX                                   ; $30EC6E
   INX                                   ; $30EC6F
-  BRA CODE_30EC8B                       ; $30EC70
-CODE_30EC72:
+  BRA SMW_PlayerTileCollision_Points_CheckPlayerFacing; $30EC70
+SMW_PlayerTileCollision_Points_CallTouchMidwayBar:
   LDA.b #$10                            ; $30EC72
   JSR SMW_TouchMidwayBar                ; $30EC74
-CODE_30EC77:
+SMW_PlayerTileCollision_Points_CallGetTileAtPlayerPoint_2:
   JSR SMW_GetTileAtPlayerPoint          ; $30EC77
-  BNE CODE_30EC83                       ; $30EC7A
+  BNE SMW_PlayerTileCollision_Points_Test_4; $30EC7A
   LDA.b #$08                            ; $30EC7C
   JSR SMW_TouchMidwayBar                ; $30EC7E
-  BRA CODE_30ECC7                       ; $30EC81
-CODE_30EC83:
+  BRA SMW_PlayerCollide_SideBlocked_CallGetTileAtPlayerPoint; $30EC81
+SMW_PlayerTileCollision_Points_Test_4:
   CPY.b #$11                            ; $30EC83
-  BCC CODE_30ECC7                       ; $30EC85
+  BCC SMW_PlayerCollide_SideBlocked_CallGetTileAtPlayerPoint; $30EC85
   CPY.b #$6E                            ; $30EC87
-  BCS CODE_30ECC7                       ; $30EC89
-CODE_30EC8B:
+  BCS SMW_PlayerCollide_SideBlocked_CallGetTileAtPlayerPoint; $30EC89
+SMW_PlayerTileCollision_Points_CheckPlayerFacing:
   LDA.b $76                             ; $30EC8B
   CMP.b $93                             ; $30EC8D
-  BEQ CODE_30EC9C                       ; $30EC8F
+  BEQ SMW_PlayerTileCollision_Points_Set13E5; $30EC8F
   JSR SMW_CheckEnterPipeTile3F          ; $30EC91
   PHX                                   ; $30EC94
   JSR SMW_TryGrabThrowBlock             ; $30EC95
   LDY.w $1693                           ; $30EC98
   PLX                                   ; $30EC9B
-CODE_30EC9C:
+SMW_PlayerTileCollision_Points_Set13E5:
   LDA.b #$03                            ; $30EC9C
   STA.w $13E5                           ; $30EC9E
   LDY.b $93                             ; $30ECA1
   LDA.b $94                             ; $30ECA3
   AND.b #$0F                            ; $30ECA5
   CMP.w $E94E,y                         ; $30ECA7
-  BEQ CODE_30ECC7                       ; $30ECAA
+  BEQ SMW_PlayerCollide_SideBlocked_CallGetTileAtPlayerPoint; $30ECAA
 
 SMW_PlayerCollide_SideBlocked:
   LDA.w $1402                           ; $30ECAC  $77 |= $30E90A,y; hazard check; then head point (bump $1DF9=1)
-  BEQ CODE_30ECB8                       ; $30ECAF
+  BEQ SMW_PlayerCollide_SideBlocked_Modify77; $30ECAF
   LDA.w $1693                           ; $30ECB1
   CMP.b #$52                            ; $30ECB4
-  BEQ CODE_30ECC7                       ; $30ECB6
-CODE_30ECB8:
+  BEQ SMW_PlayerCollide_SideBlocked_CallGetTileAtPlayerPoint; $30ECB6
+SMW_PlayerCollide_SideBlocked_Modify77:
   LDA.w $E947,y                         ; $30ECB8
   TSB.b $77                             ; $30ECBB
   AND.b #$03                            ; $30ECBD
   TAY                                   ; $30ECBF
   LDA.w $1693                           ; $30ECC0
   JSL SMW_CheckHurtTileOrHitBlock       ; $30ECC3
-CODE_30ECC7:
+SMW_PlayerCollide_SideBlocked_CallGetTileAtPlayerPoint:
   JSR SMW_GetTileAtPlayerPoint          ; $30ECC7
-  BNE CODE_30ECEE                       ; $30ECCA
+  BNE SMW_PlayerCollide_SideBlocked_Test; $30ECCA
   LDA.b #$02                            ; $30ECCC
   JSR SMW_PlayerTouchTileFlags8A        ; $30ECCE
   LDY.b $7D                             ; $30ECD1
-  BPL CODE_30ECE0                       ; $30ECD3
+  BPL SMW_PlayerCollide_SideBlocked_GoToPlayerCollide_FootPoint; $30ECD3
   LDA.w $1693                           ; $30ECD5
   CMP.b #$21                            ; $30ECD8
-  BCC CODE_30ECE0                       ; $30ECDA
+  BCC SMW_PlayerCollide_SideBlocked_GoToPlayerCollide_FootPoint; $30ECDA
   CMP.b #$25                            ; $30ECDC
-  BCC CODE_30ECE3                       ; $30ECDE
-CODE_30ECE0:
+  BCC SMW_PlayerCollide_SideBlocked_CallHitBlockByIndex; $30ECDE
+SMW_PlayerCollide_SideBlocked_GoToPlayerCollide_FootPoint:
   JMP SMW_PlayerCollide_FootPoint       ; $30ECE0
-CODE_30ECE3:
+SMW_PlayerCollide_SideBlocked_CallHitBlockByIndex:
   SEC                                   ; $30ECE3
   SBC.b #$04                            ; $30ECE4
   LDY.b #$00                            ; $30ECE6
   JSL SMW_HitBlockByIndex               ; $30ECE8
-  BRA CODE_30ED4A                       ; $30ECEC
-CODE_30ECEE:
+  BRA SMW_PlayerCollide_SideBlocked_LoadF0; $30ECEC
+SMW_PlayerCollide_SideBlocked_Test:
   CPY.b #$11                            ; $30ECEE
-  BCC CODE_30ECE0                       ; $30ECF0
+  BCC SMW_PlayerCollide_SideBlocked_GoToPlayerCollide_FootPoint; $30ECF0
   CPY.b #$6E                            ; $30ECF2
-  BCC CODE_30ED37                       ; $30ECF4
+  BCC SMW_PlayerCollide_SideBlocked_CallCheckEnterVerticalPipe; $30ECF4
   CPY.b #$D8                            ; $30ECF6
-  BCC CODE_30ED17                       ; $30ECF8
+  BCC SMW_PlayerCollide_SideBlocked_Next; $30ECF8
   REP.b #$20                            ; $30ECFA
   LDA.b $98                             ; $30ECFC
   CLC                                   ; $30ECFE
   ADC.w #$0010                          ; $30ECFF
   STA.b $98                             ; $30ED02
   JSR SMW_GetTileAtCurrentPoint         ; $30ED04
-  BEQ CODE_30ED35                       ; $30ED07
+  BEQ SMW_PlayerCollide_SideBlocked_GoToPlayerCollide_FootPoint_2; $30ED07
   CPY.b #$6E                            ; $30ED09
   BCC SMW_PlayerCollide_FootPoint       ; $30ED0B
   CPY.b #$D8                            ; $30ED0D
@@ -9750,7 +9750,7 @@ CODE_30ECEE:
   LDA.b $91                             ; $30ED11
   SBC.b #$0F                            ; $30ED13
   STA.b $91                             ; $30ED15
-CODE_30ED17:
+SMW_PlayerCollide_SideBlocked_Next:
   TYA                                   ; $30ED17
   SEC                                   ; $30ED18
   SBC.b #$6E                            ; $30ED19
@@ -9768,10 +9768,10 @@ CODE_30ED17:
   TAY                                   ; $30ED2D
   LDA.w $E66F,y                         ; $30ED2E
   SEP.b #$10                            ; $30ED31
-  BMI CODE_30ED4C                       ; $30ED33
-CODE_30ED35:
+  BMI SMW_PlayerCollide_SideBlocked_Check91; $30ED33
+SMW_PlayerCollide_SideBlocked_GoToPlayerCollide_FootPoint_2:
   BRA SMW_PlayerCollide_FootPoint       ; $30ED35
-CODE_30ED37:
+SMW_PlayerCollide_SideBlocked_CallCheckEnterVerticalPipe:
   LDA.b #$02                            ; $30ED37
   JSR SMW_CheckEnterVerticalPipe        ; $30ED39
   TYA                                   ; $30ED3C
@@ -9779,36 +9779,36 @@ CODE_30ED37:
   JSL SMW_CheckHurtTileOrHitBlock       ; $30ED3F
   LDA.w $1693                           ; $30ED43
   CMP.b #$1E                            ; $30ED46
-  BEQ CODE_30ED78                       ; $30ED48
-CODE_30ED4A:
+  BEQ SMW_PlayerCollide_SideBlocked_CheckPlayerYSpeed; $30ED48
+SMW_PlayerCollide_SideBlocked_LoadF0:
   LDA.b #$F0                            ; $30ED4A
-CODE_30ED4C:
+SMW_PlayerCollide_SideBlocked_Check91:
   CLC                                   ; $30ED4C
   ADC.b $91                             ; $30ED4D
   BPL SMW_PlayerCollide_FootPoint       ; $30ED4F
   CMP.b #$F9                            ; $30ED51
-  BCS CODE_30ED65                       ; $30ED53
+  BCS SMW_PlayerCollide_SideBlocked_CheckInAir; $30ED53
   LDY.b $72                             ; $30ED55
-  BNE CODE_30ED65                       ; $30ED57
+  BNE SMW_PlayerCollide_SideBlocked_CheckInAir; $30ED57
   LDA.b $77                             ; $30ED59
   AND.b #$FC                            ; $30ED5B
   ORA.b #$09                            ; $30ED5D
   STA.b $77                             ; $30ED5F
   STZ.b $7B                             ; $30ED61
-  BRA CODE_30ED78                       ; $30ED63
-CODE_30ED65:
+  BRA SMW_PlayerCollide_SideBlocked_CheckPlayerYSpeed; $30ED63
+SMW_PlayerCollide_SideBlocked_CheckInAir:
   LDY.b $72                             ; $30ED65
-  BEQ CODE_30ED74                       ; $30ED67
+  BEQ SMW_PlayerCollide_SideBlocked_Modify77_2; $30ED67
   EOR.b #$FF                            ; $30ED69
   CLC                                   ; $30ED6B
   ADC.b $96                             ; $30ED6C
   STA.b $96                             ; $30ED6E
-  BCC CODE_30ED74                       ; $30ED70
+  BCC SMW_PlayerCollide_SideBlocked_Modify77_2; $30ED70
   INC.b $97                             ; $30ED72
-CODE_30ED74:
+SMW_PlayerCollide_SideBlocked_Modify77_2:
   LDA.b #$08                            ; $30ED74
   TSB.b $77                             ; $30ED76
-CODE_30ED78:
+SMW_PlayerCollide_SideBlocked_CheckPlayerYSpeed:
   LDA.b $7D                             ; $30ED78
   BPL SMW_PlayerCollide_FootPoint       ; $30ED7A
   STZ.b $7D                             ; $30ED7C
@@ -9819,45 +9819,45 @@ CODE_30ED78:
 
 SMW_PlayerCollide_FootPoint:
   JSR SMW_GetTileAtPlayerPoint          ; $30ED87  slopes $6E-$D7, $FB+ kills, solid -> landing
-  BNE CODE_30ED8F                       ; $30ED8A
+  BNE SMW_PlayerCollide_FootPoint_Test  ; $30ED8A
   JMP SMW_PlayerCollide_FootPage0       ; $30ED8C
-CODE_30ED8F:
+SMW_PlayerCollide_FootPoint_Test:
   CPY.b #$6E                            ; $30ED8F
-  BCS CODE_30ED9B                       ; $30ED91
+  BCS SMW_PlayerCollide_FootPoint_Test_2; $30ED91
   LDA.b #$03                            ; $30ED93
   JSR SMW_CheckEnterVerticalPipe        ; $30ED95
   JMP SMW_PlayerCollide_LandOnSolid     ; $30ED98
-CODE_30ED9B:
+SMW_PlayerCollide_FootPoint_Test_2:
   CPY.b #$D8                            ; $30ED9B
-  BCC CODE_30EDC3                       ; $30ED9D
+  BCC SMW_PlayerCollide_FootPoint_CheckTileset; $30ED9D
   CPY.b #$FB                            ; $30ED9F
-  BCC CODE_30EDA6                       ; $30EDA1
+  BCC SMW_PlayerCollide_FootPoint_SetBlockY; $30EDA1
   JMP SMW_KillPlayerClearInput          ; $30EDA3
-CODE_30EDA6:
+SMW_PlayerCollide_FootPoint_SetBlockY:
   REP.b #$20                            ; $30EDA6
   LDA.b $98                             ; $30EDA8
   SEC                                   ; $30EDAA
   SBC.w #$0010                          ; $30EDAB
   STA.b $98                             ; $30EDAE
   JSR SMW_GetTileAtCurrentPoint         ; $30EDB0
-  BEQ CODE_30EE26                       ; $30EDB3
+  BEQ SMW_PlayerCollide_FootPage0_CallGetTileAtPlayerPoint; $30EDB3
   CPY.b #$6E                            ; $30EDB5
-  BCC CODE_30EE26                       ; $30EDB7
+  BCC SMW_PlayerCollide_FootPage0_CallGetTileAtPlayerPoint; $30EDB7
   CPY.b #$D8                            ; $30EDB9
-  BCS CODE_30EE26                       ; $30EDBB
+  BCS SMW_PlayerCollide_FootPage0_CallGetTileAtPlayerPoint; $30EDBB
   LDA.b $90                             ; $30EDBD
   ADC.b #$10                            ; $30EDBF
   STA.b $90                             ; $30EDC1
-CODE_30EDC3:
+SMW_PlayerCollide_FootPoint_CheckTileset:
   LDA.w $1931                           ; $30EDC3
   CMP.b #$03                            ; $30EDC6
-  BEQ CODE_30EDCE                       ; $30EDC8
+  BEQ SMW_PlayerCollide_FootPoint_Test_3; $30EDC8
   CMP.b #$0E                            ; $30EDCA
-  BNE CODE_30EDD2                       ; $30EDCC
-CODE_30EDCE:
+  BNE SMW_PlayerCollide_FootPoint_Next  ; $30EDCC
+SMW_PlayerCollide_FootPoint_Test_3:
   CPY.b #$D2                            ; $30EDCE
-  BCS CODE_30EE26                       ; $30EDD0
-CODE_30EDD2:
+  BCS SMW_PlayerCollide_FootPage0_CallGetTileAtPlayerPoint; $30EDD0
+SMW_PlayerCollide_FootPoint_Next:
   TYA                                   ; $30EDD2
   SEC                                   ; $30EDD3
   SBC.b #$6E                            ; $30EDD4
@@ -9878,138 +9878,138 @@ CODE_30EDD2:
   LDA.b $90                             ; $30EDEB
   SEC                                   ; $30EDED
   SBC.w $E66F,x                         ; $30EDEE
-  BPL CODE_30EDF6                       ; $30EDF1
+  BPL SMW_PlayerCollide_FootPoint_CheckTable; $30EDF1
   INC.w $13EF                           ; $30EDF3
-CODE_30EDF6:
+SMW_PlayerCollide_FootPoint_CheckTable:
   SEP.b #$10                            ; $30EDF6
   PLX                                   ; $30EDF8
   PLY                                   ; $30EDF9
   CMP.w $E559,y                         ; $30EDFA
-  BCS CODE_30EE26                       ; $30EDFD
+  BCS SMW_PlayerCollide_FootPage0_CallGetTileAtPlayerPoint; $30EDFD
   STA.b $91                             ; $30EDFF
   STZ.b $90                             ; $30EE01
   JSR SMW_PlayerCheckWallRunTile        ; $30EE03
   CPY.b #$1C                            ; $30EE06
-  BCC CODE_30EE12                       ; $30EE08
+  BCC SMW_PlayerCollide_FootPoint_CallPlayerConveyorMove; $30EE08
   LDA.b #$08                            ; $30EE0A
   STA.w $14A1                           ; $30EE0C
   JMP SMW_PlayerCollide_SnapToGround    ; $30EE0F
-CODE_30EE12:
+SMW_PlayerCollide_FootPoint_CallPlayerConveyorMove:
   JSR SMW_PlayerConveyorMove            ; $30EE12
   JMP SMW_PlayerCollide_Land            ; $30EE15
 
 SMW_PlayerCollide_FootPage0:
   CPY.b #$05                            ; $30EE18  page-0 tile: 5 kills, else SMW_PlayerTouchTileFlags8A(4)
-  BNE CODE_30EE21                       ; $30EE1A
+  BNE SMW_PlayerCollide_FootPage0_CallPlayerTouchTileFlags8A; $30EE1A
   JSR SMW_KillPlayerClearInput          ; $30EE1C
-  BRA CODE_30EE26                       ; $30EE1F
-CODE_30EE21:
+  BRA SMW_PlayerCollide_FootPage0_CallGetTileAtPlayerPoint; $30EE1F
+SMW_PlayerCollide_FootPage0_CallPlayerTouchTileFlags8A:
   LDA.b #$04                            ; $30EE21
   JSR SMW_PlayerTouchTileFlags8A        ; $30EE23
-CODE_30EE26:
+SMW_PlayerCollide_FootPage0_CallGetTileAtPlayerPoint:
   JSR SMW_GetTileAtPlayerPoint          ; $30EE26
-  BNE CODE_30EE30                       ; $30EE29
+  BNE SMW_PlayerCollide_FootPage0_Test  ; $30EE29
   JSR SMW_PlayerTouchCollectible        ; $30EE2B
   BRA SMW_PlayerCollide_NoGround        ; $30EE2E
-CODE_30EE30:
+SMW_PlayerCollide_FootPage0_Test:
   CPY.b #$6E                            ; $30EE30
   BCS SMW_PlayerCollide_NoGround        ; $30EE32
 
 SMW_PlayerCollide_LandOnSolid:
   LDA.b $7D                             ; $30EE34  falling onto a solid tile
-  BMI CODE_30EE76                       ; $30EE36
+  BMI SMW_SetPlayerFalling_Return       ; $30EE36
   LDA.w $1931                           ; $30EE38
   CMP.b #$03                            ; $30EE3B
-  BEQ CODE_30EE43                       ; $30EE3D
+  BEQ SMW_PlayerCollide_LandOnSolid_CheckMap16Tile; $30EE3D
   CMP.b #$0E                            ; $30EE3F
-  BNE CODE_30EE4E                       ; $30EE41
-CODE_30EE43:
+  BNE SMW_PlayerCollide_LandOnSolid_Clear90; $30EE41
+SMW_PlayerCollide_LandOnSolid_CheckMap16Tile:
   LDY.w $1693                           ; $30EE43
   CPY.b #$59                            ; $30EE46
-  BCC CODE_30EE4E                       ; $30EE48
+  BCC SMW_PlayerCollide_LandOnSolid_Clear90; $30EE48
   CPY.b #$5C                            ; $30EE4A
   BCC SMW_PlayerCollide_NoGround        ; $30EE4C
-CODE_30EE4E:
+SMW_PlayerCollide_LandOnSolid_Clear90:
   LDA.b $90                             ; $30EE4E
   AND.b #$0F                            ; $30EE50
   STZ.b $90                             ; $30EE52
   CMP.b #$08                            ; $30EE54
   STA.b $91                             ; $30EE56
-  BCC CODE_30EE77                       ; $30EE58
+  BCC SMW_PlayerCollide_LandOnSolid_CheckTileset; $30EE58
 
 SMW_PlayerCollide_NoGround:
   LDA.w $1471                           ; $30EE5A  $1471 platform -> land; else not blocked below -> $72 = $24
-  BEQ CODE_30EE6A                       ; $30EE5D
+  BEQ SMW_PlayerCollide_NoGround_Check77; $30EE5D
   LDA.b $7D                             ; $30EE5F
-  BMI CODE_30EE6A                       ; $30EE61
+  BMI SMW_PlayerCollide_NoGround_Check77; $30EE61
   STZ.b $8E                             ; $30EE63
   LDY.b #$20                            ; $30EE65
   JMP SMW_PlayerCollide_SetSlope        ; $30EE67
-CODE_30EE6A:
+SMW_PlayerCollide_NoGround_Check77:
   LDA.b $77                             ; $30EE6A
   AND.b #$04                            ; $30EE6C
   ORA.b $72                             ; $30EE6E
-  BNE CODE_30EE76                       ; $30EE70
+  BNE SMW_SetPlayerFalling_Return       ; $30EE70
 
 SMW_SetPlayerFalling:
   LDA.b #$24                            ; $30EE72  $72 = $24
   STA.b $72                             ; $30EE74
-CODE_30EE76:
+SMW_SetPlayerFalling_Return:
   RTS                                   ; $30EE76
-CODE_30EE77:
+SMW_PlayerCollide_LandOnSolid_CheckTileset:
   LDY.w $1693                           ; $30EE77
   LDA.w $1931                           ; $30EE7A
   CMP.b #$02                            ; $30EE7D
-  BEQ CODE_30EE85                       ; $30EE7F
+  BEQ SMW_PlayerCollide_LandOnSolid_Test; $30EE7F
   CMP.b #$08                            ; $30EE81
-  BNE CODE_30EE94                       ; $30EE83
-CODE_30EE85:
+  BNE SMW_PlayerCollide_LandOnSolid_CallTryGrabThrowBlock; $30EE83
+SMW_PlayerCollide_LandOnSolid_Test:
   TYA                                   ; $30EE85
   SEC                                   ; $30EE86
   SBC.b #$0C                            ; $30EE87
   CMP.b #$02                            ; $30EE89
-  BCS CODE_30EE94                       ; $30EE8B
+  BCS SMW_PlayerCollide_LandOnSolid_CallTryGrabThrowBlock; $30EE8B
   ASL                                   ; $30EE8D
   TAX                                   ; $30EE8E
   JSR SMW_MovePlayerByConveyor          ; $30EE8F
-  BRA CODE_30EEC0                       ; $30EE92
-CODE_30EE94:
+  BRA SMW_PlayerCollide_LandOnSolid_Load20; $30EE92
+SMW_PlayerCollide_LandOnSolid_CallTryGrabThrowBlock:
   JSR SMW_TryGrabThrowBlock             ; $30EE94
   LDY.b #$03                            ; $30EE97
   LDA.w $1693                           ; $30EE99
   CMP.b #$1E                            ; $30EE9C
-  BNE CODE_30EEB5                       ; $30EE9E
+  BNE SMW_PlayerCollide_LandOnSolid_Test_2; $30EE9E
   LDX.b $8F                             ; $30EEA0
-  BEQ CODE_30EEC0                       ; $30EEA2
+  BEQ SMW_PlayerCollide_LandOnSolid_Load20; $30EEA2
   LDX.b $19                             ; $30EEA4
-  BEQ CODE_30EEC0                       ; $30EEA6
+  BEQ SMW_PlayerCollide_LandOnSolid_Load20; $30EEA6
   LDX.w $140D                           ; $30EEA8
-  BEQ CODE_30EEC0                       ; $30EEAB
+  BEQ SMW_PlayerCollide_LandOnSolid_Load20; $30EEAB
   LDA.b #$21                            ; $30EEAD
   JSL SMW_HitBlockByIndex               ; $30EEAF
   BRA SMW_PlayerCollide_NoGround        ; $30EEB3
-CODE_30EEB5:
+SMW_PlayerCollide_LandOnSolid_Test_2:
   CMP.b #$32                            ; $30EEB5
-  BNE CODE_30EEBC                       ; $30EEB7
+  BNE SMW_PlayerCollide_LandOnSolid_CallPlayerTouchSolidTile; $30EEB7
   STZ.w $1909                           ; $30EEB9
-CODE_30EEBC:
+SMW_PlayerCollide_LandOnSolid_CallPlayerTouchSolidTile:
   JSL SMW_PlayerTouchSolidTile          ; $30EEBC
-CODE_30EEC0:
+SMW_PlayerCollide_LandOnSolid_Load20:
   LDY.b #$20                            ; $30EEC0
 
 SMW_PlayerCollide_Land:
   LDA.b $7D                             ; $30EEC2  $1423 switch block: $1F27,x, SMW_SpawnSprite60AtBlock, music $0C
-  BPL CODE_30EECC                       ; $30EEC4
+  BPL SMW_PlayerCollide_Land_Check1423  ; $30EEC4
   LDA.b $8D                             ; $30EEC6
   CMP.b #$02                            ; $30EEC8
-  BCC CODE_30EE76                       ; $30EECA
-CODE_30EECC:
+  BCC SMW_SetPlayerFalling_Return       ; $30EECA
+SMW_PlayerCollide_Land_Check1423:
   LDX.w $1423                           ; $30EECC
   BEQ SMW_PlayerCollide_SnapToGround    ; $30EECF
   DEX                                   ; $30EED1
   TXA                                   ; $30EED2
   AND.b #$03                            ; $30EED3
-  BEQ CODE_30EEE7                       ; $30EED5
+  BEQ SMW_PlayerCollide_Land_CheckOWProgress; $30EED5
   CMP.b #$02                            ; $30EED7
   BCS SMW_PlayerCollide_SnapToGround    ; $30EED9
   REP.b #$20                            ; $30EEDB
@@ -10018,7 +10018,7 @@ CODE_30EECC:
   SBC.w #$0010                          ; $30EEE0
   STA.b $9A                             ; $30EEE3
   SEP.b #$20                            ; $30EEE5
-CODE_30EEE7:
+SMW_PlayerCollide_Land_CheckOWProgress:
   TXA                                   ; $30EEE7
   LSR                                   ; $30EEE8
   LSR                                   ; $30EEE9
@@ -10051,62 +10051,62 @@ SMW_PlayerCollide_SnapToGround:
 
 SMW_PlayerCollide_SetSlope:
   LDA.w $E57A,y                         ; $30EF1E  $13EE/$13E1/$13ED from slope tables $30E53D/$30E4B9 by Y
-  BNE CODE_30EF2C                       ; $30EF21
+  BNE SMW_PlayerCollide_SetSlope_Set13EE; $30EF21
   LDX.w $13ED                           ; $30EF23
-  BEQ CODE_30EF42                       ; $30EF26
+  BEQ SMW_PlayerCollide_SetSlope_Set13E1; $30EF26
   LDX.b $7B                             ; $30EF28
-  BEQ CODE_30EF3F                       ; $30EF2A
-CODE_30EF2C:
+  BEQ SMW_PlayerCollide_SetSlope_Set13ED; $30EF2A
+SMW_PlayerCollide_SetSlope_Set13EE:
   STA.w $13EE                           ; $30EF2C
   LDA.b $15                             ; $30EF2F
   AND.b #$04                            ; $30EF31
-  BEQ CODE_30EF42                       ; $30EF33
+  BEQ SMW_PlayerCollide_SetSlope_Set13E1; $30EF33
   LDA.w $148F                           ; $30EF35
   ORA.w $13ED                           ; $30EF38
-  BNE CODE_30EF42                       ; $30EF3B
+  BNE SMW_PlayerCollide_SetSlope_Set13E1; $30EF3B
   LDX.b #$1C                            ; $30EF3D
-CODE_30EF3F:
+SMW_PlayerCollide_SetSlope_Set13ED:
   STX.w $13ED                           ; $30EF3F
-CODE_30EF42:
+SMW_PlayerCollide_SetSlope_Set13E1:
   LDX.w $E4F6,y                         ; $30EF42
   STX.w $13E1                           ; $30EF45
   CPY.b #$1C                            ; $30EF48
-  BCS CODE_30EF75                       ; $30EF4A
+  BCS SMW_PlayerCollide_SetSlope_Next   ; $30EF4A
   LDA.b $7B                             ; $30EF4C
-  BEQ CODE_30EF6E                       ; $30EF4E
+  BEQ SMW_PlayerCollide_SetSlope_CheckPlayerYSpeed; $30EF4E
   LDA.w $E57A,y                         ; $30EF50
-  BEQ CODE_30EF6E                       ; $30EF53
+  BEQ SMW_PlayerCollide_SetSlope_CheckPlayerYSpeed; $30EF53
   EOR.b $7B                             ; $30EF55
-  BPL CODE_30EF6E                       ; $30EF57
+  BPL SMW_PlayerCollide_SetSlope_CheckPlayerYSpeed; $30EF57
   STX.w $13E5                           ; $30EF59
   LDA.b $7B                             ; $30EF5C
-  BPL CODE_30EF63                       ; $30EF5E
+  BPL SMW_PlayerCollide_SetSlope_Test   ; $30EF5E
   EOR.b #$FF                            ; $30EF60
   INC                                   ; $30EF62
-CODE_30EF63:
+SMW_PlayerCollide_SetSlope_Test:
   CMP.b #$34                            ; $30EF63
-  BCC CODE_30EF6C                       ; $30EF65
+  BCC SMW_PlayerCollide_SetSlope_Load20 ; $30EF65
   LDA.w $E538,y                         ; $30EF67
-  BRA CODE_30EF9D                       ; $30EF6A
-CODE_30EF6C:
+  BRA SMW_PlayerCollide_SetSlope_SetPlayerYSpeed; $30EF6A
+SMW_PlayerCollide_SetSlope_Load20:
   LDY.b #$20                            ; $30EF6C
-CODE_30EF6E:
+SMW_PlayerCollide_SetSlope_CheckPlayerYSpeed:
   LDA.b $7D                             ; $30EF6E
   CMP.w $E517,y                         ; $30EF70
-  BCC CODE_30EF78                       ; $30EF73
-CODE_30EF75:
+  BCC SMW_PlayerCollide_SetSlope_Check8E; $30EF73
+SMW_PlayerCollide_SetSlope_Next:
   LDA.w $E517,y                         ; $30EF75
-CODE_30EF78:
+SMW_PlayerCollide_SetSlope_Check8E:
   LDX.b $8E                             ; $30EF78
-  BPL CODE_30EF9D                       ; $30EF7A
+  BPL SMW_PlayerCollide_SetSlope_SetPlayerYSpeed; $30EF7A
   INC.w $140E                           ; $30EF7C
   PHA                                   ; $30EF7F
   REP.b #$20                            ; $30EF80
   LDA.w $17BE                           ; $30EF82
   AND.w #$FF00                          ; $30EF85
-  BPL CODE_30EF8D                       ; $30EF88
+  BPL SMW_PlayerCollide_SetSlope_SetPlayerX; $30EF88
   ORA.w #$00FF                          ; $30EF8A
-CODE_30EF8D:
+SMW_PlayerCollide_SetSlope_SetPlayerX:
   XBA                                   ; $30EF8D
   EOR.w #$FFFF                          ; $30EF8E
   INC                                   ; $30EF91
@@ -10117,12 +10117,12 @@ CODE_30EF8D:
   PLA                                   ; $30EF99
   CLC                                   ; $30EF9A
   ADC.b #$28                            ; $30EF9B
-CODE_30EF9D:
+SMW_PlayerCollide_SetSlope_SetPlayerYSpeed:
   STA.b $7D                             ; $30EF9D
   TAX                                   ; $30EF9F
-  BPL CODE_30EFA5                       ; $30EFA0
+  BPL SMW_PlayerCollide_SetSlope_Clear18B5; $30EFA0
   INC.w $13EF                           ; $30EFA2
-CODE_30EFA5:
+SMW_PlayerCollide_SetSlope_Clear18B5:
   STZ.w $18B5                           ; $30EFA5
   STZ.b $72                             ; $30EFA8
   STZ.b $74                             ; $30EFAA
@@ -10131,46 +10131,46 @@ CODE_30EFA5:
   LDA.b #$04                            ; $30EFB2
   TSB.b $77                             ; $30EFB4
   LDY.w $1407                           ; $30EFB6
-  BNE CODE_30EFD6                       ; $30EFB9
+  BNE SMW_PlayerCollide_SetSlope_Clear1697_2; $30EFB9
   LDA.w $187A                           ; $30EFBB
-  BEQ CODE_30EFD2                       ; $30EFBE
+  BEQ SMW_PlayerCollide_SetSlope_Clear1697; $30EFBE
   LDA.b $8F                             ; $30EFC0
-  BEQ CODE_30EFD2                       ; $30EFC2
+  BEQ SMW_PlayerCollide_SetSlope_Clear1697; $30EFC2
   LDA.w $18E7                           ; $30EFC4
-  BEQ CODE_30EFD2                       ; $30EFC7
+  BEQ SMW_PlayerCollide_SetSlope_Clear1697; $30EFC7
   JSL SMW_SpawnQuakeBelowMario          ; $30EFC9
   LDA.b #$25                            ; $30EFCD
   STA.w $1DFC                           ; $30EFCF
-CODE_30EFD2:
+SMW_PlayerCollide_SetSlope_Clear1697:
   STZ.w $1697                           ; $30EFD2
   RTS                                   ; $30EFD5
-CODE_30EFD6:
+SMW_PlayerCollide_SetSlope_Clear1697_2:
   STZ.w $1697                           ; $30EFD6
   STZ.w $1407                           ; $30EFD9
   CPY.b #$05                            ; $30EFDC
-  BCS CODE_30EFEB                       ; $30EFDE
+  BCS SMW_PlayerCollide_SetSlope_Check8F; $30EFDE
   LDA.b $19                             ; $30EFE0
   CMP.b #$02                            ; $30EFE2
-  BNE CODE_30EFEA                       ; $30EFE4
+  BNE SMW_PlayerCollide_SetSlope_Return ; $30EFE4
   SEC                                   ; $30EFE6
   ROR.w $13ED                           ; $30EFE7
-CODE_30EFEA:
+SMW_PlayerCollide_SetSlope_Return:
   RTS                                   ; $30EFEA
-CODE_30EFEB:
+SMW_PlayerCollide_SetSlope_Check8F:
   LDA.b $8F                             ; $30EFEB
-  BEQ CODE_30EFF8                       ; $30EFED
+  BEQ SMW_PlayerCollide_SetSlope_Return_2; $30EFED
   JSL SMW_ShakeGroundKnockSprites       ; $30EFEF
   LDA.b #$09                            ; $30EFF3
   STA.w $1DFC                           ; $30EFF5
-CODE_30EFF8:
+SMW_PlayerCollide_SetSlope_Return_2:
   RTS                                   ; $30EFF8
 
 SMW_PlayerConveyorMove:
   LDX.w $1693                           ; $30EFF9  tiles $CE-$D1 under the player: SMW_MovePlayerByConveyor
   CPX.b #$CE                            ; $30EFFC
-  BCC CODE_30F024                       ; $30EFFE
+  BCC SMW_MovePlayerByConveyor_Return   ; $30EFFE
   CPX.b #$D2                            ; $30F000
-  BCS CODE_30F024                       ; $30F002
+  BCS SMW_MovePlayerByConveyor_Return   ; $30F002
   TXA                                   ; $30F004
   SEC                                   ; $30F005
   SBC.b #$CC                            ; $30F006
@@ -10180,7 +10180,7 @@ SMW_PlayerConveyorMove:
 SMW_MovePlayerByConveyor:
   LDA.b $13                             ; $30F00A  every 4 frames $94/$96 += tables $30E913/$30E91F by X
   AND.b #$03                            ; $30F00C
-  BNE CODE_30F024                       ; $30F00E
+  BNE SMW_MovePlayerByConveyor_Return   ; $30F00E
   REP.b #$20                            ; $30F010
   LDA.b $94                             ; $30F012
   CLC                                   ; $30F014
@@ -10191,25 +10191,25 @@ SMW_MovePlayerByConveyor:
   ADC.w $E95C,x                         ; $30F01D
   STA.b $96                             ; $30F020
   SEP.b #$20                            ; $30F022
-CODE_30F024:
+SMW_MovePlayerByConveyor_Return:
   RTS                                   ; $30F024
 
 SMW_PlayerWallRunCheckTile:
   JSR SMW_GetTileAtPlayerPoint          ; $30F025  collectible, or solid -> SMW_HitBlock + SMW_PlayerEndWallRun
-  BNE CODE_30F02D                       ; $30F028
+  BNE SMW_PlayerWallRunCheckTile_Test   ; $30F028
   JMP SMW_PlayerTouchCollectible        ; $30F02A
-CODE_30F02D:
+SMW_PlayerWallRunCheckTile_Test:
   CPY.b #$11                            ; $30F02D
-  BCC CODE_30F041                       ; $30F02F
+  BCC SMW_PlayerWallRunCheckTile_Return ; $30F02F
   CPY.b #$6E                            ; $30F031
-  BCS CODE_30F041                       ; $30F033
+  BCS SMW_PlayerWallRunCheckTile_Return ; $30F033
   TYA                                   ; $30F035
   LDY.b #$00                            ; $30F036
   JSL SMW_HitBlock                      ; $30F038
   PLA                                   ; $30F03C
   PLA                                   ; $30F03D
   JMP SMW_PlayerEndWallRun              ; $30F03E
-CODE_30F041:
+SMW_PlayerWallRunCheckTile_Return:
   RTS                                   ; $30F041
 
 SMW_PlayerCheckWallRunTile:
@@ -10217,20 +10217,20 @@ SMW_PlayerCheckWallRunTile:
   SEC                                   ; $30F043
   SBC.b #$0E                            ; $30F044
   CMP.b #$02                            ; $30F046
-  BCS CODE_30F089                       ; $30F048
+  BCS SMW_PlayerCheckWallRunTile_Return ; $30F048
   EOR.b #$01                            ; $30F04A
   CMP.b $76                             ; $30F04C
-  BNE CODE_30F089                       ; $30F04E
+  BNE SMW_PlayerCheckWallRunTile_Return ; $30F04E
   TAX                                   ; $30F050
   LSR                                   ; $30F051
   LDA.b $92                             ; $30F052
-  BCC CODE_30F058                       ; $30F054
+  BCC SMW_PlayerCheckWallRunTile_Test   ; $30F054
   EOR.b #$0F                            ; $30F056
-CODE_30F058:
+SMW_PlayerCheckWallRunTile_Test:
   CMP.b #$09                            ; $30F058
-  BCS CODE_30F089                       ; $30F05A
+  BCS SMW_PlayerCheckWallRunTile_Return ; $30F05A
   LDA.w $187A                           ; $30F05C
-  BEQ CODE_30F072                       ; $30F05F
+  BEQ SMW_PlayerCheckWallRunTile_CheckPlayerXSpeed; $30F05F
   LDA.b #$08                            ; $30F061
   STA.w $1DFC                           ; $30F063
   LDA.b #$80                            ; $30F066
@@ -10239,89 +10239,89 @@ CODE_30F058:
   PLA                                   ; $30F06D
   PLA                                   ; $30F06E
   JMP SMW_SetPlayerFalling              ; $30F06F
-CODE_30F072:
+SMW_PlayerCheckWallRunTile_CheckPlayerXSpeed:
   LDA.b $7B                             ; $30F072
   SEC                                   ; $30F074
   SBC.w $EAF6,x                         ; $30F075
   EOR.w $EAF6,x                         ; $30F078
-  BMI CODE_30F089                       ; $30F07B
+  BMI SMW_PlayerCheckWallRunTile_Return ; $30F07B
   LDA.w $148F                           ; $30F07D
   ORA.b $73                             ; $30F080
-  BNE CODE_30F089                       ; $30F082
+  BNE SMW_PlayerCheckWallRunTile_Return ; $30F082
   INX                                   ; $30F084
   INX                                   ; $30F085
   STX.w $13E3                           ; $30F086
-CODE_30F089:
+SMW_PlayerCheckWallRunTile_Return:
   RTS                                   ; $30F089
 
 SMW_IsTileInTable_30EAC1:
   PHX                                   ; $30F08A  C set if A is one of the 26 bytes at $30EAC1
   LDX.b #$19                            ; $30F08B
-CODE_30F08D:
-  CMP.l DATA_30EAFE,x                   ; $30F08D
-  BEQ CODE_30F097                       ; $30F091
+SMW_IsTileInTable_30EAC1_Loop:
+  CMP.l SMW_IsTileInTable_30EAC1_Limit,x; $30F08D
+  BEQ SMW_IsTileInTable_30EAC1_Return   ; $30F091
   DEX                                   ; $30F093
-  BPL CODE_30F08D                       ; $30F094
+  BPL SMW_IsTileInTable_30EAC1_Loop     ; $30F094
   CLC                                   ; $30F096
-CODE_30F097:
+SMW_IsTileInTable_30EAC1_Return:
   PLX                                   ; $30F097
   RTL                                   ; $30F098
-DATA_30F099:
+SMW_HitBlockByIndex_Temp04Table:
 ; data, 36 bytes (extent guessed); from read at $30F1D2
   incbin "!baserom":$187099..$1870BD    ; $30F099-$30F0BC (36 bytes)  same bytes as USA $30:F05C; USA evidence: read at $30:F195; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
-DATA_30F0BD:
+SMW_HitBlockByIndex_Table:
 ; data, 36 bytes (extent guessed); from read at $30F1D8
   incbin "!baserom":$1870BD..$1870E1    ; $30F0BD-$30F0E0 (36 bytes)  same bytes as USA $30:F080; USA evidence: read at $30:F19B; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
-DATA_30F0E1:
+SMW_HitBlockByIndex_Table_2:
 ; data, 36 bytes (extent guessed); from read at $30F1C4
   incbin "!baserom":$1870E1..$187105    ; $30F0E1-$30F104 (36 bytes)  same bytes as USA $30:F0A4; USA evidence: read at $30:F187; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
-DATA_30F105:
+SMW_HitBlockByIndex_Temp07Table:
 ; data, 36 bytes (extent guessed); from read at $30F1CC
   incbin "!baserom":$187105..$187129    ; $30F105-$30F128 (36 bytes)  same bytes as USA $30:F0C8; USA evidence: read at $30:F18F; parallel 36-byte block tables of SMW_HitBlockByIndex ($30:F17F), same X
-DATA_30F129:
+SMW_HitBlockByIndex_Table_3:
 ; data, 12 bytes (extent guessed); from read at $30F1BF
   incbin "!baserom":$187129..$187135    ; $30F129-$30F134 (12 bytes)  same bytes as USA $30:F0EC; USA evidence: SMW_HitBlockByIndex tables: $F0EC (16 bytes, Y at $30:F182 and X = $9A>>4 at $30:F20E), $F0F8 (X = 7..0 at $30:F256), $F100 (32 bytes, X = 9-bit position >> 4 at $30:F1B6)
-DATA_30F135:
+SMW_HitBlockByIndex_BlockXTable:
 ; data, 8 bytes (extent guessed); from read at $30F293
   incbin "!baserom":$187135..$18713D    ; $30F135-$30F13C (8 bytes)
-DATA_30F13D:
+SMW_HitBlockByIndex_Table_4:
 ; data, 32 bytes (extent guessed); from read at $30F1F3
   incbin "!baserom":$18713D..$18715D    ; $30F13D-$30F15C (32 bytes)
 
 SMW_PlayerTouchSolidTile:
   XBA                                   ; $30F15D  riding Yoshi -> SMW_HitBlock directly
   LDA.w $187A                           ; $30F15E
-  BNE CODE_30F19C                       ; $30F161
+  BNE SMW_CheckHurtTileOrHitBlock_Next  ; $30F161
   XBA                                   ; $30F163
 
 SMW_CheckHurtTileOrHitBlock:
   CMP.b #$2F                            ; $30F164  $2F, $59-$5B (tilesets 5/$0D), $5C and $66-$69 (tileset 1) -> SMW_HurtPlayer
-  BEQ CODE_30F191                       ; $30F166
+  BEQ SMW_CheckHurtTileOrHitBlock_CallHurtPlayer; $30F166
   CMP.b #$59                            ; $30F168
-  BCC CODE_30F181                       ; $30F16A
+  BCC SMW_CheckHurtTileOrHitBlock_Test_2; $30F16A
   CMP.b #$5C                            ; $30F16C
-  BCS CODE_30F17D                       ; $30F16E
+  BCS SMW_CheckHurtTileOrHitBlock_Test  ; $30F16E
   XBA                                   ; $30F170
   LDA.w $1931                           ; $30F171
   CMP.b #$05                            ; $30F174
-  BEQ CODE_30F191                       ; $30F176
+  BEQ SMW_CheckHurtTileOrHitBlock_CallHurtPlayer; $30F176
   CMP.b #$0D                            ; $30F178
-  BEQ CODE_30F191                       ; $30F17A
+  BEQ SMW_CheckHurtTileOrHitBlock_CallHurtPlayer; $30F17A
   XBA                                   ; $30F17C
-CODE_30F17D:
+SMW_CheckHurtTileOrHitBlock_Test:
   CMP.b #$5D                            ; $30F17D
-  BCC CODE_30F189                       ; $30F17F
-CODE_30F181:
+  BCC SMW_CheckHurtTileOrHitBlock_CheckTileset; $30F17F
+SMW_CheckHurtTileOrHitBlock_Test_2:
   CMP.b #$66                            ; $30F181
   BCC SMW_HitBlock                      ; $30F183
   CMP.b #$6A                            ; $30F185
   BCS SMW_HitBlock                      ; $30F187
-CODE_30F189:
+SMW_CheckHurtTileOrHitBlock_CheckTileset:
   XBA                                   ; $30F189
   LDA.w $1931                           ; $30F18A
   CMP.b #$01                            ; $30F18D
-  BNE CODE_30F19C                       ; $30F18F
-CODE_30F191:
+  BNE SMW_CheckHurtTileOrHitBlock_Next  ; $30F18F
+SMW_CheckHurtTileOrHitBlock_CallHurtPlayer:
   PHB                                   ; $30F191
   LDA.b #$31                            ; $30F192
   PHA                                   ; $30F194
@@ -10329,7 +10329,7 @@ CODE_30F191:
   JSL SMW_HurtPlayer                    ; $30F196
   PLB                                   ; $30F19A
   RTL                                   ; $30F19B
-CODE_30F19C:
+SMW_CheckHurtTileOrHitBlock_Next:
   XBA                                   ; $30F19C
 
 SMW_HitBlock:
@@ -10340,40 +10340,40 @@ SMW_HitBlock:
   XBA                                   ; $30F1A4
   PHX                                   ; $30F1A5
   LDX.w $1931                           ; $30F1A6
-  LDA.l DATA_30A61E,x                   ; $30F1A9
+  LDA.l SMW_HitBlock_Table,x            ; $30F1A9
   PLX                                   ; $30F1AD
   AND.b #$03                            ; $30F1AE
-  BEQ CODE_30F1B3                       ; $30F1B0
+  BEQ SMW_HitBlock_Test                 ; $30F1B0
   RTL                                   ; $30F1B2
-CODE_30F1B3:
+SMW_HitBlock_Test:
   XBA                                   ; $30F1B3
   SBC.b #$59                            ; $30F1B4
   CMP.b #$02                            ; $30F1B6
-  BCS CODE_30F235                       ; $30F1B8
+  BCS SMW_HitBlock_Done_Return          ; $30F1B8
   ADC.b #$22                            ; $30F1BA
 
 SMW_HitBlockByIndex:
   PHX                                   ; $30F1BC  A = block index: tables $30F0EC/$30F0A4/$30F0C8/$30F05C/$30F080
   PHA                                   ; $30F1BD
   TYX                                   ; $30F1BE
-  LDA.l DATA_30F129,x                   ; $30F1BF
+  LDA.l SMW_HitBlockByIndex_Table_3,x   ; $30F1BF
   PLX                                   ; $30F1C3
-  AND.l DATA_30F0E1,x                   ; $30F1C4
+  AND.l SMW_HitBlockByIndex_Table_2,x   ; $30F1C4
   BEQ SMW_HitBlock_Done                 ; $30F1C8
   STY.b $06                             ; $30F1CA
-  LDA.l DATA_30F105,x                   ; $30F1CC
+  LDA.l SMW_HitBlockByIndex_Temp07Table,x; $30F1CC
   STA.b $07                             ; $30F1D0
-  LDA.l DATA_30F099,x                   ; $30F1D2
+  LDA.l SMW_HitBlockByIndex_Temp04Table,x; $30F1D2
   STA.b $04                             ; $30F1D6
-  LDA.l DATA_30F0BD,x                   ; $30F1D8
-  BPL CODE_30F1F7                       ; $30F1DC
+  LDA.l SMW_HitBlockByIndex_Table,x     ; $30F1D8
+  BPL SMW_HitBlockByIndex_Test          ; $30F1DC
   CMP.b #$FF                            ; $30F1DE
-  BNE CODE_30F1EB                       ; $30F1E0
+  BNE SMW_HitBlockByIndex_ReadBlockX    ; $30F1E0
   LDA.b #$05                            ; $30F1E2
   LDY.w $0DC0                           ; $30F1E4
-  BEQ CODE_30F20D                       ; $30F1E7
-  BRA CODE_30F20B                       ; $30F1E9
-CODE_30F1EB:
+  BEQ SMW_HitBlockByIndex_SetTemp05     ; $30F1E7
+  BRA SMW_HitBlockByIndex_Load06        ; $30F1E9
+SMW_HitBlockByIndex_ReadBlockX:
   LSR                                   ; $30F1EB
   LDA.b $9A                             ; $30F1EC
   ROR                                   ; $30F1EE
@@ -10381,38 +10381,38 @@ CODE_30F1EB:
   LSR                                   ; $30F1F0
   LSR                                   ; $30F1F1
   TAX                                   ; $30F1F2
-  LDA.l DATA_30F13D,x                   ; $30F1F3
-CODE_30F1F7:
+  LDA.l SMW_HitBlockByIndex_Table_4,x   ; $30F1F3
+SMW_HitBlockByIndex_Test:
   LSR                                   ; $30F1F7
-  BCC CODE_30F20D                       ; $30F1F8
+  BCC SMW_HitBlockByIndex_SetTemp05     ; $30F1F8
   CMP.b #$03                            ; $30F1FA
-  BEQ CODE_30F206                       ; $30F1FC
+  BEQ SMW_HitBlockByIndex_CheckStarTimer; $30F1FC
   LDY.b $19                             ; $30F1FE
-  BNE CODE_30F20D                       ; $30F200
+  BNE SMW_HitBlockByIndex_SetTemp05     ; $30F200
   LDA.b #$01                            ; $30F202
-  BRA CODE_30F20D                       ; $30F204
-CODE_30F206:
+  BRA SMW_HitBlockByIndex_SetTemp05     ; $30F204
+SMW_HitBlockByIndex_CheckStarTimer:
   LDY.w $1490                           ; $30F206
-  BNE CODE_30F20D                       ; $30F209
-CODE_30F20B:
+  BNE SMW_HitBlockByIndex_SetTemp05     ; $30F209
+SMW_HitBlockByIndex_Load06:
   LDA.b #$06                            ; $30F20B
-CODE_30F20D:
+SMW_HitBlockByIndex_SetTemp05:
   STA.b $05                             ; $30F20D
   CMP.b #$05                            ; $30F20F
-  BNE CODE_30F217                       ; $30F211
+  BNE SMW_HitBlockByIndex_ModifyBlockX  ; $30F211
   LDA.b #$16                            ; $30F213
   STA.b $07                             ; $30F215
-CODE_30F217:
+SMW_HitBlockByIndex_ModifyBlockX:
   TAY                                   ; $30F217
   LDA.b #$0F                            ; $30F218
   TRB.b $9A                             ; $30F21A
   TRB.b $98                             ; $30F21C
   CPY.b #$06                            ; $30F21E
-  BNE CODE_30F229                       ; $30F220
+  BNE SMW_HitBlockByIndex_CallSpawnBounceSprite; $30F220
   LDY.w $1931                           ; $30F222
   CPY.b #$04                            ; $30F225
-  BEQ CODE_30F236                       ; $30F227
-CODE_30F229:
+  BEQ SMW_HitBlockByIndex_ReadBlockY    ; $30F227
+SMW_HitBlockByIndex_CallSpawnBounceSprite:
   PHB                                   ; $30F229
   LDA.b #$32                            ; $30F22A
   PHA                                   ; $30F22C
@@ -10423,9 +10423,9 @@ CODE_30F229:
 SMW_HitBlock_Done:
   PLX                                   ; $30F233  PLX, CLC, RTL
   CLC                                   ; $30F234
-CODE_30F235:
+SMW_HitBlock_Done_Return:
   RTL                                   ; $30F235
-CODE_30F236:
+SMW_HitBlockByIndex_ReadBlockY:
   LDA.b $99                             ; $30F236
   LSR                                   ; $30F238
   LDA.b $98                             ; $30F239
@@ -10441,28 +10441,28 @@ CODE_30F236:
   LSR                                   ; $30F246
   TAX                                   ; $30F247
   LDA.w $13F3,y                         ; $30F248
-  ORA.l DATA_30F129,x                   ; $30F24B
+  ORA.l SMW_HitBlockByIndex_Table_3,x   ; $30F24B
   LDX.w $13F3,y                         ; $30F24F
   STA.w $13F3,y                         ; $30F252
   CMP.b #$FF                            ; $30F255
-  BNE CODE_30F263                       ; $30F257
+  BNE SMW_HitBlockByIndex_Check141B     ; $30F257
   LDA.b #$05                            ; $30F259
   STA.b $05                             ; $30F25B
-CODE_30F25D:
+SMW_HitBlockByIndex_SetTemp07:
   LDA.b #$17                            ; $30F25D
   STA.b $07                             ; $30F25F
-  BRA CODE_30F229                       ; $30F261
-CODE_30F263:
+  BRA SMW_HitBlockByIndex_CallSpawnBounceSprite; $30F261
+SMW_HitBlockByIndex_Check141B:
   LDA.w $141B                           ; $30F263
-  BNE CODE_30F273                       ; $30F266
+  BNE SMW_HitBlockByIndex_SetSound1DFC  ; $30F266
   TXA                                   ; $30F268
-  BEQ CODE_30F26D                       ; $30F269
+  BEQ SMW_HitBlockByIndex_CheckFrameCounter; $30F269
   LDA.b #$02                            ; $30F26B
-CODE_30F26D:
+SMW_HitBlockByIndex_CheckFrameCounter:
   EOR.b #$03                            ; $30F26D
   AND.b $13                             ; $30F26F
-  BNE CODE_30F25D                       ; $30F271
-CODE_30F273:
+  BNE SMW_HitBlockByIndex_SetTemp07     ; $30F271
+SMW_HitBlockByIndex_SetSound1DFC:
   LDA.b #$2A                            ; $30F273
   STA.w $1DFC                           ; $30F275
   PHY                                   ; $30F278
@@ -10476,41 +10476,41 @@ CODE_30F273:
   PLY                                   ; $30F285
   LDX.b #$07                            ; $30F286
   LDA.w $13F3,y                         ; $30F288
-CODE_30F28B:
+SMW_HitBlockByIndex_Loop:
   LSR                                   ; $30F28B
-  BCS CODE_30F29E                       ; $30F28C
+  BCS SMW_HitBlockByIndex_Test_2        ; $30F28C
   PHA                                   ; $30F28E
   LDA.b #$0D                            ; $30F28F
   STA.b $9C                             ; $30F291
-  LDA.l DATA_30F135,x                   ; $30F293
+  LDA.l SMW_HitBlockByIndex_BlockXTable,x; $30F293
   STA.b $9A                             ; $30F297
   JSL SMW_ChangeMap16Tile               ; $30F299
   PLA                                   ; $30F29D
-CODE_30F29E:
+SMW_HitBlockByIndex_Test_2:
   DEX                                   ; $30F29E
-  BPL CODE_30F28B                       ; $30F29F
+  BPL SMW_HitBlockByIndex_Loop          ; $30F29F
   JMP SMW_HitBlock_Done                 ; $30F2A1
 
 SMW_TryGrabThrowBlock:
   CPY.b #$2E                            ; $30F2A4  tile $2E + X/Y press, not carrying: SMW_SpawnThrowBlockInHands, Map16 change 2
-  BNE CODE_30F2C8                       ; $30F2A6
+  BNE SMW_TryGrabThrowBlock_Return      ; $30F2A6
   BIT.b $16                             ; $30F2A8
-  BVC CODE_30F2C8                       ; $30F2AA
+  BVC SMW_TryGrabThrowBlock_Return      ; $30F2AA
   LDA.w $148F                           ; $30F2AC
   ORA.w $187A                           ; $30F2AF
-  BNE CODE_30F2C8                       ; $30F2B2
+  BNE SMW_TryGrabThrowBlock_Return      ; $30F2B2
   LDA.b #$32                            ; $30F2B4
   PHA                                   ; $30F2B6
   PLB                                   ; $30F2B7
   JSL SMW_SpawnThrowBlockInHands        ; $30F2B8
-  BMI CODE_30F2C6                       ; $30F2BC
+  BMI SMW_TryGrabThrowBlock_Next        ; $30F2BC
   LDA.b #$02                            ; $30F2BE
   STA.b $9C                             ; $30F2C0
   JSL SMW_ChangeMap16Tile               ; $30F2C2
-CODE_30F2C6:
+SMW_TryGrabThrowBlock_Next:
   PHK                                   ; $30F2C6
   PLB                                   ; $30F2C7
-CODE_30F2C8:
+SMW_TryGrabThrowBlock_Return:
   RTS                                   ; $30F2C8
 
 SMW_PlayerTouch1UpCheckpoint:
@@ -10518,30 +10518,30 @@ SMW_PlayerTouch1UpCheckpoint:
   SEC                                   ; $30F2CA
   SBC.b #$6F                            ; $30F2CB
   CMP.b #$04                            ; $30F2CD
-  BCS CODE_30F2FD                       ; $30F2CF
+  BCS SMW_PlayerTouch1UpCheckpoint_Load01; $30F2CF
   CMP.w $1421                           ; $30F2D1
-  BEQ CODE_30F2E5                       ; $30F2D4
+  BEQ SMW_PlayerTouch1UpCheckpoint_SetOneUpCheckpoint; $30F2D4
   INC                                   ; $30F2D6
   CMP.w $1421                           ; $30F2D7
-  BEQ CODE_30F2FC                       ; $30F2DA
+  BEQ SMW_PlayerTouch1UpCheckpoint_Return; $30F2DA
   LDA.w $1421                           ; $30F2DC
   CMP.b #$04                            ; $30F2DF
-  BCS CODE_30F2FC                       ; $30F2E1
+  BCS SMW_PlayerTouch1UpCheckpoint_Return; $30F2E1
   LDA.b #$FF                            ; $30F2E3
-CODE_30F2E5:
+SMW_PlayerTouch1UpCheckpoint_SetOneUpCheckpoint:
   INC                                   ; $30F2E5
   STA.w $1421                           ; $30F2E6
   CMP.b #$04                            ; $30F2E9
-  BNE CODE_30F2FC                       ; $30F2EB
+  BNE SMW_PlayerTouch1UpCheckpoint_Return; $30F2EB
   PHX                                   ; $30F2ED
   JSL SMW_SpawnSprite78AtMario          ; $30F2EE
   JSR SMW_GetLevelFlagBit               ; $30F2F2
   ORA.w $1F3C,y                         ; $30F2F5
   STA.w $1F3C,y                         ; $30F2F8
   PLX                                   ; $30F2FB
-CODE_30F2FC:
+SMW_PlayerTouch1UpCheckpoint_Return:
   RTS                                   ; $30F2FC
-CODE_30F2FD:
+SMW_PlayerTouch1UpCheckpoint_Load01:
   LDA.b #$01                            ; $30F2FD
 
 SMW_PlayerTouchTileFlags8A:
@@ -10552,36 +10552,36 @@ SMW_PlayerTouchTileFlags8A:
 
 SMW_TouchMidwayBar:
   CPY.b #$38                            ; $30F306  tile $38: erase, smoke, SMW_SetMidwayFlag, small -> big, sound 5
-  BNE CODE_30F32B                       ; $30F308
+  BNE SMW_TouchMidwayBar_Test           ; $30F308
   LDA.b #$02                            ; $30F30A
   STA.b $9C                             ; $30F30C
   JSL SMW_ChangeMap16Tile               ; $30F30E
   JSR SMW_SpawnSmoke5AtBlock            ; $30F312
   LDA.w $13CD                           ; $30F315
-  BEQ CODE_30F31D                       ; $30F318
+  BEQ SMW_TouchMidwayBar_CheckPowerup   ; $30F318
   JSR SMW_SetMidwayFlag                 ; $30F31A
-CODE_30F31D:
+SMW_TouchMidwayBar_CheckPowerup:
   LDA.b $19                             ; $30F31D
-  BNE CODE_30F325                       ; $30F31F
+  BNE SMW_TouchMidwayBar_SetSound1DF9   ; $30F31F
   LDA.b #$01                            ; $30F321
   STA.b $19                             ; $30F323
-CODE_30F325:
+SMW_TouchMidwayBar_SetSound1DF9:
   LDA.b #$05                            ; $30F325
   STA.w $1DF9                           ; $30F327
   RTS                                   ; $30F32A
-CODE_30F32B:
+SMW_TouchMidwayBar_Test:
   CPY.b #$06                            ; $30F32B
-  BEQ CODE_30F339                       ; $30F32D
+  BEQ SMW_TouchMidwayBar_Test_2         ; $30F32D
   CPY.b #$07                            ; $30F32F
   BCC SMW_PlayerTouchCollectible        ; $30F331
   CPY.b #$1D                            ; $30F333
   BCS SMW_PlayerTouchCollectible        ; $30F335
   ORA.b #$80                            ; $30F337
-CODE_30F339:
+SMW_TouchMidwayBar_Test_2:
   CMP.b #$01                            ; $30F339
-  BNE CODE_30F33F                       ; $30F33B
+  BNE SMW_TouchMidwayBar_Modify8B       ; $30F33B
   ORA.b #$18                            ; $30F33D
-CODE_30F33F:
+SMW_TouchMidwayBar_Modify8B:
   TSB.b $8B                             ; $30F33F
   LDA.b $93                             ; $30F341
   STA.b $8C                             ; $30F343
@@ -10589,12 +10589,12 @@ CODE_30F33F:
 
 SMW_PlayerTouchCollectible:
   CPY.b #$2F                            ; $30F346  coin tiles $2A-$2E (P-switch $14AD), tile $6E: score $0F, INC $13C5, level bit $1FEE
-  BCS CODE_30F34E                       ; $30F348
+  BCS SMW_PlayerTouchCollectible_Test   ; $30F348
   CPY.b #$2A                            ; $30F34A
-  BCS CODE_30F368                       ; $30F34C
-CODE_30F34E:
+  BCS SMW_PlayerTouchCollectible_Test_2 ; $30F34C
+SMW_PlayerTouchCollectible_Test:
   CPY.b #$6E                            ; $30F34E
-  BNE CODE_30F3B3                       ; $30F350
+  BNE SMW_PlayerTouchCollectible_Return ; $30F350
   LDA.b #$0F                            ; $30F352
   JSL SMW_SpawnScoreAtPlayer            ; $30F354
   INC.w $13C5                           ; $30F358
@@ -10603,46 +10603,46 @@ CODE_30F34E:
   ORA.w $1FEE,y                         ; $30F35F
   STA.w $1FEE,y                         ; $30F362
   PLX                                   ; $30F365
-  BRA CODE_30F3A8                       ; $30F366
-CODE_30F368:
-  BNE CODE_30F36F                       ; $30F368
+  BRA SMW_PlayerTouchCollectible_Load01 ; $30F366
+SMW_PlayerTouchCollectible_Test_2:
+  BNE SMW_PlayerTouchCollectible_Test_3 ; $30F368
   LDA.w $14AD                           ; $30F36A
-  BEQ CODE_30F3B3                       ; $30F36D
-CODE_30F36F:
+  BEQ SMW_PlayerTouchCollectible_Return ; $30F36D
+SMW_PlayerTouchCollectible_Test_3:
   CPY.b #$2D                            ; $30F36F
-  BEQ CODE_30F37C                       ; $30F371
-  BCC CODE_30F3A4                       ; $30F373
+  BEQ SMW_PlayerTouchCollectible_CallSpawnBigCoinScore; $30F371
+  BCC SMW_PlayerTouchCollectible_CallAddCoin; $30F373
   LDA.b $98                             ; $30F375
   SEC                                   ; $30F377
   SBC.b #$10                            ; $30F378
   STA.b $98                             ; $30F37A
-CODE_30F37C:
+SMW_PlayerTouchCollectible_CallSpawnBigCoinScore:
   JSL SMW_SpawnBigCoinScore             ; $30F37C
   INC.w $1422                           ; $30F380
   LDA.w $1422                           ; $30F383
   CMP.b #$05                            ; $30F386
-  BCC CODE_30F395                       ; $30F388
+  BCC SMW_PlayerTouchCollectible_SetSound1DF9; $30F388
   PHX                                   ; $30F38A
   JSR SMW_GetLevelFlagBit               ; $30F38B
   ORA.w $1F2F,y                         ; $30F38E
   STA.w $1F2F,y                         ; $30F391
   PLX                                   ; $30F394
-CODE_30F395:
+SMW_PlayerTouchCollectible_SetSound1DF9:
   LDA.b #$1C                            ; $30F395
   STA.w $1DF9                           ; $30F397
   LDA.b #$01                            ; $30F39A
   JSL SMW_AddCoins                      ; $30F39C
   LDY.b #$18                            ; $30F3A0
-  BRA CODE_30F3AA                       ; $30F3A2
-CODE_30F3A4:
+  BRA SMW_PlayerTouchCollectible_SetBlockType; $30F3A2
+SMW_PlayerTouchCollectible_CallAddCoin:
   JSL SMW_AddCoin                       ; $30F3A4
-CODE_30F3A8:
+SMW_PlayerTouchCollectible_Load01:
   LDY.b #$01                            ; $30F3A8
-CODE_30F3AA:
+SMW_PlayerTouchCollectible_SetBlockType:
   STY.b $9C                             ; $30F3AA
   JSL SMW_ChangeMap16Tile               ; $30F3AC
   JSR SMW_SpawnSmoke5AtBlock            ; $30F3B0
-CODE_30F3B3:
+SMW_PlayerTouchCollectible_Return:
   RTS                                   ; $30F3B3
 
 SMW_SpawnBigCoinScore:
@@ -10651,9 +10651,9 @@ SMW_SpawnBigCoinScore:
   CLC                                   ; $30F3BA
   ADC.b #$09                            ; $30F3BB
   CMP.b #$0D                            ; $30F3BD
-  BCC CODE_30F3C3                       ; $30F3BF
+  BCC SMW_SpawnBigCoinScore_GoToSpawnScoreAtPlayer; $30F3BF
   LDA.b #$0D                            ; $30F3C1
-CODE_30F3C3:
+SMW_SpawnBigCoinScore_GoToSpawnScoreAtPlayer:
   BRA SMW_SpawnScoreAtPlayer            ; $30F3C3
 
 SMW_SpawnOneUpAtPlayer:
@@ -10687,31 +10687,31 @@ SMW_GetLevelFlagBit:
   LDA.w $13BF                           ; $30F3F6
   AND.b #$07                            ; $30F3F9
   TAX                                   ; $30F3FB
-  LDA.l DATA_35B35B,x                   ; $30F3FC
+  LDA.l SMW_GetLevelFlagBit_Table,x     ; $30F3FC
   RTS                                   ; $30F400
 
 SMW_CheckEnterPipeTile3F:
   CPY.b #$3F                            ; $30F401  tile $3F, on ground: pipe timer from player X within the tile
-  BNE CODE_30F3B3                       ; $30F403
+  BNE SMW_PlayerTouchCollectible_Return ; $30F403
   LDY.b $8F                             ; $30F405
-  BEQ CODE_30F40C                       ; $30F407
+  BEQ SMW_CheckEnterPipeTile3F_Test     ; $30F407
   JMP SMW_CheckEnterVerticalPipe_Exit   ; $30F409
-CODE_30F40C:
+SMW_CheckEnterPipeTile3F_Test:
   PHX                                   ; $30F40C
   TAX                                   ; $30F40D
   LDA.b $94                             ; $30F40E
   TXY                                   ; $30F410
-  BEQ CODE_30F416                       ; $30F411
+  BEQ SMW_CheckEnterPipeTile3F_Next     ; $30F411
   EOR.b #$FF                            ; $30F413
   INC                                   ; $30F415
-CODE_30F416:
+SMW_CheckEnterPipeTile3F_Next:
   AND.b #$0F                            ; $30F416
   ASL                                   ; $30F418
   CLC                                   ; $30F419
   ADC.b #$20                            ; $30F41A
   LDY.b #$05                            ; $30F41C
-  BRA CODE_30F447                       ; $30F41E
-DATA_30F420:
+  BRA SMW_CheckEnterVerticalPipe_Set88  ; $30F41E
+SMW_GetLevelFlagBit_Data:
   incbin "!baserom":$187420..$187426    ; $30F420-$30F425 (6 bytes)  same bytes as USA $30:F3E3; USA evidence: read at $30:F3F5 SBC $F3E3,y, $30:F40E AND $F3E5,x; 2 tables; emulator reads every byte
 
 SMW_CheckEnterVerticalPipe:
@@ -10720,7 +10720,7 @@ SMW_CheckEnterVerticalPipe:
   SEC                                   ; $30F428
   SBC.b #$37                            ; $30F429
   CMP.b #$02                            ; $30F42B
-  BCS CODE_30F47F                       ; $30F42D
+  BCS SMW_CheckEnterVerticalPipe_Exit_Return; $30F42D
   TAY                                   ; $30F42F
   LDA.b $92                             ; $30F430
   SBC.w $F420,y                         ; $30F432
@@ -10731,15 +10731,15 @@ SMW_CheckEnterVerticalPipe:
   TAX                                   ; $30F43B
   LDA.b #$20                            ; $30F43C
   LDY.w $187A                           ; $30F43E
-  BEQ CODE_30F445                       ; $30F441
+  BEQ SMW_CheckEnterVerticalPipe_Load06 ; $30F441
   LDA.b #$30                            ; $30F443
-CODE_30F445:
+SMW_CheckEnterVerticalPipe_Load06:
   LDY.b #$06                            ; $30F445
-CODE_30F447:
+SMW_CheckEnterVerticalPipe_Set88:
   STA.b $88                             ; $30F447
   LDA.b $15                             ; $30F449
   AND.w $F422,x                         ; $30F44B
-  BEQ CODE_30F47B                       ; $30F44E
+  BEQ SMW_CheckEnterVerticalPipe_Next   ; $30F44E
   STA.b $9D                             ; $30F450
   AND.b #$01                            ; $30F452
   STA.b $76                             ; $30F454
@@ -10747,27 +10747,27 @@ CODE_30F447:
   TXA                                   ; $30F458
   LSR                                   ; $30F459
   TAX                                   ; $30F45A
-  BNE CODE_30F46D                       ; $30F45B
+  BNE SMW_CheckEnterVerticalPipe_Set1419; $30F45B
   LDA.w $148F                           ; $30F45D
-  BEQ CODE_30F46D                       ; $30F460
+  BEQ SMW_CheckEnterVerticalPipe_Set1419; $30F460
   LDA.b $76                             ; $30F462
   EOR.b #$01                            ; $30F464
   STA.b $76                             ; $30F466
   LDA.b #$08                            ; $30F468
   STA.w $1499                           ; $30F46A
-CODE_30F46D:
+SMW_CheckEnterVerticalPipe_Set1419:
   INX                                   ; $30F46D
   STX.w $1419                           ; $30F46E
   STY.b $71                             ; $30F471
   JSR SMW_ClearControllerInput          ; $30F473
   LDA.b #$04                            ; $30F476
   STA.w $1DF9                           ; $30F478
-CODE_30F47B:
+SMW_CheckEnterVerticalPipe_Next:
   PLX                                   ; $30F47B
 
 SMW_CheckEnterVerticalPipe_Exit:
   LDY.w $1693                           ; $30F47C  LDY $1693, RTS
-CODE_30F47F:
+SMW_CheckEnterVerticalPipe_Exit_Return:
   RTS                                   ; $30F47F
 
 SMW_CheckPlayerXTileHalf:
@@ -10800,20 +10800,20 @@ SMW_GetMap16TileAtPoint:
   STZ.w $1423                           ; $30F4A4
   PHX                                   ; $30F4A7
   LDA.b $8E                             ; $30F4A8
-  BPL CODE_30F4AF                       ; $30F4AA
+  BPL SMW_GetMap16TileAtPoint_Test      ; $30F4AA
   JMP SMW_GetMap16TileAtPoint_Layer2    ; $30F4AC
-CODE_30F4AF:
-  BNE CODE_30F4E3                       ; $30F4AF
+SMW_GetMap16TileAtPoint_Test:
+  BNE SMW_GetMap16TileAtPoint_CheckBlockX; $30F4AF
   REP.b #$20                            ; $30F4B1
   LDA.b $98                             ; $30F4B3
   CMP.w #$01B0                          ; $30F4B5
   SEP.b #$20                            ; $30F4B8
-  BCS CODE_30F4DD                       ; $30F4BA
+  BCS SMW_GetMap16TileAtPoint_Next      ; $30F4BA
   AND.b #$F0                            ; $30F4BC
   STA.b $00                             ; $30F4BE
   LDX.b $9B                             ; $30F4C0
   CPX.b $5D                             ; $30F4C2
-  BCS CODE_30F4DD                       ; $30F4C4
+  BCS SMW_GetMap16TileAtPoint_Next      ; $30F4C4
   LDA.b $9A                             ; $30F4C6
   LSR                                   ; $30F4C8
   LSR                                   ; $30F4C9
@@ -10826,19 +10826,19 @@ CODE_30F4AF:
   LDA.b $99                             ; $30F4D5
   ADC.l SMW_Map16ScreenHiH,x            ; $30F4D7
   BRA SMW_GetMap16TileAtPoint_Read      ; $30F4DB
-CODE_30F4DD:
+SMW_GetMap16TileAtPoint_Next:
   PLX                                   ; $30F4DD
   LDY.b #$25                            ; $30F4DE
-CODE_30F4E0:
+SMW_GetMap16TileAtPoint_Load00:
   LDA.b #$00                            ; $30F4E0
   RTS                                   ; $30F4E2
-CODE_30F4E3:
+SMW_GetMap16TileAtPoint_CheckBlockX:
   LDA.b $9B                             ; $30F4E3
   CMP.b #$02                            ; $30F4E5
-  BCS CODE_30F524                       ; $30F4E7
+  BCS SMW_GetMap16TileAtPoint_Next_2    ; $30F4E7
   LDX.b $99                             ; $30F4E9
   CPX.b $5D                             ; $30F4EB
-  BCS CODE_30F524                       ; $30F4ED
+  BCS SMW_GetMap16TileAtPoint_Next_2    ; $30F4ED
   LDA.b $98                             ; $30F4EF
   AND.b #$F0                            ; $30F4F1
   STA.b $00                             ; $30F4F3
@@ -10867,24 +10867,24 @@ SMW_GetMap16TileAtPoint_Read:
   LDY.w $1693                           ; $30F51E
   CMP.b #$00                            ; $30F521
   RTS                                   ; $30F523
-CODE_30F524:
+SMW_GetMap16TileAtPoint_Next_2:
   PLX                                   ; $30F524
   LDY.b #$25                            ; $30F525
-  BRA CODE_30F4E0                       ; $30F527
+  BRA SMW_GetMap16TileAtPoint_Load00    ; $30F527
 
 SMW_GetMap16TileAtPoint_Layer2:
   ASL                                   ; $30F529  $8E bit 7: layer 2 tables $30BA70/$30BA8E
-  BNE CODE_30F558                       ; $30F52A
+  BNE SMW_GetMap16TileAtPoint_Layer2_CheckBlockX; $30F52A
   REP.b #$20                            ; $30F52C
   LDA.b $98                             ; $30F52E
   CMP.w #$01B0                          ; $30F530
   SEP.b #$20                            ; $30F533
-  BCS CODE_30F524                       ; $30F535
+  BCS SMW_GetMap16TileAtPoint_Next_2    ; $30F535
   AND.b #$F0                            ; $30F537
   STA.b $00                             ; $30F539
   LDX.b $9B                             ; $30F53B
   CPX.b #$10                            ; $30F53D
-  BCS CODE_30F524                       ; $30F53F
+  BCS SMW_GetMap16TileAtPoint_Next_2    ; $30F53F
   LDA.b $9A                             ; $30F541
   LSR                                   ; $30F543
   LSR                                   ; $30F544
@@ -10897,13 +10897,13 @@ SMW_GetMap16TileAtPoint_Layer2:
   LDA.b $99                             ; $30F550
   ADC.l SMW_Map16ScreenHiH2,x           ; $30F552
   BRA SMW_GetMap16TileAtPoint_Read      ; $30F556
-CODE_30F558:
+SMW_GetMap16TileAtPoint_Layer2_CheckBlockX:
   LDA.b $9B                             ; $30F558
   CMP.b #$02                            ; $30F55A
-  BCS CODE_30F524                       ; $30F55C
+  BCS SMW_GetMap16TileAtPoint_Next_2    ; $30F55C
   LDX.b $99                             ; $30F55E
   CPX.b #$0E                            ; $30F560
-  BCS CODE_30F524                       ; $30F562
+  BCS SMW_GetMap16TileAtPoint_Next_2    ; $30F562
   LDA.b $98                             ; $30F564
   AND.b #$F0                            ; $30F566
   STA.b $00                             ; $30F568
@@ -10922,51 +10922,51 @@ CODE_30F558:
 
 SMW_RemapMap16ForPSwitch:
   TAY                                   ; $30F582  page A: coin $2B <-> block $132 by $14AD/$14AE, $29 -> $24, $EC-$FB sets $1423
-  BNE CODE_30F5B4                       ; $30F583
+  BNE SMW_RemapMap16ForPSwitch_CheckMap16Tile; $30F583
   LDY.w $1693                           ; $30F585
   CPY.b #$29                            ; $30F588
-  BNE CODE_30F597                       ; $30F58A
+  BNE SMW_RemapMap16ForPSwitch_Test     ; $30F58A
   LDY.w $14AD                           ; $30F58C
-  BEQ CODE_30F5D1                       ; $30F58F
+  BEQ SMW_RemapMap16ForPSwitch_Return   ; $30F58F
   LDA.b #$24                            ; $30F591
   STA.w $1693                           ; $30F593
   RTL                                   ; $30F596
-CODE_30F597:
+SMW_RemapMap16ForPSwitch_Test:
   CPY.b #$2B                            ; $30F597
-  BEQ CODE_30F5A9                       ; $30F599
+  BEQ SMW_RemapMap16ForPSwitch_Check14AD; $30F599
   TYA                                   ; $30F59B
   SEC                                   ; $30F59C
   SBC.b #$EC                            ; $30F59D
   CMP.b #$10                            ; $30F59F
-  BCS CODE_30F5CF                       ; $30F5A1
+  BCS SMW_RemapMap16ForPSwitch_Load00   ; $30F5A1
   INC                                   ; $30F5A3
   STA.w $1423                           ; $30F5A4
-  BRA CODE_30F5AE                       ; $30F5A7
-CODE_30F5A9:
+  BRA SMW_RemapMap16ForPSwitch_SetMap16Tile; $30F5A7
+SMW_RemapMap16ForPSwitch_Check14AD:
   LDY.w $14AD                           ; $30F5A9
-  BEQ CODE_30F5D1                       ; $30F5AC
-CODE_30F5AE:
+  BEQ SMW_RemapMap16ForPSwitch_Return   ; $30F5AC
+SMW_RemapMap16ForPSwitch_SetMap16Tile:
   LDA.b #$32                            ; $30F5AE
   STA.w $1693                           ; $30F5B0
   RTL                                   ; $30F5B3
-CODE_30F5B4:
+SMW_RemapMap16ForPSwitch_CheckMap16Tile:
   LDY.w $1693                           ; $30F5B4
   CPY.b #$32                            ; $30F5B7
-  BNE CODE_30F5C1                       ; $30F5B9
+  BNE SMW_RemapMap16ForPSwitch_Test_2   ; $30F5B9
   LDY.w $14AD                           ; $30F5BB
-  BNE CODE_30F5CA                       ; $30F5BE
+  BNE SMW_RemapMap16ForPSwitch_SetMap16Tile_2; $30F5BE
   RTL                                   ; $30F5C0
-CODE_30F5C1:
+SMW_RemapMap16ForPSwitch_Test_2:
   CPY.b #$2F                            ; $30F5C1
-  BNE CODE_30F5D1                       ; $30F5C3
+  BNE SMW_RemapMap16ForPSwitch_Return   ; $30F5C3
   LDY.w $14AE                           ; $30F5C5
-  BEQ CODE_30F5D1                       ; $30F5C8
-CODE_30F5CA:
+  BEQ SMW_RemapMap16ForPSwitch_Return   ; $30F5C8
+SMW_RemapMap16ForPSwitch_SetMap16Tile_2:
   LDY.b #$2B                            ; $30F5CA
   STY.w $1693                           ; $30F5CC
-CODE_30F5CF:
+SMW_RemapMap16ForPSwitch_Load00:
   LDA.b #$00                            ; $30F5CF
-CODE_30F5D1:
+SMW_RemapMap16ForPSwitch_Return:
   RTL                                   ; $30F5D1
 
 SMW_CheckPlayerBelowScreen:
@@ -10975,51 +10975,51 @@ SMW_CheckPlayerBelowScreen:
   CLC                                   ; $30F5D7
   ADC.b $1C                             ; $30F5D8
   CMP.b $96                             ; $30F5DA
-  BMI CODE_30F5E0                       ; $30F5DC
+  BMI SMW_CheckPlayerBelowScreen_Check81; $30F5DC
   STA.b $96                             ; $30F5DE
-CODE_30F5E0:
+SMW_CheckPlayerBelowScreen_Check81:
   SEP.b #$20                            ; $30F5E0
   LDA.b $81                             ; $30F5E2
   DEC                                   ; $30F5E4
-  BMI CODE_30F5F3                       ; $30F5E5
+  BMI SMW_StartPlayerDeath_Near_Return  ; $30F5E5
   LDA.w $1B95                           ; $30F5E7
   BEQ SMW_StartPlayerDeath_Near         ; $30F5EA
   JMP SMW_PlayerGoalSequence_EndLevel   ; $30F5EC
 SMW_StartPlayerDeath_Near:
   JSL SMW_StartPlayerDeath              ; $30F5EF
-CODE_30F5F3:
+SMW_StartPlayerDeath_Near_Return:
   RTS                                   ; $30F5F3
 
 SMW_HurtPlayer:
   LDA.b $71                             ; $30F5F4  ignored if $71/$1497/$1490/$1493; big -> small ($19=0, $71=1, SFX 4), small -> SMW_KillPlayer
-  BNE CODE_30F665                       ; $30F5F6
+  BNE SMW_StartPlayerDeath_Return       ; $30F5F6
   LDA.w $1497                           ; $30F5F8
   ORA.w $1490                           ; $30F5FB
   ORA.w $1493                           ; $30F5FE
-  BNE CODE_30F665                       ; $30F601
+  BNE SMW_StartPlayerDeath_Return       ; $30F601
   STZ.w $18E3                           ; $30F603
   LDA.w $13E3                           ; $30F606
-  BEQ CODE_30F612                       ; $30F609
+  BEQ SMW_HurtPlayer_CheckPowerup       ; $30F609
   PHB                                   ; $30F60B
   PHK                                   ; $30F60C
   PLB                                   ; $30F60D
   JSR SMW_PlayerEndWallRun              ; $30F60E
   PLB                                   ; $30F611
-CODE_30F612:
+SMW_HurtPlayer_CheckPowerup:
   LDA.b $19                             ; $30F612
   BEQ SMW_KillPlayer                    ; $30F614
   CMP.b #$02                            ; $30F616
-  BNE CODE_30F630                       ; $30F618
+  BNE SMW_HurtPlayer_SetSound1DF9       ; $30F618
   LDA.w $1407                           ; $30F61A
-  BEQ CODE_30F630                       ; $30F61D
+  BEQ SMW_HurtPlayer_SetSound1DF9       ; $30F61D
   LDY.b #$0F                            ; $30F61F
   STY.w $1DF9                           ; $30F621
   LDA.b #$01                            ; $30F624
   STA.w $140D                           ; $30F626
   LDA.b #$30                            ; $30F629
   STA.w $1497                           ; $30F62B
-  BRA CODE_30F65F                       ; $30F62E
-CODE_30F630:
+  BRA SMW_StartPlayerDeath_Clear1407    ; $30F62E
+SMW_HurtPlayer_SetSound1DF9:
   LDY.b #$04                            ; $30F630
   STY.w $1DF9                           ; $30F632
   JSL SMW_DropReserveItem               ; $30F635
@@ -11027,7 +11027,7 @@ CODE_30F630:
   STA.b $71                             ; $30F63B
   STZ.b $19                             ; $30F63D
   LDA.b #$2F                            ; $30F63F
-  BRA CODE_30F65A                       ; $30F641
+  BRA SMW_StartPlayerDeath_Set1496      ; $30F641
 
 SMW_KillPlayer:
   LDA.b #$90                            ; $30F643  $7D=$90 then SMW_StartPlayerDeath
@@ -11042,13 +11042,13 @@ SMW_StartPlayerDeath:
   STA.b $71                             ; $30F653
   STZ.w $140D                           ; $30F655
   LDA.b #$30                            ; $30F658
-CODE_30F65A:
+SMW_StartPlayerDeath_Set1496:
   STA.w $1496                           ; $30F65A
   STA.b $9D                             ; $30F65D
-CODE_30F65F:
+SMW_StartPlayerDeath_Clear1407:
   STZ.w $1407                           ; $30F65F
   STZ.w $188A                           ; $30F662
-CODE_30F665:
+SMW_StartPlayerDeath_Return:
   RTL                                   ; $30F665
 
 SMW_KillPlayerClearInput:
@@ -11067,9 +11067,9 @@ SMW_SetPlayerGfxPointers:
   LDA.b $09                             ; $30F677
   ORA.w #$0800                          ; $30F679
   CMP.b $09                             ; $30F67C
-  BEQ CODE_30F681                       ; $30F67E
+  BEQ SMW_SetPlayerGfxPointers_SetPlayerTileDMA; $30F67E
   CLC                                   ; $30F680
-CODE_30F681:
+SMW_SetPlayerGfxPointers_SetPlayerTileDMA:
   AND.w #$F700                          ; $30F681
   ROR                                   ; $30F684
   LSR                                   ; $30F685
@@ -11082,9 +11082,9 @@ CODE_30F681:
   LDA.b $0A                             ; $30F695
   ORA.w #$0800                          ; $30F697
   CMP.b $0A                             ; $30F69A
-  BEQ CODE_30F69F                       ; $30F69C
+  BEQ SMW_SetPlayerGfxPointers_SetPlayerTileDMA_2; $30F69C
   CLC                                   ; $30F69E
-CODE_30F69F:
+SMW_SetPlayerGfxPointers_SetPlayerTileDMA_2:
   AND.w #$F700                          ; $30F69F
   ROR                                   ; $30F6A2
   LSR                                   ; $30F6A3
@@ -11114,25 +11114,25 @@ CODE_30F69F:
   LDA.b #$0A                            ; $30F6D6
   STA.w $0D84                           ; $30F6D8
   RTS                                   ; $30F6DB
-DATA_30F6DC:
+SMW_UpdateScrollY_Temp02Table:
 ; data, 4 bytes (extent guessed); from read at $30F84E
   incbin "!baserom":$1876DC..$1876E0    ; $30F6DC-$30F6DF (4 bytes)  same bytes as USA $30:F69F; USA evidence: read at $30:CE1B CMP $F6CB,x, $30:CE59 CMP $F6CB,y, $30:CE5F ADC $F6BF,y, $30:CE65 CMP $F6B3,y and 13 more; 8 tables, each to the next table; emulator reads 44 of 60 bytes
-DATA_30F6E0:
+SMW_UpdateScreenScroll_Table:
 ; data, 4 bytes (extent guessed); from read at $30F771
   incbin "!baserom":$1876E0..$1876E4    ; $30F6E0-$30F6E3 (4 bytes)
-DATA_30F6E4:
+SMW_UpdateScrollY_Table:
 ; data, 6 bytes (extent guessed); from read at $30F8C1
   incbin "!baserom":$1876E4..$1876EA    ; $30F6E4-$30F6E9 (6 bytes)
-DATA_30F6EA:
+SMW_UpdateScrollY_Layer1YLimit:
 ; data, 6 bytes (extent guessed); from read at $30F8D2
   incbin "!baserom":$1876EA..$1876F0    ; $30F6EA-$30F6EF (6 bytes)
-DATA_30F6F0:
+SMW_ApplyLRScrollToDeltaX_142ALimit:
 ; data, 12 bytes (extent guessed); from read at $30F8F9
   incbin "!baserom":$1876F0..$1876FC    ; $30F6F0-$30F6FB (12 bytes)
-DATA_30F6FC:
+SMW_ApplyLRScrollToDeltaX_Table:
 ; data, 16 bytes (extent guessed); from read at $30F900
   incbin "!baserom":$1876FC..$18770C    ; $30F6FC-$30F70B (16 bytes)
-DATA_30F70C:
+SMW_ApplyLRScrollToDeltaX_Table_2:
 ; data, 12 bytes (extent guessed); from read at $30F911
   incbin "!baserom":$18770C..$187718    ; $30F70C-$30F717 (12 bytes)
 
@@ -11158,50 +11158,50 @@ SMW_UpdateScreenScroll:
   STA.b $20                             ; $30F740
   LDA.b $5B                             ; $30F742
   LSR                                   ; $30F744
-  BCC CODE_30F74A                       ; $30F745
+  BCC SMW_UpdateScreenScroll_CallUpdateScrollY; $30F745
   JMP SMW_UpdateScrollVertical          ; $30F747
-CODE_30F74A:
+SMW_UpdateScreenScroll_CallUpdateScrollY:
   LDA.w #$00C0                          ; $30F74A
   JSR SMW_UpdateScrollY                 ; $30F74D
   LDY.w $1411                           ; $30F750
-  BEQ CODE_30F797                       ; $30F753
+  BEQ SMW_UpdateScreenScroll_Next       ; $30F753
   LDY.b #$02                            ; $30F755
   LDA.b $94                             ; $30F757
   SEC                                   ; $30F759
   SBC.b $1A                             ; $30F75A
   STA.b $00                             ; $30F75C
   CMP.w $142A                           ; $30F75E
-  BPL CODE_30F765                       ; $30F761
+  BPL SMW_UpdateScreenScroll_Set55      ; $30F761
   LDY.b #$00                            ; $30F763
-CODE_30F765:
+SMW_UpdateScreenScroll_Set55:
   STY.b $55                             ; $30F765
   STY.b $56                             ; $30F767
   SEC                                   ; $30F769
   SBC.w $142C,y                         ; $30F76A
-  BEQ CODE_30F797                       ; $30F76D
+  BEQ SMW_UpdateScreenScroll_Next       ; $30F76D
   STA.b $02                             ; $30F76F
-  EOR.w DATA_30F6E0,y                   ; $30F771
-  BPL CODE_30F797                       ; $30F774
+  EOR.w SMW_UpdateScreenScroll_Table,y  ; $30F771
+  BPL SMW_UpdateScreenScroll_Next       ; $30F774
   JSR SMW_ApplyLRScrollToDeltaX         ; $30F776
   LDA.b $02                             ; $30F779
   CLC                                   ; $30F77B
   ADC.b $1A                             ; $30F77C
-  BPL CODE_30F783                       ; $30F77E
+  BPL SMW_UpdateScreenScroll_SetLayer1X ; $30F77E
   LDA.w #$0000                          ; $30F780
-CODE_30F783:
+SMW_UpdateScreenScroll_SetLayer1X:
   STA.b $1A                             ; $30F783
   LDA.b $5E                             ; $30F785
   DEC                                   ; $30F787
   XBA                                   ; $30F788
   AND.w #$FF00                          ; $30F789
-  BPL CODE_30F791                       ; $30F78C
+  BPL SMW_UpdateScreenScroll_CheckLayer1X; $30F78C
   LDA.w #$0080                          ; $30F78E
-CODE_30F791:
+SMW_UpdateScreenScroll_CheckLayer1X:
   CMP.b $1A                             ; $30F791
-  BPL CODE_30F797                       ; $30F793
+  BPL SMW_UpdateScreenScroll_Next       ; $30F793
   STA.b $1A                             ; $30F795
-CODE_30F797:
-  BRA CODE_30F7DA                       ; $30F797
+SMW_UpdateScreenScroll_Next:
+  BRA SMW_UpdateScrollVertical_Check1413; $30F797
 
 SMW_UpdateScrollVertical:
   LDA.b $5F                             ; $30F799  vertical-level branch of SMW_UpdateScreenScroll ($5B bit 0)
@@ -11210,60 +11210,60 @@ SMW_UpdateScrollVertical:
   AND.w #$FF00                          ; $30F79D
   JSR SMW_UpdateScrollY                 ; $30F7A0
   LDY.w $1411                           ; $30F7A3
-  BEQ CODE_30F7DA                       ; $30F7A6
+  BEQ SMW_UpdateScrollVertical_Check1413; $30F7A6
   LDY.b #$00                            ; $30F7A8
   LDA.b $94                             ; $30F7AA
   SEC                                   ; $30F7AC
   SBC.b $1A                             ; $30F7AD
   STA.b $00                             ; $30F7AF
   CMP.w $142A                           ; $30F7B1
-  BMI CODE_30F7B8                       ; $30F7B4
+  BMI SMW_UpdateScrollVertical_Check142C; $30F7B4
   LDY.b #$02                            ; $30F7B6
-CODE_30F7B8:
+SMW_UpdateScrollVertical_Check142C:
   SEC                                   ; $30F7B8
   SBC.w $142C,y                         ; $30F7B9
   STA.b $02                             ; $30F7BC
-  EOR.w DATA_30F6E0,y                   ; $30F7BE
-  BPL CODE_30F7DA                       ; $30F7C1
+  EOR.w SMW_UpdateScreenScroll_Table,y  ; $30F7BE
+  BPL SMW_UpdateScrollVertical_Check1413; $30F7C1
   JSR SMW_ApplyLRScrollToDeltaX         ; $30F7C3
   LDA.b $02                             ; $30F7C6
   CLC                                   ; $30F7C8
   ADC.b $1A                             ; $30F7C9
-  BPL CODE_30F7D0                       ; $30F7CB
+  BPL SMW_UpdateScrollVertical_Test     ; $30F7CB
   LDA.w #$0000                          ; $30F7CD
-CODE_30F7D0:
+SMW_UpdateScrollVertical_Test:
   CMP.w #$0101                          ; $30F7D0
-  BMI CODE_30F7D8                       ; $30F7D3
+  BMI SMW_UpdateScrollVertical_SetLayer1X; $30F7D3
   LDA.w #$0100                          ; $30F7D5
-CODE_30F7D8:
+SMW_UpdateScrollVertical_SetLayer1X:
   STA.b $1A                             ; $30F7D8
-CODE_30F7DA:
+SMW_UpdateScrollVertical_Check1413:
   LDY.w $1413                           ; $30F7DA
-  BEQ CODE_30F7E7                       ; $30F7DD
+  BEQ SMW_UpdateScrollVertical_Check1414; $30F7DD
   LDA.b $1A                             ; $30F7DF
   DEY                                   ; $30F7E1
-  BEQ CODE_30F7E5                       ; $30F7E2
+  BEQ SMW_UpdateScrollVertical_SetLayer2X; $30F7E2
   LSR                                   ; $30F7E4
-CODE_30F7E5:
+SMW_UpdateScrollVertical_SetLayer2X:
   STA.b $1E                             ; $30F7E5
-CODE_30F7E7:
+SMW_UpdateScrollVertical_Check1414:
   LDY.w $1414                           ; $30F7E7
-  BEQ CODE_30F7FF                       ; $30F7EA
+  BEQ SMW_UpdateScrollVertical_Set17BD  ; $30F7EA
   LDA.b $1C                             ; $30F7EC
   DEY                                   ; $30F7EE
-  BEQ CODE_30F7F9                       ; $30F7EF
+  BEQ SMW_UpdateScrollVertical_SetLayer2Y; $30F7EF
   LSR                                   ; $30F7F1
   DEY                                   ; $30F7F2
-  BEQ CODE_30F7F9                       ; $30F7F3
+  BEQ SMW_UpdateScrollVertical_SetLayer2Y; $30F7F3
   LSR                                   ; $30F7F5
   LSR                                   ; $30F7F6
   LSR                                   ; $30F7F7
   LSR                                   ; $30F7F8
-CODE_30F7F9:
+SMW_UpdateScrollVertical_SetLayer2Y:
   CLC                                   ; $30F7F9
   ADC.w $1417                           ; $30F7FA
   STA.b $20                             ; $30F7FD
-CODE_30F7FF:
+SMW_UpdateScrollVertical_Set17BD:
   SEP.b #$20                            ; $30F7FF
   LDA.b $1A                             ; $30F801
   SEC                                   ; $30F803
@@ -11282,19 +11282,19 @@ CODE_30F7FF:
   SBC.w $1468                           ; $30F81F
   STA.w $17BE                           ; $30F822
   LDX.b #$07                            ; $30F825
-CODE_30F827:
+SMW_UpdateScrollVertical_Loop:
   LDA.b $1A,x                           ; $30F827
   STA.w $1462,x                         ; $30F829
   DEX                                   ; $30F82C
-  BPL CODE_30F827                       ; $30F82D
+  BPL SMW_UpdateScrollVertical_Loop     ; $30F82D
   PLB                                   ; $30F82F
   RTL                                   ; $30F830
 
 SMW_UpdateScrollY:
   LDX.w $1412                           ; $30F831  $1412 set: scroll $1C toward the player, A = limit
-  BNE CODE_30F837                       ; $30F834
+  BNE SMW_UpdateScrollY_CheckPlayerY    ; $30F834
   RTS                                   ; $30F836
-CODE_30F837:
+SMW_UpdateScrollY_CheckPlayerY:
   STA.b $04                             ; $30F837
   LDY.b #$00                            ; $30F839
   LDA.b $96                             ; $30F83B
@@ -11302,29 +11302,29 @@ CODE_30F837:
   SBC.b $1C                             ; $30F83E
   STA.b $00                             ; $30F840
   CMP.w #$0070                          ; $30F842
-  BMI CODE_30F849                       ; $30F845
+  BMI SMW_UpdateScrollY_Set55           ; $30F845
   LDY.b #$02                            ; $30F847
-CODE_30F849:
+SMW_UpdateScrollY_Set55:
   STY.b $55                             ; $30F849
   STY.b $56                             ; $30F84B
   SEC                                   ; $30F84D
-  SBC.w DATA_30F6DC,y                   ; $30F84E
+  SBC.w SMW_UpdateScrollY_Temp02Table,y ; $30F84E
   STA.b $02                             ; $30F851
-  EOR.w DATA_30F6E0,y                   ; $30F853
-  BMI CODE_30F85C                       ; $30F856
+  EOR.w SMW_UpdateScreenScroll_Table,y  ; $30F853
+  BMI SMW_UpdateScrollY_CheckTemp02     ; $30F856
   LDY.b #$02                            ; $30F858
   STZ.b $02                             ; $30F85A
-CODE_30F85C:
+SMW_UpdateScrollY_CheckTemp02:
   LDA.b $02                             ; $30F85C
-  BMI CODE_30F867                       ; $30F85E
+  BMI SMW_UpdateScrollY_Check13E3       ; $30F85E
   LDX.b #$00                            ; $30F860
   STX.w $1404                           ; $30F862
-  BRA CODE_30F8C0                       ; $30F865
-CODE_30F867:
+  BRA SMW_UpdateScrollY_CheckTemp02_2   ; $30F865
+SMW_UpdateScrollY_Check13E3:
   SEP.b #$20                            ; $30F867
   LDA.w $13E3                           ; $30F869
   CMP.b #$06                            ; $30F86C
-  BCS CODE_30F882                       ; $30F86E
+  BCS SMW_UpdateScrollY_Test            ; $30F86E
   LDA.w $1410                           ; $30F870
   LSR                                   ; $30F873
   ORA.w $149F                           ; $30F874
@@ -11332,131 +11332,131 @@ CODE_30F867:
   ORA.w $13F3                           ; $30F879
   ORA.w $18C2                           ; $30F87C
   ORA.w $1406                           ; $30F87F
-CODE_30F882:
+SMW_UpdateScrollY_Test:
   TAX                                   ; $30F882
   REP.b #$20                            ; $30F883
-  BNE CODE_30F8A6                       ; $30F885
+  BNE SMW_UpdateScrollY_Set13F1         ; $30F885
   LDX.w $187A                           ; $30F887
-  BEQ CODE_30F893                       ; $30F88A
+  BEQ SMW_UpdateScrollY_CheckSwimming   ; $30F88A
   LDX.w $141E                           ; $30F88C
   CPX.b #$02                            ; $30F88F
-  BCS CODE_30F8A6                       ; $30F891
-CODE_30F893:
+  BCS SMW_UpdateScrollY_Set13F1         ; $30F891
+SMW_UpdateScrollY_CheckSwimming:
   LDX.b $75                             ; $30F893
-  BEQ CODE_30F89B                       ; $30F895
+  BEQ SMW_UpdateScrollY_CheckVScrollOn  ; $30F895
   LDX.b $72                             ; $30F897
-  BNE CODE_30F8A6                       ; $30F899
-CODE_30F89B:
+  BNE SMW_UpdateScrollY_Set13F1         ; $30F899
+SMW_UpdateScrollY_CheckVScrollOn:
   LDX.w $1412                           ; $30F89B
   DEX                                   ; $30F89E
-  BEQ CODE_30F8B2                       ; $30F89F
+  BEQ SMW_UpdateScrollY_Check1404       ; $30F89F
   LDX.w $13F1                           ; $30F8A1
-  BNE CODE_30F8B2                       ; $30F8A4
-CODE_30F8A6:
+  BNE SMW_UpdateScrollY_Check1404       ; $30F8A4
+SMW_UpdateScrollY_Set13F1:
   STX.w $13F1                           ; $30F8A6
   LDX.w $13F1                           ; $30F8A9
-  BNE CODE_30F8BE                       ; $30F8AC
+  BNE SMW_UpdateScrollY_Next            ; $30F8AC
   LDY.b #$04                            ; $30F8AE
-  BRA CODE_30F8BE                       ; $30F8B0
-CODE_30F8B2:
+  BRA SMW_UpdateScrollY_Next            ; $30F8B0
+SMW_UpdateScrollY_Check1404:
   LDX.w $1404                           ; $30F8B2
-  BNE CODE_30F8BE                       ; $30F8B5
+  BNE SMW_UpdateScrollY_Next            ; $30F8B5
   LDX.b $72                             ; $30F8B7
-  BNE CODE_30F8E7                       ; $30F8B9
+  BNE SMW_UpdateScrollY_Return          ; $30F8B9
   INC.w $1404                           ; $30F8BB
-CODE_30F8BE:
+SMW_UpdateScrollY_Next:
   LDA.b $02                             ; $30F8BE
-CODE_30F8C0:
+SMW_UpdateScrollY_CheckTemp02_2:
   SEC                                   ; $30F8C0
-  SBC.w DATA_30F6E4,y                   ; $30F8C1
-  EOR.w DATA_30F6E4,y                   ; $30F8C4
+  SBC.w SMW_UpdateScrollY_Table,y       ; $30F8C1
+  EOR.w SMW_UpdateScrollY_Table,y       ; $30F8C4
   ASL                                   ; $30F8C7
   LDA.b $02                             ; $30F8C8
-  BCS CODE_30F8CF                       ; $30F8CA
-  LDA.w DATA_30F6E4,y                   ; $30F8CC
-CODE_30F8CF:
+  BCS SMW_UpdateScrollY_CheckLayer1Y    ; $30F8CA
+  LDA.w SMW_UpdateScrollY_Table,y       ; $30F8CC
+SMW_UpdateScrollY_CheckLayer1Y:
   CLC                                   ; $30F8CF
   ADC.b $1C                             ; $30F8D0
-  CMP.w DATA_30F6EA,y                   ; $30F8D2
-  BPL CODE_30F8DA                       ; $30F8D5
-  LDA.w DATA_30F6EA,y                   ; $30F8D7
-CODE_30F8DA:
+  CMP.w SMW_UpdateScrollY_Layer1YLimit,y; $30F8D2
+  BPL SMW_UpdateScrollY_SetLayer1Y      ; $30F8D5
+  LDA.w SMW_UpdateScrollY_Layer1YLimit,y; $30F8D7
+SMW_UpdateScrollY_SetLayer1Y:
   STA.b $1C                             ; $30F8DA
   LDA.b $04                             ; $30F8DC
   CMP.b $1C                             ; $30F8DE
-  BPL CODE_30F8E7                       ; $30F8E0
+  BPL SMW_UpdateScrollY_Return          ; $30F8E0
   STA.b $1C                             ; $30F8E2
   STZ.w $13F1                           ; $30F8E4
-CODE_30F8E7:
+SMW_UpdateScrollY_Return:
   RTS                                   ; $30F8E7
 
 SMW_ApplyLRScrollToDeltaX:
   LDY.w $13FD                           ; $30F8E8  $13FD/$13FF/$142A L/R scroll adjust of $02, $1400
-  BNE CODE_30F91B                       ; $30F8EB
+  BNE SMW_ApplyLRScrollToDeltaX_Return  ; $30F8EB
   SEP.b #$20                            ; $30F8ED
   LDX.w $13FF                           ; $30F8EF
   REP.b #$20                            ; $30F8F2
   LDY.b #$08                            ; $30F8F4
   LDA.w $142A                           ; $30F8F6
-  CMP.w DATA_30F6F0,x                   ; $30F8F9
-  BPL CODE_30F900                       ; $30F8FC
+  CMP.w SMW_ApplyLRScrollToDeltaX_142ALimit,x; $30F8F9
+  BPL SMW_ApplyLRScrollToDeltaX_CheckTable; $30F8FC
   LDY.b #$0A                            ; $30F8FE
-CODE_30F900:
-  LDA.w DATA_30F6FC,y                   ; $30F900
+SMW_ApplyLRScrollToDeltaX_CheckTable:
+  LDA.w SMW_ApplyLRScrollToDeltaX_Table,y; $30F900
   EOR.b $02                             ; $30F903
-  BPL CODE_30F91B                       ; $30F905
-  LDA.w DATA_30F6FC,x                   ; $30F907
+  BPL SMW_ApplyLRScrollToDeltaX_Return  ; $30F905
+  LDA.w SMW_ApplyLRScrollToDeltaX_Table,x; $30F907
   EOR.b $02                             ; $30F90A
-  BPL CODE_30F91B                       ; $30F90C
+  BPL SMW_ApplyLRScrollToDeltaX_Return  ; $30F90C
   LDA.b $02                             ; $30F90E
   CLC                                   ; $30F910
-  ADC.w DATA_30F70C,y                   ; $30F911
-  BEQ CODE_30F91B                       ; $30F914
+  ADC.w SMW_ApplyLRScrollToDeltaX_Table_2,y; $30F911
+  BEQ SMW_ApplyLRScrollToDeltaX_Return  ; $30F914
   STA.b $02                             ; $30F916
   STY.w $1400                           ; $30F918
-CODE_30F91B:
+SMW_ApplyLRScrollToDeltaX_Return:
   RTS                                   ; $30F91B
-DATA_30F91C:
+SMW_PlayerArenaInteract_Index:
   incbin "!baserom":$18791C..$187925    ; $30F91C-$30F924 (9 bytes)  read at $30:F9CA (data bank worked out from the routine's other reads), up to the next known address; 5 of 9 bytes read in the emulator
-DATA_30F925:
+SMW_NMI_Mode7_Table:
 ; data, 10 bytes (extent guessed); from read at $3083C5
   incbin "!baserom":$187925..$18792F    ; $30F925-$30F92E (10 bytes)  same bytes as USA $30:F8E8; USA evidence: read at $30:835A LDA $F8E8,x, $30:9938 LDA $F8E8,x, $30:F90B CMP $F8E8,x, $30:F910 LDA $F8E8,x and 1 more; table; emulator reads every table to its end
 
 SMW_PlayerArenaInteract:
   JSR SMW_ClearPlayerBlockedFlags       ; $30F92F  mode 7 arenas ($0D9B bit 6): floor height table $30F8E8 by $13FC
   BIT.w $0D9B                           ; $30F932
-  BVC CODE_30F98B                       ; $30F935
+  BVC SMW_PlayerArenaInteract_CheckPlayerYSpeed; $30F935
   JSR SMW_PlayerObjectInteract          ; $30F937
   LDA.w $13FC                           ; $30F93A
   ASL                                   ; $30F93D
   TAX                                   ; $30F93E
   PHX                                   ; $30F93F
   LDY.b $7D                             ; $30F940
-  BPL CODE_30F95B                       ; $30F942
+  BPL SMW_PlayerArenaInteract_CheckTable; $30F942
   REP.b #$20                            ; $30F944
   LDA.b $96                             ; $30F946
   CMP.w $F925,x                         ; $30F948
-  BPL CODE_30F95B                       ; $30F94B
+  BPL SMW_PlayerArenaInteract_CheckTable; $30F94B
   LDA.w $F925,x                         ; $30F94D
   STA.b $96                             ; $30F950
   SEP.b #$20                            ; $30F952
   STZ.b $7D                             ; $30F954
   LDA.b #$01                            ; $30F956
   STA.w $1DF9                           ; $30F958
-CODE_30F95B:
+SMW_PlayerArenaInteract_CheckTable:
   SEP.b #$20                            ; $30F95B
   PLX                                   ; $30F95D
   LDA.w $F925,x                         ; $30F95E
   CMP.b #$2A                            ; $30F961
-  BNE CODE_30F98A                       ; $30F963
+  BNE SMW_PlayerArenaInteract_Return    ; $30F963
   REP.b #$20                            ; $30F965
   LDY.b #$00                            ; $30F967
   LDA.w $1617                           ; $30F969
   AND.w #$00FF                          ; $30F96C
   INC                                   ; $30F96F
   CMP.b $94                             ; $30F970
-  BEQ CODE_30F987                       ; $30F972
-  BMI CODE_30F987                       ; $30F974
+  BEQ SMW_PlayerArenaInteract_GoToPlayerKeepOnScreenX_Check; $30F972
+  BMI SMW_PlayerArenaInteract_GoToPlayerKeepOnScreenX_Check; $30F974
   LDA.w $153D                           ; $30F976
   AND.w #$00FF                          ; $30F979
   STA.b $00                             ; $30F97C
@@ -11465,23 +11465,23 @@ CODE_30F95B:
   CLC                                   ; $30F981
   ADC.w #$000F                          ; $30F982
   CMP.b $00                             ; $30F985
-CODE_30F987:
+SMW_PlayerArenaInteract_GoToPlayerKeepOnScreenX_Check:
   JMP SMW_PlayerKeepOnScreenX_Check     ; $30F987
-CODE_30F98A:
+SMW_PlayerArenaInteract_Return:
   RTS                                   ; $30F98A
-CODE_30F98B:
+SMW_PlayerArenaInteract_CheckPlayerYSpeed:
   LDY.b #$00                            ; $30F98B
   LDA.b $7D                             ; $30F98D
-  BPL CODE_30F994                       ; $30F98F
+  BPL SMW_PlayerArenaInteract_CallCheckTileBelowPlayer; $30F98F
   JMP SMW_PlayerArenaInteract_CheckBottom; $30F991
-CODE_30F994:
+SMW_PlayerArenaInteract_CallCheckTileBelowPlayer:
   JSR SMW_CheckTileBelowPlayer          ; $30F994
-  BCS CODE_30F99F                       ; $30F997
+  BCS SMW_PlayerArenaInteract_CheckInAir; $30F997
   JSR SMW_PlayerCollide_NoGround        ; $30F999
   JMP SMW_PlayerArenaInteract_CheckBottom; $30F99C
-CODE_30F99F:
+SMW_PlayerArenaInteract_CheckInAir:
   LDA.b $72                             ; $30F99F
-  BEQ CODE_30F9C0                       ; $30F9A1
+  BEQ SMW_PlayerArenaInteract_Set8E     ; $30F9A1
   REP.b #$20                            ; $30F9A3
   LDA.w $14B8                           ; $30F9A5
   AND.w #$00FF                          ; $30F9A8
@@ -11492,7 +11492,7 @@ CODE_30F99F:
   STA.w $14B6                           ; $30F9B7
   STA.w $1438                           ; $30F9BA
   JSR SMW_SetPlayerPosFromRotated14B4   ; $30F9BD
-CODE_30F9C0:
+SMW_PlayerArenaInteract_Set8E:
   LDA.b $36                             ; $30F9C0
   CLC                                   ; $30F9C2
   ADC.b #$48                            ; $30F9C3
@@ -11511,9 +11511,9 @@ SMW_PlayerArenaInteract_CheckBottom:
   LDA.b $80                             ; $30F9D6
   CMP.w #$00AE                          ; $30F9D8
   SEP.b #$20                            ; $30F9DB
-  BMI CODE_30F9E2                       ; $30F9DD
+  BMI SMW_PlayerArenaInteract_CheckBottom_GoToPlayerKeepOnScreenX; $30F9DD
   JSR SMW_KillPlayerClearInput          ; $30F9DF
-CODE_30F9E2:
+SMW_PlayerArenaInteract_CheckBottom_GoToPlayerKeepOnScreenX:
   JMP SMW_PlayerKeepOnScreenX           ; $30F9E2
 
 SMW_CheckTileBelowPlayer:
@@ -11559,17 +11559,17 @@ SMW_SetPlayerPosFromRotated14B4:
   STA.b $96                             ; $30FA2D
   SEP.b #$20                            ; $30FA2F
   RTS                                   ; $30FA31
-DATA_30FA32:
+SMW_SetPlayerPosFromRotated14B4_Data:
   incbin "!baserom":$187A32..$187A4D    ; $30FA32-$30FA4C (27 bytes)  same bytes as USA $30:F9F5; USA evidence: $FF fill before SMW_Unref_ClearAllSpriteStatus, nothing reads it (no reference; touched only by stray DMA in one sprite-zoo run)
-DATA_30FA4D:
+SMW_SetPlayerPosFromRotated14B4_Data_2:
   incbin "!baserom":$187A4D..$187A60    ; $30FA4D-$30FA5F (19 bytes)  $FF fill, nothing reads it (EUR: no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 
 SMW_Unref_ClearAllSpriteStatus:
   LDX.b #$0B                            ; $30FA60
-CODE_30FA62:
+SMW_Unref_ClearAllSpriteStatus_Loop:
   STZ.w $14C8,x                         ; $30FA62
   DEX                                   ; $30FA65
-  BPL CODE_30FA62                       ; $30FA66
+  BPL SMW_Unref_ClearAllSpriteStatus_Loop; $30FA66
   RTL                                   ; $30FA68
 
 SMW_GetSlopeShapeIndex:
@@ -11589,9 +11589,9 @@ SMW_GetSlopeShapeIndex:
   ASL                                   ; $30FA7F
   ASL                                   ; $30FA80
   STA.b $01                             ; $30FA81
-  BCC CODE_30FA87                       ; $30FA83
+  BCC SMW_GetSlopeShapeIndex_SetTemp00  ; $30FA83
   INC.b $06                             ; $30FA85
-CODE_30FA87:
+SMW_GetSlopeShapeIndex_SetTemp00:
   LDA.b $0C                             ; $30FA87
   AND.b #$0F                            ; $30FA89
   STA.b $00                             ; $30FA8B
@@ -11637,112 +11637,112 @@ SMW_GoalClearSprites:
   STZ.w $18B9                           ; $30FAD9
   STZ.w $18DD                           ; $30FADC
   LDY.b #$0B                            ; $30FADF
-CODE_30FAE1:
+SMW_GoalClearSprites_Loop:
   LDA.w $14C8,y                         ; $30FAE1
   CMP.b #$08                            ; $30FAE4
-  BCC CODE_30FB21                       ; $30FAE6
+  BCC SMW_GoalClearSprites_Test         ; $30FAE6
   CMP.b #$0B                            ; $30FAE8
-  BNE CODE_30FAF3                       ; $30FAEA
+  BNE SMW_GoalClearSprites_CheckSprID   ; $30FAEA
   PHX                                   ; $30FAEC
   JSR SMW_GoalConvertCarriedSprite      ; $30FAED
   PLX                                   ; $30FAF0
-  BRA CODE_30FB21                       ; $30FAF1
-CODE_30FAF3:
+  BRA SMW_GoalClearSprites_Test         ; $30FAF1
+SMW_GoalClearSprites_CheckSprID:
   LDA.w $009E,y                         ; $30FAF3
   CMP.b #$7B                            ; $30FAF6
-  BEQ CODE_30FB02                       ; $30FAF8
+  BEQ SMW_GoalClearSprites_CheckSprTweak1686; $30FAF8
   LDA.w $15A0,y                         ; $30FAFA
   ORA.w $186C,y                         ; $30FAFD
-  BNE CODE_30FB15                       ; $30FB00
-CODE_30FB02:
+  BNE SMW_GoalClearSprites_CheckSprTweak190F; $30FB00
+SMW_GoalClearSprites_CheckSprTweak1686:
   LDA.w $1686,y                         ; $30FB02
   AND.b #$20                            ; $30FB05
-  BNE CODE_30FB15                       ; $30FB07
+  BNE SMW_GoalClearSprites_CheckSprTweak190F; $30FB07
   LDA.b #$10                            ; $30FB09
   STA.w $1540,y                         ; $30FB0B
   LDA.b #$06                            ; $30FB0E
   STA.w $14C8,y                         ; $30FB10
-  BRA CODE_30FB21                       ; $30FB13
-CODE_30FB15:
+  BRA SMW_GoalClearSprites_Test         ; $30FB13
+SMW_GoalClearSprites_CheckSprTweak190F:
   LDA.w $190F,y                         ; $30FB15
   AND.b #$02                            ; $30FB18
-  BNE CODE_30FB21                       ; $30FB1A
+  BNE SMW_GoalClearSprites_Test         ; $30FB1A
   LDA.b #$00                            ; $30FB1C
   STA.w $14C8,y                         ; $30FB1E
-CODE_30FB21:
+SMW_GoalClearSprites_Test:
   DEY                                   ; $30FB21
-  BPL CODE_30FAE1                       ; $30FB22
+  BPL SMW_GoalClearSprites_Loop         ; $30FB22
   LDY.b #$07                            ; $30FB24
   LDA.b #$00                            ; $30FB26
-CODE_30FB28:
+SMW_GoalClearSprites_Loop_2:
   STA.w $170B,y                         ; $30FB28
   DEY                                   ; $30FB2B
-  BPL CODE_30FB28                       ; $30FB2C
+  BPL SMW_GoalClearSprites_Loop_2       ; $30FB2C
   RTL                                   ; $30FB2E
-DATA_30FB2F:
+SMW_GoalConvertCarriedSprite_Table:
 ; data, 28 bytes (extent guessed); from read at $30FB82
   incbin "!baserom":$187B2F..$187B4B    ; $30FB2F-$30FB4A (28 bytes)  same bytes as USA $30:FADF; USA evidence: read at $30:FB32 LDA $30FADF,x, $30:FB39 CMP $30FAFB,x; 2 tables, each to the next table; not read in the emulator runs
-DATA_30FB4B:
+SMW_GoalConvertCarriedSprite_ItemBoxLimit:
 ; data, 5 bytes (extent guessed); from read at $30FB89
   incbin "!baserom":$187B4B..$187B50    ; $30FB4B-$30FB4F (5 bytes)
 
 SMW_GoalConvertCarriedSprite:
   LDX.b $19                             ; $30FB50  carried sprite ($2F/$3E/$80/$2D) -> reward by $19/$1490/$187A
   LDA.w $1490                           ; $30FB52
-  BEQ CODE_30FB59                       ; $30FB55
+  BEQ SMW_GoalConvertCarriedSprite_CheckRidingYoshi; $30FB55
   LDX.b #$04                            ; $30FB57
-CODE_30FB59:
+SMW_GoalConvertCarriedSprite_CheckRidingYoshi:
   LDA.w $187A                           ; $30FB59
-  BEQ CODE_30FB60                       ; $30FB5C
+  BEQ SMW_GoalConvertCarriedSprite_CheckSprID; $30FB5C
   LDX.b #$05                            ; $30FB5E
-CODE_30FB60:
+SMW_GoalConvertCarriedSprite_CheckSprID:
   LDA.w $009E,y                         ; $30FB60
   CMP.b #$2F                            ; $30FB63
-  BEQ CODE_30FB7D                       ; $30FB65
+  BEQ SMW_GoalConvertCarriedSprite_Next_2; $30FB65
   CMP.b #$3E                            ; $30FB67
-  BEQ CODE_30FB7D                       ; $30FB69
+  BEQ SMW_GoalConvertCarriedSprite_Next_2; $30FB69
   CMP.b #$80                            ; $30FB6B
-  BEQ CODE_30FB78                       ; $30FB6D
+  BEQ SMW_GoalConvertCarriedSprite_Next ; $30FB6D
   CMP.b #$2D                            ; $30FB6F
-  BNE CODE_30FB82                       ; $30FB71
+  BNE SMW_GoalConvertCarriedSprite_CheckTable; $30FB71
   TXA                                   ; $30FB73
   CLC                                   ; $30FB74
   ADC.b #$07                            ; $30FB75
   TAX                                   ; $30FB77
-CODE_30FB78:
+SMW_GoalConvertCarriedSprite_Next:
   TXA                                   ; $30FB78
   CLC                                   ; $30FB79
   ADC.b #$07                            ; $30FB7A
   TAX                                   ; $30FB7C
-CODE_30FB7D:
+SMW_GoalConvertCarriedSprite_Next_2:
   TXA                                   ; $30FB7D
   CLC                                   ; $30FB7E
   ADC.b #$07                            ; $30FB7F
   TAX                                   ; $30FB81
-CODE_30FB82:
-  LDA.l DATA_30FB2F,x                   ; $30FB82
+SMW_GoalConvertCarriedSprite_CheckTable:
+  LDA.l SMW_GoalConvertCarriedSprite_Table,x; $30FB82
   LDX.w $0DC2                           ; $30FB86
-  CMP.l DATA_30FB4B,x                   ; $30FB89
-  BNE CODE_30FB91                       ; $30FB8D
+  CMP.l SMW_GoalConvertCarriedSprite_ItemBoxLimit,x; $30FB89
+  BNE SMW_GoalConvertCarriedSprite_ClearTemp0F; $30FB8D
   LDA.b #$78                            ; $30FB8F
-CODE_30FB91:
+SMW_GoalConvertCarriedSprite_ClearTemp0F:
   STZ.b $0F                             ; $30FB91
   CMP.b #$E0                            ; $30FB93
-  BCC CODE_30FBA5                       ; $30FB95
+  BCC SMW_GoalConvertCarriedSprite_SetSprID; $30FB95
   PHA                                   ; $30FB97
   AND.b #$0F                            ; $30FB98
   STA.b $0F                             ; $30FB9A
   PLA                                   ; $30FB9C
   CMP.b #$F0                            ; $30FB9D
   LDA.b #$78                            ; $30FB9F
-  BCS CODE_30FBA5                       ; $30FBA1
+  BCS SMW_GoalConvertCarriedSprite_SetSprID; $30FBA1
   LDA.b #$78                            ; $30FBA3
-CODE_30FBA5:
+SMW_GoalConvertCarriedSprite_SetSprID:
   STA.w $009E,y                         ; $30FBA5
   CMP.b #$76                            ; $30FBA8
-  BNE CODE_30FBAF                       ; $30FBAA
+  BNE SMW_GoalConvertCarriedSprite_CallInitSpriteSlot; $30FBAA
   INC.w $13CB                           ; $30FBAC
-CODE_30FBAF:
+SMW_GoalConvertCarriedSprite_CallInitSpriteSlot:
   TYX                                   ; $30FBAF
   JSL SMW_InitSpriteSlot                ; $30FBB0
   LDA.b $0F                             ; $30FBB4
@@ -11758,13 +11758,13 @@ CODE_30FBAF:
   LDA.b #$0C                            ; $30FBCD
   STA.w $1DF9                           ; $30FBCF
   LDX.b #$03                            ; $30FBD2
-CODE_30FBD4:
+SMW_GoalConvertCarriedSprite_Loop:
   LDA.w $17C0,x                         ; $30FBD4
-  BEQ CODE_30FBDD                       ; $30FBD7
+  BEQ SMW_GoalConvertCarriedSprite_SetSmokeSprite; $30FBD7
   DEX                                   ; $30FBD9
-  BPL CODE_30FBD4                       ; $30FBDA
+  BPL SMW_GoalConvertCarriedSprite_Loop ; $30FBDA
   RTS                                   ; $30FBDC
-CODE_30FBDD:
+SMW_GoalConvertCarriedSprite_SetSmokeSprite:
   LDA.b #$01                            ; $30FBDD
   STA.w $17C0,x                         ; $30FBDF
   LDA.w $00D8,y                         ; $30FBE2
@@ -11774,7 +11774,7 @@ CODE_30FBDD:
   LDA.b #$1B                            ; $30FBEE
   STA.w $17CC,x                         ; $30FBF0
   RTS                                   ; $30FBF3
-DATA_30FBF4:
+SMW_SprStatus06Main_OAMTable:
 ; data, 8 bytes (extent guessed); from read at $30FC38
   incbin "!baserom":$187BF4..$187BFC    ; $30FBF4-$30FBFB (8 bytes)  read at $30:FC38, up to the next known address; 4 of 8 bytes read in the emulator
 
@@ -11789,9 +11789,9 @@ SMW_SprStatus06Main_Long:
 SMW_SprStatus06Main:
   LDY.b #$00                            ; $30FC04  rides $17BD scroll; $1540 timer: Y speed $D0, palette 4, one tile
   LDA.w $17BD                           ; $30FC06
-  BPL CODE_30FC0C                       ; $30FC09
+  BPL SMW_SprStatus06Main_SetSprX       ; $30FC09
   DEY                                   ; $30FC0B
-CODE_30FC0C:
+SMW_SprStatus06Main_SetSprX:
   CLC                                   ; $30FC0C
   ADC.b $E4,x                           ; $30FC0D
   STA.b $E4,x                           ; $30FC0F
@@ -11799,12 +11799,12 @@ CODE_30FC0C:
   ADC.w $14E0,x                         ; $30FC12
   STA.w $14E0,x                         ; $30FC15
   LDA.w $1540,x                         ; $30FC18
-  BEQ CODE_30FC40                       ; $30FC1B
+  BEQ SMW_SprStatus06Main_Inc1570       ; $30FC1B
   CMP.b #$01                            ; $30FC1D
-  BNE CODE_30FC25                       ; $30FC1F
+  BNE SMW_SprStatus06Main_SetSprProps   ; $30FC1F
   LDA.b #$D0                            ; $30FC21
   STA.b $AA,x                           ; $30FC23
-CODE_30FC25:
+SMW_SprStatus06Main_SetSprProps:
   PHX                                   ; $30FC25
   LDA.b #$04                            ; $30FC26
   STA.w $15F6,x                         ; $30FC28
@@ -11814,11 +11814,11 @@ CODE_30FC25:
   LSR                                   ; $30FC33
   LDY.w $15EA,x                         ; $30FC34
   TAX                                   ; $30FC37
-  LDA.w DATA_30FBF4,x                   ; $30FC38
+  LDA.w SMW_SprStatus06Main_OAMTable,x  ; $30FC38
   STA.w $0302,y                         ; $30FC3B
   PLX                                   ; $30FC3E
   RTS                                   ; $30FC3F
-CODE_30FC40:
+SMW_SprStatus06Main_Inc1570:
   INC.w $1570,x                         ; $30FC40
   JSL SMW_SprApplyYSpeed_Long           ; $30FC43
   INC.b $AA,x                           ; $30FC47
@@ -11829,9 +11829,9 @@ CODE_30FC40:
   JSL SMW_AddCoin                       ; $30FC51
   LDA.w $18DD                           ; $30FC55
   CMP.b #$0D                            ; $30FC58
-  BCC CODE_30FC5E                       ; $30FC5A
+  BCC SMW_SprStatus06Main_CallGiveScoreAtSprite; $30FC5A
   LDA.b #$0D                            ; $30FC5C
-CODE_30FC5E:
+SMW_SprStatus06Main_CallGiveScoreAtSprite:
   JSL SMW_GiveScoreAtSprite             ; $30FC5E
   LDA.w $18DD                           ; $30FC62
   CLC                                   ; $30FC65
@@ -11844,13 +11844,13 @@ SMW_SprDrawCoin_Long_Near:
 
 SMW_Unref_YoshiWalkInFromLeft:
   LDY.b #$0B                            ; $30FC73
-CODE_30FC75:
+SMW_Unref_YoshiWalkInFromLeft_Loop:
   LDA.w $14C8,y                         ; $30FC75
   CMP.b #$08                            ; $30FC78
-  BNE CODE_30FCC3                       ; $30FC7A
+  BNE SMW_Unref_YoshiWalkInFromLeft_Test; $30FC7A
   LDA.w $009E,y                         ; $30FC7C
   CMP.b #$35                            ; $30FC7F
-  BNE CODE_30FCC3                       ; $30FC81
+  BNE SMW_Unref_YoshiWalkInFromLeft_Test; $30FC81
   LDA.b #$01                            ; $30FC83
   STA.w $0DC1                           ; $30FC85
   STZ.w $141E                           ; $30FC88
@@ -11859,7 +11859,7 @@ CODE_30FC75:
   ORA.b #$0A                            ; $30FC90
   STA.w $15F6,y                         ; $30FC92
   LDA.w $187A                           ; $30FC95
-  BNE CODE_30FCC2                       ; $30FC98
+  BNE SMW_Unref_YoshiWalkInFromLeft_Return; $30FC98
   LDA.b $1A                             ; $30FC9A
   SEC                                   ; $30FC9C
   SBC.b #$10                            ; $30FC9D
@@ -11877,11 +11877,11 @@ CODE_30FC75:
   STA.w $157C,y                         ; $30FCBA
   LDA.b #$10                            ; $30FCBD
   STA.w $00B6,y                         ; $30FCBF
-CODE_30FCC2:
+SMW_Unref_YoshiWalkInFromLeft_Return:
   RTL                                   ; $30FCC2
-CODE_30FCC3:
+SMW_Unref_YoshiWalkInFromLeft_Test:
   DEY                                   ; $30FCC3
-  BPL CODE_30FC75                       ; $30FCC4
+  BPL SMW_Unref_YoshiWalkInFromLeft_Loop; $30FCC4
   STZ.w $0DC1                           ; $30FCC6
   RTL                                   ; $30FCC9
 
@@ -11890,16 +11890,16 @@ SMW_SpawnYoshiAtPlayer:
   STA.w $1DFA                           ; $30FCCC
   LDX.b #$00                            ; $30FCCF
   LDA.w $1B94                           ; $30FCD1
-  BNE CODE_30FCE8                       ; $30FCD4
+  BNE SMW_SpawnYoshiAtPlayer_SetSprStatus; $30FCD4
   LDX.b #$05                            ; $30FCD6
   LDA.w $1692                           ; $30FCD8
   CMP.b #$0A                            ; $30FCDB
-  BEQ CODE_30FCE8                       ; $30FCDD
+  BEQ SMW_SpawnYoshiAtPlayer_SetSprStatus; $30FCDD
   JSL SMW_FindFreeSpriteSlot            ; $30FCDF
   TYX                                   ; $30FCE3
-  BPL CODE_30FCE8                       ; $30FCE4
+  BPL SMW_SpawnYoshiAtPlayer_SetSprStatus; $30FCE4
   LDX.b #$03                            ; $30FCE6
-CODE_30FCE8:
+SMW_SpawnYoshiAtPlayer_SetSprStatus:
   LDA.b #$08                            ; $30FCE8
   STA.w $14C8,x                         ; $30FCEA
   LDA.b #$35                            ; $30FCED
@@ -11923,10 +11923,10 @@ CODE_30FCE8:
   LDA.w $13C7                           ; $30FD15
   STA.w $15F6,x                         ; $30FD18
   LDA.w $1B95                           ; $30FD1B
-  BEQ CODE_30FD25                       ; $30FD1E
+  BEQ SMW_SpawnYoshiAtPlayer_IncRidingYoshi; $30FD1E
   LDA.b #$06                            ; $30FD20
   STA.w $15F6,x                         ; $30FD22
-CODE_30FD25:
+SMW_SpawnYoshiAtPlayer_IncRidingYoshi:
   INC.w $187A                           ; $30FD25
   INC.b $C2,x                           ; $30FD28
   LDA.b $76                             ; $30FD2A
@@ -11940,10 +11940,10 @@ CODE_30FD25:
 
 SMW_ClearSpriteStatuses:
   LDX.b #$0B                            ; $30FD3C  $14C8 slots 0-$0B = 0
-CODE_30FD3E:
+SMW_ClearSpriteStatuses_Loop:
   STZ.w $14C8,x                         ; $30FD3E
   DEX                                   ; $30FD41
-  BPL CODE_30FD3E                       ; $30FD42
+  BPL SMW_ClearSpriteStatuses_Loop      ; $30FD42
   RTS                                   ; $30FD44
 
 SMW_SprSetPosA0_0:
@@ -11961,24 +11961,24 @@ SMW_SpawnPlayerExtSprite12Timed:
   LDY.b #$3F                            ; $30FD58  in water: every $40/$80 frames, extended sprite $12 at Mario ($30FD24 by $76)
   LDA.b $15                             ; $30FD5A
   AND.b #$83                            ; $30FD5C
-  BNE CODE_30FD62                       ; $30FD5E
+  BNE SMW_SpawnPlayerExtSprite12Timed_Check14; $30FD5E
   LDY.b #$7F                            ; $30FD60
-CODE_30FD62:
+SMW_SpawnPlayerExtSprite12Timed_Check14:
   TYA                                   ; $30FD62
   AND.b $14                             ; $30FD63
   ORA.b $9D                             ; $30FD65
-  BNE CODE_30FD73                       ; $30FD67
+  BNE SMW_SpawnPlayerExtSprite12Timed_Return; $30FD67
   LDX.b #$07                            ; $30FD69
-CODE_30FD6B:
+SMW_SpawnPlayerExtSprite12Timed_Loop:
   LDA.w $170B,x                         ; $30FD6B
-  BEQ CODE_30FD76                       ; $30FD6E
+  BEQ SMW_SpawnPlayerExtSprite12Timed_SetExtSprite; $30FD6E
   DEX                                   ; $30FD70
-  BPL CODE_30FD6B                       ; $30FD71
-CODE_30FD73:
+  BPL SMW_SpawnPlayerExtSprite12Timed_Loop; $30FD71
+SMW_SpawnPlayerExtSprite12Timed_Return:
   RTS                                   ; $30FD73
-DATA_30FD74:
+SMW_SpawnPlayerExtSprite12Timed_Data:
   incbin "!baserom":$187D74..$187D76    ; $30FD74-$30FD75 (2 bytes)  same bytes as USA $30:FD24; USA evidence: read at $30:FD30 ADC $FD24,y; table; emulator reads every byte
-CODE_30FD76:
+SMW_SpawnPlayerExtSprite12Timed_SetExtSprite:
   LDA.b #$12                            ; $30FD76
   STA.w $170B,x                         ; $30FD78
   LDY.b $76                             ; $30FD7B
@@ -11990,13 +11990,13 @@ CODE_30FD76:
   ADC.b #$00                            ; $30FD88
   STA.w $1733,x                         ; $30FD8A
   LDA.b $19                             ; $30FD8D
-  BEQ CODE_30FD97                       ; $30FD8F
+  BEQ SMW_SpawnPlayerExtSprite12Timed_Load0C; $30FD8F
   LDA.b #$04                            ; $30FD91
   LDY.b $73                             ; $30FD93
-  BEQ CODE_30FD99                       ; $30FD95
-CODE_30FD97:
+  BEQ SMW_SpawnPlayerExtSprite12Timed_Set1715; $30FD95
+SMW_SpawnPlayerExtSprite12Timed_Load0C:
   LDA.b #$0C                            ; $30FD97
-CODE_30FD99:
+SMW_SpawnPlayerExtSprite12Timed_Set1715:
   CLC                                   ; $30FD99
   ADC.b $96                             ; $30FD9A
   STA.w $1715,x                         ; $30FD9C
@@ -12009,16 +12009,16 @@ CODE_30FD99:
 SMW_SpawnSmoke5AtBlock:
   LDA.b $7F                             ; $30FDAA  $17C0 slot type 5 at block $9A/$98
   ORA.b $81                             ; $30FDAC
-  BNE CODE_30FDBA                       ; $30FDAE
+  BNE SMW_SpawnSmoke5AtBlock_Return     ; $30FDAE
   LDY.b #$03                            ; $30FDB0
-CODE_30FDB2:
+SMW_SpawnSmoke5AtBlock_Loop:
   LDA.w $17C0,y                         ; $30FDB2
-  BEQ CODE_30FDBB                       ; $30FDB5
+  BEQ SMW_SpawnSmoke5AtBlock_SetSmokeSprite; $30FDB5
   DEY                                   ; $30FDB7
-  BPL CODE_30FDB2                       ; $30FDB8
-CODE_30FDBA:
+  BPL SMW_SpawnSmoke5AtBlock_Loop       ; $30FDB8
+SMW_SpawnSmoke5AtBlock_Return:
   RTS                                   ; $30FDBA
-CODE_30FDBB:
+SMW_SpawnSmoke5AtBlock_SetSmokeSprite:
   LDA.b #$05                            ; $30FDBB
   STA.w $17C0,y                         ; $30FDBD
   LDA.b $9A                             ; $30FDC0
@@ -12028,7 +12028,7 @@ CODE_30FDBB:
   AND.b #$F0                            ; $30FDC9
   STA.w $17C4,y                         ; $30FDCB
   LDA.w $1933                           ; $30FDCE
-  BEQ CODE_30FDE7                       ; $30FDD1
+  BEQ SMW_SpawnSmoke5AtBlock_Set17CC    ; $30FDD1
   LDA.b $9A                             ; $30FDD3
   SEC                                   ; $30FDD5
   SBC.b $26                             ; $30FDD6
@@ -12039,38 +12039,38 @@ CODE_30FDBB:
   SBC.b $28                             ; $30FDE0
   AND.b #$F0                            ; $30FDE2
   STA.w $17C4,y                         ; $30FDE4
-CODE_30FDE7:
+SMW_SpawnSmoke5AtBlock_Set17CC:
   LDA.b #$10                            ; $30FDE7
   STA.w $17CC,y                         ; $30FDE9
   RTS                                   ; $30FDEC
-DATA_30FDED:
+SMW_SpawnWaterSplash_Table:
   incbin "!baserom":$187DED..$187DF1    ; $30FDED-$30FDF0 (4 bytes)  read at $30:FE16 (data bank worked out from the routine's other reads), up to the next known address; 2 of 4 bytes read in the emulator
-DATA_30FDF1:
+SMW_SpawnWaterSplash_1814Table:
   incbin "!baserom":$187DF1..$187DF5    ; $30FDF1-$30FDF4 (4 bytes)  read at $30:FE27 (data bank worked out from the routine's other reads), up to the next known address; 2 of 4 bytes read in the emulator
 
 SMW_SpawnWaterSplash:
   LDA.b $72                             ; $30FDF5  minor extended sprite 7 at the player's tile-aligned Y; stops falling ($7D=0)
-  BEQ CODE_30FE03                       ; $30FDF7
+  BEQ SMW_SpawnWaterSplash_Next         ; $30FDF7
   LDY.b #$0B                            ; $30FDF9
-CODE_30FDFB:
+SMW_SpawnWaterSplash_Loop:
   LDA.w $17F0,y                         ; $30FDFB
-  BEQ CODE_30FE04                       ; $30FDFE
+  BEQ SMW_SpawnWaterSplash_CheckPowerup ; $30FDFE
   DEY                                   ; $30FE00
-  BPL CODE_30FDFB                       ; $30FE01
-CODE_30FE03:
+  BPL SMW_SpawnWaterSplash_Loop         ; $30FE01
+SMW_SpawnWaterSplash_Next:
   INY                                   ; $30FE03
-CODE_30FE04:
+SMW_SpawnWaterSplash_CheckPowerup:
   PHX                                   ; $30FE04
   LDX.b #$00                            ; $30FE05
   LDA.b $19                             ; $30FE07
-  BEQ CODE_30FE0C                       ; $30FE09
+  BEQ SMW_SpawnWaterSplash_CheckRidingYoshi; $30FE09
   INX                                   ; $30FE0B
-CODE_30FE0C:
+SMW_SpawnWaterSplash_CheckRidingYoshi:
   LDA.w $187A                           ; $30FE0C
-  BEQ CODE_30FE13                       ; $30FE0F
+  BEQ SMW_SpawnWaterSplash_Set17FC      ; $30FE0F
   INX                                   ; $30FE11
   INX                                   ; $30FE12
-CODE_30FE13:
+SMW_SpawnWaterSplash_Set17FC:
   LDA.b $96                             ; $30FE13
   CLC                                   ; $30FE15
   ADC.w $FDED,x                         ; $30FE16
@@ -12094,28 +12094,28 @@ CODE_30FE13:
   LDA.b #$00                            ; $30FE3D
   STA.w $1850,y                         ; $30FE3F
   LDA.b $7D                             ; $30FE42
-  BMI CODE_30FE5D                       ; $30FE44
+  BMI SMW_SpawnWaterSplash_NextSlot_Return; $30FE44
   STZ.b $7D                             ; $30FE46
   LDY.b $72                             ; $30FE48
-  BEQ CODE_30FE4E                       ; $30FE4A
+  BEQ SMW_SpawnWaterSplash_CheckPowerup_2; $30FE4A
   STZ.b $7B                             ; $30FE4C
-CODE_30FE4E:
+SMW_SpawnWaterSplash_CheckPowerup_2:
   LDY.b #$03                            ; $30FE4E
   LDA.b $19                             ; $30FE50
-  BNE CODE_30FE55                       ; $30FE52
+  BNE SMW_SpawnWaterSplash_Loop_2       ; $30FE52
   DEY                                   ; $30FE54
-CODE_30FE55:
+SMW_SpawnWaterSplash_Loop_2:
   LDA.w $170B,y                         ; $30FE55
-  BEQ CODE_30FE66                       ; $30FE58
+  BEQ SMW_SpawnWaterSplash_NextSlot_SetExtSprite; $30FE58
 
 SMW_SpawnWaterSplash_NextSlot:
   DEY                                   ; $30FE5A
-  BPL CODE_30FE55                       ; $30FE5B
-CODE_30FE5D:
+  BPL SMW_SpawnWaterSplash_Loop_2       ; $30FE5B
+SMW_SpawnWaterSplash_NextSlot_Return:
   RTS                                   ; $30FE5D
-DATA_30FE5E:
+SMW_SpawnWaterSplash_Data:
   incbin "!baserom":$187E5E..$187E66    ; $30FE5E-$30FE65 (8 bytes)  same bytes as USA $30:FE0E; USA evidence: read at $30:FE26 ADC $FE0E,y, $30:FE35 ADC $FE12,y; 2 tables; emulator reads every byte
-CODE_30FE66:
+SMW_SpawnWaterSplash_NextSlot_SetExtSprite:
   LDA.b #$12                            ; $30FE66
   STA.w $170B,y                         ; $30FE68
   TYA                                   ; $30FE6B
@@ -12147,25 +12147,25 @@ SMW_SpawnPlayerSkidSmoke:
   ORA.b $7F                             ; $30FEA0
   ORA.b $81                             ; $30FEA2
   ORA.b $9D                             ; $30FEA4
-  BNE CODE_30FEC1                       ; $30FEA6
+  BNE SMW_SpawnPlayerSkidSmoke_Return   ; $30FEA6
   LDA.b $15                             ; $30FEA8
   AND.b #$04                            ; $30FEAA
-  BEQ CODE_30FEB7                       ; $30FEAC
+  BEQ SMW_SpawnPlayerSkidSmoke_Load03   ; $30FEAC
   LDA.b $7B                             ; $30FEAE
   CLC                                   ; $30FEB0
   ADC.b #$08                            ; $30FEB1
   CMP.b #$10                            ; $30FEB3
-  BCC CODE_30FEC1                       ; $30FEB5
-CODE_30FEB7:
+  BCC SMW_SpawnPlayerSkidSmoke_Return   ; $30FEB5
+SMW_SpawnPlayerSkidSmoke_Load03:
   LDY.b #$03                            ; $30FEB7
-CODE_30FEB9:
+SMW_SpawnPlayerSkidSmoke_Loop:
   LDA.w $17C0,y                         ; $30FEB9
-  BEQ CODE_30FEC2                       ; $30FEBC
+  BEQ SMW_SpawnPlayerSkidSmoke_SetSmokeSprite; $30FEBC
   DEY                                   ; $30FEBE
-  BNE CODE_30FEB9                       ; $30FEBF
-CODE_30FEC1:
+  BNE SMW_SpawnPlayerSkidSmoke_Loop     ; $30FEBF
+SMW_SpawnPlayerSkidSmoke_Return:
   RTS                                   ; $30FEC1
-CODE_30FEC2:
+SMW_SpawnPlayerSkidSmoke_SetSmokeSprite:
   LDA.b #$03                            ; $30FEC2
   STA.w $17C0,y                         ; $30FEC4
   LDA.b $94                             ; $30FEC7
@@ -12175,27 +12175,27 @@ CODE_30FEC2:
   ADC.b #$1A                            ; $30FED0
   PHX                                   ; $30FED2
   LDX.w $187A                           ; $30FED3
-  BEQ CODE_30FEDA                       ; $30FED6
+  BEQ SMW_SpawnPlayerSkidSmoke_Set17C4  ; $30FED6
   ADC.b #$10                            ; $30FED8
-CODE_30FEDA:
+SMW_SpawnPlayerSkidSmoke_Set17C4:
   STA.w $17C4,y                         ; $30FEDA
   PLX                                   ; $30FEDD
   LDA.b #$13                            ; $30FEDE
   STA.w $17CC,y                         ; $30FEE0
   RTS                                   ; $30FEE3
-DATA_30FEE4:
+SMW_SpawnWaterSplash_NextSlot_Data:
   incbin "!baserom":$187EE4..$187EF8    ; $30FEE4-$30FEF7 (20 bytes)  same bytes as USA $30:FE94; USA evidence: read at $30:FECB LDA $FE94,y, $30:FEE2 ADC $FE96,y, $30:FEEA ADC $FE9C,y, $30:FEF3 ADC $FEA2,y; 4 tables, each to the next table; emulator reads 8 of 20 bytes
 
 SMW_SpawnPlayerFireball:
   LDX.b #$09                            ; $30FEF8  extended sprite 5 in slot 8/9, SFX $06, pose timer $149C
-CODE_30FEFA:
+SMW_SpawnPlayerFireball_Loop:
   LDA.w $170B,x                         ; $30FEFA
-  BEQ CODE_30FF05                       ; $30FEFD
+  BEQ SMW_SpawnPlayerFireball_SetSound1DFC; $30FEFD
   DEX                                   ; $30FEFF
   CPX.b #$07                            ; $30FF00
-  BNE CODE_30FEFA                       ; $30FF02
+  BNE SMW_SpawnPlayerFireball_Loop      ; $30FF02
   RTS                                   ; $30FF04
-CODE_30FF05:
+SMW_SpawnPlayerFireball_SetSound1DFC:
   LDA.b #$06                            ; $30FF05
   STA.w $1DFC                           ; $30FF07
   LDA.b #$0A                            ; $30FF0A
@@ -12208,14 +12208,14 @@ CODE_30FF05:
   LDA.w $FEE4,y                         ; $30FF1B
   STA.w $1747,x                         ; $30FF1E
   LDA.w $187A                           ; $30FF21
-  BEQ CODE_30FF2F                       ; $30FF24
+  BEQ SMW_SpawnPlayerFireball_Set171F   ; $30FF24
   INY                                   ; $30FF26
   INY                                   ; $30FF27
   LDA.w $18DC                           ; $30FF28
-  BEQ CODE_30FF2F                       ; $30FF2B
+  BEQ SMW_SpawnPlayerFireball_Set171F   ; $30FF2B
   INY                                   ; $30FF2D
   INY                                   ; $30FF2E
-CODE_30FF2F:
+SMW_SpawnPlayerFireball_Set171F:
   LDA.b $94                             ; $30FF2F
   CLC                                   ; $30FF31
   ADC.w $FEE6,y                         ; $30FF32
@@ -12238,18 +12238,18 @@ SMW_MovePlayerByLayerDelta:
   REP.b #$20                            ; $30FF57  $94 += high($17BC), $96 -= high($17BB) (sign-extended)
   LDA.w $17BC                           ; $30FF59
   AND.w #$FF00                          ; $30FF5C
-  BPL CODE_30FF64                       ; $30FF5F
+  BPL SMW_MovePlayerByLayerDelta_SetPlayerX; $30FF5F
   ORA.w #$00FF                          ; $30FF61
-CODE_30FF64:
+SMW_MovePlayerByLayerDelta_SetPlayerX:
   XBA                                   ; $30FF64
   CLC                                   ; $30FF65
   ADC.b $94                             ; $30FF66
   STA.b $94                             ; $30FF68
   LDA.w $17BB                           ; $30FF6A
   AND.w #$FF00                          ; $30FF6D
-  BPL CODE_30FF75                       ; $30FF70
+  BPL SMW_MovePlayerByLayerDelta_SetPlayerY; $30FF70
   ORA.w #$00FF                          ; $30FF72
-CODE_30FF75:
+SMW_MovePlayerByLayerDelta_SetPlayerY:
   XBA                                   ; $30FF75
   EOR.w #$FFFF                          ; $30FF76
   INC                                   ; $30FF79
@@ -12292,12 +12292,12 @@ SMW_SetLayer3ScrollFromSprite2:
   LDA.b $E4,x                           ; $30FFB5
   REP.b #$20                            ; $30FFB7
   CMP.w #$FF00                          ; $30FFB9
-  BMI CODE_30FFC3                       ; $30FFBC
+  BMI SMW_SetLayer3ScrollFromSprite2_Load100; $30FFBC
   CMP.w #$0100                          ; $30FFBE
-  BMI CODE_30FFC6                       ; $30FFC1
-CODE_30FFC3:
+  BMI SMW_SetLayer3ScrollFromSprite2_SetLayer3X; $30FFC1
+SMW_SetLayer3ScrollFromSprite2_Load100:
   LDA.w #$0100                          ; $30FFC3
-CODE_30FFC6:
+SMW_SetLayer3ScrollFromSprite2_SetLayer3X:
   STA.b $22                             ; $30FFC6
   SEP.b #$20                            ; $30FFC8
   LDA.w $14D4,x                         ; $30FFCA

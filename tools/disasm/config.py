@@ -26,7 +26,7 @@ Syntax (one directive per line, ``#`` starts a whole-line comment and
                                              direct page DP..DP+2 (and a 16-bit
                                              length in DP / constant N); kind is
                                              gfx, palette, spc, bin, ...
-    dataptrs ADDR COUNT [size=2|3] [bank=BB] [kind=K] [hdr=N rec=N term=XX] [NAME]
+    dataptrs ADDR COUNT [size=2|3] [bank=BB] [kind=K] [hdr=N rec=N term=XX] [names=PATTERN] [NAME]
                                              a table of COUNT data pointers (2-byte
                                              with a fixed bank, or 3-byte); with
                                              rec=, each target is a stream of hdr
@@ -62,6 +62,7 @@ def parse_int(tok):
 class Config:
     entries: dict = field(default_factory=dict)    # addr -> (m, x)
     names: dict = field(default_factory=dict)      # addr -> name
+    splitnames: list = field(default_factory=list)  # (lo, hi, bank, count, pattern)
     tablenames: list = field(default_factory=list)  # (table addr, prefix): derived names for its targets
     data: dict = field(default_factory=dict)       # addr -> (len, kind)
     ptrs: dict = field(default_factory=dict)       # addr -> (count, size, m, x)
@@ -205,9 +206,15 @@ def _directive(cfg, d, toks, trailing, raw):
             "rec": int(kv["rec"]) if "rec" in kv else None,
             "term": int(kv.get("term", "FF").replace("$", ""), 16),
             "format": kv.get("format"),
+            "names": kv.get("names"),
         }
         if len(rest) > 2:
             _setname(cfg, addr, rest[2])
+    elif d == "splitnames":
+        # splitnames LO hi=.. bank=.. count=N PATTERN   names the targets of a
+        # split pointer table (low / high / bank bytes): PATTERN % entry
+        cfg.splitnames.append((addr, parse_addr(kv["hi"]), parse_addr(kv["bank"]),
+                               parse_int(kv["count"]), rest[1]))
     elif d == "smb3levels":
         # smb3levels SCREENS rows=.. cols=.. enemies=.. layouts=.. worlds=N
         #            vhandlers=.. fhandlers=.. engine=.. layout_banks=24,25 enemy_banks=27

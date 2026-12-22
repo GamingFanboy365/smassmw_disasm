@@ -9,33 +9,33 @@
 
 org $1B8000
 
-GFX_1B8000:
+SMB2_LoadEndingGfxB_Gfx_2:
 ; gfx, 14336 bytes (exact); from call at $138930, contains $1BB000 (gfx), contains $1BB200 (gfx) ...
   incbin "!baserom":$0D8000..$0DB800    ; $1B8000-$1BB7FF (14336 bytes)
-GFX_1BB800:
+SMB2_LoadGfx_0000_7800_Gfx:
 ; gfx, 2048 bytes (exact); from call at $138A8C
   incbin "!baserom":$0DB800..$0DC000    ; $1BB800-$1BBFFF (2048 bytes)
-GFX_1BC000:
+SMB2_LoadAreaBGGfx_Gfx:
 ; gfx, 2048 bytes (exact); from call at $138657
   incbin "!baserom":$0DC000..$0DC800    ; $1BC000-$1BC7FF (2048 bytes)
-GFX_1BC800:
+SMB2_LoadAreaBGGfx_Gfx_2:
 ; gfx, 2048 bytes (exact); from call at $13866C
   incbin "!baserom":$0DC800..$0DD000    ; $1BC800-$1BCFFF (2048 bytes)
-GFX_1BD000:
+SMB2_LoadAreaBGGfx_Gfx_3:
 ; gfx, 2048 bytes (exact); from call at $138681
   incbin "!baserom":$0DD000..$0DD800    ; $1BD000-$1BD7FF (2048 bytes)
-GFX_1BD800:
+SMB2_LoadAreaBGGfx_Gfx_4:
 ; gfx, 2048 bytes (exact); from call at $138696
   incbin "!baserom":$0DD800..$0DE000    ; $1BD800-$1BDFFF (2048 bytes)
-GFX_1BE000:
+SMB2_LoadAreaBGGfx_Gfx_5:
 ; gfx, 2048 bytes (exact); from call at $138681
   incbin "!baserom":$0DE000..$0DE800    ; $1BE000-$1BE7FF (2048 bytes)
-GFX_1BE800:
+SMB2_LoadAreaBGGfx_Gfx_6:
 ; gfx, 2048 bytes (exact); from call at $138696
   incbin "!baserom":$0DE800..$0DF000    ; $1BE800-$1BEFFF (2048 bytes)
-GFX_1BF000:
+SMB2_LoadAreaBGGfx_Gfx_7:
 ; gfx, 2048 bytes (exact); from call at $13866C
   incbin "!baserom":$0DF000..$0DF800    ; $1BF000-$1BF7FF (2048 bytes)
-GFX_1BF800:
+SMB2_LoadAreaBGGfx_Gfx_8:
 ; gfx, 2048 bytes (exact); from call at $138681
   incbin "!baserom":$0DF800..$0E0000    ; $1BF800-$1BFFFF (2048 bytes)

@@ -9,13 +9,13 @@
 
 org $498000
 
-GFX_498000:
+Shell_UploadGameSelectGFX_Gfx_3:
 ; gfx, 22528 bytes (exact); from DMA at $00866A
   incbin "!baserom":$248000..$24D800    ; $498000-$49D7FF (22528 bytes)
-GFX_49D800:
+Shell_NMI_VRAMUploads_Gfx:
 ; gfx, 4096 bytes (exact); from DMA at $008936
   incbin "!baserom":$24D800..$24E800    ; $49D800-$49E7FF (4096 bytes)
-GFX_49E800:
+Shell_NMI_VRAMUploads_Gfx_2:
 ; gfx, 4096 bytes (exact); from DMA at $008936
   incbin "!baserom":$24E800..$24F800    ; $49E800-$49F7FF (4096 bytes)
   incbin "!baserom":$24F800..$250000    ; $49F800-$49FFFF (2048 bytes)

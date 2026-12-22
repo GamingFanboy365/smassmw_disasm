@@ -9,40 +9,40 @@
 
 org $478000
 
-GFX_478000:
+SMB3_NMI_BattleVRAMUploads_Gfx_16:
 ; gfx, 4096 bytes (exact); from DMA at $20F7E6, call at $20ACEF, call at $20AD87 ...
   incbin "!baserom":$238000..$239000    ; $478000-$478FFF (4096 bytes)
-GFX_479000:
+SMB3_NMI_BattleVRAMUploads_Gfx_17:
 ; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$239000..$239200    ; $479000-$4791FF (512 bytes)
-DATA_479200:
+SMB3_StepAnimTileDMA4_Gfx:
   incbin "!baserom":$239200..$239400    ; $479200-$4793FF (512 bytes)  part of the 4 KB animated-tile block $47:9000 (entry 1 of $21:CA23), sent by $20:A08B; DMA reads seen in the emulator
 SMB3_AnimTiles_479000a:
   incbin "!baserom":$239400..$239640    ; $479400-$47963F (576 bytes)  part of the 4 KB block $47:9000 (entry 1 of $21:CA23), DMA'd 4 x $400 by $20:A08B
-GFX_479640:
+SMB3_NMI_BattleVRAMUploads_Gfx_18:
 ; gfx, 256 bytes (exact); from DMA at $20F828
   incbin "!baserom":$239640..$239740    ; $479640-$47973F (256 bytes)
 SMB3_AnimTiles_479000b:
   incbin "!baserom":$239740..$23A000    ; $479740-$479FFF (2240 bytes)  part of the 4 KB block $47:9000 (entry 1 of $21:CA23), DMA'd by $20:A08B
-GFX_47A000:
+SMB3_NMI_BattleVRAMUploads_Gfx_19:
 ; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$23A000..$23A200    ; $47A000-$47A1FF (512 bytes)
-DATA_47A200:
+SMB3_StepAnimTileDMA4_Gfx_2:
   incbin "!baserom":$23A200..$23A400    ; $47A200-$47A3FF (512 bytes)  part of the 4 KB animated-tile block $47:A000 (entry 2 of $21:CA23), sent by $20:A08B; DMA reads seen in the emulator
 SMB3_AnimTiles_47A000:
   incbin "!baserom":$23A400..$23B000    ; $47A400-$47AFFF (3072 bytes)  rest of the 4 KB block $47:A000 (entry 2 of $21:CA23), DMA'd by $20:A08B
-GFX_47B000:
+SMB3_Ending_PartB_Init_Gfx_5:
 ; gfx, 4096 bytes (exact); from DMA at $20CC28
   incbin "!baserom":$23B000..$23C000    ; $47B000-$47BFFF (4096 bytes)
-GFX_47C000:
+SMB3_TitleLoadGraphics_Gfx_4:
 ; gfx, 8192 bytes (exact); from call at $20A4EA, contains $47C800 (gfx)
   incbin "!baserom":$23C000..$23E000    ; $47C000-$47DFFF (8192 bytes)
-GFX_47E000:
+SMB3_Ending_PartB_Init_Gfx_6:
 ; gfx, 4096 bytes (exact); from DMA at $20CC24, DMA at $20CC28, call at $20CDC0
   incbin "!baserom":$23E000..$23F000    ; $47E000-$47EFFF (4096 bytes)
-GFX_47F000:
+SMB3_DMAGfx47F000To6800_Gfx:
 ; gfx, 2048 bytes (exact); from DMA at $2A8310, call at $20A587
   incbin "!baserom":$23F000..$23F800    ; $47F000-$47F7FF (2048 bytes)
-GFX_47F800:
+SMB3_TitleLoadGraphics_Gfx_5:
 ; gfx, 2048 bytes (exact); from call at $20A55F
   incbin "!baserom":$23F800..$240000    ; $47F800-$47FFFF (2048 bytes)

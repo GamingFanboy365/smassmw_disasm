@@ -154,75 +154,75 @@ SMBLL_InitPPUAndLoadSavedWorld:
 
 SMBLL_EndingCheckSkip:
   LDA.w $1680                           ; $0E8171  start pressed: $1680 = 1, sound $43; counts $0B9A down, then task $0D
-  BMI CODE_0E819C                       ; $0E8174
-  BNE CODE_0E8187                       ; $0E8176
+  BMI SMBLL_EndingCheckSkip_Return      ; $0E8174
+  BNE SMBLL_EndingCheckSkip_Dec0B9A     ; $0E8176
   LDA.w $0FF6                           ; $0E8178
   AND.b #$10                            ; $0E817B
-  BEQ CODE_0E819C                       ; $0E817D
+  BEQ SMBLL_EndingCheckSkip_Return      ; $0E817D
   INC.w $1680                           ; $0E817F
   LDA.b #$43                            ; $0E8182
   STA.w $1600                           ; $0E8184
-CODE_0E8187:
+SMBLL_EndingCheckSkip_Dec0B9A:
   DEC.w $0B9A                           ; $0E8187
   DEC.w $0B9A                           ; $0E818A
   LDA.w $0B9A                           ; $0E818D
-  BPL CODE_0E819C                       ; $0E8190
+  BPL SMBLL_EndingCheckSkip_Return      ; $0E8190
   LDA.b #$0D                            ; $0E8192
   STA.w $0772                           ; $0E8194
   LDA.b #$01                            ; $0E8197
   STA.w $07FC                           ; $0E8199
-CODE_0E819C:
+SMBLL_EndingCheckSkip_Return:
   RTL                                   ; $0E819C
 
 SMBLL_EndingSetNextWorld:
   JSL SMBLL_InitPauseMenu               ; $0E819D  ending task 13: from world 8 -> World 9, or A with $07FB=1 if warp flag $0F2B; scroll regs, next task
   LDA.w $075F                           ; $0E81A1
   CMP.b #$08                            ; $0E81A4
-  BCS CODE_0E81C3                       ; $0E81A6
+  BCS SMBLL_EndingSetNextWorld_Set1204  ; $0E81A6
   LDA.b #$10                            ; $0E81A8
   STA.w $1680                           ; $0E81AA
   STZ.w $0760                           ; $0E81AD
   STZ.w $075C                           ; $0E81B0
   LDA.w $0F2B                           ; $0E81B3
-  BEQ CODE_0E81C0                       ; $0E81B6
+  BEQ SMBLL_EndingSetNextWorld_IncWorld ; $0E81B6
   LDA.b #$01                            ; $0E81B8
   STA.w $07FB                           ; $0E81BA
   INC.w $075F                           ; $0E81BD
-CODE_0E81C0:
+SMBLL_EndingSetNextWorld_IncWorld:
   INC.w $075F                           ; $0E81C0
-CODE_0E81C3:
+SMBLL_EndingSetNextWorld_Set1204:
   LDA.b #$22                            ; $0E81C3
   STA.w $1204                           ; $0E81C5
   LDA.b #$02                            ; $0E81C8
   STA.w $1205                           ; $0E81CA
   INC.w $0772                           ; $0E81CD
   LDA.w $077A                           ; $0E81D0
-  BEQ CODE_0E81E2                       ; $0E81D3
+  BEQ SMBLL_EndingSetNextWorld_Return   ; $0E81D3
   LDA.b #$02                            ; $0E81D5
   STA.w $1208                           ; $0E81D7
   STZ.w $0776                           ; $0E81DA
   LDA.b #$04                            ; $0E81DD
   STA.w $1680                           ; $0E81DF
-CODE_0E81E2:
+SMBLL_EndingSetNextWorld_Return:
   RTL                                   ; $0E81E2
 
 SMBLL_EndingWaitAPUIdle:
   LDA.w $2140                           ; $0E81E3  ending task 14: APU port 0 = 0 -> task $0A, $1680 |= $80
-  BNE CODE_0E81F5                       ; $0E81E6
+  BNE SMBLL_EndingWaitAPUIdle_Return    ; $0E81E6
   LDA.b #$0A                            ; $0E81E8
   STA.w $0772                           ; $0E81EA
   LDA.w $1680                           ; $0E81ED
   ORA.b #$80                            ; $0E81F0
   STA.w $1680                           ; $0E81F2
-CODE_0E81F5:
+SMBLL_EndingWaitAPUIdle_Return:
   RTL                                   ; $0E81F5
 
 SMBLL_ComputeIrisWindowTable:
   LDA.w $0B9A                           ; $0E81F6  radius $0B9A < $30: window left/right per line into $7F:F000 (sine table $00:96BD)
   CMP.b #$30                            ; $0E81F9
-  BCC CODE_0E81FE                       ; $0E81FB
+  BCC SMBLL_ComputeIrisWindowTable_ClearEnemyPage; $0E81FB
   RTL                                   ; $0E81FD
-CODE_0E81FE:
+SMBLL_ComputeIrisWindowTable_ClearEnemyPage:
   PHB                                   ; $0E81FE
   PHK                                   ; $0E81FF
   PLB                                   ; $0E8200
@@ -252,7 +252,7 @@ SMBLL_ComputeIrisWindowTable_LineLoop:
   LDA.b $90                             ; $0E822E
   INC                                   ; $0E8230
   CMP.b $9A                             ; $0E8231
-  BCS CODE_0E826B                       ; $0E8233
+  BCS SMBLL_ComputeIrisWindowTable_LineLoop_SetEnemyPage; $0E8233
   LDA.b $92                             ; $0E8235
   CLC                                   ; $0E8237
   ADC.b $94                             ; $0E8238
@@ -282,7 +282,7 @@ SMBLL_ComputeIrisWindowTable_LineLoop:
   SEC                                   ; $0E8266
   SBC.b $88                             ; $0E8267
   STA.b $80                             ; $0E8269
-CODE_0E826B:
+SMBLL_ComputeIrisWindowTable_LineLoop_SetEnemyPage:
   LDA.b $96                             ; $0E826B
   SEC                                   ; $0E826D
   SBC.b $90                             ; $0E826E
@@ -292,38 +292,38 @@ CODE_0E826B:
   TAX                                   ; $0E8274
   LDA.b $80                             ; $0E8275
   TAY                                   ; $0E8277
-  BMI CODE_0E8289                       ; $0E8278
+  BMI SMBLL_ComputeIrisWindowTable_LineLoop_Load00; $0E8278
   AND.w #$FF00                          ; $0E827A
-  BEQ CODE_0E828C                       ; $0E827D
+  BEQ SMBLL_ComputeIrisWindowTable_LineLoop_Set86; $0E827D
   CMP.w #$0100                          ; $0E827F
-  BNE CODE_0E8289                       ; $0E8282
+  BNE SMBLL_ComputeIrisWindowTable_LineLoop_Load00; $0E8282
   LDY.w #$00FF                          ; $0E8284
-  BRA CODE_0E828C                       ; $0E8287
-CODE_0E8289:
+  BRA SMBLL_ComputeIrisWindowTable_LineLoop_Set86; $0E8287
+SMBLL_ComputeIrisWindowTable_LineLoop_Load00:
   LDY.w #$0000                          ; $0E8289
-CODE_0E828C:
+SMBLL_ComputeIrisWindowTable_LineLoop_Set86:
   TYA                                   ; $0E828C
   AND.w #$00FF                          ; $0E828D
   STA.b $86                             ; $0E8290
   LDA.b $82                             ; $0E8292
   TAY                                   ; $0E8294
   AND.w #$FF00                          ; $0E8295
-  BEQ CODE_0E829D                       ; $0E8298
+  BEQ SMBLL_ComputeIrisWindowTable_LineLoop_Set86_2; $0E8298
   LDY.w #$00FF                          ; $0E829A
-CODE_0E829D:
+SMBLL_ComputeIrisWindowTable_LineLoop_Set86_2:
   TYA                                   ; $0E829D
   AND.w #$00FF                          ; $0E829E
   XBA                                   ; $0E82A1
   ORA.b $86                             ; $0E82A2
   STA.b $86                             ; $0E82A4
   CPX.w #$01C0                          ; $0E82A6
-  BCS CODE_0E82B7                       ; $0E82A9
+  BCS SMBLL_ComputeIrisWindowTable_LineLoop_Set8E; $0E82A9
   CMP.w #$FFFF                          ; $0E82AB
-  BNE CODE_0E82B3                       ; $0E82AE
+  BNE SMBLL_ComputeIrisWindowTable_LineLoop_Set7FF000; $0E82AE
   LDA.w #$00FF                          ; $0E82B0
-CODE_0E82B3:
+SMBLL_ComputeIrisWindowTable_LineLoop_Set7FF000:
   STA.l $7FF000,x                       ; $0E82B3
-CODE_0E82B7:
+SMBLL_ComputeIrisWindowTable_LineLoop_Set8E:
   LDA.b $96                             ; $0E82B7
   CLC                                   ; $0E82B9
   ADC.b $90                             ; $0E82BA
@@ -331,25 +331,25 @@ CODE_0E82B7:
   ASL                                   ; $0E82BD
   STA.b $8E                             ; $0E82BE
   CMP.w #$01C0                          ; $0E82C0
-  BCS CODE_0E82D4                       ; $0E82C3
+  BCS SMBLL_ComputeIrisWindowTable_LineLoop_Inc90; $0E82C3
   TAX                                   ; $0E82C5
   LDA.b $86                             ; $0E82C6
   CMP.w #$FFFF                          ; $0E82C8
-  BNE CODE_0E82D0                       ; $0E82CB
+  BNE SMBLL_ComputeIrisWindowTable_LineLoop_Set7FF000_2; $0E82CB
   LDA.w #$00FF                          ; $0E82CD
-CODE_0E82D0:
+SMBLL_ComputeIrisWindowTable_LineLoop_Set7FF000_2:
   STA.l $7FF000,x                       ; $0E82D0
-CODE_0E82D4:
+SMBLL_ComputeIrisWindowTable_LineLoop_Inc90:
   INC.b $90                             ; $0E82D4
   LDA.b $84                             ; $0E82D6
   CMP.w #$01C0                          ; $0E82D8
-  BCC CODE_0E82E4                       ; $0E82DB
+  BCC SMBLL_ComputeIrisWindowTable_LineLoop_GoToComputeIrisWindowTable_LineLoop; $0E82DB
   LDA.b $8E                             ; $0E82DD
   CMP.w #$01C0                          ; $0E82DF
-  BCS CODE_0E82E7                       ; $0E82E2
-CODE_0E82E4:
+  BCS SMBLL_ComputeIrisWindowTable_LineLoop_Inc9A; $0E82E2
+SMBLL_ComputeIrisWindowTable_LineLoop_GoToComputeIrisWindowTable_LineLoop:
   JMP SMBLL_ComputeIrisWindowTable_LineLoop; $0E82E4
-CODE_0E82E7:
+SMBLL_ComputeIrisWindowTable_LineLoop_Inc9A:
   SEP.b #$30                            ; $0E82E7
   INC.b $9A                             ; $0E82E9
   PLD                                   ; $0E82EB
@@ -359,7 +359,7 @@ CODE_0E82E7:
 SMBLL_ResetBlockBuffer:
   SEP.b #$10                            ; $0E82EE  clears block buffer $05D0-$069F, puts metatile $68 at fixed cells, $0EC9 = 1
   LDX.b #$00                            ; $0E82F0
-CODE_0E82F2:
+SMBLL_ResetBlockBuffer_Loop:
   STZ.w $05D0,x                         ; $0E82F2
   STZ.w $05E0,x                         ; $0E82F5
   STZ.w $05F0,x                         ; $0E82F8
@@ -376,7 +376,7 @@ CODE_0E82F2:
   INX                                   ; $0E8319
   TXA                                   ; $0E831A
   AND.b #$0F                            ; $0E831B
-  BNE CODE_0E82F2                       ; $0E831D
+  BNE SMBLL_ResetBlockBuffer_Loop       ; $0E831D
   LDA.b #$66                            ; $0E831F
   STA.w $0640                           ; $0E8321
   STA.w $0641                           ; $0E8324
@@ -401,7 +401,7 @@ SMBLL_UpdateWaveScrollTable:
   LDA.w $0EEC                           ; $0E8352
   STA.b $F3                             ; $0E8355
   STZ.b $F7                             ; $0E8357
-CODE_0E8359:
+SMBLL_UpdateWaveScrollTable_Loop:
   LDX.b $F3                             ; $0E8359
   SEP.b #$20                            ; $0E835B
   LDA.l SMBLL_WaveScrollSine,x          ; $0E835D
@@ -410,16 +410,16 @@ CODE_0E8359:
   ROL                                   ; $0E8363
   AND.b #$01                            ; $0E8364
   STA.b $F5                             ; $0E8366
-  LDA.l DATA_0E83D9,x                   ; $0E8368
+  LDA.l SMBLL_UpdateWaveScrollTable_Table,x; $0E8368
   ASL                                   ; $0E836C
   REP.b #$21                            ; $0E836D
   LDX.b $F7                             ; $0E836F
   ADC.b $F5                             ; $0E8371
   AND.w #$00FF                          ; $0E8373
   CMP.w #$0080                          ; $0E8376
-  BCC CODE_0E837E                       ; $0E8379
+  BCC SMBLL_UpdateWaveScrollTable_Set7F2000; $0E8379
   ORA.w #$FF00                          ; $0E837B
-CODE_0E837E:
+SMBLL_UpdateWaveScrollTable_Set7F2000:
   CLC                                   ; $0E837E
   ADC.w $0EFD                           ; $0E837F
   CLC                                   ; $0E8382
@@ -434,7 +434,7 @@ CODE_0E837E:
   INC.b $F7                             ; $0E8397
   LDA.b $F7                             ; $0E8399
   CMP.w #$0040                          ; $0E839B
-  BNE CODE_0E8359                       ; $0E839E
+  BNE SMBLL_UpdateWaveScrollTable_Loop  ; $0E839E
   LDA.w $0EEC                           ; $0E83A0
   CLC                                   ; $0E83A3
   ADC.w #$0004                          ; $0E83A4
@@ -447,7 +447,7 @@ CODE_0E837E:
   PLB                                   ; $0E83B3
   REP.b #$20                            ; $0E83B4
   LDY.b #$3E                            ; $0E83B6
-CODE_0E83B8:
+SMBLL_UpdateWaveScrollTable_Loop_2:
   LDA.w $2000,y                         ; $0E83B8
   STA.w $2040,y                         ; $0E83BB
   STA.w $2080,y                         ; $0E83BE
@@ -458,14 +458,14 @@ CODE_0E83B8:
   STA.w $21C0,y                         ; $0E83CD
   DEY                                   ; $0E83D0
   DEY                                   ; $0E83D1
-  BPL CODE_0E83B8                       ; $0E83D2
+  BPL SMBLL_UpdateWaveScrollTable_Loop_2; $0E83D2
   SEP.b #$20                            ; $0E83D4
   PLB                                   ; $0E83D6
   RTL                                   ; $0E83D7
 SMBLL_WaveScrollSine:
 ; data, 1 bytes (extent guessed); from read at $0E835D
   incbin "!baserom":$0703D8..$0703D9    ; $0E83D8-$0E83D8 (1 bytes)  LL copy of SMB1_WaveScrollSine; read at $0E:835D/$0E:8368
-DATA_0E83D9:
+SMBLL_UpdateWaveScrollTable_Table:
 ; data, 511 bytes (extent guessed); from read at $0E8368
   incbin "!baserom":$0703D9..$0705D8    ; $0E83D9-$0E85D7 (511 bytes)
 
@@ -473,30 +473,30 @@ SMBLL_RenderBG2Column_Now:
   PHB                                   ; $0E85D8  RenderBG2Column without the $0EDC check
   PHK                                   ; $0E85D9
   PLB                                   ; $0E85DA
-  BRA CODE_0E85E8                       ; $0E85DB
+  BRA SMBLL_RenderBG2Column_SetTitleFlag; $0E85DB
 
 SMBLL_RenderBG2Column:
   PHB                                   ; $0E85DD  second BG layer column by area type: water ($8C28) or ground ($8B87)
   PHK                                   ; $0E85DE
   PLB                                   ; $0E85DF
   LDA.w $0EDC                           ; $0E85E0
-  BEQ CODE_0E8614                       ; $0E85E3
+  BEQ SMBLL_RenderBG2Column_SetIRQFlag_Return_2; $0E85E3
   JSR SMBLL_GetBG2ColumnAddr            ; $0E85E5
-CODE_0E85E8:
+SMBLL_RenderBG2Column_SetTitleFlag:
   PHX                                   ; $0E85E8
   PHY                                   ; $0E85E9
   LDA.w $0ED6                           ; $0E85EA
   AND.b #$80                            ; $0E85ED
   STA.w $0ED6                           ; $0E85EF
   LDA.b $5C                             ; $0E85F2
-  BNE CODE_0E8601                       ; $0E85F4
+  BNE SMBLL_RenderBG2Column_Test        ; $0E85F4
   JSR SMBLL_RenderBG2Column_Water       ; $0E85F6
   LDA.b #$06                            ; $0E85F9
   STA.w $0773                           ; $0E85FB
   JMP SMBLL_RenderBG2Column_SetIRQFlag  ; $0E85FE
-CODE_0E8601:
+SMBLL_RenderBG2Column_Test:
   CMP.b #$01                            ; $0E8601
-  BNE CODE_0E8612                       ; $0E8603
+  BNE SMBLL_RenderBG2Column_SetIRQFlag_Return; $0E8603
   JSR SMBLL_RenderBG2Column_Ground      ; $0E8605
   LDA.b #$01                            ; $0E8608
   STA.w $0ED4                           ; $0E860A
@@ -504,10 +504,10 @@ CODE_0E8601:
 SMBLL_RenderBG2Column_SetIRQFlag:
   LDA.b #$01                            ; $0E860D  $0EDE = 1 (NMI then enables the IRQ)
   STA.w $0EDE                           ; $0E860F
-CODE_0E8612:
+SMBLL_RenderBG2Column_SetIRQFlag_Return:
   PLY                                   ; $0E8612
   PLX                                   ; $0E8613
-CODE_0E8614:
+SMBLL_RenderBG2Column_SetIRQFlag_Return_2:
   PLB                                   ; $0E8614
   RTL                                   ; $0E8615
 
@@ -524,7 +524,7 @@ SMBLL_RenderBG2Column_Ground:
   STA.l $7F2002,x                       ; $0E862A
   INC                                   ; $0E862E
   STA.l $7F203C,x                       ; $0E862F
-CODE_0E8633:
+SMBLL_RenderBG2Column_Ground_Loop:
   PHX                                   ; $0E8633
   LDX.b $00                             ; $0E8634
   LDA.l $7F3000,x                       ; $0E8636
@@ -536,11 +536,11 @@ CODE_0E8633:
   PLX                                   ; $0E8641
   LDA.w SMBLL_BG2ColumnMetatiles,y      ; $0E8642
   STA.l $7F2004,x                       ; $0E8645
-  LDA.w DATA_0EBB6F,y                   ; $0E8649
+  LDA.w SMBLL_RenderBG2Column_Ground_7F2006Table,y; $0E8649
   STA.l $7F2006,x                       ; $0E864C
-  LDA.w DATA_0EBB71,y                   ; $0E8650
+  LDA.w SMBLL_RenderBG2Column_Ground_7F203ETable,y; $0E8650
   STA.l $7F203E,x                       ; $0E8653
-  LDA.w DATA_0EBB73,y                   ; $0E8657
+  LDA.w SMBLL_RenderBG2Column_Ground_7F2040Table,y; $0E8657
   STA.l $7F2040,x                       ; $0E865A
   INX                                   ; $0E865E
   INX                                   ; $0E865F
@@ -551,7 +551,7 @@ CODE_0E8633:
   ADC.w #$0010                          ; $0E8665
   STA.b $00                             ; $0E8668
   DEC.b $F7                             ; $0E866A
-  BNE CODE_0E8633                       ; $0E866C
+  BNE SMBLL_RenderBG2Column_Ground_Loop ; $0E866C
   LDA.l $7F2000                         ; $0E866E
   TAX                                   ; $0E8672
   LDA.w #$FFFF                          ; $0E8673
@@ -563,21 +563,21 @@ CODE_0E8633:
   LDA.w $0ED9                           ; $0E8686
   INC                                   ; $0E8689
   AND.w #$000F                          ; $0E868A
-  BNE CODE_0E869E                       ; $0E868D
+  BNE SMBLL_RenderBG2Column_Ground_IncOAMSize; $0E868D
   LDA.w $0ED9                           ; $0E868F
   AND.w #$FFF0                          ; $0E8692
   CLC                                   ; $0E8695
   ADC.w #$00E0                          ; $0E8696
   STA.w $0ED9                           ; $0E8699
-  BRA CODE_0E86A1                       ; $0E869C
-CODE_0E869E:
+  BRA SMBLL_RenderBG2Column_Ground_CheckOAMSize; $0E869C
+SMBLL_RenderBG2Column_Ground_IncOAMSize:
   INC.w $0ED9                           ; $0E869E
-CODE_0E86A1:
+SMBLL_RenderBG2Column_Ground_CheckOAMSize:
   LDA.w $0ED9                           ; $0E86A1
   CMP.w #$0A80                          ; $0E86A4
-  BCC CODE_0E86AC                       ; $0E86A7
+  BCC SMBLL_RenderBG2Column_Ground_SetF3; $0E86A7
   STZ.w $0ED9                           ; $0E86A9
-CODE_0E86AC:
+SMBLL_RenderBG2Column_Ground_SetF3:
   LDA.b $F3                             ; $0E86AC
   CLC                                   ; $0E86AE
   ADC.w #$0200                          ; $0E86AF
@@ -601,14 +601,14 @@ SMBLL_RenderBG2Column_Water:
   STA.w $1A0A,x                         ; $0E86D4
   LDA.b $F3                             ; $0E86D7
   AND.w #$0200                          ; $0E86D9
-  BNE CODE_0E86E6                       ; $0E86DC
+  BNE SMBLL_RenderBG2Column_Water_Load2C2E; $0E86DC
   LDA.w #$2C2C                          ; $0E86DE
   LDY.w #$2C2D                          ; $0E86E1
-  BRA CODE_0E86EC                       ; $0E86E4
-CODE_0E86E6:
+  BRA SMBLL_RenderBG2Column_Water_SetTileColumn; $0E86E4
+SMBLL_RenderBG2Column_Water_Load2C2E:
   LDA.w #$2C2E                          ; $0E86E6
   LDY.w #$2C2F                          ; $0E86E9
-CODE_0E86EC:
+SMBLL_RenderBG2Column_Water_SetTileColumn:
   STA.w $1A06,x                         ; $0E86EC
   TYA                                   ; $0E86EF
   STA.w $1A0C,x                         ; $0E86F0
@@ -633,12 +633,12 @@ SMBLL_GetBG2ColumnAddr:
 SMBLL_GetBG2ColumnAddr_Alt:
   LDA.b $F3                             ; $0E8714  $F3 = $58/$5C by $F3 parity, $F4 = $F4/8 + $80 (BuildAreaBG2 initial columns)
   AND.b #$01                            ; $0E8716
-  BNE CODE_0E871E                       ; $0E8718
+  BNE SMBLL_GetBG2ColumnAddr_Alt_Load5C ; $0E8718
   LDA.b #$58                            ; $0E871A
-  BRA CODE_0E8720                       ; $0E871C
-CODE_0E871E:
+  BRA SMBLL_GetBG2ColumnAddr_Alt_SetF3  ; $0E871C
+SMBLL_GetBG2ColumnAddr_Alt_Load5C:
   LDA.b #$5C                            ; $0E871E
-CODE_0E8720:
+SMBLL_GetBG2ColumnAddr_Alt_SetF3:
   STA.b $F3                             ; $0E8720
   LDA.b $F4                             ; $0E8722
   LSR                                   ; $0E8724
@@ -652,7 +652,7 @@ SMBLL_TileListAt0EF4A:
   incbin "!baserom":$07072D..$070753    ; $0E872D-$0E8752 (38 bytes)  stripe list (2 rows of 4 tiles, $FFFF end) selected through the pointer at $0E:8779 when $0EE6 is even, copied at $0E:879B
 SMBLL_TileListAt0EF4B:
   incbin "!baserom":$070753..$070779    ; $0E8753-$0E8778 (38 bytes)  the odd-$0EE6 list (pointer $0E:877B); the emulator read all 38 bytes
-DATA_0E8779:
+SMBLL_CopyTileListAt0EF4_F3Table:
 ; data, 4 bytes (extent guessed); from read at $0E8790
   incbin "!baserom":$070779..$07077D    ; $0E8779-$0E877C (4 bytes)  read at $0E:8790, up to the next known address; 2 of 4 bytes read in the emulator
 
@@ -668,11 +668,11 @@ SMBLL_CopyTileListAt0EF4:
   REP.b #$30                            ; $0E878A
   AND.w #$0002                          ; $0E878C
   TAY                                   ; $0E878F
-  LDA.w DATA_0E8779,y                   ; $0E8790
+  LDA.w SMBLL_CopyTileListAt0EF4_F3Table,y; $0E8790
   STA.b $F3                             ; $0E8793
   LDX.w $1700                           ; $0E8795
   LDY.w #$0000                          ; $0E8798
-CODE_0E879B:
+SMBLL_CopyTileListAt0EF4_Loop:
   LDA.b [$F3],y                         ; $0E879B
   STA.w $1702,x                         ; $0E879D
   INY                                   ; $0E87A0
@@ -680,16 +680,16 @@ CODE_0E879B:
   INX                                   ; $0E87A2
   INX                                   ; $0E87A3
   CMP.w #$FFFF                          ; $0E87A4
-  BNE CODE_0E879B                       ; $0E87A7
+  BNE SMBLL_CopyTileListAt0EF4_Loop     ; $0E87A7
   LDX.w $1700                           ; $0E87A9
   LDA.w $0EF4                           ; $0E87AC
   AND.w #$0020                          ; $0E87AF
-  BEQ CODE_0E87C0                       ; $0E87B2
+  BEQ SMBLL_CopyTileListAt0EF4_SetVRAMBuffer; $0E87B2
   LDA.w $0EF4                           ; $0E87B4
   AND.w #$0FDF                          ; $0E87B7
   EOR.w #$0400                          ; $0E87BA
   STA.w $0EF4                           ; $0E87BD
-CODE_0E87C0:
+SMBLL_CopyTileListAt0EF4_SetVRAMBuffer:
   LDA.w $0EF4                           ; $0E87C0
   CLC                                   ; $0E87C3
   ADC.w #$02C1                          ; $0E87C4
@@ -700,12 +700,12 @@ CODE_0E87C0:
   INY                                   ; $0E87CF
   TYA                                   ; $0E87D0
   AND.w #$0020                          ; $0E87D1
-  BEQ CODE_0E87DE                       ; $0E87D4
+  BEQ SMBLL_CopyTileListAt0EF4_SetVRAMBuffer_2; $0E87D4
   TYA                                   ; $0E87D6
   AND.w #$0FDF                          ; $0E87D7
   EOR.w #$0400                          ; $0E87DA
   TAY                                   ; $0E87DD
-CODE_0E87DE:
+SMBLL_CopyTileListAt0EF4_SetVRAMBuffer_2:
   TYA                                   ; $0E87DE
   XBA                                   ; $0E87DF
   STA.w $170E,x                         ; $0E87E0
@@ -728,15 +728,15 @@ SMBLL_RenderColumnExtraTiles:
   LDY.w $1A00                           ; $0E87FF  2x2 tiles $0A0C-$0A1F at column $0ECC when the column top is blank
   LDA.w $19F8,y                         ; $0E8802
   CMP.w #$0024                          ; $0E8805
-  BEQ CODE_0E880F                       ; $0E8808
+  BEQ SMBLL_RenderColumnExtraTiles_CheckOAMSize; $0E8808
   CMP.w #$10A4                          ; $0E880A
-  BNE CODE_0E884F                       ; $0E880D
-CODE_0E880F:
+  BNE SMBLL_RenderColumnExtraTiles_Test ; $0E880D
+SMBLL_RenderColumnExtraTiles_CheckOAMSize:
   LDA.w $0ECE                           ; $0E880F
   AND.w #$00FF                          ; $0E8812
-  BEQ CODE_0E881A                       ; $0E8815
+  BEQ SMBLL_RenderColumnExtraTiles_IncOAMSize; $0E8815
   JMP SMBLL_RenderColumnExtraTiles_Exit ; $0E8817
-CODE_0E881A:
+SMBLL_RenderColumnExtraTiles_IncOAMSize:
   INC.w $0ECE                           ; $0E881A
   LDX.w $1700                           ; $0E881D
   LDA.w $0ECC                           ; $0E8820
@@ -756,8 +756,8 @@ CODE_0E881A:
   STA.w $170A,x                         ; $0E8844
   LDA.w #$0A1F                          ; $0E8847
   STA.w $170C,x                         ; $0E884A
-  BRA CODE_0E8894                       ; $0E884D
-CODE_0E884F:
+  BRA SMBLL_RenderColumnExtraTiles_SetVRAMBuffer_2; $0E884D
+SMBLL_RenderColumnExtraTiles_Test:
   CMP.w #$0A08                          ; $0E884F
   BNE SMBLL_RenderColumnExtraTiles_Exit ; $0E8852
   LDA.w $0ECF                           ; $0E8854
@@ -765,10 +765,10 @@ CODE_0E884F:
   BEQ SMBLL_RenderColumnExtraTiles_Exit ; $0E885A
   STZ.w $0ECE                           ; $0E885C
   LDA.b $43                             ; $0E885F
-  BNE CODE_0E8868                       ; $0E8861
+  BNE SMBLL_RenderColumnExtraTiles_SetVRAMBuffer; $0E8861
   LDA.w $0ECC                           ; $0E8863
   BEQ SMBLL_RenderColumnExtraTiles_Exit ; $0E8866
-CODE_0E8868:
+SMBLL_RenderColumnExtraTiles_SetVRAMBuffer:
   LDX.w $1700                           ; $0E8868
   LDA.w $0ECC                           ; $0E886B
   CLC                                   ; $0E886E
@@ -785,7 +785,7 @@ CODE_0E8868:
   STA.w $170A,x                         ; $0E888B
   LDA.w #$0A1E                          ; $0E888E
   STA.w $170C,x                         ; $0E8891
-CODE_0E8894:
+SMBLL_RenderColumnExtraTiles_SetVRAMBuffer_2:
   LDA.w #$FFFF                          ; $0E8894
   STA.w $170E,x                         ; $0E8897
   TXA                                   ; $0E889A
@@ -795,23 +795,23 @@ CODE_0E8894:
 
 SMBLL_RenderColumnExtraTiles_Exit:
   RTL                                   ; $0E88A2
-DATA_0E88A3:
+SMBLL_PulleyRopeObject_MetatileColumnTable:
 ; data, 3 bytes (extent guessed); from read at $0E88B8
   incbin "!baserom":$0708A3..$0708A6    ; $0E88A3-$0E88A5 (3 bytes)  read at $0E:88B8, up to the next known address; 3 of 3 bytes read in the emulator
 
 SMBLL_PulleyRopeObject:
   JSL SMBLL_ChkLrgObjLength_Long        ; $0E88A6  area object $09 (via JSL from $0D:A6FF)
   LDY.b #$00                            ; $0E88AA
-  BCS CODE_0E88B5                       ; $0E88AC
+  BCS SMBLL_PulleyRopeObject_SetMetatileColumn; $0E88AC
   INY                                   ; $0E88AE
   LDA.w $1300,x                         ; $0E88AF
-  BNE CODE_0E88B5                       ; $0E88B2
+  BNE SMBLL_PulleyRopeObject_SetMetatileColumn; $0E88B2
   INY                                   ; $0E88B4
-CODE_0E88B5:
+SMBLL_PulleyRopeObject_SetMetatileColumn:
   PHB                                   ; $0E88B5
   PHK                                   ; $0E88B6
   PLB                                   ; $0E88B7
-  LDA.w DATA_0E88A3,y                   ; $0E88B8
+  LDA.w SMBLL_PulleyRopeObject_MetatileColumnTable,y; $0E88B8
   STA.w $06A1                           ; $0E88BB
   PLB                                   ; $0E88BE
   RTL                                   ; $0E88BF
@@ -833,15 +833,15 @@ SMBLL_DecodeAreaObjRow0F:
   AND.w #$007F                          ; $0E88D5
   TAX                                   ; $0E88D8
   SEP.b #$20                            ; $0E88D9
-  LDA.w DATA_0E88EE,x                   ; $0E88DB
+  LDA.w SMBLL_DecodeAreaObjRow0F_Ptrs,x ; $0E88DB
   STA.b $00                             ; $0E88DE
-  LDA.w DATA_0E88EE+1,x                 ; $0E88E0
+  LDA.w SMBLL_DecodeAreaObjRow0F_Ptrs+1,x; $0E88E0
   STA.b $01                             ; $0E88E3
   SEP.b #$10                            ; $0E88E5
   LDX.b $9E                             ; $0E88E7
   LDY.b $F7                             ; $0E88E9
   JMP ($0000)                           ; $0E88EB
-DATA_0E88EE:
+SMBLL_DecodeAreaObjRow0F_Ptrs:
   dw SMBLL_EndlessRope                  ; $0E88EE
   dw SMBLL_AreaObjRow0F_None            ; $0E88F0
   dw SMBLL_AreaObjRow0F_None            ; $0E88F2
@@ -935,24 +935,24 @@ SMBLL_AreaObjRow0F_Metatile61:
   RTL                                   ; $0E899F
 SMBLL_AreaObjRow0F_UpsideDownPipe60:
   LDA.b #$01                            ; $0E89A0  row-$0F object $60: UpsideDownPipe (A = 1), metatiles $1C/$1D at the end
-  BNE CODE_0E89A6                       ; $0E89A2
+  BNE SMBLL_AreaObjRow0F_UpsideDownPipe70_CallUpsideDownPipe; $0E89A2
 SMBLL_AreaObjRow0F_UpsideDownPipe70:
   LDA.b #$04                            ; $0E89A4  row-$0F object $70: UpsideDownPipe (A = 4)
-CODE_0E89A6:
+SMBLL_AreaObjRow0F_UpsideDownPipe70_CallUpsideDownPipe:
   JSL SMBLL_UpsideDownPipe              ; $0E89A6
   LDA.b #$1C                            ; $0E89AA
   STA.w $06A1,x                         ; $0E89AC
   LDA.w $06A0,x                         ; $0E89AF
   CMP.b #$1B                            ; $0E89B2
-  BNE CODE_0E89B9                       ; $0E89B4
+  BNE SMBLL_AreaObjRow0F_UpsideDownPipe70_Return; $0E89B4
   INC.w $06A1,x                         ; $0E89B6
-CODE_0E89B9:
+SMBLL_AreaObjRow0F_UpsideDownPipe70_Return:
   PLB                                   ; $0E89B9
   RTL                                   ; $0E89BA
 SMBLL_EndlessRope:
   LDX.b #$00                            ; $0E89BB  object $00: full column of metatile $40
   LDY.b #$0F                            ; $0E89BD
-  BRA CODE_0E89D4                       ; $0E89BF
+  BRA SMBLL_BalancePlatRope_CallRenderUnderPart_Long; $0E89BF
 SMBLL_BalancePlatRope:
   TXA                                   ; $0E89C1  object $10: metatile $44 on row 1, rope $40 below
   PHA                                   ; $0E89C2
@@ -964,7 +964,7 @@ SMBLL_BalancePlatRope:
   TAX                                   ; $0E89CE
   JSR SMBLL_GetLrgObjAttrib_Row0F       ; $0E89CF
   LDX.b #$01                            ; $0E89D2
-CODE_0E89D4:
+SMBLL_BalancePlatRope_CallRenderUnderPart_Long:
   LDA.b #$40                            ; $0E89D4
   JSL SMBLL_RenderUnderPart_Long        ; $0E89D6
   PLB                                   ; $0E89DA
@@ -976,9 +976,9 @@ SMBLL_CastleObject:
   STY.b $07                             ; $0E8A4D
   STZ.w $0EE7                           ; $0E8A4F
   TYA                                   ; $0E8A52
-  BNE CODE_0E8A57                       ; $0E8A53
+  BNE SMBLL_CastleObject_CallChkLrgObjFixedLength_Long; $0E8A53
   LDY.b #$08                            ; $0E8A55
-CODE_0E8A57:
+SMBLL_CastleObject_CallChkLrgObjFixedLength_Long:
   INY                                   ; $0E8A57
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8A58
   PHX                                   ; $0E8A5C
@@ -986,32 +986,32 @@ CODE_0E8A57:
   LDX.b $07                             ; $0E8A60
   LDA.b #$16                            ; $0E8A62
   STA.b $06                             ; $0E8A64
-CODE_0E8A66:
+SMBLL_CastleObject_Loop:
   LDA.w $89DC,y                         ; $0E8A66
   STA.w $06A1,x                         ; $0E8A69
   INX                                   ; $0E8A6C
   LDA.b $06                             ; $0E8A6D
-  BEQ CODE_0E8A78                       ; $0E8A6F
+  BEQ SMBLL_CastleObject_Test           ; $0E8A6F
   TYA                                   ; $0E8A71
   CLC                                   ; $0E8A72
   ADC.b #$0A                            ; $0E8A73
   TAY                                   ; $0E8A75
   DEC.b $06                             ; $0E8A76
-CODE_0E8A78:
+SMBLL_CastleObject_Test:
   CPX.b #$0B                            ; $0E8A78
-  BNE CODE_0E8A66                       ; $0E8A7A
+  BNE SMBLL_CastleObject_Loop           ; $0E8A7A
   PLX                                   ; $0E8A7C
   LDA.b $07                             ; $0E8A7D
-  BEQ CODE_0E8A89                       ; $0E8A7F
+  BEQ SMBLL_CastleObject_CheckCurrentPage; $0E8A7F
   LDA.w $1300,x                         ; $0E8A81
-  BNE CODE_0E8A89                       ; $0E8A84
+  BNE SMBLL_CastleObject_CheckCurrentPage; $0E8A84
   STZ.w $06AB                           ; $0E8A86
-CODE_0E8A89:
+SMBLL_CastleObject_CheckCurrentPage:
   LDA.w $0725                           ; $0E8A89
-  BEQ CODE_0E8AC5                       ; $0E8A8C
+  BEQ SMBLL_CastleObject_CheckCurrentPage_2; $0E8A8C
   LDA.w $1300,x                         ; $0E8A8E
   CMP.b #$05                            ; $0E8A91
-  BNE CODE_0E8AC5                       ; $0E8A93
+  BNE SMBLL_CastleObject_CheckCurrentPage_2; $0E8A93
   JSL SMBLL_GetAreaObjXPosition_Long    ; $0E8A95
   PHA                                   ; $0E8A99
   JSL SMBLL_FindEmptyEnemySlot_Long     ; $0E8A9A
@@ -1031,48 +1031,48 @@ CODE_0E8A89:
   STA.b $1C,x                           ; $0E8AB9
   INC.w $0EE7                           ; $0E8ABB
   LDA.b $07                             ; $0E8ABE
-  BEQ CODE_0E8AC5                       ; $0E8AC0
+  BEQ SMBLL_CastleObject_CheckCurrentPage_2; $0E8AC0
   INC.w $0EE7                           ; $0E8AC2
-CODE_0E8AC5:
+SMBLL_CastleObject_CheckCurrentPage_2:
   LDA.w $0725                           ; $0E8AC5
-  BEQ CODE_0E8AF5                       ; $0E8AC8
+  BEQ SMBLL_CastleObject_Return         ; $0E8AC8
   LDA.w $06AC                           ; $0E8ACA
   CMP.b #$4E                            ; $0E8ACD
-  BEQ CODE_0E8AE5                       ; $0E8ACF
+  BEQ SMBLL_CastleObject_LoadFC         ; $0E8ACF
   CMP.b #$22                            ; $0E8AD1
-  BEQ CODE_0E8AF0                       ; $0E8AD3
+  BEQ SMBLL_CastleObject_Load24         ; $0E8AD3
   CMP.b #$70                            ; $0E8AD5
-  BEQ CODE_0E8AE9                       ; $0E8AD7
+  BEQ SMBLL_CastleObject_SetMetatileColumn; $0E8AD7
   CMP.b #$66                            ; $0E8AD9
-  BEQ CODE_0E8AE1                       ; $0E8ADB
+  BEQ SMBLL_CastleObject_Load69         ; $0E8ADB
   LDA.b #$74                            ; $0E8ADD
-  BRA CODE_0E8AF2                       ; $0E8ADF
-CODE_0E8AE1:
+  BRA SMBLL_CastleObject_SetMetatileColumn_2; $0E8ADF
+SMBLL_CastleObject_Load69:
   LDA.b #$69                            ; $0E8AE1
-  BRA CODE_0E8AF2                       ; $0E8AE3
-CODE_0E8AE5:
+  BRA SMBLL_CastleObject_SetMetatileColumn_2; $0E8AE3
+SMBLL_CastleObject_LoadFC:
   LDA.b #$FC                            ; $0E8AE5
-  BRA CODE_0E8AF2                       ; $0E8AE7
-CODE_0E8AE9:
+  BRA SMBLL_CastleObject_SetMetatileColumn_2; $0E8AE7
+SMBLL_CastleObject_SetMetatileColumn:
   LDA.b #$73                            ; $0E8AE9
   STA.w $06AD                           ; $0E8AEB
-  BRA CODE_0E8AF2                       ; $0E8AEE
-CODE_0E8AF0:
+  BRA SMBLL_CastleObject_SetMetatileColumn_2; $0E8AEE
+SMBLL_CastleObject_Load24:
   LDA.b #$24                            ; $0E8AF0
-CODE_0E8AF2:
+SMBLL_CastleObject_SetMetatileColumn_2:
   STA.w $06AC                           ; $0E8AF2
-CODE_0E8AF5:
+SMBLL_CastleObject_Return:
   PLB                                   ; $0E8AF5
   RTL                                   ; $0E8AF6
 SMBLL_AreaObjRow0F_Metatile07Row6:
   LDA.b #$06                            ; $0E8AF7  row-$0F object $22: metatile 7 at buffer row 6
-  BRA CODE_0E8B01                       ; $0E8AF9
+  BRA SMBLL_AreaObjRow0F_Metatile07Row9_CallGetLrgObjAttrib_Row0F; $0E8AF9
 SMBLL_AreaObjRow0F_Metatile07Row7:
   LDA.b #$07                            ; $0E8AFB  row-$0F object $24: metatile 7 at buffer row 7
-  BRA CODE_0E8B01                       ; $0E8AFD
+  BRA SMBLL_AreaObjRow0F_Metatile07Row9_CallGetLrgObjAttrib_Row0F; $0E8AFD
 SMBLL_AreaObjRow0F_Metatile07Row9:
   LDA.b #$09                            ; $0E8AFF  row-$0F object $26: metatile 7 at buffer row 9
-CODE_0E8B01:
+SMBLL_AreaObjRow0F_Metatile07Row9_CallGetLrgObjAttrib_Row0F:
   PHA                                   ; $0E8B01
   JSR SMBLL_GetLrgObjAttrib_Row0F       ; $0E8B02
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8B05
@@ -1087,31 +1087,31 @@ SMBLL_AreaObjRow0F_AltColumn:
   LDA.w $06A1                           ; $0E8B18
   STA.b $F3                             ; $0E8B1B
   CMP.b #$63                            ; $0E8B1D
-  BEQ CODE_0E8B24                       ; $0E8B1F
+  BEQ SMBLL_AreaObjRow0F_AltColumn_Next ; $0E8B1F
   DEC                                   ; $0E8B21
-  BRA CODE_0E8B25                       ; $0E8B22
-CODE_0E8B24:
+  BRA SMBLL_AreaObjRow0F_AltColumn_SetF4; $0E8B22
+SMBLL_AreaObjRow0F_AltColumn_Next:
   INC                                   ; $0E8B24
-CODE_0E8B25:
+SMBLL_AreaObjRow0F_AltColumn_SetF4:
   STA.b $F4                             ; $0E8B25
   LDA.b $07                             ; $0E8B27
   TAY                                   ; $0E8B29
   AND.b #$01                            ; $0E8B2A
-  BEQ CODE_0E8B39                       ; $0E8B2C
-CODE_0E8B2E:
+  BEQ SMBLL_AreaObjRow0F_AltColumn_SetMetatileColumn; $0E8B2C
+SMBLL_AreaObjRow0F_AltColumn_Loop:
   LDA.b $F4                             ; $0E8B2E
   STA.w $06A1,y                         ; $0E8B30
   DEC.w $1300,x                         ; $0E8B33
-  BMI CODE_0E8B46                       ; $0E8B36
+  BMI SMBLL_AreaObjRow0F_AltColumn_Return; $0E8B36
   INY                                   ; $0E8B38
-CODE_0E8B39:
+SMBLL_AreaObjRow0F_AltColumn_SetMetatileColumn:
   LDA.b $F3                             ; $0E8B39
   STA.w $06A1,y                         ; $0E8B3B
   DEC.w $1300,x                         ; $0E8B3E
-  BMI CODE_0E8B46                       ; $0E8B41
+  BMI SMBLL_AreaObjRow0F_AltColumn_Return; $0E8B41
   INY                                   ; $0E8B43
-  BRA CODE_0E8B2E                       ; $0E8B44
-CODE_0E8B46:
+  BRA SMBLL_AreaObjRow0F_AltColumn_Loop ; $0E8B44
+SMBLL_AreaObjRow0F_AltColumn_Return:
   PLB                                   ; $0E8B46
   RTL                                   ; $0E8B47
 SMBLL_StaircaseHeights:
@@ -1121,10 +1121,10 @@ SMBLL_StaircaseRows:
 SMBLL_StaircaseObject:
   JSR SMBLL_GetLrgObjAttrib_Row0F       ; $0E8B5A  object $30: $0734 step counter, metatile $64 heights from $9009/$9012
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8B5D
-  BCC CODE_0E8B68                       ; $0E8B61
+  BCC SMBLL_StaircaseObject_Dec0734     ; $0E8B61
   LDA.b #$09                            ; $0E8B63
   STA.w $0734                           ; $0E8B65
-CODE_0E8B68:
+SMBLL_StaircaseObject_Dec0734:
   DEC.w $0734                           ; $0E8B68
   LDY.w $0734                           ; $0E8B6B
   LDX.w $8B51,y                         ; $0E8B6E
@@ -1139,30 +1139,30 @@ SMBLL_AreaObjRow0F_F3toF6:
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8B80
   LDY.b $07                             ; $0E8B84
   LDA.w $1300,x                         ; $0E8B86
-  BNE CODE_0E8B9E                       ; $0E8B89
+  BNE SMBLL_AreaObjRow0F_F3toF6_CheckMetatileColumn; $0E8B89
   LDA.b #$F4                            ; $0E8B8B
   STA.w $06A1,y                         ; $0E8B8D
   INY                                   ; $0E8B90
   LDA.w $06A1,y                         ; $0E8B91
-  BNE CODE_0E8BA8                       ; $0E8B94
+  BNE SMBLL_AreaObjRow0F_F3toF6_Loop    ; $0E8B94
   LDA.b #$F5                            ; $0E8B96
   STA.w $06A1,y                         ; $0E8B98
   INY                                   ; $0E8B9B
-  BRA CODE_0E8BA8                       ; $0E8B9C
-CODE_0E8B9E:
+  BRA SMBLL_AreaObjRow0F_F3toF6_Loop    ; $0E8B9C
+SMBLL_AreaObjRow0F_F3toF6_CheckMetatileColumn:
   LDA.w $06A1,y                         ; $0E8B9E
-  BNE CODE_0E8BB2                       ; $0E8BA1
+  BNE SMBLL_AreaObjRow0F_F3toF6_Test    ; $0E8BA1
   LDA.b #$F6                            ; $0E8BA3
   STA.w $06A1,y                         ; $0E8BA5
-CODE_0E8BA8:
+SMBLL_AreaObjRow0F_F3toF6_Loop:
   LDA.w $06A1,y                         ; $0E8BA8
-  BNE CODE_0E8BB2                       ; $0E8BAB
+  BNE SMBLL_AreaObjRow0F_F3toF6_Test    ; $0E8BAB
   LDA.b #$F7                            ; $0E8BAD
   STA.w $06A1,y                         ; $0E8BAF
-CODE_0E8BB2:
+SMBLL_AreaObjRow0F_F3toF6_Test:
   INY                                   ; $0E8BB2
   CPY.b #$0D                            ; $0E8BB3
-  BNE CODE_0E8BA8                       ; $0E8BB5
+  BNE SMBLL_AreaObjRow0F_F3toF6_Loop    ; $0E8BB5
   PLB                                   ; $0E8BB7
   RTL                                   ; $0E8BB8
 SMBLL_AreaObjRow0F_67:
@@ -1173,19 +1173,19 @@ SMBLL_AreaObjRow0F_67:
   STA.w $06A1,y                         ; $0E8BC4
   INY                                   ; $0E8BC7
   INY                                   ; $0E8BC8
-CODE_0E8BC9:
+SMBLL_AreaObjRow0F_67_Loop:
   LDA.w $06A1,y                         ; $0E8BC9
   CMP.b #$63                            ; $0E8BCC
-  BEQ CODE_0E8BD4                       ; $0E8BCE
+  BEQ SMBLL_AreaObjRow0F_67_SetMetatileColumn; $0E8BCE
   CMP.b #$64                            ; $0E8BD0
-  BNE CODE_0E8BDD                       ; $0E8BD2
-CODE_0E8BD4:
+  BNE SMBLL_AreaObjRow0F_67_Return      ; $0E8BD2
+SMBLL_AreaObjRow0F_67_SetMetatileColumn:
   LDA.b #$65                            ; $0E8BD4
   STA.w $06A1,y                         ; $0E8BD6
   INY                                   ; $0E8BD9
   INY                                   ; $0E8BDA
-  BRA CODE_0E8BC9                       ; $0E8BDB
-CODE_0E8BDD:
+  BRA SMBLL_AreaObjRow0F_67_Loop        ; $0E8BDB
+SMBLL_AreaObjRow0F_67_Return:
   PLB                                   ; $0E8BDD
   RTL                                   ; $0E8BDE
 SMBLL_AreaObjRow0F_F7F8:
@@ -1195,16 +1195,16 @@ SMBLL_AreaObjRow0F_F7F8:
   LDA.b #$F8                            ; $0E8BE8
   STA.w $06A1,y                         ; $0E8BEA
   INY                                   ; $0E8BED
-CODE_0E8BEE:
+SMBLL_AreaObjRow0F_F7F8_Loop:
   LDA.w $06A1,y                         ; $0E8BEE
   CMP.b #$EC                            ; $0E8BF1
-  BEQ CODE_0E8BFF                       ; $0E8BF3
+  BEQ SMBLL_AreaObjRow0F_F7F8_Return    ; $0E8BF3
   LDA.b #$F9                            ; $0E8BF5
   STA.w $06A1,y                         ; $0E8BF7
   INY                                   ; $0E8BFA
   CPY.b #$0D                            ; $0E8BFB
-  BNE CODE_0E8BEE                       ; $0E8BFD
-CODE_0E8BFF:
+  BNE SMBLL_AreaObjRow0F_F7F8_Loop      ; $0E8BFD
+SMBLL_AreaObjRow0F_F7F8_Return:
   PLB                                   ; $0E8BFF
   RTL                                   ; $0E8C00
 SMBLL_AreaObjRow0F_F9FA:
@@ -1213,21 +1213,21 @@ SMBLL_AreaObjRow0F_F9FA:
   LDY.b $07                             ; $0E8C08
   LDA.w $06A1,y                         ; $0E8C0A
   CMP.b #$FD                            ; $0E8C0D
-  BEQ CODE_0E8C16                       ; $0E8C0F
+  BEQ SMBLL_AreaObjRow0F_F9FA_Next      ; $0E8C0F
   LDA.b #$FA                            ; $0E8C11
   STA.w $06A1,y                         ; $0E8C13
-CODE_0E8C16:
+SMBLL_AreaObjRow0F_F9FA_Next:
   INY                                   ; $0E8C16
-CODE_0E8C17:
+SMBLL_AreaObjRow0F_F9FA_Loop:
   LDA.w $06A1,y                         ; $0E8C17
   CMP.b #$F1                            ; $0E8C1A
-  BEQ CODE_0E8C28                       ; $0E8C1C
+  BEQ SMBLL_AreaObjRow0F_F9FA_Return    ; $0E8C1C
   LDA.b #$FB                            ; $0E8C1E
   STA.w $06A1,y                         ; $0E8C20
   INY                                   ; $0E8C23
   CPY.b #$0D                            ; $0E8C24
-  BNE CODE_0E8C17                       ; $0E8C26
-CODE_0E8C28:
+  BNE SMBLL_AreaObjRow0F_F9FA_Loop      ; $0E8C26
+SMBLL_AreaObjRow0F_F9FA_Return:
   PLB                                   ; $0E8C28
   RTL                                   ; $0E8C29
 SMBLL_AreaObjRow0F_EEtoEF:
@@ -1235,31 +1235,31 @@ SMBLL_AreaObjRow0F_EEtoEF:
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8C2D
   LDY.b $07                             ; $0E8C31
   LDA.w $1300,x                         ; $0E8C33
-  BNE CODE_0E8C4B                       ; $0E8C36
+  BNE SMBLL_AreaObjRow0F_EEtoEF_CheckMetatileColumn; $0E8C36
   LDA.w $06A1,y                         ; $0E8C38
   CMP.b #$68                            ; $0E8C3B
-  BEQ CODE_0E8C44                       ; $0E8C3D
+  BEQ SMBLL_AreaObjRow0F_EEtoEF_SetMetatileColumn; $0E8C3D
   LDA.b #$02                            ; $0E8C3F
   STA.w $06A1,y                         ; $0E8C41
-CODE_0E8C44:
+SMBLL_AreaObjRow0F_EEtoEF_SetMetatileColumn:
   LDA.b #$EE                            ; $0E8C44
   STA.w $06A2,y                         ; $0E8C46
-  BRA CODE_0E8C65                       ; $0E8C49
-CODE_0E8C4B:
+  BRA SMBLL_AreaObjRow0F_EEtoEF_Return  ; $0E8C49
+SMBLL_AreaObjRow0F_EEtoEF_CheckMetatileColumn:
   LDA.w $06A1,y                         ; $0E8C4B
   CMP.b #$66                            ; $0E8C4E
-  BNE CODE_0E8C56                       ; $0E8C50
+  BNE SMBLL_AreaObjRow0F_EEtoEF_LoadEC  ; $0E8C50
   LDA.b #$EF                            ; $0E8C52
-  BRA CODE_0E8C58                       ; $0E8C54
-CODE_0E8C56:
+  BRA SMBLL_AreaObjRow0F_EEtoEF_SetMetatileColumn_2; $0E8C54
+SMBLL_AreaObjRow0F_EEtoEF_LoadEC:
   LDA.b #$EC                            ; $0E8C56
-CODE_0E8C58:
+SMBLL_AreaObjRow0F_EEtoEF_SetMetatileColumn_2:
   STA.w $06A1,y                         ; $0E8C58
   LDA.b #$ED                            ; $0E8C5B
   STA.w $06A2,y                         ; $0E8C5D
   LDA.b #$67                            ; $0E8C60
   STA.w $06AD                           ; $0E8C62
-CODE_0E8C65:
+SMBLL_AreaObjRow0F_EEtoEF_Return:
   PLB                                   ; $0E8C65
   RTL                                   ; $0E8C66
 SMBLL_AreaObjRow0F_F3_67:
@@ -1267,57 +1267,57 @@ SMBLL_AreaObjRow0F_F3_67:
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8C6A
   LDY.b $07                             ; $0E8C6E
   LDA.w $1300,x                         ; $0E8C70
-  BNE CODE_0E8C9A                       ; $0E8C73
+  BNE SMBLL_AreaObjRow0F_F3_67_CheckMetatileColumn; $0E8C73
   LDA.w $06A1,y                         ; $0E8C75
   CMP.b #$66                            ; $0E8C78
-  BNE CODE_0E8C80                       ; $0E8C7A
+  BNE SMBLL_AreaObjRow0F_F3_67_Load67   ; $0E8C7A
   LDA.b #$F3                            ; $0E8C7C
-  BRA CODE_0E8C90                       ; $0E8C7E
-CODE_0E8C80:
+  BRA SMBLL_AreaObjRow0F_F3_67_SetMetatileColumn; $0E8C7E
+SMBLL_AreaObjRow0F_F3_67_Load67:
   LDA.b #$67                            ; $0E8C80
   INY                                   ; $0E8C82
   INY                                   ; $0E8C83
-CODE_0E8C84:
+SMBLL_AreaObjRow0F_F3_67_Loop:
   STA.w $06A1,y                         ; $0E8C84
   INY                                   ; $0E8C87
   CPY.b #$0D                            ; $0E8C88
-  BNE CODE_0E8C84                       ; $0E8C8A
+  BNE SMBLL_AreaObjRow0F_F3_67_Loop     ; $0E8C8A
   LDY.b $07                             ; $0E8C8C
   LDA.b #$F1                            ; $0E8C8E
-CODE_0E8C90:
+SMBLL_AreaObjRow0F_F3_67_SetMetatileColumn:
   STA.w $06A1,y                         ; $0E8C90
   LDA.b #$F2                            ; $0E8C93
   STA.w $06A2,y                         ; $0E8C95
-  BRA CODE_0E8CAB                       ; $0E8C98
-CODE_0E8C9A:
+  BRA SMBLL_AreaObjRow0F_F3_67_Return   ; $0E8C98
+SMBLL_AreaObjRow0F_F3_67_CheckMetatileColumn:
   LDA.w $06A1,y                         ; $0E8C9A
   CMP.b #$68                            ; $0E8C9D
-  BEQ CODE_0E8CA6                       ; $0E8C9F
+  BEQ SMBLL_AreaObjRow0F_F3_67_SetMetatileColumn_2; $0E8C9F
   LDA.b #$03                            ; $0E8CA1
   STA.w $06A1,y                         ; $0E8CA3
-CODE_0E8CA6:
+SMBLL_AreaObjRow0F_F3_67_SetMetatileColumn_2:
   LDA.b #$F0                            ; $0E8CA6
   STA.w $06A2,y                         ; $0E8CA8
-CODE_0E8CAB:
+SMBLL_AreaObjRow0F_F3_67_Return:
   PLB                                   ; $0E8CAB
   RTL                                   ; $0E8CAC
 SMBLL_AreaObjRow0F_71Column:
   JSR SMBLL_GetLrgObjAttrib_Row0F       ; $0E8CAD  object $3E: metatile $71 for the object length
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8CB0
   LDY.b $07                             ; $0E8CB4
-CODE_0E8CB6:
+SMBLL_AreaObjRow0F_71Column_Loop:
   LDA.b #$70                            ; $0E8CB6
   STA.w $06A1,y                         ; $0E8CB8
   INY                                   ; $0E8CBB
   DEC.w $1300,x                         ; $0E8CBC
-  BPL CODE_0E8CB6                       ; $0E8CBF
+  BPL SMBLL_AreaObjRow0F_71Column_Loop  ; $0E8CBF
   PLB                                   ; $0E8CC1
   RTL                                   ; $0E8CC2
-DATA_0E8CC3:
+SMBLL_ExitPipe_Table:
   incbin "!baserom":$070CC3..$070CC7    ; $0E8CC3-$0E8CC6 (4 bytes)  read at $0E:8CE4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_0E8CC7:
+SMBLL_ExitPipe_MetatileColumnTable:
   incbin "!baserom":$070CC7..$070CCB    ; $0E8CC7-$0E8CCA (4 bytes)  read at $0E:8CF6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_0E8CCB:
+SMBLL_ExitPipe_MetatileColumnTable_2:
   incbin "!baserom":$070CCB..$070CCF    ; $0E8CCB-$0E8CCE (4 bytes)  read at $0E:8CFC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_ExitPipe:
   LDY.b #$03                            ; $0E8CCF  object $40: fixed length 3, sideways pipe from $9172/$9176/$917A
@@ -1332,12 +1332,12 @@ SMBLL_ExitPipe:
   INX                                   ; $0E8CE3
   LDA.w $8CC3,y                         ; $0E8CE4
   CMP.b #$00                            ; $0E8CE7
-  BEQ CODE_0E8CF4                       ; $0E8CE9
+  BEQ SMBLL_ExitPipe_SetMetatileColumn  ; $0E8CE9
   LDX.b #$00                            ; $0E8CEB
   LDY.b $05                             ; $0E8CED
   JSL SMBLL_RenderUnderPart_Long        ; $0E8CEF
   CLC                                   ; $0E8CF3
-CODE_0E8CF4:
+SMBLL_ExitPipe_SetMetatileColumn:
   LDY.b $06                             ; $0E8CF4
   LDA.w $8CC7,y                         ; $0E8CF6
   STA.w $06A1,x                         ; $0E8CF9
@@ -1385,40 +1385,40 @@ SMBLL_InitTextScreen:
   LDY.w $1A00                           ; $0E8D37
   LDA.w $0753                           ; $0E8D3A
   AND.w #$00FF                          ; $0E8D3D
-  BEQ CODE_0E8D51                       ; $0E8D40
-CODE_0E8D42:
+  BEQ SMBLL_InitTextScreen_Loop_2       ; $0E8D40
+SMBLL_InitTextScreen_Loop:
   LDA.w SMBLL_GameOverText,x            ; $0E8D42
   STA.w $1A02,y                         ; $0E8D45
   INC                                   ; $0E8D48
-  BEQ CODE_0E8D60                       ; $0E8D49
+  BEQ SMBLL_InitTextScreen_Load00       ; $0E8D49
   INX                                   ; $0E8D4B
   INX                                   ; $0E8D4C
   INY                                   ; $0E8D4D
   INY                                   ; $0E8D4E
-  BRA CODE_0E8D42                       ; $0E8D4F
-CODE_0E8D51:
+  BRA SMBLL_InitTextScreen_Loop         ; $0E8D4F
+SMBLL_InitTextScreen_Loop_2:
   LDA.w SMBLL_TimeUpText,x              ; $0E8D51
   STA.w $1A02,y                         ; $0E8D54
   INC                                   ; $0E8D57
-  BEQ CODE_0E8D60                       ; $0E8D58
+  BEQ SMBLL_InitTextScreen_Load00       ; $0E8D58
   INX                                   ; $0E8D5A
   INX                                   ; $0E8D5B
   INY                                   ; $0E8D5C
   INY                                   ; $0E8D5D
-  BRA CODE_0E8D51                       ; $0E8D5E
-CODE_0E8D60:
+  BRA SMBLL_InitTextScreen_Loop_2       ; $0E8D5E
+SMBLL_InitTextScreen_Load00:
   LDX.w #$0000                          ; $0E8D60
-CODE_0E8D63:
+SMBLL_InitTextScreen_Loop_3:
   LDA.w SMBLL_TextScreenTail,x          ; $0E8D63
   STA.w $1A02,y                         ; $0E8D66
   INC                                   ; $0E8D69
-  BEQ CODE_0E8D72                       ; $0E8D6A
+  BEQ SMBLL_InitTextScreen_SetTileColumn; $0E8D6A
   INX                                   ; $0E8D6C
   INX                                   ; $0E8D6D
   INY                                   ; $0E8D6E
   INY                                   ; $0E8D6F
-  BRA CODE_0E8D63                       ; $0E8D70
-CODE_0E8D72:
+  BRA SMBLL_InitTextScreen_Loop_3       ; $0E8D70
+SMBLL_InitTextScreen_SetTileColumn:
   STY.w $1A00                           ; $0E8D72
   LDA.w #$B487                          ; $0E8D75
   STA.b $02                             ; $0E8D78
@@ -1487,9 +1487,9 @@ SMBLL_InitIntermediateScreen:
   PHX                                   ; $0E8F46
   PHY                                   ; $0E8F47
   LDA.w $0E1A                           ; $0E8F48
-  BEQ CODE_0E8F50                       ; $0E8F4B
+  BEQ SMBLL_InitIntermediateScreen_CallSetAreaStyle0F26; $0E8F4B
   STZ.w $0E1A                           ; $0E8F4D
-CODE_0E8F50:
+SMBLL_InitIntermediateScreen_CallSetAreaStyle0F26:
   JSL SMBLL_SetAreaStyle0F26            ; $0E8F50
   LDA.b #$80                            ; $0E8F54
   STA.w $1602                           ; $0E8F56
@@ -1547,7 +1547,7 @@ CODE_0E8F50:
   ADC.w #$0018                          ; $0E8FEA
   TAY                                   ; $0E8FED
   LDX.w #$0000                          ; $0E8FEE
-CODE_0E8FF1:
+SMBLL_InitIntermediateScreen_Loop:
   LDA.w SMBLL_IntermediateCommon,x      ; $0E8FF1
   STA.w $1A02,y                         ; $0E8FF4
   INX                                   ; $0E8FF7
@@ -1555,7 +1555,7 @@ CODE_0E8FF1:
   INY                                   ; $0E8FF9
   INY                                   ; $0E8FFA
   INC                                   ; $0E8FFB
-  BNE CODE_0E8FF1                       ; $0E8FFC
+  BNE SMBLL_InitIntermediateScreen_Loop ; $0E8FFC
   DEY                                   ; $0E8FFE
   DEY                                   ; $0E8FFF
   LDA.w $0E21                           ; $0E9000
@@ -1565,7 +1565,7 @@ CODE_0E8FF1:
   TAX                                   ; $0E9008
   LDA.w SMBLL_IntermediateLayoutOffsets,x; $0E9009
   TAX                                   ; $0E900C
-CODE_0E900D:
+SMBLL_InitIntermediateScreen_Loop_2:
   LDA.w SMBLL_IntermediateLayout_9C4D,x ; $0E900D
   STA.w $1A02,y                         ; $0E9010
   INX                                   ; $0E9013
@@ -1573,15 +1573,15 @@ CODE_0E900D:
   INY                                   ; $0E9015
   INY                                   ; $0E9016
   INC                                   ; $0E9017
-  BNE CODE_0E900D                       ; $0E9018
+  BNE SMBLL_InitIntermediateScreen_Loop_2; $0E9018
   LDA.w $0E22                           ; $0E901A
   AND.w #$00FF                          ; $0E901D
   CMP.w #$0011                          ; $0E9020
-  BNE CODE_0E9037                       ; $0E9023
+  BNE SMBLL_InitIntermediateScreen_CheckOAMSize; $0E9023
   DEY                                   ; $0E9025
   DEY                                   ; $0E9026
   LDX.w #$0000                          ; $0E9027
-CODE_0E902A:
+SMBLL_InitIntermediateScreen_Loop_3:
   LDA.w SMBLL_IntermediateExtraA,x      ; $0E902A
   STA.w $1A02,y                         ; $0E902D
   INX                                   ; $0E9030
@@ -1589,19 +1589,19 @@ CODE_0E902A:
   INY                                   ; $0E9032
   INY                                   ; $0E9033
   INC                                   ; $0E9034
-  BNE CODE_0E902A                       ; $0E9035
-CODE_0E9037:
+  BNE SMBLL_InitIntermediateScreen_Loop_3; $0E9035
+SMBLL_InitIntermediateScreen_CheckOAMSize:
   LDA.w $0E22                           ; $0E9037
   AND.w #$00F0                          ; $0E903A
-  BEQ CODE_0E905C                       ; $0E903D
+  BEQ SMBLL_InitIntermediateScreen_SetTileColumn; $0E903D
   LDA.w $0E22                           ; $0E903F
   AND.w #$00FF                          ; $0E9042
   CMP.w #$0016                          ; $0E9045
-  BEQ CODE_0E905C                       ; $0E9048
+  BEQ SMBLL_InitIntermediateScreen_SetTileColumn; $0E9048
   DEY                                   ; $0E904A
   DEY                                   ; $0E904B
   LDX.w #$0000                          ; $0E904C
-CODE_0E904F:
+SMBLL_InitIntermediateScreen_Loop_4:
   LDA.w SMBLL_IntermediateExtraB,x      ; $0E904F
   STA.w $1A02,y                         ; $0E9052
   INX                                   ; $0E9055
@@ -1609,8 +1609,8 @@ CODE_0E904F:
   INY                                   ; $0E9057
   INY                                   ; $0E9058
   INC                                   ; $0E9059
-  BNE CODE_0E904F                       ; $0E905A
-CODE_0E905C:
+  BNE SMBLL_InitIntermediateScreen_Loop_4; $0E905A
+SMBLL_InitIntermediateScreen_SetTileColumn:
   STY.w $1A00                           ; $0E905C
   SEP.b #$30                            ; $0E905F
   JSR SMBLL_LoadAreaBGPalettes          ; $0E9061
@@ -1625,22 +1625,22 @@ CODE_0E905C:
   STA.w $0756                           ; $0E9079
   LDA.w $0E22                           ; $0E907C
   AND.b #$F0                            ; $0E907F
-  BEQ CODE_0E9085                       ; $0E9081
+  BEQ SMBLL_InitIntermediateScreen_Set0744; $0E9081
   LDA.b #$04                            ; $0E9083
-CODE_0E9085:
+SMBLL_InitIntermediateScreen_Set0744:
   STA.w $0744                           ; $0E9085
   LDA.w $0E22                           ; $0E9088
   CMP.b #$02                            ; $0E908B
-  BNE CODE_0E9094                       ; $0E908D
+  BNE SMBLL_InitIntermediateScreen_CheckAreaIndex; $0E908D
   LDA.b #$03                            ; $0E908F
   STA.w $0744                           ; $0E9091
-CODE_0E9094:
+SMBLL_InitIntermediateScreen_CheckAreaIndex:
   LDA.b $DB                             ; $0E9094
   CMP.b #$08                            ; $0E9096
-  BNE CODE_0E909F                       ; $0E9098
+  BNE SMBLL_InitIntermediateScreen_CallLoadBackdropAndPlayerPalette; $0E9098
   LDA.b #$01                            ; $0E909A
   STA.w $0744                           ; $0E909C
-CODE_0E909F:
+SMBLL_InitIntermediateScreen_CallLoadBackdropAndPlayerPalette:
   JSL SMBLL_LoadBackdropAndPlayerPalette; $0E909F
   DEC.w $1200                           ; $0E90A3
   LDA.b $EB                             ; $0E90A6
@@ -1662,7 +1662,7 @@ CODE_0E909F:
 
 SMBLL_BuildAreaBG2:
   LDA.b $9B                             ; $0E90CB  = SMB1_BuildAreaBG2
-  BEQ CODE_0E90EF                       ; $0E90CD
+  BEQ SMBLL_BuildAreaBG2_Set0EF6        ; $0E90CD
   STZ.b $9B                             ; $0E90CF
   LDA.b $9C                             ; $0E90D1
   STA.w $071C                           ; $0E90D3
@@ -1677,7 +1677,7 @@ SMBLL_BuildAreaBG2:
   STA.w $0EEE                           ; $0E90E7
   STA.w $0ED7                           ; $0E90EA
   SEP.b #$20                            ; $0E90ED
-CODE_0E90EF:
+SMBLL_BuildAreaBG2_Set0EF6:
   LDA.w $0EFE                           ; $0E90EF
   AND.b #$01                            ; $0E90F2
   STA.w $0EF6                           ; $0E90F4
@@ -1693,22 +1693,22 @@ CODE_0E90EF:
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9113
   LDA.b $BA                             ; $0E9116
   CMP.b #$03                            ; $0E9118
-  BEQ CODE_0E913F                       ; $0E911A
+  BEQ SMBLL_BuildAreaBG2_Return         ; $0E911A
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E911C
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E911F
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9122
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9125
   LDA.w $0ED1                           ; $0E9128
-  BEQ CODE_0E913F                       ; $0E912B
+  BEQ SMBLL_BuildAreaBG2_Return         ; $0E912B
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E912D
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9130
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9133
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9136
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9139
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E913C
-CODE_0E913F:
+SMBLL_BuildAreaBG2_Return:
   RTS                                   ; $0E913F
-DATA_0E9140:
+SMBLL_SetupAreaBackground_Data:
   incbin "!baserom":$071140..$071147    ; $0E9140-$0E9146 (7 bytes)  7 bytes read through the address loaded at $0E:9171 (Lost Levels copy of $04:9564)
 
 SMBLL_SetupAreaBackground:
@@ -1719,17 +1719,17 @@ SMBLL_SetupAreaBackground:
   STZ.w $0ED2                           ; $0E914D
   STZ.w $0ED3                           ; $0E9150
   LDA.b $5C                             ; $0E9153
-  BEQ CODE_0E9169                       ; $0E9155
+  BEQ SMBLL_SetupAreaBackground_SetDMA2 ; $0E9155
   CMP.b #$01                            ; $0E9157
-  BNE CODE_0E9160                       ; $0E9159
+  BNE SMBLL_SetupAreaBackground_Set1209 ; $0E9159
   LDA.b #$F8                            ; $0E915B
   STA.w $0ED2                           ; $0E915D
-CODE_0E9160:
+SMBLL_SetupAreaBackground_Set1209:
   LDA.b #$06                            ; $0E9160
   STA.w $1209                           ; $0E9162
   LDX.b #$11                            ; $0E9165
-  BRA CODE_0E9195                       ; $0E9167
-CODE_0E9169:
+  BRA SMBLL_SetupAreaBackground_Set120B ; $0E9167
+SMBLL_SetupAreaBackground_SetDMA2:
   REP.b #$20                            ; $0E9169
   LDA.w #$0F42                          ; $0E916B
   STA.w $4320                           ; $0E916E
@@ -1747,58 +1747,58 @@ CODE_0E9169:
   STA.w $1203                           ; $0E918E
   LDA.b #$00                            ; $0E9191
   LDX.b #$17                            ; $0E9193
-CODE_0E9195:
+SMBLL_SetupAreaBackground_Set120B:
   STX.w $120B                           ; $0E9195
   STA.w $120C                           ; $0E9198
   STZ.w $0ED9                           ; $0E919B
   LDA.b #$1F                            ; $0E919E
   STA.w $0EF2                           ; $0E91A0
   LDA.w $0ED1                           ; $0E91A3
-  BEQ CODE_0E91BC                       ; $0E91A6
+  BEQ SMBLL_SetupAreaBackground_CallLoadAreaBGPalettes; $0E91A6
   LDA.w $0743                           ; $0E91A8
-  BEQ CODE_0E91B2                       ; $0E91AB
+  BEQ SMBLL_SetupAreaBackground_Set0EF2 ; $0E91AB
   STZ.w $0ED1                           ; $0E91AD
-  BRA CODE_0E91BC                       ; $0E91B0
-CODE_0E91B2:
+  BRA SMBLL_SetupAreaBackground_CallLoadAreaBGPalettes; $0E91B0
+SMBLL_SetupAreaBackground_Set0EF2:
   LDA.b #$AF                            ; $0E91B2
   STA.w $0EF2                           ; $0E91B4
   LDA.b #$01                            ; $0E91B7
   STA.w $0EDE                           ; $0E91B9
-CODE_0E91BC:
+SMBLL_SetupAreaBackground_CallLoadAreaBGPalettes:
   JSR SMBLL_LoadAreaBGPalettes          ; $0E91BC
   PLB                                   ; $0E91BF
   RTL                                   ; $0E91C0
 
 SMBLL_LoadAreaBGPalettes:
   LDA.w $0E65                           ; $0E91C1  = SMB1_LoadAreaBGPalettes (area-specific exceptions $17/$26)
-  BEQ CODE_0E91CD                       ; $0E91C4
+  BEQ SMBLL_LoadAreaBGPalettes_CheckAreaIndex; $0E91C4
   STA.b $DB                             ; $0E91C6
   STZ.w $0E65                           ; $0E91C8
-  BRA CODE_0E91F8                       ; $0E91CB
-CODE_0E91CD:
+  BRA SMBLL_LoadAreaBGPalettes_SetTemp06; $0E91CB
+SMBLL_LoadAreaBGPalettes_CheckAreaIndex:
   LDA.b $DB                             ; $0E91CD
   CMP.b #$17                            ; $0E91CF
-  BEQ CODE_0E91D9                       ; $0E91D1
+  BEQ SMBLL_LoadAreaBGPalettes_SetOAMSize; $0E91D1
   CMP.b #$26                            ; $0E91D3
-  BEQ CODE_0E91D9                       ; $0E91D5
-  BRA CODE_0E91F8                       ; $0E91D7
-CODE_0E91D9:
+  BEQ SMBLL_LoadAreaBGPalettes_SetOAMSize; $0E91D5
+  BRA SMBLL_LoadAreaBGPalettes_SetTemp06; $0E91D7
+SMBLL_LoadAreaBGPalettes_SetOAMSize:
   STA.w $0E65                           ; $0E91D9
   LDA.w $075F                           ; $0E91DC
-  BEQ CODE_0E91EF                       ; $0E91DF
+  BEQ SMBLL_LoadAreaBGPalettes_SetAreaIndex; $0E91DF
   CMP.b #$04                            ; $0E91E1
-  BEQ CODE_0E91EF                       ; $0E91E3
+  BEQ SMBLL_LoadAreaBGPalettes_SetAreaIndex; $0E91E3
   CMP.b #$09                            ; $0E91E5
-  BEQ CODE_0E91EF                       ; $0E91E7
+  BEQ SMBLL_LoadAreaBGPalettes_SetAreaIndex; $0E91E7
   LDA.b #$3E                            ; $0E91E9
   STA.b $DB                             ; $0E91EB
-  BRA CODE_0E91F8                       ; $0E91ED
-CODE_0E91EF:
+  BRA SMBLL_LoadAreaBGPalettes_SetTemp06; $0E91ED
+SMBLL_LoadAreaBGPalettes_SetAreaIndex:
   LDA.b #$37                            ; $0E91EF
   STA.b $DB                             ; $0E91F1
   LDA.b #$03                            ; $0E91F3
   STA.w $0F26                           ; $0E91F5
-CODE_0E91F8:
+SMBLL_LoadAreaBGPalettes_SetTemp06:
   REP.b #$30                            ; $0E91F8
   LDA.b $DB                             ; $0E91FA
   AND.w #$00FF                          ; $0E91FC
@@ -1809,7 +1809,7 @@ CODE_0E91F8:
   TAY                                   ; $0E9203
   STY.b $06                             ; $0E9204
   STZ.b $02                             ; $0E9206
-CODE_0E9208:
+SMBLL_LoadAreaBGPalettes_Loop:
   LDY.b $06                             ; $0E9208
   LDA.w SMBLL_AreaBGPaletteRows,y       ; $0E920A
   AND.w #$00FF                          ; $0E920D
@@ -1822,31 +1822,31 @@ CODE_0E9208:
   LDX.b $02                             ; $0E9219
   LDA.w #$0007                          ; $0E921B
   STA.b $04                             ; $0E921E
-CODE_0E9220:
+SMBLL_LoadAreaBGPalettes_Loop_2:
   LDA.w SMBLL_BGPaletteRows,y           ; $0E9220
   STA.w $1000,x                         ; $0E9223
-  LDA.w DATA_0EAD37,y                   ; $0E9226
+  LDA.w SMBLL_LoadAreaBGPalettes_PaletteBufferTable,y; $0E9226
   STA.w $1010,x                         ; $0E9229
   INX                                   ; $0E922C
   INX                                   ; $0E922D
   INY                                   ; $0E922E
   INY                                   ; $0E922F
   DEC.b $04                             ; $0E9230
-  BPL CODE_0E9220                       ; $0E9232
+  BPL SMBLL_LoadAreaBGPalettes_Loop_2   ; $0E9232
   TXA                                   ; $0E9234
   CLC                                   ; $0E9235
   ADC.w #$0010                          ; $0E9236
   STA.b $02                             ; $0E9239
   CMP.w #$01E0                          ; $0E923B
-  BNE CODE_0E9208                       ; $0E923E
+  BNE SMBLL_LoadAreaBGPalettes_Loop     ; $0E923E
   LDA.w $02F8                           ; $0E9240
-  BEQ CODE_0E9284                       ; $0E9243
+  BEQ SMBLL_LoadAreaBGPalettes_SetBG3Scroll; $0E9243
   LDA.w $0753                           ; $0E9245
   AND.w #$00FF                          ; $0E9248
-  BEQ CODE_0E9284                       ; $0E924B
+  BEQ SMBLL_LoadAreaBGPalettes_SetBG3Scroll; $0E924B
   LDY.w #$0000                          ; $0E924D
   LDX.w #$00E0                          ; $0E9250
-CODE_0E9253:
+SMBLL_LoadAreaBGPalettes_Loop_3:
   LDA.w SMBLL_PaletteRow7Alt,y          ; $0E9253
   STA.w $1000,x                         ; $0E9256
   INX                                   ; $0E9259
@@ -1854,12 +1854,12 @@ CODE_0E9253:
   INY                                   ; $0E925B
   INY                                   ; $0E925C
   CPY.w #$0020                          ; $0E925D
-  BNE CODE_0E9253                       ; $0E9260
-  BRA CODE_0E9284                       ; $0E9262
+  BNE SMBLL_LoadAreaBGPalettes_Loop_3   ; $0E9260
+  BRA SMBLL_LoadAreaBGPalettes_SetBG3Scroll; $0E9262
 SMBLL_PaletteRow7Alt:
 ; data, 32 bytes (extent guessed); from read at $0E9253
   incbin "!baserom":$071264..$071284    ; $0E9264-$0E9283 (32 bytes)  16 words copied to $10E0 at $0E:9253 (loop ends at Y = $20)
-CODE_0E9284:
+SMBLL_LoadAreaBGPalettes_SetBG3Scroll:
   LDA.b $42                             ; $0E9284
   LSR                                   ; $0E9286
   LSR                                   ; $0E9287
@@ -1871,23 +1871,23 @@ CODE_0E9284:
   AND.w #$00FF                          ; $0E9294
   ASL                                   ; $0E9297
   CMP.w #$000C                          ; $0E9298
-  BCC CODE_0E92A0                       ; $0E929B
+  BCC SMBLL_LoadAreaBGPalettes_SetF3    ; $0E929B
   LDA.w #$0000                          ; $0E929D
-CODE_0E92A0:
+SMBLL_LoadAreaBGPalettes_SetF3:
   CLC                                   ; $0E92A0
   ADC.b $F3                             ; $0E92A1
   STA.b $F3                             ; $0E92A3
   STZ.w $0ED9                           ; $0E92A5
-CODE_0E92A8:
+SMBLL_LoadAreaBGPalettes_Loop_4:
   LDA.b $F3                             ; $0E92A8
-  BEQ CODE_0E92BA                       ; $0E92AA
+  BEQ SMBLL_LoadAreaBGPalettes_SetOAMSize_2; $0E92AA
   LDA.w $0ED9                           ; $0E92AC
   CLC                                   ; $0E92AF
   ADC.w #$00E0                          ; $0E92B0
   STA.w $0ED9                           ; $0E92B3
   DEC.b $F3                             ; $0E92B6
-  BRA CODE_0E92A8                       ; $0E92B8
-CODE_0E92BA:
+  BRA SMBLL_LoadAreaBGPalettes_Loop_4   ; $0E92B8
+SMBLL_LoadAreaBGPalettes_SetOAMSize_2:
   LDA.w $0EEE                           ; $0E92BA
   AND.w #$00F0                          ; $0E92BD
   LSR                                   ; $0E92C0
@@ -1898,13 +1898,13 @@ CODE_0E92BA:
   ADC.w $0ED9                           ; $0E92C5
   STA.w $0ED9                           ; $0E92C8
   CMP.w #$0A80                          ; $0E92CB
-  BCC CODE_0E92D3                       ; $0E92CE
+  BCC SMBLL_LoadAreaBGPalettes_CallDecodeBG2RunList; $0E92CE
   STZ.w $0ED9                           ; $0E92D0
-CODE_0E92D3:
+SMBLL_LoadAreaBGPalettes_CallDecodeBG2RunList:
   SEP.b #$30                            ; $0E92D3
   JSR SMBLL_DecodeBG2RunList            ; $0E92D5
   LDA.w $0EDC                           ; $0E92D8
-  BEQ CODE_0E9306                       ; $0E92DB
+  BEQ SMBLL_LoadAreaBGPalettes_SetPaletteFlag; $0E92DB
   LDA.w $0EEF                           ; $0E92DD
   STA.b $F3                             ; $0E92E0
   LDA.w $0EEE                           ; $0E92E2
@@ -1912,20 +1912,20 @@ CODE_0E92D3:
   JSR SMBLL_GetBG2ColumnAddr_Alt        ; $0E92E7
   LDA.b #$13                            ; $0E92EA
   STA.b $F5                             ; $0E92EC
-CODE_0E92EE:
+SMBLL_LoadAreaBGPalettes_Loop_5:
   JSL SMBLL_RenderBG2Column_Now         ; $0E92EE
   LDA.b $F4                             ; $0E92F2
   CMP.b #$A0                            ; $0E92F4
-  BCC CODE_0E9302                       ; $0E92F6
+  BCC SMBLL_LoadAreaBGPalettes_DecF5    ; $0E92F6
   LDA.b $F3                             ; $0E92F8
   EOR.b #$04                            ; $0E92FA
   STA.b $F3                             ; $0E92FC
   LDA.b #$80                            ; $0E92FE
   STA.b $F4                             ; $0E9300
-CODE_0E9302:
+SMBLL_LoadAreaBGPalettes_DecF5:
   DEC.b $F5                             ; $0E9302
-  BNE CODE_0E92EE                       ; $0E9304
-CODE_0E9306:
+  BNE SMBLL_LoadAreaBGPalettes_Loop_5   ; $0E9304
+SMBLL_LoadAreaBGPalettes_SetPaletteFlag:
   LDA.b #$01                            ; $0E9306
   STA.w $1200                           ; $0E9308
   INC.w $073C                           ; $0E930B
@@ -1936,7 +1936,7 @@ SMBLL_CopyPaletteRow:
   STA.b $04                             ; $0E9312
   LDA.w #$0010                          ; $0E9314
   STA.b $00                             ; $0E9317
-CODE_0E9319:
+SMBLL_CopyPaletteRow_Loop:
   LDA.b [$02],y                         ; $0E9319
   STA.w $1000,x                         ; $0E931B
   INY                                   ; $0E931E
@@ -1944,7 +1944,7 @@ CODE_0E9319:
   INX                                   ; $0E9320
   INX                                   ; $0E9321
   DEC.b $00                             ; $0E9322
-  BNE CODE_0E9319                       ; $0E9324
+  BNE SMBLL_CopyPaletteRow_Loop         ; $0E9324
   RTS                                   ; $0E9326
 
 SMBLL_DecodeBG2RunList:
@@ -1953,7 +1953,7 @@ SMBLL_DecodeBG2RunList:
   PHA                                   ; $0E932A
   PLB                                   ; $0E932B
   LDX.b #$00                            ; $0E932C
-CODE_0E932E:
+SMBLL_DecodeBG2RunList_Loop:
   STZ.w $3000,x                         ; $0E932E
   STZ.w $3100,x                         ; $0E9331
   STZ.w $3200,x                         ; $0E9334
@@ -1966,7 +1966,7 @@ CODE_0E932E:
   STZ.w $3900,x                         ; $0E9349
   STZ.w $3A00,x                         ; $0E934C
   DEX                                   ; $0E934F
-  BNE CODE_0E932E                       ; $0E9350
+  BNE SMBLL_DecodeBG2RunList_Loop       ; $0E9350
   PLB                                   ; $0E9352
   PHB                                   ; $0E9353
   PHK                                   ; $0E9354
@@ -1979,19 +1979,19 @@ CODE_0E932E:
   STA.b $F3                             ; $0E9361
   LDY.w #$0000                          ; $0E9363
   STZ.b $F8                             ; $0E9366
-CODE_0E9368:
+SMBLL_DecodeBG2RunList_Loop_2:
   LDX.b $F8                             ; $0E9368
   LDA.w SMBLL_BG2RunList,x              ; $0E936A
   CMP.w #$FFFF                          ; $0E936D
-  BEQ CODE_0E93B4                       ; $0E9370
-  BPL CODE_0E937E                       ; $0E9372
+  BEQ SMBLL_DecodeBG2RunList_Return     ; $0E9370
+  BPL SMBLL_DecodeBG2RunList_SetF6      ; $0E9372
   PHA                                   ; $0E9374
   LDA.b $F3                             ; $0E9375
   CLC                                   ; $0E9377
   ADC.w #$00E0                          ; $0E9378
   STA.b $F3                             ; $0E937B
   PLA                                   ; $0E937D
-CODE_0E937E:
+SMBLL_DecodeBG2RunList_SetF6:
   PHA                                   ; $0E937E
   AND.w #$00FF                          ; $0E937F
   TAY                                   ; $0E9382
@@ -2006,26 +2006,26 @@ CODE_0E937E:
   LDA.w SMBLL_BG2RunList,x              ; $0E938F
   AND.b #$3F                            ; $0E9392
   STA.b $F7                             ; $0E9394
-CODE_0E9396:
+SMBLL_DecodeBG2RunList_Loop_3:
   LDA.b $F7                             ; $0E9396
   STA.b [$F3],y                         ; $0E9398
   LDA.b $F6                             ; $0E939A
-  BEQ CODE_0E93AC                       ; $0E939C
+  BEQ SMBLL_DecodeBG2RunList_IncF8      ; $0E939C
   TYA                                   ; $0E939E
   AND.b #$F0                            ; $0E939F
   CMP.b #$D0                            ; $0E93A1
-  BEQ CODE_0E93AC                       ; $0E93A3
+  BEQ SMBLL_DecodeBG2RunList_IncF8      ; $0E93A3
   TYA                                   ; $0E93A5
   CLC                                   ; $0E93A6
   ADC.b #$10                            ; $0E93A7
   TAY                                   ; $0E93A9
-  BRA CODE_0E9396                       ; $0E93AA
-CODE_0E93AC:
+  BRA SMBLL_DecodeBG2RunList_Loop_3     ; $0E93AA
+SMBLL_DecodeBG2RunList_IncF8:
   REP.b #$20                            ; $0E93AC
   INC.b $F8                             ; $0E93AE
   INC.b $F8                             ; $0E93B0
-  BRA CODE_0E9368                       ; $0E93B2
-CODE_0E93B4:
+  BRA SMBLL_DecodeBG2RunList_Loop_2     ; $0E93B2
+SMBLL_DecodeBG2RunList_Return:
   SEP.b #$30                            ; $0E93B4
   PLB                                   ; $0E93B6
   RTS                                   ; $0E93B7
@@ -2038,15 +2038,15 @@ SMBLL_BackdropColors:
 SMBLL_PlayerPalettes:
 ; data, 16 bytes (extent guessed); from read at $0E9954
   incbin "!baserom":$071838..$071848    ; $0E9838-$0E9847 (16 bytes)  4 x 32 bytes (Mario, Luigi, fire Mario, fire Luigi), read at $0E:9954/$0E:995A with Y = 0/$20 (+$40 when fire)
-DATA_0E9848:
+SMBLL_LoadBackdropAndPlayerPalette_PaletteBufferTable:
 ; data, 112 bytes (extent guessed); from read at $0E995A
   incbin "!baserom":$071848..$0718B8    ; $0E9848-$0E98B7 (112 bytes)
 
 SMBLL_BackgroundColorTask:
   LDA.w $0E22                           ; $0E98B8  skipped while $0E22 set; otherwise INC $073C and fall into the palette loader
-  BEQ CODE_0E98C0                       ; $0E98BB
+  BEQ SMBLL_BackgroundColorTask_IncScreenTask; $0E98BB
   JMP SMBLL_BackgroundColorTask_Exit    ; $0E98BD
-CODE_0E98C0:
+SMBLL_BackgroundColorTask_IncScreenTask:
   INC.w $073C                           ; $0E98C0
 
 SMBLL_LoadBackdropAndPlayerPalette:
@@ -2055,27 +2055,27 @@ SMBLL_LoadBackdropAndPlayerPalette:
   PLB                                   ; $0E98C5
   PHX                                   ; $0E98C6
   LDA.w $0744                           ; $0E98C7
-  BNE CODE_0E98CE                       ; $0E98CA
+  BNE SMBLL_LoadBackdropAndPlayerPalette_Check0743; $0E98CA
   LDA.b $BA                             ; $0E98CC
-CODE_0E98CE:
+SMBLL_LoadBackdropAndPlayerPalette_Check0743:
   REP.b #$30                            ; $0E98CE
   AND.w #$00FF                          ; $0E98D0
   ASL                                   ; $0E98D3
   TAY                                   ; $0E98D4
   LDA.w $0743                           ; $0E98D5
   AND.w #$00FF                          ; $0E98D8
-  BEQ CODE_0E98F2                       ; $0E98DB
+  BEQ SMBLL_LoadBackdropAndPlayerPalette_Next; $0E98DB
   LDA.w $0744                           ; $0E98DD
   AND.w #$0004                          ; $0E98E0
-  BNE CODE_0E98F2                       ; $0E98E3
+  BNE SMBLL_LoadBackdropAndPlayerPalette_Next; $0E98E3
   LDA.w $075A                           ; $0E98E5
   AND.w #$0080                          ; $0E98E8
-  BNE CODE_0E98F2                       ; $0E98EB
+  BNE SMBLL_LoadBackdropAndPlayerPalette_Next; $0E98EB
   LDA.w #$522A                          ; $0E98ED
-  BRA CODE_0E98F5                       ; $0E98F0
-CODE_0E98F2:
+  BRA SMBLL_LoadBackdropAndPlayerPalette_SetPaletteBuffer; $0E98F0
+SMBLL_LoadBackdropAndPlayerPalette_Next:
   LDA.w SMBLL_BackdropColors,y          ; $0E98F2
-CODE_0E98F5:
+SMBLL_LoadBackdropAndPlayerPalette_SetPaletteBuffer:
   STA.w $1000                           ; $0E98F5
   AND.w #$001F                          ; $0E98F8
   CLC                                   ; $0E98FB
@@ -2099,41 +2099,41 @@ CODE_0E98F5:
   ADC.w #$0080                          ; $0E991D
   STA.w $0EE2                           ; $0E9920
   STZ.w $1000                           ; $0E9923
-  BRA CODE_0E9934                       ; $0E9926
+  BRA SMBLL_LoadBackdropAndPlayerPalette_Check0254; $0E9926
   incbin "!baserom":$071928..$071934    ; $0E9928-$0E9933 (12 bytes)
-CODE_0E9934:
+SMBLL_LoadBackdropAndPlayerPalette_Check0254:
   SEP.b #$30                            ; $0E9934
   LDA.w $0254                           ; $0E9936
-  BNE CODE_0E996D                       ; $0E9939
+  BNE SMBLL_LoadBackdropAndPlayerPalette_Return; $0E9939
   LDY.b #$00                            ; $0E993B
   LDA.w $0753                           ; $0E993D
-  BEQ CODE_0E9944                       ; $0E9940
+  BEQ SMBLL_LoadBackdropAndPlayerPalette_CheckPowerup; $0E9940
   LDY.b #$20                            ; $0E9942
-CODE_0E9944:
+SMBLL_LoadBackdropAndPlayerPalette_CheckPowerup:
   LDA.w $0756                           ; $0E9944
   CMP.b #$02                            ; $0E9947
-  BNE CODE_0E9950                       ; $0E9949
+  BNE SMBLL_LoadBackdropAndPlayerPalette_Next_2; $0E9949
   TYA                                   ; $0E994B
   CLC                                   ; $0E994C
   ADC.b #$40                            ; $0E994D
   TAY                                   ; $0E994F
-CODE_0E9950:
+SMBLL_LoadBackdropAndPlayerPalette_Next_2:
   REP.b #$20                            ; $0E9950
   LDX.b #$00                            ; $0E9952
-CODE_0E9954:
+SMBLL_LoadBackdropAndPlayerPalette_Loop:
   LDA.w SMBLL_PlayerPalettes,y          ; $0E9954
   STA.w $11E0,x                         ; $0E9957
-  LDA.w DATA_0E9848,y                   ; $0E995A
+  LDA.w SMBLL_LoadBackdropAndPlayerPalette_PaletteBufferTable,y; $0E995A
   STA.w $11F0,x                         ; $0E995D
   INX                                   ; $0E9960
   INX                                   ; $0E9961
   INY                                   ; $0E9962
   INY                                   ; $0E9963
   CPX.b #$10                            ; $0E9964
-  BNE CODE_0E9954                       ; $0E9966
+  BNE SMBLL_LoadBackdropAndPlayerPalette_Loop; $0E9966
   SEP.b #$20                            ; $0E9968
   INC.w $1200                           ; $0E996A
-CODE_0E996D:
+SMBLL_LoadBackdropAndPlayerPalette_Return:
   PLX                                   ; $0E996D
   PLB                                   ; $0E996E
 
@@ -2149,20 +2149,20 @@ SMBLL_QueueBG2Columns:
   PHA                                   ; $0E9975
   LDA.w $0EFE                           ; $0E9976
   CMP.b #$7F                            ; $0E9979
-  BNE CODE_0E9982                       ; $0E997B
+  BNE SMBLL_QueueBG2Columns_SetOAMSize  ; $0E997B
   LDA.w $0ED0                           ; $0E997D
-  BRA CODE_0E9985                       ; $0E9980
-CODE_0E9982:
+  BRA SMBLL_QueueBG2Columns_SetF3       ; $0E9980
+SMBLL_QueueBG2Columns_SetOAMSize:
   STA.w $0ED0                           ; $0E9982
-CODE_0E9985:
+SMBLL_QueueBG2Columns_SetF3:
   STA.b $F3                             ; $0E9985
   LDA.b #$20                            ; $0E9987
   STA.b $00                             ; $0E9989
   LDA.b $BA                             ; $0E998B
   CMP.b #$03                            ; $0E998D
-  BNE CODE_0E9993                       ; $0E998F
+  BNE SMBLL_QueueBG2Columns_Set0EF7     ; $0E998F
   ASL.b $00                             ; $0E9991
-CODE_0E9993:
+SMBLL_QueueBG2Columns_Set0EF7:
   LDA.w $0EFD                           ; $0E9993
   CLC                                   ; $0E9996
   ADC.b $00                             ; $0E9997
@@ -2173,32 +2173,32 @@ CODE_0E9993:
   LSR                                   ; $0E99A0
   STA.b $00                             ; $0E99A1
   LDA.b $00                             ; $0E99A3
-  BNE CODE_0E99BA                       ; $0E99A5
+  BNE SMBLL_QueueBG2Columns_CheckF3     ; $0E99A5
   LDA.w $0EF6                           ; $0E99A7
-  BEQ CODE_0E99B3                       ; $0E99AA
+  BEQ SMBLL_QueueBG2Columns_Set0EF6     ; $0E99AA
   STZ.w $0EF6                           ; $0E99AC
   LDA.b #$14                            ; $0E99AF
-  BRA CODE_0E99C6                       ; $0E99B1
-CODE_0E99B3:
+  BRA SMBLL_QueueBG2Columns_CheckTemp00 ; $0E99B1
+SMBLL_QueueBG2Columns_Set0EF6:
   LDA.b #$10                            ; $0E99B3
   STA.w $0EF6                           ; $0E99B5
-  BRA CODE_0E99C6                       ; $0E99B8
-CODE_0E99BA:
+  BRA SMBLL_QueueBG2Columns_CheckTemp00 ; $0E99B8
+SMBLL_QueueBG2Columns_CheckF3:
   LDA.b $F3                             ; $0E99BA
   AND.b #$01                            ; $0E99BC
-  BEQ CODE_0E99C4                       ; $0E99BE
+  BEQ SMBLL_QueueBG2Columns_Load14      ; $0E99BE
   LDA.b #$10                            ; $0E99C0
-  BRA CODE_0E99C6                       ; $0E99C2
-CODE_0E99C4:
+  BRA SMBLL_QueueBG2Columns_CheckTemp00 ; $0E99C2
+SMBLL_QueueBG2Columns_Load14:
   LDA.b #$14                            ; $0E99C4
-CODE_0E99C6:
+SMBLL_QueueBG2Columns_CheckTemp00:
   STA.b $01                             ; $0E99C6
   LDA.b $F3                             ; $0E99C8
   AND.b #$0F                            ; $0E99CA
   LDX.b $00                             ; $0E99CC
-  BNE CODE_0E99D1                       ; $0E99CE
+  BNE SMBLL_QueueBG2Columns_Set0EF8     ; $0E99CE
   INC                                   ; $0E99D0
-CODE_0E99D1:
+SMBLL_QueueBG2Columns_Set0EF8:
   INC                                   ; $0E99D1
   ASL                                   ; $0E99D2
   ASL                                   ; $0E99D3
@@ -2226,12 +2226,12 @@ SMBLL_InitBG2ColumnPtr:
   STA.w $0EF8                           ; $0E99F3
   LDA.w $0EFE                           ; $0E99F6
   AND.b #$01                            ; $0E99F9
-  BEQ CODE_0E9A01                       ; $0E99FB
+  BEQ SMBLL_InitBG2ColumnPtr_Load10     ; $0E99FB
   LDA.b #$14                            ; $0E99FD
-  BRA CODE_0E9A03                       ; $0E99FF
-CODE_0E9A01:
+  BRA SMBLL_InitBG2ColumnPtr_SetTemp01  ; $0E99FF
+SMBLL_InitBG2ColumnPtr_Load10:
   LDA.b #$10                            ; $0E9A01
-CODE_0E9A03:
+SMBLL_InitBG2ColumnPtr_SetTemp01:
   STA.b $01                             ; $0E9A03
   RTS                                   ; $0E9A05
 
@@ -2242,21 +2242,21 @@ SMBLL_CopyBG2ColumnsToVRAMList:
   LDA.b $BA                             ; $0E9A0E
   AND.w #$00FF                          ; $0E9A10
   CMP.w #$0003                          ; $0E9A13
-  BNE CODE_0E9A1B                       ; $0E9A16
+  BNE SMBLL_CopyBG2ColumnsToVRAMList_Read7F0000; $0E9A16
   ASL.w $0EFA                           ; $0E9A18
-CODE_0E9A1B:
+SMBLL_CopyBG2ColumnsToVRAMList_Read7F0000:
   LDA.l $7F0000                         ; $0E9A1B
   TAY                                   ; $0E9A1F
-CODE_0E9A20:
+SMBLL_CopyBG2ColumnsToVRAMList_Loop:
   LDA.b $00                             ; $0E9A20
   AND.w #$0020                          ; $0E9A22
-  BEQ CODE_0E9A32                       ; $0E9A25
+  BEQ SMBLL_CopyBG2ColumnsToVRAMList_Set7F0002; $0E9A25
   LDA.b $00                             ; $0E9A27
   CLC                                   ; $0E9A29
   ADC.w #$0400                          ; $0E9A2A
   AND.w #$16C0                          ; $0E9A2D
   STA.b $00                             ; $0E9A30
-CODE_0E9A32:
+SMBLL_CopyBG2ColumnsToVRAMList_Set7F0002:
   TYX                                   ; $0E9A32
   LDA.b $00                             ; $0E9A33
   SEC                                   ; $0E9A35
@@ -2267,16 +2267,16 @@ CODE_0E9A32:
   TXY                                   ; $0E9A42
   LDA.w $0EF7                           ; $0E9A43
   AND.w #$0040                          ; $0E9A46
-  BEQ CODE_0E9A58                       ; $0E9A49
+  BEQ SMBLL_CopyBG2ColumnsToVRAMList_SetTemp04; $0E9A49
   LDA.w #$0800                          ; $0E9A4B
   CLC                                   ; $0E9A4E
   ADC.w $0EF7                           ; $0E9A4F
   AND.w #$FF00                          ; $0E9A52
   STA.w $0EF7                           ; $0E9A55
-CODE_0E9A58:
+SMBLL_CopyBG2ColumnsToVRAMList_SetTemp04:
   LDX.w $0EF7                           ; $0E9A58
   STX.b $04                             ; $0E9A5B
-CODE_0E9A5D:
+SMBLL_CopyBG2ColumnsToVRAMList_Loop_2:
   LDA.l $7E2000,x                       ; $0E9A5D
   TYX                                   ; $0E9A61
   STA.l $7F0004,x                       ; $0E9A62
@@ -2288,7 +2288,7 @@ CODE_0E9A5D:
   STA.b $04                             ; $0E9A6E
   TAX                                   ; $0E9A70
   DEC.b $02                             ; $0E9A71
-  BPL CODE_0E9A5D                       ; $0E9A73
+  BPL SMBLL_CopyBG2ColumnsToVRAMList_Loop_2; $0E9A73
   TYX                                   ; $0E9A75
   LDA.w #$0024                          ; $0E9A76
   STA.l $7F0000,x                       ; $0E9A79
@@ -2296,7 +2296,7 @@ CODE_0E9A5D:
   INC.w $0EF7                           ; $0E9A80
   INC.b $00                             ; $0E9A83
   DEC.w $0EFA                           ; $0E9A85
-  BNE CODE_0E9A20                       ; $0E9A88
+  BNE SMBLL_CopyBG2ColumnsToVRAMList_Loop; $0E9A88
   TYA                                   ; $0E9A8A
   STA.l $7F0000                         ; $0E9A8B
   TAX                                   ; $0E9A8F
@@ -2365,7 +2365,7 @@ SMBLL_BGPaletteRowOffsets:
 SMBLL_BGPaletteRows:
 ; data, 16 bytes (extent guessed); from read at $0E9220
   incbin "!baserom":$072D27..$072D37    ; $0EAD27-$0EAD36 (16 bytes)  62 rows of 32 bytes, read at $0E:9220/$0E:9226 with Y from $0E:ACA3 (0-$7A0); ends at the BG2 run list
-DATA_0EAD37:
+SMBLL_LoadAreaBGPalettes_PaletteBufferTable:
 ; data, 1968 bytes (extent guessed); from read at $0E9226
   incbin "!baserom":$072D37..$0734E7    ; $0EAD37-$0EB4E6 (1968 bytes)
 SMBLL_BG2RunList:
@@ -2374,27 +2374,27 @@ SMBLL_BG2RunList:
 SMBLL_BG2ColumnMetatiles:
 ; data, 2 bytes (extent guessed); from read at $0E8642
   incbin "!baserom":$073B6D..$073B6F    ; $0EBB6D-$0EBB6E (2 bytes)  48 metatiles x 8 bytes, read at $0E:8642-$8657 with Y = map byte*8; the run list stores ids 0-47
-DATA_0EBB6F:
+SMBLL_RenderBG2Column_Ground_7F2006Table:
 ; data, 2 bytes (extent guessed); from read at $0E8649
   incbin "!baserom":$073B6F..$073B71    ; $0EBB6F-$0EBB70 (2 bytes)
-DATA_0EBB71:
+SMBLL_RenderBG2Column_Ground_7F203ETable:
 ; data, 2 bytes (extent guessed); from read at $0E8650
   incbin "!baserom":$073B71..$073B73    ; $0EBB71-$0EBB72 (2 bytes)
-DATA_0EBB73:
+SMBLL_RenderBG2Column_Ground_7F2040Table:
 ; data, 1933 bytes (extent guessed); from read at $0E8657
   incbin "!baserom":$073B73..$073CED    ; $0EBB73-$0EBCEC (378 bytes)
-DATA_0EBCED:
+SMBLL_RenderBG2Column_Ground_7F2040Table_Plus17A:
   incbin "!baserom":$073CED..$074300    ; $0EBCED-$0EC2FF (1555 bytes)  $FF fill after the BG2 column metatiles, up to the area data
-SPRLIST_0EC300:
+SMBLL_Enemies17:
 ; sprites, 1 bytes (exact); from LostLevels area table entry 23
   incbin "!baserom":$074300..$074301    ; $0EC300-$0EC300 (1 bytes)
-LEVEL_0EC301:
+SMBLL_Area29:
 ; level, 21 bytes (exact); from LostLevels area table entry 41
   incbin "!baserom":$074301..$074316    ; $0EC301-$0EC315 (21 bytes)
-LEVEL_0EC316:
+SMBLL_Area17:
 ; level, 10 bytes (exact); from LostLevels area table entry 23
   incbin "!baserom":$074316..$074320    ; $0EC316-$0EC31F (10 bytes)
-LEVEL_0EC320:
+SMBLL_Area22:
 ; level, 44 bytes (exact); from LostLevels area table entry 34
   incbin "!baserom":$074320..$07434C    ; $0EC320-$0EC34B (44 bytes)
 
@@ -2413,13 +2413,13 @@ SMBLL_GetAreaTypeFromWorld:
   STA.b $BA                             ; $0EC35E
   LDA.w $075F                           ; $0EC360
   CMP.b #$07                            ; $0EC363
-  BNE CODE_0EC372                       ; $0EC365
+  BNE SMBLL_GetAreaTypeFromWorld_Return ; $0EC365
   LDA.w $0760                           ; $0EC367
   CMP.b #$03                            ; $0EC36A
-  BNE CODE_0EC372                       ; $0EC36C
+  BNE SMBLL_GetAreaTypeFromWorld_Return ; $0EC36C
   LDA.b #$03                            ; $0EC36E
   STA.b $BA                             ; $0EC370
-CODE_0EC372:
+SMBLL_GetAreaTypeFromWorld_Return:
   PLB                                   ; $0EC372
   RTL                                   ; $0EC373
 
@@ -2429,12 +2429,12 @@ SMBLL_FindAreaPointer:
   PLB                                   ; $0EC376
   LDY.w $075F                           ; $0EC377
   CPY.b #$0D                            ; $0EC37A
-  BCC CODE_0EC389                       ; $0EC37C
+  BCC SMBLL_FindAreaPointer_Next        ; $0EC37C
   STZ.w $0760                           ; $0EC37E
   STZ.w $075C                           ; $0EC381
   LDY.b #$00                            ; $0EC384
   STY.w $075F                           ; $0EC386
-CODE_0EC389:
+SMBLL_FindAreaPointer_Next:
   LDA.w SMBLL_WorldAreaOffsets,y        ; $0EC389
   CLC                                   ; $0EC38C
   ADC.w $0760                           ; $0EC38D
@@ -2447,27 +2447,27 @@ SMBLL_RemapLetterWorldArea:
   PHA                                   ; $0EC396  worlds A-D ($075F >= 9), ground areas: area $1F -> $09, $1E -> $1B, else + $1D
   LDA.w $075F                           ; $0EC397
   CMP.b #$09                            ; $0EC39A
-  BCC CODE_0EC3B5                       ; $0EC39C
+  BCC SMBLL_RemapLetterWorldArea_Return ; $0EC39C
   LDA.w $0750                           ; $0EC39E
   AND.b #$60                            ; $0EC3A1
   CMP.b #$20                            ; $0EC3A3
-  BNE CODE_0EC3B5                       ; $0EC3A5
+  BNE SMBLL_RemapLetterWorldArea_Return ; $0EC3A5
   PLA                                   ; $0EC3A7
   CMP.b #$1F                            ; $0EC3A8
-  BEQ CODE_0EC3B7                       ; $0EC3AA
+  BEQ SMBLL_RemapLetterWorldArea_Load09 ; $0EC3AA
   CMP.b #$1E                            ; $0EC3AC
-  BEQ CODE_0EC3BA                       ; $0EC3AE
+  BEQ SMBLL_RemapLetterWorldArea_Load1B ; $0EC3AE
   CLC                                   ; $0EC3B0
   ADC.b #$1D                            ; $0EC3B1
-  BRA CODE_0EC3B6                       ; $0EC3B3
-CODE_0EC3B5:
+  BRA SMBLL_RemapLetterWorldArea_Return_2; $0EC3B3
+SMBLL_RemapLetterWorldArea_Return:
   PLA                                   ; $0EC3B5
-CODE_0EC3B6:
+SMBLL_RemapLetterWorldArea_Return_2:
   RTS                                   ; $0EC3B6
-CODE_0EC3B7:
+SMBLL_RemapLetterWorldArea_Load09:
   LDA.b #$09                            ; $0EC3B7
   RTS                                   ; $0EC3B9
-CODE_0EC3BA:
+SMBLL_RemapLetterWorldArea_Load1B:
   LDA.b #$1B                            ; $0EC3BA
   RTS                                   ; $0EC3BC
 
@@ -2486,13 +2486,13 @@ SMBLL_LoadAreaPointers:
   TAY                                   ; $0EC3CD
   LDA.w $075F                           ; $0EC3CE
   CMP.b #$07                            ; $0EC3D1
-  BNE CODE_0EC3E0                       ; $0EC3D3
+  BNE SMBLL_LoadAreaPointers_CallRemapLetterWorldArea; $0EC3D3
   LDA.w $0760                           ; $0EC3D5
   CMP.b #$03                            ; $0EC3D8
-  BNE CODE_0EC3E0                       ; $0EC3DA
+  BNE SMBLL_LoadAreaPointers_CallRemapLetterWorldArea; $0EC3DA
   LDA.b #$03                            ; $0EC3DC
   STA.b $BA                             ; $0EC3DE
-CODE_0EC3E0:
+SMBLL_LoadAreaPointers_CallRemapLetterWorldArea:
   LDA.w $0750                           ; $0EC3E0
   AND.b #$1F                            ; $0EC3E3
   JSR SMBLL_RemapLetterWorldArea        ; $0EC3E5
@@ -2501,21 +2501,21 @@ CODE_0EC3E0:
   CLC                                   ; $0EC3EE
   ADC.w $074F                           ; $0EC3EF
   TAY                                   ; $0EC3F2
-  LDA.w PTRS_0EC4F0,y                   ; $0EC3F3
+  LDA.w SMBLL_EnemyDataPtrsLo,y         ; $0EC3F3
   STA.b $FD                             ; $0EC3F6
-  LDA.w PTRS_0EC537,y                   ; $0EC3F8
+  LDA.w SMBLL_EnemyDataPtrsHi,y         ; $0EC3F8
   STA.b $FE                             ; $0EC3FB
   LDA.b #$0E                            ; $0EC3FD
   STA.b $FF                             ; $0EC3FF
   LDY.b $5C                             ; $0EC401
-  LDA.w DATA_0EC57E,y                   ; $0EC403
+  LDA.w SMBLL_LoadAreaPointers_Index,y  ; $0EC403
   CLC                                   ; $0EC406
   ADC.w $074F                           ; $0EC407
   TAY                                   ; $0EC40A
   STA.b $DB                             ; $0EC40B
-  LDA.w PTRS_0EC582,y                   ; $0EC40D
+  LDA.w SMBLL_AreaDataPtrsLo,y          ; $0EC40D
   STA.b $FA                             ; $0EC410
-  LDA.w PTRS_0EC5C9,y                   ; $0EC412
+  LDA.w SMBLL_AreaDataPtrsHi,y          ; $0EC412
   STA.b $FB                             ; $0EC415
   LDA.b #$0E                            ; $0EC417
   STA.b $FC                             ; $0EC419
@@ -2524,10 +2524,10 @@ CODE_0EC3E0:
   PHA                                   ; $0EC41F
   AND.b #$07                            ; $0EC420
   CMP.b #$04                            ; $0EC422
-  BCC CODE_0EC42B                       ; $0EC424
+  BCC SMBLL_LoadAreaPointers_Set0741    ; $0EC424
   STA.w $0744                           ; $0EC426
   LDA.b #$00                            ; $0EC429
-CODE_0EC42B:
+SMBLL_LoadAreaPointers_Set0741:
   STA.w $0741                           ; $0EC42B
   PLA                                   ; $0EC42E
   PHA                                   ; $0EC42F
@@ -2563,10 +2563,10 @@ CODE_0EC42B:
   ROL                                   ; $0EC45B
   ROL                                   ; $0EC45C
   CMP.b #$03                            ; $0EC45D
-  BNE CODE_0EC466                       ; $0EC45F
+  BNE SMBLL_LoadAreaPointers_Set0733    ; $0EC45F
   STA.w $0743                           ; $0EC461
   LDA.b #$00                            ; $0EC464
-CODE_0EC466:
+SMBLL_LoadAreaPointers_Set0733:
   STA.w $0733                           ; $0EC466
   JSR SMBLL_SetFlag0236ForArea          ; $0EC469
   LDA.b $FA                             ; $0EC46C
@@ -2582,20 +2582,20 @@ CODE_0EC466:
 
 SMBLL_SetFlag0236ForArea:
   LDA.w $0743                           ; $0EC47E  $0236 = 1 for cloud levels ($0743), area $22, or area $23 while $42 = 0
-  BNE CODE_0EC493                       ; $0EC481
+  BNE SMBLL_SetFlag0236ForArea_Set0236  ; $0EC481
   LDA.b $DB                             ; $0EC483
   CMP.b #$23                            ; $0EC485
-  BEQ CODE_0EC48F                       ; $0EC487
+  BEQ SMBLL_SetFlag0236ForArea_Check42  ; $0EC487
   CMP.b #$22                            ; $0EC489
-  BEQ CODE_0EC493                       ; $0EC48B
-  BRA CODE_0EC498                       ; $0EC48D
-CODE_0EC48F:
+  BEQ SMBLL_SetFlag0236ForArea_Set0236  ; $0EC48B
+  BRA SMBLL_SetFlag0236ForArea_Return   ; $0EC48D
+SMBLL_SetFlag0236ForArea_Check42:
   LDA.b $42                             ; $0EC48F
-  BNE CODE_0EC498                       ; $0EC491
-CODE_0EC493:
+  BNE SMBLL_SetFlag0236ForArea_Return   ; $0EC491
+SMBLL_SetFlag0236ForArea_Set0236:
   LDA.b #$01                            ; $0EC493
   STA.w $0236                           ; $0EC495
-CODE_0EC498:
+SMBLL_SetFlag0236ForArea_Return:
   RTS                                   ; $0EC498
 SMBLL_WorldAreaOffsets:
 ; data, 13 bytes (extent guessed); from read at $0DE5E0
@@ -2609,19 +2609,19 @@ SMBLL_LoopCmdAreaPointers:
 SMBLL_AreaTypeOffsets:
 ; data, 4 bytes (extent guessed); from read at $0EC3EB
   incbin "!baserom":$0744EC..$0744F0    ; $0EC4EC-$0EC4EF (4 bytes)  by area type, read at $0E:C3EB
-PTRS_0EC4F0:
+SMBLL_EnemyDataPtrsLo:
 ; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC3F3
   incbin "!baserom":$0744F0..$074537    ; $0EC4F0-$0EC536 (71 bytes)
-PTRS_0EC537:
+SMBLL_EnemyDataPtrsHi:
 ; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC3F8
   incbin "!baserom":$074537..$07457E    ; $0EC537-$0EC57D (71 bytes)
-DATA_0EC57E:
+SMBLL_LoadAreaPointers_Index:
 ; data, 4 bytes (extent guessed); from read at $0EC403
   incbin "!baserom":$07457E..$074582    ; $0EC57E-$0EC581 (4 bytes)  read at $0E:C403, up to the next known address; 4 of 4 bytes read in the emulator
-PTRS_0EC582:
+SMBLL_AreaDataPtrsLo:
 ; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC40D
   incbin "!baserom":$074582..$0745C9    ; $0EC582-$0EC5C8 (71 bytes)
-PTRS_0EC5C9:
+SMBLL_AreaDataPtrsHi:
 ; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC412
   incbin "!baserom":$0745C9..$074610    ; $0EC5C9-$0EC60F (71 bytes)
 SMBLL_Unref_HalfwayPagesAD:
@@ -2629,414 +2629,414 @@ SMBLL_Unref_HalfwayPagesAD:
 
 SMBLL_Unref_PatchHalfwayPages:
   LDY.b #$07                            ; $0EC618
-CODE_0EC61A:
+SMBLL_Unref_PatchHalfwayPages_Loop:
   LDA.w $C610,y                         ; $0EC61A
   STA.w $9F64,y                         ; $0EC61D
   DEY                                   ; $0EC620
-  BPL CODE_0EC61A                       ; $0EC621
+  BPL SMBLL_Unref_PatchHalfwayPages_Loop; $0EC621
   RTS                                   ; $0EC623
-SPRLIST_0EC624:
+SMBLL_Enemies00:
 ; sprites, 31 bytes (exact); from LostLevels area table entry 0
   incbin "!baserom":$074624..$074643    ; $0EC624-$0EC642 (31 bytes)
-SPRLIST_0EC643:
+SMBLL_Enemies01:
 ; sprites, 39 bytes (exact); from LostLevels area table entry 1
   incbin "!baserom":$074643..$07466A    ; $0EC643-$0EC669 (39 bytes)
-SPRLIST_0EC66A:
+SMBLL_Enemies02:
 ; sprites, 19 bytes (exact); from LostLevels area table entry 2
   incbin "!baserom":$07466A..$07467D    ; $0EC66A-$0EC67C (19 bytes)
-SPRLIST_0EC67D:
+SMBLL_Enemies03:
 ; sprites, 53 bytes (exact); from LostLevels area table entry 3
   incbin "!baserom":$07467D..$0746B2    ; $0EC67D-$0EC6B1 (53 bytes)
-SPRLIST_0EC6B2:
+SMBLL_Enemies0E:
 ; sprites, 38 bytes (exact); from LostLevels area table entry 14
   incbin "!baserom":$0746B2..$0746D8    ; $0EC6B2-$0EC6D7 (38 bytes)
-SPRLIST_0EC6D8:
+SMBLL_Enemies0F:
 ; sprites, 35 bytes (exact); from LostLevels area table entry 15
   incbin "!baserom":$0746D8..$0746FB    ; $0EC6D8-$0EC6FA (35 bytes)
-SPRLIST_0EC6FB:
+SMBLL_Enemies10:
 ; sprites, 41 bytes (exact); from LostLevels area table entry 16
   incbin "!baserom":$0746FB..$074724    ; $0EC6FB-$0EC723 (41 bytes)
-SPRLIST_0EC724:
+SMBLL_Enemies11:
 ; sprites, 54 bytes (exact); from LostLevels area table entry 17
   incbin "!baserom":$074724..$07475A    ; $0EC724-$0EC759 (54 bytes)
-SPRLIST_0EC75A:
+SMBLL_Enemies12:
 ; sprites, 23 bytes (exact); from LostLevels area table entry 18
   incbin "!baserom":$07475A..$074771    ; $0EC75A-$0EC770 (23 bytes)
-SPRLIST_0EC771:
+SMBLL_Enemies13:
 ; sprites, 42 bytes (exact); from LostLevels area table entry 19
   incbin "!baserom":$074771..$07479B    ; $0EC771-$0EC79A (42 bytes)
-SPRLIST_0EC79B:
+SMBLL_Enemies14:
 ; sprites, 37 bytes (exact); from LostLevels area table entry 20
   incbin "!baserom":$07479B..$0747C0    ; $0EC79B-$0EC7BF (37 bytes)
-SPRLIST_0EC7C0:
+SMBLL_Enemies15:
 ; sprites, 23 bytes (exact); from LostLevels area table entry 21
   incbin "!baserom":$0747C0..$0747D7    ; $0EC7C0-$0EC7D6 (23 bytes)
-SPRLIST_0EC7D7:
+SMBLL_Enemies16:
 ; sprites, 34 bytes (exact); from LostLevels area table entry 22
   incbin "!baserom":$0747D7..$0747F9    ; $0EC7D7-$0EC7F8 (34 bytes)
-SPRLIST_0EC7F9:
+SMBLL_Enemies18:
 ; sprites, 35 bytes (exact); from LostLevels area table entry 24
   incbin "!baserom":$0747F9..$07481C    ; $0EC7F9-$0EC81B (35 bytes)
-SPRLIST_0EC81C:
+SMBLL_Enemies21:
 ; sprites, 12 bytes (exact); from LostLevels area table entry 33
   incbin "!baserom":$07481C..$074828    ; $0EC81C-$0EC827 (12 bytes)
-SPRLIST_0EC828:
+SMBLL_Enemies37:
 ; sprites, 38 bytes (exact); from LostLevels area table entry 55
   incbin "!baserom":$074828..$07484E    ; $0EC828-$0EC84D (38 bytes)
-SPRLIST_0EC84E:
+SMBLL_Enemies38:
 ; sprites, 10 bytes (exact); from LostLevels area table entry 56
   incbin "!baserom":$07484E..$074858    ; $0EC84E-$0EC857 (10 bytes)
-SPRLIST_0EC858:
+SMBLL_Enemies39:
 ; sprites, 26 bytes (exact); from LostLevels area table entry 57
   incbin "!baserom":$074858..$074872    ; $0EC858-$0EC871 (26 bytes)
-SPRLIST_0EC872:
+SMBLL_Enemies3E:
 ; sprites, 38 bytes (exact); from LostLevels area table entry 62
   incbin "!baserom":$074872..$074898    ; $0EC872-$0EC897 (38 bytes)
-SPRLIST_0EC898:
+SMBLL_Enemies40:
 ; sprites, 16 bytes (exact); from LostLevels area table entry 64
   incbin "!baserom":$074898..$0748A8    ; $0EC898-$0EC8A7 (16 bytes)
-LEVEL_0EC8A8:
+SMBLL_Area00:
 ; level, 194 bytes (exact); from LostLevels area table entry 0
   incbin "!baserom":$0748A8..$07496A    ; $0EC8A8-$0EC969 (194 bytes)
-LEVEL_0EC96A:
+SMBLL_Area01:
 ; level, 294 bytes (exact); from LostLevels area table entry 1
   incbin "!baserom":$07496A..$074A90    ; $0EC96A-$0ECA8F (294 bytes)
-LEVEL_0ECA90:
+SMBLL_Area02:
 ; level, 258 bytes (exact); from LostLevels area table entry 2
   incbin "!baserom":$074A90..$074B92    ; $0ECA90-$0ECB91 (258 bytes)
-LEVEL_0ECB92:
+SMBLL_Area03:
 ; level, 242 bytes (exact); from LostLevels area table entry 3
   incbin "!baserom":$074B92..$074C84    ; $0ECB92-$0ECC83 (242 bytes)
-LEVEL_0ECC84:
+SMBLL_Area0E:
 ; level, 99 bytes (exact); from LostLevels area table entry 14
   incbin "!baserom":$074C84..$074CE7    ; $0ECC84-$0ECCE6 (99 bytes)
-LEVEL_0ECCE7:
+SMBLL_Area0F:
 ; level, 87 bytes (exact); from LostLevels area table entry 15
   incbin "!baserom":$074CE7..$074D3E    ; $0ECCE7-$0ECD3D (87 bytes)
-LEVEL_0ECD3E:
+SMBLL_Area10:
 ; level, 131 bytes (exact); from LostLevels area table entry 16
   incbin "!baserom":$074D3E..$074DC1    ; $0ECD3E-$0ECDC0 (131 bytes)
-LEVEL_0ECDC1:
+SMBLL_Area11:
 ; level, 128 bytes (exact); from LostLevels area table entry 17
   incbin "!baserom":$074DC1..$074E41    ; $0ECDC1-$0ECE40 (128 bytes)
-LEVEL_0ECE41:
+SMBLL_Area12:
 ; level, 98 bytes (exact); from LostLevels area table entry 18
   incbin "!baserom":$074E41..$074EA3    ; $0ECE41-$0ECEA2 (98 bytes)
-LEVEL_0ECEA3:
+SMBLL_Area13:
 ; level, 143 bytes (exact); from LostLevels area table entry 19
   incbin "!baserom":$074EA3..$074F32    ; $0ECEA3-$0ECF31 (143 bytes)
-LEVEL_0ECF32:
+SMBLL_Area14:
 ; level, 101 bytes (exact); from LostLevels area table entry 20
   incbin "!baserom":$074F32..$074F97    ; $0ECF32-$0ECF96 (101 bytes)
-LEVEL_0ECF97:
+SMBLL_Area15:
 ; level, 123 bytes (exact); from LostLevels area table entry 21
   incbin "!baserom":$074F97..$075012    ; $0ECF97-$0ED011 (123 bytes)
-LEVEL_0ED012:
+SMBLL_Area16:
 ; level, 99 bytes (exact); from LostLevels area table entry 22
   incbin "!baserom":$075012..$075075    ; $0ED012-$0ED074 (99 bytes)
-LEVEL_0ED075:
+SMBLL_Area18:
 ; level, 79 bytes (exact); from LostLevels area table entry 24
   incbin "!baserom":$075075..$0750C4    ; $0ED075-$0ED0C3 (79 bytes)
-LEVEL_0ED0C4:
+SMBLL_Area21:
 ; level, 25 bytes (exact); from LostLevels area table entry 33
   incbin "!baserom":$0750C4..$0750DD    ; $0ED0C4-$0ED0DC (25 bytes)
-LEVEL_0ED0DD:
+SMBLL_Area37:
 ; level, 197 bytes (exact); from LostLevels area table entry 55
   incbin "!baserom":$0750DD..$0751A2    ; $0ED0DD-$0ED1A1 (197 bytes)
-LEVEL_0ED1A2:
+SMBLL_Area38:
 ; level, 59 bytes (exact); from LostLevels area table entry 56
   incbin "!baserom":$0751A2..$0751DD    ; $0ED1A2-$0ED1DC (59 bytes)
-LEVEL_0ED1DD:
+SMBLL_Area39:
 ; level, 78 bytes (exact); from LostLevels area table entry 57
   incbin "!baserom":$0751DD..$07522B    ; $0ED1DD-$0ED22A (78 bytes)
-LEVEL_0ED22B:
+SMBLL_Area3E:
 ; level, 191 bytes (exact); from LostLevels area table entry 62
   incbin "!baserom":$07522B..$0752EA    ; $0ED22B-$0ED2E9 (191 bytes)
-LEVEL_0ED2EA:
+SMBLL_Area40:
 ; level, 175 bytes (exact); from LostLevels area table entry 64
   incbin "!baserom":$0752EA..$075399    ; $0ED2EA-$0ED398 (175 bytes)
-SPRLIST_0ED399:
+SMBLL_Enemies04:
 ; sprites, 57 bytes (exact); from LostLevels area table entry 4
   incbin "!baserom":$075399..$0753D2    ; $0ED399-$0ED3D1 (57 bytes)
-SPRLIST_0ED3D2:
+SMBLL_Enemies05:
 ; sprites, 39 bytes (exact); from LostLevels area table entry 5
   incbin "!baserom":$0753D2..$0753F9    ; $0ED3D2-$0ED3F8 (39 bytes)
-SPRLIST_0ED3F9:
+SMBLL_Enemies06:
 ; sprites, 63 bytes (exact); from LostLevels area table entry 6
   incbin "!baserom":$0753F9..$075438    ; $0ED3F9-$0ED437 (63 bytes)
-SPRLIST_0ED438:
+SMBLL_Enemies07:
 ; sprites, 64 bytes (exact); from LostLevels area table entry 7
   incbin "!baserom":$075438..$075478    ; $0ED438-$0ED477 (64 bytes)
-SPRLIST_0ED478:
+SMBLL_Enemies19:
 ; sprites, 49 bytes (exact); from LostLevels area table entry 25
   incbin "!baserom":$075478..$0754A9    ; $0ED478-$0ED4A8 (49 bytes)
-SPRLIST_0ED4A9:
+SMBLL_Enemies1A:
 ; sprites, 40 bytes (exact); from LostLevels area table entry 26
   incbin "!baserom":$0754A9..$0754D1    ; $0ED4A9-$0ED4D0 (40 bytes)
-SPRLIST_0ED4D1:
+SMBLL_Enemies1B:
 ; sprites, 36 bytes (exact); from LostLevels area table entry 27
   incbin "!baserom":$0754D1..$0754F5    ; $0ED4D1-$0ED4F4 (36 bytes)
-SPRLIST_0ED4F5:
+SMBLL_Enemies1C:
 ; sprites, 29 bytes (exact); from LostLevels area table entry 28
   incbin "!baserom":$0754F5..$075512    ; $0ED4F5-$0ED511 (29 bytes)
-SPRLIST_0ED512:
+SMBLL_Enemies1D:
 ; sprites, 49 bytes (exact); from LostLevels area table entry 29
   incbin "!baserom":$075512..$075543    ; $0ED512-$0ED542 (49 bytes)
-SPRLIST_0ED543:
+SMBLL_Enemies1E:
 ; sprites, 44 bytes (exact); from LostLevels area table entry 30
   incbin "!baserom":$075543..$07556F    ; $0ED543-$0ED56E (44 bytes)
-SPRLIST_0ED56F:
+SMBLL_Enemies1F:
 ; sprites, 25 bytes (exact); from LostLevels area table entry 31
   incbin "!baserom":$07556F..$075588    ; $0ED56F-$0ED587 (25 bytes)
-SPRLIST_0ED588:
+SMBLL_Enemies20:
 ; sprites, 40 bytes (exact); from LostLevels area table entry 32
   incbin "!baserom":$075588..$0755B0    ; $0ED588-$0ED5AF (40 bytes)
-SPRLIST_0ED5B0:
+SMBLL_Enemies23:
 ; sprites, 35 bytes (exact); from LostLevels area table entry 35
   incbin "!baserom":$0755B0..$0755D3    ; $0ED5B0-$0ED5D2 (35 bytes)
-SPRLIST_0ED5D3:
+SMBLL_Enemies24:
 ; sprites, 39 bytes (exact); from LostLevels area table entry 36
   incbin "!baserom":$0755D3..$0755FA    ; $0ED5D3-$0ED5F9 (39 bytes)
-SPRLIST_0ED5FA:
+SMBLL_Enemies25:
 ; sprites, 1 bytes (exact); from LostLevels area table entry 37
   incbin "!baserom":$0755FA..$0755FB    ; $0ED5FA-$0ED5FA (1 bytes)
-SPRLIST_0ED5FB:
+SMBLL_Enemies2A:
 ; sprites, 9 bytes (exact); from LostLevels area table entry 42
   incbin "!baserom":$0755FB..$075604    ; $0ED5FB-$0ED603 (9 bytes)
-SPRLIST_0ED604:
+SMBLL_Enemies3A:
 ; sprites, 33 bytes (exact); from LostLevels area table entry 58
   incbin "!baserom":$075604..$075625    ; $0ED604-$0ED624 (33 bytes)
-SPRLIST_0ED625:
+SMBLL_Enemies3B:
 ; sprites, 26 bytes (exact); from LostLevels area table entry 59
   incbin "!baserom":$075625..$07563F    ; $0ED625-$0ED63E (26 bytes)
-SPRLIST_0ED63F:
+SMBLL_Enemies3F:
 ; sprites, 48 bytes (exact); from LostLevels area table entry 63
   incbin "!baserom":$07563F..$07566F    ; $0ED63F-$0ED66E (48 bytes)
-SPRLIST_0ED66F:
+SMBLL_Enemies41:
 ; sprites, 14 bytes (exact); from LostLevels area table entry 65
   incbin "!baserom":$07566F..$07567D    ; $0ED66F-$0ED67C (14 bytes)
-SPRLIST_0ED67D:
+SMBLL_Enemies42:
 ; sprites, 21 bytes (exact); from LostLevels area table entry 66
   incbin "!baserom":$07567D..$075692    ; $0ED67D-$0ED691 (21 bytes)
-LEVEL_0ED692:
+SMBLL_Area04:
 ; level, 353 bytes (exact); from LostLevels area table entry 4
   incbin "!baserom":$075692..$0757F3    ; $0ED692-$0ED7F2 (353 bytes)
-LEVEL_0ED7F3:
+SMBLL_Area05:
 ; level, 245 bytes (exact); from LostLevels area table entry 5
   incbin "!baserom":$0757F3..$0758E8    ; $0ED7F3-$0ED8E7 (245 bytes)
-LEVEL_0ED8E8:
+SMBLL_Area06:
 ; level, 423 bytes (exact); from LostLevels area table entry 6
   incbin "!baserom":$0758E8..$075A8F    ; $0ED8E8-$0EDA8E (423 bytes)
-LEVEL_0EDA8F:
+SMBLL_Area07:
 ; level, 375 bytes (exact); from LostLevels area table entry 7
   incbin "!baserom":$075A8F..$075C06    ; $0EDA8F-$0EDC05 (375 bytes)
-LEVEL_0EDC06:
+SMBLL_Area19:
 ; level, 233 bytes (exact); from LostLevels area table entry 25
   incbin "!baserom":$075C06..$075CEF    ; $0EDC06-$0EDCEE (233 bytes)
-LEVEL_0EDCEF:
+SMBLL_Area1A:
 ; level, 100 bytes (exact); from LostLevels area table entry 26
   incbin "!baserom":$075CEF..$075D53    ; $0EDCEF-$0EDD52 (100 bytes)
-LEVEL_0EDD53:
+SMBLL_Area1B:
 ; level, 136 bytes (exact); from LostLevels area table entry 27
   incbin "!baserom":$075D53..$075DDB    ; $0EDD53-$0EDDDA (136 bytes)
-LEVEL_0EDDDB:
+SMBLL_Area1C:
 ; level, 112 bytes (exact); from LostLevels area table entry 28
   incbin "!baserom":$075DDB..$075E4B    ; $0EDDDB-$0EDE4A (112 bytes)
-LEVEL_0EDE4B:
+SMBLL_Area1D:
 ; level, 138 bytes (exact); from LostLevels area table entry 29
   incbin "!baserom":$075E4B..$075ED5    ; $0EDE4B-$0EDED4 (138 bytes)
-LEVEL_0EDED5:
+SMBLL_Area1E:
 ; level, 97 bytes (exact); from LostLevels area table entry 30
   incbin "!baserom":$075ED5..$075F36    ; $0EDED5-$0EDF35 (97 bytes)
-LEVEL_0EDF36:
+SMBLL_Area1F:
 ; level, 125 bytes (exact); from LostLevels area table entry 31
   incbin "!baserom":$075F36..$075FB3    ; $0EDF36-$0EDFB2 (125 bytes)
-LEVEL_0EDFB3:
+SMBLL_Area20:
 ; level, 124 bytes (exact); from LostLevels area table entry 32
   incbin "!baserom":$075FB3..$07602F    ; $0EDFB3-$0EE02E (124 bytes)
-LEVEL_0EE02F:
+SMBLL_Area23:
 ; level, 114 bytes (exact); from LostLevels area table entry 35
   incbin "!baserom":$07602F..$0760A1    ; $0EE02F-$0EE0A0 (114 bytes)
-LEVEL_0EE0A1:
+SMBLL_Area24:
 ; level, 106 bytes (exact); from LostLevels area table entry 36
   incbin "!baserom":$0760A1..$07610B    ; $0EE0A1-$0EE10A (106 bytes)
-LEVEL_0EE10B:
+SMBLL_Area25:
 ; level, 1 bytes (exact); from LostLevels area table entry 37
   incbin "!baserom":$07610B..$07610C    ; $0EE10B-$0EE10B (1 bytes)
-LEVEL_0EE10C:
+SMBLL_Area2A:
 ; level, 55 bytes (exact); from LostLevels area table entry 42
   incbin "!baserom":$07610C..$076143    ; $0EE10C-$0EE142 (55 bytes)
-LEVEL_0EE143:
+SMBLL_Area3A:
 ; level, 214 bytes (exact); from LostLevels area table entry 58
   incbin "!baserom":$076143..$076219    ; $0EE143-$0EE218 (214 bytes)
-LEVEL_0EE219:
+SMBLL_Area3B:
 ; level, 72 bytes (exact); from LostLevels area table entry 59
   incbin "!baserom":$076219..$076261    ; $0EE219-$0EE260 (72 bytes)
-LEVEL_0EE261:
+SMBLL_Area3F:
 ; level, 209 bytes (exact); from LostLevels area table entry 63
   incbin "!baserom":$076261..$076332    ; $0EE261-$0EE331 (209 bytes)
-LEVEL_0EE332:
+SMBLL_Area41:
 ; level, 76 bytes (exact); from LostLevels area table entry 65
   incbin "!baserom":$076332..$07637E    ; $0EE332-$0EE37D (76 bytes)
-LEVEL_0EE37E:
+SMBLL_Area42:
 ; level, 81 bytes (exact); from LostLevels area table entry 66
   incbin "!baserom":$07637E..$0763CF    ; $0EE37E-$0EE3CE (81 bytes)
-SPRLIST_0EE3CF:
+SMBLL_Enemies08:
 ; sprites, 10 bytes (exact); from LostLevels area table entry 8
   incbin "!baserom":$0763CF..$0763D9    ; $0EE3CF-$0EE3D8 (10 bytes)
-SPRLIST_0EE3D9:
+SMBLL_Enemies09:
 ; sprites, 6 bytes (exact); from LostLevels area table entry 9
   incbin "!baserom":$0763D9..$0763DF    ; $0EE3D9-$0EE3DE (6 bytes)
-SPRLIST_0EE3DF:
+SMBLL_Enemies26:
 ; sprites, 4 bytes (exact); from LostLevels area table entry 38
   incbin "!baserom":$0763DF..$0763E3    ; $0EE3DF-$0EE3E2 (4 bytes)
-SPRLIST_0EE3E3:
+SMBLL_Enemies27:
 ; sprites, 33 bytes (exact); from LostLevels area table entry 39
   incbin "!baserom":$0763E3..$076404    ; $0EE3E3-$0EE403 (33 bytes)
-SPRLIST_0EE404:
+SMBLL_Enemies44:
 ; sprites, 5 bytes (exact); from LostLevels area table entry 68
   incbin "!baserom":$076404..$076409    ; $0EE404-$0EE408 (5 bytes)
-SPRLIST_0EE409:
+SMBLL_Enemies45:
 ; sprites, 17 bytes (exact); from LostLevels area table entry 69
   incbin "!baserom":$076409..$07641A    ; $0EE409-$0EE419 (17 bytes)
-LEVEL_0EE41A:
+SMBLL_Area08:
 ; level, 193 bytes (exact); from LostLevels area table entry 8
   incbin "!baserom":$07641A..$0764DB    ; $0EE41A-$0EE4DA (193 bytes)
-LEVEL_0EE4DB:
+SMBLL_Area09:
 ; level, 17 bytes (exact); from LostLevels area table entry 9
   incbin "!baserom":$0764DB..$0764EC    ; $0EE4DB-$0EE4EB (17 bytes)
 SMBLL_UnrefArea_0EE4EC:
   incbin "!baserom":$0764EC..$076560    ; $0EE4EC-$0EE55F (116 bytes)
-LEVEL_0EE560:
+SMBLL_Area26:
 ; level, 22 bytes (exact); from LostLevels area table entry 38
   incbin "!baserom":$076560..$076576    ; $0EE560-$0EE575 (22 bytes)
-LEVEL_0EE576:
+SMBLL_Area27:
 ; level, 1 bytes (exact); from LostLevels area table entry 39
   incbin "!baserom":$076576..$076577    ; $0EE576-$0EE576 (1 bytes)
-LEVEL_0EE577:
+SMBLL_Area28:
 ; level, 1 bytes (exact); from LostLevels area table entry 40
   incbin "!baserom":$076577..$076578    ; $0EE577-$0EE577 (1 bytes)
-LEVEL_0EE578:
+SMBLL_Area43:
 ; level, 76 bytes (exact); from LostLevels area table entry 67
   incbin "!baserom":$076578..$0765C4    ; $0EE578-$0EE5C3 (76 bytes)
-LEVEL_0EE5C4:
+SMBLL_Area44:
 ; level, 85 bytes (exact); from LostLevels area table entry 68
   incbin "!baserom":$0765C4..$076619    ; $0EE5C4-$0EE618 (85 bytes)
-LEVEL_0EE619:
+SMBLL_Area45:
 ; level, 81 bytes (exact); from LostLevels area table entry 69
   incbin "!baserom":$076619..$07666A    ; $0EE619-$0EE669 (81 bytes)
-SPRLIST_0EE66A:
+SMBLL_Enemies0A:
 ; sprites, 37 bytes (exact); from LostLevels area table entry 10
   incbin "!baserom":$07666A..$07668F    ; $0EE66A-$0EE68E (37 bytes)
-SPRLIST_0EE68F:
+SMBLL_Enemies0B:
 ; sprites, 39 bytes (exact); from LostLevels area table entry 11
   incbin "!baserom":$07668F..$0766B6    ; $0EE68F-$0EE6B5 (39 bytes)
-SPRLIST_0EE6B6:
+SMBLL_Enemies0C:
 ; sprites, 65 bytes (exact); from LostLevels area table entry 12
   incbin "!baserom":$0766B6..$0766F7    ; $0EE6B6-$0EE6F6 (65 bytes)
-SPRLIST_0EE6F7:
+SMBLL_Enemies0D:
 ; sprites, 47 bytes (exact); from LostLevels area table entry 13
   incbin "!baserom":$0766F7..$076726    ; $0EE6F7-$0EE725 (47 bytes)
-SPRLIST_0EE726:
+SMBLL_Enemies2B:
 ; sprites, 59 bytes (exact); from LostLevels area table entry 43
   incbin "!baserom":$076726..$076761    ; $0EE726-$0EE760 (59 bytes)
-SPRLIST_0EE761:
+SMBLL_Enemies2C:
 ; sprites, 15 bytes (exact); from LostLevels area table entry 44
   incbin "!baserom":$076761..$076770    ; $0EE761-$0EE76F (15 bytes)
-SPRLIST_0EE770:
+SMBLL_Enemies2D:
 ; sprites, 46 bytes (exact); from LostLevels area table entry 45
   incbin "!baserom":$076770..$07679E    ; $0EE770-$0EE79D (46 bytes)
-SPRLIST_0EE79E:
+SMBLL_Enemies2E:
 ; sprites, 37 bytes (exact); from LostLevels area table entry 46
   incbin "!baserom":$07679E..$0767C3    ; $0EE79E-$0EE7C2 (37 bytes)
-SPRLIST_0EE7C3:
+SMBLL_Enemies2F:
 ; sprites, 35 bytes (exact); from LostLevels area table entry 47
   incbin "!baserom":$0767C3..$0767E6    ; $0EE7C3-$0EE7E5 (35 bytes)
-SPRLIST_0EE7E6:
+SMBLL_Enemies30:
 ; sprites, 31 bytes (exact); from LostLevels area table entry 48
   incbin "!baserom":$0767E6..$076805    ; $0EE7E6-$0EE804 (31 bytes)
-SPRLIST_0EE805:
+SMBLL_Enemies31:
 ; sprites, 31 bytes (exact); from LostLevels area table entry 49
   incbin "!baserom":$076805..$076824    ; $0EE805-$0EE823 (31 bytes)
-SPRLIST_0EE824:
+SMBLL_Enemies32:
 ; sprites, 32 bytes (exact); from LostLevels area table entry 50
   incbin "!baserom":$076824..$076844    ; $0EE824-$0EE843 (32 bytes)
-SPRLIST_0EE844:
+SMBLL_Enemies33:
 ; sprites, 33 bytes (exact); from LostLevels area table entry 51
   incbin "!baserom":$076844..$076865    ; $0EE844-$0EE864 (33 bytes)
-SPRLIST_0EE865:
+SMBLL_Enemies34:
 ; sprites, 23 bytes (exact); from LostLevels area table entry 52
   incbin "!baserom":$076865..$07687C    ; $0EE865-$0EE87B (23 bytes)
-SPRLIST_0EE87C:
+SMBLL_Enemies35:
 ; sprites, 16 bytes (exact); from LostLevels area table entry 53
   incbin "!baserom":$07687C..$07688C    ; $0EE87C-$0EE88B (16 bytes)
-SPRLIST_0EE88C:
+SMBLL_Enemies36:
 ; sprites, 15 bytes (exact); from LostLevels area table entry 54
   incbin "!baserom":$07688C..$07689B    ; $0EE88C-$0EE89A (15 bytes)
-SPRLIST_0EE89B:
+SMBLL_Enemies3C:
 ; sprites, 26 bytes (exact); from LostLevels area table entry 60
   incbin "!baserom":$07689B..$0768B5    ; $0EE89B-$0EE8B4 (26 bytes)
-SPRLIST_0EE8B5:
+SMBLL_Enemies3D:
 ; sprites, 20 bytes (exact); from LostLevels area table entry 61
   incbin "!baserom":$0768B5..$0768C9    ; $0EE8B5-$0EE8C8 (20 bytes)
-SPRLIST_0EE8C9:
+SMBLL_Enemies46:
 ; sprites, 36 bytes (exact); from LostLevels area table entry 70
   incbin "!baserom":$0768C9..$0768ED    ; $0EE8C9-$0EE8EC (36 bytes)
-LEVEL_0EE8ED:
+SMBLL_Area0A:
 ; level, 217 bytes (exact); from LostLevels area table entry 10
   incbin "!baserom":$0768ED..$0769C6    ; $0EE8ED-$0EE9C5 (217 bytes)
-LEVEL_0EE9C6:
+SMBLL_Area0B:
 ; level, 420 bytes (exact); from LostLevels area table entry 11
   incbin "!baserom":$0769C6..$076B6A    ; $0EE9C6-$0EEB69 (420 bytes)
-LEVEL_0EEB6A:
+SMBLL_Area0C:
 ; level, 427 bytes (exact); from LostLevels area table entry 12
   incbin "!baserom":$076B6A..$076D15    ; $0EEB6A-$0EED14 (427 bytes)
-LEVEL_0EED15:
+SMBLL_Area0D:
 ; level, 267 bytes (exact); from LostLevels area table entry 13
   incbin "!baserom":$076D15..$076E20    ; $0EED15-$0EEE1F (267 bytes)
-LEVEL_0EEE20:
+SMBLL_Area2B:
 ; level, 154 bytes (exact); from LostLevels area table entry 43
   incbin "!baserom":$076E20..$076EBA    ; $0EEE20-$0EEEB9 (154 bytes)
-LEVEL_0EEEBA:
+SMBLL_Area2C:
 ; level, 94 bytes (exact); from LostLevels area table entry 44
   incbin "!baserom":$076EBA..$076F18    ; $0EEEBA-$0EEF17 (94 bytes)
-LEVEL_0EEF18:
+SMBLL_Area2D:
 ; level, 147 bytes (exact); from LostLevels area table entry 45
   incbin "!baserom":$076F18..$076FAB    ; $0EEF18-$0EEFAA (147 bytes)
-LEVEL_0EEFAB:
+SMBLL_Area2E:
 ; level, 97 bytes (exact); from LostLevels area table entry 46
   incbin "!baserom":$076FAB..$07700C    ; $0EEFAB-$0EF00B (97 bytes)
-LEVEL_0EF00C:
+SMBLL_Area2F:
 ; level, 130 bytes (exact); from LostLevels area table entry 47
   incbin "!baserom":$07700C..$07708E    ; $0EF00C-$0EF08D (130 bytes)
-LEVEL_0EF08E:
+SMBLL_Area30:
 ; level, 96 bytes (exact); from LostLevels area table entry 48
   incbin "!baserom":$07708E..$0770EE    ; $0EF08E-$0EF0ED (96 bytes)
-LEVEL_0EF0EE:
+SMBLL_Area31:
 ; level, 127 bytes (exact); from LostLevels area table entry 49
   incbin "!baserom":$0770EE..$07716D    ; $0EF0EE-$0EF16C (127 bytes)
-LEVEL_0EF16D:
+SMBLL_Area32:
 ; level, 132 bytes (exact); from LostLevels area table entry 50
   incbin "!baserom":$07716D..$0771F1    ; $0EF16D-$0EF1F0 (132 bytes)
-LEVEL_0EF1F1:
+SMBLL_Area33:
 ; level, 84 bytes (exact); from LostLevels area table entry 51
   incbin "!baserom":$0771F1..$077245    ; $0EF1F1-$0EF244 (84 bytes)
-LEVEL_0EF245:
+SMBLL_Area34:
 ; level, 123 bytes (exact); from LostLevels area table entry 52
   incbin "!baserom":$077245..$0772C0    ; $0EF245-$0EF2BF (123 bytes)
-LEVEL_0EF2C0:
+SMBLL_Area35:
 ; level, 54 bytes (exact); from LostLevels area table entry 53
   incbin "!baserom":$0772C0..$0772F6    ; $0EF2C0-$0EF2F5 (54 bytes)
-LEVEL_0EF2F6:
+SMBLL_Area36:
 ; level, 29 bytes (exact); from LostLevels area table entry 54
   incbin "!baserom":$0772F6..$077313    ; $0EF2F6-$0EF312 (29 bytes)
-LEVEL_0EF313:
+SMBLL_Area3C:
 ; level, 122 bytes (exact); from LostLevels area table entry 60
   incbin "!baserom":$077313..$07738D    ; $0EF313-$0EF38C (122 bytes)
-LEVEL_0EF38D:
+SMBLL_Area3D:
 ; level, 98 bytes (exact); from LostLevels area table entry 61
   incbin "!baserom":$07738D..$0773EF    ; $0EF38D-$0EF3EE (98 bytes)
-LEVEL_0EF3EF:
+SMBLL_Area46:
 ; level, 217 bytes (exact); from LostLevels area table entry 70
   incbin "!baserom":$0773EF..$0774C8    ; $0EF3EF-$0EF4C7 (217 bytes)
   incbin "!baserom":$0774C8..$078000    ; $0EF4C8-$0EFFFF (2872 bytes)

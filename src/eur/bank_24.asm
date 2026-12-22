@@ -19,18 +19,18 @@ SMB3_TilesetParams_01:
   incbin "!baserom":$120918..$120920    ; $248918-$24891F (8 bytes)  copied to $1E96 by $20:9667
 SMB3_FillLevelBG_TS01:
   LDX.b #$00                            ; $248920  fill rows via $20:986D/$20:9809, then SMB3_ParseLevelData
-CODE_248922:
+SMB3_FillLevelBG_TS01_Loop:
   LDA.b #$80                            ; $248922
   JSL SMB3_StoreTileAllScreens_Row0C    ; $248924
   JSL SMB3_StoreTileAllScreens_Row00    ; $248928
   CPX.b #$F0                            ; $24892C
-  BNE CODE_248922                       ; $24892E
+  BNE SMB3_FillLevelBG_TS01_Loop        ; $24892E
   JSL SMB3_ParseLevelData               ; $248930
   RTL                                   ; $248934
-DATA_248935:
+SMB3_LvlObjVar_TS01_Index:
 ; data, 8 bytes (extent guessed); from read at $24894F
   incbin "!baserom":$120935..$120939    ; $248935-$248938 (4 bytes)  read at $24:894F; emulator reads ($24:894F) reach +3
-DATA_248939:
+SMB3_LvlObjVar_TS01_Index_Plus04:
   incbin "!baserom":$120939..$12093D    ; $248939-$24893C (4 bytes)  follows the table at $24:8935 (read at $24:894F); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS01:
   LDA.b $0E                             ; $24893D  variable-size objects: index from $0E bits 5-7 and $0706 >> 4
@@ -47,12 +47,12 @@ SMB3_LvlObjVar_TS01:
   LSR                                   ; $24894C
   LSR                                   ; $24894D
   CLC                                   ; $24894E
-  ADC.l DATA_248935,x                   ; $24894F
+  ADC.l SMB3_LvlObjVar_TS01_Index,x     ; $24894F
   TAX                                   ; $248953
   DEX                                   ; $248954
   TXA                                   ; $248955
   JSL SMB3_JumpEngineLong               ; $248956
-DATA_24895A:
+SMB3_LvlObjVar_TS01_Ptrs:
   dl SMB3_LvlGen_StackA5EA              ; $24895A
   dl SMB3_LvlGen_StackA5EA              ; $24895D
   dl SMB3_LvlGen_StackA5EA              ; $248960
@@ -109,7 +109,7 @@ SMB3_LvlObjFixed_TS01:
   ADC.w $0706                           ; $2489F0
   TAX                                   ; $2489F3
   JSL SMB3_JumpEngineLong               ; $2489F4
-DATA_2489F8:
+SMB3_LvlObjFixed_TS01_Ptrs:
   dl SMB3_LvlGen_RowsA4B7_Set0          ; $2489F8
   dl SMB3_LvlGen_RowsA4B7_Set1          ; $2489FB
   dl SMB3_LvlGen_RowsA4B7_Set2          ; $2489FE
@@ -152,130 +152,130 @@ DATA_2489F8:
   dl SMB3_LvlGen_SingleA495             ; $248A6D
   dl SMB3_LvlGen_SingleA495             ; $248A70
   dl SMB3_LvlGen_FullHeightColumns      ; $248A73
-LEVEL_248A76:
+SMB3_World5_Entry21_AltLayout:
 ; level, 195 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120A76..$120B39    ; $248A76-$248B38 (195 bytes)
-LEVEL_248B39:
+SMB3_SpecialLevels5_Entry0_Layout:
 ; level, 352 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120B39..$120C99    ; $248B39-$248C98 (352 bytes)
 SMB3_UnrefLayout_248C99:
   incbin "!baserom":$120C99..$120CB7    ; $248C99-$248CB6 (30 bytes)
 SMB3_UnrefLayout_248CB7:
   incbin "!baserom":$120CB7..$120DE4    ; $248CB7-$248DE3 (301 bytes)
-LEVEL_248DE4:
+SMB3_World4_Entry03_AltLayout:
 ; level, 240 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120DE4..$120ED4    ; $248DE4-$248ED3 (240 bytes)
 SMB3_UnrefLayout_248ED4:
   incbin "!baserom":$120ED4..$120F75    ; $248ED4-$248F74 (161 bytes)
-LEVEL_248F75:
+SMB3_World7_Entry06_Layout:
 ; level, 63 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120F75..$120FB4    ; $248F75-$248FB3 (63 bytes)
-LEVEL_248FB4:
+SMB3_World7_Entry19_Layout:
 ; level, 53 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120FB4..$120FE9    ; $248FB4-$248FE8 (53 bytes)
-LEVEL_248FE9:
+SMB3_World4_Entry03_Layout:
 ; level, 240 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$120FE9..$1210D9    ; $248FE9-$2490D8 (240 bytes)
-LEVEL_2490D9:
+SMB3_World5_Entry03_Layout:
 ; level, 35 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1210D9..$1210FC    ; $2490D9-$2490FB (35 bytes)
-LEVEL_2490FC:
+SMB3_World5_Entry03_AltLayout:
 ; level, 412 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1210FC..$121298    ; $2490FC-$249297 (412 bytes)
-LEVEL_249298:
+SMB3_World1_Entry03_Layout:
 ; level, 227 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121298..$12137B    ; $249298-$24937A (227 bytes)
-LEVEL_24937B:
+SMB3_World3_Entry14_AltLayout:
 ; level, 52 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$12137B..$1213AF    ; $24937B-$2493AE (52 bytes)
-LEVEL_2493AF:
+SMB3_World4_Entry0C_AltLayout:
 ; level, 97 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1213AF..$121410    ; $2493AF-$24940F (97 bytes)
-LEVEL_249410:
+SMB3_World7_Entry21_Layout:
 ; level, 338 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121410..$121562    ; $249410-$249561 (338 bytes)
-LEVEL_249562:
+SMB3_World3_Entry26_Layout:
 ; level, 466 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121562..$121734    ; $249562-$249733 (466 bytes)
-LEVEL_249734:
+SMB3_World3_Entry26_AltLayout:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121734..$121752    ; $249734-$249751 (30 bytes)
-LEVEL_249752:
+SMB3_World7_Entry18_Layout:
 ; level, 69 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121752..$121797    ; $249752-$249796 (69 bytes)
-LEVEL_249797:
+SMB3_World7_Entry10_Layout:
 ; level, 87 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121797..$1217EE    ; $249797-$2497ED (87 bytes)
-LEVEL_2497EE:
+SMB3_World3_Entry01_Layout:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1217EE..$12180C    ; $2497EE-$24980B (30 bytes)
-LEVEL_24980C:
+SMB3_World3_Entry0B_Layout:
 ; level, 28 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$12180C..$121828    ; $24980C-$249827 (28 bytes)
-LEVEL_249828:
+SMB3_World7_Entry00_Layout:
 ; level, 33 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121828..$121849    ; $249828-$249848 (33 bytes)
-LEVEL_249849:
+SMB3_World5_Entry05_Layout:
 ; level, 425 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121849..$1219F2    ; $249849-$2499F1 (425 bytes)
-LEVEL_2499F2:
+SMB3_World5_Entry05_AltLayout:
 ; level, 113 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1219F2..$121A63    ; $2499F2-$249A62 (113 bytes)
-LEVEL_249A63:
+SMB3_World8_Entry1D_AltLayout:
 ; level, 296 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121A63..$121B8B    ; $249A63-$249B8A (296 bytes)
 SMB3_UnrefLayout_249B8B:
   incbin "!baserom":$121B8B..$121BA3    ; $249B8B-$249BA2 (24 bytes)
-LEVEL_249BA3:
+SMB3_World8_Entry19_Layout:
 ; level, 277 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121BA3..$121CB8    ; $249BA3-$249CB7 (277 bytes)
-LEVEL_249CB8:
+SMB3_World3_Entry1D_Layout:
 ; level, 231 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121CB8..$121D9F    ; $249CB8-$249D9E (231 bytes)
-LEVEL_249D9F:
+SMB3_World3_Entry11_AltLayout:
 ; level, 27 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121D9F..$121DBA    ; $249D9F-$249DB9 (27 bytes)
-LEVEL_249DBA:
+SMB3_World1_Entry02_AltLayout:
 ; level, 113 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121DBA..$121E2B    ; $249DBA-$249E2A (113 bytes)
-LEVEL_249E2B:
+SMB3_World4_Entry1D_AltLayout:
 ; level, 259 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121E2B..$121F2E    ; $249E2B-$249F2D (259 bytes)
-LEVEL_249F2E:
+SMB3_World1_Entry00_Layout:
 ; level, 256 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$121F2E..$12202E    ; $249F2E-$24A02D (256 bytes)
-LEVEL_24A02E:
+SMB3_World1_Entry00_AltLayout:
 ; level, 140 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$12202E..$1220BA    ; $24A02E-$24A0B9 (140 bytes)
-LEVEL_24A0BA:
+SMB3_World7_Entry23_Layout:
 ; level, 60 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1220BA..$1220F6    ; $24A0BA-$24A0F5 (60 bytes)
-LEVEL_24A0F6:
+SMB3_World3_Entry1F_AltLayout:
 ; level, 51 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1220F6..$122129    ; $24A0F6-$24A128 (51 bytes)
-LEVEL_24A129:
+SMB3_SpecialLevels7_Entry0_Layout:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122129..$122147    ; $24A129-$24A146 (30 bytes)
 SMB3_UnrefLayout_24A147:
   incbin "!baserom":$122147..$12217B    ; $24A147-$24A17A (52 bytes)
-LEVEL_24A17B:
+SMB3_SpecialLevels7_Entry3_Layout:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$12217B..$122199    ; $24A17B-$24A198 (30 bytes)
-LEVEL_24A199:
+SMB3_World3_Entry12_Layout:
 ; level, 33 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122199..$1221BA    ; $24A199-$24A1B9 (33 bytes)
-LEVEL_24A1BA:
+SMB3_World3_Entry02_Layout:
 ; level, 31 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$1221BA..$1221D9    ; $24A1BA-$24A1D8 (31 bytes)
 SMB3_UnrefLayout_24A1D9:
   incbin "!baserom":$1221D9..$122200    ; $24A1D9-$24A1FF (39 bytes)
-LEVEL_24A200:
+SMB3_World1_Entry08_AltLayout:
 ; level, 34 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122200..$122222    ; $24A200-$24A221 (34 bytes)
-LEVEL_24A222:
+SMB3_World3_Entry03_Layout:
 ; level, 261 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122222..$122327    ; $24A222-$24A326 (261 bytes)
-LEVEL_24A327:
+SMB3_World3_Entry03_AltLayout:
 ; level, 38 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122327..$12234D    ; $24A327-$24A34C (38 bytes)
   incbin "!baserom":$12234D..$122480    ; $24A34D-$24A47F (307 bytes)
@@ -285,24 +285,24 @@ SMB3_TilesetParams_03:
   incbin "!baserom":$122DB0..$122DB8    ; $24ADB0-$24ADB7 (8 bytes)  tilesets 3/14, copied by $20:9667
 SMB3_FillLevelBG_TS03:
   LDX.b #$00                            ; $24ADB8  also tileset 14
-CODE_24ADBA:
+SMB3_FillLevelBG_TS03_Loop:
   LDA.b #$02                            ; $24ADBA
   JSL SMB3_StoreTileAllScreens_Row0C    ; $24ADBC
   JSL SMB3_StoreTileAllScreens_Row00    ; $24ADC0
   CPX.b #$10                            ; $24ADC4
-  BNE CODE_24ADBA                       ; $24ADC6
-CODE_24ADC8:
+  BNE SMB3_FillLevelBG_TS03_Loop        ; $24ADC6
+SMB3_FillLevelBG_TS03_Loop_2:
   LDA.b #$02                            ; $24ADC8
   JSL SMB3_StoreTileAllScreens_Row0C    ; $24ADCA
   JSL SMB3_StoreTileAllScreens_Row00    ; $24ADCE
   CPX.b #$F0                            ; $24ADD2
-  BNE CODE_24ADC8                       ; $24ADD4
+  BNE SMB3_FillLevelBG_TS03_Loop_2      ; $24ADD4
   JSL SMB3_ParseLevelData               ; $24ADD6
   RTL                                   ; $24ADDA
-DATA_24ADDB:
+SMB3_LvlObjVar_TS03_Index:
 ; data, 8 bytes (extent guessed); from read at $24ADF5
   incbin "!baserom":$122DDB..$122DE1    ; $24ADDB-$24ADE0 (6 bytes)  read at $24:ADF5; emulator reads ($24:ADF5) reach +5
-DATA_24ADE1:
+SMB3_LvlObjVar_TS03_Index_Plus06:
   incbin "!baserom":$122DE1..$122DE3    ; $24ADE1-$24ADE2 (2 bytes)  follows the table at $24:ADDB (read at $24:ADF5); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS03:
   LDA.b $0E                             ; $24ADE3  also tileset 14
@@ -319,12 +319,12 @@ SMB3_LvlObjVar_TS03:
   LSR                                   ; $24ADF2
   LSR                                   ; $24ADF3
   CLC                                   ; $24ADF4
-  ADC.l DATA_24ADDB,x                   ; $24ADF5
+  ADC.l SMB3_LvlObjVar_TS03_Index,x     ; $24ADF5
   TAX                                   ; $24ADF9
   DEX                                   ; $24ADFA
   TXA                                   ; $24ADFB
   JSL SMB3_JumpEngineLong               ; $24ADFC
-DATA_24AE00:
+SMB3_LvlObjVar_TS03_Ptrs:
   dl SMB3_LvlGen_ShapeA6A7_A6AA         ; $24AE00
   dl SMB3_LvlGen_ShapeA6AD_A6A7         ; $24AE03
   dl SMB3_LvlGen_ShapeA6B0_A6A7         ; $24AE06
@@ -414,7 +414,7 @@ SMB3_LvlObjFixed_TS03:
   ADC.w $0706                           ; $24AEF9
   TAX                                   ; $24AEFC
   JSL SMB3_JumpEngineLong               ; $24AEFD
-DATA_24AF01:
+SMB3_LvlObjFixed_TS03_Ptrs:
   dl SMB3_LvlGen_SingleA69B             ; $24AF01
   dl SMB3_LvlGen_SingleA69B             ; $24AF04
   dl SMB3_LvlGen_SingleA69B             ; $24AF07
@@ -482,7 +482,7 @@ DATA_24AF01:
   dl SMB3_LvlGen_SingleA6F7             ; $24AFC1
   dl SMB3_LvlGen_SingleA6F7             ; $24AFC4
   dl SMB3_LvlGen_SingleA6F7             ; $24AFC7
-LEVEL_24AFCA:
+SMB3_World2_Entry2A_AltLayout:
 ; level, 434 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$122FCA..$12317C    ; $24AFCA-$24B17B (434 bytes)
 SMB3_UnrefLayout_24B17C:
@@ -491,140 +491,140 @@ SMB3_UnrefLayout_24B215:
   incbin "!baserom":$123215..$123258    ; $24B215-$24B257 (67 bytes)
 SMB3_UnrefLayout_24B258:
   incbin "!baserom":$123258..$123266    ; $24B258-$24B265 (14 bytes)  header only and $FF
-LEVEL_24B266:
+SMB3_World6_Entry27_AltLayout:
 ; level, 483 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$123266..$123449    ; $24B266-$24B448 (483 bytes)
 SMB3_UnrefLayout_24B449:
   incbin "!baserom":$123449..$12348C    ; $24B449-$24B48B (67 bytes)
 SMB3_UnrefLayout_24B48C:
   incbin "!baserom":$12348C..$12349A    ; $24B48C-$24B499 (14 bytes)  header only and $FF
-LEVEL_24B49A:
+SMB3_World6_Entry2C_AltLayout:
 ; level, 781 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$12349A..$1237A7    ; $24B49A-$24B7A6 (781 bytes)
-LEVEL_24B7A7:
+SMB3_World2_Entry16_Layout:
 ; level, 41 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$1237A7..$1237D0    ; $24B7A7-$24B7CF (41 bytes)
 SMB3_UnrefLayout_24B7D0:
   incbin "!baserom":$1237D0..$1237DE    ; $24B7D0-$24B7DD (14 bytes)  header only and $FF
-LEVEL_24B7DE:
+SMB3_World6_Entry19_AltLayout:
 ; level, 690 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1237DE..$123A90    ; $24B7DE-$24BA8F (690 bytes)
-LEVEL_24BA90:
+SMB3_World1_Entry02_Layout:
 ; level, 427 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$123A90..$123C3B    ; $24BA90-$24BC3A (427 bytes)
 SMB3_UnrefLayout_24BC3B:
   incbin "!baserom":$123C3B..$123DD7    ; $24BC3B-$24BDD6 (412 bytes)
-LEVEL_24BDD7:
+SMB3_World7_Entry16_Layout:
 ; level, 351 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$123DD7..$123F36    ; $24BDD7-$24BF35 (351 bytes)
-LEVEL_24BF36:
+SMB3_World1_Entry01_Layout:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$123F36..$123F54    ; $24BF36-$24BF53 (30 bytes)
-LEVEL_24BF54:
+SMB3_World1_Entry0A_Layout:
 ; level, 33 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$123F54..$123F75    ; $24BF54-$24BF74 (33 bytes)
-LEVEL_24BF75:
+SMB3_World5_Entry13_Layout:
 ; level, 36 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$123F75..$123F99    ; $24BF75-$24BF98 (36 bytes)
 SMB3_UnrefLayout_24BF99:
   incbin "!baserom":$123F99..$123FF8    ; $24BF99-$24BFF7 (95 bytes)
 SMB3_UnrefLayout_24BFF8:
   incbin "!baserom":$123FF8..$12416C    ; $24BFF8-$24C16B (372 bytes)
-LEVEL_24C16C:
+SMB3_World2_Entry20_Layout:
 ; level, 204 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$12416C..$124238    ; $24C16C-$24C237 (204 bytes)
-LEVEL_24C238:
+SMB3_World4_Entry12_AltLayout:
 ; level, 501 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$124238..$12442D    ; $24C238-$24C42C (501 bytes)
-LEVEL_24C42D:
+SMB3_World2_Entry02_Layout:
 ; level, 324 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$12442D..$124571    ; $24C42D-$24C570 (324 bytes)
-LEVEL_24C571:
+SMB3_World5_Entry01_Layout:
 ; level, 620 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124571..$1247DD    ; $24C571-$24C7DC (620 bytes)
-LEVEL_24C7DD:
+SMB3_World8_Entry1D_Layout:
 ; level, 502 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$1247DD..$1249D3    ; $24C7DD-$24C9D2 (502 bytes)
-LEVEL_24C9D3:
+SMB3_World1_Entry12_Layout:
 ; level, 503 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1249D3..$124BCA    ; $24C9D3-$24CBC9 (503 bytes)
-LEVEL_24CBCA:
+SMB3_World3_Entry1F_Layout:
 ; level, 274 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$124BCA..$124CDC    ; $24CBCA-$24CCDB (274 bytes)
 SMB3_UnrefLayout_24CCDC:
   incbin "!baserom":$124CDC..$124D00    ; $24CCDC-$24CCFF (36 bytes)
-LEVEL_24CD00:
+SMB3_World2_Entry13_Layout:
 ; level, 91 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124D00..$124D5B    ; $24CD00-$24CD5A (91 bytes)
-LEVEL_24CD5B:
+SMB3_World2_Entry10_Layout:
 ; level, 91 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124D5B..$124DB6    ; $24CD5B-$24CDB5 (91 bytes)
-LEVEL_24CDB6:
+SMB3_World3_Entry1A_Layout:
 ; level, 109 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124DB6..$124E23    ; $24CDB6-$24CE22 (109 bytes)
-LEVEL_24CE23:
+SMB3_World3_Entry28_Layout:
 ; level, 109 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124E23..$124E90    ; $24CE23-$24CE8F (109 bytes)
-LEVEL_24CE90:
+SMB3_World3_Entry27_Layout:
 ; level, 84 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124E90..$124EE4    ; $24CE90-$24CEE3 (84 bytes)
-LEVEL_24CEE4:
+SMB3_World3_Entry33_Layout:
 ; level, 84 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124EE4..$124F38    ; $24CEE4-$24CF37 (84 bytes)
-LEVEL_24CF38:
+SMB3_World3_Entry17_Layout:
 ; level, 110 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124F38..$124FA6    ; $24CF38-$24CFA5 (110 bytes)
-LEVEL_24CFA6:
+SMB3_World3_Entry13_Layout:
 ; level, 110 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$124FA6..$125014    ; $24CFA6-$24D013 (110 bytes)
-LEVEL_24D014:
+SMB3_World6_Entry17_Layout:
 ; level, 72 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$125014..$12505C    ; $24D014-$24D05B (72 bytes)
-LEVEL_24D05C:
+SMB3_World6_Entry11_Layout:
 ; level, 72 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$12505C..$1250A4    ; $24D05C-$24D0A3 (72 bytes)
-LEVEL_24D0A4:
+SMB3_World8_Entry00_Layout:
 ; level, 70 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1250A4..$1250EA    ; $24D0A4-$24D0E9 (70 bytes)
-LEVEL_24D0EA:
+SMB3_World8_Entry08_Layout:
 ; level, 70 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1250EA..$125130    ; $24D0EA-$24D12F (70 bytes)
-LEVEL_24D130:
+SMB3_World4_Entry10_AltLayout:
 ; level, 146 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$125130..$1251C2    ; $24D130-$24D1C1 (146 bytes)
-LEVEL_24D1C2:
+SMB3_SpecialLevels6_Entry0_Layout:
 ; level, 17 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1251C2..$1251D3    ; $24D1C2-$24D1D2 (17 bytes)
-LEVEL_24D1D3:
+SMB3_SpecialLevels6_Entry1_Layout:
 ; level, 211 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1251D3..$1252A6    ; $24D1D3-$24D2A5 (211 bytes)
-LEVEL_24D2A6:
+SMB3_SpecialLevels6_Entry2_Layout:
 ; level, 447 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1252A6..$125465    ; $24D2A6-$24D464 (447 bytes)
-LEVEL_24D465:
+SMB3_SpecialLevels6_Entry3_Layout:
 ; level, 157 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$125465..$125502    ; $24D465-$24D501 (157 bytes)
-LEVEL_24D502:
+SMB3_SpecialLevels6_Entry4_Layout:
 ; level, 265 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$125502..$12560B    ; $24D502-$24D60A (265 bytes)
-LEVEL_24D60B:
+SMB3_SpecialLevels6_Entry5_Layout:
 ; level, 457 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$12560B..$1257D4    ; $24D60B-$24D7D3 (457 bytes)
-LEVEL_24D7D4:
+SMB3_SpecialLevels6_Entry6_Layout:
 ; level, 260 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1257D4..$1258D8    ; $24D7D4-$24D8D7 (260 bytes)
-LEVEL_24D8D8:
+SMB3_SpecialLevels6_Entry7_Layout:
 ; level, 214 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1258D8..$1259AE    ; $24D8D8-$24D9AD (214 bytes)
-LEVEL_24D9AE:
+SMB3_World3_Entry09_Layout:
 ; level, 432 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$1259AE..$125B5E    ; $24D9AE-$24DB5D (432 bytes)
-LEVEL_24DB5E:
+SMB3_World6_Entry1D_Layout:
 ; level, 419 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$125B5E..$125D01    ; $24DB5E-$24DD00 (419 bytes)
 SMB3_UnrefLayout_24DD01:
   incbin "!baserom":$125D01..$125D28    ; $24DD01-$24DD27 (39 bytes)
-DATA_24DD28:
+SMB3_UnrefLayout_24DD01_Plus27:
   incbin "!baserom":$125D28..$125E00    ; $24DD28-$24DDFF (216 bytes)  216 bytes of $FF filler up to $24:DE00
 SMB3_Map16_TS04:
   incbin "!baserom":$125E00..$126660    ; $24DE00-$24E65F (2144 bytes)  tilesets 4/12 blocks (268 x 8), read at $20:9E0D
@@ -632,25 +632,25 @@ SMB3_TilesetParams_04:
   incbin "!baserom":$126660..$126668    ; $24E660-$24E667 (8 bytes)  tilesets 4/12, copied by $20:9667
 SMB3_FillLevelBG_TS04:
   LDX.b #$00                            ; $24E668  also tileset 12
-CODE_24E66A:
+SMB3_FillLevelBG_TS04_Loop:
   LDA.b #$80                            ; $24E66A
   JSL SMB3_StoreTileAllScreens_Row0C    ; $24E66C
   LDA.b #$86                            ; $24E670
   JSL SMB3_StoreTileAllScreens_Row00    ; $24E672
   CPX.b #$10                            ; $24E676
-  BNE CODE_24E66A                       ; $24E678
-CODE_24E67A:
+  BNE SMB3_FillLevelBG_TS04_Loop        ; $24E678
+SMB3_FillLevelBG_TS04_Loop_2:
   LDA.b #$80                            ; $24E67A
   JSL SMB3_StoreTileAllScreens_Row0C    ; $24E67C
   JSL SMB3_StoreTileAllScreens_Row00    ; $24E680
   CPX.b #$F0                            ; $24E684
-  BNE CODE_24E67A                       ; $24E686
+  BNE SMB3_FillLevelBG_TS04_Loop_2      ; $24E686
   JSL SMB3_ParseLevelData               ; $24E688
   RTL                                   ; $24E68C
-DATA_24E68D:
+SMB3_LvlObjVar_TS04_Index:
 ; data, 8 bytes (extent guessed); from read at $24E6A7
   incbin "!baserom":$12668D..$126691    ; $24E68D-$24E690 (4 bytes)  read at $24:E6A7; emulator reads ($24:E6A7) reach +3
-DATA_24E691:
+SMB3_LvlObjVar_TS04_Index_Plus04:
   incbin "!baserom":$126691..$126695    ; $24E691-$24E694 (4 bytes)  follows the table at $24:E68D (read at $24:E6A7); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS04:
   LDA.b $0E                             ; $24E695  also tileset 12
@@ -667,12 +667,12 @@ SMB3_LvlObjVar_TS04:
   LSR                                   ; $24E6A4
   LSR                                   ; $24E6A5
   CLC                                   ; $24E6A6
-  ADC.l DATA_24E68D,x                   ; $24E6A7
+  ADC.l SMB3_LvlObjVar_TS04_Index,x     ; $24E6A7
   TAX                                   ; $24E6AB
   DEX                                   ; $24E6AC
   TXA                                   ; $24E6AD
   JSL SMB3_JumpEngineLong               ; $24E6AE
-DATA_24E6B2:
+SMB3_LvlObjVar_TS04_Ptrs:
   dl SMB3_LvlGen_TS04V_00               ; $24E6B2
   dl SMB3_LvlGen_TS04V_01               ; $24E6B5
   dl SMB3_LvlGen_TS04V_01               ; $24E6B8
@@ -737,7 +737,7 @@ SMB3_LvlObjFixed_TS04:
   ADC.w $0706                           ; $24E760
   TAX                                   ; $24E763
   JSL SMB3_JumpEngineLong               ; $24E764
-DATA_24E768:
+SMB3_LvlObjFixed_TS04_Ptrs:
   dl SMB3_LvlGen_TS04F_00               ; $24E768
   dl SMB3_LvlGen_TS04F_01               ; $24E76B
   dl SMB3_LvlGen_TS04F_02               ; $24E76E
@@ -780,7 +780,7 @@ DATA_24E768:
   dl SMB3_LvlGen_SingleA495             ; $24E7DD
   dl SMB3_LvlGen_SingleA495             ; $24E7E0
   dl SMB3_LvlGen_FullHeightColumns      ; $24E7E3
-DATA_24E7E6:
+SMB3_LvlGen_TS04F_06_Table:
 ; data, 2 bytes (extent guessed); from read at $24E7F2
   incbin "!baserom":$1267E6..$1267E8    ; $24E7E6-$24E7E7 (2 bytes)  read at $24:E7F2; emulator reads ($24:E7F2) reach +1
 SMB3_LvlGen_TS04F_06:
@@ -789,7 +789,7 @@ SMB3_LvlGen_TS04F_06:
   SBC.b #$06                            ; $24E7EC
   TAX                                   ; $24E7EE
   LDY.w $0700                           ; $24E7EF
-  LDA.l DATA_24E7E6,x                   ; $24E7F2
+  LDA.l SMB3_LvlGen_TS04F_06_Table,x    ; $24E7F2
   STA.b [$2E],y                         ; $24E7F6
   RTL                                   ; $24E7F8
 SMB3_LvlGen_TS04V_00:
@@ -797,24 +797,24 @@ SMB3_LvlGen_TS04V_00:
   LDY.w $0700                           ; $24E7FC
   LDA.b #$4A                            ; $24E7FF
   STA.b [$2E],y                         ; $24E801
-  BRA CODE_24E809                       ; $24E803
-CODE_24E805:
+  BRA SMB3_LvlGen_TS04V_00_CallLevelTileStepRight; $24E803
+SMB3_LvlGen_TS04V_00_Loop:
   LDA.b #$4B                            ; $24E805
   STA.b [$2E],y                         ; $24E807
-CODE_24E809:
+SMB3_LvlGen_TS04V_00_CallLevelTileStepRight:
   JSL SMB3_LevelTileStepRight           ; $24E809
   DEX                                   ; $24E80D
-  BNE CODE_24E805                       ; $24E80E
+  BNE SMB3_LvlGen_TS04V_00_Loop         ; $24E80E
   LDA.b #$4C                            ; $24E810
   STA.b [$2E],y                         ; $24E812
   RTL                                   ; $24E814
-DATA_24E815:
+SMB3_LvlGen_TS04V_01_Table:
 ; data, 4 bytes (extent guessed); from read at $24E840
   incbin "!baserom":$126815..$126819    ; $24E815-$24E818 (4 bytes)  read at $24:E840; emulator reads ($24:E840) reach +3
-DATA_24E819:
+SMB3_LvlGen_TS04V_01_Table_2:
 ; data, 4 bytes (extent guessed); from read at $24E848
   incbin "!baserom":$126819..$12681D    ; $24E819-$24E81C (4 bytes)  read at $24:E848; emulator reads ($24:E848) reach +3
-DATA_24E81D:
+SMB3_LvlGen_TS04V_01_Table_3:
 ; data, 4 bytes (extent guessed); from read at $24E856
   incbin "!baserom":$12681D..$126821    ; $24E81D-$24E820 (4 bytes)  read at $24:E856; emulator reads ($24:E856) reach +3
 SMB3_LvlGen_TS04V_01:
@@ -826,24 +826,24 @@ SMB3_LvlGen_TS04V_01:
   LDA.w $0706                           ; $24E82B
   AND.b #$F0                            ; $24E82E
   CMP.b #$20                            ; $24E830
-  BEQ CODE_24E836                       ; $24E832
+  BEQ SMB3_LvlGen_TS04V_01_Loop         ; $24E832
   LDX.b #$02                            ; $24E834
-CODE_24E836:
+SMB3_LvlGen_TS04V_01_Loop:
   LDA.w $0706                           ; $24E836
   AND.b #$0F                            ; $24E839
   STA.b $02                             ; $24E83B
   LDY.w $0700                           ; $24E83D
-  LDA.l DATA_24E815,x                   ; $24E840
+  LDA.l SMB3_LvlGen_TS04V_01_Table,x    ; $24E840
   STA.b [$2E],y                         ; $24E844
-  BRA CODE_24E84E                       ; $24E846
-CODE_24E848:
-  LDA.l DATA_24E819,x                   ; $24E848
+  BRA SMB3_LvlGen_TS04V_01_CallLevelTileStepRight; $24E846
+SMB3_LvlGen_TS04V_01_Loop_2:
+  LDA.l SMB3_LvlGen_TS04V_01_Table_2,x  ; $24E848
   STA.b [$2E],y                         ; $24E84C
-CODE_24E84E:
+SMB3_LvlGen_TS04V_01_CallLevelTileStepRight:
   JSL SMB3_LevelTileStepRight           ; $24E84E
   DEC.b $02                             ; $24E852
-  BNE CODE_24E848                       ; $24E854
-  LDA.l DATA_24E81D,x                   ; $24E856
+  BNE SMB3_LvlGen_TS04V_01_Loop_2       ; $24E854
+  LDA.l SMB3_LvlGen_TS04V_01_Table_3,x  ; $24E856
   STA.b [$2E],y                         ; $24E85A
   LDA.w $0700                           ; $24E85C
   CLC                                   ; $24E85F
@@ -857,7 +857,7 @@ CODE_24E84E:
   INX                                   ; $24E86F
   TXA                                   ; $24E870
   AND.b #$01                            ; $24E871
-  BNE CODE_24E836                       ; $24E873
+  BNE SMB3_LvlGen_TS04V_01_Loop         ; $24E873
   RTL                                   ; $24E875
 SMB3_LvlGen_TS04V_03:
   LDA.b $2E                             ; $24E876
@@ -869,24 +869,24 @@ SMB3_LvlGen_TS04V_03:
   STA.b $02                             ; $24E883
   TAX                                   ; $24E885
   LDY.w $0700                           ; $24E886
-CODE_24E889:
+SMB3_LvlGen_TS04V_03_Loop:
   LDA.b #$81                            ; $24E889
   STA.b [$2E],y                         ; $24E88B
   JSL SMB3_LevelTileStepRight           ; $24E88D
   DEX                                   ; $24E891
-  BPL CODE_24E889                       ; $24E892
+  BPL SMB3_LvlGen_TS04V_03_Loop         ; $24E892
   LDA.w $070A                           ; $24E894
   CMP.b #$0C                            ; $24E897
-  BNE CODE_24E8AB                       ; $24E899
+  BNE SMB3_LvlGen_TS04V_03_Return       ; $24E899
   JSR SMB3_LvlGenNextRow_TS04           ; $24E89B
   LDX.b $02                             ; $24E89E
-CODE_24E8A0:
+SMB3_LvlGen_TS04V_03_Loop_2:
   LDA.b #$25                            ; $24E8A0
   STA.b [$2E],y                         ; $24E8A2
   JSL SMB3_LevelTileStepRight           ; $24E8A4
   DEX                                   ; $24E8A8
-  BPL CODE_24E8A0                       ; $24E8A9
-CODE_24E8AB:
+  BPL SMB3_LvlGen_TS04V_03_Loop_2       ; $24E8A9
+SMB3_LvlGen_TS04V_03_Return:
   RTL                                   ; $24E8AB
 SMB3_LvlGen_TS04V_04:
   LDA.w $0706                           ; $24E8AC
@@ -895,24 +895,24 @@ SMB3_LvlGen_TS04V_04:
   LDY.w $0700                           ; $24E8B3
   LDA.b #$82                            ; $24E8B6
   STA.b [$2E],y                         ; $24E8B8
-  BRA CODE_24E8C0                       ; $24E8BA
-CODE_24E8BC:
+  BRA SMB3_LvlGen_TS04V_04_CallLevelTileStepRight; $24E8BA
+SMB3_LvlGen_TS04V_04_Loop:
   LDA.b #$83                            ; $24E8BC
   STA.b [$2E],y                         ; $24E8BE
-CODE_24E8C0:
+SMB3_LvlGen_TS04V_04_CallLevelTileStepRight:
   JSL SMB3_LevelTileStepRight           ; $24E8C0
   DEC.b $02                             ; $24E8C4
-  BNE CODE_24E8BC                       ; $24E8C6
+  BNE SMB3_LvlGen_TS04V_04_Loop         ; $24E8C6
   LDA.b #$84                            ; $24E8C8
   STA.b [$2E],y                         ; $24E8CA
   RTL                                   ; $24E8CC
-DATA_24E8CD:
+SMB3_LvlGen_TS04V_05_Table:
 ; data, 4 bytes (extent guessed); from read at $24E8FE
   incbin "!baserom":$1268CD..$1268D1    ; $24E8CD-$24E8D0 (4 bytes)  read at $24:E8FE; emulator reads ($24:E8FE) reach +3
-DATA_24E8D1:
+SMB3_LvlGen_TS04V_05_Table_2:
 ; data, 4 bytes (extent guessed); from read at $24E906
   incbin "!baserom":$1268D1..$1268D5    ; $24E8D1-$24E8D4 (4 bytes)  read at $24:E906; emulator reads ($24:E906) reach +3
-DATA_24E8D5:
+SMB3_LvlGen_TS04V_05_Table_3:
 ; data, 4 bytes (extent guessed); from read at $24E922
   incbin "!baserom":$1268D5..$1268D9    ; $24E8D5-$24E8D8 (4 bytes)  read at $24:E922; emulator reads ($24:E922) reach +3
 SMB3_LvlGen_TS04V_05:
@@ -924,51 +924,51 @@ SMB3_LvlGen_TS04V_05:
   LDA.w $0706                           ; $24E8E3
   AND.b #$F0                            ; $24E8E6
   CMP.b #$60                            ; $24E8E8
-  BEQ CODE_24E8EE                       ; $24E8EA
+  BEQ SMB3_LvlGen_TS04V_05_Loop         ; $24E8EA
   LDX.b #$02                            ; $24E8EC
-CODE_24E8EE:
+SMB3_LvlGen_TS04V_05_Loop:
   LDA.w $0706                           ; $24E8EE
   AND.b #$0F                            ; $24E8F1
   STA.b $02                             ; $24E8F3
   LDY.w $0700                           ; $24E8F5
   LDA.b [$2E],y                         ; $24E8F8
   CMP.b #$80                            ; $24E8FA
-  BNE CODE_24E931                       ; $24E8FC
-  LDA.l DATA_24E8CD,x                   ; $24E8FE
+  BNE SMB3_LvlGen_TS04V_05_Return       ; $24E8FC
+  LDA.l SMB3_LvlGen_TS04V_05_Table,x    ; $24E8FE
   STA.b [$2E],y                         ; $24E902
-  BRA CODE_24E90C                       ; $24E904
-CODE_24E906:
-  LDA.l DATA_24E8D1,x                   ; $24E906
+  BRA SMB3_LvlGen_TS04V_05_CallLevelTileStepRight; $24E904
+SMB3_LvlGen_TS04V_05_Loop_2:
+  LDA.l SMB3_LvlGen_TS04V_05_Table_2,x  ; $24E906
   STA.b [$2E],y                         ; $24E90A
-CODE_24E90C:
+SMB3_LvlGen_TS04V_05_CallLevelTileStepRight:
   JSL SMB3_LevelTileStepRight           ; $24E90C
   DEC.b $02                             ; $24E910
-  BNE CODE_24E906                       ; $24E912
+  BNE SMB3_LvlGen_TS04V_05_Loop_2       ; $24E912
   CPX.b #$02                            ; $24E914
-  BNE CODE_24E922                       ; $24E916
+  BNE SMB3_LvlGen_TS04V_05_Next         ; $24E916
   LDA.b [$2E],y                         ; $24E918
   CMP.b #$80                            ; $24E91A
-  BEQ CODE_24E922                       ; $24E91C
+  BEQ SMB3_LvlGen_TS04V_05_Next         ; $24E91C
   LDA.b #$25                            ; $24E91E
-  BRA CODE_24E926                       ; $24E920
-CODE_24E922:
-  LDA.l DATA_24E8D5,x                   ; $24E922
-CODE_24E926:
+  BRA SMB3_LvlGen_TS04V_05_CallLvlGenNextRow_TS04; $24E920
+SMB3_LvlGen_TS04V_05_Next:
+  LDA.l SMB3_LvlGen_TS04V_05_Table_3,x  ; $24E922
+SMB3_LvlGen_TS04V_05_CallLvlGenNextRow_TS04:
   STA.b [$2E],y                         ; $24E926
   JSR SMB3_LvlGenNextRow_TS04           ; $24E928
   TXA                                   ; $24E92B
   ORA.b #$01                            ; $24E92C
   TAX                                   ; $24E92E
-  BRA CODE_24E8EE                       ; $24E92F
-CODE_24E931:
+  BRA SMB3_LvlGen_TS04V_05_Loop         ; $24E92F
+SMB3_LvlGen_TS04V_05_Return:
   RTL                                   ; $24E931
-DATA_24E932:
+SMB3_LvlGen_TS04V_0E_Table:
 ; data, 2 bytes (extent guessed); from read at $24E950
   incbin "!baserom":$126932..$126934    ; $24E932-$24E933 (2 bytes)  read at $24:E950, up to the next known address; not read in the emulator runs
-DATA_24E934:
+SMB3_LvlGen_TS04V_0E_Table_2:
 ; data, 2 bytes (extent guessed); from read at $24E958
   incbin "!baserom":$126934..$126936    ; $24E934-$24E935 (2 bytes)  read at $24:E958, up to the next known address; not read in the emulator runs
-DATA_24E936:
+SMB3_LvlGen_TS04V_0E_Table_3:
 ; data, 2 bytes (extent guessed); from read at $24E966
   incbin "!baserom":$126936..$126938    ; $24E936-$24E937 (2 bytes)  read at $24:E966, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS04V_0E:
@@ -981,27 +981,27 @@ SMB3_LvlGen_TS04V_0E:
   STA.b $02                             ; $24E945
   LDY.w $0700                           ; $24E947
   LDX.b #$00                            ; $24E94A
-CODE_24E94C:
+SMB3_LvlGen_TS04V_0E_Loop:
   LDA.b $02                             ; $24E94C
   STA.b $03                             ; $24E94E
-  LDA.l DATA_24E932,x                   ; $24E950
+  LDA.l SMB3_LvlGen_TS04V_0E_Table,x    ; $24E950
   STA.b [$2E],y                         ; $24E954
-  BRA CODE_24E95E                       ; $24E956
-CODE_24E958:
-  LDA.l DATA_24E934,x                   ; $24E958
+  BRA SMB3_LvlGen_TS04V_0E_CallLevelTileStepRight; $24E956
+SMB3_LvlGen_TS04V_0E_Loop_2:
+  LDA.l SMB3_LvlGen_TS04V_0E_Table_2,x  ; $24E958
   STA.b [$2E],y                         ; $24E95C
-CODE_24E95E:
+SMB3_LvlGen_TS04V_0E_CallLevelTileStepRight:
   JSL SMB3_LevelTileStepRight           ; $24E95E
   DEC.b $03                             ; $24E962
-  BNE CODE_24E958                       ; $24E964
-  LDA.l DATA_24E936,x                   ; $24E966
+  BNE SMB3_LvlGen_TS04V_0E_Loop_2       ; $24E964
+  LDA.l SMB3_LvlGen_TS04V_0E_Table_3,x  ; $24E966
   STA.b [$2E],y                         ; $24E96A
   JSR SMB3_LvlGenNextRow_TS04           ; $24E96C
   INX                                   ; $24E96F
   CPX.b #$02                            ; $24E970
-  BNE CODE_24E94C                       ; $24E972
+  BNE SMB3_LvlGen_TS04V_0E_Loop         ; $24E972
   RTL                                   ; $24E974
-DATA_24E975:
+SMB3_LvlGen_TS04V_2D_Table:
 ; data, 3 bytes (extent guessed); from read at $24E98C
   incbin "!baserom":$126975..$126978    ; $24E975-$24E977 (3 bytes)  read at $24:E98C; emulator reads ($24:E98C) reach +2
 SMB3_LvlGen_TS04V_2D:
@@ -1018,17 +1018,17 @@ SMB3_LvlGen_TS04V_2D:
   AND.b #$0F                            ; $24E985
   STA.b $02                             ; $24E987
   LDY.w $0700                           ; $24E989
-CODE_24E98C:
-  LDA.l DATA_24E975,x                   ; $24E98C
+SMB3_LvlGen_TS04V_2D_Loop:
+  LDA.l SMB3_LvlGen_TS04V_2D_Table,x    ; $24E98C
   STA.b [$2E],y                         ; $24E990
   JSL SMB3_LevelTileStepRight           ; $24E992
   DEC.b $02                             ; $24E996
-  BPL CODE_24E98C                       ; $24E998
+  BPL SMB3_LvlGen_TS04V_2D_Loop         ; $24E998
   RTL                                   ; $24E99A
-DATA_24E99B:
+SMB3_LvlGen_TS04V_34_Table:
 ; data, 2 bytes (extent guessed); from read at $24E9B7
   incbin "!baserom":$12699B..$12699D    ; $24E99B-$24E99C (2 bytes)  read at $24:E9B7; emulator reads ($24:E9B7) reach +1
-DATA_24E99D:
+SMB3_LvlGen_TS04V_34_Table_2:
 ; data, 2 bytes (extent guessed); from read at $24E9C1
   incbin "!baserom":$12699D..$12699F    ; $24E99D-$24E99E (2 bytes)  read at $24:E9C1; emulator reads ($24:E9C1) reach +1
 SMB3_LvlGen_TS04V_34:
@@ -1041,30 +1041,30 @@ SMB3_LvlGen_TS04V_34:
   STA.b $02                             ; $24E9AC
   LDY.w $0700                           ; $24E9AE
   LDX.b #$00                            ; $24E9B1
-CODE_24E9B3:
+SMB3_LvlGen_TS04V_34_Loop:
   LDA.b $02                             ; $24E9B3
   STA.b $03                             ; $24E9B5
-CODE_24E9B7:
-  LDA.l DATA_24E99B,x                   ; $24E9B7
+SMB3_LvlGen_TS04V_34_Loop_2:
+  LDA.l SMB3_LvlGen_TS04V_34_Table,x    ; $24E9B7
   STA.b [$2E],y                         ; $24E9BB
   JSL SMB3_LevelTileStepRight           ; $24E9BD
-  LDA.l DATA_24E99D,x                   ; $24E9C1
+  LDA.l SMB3_LvlGen_TS04V_34_Table_2,x  ; $24E9C1
   STA.b [$2E],y                         ; $24E9C5
   JSL SMB3_LevelTileStepRight           ; $24E9C7
   DEC.b $03                             ; $24E9CB
-  BPL CODE_24E9B7                       ; $24E9CD
+  BPL SMB3_LvlGen_TS04V_34_Loop_2       ; $24E9CD
   JSR SMB3_LvlGenNextRow_TS04           ; $24E9CF
   INX                                   ; $24E9D2
   CPX.b #$02                            ; $24E9D3
-  BNE CODE_24E9B3                       ; $24E9D5
+  BNE SMB3_LvlGen_TS04V_34_Loop         ; $24E9D5
   RTL                                   ; $24E9D7
-DATA_24E9D8:
+SMB3_LvlGen_TS04V_0B_Table:
 ; data, 2 bytes (extent guessed); from read at $24E9F6
   incbin "!baserom":$1269D8..$1269DA    ; $24E9D8-$24E9D9 (2 bytes)  read at $24:E9F6, up to the next known address; not read in the emulator runs
-DATA_24E9DA:
+SMB3_LvlGen_TS04V_0B_Table_2:
 ; data, 2 bytes (extent guessed); from read at $24E9FE
   incbin "!baserom":$1269DA..$1269DC    ; $24E9DA-$24E9DB (2 bytes)  read at $24:E9FE, up to the next known address; not read in the emulator runs
-DATA_24E9DC:
+SMB3_LvlGen_TS04V_0B_Table_3:
 ; data, 2 bytes (extent guessed); from read at $24EA0C
   incbin "!baserom":$1269DC..$1269DE    ; $24E9DC-$24E9DD (2 bytes)  read at $24:EA0C, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS04V_0B:
@@ -1077,25 +1077,25 @@ SMB3_LvlGen_TS04V_0B:
   STA.b $02                             ; $24E9EB
   LDY.w $0700                           ; $24E9ED
   LDX.b #$00                            ; $24E9F0
-CODE_24E9F2:
+SMB3_LvlGen_TS04V_0B_Loop:
   LDA.b $02                             ; $24E9F2
   STA.b $03                             ; $24E9F4
-  LDA.l DATA_24E9D8,x                   ; $24E9F6
+  LDA.l SMB3_LvlGen_TS04V_0B_Table,x    ; $24E9F6
   STA.b [$2E],y                         ; $24E9FA
-  BRA CODE_24EA04                       ; $24E9FC
-CODE_24E9FE:
-  LDA.l DATA_24E9DA,x                   ; $24E9FE
+  BRA SMB3_LvlGen_TS04V_0B_CallLevelTileStepRight; $24E9FC
+SMB3_LvlGen_TS04V_0B_Loop_2:
+  LDA.l SMB3_LvlGen_TS04V_0B_Table_2,x  ; $24E9FE
   STA.b [$2E],y                         ; $24EA02
-CODE_24EA04:
+SMB3_LvlGen_TS04V_0B_CallLevelTileStepRight:
   JSL SMB3_LevelTileStepRight           ; $24EA04
   DEC.b $03                             ; $24EA08
-  BNE CODE_24E9FE                       ; $24EA0A
-  LDA.l DATA_24E9DC,x                   ; $24EA0C
+  BNE SMB3_LvlGen_TS04V_0B_Loop_2       ; $24EA0A
+  LDA.l SMB3_LvlGen_TS04V_0B_Table_3,x  ; $24EA0C
   STA.b [$2E],y                         ; $24EA10
   JSR SMB3_LvlGenNextRow_TS04           ; $24EA12
   INX                                   ; $24EA15
   CPX.b #$02                            ; $24EA16
-  BNE CODE_24E9F2                       ; $24EA18
+  BNE SMB3_LvlGen_TS04V_0B_Loop         ; $24EA18
   RTL                                   ; $24EA1A
 SMB3_LvlGen_TS04F_00:
   RTL                                   ; $24EA1B
@@ -1103,27 +1103,27 @@ SMB3_LvlGen_TS04F_01:
   RTL                                   ; $24EA1C
 SMB3_LvlGen_TS04F_02:
   LDX.b #$00                            ; $24EA1D
-  BRA CODE_24EA27                       ; $24EA1F
-DATA_24EA21:
+  BRA SMB3_LvlGen_TS04F_03_SetPtr2E     ; $24EA1F
+SMB3_LvlGen_TS04F_03_Table:
 ; data, 2 bytes (extent guessed); from read at $24EA2A
   incbin "!baserom":$126A21..$126A23    ; $24EA21-$24EA22 (2 bytes)  read at $24:EA2A; emulator reads ($24:EA2A) reach +1
-DATA_24EA23:
+SMB3_LvlGen_TS04F_03_Table_2:
 ; data, 2 bytes (extent guessed); from read at $24EA38
   incbin "!baserom":$126A23..$126A25    ; $24EA23-$24EA24 (2 bytes)  read at $24:EA38, $24:EA4B; emulator reads ($24:EA38, $24:EA4B) reach +1
 SMB3_LvlGen_TS04F_03:
   LDX.b #$01                            ; $24EA25
-CODE_24EA27:
+SMB3_LvlGen_TS04F_03_SetPtr2E:
   LDY.w $0700                           ; $24EA27
-  LDA.l DATA_24EA21,x                   ; $24EA2A
+  LDA.l SMB3_LvlGen_TS04F_03_Table,x    ; $24EA2A
   STA.b [$2E],y                         ; $24EA2E
-  BRA CODE_24EA3E                       ; $24EA30
-CODE_24EA32:
+  BRA SMB3_LvlGen_TS04F_03_Set2F        ; $24EA30
+SMB3_LvlGen_TS04F_03_Loop:
   LDA.b [$2E],y                         ; $24EA32
   CMP.b #$80                            ; $24EA34
-  BNE CODE_24EA4B                       ; $24EA36
-  LDA.l DATA_24EA23,x                   ; $24EA38
+  BNE SMB3_LvlGen_TS04F_03_SetPtr2E_2   ; $24EA36
+  LDA.l SMB3_LvlGen_TS04F_03_Table_2,x  ; $24EA38
   STA.b [$2E],y                         ; $24EA3C
-CODE_24EA3E:
+SMB3_LvlGen_TS04F_03_Set2F:
   TYA                                   ; $24EA3E
   SEC                                   ; $24EA3F
   SBC.b #$10                            ; $24EA40
@@ -1131,17 +1131,17 @@ CODE_24EA3E:
   LDA.b $2F                             ; $24EA43
   SBC.b #$00                            ; $24EA45
   STA.b $2F                             ; $24EA47
-  BRA CODE_24EA32                       ; $24EA49
-CODE_24EA4B:
-  LDA.l DATA_24EA23,x                   ; $24EA4B
+  BRA SMB3_LvlGen_TS04F_03_Loop         ; $24EA49
+SMB3_LvlGen_TS04F_03_SetPtr2E_2:
+  LDA.l SMB3_LvlGen_TS04F_03_Table_2,x  ; $24EA4B
   STA.b [$2E],y                         ; $24EA4F
   RTL                                   ; $24EA51
 SMB3_LvlGen_TS04F_04:
   LDY.w $0700                           ; $24EA52
-CODE_24EA55:
+SMB3_LvlGen_TS04F_04_Loop:
   LDA.b [$2E],y                         ; $24EA55
   CMP.b #$80                            ; $24EA57
-  BNE CODE_24EA6C                       ; $24EA59
+  BNE SMB3_LvlGen_TS04F_04_Return       ; $24EA59
   LDA.b #$47                            ; $24EA5B
   STA.b [$2E],y                         ; $24EA5D
   TYA                                   ; $24EA5F
@@ -1151,19 +1151,19 @@ CODE_24EA55:
   LDA.b $2F                             ; $24EA64
   ADC.b #$00                            ; $24EA66
   STA.b $2F                             ; $24EA68
-  BRA CODE_24EA55                       ; $24EA6A
-CODE_24EA6C:
+  BRA SMB3_LvlGen_TS04F_04_Loop         ; $24EA6A
+SMB3_LvlGen_TS04F_04_Return:
   RTL                                   ; $24EA6C
 SMB3_LvlGen_TS04V_36:
   JSR SMB3_LvlGenReadByteToX_TS04       ; $24EA6D
   LDY.w $0700                           ; $24EA70
-CODE_24EA73:
+SMB3_LvlGen_TS04V_36_Loop:
   LDA.b #$66                            ; $24EA73
   STA.b [$2E],y                         ; $24EA75
   JSL SMB3_LevelTileStepRight           ; $24EA77
   DEX                                   ; $24EA7B
   CPX.b #$FF                            ; $24EA7C
-  BNE CODE_24EA73                       ; $24EA7E
+  BNE SMB3_LvlGen_TS04V_36_Loop         ; $24EA7E
   RTL                                   ; $24EA80
 
 SMB3_LvlGenReadByteToX_TS04:
@@ -1190,91 +1190,91 @@ SMB3_LvlGenNextRow_TS04:
   STA.b $2F                             ; $24EAA3
   STA.b $01                             ; $24EAA5
   RTS                                   ; $24EAA7
-LEVEL_24EAA8:
+SMB3_World3_Entry07_Layout:
 ; level, 221 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$126AA8..$126B85    ; $24EAA8-$24EB84 (221 bytes)
-LEVEL_24EB85:
+SMB3_World3_Entry07_AltLayout:
 ; level, 115 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$126B85..$126BF8    ; $24EB85-$24EBF7 (115 bytes)
-LEVEL_24EBF8:
+SMB3_World3_Entry1B_Layout:
 ; level, 201 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$126BF8..$126CC1    ; $24EBF8-$24ECC0 (201 bytes)
-LEVEL_24ECC1:
+SMB3_World3_Entry1B_AltLayout:
 ; level, 50 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$126CC1..$126CF3    ; $24ECC1-$24ECF2 (50 bytes)
-LEVEL_24ECF3:
+SMB3_World6_Entry0F_Layout:
 ; level, 242 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$126CF3..$126DE5    ; $24ECF3-$24EDE4 (242 bytes)
-LEVEL_24EDE5:
+SMB3_World6_Entry1B_Layout:
 ; level, 272 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$126DE5..$126EF5    ; $24EDE5-$24EEF4 (272 bytes)
-LEVEL_24EEF5:
+SMB3_World6_Entry1B_AltLayout:
 ; level, 86 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$126EF5..$126F4B    ; $24EEF5-$24EF4A (86 bytes)
-LEVEL_24EF4B:
+SMB3_World6_Entry27_Layout:
 ; level, 219 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$126F4B..$127026    ; $24EF4B-$24F025 (219 bytes)
 SMB3_UnrefLayout_24F026:
   incbin "!baserom":$127026..$12715F    ; $24F026-$24F15E (313 bytes)
-LEVEL_24F15F:
+SMB3_World5_Entry17_Layout:
 ; level, 213 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$12715F..$127234    ; $24F15F-$24F233 (213 bytes)
 SMB3_UnrefLayout_24F234:
   incbin "!baserom":$127234..$1272C0    ; $24F234-$24F2BF (140 bytes)
 SMB3_UnrefLayout_24F2C0:
   incbin "!baserom":$1272C0..$12734C    ; $24F2C0-$24F34B (140 bytes)
-LEVEL_24F34C:
+SMB3_World6_Entry02_Layout:
 ; level, 218 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$12734C..$127426    ; $24F34C-$24F425 (218 bytes)
 SMB3_UnrefLayout_24F426:
   incbin "!baserom":$127426..$127434    ; $24F426-$24F433 (14 bytes)  header only and $FF
-LEVEL_24F434:
+SMB3_World6_Entry07_Layout:
 ; level, 106 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127434..$12749E    ; $24F434-$24F49D (106 bytes)
-LEVEL_24F49E:
+SMB3_World1_Entry05_Layout:
 ; level, 180 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$12749E..$127552    ; $24F49E-$24F551 (180 bytes)
-LEVEL_24F552:
+SMB3_World6_Entry02_AltLayout:
 ; level, 37 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127552..$127577    ; $24F552-$24F576 (37 bytes)
-LEVEL_24F577:
+SMB3_World1_Entry14_Layout:
 ; level, 271 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$127577..$127686    ; $24F577-$24F685 (271 bytes)
-LEVEL_24F686:
+SMB3_World1_Entry08_Layout:
 ; level, 203 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$127686..$127751    ; $24F686-$24F750 (203 bytes)
-LEVEL_24F751:
+SMB3_World6_Entry1F_Layout:
 ; level, 319 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127751..$127890    ; $24F751-$24F88F (319 bytes)
 SMB3_UnrefLayout_24F890:
   incbin "!baserom":$127890..$1279EB    ; $24F890-$24F9EA (347 bytes)
 SMB3_UnrefLayout_24F9EB:
   incbin "!baserom":$1279EB..$127A09    ; $24F9EB-$24FA08 (30 bytes)
-LEVEL_24FA09:
+SMB3_World6_Entry19_Layout:
 ; level, 87 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127A09..$127A60    ; $24FA09-$24FA5F (87 bytes)
-LEVEL_24FA60:
+SMB3_World6_Entry38_Layout:
 ; level, 296 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127A60..$127B88    ; $24FA60-$24FB87 (296 bytes)
-LEVEL_24FB88:
+SMB3_World6_Entry25_Layout:
 ; level, 413 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127B88..$127D25    ; $24FB88-$24FD24 (413 bytes)
-LEVEL_24FD25:
+SMB3_World6_Entry25_AltLayout:
 ; level, 60 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127D25..$127D61    ; $24FD25-$24FD60 (60 bytes)
-LEVEL_24FD61:
+SMB3_World6_Entry2C_Layout:
 ; level, 69 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127D61..$127DA6    ; $24FD61-$24FDA5 (69 bytes)
-LEVEL_24FDA6:
+SMB3_World7_Entry19_AltLayout:
 ; level, 341 bytes (exact); from SMB3 level layout (tileset 4)
   incbin "!baserom":$127DA6..$127EFB    ; $24FDA6-$24FEFA (341 bytes)
-LEVEL_24FEFB:
+SMB3_World6_Entry03_Layout:
 ; level, 23 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127EFB..$127F12    ; $24FEFB-$24FF11 (23 bytes)
-LEVEL_24FF12:
+SMB3_World6_Entry07_AltLayout:
 ; level, 89 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127F12..$127F6B    ; $24FF12-$24FF6A (89 bytes)
-LEVEL_24FF6B:
+SMB3_World6_Entry01_Layout:
 ; level, 26 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127F6B..$127F85    ; $24FF6B-$24FF84 (26 bytes)
   incbin "!baserom":$127F85..$128000    ; $24FF85-$24FFFF (123 bytes)

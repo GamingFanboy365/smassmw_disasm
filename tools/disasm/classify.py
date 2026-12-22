@@ -16,6 +16,7 @@ Every ROM byte falls in exactly one class:
 whose label was given a real name in config instead of CODE_xxxxxx.
 """
 
+from .emit import routine_set
 from .tracer import pc_to_snes, snes_to_pc
 
 BANK = 0x8000
@@ -95,12 +96,7 @@ def classify(rom, t, cfg, labels, regions=()):
             totals[k] += counts[k]
         banks.append({"bank": f"{bank // BANK:02X}", **counts})
 
-    routines = set(t.callers) | {p for p in (snes_to_pc(a, n) for a in cfg.entries) if p is not None}
-    for tab in t.tables.values():
-        routines.update(p for p in tab.targets if p is not None)
-    for st, _n in t.split_parts.values():
-        routines.update(p for _s, p in st.targets if p is not None)
-    routines = {p for p in routines if p in t.insns}
+    routines = routine_set(t, cfg)
     named_routines = sum(1 for p in routines if p in labels.by_pc and p not in labels.auto)
     derived_routines = sum(1 for p in routines if p in labels.derived)
     for b in banks:
@@ -125,7 +121,7 @@ def classify(rom, t, cfg, labels, regions=()):
         "weak": weak,
         "banks": banks,
         "routines": {"total": len(routines), "named": named_routines, "derived": derived_routines},
-        "labels": {"total": total_labels, "named": named_labels},
+        "labels": {"total": total_labels, "named": named_labels, "by_rule": len(labels.ruled)},
         "unused_entries": len(cfg.unused),
         "_routines": sorted(routines),
         "_cls": cls,

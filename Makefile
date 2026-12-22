@@ -39,13 +39,12 @@ endef
 $(foreach r,$(REGIONS),$(eval $(call REGION_RULES,$(r))))
 
 disasm:
-	$(PYTHON) -m tools.disasm usa --quiet
-	$(PYTHON) -m tools.disasm eur --quiet
+	@# both regions at once
+	$(PYTHON) -m tools.disasm usa --quiet & u=$$!; $(PYTHON) -m tools.disasm eur --quiet && wait $$u
 	$(PYTHON) -m tools.disasm.portnames usa usa --banks 03:0D,04:0E,05:0F --rename SMB1_:SMBLL_ --out 91_ported_smb1_to_smbll.cfg
 	$(PYTHON) -m tools.disasm.portnames usa usa --banks 04:00 --rename SMB1_:SMBLL_ --out 92_ported_smb1_to_bank00.cfg
 	$(PYTHON) -m tools.disasm.portnames usa eur
-	$(PYTHON) -m tools.disasm usa
-	$(PYTHON) -m tools.disasm eur
+	$(PYTHON) -m tools.disasm usa & u=$$!; $(PYTHON) -m tools.disasm eur && wait $$u
 	$(PYTHON) tools/romdiff.py
 	$(PYTHON) tools/progress.py
 

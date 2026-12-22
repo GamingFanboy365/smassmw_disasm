@@ -274,9 +274,11 @@ class SMB3Levels:
         f, sp = self.f, self.spec
         origin = "SMB3 map level tables"
         for key in ("screens", "rows", "cols", "enemies", "layouts"):
-            f.add(self.P(sp[key]), 2 * sp["worlds"], "ptrtable", origin, table=True)
+            f.add(self.P(sp[key]), 2 * sp["worlds"], "ptrtable", origin, table=True,
+                  hint=f"SMB3_Map{key.capitalize()}ByWorld")
         bank = sp["rows"] & 0xFF0000
         layouts, enemies = {}, {}            # pc -> {tileset: refs}, pc -> origin
+        lname, ename = {}, {}                # pc -> label name, from the first table entry
         for w in range(sp["worlds"]):
             rows = bank | self.r16(self.P(sp["rows"]) + 2 * w)
             cols = bank | self.r16(self.P(sp["cols"]) + 2 * w)
@@ -287,15 +289,18 @@ class SMB3Levels:
             if not 0 < count < 256:
                 continue
             wo = f"SMB3 world {w + 1} level table"
-            f.add(self.P(scr), rows - scr if 0 < rows - scr <= 16 else None, "bin", wo)
-            f.add(self.P(rows), count, "bin", wo)
-            f.add(self.P(cols), count, "bin", wo)
-            f.add(self.P(enem), 3 * count, "ptrtable", wo, table=True)
-            f.add(self.P(lays), 3 * count, "ptrtable", wo, table=True)
+            f.add(self.P(scr), rows - scr if 0 < rows - scr <= 16 else None, "bin", wo,
+                  hint=f"SMB3_World{w + 1}_MapScreens")
+            f.add(self.P(rows), count, "bin", wo, hint=f"SMB3_World{w + 1}_MapRows")
+            f.add(self.P(cols), count, "bin", wo, hint=f"SMB3_World{w + 1}_MapCols")
+            f.add(self.P(enem), 3 * count, "ptrtable", wo, table=True, hint=f"SMB3_World{w + 1}_EnemyPtrs")
+            f.add(self.P(lays), 3 * count, "ptrtable", wo, table=True, hint=f"SMB3_World{w + 1}_LayoutPtrs")
             for i in range(count):
                 ts = self.rom[self.P(rows) + i] & 0x0F
                 lay = self.r24(self.P(lays) + 3 * i)
                 ene = self.r24(self.P(enem) + 3 * i)
+                lname.setdefault(self.P(lay), f"SMB3_World{w + 1}_Entry{i:02X}_Layout")
+                ename.setdefault(self.P(ene), f"SMB3_World{w + 1}_Entry{i:02X}_Enemies")
                 if (lay >> 16) in sp["layout_banks"]:
                     d = layouts.setdefault(self.P(lay), {})
                     d[ts] = d.get(ts, 0) + 1
@@ -303,24 +308,29 @@ class SMB3Levels:
                     enemies.setdefault(self.P(ene), wo)
         # Special levels loaded from per-world tables (configured), each with
         # a fixed tileset or a per-world tileset byte table.
-        for sp2 in sp.get("special", ()):
+        for k, sp2 in enumerate(sp.get("special", ()), 1):
             lp = self.P(sp2["layouts"])
             n = sp2["count"]
-            f.add(lp, 3 * n, "ptrtable", "SMB3 special level table", table=True)
+            f.add(lp, 3 * n, "ptrtable", "SMB3 special level table", table=True,
+                  hint=f"SMB3_SpecialLevels{k}_LayoutPtrs")
             if sp2.get("tstab"):
-                f.add(self.P(sp2["tstab"]), n, "bin", "SMB3 special level tilesets")
+                f.add(self.P(sp2["tstab"]), n, "bin", "SMB3 special level tilesets",
+                      hint=f"SMB3_SpecialLevels{k}_Tilesets")
             if sp2.get("enemies"):
                 f.add(self.P(sp2["enemies"]), sp2["estride"] * n, "ptrtable",
-                      "SMB3 special level enemy table", table=True)
+                      "SMB3 special level enemy table", table=True,
+                      hint=f"SMB3_SpecialLevels{k}_EnemyPtrs")
             for i in range(n):
                 ts = (self.rom[self.P(sp2["tstab"]) + i] if sp2.get("tstab") else sp2["ts"]) & 0x0F
                 lay = self.r24(lp + 3 * i)
+                lname.setdefault(self.P(lay), f"SMB3_SpecialLevels{k}_Entry{i}_Layout")
                 if (lay >> 16) in sp["layout_banks"]:
                     d = layouts.setdefault(self.P(lay), {})
                     d[ts] = d.get(ts, 0) + 1
                 if sp2.get("enemies"):
                     ep = self.P(sp2["enemies"]) + sp2["estride"] * i
                     ene = self.r24(ep) if sp2["estride"] == 3 else (0x270000 | self.r16(ep))
+                    ename.setdefault(self.P(ene), f"SMB3_SpecialLevels{k}_Entry{i}_Enemies")
                     if (ene >> 16) in sp["enemy_banks"] and ene & 0xFFFF >= 0x8000:
                         enemies.setdefault(self.P(ene), "SMB3 special level")
         # A layout can be listed under several tilesets (map tiles that never
@@ -345,19 +355,24 @@ class SMB3Levels:
                     break
             if ln is None:
                 f.issues.append((p, f"SMB3 layout does not parse with tilesets {sorted(tss)}"))
-            f.add(p, ln, "level", "SMB3 level layout (tileset %s)" % self.tilesets.get(p, "?"))
+            f.add(p, ln, "level", "SMB3 level layout (tileset %s)" % self.tilesets.get(p, "?"),
+                  hint=lname.get(p))
             alt, aen = self.r24(p), self.r24(p + 3)
             ats = self.rom[p + 8] & 0x0F
             if (alt >> 16) in sp["layout_banks"] and alt & 0xFFFF >= 0x8000:
                 q = self.P(alt)
+                if p in lname:
+                    lname.setdefault(q, lname[p][:-6] + "AltLayout" if lname[p].endswith("_Layout") else lname[p] + "2")
                 d = layouts.setdefault(q, {})
                 d[ats] = d.get(ats, 0) + 1
                 if q not in sized:
                     todo.append(q)
             if (aen >> 16) in sp["enemy_banks"] and aen & 0xFFFF >= 0x8000:
                 enemies.setdefault(self.P(aen), "SMB3 alternate area")
+                if p in lname:
+                    ename.setdefault(self.P(aen), lname[p].replace("Layout", "") + ("AltEnemies" if lname[p].endswith("_Layout") else "Enemies2"))
         for p, wo in sorted(enemies.items()):
-            f.add(p, f.stream_length(p, 1, 3, 0xFF), "sprites", wo)
+            f.add(p, f.stream_length(p, 1, 3, 0xFF), "sprites", wo, hint=ename.get(p))
 
 
 # --- player sprite graphics ----------------------------------------------------
@@ -373,16 +388,20 @@ def player_gfx(finder, spec):
     P = lambda a: snes_to_pc(a, n)
     nf, forms = spec["frames"], spec["forms"]
     fidx, slots, pages, offs = (P(spec[k]) for k in ("fidx", "slots", "pages", "offsets"))
-    finder.add(fidx, nf, "bin", "SMB3 player frame slot index")
-    finder.add(pages, nf, "bin", "SMB3 player frame page offset")
+    finder.add(fidx, nf, "bin", "SMB3 player frame slot index", hint="SMB3_PlayerFrameSlotIndex")
+    finder.add(pages, nf, "bin", "SMB3 player frame page offset", hint="SMB3_PlayerFramePageOffset")
     nslot = max(rom[fidx + f] for f in range(nf)) + 6
-    finder.add(slots, nslot, "bin", "SMB3 player frame slot bytes")
+    finder.add(slots, nslot, "bin", "SMB3 player frame slot bytes", hint="SMB3_PlayerFrameSlotBytes")
     maxo = max(rom[slots + i] for i in range(nslot)) >> 1
-    finder.add(offs, 2 * (maxo + 1), "bin", "SMB3 player tile offsets")
+    finder.add(offs, 2 * (maxo + 1), "bin", "SMB3 player tile offsets", hint="SMB3_PlayerTileOffsets")
     blocks = set()
+    done = []
     for pb, bk in spec["sets"]:
-        finder.add(P(pb), forms, "bin", "SMB3 player graphics base pages")
-        finder.add(P(bk), forms, "bin", "SMB3 player graphics banks")
+        finder.add(P(pb), forms, "bin", "SMB3 player graphics base pages",
+                   hint=f"SMB3_PlayerGfxPages{len(done) + 1}")
+        finder.add(P(bk), forms, "bin", "SMB3 player graphics banks",
+                   hint=f"SMB3_PlayerGfxBanks{len(done) + 1}")
+        done.append(pb)
         base = rom[P(pb):P(pb) + forms]
         banks = rom[P(bk):P(bk) + forms]
         for x in range(forms):
@@ -405,7 +424,9 @@ def player_gfx(finder, spec):
             run[1] += 0x40
             continue
         if run:
-            finder.add(P(run[0]), run[1], "gfx", "SMB3 player sprite tiles (DMA $20:F685)")
+            finder.add(P(run[0]), run[1], "gfx", "SMB3 player sprite tiles (DMA $20:F685)",
+                       hint=f"SMB3_PlayerTiles_{run[0] >> 16:02X}page{run[0] >> 8 & 0xFF:02X}")
         run = [a, 0x40]
     if run:
-        finder.add(P(run[0]), run[1], "gfx", "SMB3 player sprite tiles (DMA $20:F685)")
+        finder.add(P(run[0]), run[1], "gfx", "SMB3 player sprite tiles (DMA $20:F685)",
+                       hint=f"SMB3_PlayerTiles_{run[0] >> 16:02X}page{run[0] >> 8 & 0xFF:02X}")

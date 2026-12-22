@@ -9,7 +9,7 @@
 
 org $0B8000
 
-SPC_0B8000:
+Shell_UploadMenuSPC_SoundData:
 ; spc, 31900 bytes (exact); from call at $008B1C, call at $008AEB
   incbin "!baserom":$058000..$05FC9C    ; $0B8000-$0BFC9B (31900 bytes)
   incbin "!baserom":$05FC9C..$060000    ; $0BFC9C-$0BFFFF (868 bytes)

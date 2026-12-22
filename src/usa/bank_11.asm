@@ -26,11 +26,11 @@ SMB2_IRQ_Jump:
 SMB2_WaitForNMI_ScreenOff:
   STZ.w $023A                           ; $118009  $023A (HDMA) = 0, $FE (INIDISP) = $80, then waits
   LDA.b #$80                            ; $11800C
-  BRA CODE_118012                       ; $11800E
+  BRA SMB2_WaitForNMI_ScreenOn_SetBrightness; $11800E
 
 SMB2_WaitForNMI_ScreenOn:
   LDA.b #$0F                            ; $118010  $FE (INIDISP) = $0F, then waits
-CODE_118012:
+SMB2_WaitForNMI_ScreenOn_SetBrightness:
   STA.b $FE                             ; $118012
 
 SMB2_WaitForNMI:
@@ -46,13 +46,13 @@ SMB2_WaitForNMI:
   LDA.w $C1D2,x                         ; $118025
   STA.b $F2                             ; $118028
   STZ.w $0154                           ; $11802A
-CODE_11802D:
+SMB2_WaitForNMI_Loop:
   LDA.w $0154                           ; $11802D
-  BPL CODE_11802D                       ; $118030
+  BPL SMB2_WaitForNMI_Loop              ; $118030
   JSL SMB2_ReadJoypads                  ; $118032
   CLI                                   ; $118036
   RTL                                   ; $118037
-CODE_118038:
+SMB2_Init_GoToCopierWarningScreen:
   JML CopierWarningScreen               ; $118038
 
 SMB2_Init:
@@ -61,11 +61,11 @@ SMB2_Init:
   LDA.b #$AA                            ; $11803E
   STA.l $702000                         ; $118040
   CMP.l $700000                         ; $118044
-  BNE CODE_118038                       ; $118048
+  BNE SMB2_Init_GoToCopierWarningScreen ; $118048
   LDA.b #$55                            ; $11804A
   STA.l $702000                         ; $11804C
   CMP.l $700000                         ; $118050
-  BNE CODE_118038                       ; $118054
+  BNE SMB2_Init_GoToCopierWarningScreen ; $118054
   SEI                                   ; $118056
   STZ.w $4200                           ; $118057
   STZ.w $420C                           ; $11805A
@@ -164,11 +164,11 @@ SMB2_Init:
   LDA.l $7FFB02                         ; $11813B
   STA.w $04EE                           ; $11813F
   LDX.b #$03                            ; $118142
-CODE_118144:
+SMB2_Init_Loop:
   LDA.l $7FFB03,x                       ; $118144
   STA.w $062D,x                         ; $118148
   DEX                                   ; $11814B
-  BPL CODE_118144                       ; $11814C
+  BPL SMB2_Init_Loop                    ; $11814C
   LDA.w $0533                           ; $11814E
   STA.w $04E8                           ; $118151
   JSL Shell_ReadJoyPortBit0             ; $118154
@@ -178,19 +178,19 @@ CODE_118144:
   STA.w $059E                           ; $118161
   LDA.b #$FF                            ; $118164
   STA.w $02E6                           ; $118166
-  BRA CODE_11817F                       ; $118169
+  BRA SMB2_StartWorldFirstLevel_ClearAnimTiles; $118169
 
 SMB2_ContinueWith5Lives:
   LDA.b #$05                            ; $11816B  game-over continue (JMP from $118D11): $04EE = 5, then character select
   STA.w $04EE                           ; $11816D
-  BRA CODE_11817F                       ; $118170
+  BRA SMB2_StartWorldFirstLevel_ClearAnimTiles; $118170
 
 SMB2_StartWorldFirstLevel:
   LDX.w $0635                           ; $118172  $0533 = $11:C9B4[$0635], character select, area reset, title card
   LDA.l SMB2_WorldFirstLevel,x          ; $118175
   STA.w $0533                           ; $118179
   STA.w $04E8                           ; $11817C
-CODE_11817F:
+SMB2_StartWorldFirstLevel_ClearAnimTiles:
   STZ.w $0217                           ; $11817F
   JSR SMB2_CharacterSelectScreen        ; $118182
   JSR SMB2_ResetAreaState               ; $118185
@@ -223,23 +223,23 @@ SMB2_EnterArea:
   LDA.b #$B0                            ; $1181B5  NMI off; gfx, enemies, map, stream 2, palettes for $0533/$0534; $EB picks loop
   ORA.w $0201                           ; $1181B7
   LDY.b $EB                             ; $1181BA
-  BNE CODE_1181C3                       ; $1181BC
+  BNE SMB2_EnterArea_SetFF              ; $1181BC
   AND.b #$FE                            ; $1181BE
   ORA.w $0207                           ; $1181C0
-CODE_1181C3:
+SMB2_EnterArea_SetFF:
   STA.b $FF                             ; $1181C3
   STZ.w $4200                           ; $1181C5
   PHA                                   ; $1181C8
   LDA.w $02B8                           ; $1181C9
-  BNE CODE_1181D2                       ; $1181CC
+  BNE SMB2_EnterArea_Check079C          ; $1181CC
   JSL SMB2_ClearAllObjects              ; $1181CE
-CODE_1181D2:
+SMB2_EnterArea_Check079C:
   LDA.w $079C                           ; $1181D2
-  BEQ CODE_1181E0                       ; $1181D5
+  BEQ SMB2_EnterArea_Clear02B8          ; $1181D5
   LDA.w $079D                           ; $1181D7
   STA.w $0500                           ; $1181DA
   STZ.w $079C                           ; $1181DD
-CODE_1181E0:
+SMB2_EnterArea_Clear02B8:
   STZ.w $02B8                           ; $1181E0
   STZ.w $0776                           ; $1181E3
   STZ.w $078A                           ; $1181E6
@@ -257,12 +257,12 @@ CODE_1181E0:
   JSL SMB2_ApplyAreaTilePatches         ; $11820F
   JSL SMB2_BuildBGPatternMap            ; $118213
   LDA.w $0772                           ; $118217
-  BEQ CODE_118220                       ; $11821A
+  BEQ SMB2_EnterArea_Load01             ; $11821A
   LDA.b #$09                            ; $11821C
-  BRA CODE_118222                       ; $11821E
-CODE_118220:
+  BRA SMB2_EnterArea_Set0775            ; $11821E
+SMB2_EnterArea_Load01:
   LDA.b #$01                            ; $118220
-CODE_118222:
+SMB2_EnterArea_Set0775:
   STA.w $0775                           ; $118222
   JSL SMB2_LoadAreaPalettes             ; $118225
   JSL SMB2_SetupAreaColorMath           ; $118229
@@ -311,14 +311,14 @@ SMB2_BuildHorizAreaScreen:
   STZ.w $02AB                           ; $1182A9
   STZ.w $0724                           ; $1182AC
   LDA.w $024B                           ; $1182AF
-  BEQ CODE_1182C1                       ; $1182B2
+  BEQ SMB2_BuildHorizAreaScreen_CallSetupAreaColorHDMA; $1182B2
   LDA.b #$18                            ; $1182B4
   STA.b $11                             ; $1182B6
   LDA.w $0533                           ; $1182B8
   CMP.b #$0D                            ; $1182BB
-  BNE CODE_1182C1                       ; $1182BD
+  BNE SMB2_BuildHorizAreaScreen_CallSetupAreaColorHDMA; $1182BD
   INC.b $11                             ; $1182BF
-CODE_1182C1:
+SMB2_BuildHorizAreaScreen_CallSetupAreaColorHDMA:
   JSL SMB2_SetupAreaColorHDMA           ; $1182C1
   INC.w $0D13                           ; $1182C5
   JSR SMB2_FadeIn                       ; $1182C8
@@ -328,27 +328,27 @@ SMB2_HorizAreaMainLoop:
   JSL SMB2_WaitForNMI                   ; $1182CE  $EB != 0 area loop: wait frame, Start -> pause, $14DF1F, exits via $04ED/$0627
 ; Debug: with $70:0007 != 0, L (new press) toggles freeze ($021D bit 0); while frozen, R advances one frame
   LDA.l $700007                         ; $1182D2
-  BEQ CODE_1182EE                       ; $1182D6
+  BEQ SMB2_HorizAreaMainLoop_Check07A2  ; $1182D6
   LDA.b $FC                             ; $1182D8
   AND.b #$20                            ; $1182DA
-  BEQ CODE_1182E1                       ; $1182DC
+  BEQ SMB2_HorizAreaMainLoop_CheckJoyPressed2; $1182DC
   INC.w $021D                           ; $1182DE
-CODE_1182E1:
+SMB2_HorizAreaMainLoop_CheckJoyPressed2:
   LDA.b $FC                             ; $1182E1
   AND.b #$10                            ; $1182E3
-  BNE CODE_1182EE                       ; $1182E5
+  BNE SMB2_HorizAreaMainLoop_Check07A2  ; $1182E5
   LDA.w $021D                           ; $1182E7
   AND.b #$01                            ; $1182EA
-  BNE CODE_118321                       ; $1182EC
-CODE_1182EE:
+  BNE SMB2_HorizAreaRunFrame_CheckAreaTransition; $1182EC
+SMB2_HorizAreaMainLoop_Check07A2:
   LDA.w $07A2                           ; $1182EE
-  BNE CODE_118300                       ; $1182F1
+  BNE SMB2_HorizAreaMainLoop_CheckJoyPressed; $1182F1
   INC.w $07A3                           ; $1182F3
   LDA.w $07A3                           ; $1182F6
   CMP.b #$10                            ; $1182F9
   BNE SMB2_HorizAreaRunFrame            ; $1182FB
   INC.w $07A2                           ; $1182FD
-CODE_118300:
+SMB2_HorizAreaMainLoop_CheckJoyPressed:
   LDA.b $FA                             ; $118300
   AND.b #$10                            ; $118302
   BEQ SMB2_HorizAreaRunFrame            ; $118304
@@ -356,15 +356,15 @@ CODE_118300:
 
 SMB2_HorizAreaRunFrame:
   LDA.w $0628                           ; $118309  enters the sub-area if $0628, else hides sprites, SMB2_HorizAreaFrame, exit check (also from SMB2_CheckPause)
-  BEQ CODE_118311                       ; $11830C
+  BEQ SMB2_HorizAreaRunFrame_CallHideAllSprites; $11830C
   JMP SMB2_EnterSubArea                 ; $11830E
-CODE_118311:
+SMB2_HorizAreaRunFrame_CallHideAllSprites:
   JSL SMB2_HideAllSprites               ; $118311
   JSL SMB2_HorizAreaFrame               ; $118315
   LDY.w $04ED                           ; $118319
-  BEQ CODE_118321                       ; $11831C
+  BEQ SMB2_HorizAreaRunFrame_CheckAreaTransition; $11831C
   JMP SMB2_HandleAreaExit               ; $11831E
-CODE_118321:
+SMB2_HorizAreaRunFrame_CheckAreaTransition:
   LDA.w $0627                           ; $118321
   BEQ SMB2_HorizAreaMainLoop            ; $118324
   JSR SMB2_FadeOut                      ; $118326
@@ -407,40 +407,40 @@ SMB2_BuildVertAreaScreen:
   STA.w $0207                           ; $118398
   LDA.w $04EF                           ; $11839B
   CMP.b #$02                            ; $11839E
-  BNE CODE_1183AC                       ; $1183A0
+  BNE SMB2_BuildVertAreaScreen_Check02C3; $1183A0
   STZ.w $0D09                           ; $1183A2
   LDA.b #$00                            ; $1183A5
   STA.b $50                             ; $1183A7
   JSR SMB2_ClearObjectTable042F         ; $1183A9
-CODE_1183AC:
+SMB2_BuildVertAreaScreen_Check02C3:
   LDA.w $02C3                           ; $1183AC
-  BNE CODE_1183C2                       ; $1183AF
+  BNE SMB2_BuildVertAreaScreen_ClearBGScroll; $1183AF
   LDA.w $0535                           ; $1183B1
   AND.b #$01                            ; $1183B4
-  BEQ CODE_1183C2                       ; $1183B6
+  BEQ SMB2_BuildVertAreaScreen_ClearBGScroll; $1183B6
   LDA.b #$F8                            ; $1183B8
   STA.w $0208                           ; $1183BA
   STZ.w $0209                           ; $1183BD
-  BRA CODE_1183CA                       ; $1183C0
-CODE_1183C2:
+  BRA SMB2_BuildVertAreaScreen_Check0772; $1183C0
+SMB2_BuildVertAreaScreen_ClearBGScroll:
   STZ.w $0208                           ; $1183C2
   LDA.b #$01                            ; $1183C5
   STA.w $0209                           ; $1183C7
-CODE_1183CA:
+SMB2_BuildVertAreaScreen_Check0772:
   LDA.w $0772                           ; $1183CA
-  BNE CODE_1183E0                       ; $1183CD
+  BNE SMB2_BuildVertAreaScreen_ClearBGScroll_2; $1183CD
   LDA.w $0535                           ; $1183CF
   AND.b #$01                            ; $1183D2
-  BEQ CODE_1183E0                       ; $1183D4
+  BEQ SMB2_BuildVertAreaScreen_ClearBGScroll_2; $1183D4
   LDA.b #$F8                            ; $1183D6
   STA.w $020A                           ; $1183D8
   STZ.w $020B                           ; $1183DB
-  BRA CODE_1183E8                       ; $1183DE
-CODE_1183E0:
+  BRA SMB2_BuildVertAreaScreen_CallSetupAreaColorHDMA; $1183DE
+SMB2_BuildVertAreaScreen_ClearBGScroll_2:
   STZ.w $020A                           ; $1183E0
   LDA.b #$01                            ; $1183E3
   STA.w $020B                           ; $1183E5
-CODE_1183E8:
+SMB2_BuildVertAreaScreen_CallSetupAreaColorHDMA:
   JSL SMB2_SetupAreaColorHDMA           ; $1183E8
   JSL SMB2_SetupJarWindowHDMA           ; $1183EC
   INC.w $0D13                           ; $1183F0
@@ -451,27 +451,27 @@ SMB2_VertAreaMainLoop:
   JSL SMB2_WaitForNMI                   ; $1183F9  $EB == 0 counterpart, runs $14DFCB/$14D8A2
 ; Debug: same L freeze / R frame-advance check for vertical areas
   LDA.l $700007                         ; $1183FD
-  BEQ CODE_118419                       ; $118401
+  BEQ SMB2_VertAreaMainLoop_Check07A2   ; $118401
   LDA.b $FC                             ; $118403
   AND.b #$20                            ; $118405
-  BEQ CODE_11840C                       ; $118407
+  BEQ SMB2_VertAreaMainLoop_CheckJoyPressed2; $118407
   INC.w $021D                           ; $118409
-CODE_11840C:
+SMB2_VertAreaMainLoop_CheckJoyPressed2:
   LDA.b $FC                             ; $11840C
   AND.b #$10                            ; $11840E
-  BNE CODE_118419                       ; $118410
+  BNE SMB2_VertAreaMainLoop_Check07A2   ; $118410
   LDA.w $021D                           ; $118412
   AND.b #$01                            ; $118415
-  BNE CODE_118445                       ; $118417
-CODE_118419:
+  BNE SMB2_VertAreaRunFrame_CheckAreaTransition; $118417
+SMB2_VertAreaMainLoop_Check07A2:
   LDA.w $07A2                           ; $118419
-  BNE CODE_11842B                       ; $11841C
+  BNE SMB2_VertAreaMainLoop_CheckJoyPressed; $11841C
   INC.w $07A3                           ; $11841E
   LDA.w $07A3                           ; $118421
   CMP.b #$10                            ; $118424
   BNE SMB2_VertAreaRunFrame             ; $118426
   INC.w $07A2                           ; $118428
-CODE_11842B:
+SMB2_VertAreaMainLoop_CheckJoyPressed:
   LDA.b $FA                             ; $11842B
   AND.b #$10                            ; $11842D
   BNE SMB2_CheckPause                   ; $11842F
@@ -481,15 +481,15 @@ SMB2_VertAreaRunFrame:
   JSL SMB2_VertAreaFrame                ; $118435
   JSL SMB2_UpdateJarWindowHDMA          ; $118439
   LDY.w $04ED                           ; $11843D
-  BEQ CODE_118445                       ; $118440
+  BEQ SMB2_VertAreaRunFrame_CheckAreaTransition; $118440
   JMP SMB2_HandleAreaExit               ; $118442
-CODE_118445:
+SMB2_VertAreaRunFrame_CheckAreaTransition:
   LDA.w $0627                           ; $118445
   BEQ SMB2_VertAreaMainLoop             ; $118448
   JSR SMB2_FadeOut                      ; $11844A
   LDA.w $04EF                           ; $11844D
   CMP.b #$02                            ; $118450
-  BNE CODE_11846A                       ; $118452
+  BNE SMB2_VertAreaRunFrame_ClearExitDownMode; $118452
   LDA.b #$20                            ; $118454
   STA.w $0239                           ; $118456
   STZ.w $0235                           ; $118459
@@ -499,16 +499,16 @@ CODE_118445:
   STA.b $50                             ; $118464
   LDA.b #$04                            ; $118466
   STA.b $C7                             ; $118468
-CODE_11846A:
+SMB2_VertAreaRunFrame_ClearExitDownMode:
   STZ.w $04EF                           ; $11846A
   STZ.w $078C                           ; $11846D
   JSL SMB2_FollowPagePointer            ; $118470
   JSL SMB2_SaveAreaEntryState           ; $118474
   LDA.w $0627                           ; $118478
   CMP.b #$02                            ; $11847B
-  BNE CODE_118482                       ; $11847D
+  BNE SMB2_VertAreaRunFrame_ClearAreaTransition; $11847D
   INC.w $02B8                           ; $11847F
-CODE_118482:
+SMB2_VertAreaRunFrame_ClearAreaTransition:
   STZ.w $0627                           ; $118482
   STZ.w $0D0B                           ; $118485
   JSL SMB2_WaitForNMI_ScreenOff         ; $118488
@@ -517,26 +517,26 @@ CODE_118482:
 SMB2_CheckPause:
   LDA.w $2142                           ; $11848F  Start pressed: refuses during several player/scene states, else pause loop
   CMP.b #$0B                            ; $118492
-  BEQ CODE_1184B6                       ; $118494
+  BEQ SMB2_CheckPause_CheckHorizontal   ; $118494
   LDA.b $D8                             ; $118496
   AND.b #$04                            ; $118498
-  BNE CODE_1184B6                       ; $11849A
+  BNE SMB2_CheckPause_CheckHorizontal   ; $11849A
   LDA.w $04EF                           ; $11849C
-  BNE CODE_1184B6                       ; $11849F
+  BNE SMB2_CheckPause_CheckHorizontal   ; $11849F
   LDA.b $50                             ; $1184A1
   CMP.b #$07                            ; $1184A3
-  BEQ CODE_1184B6                       ; $1184A5
+  BEQ SMB2_CheckPause_CheckHorizontal   ; $1184A5
   LDA.w $04C8                           ; $1184A7
-  BNE CODE_1184B6                       ; $1184AA
+  BNE SMB2_CheckPause_CheckHorizontal   ; $1184AA
   LDA.w $04B4                           ; $1184AC
-  BNE CODE_1184B6                       ; $1184AF
+  BNE SMB2_CheckPause_CheckHorizontal   ; $1184AF
   LDA.w $041B                           ; $1184B1
   BEQ SMB2_PauseGame                    ; $1184B4
-CODE_1184B6:
+SMB2_CheckPause_CheckHorizontal:
   LDA.b $EB                             ; $1184B6
-  BEQ CODE_1184BD                       ; $1184B8
+  BEQ SMB2_CheckPause_GoToVertAreaRunFrame; $1184B8
   JMP SMB2_HorizAreaRunFrame            ; $1184BA
-CODE_1184BD:
+SMB2_CheckPause_GoToVertAreaRunFrame:
   JMP SMB2_VertAreaRunFrame             ; $1184BD
 SMB2_PauseGame:
   STZ.w $0D0B                           ; $1184C0  pause: sound $43, $0722 pause gfx, wait for fade
@@ -557,12 +557,12 @@ SMB2_PauseGame:
   STA.w $0774                           ; $1184EF
   LDA.b #$01                            ; $1184F2
   STA.w $0775                           ; $1184F4
-CODE_1184F7:
+SMB2_PauseGame_Loop:
   JSL SMB2_WaitForNMI                   ; $1184F7
   JSL SMB2_DrawPauseSprites             ; $1184FB
   JSL SMB2_UpdatePauseWindow            ; $1184FF
   LDA.w $0232                           ; $118503
-  BEQ CODE_1184F7                       ; $118506
+  BEQ SMB2_PauseGame_Loop               ; $118506
   LDA.b #$10                            ; $118508
   STA.w $0210                           ; $11850A
   STZ.w $0211                           ; $11850D
@@ -575,18 +575,18 @@ SMB2_PauseLoop:
 ; Held exactly L+R ($F8 == $30) and Select newly pressed: lose a life (JSL SMB2_KillPlayer)
   LDA.b $F8                             ; $11851D
   CMP.b #$30                            ; $11851F
-  BNE CODE_11852F                       ; $118521
+  BNE SMB2_PauseLoop_CallMovePauseCursor; $118521
   LDA.b $FA                             ; $118523
   AND.b #$20                            ; $118525
-  BEQ CODE_11852F                       ; $118527
+  BEQ SMB2_PauseLoop_CallMovePauseCursor; $118527
   JSL SMB2_KillPlayer                   ; $118529
-  BRA CODE_11857E                       ; $11852D
-CODE_11852F:
+  BRA SMB2_PauseLoop_Set0231            ; $11852D
+SMB2_PauseLoop_CallMovePauseCursor:
   JSL SMB2_MovePauseCursor              ; $11852F
   JSL SMB2_DrawPauseCursor              ; $118533
   LDA.b $FA                             ; $118537
   AND.b #$10                            ; $118539
-  BNE CODE_118563                       ; $11853B
+  BNE SMB2_PauseLoop_Loop               ; $11853B
   DEC.w $0210                           ; $11853D
   BPL SMB2_PauseLoop                    ; $118540
   LDA.b #$10                            ; $118542
@@ -597,40 +597,40 @@ CODE_11852F:
 
 SMB2_TickPauseExitDelay:
   LDA.w $07A2                           ; $118550  $07A3 counts to $20, then $07A2 = 1 (Start may leave pause)
-  BNE CODE_118562                       ; $118553
+  BNE SMB2_TickPauseExitDelay_Return    ; $118553
   INC.w $07A3                           ; $118555
   LDA.w $07A3                           ; $118558
   CMP.b #$20                            ; $11855B
-  BNE CODE_118562                       ; $11855D
+  BNE SMB2_TickPauseExitDelay_Return    ; $11855D
   INC.w $07A2                           ; $11855F
-CODE_118562:
+SMB2_TickPauseExitDelay_Return:
   RTS                                   ; $118562
-CODE_118563:
+SMB2_PauseLoop_Loop:
   JSR SMB2_TickPauseExitDelay           ; $118563
   LDA.w $07A2                           ; $118566
-  BNE CODE_118575                       ; $118569
+  BNE SMB2_PauseLoop_CallRunPauseChoice ; $118569
   JSL SMB2_DrawPauseCursor              ; $11856B
   JSL SMB2_WaitForNMI                   ; $11856F
-  BRA CODE_118563                       ; $118573
-CODE_118575:
+  BRA SMB2_PauseLoop_Loop               ; $118573
+SMB2_PauseLoop_CallRunPauseChoice:
   JSL SMB2_RunPauseChoice               ; $118575
   LDA.b #$F2                            ; $118579
   STA.w $1DE2                           ; $11857B
-CODE_11857E:
+SMB2_PauseLoop_Set0231:
   LDA.b #$01                            ; $11857E
   STA.w $0231                           ; $118580
   STZ.w $0232                           ; $118583
-CODE_118586:
+SMB2_PauseLoop_Loop_2:
   JSL SMB2_WaitForNMI                   ; $118586
   JSL SMB2_UpdatePauseWindow            ; $11858A
   LDA.w $0232                           ; $11858E
-  BEQ CODE_118586                       ; $118591
+  BEQ SMB2_PauseLoop_Loop_2             ; $118591
   JSL SMB2_SetupAreaColorMath           ; $118593
   LDA.w $04EF                           ; $118597
-  BEQ CODE_1185A2                       ; $11859A
+  BEQ SMB2_PauseLoop_CheckTable         ; $11859A
   JSL SMB2_SetupJarColorMath            ; $11859C
-  BRA CODE_1185C6                       ; $1185A0
-CODE_1185A2:
+  BRA SMB2_PauseLoop_CallHideAllSprites ; $1185A0
+SMB2_PauseLoop_CheckTable:
   LDY.w $0533                           ; $1185A2
   LDA.w $D098,y                         ; $1185A5
   CLC                                   ; $1185A8
@@ -638,17 +638,17 @@ CODE_1185A2:
   TAY                                   ; $1185AC
   LDA.w $CF52,y                         ; $1185AD
   CMP.b #$FF                            ; $1185B0
-  BNE CODE_1185B8                       ; $1185B2
+  BNE SMB2_PauseLoop_Load70             ; $1185B2
   LDA.b #$00                            ; $1185B4
-  BRA CODE_1185BA                       ; $1185B6
-CODE_1185B8:
+  BRA SMB2_PauseLoop_SetHDMAEnable      ; $1185B6
+SMB2_PauseLoop_Load70:
   LDA.b #$70                            ; $1185B8
-CODE_1185BA:
+SMB2_PauseLoop_SetHDMAEnable:
   STA.w $023A                           ; $1185BA
   STZ.w $0235                           ; $1185BD
   STZ.w $0236                           ; $1185C0
   STZ.w $0237                           ; $1185C3
-CODE_1185C6:
+SMB2_PauseLoop_CallHideAllSprites:
   JSL SMB2_HideAllSprites               ; $1185C6
   JSL SMB2_DrawHealthMeter              ; $1185CA
   JSL SMB2_WaitForNMI                   ; $1185CE
@@ -657,15 +657,15 @@ CODE_1185C6:
   LDA.w $0774                           ; $1185DA
   STA.w $0775                           ; $1185DD
   LDA.w $0628                           ; $1185E0
-  BEQ CODE_1185E8                       ; $1185E3
+  BEQ SMB2_PauseLoop_Clear07A2          ; $1185E3
   BRL SMB2_SubAreaMainLoop              ; $1185E5
-CODE_1185E8:
+SMB2_PauseLoop_Clear07A2:
   STZ.w $07A2                           ; $1185E8
   STZ.w $07A3                           ; $1185EB
   LDA.b $EB                             ; $1185EE
-  BNE CODE_1185F5                       ; $1185F0
+  BNE SMB2_PauseLoop_GoToHorizAreaMainLoop; $1185F0
   JMP SMB2_VertAreaMainLoop             ; $1185F2
-CODE_1185F5:
+SMB2_PauseLoop_GoToHorizAreaMainLoop:
   JMP SMB2_HorizAreaMainLoop            ; $1185F5
 
 SMB2_EnterSubArea:
@@ -678,7 +678,7 @@ SMB2_EnterSubArea:
   STZ.w $0622                           ; $11860B
   LDA.w $0628                           ; $11860E
   CMP.b #$02                            ; $118611
-  BEQ CODE_118634                       ; $118613
+  BEQ SMB2_EnterSubArea_CallBuildSubspace; $118613
   JSR SMB2_ClearObjectTable042F         ; $118615
   JSL SMB2_LoadJarAreaData              ; $118618
   JSL SMB2_LoadAreaEnemies              ; $11861C
@@ -688,15 +688,15 @@ SMB2_EnterSubArea:
   JSL SMB2_SetAreaMusic                 ; $118629
   LDA.b #$01                            ; $11862D
   STA.w $0776                           ; $11862F
-  BRA CODE_11865E                       ; $118632
-CODE_118634:
+  BRA SMB2_EnterSubArea_CallSaveScrollForSubArea; $118632
+SMB2_EnterSubArea_CallBuildSubspace:
   JSL SMB2_BuildSubspace                ; $118634
   LDA.w $079C                           ; $118638
-  BEQ CODE_118646                       ; $11863B
+  BEQ SMB2_EnterSubArea_SetAreaMusic    ; $11863B
   LDA.w $079D                           ; $11863D
   STA.w $0500                           ; $118640
   STZ.w $079C                           ; $118643
-CODE_118646:
+SMB2_EnterSubArea_SetAreaMusic:
   LDA.b #$05                            ; $118646
   STA.w $0546                           ; $118648
   JSL SMB2_PlayAreaMusicIfChanged       ; $11864B
@@ -705,20 +705,20 @@ CODE_118646:
   LDA.b #$02                            ; $118656
   STA.w $0776                           ; $118658
   STZ.w $079B                           ; $11865B
-CODE_11865E:
+SMB2_EnterSubArea_CallSaveScrollForSubArea:
   JSL SMB2_SaveScrollForSubArea         ; $11865E
   JSL SMB2_SaveBG2ScrollForSubArea      ; $118662
   JSL SMB2_SaveBG3ScrollForSubArea      ; $118666
   JSR SMB2_EnableNMI                    ; $11866A
-CODE_11866D:
+SMB2_EnterSubArea_Loop:
   JSL SMB2_WaitForNMI                   ; $11866D
   JSL SMB2_BuildScreenColumnStep        ; $118671
   LDA.w $0539                           ; $118675
-  BEQ CODE_11866D                       ; $118678
+  BEQ SMB2_EnterSubArea_Loop            ; $118678
   STZ.w $4200                           ; $11867A
   LDA.w $0628                           ; $11867D
   CMP.b #$01                            ; $118680
-  BNE CODE_11869E                       ; $118682
+  BNE SMB2_EnterSubArea_Clear02B0       ; $118682
   JSL SMB2_LoadGfx_4000                 ; $118684
   JSL SMB2_LoadSubAreaBGTiles           ; $118688
   JSL SMB2_LoadAreaBGGfx                ; $11868C
@@ -726,7 +726,7 @@ CODE_11866D:
   JSL SMB2_SetupAreaColorHDMA           ; $118694
   STZ.w $0770                           ; $118698
   STZ.w $04AE                           ; $11869B
-CODE_11869E:
+SMB2_EnterSubArea_Clear02B0:
   STZ.w $02B0                           ; $11869E
   STZ.w $0736                           ; $1186A1
   STZ.b $3C                             ; $1186A4
@@ -734,14 +734,14 @@ CODE_11869E:
   STZ.w $0D09                           ; $1186A9
   LDA.w $0628                           ; $1186AC
   CMP.b #$02                            ; $1186AF
-  BEQ CODE_1186C6                       ; $1186B1
+  BEQ SMB2_EnterSubArea_Inc0D13         ; $1186B1
   JSL SMB2_LoadAreaPalettes             ; $1186B3
   JSL SMB2_SetupAreaColorMath           ; $1186B7
   INC.w $0D09                           ; $1186BB
   JSL SMB2_SetupJarWindowHDMA           ; $1186BE
   LDA.b #$00                            ; $1186C2
   STA.b $50                             ; $1186C4
-CODE_1186C6:
+SMB2_EnterSubArea_Inc0D13:
   INC.w $0D13                           ; $1186C6
   LDA.b #$81                            ; $1186C9
   STA.w $4200                           ; $1186CB
@@ -752,26 +752,26 @@ SMB2_SubAreaMainLoop:
   JSL SMB2_HideAllSprites               ; $1186D8
   JSL SMB2_SubAreaFrame                 ; $1186DC
   LDY.w $04ED                           ; $1186E0
-  BEQ CODE_1186E8                       ; $1186E3
+  BEQ SMB2_SubAreaMainLoop_CheckSubArea ; $1186E3
   JMP SMB2_HandleAreaExit               ; $1186E5
-CODE_1186E8:
+SMB2_SubAreaMainLoop_CheckSubArea:
   LDA.w $0628                           ; $1186E8
   BNE SMB2_SubAreaMainLoop              ; $1186EB
   LDA.w $0622                           ; $1186ED
-  BEQ CODE_1186F5                       ; $1186F0
+  BEQ SMB2_SubAreaMainLoop_SetArea      ; $1186F0
   INC.w $0621                           ; $1186F2
-CODE_1186F5:
+SMB2_SubAreaMainLoop_SetArea:
   LDA.w $051B                           ; $1186F5
   STA.w $0534                           ; $1186F8
   JSR SMB2_FadeOut                      ; $1186FB
   LDA.w $04EF                           ; $1186FE
-  BEQ CODE_11870D                       ; $118701
+  BEQ SMB2_SubAreaMainLoop_CallFindCarriedObjectType; $118701
   JSL SMB2_ClearAllObjects              ; $118703
   JSL SMB2_LoadAreaEnemies              ; $118707
-  BRA CODE_118711                       ; $11870B
-CODE_11870D:
+  BRA SMB2_SubAreaMainLoop_Clear0D0B    ; $11870B
+SMB2_SubAreaMainLoop_CallFindCarriedObjectType:
   JSL SMB2_FindCarriedObjectType        ; $11870D
-CODE_118711:
+SMB2_SubAreaMainLoop_Clear0D0B:
   STZ.w $0D0B                           ; $118711
   JSL SMB2_WaitForNMI_ScreenOff         ; $118714
   JSL SMB2_LoadAreaBGGfx                ; $118718
@@ -780,7 +780,7 @@ CODE_118711:
   JSL SMB2_HideAllSprites               ; $118724
   STZ.w $04AE                           ; $118728
   LDA.w $0D09                           ; $11872B
-  BEQ CODE_118747                       ; $11872E
+  BEQ SMB2_SubAreaMainLoop_SetCurrentMusic; $11872E
   STZ.w $0D09                           ; $118730
   LDA.b #$05                            ; $118733
   STA.b $50                             ; $118735
@@ -790,7 +790,7 @@ CODE_118711:
   STZ.w $078C                           ; $11873E
   STZ.w $04BC                           ; $118741
   STZ.w $04BD                           ; $118744
-CODE_118747:
+SMB2_SubAreaMainLoop_SetCurrentMusic:
   LDY.w $0546                           ; $118747
   STY.w $0547                           ; $11874A
   JSL SMB2_SetAreaMusic                 ; $11874D
@@ -799,39 +799,39 @@ CODE_118747:
   STZ.w $020B                           ; $118756
   LDA.w $0776                           ; $118759
   CMP.b #$02                            ; $11875C
-  BEQ CODE_118764                       ; $11875E
+  BEQ SMB2_SubAreaMainLoop_CallReadAreaStream2Header; $11875E
   JSL SMB2_LoadCurrentArea              ; $118760
-CODE_118764:
+SMB2_SubAreaMainLoop_CallReadAreaStream2Header:
   JSL SMB2_ReadAreaStream2Header        ; $118764
   JSL SMB2_ApplyAreaTilePatches         ; $118768
   JSL SMB2_RestoreScrollAfterSubArea    ; $11876C
   JSL SMB2_RestoreBG2ScrollAfterSubArea ; $118770
   JSL SMB2_RestoreBG3ScrollAfterSubArea ; $118774
   STZ.w $0776                           ; $118778
-CODE_11877B:
+SMB2_SubAreaMainLoop_Loop:
   JSL SMB2_WaitForNMI                   ; $11877B
   JSL SMB2_BuildScreenColumnStep        ; $11877F
   JSL SMB2_BuildScreenColumnStep_BG2    ; $118783
   JSL SMB2_BuildScreenColumnStep_BG3    ; $118787
   LDA.w $0539                           ; $11878B
-  BEQ CODE_11877B                       ; $11878E
+  BEQ SMB2_SubAreaMainLoop_Loop         ; $11878E
   LDA.w $0772                           ; $118790
-  BEQ CODE_118799                       ; $118793
+  BEQ SMB2_SubAreaMainLoop_Load20       ; $118793
   LDA.b #$64                            ; $118795
-  BRA CODE_11879B                       ; $118797
-CODE_118799:
+  BRA SMB2_SubAreaMainLoop_Set0239      ; $118797
+SMB2_SubAreaMainLoop_Load20:
   LDA.b #$20                            ; $118799
-CODE_11879B:
+SMB2_SubAreaMainLoop_Set0239:
   STA.w $0239                           ; $11879B
   LDA.w $024B                           ; $11879E
-  BEQ CODE_1187B0                       ; $1187A1
+  BEQ SMB2_SubAreaMainLoop_CallSetupAreaColorHDMA; $1187A1
   LDA.b #$18                            ; $1187A3
   STA.b $11                             ; $1187A5
   LDA.w $0533                           ; $1187A7
   CMP.b #$0D                            ; $1187AA
-  BNE CODE_1187B0                       ; $1187AC
+  BNE SMB2_SubAreaMainLoop_CallSetupAreaColorHDMA; $1187AC
   INC.b $11                             ; $1187AE
-CODE_1187B0:
+SMB2_SubAreaMainLoop_CallSetupAreaColorHDMA:
   JSL SMB2_SetupAreaColorHDMA           ; $1187B0
   INC.w $0D13                           ; $1187B4
   STZ.w $0235                           ; $1187B7
@@ -843,10 +843,10 @@ CODE_1187B0:
 
 SMB2_ClearObjectTable042F:
   LDX.b #$08                            ; $1187C9  $042F,x = 0 for x = 8..0
-CODE_1187CB:
+SMB2_ClearObjectTable042F_Loop:
   STZ.w $042F,x                         ; $1187CB
   DEX                                   ; $1187CE
-  BPL CODE_1187CB                       ; $1187CF
+  BPL SMB2_ClearObjectTable042F_Loop    ; $1187CF
   RTS                                   ; $1187D1
 
 SMB2_JumpEngine:
@@ -899,19 +899,19 @@ SMB2_BuildTitleCardBuffer:
   STA.w $11B7                           ; $11882D
   TAX                                   ; $118830
   CPY.b #$BF                            ; $118831
-  BNE CODE_118837                       ; $118833
+  BNE SMB2_BuildTitleCardBuffer_Set11B5 ; $118833
   LDX.b #$00                            ; $118835
-CODE_118837:
+SMB2_BuildTitleCardBuffer_Set11B5:
   STA.w $11B5                           ; $118837
   LDY.b #$0C                            ; $11883A
-CODE_11883C:
+SMB2_BuildTitleCardBuffer_Loop:
   LDA.b #$BF                            ; $11883C
   STA.w $116C,y                         ; $11883E
   LDA.b #$00                            ; $118841
   STA.w $116D,y                         ; $118843
   DEY                                   ; $118846
   DEY                                   ; $118847
-  BPL CODE_11883C                       ; $118848
+  BPL SMB2_BuildTitleCardBuffer_Loop    ; $118848
   LDX.w $0635                           ; $11884A
   LDA.w $0533                           ; $11884D
   SEC                                   ; $118850
@@ -922,18 +922,18 @@ CODE_11883C:
   STA.w $1192                           ; $11885B
   LDA.b #$0C                            ; $11885E
   STA.w $1193                           ; $118860
-  LDA.l DATA_11C9B5,x                   ; $118863
+  LDA.l SMB2_BuildTitleCardBuffer_Temp03Table,x; $118863
   SEC                                   ; $118867
   SBC.l SMB2_WorldFirstLevel,x          ; $118868
   STA.b $03                             ; $11886C
   LDX.b #$00                            ; $11886E
   TXY                                   ; $118870
-CODE_118871:
+SMB2_BuildTitleCardBuffer_Loop_2:
   LDA.b #$EB                            ; $118871
   CPX.w $0629                           ; $118873
-  BNE CODE_11887A                       ; $118876
+  BNE SMB2_BuildTitleCardBuffer_Set116C ; $118876
   LDA.b #$EC                            ; $118878
-CODE_11887A:
+SMB2_BuildTitleCardBuffer_Set116C:
   STA.w $116C,y                         ; $11887A
   LDA.b #$1C                            ; $11887D
   STA.w $116D,y                         ; $11887F
@@ -943,7 +943,7 @@ CODE_11887A:
   INY                                   ; $118885
   INX                                   ; $118886
   CPX.b $03                             ; $118887
-  BCC CODE_118871                       ; $118889
+  BCC SMB2_BuildTitleCardBuffer_Loop_2  ; $118889
   LDA.b #$08                            ; $11888B
   STA.b $11                             ; $11888D
   RTL                                   ; $11888F
@@ -972,10 +972,10 @@ SMB2_ResetAreaState:
 SMB2_Unref_AltTitleCardSequence:
   LDA.b $FE                             ; $1188BA  103 bytes, unreferenced: alternate title-card/restart sequence, only called from SMB2_Unref_StartMusicAndAltTitle
   AND.b #$80                            ; $1188BC
-  BNE CODE_1188C7                       ; $1188BE
+  BNE SMB2_Unref_AltTitleCardSequence_CallDisableNMI; $1188BE
   JSR SMB2_FadeOut                      ; $1188C0
   JSL SMB2_WaitForNMI_ScreenOff         ; $1188C3
-CODE_1188C7:
+SMB2_Unref_AltTitleCardSequence_CallDisableNMI:
   JSR SMB2_DisableNMI                   ; $1188C7
   JSL SMB2_Unref_LoadAltTitleGfx        ; $1188CA
   JSL SMB2_ResetColorMathShadows        ; $1188CE
@@ -1010,14 +1010,14 @@ SMB2_ShowLevelTitleCard:
   JSL SMB2_RefillPlayerHealth           ; $118926
   LDA.w $0533                           ; $11892A
   CMP.w $02E6                           ; $11892D
-  BEQ CODE_11893C                       ; $118930
+  BEQ SMB2_ShowLevelTitleCard_Set0210   ; $118930
   STA.w $02E6                           ; $118932
   INC.w $0768                           ; $118935
   JSL SMB2_LoadLevelStream2             ; $118938
-CODE_11893C:
+SMB2_ShowLevelTitleCard_Set0210:
   LDA.b #$80                            ; $11893C
   STA.w $0210                           ; $11893E
-CODE_118941:
+SMB2_ShowLevelTitleCard_Loop:
   JSL SMB2_WaitForNMI                   ; $118941
   LDA.b $FA                             ; $118945
   AND.b #$90                            ; $118947
@@ -1025,18 +1025,18 @@ CODE_118941:
   LDA.b $FC                             ; $11894C
   AND.b #$80                            ; $11894E
   ORA.w $0712                           ; $118950
-  BNE CODE_11895A                       ; $118953
+  BNE SMB2_ShowLevelTitleCard_Check0768 ; $118953
   DEC.w $0210                           ; $118955
-  BPL CODE_118941                       ; $118958
-CODE_11895A:
+  BPL SMB2_ShowLevelTitleCard_Loop      ; $118958
+SMB2_ShowLevelTitleCard_Check0768:
   LDA.w $0768                           ; $11895A
-  BEQ CODE_118968                       ; $11895D
+  BEQ SMB2_ShowLevelTitleCard_CallFadeOut; $11895D
   JSL SMB2_FadeOutAndLoadLevel          ; $11895F
   STZ.w $0768                           ; $118963
-  BRA CODE_11896B                       ; $118966
-CODE_118968:
+  BRA SMB2_ShowLevelTitleCard_CallWaitForNMI_ScreenOff; $118966
+SMB2_ShowLevelTitleCard_CallFadeOut:
   JSR SMB2_FadeOut                      ; $118968
-CODE_11896B:
+SMB2_ShowLevelTitleCard_CallWaitForNMI_ScreenOff:
   JSL SMB2_WaitForNMI_ScreenOff         ; $11896B
   JSR SMB2_DisableNMI                   ; $11896F
   JSL SMB2_LoadGfx_6000_6800            ; $118972
@@ -1060,13 +1060,13 @@ SMB2_CharacterSelectScreen:
   STA.w $11B7                           ; $1189A1
   LDX.b #$BD                            ; $1189A4
   CPY.b #$BF                            ; $1189A6
-  BEQ CODE_1189AF                       ; $1189A8
+  BEQ SMB2_CharacterSelectScreen_Load09 ; $1189A8
   TYX                                   ; $1189AA
   LDA.b #$15                            ; $1189AB
-  BRA CODE_1189B1                       ; $1189AD
-CODE_1189AF:
+  BRA SMB2_CharacterSelectScreen_Set11B4; $1189AD
+SMB2_CharacterSelectScreen_Load09:
   LDA.b #$09                            ; $1189AF
-CODE_1189B1:
+SMB2_CharacterSelectScreen_Set11B4:
   STX.w $11B4                           ; $1189B1
   STA.w $11B5                           ; $1189B4
   JSL SMB2_WaitForNMI                   ; $1189B7
@@ -1074,13 +1074,13 @@ CODE_1189B1:
   JSL SMB2_WaitForNMI                   ; $1189BF
   JSL SMB2_QueueCharSelectStrips        ; $1189C3
   JSL SMB2_HideAllSprites               ; $1189C7
-CODE_1189CB:
+SMB2_CharacterSelectScreen_Loop:
   JSL SMB2_WaitForNMI                   ; $1189CB
   JSL SMB2_UpdateScreenWipe             ; $1189CF
   LDA.l $7FF804                         ; $1189D3
   DEC                                   ; $1189D7
   STA.l $7FF804                         ; $1189D8
-  BPL CODE_1189CB                       ; $1189DC
+  BPL SMB2_CharacterSelectScreen_Loop   ; $1189DC
   JSL SMB2_WaitForNMI                   ; $1189DE
   LDA.b #$00                            ; $1189E2
   STA.l $7FF800                         ; $1189E4
@@ -1095,10 +1095,10 @@ SMB2_CharacterSelectLoop:
   JSL SMB2_ClearScrollShadows           ; $1189FC
   LDA.w $0636                           ; $118A00
   CMP.b #$A5                            ; $118A03
-  BEQ CODE_118A0C                       ; $118A05
+  BEQ SMB2_CharacterSelectLoop_SetSoundPort; $118A05
   LDA.b #$A5                            ; $118A07
   STA.w $0636                           ; $118A09
-CODE_118A0C:
+SMB2_CharacterSelectLoop_SetSoundPort:
   LDA.b #$04                            ; $118A0C
   STA.w $1DE2                           ; $118A0E
   LDA.b $8F                             ; $118A11
@@ -1110,25 +1110,25 @@ SMB2_CharSelectInputLoop:
   JSL SMB2_WaitForNMI                   ; $118A1C  left/right ($FA & $23) move $8F, A/Start ($FA & $90, $FC & $80) confirm
   LDA.b $FA                             ; $118A20
   AND.b #$23                            ; $118A22
-  BNE CODE_118A29                       ; $118A24
+  BNE SMB2_CharSelectInputLoop_CheckJoyPressed; $118A24
   JMP SMB2_CharSelectCheckConfirm       ; $118A26
-CODE_118A29:
+SMB2_CharSelectInputLoop_CheckJoyPressed:
   LDA.b $FA                             ; $118A29
   AND.b #$21                            ; $118A2B
-  BEQ CODE_118A39                       ; $118A2D
+  BEQ SMB2_CharSelectInputLoop_CheckJoyPressed_2; $118A2D
   JSR SMB2_QueueCharSelectUnhighlight   ; $118A2F
   DEC.b $8F                             ; $118A32
   LDA.b #$01                            ; $118A34
   STA.w $1DE3                           ; $118A36
-CODE_118A39:
+SMB2_CharSelectInputLoop_CheckJoyPressed_2:
   LDA.b $FA                             ; $118A39
   AND.b #$02                            ; $118A3B
-  BEQ CODE_118A49                       ; $118A3D
+  BEQ SMB2_CharSelectInputLoop_SetCharacter; $118A3D
   JSR SMB2_QueueCharSelectUnhighlight   ; $118A3F
   INC.b $8F                             ; $118A42
   LDA.b #$01                            ; $118A44
   STA.w $1DE3                           ; $118A46
-CODE_118A49:
+SMB2_CharSelectInputLoop_SetCharacter:
   LDA.b $8F                             ; $118A49
   AND.b #$03                            ; $118A4B
   STA.b $8F                             ; $118A4D
@@ -1142,9 +1142,9 @@ SMB2_CharSelectCheckConfirm:
   LDA.b $FC                             ; $118A5E
   AND.b #$80                            ; $118A60
   ORA.w $0712                           ; $118A62
-  BNE CODE_118A6A                       ; $118A65
+  BNE SMB2_CharSelectCheckConfirm_SetSoundPort; $118A65
   JMP SMB2_CharSelectInputLoop          ; $118A67
-CODE_118A6A:
+SMB2_CharSelectCheckConfirm_SetSoundPort:
   LDA.b #$3C                            ; $118A6A
   STA.w $1DE0                           ; $118A6C
   LDA.b #$40                            ; $118A6F
@@ -1154,37 +1154,37 @@ CODE_118A6A:
   LDX.b $8F                             ; $118A7A
   LDA.l SMB2_CharSelectRecordOffset,x   ; $118A7C
   TAX                                   ; $118A80
-CODE_118A81:
+SMB2_CharSelectCheckConfirm_Loop:
   LDA.l SMB2_CharSelectPicked,x         ; $118A81
   STA.w $0302,y                         ; $118A85
   INX                                   ; $118A88
   INY                                   ; $118A89
   CPY.b #$18                            ; $118A8A
-  BNE CODE_118A81                       ; $118A8C
+  BNE SMB2_CharSelectCheckConfirm_Loop  ; $118A8C
   LDA.b #$FF                            ; $118A8E
   STA.w $031A                           ; $118A90
-CODE_118A93:
+SMB2_CharSelectCheckConfirm_Loop_2:
   JSL SMB2_WaitForNMI                   ; $118A93
   DEC.w $0210                           ; $118A97
-  BPL CODE_118A93                       ; $118A9A
+  BPL SMB2_CharSelectCheckConfirm_Loop_2; $118A9A
   JSL SMB2_QueueCharSelectHighlight     ; $118A9C
   LDA.b #$40                            ; $118AA0
   STA.w $0210                           ; $118AA2
-CODE_118AA5:
+SMB2_CharSelectCheckConfirm_Loop_3:
   JSL SMB2_WaitForNMI                   ; $118AA5
   DEC.w $0210                           ; $118AA9
-  BPL CODE_118AA5                       ; $118AAC
+  BPL SMB2_CharSelectCheckConfirm_Loop_3; $118AAC
   LDA.b #$02                            ; $118AAE
   JSL SMB2_StartScreenWipe              ; $118AB0
   LDA.b #$01                            ; $118AB4
   STA.w $0201                           ; $118AB6
-CODE_118AB9:
+SMB2_CharSelectCheckConfirm_Loop_4:
   JSL SMB2_WaitForNMI                   ; $118AB9
   JSL SMB2_UpdateScreenWipe             ; $118ABD
   LDA.l $7FF804                         ; $118AC1
   DEC                                   ; $118AC5
   STA.l $7FF804                         ; $118AC6
-  BPL CODE_118AB9                       ; $118ACA
+  BPL SMB2_CharSelectCheckConfirm_Loop_4; $118ACA
   JSL SMB2_WaitForNMI                   ; $118ACC
   LDA.b #$00                            ; $118AD0
   STA.l $7FF800                         ; $118AD2
@@ -1200,13 +1200,13 @@ SMB2_QueueCharSelectHighlight:
   LDX.b $8F                             ; $118AE8
   LDA.l SMB2_CharSelectRecordOffset,x   ; $118AEA
   TAX                                   ; $118AEE
-CODE_118AEF:
+SMB2_QueueCharSelectHighlight_Loop:
   LDA.l SMB2_CharSelectHighlight,x      ; $118AEF
   STA.w $0302,y                         ; $118AF3
   INX                                   ; $118AF6
   INY                                   ; $118AF7
   DEC.w $0712                           ; $118AF8
-  BPL CODE_118AEF                       ; $118AFB
+  BPL SMB2_QueueCharSelectHighlight_Loop; $118AFB
   LDA.b #$FF                            ; $118AFD
   STA.w $0302,y                         ; $118AFF
   TYA                                   ; $118B02
@@ -1220,13 +1220,13 @@ SMB2_QueueCharSelectUnhighlight:
   LDX.b $8F                             ; $118B0F
   LDA.l SMB2_CharSelectRecordOffset,x   ; $118B11
   TAX                                   ; $118B15
-CODE_118B16:
-  LDA.l DATA_11C6AB,x                   ; $118B16
+SMB2_QueueCharSelectUnhighlight_Loop:
+  LDA.l SMB2_QueueCharSelectUnhighlight_VRAMBufferTable,x; $118B16
   STA.w $0302,y                         ; $118B1A
   INX                                   ; $118B1D
   INY                                   ; $118B1E
   DEC.w $0712                           ; $118B1F
-  BPL CODE_118B16                       ; $118B22
+  BPL SMB2_QueueCharSelectUnhighlight_Loop; $118B22
   LDA.b #$FF                            ; $118B24
   STA.w $0302,y                         ; $118B26
   TYA                                   ; $118B29
@@ -1235,48 +1235,48 @@ CODE_118B16:
 
 SMB2_FadeOut:
   STZ.w $02B7                           ; $118B2E  loops SMB2_FadeOutStep until $02B7
-CODE_118B31:
+SMB2_FadeOut_Loop:
   JSL SMB2_WaitForNMI                   ; $118B31
   JSL SMB2_FadeOutStep                  ; $118B35
   LDA.w $02B7                           ; $118B39
-  BEQ CODE_118B31                       ; $118B3C
+  BEQ SMB2_FadeOut_Loop                 ; $118B3C
   LDA.w $04EF                           ; $118B3E
-  BEQ CODE_118B4B                       ; $118B41
+  BEQ SMB2_FadeOut_CheckIRQLine         ; $118B41
   CMP.b #$01                            ; $118B43
-  BEQ CODE_118B4B                       ; $118B45
+  BEQ SMB2_FadeOut_CheckIRQLine         ; $118B45
   JSL SMB2_ClearAllObjects              ; $118B47
-CODE_118B4B:
+SMB2_FadeOut_CheckIRQLine:
   LDA.w $024B                           ; $118B4B
-  BEQ CODE_118B59                       ; $118B4E
+  BEQ SMB2_FadeOut_Return               ; $118B4E
   CMP.b #$BE                            ; $118B50
-  BEQ CODE_118B59                       ; $118B52
+  BEQ SMB2_FadeOut_Return               ; $118B52
   LDA.b #$FF                            ; $118B54
   STA.w $024B                           ; $118B56
-CODE_118B59:
+SMB2_FadeOut_Return:
   RTS                                   ; $118B59
 
 SMB2_FadeIn:
   STZ.w $02B7                           ; $118B5A  loops SMB2_FadeInStep until $02B7
   STZ.b $FE                             ; $118B5D
   STZ.w $04AE                           ; $118B5F
-CODE_118B62:
+SMB2_FadeIn_Loop:
   JSL SMB2_WaitForNMI                   ; $118B62
   JSL SMB2_FadeInStep                   ; $118B66
   JSR SMB2_RunObjectsDuringFade         ; $118B6A
   LDA.b $1E                             ; $118B6D
-  BNE CODE_118B75                       ; $118B6F
+  BNE SMB2_FadeIn_Check02B7             ; $118B6F
   JSL SMB2_DrawLevel11DoorSprites       ; $118B71
-CODE_118B75:
+SMB2_FadeIn_Check02B7:
   LDA.w $02B7                           ; $118B75
-  BEQ CODE_118B62                       ; $118B78
+  BEQ SMB2_FadeIn_Loop                  ; $118B78
   RTS                                   ; $118B7A
 
 SMB2_RunObjectsDuringFade:
   LDA.w $0D13                           ; $118B7B  only while $0D13 != 0: health meter and SMB2_RunObjects
-  BEQ CODE_118B88                       ; $118B7E
+  BEQ SMB2_RunObjectsDuringFade_Return  ; $118B7E
   JSL SMB2_UpdateHealthMeter            ; $118B80
   JSL SMB2_RunObjects                   ; $118B84
-CODE_118B88:
+SMB2_RunObjectsDuringFade_Return:
   RTS                                   ; $118B88
 
 SMB2_NMI_UploadBuffer7F0000_Long:
@@ -1317,7 +1317,7 @@ SMB2_HandleAreaExit:
   JSR SMB2_CharacterSelectLoop          ; $118BE0
   JSR SMB2_ShowLevelTitleCard           ; $118BE3
   JMP SMB2_FadeOutAndEnterArea          ; $118BE6
-DATA_118BE9:
+SMB2_GameOverScreen_11C8Table:
 ; data, 4 bytes (extent guessed); from read at $118CCE
   incbin "!baserom":$088BE9..$088BED    ; $118BE9-$118BEC (4 bytes)  read at $11:8CCE, up to the next known address; not read in the emulator runs
 SMB2_GameOverScreen:
@@ -1332,9 +1332,9 @@ SMB2_GameOverScreen:
   STA.w $0621                           ; $118C03
   STA.w $04AD                           ; $118C06
   DEY                                   ; $118C09
-  BEQ CODE_118C0F                       ; $118C0A
+  BEQ SMB2_GameOverScreen_SetPlayerSize ; $118C0A
   JMP SMB2_AreaExitClearOrWarp          ; $118C0C
-CODE_118C0F:
+SMB2_GameOverScreen_SetPlayerSize:
   STY.w $06C2                           ; $118C0F
   LDA.b #$0A                            ; $118C12
   STA.w $1DE2                           ; $118C14
@@ -1380,13 +1380,13 @@ CODE_118C0F:
   STZ.w $0D13                           ; $118C8B
   INC.w $078F                           ; $118C8E
   JSR SMB2_FadeIn                       ; $118C91
-CODE_118C94:
+SMB2_GameOverScreen_Loop:
   JSL SMB2_WaitForNMI                   ; $118C94
   LDA.b $FA                             ; $118C98
   AND.b #$2C                            ; $118C9A
-  BEQ CODE_118CA2                       ; $118C9C
+  BEQ SMB2_GameOverScreen_Set11C8       ; $118C9C
   JSL SMB2_MovePauseCursor              ; $118C9E
-CODE_118CA2:
+SMB2_GameOverScreen_Set11C8:
   LDA.w $078E                           ; $118CA2
   ASL                                   ; $118CA5
   ASL                                   ; $118CA6
@@ -1409,20 +1409,20 @@ CODE_118CA2:
   LSR                                   ; $118CCA
   TAX                                   ; $118CCB
   REP.b #$20                            ; $118CCC
-  LDA.l DATA_118BE9,x                   ; $118CCE
+  LDA.l SMB2_GameOverScreen_11C8Table,x ; $118CCE
   STA.w $11C8,y                         ; $118CD2
   SEP.b #$20                            ; $118CD5
   LDA.b #$13                            ; $118CD7
   STA.b $11                             ; $118CD9
   LDA.b $FA                             ; $118CDB
   AND.b #$10                            ; $118CDD
-  BEQ CODE_118C94                       ; $118CDF
+  BEQ SMB2_GameOverScreen_Loop          ; $118CDF
   JSL SMB2_RunPauseChoice               ; $118CE1
   LDA.w $078E                           ; $118CE5
-  BNE CODE_118CEF                       ; $118CE8
+  BNE SMB2_GameOverScreen_CallStartScreenWipe; $118CE8
   LDA.b #$29                            ; $118CEA
   STA.w $1DE3                           ; $118CEC
-CODE_118CEF:
+SMB2_GameOverScreen_CallStartScreenWipe:
   LDA.b #$04                            ; $118CEF
   JSL SMB2_StartScreenWipe              ; $118CF1
   STZ.w $0207                           ; $118CF5
@@ -1448,12 +1448,12 @@ SMB2_WarpToWorld:
   JSL SMB2_HideAllSprites               ; $118D1F
   LDX.b #$00                            ; $118D23
   JSL SMB2_InitWarpZoomEffect           ; $118D25
-CODE_118D29:
+SMB2_WarpToWorld_Loop:
   JSL SMB2_WaitForNMI                   ; $118D29
   JSL SMB2_UpdateWarpZoomEffect         ; $118D2D
   LDA.w $022B                           ; $118D31
   CMP.b #$80                            ; $118D34
-  BCC CODE_118D29                       ; $118D36
+  BCC SMB2_WarpToWorld_Loop             ; $118D36
   STZ.w $023A                           ; $118D38
   STZ.b $FE                             ; $118D3B
   JSL SMB2_ClearHDMATable7FF400         ; $118D3D
@@ -1507,12 +1507,12 @@ CODE_118D29:
   STA.w $1DE2                           ; $118DC2
   LDX.b #$01                            ; $118DC5
   JSL SMB2_InitWarpZoomEffect           ; $118DC7
-CODE_118DCB:
+SMB2_WarpToWorld_Loop_2:
   JSL SMB2_WaitForNMI                   ; $118DCB
   JSL SMB2_UpdateWarpZoomEffect         ; $118DCF
   LDA.w $022B                           ; $118DD3
   CMP.b #$F0                            ; $118DD6
-  BCC CODE_118DCB                       ; $118DD8
+  BCC SMB2_WarpToWorld_Loop_2           ; $118DD8
   STZ.w $023A                           ; $118DDA
   JSL SMB2_ClearHDMATable7FF400         ; $118DDD
   LDA.b #$00                            ; $118DE1
@@ -1529,14 +1529,14 @@ SMB2_LevelCleared:
   LDX.b $8F                             ; $118DFE
   LDA.w $062D,x                         ; $118E00
   CMP.b #$63                            ; $118E03
-  BEQ CODE_118E0A                       ; $118E05
+  BEQ SMB2_LevelCleared_CheckLevel      ; $118E05
   INC.w $062D,x                         ; $118E07
-CODE_118E0A:
+SMB2_LevelCleared_CheckLevel:
   LDA.w $0533                           ; $118E0A
   CMP.b #$13                            ; $118E0D
-  BNE CODE_118E14                       ; $118E0F
+  BNE SMB2_LevelCleared_SetPlayerSize   ; $118E0F
   JMP SMB2_RunEnding                    ; $118E11
-CODE_118E14:
+SMB2_LevelCleared_SetPlayerSize:
   STY.w $06C2                           ; $118E14
   STZ.w $0217                           ; $118E17
   JSR SMB2_FadeOut                      ; $118E1A
@@ -1557,18 +1557,18 @@ CODE_118E14:
   SEC                                   ; $118E4F
   SBC.b #$01                            ; $118E50
   CMP.w $0533                           ; $118E52
-  BNE CODE_118E5F                       ; $118E55
+  BNE SMB2_LevelCleared_CallFollowPagePointer; $118E55
   INC.w $0635                           ; $118E57
   INC.w $0D08                           ; $118E5A
-  BRA CODE_118E7F                       ; $118E5D
-CODE_118E5F:
+  BRA SMB2_LevelCleared_CallLoadGfxSets3And4; $118E5D
+SMB2_LevelCleared_CallFollowPagePointer:
   JSL SMB2_FollowPagePointer            ; $118E5F
   LDA.w $0533                           ; $118E63
   LDY.b #$00                            ; $118E66
-CODE_118E68:
+SMB2_LevelCleared_Loop:
   INY                                   ; $118E68
   CMP.w $C9B4,y                         ; $118E69
-  BCS CODE_118E68                       ; $118E6C
+  BCS SMB2_LevelCleared_Loop            ; $118E6C
   DEY                                   ; $118E6E
   STY.w $0635                           ; $118E6F
   LDY.w $0635                           ; $118E72
@@ -1576,7 +1576,7 @@ CODE_118E68:
   SEC                                   ; $118E78
   SBC.w $C9B4,y                         ; $118E79
   STA.w $0629                           ; $118E7C
-CODE_118E7F:
+SMB2_LevelCleared_CallLoadGfxSets3And4:
   JSL SMB2_LoadGfxSets3And4             ; $118E7F
   STZ.w $0796                           ; $118E83
   LDA.b #$01                            ; $118E86
@@ -1596,9 +1596,9 @@ CODE_118E7F:
   LDA.b #$0C                            ; $118EAC
   STA.w $1DE2                           ; $118EAE
   LDA.w $062B                           ; $118EB1
-  BNE CODE_118EB9                       ; $118EB4
+  BNE SMB2_LevelCleared_CallBonusInitReelSymbols; $118EB4
   JMP SMB2_BonusChanceNoCoins           ; $118EB6
-CODE_118EB9:
+SMB2_LevelCleared_CallBonusInitReelSymbols:
   JSL SMB2_BonusInitReelSymbols         ; $118EB9
   JSL SMB2_WaitForNMI                   ; $118EBD
   STZ.w $0D13                           ; $118EC1
@@ -1612,18 +1612,18 @@ SMB2_BonusChanceCheckCoins:
 SMB2_ExitBonusChance:
   LDX.b #$5C                            ; $118ECF  clears $28-$5C; $0D08 -> SMB2_StartWorldFirstLevel, else next level entry
   LDA.b #$00                            ; $118ED1
-CODE_118ED3:
+SMB2_ExitBonusChance_Loop:
   STA.w $0000,x                         ; $118ED3
   DEX                                   ; $118ED6
   CPX.b #$28                            ; $118ED7
-  BNE CODE_118ED3                       ; $118ED9
+  BNE SMB2_ExitBonusChance_Loop         ; $118ED9
   LDA.w $0D08                           ; $118EDB
-  BEQ CODE_118EEB                       ; $118EDE
+  BEQ SMB2_ExitBonusChance_Set04E8      ; $118EDE
   JSR SMB2_SetNMIMode_C0                ; $118EE0
   LDA.b #$FF                            ; $118EE3
   STA.w $0547                           ; $118EE5
   JMP SMB2_StartWorldFirstLevel         ; $118EE8
-CODE_118EEB:
+SMB2_ExitBonusChance_Set04E8:
   LDA.w $0533                           ; $118EEB
   STA.w $04E8                           ; $118EEE
   LDA.w $0534                           ; $118EF1
@@ -1639,7 +1639,7 @@ CODE_118EEB:
   JSR SMB2_SetNMIMode_C0                ; $118F0C
   JSL SMB2_HideAllSprites               ; $118F0F
   JMP SMB2_StartLevelFromCharSelect     ; $118F13
-DATA_118F16:
+SMB2_BonusChanceSpin_079ALimit:
 ; data, 4 bytes (extent guessed); from read at $118F53
   incbin "!baserom":$088F16..$088F1A    ; $118F16-$118F19 (4 bytes)  read at $11:8F53, up to the next known address; not read in the emulator runs
 SMB2_BonusChanceSpin:
@@ -1650,7 +1650,7 @@ SMB2_BonusChanceSpin:
   JSL SMB2_WaitForNMI                   ; $118F26
   JSR SMB2_DrawLivesAndCoins            ; $118F2A
   JSL SMB2_BonusInitReels               ; $118F2D
-CODE_118F31:
+SMB2_BonusChanceSpin_Loop:
   JSL SMB2_WaitForNMI                   ; $118F31
   JSL SMB2_HideAllSprites               ; $118F35
   INC.b $10                             ; $118F39
@@ -1658,23 +1658,23 @@ CODE_118F31:
   LDA.b $3D                             ; $118F3E
   AND.b #$70                            ; $118F40
   CMP.b #$40                            ; $118F42
-  BCS CODE_118F4D                       ; $118F44
+  BCS SMB2_BonusChanceSpin_Check079A    ; $118F44
   EOR.b #$30                            ; $118F46
   LSR                                   ; $118F48
   LSR                                   ; $118F49
   LSR                                   ; $118F4A
   LSR                                   ; $118F4B
   INC                                   ; $118F4C
-CODE_118F4D:
+SMB2_BonusChanceSpin_Check079A:
   AND.b #$03                            ; $118F4D
   TAX                                   ; $118F4F
   LDA.w $079A                           ; $118F50
-  CMP.l DATA_118F16,x                   ; $118F53
-  BNE CODE_118F61                       ; $118F57
+  CMP.l SMB2_BonusChanceSpin_079ALimit,x; $118F53
+  BNE SMB2_BonusChanceSpin_CallBonusStopReelOnButton; $118F57
   LDA.b #$42                            ; $118F59
   STA.w $1DE0                           ; $118F5B
   STZ.w $079A                           ; $118F5E
-CODE_118F61:
+SMB2_BonusChanceSpin_CallBonusStopReelOnButton:
   JSL SMB2_BonusStopReelOnButton        ; $118F61
   JSL SMB2_BonusSettleReels             ; $118F65
   JSL SMB2_BonusSpinReels               ; $118F69
@@ -1687,7 +1687,7 @@ CODE_118F61:
   LDA.b $29                             ; $118F7E
   ORA.b $2A                             ; $118F80
   ORA.b $2B                             ; $118F82
-  BNE CODE_118F31                       ; $118F84
+  BNE SMB2_BonusChanceSpin_Loop         ; $118F84
   LDA.b #$01                            ; $118F86
   STA.b $33                             ; $118F88
   JSL SMB2_BonusFlashPalette            ; $118F8A
@@ -1696,60 +1696,60 @@ CODE_118F61:
   JSL SMB2_WaitForNMI                   ; $118F92
   LDY.b #$00                            ; $118F96
   LDX.b $2F                             ; $118F98
-  BNE CODE_118FBD                       ; $118F9A
+  BNE SMB2_BonusChanceSpin_Check30_2    ; $118F9A
   INY                                   ; $118F9C
   LDA.b $30                             ; $118F9D
-  BNE CODE_118FA9                       ; $118F9F
+  BNE SMB2_BonusChanceSpin_Check30      ; $118F9F
   INY                                   ; $118FA1
   LDA.b $31                             ; $118FA2
-  BNE CODE_118FA9                       ; $118FA4
+  BNE SMB2_BonusChanceSpin_Check30      ; $118FA4
   INY                                   ; $118FA6
-  BRA CODE_118FCD                       ; $118FA7
-CODE_118FA9:
+  BRA SMB2_BonusChanceSpin_CheckLives   ; $118FA7
+SMB2_BonusChanceSpin_Check30:
   LDA.b $30                             ; $118FA9
   CMP.b $31                             ; $118FAB
-  BNE CODE_118FBD                       ; $118FAD
+  BNE SMB2_BonusChanceSpin_Check30_2    ; $118FAD
   CMP.b #$04                            ; $118FAF
-  BNE CODE_118FBD                       ; $118FB1
+  BNE SMB2_BonusChanceSpin_Check30_2    ; $118FB1
   LDA.w $0796                           ; $118FB3
-  BNE CODE_118FBD                       ; $118FB6
+  BNE SMB2_BonusChanceSpin_Check30_2    ; $118FB6
   LDA.b #$01                            ; $118FB8
   STA.w $0796                           ; $118FBA
-CODE_118FBD:
+SMB2_BonusChanceSpin_Check30_2:
   CPX.b $30                             ; $118FBD
-  BNE CODE_118FCD                       ; $118FBF
+  BNE SMB2_BonusChanceSpin_CheckLives   ; $118FBF
   CPX.b $31                             ; $118FC1
-  BNE CODE_118FCD                       ; $118FC3
+  BNE SMB2_BonusChanceSpin_CheckLives   ; $118FC3
   INY                                   ; $118FC5
   INY                                   ; $118FC6
   CPX.b #$04                            ; $118FC7
-  BNE CODE_118FCD                       ; $118FC9
+  BNE SMB2_BonusChanceSpin_CheckLives   ; $118FC9
   LDY.b #$0A                            ; $118FCB
-CODE_118FCD:
+SMB2_BonusChanceSpin_CheckLives:
   TYA                                   ; $118FCD
   CLC                                   ; $118FCE
   ADC.w $04EE                           ; $118FCF
-  BCC CODE_118FD6                       ; $118FD2
+  BCC SMB2_BonusChanceSpin_Test         ; $118FD2
   LDA.b #$FF                            ; $118FD4
-CODE_118FD6:
+SMB2_BonusChanceSpin_Test:
   CMP.b #$64                            ; $118FD6
-  BCC CODE_118FDC                       ; $118FD8
+  BCC SMB2_BonusChanceSpin_SetLives     ; $118FD8
   LDA.b #$63                            ; $118FDA
-CODE_118FDC:
+SMB2_BonusChanceSpin_SetLives:
   STA.w $04EE                           ; $118FDC
   TYA                                   ; $118FDF
-  BEQ CODE_119041                       ; $118FE0
+  BEQ SMB2_BonusChanceSpin_SetSoundPort ; $118FE0
   JSR SMB2_ToDecimalTiles               ; $118FE2
   STA.w $0698                           ; $118FE5
   STY.w $0696                           ; $118FE8
   LDA.b #$15                            ; $118FEB
   STA.w $0699                           ; $118FED
   CPY.b #$BF                            ; $118FF0
-  BNE CODE_118FFB                       ; $118FF2
+  BNE SMB2_BonusChanceSpin_Set0697      ; $118FF2
   LDA.b #$BD                            ; $118FF4
   STA.w $0696                           ; $118FF6
   LDA.b #$09                            ; $118FF9
-CODE_118FFB:
+SMB2_BonusChanceSpin_Set0697:
   STA.w $0697                           ; $118FFB
   LDA.b #$10                            ; $118FFE
   STA.w $1DE2                           ; $119000
@@ -1757,7 +1757,7 @@ CODE_118FFB:
   STA.b $56                             ; $119005
   JSL SMB2_WaitForNMI                   ; $119007
   JSR SMB2_DrawLivesAndCoins            ; $11900B
-CODE_11900E:
+SMB2_BonusChanceSpin_Loop_2:
   JSL SMB2_WaitForNMI                   ; $11900E
   STZ.b $33                             ; $119012
   LDA.b #$01                            ; $119014
@@ -1774,24 +1774,24 @@ CODE_11900E:
   LDA.w $CAF9,y                         ; $11902A
   STA.b $11                             ; $11902D
   DEC.b $56                             ; $11902F
-  BNE CODE_11900E                       ; $119031
+  BNE SMB2_BonusChanceSpin_Loop_2       ; $119031
   LDA.b #$01                            ; $119033
   STA.b $33                             ; $119035
   JSL SMB2_BonusFlashPalette            ; $119037
   JSL SMB2_SetBonusBlinkColor           ; $11903B
-  BRA CODE_119050                       ; $11903F
-CODE_119041:
+  BRA SMB2_BonusChanceSpin_Check0796    ; $11903F
+SMB2_BonusChanceSpin_SetSoundPort:
   LDA.b #$09                            ; $119041
   STA.w $1DE2                           ; $119043
   JSL SMB2_WaitForNMI                   ; $119046
   JSR SMB2_DrawLivesAndCoins            ; $11904A
   JSR SMB2_WaitFrames_A0                ; $11904D
-CODE_119050:
+SMB2_BonusChanceSpin_Check0796:
   LDA.w $0796                           ; $119050
   CMP.b #$01                            ; $119053
-  BNE CODE_11905B                       ; $119055
+  BNE SMB2_BonusChanceSpin_SetVRAMListID; $119055
   JSL SMB2_BonusAwardCoins              ; $119057
-CODE_11905B:
+SMB2_BonusChanceSpin_SetVRAMListID:
   LDA.b #$11                            ; $11905B
   STA.b $11                             ; $11905D
   JSL SMB2_WaitForNMI                   ; $11905F
@@ -1815,7 +1815,7 @@ SMB2_BonusChanceNoCoins:
   STA.w $1DE2                           ; $11907C
   LDA.b #$0A                            ; $11907F
   STA.w $0782                           ; $119081
-CODE_119084:
+SMB2_BonusChanceNoCoins_Loop:
   LDA.w $0782                           ; $119084
   AND.b #$01                            ; $119087
   TAY                                   ; $119089
@@ -1823,26 +1823,26 @@ CODE_119084:
   STA.b $11                             ; $11908D
   LDA.b #$0A                            ; $11908F
   STA.w $0783                           ; $119091
-CODE_119094:
+SMB2_BonusChanceNoCoins_Loop_2:
   JSL SMB2_WaitForNMI                   ; $119094
   DEC.w $0783                           ; $119098
-  BNE CODE_119094                       ; $11909B
+  BNE SMB2_BonusChanceNoCoins_Loop_2    ; $11909B
   DEC.w $0782                           ; $11909D
-  BPL CODE_119084                       ; $1190A0
+  BPL SMB2_BonusChanceNoCoins_Loop      ; $1190A0
   JMP SMB2_ExitBonusChance              ; $1190A2
 
 SMB2_WaitFrames_50:
   LDA.b #$50                            ; $1190A5  $50 x SMB2_WaitForNMI_ScreenOn
-  BRA CODE_1190AB                       ; $1190A7
+  BRA SMB2_WaitFrames_A0_SetTemp07      ; $1190A7
 
 SMB2_WaitFrames_A0:
   LDA.b #$A0                            ; $1190A9  $A0 x SMB2_WaitForNMI_ScreenOn
-CODE_1190AB:
+SMB2_WaitFrames_A0_SetTemp07:
   STA.b $07                             ; $1190AB
-CODE_1190AD:
+SMB2_WaitFrames_A0_Loop:
   JSL SMB2_WaitForNMI_ScreenOn          ; $1190AD
   DEC.b $07                             ; $1190B1
-  BNE CODE_1190AD                       ; $1190B3
+  BNE SMB2_WaitFrames_A0_Loop           ; $1190B3
   RTS                                   ; $1190B5
 
 SMB2_RunEnding:
@@ -1913,37 +1913,37 @@ SMB2_DrawLivesAndCoins:
   LDA.b #$15                            ; $11915A
   STA.w $142D                           ; $11915C
   CPY.b #$BF                            ; $11915F
-  BNE CODE_11916A                       ; $119161
+  BNE SMB2_DrawLivesAndCoins_Set142B    ; $119161
   LDA.b #$BD                            ; $119163
   STA.w $142A                           ; $119165
   LDA.b #$09                            ; $119168
-CODE_11916A:
+SMB2_DrawLivesAndCoins_Set142B:
   STA.w $142B                           ; $11916A
   LDA.w $062B                           ; $11916D
   JSR SMB2_ToDecimalTiles               ; $119170
   CPY.b #$BF                            ; $119173
-  BNE CODE_11917A                       ; $119175
+  BNE SMB2_DrawLivesAndCoins_Set1408    ; $119175
   TAX                                   ; $119177
   TYA                                   ; $119178
   TXY                                   ; $119179
-CODE_11917A:
+SMB2_DrawLivesAndCoins_Set1408:
   STY.w $1408                           ; $11917A
   STA.w $140A                           ; $11917D
   LDX.b #$15                            ; $119180
   CMP.b #$BF                            ; $119182
-  BNE CODE_11918D                       ; $119184
+  BNE SMB2_DrawLivesAndCoins_Set140B    ; $119184
   LDA.b #$BD                            ; $119186
   STA.w $140A                           ; $119188
   LDX.b #$09                            ; $11918B
-CODE_11918D:
+SMB2_DrawLivesAndCoins_Set140B:
   STX.w $140B                           ; $11918D
   LDA.b #$15                            ; $119190
   CPY.b #$BF                            ; $119192
-  BNE CODE_11919D                       ; $119194
+  BNE SMB2_DrawLivesAndCoins_Set1409    ; $119194
   LDA.b #$BD                            ; $119196
   STA.w $1408                           ; $119198
   LDA.b #$09                            ; $11919B
-CODE_11919D:
+SMB2_DrawLivesAndCoins_Set1409:
   STA.w $1409                           ; $11919D
   LDA.b #$01                            ; $1191A0
   STA.b $11                             ; $1191A2
@@ -1958,17 +1958,17 @@ SMB2_ToDecimalTiles:
 
 SMB2_ToDecimalTiles_Loop:
   CMP.b #$0A                            ; $1191B3  tens loop of SMB2_ToDecimalTiles (Y counts up from $C0)
-  BCC CODE_1191BD                       ; $1191B5
+  BCC SMB2_ToDecimalTiles_Loop_Test     ; $1191B5
   SBC.b #$0A                            ; $1191B7
   INY                                   ; $1191B9
   JMP SMB2_ToDecimalTiles_Loop          ; $1191BA
-CODE_1191BD:
+SMB2_ToDecimalTiles_Loop_Test:
   ORA.b #$C0                            ; $1191BD
   CPY.b #$C0                            ; $1191BF
-  BNE CODE_1191C5                       ; $1191C1
+  BNE SMB2_ToDecimalTiles_Loop_Return   ; $1191C1
   LDY.b #$BF                            ; $1191C3
 ; the 21 bytes after this instruction are never reached: a decimal-to-tile routine like SMB2_ToDecimalTiles_80 with tile base $D0 (blank $FB)
-CODE_1191C5:
+SMB2_ToDecimalTiles_Loop_Return:
   RTS                                   ; $1191C5
 
 SMB2_Unref_NumberToTilesD0:
@@ -1976,16 +1976,16 @@ SMB2_Unref_NumberToTilesD0:
 
 SMB2_Unref_NumberToTilesD0_Loop:
   CMP.b #$0A                            ; $1191C8  tens loop of SMB2_Unref_NumberToTilesD0 (A >= 10: A -= 10, Y++), like SMB2_ToDecimalTiles_Loop
-  BCC CODE_1191D2                       ; $1191CA
+  BCC SMB2_Unref_NumberToTilesD0_Loop_Test; $1191CA
   SBC.b #$0A                            ; $1191CC
   INY                                   ; $1191CE
   JMP SMB2_Unref_NumberToTilesD0_Loop   ; $1191CF
-CODE_1191D2:
+SMB2_Unref_NumberToTilesD0_Loop_Test:
   ORA.b #$D0                            ; $1191D2
   CPY.b #$D0                            ; $1191D4
-  BNE CODE_1191DA                       ; $1191D6
+  BNE SMB2_Unref_NumberToTilesD0_Loop_Return; $1191D6
   LDY.b #$FB                            ; $1191D8
-CODE_1191DA:
+SMB2_Unref_NumberToTilesD0_Loop_Return:
   RTS                                   ; $1191DA
 
 SMB2_ToDecimalTiles_80:
@@ -1993,16 +1993,16 @@ SMB2_ToDecimalTiles_80:
 
 SMB2_ToDecimalTiles_80_Loop:
   CMP.b #$0A                            ; $1191DD  tens loop of SMB2_ToDecimalTiles_80
-  BCC CODE_1191E7                       ; $1191DF
+  BCC SMB2_ToDecimalTiles_80_Loop_Test  ; $1191DF
   SBC.b #$0A                            ; $1191E1
   INY                                   ; $1191E3
   JMP SMB2_ToDecimalTiles_80_Loop       ; $1191E4
-CODE_1191E7:
+SMB2_ToDecimalTiles_80_Loop_Test:
   ORA.b #$80                            ; $1191E7
   CPY.b #$80                            ; $1191E9
-  BNE CODE_1191EF                       ; $1191EB
+  BNE SMB2_ToDecimalTiles_80_Loop_Return; $1191EB
   LDY.b #$BF                            ; $1191ED
-CODE_1191EF:
+SMB2_ToDecimalTiles_80_Loop_Return:
   RTS                                   ; $1191EF
 SMB2_NMI_NoUploads:
   LDA.b $FE                             ; $1191F0  $0100 = $80 mode: brightness, NMITIMEN, registers only
@@ -2040,30 +2040,30 @@ SMB2_NMI:
   JSL SMB2_NMI_UploadQueuedGfx          ; $119238
   BIT.w $0100                           ; $11923C
   BPL SMB2_NMI_IndirectBufferOnly       ; $11923F
-  BVS CODE_119245                       ; $119241
+  BVS SMB2_NMI_CheckHorizontal          ; $119241
   BRA SMB2_NMI_NoUploads                ; $119243
-CODE_119245:
+SMB2_NMI_CheckHorizontal:
   LDA.b $EB                             ; $119245
-  BEQ CODE_11925D                       ; $119247
+  BEQ SMB2_NMI_CallNMI_UploadIndirectBuffer; $119247
   LDA.w $051E                           ; $119249
-  BEQ CODE_11925D                       ; $11924C
+  BEQ SMB2_NMI_CallNMI_UploadIndirectBuffer; $11924C
   STZ.w $051E                           ; $11924E
   LDA.w $00D2                           ; $119251
   STA.b $00                             ; $119254
   LDA.w $00D1                           ; $119256
   STA.b $01                             ; $119259
   STZ.b $02                             ; $11925B
-CODE_11925D:
+SMB2_NMI_CallNMI_UploadIndirectBuffer:
   JSR SMB2_NMI_UploadIndirectBuffer     ; $11925D
   JSR SMB2_NMI_UploadBuffer7F0000       ; $119260
   JSL SMB2_NMI_UploadBuffer7F0800       ; $119263
   LDA.b #$B0                            ; $119267
   ORA.w $0201                           ; $119269
   LDY.b $EB                             ; $11926C
-  BNE CODE_119275                       ; $11926E
+  BNE SMB2_NMI_SetFF                    ; $11926E
   AND.b #$FE                            ; $119270
   ORA.w $0207                           ; $119272
-CODE_119275:
+SMB2_NMI_SetFF:
   AND.b #$80                            ; $119275
   STA.b $FF                             ; $119277
   INC.b $10                             ; $119279
@@ -2083,12 +2083,12 @@ SMB2_NMI_ResetVRAMBuffers:
   STA.l $7F0002                         ; $11929B
   STA.l $7F0802                         ; $11929F
   LDA.b $11                             ; $1192A3
-  BNE CODE_1192B2                       ; $1192A5
+  BNE SMB2_NMI_ResetVRAMBuffers_ClearVRAMListID; $1192A5
   STZ.w $0300                           ; $1192A7
   STZ.w $0301                           ; $1192AA
   LDA.b #$FF                            ; $1192AD
   STA.w $0302                           ; $1192AF
-CODE_1192B2:
+SMB2_NMI_ResetVRAMBuffers_ClearVRAMListID:
   STZ.b $11                             ; $1192B2
   DEC.w $0154                           ; $1192B4
 
@@ -2147,9 +2147,9 @@ SMB2_NMI_WritePPURegisters:
   STA.w $2105                           ; $119330
   SEP.b #$10                            ; $119333
   LDA.w $024B                           ; $119335
-  BEQ CODE_119367                       ; $119338
+  BEQ SMB2_NMI_WritePPURegisters_SetINIDISP; $119338
   CMP.b #$BE                            ; $11933A
-  BEQ CODE_119350                       ; $11933C
+  BEQ SMB2_NMI_WritePPURegisters_SetVTIMEL; $11933C
   LDA.w $04BF                           ; $11933E
   XBA                                   ; $119341
   LDA.w $0200                           ; $119342
@@ -2160,7 +2160,7 @@ SMB2_NMI_WritePPURegisters:
   STA.b $0F                             ; $11934B
   XBA                                   ; $11934D
   STA.b $0F                             ; $11934E
-CODE_119350:
+SMB2_NMI_WritePPURegisters_SetVTIMEL:
   LDX.w $4211                           ; $119350
   LDA.w $024B                           ; $119353
   STA.w $4209                           ; $119356
@@ -2169,7 +2169,7 @@ CODE_119350:
   STZ.w $4208                           ; $11935F
   LDA.b #$A1                            ; $119362
   STA.w $4200                           ; $119364
-CODE_119367:
+SMB2_NMI_WritePPURegisters_SetINIDISP:
   PLD                                   ; $119367
   LDA.b $FE                             ; $119368
   STA.w $2100                           ; $11936A
@@ -2182,7 +2182,7 @@ CODE_119367:
   incbin "!baserom":$08937C..$08937D    ; $11937C-$11937C (1 bytes)
 
 SMB2_NMI_DMAOAMAndBuffers:
-  JSR SMB2_BuildOAMHighTable            ; $11937D  packs OAM hi table, DMA $0400->OAM, $7FF600 wipe buffer, $0B00 palette when $02A9
+  JSR SMB2_BuildOAMHighTable            ; $11937D  packs OAM hi table, DMA $0800->OAM, $7FF600 wipe buffer, $0B00 palette when $02A9
   PHD                                   ; $119380
   LDX.b #$80                            ; $119381
   STX.w $2115                           ; $119383
@@ -2200,12 +2200,12 @@ SMB2_NMI_DMAOAMAndBuffers:
   LDY.b #$01                            ; $1193A0
   STY.w $420B                           ; $1193A2
   LDX.w $0D0B                           ; $1193A5
-  BEQ CODE_1193AF                       ; $1193A8
+  BEQ SMB2_NMI_DMAOAMAndBuffers_Check7FF800; $1193A8
   LDA.w #$0D0C                          ; $1193AA
   STA.b $72                             ; $1193AD
-CODE_1193AF:
+SMB2_NMI_DMAOAMAndBuffers_Check7FF800:
   LDA.l $7FF800                         ; $1193AF
-  BEQ CODE_1193CF                       ; $1193B3
+  BEQ SMB2_NMI_DMAOAMAndBuffers_CheckPaletteFlag; $1193B3
   STA.w $2116                           ; $1193B5
   LDA.w #$1801                          ; $1193B8
   STA.b $00                             ; $1193BB
@@ -2216,10 +2216,10 @@ CODE_1193AF:
   LDA.l $7FF802                         ; $1193C6
   STA.b $05                             ; $1193CA
   STY.w $420B                           ; $1193CC
-CODE_1193CF:
+SMB2_NMI_DMAOAMAndBuffers_CheckPaletteFlag:
   SEP.b #$20                            ; $1193CF
   LDA.w $02A9                           ; $1193D1
-  BEQ CODE_1193F1                       ; $1193D4
+  BEQ SMB2_NMI_DMAOAMAndBuffers_ClearPaletteFlag; $1193D4
   STZ.w $2121                           ; $1193D6
   REP.b #$20                            ; $1193D9
   LDA.w #$2200                          ; $1193DB
@@ -2231,7 +2231,7 @@ CODE_1193CF:
   LDA.w #$0200                          ; $1193E9
   STA.b $05                             ; $1193EC
   STY.w $420B                           ; $1193EE
-CODE_1193F1:
+SMB2_NMI_DMAOAMAndBuffers_ClearPaletteFlag:
   SEP.b #$20                            ; $1193F1
   STZ.w $02A9                           ; $1193F3
   PLD                                   ; $1193F6
@@ -2244,7 +2244,7 @@ SMB2_BuildOAMHighTable:
   LDA.b #$00                            ; $1193FC
   TCD                                   ; $1193FE
   LDY.b #$1C                            ; $1193FF
-CODE_119401:
+SMB2_BuildOAMHighTable_Loop:
   TYA                                   ; $119401
   ASL                                   ; $119402
   ASL                                   ; $119403
@@ -2297,7 +2297,7 @@ CODE_119401:
   DEY                                   ; $11944A
   DEY                                   ; $11944B
   DEY                                   ; $11944C
-  BPL CODE_119401                       ; $11944D
+  BPL SMB2_BuildOAMHighTable_Loop       ; $11944D
   PLD                                   ; $11944F
   RTS                                   ; $119450
 
@@ -2306,12 +2306,12 @@ SMB2_NMI_UploadBuffer0300:
   LDY.b #$00                            ; $119453
   LDA.w $0628                           ; $119455
   CMP.b #$01                            ; $119458
-  BEQ CODE_119463                       ; $11945A
+  BEQ SMB2_NMI_UploadBuffer0300_SetVMAIN; $11945A
   LDA.b $EB                             ; $11945C
-  BEQ CODE_119463                       ; $11945E
+  BEQ SMB2_NMI_UploadBuffer0300_SetVMAIN; $11945E
   LDX.b #$40                            ; $119460
   INY                                   ; $119462
-CODE_119463:
+SMB2_NMI_UploadBuffer0300_SetVMAIN:
   STX.b $03                             ; $119463
   STZ.b $04                             ; $119465
   TYA                                   ; $119467
@@ -2324,8 +2324,8 @@ CODE_119463:
   STX.w $4310                           ; $119477
   LDX.w #$0002                          ; $11947A
   LDA.w $0300,x                         ; $11947D
-  BMI CODE_1194B3                       ; $119480
-CODE_119482:
+  BMI SMB2_NMI_UploadBuffer0300_Return  ; $119480
+SMB2_NMI_UploadBuffer0300_Loop:
   REP.b #$20                            ; $119482
   LDA.w $0300,x                         ; $119484
   XBA                                   ; $119487
@@ -2349,8 +2349,8 @@ CODE_119482:
   LDA.b #$02                            ; $1194A9
   STA.w $420B                           ; $1194AB
   LDA.w $0300,x                         ; $1194AE
-  BPL CODE_119482                       ; $1194B1
-CODE_1194B3:
+  BPL SMB2_NMI_UploadBuffer0300_Loop    ; $1194B1
+SMB2_NMI_UploadBuffer0300_Return:
   SEP.b #$30                            ; $1194B3
   RTS                                   ; $1194B5
 
@@ -2359,19 +2359,19 @@ SMB2_NMI_UploadBuffer7F0000:
   LDY.b #$80                            ; $1194B8
   LDA.w $0628                           ; $1194BA
   CMP.b #$01                            ; $1194BD
-  BNE CODE_1194C5                       ; $1194BF
+  BNE SMB2_NMI_UploadBuffer7F0000_CheckHorizontal; $1194BF
   LDX.b #$84                            ; $1194C1
-  BRA CODE_1194D3                       ; $1194C3
-CODE_1194C5:
+  BRA SMB2_NMI_UploadBuffer7F0000_SetVMAIN; $1194C3
+SMB2_NMI_UploadBuffer7F0000_CheckHorizontal:
   LDA.b $EB                             ; $1194C5
-  BEQ CODE_1194D3                       ; $1194C7
+  BEQ SMB2_NMI_UploadBuffer7F0000_SetVMAIN; $1194C7
   LDX.b #$2C                            ; $1194C9
   LDA.w $024B                           ; $1194CB
-  BNE CODE_1194D2                       ; $1194CE
+  BNE SMB2_NMI_UploadBuffer7F0000_Next  ; $1194CE
   LDX.b #$40                            ; $1194D0
-CODE_1194D2:
+SMB2_NMI_UploadBuffer7F0000_Next:
   INY                                   ; $1194D2
-CODE_1194D3:
+SMB2_NMI_UploadBuffer7F0000_SetVMAIN:
   STX.b $03                             ; $1194D3
   STZ.b $04                             ; $1194D5
   STY.w $2115                           ; $1194D7
@@ -2382,8 +2382,8 @@ CODE_1194D3:
   STX.w $4310                           ; $1194E4
   LDX.w #$0002                          ; $1194E7
   LDA.l $7F0000,x                       ; $1194EA
-  BMI CODE_119520                       ; $1194EE
-CODE_1194F0:
+  BMI SMB2_NMI_UploadBuffer7F0000_Return; $1194EE
+SMB2_NMI_UploadBuffer7F0000_Loop:
   REP.b #$20                            ; $1194F0
   LDA.l $7F0000,x                       ; $1194F2
   XBA                                   ; $1194F6
@@ -2405,8 +2405,8 @@ CODE_1194F0:
   LDA.b #$02                            ; $119515
   STA.w $420B                           ; $119517
   LDA.l $7F0000,x                       ; $11951A
-  BPL CODE_1194F0                       ; $11951E
-CODE_119520:
+  BPL SMB2_NMI_UploadBuffer7F0000_Loop  ; $11951E
+SMB2_NMI_UploadBuffer7F0000_Return:
   SEP.b #$30                            ; $119520
   RTS                                   ; $119522
 
@@ -2416,7 +2416,7 @@ SMB2_NMI_UploadIndirectBuffer:
   REP.b #$10                            ; $119528
   LDY.w #$0000                          ; $11952A
   LDA.b [$F0],y                         ; $11952D
-  BMI CODE_119520                       ; $11952F
+  BMI SMB2_NMI_UploadBuffer7F0000_Return; $11952F
   STZ.b $06                             ; $119531
 
 SMB2_NMI_IndirectBufferRecord:
@@ -2456,7 +2456,7 @@ SMB2_NMI_IndirectBufferRecord:
   ADC.b $F0                             ; $11956C
   STA.w $4312                           ; $11956E
   LDA.b $05                             ; $119571
-  BEQ CODE_1195A9                       ; $119573
+  BEQ SMB2_NMI_IndirectBufferRecord_SetVMAIN; $119573
   INX                                   ; $119575
   TXA                                   ; $119576
   LSR                                   ; $119577
@@ -2483,7 +2483,7 @@ SMB2_NMI_IndirectBufferRecord:
   STA.w $2116                           ; $1195A0
   STX.w $4315                           ; $1195A3
   LDX.w #$0002                          ; $1195A6
-CODE_1195A9:
+SMB2_NMI_IndirectBufferRecord_SetVMAIN:
   STX.b $03                             ; $1195A9
   TYA                                   ; $1195AB
   CLC                                   ; $1195AC
@@ -2496,9 +2496,9 @@ CODE_1195A9:
   LDA.b #$02                            ; $1195B9
   STA.w $420B                           ; $1195BB
   LDA.b [$F0],y                         ; $1195BE
-  BMI CODE_1195C5                       ; $1195C0
+  BMI SMB2_NMI_IndirectBufferRecord_Return; $1195C0
   JMP SMB2_NMI_IndirectBufferRecord     ; $1195C2
-CODE_1195C5:
+SMB2_NMI_IndirectBufferRecord_Return:
   SEP.b #$30                            ; $1195C5
   RTS                                   ; $1195C7
 
@@ -2507,29 +2507,29 @@ SMB2_IRQ:
   PHK                                   ; $1195C9
   PLB                                   ; $1195CA
   LDA.w $4211                           ; $1195CB
-  BPL CODE_119601                       ; $1195CE
+  BPL SMB2_IRQ_Return                   ; $1195CE
   LDA.w $024B                           ; $1195D0
-  BEQ CODE_119601                       ; $1195D3
+  BEQ SMB2_IRQ_Return                   ; $1195D3
   CMP.b #$BE                            ; $1195D5
-  BEQ CODE_1195DC                       ; $1195D7
+  BEQ SMB2_IRQ_Loop                     ; $1195D7
   BRL SMB2_IRQ_SetBG2HScroll            ; $1195D9
-CODE_1195DC:
+SMB2_IRQ_Loop:
   BIT.w $4212                           ; $1195DC
-  BVC CODE_1195DC                       ; $1195DF
+  BVC SMB2_IRQ_Loop                     ; $1195DF
   LDA.b $F3                             ; $1195E1
   STA.w $210D                           ; $1195E3
   LDA.w $024F                           ; $1195E6
   STA.w $210D                           ; $1195E9
   STZ.w $210E                           ; $1195EC
   STZ.w $210E                           ; $1195EF
-CODE_1195F2:
+SMB2_IRQ_CheckIRQLine:
   LDA.w $024B                           ; $1195F2
   CMP.b #$FF                            ; $1195F5
-  BNE CODE_119601                       ; $1195F7
+  BNE SMB2_IRQ_Return                   ; $1195F7
   STZ.w $024B                           ; $1195F9
   LDA.b #$81                            ; $1195FC
   STA.w $4200                           ; $1195FE
-CODE_119601:
+SMB2_IRQ_Return:
   PLB                                   ; $119601
   RTL                                   ; $119602
 SMB2_IRQ_SetBG2HScroll:
@@ -2541,138 +2541,138 @@ SMB2_IRQ_SetBG2HScroll:
   STA.w $210F                           ; $119611
   STZ.w $2110                           ; $119614
   STZ.w $2110                           ; $119617
-  BRA CODE_1195F2                       ; $11961A
+  BRA SMB2_IRQ_CheckIRQLine             ; $11961A
 
 SMB2_FadeOut_Table15E000:
   STZ.w $02B7                           ; $11961C  SMB2_FadeOutStep until $02B7 set, using SMB2_WaitForNMI_Table15E000
-CODE_11961F:
+SMB2_FadeOut_Table15E000_Loop:
   JSL SMB2_WaitForNMI_Table15E000       ; $11961F
   JSL SMB2_FadeOutStep                  ; $119623
   LDA.w $02B7                           ; $119627
-  BEQ CODE_11961F                       ; $11962A
+  BEQ SMB2_FadeOut_Table15E000_Loop     ; $11962A
   RTL                                   ; $11962C
 
 SMB2_FadeIn_Table15E000:
   STZ.w $02B7                           ; $11962D
   STZ.b $FE                             ; $119630
-CODE_119632:
+SMB2_FadeIn_Table15E000_Loop:
   JSL SMB2_WaitForNMI_Table15E000       ; $119632
   JSL SMB2_FadeInStep                   ; $119636
   LDA.w $02B7                           ; $11963A
-  BEQ CODE_119632                       ; $11963D
+  BEQ SMB2_FadeIn_Table15E000_Loop      ; $11963D
   RTL                                   ; $11963F
 
 SMB2_NMI_WriteAPUPorts:
   LDA.w $1DE0                           ; $119640  $1DE0-$1DE3 sound requests -> $2140-$2143, then cleared
-  BNE CODE_119659                       ; $119643
+  BNE SMB2_NMI_WriteAPUPorts_SetAPUIO0  ; $119643
   LDA.w $2140                           ; $119645
   CMP.w $1DE4                           ; $119648
-  BEQ CODE_119657                       ; $11964B
+  BEQ SMB2_NMI_WriteAPUPorts_Load00     ; $11964B
   INC.w $1DEA                           ; $11964D
   LDA.w $1DEA                           ; $119650
   CMP.b #$03                            ; $119653
-  BCC CODE_119662                       ; $119655
-CODE_119657:
+  BCC SMB2_NMI_WriteAPUPorts_CheckSoundPort; $119655
+SMB2_NMI_WriteAPUPorts_Load00:
   LDA.b #$00                            ; $119657
-CODE_119659:
+SMB2_NMI_WriteAPUPorts_SetAPUIO0:
   STA.w $2140                           ; $119659
   STA.w $1DE4                           ; $11965C
   STZ.w $1DEA                           ; $11965F
-CODE_119662:
+SMB2_NMI_WriteAPUPorts_CheckSoundPort:
   LDA.w $1DE1                           ; $119662
-  BNE CODE_11967D                       ; $119665
+  BNE SMB2_NMI_WriteAPUPorts_SetAPUIO1  ; $119665
   LDA.w $2141                           ; $119667
   AND.b #$0F                            ; $11966A
   CMP.w $1DE5                           ; $11966C
-  BEQ CODE_11967B                       ; $11966F
+  BEQ SMB2_NMI_WriteAPUPorts_Load00_2   ; $11966F
   INC.w $1DEB                           ; $119671
   LDA.w $1DEB                           ; $119674
   CMP.b #$03                            ; $119677
-  BCC CODE_119688                       ; $119679
-CODE_11967B:
+  BCC SMB2_NMI_WriteAPUPorts_CheckSoundPort_2; $119679
+SMB2_NMI_WriteAPUPorts_Load00_2:
   LDA.b #$00                            ; $11967B
-CODE_11967D:
+SMB2_NMI_WriteAPUPorts_SetAPUIO1:
   STA.w $2141                           ; $11967D
   AND.b #$0F                            ; $119680
   STA.w $1DE5                           ; $119682
   STZ.w $1DEB                           ; $119685
-CODE_119688:
+SMB2_NMI_WriteAPUPorts_CheckSoundPort_2:
   LDA.w $1DE2                           ; $119688
-  BEQ CODE_119703                       ; $11968B
+  BEQ SMB2_NMI_WriteAPUPorts_CheckAPUIO2; $11968B
   LDY.b #$04                            ; $11968D
   STY.w $1DEC                           ; $11968F
   STA.w $2142                           ; $119692
   CMP.b #$F0                            ; $119695
-  BCS CODE_11969C                       ; $119697
+  BCS SMB2_NMI_WriteAPUPorts_CheckSoundPort_3; $119697
   STA.w $1DE6                           ; $119699
-CODE_11969C:
+SMB2_NMI_WriteAPUPorts_CheckSoundPort_3:
   LDA.w $1DE3                           ; $11969C
-  BNE CODE_1196C2                       ; $11969F
+  BNE SMB2_NMI_WriteAPUPorts_Set1DE7    ; $11969F
   LDA.w $2143                           ; $1196A1
   AND.b #$7F                            ; $1196A4
   CMP.w $1DE7                           ; $1196A6
-  BEQ CODE_1196B5                       ; $1196A9
+  BEQ SMB2_NMI_WriteAPUPorts_SetAPUIO3  ; $1196A9
   INC.w $1DED                           ; $1196AB
   LDA.w $1DED                           ; $1196AE
   CMP.b #$03                            ; $1196B1
-  BCC CODE_1196E6                       ; $1196B3
-CODE_1196B5:
+  BCC SMB2_NMI_WriteAPUPorts_ClearSoundPort; $1196B3
+SMB2_NMI_WriteAPUPorts_SetAPUIO3:
   LDA.b #$00                            ; $1196B5
   STA.w $2143                           ; $1196B7
   STA.w $1DE7                           ; $1196BA
   STZ.w $1DED                           ; $1196BD
-  BRA CODE_1196E6                       ; $1196C0
-CODE_1196C2:
+  BRA SMB2_NMI_WriteAPUPorts_ClearSoundPort; $1196C0
+SMB2_NMI_WriteAPUPorts_Set1DE7:
   STA.w $1DE7                           ; $1196C2
   CMP.b #$01                            ; $1196C5
-  BEQ CODE_1196D5                       ; $1196C7
+  BEQ SMB2_NMI_WriteAPUPorts_SetAPUIO3_2; $1196C7
   CMP.b #$05                            ; $1196C9
-  BEQ CODE_1196D5                       ; $1196CB
+  BEQ SMB2_NMI_WriteAPUPorts_SetAPUIO3_2; $1196CB
   CMP.b #$06                            ; $1196CD
-  BEQ CODE_1196D5                       ; $1196CF
+  BEQ SMB2_NMI_WriteAPUPorts_SetAPUIO3_2; $1196CF
   CMP.b #$4A                            ; $1196D1
-  BNE CODE_1196F3                       ; $1196D3
-CODE_1196D5:
+  BNE SMB2_NMI_WriteAPUPorts_SetAPUIO3_3; $1196D3
+SMB2_NMI_WriteAPUPorts_SetAPUIO3_2:
   ORA.w $1DEF                           ; $1196D5
   STA.w $2143                           ; $1196D8
   LDA.w $1DEF                           ; $1196DB
   EOR.b #$80                            ; $1196DE
   STA.w $1DEF                           ; $1196E0
   STZ.w $1DED                           ; $1196E3
-CODE_1196E6:
+SMB2_NMI_WriteAPUPorts_ClearSoundPort:
   STZ.w $1DE0                           ; $1196E6
   STZ.w $1DE1                           ; $1196E9
   STZ.w $1DE2                           ; $1196EC
   STZ.w $1DE3                           ; $1196EF
   RTS                                   ; $1196F2
-CODE_1196F3:
+SMB2_NMI_WriteAPUPorts_SetAPUIO3_3:
   STA.w $2143                           ; $1196F3
   STZ.w $1DE0                           ; $1196F6
   STZ.w $1DE1                           ; $1196F9
   STZ.w $1DE2                           ; $1196FC
   STZ.w $1DE3                           ; $1196FF
   RTS                                   ; $119702
-CODE_119703:
+SMB2_NMI_WriteAPUPorts_CheckAPUIO2:
   LDY.w $2142                           ; $119703
   CPY.w $1DE6                           ; $119706
-  BNE CODE_11969C                       ; $119709
+  BNE SMB2_NMI_WriteAPUPorts_CheckSoundPort_3; $119709
   DEC.w $1DEC                           ; $11970B
   LDA.w $1DEC                           ; $11970E
-  BNE CODE_11969C                       ; $119711
+  BNE SMB2_NMI_WriteAPUPorts_CheckSoundPort_3; $119711
   INC.w $1DEC                           ; $119713
   STA.w $2142                           ; $119716
-  BRA CODE_11969C                       ; $119719
-DATA_11971B:
+  BRA SMB2_NMI_WriteAPUPorts_CheckSoundPort_3; $119719
+SMB2_NMI_WriteAPUPorts_Data:
   incbin "!baserom":$08971B..$089780    ; $11971B-$11977F (101 bytes)  $FF fill (nothing reads it)
 SMB2_ObjAttr_9780:
   incbin "!baserom":$089780..$089794    ; $119780-$119793 (20 bytes)  object/attribute table, read at $12:9B4E, $12:9B54, $12:9B5A, $12:9B60, $12:9D86, $12:9D90, $12:9E1B, $12:9E24 ...; sized by the emulator reads
-DATA_119794:
+SMB2_ObjAttr_9780_Plus14:
   incbin "!baserom":$089794..$089796    ; $119794-$119795 (2 bytes)  follows the table at $11:9793 (read at $12:9FF2); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9796:
   incbin "!baserom":$089796..$0897A6    ; $119796-$1197A5 (16 bytes)  object/attribute table, read at $12:A010; static bound: Y = ($32-$CB)>>4 (0-15) at $12:A010
-DATA_1197A6:
+SMB2_ObjAttr_9796_Plus10:
   incbin "!baserom":$0897A6..$0897B0    ; $1197A6-$1197AF (10 bytes)  follows the table at $11:9796 (read at $12:A010); no reader of its own found; not read in the emulator runs
-DATA_1197B0:
+SMB2_SetObjectWalkDirection_ObjXSpeedTable:
   incbin "!baserom":$0897B0..$0897B1    ; $1197B0-$1197B0 (1 bytes)  read at $12:9FDB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_97B1:
   incbin "!baserom":$0897B1..$0897B3    ; $1197B1-$1197B2 (2 bytes)  object/attribute table, read at $12:9FDB; sized by the emulator reads
@@ -2680,25 +2680,25 @@ SMB2_ObjAttr_97B3:
   incbin "!baserom":$0897B3..$0897E0    ; $1197B3-$1197DF (45 bytes)  bases $11:97B6 at $12:A337, $11:97BA at $12:A9DE, $11:97BC at $12:A9E3, $11:97BF at $12:A33E, $11:97C8 at $12:A349, $11:97D1 at $12:A354, $11:97DA at $12:A3A3, $11:97DC at $12:A4A2; each table runs to the next base; the first 3 bytes continue the $11:97B0 table read at $12:9FDB
 SMB2_ObjAttr_97E0:
   incbin "!baserom":$0897E0..$0897E8    ; $1197E0-$1197E7 (8 bytes)  object/attribute table, read at $12:A72A, $12:A743; sized by the emulator reads
-DATA_1197E8:
+SMB2_ObjAttr_97E0_Plus08:
   incbin "!baserom":$0897E8..$0897EE    ; $1197E8-$1197ED (6 bytes)  follows the table at $11:97E4 (read at $12:A72A); no reader of its own found; not read in the emulator runs
-DATA_1197EE:
+SMB2_ObjMain_2E_Table:
   incbin "!baserom":$0897EE..$0897F0    ; $1197EE-$1197EF (2 bytes)  read at $12:AA0F, $12:AA14 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_1197F0:
+SMB2_NegateObjectSpeedOnAxis_Index:
   incbin "!baserom":$0897F0..$0897F2    ; $1197F0-$1197F1 (2 bytes)  read at $12:AA26 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_1197F2:
+SMB2_EnemyListCmd_00_ObjXTable:
   incbin "!baserom":$0897F2..$0897F4    ; $1197F2-$1197F3 (2 bytes)  read at $12:AA51 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_1197F4:
+SMB2_EnemyListCmd_00_ObjXHighTable:
   incbin "!baserom":$0897F4..$0897F6    ; $1197F4-$1197F5 (2 bytes)  read at $12:AA59 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_97F6:
   incbin "!baserom":$0897F6..$0897FA    ; $1197F6-$1197F9 (4 bytes)  object/attribute table, read at $12:AA83, $12:AB78; sized by the emulator reads
-DATA_1197FA:
+SMB2_ObjMain_13_ObjYSpeedTable:
   incbin "!baserom":$0897FA..$0897FC    ; $1197FA-$1197FB (2 bytes)  read at $12:AE52 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_97FC:
   incbin "!baserom":$0897FC..$089800    ; $1197FC-$1197FF (4 bytes)  object/attribute table, read at $12:AE52; sized by the emulator reads
-DATA_119800:
+SMB2_ObjAttr_97FC_Plus04:
   incbin "!baserom":$089800..$089806    ; $119800-$119805 (6 bytes)  follows the table at $11:97FA (read at $12:AE52); no reader of its own found; not read in the emulator runs
-DATA_119806:
+SMB2_ObjMain_13_ObjYLimit:
   incbin "!baserom":$089806..$089807    ; $119806-$119806 (1 bytes)  read at $12:AE45 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9807:
   incbin "!baserom":$089807..$08980C    ; $119807-$11980B (5 bytes)  object/attribute table, read at $12:AE45, $12:AEAF, $12:AEB4; sized by the emulator reads
@@ -2706,53 +2706,53 @@ SMB2_ObjAttr_980C:
   incbin "!baserom":$08980C..$08981F    ; $11980C-$11981E (19 bytes)  bases $11:980C at $12:AF4C, $11:980E at $12:B020, $11:9811 at $12:AFB4, $11:9814 at $12:B006, $11:9819 at $12:B102, $11:981D at $12:B26B; each table runs to the next base
 SMB2_ObjAttr_981F:
   incbin "!baserom":$08981F..$089821    ; $11981F-$119820 (2 bytes)  object/attribute table, read at $12:B295, $12:B29D; sized by the emulator reads
-DATA_119821:
+SMB2_ObjAttr_981F_Plus02:
   incbin "!baserom":$089821..$089822    ; $119821-$119821 (1 bytes)  follows the table at $11:9820 (read at $12:B29D); no reader of its own found; not read in the emulator runs
-DATA_119822:
+SMB2_ObjMain_17_ObjXSpeedTable:
   incbin "!baserom":$089822..$089824    ; $119822-$119823 (2 bytes)  read at $12:B3DB, $12:D8F6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_119824:
+SMB2_ObjMain_17_Limit:
   incbin "!baserom":$089824..$089826    ; $119824-$119825 (2 bytes)  read at $12:B3E0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_119826:
+SMB2_ObjMain_17_ObjYSpeedTable:
   incbin "!baserom":$089826..$089829    ; $119826-$119828 (3 bytes)  read at $12:B3C2, $12:D8DF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_119829:
+SMB2_ObjMain_17_ObjYSpeedLimit:
   incbin "!baserom":$089829..$08982C    ; $119829-$11982B (3 bytes)  read at $12:B3BC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_982C:
   incbin "!baserom":$08982C..$08982E    ; $11982C-$11982D (2 bytes)  object/attribute table, read at $12:B43F; sized by the emulator reads
-DATA_11982E:
+SMB2_ObjAttr_982C_Plus02:
   incbin "!baserom":$08982E..$08982F    ; $11982E-$11982E (1 bytes)  follows the table at $11:982C (read at $12:B43F); no reader of its own found; not read in the emulator runs
-DATA_11982F:
+SMB2_SetupChildType1B_ObjXSpeedTable:
   incbin "!baserom":$08982F..$089830    ; $11982F-$11982F (1 bytes)  read at $12:B685 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9830:
   incbin "!baserom":$089830..$08983A    ; $119830-$119839 (10 bytes)  object/attribute table, read at $12:B685, $12:B6D3; sized by the emulator reads
-DATA_11983A:
+SMB2_ObjAttr_9830_Plus0A:
   incbin "!baserom":$08983A..$08983C    ; $11983A-$11983B (2 bytes)  follows the table at $11:9832 (read at $12:B6D3); no reader of its own found; not read in the emulator runs
-DATA_11983C:
+SMB2_ObjMain_3C_Table:
   incbin "!baserom":$08983C..$08983D    ; $11983C-$11983C (1 bytes)  read at $12:B809, $12:B88C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_983D:
   incbin "!baserom":$08983D..$08986D    ; $11983D-$11986C (48 bytes)  object/attribute table, read at $12:B809, $12:B88C, $12:BA3B; sized by the emulator reads
-DATA_11986D:
+SMB2_ObjAttr_983D_Plus30:
   incbin "!baserom":$08986D..$08986F    ; $11986D-$11986E (2 bytes)  follows the table at $11:983C (read at $12:B809, $12:B88C); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_986F:
   incbin "!baserom":$08986F..$08991E    ; $11986F-$11991D (175 bytes)  object/attribute table, read at $12:C074; sized by the emulator reads
-DATA_11991E:
+SMB2_ObjAttr_986F_PlusAF:
   incbin "!baserom":$08991E..$08993B    ; $11991E-$11993A (29 bytes)  follows the table at $11:986F (read at $12:C074); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_993B:
   incbin "!baserom":$08993B..$089A2D    ; $11993B-$119A2C (242 bytes)  object/attribute table, read at $12:AB02, $12:BD31, $12:BDD8, $12:C079, $12:C126, $12:C12A, $12:C12F, $12:C133 ...; static bound: object type $90,x (0-$46, 71 types) at $12:BD31
-DATA_119A2D:
+SMB2_ObjAttr_993B_PlusF2:
   incbin "!baserom":$089A2D..$089A84    ; $119A2D-$119A83 (87 bytes)  follows the table at $11:9993 (read at $12:C12A, $12:C12F); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9A84:
   incbin "!baserom":$089A84..$089AA6    ; $119A84-$119AA5 (34 bytes)  bases $11:9A84 at $12:C31A, $11:9A8C at $12:C2DD, $11:9A93 at $12:C3FD, $11:9A96 at $12:C40C, $11:9A9A at $12:C424, $11:9AA2 at $12:C560/$12:C5A7; each table runs to the next base
 SMB2_ObjAttr_9AA6:
   incbin "!baserom":$089AA6..$089AAE    ; $119AA6-$119AAD (8 bytes)  object/attribute table, read at $15:D252; sized by the emulator reads
-DATA_119AAE:
+SMB2_ObjAttr_9AA6_Plus08:
   incbin "!baserom":$089AAE..$089AB2    ; $119AAE-$119AB1 (4 bytes)  follows the table at $11:9AA6 (read at $15:D252); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9AB2:
   incbin "!baserom":$089AB2..$089ABA    ; $119AB2-$119AB9 (8 bytes)  object/attribute table, read at $12:C665, $12:C66A, $12:C67B, $12:C680; sized by the emulator reads
-DATA_119ABA:
+SMB2_ObjMain_12_ObjXSpeedTable:
   incbin "!baserom":$089ABA..$089ABB    ; $119ABA-$119ABA (1 bytes)  read at $12:C652 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9ABB:
   incbin "!baserom":$089ABB..$089ABF    ; $119ABB-$119ABE (4 bytes)  object/attribute table, read at $12:C652, $12:C952, $12:CB31, $12:CB6D, $12:CC5A; sized by the emulator reads
-DATA_119ABF:
+SMB2_ObjAttr_9ABB_Plus04:
   incbin "!baserom":$089ABF..$089ACE    ; $119ABF-$119ACD (15 bytes)  follows the table at $11:9ABE (read at $12:CB31, $12:CB6D, $12:CC5A); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9ACE:
   incbin "!baserom":$089ACE..$089B10    ; $119ACE-$119B0F (66 bytes)  bases $11:9ACE at $12:CC38, $11:9ADA at $12:CC3E, $11:9AE6 at $12:CE4B, $11:9AEA at $12:CEF2, $11:9AEB-$11:9AED at $12:CF0B/$12:CF2A/$12:CF45, $11:9AF1 at $12:D235, $11:9AF2 at $12:D28D, $11:9AF4/$11:9AF8/$11:9AFC at $12:D340/$12:D349/$12:D350, $11:9B00/$11:9B02/$11:9B04/$11:9B06 at $12:D3AE/$12:D3B3/$12:D399/$12:D39E, $11:9B08 at $12:D416, $11:9B0C at $12:D422, $11:9B0F at $12:D7EA; each table runs to the next base
@@ -2762,80 +2762,80 @@ SMB2_ObjAttr_9B14:
   incbin "!baserom":$089B14..$089B36    ; $119B14-$119B35 (34 bytes)  bases $11:9B14 at $12:D8F0, $11:9B16 at $12:D8E4, $11:9B17 at $12:D934, $11:9B1A at $12:DB1D, $11:9B1E at $12:DB22, $11:9B22 at $12:DB10, $11:9B2A at $12:DBB1, $11:9B30/$11:9B33 at $14:E787/$14:E78F; each table runs to the next base
 SMB2_ObjAttr_9B36:
   incbin "!baserom":$089B36..$089B37    ; $119B36-$119B36 (1 bytes)  object/attribute table, read at $14:E8F5; sized by the emulator reads
-DATA_119B37:
+SMB2_ObjAttr_9B36_Plus01:
   incbin "!baserom":$089B37..$089B39    ; $119B37-$119B38 (2 bytes)  follows the table at $11:9B36 (read at $14:E8F5); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9B39:
   incbin "!baserom":$089B39..$089B3A    ; $119B39-$119B39 (1 bytes)  object/attribute table, read at $14:E8FD; sized by the emulator reads
-DATA_119B3A:
+SMB2_ObjAttr_9B39_Plus01:
   incbin "!baserom":$089B3A..$089B3C    ; $119B3A-$119B3B (2 bytes)  follows the table at $11:9B39 (read at $14:E8FD); no reader of its own found; not read in the emulator runs
-DATA_119B3C:
+SMB2_Unref_SetScrollFromBit0_0507Table:
   incbin "!baserom":$089B3C..$089B3D    ; $119B3C-$119B3C (1 bytes)  read at $12:F95C, $14:F0F0, $13:F13C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B3D:
   incbin "!baserom":$089B3D..$089B3E    ; $119B3D-$119B3D (1 bytes)  object/attribute table, read at $13:F13C, $14:F0F0, $15:813A; sized by the emulator reads
-DATA_119B3E:
+SMB2_SaveBG2ScrollForSubArea_EntryPageTable:
   incbin "!baserom":$089B3E..$089B3F    ; $119B3E-$119B3E (1 bytes)  read at $13:F158, $13:F169, $13:F16F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B3F:
   incbin "!baserom":$089B3F..$089B40    ; $119B3F-$119B3F (1 bytes)  object/attribute table, read at $12:8025, $12:8129; sized by the emulator reads
-DATA_119B40:
+SMB2_ObjAttr_9B3F_Plus01:
   incbin "!baserom":$089B40..$089B45    ; $119B40-$119B44 (5 bytes)  follows the table at $11:9B3F (read at $12:8025, $12:8129); no reader of its own found; not read in the emulator runs
-DATA_119B45:
+SMB2_PlayerState_Lifting_PlayerFrameTable:
   incbin "!baserom":$089B45..$089B47    ; $119B45-$119B46 (2 bytes)  read at $12:8118 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B47:
   incbin "!baserom":$089B47..$089B4F    ; $119B47-$119B4E (8 bytes)  object/attribute table, read at $12:8118, $12:8153; sized by the emulator reads
-DATA_119B4F:
+SMB2_ObjAttr_9B47_Plus08:
   incbin "!baserom":$089B4F..$089B50    ; $119B4F-$119B4F (1 bytes)  follows the table at $11:9B4D (read at $12:8153); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9B50:
   incbin "!baserom":$089B50..$089B5C    ; $119B50-$119B5B (12 bytes)  object/attribute table, read at $12:819D, $12:E44D; sized by the emulator reads
-DATA_119B5C:
+SMB2_PlayerState_ClimbToArea_042ALimit:
   incbin "!baserom":$089B5C..$089B5E    ; $119B5C-$119B5D (2 bytes)  read at $12:81FB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_119B5E:
+SMB2_PlayerState_ClimbToArea_042BLimit:
   incbin "!baserom":$089B5E..$089B60    ; $119B5E-$119B5F (2 bytes)  read at $12:8203 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_119B60:
+SMB2_PlayerState_ClimbToArea_042BLimit_2:
   incbin "!baserom":$089B60..$089B62    ; $119B60-$119B61 (2 bytes)  read at $12:8219 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B62:
   incbin "!baserom":$089B62..$089B74    ; $119B62-$119B73 (18 bytes)  object/attribute table, read at $12:8255, $12:82F8, $12:8377, $12:83AC, $12:83B0, $12:83FF; sized by the emulator reads
-DATA_119B74:
+SMB2_ObjAttr_9B62_Plus12:
   incbin "!baserom":$089B74..$089B79    ; $119B74-$119B78 (5 bytes)  follows the table at $11:9B6F (read at $12:83FF); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9B79:
   incbin "!baserom":$089B79..$089B7C    ; $119B79-$119B7B (3 bytes)  object/attribute table, read at $12:841D; sized by the emulator reads
-DATA_119B7C:
+SMB2_ThrowCarriedObject_ObjXSpeedTable:
   incbin "!baserom":$089B7C..$089B82    ; $119B7C-$119B81 (6 bytes)  read at $12:8513 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B82:
   incbin "!baserom":$089B82..$089B84    ; $119B82-$119B83 (2 bytes)  object/attribute table, read at $12:8513; sized by the emulator reads
-DATA_119B84:
+SMB2_ThrowCarriedObject_ObjYSpeedTable:
   incbin "!baserom":$089B84..$089B87    ; $119B84-$119B86 (3 bytes)  read at $12:8508 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B87:
   incbin "!baserom":$089B87..$089B88    ; $119B87-$119B87 (1 bytes)  object/attribute table, read at $12:8508; sized by the emulator reads
-DATA_119B88:
+SMB2_ThrowCarriedObject_ObjXTable:
   incbin "!baserom":$089B88..$089B8A    ; $119B88-$119B89 (2 bytes)  read at $12:84F4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B8A:
   incbin "!baserom":$089B8A..$089B9A    ; $119B8A-$119B99 (16 bytes)  object/attribute table, read at $12:862A, $12:8639, $12:8644, $12:8653, $12:8658; sized by the emulator reads
-DATA_119B9A:
+SMB2_PlayerTileCollision_04CCTable:
   incbin "!baserom":$089B9A..$089B9C    ; $119B9A-$119B9B (2 bytes)  read at $12:85D3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_119B9C:
+SMB2_CompareTileSolid_Index:
   incbin "!baserom":$089B9C..$089B9D    ; $119B9C-$119B9C (1 bytes)  read at $13:F9A2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B9D:
   incbin "!baserom":$089B9D..$089B9F    ; $119B9D-$119B9E (2 bytes)  object/attribute table, read at $13:F9A2; sized by the emulator reads
-DATA_119B9F:
+SMB2_PluckObjectFromTile_ObjTypeTable:
   incbin "!baserom":$089B9F..$089BA4    ; $119B9F-$119BA3 (5 bytes)  read at $12:870E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BA4:
   incbin "!baserom":$089BA4..$089BA5    ; $119BA4-$119BA4 (1 bytes)  object/attribute table, read at $12:870E; sized by the emulator reads
-DATA_119BA5:
+SMB2_ObjAttr_9BA4_Plus01:
   incbin "!baserom":$089BA5..$089BAD    ; $119BA5-$119BAC (8 bytes)  follows the table at $11:9B9F (read at $12:870E); no reader of its own found; not read in the emulator runs
-DATA_119BAD:
+SMB2_ScanUpForEntryTile_Limit:
   incbin "!baserom":$089BAD..$089BAE    ; $119BAD-$119BAD (1 bytes)  read at $12:8E9F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BAE:
 ; data, 3939 bytes (extent guessed); from read at $12B1C4
   incbin "!baserom":$089BAE..$089BBA    ; $119BAE-$119BB9 (12 bytes)  object/attribute table, read at $12:885D, $12:88AA, $12:8B81, $12:8B88, $12:8BD3, $12:8E9F, $13:FA02, $13:FA09; sized by the emulator reads
-DATA_119BBA:
+SMB2_ClearPlayerSpeedIntoWall_Table:
   incbin "!baserom":$089BBA..$089BBB    ; $119BBA-$119BBA (1 bytes)  read at $12:8BDE, $12:8BE8, $13:F9C1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BBB:
   incbin "!baserom":$089BBB..$089BBD    ; $119BBB-$119BBC (2 bytes)  object/attribute table, read at $12:8BDE, $12:8BE8, $13:F9C1, $13:F9CB; sized by the emulator reads
-DATA_119BBD:
+SMB2_SetTileAndQueue_VRAMBufferTable:
   incbin "!baserom":$089BBD..$089BBE    ; $119BBD-$119BBD (1 bytes)  read at $12:8C4A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BBE:
   incbin "!baserom":$089BBE..$089BBF    ; $119BBE-$119BBE (1 bytes)  object/attribute table, read at $12:8C4A; sized by the emulator reads
-DATA_119BBF:
+SMB2_ObjAttr_9BBE_Plus01:
   incbin "!baserom":$089BBF..$089BC1    ; $119BBF-$119BC0 (2 bytes)  follows the table at $11:9BBD (read at $12:8C4A); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9BC1:
   incbin "!baserom":$089BC1..$089C17    ; $119BC1-$119C16 (86 bytes)  object/attribute table, read at $12:8CC1, $12:8CD6, $12:8D33, $12:8D41, $12:8D5A; static bound: X = ((0/$0535>>2)+1)*2*8, 4 groups of up to 8 words at $12:8D5A; static bound: words by X 0-6 at $12:8D41; static bound: words by X 0-6 at $12:8D33; static bound: ADC,y at $12:8CD6; static bound: ADC,y at $12:8CC1
@@ -2845,7 +2845,7 @@ SMB2_EndingVRAMBuffer1:
   incbin "!baserom":$089C2D..$08A3EC    ; $119C2D-$11A3EB (1983 bytes)  VRAM strip list for SMB2_NMI_UploadIndirectBuffer ($11:952D), parsed to its $80+ end at $11:A3EB
 SMB2_EndingActorInit:
   incbin "!baserom":$08A3EC..$08A428    ; $11A3EC-$11A427 (60 bytes)  six 10-byte tables ($A3EC/$A3F6/$A400/$A40A/$A414/$A41E) copied to $28/$32/$3C/$46/$85/$64 at $12:925C (X 9-0)
-DATA_11A428:
+SMB2_EndingActorInit_Plus3C:
   incbin "!baserom":$08A428..$08A42B    ; $11A428-$11A42A (3 bytes)  follows the table at $11:A427 (read at $12:9370); no reader of its own found; not read in the emulator runs
 SMB2_EndingActorYOffset:
   incbin "!baserom":$08A42B..$08A435    ; $11A42B-$11A434 (10 bytes)  indexed by $8E at $12:93F4
@@ -2880,19 +2880,19 @@ SMB2_PageMapLo:
 SMB2_PageMapHi:
 ; data, 62 bytes (extent guessed); from read at $12A56C
   incbin "!baserom":$08AB25..$08AB2F    ; $11AB25-$11AB2E (10 bytes)  read at $12:A56C by page $04F0,x (0-9)
-DATA_11AB2F:
+SMB2_ObjectTileCollision_PlayerXSpeedTable:
   incbin "!baserom":$08AB2F..$08AB31    ; $11AB2F-$11AB30 (2 bytes)  read at $12:DE0F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_PlayerPhysics_AB31:
   incbin "!baserom":$08AB31..$08AB35    ; $11AB31-$11AB34 (4 bytes)  player physics table, read at $12:DE40; sized by the emulator reads
-DATA_11AB35:
+SMB2_PlayerPhysics_AB31_Plus04:
   incbin "!baserom":$08AB35..$08AB39    ; $11AB35-$11AB38 (4 bytes)  follows the table at $11:AB31 (read at $12:DE40); no reader of its own found; not read in the emulator runs
 SMB2_PlayerPhysics_AB39:
   incbin "!baserom":$08AB39..$08AB3D    ; $11AB39-$11AB3C (4 bytes)  player physics table, read at $12:DE4E; sized by the emulator reads
-DATA_11AB3D:
+SMB2_PlayerPhysics_AB39_Plus04:
   incbin "!baserom":$08AB3D..$08AB41    ; $11AB3D-$11AB40 (4 bytes)  follows the table at $11:AB39 (read at $12:DE4E); no reader of its own found; not read in the emulator runs
-DATA_11AB41:
+SMB2_ObjContact_00_ObjXSpeedTable:
   incbin "!baserom":$08AB41..$08AB43    ; $11AB41-$11AB42 (2 bytes)  read at $12:E136 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_11AB43:
+SMB2_ObjContact_02_Table:
   incbin "!baserom":$08AB43..$08AB45    ; $11AB43-$11AB44 (2 bytes)  read at $12:E207 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_PlayerPhysics_AB45:
   incbin "!baserom":$08AB45..$08AB47    ; $11AB45-$11AB46 (2 bytes)  player physics table, read at $12:E3B7; sized by the emulator reads
@@ -2925,49 +2925,49 @@ SMB2_MetatileGroups:
   incbin "!baserom":$08AD6C..$08B56C    ; $11AD6C-$11B56B (2048 bytes)  4 groups x 64 metatiles x 8 bytes (4 tile words), [$00],y with y = (tile & $3F)*8 at $14:ECF5
 SMB2_ObjDraw_B56C:
   incbin "!baserom":$08B56C..$08B572    ; $11B56C-$11B571 (6 bytes)  object drawing table, read at $12:E526; sized by the emulator reads
-DATA_11B572:
+SMB2_ObjDraw_B56C_Plus06:
   incbin "!baserom":$08B572..$08B573    ; $11B572-$11B572 (1 bytes)  follows the table at $11:B56B (read at $12:E526); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B573:
   incbin "!baserom":$08B573..$08B668    ; $11B573-$11B667 (245 bytes)  object drawing table, read at $12:E531; sized by the emulator reads
-DATA_11B668:
+SMB2_ObjDraw_B573_PlusF5:
   incbin "!baserom":$08B668..$08B66E    ; $11B668-$11B66D (6 bytes)  follows the table at $11:9986 (read at $12:C1CC); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B66E:
   incbin "!baserom":$08B66E..$08B698    ; $11B66E-$11B697 (42 bytes)  object drawing table, read at $12:E92E, $12:E938, $12:E96B, $12:E97B, $12:E98B, $12:EA14, $12:EA1A, $12:EA20 ...; sized by the emulator reads
-DATA_11B698:
+SMB2_SmallObj_05_Table:
   incbin "!baserom":$08B698..$08B699    ; $11B698-$11B698 (1 bytes)  read at $12:EAAF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B699:
   incbin "!baserom":$08B699..$08B69A    ; $11B699-$11B699 (1 bytes)  object drawing table, read at $12:EAAF; sized by the emulator reads
-DATA_11B69A:
+SMB2_SmallObj_05_Table_2:
   incbin "!baserom":$08B69A..$08B69B    ; $11B69A-$11B69A (1 bytes)  read at $12:EAC2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B69B:
   incbin "!baserom":$08B69B..$08B69F    ; $11B69B-$11B69E (4 bytes)  object drawing table, read at $12:EAC2, $12:EB10; sized by the emulator reads
 SMB2_SingleTileObjectTiles:
   incbin "!baserom":$08B69F..$08B6AF    ; $11B69F-$11B6AE (16 bytes)  read at $12:EBAB by $050F = object low nibble (0-$0F)
-DATA_11B6AF:
+SMB2_SingleTileObjectTiles_Plus10:
   incbin "!baserom":$08B6AF..$08B6B2    ; $11B6AF-$11B6B1 (3 bytes)  follows the table at $11:B6AE (read at $12:EBFF); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6B2:
   incbin "!baserom":$08B6B2..$08B6B4    ; $11B6B2-$11B6B3 (2 bytes)  object drawing table, read at $12:EC3F; sized by the emulator reads
-DATA_11B6B4:
+SMB2_ObjDraw_B6B2_Plus02:
   incbin "!baserom":$08B6B4..$08B6C3    ; $11B6B4-$11B6C2 (15 bytes)  follows the table at $11:B6B2 (read at $12:EC3F); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6C3:
   incbin "!baserom":$08B6C3..$08B6DD    ; $11B6C3-$11B6DC (26 bytes)  object drawing table, read at $12:ED35, $12:ED41, $12:ED4F, $12:ED5D, $12:ED72, $12:ED80, $12:ED95; sized by the emulator reads
-DATA_11B6DD:
+SMB2_ObjDraw_B6C3_Plus1A:
   incbin "!baserom":$08B6DD..$08B6DF    ; $11B6DD-$11B6DE (2 bytes)  follows the table at $11:B6DA (read at $12:ED95); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6DF:
   incbin "!baserom":$08B6DF..$08B6E7    ; $11B6DF-$11B6E6 (8 bytes)  object drawing table, read at $12:EE4B, $12:EE61, $12:EE78; sized by the emulator reads
-DATA_11B6E7:
+SMB2_ObjDraw_B6DF_Plus08:
   incbin "!baserom":$08B6E7..$08B6ED    ; $11B6E7-$11B6EC (6 bytes)  follows the table at $11:B6E4 (read at $12:EE78); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6ED:
   incbin "!baserom":$08B6ED..$08B714    ; $11B6ED-$11B713 (39 bytes)  object drawing table, read at $12:EF2C, $12:EF3F, $12:EF52, $12:EFA3, $12:EFAE; sized by the emulator reads
-DATA_11B714:
+SMB2_DrawCappedRow_B714_Table:
   incbin "!baserom":$08B714..$08B716    ; $11B714-$11B715 (2 bytes)  read at $12:EFCE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B716:
   incbin "!baserom":$08B716..$08B719    ; $11B716-$11B718 (3 bytes)  object drawing table, read at $12:EFCE; sized by the emulator reads
-DATA_11B719:
+SMB2_DrawCappedRow_B714_Table_2:
   incbin "!baserom":$08B719..$08B71B    ; $11B719-$11B71A (2 bytes)  read at $12:EFDE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B71B:
   incbin "!baserom":$08B71B..$08B71E    ; $11B71B-$11B71D (3 bytes)  object drawing table, read at $12:EFDE; sized by the emulator reads
-DATA_11B71E:
+SMB2_DrawCappedRow_B714_Table_3:
   incbin "!baserom":$08B71E..$08B720    ; $11B71E-$11B71F (2 bytes)  read at $12:EFEE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B720:
   incbin "!baserom":$08B720..$08B731    ; $11B720-$11B730 (17 bytes)  object drawing table, read at $12:EFEE, $12:F045, $12:F059; sized by the emulator reads
@@ -3005,7 +3005,7 @@ SMB2_CharPalettes:
   incbin "!baserom":$08BA9C..$08BB1C    ; $11BA9C-$11BB1B (128 bytes)  $8F*32, 16 words -> $12D0 at $12:FA26
 SMB2_AreaSpritePalettes:
   incbin "!baserom":$08BB1C..$08BB3C    ; $11BB1C-$11BB3B (32 bytes)  X = $7E..0 words -> $0C20 at $12:F372 ($11:BB3C-$BB5B also read at $14:DC6F)
-DATA_11BB3C:
+SMB2_LoadPalette_11BB3C_PaletteBufferTable:
 ; data, 96 bytes (extent guessed); from read at $14DC6F
   incbin "!baserom":$08BB3C..$08BB9C    ; $11BB3C-$11BB9B (96 bytes)
 SMB2_InitVars_0050:
@@ -3048,7 +3048,7 @@ SMB2_NMIBufferPtrs11:
   incbin "!baserom":$08C1D0..$08C221    ; $11C1D0-$11C220 (81 bytes)  27 3-byte pointers ($11:801B/$8020/$8025 X = $11*3); ends at its first ROM target $11:C221
 SMB2_NMIBuffer_C221:
   incbin "!baserom":$08C221..$08C6AB    ; $11C221-$11C6AA (1162 bytes)  strip list 3 of $11:C1D0, parses to its terminator at $11:C70B ($11:C6AB part also read at $11:8B16)
-DATA_11C6AB:
+SMB2_QueueCharSelectUnhighlight_VRAMBufferTable:
 ; data, 777 bytes (extent guessed); from read at $118B16
   incbin "!baserom":$08C6AB..$08C70C    ; $11C6AB-$11C70B (97 bytes)
 SMB2_NMIBuffer_C70C:
@@ -3058,7 +3058,7 @@ SMB2_NMIBuffers_C88D:
 SMB2_WorldFirstLevel:
 ; data, 1 bytes (extent guessed); from read at $118175
   incbin "!baserom":$08C9B4..$08C9B5    ; $11C9B4-$11C9B4 (1 bytes)  by world $0635 at $11:8175, and X+1 at $11:8863 (world 6 reads $11:C9BB)
-DATA_11C9B5:
+SMB2_BuildTitleCardBuffer_Temp03Table:
 ; data, 63 bytes (extent guessed); from read at $118863
   incbin "!baserom":$08C9B5..$08C9BC    ; $11C9B5-$11C9BB (7 bytes)
   incbin "!baserom":$08C9BC..$08C9F4    ; $11C9BC-$11C9F3 (56 bytes)
@@ -3070,45 +3070,45 @@ SMB2_CharSelectTileB:
   incbin "!baserom":$08C9F8..$08C9FC    ; $11C9F8-$11C9FB (4 bytes)  by $8F at $14:D218
 SMB2_NMIBuffer_C9FC:
   incbin "!baserom":$08C9FC..$08CAF3    ; $11C9FC-$11CAF2 (247 bytes)  strip list 5 of $11:C1D0 (list 7 starts inside it at $11:CAAA), to its terminator at $11:CAF2
-DATA_11CAF3:
+SMB2_NMIBuffer_C9FC_PlusF7:
   incbin "!baserom":$08CAF3..$08CAF5    ; $11CAF3-$11CAF4 (2 bytes)  follows the table at $11:C9F8 (read at $14:D218); no reader of its own found; not read in the emulator runs
-DATA_11CAF5:
+SMB2_BonusChanceSpin_VRAMListIDTable:
   incbin "!baserom":$08CAF5..$08CAF7    ; $11CAF5-$11CAF6 (2 bytes)  read at $11:8F77 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CAF7:
   incbin "!baserom":$08CAF7..$08CAF9    ; $11CAF7-$11CAF8 (2 bytes)  table, read at $11:908A; sized by the emulator reads
-DATA_11CAF9:
+SMB2_BonusChanceSpin_VRAMListIDTable_2:
   incbin "!baserom":$08CAF9..$08CAFD    ; $11CAF9-$11CAFC (4 bytes)  read at $11:902A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CAFD:
   incbin "!baserom":$08CAFD..$08CB01    ; $11CAFD-$11CB00 (4 bytes)  table, read at $12:857D, $12:DE66; sized by the emulator reads
-DATA_11CB01:
+SMB2_Tbl11_CAFD_Plus04:
   incbin "!baserom":$08CB01..$08CB02    ; $11CB01-$11CB01 (1 bytes)  follows the table at $11:CAFD (read at $12:857D, $12:DE66); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB02:
   incbin "!baserom":$08CB02..$08CB03    ; $11CB02-$11CB02 (1 bytes)  table, read at $12:DE66; sized by the emulator reads
-DATA_11CB03:
+SMB2_LimitPlayerSpeedAndThrow_Index:
   incbin "!baserom":$08CB03..$08CB07    ; $11CB03-$11CB06 (4 bytes)  read at $12:8493 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CB07:
   incbin "!baserom":$08CB07..$08CB0B    ; $11CB07-$11CB0A (4 bytes)  table, read at $12:8163, $12:866A, $12:DE66; sized by the emulator reads
-DATA_11CB0B:
+SMB2_Tbl11_CB07_Plus04:
   incbin "!baserom":$08CB0B..$08CB0E    ; $11CB0B-$11CB0D (3 bytes)  follows the table at $11:CB03 (read at $12:8493); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB0E:
   incbin "!baserom":$08CB0E..$08CB4A    ; $11CB0E-$11CB49 (60 bytes)  table, read at $13:F908; sized by the emulator reads
-DATA_11CB4A:
+SMB2_Tbl11_CB0E_Plus3C:
   incbin "!baserom":$08CB4A..$08CB56    ; $11CB4A-$11CB55 (12 bytes)  follows the table at $11:CB03 (read at $12:8493); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB56:
   incbin "!baserom":$08CB56..$08CB92    ; $11CB56-$11CB91 (60 bytes)  table, read at $13:F92E; sized by the emulator reads
-DATA_11CB92:
+SMB2_Tbl11_CB56_Plus3C:
   incbin "!baserom":$08CB92..$08CB9E    ; $11CB92-$11CB9D (12 bytes)  follows the table at $11:CB03 (read at $12:8493); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB9E:
 ; data, 80 bytes (extent guessed); from read at $12FA83
   incbin "!baserom":$08CB9E..$08CBEE    ; $11CB9E-$11CBED (80 bytes)  table, read at $12:E0CF, $12:FA83, $14:E0A0; sized by the emulator reads
-DATA_11CBEE:
+SMB2_RefillPlayerHealth_HealthTable:
 ; data, 371 bytes (extent guessed); from read at $14E0A0
   incbin "!baserom":$08CBEE..$08CBEF    ; $11CBEE-$11CBEE (1 bytes)
-DATA_11CBEF:
+SMB2_RefillPlayerHealth_HealthTable_Plus01:
   incbin "!baserom":$08CBEF..$08CBF1    ; $11CBEF-$11CBF0 (2 bytes)  follows the table at $11:CBEE (read at $12:E0CF, $14:E0A0); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CBF1:
   incbin "!baserom":$08CBF1..$08CBF4    ; $11CBF1-$11CBF3 (3 bytes)  table, read at $12:8149, $14:E11A, $14:E12D; sized by the emulator reads
-DATA_11CBF4:
+SMB2_Tbl11_CBF1_Plus03:
   incbin "!baserom":$08CBF4..$08CC03    ; $11CBF4-$11CC02 (15 bytes)  follows the table at $11:CBF1 (read at $12:8149); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CC03:
   incbin "!baserom":$08CC03..$08CC45    ; $11CC03-$11CC44 (66 bytes)  table, read at $12:9CA7, $14:E16A, $14:E4C2, $14:E5D0, $14:E5F0; sized by the emulator reads
@@ -3123,74 +3123,74 @@ SMB2_Tbl11_CD1A:
 SMB2_Tbl11_CD61:
 ; data, 114 bytes (extent guessed); from read at $12FA9F
   incbin "!baserom":$08CD61..$08CDAB    ; $11CD61-$11CDAA (74 bytes)  table, read at $12:FA9F, $13:F9A7; sized by the emulator reads
-DATA_11CDAB:
+SMB2_Tbl11_CD61_Plus4A:
   incbin "!baserom":$08CDAB..$08CDAC    ; $11CDAB-$11CDAB (1 bytes)  follows the table at $11:CDA8 (read at $13:F9A7); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CDAC:
   incbin "!baserom":$08CDAC..$08CDD3    ; $11CDAC-$11CDD2 (39 bytes)  table, read at $11:8D47, $11:8D61, $11:8D67, $11:8D6D, $12:FABA, $13:F9A7; static bound: warp destination world, Y = world $0635 (0-6) at $11:8D47; static bound: words, Y = (warp world - 3)*2 (worlds 3-6) at $11:8D61; static bound: words, same Y at $11:8D67; static bound: words, same Y at $11:8D6D
-DATA_11CDD3:
+SMB2_LoadCharacterStats_144ETable:
 ; data, 157 bytes (extent guessed); from read at $12FABA
   incbin "!baserom":$08CDD3..$08CE40    ; $11CDD3-$11CE3F (109 bytes)
-DATA_11CE40:
+SMB2_WriteFlaggedObjectTiles_Index:
   incbin "!baserom":$08CE40..$08CE48    ; $11CE40-$11CE47 (8 bytes)  read at $12:A4E8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CE48:
   incbin "!baserom":$08CE48..$08CE67    ; $11CE48-$11CE66 (31 bytes)  table, read at $14:E45B, $14:E463; sized by the emulator reads
-DATA_11CE67:
+SMB2_Tbl11_CE48_Plus1F:
   incbin "!baserom":$08CE67..$08CE68    ; $11CE67-$11CE67 (1 bytes)  follows the table at $11:CE58 (read at $14:E463); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CE68:
   incbin "!baserom":$08CE68..$08CE70    ; $11CE68-$11CE6F (8 bytes)  table, read at $13:F01A, $13:F021, $13:F028, $13:F512, $13:F51C, $14:D057, $14:D05E, $14:D065 ...; static bound: colour words, X = 0 or 4 at $14:D057; static bound: X = 0 or 4 at $14:D05E; static bound: X = 0 or 4 at $14:D065; static bound: X = 0 or 4 at $14:D06C; static bound: X = 2 or 4 at $14:D0DC; static bound: X = area $0535 (0-9) at $13:F512; static bound: X = area $0535 (0-9) at $13:F51C
-DATA_11CE70:
+SMB2_BonusFlashPalette_PaletteBufferTable:
 ; data, 6 bytes (extent guessed); from read at $14D057
   incbin "!baserom":$08CE70..$08CE76    ; $11CE70-$11CE75 (6 bytes)
-DATA_11CE76:
+SMB2_BonusFlashPalette_PaletteBufferTable_2:
 ; data, 6 bytes (extent guessed); from read at $14D05E
   incbin "!baserom":$08CE76..$08CE7C    ; $11CE76-$11CE7B (6 bytes)
-DATA_11CE7C:
+SMB2_BonusFlashPalette_PaletteBufferTable_3:
 ; data, 6 bytes (extent guessed); from read at $14D065
   incbin "!baserom":$08CE7C..$08CE82    ; $11CE7C-$11CE81 (6 bytes)
-DATA_11CE82:
+SMB2_BonusFlashPalette_PaletteBufferTable_4:
 ; data, 6 bytes (extent guessed); from read at $14D06C
   incbin "!baserom":$08CE82..$08CE88    ; $11CE82-$11CE87 (6 bytes)
-DATA_11CE88:
+SMB2_SetBonusBlinkColor_PaletteBufferTable:
 ; data, 6 bytes (extent guessed); from read at $14D0DC
   incbin "!baserom":$08CE88..$08CE8E    ; $11CE88-$11CE8D (6 bytes)
-DATA_11CE8E:
+SMB2_DrawInitialHorizScreen_BG2_0257Table:
 ; data, 10 bytes (extent guessed); from read at $13F01A
   incbin "!baserom":$08CE8E..$08CE98    ; $11CE8E-$11CE97 (10 bytes)
-DATA_11CE98:
+SMB2_DrawInitialHorizScreen_BG2_0258Table:
 ; data, 10 bytes (extent guessed); from read at $13F021
   incbin "!baserom":$08CE98..$08CEA2    ; $11CE98-$11CEA1 (10 bytes)
-DATA_11CEA2:
+SMB2_DrawInitialHorizScreen_BG2_0259Table:
 ; data, 10 bytes (extent guessed); from read at $13F028
   incbin "!baserom":$08CEA2..$08CEAC    ; $11CEA2-$11CEAB (10 bytes)
-DATA_11CEAC:
+SMB2_DrawInitialVertScreen_BG2_0257Table:
 ; data, 10 bytes (extent guessed); from read at $13F512
   incbin "!baserom":$08CEAC..$08CEB6    ; $11CEAC-$11CEB5 (10 bytes)
-DATA_11CEB6:
+SMB2_DrawInitialVertScreen_BG2_0259Table:
 ; data, 92 bytes (extent guessed); from read at $13F51C
   incbin "!baserom":$08CEB6..$08CEC0    ; $11CEB6-$11CEBF (10 bytes)
   incbin "!baserom":$08CEC0..$08CF12    ; $11CEC0-$11CF11 (82 bytes)
 SMB2_Tbl11_CF12:
 ; data, 8 bytes (extent guessed); from read at $12FEFE
   incbin "!baserom":$08CF12..$08CF1A    ; $11CF12-$11CF19 (8 bytes)  table, read at $12:F4F8, $12:FCAA, $12:FCB8, $12:FDA4, $12:FEFE, $12:FF07, $12:FF10, $12:FF3F ...; sized by the emulator reads
-DATA_11CF1A:
+SMB2_CheckGroundTileException_LevelLimit:
 ; data, 8 bytes (extent guessed); from read at $12FF07
   incbin "!baserom":$08CF1A..$08CF22    ; $11CF1A-$11CF21 (8 bytes)
-DATA_11CF22:
+SMB2_CheckGroundTileException_AreaLimit:
 ; data, 8 bytes (extent guessed); from read at $12FF10
   incbin "!baserom":$08CF22..$08CF2A    ; $11CF22-$11CF29 (8 bytes)
-DATA_11CF2A:
+SMB2_SubstGroundTileLevel0B1_Limit:
 ; data, 3 bytes (extent guessed); from read at $12FF3F
   incbin "!baserom":$08CF2A..$08CF2D    ; $11CF2A-$11CF2C (3 bytes)
-DATA_11CF2D:
+SMB2_SubstGroundTileLevel0B1_Table:
 ; data, 3 bytes (extent guessed); from read at $12FF45
   incbin "!baserom":$08CF2D..$08CF30    ; $11CF2D-$11CF2F (3 bytes)
-DATA_11CF30:
+SMB2_LoadLevelAreas_02E5Table:
 ; data, 20 bytes (extent guessed); from read at $12F4F8
   incbin "!baserom":$08CF30..$08CF44    ; $11CF30-$11CF43 (20 bytes)
-DATA_11CF44:
+SMB2_ClearTile56InListedAreas_LevelLimit:
 ; data, 7 bytes (extent guessed); from read at $12FCAA
   incbin "!baserom":$08CF44..$08CF4B    ; $11CF44-$11CF4A (7 bytes)
-DATA_11CF4B:
+SMB2_ClearTile56InListedAreas_AreaLimit:
 ; data, 7 bytes (extent guessed); from read at $12FCB8
   incbin "!baserom":$08CF4B..$08CF52    ; $11CF4B-$11CF51 (7 bytes)
 SMB2_AreaColorHDMASet:
@@ -3199,886 +3199,886 @@ SMB2_AreaColorHDMASet:
 SMB2_Tbl11_D01A:
 ; data, 10 bytes (extent guessed); from read at $15801A
   incbin "!baserom":$08D01A..$08D024    ; $11D01A-$11D023 (10 bytes)  table, read at $15:801A, $15:8021, $15:8028; sized by the emulator reads (three 10-entry tables; $15:8512/$15:851C read SMB2_AreaInitPlayerVars after it)
-DATA_11D024:
+SMB2_DrawInitialHorizScreen_BG3_0726Table:
 ; data, 10 bytes (extent guessed); from read at $158021
   incbin "!baserom":$08D024..$08D02E    ; $11D024-$11D02D (10 bytes)
-DATA_11D02E:
+SMB2_DrawInitialHorizScreen_BG3_0727Table:
 ; data, 10 bytes (extent guessed); from read at $158028
   incbin "!baserom":$08D02E..$08D038    ; $11D02E-$11D037 (10 bytes)
 SMB2_AreaInitPlayerVars:
 ; data, 10 bytes (extent guessed); from read at $158512
   incbin "!baserom":$08D038..$08D042    ; $11D038-$11D041 (10 bytes)  two 10-entry tables (X = area $0535 0-9) at $15:8512/$15:851C, like the three at $11:D01A
-DATA_11D042:
+SMB2_DrawInitialVertScreen_BG3_0727Table:
 ; data, 86 bytes (extent guessed); from read at $15851C
   incbin "!baserom":$08D042..$08D04C    ; $11D042-$11D04B (10 bytes)
 SMB2_Tbl11_D04C:
   incbin "!baserom":$08D04C..$08D064    ; $11D04C-$11D063 (24 bytes)  table, read at $12:F077; sized by the emulator reads
-DATA_11D064:
+SMB2_Tbl11_D04C_Plus18:
   incbin "!baserom":$08D064..$08D098    ; $11D064-$11D097 (52 bytes)  $FF fill (nothing reads it)
-BIN_11D098:
+SMB2_Area_FirstByLevel:
 ; bin, 21 bytes (exact); from SMB2_Area per-level index, read at $12F465
   incbin "!baserom":$08D098..$08D0AD    ; $11D098-$11D0AC (21 bytes)
-PTRS_11D0AD:
+SMB2_Area_PtrsLo:
 ; ptrtable, 210 bytes (exact); from SMB2_Area pointer table, read at $12F50E
   incbin "!baserom":$08D0AD..$08D17F    ; $11D0AD-$11D17E (210 bytes)
-PTRS_11D17F:
+SMB2_Area_PtrsHi:
 ; ptrtable, 210 bytes (exact); from SMB2_Area pointer table, read at $12F514
   incbin "!baserom":$08D17F..$08D251    ; $11D17F-$11D250 (210 bytes)
-LEVEL_11D251:
+SMB2_Level00_Area0_Objects:
 ; level, 33 bytes (exact); from SMB2_Area entry 0
   incbin "!baserom":$08D251..$08D272    ; $11D251-$11D271 (33 bytes)
-LEVEL_11D272:
+SMB2_Level00_Area1_Objects:
 ; level, 80 bytes (exact); from SMB2_Area entry 1
   incbin "!baserom":$08D272..$08D2C2    ; $11D272-$11D2C1 (80 bytes)
-LEVEL_11D2C2:
+SMB2_Level00_Area2_Objects:
 ; level, 169 bytes (exact); from SMB2_Area entry 2
   incbin "!baserom":$08D2C2..$08D36B    ; $11D2C2-$11D36A (169 bytes)
-LEVEL_11D36B:
+SMB2_Level00_Area3_Objects:
 ; level, 50 bytes (exact); from SMB2_Area entry 3
   incbin "!baserom":$08D36B..$08D39D    ; $11D36B-$11D39C (50 bytes)
-LEVEL_11D39D:
+SMB2_Level00_Area4_Objects:
 ; level, 32 bytes (exact); from SMB2_Area entry 4
   incbin "!baserom":$08D39D..$08D3BD    ; $11D39D-$11D3BC (32 bytes)
-LEVEL_11D3BD:
+SMB2_Level00_Area5_Objects:
 ; level, 61 bytes (exact); from SMB2_Area entry 5
   incbin "!baserom":$08D3BD..$08D3FA    ; $11D3BD-$11D3F9 (61 bytes)
-LEVEL_11D3FA:
+SMB2_Level01_Area0_Objects:
 ; level, 127 bytes (exact); from SMB2_Area entry 10
   incbin "!baserom":$08D3FA..$08D479    ; $11D3FA-$11D478 (127 bytes)
-LEVEL_11D479:
+SMB2_Level01_Area1_Objects:
 ; level, 83 bytes (exact); from SMB2_Area entry 11
   incbin "!baserom":$08D479..$08D4CC    ; $11D479-$11D4CB (83 bytes)
-LEVEL_11D4CC:
+SMB2_Level01_Area2_Objects:
 ; level, 71 bytes (exact); from SMB2_Area entry 12
   incbin "!baserom":$08D4CC..$08D513    ; $11D4CC-$11D512 (71 bytes)
-LEVEL_11D513:
+SMB2_Level01_Area3_Objects:
 ; level, 36 bytes (exact); from SMB2_Area entry 13
   incbin "!baserom":$08D513..$08D537    ; $11D513-$11D536 (36 bytes)
-LEVEL_11D537:
+SMB2_Level01_Area4_Objects:
 ; level, 33 bytes (exact); from SMB2_Area entry 14
   incbin "!baserom":$08D537..$08D558    ; $11D537-$11D557 (33 bytes)
-LEVEL_11D558:
+SMB2_Level01_Area5_Objects:
 ; level, 177 bytes (exact); from SMB2_Area entry 15
   incbin "!baserom":$08D558..$08D609    ; $11D558-$11D608 (177 bytes)
-LEVEL_11D609:
+SMB2_Level02_Area1_Objects:
 ; level, 23 bytes (exact); from SMB2_Area entry 21
   incbin "!baserom":$08D609..$08D620    ; $11D609-$11D61F (23 bytes)
-LEVEL_11D620:
+SMB2_Level02_Area2_Objects:
 ; level, 133 bytes (exact); from SMB2_Area entry 22
   incbin "!baserom":$08D620..$08D6A5    ; $11D620-$11D6A4 (133 bytes)
-LEVEL_11D6A5:
+SMB2_Level02_Area3_Objects:
 ; level, 117 bytes (exact); from SMB2_Area entry 23
   incbin "!baserom":$08D6A5..$08D71A    ; $11D6A5-$11D719 (117 bytes)
-LEVEL_11D71A:
+SMB2_Level02_Area4_Objects:
 ; level, 39 bytes (exact); from SMB2_Area entry 24
   incbin "!baserom":$08D71A..$08D741    ; $11D71A-$11D740 (39 bytes)
-LEVEL_11D741:
+SMB2_Level03_Area0_Objects:
 ; level, 142 bytes (exact); from SMB2_Area entry 30
   incbin "!baserom":$08D741..$08D7CF    ; $11D741-$11D7CE (142 bytes)
-LEVEL_11D7CF:
+SMB2_Level03_Area1_Objects:
 ; level, 42 bytes (exact); from SMB2_Area entry 31
   incbin "!baserom":$08D7CF..$08D7F9    ; $11D7CF-$11D7F8 (42 bytes)
-LEVEL_11D7F9:
+SMB2_Level03_Area2_Objects:
 ; level, 36 bytes (exact); from SMB2_Area entry 32
   incbin "!baserom":$08D7F9..$08D81D    ; $11D7F9-$11D81C (36 bytes)
-LEVEL_11D81D:
+SMB2_Level03_Area4_Objects:
 ; level, 41 bytes (exact); from SMB2_Area entry 34
   incbin "!baserom":$08D81D..$08D846    ; $11D81D-$11D845 (41 bytes)
-LEVEL_11D846:
+SMB2_Level04_Area0_Objects:
 ; level, 23 bytes (exact); from SMB2_Area entry 40
   incbin "!baserom":$08D846..$08D85D    ; $11D846-$11D85C (23 bytes)
-LEVEL_11D85D:
+SMB2_Level04_Area1_Objects:
 ; level, 160 bytes (exact); from SMB2_Area entry 41
   incbin "!baserom":$08D85D..$08D8FD    ; $11D85D-$11D8FC (160 bytes)
-LEVEL_11D8FD:
+SMB2_Level04_Area2_Objects:
 ; level, 72 bytes (exact); from SMB2_Area entry 42
   incbin "!baserom":$08D8FD..$08D945    ; $11D8FD-$11D944 (72 bytes)
-LEVEL_11D945:
+SMB2_Level04_Area3_Objects:
 ; level, 75 bytes (exact); from SMB2_Area entry 43
   incbin "!baserom":$08D945..$08D990    ; $11D945-$11D98F (75 bytes)
-LEVEL_11D990:
+SMB2_Level04_Area4_Objects:
 ; level, 41 bytes (exact); from SMB2_Area entry 44
   incbin "!baserom":$08D990..$08D9B9    ; $11D990-$11D9B8 (41 bytes)
-LEVEL_11D9B9:
+SMB2_Level04_Area5_Objects:
 ; level, 43 bytes (exact); from SMB2_Area entry 45
   incbin "!baserom":$08D9B9..$08D9E4    ; $11D9B9-$11D9E3 (43 bytes)
-LEVEL_11D9E4:
+SMB2_Level05_Area0_Objects:
 ; level, 18 bytes (exact); from SMB2_Area entry 50
   incbin "!baserom":$08D9E4..$08D9F6    ; $11D9E4-$11D9F5 (18 bytes)
-LEVEL_11D9F6:
+SMB2_Level05_Area1_Objects:
 ; level, 183 bytes (exact); from SMB2_Area entry 51
   incbin "!baserom":$08D9F6..$08DAAD    ; $11D9F6-$11DAAC (183 bytes)
-LEVEL_11DAAD:
+SMB2_Level05_Area2_Objects:
 ; level, 24 bytes (exact); from SMB2_Area entry 52
   incbin "!baserom":$08DAAD..$08DAC5    ; $11DAAD-$11DAC4 (24 bytes)
-LEVEL_11DAC5:
+SMB2_Level05_Area3_Objects:
 ; level, 85 bytes (exact); from SMB2_Area entry 53
   incbin "!baserom":$08DAC5..$08DB1A    ; $11DAC5-$11DB19 (85 bytes)
-LEVEL_11DB1A:
+SMB2_Level05_Area4_Objects:
 ; level, 39 bytes (exact); from SMB2_Area entry 54
   incbin "!baserom":$08DB1A..$08DB41    ; $11DB1A-$11DB40 (39 bytes)
-LEVEL_11DB41:
+SMB2_Level05_Area5_Objects:
 ; level, 100 bytes (exact); from SMB2_Area entry 55
   incbin "!baserom":$08DB41..$08DBA5    ; $11DB41-$11DBA4 (100 bytes)
-LEVEL_11DBA5:
+SMB2_Level05_Area6_Objects:
 ; level, 41 bytes (exact); from SMB2_Area entry 56
   incbin "!baserom":$08DBA5..$08DBCE    ; $11DBA5-$11DBCD (41 bytes)
-LEVEL_11DBCE:
+SMB2_Level05_Area7_Objects:
 ; level, 27 bytes (exact); from SMB2_Area entry 57
   incbin "!baserom":$08DBCE..$08DBE9    ; $11DBCE-$11DBE8 (27 bytes)
-LEVEL_11DBE9:
+SMB2_Level06_Area0_Objects:
 ; level, 33 bytes (exact); from SMB2_Area entry 60
   incbin "!baserom":$08DBE9..$08DC0A    ; $11DBE9-$11DC09 (33 bytes)
-LEVEL_11DC0A:
+SMB2_Level06_Area1_Objects:
 ; level, 86 bytes (exact); from SMB2_Area entry 61
   incbin "!baserom":$08DC0A..$08DC60    ; $11DC0A-$11DC5F (86 bytes)
-LEVEL_11DC60:
+SMB2_Level06_Area2_Objects:
 ; level, 27 bytes (exact); from SMB2_Area entry 62
   incbin "!baserom":$08DC60..$08DC7B    ; $11DC60-$11DC7A (27 bytes)
-LEVEL_11DC7B:
+SMB2_Level06_Area3_Objects:
 ; level, 117 bytes (exact); from SMB2_Area entry 63
   incbin "!baserom":$08DC7B..$08DCF0    ; $11DC7B-$11DCEF (117 bytes)
-LEVEL_11DCF0:
+SMB2_Level06_Area4_Objects:
 ; level, 50 bytes (exact); from SMB2_Area entry 64
   incbin "!baserom":$08DCF0..$08DD22    ; $11DCF0-$11DD21 (50 bytes)
-LEVEL_11DD22:
+SMB2_Level06_Area5_Objects:
 ; level, 165 bytes (exact); from SMB2_Area entry 65
   incbin "!baserom":$08DD22..$08DDC7    ; $11DD22-$11DDC6 (165 bytes)
-LEVEL_11DDC7:
+SMB2_Level07_Area1_Objects:
 ; level, 170 bytes (exact); from SMB2_Area entry 71
   incbin "!baserom":$08DDC7..$08DE71    ; $11DDC7-$11DE70 (170 bytes)
-LEVEL_11DE71:
+SMB2_Level07_Area2_Objects:
 ; level, 38 bytes (exact); from SMB2_Area entry 72
   incbin "!baserom":$08DE71..$08DE97    ; $11DE71-$11DE96 (38 bytes)
-LEVEL_11DE97:
+SMB2_Level07_Area3_Objects:
 ; level, 22 bytes (exact); from SMB2_Area entry 73
   incbin "!baserom":$08DE97..$08DEAD    ; $11DE97-$11DEAC (22 bytes)
-LEVEL_11DEAD:
+SMB2_Level08_Area1_Objects:
 ; level, 47 bytes (exact); from SMB2_Area entry 81
   incbin "!baserom":$08DEAD..$08DEDC    ; $11DEAD-$11DEDB (47 bytes)
-LEVEL_11DEDC:
+SMB2_Level08_Area2_Objects:
 ; level, 70 bytes (exact); from SMB2_Area entry 82
   incbin "!baserom":$08DEDC..$08DF22    ; $11DEDC-$11DF21 (70 bytes)
-LEVEL_11DF22:
+SMB2_Level08_Area3_Objects:
 ; level, 205 bytes (exact); from SMB2_Area entry 83
   incbin "!baserom":$08DF22..$08DFEF    ; $11DF22-$11DFEE (205 bytes)
-LEVEL_11DFEF:
+SMB2_Level08_Area4_Objects:
 ; level, 93 bytes (exact); from SMB2_Area entry 84
   incbin "!baserom":$08DFEF..$08E04C    ; $11DFEF-$11E04B (93 bytes)
-LEVEL_11E04C:
+SMB2_Level08_Area5_Objects:
 ; level, 95 bytes (exact); from SMB2_Area entry 85
   incbin "!baserom":$08E04C..$08E0AB    ; $11E04C-$11E0AA (95 bytes)
-LEVEL_11E0AB:
+SMB2_Level08_Area6_Objects:
 ; level, 19 bytes (exact); from SMB2_Area entry 86
   incbin "!baserom":$08E0AB..$08E0BE    ; $11E0AB-$11E0BD (19 bytes)
-LEVEL_11E0BE:
+SMB2_Level08_Area7_Objects:
 ; level, 67 bytes (exact); from SMB2_Area entry 87
   incbin "!baserom":$08E0BE..$08E101    ; $11E0BE-$11E100 (67 bytes)
-LEVEL_11E101:
+SMB2_Level08_Area8_Objects:
 ; level, 24 bytes (exact); from SMB2_Area entry 88
   incbin "!baserom":$08E101..$08E119    ; $11E101-$11E118 (24 bytes)
-LEVEL_11E119:
+SMB2_Level09_Area0_Objects:
 ; level, 109 bytes (exact); from SMB2_Area entry 90
   incbin "!baserom":$08E119..$08E186    ; $11E119-$11E185 (109 bytes)
-LEVEL_11E186:
+SMB2_Level09_Area1_Objects:
 ; level, 127 bytes (exact); from SMB2_Area entry 91
   incbin "!baserom":$08E186..$08E205    ; $11E186-$11E204 (127 bytes)
-LEVEL_11E205:
+SMB2_Level09_Area2_Objects:
 ; level, 18 bytes (exact); from SMB2_Area entry 92
   incbin "!baserom":$08E205..$08E217    ; $11E205-$11E216 (18 bytes)
-LEVEL_11E217:
+SMB2_Level0A_Area1_Objects:
 ; level, 96 bytes (exact); from SMB2_Area entry 101
   incbin "!baserom":$08E217..$08E277    ; $11E217-$11E276 (96 bytes)
-LEVEL_11E277:
+SMB2_Level0A_Area2_Objects:
 ; level, 144 bytes (exact); from SMB2_Area entry 102
   incbin "!baserom":$08E277..$08E307    ; $11E277-$11E306 (144 bytes)
-LEVEL_11E307:
+SMB2_Level0A_Area3_Objects:
 ; level, 51 bytes (exact); from SMB2_Area entry 103
   incbin "!baserom":$08E307..$08E33A    ; $11E307-$11E339 (51 bytes)
-LEVEL_11E33A:
+SMB2_Level0A_Area4_Objects:
 ; level, 40 bytes (exact); from SMB2_Area entry 104
   incbin "!baserom":$08E33A..$08E362    ; $11E33A-$11E361 (40 bytes)
-LEVEL_11E362:
+SMB2_Level0B_Area0_Objects:
 ; level, 19 bytes (exact); from SMB2_Area entry 110
   incbin "!baserom":$08E362..$08E375    ; $11E362-$11E374 (19 bytes)
-LEVEL_11E375:
+SMB2_Level0B_Area1_Objects:
 ; level, 114 bytes (exact); from SMB2_Area entry 111
   incbin "!baserom":$08E375..$08E3E7    ; $11E375-$11E3E6 (114 bytes)
-LEVEL_11E3E7:
+SMB2_Level0B_Area2_Objects:
 ; level, 125 bytes (exact); from SMB2_Area entry 112
   incbin "!baserom":$08E3E7..$08E464    ; $11E3E7-$11E463 (125 bytes)
-LEVEL_11E464:
+SMB2_Level0B_Area3_Objects:
 ; level, 83 bytes (exact); from SMB2_Area entry 113
   incbin "!baserom":$08E464..$08E4B7    ; $11E464-$11E4B6 (83 bytes)
-LEVEL_11E4B7:
+SMB2_Level0B_Area4_Objects:
 ; level, 55 bytes (exact); from SMB2_Area entry 114
   incbin "!baserom":$08E4B7..$08E4EE    ; $11E4B7-$11E4ED (55 bytes)
-LEVEL_11E4EE:
+SMB2_Level0B_Area5_Objects:
 ; level, 19 bytes (exact); from SMB2_Area entry 115
   incbin "!baserom":$08E4EE..$08E501    ; $11E4EE-$11E500 (19 bytes)
-LEVEL_11E501:
+SMB2_Level0B_Area6_Objects:
 ; level, 36 bytes (exact); from SMB2_Area entry 116
   incbin "!baserom":$08E501..$08E525    ; $11E501-$11E524 (36 bytes)
-LEVEL_11E525:
+SMB2_Level0B_Area7_Objects:
 ; level, 55 bytes (exact); from SMB2_Area entry 117
   incbin "!baserom":$08E525..$08E55C    ; $11E525-$11E55B (55 bytes)
-LEVEL_11E55C:
+SMB2_Level0B_Area8_Objects:
 ; level, 72 bytes (exact); from SMB2_Area entry 118
   incbin "!baserom":$08E55C..$08E5A4    ; $11E55C-$11E5A3 (72 bytes)
-LEVEL_11E5A4:
+SMB2_Level0C_Area1_Objects:
 ; level, 156 bytes (exact); from SMB2_Area entry 121
   incbin "!baserom":$08E5A4..$08E640    ; $11E5A4-$11E63F (156 bytes)
-LEVEL_11E640:
+SMB2_Level0C_Area2_Objects:
 ; level, 22 bytes (exact); from SMB2_Area entry 122
   incbin "!baserom":$08E640..$08E656    ; $11E640-$11E655 (22 bytes)
-LEVEL_11E656:
+SMB2_Level0C_Area3_Objects:
 ; level, 17 bytes (exact); from SMB2_Area entry 123
   incbin "!baserom":$08E656..$08E667    ; $11E656-$11E666 (17 bytes)
-LEVEL_11E667:
+SMB2_Level0D_Area1_Objects:
 ; level, 167 bytes (exact); from SMB2_Area entry 131
   incbin "!baserom":$08E667..$08E70E    ; $11E667-$11E70D (167 bytes)
-LEVEL_11E70E:
+SMB2_Level0D_Area2_Objects:
 ; level, 72 bytes (exact); from SMB2_Area entry 132
   incbin "!baserom":$08E70E..$08E756    ; $11E70E-$11E755 (72 bytes)
-LEVEL_11E756:
+SMB2_Level0D_Area3_Objects:
 ; level, 109 bytes (exact); from SMB2_Area entry 133
   incbin "!baserom":$08E756..$08E7C3    ; $11E756-$11E7C2 (109 bytes)
-LEVEL_11E7C3:
+SMB2_Level0D_Area4_Objects:
 ; level, 54 bytes (exact); from SMB2_Area entry 134
   incbin "!baserom":$08E7C3..$08E7F9    ; $11E7C3-$11E7F8 (54 bytes)
-LEVEL_11E7F9:
+SMB2_Level0D_Area5_Objects:
 ; level, 42 bytes (exact); from SMB2_Area entry 135
   incbin "!baserom":$08E7F9..$08E823    ; $11E7F9-$11E822 (42 bytes)
-LEVEL_11E823:
+SMB2_Level0D_Area6_Objects:
 ; level, 17 bytes (exact); from SMB2_Area entry 136
   incbin "!baserom":$08E823..$08E834    ; $11E823-$11E833 (17 bytes)
-LEVEL_11E834:
+SMB2_Level0E_Area1_Objects:
 ; level, 170 bytes (exact); from SMB2_Area entry 141
   incbin "!baserom":$08E834..$08E8DE    ; $11E834-$11E8DD (170 bytes)
-LEVEL_11E8DE:
+SMB2_Level0E_Area2_Objects:
 ; level, 77 bytes (exact); from SMB2_Area entry 142
   incbin "!baserom":$08E8DE..$08E92B    ; $11E8DE-$11E92A (77 bytes)
-LEVEL_11E92B:
+SMB2_Level0E_Area3_Objects:
 ; level, 163 bytes (exact); from SMB2_Area entry 143
   incbin "!baserom":$08E92B..$08E9CE    ; $11E92B-$11E9CD (163 bytes)
-LEVEL_11E9CE:
+SMB2_Level0E_Area4_Objects:
 ; level, 100 bytes (exact); from SMB2_Area entry 144
   incbin "!baserom":$08E9CE..$08EA32    ; $11E9CE-$11EA31 (100 bytes)
-LEVEL_11EA32:
+SMB2_Level0E_Area5_Objects:
 ; level, 36 bytes (exact); from SMB2_Area entry 145
   incbin "!baserom":$08EA32..$08EA56    ; $11EA32-$11EA55 (36 bytes)
-LEVEL_11EA56:
+SMB2_Level0F_Area0_Objects:
 ; level, 161 bytes (exact); from SMB2_Area entry 150
   incbin "!baserom":$08EA56..$08EAF7    ; $11EA56-$11EAF6 (161 bytes)
-LEVEL_11EAF7:
+SMB2_Level0F_Area1_Objects:
 ; level, 103 bytes (exact); from SMB2_Area entry 151
   incbin "!baserom":$08EAF7..$08EB5E    ; $11EAF7-$11EB5D (103 bytes)
-LEVEL_11EB5E:
+SMB2_Level0F_Area2_Objects:
 ; level, 36 bytes (exact); from SMB2_Area entry 152
   incbin "!baserom":$08EB5E..$08EB82    ; $11EB5E-$11EB81 (36 bytes)
-LEVEL_11EB82:
+SMB2_Level0F_Area3_Objects:
 ; level, 41 bytes (exact); from SMB2_Area entry 153
   incbin "!baserom":$08EB82..$08EBAB    ; $11EB82-$11EBAA (41 bytes)
-LEVEL_11EBAB:
+SMB2_Level0F_Area4_Objects:
 ; level, 31 bytes (exact); from SMB2_Area entry 154
   incbin "!baserom":$08EBAB..$08EBCA    ; $11EBAB-$11EBC9 (31 bytes)
-LEVEL_11EBCA:
+SMB2_Level0F_Area5_Objects:
 ; level, 56 bytes (exact); from SMB2_Area entry 155
   incbin "!baserom":$08EBCA..$08EC02    ; $11EBCA-$11EC01 (56 bytes)
-LEVEL_11EC02:
+SMB2_Level0F_Area6_Objects:
 ; level, 36 bytes (exact); from SMB2_Area entry 156
   incbin "!baserom":$08EC02..$08EC26    ; $11EC02-$11EC25 (36 bytes)
-LEVEL_11EC26:
+SMB2_Level10_Area0_Objects:
 ; level, 19 bytes (exact); from SMB2_Area entry 160
   incbin "!baserom":$08EC26..$08EC39    ; $11EC26-$11EC38 (19 bytes)
-LEVEL_11EC39:
+SMB2_Level10_Area1_Objects:
 ; level, 65 bytes (exact); from SMB2_Area entry 161
   incbin "!baserom":$08EC39..$08EC7A    ; $11EC39-$11EC79 (65 bytes)
-LEVEL_11EC7A:
+SMB2_Level10_Area2_Objects:
 ; level, 44 bytes (exact); from SMB2_Area entry 162
   incbin "!baserom":$08EC7A..$08ECA6    ; $11EC7A-$11ECA5 (44 bytes)
-LEVEL_11ECA6:
+SMB2_Level11_Area0_Objects:
 ; level, 14 bytes (exact); from SMB2_Area entry 170
   incbin "!baserom":$08ECA6..$08ECB4    ; $11ECA6-$11ECB3 (14 bytes)
-LEVEL_11ECB4:
+SMB2_Level11_Area1_Objects:
 ; level, 118 bytes (exact); from SMB2_Area entry 171
   incbin "!baserom":$08ECB4..$08ED2A    ; $11ECB4-$11ED29 (118 bytes)
-LEVEL_11ED2A:
+SMB2_Level11_Area2_Objects:
 ; level, 189 bytes (exact); from SMB2_Area entry 172
   incbin "!baserom":$08ED2A..$08EDE7    ; $11ED2A-$11EDE6 (189 bytes)
-LEVEL_11EDE7:
+SMB2_Level11_Area3_Objects:
 ; level, 218 bytes (exact); from SMB2_Area entry 173
   incbin "!baserom":$08EDE7..$08EEC1    ; $11EDE7-$11EEC0 (218 bytes)
-LEVEL_11EEC1:
+SMB2_Level11_Area4_Objects:
 ; level, 73 bytes (exact); from SMB2_Area entry 174
   incbin "!baserom":$08EEC1..$08EF0A    ; $11EEC1-$11EF09 (73 bytes)
-LEVEL_11EF0A:
+SMB2_Level11_Area5_Objects:
 ; level, 29 bytes (exact); from SMB2_Area entry 175
   incbin "!baserom":$08EF0A..$08EF27    ; $11EF0A-$11EF26 (29 bytes)
-LEVEL_11EF27:
+SMB2_Level11_Area6_Objects:
 ; level, 44 bytes (exact); from SMB2_Area entry 176
   incbin "!baserom":$08EF27..$08EF53    ; $11EF27-$11EF52 (44 bytes)
-LEVEL_11EF53:
+SMB2_Level12_Area0_Objects:
 ; level, 22 bytes (exact); from SMB2_Area entry 180
   incbin "!baserom":$08EF53..$08EF69    ; $11EF53-$11EF68 (22 bytes)
-LEVEL_11EF69:
+SMB2_Level12_Area1_Objects:
 ; level, 120 bytes (exact); from SMB2_Area entry 181
   incbin "!baserom":$08EF69..$08EFE1    ; $11EF69-$11EFE0 (120 bytes)
-LEVEL_11EFE1:
+SMB2_Level12_Area2_Objects:
 ; level, 73 bytes (exact); from SMB2_Area entry 182
   incbin "!baserom":$08EFE1..$08F02A    ; $11EFE1-$11F029 (73 bytes)
-LEVEL_11F02A:
+SMB2_Level12_Area3_Objects:
 ; level, 104 bytes (exact); from SMB2_Area entry 183
   incbin "!baserom":$08F02A..$08F092    ; $11F02A-$11F091 (104 bytes)
-LEVEL_11F092:
+SMB2_Level12_Area4_Objects:
 ; level, 34 bytes (exact); from SMB2_Area entry 184
   incbin "!baserom":$08F092..$08F0B4    ; $11F092-$11F0B3 (34 bytes)
-LEVEL_11F0B4:
+SMB2_Level12_Area5_Objects:
 ; level, 34 bytes (exact); from SMB2_Area entry 185
   incbin "!baserom":$08F0B4..$08F0D6    ; $11F0B4-$11F0D5 (34 bytes)
-LEVEL_11F0D6:
+SMB2_Level13_Area0_Objects:
 ; level, 56 bytes (exact); from SMB2_Area entry 190
   incbin "!baserom":$08F0D6..$08F10E    ; $11F0D6-$11F10D (56 bytes)
-LEVEL_11F10E:
+SMB2_Level13_Area1_Objects:
 ; level, 98 bytes (exact); from SMB2_Area entry 191
   incbin "!baserom":$08F10E..$08F170    ; $11F10E-$11F16F (98 bytes)
-LEVEL_11F170:
+SMB2_Level13_Area2_Objects:
 ; level, 181 bytes (exact); from SMB2_Area entry 192
   incbin "!baserom":$08F170..$08F225    ; $11F170-$11F224 (181 bytes)
-LEVEL_11F225:
+SMB2_Level13_Area3_Objects:
 ; level, 56 bytes (exact); from SMB2_Area entry 193
   incbin "!baserom":$08F225..$08F25D    ; $11F225-$11F25C (56 bytes)
-LEVEL_11F25D:
+SMB2_Level13_Area4_Objects:
 ; level, 119 bytes (exact); from SMB2_Area entry 194
   incbin "!baserom":$08F25D..$08F2D4    ; $11F25D-$11F2D3 (119 bytes)
-LEVEL_11F2D4:
+SMB2_Level13_Area5_Objects:
 ; level, 51 bytes (exact); from SMB2_Area entry 195
   incbin "!baserom":$08F2D4..$08F307    ; $11F2D4-$11F306 (51 bytes)
-LEVEL_11F307:
+SMB2_Level13_Area6_Objects:
 ; level, 137 bytes (exact); from SMB2_Area entry 196
   incbin "!baserom":$08F307..$08F390    ; $11F307-$11F38F (137 bytes)
-LEVEL_11F390:
+SMB2_Level13_Area7_Objects:
 ; level, 73 bytes (exact); from SMB2_Area entry 197
   incbin "!baserom":$08F390..$08F3D9    ; $11F390-$11F3D8 (73 bytes)
-LEVEL_11F3D9:
+SMB2_Level13_Area8_Objects:
 ; level, 133 bytes (exact); from SMB2_Area entry 198
   incbin "!baserom":$08F3D9..$08F45E    ; $11F3D9-$11F45D (133 bytes)
-LEVEL_11F45E:
+SMB2_Level13_Area9_Objects:
 ; level, 79 bytes (exact); from SMB2_Area entry 199
   incbin "!baserom":$08F45E..$08F4AD    ; $11F45E-$11F4AC (79 bytes)
-LEVEL_11F4AD:
+SMB2_Level14_Area0_Objects:
 ; level, 5 bytes (exact); from SMB2_Area entry 200
   incbin "!baserom":$08F4AD..$08F4B2    ; $11F4AD-$11F4B1 (5 bytes)
-DATA_11F4B2:
+SMB2_Level14_Area0_Objects_Plus05:
   incbin "!baserom":$08F4B2..$08F4BB    ; $11F4B2-$11F4BA (9 bytes)  $FF fill (nothing reads it)
-PTRS_11F4BB:
+SMB2_Enemies_HiListPtrsHi:
 ; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3E7
   incbin "!baserom":$08F4BB..$08F4D0    ; $11F4BB-$11F4CF (21 bytes)
-PTRS_11F4D0:
+SMB2_Enemies_HiListPtrsLo:
 ; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3E1
   incbin "!baserom":$08F4D0..$08F4E5    ; $11F4D0-$11F4E4 (21 bytes)
-PTRS_11F4E5:
+SMB2_Enemies_LoListPtrsHi:
 ; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3F7
   incbin "!baserom":$08F4E5..$08F4FA    ; $11F4E5-$11F4F9 (21 bytes)
-PTRS_11F4FA:
+SMB2_Enemies_LoListPtrsLo:
 ; ptrtable, 21 bytes (exact); from SMB2_Enemies per-level list pointers, read at $14E3F1
   incbin "!baserom":$08F4FA..$08F50F    ; $11F4FA-$11F50E (21 bytes)
-BIN_11F50F:
+SMB2_Level00_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 0 high bytes
   incbin "!baserom":$08F50F..$08F519    ; $11F50F-$11F518 (10 bytes)
-BIN_11F519:
+SMB2_Level00_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 0 low bytes
   incbin "!baserom":$08F519..$08F523    ; $11F519-$11F522 (10 bytes)
-BIN_11F523:
+SMB2_Level01_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 1 high bytes
   incbin "!baserom":$08F523..$08F52D    ; $11F523-$11F52C (10 bytes)
-BIN_11F52D:
+SMB2_Level01_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 1 low bytes
   incbin "!baserom":$08F52D..$08F537    ; $11F52D-$11F536 (10 bytes)
-BIN_11F537:
+SMB2_Level02_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 2 high bytes
   incbin "!baserom":$08F537..$08F541    ; $11F537-$11F540 (10 bytes)
-BIN_11F541:
+SMB2_Level02_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 2 low bytes
   incbin "!baserom":$08F541..$08F54B    ; $11F541-$11F54A (10 bytes)
-BIN_11F54B:
+SMB2_Level03_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 3 high bytes
   incbin "!baserom":$08F54B..$08F555    ; $11F54B-$11F554 (10 bytes)
-BIN_11F555:
+SMB2_Level03_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 3 low bytes
   incbin "!baserom":$08F555..$08F55F    ; $11F555-$11F55E (10 bytes)
-BIN_11F55F:
+SMB2_Level04_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 4 high bytes
   incbin "!baserom":$08F55F..$08F569    ; $11F55F-$11F568 (10 bytes)
-BIN_11F569:
+SMB2_Level04_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 4 low bytes
   incbin "!baserom":$08F569..$08F573    ; $11F569-$11F572 (10 bytes)
-BIN_11F573:
+SMB2_Level05_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 5 high bytes
   incbin "!baserom":$08F573..$08F57D    ; $11F573-$11F57C (10 bytes)
-BIN_11F57D:
+SMB2_Level05_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 5 low bytes
   incbin "!baserom":$08F57D..$08F587    ; $11F57D-$11F586 (10 bytes)
-BIN_11F587:
+SMB2_Level06_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 6 high bytes
   incbin "!baserom":$08F587..$08F591    ; $11F587-$11F590 (10 bytes)
-BIN_11F591:
+SMB2_Level06_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 6 low bytes
   incbin "!baserom":$08F591..$08F59B    ; $11F591-$11F59A (10 bytes)
-BIN_11F59B:
+SMB2_Level07_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 7 high bytes
   incbin "!baserom":$08F59B..$08F5A5    ; $11F59B-$11F5A4 (10 bytes)
-BIN_11F5A5:
+SMB2_Level07_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 7 low bytes
   incbin "!baserom":$08F5A5..$08F5AF    ; $11F5A5-$11F5AE (10 bytes)
-BIN_11F5AF:
+SMB2_Level08_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 8 high bytes
   incbin "!baserom":$08F5AF..$08F5B9    ; $11F5AF-$11F5B8 (10 bytes)
-BIN_11F5B9:
+SMB2_Level08_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 8 low bytes
   incbin "!baserom":$08F5B9..$08F5C3    ; $11F5B9-$11F5C2 (10 bytes)
-BIN_11F5C3:
+SMB2_Level09_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 9 high bytes
   incbin "!baserom":$08F5C3..$08F5CD    ; $11F5C3-$11F5CC (10 bytes)
-BIN_11F5CD:
+SMB2_Level09_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 9 low bytes
   incbin "!baserom":$08F5CD..$08F5D7    ; $11F5CD-$11F5D6 (10 bytes)
-BIN_11F5D7:
+SMB2_Level0A_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 10 high bytes
   incbin "!baserom":$08F5D7..$08F5E1    ; $11F5D7-$11F5E0 (10 bytes)
-BIN_11F5E1:
+SMB2_Level0A_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 10 low bytes
   incbin "!baserom":$08F5E1..$08F5EB    ; $11F5E1-$11F5EA (10 bytes)
-BIN_11F5EB:
+SMB2_Level0B_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 11 high bytes
   incbin "!baserom":$08F5EB..$08F5F5    ; $11F5EB-$11F5F4 (10 bytes)
-BIN_11F5F5:
+SMB2_Level0B_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 11 low bytes
   incbin "!baserom":$08F5F5..$08F5FF    ; $11F5F5-$11F5FE (10 bytes)
-BIN_11F5FF:
+SMB2_Level0C_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 12 high bytes
   incbin "!baserom":$08F5FF..$08F609    ; $11F5FF-$11F608 (10 bytes)
-BIN_11F609:
+SMB2_Level0C_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 12 low bytes
   incbin "!baserom":$08F609..$08F613    ; $11F609-$11F612 (10 bytes)
-BIN_11F613:
+SMB2_Level0D_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 13 high bytes
   incbin "!baserom":$08F613..$08F61D    ; $11F613-$11F61C (10 bytes)
-BIN_11F61D:
+SMB2_Level0D_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 13 low bytes
   incbin "!baserom":$08F61D..$08F627    ; $11F61D-$11F626 (10 bytes)
-BIN_11F627:
+SMB2_Level0E_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 14 high bytes
   incbin "!baserom":$08F627..$08F631    ; $11F627-$11F630 (10 bytes)
-BIN_11F631:
+SMB2_Level0E_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 14 low bytes
   incbin "!baserom":$08F631..$08F63B    ; $11F631-$11F63A (10 bytes)
-BIN_11F63B:
+SMB2_Level0F_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 15 high bytes
   incbin "!baserom":$08F63B..$08F645    ; $11F63B-$11F644 (10 bytes)
-BIN_11F645:
+SMB2_Level0F_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 15 low bytes
   incbin "!baserom":$08F645..$08F64F    ; $11F645-$11F64E (10 bytes)
-BIN_11F64F:
+SMB2_Level10_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 16 high bytes
   incbin "!baserom":$08F64F..$08F659    ; $11F64F-$11F658 (10 bytes)
-BIN_11F659:
+SMB2_Level10_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 16 low bytes
   incbin "!baserom":$08F659..$08F663    ; $11F659-$11F662 (10 bytes)
-BIN_11F663:
+SMB2_Level11_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 17 high bytes
   incbin "!baserom":$08F663..$08F66D    ; $11F663-$11F66C (10 bytes)
-BIN_11F66D:
+SMB2_Level11_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 17 low bytes
   incbin "!baserom":$08F66D..$08F677    ; $11F66D-$11F676 (10 bytes)
-BIN_11F677:
+SMB2_Level12_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 18 high bytes
   incbin "!baserom":$08F677..$08F681    ; $11F677-$11F680 (10 bytes)
-BIN_11F681:
+SMB2_Level12_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 18 low bytes
   incbin "!baserom":$08F681..$08F68B    ; $11F681-$11F68A (10 bytes)
-BIN_11F68B:
+SMB2_Level13_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 19 high bytes
   incbin "!baserom":$08F68B..$08F695    ; $11F68B-$11F694 (10 bytes)
-BIN_11F695:
+SMB2_Level13_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 19 low bytes
   incbin "!baserom":$08F695..$08F69F    ; $11F695-$11F69E (10 bytes)
-BIN_11F69F:
+SMB2_Level14_EnemyPtrsHi:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 20 high bytes
   incbin "!baserom":$08F69F..$08F6A9    ; $11F69F-$11F6A8 (10 bytes)
-BIN_11F6A9:
+SMB2_Level14_EnemyPtrsLo:
 ; bin, 10 bytes (exact); from SMB2_Enemies level 20 low bytes
   incbin "!baserom":$08F6A9..$08F6B3    ; $11F6A9-$11F6B2 (10 bytes)
-SPRLIST_11F6B3:
+SMB2_Level00_Area0_Enemies:
 ; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F6B3..$08F6BC    ; $11F6B3-$11F6BB (9 bytes)
-SPRLIST_11F6BC:
+SMB2_Level00_Area1_Enemies:
 ; sprites, 21 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F6BC..$08F6D1    ; $11F6BC-$11F6D0 (21 bytes)
-SPRLIST_11F6D1:
+SMB2_Level00_Area2_Enemies:
 ; sprites, 61 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F6D1..$08F70E    ; $11F6D1-$11F70D (61 bytes)
-SPRLIST_11F70E:
+SMB2_Level00_Area3_Enemies:
 ; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F70E..$08F714    ; $11F70E-$11F713 (6 bytes)
-SPRLIST_11F714:
+SMB2_Level00_Area4_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F714..$08F719    ; $11F714-$11F718 (5 bytes)
-SPRLIST_11F719:
+SMB2_Level00_Area5_Enemies:
 ; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F719..$08F725    ; $11F719-$11F724 (12 bytes)
-SPRLIST_11F725:
+SMB2_Level01_Area0_Enemies:
 ; sprites, 32 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F725..$08F745    ; $11F725-$11F744 (32 bytes)
-SPRLIST_11F745:
+SMB2_Level01_Area1_Enemies:
 ; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F745..$08F754    ; $11F745-$11F753 (15 bytes)
-SPRLIST_11F754:
+SMB2_Level01_Area2_Enemies:
 ; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F754..$08F75E    ; $11F754-$11F75D (10 bytes)
-SPRLIST_11F75E:
+SMB2_Level01_Area3_Enemies:
 ; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F75E..$08F764    ; $11F75E-$11F763 (6 bytes)
-SPRLIST_11F764:
+SMB2_Level01_Area4_Enemies:
 ; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F764..$08F771    ; $11F764-$11F770 (13 bytes)
-SPRLIST_11F771:
+SMB2_Level01_Area5_Enemies:
 ; sprites, 3 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F771..$08F774    ; $11F771-$11F773 (3 bytes)
-SPRLIST_11F774:
+SMB2_Level02_Area0_Enemies:
 ; sprites, 53 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F774..$08F7A9    ; $11F774-$11F7A8 (53 bytes)
-SPRLIST_11F7A9:
+SMB2_Level02_Area1_Enemies:
 ; sprites, 8 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F7A9..$08F7B1    ; $11F7A9-$11F7B0 (8 bytes)
-SPRLIST_11F7B1:
+SMB2_Level02_Area2_Enemies:
 ; sprites, 26 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F7B1..$08F7CB    ; $11F7B1-$11F7CA (26 bytes)
-SPRLIST_11F7CB:
+SMB2_Level02_Area3_Enemies:
 ; sprites, 35 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F7CB..$08F7EE    ; $11F7CB-$11F7ED (35 bytes)
-SPRLIST_11F7EE:
+SMB2_Level02_Area4_Enemies:
 ; sprites, 7 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F7EE..$08F7F5    ; $11F7EE-$11F7F4 (7 bytes)
-SPRLIST_11F7F5:
+SMB2_Level03_Area0_Enemies:
 ; sprites, 31 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F7F5..$08F814    ; $11F7F5-$11F813 (31 bytes)
-SPRLIST_11F814:
+SMB2_Level03_Area1_Enemies:
 ; sprites, 17 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F814..$08F825    ; $11F814-$11F824 (17 bytes)
-SPRLIST_11F825:
+SMB2_Level03_Area2_Enemies:
 ; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F825..$08F82F    ; $11F825-$11F82E (10 bytes)
-SPRLIST_11F82F:
+SMB2_Level03_Area4_Enemies:
 ; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F82F..$08F83C    ; $11F82F-$11F83B (13 bytes)
-SPRLIST_11F83C:
+SMB2_Level04_Area0_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F83C..$08F847    ; $11F83C-$11F846 (11 bytes)
-SPRLIST_11F847:
+SMB2_Level04_Area1_Enemies:
 ; sprites, 47 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F847..$08F876    ; $11F847-$11F875 (47 bytes)
-SPRLIST_11F876:
+SMB2_Level04_Area2_Enemies:
 ; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F876..$08F885    ; $11F876-$11F884 (15 bytes)
-SPRLIST_11F885:
+SMB2_Level04_Area3_Enemies:
 ; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F885..$08F898    ; $11F885-$11F897 (19 bytes)
-SPRLIST_11F898:
+SMB2_Level04_Area4_Enemies:
 ; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F898..$08F8A5    ; $11F898-$11F8A4 (13 bytes)
-SPRLIST_11F8A5:
+SMB2_Level04_Area5_Enemies:
 ; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F8A5..$08F8AF    ; $11F8A5-$11F8AE (10 bytes)
-SPRLIST_11F8AF:
+SMB2_Level05_Area0_Enemies:
 ; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F8AF..$08F8B3    ; $11F8AF-$11F8B2 (4 bytes)
-SPRLIST_11F8B3:
+SMB2_Level05_Area1_Enemies:
 ; sprites, 27 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F8B3..$08F8CE    ; $11F8B3-$11F8CD (27 bytes)
-SPRLIST_11F8CE:
+SMB2_Level05_Area2_Enemies:
 ; sprites, 3 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F8CE..$08F8D1    ; $11F8CE-$11F8D0 (3 bytes)
-SPRLIST_11F8D1:
+SMB2_Level05_Area3_Enemies:
 ; sprites, 34 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F8D1..$08F8F3    ; $11F8D1-$11F8F2 (34 bytes)
-SPRLIST_11F8F3:
+SMB2_Level05_Area4_Enemies:
 ; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F8F3..$08F900    ; $11F8F3-$11F8FF (13 bytes)
-SPRLIST_11F900:
+SMB2_Level05_Area5_Enemies:
 ; sprites, 32 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F900..$08F920    ; $11F900-$11F91F (32 bytes)
-SPRLIST_11F920:
+SMB2_Level05_Area6_Enemies:
 ; sprites, 7 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F920..$08F927    ; $11F920-$11F926 (7 bytes)
-SPRLIST_11F927:
+SMB2_Level05_Area7_Enemies:
 ; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F927..$08F930    ; $11F927-$11F92F (9 bytes)
-SPRLIST_11F930:
+SMB2_Level06_Area0_Enemies:
 ; sprites, 3 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F930..$08F933    ; $11F930-$11F932 (3 bytes)
-SPRLIST_11F933:
+SMB2_Level06_Area1_Enemies:
 ; sprites, 27 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F933..$08F94E    ; $11F933-$11F94D (27 bytes)
-SPRLIST_11F94E:
+SMB2_Level06_Area2_Enemies:
 ; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F94E..$08F952    ; $11F94E-$11F951 (4 bytes)
-SPRLIST_11F952:
+SMB2_Level06_Area3_Enemies:
 ; sprites, 17 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F952..$08F963    ; $11F952-$11F962 (17 bytes)
-SPRLIST_11F963:
+SMB2_Level06_Area4_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F963..$08F96E    ; $11F963-$11F96D (11 bytes)
-SPRLIST_11F96E:
+SMB2_Level06_Area5_Enemies:
 ; sprites, 35 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F96E..$08F991    ; $11F96E-$11F990 (35 bytes)
-SPRLIST_11F991:
+SMB2_Level07_Area1_Enemies:
 ; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F991..$08F9AA    ; $11F991-$11F9A9 (25 bytes)
-SPRLIST_11F9AA:
+SMB2_Level07_Area2_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F9AA..$08F9B5    ; $11F9AA-$11F9B4 (11 bytes)
-SPRLIST_11F9B5:
+SMB2_Level07_Area3_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F9B5..$08F9BA    ; $11F9B5-$11F9B9 (5 bytes)
-SPRLIST_11F9BA:
+SMB2_Level07_Area4_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F9BA..$08F9BF    ; $11F9BA-$11F9BE (5 bytes)
-SPRLIST_11F9BF:
+SMB2_Level08_Area1_Enemies:
 ; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F9BF..$08F9CE    ; $11F9BF-$11F9CD (15 bytes)
-SPRLIST_11F9CE:
+SMB2_Level08_Area2_Enemies:
 ; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F9CE..$08F9E1    ; $11F9CE-$11F9E0 (19 bytes)
-SPRLIST_11F9E1:
+SMB2_Level08_Area3_Enemies:
 ; sprites, 51 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08F9E1..$08FA14    ; $11F9E1-$11FA13 (51 bytes)
-SPRLIST_11FA14:
+SMB2_Level08_Area4_Enemies:
 ; sprites, 28 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FA14..$08FA30    ; $11FA14-$11FA2F (28 bytes)
-SPRLIST_11FA30:
+SMB2_Level08_Area5_Enemies:
 ; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FA30..$08FA3D    ; $11FA30-$11FA3C (13 bytes)
-SPRLIST_11FA3D:
+SMB2_Level08_Area6_Enemies:
 ; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FA3D..$08FA49    ; $11FA3D-$11FA48 (12 bytes)
-SPRLIST_11FA49:
+SMB2_Level08_Area7_Enemies:
 ; sprites, 20 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FA49..$08FA5D    ; $11FA49-$11FA5C (20 bytes)
-SPRLIST_11FA5D:
+SMB2_Level08_Area8_Enemies:
 ; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FA5D..$08FA67    ; $11FA5D-$11FA66 (10 bytes)
-SPRLIST_11FA67:
+SMB2_Level09_Area0_Enemies:
 ; sprites, 47 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FA67..$08FA96    ; $11FA67-$11FA95 (47 bytes)
-SPRLIST_11FA96:
+SMB2_Level09_Area1_Enemies:
 ; sprites, 33 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FA96..$08FAB7    ; $11FA96-$11FAB6 (33 bytes)
-SPRLIST_11FAB7:
+SMB2_Level09_Area2_Enemies:
 ; sprites, 46 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FAB7..$08FAE5    ; $11FAB7-$11FAE4 (46 bytes)
-SPRLIST_11FAE5:
+SMB2_Level0A_Area0_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FAE5..$08FAEA    ; $11FAE5-$11FAE9 (5 bytes)
-SPRLIST_11FAEA:
+SMB2_Level0A_Area1_Enemies:
 ; sprites, 71 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FAEA..$08FB31    ; $11FAEA-$11FB30 (71 bytes)
-SPRLIST_11FB31:
+SMB2_Level0A_Area2_Enemies:
 ; sprites, 39 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FB31..$08FB58    ; $11FB31-$11FB57 (39 bytes)
-SPRLIST_11FB58:
+SMB2_Level0A_Area3_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FB58..$08FB63    ; $11FB58-$11FB62 (11 bytes)
-SPRLIST_11FB63:
+SMB2_Level0A_Area4_Enemies:
 ; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FB63..$08FB72    ; $11FB63-$11FB71 (15 bytes)
-SPRLIST_11FB72:
+SMB2_Level0B_Area0_Enemies:
 ; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FB72..$08FB76    ; $11FB72-$11FB75 (4 bytes)
-SPRLIST_11FB76:
+SMB2_Level0B_Area1_Enemies:
 ; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FB76..$08FB85    ; $11FB76-$11FB84 (15 bytes)
-SPRLIST_11FB85:
+SMB2_Level0B_Area2_Enemies:
 ; sprites, 39 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FB85..$08FBAC    ; $11FB85-$11FBAB (39 bytes)
-SPRLIST_11FBAC:
+SMB2_Level0B_Area3_Enemies:
 ; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FBAC..$08FBC5    ; $11FBAC-$11FBC4 (25 bytes)
-SPRLIST_11FBC5:
+SMB2_Level0B_Area4_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FBC5..$08FBD0    ; $11FBC5-$11FBCF (11 bytes)
-SPRLIST_11FBD0:
+SMB2_Level0B_Area5_Enemies:
 ; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FBD0..$08FBE3    ; $11FBD0-$11FBE2 (19 bytes)
-SPRLIST_11FBE3:
+SMB2_Level0B_Area6_Enemies:
 ; sprites, 19 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FBE3..$08FBF6    ; $11FBE3-$11FBF5 (19 bytes)
-SPRLIST_11FBF6:
+SMB2_Level0B_Area7_Enemies:
 ; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FBF6..$08FC03    ; $11FBF6-$11FC02 (13 bytes)
-SPRLIST_11FC03:
+SMB2_Level0B_Area8_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC03..$08FC0E    ; $11FC03-$11FC0D (11 bytes)
-SPRLIST_11FC0E:
+SMB2_Level0B_Area9_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC0E..$08FC19    ; $11FC0E-$11FC18 (11 bytes)
-SPRLIST_11FC19:
+SMB2_Level0C_Area0_Enemies:
 ; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC19..$08FC23    ; $11FC19-$11FC22 (10 bytes)
-SPRLIST_11FC23:
+SMB2_Level0C_Area1_Enemies:
 ; sprites, 41 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC23..$08FC4C    ; $11FC23-$11FC4B (41 bytes)
-SPRLIST_11FC4C:
+SMB2_Level0C_Area2_Enemies:
 ; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC4C..$08FC55    ; $11FC4C-$11FC54 (9 bytes)
-SPRLIST_11FC55:
+SMB2_Level0C_Area3_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC55..$08FC5A    ; $11FC55-$11FC59 (5 bytes)
-SPRLIST_11FC5A:
+SMB2_Level0D_Area1_Enemies:
 ; sprites, 55 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC5A..$08FC91    ; $11FC5A-$11FC90 (55 bytes)
-SPRLIST_11FC91:
+SMB2_Level0D_Area2_Enemies:
 ; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FC91..$08FCAA    ; $11FC91-$11FCA9 (25 bytes)
-SPRLIST_11FCAA:
+SMB2_Level0D_Area3_Enemies:
 ; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FCAA..$08FCB6    ; $11FCAA-$11FCB5 (12 bytes)
-SPRLIST_11FCB6:
+SMB2_Level0D_Area4_Enemies:
 ; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FCB6..$08FCBF    ; $11FCB6-$11FCBE (9 bytes)
-SPRLIST_11FCBF:
+SMB2_Level0D_Area5_Enemies:
 ; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FCBF..$08FCCB    ; $11FCBF-$11FCCA (12 bytes)
-SPRLIST_11FCCB:
+SMB2_Level0D_Area6_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FCCB..$08FCD0    ; $11FCCB-$11FCCF (5 bytes)
-SPRLIST_11FCD0:
+SMB2_Level0E_Area1_Enemies:
 ; sprites, 31 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FCD0..$08FCEF    ; $11FCD0-$11FCEE (31 bytes)
-SPRLIST_11FCEF:
+SMB2_Level0E_Area2_Enemies:
 ; sprites, 18 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FCEF..$08FD01    ; $11FCEF-$11FD00 (18 bytes)
-SPRLIST_11FD01:
+SMB2_Level0E_Area3_Enemies:
 ; sprites, 30 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD01..$08FD1F    ; $11FD01-$11FD1E (30 bytes)
-SPRLIST_11FD1F:
+SMB2_Level0E_Area4_Enemies:
 ; sprites, 33 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD1F..$08FD40    ; $11FD1F-$11FD3F (33 bytes)
-SPRLIST_11FD40:
+SMB2_Level0E_Area5_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD40..$08FD45    ; $11FD40-$11FD44 (5 bytes)
-SPRLIST_11FD45:
+SMB2_Level0F_Area0_Enemies:
 ; sprites, 43 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD45..$08FD70    ; $11FD45-$11FD6F (43 bytes)
-SPRLIST_11FD70:
+SMB2_Level0F_Area1_Enemies:
 ; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD70..$08FD7F    ; $11FD70-$11FD7E (15 bytes)
-SPRLIST_11FD7F:
+SMB2_Level0F_Area2_Enemies:
 ; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD7F..$08FD89    ; $11FD7F-$11FD88 (10 bytes)
-SPRLIST_11FD89:
+SMB2_Level0F_Area3_Enemies:
 ; sprites, 13 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD89..$08FD96    ; $11FD89-$11FD95 (13 bytes)
-SPRLIST_11FD96:
+SMB2_Level0F_Area4_Enemies:
 ; sprites, 15 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FD96..$08FDA5    ; $11FD96-$11FDA4 (15 bytes)
-SPRLIST_11FDA5:
+SMB2_Level0F_Area5_Enemies:
 ; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FDA5..$08FDAE    ; $11FDA5-$11FDAD (9 bytes)
-SPRLIST_11FDAE:
+SMB2_Level0F_Area6_Enemies:
 ; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FDAE..$08FDB2    ; $11FDAE-$11FDB1 (4 bytes)
-SPRLIST_11FDB2:
+SMB2_Level10_Area0_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FDB2..$08FDB7    ; $11FDB2-$11FDB6 (5 bytes)
-SPRLIST_11FDB7:
+SMB2_Level10_Area1_Enemies:
 ; sprites, 53 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FDB7..$08FDEC    ; $11FDB7-$11FDEB (53 bytes)
-SPRLIST_11FDEC:
+SMB2_Level10_Area2_Enemies:
 ; sprites, 10 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FDEC..$08FDF6    ; $11FDEC-$11FDF5 (10 bytes)
-SPRLIST_11FDF6:
+SMB2_Level11_Area0_Enemies:
 ; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FDF6..$08FDFA    ; $11FDF6-$11FDF9 (4 bytes)
-SPRLIST_11FDFA:
+SMB2_Level11_Area1_Enemies:
 ; sprites, 14 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FDFA..$08FE08    ; $11FDFA-$11FE07 (14 bytes)
-SPRLIST_11FE08:
+SMB2_Level11_Area2_Enemies:
 ; sprites, 27 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE08..$08FE23    ; $11FE08-$11FE22 (27 bytes)
-SPRLIST_11FE23:
+SMB2_Level11_Area3_Enemies:
 ; sprites, 45 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE23..$08FE50    ; $11FE23-$11FE4F (45 bytes)
-SPRLIST_11FE50:
+SMB2_Level11_Area4_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE50..$08FE55    ; $11FE50-$11FE54 (5 bytes)
-SPRLIST_11FE55:
+SMB2_Level11_Area5_Enemies:
 ; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE55..$08FE5E    ; $11FE55-$11FE5D (9 bytes)
-SPRLIST_11FE5E:
+SMB2_Level11_Area6_Enemies:
 ; sprites, 5 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE5E..$08FE63    ; $11FE5E-$11FE62 (5 bytes)
-SPRLIST_11FE63:
+SMB2_Level12_Area0_Enemies:
 ; sprites, 4 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE63..$08FE67    ; $11FE63-$11FE66 (4 bytes)
-SPRLIST_11FE67:
+SMB2_Level12_Area1_Enemies:
 ; sprites, 44 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE67..$08FE93    ; $11FE67-$11FE92 (44 bytes)
-SPRLIST_11FE93:
+SMB2_Level12_Area2_Enemies:
 ; sprites, 21 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FE93..$08FEA8    ; $11FE93-$11FEA7 (21 bytes)
-SPRLIST_11FEA8:
+SMB2_Level12_Area3_Enemies:
 ; sprites, 21 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FEA8..$08FEBD    ; $11FEA8-$11FEBC (21 bytes)
-SPRLIST_11FEBD:
+SMB2_Level12_Area4_Enemies:
 ; sprites, 9 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FEBD..$08FEC6    ; $11FEBD-$11FEC5 (9 bytes)
-SPRLIST_11FEC6:
+SMB2_Level12_Area5_Enemies:
 ; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FEC6..$08FECC    ; $11FEC6-$11FECB (6 bytes)
-SPRLIST_11FECC:
+SMB2_Level13_Area0_Enemies:
 ; sprites, 12 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FECC..$08FED8    ; $11FECC-$11FED7 (12 bytes)
-SPRLIST_11FED8:
+SMB2_Level13_Area1_Enemies:
 ; sprites, 28 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FED8..$08FEF4    ; $11FED8-$11FEF3 (28 bytes)
-SPRLIST_11FEF4:
+SMB2_Level13_Area2_Enemies:
 ; sprites, 33 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FEF4..$08FF15    ; $11FEF4-$11FF14 (33 bytes)
-SPRLIST_11FF15:
+SMB2_Level13_Area3_Enemies:
 ; sprites, 25 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FF15..$08FF2E    ; $11FF15-$11FF2D (25 bytes)
-SPRLIST_11FF2E:
+SMB2_Level13_Area4_Enemies:
 ; sprites, 37 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FF2E..$08FF53    ; $11FF2E-$11FF52 (37 bytes)
-SPRLIST_11FF53:
+SMB2_Level13_Area5_Enemies:
 ; sprites, 8 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FF53..$08FF5B    ; $11FF53-$11FF5A (8 bytes)
-SPRLIST_11FF5B:
+SMB2_Level13_Area6_Enemies:
 ; sprites, 43 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FF5B..$08FF86    ; $11FF5B-$11FF85 (43 bytes)
-SPRLIST_11FF86:
+SMB2_Level13_Area7_Enemies:
 ; sprites, 31 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FF86..$08FFA5    ; $11FF86-$11FFA4 (31 bytes)
-SPRLIST_11FFA5:
+SMB2_Level13_Area8_Enemies:
 ; sprites, 38 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FFA5..$08FFCB    ; $11FFA5-$11FFCA (38 bytes)
-SPRLIST_11FFCB:
+SMB2_Level13_Area9_Enemies:
 ; sprites, 11 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FFCB..$08FFD6    ; $11FFCB-$11FFD5 (11 bytes)
-SPRLIST_11FFD6:
+SMB2_Level14_Area0_Enemies:
 ; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FFD6..$08FFD7    ; $11FFD6-$11FFD6 (1 bytes)
-SPRLIST_11FFD7:
+SMB2_Level14_Area1_Enemies:
 ; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FFD7..$08FFD8    ; $11FFD7-$11FFD7 (1 bytes)
-SPRLIST_11FFD8:
+SMB2_Level14_Area2_Enemies:
 ; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FFD8..$08FFD9    ; $11FFD8-$11FFD8 (1 bytes)
-SPRLIST_11FFD9:
+SMB2_Level14_Area3_Enemies:
 ; sprites, 1 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FFD9..$08FFDA    ; $11FFD9-$11FFD9 (1 bytes)
-SPRLIST_11FFDA:
+SMB2_Level14_Area4_Enemies:
 ; sprites, 6 bytes (exact); from SMB2_Enemies (pages)
   incbin "!baserom":$08FFDA..$08FFE0    ; $11FFDA-$11FFDF (6 bytes)
   incbin "!baserom":$08FFE0..$090000    ; $11FFE0-$11FFFF (32 bytes)

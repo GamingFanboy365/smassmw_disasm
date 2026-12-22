@@ -70,6 +70,7 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 |---|---|
 | `src/usa/`, `src/eur/` | generated asar source, one file per 32 KiB bank |
 | `config/usa/`, `config/eur/` | annotations: the real source of truth |
+| `config/ram/` | words for RAM addresses, used to name branch targets and tables by rule |
 | `tools/disasm/` | tracer, emitter, classifier, unused-code finder |
 | `tools/progress.py` | builds `PROGRESS.md` and the table above |
 | `tools/romdiff.py` | USA vs EUR comparison report |

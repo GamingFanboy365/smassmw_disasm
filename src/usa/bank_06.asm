@@ -9,10 +9,10 @@
 
 org $068000
 
-GFX_068000:
+SMB1_Init_Gfx:
 ; gfx, 8192 bytes (exact); from DMA at $038152
   incbin "!baserom":$030000..$032000    ; $068000-$069FFF (8192 bytes)
-GFX_06A000:
+SMB1_DMAToVRAM_0285_Gfx:
 ; gfx, 8192 bytes (exact); from DMA at $05E8C4
   incbin "!baserom":$032000..$034000    ; $06A000-$06BFFF (8192 bytes)
 SMB1_AnimTilesFrame0:

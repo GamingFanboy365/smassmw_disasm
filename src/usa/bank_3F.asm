@@ -9,135 +9,135 @@
 
 org $3F8000
 
-GFX_3F8000:
+SMB3_PlayerTiles_3Fpage80:
 ; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F8000..$1F8240    ; $3F8000-$3F823F (576 bytes)
 SMB3_PlayerTiles2_3F8240:
   incbin "!baserom":$1F8240..$1F8280    ; $3F8240-$3F827F (64 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:8000-$827F
   incbin "!baserom":$1F8280..$1F8300    ; $3F8280-$3F82FF (128 bytes)
-GFX_3F8300:
+SMB3_PlayerTiles_3Fpage83:
 ; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F8300..$1F83C0    ; $3F8300-$3F83BF (192 bytes)
 SMB3_PlayerTiles2_3F83C0:
   incbin "!baserom":$1F83C0..$1F8480    ; $3F83C0-$3F847F (192 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:8300-$8A3F
-GFX_3F8480:
+SMB3_PlayerTiles_3Fpage84:
 ; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F8480..$1F8780    ; $3F8480-$3F877F (768 bytes)
 SMB3_PlayerTiles2_3F8780:
   incbin "!baserom":$1F8780..$1F8A40    ; $3F8780-$3F8A3F (704 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:8300-$8A3F
-DATA_3F8A40:
+SMB3_PlayerTiles2_3F8780_Plus2C0:
   incbin "!baserom":$1F8A40..$1F8A4A    ; $3F8A40-$3F8A49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
   incbin "!baserom":$1F8A4A..$1F8B00    ; $3F8A4A-$3F8AFF (182 bytes)
 SMB3_PlayerTiles2_3F8B00:
   incbin "!baserom":$1F8B00..$1F9000    ; $3F8B00-$3F8FFF (1280 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:8B00-$923F
-GFX_3F9000:
+SMB3_PlayerTiles_3Fpage90:
 ; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F9000..$1F9240    ; $3F9000-$3F923F (576 bytes)
   incbin "!baserom":$1F9240..$1F9300    ; $3F9240-$3F92FF (192 bytes)
-GFX_3F9300:
+SMB3_PlayerTiles_3Fpage93:
 ; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F9300..$1F9600    ; $3F9300-$3F95FF (768 bytes)
 SMB3_PlayerTiles2_3F9600:
   incbin "!baserom":$1F9600..$1F9800    ; $3F9600-$3F97FF (512 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:9380-$9A3F
-GFX_3F9800:
+SMB3_PlayerTiles_3Fpage98:
 ; gfx, 256 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F9800..$1F9900    ; $3F9800-$3F98FF (256 bytes)
 SMB3_PlayerTiles2_3F9900:
   incbin "!baserom":$1F9900..$1F9A00    ; $3F9900-$3F99FF (256 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:9380-$9A3F
-GFX_3F9A00:
+SMB3_PlayerTiles_3Fpage9A:
 ; gfx, 64 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F9A00..$1F9A40    ; $3F9A00-$3F9A3F (64 bytes)
   incbin "!baserom":$1F9A40..$1F9B00    ; $3F9A40-$3F9AFF (192 bytes)
-GFX_3F9B00:
+SMB3_PlayerTiles_3Fpage9B:
 ; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F9B00..$1F9BC0    ; $3F9B00-$3F9BBF (192 bytes)
 SMB3_PlayerTiles2_3F9BC0:
   incbin "!baserom":$1F9BC0..$1F9C00    ; $3F9BC0-$3F9BFF (64 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:9B00-$9FFF
-GFX_3F9C00:
+SMB3_PlayerTiles_3Fpage9C:
 ; gfx, 128 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F9C00..$1F9C80    ; $3F9C00-$3F9C7F (128 bytes)
 SMB3_PlayerTiles2_3F9C80:
   incbin "!baserom":$1F9C80..$1FA000    ; $3F9C80-$3F9FFF (896 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:9B00-$9FFF
-GFX_3FA000:
+SMB3_PlayerTiles_3FpageA0:
 ; gfx, 640 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FA000..$1FA280    ; $3FA000-$3FA27F (640 bytes)
   incbin "!baserom":$1FA280..$1FA300    ; $3FA280-$3FA2FF (128 bytes)
-GFX_3FA300:
+SMB3_PlayerTiles_3FpageA3:
 ; gfx, 1216 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FA300..$1FA7C0    ; $3FA300-$3FA7BF (1216 bytes)
   incbin "!baserom":$1FA7C0..$1FA880    ; $3FA7C0-$3FA87F (192 bytes)
-GFX_3FA880:
+SMB3_PlayerTiles_3FpageA8:
 ; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FA880..$1FAB80    ; $3FA880-$3FAB7F (768 bytes)
   incbin "!baserom":$1FAB80..$1FABC0    ; $3FAB80-$3FABBF (64 bytes)
-GFX_3FABC0:
+SMB3_PlayerTiles_3FpageAB:
 ; gfx, 64 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FABC0..$1FAC00    ; $3FABC0-$3FABFF (64 bytes)
   incbin "!baserom":$1FAC00..$1FB000    ; $3FAC00-$3FAFFF (1024 bytes)
-GFX_3FB000:
+SMB3_PlayerTiles_3FpageB0:
 ; gfx, 1024 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685), call at $20ADD8, contains $3FB300 (gfx)
   incbin "!baserom":$1FB000..$1FB400    ; $3FB000-$3FB3FF (1024 bytes)
-GFX_3FB400:
+SMB3_LoadGfx3A8000Etc_Gfx:
 ; gfx, 768 bytes (exact); from call at $20AFA9
   incbin "!baserom":$1FB400..$1FB700    ; $3FB400-$3FB6FF (768 bytes)
-GFX_3FB700:
+SMB3_PlayerTiles_3FpageB7:
 ; gfx, 256 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FB700..$1FB800    ; $3FB700-$3FB7FF (256 bytes)
-GFX_3FB800:
+SMB3_NMI_BattleVRAMUploads_Gfx_15:
 ; gfx, 2048 bytes (exact); from DMA at $20F7E6, call at $20AED9, contains $3FBB00 (gfx) ...
   incbin "!baserom":$1FB800..$1FC000    ; $3FB800-$3FBFFF (2048 bytes)
-GFX_3FC000:
+SMB3_PlayerTiles_3FpageC0:
 ; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FC000..$1FC240    ; $3FC000-$3FC23F (576 bytes)
 SMB3_PlayerTiles2_3FC240:
   incbin "!baserom":$1FC240..$1FC280    ; $3FC240-$3FC27F (64 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:C000-$C27F
   incbin "!baserom":$1FC280..$1FC300    ; $3FC280-$3FC2FF (128 bytes)
-GFX_3FC300:
+SMB3_PlayerTiles_3FpageC3:
 ; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FC300..$1FC3C0    ; $3FC300-$3FC3BF (192 bytes)
 SMB3_PlayerTiles2_3FC3C0:
   incbin "!baserom":$1FC3C0..$1FC480    ; $3FC3C0-$3FC47F (192 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:C300-$CA3F
-GFX_3FC480:
+SMB3_PlayerTiles_3FpageC4:
 ; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FC480..$1FC780    ; $3FC480-$3FC77F (768 bytes)
 SMB3_PlayerTiles2_3FC780:
   incbin "!baserom":$1FC780..$1FCA40    ; $3FC780-$3FCA3F (704 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:C300-$CA3F
-DATA_3FCA40:
+SMB3_PlayerTiles2_3FC780_Plus2C0:
   incbin "!baserom":$1FCA40..$1FCA4A    ; $3FCA40-$3FCA49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
   incbin "!baserom":$1FCA4A..$1FCB00    ; $3FCA4A-$3FCAFF (182 bytes)
 SMB3_PlayerTiles2_3FCB00:
   incbin "!baserom":$1FCB00..$1FD000    ; $3FCB00-$3FCFFF (1280 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:CB00-$D23F
-GFX_3FD000:
+SMB3_PlayerTiles_3FpageD0:
 ; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FD000..$1FD240    ; $3FD000-$3FD23F (576 bytes)
   incbin "!baserom":$1FD240..$1FD300    ; $3FD240-$3FD2FF (192 bytes)
-GFX_3FD300:
+SMB3_PlayerTiles_3FpageD3:
 ; gfx, 768 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FD300..$1FD600    ; $3FD300-$3FD5FF (768 bytes)
 SMB3_PlayerTiles2_3FD600:
   incbin "!baserom":$1FD600..$1FD800    ; $3FD600-$3FD7FF (512 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:D380-$DA3F
-GFX_3FD800:
+SMB3_PlayerTiles_3FpageD8:
 ; gfx, 256 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FD800..$1FD900    ; $3FD800-$3FD8FF (256 bytes)
 SMB3_PlayerTiles2_3FD900:
   incbin "!baserom":$1FD900..$1FDA00    ; $3FD900-$3FD9FF (256 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:D380-$DA3F
-GFX_3FDA00:
+SMB3_PlayerTiles_3FpageDA:
 ; gfx, 64 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FDA00..$1FDA40    ; $3FDA00-$3FDA3F (64 bytes)
   incbin "!baserom":$1FDA40..$1FDB00    ; $3FDA40-$3FDAFF (192 bytes)
-GFX_3FDB00:
+SMB3_PlayerTiles_3FpageDB:
 ; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FDB00..$1FDBC0    ; $3FDB00-$3FDBBF (192 bytes)
 SMB3_PlayerTiles2_3FDBC0:
   incbin "!baserom":$1FDBC0..$1FDC00    ; $3FDBC0-$3FDBFF (64 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:DB00-$DFFF
-GFX_3FDC00:
+SMB3_PlayerTiles_3FpageDC:
 ; gfx, 128 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1FDC00..$1FDC80    ; $3FDC00-$3FDC7F (128 bytes)
 SMB3_PlayerTiles2_3FDC80:
   incbin "!baserom":$1FDC80..$1FE000    ; $3FDC80-$3FDFFF (896 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:DB00-$DFFF
-GFX_3FE000:
+SMB3_LoadGfx3FE000To6000_Gfx:
 ; gfx, 4096 bytes (exact); from call at $20AFD3
   incbin "!baserom":$1FE000..$1FF000    ; $3FE000-$3FEFFF (4096 bytes)
-GFX_3FF000:
+SMB3_LoadLevelGraphics_Gfx_21:
 ; gfx, 4096 bytes (exact); from call at $20ACEF
   incbin "!baserom":$1FF000..$200000    ; $3FF000-$3FFFFF (4096 bytes)

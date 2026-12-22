@@ -5,6 +5,7 @@ import os
 from .opcodes import (IMP, IMM_M, IMM_X, IMM8, DP, DPX, DPY, DPIND, DPINDX,
                       DPINDY, DPINDL, DPINDLY, ABS, ABSX, ABSY, ABSL, ABSLX,
                       ABSIND, ABSINDX, ABSINDL, SR, SRIY, REL8, REL16, BLK)
+from . import autoname
 from .tracer import pc_to_snes, snes_to_pc
 
 BANK = 0x8000
@@ -19,6 +20,17 @@ HEADER = """\
 ; config files and run `make disasm`.
 ; ---------------------------------------------------------------------------
 """
+
+
+def routine_set(t, cfg):
+    """Code addresses counted as routines: called, in a jump table, or
+    declared as entry points."""
+    out = set(t.callers) | {p for p in (snes_to_pc(a, t.n) for a in cfg.entries) if p is not None}
+    for tab in t.tables.values():
+        out.update(p for p in tab.targets if p is not None)
+    for st, _n in t.split_parts.values():
+        out.update(p for _s, p in st.targets if p is not None)
+    return {p for p in out if p in t.insns}
 
 
 class Labels:
@@ -170,6 +182,7 @@ class Emitter:
         self.region = region
         self.rom_include = rom_include
         self.labels = Labels(tracer, cfg, regions)
+        autoname.apply(self.labels, rom, tracer, cfg, regions, routine_set(tracer, cfg))
         self.regions = {r.pc: r for r in regions}
         self.region_names = sorted(cfg.regions)
 

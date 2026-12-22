@@ -9,7 +9,7 @@
 
 org $368000
 
-LEVEL_368000:
+SMW_Level012_Layer1:
 ; level, 99 bytes (exact); from table $35E000
   incbin "!baserom":$1B0000..$1B0063    ; $368000-$368062 (99 bytes)
 SMW_UnrefLevel_368063:
@@ -18,13 +18,13 @@ SMW_UnrefLevel_3680BD:
   incbin "!baserom":$1B00BD..$1B0138    ; $3680BD-$368137 (123 bytes)
 SMW_UnrefLevel_368138:
   incbin "!baserom":$1B0138..$1B0252    ; $368138-$368251 (282 bytes)
-LEVEL_368252:
+SMW_Level09B_Layer1:
 ; level, 6 bytes (exact); from table $35E000
   incbin "!baserom":$1B0252..$1B0258    ; $368252-$368257 (6 bytes)
-LEVEL_368258:
+SMW_Level095_Layer1:
 ; level, 6 bytes (exact); from table $35E000
   incbin "!baserom":$1B0258..$1B025E    ; $368258-$36825D (6 bytes)
-LEVEL_36825E:
+SMW_Level096_Layer1:
 ; level, 6 bytes (exact); from table $35E000
   incbin "!baserom":$1B025E..$1B0264    ; $36825E-$368263 (6 bytes)
 SMW_UnrefLevel_368264:
@@ -39,427 +39,427 @@ SMW_UnrefLevel_368501:
   incbin "!baserom":$1B0501..$1B053D    ; $368501-$36853C (60 bytes)
 SMW_UnrefLevel_36853D:
   incbin "!baserom":$1B053D..$1B0561    ; $36853D-$368560 (36 bytes)
-LEVEL_368561:
+SMW_Level093_Layer1:
 ; level, 42 bytes (exact); from table $35E000
   incbin "!baserom":$1B0561..$1B058B    ; $368561-$36858A (42 bytes)
-LEVEL_36858B:
+SMW_Level094_Layer1:
 ; level, 42 bytes (exact); from table $35E000
   incbin "!baserom":$1B058B..$1B05B5    ; $36858B-$3685B4 (42 bytes)
-LEVEL_3685B5:
+SMW_Level0C7_Layer1:
 ; level, 78 bytes (exact); from table $35E000
   incbin "!baserom":$1B05B5..$1B0603    ; $3685B5-$368602 (78 bytes)
-LEVEL_368603:
+SMW_Level0C5_Layer1:
 ; level, 24 bytes (exact); from table $35E000
   incbin "!baserom":$1B0603..$1B061B    ; $368603-$36861A (24 bytes)
-LEVEL_36861B:
+SMW_Level0C4_Layer2:
 ; level, 6 bytes (exact); from table $35E600
   incbin "!baserom":$1B061B..$1B0621    ; $36861B-$368620 (6 bytes)
-LEVEL_368621:
+SMW_Level0EB_Layer1:
 ; level, 21 bytes (exact); from table $35E000
   incbin "!baserom":$1B0621..$1B0636    ; $368621-$368635 (21 bytes)
-LEVEL_368636:
+SMW_Level0CC_Layer1:
 ; level, 6 bytes (exact); from table $35E000
   incbin "!baserom":$1B0636..$1B063C    ; $368636-$36863B (6 bytes)
-LEVEL_36863C:
+SMW_Level0FF_Layer1:
 ; level, 24 bytes (exact); from table $35E000
   incbin "!baserom":$1B063C..$1B0654    ; $36863C-$368653 (24 bytes)
-LEVEL_368654:
+SMW_Level000_Layer1:
 ; level, 33 bytes (exact); from table $35E000
   incbin "!baserom":$1B0654..$1B0675    ; $368654-$368674 (33 bytes)
 SMW_UnrefLevel_368675:
   incbin "!baserom":$1B0675..$1B0687    ; $368675-$368686 (18 bytes)
-LEVEL_368687:
+SMW_Level1EB_Layer1:
 ; level, 6 bytes (exact); from table $35E000
   incbin "!baserom":$1B0687..$1B068D    ; $368687-$36868C (6 bytes)
-LEVEL_36868D:
+SMW_Level014_Layer1:
 ; level, 67 bytes (exact); from table $35E000
   incbin "!baserom":$1B068D..$1B06D0    ; $36868D-$3686CF (67 bytes)
-LEVEL_3686D0:
+SMW_Level11B_Layer1:
 ; level, 91 bytes (exact); from table $35E000
   incbin "!baserom":$1B06D0..$1B072B    ; $3686D0-$36872A (91 bytes)
-LEVEL_36872B:
+SMW_Level121_Layer1:
 ; level, 67 bytes (exact); from table $35E000
   incbin "!baserom":$1B072B..$1B076E    ; $36872B-$36876D (67 bytes)
-LEVEL_36876E:
+SMW_Level008_Layer1:
 ; level, 64 bytes (exact); from table $35E000
   incbin "!baserom":$1B076E..$1B07AE    ; $36876E-$3687AD (64 bytes)
-LEVEL_3687AE:
+SMW_Level0CA_Layer1:
 ; level, 69 bytes (exact); from table $35E000
   incbin "!baserom":$1B07AE..$1B07F3    ; $3687AE-$3687F2 (69 bytes)
-LEVEL_3687F3:
+SMW_Level1D8_Layer1:
 ; level, 69 bytes (exact); from table $35E000
   incbin "!baserom":$1B07F3..$1B0838    ; $3687F3-$368837 (69 bytes)
-LEVEL_368838:
+SMW_Level1D7_Layer1:
 ; level, 69 bytes (exact); from table $35E000
   incbin "!baserom":$1B0838..$1B087D    ; $368838-$36887C (69 bytes)
-LEVEL_36887D:
+SMW_Level0C9_Layer1:
 ; level, 66 bytes (exact); from table $35E000
   incbin "!baserom":$1B087D..$1B08BF    ; $36887D-$3688BE (66 bytes)
-LEVEL_3688BF:
+SMW_Level003_Layer1:
 ; level, 30 bytes (exact); from table $35E000
   incbin "!baserom":$1B08BF..$1B08DD    ; $3688BF-$3688DC (30 bytes)
-LEVEL_3688DD:
+SMW_Level105_Layer1:
 ; level, 283 bytes (exact); from table $35E000
   incbin "!baserom":$1B08DD..$1B09F8    ; $3688DD-$3689F7 (283 bytes)
-LEVEL_3689F8:
+SMW_Level1CB_Layer1:
 ; level, 55 bytes (exact); from table $35E000
   incbin "!baserom":$1B09F8..$1B0A2F    ; $3689F8-$368A2E (55 bytes)
-LEVEL_368A2F:
+SMW_Level106_Layer1:
 ; level, 388 bytes (exact); from table $35E000
   incbin "!baserom":$1B0A2F..$1B0BB3    ; $368A2F-$368BB2 (388 bytes)
-LEVEL_368BB3:
+SMW_Level1CA_Layer1:
 ; level, 43 bytes (exact); from table $35E000
   incbin "!baserom":$1B0BB3..$1B0BDE    ; $368BB3-$368BDD (43 bytes)
-LEVEL_368BDE:
+SMW_Level103_Layer1:
 ; level, 655 bytes (exact); from table $35E000
   incbin "!baserom":$1B0BDE..$1B0E6D    ; $368BDE-$368E6C (655 bytes)
-LEVEL_368E6D:
+SMW_Level1FD_Layer1:
 ; level, 64 bytes (exact); from table $35E000
   incbin "!baserom":$1B0E6D..$1B0EAD    ; $368E6D-$368EAC (64 bytes)
-LEVEL_368EAD:
+SMW_Level102_Layer1:
 ; level, 230 bytes (exact); from table $35E000
   incbin "!baserom":$1B0EAD..$1B0F93    ; $368EAD-$368F92 (230 bytes)
-LEVEL_368F93:
+SMW_Level1FF_Layer1:
 ; level, 30 bytes (exact); from table $35E000
   incbin "!baserom":$1B0F93..$1B0FB1    ; $368F93-$368FB0 (30 bytes)
-LEVEL_368FB1:
+SMW_Level1BE_Layer1:
 ; level, 76 bytes (exact); from table $35E000
   incbin "!baserom":$1B0FB1..$1B0FFD    ; $368FB1-$368FFC (76 bytes)
-LEVEL_368FFD:
+SMW_Level101_Layer1:
 ; level, 370 bytes (exact); from table $35E000
   incbin "!baserom":$1B0FFD..$1B116F    ; $368FFD-$36916E (370 bytes)
-LEVEL_36916F:
+SMW_Level1FC_Layer1:
 ; level, 118 bytes (exact); from table $35E000
   incbin "!baserom":$1B116F..$1B11E5    ; $36916F-$3691E4 (118 bytes)
-LEVEL_3691E5:
+SMW_Level015_Layer1:
 ; level, 503 bytes (exact); from table $35E000
   incbin "!baserom":$1B11E5..$1B13DC    ; $3691E5-$3693DB (503 bytes)
-LEVEL_3693DC:
+SMW_Level0FD_Layer1:
 ; level, 151 bytes (exact); from table $35E000
   incbin "!baserom":$1B13DC..$1B1473    ; $3693DC-$369472 (151 bytes)
-LEVEL_369473:
+SMW_Level0E3_Layer1:
 ; level, 250 bytes (exact); from table $35E000
   incbin "!baserom":$1B1473..$1B156D    ; $369473-$36956C (250 bytes)
-LEVEL_36956D:
+SMW_Level009_Layer2:
 ; level, 192 bytes (exact); from table $35E600
   incbin "!baserom":$1B156D..$1B162D    ; $36956D-$36962C (192 bytes)
-LEVEL_36962D:
+SMW_Level009_Layer1:
 ; level, 353 bytes (exact); from table $35E000
   incbin "!baserom":$1B162D..$1B178E    ; $36962D-$36978D (353 bytes)
-LEVEL_36978E:
+SMW_Level0E9_Layer1:
 ; level, 121 bytes (exact); from table $35E000
   incbin "!baserom":$1B178E..$1B1807    ; $36978E-$369806 (121 bytes)
-LEVEL_369807:
+SMW_Level004_Layer1:
 ; level, 116 bytes (exact); from table $35E000
   incbin "!baserom":$1B1807..$1B187B    ; $369807-$36987A (116 bytes)
-LEVEL_36987B:
+SMW_Level0FA_Layer1:
 ; level, 34 bytes (exact); from table $35E000
   incbin "!baserom":$1B187B..$1B189D    ; $36987B-$36989C (34 bytes)
-LEVEL_36989D:
+SMW_Level0DE_Layer1:
 ; level, 83 bytes (exact); from table $35E000
   incbin "!baserom":$1B189D..$1B18F0    ; $36989D-$3698EF (83 bytes)
-LEVEL_3698F0:
+SMW_Level0FE_Layer1:
 ; level, 95 bytes (exact); from table $35E000
   incbin "!baserom":$1B18F0..$1B194F    ; $3698F0-$36994E (95 bytes)
-LEVEL_36994F:
+SMW_Level0C4_Layer1:
 ; level, 18 bytes (exact); from table $35E000
   incbin "!baserom":$1B194F..$1B1961    ; $36994F-$369960 (18 bytes)
-LEVEL_369961:
+SMW_Level005_Layer1:
 ; level, 445 bytes (exact); from table $35E000
   incbin "!baserom":$1B1961..$1B1B1E    ; $369961-$369B1D (445 bytes)
-LEVEL_369B1E:
+SMW_Level0F4_Layer1:
 ; level, 151 bytes (exact); from table $35E000
   incbin "!baserom":$1B1B1E..$1B1BB5    ; $369B1E-$369BB4 (151 bytes)
-LEVEL_369BB5:
+SMW_Level006_Layer1:
 ; level, 407 bytes (exact); from table $35E000
   incbin "!baserom":$1B1BB5..$1B1D4C    ; $369BB5-$369D4B (407 bytes)
-LEVEL_369D4C:
+SMW_Level0D2_Layer1:
 ; level, 55 bytes (exact); from table $35E000
   incbin "!baserom":$1B1D4C..$1B1D83    ; $369D4C-$369D82 (55 bytes)
-LEVEL_369D83:
+SMW_Level0C3_Layer1:
 ; level, 61 bytes (exact); from table $35E000
   incbin "!baserom":$1B1D83..$1B1DC0    ; $369D83-$369DBF (61 bytes)
-LEVEL_369DC0:
+SMW_Level007_Layer1:
 ; level, 110 bytes (exact); from table $35E000
   incbin "!baserom":$1B1DC0..$1B1E2E    ; $369DC0-$369E2D (110 bytes)
-LEVEL_369E2E:
+SMW_Level0E8_Layer1:
 ; level, 145 bytes (exact); from table $35E000
   incbin "!baserom":$1B1E2E..$1B1EBF    ; $369E2E-$369EBE (145 bytes)
-LEVEL_369EBF:
+SMW_Level0E7_Layer2:
 ; level, 165 bytes (exact); from table $35E600
   incbin "!baserom":$1B1EBF..$1B1F64    ; $369EBF-$369F63 (165 bytes)
-LEVEL_369F64:
+SMW_Level0E7_Layer1:
 ; level, 313 bytes (exact); from table $35E000
   incbin "!baserom":$1B1F64..$1B209D    ; $369F64-$36A09C (313 bytes)
-LEVEL_36A09D:
+SMW_Level0E6_Layer1:
 ; level, 151 bytes (exact); from table $35E000
   incbin "!baserom":$1B209D..$1B2134    ; $36A09D-$36A133 (151 bytes)
-LEVEL_36A134:
+SMW_Level00A_Layer1:
 ; level, 316 bytes (exact); from table $35E000
   incbin "!baserom":$1B2134..$1B2270    ; $36A134-$36A26F (316 bytes)
-LEVEL_36A270:
+SMW_Level0C2_Layer1:
 ; level, 130 bytes (exact); from table $35E000
   incbin "!baserom":$1B2270..$1B22F2    ; $36A270-$36A2F1 (130 bytes)
-LEVEL_36A2F2:
+SMW_Level013_Layer1:
 ; level, 130 bytes (exact); from table $35E000
   incbin "!baserom":$1B22F2..$1B2374    ; $36A2F2-$36A373 (130 bytes)
-LEVEL_36A374:
+SMW_Level0ED_Layer1:
 ; level, 172 bytes (exact); from table $35E000
   incbin "!baserom":$1B2374..$1B2420    ; $36A374-$36A41F (172 bytes)
-LEVEL_36A420:
+SMW_Level0F1_Layer1:
 ; level, 47 bytes (exact); from table $35E000
   incbin "!baserom":$1B2420..$1B244F    ; $36A420-$36A44E (47 bytes)
-LEVEL_36A44F:
+SMW_Level0E4_Layer1:
 ; level, 18 bytes (exact); from table $35E000
   incbin "!baserom":$1B244F..$1B2461    ; $36A44F-$36A460 (18 bytes)
-LEVEL_36A461:
+SMW_Level10B_Layer1:
 ; level, 268 bytes (exact); from table $35E000
   incbin "!baserom":$1B2461..$1B256D    ; $36A461-$36A56C (268 bytes)
-LEVEL_36A56D:
+SMW_Level1C6_Layer1:
 ; level, 76 bytes (exact); from table $35E000
   incbin "!baserom":$1B256D..$1B25B9    ; $36A56D-$36A5B8 (76 bytes)
-DATA_36A5B9:
+SMW_Level1C6_Layer1_Plus4C:
   incbin "!baserom":$1B25B9..$1B2600    ; $36A5B9-$36A5FF (71 bytes)  $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
-LEVEL_36A600:
+SMW_Level11A_Layer1:
 ; level, 745 bytes (exact); from table $35E000
   incbin "!baserom":$1B2600..$1B28E9    ; $36A600-$36A8E8 (745 bytes)
-LEVEL_36A8E9:
+SMW_Level1EF_Layer1:
 ; level, 85 bytes (exact); from table $35E000
   incbin "!baserom":$1B28E9..$1B293E    ; $36A8E9-$36A93D (85 bytes)
-LEVEL_36A93E:
+SMW_Level1EF_Layer2:
 ; level, 33 bytes (exact); from table $35E600
   incbin "!baserom":$1B293E..$1B295F    ; $36A93E-$36A95E (33 bytes)
-LEVEL_36A95F:
+SMW_Level118_Layer1:
 ; level, 841 bytes (exact); from table $35E000
   incbin "!baserom":$1B295F..$1B2CA8    ; $36A95F-$36ACA7 (841 bytes)
-LEVEL_36ACA8:
+SMW_Level1C3_Layer1:
 ; level, 97 bytes (exact); from table $35E000
   incbin "!baserom":$1B2CA8..$1B2D09    ; $36ACA8-$36AD08 (97 bytes)
-LEVEL_36AD09:
+SMW_Level107_Layer1:
 ; level, 271 bytes (exact); from table $35E000
   incbin "!baserom":$1B2D09..$1B2E18    ; $36AD09-$36AE17 (271 bytes)
-LEVEL_36AE18:
+SMW_Level1EA_Layer1:
 ; level, 101 bytes (exact); from table $35E000
   incbin "!baserom":$1B2E18..$1B2E7D    ; $36AE18-$36AE7C (101 bytes)
-LEVEL_36AE7D:
+SMW_Level10A_Layer1:
 ; level, 824 bytes (exact); from table $35E000
   incbin "!baserom":$1B2E7D..$1B31B5    ; $36AE7D-$36B1B4 (824 bytes)
-LEVEL_36B1B5:
+SMW_Level1C2_Layer1:
 ; level, 133 bytes (exact); from table $35E000
   incbin "!baserom":$1B31B5..$1B323A    ; $36B1B5-$36B239 (133 bytes)
-LEVEL_36B23A:
+SMW_Level1F7_Layer1:
 ; level, 151 bytes (exact); from table $35E000
   incbin "!baserom":$1B323A..$1B32D1    ; $36B23A-$36B2D0 (151 bytes)
-LEVEL_36B2D1:
+SMW_Level119_Layer1:
 ; level, 337 bytes (exact); from table $35E000
   incbin "!baserom":$1B32D1..$1B3422    ; $36B2D1-$36B421 (337 bytes)
-LEVEL_36B422:
+SMW_Level1F5_Layer1:
 ; level, 190 bytes (exact); from table $35E000
   incbin "!baserom":$1B3422..$1B34E0    ; $36B422-$36B4DF (190 bytes)
-LEVEL_36B4E0:
+SMW_Level11C_Layer1:
 ; level, 320 bytes (exact); from table $35E000
   incbin "!baserom":$1B34E0..$1B3620    ; $36B4E0-$36B61F (320 bytes)
-LEVEL_36B620:
+SMW_Level1F4_Layer1:
 ; level, 70 bytes (exact); from table $35E000
   incbin "!baserom":$1B3620..$1B3666    ; $36B620-$36B665 (70 bytes)
-LEVEL_36B666:
+SMW_Level1F3_Layer1:
 ; level, 229 bytes (exact); from table $35E000
   incbin "!baserom":$1B3666..$1B374B    ; $36B666-$36B74A (229 bytes)
-LEVEL_36B74B:
+SMW_Level1F3_Layer2:
 ; level, 162 bytes (exact); from table $35E600
   incbin "!baserom":$1B374B..$1B37ED    ; $36B74B-$36B7EC (162 bytes)
-LEVEL_36B7ED:
+SMW_Level1F2_Layer1:
 ; level, 42 bytes (exact); from table $35E000
   incbin "!baserom":$1B37ED..$1B3817    ; $36B7ED-$36B816 (42 bytes)
-LEVEL_36B817:
+SMW_Level109_Layer1:
 ; level, 495 bytes (exact); from table $35E000
   incbin "!baserom":$1B3817..$1B3A06    ; $36B817-$36BA05 (495 bytes)
-LEVEL_36BA06:
+SMW_Level1F1_Layer1:
 ; level, 45 bytes (exact); from table $35E000
   incbin "!baserom":$1B3A06..$1B3A33    ; $36BA06-$36BA32 (45 bytes)
-LEVEL_36BA33:
+SMW_Level1F0_Layer1:
 ; level, 54 bytes (exact); from table $35E000
   incbin "!baserom":$1B3A33..$1B3A69    ; $36BA33-$36BA68 (54 bytes)
-LEVEL_36BA69:
+SMW_Level001_Layer1:
 ; level, 352 bytes (exact); from table $35E000
   incbin "!baserom":$1B3A69..$1B3BC9    ; $36BA69-$36BBC8 (352 bytes)
-LEVEL_36BBC9:
+SMW_Level0D8_Layer1:
 ; level, 106 bytes (exact); from table $35E000
   incbin "!baserom":$1B3BC9..$1B3C33    ; $36BBC9-$36BC32 (106 bytes)
-LEVEL_36BC33:
+SMW_Level002_Layer1:
 ; level, 187 bytes (exact); from table $35E000
   incbin "!baserom":$1B3C33..$1B3CEE    ; $36BC33-$36BCED (187 bytes)
-LEVEL_36BCEE:
+SMW_Level0CB_Layer1:
 ; level, 33 bytes (exact); from table $35E000
   incbin "!baserom":$1B3CEE..$1B3D0F    ; $36BCEE-$36BD0E (33 bytes)
-LEVEL_36BD0F:
+SMW_Level00B_Layer1:
 ; level, 167 bytes (exact); from table $35E000
   incbin "!baserom":$1B3D0F..$1B3DB6    ; $36BD0F-$36BDB5 (167 bytes)
-LEVEL_36BDB6:
+SMW_Level0E0_Layer1:
 ; level, 247 bytes (exact); from table $35E000
   incbin "!baserom":$1B3DB6..$1B3EAD    ; $36BDB6-$36BEAC (247 bytes)
-LEVEL_36BEAD:
+SMW_Level00F_Layer1:
 ; level, 748 bytes (exact); from table $35E000
   incbin "!baserom":$1B3EAD..$1B4199    ; $36BEAD-$36C198 (748 bytes)
-LEVEL_36C199:
+SMW_Level0BF_Layer1:
 ; level, 43 bytes (exact); from table $35E000
   incbin "!baserom":$1B4199..$1B41C4    ; $36C199-$36C1C3 (43 bytes)
-LEVEL_36C1C4:
+SMW_Level010_Layer1:
 ; level, 433 bytes (exact); from table $35E000
   incbin "!baserom":$1B41C4..$1B4375    ; $36C1C4-$36C374 (433 bytes)
-LEVEL_36C375:
+SMW_Level0C1_Layer1:
 ; level, 46 bytes (exact); from table $35E000
   incbin "!baserom":$1B4375..$1B43A3    ; $36C375-$36C3A2 (46 bytes)
-LEVEL_36C3A3:
+SMW_Level00E_Layer1:
 ; level, 203 bytes (exact); from table $35E000
   incbin "!baserom":$1B43A3..$1B446E    ; $36C3A3-$36C46D (203 bytes)
-LEVEL_36C46E:
+SMW_Level00E_Layer2:
 ; level, 39 bytes (exact); from table $35E600
   incbin "!baserom":$1B446E..$1B4495    ; $36C46E-$36C494 (39 bytes)
-LEVEL_36C495:
+SMW_Level0DC_Layer1:
 ; level, 127 bytes (exact); from table $35E000
   incbin "!baserom":$1B4495..$1B4514    ; $36C495-$36C513 (127 bytes)
-LEVEL_36C514:
+SMW_Level0DC_Layer2:
 ; level, 69 bytes (exact); from table $35E600
   incbin "!baserom":$1B4514..$1B4559    ; $36C514-$36C558 (69 bytes)
-LEVEL_36C559:
+SMW_Level0DB_Layer1:
 ; level, 403 bytes (exact); from table $35E000
   incbin "!baserom":$1B4559..$1B46EC    ; $36C559-$36C6EB (403 bytes)
-LEVEL_36C6EC:
+SMW_Level0DA_Layer1:
 ; level, 151 bytes (exact); from table $35E000
   incbin "!baserom":$1B46EC..$1B4783    ; $36C6EC-$36C782 (151 bytes)
-LEVEL_36C783:
+SMW_Level011_Layer1:
 ; level, 454 bytes (exact); from table $35E000
   incbin "!baserom":$1B4783..$1B4949    ; $36C783-$36C948 (454 bytes)
-LEVEL_36C949:
+SMW_Level0C6_Layer1:
 ; level, 27 bytes (exact); from table $35E000
   incbin "!baserom":$1B4949..$1B4964    ; $36C949-$36C963 (27 bytes)
   incbin "!baserom":$1B4964..$1B5000    ; $36C964-$36CFFF (1692 bytes)
-LEVEL_36D000:
+SMW_Level00C_Layer1:
 ; level, 220 bytes (exact); from table $35E000
   incbin "!baserom":$1B5000..$1B50DC    ; $36D000-$36D0DB (220 bytes)
-LEVEL_36D0DC:
+SMW_Level0F3_Layer1:
 ; level, 24 bytes (exact); from table $35E000
   incbin "!baserom":$1B50DC..$1B50F4    ; $36D0DC-$36D0F3 (24 bytes)
-LEVEL_36D0F4:
+SMW_Level00D_Layer1:
 ; level, 226 bytes (exact); from table $35E000
   incbin "!baserom":$1B50F4..$1B51D6    ; $36D0F4-$36D1D5 (226 bytes)
-LEVEL_36D1D6:
+SMW_Level0DD_Layer1:
 ; level, 100 bytes (exact); from table $35E000
   incbin "!baserom":$1B51D6..$1B523A    ; $36D1D6-$36D239 (100 bytes)
-LEVEL_36D23A:
+SMW_Level11E_Layer1:
 ; level, 465 bytes (exact); from table $35E000
   incbin "!baserom":$1B523A..$1B540B    ; $36D23A-$36D40A (465 bytes)
-LEVEL_36D40B:
+SMW_Level120_Layer1:
 ; level, 744 bytes (exact); from table $35E000
   incbin "!baserom":$1B540B..$1B56F3    ; $36D40B-$36D6F2 (744 bytes)
-LEVEL_36D6F3:
+SMW_Level123_Layer1:
 ; level, 545 bytes (exact); from table $35E000
   incbin "!baserom":$1B56F3..$1B5914    ; $36D6F3-$36D913 (545 bytes)
-LEVEL_36D914:
+SMW_Level1F8_Layer1:
 ; level, 46 bytes (exact); from table $35E000
   incbin "!baserom":$1B5914..$1B5942    ; $36D914-$36D941 (46 bytes)
-LEVEL_36D942:
+SMW_Level1BC_Layer1:
 ; level, 151 bytes (exact); from table $35E000
   incbin "!baserom":$1B5942..$1B59D9    ; $36D942-$36D9D8 (151 bytes)
-LEVEL_36D9D9:
+SMW_Level020_Layer1:
 ; level, 229 bytes (exact); from table $35E000
   incbin "!baserom":$1B59D9..$1B5ABE    ; $36D9D9-$36DABD (229 bytes)
-LEVEL_36DABE:
+SMW_Level11D_Layer1:
 ; level, 207 bytes (exact); from table $35E000
   incbin "!baserom":$1B5ABE..$1B5B8D    ; $36DABE-$36DB8C (207 bytes)
-LEVEL_36DB8D:
+SMW_Level11D_Layer2:
 ; level, 837 bytes (exact); from table $35E600
   incbin "!baserom":$1B5B8D..$1B5ED2    ; $36DB8D-$36DED1 (837 bytes)
-LEVEL_36DED2:
+SMW_Level1FA_Layer1:
 ; level, 116 bytes (exact); from table $35E000
   incbin "!baserom":$1B5ED2..$1B5F46    ; $36DED2-$36DF45 (116 bytes)
-LEVEL_36DF46:
+SMW_Level1E6_Layer1:
 ; level, 21 bytes (exact); from table $35E000
   incbin "!baserom":$1B5F46..$1B5F5B    ; $36DF46-$36DF5A (21 bytes)
-LEVEL_36DF5B:
+SMW_Level11F_Layer1:
 ; level, 425 bytes (exact); from table $35E000
   incbin "!baserom":$1B5F5B..$1B6104    ; $36DF5B-$36E103 (425 bytes)
-LEVEL_36E104:
+SMW_Level1DF_Layer1:
 ; level, 36 bytes (exact); from table $35E000
   incbin "!baserom":$1B6104..$1B6128    ; $36E104-$36E127 (36 bytes)
-LEVEL_36E128:
+SMW_Level1C1_Layer1:
 ; level, 91 bytes (exact); from table $35E000
   incbin "!baserom":$1B6128..$1B6183    ; $36E128-$36E182 (91 bytes)
-LEVEL_36E183:
+SMW_Level122_Layer1:
 ; level, 135 bytes (exact); from table $35E000
   incbin "!baserom":$1B6183..$1B620A    ; $36E183-$36E209 (135 bytes)
-LEVEL_36E20A:
+SMW_Level01F_Layer1:
 ; level, 253 bytes (exact); from table $35E000
   incbin "!baserom":$1B620A..$1B6307    ; $36E20A-$36E306 (253 bytes)
-LEVEL_36E307:
+SMW_Level0D6_Layer1:
 ; level, 317 bytes (exact); from table $35E000
   incbin "!baserom":$1B6307..$1B6444    ; $36E307-$36E443 (317 bytes)
-LEVEL_36E444:
+SMW_Level022_Layer1:
 ; level, 396 bytes (exact); from table $35E000
   incbin "!baserom":$1B6444..$1B65D0    ; $36E444-$36E5CF (396 bytes)
-LEVEL_36E5D0:
+SMW_Level0F5_Layer1:
 ; level, 414 bytes (exact); from table $35E000
   incbin "!baserom":$1B65D0..$1B676E    ; $36E5D0-$36E76D (414 bytes)
-LEVEL_36E76E:
+SMW_Level0BE_Layer1:
 ; level, 52 bytes (exact); from table $35E000
   incbin "!baserom":$1B676E..$1B67A2    ; $36E76E-$36E7A1 (52 bytes)
-LEVEL_36E7A2:
+SMW_Level021_Layer1:
 ; level, 115 bytes (exact); from table $35E000
   incbin "!baserom":$1B67A2..$1B6815    ; $36E7A2-$36E814 (115 bytes)
-LEVEL_36E815:
+SMW_Level0FC_Layer1:
 ; level, 130 bytes (exact); from table $35E000
   incbin "!baserom":$1B6815..$1B6897    ; $36E815-$36E896 (130 bytes)
-LEVEL_36E897:
+SMW_Level024_Layer1:
 ; level, 238 bytes (exact); from table $35E000
   incbin "!baserom":$1B6897..$1B6985    ; $36E897-$36E984 (238 bytes)
-LEVEL_36E985:
+SMW_Level0CF_Layer1:
 ; level, 118 bytes (exact); from table $35E000
   incbin "!baserom":$1B6985..$1B69FB    ; $36E985-$36E9FA (118 bytes)
 SMW_UnrefLevel_36E9FB:
   incbin "!baserom":$1B69FB..$1B6AB0    ; $36E9FB-$36EAAF (181 bytes)
 SMW_UnrefLevel_36EAB0:
   incbin "!baserom":$1B6AB0..$1B6B0B    ; $36EAB0-$36EB0A (91 bytes)
-LEVEL_36EB0B:
+SMW_Level0CE_Layer1:
 ; level, 103 bytes (exact); from table $35E000
   incbin "!baserom":$1B6B0B..$1B6B72    ; $36EB0B-$36EB71 (103 bytes)
 SMW_UnrefLevel_36EB72:
   incbin "!baserom":$1B6B72..$1B6BBE    ; $36EB72-$36EBBD (76 bytes)
 SMW_UnrefLevel_36EBBE:
   incbin "!baserom":$1B6BBE..$1B6C24    ; $36EBBE-$36EC23 (102 bytes)
-LEVEL_36EC24:
+SMW_Level0CD_Layer1:
 ; level, 90 bytes (exact); from table $35E000
   incbin "!baserom":$1B6C24..$1B6C7E    ; $36EC24-$36EC7D (90 bytes)
 SMW_UnrefLevel_36EC7E:
   incbin "!baserom":$1B6C7E..$1B6CC9    ; $36EC7E-$36ECC8 (75 bytes)
-LEVEL_36ECC9:
+SMW_Level023_Layer1:
 ; level, 286 bytes (exact); from table $35E000
   incbin "!baserom":$1B6CC9..$1B6DE7    ; $36ECC9-$36EDE6 (286 bytes)
-LEVEL_36EDE7:
+SMW_Level0D7_Layer1:
 ; level, 79 bytes (exact); from table $35E000
   incbin "!baserom":$1B6DE7..$1B6E36    ; $36EDE7-$36EE35 (79 bytes)
-LEVEL_36EE36:
+SMW_Level01B_Layer1:
 ; level, 199 bytes (exact); from table $35E000
   incbin "!baserom":$1B6E36..$1B6EFD    ; $36EE36-$36EEFC (199 bytes)
-LEVEL_36EEFD:
+SMW_Level0EF_Layer1:
 ; level, 352 bytes (exact); from table $35E000
   incbin "!baserom":$1B6EFD..$1B705D    ; $36EEFD-$36F05C (352 bytes)
-LEVEL_36F05D:
+SMW_Level117_Layer1:
 ; level, 263 bytes (exact); from table $35E000
   incbin "!baserom":$1B705D..$1B7164    ; $36F05D-$36F163 (263 bytes)
-LEVEL_36F164:
+SMW_Level1ED_Layer1:
 ; level, 505 bytes (exact); from table $35E000
   incbin "!baserom":$1B7164..$1B735D    ; $36F164-$36F35C (505 bytes)
-LEVEL_36F35D:
+SMW_Level1EC_Layer1:
 ; level, 205 bytes (exact); from table $35E000
   incbin "!baserom":$1B735D..$1B742A    ; $36F35D-$36F429 (205 bytes)
-LEVEL_36F42A:
+SMW_Level1EC_Layer2:
 ; level, 210 bytes (exact); from table $35E600
   incbin "!baserom":$1B742A..$1B74FC    ; $36F42A-$36F4FB (210 bytes)
-LEVEL_36F4FC:
+SMW_Level1EE_Layer1:
 ; level, 21 bytes (exact); from table $35E000
   incbin "!baserom":$1B74FC..$1B7511    ; $36F4FC-$36F510 (21 bytes)
-LEVEL_36F511:
+SMW_Level1C0_Layer1:
 ; level, 40 bytes (exact); from table $35E000
   incbin "!baserom":$1B7511..$1B7539    ; $36F511-$36F538 (40 bytes)
   incbin "!baserom":$1B7539..$1B8000    ; $36F539-$36FFFF (2759 bytes)

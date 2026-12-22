@@ -30,7 +30,7 @@ All addresses are in bank <code>$7E</code> unless written with a bank, and routi
 |-
 | <code>$0300</code>, <code>$7F:0000</code>, <code>$7F:0800</code> || VRAM update buffers || <code>SMB2_NMI_UploadBuffer0300</code> <code>$11:9451</code>, <code>SMB2_NMI_UploadBuffer7F0000</code> <code>$11:94B6</code>, <code>SMB2_NMI_UploadBuffer7F0800</code> <code>$15:8419</code>
 |-
-| <code>$0400</code> || OAM buffer || <code>SMB2_NMI_DMAOAMAndBuffers</code> <code>$11:937D</code>
+| <code>$0800</code> || OAM buffer (<code>$220</code> bytes; the high table at <code>$0A00</code> is packed from <code>$0A20</code>) || <code>SMB2_NMI_DMAOAMAndBuffers</code> <code>$11:937D</code>
 |-
 | <code>$0B00</code>, <code>$02A9</code> || palette buffer, and the flag that sends it || <code>SMB2_NMI_DMAOAMAndBuffers</code>, <code>SMB2_LoadAreaPalettes</code> <code>$12:F2EF</code>
 |-

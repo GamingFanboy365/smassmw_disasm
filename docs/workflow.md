@@ -37,7 +37,7 @@ generated source as an end-of-line comment. Addresses are SNES addresses, `BB:AA
   `flags` or `data` directive.
 * `docs/generated/data_map_<region>.md` — every data region whose start and size are known,
   with the instructions that prove it. Data whose size is still unknown shows up in the
-  generated source as `DATA_xxxxxx` with an "extent guessed" comment.
+  generated source with an "extent guessed" comment.
 * `docs/generated/unused_candidates_<region>.md` — gaps that decode as unreferenced routines.
   Check each by hand; confirmed ones become `unused` directives and an entry in
   [unused_and_hidden.md](unused_and_hidden.md).
@@ -45,6 +45,7 @@ generated source as an end-of-line comment. Addresses are SNES addresses, `BB:AA
 ## Naming conventions
 
 * Module prefixes: `SMB1_`, `SMBLL_`, `SMB2_`, `SMB3_`, `SMW_`; the shell in bank $00 has none.
-* `CODE_BBAAAA` / `DATA_BBAAAA` are automatic and mean "not yet named".
+* `CODE_BBAAAA` means a routine that is not named yet (none at present). Branch targets and
+  data tables without a config name are named by rule from the code: see [naming.md](naming.md#names-by-rule).
 * Keep USA and EUR names identical for the same routine, so the two trees can later be merged
   into one source with region conditionals.

@@ -53,11 +53,13 @@ def run(finder, spec):
     fn = FORMATS[spec["format"]]
     cnt, name = spec["count"], spec["name"]
     bank = rom[P(spec["bankbyte"])] if spec.get("bankbyte") else spec["bank"]
-    finder.add(P(spec["base"]), spec["levels"], "bin", f"{name} per-level index")
+    finder.add(P(spec["base"]), spec["levels"], "bin", f"{name} per-level index", hint=f"{name}_FirstByLevel")
     if spec.get("bankbyte"):
-        finder.add(P(spec["bankbyte"]), 1, "bin", f"{name} bank")
+        finder.add(P(spec["bankbyte"]), 1, "bin", f"{name} bank", hint=f"{name}_Bank")
     for key in ("lo", "hi"):
-        finder.add(P(spec[key]), cnt, "ptrtable", f"{name} pointer table", table=True)
+        finder.add(P(spec[key]), cnt, "ptrtable", f"{name} pointer table", table=True,
+                   hint=f"{name}_Ptrs{key.capitalize()}")
+    first = [rom[P(spec["base"]) + k] for k in range(spec["levels"])]
     seen = set()
     for i in range(cnt):
         a = bank << 16 | rom[P(spec["lo"]) + i] | rom[P(spec["hi"]) + i] << 8
@@ -68,7 +70,10 @@ def run(finder, spec):
         ln = fn(rom, p)
         if ln is None:
             finder.issues.append((p, f"{name} stream {i} has no end marker"))
-        finder.add(p, ln, "level", f"{name} entry {i}")
+        lv = max((k for k in range(spec["levels"]) if first[k] <= i), key=lambda k: first[k])
+        what = {"area": "Objects", "second": "Stream2"}[spec["format"]]
+        finder.add(p, ln, "level", f"{name} entry {i}",
+                   hint=f"SMB2_Level{lv:02X}_Area{i - first[lv]}_{what}")
 
 
 # --- enemy lists -------------------------------------------------------------
@@ -85,15 +90,19 @@ def run_enemies(finder, spec):
     P = lambda a: snes_to_pc(a, n)
     bank, lv, ar, name = spec["bank"], spec["levels"], spec["areas"], spec["name"]
     for key in ("hi_lo", "hi_hi", "lo_lo", "lo_hi"):
-        finder.add(P(spec[key]), lv, "ptrtable", f"{name} per-level list pointers", table=True)
+        finder.add(P(spec[key]), lv, "ptrtable", f"{name} per-level list pointers", table=True,
+                   hint=f"{name}_{dict(hi_lo='HiListPtrsLo', hi_hi='HiListPtrsHi', lo_lo='LoListPtrsLo', lo_hi='LoListPtrsHi')[key]}")
     starts = set()
+    hints = {}
     for i in range(lv):
         la = bank << 16 | rom[P(spec["hi_lo"]) + i] | rom[P(spec["hi_hi"]) + i] << 8
         lb = bank << 16 | rom[P(spec["lo_lo"]) + i] | rom[P(spec["lo_hi"]) + i] << 8
-        finder.add(P(la), ar, "bin", f"{name} level {i} high bytes")
-        finder.add(P(lb), ar, "bin", f"{name} level {i} low bytes")
+        finder.add(P(la), ar, "bin", f"{name} level {i} high bytes", hint=f"SMB2_Level{i:02X}_EnemyPtrsHi")
+        finder.add(P(lb), ar, "bin", f"{name} level {i} low bytes", hint=f"SMB2_Level{i:02X}_EnemyPtrsLo")
         for k in range(ar):
-            starts.add(P(bank << 16 | rom[P(la) + k] << 8 | rom[P(lb) + k]))
+            s = P(bank << 16 | rom[P(la) + k] << 8 | rom[P(lb) + k])
+            starts.add(s)
+            hints.setdefault(s, f"SMB2_Level{i:02X}_Area{k}_Enemies")
     starts = sorted(s for s in starts if s is not None)
     for j, p in enumerate(starts):
         limit = starts[j + 1] if j + 1 < len(starts) else (p // BANK + 1) * BANK
@@ -102,6 +111,6 @@ def run_enemies(finder, spec):
             q += rom[q]
         if j + 1 < len(starts) and q != limit:
             finder.issues.append((p, f"{name} list does not end on a page boundary"))
-            finder.add(p, None, "sprites", name)
+            finder.add(p, None, "sprites", name, hint=hints[p])
         else:
-            finder.add(p, q - p, "sprites", f"{name} (pages)")
+            finder.add(p, q - p, "sprites", f"{name} (pages)", hint=hints[p])

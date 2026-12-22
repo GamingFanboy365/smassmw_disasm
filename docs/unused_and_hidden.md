@@ -447,7 +447,7 @@ reach such bytes in a situation the emulator runs did not cover.
 ### SMB2 animation DMA reads past the end of bank `$1A`
 
 The DMA at `$13:8C9D` (Super Mario Bros. 2 module) copies `$800` bytes to VRAM `$2000`.
-Its source is `$1A:xxxx`, where `xxxx` comes from the 8-entry table `PTRS_138BED`
+Its source is `$1A:xxxx`, where `xxxx` comes from the 8-entry table `SMB2_NMI_UploadAnimatedTiles_Ptrs_3`
 (`$D000`, `$D600`, `$DC00`, `$E200`, `$E800`, `$EE00`, `$F400`, `$FA00`), selected by
 `$021A & 7` at `$13:8C30`. That makes eight overlapping `$800`-byte windows, `$600` apart.
 

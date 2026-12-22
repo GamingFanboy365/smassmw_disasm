@@ -10,67 +10,67 @@
 org $168000
 
   incbin "!baserom":$0B0000..$0B4000    ; $168000-$16BFFF (16384 bytes)
-GFX_16C000:
+SMB2_LoadGfx_6000_6800_Gfx:
 ; gfx, 4096 bytes (exact); from call at $138089
   incbin "!baserom":$0B4000..$0B5000    ; $16C000-$16CFFF (4096 bytes)
-GFX_16D000:
+SMB2_NMI_UploadQueuedGfx_Gfx:
 ; gfx, 2048 bytes (exact); from call at $138A5F
   incbin "!baserom":$0B5000..$0B5800    ; $16D000-$16D7FF (2048 bytes)
-GFX_16D800:
+SMB2_LoadGfx_6000_6800_Gfx_2:
 ; gfx, 2048 bytes (exact); from call at $1380C7
   incbin "!baserom":$0B5800..$0B6000    ; $16D800-$16DFFF (2048 bytes)
-GFX_16E000:
+SMB2_NMI_UploadAnimatedTiles_Gfx:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B6000..$0B60C0    ; $16E000-$16E0BF (192 bytes)
-GFX_16E0C0:
+SMB2_NMI_UploadAnimatedTiles_Gfx_2:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B60C0..$0B6180    ; $16E0C0-$16E17F (192 bytes)
-GFX_16E180:
+SMB2_NMI_UploadAnimatedTiles_Gfx_3:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B6180..$0B6240    ; $16E180-$16E23F (192 bytes)
-GFX_16E240:
+SMB2_NMI_UploadAnimatedTiles_Gfx_4:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B6240..$0B6300    ; $16E240-$16E2FF (192 bytes)
-GFX_16E300:
+SMB2_NMI_UploadAnimatedTiles_Gfx_5:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B6300..$0B63C0    ; $16E300-$16E3BF (192 bytes)
-GFX_16E3C0:
+SMB2_NMI_UploadAnimatedTiles_Gfx_6:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B63C0..$0B6480    ; $16E3C0-$16E47F (192 bytes)
-GFX_16E480:
+SMB2_NMI_UploadAnimatedTiles_Gfx_7:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B6480..$0B6540    ; $16E480-$16E53F (192 bytes)
-GFX_16E540:
+SMB2_NMI_UploadAnimatedTiles_Gfx_8:
 ; gfx, 192 bytes (exact); from DMA at $138B92
   incbin "!baserom":$0B6540..$0B6600    ; $16E540-$16E5FF (192 bytes)
-GFX_16E600:
+SMB2_NMI_UploadAnimatedTiles_Gfx_9:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B6600..$0B66C0    ; $16E600-$16E6BF (192 bytes)
-GFX_16E6C0:
+SMB2_NMI_UploadAnimatedTiles_Gfx_10:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B66C0..$0B6780    ; $16E6C0-$16E77F (192 bytes)
-GFX_16E780:
+SMB2_NMI_UploadAnimatedTiles_Gfx_11:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B6780..$0B6840    ; $16E780-$16E83F (192 bytes)
-GFX_16E840:
+SMB2_NMI_UploadAnimatedTiles_Gfx_12:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B6840..$0B6900    ; $16E840-$16E8FF (192 bytes)
-GFX_16E900:
+SMB2_NMI_UploadAnimatedTiles_Gfx_13:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B6900..$0B69C0    ; $16E900-$16E9BF (192 bytes)
-GFX_16E9C0:
+SMB2_NMI_UploadAnimatedTiles_Gfx_14:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B69C0..$0B6A80    ; $16E9C0-$16EA7F (192 bytes)
-GFX_16EA80:
+SMB2_NMI_UploadAnimatedTiles_Gfx_15:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B6A80..$0B6B40    ; $16EA80-$16EB3F (192 bytes)
-GFX_16EB40:
+SMB2_NMI_UploadAnimatedTiles_Gfx_16:
 ; gfx, 192 bytes (exact); from DMA at $138BB7
   incbin "!baserom":$0B6B40..$0B6C00    ; $16EB40-$16EBFF (192 bytes)
   incbin "!baserom":$0B6C00..$0B7000    ; $16EC00-$16EFFF (1024 bytes)
-GFX_16F000:
+SMB2_LoadGfx_6000_6800_Gfx_3:
 ; gfx, 2048 bytes (exact); from call at $1380AC
   incbin "!baserom":$0B7000..$0B7800    ; $16F000-$16F7FF (2048 bytes)
-GFX_16F800:
+SMB2_LoadGfx_6000_6800_Gfx_4:
 ; gfx, 2048 bytes (exact); from call at $1380AC
   incbin "!baserom":$0B7800..$0B8000    ; $16F800-$16FFFF (2048 bytes)

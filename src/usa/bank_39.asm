@@ -9,24 +9,24 @@
 
 org $398000
 
-GFX_398000:
+SMB3_EnterSpecialArea_Gfx:
 ; gfx, 16384 bytes (exact); from DMA at $20903F, call at $20A59B
   incbin "!baserom":$1C8000..$1CC000    ; $398000-$39BFFF (16384 bytes)
-GFX_39C000:
+SMB3_SetupWorldMapScreen_Gfx_3:
 ; gfx, 4096 bytes (exact); from DMA at $2083AE, DMA at $20F7E6, DMA at $2091E2
   incbin "!baserom":$1CC000..$1CD000    ; $39C000-$39CFFF (4096 bytes)
-GFX_39D000:
+SMB3_NMI_BattleVRAMUploads_Gfx_11:
 ; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$1CD000..$1CD200    ; $39D000-$39D1FF (512 bytes)
-DATA_39D200:
+SMB3_NMI_BattleVRAMUploads_Gfx_12:
   incbin "!baserom":$1CD200..$1CE000    ; $39D200-$39DFFF (3584 bytes)  SMB3 world-map animation: 4 KB block $39:D000 from the split table $21:E90D/$21:E915/$21:E91D (index ($0599+1)&3 + 0/4), 8 steps of $200 by $0243 (offsets $21:E925), DMA at $20:F7E6
-GFX_39E000:
+SMB3_NMI_BattleVRAMUploads_Gfx_13:
 ; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$1CE000..$1CE200    ; $39E000-$39E1FF (512 bytes)
-DATA_39E200:
+SMB3_NMI_BattleVRAMUploads_Gfx_13_Plus200:
   incbin "!baserom":$1CE200..$1CF000    ; $39E200-$39EFFF (3584 bytes)  SMB3 world-map animation: rest of block $39:E000 (same tables, $0243 < 8 steps of $200)
-GFX_39F000:
+SMB3_NMI_BattleVRAMUploads_Gfx_14:
 ; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$1CF000..$1CF200    ; $39F000-$39F1FF (512 bytes)
-DATA_39F200:
+SMB3_NMI_BattleVRAMUploads_Gfx_14_Plus200:
   incbin "!baserom":$1CF200..$1D0000    ; $39F200-$39FFFF (3584 bytes)  SMB3 world-map animation: rest of block $39:F000 (same tables, $0243 < 8 steps of $200)

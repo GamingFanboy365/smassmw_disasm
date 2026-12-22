@@ -9,16 +9,16 @@
 
 org $0C8000
 
-SPC_0C8000:
+Shell_UploadSPC_SMB3_Long_SoundData:
 ; spc, 13429 bytes (exact); from call at $008BB2, call at $008B83
   incbin "!baserom":$060000..$063475    ; $0C8000-$0CB474 (13429 bytes)
   incbin "!baserom":$063475..$064000    ; $0CB475-$0CBFFF (2955 bytes)
-GFX_0CC000:
+Shell_UploadGameSelectGFX_Gfx:
 ; gfx, 4096 bytes (exact); from DMA at $0086AF, MVN at $008514
   incbin "!baserom":$064000..$065000    ; $0CC000-$0CCFFF (4096 bytes)
-GFX_0CD000:
+SMB3_Ending_PartB_Init_Gfx:
 ; gfx, 10240 bytes (exact); from DMA at $20CC3B, DMA at $20CC46
   incbin "!baserom":$065000..$067800    ; $0CD000-$0CF7FF (10240 bytes)
-GFX_0CF800:
+SMB1_Init_Gfx_3:
 ; gfx, 2048 bytes (exact); from DMA at $038185, DMA at $0E816F
   incbin "!baserom":$067800..$068000    ; $0CF800-$0CFFFF (2048 bytes)

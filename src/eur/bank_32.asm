@@ -18,34 +18,34 @@ org $328000
 SMW_DropReserveItem:
   PHX                                   ; $328008  $0DC2 item box -> sprite $73+n falling from the top of the screen, sound $0C
   LDA.w $0DC2                           ; $328009
-  BEQ CODE_328070                       ; $32800C
+  BEQ SMW_DropReserveItem_Return        ; $32800C
   STZ.w $0DC2                           ; $32800E
   PHA                                   ; $328011
   LDA.b #$0C                            ; $328012
   STA.w $1DFC                           ; $328014
   LDX.b #$0B                            ; $328017
-CODE_328019:
+SMW_DropReserveItem_Loop:
   LDA.w $14C8,x                         ; $328019
-  BEQ CODE_328042                       ; $32801C
+  BEQ SMW_DropReserveItem_SetSprStatus  ; $32801C
   DEX                                   ; $32801E
-  BPL CODE_328019                       ; $32801F
+  BPL SMW_DropReserveItem_Loop          ; $32801F
   DEC.w $1861                           ; $328021
-  BPL CODE_32802B                       ; $328024
+  BPL SMW_DropReserveItem_CheckSprID    ; $328024
   LDA.b #$01                            ; $328026
   STA.w $1861                           ; $328028
-CODE_32802B:
+SMW_DropReserveItem_CheckSprID:
   LDA.w $1861                           ; $32802B
   CLC                                   ; $32802E
   ADC.b #$0A                            ; $32802F
   TAX                                   ; $328031
   LDA.b $9E,x                           ; $328032
   CMP.b #$7D                            ; $328034
-  BNE CODE_328042                       ; $328036
+  BNE SMW_DropReserveItem_SetSprStatus  ; $328036
   LDA.w $14C8,x                         ; $328038
   CMP.b #$0B                            ; $32803B
-  BNE CODE_328042                       ; $32803D
+  BNE SMW_DropReserveItem_SetSprStatus  ; $32803D
   STZ.w $13F3                           ; $32803F
-CODE_328042:
+SMW_DropReserveItem_SetSprStatus:
   LDA.b #$08                            ; $328042
   STA.w $14C8,x                         ; $328044
   PLA                                   ; $328047
@@ -68,13 +68,13 @@ CODE_328042:
   ADC.b #$00                            ; $328068
   STA.w $14D4,x                         ; $32806A
   INC.w $1534,x                         ; $32806D
-CODE_328070:
+SMW_DropReserveItem_Return:
   PLX                                   ; $328070
   RTL                                   ; $328071
-DATA_328072:
+SMW_RunExplosionNear_Temp00Table:
 ; data, 10 bytes (extent guessed); from read at $3280F0
   incbin "!baserom":$190072..$19007C    ; $328072-$32807B (10 bytes)  same bytes as USA $32:8072; USA evidence: read at $32:80F0 ADC $8072,y, $32:80F8 ADC $807C,y; 2 tables; emulator reads every byte
-DATA_32807C:
+SMW_RunExplosionNear_Temp01Table:
 ; data, 10 bytes (extent guessed); from read at $3280F8
   incbin "!baserom":$19007C..$190086    ; $32807C-$328085 (10 bytes)
 
@@ -88,30 +88,30 @@ SMW_RunExplosionNear:
   STA.w $1662,x                         ; $32808F
   JSR SMW_SprGetDrawInfo_B32            ; $328092
   LDA.b $9D                             ; $328095
-  BNE CODE_32809C                       ; $328097
+  BNE SMW_RunExplosionNear_Check1540    ; $328097
   INC.w $1570,x                         ; $328099
-CODE_32809C:
+SMW_RunExplosionNear_Check1540:
   LDA.w $1540,x                         ; $32809C
-  BNE CODE_3280A5                       ; $32809F
+  BNE SMW_RunExplosionNear_Check1540_2  ; $32809F
   STZ.w $14C8,x                         ; $3280A1
   RTS                                   ; $3280A4
-CODE_3280A5:
+SMW_RunExplosionNear_Check1540_2:
   LDA.w $1540,x                         ; $3280A5
   LSR                                   ; $3280A8
   AND.b #$03                            ; $3280A9
   CMP.b #$03                            ; $3280AB
-  BNE CODE_3280C0                       ; $3280AD
+  BNE SMW_RunExplosionNear_SetTemp0F    ; $3280AD
   JSR SMW_ExplosionKillTouchingSprites  ; $3280AF
   LDA.w $1540,x                         ; $3280B2
   SEC                                   ; $3280B5
   SBC.b #$10                            ; $3280B6
   CMP.b #$20                            ; $3280B8
-  BCS CODE_3280C0                       ; $3280BA
+  BCS SMW_RunExplosionNear_SetTemp0F    ; $3280BA
   JSL SMW_SprMarioInteract_Long         ; $3280BC
-CODE_3280C0:
+SMW_RunExplosionNear_SetTemp0F:
   LDY.b #$04                            ; $3280C0
   STY.b $0F                             ; $3280C2
-CODE_3280C4:
+SMW_RunExplosionNear_Loop:
   LDA.w $1540,x                         ; $3280C4
   LSR                                   ; $3280C7
   PHA                                   ; $3280C8
@@ -132,22 +132,22 @@ CODE_3280C4:
   LDY.b $0F                             ; $3280E1
   PLA                                   ; $3280E3
   AND.b #$04                            ; $3280E4
-  BEQ CODE_3280ED                       ; $3280E6
+  BEQ SMW_RunExplosionNear_Loop_2       ; $3280E6
   TYA                                   ; $3280E8
   CLC                                   ; $3280E9
   ADC.b #$05                            ; $3280EA
   TAY                                   ; $3280EC
-CODE_3280ED:
+SMW_RunExplosionNear_Loop_2:
   LDA.b $00                             ; $3280ED
   CLC                                   ; $3280EF
-  ADC.w DATA_328072,y                   ; $3280F0
+  ADC.w SMW_RunExplosionNear_Temp00Table,y; $3280F0
   STA.b $00                             ; $3280F3
   LDA.b $01                             ; $3280F5
   CLC                                   ; $3280F7
-  ADC.w DATA_32807C,y                   ; $3280F8
+  ADC.w SMW_RunExplosionNear_Temp01Table,y; $3280F8
   STA.b $01                             ; $3280FB
   DEC.b $02                             ; $3280FD
-  BPL CODE_3280ED                       ; $3280FF
+  BPL SMW_RunExplosionNear_Loop_2       ; $3280FF
   LDA.b $0F                             ; $328101
   ASL                                   ; $328103
   ASL                                   ; $328104
@@ -174,26 +174,26 @@ CODE_3280ED:
   LDA.b #$00                            ; $328129
   STA.w $0460,y                         ; $32812B
   DEC.b $0F                             ; $32812E
-  BPL CODE_3280C4                       ; $328130
+  BPL SMW_RunExplosionNear_Loop         ; $328130
   LDY.b #$00                            ; $328132
   LDA.b #$04                            ; $328134
   JMP SMW_FinishOAMWrite_Long_Near      ; $328136
 
 SMW_ExplosionKillTouchingSprites:
   LDY.b #$09                            ; $328139  slots 9..0 with status >= 8 (not itself): SMW_ExplosionKillSpriteIfTouching
-CODE_32813B:
+SMW_ExplosionKillTouchingSprites_Loop:
   CPY.w $15E9                           ; $32813B
-  BEQ CODE_32814C                       ; $32813E
+  BEQ SMW_ExplosionKillTouchingSprites_Test; $32813E
   PHY                                   ; $328140
   LDA.w $14C8,y                         ; $328141
   CMP.b #$08                            ; $328144
-  BCC CODE_32814B                       ; $328146
+  BCC SMW_ExplosionKillTouchingSprites_Next; $328146
   JSR SMW_ExplosionKillSpriteIfTouching ; $328148
-CODE_32814B:
+SMW_ExplosionKillTouchingSprites_Next:
   PLY                                   ; $32814B
-CODE_32814C:
+SMW_ExplosionKillTouchingSprites_Test:
   DEY                                   ; $32814C
-  BPL CODE_32813B                       ; $32814D
+  BPL SMW_ExplosionKillTouchingSprites_Loop; $32814D
   RTS                                   ; $32814F
 
 SMW_ExplosionKillSpriteIfTouching:
@@ -203,25 +203,25 @@ SMW_ExplosionKillSpriteIfTouching:
   PLX                                   ; $328156
   JSL SMW_GetSprClippingB               ; $328157
   JSL SMW_CheckForContact               ; $32815B
-  BCC CODE_328177                       ; $32815F
+  BCC SMW_ExplosionKillSpriteIfTouching_Return; $32815F
   LDA.w $167A,y                         ; $328161
   AND.b #$02                            ; $328164
-  BNE CODE_328177                       ; $328166
+  BNE SMW_ExplosionKillSpriteIfTouching_Return; $328166
   LDA.b #$02                            ; $328168
   STA.w $14C8,y                         ; $32816A
   LDA.b #$C0                            ; $32816D
   STA.w $00AA,y                         ; $32816F
   LDA.b #$00                            ; $328172
   STA.w $00B6,y                         ; $328174
-CODE_328177:
+SMW_ExplosionKillSpriteIfTouching_Return:
   RTS                                   ; $328177
-DATA_328178:
+SMW_DrawBossRoomBgSprites_Tile_OAMTable:
 ; data, 87 bytes (extent guessed); from read at $3282E9
   incbin "!baserom":$190178..$1901CF    ; $328178-$3281CE (87 bytes)  same bytes as USA $32:8178; USA evidence: read at $32:82E9; one of three parallel 87-byte tables read with the same index at $32:82E9/$82FA/$830C
-DATA_3281CF:
+SMW_DrawBossRoomBgSprites_Tile_OAMTable_2:
 ; data, 87 bytes (extent guessed); from read at $3282FA
   incbin "!baserom":$1901CF..$190226    ; $3281CF-$328225 (87 bytes)  same bytes as USA $32:81CF; USA evidence: read at $32:82FA; one of three parallel 87-byte tables read with the same index at $32:82E9/$82FA/$830C
-DATA_328226:
+SMW_DrawBossRoomBgSprites_Tile_OAMTable_3:
 ; data, 87 bytes (extent guessed); from read at $32830C
   incbin "!baserom":$190226..$19027D    ; $328226-$32827C (87 bytes)  same bytes as USA $32:8226; USA evidence: read at $32:830C; one of three parallel 87-byte tables read with the same index at $32:82E9/$82FA/$830C
 
@@ -251,14 +251,14 @@ SMW_DrawBossRoomBgSprites:
   LDA.b #$66                            ; $3282A9
   STY.b $03                             ; $3282AB
   LDA.b #$F0                            ; $3282AD
-CODE_3282AF:
+SMW_DrawBossRoomBgSprites_Loop:
   STA.w $020D,y                         ; $3282AF
   INY                                   ; $3282B2
   INY                                   ; $3282B3
   INY                                   ; $3282B4
   INY                                   ; $3282B5
   CPY.w #$018C                          ; $3282B6
-  BCC CODE_3282AF                       ; $3282B9
+  BCC SMW_DrawBossRoomBgSprites_Loop    ; $3282B9
   LDX.w #$0000                          ; $3282BB
   STX.b $0C                             ; $3282BE
   LDX.w #$0038                          ; $3282C0
@@ -282,26 +282,26 @@ SMW_DrawBossRoomBgSprites_Tile:
   LDA.b $06                             ; $3282E4
   CLC                                   ; $3282E6
   LDX.b $0A                             ; $3282E7
-  ADC.l DATA_328178,x                   ; $3282E9
+  ADC.l SMW_DrawBossRoomBgSprites_Tile_OAMTable,x; $3282E9
   STA.w $020C,y                         ; $3282ED
   STA.b $02                             ; $3282F0
   LDA.w $1888                           ; $3282F2
   STA.b $07                             ; $3282F5
   ASL                                   ; $3282F7
   ROR.b $07                             ; $3282F8
-  LDA.l DATA_3281CF,x                   ; $3282FA
+  LDA.l SMW_DrawBossRoomBgSprites_Tile_OAMTable_2,x; $3282FA
   DEC                                   ; $3282FE
   SEC                                   ; $3282FF
   SBC.b $07                             ; $328300
   STA.w $020D,y                         ; $328302
   LDX.b $0A                             ; $328305
   LDA.w $188C                           ; $328307
-  BNE CODE_328318                       ; $32830A
-  LDA.l DATA_328226,x                   ; $32830C
+  BNE SMW_DrawBossRoomBgSprites_Tile_SetOAMSize; $32830A
+  LDA.l SMW_DrawBossRoomBgSprites_Tile_OAMTable_3,x; $32830C
   STA.w $020E,y                         ; $328310
   LDA.b #$0D                            ; $328313
   STA.w $020F,y                         ; $328315
-CODE_328318:
+SMW_DrawBossRoomBgSprites_Tile_SetOAMSize:
   REP.b #$20                            ; $328318
   PHY                                   ; $32831A
   TYA                                   ; $32831B
@@ -313,10 +313,10 @@ CODE_328318:
   STA.w $0423,y                         ; $328323
   LDA.b $02                             ; $328326
   CMP.b #$F0                            ; $328328
-  BCC CODE_328367                       ; $32832A
+  BCC SMW_DrawBossRoomBgSprites_Tile_CheckTemp00; $32832A
   LDA.w $1884                           ; $32832C
   CMP.b #$01                            ; $32832F
-  BEQ CODE_328367                       ; $328331
+  BEQ SMW_DrawBossRoomBgSprites_Tile_CheckTemp00; $328331
   PLY                                   ; $328333
   PHY                                   ; $328334
   LDX.b $03                             ; $328335
@@ -340,9 +340,9 @@ CODE_328318:
   CLC                                   ; $32835E
   ADC.b #$04                            ; $32835F
   STA.b $03                             ; $328361
-  BCC CODE_328367                       ; $328363
+  BCC SMW_DrawBossRoomBgSprites_Tile_CheckTemp00; $328363
   INC.b $04                             ; $328365
-CODE_328367:
+SMW_DrawBossRoomBgSprites_Tile_CheckTemp00:
   PLY                                   ; $328367
   LDX.b $00                             ; $328368
   DEY                                   ; $32836A
@@ -350,15 +350,15 @@ CODE_328367:
   DEY                                   ; $32836C
   DEY                                   ; $32836D
   DEX                                   ; $32836E
-  BMI CODE_328374                       ; $32836F
+  BMI SMW_DrawBossRoomBgSprites_Tile_Set188C; $32836F
   JMP SMW_DrawBossRoomBgSprites_Tile    ; $328371
-CODE_328374:
+SMW_DrawBossRoomBgSprites_Tile_Set188C:
   SEP.b #$10                            ; $328374
   LDA.b #$01                            ; $328376
   STA.w $188C                           ; $328378
   LDA.w $1884                           ; $32837B
   CMP.b #$01                            ; $32837E
-  BNE CODE_328398                       ; $328380
+  BNE SMW_DrawBossRoomBgSprites_Tile_Check14; $328380
   LDA.b #$CD                            ; $328382
   STA.w $02BF                           ; $328384
   STA.w $02C3                           ; $328387
@@ -367,35 +367,35 @@ CODE_328374:
   STA.w $02CF                           ; $328390
   STA.w $02D3                           ; $328393
   BRA SMW_RunDroppingColumns_Long       ; $328396
-CODE_328398:
+SMW_DrawBossRoomBgSprites_Tile_Check14:
   LDA.b $14                             ; $328398
   AND.b #$03                            ; $32839A
   BNE SMW_RunDroppingColumns_Long       ; $32839C
   STZ.b $00                             ; $32839E
-CODE_3283A0:
+SMW_DrawBossRoomBgSprites_Tile_Loop:
   LDX.b $00                             ; $3283A0
-  LDA.l DATA_3283C8,x                   ; $3283A2
+  LDA.l SMW_DrawBossRoomBgSprites_Tile_Index,x; $3283A2
   TAY                                   ; $3283A6
   JSL SMW_GetRandom                     ; $3283A7
   AND.b #$01                            ; $3283AB
-  BNE CODE_3283B7                       ; $3283AD
+  BNE SMW_DrawBossRoomBgSprites_Tile_SetOAM; $3283AD
   LDA.w $020E,y                         ; $3283AF
   EOR.b #$02                            ; $3283B2
   STA.w $020E,y                         ; $3283B4
-CODE_3283B7:
+SMW_DrawBossRoomBgSprites_Tile_SetOAM:
   LDA.b #$09                            ; $3283B7
   STA.w $020F,y                         ; $3283B9
   INC.b $00                             ; $3283BC
   LDA.b $00                             ; $3283BE
   CMP.b #$04                            ; $3283C0
-  BNE CODE_3283A0                       ; $3283C2
+  BNE SMW_DrawBossRoomBgSprites_Tile_Loop; $3283C2
 SMW_RunDroppingColumns_Long:
   JSR SMW_RunDroppingColumns            ; $3283C4
   RTL                                   ; $3283C7
-DATA_3283C8:
+SMW_DrawBossRoomBgSprites_Tile_Index:
 ; data, 4 bytes (extent guessed); from read at $3283A2
   incbin "!baserom":$1903C8..$1903CC    ; $3283C8-$3283CB (4 bytes)  same bytes as USA $32:83C8; USA evidence: read at $32:83A2 LDA $3283C8,x, $32:8439 LDA $3283CC,x; 2 tables; emulator reads every byte
-DATA_3283CC:
+SMW_DrawDroppingColumn_Index:
 ; data, 2 bytes (extent guessed); from read at $328439
   incbin "!baserom":$1903CC..$1903CE    ; $3283CC-$3283CD (2 bytes)
 
@@ -409,19 +409,19 @@ SMW_RunDroppingColumns:
   ADC.b #$10                            ; $3283DA
   STA.b $0D                             ; $3283DC
   LDX.b #$01                            ; $3283DE
-CODE_3283E0:
+SMW_RunDroppingColumns_Loop:
   STX.b $0F                             ; $3283E0
   LDA.w $18A8,x                         ; $3283E2
-  BEQ CODE_3283F4                       ; $3283E5
-  BMI CODE_3283F1                       ; $3283E7
+  BEQ SMW_RunDroppingColumns_Test       ; $3283E5
+  BMI SMW_RunDroppingColumns_CallDrawDroppingColumn; $3283E7
   STA.w $13FB                           ; $3283E9
   STA.b $9D                             ; $3283EC
   JSR SMW_DropColumnStep                ; $3283EE
-CODE_3283F1:
+SMW_RunDroppingColumns_CallDrawDroppingColumn:
   JSR SMW_DrawDroppingColumn            ; $3283F1
-CODE_3283F4:
+SMW_RunDroppingColumns_Test:
   DEX                                   ; $3283F4
-  BPL CODE_3283E0                       ; $3283F5
+  BPL SMW_RunDroppingColumns_Loop       ; $3283F5
   RTS                                   ; $3283F7
 
 SMW_DropColumnStep:
@@ -434,7 +434,7 @@ SMW_DropColumnStep:
   SEC                                   ; $328400
   ADC.w $18AA,x                         ; $328401
   CMP.b #$B0                            ; $328404
-  BCC CODE_328435                       ; $328406
+  BCC SMW_DropColumnStep_Set18AA        ; $328406
   ASL.w $18A8,x                         ; $328408
   SEC                                   ; $32840B
   ROR.w $18A8,x                         ; $32840C
@@ -443,28 +443,28 @@ SMW_DropColumnStep:
   LDA.b #$09                            ; $328414
   STA.w $1DFC                           ; $328416
   CPX.b #$00                            ; $328419
-  BNE CODE_32842A                       ; $32841B
+  BNE SMW_DropColumnStep_Test           ; $32841B
   LDA.w $18A9                           ; $32841D
-  BNE CODE_32842A                       ; $328420
+  BNE SMW_DropColumnStep_Test           ; $328420
   INC.w $18A9                           ; $328422
   STZ.w $18AB                           ; $328425
-  BRA CODE_328433                       ; $328428
-CODE_32842A:
+  BRA SMW_DropColumnStep_LoadB0         ; $328428
+SMW_DropColumnStep_Test:
   CPX.b #$01                            ; $32842A
-  BNE CODE_328433                       ; $32842C
+  BNE SMW_DropColumnStep_LoadB0         ; $32842C
   STZ.b $9D                             ; $32842E
   STZ.w $13FB                           ; $328430
-CODE_328433:
+SMW_DropColumnStep_LoadB0:
   LDA.b #$B0                            ; $328433
-CODE_328435:
+SMW_DropColumnStep_Set18AA:
   STA.w $18AA,x                         ; $328435
   RTS                                   ; $328438
 
 SMW_DrawDroppingColumn:
-  LDA.l DATA_3283CC,x                   ; $328439  column of OAM tiles $E6/$08 at $0200+ above the column's Y
+  LDA.l SMW_DrawDroppingColumn_Index,x  ; $328439  column of OAM tiles $E6/$08 at $0200+ above the column's Y
   TAY                                   ; $32843D
   STZ.b $00                             ; $32843E
-CODE_328440:
+SMW_DrawDroppingColumn_Loop:
   LDA.b #$F0                            ; $328440
   STA.w $0201,y                         ; $328442
   LDA.w $18AA,x                         ; $328445
@@ -475,18 +475,18 @@ CODE_328440:
   SEC                                   ; $32844F
   SBC.b $00                             ; $328450
   CMP.b #$20                            ; $328452
-  BCC CODE_32848C                       ; $328454
+  BCC SMW_DrawDroppingColumn_Return     ; $328454
   CMP.b #$A4                            ; $328456
-  BCS CODE_32845D                       ; $328458
+  BCS SMW_DrawDroppingColumn_SetOAM     ; $328458
   STA.w $0201,y                         ; $32845A
-CODE_32845D:
+SMW_DrawDroppingColumn_SetOAM:
   LDA.b $0C,x                           ; $32845D
   STA.w $0200,y                         ; $32845F
   LDA.b #$E6                            ; $328462
   LDX.b $00                             ; $328464
-  BEQ CODE_32846A                       ; $328466
+  BEQ SMW_DrawDroppingColumn_SetOAM_2   ; $328466
   LDA.b #$08                            ; $328468
-CODE_32846A:
+SMW_DrawDroppingColumn_SetOAM_2:
   STA.w $0202,y                         ; $32846A
   LDA.b #$0D                            ; $32846D
   STA.w $0203,y                         ; $32846F
@@ -506,8 +506,8 @@ CODE_32846A:
   ADC.b #$10                            ; $328484
   STA.b $00                             ; $328486
   CMP.b #$90                            ; $328488
-  BCC CODE_328440                       ; $32848A
-CODE_32848C:
+  BCC SMW_DrawDroppingColumn_Loop       ; $32848A
+SMW_DrawDroppingColumn_Return:
   RTS                                   ; $32848C
 
 SMW_SprGetMarioSideX_B32b:
@@ -518,9 +518,9 @@ SMW_SprGetMarioSideX_B32b:
   STA.b $0F                             ; $328494
   LDA.b $95                             ; $328496
   SBC.w $14E0,x                         ; $328498
-  BPL CODE_32849E                       ; $32849B
+  BPL SMW_SprGetMarioSideX_B32b_Return  ; $32849B
   INY                                   ; $32849D
-CODE_32849E:
+SMW_SprGetMarioSideX_B32b_Return:
   RTS                                   ; $32849E
 
 SMW_SprGetOffscreenFlags_B32b:
@@ -531,48 +531,48 @@ SMW_SprSpawnSplashTriple:
   STA.b $03                             ; $3284A6
   LDA.b #$02                            ; $3284A8
   STA.b $01                             ; $3284AA
-CODE_3284AC:
+SMW_SprSpawnSplashTriple_Loop:
   JSL SMW_SprSpawnWaterSplash           ; $3284AC
   LDA.b $02                             ; $3284B0
   CLC                                   ; $3284B2
   ADC.b $03                             ; $3284B3
   STA.b $02                             ; $3284B5
   DEC.b $01                             ; $3284B7
-  BPL CODE_3284AC                       ; $3284B9
+  BPL SMW_SprSpawnSplashTriple_Loop     ; $3284B9
   RTL                                   ; $3284BB
 
 SMW_SprSplashOnWaterEntry12:
   LDA.b #$12                            ; $3284BC
-  BRA CODE_3284C2                       ; $3284BE
+  BRA SMW_SprSplashOnWaterEntry_CheckSprID; $3284BE
 
 SMW_SprSplashOnWaterEntry:
   LDA.b #$00                            ; $3284C0
-CODE_3284C2:
+SMW_SprSplashOnWaterEntry_CheckSprID:
   STA.b $00                             ; $3284C2
   STZ.b $02                             ; $3284C4
   LDA.b $9E,x                           ; $3284C6
   CMP.b #$41                            ; $3284C8
-  BEQ CODE_3284D0                       ; $3284CA
+  BEQ SMW_SprSplashOnWaterEntry_CheckSprYSpeed; $3284CA
   CMP.b #$42                            ; $3284CC
   BNE SMW_SprSpawnWaterSplash           ; $3284CE
-CODE_3284D0:
+SMW_SprSplashOnWaterEntry_CheckSprYSpeed:
   LDA.b $AA,x                           ; $3284D0
-  BPL CODE_3284E7                       ; $3284D2
+  BPL SMW_SprSpawnWaterSplash_Return    ; $3284D2
   LDA.b #$0A                            ; $3284D4
   BRA SMW_SprSpawnSplashTriple          ; $3284D6
 
 SMW_SprSpawnWaterSplash:
   JSR SMW_SprGetOffscreenFlags_B32b     ; $3284D8  minor ext sprite type 7 at the water surface
-  BNE CODE_3284E7                       ; $3284DB
+  BNE SMW_SprSpawnWaterSplash_Return    ; $3284DB
   LDY.b #$0B                            ; $3284DD
-CODE_3284DF:
+SMW_SprSpawnWaterSplash_Loop:
   LDA.w $17F0,y                         ; $3284DF
-  BEQ CODE_3284E8                       ; $3284E2
+  BEQ SMW_SprSpawnWaterSplash_Set17FC   ; $3284E2
   DEY                                   ; $3284E4
-  BPL CODE_3284DF                       ; $3284E5
-CODE_3284E7:
+  BPL SMW_SprSpawnWaterSplash_Loop      ; $3284E5
+SMW_SprSpawnWaterSplash_Return:
   RTL                                   ; $3284E7
-CODE_3284E8:
+SMW_SprSpawnWaterSplash_Set17FC:
   LDA.b $D8,x                           ; $3284E8
   CLC                                   ; $3284EA
   ADC.b #$00                            ; $3284EB
@@ -592,30 +592,30 @@ CODE_3284E8:
   LDA.b $00                             ; $32850A
   STA.w $1850,y                         ; $32850C
   RTL                                   ; $32850F
-DATA_328510:
+SMW_SprSpawnLavaSplash_1747Table:
 ; data, 8 bytes (extent guessed); from read at $328567
   incbin "!baserom":$190510..$190518    ; $328510-$328517 (8 bytes)  same bytes as USA $32:8510; USA evidence: read at $32:8567 LDA $328510,x, $32:8574 LDA $328518,x, $32:8582 LDA $328520,x; 3 tables; emulator reads every byte
-DATA_328518:
+SMW_SprSpawnLavaSplash_173DTable:
 ; data, 8 bytes (extent guessed); from read at $328574
   incbin "!baserom":$190518..$190520    ; $328518-$32851F (8 bytes)
-DATA_328520:
+SMW_SprSpawnLavaSplash_176FTable:
 ; data, 8 bytes (extent guessed); from read at $328582
   incbin "!baserom":$190520..$190528    ; $328520-$328527 (8 bytes)
 
 SMW_SprSpawnLavaSplash:
   JSR SMW_SprGetOffscreenFlags_B32b     ; $328528  5 extended sprites type 7 with random speeds
   LDA.w $186C,x                         ; $32852B
-  BNE CODE_3284E7                       ; $32852E
+  BNE SMW_SprSpawnWaterSplash_Return    ; $32852E
   LDA.b #$04                            ; $328530
   STA.b $00                             ; $328532
   LDY.b #$07                            ; $328534
-CODE_328536:
+SMW_SprSpawnLavaSplash_Loop:
   LDA.w $170B,y                         ; $328536
-  BEQ CODE_32853F                       ; $328539
+  BEQ SMW_SprSpawnLavaSplash_SetExtSprite; $328539
   DEY                                   ; $32853B
-  BPL CODE_328536                       ; $32853C
+  BPL SMW_SprSpawnLavaSplash_Loop       ; $32853C
   RTL                                   ; $32853E
-CODE_32853F:
+SMW_SprSpawnLavaSplash_SetExtSprite:
   LDA.b #$07                            ; $32853F
   STA.w $170B,y                         ; $328541
   LDA.b $D8,x                           ; $328544
@@ -633,31 +633,31 @@ CODE_32853F:
   PHX                                   ; $328563
   AND.b #$07                            ; $328564
   TAX                                   ; $328566
-  LDA.l DATA_328510,x                   ; $328567
+  LDA.l SMW_SprSpawnLavaSplash_1747Table,x; $328567
   STA.w $1747,y                         ; $32856B
   LDA.w $148E                           ; $32856E
   AND.b #$07                            ; $328571
   TAX                                   ; $328573
-  LDA.l DATA_328518,x                   ; $328574
+  LDA.l SMW_SprSpawnLavaSplash_173DTable,x; $328574
   STA.w $173D,y                         ; $328578
   JSL SMW_GetRandom                     ; $32857B
   AND.b #$07                            ; $32857F
   TAX                                   ; $328581
-  LDA.l DATA_328520,x                   ; $328582
+  LDA.l SMW_SprSpawnLavaSplash_176FTable,x; $328582
   STA.w $176F,y                         ; $328586
   PLX                                   ; $328589
   DEC.b $00                             ; $32858A
-  BPL CODE_328536                       ; $32858C
+  BPL SMW_SprSpawnLavaSplash_Loop       ; $32858C
   RTL                                   ; $32858E
 
 SMW_SpawnSparkleNearMario:
   LDY.b #$1F                            ; $32858F  minor ext sprite type 5 at a random point on Mario
   LDX.b #$00                            ; $328591
   LDA.b $19                             ; $328593
-  BNE CODE_32859B                       ; $328595
+  BNE SMW_SpawnSparkleNearMario_CallGetRandom; $328595
   LDY.b #$0F                            ; $328597
   LDX.b #$10                            ; $328599
-CODE_32859B:
+SMW_SpawnSparkleNearMario_CallGetRandom:
   STX.b $01                             ; $32859B
   JSL SMW_GetRandom                     ; $32859D
   TYA                                   ; $3285A1
@@ -677,13 +677,13 @@ CODE_32859B:
 
 SMW_SpawnSparkleAt00_02:
   LDY.b #$0B                            ; $3285BA  minor ext type 5 at Y=$00, X=$02, timer $17
-CODE_3285BC:
+SMW_SpawnSparkleAt00_02_Loop:
   LDA.w $17F0,y                         ; $3285BC
-  BEQ CODE_3285C5                       ; $3285BF
+  BEQ SMW_SpawnSparkleAt00_02_SetMinorExtSprite; $3285BF
   DEY                                   ; $3285C1
-  BPL CODE_3285BC                       ; $3285C2
+  BPL SMW_SpawnSparkleAt00_02_Loop      ; $3285C2
   RTL                                   ; $3285C4
-CODE_3285C5:
+SMW_SpawnSparkleAt00_02_SetMinorExtSprite:
   LDA.b #$05                            ; $3285C5
   STA.w $17F0,y                         ; $3285C7
   LDA.b #$00                            ; $3285CA
@@ -698,16 +698,16 @@ CODE_3285C5:
 
 SMW_SprSpawnMinorExt04:
   JSR SMW_SprGetOffscreenFlags_B32b     ; $3285DF  minor ext type 4 at a random point on the sprite
-  BNE CODE_3285EE                       ; $3285E2
+  BNE SMW_SprSpawnMinorExt04_Return     ; $3285E2
   LDY.b #$0B                            ; $3285E4
-CODE_3285E6:
+SMW_SprSpawnMinorExt04_Loop:
   LDA.w $17F0,y                         ; $3285E6
-  BEQ CODE_3285EF                       ; $3285E9
+  BEQ SMW_SprSpawnMinorExt04_CallGetRandom; $3285E9
   DEY                                   ; $3285EB
-  BPL CODE_3285E6                       ; $3285EC
-CODE_3285EE:
+  BPL SMW_SprSpawnMinorExt04_Loop       ; $3285EC
+SMW_SprSpawnMinorExt04_Return:
   RTL                                   ; $3285EE
-CODE_3285EF:
+SMW_SprSpawnMinorExt04_CallGetRandom:
   JSL SMW_GetRandom                     ; $3285EF
   LDA.b #$04                            ; $3285F3
   STA.w $17F0,y                         ; $3285F5
@@ -739,7 +739,7 @@ CODE_3285EF:
 
 SMW_SpawnThrowBlockInHands:
   JSL SMW_FindFreeSpriteSlot            ; $32862F  sprite $53 in status $0B (carried), timer $FF
-  BMI CODE_328662                       ; $328633
+  BMI SMW_SpawnThrowBlockInHands_Return ; $328633
   TYX                                   ; $328635
   LDA.b #$0B                            ; $328636
   STA.w $14C8,x                         ; $328638
@@ -760,7 +760,7 @@ SMW_SpawnThrowBlockInHands:
   LDA.b #$08                            ; $32865A
   STA.w $1498                           ; $32865C
   STA.w $148F                           ; $32865F
-CODE_328662:
+SMW_SpawnThrowBlockInHands_Return:
   RTL                                   ; $328662
 
 SMW_SpawnShatterPieces:
@@ -768,51 +768,51 @@ SMW_SpawnShatterPieces:
   STA.b $00                             ; $328664
   LDY.b #$03                            ; $328666
   LDX.b #$0B                            ; $328668
-CODE_32866A:
+SMW_SpawnShatterPieces_Loop:
   LDA.w $17F0,x                         ; $32866A
-  BEQ CODE_32867F                       ; $32866D
-CODE_32866F:
+  BEQ SMW_SpawnShatterPieces_SetSound1DFC; $32866D
+SMW_SpawnShatterPieces_Loop_2:
   DEX                                   ; $32866F
-  BPL CODE_32866A                       ; $328670
+  BPL SMW_SpawnShatterPieces_Loop       ; $328670
   DEC.w $185D                           ; $328672
-  BPL CODE_32867C                       ; $328675
+  BPL SMW_SpawnShatterPieces_Read185D   ; $328675
   LDA.b #$0B                            ; $328677
   STA.w $185D                           ; $328679
-CODE_32867C:
+SMW_SpawnShatterPieces_Read185D:
   LDX.w $185D                           ; $32867C
-CODE_32867F:
+SMW_SpawnShatterPieces_SetSound1DFC:
   LDA.b #$07                            ; $32867F
   STA.w $1DFC                           ; $328681
   LDA.b #$01                            ; $328684
   STA.w $17F0,x                         ; $328686
   LDA.b $9A                             ; $328689
   CLC                                   ; $32868B
-  ADC.w DATA_328746,y                   ; $32868C
+  ADC.w SMW_SpawnShatterPieces_1808Table,y; $32868C
   STA.w $1808,x                         ; $32868F
   LDA.b $9B                             ; $328692
   ADC.b #$00                            ; $328694
   STA.w $18EA,x                         ; $328696
   LDA.b $98                             ; $328699
   CLC                                   ; $32869B
-  ADC.w DATA_328742,y                   ; $32869C
+  ADC.w SMW_SpawnShatterPieces_17FCTable,y; $32869C
   STA.w $17FC,x                         ; $32869F
   LDA.b $99                             ; $3286A2
   ADC.b #$00                            ; $3286A4
   STA.w $1814,x                         ; $3286A6
-  LDA.w DATA_32874A,y                   ; $3286A9
+  LDA.w SMW_SpawnShatterPieces_1820Table,y; $3286A9
   STA.w $1820,x                         ; $3286AC
-  LDA.w DATA_32874E,y                   ; $3286AF
+  LDA.w SMW_SpawnShatterPieces_182CTable,y; $3286AF
   STA.w $182C,x                         ; $3286B2
   LDA.b $00                             ; $3286B5
   STA.w $1850,x                         ; $3286B7
   DEY                                   ; $3286BA
-  BPL CODE_32866F                       ; $3286BB
+  BPL SMW_SpawnShatterPieces_Loop_2     ; $3286BB
   PLX                                   ; $3286BD
   RTL                                   ; $3286BE
 
 SMW_SpawnQuakeBelowMario:
   LDA.w $1697                           ; $3286BF  if $1697=0: quake sprite type 2 at Mario +$20 Y, then SMW_ShakeAndSpawnExtSpr0FPair
-  BNE CODE_3286EC                       ; $3286C2
+  BNE SMW_SpawnQuakeBelowMario_Return   ; $3286C2
   PHB                                   ; $3286C4
   PHK                                   ; $3286C5
   PLB                                   ; $3286C6
@@ -833,18 +833,18 @@ SMW_SpawnQuakeBelowMario:
   STA.w $16DD,y                         ; $3286E5
   JSR SMW_ShakeAndSpawnExtSpr0FPair     ; $3286E8
   PLB                                   ; $3286EB
-CODE_3286EC:
+SMW_SpawnQuakeBelowMario_Return:
   RTL                                   ; $3286EC
 
 SMW_FindQuakeSlotAtBlock:
   LDY.b #$03                            ; $3286ED  Y = free $16CD slot (else 0), position from block $98/$9A (layer 2 adjusted if $1933)
-CODE_3286EF:
+SMW_FindQuakeSlotAtBlock_Loop:
   LDA.w $16CD,y                         ; $3286EF
-  BEQ CODE_3286F8                       ; $3286F2
+  BEQ SMW_FindQuakeSlotAtBlock_Set16D1  ; $3286F2
   DEY                                   ; $3286F4
-  BPL CODE_3286EF                       ; $3286F5
+  BPL SMW_FindQuakeSlotAtBlock_Loop     ; $3286F5
   INY                                   ; $3286F7
-CODE_3286F8:
+SMW_FindQuakeSlotAtBlock_Set16D1:
   LDA.b $9A                             ; $3286F8
   STA.w $16D1,y                         ; $3286FA
   LDA.b $9B                             ; $3286FD
@@ -854,7 +854,7 @@ CODE_3286F8:
   LDA.b $99                             ; $328707
   STA.w $16DD,y                         ; $328709
   LDA.w $1933                           ; $32870C
-  BEQ CODE_32872F                       ; $32870F
+  BEQ SMW_FindQuakeSlotAtBlock_SetQuakeSprite; $32870F
   LDA.b $9A                             ; $328711
   SEC                                   ; $328713
   SBC.b $26                             ; $328714
@@ -869,35 +869,35 @@ CODE_3286F8:
   LDA.b $99                             ; $328728
   SBC.b $29                             ; $32872A
   STA.w $16DD,y                         ; $32872C
-CODE_32872F:
+SMW_FindQuakeSlotAtBlock_SetQuakeSprite:
   LDA.b #$01                            ; $32872F
   STA.w $16CD,y                         ; $328731
   LDA.b #$06                            ; $328734
   STA.w $18F8,y                         ; $328736
   RTS                                   ; $328739
-DATA_32873A:
+SMW_SpawnBounceSprite_16B1Table:
 ; data, 4 bytes (extent guessed); from read at $328852
   incbin "!baserom":$19073A..$19073E    ; $32873A-$32873D (4 bytes)  same bytes as USA $32:873A; USA evidence: read at $32:868C ADC $8746,y, $32:869C ADC $8742,y, $32:86A9 LDA $874A,y, $32:86AF LDA $874E,y and 2 more; 6 tables, each to the next table; emulator reads 18 of 24 bytes
-DATA_32873E:
+SMW_SpawnBounceSprite_16B5Table:
 ; data, 4 bytes (extent guessed); from read at $328858
   incbin "!baserom":$19073E..$190742    ; $32873E-$328741 (4 bytes)
-DATA_328742:
+SMW_SpawnShatterPieces_17FCTable:
 ; data, 4 bytes (extent guessed); from read at $32869C
   incbin "!baserom":$190742..$190746    ; $328742-$328745 (4 bytes)
-DATA_328746:
+SMW_SpawnShatterPieces_1808Table:
 ; data, 4 bytes (extent guessed); from read at $32868C
   incbin "!baserom":$190746..$19074A    ; $328746-$328749 (4 bytes)
-DATA_32874A:
+SMW_SpawnShatterPieces_1820Table:
 ; data, 4 bytes (extent guessed); from read at $3286A9
   incbin "!baserom":$19074A..$19074E    ; $32874A-$32874D (4 bytes)
-DATA_32874E:
+SMW_SpawnShatterPieces_182CTable:
 ; data, 4 bytes (extent guessed); from read at $3286AF
   incbin "!baserom":$19074E..$190752    ; $32874E-$328751 (4 bytes)
 
 SMW_SpawnBounceSprite:
   LDA.b $04                             ; $328752  $04 = type: 7 = shatter block (+50 score, map16 tile 2); else bounce sprite $1699,y at block $98/$9A
   CMP.b #$07                            ; $328754
-  BNE CODE_328792                       ; $328756
+  BNE SMW_SpawnBounceSprite_Load03      ; $328756
   LDA.w $0DB3                           ; $328758
   ASL                                   ; $32875B
   ADC.w $0DB3                           ; $32875C
@@ -906,40 +906,40 @@ SMW_SpawnBounceSprite:
   CLC                                   ; $328763
   ADC.b #$05                            ; $328764
   STA.w $0F34,x                         ; $328766
-  BCC CODE_328773                       ; $328769
+  BCC SMW_SpawnBounceSprite_SetPlayerYSpeed; $328769
   INC.w $0F35,x                         ; $32876B
-  BNE CODE_328773                       ; $32876E
+  BNE SMW_SpawnBounceSprite_SetPlayerYSpeed; $32876E
   INC.w $0F36,x                         ; $328770
-CODE_328773:
+SMW_SpawnBounceSprite_SetPlayerYSpeed:
   LDA.b #$D0                            ; $328773
   STA.b $7D                             ; $328775
   LDA.b #$00                            ; $328777
   JSL SMW_SpawnShatterPieces            ; $328779
   JSR SMW_FindQuakeSlotAtBlock          ; $32877D
-CODE_328780:
+SMW_SpawnBounceSprite_SetBlockType:
   LDA.b #$02                            ; $328780
   STA.b $9C                             ; $328782
   JSL SMW_ChangeMap16Tile               ; $328784
   RTL                                   ; $328788
-DATA_328789:
+SMW_SpawnBounceSprite_1901Table:
 ; data, 9 bytes (extent guessed); from read at $328824
   incbin "!baserom":$190789..$190792    ; $328789-$328791 (9 bytes)  read at $32:8824, up to the next known address; 3 of 9 bytes read in the emulator
-CODE_328792:
+SMW_SpawnBounceSprite_Load03:
   LDY.b #$03                            ; $328792
-CODE_328794:
+SMW_SpawnBounceSprite_Loop:
   LDA.w $1699,y                         ; $328794
-  BEQ CODE_328807                       ; $328797
+  BEQ SMW_SpawnBounceSprite_CheckTemp04 ; $328797
   DEY                                   ; $328799
-  BPL CODE_328794                       ; $32879A
+  BPL SMW_SpawnBounceSprite_Loop        ; $32879A
   DEC.w $18CD                           ; $32879C
-  BPL CODE_3287A6                       ; $32879F
+  BPL SMW_SpawnBounceSprite_CheckBounceSprite; $32879F
   LDA.b #$03                            ; $3287A1
   STA.w $18CD                           ; $3287A3
-CODE_3287A6:
+SMW_SpawnBounceSprite_CheckBounceSprite:
   LDY.w $18CD                           ; $3287A6
   LDA.w $1699,y                         ; $3287A9
   CMP.b #$07                            ; $3287AC
-  BNE CODE_328804                       ; $3287AE
+  BNE SMW_SpawnBounceSprite_Read18CD    ; $3287AE
   LDA.b $9A                             ; $3287B0
   PHA                                   ; $3287B2
   LDA.b $9B                             ; $3287B3
@@ -987,28 +987,28 @@ CODE_3287A6:
   STA.b $9B                             ; $3287FF
   PLA                                   ; $328801
   STA.b $9A                             ; $328802
-CODE_328804:
+SMW_SpawnBounceSprite_Read18CD:
   LDY.w $18CD                           ; $328804
-CODE_328807:
+SMW_SpawnBounceSprite_CheckTemp04:
   LDA.b $04                             ; $328807
   CMP.b #$10                            ; $328809
-  BCC CODE_328818                       ; $32880B
+  BCC SMW_SpawnBounceSprite_CheckTemp04_2; $32880B
   STZ.b $04                             ; $32880D
   TAX                                   ; $32880F
-  LDA.w CODE_328780,x                   ; $328810
+  LDA.w SMW_SpawnBounceSprite_SetBlockType,x; $328810
   STA.w $1901,y                         ; $328813
-  BRA CODE_32882A                       ; $328816
-CODE_328818:
+  BRA SMW_SpawnBounceSprite_SetBounceSprite; $328816
+SMW_SpawnBounceSprite_CheckTemp04_2:
   LDA.b $04                             ; $328818
   CMP.b #$05                            ; $32881A
-  BNE CODE_328823                       ; $32881C
+  BNE SMW_SpawnBounceSprite_Set1901     ; $32881C
   LDX.b #$0B                            ; $32881E
   STX.w $1DF9                           ; $328820
-CODE_328823:
+SMW_SpawnBounceSprite_Set1901:
   TAX                                   ; $328823
-  LDA.w DATA_328789,x                   ; $328824
+  LDA.w SMW_SpawnBounceSprite_1901Table,x; $328824
   STA.w $1901,y                         ; $328827
-CODE_32882A:
+SMW_SpawnBounceSprite_SetBounceSprite:
   LDA.b $04                             ; $32882A
   INC                                   ; $32882C
   STA.w $1699,y                         ; $32882D
@@ -1027,9 +1027,9 @@ CODE_32882A:
   ROR                                   ; $32884D
   STA.b $08                             ; $32884E
   LDX.b $06                             ; $328850
-  LDA.w DATA_32873A,x                   ; $328852
+  LDA.w SMW_SpawnBounceSprite_16B1Table,x; $328852
   STA.w $16B1,y                         ; $328855
-  LDA.w DATA_32873E,x                   ; $328858
+  LDA.w SMW_SpawnBounceSprite_16B5Table,x; $328858
   STA.w $16B5,y                         ; $32885B
   TXA                                   ; $32885E
   ORA.b $08                             ; $32885F
@@ -1040,23 +1040,23 @@ CODE_32882A:
   STA.w $16C5,y                         ; $32886B
   LDA.w $1699,y                         ; $32886E
   CMP.b #$07                            ; $328871
-  BNE CODE_32887A                       ; $328873
+  BNE SMW_SpawnBounceSprite_CallFindQuakeSlotAtBlock; $328873
   LDA.b #$FF                            ; $328875
   STA.w $18CE,y                         ; $328877
-CODE_32887A:
+SMW_SpawnBounceSprite_CallFindQuakeSlotAtBlock:
   JSR SMW_FindQuakeSlotAtBlock          ; $32887A
 
 SMW_SpawnBlockContents:
   LDA.b $05                             ; $32887D  $05 = content: 6/7 spinning coin, else sprite number from $3288A3 at block $98/$9A
-  BEQ CODE_3288A0                       ; $32887F
+  BEQ SMW_SpawnSpinningCoinAtBlock_Long_Return; $32887F
   CMP.b #$0A                            ; $328881
-  BNE CODE_328885                       ; $328883
-CODE_328885:
+  BNE SMW_SpawnBlockContents_CheckTemp05; $328883
+SMW_SpawnBlockContents_CheckTemp05:
   LDA.b $05                             ; $328885
   CMP.b #$08                            ; $328887
-  BCS CODE_3288DC                       ; $328889
+  BCS SMW_SpawnBlockContents_CheckTemp05_2; $328889
   CMP.b #$06                            ; $32888B
-  BCC CODE_3288DC                       ; $32888D
+  BCC SMW_SpawnBlockContents_CheckTemp05_2; $32888D
   CMP.b #$07                            ; $32888F
   BNE SMW_SpawnSpinningCoinAtBlock_Long ; $328891
   LDA.w $186B                           ; $328893
@@ -1066,103 +1066,103 @@ CODE_328885:
 
 SMW_SpawnSpinningCoinAtBlock_Long:
   JSR SMW_SpawnSpinningCoinAtBlock      ; $32889D
-CODE_3288A0:
+SMW_SpawnSpinningCoinAtBlock_Long_Return:
   RTL                                   ; $3288A0
-DATA_3288A1:
+SMW_SpawnBlockContents_151CTable:
 ; data, 2 bytes (extent guessed); from read at $3289FB
   incbin "!baserom":$1908A1..$1908A3    ; $3288A1-$3288A2 (2 bytes)  same bytes as USA $32:88A1; USA evidence: read at $32:8927 LDA $88C5,y, $32:893A LDA $88A3,y, $32:89B4 LDA $88D9,y, $32:89BA LDA $88D6,y and 1 more; 5 tables, each to the next table; emulator reads 11 of 59 bytes
-DATA_3288A3:
+SMW_SpawnBlockContents_SprIDTable:
 ; data, 34 bytes (extent guessed); from read at $32893A
   incbin "!baserom":$1908A3..$1908C5    ; $3288A3-$3288C4 (34 bytes)
-DATA_3288C5:
+SMW_SpawnBlockContents_SprStatusTable:
 ; data, 17 bytes (extent guessed); from read at $328927
   incbin "!baserom":$1908C5..$1908D6    ; $3288C5-$3288D5 (17 bytes)
-DATA_3288D6:
+SMW_SpawnBlockContents_SprIDTable_2:
 ; data, 3 bytes (extent guessed); from read at $3289BA
   incbin "!baserom":$1908D6..$1908D9    ; $3288D6-$3288D8 (3 bytes)
-DATA_3288D9:
+SMW_SpawnBlockContents_SprStatusTable_2:
 ; data, 3 bytes (extent guessed); from read at $3289B4
   incbin "!baserom":$1908D9..$1908DC    ; $3288D9-$3288DB (3 bytes)
-CODE_3288DC:
+SMW_SpawnBlockContents_CheckTemp05_2:
   LDY.b $05                             ; $3288DC
   CPY.b #$0B                            ; $3288DE
-  BNE CODE_3288EA                       ; $3288E0
+  BNE SMW_SpawnBlockContents_Test       ; $3288E0
   LDA.b $9A                             ; $3288E2
   AND.b #$30                            ; $3288E4
   CMP.b #$20                            ; $3288E6
-  BEQ CODE_328905                       ; $3288E8
-CODE_3288EA:
+  BEQ SMW_SpawnBlockContents_Load0B     ; $3288E8
+SMW_SpawnBlockContents_Test:
   CPY.b #$10                            ; $3288EA
-  BEQ CODE_3288FD                       ; $3288EC
+  BEQ SMW_SpawnBlockContents_CallFindFreeSpriteSlot; $3288EC
   CPY.b #$08                            ; $3288EE
-  BNE CODE_3288F9                       ; $3288F0
+  BNE SMW_SpawnBlockContents_Test_2     ; $3288F0
   LDA.w $1692                           ; $3288F2
-  BEQ CODE_328905                       ; $3288F5
-  BNE CODE_3288FD                       ; $3288F7
-CODE_3288F9:
+  BEQ SMW_SpawnBlockContents_Load0B     ; $3288F5
+  BNE SMW_SpawnBlockContents_CallFindFreeSpriteSlot; $3288F7
+SMW_SpawnBlockContents_Test_2:
   CPY.b #$0C                            ; $3288F9
-  BNE CODE_328905                       ; $3288FB
-CODE_3288FD:
+  BNE SMW_SpawnBlockContents_Load0B     ; $3288FB
+SMW_SpawnBlockContents_CallFindFreeSpriteSlot:
   JSL SMW_FindFreeSpriteSlot            ; $3288FD
   TYX                                   ; $328901
-  BPL CODE_328922                       ; $328902
+  BPL SMW_SpawnBlockContents_Set185E    ; $328902
   RTL                                   ; $328904
-CODE_328905:
+SMW_SpawnBlockContents_Load0B:
   LDX.b #$0B                            ; $328905
-CODE_328907:
+SMW_SpawnBlockContents_Loop:
   LDA.w $14C8,x                         ; $328907
-  BEQ CODE_328922                       ; $32890A
+  BEQ SMW_SpawnBlockContents_Set185E    ; $32890A
   DEX                                   ; $32890C
   CPX.b #$FF                            ; $32890D
-  BNE CODE_328907                       ; $32890F
+  BNE SMW_SpawnBlockContents_Loop       ; $32890F
   DEC.w $1861                           ; $328911
-  BPL CODE_32891B                       ; $328914
+  BPL SMW_SpawnBlockContents_Read1861   ; $328914
   LDA.b #$01                            ; $328916
   STA.w $1861                           ; $328918
-CODE_32891B:
+SMW_SpawnBlockContents_Read1861:
   LDA.w $1861                           ; $32891B
   CLC                                   ; $32891E
   ADC.b #$0A                            ; $32891F
   TAX                                   ; $328921
-CODE_328922:
+SMW_SpawnBlockContents_Set185E:
   STX.w $185E                           ; $328922
   LDY.b $05                             ; $328925
-  LDA.w DATA_3288C5,y                   ; $328927
+  LDA.w SMW_SpawnBlockContents_SprStatusTable,y; $328927
   STA.w $14C8,x                         ; $32892A
   LDA.w $18E2                           ; $32892D
-  BEQ CODE_328937                       ; $328930
+  BEQ SMW_SpawnBlockContents_Set1695    ; $328930
   TYA                                   ; $328932
   CLC                                   ; $328933
   ADC.b #$11                            ; $328934
   TAY                                   ; $328936
-CODE_328937:
+SMW_SpawnBlockContents_Set1695:
   STY.w $1695                           ; $328937
-  LDA.w DATA_3288A3,y                   ; $32893A
+  LDA.w SMW_SpawnBlockContents_SprIDTable,y; $32893A
   STA.b $9E,x                           ; $32893D
   STA.b $0E                             ; $32893F
   LDY.b #$02                            ; $328941
   CMP.b #$81                            ; $328943
-  BCS CODE_32894C                       ; $328945
+  BCS SMW_SpawnBlockContents_SetSound1DFC; $328945
   CMP.b #$79                            ; $328947
-  BCC CODE_32894C                       ; $328949
+  BCC SMW_SpawnBlockContents_SetSound1DFC; $328949
   INY                                   ; $32894B
-CODE_32894C:
+SMW_SpawnBlockContents_SetSound1DFC:
   STY.w $1DFC                           ; $32894C
   JSL SMW_InitSpriteSlot                ; $32894F
   INC.w $15A0,x                         ; $328953
   LDA.b $9E,x                           ; $328956
   CMP.b #$45                            ; $328958
-  BNE CODE_328972                       ; $32895A
+  BNE SMW_SpawnBlockContents_SetSprX    ; $32895A
   LDA.w $1432                           ; $32895C
-  BEQ CODE_328967                       ; $32895F
+  BEQ SMW_SpawnBlockContents_SetMusic   ; $32895F
   STZ.w $14C8,x                         ; $328961
   JMP SMW_SpawnSpinningCoinAtBlock_Long ; $328964
-CODE_328967:
+SMW_SpawnBlockContents_SetMusic:
   LDA.b #$0E                            ; $328967
   STA.w $1DFB                           ; $328969
   INC.w $1432                           ; $32896C
   STZ.w $190C                           ; $32896F
-CODE_328972:
+SMW_SpawnBlockContents_SetSprX:
   LDA.b $9A                             ; $328972
   STA.b $E4,x                           ; $328974
   LDA.b $9B                             ; $328976
@@ -1172,7 +1172,7 @@ CODE_328972:
   LDA.b $99                             ; $32897F
   STA.w $14D4,x                         ; $328981
   LDA.w $1933                           ; $328984
-  BEQ CODE_3289A5                       ; $328987
+  BEQ SMW_SpawnBlockContents_CheckSprID ; $328987
   LDA.b $9A                             ; $328989
   SEC                                   ; $32898B
   SBC.b $26                             ; $32898C
@@ -1187,10 +1187,10 @@ CODE_328972:
   LDA.b $99                             ; $32899E
   SBC.b $29                             ; $3289A0
   STA.w $14D4,x                         ; $3289A2
-CODE_3289A5:
+SMW_SpawnBlockContents_CheckSprID:
   LDA.b $9E,x                           ; $3289A5
   CMP.b #$7D                            ; $3289A7
-  BNE CODE_3289D3                       ; $3289A9
+  BNE SMW_SpawnBlockContents_Test_4     ; $3289A9
   LDA.b $E4,x                           ; $3289AB
   AND.b #$30                            ; $3289AD
   LSR                                   ; $3289AF
@@ -1198,74 +1198,74 @@ CODE_3289A5:
   LSR                                   ; $3289B1
   LSR                                   ; $3289B2
   TAY                                   ; $3289B3
-  LDA.w DATA_3288D9,y                   ; $3289B4
+  LDA.w SMW_SpawnBlockContents_SprStatusTable_2,y; $3289B4
   STA.w $14C8,x                         ; $3289B7
-  LDA.w DATA_3288D6,y                   ; $3289BA
+  LDA.w SMW_SpawnBlockContents_SprIDTable_2,y; $3289BA
   STA.b $9E,x                           ; $3289BD
   PHA                                   ; $3289BF
   JSL SMW_InitSpriteSlot                ; $3289C0
   PLA                                   ; $3289C4
   CMP.b #$7D                            ; $3289C5
-  BNE CODE_3289CD                       ; $3289C7
+  BNE SMW_SpawnBlockContents_Test_3     ; $3289C7
   INC.w $157C,x                         ; $3289C9
   RTL                                   ; $3289CC
-CODE_3289CD:
+SMW_SpawnBlockContents_Test_3:
   CMP.b #$7E                            ; $3289CD
-  BEQ CODE_328A03                       ; $3289CF
-  BRA CODE_328A01                       ; $3289D1
-CODE_3289D3:
+  BEQ SMW_SpawnBlockContents_IncSprState; $3289CF
+  BRA SMW_SpawnBlockContents_Next       ; $3289D1
+SMW_SpawnBlockContents_Test_4:
   CMP.b #$04                            ; $3289D3
-  BEQ CODE_328A08                       ; $3289D5
+  BEQ SMW_SpawnBlockContents_Set1540    ; $3289D5
   CMP.b #$3E                            ; $3289D7
-  BEQ CODE_328A2A                       ; $3289D9
+  BEQ SMW_SpawnBlockContents_Set151C_2  ; $3289D9
   CMP.b #$2C                            ; $3289DB
-  BNE CODE_328A11                       ; $3289DD
+  BNE SMW_SpawnBlockContents_Set1540_2  ; $3289DD
   LDY.b #$0B                            ; $3289DF
-CODE_3289E1:
+SMW_SpawnBlockContents_Loop_2:
   LDA.w $14C8,y                         ; $3289E1
   CMP.b #$08                            ; $3289E4
-  BCC CODE_3289F3                       ; $3289E6
+  BCC SMW_SpawnBlockContents_Test_5     ; $3289E6
   LDA.w $009E,y                         ; $3289E8
   CMP.b #$2D                            ; $3289EB
-  BNE CODE_3289F3                       ; $3289ED
-CODE_3289EF:
+  BNE SMW_SpawnBlockContents_Test_5     ; $3289ED
+SMW_SpawnBlockContents_Load01:
   LDY.b #$01                            ; $3289EF
-  BRA CODE_3289FB                       ; $3289F1
-CODE_3289F3:
+  BRA SMW_SpawnBlockContents_Set151C    ; $3289F1
+SMW_SpawnBlockContents_Test_5:
   DEY                                   ; $3289F3
-  BPL CODE_3289E1                       ; $3289F4
+  BPL SMW_SpawnBlockContents_Loop_2     ; $3289F4
   LDY.w $18E2                           ; $3289F6
-  BNE CODE_3289EF                       ; $3289F9
-CODE_3289FB:
-  LDA.w DATA_3288A1,y                   ; $3289FB
+  BNE SMW_SpawnBlockContents_Load01     ; $3289F9
+SMW_SpawnBlockContents_Set151C:
+  LDA.w SMW_SpawnBlockContents_151CTable,y; $3289FB
   STA.w $151C,x                         ; $3289FE
-CODE_328A01:
-  BRA CODE_328A0D                       ; $328A01
-CODE_328A03:
+SMW_SpawnBlockContents_Next:
+  BRA SMW_SpawnBlockContents_LoadD0     ; $328A01
+SMW_SpawnBlockContents_IncSprState:
   INC.b $C2,x                           ; $328A03
   INC.b $C2,x                           ; $328A05
   RTL                                   ; $328A07
-CODE_328A08:
+SMW_SpawnBlockContents_Set1540:
   LDA.b #$FF                            ; $328A08
   STA.w $1540,x                         ; $328A0A
-CODE_328A0D:
+SMW_SpawnBlockContents_LoadD0:
   LDA.b #$D0                            ; $328A0D
-  BRA CODE_328A18                       ; $328A0F
-CODE_328A11:
+  BRA SMW_SpawnBlockContents_SetSprYSpeed; $328A0F
+SMW_SpawnBlockContents_Set1540_2:
   LDA.b #$3E                            ; $328A11
   STA.w $1540,x                         ; $328A13
   LDA.b #$D0                            ; $328A16
-CODE_328A18:
+SMW_SpawnBlockContents_SetSprYSpeed:
   STA.b $AA,x                           ; $328A18
   LDA.b #$2C                            ; $328A1A
   STA.w $154C,x                         ; $328A1C
   LDA.w $190F,x                         ; $328A1F
-  BPL CODE_328A29                       ; $328A22
+  BPL SMW_SpawnBlockContents_Return     ; $328A22
   LDA.b #$10                            ; $328A24
   STA.w $15AC,x                         ; $328A26
-CODE_328A29:
+SMW_SpawnBlockContents_Return:
   RTL                                   ; $328A29
-CODE_328A2A:
+SMW_SpawnBlockContents_Set151C_2:
   LDA.b $E4,x                           ; $328A2A
   LSR                                   ; $328A2C
   LSR                                   ; $328A2D
@@ -1274,24 +1274,24 @@ CODE_328A2A:
   AND.b #$01                            ; $328A30
   STA.w $151C,x                         ; $328A32
   TAY                                   ; $328A35
-  LDA.w DATA_328A42,y                   ; $328A36
+  LDA.w SMW_SpawnBlockContents_SprPropsTable,y; $328A36
   STA.w $15F6,x                         ; $328A39
   JSL SMW_SpawnSmokeAtBlock             ; $328A3C
-  BRA CODE_328A0D                       ; $328A40
-DATA_328A42:
+  BRA SMW_SpawnBlockContents_LoadD0     ; $328A40
+SMW_SpawnBlockContents_SprPropsTable:
 ; data, 2 bytes (extent guessed); from read at $328A36
   incbin "!baserom":$190A42..$190A44    ; $328A42-$328A43 (2 bytes)  read at $32:8A36, up to the next known address; not read in the emulator runs
 
 SMW_SpawnSmokeAtBlock:
   PHX                                   ; $328A44  smoke sprite type 1 at $98/$9A, timer $1B
   LDX.b #$03                            ; $328A45
-CODE_328A47:
+SMW_SpawnSmokeAtBlock_Loop:
   LDA.w $17C0,x                         ; $328A47
-  BEQ CODE_328A50                       ; $328A4A
+  BEQ SMW_SpawnSmokeAtBlock_SetSmokeSprite; $328A4A
   DEX                                   ; $328A4C
-  BPL CODE_328A47                       ; $328A4D
+  BPL SMW_SpawnSmokeAtBlock_Loop        ; $328A4D
   INX                                   ; $328A4F
-CODE_328A50:
+SMW_SpawnSmokeAtBlock_SetSmokeSprite:
   LDA.b #$01                            ; $328A50
   STA.w $17C0,x                         ; $328A52
   LDA.b $98                             ; $328A55
@@ -1305,18 +1305,18 @@ CODE_328A50:
 
 SMW_SpawnSpinningCoinAtBlock:
   LDX.b #$03                            ; $328A66  SMW_AddCoin, $17D0 slot at $98/$9A - $10
-CODE_328A68:
+SMW_SpawnSpinningCoinAtBlock_Loop:
   LDA.w $17D0,x                         ; $328A68
-  BEQ CODE_328A7D                       ; $328A6B
+  BEQ SMW_SpawnSpinningCoinAtBlock_CallAddCoin; $328A6B
   DEX                                   ; $328A6D
-  BPL CODE_328A68                       ; $328A6E
+  BPL SMW_SpawnSpinningCoinAtBlock_Loop ; $328A6E
   DEC.w $1865                           ; $328A70
-  BPL CODE_328A7A                       ; $328A73
+  BPL SMW_SpawnSpinningCoinAtBlock_Read1865; $328A73
   LDA.b #$03                            ; $328A75
   STA.w $1865                           ; $328A77
-CODE_328A7A:
+SMW_SpawnSpinningCoinAtBlock_Read1865:
   LDX.w $1865                           ; $328A7A
-CODE_328A7D:
+SMW_SpawnSpinningCoinAtBlock_CallAddCoin:
   JSL SMW_AddCoin                       ; $328A7D
   INC.w $17D0,x                         ; $328A81
   LDA.b $9A                             ; $328A84
@@ -1335,7 +1335,7 @@ CODE_328A7D:
   LDA.b #$D0                            ; $328AA3
   STA.w $17D8,x                         ; $328AA5
   RTS                                   ; $328AA8
-DATA_328AA9:
+SMW_RunSpriteSubsystems_Table:
 ; data, 8 bytes (extent guessed); from read at $328AE6
   incbin "!baserom":$190AA9..$190AB1    ; $328AA9-$328AB0 (8 bytes)  same bytes as USA $32:8AA9; USA evidence: read at $32:8AE6 AND $8AA9,y; table; emulator reads every byte
 
@@ -1344,25 +1344,25 @@ SMW_RunSpriteSubsystems:
   PHK                                   ; $328AB2
   PLB                                   ; $328AB3
   LDA.w $18E4                           ; $328AB4
-  BEQ CODE_328AD5                       ; $328AB7
+  BEQ SMW_RunSpriteSubsystems_CheckStarTimer; $328AB7
   LDA.w $18E5                           ; $328AB9
-  BEQ CODE_328AC3                       ; $328ABC
+  BEQ SMW_RunSpriteSubsystems_Dec18E4   ; $328ABC
   DEC.w $18E5                           ; $328ABE
-  BRA CODE_328AD5                       ; $328AC1
-CODE_328AC3:
+  BRA SMW_RunSpriteSubsystems_CheckStarTimer; $328AC1
+SMW_RunSpriteSubsystems_Dec18E4:
   DEC.w $18E4                           ; $328AC3
-  BEQ CODE_328ACD                       ; $328AC6
+  BEQ SMW_RunSpriteSubsystems_SetSound1DFC; $328AC6
   LDA.b #$23                            ; $328AC8
   STA.w $18E5                           ; $328ACA
-CODE_328ACD:
+SMW_RunSpriteSubsystems_SetSound1DFC:
   LDA.b #$05                            ; $328ACD
   STA.w $1DFC                           ; $328ACF
   INC.w $0DBE                           ; $328AD2
-CODE_328AD5:
+SMW_RunSpriteSubsystems_CheckStarTimer:
   LDA.w $1490                           ; $328AD5
-  BEQ CODE_328AEB                       ; $328AD8
+  BEQ SMW_RunSpriteSubsystems_Check18D3 ; $328AD8
   CMP.b #$08                            ; $328ADA
-  BCC CODE_328AEB                       ; $328ADC
+  BCC SMW_RunSpriteSubsystems_Check18D3 ; $328ADC
   LSR                                   ; $328ADE
   LSR                                   ; $328ADF
   LSR                                   ; $328AE0
@@ -1370,22 +1370,22 @@ CODE_328AD5:
   LSR                                   ; $328AE2
   TAY                                   ; $328AE3
   LDA.b $13                             ; $328AE4
-  AND.w DATA_328AA9,y                   ; $328AE6
-  BRA CODE_328AF5                       ; $328AE9
-CODE_328AEB:
+  AND.w SMW_RunSpriteSubsystems_Table,y ; $328AE6
+  BRA SMW_RunSpriteSubsystems_Check7F   ; $328AE9
+SMW_RunSpriteSubsystems_Check18D3:
   LDA.w $18D3                           ; $328AEB
-  BEQ CODE_328B05                       ; $328AEE
+  BEQ SMW_RunSpriteSubsystems_CallRunMinorExtSprites; $328AEE
   DEC.w $18D3                           ; $328AF0
   AND.b #$01                            ; $328AF3
-CODE_328AF5:
+SMW_RunSpriteSubsystems_Check7F:
   ORA.b $7F                             ; $328AF5
   ORA.b $81                             ; $328AF7
-  BNE CODE_328B05                       ; $328AF9
+  BNE SMW_RunSpriteSubsystems_CallRunMinorExtSprites; $328AF9
   LDA.b $80                             ; $328AFB
   CMP.b #$D0                            ; $328AFD
-  BCS CODE_328B05                       ; $328AFF
+  BCS SMW_RunSpriteSubsystems_CallRunMinorExtSprites; $328AFF
   JSL SMW_SpawnSparkleNearMario         ; $328B01
-CODE_328B05:
+SMW_RunSpriteSubsystems_CallRunMinorExtSprites:
   JSR SMW_RunMinorExtSprites            ; $328B05
   JSR SMW_RunBounceQuakeSmokeSprites    ; $328B08
   JSR SMW_RunScoreSprites               ; $328B0B
@@ -1396,16 +1396,16 @@ CODE_328B05:
   JSR SMW_RunCapeInteraction            ; $328B1A
   JSR SMW_LoadSpritesAtScreenEdge       ; $328B1D
   LDA.w $18C0                           ; $328B20
-  BEQ CODE_328B65                       ; $328B23
+  BEQ SMW_RunSpriteSubsystems_Return    ; $328B23
   LDA.b $13                             ; $328B25
   AND.b #$01                            ; $328B27
   ORA.b $9D                             ; $328B29
   ORA.w $18BF                           ; $328B2B
-  BNE CODE_328B65                       ; $328B2E
+  BNE SMW_RunSpriteSubsystems_Return    ; $328B2E
   DEC.w $18C0                           ; $328B30
-  BNE CODE_328B65                       ; $328B33
+  BNE SMW_RunSpriteSubsystems_Return    ; $328B33
   JSL SMW_FindFreeSpriteSlot            ; $328B35
-  BMI CODE_328B65                       ; $328B39
+  BMI SMW_RunSpriteSubsystems_Return    ; $328B39
   TYX                                   ; $328B3B
   LDA.b #$01                            ; $328B3C
   STA.w $14C8,x                         ; $328B3E
@@ -1424,29 +1424,29 @@ CODE_328B05:
   LDA.w $18C4                           ; $328B5B
   STA.w $14D4,x                         ; $328B5E
   JSL SMW_InitSpriteSlot                ; $328B61
-CODE_328B65:
+SMW_RunSpriteSubsystems_Return:
   PLB                                   ; $328B65
   RTL                                   ; $328B66
 
 SMW_RunMinorExtSprites:
   LDX.b #$0B                            ; $328B67  12 slots, type $17F0,x
-CODE_328B69:
+SMW_RunMinorExtSprites_Loop:
   LDA.w $17F0,x                         ; $328B69
-  BEQ CODE_328B74                       ; $328B6C
+  BEQ SMW_RunMinorExtSprites_Test       ; $328B6C
   STX.w $1698                           ; $328B6E
   JSR SMW_RunMinorExtSprite             ; $328B71
-CODE_328B74:
+SMW_RunMinorExtSprites_Test:
   DEX                                   ; $328B74
-  BPL CODE_328B69                       ; $328B75
+  BPL SMW_RunMinorExtSprites_Loop       ; $328B75
 SMW_MinorExtSpr_00:
   RTS                                   ; $328B77
-DATA_328B78:
+SMW_MinorExtSpr_0B_Index:
   incbin "!baserom":$190B78..$190B94    ; $328B78-$328B93 (28 bytes)  same bytes as USA $32:8B78; USA evidence: read at $32:8C6E LDY $8B78,x, $32:8CFF LDY $8B78,x, $32:8D8B LDY $8B78,x, $32:8E20 LDY $8B78,x and 6 more; 3 tables; emulator reads every byte
 ; Jump table indexed by the minor extended sprite type $17F0,x (0 = free).
 
 SMW_RunMinorExtSprite:
   JSL SMW_JumpEngine                    ; $328B94
-DATA_328B98:
+SMW_RunMinorExtSprite_Ptrs:
   dw SMW_MinorExtSpr_00                 ; $328B98
   dw SMW_MinorExtSpr_01                 ; $328B9A
   dw SMW_MinorExtSpr_02                 ; $328B9C
@@ -1479,13 +1479,13 @@ SMW_Unref_SpawnTwoMinorExt0B:
 
 SMW_Unref_SpawnOneMinorExt0B:
   LDY.b #$0B                            ; $328BC0  same routine as USA $32:8BC0 (instructions identical)
-CODE_328BC2:
+SMW_Unref_SpawnOneMinorExt0B_Loop:
   LDA.w $17F0,y                         ; $328BC2
-  BEQ CODE_328BCB                       ; $328BC5
+  BEQ SMW_Unref_SpawnOneMinorExt0B_SetMinorExtSprite; $328BC5
   DEY                                   ; $328BC7
-  BPL CODE_328BC2                       ; $328BC8
+  BPL SMW_Unref_SpawnOneMinorExt0B_Loop ; $328BC8
   RTS                                   ; $328BCA
-CODE_328BCB:
+SMW_Unref_SpawnOneMinorExt0B_SetMinorExtSprite:
   LDA.b #$0B                            ; $328BCB
   STA.w $17F0,y                         ; $328BCD
   LDA.b #$00                            ; $328BD0
@@ -1514,35 +1514,35 @@ CODE_328BCB:
   STA.w $18EA,y                         ; $328C04
   PLX                                   ; $328C07
   RTS                                   ; $328C08
-DATA_328C09:
+SMW_Unref_SpawnOneMinorExt0B_Data:
   incbin "!baserom":$190C09..$190C0F    ; $328C09-$328C0E (6 bytes)  same bytes as USA $32:8C09; USA evidence: X speed $8C09 and X offset low/high $8C0B/$8C0D, 2 entries each (X = $00 = 0/1), read only by SMW_Unref_SpawnTwoMinorExt0B
 SMW_MinorExtSpr_0B:
   LDA.w $1850,x                         ; $328C0F
-  BNE CODE_328C61                       ; $328C12
+  BNE SMW_MinorExtSpr_0B_Dec1850        ; $328C12
   LDA.w $182C,x                         ; $328C14
-  BEQ CODE_328C66                       ; $328C17
-  BPL CODE_328C20                       ; $328C19
+  BEQ SMW_MinorExtSpr_0B_ClearMinorExtSprite; $328C17
+  BPL SMW_MinorExtSpr_0B_Next           ; $328C19
   CLC                                   ; $328C1B
   ADC.b #$08                            ; $328C1C
-  BRA CODE_328C23                       ; $328C1E
-CODE_328C20:
+  BRA SMW_MinorExtSpr_0B_Set182C        ; $328C1E
+SMW_MinorExtSpr_0B_Next:
   SEC                                   ; $328C20
   SBC.b #$08                            ; $328C21
-CODE_328C23:
+SMW_MinorExtSpr_0B_Set182C:
   STA.w $182C,x                         ; $328C23
   JSR SMW_MinorExtApplyXSpeed           ; $328C26
   TXA                                   ; $328C29
   EOR.b $13                             ; $328C2A
   AND.b #$03                            ; $328C2C
-  BNE CODE_328C60                       ; $328C2E
+  BNE SMW_MinorExtSpr_0B_Return         ; $328C2E
   LDY.b #$0B                            ; $328C30
-CODE_328C32:
+SMW_MinorExtSpr_0B_Loop:
   LDA.w $17F0,y                         ; $328C32
-  BEQ CODE_328C3B                       ; $328C35
+  BEQ SMW_MinorExtSpr_0B_SetMinorExtSprite; $328C35
   DEY                                   ; $328C37
-  BPL CODE_328C32                       ; $328C38
+  BPL SMW_MinorExtSpr_0B_Loop           ; $328C38
   RTS                                   ; $328C3A
-CODE_328C3B:
+SMW_MinorExtSpr_0B_SetMinorExtSprite:
   LDA.b #$0B                            ; $328C3B
   STA.w $17F0,y                         ; $328C3D
   STA.w $1820,y                         ; $328C40
@@ -1556,17 +1556,17 @@ CODE_328C3B:
   STA.w $1814,y                         ; $328C58
   LDA.b #$10                            ; $328C5B
   STA.w $1850,y                         ; $328C5D
-CODE_328C60:
+SMW_MinorExtSpr_0B_Return:
   RTS                                   ; $328C60
-CODE_328C61:
+SMW_MinorExtSpr_0B_Dec1850:
   DEC.w $1850,x                         ; $328C61
-  BNE CODE_328C6E                       ; $328C64
-CODE_328C66:
+  BNE SMW_MinorExtSpr_0B_Check18EA      ; $328C64
+SMW_MinorExtSpr_0B_ClearMinorExtSprite:
   STZ.w $17F0,x                         ; $328C66
   RTS                                   ; $328C69
-DATA_328C6A:
+SMW_MinorExtSpr_0B_OAMTable:
   incbin "!baserom":$190C6A..$190C6E    ; $328C6A-$328C6D (4 bytes)  read at $32:8CA0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-CODE_328C6E:
+SMW_MinorExtSpr_0B_Check18EA:
   LDY.w $8B78,x                         ; $328C6E
   LDA.w $1808,x                         ; $328C71
   SEC                                   ; $328C74
@@ -1574,14 +1574,14 @@ CODE_328C6E:
   STA.b $00                             ; $328C77
   LDA.w $18EA,x                         ; $328C79
   SBC.b $1B                             ; $328C7C
-  BNE CODE_328C66                       ; $328C7E
+  BNE SMW_MinorExtSpr_0B_ClearMinorExtSprite; $328C7E
   LDA.w $17FC,x                         ; $328C80
   SEC                                   ; $328C83
   SBC.b $1C                             ; $328C84
   STA.b $01                             ; $328C86
   LDA.w $1814,x                         ; $328C88
   SBC.b $1D                             ; $328C8B
-  BNE CODE_328C66                       ; $328C8D
+  BNE SMW_MinorExtSpr_0B_ClearMinorExtSprite; $328C8D
   LDA.b $00                             ; $328C8F
   STA.w $0200,y                         ; $328C91
   LDA.b $01                             ; $328C94
@@ -1604,11 +1604,11 @@ CODE_328C6E:
   LDA.b #$00                            ; $328CB2
   STA.w $0420,y                         ; $328CB4
   RTS                                   ; $328CB7
-DATA_328CB8:
+SMW_MinorExtSpr_0A_OAMTable:
   incbin "!baserom":$190CB8..$190CC4    ; $328CB8-$328CC3 (12 bytes)  same bytes as USA $32:8CB8; USA evidence: read at $32:8D23 LDA $8CB8,x; table; emulator reads every table to its end
 SMW_MinorExtSpr_0A:
   LDA.b $9D                             ; $328CC4
-  BNE CODE_328CFF                       ; $328CC6
+  BNE SMW_MinorExtSpr_0A_Check18EA      ; $328CC6
   LDA.w $1808,x                         ; $328CC8
   CLC                                   ; $328CCB
   ADC.b #$04                            ; $328CCC
@@ -1628,12 +1628,12 @@ SMW_MinorExtSpr_0A:
   STA.b $07                             ; $328CEA
   JSL SMW_GetMarioClipping              ; $328CEC
   JSL SMW_CheckForContact               ; $328CF0
-  BCC CODE_328CFA                       ; $328CF4
+  BCC SMW_MinorExtSpr_0A_Dec1850        ; $328CF4
   JSL SMW_HurtPlayer                    ; $328CF6
-CODE_328CFA:
+SMW_MinorExtSpr_0A_Dec1850:
   DEC.w $1850,x                         ; $328CFA
-  BEQ CODE_328D62                       ; $328CFD
-CODE_328CFF:
+  BEQ SMW_MinorExtSpr_07_ClearMinorExtSprite; $328CFD
+SMW_MinorExtSpr_0A_Check18EA:
   LDY.w $8B78,x                         ; $328CFF
   LDA.w $1808,x                         ; $328D02
   SEC                                   ; $328D05
@@ -1641,14 +1641,14 @@ CODE_328CFF:
   STA.b $00                             ; $328D08
   LDA.w $18EA,x                         ; $328D0A
   SBC.b $1B                             ; $328D0D
-  BNE CODE_328D41                       ; $328D0F
+  BNE SMW_MinorExtSpr_0A_Return         ; $328D0F
   LDA.b $00                             ; $328D11
   STA.w $0200,y                         ; $328D13
   LDA.w $17FC,x                         ; $328D16
   SEC                                   ; $328D19
   SBC.b $1C                             ; $328D1A
   CMP.b #$F0                            ; $328D1C
-  BCS CODE_328D62                       ; $328D1E
+  BCS SMW_MinorExtSpr_07_ClearMinorExtSprite; $328D1E
   STA.w $0201,y                         ; $328D20
   LDA.w $8CB8,x                         ; $328D23
   STA.w $0202,y                         ; $328D26
@@ -1665,31 +1665,31 @@ CODE_328CFF:
   TAY                                   ; $328D3B
   LDA.b #$02                            ; $328D3C
   STA.w $0420,y                         ; $328D3E
-CODE_328D41:
+SMW_MinorExtSpr_0A_Return:
   RTS                                   ; $328D41
-DATA_328D42:
+SMW_MinorExtSpr_07_Table:
   incbin "!baserom":$190D42..$190D4F    ; $328D42-$328D4E (13 bytes)  same bytes as USA $32:8D42; USA evidence: read at $32:8DB6 LDA $8D42,x; table; emulator reads every byte
 SMW_MinorExtSpr_07:
   LDA.w $1808,x                         ; $328D4F
   CMP.b $1A                             ; $328D52
   LDA.w $18EA,x                         ; $328D54
   SBC.b $1B                             ; $328D57
-  BNE CODE_328D62                       ; $328D59
+  BNE SMW_MinorExtSpr_07_ClearMinorExtSprite; $328D59
   LDA.w $1850,x                         ; $328D5B
   CMP.b #$20                            ; $328D5E
-  BNE CODE_328D66                       ; $328D60
-CODE_328D62:
+  BNE SMW_MinorExtSpr_07_ClearTemp00    ; $328D60
+SMW_MinorExtSpr_07_ClearMinorExtSprite:
   STZ.w $17F0,x                         ; $328D62
   RTS                                   ; $328D65
-CODE_328D66:
+SMW_MinorExtSpr_07_ClearTemp00:
   STZ.b $00                             ; $328D66
   CMP.b #$10                            ; $328D68
-  BCC CODE_328D8B                       ; $328D6A
+  BCC SMW_MinorExtSpr_07_Check1808      ; $328D6A
   AND.b #$01                            ; $328D6C
   ORA.b $9D                             ; $328D6E
-  BNE CODE_328D75                       ; $328D70
+  BNE SMW_MinorExtSpr_07_CheckTemp02    ; $328D70
   INC.w $17FC,x                         ; $328D72
-CODE_328D75:
+SMW_MinorExtSpr_07_CheckTemp02:
   LDA.w $1850,x                         ; $328D75
   SEC                                   ; $328D78
   SBC.b #$10                            ; $328D79
@@ -1699,12 +1699,12 @@ CODE_328D75:
   LDA.b $13                             ; $328D7F
   LSR                                   ; $328D81
   LDA.b $02                             ; $328D82
-  BCC CODE_328D89                       ; $328D84
+  BCC SMW_MinorExtSpr_07_SetTemp00      ; $328D84
   EOR.b #$FF                            ; $328D86
   INC                                   ; $328D88
-CODE_328D89:
+SMW_MinorExtSpr_07_SetTemp00:
   STA.b $00                             ; $328D89
-CODE_328D8B:
+SMW_MinorExtSpr_07_Check1808:
   LDY.w $8B78,x                         ; $328D8B
   LDA.w $1808,x                         ; $328D8E
   CLC                                   ; $328D91
@@ -1712,21 +1712,21 @@ CODE_328D8B:
   SEC                                   ; $328D94
   SBC.b $1A                             ; $328D95
   CMP.b #$F0                            ; $328D97
-  BCS CODE_328D62                       ; $328D99
+  BCS SMW_MinorExtSpr_07_ClearMinorExtSprite; $328D99
   STA.w $0200,y                         ; $328D9B
   LDA.w $17FC,x                         ; $328D9E
   SEC                                   ; $328DA1
   SBC.b $1C                             ; $328DA2
   CMP.b #$E8                            ; $328DA4
-  BCS CODE_328D62                       ; $328DA6
+  BCS SMW_MinorExtSpr_07_ClearMinorExtSprite; $328DA6
   STA.w $0201,y                         ; $328DA8
   LDA.w $1850,x                         ; $328DAB
   LSR                                   ; $328DAE
   TAX                                   ; $328DAF
   CPX.b #$0C                            ; $328DB0
-  BCC CODE_328DB6                       ; $328DB2
+  BCC SMW_MinorExtSpr_07_SetOAM         ; $328DB2
   LDX.b #$0C                            ; $328DB4
-CODE_328DB6:
+SMW_MinorExtSpr_07_SetOAM:
   LDA.w $8D42,x                         ; $328DB6
   LDX.w $1698                           ; $328DB9
   STA.w $0202,y                         ; $328DBC
@@ -1740,71 +1740,71 @@ CODE_328DB6:
   LDA.b #$02                            ; $328DCA
   STA.w $0420,y                         ; $328DCC
   LDA.b $9D                             ; $328DCF
-  BNE CODE_328DD6                       ; $328DD1
+  BNE SMW_MinorExtSpr_07_Return         ; $328DD1
   INC.w $1850,x                         ; $328DD3
-CODE_328DD6:
+SMW_MinorExtSpr_07_Return:
   RTS                                   ; $328DD6
-DATA_328DD7:
+SMW_MinorExtSpr_06_OAMTable:
   incbin "!baserom":$190DD7..$190DDB    ; $328DD7-$328DDA (4 bytes)  same bytes as USA $32:8DD7; USA evidence: read at $32:8E63 LDA $8DD7,x; table; emulator reads every byte
 SMW_MinorExtSpr_06:
   LDA.b $9D                             ; $328DDB
-  BNE CODE_328E20                       ; $328DDD
+  BNE SMW_MinorExtSpr_06_Check1808      ; $328DDD
   LDA.w $1850,x                         ; $328DDF
-  BEQ CODE_328DE7                       ; $328DE2
+  BEQ SMW_MinorExtSpr_06_Check1850      ; $328DE2
   DEC.w $1850,x                         ; $328DE4
-CODE_328DE7:
+SMW_MinorExtSpr_06_Check1850:
   LDA.w $1850,x                         ; $328DE7
   AND.b #$00                            ; $328DEA
-  BNE CODE_328DFE                       ; $328DEC
+  BNE SMW_MinorExtSpr_06_CheckMinorExtSprite; $328DEC
   LDA.w $1850,x                         ; $328DEE
   INC.w $182C,x                         ; $328DF1
   AND.b #$10                            ; $328DF4
-  BNE CODE_328DFE                       ; $328DF6
+  BNE SMW_MinorExtSpr_06_CheckMinorExtSprite; $328DF6
   DEC.w $182C,x                         ; $328DF8
   DEC.w $182C,x                         ; $328DFB
-CODE_328DFE:
+SMW_MinorExtSpr_06_CheckMinorExtSprite:
   LDA.w $182C,x                         ; $328DFE
   PHA                                   ; $328E01
   LDY.w $17F0,x                         ; $328E02
   CPY.b #$09                            ; $328E05
-  BNE CODE_328E0F                       ; $328E07
+  BNE SMW_MinorExtSpr_06_CallMinorExtApplyXSpeed; $328E07
   EOR.b #$FF                            ; $328E09
   INC                                   ; $328E0B
   STA.w $182C,x                         ; $328E0C
-CODE_328E0F:
+SMW_MinorExtSpr_06_CallMinorExtApplyXSpeed:
   JSR SMW_MinorExtApplyXSpeed           ; $328E0F
   PLA                                   ; $328E12
   STA.w $182C,x                         ; $328E13
   LDA.w $1850,x                         ; $328E16
   AND.b #$03                            ; $328E19
-  BNE CODE_328E20                       ; $328E1B
+  BNE SMW_MinorExtSpr_06_Check1808      ; $328E1B
   DEC.w $17FC,x                         ; $328E1D
-CODE_328E20:
+SMW_MinorExtSpr_06_Check1808:
   LDY.w $8B78,x                         ; $328E20
   LDA.w $1808,x                         ; $328E23
   SEC                                   ; $328E26
   SBC.b $1A                             ; $328E27
   CMP.b #$08                            ; $328E29
-  BCC CODE_328E76                       ; $328E2B
+  BCC SMW_MinorExtSpr_06_ClearMinorExtSprite; $328E2B
   CMP.b #$FC                            ; $328E2D
-  BCS CODE_328E76                       ; $328E2F
+  BCS SMW_MinorExtSpr_06_ClearMinorExtSprite; $328E2F
   STA.w $0200,y                         ; $328E31
   LDA.w $17FC,x                         ; $328E34
   SEC                                   ; $328E37
   SBC.b $1C                             ; $328E38
   CMP.b #$F0                            ; $328E3A
-  BCS CODE_328E76                       ; $328E3C
+  BCS SMW_MinorExtSpr_06_ClearMinorExtSprite; $328E3C
   STA.w $0201,y                         ; $328E3E
   LDA.b $64                             ; $328E41
   ORA.b #$03                            ; $328E43
   STA.w $0203,y                         ; $328E45
   LDA.w $1850,x                         ; $328E48
   CMP.b #$14                            ; $328E4B
-  BEQ CODE_328E76                       ; $328E4D
+  BEQ SMW_MinorExtSpr_06_ClearMinorExtSprite; $328E4D
   LDA.w $17F0,x                         ; $328E4F
   CMP.b #$08                            ; $328E52
   LDA.b #$7F                            ; $328E54
-  BCS CODE_328E66                       ; $328E56
+  BCS SMW_MinorExtSpr_06_SetOAM         ; $328E56
   LDA.w $1850,x                         ; $328E58
   LSR                                   ; $328E5B
   LSR                                   ; $328E5C
@@ -1814,7 +1814,7 @@ CODE_328E20:
   AND.b #$03                            ; $328E60
   TAX                                   ; $328E62
   LDA.w $8DD7,x                         ; $328E63
-CODE_328E66:
+SMW_MinorExtSpr_06_SetOAM:
   STA.w $0202,y                         ; $328E66
   TYA                                   ; $328E69
   LSR                                   ; $328E6A
@@ -1824,7 +1824,7 @@ CODE_328E66:
   STA.w $0420,y                         ; $328E6F
   LDX.w $1698                           ; $328E72
   RTS                                   ; $328E75
-CODE_328E76:
+SMW_MinorExtSpr_06_ClearMinorExtSprite:
   STZ.w $17F0,x                         ; $328E76
   RTS                                   ; $328E79
   incbin "!baserom":$190E7A..$190E7E    ; $328E7A-$328E7D (4 bytes)
@@ -1832,7 +1832,7 @@ SMW_MinorExtSpr_03:
   DEC.w $1850,x                         ; $328E7E
   LDA.w $1850,x                         ; $328E81
   AND.b #$3F                            ; $328E84
-  BEQ CODE_328ED7                       ; $328E86
+  BEQ SMW_MinorExtSpr_02_GoToEraseMinorExtSprite; $328E86
   JSR SMW_MinorExtApplyXSpeed           ; $328E88
   JSR SMW_MinorExtApplyYSpeed           ; $328E8B
   INC.w $1820,x                         ; $328E8E
@@ -1842,13 +1842,13 @@ SMW_MinorExtSpr_03:
   SEC                                   ; $328E9A
   SBC.b $1C                             ; $328E9B
   CMP.b #$F0                            ; $328E9D
-  BCS CODE_328ED7                       ; $328E9F
+  BCS SMW_MinorExtSpr_02_GoToEraseMinorExtSprite; $328E9F
   STA.w $0201,y                         ; $328EA1
   LDA.w $1808,x                         ; $328EA4
   SEC                                   ; $328EA7
   SBC.b $1A                             ; $328EA8
   CMP.b #$F8                            ; $328EAA
-  BCS CODE_328ED7                       ; $328EAC
+  BCS SMW_MinorExtSpr_02_GoToEraseMinorExtSprite; $328EAC
   STA.w $0200,y                         ; $328EAE
   LDA.b #$6F                            ; $328EB1
   STA.w $0202,y                         ; $328EB3
@@ -1864,30 +1864,30 @@ SMW_MinorExtSpr_03:
   LDA.b #$00                            ; $328EC6
   STA.w $0420,y                         ; $328EC8
   RTS                                   ; $328ECB
-DATA_328ECC:
+SMW_MinorExtSpr_02_OAMTable:
   incbin "!baserom":$190ECC..$190ED2    ; $328ECC-$328ED1 (6 bytes)  same bytes as USA $32:8ECC; USA evidence: read at $32:8F11 LDA $8ECC,x; table; emulator reads every byte
 SMW_MinorExtSpr_02:
   LDA.w $1850,x                         ; $328ED2
-  BNE CODE_328EDA                       ; $328ED5
-CODE_328ED7:
+  BNE SMW_MinorExtSpr_02_CheckSpritesLocked; $328ED5
+SMW_MinorExtSpr_02_GoToEraseMinorExtSprite:
   JMP SMW_EraseMinorExtSprite           ; $328ED7
-CODE_328EDA:
+SMW_MinorExtSpr_02_CheckSpritesLocked:
   LDY.b $9D                             ; $328EDA
-  BNE CODE_328EE1                       ; $328EDC
+  BNE SMW_MinorExtSpr_02_Check1808      ; $328EDC
   DEC.w $1850,x                         ; $328EDE
-CODE_328EE1:
+SMW_MinorExtSpr_02_Check1808:
   LDY.w $8B78,x                         ; $328EE1
   LDA.w $1808,x                         ; $328EE4
   SEC                                   ; $328EE7
   SBC.b $1A                             ; $328EE8
   CMP.b #$F0                            ; $328EEA
-  BCS CODE_328ED7                       ; $328EEC
+  BCS SMW_MinorExtSpr_02_GoToEraseMinorExtSprite; $328EEC
   STA.w $0200,y                         ; $328EEE
   LDA.w $17FC,x                         ; $328EF1
   SEC                                   ; $328EF4
   SBC.b $1C                             ; $328EF5
   CMP.b #$F0                            ; $328EF7
-  BCS CODE_328ED7                       ; $328EF9
+  BCS SMW_MinorExtSpr_02_GoToEraseMinorExtSprite; $328EF9
   STA.w $0201,y                         ; $328EFB
   LDA.w $17F0,x                         ; $328EFE
   PHA                                   ; $328F01
@@ -1898,11 +1898,11 @@ CODE_328EE1:
   TAX                                   ; $328F08
   PLA                                   ; $328F09
   CMP.b #$05                            ; $328F0A
-  BNE CODE_328F11                       ; $328F0C
+  BNE SMW_MinorExtSpr_02_SetOAM         ; $328F0C
   INX                                   ; $328F0E
   INX                                   ; $328F0F
   INX                                   ; $328F10
-CODE_328F11:
+SMW_MinorExtSpr_02_SetOAM:
   LDA.w $8ECC,x                         ; $328F11
   STA.w $0202,y                         ; $328F14
   LDA.b $64                             ; $328F17
@@ -1916,7 +1916,7 @@ CODE_328F11:
   LDA.b #$00                            ; $328F25
   STA.w $0420,y                         ; $328F27
   RTS                                   ; $328F2A
-DATA_328F2B:
+SMW_MinorExtSpr_04_OAMTable:
   incbin "!baserom":$190F2B..$190F2F    ; $328F2B-$328F2E (4 bytes)  read at $32:8F6D (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
 SMW_MinorExtSpr_04:
   LDA.w $1808,x                         ; $328F2F
@@ -1927,11 +1927,11 @@ SMW_MinorExtSpr_04:
   LDA.w $1850,x                         ; $328F3B
   BEQ SMW_EraseMinorExtSprite           ; $328F3E
   LDY.b $9D                             ; $328F40
-  BNE CODE_328F4D                       ; $328F42
+  BNE SMW_MinorExtSpr_04_SetOAM         ; $328F42
   DEC.w $1850,x                         ; $328F44
   JSR SMW_MinorExtApplyYSpeed           ; $328F47
   INC.w $1820,x                         ; $328F4A
-CODE_328F4D:
+SMW_MinorExtSpr_04_SetOAM:
   LDY.w $8B78,x                         ; $328F4D
   LDA.w $1808,x                         ; $328F50
   SEC                                   ; $328F53
@@ -1967,27 +1967,27 @@ SMW_EraseMinorExtSprite:
   RTS                                   ; $328F8A
 SMW_MinorExtSpr_01:
   LDA.b $9D                             ; $328F8B
-  BNE CODE_328FCA                       ; $328F8D
+  BNE SMW_MinorExtSpr_01_Check1814      ; $328F8D
   LDA.b $13                             ; $328F8F
   AND.b #$03                            ; $328F91
-  BEQ CODE_328FAB                       ; $328F93
+  BEQ SMW_MinorExtSpr_01_Check1820      ; $328F93
   LDY.b #$00                            ; $328F95
   LDA.w $182C,x                         ; $328F97
-  BPL CODE_328F9D                       ; $328F9A
+  BPL SMW_MinorExtSpr_01_Set1808        ; $328F9A
   DEY                                   ; $328F9C
-CODE_328F9D:
+SMW_MinorExtSpr_01_Set1808:
   CLC                                   ; $328F9D
   ADC.w $1808,x                         ; $328F9E
   STA.w $1808,x                         ; $328FA1
   TYA                                   ; $328FA4
   ADC.w $18EA,x                         ; $328FA5
   STA.w $18EA,x                         ; $328FA8
-CODE_328FAB:
+SMW_MinorExtSpr_01_Check1820:
   LDY.b #$00                            ; $328FAB
   LDA.w $1820,x                         ; $328FAD
-  BPL CODE_328FB3                       ; $328FB0
+  BPL SMW_MinorExtSpr_01_Set17FC        ; $328FB0
   DEY                                   ; $328FB2
-CODE_328FB3:
+SMW_MinorExtSpr_01_Set17FC:
   CLC                                   ; $328FB3
   ADC.w $17FC,x                         ; $328FB4
   STA.w $17FC,x                         ; $328FB7
@@ -1996,19 +1996,19 @@ CODE_328FB3:
   STA.w $1814,x                         ; $328FBE
   LDA.b $13                             ; $328FC1
   AND.b #$03                            ; $328FC3
-  BNE CODE_328FCA                       ; $328FC5
+  BNE SMW_MinorExtSpr_01_Check1814      ; $328FC5
   INC.w $1820,x                         ; $328FC7
-CODE_328FCA:
+SMW_MinorExtSpr_01_Check1814:
   LDA.w $17FC,x                         ; $328FCA
   SEC                                   ; $328FCD
   SBC.b $1C                             ; $328FCE
   STA.b $00                             ; $328FD0
   LDA.w $1814,x                         ; $328FD2
   SBC.b $1D                             ; $328FD5
-  BEQ CODE_328FDD                       ; $328FD7
+  BEQ SMW_MinorExtSpr_01_Check18EA      ; $328FD7
   BPL SMW_EraseMinorExtSprite           ; $328FD9
-  BMI CODE_32902C                       ; $328FDB
-CODE_328FDD:
+  BMI SMW_MinorExtSpr_01_Return         ; $328FDB
+SMW_MinorExtSpr_01_Check18EA:
   LDY.w $8B78,x                         ; $328FDD
   LDA.w $1808,x                         ; $328FE0
   SEC                                   ; $328FE3
@@ -2034,10 +2034,10 @@ CODE_328FDD:
   LDA.w $8B84,x                         ; $32900B
   STA.w $0202,y                         ; $32900E
   PLA                                   ; $329011
-  BEQ CODE_329018                       ; $329012
+  BEQ SMW_MinorExtSpr_01_SetOAM         ; $329012
   LDA.b $13                             ; $329014
   AND.b #$0E                            ; $329016
-CODE_329018:
+SMW_MinorExtSpr_01_SetOAM:
   EOR.w $8B8C,x                         ; $329018
   ORA.b $64                             ; $32901B
   STA.w $0203,y                         ; $32901D
@@ -2048,25 +2048,25 @@ CODE_329018:
   TAY                                   ; $329026
   LDA.b #$00                            ; $329027
   STA.w $0420,y                         ; $329029
-CODE_32902C:
+SMW_MinorExtSpr_01_Return:
   RTS                                   ; $32902C
 
 SMW_RunBounceQuakeSmokeSprites:
   LDA.w $186B                           ; $32902D  4 slots: bounce ($1699), quake ($16CD), smoke ($17C0)
   CMP.b #$02                            ; $329030
-  BCC CODE_32903B                       ; $329032
+  BCC SMW_RunBounceQuakeSmokeSprites_Load03; $329032
   LDA.b $9D                             ; $329034
-  BNE CODE_32903B                       ; $329036
+  BNE SMW_RunBounceQuakeSmokeSprites_Load03; $329036
   DEC.w $186B                           ; $329038
-CODE_32903B:
+SMW_RunBounceQuakeSmokeSprites_Load03:
   LDX.b #$03                            ; $32903B
-CODE_32903D:
+SMW_RunBounceQuakeSmokeSprites_Loop:
   STX.w $1698                           ; $32903D
   JSR SMW_RunBounceSprite               ; $329040
   JSR SMW_RunQuakeSprite                ; $329043
   JSR SMW_RunSmokeSprite                ; $329046
   DEX                                   ; $329049
-  BPL CODE_32903D                       ; $32904A
+  BPL SMW_RunBounceQuakeSmokeSprites_Loop; $32904A
 SMW_BounceSpr_00:
   RTS                                   ; $32904C
 
@@ -2074,14 +2074,14 @@ SMW_RunBounceSprite:
   LDA.w $1699,x                         ; $32904D
   BEQ SMW_BounceSpr_00                  ; $329050
   LDY.b $9D                             ; $329052
-  BNE CODE_32905E                       ; $329054
+  BNE SMW_RunBounceSprite_CallJumpEngine; $329054
   LDY.w $16C5,x                         ; $329056
-  BEQ CODE_32905E                       ; $329059
+  BEQ SMW_RunBounceSprite_CallJumpEngine; $329059
   DEC.w $16C5,x                         ; $32905B
 ; Jump table indexed by the bounce sprite type $1699,x (0 = free).
-CODE_32905E:
+SMW_RunBounceSprite_CallJumpEngine:
   JSL SMW_JumpEngine                    ; $32905E
-DATA_329062:
+SMW_RunBounceSprite_Ptrs:
   dw SMW_BounceSpr_00                   ; $329062
   dw SMW_BounceSpr_01                   ; $329064
   dw SMW_BounceSpr_01                   ; $329066
@@ -2090,20 +2090,20 @@ DATA_329062:
   dw SMW_BounceSpr_01                   ; $32906C
   dw SMW_BounceSpr_01                   ; $32906E
   dw SMW_BounceSpr_07                   ; $329070
-DATA_329072:
+SMW_BounceSpr_07_16B1Table:
   incbin "!baserom":$191072..$191076    ; $329072-$329075 (4 bytes)  read at $32:90B2 (data bank worked out from the routine's other reads), up to the next known address; 1 of 4 bytes read in the emulator
 SMW_BounceSpr_07:
   LDA.b $9D                             ; $329076
-  BNE CODE_3290CD                       ; $329078
+  BNE SMW_BounceSpr_07_Return           ; $329078
   LDA.w $169D,x                         ; $32907A
-  BNE CODE_329085                       ; $32907D
+  BNE SMW_BounceSpr_07_Check16C5        ; $32907D
   INC.w $169D,x                         ; $32907F
   JSR SMW_BounceSprChangeTile09         ; $329082
-CODE_329085:
+SMW_BounceSpr_07_Check16C5:
   LDA.w $16C5,x                         ; $329085
-  BEQ CODE_3290BB                       ; $329088
+  BEQ SMW_BounceSpr_07_Check18CE        ; $329088
   CMP.b #$01                            ; $32908A
-  BNE CODE_3290A8                       ; $32908C
+  BNE SMW_BounceSpr_07_CallBounceSprApplyYSpeed; $32908C
   LDA.w $16A1,x                         ; $32908E
   CLC                                   ; $329091
   ADC.b #$08                            ; $329092
@@ -2114,8 +2114,8 @@ CODE_329085:
   STA.w $16A9,x                         ; $32909E
   LDA.b #$05                            ; $3290A1
   JSR SMW_BounceSprChangeTile           ; $3290A3
-  BRA CODE_3290BB                       ; $3290A6
-CODE_3290A8:
+  BRA SMW_BounceSpr_07_Check18CE        ; $3290A6
+SMW_BounceSpr_07_CallBounceSprApplyYSpeed:
   JSR SMW_BounceSprApplyYSpeed          ; $3290A8
   LDY.w $16C9,x                         ; $3290AB
   LDA.w $16B1,x                         ; $3290AE
@@ -2123,25 +2123,25 @@ CODE_3290A8:
   ADC.w $9072,y                         ; $3290B2
   STA.w $16B1,x                         ; $3290B5
   JSR SMW_DrawBounceSprite              ; $3290B8
-CODE_3290BB:
+SMW_BounceSpr_07_Check18CE:
   LDA.w $18CE,x                         ; $3290BB
-  BEQ CODE_3290C4                       ; $3290BE
+  BEQ SMW_BounceSpr_07_CallBounceSprChangeTile; $3290BE
   DEC.w $18CE,x                         ; $3290C0
   RTS                                   ; $3290C3
-CODE_3290C4:
+SMW_BounceSpr_07_CallBounceSprChangeTile:
   LDA.w $16C1,x                         ; $3290C4
   JSR SMW_BounceSprChangeTile           ; $3290C7
   STZ.w $1699,x                         ; $3290CA
-CODE_3290CD:
+SMW_BounceSpr_07_Return:
   RTS                                   ; $3290CD
-DATA_3290CE:
+SMW_BounceSpr_01_Table:
   incbin "!baserom":$1910CE..$1910DE    ; $3290CE-$3290DD (16 bytes)  same bytes as USA $32:90CE; USA evidence: read at $32:90F9 LDA $90D6,y, $32:9102 LDA $90DA,y, $32:911B ADC $90CE,y, $32:9125 ADC $90D2,y; 4 tables, each to the next table; emulator reads 4 of 16 bytes
 SMW_BounceSpr_01:
   JSR SMW_DrawBounceSprite              ; $3290DE
   LDA.b $9D                             ; $3290E1
-  BNE CODE_3290CD                       ; $3290E3
+  BNE SMW_BounceSpr_07_Return           ; $3290E3
   LDA.w $169D,x                         ; $3290E5
-  BNE CODE_32910B                       ; $3290E8
+  BNE SMW_BounceSpr_01_CallBounceSprApplyYSpeed; $3290E8
   INC.w $169D,x                         ; $3290EA
   JSR SMW_BounceSprCollectCoinAbove     ; $3290ED
   JSR SMW_BounceSprChangeTile09         ; $3290F0
@@ -2150,14 +2150,14 @@ SMW_BounceSpr_01:
   TAY                                   ; $3290F8
   LDA.w $90D6,y                         ; $3290F9
   CMP.b #$80                            ; $3290FC
-  BEQ CODE_329102                       ; $3290FE
+  BEQ SMW_BounceSpr_01_CheckTable       ; $3290FE
   STA.b $7D                             ; $329100
-CODE_329102:
+SMW_BounceSpr_01_CheckTable:
   LDA.w $90DA,y                         ; $329102
   CMP.b #$80                            ; $329105
-  BEQ CODE_32910B                       ; $329107
+  BEQ SMW_BounceSpr_01_CallBounceSprApplyYSpeed; $329107
   STA.b $7B                             ; $329109
-CODE_32910B:
+SMW_BounceSpr_01_CallBounceSprApplyYSpeed:
   JSR SMW_BounceSprApplyYSpeed          ; $32910B
   JSR SMW_BounceSprApplyXSpeed          ; $32910E
   LDA.w $16C9,x                         ; $329111
@@ -2174,15 +2174,15 @@ CODE_32910B:
   LDA.w $16C9,x                         ; $32912B
   AND.b #$03                            ; $32912E
   CMP.b #$03                            ; $329130
-  BNE CODE_32915E                       ; $329132
+  BNE SMW_BounceSpr_01_Check16C5        ; $329132
   LDA.b $71                             ; $329134
   CMP.b #$01                            ; $329136
-  BCS CODE_32915E                       ; $329138
+  BCS SMW_BounceSpr_01_Check16C5        ; $329138
   LDA.b #$20                            ; $32913A
   LDY.w $187A                           ; $32913C
-  BEQ CODE_329143                       ; $32913F
+  BEQ SMW_BounceSpr_01_SetPlayerY       ; $32913F
   LDA.b #$30                            ; $329141
-CODE_329143:
+SMW_BounceSpr_01_SetPlayerY:
   STA.b $00                             ; $329143
   LDA.w $16A1,x                         ; $329145
   SEC                                   ; $329148
@@ -2195,13 +2195,13 @@ CODE_329143:
   STA.w $1471                           ; $329156
   STA.w $1402                           ; $329159
   STZ.b $7D                             ; $32915C
-CODE_32915E:
+SMW_BounceSpr_01_Check16C5:
   LDA.w $16C5,x                         ; $32915E
-  BNE CODE_32919C                       ; $329161
+  BNE SMW_BounceSpr_01_Return           ; $329161
   LDA.w $16C9,x                         ; $329163
   AND.b #$03                            ; $329166
   CMP.b #$03                            ; $329168
-  BNE CODE_329182                       ; $32916A
+  BNE SMW_BounceSpr_01_CallBounceSprRestoreBlock; $32916A
   LDA.b #$A0                            ; $32916C
   STA.b $7D                             ; $32916E
   LDA.b $96                             ; $329170
@@ -2213,35 +2213,35 @@ CODE_32915E:
   STA.b $97                             ; $32917B
   LDA.b #$08                            ; $32917D
   STA.w $1DFC                           ; $32917F
-CODE_329182:
+SMW_BounceSpr_01_CallBounceSprRestoreBlock:
   JSR SMW_BounceSprRestoreBlock         ; $329182
   LDY.w $1699,x                         ; $329185
   CPY.b #$06                            ; $329188
-  BCC CODE_329199                       ; $32918A
+  BCC SMW_BounceSpr_01_ClearBounceSprite; $32918A
   LDA.b #$0B                            ; $32918C
   STA.w $1DF9                           ; $32918E
   LDA.w $14AF                           ; $329191
   EOR.b #$01                            ; $329194
   STA.w $14AF                           ; $329196
-CODE_329199:
+SMW_BounceSpr_01_ClearBounceSprite:
   STZ.w $1699,x                         ; $329199
-CODE_32919C:
+SMW_BounceSpr_01_Return:
   RTS                                   ; $32919C
   incbin "!baserom":$19119D..$19119F    ; $32919D-$32919E (2 bytes)
 
 SMW_BounceSprRestoreBlock:
   LDA.w $16C1,x                         ; $32919F  picks the $9C tile change by $16C1 ($0A/$0B with $186B=1 -> $0D), then SMW_BounceSprChangeTile
   CMP.b #$0A                            ; $3291A2
-  BEQ CODE_3291AA                       ; $3291A4
+  BEQ SMW_BounceSprRestoreBlock_Check186B; $3291A4
   CMP.b #$0B                            ; $3291A6
-  BNE CODE_3291B6                       ; $3291A8
-CODE_3291AA:
+  BNE SMW_BounceSprRestoreBlock_GoToBounceSprChangeTile; $3291A8
+SMW_BounceSprRestoreBlock_Check186B:
   LDY.w $186B                           ; $3291AA
   CPY.b #$01                            ; $3291AD
-  BNE CODE_3291B6                       ; $3291AF
+  BNE SMW_BounceSprRestoreBlock_GoToBounceSprChangeTile; $3291AF
   STZ.w $186B                           ; $3291B1
   LDA.b #$0D                            ; $3291B4
-CODE_3291B6:
+SMW_BounceSprRestoreBlock_GoToBounceSprChangeTile:
   BRA SMW_BounceSprChangeTile           ; $3291B6
 
 SMW_BounceSprChangeTile09:
@@ -2271,17 +2271,17 @@ SMW_BounceSprChangeTile:
   AND.b #$01                            ; $3291E3
   STA.w $1933                           ; $3291E5
   JSL SMW_ChangeMap16Tile               ; $3291E8
-CODE_3291EC:
+SMW_BounceSprChangeTile_Return:
   RTS                                   ; $3291EC
-DATA_3291ED:
+SMW_DrawBounceSprite_Index:
   incbin "!baserom":$1911ED..$1911F8    ; $3291ED-$3291F7 (11 bytes)  same bytes as USA $32:91ED; USA evidence: read at $32:922D LDY $91ED,x, $32:9252 LDA $91F0,x; 2 tables; emulator reads every table to its end
 
 SMW_DrawBounceSprite:
   LDY.b #$00                            ; $3291F8  one 16x16 OAM tile at $0200+$91ED,x relative to layer 1/2 camera
   LDA.w $16C9,x                         ; $3291FA
-  BPL CODE_329201                       ; $3291FD
+  BPL SMW_DrawBounceSprite_Check16A9    ; $3291FD
   LDY.b #$04                            ; $3291FF
-CODE_329201:
+SMW_DrawBounceSprite_Check16A9:
   LDA.w $001C,y                         ; $329201
   STA.b $02                             ; $329204
   LDA.w $001A,y                         ; $329206
@@ -2294,12 +2294,12 @@ CODE_329201:
   CMP.b $02                             ; $329218
   LDA.w $16A9,x                         ; $32921A
   SBC.b $04                             ; $32921D
-  BNE CODE_3291EC                       ; $32921F
+  BNE SMW_BounceSprChangeTile_Return    ; $32921F
   LDA.w $16A5,x                         ; $329221
   CMP.b $03                             ; $329224
   LDA.w $16AD,x                         ; $329226
   SBC.b $05                             ; $329229
-  BNE CODE_3291EC                       ; $32922B
+  BNE SMW_BounceSprChangeTile_Return    ; $32922B
   LDY.w $91ED,x                         ; $32922D
   LDA.w $16A1,x                         ; $329230
   SEC                                   ; $329233
@@ -2331,11 +2331,11 @@ SMW_BounceSprCollectCoinAbove:
   LDA.b #$01                            ; $329265  Map16 tile $002B above the bounce sprite -> tile change 9 + spinning coin
   LDY.w $16C9,x                         ; $329267
   STY.b $0F                             ; $32926A
-  BPL CODE_32926F                       ; $32926C
+  BPL SMW_BounceSprCollectCoinAbove_CheckScreenMode; $32926C
   ASL                                   ; $32926E
-CODE_32926F:
+SMW_BounceSprCollectCoinAbove_CheckScreenMode:
   AND.b $5B                             ; $32926F
-  BEQ CODE_3292CA                       ; $329271
+  BEQ SMW_BounceSprCollectCoinAbove_Check16A9; $329271
   LDA.w $16A1,x                         ; $329273
   SEC                                   ; $329276
   SBC.b #$03                            ; $329277
@@ -2344,7 +2344,7 @@ CODE_32926F:
   LDA.w $16A9,x                         ; $32927D
   SBC.b #$00                            ; $329280
   CMP.b $5D                             ; $329282
-  BCS CODE_3292C9                       ; $329284
+  BCS SMW_BounceSprCollectCoinAbove_Return; $329284
   STA.b $03                             ; $329286
   AND.b #$10                            ; $329288
   STA.b $08                             ; $32928A
@@ -2352,7 +2352,7 @@ CODE_32926F:
   STA.b $01                             ; $32928F
   LDA.w $16AD,x                         ; $329291
   CMP.b #$02                            ; $329294
-  BCS CODE_3292C9                       ; $329296
+  BCS SMW_BounceSprCollectCoinAbove_Return; $329296
   STA.b $02                             ; $329298
   LDA.b $01                             ; $32929A
   LSR                                   ; $32929C
@@ -2364,23 +2364,23 @@ CODE_32926F:
   LDX.b $03                             ; $3292A4
   LDA.l SMW_Map16ScreenLoV,x            ; $3292A6
   LDY.b $0F                             ; $3292AA
-  BEQ CODE_3292B2                       ; $3292AC
+  BEQ SMW_BounceSprCollectCoinAbove_CheckTemp0F; $3292AC
   LDA.l SMW_Map16ScreenLoV2,x           ; $3292AE
-CODE_3292B2:
+SMW_BounceSprCollectCoinAbove_CheckTemp0F:
   CLC                                   ; $3292B2
   ADC.b $00                             ; $3292B3
   STA.b $05                             ; $3292B5
   LDA.l SMW_Map16ScreenHiV,x            ; $3292B7
   LDY.b $0F                             ; $3292BB
-  BEQ CODE_3292C3                       ; $3292BD
+  BEQ SMW_BounceSprCollectCoinAbove_SetTemp06; $3292BD
   LDA.l SMW_Map16ScreenHiV2,x           ; $3292BF
-CODE_3292C3:
+SMW_BounceSprCollectCoinAbove_SetTemp06:
   ADC.b $02                             ; $3292C3
   STA.b $06                             ; $3292C5
-  BRA CODE_32931A                       ; $3292C7
-CODE_3292C9:
+  BRA SMW_BounceSprCollectCoinAbove_SetMap16Tile; $3292C7
+SMW_BounceSprCollectCoinAbove_Return:
   RTS                                   ; $3292C9
-CODE_3292CA:
+SMW_BounceSprCollectCoinAbove_Check16A9:
   LDA.w $16A1,x                         ; $3292CA
   SEC                                   ; $3292CD
   SBC.b #$03                            ; $3292CE
@@ -2389,13 +2389,13 @@ CODE_3292CA:
   LDA.w $16A9,x                         ; $3292D4
   SBC.b #$00                            ; $3292D7
   CMP.b #$02                            ; $3292D9
-  BCS CODE_3292C9                       ; $3292DB
+  BCS SMW_BounceSprCollectCoinAbove_Return; $3292DB
   STA.b $02                             ; $3292DD
   LDA.w $16A5,x                         ; $3292DF
   STA.b $01                             ; $3292E2
   LDA.w $16AD,x                         ; $3292E4
   CMP.b $5D                             ; $3292E7
-  BCS CODE_3292C9                       ; $3292E9
+  BCS SMW_BounceSprCollectCoinAbove_Return; $3292E9
   STA.b $03                             ; $3292EB
   LDA.b $01                             ; $3292ED
   LSR                                   ; $3292EF
@@ -2407,20 +2407,20 @@ CODE_3292CA:
   LDX.b $03                             ; $3292F7
   LDA.l SMW_Map16ScreenLoH,x            ; $3292F9
   LDY.b $0F                             ; $3292FD
-  BEQ CODE_329305                       ; $3292FF
+  BEQ SMW_BounceSprCollectCoinAbove_CheckTemp0F_2; $3292FF
   LDA.l SMW_Map16ScreenLoH2,x           ; $329301
-CODE_329305:
+SMW_BounceSprCollectCoinAbove_CheckTemp0F_2:
   CLC                                   ; $329305
   ADC.b $00                             ; $329306
   STA.b $05                             ; $329308
   LDA.l SMW_Map16ScreenHiH,x            ; $32930A
   LDY.b $0F                             ; $32930E
-  BEQ CODE_329316                       ; $329310
+  BEQ SMW_BounceSprCollectCoinAbove_SetTemp06_2; $329310
   LDA.l SMW_Map16ScreenHiH2,x           ; $329312
-CODE_329316:
+SMW_BounceSprCollectCoinAbove_SetTemp06_2:
   ADC.b $02                             ; $329316
   STA.b $06                             ; $329318
-CODE_32931A:
+SMW_BounceSprCollectCoinAbove_SetMap16Tile:
   LDA.b #$7E                            ; $32931A
   STA.b $07                             ; $32931C
   LDX.w $1698                           ; $32931E
@@ -2428,10 +2428,10 @@ CODE_32931A:
   STA.w $1693                           ; $329323
   INC.b $07                             ; $329326
   LDA.b [$05]                           ; $329328
-  BNE CODE_329355                       ; $32932A
+  BNE SMW_BounceSprCollectCoinAbove_Return_2; $32932A
   LDA.w $1693                           ; $32932C
   CMP.b #$2B                            ; $32932F
-  BNE CODE_329355                       ; $329331
+  BNE SMW_BounceSprCollectCoinAbove_Return_2; $329331
   LDA.w $16A1,x                         ; $329333
   PHA                                   ; $329336
   SBC.b #$03                            ; $329337
@@ -2447,18 +2447,18 @@ CODE_32931A:
   STA.w $16A9,x                         ; $32934E
   PLA                                   ; $329351
   STA.w $16A1,x                         ; $329352
-CODE_329355:
+SMW_BounceSprCollectCoinAbove_Return_2:
   RTS                                   ; $329355
 
 SMW_BounceSprSpawnSpinningCoin:
   LDY.b #$03                            ; $329356  $17D0 slot at the bounce sprite position, SMW_AddCoin
-CODE_329358:
+SMW_BounceSprSpawnSpinningCoin_Loop:
   LDA.w $17D0,y                         ; $329358
-  BEQ CODE_329361                       ; $32935B
+  BEQ SMW_BounceSprSpawnSpinningCoin_SetCoinSprite; $32935B
   DEY                                   ; $32935D
-  BPL CODE_329358                       ; $32935E
+  BPL SMW_BounceSprSpawnSpinningCoin_Loop; $32935E
   INY                                   ; $329360
-CODE_329361:
+SMW_BounceSprSpawnSpinningCoin_SetCoinSprite:
   LDA.b #$01                            ; $329361
   STA.w $17D0,y                         ; $329363
   JSL SMW_AddCoin                       ; $329366
@@ -2477,24 +2477,24 @@ CODE_329361:
   STA.w $17E4,y                         ; $329389
   LDA.b #$D0                            ; $32938C
   STA.w $17D8,y                         ; $32938E
-CODE_329391:
+SMW_BounceSprSpawnSpinningCoin_Return:
   RTS                                   ; $329391
-DATA_329392:
+SMW_KnockSpriteUpward_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $3294B5
   incbin "!baserom":$191392..$191394    ; $329392-$329393 (2 bytes)  same bytes as USA $32:9392; USA evidence: read at $32:94B5 LDA $9392,y; table; emulator reads every byte
-CODE_329394:
+SMW_RunQuakeSprite_ClearQuakeSprite:
   STZ.w $16CD,x                         ; $329394
-CODE_329397:
+SMW_RunQuakeSprite_Return:
   RTS                                   ; $329397
 
 SMW_RunQuakeSprite:
   LDA.w $16CD,x                         ; $329398  $16CD,x with timer $18F8,x
-  BEQ CODE_329397                       ; $32939B
+  BEQ SMW_RunQuakeSprite_Return         ; $32939B
   DEC.w $18F8,x                         ; $32939D
-  BEQ CODE_329394                       ; $3293A0
+  BEQ SMW_RunQuakeSprite_ClearQuakeSprite; $3293A0
   LDA.w $18F8,x                         ; $3293A2
   CMP.b #$03                            ; $3293A5
-  BCS CODE_329391                       ; $3293A7
+  BCS SMW_BounceSprSpawnSpinningCoin_Return; $3293A7
   LDY.w $1698                           ; $3293A9
   STZ.b $0E                             ; $3293AC
 
@@ -2505,41 +2505,41 @@ SMW_QuakeHitSprite:
   STX.w $15E9                           ; $3293B0  one slot: status >= 8, not carried, on the quake's layer, then contact test
   LDA.w $14C8,x                         ; $3293B3
   CMP.b #$0B                            ; $3293B6
-  BEQ CODE_3293F7                       ; $3293B8
+  BEQ SMW_QuakeHitSprite_Test           ; $3293B8
   CMP.b #$08                            ; $3293BA
-  BCC CODE_3293F7                       ; $3293BC
+  BCC SMW_QuakeHitSprite_Test           ; $3293BC
   LDA.w $166E,x                         ; $3293BE
   AND.b #$20                            ; $3293C1
   ORA.w $15D0,x                         ; $3293C3
   ORA.w $154C,x                         ; $3293C6
   ORA.w $1FE2,x                         ; $3293C9
-  BNE CODE_3293F7                       ; $3293CC
+  BNE SMW_QuakeHitSprite_Test           ; $3293CC
   LDA.w $1632,x                         ; $3293CE
   PHY                                   ; $3293D1
   LDY.b $74                             ; $3293D2
-  BEQ CODE_3293D8                       ; $3293D4
+  BEQ SMW_QuakeHitSprite_Check13F9      ; $3293D4
   EOR.b #$01                            ; $3293D6
-CODE_3293D8:
+SMW_QuakeHitSprite_Check13F9:
   PLY                                   ; $3293D8
   EOR.w $13F9                           ; $3293D9
-  BNE CODE_3293F7                       ; $3293DC
+  BNE SMW_QuakeHitSprite_Test           ; $3293DC
   JSL SMW_GetSprClippingB               ; $3293DE
   LDA.b $0E                             ; $3293E2
-  BEQ CODE_3293EB                       ; $3293E4
+  BEQ SMW_QuakeHitSprite_CallGetQuakeSprClipping; $3293E4
   JSR SMW_GetCapeClipping               ; $3293E6
-  BRA CODE_3293EE                       ; $3293E9
-CODE_3293EB:
+  BRA SMW_QuakeHitSprite_CallCheckForContact; $3293E9
+SMW_QuakeHitSprite_CallGetQuakeSprClipping:
   JSR SMW_GetQuakeSprClipping           ; $3293EB
-CODE_3293EE:
+SMW_QuakeHitSprite_CallCheckForContact:
   JSL SMW_CheckForContact               ; $3293EE
-  BCC CODE_3293F7                       ; $3293F2
+  BCC SMW_QuakeHitSprite_Test           ; $3293F2
   JSR SMW_KnockSpriteUpward             ; $3293F4
-CODE_3293F7:
+SMW_QuakeHitSprite_Test:
   LDY.w $1698                           ; $3293F7
   DEX                                   ; $3293FA
-  BMI CODE_329400                       ; $3293FB
+  BMI SMW_QuakeHitSprite_Read1698       ; $3293FB
   JMP SMW_QuakeHitSprite                ; $3293FD
-CODE_329400:
+SMW_QuakeHitSprite_Read1698:
   LDX.w $1698                           ; $329400
   RTS                                   ; $329403
 
@@ -2548,9 +2548,9 @@ SMW_KnockSpriteUpward:
   STA.w $154C,x                         ; $329406
   LDA.b $9E,x                           ; $329409
   CMP.b #$81                            ; $32940B
-  BNE CODE_329427                       ; $32940D
+  BNE SMW_KnockSpriteUpward_Test        ; $32940D
   LDA.b $C2,x                           ; $32940F
-  BEQ CODE_329426                       ; $329411
+  BEQ SMW_KnockSpriteUpward_Return      ; $329411
   STZ.b $C2,x                           ; $329413
   LDA.b #$C0                            ; $329415
   STA.b $AA,x                           ; $329417
@@ -2559,51 +2559,51 @@ SMW_KnockSpriteUpward:
   STZ.w $157C,x                         ; $32941E
   LDA.b #$20                            ; $329421
   STA.w $1558,x                         ; $329423
-CODE_329426:
+SMW_KnockSpriteUpward_Return:
   RTS                                   ; $329426
-CODE_329427:
+SMW_KnockSpriteUpward_Test:
   CMP.b #$2D                            ; $329427
-  BEQ CODE_329448                       ; $329429
+  BEQ SMW_KnockSpriteUpward_Clear1558   ; $329429
   LDA.w $167A,x                         ; $32942B
   AND.b #$02                            ; $32942E
-  BNE CODE_3294A2                       ; $329430
+  BNE SMW_KnockSpriteUpward_CheckTemp0E ; $329430
   LDA.w $14C8,x                         ; $329432
   CMP.b #$08                            ; $329435
-  BEQ CODE_329443                       ; $329437
+  BEQ SMW_KnockSpriteUpward_Set1540     ; $329437
   LDA.b $9E,x                           ; $329439
   CMP.b #$0D                            ; $32943B
-  BEQ CODE_329448                       ; $32943D
+  BEQ SMW_KnockSpriteUpward_Clear1558   ; $32943D
   LDA.b $C2,x                           ; $32943F
-  BEQ CODE_329448                       ; $329441
-CODE_329443:
+  BEQ SMW_KnockSpriteUpward_Clear1558   ; $329441
+SMW_KnockSpriteUpward_Set1540:
   LDA.b #$FF                            ; $329443
   STA.w $1540,x                         ; $329445
-CODE_329448:
+SMW_KnockSpriteUpward_Clear1558:
   STZ.w $1558,x                         ; $329448
   LDA.b $0E                             ; $32944B
   CMP.b #$35                            ; $32944D
-  BEQ CODE_329455                       ; $32944F
+  BEQ SMW_KnockSpriteUpward_CallGiveScoreAtSprite; $32944F
   JSL SMW_KickSoundAndContactGfx        ; $329451
-CODE_329455:
+SMW_KnockSpriteUpward_CallGiveScoreAtSprite:
   LDA.b #$00                            ; $329455
   JSL SMW_GiveScoreAtSprite             ; $329457
   LDA.b #$02                            ; $32945B
   STA.w $14C8,x                         ; $32945D
   LDA.b $9E,x                           ; $329460
   CMP.b #$1E                            ; $329462
-  BNE CODE_32946B                       ; $329464
+  BNE SMW_KnockSpriteUpward_CheckSprTweak1662; $329464
   LDA.b #$1F                            ; $329466
   STA.w $1549                           ; $329468
-CODE_32946B:
+SMW_KnockSpriteUpward_CheckSprTweak1662:
   LDA.w $1662,x                         ; $32946B
   AND.b #$80                            ; $32946E
-  BNE CODE_3294A2                       ; $329470
+  BNE SMW_KnockSpriteUpward_CheckTemp0E ; $329470
   LDA.w $1656,x                         ; $329472
   AND.b #$10                            ; $329475
-  BEQ CODE_3294A2                       ; $329477
+  BEQ SMW_KnockSpriteUpward_CheckTemp0E ; $329477
   LDA.w $1656,x                         ; $329479
   AND.b #$20                            ; $32947C
-  BNE CODE_3294A2                       ; $32947E
+  BNE SMW_KnockSpriteUpward_CheckTemp0E ; $32947E
   LDA.b #$09                            ; $329480
   STA.w $14C8,x                         ; $329482
   ASL.w $15F6,x                         ; $329485
@@ -2611,26 +2611,26 @@ CODE_32946B:
   ROR.w $15F6,x                         ; $329489
   LDA.w $1686,x                         ; $32948C
   AND.b #$40                            ; $32948F
-  BEQ CODE_3294A2                       ; $329491
+  BEQ SMW_KnockSpriteUpward_CheckTemp0E ; $329491
   PHX                                   ; $329493
   LDA.b $9E,x                           ; $329494
   TAX                                   ; $329496
-  LDA.l DATA_31A7D5,x                   ; $329497
+  LDA.l SMW_YoshiTongue_Idle_Table,x    ; $329497
   PLX                                   ; $32949B
   STA.b $9E,x                           ; $32949C
   JSL SMW_LoadSpritePalAndTweakers      ; $32949E
-CODE_3294A2:
+SMW_KnockSpriteUpward_CheckTemp0E:
   LDA.b #$C0                            ; $3294A2
   LDY.b $0E                             ; $3294A4
-  BEQ CODE_3294B0                       ; $3294A6
+  BEQ SMW_KnockSpriteUpward_SetSprYSpeed; $3294A6
   LDA.b #$B0                            ; $3294A8
   CPY.b #$02                            ; $3294AA
-  BNE CODE_3294B0                       ; $3294AC
+  BNE SMW_KnockSpriteUpward_SetSprYSpeed; $3294AC
   LDA.b #$C0                            ; $3294AE
-CODE_3294B0:
+SMW_KnockSpriteUpward_SetSprYSpeed:
   STA.b $AA,x                           ; $3294B0
   JSR SMW_SprGetMarioSideX_B32b         ; $3294B2
-  LDA.w DATA_329392,y                   ; $3294B5
+  LDA.w SMW_KnockSpriteUpward_SprXSpeedTable,y; $3294B5
   STA.b $B6,x                           ; $3294B8
   TYA                                   ; $3294BA
   EOR.b #$01                            ; $3294BB
@@ -2645,46 +2645,46 @@ SMW_ShakeGroundKnockSprites:
   PHK                                   ; $3294CA
   PLB                                   ; $3294CB
   LDX.b #$09                            ; $3294CC
-CODE_3294CE:
+SMW_ShakeGroundKnockSprites_Loop:
   LDA.w $14C8,x                         ; $3294CE
   CMP.b #$08                            ; $3294D1
-  BCC CODE_3294F0                       ; $3294D3
+  BCC SMW_ShakeGroundKnockSprites_Test  ; $3294D3
   LDA.w $1588,x                         ; $3294D5
   AND.b #$04                            ; $3294D8
-  BEQ CODE_3294F0                       ; $3294DA
+  BEQ SMW_ShakeGroundKnockSprites_Test  ; $3294DA
   LDA.w $166E,x                         ; $3294DC
   AND.b #$20                            ; $3294DF
   ORA.w $15D0,x                         ; $3294E1
   ORA.w $154C,x                         ; $3294E4
-  BNE CODE_3294F0                       ; $3294E7
+  BNE SMW_ShakeGroundKnockSprites_Test  ; $3294E7
   LDA.b #$35                            ; $3294E9
   STA.b $0E                             ; $3294EB
   JSR SMW_KnockSpriteUpward             ; $3294ED
-CODE_3294F0:
+SMW_ShakeGroundKnockSprites_Test:
   DEX                                   ; $3294F0
-  BPL CODE_3294CE                       ; $3294F1
+  BPL SMW_ShakeGroundKnockSprites_Loop  ; $3294F1
   PLB                                   ; $3294F3
   RTL                                   ; $3294F4
 
 SMW_RunCapeInteraction:
   LDA.w $13E8                           ; $3294F5  if $13E8: sprites/extended sprites every other frame, then blocks
-  BEQ CODE_32950A                       ; $3294F8
+  BEQ SMW_RunCapeInteraction_Return     ; $3294F8
   STA.b $0E                             ; $3294FA
   LDA.b $13                             ; $3294FC
   LSR                                   ; $3294FE
-  BCC CODE_329507                       ; $3294FF
+  BCC SMW_RunCapeInteraction_CallCapeHitBlocks; $3294FF
   JSR SMW_QuakeHitSprites               ; $329501
   JSR SMW_CapeHitExtendedSprites        ; $329504
-CODE_329507:
+SMW_RunCapeInteraction_CallCapeHitBlocks:
   JSR SMW_CapeHitBlocks                 ; $329507
-CODE_32950A:
+SMW_RunCapeInteraction_Return:
   RTS                                   ; $32950A
 
 SMW_CapeHitBlocks:
   STZ.b $0F                             ; $32950B  layer 1, and layer 2 when $5B bit 7 (adds $26/$28 to $13E9/$13EB)
   JSR SMW_CapeHitBlockAtPoint           ; $32950D
   LDA.b $5B                             ; $329510
-  BPL CODE_32953B                       ; $329512
+  BPL SMW_CapeHitBlocks_Return          ; $329512
   INC.b $0F                             ; $329514
   LDA.w $13E9                           ; $329516
   CLC                                   ; $329519
@@ -2701,12 +2701,12 @@ SMW_CapeHitBlocks:
   ADC.b $29                             ; $329533
   STA.w $13EC                           ; $329535
   JSR SMW_CapeHitBlockAtPoint           ; $329538
-CODE_32953B:
+SMW_CapeHitBlocks_Return:
   RTS                                   ; $32953B
-DATA_32953C:
+SMW_CapeHitBlockAtPoint_BlockYTable:
 ; data, 2 bytes (extent guessed); from read at $329550
   incbin "!baserom":$19153C..$19153E    ; $32953C-$32953D (2 bytes)  same bytes as USA $32:953C; USA evidence: read at $32:9550 ADC $953C,y, $32:956A ADC $953E,y, $32:95B2 ADC $953C,y, $32:95CC ADC $953E,y; 2 tables; emulator reads every byte
-DATA_32953E:
+SMW_CapeHitBlockAtPoint_BlockXTable:
 ; data, 2 bytes (extent guessed); from read at $32956A
   incbin "!baserom":$19153E..$191540    ; $32953E-$32953F (2 bytes)
 
@@ -2717,28 +2717,28 @@ SMW_CapeHitBlockAtPoint:
   LDA.b $0F                             ; $329545
   INC                                   ; $329547
   AND.b $5B                             ; $329548
-  BEQ CODE_3295AE                       ; $32954A
+  BEQ SMW_CapeHitBlockAtPoint_SetBlockY ; $32954A
   LDA.w $13EB                           ; $32954C
   CLC                                   ; $32954F
-  ADC.w DATA_32953C,y                   ; $329550
+  ADC.w SMW_CapeHitBlockAtPoint_BlockYTable,y; $329550
   AND.b #$F0                            ; $329553
   STA.b $00                             ; $329555
   STA.b $98                             ; $329557
   LDA.w $13EC                           ; $329559
   ADC.b #$00                            ; $32955C
   CMP.b $5D                             ; $32955E
-  BCS CODE_3295AD                       ; $329560
+  BCS SMW_CapeHitBlockAtPoint_Return    ; $329560
   STA.b $03                             ; $329562
   STA.b $99                             ; $329564
   LDA.w $13E9                           ; $329566
   CLC                                   ; $329569
-  ADC.w DATA_32953E,y                   ; $32956A
+  ADC.w SMW_CapeHitBlockAtPoint_BlockXTable,y; $32956A
   STA.b $01                             ; $32956D
   STA.b $9A                             ; $32956F
   LDA.w $13EA                           ; $329571
   ADC.b #$00                            ; $329574
   CMP.b #$02                            ; $329576
-  BCS CODE_3295AD                       ; $329578
+  BCS SMW_CapeHitBlockAtPoint_Return    ; $329578
   STA.b $02                             ; $32957A
   STA.b $9B                             ; $32957C
   LDA.b $01                             ; $32957E
@@ -2751,44 +2751,44 @@ SMW_CapeHitBlockAtPoint:
   LDX.b $03                             ; $329588
   LDA.l SMW_Map16ScreenLoV,x            ; $32958A
   LDY.b $0F                             ; $32958E
-  BEQ CODE_329596                       ; $329590
+  BEQ SMW_CapeHitBlockAtPoint_CheckTemp0F; $329590
   LDA.l SMW_Map16ScreenLoV2,x           ; $329592
-CODE_329596:
+SMW_CapeHitBlockAtPoint_CheckTemp0F:
   CLC                                   ; $329596
   ADC.b $00                             ; $329597
   STA.b $05                             ; $329599
   LDA.l SMW_Map16ScreenHiV,x            ; $32959B
   LDY.b $0F                             ; $32959F
-  BEQ CODE_3295A7                       ; $3295A1
+  BEQ SMW_CapeHitBlockAtPoint_SetTemp06 ; $3295A1
   LDA.l SMW_Map16ScreenHiV2,x           ; $3295A3
-CODE_3295A7:
+SMW_CapeHitBlockAtPoint_SetTemp06:
   ADC.b $02                             ; $3295A7
   STA.b $06                             ; $3295A9
-  BRA CODE_32960D                       ; $3295AB
-CODE_3295AD:
+  BRA SMW_CapeHitBlockAtPoint_SetMap16Tile; $3295AB
+SMW_CapeHitBlockAtPoint_Return:
   RTS                                   ; $3295AD
-CODE_3295AE:
+SMW_CapeHitBlockAtPoint_SetBlockY:
   LDA.w $13EB                           ; $3295AE
   CLC                                   ; $3295B1
-  ADC.w DATA_32953C,y                   ; $3295B2
+  ADC.w SMW_CapeHitBlockAtPoint_BlockYTable,y; $3295B2
   AND.b #$F0                            ; $3295B5
   STA.b $00                             ; $3295B7
   STA.b $98                             ; $3295B9
   LDA.w $13EC                           ; $3295BB
   ADC.b #$00                            ; $3295BE
   CMP.b #$02                            ; $3295C0
-  BCS CODE_3295AD                       ; $3295C2
+  BCS SMW_CapeHitBlockAtPoint_Return    ; $3295C2
   STA.b $02                             ; $3295C4
   STA.b $99                             ; $3295C6
   LDA.w $13E9                           ; $3295C8
   CLC                                   ; $3295CB
-  ADC.w DATA_32953E,y                   ; $3295CC
+  ADC.w SMW_CapeHitBlockAtPoint_BlockXTable,y; $3295CC
   STA.b $01                             ; $3295CF
   STA.b $9A                             ; $3295D1
   LDA.w $13EA                           ; $3295D3
   ADC.b #$00                            ; $3295D6
   CMP.b $5D                             ; $3295D8
-  BCS CODE_3295AD                       ; $3295DA
+  BCS SMW_CapeHitBlockAtPoint_Return    ; $3295DA
   STA.b $03                             ; $3295DC
   STA.b $9B                             ; $3295DE
   LDA.b $01                             ; $3295E0
@@ -2801,20 +2801,20 @@ CODE_3295AE:
   LDX.b $03                             ; $3295EA
   LDA.l SMW_Map16ScreenLoH,x            ; $3295EC
   LDY.b $0F                             ; $3295F0
-  BEQ CODE_3295F8                       ; $3295F2
+  BEQ SMW_CapeHitBlockAtPoint_CheckTemp0F_2; $3295F2
   LDA.l SMW_Map16ScreenLoH2,x           ; $3295F4
-CODE_3295F8:
+SMW_CapeHitBlockAtPoint_CheckTemp0F_2:
   CLC                                   ; $3295F8
   ADC.b $00                             ; $3295F9
   STA.b $05                             ; $3295FB
   LDA.l SMW_Map16ScreenHiH,x            ; $3295FD
   LDY.b $0F                             ; $329601
-  BEQ CODE_329609                       ; $329603
+  BEQ SMW_CapeHitBlockAtPoint_SetTemp06_2; $329603
   LDA.l SMW_Map16ScreenHiH2,x           ; $329605
-CODE_329609:
+SMW_CapeHitBlockAtPoint_SetTemp06_2:
   ADC.b $02                             ; $329609
   STA.b $06                             ; $32960B
-CODE_32960D:
+SMW_CapeHitBlockAtPoint_SetMap16Tile:
   LDA.b #$7E                            ; $32960D
   STA.b $07                             ; $32960F
   LDA.b [$05]                           ; $329611
@@ -2823,50 +2823,50 @@ CODE_32960D:
   LDA.b [$05]                           ; $329618
   JSL SMW_RemapMap16ForPSwitch          ; $32961A
   CMP.b #$00                            ; $32961E
-  BEQ CODE_329630                       ; $329620
+  BEQ SMW_CapeHitBlockAtPoint_Return_2  ; $329620
   LDA.b $0F                             ; $329622
   STA.w $1933                           ; $329624
   LDA.w $1693                           ; $329627
   LDY.b #$00                            ; $32962A
   JSL SMW_HitBlock                      ; $32962C
-CODE_329630:
+SMW_CapeHitBlockAtPoint_Return_2:
   RTS                                   ; $329630
 
 SMW_CapeHitExtendedSprites:
   LDX.b #$07                            ; $329631  extended slots 7..0 type >= 2 (not $12) touching the cape box
-CODE_329633:
+SMW_CapeHitExtendedSprites_Loop:
   STX.w $15E9                           ; $329633
   LDA.w $170B,x                         ; $329636
   CMP.b #$02                            ; $329639
-  BCC CODE_329653                       ; $32963B
+  BCC SMW_CapeHitExtendedSprites_Test   ; $32963B
   JSR SMW_GetExtSprClippingB            ; $32963D
   JSR SMW_GetCapeClipping               ; $329640
   JSL SMW_CheckForContact               ; $329643
-  BCC CODE_329653                       ; $329647
+  BCC SMW_CapeHitExtendedSprites_Test   ; $329647
   LDA.w $170B,x                         ; $329649
   CMP.b #$12                            ; $32964C
-  BEQ CODE_329653                       ; $32964E
+  BEQ SMW_CapeHitExtendedSprites_Test   ; $32964E
   JSR SMW_ExtSprTurnToSmoke             ; $329650
-CODE_329653:
+SMW_CapeHitExtendedSprites_Test:
   DEX                                   ; $329653
-  BPL CODE_329633                       ; $329654
-CODE_329656:
+  BPL SMW_CapeHitExtendedSprites_Loop   ; $329654
+SMW_CapeHitExtendedSprites_Return:
   RTS                                   ; $329656
-DATA_329657:
+SMW_GetQuakeSprClipping_Temp00Table:
   incbin "!baserom":$191657..$191658    ; $329657-$329657 (1 bytes)  same bytes as USA $32:9657; USA evidence: read at $32:966C ADC $9656,x; table; emulator reads every byte
-DATA_329658:
+SMW_GetQuakeSprClipping_Temp08Table:
 ; data, 2 bytes (extent guessed); from read at $329674
   incbin "!baserom":$191658..$19165A    ; $329658-$329659 (2 bytes)  read at $32:9674, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_32965A:
+SMW_GetQuakeSprClipping_Temp02Table:
 ; data, 2 bytes (extent guessed); from read at $329679
   incbin "!baserom":$19165A..$19165C    ; $32965A-$32965B (2 bytes)  read at $32:9679, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_32965C:
+SMW_GetQuakeSprClipping_Temp01Table:
 ; data, 2 bytes (extent guessed); from read at $329682
   incbin "!baserom":$19165C..$19165E    ; $32965C-$32965D (2 bytes)  read at $32:9682, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_32965E:
+SMW_GetQuakeSprClipping_Temp09Table:
 ; data, 2 bytes (extent guessed); from read at $32968A
   incbin "!baserom":$19165E..$191660    ; $32965E-$32965F (2 bytes)  read at $32:968A, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_329660:
+SMW_GetQuakeSprClipping_Temp03Table:
 ; data, 3 bytes (extent guessed); from read at $32968F
   incbin "!baserom":$191660..$191663    ; $329660-$329662 (3 bytes)  read at $32:968F, up to the next known address; 1 of 3 bytes read in the emulator
 
@@ -2876,21 +2876,21 @@ SMW_GetQuakeSprClipping:
   TAX                                   ; $329667
   LDA.w $16D1,y                         ; $329668
   CLC                                   ; $32966B
-  ADC.w CODE_329656,x                   ; $32966C
+  ADC.w SMW_CapeHitExtendedSprites_Return,x; $32966C
   STA.b $00                             ; $32966F
   LDA.w $16D5,y                         ; $329671
-  ADC.w DATA_329658,x                   ; $329674
+  ADC.w SMW_GetQuakeSprClipping_Temp08Table,x; $329674
   STA.b $08                             ; $329677
-  LDA.w DATA_32965A,x                   ; $329679
+  LDA.w SMW_GetQuakeSprClipping_Temp02Table,x; $329679
   STA.b $02                             ; $32967C
   LDA.w $16D9,y                         ; $32967E
   CLC                                   ; $329681
-  ADC.w DATA_32965C,x                   ; $329682
+  ADC.w SMW_GetQuakeSprClipping_Temp01Table,x; $329682
   STA.b $01                             ; $329685
   LDA.w $16DD,y                         ; $329687
-  ADC.w DATA_32965E,x                   ; $32968A
+  ADC.w SMW_GetQuakeSprClipping_Temp09Table,x; $32968A
   STA.b $09                             ; $32968D
-  LDA.w DATA_329660,x                   ; $32968F
+  LDA.w SMW_GetQuakeSprClipping_Temp03Table,x; $32968F
   STA.b $03                             ; $329692
   PLX                                   ; $329694
   RTS                                   ; $329695
@@ -2912,7 +2912,7 @@ SMW_GetCapeClipping:
   LDA.b #$10                            ; $3296B3
   STA.b $03                             ; $3296B5
   RTS                                   ; $3296B7
-DATA_3296B8:
+SMW_SmokeSpr_01_Index:
   incbin "!baserom":$1916B8..$1916C0    ; $3296B8-$3296BF (8 bytes)  same bytes as USA $32:96B8; USA evidence: read at $32:9701 LDY $96BC,x, $32:974A LDY $96B8,x, $32:9936 LDY $96BC,x, $32:9967 LDY $96BC,x and 2 more; 2 tables; emulator reads every table to its end
 
 SMW_RunSmokeSprite:
@@ -2921,7 +2921,7 @@ SMW_RunSmokeSprite:
   AND.b #$7F                            ; $3296C5
 ; Jump table indexed by the smoke sprite type $17C0,x & $7F (0 = free).
   JSL SMW_JumpEngine                    ; $3296C7
-DATA_3296CB:
+SMW_RunSmokeSprite_Ptrs:
   dw SMW_SmokeSpr_00                    ; $3296CB
   dw SMW_SmokeSpr_01                    ; $3296CD
   dw SMW_SmokeSpr_02                    ; $3296CF
@@ -2930,7 +2930,7 @@ DATA_3296CB:
   dw SMW_SmokeSpr_05                    ; $3296D5
 SMW_SmokeSpr_00:
   RTS                                   ; $3296D7
-DATA_3296D8:
+SMW_SmokeSpr_01_Table:
   incbin "!baserom":$1916D8..$1916DF    ; $3296D8-$3296DE (7 bytes)  same bytes as USA $32:96D8; USA evidence: read at $32:9739 LDA $96D8,y, $32:9782 LDA $96D8,y; table; emulator reads every byte
 SMW_EraseSmokeSprite:
   STZ.w $17C0,x                         ; $3296DF  STZ $17C0,x
@@ -2939,18 +2939,18 @@ SMW_SmokeSpr_01:
   LDA.w $17CC,x                         ; $3296E3
   BEQ SMW_EraseSmokeSprite              ; $3296E6
   LDA.w $17C0,x                         ; $3296E8
-  BMI CODE_3296F1                       ; $3296EB
+  BMI SMW_SmokeSpr_01_Dec17CC           ; $3296EB
   LDA.b $9D                             ; $3296ED
-  BNE CODE_3296F4                       ; $3296EF
-CODE_3296F1:
+  BNE SMW_SmokeSpr_01_CheckSprID        ; $3296EF
+SMW_SmokeSpr_01_Dec17CC:
   DEC.w $17CC,x                         ; $3296F1
-CODE_3296F4:
+SMW_SmokeSpr_01_CheckSprID:
   LDA.b $A5                             ; $3296F4
   CMP.b #$A9                            ; $3296F6
-  BEQ CODE_32974A                       ; $3296F8
+  BEQ SMW_SmokeSpr_01_Check17C8         ; $3296F8
   LDA.w $0D9B                           ; $3296FA
   AND.b #$40                            ; $3296FD
-  BEQ CODE_32974A                       ; $3296FF
+  BEQ SMW_SmokeSpr_01_Check17C8         ; $3296FF
   LDY.w $96BC,x                         ; $329701
   LDA.w $17C8,x                         ; $329704
   SEC                                   ; $329707
@@ -2967,13 +2967,13 @@ CODE_3296F4:
   LDA.w $17CC,x                         ; $32971E
   CMP.b #$08                            ; $329721
   LDA.b #$00                            ; $329723
-  BCS CODE_32972D                       ; $329725
+  BCS SMW_SmokeSpr_01_SetOAM            ; $329725
   ASL                                   ; $329727
   ASL                                   ; $329728
   ASL                                   ; $329729
   ASL                                   ; $32972A
   AND.b #$40                            ; $32972B
-CODE_32972D:
+SMW_SmokeSpr_01_SetOAM:
   ORA.b $64                             ; $32972D
   STA.w $0303,y                         ; $32972F
   LDA.w $17CC,x                         ; $329732
@@ -2991,7 +2991,7 @@ CODE_32972D:
   LDA.b #$02                            ; $329744
   STA.w $0460,y                         ; $329746
   RTS                                   ; $329749
-CODE_32974A:
+SMW_SmokeSpr_01_Check17C8:
   LDY.w $96B8,x                         ; $32974A
   LDA.w $17C8,x                         ; $32974D
   SEC                                   ; $329750
@@ -3008,13 +3008,13 @@ CODE_32974A:
   LDA.w $17CC,x                         ; $329767
   CMP.b #$08                            ; $32976A
   LDA.b #$00                            ; $32976C
-  BCS CODE_329776                       ; $32976E
+  BCS SMW_SmokeSpr_01_SetOAM_2          ; $32976E
   ASL                                   ; $329770
   ASL                                   ; $329771
   ASL                                   ; $329772
   ASL                                   ; $329773
   AND.b #$40                            ; $329774
-CODE_329776:
+SMW_SmokeSpr_01_SetOAM_2:
   ORA.b $64                             ; $329776
   STA.w $0203,y                         ; $329778
   LDA.w $17CC,x                         ; $32977B
@@ -3040,16 +3040,16 @@ SMW_SmokeSpr_02:
   LDA.w $17CC,x                         ; $329797
   BEQ SMW_EraseSmokeSprite2             ; $32979A
   LDY.b $9D                             ; $32979C
-  BNE CODE_3297A3                       ; $32979E
+  BNE SMW_SmokeSpr_02_CheckDisplayMode  ; $32979E
   DEC.w $17CC,x                         ; $3297A0
-CODE_3297A3:
+SMW_SmokeSpr_02_CheckDisplayMode:
   BIT.w $0D9B                           ; $3297A3
-  BVC CODE_3297B2                       ; $3297A6
+  BVC SMW_SmokeSpr_02_Check17C8         ; $3297A6
   LDA.w $0D9B                           ; $3297A8
   CMP.b #$C1                            ; $3297AB
-  BEQ CODE_3297B2                       ; $3297AD
+  BEQ SMW_SmokeSpr_02_Check17C8         ; $3297AD
   JMP SMW_DrawSmokeSprite02Mode7        ; $3297AF
-CODE_3297B2:
+SMW_SmokeSpr_02_Check17C8:
   LDY.b #$F0                            ; $3297B2
   LDA.w $17C8,x                         ; $3297B4
   SEC                                   ; $3297B7
@@ -3086,22 +3086,22 @@ CODE_3297B2:
   STA.w $020F,y                         ; $3297F9
   LDA.w $17CC,x                         ; $3297FC
   AND.b #$02                            ; $3297FF
-  BNE CODE_329815                       ; $329801
+  BNE SMW_SmokeSpr_02_SetOAM            ; $329801
   LDA.b #$7C                            ; $329803
   STA.w $0202,y                         ; $329805
   STA.w $020E,y                         ; $329808
   LDA.b #$7D                            ; $32980B
   STA.w $0206,y                         ; $32980D
   STA.w $020A,y                         ; $329810
-  BRA CODE_329825                       ; $329813
-CODE_329815:
+  BRA SMW_SmokeSpr_02_SetOAMSize        ; $329813
+SMW_SmokeSpr_02_SetOAM:
   LDA.b #$7D                            ; $329815
   STA.w $0202,y                         ; $329817
   STA.w $020E,y                         ; $32981A
   LDA.b #$7C                            ; $32981D
   STA.w $0206,y                         ; $32981F
   STA.w $020A,y                         ; $329822
-CODE_329825:
+SMW_SmokeSpr_02_SetOAMSize:
   TYA                                   ; $329825
   LSR                                   ; $329826
   LSR                                   ; $329827
@@ -3119,7 +3119,7 @@ SMW_DrawSmokeSprite02Mode7:
   SEC                                   ; $32983D
   SBC.b $1A                             ; $32983E
   CMP.b #$F0                            ; $329840
-  BCS CODE_3298BE                       ; $329842
+  BCS SMW_DrawSmokeSprite02Mode7_ClearSmokeSprite; $329842
   STA.w $0300,y                         ; $329844
   STA.w $0308,y                         ; $329847
   CLC                                   ; $32984A
@@ -3150,22 +3150,22 @@ SMW_DrawSmokeSprite02Mode7:
   STA.w $030F,y                         ; $32987F
   LDA.w $17CC,x                         ; $329882
   AND.b #$02                            ; $329885
-  BNE CODE_32989B                       ; $329887
+  BNE SMW_DrawSmokeSprite02Mode7_SetOAM ; $329887
   LDA.b #$7C                            ; $329889
   STA.w $0302,y                         ; $32988B
   STA.w $030E,y                         ; $32988E
   LDA.b #$7D                            ; $329891
   STA.w $0306,y                         ; $329893
   STA.w $030A,y                         ; $329896
-  BRA CODE_3298AB                       ; $329899
-CODE_32989B:
+  BRA SMW_DrawSmokeSprite02Mode7_SetOAMSize; $329899
+SMW_DrawSmokeSprite02Mode7_SetOAM:
   LDA.b #$7D                            ; $32989B
   STA.w $0302,y                         ; $32989D
   STA.w $030E,y                         ; $3298A0
   LDA.b #$7C                            ; $3298A3
   STA.w $0306,y                         ; $3298A5
   STA.w $030A,y                         ; $3298A8
-CODE_3298AB:
+SMW_DrawSmokeSprite02Mode7_SetOAMSize:
   TYA                                   ; $3298AB
   LSR                                   ; $3298AC
   LSR                                   ; $3298AD
@@ -3176,32 +3176,32 @@ CODE_3298AB:
   STA.w $0462,y                         ; $3298B7
   STA.w $0463,y                         ; $3298BA
   RTS                                   ; $3298BD
-CODE_3298BE:
+SMW_DrawSmokeSprite02Mode7_ClearSmokeSprite:
   STZ.w $17C0,x                         ; $3298BE
   RTS                                   ; $3298C1
-DATA_3298C2:
+SMW_SmokeSpr_05_1808Table:
   incbin "!baserom":$1918C2..$1918CA    ; $3298C2-$3298C9 (8 bytes)  same bytes as USA $32:98C2; USA evidence: read at $32:9909 LDA $98C2,x, $32:9912 LDA $98C6,x; 2 tables; emulator reads every byte
 SMW_SmokeSpr_05:
   LDA.w $17CC,x                         ; $3298CA
-  BEQ CODE_3298BE                       ; $3298CD
+  BEQ SMW_DrawSmokeSprite02Mode7_ClearSmokeSprite; $3298CD
   LDY.b $9D                             ; $3298CF
-  BNE CODE_329921                       ; $3298D1
+  BNE SMW_SmokeSpr_05_Return            ; $3298D1
   DEC.w $17CC,x                         ; $3298D3
   AND.b #$03                            ; $3298D6
-  BNE CODE_329921                       ; $3298D8
+  BNE SMW_SmokeSpr_05_Return            ; $3298D8
   LDY.b #$0B                            ; $3298DA
-CODE_3298DC:
+SMW_SmokeSpr_05_Loop:
   LDA.w $17F0,y                         ; $3298DC
-  BEQ CODE_3298F1                       ; $3298DF
+  BEQ SMW_SmokeSpr_05_SetMinorExtSprite ; $3298DF
   DEY                                   ; $3298E1
-  BPL CODE_3298DC                       ; $3298E2
+  BPL SMW_SmokeSpr_05_Loop              ; $3298E2
   DEC.w $185D                           ; $3298E4
-  BPL CODE_3298EE                       ; $3298E7
+  BPL SMW_SmokeSpr_05_Read185D          ; $3298E7
   LDA.b #$0B                            ; $3298E9
   STA.w $185D                           ; $3298EB
-CODE_3298EE:
+SMW_SmokeSpr_05_Read185D:
   LDY.w $185D                           ; $3298EE
-CODE_3298F1:
+SMW_SmokeSpr_05_SetMinorExtSprite:
   LDA.b #$02                            ; $3298F1
   STA.w $17F0,y                         ; $3298F3
   LDA.w $17C4,x                         ; $3298F6
@@ -3225,47 +3225,47 @@ CODE_3298F1:
   PLX                                   ; $32991B
   LDA.b #$17                            ; $32991C
   STA.w $1850,y                         ; $32991E
-CODE_329921:
+SMW_SmokeSpr_05_Return:
   RTS                                   ; $329921
-DATA_329922:
+SMW_SmokeSpr_03_Table:
   incbin "!baserom":$191922..$191927    ; $329922-$329926 (5 bytes)  same bytes as USA $32:9922; USA evidence: read at $32:998C LDA $9922,x, $32:99BF LDA $9922,x; table; emulator reads every byte
 SMW_SmokeSpr_03:
   LDA.w $17CC,x                         ; $329927
-  BNE CODE_329941                       ; $32992A
+  BNE SMW_SmokeSpr_03_CheckSpritesLocked; $32992A
   BIT.w $0D9B                           ; $32992C
-  BVC CODE_32993E                       ; $32992F
+  BVC SMW_SmokeSpr_03_GoToEraseSmokeSprite2; $32992F
   LDA.w $140F                           ; $329931
-  BNE CODE_32993E                       ; $329934
+  BNE SMW_SmokeSpr_03_GoToEraseSmokeSprite2; $329934
   LDY.w $96BC,x                         ; $329936
   LDA.b #$F0                            ; $329939
   STA.w $0301,y                         ; $32993B
-CODE_32993E:
+SMW_SmokeSpr_03_GoToEraseSmokeSprite2:
   JMP SMW_EraseSmokeSprite2             ; $32993E
-CODE_329941:
+SMW_SmokeSpr_03_CheckSpritesLocked:
   LDY.b $9D                             ; $329941
-  BNE CODE_32994F                       ; $329943
+  BNE SMW_SmokeSpr_03_CheckSprID        ; $329943
   DEC.w $17CC,x                         ; $329945
   AND.b #$07                            ; $329948
-  BNE CODE_32994F                       ; $32994A
+  BNE SMW_SmokeSpr_03_CheckSprID        ; $32994A
   DEC.w $17C4,x                         ; $32994C
-CODE_32994F:
+SMW_SmokeSpr_03_CheckSprID:
   LDA.b $A5                             ; $32994F
   CMP.b #$A9                            ; $329951
-  BEQ CODE_32996C                       ; $329953
+  BEQ SMW_SmokeSpr_03_Next_2            ; $329953
   LDA.w $140F                           ; $329955
-  BNE CODE_32996C                       ; $329958
+  BNE SMW_SmokeSpr_03_Next_2            ; $329958
   LDA.w $0D9B                           ; $32995A
-  BPL CODE_32996C                       ; $32995D
+  BPL SMW_SmokeSpr_03_Next_2            ; $32995D
   CMP.b #$C1                            ; $32995F
-  BEQ CODE_329967                       ; $329961
+  BEQ SMW_SmokeSpr_03_Next              ; $329961
   AND.b #$40                            ; $329963
-  BNE CODE_32999F                       ; $329965
-CODE_329967:
+  BNE SMW_SmokeSpr_03_SetOAM_2          ; $329965
+SMW_SmokeSpr_03_Next:
   LDY.w $96BC,x                         ; $329967
-  BRA CODE_32996F                       ; $32996A
-CODE_32996C:
+  BRA SMW_SmokeSpr_03_SetOAM            ; $32996A
+SMW_SmokeSpr_03_Next_2:
   LDY.w $96B8,x                         ; $32996C
-CODE_32996F:
+SMW_SmokeSpr_03_SetOAM:
   LDA.w $17C8,x                         ; $32996F
   SEC                                   ; $329972
   SBC.b $1A                             ; $329973
@@ -3290,7 +3290,7 @@ CODE_32996F:
   LDA.b #$00                            ; $329999
   STA.w $0420,y                         ; $32999B
   RTS                                   ; $32999E
-CODE_32999F:
+SMW_SmokeSpr_03_SetOAM_2:
   LDY.w $96BC,x                         ; $32999F
   LDA.w $17C8,x                         ; $3299A2
   SEC                                   ; $3299A5
@@ -3319,36 +3319,36 @@ CODE_32999F:
 
 SMW_RunSpinningCoins:
   LDX.b #$03                            ; $3299D2  4 slots $17D0,x (coins knocked out of blocks)
-CODE_3299D4:
+SMW_RunSpinningCoins_Loop:
   STX.w $15E9                           ; $3299D4
   LDA.w $17D0,x                         ; $3299D7
-  BEQ CODE_3299DF                       ; $3299DA
+  BEQ SMW_RunSpinningCoins_Test         ; $3299DA
   JSR SMW_RunSpinningCoin               ; $3299DC
-CODE_3299DF:
+SMW_RunSpinningCoins_Test:
   DEX                                   ; $3299DF
-  BPL CODE_3299D4                       ; $3299E0
+  BPL SMW_RunSpinningCoins_Loop         ; $3299E0
   RTS                                   ; $3299E2
 
 SMW_EraseSpinningCoin:
   LDA.b #$00                            ; $3299E3
   STA.w $17D0,x                         ; $3299E5
   RTS                                   ; $3299E8
-DATA_3299E9:
+SMW_RunSpinningCoin_Temp0FTable:
 ; data, 8 bytes (extent guessed); from read at $329A3D
   incbin "!baserom":$1919E9..$1919F1    ; $3299E9-$3299F0 (8 bytes)  read at $32:9A3D, up to the next known address; 1 of 8 bytes read in the emulator
 
 SMW_RunSpinningCoin:
   LDA.b $9D                             ; $3299F1
-  BNE CODE_329A08                       ; $3299F3
+  BNE SMW_RunSpinningCoin_SetTemp02     ; $3299F3
   JSR SMW_SpinCoinApplyYSpeed           ; $3299F5
   LDA.w $17D8,x                         ; $3299F8
   CLC                                   ; $3299FB
   ADC.b #$03                            ; $3299FC
   STA.w $17D8,x                         ; $3299FE
   CMP.b #$20                            ; $329A01
-  BMI CODE_329A08                       ; $329A03
+  BMI SMW_RunSpinningCoin_SetTemp02     ; $329A03
   JMP SMW_FinishSpinningCoin            ; $329A05
-CODE_329A08:
+SMW_RunSpinningCoin_SetTemp02:
   LDA.w $17E4,x                         ; $329A08
   ASL                                   ; $329A0B
   ASL                                   ; $329A0C
@@ -3363,7 +3363,7 @@ CODE_329A08:
   CMP.b $02                             ; $329A20
   LDA.w $17E8,x                         ; $329A22
   SBC.b $04                             ; $329A25
-  BNE CODE_329A6D                       ; $329A27
+  BNE SMW_RunSpinningCoin_Return        ; $329A27
   LDA.w $17E0,x                         ; $329A29
   SEC                                   ; $329A2C
   SBC.b $03                             ; $329A2D
@@ -3374,7 +3374,7 @@ CODE_329A08:
   SEC                                   ; $329A38
   SBC.b $02                             ; $329A39
   STA.b $01                             ; $329A3B
-  LDY.w DATA_3299E9,x                   ; $329A3D
+  LDY.w SMW_RunSpinningCoin_Temp0FTable,x; $329A3D
   STY.b $0F                             ; $329A40
   LDY.b $0F                             ; $329A42
   LDA.b $00                             ; $329A44
@@ -3398,12 +3398,12 @@ CODE_329A08:
   LSR                                   ; $329A67
   LSR                                   ; $329A68
   AND.b #$03                            ; $329A69
-  BNE CODE_329A71                       ; $329A6B
-CODE_329A6D:
+  BNE SMW_RunSpinningCoin_SetOAM        ; $329A6B
+SMW_RunSpinningCoin_Return:
   RTS                                   ; $329A6D
-DATA_329A6E:
+SMW_RunSpinningCoin_OAMTable:
   incbin "!baserom":$191A6E..$191A71    ; $329A6E-$329A70 (3 bytes)  same bytes as USA $32:9A6E; USA evidence: read at $32:9A88 LDA $329A6D,x; table; emulator reads every byte
-CODE_329A71:
+SMW_RunSpinningCoin_SetOAM:
   LDY.b $0F                             ; $329A71
   PHX                                   ; $329A73
   TAX                                   ; $329A74
@@ -3416,7 +3416,7 @@ CODE_329A71:
   CLC                                   ; $329A82
   ADC.b #$08                            ; $329A83
   STA.w $0205,y                         ; $329A85
-  LDA.l CODE_329A6D,x                   ; $329A88
+  LDA.l SMW_RunSpinningCoin_Return,x    ; $329A88
   STA.w $0202,y                         ; $329A8C
   STA.w $0206,y                         ; $329A8F
   LDA.w $0203,y                         ; $329A92
@@ -3453,28 +3453,28 @@ SMW_FinishSpinningCoin:
 
 SMW_SpinCoinSpawnSparkle:
   LDY.b #$03                            ; $329ADA  free smoke slot (0-3) = type 5 at the coin position (layer 2 adjusted), timer $10
-CODE_329ADC:
+SMW_SpinCoinSpawnSparkle_Loop:
   LDA.w $17C0,y                         ; $329ADC
-  BEQ CODE_329AE5                       ; $329ADF
+  BEQ SMW_SpinCoinSpawnSparkle_SetSmokeSprite; $329ADF
   DEY                                   ; $329AE1
-  BPL CODE_329ADC                       ; $329AE2
+  BPL SMW_SpinCoinSpawnSparkle_Loop     ; $329AE2
   RTS                                   ; $329AE4
-CODE_329AE5:
+SMW_SpinCoinSpawnSparkle_SetSmokeSprite:
   LDA.b #$05                            ; $329AE5
   STA.w $17C0,y                         ; $329AE7
   LDA.w $17E4,x                         ; $329AEA
   LSR                                   ; $329AED
   PHP                                   ; $329AEE
   LDA.w $17E0,x                         ; $329AEF
-  BCC CODE_329AF6                       ; $329AF2
+  BCC SMW_SpinCoinSpawnSparkle_Set17C8  ; $329AF2
   SBC.b $26                             ; $329AF4
-CODE_329AF6:
+SMW_SpinCoinSpawnSparkle_Set17C8:
   STA.w $17C8,y                         ; $329AF6
   LDA.w $17D4,x                         ; $329AF9
   PLP                                   ; $329AFC
-  BCC CODE_329B01                       ; $329AFD
+  BCC SMW_SpinCoinSpawnSparkle_Set17C4  ; $329AFD
   SBC.b $28                             ; $329AFF
-CODE_329B01:
+SMW_SpinCoinSpawnSparkle_Set17C4:
   STA.w $17C4,y                         ; $329B01
   LDA.b #$10                            ; $329B04
   STA.w $17CC,y                         ; $329B06
@@ -3482,11 +3482,11 @@ CODE_329B01:
 
 SMW_RunExtendedSprites:
   LDX.b #$09                            ; $329B0A  10 slots $170B,x
-CODE_329B0C:
+SMW_RunExtendedSprites_Loop:
   STX.w $15E9                           ; $329B0C
   JSR SMW_RunExtendedSprite             ; $329B0F
   DEX                                   ; $329B12
-  BPL CODE_329B0C                       ; $329B13
+  BPL SMW_RunExtendedSprites_Loop       ; $329B13
 SMW_ExtSpr_00:
   RTS                                   ; $329B15
 
@@ -3494,14 +3494,14 @@ SMW_RunExtendedSprite:
   LDA.w $170B,x                         ; $329B16  decrements $176F,x, then dispatch
   BEQ SMW_ExtSpr_00                     ; $329B19
   LDY.b $9D                             ; $329B1B
-  BNE CODE_329B27                       ; $329B1D
+  BNE SMW_RunExtendedSprite_CallJumpEngine; $329B1D
   LDY.w $176F,x                         ; $329B1F
-  BEQ CODE_329B27                       ; $329B22
+  BEQ SMW_RunExtendedSprite_CallJumpEngine; $329B22
   DEC.w $176F,x                         ; $329B24
 ; Jump table indexed by the extended sprite type $170B,x (0 = free).
-CODE_329B27:
+SMW_RunExtendedSprite_CallJumpEngine:
   JSL SMW_JumpEngine                    ; $329B27
-DATA_329B2B:
+SMW_RunExtendedSprite_Ptrs:
   dw SMW_ExtSpr_00                      ; $329B2B
   dw SMW_ExtSpr_01                      ; $329B2D
   dw SMW_ExtSpr_02                      ; $329B2F
@@ -3529,22 +3529,22 @@ SMW_ExtSpr_0C:
   STA.b $00                             ; $329B5A
   LDA.w $1733,x                         ; $329B5C
   SBC.b $1B                             ; $329B5F
-  BNE CODE_329BDA                       ; $329B61
+  BNE SMW_ExtSpr_0C_ClearExtSprite      ; $329B61
   LDA.w $1715,x                         ; $329B63
   SEC                                   ; $329B66
   SBC.b $1C                             ; $329B67
   STA.b $01                             ; $329B69
   LDA.w $1729,x                         ; $329B6B
   SBC.b $1D                             ; $329B6E
-  BEQ CODE_329B76                       ; $329B70
-  BMI CODE_329BA5                       ; $329B72
-  BPL CODE_329BDA                       ; $329B74
-CODE_329B76:
+  BEQ SMW_ExtSpr_0C_SetOAM              ; $329B70
+  BMI SMW_ExtSpr_0C_CheckSpritesLocked  ; $329B72
+  BPL SMW_ExtSpr_0C_ClearExtSprite      ; $329B74
+SMW_ExtSpr_0C_SetOAM:
   LDA.b $00                             ; $329B76
   STA.w $0200,y                         ; $329B78
   LDA.b $01                             ; $329B7B
   CMP.b #$F0                            ; $329B7D
-  BCS CODE_329BA5                       ; $329B7F
+  BCS SMW_ExtSpr_0C_CheckSpritesLocked  ; $329B7F
   STA.w $0201,y                         ; $329B81
   LDA.b #$09                            ; $329B84
   ORA.b $64                             ; $329B86
@@ -3555,9 +3555,9 @@ CODE_329B76:
   LSR                                   ; $329B91
   LSR                                   ; $329B92
   LDA.b #$A6                            ; $329B93
-  BCC CODE_329B99                       ; $329B95
+  BCC SMW_ExtSpr_0C_SetOAM_2            ; $329B95
   LDA.b #$B6                            ; $329B97
-CODE_329B99:
+SMW_ExtSpr_0C_SetOAM_2:
   STA.w $0202,y                         ; $329B99
   TYA                                   ; $329B9C
   LSR                                   ; $329B9D
@@ -3565,22 +3565,22 @@ CODE_329B99:
   TAY                                   ; $329B9F
   LDA.b #$00                            ; $329BA0
   STA.w $0420,y                         ; $329BA2
-CODE_329BA5:
+SMW_ExtSpr_0C_CheckSpritesLocked:
   LDA.b $9D                             ; $329BA5
-  BNE CODE_329BD9                       ; $329BA7
+  BNE SMW_ExtSpr_0C_Return              ; $329BA7
   JSR SMW_ExtSprMarioContact            ; $329BA9
   JSR SMW_ExtSprApplyXSpeed             ; $329BAC
   JSR SMW_ExtSprApplyYSpeed             ; $329BAF
   LDA.b $13                             ; $329BB2
   AND.b #$03                            ; $329BB4
-  BNE CODE_329BC2                       ; $329BB6
+  BNE SMW_ExtSpr_0C_Check173D           ; $329BB6
   LDA.w $173D,x                         ; $329BB8
   CMP.b #$18                            ; $329BBB
-  BPL CODE_329BC2                       ; $329BBD
+  BPL SMW_ExtSpr_0C_Check173D           ; $329BBD
   INC.w $173D,x                         ; $329BBF
-CODE_329BC2:
+SMW_ExtSpr_0C_Check173D:
   LDA.w $173D,x                         ; $329BC2
-  BMI CODE_329BD9                       ; $329BC5
+  BMI SMW_ExtSpr_0C_Return              ; $329BC5
   TXA                                   ; $329BC7
   ASL                                   ; $329BC8
   ASL                                   ; $329BC9
@@ -3588,23 +3588,23 @@ CODE_329BC2:
   ADC.b $13                             ; $329BCB
   LDY.b #$08                            ; $329BCD
   AND.b #$08                            ; $329BCF
-  BNE CODE_329BD5                       ; $329BD1
+  BNE SMW_ExtSpr_0C_Set1747             ; $329BD1
   LDY.b #$F8                            ; $329BD3
-CODE_329BD5:
+SMW_ExtSpr_0C_Set1747:
   TYA                                   ; $329BD5
   STA.w $1747,x                         ; $329BD6
-CODE_329BD9:
+SMW_ExtSpr_0C_Return:
   RTS                                   ; $329BD9
-CODE_329BDA:
+SMW_ExtSpr_0C_ClearExtSprite:
   STZ.w $170B,x                         ; $329BDA
   RTS                                   ; $329BDD
-DATA_329BDE:
+SMW_SpawnExtSpr0FAtMarioFeet_171FTable:
 ; data, 2 bytes (extent guessed); from read at $329C19
   incbin "!baserom":$191BDE..$191BE0    ; $329BDE-$329BDF (2 bytes)  read at $32:9C19, up to the next known address; not read in the emulator runs
-DATA_329BE0:
+SMW_SpawnExtSpr0FAtMarioFeet_1733Table:
 ; data, 2 bytes (extent guessed); from read at $329C21
   incbin "!baserom":$191BE0..$191BE2    ; $329BE0-$329BE1 (2 bytes)  read at $32:9C21, up to the next known address; not read in the emulator runs
-DATA_329BE2:
+SMW_SpawnExtSpr0FAtMarioFeet_1747Table:
 ; data, 2 bytes (extent guessed); from read at $329C27
   incbin "!baserom":$191BE2..$191BE4    ; $329BE2-$329BE3 (2 bytes)  read at $32:9C27, up to the next known address; not read in the emulator runs
 
@@ -3619,13 +3619,13 @@ SMW_ShakeAndSpawnExtSpr0FPair:
 
 SMW_SpawnExtSpr0FAtMarioFeet:
   LDY.b #$07                            ; $329BF5  free $170B slot (0-7) = $0F at $94+$329BDE,$00 / $96+$28
-CODE_329BF7:
+SMW_SpawnExtSpr0FAtMarioFeet_Loop:
   LDA.w $170B,y                         ; $329BF7
-  BEQ CODE_329C00                       ; $329BFA
+  BEQ SMW_SpawnExtSpr0FAtMarioFeet_SetExtSprite; $329BFA
   DEY                                   ; $329BFC
-  BPL CODE_329BF7                       ; $329BFD
+  BPL SMW_SpawnExtSpr0FAtMarioFeet_Loop ; $329BFD
   RTS                                   ; $329BFF
-CODE_329C00:
+SMW_SpawnExtSpr0FAtMarioFeet_SetExtSprite:
   LDA.b #$0F                            ; $329C00
   STA.w $170B,y                         ; $329C02
   LDA.b $96                             ; $329C05
@@ -3638,17 +3638,17 @@ CODE_329C00:
   LDX.b $00                             ; $329C14
   LDA.b $94                             ; $329C16
   CLC                                   ; $329C18
-  ADC.w DATA_329BDE,x                   ; $329C19
+  ADC.w SMW_SpawnExtSpr0FAtMarioFeet_171FTable,x; $329C19
   STA.w $171F,y                         ; $329C1C
   LDA.b $95                             ; $329C1F
-  ADC.w DATA_329BE0,x                   ; $329C21
+  ADC.w SMW_SpawnExtSpr0FAtMarioFeet_1733Table,x; $329C21
   STA.w $1733,y                         ; $329C24
-  LDA.w DATA_329BE2,x                   ; $329C27
+  LDA.w SMW_SpawnExtSpr0FAtMarioFeet_1747Table,x; $329C27
   STA.w $1747,y                         ; $329C2A
   LDA.b #$15                            ; $329C2D
   STA.w $176F,y                         ; $329C2F
   RTS                                   ; $329C32
-DATA_329C33:
+SMW_ExtSpr_0F_OAMTable:
   incbin "!baserom":$191C33..$191C3E    ; $329C33-$329C3D (11 bytes)  read at $32:9C57 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_ExtSpr_0F:
   JSR SMW_ExtSprDrawSpinningDefSlot     ; $329C3E
@@ -3675,24 +3675,24 @@ SMW_ExtSpr_0F:
   STA.w $0420,y                         ; $329C63
   PLX                                   ; $329C66
   LDA.b $9D                             ; $329C67
-  BNE CODE_329C7E                       ; $329C69
+  BNE SMW_ExtSpr_0F_Return              ; $329C69
   LDA.w $176F,x                         ; $329C6B
-  BEQ CODE_329C7F                       ; $329C6E
+  BEQ SMW_ExtSpr_0F_ClearExtSprite      ; $329C6E
   CMP.b #$06                            ; $329C70
-  BNE CODE_329C7B                       ; $329C72
+  BNE SMW_ExtSpr_0F_CallExtSprApplyXSpeed; $329C72
   LDA.w $1747,x                         ; $329C74
   ASL                                   ; $329C77
   ROR.w $1747,x                         ; $329C78
-CODE_329C7B:
+SMW_ExtSpr_0F_CallExtSprApplyXSpeed:
   JSR SMW_ExtSprApplyXSpeed             ; $329C7B
-CODE_329C7E:
+SMW_ExtSpr_0F_Return:
   RTS                                   ; $329C7E
-CODE_329C7F:
+SMW_ExtSpr_0F_ClearExtSprite:
   STZ.w $170B,x                         ; $329C7F
   RTS                                   ; $329C82
 SMW_ExtSpr_10:
   LDA.w $176F,x                         ; $329C83
-  BEQ CODE_329C7F                       ; $329C86
+  BEQ SMW_ExtSpr_0F_ClearExtSprite      ; $329C86
   JSR SMW_ExtSprDrawSpinningDefSlot     ; $329C88
   LDY.w $A153,x                         ; $329C8B
   LDA.b #$34                            ; $329C8E
@@ -3700,66 +3700,66 @@ SMW_ExtSpr_10:
   LDA.b #$EF                            ; $329C93
   STA.w $0202,y                         ; $329C95
   LDA.b $9D                             ; $329C98
-  BNE CODE_329CAF                       ; $329C9A
+  BNE SMW_ExtSpr_10_Return              ; $329C9A
   LDA.w $176F,x                         ; $329C9C
   LSR                                   ; $329C9F
   LSR                                   ; $329CA0
   TAY                                   ; $329CA1
   LDA.b $13                             ; $329CA2
   AND.w $9CB0,y                         ; $329CA4
-  BNE CODE_329CAF                       ; $329CA7
+  BNE SMW_ExtSpr_10_Return              ; $329CA7
   JSR SMW_ExtSprApplyXSpeed             ; $329CA9
   JSR SMW_ExtSprApplyYSpeed             ; $329CAC
-CODE_329CAF:
+SMW_ExtSpr_10_Return:
   RTS                                   ; $329CAF
-DATA_329CB0:
+SMW_ExtSpr_10_Table:
   incbin "!baserom":$191CB0..$191CB5    ; $329CB0-$329CB4 (5 bytes)  same bytes as USA $32:9CB0; USA evidence: read at $32:9CA4 AND $9CB0,y; table; emulator reads every byte
 SMW_ExtSpr_0A:
   LDA.b $9D                             ; $329CB5
-  BNE CODE_329CF8                       ; $329CB7
+  BNE SMW_ExtSpr_0A_Check1715           ; $329CB7
   JSR SMW_ExtSprApplyYSpeed             ; $329CB9
   LDA.w $173D,x                         ; $329CBC
   CMP.b #$30                            ; $329CBF
-  BPL CODE_329CC9                       ; $329CC1
+  BPL SMW_ExtSpr_0A_CheckExtSprite      ; $329CC1
   CLC                                   ; $329CC3
   ADC.b #$02                            ; $329CC4
   STA.w $173D,x                         ; $329CC6
-CODE_329CC9:
+SMW_ExtSpr_0A_CheckExtSprite:
   LDA.w $170B,x                         ; $329CC9
   CMP.b #$0E                            ; $329CCC
-  BNE CODE_329CE3                       ; $329CCE
+  BNE SMW_ExtSpr_0A_Check1765           ; $329CCE
   LDY.b #$08                            ; $329CD0
   LDA.b $14                             ; $329CD2
   AND.b #$08                            ; $329CD4
-  BEQ CODE_329CDA                       ; $329CD6
+  BEQ SMW_ExtSpr_0A_Set1747             ; $329CD6
   LDY.b #$F8                            ; $329CD8
-CODE_329CDA:
+SMW_ExtSpr_0A_Set1747:
   TYA                                   ; $329CDA
   STA.w $1747,x                         ; $329CDB
   JSR SMW_ExtSprApplyXSpeed             ; $329CDE
-  BRA CODE_329CF8                       ; $329CE1
-CODE_329CE3:
+  BRA SMW_ExtSpr_0A_Check1715           ; $329CE1
+SMW_ExtSpr_0A_Check1765:
   LDA.w $1765,x                         ; $329CE3
-  BNE CODE_329CF5                       ; $329CE6
+  BNE SMW_ExtSpr_0A_CallExtSprMarioContact; $329CE6
   JSR SMW_ExtSprObjectInteract          ; $329CE8
-  BCC CODE_329CF5                       ; $329CEB
+  BCC SMW_ExtSpr_0A_CallExtSprMarioContact; $329CEB
   LDA.b #$D0                            ; $329CED
   STA.w $173D,x                         ; $329CEF
   INC.w $1765,x                         ; $329CF2
-CODE_329CF5:
+SMW_ExtSpr_0A_CallExtSprMarioContact:
   JSR SMW_ExtSprMarioContact            ; $329CF5
-CODE_329CF8:
+SMW_ExtSpr_0A_Check1715:
   LDA.w $1715,x                         ; $329CF8
   SEC                                   ; $329CFB
   SBC.b $1C                             ; $329CFC
   CMP.b #$F0                            ; $329CFE
-  BCS CODE_329D5A                       ; $329D00
+  BCS SMW_ExtSpr_0A_ClearExtSprite      ; $329D00
   STA.b $01                             ; $329D02
   LDA.w $171F,x                         ; $329D04
   CMP.b $1A                             ; $329D07
   LDA.w $1733,x                         ; $329D09
   SBC.b $1B                             ; $329D0C
-  BNE CODE_329D5D                       ; $329D0E
+  BNE SMW_ExtSpr_0A_Return              ; $329D0E
   LDY.w $A153,x                         ; $329D10
   STY.b $0F                             ; $329D13
   LDA.w $171F,x                         ; $329D15
@@ -3769,7 +3769,7 @@ CODE_329CF8:
   STA.w $0200,y                         ; $329D1D
   LDA.w $170B,x                         ; $329D20
   CMP.b #$0E                            ; $329D23
-  BNE CODE_329D45                       ; $329D25
+  BNE SMW_ExtSpr_0A_SetOAM              ; $329D25
   LDA.b $01                             ; $329D27
   SEC                                   ; $329D29
   SBC.b #$05                            ; $329D2A
@@ -3788,7 +3788,7 @@ SMW_ExtSprStorePropsSmall:
   LDA.b #$00                            ; $329D3F
   STA.w $0420,y                         ; $329D41
   RTS                                   ; $329D44
-CODE_329D45:
+SMW_ExtSpr_0A_SetOAM:
   LDA.b $01                             ; $329D45
   STA.w $0201,y                         ; $329D47
   LDA.b #$C2                            ; $329D4A
@@ -3798,13 +3798,13 @@ CODE_329D45:
   LDA.b #$02                            ; $329D54
   STA.w $0420,y                         ; $329D56
   RTS                                   ; $329D59
-CODE_329D5A:
+SMW_ExtSpr_0A_ClearExtSprite:
   STZ.w $170B,x                         ; $329D5A
-CODE_329D5D:
+SMW_ExtSpr_0A_Return:
   RTS                                   ; $329D5D
-DATA_329D5E:
+SMW_ExtSpr_09_Temp0FTable:
   incbin "!baserom":$191D5E..$191D99    ; $329D5E-$329D98 (59 bytes)  same bytes as USA $32:9D5E; USA evidence: read at $32:9DB4 LDA $9D5E,y, $32:9DCB ADC $9D6E,y, $32:9DD7 ADC $9D7A,y, $32:9DFA LDA $9D92,x and 2 more; 6 tables, each to the next table; not read in the emulator runs
-CODE_329D99:
+SMW_ExtSpr_09_ClearExtSprite:
   STZ.w $170B,x                         ; $329D99
   RTS                                   ; $329D9C
 SMW_ExtSpr_09:
@@ -3812,9 +3812,9 @@ SMW_ExtSpr_09:
   LDY.w $1747,x                         ; $329DA0
   LDA.w $14C8,y                         ; $329DA3
   CMP.b #$08                            ; $329DA6
-  BNE CODE_329D99                       ; $329DA8
+  BNE SMW_ExtSpr_09_ClearExtSprite      ; $329DA8
   LDA.w $176F,x                         ; $329DAA
-  BEQ CODE_329D99                       ; $329DAD
+  BEQ SMW_ExtSpr_09_ClearExtSprite      ; $329DAD
   LSR                                   ; $329DAF
   LSR                                   ; $329DB0
   NOP                                   ; $329DB1
@@ -3844,13 +3844,13 @@ SMW_ExtSpr_09:
   STA.b $01                             ; $329DDD
   LDY.w $A153,x                         ; $329DDF
   CMP.b #$F0                            ; $329DE2
-  BCS CODE_329E39                       ; $329DE4
+  BCS SMW_ExtSpr_09_ClearExtSprite_2    ; $329DE4
   STA.w $0201,y                         ; $329DE6
   LDA.b $00                             ; $329DE9
   CMP.b #$10                            ; $329DEB
-  BCC CODE_329E39                       ; $329DED
+  BCC SMW_ExtSpr_09_ClearExtSprite_2    ; $329DED
   CMP.b #$F0                            ; $329DEF
-  BCS CODE_329E39                       ; $329DF1
+  BCS SMW_ExtSpr_09_ClearExtSprite_2    ; $329DF1
   STA.w $0200,y                         ; $329DF3
   LDA.w $1765,x                         ; $329DF6
   TAX                                   ; $329DF9
@@ -3873,7 +3873,7 @@ SMW_ExtSpr_09:
   CLC                                   ; $329E1C
   ADC.b #$04                            ; $329E1D
   CMP.b #$08                            ; $329E1F
-  BCS CODE_329E35                       ; $329E21
+  BCS SMW_ExtSpr_09_Return              ; $329E21
   LDA.b $01                             ; $329E23
   SEC                                   ; $329E25
   SBC.b $80                             ; $329E26
@@ -3882,41 +3882,41 @@ SMW_ExtSpr_09:
   CLC                                   ; $329E2B
   ADC.b #$10                            ; $329E2C
   CMP.b #$10                            ; $329E2E
-  BCS CODE_329E35                       ; $329E30
+  BCS SMW_ExtSpr_09_Return              ; $329E30
   JMP SMW_ExtSprHurtMario               ; $329E32
-CODE_329E35:
+SMW_ExtSpr_09_Return:
   RTS                                   ; $329E35
-DATA_329E36:
+SMW_ExtSpr_08_173DTable:
   incbin "!baserom":$191E36..$191E39    ; $329E36-$329E38 (3 bytes)  same bytes as USA $32:9E36; USA evidence: read at $32:9E53 LDA $9E36,y; table; emulator reads every byte
-CODE_329E39:
+SMW_ExtSpr_09_ClearExtSprite_2:
   STZ.w $170B,x                         ; $329E39
   RTS                                   ; $329E3C
 SMW_ExtSpr_08:
   LDY.b #$00                            ; $329E3D
   LDA.w $176F,x                         ; $329E3F
-  BEQ CODE_329E39                       ; $329E42
+  BEQ SMW_ExtSpr_09_ClearExtSprite_2    ; $329E42
   CMP.b #$60                            ; $329E44
-  BCS CODE_329E4E                       ; $329E46
+  BCS SMW_ExtSpr_08_CheckSpritesLocked  ; $329E46
   INY                                   ; $329E48
   CMP.b #$30                            ; $329E49
-  BCS CODE_329E4E                       ; $329E4B
+  BCS SMW_ExtSpr_08_CheckSpritesLocked  ; $329E4B
   INY                                   ; $329E4D
-CODE_329E4E:
+SMW_ExtSpr_08_CheckSpritesLocked:
   PHY                                   ; $329E4E
   LDA.b $9D                             ; $329E4F
-  BNE CODE_329E5C                       ; $329E51
+  BNE SMW_ExtSpr_08_CallExtSprDrawSpinningDefSlot; $329E51
   LDA.w $9E36,y                         ; $329E53
   STA.w $173D,x                         ; $329E56
   JSR SMW_ExtSprApplyYSpeed             ; $329E59
-CODE_329E5C:
+SMW_ExtSpr_08_CallExtSprDrawSpinningDefSlot:
   JSR SMW_ExtSprDrawSpinningDefSlot     ; $329E5C
   LDY.w $A153,x                         ; $329E5F
   PLA                                   ; $329E62
   CMP.b #$01                            ; $329E63
   LDA.b #$84                            ; $329E65
-  BCC CODE_329E6B                       ; $329E67
+  BCC SMW_ExtSpr_08_SetOAM              ; $329E67
   LDA.b #$A4                            ; $329E69
-CODE_329E6B:
+SMW_ExtSpr_08_SetOAM:
   STA.w $0202,y                         ; $329E6B
   LDA.w $0203,y                         ; $329E6E
   AND.b #$00                            ; $329E71
@@ -3929,11 +3929,11 @@ CODE_329E6B:
   LDA.b #$02                            ; $329E7C
   STA.w $0420,y                         ; $329E7E
   RTS                                   ; $329E81
-DATA_329E82:
+SMW_ExtSpr_07_OAMTable:
   incbin "!baserom":$191E82..$191E86    ; $329E82-$329E85 (4 bytes)  same bytes as USA $32:9E82; USA evidence: read at $32:9ECC LDA $9E82,x; table; emulator reads every byte
 SMW_ExtSpr_07:
   LDA.b $9D                             ; $329E86
-  BNE CODE_329E9D                       ; $329E88
+  BNE SMW_ExtSpr_07_Check1733           ; $329E88
   JSR SMW_ExtSprApplyXSpeed             ; $329E8A
   JSR SMW_ExtSprApplyYSpeed             ; $329E8D
   LDA.w $173D,x                         ; $329E90
@@ -3941,8 +3941,8 @@ SMW_ExtSpr_07:
   ADC.b #$02                            ; $329E94
   STA.w $173D,x                         ; $329E96
   CMP.b #$30                            ; $329E99
-  BPL CODE_329EE6                       ; $329E9B
-CODE_329E9D:
+  BPL SMW_ExtSpr_07_ClearExtSprite      ; $329E9B
+SMW_ExtSpr_07_Check1733:
   LDY.w $A153,x                         ; $329E9D
   LDA.w $171F,x                         ; $329EA0
   SEC                                   ; $329EA3
@@ -3950,14 +3950,14 @@ CODE_329E9D:
   STA.b $00                             ; $329EA6
   LDA.w $1733,x                         ; $329EA8
   SBC.b $1B                             ; $329EAB
-  BNE CODE_329EE6                       ; $329EAD
+  BNE SMW_ExtSpr_07_ClearExtSprite      ; $329EAD
   LDA.b $00                             ; $329EAF
   STA.w $0200,y                         ; $329EB1
   LDA.w $1715,x                         ; $329EB4
   SEC                                   ; $329EB7
   SBC.b $1C                             ; $329EB8
   CMP.b #$F0                            ; $329EBA
-  BCS CODE_329EE6                       ; $329EBC
+  BCS SMW_ExtSpr_07_ClearExtSprite      ; $329EBC
   STA.w $0201,y                         ; $329EBE
   LDA.w $176F,x                         ; $329EC1
   LSR                                   ; $329EC4
@@ -3980,48 +3980,48 @@ CODE_329E9D:
   STA.w $0420,y                         ; $329EDF
   LDX.w $15E9                           ; $329EE2
   RTS                                   ; $329EE5
-CODE_329EE6:
+SMW_ExtSpr_07_ClearExtSprite:
   STZ.w $170B,x                         ; $329EE6
   RTS                                   ; $329EE9
-DATA_329EEA:
+SMW_ExtSpr_12_Temp00Table:
   incbin "!baserom":$191EEA..$191EEE    ; $329EEA-$329EED (4 bytes)  same bytes as USA $32:9EEA; USA evidence: read at $32:9F41 LDA $9EEA,y; table; emulator reads every byte
 SMW_ExtSpr_12:
   LDA.b $9D                             ; $329EEE
-  BNE CODE_329F2A                       ; $329EF0
+  BNE SMW_ExtSpr_12_Check1729           ; $329EF0
   INC.w $1765,x                         ; $329EF2
   LDA.w $1765,x                         ; $329EF5
   AND.b #$30                            ; $329EF8
-  BEQ CODE_329F08                       ; $329EFA
+  BEQ SMW_ExtSpr_12_CheckFrameCounter   ; $329EFA
   DEC.w $1715,x                         ; $329EFC
   LDY.w $1715,x                         ; $329EFF
   INY                                   ; $329F02
-  BNE CODE_329F08                       ; $329F03
+  BNE SMW_ExtSpr_12_CheckFrameCounter   ; $329F03
   DEC.w $1729,x                         ; $329F05
-CODE_329F08:
+SMW_ExtSpr_12_CheckFrameCounter:
   TXA                                   ; $329F08
   EOR.b $13                             ; $329F09
   LSR                                   ; $329F0B
-  BCS CODE_329F2A                       ; $329F0C
+  BCS SMW_ExtSpr_12_Check1729           ; $329F0C
   JSR SMW_ExtSprObjectInteract          ; $329F0E
-  BCS CODE_329F27                       ; $329F11
+  BCS SMW_ExtSpr_12_GoToEraseExtendedSprite; $329F11
   LDA.b $85                             ; $329F13
-  BNE CODE_329F2A                       ; $329F15
+  BNE SMW_ExtSpr_12_Check1729           ; $329F15
   LDA.b $0C                             ; $329F17
   CMP.b #$06                            ; $329F19
-  BCC CODE_329F2A                       ; $329F1B
+  BCC SMW_ExtSpr_12_Check1729           ; $329F1B
   LDA.b $0F                             ; $329F1D
-  BEQ CODE_329F27                       ; $329F1F
+  BEQ SMW_ExtSpr_12_GoToEraseExtendedSprite; $329F1F
   LDA.b $0D                             ; $329F21
   CMP.b #$06                            ; $329F23
-  BCC CODE_329F2A                       ; $329F25
-CODE_329F27:
+  BCC SMW_ExtSpr_12_Check1729           ; $329F25
+SMW_ExtSpr_12_GoToEraseExtendedSprite:
   JMP SMW_EraseExtendedSprite           ; $329F27
-CODE_329F2A:
+SMW_ExtSpr_12_Check1729:
   LDA.w $1715,x                         ; $329F2A
   CMP.b $1C                             ; $329F2D
   LDA.w $1729,x                         ; $329F2F
   SBC.b $1D                             ; $329F32
-  BNE CODE_329F27                       ; $329F34
+  BNE SMW_ExtSpr_12_GoToEraseExtendedSprite; $329F34
   JSR SMW_ExtSprDrawSpinningDefSlot     ; $329F36
   LDA.w $1765,x                         ; $329F39
   AND.b #$0C                            ; $329F3C
@@ -4044,11 +4044,11 @@ CODE_329F2A:
   RTS                                   ; $329F60
 SMW_ExtSpr_11:
   LDA.b $9D                             ; $329F61
-  BNE CODE_329F6E                       ; $329F63
+  BNE SMW_ExtSpr_11_CallExtSprDrawSpinningDefSlot; $329F63
   JSR SMW_ExtSprApplyXSpeed             ; $329F65
   JSR SMW_ExtSprApplyYSpeed             ; $329F68
   JSR SMW_ExtSprHitSprites              ; $329F6B
-CODE_329F6E:
+SMW_ExtSpr_11_CallExtSprDrawSpinningDefSlot:
   JSR SMW_ExtSprDrawSpinningDefSlot     ; $329F6E
   LDA.b $14                             ; $329F71
   LSR                                   ; $329F73
@@ -4056,9 +4056,9 @@ CODE_329F6E:
   LSR                                   ; $329F75
   LDY.w $A153,x                         ; $329F76
   LDA.b #$04                            ; $329F79
-  BCC CODE_329F7F                       ; $329F7B
+  BCC SMW_ExtSpr_11_SetOAM              ; $329F7B
   LDA.b #$2B                            ; $329F7D
-CODE_329F7F:
+SMW_ExtSpr_11_SetOAM:
   STA.w $0202,y                         ; $329F7F
   LDA.w $1747,x                         ; $329F82
   AND.b #$80                            ; $329F85
@@ -4073,7 +4073,7 @@ CODE_329F7F:
   LDA.b #$02                            ; $329F93
   STA.w $0420,y                         ; $329F95
   RTS                                   ; $329F98
-DATA_329F99:
+SMW_ExtSpr_05_173DTable:
   incbin "!baserom":$191F99..$191FAF    ; $329F99-$329FAE (22 bytes)  same bytes as USA $32:9F99; USA evidence: read at $32:9FF9 LDA $9F99,y, $32:A003 SBC $9FA2,y, $32:A03B LDY $9FA3,x, $32:A04F LDY $9FA5,x and 2 more; 4 tables, each to the next table; emulator reads 14 of 22 bytes
 SMW_ExtSpr_05:
   LDA.b $9D                             ; $329FAF
@@ -4082,32 +4082,32 @@ SMW_ExtSpr_05:
   CMP.b $1C                             ; $329FB6
   LDA.w $1729,x                         ; $329FB8
   SBC.b $1D                             ; $329FBB
-  BEQ CODE_329FC2                       ; $329FBD
+  BEQ SMW_ExtSpr_05_Inc1765             ; $329FBD
   JMP SMW_EraseExtendedSprite           ; $329FBF
-CODE_329FC2:
+SMW_ExtSpr_05_Inc1765:
   INC.w $1765,x                         ; $329FC2
   JSR SMW_ExtSprHitSprites              ; $329FC5
   LDA.w $173D,x                         ; $329FC8
   CMP.b #$30                            ; $329FCB
-  BPL CODE_329FD8                       ; $329FCD
+  BPL SMW_ExtSpr_05_CallExtSprObjectInteract; $329FCD
   LDA.w $173D,x                         ; $329FCF
   CLC                                   ; $329FD2
   ADC.b #$04                            ; $329FD3
   STA.w $173D,x                         ; $329FD5
-CODE_329FD8:
+SMW_ExtSpr_05_CallExtSprObjectInteract:
   JSR SMW_ExtSprObjectInteract          ; $329FD8
-  BCC CODE_32A010                       ; $329FDB
+  BCC SMW_ExtSpr_05_Clear175B           ; $329FDB
   INC.w $175B,x                         ; $329FDD
   LDA.w $175B,x                         ; $329FE0
   CMP.b #$02                            ; $329FE3
-  BCS CODE_32A042                       ; $329FE5
+  BCS SMW_ExtSpr_05_CallExtSpr05_Draw   ; $329FE5
   LDA.w $1747,x                         ; $329FE7
-  BPL CODE_329FF3                       ; $329FEA
+  BPL SMW_ExtSpr_05_Set173D             ; $329FEA
   LDA.b $0B                             ; $329FEC
   EOR.b #$FF                            ; $329FEE
   INC                                   ; $329FF0
   STA.b $0B                             ; $329FF1
-CODE_329FF3:
+SMW_ExtSpr_05_Set173D:
   LDA.b $0B                             ; $329FF3
   CLC                                   ; $329FF5
   ADC.b #$04                            ; $329FF6
@@ -4118,18 +4118,18 @@ CODE_329FF3:
   SEC                                   ; $32A002
   SBC.w $9FA2,y                         ; $32A003
   STA.w $1715,x                         ; $32A006
-  BCS CODE_32A00E                       ; $32A009
+  BCS SMW_ExtSpr_05_Next                ; $32A009
   DEC.w $1729,x                         ; $32A00B
-CODE_32A00E:
-  BRA CODE_32A013                       ; $32A00E
-CODE_32A010:
+SMW_ExtSpr_05_Next:
+  BRA SMW_ExtSpr_05_Check1747           ; $32A00E
+SMW_ExtSpr_05_Clear175B:
   STZ.w $175B,x                         ; $32A010
-CODE_32A013:
+SMW_ExtSpr_05_Check1747:
   LDY.b #$00                            ; $32A013
   LDA.w $1747,x                         ; $32A015
-  BPL CODE_32A01B                       ; $32A018
+  BPL SMW_ExtSpr_05_Set171F             ; $32A018
   DEY                                   ; $32A01A
-CODE_32A01B:
+SMW_ExtSpr_05_Set171F:
   CLC                                   ; $32A01B
   ADC.w $171F,x                         ; $32A01C
   STA.w $171F,x                         ; $32A01F
@@ -4141,16 +4141,16 @@ CODE_32A01B:
 SMW_ExtSpr05_Draw:
   LDA.b $A5                             ; $32A02C  spinning tile via SMW_ExtSprDrawSpinning, or a $0300 tile in Mode 7 levels
   CMP.b #$A9                            ; $32A02E
-  BEQ CODE_32A03B                       ; $32A030
+  BEQ SMW_ExtSpr05_Draw_CallExtSprDrawSpinning; $32A030
   LDA.w $0D9B                           ; $32A032
-  BPL CODE_32A03B                       ; $32A035
+  BPL SMW_ExtSpr05_Draw_CallExtSprDrawSpinning; $32A035
   AND.b #$40                            ; $32A037
-  BNE CODE_32A04F                       ; $32A039
-CODE_32A03B:
+  BNE SMW_ExtSpr05_Draw_Check171F       ; $32A039
+SMW_ExtSpr05_Draw_CallExtSprDrawSpinning:
   LDY.w $9FA3,x                         ; $32A03B
   JSR SMW_ExtSprDrawSpinning            ; $32A03E
   RTS                                   ; $32A041
-CODE_32A042:
+SMW_ExtSpr_05_CallExtSpr05_Draw:
   JSR SMW_ExtSpr05_Draw                 ; $32A042
 
 SMW_ExtSprKillWithCoinSound:
@@ -4158,7 +4158,7 @@ SMW_ExtSprKillWithCoinSound:
   STA.w $1DF9                           ; $32A047
   LDA.b #$0F                            ; $32A04A
   JMP SMW_ExtSprTurnToSmokeTimerA       ; $32A04C
-CODE_32A04F:
+SMW_ExtSpr05_Draw_Check171F:
   LDY.w $9FA5,x                         ; $32A04F
   LDA.w $1747,x                         ; $32A052
   AND.b #$80                            ; $32A055
@@ -4168,13 +4168,13 @@ CODE_32A04F:
   SEC                                   ; $32A05D
   SBC.b $1A                             ; $32A05E
   CMP.b #$F8                            ; $32A060
-  BCS CODE_32A0A9                       ; $32A062
+  BCS SMW_ExtSpr05_Draw_GoToEraseExtendedSprite; $32A062
   STA.w $0300,y                         ; $32A064
   LDA.w $1715,x                         ; $32A067
   SEC                                   ; $32A06A
   SBC.b $1C                             ; $32A06B
   CMP.b #$F0                            ; $32A06D
-  BCS CODE_32A0A9                       ; $32A06F
+  BCS SMW_ExtSpr05_Draw_GoToEraseExtendedSprite; $32A06F
   STA.w $0301,y                         ; $32A071
   LDA.w $1779,x                         ; $32A074
   STA.b $01                             ; $32A077
@@ -4190,11 +4190,11 @@ CODE_32A04F:
   ORA.b $64                             ; $32A08C
   STA.w $0303,y                         ; $32A08E
   LDX.b $01                             ; $32A091
-  BEQ CODE_32A09C                       ; $32A093
+  BEQ SMW_ExtSpr05_Draw_SetOAMSize      ; $32A093
   AND.b #$CF                            ; $32A095
   ORA.b #$10                            ; $32A097
   STA.w $0303,y                         ; $32A099
-CODE_32A09C:
+SMW_ExtSpr05_Draw_SetOAMSize:
   TYA                                   ; $32A09C
   LSR                                   ; $32A09D
   LSR                                   ; $32A09E
@@ -4202,16 +4202,16 @@ CODE_32A09C:
   LDA.b #$00                            ; $32A0A0
   STA.w $0460,y                         ; $32A0A2
   LDX.w $15E9                           ; $32A0A5
-CODE_32A0A8:
+SMW_ExtSpr05_Draw_Return:
   RTS                                   ; $32A0A8
-CODE_32A0A9:
+SMW_ExtSpr05_Draw_GoToEraseExtendedSprite:
   JMP SMW_EraseExtendedSprite           ; $32A0A9
 
 SMW_ExtSprHitSprites:
   TXA                                   ; $32A0AC  every 4th frame: extended sprite Y vs sprites 9..0 (same layer $1779)
   EOR.b $13                             ; $32A0AD
   AND.b #$03                            ; $32A0AF
-  BNE CODE_32A0A8                       ; $32A0B1
+  BNE SMW_ExtSpr05_Draw_Return          ; $32A0B1
   PHX                                   ; $32A0B3
   TXY                                   ; $32A0B4
   STY.w $185E                           ; $32A0B5
@@ -4221,35 +4221,35 @@ SMW_ExtSprHitSprites_Loop:
   STX.w $15E9                           ; $32A0BA
   LDA.w $14C8,x                         ; $32A0BD
   CMP.b #$08                            ; $32A0C0
-  BCC CODE_32A143                       ; $32A0C2
+  BCC SMW_ExtSprHitSprites_Loop_Test    ; $32A0C2
   LDA.w $167A,x                         ; $32A0C4
   AND.b #$02                            ; $32A0C7
   ORA.w $15D0,x                         ; $32A0C9
   ORA.w $1632,x                         ; $32A0CC
   EOR.w $1779,y                         ; $32A0CF
-  BNE CODE_32A143                       ; $32A0D2
+  BNE SMW_ExtSprHitSprites_Loop_Test    ; $32A0D2
   JSL SMW_GetSprClippingB               ; $32A0D4
   JSR SMW_GetExtSprClippingAY           ; $32A0D8
   JSL SMW_CheckForContact               ; $32A0DB
-  BCC CODE_32A143                       ; $32A0DF
+  BCC SMW_ExtSprHitSprites_Loop_Test    ; $32A0DF
   LDA.w $170B,y                         ; $32A0E1
   CMP.b #$11                            ; $32A0E4
-  BEQ CODE_32A0EE                       ; $32A0E6
+  BEQ SMW_ExtSprHitSprites_Loop_CheckSprTweak166E; $32A0E6
   PHX                                   ; $32A0E8
   TYX                                   ; $32A0E9
   JSR SMW_ExtSprKillWithCoinSound       ; $32A0EA
   PLX                                   ; $32A0ED
-CODE_32A0EE:
+SMW_ExtSprHitSprites_Loop_CheckSprTweak166E:
   LDA.w $166E,x                         ; $32A0EE
   AND.b #$10                            ; $32A0F1
-  BNE CODE_32A143                       ; $32A0F3
+  BNE SMW_ExtSprHitSprites_Loop_Test    ; $32A0F3
   LDA.w $190F,x                         ; $32A0F5
   AND.b #$08                            ; $32A0F8
-  BEQ CODE_32A124                       ; $32A0FA
+  BEQ SMW_ExtSprHitSprites_Loop_SetSound1DF9; $32A0FA
   INC.w $1528,x                         ; $32A0FC
   LDA.w $1528,x                         ; $32A0FF
   CMP.b #$05                            ; $32A102
-  BCC CODE_32A143                       ; $32A104
+  BCC SMW_ExtSprHitSprites_Loop_Test    ; $32A104
   LDA.b #$02                            ; $32A106
   STA.w $1DF9                           ; $32A108
   LDA.b #$02                            ; $32A10B
@@ -4261,8 +4261,8 @@ CODE_32A0EE:
   STA.b $B6,x                           ; $32A11A
   LDA.b #$04                            ; $32A11C
   JSL SMW_GiveScoreAtSprite             ; $32A11E
-  BRA CODE_32A143                       ; $32A122
-CODE_32A124:
+  BRA SMW_ExtSprHitSprites_Loop_Test    ; $32A122
+SMW_ExtSprHitSprites_Loop_SetSound1DF9:
   LDA.b #$03                            ; $32A124
   STA.w $1DF9                           ; $32A126
   LDA.b #$21                            ; $32A129
@@ -4276,16 +4276,16 @@ CODE_32A124:
   TYA                                   ; $32A13D
   EOR.b #$01                            ; $32A13E
   STA.w $157C,x                         ; $32A140
-CODE_32A143:
+SMW_ExtSprHitSprites_Loop_Test:
   LDY.w $185E                           ; $32A143
   DEX                                   ; $32A146
-  BMI CODE_32A14C                       ; $32A147
+  BMI SMW_ExtSprHitSprites_Loop_Set15E9 ; $32A147
   JMP SMW_ExtSprHitSprites_Loop         ; $32A149
-CODE_32A14C:
+SMW_ExtSprHitSprites_Loop_Set15E9:
   PLX                                   ; $32A14C
   STX.w $15E9                           ; $32A14D
   RTS                                   ; $32A150
-DATA_32A151:
+SMW_ExtSpr_0C_Index:
   incbin "!baserom":$192151..$19216B    ; $32A151-$32A16A (26 bytes)  same bytes as USA $32:A151; USA evidence: read at $32:9B51 LDY $A153,x, $32:9C41 LDY $A153,x, $32:9C8B LDY $A153,x, $32:9D10 LDY $A153,x and 18 more; 6 tables, each to the next table; emulator reads 24 of 26 bytes
 SMW_ExtSpr_02:
   LDA.b $9D                             ; $32A16B
@@ -4362,11 +4362,11 @@ SMW_ExtSprDrawSpinning:
   ORA.b $64                             ; $32A1F4
   STA.w $0203,y                         ; $32A1F6
   LDX.b $01                             ; $32A1F9
-  BEQ CODE_32A204                       ; $32A1FB
+  BEQ SMW_ExtSprDrawSpinning_SetOAMSize ; $32A1FB
   AND.b #$CF                            ; $32A1FD
   ORA.b #$10                            ; $32A1FF
   STA.w $0203,y                         ; $32A201
-CODE_32A204:
+SMW_ExtSprDrawSpinning_SetOAMSize:
   TYA                                   ; $32A204
   LSR                                   ; $32A205
   LSR                                   ; $32A206
@@ -4380,22 +4380,22 @@ SMW_EraseExtendedSprite:
   LDA.b #$00                            ; $32A211  STZ $170B,x
   STA.w $170B,x                         ; $32A213
   RTS                                   ; $32A216
-DATA_32A217:
+SMW_ExtSpr_03_OAMTable:
   incbin "!baserom":$192217..$192219    ; $32A217-$32A218 (2 bytes)  read at $32:A240 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_ExtSpr_03:
   LDA.b $9D                             ; $32A219
-  BNE CODE_32A22F                       ; $32A21B
+  BNE SMW_ExtSpr_03_CallExtSprMarioContact; $32A21B
   INC.w $1765,x                         ; $32A21D
   LDA.w $176F,x                         ; $32A220
   BEQ SMW_EraseExtendedSprite           ; $32A223
   CMP.b #$50                            ; $32A225
-  BCS CODE_32A22F                       ; $32A227
+  BCS SMW_ExtSpr_03_CallExtSprMarioContact; $32A227
   AND.b #$01                            ; $32A229
-  BNE CODE_32A253                       ; $32A22B
-  BEQ CODE_32A232                       ; $32A22D
-CODE_32A22F:
+  BNE SMW_ExtSpr_03_Return              ; $32A22B
+  BEQ SMW_ExtSpr_03_CallExtSprDrawSpinningDefSlot; $32A22D
+SMW_ExtSpr_03_CallExtSprMarioContact:
   JSR SMW_ExtSprMarioContact            ; $32A22F
-CODE_32A232:
+SMW_ExtSpr_03_CallExtSprDrawSpinningDefSlot:
   JSR SMW_ExtSprDrawSpinningDefSlot     ; $32A232
   LDY.w $A153,x                         ; $32A235
   LDA.w $1765,x                         ; $32A238
@@ -4410,34 +4410,34 @@ CODE_32A232:
   ORA.b #$05                            ; $32A24B
   STA.w $0203,y                         ; $32A24D
   LDX.w $15E9                           ; $32A250
-CODE_32A253:
+SMW_ExtSpr_03_Return:
   RTS                                   ; $32A253
 SMW_ExtSpr_06:
   LDA.b $9D                             ; $32A254
-  BNE CODE_32A26A                       ; $32A256
+  BNE SMW_ExtSpr_06_CheckExtSprite      ; $32A256
   JSR SMW_ExtSprApplyXSpeed             ; $32A258
   INC.w $1765,x                         ; $32A25B
   LDA.b $13                             ; $32A25E
   AND.b #$01                            ; $32A260
-  BNE CODE_32A267                       ; $32A262
+  BNE SMW_ExtSpr_06_CallExtSprMarioContact; $32A262
   INC.w $1765,x                         ; $32A264
-CODE_32A267:
+SMW_ExtSpr_06_CallExtSprMarioContact:
   JSR SMW_ExtSprMarioContact            ; $32A267
-CODE_32A26A:
+SMW_ExtSpr_06_CheckExtSprite:
   LDA.w $170B,x                         ; $32A26A
   CMP.b #$0D                            ; $32A26D
-  BNE CODE_32A2C3                       ; $32A26F
+  BNE SMW_ExtSpr_06_CallExtSpr06_Draw   ; $32A26F
   LDA.w $171F,x                         ; $32A271
   SEC                                   ; $32A274
   SBC.b $1A                             ; $32A275
   STA.b $00                             ; $32A277
   LDA.w $1733,x                         ; $32A279
   SBC.b $1B                             ; $32A27C
-  BEQ CODE_32A287                       ; $32A27E
+  BEQ SMW_ExtSpr_06_SetOAM              ; $32A27E
   EOR.w $1747,x                         ; $32A280
-  BPL CODE_32A2BF                       ; $32A283
-  BMI CODE_32A2BE                       ; $32A285
-CODE_32A287:
+  BPL SMW_ExtSpr_06_ClearExtSprite      ; $32A283
+  BMI SMW_ExtSpr_06_Return              ; $32A285
+SMW_ExtSpr_06_SetOAM:
   LDY.w $A153,x                         ; $32A287
   LDA.b $00                             ; $32A28A
   STA.w $0200,y                         ; $32A28C
@@ -4447,7 +4447,7 @@ CODE_32A287:
   STA.b $01                             ; $32A295
   LDA.w $1729,x                         ; $32A297
   SBC.b $1D                             ; $32A29A
-  BNE CODE_32A2BF                       ; $32A29C
+  BNE SMW_ExtSpr_06_ClearExtSprite      ; $32A29C
   LDA.b $01                             ; $32A29E
   STA.w $0201,y                         ; $32A2A0
   LDA.b #$AD                            ; $32A2A3
@@ -4466,41 +4466,41 @@ CODE_32A287:
   TAY                                   ; $32A2B8
   LDA.b #$00                            ; $32A2B9
   STA.w $0420,y                         ; $32A2BB
-CODE_32A2BE:
+SMW_ExtSpr_06_Return:
   RTS                                   ; $32A2BE
-CODE_32A2BF:
+SMW_ExtSpr_06_ClearExtSprite:
   STZ.w $170B,x                         ; $32A2BF
   RTS                                   ; $32A2C2
-CODE_32A2C3:
+SMW_ExtSpr_06_CallExtSpr06_Draw:
   JSR SMW_ExtSpr06_Draw                 ; $32A2C3
   LDA.w $0202,y                         ; $32A2C6
   CMP.b #$26                            ; $32A2C9
   LDA.b #$80                            ; $32A2CB
-  BCS CODE_32A2D1                       ; $32A2CD
+  BCS SMW_ExtSpr_06_SetOAM_2            ; $32A2CD
   LDA.b #$82                            ; $32A2CF
-CODE_32A2D1:
+SMW_ExtSpr_06_SetOAM_2:
   STA.w $0202,y                         ; $32A2D1
   LDA.w $0203,y                         ; $32A2D4
   AND.b #$F1                            ; $32A2D7
   ORA.b #$02                            ; $32A2D9
   STA.w $0203,y                         ; $32A2DB
   RTS                                   ; $32A2DE
-DATA_32A2DF:
+SMW_ExtSpr06_Draw_OAMTable:
   incbin "!baserom":$1922DF..$1922EF    ; $32A2DF-$32A2EE (16 bytes)  same bytes as USA $32:A2DF; USA evidence: read at $32:A327 LDA $A2DF,x, $32:A32D LDA $A2E7,x; 2 tables; emulator reads every byte
 SMW_ExtSpr_04:
   LDA.b $9D                             ; $32A2EF
-  BNE CODE_32A30C                       ; $32A2F1
+  BNE SMW_ExtSpr_04_CheckExtSprite      ; $32A2F1
   JSR SMW_ExtSprApplyXSpeed             ; $32A2F3
   JSR SMW_ExtSprApplyYSpeed             ; $32A2F6
   LDA.w $173D,x                         ; $32A2F9
   CMP.b #$40                            ; $32A2FC
-  BPL CODE_32A306                       ; $32A2FE
+  BPL SMW_ExtSpr_04_CallExtSprMarioContact; $32A2FE
   INC.w $173D,x                         ; $32A300
   INC.w $173D,x                         ; $32A303
-CODE_32A306:
+SMW_ExtSpr_04_CallExtSprMarioContact:
   JSR SMW_ExtSprMarioContact            ; $32A306
   INC.w $1765,x                         ; $32A309
-CODE_32A30C:
+SMW_ExtSpr_04_CheckExtSprite:
   LDA.w $170B,x                         ; $32A30C
   CMP.b #$0B                            ; $32A30F
   BNE SMW_ExtSpr06_Draw                 ; $32A311
@@ -4532,36 +4532,36 @@ SMW_ExtSpr06_Draw:
   STA.w $0420,x                         ; $32A33F
   PLX                                   ; $32A342
   RTS                                   ; $32A343
-CODE_32A344:
+SMW_ExtSpr_01_GoToEraseExtendedSprite:
   JMP SMW_EraseExtendedSprite           ; $32A344
-DATA_32A347:
+SMW_ExtSpr_01_OAMTable:
   incbin "!baserom":$192347..$19234F    ; $32A347-$32A34E (8 bytes)  same bytes as USA $32:A347; USA evidence: read at $32:A38C LDA $A347,x, $32:A399 LDA $A34B,x, $32:A3D4 LDA $A347,x, $32:A3E1 LDA $A34B,x; 2 tables; emulator reads every byte
 SMW_ExtSpr_01:
   LDA.w $176F,x                         ; $32A34F
-  BEQ CODE_32A344                       ; $32A352
+  BEQ SMW_ExtSpr_01_GoToEraseExtendedSprite; $32A352
   LDA.w $140F                           ; $32A354
-  BNE CODE_32A362                       ; $32A357
+  BNE SMW_ExtSpr_01_Test                ; $32A357
   LDA.w $0D9B                           ; $32A359
-  BPL CODE_32A362                       ; $32A35C
+  BPL SMW_ExtSpr_01_Test                ; $32A35C
   AND.b #$40                            ; $32A35E
-  BNE CODE_32A3B1                       ; $32A360
-CODE_32A362:
+  BNE SMW_ExtSpr_01_Check171F_2         ; $32A360
+SMW_ExtSpr_01_Test:
   LDY.w $A153,x                         ; $32A362
   CPX.b #$08                            ; $32A365
-  BCC CODE_32A36C                       ; $32A367
+  BCC SMW_ExtSpr_01_Check171F           ; $32A367
   LDY.w $9FA3,x                         ; $32A369
-CODE_32A36C:
+SMW_ExtSpr_01_Check171F:
   LDA.w $171F,x                         ; $32A36C
   SEC                                   ; $32A36F
   SBC.b $1A                             ; $32A370
   CMP.b #$F8                            ; $32A372
-  BCS CODE_32A3AE                       ; $32A374
+  BCS SMW_ExtSpr_01_GoToEraseExtendedSprite_2; $32A374
   STA.w $0200,y                         ; $32A376
   LDA.w $1715,x                         ; $32A379
   SEC                                   ; $32A37C
   SBC.b $1C                             ; $32A37D
   CMP.b #$F0                            ; $32A37F
-  BCS CODE_32A3AE                       ; $32A381
+  BCS SMW_ExtSpr_01_GoToEraseExtendedSprite_2; $32A381
   STA.w $0201,y                         ; $32A383
   LDA.w $176F,x                         ; $32A386
   LSR                                   ; $32A389
@@ -4585,21 +4585,21 @@ CODE_32A36C:
   STA.w $0420,y                         ; $32A3A7
   LDX.w $15E9                           ; $32A3AA
   RTS                                   ; $32A3AD
-CODE_32A3AE:
+SMW_ExtSpr_01_GoToEraseExtendedSprite_2:
   JMP SMW_EraseExtendedSprite           ; $32A3AE
-CODE_32A3B1:
+SMW_ExtSpr_01_Check171F_2:
   LDY.w $9FA5,x                         ; $32A3B1
   LDA.w $171F,x                         ; $32A3B4
   SEC                                   ; $32A3B7
   SBC.b $1A                             ; $32A3B8
   CMP.b #$F8                            ; $32A3BA
-  BCS CODE_32A3AE                       ; $32A3BC
+  BCS SMW_ExtSpr_01_GoToEraseExtendedSprite_2; $32A3BC
   STA.w $0300,y                         ; $32A3BE
   LDA.w $1715,x                         ; $32A3C1
   SEC                                   ; $32A3C4
   SBC.b $1C                             ; $32A3C5
   CMP.b #$F0                            ; $32A3C7
-  BCS CODE_32A3AE                       ; $32A3C9
+  BCS SMW_ExtSpr_01_GoToEraseExtendedSprite_2; $32A3C9
   STA.w $0301,y                         ; $32A3CB
   LDA.w $176F,x                         ; $32A3CE
   LSR                                   ; $32A3D1
@@ -4627,11 +4627,11 @@ CODE_32A3B1:
 SMW_ExtSprMarioContact:
   LDA.w $13F9                           ; $32A3F6  Mario clipping vs. the extended sprite
   EOR.w $1779,x                         ; $32A3F9
-  BNE CODE_32A468                       ; $32A3FC
+  BNE SMW_ExtSprMarioContact_Return     ; $32A3FC
   JSL SMW_GetMarioClipping              ; $32A3FE
   JSR SMW_GetExtSprClippingB            ; $32A402
   JSL SMW_CheckForContact               ; $32A405
-  BCC CODE_32A468                       ; $32A409
+  BCC SMW_ExtSprMarioContact_Return     ; $32A409
   LDA.w $170B,x                         ; $32A40B
   CMP.b #$0A                            ; $32A40E
   BNE SMW_ExtSprHurtMario               ; $32A410
@@ -4639,13 +4639,13 @@ SMW_ExtSprMarioContact:
   INC.w $18E3                           ; $32A416
   STZ.w $170B,x                         ; $32A419
   LDY.b #$03                            ; $32A41C
-CODE_32A41E:
+SMW_ExtSprMarioContact_Loop:
   LDA.w $17C0,y                         ; $32A41E
-  BEQ CODE_32A427                       ; $32A421
+  BEQ SMW_ExtSprMarioContact_SetSmokeSprite; $32A421
   DEY                                   ; $32A423
-  BPL CODE_32A41E                       ; $32A424
+  BPL SMW_ExtSprMarioContact_Loop       ; $32A424
   INY                                   ; $32A426
-CODE_32A427:
+SMW_ExtSprMarioContact_SetSmokeSprite:
   LDA.b #$05                            ; $32A427
   STA.w $17C0,y                         ; $32A429
   LDA.w $171F,x                         ; $32A42C
@@ -4669,14 +4669,14 @@ CODE_32A427:
   STA.w $16FF,y                         ; $32A460
   LDA.b #$00                            ; $32A463
   STA.w $1705,y                         ; $32A465
-CODE_32A468:
+SMW_ExtSprMarioContact_Return:
   RTS                                   ; $32A468
 
 SMW_ExtSprHurtMario:
   LDA.w $1490                           ; $32A469  star ($1490): erase/smoke; riding Yoshi ($187A): SMW_KnockMarioOffYoshi; else SMW_HurtPlayer
-  BNE CODE_32A4B5                       ; $32A46C
+  BNE SMW_ExtSprHurtMario_CheckExtSprite; $32A46C
   LDA.w $187A                           ; $32A46E
-  BEQ CODE_32A4AE                       ; $32A471
+  BEQ SMW_ExtSprHurtMario_CallHurtPlayer; $32A471
 
 SMW_KnockMarioOffYoshi:
   PHX                                   ; $32A473  Yoshi $18DF: state 2, sounds $03/$13, $187A=0, Mario Y speed $C0, $1497=$30
@@ -4704,12 +4704,12 @@ SMW_KnockMarioOffYoshi:
   STA.w $1497                           ; $32A4A9
   PLX                                   ; $32A4AC
   RTS                                   ; $32A4AD
-CODE_32A4AE:
+SMW_ExtSprHurtMario_CallHurtPlayer:
   JSL SMW_HurtPlayer                    ; $32A4AE
   RTS                                   ; $32A4B2
-DATA_32A4B3:
+SMW_KnockMarioOffYoshi_SprYSpeedTable:
   incbin "!baserom":$1924B3..$1924B5    ; $32A4B3-$32A4B4 (2 bytes)  read at $32:A499 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-CODE_32A4B5:
+SMW_ExtSprHurtMario_CheckExtSprite:
   LDA.w $170B,x                         ; $32A4B5
   CMP.b #$04                            ; $32A4B8
   BEQ SMW_ExtSprTurnToSmoke             ; $32A4BA
@@ -4736,15 +4736,15 @@ SMW_ExtSprTurnToSmokeTimerA:
   LDA.b #$01                            ; $32A4E3
   STA.w $170B,x                         ; $32A4E5
   RTS                                   ; $32A4E8
-DATA_32A4E9:
+SMW_GetExtSprClippingB_Temp04Table:
   incbin "!baserom":$1924E9..$1924F3    ; $32A4E9-$32A4F2 (10 bytes)  same bytes as USA $32:A4E9; USA evidence: read at $32:A520 ADC $A4E7,y; table; emulator reads every table to its end
-DATA_32A4F3:
+SMW_GetExtSprClippingB_Temp05Table:
 ; data, 12 bytes (extent guessed); from read at $32A535
   incbin "!baserom":$1924F3..$1924FF    ; $32A4F3-$32A4FE (12 bytes)  same bytes as USA $32:A4F3; USA evidence: read at $32:A520 ADC $A4E7,y, $32:A52C LDA $A4FF,y, $32:A535 ADC $A4F3,y, $32:A541 LDA $A50B,y; 3 tables; emulator reads every table to its end
-DATA_32A4FF:
+SMW_GetExtSprClippingB_Temp06Table:
 ; data, 12 bytes (extent guessed); from read at $32A52C
   incbin "!baserom":$1924FF..$19250B    ; $32A4FF-$32A50A (12 bytes)
-DATA_32A50B:
+SMW_GetExtSprClippingB_Temp07Table:
 ; data, 14 bytes (extent guessed); from read at $32A541
   incbin "!baserom":$19250B..$192519    ; $32A50B-$32A518 (14 bytes)
 
@@ -4757,16 +4757,16 @@ SMW_GetExtSprClippingB:
   LDA.w $1733,x                         ; $32A525
   ADC.b #$00                            ; $32A528
   STA.b $0A                             ; $32A52A
-  LDA.w DATA_32A4FF,y                   ; $32A52C
+  LDA.w SMW_GetExtSprClippingB_Temp06Table,y; $32A52C
   STA.b $06                             ; $32A52F
   LDA.w $1715,x                         ; $32A531
   CLC                                   ; $32A534
-  ADC.w DATA_32A4F3,y                   ; $32A535
+  ADC.w SMW_GetExtSprClippingB_Temp05Table,y; $32A535
   STA.b $05                             ; $32A538
   LDA.w $1729,x                         ; $32A53A
   ADC.b #$00                            ; $32A53D
   STA.b $0B                             ; $32A53F
-  LDA.w DATA_32A50B,y                   ; $32A541
+  LDA.w SMW_GetExtSprClippingB_Temp07Table,y; $32A541
   STA.b $07                             ; $32A544
   RTS                                   ; $32A546
 
@@ -4797,18 +4797,18 @@ SMW_ExtSprObjectInteract:
   STZ.b $0B                             ; $32A572
   STZ.w $1694                           ; $32A574
   LDA.w $140F                           ; $32A577
-  BNE CODE_32A5BC                       ; $32A57A
+  BNE SMW_ExtSprObjectInteract_CallExtSprCheckMap16; $32A57A
   LDA.w $0D9B                           ; $32A57C
-  BPL CODE_32A5BC                       ; $32A57F
+  BPL SMW_ExtSprObjectInteract_CallExtSprCheckMap16; $32A57F
   AND.b #$40                            ; $32A581
-  BEQ CODE_32A592                       ; $32A583
+  BEQ SMW_ExtSprObjectInteract_Set14B4  ; $32A583
   LDA.w $0D9B                           ; $32A585
   CMP.b #$C1                            ; $32A588
-  BEQ CODE_32A5BC                       ; $32A58A
+  BEQ SMW_ExtSprObjectInteract_CallExtSprCheckMap16; $32A58A
   LDA.w $1715,x                         ; $32A58C
   CMP.b #$A8                            ; $32A58F
   RTS                                   ; $32A591
-CODE_32A592:
+SMW_ExtSprObjectInteract_Set14B4:
   LDA.w $171F,x                         ; $32A592
   CLC                                   ; $32A595
   ADC.b #$04                            ; $32A596
@@ -4826,13 +4826,13 @@ CODE_32A592:
   JSL SMW_CheckTileAt14B4               ; $32A5B4
   LDX.w $15E9                           ; $32A5B8
   RTS                                   ; $32A5BB
-CODE_32A5BC:
+SMW_ExtSprObjectInteract_CallExtSprCheckMap16:
   JSR SMW_ExtSprCheckMap16              ; $32A5BC
   ROL.b $0E                             ; $32A5BF
   LDA.w $1693                           ; $32A5C1
   STA.b $0C                             ; $32A5C4
   LDA.b $5B                             ; $32A5C6
-  BPL CODE_32A60C                       ; $32A5C8
+  BPL SMW_ExtSprObjectInteract_Next     ; $32A5C8
   INC.b $0F                             ; $32A5CA
   LDA.w $171F,x                         ; $32A5CC
   PHA                                   ; $32A5CF
@@ -4864,7 +4864,7 @@ CODE_32A5BC:
   STA.w $1733,x                         ; $32A605
   PLA                                   ; $32A608
   STA.w $171F,x                         ; $32A609
-CODE_32A60C:
+SMW_ExtSprObjectInteract_Next:
   LDA.b $0E                             ; $32A60C
   CMP.b #$01                            ; $32A60E
   RTS                                   ; $32A610
@@ -4873,7 +4873,7 @@ SMW_ExtSprCheckMap16:
   LDA.b $0F                             ; $32A611  Map16 tile at the extended sprite (+4,+8) -> $1693, carry = solid
   INC                                   ; $32A613
   AND.b $5B                             ; $32A614
-  BEQ CODE_32A679                       ; $32A616
+  BEQ SMW_ExtSprCheckMap16_SetBlockY    ; $32A616
   LDA.w $1715,x                         ; $32A618
   CLC                                   ; $32A61B
   ADC.b #$08                            ; $32A61C
@@ -4883,7 +4883,7 @@ SMW_ExtSprCheckMap16:
   LDA.w $1729,x                         ; $32A624
   ADC.b #$00                            ; $32A627
   CMP.b $5D                             ; $32A629
-  BCS CODE_32A677                       ; $32A62B
+  BCS SMW_ExtSprCheckMap16_Return       ; $32A62B
   STA.b $03                             ; $32A62D
   STA.b $99                             ; $32A62F
   LDA.w $171F,x                         ; $32A631
@@ -4894,7 +4894,7 @@ SMW_ExtSprCheckMap16:
   LDA.w $1733,x                         ; $32A63B
   ADC.b #$00                            ; $32A63E
   CMP.b #$02                            ; $32A640
-  BCS CODE_32A677                       ; $32A642
+  BCS SMW_ExtSprCheckMap16_Return       ; $32A642
   STA.b $02                             ; $32A644
   STA.b $9B                             ; $32A646
   LDA.b $01                             ; $32A648
@@ -4907,24 +4907,24 @@ SMW_ExtSprCheckMap16:
   LDX.b $03                             ; $32A652
   LDA.l SMW_Map16ScreenLoV,x            ; $32A654
   LDY.b $0F                             ; $32A658
-  BEQ CODE_32A660                       ; $32A65A
+  BEQ SMW_ExtSprCheckMap16_CheckTemp0F  ; $32A65A
   LDA.l SMW_Map16ScreenLoV2,x           ; $32A65C
-CODE_32A660:
+SMW_ExtSprCheckMap16_CheckTemp0F:
   CLC                                   ; $32A660
   ADC.b $00                             ; $32A661
   STA.b $05                             ; $32A663
   LDA.l SMW_Map16ScreenHiV,x            ; $32A665
   LDY.b $0F                             ; $32A669
-  BEQ CODE_32A671                       ; $32A66B
+  BEQ SMW_ExtSprCheckMap16_SetTemp06    ; $32A66B
   LDA.l SMW_Map16ScreenHiV2,x           ; $32A66D
-CODE_32A671:
+SMW_ExtSprCheckMap16_SetTemp06:
   ADC.b $02                             ; $32A671
   STA.b $06                             ; $32A673
-  BRA CODE_32A6DB                       ; $32A675
-CODE_32A677:
+  BRA SMW_ExtSprCheckMap16_SetMap16Tile ; $32A675
+SMW_ExtSprCheckMap16_Return:
   CLC                                   ; $32A677
   RTS                                   ; $32A678
-CODE_32A679:
+SMW_ExtSprCheckMap16_SetBlockY:
   LDA.w $1715,x                         ; $32A679
   CLC                                   ; $32A67C
   ADC.b #$08                            ; $32A67D
@@ -4939,7 +4939,7 @@ CODE_32A679:
   SEC                                   ; $32A690
   SBC.b $1C                             ; $32A691
   CMP.b #$F0                            ; $32A693
-  BCS CODE_32A677                       ; $32A695
+  BCS SMW_ExtSprCheckMap16_Return       ; $32A695
   LDA.w $171F,x                         ; $32A697
   CLC                                   ; $32A69A
   ADC.b #$04                            ; $32A69B
@@ -4948,7 +4948,7 @@ CODE_32A679:
   LDA.w $1733,x                         ; $32A6A1
   ADC.b #$00                            ; $32A6A4
   CMP.b $5D                             ; $32A6A6
-  BCS CODE_32A677                       ; $32A6A8
+  BCS SMW_ExtSprCheckMap16_Return       ; $32A6A8
   STA.b $03                             ; $32A6AA
   STA.b $9B                             ; $32A6AC
   LDA.b $01                             ; $32A6AE
@@ -4961,20 +4961,20 @@ CODE_32A679:
   LDX.b $03                             ; $32A6B8
   LDA.l SMW_Map16ScreenLoH,x            ; $32A6BA
   LDY.b $0F                             ; $32A6BE
-  BEQ CODE_32A6C6                       ; $32A6C0
+  BEQ SMW_ExtSprCheckMap16_CheckTemp0F_2; $32A6C0
   LDA.l SMW_Map16ScreenLoH2,x           ; $32A6C2
-CODE_32A6C6:
+SMW_ExtSprCheckMap16_CheckTemp0F_2:
   CLC                                   ; $32A6C6
   ADC.b $00                             ; $32A6C7
   STA.b $05                             ; $32A6C9
   LDA.l SMW_Map16ScreenHiH,x            ; $32A6CB
   LDY.b $0F                             ; $32A6CF
-  BEQ CODE_32A6D7                       ; $32A6D1
+  BEQ SMW_ExtSprCheckMap16_SetTemp06_2  ; $32A6D1
   LDA.l SMW_Map16ScreenHiH2,x           ; $32A6D3
-CODE_32A6D7:
+SMW_ExtSprCheckMap16_SetTemp06_2:
   ADC.b $02                             ; $32A6D7
   STA.b $06                             ; $32A6D9
-CODE_32A6DB:
+SMW_ExtSprCheckMap16_SetMap16Tile:
   LDA.b #$7E                            ; $32A6DB
   STA.b $07                             ; $32A6DD
   LDX.w $15E9                           ; $32A6DF
@@ -4984,14 +4984,14 @@ CODE_32A6DB:
   LDA.b [$05]                           ; $32A6E9
   JSL SMW_RemapMap16ForPSwitch          ; $32A6EB
   CMP.b #$00                            ; $32A6EF
-  BEQ CODE_32A729                       ; $32A6F1
+  BEQ SMW_ExtSprCheckMap16_Return_3     ; $32A6F1
   LDA.w $1693                           ; $32A6F3
   CMP.b #$11                            ; $32A6F6
-  BCC CODE_32A72B                       ; $32A6F8
+  BCC SMW_ExtSprCheckMap16_CheckBlockY  ; $32A6F8
   CMP.b #$6E                            ; $32A6FA
-  BCC CODE_32A727                       ; $32A6FC
+  BCC SMW_ExtSprCheckMap16_Return_2     ; $32A6FC
   CMP.b #$D8                            ; $32A6FE
-  BCS CODE_32A735                       ; $32A700
+  BCS SMW_ExtSprCheckMap16_CheckBlockY_2; $32A700
   LDY.b $9A                             ; $32A702
   STY.b $0A                             ; $32A704
   LDY.b $98                             ; $32A706
@@ -4999,35 +4999,35 @@ CODE_32A6DB:
   JSL SMW_GetSlopeShapeIndex            ; $32A70A
   LDA.b $00                             ; $32A70E
   CMP.b #$0C                            ; $32A710
-  BCS CODE_32A718                       ; $32A712
+  BCS SMW_ExtSprCheckMap16_Set1694      ; $32A712
   CMP.b [$05],y                         ; $32A714
-  BCC CODE_32A729                       ; $32A716
-CODE_32A718:
+  BCC SMW_ExtSprCheckMap16_Return_3     ; $32A716
+SMW_ExtSprCheckMap16_Set1694:
   LDA.b [$05],y                         ; $32A718
   STA.w $1694                           ; $32A71A
   PHX                                   ; $32A71D
   LDX.b $08                             ; $32A71E
-  LDA.l DATA_30E57A,x                   ; $32A720
+  LDA.l SMW_SprCheckFloorCeiling_Table,x; $32A720
   PLX                                   ; $32A724
   STA.b $0B                             ; $32A725
-CODE_32A727:
+SMW_ExtSprCheckMap16_Return_2:
   SEC                                   ; $32A727
   RTS                                   ; $32A728
-CODE_32A729:
+SMW_ExtSprCheckMap16_Return_3:
   CLC                                   ; $32A729
   RTS                                   ; $32A72A
-CODE_32A72B:
+SMW_ExtSprCheckMap16_CheckBlockY:
   LDA.b $98                             ; $32A72B
   AND.b #$0F                            ; $32A72D
   CMP.b #$06                            ; $32A72F
-  BCS CODE_32A729                       ; $32A731
+  BCS SMW_ExtSprCheckMap16_Return_3     ; $32A731
   SEC                                   ; $32A733
   RTS                                   ; $32A734
-CODE_32A735:
+SMW_ExtSprCheckMap16_CheckBlockY_2:
   LDA.b $98                             ; $32A735
   AND.b #$0F                            ; $32A737
   CMP.b #$06                            ; $32A739
-  BCS CODE_32A729                       ; $32A73B
+  BCS SMW_ExtSprCheckMap16_Return_3     ; $32A73B
   LDA.w $1715,x                         ; $32A73D
   SEC                                   ; $32A740
   SBC.b #$02                            ; $32A741
@@ -5044,72 +5044,72 @@ SMW_InitLevelSprites:
   JSR SMW_ResetSpriteSlots              ; $32A754
   JSR SMW_LoadSpritesForFirstScreens    ; $32A757
   LDA.w $0D9B                           ; $32A75A
-  BMI CODE_32A763                       ; $32A75D
+  BMI SMW_InitLevelSprites_Check0DC1    ; $32A75D
   JSL SMW_RunSprites                    ; $32A75F
-CODE_32A763:
+SMW_InitLevelSprites_Check0DC1:
   LDA.w $0DC1                           ; $32A763
-  BEQ CODE_32A771                       ; $32A766
+  BEQ SMW_InitLevelSprites_Return       ; $32A766
   LDA.w $1B9B                           ; $32A768
-  BNE CODE_32A771                       ; $32A76B
+  BNE SMW_InitLevelSprites_Return       ; $32A76B
   JSL SMW_SpawnYoshiAtPlayer            ; $32A76D
-CODE_32A771:
+SMW_InitLevelSprites_Return:
   PLB                                   ; $32A771
   RTL                                   ; $32A772
-DATA_32A773:
+SMW_LoadSpritesListLoop_Index:
 ; data, 19 bytes (extent guessed); from read at $32A8E7
   incbin "!baserom":$192773..$192786    ; $32A773-$32A785 (19 bytes)  same bytes as USA $32:A773; USA evidence: read at $32:A80C ADC $A7F6,y, $32:A81A ADC $A7F6,y, $32:A823 ADC $A7F9,y, $32:A8E7 LDX $A773,y and 8 more; 9 tables, each to the next table; emulator reads 45 of 137 bytes
-DATA_32A786:
+SMW_LoadSpritesListLoop_Index_2:
 ; data, 19 bytes (extent guessed); from read at $32A8F6
   incbin "!baserom":$192786..$192799    ; $32A786-$32A798 (19 bytes)
-DATA_32A799:
+SMW_LoadSpritesListLoop_Index_3:
 ; data, 19 bytes (extent guessed); from read at $32A90F
   incbin "!baserom":$192799..$1927AC    ; $32A799-$32A7AB (19 bytes)
-DATA_32A7AC:
+SMW_LoadSpritesListLoop_Temp06Table:
 ; data, 19 bytes (extent guessed); from read at $32A8EA
   incbin "!baserom":$1927AC..$1927BF    ; $32A7AC-$32A7BE (19 bytes)
-DATA_32A7BF:
+SMW_LoadSpritesListLoop_Temp06Table_2:
 ; data, 19 bytes (extent guessed); from read at $32A8F9
   incbin "!baserom":$1927BF..$1927D2    ; $32A7BF-$32A7D1 (19 bytes)
-DATA_32A7D2:
+SMW_LoadSpritesListLoop_Limit:
 ; data, 18 bytes (extent guessed); from read at $32A8F1
   incbin "!baserom":$1927D2..$1927E4    ; $32A7D2-$32A7E3 (18 bytes)
-DATA_32A7E4:
+SMW_LoadSpritesListLoop_Limit_2:
 ; data, 18 bytes (extent guessed); from read at $32A900
   incbin "!baserom":$1927E4..$1927F6    ; $32A7E4-$32A7F5 (18 bytes)
-DATA_32A7F6:
+SMW_LoadSpritesInNextColumn_Temp00Table:
 ; data, 3 bytes (extent guessed); from read at $32A80C
   incbin "!baserom":$1927F6..$1927F9    ; $32A7F6-$32A7F8 (3 bytes)
-DATA_32A7F9:
+SMW_LoadSpritesInNextColumn_Table:
 ; data, 3 bytes (extent guessed); from read at $32A823
   incbin "!baserom":$1927F9..$1927FC    ; $32A7F9-$32A7FB (3 bytes)
 
 SMW_LoadSpritesAtScreenEdge:
   LDA.b $13                             ; $32A7FC  every other frame
   AND.b #$01                            ; $32A7FE
-  BNE CODE_32A84B                       ; $32A800
+  BNE SMW_LoadSpritesListLoop_Return    ; $32A800
 
 SMW_LoadSpritesInNextColumn:
   LDY.b $55                             ; $32A802  scans the level sprite list [$CE] for the column entering the view
   LDA.b $5B                             ; $32A804
   LSR                                   ; $32A806
-  BCC CODE_32A817                       ; $32A807
+  BCC SMW_LoadSpritesInNextColumn_SetTemp00; $32A807
   LDA.b $1C                             ; $32A809
   CLC                                   ; $32A80B
-  ADC.w DATA_32A7F6,y                   ; $32A80C
+  ADC.w SMW_LoadSpritesInNextColumn_Temp00Table,y; $32A80C
   AND.b #$F0                            ; $32A80F
   STA.b $00                             ; $32A811
   LDA.b $1D                             ; $32A813
-  BRA CODE_32A823                       ; $32A815
-CODE_32A817:
+  BRA SMW_LoadSpritesInNextColumn_CheckTable; $32A815
+SMW_LoadSpritesInNextColumn_SetTemp00:
   LDA.b $1A                             ; $32A817
   CLC                                   ; $32A819
-  ADC.w DATA_32A7F6,y                   ; $32A81A
+  ADC.w SMW_LoadSpritesInNextColumn_Temp00Table,y; $32A81A
   AND.b #$F0                            ; $32A81D
   STA.b $00                             ; $32A81F
   LDA.b $1B                             ; $32A821
-CODE_32A823:
-  ADC.w DATA_32A7F9,y                   ; $32A823
-  BMI CODE_32A84B                       ; $32A826
+SMW_LoadSpritesInNextColumn_CheckTable:
+  ADC.w SMW_LoadSpritesInNextColumn_Table,y; $32A823
+  BMI SMW_LoadSpritesListLoop_Return    ; $32A826
   STA.b $01                             ; $32A828
   LDX.b #$00                            ; $32A82A
   LDY.b #$01                            ; $32A82C
@@ -5117,7 +5117,7 @@ CODE_32A823:
 SMW_LoadSpritesListLoop:
   LDA.b [$CE],y                         ; $32A82E  next 3-byte entry of [$CE] (until $FF) whose screen matches $01
   CMP.b #$FF                            ; $32A830
-  BEQ CODE_32A84B                       ; $32A832
+  BEQ SMW_LoadSpritesListLoop_Return    ; $32A832
   ASL                                   ; $32A834
   ASL                                   ; $32A835
   ASL                                   ; $32A836
@@ -5128,22 +5128,22 @@ SMW_LoadSpritesListLoop:
   AND.b #$0F                            ; $32A83E
   ORA.b $02                             ; $32A840
   CMP.b $01                             ; $32A842
-  BCS CODE_32A84C                       ; $32A844
-CODE_32A846:
+  BCS SMW_LoadSpritesListLoop_Test      ; $32A844
+SMW_LoadSpritesListLoop_Loop:
   INY                                   ; $32A846
   INY                                   ; $32A847
   INX                                   ; $32A848
   BRA SMW_LoadSpritesListLoop           ; $32A849
-CODE_32A84B:
+SMW_LoadSpritesListLoop_Return:
   RTS                                   ; $32A84B
-CODE_32A84C:
-  BNE CODE_32A84B                       ; $32A84C
+SMW_LoadSpritesListLoop_Test:
+  BNE SMW_LoadSpritesListLoop_Return    ; $32A84C
   LDA.b [$CE],y                         ; $32A84E
   AND.b #$F0                            ; $32A850
   CMP.b $00                             ; $32A852
-  BNE CODE_32A846                       ; $32A854
+  BNE SMW_LoadSpritesListLoop_Loop      ; $32A854
   LDA.w $1938,x                         ; $32A856
-  BNE CODE_32A846                       ; $32A859
+  BNE SMW_LoadSpritesListLoop_Loop      ; $32A859
   STX.b $02                             ; $32A85B
   INC.w $1938,x                         ; $32A85D
   INY                                   ; $32A860
@@ -5151,10 +5151,10 @@ CODE_32A84C:
   STA.b $05                             ; $32A863
   DEY                                   ; $32A865
   CMP.b #$E7                            ; $32A866
-  BCC CODE_32A88C                       ; $32A868
+  BCC SMW_LoadSpritesListLoop_Test_2    ; $32A868
   LDA.w $143E                           ; $32A86A
   ORA.w $143F                           ; $32A86D
-  BNE CODE_32A88A                       ; $32A870
+  BNE SMW_LoadSpritesListLoop_Next      ; $32A870
   PHY                                   ; $32A872
   PHX                                   ; $32A873
   LDA.b $05                             ; $32A874
@@ -5169,11 +5169,11 @@ CODE_32A84C:
   JSL SMW_InitLayerScrollCommands       ; $32A884
   PLX                                   ; $32A888
   PLY                                   ; $32A889
-CODE_32A88A:
-  BRA CODE_32A846                       ; $32A88A
-CODE_32A88C:
+SMW_LoadSpritesListLoop_Next:
+  BRA SMW_LoadSpritesListLoop_Loop      ; $32A88A
+SMW_LoadSpritesListLoop_Test_2:
   CMP.b #$DE                            ; $32A88C
-  BNE CODE_32A89C                       ; $32A88E
+  BNE SMW_LoadSpritesListLoop_Test_3    ; $32A88E
   PHY                                   ; $32A890
   PHX                                   ; $32A891
   DEY                                   ; $32A892
@@ -5181,11 +5181,11 @@ CODE_32A88C:
   JSR SMW_LoadSpriteDEGroup             ; $32A895
   PLX                                   ; $32A898
   PLY                                   ; $32A899
-CODE_32A89A:
-  BRA CODE_32A846                       ; $32A89A
-CODE_32A89C:
+SMW_LoadSpritesListLoop_Loop_2:
+  BRA SMW_LoadSpritesListLoop_Loop      ; $32A89A
+SMW_LoadSpritesListLoop_Test_3:
   CMP.b #$E0                            ; $32A89C
-  BNE CODE_32A8AC                       ; $32A89E
+  BNE SMW_LoadSpritesListLoop_Test_4    ; $32A89E
   PHY                                   ; $32A8A0
   PHX                                   ; $32A8A1
   DEY                                   ; $32A8A2
@@ -5193,21 +5193,21 @@ CODE_32A89C:
   JSR SMW_LoadSpriteE0Group             ; $32A8A5
   PLX                                   ; $32A8A8
   PLY                                   ; $32A8A9
-  BRA CODE_32A89A                       ; $32A8AA
-CODE_32A8AC:
+  BRA SMW_LoadSpritesListLoop_Loop_2    ; $32A8AA
+SMW_LoadSpritesListLoop_Test_4:
   CMP.b #$CB                            ; $32A8AC
-  BCC CODE_32A8D4                       ; $32A8AE
+  BCC SMW_LoadSpritesListLoop_Test_6    ; $32A8AE
   CMP.b #$DA                            ; $32A8B0
-  BCS CODE_32A8C0                       ; $32A8B2
+  BCS SMW_LoadSpritesListLoop_Test_5    ; $32A8B2
   SEC                                   ; $32A8B4
   SBC.b #$CB                            ; $32A8B5
   INC                                   ; $32A8B7
   STA.w $18B9                           ; $32A8B8
   STZ.w $1938,x                         ; $32A8BB
-  BRA CODE_32A89A                       ; $32A8BE
-CODE_32A8C0:
+  BRA SMW_LoadSpritesListLoop_Loop_2    ; $32A8BE
+SMW_LoadSpritesListLoop_Test_5:
   CMP.b #$E1                            ; $32A8C0
-  BCC CODE_32A8D0                       ; $32A8C2
+  BCC SMW_LoadSpritesListLoop_Load09    ; $32A8C2
   PHX                                   ; $32A8C4
   PHY                                   ; $32A8C5
   DEY                                   ; $32A8C6
@@ -5215,72 +5215,72 @@ CODE_32A8C0:
   JSR SMW_LoadClusterSprCommand         ; $32A8C9
   PLY                                   ; $32A8CC
   PLX                                   ; $32A8CD
-  BRA CODE_32A89A                       ; $32A8CE
-CODE_32A8D0:
+  BRA SMW_LoadSpritesListLoop_Loop_2    ; $32A8CE
+SMW_LoadSpritesListLoop_Load09:
   LDA.b #$09                            ; $32A8D0
-  BRA CODE_32A8DF                       ; $32A8D2
-CODE_32A8D4:
+  BRA SMW_LoadSpritesListLoop_CheckTemp05; $32A8D2
+SMW_LoadSpritesListLoop_Test_6:
   CMP.b #$C9                            ; $32A8D4
-  BCC CODE_32A8DD                       ; $32A8D6
+  BCC SMW_LoadSpritesListLoop_Load01    ; $32A8D6
   JSR SMW_LoadShooter                   ; $32A8D8
-  BRA CODE_32A89A                       ; $32A8DB
-CODE_32A8DD:
+  BRA SMW_LoadSpritesListLoop_Loop_2    ; $32A8DB
+SMW_LoadSpritesListLoop_Load01:
   LDA.b #$01                            ; $32A8DD
-CODE_32A8DF:
+SMW_LoadSpritesListLoop_CheckTemp05:
   STA.b $04                             ; $32A8DF
   DEY                                   ; $32A8E1
   STY.b $03                             ; $32A8E2
   LDY.w $1692                           ; $32A8E4
-  LDX.w DATA_32A773,y                   ; $32A8E7
-  LDA.w DATA_32A7AC,y                   ; $32A8EA
+  LDX.w SMW_LoadSpritesListLoop_Index,y ; $32A8E7
+  LDA.w SMW_LoadSpritesListLoop_Temp06Table,y; $32A8EA
   STA.b $06                             ; $32A8ED
   LDA.b $05                             ; $32A8EF
-  CMP.w DATA_32A7D2,y                   ; $32A8F1
-  BNE CODE_32A8FE                       ; $32A8F4
-  LDX.w DATA_32A786,y                   ; $32A8F6
-  LDA.w DATA_32A7BF,y                   ; $32A8F9
+  CMP.w SMW_LoadSpritesListLoop_Limit,y ; $32A8F1
+  BNE SMW_LoadSpritesListLoop_CheckTemp05_2; $32A8F4
+  LDX.w SMW_LoadSpritesListLoop_Index_2,y; $32A8F6
+  LDA.w SMW_LoadSpritesListLoop_Temp06Table_2,y; $32A8F9
   STA.b $06                             ; $32A8FC
-CODE_32A8FE:
+SMW_LoadSpritesListLoop_CheckTemp05_2:
   LDA.b $05                             ; $32A8FE
-  CMP.w DATA_32A7E4,y                   ; $32A900
-  BNE CODE_32A916                       ; $32A903
+  CMP.w SMW_LoadSpritesListLoop_Limit_2,y; $32A900
+  BNE SMW_LoadSpritesListLoop_SetTemp0F ; $32A903
   CMP.b #$64                            ; $32A905
-  BNE CODE_32A90F                       ; $32A907
+  BNE SMW_LoadSpritesListLoop_SetTemp06 ; $32A907
   LDA.b $00                             ; $32A909
   AND.b #$10                            ; $32A90B
-  BEQ CODE_32A916                       ; $32A90D
-CODE_32A90F:
-  LDX.w DATA_32A799,y                   ; $32A90F
+  BEQ SMW_LoadSpritesListLoop_SetTemp0F ; $32A90D
+SMW_LoadSpritesListLoop_SetTemp06:
+  LDX.w SMW_LoadSpritesListLoop_Index_3,y; $32A90F
   LDA.b #$FF                            ; $32A912
   STA.b $06                             ; $32A914
-CODE_32A916:
+SMW_LoadSpritesListLoop_SetTemp0F:
   STX.b $0F                             ; $32A916
-CODE_32A918:
+SMW_LoadSpritesListLoop_Loop_3:
   LDA.w $14C8,x                         ; $32A918
-  BEQ CODE_32A93C                       ; $32A91B
+  BEQ SMW_LoadSpritesListLoop_CheckScreenMode; $32A91B
   DEX                                   ; $32A91D
   CPX.b $06                             ; $32A91E
-  BNE CODE_32A918                       ; $32A920
+  BNE SMW_LoadSpritesListLoop_Loop_3    ; $32A920
   LDA.b $05                             ; $32A922
   CMP.b #$7B                            ; $32A924
-  BNE CODE_32A936                       ; $32A926
+  BNE SMW_LoadSpritesListLoop_ClearSprLoadFlags; $32A926
   LDX.b $0F                             ; $32A928
-CODE_32A92A:
+SMW_LoadSpritesListLoop_Loop_4:
   LDA.w $167A,x                         ; $32A92A
   AND.b #$02                            ; $32A92D
-  BEQ CODE_32A93C                       ; $32A92F
+  BEQ SMW_LoadSpritesListLoop_CheckScreenMode; $32A92F
   DEX                                   ; $32A931
   CPX.b $06                             ; $32A932
-  BNE CODE_32A92A                       ; $32A934
-CODE_32A936:
+  BNE SMW_LoadSpritesListLoop_Loop_4    ; $32A934
+SMW_LoadSpritesListLoop_ClearSprLoadFlags:
   LDX.b $02                             ; $32A936
   STZ.w $1938,x                         ; $32A938
   RTS                                   ; $32A93B
-CODE_32A93C:
+SMW_LoadSpritesListLoop_CheckScreenMode:
   LDY.b $03                             ; $32A93C
   LDA.b $5B                             ; $32A93E
   LSR                                   ; $32A940
-  BCC CODE_32A95B                       ; $32A941
+  BCC SMW_LoadSpritesListLoop_SetSprY   ; $32A941
   LDA.b [$CE],y                         ; $32A943
   PHA                                   ; $32A945
   AND.b #$F0                            ; $32A946
@@ -5292,8 +5292,8 @@ CODE_32A93C:
   STA.b $D8,x                           ; $32A952
   LDA.b $01                             ; $32A954
   STA.w $14D4,x                         ; $32A956
-  BRA CODE_32A971                       ; $32A959
-CODE_32A95B:
+  BRA SMW_LoadSpritesListLoop_SetSprStatus; $32A959
+SMW_LoadSpritesListLoop_SetSprY:
   LDA.b [$CE],y                         ; $32A95B
   PHA                                   ; $32A95D
   AND.b #$F0                            ; $32A95E
@@ -5305,43 +5305,43 @@ CODE_32A95B:
   STA.b $E4,x                           ; $32A96A
   LDA.b $01                             ; $32A96C
   STA.w $14E0,x                         ; $32A96E
-CODE_32A971:
+SMW_LoadSpritesListLoop_SetSprStatus:
   INY                                   ; $32A971
   INY                                   ; $32A972
   LDA.b $04                             ; $32A973
   STA.w $14C8,x                         ; $32A975
   CMP.b #$09                            ; $32A978
   LDA.b [$CE],y                         ; $32A97A
-  BCC CODE_32A984                       ; $32A97C
+  BCC SMW_LoadSpritesListLoop_CheckOWProgress; $32A97C
   SEC                                   ; $32A97E
   SBC.b #$DA                            ; $32A97F
   CLC                                   ; $32A981
   ADC.b #$04                            ; $32A982
-CODE_32A984:
+SMW_LoadSpritesListLoop_CheckOWProgress:
   PHY                                   ; $32A984
   LDY.w $1EEB                           ; $32A985
-  BPL CODE_32A996                       ; $32A988
+  BPL SMW_LoadSpritesListLoop_SetSprID  ; $32A988
   CMP.b #$04                            ; $32A98A
-  BNE CODE_32A990                       ; $32A98C
+  BNE SMW_LoadSpritesListLoop_Test_7    ; $32A98C
   LDA.b #$07                            ; $32A98E
-CODE_32A990:
+SMW_LoadSpritesListLoop_Test_7:
   CMP.b #$05                            ; $32A990
-  BNE CODE_32A996                       ; $32A992
+  BNE SMW_LoadSpritesListLoop_SetSprID  ; $32A992
   LDA.b #$06                            ; $32A994
-CODE_32A996:
+SMW_LoadSpritesListLoop_SetSprID:
   STA.b $9E,x                           ; $32A996
   PLY                                   ; $32A998
   LDA.b $02                             ; $32A999
   STA.w $161A,x                         ; $32A99B
   LDA.w $14AE                           ; $32A99E
-  BEQ CODE_32A9C9                       ; $32A9A1
+  BEQ SMW_LoadSpritesListLoop_CallInitSpriteSlot; $32A9A1
   PHX                                   ; $32A9A3
   LDA.b $9E,x                           ; $32A9A4
   TAX                                   ; $32A9A6
   LDA.l SMW_SprTweaker190F,x            ; $32A9A7
   PLX                                   ; $32A9AB
   AND.b #$40                            ; $32A9AC
-  BNE CODE_32A9C9                       ; $32A9AE
+  BNE SMW_LoadSpritesListLoop_CallInitSpriteSlot; $32A9AE
   LDA.b #$21                            ; $32A9B0
   STA.b $9E,x                           ; $32A9B2
   LDA.b #$08                            ; $32A9B4
@@ -5351,10 +5351,10 @@ CODE_32A996:
   AND.b #$F1                            ; $32A9C0
   ORA.b #$02                            ; $32A9C2
   STA.w $15F6,x                         ; $32A9C4
-  BRA CODE_32A9CD                       ; $32A9C7
-CODE_32A9C9:
+  BRA SMW_LoadSpritesListLoop_Set15A0   ; $32A9C7
+SMW_LoadSpritesListLoop_CallInitSpriteSlot:
   JSL SMW_InitSpriteSlot                ; $32A9C9
-CODE_32A9CD:
+SMW_LoadSpritesListLoop_Set15A0:
   LDA.b #$01                            ; $32A9CD
   STA.w $15A0,x                         ; $32A9CF
   LDA.b #$04                            ; $32A9D2
@@ -5367,11 +5367,11 @@ CODE_32A9CD:
 SMW_FindFreeSpriteSlotLow:
   LDA.b #$02                            ; $32A9DE  same, top two slots excluded
   STA.b $0E                             ; $32A9E0
-  BRA CODE_32A9E6                       ; $32A9E2
+  BRA SMW_FindFreeSpriteSlot_CallSearchFreeSpriteSlot; $32A9E2
 
 SMW_FindFreeSpriteSlot:
   STZ.b $0E                             ; $32A9E4  Y = free slot (status 0) below the $1692 limit, or $FF
-CODE_32A9E6:
+SMW_FindFreeSpriteSlot_CallSearchFreeSpriteSlot:
   PHB                                   ; $32A9E6
   PHK                                   ; $32A9E7
   PLB                                   ; $32A9E8
@@ -5382,31 +5382,31 @@ CODE_32A9E6:
 
 SMW_SearchFreeSpriteSlot:
   LDY.w $1692                           ; $32A9EF
-  LDA.w DATA_32A7AC,y                   ; $32A9F2
+  LDA.w SMW_LoadSpritesListLoop_Temp06Table,y; $32A9F2
   STA.b $0F                             ; $32A9F5
-  LDA.w DATA_32A773,y                   ; $32A9F7
+  LDA.w SMW_LoadSpritesListLoop_Index,y ; $32A9F7
   SEC                                   ; $32A9FA
   SBC.b $0E                             ; $32A9FB
   TAY                                   ; $32A9FD
-CODE_32A9FE:
+SMW_SearchFreeSpriteSlot_Loop:
   LDA.w $14C8,y                         ; $32A9FE
-  BEQ CODE_32AA0A                       ; $32AA01
+  BEQ SMW_SearchFreeSpriteSlot_Return   ; $32AA01
   DEY                                   ; $32AA03
   CPY.b $0F                             ; $32AA04
-  BNE CODE_32A9FE                       ; $32AA06
+  BNE SMW_SearchFreeSpriteSlot_Loop     ; $32AA06
   LDY.b #$FF                            ; $32AA08
-CODE_32AA0A:
+SMW_SearchFreeSpriteSlot_Return:
   RTS                                   ; $32AA0A
-DATA_32AA0B:
+SMW_LoadClusterSprCommand_Table:
 ; data, 20 bytes (extent guessed); from read at $32AA97
   incbin "!baserom":$192A0B..$192A1F    ; $32AA0B-$32AA1E (20 bytes)  same bytes as USA $32:AA0B; USA evidence: two 20-byte position tables read at $32:AA97/$32:AAA8 with X = $13..0 (high/low nibbles to $1E66/$1E52...)
-DATA_32AA1F:
+SMW_LoadClusterSprCommand_Table_2:
 ; data, 20 bytes (extent guessed); from read at $32AAA8
   incbin "!baserom":$192A1F..$192A33    ; $32AA1F-$32AA32 (20 bytes)
 
 SMW_LoadClusterSprE4:
   LDX.b #$0E                            ; $32AA33  level sprite $E4: 15 cluster sprites type 8 at random X
-CODE_32AA35:
+SMW_LoadClusterSprE4_Loop:
   STZ.w $1E66,x                         ; $32AA35
   STZ.w $0F86,x                         ; $32AA38
   LDA.b #$08                            ; $32AA3B
@@ -5428,19 +5428,19 @@ CODE_32AA35:
   AND.b #$01                            ; $32AA5F
   STA.w $1E2A,x                         ; $32AA61
   DEX                                   ; $32AA64
-  BPL CODE_32AA35                       ; $32AA65
+  BPL SMW_LoadClusterSprE4_Loop         ; $32AA65
   RTS                                   ; $32AA67
-DATA_32AA68:
+SMW_LoadClusterSprCommand_1E16Table:
 ; data, 4 bytes (extent guessed); from read at $32AA78
   incbin "!baserom":$192A68..$192A6C    ; $32AA68-$32AA6B (4 bytes)  read at $32:AA78, up to the next known address; not read in the emulator runs
-CODE_32AA6C:
+SMW_LoadClusterSprCommand_SetSprStatus:
   LDA.b #$07                            ; $32AA6C
   STA.w $14CB                           ; $32AA6E
   LDX.b #$03                            ; $32AA71
-CODE_32AA73:
+SMW_LoadClusterSprCommand_Loop:
   LDA.b #$05                            ; $32AA73
   STA.w $1892,x                         ; $32AA75
-  LDA.w DATA_32AA68,x                   ; $32AA78
+  LDA.w SMW_LoadClusterSprCommand_1E16Table,x; $32AA78
   STA.w $1E16,x                         ; $32AA7B
   LDA.b #$F0                            ; $32AA7E
   STA.w $1E02,x                         ; $32AA80
@@ -5449,15 +5449,15 @@ CODE_32AA73:
   ASL                                   ; $32AA85
   STA.w $0F4A,x                         ; $32AA86
   DEX                                   ; $32AA89
-  BPL CODE_32AA73                       ; $32AA8A
+  BPL SMW_LoadClusterSprCommand_Loop    ; $32AA8A
   RTS                                   ; $32AA8C
-CODE_32AA8D:
+SMW_LoadClusterSprCommand_Clear190A:
   STZ.w $190A                           ; $32AA8D
   LDX.b #$13                            ; $32AA90
-CODE_32AA92:
+SMW_LoadClusterSprCommand_Loop_2:
   LDA.b #$07                            ; $32AA92
   STA.w $1892,x                         ; $32AA94
-  LDA.w DATA_32AA0B,x                   ; $32AA97
+  LDA.w SMW_LoadClusterSprCommand_Table,x; $32AA97
   PHA                                   ; $32AA9A
   AND.b #$F0                            ; $32AA9B
   STA.w $1E66,x                         ; $32AA9D
@@ -5467,7 +5467,7 @@ CODE_32AA92:
   ASL                                   ; $32AAA3
   ASL                                   ; $32AAA4
   STA.w $1E52,x                         ; $32AAA5
-  LDA.w DATA_32AA1F,x                   ; $32AAA8
+  LDA.w SMW_LoadClusterSprCommand_Table_2,x; $32AAA8
   PHA                                   ; $32AAAB
   AND.b #$F0                            ; $32AAAC
   STA.w $1E8E,x                         ; $32AAAE
@@ -5478,24 +5478,24 @@ CODE_32AA92:
   ASL                                   ; $32AAB5
   STA.w $1E7A,x                         ; $32AAB6
   DEX                                   ; $32AAB9
-  BPL CODE_32AA92                       ; $32AABA
+  BPL SMW_LoadClusterSprCommand_Loop_2  ; $32AABA
   RTS                                   ; $32AABC
-CODE_32AABD:
+SMW_LoadClusterSprCommand_GoToLoadClusterSprE4:
   JMP SMW_LoadClusterSprE4              ; $32AABD
 
 SMW_LoadClusterSprCommand:
   LDY.b #$01                            ; $32AAC0  level sprites $E1-$E6: sets $18B8, fills cluster slots $1892
   STY.w $18B8                           ; $32AAC2
   CMP.b #$E4                            ; $32AAC5
-  BEQ CODE_32AABD                       ; $32AAC7
+  BEQ SMW_LoadClusterSprCommand_GoToLoadClusterSprE4; $32AAC7
   CMP.b #$E6                            ; $32AAC9
-  BEQ CODE_32AA6C                       ; $32AACB
+  BEQ SMW_LoadClusterSprCommand_SetSprStatus; $32AACB
   CMP.b #$E5                            ; $32AACD
-  BEQ CODE_32AA8D                       ; $32AACF
+  BEQ SMW_LoadClusterSprCommand_Clear190A; $32AACF
   CMP.b #$E2                            ; $32AAD1
-  BCS CODE_32AB11                       ; $32AAD3
+  BCS SMW_LoadClusterSprCommand_Check18BA; $32AAD3
   LDX.b #$13                            ; $32AAD5
-CODE_32AAD7:
+SMW_LoadClusterSprCommand_Loop_3:
   STZ.w $1E66,x                         ; $32AAD7
   STZ.w $0F86,x                         ; $32AADA
   LDA.b #$03                            ; $32AADD
@@ -5518,25 +5518,25 @@ CODE_32AAD7:
   ADC.b #$00                            ; $32AB05
   STA.w $1E2A,x                         ; $32AB07
   DEX                                   ; $32AB0A
-  BPL CODE_32AAD7                       ; $32AB0B
+  BPL SMW_LoadClusterSprCommand_Loop_3  ; $32AB0B
   INC.w $18BA                           ; $32AB0D
   RTS                                   ; $32AB10
-CODE_32AB11:
+SMW_LoadClusterSprCommand_Check18BA:
   LDY.w $18BA                           ; $32AB11
   CPY.b #$02                            ; $32AB14
-  BCS CODE_32AB77                       ; $32AB16
+  BCS SMW_LoadClusterSprCommand_Return  ; $32AB16
   LDY.b #$01                            ; $32AB18
   CMP.b #$E2                            ; $32AB1A
-  BEQ CODE_32AB20                       ; $32AB1C
+  BEQ SMW_LoadClusterSprCommand_SetTemp0F; $32AB1C
   LDY.b #$FF                            ; $32AB1E
-CODE_32AB20:
+SMW_LoadClusterSprCommand_SetTemp0F:
   STY.b $0F                             ; $32AB20
   LDA.b #$09                            ; $32AB22
   STA.b $0E                             ; $32AB24
   LDX.b #$13                            ; $32AB26
-CODE_32AB28:
+SMW_LoadClusterSprCommand_Loop_4:
   LDA.w $1892,x                         ; $32AB28
-  BNE CODE_32AB71                       ; $32AB2B
+  BNE SMW_LoadClusterSprCommand_Test    ; $32AB2B
   LDA.b #$04                            ; $32AB2D
   STA.w $1892,x                         ; $32AB2F
   LDA.w $18BA                           ; $32AB32
@@ -5546,7 +5546,7 @@ CODE_32AB28:
   LDA.b $0F                             ; $32AB3D
   STA.w $0F4A,x                         ; $32AB3F
   STZ.b $0F                             ; $32AB42
-  BEQ CODE_32AB6D                       ; $32AB44
+  BEQ SMW_LoadClusterSprCommand_CheckTemp0E; $32AB44
   LDY.b $03                             ; $32AB46
   LDA.b [$CE],y                         ; $32AB48
   LDY.w $18BA                           ; $32AB4A
@@ -5564,15 +5564,15 @@ CODE_32AB28:
   STA.w $0FBA,y                         ; $32AB65
   LDA.b $02                             ; $32AB68
   STA.w $0FBC,y                         ; $32AB6A
-CODE_32AB6D:
+SMW_LoadClusterSprCommand_CheckTemp0E:
   DEC.b $0E                             ; $32AB6D
-  BMI CODE_32AB74                       ; $32AB6F
-CODE_32AB71:
+  BMI SMW_LoadClusterSprCommand_Inc18BA ; $32AB6F
+SMW_LoadClusterSprCommand_Test:
   DEX                                   ; $32AB71
-  BPL CODE_32AB28                       ; $32AB72
-CODE_32AB74:
+  BPL SMW_LoadClusterSprCommand_Loop_4  ; $32AB72
+SMW_LoadClusterSprCommand_Inc18BA:
   INC.w $18BA                           ; $32AB74
-CODE_32AB77:
+SMW_LoadClusterSprCommand_Return:
   RTS                                   ; $32AB77
 
 SMW_LoadShooter:
@@ -5581,21 +5581,21 @@ SMW_LoadShooter:
   STY.b $03                             ; $32AB7B
   STA.b $04                             ; $32AB7D
   LDX.b #$07                            ; $32AB7F
-CODE_32AB81:
+SMW_LoadShooter_Loop:
   LDA.w $1783,x                         ; $32AB81
-  BEQ CODE_32AB9E                       ; $32AB84
+  BEQ SMW_LoadShooter_SetShooter        ; $32AB84
   DEX                                   ; $32AB86
-  BPL CODE_32AB81                       ; $32AB87
+  BPL SMW_LoadShooter_Loop              ; $32AB87
   DEC.w $18FF                           ; $32AB89
-  BPL CODE_32AB93                       ; $32AB8C
+  BPL SMW_LoadShooter_SetSprLoadFlags   ; $32AB8C
   LDA.b #$07                            ; $32AB8E
   STA.w $18FF                           ; $32AB90
-CODE_32AB93:
+SMW_LoadShooter_SetSprLoadFlags:
   LDX.w $18FF                           ; $32AB93
   LDY.w $17B3,x                         ; $32AB96
   LDA.b #$00                            ; $32AB99
   STA.w $1938,y                         ; $32AB9B
-CODE_32AB9E:
+SMW_LoadShooter_SetShooter:
   LDY.b $03                             ; $32AB9E
   LDA.b $04                             ; $32ABA0
   SEC                                   ; $32ABA2
@@ -5603,7 +5603,7 @@ CODE_32AB9E:
   STA.w $1783,x                         ; $32ABA5
   LDA.b $5B                             ; $32ABA8
   LSR                                   ; $32ABAA
-  BCC CODE_32ABC7                       ; $32ABAB
+  BCC SMW_LoadShooter_Set178B           ; $32ABAB
   LDA.b [$CE],y                         ; $32ABAD
   PHA                                   ; $32ABAF
   AND.b #$F0                            ; $32ABB0
@@ -5615,8 +5615,8 @@ CODE_32AB9E:
   STA.w $178B,x                         ; $32ABBD
   LDA.b $01                             ; $32ABC0
   STA.w $1793,x                         ; $32ABC2
-  BRA CODE_32ABDF                       ; $32ABC5
-CODE_32ABC7:
+  BRA SMW_LoadShooter_Set17B3           ; $32ABC5
+SMW_LoadShooter_Set178B:
   LDA.b [$CE],y                         ; $32ABC7
   PHA                                   ; $32ABC9
   AND.b #$F0                            ; $32ABCA
@@ -5628,7 +5628,7 @@ CODE_32ABC7:
   STA.w $179B,x                         ; $32ABD7
   LDA.b $01                             ; $32ABDA
   STA.w $17A3,x                         ; $32ABDC
-CODE_32ABDF:
+SMW_LoadShooter_Set17B3:
   LDA.b $02                             ; $32ABDF
   STA.w $17B3,x                         ; $32ABE1
   LDA.b #$10                            ; $32ABE4
@@ -5642,28 +5642,28 @@ CODE_32ABDF:
 
 SMW_ResetSpriteSlots:
   LDX.b #$3F                            ; $32ABF2  clears load flags $1938, frees slots (keeps a carried sprite)
-CODE_32ABF4:
+SMW_ResetSpriteSlots_Loop:
   STZ.w $1938,x                         ; $32ABF4
   DEX                                   ; $32ABF7
-  BPL CODE_32ABF4                       ; $32ABF8
+  BPL SMW_ResetSpriteSlots_Loop         ; $32ABF8
   LDA.b #$FF                            ; $32ABFA
   STA.b $00                             ; $32ABFC
   LDX.b #$0B                            ; $32ABFE
-CODE_32AC00:
+SMW_ResetSpriteSlots_Loop_2:
   LDA.b #$FF                            ; $32AC00
   STA.w $161A,x                         ; $32AC02
   LDA.w $14C8,x                         ; $32AC05
   CMP.b #$0B                            ; $32AC08
-  BEQ CODE_32AC11                       ; $32AC0A
+  BEQ SMW_ResetSpriteSlots_SetTemp00    ; $32AC0A
   STZ.w $14C8,x                         ; $32AC0C
-  BRA CODE_32AC13                       ; $32AC0F
-CODE_32AC11:
+  BRA SMW_ResetSpriteSlots_Test         ; $32AC0F
+SMW_ResetSpriteSlots_SetTemp00:
   STX.b $00                             ; $32AC11
-CODE_32AC13:
+SMW_ResetSpriteSlots_Test:
   DEX                                   ; $32AC13
-  BPL CODE_32AC00                       ; $32AC14
+  BPL SMW_ResetSpriteSlots_Loop_2       ; $32AC14
   LDX.b $00                             ; $32AC16
-  BMI CODE_32AC48                       ; $32AC18
+  BMI SMW_ResetSpriteSlots_Next         ; $32AC18
   STZ.w $14C8,x                         ; $32AC1A
   LDA.b #$0B                            ; $32AC1D
   STA.w $14C8                           ; $32AC1F
@@ -5683,13 +5683,13 @@ CODE_32AC13:
   JSL SMW_InitSpriteSlot                ; $32AC40
   PLA                                   ; $32AC44
   STA.w $15F6                           ; $32AC45
-CODE_32AC48:
+SMW_ResetSpriteSlots_Next:
   REP.b #$10                            ; $32AC48
   LDX.w #$027A                          ; $32AC4A
-CODE_32AC4D:
+SMW_ResetSpriteSlots_Loop_3:
   STZ.w $1693,x                         ; $32AC4D
   DEX                                   ; $32AC50
-  BPL CODE_32AC4D                       ; $32AC51
+  BPL SMW_ResetSpriteSlots_Loop_3       ; $32AC51
   SEP.b #$10                            ; $32AC53
   STZ.w $143E                           ; $32AC55
   STZ.w $143F                           ; $32AC58
@@ -5698,7 +5698,7 @@ CODE_32AC4D:
 SMW_LoadSpritesForFirstScreens:
   LDA.b $5B                             ; $32AC5C  repeated column loads across the starting view
   LSR                                   ; $32AC5E
-  BCC CODE_32ACA1                       ; $32AC5F
+  BCC SMW_LoadSpritesForFirstScreens_Set55; $32AC5F
   LDA.b $55                             ; $32AC61
   PHA                                   ; $32AC63
   LDA.b #$01                            ; $32AC64
@@ -5713,7 +5713,7 @@ SMW_LoadSpritesForFirstScreens:
   SBC.b #$00                            ; $32AC73
   STA.b $1D                             ; $32AC75
   STZ.w $18B6                           ; $32AC77
-CODE_32AC7A:
+SMW_LoadSpritesForFirstScreens_Loop:
   JSR SMW_LoadSpritesInNextColumn       ; $32AC7A
   JSR SMW_LoadSpritesInNextColumn       ; $32AC7D
   LDA.b $1C                             ; $32AC80
@@ -5726,7 +5726,7 @@ CODE_32AC7A:
   INC.w $18B6                           ; $32AC8D
   LDA.w $18B6                           ; $32AC90
   CMP.b #$20                            ; $32AC93
-  BCC CODE_32AC7A                       ; $32AC95
+  BCC SMW_LoadSpritesForFirstScreens_Loop; $32AC95
   PLA                                   ; $32AC97
   STA.b $1D                             ; $32AC98
   PLA                                   ; $32AC9A
@@ -5734,7 +5734,7 @@ CODE_32AC7A:
   PLA                                   ; $32AC9D
   STA.b $55                             ; $32AC9E
   RTS                                   ; $32ACA0
-CODE_32ACA1:
+SMW_LoadSpritesForFirstScreens_Set55:
   LDA.b $55                             ; $32ACA1
   PHA                                   ; $32ACA3
   LDA.b #$01                            ; $32ACA4
@@ -5749,7 +5749,7 @@ CODE_32ACA1:
   SBC.b #$00                            ; $32ACB3
   STA.b $1B                             ; $32ACB5
   STZ.w $18B6                           ; $32ACB7
-CODE_32ACBA:
+SMW_LoadSpritesForFirstScreens_Loop_2:
   JSR SMW_LoadSpritesInNextColumn       ; $32ACBA
   JSR SMW_LoadSpritesInNextColumn       ; $32ACBD
   LDA.b $1A                             ; $32ACC0
@@ -5762,7 +5762,7 @@ CODE_32ACBA:
   INC.w $18B6                           ; $32ACCD
   LDA.w $18B6                           ; $32ACD0
   CMP.b #$20                            ; $32ACD3
-  BCC CODE_32ACBA                       ; $32ACD5
+  BCC SMW_LoadSpritesForFirstScreens_Loop_2; $32ACD5
   PLA                                   ; $32ACD7
   STA.b $1B                             ; $32ACD8
   PLA                                   ; $32ACDA
@@ -5774,11 +5774,11 @@ CODE_32ACBA:
 SMW_GiveScoreAtSpriteY:
   PHX                                   ; $32ACE1  same for slot Y
   TYX                                   ; $32ACE2
-  BRA CODE_32ACE6                       ; $32ACE3
+  BRA SMW_GiveScoreAtSprite_CallSpawnScoreSprite; $32ACE3
 
 SMW_GiveScoreAtSprite:
   PHX                                   ; $32ACE5  A = score index; spawns a score sprite above sprite X
-CODE_32ACE6:
+SMW_GiveScoreAtSprite_CallSpawnScoreSprite:
   CLC                                   ; $32ACE6
   ADC.b #$05                            ; $32ACE7
   JSL SMW_SpawnScoreSprite              ; $32ACE9
@@ -5803,14 +5803,14 @@ SMW_SpawnScoreSprite:
   SEC                                   ; $32AD0B
   SBC.b $1C                             ; $32AD0C
   CMP.b #$F0                            ; $32AD0E
-  BCC CODE_32AD22                       ; $32AD10
+  BCC SMW_SpawnScoreSprite_Set16ED      ; $32AD10
   LDA.w $16E7,y                         ; $32AD12
   ADC.b #$10                            ; $32AD15
   STA.w $16E7,y                         ; $32AD17
   LDA.w $16F9,y                         ; $32AD1A
   ADC.b #$00                            ; $32AD1D
   STA.w $16F9,y                         ; $32AD1F
-CODE_32AD22:
+SMW_SpawnScoreSprite_Set16ED:
   LDA.b $E4,x                           ; $32AD22
   STA.w $16ED,y                         ; $32AD24
   LDA.w $14E0,x                         ; $32AD27
@@ -5822,112 +5822,112 @@ CODE_32AD22:
 
 SMW_FindScoreSpriteSlot:
   LDY.b #$05                            ; $32AD34  Y = free $16E1 slot, else recycle via $18F7
-CODE_32AD36:
+SMW_FindScoreSpriteSlot_Loop:
   LDA.w $16E1,y                         ; $32AD36
-  BEQ CODE_32AD4B                       ; $32AD39
+  BEQ SMW_FindScoreSpriteSlot_Return    ; $32AD39
   DEY                                   ; $32AD3B
-  BPL CODE_32AD36                       ; $32AD3C
+  BPL SMW_FindScoreSpriteSlot_Loop      ; $32AD3C
   DEC.w $18F7                           ; $32AD3E
-  BPL CODE_32AD48                       ; $32AD41
+  BPL SMW_FindScoreSpriteSlot_Read18F7  ; $32AD41
   LDA.b #$05                            ; $32AD43
   STA.w $18F7                           ; $32AD45
-CODE_32AD48:
+SMW_FindScoreSpriteSlot_Read18F7:
   LDY.w $18F7                           ; $32AD48
-CODE_32AD4B:
+SMW_FindScoreSpriteSlot_Return:
   RTL                                   ; $32AD4B
-DATA_32AD4C:
+SMW_DrawScoreSprite_OAMTable:
 ; data, 22 bytes (extent guessed); from read at $32AEC5
   incbin "!baserom":$192D4C..$192D62    ; $32AD4C-$32AD61 (22 bytes)  same bytes as USA $32:AD4C; USA evidence: read at $32:AE1E ADC $AD78,y, $32:AE27 ADC $AD89,y, $32:AE42 AND $AD9A,y, $32:AE9B LDY $AD9E,x and 2 more; 6 tables, each to the next table; emulator reads 47 of 88 bytes
-DATA_32AD62:
+SMW_DrawScoreSprite_OAMTable_2:
 ; data, 22 bytes (extent guessed); from read at $32AECB
   incbin "!baserom":$192D62..$192D78    ; $32AD62-$32AD77 (22 bytes)
-DATA_32AD78:
+SMW_RunScoreSprite_0F34Table:
 ; data, 17 bytes (extent guessed); from read at $32AE1E
   incbin "!baserom":$192D78..$192D89    ; $32AD78-$32AD88 (17 bytes)
-DATA_32AD89:
+SMW_RunScoreSprite_0F35Table:
 ; data, 17 bytes (extent guessed); from read at $32AE27
   incbin "!baserom":$192D89..$192D9A    ; $32AD89-$32AD99 (17 bytes)
-DATA_32AD9A:
+SMW_RunScoreSprite_Table:
 ; data, 4 bytes (extent guessed); from read at $32AE42
   incbin "!baserom":$192D9A..$192D9E    ; $32AD9A-$32AD9D (4 bytes)
-DATA_32AD9E:
+SMW_DrawScoreSprite_Index:
 ; data, 6 bytes (extent guessed); from read at $32AE9B
   incbin "!baserom":$192D9E..$192DA4    ; $32AD9E-$32ADA3 (6 bytes)
 
 SMW_RunScoreSprites:
   BIT.w $0D9B                           ; $32ADA4  6 slots $16E1,x
-  BVC CODE_32ADB8                       ; $32ADA7
+  BVC SMW_RunScoreSprites_Load05        ; $32ADA7
   LDA.w $0D9B                           ; $32ADA9
   CMP.b #$C1                            ; $32ADAC
-  BEQ CODE_32ADC8                       ; $32ADAE
+  BEQ SMW_RunScoreSprites_Return        ; $32ADAE
   LDA.b #$F0                            ; $32ADB0
   STA.w $0205                           ; $32ADB2
   STA.w $0209                           ; $32ADB5
-CODE_32ADB8:
+SMW_RunScoreSprites_Load05:
   LDX.b #$05                            ; $32ADB8
-CODE_32ADBA:
+SMW_RunScoreSprites_Loop:
   STX.w $15E9                           ; $32ADBA
   LDA.w $16E1,x                         ; $32ADBD
-  BEQ CODE_32ADC5                       ; $32ADC0
+  BEQ SMW_RunScoreSprites_Test          ; $32ADC0
   JSR SMW_RunScoreSprite                ; $32ADC2
-CODE_32ADC5:
+SMW_RunScoreSprites_Test:
   DEX                                   ; $32ADC5
-  BPL CODE_32ADBA                       ; $32ADC6
-CODE_32ADC8:
+  BPL SMW_RunScoreSprites_Loop          ; $32ADC6
+SMW_RunScoreSprites_Return:
   RTS                                   ; $32ADC8
 
 SMW_RunScoreSprite:
   LDA.b $9D                             ; $32ADC9
-  BEQ CODE_32ADD0                       ; $32ADCB
+  BEQ SMW_RunScoreSprite_Check16FF      ; $32ADCB
   JMP SMW_DrawScoreSprite               ; $32ADCD
-CODE_32ADD0:
+SMW_RunScoreSprite_Check16FF:
   LDA.w $16FF,x                         ; $32ADD0
-  BNE CODE_32ADE4                       ; $32ADD3
+  BNE SMW_RunScoreSprite_Dec16FF        ; $32ADD3
   STZ.w $16E1,x                         ; $32ADD5
   RTS                                   ; $32ADD8
-DATA_32ADD9:
+SMW_DrawScoreSprite_Table:
   incbin "!baserom":$192DD9..$192DE4    ; $32ADD9-$32ADE3 (11 bytes)  read at $32:AEDC with a base just before it (index starts above 0); 1 of 11 bytes read in the emulator
-CODE_32ADE4:
+SMW_RunScoreSprite_Dec16FF:
   DEC.w $16FF,x                         ; $32ADE4
   CMP.b #$2A                            ; $32ADE7
-  BNE CODE_32AE38                       ; $32ADE9
+  BNE SMW_RunScoreSprite_CheckFrameCounter; $32ADE9
   LDY.w $16E1,x                         ; $32ADEB
   CPY.b #$0D                            ; $32ADEE
-  BCC CODE_32AE12                       ; $32ADF0
+  BCC SMW_RunScoreSprite_Set0F34        ; $32ADF0
   CPY.b #$11                            ; $32ADF2
-  BCC CODE_32AE03                       ; $32ADF4
+  BCC SMW_RunScoreSprite_Set18E4        ; $32ADF4
   PHX                                   ; $32ADF6
   PHY                                   ; $32ADF7
   LDA.w $ADCC,y                         ; $32ADF8
   JSL SMW_AddCoinsWithSound             ; $32ADFB
   PLY                                   ; $32ADFF
   PLX                                   ; $32AE00
-  BRA CODE_32AE12                       ; $32AE01
-CODE_32AE03:
+  BRA SMW_RunScoreSprite_Set0F34        ; $32AE01
+SMW_RunScoreSprite_Set18E4:
   LDA.w $ADCC,y                         ; $32AE03
   CLC                                   ; $32AE06
   ADC.w $18E4                           ; $32AE07
   STA.w $18E4                           ; $32AE0A
   STZ.w $18E5                           ; $32AE0D
-  BRA CODE_32AE35                       ; $32AE10
-CODE_32AE12:
+  BRA SMW_RunScoreSprite_Read15E9       ; $32AE10
+SMW_RunScoreSprite_Set0F34:
   LDA.w $0DB3                           ; $32AE12
   ASL                                   ; $32AE15
   ADC.w $0DB3                           ; $32AE16
   TAX                                   ; $32AE19
   LDA.w $0F34,x                         ; $32AE1A
   CLC                                   ; $32AE1D
-  ADC.w DATA_32AD78,y                   ; $32AE1E
+  ADC.w SMW_RunScoreSprite_0F34Table,y  ; $32AE1E
   STA.w $0F34,x                         ; $32AE21
   LDA.w $0F35,x                         ; $32AE24
-  ADC.w DATA_32AD89,y                   ; $32AE27
+  ADC.w SMW_RunScoreSprite_0F35Table,y  ; $32AE27
   STA.w $0F35,x                         ; $32AE2A
   LDA.w $0F36,x                         ; $32AE2D
   ADC.b #$00                            ; $32AE30
   STA.w $0F36,x                         ; $32AE32
-CODE_32AE35:
+SMW_RunScoreSprite_Read15E9:
   LDX.w $15E9                           ; $32AE35
-CODE_32AE38:
+SMW_RunScoreSprite_CheckFrameCounter:
   LDA.w $16FF,x                         ; $32AE38
   LSR                                   ; $32AE3B
   LSR                                   ; $32AE3C
@@ -5935,7 +5935,7 @@ CODE_32AE38:
   LSR                                   ; $32AE3E
   TAY                                   ; $32AE3F
   LDA.b $13                             ; $32AE40
-  AND.w DATA_32AD9A,y                   ; $32AE42
+  AND.w SMW_RunScoreSprite_Table,y      ; $32AE42
   BNE SMW_DrawScoreSprite               ; $32AE45
   LDA.w $16E7,x                         ; $32AE47
   TAY                                   ; $32AE4A
@@ -5969,22 +5969,22 @@ SMW_DrawScoreSprite:
   SBC.b $05                             ; $32AE7C
   PLP                                   ; $32AE7E
   ADC.b #$00                            ; $32AE7F
-  BNE CODE_32AEFB                       ; $32AE81
+  BNE SMW_DrawScoreSprite_Return        ; $32AE81
   LDA.w $16ED,x                         ; $32AE83
   CMP.b $04                             ; $32AE86
   LDA.w $16F3,x                         ; $32AE88
   SBC.b $05                             ; $32AE8B
-  BNE CODE_32AEFB                       ; $32AE8D
+  BNE SMW_DrawScoreSprite_Return        ; $32AE8D
   LDA.w $16E7,x                         ; $32AE8F
   CMP.b $02                             ; $32AE92
   LDA.w $16F9,x                         ; $32AE94
   SBC.b $03                             ; $32AE97
-  BNE CODE_32AEFB                       ; $32AE99
-  LDY.w DATA_32AD9E,x                   ; $32AE9B
+  BNE SMW_DrawScoreSprite_Return        ; $32AE99
+  LDY.w SMW_DrawScoreSprite_Index,x     ; $32AE9B
   BIT.w $0D9B                           ; $32AE9E
-  BVC CODE_32AEA5                       ; $32AEA1
+  BVC SMW_DrawScoreSprite_SetOAM        ; $32AEA1
   LDY.b #$04                            ; $32AEA3
-CODE_32AEA5:
+SMW_DrawScoreSprite_SetOAM:
   LDA.w $16E7,x                         ; $32AEA5
   SEC                                   ; $32AEA8
   SBC.b $02                             ; $32AEA9
@@ -6000,18 +6000,18 @@ CODE_32AEA5:
   PHX                                   ; $32AEC0
   LDA.w $16E1,x                         ; $32AEC1
   TAX                                   ; $32AEC4
-  LDA.w DATA_32AD4C,x                   ; $32AEC5
+  LDA.w SMW_DrawScoreSprite_OAMTable,x  ; $32AEC5
   STA.w $0202,y                         ; $32AEC8
-  LDA.w DATA_32AD62,x                   ; $32AECB
+  LDA.w SMW_DrawScoreSprite_OAMTable_2,x; $32AECB
   STA.w $0206,y                         ; $32AECE
   PLX                                   ; $32AED1
   PHY                                   ; $32AED2
   LDY.w $16E1,x                         ; $32AED3
   CPY.b #$0E                            ; $32AED6
   LDA.b #$08                            ; $32AED8
-  BCC CODE_32AEDF                       ; $32AEDA
+  BCC SMW_DrawScoreSprite_SetOAM_2      ; $32AEDA
   LDA.w $ADD4,y                         ; $32AEDC
-CODE_32AEDF:
+SMW_DrawScoreSprite_SetOAM_2:
   PLY                                   ; $32AEDF
   ORA.b #$30                            ; $32AEE0
   STA.w $0203,y                         ; $32AEE2
@@ -6025,10 +6025,10 @@ CODE_32AEDF:
   STA.w $0421,y                         ; $32AEF1
   LDA.w $16E1,x                         ; $32AEF4
   CMP.b #$11                            ; $32AEF7
-  BCS CODE_32AEFC                       ; $32AEF9
-CODE_32AEFB:
+  BCS SMW_DrawScoreSprite_SetOAM_3      ; $32AEF9
+SMW_DrawScoreSprite_Return:
   RTS                                   ; $32AEFB
-CODE_32AEFC:
+SMW_DrawScoreSprite_SetOAM_3:
   LDY.b #$4C                            ; $32AEFC
   LDA.w $16ED,x                         ; $32AEFE
   SEC                                   ; $32AF01
@@ -6053,10 +6053,10 @@ CODE_32AEFC:
   STA.w $0420,y                         ; $32AF25
   RTS                                   ; $32AF28
   incbin "!baserom":$192F29..$192F2D    ; $32AF29-$32AF2C (4 bytes)
-DATA_32AF2D:
+SMW_LoadSpriteE0Group_SprFrameTable:
 ; data, 3 bytes (extent guessed); from read at $32AF6D
   incbin "!baserom":$192F2D..$192F30    ; $32AF2D-$32AF2F (3 bytes)  same bytes as USA $32:AF2D; USA evidence: read at $32:AF6D LDA $AF2D,y, $32:AF73 LDA $AF30,y; 2 tables; emulator reads every byte
-DATA_32AF30:
+SMW_LoadSpriteE0Group_151CTable:
 ; data, 3 bytes (extent guessed); from read at $32AF73
   incbin "!baserom":$192F30..$192F33    ; $32AF30-$32AF32 (3 bytes)
 
@@ -6071,9 +6071,9 @@ SMW_LoadSpriteE0Group:
   STA.b $09                             ; $32AF3F
   LDA.b #$02                            ; $32AF41
   STA.b $04                             ; $32AF43
-CODE_32AF45:
+SMW_LoadSpriteE0Group_Loop:
   JSL SMW_FindFreeSpriteSlot            ; $32AF45
-  BMI CODE_32AF86                       ; $32AF49
+  BMI SMW_LoadSpriteE0Group_Return      ; $32AF49
   TYX                                   ; $32AF4B
   LDA.b #$01                            ; $32AF4C
   STA.w $14C8,x                         ; $32AF4E
@@ -6089,32 +6089,32 @@ CODE_32AF45:
   LDA.b $09                             ; $32AF66
   STA.w $14D4,x                         ; $32AF68
   LDY.b $04                             ; $32AF6B
-  LDA.w DATA_32AF2D,y                   ; $32AF6D
+  LDA.w SMW_LoadSpriteE0Group_SprFrameTable,y; $32AF6D
   STA.w $1602,x                         ; $32AF70
-  LDA.w DATA_32AF30,y                   ; $32AF73
+  LDA.w SMW_LoadSpriteE0Group_151CTable,y; $32AF73
   STA.w $151C,x                         ; $32AF76
   CPY.b #$02                            ; $32AF79
-  BNE CODE_32AF82                       ; $32AF7B
+  BNE SMW_LoadSpriteE0Group_CheckTemp04 ; $32AF7B
   LDA.b $02                             ; $32AF7D
   STA.w $161A,x                         ; $32AF7F
-CODE_32AF82:
+SMW_LoadSpriteE0Group_CheckTemp04:
   DEC.b $04                             ; $32AF82
-  BPL CODE_32AF45                       ; $32AF84
-CODE_32AF86:
+  BPL SMW_LoadSpriteE0Group_Loop        ; $32AF84
+SMW_LoadSpriteE0Group_Return:
   RTS                                   ; $32AF86
-DATA_32AF87:
+SMW_LoadSpriteDEGroup_SprXTable:
 ; data, 5 bytes (extent guessed); from read at $32AFC8
   incbin "!baserom":$192F87..$192F8C    ; $32AF87-$32AF8B (5 bytes)  same bytes as USA $32:AF87; USA evidence: read at $32:AFC8 ADC $AF87,y, $32:AFCF ADC $AF8C,y, $32:AFDE LDA $AF91,y, $32:AFE3 LDA $AF96,y and 1 more; 5 tables, each to the next table; not read in the emulator runs
-DATA_32AF8C:
+SMW_LoadSpriteDEGroup_SprXHighTable:
 ; data, 5 bytes (extent guessed); from read at $32AFCF
   incbin "!baserom":$192F8C..$192F91    ; $32AF8C-$32AF90 (5 bytes)
-DATA_32AF91:
+SMW_LoadSpriteDEGroup_SprYSpeedTable:
 ; data, 5 bytes (extent guessed); from read at $32AFDE
   incbin "!baserom":$192F91..$192F96    ; $32AF91-$32AF95 (5 bytes)
-DATA_32AF96:
+SMW_LoadSpriteDEGroup_SprStateTable:
 ; data, 5 bytes (extent guessed); from read at $32AFE3
   incbin "!baserom":$192F96..$192F9B    ; $32AF96-$32AF9A (5 bytes)
-DATA_32AF9B:
+SMW_LoadSpriteDEGroup_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32AFF4
   incbin "!baserom":$192F9B..$192F9D    ; $32AF9B-$32AF9C (2 bytes)
 
@@ -6129,9 +6129,9 @@ SMW_LoadSpriteDEGroup:
   STA.b $09                             ; $32AFA9
   LDA.b #$04                            ; $32AFAB
   STA.b $04                             ; $32AFAD
-CODE_32AFAF:
+SMW_LoadSpriteDEGroup_Loop:
   JSL SMW_FindFreeSpriteSlot            ; $32AFAF
-  BMI CODE_32AFFD                       ; $32AFB3
+  BMI SMW_LoadSpriteDEGroup_Return      ; $32AFB3
   TYX                                   ; $32AFB5
   LDA.b #$08                            ; $32AFB6
   STA.w $14C8,x                         ; $32AFB8
@@ -6141,41 +6141,41 @@ CODE_32AFAF:
   LDY.b $04                             ; $32AFC3
   LDA.b $00                             ; $32AFC5
   CLC                                   ; $32AFC7
-  ADC.w DATA_32AF87,y                   ; $32AFC8
+  ADC.w SMW_LoadSpriteDEGroup_SprXTable,y; $32AFC8
   STA.b $E4,x                           ; $32AFCB
   LDA.b $01                             ; $32AFCD
-  ADC.w DATA_32AF8C,y                   ; $32AFCF
+  ADC.w SMW_LoadSpriteDEGroup_SprXHighTable,y; $32AFCF
   STA.w $14E0,x                         ; $32AFD2
   LDA.b $08                             ; $32AFD5
   STA.b $D8,x                           ; $32AFD7
   LDA.b $09                             ; $32AFD9
   STA.w $14D4,x                         ; $32AFDB
-  LDA.w DATA_32AF91,y                   ; $32AFDE
+  LDA.w SMW_LoadSpriteDEGroup_SprYSpeedTable,y; $32AFDE
   STA.b $AA,x                           ; $32AFE1
-  LDA.w DATA_32AF96,y                   ; $32AFE3
+  LDA.w SMW_LoadSpriteDEGroup_SprStateTable,y; $32AFE3
   STA.b $C2,x                           ; $32AFE6
   CPY.b #$04                            ; $32AFE8
-  BNE CODE_32AFF1                       ; $32AFEA
+  BNE SMW_LoadSpriteDEGroup_CallSprGetMarioSideX_B32b; $32AFEA
   LDA.b $02                             ; $32AFEC
   STA.w $161A,x                         ; $32AFEE
-CODE_32AFF1:
+SMW_LoadSpriteDEGroup_CallSprGetMarioSideX_B32b:
   JSR SMW_SprGetMarioSideX_B32b         ; $32AFF1
-  LDA.w DATA_32AF9B,y                   ; $32AFF4
+  LDA.w SMW_LoadSpriteDEGroup_SprXSpeedTable,y; $32AFF4
   STA.b $B6,x                           ; $32AFF7
   DEC.b $04                             ; $32AFF9
-  BPL CODE_32AFAF                       ; $32AFFB
-CODE_32AFFD:
+  BPL SMW_LoadSpriteDEGroup_Loop        ; $32AFFB
+SMW_LoadSpriteDEGroup_Return:
   RTS                                   ; $32AFFD
 
 SMW_RunGenerator:
   LDA.w $18B9                           ; $32AFFE  one generator per level: $18B9
-  BEQ CODE_32B02A                       ; $32B001
+  BEQ SMW_RunGenerator_Return           ; $32B001
   LDY.b $9D                             ; $32B003
-  BNE CODE_32B02A                       ; $32B005
+  BNE SMW_RunGenerator_Return           ; $32B005
   DEC                                   ; $32B007
 ; Jump table indexed by the generator number $18B9 - 1.
   JSL SMW_JumpEngine                    ; $32B008
-DATA_32B00C:
+SMW_RunGenerator_Ptrs:
   dw SMW_Generator_SpawnSprite38        ; $32B00C
   dw SMW_Generator_SpawnFromTable       ; $32B00E
   dw SMW_Generator_SpawnFromTable       ; $32B010
@@ -6191,7 +6191,7 @@ DATA_32B00C:
   dw SMW_Generator_SpawnSprite1CMulti   ; $32B024
   dw SMW_Generator_SpawnSpriteB3        ; $32B026
   dw SMW_Generator_Disable              ; $32B028
-CODE_32B02A:
+SMW_RunGenerator_Return:
   RTS                                   ; $32B02A
 SMW_Generator_Set18BF:
   INC.w $18BF                           ; $32B02B  generator 8: INC $18BF, STZ $18C0
@@ -6203,9 +6203,9 @@ SMW_Generator_Disable:
 SMW_Generator_SpawnSpriteB3:
   LDA.b $14                             ; $32B036  generator $0E: every $80 frames, sound $17
   AND.b #$7F                            ; $32B038
-  BNE CODE_32B07B                       ; $32B03A
+  BNE SMW_Generator_SpawnSpriteB3_Return; $32B03A
   JSL SMW_FindFreeSpriteSlotLow         ; $32B03C
-  BMI CODE_32B07B                       ; $32B040
+  BMI SMW_Generator_SpawnSpriteB3_Return; $32B040
   TYX                                   ; $32B042
   LDA.b #$17                            ; $32B043
   STA.w $1DFC                           ; $32B045
@@ -6231,14 +6231,14 @@ SMW_Generator_SpawnSpriteB3:
   ADC.b #$00                            ; $32B073
   STA.w $14E0,x                         ; $32B075
   INC.w $157C,x                         ; $32B078
-CODE_32B07B:
+SMW_Generator_SpawnSpriteB3_Return:
   RTS                                   ; $32B07B
 SMW_Generator_SpawnSprite1C:
   LDA.b $14                             ; $32B07C  generator $0B: sound $09
   AND.b #$7F                            ; $32B07E
-  BNE CODE_32B0C8                       ; $32B080
+  BNE SMW_Generator_SpawnSprite1C_Return; $32B080
   JSL SMW_FindFreeSpriteSlotLow         ; $32B082
-  BMI CODE_32B0C8                       ; $32B086
+  BMI SMW_Generator_SpawnSprite1C_Return; $32B086
   LDA.b #$09                            ; $32B088
   STA.w $1DFC                           ; $32B08A
   TYX                                   ; $32B08D
@@ -6269,17 +6269,17 @@ SMW_Generator_SpawnSprite1C:
   STA.w $14E0,x                         ; $32B0C2
   TYA                                   ; $32B0C5
   STA.b $C2,x                           ; $32B0C6
-CODE_32B0C8:
+SMW_Generator_SpawnSprite1C_Return:
   RTS                                   ; $32B0C8
   incbin "!baserom":$1930C9..$1930CD    ; $32B0C9-$32B0CC (4 bytes)
 SMW_Generator_SpawnSprite1CMulti:
   LDA.b $14                             ; $32B0CD  generators $0C,$0D
   LSR                                   ; $32B0CF
-  BCS CODE_32B0F9                       ; $32B0D0
+  BCS SMW_Generator_SpawnSprite1CMulti_Return; $32B0D0
   LDA.w $18FE                           ; $32B0D2
   INC.w $18FE                           ; $32B0D5
   CMP.b #$A0                            ; $32B0D8
-  BNE CODE_32B0F9                       ; $32B0DA
+  BNE SMW_Generator_SpawnSprite1CMulti_Return; $32B0DA
   STZ.w $18FE                           ; $32B0DC
   LDA.b #$09                            ; $32B0DF
   STA.w $1DFC                           ; $32B0E1
@@ -6287,21 +6287,21 @@ SMW_Generator_SpawnSprite1CMulti:
   LDA.w $B0BD,y                         ; $32B0E7
   LDX.w $B0BF,y                         ; $32B0EA
   STA.b $0D                             ; $32B0ED
-CODE_32B0EF:
+SMW_Generator_SpawnSprite1CMulti_Loop:
   PHX                                   ; $32B0EF
   JSR SMW_GeneratorSpawnSprite1CAt      ; $32B0F0
   DEC.b $0D                             ; $32B0F3
   PLX                                   ; $32B0F5
   DEX                                   ; $32B0F6
-  BPL CODE_32B0EF                       ; $32B0F7
-CODE_32B0F9:
+  BPL SMW_Generator_SpawnSprite1CMulti_Loop; $32B0F7
+SMW_Generator_SpawnSprite1CMulti_Return:
   RTS                                   ; $32B0F9
-DATA_32B0FA:
+SMW_GeneratorSpawnSprite1CAt_SprXTable:
   incbin "!baserom":$1930FA..$193115    ; $32B0FA-$32B114 (27 bytes)  same bytes as USA $32:B0FA; USA evidence: read at $32:B12C LDA $B0FA,x, $32:B13C LDA $B103,x, $32:B14C LDA $B10C,x; 3 tables, each to the next table; not read in the emulator runs
 
 SMW_GeneratorSpawnSprite1CAt:
   JSL SMW_FindFreeSpriteSlotLow         ; $32B115  sprite $1C (status 8) at X offset $32B0FA,$0D from the camera
-  BMI CODE_32B152                       ; $32B119
+  BMI SMW_GeneratorSpawnSprite1CAt_Return; $32B119
   LDA.b #$1C                            ; $32B11B
   STA.w $009E,y                         ; $32B11D
   LDA.b #$08                            ; $32B120
@@ -6325,18 +6325,18 @@ SMW_GeneratorSpawnSprite1CAt:
   STA.w $14D4,y                         ; $32B149
   LDA.w $B10C,x                         ; $32B14C
   STA.w $00C2,y                         ; $32B14F
-CODE_32B152:
+SMW_GeneratorSpawnSprite1CAt_Return:
   RTS                                   ; $32B152
-DATA_32B153:
+SMW_Generator_SpawnSprite17_Table:
   incbin "!baserom":$193153..$193157    ; $32B153-$32B156 (4 bytes)  read at $32:B18E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_32B157:
+SMW_Generator_SpawnSprite17_Table_2:
   incbin "!baserom":$193157..$19315B    ; $32B157-$32B15A (4 bytes)  read at $32:B1A8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_Generator_SpawnSprite17:
   LDA.b $14                             ; $32B15B  generator 7: every $20 frames
   AND.b #$1F                            ; $32B15D
-  BNE CODE_32B1B7                       ; $32B15F
+  BNE SMW_Generator_SpawnSprite17_Return; $32B15F
   JSL SMW_FindFreeSpriteSlotLow         ; $32B161
-  BMI CODE_32B1B7                       ; $32B165
+  BMI SMW_Generator_SpawnSprite17_Return; $32B165
   TYX                                   ; $32B167
   LDA.b #$08                            ; $32B168
   STA.w $14C8,x                         ; $32B16A
@@ -6358,9 +6358,9 @@ SMW_Generator_SpawnSprite17:
   TAY                                   ; $32B18D
   LDA.w $B153,y                         ; $32B18E
   PLP                                   ; $32B191
-  BPL CODE_32B196                       ; $32B192
+  BPL SMW_Generator_SpawnSprite17_SetSprX; $32B192
   EOR.b #$FF                            ; $32B194
-CODE_32B196:
+SMW_Generator_SpawnSprite17_SetSprX:
   CLC                                   ; $32B196
   ADC.b $1A                             ; $32B197
   STA.b $E4,x                           ; $32B199
@@ -6372,23 +6372,23 @@ CODE_32B196:
   TAY                                   ; $32B1A7
   LDA.w $B157,y                         ; $32B1A8
   PLP                                   ; $32B1AB
-  BPL CODE_32B1B1                       ; $32B1AC
+  BPL SMW_Generator_SpawnSprite17_SetSprXSpeed; $32B1AC
   EOR.b #$FF                            ; $32B1AE
   INC                                   ; $32B1B0
-CODE_32B1B1:
+SMW_Generator_SpawnSprite17_SetSprXSpeed:
   STA.b $B6,x                           ; $32B1B1
   LDA.b #$B8                            ; $32B1B3
   STA.b $AA,x                           ; $32B1B5
-CODE_32B1B7:
+SMW_Generator_SpawnSprite17_Return:
   RTS                                   ; $32B1B7
-DATA_32B1B8:
+SMW_Generator_SpawnSprite1C_SprXTable:
   incbin "!baserom":$1931B8..$1931BC    ; $32B1B8-$32B1BB (4 bytes)  same bytes as USA $32:B1B8; USA evidence: read at $32:B0B8 ADC $B1B8,y, $32:B0BF ADC $B1BA,y, $32:B1F5 ADC $B1B8,y, $32:B1FC ADC $B1BA,y and 2 more; 2 tables; emulator reads every byte
 SMW_Generator_SpawnSprite71:
   LDA.b $14                             ; $32B1BC  generator 9
   AND.b #$3F                            ; $32B1BE
-  BNE CODE_32B206                       ; $32B1C0
+  BNE SMW_Generator_SpawnSprite71_Return; $32B1C0
   JSL SMW_FindFreeSpriteSlotLow         ; $32B1C2
-  BMI CODE_32B206                       ; $32B1C6
+  BMI SMW_Generator_SpawnSprite71_Return; $32B1C6
   TYX                                   ; $32B1C8
   LDA.b #$08                            ; $32B1C9
   STA.w $14C8,x                         ; $32B1CB
@@ -6418,14 +6418,14 @@ SMW_Generator_SpawnSprite71:
   STA.w $14E0,x                         ; $32B1FF
   TYA                                   ; $32B202
   STA.w $157C,x                         ; $32B203
-CODE_32B206:
+SMW_Generator_SpawnSprite71_Return:
   RTS                                   ; $32B206
 SMW_Generator_SpawnSprite9D:
   LDA.b $14                             ; $32B207  generator $0A
   AND.b #$7F                            ; $32B209
-  BNE CODE_32B259                       ; $32B20B
+  BNE SMW_Generator_SpawnSprite9D_Return; $32B20B
   JSL SMW_FindFreeSpriteSlotLow         ; $32B20D
-  BMI CODE_32B259                       ; $32B211
+  BMI SMW_Generator_SpawnSprite9D_Return; $32B211
   TYX                                   ; $32B213
   LDA.b #$08                            ; $32B214
   STA.w $14C8,x                         ; $32B216
@@ -6458,26 +6458,26 @@ SMW_Generator_SpawnSprite9D:
   TAY                                   ; $32B253
   LDA.w $B25A,y                         ; $32B254
   STA.b $C2,x                           ; $32B257
-CODE_32B259:
+SMW_Generator_SpawnSprite9D_Return:
   RTS                                   ; $32B259
-DATA_32B25A:
+SMW_Generator_SpawnSprite9D_SprStateTable:
   incbin "!baserom":$19325A..$19326C    ; $32B25A-$32B26B (18 bytes)  same bytes as USA $32:B25A; USA evidence: read at $32:B254 LDA $B25A,y, $32:B275 LDX $B263,y, $32:B278 LDA $B265,y, $32:B2AF LDA $B264,y and 2 more; 6 tables, each to the next table; not read in the emulator runs
 SMW_Generator_SpawnSprite41:
   LDA.b $14                             ; $32B26C  generators 5,6
   AND.b #$1F                            ; $32B26E
-  BNE CODE_32B2CF                       ; $32B270
+  BNE SMW_Generator_SpawnSprite41_Return; $32B270
   LDY.w $18B9                           ; $32B272
   LDX.w $B263,y                         ; $32B275
   LDA.w $B265,y                         ; $32B278
   STA.b $00                             ; $32B27B
-CODE_32B27D:
+SMW_Generator_SpawnSprite41_Loop:
   LDA.w $14C8,x                         ; $32B27D
-  BEQ CODE_32B288                       ; $32B280
+  BEQ SMW_Generator_SpawnSprite41_SetSprStatus; $32B280
   DEX                                   ; $32B282
   CPX.b $00                             ; $32B283
-  BNE CODE_32B27D                       ; $32B285
+  BNE SMW_Generator_SpawnSprite41_Loop  ; $32B285
   RTS                                   ; $32B287
-CODE_32B288:
+SMW_Generator_SpawnSprite41_SetSprStatus:
   LDA.b #$08                            ; $32B288
   STA.w $14C8,x                         ; $32B28A
   LDA.b #$41                            ; $32B28D
@@ -6507,20 +6507,20 @@ CODE_32B288:
   LDA.w $B25D,y                         ; $32B2C7
   STA.b $B6,x                           ; $32B2CA
   INC.w $151C,x                         ; $32B2CC
-CODE_32B2CF:
+SMW_Generator_SpawnSprite41_Return:
   RTS                                   ; $32B2CF
-DATA_32B2D0:
+SMW_Generator_SpawnSprite38_SprXTable:
   incbin "!baserom":$1932D0..$1932D2    ; $32B2D0-$32B2D1 (2 bytes)  read at $32:B309 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_32B2D2:
+SMW_Generator_SpawnSprite38_SprXHighTable:
   incbin "!baserom":$1932D2..$1932D4    ; $32B2D2-$32B2D3 (2 bytes)  read at $32:B313 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_32B2D4:
+SMW_Generator_SpawnSprite38_SprXSpeedTable:
   incbin "!baserom":$1932D4..$1932D6    ; $32B2D4-$32B2D5 (2 bytes)  read at $32:B319 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_Generator_SpawnSprite38:
   LDA.b $14                             ; $32B2D6  generator 1
   AND.b #$3F                            ; $32B2D8
-  BNE CODE_32B31E                       ; $32B2DA
+  BNE SMW_Generator_SpawnSprite38_Return; $32B2DA
   JSL SMW_FindFreeSpriteSlotLow         ; $32B2DC
-  BMI CODE_32B31E                       ; $32B2E0
+  BMI SMW_Generator_SpawnSprite38_Return; $32B2E0
   TYX                                   ; $32B2E2
   LDA.b #$08                            ; $32B2E3
   STA.w $14C8,x                         ; $32B2E5
@@ -6547,29 +6547,29 @@ SMW_Generator_SpawnSprite38:
   STA.w $14E0,x                         ; $32B316
   LDA.w $B2D4,y                         ; $32B319
   STA.b $B6,x                           ; $32B31C
-CODE_32B31E:
+SMW_Generator_SpawnSprite38_Return:
   RTS                                   ; $32B31E
-DATA_32B31F:
+SMW_Generator_SpawnFromTable_SprIDTable:
   incbin "!baserom":$19331F..$193325    ; $32B31F-$32B324 (6 bytes)  read at $32:B348 with a base just before it (index starts above 0); not read in the emulator runs
-DATA_32B325:
+SMW_Generator_SpawnFromTable_SprXSpeedTable:
   incbin "!baserom":$193325..$193329    ; $32B325-$32B328 (4 bytes)  read at $32:B376 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_Generator_SpawnFromTable:
   LDA.b $14                             ; $32B329  generators 2-4: random side, sprite number by $18B9
   AND.b #$7F                            ; $32B32B
-  BNE CODE_32B386                       ; $32B32D
+  BNE SMW_Generator_SpawnFromTable_Return; $32B32D
   JSL SMW_FindFreeSpriteSlotLow         ; $32B32F
-  BMI CODE_32B386                       ; $32B333
+  BMI SMW_Generator_SpawnFromTable_Return; $32B333
   TYX                                   ; $32B335
   LDA.b #$08                            ; $32B336
   STA.w $14C8,x                         ; $32B338
   JSL SMW_GetRandom                     ; $32B33B
   LSR                                   ; $32B33F
   LDY.w $18B9                           ; $32B340
-  BCC CODE_32B348                       ; $32B343
+  BCC SMW_Generator_SpawnFromTable_SetSprID; $32B343
   INY                                   ; $32B345
   INY                                   ; $32B346
   INY                                   ; $32B347
-CODE_32B348:
+SMW_Generator_SpawnFromTable_SetSprID:
   LDA.w $B31D,y                         ; $32B348
   STA.b $9E,x                           ; $32B34B
   JSL SMW_InitSpriteSlot                ; $32B34D
@@ -6601,31 +6601,31 @@ CODE_32B348:
   PLP                                   ; $32B380
   ADC.b #$00                            ; $32B381
   STA.w $14E0,x                         ; $32B383
-CODE_32B386:
+SMW_Generator_SpawnFromTable_Return:
   RTS                                   ; $32B386
 
 SMW_RunShooters:
   LDA.b $9D                             ; $32B387  8 slots $1783,x, timer $17AB,x
   BNE SMW_Shooter_03                    ; $32B389
   LDX.b #$07                            ; $32B38B
-CODE_32B38D:
+SMW_RunShooters_Loop:
   STX.w $15E9                           ; $32B38D
   LDA.w $1783,x                         ; $32B390
-  BEQ CODE_32B3A7                       ; $32B393
+  BEQ SMW_RunShooters_Test              ; $32B393
   LDY.w $17AB,x                         ; $32B395
-  BEQ CODE_32B3A4                       ; $32B398
+  BEQ SMW_RunShooters_CallRunShooter    ; $32B398
   PHA                                   ; $32B39A
   LDA.b $13                             ; $32B39B
   LSR                                   ; $32B39D
-  BCC CODE_32B3A3                       ; $32B39E
+  BCC SMW_RunShooters_Next              ; $32B39E
   DEC.w $17AB,x                         ; $32B3A0
-CODE_32B3A3:
+SMW_RunShooters_Next:
   PLA                                   ; $32B3A3
-CODE_32B3A4:
+SMW_RunShooters_CallRunShooter:
   JSR SMW_RunShooter                    ; $32B3A4
-CODE_32B3A7:
+SMW_RunShooters_Test:
   DEX                                   ; $32B3A7
-  BPL CODE_32B38D                       ; $32B3A8
+  BPL SMW_RunShooters_Loop              ; $32B3A8
 SMW_Shooter_03:
   RTS                                   ; $32B3AA
 
@@ -6633,13 +6633,13 @@ SMW_RunShooter:
   DEC                                   ; $32B3AB
 ; Jump table indexed by the shooter number $1783,x - 1.
   JSL SMW_JumpEngine                    ; $32B3AC
-DATA_32B3B0:
+SMW_RunShooter_Ptrs:
   dw SMW_Shooter_SpawnSprite1C          ; $32B3B0
   dw SMW_Shooter_SpawnSprite44          ; $32B3B2
   dw SMW_Shooter_03                     ; $32B3B4
 SMW_Shooter_SpawnSprite44:
   LDA.w $17AB,x                         ; $32B3B6  shooter 2: sprite $44 plus extended sprite 8
-  BNE CODE_32B42C                       ; $32B3B9
+  BNE SMW_Shooter_SpawnSprite44_Return  ; $32B3B9
   LDA.b #$50                            ; $32B3BB
   STA.w $17AB,x                         ; $32B3BD
   LDA.w $178B,x                         ; $32B3C0
@@ -6658,9 +6658,9 @@ SMW_Shooter_SpawnSprite44:
   CLC                                   ; $32B3DE
   ADC.b #$10                            ; $32B3DF
   CMP.b #$20                            ; $32B3E1
-  BCC CODE_32B42C                       ; $32B3E3
+  BCC SMW_Shooter_SpawnSprite44_Return  ; $32B3E3
   JSL SMW_FindFreeSpriteSlotLow         ; $32B3E5
-  BMI CODE_32B42C                       ; $32B3E9
+  BMI SMW_Shooter_SpawnSprite44_Return  ; $32B3E9
   LDA.b #$08                            ; $32B3EB
   STA.w $14C8,y                         ; $32B3ED
   LDA.b #$44                            ; $32B3F0
@@ -6684,14 +6684,14 @@ SMW_Shooter_SpawnSprite44:
   STA.w $1540,x                         ; $32B41E
   PLX                                   ; $32B421
   LDY.b #$07                            ; $32B422
-CODE_32B424:
+SMW_Shooter_SpawnSprite44_Loop:
   LDA.w $170B,y                         ; $32B424
-  BEQ CODE_32B42D                       ; $32B427
+  BEQ SMW_Shooter_SpawnSprite44_SetExtSprite; $32B427
   DEY                                   ; $32B429
-  BPL CODE_32B424                       ; $32B42A
-CODE_32B42C:
+  BPL SMW_Shooter_SpawnSprite44_Loop    ; $32B42A
+SMW_Shooter_SpawnSprite44_Return:
   RTS                                   ; $32B42C
-CODE_32B42D:
+SMW_Shooter_SpawnSprite44_SetExtSprite:
   LDA.b #$08                            ; $32B42D
   STA.w $170B,y                         ; $32B42F
   LDA.w $179B,x                         ; $32B432
@@ -6716,38 +6716,38 @@ CODE_32B42D:
   STA.w $1747,y                         ; $32B45F
   PLX                                   ; $32B462
   RTS                                   ; $32B463
-DATA_32B464:
+SMW_Shooter_SpawnSprite44_1747Table:
   incbin "!baserom":$193464..$193466    ; $32B464-$32B465 (2 bytes)  same bytes as USA $32:B464; USA evidence: read at $32:B45C LDA $B464,x; table; emulator reads every table to its end
 SMW_Shooter_SpawnSprite1C:
   LDA.w $17AB,x                         ; $32B466  shooter 1: every $60 frames, sound $09, sprite $1C + smoke
-  BNE CODE_32B4DD                       ; $32B469
+  BNE SMW_Shooter_SpawnSprite1C_Return  ; $32B469
   LDA.b #$60                            ; $32B46B
   STA.w $17AB,x                         ; $32B46D
   LDA.w $178B,x                         ; $32B470
   CMP.b $1C                             ; $32B473
   LDA.w $1793,x                         ; $32B475
   SBC.b $1D                             ; $32B478
-  BNE CODE_32B4DD                       ; $32B47A
+  BNE SMW_Shooter_SpawnSprite1C_Return  ; $32B47A
   LDA.w $179B,x                         ; $32B47C
   CMP.b $1A                             ; $32B47F
   LDA.w $17A3,x                         ; $32B481
   SBC.b $1B                             ; $32B484
-  BNE CODE_32B4DD                       ; $32B486
+  BNE SMW_Shooter_SpawnSprite1C_Return  ; $32B486
   LDA.w $179B,x                         ; $32B488
   SEC                                   ; $32B48B
   SBC.b $1A                             ; $32B48C
   CLC                                   ; $32B48E
   ADC.b #$10                            ; $32B48F
   CMP.b #$10                            ; $32B491
-  BCC CODE_32B4DD                       ; $32B493
+  BCC SMW_Shooter_SpawnSprite1C_Return  ; $32B493
   LDA.b $94                             ; $32B495
   SBC.w $179B,x                         ; $32B497
   CLC                                   ; $32B49A
   ADC.b #$11                            ; $32B49B
   CMP.b #$22                            ; $32B49D
-  BCC CODE_32B4DD                       ; $32B49F
+  BCC SMW_Shooter_SpawnSprite1C_Return  ; $32B49F
   JSL SMW_FindFreeSpriteSlotLow         ; $32B4A1
-  BMI CODE_32B4DD                       ; $32B4A5
+  BMI SMW_Shooter_SpawnSprite1C_Return  ; $32B4A5
   LDA.b #$09                            ; $32B4A7
   STA.w $1DFC                           ; $32B4A9
   LDA.b #$01                            ; $32B4AC
@@ -6770,20 +6770,20 @@ SMW_Shooter_SpawnSprite1C:
   JSL SMW_InitSpriteSlot                ; $32B4D5
   PLX                                   ; $32B4D9
   JSR SMW_ShooterSpawnSmoke             ; $32B4DA
-CODE_32B4DD:
+SMW_Shooter_SpawnSprite1C_Return:
   RTS                                   ; $32B4DD
 
 SMW_ShooterSpawnSmoke:
   LDY.b #$03                            ; $32B4DE  smoke type 1 (timer $1B) beside the shooter, side by Mario's X
-CODE_32B4E0:
+SMW_ShooterSpawnSmoke_Loop:
   LDA.w $17C0,y                         ; $32B4E0
-  BEQ CODE_32B4EB                       ; $32B4E3
+  BEQ SMW_ShooterSpawnSmoke_SetSmokeSprite; $32B4E3
   DEY                                   ; $32B4E5
-  BPL CODE_32B4E0                       ; $32B4E6
+  BPL SMW_ShooterSpawnSmoke_Loop        ; $32B4E6
   RTS                                   ; $32B4E8
-DATA_32B4E9:
+SMW_ShooterSpawnSmoke_17C8Table:
   incbin "!baserom":$1934E9..$1934EB    ; $32B4E9-$32B4EA (2 bytes)  same bytes as USA $32:B4E9; USA evidence: read at $32:B510 ADC $B4E9,x; table; emulator reads every byte
-CODE_32B4EB:
+SMW_ShooterSpawnSmoke_SetSmokeSprite:
   LDA.b #$01                            ; $32B4EB
   STA.w $17C0,y                         ; $32B4ED
   LDA.w $178B,x                         ; $32B4F0
@@ -6797,9 +6797,9 @@ CODE_32B4EB:
   LDA.b $95                             ; $32B504
   SBC.w $17A3,x                         ; $32B506
   LDX.b #$00                            ; $32B509
-  BCC CODE_32B50E                       ; $32B50B
+  BCC SMW_ShooterSpawnSmoke_Set17C8     ; $32B50B
   INX                                   ; $32B50D
-CODE_32B50E:
+SMW_ShooterSpawnSmoke_Set17C8:
   PLA                                   ; $32B50E
   CLC                                   ; $32B50F
   ADC.w $B4E9,x                         ; $32B510
@@ -6833,10 +6833,10 @@ SMW_BounceSprApplyYSpeed:
   LSR                                   ; $32B53B
   CMP.b #$08                            ; $32B53C
   LDY.b #$00                            ; $32B53E
-  BCC CODE_32B545                       ; $32B540
+  BCC SMW_BounceSprApplyYSpeed_Set16A1  ; $32B540
   ORA.b #$F0                            ; $32B542
   DEY                                   ; $32B544
-CODE_32B545:
+SMW_BounceSprApplyYSpeed_Set16A1:
   PLP                                   ; $32B545
   ADC.w $16A1,x                         ; $32B546
   STA.w $16A1,x                         ; $32B549
@@ -6871,10 +6871,10 @@ SMW_ExtSprApplyYSpeed:
   LSR                                   ; $32B576
   LSR                                   ; $32B577
   CMP.b #$08                            ; $32B578
-  BCC CODE_32B57F                       ; $32B57A
+  BCC SMW_ExtSprApplyYSpeed_Set1715     ; $32B57A
   ORA.b #$F0                            ; $32B57C
   DEY                                   ; $32B57E
-CODE_32B57F:
+SMW_ExtSprApplyYSpeed_Set1715:
   PLP                                   ; $32B57F
   ADC.w $1715,x                         ; $32B580
   STA.w $1715,x                         ; $32B583
@@ -6900,10 +6900,10 @@ SMW_SpinCoinApplyYSpeed:
   LSR                                   ; $32B5A4
   LSR                                   ; $32B5A5
   CMP.b #$08                            ; $32B5A6
-  BCC CODE_32B5AD                       ; $32B5A8
+  BCC SMW_SpinCoinApplyYSpeed_Set17D4   ; $32B5A8
   ORA.b #$F0                            ; $32B5AA
   DEY                                   ; $32B5AC
-CODE_32B5AD:
+SMW_SpinCoinApplyYSpeed_Set17D4:
   PLP                                   ; $32B5AD
   ADC.w $17D4,x                         ; $32B5AE
   STA.w $17D4,x                         ; $32B5B1
@@ -6937,16 +6937,16 @@ SMW_MinorExtApplyYSpeed:
   LSR                                   ; $32B5DC
   LSR                                   ; $32B5DD
   CMP.b #$08                            ; $32B5DE
-  BCC CODE_32B5E4                       ; $32B5E0
+  BCC SMW_MinorExtApplyYSpeed_Set17FC   ; $32B5E0
   ORA.b #$F0                            ; $32B5E2
-CODE_32B5E4:
+SMW_MinorExtApplyYSpeed_Set17FC:
   PLP                                   ; $32B5E4
   ADC.w $17FC,x                         ; $32B5E5
   STA.w $17FC,x                         ; $32B5E8
   RTS                                   ; $32B5EB
-DATA_32B5EC:
+SMW_MinorExtApplyYSpeed_Data:
   incbin "!baserom":$1935EC..$193630    ; $32B5EC-$32B62F (68 bytes)  same bytes as USA $32:B5EC; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
-DATA_32B630:
+SMW_Spr70_MainBody_SprTweak1662Table:
 ; data, 6 bytes (extent guessed); from read at $32B64B
   incbin "!baserom":$193630..$193636    ; $32B630-$32B635 (6 bytes)  same bytes as USA $32:B630; USA evidence: read at $32:B64B LDA $B630,y; table; emulator reads every byte
 
@@ -6959,72 +6959,72 @@ SMW_Spr70_MainBody:
   PHX                                   ; $32B63E
   LDX.b #$04                            ; $32B63F
   LDY.b #$00                            ; $32B641
-CODE_32B643:
+SMW_Spr70_MainBody_Loop:
   LSR                                   ; $32B643
-  BCC CODE_32B647                       ; $32B644
+  BCC SMW_Spr70_MainBody_Test           ; $32B644
   INY                                   ; $32B646
-CODE_32B647:
+SMW_Spr70_MainBody_Test:
   DEX                                   ; $32B647
-  BPL CODE_32B643                       ; $32B648
+  BPL SMW_Spr70_MainBody_Loop           ; $32B648
   PLX                                   ; $32B64A
-  LDA.w DATA_32B630,y                   ; $32B64B
+  LDA.w SMW_Spr70_MainBody_SprTweak1662Table,y; $32B64B
   STA.w $1662,x                         ; $32B64E
   PLB                                   ; $32B651
   RTL                                   ; $32B652
-DATA_32B653:
+SMW_Spr70_Draw_Table:
 ; data, 4 bytes (extent guessed); from read at $32B70B
   incbin "!baserom":$193653..$193657    ; $32B653-$32B656 (4 bytes)  same bytes as USA $32:B653; USA evidence: read at $32:B6D2 LDA $B663,y, $32:B70B AND $B653,y, $32:B713 AND $B657,y, $32:B71A AND $B65B,y and 2 more; 6 tables, each to the next table; emulator reads 29 of 31 bytes
-DATA_32B657:
+SMW_Spr70_Draw_Temp00Table:
 ; data, 4 bytes (extent guessed); from read at $32B713
   incbin "!baserom":$193657..$19365B    ; $32B657-$32B65A (4 bytes)
-DATA_32B65B:
+SMW_Spr70_Draw_SprStateTable:
 ; data, 4 bytes (extent guessed); from read at $32B71A
   incbin "!baserom":$19365B..$19365F    ; $32B65B-$32B65E (4 bytes)
-DATA_32B65F:
+SMW_Spr70_DrawSegments_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32B763
   incbin "!baserom":$19365F..$193663    ; $32B65F-$32B662 (4 bytes)
-DATA_32B663:
+SMW_Spr70_Draw_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32B6D2
   incbin "!baserom":$193663..$193665    ; $32B663-$32B664 (2 bytes)
-DATA_32B665:
+SMW_Spr70_DrawSegments_Temp03Table:
 ; data, 13 bytes (extent guessed); from read at $32B73E
   incbin "!baserom":$193665..$193672    ; $32B665-$32B671 (13 bytes)
 
 SMW_Spr70_Draw:
   LDA.w $1534,x                         ; $32B672  one tile when $1534 set, else SMW_Spr70_DrawSegments
-  BNE CODE_32B681                       ; $32B675
+  BNE SMW_Spr70_Draw_CallSprDrawOneTile_Long; $32B675
   LDA.w $14C8,x                         ; $32B677
   CMP.b #$08                            ; $32B67A
-  BEQ CODE_32B6A7                       ; $32B67C
+  BEQ SMW_Spr70_Draw_CheckSprState      ; $32B67C
   JMP SMW_Spr70_DrawSegments            ; $32B67E
-CODE_32B681:
+SMW_Spr70_Draw_CallSprDrawOneTile_Long:
   JSL SMW_SprDrawOneTile_Long           ; $32B681
   LDY.w $15EA,x                         ; $32B685
   LDA.b $C2,x                           ; $32B688
   CMP.b #$01                            ; $32B68A
   LDA.b #$8A                            ; $32B68C
-  BCC CODE_32B692                       ; $32B68E
+  BCC SMW_Spr70_Draw_SetOAM             ; $32B68E
   LDA.b #$E8                            ; $32B690
-CODE_32B692:
+SMW_Spr70_Draw_SetOAM:
   STA.w $0302,y                         ; $32B692
   LDA.w $14C8,x                         ; $32B695
   CMP.b #$08                            ; $32B698
-  BNE CODE_32B6A6                       ; $32B69A
+  BNE SMW_Spr70_Draw_Return             ; $32B69A
   JSR SMW_SprApplyYSpeed_B32            ; $32B69C
   INC.b $AA,x                           ; $32B69F
   INC.b $AA,x                           ; $32B6A1
   JSR SMW_SprEraseIfOffscreen_B32       ; $32B6A3
-CODE_32B6A6:
+SMW_Spr70_Draw_Return:
   RTS                                   ; $32B6A6
-CODE_32B6A7:
+SMW_Spr70_Draw_CheckSprState:
   LDA.b $C2,x                           ; $32B6A7
-  BNE CODE_32B6AF                       ; $32B6A9
-CODE_32B6AB:
+  BNE SMW_Spr70_Draw_Test               ; $32B6A9
+SMW_Spr70_Draw_ClearSprStatus:
   STZ.w $14C8,x                         ; $32B6AB
   RTS                                   ; $32B6AE
-CODE_32B6AF:
+SMW_Spr70_Draw_Test:
   CMP.b #$20                            ; $32B6AF
-  BCS CODE_32B6AB                       ; $32B6B1
+  BCS SMW_Spr70_Draw_ClearSprStatus     ; $32B6B1
   LDA.b $9D                             ; $32B6B3
   BNE SMW_Spr70_DrawSegments            ; $32B6B5
   JSR SMW_SprEraseIfOffscreen_B32       ; $32B6B7
@@ -7032,55 +7032,55 @@ CODE_32B6AF:
   INC.w $1570,x                         ; $32B6BE
   LDA.w $1570,x                         ; $32B6C1
   AND.b #$7F                            ; $32B6C4
-  BNE CODE_32B6CF                       ; $32B6C6
+  BNE SMW_Spr70_Draw_SetSprXSpeed       ; $32B6C6
   JSR SMW_SprGetMarioSideX_B32          ; $32B6C8
   TYA                                   ; $32B6CB
   STA.w $157C,x                         ; $32B6CC
-CODE_32B6CF:
+SMW_Spr70_Draw_SetSprXSpeed:
   LDY.w $157C,x                         ; $32B6CF
-  LDA.w DATA_32B663,y                   ; $32B6D2
+  LDA.w SMW_Spr70_Draw_SprXSpeedTable,y ; $32B6D2
   STA.b $B6,x                           ; $32B6D5
   JSR SMW_SprApplyXSpeed_B32            ; $32B6D7
   JSR SMW_SprApplyYSpeed_B32            ; $32B6DA
   LDA.b $AA,x                           ; $32B6DD
   CMP.b #$40                            ; $32B6DF
-  BPL CODE_32B6E8                       ; $32B6E1
+  BPL SMW_Spr70_Draw_CallSprObjectInteract_Long; $32B6E1
   CLC                                   ; $32B6E3
   ADC.b #$02                            ; $32B6E4
   STA.b $AA,x                           ; $32B6E6
-CODE_32B6E8:
+SMW_Spr70_Draw_CallSprObjectInteract_Long:
   JSL SMW_SprObjectInteract_Long        ; $32B6E8
   LDA.w $1588,x                         ; $32B6EC
   AND.b #$04                            ; $32B6EF
-  BEQ CODE_32B6F5                       ; $32B6F1
+  BEQ SMW_Spr70_Draw_CheckSprBlocked    ; $32B6F1
   STZ.b $AA,x                           ; $32B6F3
-CODE_32B6F5:
+SMW_Spr70_Draw_CheckSprBlocked:
   LDA.w $1588,x                         ; $32B6F5
   AND.b #$03                            ; $32B6F8
-  BEQ CODE_32B704                       ; $32B6FA
+  BEQ SMW_Spr70_Draw_CallSprHitByKickedSprite; $32B6FA
   LDA.w $157C,x                         ; $32B6FC
   EOR.b #$01                            ; $32B6FF
   STA.w $157C,x                         ; $32B701
-CODE_32B704:
+SMW_Spr70_Draw_CallSprHitByKickedSprite:
   JSR SMW_SprHitByKickedSprite          ; $32B704
   LDY.b #$00                            ; $32B707
-CODE_32B709:
+SMW_Spr70_Draw_Loop:
   LDA.b $C2,x                           ; $32B709
-  AND.w DATA_32B653,y                   ; $32B70B
-  BNE CODE_32B721                       ; $32B70E
+  AND.w SMW_Spr70_Draw_Table,y          ; $32B70B
+  BNE SMW_Spr70_Draw_Test_2             ; $32B70E
   LDA.b $C2,x                           ; $32B710
   PHA                                   ; $32B712
-  AND.w DATA_32B657,y                   ; $32B713
+  AND.w SMW_Spr70_Draw_Temp00Table,y    ; $32B713
   STA.b $00                             ; $32B716
   PLA                                   ; $32B718
   LSR                                   ; $32B719
-  AND.w DATA_32B65B,y                   ; $32B71A
+  AND.w SMW_Spr70_Draw_SprStateTable,y  ; $32B71A
   ORA.b $00                             ; $32B71D
   STA.b $C2,x                           ; $32B71F
-CODE_32B721:
+SMW_Spr70_Draw_Test_2:
   INY                                   ; $32B721
   CPY.b #$04                            ; $32B722
-  BNE CODE_32B709                       ; $32B724
+  BNE SMW_Spr70_Draw_Loop               ; $32B724
 
 SMW_Spr70_DrawSegments:
   JSR SMW_SprGetDrawInfo_B32            ; $32B726  segments by bits of $C2,x, offsets from frame $1540
@@ -7094,13 +7094,13 @@ SMW_Spr70_DrawSegments:
   LDA.w $151C,x                         ; $32B736
   STA.b $04                             ; $32B739
   LDY.w $1540,x                         ; $32B73B
-  LDA.w DATA_32B665,y                   ; $32B73E
+  LDA.w SMW_Spr70_DrawSegments_Temp03Table,y; $32B73E
   STA.b $03                             ; $32B741
   STZ.b $05                             ; $32B743
   LDY.w $15EA,x                         ; $32B745
   PHX                                   ; $32B748
   LDX.b #$04                            ; $32B749
-CODE_32B74B:
+SMW_Spr70_DrawSegments_Loop:
   STX.b $06                             ; $32B74B
   LDA.b $14                             ; $32B74D
   LSR                                   ; $32B74F
@@ -7112,28 +7112,28 @@ CODE_32B74B:
   TAX                                   ; $32B757
   LDA.b $07                             ; $32B758
   CMP.b #$01                            ; $32B75A
-  BNE CODE_32B760                       ; $32B75C
+  BNE SMW_Spr70_DrawSegments_SetOAM     ; $32B75C
   LDX.b #$00                            ; $32B75E
-CODE_32B760:
+SMW_Spr70_DrawSegments_SetOAM:
   LDA.b $00                             ; $32B760
   CLC                                   ; $32B762
-  ADC.w DATA_32B65F,x                   ; $32B763
+  ADC.w SMW_Spr70_DrawSegments_OAMTable,x; $32B763
   STA.w $0300,y                         ; $32B766
   LDX.b $06                             ; $32B769
   LDA.b $01                             ; $32B76B
   LSR.b $02                             ; $32B76D
-  BCC CODE_32B781                       ; $32B76F
+  BCC SMW_Spr70_DrawSegments_SetTemp01  ; $32B76F
   LSR.b $04                             ; $32B771
-  BCS CODE_32B77B                       ; $32B773
+  BCS SMW_Spr70_DrawSegments_SetOAM_2   ; $32B773
   PHA                                   ; $32B775
   LDA.b $03                             ; $32B776
   STA.b $05                             ; $32B778
   PLA                                   ; $32B77A
-CODE_32B77B:
+SMW_Spr70_DrawSegments_SetOAM_2:
   SEC                                   ; $32B77B
   SBC.b $05                             ; $32B77C
   STA.w $0301,y                         ; $32B77E
-CODE_32B781:
+SMW_Spr70_DrawSegments_SetTemp01:
   LDA.b $01                             ; $32B781
   SEC                                   ; $32B783
   SBC.b #$10                            ; $32B784
@@ -7141,9 +7141,9 @@ CODE_32B781:
   LDA.b $02                             ; $32B788
   LSR                                   ; $32B78A
   LDA.b #$E8                            ; $32B78B
-  BCS CODE_32B791                       ; $32B78D
+  BCS SMW_Spr70_DrawSegments_SetOAM_3   ; $32B78D
   LDA.b #$8A                            ; $32B78F
-CODE_32B791:
+SMW_Spr70_DrawSegments_SetOAM_3:
   STA.w $0302,y                         ; $32B791
   LDA.b #$05                            ; $32B794
   ORA.b $64                             ; $32B796
@@ -7153,7 +7153,7 @@ CODE_32B791:
   INY                                   ; $32B79D
   INY                                   ; $32B79E
   DEX                                   ; $32B79F
-  BPL CODE_32B74B                       ; $32B7A0
+  BPL SMW_Spr70_DrawSegments_Loop       ; $32B7A0
   PLX                                   ; $32B7A2
   LDA.b #$04                            ; $32B7A3
   LDY.b #$02                            ; $32B7A5
@@ -7164,14 +7164,14 @@ SMW_FinishOAMWrite_Long_Near:
 
 SMW_SprHitByKickedSprite:
   LDY.b #$09                            ; $32B7AC  checks kicked sprites (status $0A) against this sprite
-CODE_32B7AE:
+SMW_SprHitByKickedSprite_Loop:
   TYA                                   ; $32B7AE
   EOR.b $13                             ; $32B7AF
   LSR                                   ; $32B7B1
-  BCS CODE_32B7D2                       ; $32B7B2
+  BCS SMW_SprHitByKickedSprite_Test     ; $32B7B2
   LDA.w $14C8,y                         ; $32B7B4
   CMP.b #$0A                            ; $32B7B7
-  BNE CODE_32B7D2                       ; $32B7B9
+  BNE SMW_SprHitByKickedSprite_Test     ; $32B7B9
   PHB                                   ; $32B7BB
   LDA.b #$33                            ; $32B7BC
   PHA                                   ; $32B7BE
@@ -7183,15 +7183,15 @@ CODE_32B7AE:
   JSL SMW_GetSprClippingB               ; $32B7C7
   JSL SMW_CheckForContact               ; $32B7CB
   PLB                                   ; $32B7CF
-  BCS CODE_32B7D6                       ; $32B7D0
-CODE_32B7D2:
+  BCS SMW_SprHitByKickedSprite_Check1558; $32B7D0
+SMW_SprHitByKickedSprite_Test:
   DEY                                   ; $32B7D2
-  BPL CODE_32B7AE                       ; $32B7D3
-CODE_32B7D5:
+  BPL SMW_SprHitByKickedSprite_Loop     ; $32B7D3
+SMW_SprHitByKickedSprite_Return:
   RTS                                   ; $32B7D5
-CODE_32B7D6:
+SMW_SprHitByKickedSprite_Check1558:
   LDA.w $1558,x                         ; $32B7D6
-  BNE CODE_32B7D5                       ; $32B7D9
+  BNE SMW_SprHitByKickedSprite_Return   ; $32B7D9
   LDA.w $00D8,y                         ; $32B7DB
   SEC                                   ; $32B7DE
   SBC.b $D8,x                           ; $32B7DF
@@ -7205,23 +7205,23 @@ CODE_32B7D6:
 SMW_Spr70_RemoveHitSegment:
   LDY.b #$00                            ; $32B7ED  A = hit Y offset -> segment 0-4, clears its bit in $C2,x via $32B824
   CMP.b #$09                            ; $32B7EF
-  BMI CODE_32B803                       ; $32B7F1
+  BMI SMW_Spr70_RemoveHitSegment_SetSprState; $32B7F1
   INY                                   ; $32B7F3
   CMP.b #$19                            ; $32B7F4
-  BMI CODE_32B803                       ; $32B7F6
+  BMI SMW_Spr70_RemoveHitSegment_SetSprState; $32B7F6
   INY                                   ; $32B7F8
   CMP.b #$29                            ; $32B7F9
-  BMI CODE_32B803                       ; $32B7FB
+  BMI SMW_Spr70_RemoveHitSegment_SetSprState; $32B7FB
   INY                                   ; $32B7FD
   CMP.b #$39                            ; $32B7FE
-  BMI CODE_32B803                       ; $32B800
+  BMI SMW_Spr70_RemoveHitSegment_SetSprState; $32B800
   INY                                   ; $32B802
-CODE_32B803:
+SMW_Spr70_RemoveHitSegment_SetSprState:
   LDA.b $C2,x                           ; $32B803
-  AND.w DATA_32B824,y                   ; $32B805
+  AND.w SMW_Spr70_RemoveHitSegment_SprStateTable,y; $32B805
   STA.b $C2,x                           ; $32B808
   STA.w $151C,x                         ; $32B80A
-  LDA.w DATA_32B829,y                   ; $32B80D
+  LDA.w SMW_Spr70_RemoveHitSegment_Temp0DTable,y; $32B80D
   STA.b $0D                             ; $32B810
   LDA.b #$0C                            ; $32B812
   STA.w $1540,x                         ; $32B814
@@ -7236,16 +7236,16 @@ SMW_Spr70_RemoveHitSegment_Long:
   JSR SMW_Spr70_RemoveHitSegment        ; $32B81F
   PLB                                   ; $32B822
   RTL                                   ; $32B823
-DATA_32B824:
+SMW_Spr70_RemoveHitSegment_SprStateTable:
 ; data, 5 bytes (extent guessed); from read at $32B805
   incbin "!baserom":$193824..$193829    ; $32B824-$32B828 (5 bytes)  same bytes as USA $32:B824; USA evidence: read at $32:B805 AND $B824,y, $32:B80D LDA $B829,y; 2 tables; emulator reads every table to its end
-DATA_32B829:
+SMW_Spr70_RemoveHitSegment_Temp0DTable:
 ; data, 5 bytes (extent guessed); from read at $32B80D
   incbin "!baserom":$193829..$19382E    ; $32B829-$32B82D (5 bytes)
 
 SMW_Spr70_SpawnFallingSegment:
   JSL SMW_FindFreeSpriteSlot            ; $32B82E  new sprite $70 with status 2 at this sprite's X
-  BMI CODE_32B881                       ; $32B832
+  BMI SMW_Spr70_SpawnFallingSegment_Return; $32B832
   LDA.b #$02                            ; $32B834
   STA.w $14C8,y                         ; $32B836
   LDA.b #$70                            ; $32B839
@@ -7278,7 +7278,7 @@ SMW_Spr70_SpawnFallingSegment:
   STA.w $1534,y                         ; $32B878
   LDA.b #$01                            ; $32B87B
   JSL SMW_GiveScoreAtSpriteY            ; $32B87D
-CODE_32B881:
+SMW_Spr70_SpawnFallingSegment_Return:
   RTS                                   ; $32B881
 
 SMW_Spr44_MainBody:
@@ -7293,68 +7293,68 @@ SMW_Spr44_Main:
   LDA.b $64                             ; $32B88A  palette override while $1540, draw, then movement
   PHA                                   ; $32B88C
   LDA.w $1540,x                         ; $32B88D
-  BEQ CODE_32B896                       ; $32B890
+  BEQ SMW_Spr44_Main_CallSpr44_Draw     ; $32B890
   LDA.b #$10                            ; $32B892
   STA.b $64                             ; $32B894
-CODE_32B896:
+SMW_Spr44_Main_CallSpr44_Draw:
   JSR SMW_Spr44_Draw                    ; $32B896
   PLA                                   ; $32B899
   STA.b $64                             ; $32B89A
   LDA.b $9D                             ; $32B89C
-  BNE CODE_32B8B7                       ; $32B89E
+  BNE SMW_Spr44_Main_Return             ; $32B89E
   JSR SMW_SprEraseIfOffscreen_B32       ; $32B8A0
   JSL SMW_SprInteractSprAndMario_Long   ; $32B8A3
   LDA.w $1540,x                         ; $32B8A7
-  BEQ CODE_32B8BC                       ; $32B8AA
+  BEQ SMW_Spr44_Main_CheckFrameCounter  ; $32B8AA
   LDA.b #$08                            ; $32B8AC
   STA.b $AA,x                           ; $32B8AE
   JSR SMW_SprApplyYSpeed_B32            ; $32B8B0
   LDA.b #$10                            ; $32B8B3
   STA.b $AA,x                           ; $32B8B5
-CODE_32B8B7:
+SMW_Spr44_Main_Return:
   RTS                                   ; $32B8B7
-DATA_32B8B8:
+SMW_Spr44_Main_SprXSpeedLimit:
 ; data, 2 bytes (extent guessed); from read at $32B8C7
   incbin "!baserom":$1938B8..$1938BA    ; $32B8B8-$32B8B9 (2 bytes)  same bytes as USA $32:B8B8; USA evidence: read at $32:B8C7 CMP $B8B8,y, $32:B8CD ADC $B8BA,y; 2 tables; emulator reads every byte
-DATA_32B8BA:
+SMW_Spr44_Main_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32B8CD
   incbin "!baserom":$1938BA..$1938BC    ; $32B8BA-$32B8BB (2 bytes)
-CODE_32B8BC:
+SMW_Spr44_Main_CheckFrameCounter:
   LDA.b $13                             ; $32B8BC
   AND.b #$03                            ; $32B8BE
-  BNE CODE_32B8D2                       ; $32B8C0
+  BNE SMW_Spr44_Main_CallSprApplyXSpeed_B32; $32B8C0
   LDY.w $157C,x                         ; $32B8C2
   LDA.b $B6,x                           ; $32B8C5
-  CMP.w DATA_32B8B8,y                   ; $32B8C7
-  BEQ CODE_32B8D2                       ; $32B8CA
+  CMP.w SMW_Spr44_Main_SprXSpeedLimit,y ; $32B8C7
+  BEQ SMW_Spr44_Main_CallSprApplyXSpeed_B32; $32B8CA
   CLC                                   ; $32B8CC
-  ADC.w DATA_32B8BA,y                   ; $32B8CD
+  ADC.w SMW_Spr44_Main_SprXSpeedTable,y ; $32B8CD
   STA.b $B6,x                           ; $32B8D0
-CODE_32B8D2:
+SMW_Spr44_Main_CallSprApplyXSpeed_B32:
   JSR SMW_SprApplyXSpeed_B32            ; $32B8D2
   JSR SMW_SprApplyYSpeed_B32            ; $32B8D5
   LDA.b $AA,x                           ; $32B8D8
-  BEQ CODE_32B8E4                       ; $32B8DA
+  BEQ SMW_Spr44_Main_Check14            ; $32B8DA
   LDA.b $13                             ; $32B8DC
   AND.b #$01                            ; $32B8DE
-  BNE CODE_32B8E4                       ; $32B8E0
+  BNE SMW_Spr44_Main_Check14            ; $32B8E0
   DEC.b $AA,x                           ; $32B8E2
-CODE_32B8E4:
+SMW_Spr44_Main_Check14:
   TXA                                   ; $32B8E4
   CLC                                   ; $32B8E5
   ADC.b $14                             ; $32B8E6
   AND.b #$07                            ; $32B8E8
-  BNE CODE_32B8EF                       ; $32B8EA
+  BNE SMW_Spr44_Main_Return_2           ; $32B8EA
   JSR SMW_Spr44_SpawnSmoke              ; $32B8EC
-CODE_32B8EF:
+SMW_Spr44_Main_Return_2:
   RTS                                   ; $32B8EF
-DATA_32B8F0:
+SMW_Spr44_Draw_OAMTable:
 ; data, 1 bytes (extent guessed); from read at $32B911
   incbin "!baserom":$1938F0..$1938F1    ; $32B8F0-$32B8F0 (1 bytes)  read at $32:B911, up to the next known address; not read in the emulator runs
-DATA_32B8F1:
+SMW_Spr44_Draw_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32B91A
   incbin "!baserom":$1938F1..$1938F5    ; $32B8F1-$32B8F4 (4 bytes)  read at $32:B91A, up to the next known address; 2 of 4 bytes read in the emulator
-DATA_32B8F5:
+SMW_Spr44_Draw_OAMTable_3:
 ; data, 2 bytes (extent guessed); from read at $32B920
   incbin "!baserom":$1938F5..$1938F7    ; $32B8F5-$32B8F6 (2 bytes)  read at $32:B920, up to the next known address; 1 of 2 bytes read in the emulator
 
@@ -7371,13 +7371,13 @@ SMW_Spr44_Draw:
   TAX                                   ; $32B90D
   LDA.b $00                             ; $32B90E
   CLC                                   ; $32B910
-  ADC.w DATA_32B8F0,x                   ; $32B911
+  ADC.w SMW_Spr44_Draw_OAMTable,x       ; $32B911
   STA.w $0300,y                         ; $32B914
   LDA.b $00                             ; $32B917
   CLC                                   ; $32B919
-  ADC.w DATA_32B8F1,x                   ; $32B91A
+  ADC.w SMW_Spr44_Draw_OAMTable_2,x     ; $32B91A
   STA.w $0304,y                         ; $32B91D
-  LDA.w DATA_32B8F5,x                   ; $32B920
+  LDA.w SMW_Spr44_Draw_OAMTable_3,x     ; $32B920
   ORA.b $02                             ; $32B923
   STA.w $0303,y                         ; $32B925
   STA.w $0307,y                         ; $32B928
@@ -7387,39 +7387,39 @@ SMW_Spr44_Draw:
   LDA.w $1540,x                         ; $32B931
   CMP.b #$01                            ; $32B934
   LDA.b #$82                            ; $32B936
-  BCS CODE_32B944                       ; $32B938
+  BCS SMW_Spr44_Draw_SetOAM             ; $32B938
   LDA.b $14                             ; $32B93A
   LSR                                   ; $32B93C
   LSR                                   ; $32B93D
   LDA.b #$A0                            ; $32B93E
-  BCC CODE_32B944                       ; $32B940
+  BCC SMW_Spr44_Draw_SetOAM             ; $32B940
   LDA.b #$82                            ; $32B942
-CODE_32B944:
+SMW_Spr44_Draw_SetOAM:
   STA.w $0306,y                         ; $32B944
   LDA.b #$01                            ; $32B947
   LDY.b #$02                            ; $32B949
   JMP SMW_FinishOAMWrite_Long_Near      ; $32B94B
-DATA_32B94E:
+SMW_Spr44_SpawnSmoke_Temp02Table:
 ; data, 2 bytes (extent guessed); from read at $32B97A
   incbin "!baserom":$19394E..$193950    ; $32B94E-$32B94F (2 bytes)  same bytes as USA $32:B94E; USA evidence: read at $32:B97A ADC $B94E,x, $32:B981 ADC $B950,x; 2 tables; emulator reads every byte
-DATA_32B950:
+SMW_Spr44_SpawnSmoke_Table:
 ; data, 2 bytes (extent guessed); from read at $32B981
   incbin "!baserom":$193950..$193952    ; $32B950-$32B951 (2 bytes)
 
 SMW_Spr44_SpawnSmoke:
   LDY.b #$03                            ; $32B952  smoke type 1 (timer $0F) in front of the sprite ($157C), if on screen
-CODE_32B954:
+SMW_Spr44_SpawnSmoke_Loop:
   LDA.w $17C0,y                         ; $32B954
-  BEQ CODE_32B969                       ; $32B957
+  BEQ SMW_Spr44_SpawnSmoke_SetTemp00    ; $32B957
   DEY                                   ; $32B959
-  BPL CODE_32B954                       ; $32B95A
+  BPL SMW_Spr44_SpawnSmoke_Loop         ; $32B95A
   DEC.w $18E9                           ; $32B95C
-  BPL CODE_32B966                       ; $32B95F
+  BPL SMW_Spr44_SpawnSmoke_Read18E9     ; $32B95F
   LDA.b #$03                            ; $32B961
   STA.w $18E9                           ; $32B963
-CODE_32B966:
+SMW_Spr44_SpawnSmoke_Read18E9:
   LDY.w $18E9                           ; $32B966
-CODE_32B969:
+SMW_Spr44_SpawnSmoke_SetTemp00:
   LDA.b $E4,x                           ; $32B969
   STA.b $00                             ; $32B96B
   LDA.w $14E0,x                         ; $32B96D
@@ -7429,17 +7429,17 @@ CODE_32B969:
   TAX                                   ; $32B976
   LDA.b $00                             ; $32B977
   CLC                                   ; $32B979
-  ADC.w DATA_32B94E,x                   ; $32B97A
+  ADC.w SMW_Spr44_SpawnSmoke_Temp02Table,x; $32B97A
   STA.b $02                             ; $32B97D
   LDA.b $01                             ; $32B97F
-  ADC.w DATA_32B950,x                   ; $32B981
+  ADC.w SMW_Spr44_SpawnSmoke_Table,x    ; $32B981
   PHA                                   ; $32B984
   LDA.b $02                             ; $32B985
   CMP.b $1A                             ; $32B987
   PLA                                   ; $32B989
   PLX                                   ; $32B98A
   SBC.b $1B                             ; $32B98B
-  BNE CODE_32B9A3                       ; $32B98D
+  BNE SMW_Spr44_SpawnSmoke_Return       ; $32B98D
   LDA.b #$01                            ; $32B98F
   STA.w $17C0,y                         ; $32B991
   LDA.b $02                             ; $32B994
@@ -7448,7 +7448,7 @@ CODE_32B969:
   STA.w $17C4,y                         ; $32B99B
   LDA.b #$0F                            ; $32B99E
   STA.w $17CC,y                         ; $32B9A0
-CODE_32B9A3:
+SMW_Spr44_SpawnSmoke_Return:
   RTS                                   ; $32B9A3
 
 SMW_Unref_SetMap16AtSprite:
@@ -7468,17 +7468,17 @@ SMW_TurnSpritesIntoSprite21:
   LDA.b #$02                            ; $32B9BD  $18DD=2; every live sprite without $190F bit 6 becomes sprite $21, Y speed $D8
   STA.w $18DD                           ; $32B9BF
   LDY.b #$09                            ; $32B9C2
-CODE_32B9C4:
+SMW_TurnSpritesIntoSprite21_Loop:
   LDA.w $14C8,y                         ; $32B9C4
   CMP.b #$08                            ; $32B9C7
-  BCC CODE_32B9D5                       ; $32B9C9
+  BCC SMW_TurnSpritesIntoSprite21_Test  ; $32B9C9
   LDA.w $190F,y                         ; $32B9CB
   AND.b #$40                            ; $32B9CE
-  BNE CODE_32B9D5                       ; $32B9D0
+  BNE SMW_TurnSpritesIntoSprite21_Test  ; $32B9D0
   JSR SMW_TurnSpriteIntoSprite21        ; $32B9D2
-CODE_32B9D5:
+SMW_TurnSpritesIntoSprite21_Test:
   DEY                                   ; $32B9D5
-  BPL CODE_32B9C4                       ; $32B9D6
+  BPL SMW_TurnSpritesIntoSprite21_Loop  ; $32B9D6
   RTL                                   ; $32B9D8
 
 SMW_TurnSpriteIntoSprite21:
@@ -7501,7 +7501,7 @@ SMW_TurnSpriteIntoSprite21:
 SMW_CheckBerryTileAt00:
   STZ.b $0F                             ; $32B9FA  Map16 $145-$147 at $00/$08,$01/$09 -> $18D6 = 1-3, sprite $74 there, tile change 4
 ; BRA skips $32B9FE-$32BA46: vertical-level Map16 lookup (tables $30BA80/$30BABC) is unreachable
-  BRA CODE_32BA48                       ; $32B9FC
+  BRA SMW_CheckBerryTileAt00_CheckTemp09; $32B9FC
 
 SMW_Unref_CheckBerryTileVertical:
   LDA.b $01                             ; $32B9FE
@@ -7509,13 +7509,13 @@ SMW_Unref_CheckBerryTileVertical:
   STA.b $04                             ; $32BA02
   LDA.b $09                             ; $32BA04
   CMP.b $5D                             ; $32BA06
-  BCS CODE_32BA47                       ; $32BA08
+  BCS SMW_Unref_CheckBerryTileVertical_Return; $32BA08
   STA.b $05                             ; $32BA0A
   LDA.b $00                             ; $32BA0C
   STA.b $07                             ; $32BA0E
   LDA.b $08                             ; $32BA10
   CMP.b #$02                            ; $32BA12
-  BCS CODE_32BA47                       ; $32BA14
+  BCS SMW_Unref_CheckBerryTileVertical_Return; $32BA14
   STA.b $0A                             ; $32BA16
   LDA.b $07                             ; $32BA18
   LSR                                   ; $32BA1A
@@ -7527,36 +7527,36 @@ SMW_Unref_CheckBerryTileVertical:
   LDX.b $05                             ; $32BA22
   LDA.l SMW_Map16ScreenLoV,x            ; $32BA24
   LDY.b $0F                             ; $32BA28
-  BEQ CODE_32BA30                       ; $32BA2A
+  BEQ SMW_Unref_CheckBerryTileVertical_CheckTemp0F; $32BA2A
   LDA.l SMW_Map16ScreenLoV2,x           ; $32BA2C
-CODE_32BA30:
+SMW_Unref_CheckBerryTileVertical_CheckTemp0F:
   CLC                                   ; $32BA30
   ADC.b $04                             ; $32BA31
   STA.b $05                             ; $32BA33
   LDA.l SMW_Map16ScreenHiV,x            ; $32BA35
   LDY.b $0F                             ; $32BA39
-  BEQ CODE_32BA41                       ; $32BA3B
+  BEQ SMW_Unref_CheckBerryTileVertical_SetTemp06; $32BA3B
   LDA.l SMW_Map16ScreenHiV2,x           ; $32BA3D
-CODE_32BA41:
+SMW_Unref_CheckBerryTileVertical_SetTemp06:
   ADC.b $0A                             ; $32BA41
   STA.b $06                             ; $32BA43
-  BRA CODE_32BA92                       ; $32BA45
-CODE_32BA47:
+  BRA SMW_Unref_CheckBerryTileVertical_SetMap16Tile; $32BA45
+SMW_Unref_CheckBerryTileVertical_Return:
   RTL                                   ; $32BA47
-CODE_32BA48:
+SMW_CheckBerryTileAt00_CheckTemp09:
   LDA.b $01                             ; $32BA48
   AND.b #$F0                            ; $32BA4A
   STA.b $04                             ; $32BA4C
   LDA.b $09                             ; $32BA4E
   CMP.b #$02                            ; $32BA50
-  BCS CODE_32BA47                       ; $32BA52
+  BCS SMW_Unref_CheckBerryTileVertical_Return; $32BA52
   STA.b $0D                             ; $32BA54
   STA.w $18B3                           ; $32BA56
   LDA.b $00                             ; $32BA59
   STA.b $06                             ; $32BA5B
   LDA.b $08                             ; $32BA5D
   CMP.b $5D                             ; $32BA5F
-  BCS CODE_32BA47                       ; $32BA61
+  BCS SMW_Unref_CheckBerryTileVertical_Return; $32BA61
   STA.b $07                             ; $32BA63
   LDA.b $06                             ; $32BA65
   LSR                                   ; $32BA67
@@ -7568,20 +7568,20 @@ CODE_32BA48:
   LDX.b $07                             ; $32BA6F
   LDA.l SMW_Map16ScreenLoH,x            ; $32BA71
   LDY.b $0F                             ; $32BA75
-  BEQ CODE_32BA7D                       ; $32BA77
+  BEQ SMW_CheckBerryTileAt00_CheckTemp0F; $32BA77
   LDA.l SMW_Map16ScreenLoH2,x           ; $32BA79
-CODE_32BA7D:
+SMW_CheckBerryTileAt00_CheckTemp0F:
   CLC                                   ; $32BA7D
   ADC.b $04                             ; $32BA7E
   STA.b $05                             ; $32BA80
   LDA.l SMW_Map16ScreenHiH,x            ; $32BA82
   LDY.b $0F                             ; $32BA86
-  BEQ CODE_32BA8E                       ; $32BA88
+  BEQ SMW_CheckBerryTileAt00_SetTemp06  ; $32BA88
   LDA.l SMW_Map16ScreenHiH2,x           ; $32BA8A
-CODE_32BA8E:
+SMW_CheckBerryTileAt00_SetTemp06:
   ADC.b $0D                             ; $32BA8E
   STA.b $06                             ; $32BA90
-CODE_32BA92:
+SMW_Unref_CheckBerryTileVertical_SetMap16Tile:
   LDX.w $15E9                           ; $32BA92
   LDA.b #$7E                            ; $32BA95
   STA.b $07                             ; $32BA97
@@ -7589,24 +7589,24 @@ CODE_32BA92:
   STA.w $1693                           ; $32BA9B
   INC.b $07                             ; $32BA9E
   LDA.b [$05]                           ; $32BAA0
-  BNE CODE_32BABF                       ; $32BAA2
+  BNE SMW_Unref_CheckBerryTileVertical_Return_2; $32BAA2
   LDA.w $1693                           ; $32BAA4
   CMP.b #$45                            ; $32BAA7
-  BCC CODE_32BABF                       ; $32BAA9
+  BCC SMW_Unref_CheckBerryTileVertical_Return_2; $32BAA9
   CMP.b #$48                            ; $32BAAB
-  BCS CODE_32BABF                       ; $32BAAD
+  BCS SMW_Unref_CheckBerryTileVertical_Return_2; $32BAAD
   SEC                                   ; $32BAAF
   SBC.b #$44                            ; $32BAB0
   STA.w $18D6                           ; $32BAB2
   LDY.b #$0B                            ; $32BAB5
-CODE_32BAB7:
+SMW_Unref_CheckBerryTileVertical_Loop:
   LDA.w $14C8,y                         ; $32BAB7
-  BEQ CODE_32BAC0                       ; $32BABA
+  BEQ SMW_Unref_CheckBerryTileVertical_SetSprStatus; $32BABA
   DEY                                   ; $32BABC
-  BPL CODE_32BAB7                       ; $32BABD
-CODE_32BABF:
+  BPL SMW_Unref_CheckBerryTileVertical_Loop; $32BABD
+SMW_Unref_CheckBerryTileVertical_Return_2:
   RTL                                   ; $32BABF
-CODE_32BAC0:
+SMW_Unref_CheckBerryTileVertical_SetSprStatus:
   LDA.b #$08                            ; $32BAC0
   STA.w $14C8,y                         ; $32BAC2
   LDA.b #$74                            ; $32BAC5
@@ -7639,29 +7639,29 @@ CODE_32BAC0:
   STA.b $9C                             ; $32BB04
   JSL SMW_ChangeMap16Tile               ; $32BB06
   RTL                                   ; $32BB0A
-DATA_32BB0B:
+SMW_YoshiDrawExtraTileOAMF8_Temp00Table:
 ; data, 4 bytes (extent guessed); from read at $32BB44
   incbin "!baserom":$193B0B..$193B0F    ; $32BB0B-$32BB0E (4 bytes)  same bytes as USA $32:BB0B; USA evidence: read at $32:BB44 ADC $32BB0B,x, $32:BB4C ADC $32BB0F,x, $32:BB64 ADC $32BB13,x, $32:BB6B LDA $32BB17,x and 2 more; 6 tables, each to the next table; not read in the emulator runs
-DATA_32BB0F:
+SMW_YoshiDrawExtraTileOAMF8_Table:
 ; data, 4 bytes (extent guessed); from read at $32BB4C
   incbin "!baserom":$193B0F..$193B13    ; $32BB0F-$32BB12 (4 bytes)
-DATA_32BB13:
+SMW_YoshiDrawExtraTileOAMF8_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32BB64
   incbin "!baserom":$193B13..$193B17    ; $32BB13-$32BB16 (4 bytes)
-DATA_32BB17:
+SMW_YoshiDrawExtraTileOAMF8_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32BB6B
   incbin "!baserom":$193B17..$193B1B    ; $32BB17-$32BB1A (4 bytes)
-DATA_32BB1B:
+SMW_YoshiDrawExtraTileOAMF8_OAMTable_3:
 ; data, 4 bytes (extent guessed); from read at $32BB74
   incbin "!baserom":$193B1B..$193B1F    ; $32BB1B-$32BB1E (4 bytes)
-DATA_32BB1F:
+SMW_YoshiDrawExtraTileOAMF8_OAMSizeTable:
 ; data, 4 bytes (extent guessed); from read at $32BB7F
   incbin "!baserom":$193B1F..$193B23    ; $32BB1F-$32BB22 (4 bytes)
 
 SMW_YoshiDrawExtraTileOAMF8:
   STA.b $02                             ; $32BB23  one tile at OAM $02F8 from $32BB0B.. by $157C and A
   JSR SMW_SprGetOffscreenFlags_B32      ; $32BB25
-  BNE CODE_32BB87                       ; $32BB28
+  BNE SMW_YoshiDrawExtraTileOAMF8_Return_2; $32BB28
   LDA.b $E4,x                           ; $32BB2A
   STA.b $00                             ; $32BB2C
   LDA.w $14E0,x                         ; $32BB2E
@@ -7676,10 +7676,10 @@ SMW_YoshiDrawExtraTileOAMF8:
   TAX                                   ; $32BB40
   LDA.b $00                             ; $32BB41
   CLC                                   ; $32BB43
-  ADC.l DATA_32BB0B,x                   ; $32BB44
+  ADC.l SMW_YoshiDrawExtraTileOAMF8_Temp00Table,x; $32BB44
   STA.b $00                             ; $32BB48
   LDA.b $04                             ; $32BB4A
-  ADC.l DATA_32BB0F,x                   ; $32BB4C
+  ADC.l SMW_YoshiDrawExtraTileOAMF8_Table,x; $32BB4C
   PHA                                   ; $32BB50
   LDA.b $00                             ; $32BB51
   SEC                                   ; $32BB53
@@ -7687,73 +7687,73 @@ SMW_YoshiDrawExtraTileOAMF8:
   STA.w $0200,y                         ; $32BB56
   PLA                                   ; $32BB59
   SBC.b $1B                             ; $32BB5A
-  BNE CODE_32BB86                       ; $32BB5C
+  BNE SMW_YoshiDrawExtraTileOAMF8_Return; $32BB5C
   LDA.b $01                             ; $32BB5E
   SEC                                   ; $32BB60
   SBC.b $1C                             ; $32BB61
   CLC                                   ; $32BB63
-  ADC.l DATA_32BB13,x                   ; $32BB64
+  ADC.l SMW_YoshiDrawExtraTileOAMF8_OAMTable,x; $32BB64
   STA.w $0201,y                         ; $32BB68
-  LDA.l DATA_32BB17,x                   ; $32BB6B
+  LDA.l SMW_YoshiDrawExtraTileOAMF8_OAMTable_2,x; $32BB6B
   STA.w $0202,y                         ; $32BB6F
   LDA.b $64                             ; $32BB72
-  ORA.l DATA_32BB1B,x                   ; $32BB74
+  ORA.l SMW_YoshiDrawExtraTileOAMF8_OAMTable_3,x; $32BB74
   STA.w $0203,y                         ; $32BB78
   TYA                                   ; $32BB7B
   LSR                                   ; $32BB7C
   LSR                                   ; $32BB7D
   TAY                                   ; $32BB7E
-  LDA.l DATA_32BB1F,x                   ; $32BB7F
+  LDA.l SMW_YoshiDrawExtraTileOAMF8_OAMSizeTable,x; $32BB7F
   STA.w $0420,y                         ; $32BB83
-CODE_32BB86:
+SMW_YoshiDrawExtraTileOAMF8_Return:
   PLX                                   ; $32BB86
-CODE_32BB87:
+SMW_YoshiDrawExtraTileOAMF8_Return_2:
   RTL                                   ; $32BB87
-DATA_32BB88:
+SMW_Spr41_MainBody_SprXSpeedTable:
 ; data, 6 bytes (extent guessed); from read at $32BBEB
   incbin "!baserom":$193B88..$193B8E    ; $32BB88-$32BB8D (6 bytes)  same bytes as USA $32:BB88; USA evidence: read at $32:BBEB ADC $BB88,y, $32:BBF0 CMP $BB8E,y; 2 tables; emulator reads every table to its end
-DATA_32BB8E:
+SMW_Spr41_MainBody_Limit:
 ; data, 6 bytes (extent guessed); from read at $32BBF0
   incbin "!baserom":$193B8E..$193B94    ; $32BB8E-$32BB93 (6 bytes)
 
 SMW_Spr41_MainBody:
   JSR SMW_Spr41_Draw                    ; $32BB94  $41-$43
   LDA.b $9D                             ; $32BB97
-  BNE CODE_32BBFF                       ; $32BB99
+  BNE SMW_Spr41_MainBody_Return         ; $32BB99
   JSR SMW_SprEraseIfOffscreenRange2_B32 ; $32BB9B
   JSR SMW_SprApplyYSpeed_B32            ; $32BB9E
   JSR SMW_SprApplyXSpeed_B32            ; $32BBA1
   STA.w $1528,x                         ; $32BBA4
   LDA.b $14                             ; $32BBA7
   AND.b #$00                            ; $32BBA9
-  BNE CODE_32BBB7                       ; $32BBAB
+  BNE SMW_Spr41_MainBody_CheckFrameCounter; $32BBAB
   LDA.b $AA,x                           ; $32BBAD
-  BMI CODE_32BBB5                       ; $32BBAF
+  BMI SMW_Spr41_MainBody_IncSprYSpeed   ; $32BBAF
   CMP.b #$3F                            ; $32BBB1
-  BCS CODE_32BBB7                       ; $32BBB3
-CODE_32BBB5:
+  BCS SMW_Spr41_MainBody_CheckFrameCounter; $32BBB3
+SMW_Spr41_MainBody_IncSprYSpeed:
   INC.b $AA,x                           ; $32BBB5
-CODE_32BBB7:
+SMW_Spr41_MainBody_CheckFrameCounter:
   TXA                                   ; $32BBB7
   EOR.b $13                             ; $32BBB8
   LSR                                   ; $32BBBA
-  BCC CODE_32BBC1                       ; $32BBBB
+  BCC SMW_Spr41_MainBody_CheckSprYSpeed ; $32BBBB
   JSL SMW_SprObjectInteract_Long        ; $32BBBD
-CODE_32BBC1:
+SMW_Spr41_MainBody_CheckSprYSpeed:
   LDA.b $AA,x                           ; $32BBC1
-  BMI CODE_32BBFB                       ; $32BBC3
+  BMI SMW_Spr41_MainBody_CallSprSolidTopInteract_Long; $32BBC3
   LDA.w $164A,x                         ; $32BBC5
-  BEQ CODE_32BBFB                       ; $32BBC8
+  BEQ SMW_Spr41_MainBody_CallSprSolidTopInteract_Long; $32BBC8
   LDA.b $AA,x                           ; $32BBCA
-  BEQ CODE_32BBD7                       ; $32BBCC
+  BEQ SMW_Spr41_MainBody_Check151C      ; $32BBCC
   SEC                                   ; $32BBCE
   SBC.b #$08                            ; $32BBCF
   STA.b $AA,x                           ; $32BBD1
-  BPL CODE_32BBD7                       ; $32BBD3
+  BPL SMW_Spr41_MainBody_Check151C      ; $32BBD3
   STZ.b $AA,x                           ; $32BBD5
-CODE_32BBD7:
+SMW_Spr41_MainBody_Check151C:
   LDA.w $151C,x                         ; $32BBD7
-  BNE CODE_32BBF7                       ; $32BBDA
+  BNE SMW_Spr41_MainBody_SetSprYSpeed   ; $32BBDA
   LDA.b $C2,x                           ; $32BBDC
   LSR                                   ; $32BBDE
   PHP                                   ; $32BBDF
@@ -7765,17 +7765,17 @@ CODE_32BBD7:
   TAY                                   ; $32BBE7
   LDA.b $B6,x                           ; $32BBE8
   CLC                                   ; $32BBEA
-  ADC.w DATA_32BB88,y                   ; $32BBEB
+  ADC.w SMW_Spr41_MainBody_SprXSpeedTable,y; $32BBEB
   STA.b $B6,x                           ; $32BBEE
-  CMP.w DATA_32BB8E,y                   ; $32BBF0
-  BNE CODE_32BBFB                       ; $32BBF3
+  CMP.w SMW_Spr41_MainBody_Limit,y      ; $32BBF0
+  BNE SMW_Spr41_MainBody_CallSprSolidTopInteract_Long; $32BBF3
   INC.b $C2,x                           ; $32BBF5
-CODE_32BBF7:
+SMW_Spr41_MainBody_SetSprYSpeed:
   LDA.b #$C0                            ; $32BBF7
   STA.b $AA,x                           ; $32BBF9
-CODE_32BBFB:
+SMW_Spr41_MainBody_CallSprSolidTopInteract_Long:
   JSL SMW_SprSolidTopInteract_Long      ; $32BBFB
-CODE_32BBFF:
+SMW_Spr41_MainBody_Return:
   RTL                                   ; $32BBFF
 
 SMW_Spr43_Draw:
@@ -7786,29 +7786,29 @@ SMW_Spr43_Draw:
   STA.w $157C,x                         ; $32BC06
   JSL SMW_SprDrawTallTwoTiles_Long      ; $32BC09
   RTS                                   ; $32BC0D
-DATA_32BC0E:
+SMW_Spr41_Draw_OAMTable:
 ; data, 2 bytes (extent guessed); from read at $32BC62
   incbin "!baserom":$193C0E..$193C10    ; $32BC0E-$32BC0F (2 bytes)  same bytes as USA $32:BC0E; USA evidence: read at $32:BC62 LDA $BC0E,x, $32:BC68 LDA $BC10,x, $32:BC6E LDA $BC12,x; 3 tables; emulator reads every byte
-DATA_32BC10:
+SMW_Spr41_Draw_OAMTable_2:
 ; data, 2 bytes (extent guessed); from read at $32BC68
   incbin "!baserom":$193C10..$193C12    ; $32BC10-$32BC11 (2 bytes)
-DATA_32BC12:
+SMW_Spr41_Draw_OAMTable_3:
 ; data, 2 bytes (extent guessed); from read at $32BC6E
   incbin "!baserom":$193C12..$193C14    ; $32BC12-$32BC13 (2 bytes)
 
 SMW_Spr41_Draw:
   LDA.b $9E,x                           ; $32BC14  $41/$42 (sprite $43 -> SMW_Spr43_Draw)
   CMP.b #$43                            ; $32BC16
-  BNE CODE_32BC1D                       ; $32BC18
+  BNE SMW_Spr41_Draw_CallSprGetDrawInfo_B32; $32BC18
   JMP SMW_Spr43_Draw                    ; $32BC1A
-CODE_32BC1D:
+SMW_Spr41_Draw_CallSprGetDrawInfo_B32:
   JSR SMW_SprGetDrawInfo_B32            ; $32BC1D
   LDA.b $B6,x                           ; $32BC20
   STA.b $02                             ; $32BC22
   LDA.b $00                             ; $32BC24
   ASL.b $02                             ; $32BC26
   PHP                                   ; $32BC28
-  BCC CODE_32BC3C                       ; $32BC29
+  BCC SMW_Spr41_Draw_SetOAM             ; $32BC29
   STA.w $0300,y                         ; $32BC2B
   CLC                                   ; $32BC2E
   ADC.b #$10                            ; $32BC2F
@@ -7816,8 +7816,8 @@ CODE_32BC1D:
   CLC                                   ; $32BC34
   ADC.b #$08                            ; $32BC35
   STA.w $0308,y                         ; $32BC37
-  BRA CODE_32BC4E                       ; $32BC3A
-CODE_32BC3C:
+  BRA SMW_Spr41_Draw_SetOAM_2           ; $32BC3A
+SMW_Spr41_Draw_SetOAM:
   CLC                                   ; $32BC3C
   ADC.b #$18                            ; $32BC3D
   STA.w $0300,y                         ; $32BC3F
@@ -7827,7 +7827,7 @@ CODE_32BC3C:
   SEC                                   ; $32BC48
   SBC.b #$08                            ; $32BC49
   STA.w $0308,y                         ; $32BC4B
-CODE_32BC4E:
+SMW_Spr41_Draw_SetOAM_2:
   LDA.b $01                             ; $32BC4E
   STA.w $0301,y                         ; $32BC50
   STA.w $0305,y                         ; $32BC53
@@ -7839,47 +7839,47 @@ CODE_32BC4E:
   LSR                                   ; $32BC5F
   LSR                                   ; $32BC60
   TAX                                   ; $32BC61
-  LDA.w DATA_32BC0E,x                   ; $32BC62
+  LDA.w SMW_Spr41_Draw_OAMTable,x       ; $32BC62
   STA.w $0302,y                         ; $32BC65
-  LDA.w DATA_32BC10,x                   ; $32BC68
+  LDA.w SMW_Spr41_Draw_OAMTable_2,x     ; $32BC68
   STA.w $0306,y                         ; $32BC6B
-  LDA.w DATA_32BC12,x                   ; $32BC6E
+  LDA.w SMW_Spr41_Draw_OAMTable_3,x     ; $32BC6E
   STA.w $030A,y                         ; $32BC71
   PLX                                   ; $32BC74
   LDA.w $15F6,x                         ; $32BC75
   ORA.b $64                             ; $32BC78
   PLP                                   ; $32BC7A
-  BCS CODE_32BC7F                       ; $32BC7B
+  BCS SMW_Spr41_Draw_SetOAM_3           ; $32BC7B
   ORA.b #$40                            ; $32BC7D
-CODE_32BC7F:
+SMW_Spr41_Draw_SetOAM_3:
   STA.w $0303,y                         ; $32BC7F
   STA.w $0307,y                         ; $32BC82
   STA.w $030B,y                         ; $32BC85
   LDA.b #$02                            ; $32BC88
   LDY.b #$02                            ; $32BC8A
   JMP SMW_FinishOAMWrite_Long_Near      ; $32BC8C
-DATA_32BC8F:
+SMW_Spr2E_MainBody_SprXSpeedTable:
 ; data, 8 bytes (extent guessed); from read at $32BE36
   incbin "!baserom":$193C8F..$193C97    ; $32BC8F-$32BC96 (8 bytes)  same bytes as USA $32:BC8F; USA evidence: read at $32:BD0C ADC $BCB7,y, $32:BD17 ORA $BCC7,y, $32:BDBA LDA $BCA7,y, $32:BDBF LDA $BC9F,y and 4 more; 8 tables; emulator reads every table to its end
-DATA_32BC97:
+SMW_Spr2E_MainBody_SprYSpeedTable:
 ; data, 8 bytes (extent guessed); from read at $32BE31
   incbin "!baserom":$193C97..$193C9F    ; $32BC97-$32BC9E (8 bytes)
-DATA_32BC9F:
+SMW_Spr2E_MainBody_SprXSpeedTable_2:
 ; data, 8 bytes (extent guessed); from read at $32BDBF
   incbin "!baserom":$193C9F..$193CA7    ; $32BC9F-$32BCA6 (8 bytes)
-DATA_32BCA7:
+SMW_Spr2E_MainBody_SprYSpeedTable_2:
 ; data, 8 bytes (extent guessed); from read at $32BDBA
   incbin "!baserom":$193CA7..$193CAF    ; $32BCA7-$32BCAE (8 bytes)
-DATA_32BCAF:
+SMW_Spr2E_MainBody_Table:
 ; data, 8 bytes (extent guessed); from read at $32BE13
   incbin "!baserom":$193CAF..$193CB7    ; $32BCAF-$32BCB6 (8 bytes)
-DATA_32BCB7:
+SMW_Spr2E_MainBody_SprFrameTable:
 ; data, 16 bytes (extent guessed); from read at $32BD0C
   incbin "!baserom":$193CB7..$193CC7    ; $32BCB7-$32BCC6 (16 bytes)
-DATA_32BCC7:
+SMW_Spr2E_MainBody_SprPropsTable:
 ; data, 16 bytes (extent guessed); from read at $32BD17
   incbin "!baserom":$193CC7..$193CD7    ; $32BCC7-$32BCD6 (16 bytes)
-DATA_32BCD7:
+SMW_Spr2E_DrawAnimated_SprFrameTable:
 ; data, 4 bytes (extent guessed); from read at $32BF6F
   incbin "!baserom":$193CD7..$193CDB    ; $32BCD7-$32BCDA (4 bytes)
 
@@ -7888,95 +7888,95 @@ SMW_Spr2E_MainBody:
   JSL SMW_GetRandom                     ; $32BCDF
   AND.b #$FF                            ; $32BCE3
   ORA.b $9D                             ; $32BCE5
-  BNE CODE_32BCEE                       ; $32BCE7
+  BNE SMW_Spr2E_MainBody_CheckSprID     ; $32BCE7
   LDA.b #$0C                            ; $32BCE9
   STA.w $1558,x                         ; $32BCEB
-CODE_32BCEE:
+SMW_Spr2E_MainBody_CheckSprID:
   LDA.b $9E,x                           ; $32BCEE
   CMP.b #$2E                            ; $32BCF0
-  BNE CODE_32BD23                       ; $32BCF2
+  BNE SMW_Spr2E_MainBody_Test           ; $32BCF2
   LDY.b $C2,x                           ; $32BCF4
   LDA.w $1564,x                         ; $32BCF6
-  BEQ CODE_32BD04                       ; $32BCF9
+  BEQ SMW_Spr2E_MainBody_Read14         ; $32BCF9
   TYA                                   ; $32BCFB
   CLC                                   ; $32BCFC
   ADC.b #$08                            ; $32BCFD
   TAY                                   ; $32BCFF
   LDA.b #$00                            ; $32BD00
-  BRA CODE_32BD0B                       ; $32BD02
-CODE_32BD04:
+  BRA SMW_Spr2E_MainBody_SetSprFrame    ; $32BD02
+SMW_Spr2E_MainBody_Read14:
   LDA.b $14                             ; $32BD04
   LSR                                   ; $32BD06
   LSR                                   ; $32BD07
   LSR                                   ; $32BD08
   AND.b #$01                            ; $32BD09
-CODE_32BD0B:
+SMW_Spr2E_MainBody_SetSprFrame:
   CLC                                   ; $32BD0B
-  ADC.w DATA_32BCB7,y                   ; $32BD0C
+  ADC.w SMW_Spr2E_MainBody_SprFrameTable,y; $32BD0C
   STA.w $1602,x                         ; $32BD0F
   LDA.w $15F6,x                         ; $32BD12
   AND.b #$3F                            ; $32BD15
-  ORA.w DATA_32BCC7,y                   ; $32BD17
+  ORA.w SMW_Spr2E_MainBody_SprPropsTable,y; $32BD17
   STA.w $15F6,x                         ; $32BD1A
   JSL SMW_SprDrawOneTile_Long           ; $32BD1D
-  BRA CODE_32BD2F                       ; $32BD21
-CODE_32BD23:
+  BRA SMW_Spr2E_MainBody_CheckSprStatus ; $32BD21
+SMW_Spr2E_MainBody_Test:
   CMP.b #$A5                            ; $32BD23
-  BCC CODE_32BD2C                       ; $32BD25
+  BCC SMW_Spr2E_MainBody_CallSpr2E_DrawAnimated; $32BD25
   JSR SMW_Spr2E_Draw                    ; $32BD27
-  BRA CODE_32BD2F                       ; $32BD2A
-CODE_32BD2C:
+  BRA SMW_Spr2E_MainBody_CheckSprStatus ; $32BD2A
+SMW_Spr2E_MainBody_CallSpr2E_DrawAnimated:
   JSR SMW_Spr2E_DrawAnimated            ; $32BD2C
-CODE_32BD2F:
+SMW_Spr2E_MainBody_CheckSprStatus:
   LDA.w $14C8,x                         ; $32BD2F
   CMP.b #$08                            ; $32BD32
-  BEQ CODE_32BD3F                       ; $32BD34
+  BEQ SMW_Spr2E_MainBody_CheckSpritesLocked; $32BD34
   STZ.w $1528,x                         ; $32BD36
   LDA.b #$FF                            ; $32BD39
   STA.w $1558,x                         ; $32BD3B
   RTL                                   ; $32BD3E
-CODE_32BD3F:
+SMW_Spr2E_MainBody_CheckSpritesLocked:
   LDA.b $9D                             ; $32BD3F
-  BNE CODE_32BD74                       ; $32BD41
+  BNE SMW_Spr2E_State_00_Return         ; $32BD41
   JSR SMW_SprEraseIfOffscreenRange6_B32 ; $32BD43
   JSL SMW_SprMarioInteract_Long         ; $32BD46
   LDA.b $9E,x                           ; $32BD4A
   CMP.b #$2E                            ; $32BD4C
-  BEQ CODE_32BDA7                       ; $32BD4E
+  BEQ SMW_Spr2E_MainBody_CheckSprY      ; $32BD4E
   CMP.b #$3C                            ; $32BD50
-  BEQ CODE_32BDB3                       ; $32BD52
+  BEQ SMW_Spr2E_MainBody_Check1540      ; $32BD52
   CMP.b #$A5                            ; $32BD54
-  BEQ CODE_32BDB3                       ; $32BD56
+  BEQ SMW_Spr2E_MainBody_Check1540      ; $32BD56
   CMP.b #$A6                            ; $32BD58
-  BEQ CODE_32BDB3                       ; $32BD5A
+  BEQ SMW_Spr2E_MainBody_Check1540      ; $32BD5A
   LDA.b $C2,x                           ; $32BD5C
   AND.b #$01                            ; $32BD5E
   JSL SMW_JumpEngine                    ; $32BD60
-DATA_32BD64:
+SMW_Spr2E_MainBody_Ptrs:
   dw SMW_Spr2E_State_00                 ; $32BD64
   dw SMW_Spr2E_State_01                 ; $32BD66
 SMW_Spr2E_State_00:
   LDA.w $1540,x                         ; $32BD68
-  BNE CODE_32BD74                       ; $32BD6B
+  BNE SMW_Spr2E_State_00_Return         ; $32BD6B
   LDA.b #$80                            ; $32BD6D
   STA.w $1540,x                         ; $32BD6F
   INC.b $C2,x                           ; $32BD72
-CODE_32BD74:
+SMW_Spr2E_State_00_Return:
   RTL                                   ; $32BD74
 SMW_Spr2E_State_01:
   LDA.b $9E,x                           ; $32BD75
   CMP.b #$3B                            ; $32BD77
-  BEQ CODE_32BD80                       ; $32BD79
+  BEQ SMW_Spr2E_State_01_CallSprApplyXSpeed_B32; $32BD79
   LDA.w $1540,x                         ; $32BD7B
-  BEQ CODE_32BD91                       ; $32BD7E
-CODE_32BD80:
+  BEQ SMW_Spr2E_State_01_SetSprXSpeed   ; $32BD7E
+SMW_Spr2E_State_01_CallSprApplyXSpeed_B32:
   JSR SMW_SprApplyXSpeed_B32            ; $32BD80
   JSR SMW_SprApplyYSpeed_B32            ; $32BD83
   JSL SMW_SprObjectInteract_Long        ; $32BD86
   LDA.w $1588,x                         ; $32BD8A
   AND.b #$0F                            ; $32BD8D
-  BEQ CODE_32BDA6                       ; $32BD8F
-CODE_32BD91:
+  BEQ SMW_Spr2E_State_01_Return         ; $32BD8F
+SMW_Spr2E_State_01_SetSprXSpeed:
   LDA.b $B6,x                           ; $32BD91
   EOR.b #$FF                            ; $32BD93
   INC                                   ; $32BD95
@@ -7988,109 +7988,109 @@ CODE_32BD91:
   LDA.b #$40                            ; $32BD9F
   STA.w $1540,x                         ; $32BDA1
   INC.b $C2,x                           ; $32BDA4
-CODE_32BDA6:
+SMW_Spr2E_State_01_Return:
   RTL                                   ; $32BDA6
-CODE_32BDA7:
+SMW_Spr2E_MainBody_CheckSprY:
   LDA.b $D8,x                           ; $32BDA7
   SEC                                   ; $32BDA9
   SBC.b $1C                             ; $32BDAA
   CMP.b #$E0                            ; $32BDAC
-  BCC CODE_32BDB3                       ; $32BDAE
+  BCC SMW_Spr2E_MainBody_Check1540      ; $32BDAE
   STZ.w $14C8,x                         ; $32BDB0
-CODE_32BDB3:
+SMW_Spr2E_MainBody_Check1540:
   LDA.w $1540,x                         ; $32BDB3
-  BNE CODE_32BDE7                       ; $32BDB6
+  BNE SMW_Spr2E_MainBody_CheckSprID_2   ; $32BDB6
   LDY.b $C2,x                           ; $32BDB8
-  LDA.w DATA_32BCA7,y                   ; $32BDBA
+  LDA.w SMW_Spr2E_MainBody_SprYSpeedTable_2,y; $32BDBA
   STA.b $AA,x                           ; $32BDBD
-  LDA.w DATA_32BC9F,y                   ; $32BDBF
+  LDA.w SMW_Spr2E_MainBody_SprXSpeedTable_2,y; $32BDBF
   STA.b $B6,x                           ; $32BDC2
   JSL SMW_SprObjectInteract_Long        ; $32BDC4
   LDA.w $1588,x                         ; $32BDC8
   AND.b #$0F                            ; $32BDCB
-  BNE CODE_32BDE7                       ; $32BDCD
+  BNE SMW_Spr2E_MainBody_CheckSprID_2   ; $32BDCD
   LDA.b #$08                            ; $32BDCF
   STA.w $1564,x                         ; $32BDD1
   LDA.b #$38                            ; $32BDD4
   LDY.b $9E,x                           ; $32BDD6
   CPY.b #$3C                            ; $32BDD8
-  BEQ CODE_32BDE4                       ; $32BDDA
+  BEQ SMW_Spr2E_MainBody_Set1540        ; $32BDDA
   LDA.b #$1A                            ; $32BDDC
   CPY.b #$A5                            ; $32BDDE
-  BNE CODE_32BDE4                       ; $32BDE0
+  BNE SMW_Spr2E_MainBody_Set1540        ; $32BDE0
   LSR                                   ; $32BDE2
   NOP                                   ; $32BDE3
-CODE_32BDE4:
+SMW_Spr2E_MainBody_Set1540:
   STA.w $1540,x                         ; $32BDE4
-CODE_32BDE7:
+SMW_Spr2E_MainBody_CheckSprID_2:
   LDA.b #$20                            ; $32BDE7
   LDY.b $9E,x                           ; $32BDE9
   CPY.b #$3C                            ; $32BDEB
-  BEQ CODE_32BDF7                       ; $32BDED
+  BEQ SMW_Spr2E_MainBody_Check1540_2    ; $32BDED
   LDA.b #$10                            ; $32BDEF
   CPY.b #$A5                            ; $32BDF1
-  BNE CODE_32BDF7                       ; $32BDF3
+  BNE SMW_Spr2E_MainBody_Check1540_2    ; $32BDF3
   LSR                                   ; $32BDF5
   NOP                                   ; $32BDF6
-CODE_32BDF7:
+SMW_Spr2E_MainBody_Check1540_2:
   CMP.w $1540,x                         ; $32BDF7
-  BNE CODE_32BE0E                       ; $32BDFA
+  BNE SMW_Spr2E_MainBody_CheckSprBlocked; $32BDFA
   INC.b $C2,x                           ; $32BDFC
   LDA.b $C2,x                           ; $32BDFE
   CMP.b #$04                            ; $32BE00
-  BNE CODE_32BE06                       ; $32BE02
+  BNE SMW_Spr2E_MainBody_Test_2         ; $32BE02
   STZ.b $C2,x                           ; $32BE04
-CODE_32BE06:
+SMW_Spr2E_MainBody_Test_2:
   CMP.b #$08                            ; $32BE06
-  BNE CODE_32BE0E                       ; $32BE08
+  BNE SMW_Spr2E_MainBody_CheckSprBlocked; $32BE08
   LDA.b #$04                            ; $32BE0A
   STA.b $C2,x                           ; $32BE0C
-CODE_32BE0E:
+SMW_Spr2E_MainBody_CheckSprBlocked:
   LDY.b $C2,x                           ; $32BE0E
   LDA.w $1588,x                         ; $32BE10
-  AND.w DATA_32BCAF,y                   ; $32BE13
-  BEQ CODE_32BE2F                       ; $32BE16
+  AND.w SMW_Spr2E_MainBody_Table,y      ; $32BE13
+  BEQ SMW_Spr2E_MainBody_SetSprYSpeed   ; $32BE16
   LDA.b #$08                            ; $32BE18
   STA.w $1564,x                         ; $32BE1A
   DEC.b $C2,x                           ; $32BE1D
   LDA.b $C2,x                           ; $32BE1F
-  BPL CODE_32BE27                       ; $32BE21
+  BPL SMW_Spr2E_MainBody_Test_3         ; $32BE21
   LDA.b #$03                            ; $32BE23
-  BRA CODE_32BE2D                       ; $32BE25
-CODE_32BE27:
+  BRA SMW_Spr2E_MainBody_SetSprState    ; $32BE25
+SMW_Spr2E_MainBody_Test_3:
   CMP.b #$03                            ; $32BE27
-  BNE CODE_32BE2F                       ; $32BE29
+  BNE SMW_Spr2E_MainBody_SetSprYSpeed   ; $32BE29
   LDA.b #$07                            ; $32BE2B
-CODE_32BE2D:
+SMW_Spr2E_MainBody_SetSprState:
   STA.b $C2,x                           ; $32BE2D
-CODE_32BE2F:
+SMW_Spr2E_MainBody_SetSprYSpeed:
   LDY.b $C2,x                           ; $32BE2F
-  LDA.w DATA_32BC97,y                   ; $32BE31
+  LDA.w SMW_Spr2E_MainBody_SprYSpeedTable,y; $32BE31
   STA.b $AA,x                           ; $32BE34
-  LDA.w DATA_32BC8F,y                   ; $32BE36
+  LDA.w SMW_Spr2E_MainBody_SprXSpeedTable,y; $32BE36
   STA.b $B6,x                           ; $32BE39
   LDA.b $9E,x                           ; $32BE3B
   CMP.b #$A5                            ; $32BE3D
-  BNE CODE_32BE45                       ; $32BE3F
+  BNE SMW_Spr2E_MainBody_CallSprApplyXSpeed_B32; $32BE3F
   ASL.b $B6,x                           ; $32BE41
   ASL.b $AA,x                           ; $32BE43
-CODE_32BE45:
+SMW_Spr2E_MainBody_CallSprApplyXSpeed_B32:
   JSR SMW_SprApplyXSpeed_B32            ; $32BE45
   JSR SMW_SprApplyYSpeed_B32            ; $32BE48
   RTL                                   ; $32BE4B
-DATA_32BE4C:
+SMW_Spr2E_Draw_OAMTable:
 ; data, 2 bytes (extent guessed); from read at $32BE6F
   incbin "!baserom":$193E4C..$193E4E    ; $32BE4C-$32BE4D (2 bytes)  read at $32:BE6F, up to the next known address; not read in the emulator runs
 
 SMW_Spr2E_Draw:
   LDA.b $9E,x                           ; $32BE4E  sprite $A5: one tile; others: multi-tile
   CMP.b #$A5                            ; $32BE50
-  BNE CODE_32BEB5                       ; $32BE52
+  BNE SMW_Spr2E_Draw_CallSprGetDrawInfo_B32; $32BE52
   JSL SMW_SprDrawOneTile_Long           ; $32BE54
   LDY.w $15EA,x                         ; $32BE58
   LDA.w $192B                           ; $32BE5B
   CMP.b #$02                            ; $32BE5E
-  BNE CODE_32BE79                       ; $32BE60
+  BNE SMW_Spr2E_Draw_SetOAM             ; $32BE60
   PHX                                   ; $32BE62
   LDA.b $14                             ; $32BE63
   LSR                                   ; $32BE65
@@ -8099,12 +8099,12 @@ SMW_Spr2E_Draw:
   TAX                                   ; $32BE69
   LDA.b #$C8                            ; $32BE6A
   STA.w $0302,y                         ; $32BE6C
-  LDA.w DATA_32BE4C,x                   ; $32BE6F
+  LDA.w SMW_Spr2E_Draw_OAMTable,x       ; $32BE6F
   ORA.b $64                             ; $32BE72
   STA.w $0303,y                         ; $32BE74
   PLX                                   ; $32BE77
   RTS                                   ; $32BE78
-CODE_32BE79:
+SMW_Spr2E_Draw_SetOAM:
   LDA.b #$0A                            ; $32BE79
   STA.w $0302,y                         ; $32BE7B
   LDA.b $14                             ; $32BE7E
@@ -8116,25 +8116,25 @@ CODE_32BE79:
   EOR.w $0303,y                         ; $32BE86
   STA.w $0303,y                         ; $32BE89
   RTS                                   ; $32BE8C
-DATA_32BE8D:
+SMW_Spr2E_Draw_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32BECC
   incbin "!baserom":$193E8D..$193E91    ; $32BE8D-$32BE90 (4 bytes)  same bytes as USA $32:BE8D; USA evidence: read at $32:BECC ADC $BE8D,x, $32:BED5 ADC $BE91,x, $32:BEE0 LDA $BE95,x, $32:BEE6 LDA $BE9D,x and 2 more; 6 tables; emulator reads every table to its end
-DATA_32BE91:
+SMW_Spr2E_Draw_OAMTable_3:
 ; data, 4 bytes (extent guessed); from read at $32BED5
   incbin "!baserom":$193E91..$193E95    ; $32BE91-$32BE94 (4 bytes)
-DATA_32BE95:
+SMW_Spr2E_Draw_OAMTable_4:
 ; data, 8 bytes (extent guessed); from read at $32BEE0
   incbin "!baserom":$193E95..$193E9D    ; $32BE95-$32BE9C (8 bytes)
-DATA_32BE9D:
+SMW_Spr2E_Draw_OAMTable_5:
 ; data, 8 bytes (extent guessed); from read at $32BEE6
   incbin "!baserom":$193E9D..$193EA5    ; $32BE9D-$32BEA4 (8 bytes)
-DATA_32BEA5:
+SMW_Spr2E_Draw_OAMTable_6:
 ; data, 8 bytes (extent guessed); from read at $32BF26
   incbin "!baserom":$193EA5..$193EAD    ; $32BEA5-$32BEAC (8 bytes)
-DATA_32BEAD:
+SMW_Spr2E_Draw_OAMTable_7:
 ; data, 8 bytes (extent guessed); from read at $32BF2F
   incbin "!baserom":$193EAD..$193EB5    ; $32BEAD-$32BEB4 (8 bytes)
-CODE_32BEB5:
+SMW_Spr2E_Draw_CallSprGetDrawInfo_B32:
   JSR SMW_SprGetDrawInfo_B32            ; $32BEB5
   TYA                                   ; $32BEB8
   CLC                                   ; $32BEB9
@@ -8146,22 +8146,22 @@ CODE_32BEB5:
   STA.b $03                             ; $32BEC4
   PHX                                   ; $32BEC6
   LDX.b #$03                            ; $32BEC7
-CODE_32BEC9:
+SMW_Spr2E_Draw_Loop:
   LDA.b $00                             ; $32BEC9
   CLC                                   ; $32BECB
-  ADC.w DATA_32BE8D,x                   ; $32BECC
+  ADC.w SMW_Spr2E_Draw_OAMTable_2,x     ; $32BECC
   STA.w $0300,y                         ; $32BECF
   LDA.b $01                             ; $32BED2
   CLC                                   ; $32BED4
-  ADC.w DATA_32BE91,x                   ; $32BED5
+  ADC.w SMW_Spr2E_Draw_OAMTable_3,x     ; $32BED5
   STA.w $0301,y                         ; $32BED8
   PHX                                   ; $32BEDB
   TXA                                   ; $32BEDC
   ORA.b $03                             ; $32BEDD
   TAX                                   ; $32BEDF
-  LDA.w DATA_32BE95,x                   ; $32BEE0
+  LDA.w SMW_Spr2E_Draw_OAMTable_4,x     ; $32BEE0
   STA.w $0302,y                         ; $32BEE3
-  LDA.w DATA_32BE9D,x                   ; $32BEE6
+  LDA.w SMW_Spr2E_Draw_OAMTable_5,x     ; $32BEE6
   ORA.b $64                             ; $32BEE9
   STA.w $0303,y                         ; $32BEEB
   PLX                                   ; $32BEEE
@@ -8170,7 +8170,7 @@ CODE_32BEC9:
   INY                                   ; $32BEF1
   INY                                   ; $32BEF2
   DEX                                   ; $32BEF3
-  BPL CODE_32BEC9                       ; $32BEF4
+  BPL SMW_Spr2E_Draw_Loop               ; $32BEF4
   PLX                                   ; $32BEF6
   LDA.b $00                             ; $32BEF7
   PHA                                   ; $32BEF9
@@ -8185,9 +8185,9 @@ CODE_32BEC9:
   STA.b $00                             ; $32BF08
   LDA.b #$09                            ; $32BF0A
   LDY.w $1558,x                         ; $32BF0C
-  BEQ CODE_32BF13                       ; $32BF0F
+  BEQ SMW_Spr2E_Draw_SetSprOAMIndex     ; $32BF0F
   LDA.b #$19                            ; $32BF11
-CODE_32BF13:
+SMW_Spr2E_Draw_SetSprOAMIndex:
   STA.b $02                             ; $32BF13
   LDA.w $15EA,x                         ; $32BF15
   SEC                                   ; $32BF18
@@ -8199,11 +8199,11 @@ CODE_32BF13:
   TAX                                   ; $32BF22
   LDA.b $00                             ; $32BF23
   CLC                                   ; $32BF25
-  ADC.w DATA_32BEA5,x                   ; $32BF26
+  ADC.w SMW_Spr2E_Draw_OAMTable_6,x     ; $32BF26
   STA.w $0300,y                         ; $32BF29
   LDA.b $01                             ; $32BF2C
   CLC                                   ; $32BF2E
-  ADC.w DATA_32BEAD,x                   ; $32BF2F
+  ADC.w SMW_Spr2E_Draw_OAMTable_7,x     ; $32BF2F
   STA.w $0301,y                         ; $32BF32
   LDA.b $02                             ; $32BF35
   STA.w $0302,y                         ; $32BF37
@@ -8214,30 +8214,30 @@ CODE_32BF13:
   LDY.b #$00                            ; $32BF42
   LDA.b #$00                            ; $32BF44
   JMP SMW_FinishOAMWrite_Long_Near      ; $32BF46
-DATA_32BF49:
+SMW_Spr2E_DrawAnimated_OAMTable:
 ; data, 5 bytes (extent guessed); from read at $32BF89
   incbin "!baserom":$193F49..$193F4E    ; $32BF49-$32BF4D (5 bytes)  same bytes as USA $32:BF49; USA evidence: read at $32:BF89 ADC $BF49,x, $32:BF92 ADC $BF4E,x, $32:BF98 LDA $BF53,x, $32:BFAE LDA $BF58,x; 4 tables, each to the next table; emulator reads 18 of 19 bytes
-DATA_32BF4E:
+SMW_Spr2E_DrawAnimated_OAMTable_2:
 ; data, 5 bytes (extent guessed); from read at $32BF92
   incbin "!baserom":$193F4E..$193F53    ; $32BF4E-$32BF52 (5 bytes)
-DATA_32BF53:
+SMW_Spr2E_DrawAnimated_OAMTable_3:
 ; data, 5 bytes (extent guessed); from read at $32BF98
   incbin "!baserom":$193F53..$193F58    ; $32BF53-$32BF57 (5 bytes)
-DATA_32BF58:
+SMW_Spr2E_DrawAnimated_OAMTable_4:
 ; data, 4 bytes (extent guessed); from read at $32BFAE
   incbin "!baserom":$193F58..$193F5C    ; $32BF58-$32BF5B (4 bytes)
 
 SMW_Spr2E_DrawAnimated:
   LDA.w $163E,x                         ; $32BF5C  frame $1528 advanced every $0C frames ($163E)
-  BNE CODE_32BF69                       ; $32BF5F
+  BNE SMW_Spr2E_DrawAnimated_SetSprFrame; $32BF5F
   INC.w $1528,x                         ; $32BF61
   LDA.b #$0C                            ; $32BF64
   STA.w $163E,x                         ; $32BF66
-CODE_32BF69:
+SMW_Spr2E_DrawAnimated_SetSprFrame:
   LDA.w $1528,x                         ; $32BF69
   AND.b #$03                            ; $32BF6C
   TAY                                   ; $32BF6E
-  LDA.w DATA_32BCD7,y                   ; $32BF6F
+  LDA.w SMW_Spr2E_DrawAnimated_SprFrameTable,y; $32BF6F
   STA.w $1602,x                         ; $32BF72
   JSR SMW_SprGetDrawInfo_B32            ; $32BF75
   STZ.b $05                             ; $32BF78
@@ -8245,30 +8245,30 @@ CODE_32BF69:
   STA.b $02                             ; $32BF7D
   LDA.w $1558,x                         ; $32BF7F
   STA.b $03                             ; $32BF82
-CODE_32BF84:
+SMW_Spr2E_DrawAnimated_Loop:
   LDX.b $05                             ; $32BF84
   LDA.b $00                             ; $32BF86
   CLC                                   ; $32BF88
-  ADC.w DATA_32BF49,x                   ; $32BF89
+  ADC.w SMW_Spr2E_DrawAnimated_OAMTable,x; $32BF89
   STA.w $0300,y                         ; $32BF8C
   LDA.b $01                             ; $32BF8F
   CLC                                   ; $32BF91
-  ADC.w DATA_32BF4E,x                   ; $32BF92
+  ADC.w SMW_Spr2E_DrawAnimated_OAMTable_2,x; $32BF92
   STA.w $0301,y                         ; $32BF95
-  LDA.w DATA_32BF53,x                   ; $32BF98
+  LDA.w SMW_Spr2E_DrawAnimated_OAMTable_3,x; $32BF98
   STA.w $0303,y                         ; $32BF9B
   CPX.b #$00                            ; $32BF9E
-  BNE CODE_32BFAC                       ; $32BFA0
+  BNE SMW_Spr2E_DrawAnimated_Next_2     ; $32BFA0
   LDA.b #$CA                            ; $32BFA2
   LDX.b $03                             ; $32BFA4
-  BEQ CODE_32BFAA                       ; $32BFA6
+  BEQ SMW_Spr2E_DrawAnimated_Next       ; $32BFA6
   LDA.b #$CC                            ; $32BFA8
-CODE_32BFAA:
-  BRA CODE_32BFB1                       ; $32BFAA
-CODE_32BFAC:
+SMW_Spr2E_DrawAnimated_Next:
+  BRA SMW_Spr2E_DrawAnimated_SetOAM     ; $32BFAA
+SMW_Spr2E_DrawAnimated_Next_2:
   LDX.b $02                             ; $32BFAC
-  LDA.w DATA_32BF58,x                   ; $32BFAE
-CODE_32BFB1:
+  LDA.w SMW_Spr2E_DrawAnimated_OAMTable_4,x; $32BFAE
+SMW_Spr2E_DrawAnimated_SetOAM:
   STA.w $0302,y                         ; $32BFB1
   INY                                   ; $32BFB4
   INY                                   ; $32BFB5
@@ -8277,19 +8277,19 @@ CODE_32BFB1:
   INC.b $05                             ; $32BFB8
   LDA.b $05                             ; $32BFBA
   CMP.b #$05                            ; $32BFBC
-  BNE CODE_32BF84                       ; $32BFBE
+  BNE SMW_Spr2E_DrawAnimated_Loop       ; $32BFBE
   LDX.w $15E9                           ; $32BFC0
   LDY.b #$02                            ; $32BFC3
   JMP SMW_FinishOAMWriteA4_B32          ; $32BFC5
-DATA_32BFC8:
+SMW_Spr3D_State_01_SprXSpeedLimit:
   incbin "!baserom":$193FC8..$193FCC    ; $32BFC8-$32BFCB (4 bytes)  same bytes as USA $32:BFC8; USA evidence: read at $32:C0A0 CMP $BFC8,y, $32:C0A6 ADC $BFCA,y, $32:C0B0 CMP $BFC8,y, $32:C0B6 ADC $BFCA,y; 2 tables; emulator reads every byte
-CODE_32BFCC:
+SMW_Spr3D_MainBody_Return:
   RTL                                   ; $32BFCC
 
 SMW_Spr3D_MainBody:
   JSL SMW_SprDrawOneTile_Long           ; $32BFCD
   LDA.b $9D                             ; $32BFD1
-  BNE CODE_32BFCC                       ; $32BFD3
+  BNE SMW_Spr3D_MainBody_Return         ; $32BFD3
   JSR SMW_SprEraseIfOffscreen_B32       ; $32BFD5
   JSL SMW_SprInteractSprAndMario_Long   ; $32BFD8
   LDA.b $B6,x                           ; $32BFDC
@@ -8297,7 +8297,7 @@ SMW_Spr3D_MainBody:
   LDA.b $AA,x                           ; $32BFDF
   PHA                                   ; $32BFE1
   LDY.w $1490                           ; $32BFE2
-  BEQ CODE_32BFF3                       ; $32BFE5
+  BEQ SMW_Spr3D_MainBody_CallSprFaceXSpeedDir_B32; $32BFE5
   EOR.b #$FF                            ; $32BFE7
   INC                                   ; $32BFE9
   STA.b $AA,x                           ; $32BFEA
@@ -8305,7 +8305,7 @@ SMW_Spr3D_MainBody:
   EOR.b #$FF                            ; $32BFEE
   INC                                   ; $32BFF0
   STA.b $B6,x                           ; $32BFF1
-CODE_32BFF3:
+SMW_Spr3D_MainBody_CallSprFaceXSpeedDir_B32:
   JSR SMW_SprFaceXSpeedDir_B32          ; $32BFF3
   JSR SMW_SprApplyXSpeed_B32            ; $32BFF6
   JSR SMW_SprApplyYSpeed_B32            ; $32BFF9
@@ -8317,22 +8317,22 @@ CODE_32BFF3:
   INC.w $1570,x                         ; $32C006
   LDA.w $1588,x                         ; $32C009
   AND.b #$03                            ; $32C00C
-  BEQ CODE_32C012                       ; $32C00E
+  BEQ SMW_Spr3D_MainBody_CheckSprBlocked; $32C00E
   STZ.b $B6,x                           ; $32C010
-CODE_32C012:
+SMW_Spr3D_MainBody_CheckSprBlocked:
   LDA.w $1588,x                         ; $32C012
   AND.b #$0C                            ; $32C015
-  BEQ CODE_32C01B                       ; $32C017
+  BEQ SMW_Spr3D_MainBody_Check164A      ; $32C017
   STZ.b $AA,x                           ; $32C019
-CODE_32C01B:
+SMW_Spr3D_MainBody_Check164A:
   LDA.w $164A,x                         ; $32C01B
-  BNE CODE_32C024                       ; $32C01E
+  BNE SMW_Spr3D_MainBody_CallJumpEngine ; $32C01E
   LDA.b #$10                            ; $32C020
   STA.b $AA,x                           ; $32C022
-CODE_32C024:
+SMW_Spr3D_MainBody_CallJumpEngine:
   LDA.b $C2,x                           ; $32C024
   JSL SMW_JumpEngine                    ; $32C026
-DATA_32C02A:
+SMW_Spr3D_MainBody_Ptrs:
   dw SMW_Spr3D_State_00                 ; $32C02A
   dw SMW_Spr3D_State_01                 ; $32C02C
 
@@ -8341,124 +8341,124 @@ SMW_Spr3D_State_00:
   STA.b $AA,x                           ; $32C030
   LDA.b $13                             ; $32C032
   AND.b #$03                            ; $32C034
-  BNE CODE_32C044                       ; $32C036
+  BNE SMW_Spr3D_State_00_CheckSprBlocked; $32C036
   LDA.b $B6,x                           ; $32C038
-  BEQ CODE_32C044                       ; $32C03A
-  BPL CODE_32C042                       ; $32C03C
+  BEQ SMW_Spr3D_State_00_CheckSprBlocked; $32C03A
+  BPL SMW_Spr3D_State_00_DecSprXSpeed   ; $32C03C
   INC.b $B6,x                           ; $32C03E
-  BRA CODE_32C044                       ; $32C040
-CODE_32C042:
+  BRA SMW_Spr3D_State_00_CheckSprBlocked; $32C040
+SMW_Spr3D_State_00_DecSprXSpeed:
   DEC.b $B6,x                           ; $32C042
-CODE_32C044:
+SMW_Spr3D_State_00_CheckSprBlocked:
   LDA.w $1588,x                         ; $32C044
   AND.b #$04                            ; $32C047
-  BEQ CODE_32C053                       ; $32C049
+  BEQ SMW_Spr3D_State_00_CallSpr3D_SpawnMinorExt06; $32C049
   STZ.b $AA,x                           ; $32C04B
   LDA.b $D8,x                           ; $32C04D
   AND.b #$F0                            ; $32C04F
   STA.b $D8,x                           ; $32C051
-CODE_32C053:
+SMW_Spr3D_State_00_CallSpr3D_SpawnMinorExt06:
   JSL SMW_Spr3D_SpawnMinorExt06         ; $32C053
   LDA.w $18FD                           ; $32C057
-  BNE CODE_32C072                       ; $32C05A
+  BNE SMW_Spr3D_State_00_IncSprState    ; $32C05A
   JSR SMW_SprGetMarioSideX_B32          ; $32C05C
   LDA.b $0F                             ; $32C05F
   ADC.b #$30                            ; $32C061
   CMP.b #$60                            ; $32C063
-  BCS CODE_32C07B                       ; $32C065
+  BCS SMW_Spr3D_State_00_Check1570      ; $32C065
   JSR SMW_SprGetMarioSideY_B32          ; $32C067
   LDA.b $0E                             ; $32C06A
   ADC.b #$30                            ; $32C06C
   CMP.b #$60                            ; $32C06E
-  BCS CODE_32C07B                       ; $32C070
-CODE_32C072:
+  BCS SMW_Spr3D_State_00_Check1570      ; $32C070
+SMW_Spr3D_State_00_IncSprState:
   INC.b $C2,x                           ; $32C072
   LDA.b #$FF                            ; $32C074
   STA.w $151C,x                         ; $32C076
   BRA SMW_Spr3D_State_01                ; $32C079
-CODE_32C07B:
+SMW_Spr3D_State_00_Check1570:
   LDY.b #$02                            ; $32C07B
   LDA.w $1570,x                         ; $32C07D
   AND.b #$30                            ; $32C080
-  BNE CODE_32C085                       ; $32C082
+  BNE SMW_Spr3D_State_00_SetSprFrame    ; $32C082
   INY                                   ; $32C084
-CODE_32C085:
+SMW_Spr3D_State_00_SetSprFrame:
   TYA                                   ; $32C085
   STA.w $1602,x                         ; $32C086
   RTL                                   ; $32C089
 SMW_Spr3D_State_01:
   LDA.b $13                             ; $32C08A
   AND.b #$01                            ; $32C08C
-  BNE CODE_32C095                       ; $32C08E
+  BNE SMW_Spr3D_State_01_CheckFrameCounter; $32C08E
   DEC.w $151C,x                         ; $32C090
-  BEQ CODE_32C0CA                       ; $32C093
-CODE_32C095:
+  BEQ SMW_Spr3D_State_01_ClearSprState  ; $32C093
+SMW_Spr3D_State_01_CheckFrameCounter:
   LDA.b $13                             ; $32C095
   AND.b #$07                            ; $32C097
-  BNE CODE_32C0BB                       ; $32C099
+  BNE SMW_Spr3D_State_01_Check1570      ; $32C099
   JSR SMW_SprGetMarioSideX_B32          ; $32C09B
   LDA.b $B6,x                           ; $32C09E
   CMP.w $BFC8,y                         ; $32C0A0
-  BEQ CODE_32C0AB                       ; $32C0A3
+  BEQ SMW_Spr3D_State_01_CallSprGetMarioSideY_B32; $32C0A3
   CLC                                   ; $32C0A5
   ADC.w $BFCA,y                         ; $32C0A6
   STA.b $B6,x                           ; $32C0A9
-CODE_32C0AB:
+SMW_Spr3D_State_01_CallSprGetMarioSideY_B32:
   JSR SMW_SprGetMarioSideY_B32          ; $32C0AB
   LDA.b $AA,x                           ; $32C0AE
   CMP.w $BFC8,y                         ; $32C0B0
-  BEQ CODE_32C0BB                       ; $32C0B3
+  BEQ SMW_Spr3D_State_01_Check1570      ; $32C0B3
   CLC                                   ; $32C0B5
   ADC.w $BFCA,y                         ; $32C0B6
   STA.b $AA,x                           ; $32C0B9
-CODE_32C0BB:
+SMW_Spr3D_State_01_Check1570:
   LDY.b #$00                            ; $32C0BB
   LDA.w $1570,x                         ; $32C0BD
   AND.b #$04                            ; $32C0C0
-  BEQ CODE_32C0C5                       ; $32C0C2
+  BEQ SMW_Spr3D_State_01_SetSprFrame    ; $32C0C2
   INY                                   ; $32C0C4
-CODE_32C0C5:
+SMW_Spr3D_State_01_SetSprFrame:
   TYA                                   ; $32C0C5
   STA.w $1602,x                         ; $32C0C6
   RTL                                   ; $32C0C9
-CODE_32C0CA:
+SMW_Spr3D_State_01_ClearSprState:
   STZ.b $C2,x                           ; $32C0CA
   JMP SMW_Spr3D_State_00                ; $32C0CC
 
 SMW_Unref_SprFaceSpeedEntry:
   LDA.b #$08                            ; $32C0CF
   LDY.w $157C,x                         ; $32C0D1
-  BEQ CODE_32C0D7                       ; $32C0D4
+  BEQ SMW_Unref_SprFaceSpeedEntry_Next  ; $32C0D4
   INC                                   ; $32C0D6
-CODE_32C0D7:
-  BRA CODE_32C0DB                       ; $32C0D7
+SMW_Unref_SprFaceSpeedEntry_Next:
+  BRA SMW_Spr3D_SpawnMinorExt06_Check15A0; $32C0D7
 
 SMW_Spr3D_SpawnMinorExt06:
   LDA.b #$06                            ; $32C0D9  every $28 frames ($1528): minor ext sprite type 6 above the sprite
-CODE_32C0DB:
+SMW_Spr3D_SpawnMinorExt06_Check15A0:
   TAY                                   ; $32C0DB
   LDA.w $15A0,x                         ; $32C0DC
   ORA.w $186C,x                         ; $32C0DF
-  BNE CODE_32C125                       ; $32C0E2
+  BNE SMW_Spr3D_SpawnMinorExt06_Return  ; $32C0E2
   TYA                                   ; $32C0E4
   DEC.w $1528,x                         ; $32C0E5
-  BPL CODE_32C125                       ; $32C0E8
+  BPL SMW_Spr3D_SpawnMinorExt06_Return  ; $32C0E8
   PHA                                   ; $32C0EA
   LDA.b #$28                            ; $32C0EB
   STA.w $1528,x                         ; $32C0ED
   LDY.b #$0B                            ; $32C0F0
-CODE_32C0F2:
+SMW_Spr3D_SpawnMinorExt06_Loop:
   LDA.w $17F0,y                         ; $32C0F2
-  BEQ CODE_32C107                       ; $32C0F5
+  BEQ SMW_Spr3D_SpawnMinorExt06_SetMinorExtSprite; $32C0F5
   DEY                                   ; $32C0F7
-  BPL CODE_32C0F2                       ; $32C0F8
+  BPL SMW_Spr3D_SpawnMinorExt06_Loop    ; $32C0F8
   DEC.w $185D                           ; $32C0FA
-  BPL CODE_32C104                       ; $32C0FD
+  BPL SMW_Spr3D_SpawnMinorExt06_Read185D; $32C0FD
   LDA.b #$0B                            ; $32C0FF
   STA.w $185D                           ; $32C101
-CODE_32C104:
+SMW_Spr3D_SpawnMinorExt06_Read185D:
   LDY.w $185D                           ; $32C104
-CODE_32C107:
+SMW_Spr3D_SpawnMinorExt06_SetMinorExtSprite:
   PLA                                   ; $32C107
   STA.w $17F0,y                         ; $32C108
   LDA.b $E4,x                           ; $32C10B
@@ -8473,37 +8473,37 @@ CODE_32C107:
   STA.w $1850,y                         ; $32C11D
   LDA.b #$FA                            ; $32C120
   STA.w $182C,y                         ; $32C122
-CODE_32C125:
+SMW_Spr3D_SpawnMinorExt06_Return:
   RTL                                   ; $32C125
 
 SMW_SprFaceXSpeedDir_B32:
   LDY.b #$00                            ; $32C126  $157C = 1 if X speed negative
   LDA.b $B6,x                           ; $32C128
-  BPL CODE_32C12D                       ; $32C12A
+  BPL SMW_SprFaceXSpeedDir_B32_SetSprDirection; $32C12A
   INY                                   ; $32C12C
-CODE_32C12D:
+SMW_SprFaceXSpeedDir_B32_SetSprDirection:
   TYA                                   ; $32C12D
   STA.w $157C,x                         ; $32C12E
   RTS                                   ; $32C131
-DATA_32C132:
+SMW_ChuckState_04_1540Table:
   incbin "!baserom":$194132..$19413A    ; $32C132-$32C139 (8 bytes)  same bytes as USA $32:C132; USA evidence: read at $32:C167 LDA $C132,y, $32:C184 LDA $C136,y; 2 tables; emulator reads every byte
 SMW_ChuckState_04:
   LDA.w $1558,x                         ; $32C13A
-  BEQ CODE_32C156                       ; $32C13D
+  BEQ SMW_ChuckState_04_Check1540       ; $32C13D
   CMP.b #$01                            ; $32C13F
-  BNE CODE_32C150                       ; $32C141
+  BNE SMW_ChuckState_04_Set151C         ; $32C141
   LDA.b #$30                            ; $32C143
   STA.w $1540,x                         ; $32C145
   LDA.b #$04                            ; $32C148
   STA.w $1534,x                         ; $32C14A
   STZ.w $1570,x                         ; $32C14D
-CODE_32C150:
+SMW_ChuckState_04_Set151C:
   LDA.b #$02                            ; $32C150
   STA.w $151C,x                         ; $32C152
   RTS                                   ; $32C155
-CODE_32C156:
+SMW_ChuckState_04_Check1540:
   LDA.w $1540,x                         ; $32C156
-  BNE CODE_32C181                       ; $32C159
+  BNE SMW_ChuckState_04_SetSprFrame     ; $32C159
   INC.w $1534,x                         ; $32C15B
   LDA.w $1534,x                         ; $32C15E
   AND.b #$03                            ; $32C161
@@ -8512,16 +8512,16 @@ CODE_32C156:
   LDA.w $C132,y                         ; $32C167
   STA.w $1540,x                         ; $32C16A
   CPY.b #$01                            ; $32C16D
-  BNE CODE_32C181                       ; $32C16F
+  BNE SMW_ChuckState_04_SetSprFrame     ; $32C16F
   LDA.w $1534,x                         ; $32C171
   AND.b #$0C                            ; $32C174
-  BNE CODE_32C17E                       ; $32C176
+  BNE SMW_ChuckState_04_CallChuckSpawnSprite48; $32C176
   LDA.b #$40                            ; $32C178
   STA.w $1558,x                         ; $32C17A
   RTS                                   ; $32C17D
-CODE_32C17E:
+SMW_ChuckState_04_CallChuckSpawnSprite48:
   JSR SMW_ChuckSpawnSprite48            ; $32C17E
-CODE_32C181:
+SMW_ChuckState_04_SetSprFrame:
   LDY.w $1570,x                         ; $32C181
   LDA.w $C136,y                         ; $32C184
   STA.w $1602,x                         ; $32C187
@@ -8529,12 +8529,12 @@ CODE_32C181:
   LDA.w $C1F3,y                         ; $32C18D
   STA.w $151C,x                         ; $32C190
   RTS                                   ; $32C193
-DATA_32C194:
+SMW_ChuckSpawnSprite48_SprXTable:
   incbin "!baserom":$194194..$19419A    ; $32C194-$32C199 (6 bytes)  same bytes as USA $32:C194; USA evidence: read at $32:C1C3 ADC $C194,x, $32:C1CB ADC $C196,x, $32:C1D1 LDA $C198,x; 3 tables; emulator reads every table to its end
 
 SMW_ChuckSpawnSprite48:
   JSL SMW_FindFreeSpriteSlot            ; $32C19A  sprite $48 thrown from the hand, X speed by $157C, Y speed $C0
-  BMI CODE_32C1F2                       ; $32C19E
+  BMI SMW_ChuckSpawnSprite48_Return     ; $32C19E
   LDA.b #$08                            ; $32C1A0
   STA.w $14C8,y                         ; $32C1A2
   LDA.b #$48                            ; $32C1A5
@@ -8570,9 +8570,9 @@ SMW_ChuckSpawnSprite48:
   STA.w $00AA,y                         ; $32C1EA
   LDA.b #$2C                            ; $32C1ED
   STA.w $1540,y                         ; $32C1EF
-CODE_32C1F2:
+SMW_ChuckSpawnSprite48_Return:
   RTS                                   ; $32C1F2
-DATA_32C1F3:
+SMW_ChuckState_04_151CTable:
   incbin "!baserom":$1941F3..$1941F5    ; $32C1F3-$32C1F4 (2 bytes)  same bytes as USA $32:C1F3; USA evidence: read at $32:C18D LDA $C1F3,y; table; emulator reads every table to its end
 
 SMW_RunChuck:
@@ -8583,98 +8583,98 @@ SMW_RunChuck:
   PHA                                   ; $32C1FB
   JSR SMW_ChuckMain                     ; $32C1FC
   PLA                                   ; $32C1FF
-  BNE CODE_32C211                       ; $32C200
+  BNE SMW_RunChuck_Return               ; $32C200
   CMP.w $187B,x                         ; $32C202
-  BEQ CODE_32C211                       ; $32C205
+  BEQ SMW_RunChuck_Return               ; $32C205
   LDA.w $163E,x                         ; $32C207
-  BNE CODE_32C211                       ; $32C20A
+  BNE SMW_RunChuck_Return               ; $32C20A
   LDA.b #$28                            ; $32C20C
   STA.w $163E,x                         ; $32C20E
-CODE_32C211:
+SMW_RunChuck_Return:
   PLB                                   ; $32C211
   RTL                                   ; $32C212
-DATA_32C213:
+SMW_ChuckMain_151CTable:
 ; data, 4 bytes (extent guessed); from read at $32C21E
   incbin "!baserom":$194213..$194217    ; $32C213-$32C216 (4 bytes)  same bytes as USA $32:C213; USA evidence: read at $32:C21E LDA $C213,y; table; emulator reads every byte
-CODE_32C217:
+SMW_ChuckMain_Set151C:
   LDA.b $14                             ; $32C217
   LSR                                   ; $32C219
   LSR                                   ; $32C21A
   AND.b #$03                            ; $32C21B
   TAY                                   ; $32C21D
-  LDA.w DATA_32C213,y                   ; $32C21E
+  LDA.w SMW_ChuckMain_151CTable,y       ; $32C21E
   STA.w $151C,x                         ; $32C221
   JSR SMW_ChuckDraw                     ; $32C224
   RTS                                   ; $32C227
-DATA_32C228:
+SMW_ChuckMain_Limit:
 ; data, 2 bytes (extent guessed); from read at $32C320
   incbin "!baserom":$194228..$19422A    ; $32C228-$32C229 (2 bytes)  read at $32:C320, $32:C325, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_32C22A:
+SMW_ChuckMain_Table:
 ; data, 2 bytes (extent guessed); from read at $32C31B
   incbin "!baserom":$19422A..$19422C    ; $32C22A-$32C22B (2 bytes)  read at $32:C31B, up to the next known address; 1 of 2 bytes read in the emulator
 
 SMW_ChuckMain:
   LDA.w $14C8,x                         ; $32C22C  gravity, then state $C2,x (initial state set per sprite by the init)
   CMP.b #$08                            ; $32C22F
-  BNE CODE_32C217                       ; $32C231
+  BNE SMW_ChuckMain_Set151C             ; $32C231
   LDA.w $15AC,x                         ; $32C233
-  BEQ CODE_32C23D                       ; $32C236
+  BEQ SMW_ChuckMain_CheckSprBlocked     ; $32C236
   LDA.b #$05                            ; $32C238
   STA.w $1602,x                         ; $32C23A
-CODE_32C23D:
+SMW_ChuckMain_CheckSprBlocked:
   LDA.w $1588,x                         ; $32C23D
   AND.b #$04                            ; $32C240
-  BNE CODE_32C253                       ; $32C242
+  BNE SMW_ChuckMain_CallChuckDraw       ; $32C242
   LDA.b $AA,x                           ; $32C244
-  BPL CODE_32C253                       ; $32C246
+  BPL SMW_ChuckMain_CallChuckDraw       ; $32C246
   LDA.b $C2,x                           ; $32C248
   CMP.b #$05                            ; $32C24A
-  BCS CODE_32C253                       ; $32C24C
+  BCS SMW_ChuckMain_CallChuckDraw       ; $32C24C
   LDA.b #$06                            ; $32C24E
   STA.w $1602,x                         ; $32C250
-CODE_32C253:
+SMW_ChuckMain_CallChuckDraw:
   JSR SMW_ChuckDraw                     ; $32C253
   LDA.b $9D                             ; $32C256
-  BEQ CODE_32C25B                       ; $32C258
+  BEQ SMW_ChuckMain_CallSprEraseIfOffscreen_B32; $32C258
   RTS                                   ; $32C25A
-CODE_32C25B:
+SMW_ChuckMain_CallSprEraseIfOffscreen_B32:
   JSR SMW_SprEraseIfOffscreen_B32       ; $32C25B
   JSR SMW_ChuckMarioInteract            ; $32C25E
   JSL SMW_SprSprInteract_Long           ; $32C261
   JSL SMW_SprObjectInteract_Long        ; $32C265
   LDA.w $1588,x                         ; $32C269
   AND.b #$08                            ; $32C26C
-  BEQ CODE_32C274                       ; $32C26E
+  BEQ SMW_ChuckMain_CheckSprBlocked_2   ; $32C26E
   LDA.b #$10                            ; $32C270
   STA.b $AA,x                           ; $32C272
-CODE_32C274:
+SMW_ChuckMain_CheckSprBlocked_2:
   LDA.w $1588,x                         ; $32C274
   AND.b #$03                            ; $32C277
-  BEQ CODE_32C2F4                       ; $32C279
+  BEQ SMW_ChuckMain_CallSprApplyXSpeed_B32; $32C279
   LDA.w $15A0,x                         ; $32C27B
   ORA.w $186C,x                         ; $32C27E
-  BNE CODE_32C2E4                       ; $32C281
+  BNE SMW_ChuckMain_CheckSprBlocked_4   ; $32C281
   LDA.w $187B,x                         ; $32C283
-  BEQ CODE_32C2E4                       ; $32C286
+  BEQ SMW_ChuckMain_CheckSprBlocked_4   ; $32C286
   LDA.b $E4,x                           ; $32C288
   SEC                                   ; $32C28A
   SBC.b $1A                             ; $32C28B
   CLC                                   ; $32C28D
   ADC.b #$14                            ; $32C28E
   CMP.b #$1C                            ; $32C290
-  BCC CODE_32C2E4                       ; $32C292
+  BCC SMW_ChuckMain_CheckSprBlocked_4   ; $32C292
   LDA.w $1588,x                         ; $32C294
   AND.b #$40                            ; $32C297
-  BNE CODE_32C2E4                       ; $32C299
+  BNE SMW_ChuckMain_CheckSprBlocked_4   ; $32C299
   LDA.w $18A7                           ; $32C29B
   CMP.b #$2E                            ; $32C29E
-  BEQ CODE_32C2A6                       ; $32C2A0
+  BEQ SMW_ChuckMain_CheckSprBlocked_3   ; $32C2A0
   CMP.b #$1E                            ; $32C2A2
-  BNE CODE_32C2E4                       ; $32C2A4
-CODE_32C2A6:
+  BNE SMW_ChuckMain_CheckSprBlocked_4   ; $32C2A4
+SMW_ChuckMain_CheckSprBlocked_3:
   LDA.w $1588,x                         ; $32C2A6
   AND.b #$04                            ; $32C2A9
-  BEQ CODE_32C2F7                       ; $32C2AB
+  BEQ SMW_ChuckMain_CheckSprBlocked_5   ; $32C2AB
   LDA.b $9B                             ; $32C2AD
   PHA                                   ; $32C2AF
   LDA.b $9A                             ; $32C2B0
@@ -8702,56 +8702,56 @@ CODE_32C2A6:
   LDA.b #$02                            ; $32C2DA
   STA.b $9C                             ; $32C2DC
   JSL SMW_ChangeMap16Tile               ; $32C2DE
-  BRA CODE_32C2F4                       ; $32C2E2
-CODE_32C2E4:
+  BRA SMW_ChuckMain_CallSprApplyXSpeed_B32; $32C2E2
+SMW_ChuckMain_CheckSprBlocked_4:
   LDA.w $1588,x                         ; $32C2E4
   AND.b #$04                            ; $32C2E7
-  BEQ CODE_32C2F7                       ; $32C2E9
+  BEQ SMW_ChuckMain_CheckSprBlocked_5   ; $32C2E9
   LDA.b #$C0                            ; $32C2EB
   STA.b $AA,x                           ; $32C2ED
   JSR SMW_SprApplyYSpeed_B32            ; $32C2EF
-  BRA CODE_32C301                       ; $32C2F2
-CODE_32C2F4:
+  BRA SMW_ChuckMain_CallSprApplyYSpeed_B32; $32C2F2
+SMW_ChuckMain_CallSprApplyXSpeed_B32:
   JSR SMW_SprApplyXSpeed_B32            ; $32C2F4
-CODE_32C2F7:
+SMW_ChuckMain_CheckSprBlocked_5:
   LDA.w $1588,x                         ; $32C2F7
   AND.b #$04                            ; $32C2FA
-  BEQ CODE_32C301                       ; $32C2FC
+  BEQ SMW_ChuckMain_CallSprApplyYSpeed_B32; $32C2FC
   JSR SMW_SprStopXYSpeed_B32            ; $32C2FE
-CODE_32C301:
+SMW_ChuckMain_CallSprApplyYSpeed_B32:
   JSR SMW_SprApplyYSpeed_B32            ; $32C301
   LDY.w $164A,x                         ; $32C304
   CPY.b #$01                            ; $32C307
   LDY.b #$00                            ; $32C309
   LDA.b $AA,x                           ; $32C30B
-  BCC CODE_32C31A                       ; $32C30D
+  BCC SMW_ChuckMain_CheckTable          ; $32C30D
   INY                                   ; $32C30F
   CMP.b #$00                            ; $32C310
-  BPL CODE_32C31A                       ; $32C312
+  BPL SMW_ChuckMain_CheckTable          ; $32C312
   CMP.b #$E0                            ; $32C314
-  BCS CODE_32C31A                       ; $32C316
+  BCS SMW_ChuckMain_CheckTable          ; $32C316
   LDA.b #$E0                            ; $32C318
-CODE_32C31A:
+SMW_ChuckMain_CheckTable:
   CLC                                   ; $32C31A
-  ADC.w DATA_32C22A,y                   ; $32C31B
-  BMI CODE_32C328                       ; $32C31E
-  CMP.w DATA_32C228,y                   ; $32C320
-  BCC CODE_32C328                       ; $32C323
-  LDA.w DATA_32C228,y                   ; $32C325
-CODE_32C328:
+  ADC.w SMW_ChuckMain_Table,y           ; $32C31B
+  BMI SMW_ChuckMain_Test                ; $32C31E
+  CMP.w SMW_ChuckMain_Limit,y           ; $32C320
+  BCC SMW_ChuckMain_Test                ; $32C323
+  LDA.w SMW_ChuckMain_Limit,y           ; $32C325
+SMW_ChuckMain_Test:
   TAY                                   ; $32C328
-  BMI CODE_32C334                       ; $32C329
+  BMI SMW_ChuckMain_SetSprYSpeed        ; $32C329
   LDY.b $C2,x                           ; $32C32B
   CPY.b #$07                            ; $32C32D
-  BNE CODE_32C334                       ; $32C32F
+  BNE SMW_ChuckMain_SetSprYSpeed        ; $32C32F
   CLC                                   ; $32C331
   ADC.b #$03                            ; $32C332
-CODE_32C334:
+SMW_ChuckMain_SetSprYSpeed:
   STA.b $AA,x                           ; $32C334
   LDA.b $C2,x                           ; $32C336
 ; Jump table indexed by $C2,x; inits pick the starting state: $46->4, $92/$93->5, $95->8, $97->9, $98->$0A, $94->$0B, $91/$96->0.
   JSL SMW_JumpEngine                    ; $32C338
-DATA_32C33C:
+SMW_ChuckMain_Ptrs:
   dw SMW_ChuckState_00                  ; $32C33C
   dw SMW_ChuckState_01                  ; $32C33E
   dw SMW_ChuckState_02                  ; $32C340
@@ -8769,32 +8769,32 @@ SMW_ChuckState_0B:
   LDA.b #$03                            ; $32C356
   STA.w $1602,x                         ; $32C358
   LDA.w $164A,x                         ; $32C35B
-  BEQ CODE_32C370                       ; $32C35E
+  BEQ SMW_ChuckState_0B_GoToChuckFaceMario; $32C35E
   JSR SMW_SprGetMarioSideX_B32          ; $32C360
   LDA.b $0F                             ; $32C363
   CLC                                   ; $32C365
   ADC.b #$30                            ; $32C366
   CMP.b #$60                            ; $32C368
-  BCS CODE_32C370                       ; $32C36A
+  BCS SMW_ChuckState_0B_GoToChuckFaceMario; $32C36A
   LDA.b #$0C                            ; $32C36C
   STA.b $C2,x                           ; $32C36E
-CODE_32C370:
+SMW_ChuckState_0B_GoToChuckFaceMario:
   JMP SMW_ChuckFaceMario                ; $32C370
-DATA_32C373:
+SMW_ChuckState_0C_151CTable:
   incbin "!baserom":$194373..$19437B    ; $32C373-$32C37A (8 bytes)  read at $32:C39B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_ChuckState_0C:
   LDA.b $14                             ; $32C37B
   AND.b #$3F                            ; $32C37D
-  BNE CODE_32C386                       ; $32C37F
+  BNE SMW_ChuckState_0C_Check14         ; $32C37F
   LDA.b #$1E                            ; $32C381
   STA.w $1DFC                           ; $32C383
-CODE_32C386:
+SMW_ChuckState_0C_Check14:
   LDY.b #$03                            ; $32C386
   LDA.b $14                             ; $32C388
   AND.b #$30                            ; $32C38A
-  BEQ CODE_32C390                       ; $32C38C
+  BEQ SMW_ChuckState_0C_SetSprFrame     ; $32C38C
   LDY.b #$06                            ; $32C38E
-CODE_32C390:
+SMW_ChuckState_0C_SetSprFrame:
   TYA                                   ; $32C390
   STA.w $1602,x                         ; $32C391
   LDA.b $14                             ; $32C394
@@ -8811,52 +8811,52 @@ CODE_32C390:
   LSR                                   ; $32C3A6
   LSR                                   ; $32C3A7
   LDA.b #$09                            ; $32C3A8
-  BCC CODE_32C3AF                       ; $32C3AA
+  BCC SMW_ChuckState_0C_Set18FD         ; $32C3AA
   STA.w $18B9                           ; $32C3AC
-CODE_32C3AF:
+SMW_ChuckState_0C_Set18FD:
   STA.w $18FD                           ; $32C3AF
   RTS                                   ; $32C3B2
-DATA_32C3B3:
+SMW_ChuckState_0A_1540Table:
   incbin "!baserom":$1943B3..$1943CB    ; $32C3B3-$32C3CA (24 bytes)  same bytes as USA $32:C3B3; USA evidence: read at $32:C406 LDA $C3B3,y, $32:C422 LDA $C3B7,y, $32:C44D LDA $C3BB,y; 3 tables; emulator reads every table to its end
 SMW_ChuckState_0A:
   LDA.w $1534,x                         ; $32C3CB
-  BNE CODE_32C43A                       ; $32C3CE
+  BNE SMW_ChuckState_0A_Check1540_3     ; $32C3CE
   JSR SMW_SprGetMarioSideY_B32          ; $32C3D0
   LDA.b $0E                             ; $32C3D3
-  BPL CODE_32C3E7                       ; $32C3D5
+  BPL SMW_ChuckState_0A_CheckFrameCounter; $32C3D5
   CMP.b #$D0                            ; $32C3D7
-  BCS CODE_32C3E7                       ; $32C3D9
+  BCS SMW_ChuckState_0A_CheckFrameCounter; $32C3D9
   LDA.b #$C8                            ; $32C3DB
   STA.b $AA,x                           ; $32C3DD
   LDA.b #$3E                            ; $32C3DF
   STA.w $1540,x                         ; $32C3E1
   INC.w $1534,x                         ; $32C3E4
-CODE_32C3E7:
+SMW_ChuckState_0A_CheckFrameCounter:
   LDA.b $13                             ; $32C3E7
   AND.b #$07                            ; $32C3E9
-  BNE CODE_32C3F5                       ; $32C3EB
+  BNE SMW_ChuckState_0A_Check14         ; $32C3EB
   LDA.w $1540,x                         ; $32C3ED
-  BEQ CODE_32C3F5                       ; $32C3F0
+  BEQ SMW_ChuckState_0A_Check14         ; $32C3F0
   INC.w $1540,x                         ; $32C3F2
-CODE_32C3F5:
+SMW_ChuckState_0A_Check14:
   LDA.b $14                             ; $32C3F5
   AND.b #$3F                            ; $32C3F7
-  BNE CODE_32C3FE                       ; $32C3F9
+  BNE SMW_ChuckState_0A_Check1540       ; $32C3F9
   JSR SMW_ChuckFaceMario                ; $32C3FB
-CODE_32C3FE:
+SMW_ChuckState_0A_Check1540:
   LDA.w $1540,x                         ; $32C3FE
-  BNE CODE_32C40C                       ; $32C401
+  BNE SMW_ChuckState_0A_Check1540_2     ; $32C401
   LDY.w $187B,x                         ; $32C403
   LDA.w $C3B3,y                         ; $32C406
   STA.w $1540,x                         ; $32C409
-CODE_32C40C:
+SMW_ChuckState_0A_Check1540_2:
   LDA.w $1540,x                         ; $32C40C
   CMP.b #$40                            ; $32C40F
-  BCS CODE_32C419                       ; $32C411
+  BCS SMW_ChuckState_0A_SetSprFrame     ; $32C411
   LDA.b #$00                            ; $32C413
   STA.w $1602,x                         ; $32C415
   RTS                                   ; $32C418
-CODE_32C419:
+SMW_ChuckState_0A_SetSprFrame:
   SEC                                   ; $32C419
   SBC.b #$40                            ; $32C41A
   LSR                                   ; $32C41C
@@ -8869,22 +8869,22 @@ CODE_32C419:
   LDA.w $1540,x                         ; $32C428
   AND.b #$1F                            ; $32C42B
   CMP.b #$06                            ; $32C42D
-  BNE CODE_32C439                       ; $32C42F
+  BNE SMW_ChuckState_0A_Return          ; $32C42F
   JSR SMW_ChuckThrowExtSpr0D            ; $32C431
   LDA.b #$08                            ; $32C434
   STA.w $1558,x                         ; $32C436
-CODE_32C439:
+SMW_ChuckState_0A_Return:
   RTS                                   ; $32C439
-CODE_32C43A:
+SMW_ChuckState_0A_Check1540_3:
   LDA.w $1540,x                         ; $32C43A
-  BEQ CODE_32C45C                       ; $32C43D
+  BEQ SMW_ChuckState_0A_Clear1534       ; $32C43D
   PHA                                   ; $32C43F
   CMP.b #$20                            ; $32C440
-  BCC CODE_32C44A                       ; $32C442
+  BCC SMW_ChuckState_0A_SetSprFrame_2   ; $32C442
   CMP.b #$30                            ; $32C444
-  BCS CODE_32C44A                       ; $32C446
+  BCS SMW_ChuckState_0A_SetSprFrame_2   ; $32C446
   STZ.b $AA,x                           ; $32C448
-CODE_32C44A:
+SMW_ChuckState_0A_SetSprFrame_2:
   LSR                                   ; $32C44A
   LSR                                   ; $32C44B
   TAY                                   ; $32C44C
@@ -8892,28 +8892,28 @@ CODE_32C44A:
   STA.w $1602,x                         ; $32C450
   PLA                                   ; $32C453
   CMP.b #$26                            ; $32C454
-  BNE CODE_32C45B                       ; $32C456
+  BNE SMW_ChuckState_0A_Return_2        ; $32C456
   JSR SMW_ChuckThrowExtSpr0D            ; $32C458
-CODE_32C45B:
+SMW_ChuckState_0A_Return_2:
   RTS                                   ; $32C45B
-CODE_32C45C:
+SMW_ChuckState_0A_Clear1534:
   STZ.w $1534,x                         ; $32C45C
   RTS                                   ; $32C45F
-DATA_32C460:
+SMW_ChuckThrowExtSpr0D_171FTable:
   incbin "!baserom":$194460..$194466    ; $32C460-$32C465 (6 bytes)  same bytes as USA $32:C460; USA evidence: read at $32:C49F ADC $C460,x, $32:C4A7 ADC $C462,x, $32:C4AD LDA $C464,x; 3 tables; emulator reads every table to its end
 
 SMW_ChuckThrowExtSpr0D:
   LDA.w $1558,x                         ; $32C466  free extended slot = type $0D in front of the sprite
   ORA.w $186C,x                         ; $32C469
-  BNE CODE_32C439                       ; $32C46C
+  BNE SMW_ChuckState_0A_Return          ; $32C46C
   LDY.b #$07                            ; $32C46E
-CODE_32C470:
+SMW_ChuckThrowExtSpr0D_Loop:
   LDA.w $170B,y                         ; $32C470
-  BEQ CODE_32C479                       ; $32C473
+  BEQ SMW_ChuckThrowExtSpr0D_SetExtSprite; $32C473
   DEY                                   ; $32C475
-  BPL CODE_32C470                       ; $32C476
+  BPL SMW_ChuckThrowExtSpr0D_Loop       ; $32C476
   RTS                                   ; $32C478
-CODE_32C479:
+SMW_ChuckThrowExtSpr0D_SetExtSprite:
   LDA.b #$0D                            ; $32C479
   STA.w $170B,y                         ; $32C47B
   LDA.b $E4,x                           ; $32C47E
@@ -8941,7 +8941,7 @@ CODE_32C479:
   STA.w $1747,y                         ; $32C4B0
   PLX                                   ; $32C4B3
   RTS                                   ; $32C4B4
-DATA_32C4B5:
+SMW_ChuckState_09_SprFrameTable:
   incbin "!baserom":$1944B5..$1944BD    ; $32C4B5-$32C4BC (8 bytes)  same bytes as USA $32:C4B5; USA evidence: read at $32:C4DC LDA $C4B5,y; table; emulator reads every byte
 SMW_ChuckState_09:
   STZ.w $1602,x                         ; $32C4BD
@@ -8952,56 +8952,56 @@ SMW_ChuckState_09:
   ADC.b $13                             ; $32C4C4
   AND.b #$7F                            ; $32C4C6
   CMP.b #$00                            ; $32C4C8
-  BNE CODE_32C4D5                       ; $32C4CA
+  BNE SMW_ChuckState_09_Test            ; $32C4CA
   PHA                                   ; $32C4CC
   JSR SMW_ChuckFaceMario                ; $32C4CD
   JSL SMW_ChuckSpawnSprite1B            ; $32C4D0
   PLA                                   ; $32C4D4
-CODE_32C4D5:
+SMW_ChuckState_09_Test:
   CMP.b #$20                            ; $32C4D5
-  BCS CODE_32C4E2                       ; $32C4D7
+  BCS SMW_ChuckState_09_Return          ; $32C4D7
   LSR                                   ; $32C4D9
   LSR                                   ; $32C4DA
   TAY                                   ; $32C4DB
   LDA.w $C4B5,y                         ; $32C4DC
   STA.w $1602,x                         ; $32C4DF
-CODE_32C4E2:
+SMW_ChuckState_09_Return:
   RTS                                   ; $32C4E2
 SMW_ChuckState_08:
   JSR SMW_ChuckFaceMario                ; $32C4E3
   LDA.b #$06                            ; $32C4E6
   LDY.b $AA,x                           ; $32C4E8
   CPY.b #$F0                            ; $32C4EA
-  BMI CODE_32C504                       ; $32C4EC
+  BMI SMW_ChuckState_08_SetSprFrame     ; $32C4EC
   LDY.w $160E,x                         ; $32C4EE
-  BEQ CODE_32C504                       ; $32C4F1
+  BEQ SMW_ChuckState_08_SetSprFrame     ; $32C4F1
   LDA.w $1FE2,x                         ; $32C4F3
-  BNE CODE_32C502                       ; $32C4F6
+  BNE SMW_ChuckState_08_Load07          ; $32C4F6
   LDA.b #$19                            ; $32C4F8
   STA.w $1DFC                           ; $32C4FA
   LDA.b #$20                            ; $32C4FD
   STA.w $1FE2,x                         ; $32C4FF
-CODE_32C502:
+SMW_ChuckState_08_Load07:
   LDA.b #$07                            ; $32C502
-CODE_32C504:
+SMW_ChuckState_08_SetSprFrame:
   STA.w $1602,x                         ; $32C504
   LDA.w $1588,x                         ; $32C507
   AND.b #$04                            ; $32C50A
-  BEQ CODE_32C53B                       ; $32C50C
+  BEQ SMW_ChuckPlaySound08_Return       ; $32C50C
   STZ.w $160E,x                         ; $32C50E
   LDA.b #$04                            ; $32C511
   STA.w $1602,x                         ; $32C513
   LDA.w $1540,x                         ; $32C516
-  BNE CODE_32C53B                       ; $32C519
+  BNE SMW_ChuckPlaySound08_Return       ; $32C519
   LDA.b #$20                            ; $32C51B
   STA.w $1540,x                         ; $32C51D
   LDA.b #$F0                            ; $32C520
   STA.b $AA,x                           ; $32C522
   JSR SMW_SprGetMarioSideY_B32          ; $32C524
   LDA.b $0E                             ; $32C527
-  BPL CODE_32C53B                       ; $32C529
+  BPL SMW_ChuckPlaySound08_Return       ; $32C529
   CMP.b #$D0                            ; $32C52B
-  BCS CODE_32C53B                       ; $32C52D
+  BCS SMW_ChuckPlaySound08_Return       ; $32C52D
   LDA.b #$C0                            ; $32C52F
   STA.b $AA,x                           ; $32C531
   INC.w $160E,x                         ; $32C533
@@ -9009,20 +9009,20 @@ CODE_32C504:
 SMW_ChuckPlaySound08:
   LDA.b #$08                            ; $32C536  sound $08 on $1DFC
   STA.w $1DFC                           ; $32C538
-CODE_32C53B:
+SMW_ChuckPlaySound08_Return:
   RTS                                   ; $32C53B
 SMW_ChuckState_06:
   LDA.b #$06                            ; $32C53C
   STA.w $1602,x                         ; $32C53E
   LDA.w $1588,x                         ; $32C541
   AND.b #$04                            ; $32C544
-  BEQ CODE_32C555                       ; $32C546
+  BEQ SMW_ChuckState_06_Return          ; $32C546
   JSR SMW_SprStopXYSpeed_B32            ; $32C548
   JSR SMW_ChuckFaceMario                ; $32C54B
   LDA.b #$08                            ; $32C54E
   STA.w $1540,x                         ; $32C550
   INC.b $C2,x                           ; $32C553
-CODE_32C555:
+SMW_ChuckState_06_Return:
   RTS                                   ; $32C555
 
 SMW_ChuckFaceMario:
@@ -9039,26 +9039,26 @@ SMW_ChuckState_07:
   BNE SMW_SprStopXYSpeed_B32            ; $32C56C
   LDA.w $1588,x                         ; $32C56E
   AND.b #$04                            ; $32C571
-  BEQ CODE_32C57D                       ; $32C573
+  BEQ SMW_SprStopXYSpeed_B32_Return     ; $32C573
   LDA.b #$05                            ; $32C575
   STA.b $C2,x                           ; $32C577
 
 SMW_SprStopXYSpeed_B32:
   STZ.b $B6,x                           ; $32C579  STZ $B6,x / $AA,x
   STZ.b $AA,x                           ; $32C57B
-CODE_32C57D:
+SMW_SprStopXYSpeed_B32_Return:
   RTS                                   ; $32C57D
-DATA_32C57E:
+SMW_ChuckState_05_SprXSpeedTable:
   incbin "!baserom":$19457E..$194582    ; $32C57E-$32C581 (4 bytes)  same bytes as USA $32:C57E; USA evidence: read at $32:C597 LDA $C580,y, $32:C5EB LDA $C57E,x; 2 tables; emulator reads every byte
 SMW_ChuckState_05:
   JSR SMW_ChuckFaceMario                ; $32C582
   LDA.w $1540,x                         ; $32C585
-  BEQ CODE_32C602                       ; $32C588
+  BEQ SMW_ChuckState_05_CallSprGetMarioSideX_B32; $32C588
   CMP.b #$01                            ; $32C58A
-  BNE CODE_32C5FC                       ; $32C58C
+  BNE SMW_ChuckSpawnSprite91_SetSprFrame; $32C58C
   LDA.b $9E,x                           ; $32C58E
   CMP.b #$93                            ; $32C590
-  BNE CODE_32C5A7                       ; $32C592
+  BNE SMW_ChuckState_05_ClearSprState   ; $32C592
   JSR SMW_SprGetMarioSideX_B32          ; $32C594
   LDA.w $C580,y                         ; $32C597
   STA.b $B6,x                           ; $32C59A
@@ -9067,7 +9067,7 @@ SMW_ChuckState_05:
   LDA.b #$06                            ; $32C5A0
   STA.b $C2,x                           ; $32C5A2
   JMP SMW_ChuckPlaySound08              ; $32C5A4
-CODE_32C5A7:
+SMW_ChuckState_05_ClearSprState:
   STZ.b $C2,x                           ; $32C5A7
   LDA.b #$50                            ; $32C5A9
   STA.w $1540,x                         ; $32C5AB
@@ -9079,7 +9079,7 @@ CODE_32C5A7:
 
 SMW_ChuckSpawnSprite91:
   JSL SMW_FindFreeSpriteSlot            ; $32C5BC  copy at the same position (status 8)
-  BMI CODE_32C5FC                       ; $32C5C0
+  BMI SMW_ChuckSpawnSprite91_SetSprFrame; $32C5C0
   LDA.b #$08                            ; $32C5C2
   STA.w $14C8,y                         ; $32C5C4
   LDA.b #$91                            ; $32C5C7
@@ -9103,11 +9103,11 @@ SMW_ChuckSpawnSprite91:
   STA.w $00AA,y                         ; $32C5F4
   LDA.b #$50                            ; $32C5F7
   STA.w $1540,y                         ; $32C5F9
-CODE_32C5FC:
+SMW_ChuckSpawnSprite91_SetSprFrame:
   LDA.b #$09                            ; $32C5FC
   STA.w $1602,x                         ; $32C5FE
   RTS                                   ; $32C601
-CODE_32C602:
+SMW_ChuckState_05_CallSprGetMarioSideX_B32:
   JSR SMW_SprGetMarioSideX_B32          ; $32C602
   TYA                                   ; $32C605
   STA.w $157C,x                         ; $32C606
@@ -9115,26 +9115,26 @@ CODE_32C602:
   CLC                                   ; $32C60B
   ADC.b #$50                            ; $32C60C
   CMP.b #$A0                            ; $32C60E
-  BCS CODE_32C618                       ; $32C610
+  BCS SMW_ChuckState_05_SetSprFrame     ; $32C610
   LDA.b #$40                            ; $32C612
   STA.w $1540,x                         ; $32C614
   RTS                                   ; $32C617
-CODE_32C618:
+SMW_ChuckState_05_SetSprFrame:
   LDA.b #$03                            ; $32C618
   STA.w $1602,x                         ; $32C61A
   LDA.b $13                             ; $32C61D
   AND.b #$3F                            ; $32C61F
-  BNE CODE_32C627                       ; $32C621
+  BNE SMW_ChuckState_05_Return          ; $32C621
   LDA.b #$E0                            ; $32C623
   STA.b $AA,x                           ; $32C625
-CODE_32C627:
+SMW_ChuckState_05_Return:
   RTS                                   ; $32C627
 
 SMW_ChuckSetTurnTimer:
   LDA.b #$08                            ; $32C628  $15AC,x = 8
   STA.w $15AC,x                         ; $32C62A
   RTS                                   ; $32C62D
-DATA_32C62E:
+SMW_ChuckFaceMario_151CTable:
   incbin "!baserom":$19462E..$19463B    ; $32C62E-$32C63A (13 bytes)  same bytes as USA $32:C62E; USA evidence: read at $32:C55D LDA $C639,y, $32:C694 LDA $C62E,y, $32:C6EF LDA $C639,y; 2 tables; emulator reads every byte
 SMW_ChuckState_00:
   LDA.b #$03                            ; $32C63B
@@ -9142,34 +9142,34 @@ SMW_ChuckState_00:
   STZ.w $187B,x                         ; $32C640
   LDA.w $1540,x                         ; $32C643
   AND.b #$0F                            ; $32C646
-  BNE CODE_32C668                       ; $32C648
+  BNE SMW_ChuckState_00_Check1540       ; $32C648
   JSR SMW_SprGetMarioSideY_B32          ; $32C64A
   LDA.b $0E                             ; $32C64D
   CLC                                   ; $32C64F
   ADC.b #$28                            ; $32C650
   CMP.b #$50                            ; $32C652
-  BCS CODE_32C668                       ; $32C654
+  BCS SMW_ChuckState_00_Check1540       ; $32C654
   JSR SMW_ChuckFaceMario                ; $32C656
   INC.w $187B,x                         ; $32C659
-CODE_32C65C:
+SMW_ChuckState_00_SetSprState:
   LDA.b #$02                            ; $32C65C
   STA.b $C2,x                           ; $32C65E
   LDA.b #$18                            ; $32C660
   STA.w $1540,x                         ; $32C662
   RTS                                   ; $32C665
-DATA_32C666:
+SMW_ChuckState_00_Table:
   incbin "!baserom":$194666..$194668    ; $32C666-$32C667 (2 bytes)  same bytes as USA $32:C666; USA evidence: read at $32:C687 ADC $C666,y; table; emulator reads every byte
-CODE_32C668:
+SMW_ChuckState_00_Check1540:
   LDA.w $1540,x                         ; $32C668
-  BNE CODE_32C677                       ; $32C66B
+  BNE SMW_ChuckState_00_Check14         ; $32C66B
   LDA.w $157C,x                         ; $32C66D
   EOR.b #$01                            ; $32C670
   STA.w $157C,x                         ; $32C672
-  BRA CODE_32C65C                       ; $32C675
-CODE_32C677:
+  BRA SMW_ChuckState_00_SetSprState     ; $32C675
+SMW_ChuckState_00_Check14:
   LDA.b $14                             ; $32C677
   AND.b #$03                            ; $32C679
-  BNE CODE_32C691                       ; $32C67B
+  BNE SMW_ChuckState_00_Set151C         ; $32C67B
   LDA.w $1534,x                         ; $32C67D
   AND.b #$01                            ; $32C680
   TAY                                   ; $32C682
@@ -9177,75 +9177,75 @@ CODE_32C677:
   CLC                                   ; $32C686
   ADC.w $C666,y                         ; $32C687
   CMP.b #$0B                            ; $32C68A
-  BCS CODE_32C69B                       ; $32C68C
+  BCS SMW_ChuckState_00_Inc1534         ; $32C68C
   STA.w $1594,x                         ; $32C68E
-CODE_32C691:
+SMW_ChuckState_00_Set151C:
   LDY.w $1594,x                         ; $32C691
   LDA.w $C62E,y                         ; $32C694
   STA.w $151C,x                         ; $32C697
   RTS                                   ; $32C69A
-CODE_32C69B:
+SMW_ChuckState_00_Inc1534:
   INC.w $1534,x                         ; $32C69B
   RTS                                   ; $32C69E
-DATA_32C69F:
+SMW_ChuckState_01_SprXSpeedTable:
   incbin "!baserom":$19469F..$1946A7    ; $32C69F-$32C6A6 (8 bytes)  same bytes as USA $32:C69F; USA evidence: read at $32:C70E LDA $C69F,y, $32:C71F LDA $C6A3,y; 2 tables; emulator reads every table to its end
 SMW_ChuckState_01:
   LDA.w $1588,x                         ; $32C6A7
   AND.b #$04                            ; $32C6AA
-  BEQ CODE_32C6BA                       ; $32C6AC
+  BEQ SMW_ChuckState_01_CallSprGetMarioSideY_B32; $32C6AC
   LDA.w $163E,x                         ; $32C6AE
   CMP.b #$01                            ; $32C6B1
-  BRA CODE_32C6BA                       ; $32C6B3
+  BRA SMW_ChuckState_01_CallSprGetMarioSideY_B32; $32C6B3
   incbin "!baserom":$1946B5..$1946BA    ; $32C6B5-$32C6B9 (5 bytes)
-CODE_32C6BA:
+SMW_ChuckState_01_CallSprGetMarioSideY_B32:
   JSR SMW_SprGetMarioSideY_B32          ; $32C6BA
   LDA.b $0E                             ; $32C6BD
   CLC                                   ; $32C6BF
   ADC.b #$30                            ; $32C6C0
   CMP.b #$60                            ; $32C6C2
-  BCS CODE_32C6D7                       ; $32C6C4
+  BCS SMW_ChuckState_01_Check1540       ; $32C6C4
   JSR SMW_SprGetMarioSideX_B32          ; $32C6C6
   TYA                                   ; $32C6C9
   CMP.w $157C,x                         ; $32C6CA
-  BNE CODE_32C6D7                       ; $32C6CD
+  BNE SMW_ChuckState_01_Check1540       ; $32C6CD
   LDA.b #$20                            ; $32C6CF
   STA.w $1540,x                         ; $32C6D1
   STA.w $187B,x                         ; $32C6D4
-CODE_32C6D7:
+SMW_ChuckState_01_Check1540:
   LDA.w $1540,x                         ; $32C6D7
-  BNE CODE_32C6EC                       ; $32C6DA
+  BNE SMW_ChuckState_01_Set151C         ; $32C6DA
   STZ.b $C2,x                           ; $32C6DC
   JSR SMW_ChuckSetTurnTimer             ; $32C6DE
   JSL SMW_GetRandom                     ; $32C6E1
   AND.b #$3F                            ; $32C6E5
   ORA.b #$40                            ; $32C6E7
   STA.w $1540,x                         ; $32C6E9
-CODE_32C6EC:
+SMW_ChuckState_01_Set151C:
   LDY.w $157C,x                         ; $32C6EC
   LDA.w $C639,y                         ; $32C6EF
   STA.w $151C,x                         ; $32C6F2
   LDA.w $1588,x                         ; $32C6F5
   AND.b #$04                            ; $32C6F8
-  BEQ CODE_32C713                       ; $32C6FA
+  BEQ SMW_ChuckState_01_Check187B       ; $32C6FA
   LDA.w $187B,x                         ; $32C6FC
-  BEQ CODE_32C70E                       ; $32C6FF
+  BEQ SMW_ChuckState_01_SetSprXSpeed    ; $32C6FF
   LDA.b $14                             ; $32C701
   AND.b #$07                            ; $32C703
-  BNE CODE_32C70C                       ; $32C705
+  BNE SMW_ChuckState_01_Next            ; $32C705
   LDA.b #$01                            ; $32C707
   STA.w $1DF9                           ; $32C709
-CODE_32C70C:
+SMW_ChuckState_01_Next:
   INY                                   ; $32C70C
   INY                                   ; $32C70D
-CODE_32C70E:
+SMW_ChuckState_01_SetSprXSpeed:
   LDA.w $C69F,y                         ; $32C70E
   STA.b $B6,x                           ; $32C711
-CODE_32C713:
+SMW_ChuckState_01_Check187B:
   LDA.b $13                             ; $32C713
   LDY.w $187B,x                         ; $32C715
-  BNE CODE_32C71B                       ; $32C718
+  BNE SMW_ChuckState_01_SetSprFrame     ; $32C718
   LSR                                   ; $32C71A
-CODE_32C71B:
+SMW_ChuckState_01_SetSprFrame:
   LSR                                   ; $32C71B
   AND.b #$03                            ; $32C71C
   TAY                                   ; $32C71E
@@ -9256,74 +9256,74 @@ SMW_ChuckState_02:
   LDA.b #$03                            ; $32C726
   STA.w $1602,x                         ; $32C728
   LDA.w $1540,x                         ; $32C72B
-  BNE CODE_32C73C                       ; $32C72E
+  BNE SMW_ChuckState_02_Return          ; $32C72E
   JSR SMW_ChuckSetTurnTimer             ; $32C730
   LDA.b #$01                            ; $32C733
   STA.b $C2,x                           ; $32C735
   LDA.b #$40                            ; $32C737
   STA.w $1540,x                         ; $32C739
-CODE_32C73C:
+SMW_ChuckState_02_Return:
   RTS                                   ; $32C73C
-DATA_32C73D:
+SMW_ChuckState_03_1540Table:
   incbin "!baserom":$19473D..$19474A    ; $32C73D-$32C749 (13 bytes)  same bytes as USA $32:C73D; USA evidence: read at $32:C75A LDA $C743,y, $32:C760 LDA $C73D,y; 2 tables; emulator reads every byte
 SMW_ChuckState_03:
   LDY.w $1570,x                         ; $32C74A
   LDA.w $1540,x                         ; $32C74D
-  BNE CODE_32C760                       ; $32C750
+  BNE SMW_ChuckState_03_SetSprFrame     ; $32C750
   INC.w $1570,x                         ; $32C752
   INY                                   ; $32C755
   CPY.b #$07                            ; $32C756
-  BEQ CODE_32C777                       ; $32C758
+  BEQ SMW_ChuckState_03_CheckSprID      ; $32C758
   LDA.w $C743,y                         ; $32C75A
   STA.w $1540,x                         ; $32C75D
-CODE_32C760:
+SMW_ChuckState_03_SetSprFrame:
   LDA.w $C73D,y                         ; $32C760
   STA.w $1602,x                         ; $32C763
   LDA.b #$02                            ; $32C766
   CPY.b #$05                            ; $32C768
-  BNE CODE_32C773                       ; $32C76A
+  BNE SMW_ChuckState_03_Set151C         ; $32C76A
   LDA.b $14                             ; $32C76C
   LSR                                   ; $32C76E
   NOP                                   ; $32C76F
   AND.b #$02                            ; $32C770
   INC                                   ; $32C772
-CODE_32C773:
+SMW_ChuckState_03_Set151C:
   STA.w $151C,x                         ; $32C773
   RTS                                   ; $32C776
-CODE_32C777:
+SMW_ChuckState_03_CheckSprID:
   LDA.b $9E,x                           ; $32C777
   CMP.b #$94                            ; $32C779
-  BEQ CODE_32C794                       ; $32C77B
+  BEQ SMW_ChuckState_03_SetSprState     ; $32C77B
   CMP.b #$46                            ; $32C77D
-  BNE CODE_32C785                       ; $32C77F
+  BNE SMW_ChuckState_03_Set1540         ; $32C77F
   LDA.b #$91                            ; $32C781
   STA.b $9E,x                           ; $32C783
-CODE_32C785:
+SMW_ChuckState_03_Set1540:
   LDA.b #$30                            ; $32C785
   STA.w $1540,x                         ; $32C787
   LDA.b #$02                            ; $32C78A
   STA.b $C2,x                           ; $32C78C
   INC.w $187B,x                         ; $32C78E
   JMP SMW_ChuckFaceMario                ; $32C791
-CODE_32C794:
+SMW_ChuckState_03_SetSprState:
   LDA.b #$0C                            ; $32C794
   STA.b $C2,x                           ; $32C796
   RTS                                   ; $32C798
   incbin "!baserom":$194799..$19479B    ; $32C799-$32C79A (2 bytes)
-DATA_32C79B:
+SMW_ChuckMarioInteract_PlayerXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32C80A
   incbin "!baserom":$19479B..$19479D    ; $32C79B-$32C79C (2 bytes)  same bytes as USA $32:C79B; USA evidence: read at $32:C80A LDA $C79B,y; table; emulator reads every byte
 
 SMW_ChuckMarioInteract:
   LDA.w $1564,x                         ; $32C79D  star kills, stomp, or hurt Mario
-  BNE CODE_32C80F                       ; $32C7A0
+  BNE SMW_ChuckMarioInteract_Return     ; $32C7A0
   JSL SMW_SprMarioInteract_Long         ; $32C7A2
-  BCC CODE_32C80F                       ; $32C7A6
+  BCC SMW_ChuckMarioInteract_Return     ; $32C7A6
   LDA.w $1490                           ; $32C7A8
-  BEQ CODE_32C7C4                       ; $32C7AB
+  BEQ SMW_ChuckMarioInteract_CallSprGetMarioSideY_B32; $32C7AB
   LDA.b #$D0                            ; $32C7AD
   STA.b $AA,x                           ; $32C7AF
-CODE_32C7B1:
+SMW_ChuckMarioInteract_ClearSprXSpeed:
   STZ.b $B6,x                           ; $32C7B1
   LDA.b #$02                            ; $32C7B3
   STA.w $14C8,x                         ; $32C7B5
@@ -9332,11 +9332,11 @@ CODE_32C7B1:
   LDA.b #$03                            ; $32C7BD
   JSL SMW_GiveScoreAtSprite             ; $32C7BF
   RTS                                   ; $32C7C3
-CODE_32C7C4:
+SMW_ChuckMarioInteract_CallSprGetMarioSideY_B32:
   JSR SMW_SprGetMarioSideY_B32          ; $32C7C4
   LDA.b $0E                             ; $32C7C7
   CMP.b #$EC                            ; $32C7C9
-  BPL CODE_32C810                       ; $32C7CB
+  BPL SMW_ChuckMarioInteract_CheckRidingYoshi; $32C7CB
   LDA.b #$05                            ; $32C7CD
   STA.w $1564,x                         ; $32C7CF
   LDA.b #$02                            ; $32C7D2
@@ -9346,14 +9346,14 @@ CODE_32C7C4:
   STZ.w $163E,x                         ; $32C7DF
   LDA.b $C2,x                           ; $32C7E2
   CMP.b #$03                            ; $32C7E4
-  BEQ CODE_32C80F                       ; $32C7E6
+  BEQ SMW_ChuckMarioInteract_Return     ; $32C7E6
   INC.w $1528,x                         ; $32C7E8
   LDA.w $1528,x                         ; $32C7EB
   CMP.b #$03                            ; $32C7EE
-  BCC CODE_32C7F6                       ; $32C7F0
+  BCC SMW_ChuckMarioInteract_SetSound1DFC; $32C7F0
   STZ.b $AA,x                           ; $32C7F2
-  BRA CODE_32C7B1                       ; $32C7F4
-CODE_32C7F6:
+  BRA SMW_ChuckMarioInteract_ClearSprXSpeed; $32C7F4
+SMW_ChuckMarioInteract_SetSound1DFC:
   LDA.b #$28                            ; $32C7F6
   STA.w $1DFC                           ; $32C7F8
   LDA.b #$03                            ; $32C7FB
@@ -9362,15 +9362,15 @@ CODE_32C7F6:
   STA.w $1540,x                         ; $32C801
   STZ.w $1570,x                         ; $32C804
   JSR SMW_SprGetMarioSideX_B32          ; $32C807
-  LDA.w DATA_32C79B,y                   ; $32C80A
+  LDA.w SMW_ChuckMarioInteract_PlayerXSpeedTable,y; $32C80A
   STA.b $7B                             ; $32C80D
-CODE_32C80F:
+SMW_ChuckMarioInteract_Return:
   RTS                                   ; $32C80F
-CODE_32C810:
+SMW_ChuckMarioInteract_CheckRidingYoshi:
   LDA.w $187A                           ; $32C810
-  BNE CODE_32C819                       ; $32C813
+  BNE SMW_ChuckMarioInteract_Return_2   ; $32C813
   JSL SMW_HurtPlayer                    ; $32C815
-CODE_32C819:
+SMW_ChuckMarioInteract_Return_2:
   RTS                                   ; $32C819
 
 SMW_ChuckDraw:
@@ -9384,19 +9384,19 @@ SMW_ChuckDraw:
 SMW_FinishOAMWriteA4_B32:
   LDA.b #$04                            ; $32C82B  A = 4 (five tiles), Y = size from caller
   JMP SMW_FinishOAMWrite_Long_Near      ; $32C82D
-DATA_32C830:
+SMW_ChuckDrawHead_Table:
 ; data, 26 bytes (extent guessed); from read at $32C8CE
   incbin "!baserom":$194830..$19484A    ; $32C830-$32C849 (26 bytes)  same bytes as USA $32:C830; USA evidence: read at $32:C8C8 ADC $C864,y, $32:C8CE LDA $C830,x, $32:C8E3 ADC $C84A,x, $32:C8EE LDA $C885,x and 1 more; 5 tables, each to the next table; emulator reads 79 of 92 bytes
-DATA_32C84A:
+SMW_ChuckDrawHead_OAMTable:
 ; data, 26 bytes (extent guessed); from read at $32C8E3
   incbin "!baserom":$19484A..$194864    ; $32C84A-$32C863 (26 bytes)
-DATA_32C864:
+SMW_ChuckDrawHead_Index:
 ; data, 26 bytes (extent guessed); from read at $32C8C8
   incbin "!baserom":$194864..$19487E    ; $32C864-$32C87D (26 bytes)
-DATA_32C87E:
+SMW_ChuckDrawHead_OAMTable_2:
 ; data, 7 bytes (extent guessed); from read at $32C8F6
   incbin "!baserom":$19487E..$194885    ; $32C87E-$32C884 (7 bytes)
-DATA_32C885:
+SMW_ChuckDrawHead_OAMTable_3:
 ; data, 7 bytes (extent guessed); from read at $32C8EE
   incbin "!baserom":$194885..$19488C    ; $32C885-$32C88B (7 bytes)
 
@@ -9406,11 +9406,11 @@ SMW_ChuckDrawHead:
   STY.b $04                             ; $32C891
   CPY.b #$09                            ; $32C893
   CLC                                   ; $32C895
-  BNE CODE_32C8AB                       ; $32C896
+  BNE SMW_ChuckDrawHead_SetTemp00       ; $32C896
   LDA.w $1540,x                         ; $32C898
   SEC                                   ; $32C89B
   SBC.b #$20                            ; $32C89C
-  BCC CODE_32C8AB                       ; $32C89E
+  BCC SMW_ChuckDrawHead_SetTemp00       ; $32C89E
   PHA                                   ; $32C8A0
   LSR                                   ; $32C8A1
   LSR                                   ; $32C8A2
@@ -9421,7 +9421,7 @@ SMW_ChuckDrawHead:
   PLA                                   ; $32C8A8
   LSR                                   ; $32C8A9
   LSR                                   ; $32C8AA
-CODE_32C8AB:
+SMW_ChuckDrawHead_SetTemp00:
   LDA.b $00                             ; $32C8AB
   ADC.b #$00                            ; $32C8AD
   STA.b $00                             ; $32C8AF
@@ -9435,30 +9435,30 @@ CODE_32C8AB:
   LDA.w $15EA,x                         ; $32C8C2
   STA.b $05                             ; $32C8C5
   CLC                                   ; $32C8C7
-  ADC.w DATA_32C864,y                   ; $32C8C8
+  ADC.w SMW_ChuckDrawHead_Index,y       ; $32C8C8
   TAY                                   ; $32C8CB
   LDX.b $04                             ; $32C8CC
-  LDA.w DATA_32C830,x                   ; $32C8CE
+  LDA.w SMW_ChuckDrawHead_Table,x       ; $32C8CE
   LDX.b $03                             ; $32C8D1
-  BNE CODE_32C8D8                       ; $32C8D3
+  BNE SMW_ChuckDrawHead_SetOAM          ; $32C8D3
   EOR.b #$FF                            ; $32C8D5
   INC                                   ; $32C8D7
-CODE_32C8D8:
+SMW_ChuckDrawHead_SetOAM:
   CLC                                   ; $32C8D8
   ADC.b $00                             ; $32C8D9
   STA.w $0300,y                         ; $32C8DB
   LDX.b $04                             ; $32C8DE
   LDA.b $01                             ; $32C8E0
   CLC                                   ; $32C8E2
-  ADC.w DATA_32C84A,x                   ; $32C8E3
+  ADC.w SMW_ChuckDrawHead_OAMTable,x    ; $32C8E3
   SEC                                   ; $32C8E6
   SBC.b $07                             ; $32C8E7
   STA.w $0301,y                         ; $32C8E9
   LDX.b $02                             ; $32C8EC
-  LDA.w DATA_32C885,x                   ; $32C8EE
+  LDA.w SMW_ChuckDrawHead_OAMTable_3,x  ; $32C8EE
   ORA.b $08                             ; $32C8F1
   STA.w $0303,y                         ; $32C8F3
-  LDA.w DATA_32C87E,x                   ; $32C8F6
+  LDA.w SMW_ChuckDrawHead_OAMTable_2,x  ; $32C8F6
   STA.w $0302,y                         ; $32C8F9
   TYA                                   ; $32C8FC
   LSR                                   ; $32C8FD
@@ -9468,31 +9468,31 @@ CODE_32C8D8:
   STA.w $0460,y                         ; $32C902
   LDX.w $15E9                           ; $32C905
   RTS                                   ; $32C908
-DATA_32C909:
+SMW_ChuckDrawBody_OAMTable:
 ; data, 52 bytes (extent guessed); from read at $32CA43
   incbin "!baserom":$194909..$19493D    ; $32C909-$32C93C (52 bytes)  same bytes as USA $32:C909; USA evidence: read at $32:CA43; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32C93D:
+SMW_ChuckDrawBody_OAMTable_2:
 ; data, 52 bytes (extent guessed); from read at $32CA4C
   incbin "!baserom":$19493D..$194971    ; $32C93D-$32C970 (52 bytes)  same bytes as USA $32:C93D; USA evidence: read at $32:CA4C; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32C971:
+SMW_ChuckDrawBody_OAMTable_3:
 ; data, 26 bytes (extent guessed); from read at $32CA57
   incbin "!baserom":$194971..$19498B    ; $32C971-$32C98A (26 bytes)  same bytes as USA $32:C971; USA evidence: read at $32:CA57; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32C98B:
+SMW_ChuckDrawBody_OAMTable_4:
 ; data, 26 bytes (extent guessed); from read at $32CA62
   incbin "!baserom":$19498B..$1949A5    ; $32C98B-$32C9A4 (26 bytes)  same bytes as USA $32:C98B; USA evidence: read at $32:CA62; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32C9A5:
+SMW_ChuckDrawBody_OAMTable_5:
 ; data, 26 bytes (extent guessed); from read at $32CA68
   incbin "!baserom":$1949A5..$1949BF    ; $32C9A5-$32C9BE (26 bytes)  same bytes as USA $32:C9A5; USA evidence: read at $32:CA68; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32C9BF:
+SMW_ChuckDrawBody_OAMTable_6:
 ; data, 26 bytes (extent guessed); from read at $32CA73
   incbin "!baserom":$1949BF..$1949D9    ; $32C9BF-$32C9D8 (26 bytes)  same bytes as USA $32:C9BF; USA evidence: read at $32:CA73; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32C9D9:
+SMW_ChuckDrawBody_OAMTable_7:
 ; data, 26 bytes (extent guessed); from read at $32CA7A
   incbin "!baserom":$1949D9..$1949F3    ; $32C9D9-$32C9F2 (26 bytes)  same bytes as USA $32:C9D9; USA evidence: read at $32:CA7A; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32C9F3:
+SMW_ChuckDrawBody_OAMSizeTable:
 ; data, 26 bytes (extent guessed); from read at $32CA84
   incbin "!baserom":$1949F3..$194A0D    ; $32C9F3-$32CA0C (26 bytes)  same bytes as USA $32:C9F3; USA evidence: read at $32:CA84; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
-DATA_32CA0D:
+SMW_ChuckDrawBody_Index:
 ; data, 26 bytes (extent guessed); from read at $32CA39
   incbin "!baserom":$194A0D..$194A27    ; $32CA0D-$32CA26 (26 bytes)  same bytes as USA $32:CA0D; USA evidence: read at $32:CA39; two parallel 52-byte and seven parallel 26-byte tables read by one routine ($32:CA39-$CA84)
 
@@ -9500,101 +9500,101 @@ SMW_ChuckDrawBody:
   STZ.b $06                             ; $32CA27
   LDA.b $04                             ; $32CA29
   LDY.b $03                             ; $32CA2B
-  BNE CODE_32CA36                       ; $32CA2D
+  BNE SMW_ChuckDrawBody_SetOAM          ; $32CA2D
   CLC                                   ; $32CA2F
   ADC.b #$1A                            ; $32CA30
   LDX.b #$40                            ; $32CA32
   STX.b $06                             ; $32CA34
-CODE_32CA36:
+SMW_ChuckDrawBody_SetOAM:
   TAX                                   ; $32CA36
   LDY.b $04                             ; $32CA37
-  LDA.w DATA_32CA0D,y                   ; $32CA39
+  LDA.w SMW_ChuckDrawBody_Index,y       ; $32CA39
   CLC                                   ; $32CA3C
   ADC.b $05                             ; $32CA3D
   TAY                                   ; $32CA3F
   LDA.b $00                             ; $32CA40
   CLC                                   ; $32CA42
-  ADC.w DATA_32C909,x                   ; $32CA43
+  ADC.w SMW_ChuckDrawBody_OAMTable,x    ; $32CA43
   STA.w $0300,y                         ; $32CA46
   LDA.b $00                             ; $32CA49
   CLC                                   ; $32CA4B
-  ADC.w DATA_32C93D,x                   ; $32CA4C
+  ADC.w SMW_ChuckDrawBody_OAMTable_2,x  ; $32CA4C
   STA.w $0304,y                         ; $32CA4F
   LDX.b $04                             ; $32CA52
   LDA.b $01                             ; $32CA54
   CLC                                   ; $32CA56
-  ADC.w DATA_32C971,x                   ; $32CA57
+  ADC.w SMW_ChuckDrawBody_OAMTable_3,x  ; $32CA57
   STA.w $0301,y                         ; $32CA5A
   LDA.b $01                             ; $32CA5D
   STA.w $0305,y                         ; $32CA5F
-  LDA.w DATA_32C98B,x                   ; $32CA62
+  LDA.w SMW_ChuckDrawBody_OAMTable_4,x  ; $32CA62
   STA.w $0302,y                         ; $32CA65
-  LDA.w DATA_32C9A5,x                   ; $32CA68
+  LDA.w SMW_ChuckDrawBody_OAMTable_5,x  ; $32CA68
   STA.w $0306,y                         ; $32CA6B
   LDA.b $08                             ; $32CA6E
   ORA.b $06                             ; $32CA70
   PHA                                   ; $32CA72
-  EOR.w DATA_32C9BF,x                   ; $32CA73
+  EOR.w SMW_ChuckDrawBody_OAMTable_6,x  ; $32CA73
   STA.w $0303,y                         ; $32CA76
   PLA                                   ; $32CA79
-  EOR.w DATA_32C9D9,x                   ; $32CA7A
+  EOR.w SMW_ChuckDrawBody_OAMTable_7,x  ; $32CA7A
   STA.w $0307,y                         ; $32CA7D
   TYA                                   ; $32CA80
   LSR                                   ; $32CA81
   LSR                                   ; $32CA82
   TAY                                   ; $32CA83
-  LDA.w DATA_32C9F3,x                   ; $32CA84
+  LDA.w SMW_ChuckDrawBody_OAMSizeTable,x; $32CA84
   STA.w $0460,y                         ; $32CA87
   LDA.b #$02                            ; $32CA8A
   STA.w $0461,y                         ; $32CA8C
   LDX.w $15E9                           ; $32CA8F
   RTS                                   ; $32CA92
-DATA_32CA93:
+SMW_ChuckDrawArms_OAMTable:
 ; data, 2 bytes (extent guessed); from read at $32CABB
   incbin "!baserom":$194A93..$194A95    ; $32CA93-$32CA94 (2 bytes)  same bytes as USA $32:CA93; USA evidence: read at $32:CABB ADC $CA93,x, $32:CAC4 ADC $CA95,x, $32:CACD ADC $CA99,x, $32:CAD6 LDA $CA97,x and 1 more; 5 tables; emulator reads every byte
-DATA_32CA95:
+SMW_ChuckDrawArms_OAMTable_2:
 ; data, 2 bytes (extent guessed); from read at $32CAC4
   incbin "!baserom":$194A95..$194A97    ; $32CA95-$32CA96 (2 bytes)
-DATA_32CA97:
+SMW_ChuckDrawArms_OAMTable_3:
 ; data, 2 bytes (extent guessed); from read at $32CAD6
   incbin "!baserom":$194A97..$194A99    ; $32CA97-$32CA98 (2 bytes)
-DATA_32CA99:
+SMW_ChuckDrawArms_OAMTable_4:
 ; data, 2 bytes (extent guessed); from read at $32CACD
   incbin "!baserom":$194A99..$194A9B    ; $32CA99-$32CA9A (2 bytes)
-DATA_32CA9B:
+SMW_ChuckDrawArms_OAMSizeTable:
 ; data, 2 bytes (extent guessed); from read at $32CAED
   incbin "!baserom":$194A9B..$194A9D    ; $32CA9B-$32CA9C (2 bytes)
 
 SMW_ChuckDrawArms:
   LDA.b $04                             ; $32CA9D  frames 6/7 and $12/$13; >= $14 -> SMW_ChuckDrawFrame14Tiles
   CMP.b #$14                            ; $32CA9F
-  BCC CODE_32CAA6                       ; $32CAA1
+  BCC SMW_ChuckDrawArms_Test            ; $32CAA1
   JMP SMW_ChuckDrawFrame14Tiles         ; $32CAA3
-CODE_32CAA6:
+SMW_ChuckDrawArms_Test:
   CMP.b #$12                            ; $32CAA6
-  BEQ CODE_32CAFC                       ; $32CAA8
+  BEQ SMW_ChuckDrawArms_SetOAM          ; $32CAA8
   CMP.b #$13                            ; $32CAAA
-  BEQ CODE_32CAFC                       ; $32CAAC
+  BEQ SMW_ChuckDrawArms_SetOAM          ; $32CAAC
   SEC                                   ; $32CAAE
   SBC.b #$06                            ; $32CAAF
   CMP.b #$02                            ; $32CAB1
-  BCS CODE_32CAF9                       ; $32CAB3
+  BCS SMW_ChuckDrawArms_Return          ; $32CAB3
   TAX                                   ; $32CAB5
   LDY.b $05                             ; $32CAB6
   LDA.b $00                             ; $32CAB8
   CLC                                   ; $32CABA
-  ADC.w DATA_32CA93,x                   ; $32CABB
+  ADC.w SMW_ChuckDrawArms_OAMTable,x    ; $32CABB
   STA.w $0300,y                         ; $32CABE
   LDA.b $00                             ; $32CAC1
   CLC                                   ; $32CAC3
-  ADC.w DATA_32CA95,x                   ; $32CAC4
+  ADC.w SMW_ChuckDrawArms_OAMTable_2,x  ; $32CAC4
   STA.w $0304,y                         ; $32CAC7
   LDA.b $01                             ; $32CACA
   CLC                                   ; $32CACC
-  ADC.w DATA_32CA99,x                   ; $32CACD
+  ADC.w SMW_ChuckDrawArms_OAMTable_4,x  ; $32CACD
   STA.w $0301,y                         ; $32CAD0
   STA.w $0305,y                         ; $32CAD3
-  LDA.w DATA_32CA97,x                   ; $32CAD6
+  LDA.w SMW_ChuckDrawArms_OAMTable_3,x  ; $32CAD6
   STA.w $0302,y                         ; $32CAD9
   STA.w $0306,y                         ; $32CADC
   LDA.b $08                             ; $32CADF
@@ -9605,16 +9605,16 @@ CODE_32CAA6:
   LSR                                   ; $32CAEA
   LSR                                   ; $32CAEB
   TAY                                   ; $32CAEC
-  LDA.w DATA_32CA9B,x                   ; $32CAED
+  LDA.w SMW_ChuckDrawArms_OAMSizeTable,x; $32CAED
   STA.w $0460,y                         ; $32CAF0
   STA.w $0461,y                         ; $32CAF3
   LDX.w $15E9                           ; $32CAF6
-CODE_32CAF9:
+SMW_ChuckDrawArms_Return:
   RTS                                   ; $32CAF9
-DATA_32CAFA:
+SMW_ChuckDrawArms_OAMTable_5:
 ; data, 2 bytes (extent guessed); from read at $32CB2A
   incbin "!baserom":$194AFA..$194AFC    ; $32CAFA-$32CAFB (2 bytes)  same bytes as USA $32:CAFA; USA evidence: read at $32:CB2A LDA $CAFA,x; table; emulator reads every byte
-CODE_32CAFC:
+SMW_ChuckDrawArms_SetOAM:
   LDY.b $05                             ; $32CAFC
   LDA.w $157C,x                         ; $32CAFE
   PHX                                   ; $32CB01
@@ -9640,8 +9640,8 @@ CODE_32CAFC:
   SBC.b #$08                            ; $32CB22
   STA.w $0301,y                         ; $32CB24
   STA.w $0305,y                         ; $32CB27
-  LDA.w DATA_32CAFA,x                   ; $32CB2A
-CODE_32CB2D:
+  LDA.w SMW_ChuckDrawArms_OAMTable_5,x  ; $32CB2A
+SMW_ChuckDrawArms_SetOAM_2:
   ORA.b $64                             ; $32CB2D
   STA.w $0303,y                         ; $32CB2F
   STA.w $0307,y                         ; $32CB32
@@ -9649,22 +9649,22 @@ CODE_32CB2D:
   LSR                                   ; $32CB36
   LSR                                   ; $32CB37
   TAX                                   ; $32CB38
-CODE_32CB39:
+SMW_ChuckDrawArms_ClearOAMSize:
   STZ.w $0460,x                         ; $32CB39
   STZ.w $0461,x                         ; $32CB3C
   PLX                                   ; $32CB3F
   RTS                                   ; $32CB40
-DATA_32CB41:
+SMW_ChuckDrawFrame14Tiles_OAMTable:
   incbin "!baserom":$194B41..$194B53    ; $32CB41-$32CB52 (18 bytes)  same bytes as USA $32:CB41; USA evidence: read at $32:CB68 ADC $CB2D,x, $32:CB70 LDA $CB39,x; table; emulator reads every table to its end
 
 SMW_ChuckDrawFrame14Tiles:
   PHX                                   ; $32CB53  tile $AD from $32CB2D/$32CB39
   STA.b $02                             ; $32CB54
   LDY.w $157C,x                         ; $32CB56
-  BNE CODE_32CB5E                       ; $32CB59
+  BNE SMW_ChuckDrawFrame14Tiles_SetOAM  ; $32CB59
   CLC                                   ; $32CB5B
   ADC.b #$06                            ; $32CB5C
-CODE_32CB5E:
+SMW_ChuckDrawFrame14Tiles_SetOAM:
   TAX                                   ; $32CB5E
   LDA.b $05                             ; $32CB5F
   CLC                                   ; $32CB61
@@ -9672,11 +9672,11 @@ CODE_32CB5E:
   TAY                                   ; $32CB64
   LDA.b $00                             ; $32CB65
   CLC                                   ; $32CB67
-  ADC.w CODE_32CB2D,x                   ; $32CB68
+  ADC.w SMW_ChuckDrawArms_SetOAM_2,x    ; $32CB68
   STA.w $0300,y                         ; $32CB6B
   LDX.b $02                             ; $32CB6E
-  LDA.w CODE_32CB39,x                   ; $32CB70
-  BEQ CODE_32CB8E                       ; $32CB73
+  LDA.w SMW_ChuckDrawArms_ClearOAMSize,x; $32CB70
+  BEQ SMW_ChuckDrawFrame14Tiles_Return  ; $32CB73
   CLC                                   ; $32CB75
   ADC.b $01                             ; $32CB76
   STA.w $0301,y                         ; $32CB78
@@ -9690,40 +9690,40 @@ CODE_32CB5E:
   LSR                                   ; $32CB89
   TAX                                   ; $32CB8A
   STZ.w $0460,x                         ; $32CB8B
-CODE_32CB8E:
+SMW_ChuckDrawFrame14Tiles_Return:
   PLX                                   ; $32CB8E
   RTS                                   ; $32CB8F
-DATA_32CB90:
+SMW_ChuckDrawShovelSpr46_OAMTable:
 ; data, 6 bytes (extent guessed); from read at $32CBCD
   incbin "!baserom":$194B90..$194B96    ; $32CB90-$32CB95 (6 bytes)  same bytes as USA $32:CB90; USA evidence: read at $32:CBCD ADC $CB90,x, $32:CBD7 LDA $CB96,x, $32:CBE4 ADC $CB98,x, $32:CBEA LDA $CB9B,x and 1 more; 5 tables; emulator reads every table to its end
-DATA_32CB96:
+SMW_ChuckDrawShovelSpr46_OAMTable_2:
 ; data, 2 bytes (extent guessed); from read at $32CBD7
   incbin "!baserom":$194B96..$194B98    ; $32CB96-$32CB97 (2 bytes)
-DATA_32CB98:
+SMW_ChuckDrawShovelSpr46_OAMTable_3:
 ; data, 3 bytes (extent guessed); from read at $32CBE4
   incbin "!baserom":$194B98..$194B9B    ; $32CB98-$32CB9A (3 bytes)
-DATA_32CB9B:
+SMW_ChuckDrawShovelSpr46_OAMTable_4:
 ; data, 3 bytes (extent guessed); from read at $32CBEA
   incbin "!baserom":$194B9B..$194B9E    ; $32CB9B-$32CB9D (3 bytes)
-DATA_32CB9E:
+SMW_ChuckDrawShovelSpr46_OAMSizeTable:
 ; data, 3 bytes (extent guessed); from read at $32CBF4
   incbin "!baserom":$194B9E..$194BA1    ; $32CB9E-$32CBA0 (3 bytes)
 
 SMW_ChuckDrawShovelSpr46:
   LDA.b $9E,x                           ; $32CBA1  sprite $46 frames 5 and $0E+
   CMP.b #$46                            ; $32CBA3
-  BNE CODE_32CBFB                       ; $32CBA5
+  BNE SMW_ChuckDrawShovelSpr46_Return   ; $32CBA5
   LDA.w $1602,x                         ; $32CBA7
   CMP.b #$05                            ; $32CBAA
-  BNE CODE_32CBB2                       ; $32CBAC
+  BNE SMW_ChuckDrawShovelSpr46_Test     ; $32CBAC
   LDA.b #$01                            ; $32CBAE
-  BRA CODE_32CBB9                       ; $32CBB0
-CODE_32CBB2:
+  BRA SMW_ChuckDrawShovelSpr46_SetOAM   ; $32CBB0
+SMW_ChuckDrawShovelSpr46_Test:
   CMP.b #$0E                            ; $32CBB2
-  BCC CODE_32CBFB                       ; $32CBB4
+  BCC SMW_ChuckDrawShovelSpr46_Return   ; $32CBB4
   SEC                                   ; $32CBB6
   SBC.b #$0E                            ; $32CBB7
-CODE_32CBB9:
+SMW_ChuckDrawShovelSpr46_SetOAM:
   STA.b $02                             ; $32CBB9
   LDA.w $15EA,x                         ; $32CBBB
   CLC                                   ; $32CBBE
@@ -9736,29 +9736,29 @@ CODE_32CBB9:
   TAX                                   ; $32CBC9
   LDA.b $00                             ; $32CBCA
   CLC                                   ; $32CBCC
-  ADC.w DATA_32CB90,x                   ; $32CBCD
+  ADC.w SMW_ChuckDrawShovelSpr46_OAMTable,x; $32CBCD
   STA.w $0300,y                         ; $32CBD0
   TXA                                   ; $32CBD3
   AND.b #$01                            ; $32CBD4
   TAX                                   ; $32CBD6
-  LDA.w DATA_32CB96,x                   ; $32CBD7
+  LDA.w SMW_ChuckDrawShovelSpr46_OAMTable_2,x; $32CBD7
   ORA.b $64                             ; $32CBDA
   STA.w $0303,y                         ; $32CBDC
   LDX.b $02                             ; $32CBDF
   LDA.b $01                             ; $32CBE1
   CLC                                   ; $32CBE3
-  ADC.w DATA_32CB98,x                   ; $32CBE4
+  ADC.w SMW_ChuckDrawShovelSpr46_OAMTable_3,x; $32CBE4
   STA.w $0301,y                         ; $32CBE7
-  LDA.w DATA_32CB9B,x                   ; $32CBEA
+  LDA.w SMW_ChuckDrawShovelSpr46_OAMTable_4,x; $32CBEA
   STA.w $0302,y                         ; $32CBED
   TYA                                   ; $32CBF0
   LSR                                   ; $32CBF1
   LSR                                   ; $32CBF2
   TAY                                   ; $32CBF3
-  LDA.w DATA_32CB9E,x                   ; $32CBF4
+  LDA.w SMW_ChuckDrawShovelSpr46_OAMSizeTable,x; $32CBF4
   STA.w $0460,y                         ; $32CBF7
   PLX                                   ; $32CBFA
-CODE_32CBFB:
+SMW_ChuckDrawShovelSpr46_Return:
   RTS                                   ; $32CBFB
   incbin "!baserom":$194BFC..$194BFD    ; $32CBFC-$32CBFC (1 bytes)
 
@@ -9767,9 +9767,9 @@ SMW_Spr88_InitBody:
 
 SMW_Spr88_MainBody:
   LDA.b $9D                             ; $32CBFE
-  BNE CODE_32CC05                       ; $32CC00
+  BNE SMW_Spr88_MainBody_CallSpr88_Draw ; $32CC00
   INC.w $1570,x                         ; $32CC02
-CODE_32CC05:
+SMW_Spr88_MainBody_CallSpr88_Draw:
   JSR SMW_Spr88_Draw                    ; $32CC05
   PHX                                   ; $32CC08
   JSL SMW_SetLayer3ScrollFromSprite     ; $32CC09
@@ -9785,14 +9785,14 @@ CODE_32CC05:
   CMP.b #$01                            ; $32CC20
   BCS SMW_Spr88_InitBody                ; $32CC22
   LDA.w $18B5                           ; $32CC24
-  BEQ CODE_32CC2D                       ; $32CC27
+  BEQ SMW_Spr88_MainBody_Check17BC      ; $32CC27
   JSL SMW_MovePlayerByLayerDelta        ; $32CC29
-CODE_32CC2D:
+SMW_Spr88_MainBody_Check17BC:
   LDY.b #$00                            ; $32CC2D
   LDA.w $17BC                           ; $32CC2F
-  BPL CODE_32CC35                       ; $32CC32
+  BPL SMW_Spr88_MainBody_SetSprY        ; $32CC32
   DEY                                   ; $32CC34
-CODE_32CC35:
+SMW_Spr88_MainBody_SetSprY:
   CLC                                   ; $32CC35
   ADC.b $D8,x                           ; $32CC36
   STA.b $D8,x                           ; $32CC38
@@ -9811,41 +9811,41 @@ CODE_32CC35:
   LDA.b $00                             ; $32CC55
   LDY.b $7B                             ; $32CC57
   DEY                                   ; $32CC59
-  BPL CODE_32CC6C                       ; $32CC5A
+  BPL SMW_Spr88_MainBody_CheckPlayerX   ; $32CC5A
   CLC                                   ; $32CC5C
   ADC.w #$0000                          ; $32CC5D
   CMP.b $94                             ; $32CC60
-  BCC CODE_32CC7F                       ; $32CC62
+  BCC SMW_Spr88_MainBody_CheckPlayerYSpeed; $32CC62
   STA.b $94                             ; $32CC64
   LDY.b #$00                            ; $32CC66
   STY.b $7B                             ; $32CC68
-  BRA CODE_32CC7F                       ; $32CC6A
-CODE_32CC6C:
+  BRA SMW_Spr88_MainBody_CheckPlayerYSpeed; $32CC6A
+SMW_Spr88_MainBody_CheckPlayerX:
   CLC                                   ; $32CC6C
   ADC.w #$0090                          ; $32CC6D
   CMP.b $94                             ; $32CC70
-  BCS CODE_32CC7F                       ; $32CC72
+  BCS SMW_Spr88_MainBody_CheckPlayerYSpeed; $32CC72
   LDA.b $00                             ; $32CC74
   ADC.w #$0091                          ; $32CC76
   STA.b $94                             ; $32CC79
   LDY.b #$00                            ; $32CC7B
   STY.b $7B                             ; $32CC7D
-CODE_32CC7F:
+SMW_Spr88_MainBody_CheckPlayerYSpeed:
   LDA.b $02                             ; $32CC7F
   LDY.b $7D                             ; $32CC81
-  BPL CODE_32CC93                       ; $32CC83
+  BPL SMW_Spr88_MainBody_CheckPlayerY   ; $32CC83
   CLC                                   ; $32CC85
   ADC.w #$0020                          ; $32CC86
   CMP.b $96                             ; $32CC89
-  BCC CODE_32CCAE                       ; $32CC8B
+  BCC SMW_Spr88_MainBody_Return         ; $32CC8B
   LDY.b #$00                            ; $32CC8D
   STY.b $7D                             ; $32CC8F
-  BRA CODE_32CCAE                       ; $32CC91
-CODE_32CC93:
+  BRA SMW_Spr88_MainBody_Return         ; $32CC91
+SMW_Spr88_MainBody_CheckPlayerY:
   CLC                                   ; $32CC93
   ADC.w #$0060                          ; $32CC94
   CMP.b $96                             ; $32CC97
-  BCS CODE_32CCAE                       ; $32CC99
+  BCS SMW_Spr88_MainBody_Return         ; $32CC99
   LDA.b $02                             ; $32CC9B
   ADC.w #$0061                          ; $32CC9D
   STA.b $96                             ; $32CCA0
@@ -9854,13 +9854,13 @@ CODE_32CC93:
   LDY.b #$01                            ; $32CCA6
   STY.w $1471                           ; $32CCA8
   STY.w $18B5                           ; $32CCAB
-CODE_32CCAE:
+SMW_Spr88_MainBody_Return:
   SEP.b #$20                            ; $32CCAE
   RTL                                   ; $32CCB0
-DATA_32CCB1:
+SMW_Spr88_Draw_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32CCD7
   incbin "!baserom":$194CB1..$194CB5    ; $32CCB1-$32CCB4 (4 bytes)  same bytes as USA $32:CCB1; USA evidence: read at $32:CCD7 ADC $CCB1,x, $32:CCE3 ADC $CCB5,x; 2 tables; emulator reads every byte
-DATA_32CCB5:
+SMW_Spr88_Draw_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32CCE3
   incbin "!baserom":$194CB5..$194CB9    ; $32CCB5-$32CCB8 (4 bytes)
 
@@ -9877,17 +9877,17 @@ SMW_Spr88_Draw:
   STA.b $01                             ; $32CCC9
   LDY.w $15EA,x                         ; $32CCCB
   STY.b $02                             ; $32CCCE
-CODE_32CCD0:
+SMW_Spr88_Draw_Loop:
   LDY.b $02                             ; $32CCD0
   LDX.b $08                             ; $32CCD2
   LDA.b $00                             ; $32CCD4
   CLC                                   ; $32CCD6
-  ADC.w DATA_32CCB1,x                   ; $32CCD7
+  ADC.w SMW_Spr88_Draw_OAMTable,x       ; $32CCD7
   STA.w $0300,y                         ; $32CCDA
   STA.w $0304,y                         ; $32CCDD
   LDA.b $01                             ; $32CCE0
   CLC                                   ; $32CCE2
-  ADC.w DATA_32CCB5,x                   ; $32CCE3
+  ADC.w SMW_Spr88_Draw_OAMTable_2,x     ; $32CCE3
   STA.w $0301,y                         ; $32CCE6
   CLC                                   ; $32CCE9
   ADC.b #$08                            ; $32CCEA
@@ -9900,14 +9900,14 @@ CODE_32CCD0:
   EOR.b $08                             ; $32CCF8
   LSR                                   ; $32CCFA
   LDA.b #$C6                            ; $32CCFB
-  BCC CODE_32CD01                       ; $32CCFD
+  BCC SMW_Spr88_Draw_SetOAM             ; $32CCFD
   LDA.b #$81                            ; $32CCFF
-CODE_32CD01:
+SMW_Spr88_Draw_SetOAM:
   STA.w $0302,y                         ; $32CD01
   LDA.b #$D6                            ; $32CD04
-  BCC CODE_32CD0A                       ; $32CD06
+  BCC SMW_Spr88_Draw_SetOAM_2           ; $32CD06
   LDA.b #$D7                            ; $32CD08
-CODE_32CD0A:
+SMW_Spr88_Draw_SetOAM_2:
   STA.w $0306,y                         ; $32CD0A
   LDA.b #$70                            ; $32CD0D
   STA.w $0303,y                         ; $32CD0F
@@ -9924,7 +9924,7 @@ CODE_32CD0A:
   ADC.b #$08                            ; $32CD24
   STA.b $02                             ; $32CD26
   DEC.b $08                             ; $32CD28
-  BPL CODE_32CCD0                       ; $32CD2A
+  BPL SMW_Spr88_Draw_Loop               ; $32CD2A
   RTS                                   ; $32CD2C
 
 SMW_Spr60_MainBody:
@@ -9934,26 +9934,26 @@ SMW_Spr60_MainBody:
   JSR SMW_Spr60_ChangeTileAndDraw       ; $32CD30
   PLB                                   ; $32CD33
   RTL                                   ; $32CD34
-DATA_32CD35:
+SMW_Spr60_ChangeTileAndDraw_OAMTable:
 ; data, 8 bytes (extent guessed); from read at $32CD94
   incbin "!baserom":$194D35..$194D3D    ; $32CD35-$32CD3C (8 bytes)  same bytes as USA $32:CD35; USA evidence: read at $32:CD8A LDA $CD55,x, $32:CD94 ADC $CD35,x, $32:CD9D ADC $CD3D,x, $32:CDA3 LDA $CD45,x and 1 more; 5 tables, each to the next table; emulator reads 33 of 36 bytes
-DATA_32CD3D:
+SMW_Spr60_ChangeTileAndDraw_OAMTable_2:
 ; data, 8 bytes (extent guessed); from read at $32CD9D
   incbin "!baserom":$194D3D..$194D45    ; $32CD3D-$32CD44 (8 bytes)
-DATA_32CD45:
+SMW_Spr60_ChangeTileAndDraw_OAMTable_3:
 ; data, 8 bytes (extent guessed); from read at $32CDA3
   incbin "!baserom":$194D45..$194D4D    ; $32CD45-$32CD4C (8 bytes)
-DATA_32CD4D:
+SMW_Spr60_ChangeTileAndDraw_Table:
 ; data, 8 bytes (extent guessed); from read at $32CDA9
   incbin "!baserom":$194D4D..$194D55    ; $32CD4D-$32CD54 (8 bytes)
-DATA_32CD55:
+SMW_Spr60_ChangeTileAndDraw_Temp02Table:
 ; data, 4 bytes (extent guessed); from read at $32CD8A
   incbin "!baserom":$194D55..$194D59    ; $32CD55-$32CD58 (4 bytes)
 
 SMW_Spr60_ChangeTileAndDraw:
   LDA.w $1540,x                         ; $32CD59  at $1540=$5E: tile change $1B one block above; solid top; 8 tiles
   CMP.b #$5E                            ; $32CD5C
-  BNE CODE_32CD7F                       ; $32CD5E
+  BNE SMW_Spr60_ChangeTileAndDraw_CallSprSolidTopInteract_Long; $32CD5E
   LDA.b #$1B                            ; $32CD60
   STA.b $9C                             ; $32CD62
   LDA.b $E4,x                           ; $32CD64
@@ -9968,37 +9968,37 @@ SMW_Spr60_ChangeTileAndDraw:
   SBC.b #$00                            ; $32CD77
   STA.b $99                             ; $32CD79
   JSL SMW_ChangeMap16Tile               ; $32CD7B
-CODE_32CD7F:
+SMW_Spr60_ChangeTileAndDraw_CallSprSolidTopInteract_Long:
   JSL SMW_SprSolidTopInteract_Long      ; $32CD7F
   JSR SMW_SprGetDrawInfo_B32            ; $32CD83
   PHX                                   ; $32CD86
   LDX.w $191E                           ; $32CD87
-  LDA.w DATA_32CD55,x                   ; $32CD8A
+  LDA.w SMW_Spr60_ChangeTileAndDraw_Temp02Table,x; $32CD8A
   STA.b $02                             ; $32CD8D
   LDX.b #$07                            ; $32CD8F
-CODE_32CD91:
+SMW_Spr60_ChangeTileAndDraw_Loop:
   LDA.b $00                             ; $32CD91
   CLC                                   ; $32CD93
-  ADC.w DATA_32CD35,x                   ; $32CD94
+  ADC.w SMW_Spr60_ChangeTileAndDraw_OAMTable,x; $32CD94
   STA.w $0300,y                         ; $32CD97
   LDA.b $01                             ; $32CD9A
   CLC                                   ; $32CD9C
-  ADC.w DATA_32CD3D,x                   ; $32CD9D
+  ADC.w SMW_Spr60_ChangeTileAndDraw_OAMTable_2,x; $32CD9D
   STA.w $0301,y                         ; $32CDA0
-  LDA.w DATA_32CD45,x                   ; $32CDA3
+  LDA.w SMW_Spr60_ChangeTileAndDraw_OAMTable_3,x; $32CDA3
   STA.w $0302,y                         ; $32CDA6
-  LDA.w DATA_32CD4D,x                   ; $32CDA9
+  LDA.w SMW_Spr60_ChangeTileAndDraw_Table,x; $32CDA9
   CPX.b #$04                            ; $32CDAC
-  BCS CODE_32CDB2                       ; $32CDAE
+  BCS SMW_Spr60_ChangeTileAndDraw_SetOAM; $32CDAE
   ORA.b $02                             ; $32CDB0
-CODE_32CDB2:
+SMW_Spr60_ChangeTileAndDraw_SetOAM:
   STA.w $0303,y                         ; $32CDB2
   INY                                   ; $32CDB5
   INY                                   ; $32CDB6
   INY                                   ; $32CDB7
   INY                                   ; $32CDB8
   DEX                                   ; $32CDB9
-  BPL CODE_32CD91                       ; $32CDBA
+  BPL SMW_Spr60_ChangeTileAndDraw_Loop  ; $32CDBA
   PLX                                   ; $32CDBC
   LDY.b #$00                            ; $32CDBD
   LDA.b #$07                            ; $32CDBF
@@ -10011,52 +10011,52 @@ SMW_Spr6B_MainBody:
   LDA.b $9D                             ; $32CDD1
   BNE SMW_Spr6B_State_00                ; $32CDD3
   LDA.w $1534,x                         ; $32CDD5
-  BEQ CODE_32CDF1                       ; $32CDD8
+  BEQ SMW_Spr6B_MainBody_CallJumpEngine ; $32CDD8
   DEC.w $1534,x                         ; $32CDDA
   BIT.b $15                             ; $32CDDD
-  BPL CODE_32CDF1                       ; $32CDDF
+  BPL SMW_Spr6B_MainBody_CallJumpEngine ; $32CDDF
   STZ.w $1534,x                         ; $32CDE1
   LDY.w $151C,x                         ; $32CDE4
-  LDA.w DATA_32CDFF,y                   ; $32CDE7
+  LDA.w SMW_Spr6B_MainBody_PlayerYSpeedTable,y; $32CDE7
   STA.b $7D                             ; $32CDEA
   LDA.b #$08                            ; $32CDEC
   STA.w $1DFC                           ; $32CDEE
-CODE_32CDF1:
+SMW_Spr6B_MainBody_CallJumpEngine:
   LDA.w $1528,x                         ; $32CDF1
   JSL SMW_JumpEngine                    ; $32CDF4
-DATA_32CDF8:
+SMW_Spr6B_MainBody_Ptrs:
   dw SMW_Spr6B_State_00                 ; $32CDF8
   dw SMW_Spr6B_State_01                 ; $32CDFA
   dw SMW_Spr6B_State_02                 ; $32CDFC
 SMW_Spr6B_State_00:
   RTL                                   ; $32CDFE
-DATA_32CDFF:
+SMW_Spr6B_MainBody_PlayerYSpeedTable:
 ; data, 8 bytes (extent guessed); from read at $32CDE7
   incbin "!baserom":$194DFF..$194E07    ; $32CDFF-$32CE06 (8 bytes)  same bytes as USA $32:CDFF; USA evidence: read at $32:CDE7 LDA $CDFF,y, $32:CFE5 LDA $CE07,y; 2 tables, each to the next table; not read in the emulator runs
-DATA_32CE07:
+SMW_Spr6B_CheckMarioOnTop_PlayerYSpeedTable:
 ; data, 8 bytes (extent guessed); from read at $32CFE5
   incbin "!baserom":$194E07..$194E0F    ; $32CE07-$32CE0E (8 bytes)
 SMW_Spr6B_State_01:
   LDA.w $1540,x                         ; $32CE0F
-  BEQ CODE_32CE20                       ; $32CE12
+  BEQ SMW_Spr6B_State_01_CheckSprState  ; $32CE12
   DEC                                   ; $32CE14
-  BNE CODE_32CE1F                       ; $32CE15
+  BNE SMW_Spr6B_State_01_Return         ; $32CE15
   INC.w $1528,x                         ; $32CE17
   LDA.b #$01                            ; $32CE1A
   STA.w $157C,x                         ; $32CE1C
-CODE_32CE1F:
+SMW_Spr6B_State_01_Return:
   RTL                                   ; $32CE1F
-CODE_32CE20:
+SMW_Spr6B_State_01_CheckSprState:
   LDA.b $C2,x                           ; $32CE20
-  BMI CODE_32CE29                       ; $32CE22
+  BMI SMW_Spr6B_State_01_SetSprState    ; $32CE22
   CMP.w $151C,x                         ; $32CE24
-  BCS CODE_32CE2F                       ; $32CE27
-CODE_32CE29:
+  BCS SMW_Spr6B_State_01_SetSprState_2  ; $32CE27
+SMW_Spr6B_State_01_SetSprState:
   CLC                                   ; $32CE29
   ADC.b #$01                            ; $32CE2A
   STA.b $C2,x                           ; $32CE2C
   RTL                                   ; $32CE2E
-CODE_32CE2F:
+SMW_Spr6B_State_01_SetSprState_2:
   LDA.w $151C,x                         ; $32CE2F
   STA.b $C2,x                           ; $32CE32
   LDA.b #$08                            ; $32CE34
@@ -10066,55 +10066,55 @@ SMW_Spr6B_State_02:
   INC.w $1570,x                         ; $32CE3A
   LDA.w $1570,x                         ; $32CE3D
   AND.b #$03                            ; $32CE40
-  BNE CODE_32CE49                       ; $32CE42
+  BNE SMW_Spr6B_State_02_CheckSprDirection; $32CE42
   DEC.w $151C,x                         ; $32CE44
-  BEQ CODE_32CE86                       ; $32CE47
-CODE_32CE49:
+  BEQ SMW_Spr6B_State_02_ClearSprState  ; $32CE47
+SMW_Spr6B_State_02_CheckSprDirection:
   LDA.w $151C,x                         ; $32CE49
   EOR.b #$FF                            ; $32CE4C
   INC                                   ; $32CE4E
   STA.b $00                             ; $32CE4F
   LDA.w $157C,x                         ; $32CE51
   AND.b #$01                            ; $32CE54
-  BNE CODE_32CE70                       ; $32CE56
+  BNE SMW_Spr6B_State_02_SetSprState_2  ; $32CE56
   LDA.b $C2,x                           ; $32CE58
   CLC                                   ; $32CE5A
   ADC.b #$04                            ; $32CE5B
   STA.b $C2,x                           ; $32CE5D
-  BMI CODE_32CE66                       ; $32CE5F
+  BMI SMW_Spr6B_State_02_Return         ; $32CE5F
   CMP.w $151C,x                         ; $32CE61
-  BCS CODE_32CE67                       ; $32CE64
-CODE_32CE66:
+  BCS SMW_Spr6B_State_02_SetSprState    ; $32CE64
+SMW_Spr6B_State_02_Return:
   RTL                                   ; $32CE66
-CODE_32CE67:
+SMW_Spr6B_State_02_SetSprState:
   LDA.w $151C,x                         ; $32CE67
   STA.b $C2,x                           ; $32CE6A
   INC.w $157C,x                         ; $32CE6C
   RTL                                   ; $32CE6F
-CODE_32CE70:
+SMW_Spr6B_State_02_SetSprState_2:
   LDA.b $C2,x                           ; $32CE70
   SEC                                   ; $32CE72
   SBC.b #$04                            ; $32CE73
   STA.b $C2,x                           ; $32CE75
-  BPL CODE_32CE7D                       ; $32CE77
+  BPL SMW_Spr6B_State_02_Return_2       ; $32CE77
   CMP.b $00                             ; $32CE79
-  BCC CODE_32CE7E                       ; $32CE7B
-CODE_32CE7D:
+  BCC SMW_Spr6B_State_02_SetSprState_3  ; $32CE7B
+SMW_Spr6B_State_02_Return_2:
   RTL                                   ; $32CE7D
-CODE_32CE7E:
+SMW_Spr6B_State_02_SetSprState_3:
   LDA.b $00                             ; $32CE7E
   STA.b $C2,x                           ; $32CE80
   INC.w $157C,x                         ; $32CE82
   RTL                                   ; $32CE85
-CODE_32CE86:
+SMW_Spr6B_State_02_ClearSprState:
   STZ.b $C2,x                           ; $32CE86
   STZ.w $1528,x                         ; $32CE88
   RTL                                   ; $32CE8B
   incbin "!baserom":$194E8C..$194E90    ; $32CE8C-$32CE8F (4 bytes)
-DATA_32CE90:
+SMW_Spr6B_Draw_TileLoop_Table:
 ; data, 40 bytes (extent guessed); from read at $32CF08
   incbin "!baserom":$194E90..$194EB8    ; $32CE90-$32CEB7 (40 bytes)  same bytes as USA $32:CE90; USA evidence: sprite $6B tile X/Y offset tables, 40 bytes each ($CE90, $CEB8): X = $04*5 + $02 (5 per row) at $32:CF08/$CF1B
-DATA_32CEB8:
+SMW_Spr6B_Draw_TileLoop_Table_2:
 ; data, 40 bytes (extent guessed); from read at $32CF1B
   incbin "!baserom":$194EB8..$194EE0    ; $32CEB8-$32CEDF (40 bytes)
 
@@ -10128,10 +10128,10 @@ SMW_Spr6B_Draw:
   STA.b $05                             ; $32CEEC
   LDA.b $C2,x                           ; $32CEEE
   STA.b $03                             ; $32CEF0
-  BPL CODE_32CEF7                       ; $32CEF2
+  BPL SMW_Spr6B_Draw_SetTemp04          ; $32CEF2
   EOR.b #$FF                            ; $32CEF4
   INC                                   ; $32CEF6
-CODE_32CEF7:
+SMW_Spr6B_Draw_SetTemp04:
   STA.b $04                             ; $32CEF7
   LDY.w $15EA,x                         ; $32CEF9
 
@@ -10144,22 +10144,22 @@ SMW_Spr6B_Draw_TileLoop:
   TAX                                   ; $32CF04
   LDA.b $05                             ; $32CF05
   LSR                                   ; $32CF07
-  LDA.w DATA_32CE90,x                   ; $32CF08
-  BCC CODE_32CF10                       ; $32CF0B
+  LDA.w SMW_Spr6B_Draw_TileLoop_Table,x ; $32CF08
+  BCC SMW_Spr6B_Draw_TileLoop_SetOAM    ; $32CF0B
   EOR.b #$FF                            ; $32CF0D
   INC                                   ; $32CF0F
-CODE_32CF10:
+SMW_Spr6B_Draw_TileLoop_SetOAM:
   STA.b $08                             ; $32CF10
   CLC                                   ; $32CF12
   ADC.b $00                             ; $32CF13
   STA.w $0300,y                         ; $32CF15
   LDA.b $03                             ; $32CF18
   ASL                                   ; $32CF1A
-  LDA.w DATA_32CEB8,x                   ; $32CF1B
-  BCC CODE_32CF23                       ; $32CF1E
+  LDA.w SMW_Spr6B_Draw_TileLoop_Table_2,x; $32CF1B
+  BCC SMW_Spr6B_Draw_TileLoop_SetOAM_2  ; $32CF1E
   EOR.b #$FF                            ; $32CF20
   INC                                   ; $32CF22
-CODE_32CF23:
+SMW_Spr6B_Draw_TileLoop_SetOAM_2:
   STA.b $09                             ; $32CF23
   CLC                                   ; $32CF25
   ADC.b $01                             ; $32CF26
@@ -10178,24 +10178,24 @@ CODE_32CF23:
   INY                                   ; $32CF41
   INY                                   ; $32CF42
   DEC.b $02                             ; $32CF43
-  BMI CODE_32CF4A                       ; $32CF45
+  BMI SMW_Spr6B_Draw_TileLoop_GoToFinishOAMWrite_Long_Near; $32CF45
   JMP SMW_Spr6B_Draw_TileLoop           ; $32CF47
-CODE_32CF4A:
+SMW_Spr6B_Draw_TileLoop_GoToFinishOAMWrite_Long_Near:
   LDY.b #$00                            ; $32CF4A
   LDA.b #$04                            ; $32CF4C
   JMP SMW_FinishOAMWrite_Long_Near      ; $32CF4E
-CODE_32CF51:
+SMW_Spr6B_CheckMarioOnTop_Return:
   RTS                                   ; $32CF51
 
 SMW_Spr6B_CheckMarioOnTop:
   LDA.b $71                             ; $32CF52  compares Mario ($7E/$80, Yoshi/size) to the drawn tiles; Y speed >= 0
   CMP.b #$01                            ; $32CF54
-  BCS CODE_32CF51                       ; $32CF56
+  BCS SMW_Spr6B_CheckMarioOnTop_Return  ; $32CF56
   LDA.b $81                             ; $32CF58
   ORA.b $7F                             ; $32CF5A
   ORA.w $15A0,x                         ; $32CF5C
   ORA.w $186C,x                         ; $32CF5F
-  BNE CODE_32CF51                       ; $32CF62
+  BNE SMW_Spr6B_CheckMarioOnTop_Return  ; $32CF62
   LDA.b $7E                             ; $32CF64
   CLC                                   ; $32CF66
   ADC.b #$02                            ; $32CF67
@@ -10203,9 +10203,9 @@ SMW_Spr6B_CheckMarioOnTop:
   LDA.w $187A                           ; $32CF6B
   CMP.b #$01                            ; $32CF6E
   LDA.b #$10                            ; $32CF70
-  BCC CODE_32CF76                       ; $32CF72
+  BCC SMW_Spr6B_CheckMarioOnTop_CheckOAM; $32CF72
   LDA.b #$20                            ; $32CF74
-CODE_32CF76:
+SMW_Spr6B_CheckMarioOnTop_CheckOAM:
   CLC                                   ; $32CF76
   ADC.b $80                             ; $32CF77
   STA.b $0B                             ; $32CF79
@@ -10215,13 +10215,13 @@ CODE_32CF76:
   CLC                                   ; $32CF81
   ADC.b #$08                            ; $32CF82
   CMP.b #$14                            ; $32CF84
-  BCS CODE_32CFFD                       ; $32CF86
+  BCS SMW_Spr6B_CheckMarioOnTop_Return_3; $32CF86
   LDA.b $19                             ; $32CF88
   CMP.b #$01                            ; $32CF8A
   LDA.b #$1A                            ; $32CF8C
-  BCS CODE_32CF92                       ; $32CF8E
+  BCS SMW_Spr6B_CheckMarioOnTop_CheckOAM_2; $32CF8E
   LDA.b #$1C                            ; $32CF90
-CODE_32CF92:
+SMW_Spr6B_CheckMarioOnTop_CheckOAM_2:
   STA.b $0F                             ; $32CF92
   LDA.w $0301,y                         ; $32CF94
   SEC                                   ; $32CF97
@@ -10229,15 +10229,15 @@ CODE_32CF92:
   CLC                                   ; $32CF9A
   ADC.b #$08                            ; $32CF9B
   CMP.b $0F                             ; $32CF9D
-  BCS CODE_32CFFD                       ; $32CF9F
+  BCS SMW_Spr6B_CheckMarioOnTop_Return_3; $32CF9F
   LDA.b $7D                             ; $32CFA1
-  BMI CODE_32CFFD                       ; $32CFA3
+  BMI SMW_Spr6B_CheckMarioOnTop_Return_3; $32CFA3
   LDA.b #$1F                            ; $32CFA5
   PHX                                   ; $32CFA7
   LDX.w $187A                           ; $32CFA8
-  BEQ CODE_32CFAF                       ; $32CFAB
+  BEQ SMW_Spr6B_CheckMarioOnTop_SetPlayerY; $32CFAB
   LDA.b #$2F                            ; $32CFAD
-CODE_32CFAF:
+SMW_Spr6B_CheckMarioOnTop_SetPlayerY:
   STA.b $0F                             ; $32CFAF
   PLX                                   ; $32CFB1
   LDA.w $0301,y                         ; $32CFB2
@@ -10256,70 +10256,70 @@ CODE_32CFAF:
   LDA.b #$02                            ; $32CFC9
   STA.w $1471                           ; $32CFCB
   LDA.w $1528,x                         ; $32CFCE
-  BEQ CODE_32CFEB                       ; $32CFD1
+  BEQ SMW_Spr6B_CheckMarioOnTop_ClearPlayerXSpeed; $32CFD1
   CMP.b #$02                            ; $32CFD3
-  BEQ CODE_32CFEB                       ; $32CFD5
+  BEQ SMW_Spr6B_CheckMarioOnTop_ClearPlayerXSpeed; $32CFD5
   LDA.w $1540,x                         ; $32CFD7
   CMP.b #$01                            ; $32CFDA
-  BNE CODE_32CFEA                       ; $32CFDC
+  BNE SMW_Spr6B_CheckMarioOnTop_Return_2; $32CFDC
   LDA.b #$08                            ; $32CFDE
   STA.w $1534,x                         ; $32CFE0
   LDY.b $C2,x                           ; $32CFE3
-  LDA.w DATA_32CE07,y                   ; $32CFE5
+  LDA.w SMW_Spr6B_CheckMarioOnTop_PlayerYSpeedTable,y; $32CFE5
   STA.b $7D                             ; $32CFE8
-CODE_32CFEA:
+SMW_Spr6B_CheckMarioOnTop_Return_2:
   RTS                                   ; $32CFEA
-CODE_32CFEB:
+SMW_Spr6B_CheckMarioOnTop_ClearPlayerXSpeed:
   STZ.b $7B                             ; $32CFEB
   LDY.b $02                             ; $32CFED
-  LDA.w DATA_32CFFE,y                   ; $32CFEF
+  LDA.w SMW_Spr6B_CheckMarioOnTop_151CTable,y; $32CFEF
   STA.w $151C,x                         ; $32CFF2
   LDA.b #$01                            ; $32CFF5
   STA.w $1528,x                         ; $32CFF7
   STZ.w $1570,x                         ; $32CFFA
-CODE_32CFFD:
+SMW_Spr6B_CheckMarioOnTop_Return_3:
   RTS                                   ; $32CFFD
-DATA_32CFFE:
+SMW_Spr6B_CheckMarioOnTop_151CTable:
 ; data, 5 bytes (extent guessed); from read at $32CFEF
   incbin "!baserom":$194FFE..$195003    ; $32CFFE-$32D002 (5 bytes)  same bytes as USA $32:CFFE; USA evidence: read at $32:CFEF LDA $CFFE,y, $32:D059 ADC $D007,y, $32:D065 ADC $D00F,y, $32:D0A5 ADC $D003,y and 1 more; 5 tables, each to the next table; emulator reads 20 of 25 bytes
-DATA_32D003:
+SMW_SprEraseIfOffscreen_B32_Table:
 ; data, 2 bytes (extent guessed); from read at $32D0A5
   incbin "!baserom":$195003..$195005    ; $32D003-$32D004 (2 bytes)
-DATA_32D005:
+SMW_SprEraseIfOffscreen_B32_Table_2:
 ; data, 2 bytes (extent guessed); from read at $32D0B2
   incbin "!baserom":$195005..$195007    ; $32D005-$32D006 (2 bytes)
-DATA_32D007:
+SMW_SprEraseIfOffscreen_B32_Table_3:
 ; data, 8 bytes (extent guessed); from read at $32D059
   incbin "!baserom":$195007..$19500F    ; $32D007-$32D00E (8 bytes)
-DATA_32D00F:
+SMW_SprEraseIfOffscreen_B32_Table_4:
 ; data, 8 bytes (extent guessed); from read at $32D065
   incbin "!baserom":$19500F..$195017    ; $32D00F-$32D016 (8 bytes)
 
 SMW_SprEraseIfOffscreenRange6_B32:
   LDA.b #$06                            ; $32D017
-  BRA CODE_32D021                       ; $32D019
+  BRA SMW_SprEraseIfOffscreenRange2_B32_SetTemp03; $32D019
 
 SMW_SprEraseIfOffscreenRange4_B32:
   LDA.b #$04                            ; $32D01B
-  BRA CODE_32D021                       ; $32D01D
+  BRA SMW_SprEraseIfOffscreenRange2_B32_SetTemp03; $32D01D
 
 SMW_SprEraseIfOffscreenRange2_B32:
   LDA.b #$02                            ; $32D01F
-CODE_32D021:
+SMW_SprEraseIfOffscreenRange2_B32_SetTemp03:
   STA.b $03                             ; $32D021
-  BRA CODE_32D027                       ; $32D023
+  BRA SMW_SprEraseIfOffscreen_B32_CallSprGetOffscreenFlags_B32; $32D023
 
 SMW_SprEraseIfOffscreen_B32:
   STZ.b $03                             ; $32D025
-CODE_32D027:
+SMW_SprEraseIfOffscreen_B32_CallSprGetOffscreenFlags_B32:
   JSR SMW_SprGetOffscreenFlags_B32      ; $32D027
-  BEQ CODE_32D090                       ; $32D02A
+  BEQ SMW_EraseSprite_B32_Return        ; $32D02A
   LDA.b $5B                             ; $32D02C
   AND.b #$01                            ; $32D02E
-  BNE CODE_32D091                       ; $32D030
+  BNE SMW_SprEraseIfOffscreen_B32_CheckSprTweak167A; $32D030
   LDA.b $03                             ; $32D032
   CMP.b #$04                            ; $32D034
-  BEQ CODE_32D04D                       ; $32D036
+  BEQ SMW_SprEraseIfOffscreen_B32_SetTemp01; $32D036
   LDA.b $D8,x                           ; $32D038
   CLC                                   ; $32D03A
   ADC.b #$50                            ; $32D03B
@@ -10329,8 +10329,8 @@ CODE_32D027:
   BPL SMW_EraseSprite_B32               ; $32D044
   LDA.w $167A,x                         ; $32D046
   AND.b #$04                            ; $32D049
-  BNE CODE_32D090                       ; $32D04B
-CODE_32D04D:
+  BNE SMW_EraseSprite_B32_Return        ; $32D04B
+SMW_SprEraseIfOffscreen_B32_SetTemp01:
   LDA.b $13                             ; $32D04D
   AND.b #$01                            ; $32D04F
   ORA.b $03                             ; $32D051
@@ -10338,96 +10338,96 @@ CODE_32D04D:
   TAY                                   ; $32D055
   LDA.b $1A                             ; $32D056
   CLC                                   ; $32D058
-  ADC.w DATA_32D007,y                   ; $32D059
+  ADC.w SMW_SprEraseIfOffscreen_B32_Table_3,y; $32D059
   ROL.b $00                             ; $32D05C
   CMP.b $E4,x                           ; $32D05E
   PHP                                   ; $32D060
   LDA.b $1B                             ; $32D061
   LSR.b $00                             ; $32D063
-  ADC.w DATA_32D00F,y                   ; $32D065
+  ADC.w SMW_SprEraseIfOffscreen_B32_Table_4,y; $32D065
   PLP                                   ; $32D068
   SBC.w $14E0,x                         ; $32D069
   STA.b $00                             ; $32D06C
   LSR.b $01                             ; $32D06E
-  BCC CODE_32D076                       ; $32D070
+  BCC SMW_SprEraseIfOffscreen_B32_CheckTemp00; $32D070
   EOR.b #$80                            ; $32D072
   STA.b $00                             ; $32D074
-CODE_32D076:
+SMW_SprEraseIfOffscreen_B32_CheckTemp00:
   LDA.b $00                             ; $32D076
-  BPL CODE_32D090                       ; $32D078
+  BPL SMW_EraseSprite_B32_Return        ; $32D078
 
 SMW_EraseSprite_B32:
   LDA.w $14C8,x                         ; $32D07A
   CMP.b #$08                            ; $32D07D
-  BCC CODE_32D08D                       ; $32D07F
+  BCC SMW_EraseSprite_B32_ClearSprStatus; $32D07F
   LDY.w $161A,x                         ; $32D081
   CPY.b #$FF                            ; $32D084
-  BEQ CODE_32D08D                       ; $32D086
+  BEQ SMW_EraseSprite_B32_ClearSprStatus; $32D086
   LDA.b #$00                            ; $32D088
   STA.w $1938,y                         ; $32D08A
-CODE_32D08D:
+SMW_EraseSprite_B32_ClearSprStatus:
   STZ.w $14C8,x                         ; $32D08D
-CODE_32D090:
+SMW_EraseSprite_B32_Return:
   RTS                                   ; $32D090
-CODE_32D091:
+SMW_SprEraseIfOffscreen_B32_CheckSprTweak167A:
   LDA.w $167A,x                         ; $32D091
   AND.b #$04                            ; $32D094
-  BNE CODE_32D090                       ; $32D096
+  BNE SMW_EraseSprite_B32_Return        ; $32D096
   LDA.b $13                             ; $32D098
   LSR                                   ; $32D09A
-  BCS CODE_32D090                       ; $32D09B
+  BCS SMW_EraseSprite_B32_Return        ; $32D09B
   AND.b #$01                            ; $32D09D
   STA.b $01                             ; $32D09F
   TAY                                   ; $32D0A1
   LDA.b $1C                             ; $32D0A2
   CLC                                   ; $32D0A4
-  ADC.w DATA_32D003,y                   ; $32D0A5
+  ADC.w SMW_SprEraseIfOffscreen_B32_Table,y; $32D0A5
   ROL.b $00                             ; $32D0A8
   CMP.b $D8,x                           ; $32D0AA
   PHP                                   ; $32D0AC
   LDA.w $001D                           ; $32D0AD
   LSR.b $00                             ; $32D0B0
-  ADC.w DATA_32D005,y                   ; $32D0B2
+  ADC.w SMW_SprEraseIfOffscreen_B32_Table_2,y; $32D0B2
   PLP                                   ; $32D0B5
   SBC.w $14D4,x                         ; $32D0B6
   STA.b $00                             ; $32D0B9
   LDY.b $01                             ; $32D0BB
-  BEQ CODE_32D0C3                       ; $32D0BD
+  BEQ SMW_SprEraseIfOffscreen_B32_CheckTemp00_2; $32D0BD
   EOR.b #$80                            ; $32D0BF
   STA.b $00                             ; $32D0C1
-CODE_32D0C3:
+SMW_SprEraseIfOffscreen_B32_CheckTemp00_2:
   LDA.b $00                             ; $32D0C3
-  BPL CODE_32D090                       ; $32D0C5
+  BPL SMW_EraseSprite_B32_Return        ; $32D0C5
   BMI SMW_EraseSprite_B32               ; $32D0C7
 
 SMW_SprGetOffscreenFlags_B32:
   LDA.w $15A0,x                         ; $32D0C9
   ORA.w $186C,x                         ; $32D0CC
   RTS                                   ; $32D0CF
-DATA_32D0D0:
+SMW_YoshiCheckBerryLayer1_18B0Table:
 ; data, 2 bytes (extent guessed); from read at $32D169
   incbin "!baserom":$1950D0..$1950D2    ; $32D0D0-$32D0D1 (2 bytes)  read at $32:D108, $32:D169, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_32D0D2:
+SMW_YoshiCheckBerryLayer1_Table:
 ; data, 2 bytes (extent guessed); from read at $32D174
   incbin "!baserom":$1950D2..$1950D4    ; $32D0D2-$32D0D3 (2 bytes)  read at $32:D110, $32:D174, up to the next known address; 1 of 2 bytes read in the emulator
 
 SMW_YoshiCheckBerryAhead:
   LDA.w $1564,x                         ; $32D0D4  if $160E,x bit 7 and no $1564 timer
-  BNE CODE_32D0E5                       ; $32D0D7
+  BNE SMW_YoshiCheckBerryAhead_Return   ; $32D0D7
   LDA.w $160E,x                         ; $32D0D9
-  BPL CODE_32D0E5                       ; $32D0DC
+  BPL SMW_YoshiCheckBerryAhead_Return   ; $32D0DC
   PHB                                   ; $32D0DE
   PHK                                   ; $32D0DF
   PLB                                   ; $32D0E0
   JSR SMW_YoshiCheckBerryLayer1         ; $32D0E1
   PLB                                   ; $32D0E4
-CODE_32D0E5:
+SMW_YoshiCheckBerryAhead_Return:
   RTL                                   ; $32D0E5
 
 SMW_YoshiCheckBerryLayer1:
   STZ.b $0F                             ; $32D0E6  Map16 $145-$147 in front ($157C) -> $18D6, $18B0-$18B3 = block position
 ; BRA skips $32D0EA-$32D147: vertical-level variant of the berry check is unreachable
-  BRA CODE_32D149                       ; $32D0E8
+  BRA SMW_YoshiCheckBerryLayer1_Set18B2 ; $32D0E8
 
 SMW_Unref_YoshiCheckBerryVertical:
   LDA.b $D8,x                           ; $32D0EA
@@ -10438,7 +10438,7 @@ SMW_Unref_YoshiCheckBerryVertical:
   LDA.w $14D4,x                         ; $32D0F3
   ADC.b #$00                            ; $32D0F6
   CMP.b $5D                             ; $32D0F8
-  BCS CODE_32D148                       ; $32D0FA
+  BCS SMW_Unref_YoshiCheckBerryVertical_Return; $32D0FA
   STA.b $03                             ; $32D0FC
   AND.b #$10                            ; $32D0FE
   STA.b $08                             ; $32D100
@@ -10450,7 +10450,7 @@ SMW_Unref_YoshiCheckBerryVertical:
   LDA.w $14E0,x                         ; $32D10D
   ADC.w $D0D2,y                         ; $32D110
   CMP.b #$02                            ; $32D113
-  BCS CODE_32D148                       ; $32D115
+  BCS SMW_Unref_YoshiCheckBerryVertical_Return; $32D115
   STA.b $02                             ; $32D117
   LDA.b $01                             ; $32D119
   LSR                                   ; $32D11B
@@ -10462,23 +10462,23 @@ SMW_Unref_YoshiCheckBerryVertical:
   LDX.b $03                             ; $32D123
   LDA.l SMW_Map16ScreenLoV,x            ; $32D125
   LDY.b $0F                             ; $32D129
-  BEQ CODE_32D131                       ; $32D12B
+  BEQ SMW_Unref_YoshiCheckBerryVertical_CheckTemp0F; $32D12B
   LDA.l SMW_Map16ScreenLoV2,x           ; $32D12D
-CODE_32D131:
+SMW_Unref_YoshiCheckBerryVertical_CheckTemp0F:
   CLC                                   ; $32D131
   ADC.b $00                             ; $32D132
   STA.b $05                             ; $32D134
   LDA.l SMW_Map16ScreenHiV,x            ; $32D136
   LDY.b $0F                             ; $32D13A
-  BEQ CODE_32D142                       ; $32D13C
+  BEQ SMW_Unref_YoshiCheckBerryVertical_SetTemp06; $32D13C
   LDA.l SMW_Map16ScreenHiV2,x           ; $32D13E
-CODE_32D142:
+SMW_Unref_YoshiCheckBerryVertical_SetTemp06:
   ADC.b $02                             ; $32D142
   STA.b $06                             ; $32D144
-  BRA CODE_32D1AD                       ; $32D146
-CODE_32D148:
+  BRA SMW_Unref_YoshiCheckBerryVertical_SetMap16Tile; $32D146
+SMW_Unref_YoshiCheckBerryVertical_Return:
   RTS                                   ; $32D148
-CODE_32D149:
+SMW_YoshiCheckBerryLayer1_Set18B2:
   LDA.b $D8,x                           ; $32D149
   CLC                                   ; $32D14B
   ADC.b #$08                            ; $32D14C
@@ -10488,19 +10488,19 @@ CODE_32D149:
   LDA.w $14D4,x                         ; $32D155
   ADC.b #$00                            ; $32D158
   CMP.b #$02                            ; $32D15A
-  BCS CODE_32D148                       ; $32D15C
+  BCS SMW_Unref_YoshiCheckBerryVertical_Return; $32D15C
   STA.b $02                             ; $32D15E
   STA.w $18B3                           ; $32D160
   LDY.w $157C,x                         ; $32D163
   LDA.b $E4,x                           ; $32D166
   CLC                                   ; $32D168
-  ADC.w DATA_32D0D0,y                   ; $32D169
+  ADC.w SMW_YoshiCheckBerryLayer1_18B0Table,y; $32D169
   STA.b $01                             ; $32D16C
   STA.w $18B0                           ; $32D16E
   LDA.w $14E0,x                         ; $32D171
-  ADC.w DATA_32D0D2,y                   ; $32D174
+  ADC.w SMW_YoshiCheckBerryLayer1_Table,y; $32D174
   CMP.b $5D                             ; $32D177
-  BCS CODE_32D148                       ; $32D179
+  BCS SMW_Unref_YoshiCheckBerryVertical_Return; $32D179
   STA.w $18B1                           ; $32D17B
   STA.b $03                             ; $32D17E
   LDA.b $01                             ; $32D180
@@ -10513,20 +10513,20 @@ CODE_32D149:
   LDX.b $03                             ; $32D18A
   LDA.l SMW_Map16ScreenLoH,x            ; $32D18C
   LDY.b $0F                             ; $32D190
-  BEQ CODE_32D198                       ; $32D192
+  BEQ SMW_YoshiCheckBerryLayer1_CheckTemp0F; $32D192
   LDA.l SMW_Map16ScreenLoH2,x           ; $32D194
-CODE_32D198:
+SMW_YoshiCheckBerryLayer1_CheckTemp0F:
   CLC                                   ; $32D198
   ADC.b $00                             ; $32D199
   STA.b $05                             ; $32D19B
   LDA.l SMW_Map16ScreenHiH,x            ; $32D19D
   LDY.b $0F                             ; $32D1A1
-  BEQ CODE_32D1A9                       ; $32D1A3
+  BEQ SMW_YoshiCheckBerryLayer1_SetTemp06; $32D1A3
   LDA.l SMW_Map16ScreenHiH2,x           ; $32D1A5
-CODE_32D1A9:
+SMW_YoshiCheckBerryLayer1_SetTemp06:
   ADC.b $02                             ; $32D1A9
   STA.b $06                             ; $32D1AB
-CODE_32D1AD:
+SMW_Unref_YoshiCheckBerryVertical_SetMap16Tile:
   LDA.b #$7E                            ; $32D1AD
   STA.b $07                             ; $32D1AF
   LDX.w $15E9                           ; $32D1B1
@@ -10534,12 +10534,12 @@ CODE_32D1AD:
   STA.w $1693                           ; $32D1B6
   INC.b $07                             ; $32D1B9
   LDA.b [$05]                           ; $32D1BB
-  BNE CODE_32D1F0                       ; $32D1BD
+  BNE SMW_Unref_YoshiCheckBerryVertical_Return_2; $32D1BD
   LDA.w $1693                           ; $32D1BF
   CMP.b #$45                            ; $32D1C2
-  BCC CODE_32D1F0                       ; $32D1C4
+  BCC SMW_Unref_YoshiCheckBerryVertical_Return_2; $32D1C4
   CMP.b #$48                            ; $32D1C6
-  BCS CODE_32D1F0                       ; $32D1C8
+  BCS SMW_Unref_YoshiCheckBerryVertical_Return_2; $32D1C8
   SEC                                   ; $32D1CA
   SBC.b #$44                            ; $32D1CB
   STA.w $18D6                           ; $32D1CD
@@ -10557,9 +10557,9 @@ CODE_32D1AD:
   LDA.b $97                             ; $32D1EA
   ADC.b #$00                            ; $32D1EC
   STA.b $97                             ; $32D1EE
-CODE_32D1F0:
+SMW_Unref_YoshiCheckBerryVertical_Return_2:
   RTS                                   ; $32D1F0
-DATA_32D1F1:
+SMW_Unref_YoshiCheckBerryVertical_SprFrameTable:
   incbin "!baserom":$1951F1..$1951F3    ; $32D1F1-$32D1F2 (2 bytes)  read at $32:D1D6 (data bank worked out from the routine's other reads), up to the next known address; 1 of 2 bytes read in the emulator
 
 SMW_YoshiEraseBerryTile:
@@ -10574,79 +10574,79 @@ SMW_YoshiEraseBerryTile:
   LDA.b #$04                            ; $32D207
   STA.b $9C                             ; $32D209
   JSL SMW_ChangeMap16Tile               ; $32D20B
-CODE_32D20F:
+SMW_YoshiEraseBerryTile_Return:
   RTL                                   ; $32D20F
-DATA_32D210:
+SMW_SprSteerWithDPad_SprXSpeedTable:
   incbin "!baserom":$195210..$195211    ; $32D210-$32D210 (1 bytes)  same bytes as USA $32:D210; USA evidence: read at $32:D242 ADC $D20F,y; table; emulator reads every byte
-DATA_32D211:
+SMW_SprSteerWithDPad_SprXSpeedLimit:
 ; data, 3 bytes (extent guessed); from read at $32D22F
   incbin "!baserom":$195211..$195214    ; $32D211-$32D213 (3 bytes)  same bytes as USA $32:D211; USA evidence: read at $32:D22F CMP $D211,y, $32:D23A CMP $D211,y, $32:D242 ADC $D20F,y; table; emulator reads every byte
 
 SMW_SprSteerWithDPad:
   LDA.b $15                             ; $32D214  X speed toward $32D211 by $15 left/right; Y offset by up/down (sprite $87 differs)
   AND.b #$03                            ; $32D216
-  BNE CODE_32D228                       ; $32D218
-CODE_32D21A:
+  BNE SMW_SprSteerWithDPad_Test         ; $32D218
+SMW_SprSteerWithDPad_CheckSprXSpeed:
   LDA.b $B6,x                           ; $32D21A
-  BEQ CODE_32D226                       ; $32D21C
-  BPL CODE_32D224                       ; $32D21E
+  BEQ SMW_SprSteerWithDPad_Next         ; $32D21C
+  BPL SMW_SprSteerWithDPad_DecSprXSpeed ; $32D21E
   INC.b $B6,x                           ; $32D220
   INC.b $B6,x                           ; $32D222
-CODE_32D224:
+SMW_SprSteerWithDPad_DecSprXSpeed:
   DEC.b $B6,x                           ; $32D224
-CODE_32D226:
-  BRA CODE_32D247                       ; $32D226
-CODE_32D228:
+SMW_SprSteerWithDPad_Next:
+  BRA SMW_SprSteerWithDPad_CheckSprID   ; $32D226
+SMW_SprSteerWithDPad_Test:
   TAY                                   ; $32D228
   CPY.b #$01                            ; $32D229
-  BNE CODE_32D238                       ; $32D22B
+  BNE SMW_SprSteerWithDPad_CheckSprXSpeed_2; $32D22B
   LDA.b $B6,x                           ; $32D22D
-  CMP.w DATA_32D211,y                   ; $32D22F
-  BEQ CODE_32D247                       ; $32D232
-  BPL CODE_32D21A                       ; $32D234
-  BRA CODE_32D241                       ; $32D236
-CODE_32D238:
+  CMP.w SMW_SprSteerWithDPad_SprXSpeedLimit,y; $32D22F
+  BEQ SMW_SprSteerWithDPad_CheckSprID   ; $32D232
+  BPL SMW_SprSteerWithDPad_CheckSprXSpeed; $32D234
+  BRA SMW_SprSteerWithDPad_SetSprXSpeed ; $32D236
+SMW_SprSteerWithDPad_CheckSprXSpeed_2:
   LDA.b $B6,x                           ; $32D238
-  CMP.w DATA_32D211,y                   ; $32D23A
-  BEQ CODE_32D247                       ; $32D23D
-  BMI CODE_32D21A                       ; $32D23F
-CODE_32D241:
+  CMP.w SMW_SprSteerWithDPad_SprXSpeedLimit,y; $32D23A
+  BEQ SMW_SprSteerWithDPad_CheckSprID   ; $32D23D
+  BMI SMW_SprSteerWithDPad_CheckSprXSpeed; $32D23F
+SMW_SprSteerWithDPad_SetSprXSpeed:
   CLC                                   ; $32D241
-  ADC.w CODE_32D20F,y                   ; $32D242
+  ADC.w SMW_YoshiEraseBerryTile_Return,y; $32D242
   STA.b $B6,x                           ; $32D245
-CODE_32D247:
+SMW_SprSteerWithDPad_CheckSprID:
   LDY.b #$00                            ; $32D247
   LDA.b $9E,x                           ; $32D249
   CMP.b #$87                            ; $32D24B
-  BNE CODE_32D25F                       ; $32D24D
+  BNE SMW_SprSteerWithDPad_CheckJoyHeld ; $32D24D
   LDA.b $15                             ; $32D24F
   AND.b #$0C                            ; $32D251
-  BEQ CODE_32D26F                       ; $32D253
+  BEQ SMW_SprSteerWithDPad_CheckSprYSpeed; $32D253
   LDY.b #$10                            ; $32D255
   AND.b #$08                            ; $32D257
-  BEQ CODE_32D26F                       ; $32D259
+  BEQ SMW_SprSteerWithDPad_CheckSprYSpeed; $32D259
   LDY.b #$F0                            ; $32D25B
-  BRA CODE_32D26F                       ; $32D25D
-CODE_32D25F:
+  BRA SMW_SprSteerWithDPad_CheckSprYSpeed; $32D25D
+SMW_SprSteerWithDPad_CheckJoyHeld:
   LDY.b #$F8                            ; $32D25F
   LDA.b $15                             ; $32D261
   AND.b #$0C                            ; $32D263
-  BEQ CODE_32D26F                       ; $32D265
+  BEQ SMW_SprSteerWithDPad_CheckSprYSpeed; $32D265
   LDY.b #$F0                            ; $32D267
   AND.b #$08                            ; $32D269
-  BNE CODE_32D26F                       ; $32D26B
+  BNE SMW_SprSteerWithDPad_CheckSprYSpeed; $32D26B
   LDY.b #$08                            ; $32D26D
-CODE_32D26F:
+SMW_SprSteerWithDPad_CheckSprYSpeed:
   STY.b $00                             ; $32D26F
   LDA.b $AA,x                           ; $32D271
   CMP.b $00                             ; $32D273
-  BEQ CODE_32D27F                       ; $32D275
-  BPL CODE_32D27D                       ; $32D277
+  BEQ SMW_SprSteerWithDPad_SetPlayerXSpeed; $32D275
+  BPL SMW_SprSteerWithDPad_DecSprYSpeed ; $32D277
   INC.b $AA,x                           ; $32D279
   INC.b $AA,x                           ; $32D27B
-CODE_32D27D:
+SMW_SprSteerWithDPad_DecSprYSpeed:
   DEC.b $AA,x                           ; $32D27D
-CODE_32D27F:
+SMW_SprSteerWithDPad_SetPlayerXSpeed:
   LDA.b $B6,x                           ; $32D27F
   STA.b $7B                             ; $32D281
   LDA.b $AA,x                           ; $32D283
@@ -10680,10 +10680,10 @@ SMW_SprApplyYSpeed_B32:
   LSR                                   ; $32D2A9
   LSR                                   ; $32D2AA
   CMP.b #$08                            ; $32D2AB
-  BCC CODE_32D2B2                       ; $32D2AD
+  BCC SMW_SprApplyYSpeed_B32_SetSprY    ; $32D2AD
   ORA.b #$F0                            ; $32D2AF
   DEY                                   ; $32D2B1
-CODE_32D2B2:
+SMW_SprApplyYSpeed_B32_SetSprY:
   PLP                                   ; $32D2B2
   PHA                                   ; $32D2B3
   ADC.b $D8,x                           ; $32D2B4
@@ -10734,80 +10734,80 @@ SMW_AimAtMario:
   JSR SMW_SprGetMarioSideY_B32          ; $32D2FF
   STY.b $02                             ; $32D302
   LDA.b $0E                             ; $32D304
-  BPL CODE_32D30D                       ; $32D306
+  BPL SMW_AimAtMario_CallSprGetMarioSideX_B32; $32D306
   EOR.b #$FF                            ; $32D308
   CLC                                   ; $32D30A
   ADC.b #$01                            ; $32D30B
-CODE_32D30D:
+SMW_AimAtMario_CallSprGetMarioSideX_B32:
   STA.b $0C                             ; $32D30D
   JSR SMW_SprGetMarioSideX_B32          ; $32D30F
   STY.b $03                             ; $32D312
   LDA.b $0F                             ; $32D314
-  BPL CODE_32D31D                       ; $32D316
+  BPL SMW_AimAtMario_CheckTemp0D        ; $32D316
   EOR.b #$FF                            ; $32D318
   CLC                                   ; $32D31A
   ADC.b #$01                            ; $32D31B
-CODE_32D31D:
+SMW_AimAtMario_CheckTemp0D:
   STA.b $0D                             ; $32D31D
   LDY.b #$00                            ; $32D31F
   LDA.b $0D                             ; $32D321
   CMP.b $0C                             ; $32D323
-  BCS CODE_32D330                       ; $32D325
+  BCS SMW_AimAtMario_SetTemp0B          ; $32D325
   INY                                   ; $32D327
   PHA                                   ; $32D328
   LDA.b $0C                             ; $32D329
   STA.b $0D                             ; $32D32B
   PLA                                   ; $32D32D
   STA.b $0C                             ; $32D32E
-CODE_32D330:
+SMW_AimAtMario_SetTemp0B:
   LDA.b #$00                            ; $32D330
   STA.b $0B                             ; $32D332
   STA.b $00                             ; $32D334
   LDX.b $01                             ; $32D336
-CODE_32D338:
+SMW_AimAtMario_Loop:
   LDA.b $0B                             ; $32D338
   CLC                                   ; $32D33A
   ADC.b $0C                             ; $32D33B
   CMP.b $0D                             ; $32D33D
-  BCC CODE_32D345                       ; $32D33F
+  BCC SMW_AimAtMario_SetTemp0B_2        ; $32D33F
   SBC.b $0D                             ; $32D341
   INC.b $00                             ; $32D343
-CODE_32D345:
+SMW_AimAtMario_SetTemp0B_2:
   STA.b $0B                             ; $32D345
   DEX                                   ; $32D347
-  BNE CODE_32D338                       ; $32D348
+  BNE SMW_AimAtMario_Loop               ; $32D348
   TYA                                   ; $32D34A
-  BEQ CODE_32D357                       ; $32D34B
+  BEQ SMW_AimAtMario_CheckTemp02        ; $32D34B
   LDA.b $00                             ; $32D34D
   PHA                                   ; $32D34F
   LDA.b $01                             ; $32D350
   STA.b $00                             ; $32D352
   PLA                                   ; $32D354
   STA.b $01                             ; $32D355
-CODE_32D357:
+SMW_AimAtMario_CheckTemp02:
   LDA.b $00                             ; $32D357
   LDY.b $02                             ; $32D359
-  BEQ CODE_32D364                       ; $32D35B
+  BEQ SMW_AimAtMario_CheckTemp03        ; $32D35B
   EOR.b #$FF                            ; $32D35D
   CLC                                   ; $32D35F
   ADC.b #$01                            ; $32D360
   STA.b $00                             ; $32D362
-CODE_32D364:
+SMW_AimAtMario_CheckTemp03:
   LDA.b $01                             ; $32D364
   LDY.b $03                             ; $32D366
-  BEQ CODE_32D371                       ; $32D368
+  BEQ SMW_AimAtMario_Return             ; $32D368
   EOR.b #$FF                            ; $32D36A
   CLC                                   ; $32D36C
   ADC.b #$01                            ; $32D36D
   STA.b $01                             ; $32D36F
-CODE_32D371:
+SMW_AimAtMario_Return:
   PLY                                   ; $32D371
   PLX                                   ; $32D372
   RTS                                   ; $32D373
-DATA_32D374:
+SMW_SprGetDrawInfo_B32_Table:
 ; data, 2 bytes (extent guessed); from read at $32D3B5
   incbin "!baserom":$195374..$195376    ; $32D374-$32D375 (2 bytes)  same bytes as USA $32:D374; USA evidence: read at $32:D3B5 ADC $D374,y, $32:D3CC ORA $D376,y; 2 tables; emulator reads every byte
-DATA_32D376:
+SMW_SprGetDrawInfo_B32_186CTable:
 ; data, 2 bytes (extent guessed); from read at $32D3CC
   incbin "!baserom":$195376..$195378    ; $32D376-$32D377 (2 bytes)
 
@@ -10818,9 +10818,9 @@ SMW_SprGetDrawInfo_B32:
   CMP.b $1A                             ; $32D380
   LDA.w $14E0,x                         ; $32D382
   SBC.b $1B                             ; $32D385
-  BEQ CODE_32D38C                       ; $32D387
+  BEQ SMW_SprGetDrawInfo_B32_Set15C4    ; $32D387
   INC.w $15A0,x                         ; $32D389
-CODE_32D38C:
+SMW_SprGetDrawInfo_B32_Set15C4:
   LDA.w $14E0,x                         ; $32D38C
   XBA                                   ; $32D38F
   LDA.b $E4,x                           ; $32D390
@@ -10834,16 +10834,16 @@ CODE_32D38C:
   ROL                                   ; $32D3A0
   AND.b #$01                            ; $32D3A1
   STA.w $15C4,x                         ; $32D3A3
-  BNE CODE_32D3E7                       ; $32D3A6
+  BNE SMW_SprGetDrawInfo_B32_Return     ; $32D3A6
   LDY.b #$00                            ; $32D3A8
   LDA.w $1662,x                         ; $32D3AA
   AND.b #$20                            ; $32D3AD
-  BEQ CODE_32D3B2                       ; $32D3AF
+  BEQ SMW_SprGetDrawInfo_B32_Loop       ; $32D3AF
   INY                                   ; $32D3B1
-CODE_32D3B2:
+SMW_SprGetDrawInfo_B32_Loop:
   LDA.b $D8,x                           ; $32D3B2
   CLC                                   ; $32D3B4
-  ADC.w DATA_32D374,y                   ; $32D3B5
+  ADC.w SMW_SprGetDrawInfo_B32_Table,y  ; $32D3B5
   PHP                                   ; $32D3B8
   CMP.b $1C                             ; $32D3B9
   ROL.b $00                             ; $32D3BB
@@ -10852,13 +10852,13 @@ CODE_32D3B2:
   ADC.b #$00                            ; $32D3C1
   LSR.b $00                             ; $32D3C3
   SBC.b $1D                             ; $32D3C5
-  BEQ CODE_32D3D2                       ; $32D3C7
+  BEQ SMW_SprGetDrawInfo_B32_Test       ; $32D3C7
   LDA.w $186C,x                         ; $32D3C9
-  ORA.w DATA_32D376,y                   ; $32D3CC
+  ORA.w SMW_SprGetDrawInfo_B32_186CTable,y; $32D3CC
   STA.w $186C,x                         ; $32D3CF
-CODE_32D3D2:
+SMW_SprGetDrawInfo_B32_Test:
   DEY                                   ; $32D3D2
-  BPL CODE_32D3B2                       ; $32D3D3
+  BPL SMW_SprGetDrawInfo_B32_Loop       ; $32D3D3
   LDY.w $15EA,x                         ; $32D3D5
   LDA.b $E4,x                           ; $32D3D8
   SEC                                   ; $32D3DA
@@ -10869,7 +10869,7 @@ CODE_32D3D2:
   SBC.b $1C                             ; $32D3E2
   STA.b $01                             ; $32D3E4
   RTS                                   ; $32D3E6
-CODE_32D3E7:
+SMW_SprGetDrawInfo_B32_Return:
   PLA                                   ; $32D3E7
   PLA                                   ; $32D3E8
   RTS                                   ; $32D3E9
@@ -10877,13 +10877,13 @@ CODE_32D3E7:
 SMW_Spr89_MainBody:
   JSL SMW_SetLayer3ScrollFromSprite2    ; $32D3EA  follows $17BD scroll, thud sound $09, hurts Mario
   LDA.b $9D                             ; $32D3EE
-  BNE CODE_32D444                       ; $32D3F0
+  BNE SMW_Spr89_State_00_Return         ; $32D3F0
   JSR SMW_Spr89_CheckMarioBelow         ; $32D3F2
   LDY.b #$00                            ; $32D3F5
   LDA.w $17BD                           ; $32D3F7
-  BPL CODE_32D3FD                       ; $32D3FA
+  BPL SMW_Spr89_MainBody_SetSprX        ; $32D3FA
   DEY                                   ; $32D3FC
-CODE_32D3FD:
+SMW_Spr89_MainBody_SetSprX:
   CLC                                   ; $32D3FD
   ADC.b $E4,x                           ; $32D3FE
   STA.b $E4,x                           ; $32D400
@@ -10892,7 +10892,7 @@ CODE_32D3FD:
   STA.w $14E0,x                         ; $32D406
   LDA.b $C2,x                           ; $32D409
   JSL SMW_JumpEngine                    ; $32D40B
-DATA_32D40F:
+SMW_Spr89_MainBody_Ptrs:
   dw SMW_Spr89_State_00                 ; $32D40F
   dw SMW_Spr89_State_01                 ; $32D411
   dw SMW_Spr89_State_02                 ; $32D413
@@ -10900,12 +10900,12 @@ DATA_32D40F:
   dw SMW_Spr89_State_04                 ; $32D417
 SMW_Spr89_State_00:
   LDA.w $18BF                           ; $32D419
-  BEQ CODE_32D422                       ; $32D41C
+  BEQ SMW_Spr89_State_00_Check1540      ; $32D41C
   JSR SMW_EraseSprite_B32               ; $32D41E
   RTS                                   ; $32D421
-CODE_32D422:
+SMW_Spr89_State_00_Check1540:
   LDA.w $1540,x                         ; $32D422
-  BNE CODE_32D444                       ; $32D425
+  BNE SMW_Spr89_State_00_Return         ; $32D425
   INC.b $C2,x                           ; $32D427
   LDA.b #$68                            ; $32D429
   STA.w $1540,x                         ; $32D42B
@@ -10918,32 +10918,32 @@ CODE_32D422:
   STZ.b $D8,x                           ; $32D43D
   STZ.w $14D4,x                         ; $32D43F
   STZ.b $AA,x                           ; $32D442
-CODE_32D444:
+SMW_Spr89_State_00_Return:
   RTL                                   ; $32D444
 SMW_Spr89_State_01:
   LDA.w $1540,x                         ; $32D445
-  BEQ CODE_32D452                       ; $32D448
+  BEQ SMW_Spr89_State_01_IncSprState    ; $32D448
   LDA.b #$06                            ; $32D44A
   STA.b $AA,x                           ; $32D44C
   JSR SMW_SprApplyYSpeed_B32            ; $32D44E
   RTL                                   ; $32D451
-CODE_32D452:
+SMW_Spr89_State_01_IncSprState:
   INC.b $C2,x                           ; $32D452
   RTL                                   ; $32D454
 SMW_Spr89_State_02:
   JSR SMW_SprApplyYSpeed_B32            ; $32D455
   LDA.b $AA,x                           ; $32D458
-  BMI CODE_32D460                       ; $32D45A
+  BMI SMW_Spr89_State_02_SetSprYSpeed   ; $32D45A
   CMP.b #$70                            ; $32D45C
-  BCS CODE_32D465                       ; $32D45E
-CODE_32D460:
+  BCS SMW_Spr89_State_02_CheckSprY      ; $32D45E
+SMW_Spr89_State_02_SetSprYSpeed:
   CLC                                   ; $32D460
   ADC.b #$0A                            ; $32D461
   STA.b $AA,x                           ; $32D463
-CODE_32D465:
+SMW_Spr89_State_02_CheckSprY:
   LDA.b $D8,x                           ; $32D465
   CMP.b #$A0                            ; $32D467
-  BCC CODE_32D480                       ; $32D469
+  BCC SMW_Spr89_State_02_Return         ; $32D469
   AND.b #$F0                            ; $32D46B
   STA.b $D8,x                           ; $32D46D
   LDA.b #$50                            ; $32D46F
@@ -10953,38 +10953,38 @@ CODE_32D465:
   LDA.b #$30                            ; $32D479
   STA.w $1540,x                         ; $32D47B
   INC.b $C2,x                           ; $32D47E
-CODE_32D480:
+SMW_Spr89_State_02_Return:
   RTL                                   ; $32D480
 SMW_Spr89_State_03:
   LDA.w $1540,x                         ; $32D481
-  BNE CODE_32D488                       ; $32D484
+  BNE SMW_Spr89_State_03_Return         ; $32D484
   INC.b $C2,x                           ; $32D486
-CODE_32D488:
+SMW_Spr89_State_03_Return:
   RTL                                   ; $32D488
 SMW_Spr89_State_04:
   LDA.b #$D8                            ; $32D489
   STA.b $AA,x                           ; $32D48B
   JSR SMW_SprApplyYSpeed_B32            ; $32D48D
   LDA.b $D8,x                           ; $32D490
-  BNE CODE_32D49B                       ; $32D492
+  BNE SMW_Spr89_State_04_Return         ; $32D492
   STZ.b $C2,x                           ; $32D494
   LDA.b #$88                            ; $32D496
   STA.w $1540,x                         ; $32D498
-CODE_32D49B:
+SMW_Spr89_State_04_Return:
   RTL                                   ; $32D49B
 
 SMW_Spr89_CheckMarioBelow:
   LDA.b #$00                            ; $32D49C  sprite bottom (+$10 if big, not ducking) >= Mario $80 and X in range -> hurt/contact
   LDY.b $19                             ; $32D49E
-  BEQ CODE_32D4A8                       ; $32D4A0
+  BEQ SMW_Spr89_CheckMarioBelow_CheckSprY; $32D4A0
   LDY.b $73                             ; $32D4A2
-  BNE CODE_32D4A8                       ; $32D4A4
+  BNE SMW_Spr89_CheckMarioBelow_CheckSprY; $32D4A4
   LDA.b #$10                            ; $32D4A6
-CODE_32D4A8:
+SMW_Spr89_CheckMarioBelow_CheckSprY:
   CLC                                   ; $32D4A8
   ADC.b $D8,x                           ; $32D4A9
   CMP.b $80                             ; $32D4AB
-  BCC CODE_32D4EF                       ; $32D4AD
+  BCC SMW_Spr89_CheckMarioBelow_Return_2; $32D4AD
   LDA.b $E4,x                           ; $32D4AF
   STA.b $00                             ; $32D4B1
   LDA.w $14E0,x                         ; $32D4B3
@@ -10996,32 +10996,32 @@ CODE_32D4A8:
   SEC                                   ; $32D4BF
   SBC.w #$0030                          ; $32D4C0
   CMP.w #$0090                          ; $32D4C3
-  BCS CODE_32D4EF                       ; $32D4C6
+  BCS SMW_Spr89_CheckMarioBelow_Return_2; $32D4C6
   SEC                                   ; $32D4C8
   SBC.w #$0008                          ; $32D4C9
   CMP.w #$0080                          ; $32D4CC
   SEP.b #$20                            ; $32D4CF
-  BCS CODE_32D4E5                       ; $32D4D1
+  BCS SMW_Spr89_CheckMarioBelow_Test    ; $32D4D1
   LDA.b $72                             ; $32D4D3
-  BNE CODE_32D4DC                       ; $32D4D5
+  BNE SMW_Spr89_CheckMarioBelow_ClearPlayerYSpeed; $32D4D5
   JSL SMW_HurtPlayer                    ; $32D4D7
   RTS                                   ; $32D4DB
-CODE_32D4DC:
+SMW_Spr89_CheckMarioBelow_ClearPlayerYSpeed:
   STZ.b $7D                             ; $32D4DC
   LDA.b $AA,x                           ; $32D4DE
-  BMI CODE_32D4E4                       ; $32D4E0
+  BMI SMW_Spr89_CheckMarioBelow_Return  ; $32D4E0
   STA.b $7D                             ; $32D4E2
-CODE_32D4E4:
+SMW_Spr89_CheckMarioBelow_Return:
   RTS                                   ; $32D4E4
-CODE_32D4E5:
+SMW_Spr89_CheckMarioBelow_Test:
   PHP                                   ; $32D4E5
   LDA.b #$08                            ; $32D4E6
   PLP                                   ; $32D4E8
-  BPL CODE_32D4ED                       ; $32D4E9
+  BPL SMW_Spr89_CheckMarioBelow_SetPlayerXSpeed; $32D4E9
   LDA.b #$F8                            ; $32D4EB
-CODE_32D4ED:
+SMW_Spr89_CheckMarioBelow_SetPlayerXSpeed:
   STA.b $7B                             ; $32D4ED
-CODE_32D4EF:
+SMW_Spr89_CheckMarioBelow_Return_2:
   SEP.b #$20                            ; $32D4EF
   RTS                                   ; $32D4F1
   incbin "!baserom":$1954F2..$1954FA    ; $32D4F2-$32D4F9 (8 bytes)
@@ -11034,9 +11034,9 @@ SMW_SprGetMarioSideX_B32:
   STA.b $0F                             ; $32D501
   LDA.b $95                             ; $32D503
   SBC.w $14E0,x                         ; $32D505
-  BPL CODE_32D50B                       ; $32D508
+  BPL SMW_SprGetMarioSideX_B32_Return   ; $32D508
   INY                                   ; $32D50A
-CODE_32D50B:
+SMW_SprGetMarioSideX_B32_Return:
   RTS                                   ; $32D50B
 
 SMW_SprGetMarioSideY_B32:
@@ -11047,13 +11047,13 @@ SMW_SprGetMarioSideY_B32:
   STA.b $0E                             ; $32D513
   LDA.b $97                             ; $32D515
   SBC.w $14D4,x                         ; $32D517
-  BPL CODE_32D51D                       ; $32D51A
+  BPL SMW_SprGetMarioSideY_B32_Return   ; $32D51A
   INY                                   ; $32D51C
-CODE_32D51D:
+SMW_SprGetMarioSideY_B32_Return:
   RTS                                   ; $32D51D
-DATA_32D51E:
+SMW_SprGetMarioSideY_B32_Data:
   incbin "!baserom":$19551E..$19557F    ; $32D51E-$32D57E (97 bytes)  same bytes as USA $32:D51E; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
-DATA_32D57F:
+SMW_Spr86_Draw_CheckMarioTile_Sound1DF9Table:
 ; data, 8 bytes (extent guessed); from read at $32F2C0
   incbin "!baserom":$19557F..$195587    ; $32D57F-$32D586 (8 bytes)  read at $32:F2C0, up to the next known address; 1 of 8 bytes read in the emulator
 
@@ -11061,26 +11061,26 @@ SMW_Spr9F_Main:
   JSR SMW_Spr9F_Draw                    ; $32D587  via SMW_Spr9E_MainBody when $9E = $9F: moves left ($B6=$E8)
   LDA.w $14C8,x                         ; $32D58A
   CMP.b #$02                            ; $32D58D
-  BEQ CODE_32D5A3                       ; $32D58F
+  BEQ SMW_Spr9F_Main_Return             ; $32D58F
   LDA.b $9D                             ; $32D591
-  BNE CODE_32D5A3                       ; $32D593
+  BNE SMW_Spr9F_Main_Return             ; $32D593
   JSR SMW_SprEraseIfOffscreen_B32       ; $32D595
   LDA.b #$E8                            ; $32D598
   STA.b $B6,x                           ; $32D59A
   JSR SMW_SprApplyXSpeed_B32            ; $32D59C
   JSL SMW_SprMarioInteract_Long         ; $32D59F
-CODE_32D5A3:
+SMW_Spr9F_Main_Return:
   RTS                                   ; $32D5A3
-DATA_32D5A4:
+SMW_Spr9F_Draw_OAMTable:
 ; data, 16 bytes (extent guessed); from read at $32D5ED
   incbin "!baserom":$1955A4..$1955B4    ; $32D5A4-$32D5B3 (16 bytes)  same bytes as USA $32:D5A4; USA evidence: read at $32:D5ED ADC $D5A4,x, $32:D5F6 ADC $D5B4,x, $32:D5FC LDA $D5C4,x, $32:D602 LDA $D5D4,x; 4 tables; emulator reads every byte
-DATA_32D5B4:
+SMW_Spr9F_Draw_OAMTable_2:
 ; data, 16 bytes (extent guessed); from read at $32D5F6
   incbin "!baserom":$1955B4..$1955C4    ; $32D5B4-$32D5C3 (16 bytes)
-DATA_32D5C4:
+SMW_Spr9F_Draw_OAMTable_3:
 ; data, 16 bytes (extent guessed); from read at $32D5FC
   incbin "!baserom":$1955C4..$1955D4    ; $32D5C4-$32D5D3 (16 bytes)
-DATA_32D5D4:
+SMW_Spr9F_Draw_OAMTable_4:
 ; data, 16 bytes (extent guessed); from read at $32D602
   incbin "!baserom":$1955D4..$1955E4    ; $32D5D4-$32D5E3 (16 bytes)
 
@@ -11088,25 +11088,25 @@ SMW_Spr9F_Draw:
   JSR SMW_SprGetDrawInfo_B32            ; $32D5E4  16 tiles from $32D5A4 tables
   PHX                                   ; $32D5E7
   LDX.b #$0F                            ; $32D5E8
-CODE_32D5EA:
+SMW_Spr9F_Draw_Loop:
   LDA.b $00                             ; $32D5EA
   CLC                                   ; $32D5EC
-  ADC.w DATA_32D5A4,x                   ; $32D5ED
+  ADC.w SMW_Spr9F_Draw_OAMTable,x       ; $32D5ED
   STA.w $0300,y                         ; $32D5F0
   LDA.b $01                             ; $32D5F3
   CLC                                   ; $32D5F5
-  ADC.w DATA_32D5B4,x                   ; $32D5F6
+  ADC.w SMW_Spr9F_Draw_OAMTable_2,x     ; $32D5F6
   STA.w $0301,y                         ; $32D5F9
-  LDA.w DATA_32D5C4,x                   ; $32D5FC
+  LDA.w SMW_Spr9F_Draw_OAMTable_3,x     ; $32D5FC
   STA.w $0302,y                         ; $32D5FF
-  LDA.w DATA_32D5D4,x                   ; $32D602
+  LDA.w SMW_Spr9F_Draw_OAMTable_4,x     ; $32D602
   STA.w $0303,y                         ; $32D605
   INY                                   ; $32D608
   INY                                   ; $32D609
   INY                                   ; $32D60A
   INY                                   ; $32D60B
   DEX                                   ; $32D60C
-  BPL CODE_32D5EA                       ; $32D60D
+  BPL SMW_Spr9F_Draw_Loop               ; $32D60D
   PLX                                   ; $32D60F
   LDY.b #$02                            ; $32D610
   LDA.b #$0F                            ; $32D612
@@ -11118,31 +11118,31 @@ SMW_Spr9E_MainBody:
   PLB                                   ; $32D619
   LDA.b $9E,x                           ; $32D61A
   CMP.b #$9F                            ; $32D61C
-  BNE CODE_32D625                       ; $32D61E
+  BNE SMW_Spr9E_MainBody_CallSpr9E_MainA3; $32D61E
   JSR SMW_Spr9F_Main                    ; $32D620
-  BRA CODE_32D628                       ; $32D623
-CODE_32D625:
+  BRA SMW_Spr9E_MainBody_Return         ; $32D623
+SMW_Spr9E_MainBody_CallSpr9E_MainA3:
   JSR SMW_Spr9E_MainA3                  ; $32D625
-CODE_32D628:
+SMW_Spr9E_MainBody_Return:
   PLB                                   ; $32D628
   RTL                                   ; $32D629
 
 SMW_Spr9E_MainA3:
   JSR SMW_SprEraseIfOffscreenRange6_B32 ; $32D62A  $9E/$A3 path of SMW_Spr9E_MainBody
   LDA.b $9D                             ; $32D62D
-  BNE CODE_32D653                       ; $32D62F
+  BNE SMW_Spr9E_MainA3_SetTemp01        ; $32D62F
   LDA.b $E4,x                           ; $32D631
   LDY.b #$02                            ; $32D633
   AND.b #$10                            ; $32D635
-  BNE CODE_32D63B                       ; $32D637
+  BNE SMW_Spr9E_MainA3_Test             ; $32D637
   LDY.b #$FE                            ; $32D639
-CODE_32D63B:
+SMW_Spr9E_MainA3_Test:
   TYA                                   ; $32D63B
   LDY.b #$00                            ; $32D63C
   CMP.b #$00                            ; $32D63E
-  BPL CODE_32D643                       ; $32D640
+  BPL SMW_Spr9E_MainA3_SetSprFrame      ; $32D640
   DEY                                   ; $32D642
-CODE_32D643:
+SMW_Spr9E_MainA3_SetSprFrame:
   CLC                                   ; $32D643
   ADC.w $1602,x                         ; $32D644
   STA.w $1602,x                         ; $32D647
@@ -11150,7 +11150,7 @@ CODE_32D643:
   ADC.w $151C,x                         ; $32D64B
   AND.b #$01                            ; $32D64E
   STA.w $151C,x                         ; $32D650
-CODE_32D653:
+SMW_Spr9E_MainA3_SetTemp01:
   LDA.w $151C,x                         ; $32D653
   STA.b $01                             ; $32D656
   LDA.w $1602,x                         ; $32D658
@@ -11179,35 +11179,35 @@ CODE_32D653:
   STA.w $4202                           ; $32D68B
   LDA.w $187B,x                         ; $32D68E
   LDY.b $05                             ; $32D691
-  BNE CODE_32D6A3                       ; $32D693
+  BNE SMW_Spr9E_MainA3_CheckTemp01      ; $32D693
   STA.w $4203                           ; $32D695
   JSR SMW_WaitForDivider_B32            ; $32D698
   ASL.w $4216                           ; $32D69B
   LDA.w $4217                           ; $32D69E
   ADC.b #$00                            ; $32D6A1
-CODE_32D6A3:
+SMW_Spr9E_MainA3_CheckTemp01:
   LSR.b $01                             ; $32D6A3
-  BCC CODE_32D6AA                       ; $32D6A5
+  BCC SMW_Spr9E_MainA3_SetWRMPYA        ; $32D6A5
   EOR.b #$FF                            ; $32D6A7
   INC                                   ; $32D6A9
-CODE_32D6AA:
+SMW_Spr9E_MainA3_SetWRMPYA:
   STA.b $04                             ; $32D6AA
   LDA.b $06                             ; $32D6AC
   STA.w $4202                           ; $32D6AE
   LDA.w $187B,x                         ; $32D6B1
   LDY.b $07                             ; $32D6B4
-  BNE CODE_32D6C6                       ; $32D6B6
+  BNE SMW_Spr9E_MainA3_CheckTemp03      ; $32D6B6
   STA.w $4203                           ; $32D6B8
   JSR SMW_WaitForDivider_B32            ; $32D6BB
   ASL.w $4216                           ; $32D6BE
   LDA.w $4217                           ; $32D6C1
   ADC.b #$00                            ; $32D6C4
-CODE_32D6C6:
+SMW_Spr9E_MainA3_CheckTemp03:
   LSR.b $03                             ; $32D6C6
-  BCC CODE_32D6CD                       ; $32D6C8
+  BCC SMW_Spr9E_MainA3_CheckTemp04      ; $32D6C8
   EOR.b #$FF                            ; $32D6CA
   INC                                   ; $32D6CC
-CODE_32D6CD:
+SMW_Spr9E_MainA3_CheckTemp04:
   STA.b $06                             ; $32D6CD
   LDA.b $E4,x                           ; $32D6CF
   PHA                                   ; $32D6D1
@@ -11220,9 +11220,9 @@ CODE_32D6CD:
   LDY.w $0F86,x                         ; $32D6DD
   STZ.b $00                             ; $32D6E0
   LDA.b $04                             ; $32D6E2
-  BPL CODE_32D6E8                       ; $32D6E4
+  BPL SMW_Spr9E_MainA3_SetSprX          ; $32D6E4
   DEC.b $00                             ; $32D6E6
-CODE_32D6E8:
+SMW_Spr9E_MainA3_SetSprX:
   CLC                                   ; $32D6E8
   ADC.b $E4,x                           ; $32D6E9
   STA.b $E4,x                           ; $32D6EB
@@ -11239,9 +11239,9 @@ CODE_32D6E8:
   STA.w $14E0,x                         ; $32D700
   STZ.b $01                             ; $32D703
   LDA.b $06                             ; $32D705
-  BPL CODE_32D70B                       ; $32D707
+  BPL SMW_Spr9E_MainA3_SetSprY          ; $32D707
   DEC.b $01                             ; $32D709
-CODE_32D70B:
+SMW_Spr9E_MainA3_SetSprY:
   CLC                                   ; $32D70B
   ADC.b $D8,x                           ; $32D70C
   STA.b $D8,x                           ; $32D70E
@@ -11250,34 +11250,34 @@ CODE_32D70B:
   STA.w $14D4,x                         ; $32D715
   LDA.b $9E,x                           ; $32D718
   CMP.b #$9E                            ; $32D71A
-  BEQ CODE_32D750                       ; $32D71C
+  BEQ SMW_Spr9E_MainA3_CallSprMarioInteract_Long; $32D71C
   JSL SMW_SprSolidTopInteract_Long      ; $32D71E
-  BCC CODE_32D73D                       ; $32D722
+  BCC SMW_Spr9E_MainA3_Check160E        ; $32D722
   LDA.b #$03                            ; $32D724
   STA.w $160E,x                         ; $32D726
   STA.w $1471                           ; $32D729
   LDA.w $187A                           ; $32D72C
-  BNE CODE_32D74B                       ; $32D72F
+  BNE SMW_Spr9E_MainA3_CallSpr9E_DrawAlt; $32D72F
   PHX                                   ; $32D731
   JSL SMW_DrawPlayer                    ; $32D732
   PLX                                   ; $32D736
   LDA.b #$FF                            ; $32D737
   STA.b $78                             ; $32D739
-  BRA CODE_32D74B                       ; $32D73B
-CODE_32D73D:
+  BRA SMW_Spr9E_MainA3_CallSpr9E_DrawAlt; $32D73B
+SMW_Spr9E_MainA3_Check160E:
   LDA.w $160E,x                         ; $32D73D
-  BEQ CODE_32D74B                       ; $32D740
+  BEQ SMW_Spr9E_MainA3_CallSpr9E_DrawAlt; $32D740
   STZ.w $160E,x                         ; $32D742
   PHX                                   ; $32D745
   JSL SMW_DrawPlayer                    ; $32D746
   PLX                                   ; $32D74A
-CODE_32D74B:
+SMW_Spr9E_MainA3_CallSpr9E_DrawAlt:
   JSR SMW_Spr9E_DrawAlt                 ; $32D74B
-  BRA CODE_32D757                       ; $32D74E
-CODE_32D750:
+  BRA SMW_Spr9E_MainA3_SetSprYHigh      ; $32D74E
+SMW_Spr9E_MainA3_CallSprMarioInteract_Long:
   JSL SMW_SprMarioInteract_Long         ; $32D750
   JSR SMW_Spr9E_Draw                    ; $32D754
-CODE_32D757:
+SMW_Spr9E_MainA3_SetSprYHigh:
   PLA                                   ; $32D757
   STA.w $14D4,x                         ; $32D758
   PLA                                   ; $32D75B
@@ -11309,7 +11309,7 @@ CODE_32D757:
   SBC.b $1C                             ; $32D787
   STA.b $01                             ; $32D789
   LDA.w $15C4,x                         ; $32D78B
-  BNE CODE_32D806                       ; $32D78E
+  BNE SMW_WaitForDivider_B32_Return     ; $32D78E
   LDA.w $15EA,x                         ; $32D790
   CLC                                   ; $32D793
   ADC.b #$10                            ; $32D794
@@ -11323,12 +11323,12 @@ CODE_32D757:
   TAX                                   ; $32D7A2
   LDA.b #$E8                            ; $32D7A3
   CPX.b #$9E                            ; $32D7A5
-  BEQ CODE_32D7AB                       ; $32D7A7
+  BEQ SMW_Spr9E_MainA3_SetTemp08        ; $32D7A7
   LDA.b #$A2                            ; $32D7A9
-CODE_32D7AB:
+SMW_Spr9E_MainA3_SetTemp08:
   STA.b $08                             ; $32D7AB
   LDX.b #$01                            ; $32D7AD
-CODE_32D7AF:
+SMW_Spr9E_MainA3_Loop:
   LDA.b $00                             ; $32D7AF
   STA.w $0300,y                         ; $32D7B1
   LDA.b $01                             ; $32D7B4
@@ -11370,7 +11370,7 @@ CODE_32D7AF:
   INY                                   ; $32D7F3
   INY                                   ; $32D7F4
   DEX                                   ; $32D7F5
-  BPL CODE_32D7AF                       ; $32D7F6
+  BPL SMW_Spr9E_MainA3_Loop             ; $32D7F6
   PLX                                   ; $32D7F8
   LDY.b #$02                            ; $32D7F9
   LDA.b #$05                            ; $32D7FB
@@ -11383,15 +11383,15 @@ SMW_WaitForDivider_B32:
   NOP                                   ; $32D803
   NOP                                   ; $32D804
   NOP                                   ; $32D805
-CODE_32D806:
+SMW_WaitForDivider_B32_Return:
   RTS                                   ; $32D806
-DATA_32D807:
+SMW_Spr9E_Draw_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32D81C
   incbin "!baserom":$195807..$19580B    ; $32D807-$32D80A (4 bytes)  same bytes as USA $32:D807; USA evidence: read at $32:D81C ADC $D807,x, $32:D825 ADC $D80B,x, $32:D831 LDA $D80F,x; 3 tables; emulator reads every byte
-DATA_32D80B:
+SMW_Spr9E_Draw_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32D825
   incbin "!baserom":$19580B..$19580F    ; $32D80B-$32D80E (4 bytes)
-DATA_32D80F:
+SMW_Spr9E_Draw_OAMTable_3:
 ; data, 4 bytes (extent guessed); from read at $32D831
   incbin "!baserom":$19580F..$195813    ; $32D80F-$32D812 (4 bytes)
 
@@ -11399,31 +11399,31 @@ SMW_Spr9E_Draw:
   JSR SMW_SprGetDrawInfo_B32            ; $32D813  four tiles from $32D807
   PHX                                   ; $32D816
   LDX.b #$03                            ; $32D817
-CODE_32D819:
+SMW_Spr9E_Draw_Loop:
   LDA.b $00                             ; $32D819
   CLC                                   ; $32D81B
-  ADC.w DATA_32D807,x                   ; $32D81C
+  ADC.w SMW_Spr9E_Draw_OAMTable,x       ; $32D81C
   STA.w $0300,y                         ; $32D81F
   LDA.b $01                             ; $32D822
   CLC                                   ; $32D824
-  ADC.w DATA_32D80B,x                   ; $32D825
+  ADC.w SMW_Spr9E_Draw_OAMTable_2,x     ; $32D825
   STA.w $0301,y                         ; $32D828
   LDA.w SMW_WaitForDivider_B32,x        ; $32D82B
   STA.w $0302,y                         ; $32D82E
-  LDA.w DATA_32D80F,x                   ; $32D831
+  LDA.w SMW_Spr9E_Draw_OAMTable_3,x     ; $32D831
   STA.w $0303,y                         ; $32D834
   INY                                   ; $32D837
   INY                                   ; $32D838
   INY                                   ; $32D839
   INY                                   ; $32D83A
   DEX                                   ; $32D83B
-  BPL CODE_32D819                       ; $32D83C
+  BPL SMW_Spr9E_Draw_Loop               ; $32D83C
   PLX                                   ; $32D83E
   RTS                                   ; $32D83F
-DATA_32D840:
+SMW_Spr9E_DrawAlt_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32D851
   incbin "!baserom":$195840..$195844    ; $32D840-$32D843 (4 bytes)  same bytes as USA $32:D840; USA evidence: read at $32:D851 ADC $D840,x, $32:D85C LDA $D844,x; 2 tables; emulator reads every byte
-DATA_32D844:
+SMW_Spr9E_DrawAlt_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32D85C
   incbin "!baserom":$195844..$195848    ; $32D844-$32D847 (4 bytes)
 
@@ -11431,14 +11431,14 @@ SMW_Spr9E_DrawAlt:
   JSR SMW_SprGetDrawInfo_B32            ; $32D848  four tiles from $32D840 (after SMW_DrawPlayer branch)
   PHX                                   ; $32D84B
   LDX.b #$03                            ; $32D84C
-CODE_32D84E:
+SMW_Spr9E_DrawAlt_Loop:
   LDA.b $00                             ; $32D84E
   CLC                                   ; $32D850
-  ADC.w DATA_32D840,x                   ; $32D851
+  ADC.w SMW_Spr9E_DrawAlt_OAMTable,x    ; $32D851
   STA.w $0300,y                         ; $32D854
   LDA.b $01                             ; $32D857
   STA.w $0301,y                         ; $32D859
-  LDA.w DATA_32D844,x                   ; $32D85C
+  LDA.w SMW_Spr9E_DrawAlt_OAMTable_2,x  ; $32D85C
   STA.w $0302,y                         ; $32D85F
   LDA.b #$33                            ; $32D862
   STA.w $0303,y                         ; $32D864
@@ -11447,16 +11447,16 @@ CODE_32D84E:
   INY                                   ; $32D869
   INY                                   ; $32D86A
   DEX                                   ; $32D86B
-  BPL CODE_32D84E                       ; $32D86C
+  BPL SMW_Spr9E_DrawAlt_Loop            ; $32D86C
   PLX                                   ; $32D86E
   RTS                                   ; $32D86F
 
 SMW_SignedDivideBy187B:
   PHP                                   ; $32D870  |A|*256 / ($187B,x / 2) via $4204-$4206, result << 4, sign restored
-  BPL CODE_32D876                       ; $32D871
+  BPL SMW_SignedDivideBy187B_Set4205    ; $32D871
   EOR.b #$FF                            ; $32D873
   INC                                   ; $32D875
-CODE_32D876:
+SMW_SignedDivideBy187B_Set4205:
   STA.w $4205                           ; $32D876
   STZ.w $4204                           ; $32D879
   LDA.w $187B,x                         ; $32D87C
@@ -11475,18 +11475,18 @@ CODE_32D876:
   ASL.b $0E                             ; $32D897
   ROL                                   ; $32D899
   PLP                                   ; $32D89A
-  BPL CODE_32D8A0                       ; $32D89B
+  BPL SMW_SignedDivideBy187B_Return     ; $32D89B
   EOR.b #$FF                            ; $32D89D
   INC                                   ; $32D89F
-CODE_32D8A0:
+SMW_SignedDivideBy187B_Return:
   RTS                                   ; $32D8A0
-DATA_32D8A1:
+SMW_Spr9D_DrawExtraTile_Table:
 ; data, 4 bytes (extent guessed); from read at $32D8DC
   incbin "!baserom":$1958A1..$1958A5    ; $32D8A1-$32D8A4 (4 bytes)  same bytes as USA $32:D8A1; USA evidence: read at $32:D8CF LDA $D8A9,x, $32:D8DC LDA $D8A1,x, $32:D8E1 LDA $D8A5,x; 3 tables; emulator reads every byte
-DATA_32D8A5:
+SMW_Spr9D_DrawExtraTile_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32D8E1
   incbin "!baserom":$1958A5..$1958A9    ; $32D8A5-$32D8A8 (4 bytes)
-DATA_32D8A9:
+SMW_Spr9D_DrawExtraTile_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32D8CF
   incbin "!baserom":$1958A9..$1958AD    ; $32D8A9-$32D8AC (4 bytes)
 
@@ -11497,13 +11497,13 @@ SMW_Spr9D_MainBody:
   JSR SMW_Spr9D_DrawExtraTile           ; $32D8B0
   PLB                                   ; $32D8B3
   RTL                                   ; $32D8B4
-DATA_32D8B5:
+SMW_Spr9D_DrawExtraTile_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32D937
   incbin "!baserom":$1958B5..$1958B7    ; $32D8B5-$32D8B6 (2 bytes)  same bytes as USA $32:D8B5; USA evidence: read at $32:D937 LDA $D8B5,y, $32:D94B ADC $D8B7,y, $32:D950 CMP $D8B9,y; 3 tables; emulator reads every table to its end
-DATA_32D8B7:
+SMW_Spr9D_DrawExtraTile_SprYSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32D94B
   incbin "!baserom":$1958B7..$1958B9    ; $32D8B7-$32D8B8 (2 bytes)
-DATA_32D8B9:
+SMW_Spr9D_DrawExtraTile_Limit:
 ; data, 2 bytes (extent guessed); from read at $32D950
   incbin "!baserom":$1958B9..$1958BB    ; $32D8B9-$32D8BA (2 bytes)
 
@@ -11517,129 +11517,129 @@ SMW_Spr9D_DrawExtraTile:
   LDA.b $C2,x                           ; $32D8C9
   LDY.w $15EA,x                         ; $32D8CB
   TAX                                   ; $32D8CE
-  LDA.w DATA_32D8A9,x                   ; $32D8CF
+  LDA.w SMW_Spr9D_DrawExtraTile_OAMTable_2,x; $32D8CF
   ORA.b $64                             ; $32D8D2
   STA.w $0303,y                         ; $32D8D4
   LDA.b $14                             ; $32D8D7
   ASL                                   ; $32D8D9
   ASL                                   ; $32D8DA
   ASL                                   ; $32D8DB
-  LDA.w DATA_32D8A1,x                   ; $32D8DC
-  BCC CODE_32D8E4                       ; $32D8DF
-  LDA.w DATA_32D8A5,x                   ; $32D8E1
-CODE_32D8E4:
+  LDA.w SMW_Spr9D_DrawExtraTile_Table,x ; $32D8DC
+  BCC SMW_Spr9D_DrawExtraTile_SetOAM    ; $32D8DF
+  LDA.w SMW_Spr9D_DrawExtraTile_OAMTable,x; $32D8E1
+SMW_Spr9D_DrawExtraTile_SetOAM:
   STA.w $0302,y                         ; $32D8E4
   PLX                                   ; $32D8E7
   LDA.w $1534,x                         ; $32D8E8
   CMP.b #$60                            ; $32D8EB
-  BCS CODE_32D8F3                       ; $32D8ED
+  BCS SMW_Spr9D_DrawExtraTile_CallSpr9D_Draw; $32D8ED
   AND.b #$02                            ; $32D8EF
-  BEQ CODE_32D8F6                       ; $32D8F1
-CODE_32D8F3:
+  BEQ SMW_Spr9D_DrawExtraTile_CheckSprStatus; $32D8F1
+SMW_Spr9D_DrawExtraTile_CallSpr9D_Draw:
   JSR SMW_Spr9D_Draw                    ; $32D8F3
-CODE_32D8F6:
+SMW_Spr9D_DrawExtraTile_CheckSprStatus:
   LDA.w $14C8,x                         ; $32D8F6
   CMP.b #$02                            ; $32D8F9
-  BNE CODE_32D904                       ; $32D8FB
+  BNE SMW_Spr9D_DrawExtraTile_CheckSpritesLocked; $32D8FB
   LDA.b #$08                            ; $32D8FD
   STA.w $14C8,x                         ; $32D8FF
-  BRA CODE_32D96B                       ; $32D902
-CODE_32D904:
+  BRA SMW_Spr9D_DrawExtraTile_Check1534_2; $32D902
+SMW_Spr9D_DrawExtraTile_CheckSpritesLocked:
   LDA.b $9D                             ; $32D904
-  BNE CODE_32D977                       ; $32D906
+  BNE SMW_Spr9D_DrawExtraTile_Return    ; $32D906
   LDA.b $13                             ; $32D908
   AND.b #$01                            ; $32D90A
-  BNE CODE_32D91D                       ; $32D90C
+  BNE SMW_Spr9D_DrawExtraTile_Check1534 ; $32D90C
   DEC.w $1534,x                         ; $32D90E
   LDA.w $1534,x                         ; $32D911
   CMP.b #$04                            ; $32D914
-  BNE CODE_32D91D                       ; $32D916
+  BNE SMW_Spr9D_DrawExtraTile_Check1534 ; $32D916
   LDA.b #$19                            ; $32D918
   STA.w $1DFC                           ; $32D91A
-CODE_32D91D:
+SMW_Spr9D_DrawExtraTile_Check1534:
   LDA.w $1534,x                         ; $32D91D
   DEC                                   ; $32D920
-  BEQ CODE_32D978                       ; $32D921
+  BEQ SMW_Spr9D_DrawExtraTile_SetSprID  ; $32D921
   CMP.b #$07                            ; $32D923
-  BCC CODE_32D977                       ; $32D925
+  BCC SMW_Spr9D_DrawExtraTile_Return    ; $32D925
   JSR SMW_SprEraseIfOffscreen_B32       ; $32D927
   JSR SMW_SprApplyXSpeed_B32            ; $32D92A
   JSR SMW_SprApplyYSpeed_B32            ; $32D92D
   JSL SMW_SprObjectInteract_Long        ; $32D930
   LDY.w $157C,x                         ; $32D934
-  LDA.w DATA_32D8B5,y                   ; $32D937
+  LDA.w SMW_Spr9D_DrawExtraTile_SprXSpeedTable,y; $32D937
   STA.b $B6,x                           ; $32D93A
   LDA.b $13                             ; $32D93C
   AND.b #$01                            ; $32D93E
-  BNE CODE_32D958                       ; $32D940
+  BNE SMW_Spr9D_DrawExtraTile_CheckSprBlocked; $32D940
   LDA.w $151C,x                         ; $32D942
   AND.b #$01                            ; $32D945
   TAY                                   ; $32D947
   LDA.b $AA,x                           ; $32D948
   CLC                                   ; $32D94A
-  ADC.w DATA_32D8B7,y                   ; $32D94B
+  ADC.w SMW_Spr9D_DrawExtraTile_SprYSpeedTable,y; $32D94B
   STA.b $AA,x                           ; $32D94E
-  CMP.w DATA_32D8B9,y                   ; $32D950
-  BNE CODE_32D958                       ; $32D953
+  CMP.w SMW_Spr9D_DrawExtraTile_Limit,y ; $32D950
+  BNE SMW_Spr9D_DrawExtraTile_CheckSprBlocked; $32D953
   INC.w $151C,x                         ; $32D955
-CODE_32D958:
+SMW_Spr9D_DrawExtraTile_CheckSprBlocked:
   LDA.w $1588,x                         ; $32D958
-  BNE CODE_32D96B                       ; $32D95B
+  BNE SMW_Spr9D_DrawExtraTile_Check1534_2; $32D95B
   JSL SMW_SprSprInteract_Long           ; $32D95D
   JSL SMW_SprMarioInteract_Long         ; $32D961
-  BCC CODE_32D9A0                       ; $32D965
+  BCC SMW_Spr9D_DrawExtraTile_Return_2  ; $32D965
   STZ.b $7D                             ; $32D967
   STZ.b $7B                             ; $32D969
-CODE_32D96B:
+SMW_Spr9D_DrawExtraTile_Check1534_2:
   LDA.w $1534,x                         ; $32D96B
   CMP.b #$07                            ; $32D96E
-  BCC CODE_32D977                       ; $32D970
+  BCC SMW_Spr9D_DrawExtraTile_Return    ; $32D970
   LDA.b #$06                            ; $32D972
   STA.w $1534,x                         ; $32D974
-CODE_32D977:
+SMW_Spr9D_DrawExtraTile_Return:
   RTS                                   ; $32D977
-CODE_32D978:
+SMW_Spr9D_DrawExtraTile_SetSprID:
   LDY.b $C2,x                           ; $32D978
-  LDA.w DATA_32D9A1,y                   ; $32D97A
+  LDA.w SMW_Spr9D_DrawExtraTile_SprIDTable,y; $32D97A
   STA.b $9E,x                           ; $32D97D
   PHA                                   ; $32D97F
   JSL SMW_InitSpriteSlot                ; $32D980
   PLY                                   ; $32D984
   LDA.b #$20                            ; $32D985
   CPY.b #$74                            ; $32D987
-  BNE CODE_32D98D                       ; $32D989
+  BNE SMW_Spr9D_DrawExtraTile_Set154C   ; $32D989
   LDA.b #$04                            ; $32D98B
-CODE_32D98D:
+SMW_Spr9D_DrawExtraTile_Set154C:
   STA.w $154C,x                         ; $32D98D
   LDA.b $9E,x                           ; $32D990
   CMP.b #$0D                            ; $32D992
-  BNE CODE_32D999                       ; $32D994
+  BNE SMW_Spr9D_DrawExtraTile_CallSprGetMarioSideX_B32; $32D994
   DEC.w $1540,x                         ; $32D996
-CODE_32D999:
+SMW_Spr9D_DrawExtraTile_CallSprGetMarioSideX_B32:
   JSR SMW_SprGetMarioSideX_B32          ; $32D999
   TYA                                   ; $32D99C
   STA.w $157C,x                         ; $32D99D
-CODE_32D9A0:
+SMW_Spr9D_DrawExtraTile_Return_2:
   RTS                                   ; $32D9A0
-DATA_32D9A1:
+SMW_Spr9D_DrawExtraTile_SprIDTable:
 ; data, 4 bytes (extent guessed); from read at $32D97A
   incbin "!baserom":$1959A1..$1959A5    ; $32D9A1-$32D9A4 (4 bytes)  same bytes as USA $32:D9A1; USA evidence: read at $32:D97A LDA $D9A1,y, $32:D9E1 LDA $D9D2,y, $32:DA01 ADC $D9A5,x, $32:DA0A ADC $D9B4,x and 3 more; 7 tables; emulator reads every byte
-DATA_32D9A5:
+SMW_Spr9D_Draw_OAMTable:
 ; data, 15 bytes (extent guessed); from read at $32DA01
   incbin "!baserom":$1959A5..$1959B4    ; $32D9A5-$32D9B3 (15 bytes)
-DATA_32D9B4:
+SMW_Spr9D_Draw_OAMTable_2:
 ; data, 15 bytes (extent guessed); from read at $32DA0A
   incbin "!baserom":$1959B4..$1959C3    ; $32D9B4-$32D9C2 (15 bytes)
-DATA_32D9C3:
+SMW_Spr9D_Draw_OAMTable_3:
 ; data, 5 bytes (extent guessed); from read at $32DA11
   incbin "!baserom":$1959C3..$1959C8    ; $32D9C3-$32D9C7 (5 bytes)
-DATA_32D9C8:
+SMW_Spr9D_Draw_OAMTable_4:
 ; data, 5 bytes (extent guessed); from read at $32DA17
   incbin "!baserom":$1959C8..$1959CD    ; $32D9C8-$32D9CC (5 bytes)
-DATA_32D9CD:
+SMW_Spr9D_Draw_OAMSizeTable:
 ; data, 5 bytes (extent guessed); from read at $32DA3C
   incbin "!baserom":$1959CD..$1959D2    ; $32D9CD-$32D9D1 (5 bytes)
-DATA_32D9D2:
+SMW_Spr9D_Draw_Temp02Table:
 ; data, 4 bytes (extent guessed); from read at $32D9E1
   incbin "!baserom":$1959D2..$1959D6    ; $32D9D2-$32D9D5 (4 bytes)
 
@@ -11651,7 +11651,7 @@ SMW_Spr9D_Draw:
   LSR                                   ; $32D9DD
   AND.b #$03                            ; $32D9DE
   TAY                                   ; $32D9E0
-  LDA.w DATA_32D9D2,y                   ; $32D9E1
+  LDA.w SMW_Spr9D_Draw_Temp02Table,y    ; $32D9E1
   STA.b $02                             ; $32D9E4
   LDA.w $15EA,x                         ; $32D9E6
   SEC                                   ; $32D9E9
@@ -11662,7 +11662,7 @@ SMW_Spr9D_Draw:
   LDA.w $1534,x                         ; $32D9F1
   STA.b $03                             ; $32D9F4
   LDX.b #$04                            ; $32D9F6
-CODE_32D9F8:
+SMW_Spr9D_Draw_Loop:
   PHX                                   ; $32D9F8
   TXA                                   ; $32D9F9
   CLC                                   ; $32D9FA
@@ -11670,37 +11670,37 @@ CODE_32D9F8:
   TAX                                   ; $32D9FD
   LDA.b $00                             ; $32D9FE
   CLC                                   ; $32DA00
-  ADC.w DATA_32D9A5,x                   ; $32DA01
+  ADC.w SMW_Spr9D_Draw_OAMTable,x       ; $32DA01
   STA.w $0300,y                         ; $32DA04
   LDA.b $01                             ; $32DA07
   CLC                                   ; $32DA09
-  ADC.w DATA_32D9B4,x                   ; $32DA0A
+  ADC.w SMW_Spr9D_Draw_OAMTable_2,x     ; $32DA0A
   STA.w $0301,y                         ; $32DA0D
   PLX                                   ; $32DA10
-  LDA.w DATA_32D9C3,x                   ; $32DA11
+  LDA.w SMW_Spr9D_Draw_OAMTable_3,x     ; $32DA11
   STA.w $0302,y                         ; $32DA14
-  LDA.w DATA_32D9C8,x                   ; $32DA17
+  LDA.w SMW_Spr9D_Draw_OAMTable_4,x     ; $32DA17
   ORA.b $64                             ; $32DA1A
   STA.w $0303,y                         ; $32DA1C
   LDA.b $03                             ; $32DA1F
   CMP.b #$06                            ; $32DA21
-  BCS CODE_32DA37                       ; $32DA23
+  BCS SMW_Spr9D_Draw_SetOAMSize         ; $32DA23
   CMP.b #$03                            ; $32DA25
   LDA.b #$02                            ; $32DA27
   ORA.b $64                             ; $32DA29
   STA.w $0303,y                         ; $32DA2B
   LDA.b #$64                            ; $32DA2E
-  BCS CODE_32DA34                       ; $32DA30
+  BCS SMW_Spr9D_Draw_SetOAM             ; $32DA30
   LDA.b #$66                            ; $32DA32
-CODE_32DA34:
+SMW_Spr9D_Draw_SetOAM:
   STA.w $0302,y                         ; $32DA34
-CODE_32DA37:
+SMW_Spr9D_Draw_SetOAMSize:
   PHY                                   ; $32DA37
   TYA                                   ; $32DA38
   LSR                                   ; $32DA39
   LSR                                   ; $32DA3A
   TAY                                   ; $32DA3B
-  LDA.w DATA_32D9CD,x                   ; $32DA3C
+  LDA.w SMW_Spr9D_Draw_OAMSizeTable,x   ; $32DA3C
   STA.w $0460,y                         ; $32DA3F
   PLY                                   ; $32DA42
   INY                                   ; $32DA43
@@ -11708,7 +11708,7 @@ CODE_32DA37:
   INY                                   ; $32DA45
   INY                                   ; $32DA46
   DEX                                   ; $32DA47
-  BPL CODE_32D9F8                       ; $32DA48
+  BPL SMW_Spr9D_Draw_Loop               ; $32DA48
   PLX                                   ; $32DA4A
   LDY.b #$FF                            ; $32DA4B
   LDA.b #$04                            ; $32DA4D
@@ -11728,14 +11728,14 @@ SMW_Spr9B_Main:
   STZ.w $157C,x                         ; $32DA5A  status 2 -> draw only
   LDA.w $14C8,x                         ; $32DA5D
   CMP.b #$02                            ; $32DA60
-  BNE CODE_32DA6E                       ; $32DA62
+  BNE SMW_Spr9B_Main_CheckSpritesLocked ; $32DA62
   JMP SMW_Spr9B_Draw                    ; $32DA64
-DATA_32DA67:
+SMW_Spr9B_Main_Table:
 ; data, 7 bytes (extent guessed); from read at $32DA9A
   incbin "!baserom":$195A67..$195A6E    ; $32DA67-$32DA6D (7 bytes)  read at $32:DA9A, up to the next known address; 1 of 7 bytes read in the emulator
-CODE_32DA6E:
+SMW_Spr9B_Main_CheckSpritesLocked:
   LDA.b $9D                             ; $32DA6E
-  BNE CODE_32DAE8                       ; $32DA70
+  BNE SMW_Spr9B_Main_Return             ; $32DA70
   JSL SMW_SprInteractSprAndMario_Long   ; $32DA72
   JSR SMW_SprEraseIfOffscreenRange2_B32 ; $32DA76
   LDY.w $0DB3                           ; $32DA79
@@ -11743,39 +11743,39 @@ CODE_32DA6E:
   TAY                                   ; $32DA7F
   LDA.b $13                             ; $32DA80
   AND.b #$03                            ; $32DA82
-  BEQ CODE_32DA89                       ; $32DA84
+  BEQ SMW_Spr9B_Main_Test               ; $32DA84
   INC.w $1570,x                         ; $32DA86
-CODE_32DA89:
+SMW_Spr9B_Main_Test:
   LDA.w $1570,x                         ; $32DA89
   ASL                                   ; $32DA8C
   CPY.b #$00                            ; $32DA8D
-  BEQ CODE_32DA92                       ; $32DA8F
+  BEQ SMW_Spr9B_Main_SetSprDirection    ; $32DA8F
   ASL                                   ; $32DA91
-CODE_32DA92:
+SMW_Spr9B_Main_SetSprDirection:
   AND.b #$40                            ; $32DA92
   STA.w $157C,x                         ; $32DA94
   LDA.w $1570,x                         ; $32DA97
-  AND.w DATA_32DA67,y                   ; $32DA9A
+  AND.w SMW_Spr9B_Main_Table,y          ; $32DA9A
   ORA.w $15A0,x                         ; $32DA9D
   ORA.w $186C,x                         ; $32DAA0
   ORA.w $1540,x                         ; $32DAA3
-  BNE CODE_32DAE8                       ; $32DAA6
+  BNE SMW_Spr9B_Main_Return             ; $32DAA6
   LDA.b #$03                            ; $32DAA8
   STA.w $1540,x                         ; $32DAAA
   LDY.b #$10                            ; $32DAAD
   LDA.w $157C,x                         ; $32DAAF
-  BNE CODE_32DAB6                       ; $32DAB2
+  BNE SMW_Spr9B_Main_SetTemp00          ; $32DAB2
   LDY.b #$F0                            ; $32DAB4
-CODE_32DAB6:
+SMW_Spr9B_Main_SetTemp00:
   STY.b $00                             ; $32DAB6
   LDY.b #$07                            ; $32DAB8
-CODE_32DABA:
+SMW_Spr9B_Main_Loop:
   LDA.w $170B,y                         ; $32DABA
-  BEQ CODE_32DAC3                       ; $32DABD
+  BEQ SMW_Spr9B_Main_SetExtSprite       ; $32DABD
   DEY                                   ; $32DABF
-  BPL CODE_32DABA                       ; $32DAC0
+  BPL SMW_Spr9B_Main_Loop               ; $32DAC0
   RTS                                   ; $32DAC2
-CODE_32DAC3:
+SMW_Spr9B_Main_SetExtSprite:
   LDA.b #$04                            ; $32DAC3
   STA.w $170B,y                         ; $32DAC5
   LDA.b $E4,x                           ; $32DAC8
@@ -11790,18 +11790,18 @@ CODE_32DAC3:
   STA.w $173D,y                         ; $32DAE0
   LDA.b $00                             ; $32DAE3
   STA.w $1747,y                         ; $32DAE5
-CODE_32DAE8:
+SMW_Spr9B_Main_Return:
   RTS                                   ; $32DAE8
-DATA_32DAE9:
+SMW_Spr9B_Draw_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32DB0B
   incbin "!baserom":$195AE9..$195AED    ; $32DAE9-$32DAEC (4 bytes)  same bytes as USA $32:DAE9; USA evidence: read at $32:DB0B ADC $DAE9,x, $32:DB14 ADC $DAED,x, $32:DB2A LDA $DAF1,x, $32:DB36 LDA $DAF9,x; 4 tables; emulator reads every byte
-DATA_32DAED:
+SMW_Spr9B_Draw_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32DB14
   incbin "!baserom":$195AED..$195AF1    ; $32DAED-$32DAF0 (4 bytes)
-DATA_32DAF1:
+SMW_Spr9B_Draw_OAMTable_3:
 ; data, 8 bytes (extent guessed); from read at $32DB2A
   incbin "!baserom":$195AF1..$195AF9    ; $32DAF1-$32DAF8 (8 bytes)
-DATA_32DAF9:
+SMW_Spr9B_Draw_OAMSizeTable:
 ; data, 4 bytes (extent guessed); from read at $32DB36
   incbin "!baserom":$195AF9..$195AFD    ; $32DAF9-$32DAFC (4 bytes)
 
@@ -11811,14 +11811,14 @@ SMW_Spr9B_Draw:
   STA.b $02                             ; $32DB03
   PHX                                   ; $32DB05
   LDX.b #$03                            ; $32DB06
-CODE_32DB08:
+SMW_Spr9B_Draw_Loop:
   LDA.b $00                             ; $32DB08
   CLC                                   ; $32DB0A
-  ADC.w DATA_32DAE9,x                   ; $32DB0B
+  ADC.w SMW_Spr9B_Draw_OAMTable,x       ; $32DB0B
   STA.w $0300,y                         ; $32DB0E
   LDA.b $01                             ; $32DB11
   CLC                                   ; $32DB13
-  ADC.w DATA_32DAED,x                   ; $32DB14
+  ADC.w SMW_Spr9B_Draw_OAMTable_2,x     ; $32DB14
   STA.w $0301,y                         ; $32DB17
   PHX                                   ; $32DB1A
   LDA.b $02                             ; $32DB1B
@@ -11826,13 +11826,13 @@ CODE_32DB08:
   ORA.b #$37                            ; $32DB1E
   STA.w $0303,y                         ; $32DB20
   PLA                                   ; $32DB23
-  BEQ CODE_32DB2A                       ; $32DB24
+  BEQ SMW_Spr9B_Draw_SetOAM             ; $32DB24
   INX                                   ; $32DB26
   INX                                   ; $32DB27
   INX                                   ; $32DB28
   INX                                   ; $32DB29
-CODE_32DB2A:
-  LDA.w DATA_32DAF1,x                   ; $32DB2A
+SMW_Spr9B_Draw_SetOAM:
+  LDA.w SMW_Spr9B_Draw_OAMTable_3,x     ; $32DB2A
   STA.w $0302,y                         ; $32DB2D
   PLX                                   ; $32DB30
   PHY                                   ; $32DB31
@@ -11840,7 +11840,7 @@ CODE_32DB2A:
   LSR                                   ; $32DB33
   LSR                                   ; $32DB34
   TAY                                   ; $32DB35
-  LDA.w DATA_32DAF9,x                   ; $32DB36
+  LDA.w SMW_Spr9B_Draw_OAMSizeTable,x   ; $32DB36
   STA.w $0460,y                         ; $32DB39
   PLY                                   ; $32DB3C
   INY                                   ; $32DB3D
@@ -11848,7 +11848,7 @@ CODE_32DB2A:
   INY                                   ; $32DB3F
   INY                                   ; $32DB40
   DEX                                   ; $32DB41
-  BPL CODE_32DB08                       ; $32DB42
+  BPL SMW_Spr9B_Draw_Loop               ; $32DB42
 
 SMW_Spr9C_FinishOAM:
   PLX                                   ; $32DB44  PLX, Y=$FF, A=3 -> SMW_FinishOAMWrite
@@ -11863,16 +11863,16 @@ SMW_Spr9C_MainBody:
   JSR SMW_Spr9C_Main                    ; $32DB4F
   PLB                                   ; $32DB52
   RTL                                   ; $32DB53
-DATA_32DB54:
+SMW_Spr9C_Main_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32DBB4
   incbin "!baserom":$195B54..$195B56    ; $32DB54-$32DB55 (2 bytes)  same bytes as USA $32:DB54; USA evidence: read at $32:DBB4 ADC $DB54,y, $32:DBB9 CMP $DB56,y, $32:DBCA ADC $DB58,y, $32:DBCF CMP $DB5A,y; 4 tables; emulator reads every byte
-DATA_32DB56:
+SMW_Spr9C_Main_Limit:
 ; data, 2 bytes (extent guessed); from read at $32DBB9
   incbin "!baserom":$195B56..$195B58    ; $32DB56-$32DB57 (2 bytes)
-DATA_32DB58:
+SMW_Spr9C_Main_SprYSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32DBCA
   incbin "!baserom":$195B58..$195B5A    ; $32DB58-$32DB59 (2 bytes)
-DATA_32DB5A:
+SMW_Spr9C_Main_Limit_2:
 ; data, 2 bytes (extent guessed); from read at $32DBCF
   incbin "!baserom":$195B5A..$195B5C    ; $32DB5A-$32DB5B (2 bytes)
 
@@ -11881,18 +11881,18 @@ SMW_Spr9C_Main:
   LDA.b #$FF                            ; $32DB5F
   STA.w $1594,x                         ; $32DB61
   LDY.b #$09                            ; $32DB64
-CODE_32DB66:
+SMW_Spr9C_Main_Loop:
   LDA.w $14C8,y                         ; $32DB66
   CMP.b #$08                            ; $32DB69
-  BNE CODE_32DB74                       ; $32DB6B
+  BNE SMW_Spr9C_Main_Test               ; $32DB6B
   LDA.w $009E,y                         ; $32DB6D
   CMP.b #$9B                            ; $32DB70
-  BEQ CODE_32DB79                       ; $32DB72
-CODE_32DB74:
+  BEQ SMW_Spr9C_Main_Set1594            ; $32DB72
+SMW_Spr9C_Main_Test:
   DEY                                   ; $32DB74
-  BPL CODE_32DB66                       ; $32DB75
-  BRA CODE_32DB9E                       ; $32DB77
-CODE_32DB79:
+  BPL SMW_Spr9C_Main_Loop               ; $32DB75
+  BRA SMW_Spr9C_Main_CheckSpritesLocked ; $32DB77
+SMW_Spr9C_Main_Set1594:
   TYA                                   ; $32DB79
   STA.w $1594,x                         ; $32DB7A
   LDA.b $E4,x                           ; $32DB7D
@@ -11910,51 +11910,51 @@ CODE_32DB79:
   TYX                                   ; $32DB99
   JSR SMW_Spr9B_Draw                    ; $32DB9A
   PLX                                   ; $32DB9D
-CODE_32DB9E:
+SMW_Spr9C_Main_CheckSpritesLocked:
   LDA.b $9D                             ; $32DB9E
-  BNE CODE_32DC0E                       ; $32DBA0
+  BNE SMW_Spr9C_Main_Return             ; $32DBA0
   JSR SMW_SprEraseIfOffscreenRange2_B32 ; $32DBA2
   LDA.b $13                             ; $32DBA5
   AND.b #$01                            ; $32DBA7
-  BNE CODE_32DBD7                       ; $32DBA9
+  BNE SMW_Spr9C_Main_CallSprApplyYSpeed_B32; $32DBA9
   LDA.w $1534,x                         ; $32DBAB
   AND.b #$01                            ; $32DBAE
   TAY                                   ; $32DBB0
   LDA.b $B6,x                           ; $32DBB1
   CLC                                   ; $32DBB3
-  ADC.w DATA_32DB54,y                   ; $32DBB4
+  ADC.w SMW_Spr9C_Main_SprXSpeedTable,y ; $32DBB4
   STA.b $B6,x                           ; $32DBB7
-  CMP.w DATA_32DB56,y                   ; $32DBB9
-  BNE CODE_32DBC1                       ; $32DBBC
+  CMP.w SMW_Spr9C_Main_Limit,y          ; $32DBB9
+  BNE SMW_Spr9C_Main_SetSprYSpeed       ; $32DBBC
   INC.w $1534,x                         ; $32DBBE
-CODE_32DBC1:
+SMW_Spr9C_Main_SetSprYSpeed:
   LDA.w $151C,x                         ; $32DBC1
   AND.b #$01                            ; $32DBC4
   TAY                                   ; $32DBC6
   LDA.b $AA,x                           ; $32DBC7
   CLC                                   ; $32DBC9
-  ADC.w DATA_32DB58,y                   ; $32DBCA
+  ADC.w SMW_Spr9C_Main_SprYSpeedTable,y ; $32DBCA
   STA.b $AA,x                           ; $32DBCD
-  CMP.w DATA_32DB5A,y                   ; $32DBCF
-  BNE CODE_32DBD7                       ; $32DBD2
+  CMP.w SMW_Spr9C_Main_Limit_2,y        ; $32DBCF
+  BNE SMW_Spr9C_Main_CallSprApplyYSpeed_B32; $32DBD2
   INC.w $151C,x                         ; $32DBD4
-CODE_32DBD7:
+SMW_Spr9C_Main_CallSprApplyYSpeed_B32:
   JSR SMW_SprApplyYSpeed_B32            ; $32DBD7
   JSR SMW_SprApplyXSpeed_B32            ; $32DBDA
   STA.w $1528,x                         ; $32DBDD
   JSL SMW_SprSolidTopInteract_Long      ; $32DBE0
   LDA.w $1558,x                         ; $32DBE4
-  BEQ CODE_32DC0E                       ; $32DBE7
+  BEQ SMW_Spr9C_Main_Return             ; $32DBE7
   LDA.b #$01                            ; $32DBE9
   STA.b $C2,x                           ; $32DBEB
   JSR SMW_SprGetMarioSideX_B32          ; $32DBED
   LDA.b $0F                             ; $32DBF0
   CMP.b #$08                            ; $32DBF2
-  BMI CODE_32DBF8                       ; $32DBF4
+  BMI SMW_Spr9C_Main_Check1594          ; $32DBF4
   INC.b $C2,x                           ; $32DBF6
-CODE_32DBF8:
+SMW_Spr9C_Main_Check1594:
   LDY.w $1594,x                         ; $32DBF8
-  BMI CODE_32DC0E                       ; $32DBFB
+  BMI SMW_Spr9C_Main_Return             ; $32DBFB
   LDA.b #$02                            ; $32DBFD
   STA.w $14C8,y                         ; $32DBFF
   LDA.b #$C0                            ; $32DC02
@@ -11963,24 +11963,24 @@ CODE_32DBF8:
   TYX                                   ; $32DC08
   JSL SMW_KickSoundAndContactGfx        ; $32DC09
   PLX                                   ; $32DC0D
-CODE_32DC0E:
+SMW_Spr9C_Main_Return:
   RTS                                   ; $32DC0E
-DATA_32DC0F:
+SMW_Spr9C_Draw_OAMTable:
 ; data, 8 bytes (extent guessed); from read at $32DC66
   incbin "!baserom":$195C0F..$195C17    ; $32DC0F-$32DC16 (8 bytes)  same bytes as USA $32:DC0F; USA evidence: read at $32:DC4B LDA $DC37,y, $32:DC66 ADC $DC0F,x, $32:DC6F ADC $DC17,x, $32:DC8B LDA $DC1F,x and 2 more; 6 tables, each to the next table; emulator reads 41 of 48 bytes
-DATA_32DC17:
+SMW_Spr9C_Draw_OAMTable_2:
 ; data, 8 bytes (extent guessed); from read at $32DC6F
   incbin "!baserom":$195C17..$195C1F    ; $32DC17-$32DC1E (8 bytes)
-DATA_32DC1F:
+SMW_Spr9C_Draw_OAMTable_3:
 ; data, 8 bytes (extent guessed); from read at $32DC8B
   incbin "!baserom":$195C1F..$195C27    ; $32DC1F-$32DC26 (8 bytes)
-DATA_32DC27:
+SMW_Spr9C_Draw_OAMTable_4:
 ; data, 8 bytes (extent guessed); from read at $32DC91
   incbin "!baserom":$195C27..$195C2F    ; $32DC27-$32DC2E (8 bytes)
-DATA_32DC2F:
+SMW_Spr9C_Draw_OAMSizeTable:
 ; data, 8 bytes (extent guessed); from read at $32DC9C
   incbin "!baserom":$195C2F..$195C37    ; $32DC2F-$32DC36 (8 bytes)
-DATA_32DC37:
+SMW_Spr9C_Draw_Temp05Table:
 ; data, 8 bytes (extent guessed); from read at $32DC4B
   incbin "!baserom":$195C37..$195C3F    ; $32DC37-$32DC3E (8 bytes)
 
@@ -11991,7 +11991,7 @@ SMW_Spr9C_Draw:
   LDA.w $1558,x                         ; $32DC46
   LSR                                   ; $32DC49
   TAY                                   ; $32DC4A
-  LDA.w DATA_32DC37,y                   ; $32DC4B
+  LDA.w SMW_Spr9C_Draw_Temp05Table,y    ; $32DC4B
   STA.b $05                             ; $32DC4E
   LDY.w $15EA,x                         ; $32DC50
   PHX                                   ; $32DC53
@@ -12000,42 +12000,42 @@ SMW_Spr9C_Draw:
   AND.b #$04                            ; $32DC57
   STA.b $02                             ; $32DC59
   LDX.b #$03                            ; $32DC5B
-CODE_32DC5D:
+SMW_Spr9C_Draw_Loop:
   STX.b $06                             ; $32DC5D
   TXA                                   ; $32DC5F
   ORA.b $02                             ; $32DC60
   TAX                                   ; $32DC62
   LDA.b $00                             ; $32DC63
   CLC                                   ; $32DC65
-  ADC.w DATA_32DC0F,x                   ; $32DC66
+  ADC.w SMW_Spr9C_Draw_OAMTable,x       ; $32DC66
   STA.w $0300,y                         ; $32DC69
   LDA.b $01                             ; $32DC6C
   CLC                                   ; $32DC6E
-  ADC.w DATA_32DC17,x                   ; $32DC6F
+  ADC.w SMW_Spr9C_Draw_OAMTable_2,x     ; $32DC6F
   STA.w $0301,y                         ; $32DC72
   PHX                                   ; $32DC75
   LDX.b $06                             ; $32DC76
   CPX.b #$02                            ; $32DC78
-  BCS CODE_32DC8A                       ; $32DC7A
+  BCS SMW_Spr9C_Draw_SetOAM             ; $32DC7A
   INX                                   ; $32DC7C
   CPX.b $07                             ; $32DC7D
-  BNE CODE_32DC8A                       ; $32DC7F
+  BNE SMW_Spr9C_Draw_SetOAM             ; $32DC7F
   LDA.w $0301,y                         ; $32DC81
   SEC                                   ; $32DC84
   SBC.b $05                             ; $32DC85
   STA.w $0301,y                         ; $32DC87
-CODE_32DC8A:
+SMW_Spr9C_Draw_SetOAM:
   PLX                                   ; $32DC8A
-  LDA.w DATA_32DC1F,x                   ; $32DC8B
+  LDA.w SMW_Spr9C_Draw_OAMTable_3,x     ; $32DC8B
   STA.w $0302,y                         ; $32DC8E
-  LDA.w DATA_32DC27,x                   ; $32DC91
+  LDA.w SMW_Spr9C_Draw_OAMTable_4,x     ; $32DC91
   STA.w $0303,y                         ; $32DC94
   PHY                                   ; $32DC97
   TYA                                   ; $32DC98
   LSR                                   ; $32DC99
   LSR                                   ; $32DC9A
   TAY                                   ; $32DC9B
-  LDA.w DATA_32DC2F,x                   ; $32DC9C
+  LDA.w SMW_Spr9C_Draw_OAMSizeTable,x   ; $32DC9C
   STA.w $0460,y                         ; $32DC9F
   PLY                                   ; $32DCA2
   INY                                   ; $32DCA3
@@ -12044,7 +12044,7 @@ CODE_32DC8A:
   INY                                   ; $32DCA6
   LDX.b $06                             ; $32DCA7
   DEX                                   ; $32DCA9
-  BPL CODE_32DC5D                       ; $32DCAA
+  BPL SMW_Spr9C_Draw_Loop               ; $32DCAA
   JMP SMW_Spr9C_FinishOAM               ; $32DCAC
 
 SMW_Spr9A_MainBody:
@@ -12058,94 +12058,94 @@ SMW_Spr9A_MainBody:
 SMW_Spr9A_Main:
   JSR SMW_Spr9A_Draw                    ; $32DCB7  draw, gravity, then SMW_Spr9A_State
   LDA.b $9D                             ; $32DCBA
-  BNE CODE_32DCE9                       ; $32DCBC
+  BNE SMW_Spr9A_Main_Return             ; $32DCBC
   LDA.w $14C8,x                         ; $32DCBE
   CMP.b #$08                            ; $32DCC1
-  BNE CODE_32DCE9                       ; $32DCC3
+  BNE SMW_Spr9A_Main_Return             ; $32DCC3
   JSR SMW_SprEraseIfOffscreen_B32       ; $32DCC5
   JSL SMW_SprInteractSprAndMario_Long   ; $32DCC8
   JSL SMW_SprUpdatePosWithGravity_Long  ; $32DCCC
   LDA.w $1588,x                         ; $32DCD0
   AND.b #$04                            ; $32DCD3
-  BEQ CODE_32DCDB                       ; $32DCD5
+  BEQ SMW_Spr9A_Main_CallJumpEngine     ; $32DCD5
   STZ.b $AA,x                           ; $32DCD7
   STZ.b $B6,x                           ; $32DCD9
-CODE_32DCDB:
+SMW_Spr9A_Main_CallJumpEngine:
   LDA.b $C2,x                           ; $32DCDB
   JSL SMW_JumpEngine                    ; $32DCDD
-DATA_32DCE1:
+SMW_Spr9A_Main_Ptrs:
   dw SMW_Spr9A_State_00                 ; $32DCE1
   dw SMW_Spr9A_State_01                 ; $32DCE3
   dw SMW_Spr9A_State_02                 ; $32DCE5
   dw SMW_Spr9A_State_03                 ; $32DCE7
-CODE_32DCE9:
+SMW_Spr9A_Main_Return:
   RTS                                   ; $32DCE9
 SMW_Spr9A_State_00:
   LDA.b #$01                            ; $32DCEA
   STA.w $1602,x                         ; $32DCEC
   LDA.w $1540,x                         ; $32DCEF
-  BNE CODE_32DCFE                       ; $32DCF2
+  BNE SMW_Spr9A_NextStateTimerA_Return  ; $32DCF2
   STZ.w $1602,x                         ; $32DCF4
   LDA.b #$03                            ; $32DCF7
 
 SMW_Spr9A_NextStateTimerA:
   STA.w $1540,x                         ; $32DCF9  $1540 = A, INC $C2
   INC.b $C2,x                           ; $32DCFC
-CODE_32DCFE:
+SMW_Spr9A_NextStateTimerA_Return:
   RTS                                   ; $32DCFE
 SMW_Spr9A_State_01:
   LDA.w $1540,x                         ; $32DCFF
-  BNE CODE_32DD0B                       ; $32DD02
+  BNE SMW_Spr9A_State_01_Return         ; $32DD02
   INC.w $1602,x                         ; $32DD04
   LDA.b #$03                            ; $32DD07
   BRA SMW_Spr9A_NextStateTimerA         ; $32DD09
-CODE_32DD0B:
+SMW_Spr9A_State_01_Return:
   RTS                                   ; $32DD0B
-DATA_32DD0C:
+SMW_Spr9A_State_02_SprXSpeedTable:
   incbin "!baserom":$195D0C..$195D0E    ; $32DD0C-$32DD0D (2 bytes)  same bytes as USA $32:DD0C; USA evidence: read at $32:DD16 LDA $DD0C,y; table; emulator reads every byte
 SMW_Spr9A_State_02:
   LDA.w $1558,x                         ; $32DD0E
-  BNE CODE_32DD45                       ; $32DD11
+  BNE SMW_Spr9A_State_02_SetSprFrame    ; $32DD11
   LDY.w $157C,x                         ; $32DD13
   LDA.w $DD0C,y                         ; $32DD16
   STA.b $B6,x                           ; $32DD19
   LDA.w $1540,x                         ; $32DD1B
-  BNE CODE_32DD44                       ; $32DD1E
+  BNE SMW_Spr9A_ResetState_Return       ; $32DD1E
   INC.w $1570,x                         ; $32DD20
   LDA.w $1570,x                         ; $32DD23
   AND.b #$01                            ; $32DD26
-  BNE CODE_32DD2F                       ; $32DD28
+  BNE SMW_Spr9A_State_02_Check1570      ; $32DD28
   LDA.b #$20                            ; $32DD2A
   STA.w $1558,x                         ; $32DD2C
-CODE_32DD2F:
+SMW_Spr9A_State_02_Check1570:
   LDA.w $1570,x                         ; $32DD2F
   CMP.b #$03                            ; $32DD32
-  BNE CODE_32DD3D                       ; $32DD34
+  BNE SMW_Spr9A_State_02_Load03         ; $32DD34
   STZ.w $1570,x                         ; $32DD36
   LDA.b #$70                            ; $32DD39
   BRA SMW_Spr9A_NextStateTimerA         ; $32DD3B
-CODE_32DD3D:
+SMW_Spr9A_State_02_Load03:
   LDA.b #$03                            ; $32DD3D
 
 SMW_Spr9A_ResetState:
   JSR SMW_Spr9A_NextStateTimerA         ; $32DD3F  SMW_Spr9A_NextStateTimerA then $C2 = 0
   STZ.b $C2,x                           ; $32DD42
-CODE_32DD44:
+SMW_Spr9A_ResetState_Return:
   RTS                                   ; $32DD44
-CODE_32DD45:
+SMW_Spr9A_State_02_SetSprFrame:
   LDA.b #$01                            ; $32DD45
   STA.w $1602,x                         ; $32DD47
   RTS                                   ; $32DD4A
 SMW_Spr9A_State_03:
   LDA.b #$03                            ; $32DD4B
   LDY.w $1540,x                         ; $32DD4D
-  BEQ CODE_32DD81                       ; $32DD50
+  BEQ SMW_Spr9A_State_03_SetSprDirection; $32DD50
   CPY.b #$2E                            ; $32DD52
-  BNE CODE_32DD6F                       ; $32DD54
+  BNE SMW_Spr9A_State_03_Test           ; $32DD54
   PHA                                   ; $32DD56
   LDA.w $15A0,x                         ; $32DD57
   ORA.w $186C,x                         ; $32DD5A
-  BNE CODE_32DD6E                       ; $32DD5D
+  BNE SMW_Spr9A_State_03_Next           ; $32DD5D
   LDA.b #$30                            ; $32DD5F
   STA.w $1887                           ; $32DD61
   LDA.b #$09                            ; $32DD64
@@ -12153,21 +12153,21 @@ SMW_Spr9A_State_03:
   PHY                                   ; $32DD69
   JSR SMW_Spr9A_SpawnSprite2B           ; $32DD6A
   PLY                                   ; $32DD6D
-CODE_32DD6E:
+SMW_Spr9A_State_03_Next:
   PLA                                   ; $32DD6E
-CODE_32DD6F:
+SMW_Spr9A_State_03_Test:
   CPY.b #$30                            ; $32DD6F
-  BCC CODE_32DD7D                       ; $32DD71
+  BCC SMW_Spr9A_State_03_SetSprFrame    ; $32DD71
   CPY.b #$50                            ; $32DD73
-  BCS CODE_32DD7D                       ; $32DD75
+  BCS SMW_Spr9A_State_03_SetSprFrame    ; $32DD75
   INC                                   ; $32DD77
   CPY.b #$44                            ; $32DD78
-  BCS CODE_32DD7D                       ; $32DD7A
+  BCS SMW_Spr9A_State_03_SetSprFrame    ; $32DD7A
   INC                                   ; $32DD7C
-CODE_32DD7D:
+SMW_Spr9A_State_03_SetSprFrame:
   STA.w $1602,x                         ; $32DD7D
   RTS                                   ; $32DD80
-CODE_32DD81:
+SMW_Spr9A_State_03_SetSprDirection:
   LDA.w $157C,x                         ; $32DD81
   EOR.b #$01                            ; $32DD84
   STA.w $157C,x                         ; $32DD86
@@ -12177,7 +12177,7 @@ CODE_32DD81:
 
 SMW_Spr9A_SpawnSprite2B:
   JSL SMW_FindFreeSpriteSlot            ; $32DD8F  sprite $2B at X+4
-  BMI CODE_32DDC5                       ; $32DD93
+  BMI SMW_Spr9A_SpawnSprite2B_Return    ; $32DD93
   LDA.b #$2B                            ; $32DD95
   STA.w $009E,y                         ; $32DD97
   LDA.b #$08                            ; $32DD9A
@@ -12198,18 +12198,18 @@ SMW_Spr9A_SpawnSprite2B:
   LDA.b #$10                            ; $32DDBF
   STA.w $1FE2,x                         ; $32DDC1
   PLX                                   ; $32DDC4
-CODE_32DDC5:
+SMW_Spr9A_SpawnSprite2B_Return:
   RTS                                   ; $32DDC5
-DATA_32DDC6:
+SMW_Spr9A_Draw_OAMTable:
 ; data, 48 bytes (extent guessed); from read at $32DE68
   incbin "!baserom":$195DC6..$195DF6    ; $32DDC6-$32DDF5 (48 bytes)  same bytes as USA $32:DDC6; USA evidence: read at $32:DE68 ADC $DDC6,x, $32:DE72 ADC $DDF6,x, $32:DE78 LDA $DE0E,x, $32:DE90 LDA $DE26,x; 4 tables; emulator reads every table to its end
-DATA_32DDF6:
+SMW_Spr9A_Draw_OAMTable_2:
 ; data, 24 bytes (extent guessed); from read at $32DE72
   incbin "!baserom":$195DF6..$195E0E    ; $32DDF6-$32DE0D (24 bytes)
-DATA_32DE0E:
+SMW_Spr9A_Draw_OAMTable_3:
 ; data, 24 bytes (extent guessed); from read at $32DE78
   incbin "!baserom":$195E0E..$195E26    ; $32DE0E-$32DE25 (24 bytes)
-DATA_32DE26:
+SMW_Spr9A_Draw_OAMSizeTable:
 ; data, 24 bytes (extent guessed); from read at $32DE90
   incbin "!baserom":$195E26..$195E3E    ; $32DE26-$32DE3D (24 bytes)
 
@@ -12230,31 +12230,31 @@ SMW_Spr9A_Draw:
   TAX                                   ; $32DE56
   LDA.b #$03                            ; $32DE57
   STA.b $05                             ; $32DE59
-CODE_32DE5B:
+SMW_Spr9A_Draw_Loop:
   PHX                                   ; $32DE5B
   LDA.b $02                             ; $32DE5C
-  BEQ CODE_32DE65                       ; $32DE5E
+  BEQ SMW_Spr9A_Draw_SetOAM             ; $32DE5E
   TXA                                   ; $32DE60
   CLC                                   ; $32DE61
   ADC.b #$18                            ; $32DE62
   TAX                                   ; $32DE64
-CODE_32DE65:
+SMW_Spr9A_Draw_SetOAM:
   LDA.b $00                             ; $32DE65
   CLC                                   ; $32DE67
-  ADC.w DATA_32DDC6,x                   ; $32DE68
+  ADC.w SMW_Spr9A_Draw_OAMTable,x       ; $32DE68
   STA.w $0300,y                         ; $32DE6B
   PLX                                   ; $32DE6E
   LDA.b $01                             ; $32DE6F
   CLC                                   ; $32DE71
-  ADC.w DATA_32DDF6,x                   ; $32DE72
+  ADC.w SMW_Spr9A_Draw_OAMTable_2,x     ; $32DE72
   STA.w $0301,y                         ; $32DE75
-  LDA.w DATA_32DE0E,x                   ; $32DE78
+  LDA.w SMW_Spr9A_Draw_OAMTable_3,x     ; $32DE78
   STA.w $0302,y                         ; $32DE7B
   CMP.b #$66                            ; $32DE7E
   SEC                                   ; $32DE80
-  BNE CODE_32DE84                       ; $32DE81
+  BNE SMW_Spr9A_Draw_SetOAM_2           ; $32DE81
   CLC                                   ; $32DE83
-CODE_32DE84:
+SMW_Spr9A_Draw_SetOAM_2:
   LDA.b #$34                            ; $32DE84
   ADC.b $02                             ; $32DE86
   STA.w $0303,y                         ; $32DE88
@@ -12263,7 +12263,7 @@ CODE_32DE84:
   LSR                                   ; $32DE8D
   LSR                                   ; $32DE8E
   TAY                                   ; $32DE8F
-  LDA.w DATA_32DE26,x                   ; $32DE90
+  LDA.w SMW_Spr9A_Draw_OAMSizeTable,x   ; $32DE90
   STA.w $0460,y                         ; $32DE93
   PLY                                   ; $32DE96
   INY                                   ; $32DE97
@@ -12272,7 +12272,7 @@ CODE_32DE84:
   INY                                   ; $32DE9A
   INX                                   ; $32DE9B
   DEC.b $05                             ; $32DE9C
-  BPL CODE_32DE5B                       ; $32DE9E
+  BPL SMW_Spr9A_Draw_Loop               ; $32DE9E
   PLX                                   ; $32DEA0
   LDY.b #$FF                            ; $32DEA1
   LDA.b #$03                            ; $32DEA3
@@ -12288,29 +12288,29 @@ SMW_Spr2B_MainBody:
 
 SMW_Spr2B_Main:
   LDA.w $1540,x                         ; $32DEB0  falls ($AA=$30) until landing, then sound and cluster sprites
-  BNE CODE_32DEFC                       ; $32DEB3
+  BNE SMW_Spr2B_Main_SetTemp02          ; $32DEB3
   LDA.b #$30                            ; $32DEB5
   STA.b $AA,x                           ; $32DEB7
   JSR SMW_SprApplyYSpeed_B32            ; $32DEB9
   LDA.w $1FE2,x                         ; $32DEBC
-  BNE CODE_32DEEA                       ; $32DEBF
+  BNE SMW_Spr2B_Main_CallSprDrawFour8x8Tiles_Long; $32DEBF
   JSL SMW_SprObjectInteract_Long        ; $32DEC1
   LDA.w $1588,x                         ; $32DEC5
   AND.b #$04                            ; $32DEC8
-  BEQ CODE_32DEEA                       ; $32DECA
+  BEQ SMW_Spr2B_Main_CallSprDrawFour8x8Tiles_Long; $32DECA
   LDA.b #$17                            ; $32DECC
   STA.w $1DFC                           ; $32DECE
   LDA.b #$22                            ; $32DED1
   STA.w $1540,x                         ; $32DED3
   LDA.w $15A0,x                         ; $32DED6
   ORA.w $186C,x                         ; $32DED9
-  BNE CODE_32DEEA                       ; $32DEDC
+  BNE SMW_Spr2B_Main_CallSprDrawFour8x8Tiles_Long; $32DEDC
   LDA.b $E4,x                           ; $32DEDE
   STA.b $9A                             ; $32DEE0
   LDA.b $D8,x                           ; $32DEE2
   STA.b $98                             ; $32DEE4
   JSL SMW_SpawnSmokeAtBlock             ; $32DEE6
-CODE_32DEEA:
+SMW_Spr2B_Main_CallSprDrawFour8x8Tiles_Long:
   LDA.b #$00                            ; $32DEEA
   JSL SMW_SprDrawFour8x8Tiles_Long      ; $32DEEC
   LDY.w $15EA,x                         ; $32DEF0
@@ -12318,29 +12318,29 @@ CODE_32DEEA:
   EOR.b #$C0                            ; $32DEF6
   STA.w $0307,y                         ; $32DEF8
   RTS                                   ; $32DEFB
-CODE_32DEFC:
+SMW_Spr2B_Main_SetTemp02:
   STA.b $02                             ; $32DEFC
   CMP.b #$01                            ; $32DEFE
-  BNE CODE_32DF05                       ; $32DF00
+  BNE SMW_Spr2B_Main_Test               ; $32DF00
   STZ.w $14C8,x                         ; $32DF02
-CODE_32DF05:
+SMW_Spr2B_Main_Test:
   AND.b #$0F                            ; $32DF05
   CMP.b #$01                            ; $32DF07
-  BNE CODE_32DF21                       ; $32DF09
+  BNE SMW_Spr2B_Main_Return             ; $32DF09
   STA.w $18B8                           ; $32DF0B
   JSR SMW_Spr2B_SpawnClusterSpr         ; $32DF0E
   INC.w $1570,x                         ; $32DF11
   LDA.w $1570,x                         ; $32DF14
   CMP.b #$01                            ; $32DF17
-  BEQ CODE_32DF21                       ; $32DF19
+  BEQ SMW_Spr2B_Main_Return             ; $32DF19
   JSR SMW_Spr2B_SpawnClusterSpr         ; $32DF1B
   INC.w $1570,x                         ; $32DF1E
-CODE_32DF21:
+SMW_Spr2B_Main_Return:
   RTS                                   ; $32DF21
-DATA_32DF22:
+SMW_Spr2B_SpawnClusterSpr_1E16Table:
 ; data, 5 bytes (extent guessed); from read at $32DF54
   incbin "!baserom":$195F22..$195F27    ; $32DF22-$32DF26 (5 bytes)  same bytes as USA $32:DF22; USA evidence: read at $32:DF54 ADC $DF22,x, $32:DF5C ADC $DF27,x; 2 tables; emulator reads every byte
-DATA_32DF27:
+SMW_Spr2B_SpawnClusterSpr_1E3ETable:
 ; data, 5 bytes (extent guessed); from read at $32DF5C
   incbin "!baserom":$195F27..$195F2C    ; $32DF27-$32DF2B (5 bytes)
 
@@ -12350,27 +12350,27 @@ SMW_Spr2B_SpawnClusterSpr:
   LDA.w $14E0,x                         ; $32DF30
   STA.b $01                             ; $32DF33
   LDY.b #$09                            ; $32DF35
-CODE_32DF37:
+SMW_Spr2B_SpawnClusterSpr_Loop:
   LDA.w $1892,y                         ; $32DF37
-  BEQ CODE_32DF4C                       ; $32DF3A
+  BEQ SMW_Spr2B_SpawnClusterSpr_Set1E16 ; $32DF3A
   DEY                                   ; $32DF3C
-  BPL CODE_32DF37                       ; $32DF3D
+  BPL SMW_Spr2B_SpawnClusterSpr_Loop    ; $32DF3D
   DEC.w $191D                           ; $32DF3F
-  BPL CODE_32DF49                       ; $32DF42
+  BPL SMW_Spr2B_SpawnClusterSpr_Read191D; $32DF42
   LDA.b #$09                            ; $32DF44
   STA.w $191D                           ; $32DF46
-CODE_32DF49:
+SMW_Spr2B_SpawnClusterSpr_Read191D:
   LDY.w $191D                           ; $32DF49
-CODE_32DF4C:
+SMW_Spr2B_SpawnClusterSpr_Set1E16:
   PHX                                   ; $32DF4C
   LDA.w $1570,x                         ; $32DF4D
   TAX                                   ; $32DF50
   LDA.b $00                             ; $32DF51
   CLC                                   ; $32DF53
-  ADC.w DATA_32DF22,x                   ; $32DF54
+  ADC.w SMW_Spr2B_SpawnClusterSpr_1E16Table,x; $32DF54
   STA.w $1E16,y                         ; $32DF57
   LDA.b $01                             ; $32DF5A
-  ADC.w DATA_32DF27,x                   ; $32DF5C
+  ADC.w SMW_Spr2B_SpawnClusterSpr_1E3ETable,x; $32DF5C
   STA.w $1E3E,y                         ; $32DF5F
   PLX                                   ; $32DF62
   LDA.b $D8,x                           ; $32DF63
@@ -12387,10 +12387,10 @@ CODE_32DF4C:
   CMP.b $1A                             ; $32DF7C
   LDA.w $1E3E,y                         ; $32DF7E
   SBC.b $1B                             ; $32DF81
-  BNE CODE_32DF8A                       ; $32DF83
+  BNE SMW_Spr2B_SpawnClusterSpr_Return  ; $32DF83
   LDA.b #$06                            ; $32DF85
   STA.w $1892,y                         ; $32DF87
-CODE_32DF8A:
+SMW_Spr2B_SpawnClusterSpr_Return:
   RTS                                   ; $32DF8A
 
 SMW_Spr99_MainBody:
@@ -12404,40 +12404,40 @@ SMW_Spr99_MainBody:
 SMW_Spr99_Main:
   JSR SMW_Spr99_Draw                    ; $32DF93
   LDA.b $9D                             ; $32DF96
-  BNE CODE_32DFC8                       ; $32DF98
+  BNE SMW_Spr99_Main_Return             ; $32DF98
   STZ.w $151C,x                         ; $32DF9A
   JSL SMW_SprInteractSprAndMario_Long   ; $32DF9D
   JSR SMW_SprEraseIfOffscreen_B32       ; $32DFA1
   JSR SMW_SprApplyYSpeed_B32            ; $32DFA4
   LDA.b $AA,x                           ; $32DFA7
   CMP.b #$40                            ; $32DFA9
-  BPL CODE_32DFAF                       ; $32DFAB
+  BPL SMW_Spr99_Main_CallSprObjectInteract_Long; $32DFAB
   INC.b $AA,x                           ; $32DFAD
-CODE_32DFAF:
+SMW_Spr99_Main_CallSprObjectInteract_Long:
   JSL SMW_SprObjectInteract_Long        ; $32DFAF
   LDA.w $1588,x                         ; $32DFB3
   AND.b #$04                            ; $32DFB6
-  BEQ CODE_32DFBC                       ; $32DFB8
+  BEQ SMW_Spr99_Main_CallJumpEngine     ; $32DFB8
   STZ.b $AA,x                           ; $32DFBA
-CODE_32DFBC:
+SMW_Spr99_Main_CallJumpEngine:
   LDA.b $C2,x                           ; $32DFBC
   JSL SMW_JumpEngine                    ; $32DFBE
-DATA_32DFC2:
+SMW_Spr99_Main_Ptrs:
   dw SMW_Spr99_State_00                 ; $32DFC2
   dw SMW_Spr99_State_01                 ; $32DFC4
   dw SMW_Spr99_State_02                 ; $32DFC6
-CODE_32DFC8:
+SMW_Spr99_Main_Return:
   RTS                                   ; $32DFC8
 SMW_Spr99_State_00:
   LDA.w $1540,x                         ; $32DFC9
-  BNE CODE_32DFD6                       ; $32DFCC
+  BNE SMW_Spr99_State_00_SetSprFrame    ; $32DFCC
   LDA.b #$40                            ; $32DFCE
 
 SMW_Spr99_NextStateTimerA:
   STA.w $1540,x                         ; $32DFD0  $1540 = A, INC $C2
   INC.b $C2,x                           ; $32DFD3
   RTS                                   ; $32DFD5
-CODE_32DFD6:
+SMW_Spr99_State_00_SetSprFrame:
   LSR                                   ; $32DFD6
   LSR                                   ; $32DFD7
   LSR                                   ; $32DFD8
@@ -12446,29 +12446,29 @@ CODE_32DFD6:
   RTS                                   ; $32DFDE
 SMW_Spr99_State_01:
   LDA.w $1540,x                         ; $32DFDF
-  BNE CODE_32DFE8                       ; $32DFE2
+  BNE SMW_Spr99_State_01_Set151C        ; $32DFE2
   LDA.b #$40                            ; $32DFE4
   BRA SMW_Spr99_NextStateTimerA         ; $32DFE6
-CODE_32DFE8:
+SMW_Spr99_State_01_Set151C:
   LSR                                   ; $32DFE8
   AND.b #$01                            ; $32DFE9
   STA.w $151C,x                         ; $32DFEB
   RTS                                   ; $32DFEE
 SMW_Spr99_State_02:
   LDA.w $1540,x                         ; $32DFEF
-  BNE CODE_32DFFB                       ; $32DFF2
+  BNE SMW_Spr99_State_02_Test           ; $32DFF2
   LDA.b #$80                            ; $32DFF4
   JSR SMW_Spr99_NextStateTimerA         ; $32DFF6
   STZ.b $C2,x                           ; $32DFF9
-CODE_32DFFB:
+SMW_Spr99_State_02_Test:
   CMP.b #$38                            ; $32DFFB
-  BNE CODE_32E002                       ; $32DFFD
+  BNE SMW_Spr99_State_02_SetSprFrame    ; $32DFFD
   JSR SMW_Spr99_SpawnExtSpr0C           ; $32DFFF
-CODE_32E002:
+SMW_Spr99_State_02_SetSprFrame:
   LDA.b #$02                            ; $32E002
   STA.w $1602,x                         ; $32E004
   RTS                                   ; $32E007
-DATA_32E008:
+SMW_Spr99_Draw_OAMTable:
 ; data, 3 bytes (extent guessed); from read at $32E045
   incbin "!baserom":$196008..$19600B    ; $32E008-$32E00A (3 bytes)  same bytes as USA $32:E008; USA evidence: read at $32:E045 LDA $E008,x; table; emulator reads every table to its end
 
@@ -12497,7 +12497,7 @@ SMW_Spr99_Draw:
   PHX                                   ; $32E040
   LDA.w $1602,x                         ; $32E041
   TAX                                   ; $32E044
-  LDA.w DATA_32E008,x                   ; $32E045
+  LDA.w SMW_Spr99_Draw_OAMTable,x       ; $32E045
   STA.w $030A,y                         ; $32E048
   INC                                   ; $32E04B
   STA.w $030E,y                         ; $32E04C
@@ -12505,9 +12505,9 @@ SMW_Spr99_Draw:
   LDA.w $151C,x                         ; $32E050
   CMP.b #$01                            ; $32E053
   LDA.b #$39                            ; $32E055
-  BCC CODE_32E05B                       ; $32E057
+  BCC SMW_Spr99_Draw_SetOAM             ; $32E057
   LDA.b #$35                            ; $32E059
-CODE_32E05B:
+SMW_Spr99_Draw_SetOAM:
   STA.w $030B,y                         ; $32E05B
   STA.w $030F,y                         ; $32E05E
   LDA.w $15EA,x                         ; $32E061
@@ -12517,26 +12517,26 @@ CODE_32E05B:
   LDY.b #$00                            ; $32E06A
   LDA.b #$01                            ; $32E06C
   JMP SMW_FinishOAMWrite_Long_Near      ; $32E06E
-DATA_32E071:
+SMW_Spr99_SpawnExtSpr0C_1747Table:
   incbin "!baserom":$196071..$196075    ; $32E071-$32E074 (4 bytes)  read at $32:E0B3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_32E075:
+SMW_Spr99_SpawnExtSpr0C_173DTable:
   incbin "!baserom":$196075..$196079    ; $32E075-$32E078 (4 bytes)  read at $32:E0B9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMW_Spr99_SpawnExtSpr0C:
   LDA.w $15A0,x                         ; $32E079  four extended sprites $0C
   ORA.w $186C,x                         ; $32E07C
-  BNE CODE_32E0C4                       ; $32E07F
+  BNE SMW_Spr99_SpawnExtSpr0C_Return    ; $32E07F
   LDA.b #$03                            ; $32E081
   STA.b $00                             ; $32E083
-CODE_32E085:
+SMW_Spr99_SpawnExtSpr0C_Loop:
   LDY.b #$07                            ; $32E085
-CODE_32E087:
+SMW_Spr99_SpawnExtSpr0C_Loop_2:
   LDA.w $170B,y                         ; $32E087
-  BEQ CODE_32E090                       ; $32E08A
+  BEQ SMW_Spr99_SpawnExtSpr0C_SetExtSprite; $32E08A
   DEY                                   ; $32E08C
-  BPL CODE_32E087                       ; $32E08D
+  BPL SMW_Spr99_SpawnExtSpr0C_Loop_2    ; $32E08D
   RTS                                   ; $32E08F
-CODE_32E090:
+SMW_Spr99_SpawnExtSpr0C_SetExtSprite:
   LDA.b #$0C                            ; $32E090
   STA.w $170B,y                         ; $32E092
   LDA.b $E4,x                           ; $32E095
@@ -12558,8 +12558,8 @@ CODE_32E090:
   STA.w $173D,y                         ; $32E0BC
   PLX                                   ; $32E0BF
   DEC.b $00                             ; $32E0C0
-  BPL CODE_32E085                       ; $32E0C2
-CODE_32E0C4:
+  BPL SMW_Spr99_SpawnExtSpr0C_Loop      ; $32E0C2
+SMW_Spr99_SpawnExtSpr0C_Return:
   RTS                                   ; $32E0C4
 
 SMW_Spr4F_MainBody:
@@ -12613,84 +12613,84 @@ SMW_Spr4F_Main:
   PLA                                   ; $32E11F
   STA.b $64                             ; $32E120
   LDA.b $9D                             ; $32E122
-  BNE CODE_32E158                       ; $32E124
+  BNE SMW_Spr4F_State_00_Return         ; $32E124
   JSR SMW_SprEraseIfOffscreen_B32       ; $32E126
   JSL SMW_SprInteractSprAndMario_Long   ; $32E129
   JSR SMW_SprApplyYSpeed_B32            ; $32E12D
   LDA.b $C2,x                           ; $32E130
   JSL SMW_JumpEngine                    ; $32E132
-DATA_32E136:
+SMW_Spr4F_Main_Ptrs:
   dw SMW_Spr4F_State_00                 ; $32E136
   dw SMW_Spr4F_State_01                 ; $32E138
   dw SMW_Spr4F_State_02                 ; $32E13A
 SMW_Spr4F_State_00:
   STZ.b $AA,x                           ; $32E13C
   LDA.w $1540,x                         ; $32E13E
-  BNE CODE_32E158                       ; $32E141
+  BNE SMW_Spr4F_State_00_Return         ; $32E141
   JSR SMW_SprGetMarioSideX_B32          ; $32E143
   LDA.b $0F                             ; $32E146
   CLC                                   ; $32E148
   ADC.b #$1B                            ; $32E149
   CMP.b #$37                            ; $32E14B
-  BCC CODE_32E158                       ; $32E14D
+  BCC SMW_Spr4F_State_00_Return         ; $32E14D
   LDA.b #$C0                            ; $32E14F
   STA.b $AA,x                           ; $32E151
   INC.b $C2,x                           ; $32E153
   STZ.w $1602,x                         ; $32E155
-CODE_32E158:
+SMW_Spr4F_State_00_Return:
   RTS                                   ; $32E158
 SMW_Spr4F_State_01:
   LDA.b $AA,x                           ; $32E159
-  BMI CODE_32E161                       ; $32E15B
+  BMI SMW_Spr4F_State_01_SetSprYSpeed   ; $32E15B
   CMP.b #$40                            ; $32E15D
-  BCS CODE_32E166                       ; $32E15F
-CODE_32E161:
+  BCS SMW_Spr4F_State_01_Inc1570        ; $32E15F
+SMW_Spr4F_State_01_SetSprYSpeed:
   CLC                                   ; $32E161
   ADC.b #$02                            ; $32E162
   STA.b $AA,x                           ; $32E164
-CODE_32E166:
+SMW_Spr4F_State_01_Inc1570:
   INC.w $1570,x                         ; $32E166
   LDA.b $AA,x                           ; $32E169
   CMP.b #$F0                            ; $32E16B
-  BMI CODE_32E176                       ; $32E16D
+  BMI SMW_Spr4F_State_01_Return         ; $32E16D
   LDA.b #$50                            ; $32E16F
   STA.w $1540,x                         ; $32E171
   INC.b $C2,x                           ; $32E174
-CODE_32E176:
+SMW_Spr4F_State_01_Return:
   RTS                                   ; $32E176
 SMW_Spr4F_State_02:
   INC.w $151C,x                         ; $32E177
   LDA.w $1540,x                         ; $32E17A
-  BNE CODE_32E1A4                       ; $32E17D
-CODE_32E17F:
+  BNE SMW_Spr4F_State_02_CheckSprID     ; $32E17D
+SMW_Spr4F_State_02_Inc1570:
   INC.w $1570,x                         ; $32E17F
   LDA.b $14                             ; $32E182
   AND.b #$03                            ; $32E184
-  BNE CODE_32E191                       ; $32E186
+  BNE SMW_Spr4F_State_02_CallSprObjectInteract_Long; $32E186
   LDA.b $AA,x                           ; $32E188
   CMP.b #$08                            ; $32E18A
-  BPL CODE_32E191                       ; $32E18C
+  BPL SMW_Spr4F_State_02_CallSprObjectInteract_Long; $32E18C
   INC                                   ; $32E18E
   STA.b $AA,x                           ; $32E18F
-CODE_32E191:
+SMW_Spr4F_State_02_CallSprObjectInteract_Long:
   JSL SMW_SprObjectInteract_Long        ; $32E191
   LDA.w $1588,x                         ; $32E195
   AND.b #$04                            ; $32E198
-  BEQ CODE_32E176                       ; $32E19A
+  BEQ SMW_Spr4F_State_01_Return         ; $32E19A
   STZ.b $C2,x                           ; $32E19C
   LDA.b #$40                            ; $32E19E
   STA.w $1540,x                         ; $32E1A0
   RTS                                   ; $32E1A3
-CODE_32E1A4:
+SMW_Spr4F_State_02_CheckSprID:
   LDY.b $9E,x                           ; $32E1A4
   CPY.b #$50                            ; $32E1A6
-  BNE CODE_32E1F7                       ; $32E1A8
+  BNE SMW_Spr4F_SpawnExtSpr0B_Next      ; $32E1A8
   STZ.w $1570,x                         ; $32E1AA
   CMP.b #$40                            ; $32E1AD
-  BNE CODE_32E1F7                       ; $32E1AF
+  BNE SMW_Spr4F_SpawnExtSpr0B_Next      ; $32E1AF
   LDA.w $15A0,x                         ; $32E1B1
   ORA.w $186C,x                         ; $32E1B4
-  BNE CODE_32E1F7                       ; $32E1B7
+  BNE SMW_Spr4F_SpawnExtSpr0B_Next      ; $32E1B7
   LDA.b #$10                            ; $32E1B9
   JSR SMW_Spr4F_SpawnExtSpr0B           ; $32E1BB
   LDA.b #$F0                            ; $32E1BE
@@ -12698,13 +12698,13 @@ CODE_32E1A4:
 SMW_Spr4F_SpawnExtSpr0B:
   STA.b $00                             ; $32E1C0  free extended slot (7..0)
   LDY.b #$07                            ; $32E1C2
-CODE_32E1C4:
+SMW_Spr4F_SpawnExtSpr0B_Loop:
   LDA.w $170B,y                         ; $32E1C4
-  BEQ CODE_32E1CD                       ; $32E1C7
+  BEQ SMW_Spr4F_SpawnExtSpr0B_SetExtSprite; $32E1C7
   DEY                                   ; $32E1C9
-  BPL CODE_32E1C4                       ; $32E1CA
+  BPL SMW_Spr4F_SpawnExtSpr0B_Loop      ; $32E1CA
   RTS                                   ; $32E1CC
-CODE_32E1CD:
+SMW_Spr4F_SpawnExtSpr0B_SetExtSprite:
   LDA.b #$0B                            ; $32E1CD
   STA.w $170B,y                         ; $32E1CF
   LDA.b $E4,x                           ; $32E1D2
@@ -12722,18 +12722,18 @@ CODE_32E1CD:
   STA.w $173D,y                         ; $32E1EF
   LDA.b $00                             ; $32E1F2
   STA.w $1747,y                         ; $32E1F4
-CODE_32E1F7:
-  BRA CODE_32E17F                       ; $32E1F7
-DATA_32E1F9:
+SMW_Spr4F_SpawnExtSpr0B_Next:
+  BRA SMW_Spr4F_State_02_Inc1570        ; $32E1F7
+SMW_Spr45_Draw_SprXSpeedTable:
 ; data, 4 bytes (extent guessed); from read at $32E28A
   incbin "!baserom":$1961F9..$1961FD    ; $32E1F9-$32E1FC (4 bytes)  same bytes as USA $32:E1F9; USA evidence: read at $32:E28A LDA $E1F9,y, $32:E28F LDA $E1FD,y, $32:E2A1 LDA $E201,y, $32:E2A5 LDA $E211,y; 4 tables, each to the next table; emulator reads 12 of 28 bytes
-DATA_32E1FD:
+SMW_Spr45_Draw_SprYSpeedTable:
 ; data, 4 bytes (extent guessed); from read at $32E28F
   incbin "!baserom":$1961FD..$196201    ; $32E1FD-$32E200 (4 bytes)
-DATA_32E201:
+SMW_Spr45_Draw_Index:
 ; data, 16 bytes (extent guessed); from read at $32E2A1
   incbin "!baserom":$196201..$196211    ; $32E201-$32E210 (16 bytes)
-DATA_32E211:
+SMW_Spr45_Draw_Table:
 ; data, 4 bytes (extent guessed); from read at $32E2A5
   incbin "!baserom":$196211..$196215    ; $32E211-$32E214 (4 bytes)
 
@@ -12750,10 +12750,10 @@ SMW_Spr45_Draw:
   PHA                                   ; $32E21F
   LDA.w $1540,x                         ; $32E220
   CMP.b #$30                            ; $32E223
-  BCC CODE_32E22B                       ; $32E225
+  BCC SMW_Spr45_Draw_SetLayer1Y         ; $32E225
   LDA.b #$10                            ; $32E227
   STA.b $64                             ; $32E229
-CODE_32E22B:
+SMW_Spr45_Draw_SetLayer1Y:
   LDA.b $1C                             ; $32E22B
   PHA                                   ; $32E22D
   CLC                                   ; $32E22E
@@ -12764,10 +12764,10 @@ CODE_32E22B:
   ADC.b #$00                            ; $32E236
   STA.b $1D                             ; $32E238
   LDA.w $14AD                           ; $32E23A
-  BNE CODE_32E245                       ; $32E23D
+  BNE SMW_Spr45_Draw_CallSprDrawOneTile_Long; $32E23D
   JSL SMW_SprDrawCoin_Long              ; $32E23F
-  BRA CODE_32E259                       ; $32E243
-CODE_32E245:
+  BRA SMW_Spr45_Draw_SetLayer1Y_2       ; $32E243
+SMW_Spr45_Draw_CallSprDrawOneTile_Long:
   JSL SMW_SprDrawOneTile_Long           ; $32E245
   LDY.w $15EA,x                         ; $32E249
   LDA.b #$2E                            ; $32E24C
@@ -12775,7 +12775,7 @@ CODE_32E245:
   LDA.w $0303,y                         ; $32E251
   AND.b #$3F                            ; $32E254
   STA.w $0303,y                         ; $32E256
-CODE_32E259:
+SMW_Spr45_Draw_SetLayer1Y_2:
   PLA                                   ; $32E259
   STA.b $1D                             ; $32E25A
   PLA                                   ; $32E25C
@@ -12783,51 +12783,51 @@ CODE_32E259:
   PLA                                   ; $32E25F
   STA.b $64                             ; $32E260
   LDA.b $9D                             ; $32E262
-  BNE CODE_32E2DE                       ; $32E264
+  BNE SMW_Spr45_Draw_CallSprObjectInteract_Long; $32E264
   LDA.b $13                             ; $32E266
   AND.b #$03                            ; $32E268
-  BNE CODE_32E288                       ; $32E26A
+  BNE SMW_Spr45_Draw_SetSprXSpeed       ; $32E26A
   DEC.w $190C                           ; $32E26C
-  BNE CODE_32E288                       ; $32E26F
+  BNE SMW_Spr45_Draw_SetSprXSpeed       ; $32E26F
 
 SMW_Spr45_EraseRestoreMusic:
   STZ.w $190C                           ; $32E271  STZ $190C, erase; if no $14AD/$14AE timers, $1DFB = $0DDA
   STZ.w $14C8,x                         ; $32E274
   LDA.w $14AD                           ; $32E277
   ORA.w $14AE                           ; $32E27A
-  BNE CODE_32E287                       ; $32E27D
+  BNE SMW_Spr45_EraseRestoreMusic_Return; $32E27D
   LDA.w $0DDA                           ; $32E27F
-  BMI CODE_32E287                       ; $32E282
+  BMI SMW_Spr45_EraseRestoreMusic_Return; $32E282
   STA.w $1DFB                           ; $32E284
-CODE_32E287:
+SMW_Spr45_EraseRestoreMusic_Return:
   RTS                                   ; $32E287
-CODE_32E288:
+SMW_Spr45_Draw_SetSprXSpeed:
   LDY.b $C2,x                           ; $32E288
-  LDA.w DATA_32E1F9,y                   ; $32E28A
+  LDA.w SMW_Spr45_Draw_SprXSpeedTable,y ; $32E28A
   STA.b $B6,x                           ; $32E28D
-  LDA.w DATA_32E1FD,y                   ; $32E28F
+  LDA.w SMW_Spr45_Draw_SprYSpeedTable,y ; $32E28F
   STA.b $AA,x                           ; $32E292
   JSR SMW_SprApplyYSpeed_B32            ; $32E294
   JSR SMW_SprApplyXSpeed_B32            ; $32E297
   LDA.b $15                             ; $32E29A
   AND.b #$0F                            ; $32E29C
-  BEQ CODE_32E2B0                       ; $32E29E
+  BEQ SMW_Spr45_Draw_CheckSprX          ; $32E29E
   TAY                                   ; $32E2A0
-  LDA.w DATA_32E201,y                   ; $32E2A1
+  LDA.w SMW_Spr45_Draw_Index,y          ; $32E2A1
   TAY                                   ; $32E2A4
-  LDA.w DATA_32E211,y                   ; $32E2A5
+  LDA.w SMW_Spr45_Draw_Table,y          ; $32E2A5
   CMP.b $C2,x                           ; $32E2A8
-  BEQ CODE_32E2B0                       ; $32E2AA
+  BEQ SMW_Spr45_Draw_CheckSprX          ; $32E2AA
   TYA                                   ; $32E2AC
   STA.w $151C,x                         ; $32E2AD
-CODE_32E2B0:
+SMW_Spr45_Draw_CheckSprX:
   LDA.b $D8,x                           ; $32E2B0
   AND.b #$0F                            ; $32E2B2
   STA.b $00                             ; $32E2B4
   LDA.b $E4,x                           ; $32E2B6
   AND.b #$0F                            ; $32E2B8
   ORA.b $00                             ; $32E2BA
-  BNE CODE_32E2DE                       ; $32E2BC
+  BNE SMW_Spr45_Draw_CallSprObjectInteract_Long; $32E2BC
   LDA.w $151C,x                         ; $32E2BE
   STA.b $C2,x                           ; $32E2C1
   LDA.b $E4,x                           ; $32E2C3
@@ -12842,25 +12842,25 @@ CODE_32E2B0:
   STA.b $9C                             ; $32E2D7
   JSL SMW_ChangeMap16Tile               ; $32E2D9
   RTS                                   ; $32E2DD
-CODE_32E2DE:
+SMW_Spr45_Draw_CallSprObjectInteract_Long:
   JSL SMW_SprObjectInteract_Long        ; $32E2DE
   LDA.b $B6,x                           ; $32E2E2
-  BNE CODE_32E2F3                       ; $32E2E4
+  BNE SMW_Spr45_Draw_Check1862          ; $32E2E4
   LDA.w $18D7                           ; $32E2E6
-  BNE CODE_32E2FF                       ; $32E2E9
+  BNE SMW_Spr45_Draw_CallSpr45_EraseRestoreMusic; $32E2E9
   LDA.w $185F                           ; $32E2EB
   CMP.b #$25                            ; $32E2EE
-  BNE CODE_32E2FF                       ; $32E2F0
+  BNE SMW_Spr45_Draw_CallSpr45_EraseRestoreMusic; $32E2F0
   RTS                                   ; $32E2F2
-CODE_32E2F3:
+SMW_Spr45_Draw_Check1862:
   LDA.w $1862                           ; $32E2F3
-  BNE CODE_32E2FF                       ; $32E2F6
+  BNE SMW_Spr45_Draw_CallSpr45_EraseRestoreMusic; $32E2F6
   LDA.w $1860                           ; $32E2F8
   CMP.b #$25                            ; $32E2FB
-  BEQ CODE_32E302                       ; $32E2FD
-CODE_32E2FF:
+  BEQ SMW_Spr45_Draw_Return             ; $32E2FD
+SMW_Spr45_Draw_CallSpr45_EraseRestoreMusic:
   JSR SMW_Spr45_EraseRestoreMusic       ; $32E2FF
-CODE_32E302:
+SMW_Spr45_Draw_Return:
   RTS                                   ; $32E302
 
 SMW_Spr90_MainBody:
@@ -12870,66 +12870,66 @@ SMW_Spr90_MainBody:
   JSR SMW_Spr90_Main                    ; $32E306
   PLB                                   ; $32E309
   RTL                                   ; $32E30A
-DATA_32E30B:
+SMW_Spr90_Main_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32E322
   incbin "!baserom":$19630B..$19630D    ; $32E30B-$32E30C (2 bytes)  same bytes as USA $32:E30B; USA evidence: read at $32:E322 LDA $E30B,y, $32:E338 ADC $E30D,y, $32:E33D CMP $E30F,y; 3 tables; emulator reads every table to its end
-DATA_32E30D:
+SMW_Spr90_Main_SprYSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32E338
   incbin "!baserom":$19630D..$19630F    ; $32E30D-$32E30E (2 bytes)
-DATA_32E30F:
+SMW_Spr90_Main_Limit:
 ; data, 2 bytes (extent guessed); from read at $32E33D
   incbin "!baserom":$19630F..$196311    ; $32E30F-$32E310 (2 bytes)
 
 SMW_Spr90_Main:
   JSR SMW_Spr90_Draw                    ; $32E311
   LDA.b $9D                             ; $32E314
-  BNE CODE_32E351                       ; $32E316
+  BNE SMW_Spr90_Main_Return             ; $32E316
   LDA.w $14C8,x                         ; $32E318
   CMP.b #$08                            ; $32E31B
-  BNE CODE_32E351                       ; $32E31D
+  BNE SMW_Spr90_Main_Return             ; $32E31D
   LDY.w $157C,x                         ; $32E31F
-  LDA.w DATA_32E30B,y                   ; $32E322
+  LDA.w SMW_Spr90_Main_SprXSpeedTable,y ; $32E322
   STA.b $B6,x                           ; $32E325
   JSR SMW_SprApplyXSpeed_B32            ; $32E327
   LDA.b $13                             ; $32E32A
   AND.b #$03                            ; $32E32C
-  BNE CODE_32E344                       ; $32E32E
+  BNE SMW_Spr90_Main_CallSprApplyYSpeed_B32; $32E32E
   LDA.b $C2,x                           ; $32E330
   AND.b #$01                            ; $32E332
   TAY                                   ; $32E334
   LDA.b $AA,x                           ; $32E335
   CLC                                   ; $32E337
-  ADC.w DATA_32E30D,y                   ; $32E338
+  ADC.w SMW_Spr90_Main_SprYSpeedTable,y ; $32E338
   STA.b $AA,x                           ; $32E33B
-  CMP.w DATA_32E30F,y                   ; $32E33D
-  BNE CODE_32E344                       ; $32E340
+  CMP.w SMW_Spr90_Main_Limit,y          ; $32E33D
+  BNE SMW_Spr90_Main_CallSprApplyYSpeed_B32; $32E340
   INC.b $C2,x                           ; $32E342
-CODE_32E344:
+SMW_Spr90_Main_CallSprApplyYSpeed_B32:
   JSR SMW_SprApplyYSpeed_B32            ; $32E344
   INC.w $1570,x                         ; $32E347
   JSR SMW_SprEraseIfOffscreen_B32       ; $32E34A
   JSL SMW_SprMarioInteract_Long         ; $32E34D
-CODE_32E351:
+SMW_Spr90_Main_Return:
   RTS                                   ; $32E351
-DATA_32E352:
+SMW_Spr90_Draw_Table:
 ; data, 16 bytes (extent guessed); from read at $32E3C9
   incbin "!baserom":$196352..$196362    ; $32E352-$32E361 (16 bytes)  same bytes as USA $32:E352; USA evidence: read at $32:E3B6 LDA $E3A2,y, $32:E3BB LDA $E3A6,y, $32:E3C9 ADC $E352,x, $32:E3CD LDA $E392,x and 4 more; 7 tables; emulator reads every byte
-DATA_32E362:
+SMW_Spr90_Draw_Table_2:
 ; data, 16 bytes (extent guessed); from read at $32E3E4
   incbin "!baserom":$196362..$196372    ; $32E362-$32E371 (16 bytes)
-DATA_32E372:
+SMW_Spr90_Draw_OAMTable:
 ; data, 16 bytes (extent guessed); from read at $32E3FC
   incbin "!baserom":$196372..$196382    ; $32E372-$32E381 (16 bytes)
-DATA_32E382:
+SMW_Spr90_Draw_OAMTable_2:
 ; data, 16 bytes (extent guessed); from read at $32E402
   incbin "!baserom":$196382..$196392    ; $32E382-$32E391 (16 bytes)
-DATA_32E392:
+SMW_Spr90_Draw_Table_3:
 ; data, 16 bytes (extent guessed); from read at $32E3CD
   incbin "!baserom":$196392..$1963A2    ; $32E392-$32E3A1 (16 bytes)
-DATA_32E3A2:
+SMW_Spr90_Draw_Temp02Table:
 ; data, 4 bytes (extent guessed); from read at $32E3B6
   incbin "!baserom":$1963A2..$1963A6    ; $32E3A2-$32E3A5 (4 bytes)
-DATA_32E3A6:
+SMW_Spr90_Draw_Temp03Table:
 ; data, 4 bytes (extent guessed); from read at $32E3BB
   incbin "!baserom":$1963A6..$1963AA    ; $32E3A6-$32E3A9 (4 bytes)
 
@@ -12941,58 +12941,58 @@ SMW_Spr90_Draw:
   LSR                                   ; $32E3B2
   AND.b #$03                            ; $32E3B3
   TAY                                   ; $32E3B5
-  LDA.w DATA_32E3A2,y                   ; $32E3B6
+  LDA.w SMW_Spr90_Draw_Temp02Table,y    ; $32E3B6
   STA.b $02                             ; $32E3B9
-  LDA.w DATA_32E3A6,y                   ; $32E3BB
+  LDA.w SMW_Spr90_Draw_Temp03Table,y    ; $32E3BB
   STA.b $03                             ; $32E3BE
   LDY.w $15EA,x                         ; $32E3C0
   PHX                                   ; $32E3C3
   LDX.b #$0F                            ; $32E3C4
-CODE_32E3C6:
+SMW_Spr90_Draw_Loop:
   LDA.b $00                             ; $32E3C6
   CLC                                   ; $32E3C8
-  ADC.w DATA_32E352,x                   ; $32E3C9
+  ADC.w SMW_Spr90_Draw_Table,x          ; $32E3C9
   PHA                                   ; $32E3CC
-  LDA.w DATA_32E392,x                   ; $32E3CD
+  LDA.w SMW_Spr90_Draw_Table_3,x        ; $32E3CD
   AND.b #$02                            ; $32E3D0
-  BNE CODE_32E3DA                       ; $32E3D2
+  BNE SMW_Spr90_Draw_Next               ; $32E3D2
   PLA                                   ; $32E3D4
   CLC                                   ; $32E3D5
   ADC.b $02                             ; $32E3D6
-  BRA CODE_32E3DE                       ; $32E3D8
-CODE_32E3DA:
+  BRA SMW_Spr90_Draw_SetOAM             ; $32E3D8
+SMW_Spr90_Draw_Next:
   PLA                                   ; $32E3DA
   SEC                                   ; $32E3DB
   SBC.b $02                             ; $32E3DC
-CODE_32E3DE:
+SMW_Spr90_Draw_SetOAM:
   STA.w $0300,y                         ; $32E3DE
   LDA.b $01                             ; $32E3E1
   CLC                                   ; $32E3E3
-  ADC.w DATA_32E362,x                   ; $32E3E4
+  ADC.w SMW_Spr90_Draw_Table_2,x        ; $32E3E4
   PHA                                   ; $32E3E7
-  LDA.w DATA_32E392,x                   ; $32E3E8
+  LDA.w SMW_Spr90_Draw_Table_3,x        ; $32E3E8
   AND.b #$01                            ; $32E3EB
-  BNE CODE_32E3F5                       ; $32E3ED
+  BNE SMW_Spr90_Draw_Next_2             ; $32E3ED
   PLA                                   ; $32E3EF
   CLC                                   ; $32E3F0
   ADC.b $03                             ; $32E3F1
-  BRA CODE_32E3F9                       ; $32E3F3
-CODE_32E3F5:
+  BRA SMW_Spr90_Draw_SetOAM_2           ; $32E3F3
+SMW_Spr90_Draw_Next_2:
   PLA                                   ; $32E3F5
   SEC                                   ; $32E3F6
   SBC.b $03                             ; $32E3F7
-CODE_32E3F9:
+SMW_Spr90_Draw_SetOAM_2:
   STA.w $0301,y                         ; $32E3F9
-  LDA.w DATA_32E372,x                   ; $32E3FC
+  LDA.w SMW_Spr90_Draw_OAMTable,x       ; $32E3FC
   STA.w $0302,y                         ; $32E3FF
-  LDA.w DATA_32E382,x                   ; $32E402
+  LDA.w SMW_Spr90_Draw_OAMTable_2,x     ; $32E402
   STA.w $0303,y                         ; $32E405
   INY                                   ; $32E408
   INY                                   ; $32E409
   INY                                   ; $32E40A
   INY                                   ; $32E40B
   DEX                                   ; $32E40C
-  BPL CODE_32E3C6                       ; $32E40D
+  BPL SMW_Spr90_Draw_Loop               ; $32E40D
   PLX                                   ; $32E40F
   LDY.b #$02                            ; $32E410
   LDA.b #$0F                            ; $32E412
@@ -13009,23 +13009,23 @@ SMW_Spr4C_MainBody:
 SMW_Spr4C_Main:
   JSL SMW_SprDrawOneTile_Long           ; $32E41F  BRA skips 4 bytes at $32E429 (JSL $32C0CF)
   LDA.b $9D                             ; $32E423
-  BNE CODE_32E462                       ; $32E425
-  BRA CODE_32E42D                       ; $32E427
+  BNE SMW_Unref_Spr4C_SkippedJSL_Return ; $32E425
+  BRA SMW_Unref_Spr4C_SkippedJSL_Inc1570; $32E427
 
 SMW_Unref_Spr4C_SkippedJSL:
   JSL SMW_Unref_SprFaceSpeedEntry       ; $32E429
-CODE_32E42D:
+SMW_Unref_Spr4C_SkippedJSL_Inc1570:
   LDY.b #$00                            ; $32E42D
   INC.w $1570,x                         ; $32E42F
   LDA.w $1570,x                         ; $32E432
   AND.b #$40                            ; $32E435
-  BEQ CODE_32E444                       ; $32E437
+  BEQ SMW_Unref_Spr4C_SkippedJSL_SetSprXSpeed; $32E437
   LDY.b #$04                            ; $32E439
   LDA.w $1570,x                         ; $32E43B
   AND.b #$04                            ; $32E43E
-  BEQ CODE_32E444                       ; $32E440
+  BEQ SMW_Unref_Spr4C_SkippedJSL_SetSprXSpeed; $32E440
   LDY.b #$FC                            ; $32E442
-CODE_32E444:
+SMW_Unref_Spr4C_SkippedJSL_SetSprXSpeed:
   STY.b $B6,x                           ; $32E444
   JSR SMW_SprApplyXSpeed_B32            ; $32E446
   JSL SMW_SprInteractSprAndMario_Long   ; $32E449
@@ -13034,11 +13034,11 @@ CODE_32E444:
   CLC                                   ; $32E452
   ADC.b #$60                            ; $32E453
   CMP.b #$C0                            ; $32E455
-  BCS CODE_32E462                       ; $32E457
+  BCS SMW_Unref_Spr4C_SkippedJSL_Return ; $32E457
   LDY.w $15A0,x                         ; $32E459
-  BNE CODE_32E462                       ; $32E45C
+  BNE SMW_Unref_Spr4C_SkippedJSL_Return ; $32E45C
   JSL SMW_SprReleaseContentsShatter     ; $32E45E
-CODE_32E462:
+SMW_Unref_Spr4C_SkippedJSL_Return:
   RTS                                   ; $32E462
 
 SMW_SprReleaseContentsShatter:
@@ -13108,52 +13108,52 @@ SMW_Spr8F_Main:
   STA.w $14E0,x                         ; $32E4DB
   PLA                                   ; $32E4DE
   STA.b $E4,x                           ; $32E4DF
-  BCC CODE_32E4EB                       ; $32E4E1
+  BCC SMW_Spr8F_Main_SetSprOAMIndex     ; $32E4E1
   INC.w $185E                           ; $32E4E3
   LDA.b #$F8                            ; $32E4E6
   JSR SMW_Spr8F_MoveVertical            ; $32E4E8
-CODE_32E4EB:
+SMW_Spr8F_Main_SetSprOAMIndex:
   LDA.w $15EA,x                         ; $32E4EB
   CLC                                   ; $32E4EE
   ADC.b #$08                            ; $32E4EF
   STA.w $15EA,x                         ; $32E4F1
   LDY.b #$00                            ; $32E4F4
   JSR SMW_Spr8F_ChangeTileOnRow         ; $32E4F6
-  BCC CODE_32E503                       ; $32E4F9
+  BCC SMW_Spr8F_Main_Check185E          ; $32E4F9
   INC.w $185E                           ; $32E4FB
   LDA.b #$08                            ; $32E4FE
   JSR SMW_Spr8F_MoveVertical            ; $32E500
-CODE_32E503:
+SMW_Spr8F_Main_Check185E:
   LDA.w $185E                           ; $32E503
-  BNE CODE_32E51F                       ; $32E506
+  BNE SMW_Spr8F_Main_Return             ; $32E506
   LDY.b #$02                            ; $32E508
   LDA.b $D8,x                           ; $32E50A
   CMP.w $1534,x                         ; $32E50C
-  BEQ CODE_32E51F                       ; $32E50F
+  BEQ SMW_Spr8F_Main_Return             ; $32E50F
   LDA.w $14D4,x                         ; $32E511
   SBC.w $151C,x                         ; $32E514
-  BMI CODE_32E51B                       ; $32E517
+  BMI SMW_Spr8F_Main_CallSpr8F_MoveVertical; $32E517
   LDY.b #$FE                            ; $32E519
-CODE_32E51B:
+SMW_Spr8F_Main_CallSpr8F_MoveVertical:
   TYA                                   ; $32E51B
   JSR SMW_Spr8F_MoveVertical            ; $32E51C
-CODE_32E51F:
+SMW_Spr8F_Main_Return:
   RTS                                   ; $32E51F
-DATA_32E520:
+SMW_Spr8F_ChangeTileOnRow_BlockTypeTable:
 ; data, 4 bytes (extent guessed); from read at $32E533
   incbin "!baserom":$196520..$196524    ; $32E520-$32E523 (4 bytes)  read at $32:E533, up to the next known address; not read in the emulator runs
 
 SMW_Spr8F_ChangeTileOnRow:
   LDA.b $D8,x                           ; $32E524  when Y is block-aligned and moving: tile change $32E520 at its position
   AND.b #$0F                            ; $32E526
-  BNE CODE_32E54E                       ; $32E528
+  BNE SMW_Spr8F_ChangeTileOnRow_CallSprDrawWideTwoTiles; $32E528
   LDA.b $AA,x                           ; $32E52A
-  BEQ CODE_32E54E                       ; $32E52C
+  BEQ SMW_Spr8F_ChangeTileOnRow_CallSprDrawWideTwoTiles; $32E52C
   LDA.b $AA,x                           ; $32E52E
-  BPL CODE_32E533                       ; $32E530
+  BPL SMW_Spr8F_ChangeTileOnRow_SetBlockType; $32E530
   INY                                   ; $32E532
-CODE_32E533:
-  LDA.w DATA_32E520,y                   ; $32E533
+SMW_Spr8F_ChangeTileOnRow_SetBlockType:
+  LDA.w SMW_Spr8F_ChangeTileOnRow_BlockTypeTable,y; $32E533
   STA.b $9C                             ; $32E536
   LDA.b $E4,x                           ; $32E538
   STA.b $9A                             ; $32E53A
@@ -13164,7 +13164,7 @@ CODE_32E533:
   LDA.w $14D4,x                         ; $32E545
   STA.b $99                             ; $32E548
   JSL SMW_ChangeMap16Tile               ; $32E54A
-CODE_32E54E:
+SMW_Spr8F_ChangeTileOnRow_CallSprDrawWideTwoTiles:
   JSR SMW_SprDrawWideTwoTiles           ; $32E54E
   STZ.w $1528,x                         ; $32E551
   JSL SMW_SprSolidTopInteract_Long      ; $32E554
@@ -13172,7 +13172,7 @@ CODE_32E54E:
 
 SMW_Spr8F_MoveVertical:
   LDY.b $9D                             ; $32E559  A = Y speed: apply, then carry Mario ($1491)
-  BNE CODE_32E57D                       ; $32E55B
+  BNE SMW_Spr8F_MoveVertical_Return     ; $32E55B
   PHA                                   ; $32E55D
   JSR SMW_SprApplyYSpeed_B32            ; $32E55E
   PLA                                   ; $32E561
@@ -13181,16 +13181,16 @@ SMW_Spr8F_MoveVertical:
   LDA.w $1491                           ; $32E566
   EOR.b #$FF                            ; $32E569
   INC                                   ; $32E56B
-  BPL CODE_32E56F                       ; $32E56C
+  BPL SMW_Spr8F_MoveVertical_Set1534    ; $32E56C
   DEY                                   ; $32E56E
-CODE_32E56F:
+SMW_Spr8F_MoveVertical_Set1534:
   CLC                                   ; $32E56F
   ADC.w $1534,x                         ; $32E570
   STA.w $1534,x                         ; $32E573
   TYA                                   ; $32E576
   ADC.w $151C,x                         ; $32E577
   STA.w $151C,x                         ; $32E57A
-CODE_32E57D:
+SMW_Spr8F_MoveVertical_Return:
   RTS                                   ; $32E57D
 
 SMW_SprDrawWideTwoTiles:
@@ -13229,53 +13229,53 @@ SMW_Spr52_MainBody:
 SMW_Spr52_Main:
   JSR SMW_SprEraseIfOffscreen_B32       ; $32E5BC  X speed $10/$F0 by $1570 bit 7
   LDA.b $9D                             ; $32E5BF
-  BNE CODE_32E5D7                       ; $32E5C1
+  BNE SMW_Spr52_Main_CallSpr52_Draw     ; $32E5C1
   INC.w $1570,x                         ; $32E5C3
   LDY.b #$10                            ; $32E5C6
   LDA.w $1570,x                         ; $32E5C8
   AND.b #$80                            ; $32E5CB
-  BNE CODE_32E5D1                       ; $32E5CD
+  BNE SMW_Spr52_Main_SetSprXSpeed       ; $32E5CD
   LDY.b #$F0                            ; $32E5CF
-CODE_32E5D1:
+SMW_Spr52_Main_SetSprXSpeed:
   TYA                                   ; $32E5D1
   STA.b $B6,x                           ; $32E5D2
   JSR SMW_SprApplyXSpeed_B32            ; $32E5D4
-CODE_32E5D7:
+SMW_Spr52_Main_CallSpr52_Draw:
   JSR SMW_Spr52_Draw                    ; $32E5D7
   JSR SMW_Spr52_TouchSprites            ; $32E5DA
   LDA.w $185C                           ; $32E5DD
-  BEQ CODE_32E5E8                       ; $32E5E0
+  BEQ SMW_Spr52_Main_CallSprMarioInteract_Long; $32E5E0
   DEC                                   ; $32E5E2
   CMP.w $15E9                           ; $32E5E3
-  BNE CODE_32E5F6                       ; $32E5E6
-CODE_32E5E8:
+  BNE SMW_Spr52_Main_Return             ; $32E5E6
+SMW_Spr52_Main_CallSprMarioInteract_Long:
   JSL SMW_SprMarioInteract_Long         ; $32E5E8
   STZ.w $185C                           ; $32E5EC
-  BCC CODE_32E5F6                       ; $32E5EF
+  BCC SMW_Spr52_Main_Return             ; $32E5EF
   INX                                   ; $32E5F1
   STX.w $185C                           ; $32E5F2
   DEX                                   ; $32E5F5
-CODE_32E5F6:
+SMW_Spr52_Main_Return:
   RTS                                   ; $32E5F6
 
 SMW_Spr52_TouchSprites:
   LDY.b #$0B                            ; $32E5F7  every 4th frame per slot: other live sprites vs this one
-CODE_32E5F9:
+SMW_Spr52_TouchSprites_Loop:
   CPY.w $15E9                           ; $32E5F9
-  BEQ CODE_32E633                       ; $32E5FC
+  BEQ SMW_Spr52_TouchSprites_Test       ; $32E5FC
   TYA                                   ; $32E5FE
   EOR.b $13                             ; $32E5FF
   AND.b #$03                            ; $32E601
-  BNE CODE_32E633                       ; $32E603
+  BNE SMW_Spr52_TouchSprites_Test       ; $32E603
   LDA.w $14C8,y                         ; $32E605
   CMP.b #$08                            ; $32E608
-  BCC CODE_32E633                       ; $32E60A
+  BCC SMW_Spr52_TouchSprites_Test       ; $32E60A
   LDA.w $15DC,y                         ; $32E60C
-  BEQ CODE_32E617                       ; $32E60F
+  BEQ SMW_Spr52_TouchSprites_CallGetSprClippingA; $32E60F
   DEC                                   ; $32E611
   CMP.w $15E9                           ; $32E612
-  BNE CODE_32E633                       ; $32E615
-CODE_32E617:
+  BNE SMW_Spr52_TouchSprites_Test       ; $32E615
+SMW_Spr52_TouchSprites_CallGetSprClippingA:
   TYX                                   ; $32E617
   JSL SMW_GetSprClippingA               ; $32E618
   LDX.w $15E9                           ; $32E61C
@@ -13283,47 +13283,47 @@ CODE_32E617:
   JSL SMW_CheckForContact               ; $32E623
   LDA.b #$00                            ; $32E627
   STA.w $15DC,y                         ; $32E629
-  BCC CODE_32E633                       ; $32E62C
+  BCC SMW_Spr52_TouchSprites_Test       ; $32E62C
   TXA                                   ; $32E62E
   INC                                   ; $32E62F
   STA.w $15DC,y                         ; $32E630
-CODE_32E633:
+SMW_Spr52_TouchSprites_Test:
   DEY                                   ; $32E633
-  BPL CODE_32E5F9                       ; $32E634
+  BPL SMW_Spr52_TouchSprites_Loop       ; $32E634
   RTS                                   ; $32E636
 
 SMW_Spr52_Draw:
   JSR SMW_SprGetDrawInfo_B32            ; $32E637  four tiles from $32E666/$32E66A
   PHX                                   ; $32E63A
   LDX.b #$03                            ; $32E63B
-CODE_32E63D:
+SMW_Spr52_Draw_Loop:
   LDA.b $00                             ; $32E63D
   CLC                                   ; $32E63F
-  ADC.w DATA_32E666,x                   ; $32E640
+  ADC.w SMW_Spr52_Draw_OAMTable,x       ; $32E640
   STA.w $0300,y                         ; $32E643
   LDA.b $01                             ; $32E646
   STA.w $0301,y                         ; $32E648
-  LDA.w DATA_32E66A,x                   ; $32E64B
+  LDA.w SMW_Spr52_Draw_OAMTable_2,x     ; $32E64B
   STA.w $0302,y                         ; $32E64E
-  LDA.w DATA_32E66E,x                   ; $32E651
+  LDA.w SMW_Spr52_Draw_OAMTable_3,x     ; $32E651
   STA.w $0303,y                         ; $32E654
   INY                                   ; $32E657
   INY                                   ; $32E658
   INY                                   ; $32E659
   INY                                   ; $32E65A
   DEX                                   ; $32E65B
-  BPL CODE_32E63D                       ; $32E65C
+  BPL SMW_Spr52_Draw_Loop               ; $32E65C
   PLX                                   ; $32E65E
   LDA.b #$03                            ; $32E65F
   LDY.b #$02                            ; $32E661
   JMP SMW_FinishOAMWrite_Long_Near      ; $32E663
-DATA_32E666:
+SMW_Spr52_Draw_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32E640
   incbin "!baserom":$196666..$19666A    ; $32E666-$32E669 (4 bytes)  same bytes as USA $32:E666; USA evidence: read at $32:E640 ADC $E666,x, $32:E64B LDA $E66A,x, $32:E651 LDA $E66E,x; 3 tables; emulator reads every byte
-DATA_32E66A:
+SMW_Spr52_Draw_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32E64B
   incbin "!baserom":$19666A..$19666E    ; $32E66A-$32E66D (4 bytes)
-DATA_32E66E:
+SMW_Spr52_Draw_OAMTable_3:
 ; data, 4 bytes (extent guessed); from read at $32E651
   incbin "!baserom":$19666E..$196672    ; $32E66E-$32E671 (4 bytes)
 
@@ -13370,7 +13370,7 @@ SMW_SprDrawAttachedTiles:
   LDY.b #$02                            ; $32E6BD
   JSR SMW_FinishOAMWrite_Long_Near      ; $32E6BF
   LDA.w $15A0,x                         ; $32E6C2
-  BNE CODE_32E6EB                       ; $32E6C5
+  BNE SMW_SprDrawAttachedTiles_SetSprOAMIndex; $32E6C5
   LDY.w $15EA,x                         ; $32E6C7
   LDA.b $7E                             ; $32E6CA
   SEC                                   ; $32E6CC
@@ -13378,23 +13378,23 @@ SMW_SprDrawAttachedTiles:
   CLC                                   ; $32E6D0
   ADC.b #$0C                            ; $32E6D1
   CMP.b #$18                            ; $32E6D3
-  BCS CODE_32E6EB                       ; $32E6D5
+  BCS SMW_SprDrawAttachedTiles_SetSprOAMIndex; $32E6D5
   LDA.b $80                             ; $32E6D7
   SEC                                   ; $32E6D9
   SBC.w $0305,y                         ; $32E6DA
   CLC                                   ; $32E6DD
   ADC.b #$0C                            ; $32E6DE
   CMP.b #$18                            ; $32E6E0
-  BCS CODE_32E6EB                       ; $32E6E2
+  BCS SMW_SprDrawAttachedTiles_SetSprOAMIndex; $32E6E2
   STZ.w $151C,x                         ; $32E6E4
   JSL SMW_SpawnOneUpAtPlayer            ; $32E6E7
-CODE_32E6EB:
+SMW_SprDrawAttachedTiles_SetSprOAMIndex:
   PHX                                   ; $32E6EB
   LDA.b #$38                            ; $32E6EC
   STA.w $15EA,x                         ; $32E6EE
   TAY                                   ; $32E6F1
   LDX.b #$07                            ; $32E6F2
-CODE_32E6F4:
+SMW_SprDrawAttachedTiles_Loop:
   LDA.w $185E                           ; $32E6F4
   STA.w $0300,y                         ; $32E6F7
   LDA.w $18B6                           ; $32E6FA
@@ -13411,7 +13411,7 @@ CODE_32E6F4:
   INY                                   ; $32E712
   INY                                   ; $32E713
   DEX                                   ; $32E714
-  BPL CODE_32E6F4                       ; $32E715
+  BPL SMW_SprDrawAttachedTiles_Loop     ; $32E715
   PLX                                   ; $32E717
   LDA.b #$07                            ; $32E718
   LDY.b #$00                            ; $32E71A
@@ -13428,7 +13428,7 @@ SMW_Spr47_MainBody:
 SMW_Spr47_Main:
   JSL SMW_SprDrawOneTile_Long           ; $32E727
   LDA.b $9D                             ; $32E72B
-  BNE CODE_32E74B                       ; $32E72D
+  BNE SMW_Spr47_Main_Return             ; $32E72D
   JSR SMW_SprEraseIfOffscreen_B32       ; $32E72F
   JSL SMW_SprInteractSprAndMario_Long   ; $32E732
   JSL SMW_SprObjectInteract_Long        ; $32E736
@@ -13437,12 +13437,12 @@ SMW_Spr47_Main:
   LDA.b $C2,x                           ; $32E73F
   AND.b #$01                            ; $32E741
   JSL SMW_JumpEngine                    ; $32E743
-DATA_32E747:
+SMW_Spr47_Main_Ptrs:
   dw SMW_Spr47_State_00                 ; $32E747
   dw SMW_Spr47_State_01                 ; $32E749
-CODE_32E74B:
+SMW_Spr47_Main_Return:
   RTS                                   ; $32E74B
-DATA_32E74C:
+SMW_Spr47_State_00_SprXSpeedTable:
   incbin "!baserom":$19674C..$19674E    ; $32E74C-$32E74D (2 bytes)  same bytes as USA $32:E74C; USA evidence: read at $32:E751 LDA $E74C,y; table; emulator reads every byte
 SMW_Spr47_State_00:
   LDY.w $157C,x                         ; $32E74E
@@ -13450,23 +13450,23 @@ SMW_Spr47_State_00:
   STA.b $B6,x                           ; $32E754
   JSR SMW_SprApplyXSpeed_B32            ; $32E756
   LDA.w $1540,x                         ; $32E759
-  BNE CODE_32E77B                       ; $32E75C
+  BNE SMW_Spr47_State_00_Return         ; $32E75C
   INC.w $1570,x                         ; $32E75E
   LDY.w $1570,x                         ; $32E761
   CPY.b #$04                            ; $32E764
-  BEQ CODE_32E77C                       ; $32E766
+  BEQ SMW_Spr47_State_00_IncSprState    ; $32E766
   LDA.w $157C,x                         ; $32E768
   EOR.b #$01                            ; $32E76B
   STA.w $157C,x                         ; $32E76D
   LDA.b #$20                            ; $32E770
   CPY.b #$03                            ; $32E772
-  BEQ CODE_32E778                       ; $32E774
+  BEQ SMW_Spr47_State_00_Set1540        ; $32E774
   LDA.b #$40                            ; $32E776
-CODE_32E778:
+SMW_Spr47_State_00_Set1540:
   STA.w $1540,x                         ; $32E778
-CODE_32E77B:
+SMW_Spr47_State_00_Return:
   RTS                                   ; $32E77B
-CODE_32E77C:
+SMW_Spr47_State_00_IncSprState:
   INC.b $C2,x                           ; $32E77C
   LDA.b #$80                            ; $32E77E
   STA.w $1540,x                         ; $32E780
@@ -13475,22 +13475,22 @@ CODE_32E77C:
   RTS                                   ; $32E787
 SMW_Spr47_State_01:
   LDA.w $1540,x                         ; $32E788
-  BEQ CODE_32E7A4                       ; $32E78B
+  BEQ SMW_Spr47_State_01_SetSprY        ; $32E78B
   CMP.b #$70                            ; $32E78D
-  BCS CODE_32E7A3                       ; $32E78F
+  BCS SMW_Spr47_State_01_Return         ; $32E78F
   STZ.b $B6,x                           ; $32E791
   JSR SMW_SprApplyYSpeed_B32            ; $32E793
   LDA.b $AA,x                           ; $32E796
-  BMI CODE_32E79E                       ; $32E798
+  BMI SMW_Spr47_State_01_SetSprYSpeed   ; $32E798
   CMP.b #$30                            ; $32E79A
-  BCS CODE_32E7A3                       ; $32E79C
-CODE_32E79E:
+  BCS SMW_Spr47_State_01_Return         ; $32E79C
+SMW_Spr47_State_01_SetSprYSpeed:
   CLC                                   ; $32E79E
   ADC.b #$02                            ; $32E79F
   STA.b $AA,x                           ; $32E7A1
-CODE_32E7A3:
+SMW_Spr47_State_01_Return:
   RTS                                   ; $32E7A3
-CODE_32E7A4:
+SMW_Spr47_State_01_SetSprY:
   LDA.b $D8,x                           ; $32E7A4
   AND.b #$F0                            ; $32E7A6
   STA.b $D8,x                           ; $32E7A8
@@ -13512,18 +13512,18 @@ SMW_Spr48_Main:
   LDA.b $64                             ; $32E7BD
   PHA                                   ; $32E7BF
   LDA.w $1540,x                         ; $32E7C0
-  BEQ CODE_32E7C9                       ; $32E7C3
+  BEQ SMW_Spr48_Main_CallSprDrawOneTile_Long; $32E7C3
   LDA.b #$10                            ; $32E7C5
   STA.b $64                             ; $32E7C7
-CODE_32E7C9:
+SMW_Spr48_Main_CallSprDrawOneTile_Long:
   JSL SMW_SprDrawOneTile_Long           ; $32E7C9
   PLA                                   ; $32E7CD
   STA.b $64                             ; $32E7CE
   LDA.b $9D                             ; $32E7D0
-  BNE CODE_32E82C                       ; $32E7D2
+  BNE SMW_SprInteractSprAndMario_Long_Near_Return; $32E7D2
   LDA.w $1540,x                         ; $32E7D4
   CMP.b #$08                            ; $32E7D7
-  BCS CODE_32E82C                       ; $32E7D9
+  BCS SMW_SprInteractSprAndMario_Long_Near_Return; $32E7D9
   LDY.b #$00                            ; $32E7DB
   LDA.b $13                             ; $32E7DD
   LSR                                   ; $32E7DF
@@ -13534,38 +13534,38 @@ CODE_32E7C9:
   BNE SMW_SprInteractSprAndMario_Long_Near; $32E7ED
   LDA.w $1588,x                         ; $32E7EF
   AND.b #$03                            ; $32E7F2
-  BEQ CODE_32E7FD                       ; $32E7F4
+  BEQ SMW_Spr48_Main_CheckSprBlocked    ; $32E7F4
   LDA.b $B6,x                           ; $32E7F6
   EOR.b #$FF                            ; $32E7F8
   INC                                   ; $32E7FA
   STA.b $B6,x                           ; $32E7FB
-CODE_32E7FD:
+SMW_Spr48_Main_CheckSprBlocked:
   LDA.w $1588,x                         ; $32E7FD
   AND.b #$08                            ; $32E800
-  BEQ CODE_32E808                       ; $32E802
+  BEQ SMW_Spr48_Main_CheckSprBlocked_2  ; $32E802
   LDA.b #$10                            ; $32E804
   STA.b $AA,x                           ; $32E806
-CODE_32E808:
+SMW_Spr48_Main_CheckSprBlocked_2:
   LDA.w $1588,x                         ; $32E808
   AND.b #$04                            ; $32E80B
   BEQ SMW_SprInteractSprAndMario_Long_Near; $32E80D
   LDA.b $AA,x                           ; $32E80F
   CMP.b #$38                            ; $32E811
   LDA.b #$E0                            ; $32E813
-  BCC CODE_32E819                       ; $32E815
+  BCC SMW_Spr48_Main_SetSprYSpeed       ; $32E815
   LDA.b #$D0                            ; $32E817
-CODE_32E819:
+SMW_Spr48_Main_SetSprYSpeed:
   STA.b $AA,x                           ; $32E819
   LDA.b #$08                            ; $32E81B
   LDY.w $15B8,x                         ; $32E81D
   BEQ SMW_SprInteractSprAndMario_Long_Near; $32E820
-  BPL CODE_32E826                       ; $32E822
+  BPL SMW_Spr48_Main_SetSprXSpeed       ; $32E822
   LDA.b #$F8                            ; $32E824
-CODE_32E826:
+SMW_Spr48_Main_SetSprXSpeed:
   STA.b $B6,x                           ; $32E826
 SMW_SprInteractSprAndMario_Long_Near:
   JSL SMW_SprInteractSprAndMario_Long   ; $32E828
-CODE_32E82C:
+SMW_SprInteractSprAndMario_Long_Near_Return:
   RTS                                   ; $32E82C
 
 SMW_Spr49_MainBody:
@@ -13575,22 +13575,22 @@ SMW_Spr49_MainBody:
   JSR SMW_Spr49_Main                    ; $32E830
   PLB                                   ; $32E833
   RTL                                   ; $32E834
-DATA_32E835:
+SMW_Spr49_Main_SprYSpeedTable:
 ; data, 4 bytes (extent guessed); from read at $32E8A2
   incbin "!baserom":$196835..$196839    ; $32E835-$32E838 (4 bytes)  same bytes as USA $32:E835; USA evidence: read at $32:E896 CMP $E839,y, $32:E8A2 LDA $E835,y, $32:E8BA LDA $E83D,y, $32:E8C0 LDA $E841,y; 4 tables; emulator reads every table to its end
-DATA_32E839:
+SMW_Spr49_Main_1570Limit:
 ; data, 4 bytes (extent guessed); from read at $32E896
   incbin "!baserom":$196839..$19683D    ; $32E839-$32E83C (4 bytes)
-DATA_32E83D:
+SMW_Spr49_ChangeTiles_185ETable:
 ; data, 4 bytes (extent guessed); from read at $32E8BA
   incbin "!baserom":$19683D..$196841    ; $32E83D-$32E840 (4 bytes)
-DATA_32E841:
+SMW_Spr49_ChangeTiles_18B6Table:
 ; data, 4 bytes (extent guessed); from read at $32E8C0
   incbin "!baserom":$196841..$196845    ; $32E841-$32E844 (4 bytes)
 
 SMW_Spr49_Main:
   LDA.w $1534,x                         ; $32E845
-  BMI CODE_32E872                       ; $32E848
+  BMI SMW_Spr49_Main_CallSpr49_Draw     ; $32E848
   LDA.b $D8,x                           ; $32E84A
   PHA                                   ; $32E84C
   SEC                                   ; $32E84D
@@ -13611,7 +13611,7 @@ SMW_Spr49_Main:
   SBC.b #$10                            ; $32E86C
   STA.w $1534,x                         ; $32E86E
   RTS                                   ; $32E871
-CODE_32E872:
+SMW_Spr49_Main_CallSpr49_Draw:
   JSR SMW_Spr49_Draw                    ; $32E872
   JSR SMW_SprEraseIfOffscreen_B32       ; $32E875
   LDA.b $9D                             ; $32E878
@@ -13628,29 +13628,29 @@ CODE_32E872:
   TAY                                   ; $32E88F
   INC.w $1570,x                         ; $32E890
   LDA.w $1570,x                         ; $32E893
-  CMP.w DATA_32E839,y                   ; $32E896
-  BNE CODE_32E8A2                       ; $32E899
+  CMP.w SMW_Spr49_Main_1570Limit,y      ; $32E896
+  BNE SMW_Spr49_Main_SetSprYSpeed       ; $32E899
   STZ.w $1570,x                         ; $32E89B
   INC.b $C2,x                           ; $32E89E
   BRA SMW_SprSolidTopInteract_Long_Near ; $32E8A0
-CODE_32E8A2:
-  LDA.w DATA_32E835,y                   ; $32E8A2
+SMW_Spr49_Main_SetSprYSpeed:
+  LDA.w SMW_Spr49_Main_SprYSpeedTable,y ; $32E8A2
   STA.b $AA,x                           ; $32E8A5
-  BEQ CODE_32E8B2                       ; $32E8A7
+  BEQ SMW_Spr49_Main_CallSprApplyYSpeed_B32; $32E8A7
   LDA.b $D8,x                           ; $32E8A9
   AND.b #$0F                            ; $32E8AB
-  BNE CODE_32E8B2                       ; $32E8AD
+  BNE SMW_Spr49_Main_CallSprApplyYSpeed_B32; $32E8AD
   JSR SMW_Spr49_ChangeTiles             ; $32E8AF
-CODE_32E8B2:
+SMW_Spr49_Main_CallSprApplyYSpeed_B32:
   JSR SMW_SprApplyYSpeed_B32            ; $32E8B2
 SMW_SprSolidTopInteract_Long_Near:
   JSL SMW_SprSolidTopInteract_Long      ; $32E8B5
   RTS                                   ; $32E8B9
 
 SMW_Spr49_ChangeTiles:
-  LDA.w DATA_32E83D,y                   ; $32E8BA  tile changes $32E83D/$32E841 (Y) at the sprite's block
+  LDA.w SMW_Spr49_ChangeTiles_185ETable,y; $32E8BA  tile changes $32E83D/$32E841 (Y) at the sprite's block
   STA.w $185E                           ; $32E8BD
-  LDA.w DATA_32E841,y                   ; $32E8C0
+  LDA.w SMW_Spr49_ChangeTiles_18B6Table,y; $32E8C0
   STA.w $18B6                           ; $32E8C3
   LDA.w $185E                           ; $32E8C6
   STA.b $9C                             ; $32E8C9
@@ -13715,20 +13715,20 @@ SMW_Spr4B_MainBody:
 SMW_Spr4B_Main:
   LDA.w $14C8,x                         ; $32E93D
   CMP.b #$02                            ; $32E940
-  BNE CODE_32E94C                       ; $32E942
+  BNE SMW_Spr4B_Main_CallSpr4B_Draw     ; $32E942
   LDA.b #$02                            ; $32E944
   STA.w $1602,x                         ; $32E946
   JMP SMW_Spr4B_Draw                    ; $32E949
-CODE_32E94C:
+SMW_Spr4B_Main_CallSpr4B_Draw:
   JSR SMW_Spr4B_Draw                    ; $32E94C
   LDA.b $9D                             ; $32E94F
-  BNE CODE_32E985                       ; $32E951
+  BNE SMW_Spr4B_NextStateTimerA_Return  ; $32E951
   STZ.w $1602,x                         ; $32E953
   JSR SMW_SprEraseIfOffscreen_B32       ; $32E956
   JSL SMW_SprInteractSprAndMario_Long   ; $32E959
   LDA.b $C2,x                           ; $32E95D
   JSL SMW_JumpEngine                    ; $32E95F
-DATA_32E963:
+SMW_Spr4B_Main_Ptrs:
   dw SMW_Spr4B_State_00                 ; $32E963
   dw SMW_Spr4B_State_01                 ; $32E965
   dw SMW_Spr4B_State_02                 ; $32E967
@@ -13736,84 +13736,84 @@ DATA_32E963:
   dw SMW_Spr4B_State_04                 ; $32E96B
 SMW_Spr4B_State_00:
   LDA.w $1540,x                         ; $32E96D
-  BNE CODE_32E985                       ; $32E970
+  BNE SMW_Spr4B_NextStateTimerA_Return  ; $32E970
   JSR SMW_SprGetMarioSideX_B32          ; $32E972
   LDA.b $0F                             ; $32E975
   CLC                                   ; $32E977
   ADC.b #$13                            ; $32E978
   CMP.b #$36                            ; $32E97A
-  BCC CODE_32E985                       ; $32E97C
+  BCC SMW_Spr4B_NextStateTimerA_Return  ; $32E97C
   LDA.b #$90                            ; $32E97E
 
 SMW_Spr4B_NextStateTimerA:
   STA.w $1540,x                         ; $32E980  $1540 = A, INC $C2
   INC.b $C2,x                           ; $32E983
-CODE_32E985:
+SMW_Spr4B_NextStateTimerA_Return:
   RTS                                   ; $32E985
 SMW_Spr4B_State_01:
   LDA.w $1540,x                         ; $32E986
-  BNE CODE_32E996                       ; $32E989
+  BNE SMW_Spr4B_State_01_Test           ; $32E989
   JSR SMW_SprGetMarioSideX_B32          ; $32E98B
   TYA                                   ; $32E98E
   STA.w $157C,x                         ; $32E98F
   LDA.b #$0C                            ; $32E992
   BRA SMW_Spr4B_NextStateTimerA         ; $32E994
-CODE_32E996:
+SMW_Spr4B_State_01_Test:
   CMP.b #$7C                            ; $32E996
-  BCC CODE_32E9A2                       ; $32E998
-CODE_32E99A:
+  BCC SMW_Spr4B_State_01_Test_2         ; $32E998
+SMW_Spr4B_State_01_LoadF8:
   LDA.b #$F8                            ; $32E99A
-CODE_32E99C:
+SMW_Spr4B_State_01_SetSprYSpeed:
   STA.b $AA,x                           ; $32E99C
   JSR SMW_SprApplyYSpeed_B32            ; $32E99E
   RTS                                   ; $32E9A1
-CODE_32E9A2:
+SMW_Spr4B_State_01_Test_2:
   CMP.b #$50                            ; $32E9A2
-  BCS CODE_32E9B3                       ; $32E9A4
+  BCS SMW_Spr4B_State_01_Return         ; $32E9A4
   LDY.b #$00                            ; $32E9A6
   LDA.b $13                             ; $32E9A8
   AND.b #$20                            ; $32E9AA
-  BEQ CODE_32E9AF                       ; $32E9AC
+  BEQ SMW_Spr4B_State_01_SetSprDirection; $32E9AC
   INY                                   ; $32E9AE
-CODE_32E9AF:
+SMW_Spr4B_State_01_SetSprDirection:
   TYA                                   ; $32E9AF
   STA.w $157C,x                         ; $32E9B0
-CODE_32E9B3:
+SMW_Spr4B_State_01_Return:
   RTS                                   ; $32E9B3
 SMW_Spr4B_State_02:
   LDA.w $1540,x                         ; $32E9B4
-  BNE CODE_32E99A                       ; $32E9B7
+  BNE SMW_Spr4B_State_01_LoadF8         ; $32E9B7
   LDA.b #$80                            ; $32E9B9
   BRA SMW_Spr4B_NextStateTimerA         ; $32E9BB
 SMW_Spr4B_State_03:
   LDA.w $1540,x                         ; $32E9BD
-  BNE CODE_32E9C6                       ; $32E9C0
+  BNE SMW_Spr4B_State_03_Test           ; $32E9C0
   LDA.b #$20                            ; $32E9C2
   BRA SMW_Spr4B_NextStateTimerA         ; $32E9C4
-CODE_32E9C6:
+SMW_Spr4B_State_03_Test:
   CMP.b #$40                            ; $32E9C6
-  BNE CODE_32E9CF                       ; $32E9C8
+  BNE SMW_Spr4B_State_03_Test_2         ; $32E9C8
   JSL SMW_SpawnSpinyEggFromSprite_Long  ; $32E9CA
   RTS                                   ; $32E9CE
-CODE_32E9CF:
-  BCS CODE_32E9D4                       ; $32E9CF
+SMW_Spr4B_State_03_Test_2:
+  BCS SMW_Spr4B_State_03_Return         ; $32E9CF
   INC.w $1602,x                         ; $32E9D1
-CODE_32E9D4:
+SMW_Spr4B_State_03_Return:
   RTS                                   ; $32E9D4
 SMW_Spr4B_State_04:
   LDA.w $1540,x                         ; $32E9D5
-  BNE CODE_32E9E2                       ; $32E9D8
+  BNE SMW_Spr4B_State_04_Load08         ; $32E9D8
   LDA.b #$50                            ; $32E9DA
   JSR SMW_Spr4B_NextStateTimerA         ; $32E9DC
   STZ.b $C2,x                           ; $32E9DF
   RTS                                   ; $32E9E1
-CODE_32E9E2:
+SMW_Spr4B_State_04_Load08:
   LDA.b #$08                            ; $32E9E2
-  BRA CODE_32E99C                       ; $32E9E4
-DATA_32E9E6:
+  BRA SMW_Spr4B_State_01_SetSprYSpeed   ; $32E9E4
+SMW_Spr4B_Draw_OAMTable:
 ; data, 3 bytes (extent guessed); from read at $32EA07
   incbin "!baserom":$1969E6..$1969E9    ; $32E9E6-$32E9E8 (3 bytes)  read at $32:EA07, up to the next known address; not read in the emulator runs
-DATA_32E9E9:
+SMW_Spr4B_Draw_OAMTable_2:
 ; data, 3 bytes (extent guessed); from read at $32EA0D
   incbin "!baserom":$1969E9..$1969EC    ; $32E9E9-$32E9EB (3 bytes)  read at $32:EA0D, up to the next known address; not read in the emulator runs
 
@@ -13830,9 +13830,9 @@ SMW_Spr4B_Draw:
   PHX                                   ; $32EA02
   LDA.w $1602,x                         ; $32EA03
   TAX                                   ; $32EA06
-  LDA.w DATA_32E9E6,x                   ; $32EA07
+  LDA.w SMW_Spr4B_Draw_OAMTable,x       ; $32EA07
   STA.w $0302,y                         ; $32EA0A
-  LDA.w DATA_32E9E9,x                   ; $32EA0D
+  LDA.w SMW_Spr4B_Draw_OAMTable_2,x     ; $32EA0D
   STA.w $0306,y                         ; $32EA10
   PLX                                   ; $32EA13
   LDA.w $157C,x                         ; $32EA14
@@ -13869,35 +13869,35 @@ SMW_SprDrawCarryableExtra:
 
 SMW_CarriedSprHitSprites:
   LDY.b #$0B                            ; $32EA4E  every other frame per slot: other sprites (not $160E) vs this one
-CODE_32EA50:
+SMW_CarriedSprHitSprites_Loop:
   TYA                                   ; $32EA50
   CMP.w $160E,x                         ; $32EA51
-  BEQ CODE_32EA86                       ; $32EA54
+  BEQ SMW_CarriedSprHitSprites_Test     ; $32EA54
   EOR.b $13                             ; $32EA56
   LSR                                   ; $32EA58
-  BCS CODE_32EA86                       ; $32EA59
+  BCS SMW_CarriedSprHitSprites_Test     ; $32EA59
   CPY.w $15E9                           ; $32EA5B
-  BEQ CODE_32EA86                       ; $32EA5E
+  BEQ SMW_CarriedSprHitSprites_Test     ; $32EA5E
   STY.w $1695                           ; $32EA60
   LDA.w $14C8,y                         ; $32EA63
   CMP.b #$08                            ; $32EA66
-  BCC CODE_32EA86                       ; $32EA68
+  BCC SMW_CarriedSprHitSprites_Test     ; $32EA68
   LDA.w $009E,y                         ; $32EA6A
   CMP.b #$70                            ; $32EA6D
-  BEQ CODE_32EA86                       ; $32EA6F
+  BEQ SMW_CarriedSprHitSprites_Test     ; $32EA6F
   CMP.b #$0E                            ; $32EA71
-  BEQ CODE_32EA86                       ; $32EA73
+  BEQ SMW_CarriedSprHitSprites_Test     ; $32EA73
   CMP.b #$1D                            ; $32EA75
-  BCC CODE_32EA83                       ; $32EA77
+  BCC SMW_CarriedSprHitSprites_CallCarriedSprHitSprite; $32EA77
   LDA.w $1686,y                         ; $32EA79
   AND.b #$03                            ; $32EA7C
   ORA.w $18E8                           ; $32EA7E
-  BNE CODE_32EA86                       ; $32EA81
-CODE_32EA83:
+  BNE SMW_CarriedSprHitSprites_Test     ; $32EA81
+SMW_CarriedSprHitSprites_CallCarriedSprHitSprite:
   JSR SMW_CarriedSprHitSprite           ; $32EA83
-CODE_32EA86:
+SMW_CarriedSprHitSprites_Test:
   DEY                                   ; $32EA86
-  BPL CODE_32EA50                       ; $32EA87
+  BPL SMW_CarriedSprHitSprites_Loop     ; $32EA87
   RTL                                   ; $32EA89
 
 SMW_CarriedSprHitSprite:
@@ -13907,13 +13907,13 @@ SMW_CarriedSprHitSprite:
   PLX                                   ; $32EA90
   JSL SMW_GetSprClippingB               ; $32EA91
   JSL SMW_CheckForContact               ; $32EA95
-  BCC CODE_32EACD                       ; $32EA99
+  BCC SMW_CarriedSprHitSprite_Return    ; $32EA99
   LDA.w $163E,x                         ; $32EA9B
-  BEQ CODE_32EAA9                       ; $32EA9E
+  BEQ SMW_CarriedSprHitSprite_Set163E   ; $32EA9E
   JSL SMW_EraseSprite160E_Long          ; $32EAA0
   LDA.w $18E8                           ; $32EAA4
-  BNE CODE_32EACE                       ; $32EAA7
-CODE_32EAA9:
+  BNE SMW_CarriedSprHitSprite_Clear163E ; $32EAA7
+SMW_CarriedSprHitSprite_Set163E:
   LDA.b #$37                            ; $32EAA9
   STA.w $163E,x                         ; $32EAAB
   LDY.w $1695                           ; $32EAAE
@@ -13925,11 +13925,11 @@ CODE_32EAA9:
   CMP.w $00E4,y                         ; $32EABF
   LDA.w $14E0,x                         ; $32EAC2
   SBC.w $14E0,y                         ; $32EAC5
-  BCC CODE_32EACD                       ; $32EAC8
+  BCC SMW_CarriedSprHitSprite_Return    ; $32EAC8
   INC.w $157C,x                         ; $32EACA
-CODE_32EACD:
+SMW_CarriedSprHitSprite_Return:
   RTS                                   ; $32EACD
-CODE_32EACE:
+SMW_CarriedSprHitSprite_Clear163E:
   STZ.w $163E,x                         ; $32EACE
   RTS                                   ; $32EAD1
 
@@ -13943,7 +13943,7 @@ SMW_Spr8E_MainBody:
 
 SMW_Spr8E_MarioInteract:
   JSL SMW_SprMarioInteract_Long         ; $32EADA  on contact: $7B = 0, Mario X = sprite X + $0A
-  BCC CODE_32EAF0                       ; $32EADE
+  BCC SMW_Spr8E_MarioInteract_Return    ; $32EADE
   STZ.b $7B                             ; $32EAE0
   LDA.b $E4,x                           ; $32EAE2
   CLC                                   ; $32EAE4
@@ -13952,13 +13952,13 @@ SMW_Spr8E_MarioInteract:
   LDA.w $14E0,x                         ; $32EAE9
   ADC.b #$00                            ; $32EAEC
   STA.b $95                             ; $32EAEE
-CODE_32EAF0:
+SMW_Spr8E_MarioInteract_Return:
   RTS                                   ; $32EAF0
   incbin "!baserom":$196AF1..$196AF2    ; $32EAF1-$32EAF1 (1 bytes)
 
 SMW_SpawnSprite77AtSprite:
   JSL SMW_FindFreeSpriteSlot            ; $32EAF2  sprite $77 (status 8) at this sprite's position
-  BMI CODE_32EB26                       ; $32EAF6
+  BMI SMW_SpawnSprite77AtSprite_Return  ; $32EAF6
   LDA.b #$08                            ; $32EAF8
   STA.w $14C8,y                         ; $32EAFA
   LDA.b #$77                            ; $32EAFD
@@ -13977,7 +13977,7 @@ SMW_SpawnSprite77AtSprite:
   STA.w $154C,x                         ; $32EB1F
   LDA.b #$D0                            ; $32EB22
   STA.b $AA,x                           ; $32EB24
-CODE_32EB26:
+SMW_SpawnSprite77AtSprite_Return:
   RTL                                   ; $32EB26
 
 SMW_Spr71to73_MainBody:
@@ -13987,7 +13987,7 @@ SMW_Spr71to73_MainBody:
   JSR SMW_Spr71to73_Main                ; $32EB2A
   PLB                                   ; $32EB2D
   RTL                                   ; $32EB2E
-DATA_32EB2F:
+SMW_Spr71to73_Main_SprXSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32EB63
   incbin "!baserom":$196B2F..$196B31    ; $32EB2F-$32EB30 (2 bytes)  same bytes as USA $32:EB2F; USA evidence: read at $32:EB63 LDA $EB2F,y; table; emulator reads every table to its end
 
@@ -13995,51 +13995,51 @@ SMW_Spr71to73_Main:
   JSR SMW_Spr71to73_Draw                ; $32EB31
   LDA.w $14C8,x                         ; $32EB34
   CMP.b #$02                            ; $32EB37
-  BNE CODE_32EB49                       ; $32EB39
+  BNE SMW_Spr71to73_Main_CheckSpritesLocked; $32EB39
   LDY.b #$04                            ; $32EB3B
 
 SMW_SprAnimFrameYPlus4Bit:
   LDA.b $14                             ; $32EB3D  $1602 = Y (+1 when frame counter $14 bit 2)
   AND.b #$04                            ; $32EB3F
-  BEQ CODE_32EB44                       ; $32EB41
+  BEQ SMW_SprAnimFrameYPlus4Bit_SetSprFrame; $32EB41
   INY                                   ; $32EB43
-CODE_32EB44:
+SMW_SprAnimFrameYPlus4Bit_SetSprFrame:
   TYA                                   ; $32EB44
   STA.w $1602,x                         ; $32EB45
   RTS                                   ; $32EB48
-CODE_32EB49:
+SMW_Spr71to73_Main_CheckSpritesLocked:
   LDA.b $9D                             ; $32EB49
-  BNE CODE_32EB7C                       ; $32EB4B
+  BNE SMW_Spr71to73_Main_Return         ; $32EB4B
   JSR SMW_SprEraseIfOffscreen_B32       ; $32EB4D
   JSL SMW_SprInteractSprAndMario_Long   ; $32EB50
   JSR SMW_SprApplyXSpeed_B32            ; $32EB54
   JSR SMW_SprApplyYSpeed_B32            ; $32EB57
   LDA.b $9E,x                           ; $32EB5A
   CMP.b #$73                            ; $32EB5C
-  BEQ CODE_32EB7D                       ; $32EB5E
+  BEQ SMW_Spr71to73_Main_CallJumpEngine ; $32EB5E
   LDY.w $157C,x                         ; $32EB60
-  LDA.w DATA_32EB2F,y                   ; $32EB63
+  LDA.w SMW_Spr71to73_Main_SprXSpeedTable,y; $32EB63
   STA.b $B6,x                           ; $32EB66
   JSR SMW_Spr71to73_SetFrame2or3        ; $32EB68
   LDA.b $13                             ; $32EB6B
   AND.b #$01                            ; $32EB6D
-  BNE CODE_32EB7C                       ; $32EB6F
+  BNE SMW_Spr71to73_Main_Return         ; $32EB6F
   LDA.b $AA,x                           ; $32EB71
   CMP.b #$F0                            ; $32EB73
-  BMI CODE_32EB7C                       ; $32EB75
+  BMI SMW_Spr71to73_Main_Return         ; $32EB75
   CLC                                   ; $32EB77
   ADC.b #$FF                            ; $32EB78
   STA.b $AA,x                           ; $32EB7A
-CODE_32EB7C:
+SMW_Spr71to73_Main_Return:
   RTS                                   ; $32EB7C
-CODE_32EB7D:
+SMW_Spr71to73_Main_CallJumpEngine:
   LDA.b $C2,x                           ; $32EB7D
   JSL SMW_JumpEngine                    ; $32EB7F
-DATA_32EB83:
+SMW_Spr71to73_Main_Ptrs:
   dw SMW_Spr71to73_State_00             ; $32EB83
   dw SMW_Spr71to73_State_01             ; $32EB85
   dw SMW_Spr71to73_State_02             ; $32EB87
-DATA_32EB89:
+SMW_Spr71to73_State_00_SprXSpeedLimit:
   incbin "!baserom":$196B89..$196B8D    ; $32EB89-$32EB8C (4 bytes)  same bytes as USA $32:EB89; USA evidence: read at $32:EB9A CMP $EB89,y, $32:EBA0 ADC $EB8B,y, $32:EBEA LDA $EB89,y; 2 tables; emulator reads every byte
 SMW_Spr71to73_State_00:
   LDA.b $13                             ; $32EB8D
@@ -14049,36 +14049,36 @@ SMW_Spr71to73_State_00:
   LDY.w $157C,x                         ; $32EB95
   LDA.b $B6,x                           ; $32EB98
   CMP.w $EB89,y                         ; $32EB9A
-  BEQ CODE_32EBAB                       ; $32EB9D
+  BEQ SMW_Spr71to73_State_00_Inc151C    ; $32EB9D
   CLC                                   ; $32EB9F
   ADC.w $EB8B,y                         ; $32EBA0
   LDY.b $01                             ; $32EBA3
-  BNE CODE_32EBA9                       ; $32EBA5
+  BNE SMW_Spr71to73_State_00_IncTemp00  ; $32EBA5
   STA.b $B6,x                           ; $32EBA7
-CODE_32EBA9:
+SMW_Spr71to73_State_00_IncTemp00:
   INC.b $00                             ; $32EBA9
-CODE_32EBAB:
+SMW_Spr71to73_State_00_Inc151C:
   INC.w $151C,x                         ; $32EBAB
   LDA.w $151C,x                         ; $32EBAE
   CMP.b #$30                            ; $32EBB1
-  BEQ CODE_32EBCA                       ; $32EBB3
+  BEQ SMW_Spr71to73_State_00_IncSprState; $32EBB3
 
 SMW_Spr71to73_SetWalkFrame:
   LDY.b #$00                            ; $32EBB5  $1602 = 0/1 by $13 bit 2, +6 when $00 = 0
   LDA.b $13                             ; $32EBB7
   AND.b #$04                            ; $32EBB9
-  BEQ CODE_32EBBE                       ; $32EBBB
+  BEQ SMW_Spr71to73_SetWalkFrame_CheckTemp00; $32EBBB
   INY                                   ; $32EBBD
-CODE_32EBBE:
+SMW_Spr71to73_SetWalkFrame_CheckTemp00:
   TYA                                   ; $32EBBE
   LDY.b $00                             ; $32EBBF
-  BNE CODE_32EBC6                       ; $32EBC1
+  BNE SMW_Spr71to73_SetWalkFrame_SetSprFrame; $32EBC1
   CLC                                   ; $32EBC3
   ADC.b #$06                            ; $32EBC4
-CODE_32EBC6:
+SMW_Spr71to73_SetWalkFrame_SetSprFrame:
   STA.w $1602,x                         ; $32EBC6
   RTS                                   ; $32EBC9
-CODE_32EBCA:
+SMW_Spr71to73_State_00_IncSprState:
   INC.b $C2,x                           ; $32EBCA
   LDA.b #$D0                            ; $32EBCC
   STA.b $AA,x                           ; $32EBCE
@@ -14089,9 +14089,9 @@ SMW_Spr71to73_State_01:
   ADC.b #$02                            ; $32EBD4
   STA.b $AA,x                           ; $32EBD6
   CMP.b #$14                            ; $32EBD8
-  BMI CODE_32EBDE                       ; $32EBDA
+  BMI SMW_Spr71to73_State_01_CallSpr71to73_SetWalkFrame; $32EBDA
   INC.b $C2,x                           ; $32EBDC
-CODE_32EBDE:
+SMW_Spr71to73_State_01_CallSpr71to73_SetWalkFrame:
   STZ.b $00                             ; $32EBDE
   JSR SMW_Spr71to73_SetWalkFrame        ; $32EBE0
   INC.w $1602,x                         ; $32EBE3
@@ -14110,25 +14110,25 @@ SMW_Spr71to73_SetFrame2or3:
   LDY.b #$02                            ; $32EBF8  $1602 = 2/3 by $13 bit 2
   LDA.b $13                             ; $32EBFA
   AND.b #$04                            ; $32EBFC
-  BEQ CODE_32EC01                       ; $32EBFE
+  BEQ SMW_Spr71to73_SetFrame2or3_SetSprFrame; $32EBFE
   INY                                   ; $32EC00
-CODE_32EC01:
+SMW_Spr71to73_SetFrame2or3_SetSprFrame:
   TYA                                   ; $32EC01
   STA.w $1602,x                         ; $32EC02
   RTS                                   ; $32EC05
-DATA_32EC06:
+SMW_Spr71to73_Draw_OAMTable:
 ; data, 72 bytes (extent guessed); from read at $32ED65
   incbin "!baserom":$196C06..$196C4E    ; $32EC06-$32EC4D (72 bytes)  same bytes as USA $32:EC06; USA evidence: read at $32:ED65; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
-DATA_32EC4E:
+SMW_Spr71to73_Draw_OAMTable_2:
 ; data, 36 bytes (extent guessed); from read at $32ED00
   incbin "!baserom":$196C4E..$196C72    ; $32EC4E-$32EC71 (36 bytes)  same bytes as USA $32:EC4E; USA evidence: read at $32:ED00; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
-DATA_32EC72:
+SMW_Spr71to73_Draw_OAMTable_3:
 ; data, 36 bytes (extent guessed); from read at $32ED06
   incbin "!baserom":$196C72..$196C96    ; $32EC72-$32EC95 (36 bytes)  same bytes as USA $32:EC72; USA evidence: read at $32:ED06; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
-DATA_32EC96:
+SMW_Spr71to73_Draw_Table:
 ; data, 36 bytes (extent guessed); from read at $32ED1B
   incbin "!baserom":$196C96..$196CBA    ; $32EC96-$32ECB9 (36 bytes)  same bytes as USA $32:EC96; USA evidence: read at $32:ED1B/$32:ED46/$32:ED4D; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
-DATA_32ECBA:
+SMW_Spr71to73_Draw_OAMSizeTable:
 ; data, 36 bytes (extent guessed); from read at $32ED11
   incbin "!baserom":$196CBA..$196CDE    ; $32ECBA-$32ECDD (36 bytes)  same bytes as USA $32:ECBA; USA evidence: read at $32:ED11; 72-byte table (two 36-byte halves) and four parallel 36-byte tables read by one routine ($32:ED00-$ED65)
 
@@ -14145,64 +14145,64 @@ SMW_Spr71to73_Draw:
   STA.b $03                             ; $32ECF2
   PHX                                   ; $32ECF4
   STZ.b $04                             ; $32ECF5
-CODE_32ECF7:
+SMW_Spr71to73_Draw_Loop:
   LDA.b $03                             ; $32ECF7
   CLC                                   ; $32ECF9
   ADC.b $04                             ; $32ECFA
   TAX                                   ; $32ECFC
   LDA.b $01                             ; $32ECFD
   CLC                                   ; $32ECFF
-  ADC.w DATA_32EC4E,x                   ; $32ED00
+  ADC.w SMW_Spr71to73_Draw_OAMTable_2,x ; $32ED00
   STA.w $0301,y                         ; $32ED03
-  LDA.w DATA_32EC72,x                   ; $32ED06
+  LDA.w SMW_Spr71to73_Draw_OAMTable_3,x ; $32ED06
   STA.w $0302,y                         ; $32ED09
   PHY                                   ; $32ED0C
   TYA                                   ; $32ED0D
   LSR                                   ; $32ED0E
   LSR                                   ; $32ED0F
   TAY                                   ; $32ED10
-  LDA.w DATA_32ECBA,x                   ; $32ED11
+  LDA.w SMW_Spr71to73_Draw_OAMSizeTable,x; $32ED11
   STA.w $0460,y                         ; $32ED14
   PLY                                   ; $32ED17
   LDA.b $02                             ; $32ED18
   LSR                                   ; $32ED1A
-  LDA.w DATA_32EC96,x                   ; $32ED1B
+  LDA.w SMW_Spr71to73_Draw_Table,x      ; $32ED1B
   AND.b #$02                            ; $32ED1E
-  BEQ CODE_32ED4D                       ; $32ED20
+  BEQ SMW_Spr71to73_Draw_Next_2         ; $32ED20
   PHP                                   ; $32ED22
   PHX                                   ; $32ED23
   LDX.w $15E9                           ; $32ED24
   LDA.w $1534,x                         ; $32ED27
-  BEQ CODE_32ED3B                       ; $32ED2A
+  BEQ SMW_Spr71to73_Draw_Test           ; $32ED2A
   LDA.b $14                             ; $32ED2C
   LSR                                   ; $32ED2E
   AND.b #$01                            ; $32ED2F
   PHY                                   ; $32ED31
   TAY                                   ; $32ED32
-  LDA.w DATA_32ED39,y                   ; $32ED33
+  LDA.w SMW_Spr71to73_Draw_Table_2,y    ; $32ED33
   PLY                                   ; $32ED36
-  BRA CODE_32ED44                       ; $32ED37
-DATA_32ED39:
+  BRA SMW_Spr71to73_Draw_Next           ; $32ED37
+SMW_Spr71to73_Draw_Table_2:
 ; data, 2 bytes (extent guessed); from read at $32ED33
   incbin "!baserom":$196D39..$196D3B    ; $32ED39-$32ED3A (2 bytes)  same bytes as USA $32:ED39; USA evidence: read at $32:ED33 LDA $ED39,y; table; emulator reads every byte
-CODE_32ED3B:
+SMW_Spr71to73_Draw_Test:
   LDA.b $9E,x                           ; $32ED3B
   CMP.b #$72                            ; $32ED3D
   LDA.b #$08                            ; $32ED3F
-  BCC CODE_32ED44                       ; $32ED41
+  BCC SMW_Spr71to73_Draw_Next           ; $32ED41
   LSR                                   ; $32ED43
-CODE_32ED44:
+SMW_Spr71to73_Draw_Next:
   PLX                                   ; $32ED44
   PLP                                   ; $32ED45
-  ORA.w DATA_32EC96,x                   ; $32ED46
+  ORA.w SMW_Spr71to73_Draw_Table,x      ; $32ED46
   AND.b #$FD                            ; $32ED49
-  BRA CODE_32ED52                       ; $32ED4B
-CODE_32ED4D:
-  LDA.w DATA_32EC96,x                   ; $32ED4D
+  BRA SMW_Spr71to73_Draw_Check64        ; $32ED4B
+SMW_Spr71to73_Draw_Next_2:
+  LDA.w SMW_Spr71to73_Draw_Table,x      ; $32ED4D
   ORA.b $05                             ; $32ED50
-CODE_32ED52:
+SMW_Spr71to73_Draw_Check64:
   ORA.b $64                             ; $32ED52
-  BCS CODE_32ED5F                       ; $32ED54
+  BCS SMW_Spr71to73_Draw_SetOAM         ; $32ED54
   PHA                                   ; $32ED56
   TXA                                   ; $32ED57
   CLC                                   ; $32ED58
@@ -14210,11 +14210,11 @@ CODE_32ED52:
   TAX                                   ; $32ED5B
   PLA                                   ; $32ED5C
   ORA.b #$40                            ; $32ED5D
-CODE_32ED5F:
+SMW_Spr71to73_Draw_SetOAM:
   STA.w $0303,y                         ; $32ED5F
   LDA.b $00                             ; $32ED62
   CLC                                   ; $32ED64
-  ADC.w DATA_32EC06,x                   ; $32ED65
+  ADC.w SMW_Spr71to73_Draw_OAMTable,x   ; $32ED65
   STA.w $0300,y                         ; $32ED68
   INY                                   ; $32ED6B
   INY                                   ; $32ED6C
@@ -14223,12 +14223,12 @@ CODE_32ED5F:
   INC.b $04                             ; $32ED6F
   LDA.b $04                             ; $32ED71
   CMP.b #$04                            ; $32ED73
-  BNE CODE_32ECF7                       ; $32ED75
+  BNE SMW_Spr71to73_Draw_Loop           ; $32ED75
   PLX                                   ; $32ED77
   LDY.b #$FF                            ; $32ED78
   LDA.b #$03                            ; $32ED7A
   JMP SMW_FinishOAMWrite_Long_Near      ; $32ED7C
-DATA_32ED7F:
+SMW_Spr61_SpawnCopies_Table:
 ; data, 3 bytes (extent guessed); from read at $32EDB0
   incbin "!baserom":$196D7F..$196D82    ; $32ED7F-$32ED81 (3 bytes)  same bytes as USA $32:ED7F; USA evidence: read at $32:EDB0 LDA $ED7F,x; table; emulator reads every byte
 
@@ -14245,9 +14245,9 @@ SMW_Spr61_SpawnCopies:
   INC.b $C2,x                           ; $32ED8D
   LDA.b #$02                            ; $32ED8F
   STA.b $00                             ; $32ED91
-CODE_32ED93:
+SMW_Spr61_SpawnCopies_Loop:
   JSL SMW_FindFreeSpriteSlot            ; $32ED93
-  BMI CODE_32EDCB                       ; $32ED97
+  BMI SMW_Spr61_SpawnCopies_CheckTemp00 ; $32ED97
   LDA.b #$08                            ; $32ED99
   STA.w $14C8,y                         ; $32ED9B
   LDA.b #$61                            ; $32ED9E
@@ -14257,7 +14257,7 @@ CODE_32ED93:
   LDA.w $14D4,x                         ; $32EDA8
   STA.w $14D4,y                         ; $32EDAB
   LDX.b $00                             ; $32EDAE
-  LDA.w DATA_32ED7F,x                   ; $32EDB0
+  LDA.w SMW_Spr61_SpawnCopies_Table,x   ; $32EDB0
   LDX.w $15E9                           ; $32EDB3
   CLC                                   ; $32EDB6
   ADC.b $E4,x                           ; $32EDB7
@@ -14269,9 +14269,9 @@ CODE_32ED93:
   TYX                                   ; $32EDC5
   JSL SMW_InitSpriteSlot                ; $32EDC6
   PLX                                   ; $32EDCA
-CODE_32EDCB:
+SMW_Spr61_SpawnCopies_CheckTemp00:
   DEC.b $00                             ; $32EDCB
-  BPL CODE_32ED93                       ; $32EDCD
+  BPL SMW_Spr61_SpawnCopies_Loop        ; $32EDCD
   RTS                                   ; $32EDCF
 
 SMW_Spr61_MainBody:
@@ -14284,23 +14284,23 @@ SMW_Spr61_MainBody:
 
 SMW_Spr61_Main:
   LDA.b $C2,x                           ; $32EDD8  when erased: also erases every other sprite $61
-  BEQ CODE_32EDF6                       ; $32EDDA
+  BEQ SMW_Spr61_Main_CallSprDrawOneTile_Long; $32EDDA
   JSR SMW_SprEraseIfOffscreen_B32       ; $32EDDC
   LDA.w $14C8,x                         ; $32EDDF
-  BNE CODE_32EDF6                       ; $32EDE2
+  BNE SMW_Spr61_Main_CallSprDrawOneTile_Long; $32EDE2
   LDY.b #$09                            ; $32EDE4
-CODE_32EDE6:
+SMW_Spr61_Main_Loop:
   LDA.w $009E,y                         ; $32EDE6
   CMP.b #$61                            ; $32EDE9
-  BNE CODE_32EDF2                       ; $32EDEB
+  BNE SMW_Spr61_Main_Test               ; $32EDEB
   LDA.b #$00                            ; $32EDED
   STA.w $14C8,y                         ; $32EDEF
-CODE_32EDF2:
+SMW_Spr61_Main_Test:
   DEY                                   ; $32EDF2
-  BPL CODE_32EDE6                       ; $32EDF3
-CODE_32EDF5:
+  BPL SMW_Spr61_Main_Loop               ; $32EDF3
+SMW_Spr61_Main_Return:
   RTS                                   ; $32EDF5
-CODE_32EDF6:
+SMW_Spr61_Main_CallSprDrawOneTile_Long:
   JSL SMW_SprDrawOneTile_Long           ; $32EDF6
   LDY.w $15EA,x                         ; $32EDFA
   LDA.b $14                             ; $32EDFD
@@ -14309,53 +14309,53 @@ CODE_32EDF6:
   LSR                                   ; $32EE01
   LSR                                   ; $32EE02
   LDA.b #$E0                            ; $32EE03
-  BCC CODE_32EE09                       ; $32EE05
+  BCC SMW_Spr61_Main_SetOAM             ; $32EE05
   LDA.b #$E2                            ; $32EE07
-CODE_32EE09:
+SMW_Spr61_Main_SetOAM:
   STA.w $0302,y                         ; $32EE09
   LDA.w $0301,y                         ; $32EE0C
   CMP.b #$F0                            ; $32EE0F
-  BCS CODE_32EE19                       ; $32EE11
+  BCS SMW_Spr61_Main_CheckSpritesLocked ; $32EE11
   CLC                                   ; $32EE13
   ADC.b #$03                            ; $32EE14
   STA.w $0301,y                         ; $32EE16
-CODE_32EE19:
+SMW_Spr61_Main_CheckSpritesLocked:
   LDA.b $9D                             ; $32EE19
-  BNE CODE_32EDF5                       ; $32EE1B
+  BNE SMW_Spr61_Main_Return             ; $32EE1B
   STZ.b $00                             ; $32EE1D
   LDY.b #$09                            ; $32EE1F
-CODE_32EE21:
+SMW_Spr61_Main_Loop_2:
   LDA.w $14C8,y                         ; $32EE21
-  BEQ CODE_32EE36                       ; $32EE24
+  BEQ SMW_Spr61_Main_Test_2             ; $32EE24
   LDA.w $009E,y                         ; $32EE26
   CMP.b #$61                            ; $32EE29
-  BNE CODE_32EE36                       ; $32EE2B
+  BNE SMW_Spr61_Main_Test_2             ; $32EE2B
   LDA.w $1588,y                         ; $32EE2D
   AND.b #$0F                            ; $32EE30
-  BEQ CODE_32EE36                       ; $32EE32
+  BEQ SMW_Spr61_Main_Test_2             ; $32EE32
   STA.b $00                             ; $32EE34
-CODE_32EE36:
+SMW_Spr61_Main_Test_2:
   DEY                                   ; $32EE36
-  BPL CODE_32EE21                       ; $32EE37
+  BPL SMW_Spr61_Main_Loop_2             ; $32EE37
   LDA.w $18BC                           ; $32EE39
   STA.b $B6,x                           ; $32EE3C
   LDA.b $AA,x                           ; $32EE3E
   CMP.b #$20                            ; $32EE40
-  BMI CODE_32EE48                       ; $32EE42
+  BMI SMW_Spr61_Main_CallSprUpdatePosWithGravity_Long; $32EE42
   LDA.b #$20                            ; $32EE44
   STA.b $AA,x                           ; $32EE46
-CODE_32EE48:
+SMW_Spr61_Main_CallSprUpdatePosWithGravity_Long:
   JSL SMW_SprUpdatePosWithGravity_Long  ; $32EE48
   LDA.w $1588,x                         ; $32EE4C
   AND.b #$04                            ; $32EE4F
-  BEQ CODE_32EE57                       ; $32EE51
+  BEQ SMW_Spr61_Main_CallSprMarioInteract_Long; $32EE51
   LDA.b #$10                            ; $32EE53
   STA.b $AA,x                           ; $32EE55
-CODE_32EE57:
+SMW_Spr61_Main_CallSprMarioInteract_Long:
   JSL SMW_SprMarioInteract_Long         ; $32EE57
-  BCC CODE_32EEA8                       ; $32EE5B
+  BCC SMW_Spr61_Main_Return_2           ; $32EE5B
   LDA.b $7D                             ; $32EE5D
-  BMI CODE_32EEA8                       ; $32EE5F
+  BMI SMW_Spr61_Main_Return_2           ; $32EE5F
   LDA.b #$0C                            ; $32EE61
   STA.w $18BC                           ; $32EE63
   LDA.w $15EA,x                         ; $32EE66
@@ -14367,9 +14367,9 @@ CODE_32EE57:
   STZ.b $72                             ; $32EE75
   LDA.b #$1C                            ; $32EE77
   LDY.w $187A                           ; $32EE79
-  BEQ CODE_32EE80                       ; $32EE7C
+  BEQ SMW_Spr61_Main_SetPlayerY         ; $32EE7C
   LDA.b #$2C                            ; $32EE7E
-CODE_32EE80:
+SMW_Spr61_Main_SetPlayerY:
   STA.b $01                             ; $32EE80
   LDA.b $D8,x                           ; $32EE82
   SEC                                   ; $32EE84
@@ -14380,19 +14380,19 @@ CODE_32EE80:
   STA.b $97                             ; $32EE8E
   LDA.b $77                             ; $32EE90
   AND.b #$01                            ; $32EE92
-  BNE CODE_32EEA8                       ; $32EE94
+  BNE SMW_Spr61_Main_Return_2           ; $32EE94
   LDY.b #$00                            ; $32EE96
   LDA.w $1491                           ; $32EE98
-  BPL CODE_32EE9E                       ; $32EE9B
+  BPL SMW_Spr61_Main_SetPlayerX         ; $32EE9B
   DEY                                   ; $32EE9D
-CODE_32EE9E:
+SMW_Spr61_Main_SetPlayerX:
   CLC                                   ; $32EE9E
   ADC.b $94                             ; $32EE9F
   STA.b $94                             ; $32EEA1
   TYA                                   ; $32EEA3
   ADC.b $95                             ; $32EEA4
   STA.b $95                             ; $32EEA6
-CODE_32EEA8:
+SMW_Spr61_Main_Return_2:
   RTS                                   ; $32EEA8
 
 SMW_Spr6A_MainBody:
@@ -14402,33 +14402,33 @@ SMW_Spr6A_MainBody:
   JSR SMW_Spr6A_Main                    ; $32EEAC
   PLB                                   ; $32EEAF
   RTL                                   ; $32EEB0
-DATA_32EEB1:
+SMW_Spr6A_Main_SprYSpeedTable:
 ; data, 2 bytes (extent guessed); from read at $32EF0D
   incbin "!baserom":$196EB1..$196EB3    ; $32EEB1-$32EEB2 (2 bytes)  same bytes as USA $32:EEB1; USA evidence: read at $32:EF07 CMP $EEB3,y, $32:EF0D ADC $EEB1,y; 2 tables; emulator reads every byte
-DATA_32EEB3:
+SMW_Spr6A_Main_SprYSpeedLimit:
 ; data, 2 bytes (extent guessed); from read at $32EF07
   incbin "!baserom":$196EB3..$196EB5    ; $32EEB3-$32EEB4 (2 bytes)
 
 SMW_Spr6A_Main:
   LDA.b $C2,x                           ; $32EEB5
-  BNE CODE_32EEBE                       ; $32EEB7
+  BNE SMW_Spr6A_Main_CheckSpritesLocked ; $32EEB7
   INC.b $C2,x                           ; $32EEB9
   STZ.w $18E3                           ; $32EEBB
-CODE_32EEBE:
+SMW_Spr6A_Main_CheckSpritesLocked:
   LDA.b $9D                             ; $32EEBE
-  BNE CODE_32EF1C                       ; $32EEC0
+  BNE SMW_Spr6A_Main_SetSprOAMIndex     ; $32EEC0
   LDA.b $14                             ; $32EEC2
   AND.b #$7F                            ; $32EEC4
-  BNE CODE_32EED5                       ; $32EEC6
+  BNE SMW_Spr6A_Main_Check14            ; $32EEC6
   LDA.w $1570,x                         ; $32EEC8
   CMP.b #$0B                            ; $32EECB
-  BCS CODE_32EED5                       ; $32EECD
+  BCS SMW_Spr6A_Main_Check14            ; $32EECD
   INC.w $1570,x                         ; $32EECF
   JSR SMW_Spr6A_SpawnReward             ; $32EED2
-CODE_32EED5:
+SMW_Spr6A_Main_Check14:
   LDA.b $14                             ; $32EED5
   AND.b #$01                            ; $32EED7
-  BNE CODE_32EF12                       ; $32EED9
+  BNE SMW_Spr6A_Main_CallSprApplyYSpeed_B32; $32EED9
   LDA.b $D8,x                           ; $32EEDB
   STA.b $00                             ; $32EEDD
   LDA.w $14D4,x                         ; $32EEDF
@@ -14442,27 +14442,27 @@ CODE_32EED5:
   CMP.b $02                             ; $32EEF0
   SEP.b #$20                            ; $32EEF2
   LDY.b #$00                            ; $32EEF4
-  BCC CODE_32EEF9                       ; $32EEF6
+  BCC SMW_Spr6A_Main_Check1570          ; $32EEF6
   INY                                   ; $32EEF8
-CODE_32EEF9:
+SMW_Spr6A_Main_Check1570:
   LDA.w $1570,x                         ; $32EEF9
   CMP.b #$0B                            ; $32EEFC
-  BCC CODE_32EF05                       ; $32EEFE
+  BCC SMW_Spr6A_Main_CheckSprYSpeed     ; $32EEFE
   JSR SMW_SprEraseIfOffscreen_B32       ; $32EF00
   LDY.b #$01                            ; $32EF03
-CODE_32EF05:
+SMW_Spr6A_Main_CheckSprYSpeed:
   LDA.b $AA,x                           ; $32EF05
-  CMP.w DATA_32EEB3,y                   ; $32EF07
-  BEQ CODE_32EF12                       ; $32EF0A
+  CMP.w SMW_Spr6A_Main_SprYSpeedLimit,y ; $32EF07
+  BEQ SMW_Spr6A_Main_CallSprApplyYSpeed_B32; $32EF0A
   CLC                                   ; $32EF0C
-  ADC.w DATA_32EEB1,y                   ; $32EF0D
+  ADC.w SMW_Spr6A_Main_SprYSpeedTable,y ; $32EF0D
   STA.b $AA,x                           ; $32EF10
-CODE_32EF12:
+SMW_Spr6A_Main_CallSprApplyYSpeed_B32:
   JSR SMW_SprApplyYSpeed_B32            ; $32EF12
   LDA.b #$08                            ; $32EF15
   STA.b $B6,x                           ; $32EF17
   JSR SMW_SprApplyXSpeed_B32            ; $32EF19
-CODE_32EF1C:
+SMW_Spr6A_Main_SetSprOAMIndex:
   LDA.w $15EA,x                         ; $32EF1C
   PHA                                   ; $32EF1F
   CLC                                   ; $32EF20
@@ -14502,16 +14502,16 @@ CODE_32EF1C:
 SMW_Spr6A_SpawnReward:
   LDA.w $18E3                           ; $32EF67  when $18E3 >= $0A: sprite in slot $0B/$0A
   CMP.b #$0A                            ; $32EF6A
-  BCC CODE_32EFAA                       ; $32EF6C
+  BCC SMW_Spr6A_SpawnReward_Check1570   ; $32EF6C
   LDY.b #$0B                            ; $32EF6E
-CODE_32EF70:
+SMW_Spr6A_SpawnReward_Loop:
   LDA.w $14C8,y                         ; $32EF70
-  BEQ CODE_32EF7B                       ; $32EF73
+  BEQ SMW_Spr6A_SpawnReward_SetSprStatus; $32EF73
   DEY                                   ; $32EF75
   CPY.b #$09                            ; $32EF76
-  BNE CODE_32EF70                       ; $32EF78
+  BNE SMW_Spr6A_SpawnReward_Loop        ; $32EF78
   RTS                                   ; $32EF7A
-CODE_32EF7B:
+SMW_Spr6A_SpawnReward_SetSprStatus:
   LDA.b #$08                            ; $32EF7B
   STA.w $14C8,y                         ; $32EF7D
   LDA.b #$78                            ; $32EF80
@@ -14532,19 +14532,19 @@ CODE_32EF7B:
   INC.w $157C,x                         ; $32EFA5
   PLX                                   ; $32EFA8
   RTS                                   ; $32EFA9
-CODE_32EFAA:
+SMW_Spr6A_SpawnReward_Check1570:
   LDA.w $1570,x                         ; $32EFAA
   CMP.b #$0B                            ; $32EFAD
-  BCS CODE_32EFBB                       ; $32EFAF
+  BCS SMW_Spr6A_SpawnReward_Return      ; $32EFAF
   LDY.b #$07                            ; $32EFB1
-CODE_32EFB3:
+SMW_Spr6A_SpawnReward_Loop_2:
   LDA.w $170B,y                         ; $32EFB3
-  BEQ CODE_32EFBC                       ; $32EFB6
+  BEQ SMW_Spr6A_SpawnReward_SetExtSprite; $32EFB6
   DEY                                   ; $32EFB8
-  BPL CODE_32EFB3                       ; $32EFB9
-CODE_32EFBB:
+  BPL SMW_Spr6A_SpawnReward_Loop_2      ; $32EFB9
+SMW_Spr6A_SpawnReward_Return:
   RTS                                   ; $32EFBB
-CODE_32EFBC:
+SMW_Spr6A_SpawnReward_SetExtSprite:
   LDA.b #$0A                            ; $32EFBC
   STA.w $170B,y                         ; $32EFBE
   LDA.b $E4,x                           ; $32EFC1
@@ -14564,10 +14564,10 @@ CODE_32EFBC:
   STA.w $1747,y                         ; $32EFE3
   STA.w $1765,y                         ; $32EFE6
   RTS                                   ; $32EFE9
-DATA_32EFEA:
+SMW_Spr86_SetHistoryPointer_D5Table:
 ; data, 4 bytes (extent guessed); from read at $32F018
   incbin "!baserom":$196FEA..$196FEE    ; $32EFEA-$32EFED (4 bytes)  read at $32:F018, up to the next known address; 1 of 4 bytes read in the emulator
-DATA_32EFEE:
+SMW_Spr86_SetHistoryPointer_D6Table:
 ; data, 4 bytes (extent guessed); from read at $32F01F
   incbin "!baserom":$196FEE..$196FF2    ; $32EFEE-$32EFF1 (4 bytes)  read at $32:F01F, up to the next known address; 1 of 4 bytes read in the emulator
 
@@ -14577,7 +14577,7 @@ SMW_Spr86_InitBody:
   PLB                                   ; $32EFF4
   JSR SMW_Spr86_SetHistoryPointer       ; $32EFF5
   LDY.b #$7E                            ; $32EFF8
-CODE_32EFFA:
+SMW_Spr86_InitBody_Loop:
   LDA.b $E4,x                           ; $32EFFA
   STA.b [$D5],y                         ; $32EFFC
   LDA.b $D8,x                           ; $32EFFE
@@ -14586,7 +14586,7 @@ CODE_32EFFA:
   DEY                                   ; $32F003
   DEY                                   ; $32F004
   DEY                                   ; $32F005
-  BPL CODE_32EFFA                       ; $32F006
+  BPL SMW_Spr86_InitBody_Loop           ; $32F006
   JSR SMW_SprGetMarioSideX_B32          ; $32F008
   TYA                                   ; $32F00B
   STA.w $157C,x                         ; $32F00C
@@ -14599,10 +14599,10 @@ SMW_Spr86_SetHistoryPointer:
   TAY                                   ; $32F014
   LDA.b #$7B                            ; $32F015
   CLC                                   ; $32F017
-  ADC.w DATA_32EFEA,y                   ; $32F018
+  ADC.w SMW_Spr86_SetHistoryPointer_D5Table,y; $32F018
   STA.b $D5                             ; $32F01B
   LDA.b #$9A                            ; $32F01D
-  ADC.w DATA_32EFEE,y                   ; $32F01F
+  ADC.w SMW_Spr86_SetHistoryPointer_D6Table,y; $32F01F
   STA.b $D6                             ; $32F022
   LDA.b #$7F                            ; $32F024
   STA.b $D7                             ; $32F026
@@ -14615,76 +14615,76 @@ SMW_Spr86_MainBody:
   JSR SMW_Spr86_Main                    ; $32F02C
   PLB                                   ; $32F02F
   RTL                                   ; $32F030
-DATA_32F031:
+SMW_Spr86_Main_SprXSpeedTable:
 ; data, 4 bytes (extent guessed); from read at $32F090
   incbin "!baserom":$197031..$197035    ; $32F031-$32F034 (4 bytes)  same bytes as USA $32:F031; USA evidence: read at $32:F090 LDA $F031,y; table; emulator reads every byte
 
 SMW_Spr86_Main:
   JSR SMW_Spr86_SetHistoryPointer       ; $32F035
   LDA.b $9D                             ; $32F038
-  BEQ CODE_32F03F                       ; $32F03A
+  BEQ SMW_Spr86_Main_CallSprSprInteract_Long; $32F03A
   JMP SMW_Spr86_DrawJmp                 ; $32F03C
-CODE_32F03F:
+SMW_Spr86_Main_CallSprSprInteract_Long:
   JSL SMW_SprSprInteract_Long           ; $32F03F
   LDA.w $1540,x                         ; $32F043
-  BEQ CODE_32F061                       ; $32F046
+  BEQ SMW_Spr86_Main_CallSprApplyXSpeed_B32; $32F046
   CMP.b #$01                            ; $32F048
-  BNE CODE_32F050                       ; $32F04A
+  BNE SMW_Spr86_Main_Next               ; $32F04A
   LDA.b #$08                            ; $32F04C
-  BRA CODE_32F052                       ; $32F04E
-CODE_32F050:
+  BRA SMW_Spr86_Main_SetSprProps        ; $32F04E
+SMW_Spr86_Main_Next:
   AND.b #$0E                            ; $32F050
-CODE_32F052:
+SMW_Spr86_Main_SetSprProps:
   STA.b $00                             ; $32F052
   LDA.w $15F6,x                         ; $32F054
   AND.b #$F1                            ; $32F057
   ORA.b $00                             ; $32F059
   STA.w $15F6,x                         ; $32F05B
   JMP SMW_Spr86_DrawJmp                 ; $32F05E
-CODE_32F061:
+SMW_Spr86_Main_CallSprApplyXSpeed_B32:
   JSR SMW_SprApplyXSpeed_B32            ; $32F061
   JSR SMW_SprApplyYSpeed_B32            ; $32F064
   JSR SMW_SprEraseIfOffscreen_B32       ; $32F067
   INC.w $1570,x                         ; $32F06A
   LDA.w $151C,x                         ; $32F06D
-  BEQ CODE_32F086                       ; $32F070
+  BEQ SMW_Spr86_Main_Check151C          ; $32F070
   INC.w $1570,x                         ; $32F072
   INC.w $1534,x                         ; $32F075
   LDA.w $1534,x                         ; $32F078
   AND.b #$3F                            ; $32F07B
-  BNE CODE_32F086                       ; $32F07D
+  BNE SMW_Spr86_Main_Check151C          ; $32F07D
   JSR SMW_SprGetMarioSideX_B32          ; $32F07F
   TYA                                   ; $32F082
   STA.w $157C,x                         ; $32F083
-CODE_32F086:
+SMW_Spr86_Main_Check151C:
   LDY.w $157C,x                         ; $32F086
   LDA.w $151C,x                         ; $32F089
-  BEQ CODE_32F090                       ; $32F08C
+  BEQ SMW_Spr86_Main_SetSprXSpeed       ; $32F08C
   INY                                   ; $32F08E
   INY                                   ; $32F08F
-CODE_32F090:
-  LDA.w DATA_32F031,y                   ; $32F090
+SMW_Spr86_Main_SetSprXSpeed:
+  LDA.w SMW_Spr86_Main_SprXSpeedTable,y ; $32F090
   STA.b $B6,x                           ; $32F093
   INC.b $AA,x                           ; $32F095
   JSL SMW_SprObjectInteract_Long        ; $32F097
   LDA.w $1588,x                         ; $32F09B
   AND.b #$03                            ; $32F09E
-  BNE CODE_32F0AE                       ; $32F0A0
+  BNE SMW_Spr86_Main_Check15AC          ; $32F0A0
   LDA.w $1588,x                         ; $32F0A2
   AND.b #$04                            ; $32F0A5
-  BEQ CODE_32F0AE                       ; $32F0A7
+  BEQ SMW_Spr86_Main_Check15AC          ; $32F0A7
   JSR SMW_Spr86_SetFallSpeed            ; $32F0A9
-  BRA CODE_32F0C3                       ; $32F0AC
-CODE_32F0AE:
+  BRA SMW_Spr86_Main_CallSpr86_ShiftHistory; $32F0AC
+SMW_Spr86_Main_Check15AC:
   LDA.w $15AC,x                         ; $32F0AE
-  BNE CODE_32F0C3                       ; $32F0B1
+  BNE SMW_Spr86_Main_CallSpr86_ShiftHistory; $32F0B1
   LDA.w $157C,x                         ; $32F0B3
   EOR.b #$01                            ; $32F0B6
   STA.w $157C,x                         ; $32F0B8
   STZ.w $1602,x                         ; $32F0BB
   LDA.b #$08                            ; $32F0BE
   STA.w $15AC,x                         ; $32F0C0
-CODE_32F0C3:
+SMW_Spr86_Main_CallSpr86_ShiftHistory:
   JSR SMW_Spr86_ShiftHistory            ; $32F0C3
   LDA.w $1602,x                         ; $32F0C6
   INC.w $1602,x                         ; $32F0C9
@@ -14722,13 +14722,13 @@ SMW_Spr86_ShiftHistory:
   INY                                   ; $32F0FF
   STA.b [$D5],y                         ; $32F100
   RTS                                   ; $32F102
-DATA_32F103:
+SMW_Spr86_Draw_Index:
 ; data, 5 bytes (extent guessed); from read at $32F141
   incbin "!baserom":$197103..$197108    ; $32F103-$32F107 (5 bytes)  same bytes as USA $32:F103; USA evidence: read at $32:F141 LDY $F103,x, $32:F165 SBC $F108,x, $32:F175 LDA $F10C,x; 3 tables; emulator reads every byte
-DATA_32F108:
+SMW_Spr86_Draw_OAMTable:
 ; data, 4 bytes (extent guessed); from read at $32F165
   incbin "!baserom":$197108..$19710C    ; $32F108-$32F10B (4 bytes)
-DATA_32F10C:
+SMW_Spr86_Draw_OAMTable_2:
 ; data, 4 bytes (extent guessed); from read at $32F175
   incbin "!baserom":$19710C..$197110    ; $32F10C-$32F10F (4 bytes)
 
@@ -14747,7 +14747,7 @@ SMW_Spr86_Draw:
   ADC.b #$04                            ; $32F128
   TAY                                   ; $32F12A
   LDX.b #$00                            ; $32F12B
-CODE_32F12D:
+SMW_Spr86_Draw_Loop:
   PHX                                   ; $32F12D
   STX.b $05                             ; $32F12E
   LDA.b $03                             ; $32F130
@@ -14763,14 +14763,14 @@ CODE_32F12D:
   AND.b #$03                            ; $32F13C
   STA.b $06                             ; $32F13E
   PHY                                   ; $32F140
-  LDY.w DATA_32F103,x                   ; $32F141
+  LDY.w SMW_Spr86_Draw_Index,x          ; $32F141
   LDA.b $08                             ; $32F144
-  BEQ CODE_32F14D                       ; $32F146
+  BEQ SMW_Spr86_Draw_SetOAM             ; $32F146
   TYA                                   ; $32F148
   LSR                                   ; $32F149
   AND.b #$FE                            ; $32F14A
   TAY                                   ; $32F14C
-CODE_32F14D:
+SMW_Spr86_Draw_SetOAM:
   STY.b $09                             ; $32F14D
   LDA.b [$D5],y                         ; $32F14F
   PLY                                   ; $32F151
@@ -14786,24 +14786,24 @@ CODE_32F14D:
   SBC.b $1C                             ; $32F160
   LDX.b $06                             ; $32F162
   SEC                                   ; $32F164
-  SBC.w DATA_32F108,x                   ; $32F165
+  SBC.w SMW_Spr86_Draw_OAMTable,x       ; $32F165
   STA.w $0301,y                         ; $32F168
   PLX                                   ; $32F16B
   PHX                                   ; $32F16C
   LDA.b #$8C                            ; $32F16D
   CPX.b #$00                            ; $32F16F
-  BEQ CODE_32F178                       ; $32F171
+  BEQ SMW_Spr86_Draw_SetOAM_2           ; $32F171
   LDX.b $06                             ; $32F173
-  LDA.w DATA_32F10C,x                   ; $32F175
-CODE_32F178:
+  LDA.w SMW_Spr86_Draw_OAMTable_2,x     ; $32F175
+SMW_Spr86_Draw_SetOAM_2:
   STA.w $0302,y                         ; $32F178
   PLX                                   ; $32F17B
   LDA.b $07                             ; $32F17C
   ORA.b $64                             ; $32F17E
   LSR.b $02                             ; $32F180
-  BCS CODE_32F186                       ; $32F182
+  BCS SMW_Spr86_Draw_SetOAM_3           ; $32F182
   ORA.b #$40                            ; $32F184
-CODE_32F186:
+SMW_Spr86_Draw_SetOAM_3:
   STA.w $0303,y                         ; $32F186
   PHY                                   ; $32F189
   TYA                                   ; $32F18A
@@ -14819,17 +14819,17 @@ CODE_32F186:
   INY                                   ; $32F197
   INX                                   ; $32F198
   CPX.b #$05                            ; $32F199
-  BNE CODE_32F12D                       ; $32F19B
+  BNE SMW_Spr86_Draw_Loop               ; $32F19B
   LDX.w $15E9                           ; $32F19D
   LDA.b $08                             ; $32F1A0
-  BEQ CODE_32F1C7                       ; $32F1A2
+  BEQ SMW_Spr86_Draw_SetOAM_4           ; $32F1A2
   PHX                                   ; $32F1A4
   LDY.w $15EA,x                         ; $32F1A5
   LDA.w $157C,x                         ; $32F1A8
   TAX                                   ; $32F1AB
   LDA.w $0304,y                         ; $32F1AC
   CLC                                   ; $32F1AF
-  ADC.w DATA_32F2D5,x                   ; $32F1B0
+  ADC.w SMW_Spr86_Draw_Table_2,x        ; $32F1B0
   PLX                                   ; $32F1B3
   STA.w $0300,y                         ; $32F1B4
   LDA.w $0305,y                         ; $32F1B7
@@ -14837,15 +14837,15 @@ CODE_32F186:
   LDA.b #$88                            ; $32F1BD
   STA.w $0302,y                         ; $32F1BF
   LDA.w $0307,y                         ; $32F1C2
-  BRA CODE_32F1EF                       ; $32F1C5
-CODE_32F1C7:
+  BRA SMW_Spr86_Draw_SetOAM_5           ; $32F1C5
+SMW_Spr86_Draw_SetOAM_4:
   PHX                                   ; $32F1C7
   LDY.w $15EA,x                         ; $32F1C8
   LDA.w $157C,x                         ; $32F1CB
   TAX                                   ; $32F1CE
   LDA.w $0304,y                         ; $32F1CF
   CLC                                   ; $32F1D2
-  ADC.w DATA_32F2D3,x                   ; $32F1D3
+  ADC.w SMW_Spr86_Draw_Table,x          ; $32F1D3
   PLX                                   ; $32F1D6
   STA.w $0300,y                         ; $32F1D7
   LDA.w $0305,y                         ; $32F1DA
@@ -14857,7 +14857,7 @@ CODE_32F1C7:
   LDA.w $0307,y                         ; $32F1E8
   AND.b #$F1                            ; $32F1EB
   ORA.b #$0A                            ; $32F1ED
-CODE_32F1EF:
+SMW_Spr86_Draw_SetOAM_5:
   STA.w $0303,y                         ; $32F1EF
   TYA                                   ; $32F1F2
   LSR                                   ; $32F1F3
@@ -14880,10 +14880,10 @@ CODE_32F1EF:
   ADC.w #$0050                          ; $32F213
   CMP.w #$00A0                          ; $32F216
   SEP.b #$20                            ; $32F219
-  BCS CODE_32F295                       ; $32F21B
+  BCS SMW_Spr86_Draw_CheckMarioTile_Return; $32F21B
   LDA.w $14C8,x                         ; $32F21D
   CMP.b #$08                            ; $32F220
-  BNE CODE_32F295                       ; $32F222
+  BNE SMW_Spr86_Draw_CheckMarioTile_Return; $32F222
   LDA.b #$04                            ; $32F224
   STA.b $00                             ; $32F226
   LDY.w $15EA,x                         ; $32F228
@@ -14894,40 +14894,40 @@ SMW_Spr86_Draw_CheckMarioTile:
   SBC.b $7E                             ; $32F22F
   ADC.b #$0C                            ; $32F231
   CMP.b #$18                            ; $32F233
-  BCS CODE_32F29B                       ; $32F235
+  BCS SMW_Spr86_Draw_CheckMarioTile_Next; $32F235
   LDA.w $0305,y                         ; $32F237
   SEC                                   ; $32F23A
   SBC.b $80                             ; $32F23B
   SBC.b #$10                            ; $32F23D
   PHY                                   ; $32F23F
   LDY.w $187A                           ; $32F240
-  BEQ CODE_32F247                       ; $32F243
+  BEQ SMW_Spr86_Draw_CheckMarioTile_Test; $32F243
   SBC.b #$10                            ; $32F245
-CODE_32F247:
+SMW_Spr86_Draw_CheckMarioTile_Test:
   PLY                                   ; $32F247
   CLC                                   ; $32F248
   ADC.b #$0C                            ; $32F249
   CMP.b #$18                            ; $32F24B
-  BCS CODE_32F29B                       ; $32F24D
+  BCS SMW_Spr86_Draw_CheckMarioTile_Next; $32F24D
   LDA.w $1490                           ; $32F24F
-  BNE CODE_32F29D                       ; $32F252
+  BNE SMW_Spr86_Draw_CheckMarioTile_SetSprStatus; $32F252
   LDA.w $154C,x                         ; $32F254
   ORA.b $81                             ; $32F257
-  BNE CODE_32F29B                       ; $32F259
+  BNE SMW_Spr86_Draw_CheckMarioTile_Next; $32F259
   LDA.b #$08                            ; $32F25B
   STA.w $154C,x                         ; $32F25D
   LDA.w $1697                           ; $32F260
-  BNE CODE_32F26B                       ; $32F263
+  BNE SMW_Spr86_Draw_CheckMarioTile_SetSound1DF9; $32F263
   LDA.b $7D                             ; $32F265
   CMP.b #$08                            ; $32F267
-  BMI CODE_32F296                       ; $32F269
-CODE_32F26B:
+  BMI SMW_Spr86_Draw_CheckMarioTile_CallHurtPlayer; $32F269
+SMW_Spr86_Draw_CheckMarioTile_SetSound1DF9:
   LDA.b #$03                            ; $32F26B
   STA.w $1DF9                           ; $32F26D
   JSL SMW_BounceMarioOffSprite          ; $32F270
   LDA.w $151C,x                         ; $32F274
   ORA.w $15D0,x                         ; $32F277
-  BNE CODE_32F295                       ; $32F27A
+  BNE SMW_Spr86_Draw_CheckMarioTile_Return; $32F27A
   JSL SMW_SpawnContactGfxAtMario        ; $32F27C
   LDA.w $1697                           ; $32F280
   INC.w $1697                           ; $32F283
@@ -14936,14 +14936,14 @@ CODE_32F26B:
   STA.w $1540,x                         ; $32F28C
   INC.w $151C,x                         ; $32F28F
   JSR SMW_Spr86_SpawnExtSpr0E           ; $32F292
-CODE_32F295:
+SMW_Spr86_Draw_CheckMarioTile_Return:
   RTS                                   ; $32F295
-CODE_32F296:
+SMW_Spr86_Draw_CheckMarioTile_CallHurtPlayer:
   JSL SMW_HurtPlayer                    ; $32F296
   RTS                                   ; $32F29A
-CODE_32F29B:
-  BRA CODE_32F2C7                       ; $32F29B
-CODE_32F29D:
+SMW_Spr86_Draw_CheckMarioTile_Next:
+  BRA SMW_Spr86_Draw_CheckMarioTile_CheckTemp00; $32F29B
+SMW_Spr86_Draw_CheckMarioTile_SetSprStatus:
   LDA.b #$02                            ; $32F29D
   STA.w $14C8,x                         ; $32F29F
   LDA.b #$D0                            ; $32F2A2
@@ -14951,44 +14951,44 @@ CODE_32F29D:
   INC.w $18D2                           ; $32F2A6
   LDA.w $18D2                           ; $32F2A9
   CMP.b #$09                            ; $32F2AC
-  BCC CODE_32F2B5                       ; $32F2AE
+  BCC SMW_Spr86_Draw_CheckMarioTile_CallGiveScoreAtSprite; $32F2AE
   LDA.b #$09                            ; $32F2B0
   STA.w $18D2                           ; $32F2B2
-CODE_32F2B5:
+SMW_Spr86_Draw_CheckMarioTile_CallGiveScoreAtSprite:
   JSL SMW_GiveScoreAtSprite             ; $32F2B5
   LDY.w $18D2                           ; $32F2B9
   CPY.b #$08                            ; $32F2BC
-  BCS CODE_32F2C6                       ; $32F2BE
-  LDA.w DATA_32D57F,y                   ; $32F2C0
+  BCS SMW_Spr86_Draw_CheckMarioTile_Return_2; $32F2BE
+  LDA.w SMW_Spr86_Draw_CheckMarioTile_Sound1DF9Table,y; $32F2C0
   STA.w $1DF9                           ; $32F2C3
-CODE_32F2C6:
+SMW_Spr86_Draw_CheckMarioTile_Return_2:
   RTS                                   ; $32F2C6
-CODE_32F2C7:
+SMW_Spr86_Draw_CheckMarioTile_CheckTemp00:
   INY                                   ; $32F2C7
   INY                                   ; $32F2C8
   INY                                   ; $32F2C9
   INY                                   ; $32F2CA
   DEC.b $00                             ; $32F2CB
-  BMI CODE_32F2D2                       ; $32F2CD
+  BMI SMW_Spr86_Draw_CheckMarioTile_Return_3; $32F2CD
   JMP SMW_Spr86_Draw_CheckMarioTile     ; $32F2CF
-CODE_32F2D2:
+SMW_Spr86_Draw_CheckMarioTile_Return_3:
   RTS                                   ; $32F2D2
-DATA_32F2D3:
+SMW_Spr86_Draw_Table:
 ; data, 2 bytes (extent guessed); from read at $32F1D3
   incbin "!baserom":$1972D3..$1972D5    ; $32F2D3-$32F2D4 (2 bytes)  same bytes as USA $32:F2D3; USA evidence: read at $32:F1B0 ADC $F2D5,x, $32:F1D3 ADC $F2D3,x; 2 tables; emulator reads every byte
-DATA_32F2D5:
+SMW_Spr86_Draw_Table_2:
 ; data, 2 bytes (extent guessed); from read at $32F1B0
   incbin "!baserom":$1972D5..$1972D7    ; $32F2D5-$32F2D6 (2 bytes)
 
 SMW_Spr86_SpawnExtSpr0E:
   LDY.b #$07                            ; $32F2D7  free extended slot = type $0E at the sprite, Y speed $D0, X speed -$B6
-CODE_32F2D9:
+SMW_Spr86_SpawnExtSpr0E_Loop:
   LDA.w $170B,y                         ; $32F2D9
-  BEQ CODE_32F2E2                       ; $32F2DC
+  BEQ SMW_Spr86_SpawnExtSpr0E_SetExtSprite; $32F2DC
   DEY                                   ; $32F2DE
-  BPL CODE_32F2D9                       ; $32F2DF
+  BPL SMW_Spr86_SpawnExtSpr0E_Loop      ; $32F2DF
   RTS                                   ; $32F2E1
-CODE_32F2E2:
+SMW_Spr86_SpawnExtSpr0E_SetExtSprite:
   LDA.b #$0E                            ; $32F2E2
   STA.w $170B,y                         ; $32F2E4
   LDA.b #$01                            ; $32F2E7
@@ -15019,10 +15019,10 @@ SMW_Spr8A_MainBody:
 
 SMW_Spr8A_Main:
   LDA.w $15AC,x                         ; $32F317
-  BEQ CODE_32F321                       ; $32F31A
+  BEQ SMW_Spr8A_Main_CallSpr8A_Draw     ; $32F31A
   LDA.b #$04                            ; $32F31C
   STA.w $1602,x                         ; $32F31E
-CODE_32F321:
+SMW_Spr8A_Main_CallSpr8A_Draw:
   JSR SMW_Spr8A_Draw                    ; $32F321
   JSR SMW_SprApplyXSpeed_B32            ; $32F324
   JSR SMW_SprApplyYSpeed_B32            ; $32F327
@@ -15032,13 +15032,13 @@ CODE_32F321:
   STA.b $AA,x                           ; $32F32F
   LDA.b $C2,x                           ; $32F331
   JSL SMW_JumpEngine                    ; $32F333
-DATA_32F337:
+SMW_Spr8A_Main_Ptrs:
   dw SMW_Spr8A_State_00                 ; $32F337
   dw SMW_Spr8A_State_01                 ; $32F339
   incbin "!baserom":$19733B..$19733C    ; $32F33B-$32F33B (1 bytes)
-DATA_32F33C:
+SMW_Spr8A_State_00_1570Table:
   incbin "!baserom":$19733C..$197340    ; $32F33C-$32F33F (4 bytes)  read at $32:F37A (data bank worked out from the routine's other reads), up to the next known address; 4 of 4 bytes read in the emulator
-DATA_32F340:
+SMW_Spr8A_State_00_SprXSpeedTable:
   incbin "!baserom":$197340..$197342    ; $32F340-$32F341 (2 bytes)  read at $32:F345 (data bank worked out from the routine's other reads), up to the next known address; 2 of 2 bytes read in the emulator
 SMW_Spr8A_State_00:
   LDY.w $157C,x                         ; $32F342
@@ -15046,10 +15046,10 @@ SMW_Spr8A_State_00:
   STA.b $B6,x                           ; $32F348
   STZ.w $1602,x                         ; $32F34A
   LDA.b $AA,x                           ; $32F34D
-  BMI CODE_32F370                       ; $32F34F
+  BMI SMW_Spr8A_State_00_Return         ; $32F34F
   LDA.b $D8,x                           ; $32F351
   CMP.b #$E8                            ; $32F353
-  BCC CODE_32F370                       ; $32F355
+  BCC SMW_Spr8A_State_00_Return         ; $32F355
   AND.b #$F8                            ; $32F357
   STA.b $D8,x                           ; $32F359
   LDA.b #$F0                            ; $32F35B
@@ -15058,13 +15058,13 @@ SMW_Spr8A_State_00:
   CLC                                   ; $32F361
   ADC.b #$30                            ; $32F362
   CMP.b #$60                            ; $32F364
-  BCC CODE_32F381                       ; $32F366
+  BCC SMW_Spr8A_State_00_Check154C      ; $32F366
   LDA.w $1570,x                         ; $32F368
-  BEQ CODE_32F371                       ; $32F36B
+  BEQ SMW_Spr8A_State_00_IncSprState    ; $32F36B
   DEC.w $1570,x                         ; $32F36D
-CODE_32F370:
+SMW_Spr8A_State_00_Return:
   RTS                                   ; $32F370
-CODE_32F371:
+SMW_Spr8A_State_00_IncSprState:
   INC.b $C2,x                           ; $32F371
   JSL SMW_GetRandom                     ; $32F373
   AND.b #$03                            ; $32F377
@@ -15072,39 +15072,39 @@ CODE_32F371:
   LDA.w $F33C,y                         ; $32F37A
   STA.w $1570,x                         ; $32F37D
   RTS                                   ; $32F380
-CODE_32F381:
+SMW_Spr8A_State_00_Check154C:
   LDA.w $154C,x                         ; $32F381
-  BNE CODE_32F38E                       ; $32F384
+  BNE SMW_Spr8A_State_00_Return_2       ; $32F384
   JSR SMW_Spr8A_TurnAround              ; $32F386
   LDA.b #$10                            ; $32F389
   STA.w $154C,x                         ; $32F38B
-CODE_32F38E:
+SMW_Spr8A_State_00_Return_2:
   RTS                                   ; $32F38E
 SMW_Spr8A_State_01:
   STZ.b $AA,x                           ; $32F38F
   STZ.b $B6,x                           ; $32F391
   STZ.w $1602,x                         ; $32F393
   LDA.w $1540,x                         ; $32F396
-  BEQ CODE_32F3A3                       ; $32F399
+  BEQ SMW_Spr8A_State_01_Check1570      ; $32F399
   CMP.b #$08                            ; $32F39B
-  BCS CODE_32F3A2                       ; $32F39D
+  BCS SMW_Spr8A_State_01_Return         ; $32F39D
   INC.w $1602,x                         ; $32F39F
-CODE_32F3A2:
+SMW_Spr8A_State_01_Return:
   RTS                                   ; $32F3A2
-CODE_32F3A3:
+SMW_Spr8A_State_01_Check1570:
   LDA.w $1570,x                         ; $32F3A3
-  BEQ CODE_32F3B7                       ; $32F3A6
+  BEQ SMW_Spr8A_State_01_ClearSprState  ; $32F3A6
   DEC.w $1570,x                         ; $32F3A8
   JSL SMW_GetRandom                     ; $32F3AB
   AND.b #$1F                            ; $32F3AF
   ORA.b #$0A                            ; $32F3B1
   STA.w $1540,x                         ; $32F3B3
   RTS                                   ; $32F3B6
-CODE_32F3B7:
+SMW_Spr8A_State_01_ClearSprState:
   STZ.b $C2,x                           ; $32F3B7
   JSL SMW_GetRandom                     ; $32F3B9
   AND.b #$01                            ; $32F3BD
-  BNE CODE_32F3CE                       ; $32F3BF
+  BNE SMW_Spr8A_TurnAround_CallGetRandom; $32F3BF
 
 SMW_Spr8A_TurnAround:
   LDA.w $157C,x                         ; $32F3C1  flip $157C, $15AC = $0A, $1570 = random 2-5
@@ -15112,23 +15112,23 @@ SMW_Spr8A_TurnAround:
   STA.w $157C,x                         ; $32F3C6
   LDA.b #$0A                            ; $32F3C9
   STA.w $15AC,x                         ; $32F3CB
-CODE_32F3CE:
+SMW_Spr8A_TurnAround_CallGetRandom:
   JSL SMW_GetRandom                     ; $32F3CE
   AND.b #$03                            ; $32F3D2
   CLC                                   ; $32F3D4
   ADC.b #$02                            ; $32F3D5
   STA.w $1570,x                         ; $32F3D7
   RTS                                   ; $32F3DA
-DATA_32F3DB:
+SMW_Spr8A_Draw_OAMTable:
 ; data, 5 bytes (extent guessed); from read at $32F416
   incbin "!baserom":$1973DB..$1973E0    ; $32F3DB-$32F3DF (5 bytes)  same bytes as USA $32:F3DB; USA evidence: read at $32:F3EE LDA $F3E2,y, $32:F3F4 ORA $F3E0,y, $32:F3FD LDA $F3E6,y, $32:F416 LDA $F3DB,x; 4 tables; emulator reads every table to its end
-DATA_32F3E0:
+SMW_Spr8A_Draw_Temp02Table:
 ; data, 2 bytes (extent guessed); from read at $32F3F4
   incbin "!baserom":$1973E0..$1973E2    ; $32F3E0-$32F3E1 (2 bytes)
-DATA_32F3E2:
+SMW_Spr8A_Draw_Table:
 ; data, 4 bytes (extent guessed); from read at $32F3EE
   incbin "!baserom":$1973E2..$1973E6    ; $32F3E2-$32F3E5 (4 bytes)
-DATA_32F3E6:
+SMW_Spr8A_Draw_Index:
 ; data, 4 bytes (extent guessed); from read at $32F3FD
   incbin "!baserom":$1973E6..$1973EA    ; $32F3E6-$32F3E9 (4 bytes)
 
@@ -15136,14 +15136,14 @@ SMW_Spr8A_Draw:
   TXA                                   ; $32F3EA
   AND.b #$03                            ; $32F3EB
   TAY                                   ; $32F3ED
-  LDA.w DATA_32F3E2,y                   ; $32F3EE
+  LDA.w SMW_Spr8A_Draw_Table,y          ; $32F3EE
   LDY.w $157C,x                         ; $32F3F1
-  ORA.w DATA_32F3E0,y                   ; $32F3F4
+  ORA.w SMW_Spr8A_Draw_Temp02Table,y    ; $32F3F4
   STA.b $02                             ; $32F3F7
   TXA                                   ; $32F3F9
   AND.b #$03                            ; $32F3FA
   TAY                                   ; $32F3FC
-  LDA.w DATA_32F3E6,y                   ; $32F3FD
+  LDA.w SMW_Spr8A_Draw_Index,y          ; $32F3FD
   TAY                                   ; $32F400
   LDA.b $E4,x                           ; $32F401
   SEC                                   ; $32F403
@@ -15156,7 +15156,7 @@ SMW_Spr8A_Draw:
   PHX                                   ; $32F411
   LDA.w $1602,x                         ; $32F412
   TAX                                   ; $32F415
-  LDA.w DATA_32F3DB,x                   ; $32F416
+  LDA.w SMW_Spr8A_Draw_OAMTable,x       ; $32F416
   STA.w $0202,y                         ; $32F419
   PLX                                   ; $32F41C
   LDA.b $02                             ; $32F41D
@@ -15182,38 +15182,38 @@ SMW_Spr8B_Main:
   LDY.b #$04                            ; $32F437
   LDA.w $1570,x                         ; $32F439
   AND.b #$40                            ; $32F43C
-  BEQ CODE_32F442                       ; $32F43E
+  BEQ SMW_Spr8B_Main_SetSprXSpeed       ; $32F43E
   LDY.b #$FE                            ; $32F440
-CODE_32F442:
+SMW_Spr8B_Main_SetSprXSpeed:
   STY.b $B6,x                           ; $32F442
   LDA.b #$FC                            ; $32F444
   STA.b $AA,x                           ; $32F446
   JSR SMW_SprApplyYSpeed_B32            ; $32F448
   LDA.w $1540,x                         ; $32F44B
-  BNE CODE_32F453                       ; $32F44E
+  BNE SMW_Spr8B_Main_CallSpr8B_Draw     ; $32F44E
   JSR SMW_SprApplyXSpeed_B32            ; $32F450
-CODE_32F453:
+SMW_Spr8B_Main_CallSpr8B_Draw:
   JSR SMW_Spr8B_Draw                    ; $32F453
   LDA.b $D8,x                           ; $32F456
   SEC                                   ; $32F458
   SBC.b $1C                             ; $32F459
   CMP.b #$F0                            ; $32F45B
-  BNE CODE_32F462                       ; $32F45D
+  BNE SMW_Spr8B_Main_Return             ; $32F45D
   STZ.w $14C8,x                         ; $32F45F
-CODE_32F462:
+SMW_Spr8B_Main_Return:
   RTS                                   ; $32F462
-DATA_32F463:
+SMW_Spr8B_Draw_Temp00Table:
 ; data, 25 bytes (extent guessed); from read at $32F488
   incbin "!baserom":$197463..$19747C    ; $32F463-$32F47B (25 bytes)  same bytes as USA $32:F463; USA evidence: read at $32:F488 LDA $F463,y; table; emulator reads every byte
 
 SMW_Spr8B_Draw:
   LDA.b $14                             ; $32F47C  frame $151C advanced every 16 frames
   AND.b #$0F                            ; $32F47E
-  BNE CODE_32F485                       ; $32F480
+  BNE SMW_Spr8B_Draw_SetOAM             ; $32F480
   INC.w $151C,x                         ; $32F482
-CODE_32F485:
+SMW_Spr8B_Draw_SetOAM:
   LDY.w $151C,x                         ; $32F485
-  LDA.w DATA_32F463,y                   ; $32F488
+  LDA.w SMW_Spr8B_Draw_Temp00Table,y    ; $32F488
   STA.b $00                             ; $32F48B
   LDY.w $15EA,x                         ; $32F48D
   LDA.b $E4,x                           ; $32F490
@@ -15261,15 +15261,15 @@ SMW_Spr8C_Main:
   STA.w $1B96                           ; $32F4D7
   LDA.b $E4,x                           ; $32F4DA
   AND.b #$10                            ; $32F4DC
-  BNE CODE_32F4E6                       ; $32F4DE
+  BNE SMW_Spr8C_Main_Return             ; $32F4DE
   JSR SMW_Spr8C_DrawFixedTiles          ; $32F4E0
   JSR SMW_Spr8C_SpawnEvery64Frames      ; $32F4E3
-CODE_32F4E6:
+SMW_Spr8C_Main_Return:
   RTS                                   ; $32F4E6
-DATA_32F4E7:
+SMW_Spr8C_DrawFixedTiles_OAMTable:
 ; data, 2 bytes (extent guessed); from read at $32F510
   incbin "!baserom":$1974E7..$1974E9    ; $32F4E7-$32F4E8 (2 bytes)  same bytes as USA $32:F4E7; USA evidence: read at $32:F488 LDA $F463,y, $32:F51C LDA $F4E7,x, $32:F522 LDA $F4E9,x; 2 tables; emulator reads every byte
-DATA_32F4E9:
+SMW_Spr8C_DrawFixedTiles_OAMTable_2:
 ; data, 2 bytes (extent guessed); from read at $32F516
   incbin "!baserom":$1974E9..$1974EB    ; $32F4E9-$32F4EA (2 bytes)
 
@@ -15287,15 +15287,15 @@ SMW_Spr8C_DrawFixedTiles:
   STA.w $0305,y                         ; $32F501
   LDA.b $13                             ; $32F504
   AND.b #$07                            ; $32F506
-  BNE CODE_32F50A                       ; $32F508
-CODE_32F50A:
+  BNE SMW_Spr8C_DrawFixedTiles_SetOAM   ; $32F508
+SMW_Spr8C_DrawFixedTiles_SetOAM:
   PHX                                   ; $32F50A
   LDA.b $C2,x                           ; $32F50B
   AND.b #$01                            ; $32F50D
   TAX                                   ; $32F50F
-  LDA.w DATA_32F4E7,x                   ; $32F510
+  LDA.w SMW_Spr8C_DrawFixedTiles_OAMTable,x; $32F510
   STA.w $0302,y                         ; $32F513
-  LDA.w DATA_32F4E9,x                   ; $32F516
+  LDA.w SMW_Spr8C_DrawFixedTiles_OAMTable_2,x; $32F516
   STA.w $0306,y                         ; $32F519
   LDA.b #$35                            ; $32F51C
   STA.w $0303,y                         ; $32F51E
@@ -15313,20 +15313,20 @@ CODE_32F50A:
 SMW_Spr8C_SpawnEvery64Frames:
   LDA.b $14                             ; $32F532
   AND.b #$3F                            ; $32F534
-  BNE CODE_32F53B                       ; $32F536
+  BNE SMW_Spr8C_SpawnEvery64Frames_Return; $32F536
   JSR SMW_Spr8C_SpawnSprite8B           ; $32F538
-CODE_32F53B:
+SMW_Spr8C_SpawnEvery64Frames_Return:
   RTS                                   ; $32F53B
 
 SMW_Spr8C_SpawnSprite8B:
   LDY.b #$09                            ; $32F53C  free slot 9..0 = sprite $8B at ($BB,$E0), $1540 = $20
-CODE_32F53E:
+SMW_Spr8C_SpawnSprite8B_Loop:
   LDA.w $14C8,y                         ; $32F53E
-  BEQ CODE_32F547                       ; $32F541
+  BEQ SMW_Spr8C_SpawnSprite8B_SetSprID  ; $32F541
   DEY                                   ; $32F543
-  BPL CODE_32F53E                       ; $32F544
+  BPL SMW_Spr8C_SpawnSprite8B_Loop      ; $32F544
   RTS                                   ; $32F546
-CODE_32F547:
+SMW_Spr8C_SpawnSprite8B_SetSprID:
   LDA.b #$8B                            ; $32F547
   STA.w $009E,y                         ; $32F549
   LDA.b #$08                            ; $32F54C
@@ -15380,46 +15380,46 @@ SMW_Spr8D_MainBody:
   PLX                                   ; $32F58F
   PLB                                   ; $32F590
   RTL                                   ; $32F591
-DATA_32F592:
+SMW_Spr8D_DrawFixedTiles_Temp00Table:
 ; data, 10 bytes (extent guessed); from read at $32F5D0
   incbin "!baserom":$197592..$19759C    ; $32F592-$32F59B (10 bytes)  same bytes as USA $32:F59E; USA evidence: read at $32:F5DC LDA $F59E,x, $32:F5E4 LDA $F5A8,x, $32:F5F2 LDA $F5B2,x, $32:F5F8 LDA $F5BC,x and 1 more; 5 tables; emulator reads every byte
-DATA_32F59C:
+SMW_Spr8D_DrawFixedTiles_Table:
 ; data, 10 bytes (extent guessed); from read at $32F5D8
   incbin "!baserom":$19759C..$1975A6    ; $32F59C-$32F5A5 (10 bytes)
-DATA_32F5A6:
+SMW_Spr8D_DrawFixedTiles_OAMTable:
 ; data, 10 bytes (extent guessed); from read at $32F5E6
   incbin "!baserom":$1975A6..$1975B0    ; $32F5A6-$32F5AF (10 bytes)
-DATA_32F5B0:
+SMW_Spr8D_DrawFixedTiles_OAMTable_2:
 ; data, 10 bytes (extent guessed); from read at $32F5EC
   incbin "!baserom":$1975B0..$1975BA    ; $32F5B0-$32F5B9 (10 bytes)
-DATA_32F5BA:
+SMW_Spr8D_DrawFixedTiles_OAMTable_3:
 ; data, 10 bytes (extent guessed); from read at $32F5F2
   incbin "!baserom":$1975BA..$1975C4    ; $32F5BA-$32F5C3 (10 bytes)
 
 SMW_Spr8D_DrawFixedTiles:
   LDA.b $1A                             ; $32F5C4  ten OAM tiles from $32F59E.. tables while $1A < $46
   CMP.b #$46                            ; $32F5C6
-  BCS CODE_32F60C                       ; $32F5C8
+  BCS SMW_Spr8D_DrawFixedTiles_Return   ; $32F5C8
   LDX.b #$09                            ; $32F5CA
   LDY.b #$A0                            ; $32F5CC
-CODE_32F5CE:
+SMW_Spr8D_DrawFixedTiles_Loop:
   STZ.b $02                             ; $32F5CE
-  LDA.w DATA_32F592,x                   ; $32F5D0
+  LDA.w SMW_Spr8D_DrawFixedTiles_Temp00Table,x; $32F5D0
   SEC                                   ; $32F5D3
   SBC.b $1A                             ; $32F5D4
   STA.b $00                             ; $32F5D6
-  LDA.w DATA_32F59C,x                   ; $32F5D8
+  LDA.w SMW_Spr8D_DrawFixedTiles_Table,x; $32F5D8
   SBC.b $1B                             ; $32F5DB
-  BEQ CODE_32F5E1                       ; $32F5DD
+  BEQ SMW_Spr8D_DrawFixedTiles_SetOAM   ; $32F5DD
   INC.b $02                             ; $32F5DF
-CODE_32F5E1:
+SMW_Spr8D_DrawFixedTiles_SetOAM:
   LDA.b $00                             ; $32F5E1
   STA.w $0300,y                         ; $32F5E3
-  LDA.w DATA_32F5A6,x                   ; $32F5E6
+  LDA.w SMW_Spr8D_DrawFixedTiles_OAMTable,x; $32F5E6
   STA.w $0301,y                         ; $32F5E9
-  LDA.w DATA_32F5B0,x                   ; $32F5EC
+  LDA.w SMW_Spr8D_DrawFixedTiles_OAMTable_2,x; $32F5EC
   STA.w $0302,y                         ; $32F5EF
-  LDA.w DATA_32F5BA,x                   ; $32F5F2
+  LDA.w SMW_Spr8D_DrawFixedTiles_OAMTable_3,x; $32F5F2
   STA.w $0303,y                         ; $32F5F5
   PHY                                   ; $32F5F8
   TYA                                   ; $32F5F9
@@ -15435,37 +15435,37 @@ CODE_32F5E1:
   INY                                   ; $32F607
   INY                                   ; $32F608
   DEX                                   ; $32F609
-  BPL CODE_32F5CE                       ; $32F60A
-CODE_32F60C:
+  BPL SMW_Spr8D_DrawFixedTiles_Loop     ; $32F60A
+SMW_Spr8D_DrawFixedTiles_Return:
   RTS                                   ; $32F60C
-DATA_32F60D:
+SMW_PlayerState0A_DrawTilesBit6_OAMTable:
 ; data, 8 bytes (extent guessed); from read at $32F634
   incbin "!baserom":$19760D..$197615    ; $32F60D-$32F614 (8 bytes)  same bytes as USA $32:F619; USA evidence: read at $32:F640 ADC $F619,x, $32:F649 ADC $F621,x, $32:F64F LDA $F629,x, $32:F655 LDA $F631,x; 4 tables; emulator reads every byte
-DATA_32F615:
+SMW_PlayerState0A_DrawTilesBit6_OAMTable_2:
 ; data, 8 bytes (extent guessed); from read at $32F63D
   incbin "!baserom":$197615..$19761D    ; $32F615-$32F61C (8 bytes)
-DATA_32F61D:
+SMW_PlayerState0A_DrawTilesBit6_OAMTable_3:
 ; data, 8 bytes (extent guessed); from read at $32F643
   incbin "!baserom":$19761D..$197625    ; $32F61D-$32F624 (8 bytes)
-DATA_32F625:
+SMW_PlayerState0A_DrawTilesBit6_OAMTable_4:
 ; data, 8 bytes (extent guessed); from read at $32F649
   incbin "!baserom":$197625..$19762D    ; $32F625-$32F62C (8 bytes)
 
 SMW_PlayerState0A_DrawTilesBit6:
   LDX.b #$07                            ; $32F62D  tileset flag ($30A640,$1931) bit 6: eight tiles at ($C0,$70)
   LDY.b #$B0                            ; $32F62F
-CODE_32F631:
+SMW_PlayerState0A_DrawTilesBit6_Loop:
   LDA.b #$C0                            ; $32F631
   CLC                                   ; $32F633
-  ADC.w DATA_32F60D,x                   ; $32F634
+  ADC.w SMW_PlayerState0A_DrawTilesBit6_OAMTable,x; $32F634
   STA.w $0300,y                         ; $32F637
   LDA.b #$70                            ; $32F63A
   CLC                                   ; $32F63C
-  ADC.w DATA_32F615,x                   ; $32F63D
+  ADC.w SMW_PlayerState0A_DrawTilesBit6_OAMTable_2,x; $32F63D
   STA.w $0301,y                         ; $32F640
-  LDA.w DATA_32F61D,x                   ; $32F643
+  LDA.w SMW_PlayerState0A_DrawTilesBit6_OAMTable_3,x; $32F643
   STA.w $0302,y                         ; $32F646
-  LDA.w DATA_32F625,x                   ; $32F649
+  LDA.w SMW_PlayerState0A_DrawTilesBit6_OAMTable_4,x; $32F649
   STA.w $0303,y                         ; $32F64C
   PHY                                   ; $32F64F
   TYA                                   ; $32F650
@@ -15480,53 +15480,53 @@ CODE_32F631:
   INY                                   ; $32F65C
   INY                                   ; $32F65D
   DEX                                   ; $32F65E
-  BPL CODE_32F631                       ; $32F65F
+  BPL SMW_PlayerState0A_DrawTilesBit6_Loop; $32F65F
   RTS                                   ; $32F661
 
 SMW_PlayerState0A_AnimBit7:
   LDA.w $18D9                           ; $32F662  flag bit 7: $18D9 countdown, sounds $0F/$10 at $B0/$01, offset -> SMW_PlayerState0A_DrawTilesBit7
-  BEQ CODE_32F66A                       ; $32F665
+  BEQ SMW_PlayerState0A_AnimBit7_Test   ; $32F665
   DEC.w $18D9                           ; $32F667
-CODE_32F66A:
+SMW_PlayerState0A_AnimBit7_Test:
   CMP.b #$B0                            ; $32F66A
-  BNE CODE_32F673                       ; $32F66C
+  BNE SMW_PlayerState0A_AnimBit7_Test_2 ; $32F66C
   LDY.b #$0F                            ; $32F66E
   STY.w $1DFC                           ; $32F670
-CODE_32F673:
+SMW_PlayerState0A_AnimBit7_Test_2:
   CMP.b #$01                            ; $32F673
-  BNE CODE_32F67C                       ; $32F675
+  BNE SMW_PlayerState0A_AnimBit7_Test_3 ; $32F675
   LDY.b #$10                            ; $32F677
   STY.w $1DFC                           ; $32F679
-CODE_32F67C:
+SMW_PlayerState0A_AnimBit7_Test_3:
   CMP.b #$30                            ; $32F67C
-  BCC CODE_32F68E                       ; $32F67E
+  BCC SMW_PlayerState0A_AnimBit7_CallPlayerState0A_DrawTilesBit7; $32F67E
   CMP.b #$81                            ; $32F680
-  BCC CODE_32F68C                       ; $32F682
+  BCC SMW_PlayerState0A_AnimBit7_Load30 ; $32F682
   CLC                                   ; $32F684
   ADC.b #$4F                            ; $32F685
   EOR.b #$FF                            ; $32F687
   INC                                   ; $32F689
-  BRA CODE_32F68E                       ; $32F68A
-CODE_32F68C:
+  BRA SMW_PlayerState0A_AnimBit7_CallPlayerState0A_DrawTilesBit7; $32F68A
+SMW_PlayerState0A_AnimBit7_Load30:
   LDA.b #$30                            ; $32F68C
-CODE_32F68E:
+SMW_PlayerState0A_AnimBit7_CallPlayerState0A_DrawTilesBit7:
   STA.b $00                             ; $32F68E
   JSR SMW_PlayerState0A_DrawTilesBit7   ; $32F690
   RTS                                   ; $32F693
-DATA_32F694:
+SMW_PlayerState0A_DrawTilesBit7_OAMTable:
 ; data, 12 bytes (extent guessed); from read at $32F6B3
   incbin "!baserom":$197694..$1976A0    ; $32F694-$32F69F (12 bytes)  same bytes as USA $32:F6A0; USA evidence: read at $32:F6BF ADC $F6A0,x, $32:F6CE ADC $F6AC,x; 2 tables; emulator reads every byte
-DATA_32F6A0:
+SMW_PlayerState0A_DrawTilesBit7_OAMTable_2:
 ; data, 12 bytes (extent guessed); from read at $32F6C2
   incbin "!baserom":$1976A0..$1976AC    ; $32F6A0-$32F6AB (12 bytes)
 
 SMW_PlayerState0A_DrawTilesBit7:
   LDX.b #$0B                            ; $32F6AC  twelve tiles $A5 at X $B8, Y $50 - offset
   LDY.b #$B0                            ; $32F6AE
-CODE_32F6B0:
+SMW_PlayerState0A_DrawTilesBit7_Loop:
   LDA.b #$B8                            ; $32F6B0
   CLC                                   ; $32F6B2
-  ADC.w DATA_32F694,x                   ; $32F6B3
+  ADC.w SMW_PlayerState0A_DrawTilesBit7_OAMTable,x; $32F6B3
   STA.w $0200,y                         ; $32F6B6
   LDA.b #$50                            ; $32F6B9
   SEC                                   ; $32F6BB
@@ -15534,7 +15534,7 @@ CODE_32F6B0:
   SEC                                   ; $32F6BE
   SBC.b $00                             ; $32F6BF
   CLC                                   ; $32F6C1
-  ADC.w DATA_32F6A0,x                   ; $32F6C2
+  ADC.w SMW_PlayerState0A_DrawTilesBit7_OAMTable_2,x; $32F6C2
   STA.w $0201,y                         ; $32F6C5
   LDA.b #$A5                            ; $32F6C8
   STA.w $0202,y                         ; $32F6CA
@@ -15553,47 +15553,47 @@ CODE_32F6B0:
   INY                                   ; $32F6DF
   INY                                   ; $32F6E0
   DEX                                   ; $32F6E1
-  BPL CODE_32F6B0                       ; $32F6E2
+  BPL SMW_PlayerState0A_DrawTilesBit7_Loop; $32F6E2
   RTS                                   ; $32F6E4
-DATA_32F6E5:
+SMW_PlayerState0A_Anim_TileLoop_OAMTable:
 ; data, 32 bytes (extent guessed); from read at $32F794
   incbin "!baserom":$1976E5..$197705    ; $32F6E5-$32F704 (32 bytes)  same bytes as USA $32:F6F1; USA evidence: read at $32:F777 LDA $F749,y, $32:F78E LDY $F741,x, $32:F7A0 ADC $F6F1,x, $32:F7A6 LDA $F721,x and 6 more; 6 tables, each to the next table; emulator reads 42 of 104 bytes
-DATA_32F705:
+SMW_PlayerState0A_Anim_TileLoop_OAMTable_2:
 ; data, 8 bytes (extent guessed); from read at $32F7A5
   incbin "!baserom":$197705..$19770D    ; $32F705-$32F70C (8 bytes)
-DATA_32F70D:
+SMW_PlayerState0A_Anim_TileLoop_Table:
 ; data, 8 bytes (extent guessed); from read at $32F7AF
   incbin "!baserom":$19770D..$197715    ; $32F70D-$32F714 (8 bytes)
-DATA_32F715:
+SMW_PlayerState0A_Anim_TileLoop_OAMTable_3:
 ; data, 32 bytes (extent guessed); from read at $32F79A
   incbin "!baserom":$197715..$197735    ; $32F715-$32F734 (32 bytes)
-DATA_32F735:
+SMW_PlayerState0A_Anim_TileLoop_Index:
 ; data, 8 bytes (extent guessed); from read at $32F782
   incbin "!baserom":$197735..$19773D    ; $32F735-$32F73C (8 bytes)
-DATA_32F73D:
+SMW_PlayerState0A_Anim_Temp03Table:
 ; data, 16 bytes (extent guessed); from read at $32F76B
   incbin "!baserom":$19773D..$19774D    ; $32F73D-$32F74C (16 bytes)
 
 SMW_PlayerState0A_Anim:
   LDA.w $18D9                           ; $32F74D  no flag: $18D9 countdown, sounds $0F/$10 at $76/$08, eight tiles at X $B8
-  BEQ CODE_32F755                       ; $32F750
+  BEQ SMW_PlayerState0A_Anim_Test       ; $32F750
   DEC.w $18D9                           ; $32F752
-CODE_32F755:
+SMW_PlayerState0A_Anim_Test:
   CMP.b #$76                            ; $32F755
-  BNE CODE_32F75E                       ; $32F757
+  BNE SMW_PlayerState0A_Anim_Test_2     ; $32F757
   LDY.b #$0F                            ; $32F759
   STY.w $1DFC                           ; $32F75B
-CODE_32F75E:
+SMW_PlayerState0A_Anim_Test_2:
   CMP.b #$08                            ; $32F75E
-  BNE CODE_32F767                       ; $32F760
+  BNE SMW_PlayerState0A_Anim_SetTemp03  ; $32F760
   LDY.b #$10                            ; $32F762
   STY.w $1DFC                           ; $32F764
-CODE_32F767:
+SMW_PlayerState0A_Anim_SetTemp03:
   LSR                                   ; $32F767
   LSR                                   ; $32F768
   LSR                                   ; $32F769
   TAY                                   ; $32F76A
-  LDA.w DATA_32F73D,y                   ; $32F76B
+  LDA.w SMW_PlayerState0A_Anim_Temp03Table,y; $32F76B
   STA.b $03                             ; $32F76E
   LDX.b #$07                            ; $32F770
   LDA.b #$B8                            ; $32F772
@@ -15607,7 +15607,7 @@ CODE_32F767:
 
 SMW_PlayerState0A_Anim_TileLoop:
   STX.b $02                             ; $32F780
-  LDY.w DATA_32F735,x                   ; $32F782
+  LDY.w SMW_PlayerState0A_Anim_TileLoop_Index,x; $32F782
   LDA.b $03                             ; $32F785
   ASL                                   ; $32F787
   ASL                                   ; $32F788
@@ -15616,24 +15616,24 @@ SMW_PlayerState0A_Anim_TileLoop:
   ADC.b $02                             ; $32F78B
   TAX                                   ; $32F78D
   TYA                                   ; $32F78E
-  BMI CODE_32F7C4                       ; $32F78F
+  BMI SMW_PlayerState0A_Anim_TileLoop_SetOAM_2; $32F78F
   LDA.b $00                             ; $32F791
   CLC                                   ; $32F793
-  ADC.w DATA_32F6E5,x                   ; $32F794
+  ADC.w SMW_PlayerState0A_Anim_TileLoop_OAMTable,x; $32F794
   STA.w $0300,y                         ; $32F797
-  LDA.w DATA_32F715,x                   ; $32F79A
+  LDA.w SMW_PlayerState0A_Anim_TileLoop_OAMTable_3,x; $32F79A
   STA.w $0302,y                         ; $32F79D
   LDX.b $02                             ; $32F7A0
   LDA.b $01                             ; $32F7A2
   CLC                                   ; $32F7A4
-  ADC.w DATA_32F705,x                   ; $32F7A5
+  ADC.w SMW_PlayerState0A_Anim_TileLoop_OAMTable_2,x; $32F7A5
   STA.w $0301,y                         ; $32F7A8
   LDA.b $03                             ; $32F7AB
   CMP.b #$03                            ; $32F7AD
-  LDA.w DATA_32F70D,x                   ; $32F7AF
-  BCC CODE_32F7B6                       ; $32F7B2
+  LDA.w SMW_PlayerState0A_Anim_TileLoop_Table,x; $32F7AF
+  BCC SMW_PlayerState0A_Anim_TileLoop_SetOAM; $32F7B2
   EOR.b #$40                            ; $32F7B4
-CODE_32F7B6:
+SMW_PlayerState0A_Anim_TileLoop_SetOAM:
   STA.w $0303,y                         ; $32F7B6
   TYA                                   ; $32F7B9
   LSR                                   ; $32F7BA
@@ -15641,25 +15641,25 @@ CODE_32F7B6:
   TAY                                   ; $32F7BC
   LDA.b #$02                            ; $32F7BD
   STA.w $0460,y                         ; $32F7BF
-  BRA CODE_32F7F5                       ; $32F7C2
-CODE_32F7C4:
+  BRA SMW_PlayerState0A_Anim_TileLoop_Test; $32F7C2
+SMW_PlayerState0A_Anim_TileLoop_SetOAM_2:
   LDA.b $00                             ; $32F7C4
   CLC                                   ; $32F7C6
-  ADC.w DATA_32F6E5,x                   ; $32F7C7
+  ADC.w SMW_PlayerState0A_Anim_TileLoop_OAMTable,x; $32F7C7
   STA.w $0200,y                         ; $32F7CA
-  LDA.w DATA_32F715,x                   ; $32F7CD
+  LDA.w SMW_PlayerState0A_Anim_TileLoop_OAMTable_3,x; $32F7CD
   STA.w $0202,y                         ; $32F7D0
   LDX.b $02                             ; $32F7D3
   LDA.b $01                             ; $32F7D5
   CLC                                   ; $32F7D7
-  ADC.w DATA_32F705,x                   ; $32F7D8
+  ADC.w SMW_PlayerState0A_Anim_TileLoop_OAMTable_2,x; $32F7D8
   STA.w $0201,y                         ; $32F7DB
   LDA.b $03                             ; $32F7DE
   CMP.b #$03                            ; $32F7E0
-  LDA.w DATA_32F70D,x                   ; $32F7E2
-  BCC CODE_32F7E9                       ; $32F7E5
+  LDA.w SMW_PlayerState0A_Anim_TileLoop_Table,x; $32F7E2
+  BCC SMW_PlayerState0A_Anim_TileLoop_SetOAM_3; $32F7E5
   EOR.b #$40                            ; $32F7E7
-CODE_32F7E9:
+SMW_PlayerState0A_Anim_TileLoop_SetOAM_3:
   STA.w $0203,y                         ; $32F7E9
   TYA                                   ; $32F7EC
   LSR                                   ; $32F7ED
@@ -15667,11 +15667,11 @@ CODE_32F7E9:
   TAY                                   ; $32F7EF
   LDA.b #$02                            ; $32F7F0
   STA.w $0420,y                         ; $32F7F2
-CODE_32F7F5:
+SMW_PlayerState0A_Anim_TileLoop_Test:
   DEX                                   ; $32F7F5
-  BMI CODE_32F7FB                       ; $32F7F6
+  BMI SMW_PlayerState0A_Anim_TileLoop_Return; $32F7F6
   JMP SMW_PlayerState0A_Anim_TileLoop   ; $32F7F8
-CODE_32F7FB:
+SMW_PlayerState0A_Anim_TileLoop_Return:
   RTS                                   ; $32F7FB
 
 SMW_RunClusterSprites:
@@ -15684,21 +15684,21 @@ SMW_RunClusterSprites:
 
 SMW_RunClusterSpritesLoop:
   LDX.b #$13                            ; $32F804  20 slots $1892,x
-CODE_32F806:
+SMW_RunClusterSpritesLoop_Loop:
   STX.w $15E9                           ; $32F806
   LDA.w $1892,x                         ; $32F809
-  BEQ CODE_32F811                       ; $32F80C
+  BEQ SMW_RunClusterSpritesLoop_Test    ; $32F80C
   JSR SMW_RunClusterSprite              ; $32F80E
-CODE_32F811:
+SMW_RunClusterSpritesLoop_Test:
   DEX                                   ; $32F811
-  BPL CODE_32F806                       ; $32F812
+  BPL SMW_RunClusterSpritesLoop_Loop    ; $32F812
 SMW_ClusterSpr_00:
   RTS                                   ; $32F814
 ; Jump table indexed by the cluster sprite type $1892,x; entry 2 is $0000 (no cluster sprite 2).
 
 SMW_RunClusterSprite:
   JSL SMW_JumpEngine                    ; $32F815
-DATA_32F819:
+SMW_RunClusterSprite_Ptrs:
   dw SMW_ClusterSpr_00                  ; $32F819
   dw SMW_ClusterSpr_01                  ; $32F81B
   dw $0000                              ; $32F81D
@@ -15709,40 +15709,40 @@ DATA_32F819:
   dw SMW_ClusterSpr_07                  ; $32F827
   dw SMW_ClusterSpr_03                  ; $32F829
   dw SMW_ClusterSpr_09                  ; $32F82B
-DATA_32F82D:
+SMW_ClusterSpr_07_1E2ATable:
   incbin "!baserom":$19782D..$197831    ; $32F82D-$32F830 (4 bytes)  read at $32:F8B6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_ClusterSpr_07:
   LDA.w $190A                           ; $32F831
   STA.w $185E                           ; $32F834
   TXY                                   ; $32F837
-  BNE CODE_32F849                       ; $32F838
+  BNE SMW_ClusterSpr_07_Test            ; $32F838
   DEC.w $190A                           ; $32F83A
   CMP.b #$00                            ; $32F83D
-  BNE CODE_32F849                       ; $32F83F
+  BNE SMW_ClusterSpr_07_Test            ; $32F83F
   INC.w $18BA                           ; $32F841
   LDY.b #$FF                            ; $32F844
   STY.w $190A                           ; $32F846
-CODE_32F849:
+SMW_ClusterSpr_07_Test:
   CMP.b #$00                            ; $32F849
-  BNE CODE_32F892                       ; $32F84B
+  BNE SMW_ClusterSpr_07_Check14         ; $32F84B
   LDA.w $18BF                           ; $32F84D
-  BEQ CODE_32F859                       ; $32F850
+  BEQ SMW_ClusterSpr_07_Check18BA       ; $32F850
   STZ.w $1892,x                         ; $32F852
   STZ.w $18BA                           ; $32F855
   RTS                                   ; $32F858
-CODE_32F859:
+SMW_ClusterSpr_07_Check18BA:
   LDA.w $1E66,x                         ; $32F859
   STA.b $00                             ; $32F85C
   LDA.w $1E52,x                         ; $32F85E
   STA.b $01                             ; $32F861
   LDA.w $18BA                           ; $32F863
   AND.b #$01                            ; $32F866
-  BNE CODE_32F874                       ; $32F868
+  BNE SMW_ClusterSpr_07_Set1E16         ; $32F868
   LDA.w $1E8E,x                         ; $32F86A
   STA.b $00                             ; $32F86D
   LDA.w $1E7A,x                         ; $32F86F
   STA.b $01                             ; $32F872
-CODE_32F874:
+SMW_ClusterSpr_07_Set1E16:
   LDA.b $00                             ; $32F874
   CLC                                   ; $32F876
   ADC.b $1A                             ; $32F877
@@ -15757,7 +15757,7 @@ CODE_32F874:
   LDA.b $1D                             ; $32F88B
   ADC.b #$00                            ; $32F88D
   STA.w $1E2A,x                         ; $32F88F
-CODE_32F892:
+SMW_ClusterSpr_07_Check14:
   TXA                                   ; $32F892
   ASL                                   ; $32F893
   ASL                                   ; $32F894
@@ -15765,7 +15765,7 @@ CODE_32F892:
   STA.b $00                             ; $32F897
   AND.b #$07                            ; $32F899
   ORA.b $9D                             ; $32F89B
-  BNE CODE_32F8BC                       ; $32F89D
+  BNE SMW_ClusterSpr_07_Check185E       ; $32F89D
   LDA.b $00                             ; $32F89F
   AND.b #$20                            ; $32F8A1
   LSR                                   ; $32F8A3
@@ -15781,48 +15781,48 @@ CODE_32F892:
   LDA.w $1E2A,x                         ; $32F8B3
   ADC.w $F82D,y                         ; $32F8B6
   STA.w $1E2A,x                         ; $32F8B9
-CODE_32F8BC:
+SMW_ClusterSpr_07_Check185E:
   LDY.w $185E                           ; $32F8BC
   CPY.b #$20                            ; $32F8BF
-  BCC CODE_32F8EF                       ; $32F8C1
+  BCC SMW_ClusterSpr_07_Return          ; $32F8C1
   CPY.b #$40                            ; $32F8C3
-  BCS CODE_32F8CC                       ; $32F8C5
+  BCS SMW_ClusterSpr_07_Test_2          ; $32F8C5
   TYA                                   ; $32F8C7
   SBC.b #$1F                            ; $32F8C8
-  BRA CODE_32F8D6                       ; $32F8CA
-CODE_32F8CC:
+  BRA SMW_ClusterSpr_07_Next            ; $32F8CA
+SMW_ClusterSpr_07_Test_2:
   CPY.b #$E0                            ; $32F8CC
-  BCC CODE_32F8DA                       ; $32F8CE
+  BCC SMW_ClusterSpr_07_CallClusterSprContactEvery4; $32F8CE
   TYA                                   ; $32F8D0
   SBC.b #$E0                            ; $32F8D1
   EOR.b #$1F                            ; $32F8D3
   INC                                   ; $32F8D5
-CODE_32F8D6:
+SMW_ClusterSpr_07_Next:
   LSR                                   ; $32F8D6
   LSR                                   ; $32F8D7
-  BRA CODE_32F8DF                       ; $32F8D8
-CODE_32F8DA:
+  BRA SMW_ClusterSpr_07_Set190B         ; $32F8D8
+SMW_ClusterSpr_07_CallClusterSprContactEvery4:
   JSR SMW_ClusterSprContactEvery4       ; $32F8DA
   LDA.b #$08                            ; $32F8DD
-CODE_32F8DF:
+SMW_ClusterSpr_07_Set190B:
   STA.w $190B                           ; $32F8DF
   CPX.b #$00                            ; $32F8E2
-  BNE CODE_32F8EA                       ; $32F8E4
+  BNE SMW_ClusterSpr_07_CallDrawClusterSprTile; $32F8E4
   JSL SMW_QueuePalette190B              ; $32F8E6
-CODE_32F8EA:
+SMW_ClusterSpr_07_CallDrawClusterSprTile:
   LDA.b #$0F                            ; $32F8EA
   JSR SMW_DrawClusterSprTile            ; $32F8EC
-CODE_32F8EF:
+SMW_ClusterSpr_07_Return:
   RTS                                   ; $32F8EF
-DATA_32F8F0:
+SMW_ClusterSpr_07_Data:
   incbin "!baserom":$1978F0..$197910    ; $32F8F0-$32F90F (32 bytes)  same bytes as USA $32:F8FC; USA evidence: $F8FC/$F904: 8 each, X = tile | $185E (0-7) at $32:F972/$F97D; $F90C: 16 entries, Y = $0F4A>>3 at $32:F92C
 SMW_ClusterSpr_06:
   LDA.w $0F4A,x                         ; $32F910
-  BEQ CODE_32F930                       ; $32F913
+  BEQ SMW_ClusterSpr_06_ClearClusterSprite; $32F913
   LDY.b $9D                             ; $32F915
-  BNE CODE_32F91C                       ; $32F917
+  BNE SMW_ClusterSpr_06_Set185E         ; $32F917
   DEC.w $0F4A,x                         ; $32F919
-CODE_32F91C:
+SMW_ClusterSpr_06_Set185E:
   LSR                                   ; $32F91C
   LSR                                   ; $32F91D
   LSR                                   ; $32F91E
@@ -15835,7 +15835,7 @@ CODE_32F91C:
   JSR SMW_ClusterSpr06_Draw             ; $32F92B
   PLX                                   ; $32F92E
   RTS                                   ; $32F92F
-CODE_32F930:
+SMW_ClusterSpr_06_ClearClusterSprite:
   STZ.w $1892,x                         ; $32F930
   RTS                                   ; $32F933
 
@@ -15857,7 +15857,7 @@ SMW_ClusterSpr06_Draw:
   LDX.b #$00                            ; $32F954
   JSR SMW_SprGetDrawInfo_B32            ; $32F956
   LDX.b #$01                            ; $32F959
-CODE_32F95B:
+SMW_ClusterSpr06_Draw_Loop:
   PHX                                   ; $32F95B
   LDA.b $00                             ; $32F95C
   STA.w $0300,y                         ; $32F95E
@@ -15865,7 +15865,7 @@ CODE_32F95B:
   ORA.w $185E                           ; $32F962
   TAX                                   ; $32F965
   LDA.w $F8F0,x                         ; $32F966
-  BMI CODE_32F987                       ; $32F969
+  BMI SMW_ClusterSpr06_Draw_Test        ; $32F969
   CLC                                   ; $32F96B
   ADC.b $01                             ; $32F96C
   STA.w $0301,y                         ; $32F96E
@@ -15881,33 +15881,33 @@ CODE_32F95B:
   ORA.b $64                             ; $32F980
   ORA.b #$05                            ; $32F982
   STA.w $0303,y                         ; $32F984
-CODE_32F987:
+SMW_ClusterSpr06_Draw_Test:
   PLX                                   ; $32F987
   INY                                   ; $32F988
   INY                                   ; $32F989
   INY                                   ; $32F98A
   INY                                   ; $32F98B
   DEX                                   ; $32F98C
-  BPL CODE_32F95B                       ; $32F98D
+  BPL SMW_ClusterSpr06_Draw_Loop        ; $32F98D
   LDX.b #$00                            ; $32F98F
   LDY.b #$02                            ; $32F991
   LDA.b #$01                            ; $32F993
   JSL SMW_FinishOAMWrite_Long           ; $32F995
   RTS                                   ; $32F999
-CODE_32F99A:
+SMW_ClusterSpr06_MarioContact_ClearClusterSprite:
   STZ.w $1892,x                         ; $32F99A
   RTS                                   ; $32F99D
-DATA_32F99E:
+SMW_ClusterSpr06_MarioContact_Temp05Table:
   incbin "!baserom":$19799E..$1979A2    ; $32F99E-$32F9A1 (4 bytes)  read at $32:F9CA (data bank worked out from the routine's other reads), up to the next known address; 2 of 4 bytes read in the emulator
 
 SMW_ClusterSpr06_MarioContact:
   TXA                                   ; $32F9A2  every 4th frame per slot, once $0F4A,x >= $10
   EOR.b $13                             ; $32F9A3
   AND.b #$03                            ; $32F9A5
-  BNE CODE_32F9F2                       ; $32F9A7
+  BNE SMW_ClusterSprHurtMario_Return    ; $32F9A7
   LDA.w $0F4A,x                         ; $32F9A9
   CMP.b #$10                            ; $32F9AC
-  BCC CODE_32F9F2                       ; $32F9AE
+  BCC SMW_ClusterSprHurtMario_Return    ; $32F9AE
   LDA.w $1E16,x                         ; $32F9B0
   CLC                                   ; $32F9B3
   ADC.b #$02                            ; $32F9B4
@@ -15929,31 +15929,31 @@ SMW_ClusterSpr06_MarioContact:
   STA.b $0B                             ; $32F9D8
   JSL SMW_GetMarioClipping              ; $32F9DA
   JSL SMW_CheckForContact               ; $32F9DE
-  BCC CODE_32F9F2                       ; $32F9E2
+  BCC SMW_ClusterSprHurtMario_Return    ; $32F9E2
   LDA.w $1490                           ; $32F9E4
-  BNE CODE_32F99A                       ; $32F9E7
+  BNE SMW_ClusterSpr06_MarioContact_ClearClusterSprite; $32F9E7
 
 SMW_ClusterSprHurtMario:
   LDA.w $187A                           ; $32F9E9  riding Yoshi: SMW_KnockMarioOffYoshi, else SMW_HurtPlayer
-  BNE CODE_32F9F3                       ; $32F9EC
+  BNE SMW_ClusterSprHurtMario_GoToKnockMarioOffYoshi; $32F9EC
   JSL SMW_HurtPlayer                    ; $32F9EE
-CODE_32F9F2:
+SMW_ClusterSprHurtMario_Return:
   RTS                                   ; $32F9F2
-CODE_32F9F3:
+SMW_ClusterSprHurtMario_GoToKnockMarioOffYoshi:
   JMP SMW_KnockMarioOffYoshi            ; $32F9F3
-DATA_32F9F6:
+SMW_ClusterSpr_05_Data:
   incbin "!baserom":$1979F6..$197A0A    ; $32F9F6-$32FA09 (20 bytes)  same bytes as USA $32:FA02; USA evidence: read at $32:FA23 AND $FA02,y, $32:FA2B LDY $FA0A,x, $32:FA48 LDA $FA0E,x, $32:FA4E LDA $FA12,x; 4 tables, each to the next table; not read in the emulator runs
 SMW_ClusterSpr_05:
   LDA.b $9D                             ; $32FA0A
-  BNE CODE_32FA1F                       ; $32FA0C
+  BNE SMW_ClusterSpr_05_SetOAM          ; $32FA0C
   JSL SMW_GetRandom                     ; $32FA0E
   AND.b #$07                            ; $32FA12
   TAY                                   ; $32FA14
   LDA.b $13                             ; $32FA15
   AND.w $F9F6,y                         ; $32FA17
-  BNE CODE_32FA1F                       ; $32FA1A
+  BNE SMW_ClusterSpr_05_SetOAM          ; $32FA1A
   INC.w $0F4A,x                         ; $32FA1C
-CODE_32FA1F:
+SMW_ClusterSpr_05_SetOAM:
   LDY.w $F9FE,x                         ; $32FA1F
   LDA.w $1E16,x                         ; $32FA22
   SEC                                   ; $32FA25
@@ -15982,7 +15982,7 @@ CODE_32FA1F:
   PLY                                   ; $32FA52
   LDA.w $0300,y                         ; $32FA53
   CMP.b #$F0                            ; $32FA56
-  BCC CODE_32FA77                       ; $32FA58
+  BCC SMW_ClusterSpr_05_Return          ; $32FA58
   LDA.w $0300,y                         ; $32FA5A
   STA.w $03EC                           ; $32FA5D
   LDA.w $0301,y                         ; $32FA60
@@ -15993,25 +15993,25 @@ CODE_32FA1F:
   STA.w $03EF                           ; $32FA6F
   LDA.b #$03                            ; $32FA72
   STA.w $049B                           ; $32FA74
-CODE_32FA77:
+SMW_ClusterSpr_05_Return:
   RTS                                   ; $32FA77
-DATA_32FA78:
+SMW_ClusterSpr_04_Temp01Table:
   incbin "!baserom":$197A78..$197A8C    ; $32FA78-$32FA8B (20 bytes)  same bytes as USA $32:FA84; USA evidence: 10 words, read at $32:FAF6/$FAFF with X = $0F72*2
 SMW_ClusterSpr_04:
   LDY.w $0F86,x                         ; $32FA8C
   LDA.w $0FBA,y                         ; $32FA8F
-  BEQ CODE_32FA98                       ; $32FA92
+  BEQ SMW_ClusterSpr_04_CheckSpritesLocked; $32FA92
   STZ.w $1892,x                         ; $32FA94
   RTS                                   ; $32FA97
-CODE_32FA98:
+SMW_ClusterSpr_04_CheckSpritesLocked:
   LDA.b $9D                             ; $32FA98
-  BNE CODE_32FAE4                       ; $32FA9A
+  BNE SMW_ClusterSpr_04_SetTemp00       ; $32FA9A
   LDA.w $0F4A,x                         ; $32FA9C
-  BEQ CODE_32FAE4                       ; $32FA9F
+  BEQ SMW_ClusterSpr_04_SetTemp00       ; $32FA9F
   STZ.b $00                             ; $32FAA1
-  BPL CODE_32FAA7                       ; $32FAA3
+  BPL SMW_ClusterSpr_04_Set0FAE         ; $32FAA3
   DEC.b $00                             ; $32FAA5
-CODE_32FAA7:
+SMW_ClusterSpr_04_Set0FAE:
   CLC                                   ; $32FAA7
   ADC.w $0FAE,y                         ; $32FAA8
   STA.w $0FAE,y                         ; $32FAAB
@@ -16031,7 +16031,7 @@ CODE_32FAA7:
   ADC.w #$0080                          ; $32FACA
   CMP.w #$0200                          ; $32FACD
   SEP.b #$20                            ; $32FAD0
-  BCC CODE_32FAE4                       ; $32FAD2
+  BCC SMW_ClusterSpr_04_SetTemp00       ; $32FAD2
   LDA.b #$01                            ; $32FAD4
   STA.w $0FBA,y                         ; $32FAD6
   PHX                                   ; $32FAD9
@@ -16039,7 +16039,7 @@ CODE_32FAA7:
   STZ.w $1938,x                         ; $32FADD
   PLX                                   ; $32FAE0
   DEC.w $18BA                           ; $32FAE1
-CODE_32FAE4:
+SMW_ClusterSpr_04_SetTemp00:
   PHX                                   ; $32FAE4
   LDA.w $0F72,x                         ; $32FAE5
   ASL                                   ; $32FAE8
@@ -16076,7 +16076,7 @@ CODE_32FAE4:
   STA.w $4202                           ; $32FB29
   LDA.b #$50                            ; $32FB2C
   LDY.b $05                             ; $32FB2E
-  BNE CODE_32FB41                       ; $32FB30
+  BNE SMW_ClusterSpr_04_CheckTemp01     ; $32FB30
   STA.w $4203                           ; $32FB32
   NOP                                   ; $32FB35
   NOP                                   ; $32FB36
@@ -16085,18 +16085,18 @@ CODE_32FAE4:
   ASL.w $4216                           ; $32FB39
   LDA.w $4217                           ; $32FB3C
   ADC.b #$00                            ; $32FB3F
-CODE_32FB41:
+SMW_ClusterSpr_04_CheckTemp01:
   LSR.b $01                             ; $32FB41
-  BCC CODE_32FB48                       ; $32FB43
+  BCC SMW_ClusterSpr_04_SetWRMPYA       ; $32FB43
   EOR.b #$FF                            ; $32FB45
   INC                                   ; $32FB47
-CODE_32FB48:
+SMW_ClusterSpr_04_SetWRMPYA:
   STA.b $04                             ; $32FB48
   LDA.b $06                             ; $32FB4A
   STA.w $4202                           ; $32FB4C
   LDA.b #$50                            ; $32FB4F
   LDY.b $07                             ; $32FB51
-  BNE CODE_32FB64                       ; $32FB53
+  BNE SMW_ClusterSpr_04_CheckTemp03     ; $32FB53
   STA.w $4203                           ; $32FB55
   NOP                                   ; $32FB58
   NOP                                   ; $32FB59
@@ -16105,20 +16105,20 @@ CODE_32FB48:
   ASL.w $4216                           ; $32FB5C
   LDA.w $4217                           ; $32FB5F
   ADC.b #$00                            ; $32FB62
-CODE_32FB64:
+SMW_ClusterSpr_04_CheckTemp03:
   LSR.b $03                             ; $32FB64
-  BCC CODE_32FB6B                       ; $32FB66
+  BCC SMW_ClusterSpr_04_CheckTemp04     ; $32FB66
   EOR.b #$FF                            ; $32FB68
   INC                                   ; $32FB6A
-CODE_32FB6B:
+SMW_ClusterSpr_04_CheckTemp04:
   STA.b $06                             ; $32FB6B
   LDX.w $15E9                           ; $32FB6D
   LDY.w $0F86,x                         ; $32FB70
   STZ.b $00                             ; $32FB73
   LDA.b $04                             ; $32FB75
-  BPL CODE_32FB7B                       ; $32FB77
+  BPL SMW_ClusterSpr_04_Set1E16         ; $32FB77
   DEC.b $00                             ; $32FB79
-CODE_32FB7B:
+SMW_ClusterSpr_04_Set1E16:
   CLC                                   ; $32FB7B
   ADC.w $0FB2,y                         ; $32FB7C
   STA.w $1E16,x                         ; $32FB7F
@@ -16127,9 +16127,9 @@ CODE_32FB7B:
   STA.w $1E3E,x                         ; $32FB87
   STZ.b $01                             ; $32FB8A
   LDA.b $06                             ; $32FB8C
-  BPL CODE_32FB92                       ; $32FB8E
+  BPL SMW_ClusterSpr_04_Set1E02         ; $32FB8E
   DEC.b $01                             ; $32FB90
-CODE_32FB92:
+SMW_ClusterSpr_04_Set1E02:
   CLC                                   ; $32FB92
   ADC.w $0FB6,y                         ; $32FB93
   STA.w $1E02,x                         ; $32FB96
@@ -16142,34 +16142,34 @@ SMW_ClusterSprContactEvery4:
   TXA                                   ; $32FBA4  every 4th frame per slot: SMW_ClusterSprMarioContact
   EOR.b $13                             ; $32FBA5
   AND.b #$03                            ; $32FBA7
-  BNE CODE_32FBAE                       ; $32FBA9
+  BNE SMW_ClusterSprContactEvery4_Return; $32FBA9
   JSR SMW_ClusterSprMarioContact        ; $32FBAB
-CODE_32FBAE:
+SMW_ClusterSprContactEvery4_Return:
   RTS                                   ; $32FBAE
-DATA_32FBAF:
+SMW_ClusterSpr03_Idle_1E66Table:
   incbin "!baserom":$197BAF..$197BB1    ; $32FBAF-$32FBB0 (2 bytes)  read at $32:FCF6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_32FBB1:
+SMW_ClusterSpr03_Idle_Limit:
   incbin "!baserom":$197BB1..$197BB3    ; $32FBB1-$32FBB2 (2 bytes)  read at $32:FCFC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
-DATA_32FBB3:
+SMW_DrawClusterSprTile_OAMTable:
   incbin "!baserom":$197BB3..$197BBB    ; $32FBB3-$32FBBA (8 bytes)  read at $32:FD64 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_ClusterSpr_03:
   CPX.b #$00                            ; $32FBBB
-  BEQ CODE_32FBC2                       ; $32FBBD
+  BEQ SMW_ClusterSpr_03_CheckFrameCounter; $32FBBD
   JMP SMW_ClusterSpr03_Main             ; $32FBBF
-CODE_32FBC2:
+SMW_ClusterSpr_03_CheckFrameCounter:
   LDA.b $13                             ; $32FBC2
   AND.b #$07                            ; $32FBC4
   ORA.b $9D                             ; $32FBC6
-  BNE CODE_32FC32                       ; $32FBC8
+  BNE SMW_ClusterSpr_03_Read15E9        ; $32FBC8
   JSL SMW_GetRandom                     ; $32FBCA
   AND.b #$1F                            ; $32FBCE
   CMP.b #$14                            ; $32FBD0
-  BCC CODE_32FBD6                       ; $32FBD2
+  BCC SMW_ClusterSpr_03_Check0F86       ; $32FBD2
   SBC.b #$14                            ; $32FBD4
-CODE_32FBD6:
+SMW_ClusterSpr_03_Check0F86:
   TAX                                   ; $32FBD6
   LDA.w $0F86,x                         ; $32FBD7
-  BNE CODE_32FC32                       ; $32FBDA
+  BNE SMW_ClusterSpr_03_Read15E9        ; $32FBDA
   INC.w $0F86,x                         ; $32FBDC
   LDA.b #$20                            ; $32FBDF
   STA.w $0F9A,x                         ; $32FBE1
@@ -16208,36 +16208,36 @@ CODE_32FBD6:
   STA.w $1E52,x                         ; $32FC2A
   LDA.b $01                             ; $32FC2D
   STA.w $1E66,x                         ; $32FC2F
-CODE_32FC32:
+SMW_ClusterSpr_03_Read15E9:
   LDX.w $15E9                           ; $32FC32
 
 SMW_ClusterSpr03_Main:
   LDA.b $9D                             ; $32FC35  timer $0F9A; moving when $0F86 set, else SMW_ClusterSpr03_Idle
-  BNE CODE_32FC41                       ; $32FC37
+  BNE SMW_ClusterSpr03_Main_Check0F86   ; $32FC37
   LDA.w $0F9A,x                         ; $32FC39
-  BEQ CODE_32FC41                       ; $32FC3C
+  BEQ SMW_ClusterSpr03_Main_Check0F86   ; $32FC3C
   DEC.w $0F9A,x                         ; $32FC3E
-CODE_32FC41:
+SMW_ClusterSpr03_Main_Check0F86:
   LDA.w $0F86,x                         ; $32FC41
-  BNE CODE_32FC49                       ; $32FC44
+  BNE SMW_ClusterSpr03_Main_CheckSpritesLocked; $32FC44
   JMP SMW_ClusterSpr03_Idle             ; $32FC46
-CODE_32FC49:
+SMW_ClusterSpr03_Main_CheckSpritesLocked:
   LDA.b $9D                             ; $32FC49
   BNE SMW_ClusterSprDrawIfNear          ; $32FC4B
   LDA.w $0F9A,x                         ; $32FC4D
-  BNE CODE_32FC6C                       ; $32FC50
+  BNE SMW_ClusterSpr03_Main_Check1E02   ; $32FC50
   JSR SMW_ClusterSprApplyXSpeed         ; $32FC52
   JSR SMW_ClusterSprApplyYSpeed         ; $32FC55
   TXA                                   ; $32FC58
   EOR.b $13                             ; $32FC59
   AND.b #$03                            ; $32FC5B
-  BNE CODE_32FC6C                       ; $32FC5D
+  BNE SMW_ClusterSpr03_Main_Check1E02   ; $32FC5D
   JSR SMW_ClusterSprMarioContact        ; $32FC5F
   LDA.w $1E52,x                         ; $32FC62
   CMP.b #$E1                            ; $32FC65
-  BMI CODE_32FC6C                       ; $32FC67
+  BMI SMW_ClusterSpr03_Main_Check1E02   ; $32FC67
   DEC.w $1E52,x                         ; $32FC69
-CODE_32FC6C:
+SMW_ClusterSpr03_Main_Check1E02:
   LDA.w $1E02,x                         ; $32FC6C
   AND.b #$FC                            ; $32FC6F
   CMP.w $0F72,x                         ; $32FC71
@@ -16260,7 +16260,7 @@ SMW_ClusterSprDrawIfNear:
   ADC.w #$0040                          ; $32FC93
   CMP.w #$0180                          ; $32FC96
   SEP.b #$20                            ; $32FC99
-  BCS CODE_32FCCC                       ; $32FC9B
+  BCS SMW_ClusterSprDrawIfNear_Return   ; $32FC9B
   LDA.b #$02                            ; $32FC9D
   JSR SMW_DrawClusterSprTile            ; $32FC9F
   LDA.w $1E02,x                         ; $32FCA2
@@ -16272,21 +16272,21 @@ SMW_ClusterSprDrawIfNear:
   SBC.b $1D                             ; $32FCAE
   PLP                                   ; $32FCB0
   ADC.b #$00                            ; $32FCB1
-  BNE CODE_32FCCD                       ; $32FCB3
+  BNE SMW_ClusterSprDrawIfNear_SetOAM   ; $32FCB3
   LDA.w $1E16,x                         ; $32FCB5
   CMP.b $1A                             ; $32FCB8
   LDA.w $1E3E,x                         ; $32FCBA
   SBC.b $1B                             ; $32FCBD
-  BEQ CODE_32FCCC                       ; $32FCBF
+  BEQ SMW_ClusterSprDrawIfNear_Return   ; $32FCBF
   LDA.w $FF3E,x                         ; $32FCC1
   LSR                                   ; $32FCC4
   LSR                                   ; $32FCC5
   TAY                                   ; $32FCC6
   LDA.b #$03                            ; $32FCC7
   STA.w $0460,y                         ; $32FCC9
-CODE_32FCCC:
+SMW_ClusterSprDrawIfNear_Return:
   RTS                                   ; $32FCCC
-CODE_32FCCD:
+SMW_ClusterSprDrawIfNear_SetOAM:
   LDY.w $FF3E,x                         ; $32FCCD
   LDA.b #$F0                            ; $32FCD0
   STA.w $0301,y                         ; $32FCD2
@@ -16294,15 +16294,15 @@ CODE_32FCCD:
 
 SMW_ClusterSpr03_Idle:
   LDA.b $9D                             ; $32FCD6
-  BNE CODE_32FD3A                       ; $32FCD8
+  BNE SMW_ClusterSpr03_Idle_Load0E      ; $32FCD8
   LDA.w $1892,x                         ; $32FCDA
   CMP.b #$08                            ; $32FCDD
-  BEQ CODE_32FD3A                       ; $32FCDF
+  BEQ SMW_ClusterSpr03_Idle_Load0E      ; $32FCDF
   LDA.w $0F9A,x                         ; $32FCE1
-  BNE CODE_32FD0E                       ; $32FCE4
+  BNE SMW_ClusterSpr03_Idle_CallClusterSprApplyXSpeed; $32FCE4
   LDA.b $13                             ; $32FCE6
   AND.b #$01                            ; $32FCE8
-  BNE CODE_32FD0E                       ; $32FCEA
+  BNE SMW_ClusterSpr03_Idle_CallClusterSprApplyXSpeed; $32FCEA
   LDA.w $0F4A,x                         ; $32FCEC
   AND.b #$01                            ; $32FCEF
   TAY                                   ; $32FCF1
@@ -16311,18 +16311,18 @@ SMW_ClusterSpr03_Idle:
   ADC.w $FBAF,y                         ; $32FCF6
   STA.w $1E66,x                         ; $32FCF9
   CMP.w $FBB1,y                         ; $32FCFC
-  BNE CODE_32FD0E                       ; $32FCFF
+  BNE SMW_ClusterSpr03_Idle_CallClusterSprApplyXSpeed; $32FCFF
   INC.w $0F4A,x                         ; $32FD01
   LDA.w $148D                           ; $32FD04
   AND.b #$FF                            ; $32FD07
   ORA.b #$3F                            ; $32FD09
   STA.w $0F9A,x                         ; $32FD0B
-CODE_32FD0E:
+SMW_ClusterSpr03_Idle_CallClusterSprApplyXSpeed:
   JSR SMW_ClusterSprApplyXSpeed         ; $32FD0E
   TXA                                   ; $32FD11
   EOR.b $13                             ; $32FD12
   AND.b #$03                            ; $32FD14
-  BNE CODE_32FD3A                       ; $32FD16
+  BNE SMW_ClusterSpr03_Idle_Load0E      ; $32FD16
   STZ.b $00                             ; $32FD18
   LDY.b #$01                            ; $32FD1A
   TXA                                   ; $32FD1C
@@ -16331,10 +16331,10 @@ CODE_32FD0E:
   ASL                                   ; $32FD1F
   ADC.b $13                             ; $32FD20
   AND.b #$40                            ; $32FD22
-  BEQ CODE_32FD2A                       ; $32FD24
+  BEQ SMW_ClusterSpr03_Idle_Set1E02     ; $32FD24
   LDY.b #$FF                            ; $32FD26
   DEC.b $00                             ; $32FD28
-CODE_32FD2A:
+SMW_ClusterSpr03_Idle_Set1E02:
   TYA                                   ; $32FD2A
   CLC                                   ; $32FD2B
   ADC.w $1E02,x                         ; $32FD2C
@@ -16342,7 +16342,7 @@ CODE_32FD2A:
   LDA.b $00                             ; $32FD32
   ADC.w $1E2A,x                         ; $32FD34
   STA.w $1E2A,x                         ; $32FD37
-CODE_32FD3A:
+SMW_ClusterSpr03_Idle_Load0E:
   LDA.b #$0E                            ; $32FD3A
 
 SMW_DrawClusterSprTile:
@@ -16374,9 +16374,9 @@ SMW_DrawClusterSprTile:
   LDA.w $1E66,x                         ; $32FD6B
   ASL                                   ; $32FD6E
   LDA.b #$00                            ; $32FD6F
-  BCS CODE_32FD75                       ; $32FD71
+  BCS SMW_DrawClusterSprTile_SetOAM     ; $32FD71
   LDA.b #$40                            ; $32FD73
-CODE_32FD75:
+SMW_DrawClusterSprTile_SetOAM:
   ORA.b #$31                            ; $32FD75
   ORA.b $02                             ; $32FD77
   STA.w $0303,y                         ; $32FD79
@@ -16388,7 +16388,7 @@ CODE_32FD75:
   STA.w $0460,y                         ; $32FD82
   LDA.w $1892,x                         ; $32FD85
   CMP.b #$08                            ; $32FD88
-  BNE CODE_32FDAB                       ; $32FD8A
+  BNE SMW_DrawClusterSprTile_Return     ; $32FD8A
   LDY.w $FF3E,x                         ; $32FD8C
   LDA.b $14                             ; $32FD8F
   LSR                                   ; $32FD91
@@ -16405,61 +16405,61 @@ CODE_32FD75:
   LDA.b #$37                            ; $32FDA5
   STA.w $0303,y                         ; $32FDA7
   PLX                                   ; $32FDAA
-CODE_32FDAB:
+SMW_DrawClusterSprTile_Return:
   RTS                                   ; $32FDAB
-DATA_32FDAC:
+SMW_DrawClusterSprTile_OAMTable_2:
   incbin "!baserom":$197DAC..$197DB0    ; $32FDAC-$32FDAF (4 bytes)  read at $32:FD9F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_ClusterSpr_01:
   JSR SMW_ClusterSprApplyYSpeed         ; $32FDB0
   LDA.w $1E52,x                         ; $32FDB3
   CMP.b #$40                            ; $32FDB6
-  BPL CODE_32FDC0                       ; $32FDB8
+  BPL SMW_ClusterSpr_01_Check1E2A       ; $32FDB8
   CLC                                   ; $32FDBA
   ADC.b #$03                            ; $32FDBB
   STA.w $1E52,x                         ; $32FDBD
-CODE_32FDC0:
+SMW_ClusterSpr_01_Check1E2A:
   LDA.w $1E2A,x                         ; $32FDC0
-  BEQ CODE_32FDD4                       ; $32FDC3
+  BEQ SMW_ClusterSpr_01_Check1E52       ; $32FDC3
   LDA.w $1E02,x                         ; $32FDC5
   CMP.b #$80                            ; $32FDC8
-  BCC CODE_32FDD4                       ; $32FDCA
+  BCC SMW_ClusterSpr_01_Check1E52       ; $32FDCA
   AND.b #$F0                            ; $32FDCC
   STA.w $1E02,x                         ; $32FDCE
   STZ.w $1E52,x                         ; $32FDD1
-CODE_32FDD4:
+SMW_ClusterSpr_01_Check1E52:
   LDA.w $1E52,x                         ; $32FDD4
-  BNE CODE_32FDFE                       ; $32FDD7
+  BNE SMW_ClusterSpr_01_CheckPlayerX    ; $32FDD7
   LDA.w $1E66,x                         ; $32FDD9
   CLC                                   ; $32FDDC
   ADC.w $1E16,x                         ; $32FDDD
   STA.w $1E16,x                         ; $32FDE0
   LDA.w $1E16,x                         ; $32FDE3
   EOR.w $1E66,x                         ; $32FDE6
-  BPL CODE_32FDFE                       ; $32FDE9
+  BPL SMW_ClusterSpr_01_CheckPlayerX    ; $32FDE9
   LDA.w $1E16,x                         ; $32FDEB
   CLC                                   ; $32FDEE
   ADC.b #$20                            ; $32FDEF
   CMP.b #$30                            ; $32FDF1
-  BCS CODE_32FDFE                       ; $32FDF3
+  BCS SMW_ClusterSpr_01_CheckPlayerX    ; $32FDF3
   LDA.w $1E66,x                         ; $32FDF5
   EOR.b #$FF                            ; $32FDF8
   INC                                   ; $32FDFA
   STA.w $1E66,x                         ; $32FDFB
-CODE_32FDFE:
+SMW_ClusterSpr_01_CheckPlayerX:
   LDA.b $94                             ; $32FDFE
   SEC                                   ; $32FE00
   SBC.w $1E16,x                         ; $32FE01
   CLC                                   ; $32FE04
   ADC.b #$0C                            ; $32FE05
   CMP.b #$1E                            ; $32FE07
-  BCS CODE_32FE36                       ; $32FE09
+  BCS SMW_ClusterSpr_01_SetOAM          ; $32FE09
   LDA.b #$20                            ; $32FE0B
   LDY.b $73                             ; $32FE0D
-  BNE CODE_32FE17                       ; $32FE0F
+  BNE SMW_ClusterSpr_01_CheckPlayerY    ; $32FE0F
   LDY.b $19                             ; $32FE11
-  BEQ CODE_32FE17                       ; $32FE13
+  BEQ SMW_ClusterSpr_01_CheckPlayerY    ; $32FE13
   LDA.b #$30                            ; $32FE15
-CODE_32FE17:
+SMW_ClusterSpr_01_CheckPlayerY:
   STA.b $00                             ; $32FE17
   LDA.b $96                             ; $32FE19
   SEC                                   ; $32FE1B
@@ -16467,14 +16467,14 @@ CODE_32FE17:
   CLC                                   ; $32FE1F
   ADC.b #$20                            ; $32FE20
   CMP.b $00                             ; $32FE22
-  BCS CODE_32FE36                       ; $32FE24
+  BCS SMW_ClusterSpr_01_SetOAM          ; $32FE24
   STZ.w $1892,x                         ; $32FE26
   JSR SMW_ClusterSprSpawnScore          ; $32FE29
   DEC.w $1920                           ; $32FE2C
-  BNE CODE_32FE36                       ; $32FE2F
+  BNE SMW_ClusterSpr_01_SetOAM          ; $32FE2F
   LDA.b #$58                            ; $32FE31
   STA.w $14AB                           ; $32FE33
-CODE_32FE36:
+SMW_ClusterSpr_01_SetOAM:
   LDY.w $FF52,x                         ; $32FE36
   LDA.w $1E16,x                         ; $32FE39
   SEC                                   ; $32FE3C
@@ -16498,9 +16498,9 @@ CODE_32FE36:
 
 SMW_ClusterSprMarioContact:
   LDA.b #$14                            ; $32FE5F  $14 x ($14/$20 by size) box around Mario -> SMW_ClusterSprHurtMario
-  BRA CODE_32FE65                       ; $32FE61
+  BRA SMW_ClusterSprMarioContact_SetTemp02; $32FE61
   incbin "!baserom":$197E63..$197E65    ; $32FE63-$32FE64 (2 bytes)
-CODE_32FE65:
+SMW_ClusterSprMarioContact_SetTemp02:
   STA.b $02                             ; $32FE65
   STZ.b $03                             ; $32FE67
   LDA.w $1E16,x                         ; $32FE69
@@ -16515,7 +16515,7 @@ CODE_32FE65:
   ADC.w #$000A                          ; $32FE7B
   CMP.b $02                             ; $32FE7E
   SEP.b #$20                            ; $32FE80
-  BCS CODE_32FEB2                       ; $32FE82
+  BCS SMW_ClusterSprMarioContact_Return ; $32FE82
   LDA.w $1E02,x                         ; $32FE84
   ADC.b #$03                            ; $32FE87
   STA.b $02                             ; $32FE89
@@ -16525,9 +16525,9 @@ CODE_32FE65:
   REP.b #$20                            ; $32FE92
   LDA.w #$0014                          ; $32FE94
   LDY.b $19                             ; $32FE97
-  BEQ CODE_32FE9E                       ; $32FE99
+  BEQ SMW_ClusterSprMarioContact_CheckPlayerY; $32FE99
   LDA.w #$0020                          ; $32FE9B
-CODE_32FE9E:
+SMW_ClusterSprMarioContact_CheckPlayerY:
   STA.b $04                             ; $32FE9E
   LDA.b $96                             ; $32FEA0
   SEC                                   ; $32FEA2
@@ -16536,22 +16536,22 @@ CODE_32FE9E:
   ADC.w #$001C                          ; $32FEA6
   CMP.b $04                             ; $32FEA9
   SEP.b #$20                            ; $32FEAB
-  BCS CODE_32FEB2                       ; $32FEAD
+  BCS SMW_ClusterSprMarioContact_Return ; $32FEAD
   JSR SMW_ClusterSprHurtMario           ; $32FEAF
-CODE_32FEB2:
+SMW_ClusterSprMarioContact_Return:
   RTS                                   ; $32FEB2
-DATA_32FEB3:
+SMW_ClusterSprMarioContact_Data:
   incbin "!baserom":$197EB3..$197EBB    ; $32FEB3-$32FEBA (8 bytes)  same bytes as USA $32:FEC5; USA evidence: two pairs of words added to the camera position at $32:FEEC/$32:FEFA/$32:FF2A/$32:FF38 (ADC $FEC9,y / $FECB,y / $FEC5,y / $FEC7,y, Y = 0 or 2), used by the unreferenced code that follows
   incbin "!baserom":$197EBB..$197F01    ; $32FEBB-$32FF00 (70 bytes)
 SMW_ClusterSpr_09:
-  BEQ CODE_32FF08                       ; $32FF01
+  BEQ SMW_ClusterSpr_09_ClearClusterSprite; $32FF01
   LDA.b #$00                            ; $32FF03
   STA.w $1938,y                         ; $32FF05
-CODE_32FF08:
+SMW_ClusterSpr_09_ClearClusterSprite:
   STZ.w $1892,x                         ; $32FF08
   RTS                                   ; $32FF0B
   incbin "!baserom":$197F0C..$197F3E    ; $32FF0C-$32FF3D (50 bytes)
-DATA_32FF3E:
+SMW_ClusterSprDrawIfNear_Data:
   incbin "!baserom":$197F3E..$197F5A    ; $32FF3E-$32FF59 (28 bytes)  same bytes as USA $32:FF50; USA evidence: OAM slot per cluster sprite, read at $32:F943 (Y = X*2), $32:FCCD/$FCD9/$FD4A (X = cluster slot); ends at the bank's end of code
 
 SMW_ClusterSprSpawnScore:
@@ -16600,10 +16600,10 @@ SMW_ClusterSprApplyYSpeed:
   LSR                                   ; $32FFA6
   CMP.b #$08                            ; $32FFA7
   LDY.b #$00                            ; $32FFA9
-  BCC CODE_32FFB0                       ; $32FFAB
+  BCC SMW_ClusterSprApplyYSpeed_Set1E02 ; $32FFAB
   ORA.b #$F0                            ; $32FFAD
   DEY                                   ; $32FFAF
-CODE_32FFB0:
+SMW_ClusterSprApplyYSpeed_Set1E02:
   PLP                                   ; $32FFB0
   ADC.w $1E02,x                         ; $32FFB1
   STA.w $1E02,x                         ; $32FFB4
@@ -16614,13 +16614,13 @@ CODE_32FFB0:
 
 SMW_Spr86_SetFallSpeed:
   LDA.w $1588,x                         ; $32FFBF  $AA = $18 if $1588 bit 7 or $15B8 set, else 0
-  BMI CODE_32FFCB                       ; $32FFC2
+  BMI SMW_Spr86_SetFallSpeed_Load18     ; $32FFC2
   LDA.b #$00                            ; $32FFC4
   LDY.w $15B8,x                         ; $32FFC6
-  BEQ CODE_32FFCD                       ; $32FFC9
-CODE_32FFCB:
+  BEQ SMW_Spr86_SetFallSpeed_SetSprYSpeed; $32FFC9
+SMW_Spr86_SetFallSpeed_Load18:
   LDA.b #$18                            ; $32FFCB
-CODE_32FFCD:
+SMW_Spr86_SetFallSpeed_SetSprYSpeed:
   STA.b $AA,x                           ; $32FFCD
   RTS                                   ; $32FFCF
   incbin "!baserom":$197FD0..$198000    ; $32FFD0-$32FFFF (48 bytes)

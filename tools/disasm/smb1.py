@@ -44,6 +44,10 @@ def run(finder, spec):
     cnt, bank, name = spec["count"], spec["bank"], spec["name"]
     for key in ("area_lo", "area_hi", "enemy_lo", "enemy_hi"):
         finder.add(P(spec[key]), cnt, "ptrtable", f"{name} area pointer tables", table=True)
+    pre = {"LostLevels": "SMBLL"}.get(name, name)
+    for key, nm in (("area_lo", "AreaDataPtrsLo"), ("area_hi", "AreaDataPtrsHi"),
+                    ("enemy_lo", "EnemyDataPtrsLo"), ("enemy_hi", "EnemyDataPtrsHi")):
+        finder.found[P(spec[key])].hint = f"{pre}_{nm}"
     seen = set()
     for kind, lo, hi, fn in (("level", "area_lo", "area_hi", area_length),
                              ("sprites", "enemy_lo", "enemy_hi", enemy_length)):
@@ -56,4 +60,5 @@ def run(finder, spec):
             ln = fn(rom, p)
             if ln is None:
                 finder.issues.append((p, f"{name} {kind} stream {i} has no end marker"))
-            finder.add(p, ln, kind, f"{name} area table entry {i}")
+            finder.add(p, ln, kind, f"{name} area table entry {i}",
+                       hint=f"{pre}_{'Area' if kind == 'level' else 'Enemies'}{i:02X}")

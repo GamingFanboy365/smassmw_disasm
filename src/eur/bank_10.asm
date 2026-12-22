@@ -9,10 +9,10 @@
 
 org $108000
 
-GFX_108000:
+SMBLL_InitPPUAndLoadSavedWorld_Gfx:
 ; gfx, 8192 bytes (exact); from DMA at $0E813F
   incbin "!baserom":$080000..$082000    ; $108000-$109FFF (8192 bytes)
-GFX_10A000:
+SMBLL_DMAToVRAM_0285_Gfx:
 ; gfx, 8192 bytes (exact); from DMA at $0FF24F
   incbin "!baserom":$082000..$084000    ; $10A000-$10BFFF (8192 bytes)
 SMBLL_AnimTilesFrame0:

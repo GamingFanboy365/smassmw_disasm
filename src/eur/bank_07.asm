@@ -9,27 +9,27 @@
 
 org $078000
 
-GFX_078000:
+SMB1_Init_Gfx_2:
 ; gfx, 14336 bytes (exact); from DMA at $03816E, DMA at $0E8158, DMA at $04ED54 ...
   incbin "!baserom":$038000..$03B800    ; $078000-$07B7FF (14336 bytes)
-GFX_07B800:
+SMB1_DMAToVRAM_0285_Gfx_2:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$03B800..$03C000    ; $07B800-$07BFFF (2048 bytes)
-BIN_07C000:
+Shell_UploadSPCFrom07C000_Data:
 ; bin, 10240 bytes (exact); from call at $008BD7
   incbin "!baserom":$03C000..$03E800    ; $07C000-$07E7FF (10240 bytes)
-GFX_07E800:
+Shell_UploadTitleGFX_Gfx_3:
 ; gfx, 2048 bytes (exact); from DMA at $0085FC
   incbin "!baserom":$03E800..$03F000    ; $07E800-$07EFFF (2048 bytes)
-GFX_07F000:
+Shell_UploadTitleGFX_Gfx_4:
 ; gfx, 2048 bytes (exact); from DMA at $00862A, DMA at $008681
   incbin "!baserom":$03F000..$03F800    ; $07F000-$07F7FF (2048 bytes)
-BIN_07F800:
+Shell_TitleStep_FadeOutLogo_Data:
 ; bin, 512 bytes (exact); from call at $009ADA, call at $009BDF, call at $009CBB
   incbin "!baserom":$03F800..$03FA00    ; $07F800-$07F9FF (512 bytes)
-BIN_07FA00:
+ShellState_TitleScreen_Data:
 ; bin, 512 bytes (exact); from call at $0099F6, call at $009A4E, call at $009B82 ...
   incbin "!baserom":$03FA00..$03FC00    ; $07FA00-$07FBFF (512 bytes)
-BIN_07FC00:
+Shell_UploadBootSPC_Data:
 ; bin, 1024 bytes (exact); from call at $008AA4
   incbin "!baserom":$03FC00..$040000    ; $07FC00-$07FFFF (1024 bytes)

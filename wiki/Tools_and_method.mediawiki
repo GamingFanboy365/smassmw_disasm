@@ -82,7 +82,8 @@ Game-specific directives (<code>smb1levels</code>, <code>smb2levels</code>, <cod
 
 === Naming conventions ===
 * Prefixes: <code>SMB1_</code>, <code>SMBLL_</code>, <code>SMB2_</code>, <code>SMB3_</code>, <code>SMW_</code>; the shell uses <code>Shell_</code>, <code>ShellState_</code>, <code>Save_</code>, <code>SRAM_</code>, <code>DMA_</code>.
-* <code>CODE_BBAAAA</code> and <code>DATA_BBAAAA</code> are automatic labels meaning "not yet named".
+* <code>CODE_BBAAAA</code> is an automatic label meaning "a routine not yet named" (none are left).
+* '''Names by rule:''' branch targets inside routines and most data tables, about 25,000 per version, are named by <code>tools/disasm/autoname.py</code> from what the code does there, not by hand. <code>SMB1_ProcessEnemyData_SetEnemyPage</code> is the part of <code>SMB1_ProcessEnemyData</code> whose first notable write is to the enemy page; <code>SMW_Level105_Layer1</code> is the stream entry <code>$105</code> of the level table points to. The words for RAM addresses come from <code>config/ram/</code>. The progress page counts these names separately.
 * A name states what the code is seen to do, not what a routine is believed to be from outside sources.
 * Names are written for USA addresses and carried to EUR automatically; a name in an EUR file overrides the carried one. USA and EUR names are kept identical for the same routine so that the two trees can later be merged.
 * '''Derived names''' follow mechanically from another name and are counted separately: entry <code>NN</code> of a named jump table (<code>Prefix_NN</code>), and thin wrappers (<code>_Long</code> for a <code>JSR</code>/<code>RTL</code> wrapper, <code>_Near</code> for a <code>JSL</code>/<code>RTS</code> wrapper). Hand-written names always win.

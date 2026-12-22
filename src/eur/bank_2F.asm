@@ -9,47 +9,47 @@
 
 org $2F8000
 
-DATA_2F8000:
+Bank2F_Gfx8000:
   incbin "!baserom":$178000..$179100    ; $2F8000-$2F90FF (4352 bytes)  SMB2 player tiles, character base $0000
   incbin "!baserom":$179100..$179200    ; $2F9100-$2F91FF (256 bytes)
-DATA_2F9200:
+Bank2F_Gfx9200:
   incbin "!baserom":$179200..$1792FD    ; $2F9200-$2F92FC (253 bytes)  SMB2 player tiles, character base $0000 (offsets $1200-$12FF)
   incbin "!baserom":$1792FD..$179402    ; $2F92FD-$2F9401 (261 bytes)
-DATA_2F9402:
+Bank2F_Gfx9402:
   incbin "!baserom":$179402..$17A500    ; $2F9402-$2FA4FF (4350 bytes)  SMB2 player tiles, character base $1400
   incbin "!baserom":$17A500..$17A600    ; $2FA500-$2FA5FF (256 bytes)
-DATA_2FA600:
+Bank2F_GfxA600:
   incbin "!baserom":$17A600..$17A6FD    ; $2FA600-$2FA6FC (253 bytes)  SMB2 player tiles, character base $1400
   incbin "!baserom":$17A6FD..$17A800    ; $2FA6FD-$2FA7FF (259 bytes)
-DATA_2FA800:
+Bank2F_GfxA800:
   incbin "!baserom":$17A800..$17B900    ; $2FA800-$2FB8FF (4352 bytes)  SMB2 player tiles, character base $2800
   incbin "!baserom":$17B900..$17BA00    ; $2FB900-$2FB9FF (256 bytes)
-DATA_2FBA00:
+Bank2F_GfxBA00:
   incbin "!baserom":$17BA00..$17BB00    ; $2FBA00-$2FBAFF (256 bytes)  SMB2 player tiles, character base $2800
   incbin "!baserom":$17BB00..$17BC0B    ; $2FBB00-$2FBC0A (267 bytes)
-DATA_2FBC0B:
+Bank2F_GfxBC0B:
   incbin "!baserom":$17BC0B..$17CD00    ; $2FBC0B-$2FCCFF (4341 bytes)  SMB2 player tiles, character base $3C00
   incbin "!baserom":$17CD00..$17CE00    ; $2FCD00-$2FCDFF (256 bytes)
-DATA_2FCE00:
+Bank2F_GfxCE00:
   incbin "!baserom":$17CE00..$17CEFE    ; $2FCE00-$2FCEFD (254 bytes)  SMB2 player tiles, character base $3C00
   incbin "!baserom":$17CEFE..$17D000    ; $2FCEFE-$2FCFFF (258 bytes)
-DATA_2FD000:
+Bank2F_DataD000:
   incbin "!baserom":$17D000..$17D100    ; $2FD000-$2FD0FF (256 bytes)  256 bytes of $FF fill (same place as USA)
-GFX_2FD100:
+SMB1_DMAToVRAM_0285_Gfx_28:
 ; gfx, 1792 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$17D100..$17D800    ; $2FD100-$2FD7FF (1792 bytes)
-GFX_2FD800:
+SMB1_DMAToVRAM_0285_Gfx_29:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$17D800..$17E000    ; $2FD800-$2FDFFF (2048 bytes)
-GFX_2FE000:
+SMB1_DMAToVRAM_0285_Gfx_30:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$17E000..$17E800    ; $2FE000-$2FE7FF (2048 bytes)
-GFX_2FE800:
+SMB1_DMAToVRAM_0285_Gfx_31:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$17E800..$17F000    ; $2FE800-$2FEFFF (2048 bytes)
-GFX_2FF000:
+SMB1_DMAToVRAM_0285_Gfx_32:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$17F000..$17F800    ; $2FF000-$2FF7FF (2048 bytes)
-GFX_2FF800:
+SMB1_DMAToVRAM_0285_Gfx_33:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$17F800..$180000    ; $2FF800-$2FFFFF (2048 bytes)

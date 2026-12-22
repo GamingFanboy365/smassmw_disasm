@@ -9,28 +9,28 @@
 
 org $188000
 
-GFX_188000:
+SMB2_NMI_UploadAnimatedTiles_Gfx_17:
 ; gfx, 4096 bytes (exact); from DMA at $138BD1, call at $1380F6
   incbin "!baserom":$0C0000..$0C1000    ; $188000-$188FFF (4096 bytes)
-GFX_189000:
+SMB2_LoadGfx_6000_6800_Gfx_11:
 ; gfx, 4096 bytes (exact); from call at $1380F6
   incbin "!baserom":$0C1000..$0C2000    ; $189000-$189FFF (4096 bytes)
-GFX_18A000:
+SMB2_LoadGfx_6000_6800_Gfx_12:
 ; gfx, 4096 bytes (exact); from call at $1380F6
   incbin "!baserom":$0C2000..$0C3000    ; $18A000-$18AFFF (4096 bytes)
-GFX_18B000:
+SMB2_LoadGfx_6000_6800_Gfx_13:
 ; gfx, 4096 bytes (exact); from call at $1380F6
   incbin "!baserom":$0C3000..$0C4000    ; $18B000-$18BFFF (4096 bytes)
-GFX_18C000:
+SMB2_LoadGfx_6000_6800_Gfx_14:
 ; gfx, 2048 bytes (exact); from call at $13810A
   incbin "!baserom":$0C4000..$0C4800    ; $18C000-$18C7FF (2048 bytes)
-GFX_18C800:
+SMB2_LoadGfx_6000_6800_Gfx_15:
 ; gfx, 2048 bytes (exact); from call at $138124, call at $1386CD
   incbin "!baserom":$0C4800..$0C5000    ; $18C800-$18CFFF (2048 bytes)
-GFX_18D000:
+SMB2_NMI_UploadAnimatedTiles_Gfx_18:
 ; gfx, 1536 bytes (exact); from DMA at $138BD1, call at $13894C, call at $138A37 ...
   incbin "!baserom":$0C5000..$0C5600    ; $18D000-$18D5FF (1536 bytes)
-GFX_18D600:
+SMB2_NMI_UploadQueuedGfx_Gfx_2:
 ; gfx, 512 bytes (exact); from call at $138A37
   incbin "!baserom":$0C5600..$0C5800    ; $18D600-$18D7FF (512 bytes)
 SMB2_AnimTilesA_Rest:

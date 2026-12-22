@@ -9,39 +9,39 @@
 
 org $1D8000
 
-GFX_1D8000:
+SMB2_LoadAreaSpriteGfx_Gfx:
 ; gfx, 2048 bytes (exact); from call at $13875F
   incbin "!baserom":$0E8000..$0E8800    ; $1D8000-$1D87FF (2048 bytes)
-GFX_1D8800:
+SMB2_NMI_UploadAnimatedTiles_Gfx_19:
 ; gfx, 2048 bytes (exact); from DMA at $138BD1, call at $138AA5
   incbin "!baserom":$0E8800..$0E9000    ; $1D8800-$1D8FFF (2048 bytes)
-GFX_1D9000:
+SMB2_LoadAreaSpriteGfx_Gfx_2:
 ; gfx, 2048 bytes (exact); from call at $138773, call at $1386CD
   incbin "!baserom":$0E9000..$0E9800    ; $1D9000-$1D97FF (2048 bytes)
-GFX_1D9800:
+SMB2_LoadAreaSpriteGfx_Gfx_3:
 ; gfx, 2048 bytes (exact); from call at $13875F, call at $138ABE
   incbin "!baserom":$0E9800..$0EA000    ; $1D9800-$1D9FFF (2048 bytes)
-GFX_1DA000:
+SMB2_LoadAreaBGGfx_Gfx_24:
 ; gfx, 2048 bytes (exact); from call at $1386EA
   incbin "!baserom":$0EA000..$0EA800    ; $1DA000-$1DA7FF (2048 bytes)
-GFX_1DA800:
+SMB2_LoadAreaBGGfx_Gfx_25:
 ; gfx, 2048 bytes (exact); from call at $13872E
   incbin "!baserom":$0EA800..$0EB000    ; $1DA800-$1DAFFF (2048 bytes)
-GFX_1DB000:
+SMB2_LoadAreaBGGfx_Gfx_26:
 ; gfx, 2048 bytes (exact); from call at $138657
   incbin "!baserom":$0EB000..$0EB800    ; $1DB000-$1DB7FF (2048 bytes)
-GFX_1DB800:
+SMB2_LoadAreaBGGfx_Gfx_27:
 ; gfx, 2048 bytes (exact); from call at $13866C
   incbin "!baserom":$0EB800..$0EC000    ; $1DB800-$1DBFFF (2048 bytes)
-GFX_1DC000:
+SMB2_LoadAreaBGGfx_Gfx_28:
 ; gfx, 2048 bytes (exact); from call at $138681
   incbin "!baserom":$0EC000..$0EC800    ; $1DC000-$1DC7FF (2048 bytes)
-GFX_1DC800:
+SMB2_LoadAreaBGGfx_Gfx_29:
 ; gfx, 2048 bytes (exact); from call at $138696
   incbin "!baserom":$0EC800..$0ED000    ; $1DC800-$1DCFFF (2048 bytes)
 SMB2_AnimTilesB_Start:
   incbin "!baserom":$0ED000..$0ED600    ; $1DD000-$1DD5FF (1536 bytes)  first $600 bytes (frame 0) of the bank-$1D set ($0787 = 1), DMA at $13:8BD1/$8BE6
-GFX_1DD600:
+SMB2_NMI_UploadAnimatedTiles_Gfx_20:
 ; gfx, 512 bytes (exact); from DMA at $138BD1
   incbin "!baserom":$0ED600..$0ED800    ; $1DD600-$1DD7FF (512 bytes)
 SMB2_AnimTilesB_Rest:

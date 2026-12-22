@@ -9,6 +9,6 @@
 
 org $488000
 
-GFX_488000:
+Shell_UploadGameSelectGFX_Gfx_2:
 ; gfx, 32768 bytes (exact); from DMA at $008659
   incbin "!baserom":$240000..$248000    ; $488000-$48FFFF (32768 bytes)

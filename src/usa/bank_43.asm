@@ -9,54 +9,54 @@
 
 org $438000
 
-GFX_438000:
+SMB3_LoadLevelGraphics_Gfx_48:
 ; gfx, 2048 bytes (exact); from call at $20ACA7, call at $20D01B
   incbin "!baserom":$218000..$218800    ; $438000-$4387FF (2048 bytes)
-GFX_438800:
+SMB3_NMI_Mode20Effects_Gfx_11:
 ; gfx, 2048 bytes (exact); from call at $20D01B
   incbin "!baserom":$218800..$219000    ; $438800-$438FFF (2048 bytes)
-GFX_439000:
+SMB3_LoadLevelGraphics_Gfx_49:
 ; gfx, 2048 bytes (exact); from call at $20AD87, call at $20AE1C
   incbin "!baserom":$219000..$219800    ; $439000-$4397FF (2048 bytes)
-GFX_439800:
+SMB3_LoadLevelGraphics_Gfx_50:
 ; gfx, 2048 bytes (exact); from call at $20AEA3
   incbin "!baserom":$219800..$21A000    ; $439800-$439FFF (2048 bytes)
-GFX_43A000:
+SMB3_LoadLevelGraphics_Gfx_51:
 ; gfx, 4096 bytes (exact); from call at $20ACA7
   incbin "!baserom":$21A000..$21B000    ; $43A000-$43AFFF (4096 bytes)
-GFX_43B000:
+SMB3_EnterSpecialArea_Gfx_3:
 ; gfx, 4096 bytes (exact); from DMA at $209035, DMA at $20903F
   incbin "!baserom":$21B000..$21C000    ; $43B000-$43BFFF (4096 bytes)
-GFX_43C000:
+SMB3_LoadLevelGraphics_Gfx_52:
 ; gfx, 2048 bytes (exact); from call at $20ACA7, call at $20AE1C, call at $20AE60 ...
   incbin "!baserom":$21C000..$21C800    ; $43C000-$43C7FF (2048 bytes)
-GFX_43C800:
+SMB3_NMI_Mode20Effects_Gfx_12:
 ; gfx, 2048 bytes (exact); from call at $20D01B
   incbin "!baserom":$21C800..$21D000    ; $43C800-$43CFFF (2048 bytes)
-GFX_43D000:
+SMB3_LoadLevelGraphics_Gfx_53:
 ; gfx, 2048 bytes (exact); from call at $20AD87
   incbin "!baserom":$21D000..$21D800    ; $43D000-$43D7FF (2048 bytes)
-DATA_43D800:
+SMB3_LoadLevelGraphics_Gfx_53_Plus800:
 ; gfx, 128 bytes (extent guessed); from DMA at $20F9E6
   incbin "!baserom":$21D800..$21D880    ; $43D800-$43D87F (128 bytes)
-DATA_43D880:
+SMB3_LoadLevelGraphics_Gfx_53_Plus880:
 ; gfx, 128 bytes (extent guessed); from DMA at $20F9E6
   incbin "!baserom":$21D880..$21D900    ; $43D880-$43D8FF (128 bytes)
-DATA_43D900:
+SMB3_LoadLevelGraphics_Gfx_53_Plus900:
 ; gfx, 128 bytes (extent guessed); from DMA at $20F9E6
   incbin "!baserom":$21D900..$21D980    ; $43D900-$43D97F (128 bytes)
-DATA_43D980:
+SMB3_LoadLevelGraphics_Gfx_53_Plus980:
 ; gfx, 1664 bytes (extent guessed); from DMA at $20F9E6
   incbin "!baserom":$21D980..$21E000    ; $43D980-$43DFFF (1664 bytes)
-GFX_43E000:
+SMB3_LoadLevelGraphics_Gfx_54:
 ; gfx, 2048 bytes (exact); from call at $20ADFA
   incbin "!baserom":$21E000..$21E800    ; $43E000-$43E7FF (2048 bytes)
-GFX_43E800:
+SMB3_LoadLevelGraphics_Gfx_55:
 ; gfx, 2048 bytes (exact); from call at $20AE1C
   incbin "!baserom":$21E800..$21F000    ; $43E800-$43EFFF (2048 bytes)
-GFX_43F000:
+SMB3_LoadLevelGraphics_Gfx_56:
 ; gfx, 2048 bytes (exact); from call at $20ACEF, call at $20AD11, call at $20AE60
   incbin "!baserom":$21F000..$21F800    ; $43F000-$43F7FF (2048 bytes)
-GFX_43F800:
+SMB3_LoadLevelGraphics_Gfx_57:
 ; gfx, 2048 bytes (exact); from call at $20AD87
   incbin "!baserom":$21F800..$220000    ; $43F800-$43FFFF (2048 bytes)

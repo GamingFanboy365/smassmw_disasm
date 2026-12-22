@@ -9,48 +9,48 @@
 
 org $4B8000
 
-LZ_4B8000:
+SMW_DecompressGfxFile_PackedData:
 ; lz, 2403 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes) (continued)
   incbin "!baserom":$258000..$258963    ; $4B8000-$4B8962 (2403 bytes)
-LZ_4B8963:
+SMW_GfxFile05:
 ; lz, 2569 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$258963..$25936C    ; $4B8963-$4B936B (2569 bytes)
-LZ_4B936C:
+SMW_GfxFile06:
 ; lz, 2468 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25936C..$259D10    ; $4B936C-$4B9D0F (2468 bytes)
-LZ_4B9D10:
+SMW_GfxFile07:
 ; lz, 2375 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$259D10..$25A657    ; $4B9D10-$4BA656 (2375 bytes)
-LZ_4BA657:
+SMW_GfxFile08:
 ; lz, 2378 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25A657..$25AFA1    ; $4BA657-$4BAFA0 (2378 bytes)
-LZ_4BAFA1:
+SMW_GfxFile09:
 ; lz, 2676 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25AFA1..$25BA15    ; $4BAFA1-$4BBA14 (2676 bytes)
-LZ_4BBA15:
+SMW_GfxFile0A:
 ; lz, 2439 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25BA15..$25C39C    ; $4BBA15-$4BC39B (2439 bytes)
-LZ_4BC39C:
+SMW_GfxFile0B:
 ; lz, 2503 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25C39C..$25CD63    ; $4BC39C-$4BCD62 (2503 bytes)
-LZ_4BCD63:
+SMW_GfxFile0C:
 ; lz, 2159 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25CD63..$25D5D2    ; $4BCD63-$4BD5D1 (2159 bytes)
-LZ_4BD5D2:
+SMW_GfxFile0D:
 ; lz, 2041 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25D5D2..$25DDCB    ; $4BD5D2-$4BDDCA (2041 bytes)
-LZ_4BDDCB:
+SMW_GfxFile0E:
 ; lz, 2330 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25DDCB..$25E6E5    ; $4BDDCB-$4BE6E4 (2330 bytes)
-LZ_4BE6E5:
+SMW_GfxFile0F:
 ; lz, 2105 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25E6E5..$25EF1E    ; $4BE6E5-$4BEF1D (2105 bytes)
-LZ_4BEF1E:
+SMW_GfxFile10:
 ; lz, 2193 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25EF1E..$25F7AF    ; $4BEF1E-$4BF7AE (2193 bytes)
-LZ_4BF7AF:
+SMW_GfxFile11:
 ; lz, 2062 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25F7AF..$25FFBD    ; $4BF7AF-$4BFFBC (2062 bytes)
-LZ_4BFFBD:
+SMW_GfxFile12:
 ; lz, 67 bytes (exact); from call at $30BA57 (unpacks to 3072 bytes)
   incbin "!baserom":$25FFBD..$260000    ; $4BFFBD-$4BFFFF (67 bytes)

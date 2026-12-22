@@ -11,21 +11,21 @@ org $4A8000
 
 SMW_GfxPlayerLZ:
   incbin "!baserom":$250000..$253FC0    ; $4A8000-$4ABFBF (16320 bytes)  LZ stream (unpacks to $5D00 bytes at $7E2000): $30:B8C7 sets $8A=$8000 after the $4A:BFC0 stream and falls into SMW_Decompress ($30:B8CE) with bank $8C=$4A; ends where $4A:BFC0 starts
-LZ_4ABFC0:
+SMW_DecompressGfx_4ABFC0_PackedData:
 ; lz, 6716 bytes (exact); from call at $30B88C (unpacks to 9216 bytes)
   incbin "!baserom":$253FC0..$2559FC    ; $4ABFC0-$4AD9FB (6716 bytes)
-LZ_4AD9FC:
+SMW_GfxFile00:
 ; lz, 2104 bytes (exact); from call at $30BA38 (unpacks to 3072 bytes)
   incbin "!baserom":$2559FC..$256234    ; $4AD9FC-$4AE233 (2104 bytes)
-LZ_4AE234:
+SMW_GfxFile01:
 ; lz, 2699 bytes (exact); from call at $30BA38 (unpacks to 3072 bytes)
   incbin "!baserom":$256234..$256CBF    ; $4AE234-$4AECBE (2699 bytes)
-LZ_4AECBF:
+SMW_GfxFile02:
 ; lz, 2202 bytes (exact); from call at $30BA38 (unpacks to 3072 bytes)
   incbin "!baserom":$256CBF..$257559    ; $4AECBF-$4AF558 (2202 bytes)
-LZ_4AF559:
+SMW_GfxFile03:
 ; lz, 2612 bytes (exact); from call at $30BA38 (unpacks to 3072 bytes)
   incbin "!baserom":$257559..$257F8D    ; $4AF559-$4AFF8C (2612 bytes)
-LZ_4AFF8D:
+SMW_GfxFile04:
 ; lz, 115 bytes (exact); from call at $30BA38 (unpacks to 3072 bytes)
   incbin "!baserom":$257F8D..$258000    ; $4AFF8D-$4AFFFF (115 bytes)

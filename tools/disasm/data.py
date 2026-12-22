@@ -35,6 +35,7 @@ class Region:
     exact: bool          # False when only the start was known
     origins: list = field(default_factory=list)   # human-readable provenance
     table: bool = False  # region is itself a pointer table
+    hint: str = None     # label name from its place in a pointer table (first one wins)
 
 
 def _val(v):
@@ -68,7 +69,7 @@ class DataFinder:
         return site is None or pc is None or bool(self._mods(site) & self._mods(pc))
 
     # ------------------------------------------------------------------
-    def add(self, pc, length, kind, origin, table=False):
+    def add(self, pc, length, kind, origin, table=False, hint=None):
         if pc is None or pc >= self.n:
             return
         if length is not None:
@@ -90,6 +91,8 @@ class DataFinder:
             if r.kind in ("data", "bin") and kind not in ("data", "bin"):
                 r.kind = kind
             r.table = r.table or table
+        r = self.found[pc]
+        r.hint = r.hint or hint
         self.starts.add(pc)
 
     def add_spanning(self, pc, length, kind, origin):
@@ -516,7 +519,8 @@ class DataFinder:
                 if length is None:
                     self.issues.append((p, f"{origin} entry {i}: no terminator before the bank end"))
                     continue
-            self.add(p, length, spec["kind"], origin)
+            self.add(p, length, spec["kind"], origin,
+                     hint=spec["names"] % i if spec.get("names") else None)
 
     def _datacall(self, cpc, rule, dp):
         src, ln, kind = rule

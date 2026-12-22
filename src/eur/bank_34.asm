@@ -13,10 +13,10 @@ org $348000
 ;===========================================================================
 ; Module 5 (Super Mario World) - bank $34
 ;===========================================================================
-DATA_348000:
+SMW_OWInitAnimTileBuffer_Temp00Table:
 ; data, 6 bytes (extent guessed); from read at $34808E
   incbin "!baserom":$1A0000..$1A0006    ; $348000-$348005 (6 bytes)  same bytes as USA $34:8000; USA evidence: read at $34:808E LDA $8000,x, $34:8148 LDA $8006,x; 2 tables; emulator reads every byte
-DATA_348006:
+SMW_OWAnimateTileBuffer_Temp00Table:
 ; data, 128 bytes (extent guessed); from read at $348148
   incbin "!baserom":$1A0006..$1A0086    ; $348006-$348085 (128 bytes)
 
@@ -24,9 +24,9 @@ SMW_OWInitAnimTileBuffer:
   REP.b #$30                            ; $348086  eight tiles from pointer table $348000 into $0AF6 (32 bytes each)
   STZ.b $03                             ; $348088
   STZ.b $05                             ; $34808A
-CODE_34808C:
+SMW_OWInitAnimTileBuffer_Loop:
   LDX.b $03                             ; $34808C
-  LDA.w DATA_348000,x                   ; $34808E
+  LDA.w SMW_OWInitAnimTileBuffer_Temp00Table,x; $34808E
   STA.b $00                             ; $348091
   SEP.b #$10                            ; $348093
   LDY.b #$7E                            ; $348095
@@ -44,7 +44,7 @@ CODE_34808C:
   STA.b $03                             ; $3480AC
   AND.w #$00FF                          ; $3480AE
   CMP.w #$0006                          ; $3480B1
-  BNE CODE_34808C                       ; $3480B4
+  BNE SMW_OWInitAnimTileBuffer_Loop     ; $3480B4
   SEP.b #$30                            ; $3480B6
   RTS                                   ; $3480B8
 
@@ -53,7 +53,7 @@ SMW_OWCopyTileToBuffer:
   LDA.w #$0008                          ; $3480BC
   STA.b $07                             ; $3480BF
   STA.b $09                             ; $3480C1
-CODE_3480C3:
+SMW_OWCopyTileToBuffer_Loop:
   LDA.b [$00],y                         ; $3480C3
   STA.w $0AF6,x                         ; $3480C5
   INY                                   ; $3480C8
@@ -61,8 +61,8 @@ CODE_3480C3:
   INX                                   ; $3480CA
   INX                                   ; $3480CB
   DEC.b $07                             ; $3480CC
-  BNE CODE_3480C3                       ; $3480CE
-CODE_3480D0:
+  BNE SMW_OWCopyTileToBuffer_Loop       ; $3480CE
+SMW_OWCopyTileToBuffer_Loop_2:
   LDA.b [$00],y                         ; $3480D0
   AND.w #$00FF                          ; $3480D2
   STA.w $0AF6,x                         ; $3480D5
@@ -70,72 +70,72 @@ CODE_3480D0:
   INX                                   ; $3480D9
   INX                                   ; $3480DA
   DEC.b $09                             ; $3480DB
-  BNE CODE_3480D0                       ; $3480DD
+  BNE SMW_OWCopyTileToBuffer_Loop_2     ; $3480DD
   RTS                                   ; $3480DF
 
 SMW_OWAnimateTileBuffer:
   LDA.b $13                             ; $3480E0  every 8 frames: shift $0AF6 rows left/right (bit 3 of index), then row rotations
   AND.b #$07                            ; $3480E2
-  BNE CODE_348101                       ; $3480E4
+  BNE SMW_OWAnimateTileBuffer_CheckFrameCounter; $3480E4
   LDX.b #$1F                            ; $3480E6
-CODE_3480E8:
+SMW_OWAnimateTileBuffer_Loop:
   LDA.w $0AF6,x                         ; $3480E8
   STA.b $00                             ; $3480EB
   TXA                                   ; $3480ED
   AND.b #$08                            ; $3480EE
-  BNE CODE_3480F9                       ; $3480F0
+  BNE SMW_OWAnimateTileBuffer_Shift0AF6 ; $3480F0
   ASL.b $00                             ; $3480F2
   ROL.w $0AF6,x                         ; $3480F4
-  BRA CODE_3480FE                       ; $3480F7
-CODE_3480F9:
+  BRA SMW_OWAnimateTileBuffer_Test      ; $3480F7
+SMW_OWAnimateTileBuffer_Shift0AF6:
   LSR.b $00                             ; $3480F9
   ROR.w $0AF6,x                         ; $3480FB
-CODE_3480FE:
+SMW_OWAnimateTileBuffer_Test:
   DEX                                   ; $3480FE
-  BPL CODE_3480E8                       ; $3480FF
-CODE_348101:
+  BPL SMW_OWAnimateTileBuffer_Loop      ; $3480FF
+SMW_OWAnimateTileBuffer_CheckFrameCounter:
   LDA.b $13                             ; $348101
   AND.b #$07                            ; $348103
-  BNE CODE_34810C                       ; $348105
+  BNE SMW_OWAnimateTileBuffer_CheckFrameCounter_2; $348105
   LDX.b #$20                            ; $348107
   JSR SMW_OWRotateTileRows              ; $348109
-CODE_34810C:
+SMW_OWAnimateTileBuffer_CheckFrameCounter_2:
   LDA.b $13                             ; $34810C
   AND.b #$07                            ; $34810E
-  BNE CODE_348123                       ; $348110
+  BNE SMW_OWAnimateTileBuffer_SetTemp0D ; $348110
   LDX.b #$1F                            ; $348112
-CODE_348114:
+SMW_OWAnimateTileBuffer_Loop_2:
   LDA.w $0B36,x                         ; $348114
   ASL                                   ; $348117
   ROL.w $0B36,x                         ; $348118
   DEX                                   ; $34811B
-  BPL CODE_348114                       ; $34811C
+  BPL SMW_OWAnimateTileBuffer_Loop_2    ; $34811C
   LDX.b #$40                            ; $34811E
   JSR SMW_OWRotateTileRows              ; $348120
-CODE_348123:
+SMW_OWAnimateTileBuffer_SetTemp0D:
   REP.b #$30                            ; $348123
   LDA.w #$0060                          ; $348125
   STA.b $0D                             ; $348128
   STZ.b $0B                             ; $34812A
-CODE_34812C:
+SMW_OWAnimateTileBuffer_Loop_3:
   LDX.w #$0038                          ; $34812C
   LDA.b $0B                             ; $34812F
   CMP.w #$0020                          ; $348131
-  BCS CODE_348139                       ; $348134
+  BCS SMW_OWAnimateTileBuffer_Test_2    ; $348134
   LDX.w #$0070                          ; $348136
-CODE_348139:
+SMW_OWAnimateTileBuffer_Test_2:
   TXA                                   ; $348139
   AND.b $13                             ; $34813A
   LSR                                   ; $34813C
   LSR                                   ; $34813D
   CPX.w #$0038                          ; $34813E
-  BEQ CODE_348144                       ; $348141
+  BEQ SMW_OWAnimateTileBuffer_CallOWCopyTileToBuffer; $348141
   LSR                                   ; $348143
-CODE_348144:
+SMW_OWAnimateTileBuffer_CallOWCopyTileToBuffer:
   CLC                                   ; $348144
   ADC.b $0B                             ; $348145
   TAX                                   ; $348147
-  LDA.w DATA_348006,x                   ; $348148
+  LDA.w SMW_OWAnimateTileBuffer_Temp00Table,x; $348148
   STA.b $00                             ; $34814B
   SEP.b #$10                            ; $34814D
   LDY.b #$7E                            ; $34814F
@@ -152,14 +152,14 @@ CODE_348144:
   ADC.w #$0010                          ; $348165
   STA.b $0B                             ; $348168
   CMP.w #$0080                          ; $34816A
-  BNE CODE_34812C                       ; $34816D
+  BNE SMW_OWAnimateTileBuffer_Loop_3    ; $34816D
   SEP.b #$30                            ; $34816F
   RTS                                   ; $348171
 
 SMW_OWRotateTileRows:
   REP.b #$20                            ; $348172  rotates 16-bit rows of the $0AF6 tile by one position
   LDY.b #$00                            ; $348174
-CODE_348176:
+SMW_OWRotateTileRows_Loop:
   PHX                                   ; $348176
   TXA                                   ; $348177
   CLC                                   ; $348178
@@ -168,7 +168,7 @@ CODE_348176:
   LDA.w $0AF6,x                         ; $34817D
   STA.b $00                             ; $348180
   PLX                                   ; $348182
-CODE_348183:
+SMW_OWRotateTileRows_Loop_2:
   LDA.w $0AF6,x                         ; $348183
   STA.b $02                             ; $348186
   LDA.b $00                             ; $348188
@@ -179,22 +179,22 @@ CODE_348183:
   INX                                   ; $348192
   INY                                   ; $348193
   CPY.b #$08                            ; $348194
-  BEQ CODE_348176                       ; $348196
+  BEQ SMW_OWRotateTileRows_Loop         ; $348196
   CPY.b #$10                            ; $348198
-  BNE CODE_348183                       ; $34819A
+  BNE SMW_OWRotateTileRows_Loop_2       ; $34819A
   SEP.b #$20                            ; $34819C
   RTS                                   ; $34819E
 SMW_StripeImage07:
   incbin "!baserom":$1A019F..$1A01E0    ; $34819F-$3481DF (65 bytes)  same bytes as USA $34:819F; USA evidence: stripe image, entry $07 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 SMW_StripeImage08:
   incbin "!baserom":$1A01E0..$1A0211    ; $3481E0-$348210 (49 bytes)  same bytes as USA $34:81E0; USA evidence: stripe image, entry $08 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
-DATA_348211:
+SMW_OWFreeScrollStep_Table:
 ; data, 16 bytes (extent guessed); from read at $348427
   incbin "!baserom":$1A0211..$1A0221    ; $348211-$348220 (16 bytes)  same bytes as USA $34:8211; USA evidence: overworld free scroll (L/R): step words $8211 and limit words $8221, Y = ($15 & 3)*2 (X axis) or (($15 & $0C) | $10)/2 (Y axis) = 0-$0E, read at $34:8427/$842C/$842F; $8231: 16 frame masks, read at $34:83EA
-DATA_348221:
+SMW_OWFreeScrollStep_Table_2:
 ; data, 16 bytes (extent guessed); from read at $34842C
   incbin "!baserom":$1A0221..$1A0231    ; $348221-$348230 (16 bytes)
-DATA_348231:
+SMW_OWHandleButtons_Table:
 ; data, 16 bytes (extent guessed); from read at $3483EA
   incbin "!baserom":$1A0231..$1A0241    ; $348231-$348240 (16 bytes)
 
@@ -203,51 +203,51 @@ SMW_OverworldMain:
   PHK                                   ; $348242
   PLB                                   ; $348243
   LDX.b #$01                            ; $348244
-CODE_348246:
+SMW_OverworldMain_Loop:
   LDA.w $0DA6,x                         ; $348246
   AND.b #$20                            ; $348249
 ; BRA skips $34824D-$348260: Select would cycle $0DBA,x (+2, range 4-$0A); dead code
-  BRA CODE_348261                       ; $34824B
+  BRA SMW_OverworldMain_Test            ; $34824B
   incbin "!baserom":$1A024D..$1A0261    ; $34824D-$348260 (20 bytes)
-CODE_348261:
+SMW_OverworldMain_Test:
   DEX                                   ; $348261
-  BPL CODE_348246                       ; $348262
+  BPL SMW_OverworldMain_Loop            ; $348262
   JSR SMW_OWDrawBorderPlayer            ; $348264
   JSR SMW_OWAnimateTileBuffer           ; $348267
   LDA.w $13D2                           ; $34826A
-  BEQ CODE_348275                       ; $34826D
+  BEQ SMW_OverworldMain_Check13C9       ; $34826D
   JSR SMW_OWUpdateEventTiles            ; $34826F
   JMP SMW_OverworldMain_RunSprites      ; $348272
-CODE_348275:
+SMW_OverworldMain_Check13C9:
   LDA.w $13C9                           ; $348275
-  BEQ CODE_348281                       ; $348278
+  BEQ SMW_OverworldMain_CheckPromptWindow; $348278
   JSL SMW_RunContinuePrompt_Long        ; $34827A
   JMP SMW_OverworldMain_DrawPlayers     ; $34827E
-CODE_348281:
+SMW_OverworldMain_CheckPromptWindow:
   LDA.w $1B87                           ; $348281
-  BEQ CODE_348295                       ; $348284
+  BEQ SMW_OverworldMain_Check13D4       ; $348284
   CMP.b #$05                            ; $348286
-  BCS CODE_34828F                       ; $348288
+  BCS SMW_OverworldMain_CallRunOWPrompt ; $348288
   LDY.w $0DB2                           ; $34828A
-  BEQ CODE_348295                       ; $34828D
-CODE_34828F:
+  BEQ SMW_OverworldMain_Check13D4       ; $34828D
+SMW_OverworldMain_CallRunOWPrompt:
   JSR SMW_RunOWPrompt                   ; $34828F
   JMP SMW_OverworldMain_Exit            ; $348292
-CODE_348295:
+SMW_OverworldMain_Check13D4:
   LDA.w $13D4                           ; $348295
   LSR                                   ; $348298
-  BNE CODE_34829E                       ; $348299
+  BNE SMW_OverworldMain_Check1DF2       ; $348299
   JMP SMW_OWHandleButtons               ; $34829B
-CODE_34829E:
+SMW_OverworldMain_Check1DF2:
   REP.b #$20                            ; $34829E
   LDA.w $1DF2                           ; $3482A0
   SEC                                   ; $3482A3
   SBC.b $1C                             ; $3482A4
   STA.b $01                             ; $3482A6
-  BPL CODE_3482AE                       ; $3482A8
+  BPL SMW_OverworldMain_Check1DF0       ; $3482A8
   EOR.w #$FFFF                          ; $3482AA
   INC                                   ; $3482AD
-CODE_3482AE:
+SMW_OverworldMain_Check1DF0:
   LSR                                   ; $3482AE
   SEP.b #$20                            ; $3482AF
   STA.b $05                             ; $3482B1
@@ -256,21 +256,21 @@ CODE_3482AE:
   SEC                                   ; $3482B8
   SBC.b $1A                             ; $3482B9
   STA.b $00                             ; $3482BB
-  BPL CODE_3482C3                       ; $3482BD
+  BPL SMW_OverworldMain_CheckTemp05     ; $3482BD
   EOR.w #$FFFF                          ; $3482BF
   INC                                   ; $3482C2
-CODE_3482C3:
+SMW_OverworldMain_CheckTemp05:
   LSR                                   ; $3482C3
   SEP.b #$20                            ; $3482C4
   STA.b $04                             ; $3482C6
   LDX.b #$01                            ; $3482C8
   CMP.b $05                             ; $3482CA
-  BCS CODE_3482D1                       ; $3482CC
+  BCS SMW_OverworldMain_Test_2          ; $3482CC
   DEX                                   ; $3482CE
   LDA.b $05                             ; $3482CF
-CODE_3482D1:
+SMW_OverworldMain_Test_2:
   CMP.b #$02                            ; $3482D1
-  BCS CODE_3482ED                       ; $3482D3
+  BCS SMW_OverworldMain_ClearWRDIVL     ; $3482D3
   REP.b #$20                            ; $3482D5
   LDA.w $1DF0                           ; $3482D7
   STA.b $1A                             ; $3482DA
@@ -281,7 +281,7 @@ CODE_3482D1:
   SEP.b #$20                            ; $3482E5
   STZ.w $13D4                           ; $3482E7
   JMP SMW_OWFreeScrollStripe18          ; $3482EA
-CODE_3482ED:
+SMW_OverworldMain_ClearWRDIVL:
   STZ.w $4204                           ; $3482ED
   LDY.b $04,x                           ; $3482F0
   STY.w $4205                           ; $3482F2
@@ -298,22 +298,22 @@ CODE_3482ED:
   LSR                                   ; $348304
   SEP.b #$20                            ; $348305
   LDY.b $01,x                           ; $348307
-  BPL CODE_34830E                       ; $348309
+  BPL SMW_OverworldMain_CheckTemp01     ; $348309
   EOR.b #$FF                            ; $34830B
   INC                                   ; $34830D
-CODE_34830E:
+SMW_OverworldMain_CheckTemp01:
   STA.b $01,x                           ; $34830E
   TXA                                   ; $348310
   EOR.b #$01                            ; $348311
   TAX                                   ; $348313
   LDA.b #$40                            ; $348314
   LDY.b $01,x                           ; $348316
-  BPL CODE_34831C                       ; $348318
+  BPL SMW_OverworldMain_SetTemp01       ; $348318
   LDA.b #$C0                            ; $34831A
-CODE_34831C:
+SMW_OverworldMain_SetTemp01:
   STA.b $01,x                           ; $34831C
   LDY.b #$01                            ; $34831E
-CODE_348320:
+SMW_OverworldMain_Loop_2:
   TYA                                   ; $348320
   ASL                                   ; $348321
   TAX                                   ; $348322
@@ -334,10 +334,10 @@ CODE_348320:
   LSR                                   ; $348339
   LDY.b #$00                            ; $34833A
   PLP                                   ; $34833C
-  BPL CODE_348342                       ; $34833D
+  BPL SMW_OverworldMain_SetLayer1X      ; $34833D
   ORA.b #$F0                            ; $34833F
   DEY                                   ; $348341
-CODE_348342:
+SMW_OverworldMain_SetLayer1X:
   ADC.b $1A,x                           ; $348342
   STA.b $1A,x                           ; $348344
   STA.b $1E,x                           ; $348346
@@ -347,51 +347,51 @@ CODE_348342:
   STA.b $1F,x                           ; $34834D
   PLY                                   ; $34834F
   DEY                                   ; $348350
-  BPL CODE_348320                       ; $348351
+  BPL SMW_OverworldMain_Loop_2          ; $348351
   JMP SMW_OverworldMain_RunSprites      ; $348353
 
 SMW_OWHandleButtons:
   LDA.w $13D9                           ; $348356  L/R ($0DA8/$0DA9 & $30) -> $1B87=1; Select -> $1B87=9 (see comment at $34:8375)
   CMP.b #$03                            ; $348359
-  BEQ CODE_348366                       ; $34835B
+  BEQ SMW_OWHandleButtons_CheckJoyRaw   ; $34835B
   CMP.b #$04                            ; $34835D
-  BNE CODE_3483A6                       ; $34835F
+  BNE SMW_OWHandleButtons_Check13D4     ; $34835F
   LDA.w $0DD8                           ; $348361
-  BNE CODE_3483A6                       ; $348364
-CODE_348366:
+  BNE SMW_OWHandleButtons_Check13D4     ; $348364
+SMW_OWHandleButtons_CheckJoyRaw:
   LDA.w $0DA8                           ; $348366
   ORA.w $0DA9                           ; $348369
   AND.b #$30                            ; $34836C
-  BEQ CODE_348375                       ; $34836E
+  BEQ SMW_OWHandleButtons_CheckJoyPressed; $34836E
   LDA.b #$01                            ; $348370
   STA.w $1B87                           ; $348372
 ; Select on the overworld sets prompt $1B87=9, which runs SMW_OWPauseMenu (option 1 quits to the game-select shell)
-CODE_348375:
+SMW_OWHandleButtons_CheckJoyPressed:
   LDA.w $0016                           ; $348375
   AND.b #$20                            ; $348378
-  BEQ CODE_348381                       ; $34837A
+  BEQ SMW_OWHandleButtons_CheckSubmap   ; $34837A
   LDA.b #$09                            ; $34837C
   STA.w $1B87                           ; $34837E
-CODE_348381:
+SMW_OWHandleButtons_CheckSubmap:
   LDX.w $0DB3                           ; $348381
   LDA.w $1F11,x                         ; $348384
-  BNE CODE_3483A6                       ; $348387
+  BNE SMW_OWHandleButtons_Check13D4     ; $348387
   LDA.b $16                             ; $348389
   AND.b #$10                            ; $34838B
-  BEQ CODE_3483A6                       ; $34838D
+  BEQ SMW_OWHandleButtons_Check13D4     ; $34838D
   INC.w $13D4                           ; $34838F
   LDA.w $13D4                           ; $348392
   LSR                                   ; $348395
-  BNE CODE_3483A6                       ; $348396
+  BNE SMW_OWHandleButtons_Check13D4     ; $348396
   REP.b #$20                            ; $348398
   LDA.b $1A                             ; $34839A
   STA.w $1DF0                           ; $34839C
   LDA.b $1C                             ; $34839F
   STA.w $1DF2                           ; $3483A1
   SEP.b #$20                            ; $3483A4
-CODE_3483A6:
+SMW_OWHandleButtons_Check13D4:
   LDA.w $13D4                           ; $3483A6
-  BEQ CODE_3483CF                       ; $3483A9
+  BEQ SMW_OWHandleButtons_Check1BA0     ; $3483A9
   LDX.b #$00                            ; $3483AB
   LDA.b $15                             ; $3483AD
   AND.b #$03                            ; $3483AF
@@ -406,23 +406,23 @@ CODE_3483A6:
   LDY.b #$15                            ; $3483C1
   LDA.b $13                             ; $3483C3
   AND.b #$18                            ; $3483C5
-  BNE CODE_3483CB                       ; $3483C7
+  BNE SMW_OWFreeScrollStripe18_Set12    ; $3483C7
 
 SMW_OWFreeScrollStripe18:
   LDY.b #$18                            ; $3483C9  $12 = $18 (end of free scroll); $15 while scrolling (flashes)
-CODE_3483CB:
+SMW_OWFreeScrollStripe18_Set12:
   STY.b $12                             ; $3483CB
   BRA SMW_OverworldMain_RunSprites      ; $3483CD
-CODE_3483CF:
+SMW_OWHandleButtons_Check1BA0:
   LDX.w $1BA0                           ; $3483CF
-  BEQ CODE_348416                       ; $3483D2
+  BEQ SMW_OWHandleButtons_CallRunOWProcess; $3483D2
   CPX.b #$FE                            ; $3483D4
-  BNE CODE_3483E2                       ; $3483D6
+  BNE SMW_OWHandleButtons_CheckFrameCounter; $3483D6
   LDA.b #$21                            ; $3483D8
   STA.w $1DF9                           ; $3483DA
   LDA.b #$08                            ; $3483DD
   STA.w $1DFB                           ; $3483DF
-CODE_3483E2:
+SMW_OWHandleButtons_CheckFrameCounter:
   TXA                                   ; $3483E2
   LSR                                   ; $3483E3
   LSR                                   ; $3483E4
@@ -430,8 +430,8 @@ CODE_3483E2:
   LSR                                   ; $3483E6
   TAY                                   ; $3483E7
   LDA.b $13                             ; $3483E8
-  AND.w DATA_348231,y                   ; $3483EA
-  BNE CODE_3483FF                       ; $3483ED
+  AND.w SMW_OWHandleButtons_Table,y     ; $3483EA
+  BNE SMW_OWHandleButtons_Test          ; $3483ED
   LDA.b $1A                             ; $3483EF
   EOR.b #$01                            ; $3483F1
   STA.b $1A                             ; $3483F3
@@ -440,19 +440,19 @@ CODE_3483E2:
   EOR.b #$01                            ; $3483F9
   STA.b $1C                             ; $3483FB
   STA.b $20                             ; $3483FD
-CODE_3483FF:
+SMW_OWHandleButtons_Test:
   CPX.b #$80                            ; $3483FF
-  BCS CODE_34840A                       ; $348401
+  BCS SMW_OWHandleButtons_Dec1BA0       ; $348401
   LDA.w $13D9                           ; $348403
   CMP.b #$02                            ; $348406
-  BNE CODE_348416                       ; $348408
-CODE_34840A:
+  BNE SMW_OWHandleButtons_CallRunOWProcess; $348408
+SMW_OWHandleButtons_Dec1BA0:
   DEC.w $1BA0                           ; $34840A
   BNE SMW_OverworldMain_RunSprites      ; $34840D
   LDA.b #$22                            ; $34840F
   STA.w $1DF9                           ; $348411
   BRA SMW_OverworldMain_RunSprites      ; $348414
-CODE_348416:
+SMW_OWHandleButtons_CallRunOWProcess:
   JSR SMW_RunOWProcess                  ; $348416
 
 SMW_OverworldMain_RunSprites:
@@ -470,25 +470,25 @@ SMW_OWFreeScrollStep:
   REP.b #$20                            ; $348422
   LDA.b $1A,x                           ; $348424
   CLC                                   ; $348426
-  ADC.w DATA_348211,y                   ; $348427
+  ADC.w SMW_OWFreeScrollStep_Table,y    ; $348427
   PHA                                   ; $34842A
   SEC                                   ; $34842B
-  SBC.w DATA_348221,y                   ; $34842C
-  EOR.w DATA_348211,y                   ; $34842F
+  SBC.w SMW_OWFreeScrollStep_Table_2,y  ; $34842C
+  EOR.w SMW_OWFreeScrollStep_Table,y    ; $34842F
   ASL                                   ; $348432
   PLA                                   ; $348433
-  BCC CODE_34843A                       ; $348434
+  BCC SMW_OWFreeScrollStep_Return       ; $348434
   STA.b $1A,x                           ; $348436
   STA.b $1E,x                           ; $348438
-CODE_34843A:
+SMW_OWFreeScrollStep_Return:
   SEP.b #$20                            ; $34843A
   RTS                                   ; $34843C
-DATA_34843D:
+SMW_OWFindWarpAtPlayer_Data:
   incbin "!baserom":$1A043D..$1A04A9    ; $34843D-$3484A8 (108 bytes)  same bytes as USA $34:843D; USA evidence: overworld warp positions: two 27-word tables (X tile $843D with submap in bit 9, Y tile $8473), scanned at $34:8526/$8538 with Y = $34..0 step 2
-DATA_3484A9:
+SMW_SetOWPlayerWarpPos_Table:
 ; data, 54 bytes (extent guessed); from read at $348552
   incbin "!baserom":$1A04A9..$1A04DF    ; $3484A9-$3484DE (54 bytes)  same bytes as USA $34:84A9; USA evidence: warp destinations: two 27-word tables (X $84A9, Y $84DF), read at $34:8552/$8563 with Y = $1DF6 (the index found at $34:8541)
-DATA_3484DF:
+SMW_SetOWPlayerWarpPos_OWPlayerYTable:
 ; data, 54 bytes (extent guessed); from read at $348563
   incbin "!baserom":$1A04DF..$1A0515    ; $3484DF-$348514 (54 bytes)
 
@@ -500,21 +500,21 @@ SMW_OWFindWarpAtPlayer:
   REP.b #$20                            ; $34851F
   LDX.w $0DD6                           ; $348521
   LDY.b #$34                            ; $348524
-CODE_348526:
+SMW_OWFindWarpAtPlayer_Loop:
   LDA.w $843D,y                         ; $348526
   EOR.b $00                             ; $348529
   CMP.w #$0200                          ; $34852B
-  BCS CODE_34853D                       ; $34852E
+  BCS SMW_OWFindWarpAtPlayer_Test       ; $34852E
   CMP.w $1F1F,x                         ; $348530
-  BNE CODE_34853D                       ; $348533
+  BNE SMW_OWFindWarpAtPlayer_Test       ; $348533
   LDA.w $1F21,x                         ; $348535
   CMP.w $8473,y                         ; $348538
-  BEQ CODE_348541                       ; $34853B
-CODE_34853D:
+  BEQ SMW_OWFindWarpAtPlayer_Set1DF6    ; $34853B
+SMW_OWFindWarpAtPlayer_Test:
   DEY                                   ; $34853D
   DEY                                   ; $34853E
-  BPL CODE_348526                       ; $34853F
-CODE_348541:
+  BPL SMW_OWFindWarpAtPlayer_Loop       ; $34853F
+SMW_OWFindWarpAtPlayer_Set1DF6:
   STY.w $1DF6                           ; $348541
   SEP.b #$20                            ; $348544
   RTS                                   ; $348546
@@ -526,7 +526,7 @@ SMW_SetOWPlayerWarpPos:
   REP.b #$20                            ; $34854A
   LDX.w $0DD6                           ; $34854C
   LDY.w $1DF6                           ; $34854F
-  LDA.w DATA_3484A9,y                   ; $348552
+  LDA.w SMW_SetOWPlayerWarpPos_Table,y  ; $348552
   PHA                                   ; $348555
   AND.w #$01FF                          ; $348556
   STA.w $1F17,x                         ; $348559
@@ -535,7 +535,7 @@ SMW_SetOWPlayerWarpPos:
   LSR                                   ; $34855E
   LSR                                   ; $34855F
   STA.w $1F1F,x                         ; $348560
-  LDA.w DATA_3484DF,y                   ; $348563
+  LDA.w SMW_SetOWPlayerWarpPos_OWPlayerYTable,y; $348563
   STA.w $1F19,x                         ; $348566
   LSR                                   ; $348569
   LSR                                   ; $34856A
@@ -556,7 +556,7 @@ SMW_SetOWPlayerWarpPos:
 SMW_RunOWProcess:
   LDA.w $13D9                           ; $348582  JSL SMW_JumpEngineLong on $13D9
   JSL SMW_JumpEngineLong                ; $348585
-DATA_348589:
+SMW_RunOWProcess_Ptrs:
   dl SMW_OWProcess_00                   ; $348589
   dl SMW_RunOWEvent                     ; $34858C
   dl SMW_OWProcess_02                   ; $34858F
@@ -599,20 +599,20 @@ SMW_OWDrawBorderPlayer:
   LDA.b #$06                            ; $3485DF
   STA.w $0D84                           ; $3485E1
   LDA.w $1496                           ; $3485E4
-  BEQ CODE_3485EC                       ; $3485E7
+  BEQ SMW_OWDrawBorderPlayer_Check14A2  ; $3485E7
   DEC.w $1496                           ; $3485E9
-CODE_3485EC:
+SMW_OWDrawBorderPlayer_Check14A2:
   LDA.w $14A2                           ; $3485EC
-  BEQ CODE_3485F4                       ; $3485EF
+  BEQ SMW_OWDrawBorderPlayer_SetTemp00  ; $3485EF
   DEC.w $14A2                           ; $3485F1
-CODE_3485F4:
+SMW_OWDrawBorderPlayer_SetTemp00:
   LDA.b #$18                            ; $3485F4
   STA.b $00                             ; $3485F6
   LDA.b #$07                            ; $3485F8
   STA.b $01                             ; $3485FA
   LDY.b #$00                            ; $3485FC
   TYX                                   ; $3485FE
-CODE_3485FF:
+SMW_OWDrawBorderPlayer_Loop:
   LDA.b $00                             ; $3485FF
   STA.w $0200,x                         ; $348601
   CLC                                   ; $348604
@@ -632,20 +632,20 @@ CODE_3485FF:
   INY                                   ; $348620
   TYA                                   ; $348621
   AND.b #$03                            ; $348622
-  BNE CODE_348631                       ; $348624
+  BNE SMW_OWDrawBorderPlayer_Test       ; $348624
   LDA.b #$18                            ; $348626
   STA.b $00                             ; $348628
   LDA.b $01                             ; $34862A
   CLC                                   ; $34862C
   ADC.b #$08                            ; $34862D
   STA.b $01                             ; $34862F
-CODE_348631:
+SMW_OWDrawBorderPlayer_Test:
   INX                                   ; $348631
   INX                                   ; $348632
   INX                                   ; $348633
   INX                                   ; $348634
   CPY.b #$10                            ; $348635
-  BNE CODE_3485FF                       ; $348637
+  BNE SMW_OWDrawBorderPlayer_Loop       ; $348637
   RTS                                   ; $348639
 
 SMW_DrawOWPlayers:
@@ -655,17 +655,17 @@ SMW_DrawOWPlayers:
   SEC                                   ; $348642
   SBC.b $1A                             ; $348643
   CMP.w #$0100                          ; $348645
-  BCS CODE_348659                       ; $348648
+  BCS SMW_DrawOWPlayers_LoadF0          ; $348648
   STA.b $00                             ; $34864A
   STA.b $08                             ; $34864C
   LDA.w $1F19,x                         ; $34864E
   SEC                                   ; $348651
   SBC.b $1C                             ; $348652
   CMP.w #$0100                          ; $348654
-  BCC CODE_34865C                       ; $348657
-CODE_348659:
+  BCC SMW_DrawOWPlayers_CheckOWPlayerX  ; $348657
+SMW_DrawOWPlayers_LoadF0:
   LDA.w #$00F0                          ; $348659
-CODE_34865C:
+SMW_DrawOWPlayers_CheckOWPlayerX:
   STA.b $02                             ; $34865C
   STA.b $0A                             ; $34865E
   TXA                                   ; $348660
@@ -675,17 +675,17 @@ CODE_34865C:
   SEC                                   ; $348668
   SBC.b $1A                             ; $348669
   CMP.w #$0100                          ; $34866B
-  BCS CODE_34867F                       ; $34866E
+  BCS SMW_DrawOWPlayers_LoadF0_2        ; $34866E
   STA.b $04                             ; $348670
   STA.b $0C                             ; $348672
   LDA.w $1F19,x                         ; $348674
   SEC                                   ; $348677
   SBC.b $1C                             ; $348678
   CMP.w #$0100                          ; $34867A
-  BCC CODE_348682                       ; $34867D
-CODE_34867F:
+  BCC SMW_DrawOWPlayers_SetTemp06       ; $34867D
+SMW_DrawOWPlayers_LoadF0_2:
   LDA.w #$00F0                          ; $34867F
-CODE_348682:
+SMW_DrawOWPlayers_SetTemp06:
   STA.b $06                             ; $348682
   STA.b $0E                             ; $348684
   SEP.b #$30                            ; $348686
@@ -718,18 +718,18 @@ CODE_348682:
   TAY                                   ; $3486B8
   LDA.w $1F13,y                         ; $3486B9
   CMP.b #$12                            ; $3486BC
-  BEQ CODE_3486D1                       ; $3486BE
+  BEQ SMW_DrawOWPlayers_CallDrawOWPlayerExtraTiles7C; $3486BE
   CMP.b #$07                            ; $3486C0
-  BCC CODE_3486C8                       ; $3486C2
+  BCC SMW_DrawOWPlayers_Set8B           ; $3486C2
   CMP.b #$0F                            ; $3486C4
-  BCC CODE_3486D1                       ; $3486C6
-CODE_3486C8:
+  BCC SMW_DrawOWPlayers_CallDrawOWPlayerExtraTiles7C; $3486C6
+SMW_DrawOWPlayers_Set8B:
   LDA.b $8B                             ; $3486C8
   SEC                                   ; $3486CA
   SBC.b #$05                            ; $3486CB
   STA.b $8B                             ; $3486CD
   STA.b $07                             ; $3486CF
-CODE_3486D1:
+SMW_DrawOWPlayers_CallDrawOWPlayerExtraTiles7C:
   REP.b #$30                            ; $3486D1
   LDA.w $0DD6                           ; $3486D3
   XBA                                   ; $3486D6
@@ -756,11 +756,11 @@ CODE_3486D1:
   LDA.w $1F11                           ; $348709
   LDY.w $13D9                           ; $34870C
   CPY.b #$0A                            ; $34870F
-  BNE CODE_348715                       ; $348711
+  BNE SMW_DrawOWPlayers_CheckSubmap     ; $348711
   EOR.b #$01                            ; $348713
-CODE_348715:
+SMW_DrawOWPlayers_CheckSubmap:
   CMP.w $1F12                           ; $348715
-  BNE CODE_348792                       ; $348718
+  BNE SMW_DrawOWPlayers_Return          ; $348718
   LDA.b $02                             ; $34871A
   STA.b $06                             ; $34871C
   STA.b $8A                             ; $34871E
@@ -773,28 +773,28 @@ CODE_348715:
   TAY                                   ; $34872C
   LDA.w $1F13,y                         ; $34872D
   CMP.b #$12                            ; $348730
-  BEQ CODE_348745                       ; $348732
+  BEQ SMW_DrawOWPlayers_Check0DB2       ; $348732
   CMP.b #$07                            ; $348734
-  BCC CODE_34873C                       ; $348736
+  BCC SMW_DrawOWPlayers_Set8B_2         ; $348736
   CMP.b #$0F                            ; $348738
-  BCC CODE_348745                       ; $34873A
-CODE_34873C:
+  BCC SMW_DrawOWPlayers_Check0DB2       ; $34873A
+SMW_DrawOWPlayers_Set8B_2:
   LDA.b $8B                             ; $34873C
   SEC                                   ; $34873E
   SBC.b #$05                            ; $34873F
   STA.b $8B                             ; $348741
   STA.b $07                             ; $348743
-CODE_348745:
+SMW_DrawOWPlayers_Check0DB2:
   REP.b #$30                            ; $348745
   LDA.w $0DB2                           ; $348747
   AND.w #$00FF                          ; $34874A
-  BEQ CODE_348792                       ; $34874D
+  BEQ SMW_DrawOWPlayers_Return          ; $34874D
   LDA.b $0C                             ; $34874F
   CMP.w #$00F0                          ; $348751
-  BCS CODE_348792                       ; $348754
+  BCS SMW_DrawOWPlayers_Return          ; $348754
   LDA.b $0E                             ; $348756
   CMP.w #$00F0                          ; $348758
-  BCS CODE_348792                       ; $34875B
+  BCS SMW_DrawOWPlayers_Return          ; $34875B
   LDA.b $04                             ; $34875D
   EOR.w #$0200                          ; $34875F
   STA.b $04                             ; $348762
@@ -815,7 +815,7 @@ CODE_348745:
   STZ.w $0454                           ; $348789
   STZ.w $0455                           ; $34878C
   STZ.w $0456                           ; $34878F
-CODE_348792:
+SMW_DrawOWPlayers_Return:
   SEP.b #$30                            ; $348792
   RTS                                   ; $348794
 
@@ -830,7 +830,7 @@ SMW_DrawOWPlayerExtraTiles7C:
   LDA.w $0DB3,x                         ; $34879E
   PLX                                   ; $3487A1
   AND.w #$FF00                          ; $3487A2
-  BPL CODE_3487D3                       ; $3487A5
+  BPL SMW_DrawOWPlayerExtraTiles7C_Set8A; $3487A5
   SEP.b #$20                            ; $3487A7
   LDA.b $8A                             ; $3487A9
   STA.w $02B4,x                         ; $3487AB
@@ -850,7 +850,7 @@ SMW_DrawOWPlayerExtraTiles7C:
   LDA.b #$60                            ; $3487CC
   STA.w $02BB,x                         ; $3487CE
   REP.b #$20                            ; $3487D1
-CODE_3487D3:
+SMW_DrawOWPlayerExtraTiles7C_Set8A:
   PLA                                   ; $3487D3
   STA.b $8A                             ; $3487D4
   RTS                                   ; $3487D6
@@ -868,12 +868,12 @@ SMW_DrawOWPlayerBody:
   LSR                                   ; $34895F
   TAY                                   ; $348960
   LDA.w $0DBA,y                         ; $348961
-  BEQ CODE_34896E                       ; $348964
+  BEQ SMW_DrawOWPlayerBody_SetTemp00    ; $348964
   STA.b $0E                             ; $348966
   STZ.b $0F                             ; $348968
   PLY                                   ; $34896A
   JMP SMW_DrawOWPlayerOnYoshi           ; $34896B
-CODE_34896E:
+SMW_DrawOWPlayerBody_SetTemp00:
   PLY                                   ; $34896E
   REP.b #$30                            ; $34896F
   LDA.w $1F13,y                         ; $348971
@@ -895,16 +895,16 @@ CODE_34896E:
   LDA.w $0DB3,x                         ; $348989
   PLX                                   ; $34898C
   AND.w #$FF00                          ; $34898D
-  BPL CODE_348997                       ; $348990
+  BPL SMW_DrawOWPlayerBody_Test         ; $348990
   LDA.b $00                             ; $348992
   TAY                                   ; $348994
-  BRA CODE_3489B3                       ; $348995
-CODE_348997:
+  BRA SMW_DrawOWPlayerBody_Loop         ; $348995
+SMW_DrawOWPlayerBody_Test:
   CPX.w #$0000                          ; $348997
-  BNE CODE_3489B3                       ; $34899A
+  BNE SMW_DrawOWPlayerBody_Loop         ; $34899A
   LDA.w $13D9                           ; $34899C
   CMP.w #$000B                          ; $34899F
-  BNE CODE_3489B3                       ; $3489A2
+  BNE SMW_DrawOWPlayerBody_Loop         ; $3489A2
   LDA.b $13                             ; $3489A4
   AND.w #$000C                          ; $3489A6
   LSR                                   ; $3489A9
@@ -913,7 +913,7 @@ CODE_348997:
   LDA.w SMW_OWPlayerAltPose,y           ; $3489AC
   AND.w #$00FF                          ; $3489AF
   TAY                                   ; $3489B2
-CODE_3489B3:
+SMW_DrawOWPlayerBody_Loop:
   REP.b #$20                            ; $3489B3
   LDA.b $8A                             ; $3489B5
   STA.w $029C,x                         ; $3489B7
@@ -935,16 +935,16 @@ CODE_3489B3:
   DEC.b $8C                             ; $3489D2
   LDA.b $8C                             ; $3489D4
   AND.b #$01                            ; $3489D6
-  BEQ CODE_3489E5                       ; $3489D8
+  BEQ SMW_DrawOWPlayerBody_Check8C      ; $3489D8
   LDA.b $06                             ; $3489DA
   STA.b $8A                             ; $3489DC
   LDA.b $8B                             ; $3489DE
   CLC                                   ; $3489E0
   ADC.b #$08                            ; $3489E1
   STA.b $8B                             ; $3489E3
-CODE_3489E5:
+SMW_DrawOWPlayerBody_Check8C:
   LDA.b $8C                             ; $3489E5
-  BPL CODE_3489B3                       ; $3489E7
+  BPL SMW_DrawOWPlayerBody_Loop         ; $3489E7
   RTS                                   ; $3489E9
 SMW_OWSpriteTileWords:
 ; data, 384 bytes (extent guessed); from read at $348D44
@@ -955,7 +955,7 @@ SMW_OWSpriteTileX:
 SMW_OWSpriteTileY:
 ; data, 192 bytes (extent guessed); from read at $348D38
   incbin "!baserom":$1A0C2A..$1A0CEA    ; $348C2A-$348CE9 (192 bytes)  same bytes as USA $34:8C2A; USA evidence: read at $34:8D38 indexed by Y/2
-DATA_348CEA:
+SMW_DrawOWPlayerOnYoshi_Table:
 ; data, 8 bytes (extent guessed); from read at $348D62
   incbin "!baserom":$1A0CEA..$1A0CF2    ; $348CEA-$348CF1 (8 bytes)  read at $34:8D62, up to the next known address; not read in the emulator runs
 
@@ -976,10 +976,10 @@ SMW_DrawOWPlayerOnYoshi:
   ADC.b $00                             ; $348D08
   TAY                                   ; $348D0A
   CPX.w #$0000                          ; $348D0B
-  BNE CODE_348D27                       ; $348D0E
+  BNE SMW_DrawOWPlayerOnYoshi_Loop      ; $348D0E
   LDA.w $13D9                           ; $348D10
   CMP.w #$000B                          ; $348D13
-  BNE CODE_348D27                       ; $348D16
+  BNE SMW_DrawOWPlayerOnYoshi_Loop      ; $348D16
   LDA.b $13                             ; $348D18
   AND.w #$000C                          ; $348D1A
   LSR                                   ; $348D1D
@@ -988,7 +988,7 @@ SMW_DrawOWPlayerOnYoshi:
   LDA.w SMW_OWPlayerAltPose,y           ; $348D20
   AND.w #$00FF                          ; $348D23
   TAY                                   ; $348D26
-CODE_348D27:
+SMW_DrawOWPlayerOnYoshi_Loop:
   REP.b #$20                            ; $348D27
   PHY                                   ; $348D29
   TYA                                   ; $348D2A
@@ -1007,11 +1007,11 @@ CODE_348D27:
   REP.b #$20                            ; $348D42
   LDA.w SMW_OWSpriteTileWords,y         ; $348D44
   CMP.w #$FFFF                          ; $348D47
-  BEQ CODE_348D73                       ; $348D4A
+  BEQ SMW_DrawOWPlayerOnYoshi_Dec8C     ; $348D4A
   PHA                                   ; $348D4C
   AND.w #$0F00                          ; $348D4D
   CMP.w #$0200                          ; $348D50
-  BNE CODE_348D6A                       ; $348D53
+  BNE SMW_DrawOWPlayerOnYoshi_Next      ; $348D53
   STY.b $08                             ; $348D55
   LDA.b $0E                             ; $348D57
   SEC                                   ; $348D59
@@ -1019,19 +1019,19 @@ CODE_348D27:
   TAY                                   ; $348D5D
   PLA                                   ; $348D5E
   AND.w #$F0FF                          ; $348D5F
-  ORA.w DATA_348CEA,y                   ; $348D62
+  ORA.w SMW_DrawOWPlayerOnYoshi_Table,y ; $348D62
   PHA                                   ; $348D65
   LDY.b $08                             ; $348D66
-  BRA CODE_348D6F                       ; $348D68
-CODE_348D6A:
+  BRA SMW_DrawOWPlayerOnYoshi_SetOAM    ; $348D68
+SMW_DrawOWPlayerOnYoshi_Next:
   PLA                                   ; $348D6A
   CLC                                   ; $348D6B
   ADC.b $04                             ; $348D6C
   PHA                                   ; $348D6E
-CODE_348D6F:
+SMW_DrawOWPlayerOnYoshi_SetOAM:
   PLA                                   ; $348D6F
   STA.w $029E,x                         ; $348D70
-CODE_348D73:
+SMW_DrawOWPlayerOnYoshi_Dec8C:
   SEP.b #$20                            ; $348D73
   INX                                   ; $348D75
   INX                                   ; $348D76
@@ -1040,12 +1040,12 @@ CODE_348D73:
   INY                                   ; $348D79
   INY                                   ; $348D7A
   DEC.b $8C                             ; $348D7B
-  BPL CODE_348D27                       ; $348D7D
+  BPL SMW_DrawOWPlayerOnYoshi_Loop      ; $348D7D
   RTS                                   ; $348D7F
-DATA_348D80:
+SMW_InitOverworldPlayer_Limit:
 ; data, 22 bytes (extent guessed); from read at $348E37
   incbin "!baserom":$1A0D80..$1A0D96    ; $348D80-$348D95 (22 bytes)  same bytes as USA $34:8D80; USA evidence: read at $34:8E37 CMP $8D80,y, $34:8E4D LDA $8D96,x; 2 tables, each to the next table; emulator reads 1 of 29 bytes
-DATA_348D96:
+SMW_InitOverworldPlayer_MusicTable:
 ; data, 7 bytes (extent guessed); from read at $348E4D
   incbin "!baserom":$1A0D96..$1A0D9D    ; $348D96-$348D9C (7 bytes)
 
@@ -1059,39 +1059,39 @@ SMW_InitOverworldPlayer:
   LDX.b #$02                            ; $348DA8
   LDA.w $1F13                           ; $348DAA
   CMP.b #$12                            ; $348DAD
-  BEQ CODE_348DB5                       ; $348DAF
+  BEQ SMW_InitOverworldPlayer_Load0A    ; $348DAF
   AND.b #$08                            ; $348DB1
-  BEQ CODE_348DB7                       ; $348DB3
-CODE_348DB5:
+  BEQ SMW_InitOverworldPlayer_SetOWProgress; $348DB3
+SMW_InitOverworldPlayer_Load0A:
   LDX.b #$0A                            ; $348DB5
-CODE_348DB7:
+SMW_InitOverworldPlayer_SetOWProgress:
   STX.w $1F13                           ; $348DB7
   LDX.b #$02                            ; $348DBA
   LDA.w $1F15                           ; $348DBC
   CMP.b #$12                            ; $348DBF
-  BEQ CODE_348DC7                       ; $348DC1
+  BEQ SMW_InitOverworldPlayer_Load0A_2  ; $348DC1
   AND.b #$08                            ; $348DC3
-  BEQ CODE_348DC9                       ; $348DC5
-CODE_348DC7:
+  BEQ SMW_InitOverworldPlayer_SetOWProgress_2; $348DC5
+SMW_InitOverworldPlayer_Load0A_2:
   LDX.b #$0A                            ; $348DC7
-CODE_348DC9:
+SMW_InitOverworldPlayer_SetOWProgress_2:
   STX.w $1F15                           ; $348DC9
   SEP.b #$10                            ; $348DCC
   JSR SMW_OWInitPlayerTile              ; $348DCE
   REP.b #$30                            ; $348DD1
   LDA.w $0DD4                           ; $348DD3
   AND.w #$FF00                          ; $348DD6
-  BEQ CODE_348DEB                       ; $348DD9
-  BMI CODE_348DEB                       ; $348DDB
+  BEQ SMW_InitOverworldPlayer_CheckCutscene; $348DD9
+  BMI SMW_InitOverworldPlayer_CheckCutscene; $348DDB
   LDA.w $13BF                           ; $348DDD
   AND.w #$00FF                          ; $348DE0
   CMP.w #$0018                          ; $348DE3
-  BNE CODE_348DEB                       ; $348DE6
-  BRL CODE_348E40                       ; $348DE8
-CODE_348DEB:
+  BNE SMW_InitOverworldPlayer_CheckCutscene; $348DE6
+  BRL SMW_InitOverworldPlayer_Next      ; $348DE8
+SMW_InitOverworldPlayer_CheckCutscene:
   LDA.w $13C6                           ; $348DEB
   AND.w #$00FF                          ; $348DEE
-  BEQ CODE_348E44                       ; $348DF1
+  BEQ SMW_InitOverworldPlayer_SetMusic  ; $348DF1
   LDA.w $13C6                           ; $348DF3
   AND.w #$FF00                          ; $348DF6
   STA.w $13C6                           ; $348DF9
@@ -1121,33 +1121,33 @@ CODE_348DEB:
   TAX                                   ; $348E25
   LDA.w $1EA2,x                         ; $348E26
   AND.w #$0080                          ; $348E29
-  BNE CODE_348E44                       ; $348E2C
+  BNE SMW_InitOverworldPlayer_SetMusic  ; $348E2C
   LDY.w #$0014                          ; $348E2E
-CODE_348E31:
+SMW_InitOverworldPlayer_Loop:
   LDA.w $13BF                           ; $348E31
   AND.w #$00FF                          ; $348E34
-  CMP.w DATA_348D80,y                   ; $348E37
-  BEQ CODE_348E44                       ; $348E3A
+  CMP.w SMW_InitOverworldPlayer_Limit,y ; $348E37
+  BEQ SMW_InitOverworldPlayer_SetMusic  ; $348E3A
   DEY                                   ; $348E3C
   DEY                                   ; $348E3D
-  BPL CODE_348E31                       ; $348E3E
-CODE_348E40:
+  BPL SMW_InitOverworldPlayer_Loop      ; $348E3E
+SMW_InitOverworldPlayer_Next:
   SEP.b #$30                            ; $348E40
-  BRA CODE_348E53                       ; $348E42
-CODE_348E44:
+  BRA SMW_InitOverworldPlayer_Return    ; $348E42
+SMW_InitOverworldPlayer_SetMusic:
   SEP.b #$30                            ; $348E44
   LDX.w $0DB3                           ; $348E46
   LDA.w $1F11,x                         ; $348E49
   TAX                                   ; $348E4C
-  LDA.w DATA_348D96,x                   ; $348E4D
+  LDA.w SMW_InitOverworldPlayer_MusicTable,x; $348E4D
   STA.w $1DFB                           ; $348E50
-CODE_348E53:
+SMW_InitOverworldPlayer_Return:
   PLB                                   ; $348E53
   RTL                                   ; $348E54
-DATA_348E55:
+SMW_OWInitPlayerTile_OWPlayerXTable:
 ; data, 6 bytes (extent guessed); from read at $348EC9
   incbin "!baserom":$1A0E55..$1A0E5B    ; $348E55-$348E5A (6 bytes)  read at $34:8EC9, up to the next known address; not read in the emulator runs
-DATA_348E5B:
+SMW_OWInitPlayerTile_OWPlayerYTable:
 ; data, 6 bytes (extent guessed); from read at $348ECF
   incbin "!baserom":$1A0E5B..$1A0E61    ; $348E5B-$348E60 (6 bytes)  read at $34:8ECF, up to the next known address; not read in the emulator runs
 
@@ -1178,45 +1178,45 @@ SMW_OWInitPlayerTile:
   STA.b $00                             ; $348E92
   JSR SMW_OWBuildLevelNameStripe        ; $348E94
   LDX.b $04                             ; $348E97
-  BMI CODE_348EAA                       ; $348E99
+  BMI SMW_OWInitPlayerTile_Check0EF7    ; $348E99
   CPX.w #$0800                          ; $348E9B
-  BCS CODE_348EAA                       ; $348E9E
+  BCS SMW_OWInitPlayerTile_Check0EF7    ; $348E9E
   LDA.l $7EC700,x                       ; $348EA0
   AND.w #$00FF                          ; $348EA4
   STA.w $13C1                           ; $348EA7
-CODE_348EAA:
+SMW_OWInitPlayerTile_Check0EF7:
   SEP.b #$30                            ; $348EAA
   LDX.w $0EF7                           ; $348EAC
-  BEQ CODE_348EED                       ; $348EAF
-  BPL CODE_348EE5                       ; $348EB1
+  BEQ SMW_OWInitPlayerTile_CallOWCenterCamera; $348EAF
+  BPL SMW_OWInitPlayerTile_CheckLevelExit; $348EB1
   TXA                                   ; $348EB3
   AND.b #$7F                            ; $348EB4
   TAX                                   ; $348EB6
   STZ.w $0DF5,x                         ; $348EB7
   LDA.w $0EF6                           ; $348EBA
   LDX.w $0DD5                           ; $348EBD
-  BPL CODE_348ED9                       ; $348EC0
+  BPL SMW_OWInitPlayerTile_Set0EF5      ; $348EC0
   ASL                                   ; $348EC2
   TAX                                   ; $348EC3
   REP.b #$20                            ; $348EC4
   LDY.w $0DD6                           ; $348EC6
-  LDA.w DATA_348E55,x                   ; $348EC9
+  LDA.w SMW_OWInitPlayerTile_OWPlayerXTable,x; $348EC9
   STA.w $1F17,y                         ; $348ECC
-  LDA.w DATA_348E5B,x                   ; $348ECF
+  LDA.w SMW_OWInitPlayerTile_OWPlayerYTable,x; $348ECF
   STA.w $1F19,y                         ; $348ED2
   SEP.b #$20                            ; $348ED5
-  BRA CODE_348EED                       ; $348ED7
-CODE_348ED9:
+  BRA SMW_OWInitPlayerTile_CallOWCenterCamera; $348ED7
+SMW_OWInitPlayerTile_Set0EF5:
   TAX                                   ; $348ED9
-  LDA.w DATA_34FB79,x                   ; $348EDA
+  LDA.w SMW_OWInitPlayerTile_0EF5Table,x; $348EDA
   ORA.w $0EF5                           ; $348EDD
   STA.w $0EF5                           ; $348EE0
-  BRA CODE_348EED                       ; $348EE3
-CODE_348EE5:
+  BRA SMW_OWInitPlayerTile_CallOWCenterCamera; $348EE3
+SMW_OWInitPlayerTile_CheckLevelExit:
   LDA.w $0DD5                           ; $348EE5
-  BMI CODE_348EED                       ; $348EE8
+  BMI SMW_OWInitPlayerTile_CallOWCenterCamera; $348EE8
   STZ.w $0DE5,x                         ; $348EEA
-CODE_348EED:
+SMW_OWInitPlayerTile_CallOWCenterCamera:
   REP.b #$30                            ; $348EED
   JSR SMW_OWCenterCamera                ; $348EEF
   SEP.b #$30                            ; $348EF2
@@ -1228,17 +1228,17 @@ SMW_OWProcess_00:
   STA.w $0DB1                           ; $348EFF
   LDA.w $1F11                           ; $348F02
   CMP.b #$01                            ; $348F05
-  BNE CODE_348F1F                       ; $348F07
+  BNE SMW_OWProcess_00_SetTemp00        ; $348F07
   LDA.w $1F17                           ; $348F09
   CMP.b #$68                            ; $348F0C
-  BNE CODE_348F1F                       ; $348F0E
+  BNE SMW_OWProcess_00_SetTemp00        ; $348F0E
   LDA.w $1F19                           ; $348F10
   CMP.b #$8E                            ; $348F13
-  BNE CODE_348F1F                       ; $348F15
+  BNE SMW_OWProcess_00_SetTemp00        ; $348F15
   LDA.b #$0C                            ; $348F17
   STA.w $13D9                           ; $348F19
-  BRL CODE_348F86                       ; $348F1C
-CODE_348F1F:
+  BRL SMW_OWProcess_00_GoToOWCenterCamera; $348F1C
+SMW_OWProcess_00_SetTemp00:
   REP.b #$20                            ; $348F1F
   LDX.w $0DD6                           ; $348F21
   LDA.w $1F17,x                         ; $348F24
@@ -1261,10 +1261,10 @@ CODE_348F1F:
   REP.b #$10                            ; $348F3D
   SEP.b #$20                            ; $348F3F
   LDA.w $13CE                           ; $348F41
-  BEQ CODE_348F62                       ; $348F44
+  BEQ SMW_OWProcess_00_SetOWProcess     ; $348F44
   LDA.w $0DD5                           ; $348F46
-  BEQ CODE_348F62                       ; $348F49
-  BPL CODE_348F6B                       ; $348F4B
+  BEQ SMW_OWProcess_00_SetOWProcess     ; $348F49
+  BPL SMW_OWProcess_00_SetOWProgress    ; $348F4B
   REP.b #$20                            ; $348F4D
   LDX.b $04                             ; $348F4F
   LDA.l $7ECF00,x                       ; $348F51
@@ -1273,12 +1273,12 @@ CODE_348F1F:
   LDA.w $1EA2,x                         ; $348F59
   ORA.w #$0040                          ; $348F5C
   STA.w $1EA2,x                         ; $348F5F
-CODE_348F62:
+SMW_OWProcess_00_SetOWProcess:
   SEP.b #$20                            ; $348F62
   LDA.b #$05                            ; $348F64
   STA.w $13D9                           ; $348F66
-  BRA CODE_348F86                       ; $348F69
-CODE_348F6B:
+  BRA SMW_OWProcess_00_GoToOWCenterCamera; $348F69
+SMW_OWProcess_00_SetOWProgress:
   REP.b #$20                            ; $348F6B
   LDX.b $04                             ; $348F6D
   LDA.l $7ECF00,x                       ; $348F6F
@@ -1289,24 +1289,24 @@ CODE_348F6B:
   AND.w #$FFBF                          ; $348F7D
   STA.w $1EA2,x                         ; $348F80
   INC.w $13D9                           ; $348F83
-CODE_348F86:
+SMW_OWProcess_00_GoToOWCenterCamera:
   REP.b #$30                            ; $348F86
   JMP SMW_OWCenterCamera                ; $348F88
-DATA_348F8B:
+SMW_OWProcess_02_13C1Limit:
   incbin "!baserom":$1A0F8B..$1A0F93    ; $348F8B-$348F92 (8 bytes)  read at $34:8F9B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_OWProcess_02:
   JSR SMW_OWMarkLevelExitDirection      ; $348F93
   LDX.b #$07                            ; $348F96
-CODE_348F98:
+SMW_OWProcess_02_Loop:
   LDA.w $13C1                           ; $348F98
   CMP.w $8F8B,x                         ; $348F9B
-  BNE CODE_34900C                       ; $348F9E
+  BNE SMW_OWProcess_02_Test             ; $348F9E
   LDX.b #$2C                            ; $348FA0
-CODE_348FA2:
+SMW_OWProcess_02_Loop_2:
   LDA.w $1F02,x                         ; $348FA2
   STA.w $1FA9,x                         ; $348FA5
   DEX                                   ; $348FA8
-  BPL CODE_348FA2                       ; $348FA9
+  BPL SMW_OWProcess_02_Loop_2           ; $348FA9
   REP.b #$30                            ; $348FAB
   LDX.w $0DD6                           ; $348FAD
   TXA                                   ; $348FB0
@@ -1337,25 +1337,25 @@ CODE_348FA2:
   STA.w $1FB8,y                         ; $348FE5
   LDA.w $0DD5                           ; $348FE8
   CMP.b #$E0                            ; $348FEB
-  BNE CODE_349007                       ; $348FED
+  BNE SMW_OWProcess_02_Inc13CA_2        ; $348FED
   DEC.w $0DB1                           ; $348FEF
-  BMI CODE_348FF5                       ; $348FF2
+  BMI SMW_OWProcess_02_Inc13CA          ; $348FF2
   RTS                                   ; $348FF4
-CODE_348FF5:
+SMW_OWProcess_02_Inc13CA:
   INC.w $13CA                           ; $348FF5
   JSR SMW_OWStartSavePrompt             ; $348FF8
   LDA.b #$02                            ; $348FFB
   STA.w $0DB1                           ; $348FFD
   LDA.b #$04                            ; $349000
   STA.w $13D9                           ; $349002
-  BRA CODE_34900F                       ; $349005
-CODE_349007:
+  BRA SMW_OWProcess_02_ClearTemp06      ; $349005
+SMW_OWProcess_02_Inc13CA_2:
   INC.w $13CA                           ; $349007
-  BRA CODE_34900F                       ; $34900A
-CODE_34900C:
+  BRA SMW_OWProcess_02_ClearTemp06      ; $34900A
+SMW_OWProcess_02_Test:
   DEX                                   ; $34900C
-  BPL CODE_348F98                       ; $34900D
-CODE_34900F:
+  BPL SMW_OWProcess_02_Loop             ; $34900D
+SMW_OWProcess_02_ClearTemp06:
   REP.b #$20                            ; $34900F
   STZ.b $06                             ; $349011
   LDX.w $0DD6                           ; $349013
@@ -1391,77 +1391,77 @@ SMW_OWStartSavePrompt:
   PHP                                   ; $349045
   SEP.b #$30                            ; $349046
   LDA.w $13CA                           ; $349048
-  BEQ CODE_349060                       ; $34904B
+  BEQ SMW_OWStartSavePrompt_Return      ; $34904B
   LDX.b #$5F                            ; $34904D
-CODE_34904F:
+SMW_OWStartSavePrompt_Loop:
   LDA.w $1EA2,x                         ; $34904F
   STA.w $1F49,x                         ; $349052
   DEX                                   ; $349055
-  BPL CODE_34904F                       ; $349056
+  BPL SMW_OWStartSavePrompt_Loop        ; $349056
   STZ.w $13CA                           ; $349058
   LDA.b #$05                            ; $34905B
   STA.w $1B87                           ; $34905D
-CODE_349060:
+SMW_OWStartSavePrompt_Return:
   PLP                                   ; $349060
   PLY                                   ; $349061
   PLX                                   ; $349062
   RTS                                   ; $349063
-DATA_349064:
+SMW_OWStartWalkInDirection_Temp00Table:
   incbin "!baserom":$1A1064..$1A106C    ; $349064-$34906B (8 bytes)  same bytes as USA $34:9064; USA evidence: read at $34:92DE ADC $9064,y, $34:95A9 ADC $9064,y; table; emulator reads every byte
-DATA_34906C:
+SMW_OWProcess_03_Temp08Table:
   incbin "!baserom":$1A106C..$1A1070    ; $34906C-$34906F (4 bytes)  same bytes as USA $34:906C; USA evidence: read at $34:9221 indexed by $0DD5-1 (0-3)
-DATA_349070:
+SMW_OWProcess_03_Index:
   incbin "!baserom":$1A1070..$1A1078    ; $349070-$349077 (8 bytes)  same bytes as USA $34:9070; USA evidence: 4 words, read at $34:925F indexed by (A & 3)*2
-DATA_349078:
+SMW_OWProcess_03_Limit:
   incbin "!baserom":$1A1078..$1A1084    ; $349078-$349083 (12 bytes)  read at $34:9236 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_OWWarpTiles:
   incbin "!baserom":$1A1084..$1A108E    ; $349084-$34908D (10 bytes)  same bytes as USA $34:9084; USA evidence: scanned at $34:9321 with X = 9..0
-DATA_34908E:
+SMW_OWStartWalkInDirection_Data:
   incbin "!baserom":$1A108E..$1A1090    ; $34908E-$34908F (2 bytes)  same bytes as USA $34:908E; USA evidence: word compared at $34:9333
-DATA_349090:
+SMW_OWStartWalkInDirection_Data_2:
   incbin "!baserom":$1A1090..$1A1092    ; $349090-$349091 (2 bytes)  same bytes as USA $34:9090; USA evidence: word compared at $34:933B
-DATA_349092:
+SMW_OWStartWalkInDirection_Table:
   incbin "!baserom":$1A1092..$1A10D6    ; $349092-$3490D5 (68 bytes)  same bytes as USA $34:9092; USA evidence: read at $34:9378, parallel to the next table (same X)
-DATA_3490D6:
+SMW_OWStartWalkInDirection_Table_2:
   incbin "!baserom":$1A10D6..$1A111A    ; $3490D6-$349119 (68 bytes)  same bytes as USA $34:90D6; USA evidence: read at $34:9368
-DATA_34911A:
+SMW_OWStartWalkInDirection_Data_3:
   incbin "!baserom":$1A111A..$1A1124    ; $34911A-$349123 (10 bytes)  same bytes as USA $34:911A; USA evidence: per warp tile (X = 9..0, the SMW_OWWarpTiles scan at $34:9321), read at $34:935B
   incbin "!baserom":$1A1124..$1A112C    ; $349124-$34912B (8 bytes)
 SMW_OWProcess_03:
   STZ.w $0DD8                           ; $34912C
   LDY.w $0EF7                           ; $34912F
-  BMI CODE_3491A5                       ; $349132
+  BMI SMW_OWProcess_03_Test             ; $349132
   LDA.w $0DD5                           ; $349134
-  BMI CODE_34913E                       ; $349137
-  BEQ CODE_34913E                       ; $349139
-  BRL CODE_3491F5                       ; $34913B
-CODE_34913E:
+  BMI SMW_OWProcess_03_ReadJoyPressed   ; $349137
+  BEQ SMW_OWProcess_03_ReadJoyPressed   ; $349139
+  BRL SMW_OWProcess_03_SetOWProgress_2  ; $34913B
+SMW_OWProcess_03_ReadJoyPressed:
   LDA.b $16                             ; $34913E
   AND.b #$20                            ; $349140
 ; BRA skips $349144-$34914C (LDA $13C1 / compares with $56); Select result unused here
-  BRA CODE_34914D                       ; $349142
+  BRA SMW_OWProcess_03_CheckJoyHeld2    ; $349142
   incbin "!baserom":$1A1144..$1A114D    ; $349144-$34914C (9 bytes)
-CODE_34914D:
+SMW_OWProcess_03_CheckJoyHeld2:
   LDA.b $17                             ; $34914D
   AND.b #$30                            ; $34914F
   CMP.b #$30                            ; $349151
-  BNE CODE_34915C                       ; $349153
+  BNE SMW_OWProcess_03_CheckJoyPressed  ; $349153
   LDA.w $13C1                           ; $349155
   CMP.b #$81                            ; $349158
-  BEQ CODE_3491AB                       ; $34915A
-CODE_34915C:
+  BEQ SMW_OWProcess_03_CheckOWProgress  ; $34915A
+SMW_OWProcess_03_CheckJoyPressed:
   LDA.b $16                             ; $34915C
   ORA.b $18                             ; $34915E
   AND.b #$C0                            ; $349160
-  BNE CODE_349167                       ; $349162
-  BRL CODE_3491F5                       ; $349164
-CODE_349167:
+  BNE SMW_OWProcess_03_Clear1B9E        ; $349162
+  BRL SMW_OWProcess_03_SetOWProgress_2  ; $349164
+SMW_OWProcess_03_Clear1B9E:
   STZ.w $1B9E                           ; $349167
   LDA.w $13C1                           ; $34916A
   CMP.b #$5F                            ; $34916D
-  BNE CODE_349189                       ; $34916F
+  BNE SMW_OWProcess_03_Check13C1        ; $34916F
   JSR SMW_OWFindWarpAtPlayer            ; $349171
-  BNE CODE_3491A4                       ; $349174
+  BNE SMW_OWSetGameMode0B_Return        ; $349174
   STZ.w $1DF7                           ; $349176
   STZ.w $1DF8                           ; $349179
   LDA.b #$0D                            ; $34917C
@@ -1469,28 +1469,28 @@ CODE_349167:
   LDA.b #$0B                            ; $349181
   STA.w $13D9                           ; $349183
   JMP SMW_OWProcess_0B                  ; $349186
-CODE_349189:
+SMW_OWProcess_03_Check13C1:
   LDA.w $13C1                           ; $349189
   CMP.b #$82                            ; $34918C
-  BEQ CODE_349194                       ; $34918E
+  BEQ SMW_OWProcess_03_CallOWFindWarpAtPlayer; $34918E
   CMP.b #$5B                            ; $349190
-  BNE CODE_3491A5                       ; $349192
-CODE_349194:
+  BNE SMW_OWProcess_03_Test             ; $349192
+SMW_OWProcess_03_CallOWFindWarpAtPlayer:
   JSR SMW_OWFindWarpAtPlayer            ; $349194
-  BNE CODE_3491A4                       ; $349197
+  BNE SMW_OWSetGameMode0B_Return        ; $349197
 
 SMW_OWSetGameMode0B:
   INC.w $1B9C                           ; $349199  INC $1B9C, STZ $0DD5, game mode $0100 = $0B
   STZ.w $0DD5                           ; $34919C
   LDA.b #$0B                            ; $34919F
   STA.w $0100                           ; $3491A1
-CODE_3491A4:
+SMW_OWSetGameMode0B_Return:
   RTS                                   ; $3491A4
-CODE_3491A5:
+SMW_OWProcess_03_Test:
   CMP.b #$81                            ; $3491A5
-  BEQ CODE_3491F5                       ; $3491A7
-  BCS CODE_3491F5                       ; $3491A9
-CODE_3491AB:
+  BEQ SMW_OWProcess_03_SetOWProgress_2  ; $3491A7
+  BCS SMW_OWProcess_03_SetOWProgress_2  ; $3491A9
+SMW_OWProcess_03_CheckOWProgress:
   LDA.w $0DD6                           ; $3491AB
   LSR                                   ; $3491AE
   AND.b #$02                            ; $3491AF
@@ -1498,9 +1498,9 @@ CODE_3491AB:
   LDY.b #$10                            ; $3491B2
   LDA.w $1F13,x                         ; $3491B4
   AND.b #$08                            ; $3491B7
-  BEQ CODE_3491BD                       ; $3491B9
+  BEQ SMW_OWProcess_03_SetOWProgress    ; $3491B9
   LDY.b #$12                            ; $3491BB
-CODE_3491BD:
+SMW_OWProcess_03_SetOWProgress:
   TYA                                   ; $3491BD
   STA.w $1F13,x                         ; $3491BE
   LDX.w $0DB3                           ; $3491C1
@@ -1522,7 +1522,7 @@ CODE_3491BD:
   STA.w $1DFB                           ; $3491EE
   INC.w $0100                           ; $3491F1
   RTS                                   ; $3491F4
-CODE_3491F5:
+SMW_OWProcess_03_SetOWProgress_2:
   REP.b #$20                            ; $3491F5
   LDX.w $0DD6                           ; $3491F7
   LDA.w $1F17,x                         ; $3491FA
@@ -1546,7 +1546,7 @@ CODE_3491F5:
   JSR SMW_OWGetTileIndex                ; $349216
   SEP.b #$20                            ; $349219
   LDX.w $0DD5                           ; $34921B
-  BEQ CODE_349266                       ; $34921E
+  BEQ SMW_OWProcess_03_ClearLevelExit   ; $34921E
   DEX                                   ; $349220
   LDA.w $906C,x                         ; $349221
   STA.b $08                             ; $349224
@@ -1556,45 +1556,45 @@ CODE_3491F5:
   LDA.l $7ECF00,x                       ; $34922C
   AND.w #$00FF                          ; $349230
   LDY.w #$000A                          ; $349233
-CODE_349236:
+SMW_OWProcess_03_Loop:
   CMP.w $9078,y                         ; $349236
-  BNE CODE_349247                       ; $349239
+  BNE SMW_OWProcess_03_Test_2           ; $349239
   LDA.w #$0005                          ; $34923B
   STA.w $13D9                           ; $34923E
   JSR SMW_OWStartSavePrompt             ; $349241
   BRL SMW_OWCenterCameraJmp             ; $349244
-CODE_349247:
+SMW_OWProcess_03_Test_2:
   DEY                                   ; $349247
   DEY                                   ; $349248
-  BPL CODE_349236                       ; $349249
+  BPL SMW_OWProcess_03_Loop             ; $349249
   LDA.l $7ED700,x                       ; $34924B
   AND.w #$00FF                          ; $34924F
   LDX.b $08                             ; $349252
-  BEQ CODE_34925A                       ; $349254
-CODE_349256:
+  BEQ SMW_OWProcess_03_GoToOWStartWalkInDirection; $349254
+SMW_OWProcess_03_Loop_2:
   LSR                                   ; $349256
   DEX                                   ; $349257
-  BPL CODE_349256                       ; $349258
-CODE_34925A:
+  BPL SMW_OWProcess_03_Loop_2           ; $349258
+SMW_OWProcess_03_GoToOWStartWalkInDirection:
   AND.w #$0003                          ; $34925A
   ASL                                   ; $34925D
   TAX                                   ; $34925E
   LDA.w $9070,x                         ; $34925F
   TAY                                   ; $349262
   JMP SMW_OWStartWalkInDirection        ; $349263
-CODE_349266:
+SMW_OWProcess_03_ClearLevelExit:
   SEP.b #$30                            ; $349266
   STZ.w $0DD5                           ; $349268
   LDA.b $16                             ; $34926B
   AND.b #$0F                            ; $34926D
-  BEQ CODE_34927A                       ; $34926F
+  BEQ SMW_OWProcess_03_Dec144E          ; $34926F
   LDX.w $13C1                           ; $349271
   CPX.b #$82                            ; $349274
-  BEQ CODE_3492B9                       ; $349276
-  BRA CODE_349298                       ; $349278
-CODE_34927A:
+  BEQ SMW_OWProcess_03_Next             ; $349276
+  BRA SMW_OWProcess_03_ClearTemp06      ; $349278
+SMW_OWProcess_03_Dec144E:
   DEC.w $144E                           ; $34927A
-  BPL CODE_349293                       ; $34927D
+  BPL SMW_OWProcess_03_GoToOWCenterCamera; $34927D
   STZ.w $144E                           ; $34927F
   LDA.w $0DD6                           ; $349282
   LSR                                   ; $349285
@@ -1604,10 +1604,10 @@ CODE_34927A:
   AND.b #$08                            ; $34928C
   ORA.b #$02                            ; $34928E
   STA.w $1F13,x                         ; $349290
-CODE_349293:
+SMW_OWProcess_03_GoToOWCenterCamera:
   REP.b #$30                            ; $349293
   JMP SMW_OWCenterCamera                ; $349295
-CODE_349298:
+SMW_OWProcess_03_ClearTemp06:
   REP.b #$30                            ; $349298
   AND.w #$00FF                          ; $34929A
   NOP                                   ; $34929D
@@ -1622,27 +1622,27 @@ CODE_349298:
   PLA                                   ; $3492AD
   AND.w $1EA2,x                         ; $3492AE
   AND.w #$000F                          ; $3492B1
-  BNE CODE_3492B9                       ; $3492B4
+  BNE SMW_OWProcess_03_Next             ; $3492B4
   JMP SMW_OWCenterCameraJmp             ; $3492B6
-CODE_3492B9:
+SMW_OWProcess_03_Next:
   REP.b #$30                            ; $3492B9
   AND.w #$00FF                          ; $3492BB
   LDY.w #$0006                          ; $3492BE
-CODE_3492C1:
+SMW_OWProcess_03_Loop_3:
   LSR                                   ; $3492C1
   BCS SMW_OWStartWalkInDirection        ; $3492C2
   DEY                                   ; $3492C4
   DEY                                   ; $3492C5
-  BPL CODE_3492C1                       ; $3492C6
+  BPL SMW_OWProcess_03_Loop_3           ; $3492C6
 
 SMW_OWStartWalkInDirection:
   TYA                                   ; $3492C8  $0DD3 = direction Y, position += $349064,y, tile index
   STA.w $0DD3                           ; $3492C9
   LDX.w #$0000                          ; $3492CC
   CPY.w #$0004                          ; $3492CF
-  BCS CODE_3492D7                       ; $3492D2
+  BCS SMW_OWStartWalkInDirection_CallOWGetTileIndex; $3492D2
   LDX.w #$0002                          ; $3492D4
-CODE_3492D7:
+SMW_OWStartWalkInDirection_CallOWGetTileIndex:
   LDA.b $04                             ; $3492D7
   STA.b $08                             ; $3492D9
   LDA.b $00,x                           ; $3492DB
@@ -1655,20 +1655,20 @@ CODE_3492D7:
   TAX                                   ; $3492E8
   JSR SMW_OWGetTileIndex                ; $3492E9
   LDX.b $04                             ; $3492EC
-  BMI CODE_34930D                       ; $3492EE
+  BMI SMW_OWStartWalkInDirection_Clear1B78; $3492EE
   CMP.w #$0800                          ; $3492F0
-  BCS CODE_34930D                       ; $3492F3
+  BCS SMW_OWStartWalkInDirection_Clear1B78; $3492F3
   LDA.l $7EC700,x                       ; $3492F5
   AND.w #$00FF                          ; $3492F9
-  BEQ CODE_34930D                       ; $3492FC
+  BEQ SMW_OWStartWalkInDirection_Clear1B78; $3492FC
   CMP.w #$0056                          ; $3492FE
-  BCC CODE_34930A                       ; $349301
+  BCC SMW_OWStartWalkInDirection_Next   ; $349301
   CMP.w #$0087                          ; $349303
-  BCC CODE_34930A                       ; $349306
-  BRA CODE_34930D                       ; $349308
-CODE_34930A:
-  BRL CODE_349390                       ; $34930A
-CODE_34930D:
+  BCC SMW_OWStartWalkInDirection_Next   ; $349306
+  BRA SMW_OWStartWalkInDirection_Clear1B78; $349308
+SMW_OWStartWalkInDirection_Next:
+  BRL SMW_OWStartWalkInDirection_Set13C1; $34930A
+SMW_OWStartWalkInDirection_Clear1B78:
   STZ.w $1B78                           ; $34930D
   STZ.w $1B7A                           ; $349310
   LDX.b $08                             ; $349313
@@ -1676,34 +1676,34 @@ CODE_34930D:
   AND.w #$00FF                          ; $349319
   STA.b $00                             ; $34931C
   LDX.w #$0009                          ; $34931E
-CODE_349321:
+SMW_OWStartWalkInDirection_Loop:
   LDA.w $9084,x                         ; $349321
   AND.w #$00FF                          ; $349324
   CMP.w #$00FF                          ; $349327
-  BNE CODE_349355                       ; $34932A
+  BNE SMW_OWStartWalkInDirection_CheckTemp00; $34932A
   PHX                                   ; $34932C
   LDX.w $0DD6                           ; $34932D
   LDA.w $1F19,x                         ; $349330
   CMP.w $908E                           ; $349333
-  BNE CODE_349352                       ; $349336
+  BNE SMW_OWStartWalkInDirection_Next_2 ; $349336
   LDA.w $1F17,x                         ; $349338
   CMP.w $9090                           ; $34933B
-  BNE CODE_349352                       ; $34933E
+  BNE SMW_OWStartWalkInDirection_Next_2 ; $34933E
   LDA.w $0DB3                           ; $349340
   AND.w #$00FF                          ; $349343
   TAX                                   ; $349346
   LDA.w $1F11,x                         ; $349347
   AND.w #$00FF                          ; $34934A
-  BNE CODE_349352                       ; $34934D
+  BNE SMW_OWStartWalkInDirection_Next_2 ; $34934D
   PLX                                   ; $34934F
-  BRA CODE_349359                       ; $349350
-CODE_349352:
+  BRA SMW_OWStartWalkInDirection_Set1B7A; $349350
+SMW_OWStartWalkInDirection_Next_2:
   PLX                                   ; $349352
-  BRA CODE_349380                       ; $349353
-CODE_349355:
+  BRA SMW_OWStartWalkInDirection_Test   ; $349353
+SMW_OWStartWalkInDirection_CheckTemp00:
   CMP.b $00                             ; $349355
-  BNE CODE_349380                       ; $349357
-CODE_349359:
+  BNE SMW_OWStartWalkInDirection_Test   ; $349357
+SMW_OWStartWalkInDirection_Set1B7A:
   STX.b $00                             ; $349359
   LDA.w $911A,x                         ; $34935B
   AND.w #$00FF                          ; $34935E
@@ -1714,31 +1714,31 @@ CODE_349359:
   LDA.w $90D6,x                         ; $349368
   AND.w #$00FF                          ; $34936B
   CMP.b $02                             ; $34936E
-  BNE CODE_349386                       ; $349370
+  BNE SMW_OWStartWalkInDirection_ClearLevelExit; $349370
   LDA.w #$0001                          ; $349372
   STA.w $1B78                           ; $349375
   LDA.w $9092,x                         ; $349378
   AND.w #$00FF                          ; $34937B
-  BRA CODE_349390                       ; $34937E
-CODE_349380:
+  BRA SMW_OWStartWalkInDirection_Set13C1; $34937E
+SMW_OWStartWalkInDirection_Test:
   DEX                                   ; $349380
-  BMI CODE_349386                       ; $349381
-  BRL CODE_349321                       ; $349383
-CODE_349386:
+  BMI SMW_OWStartWalkInDirection_ClearLevelExit; $349381
+  BRL SMW_OWStartWalkInDirection_Loop   ; $349383
+SMW_OWStartWalkInDirection_ClearLevelExit:
   SEP.b #$20                            ; $349386
   STZ.w $0DD5                           ; $349388
   REP.b #$20                            ; $34938B
   JMP SMW_OWCenterCameraJmp             ; $34938D
-CODE_349390:
+SMW_OWStartWalkInDirection_Set13C1:
   STA.w $13C1                           ; $349390
   STA.b $00                             ; $349393
   STZ.b $02                             ; $349395
   LDX.w #$0017                          ; $349397
-CODE_34939A:
+SMW_OWStartWalkInDirection_Loop_2:
   LDA.w $A048,x                         ; $34939A
   AND.w #$00FF                          ; $34939D
   CMP.b $00                             ; $3493A0
-  BNE CODE_3493C1                       ; $3493A2
+  BNE SMW_OWStartWalkInDirection_Test_2 ; $3493A2
   LDA.w $A0F0,x                         ; $3493A4
   CLC                                   ; $3493A7
   ADC.w $0DD6                           ; $3493A8
@@ -1754,30 +1754,30 @@ CODE_34939A:
   PLA                                   ; $3493BA
   AND.w #$00FF                          ; $3493BB
   TAX                                   ; $3493BE
-  BRA CODE_3493E6                       ; $3493BF
-CODE_3493C1:
+  BRA SMW_OWStartWalkInDirection_Set0DC7; $3493BF
+SMW_OWStartWalkInDirection_Test_2:
   DEX                                   ; $3493C1
-  BPL CODE_34939A                       ; $3493C2
+  BPL SMW_OWStartWalkInDirection_Loop_2 ; $3493C2
   LDX.w #$0008                          ; $3493C4
   TYA                                   ; $3493C7
   AND.w #$0002                          ; $3493C8
-  BNE CODE_3493D3                       ; $3493CB
+  BNE SMW_OWStartWalkInDirection_SetTemp00; $3493CB
   TXA                                   ; $3493CD
   EOR.w #$FFFF                          ; $3493CE
   INC                                   ; $3493D1
   TAX                                   ; $3493D2
-CODE_3493D3:
+SMW_OWStartWalkInDirection_SetTemp00:
   STX.b $00                             ; $3493D3
   LDX.w #$0000                          ; $3493D5
   CPY.w #$0004                          ; $3493D8
-  BCS CODE_3493E0                       ; $3493DB
+  BCS SMW_OWStartWalkInDirection_Next_3 ; $3493DB
   LDX.w #$0002                          ; $3493DD
-CODE_3493E0:
+SMW_OWStartWalkInDirection_Next_3:
   TXA                                   ; $3493E0
   CLC                                   ; $3493E1
   ADC.w $0DD6                           ; $3493E2
   TAX                                   ; $3493E5
-CODE_3493E6:
+SMW_OWStartWalkInDirection_Set0DC7:
   LDA.b $00                             ; $3493E6
   CLC                                   ; $3493E8
   ADC.w $1F17,x                         ; $3493E9
@@ -1806,49 +1806,49 @@ CODE_3493E6:
 
 SMW_OWCenterCameraJmp:
   JMP SMW_OWCenterCamera                ; $34941D
-DATA_349420:
+SMW_OWProcess_04_WRMPYATable:
   incbin "!baserom":$1A1420..$1A1469    ; $349420-$349468 (73 bytes)  same bytes as USA $34:9420; USA evidence: read at $34:94B7 LDA $9420,x, $34:94ED LDA $9420,x, $34:9622 CMP $9432,x, $34:96D4 LDA $942A,y and 8 more; 8 tables, each to the next table; emulator reads 35 of 73 bytes
 
 SMW_OWProcess_04:
   LDA.w $0DD8                           ; $349469
-  BEQ CODE_349474                       ; $34946C
+  BEQ SMW_OWProcess_04_ReadPlayerX4     ; $34946C
   LDA.b #$08                            ; $34946E
   STA.w $13D9                           ; $349470
   RTS                                   ; $349473
-CODE_349474:
+SMW_OWProcess_04_ReadPlayerX4:
   REP.b #$30                            ; $349474
   LDA.w $0DD6                           ; $349476
   CLC                                   ; $349479
   ADC.w #$0002                          ; $34947A
   TAY                                   ; $34947D
   LDX.w #$0002                          ; $34947E
-CODE_349481:
+SMW_OWProcess_04_Loop:
   LDA.w $0DC7,y                         ; $349481
   SEC                                   ; $349484
   SBC.w $1F17,y                         ; $349485
   STA.b $00,x                           ; $349488
-  BPL CODE_349490                       ; $34948A
+  BPL SMW_OWProcess_04_SetTemp04        ; $34948A
   EOR.w #$FFFF                          ; $34948C
   INC                                   ; $34948F
-CODE_349490:
+SMW_OWProcess_04_SetTemp04:
   STA.b $04,x                           ; $349490
   DEY                                   ; $349492
   DEY                                   ; $349493
   DEX                                   ; $349494
   DEX                                   ; $349495
-  BPL CODE_349481                       ; $349496
+  BPL SMW_OWProcess_04_Loop             ; $349496
   LDY.w #$FFFF                          ; $349498
   LDA.b $04                             ; $34949B
   STA.b $0A                             ; $34949D
   LDA.b $06                             ; $34949F
   STA.b $0C                             ; $3494A1
   CMP.b $04                             ; $3494A3
-  BCC CODE_3494B0                       ; $3494A5
+  BCC SMW_OWProcess_04_SetWRMPYA        ; $3494A5
   STA.b $0A                             ; $3494A7
   LDA.b $04                             ; $3494A9
   STA.b $0C                             ; $3494AB
   LDY.w #$0001                          ; $3494AD
-CODE_3494B0:
+SMW_OWProcess_04_SetWRMPYA:
   STY.b $08                             ; $3494B0
   SEP.b #$20                            ; $3494B2
   LDX.w $1B80                           ; $3494B4
@@ -1859,7 +1859,7 @@ CODE_3494B0:
   ASL                                   ; $3494BD
   STA.w $4202                           ; $3494BE
   LDA.b $0C                             ; $3494C1
-  BEQ CODE_3494E6                       ; $3494C3
+  BEQ SMW_OWProcess_04_SetTemp0E        ; $3494C3
   STA.w $4203                           ; $3494C5
   NOP                                   ; $3494C8
   NOP                                   ; $3494C9
@@ -1879,7 +1879,7 @@ CODE_3494B0:
   NOP                                   ; $3494E0
   REP.b #$20                            ; $3494E1
   LDA.w $4214                           ; $3494E3
-CODE_3494E6:
+SMW_OWProcess_04_SetTemp0E:
   REP.b #$20                            ; $3494E6
   STA.b $0E                             ; $3494E8
   LDX.w $1B80                           ; $3494EA
@@ -1891,19 +1891,19 @@ CODE_3494E6:
   ASL                                   ; $3494F6
   STA.b $0A                             ; $3494F7
   LDX.w #$0002                          ; $3494F9
-CODE_3494FC:
+SMW_OWProcess_04_Loop_2:
   LDA.b $08                             ; $3494FC
-  BMI CODE_349504                       ; $3494FE
+  BMI SMW_OWProcess_04_Next             ; $3494FE
   LDA.b $0A                             ; $349500
-  BRA CODE_349506                       ; $349502
-CODE_349504:
+  BRA SMW_OWProcess_04_CheckTemp00      ; $349502
+SMW_OWProcess_04_Next:
   LDA.b $0E                             ; $349504
-CODE_349506:
+SMW_OWProcess_04_CheckTemp00:
   BIT.b $00,x                           ; $349506
-  BPL CODE_34950E                       ; $349508
+  BPL SMW_OWProcess_04_Set0DCF          ; $349508
   EOR.w #$FFFF                          ; $34950A
   INC                                   ; $34950D
-CODE_34950E:
+SMW_OWProcess_04_Set0DCF:
   STA.w $0DCF,x                         ; $34950E
   LDA.b $08                             ; $349511
   EOR.w #$FFFF                          ; $349513
@@ -1911,18 +1911,18 @@ CODE_34950E:
   STA.b $08                             ; $349517
   DEX                                   ; $349519
   DEX                                   ; $34951A
-  BPL CODE_3494FC                       ; $34951B
+  BPL SMW_OWProcess_04_Loop_2           ; $34951B
   LDX.w #$0000                          ; $34951D
   LDA.b $08                             ; $349520
-  BMI CODE_349527                       ; $349522
+  BMI SMW_OWProcess_04_CheckTemp00_2    ; $349522
   LDX.w #$0002                          ; $349524
-CODE_349527:
+SMW_OWProcess_04_CheckTemp00_2:
   LDA.b $00,x                           ; $349527
-  BEQ CODE_34952E                       ; $349529
+  BEQ SMW_OWProcess_04_Check1444        ; $349529
   JMP SMW_OWApplyPlayerSpeed            ; $34952B
-CODE_34952E:
+SMW_OWProcess_04_Check1444:
   LDA.w $1444                           ; $34952E
-  BEQ CODE_349568                       ; $349531
+  BEQ SMW_OWProcess_04_Set1B7E          ; $349531
   STZ.w $1B78                           ; $349533
   LDX.w $0DD6                           ; $349536
   LDA.w $1F1F,x                         ; $349539
@@ -1946,7 +1946,7 @@ CODE_34952E:
   INC.w $13D9                           ; $34955F
   JSR SMW_OWStartSavePrompt             ; $349562
   JMP SMW_OWCenterCamera                ; $349565
-CODE_349568:
+SMW_OWProcess_04_Set1B7E:
   LDA.w $13C1                           ; $349568
   STA.w $1B7E                           ; $34956B
   LDA.w #$0008                          ; $34956E
@@ -1956,16 +1956,16 @@ CODE_349568:
   AND.w #$00FF                          ; $349577
   EOR.w #$0002                          ; $34957A
   STA.b $0A                             ; $34957D
-  BRA CODE_34958E                       ; $34957F
-CODE_349581:
+  BRA SMW_OWProcess_04_SetTemp00        ; $34957F
+SMW_OWProcess_04_Loop_3:
   LDA.b $08                             ; $349581
   SEC                                   ; $349583
   SBC.w #$0002                          ; $349584
   STA.b $08                             ; $349587
   CMP.b $0A                             ; $349589
-  BEQ CODE_349581                       ; $34958B
+  BEQ SMW_OWProcess_04_Loop_3           ; $34958B
   TAY                                   ; $34958D
-CODE_34958E:
+SMW_OWProcess_04_SetTemp00:
   LDX.w $0DD6                           ; $34958E
   LDA.w $1F1F,x                         ; $349591
   STA.b $00                             ; $349594
@@ -1973,9 +1973,9 @@ CODE_34958E:
   STA.b $02                             ; $349599
   LDX.w #$0000                          ; $34959B
   CPY.w #$0004                          ; $34959E
-  BCS CODE_3495A6                       ; $3495A1
+  BCS SMW_OWProcess_04_CallOWGetTileIndex; $3495A1
   LDX.w #$0002                          ; $3495A3
-CODE_3495A6:
+SMW_OWProcess_04_CallOWGetTileIndex:
   LDA.b $00,x                           ; $3495A6
   CLC                                   ; $3495A8
   ADC.w $9064,y                         ; $3495A9
@@ -1986,31 +1986,31 @@ CODE_3495A6:
   TAX                                   ; $3495B3
   JSR SMW_OWGetTileIndex                ; $3495B4
   LDA.w $1B78                           ; $3495B7
-  BEQ CODE_3495DA                       ; $3495BA
+  BEQ SMW_OWProcess_04_CheckTemp04      ; $3495BA
   STY.b $06                             ; $3495BC
   LDX.w $1B7A                           ; $3495BE
   INX                                   ; $3495C1
   LDA.w $90D6,x                         ; $3495C2
   AND.w #$00FF                          ; $3495C5
   CMP.b $06                             ; $3495C8
-  BNE CODE_349581                       ; $3495CA
+  BNE SMW_OWProcess_04_Loop_3           ; $3495CA
   STX.w $1B7A                           ; $3495CC
   LDA.w $9092,x                         ; $3495CF
   AND.w #$00FF                          ; $3495D2
   CMP.w #$0058                          ; $3495D5
-  BNE CODE_3495EA                       ; $3495D8
-CODE_3495DA:
+  BNE SMW_OWProcess_04_Set13C1          ; $3495D8
+SMW_OWProcess_04_CheckTemp04:
   LDX.b $04                             ; $3495DA
-  BMI CODE_349581                       ; $3495DC
+  BMI SMW_OWProcess_04_Loop_3           ; $3495DC
   CMP.w #$0800                          ; $3495DE
-  BCS CODE_349581                       ; $3495E1
+  BCS SMW_OWProcess_04_Loop_3           ; $3495E1
   LDA.l $7EC700,x                       ; $3495E3
   AND.w #$00FF                          ; $3495E7
-CODE_3495EA:
+SMW_OWProcess_04_Set13C1:
   STA.w $13C1                           ; $3495EA
-  BEQ CODE_349581                       ; $3495ED
+  BEQ SMW_OWProcess_04_Loop_3           ; $3495ED
   CMP.w #$0087                          ; $3495EF
-  BCS CODE_349581                       ; $3495F2
+  BCS SMW_OWProcess_04_Loop_3           ; $3495F2
   PHA                                   ; $3495F4
   PHY                                   ; $3495F5
   TAX                                   ; $3495F6
@@ -2020,9 +2020,9 @@ CODE_3495EA:
   STA.b $0E                             ; $3495FE
   AND.w #$00FF                          ; $349600
   CMP.w #$0014                          ; $349603
-  BNE CODE_34960B                       ; $349606
+  BNE SMW_OWProcess_04_Set1B80          ; $349606
   LDY.w #$0001                          ; $349608
-CODE_34960B:
+SMW_OWProcess_04_Set1B80:
   STY.w $1B80                           ; $34960B
   LDX.w $0DD6                           ; $34960E
   LDA.b $00                             ; $349611
@@ -2034,9 +2034,9 @@ CODE_34960B:
   PHA                                   ; $34961D
   SEP.b #$30                            ; $34961E
   LDX.b #$09                            ; $349620
-CODE_349622:
+SMW_OWProcess_04_Loop_4:
   CMP.w $9432,x                         ; $349622
-  BNE CODE_349651                       ; $349625
+  BNE SMW_OWProcess_04_Test             ; $349625
   PHY                                   ; $349627
   JSR SMW_OWCheckSubmapWarp             ; $349628
   PLY                                   ; $34962B
@@ -2053,25 +2053,25 @@ CODE_349622:
   SEP.b #$20                            ; $349648
   LDA.b #$0A                            ; $34964A
   STA.w $13D9                           ; $34964C
-  BRA CODE_349654                       ; $34964F
-CODE_349651:
+  BRA SMW_OWProcess_04_Test_2           ; $34964F
+SMW_OWProcess_04_Test:
   DEX                                   ; $349651
-  BPL CODE_349622                       ; $349652
-CODE_349654:
+  BPL SMW_OWProcess_04_Loop_4           ; $349652
+SMW_OWProcess_04_Test_2:
   REP.b #$30                            ; $349654
   PLA                                   ; $349656
   PHA                                   ; $349657
   CMP.w #$0056                          ; $349658
-  BCS CODE_349660                       ; $34965B
+  BCS SMW_OWProcess_04_Test_3           ; $34965B
   JMP SMW_OWWalkLookupPathTile          ; $34965D
-CODE_349660:
+SMW_OWProcess_04_Test_3:
   CMP.w #$0080                          ; $349660
-  BEQ CODE_34966F                       ; $349663
+  BEQ SMW_OWProcess_04_SetOWProgress    ; $349663
   CMP.w #$006A                          ; $349665
-  BCC CODE_349682                       ; $349668
+  BCC SMW_OWProcess_04_SetOWProgress_2  ; $349668
   CMP.w #$006E                          ; $34966A
-  BCS CODE_349682                       ; $34966D
-CODE_34966F:
+  BCS SMW_OWProcess_04_SetOWProgress_2  ; $34966D
+SMW_OWProcess_04_SetOWProgress:
   LDA.w $0DD6                           ; $34966F
   LSR                                   ; $349672
   AND.w #$0002                          ; $349673
@@ -2079,8 +2079,8 @@ CODE_34966F:
   LDA.w $1F13,x                         ; $349677
   ORA.w #$0008                          ; $34967A
   STA.w $1F13,x                         ; $34967D
-  BRA CODE_349693                       ; $349680
-CODE_349682:
+  BRA SMW_OWProcess_04_Set1444          ; $349680
+SMW_OWProcess_04_SetOWProgress_2:
   LDA.w $0DD6                           ; $349682
   LSR                                   ; $349685
   AND.w #$0002                          ; $349686
@@ -2088,26 +2088,26 @@ CODE_349682:
   LDA.w $1F13,x                         ; $34968A
   AND.w #$00F7                          ; $34968D
   STA.w $1F13,x                         ; $349690
-CODE_349693:
+SMW_OWProcess_04_Set1444:
   LDA.w #$0001                          ; $349693
   STA.w $1444                           ; $349696
   LDA.w $13C1                           ; $349699
   CMP.w #$005F                          ; $34969C
-  BEQ CODE_3496B1                       ; $34969F
+  BEQ SMW_OWProcess_04_Check13C1        ; $34969F
   CMP.w #$005B                          ; $3496A1
-  BEQ CODE_3496B1                       ; $3496A4
+  BEQ SMW_OWProcess_04_Check13C1        ; $3496A4
   CMP.w #$0082                          ; $3496A6
-  BEQ CODE_3496B1                       ; $3496A9
+  BEQ SMW_OWProcess_04_Check13C1        ; $3496A9
   LDA.w #$0023                          ; $3496AB
   STA.w $1DFC                           ; $3496AE
-CODE_3496B1:
+SMW_OWProcess_04_Check13C1:
   NOP                                   ; $3496B1
   NOP                                   ; $3496B2
   NOP                                   ; $3496B3
   LDA.w $13C1                           ; $3496B4
   AND.w #$00FF                          ; $3496B7
   CMP.w #$0082                          ; $3496BA
-  BEQ CODE_3496DE                       ; $3496BD
+  BEQ SMW_OWProcess_04_SetTemp0E_2      ; $3496BD
   PHY                                   ; $3496BF
   TYA                                   ; $3496C0
   AND.w #$00FF                          ; $3496C1
@@ -2122,7 +2122,7 @@ CODE_3496B1:
   ORA.w $1EA2,x                         ; $3496D7
   STA.w $1EA2,x                         ; $3496DA
   PLY                                   ; $3496DD
-CODE_3496DE:
+SMW_OWProcess_04_SetTemp0E_2:
   LDA.w $0DD6                           ; $3496DE
   LSR                                   ; $3496E1
   AND.w #$0002                          ; $3496E2
@@ -2136,28 +2136,28 @@ CODE_3496DE:
   AND.w #$00FF                          ; $3496F6
   STA.b $00                             ; $3496F9
   LDX.w #$0017                          ; $3496FB
-CODE_3496FE:
+SMW_OWProcess_04_Loop_5:
   LDA.w $A048,x                         ; $3496FE
   AND.w #$00FF                          ; $349701
   CMP.b $00                             ; $349704
-  BNE CODE_349710                       ; $349706
+  BNE SMW_OWProcess_04_Test_4           ; $349706
   TXA                                   ; $349708
   ASL                                   ; $349709
   TAX                                   ; $34970A
   LDA.w $A060,x                         ; $34970B
-  BRA CODE_349724                       ; $34970E
-CODE_349710:
+  BRA SMW_OWProcess_04_Load00           ; $34970E
+SMW_OWProcess_04_Test_4:
   DEX                                   ; $349710
-  BPL CODE_3496FE                       ; $349711
+  BPL SMW_OWProcess_04_Loop_5           ; $349711
   LDA.w #$0000                          ; $349713
   ORA.w #$0800                          ; $349716
   CPY.w #$0004                          ; $349719
-  BCC CODE_349724                       ; $34971C
+  BCC SMW_OWProcess_04_Load00           ; $34971C
   LDA.w #$0000                          ; $34971E
   ORA.w #$0008                          ; $349721
-CODE_349724:
+SMW_OWProcess_04_Load00:
   LDX.w #$0000                          ; $349724
-  BRA CODE_349734                       ; $349727
+  BRA SMW_OWWalkLookupPathTile_SetTemp00; $349727
 
 SMW_OWWalkLookupPathTile:
   DEC                                   ; $349729  tile-1 -> $349F55/$349EB3, searched in $34943C
@@ -2166,37 +2166,37 @@ SMW_OWWalkLookupPathTile:
   LDA.w $9F55,x                         ; $34972C
   STA.b $04                             ; $34972F
   LDA.w $9EB3,x                         ; $349731
-CODE_349734:
+SMW_OWWalkLookupPathTile_SetTemp00:
   STA.b $00                             ; $349734
   TXA                                   ; $349736
   SEP.b #$20                            ; $349737
   LDX.w #$001C                          ; $349739
-CODE_34973C:
+SMW_OWWalkLookupPathTile_Loop:
   CMP.w $943C,x                         ; $34973C
-  BEQ CODE_349747                       ; $34973F
+  BEQ SMW_OWWalkLookupPathTile_CheckTable; $34973F
   DEX                                   ; $349741
   DEX                                   ; $349742
-  BPL CODE_34973C                       ; $349743
-  BRA CODE_349756                       ; $349745
-CODE_349747:
+  BPL SMW_OWWalkLookupPathTile_Loop     ; $349743
+  BRA SMW_OWWalkLookupPathTile_Load00   ; $349745
+SMW_OWWalkLookupPathTile_CheckTable:
   TYA                                   ; $349747
   CMP.w $943D,x                         ; $349748
-  BEQ CODE_349756                       ; $34974B
+  BEQ SMW_OWWalkLookupPathTile_Load00   ; $34974B
   TXA                                   ; $34974D
   LSR                                   ; $34974E
   TAX                                   ; $34974F
   LDA.w $945A,x                         ; $349750
   TAX                                   ; $349753
-  BRA CODE_349761                       ; $349754
-CODE_349756:
+  BRA SMW_OWWalkLookupPathTile_CheckTemp04; $349754
+SMW_OWWalkLookupPathTile_Load00:
   LDX.w #$0000                          ; $349756
   TYA                                   ; $349759
   AND.b #$02                            ; $34975A
-  BEQ CODE_349761                       ; $34975C
+  BEQ SMW_OWWalkLookupPathTile_CheckTemp04; $34975C
   LDX.w #$0001                          ; $34975E
-CODE_349761:
+SMW_OWWalkLookupPathTile_CheckTemp04:
   LDA.b $04,x                           ; $349761
-  BEQ CODE_349773                       ; $349763
+  BEQ SMW_OWWalkLookupPathTile_CheckTemp0E; $349763
   LDA.b $00                             ; $349765
   EOR.b #$FF                            ; $349767
   INC                                   ; $349769
@@ -2205,27 +2205,27 @@ CODE_349761:
   EOR.b #$FF                            ; $34976E
   INC                                   ; $349770
   STA.b $01                             ; $349771
-CODE_349773:
+SMW_OWWalkLookupPathTile_CheckTemp0E:
   REP.b #$20                            ; $349773
   PLA                                   ; $349775
   LDX.w #$0000                          ; $349776
   LDA.b $0E                             ; $349779
   AND.w #$0007                          ; $34977B
-  BNE CODE_349783                       ; $34977E
+  BNE SMW_OWWalkLookupPathTile_CheckTemp00; $34977E
   LDX.w #$0001                          ; $349780
-CODE_349783:
+SMW_OWWalkLookupPathTile_CheckTemp00:
   LDA.b $0E                             ; $349783
   AND.w #$00FF                          ; $349785
   STA.b $04                             ; $349788
   LDA.b $00,x                           ; $34978A
   AND.w #$00FF                          ; $34978C
   CMP.w #$0080                          ; $34978F
-  BCS CODE_34979C                       ; $349792
+  BCS SMW_OWWalkLookupPathTile_SetOWProgress; $349792
   LDA.b $04                             ; $349794
   CLC                                   ; $349796
   ADC.w #$0002                          ; $349797
   STA.b $04                             ; $34979A
-CODE_34979C:
+SMW_OWWalkLookupPathTile_SetOWProgress:
   LDA.w $0DD6                           ; $34979C
   LSR                                   ; $34979F
   AND.w #$0002                          ; $3497A0
@@ -2236,9 +2236,9 @@ CODE_34979C:
   LDA.b $00                             ; $3497AC
   AND.w #$00FF                          ; $3497AE
   CMP.w #$0080                          ; $3497B1
-  BCC CODE_3497B9                       ; $3497B4
+  BCC SMW_OWWalkLookupPathTile_Set0DC7  ; $3497B4
   ORA.w #$FF00                          ; $3497B6
-CODE_3497B9:
+SMW_OWWalkLookupPathTile_Set0DC7:
   CLC                                   ; $3497B9
   ADC.w $1F17,x                         ; $3497BA
   AND.w #$FFFC                          ; $3497BD
@@ -2246,9 +2246,9 @@ CODE_3497B9:
   LDA.b $01                             ; $3497C3
   AND.w #$00FF                          ; $3497C5
   CMP.w #$0080                          ; $3497C8
-  BCC CODE_3497D0                       ; $3497CB
+  BCC SMW_OWWalkLookupPathTile_Set0DC9  ; $3497CB
   ORA.w #$FF00                          ; $3497CD
-CODE_3497D0:
+SMW_OWWalkLookupPathTile_Set0DC9:
   CLC                                   ; $3497D0
   ADC.w $1F19,x                         ; $3497D1
   AND.w #$FFFC                          ; $3497D4
@@ -2256,22 +2256,22 @@ CODE_3497D0:
   SEP.b #$20                            ; $3497DA
   LDA.w $0DC7,x                         ; $3497DC
   AND.b #$0F                            ; $3497DF
-  BNE CODE_3497EF                       ; $3497E1
+  BNE SMW_OWWalkLookupPathTile_Check0DC9; $3497E1
   LDY.w #$0004                          ; $3497E3
   LDA.b $00                             ; $3497E6
-  BMI CODE_3497ED                       ; $3497E8
+  BMI SMW_OWWalkLookupPathTile_Next     ; $3497E8
   LDY.w #$0006                          ; $3497EA
-CODE_3497ED:
-  BRA CODE_349800                       ; $3497ED
-CODE_3497EF:
+SMW_OWWalkLookupPathTile_Next:
+  BRA SMW_OWWalkLookupPathTile_Set0DD3  ; $3497ED
+SMW_OWWalkLookupPathTile_Check0DC9:
   LDA.w $0DC9,x                         ; $3497EF
   AND.b #$0F                            ; $3497F2
-  BNE CODE_349800                       ; $3497F4
+  BNE SMW_OWWalkLookupPathTile_Set0DD3  ; $3497F4
   LDY.w #$0000                          ; $3497F6
   LDA.b $01                             ; $3497F9
-  BMI CODE_349800                       ; $3497FB
+  BMI SMW_OWWalkLookupPathTile_Set0DD3  ; $3497FB
   LDY.w #$0002                          ; $3497FD
-CODE_349800:
+SMW_OWWalkLookupPathTile_Set0DD3:
   STY.w $0DD3                           ; $349800
   LDA.w $13D9                           ; $349803
   CMP.b #$0A                            ; $349806
@@ -2285,16 +2285,16 @@ SMW_OWApplyPlayerSpeed:
   ADC.w #$0002                          ; $349813
   TAX                                   ; $349816
   LDY.w #$0002                          ; $349817
-CODE_34981A:
+SMW_OWApplyPlayerSpeed_Loop:
   LDA.w $13D5,y                         ; $34981A
   AND.w #$00FF                          ; $34981D
   CLC                                   ; $349820
   ADC.w $0DCF,y                         ; $349821
   STA.w $13D5,y                         ; $349824
   AND.w #$FF00                          ; $349827
-  BPL CODE_34982F                       ; $34982A
+  BPL SMW_OWApplyPlayerSpeed_SetOWPlayerX; $34982A
   ORA.w #$00FF                          ; $34982C
-CODE_34982F:
+SMW_OWApplyPlayerSpeed_SetOWPlayerX:
   XBA                                   ; $34982F
   CLC                                   ; $349830
   ADC.w $1F17,x                         ; $349831
@@ -2303,15 +2303,15 @@ CODE_34982F:
   DEX                                   ; $349838
   DEY                                   ; $349839
   DEY                                   ; $34983A
-  BPL CODE_34981A                       ; $34983B
+  BPL SMW_OWApplyPlayerSpeed_Loop       ; $34983B
 
 SMW_OWCenterCamera:
   SEP.b #$20                            ; $34983D  camera $1A/$1E from player $1F17/$1F19 unless $13D9=$0A or $1BA0
   LDA.w $13D9                           ; $34983F
   CMP.b #$0A                            ; $349842
-  BEQ CODE_34988E                       ; $349844
+  BEQ SMW_OWCenterCamera_Calc_Return    ; $349844
   LDA.w $1BA0                           ; $349846
-  BNE CODE_34988E                       ; $349849
+  BNE SMW_OWCenterCamera_Calc_Return    ; $349849
 
 SMW_OWCenterCamera_Calc:
   REP.b #$30                            ; $34984B
@@ -2326,31 +2326,31 @@ SMW_OWCenterCamera_Calc:
   TAX                                   ; $34985D
   LDA.w $1F11,x                         ; $34985E
   AND.w #$00FF                          ; $349861
-  BNE CODE_34988E                       ; $349864
+  BNE SMW_OWCenterCamera_Calc_Return    ; $349864
   LDX.w #$0002                          ; $349866
   TXY                                   ; $349869
-CODE_34986A:
+SMW_OWCenterCamera_Calc_Loop:
   LDA.b $00,x                           ; $34986A
   SEC                                   ; $34986C
   SBC.w #$0080                          ; $34986D
-  BPL CODE_34987C                       ; $349870
+  BPL SMW_OWCenterCamera_Calc_CheckTable; $349870
   CMP.w $9422,y                         ; $349872
-  BCS CODE_349884                       ; $349875
+  BCS SMW_OWCenterCamera_Calc_SetLayer1X; $349875
   LDA.w $9422,y                         ; $349877
-  BRA CODE_349884                       ; $34987A
-CODE_34987C:
+  BRA SMW_OWCenterCamera_Calc_SetLayer1X; $34987A
+SMW_OWCenterCamera_Calc_CheckTable:
   CMP.w $9426,y                         ; $34987C
-  BCC CODE_349884                       ; $34987F
+  BCC SMW_OWCenterCamera_Calc_SetLayer1X; $34987F
   LDA.w $9426,y                         ; $349881
-CODE_349884:
+SMW_OWCenterCamera_Calc_SetLayer1X:
   STA.b $1A,x                           ; $349884
   STA.b $1E,x                           ; $349886
   DEY                                   ; $349888
   DEY                                   ; $349889
   DEX                                   ; $34988A
   DEX                                   ; $34988B
-  BPL CODE_34986A                       ; $34988C
-CODE_34988E:
+  BPL SMW_OWCenterCamera_Calc_Loop      ; $34988C
+SMW_OWCenterCamera_Calc_Return:
   SEP.b #$30                            ; $34988E
   RTS                                   ; $349890
 
@@ -2376,20 +2376,20 @@ SMW_OWGetTileIndex:
   STA.b $04                             ; $3498B0
   LDA.b $02                             ; $3498B2
   AND.w #$0010                          ; $3498B4
-  BEQ CODE_3498C1                       ; $3498B7
+  BEQ SMW_OWGetTileIndex_CheckSubmap    ; $3498B7
   LDA.b $04                             ; $3498B9
   CLC                                   ; $3498BB
   ADC.w #$0200                          ; $3498BC
   STA.b $04                             ; $3498BF
-CODE_3498C1:
+SMW_OWGetTileIndex_CheckSubmap:
   LDA.w $1F11,x                         ; $3498C1
   AND.w #$00FF                          ; $3498C4
-  BEQ CODE_3498D1                       ; $3498C7
+  BEQ SMW_OWGetTileIndex_Return         ; $3498C7
   LDA.b $04                             ; $3498C9
   CLC                                   ; $3498CB
   ADC.w #$0400                          ; $3498CC
   STA.b $04                             ; $3498CF
-CODE_3498D1:
+SMW_OWGetTileIndex_Return:
   RTS                                   ; $3498D1
 SMW_OWProcess_0C:
   STZ.w $1F13                           ; $3498D2
@@ -2401,10 +2401,10 @@ SMW_OWProcess_0C:
   LDA.b #$0F                            ; $3498DF
   CMP.b #$08                            ; $3498E1
   LDY.b #$00                            ; $3498E3
-  BCC CODE_3498EA                       ; $3498E5
+  BCC SMW_OWProcess_0C_SetOWPlayerY     ; $3498E5
   ORA.b #$F0                            ; $3498E7
   DEY                                   ; $3498E9
-CODE_3498EA:
+SMW_OWProcess_0C_SetOWPlayerY:
   PLP                                   ; $3498EA
   ADC.w $1F19                           ; $3498EB
   STA.w $1F19                           ; $3498EE
@@ -2413,17 +2413,17 @@ CODE_3498EA:
   STA.w $1F1A                           ; $3498F5
   LDA.w $1F19                           ; $3498F8
   CMP.b #$78                            ; $3498FB
-  BNE CODE_349906                       ; $3498FD
+  BNE SMW_OWProcess_0C_Return           ; $3498FD
   STZ.w $13D9                           ; $3498FF
   JSL SMW_SaveGameToSRAM                ; $349902
-CODE_349906:
+SMW_OWProcess_0C_Return:
   RTS                                   ; $349906
   incbin "!baserom":$1A1907..$1A190F    ; $349907-$34990E (8 bytes)
 
 SMW_OWMarkLevelExitDirection:
   LDX.w $0DD5                           ; $34990F  exit $0DD5: level tile flags $1EA2 |= $34942A bit
-  BEQ CODE_3498D1                       ; $349912
-  BMI CODE_3498D1                       ; $349914
+  BEQ SMW_OWGetTileIndex_Return         ; $349912
+  BMI SMW_OWGetTileIndex_Return         ; $349914
   DEX                                   ; $349916
   LDA.w $906C,x                         ; $349917
   STA.b $08                             ; $34991A
@@ -2454,12 +2454,12 @@ SMW_OWMarkLevelExitDirection:
   LDA.l $7ED700,x                       ; $349946
   AND.w #$00FF                          ; $34994A
   LDX.b $08                             ; $34994D
-  BEQ CODE_349955                       ; $34994F
-CODE_349951:
+  BEQ SMW_OWMarkLevelExitDirection_SetOWProgress; $34994F
+SMW_OWMarkLevelExitDirection_Loop:
   LSR                                   ; $349951
   DEX                                   ; $349952
-  BPL CODE_349951                       ; $349953
-CODE_349955:
+  BPL SMW_OWMarkLevelExitDirection_Loop ; $349953
+SMW_OWMarkLevelExitDirection_SetOWProgress:
   AND.w #$0003                          ; $349955
   ASL                                   ; $349958
   TAY                                   ; $349959
@@ -2472,7 +2472,7 @@ CODE_349955:
   STA.w $1EA2,x                         ; $34996A
   SEP.b #$30                            ; $34996D
   RTS                                   ; $34996F
-DATA_349970:
+SMW_OWCheckSubmapWarp_Data:
   incbin "!baserom":$1A1970..$1A1A30    ; $349970-$349A2F (192 bytes)  same bytes as USA $34:9970; USA evidence: overworld pipe/star connections: 14 source records of 5 bytes (Y word, X word, submap) $9970, 14 destination records $99B6 (Y = $41..0 step 5 at $34:9A4E-$9A72), 14 tile position pairs $99FC (Y = $1A..0 step 2 at $34:9A7D/$9A86), camera X/Y word pairs $9A18 (Y = (n-1)*4, 6 entries) at $34:9AC0/$9AC7
 
 SMW_OWCheckSubmapWarp:
@@ -2488,17 +2488,17 @@ SMW_OWCheckSubmapWarp:
   STA.b $02                             ; $349A44
   LDY.b #$41                            ; $349A46
   LDX.w $0DD6                           ; $349A48
-CODE_349A4B:
+SMW_OWCheckSubmapWarp_Loop:
   LDA.w $1F19,x                         ; $349A4B
   CMP.w $9970,y                         ; $349A4E
-  BNE CODE_349A91                       ; $349A51
+  BNE SMW_OWCheckSubmapWarp_DecTemp02   ; $349A51
   LDA.w $1F17,x                         ; $349A53
   CMP.w $9972,y                         ; $349A56
-  BNE CODE_349A91                       ; $349A59
+  BNE SMW_OWCheckSubmapWarp_DecTemp02   ; $349A59
   LDA.w $9974,y                         ; $349A5B
   AND.w #$00FF                          ; $349A5E
   CMP.w $13C3                           ; $349A61
-  BNE CODE_349A91                       ; $349A64
+  BNE SMW_OWCheckSubmapWarp_DecTemp02   ; $349A64
   LDA.w $99B6,y                         ; $349A66
   STA.w $1F19,x                         ; $349A69
   LDA.w $99B8,y                         ; $349A6C
@@ -2513,8 +2513,8 @@ CODE_349A4B:
   LDA.w $99FD,y                         ; $349A86
   AND.w #$00FF                          ; $349A89
   STA.w $1F1F,x                         ; $349A8C
-  BRA CODE_349A9C                       ; $349A8F
-CODE_349A91:
+  BRA SMW_OWCheckSubmapWarp_Return      ; $349A8F
+SMW_OWCheckSubmapWarp_DecTemp02:
   DEC.b $02                             ; $349A91
   DEC.b $02                             ; $349A93
   DEY                                   ; $349A95
@@ -2522,8 +2522,8 @@ CODE_349A91:
   DEY                                   ; $349A97
   DEY                                   ; $349A98
   DEY                                   ; $349A99
-  BPL CODE_349A4B                       ; $349A9A
-CODE_349A9C:
+  BPL SMW_OWCheckSubmapWarp_Loop        ; $349A9A
+SMW_OWCheckSubmapWarp_Return:
   SEP.b #$20                            ; $349A9C
   RTS                                   ; $349A9E
 
@@ -2538,9 +2538,9 @@ SMW_SetOWSubmap:
   ORA.w $13C3                           ; $349AAE
   STA.w $1F11,x                         ; $349AB1
   AND.w #$00FF                          ; $349AB4
-  BNE CODE_349ABC                       ; $349AB7
+  BNE SMW_SetOWSubmap_SetLayer1X        ; $349AB7
   JMP SMW_OWCenterCamera_Calc           ; $349AB9
-CODE_349ABC:
+SMW_SetOWSubmap_SetLayer1X:
   DEC                                   ; $349ABC
   ASL                                   ; $349ABD
   ASL                                   ; $349ABE
@@ -2587,9 +2587,9 @@ SMW_OWBuildLevelNameStripe:
   TAY                                   ; $349D3E
   SEP.b #$20                            ; $349D3F
   LDA.w SMW_OWLevelNameChars,y          ; $349D41
-  BMI CODE_349D49                       ; $349D44
+  BMI SMW_OWBuildLevelNameStripe_CheckTable; $349D44
   JSR SMW_OWCopyNameChars               ; $349D46
-CODE_349D49:
+SMW_OWBuildLevelNameStripe_CheckTable:
   REP.b #$20                            ; $349D49
   LDA.b $00                             ; $349D4B
   AND.w #$00F0                          ; $349D4D
@@ -2602,9 +2602,9 @@ CODE_349D49:
   SEP.b #$20                            ; $349D58
   LDA.w SMW_OWLevelNameChars,y          ; $349D5A
   CMP.b #$9F                            ; $349D5D
-  BEQ CODE_349D64                       ; $349D5F
+  BEQ SMW_OWBuildLevelNameStripe_CallOWCopyNameChars; $349D5F
   JSR SMW_OWCopyNameChars               ; $349D61
-CODE_349D64:
+SMW_OWBuildLevelNameStripe_CallOWCopyNameChars:
   REP.b #$20                            ; $349D64
   LDA.b $00                             ; $349D66
   AND.w #$000F                          ; $349D68
@@ -2614,13 +2614,13 @@ CODE_349D64:
   TAY                                   ; $349D70
   SEP.b #$20                            ; $349D71
   JSR SMW_OWCopyNameChars               ; $349D73
-CODE_349D76:
+SMW_OWBuildLevelNameStripe_Loop:
   CPX.b $02                             ; $349D76
-  BCS CODE_349D82                       ; $349D78
+  BCS SMW_OWBuildLevelNameStripe_Set7F8381; $349D78
   LDY.w #$01CB                          ; $349D7A
   JSR SMW_OWCopyNameChars               ; $349D7D
-  BRA CODE_349D76                       ; $349D80
-CODE_349D82:
+  BRA SMW_OWBuildLevelNameStripe_Loop   ; $349D80
+SMW_OWBuildLevelNameStripe_Set7F8381:
   LDA.b #$FF                            ; $349D82
   STA.l $7F8381,x                       ; $349D84
   REP.b #$20                            ; $349D88
@@ -2630,42 +2630,42 @@ SMW_OWCopyNameChars:
   LDA.w SMW_OWLevelNameChars,y          ; $349D8B
   PHP                                   ; $349D8E
   CPX.b $02                             ; $349D8F
-  BCS CODE_349DA1                       ; $349D91
+  BCS SMW_OWCopyNameChars_Test          ; $349D91
   AND.b #$7F                            ; $349D93
   STA.l $7F8381,x                       ; $349D95
   LDA.b #$39                            ; $349D99
   STA.l $7F8382,x                       ; $349D9B
   INX                                   ; $349D9F
   INX                                   ; $349DA0
-CODE_349DA1:
+SMW_OWCopyNameChars_Test:
   INY                                   ; $349DA1
   PLP                                   ; $349DA2
   BPL SMW_OWCopyNameChars               ; $349DA3
   RTS                                   ; $349DA5
 SMW_OWProcess_05:
   LDA.w $0DB2                           ; $349DA6
-  BEQ CODE_349DBB                       ; $349DA9
+  BEQ SMW_OWProcess_05_SetOWProcess     ; $349DA9
   LDA.w $0DB3                           ; $349DAB
   EOR.b #$01                            ; $349DAE
   TAX                                   ; $349DB0
   LDA.w $0DB4,x                         ; $349DB1
-  BMI CODE_349DBB                       ; $349DB4
+  BMI SMW_OWProcess_05_SetOWProcess     ; $349DB4
   LDA.w $0DD5                           ; $349DB6
-  BNE CODE_349DC8                       ; $349DB9
-CODE_349DBB:
+  BNE SMW_OWProcess_05_Dec0DB1          ; $349DB9
+SMW_OWProcess_05_SetOWProcess:
   LDA.b #$03                            ; $349DBB
   STA.w $13D9                           ; $349DBD
   STZ.w $0DD5                           ; $349DC0
   REP.b #$30                            ; $349DC3
   JMP SMW_OWCenterCamera                ; $349DC5
-CODE_349DC8:
+SMW_OWProcess_05_Dec0DB1:
   DEC.w $0DB1                           ; $349DC8
-  BPL CODE_349DD8                       ; $349DCB
+  BPL SMW_OWProcess_05_GoToOWCenterCamera; $349DCB
   LDA.b #$02                            ; $349DCD
   STA.w $0DB1                           ; $349DCF
   STZ.w $0DD5                           ; $349DD2
   INC.w $13D9                           ; $349DD5
-CODE_349DD8:
+SMW_OWProcess_05_GoToOWCenterCamera:
   REP.b #$30                            ; $349DD8
   JMP SMW_OWCenterCamera                ; $349DDA
 SMW_OWProcess_07:
@@ -2701,21 +2701,21 @@ SMW_OWProcess_07:
   RTS                                   ; $349E2D
 SMW_OWProcess_06:
   DEC.w $0DB1                           ; $349E2E
-  BPL CODE_349E57                       ; $349E31
+  BPL SMW_OWProcess_06_Return           ; $349E31
   LDA.b #$02                            ; $349E33
   STA.w $0DB1                           ; $349E35
   LDX.w $0DAF                           ; $349E38
   LDA.w $0DAE                           ; $349E3B
   CLC                                   ; $349E3E
-  ADC.l DATA_309FA2,x                   ; $349E3F
+  ADC.l SMW_OWProcess_06_BrightnessTable,x; $349E3F
   STA.w $0DAE                           ; $349E43
-  CMP.l DATA_309FA6,x                   ; $349E46
-  BNE CODE_349E57                       ; $349E4A
+  CMP.l SMW_OWProcess_06_Limit,x        ; $349E46
+  BNE SMW_OWProcess_06_Return           ; $349E4A
   INC.w $13D9                           ; $349E4C
   LDA.w $0DAF                           ; $349E4F
   EOR.b #$01                            ; $349E52
   STA.w $0DAF                           ; $349E54
-CODE_349E57:
+SMW_OWProcess_06_Return:
   RTS                                   ; $349E57
 SMW_OWProcess_09:
   LDA.b #$03                            ; $349E58
@@ -2724,24 +2724,24 @@ SMW_OWProcess_09:
 
 SMW_OWProcess_0B:
   LDA.w $1DF7                           ; $349E5E
-  BNE CODE_349E6F                       ; $349E61
+  BNE SMW_OWProcess_0B_CheckFrameCounter; $349E61
   INC.w $1DF8                           ; $349E63
   LDA.w $1DF8                           ; $349E66
   CMP.b #$31                            ; $349E69
-  BNE CODE_349E9F                       ; $349E6B
-  BRA CODE_349E75                       ; $349E6D
-CODE_349E6F:
+  BNE SMW_OWProcess_0B_Return           ; $349E6B
+  BRA SMW_OWProcess_0B_Inc1DF7          ; $349E6D
+SMW_OWProcess_0B_CheckFrameCounter:
   LDA.b $13                             ; $349E6F
   AND.b #$07                            ; $349E71
-  BNE CODE_349E84                       ; $349E73
-CODE_349E75:
+  BNE SMW_OWProcess_0B_SetOWPlayerY     ; $349E73
+SMW_OWProcess_0B_Inc1DF7:
   INC.w $1DF7                           ; $349E75
   LDA.w $1DF7                           ; $349E78
   CMP.b #$05                            ; $349E7B
-  BNE CODE_349E84                       ; $349E7D
+  BNE SMW_OWProcess_0B_SetOWPlayerY     ; $349E7D
   LDA.b #$04                            ; $349E7F
   STA.w $1DF7                           ; $349E81
-CODE_349E84:
+SMW_OWProcess_0B_SetOWPlayerY:
   REP.b #$20                            ; $349E84
   LDA.w $1DF7                           ; $349E86
   AND.w #$00FF                          ; $349E89
@@ -2753,23 +2753,23 @@ CODE_349E84:
   STA.w $1F19,x                         ; $349E97
   SEC                                   ; $349E9A
   SBC.b $1C                             ; $349E9B
-  BMI CODE_349EA2                       ; $349E9D
-CODE_349E9F:
+  BMI SMW_OWProcess_0B_GoToOWSetGameMode0B; $349E9D
+SMW_OWProcess_0B_Return:
   SEP.b #$20                            ; $349E9F
   RTS                                   ; $349EA1
-CODE_349EA2:
+SMW_OWProcess_0B_GoToOWSetGameMode0B:
   SEP.b #$20                            ; $349EA2
   JMP SMW_OWSetGameMode0B               ; $349EA4
 
 SMW_Unref_SplitTens:
   LDY.b #$00                            ; $349EA7
-CODE_349EA9:
+SMW_Unref_SplitTens_Loop:
   CMP.b #$0A                            ; $349EA9
-  BCC CODE_349EB2                       ; $349EAB
+  BCC SMW_Unref_SplitTens_Return        ; $349EAB
   SBC.b #$0A                            ; $349EAD
   INY                                   ; $349EAF
-  BRA CODE_349EA9                       ; $349EB0
-CODE_349EB2:
+  BRA SMW_Unref_SplitTens_Loop          ; $349EB0
+SMW_Unref_SplitTens_Return:
   RTS                                   ; $349EB2
 SMW_OWPathTileA:
   incbin "!baserom":$1A1EB3..$1A1F55    ; $349EB3-$349F54 (162 bytes)  same bytes as USA $34:9EB3; USA evidence: 81 words, read at $34:9731 indexed by (path tile-1)*2, parallel to SMW_OWPathTileB
@@ -2788,7 +2788,7 @@ SMW_OWPathSpecialAdd:
 SMW_OWLevelNamePtrs:
 ; data, 13680 bytes (extent guessed); from read at $348E8F
   incbin "!baserom":$1A2108..$1A21C2    ; $34A108-$34A1C1 (186 bytes)  same bytes as USA $34:A108; USA evidence: 93 words (translevels $00-$5C), read at $34:8E8F indexed by translevel*2 from $7ECF00; $FF fill follows
-DATA_34A1C2:
+SMW_OWLevelNamePtrs_PlusBA:
   incbin "!baserom":$1A21C2..$1A2400    ; $34A1C2-$34A3FF (574 bytes)  same bytes as USA $34:A1C2; USA evidence: $FF fill up to stripe image 2 (nothing reads it; a run the padding rule would count if the guessed region did not cover it)
 SMW_StripeImage02:
   incbin "!baserom":$1A2400..$1A2533    ; $34A400-$34A532 (307 bytes)  same bytes as USA $34:A400; USA evidence: stripe image, entry $02 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
@@ -2796,7 +2796,7 @@ SMW_OWTilemapTileRLE:
   incbin "!baserom":$1A2533..$1A402B    ; $34A533-$34C02A (6904 bytes)  same bytes as USA $34:A533; USA evidence: RLE (bit 7 = run) decoded by SMW_OWDecodeRLE ($34:DABA) from $34:DC71 to even bytes of $7F4000 until X = $4000; ends where $34:C02B starts
 SMW_OWTilemapPropRLE:
   incbin "!baserom":$1A402B..$1A5678    ; $34C02B-$34D677 (5709 bytes)  same bytes as USA $34:C02B; USA evidence: RLE decoded by SMW_OWDecodeRLE from $34:DC8C to odd bytes of $7F4000 until X = $4000; ends at $34:D678 (next known table)
-DATA_34D678:
+SMW_OWIndexLevelTiles_Table:
 ; data, 113 bytes (extent guessed); from read at $34D841
   incbin "!baserom":$1A5678..$1A56E9    ; $34D678-$34D6E8 (113 bytes)  same bytes as USA $34:D678; USA evidence: read at $34:D841 LDA $34D678,x; table, each to the next table; emulator reads 92 of 113 bytes
 
@@ -2815,12 +2815,12 @@ SMW_OWBuildInitialTilemaps:
   TAX                                   ; $34D701
   LDA.w $1F11,x                         ; $34D702
   AND.w #$000F                          ; $34D705
-  BEQ CODE_34D714                       ; $34D708
+  BEQ SMW_OWBuildInitialTilemaps_Loop   ; $34D708
   LDA.w #$0020                          ; $34D70A
   STA.b $47                             ; $34D70D
   LDA.w #$0200                          ; $34D70F
   STA.b $1C                             ; $34D712
-CODE_34D714:
+SMW_OWBuildInitialTilemaps_Loop:
   JSL SMW_BuildLayer1Strip              ; $34D714
   JSL SMW_UploadLayer12ScrollTiles      ; $34D718
   REP.b #$30                            ; $34D71C
@@ -2830,7 +2830,7 @@ CODE_34D714:
   ADC.w #$0010                          ; $34D723
   STA.b $1C                             ; $34D726
   AND.w #$01FF                          ; $34D728
-  BNE CODE_34D714                       ; $34D72B
+  BNE SMW_OWBuildInitialTilemaps_Loop   ; $34D72B
   LDA.b $20                             ; $34D72D
   STA.b $1C                             ; $34D72F
   STZ.b $47                             ; $34D731
@@ -2846,20 +2846,20 @@ CODE_34D714:
   LDA.b #$30                            ; $34D749
   STA.w $2117                           ; $34D74B
   LDX.b #$06                            ; $34D74E
-CODE_34D750:
-  LDA.l DATA_34DAB3,x                   ; $34D750
+SMW_OWBuildInitialTilemaps_Loop_2:
+  LDA.l SMW_OWBuildInitialTilemaps_DMA1Table,x; $34D750
   STA.w $4310,x                         ; $34D754
   DEX                                   ; $34D757
-  BPL CODE_34D750                       ; $34D758
+  BPL SMW_OWBuildInitialTilemaps_Loop_2 ; $34D758
   LDA.w $0DD6                           ; $34D75A
   LSR                                   ; $34D75D
   LSR                                   ; $34D75E
   TAX                                   ; $34D75F
   LDA.w $1F11,x                         ; $34D760
-  BEQ CODE_34D76A                       ; $34D763
+  BEQ SMW_OWBuildInitialTilemaps_SetMDMAEN; $34D763
   LDA.b #$60                            ; $34D765
   STA.w $4313                           ; $34D767
-CODE_34D76A:
+SMW_OWBuildInitialTilemaps_SetMDMAEN:
   LDA.b #$02                            ; $34D76A
   STA.w $420B                           ; $34D76C
   RTL                                   ; $34D76F
@@ -2926,47 +2926,47 @@ SMW_OWIndexLevelTiles:
   STY.b $00                             ; $34D820
   LDY.w #$07FF                          ; $34D822
   LDA.b #$00                            ; $34D825
-CODE_34D827:
+SMW_OWIndexLevelTiles_Loop:
   STA.b [$0A],y                         ; $34D827
   STA.b [$0D],y                         ; $34D829
   DEY                                   ; $34D82B
-  BPL CODE_34D827                       ; $34D82C
+  BPL SMW_OWIndexLevelTiles_Loop        ; $34D82C
   LDY.w #$0000                          ; $34D82E
   TYX                                   ; $34D831
-CODE_34D832:
+SMW_OWIndexLevelTiles_Loop_2:
   LDA.b [$04],y                         ; $34D832
   CMP.b #$56                            ; $34D834
-  BCC CODE_34D849                       ; $34D836
+  BCC SMW_OWIndexLevelTiles_Test        ; $34D836
   CMP.b #$81                            ; $34D838
-  BCS CODE_34D849                       ; $34D83A
+  BCS SMW_OWIndexLevelTiles_Test        ; $34D83A
   LDA.b $00                             ; $34D83C
   STA.b [$0D],y                         ; $34D83E
   TAX                                   ; $34D840
-  LDA.l DATA_34D678,x                   ; $34D841
+  LDA.l SMW_OWIndexLevelTiles_Table,x   ; $34D841
   STA.b [$0A],y                         ; $34D845
   INC.b $00                             ; $34D847
-CODE_34D849:
+SMW_OWIndexLevelTiles_Test:
   INY                                   ; $34D849
   CPY.w #$0800                          ; $34D84A
-  BNE CODE_34D832                       ; $34D84D
+  BNE SMW_OWIndexLevelTiles_Loop_2      ; $34D84D
   STZ.b $0F                             ; $34D84F
-CODE_34D851:
+SMW_OWIndexLevelTiles_Loop_3:
   JSR SMW_OWApplyEventMap16IfSet        ; $34D851
   INC.b $0F                             ; $34D854
   LDA.b $0F                             ; $34D856
   CMP.b #$6F                            ; $34D858
-  BNE CODE_34D851                       ; $34D85A
+  BNE SMW_OWIndexLevelTiles_Loop_3      ; $34D85A
   RTS                                   ; $34D85C
-DATA_34D85D:
+SMW_OWApplyEventMap16IfSet_Index:
 ; data, 224 bytes (extent guessed); from read at $34DA73
   incbin "!baserom":$1A585D..$1A593D    ; $34D85D-$34D93C (224 bytes)  same bytes as USA $34:D85D; USA evidence: read at $34:DA73/$34:EC8B/$34:ECB9/$34:ECC4; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
-DATA_34D93D:
+SMW_OWFindEventMap16Tile_Temp00Table:
 ; data, 224 bytes (extent guessed); from read at $34EDB7
   incbin "!baserom":$1A593D..$1A5A1D    ; $34D93D-$34DA1C (224 bytes)  same bytes as USA $34:D93D; USA evidence: read at $34:EDB7; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
-DATA_34DA1D:
+SMW_OWApplyEventMap16IfSet_Limit:
 ; data, 22 bytes (extent guessed); from read at $34DA83
   incbin "!baserom":$1A5A1D..$1A5A33    ; $34DA1D-$34DA32 (22 bytes)  same bytes as USA $34:DA1D; USA evidence: read at $34:DA83/$34:EC97/$34:EDA2; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
-DATA_34DA33:
+SMW_OWApplyEventMap16IfSet_Table:
 ; data, 22 bytes (extent guessed); from read at $34DA8F
   incbin "!baserom":$1A5A33..$1A5A49    ; $34DA33-$34DA48 (22 bytes)  same bytes as USA $34:DA33; USA evidence: read at $34:DA8F/$34:EDC7; two parallel 224-byte and two parallel 22-byte overworld tables read by the same routines ($34:DA73-$DA8F, $34:EC8B-$EDC7)
 
@@ -2983,8 +2983,8 @@ SMW_OWApplyEventMap16IfSet:
   TAX                                   ; $34DA59
   SEP.b #$20                            ; $34DA5A
   LDA.w $1F02,y                         ; $34DA5C
-  AND.l DATA_34E44B,x                   ; $34DA5F
-  BEQ CODE_34DAAC                       ; $34DA63
+  AND.l SMW_OWApplyEventMap16IfSet_Table_2,x; $34DA5F
+  BEQ SMW_OWApplyEventMap16IfSet_Apply_Return; $34DA63
   REP.b #$20                            ; $34DA65
   LDA.w #$C700                          ; $34DA67
   STA.b $04                             ; $34DA6A
@@ -2992,21 +2992,21 @@ SMW_OWApplyEventMap16IfSet:
   AND.w #$00FF                          ; $34DA6E
   ASL                                   ; $34DA71
   TAX                                   ; $34DA72
-  LDA.l DATA_34D85D,x                   ; $34DA73
+  LDA.l SMW_OWApplyEventMap16IfSet_Index,x; $34DA73
   TAY                                   ; $34DA77
   LDX.w #$0015                          ; $34DA78
   SEP.b #$20                            ; $34DA7B
   LDA.b #$7E                            ; $34DA7D
   STA.b $06                             ; $34DA7F
   LDA.b [$04],y                         ; $34DA81
-CODE_34DA83:
-  CMP.l DATA_34DA1D,x                   ; $34DA83
-  BEQ CODE_34DA8F                       ; $34DA87
+SMW_OWApplyEventMap16IfSet_Loop:
+  CMP.l SMW_OWApplyEventMap16IfSet_Limit,x; $34DA83
+  BEQ SMW_OWApplyEventMap16IfSet_SetPtr04; $34DA87
   DEX                                   ; $34DA89
-  BPL CODE_34DA83                       ; $34DA8A
+  BPL SMW_OWApplyEventMap16IfSet_Loop   ; $34DA8A
   JMP SMW_OWApplyEventMap16IfSet_Apply  ; $34DA8C
-CODE_34DA8F:
-  LDA.l DATA_34DA33,x                   ; $34DA8F
+SMW_OWApplyEventMap16IfSet_SetPtr04:
+  LDA.l SMW_OWApplyEventMap16IfSet_Table,x; $34DA8F
   STA.b [$04],y                         ; $34DA93
   CPX.w #$0015                          ; $34DA95
   BNE SMW_OWApplyEventMap16IfSet_Apply  ; $34DA98
@@ -3020,7 +3020,7 @@ SMW_OWApplyEventMap16IfSet_Apply:
   STZ.w $1B86                           ; $34DAA4
   LDA.b $0F                             ; $34DAA7
   JSR SMW_OWCheckEventTileOrDone        ; $34DAA9
-CODE_34DAAC:
+SMW_OWApplyEventMap16IfSet_Apply_Return:
   RTS                                   ; $34DAAC
 
 SMW_OWLoadLayer1Map:
@@ -3028,7 +3028,7 @@ SMW_OWLoadLayer1Map:
   JSR SMW_OWDecompressLayer1Maps        ; $34DAAE
   PLP                                   ; $34DAB1
   RTL                                   ; $34DAB2
-DATA_34DAB3:
+SMW_OWBuildInitialTilemaps_DMA1Table:
 ; data, 7 bytes (extent guessed); from read at $34D750
   incbin "!baserom":$1A5AB3..$1A5ABA    ; $34DAB3-$34DAB9 (7 bytes)  same bytes as USA $34:DAB3; USA evidence: read at $34:D750 LDA $34DAB3,x; table; emulator reads every byte
 
@@ -3038,28 +3038,28 @@ SMW_OWDecodeRLE:
   LDA.b [$00],y                         ; $34DABE
   STA.b $03                             ; $34DAC0
   AND.b #$80                            ; $34DAC2
-  BNE CODE_34DAD6                       ; $34DAC4
-CODE_34DAC6:
+  BNE SMW_OWDecodeRLE_SetTemp03         ; $34DAC4
+SMW_OWDecodeRLE_Loop:
   INY                                   ; $34DAC6
   LDA.b [$00],y                         ; $34DAC7
   STA.l $7F4000,x                       ; $34DAC9
   INX                                   ; $34DACD
   INX                                   ; $34DACE
   DEC.b $03                             ; $34DACF
-  BPL CODE_34DAC6                       ; $34DAD1
+  BPL SMW_OWDecodeRLE_Loop              ; $34DAD1
   JMP SMW_OWDecodeRLE_Next              ; $34DAD3
-CODE_34DAD6:
+SMW_OWDecodeRLE_SetTemp03:
   LDA.b $03                             ; $34DAD6
   AND.b #$7F                            ; $34DAD8
   STA.b $03                             ; $34DADA
   INY                                   ; $34DADC
   LDA.b [$00],y                         ; $34DADD
-CODE_34DADF:
+SMW_OWDecodeRLE_Loop_2:
   STA.l $7F4000,x                       ; $34DADF
   INX                                   ; $34DAE3
   INX                                   ; $34DAE4
   DEC.b $03                             ; $34DAE5
-  BPL CODE_34DADF                       ; $34DAE7
+  BPL SMW_OWDecodeRLE_Loop_2            ; $34DAE7
 
 SMW_OWDecodeRLE_Next:
   INY                                   ; $34DAE9
@@ -3070,7 +3070,7 @@ SMW_RunOWSwitchMode:
   SEP.b #$30                            ; $34DAEF  JSL SMW_JumpEngine on $1DE8
   LDA.w $1DE8                           ; $34DAF1
   JSL SMW_JumpEngine                    ; $34DAF4
-DATA_34DAF8:
+SMW_RunOWSwitchMode_Ptrs:
   dw SMW_OWSwitch_00                    ; $34DAF8
   dw SMW_OWSwitch_01                    ; $34DAFA
   dw SMW_OWSwitch_01                    ; $34DAFC
@@ -3079,7 +3079,7 @@ DATA_34DAF8:
   dw SMW_OWSwitch_05                    ; $34DB02
   dw SMW_OWSwitch_00                    ; $34DB04
   dw SMW_OWSwitch_07                    ; $34DB06
-DATA_34DB08:
+SMW_OWSwitch_00_1B8DTable:
   incbin "!baserom":$1A5B08..$1A5B18    ; $34DB08-$34DB17 (16 bytes)  same bytes as USA $34:DB08; USA evidence: read at $34:DB21 ADC $DB08,x, $34:DB28 SBC $DB0C,x, $34:DB2B EOR $DB08,x, $34:DB34 ADC $DB10,x and 4 more; 4 tables, each to the next table; not read in the emulator runs
 SMW_OWSwitch_00:
   REP.b #$20                            ; $34DB18
@@ -3091,7 +3091,7 @@ SMW_OWSwitch_00:
   SEC                                   ; $34DB27
   SBC.w $DB0C,x                         ; $34DB28
   EOR.w $DB08,x                         ; $34DB2B
-  BPL CODE_34DB43                       ; $34DB2E
+  BPL SMW_OWSwitch_00_Set1B8D           ; $34DB2E
   LDA.w $1B8F                           ; $34DB30
   CLC                                   ; $34DB33
   ADC.w $DB10,x                         ; $34DB34
@@ -3099,8 +3099,8 @@ SMW_OWSwitch_00:
   SEC                                   ; $34DB3A
   SBC.w $DB14,x                         ; $34DB3B
   EOR.w $DB10,x                         ; $34DB3E
-  BMI CODE_34DB5F                       ; $34DB41
-CODE_34DB43:
+  BMI SMW_OWSwitch_00_SetTemp00         ; $34DB41
+SMW_OWSwitch_00_Set1B8D:
   LDA.w $DB0C,x                         ; $34DB43
   STA.w $1B8D                           ; $34DB46
   LDA.w $DB14,x                         ; $34DB49
@@ -3110,9 +3110,9 @@ CODE_34DB43:
   EOR.w #$0002                          ; $34DB53
   TAX                                   ; $34DB56
   STX.w $1B8C                           ; $34DB57
-  BEQ CODE_34DB5F                       ; $34DB5A
+  BEQ SMW_OWSwitch_00_SetTemp00         ; $34DB5A
   JSR SMW_SetOWSubmap                   ; $34DB5C
-CODE_34DB5F:
+SMW_OWSwitch_00_SetTemp00:
   SEP.b #$20                            ; $34DB5F
   LDA.w $1B90                           ; $34DB61
   ASL                                   ; $34DB64
@@ -3127,18 +3127,18 @@ CODE_34DB5F:
   REP.b #$20                            ; $34DB74
   LDX.b #$00                            ; $34DB76
   LDY.b #$A8                            ; $34DB78
-CODE_34DB7A:
+SMW_OWSwitch_00_Loop:
   CPX.b $00                             ; $34DB7A
-  BCC CODE_34DB81                       ; $34DB7C
+  BCC SMW_OWSwitch_00_Set04EE           ; $34DB7C
   LDA.w #$00FF                          ; $34DB7E
-CODE_34DB81:
+SMW_OWSwitch_00_Set04EE:
   STA.w $04EE,y                         ; $34DB81
   STA.w $0598,x                         ; $34DB84
   INX                                   ; $34DB87
   INX                                   ; $34DB88
   DEY                                   ; $34DB89
   DEY                                   ; $34DB8A
-  BNE CODE_34DB7A                       ; $34DB8B
+  BNE SMW_OWSwitch_00_Loop              ; $34DB8B
   SEP.b #$20                            ; $34DB8D
   LDA.b #$33                            ; $34DB8F
   STA.b $41                             ; $34DB91
@@ -3156,7 +3156,7 @@ SMW_OWSwitch_05:
   TAX                                   ; $34DBA2
   LDA.w $1F11,x                         ; $34DBA3
   TAX                                   ; $34DBA6
-  LDA.l DATA_34DC02,x                   ; $34DBA7
+  LDA.l SMW_OWSwitch_05_TilesetTable,x  ; $34DBA7
   STA.w $1931                           ; $34DBAB
   JSL SMW_LoadOverworldPalettes_Long    ; $34DBAE
   LDA.b #$FE                            ; $34DBB2
@@ -3168,7 +3168,7 @@ SMW_OWSwitch_05:
   STA.w $0680                           ; $34DBC1
   INC.w $1DE8                           ; $34DBC4
   RTS                                   ; $34DBC7
-DATA_34DBC8:
+SMW_OWSwitch_07_MusicTable:
 ; data, 7 bytes (extent guessed); from read at $34DBF7
   incbin "!baserom":$1A5BC8..$1A5BCF    ; $34DBC8-$34DBCE (7 bytes)  read at $34:DBF7, up to the next known address; not read in the emulator runs
 SMW_OWSwitch_07:
@@ -3180,24 +3180,24 @@ SMW_OWSwitch_07:
   LSR                                   ; $34DBDB
   TAY                                   ; $34DBDC
   LDA.w $0DB2                           ; $34DBDD
-  BEQ CODE_34DBF3                       ; $34DBE0
+  BEQ SMW_OWSwitch_07_SetMusic          ; $34DBE0
   LDA.w $1B9E                           ; $34DBE2
-  BNE CODE_34DBF3                       ; $34DBE5
+  BNE SMW_OWSwitch_07_SetMusic          ; $34DBE5
   TYA                                   ; $34DBE7
   EOR.b #$01                            ; $34DBE8
   TAX                                   ; $34DBEA
   LDA.w $1F11,y                         ; $34DBEB
   CMP.w $1F11,x                         ; $34DBEE
-  BEQ CODE_34DC01                       ; $34DBF1
-CODE_34DBF3:
+  BEQ SMW_OWSwitch_07_Return            ; $34DBF1
+SMW_OWSwitch_07_SetMusic:
   LDA.w $1F11,y                         ; $34DBF3
   TAX                                   ; $34DBF6
-  LDA.l DATA_34DBC8,x                   ; $34DBF7
+  LDA.l SMW_OWSwitch_07_MusicTable,x    ; $34DBF7
   STA.w $1DFB                           ; $34DBFB
   STZ.w $1B9E                           ; $34DBFE
-CODE_34DC01:
+SMW_OWSwitch_07_Return:
   RTS                                   ; $34DC01
-DATA_34DC02:
+SMW_OWSwitch_05_TilesetTable:
 ; data, 7 bytes (extent guessed); from read at $34DBA7
   incbin "!baserom":$1A5C02..$1A5C09    ; $34DC02-$34DC08 (7 bytes)  read at $34:DBA7, $34:DC15, up to the next known address; 1 of 7 bytes read in the emulator
 
@@ -3209,7 +3209,7 @@ SMW_LoadOverworldMap:
   TAX                                   ; $34DC10
   LDA.w $1F11,x                         ; $34DC11
   TAX                                   ; $34DC14
-  LDA.l DATA_34DC02,x                   ; $34DC15
+  LDA.l SMW_OWSwitch_05_TilesetTable,x  ; $34DC15
   STA.w $1931                           ; $34DC19
   LDA.b #$11                            ; $34DC1C
   STA.w $192B                           ; $34DC1E
@@ -3220,15 +3220,15 @@ SMW_LoadOverworldMap:
   REP.b #$10                            ; $34DC2A
   LDX.w #$0000                          ; $34DC2C
   TXA                                   ; $34DC2F
-CODE_34DC30:
+SMW_LoadOverworldMap_Loop:
   JSR SMW_ClearOWLayer2Map              ; $34DC30
   CPX.w #$01B0                          ; $34DC33
-  BNE CODE_34DC30                       ; $34DC36
+  BNE SMW_LoadOverworldMap_Loop         ; $34DC36
   REP.b #$30                            ; $34DC38
   LDA.w #$D000                          ; $34DC3A
   STA.b $00                             ; $34DC3D
   LDX.w #$0000                          ; $34DC3F
-CODE_34DC42:
+SMW_LoadOverworldMap_Loop_2:
   LDA.b $00                             ; $34DC42
   STA.w $0FBE,x                         ; $34DC44
   LDA.b $00                             ; $34DC47
@@ -3238,7 +3238,7 @@ CODE_34DC42:
   INX                                   ; $34DC4F
   INX                                   ; $34DC50
   CPX.w #$0400                          ; $34DC51
-  BNE CODE_34DC42                       ; $34DC54
+  BNE SMW_LoadOverworldMap_Loop_2       ; $34DC54
   PHB                                   ; $34DC56
   LDA.w #$07FF                          ; $34DC57
   LDX.w #$F7DF                          ; $34DC5A
@@ -3274,12 +3274,12 @@ SMW_OWDecompressLayer1Maps:
   SEP.b #$30                            ; $34DC9C
   LDA.b #$00                            ; $34DC9E
   STA.b $0F                             ; $34DCA0
-CODE_34DCA2:
+SMW_OWDecompressLayer1Maps_Loop:
   JSR SMW_OWApplyEventTilemapIfSet      ; $34DCA2
   INC.b $0F                             ; $34DCA5
   LDA.b $0F                             ; $34DCA7
   CMP.b #$6F                            ; $34DCA9
-  BNE CODE_34DCA2                       ; $34DCAB
+  BNE SMW_OWDecompressLayer1Maps_Loop   ; $34DCAB
   RTS                                   ; $34DCAD
   incbin "!baserom":$1A5CAE..$1A5CB6    ; $34DCAE-$34DCB5 (8 bytes)
 SMW_OWSwitch_01:
@@ -3303,12 +3303,12 @@ SMW_OWSwitch_01:
   TAX                                   ; $34DCD9
   SEP.b #$20                            ; $34DCDA
   LDA.w $1F11,x                         ; $34DCDC
-  BEQ CODE_34DCE8                       ; $34DCDF
+  BEQ SMW_OWSwitch_01_Loop              ; $34DCDF
   LDA.b $01                             ; $34DCE1
   CLC                                   ; $34DCE3
   ADC.b #$04                            ; $34DCE4
   STA.b $01                             ; $34DCE6
-CODE_34DCE8:
+SMW_OWSwitch_01_Loop:
   LDX.b $00                             ; $34DCE8
   LDA.l $7EC700,x                       ; $34DCEA
   STA.b $02                             ; $34DCEE
@@ -3350,7 +3350,7 @@ CODE_34DCE8:
   INC.b $00                             ; $34DD33
   LDA.b $00                             ; $34DD35
   AND.b #$FF                            ; $34DD37
-  BNE CODE_34DCE8                       ; $34DD39
+  BNE SMW_OWSwitch_01_Loop              ; $34DD39
   INC.w $1DE8                           ; $34DD3B
   PLP                                   ; $34DD3E
   RTS                                   ; $34DD3F
@@ -3374,25 +3374,25 @@ SMW_OWDecodeRLEUntilFFFF:
   INY                                   ; $34DD5B
   STA.b $05                             ; $34DD5C
   AND.b #$80                            ; $34DD5E
-  BNE CODE_34DD71                       ; $34DD60
-CODE_34DD62:
+  BNE SMW_OWDecodeRLEUntilFFFF_SetTemp05; $34DD60
+SMW_OWDecodeRLEUntilFFFF_Loop:
   LDA.b [$02],y                         ; $34DD62
   STA.l $7F0000,x                       ; $34DD64
   INY                                   ; $34DD68
   INX                                   ; $34DD69
   DEC.b $05                             ; $34DD6A
-  BPL CODE_34DD62                       ; $34DD6C
+  BPL SMW_OWDecodeRLEUntilFFFF_Loop     ; $34DD6C
   JMP SMW_OWDecodeRLEUntilFFFF_Next     ; $34DD6E
-CODE_34DD71:
+SMW_OWDecodeRLEUntilFFFF_SetTemp05:
   LDA.b $05                             ; $34DD71
   AND.b #$7F                            ; $34DD73
   STA.b $05                             ; $34DD75
   LDA.b [$02],y                         ; $34DD77
-CODE_34DD79:
+SMW_OWDecodeRLEUntilFFFF_Loop_2:
   STA.l $7F0000,x                       ; $34DD79
   INX                                   ; $34DD7D
   DEC.b $05                             ; $34DD7E
-  BPL CODE_34DD79                       ; $34DD80
+  BPL SMW_OWDecodeRLEUntilFFFF_Loop_2   ; $34DD80
   INY                                   ; $34DD82
 
 SMW_OWDecodeRLEUntilFFFF_Next:
@@ -3404,16 +3404,16 @@ SMW_OWDecodeRLEUntilFFFF_Next:
 SMW_OWEventTileBlocks:
 ; data, 2 bytes (extent guessed); from read at $34E49E
   incbin "!baserom":$1A5D8D..$1A5D8F    ; $34DD8D-$34DD8E (2 bytes)  same bytes as USA $34:DD8D; USA evidence: 371 x 4 bytes (source offset, VRAM/dest word), read at $34:E49E/$E4A3 indexed by $1DEB*4; $1DEB < max of SMW_OWEventTileStart = 371
-DATA_34DD8F:
+SMW_OWCopyEventTileBlock_Temp04Table:
 ; data, 1482 bytes (extent guessed); from read at $34E4A3
   incbin "!baserom":$1A5D8F..$1A6359    ; $34DD8F-$34E358 (1482 bytes)
 SMW_OWEventTileStart:
 ; data, 2 bytes (extent guessed); from read at $34E470
   incbin "!baserom":$1A6359..$1A635B    ; $34E359-$34E35A (2 bytes)  same bytes as USA $34:E359; USA evidence: 121 words (events $00-$78), read at $34:E470 (first block) and $34:E477 (next entry = end) indexed by event*2; entries $6F-$78 all $0173 (=371)
-DATA_34E35B:
+SMW_OWApplyEventTilemapIfSet_1DEDTable:
 ; data, 240 bytes (extent guessed); from read at $34E477
   incbin "!baserom":$1A635B..$1A644B    ; $34E35B-$34E44A (240 bytes)
-DATA_34E44B:
+SMW_OWApplyEventMap16IfSet_Table_2:
 ; data, 8 bytes (extent guessed); from read at $34DA5F
   incbin "!baserom":$1A644B..$1A6453    ; $34E44B-$34E452 (8 bytes)  same bytes as USA $34:E44B; USA evidence: read at $34:DA5F AND $34E44B,x, $34:E463 AND $34E44B,x, $34:E614 AND $34E44B,x, $34:EA17 ORA $34E44B,x; table; emulator reads every byte
 
@@ -3428,28 +3428,28 @@ SMW_OWApplyEventTilemapIfSet:
   LSR                                   ; $34E45E
   TAY                                   ; $34E45F
   LDA.w $1F02,y                         ; $34E460
-  AND.l DATA_34E44B,x                   ; $34E463
-  BNE CODE_34E46A                       ; $34E467
+  AND.l SMW_OWApplyEventMap16IfSet_Table_2,x; $34E463
+  BNE SMW_OWApplyEventTilemapIfSet_Set1DEB; $34E467
   RTS                                   ; $34E469
-CODE_34E46A:
+SMW_OWApplyEventTilemapIfSet_Set1DEB:
   LDA.b $0F                             ; $34E46A
   ASL                                   ; $34E46C
   TAX                                   ; $34E46D
   REP.b #$20                            ; $34E46E
   LDA.l SMW_OWEventTileStart,x          ; $34E470
   STA.w $1DEB                           ; $34E474
-  LDA.l DATA_34E35B,x                   ; $34E477
+  LDA.l SMW_OWApplyEventTilemapIfSet_1DEDTable,x; $34E477
   STA.w $1DED                           ; $34E47B
   CMP.w $1DEB                           ; $34E47E
-  BEQ CODE_34E493                       ; $34E481
-CODE_34E483:
+  BEQ SMW_OWApplyEventTilemapIfSet_Return; $34E481
+SMW_OWApplyEventTilemapIfSet_Loop:
   JSR SMW_OWCopyEventTileBlock          ; $34E483
   REP.b #$20                            ; $34E486
   INC.w $1DEB                           ; $34E488
   LDA.w $1DEB                           ; $34E48B
   CMP.w $1DED                           ; $34E48E
-  BNE CODE_34E483                       ; $34E491
-CODE_34E493:
+  BNE SMW_OWApplyEventTilemapIfSet_Loop ; $34E491
+SMW_OWApplyEventTilemapIfSet_Return:
   SEP.b #$30                            ; $34E493
   RTS                                   ; $34E495
 
@@ -3461,7 +3461,7 @@ SMW_OWCopyEventTileBlock:
   TAX                                   ; $34E49D
   LDA.l SMW_OWEventTileBlocks,x         ; $34E49E
   TAY                                   ; $34E4A2
-  LDA.l DATA_34DD8F,x                   ; $34E4A3
+  LDA.l SMW_OWCopyEventTileBlock_Temp04Table,x; $34E4A3
   STA.b $04                             ; $34E4A7
 
 SMW_OWCopyTileBlockAtY:
@@ -3476,10 +3476,10 @@ SMW_OWCopyTileBlockAtY:
   LDA.w #$8000                          ; $34E4BA
   STA.b $09                             ; $34E4BD
   CPY.w #$0900                          ; $34E4BF
-  BCC CODE_34E4CA                       ; $34E4C2
+  BCC SMW_OWCopyTileBlockAtY_CallOWCopyTileBlock6x6; $34E4C2
   JSR SMW_OWCopyTileBlock2x2            ; $34E4C4
   JMP SMW_OWCopyTileBlockAtY_Return     ; $34E4C7
-CODE_34E4CA:
+SMW_OWCopyTileBlockAtY_CallOWCopyTileBlock6x6:
   JSR SMW_OWCopyTileBlock6x6            ; $34E4CA
 
 SMW_OWCopyTileBlockAtY_Return:
@@ -3489,11 +3489,11 @@ SMW_OWCopyTileBlockAtY_Return:
 SMW_OWCopyTileBlock2x2:
   LDA.w #$0001                          ; $34E4D0
   STA.b $00                             ; $34E4D3
-CODE_34E4D5:
+SMW_OWCopyTileBlock2x2_Loop:
   LDX.b $04                             ; $34E4D5
   LDA.w #$0001                          ; $34E4D7
   STA.b $0C                             ; $34E4DA
-CODE_34E4DC:
+SMW_OWCopyTileBlock2x2_Loop_2:
   SEP.b #$20                            ; $34E4DC
   LDA.b [$09],y                         ; $34E4DE
   STA.l $7F4000,x                       ; $34E4E0
@@ -3505,41 +3505,41 @@ CODE_34E4DC:
   REP.b #$20                            ; $34E4ED
   TXA                                   ; $34E4EF
   AND.w #$003F                          ; $34E4F0
-  BNE CODE_34E4FF                       ; $34E4F3
+  BNE SMW_OWCopyTileBlock2x2_CheckTemp0C; $34E4F3
   DEX                                   ; $34E4F5
   TXA                                   ; $34E4F6
   AND.w #$FFC0                          ; $34E4F7
   CLC                                   ; $34E4FA
   ADC.w #$0800                          ; $34E4FB
   TAX                                   ; $34E4FE
-CODE_34E4FF:
+SMW_OWCopyTileBlock2x2_CheckTemp0C:
   DEC.b $0C                             ; $34E4FF
-  BPL CODE_34E4DC                       ; $34E501
+  BPL SMW_OWCopyTileBlock2x2_Loop_2     ; $34E501
   LDA.b $04                             ; $34E503
   TAX                                   ; $34E505
   CLC                                   ; $34E506
   ADC.w #$0040                          ; $34E507
   STA.b $04                             ; $34E50A
   AND.w #$07C0                          ; $34E50C
-  BNE CODE_34E51B                       ; $34E50F
+  BNE SMW_OWCopyTileBlock2x2_CheckTemp00; $34E50F
   TXA                                   ; $34E511
   AND.w #$F83F                          ; $34E512
   CLC                                   ; $34E515
   ADC.w #$1000                          ; $34E516
   STA.b $04                             ; $34E519
-CODE_34E51B:
+SMW_OWCopyTileBlock2x2_CheckTemp00:
   DEC.b $00                             ; $34E51B
-  BPL CODE_34E4D5                       ; $34E51D
+  BPL SMW_OWCopyTileBlock2x2_Loop       ; $34E51D
   RTS                                   ; $34E51F
 
 SMW_OWCopyTileBlock6x6:
   LDA.w #$0005                          ; $34E520
   STA.b $00                             ; $34E523
-CODE_34E525:
+SMW_OWCopyTileBlock6x6_Loop:
   LDX.b $04                             ; $34E525
   LDA.w #$0005                          ; $34E527
   STA.b $0C                             ; $34E52A
-CODE_34E52C:
+SMW_OWCopyTileBlock6x6_Loop_2:
   SEP.b #$20                            ; $34E52C
   LDA.b [$09],y                         ; $34E52E
   STA.l $7F4000,x                       ; $34E530
@@ -3551,36 +3551,36 @@ CODE_34E52C:
   REP.b #$20                            ; $34E53D
   TXA                                   ; $34E53F
   AND.w #$003F                          ; $34E540
-  BNE CODE_34E54F                       ; $34E543
+  BNE SMW_OWCopyTileBlock6x6_CheckTemp0C; $34E543
   DEX                                   ; $34E545
   TXA                                   ; $34E546
   AND.w #$FFC0                          ; $34E547
   CLC                                   ; $34E54A
   ADC.w #$0800                          ; $34E54B
   TAX                                   ; $34E54E
-CODE_34E54F:
+SMW_OWCopyTileBlock6x6_CheckTemp0C:
   DEC.b $0C                             ; $34E54F
-  BPL CODE_34E52C                       ; $34E551
+  BPL SMW_OWCopyTileBlock6x6_Loop_2     ; $34E551
   LDA.b $04                             ; $34E553
   TAX                                   ; $34E555
   CLC                                   ; $34E556
   ADC.w #$0040                          ; $34E557
   STA.b $04                             ; $34E55A
   AND.w #$07C0                          ; $34E55C
-  BNE CODE_34E56B                       ; $34E55F
+  BNE SMW_OWCopyTileBlock6x6_CheckTemp00; $34E55F
   TXA                                   ; $34E561
   AND.w #$F83F                          ; $34E562
   CLC                                   ; $34E565
   ADC.w #$1000                          ; $34E566
   STA.b $04                             ; $34E569
-CODE_34E56B:
+SMW_OWCopyTileBlock6x6_CheckTemp00:
   DEC.b $00                             ; $34E56B
-  BPL CODE_34E525                       ; $34E56D
+  BPL SMW_OWCopyTileBlock6x6_Loop       ; $34E56D
   RTS                                   ; $34E56F
 SMW_RunOWEvent:
   LDA.w $1B86                           ; $34E570  JSL SMW_JumpEngine on $1B86
   JSL SMW_JumpEngine                    ; $34E573
-DATA_34E577:
+SMW_RunOWEvent_Ptrs:
   dw SMW_OWEvent_00                     ; $34E577
   dw SMW_OWEvent_01                     ; $34E579
   dw SMW_OWEvent_02                     ; $34E57B
@@ -3589,35 +3589,35 @@ DATA_34E577:
   dw SMW_OWEvent_05                     ; $34E581
   dw SMW_OWEvent_01                     ; $34E583
   dw SMW_OWEvent_07                     ; $34E585
-DATA_34E587:
+SMW_OWBuildEventTileStripe_Temp00Table:
 ; data, 32 bytes (extent guessed); from read at $34EEC8
   incbin "!baserom":$1A6587..$1A65A7    ; $34E587-$34E5A6 (32 bytes)  same bytes as USA $34:E587; USA evidence: read at $34:E61C LDA $E5E6,x, $34:E67B CMP $34E5D6,x, $34:E69B LDA $34E5B6,x, $34:E6A7 CMP $34E5A7,x and 3 more; 7 tables, each to the next table; not read in the emulator runs
-DATA_34E5A7:
+SMW_OWFindEventTile_Limit:
 ; data, 5 bytes (extent guessed); from read at $34E6A7
   incbin "!baserom":$1A65A7..$1A65AC    ; $34E5A7-$34E5AB (5 bytes)
-DATA_34E5AC:
+SMW_OWFindEventTile_Table:
 ; data, 5 bytes (extent guessed); from read at $34E6BC
   incbin "!baserom":$1A65AC..$1A65B1    ; $34E5AC-$34E5B0 (5 bytes)
-DATA_34E5B1:
+SMW_OWFindEventTile_Table_2:
 ; data, 5 bytes (extent guessed); from read at $34E6CC
   incbin "!baserom":$1A65B1..$1A65B6    ; $34E5B1-$34E5B5 (5 bytes)
-DATA_34E5B6:
+SMW_OWFindEventTile_Index:
 ; data, 32 bytes (extent guessed); from read at $34E69B
   incbin "!baserom":$1A65B6..$1A65D6    ; $34E5B6-$34E5D5 (32 bytes)
-DATA_34E5D6:
+SMW_OWFindEventTile_Limit_2:
 ; data, 24 bytes (extent guessed); from read at $34E67B
   incbin "!baserom":$1A65D6..$1A65EE    ; $34E5D6-$34E5ED (24 bytes)
 SMW_OWEvent_00:
   LDA.w $0DD5                           ; $34E5EE
   CMP.b #$02                            ; $34E5F1
-  BNE CODE_34E5F8                       ; $34E5F3
+  BNE SMW_OWEvent_00_CheckCreditsPage   ; $34E5F3
   INC.w $1DEA                           ; $34E5F5
-CODE_34E5F8:
+SMW_OWEvent_00_CheckCreditsPage:
   LDA.w $1DE9                           ; $34E5F8
-  BEQ CODE_34E61A                       ; $34E5FB
+  BEQ SMW_OWEvent_00_Load07             ; $34E5FB
   LDA.w $1DEA                           ; $34E5FD
   CMP.b #$FF                            ; $34E600
-  BEQ CODE_34E61A                       ; $34E602
+  BEQ SMW_OWEvent_00_Load07             ; $34E602
   LDA.w $1DEA                           ; $34E604
   AND.b #$07                            ; $34E607
   TAX                                   ; $34E609
@@ -3627,29 +3627,29 @@ CODE_34E5F8:
   LSR                                   ; $34E60F
   TAY                                   ; $34E610
   LDA.w $1F02,y                         ; $34E611
-  AND.l DATA_34E44B,x                   ; $34E614
-  BEQ CODE_34E640                       ; $34E618
-CODE_34E61A:
+  AND.l SMW_OWApplyEventMap16IfSet_Table_2,x; $34E614
+  BEQ SMW_OWEvent_00_IncEventStep       ; $34E618
+SMW_OWEvent_00_Load07:
   LDX.b #$07                            ; $34E61A
-CODE_34E61C:
+SMW_OWEvent_00_Loop:
   LDA.w $E5E6,x                         ; $34E61C
   CMP.w $13C1                           ; $34E61F
-  BNE CODE_34E632                       ; $34E622
+  BNE SMW_OWEvent_00_Test               ; $34E622
   INC.w $13D9                           ; $34E624
   LDA.b #$E0                            ; $34E627
   STA.w $0DD5                           ; $34E629
   LDA.b #$0F                            ; $34E62C
   STA.w $0DB1                           ; $34E62E
   RTS                                   ; $34E631
-CODE_34E632:
+SMW_OWEvent_00_Test:
   DEX                                   ; $34E632
-  BPL CODE_34E61C                       ; $34E633
+  BPL SMW_OWEvent_00_Loop               ; $34E633
   LDA.b #$05                            ; $34E635
   STA.w $13D9                           ; $34E637
   LDA.b #$80                            ; $34E63A
   STA.w $0DD5                           ; $34E63C
   RTS                                   ; $34E63F
-CODE_34E640:
+SMW_OWEvent_00_IncEventStep:
   INC.w $1B86                           ; $34E640
   LDA.w $1DEA                           ; $34E643
   JSR SMW_OWFindEventTile               ; $34E646
@@ -3666,33 +3666,33 @@ CODE_34E640:
   STA.w $1B84                           ; $34E659
   LDA.w $13BF                           ; $34E65C
   CMP.b #$18                            ; $34E65F
-  BNE CODE_34E668                       ; $34E661
+  BNE SMW_OWEvent_00_CheckEventStep     ; $34E661
   LDA.b #$FF                            ; $34E663
   STA.w $1BA0                           ; $34E665
-CODE_34E668:
+SMW_OWEvent_00_CheckEventStep:
   LDA.w $1B86                           ; $34E668
   CMP.b #$02                            ; $34E66B
-  BEQ CODE_34E674                       ; $34E66D
+  BEQ SMW_OWEvent_00_Return             ; $34E66D
   LDA.b #$16                            ; $34E66F
   STA.w $1DFC                           ; $34E671
-CODE_34E674:
+SMW_OWEvent_00_Return:
   SEP.b #$30                            ; $34E674
   RTS                                   ; $34E676
 
 SMW_OWFindEventTile:
   SEP.b #$30                            ; $34E677  A in table $34E5D6 (24) -> $13D1 and Map16 rewrite; else $1B86 = 2
   LDX.b #$17                            ; $34E679
-CODE_34E67B:
-  CMP.l DATA_34E5D6,x                   ; $34E67B
-  BEQ CODE_34E68A                       ; $34E67F
+SMW_OWFindEventTile_Loop:
+  CMP.l SMW_OWFindEventTile_Limit_2,x   ; $34E67B
+  BEQ SMW_OWFindEventTile_Set13D1       ; $34E67F
   DEX                                   ; $34E681
-  BPL CODE_34E67B                       ; $34E682
+  BPL SMW_OWFindEventTile_Loop          ; $34E682
 
 SMW_OWFindEventTile_NotFound:
   LDA.b #$02                            ; $34E684  $1B86 = 2
   STA.w $1B86                           ; $34E686
   RTS                                   ; $34E689
-CODE_34E68A:
+SMW_OWFindEventTile_Set13D1:
   STX.w $13D1                           ; $34E68A
   TXA                                   ; $34E68D
   ASL                                   ; $34E68E
@@ -3702,32 +3702,32 @@ CODE_34E68A:
   REP.b #$30                            ; $34E694
   LDA.w #$C700                          ; $34E696
   STA.b $0A                             ; $34E699
-  LDA.l DATA_34E5B6,x                   ; $34E69B
+  LDA.l SMW_OWFindEventTile_Index,x     ; $34E69B
   TAY                                   ; $34E69F
   SEP.b #$20                            ; $34E6A0
   LDX.w #$0004                          ; $34E6A2
   LDA.b [$0A],y                         ; $34E6A5
-CODE_34E6A7:
-  CMP.l DATA_34E5A7,x                   ; $34E6A7
-  BEQ CODE_34E6B3                       ; $34E6AB
+SMW_OWFindEventTile_Loop_2:
+  CMP.l SMW_OWFindEventTile_Limit,x     ; $34E6A7
+  BEQ SMW_OWFindEventTile_Set13D0       ; $34E6AB
   DEX                                   ; $34E6AD
-  BPL CODE_34E6A7                       ; $34E6AE
+  BPL SMW_OWFindEventTile_Loop_2        ; $34E6AE
   JMP SMW_OWFindEventTile_NotFound      ; $34E6B0
-CODE_34E6B3:
+SMW_OWFindEventTile_Set13D0:
   TXA                                   ; $34E6B3
   STA.w $13D0                           ; $34E6B4
   CPX.w #$0003                          ; $34E6B7
-  BMI CODE_34E6CA                       ; $34E6BA
-  LDA.l DATA_34E5AC,x                   ; $34E6BC
+  BMI SMW_OWFindEventTile_SetPtr0A      ; $34E6BA
+  LDA.l SMW_OWFindEventTile_Table,x     ; $34E6BC
   STA.b [$0A],y                         ; $34E6C0
   REP.b #$20                            ; $34E6C2
   TYA                                   ; $34E6C4
   CLC                                   ; $34E6C5
   ADC.w #$0010                          ; $34E6C6
   TAY                                   ; $34E6C9
-CODE_34E6CA:
+SMW_OWFindEventTile_SetPtr0A:
   SEP.b #$20                            ; $34E6CA
-  LDA.l DATA_34E5B1,x                   ; $34E6CC
+  LDA.l SMW_OWFindEventTile_Table_2,x   ; $34E6CC
   STA.b [$0A],y                         ; $34E6D0
   RTS                                   ; $34E6D2
 SMW_OWEvent_02:
@@ -3738,14 +3738,14 @@ SMW_OWEvent_02:
   REP.b #$20                            ; $34E6DB
   LDA.l SMW_OWEventTileStart,x          ; $34E6DD
   STA.w $1DEB                           ; $34E6E1
-  LDA.l DATA_34E35B,x                   ; $34E6E4
+  LDA.l SMW_OWApplyEventTilemapIfSet_1DEDTable,x; $34E6E4
   STA.w $1DED                           ; $34E6E8
   CMP.w $1DEB                           ; $34E6EB
   SEP.b #$20                            ; $34E6EE
-  BNE CODE_34E6F8                       ; $34E6F0
+  BNE SMW_OWEvent_02_Return             ; $34E6F0
   INC.w $1B86                           ; $34E6F2
   INC.w $1B86                           ; $34E6F5
-CODE_34E6F8:
+SMW_OWEvent_02_Return:
   RTS                                   ; $34E6F8
 SMW_OWEvent_03:
   JSR SMW_OWInitPaletteFade             ; $34E6F9
@@ -3758,7 +3758,7 @@ SMW_OWEvent_03:
   TAX                                   ; $34E707
   LDA.l SMW_OWEventTileBlocks,x         ; $34E708
   STA.w $1B84                           ; $34E70C
-  LDA.l DATA_34DD8F,x                   ; $34E70F
+  LDA.l SMW_OWCopyEventTileBlock_Temp04Table,x; $34E70F
   STA.b $00                             ; $34E713
   AND.w #$1FFF                          ; $34E715
   LSR                                   ; $34E718
@@ -3785,10 +3785,10 @@ SMW_OWEvent_03:
   STA.b $0A                             ; $34E73F
   LDA.w $1B84                           ; $34E741
   CMP.w #$0900                          ; $34E744
-  BCC CODE_34E74F                       ; $34E747
+  BCC SMW_OWEvent_03_CallOWStripeTileBlock6x6; $34E747
   JSR SMW_OWStripeTileBlock2x2          ; $34E749
   JMP SMW_OWFinishEventStripe           ; $34E74C
-CODE_34E74F:
+SMW_OWEvent_03_CallOWStripeTileBlock6x6:
   JSR SMW_OWStripeTileBlock6x6          ; $34E74F
 
 SMW_OWFinishEventStripe:
@@ -3823,13 +3823,13 @@ SMW_OWStripeTileBlock2x2_Row:
   SBC.b $08                             ; $34E78C
   STA.b $08                             ; $34E78E
   CMP.w #$0001                          ; $34E790
-  BNE CODE_34E79B                       ; $34E793
+  BNE SMW_OWStripeTileBlock2x2_Row_Set7F837D; $34E793
   LDA.b $08                             ; $34E795
   ASL                                   ; $34E797
   DEC                                   ; $34E798
   XBA                                   ; $34E799
   TAY                                   ; $34E79A
-CODE_34E79B:
+SMW_OWStripeTileBlock2x2_Row_Set7F837D:
   TYA                                   ; $34E79B
   STA.l $7F837D,x                       ; $34E79C
   INX                                   ; $34E7A0
@@ -3837,7 +3837,7 @@ CODE_34E79B:
   LDA.w #$0001                          ; $34E7A2
   STA.b $04                             ; $34E7A5
   LDY.b $00                             ; $34E7A7
-CODE_34E7A9:
+SMW_OWStripeTileBlock2x2_Row_Loop:
   LDA.b [$0C],y                         ; $34E7A9
   AND.b $0A                             ; $34E7AB
   STA.l $7F837D,x                       ; $34E7AD
@@ -3847,9 +3847,9 @@ CODE_34E7A9:
   INY                                   ; $34E7B4
   TYA                                   ; $34E7B5
   AND.w #$003F                          ; $34E7B6
-  BNE CODE_34E7E5                       ; $34E7B9
+  BNE SMW_OWStripeTileBlock2x2_Row_CheckTemp04; $34E7B9
   LDA.b $04                             ; $34E7BB
-  BEQ CODE_34E7E5                       ; $34E7BD
+  BEQ SMW_OWStripeTileBlock2x2_Row_CheckTemp04; $34E7BD
   DEY                                   ; $34E7BF
   TYA                                   ; $34E7C0
   AND.w #$FFC0                          ; $34E7C1
@@ -3872,9 +3872,9 @@ CODE_34E7A9:
   STA.l $7F837D,x                       ; $34E7DF
   INX                                   ; $34E7E3
   INX                                   ; $34E7E4
-CODE_34E7E5:
+SMW_OWStripeTileBlock2x2_Row_CheckTemp04:
   DEC.b $04                             ; $34E7E5
-  BPL CODE_34E7A9                       ; $34E7E7
+  BPL SMW_OWStripeTileBlock2x2_Row_Loop ; $34E7E7
   LDA.b $02                             ; $34E7E9
   XBA                                   ; $34E7EB
   CLC                                   ; $34E7EC
@@ -3887,7 +3887,7 @@ CODE_34E7E5:
   ADC.w #$0040                          ; $34E7F7
   STA.b $00                             ; $34E7FA
   AND.w #$07C0                          ; $34E7FC
-  BNE CODE_34E81C                       ; $34E7FF
+  BNE SMW_OWStripeTileBlock2x2_Row_CheckTemp06; $34E7FF
   TYA                                   ; $34E801
   AND.w #$F83F                          ; $34E802
   CLC                                   ; $34E805
@@ -3902,11 +3902,11 @@ CODE_34E7E5:
   ADC.w #$0800                          ; $34E816
   XBA                                   ; $34E819
   STA.b $02                             ; $34E81A
-CODE_34E81C:
+SMW_OWStripeTileBlock2x2_Row_CheckTemp06:
   DEC.b $06                             ; $34E81C
-  BMI CODE_34E823                       ; $34E81E
+  BMI SMW_OWStripeTileBlock2x2_Row_Return; $34E81E
   JMP SMW_OWStripeTileBlock2x2_Row      ; $34E820
-CODE_34E823:
+SMW_OWStripeTileBlock2x2_Row_Return:
   RTS                                   ; $34E823
 
 SMW_OWStripeTileBlock6x6:
@@ -3929,7 +3929,7 @@ SMW_OWStripeTileBlock6x6_Row:
   SBC.b $08                             ; $34E844
   STA.b $08                             ; $34E846
   CMP.w #$0006                          ; $34E848
-  BCS CODE_34E85B                       ; $34E84B
+  BCS SMW_OWStripeTileBlock6x6_Row_Set7F837D; $34E84B
   LDA.b $08                             ; $34E84D
   ASL                                   ; $34E84F
   DEC                                   ; $34E850
@@ -3939,7 +3939,7 @@ SMW_OWStripeTileBlock6x6_Row:
   SEC                                   ; $34E856
   SBC.b $08                             ; $34E857
   STA.b $08                             ; $34E859
-CODE_34E85B:
+SMW_OWStripeTileBlock6x6_Row_Set7F837D:
   TYA                                   ; $34E85B
   STA.l $7F837D,x                       ; $34E85C
   INX                                   ; $34E860
@@ -3947,7 +3947,7 @@ CODE_34E85B:
   LDA.w #$0005                          ; $34E862
   STA.b $04                             ; $34E865
   LDY.b $00                             ; $34E867
-CODE_34E869:
+SMW_OWStripeTileBlock6x6_Row_Loop:
   LDA.b [$0C],y                         ; $34E869
   AND.b $0A                             ; $34E86B
   STA.l $7F837D,x                       ; $34E86D
@@ -3957,9 +3957,9 @@ CODE_34E869:
   INY                                   ; $34E874
   TYA                                   ; $34E875
   AND.w #$003F                          ; $34E876
-  BNE CODE_34E8A5                       ; $34E879
+  BNE SMW_OWStripeTileBlock6x6_Row_CheckTemp04; $34E879
   LDA.b $04                             ; $34E87B
-  BEQ CODE_34E8A5                       ; $34E87D
+  BEQ SMW_OWStripeTileBlock6x6_Row_CheckTemp04; $34E87D
   DEY                                   ; $34E87F
   TYA                                   ; $34E880
   AND.w #$FFC0                          ; $34E881
@@ -3982,9 +3982,9 @@ CODE_34E869:
   STA.l $7F837D,x                       ; $34E89F
   INX                                   ; $34E8A3
   INX                                   ; $34E8A4
-CODE_34E8A5:
+SMW_OWStripeTileBlock6x6_Row_CheckTemp04:
   DEC.b $04                             ; $34E8A5
-  BPL CODE_34E869                       ; $34E8A7
+  BPL SMW_OWStripeTileBlock6x6_Row_Loop ; $34E8A7
   LDA.b $02                             ; $34E8A9
   XBA                                   ; $34E8AB
   CLC                                   ; $34E8AC
@@ -3997,7 +3997,7 @@ CODE_34E8A5:
   ADC.w #$0040                          ; $34E8B7
   STA.b $00                             ; $34E8BA
   AND.w #$07C0                          ; $34E8BC
-  BNE CODE_34E8DC                       ; $34E8BF
+  BNE SMW_OWStripeTileBlock6x6_Row_CheckTemp06; $34E8BF
   TYA                                   ; $34E8C1
   AND.w #$F83F                          ; $34E8C2
   CLC                                   ; $34E8C5
@@ -4012,22 +4012,22 @@ CODE_34E8A5:
   ADC.w #$0800                          ; $34E8D6
   XBA                                   ; $34E8D9
   STA.b $02                             ; $34E8DA
-CODE_34E8DC:
+SMW_OWStripeTileBlock6x6_Row_CheckTemp06:
   DEC.b $06                             ; $34E8DC
-  BMI CODE_34E8E3                       ; $34E8DE
+  BMI SMW_OWStripeTileBlock6x6_Row_Return; $34E8DE
   JMP SMW_OWStripeTileBlock6x6_Row      ; $34E8E0
-CODE_34E8E3:
+SMW_OWStripeTileBlock6x6_Row_Return:
   RTS                                   ; $34E8E3
-DATA_34E8E4:
+SMW_OWCheckEventTileOrDone_Limit:
 ; data, 44 bytes (extent guessed); from read at $34E9F3
   incbin "!baserom":$1A68E4..$1A6910    ; $34E8E4-$34E90F (44 bytes)  same bytes as USA $34:E8E4; USA evidence: read at $34:E9F3; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
-DATA_34E910:
+SMW_OWCheckEventTileOrDone_Next_Temp02Table:
 ; data, 44 bytes (extent guessed); from read at $34EA26
   incbin "!baserom":$1A6910..$1A693C    ; $34E910-$34E93B (44 bytes)  same bytes as USA $34:E910; USA evidence: read at $34:EA26; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
-DATA_34E93C:
+SMW_OWCheckEventTileOrDone_Next_Temp04Table:
 ; data, 88 bytes (extent guessed); from read at $34EA37
   incbin "!baserom":$1A693C..$1A6994    ; $34E93C-$34E993 (88 bytes)  same bytes as USA $34:E93C; USA evidence: read at $34:EA37; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
-DATA_34E994:
+SMW_OWCheckEventTileOrDone_Next_Temp00Table:
 ; data, 88 bytes (extent guessed); from read at $34EA31
   incbin "!baserom":$1A6994..$1A69EC    ; $34E994-$34E9EB (88 bytes)  same bytes as USA $34:E994; USA evidence: read at $34:EA31; two parallel 44-byte and two parallel 88-byte tables read by one routine ($34:E9F3-$EA37)
 SMW_OWEvent_07:
@@ -4036,15 +4036,15 @@ SMW_OWEvent_07:
 
 SMW_OWCheckEventTileOrDone:
   LDX.b #$2B                            ; $34E9F1  A in table $34E8E4 (44); else event $1DEA flagged in $1F02, INC $1F2E, INC $13D9
-CODE_34E9F3:
-  CMP.l DATA_34E8E4,x                   ; $34E9F3
-  BEQ CODE_34EA25                       ; $34E9F7
+SMW_OWCheckEventTileOrDone_Loop:
+  CMP.l SMW_OWCheckEventTileOrDone_Limit,x; $34E9F3
+  BEQ SMW_OWCheckEventTileOrDone_Next_CheckTemp02; $34E9F7
 
 SMW_OWCheckEventTileOrDone_Next:
   DEX                                   ; $34E9F9
-  BPL CODE_34E9F3                       ; $34E9FA
+  BPL SMW_OWCheckEventTileOrDone_Loop   ; $34E9FA
   LDA.w $1B86                           ; $34E9FC
-  BEQ CODE_34EA24                       ; $34E9FF
+  BEQ SMW_OWCheckEventTileOrDone_Next_Return; $34E9FF
   STZ.w $1B86                           ; $34EA01
   INC.w $13D9                           ; $34EA04
   LDA.w $1DEA                           ; $34EA07
@@ -4056,32 +4056,32 @@ SMW_OWCheckEventTileOrDone_Next:
   LSR                                   ; $34EA12
   TAY                                   ; $34EA13
   LDA.w $1F02,y                         ; $34EA14
-  ORA.l DATA_34E44B,x                   ; $34EA17
+  ORA.l SMW_OWApplyEventMap16IfSet_Table_2,x; $34EA17
   STA.w $1F02,y                         ; $34EA1B
   INC.w $1F2E                           ; $34EA1E
   STZ.w $1DE9                           ; $34EA21
-CODE_34EA24:
+SMW_OWCheckEventTileOrDone_Next_Return:
   RTS                                   ; $34EA24
-CODE_34EA25:
+SMW_OWCheckEventTileOrDone_Next_CheckTemp02:
   PHX                                   ; $34EA25
-  LDA.l DATA_34E910,x                   ; $34EA26
+  LDA.l SMW_OWCheckEventTileOrDone_Next_Temp02Table,x; $34EA26
   STA.b $02                             ; $34EA2A
   TXA                                   ; $34EA2C
   ASL                                   ; $34EA2D
   TAX                                   ; $34EA2E
   REP.b #$20                            ; $34EA2F
-  LDA.l DATA_34E994,x                   ; $34EA31
+  LDA.l SMW_OWCheckEventTileOrDone_Next_Temp00Table,x; $34EA31
   STA.b $00                             ; $34EA35
-  LDA.l DATA_34E93C,x                   ; $34EA37
+  LDA.l SMW_OWCheckEventTileOrDone_Next_Temp04Table,x; $34EA37
   STA.b $04                             ; $34EA3B
   LDA.b $02                             ; $34EA3D
   AND.w #$0001                          ; $34EA3F
-  BEQ CODE_34EA4E                       ; $34EA42
+  BEQ SMW_OWCheckEventTileOrDone_Next_Set7EC700; $34EA42
   REP.b #$10                            ; $34EA44
   LDY.b $00                             ; $34EA46
   JSR SMW_OWCopyTileBlockAtY            ; $34EA48
   JMP SMW_OWCheckEventTileOrDone_Continue; $34EA4B
-CODE_34EA4E:
+SMW_OWCheckEventTileOrDone_Next_Set7EC700:
   SEP.b #$20                            ; $34EA4E
   REP.b #$10                            ; $34EA50
   LDX.b $04                             ; $34EA52
@@ -4098,26 +4098,26 @@ SMW_OWInitPaletteFade:
   STZ.w $1495                           ; $34EA62  STZ $1494/$1495; copies $0703/$0783 palette rows into $0907.., clears $0979..
   STZ.w $1494                           ; $34EA65
   LDX.b #$6F                            ; $34EA68
-CODE_34EA6A:
+SMW_OWInitPaletteFade_Loop:
   LDA.w $0703,x                         ; $34EA6A
   STA.w $0907,x                         ; $34EA6D
   STZ.w $0979,x                         ; $34EA70
   DEX                                   ; $34EA73
-  BPL CODE_34EA6A                       ; $34EA74
+  BPL SMW_OWInitPaletteFade_Loop        ; $34EA74
   LDX.b #$6F                            ; $34EA76
-CODE_34EA78:
+SMW_OWInitPaletteFade_Loop_2:
   LDY.b #$10                            ; $34EA78
-CODE_34EA7A:
+SMW_OWInitPaletteFade_Loop_3:
   LDA.w $0783,x                         ; $34EA7A
   STA.w $0907,x                         ; $34EA7D
   DEX                                   ; $34EA80
   DEY                                   ; $34EA81
-  BNE CODE_34EA7A                       ; $34EA82
+  BNE SMW_OWInitPaletteFade_Loop_3      ; $34EA82
   TXA                                   ; $34EA84
   SEC                                   ; $34EA85
   SBC.b #$10                            ; $34EA86
   TAX                                   ; $34EA88
-  BPL CODE_34EA78                       ; $34EA89
+  BPL SMW_OWInitPaletteFade_Loop_2      ; $34EA89
 
 SMW_OWSetupPaletteFadeQueue:
   REP.b #$20                            ; $34EA8B  $0905 = $0070, $0977 = $C070, STZ $09E9, $0680 = 3
@@ -4133,7 +4133,7 @@ SMW_OWSetupPaletteFadeQueue:
 SMW_OWEvent_04:
   LDA.w $1495                           ; $34EAA4
   CMP.b #$40                            ; $34EAA7
-  BCC CODE_34EAC9                       ; $34EAA9
+  BCC SMW_OWEvent_04_CallOWGetEventScreenPos; $34EAA9
   INC.w $1B86                           ; $34EAAB
   JSR SMW_OWStartEventTileStripe        ; $34EAAE
   JSR SMW_OWCopyEventTileBlock          ; $34EAB1
@@ -4142,30 +4142,30 @@ SMW_OWEvent_04:
   LDA.w $1DEB                           ; $34EAB9
   CMP.w $1DED                           ; $34EABC
   SEP.b #$20                            ; $34EABF
-  BCS CODE_34EAC8                       ; $34EAC1
+  BCS SMW_OWEvent_04_Return             ; $34EAC1
   LDA.b #$03                            ; $34EAC3
   STA.w $1B86                           ; $34EAC5
-CODE_34EAC8:
+SMW_OWEvent_04_Return:
   RTS                                   ; $34EAC8
-CODE_34EAC9:
+SMW_OWEvent_04_CallOWGetEventScreenPos:
   JSR SMW_OWGetEventScreenPos           ; $34EAC9
   REP.b #$30                            ; $34EACC
   LDY.w #$008C                          ; $34EACE
   LDX.w #$0006                          ; $34EAD1
   LDA.w $1B84                           ; $34EAD4
   CMP.w #$0900                          ; $34EAD7
-  BCC CODE_34EAE2                       ; $34EADA
+  BCC SMW_OWEvent_04_SetTemp05          ; $34EADA
   LDY.w #$000C                          ; $34EADC
   LDX.w #$0002                          ; $34EADF
-CODE_34EAE2:
+SMW_OWEvent_04_SetTemp05:
   STX.b $05                             ; $34EAE2
   TAX                                   ; $34EAE4
   SEP.b #$20                            ; $34EAE5
-CODE_34EAE7:
+SMW_OWEvent_04_Loop:
   LDA.b $05                             ; $34EAE7
   STA.b $03                             ; $34EAE9
   LDA.b $00                             ; $34EAEB
-CODE_34EAED:
+SMW_OWEvent_04_Loop_2:
   STA.b $02                             ; $34EAED
   LDA.b $01                             ; $34EAEF
   STA.w $0351,y                         ; $34EAF1
@@ -4190,51 +4190,51 @@ CODE_34EAED:
   DEY                                   ; $34EB1C
   DEY                                   ; $34EB1D
   DEC.b $03                             ; $34EB1E
-  BNE CODE_34EAED                       ; $34EB20
+  BNE SMW_OWEvent_04_Loop_2             ; $34EB20
   LDA.b $01                             ; $34EB22
   CLC                                   ; $34EB24
   ADC.b #$08                            ; $34EB25
   STA.b $01                             ; $34EB27
   CPY.w #$FFFC                          ; $34EB29
-  BNE CODE_34EAE7                       ; $34EB2C
+  BNE SMW_OWEvent_04_Loop               ; $34EB2C
   SEP.b #$10                            ; $34EB2E
   LDX.b #$23                            ; $34EB30
-CODE_34EB32:
+SMW_OWEvent_04_Loop_3:
   STZ.w $0474,x                         ; $34EB32
   DEX                                   ; $34EB35
-  BPL CODE_34EB32                       ; $34EB36
+  BPL SMW_OWEvent_04_Loop_3             ; $34EB36
   LDY.b #$08                            ; $34EB38
   LDX.w $0DB3                           ; $34EB3A
   LDA.w $1F11,x                         ; $34EB3D
   CMP.b #$03                            ; $34EB40
-  BNE CODE_34EB46                       ; $34EB42
+  BNE SMW_OWEvent_04_Set8A              ; $34EB42
   LDY.b #$01                            ; $34EB44
-CODE_34EB46:
+SMW_OWEvent_04_Set8A:
   STY.b $8A                             ; $34EB46
-CODE_34EB48:
+SMW_OWEvent_04_Loop_4:
   LDA.w $1495                           ; $34EB48
   JSL SMW_FadeOWPaletteStep             ; $34EB4B
   DEC.b $8A                             ; $34EB4F
-  BNE CODE_34EB48                       ; $34EB51
+  BNE SMW_OWEvent_04_Loop_4             ; $34EB51
   JMP SMW_OWSetupPaletteFadeQueue       ; $34EB53
-DATA_34EB56:
+SMW_OWDrawEventOAMTiles_Data:
   incbin "!baserom":$1A6B56..$1A6BEB    ; $34EB56-$34EBEA (149 bytes)  same bytes as USA $34:EB56; USA evidence: overworld event dust-cloud OAM: X offsets $EB56, Y offsets $EB82, attributes $EBAE (11 frames x 4 tiles, X = frame*4 at $34:EC37/$EC40/$EC4B), tile per frame $EBDA (X = A>>2 at $34:EC0A) and $EBE1 (Y = A>>2 at $34:EC26)
 SMW_OWEvent_01:
   DEC.w $1B84                           ; $34EBEB
-  BPL CODE_34EBF4                       ; $34EBEE
+  BPL SMW_OWEvent_01_CheckEventStep     ; $34EBEE
   INC.w $1B86                           ; $34EBF0
   RTS                                   ; $34EBF3
-CODE_34EBF4:
+SMW_OWEvent_01_CheckEventStep:
   LDA.w $1B84                           ; $34EBF4
   LDY.w $1B86                           ; $34EBF7
   CPY.b #$01                            ; $34EBFA
-  BEQ CODE_34EC17                       ; $34EBFC
+  BEQ SMW_OWEvent_01_Test               ; $34EBFC
   CMP.b #$10                            ; $34EBFE
-  BNE CODE_34EC07                       ; $34EC00
+  BNE SMW_OWEvent_01_CallOWGetEventScreenPos; $34EC00
   PHA                                   ; $34EC02
   JSR SMW_OWFindEventMap16Tile          ; $34EC03
   PLA                                   ; $34EC06
-CODE_34EC07:
+SMW_OWEvent_01_CallOWGetEventScreenPos:
   LSR                                   ; $34EC07
   LSR                                   ; $34EC08
   TAX                                   ; $34EC09
@@ -4243,13 +4243,13 @@ CODE_34EC07:
   JSR SMW_OWGetEventScreenPos           ; $34EC0F
   LDX.b #$28                            ; $34EC12
   JMP SMW_OWDrawEventOAMTiles           ; $34EC14
-CODE_34EC17:
+SMW_OWEvent_01_Test:
   CMP.b #$18                            ; $34EC17
-  BNE CODE_34EC20                       ; $34EC19
+  BNE SMW_OWEvent_01_CallOWGetEventScreenPos_2; $34EC19
   PHA                                   ; $34EC1B
   JSR SMW_OWBuildEventTileStripe        ; $34EC1C
   PLA                                   ; $34EC1F
-CODE_34EC20:
+SMW_OWEvent_01_CallOWGetEventScreenPos_2:
   AND.b #$FC                            ; $34EC20
   TAX                                   ; $34EC22
   LSR                                   ; $34EC23
@@ -4263,7 +4263,7 @@ SMW_OWDrawEventOAMTiles:
   LDA.b #$03                            ; $34EC2E  four tiles at OAM $0280 from $34EB56/$34EB82/$34EBAE around $00/$01
   STA.b $03                             ; $34EC30
   LDY.b #$00                            ; $34EC32
-CODE_34EC34:
+SMW_OWDrawEventOAMTiles_Loop:
   LDA.b $00                             ; $34EC34
   CLC                                   ; $34EC36
   ADC.w $EB56,x                         ; $34EC37
@@ -4282,7 +4282,7 @@ CODE_34EC34:
   INY                                   ; $34EC54
   INX                                   ; $34EC55
   DEC.b $03                             ; $34EC56
-  BPL CODE_34EC34                       ; $34EC58
+  BPL SMW_OWDrawEventOAMTiles_Loop      ; $34EC58
   STZ.w $0440                           ; $34EC5A
   STZ.w $0441                           ; $34EC5D
   STZ.w $0442                           ; $34EC60
@@ -4309,21 +4309,21 @@ SMW_OWEvent_05:
   AND.w #$00FF                          ; $34EC86
   ASL                                   ; $34EC89
   TAX                                   ; $34EC8A
-  LDA.l DATA_34D85D,x                   ; $34EC8B
+  LDA.l SMW_OWApplyEventMap16IfSet_Index,x; $34EC8B
   TAY                                   ; $34EC8F
   LDX.w #$0015                          ; $34EC90
   SEP.b #$20                            ; $34EC93
   LDA.b [$0D],y                         ; $34EC95
-CODE_34EC97:
-  CMP.l DATA_34DA1D,x                   ; $34EC97
-  BEQ CODE_34ECA8                       ; $34EC9B
+SMW_OWEvent_05_Loop:
+  CMP.l SMW_OWApplyEventMap16IfSet_Limit,x; $34EC97
+  BEQ SMW_OWEvent_05_SetSound1DFC       ; $34EC9B
   DEX                                   ; $34EC9D
-  BPL CODE_34EC97                       ; $34EC9E
+  BPL SMW_OWEvent_05_Loop               ; $34EC9E
   SEP.b #$10                            ; $34ECA0
   LDA.b #$07                            ; $34ECA2
   STA.w $1B86                           ; $34ECA4
   RTS                                   ; $34ECA7
-CODE_34ECA8:
+SMW_OWEvent_05_SetSound1DFC:
   SEP.b #$30                            ; $34ECA8
   LDA.b #$01                            ; $34ECAA
   STA.w $1DFC                           ; $34ECAC
@@ -4332,19 +4332,19 @@ CODE_34ECA8:
   AND.b #$FF                            ; $34ECB5
   ASL                                   ; $34ECB7
   TAX                                   ; $34ECB8
-  LDA.l DATA_34D85D,x                   ; $34ECB9
+  LDA.l SMW_OWApplyEventMap16IfSet_Index,x; $34ECB9
   ASL                                   ; $34ECBD
   ASL                                   ; $34ECBE
   ASL                                   ; $34ECBF
   ASL                                   ; $34ECC0
   STA.w $1B82                           ; $34ECC1
-  LDA.l DATA_34D85D,x                   ; $34ECC4
+  LDA.l SMW_OWApplyEventMap16IfSet_Index,x; $34ECC4
   AND.b #$F0                            ; $34ECC8
   STA.w $1B83                           ; $34ECCA
   LDA.b #$1C                            ; $34ECCD
   STA.w $1B84                           ; $34ECCF
   RTS                                   ; $34ECD2
-DATA_34ECD3:
+SMW_OWFindEventMap16Tile_Data:
   incbin "!baserom":$1A6CD3..$1A6D83    ; $34ECD3-$34ED82 (176 bytes)  same bytes as USA $34:ECD3; USA evidence: 22 overworld event tiles of 8 bytes (4 tilemap words): [$0A] = $34:ECD3 set at $34:EDD6, Y = $0E*8 with $0E = the matching index in $34:DA1D (X = $15..0 at $34:EDA2), read at $34:EDFF+
 
 SMW_OWFindEventMap16Tile:
@@ -4357,31 +4357,31 @@ SMW_OWFindEventMap16Tile:
   AND.w #$00FF                          ; $34ED91
   ASL                                   ; $34ED94
   TAX                                   ; $34ED95
-  LDA.l DATA_34D85D,x                   ; $34ED96
+  LDA.l SMW_OWApplyEventMap16IfSet_Index,x; $34ED96
   TAY                                   ; $34ED9A
   LDX.w #$0015                          ; $34ED9B
   SEP.b #$20                            ; $34ED9E
   LDA.b [$0D],y                         ; $34EDA0
-CODE_34EDA2:
-  CMP.l DATA_34DA1D,x                   ; $34EDA2
-  BEQ CODE_34EDAB                       ; $34EDA6
+SMW_OWFindEventMap16Tile_Loop:
+  CMP.l SMW_OWApplyEventMap16IfSet_Limit,x; $34EDA2
+  BEQ SMW_OWFindEventMap16Tile_SetTemp0E; $34EDA6
   DEX                                   ; $34EDA8
-  BNE CODE_34EDA2                       ; $34EDA9
-CODE_34EDAB:
+  BNE SMW_OWFindEventMap16Tile_Loop     ; $34EDA9
+SMW_OWFindEventMap16Tile_SetTemp0E:
   REP.b #$30                            ; $34EDAB
   STX.b $0E                             ; $34EDAD
   LDA.w $1DEA                           ; $34EDAF
   AND.w #$00FF                          ; $34EDB2
   ASL                                   ; $34EDB5
   TAX                                   ; $34EDB6
-  LDA.l DATA_34D93D,x                   ; $34EDB7
+  LDA.l SMW_OWFindEventMap16Tile_Temp00Table,x; $34EDB7
   STA.b $00                             ; $34EDBB
-  LDA.l DATA_34D85D,x                   ; $34EDBD
+  LDA.l SMW_OWApplyEventMap16IfSet_Index,x; $34EDBD
   TAX                                   ; $34EDC1
   PHX                                   ; $34EDC2
   LDX.b $0E                             ; $34EDC3
   SEP.b #$20                            ; $34EDC5
-  LDA.l DATA_34DA33,x                   ; $34EDC7
+  LDA.l SMW_OWApplyEventMap16IfSet_Table,x; $34EDC7
   PLX                                   ; $34EDCB
   STA.l $7EC700,x                       ; $34EDCC
   LDA.b #$34                            ; $34EDD0
@@ -4438,7 +4438,7 @@ SMW_OWStartEventTileStripe:
   ASL                                   ; $34EE3B
   ASL                                   ; $34EE3C
   TAX                                   ; $34EE3D
-  LDA.l DATA_34DD8F,x                   ; $34EE3E
+  LDA.l SMW_OWCopyEventTileBlock_Temp04Table,x; $34EE3E
   STA.b $00                             ; $34EE42
   AND.w #$1FFF                          ; $34EE44
   LSR                                   ; $34EE47
@@ -4452,10 +4452,10 @@ SMW_OWStartEventTileStripe:
   STA.b $0A                             ; $34EE57
   LDA.l SMW_OWEventTileBlocks,x         ; $34EE59
   CMP.w #$0900                          ; $34EE5D
-  BCC CODE_34EE68                       ; $34EE60
+  BCC SMW_OWStartEventTileStripe_CallOWStripeTileBlock6x6; $34EE60
   JSR SMW_OWStripeTileBlock2x2          ; $34EE62
   JMP SMW_OWTerminateStripe             ; $34EE65
-CODE_34EE68:
+SMW_OWStartEventTileStripe_CallOWStripeTileBlock6x6:
   JSR SMW_OWStripeTileBlock6x6          ; $34EE68
 
 SMW_OWTerminateStripe:
@@ -4465,7 +4465,7 @@ SMW_OWTerminateStripe:
   STA.l $7F837B                         ; $34EE73
   SEP.b #$30                            ; $34EE77
   RTS                                   ; $34EE79
-DATA_34EE7A:
+SMW_OWBuildEventTileStripe_Data:
   incbin "!baserom":$1A6E7A..$1A6EAA    ; $34EE7A-$34EEA9 (48 bytes)  same bytes as USA $34:EE7A; USA evidence: 6 overworld tiles of 8 bytes (4 tilemap words): [$0A] = $34:EE7A set at $34:EEBB, Y = $13D0*8, read at $34:EF03+
 
 SMW_OWBuildEventTileStripe:
@@ -4483,14 +4483,14 @@ SMW_OWBuildEventTileStripe:
   AND.w #$00FF                          ; $34EEC3
   ASL                                   ; $34EEC6
   TAX                                   ; $34EEC7
-  LDA.l DATA_34E587,x                   ; $34EEC8
+  LDA.l SMW_OWBuildEventTileStripe_Temp00Table,x; $34EEC8
   STA.b $00                             ; $34EECC
   LDA.l $7F837B                         ; $34EECE
   TAX                                   ; $34EED2
   LDA.w $13D0                           ; $34EED3
   AND.w #$00FF                          ; $34EED6
   CMP.w #$0003                          ; $34EED9
-  BMI CODE_34EF27                       ; $34EEDC
+  BMI SMW_OWBuildEventTileStripe_Check13D0; $34EEDC
   ASL                                   ; $34EEDE
   ASL                                   ; $34EEDF
   ASL                                   ; $34EEE0
@@ -4526,47 +4526,47 @@ SMW_OWBuildEventTileStripe:
   CLC                                   ; $34EF22
   ADC.w #$0010                          ; $34EF23
   TAX                                   ; $34EF26
-CODE_34EF27:
+SMW_OWBuildEventTileStripe_Check13D0:
   LDA.w $13D0                           ; $34EF27
   AND.w #$00FF                          ; $34EF2A
   CMP.w #$0002                          ; $34EF2D
-  BPL CODE_34EF38                       ; $34EF30
+  BPL SMW_OWBuildEventTileStripe_Load28 ; $34EF30
   ASL                                   ; $34EF32
   ASL                                   ; $34EF33
   ASL                                   ; $34EF34
   TAY                                   ; $34EF35
-  BRA CODE_34EF3B                       ; $34EF36
-CODE_34EF38:
+  BRA SMW_OWBuildEventTileStripe_GoToOWFindEventMap16Tile_StripeTile; $34EF36
+SMW_OWBuildEventTileStripe_Load28:
   LDY.w #$0028                          ; $34EF38
-CODE_34EF3B:
+SMW_OWBuildEventTileStripe_GoToOWFindEventMap16Tile_StripeTile:
   JMP SMW_OWFindEventMap16Tile_StripeTile; $34EF3B
   incbin "!baserom":$1A6F3E..$1A7200    ; $34EF3E-$34F1FF (706 bytes)
-DATA_34F200:
+SMW_OWPromptWindow_7F837DTable:
   incbin "!baserom":$1A7200..$1A7253    ; $34F200-$34F252 (83 bytes)  same bytes as USA $34:F200; USA evidence: read at $34:F425 LDA $F200,x; table; emulator reads every byte
-DATA_34F253:
+SMW_OWUpdateEventTiles_7EB9F0Table:
 ; data, 8 bytes (extent guessed); from read at $34F2AE
   incbin "!baserom":$1A7253..$1A725B    ; $34F253-$34F25A (8 bytes)  same bytes as USA $34:F253; USA evidence: read at $34:F2AE LDA $F253,y, $34:F2B5 LDA $F25B,y, $34:F425 LDA $F200,x; 2 tables, each to the next table; emulator reads 1 of 16 bytes
-DATA_34F25B:
+SMW_OWUpdateEventTiles_7EBA18Table:
 ; data, 8 bytes (extent guessed); from read at $34F2B5
   incbin "!baserom":$1A725B..$1A7263    ; $34F25B-$34F262 (8 bytes)
 
 SMW_OWUpdateEventTiles:
   LDY.w $1439                           ; $34F263  $13D2 path/event tile reveal into $7EB900-
   CPY.b #$0C                            ; $34F266
-  BCC CODE_34F26E                       ; $34F268
+  BCC SMW_OWUpdateEventTiles_Check1437  ; $34F268
   STZ.w $13D2                           ; $34F26A
   RTS                                   ; $34F26D
-CODE_34F26E:
+SMW_OWUpdateEventTiles_Check1437:
   LDA.w $1437                           ; $34F26E
-  BNE CODE_34F2E7                       ; $34F271
+  BNE SMW_OWUpdateEventTiles_Dec1437    ; $34F271
   CPY.b #$08                            ; $34F273
-  BCS CODE_34F2DF                       ; $34F275
+  BCS SMW_OWUpdateEventTiles_Set1437    ; $34F275
   LDA.b #$1C                            ; $34F277
   STA.w $1DFC                           ; $34F279
   LDA.b #$07                            ; $34F27C
   STA.b $00                             ; $34F27E
   LDX.w $1436                           ; $34F280
-CODE_34F283:
+SMW_OWUpdateEventTiles_Loop:
   LDY.w $0DD6                           ; $34F283
   LDA.w $1F17,y                         ; $34F286
   STA.l $7EB978,x                       ; $34F289
@@ -4580,38 +4580,38 @@ CODE_34F283:
   STA.l $7EB9C8,x                       ; $34F2A4
   STA.l $7EB950,x                       ; $34F2A8
   LDY.b $00                             ; $34F2AC
-  LDA.w DATA_34F253,y                   ; $34F2AE
+  LDA.w SMW_OWUpdateEventTiles_7EB9F0Table,y; $34F2AE
   STA.l $7EB9F0,x                       ; $34F2B1
-  LDA.w DATA_34F25B,y                   ; $34F2B5
+  LDA.w SMW_OWUpdateEventTiles_7EBA18Table,y; $34F2B5
   STA.l $7EBA18,x                       ; $34F2B8
   LDA.b #$D0                            ; $34F2BC
   STA.l $7EBA40,x                       ; $34F2BE
   INX                                   ; $34F2C2
   DEC.b $00                             ; $34F2C3
-  BPL CODE_34F283                       ; $34F2C5
+  BPL SMW_OWUpdateEventTiles_Loop       ; $34F2C5
   CPX.b #$28                            ; $34F2C7
-  BCC CODE_34F2DC                       ; $34F2C9
+  BCC SMW_OWUpdateEventTiles_Set1436    ; $34F2C9
   LDA.w $1438                           ; $34F2CB
   CLC                                   ; $34F2CE
   ADC.b #$20                            ; $34F2CF
   CMP.b #$A0                            ; $34F2D1
-  BCC CODE_34F2D7                       ; $34F2D3
+  BCC SMW_OWUpdateEventTiles_Set1438    ; $34F2D3
   LDA.b #$00                            ; $34F2D5
-CODE_34F2D7:
+SMW_OWUpdateEventTiles_Set1438:
   STA.w $1438                           ; $34F2D7
   LDX.b #$00                            ; $34F2DA
-CODE_34F2DC:
+SMW_OWUpdateEventTiles_Set1436:
   STX.w $1436                           ; $34F2DC
-CODE_34F2DF:
+SMW_OWUpdateEventTiles_Set1437:
   LDA.b #$10                            ; $34F2DF
   STA.w $1437                           ; $34F2E1
   INC.w $1439                           ; $34F2E4
-CODE_34F2E7:
+SMW_OWUpdateEventTiles_Dec1437:
   DEC.w $1437                           ; $34F2E7
   LDA.w $1438                           ; $34F2EA
   STA.b $0F                             ; $34F2ED
   LDX.b #$00                            ; $34F2EF
-CODE_34F2F1:
+SMW_OWUpdateEventTiles_Loop_2:
   PHX                                   ; $34F2F1
   LDY.b #$00                            ; $34F2F2
   JSR SMW_OWEventObjApplyYSpeed         ; $34F2F4
@@ -4621,11 +4621,11 @@ CODE_34F2F1:
   LDA.l $7EBA40,x                       ; $34F2FE
   CLC                                   ; $34F302
   ADC.b #$01                            ; $34F303
-  BMI CODE_34F30D                       ; $34F305
+  BMI SMW_OWUpdateEventTiles_Set7EBA40  ; $34F305
   CMP.b #$40                            ; $34F307
-  BCC CODE_34F30D                       ; $34F309
+  BCC SMW_OWUpdateEventTiles_Set7EBA40  ; $34F309
   LDA.b #$40                            ; $34F30B
-CODE_34F30D:
+SMW_OWUpdateEventTiles_Set7EBA40:
   STA.l $7EBA40,x                       ; $34F30D
   LDA.l $7EB950,x                       ; $34F311
   XBA                                   ; $34F315
@@ -4637,7 +4637,7 @@ CODE_34F30D:
   SEP.b #$20                            ; $34F321
   XBA                                   ; $34F323
   ORA.b $01                             ; $34F324
-  BNE CODE_34F34B                       ; $34F326
+  BNE SMW_OWUpdateEventTiles_CheckTemp0F; $34F326
   LDY.b $0F                             ; $34F328
   XBA                                   ; $34F32A
   STA.w $0341,y                         ; $34F32B
@@ -4656,24 +4656,24 @@ CODE_34F30D:
   TAY                                   ; $34F345
   LDA.b #$02                            ; $34F346
   STA.w $0470,y                         ; $34F348
-CODE_34F34B:
+SMW_OWUpdateEventTiles_CheckTemp0F:
   LDA.b $0F                             ; $34F34B
   CLC                                   ; $34F34D
   ADC.b #$04                            ; $34F34E
   CMP.b #$A0                            ; $34F350
-  BCC CODE_34F356                       ; $34F352
+  BCC SMW_OWUpdateEventTiles_Check1436  ; $34F352
   LDA.b #$00                            ; $34F354
-CODE_34F356:
+SMW_OWUpdateEventTiles_Check1436:
   STA.b $0F                             ; $34F356
   INX                                   ; $34F358
   CPX.w $1436                           ; $34F359
-  BCC CODE_34F2F1                       ; $34F35C
+  BCC SMW_OWUpdateEventTiles_Loop_2     ; $34F35C
   LDA.w $1439                           ; $34F35E
   CMP.b #$05                            ; $34F361
-  BCC CODE_34F369                       ; $34F363
+  BCC SMW_OWUpdateEventTiles_Return     ; $34F363
   CPX.b #$28                            ; $34F365
-  BCC CODE_34F2F1                       ; $34F367
-CODE_34F369:
+  BCC SMW_OWUpdateEventTiles_Loop_2     ; $34F367
+SMW_OWUpdateEventTiles_Return:
   RTS                                   ; $34F369
 
 SMW_OWEventObjApplyXSpeed:
@@ -4700,10 +4700,10 @@ SMW_OWEventObjApplyYSpeed:
   LSR                                   ; $34F389
   LDY.b #$00                            ; $34F38A
   PLP                                   ; $34F38C
-  BPL CODE_34F392                       ; $34F38D
+  BPL SMW_OWEventObjApplyYSpeed_Set7EB978; $34F38D
   ORA.b #$F0                            ; $34F38F
   DEY                                   ; $34F391
-CODE_34F392:
+SMW_OWEventObjApplyYSpeed_Set7EB978:
   ADC.l $7EB978,x                       ; $34F392
   STA.l $7EB978,x                       ; $34F396
   XBA                                   ; $34F39A
@@ -4726,7 +4726,7 @@ CODE_34F392:
 SMW_RunOWPrompt:
   DEC                                   ; $34F3B8  $1B87-1 -> table; $1B87=9 is set by Select at $34:8375
   JSL SMW_JumpEngine                    ; $34F3B9
-DATA_34F3BD:
+SMW_RunOWPrompt_Ptrs:
   dw SMW_OWPromptOpen                   ; $34F3BD
   dw SMW_OWPromptWindow                 ; $34F3BF
   dw SMW_OWLivesExchange                ; $34F3C1
@@ -4756,55 +4756,55 @@ SMW_ClearWindowSettings:
   STZ.b $43                             ; $34F3EB
   STZ.w $0D9F                           ; $34F3ED
   RTS                                   ; $34F3F0
-DATA_34F3F1:
+SMW_OWPromptWindow_1B89Table:
 ; data, 2 bytes (extent guessed); from read at $34F440
   incbin "!baserom":$1A73F1..$1A73F3    ; $34F3F1-$34F3F2 (2 bytes)  read at $34:F440, up to the next known address; 2 of 2 bytes read in the emulator
-DATA_34F3F3:
+SMW_OWPromptWindow_1B89Limit:
 ; data, 2 bytes (extent guessed); from read at $34F409
   incbin "!baserom":$1A73F3..$1A73F5    ; $34F3F3-$34F3F4 (2 bytes)  read at $34:F409, up to the next known address; 2 of 2 bytes read in the emulator
 SMW_OWPromptWindow:
   LDX.b #$00                            ; $34F3F5  grows/shrinks the prompt window
   LDA.w $0DB4                           ; $34F3F7
   CMP.w $0DB5                           ; $34F3FA
-  BPL CODE_34F400                       ; $34F3FD
+  BPL SMW_OWPromptWindow_Set1B8A        ; $34F3FD
   INX                                   ; $34F3FF
-CODE_34F400:
+SMW_OWPromptWindow_Set1B8A:
   STX.w $1B8A                           ; $34F400
   LDX.w $1B88                           ; $34F403
   LDA.w $1B89                           ; $34F406
-  CMP.l DATA_34F3F3,x                   ; $34F409
-  BNE CODE_34F43F                       ; $34F40D
+  CMP.l SMW_OWPromptWindow_1B89Limit,x  ; $34F409
+  BNE SMW_OWPromptWindow_Set1B89        ; $34F40D
   INC.w $1B87                           ; $34F40F
   LDA.w $1B87                           ; $34F412
   CMP.b #$07                            ; $34F415
-  BNE CODE_34F41D                       ; $34F417
+  BNE SMW_OWPromptWindow_Test           ; $34F417
   LDY.b #$1E                            ; $34F419
   STY.b $12                             ; $34F41B
-CODE_34F41D:
+SMW_OWPromptWindow_Test:
   CMP.b #$0B                            ; $34F41D
-  BNE CODE_34F431                       ; $34F41F
+  BNE SMW_OWPromptWindow_Test_2         ; $34F41F
   PHX                                   ; $34F421
   PHA                                   ; $34F422
   LDX.b #$53                            ; $34F423
-CODE_34F425:
+SMW_OWPromptWindow_Loop:
   LDA.w $F200,x                         ; $34F425
   STA.l $7F837D,x                       ; $34F428
   DEX                                   ; $34F42C
-  BPL CODE_34F425                       ; $34F42D
+  BPL SMW_OWPromptWindow_Loop           ; $34F42D
   PLA                                   ; $34F42F
   PLX                                   ; $34F430
-CODE_34F431:
+SMW_OWPromptWindow_Test_2:
   DEC                                   ; $34F431
   AND.b #$03                            ; $34F432
-  BNE CODE_34F43E                       ; $34F434
+  BNE SMW_OWPromptWindow_Return         ; $34F434
   STZ.w $1B87                           ; $34F436
   STZ.w $1B88                           ; $34F439
   BRA SMW_ClearWindowSettings           ; $34F43C
-CODE_34F43E:
+SMW_OWPromptWindow_Return:
   RTS                                   ; $34F43E
-CODE_34F43F:
+SMW_OWPromptWindow_Set1B89:
   CLC                                   ; $34F43F
-  ADC.l DATA_34F3F1,x                   ; $34F440
+  ADC.l SMW_OWPromptWindow_1B89Table,x  ; $34F440
   STA.w $1B89                           ; $34F444
   CLC                                   ; $34F447
   ADC.b #$80                            ; $34F448
@@ -4812,12 +4812,12 @@ CODE_34F43F:
   REP.b #$10                            ; $34F44B
   LDX.w #$018E                          ; $34F44D
   LDA.b #$FF                            ; $34F450
-CODE_34F452:
+SMW_OWPromptWindow_Loop_2:
   STA.w $04F0,x                         ; $34F452
   STZ.w $04F1,x                         ; $34F455
   DEX                                   ; $34F458
   DEX                                   ; $34F459
-  BPL CODE_34F452                       ; $34F45A
+  BPL SMW_OWPromptWindow_Loop_2         ; $34F45A
   SEP.b #$10                            ; $34F45C
   LDA.w $1B89                           ; $34F45E
   LSR                                   ; $34F461
@@ -4830,14 +4830,14 @@ CODE_34F452:
   SBC.w $1B89                           ; $34F46C
   REP.b #$20                            ; $34F46F
   LDY.b #$48                            ; $34F471
-CODE_34F473:
+SMW_OWPromptWindow_Loop_3:
   STA.w $0548,y                         ; $34F473
   STA.w $0590,x                         ; $34F476
   DEY                                   ; $34F479
   DEY                                   ; $34F47A
   DEX                                   ; $34F47B
   DEX                                   ; $34F47C
-  BPL CODE_34F473                       ; $34F47D
+  BPL SMW_OWPromptWindow_Loop_3         ; $34F47D
   STZ.w $0701                           ; $34F47F
   SEP.b #$20                            ; $34F482
   LDA.b #$22                            ; $34F484
@@ -4846,53 +4846,53 @@ CODE_34F473:
   JMP SMW_OWEnableWindowHDMA            ; $34F48A
 SMW_StripeImage09:
   incbin "!baserom":$1A748D..$1A74A6    ; $34F48D-$34F4A5 (25 bytes)  same bytes as USA $34:F48D; USA evidence: stripe image, entry $09 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
-DATA_34F4A6:
+SMW_OWLivesExchange_7F837DTable:
   incbin "!baserom":$1A74A6..$1A7507    ; $34F4A6-$34F506 (97 bytes)  same bytes as USA $34:F4A6; USA evidence: read at $34:F595 LDA $F4A6,y, $34:F5D6 LDA $F4F7,y, $34:F5DD LDA $F4FB,y, $34:F5E4 LDA $F4FF,y and 1 more; 5 tables, each to the next table; not read in the emulator runs
 SMW_OWLivesExchange:
   LDA.w $0DA6                           ; $34F507  prompt 3: A/B moves lives between $0DB4/$0DB5, Start closes
   ORA.w $0DA7                           ; $34F50A
   AND.b #$10                            ; $34F50D
-  BEQ CODE_34F51F                       ; $34F50F
+  BEQ SMW_OWLivesExchange_CheckJoyRaw   ; $34F50F
   LDX.w $0DB3                           ; $34F511
   LDA.w $0DB4,x                         ; $34F514
   STA.w $0DBE                           ; $34F517
   JSL SMW_CloseOWPrompt                 ; $34F51A
   RTS                                   ; $34F51E
-CODE_34F51F:
+SMW_OWLivesExchange_CheckJoyRaw:
   LDA.w $0DA6                           ; $34F51F
   AND.b #$C0                            ; $34F522
-  BNE CODE_34F52F                       ; $34F524
+  BNE SMW_OWLivesExchange_Load01        ; $34F524
   LDA.w $0DA7                           ; $34F526
   AND.b #$C0                            ; $34F529
-  BEQ CODE_34F560                       ; $34F52B
+  BEQ SMW_OWLivesExchange_SetOAM        ; $34F52B
   EOR.b #$C0                            ; $34F52D
-CODE_34F52F:
+SMW_OWLivesExchange_Load01:
   LDX.b #$01                            ; $34F52F
   ASL                                   ; $34F531
-  BCS CODE_34F535                       ; $34F532
+  BCS SMW_OWLivesExchange_Check1B8A     ; $34F532
   DEX                                   ; $34F534
-CODE_34F535:
+SMW_OWLivesExchange_Check1B8A:
   CPX.w $1B8A                           ; $34F535
-  BEQ CODE_34F53F                       ; $34F538
+  BEQ SMW_OWLivesExchange_Set1B8A       ; $34F538
   LDA.b #$18                            ; $34F53A
   STA.w $1B8B                           ; $34F53C
-CODE_34F53F:
+SMW_OWLivesExchange_Set1B8A:
   STX.w $1B8A                           ; $34F53F
   TXA                                   ; $34F542
   EOR.b #$01                            ; $34F543
   TAY                                   ; $34F545
   LDA.w $0DB4,x                         ; $34F546
-  BEQ CODE_34F560                       ; $34F549
-  BMI CODE_34F560                       ; $34F54B
+  BEQ SMW_OWLivesExchange_SetOAM        ; $34F549
+  BMI SMW_OWLivesExchange_SetOAM        ; $34F54B
   LDA.w $0DB4,y                         ; $34F54D
   CMP.b #$62                            ; $34F550
-  BPL CODE_34F560                       ; $34F552
+  BPL SMW_OWLivesExchange_SetOAM        ; $34F552
   INC                                   ; $34F554
   STA.w $0DB4,y                         ; $34F555
   DEC.w $0DB4,x                         ; $34F558
   LDA.b #$23                            ; $34F55B
   STA.w $1DFC                           ; $34F55D
-CODE_34F560:
+SMW_OWLivesExchange_SetOAM:
   REP.b #$20                            ; $34F560
   LDA.w #$7848                          ; $34F562
   STA.w $029C                           ; $34F565
@@ -4913,31 +4913,31 @@ CODE_34F560:
   ADC.l $7F837B                         ; $34F58C
   STA.l $7F837B                         ; $34F590
   TAX                                   ; $34F594
-CODE_34F595:
+SMW_OWLivesExchange_Loop:
   LDA.w $F4A6,y                         ; $34F595
   STA.l $7F837D,x                       ; $34F598
   DEX                                   ; $34F59C
   DEY                                   ; $34F59D
-  BPL CODE_34F595                       ; $34F59E
+  BPL SMW_OWLivesExchange_Loop          ; $34F59E
   INX                                   ; $34F5A0
   REP.b #$20                            ; $34F5A1
   LDY.w $0DB4                           ; $34F5A3
-  BMI CODE_34F5B3                       ; $34F5A6
+  BMI SMW_OWLivesExchange_CheckPlayerLives; $34F5A6
   LDA.w #$38FC                          ; $34F5A8
   STA.l $7F83C1,x                       ; $34F5AB
   STA.l $7F83C3,x                       ; $34F5AF
-CODE_34F5B3:
+SMW_OWLivesExchange_CheckPlayerLives:
   LDY.w $0DB5                           ; $34F5B3
-  BMI CODE_34F5C3                       ; $34F5B6
+  BMI SMW_OWLivesExchange_Inc1B8B       ; $34F5B6
   LDA.w #$38FC                          ; $34F5B8
   STA.l $7F83C9,x                       ; $34F5BB
   STA.l $7F83CB,x                       ; $34F5BF
-CODE_34F5C3:
+SMW_OWLivesExchange_Inc1B8B:
   SEP.b #$20                            ; $34F5C3
   INC.w $1B8B                           ; $34F5C5
   LDA.w $1B8B                           ; $34F5C8
   AND.b #$18                            ; $34F5CB
-  BEQ CODE_34F5F4                       ; $34F5CD
+  BEQ SMW_OWLivesExchange_CallOWWriteLivesDigits; $34F5CD
   LDA.w $1B8A                           ; $34F5CF
   ASL                                   ; $34F5D2
   TAY                                   ; $34F5D3
@@ -4951,7 +4951,7 @@ CODE_34F5C3:
   LDA.w $F503,y                         ; $34F5EB
   STA.l $7F83BB,x                       ; $34F5EE
   SEP.b #$20                            ; $34F5F2
-CODE_34F5F4:
+SMW_OWLivesExchange_CallOWWriteLivesDigits:
   LDA.w $0DB4                           ; $34F5F4
   JSR SMW_OWWriteLivesDigits            ; $34F5F7
   TXA                                   ; $34F5FA
@@ -4965,20 +4965,20 @@ SMW_OWWriteLivesDigits:
   PHX                                   ; $34F603
   JSL SMW_SplitDecimalDigits_Long       ; $34F604
   TXY                                   ; $34F608
-  BNE CODE_34F60D                       ; $34F609
-CODE_34F60B:
+  BNE SMW_OWWriteLivesDigits_Next       ; $34F609
+SMW_OWWriteLivesDigits_LoadFC:
   LDX.b #$FC                            ; $34F60B
-CODE_34F60D:
+SMW_OWWriteLivesDigits_Next:
   TXY                                   ; $34F60D
-CODE_34F60E:
+SMW_OWWriteLivesDigits_Set7F83A1:
   PLX                                   ; $34F60E
   STA.l $7F83A1,x                       ; $34F60F
   TYA                                   ; $34F613
   STA.l $7F839F,x                       ; $34F614
   RTS                                   ; $34F618
-DATA_34F619:
+SMW_InitOWSprites_0DE8Table:
   incbin "!baserom":$1A7619..$1A7659    ; $34F619-$34F658 (64 bytes)  same bytes as USA $34:F619; USA evidence: read at $34:F670 LDA $F60A,y, $34:F683 LDA $F60B,y, $34:F689 LDA $F60C,y, $34:F68F LDA $F60D,y and 3 more; 2 tables; emulator reads every byte
-DATA_34F659:
+SMW_InitOWSprites_Table:
 ; data, 16 bytes (extent guessed); from read at $34F6AF
   incbin "!baserom":$1A7659..$1A7669    ; $34F659-$34F668 (16 bytes)  same bytes as USA $34:F659; USA evidence: read at $34:F695 LDA $F60E,y, $34:F6AF LDA $F659,x, $34:FD8A ADC $F640,y, $34:FD92 ADC $F646,y; table; emulator reads every byte
 
@@ -4988,96 +4988,96 @@ SMW_InitOWSprites:
   PLB                                   ; $34F66B
   LDX.b #$0C                            ; $34F66C
   LDY.b #$4B                            ; $34F66E
-CODE_34F670:
+SMW_InitOWSprites_Loop:
   LDA.w $F60A,y                         ; $34F670
   STA.w $0DE8,x                         ; $34F673
   CMP.b #$01                            ; $34F676
-  BEQ CODE_34F67E                       ; $34F678
+  BEQ SMW_InitOWSprites_Set0E58         ; $34F678
   CMP.b #$02                            ; $34F67A
-  BNE CODE_34F683                       ; $34F67C
-CODE_34F67E:
+  BNE SMW_InitOWSprites_Set0E38         ; $34F67C
+SMW_InitOWSprites_Set0E58:
   LDA.b #$40                            ; $34F67E
   STA.w $0E58,x                         ; $34F680
-CODE_34F683:
-  LDA.w CODE_34F60B,y                   ; $34F683
+SMW_InitOWSprites_Set0E38:
+  LDA.w SMW_OWWriteLivesDigits_LoadFC,y ; $34F683
   STA.w $0E38,x                         ; $34F686
   LDA.w $F60C,y                         ; $34F689
   STA.w $0E68,x                         ; $34F68C
-  LDA.w CODE_34F60D,y                   ; $34F68F
+  LDA.w SMW_OWWriteLivesDigits_Next,y   ; $34F68F
   STA.w $0E48,x                         ; $34F692
-  LDA.w CODE_34F60E,y                   ; $34F695
+  LDA.w SMW_OWWriteLivesDigits_Set7F83A1,y; $34F695
   STA.w $0E78,x                         ; $34F698
   TYA                                   ; $34F69B
   SEC                                   ; $34F69C
   SBC.b #$05                            ; $34F69D
   TAY                                   ; $34F69F
   DEX                                   ; $34F6A0
-  BPL CODE_34F670                       ; $34F6A1
+  BPL SMW_InitOWSprites_Loop            ; $34F6A1
   LDX.b #$0D                            ; $34F6A3
-CODE_34F6A5:
+SMW_InitOWSprites_Loop_2:
   STZ.w $0E25,x                         ; $34F6A5
-  LDA.w DATA_34FD16                     ; $34F6A8
+  LDA.w SMW_InitOWSprites_0EB5Table     ; $34F6A8
   DEC                                   ; $34F6AB
   STA.w $0EB5,x                         ; $34F6AC
-  LDA.w DATA_34F659,x                   ; $34F6AF
-CODE_34F6B2:
+  LDA.w SMW_InitOWSprites_Table,x       ; $34F6AF
+SMW_InitOWSprites_Loop_3:
   PHA                                   ; $34F6B2
   STX.w $0DDE                           ; $34F6B3
   JSR SMW_RunOWSprite                   ; $34F6B6
   PLA                                   ; $34F6B9
   DEC                                   ; $34F6BA
-  BNE CODE_34F6B2                       ; $34F6BB
+  BNE SMW_InitOWSprites_Loop_3          ; $34F6BB
   INX                                   ; $34F6BD
   CPX.b #$10                            ; $34F6BE
-  BCC CODE_34F6A5                       ; $34F6C0
+  BCC SMW_InitOWSprites_Loop_2          ; $34F6C0
   PLB                                   ; $34F6C2
   RTL                                   ; $34F6C3
-DATA_34F6C4:
+SMW_ProcessOWSprites_0E55Table:
 ; data, 8 bytes (extent guessed); from read at $34F774
   incbin "!baserom":$1A76C4..$1A76CC    ; $34F6C4-$34F6CB (8 bytes)  same bytes as USA $34:F6C4; USA evidence: read at $33:E004 LDA $34F6EC,x, $33:E00B LDA $34F6F4,x, $34:F719 LDA $F6EC,x, $34:F71F LDY $F6F4,x and 3 more; 5 tables, each to the next table; emulator reads 23 of 56 bytes
-DATA_34F6CC:
+SMW_ProcessOWSprites_0E35Table:
 ; data, 16 bytes (extent guessed); from read at $34F782
   incbin "!baserom":$1A76CC..$1A76DC    ; $34F6CC-$34F6DB (16 bytes)
-DATA_34F6DC:
+SMW_ProcessOWSprites_0E45Table:
 ; data, 16 bytes (extent guessed); from read at $34F793
   incbin "!baserom":$1A76DC..$1A76EC    ; $34F6DC-$34F6EB (16 bytes)
-DATA_34F6EC:
+SMW_SprA0_UpdateBGFlash_1FFCTable:
 ; data, 8 bytes (extent guessed); from read at $33E004
   incbin "!baserom":$1A76EC..$1A76F4    ; $34F6EC-$34F6F3 (8 bytes)
-DATA_34F6F4:
+SMW_SprA0_UpdateBGFlash_1FFBTable:
 ; data, 8 bytes (extent guessed); from read at $33E00B
   incbin "!baserom":$1A76F4..$1A76FC    ; $34F6F4-$34F6FB (8 bytes)
 
 SMW_ProcessOWSprites:
   LDA.b #$F7                            ; $34F6FC  $0DE5,x types
   JSR SMW_OWSprCheckVisibleMask         ; $34F6FE
-  BNE CODE_34F762                       ; $34F701
+  BNE SMW_ProcessOWSprites_Load02       ; $34F701
   LDY.w $1FFB                           ; $34F703
-  BNE CODE_34F72F                       ; $34F706
+  BNE SMW_ProcessOWSprites_Dec1FFD      ; $34F706
   LDA.b $13                             ; $34F708
   LSR                                   ; $34F70A
-  BCC CODE_34F762                       ; $34F70B
+  BCC SMW_ProcessOWSprites_Load02       ; $34F70B
   DEC.w $1FFC                           ; $34F70D
-  BNE CODE_34F762                       ; $34F710
+  BNE SMW_ProcessOWSprites_Load02       ; $34F710
   TAY                                   ; $34F712
   LDA.w SMW_ProcessOWSprites,y          ; $34F713
   AND.b #$07                            ; $34F716
   TAX                                   ; $34F718
-  LDA.w DATA_34F6EC,x                   ; $34F719
+  LDA.w SMW_SprA0_UpdateBGFlash_1FFCTable,x; $34F719
   STA.w $1FFC                           ; $34F71C
-  LDY.w DATA_34F6F4,x                   ; $34F71F
+  LDY.w SMW_SprA0_UpdateBGFlash_1FFBTable,x; $34F71F
   STY.w $1FFB                           ; $34F722
   LDA.b #$08                            ; $34F725
   STA.w $1FFD                           ; $34F727
   LDA.b #$18                            ; $34F72A
   STA.w $1DFC                           ; $34F72C
-CODE_34F72F:
+SMW_ProcessOWSprites_Dec1FFD:
   DEC.w $1FFD                           ; $34F72F
-  BPL CODE_34F73C                       ; $34F732
+  BPL SMW_ProcessOWSprites_Set0682      ; $34F732
   DEC.w $1FFB                           ; $34F734
   LDA.b #$04                            ; $34F737
   STA.w $1FFD                           ; $34F739
-CODE_34F73C:
+SMW_ProcessOWSprites_Set0682:
   TYA                                   ; $34F73C
   ASL                                   ; $34F73D
   TAY                                   ; $34F73E
@@ -5095,17 +5095,17 @@ CODE_34F73C:
   CLC                                   ; $34F75C
   ADC.b #$04                            ; $34F75D
   STA.w $0681                           ; $34F75F
-CODE_34F762:
+SMW_ProcessOWSprites_Load02:
   LDX.b #$02                            ; $34F762
-CODE_34F764:
+SMW_ProcessOWSprites_Loop:
   LDA.w $0DE5,x                         ; $34F764
-  BNE CODE_34F79F                       ; $34F767
+  BNE SMW_ProcessOWSprites_Test         ; $34F767
   LDA.b #$05                            ; $34F769
   STA.w $0DE5,x                         ; $34F76B
   JSR SMW_OWSprFrameOffset              ; $34F76E
   AND.b #$07                            ; $34F771
   TAY                                   ; $34F773
-  LDA.w DATA_34F6C4,y                   ; $34F774
+  LDA.w SMW_ProcessOWSprites_0E55Table,y; $34F774
   STA.w $0E55,x                         ; $34F777
   TYA                                   ; $34F77A
   ASL                                   ; $34F77B
@@ -5113,7 +5113,7 @@ CODE_34F764:
   REP.b #$20                            ; $34F77D
   LDA.b $1A                             ; $34F77F
   CLC                                   ; $34F781
-  ADC.w DATA_34F6CC,y                   ; $34F782
+  ADC.w SMW_ProcessOWSprites_0E35Table,y; $34F782
   SEP.b #$20                            ; $34F785
   STA.w $0E35,x                         ; $34F787
   XBA                                   ; $34F78A
@@ -5121,24 +5121,24 @@ CODE_34F764:
   REP.b #$20                            ; $34F78E
   LDA.b $1C                             ; $34F790
   CLC                                   ; $34F792
-  ADC.w DATA_34F6DC,y                   ; $34F793
+  ADC.w SMW_ProcessOWSprites_0E45Table,y; $34F793
   SEP.b #$20                            ; $34F796
   STA.w $0E45,x                         ; $34F798
   XBA                                   ; $34F79B
   STA.w $0E75,x                         ; $34F79C
-CODE_34F79F:
+SMW_ProcessOWSprites_Test:
   DEX                                   ; $34F79F
-  BPL CODE_34F764                       ; $34F7A0
+  BPL SMW_ProcessOWSprites_Loop         ; $34F7A0
   LDX.b #$04                            ; $34F7A2
-CODE_34F7A4:
+SMW_ProcessOWSprites_Loop_2:
   TXA                                   ; $34F7A4
   STA.w $0DE0,x                         ; $34F7A5
   DEX                                   ; $34F7A8
-  BPL CODE_34F7A4                       ; $34F7A9
+  BPL SMW_ProcessOWSprites_Loop_2       ; $34F7A9
   LDX.b #$04                            ; $34F7AB
-CODE_34F7AD:
+SMW_ProcessOWSprites_Loop_3:
   STX.b $00                             ; $34F7AD
-CODE_34F7AF:
+SMW_ProcessOWSprites_Loop_4:
   STX.b $01                             ; $34F7AF
   LDX.b $00                             ; $34F7B1
   LDY.w $0DE0,x                         ; $34F7B3
@@ -5154,49 +5154,49 @@ CODE_34F7AF:
   REP.b #$20                            ; $34F7CC
   CMP.b $02                             ; $34F7CE
   SEP.b #$20                            ; $34F7D0
-  BPL CODE_34F7E1                       ; $34F7D2
+  BPL SMW_ProcessOWSprites_Test_2       ; $34F7D2
   PHY                                   ; $34F7D4
   LDY.b $00                             ; $34F7D5
   LDA.w $0DE0,y                         ; $34F7D7
   STA.w $0DDF,x                         ; $34F7DA
   PLA                                   ; $34F7DD
   STA.w $0DE0,y                         ; $34F7DE
-CODE_34F7E1:
+SMW_ProcessOWSprites_Test_2:
   DEX                                   ; $34F7E1
-  BNE CODE_34F7AF                       ; $34F7E2
+  BNE SMW_ProcessOWSprites_Loop_4       ; $34F7E2
   LDX.b $00                             ; $34F7E4
   DEX                                   ; $34F7E6
-  BNE CODE_34F7AD                       ; $34F7E7
+  BNE SMW_ProcessOWSprites_Loop_3       ; $34F7E7
   LDA.b #$30                            ; $34F7E9
   STA.w $0DDF                           ; $34F7EB
   STZ.w $0EF7                           ; $34F7EE
   LDX.b #$0F                            ; $34F7F1
   LDY.b #$2D                            ; $34F7F3
-CODE_34F7F5:
+SMW_ProcessOWSprites_Loop_5:
   CPX.b #$0D                            ; $34F7F5
-  BCS CODE_34F801                       ; $34F7F7
+  BCS SMW_ProcessOWSprites_Test_3       ; $34F7F7
   LDA.w $0E25,x                         ; $34F7F9
-  BEQ CODE_34F801                       ; $34F7FC
+  BEQ SMW_ProcessOWSprites_Test_3       ; $34F7FC
   DEC.w $0E25,x                         ; $34F7FE
-CODE_34F801:
+SMW_ProcessOWSprites_Test_3:
   CPX.b #$05                            ; $34F801
-  BCC CODE_34F80D                       ; $34F803
+  BCC SMW_ProcessOWSprites_Set0DDE      ; $34F803
   STX.w $0DDE                           ; $34F805
   JSR SMW_RunOWSprite                   ; $34F808
-  BRA CODE_34F819                       ; $34F80B
-CODE_34F80D:
+  BRA SMW_ProcessOWSprites_Test_4       ; $34F80B
+SMW_ProcessOWSprites_Set0DDE:
   PHX                                   ; $34F80D
   LDA.w $0DE0,x                         ; $34F80E
   TAX                                   ; $34F811
   STX.w $0DDE                           ; $34F812
   JSR SMW_RunOWSprite                   ; $34F815
   PLX                                   ; $34F818
-CODE_34F819:
+SMW_ProcessOWSprites_Test_4:
   DEX                                   ; $34F819
-  BPL CODE_34F7F5                       ; $34F81A
+  BPL SMW_ProcessOWSprites_Loop_5       ; $34F81A
 SMW_OWSpr_00:
   RTS                                   ; $34F81C
-DATA_34F81D:
+SMW_OWSprCheckVisible_Temp00Table:
   incbin "!baserom":$1A781D..$1A7847    ; $34F81D-$34F846 (42 bytes)  same bytes as USA $34:F81D; USA evidence: read at $34:F873 LDA $F81C,y, $34:FAFB LDY $F837,x, $34:FC7A LDY $F837,x, $34:FCE0 LDY $F837,x and 2 more; 2 tables, each to the next table; emulator reads 14 of 42 bytes
 
 SMW_RunOWSprite:
@@ -5204,7 +5204,7 @@ SMW_RunOWSprite:
   BNE SMW_OWSpr_00                      ; $34F84A
   LDA.w $0DE5,x                         ; $34F84C
   JSL SMW_JumpEngine                    ; $34F84F
-DATA_34F853:
+SMW_RunOWSprite_Ptrs:
   dw SMW_OWSpr_00                       ; $34F853
   dw SMW_OWSpr_01                       ; $34F855
   dw SMW_OWSpr_02                       ; $34F857
@@ -5216,7 +5216,7 @@ DATA_34F853:
   dw SMW_OWSpr_08                       ; $34F863
   dw SMW_OWSpr_09                       ; $34F865
   dw SMW_OWSpr_0A                       ; $34F867
-DATA_34F869:
+SMW_OWSprCheckVisibleMask_Table:
 ; data, 7 bytes (extent guessed); from read at $34F890
   incbin "!baserom":$1A7869..$1A7870    ; $34F869-$34F86F (7 bytes)  read at $34:F890, up to the next known address; 2 of 7 bytes read in the emulator
 
@@ -5228,25 +5228,25 @@ SMW_OWSprCheckVisibleMask:
   STA.b $00                             ; $34F876  A = mask: 1 if the sprite shows on this submap (or in switch mode $1DE8=1)
   LDY.w $13D9                           ; $34F878
   CPY.b #$0A                            ; $34F87B
-  BNE CODE_34F886                       ; $34F87D
+  BNE SMW_OWSprCheckVisibleMask_CheckTable; $34F87D
   LDY.w $1DE8                           ; $34F87F
   CPY.b #$01                            ; $34F882
-  BNE CODE_34F897                       ; $34F884
-CODE_34F886:
+  BNE SMW_OWSprCheckVisibleMask_Load01  ; $34F884
+SMW_OWSprCheckVisibleMask_CheckTable:
   LDA.w $0DD6                           ; $34F886
   LSR                                   ; $34F889
   LSR                                   ; $34F88A
   TAY                                   ; $34F88B
   LDA.w $1F11,y                         ; $34F88C
   TAY                                   ; $34F88F
-  LDA.w DATA_34F869,y                   ; $34F890
+  LDA.w SMW_OWSprCheckVisibleMask_Table,y; $34F890
   AND.b $00                             ; $34F893
-  BEQ CODE_34F899                       ; $34F895
-CODE_34F897:
+  BEQ SMW_OWSprCheckVisibleMask_Return  ; $34F895
+SMW_OWSprCheckVisibleMask_Load01:
   LDA.b #$01                            ; $34F897
-CODE_34F899:
+SMW_OWSprCheckVisibleMask_Return:
   RTS                                   ; $34F899
-DATA_34F89A:
+SMW_OWSpr_01_Temp00Table:
   incbin "!baserom":$1A789A..$1A78C0    ; $34F89A-$34F8BF (38 bytes)  same bytes as USA $34:F89A; USA evidence: read at $34:F8E1 ADC $F89A,x, $34:F8ED ADC $F8A2,x, $34:F926 ADC $F8BA,y, $34:F92C CMP $F8BE,y and 6 more; 7 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_01:
   JSR SMW_OWSprApplySpeeds              ; $34F8C0
@@ -5260,17 +5260,17 @@ SMW_OWSpr_01:
   JSR SMW_OWSprFrameOffset              ; $34F8D2
   LDX.b #$06                            ; $34F8D5
   AND.b #$10                            ; $34F8D7
-  BEQ CODE_34F8DC                       ; $34F8D9
+  BEQ SMW_OWSpr_01_Loop                 ; $34F8D9
   INX                                   ; $34F8DB
-CODE_34F8DC:
+SMW_OWSpr_01_Loop:
   STX.b $06                             ; $34F8DC
   LDA.b $00                             ; $34F8DE
   CLC                                   ; $34F8E0
   ADC.w $F89A,x                         ; $34F8E1
   STA.b $00                             ; $34F8E4
-  BCC CODE_34F8EA                       ; $34F8E6
+  BCC SMW_OWSpr_01_CallOWSprWriteOAMAt0DDF; $34F8E6
   INC.b $01                             ; $34F8E8
-CODE_34F8EA:
+SMW_OWSpr_01_CallOWSprWriteOAMAt0DDF:
   LDA.b $04                             ; $34F8EA
   CLC                                   ; $34F8EC
   ADC.w $F8A2,x                         ; $34F8ED
@@ -5285,7 +5285,7 @@ CODE_34F8EA:
   LDX.b $06                             ; $34F900
   DEX                                   ; $34F902
   DEX                                   ; $34F903
-  BPL CODE_34F8DC                       ; $34F904
+  BPL SMW_OWSpr_01_Loop                 ; $34F904
   LDX.w $0DDE                           ; $34F906
   JSR SMW_OWSprScreenPos                ; $34F909
   LDA.b #$32                            ; $34F90C
@@ -5293,9 +5293,9 @@ CODE_34F8EA:
   LDA.b #$26                            ; $34F90F
   JSR SMW_OWSprWriteOAMAt0DDFSec        ; $34F911
   LDA.w $0E15,x                         ; $34F914
-  BEQ CODE_34F91C                       ; $34F917
+  BEQ SMW_OWSpr_01_Set0EB5              ; $34F917
   JMP SMW_OWSprHomeOnPlayer             ; $34F919
-CODE_34F91C:
+SMW_OWSpr_01_Set0EB5:
   LDA.w $0E05,x                         ; $34F91C
   AND.b #$01                            ; $34F91F
   TAY                                   ; $34F921
@@ -5304,38 +5304,38 @@ CODE_34F91C:
   ADC.w $F8BA,y                         ; $34F926
   STA.w $0EB5,x                         ; $34F929
   CMP.w $F8BE,y                         ; $34F92C
-  BNE CODE_34F939                       ; $34F92F
+  BNE SMW_OWSpr_01_CallOWSprDistanceToPlayer; $34F92F
   LDA.w $0E05,x                         ; $34F931
   EOR.b #$01                            ; $34F934
   STA.w $0E05,x                         ; $34F936
-CODE_34F939:
+SMW_OWSpr_01_CallOWSprDistanceToPlayer:
   JSR SMW_OWSprDistanceToPlayer         ; $34F939
   LDY.w $0DF5,x                         ; $34F93C
   LDA.w $0E04,x                         ; $34F93F
   ASL                                   ; $34F942
   EOR.b $00                             ; $34F943
-  BPL CODE_34F951                       ; $34F945
+  BPL SMW_OWSpr_01_Check0E04            ; $34F945
   LDA.b $06                             ; $34F947
   CMP.w $F8AA,y                         ; $34F949
   LDA.w #$0040                          ; $34F94C
-  BCS CODE_34F961                       ; $34F94F
-CODE_34F951:
+  BCS SMW_OWSpr_01_Test                 ; $34F94F
+SMW_OWSpr_01_Check0E04:
   LDA.w $0E04,x                         ; $34F951
   EOR.b $02                             ; $34F954
   ASL                                   ; $34F956
-  BCC CODE_34F961                       ; $34F957
+  BCC SMW_OWSpr_01_Test                 ; $34F957
   LDA.b $08                             ; $34F959
   CMP.w $F8B2,y                         ; $34F95B
   LDA.w #$0080                          ; $34F95E
-CODE_34F961:
+SMW_OWSpr_01_Test:
   SEP.b #$20                            ; $34F961
-  BCC CODE_34F973                       ; $34F963
+  BCC SMW_OWSpr_01_CallOWSprStepSpeedToLimit; $34F963
   EOR.w $0E05,x                         ; $34F965
   STA.w $0E05,x                         ; $34F968
   JSR SMW_OWSprFrameOffset              ; $34F96B
   AND.b #$06                            ; $34F96E
   STA.w $0DF5,x                         ; $34F970
-CODE_34F973:
+SMW_OWSpr_01_CallOWSprStepSpeedToLimit:
   TXA                                   ; $34F973
   CLC                                   ; $34F974
   ADC.b #$10                            ; $34F975
@@ -5350,18 +5350,18 @@ CODE_34F973:
 
 SMW_OWSprStepSpeedToLimit:
   LDY.b #$00                            ; $34F987  C: $0E95 += $34F8BA,y until $34F8BC,y
-  BCS CODE_34F98C                       ; $34F989
+  BCS SMW_OWSprStepSpeedToLimit_Check0E95; $34F989
   INY                                   ; $34F98B
-CODE_34F98C:
+SMW_OWSprStepSpeedToLimit_Check0E95:
   LDA.w $0E95,x                         ; $34F98C
   CLC                                   ; $34F98F
   ADC.w $F8BA,y                         ; $34F990
   CMP.w $F8BC,y                         ; $34F993
-  BEQ CODE_34F99B                       ; $34F996
+  BEQ SMW_OWSprStepSpeedToLimit_Return  ; $34F996
   STA.w $0E95,x                         ; $34F998
-CODE_34F99B:
+SMW_OWSprStepSpeedToLimit_Return:
   RTS                                   ; $34F99B
-DATA_34F99C:
+SMW_OWSpr_02_Table:
   incbin "!baserom":$1A799C..$1A79AC    ; $34F99C-$34F9AB (16 bytes)  same bytes as USA $34:F99C; USA evidence: read at $34:F9FB LDA $F9A0,y, $34:FA03 LDA $F9A4,y, $34:FA0F LDA $F9A8,y, $34:FA1B LDA $F99C,y; 4 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_02:
   CLC                                   ; $34F9AC
@@ -5370,16 +5370,16 @@ SMW_OWSpr_02:
   SEP.b #$20                            ; $34F9B3
   LDY.b #$00                            ; $34F9B5
   LDA.b $01                             ; $34F9B7
-  BMI CODE_34F9BC                       ; $34F9B9
+  BMI SMW_OWSpr_02_Check0E95            ; $34F9B9
   INY                                   ; $34F9BB
-CODE_34F9BC:
+SMW_OWSpr_02_Check0E95:
   LDA.w $0E95,x                         ; $34F9BC
   CLC                                   ; $34F9BF
   ADC.w $F8BA,y                         ; $34F9C0
   CMP.w $F8BC,y                         ; $34F9C3
-  BEQ CODE_34F9CB                       ; $34F9C6
+  BEQ SMW_OWSpr_02_Set0E45              ; $34F9C6
   STA.w $0E95,x                         ; $34F9C8
-CODE_34F9CB:
+SMW_OWSpr_02_Set0E45:
   LDY.w $0DD6                           ; $34F9CB
   LDA.w $1F19,y                         ; $34F9CE
   STA.w $0E45,x                         ; $34F9D1
@@ -5389,9 +5389,9 @@ CODE_34F9CB:
   JSR SMW_OWSprScreenPos                ; $34F9DD
   LDA.b #$36                            ; $34F9E0
   LDY.w $0E95,x                         ; $34F9E2
-  BMI CODE_34F9E9                       ; $34F9E5
+  BMI SMW_OWSpr_02_CallOWSprWriteOAMAt0DDFSec; $34F9E5
   ORA.b #$40                            ; $34F9E7
-CODE_34F9E9:
+SMW_OWSpr_02_CallOWSprWriteOAMAt0DDFSec:
   PHA                                   ; $34F9E9
   XBA                                   ; $34F9EA
   LDA.b #$4C                            ; $34F9EB
@@ -5406,35 +5406,35 @@ CODE_34F9E9:
   TAY                                   ; $34F9FA
   LDA.w $F9A0,y                         ; $34F9FB
   BIT.w $0E95,x                         ; $34F9FE
-  BMI CODE_34FA06                       ; $34FA01
+  BMI SMW_OWSpr_02_CheckTemp00          ; $34FA01
   LDA.w $F9A4,y                         ; $34FA03
-CODE_34FA06:
+SMW_OWSpr_02_CheckTemp00:
   CLC                                   ; $34FA06
   ADC.b $00                             ; $34FA07
   STA.b $00                             ; $34FA09
-  BCC CODE_34FA0F                       ; $34FA0B
+  BCC SMW_OWSpr_02_CheckTable           ; $34FA0B
   INC.b $01                             ; $34FA0D
-CODE_34FA0F:
+SMW_OWSpr_02_CheckTable:
   LDA.w $F9A8,y                         ; $34FA0F
   CLC                                   ; $34FA12
   ADC.b $02                             ; $34FA13
   STA.b $02                             ; $34FA15
-  BCC CODE_34FA1B                       ; $34FA17
+  BCC SMW_OWSpr_02_GoToOWSprWriteOAMAt0DDF; $34FA17
   INC.b $03                             ; $34FA19
-CODE_34FA1B:
+SMW_OWSpr_02_GoToOWSprWriteOAMAt0DDF:
   LDA.w $F99C,y                         ; $34FA1B
   CLC                                   ; $34FA1E
   JMP SMW_OWSprWriteOAMAt0DDF           ; $34FA1F
-DATA_34FA22:
+SMW_OWSpr_03_0E35Table:
   incbin "!baserom":$1A7A22..$1A7A32    ; $34FA22-$34FA31 (16 bytes)  same bytes as USA $34:FA22; USA evidence: read at $34:FA42 LDA $FA22,y, $34:FA48 LDA $FA25,y, $34:FA4E LDA $FA28,y, $34:FA54 LDA $FA2B,y and 1 more; 5 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_03:
   LDA.w $0DF5,x                         ; $34FA32
-  BNE CODE_34FA77                       ; $34FA35
+  BNE SMW_OWSpr_03_Dec0EB5              ; $34FA35
   LDA.w $13C1                           ; $34FA37
   SEC                                   ; $34FA3A
   SBC.b #$4E                            ; $34FA3B
   CMP.b #$03                            ; $34FA3D
-  BCS CODE_34FA76                       ; $34FA3F
+  BCS SMW_OWSprSetTimer0E25_Return      ; $34FA3F
   TAY                                   ; $34FA41
   LDA.w $FA22,y                         ; $34FA42
   STA.w $0E35,x                         ; $34FA45
@@ -5459,49 +5459,49 @@ SMW_OWSpr_03:
 SMW_OWSprSetTimer0E25:
   LDA.b #$0F                            ; $34FA71  $0E25,x = $0F
   STA.w $0E25,x                         ; $34FA73
-CODE_34FA76:
+SMW_OWSprSetTimer0E25_Return:
   RTS                                   ; $34FA76
-CODE_34FA77:
+SMW_OWSpr_03_Dec0EB5:
   DEC.w $0EB5,x                         ; $34FA77
   LDA.w $0EB5,x                         ; $34FA7A
   CMP.b #$E4                            ; $34FA7D
-  BNE CODE_34FA84                       ; $34FA7F
+  BNE SMW_OWSpr_03_CallOWSprApplySpeeds ; $34FA7F
   JSR SMW_OWSprSetTimer0E25             ; $34FA81
-CODE_34FA84:
+SMW_OWSpr_03_CallOWSprApplySpeeds:
   JSR SMW_OWSprApplySpeeds              ; $34FA84
   LDA.w $0E55,x                         ; $34FA87
   ORA.w $0E25,x                         ; $34FA8A
-  BNE CODE_34FA92                       ; $34FA8D
+  BNE SMW_OWSpr_03_CallOWSprScreenPos   ; $34FA8D
   STZ.w $0DF5,x                         ; $34FA8F
-CODE_34FA92:
+SMW_OWSpr_03_CallOWSprScreenPos:
   JSR SMW_OWSprScreenPos                ; $34FA92
   LDA.w $0DF5,x                         ; $34FA95
   LDY.b #$08                            ; $34FA98
   BIT.w $0EB5,x                         ; $34FA9A
-  BPL CODE_34FAA3                       ; $34FA9D
+  BPL SMW_OWSpr_03_CheckFrameCounter    ; $34FA9D
   EOR.b #$C0                            ; $34FA9F
   LDY.b #$10                            ; $34FAA1
-CODE_34FAA3:
+SMW_OWSpr_03_CheckFrameCounter:
   XBA                                   ; $34FAA3
   TYA                                   ; $34FAA4
   LDY.b #$4A                            ; $34FAA5
   AND.b $13                             ; $34FAA7
-  BEQ CODE_34FAAD                       ; $34FAA9
+  BEQ SMW_OWSpr_03_CallOWSprWriteOAMDefSlot; $34FAA9
   LDY.b #$48                            ; $34FAAB
-CODE_34FAAD:
+SMW_OWSpr_03_CallOWSprWriteOAMDefSlot:
   TYA                                   ; $34FAAD
   JSR SMW_OWSprWriteOAMDefSlot          ; $34FAAE
   JSR SMW_OWSprAddHeightToY             ; $34FAB1
   SEC                                   ; $34FAB4
   SBC.b #$08                            ; $34FAB5
   STA.b $02                             ; $34FAB7
-  BCS CODE_34FABD                       ; $34FAB9
+  BCS SMW_OWSpr_03_Check0E25            ; $34FAB9
   DEC.b $03                             ; $34FABB
-CODE_34FABD:
+SMW_OWSpr_03_Check0E25:
   LDA.b #$36                            ; $34FABD
   XBA                                   ; $34FABF
   LDA.w $0E25,x                         ; $34FAC0
-  BEQ CODE_34FA76                       ; $34FAC3
+  BEQ SMW_OWSprSetTimer0E25_Return      ; $34FAC3
   LSR                                   ; $34FAC5
   LSR                                   ; $34FAC6
   PHY                                   ; $34FAC7
@@ -5529,9 +5529,9 @@ SMW_OWSpr_04:
   JSR SMW_OWSprFrameOffset              ; $34FAEB
   LDY.b #$2A                            ; $34FAEE
   AND.b #$08                            ; $34FAF0
-  BEQ CODE_34FAF6                       ; $34FAF2
+  BEQ SMW_OWSpr_04_Load32               ; $34FAF2
   LDY.b #$2C                            ; $34FAF4
-CODE_34FAF6:
+SMW_OWSpr_04_Load32:
   LDA.b #$32                            ; $34FAF6
   XBA                                   ; $34FAF8
   TYA                                   ; $34FAF9
@@ -5545,11 +5545,11 @@ SMW_OWSprWriteOAM:
   XBA                                   ; $34FB01
   STA.w $0243,y                         ; $34FB02
   LDA.b $01                             ; $34FB05
-  BNE CODE_34FB2A                       ; $34FB07
+  BNE SMW_OWSprWriteOAM_Return          ; $34FB07
   LDA.b $00                             ; $34FB09
   STA.w $0240,y                         ; $34FB0B
   LDA.b $03                             ; $34FB0E
-  BNE CODE_34FB2A                       ; $34FB10
+  BNE SMW_OWSprWriteOAM_Return          ; $34FB10
   PHP                                   ; $34FB12
   LDA.b $02                             ; $34FB13
   STA.w $0241,y                         ; $34FB15
@@ -5568,7 +5568,7 @@ SMW_OWSprWriteOAM:
   DEY                                   ; $34FB27
   DEY                                   ; $34FB28
   DEY                                   ; $34FB29
-CODE_34FB2A:
+SMW_OWSprWriteOAM_Return:
   RTS                                   ; $34FB2A
 SMW_OWSpr_05:
   LDA.b #$02                            ; $34FB2B
@@ -5582,16 +5582,16 @@ SMW_OWSpr_05:
   CLC                                   ; $34FB3F
   ADC.w #$0020                          ; $34FB40
   CMP.w #$0140                          ; $34FB43
-  BCS CODE_34FB51                       ; $34FB46
+  BCS SMW_OWSpr_05_Test                 ; $34FB46
   LDA.b $02                             ; $34FB48
   CLC                                   ; $34FB4A
   ADC.w #$0080                          ; $34FB4B
   CMP.w #$01A0                          ; $34FB4E
-CODE_34FB51:
+SMW_OWSpr_05_Test:
   SEP.b #$20                            ; $34FB51
-  BCC CODE_34FB58                       ; $34FB53
+  BCC SMW_OWSpr_05_CallOWSprWriteOAMProps44; $34FB53
   STZ.w $0DE5,x                         ; $34FB55
-CODE_34FB58:
+SMW_OWSpr_05_CallOWSprWriteOAMProps44:
   LDA.b #$32                            ; $34FB58
   JSR SMW_OWSprWriteOAMProps44          ; $34FB5A
   REP.b #$20                            ; $34FB5D
@@ -5613,24 +5613,24 @@ SMW_OWSprWriteOAMAt0DDF:
   LDY.w $0DDF                           ; $34FB6F  slot $0DDF, advanced on return
   JSR SMW_OWSprWriteOAM                 ; $34FB72
   STY.w $0DDF                           ; $34FB75
-CODE_34FB78:
+SMW_OWSprWriteOAMAt0DDF_Return:
   RTS                                   ; $34FB78
-DATA_34FB79:
+SMW_OWInitPlayerTile_0EF5Table:
 ; data, 19 bytes (extent guessed); from read at $348EDA
   incbin "!baserom":$1A7B79..$1A7B8C    ; $34FB79-$34FB8B (19 bytes)  same bytes as USA $34:FB79; USA evidence: read at $34:8EDA LDA $FB79,x, $34:FBA2 AND $FB79,y, $34:FBA7 LDA $FB7C,y, $34:FBAD LDA $FB7F,y and 4 more; 7 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_06:
   LDA.w $0DF5,x                         ; $34FB8C
-  BNE CODE_34FBCC                       ; $34FB8F
+  BNE SMW_OWSpr_06_CallOWSprScreenPos   ; $34FB8F
   LDA.w $13C1                           ; $34FB91
   SEC                                   ; $34FB94
   SBC.b #$49                            ; $34FB95
   CMP.b #$03                            ; $34FB97
-  BCS CODE_34FB78                       ; $34FB99
+  BCS SMW_OWSprWriteOAMAt0DDF_Return    ; $34FB99
   TAY                                   ; $34FB9B
   STA.w $0EF6                           ; $34FB9C
   LDA.w $0EF5                           ; $34FB9F
   AND.w $FB79,y                         ; $34FBA2
-  BNE CODE_34FB78                       ; $34FBA5
+  BNE SMW_OWSprWriteOAMAt0DDF_Return    ; $34FBA5
   LDA.w $FB7C,y                         ; $34FBA7
   STA.w $0E35,x                         ; $34FBAA
   LDA.w $FB7F,y                         ; $34FBAD
@@ -5644,40 +5644,40 @@ SMW_OWSpr_06:
   LDA.b #$F0                            ; $34FBC4
   STA.w $0E95,x                         ; $34FBC6
   STZ.w $0E25,x                         ; $34FBC9
-CODE_34FBCC:
+SMW_OWSpr_06_CallOWSprScreenPos:
   JSR SMW_OWSprScreenPos                ; $34FBCC
   LDA.w $0E25,x                         ; $34FBCF
-  BNE CODE_34FBF4                       ; $34FBD2
+  BNE SMW_OWSpr_06_CheckTable           ; $34FBD2
   INC.w $0E05,x                         ; $34FBD4
   JSR SMW_OWSprApplySpeedAxis           ; $34FBD7
   LDY.w $0DF5,x                         ; $34FBDA
   LDA.w $0E35,x                         ; $34FBDD
   AND.b #$0F                            ; $34FBE0
   CMP.w $FB89,y                         ; $34FBE2
-  BNE CODE_34FBF4                       ; $34FBE5
+  BNE SMW_OWSpr_06_CheckTable           ; $34FBE5
   DEC.w $0DF5,x                         ; $34FBE7
   LDA.b #$04                            ; $34FBEA
   STA.w $0E95,x                         ; $34FBEC
   LDA.b #$60                            ; $34FBEF
   STA.w $0E25,x                         ; $34FBF1
-CODE_34FBF4:
+SMW_OWSpr_06_CheckTable:
   LDA.w $FB87,y                         ; $34FBF4
   LDY.b #$22                            ; $34FBF7
   AND.w $0E05,x                         ; $34FBF9
-  BNE CODE_34FC00                       ; $34FBFC
+  BNE SMW_OWSpr_06_CallOWSprWriteOAMDefSlot; $34FBFC
   LDY.b #$62                            ; $34FBFE
-CODE_34FC00:
+SMW_OWSpr_06_CallOWSprWriteOAMDefSlot:
   TYA                                   ; $34FC00
   XBA                                   ; $34FC01
   LDA.b #$6A                            ; $34FC02
   JSR SMW_OWSprWriteOAMDefSlot          ; $34FC04
   JSR SMW_OWSprMarkIfNearPlayer         ; $34FC07
-  BCS CODE_34FC11                       ; $34FC0A
+  BCS SMW_OWSpr_06_Return               ; $34FC0A
   ORA.b #$80                            ; $34FC0C
   STA.w $0EF7                           ; $34FC0E
-CODE_34FC11:
+SMW_OWSpr_06_Return:
   RTS                                   ; $34FC11
-DATA_34FC12:
+SMW_OWSpr_07_0E35Table:
   incbin "!baserom":$1A7C12..$1A7C3A    ; $34FC12-$34FC39 (40 bytes)  same bytes as USA $34:FC12; USA evidence: read at $34:FC45 LDA $FC12,y, $34:FC4B LDA $FC13,y, $34:FC51 LDA $FC16,y, $34:FC57 LDA $FC17,y and 2 more; 6 tables, each to the next table; emulator reads 36 of 40 bytes
 
 SMW_OWSpr_07:
@@ -5698,15 +5698,15 @@ SMW_OWSpr_07:
   STA.w $0E75,x                         ; $34FC5A
   LDA.b $13                             ; $34FC5D
   AND.b #$0F                            ; $34FC5F
-  BNE CODE_34FC70                       ; $34FC61
+  BNE SMW_OWSpr_07_SetTemp04            ; $34FC61
   LDA.w $0DF5,x                         ; $34FC63
   INC                                   ; $34FC66
   CMP.b #$0C                            ; $34FC67
-  BCC CODE_34FC6D                       ; $34FC69
+  BCC SMW_OWSpr_07_Set0DF5              ; $34FC69
   LDA.b #$00                            ; $34FC6B
-CODE_34FC6D:
+SMW_OWSpr_07_Set0DF5:
   STA.w $0DF5,x                         ; $34FC6D
-CODE_34FC70:
+SMW_OWSpr_07_SetTemp04:
   LDA.b #$03                            ; $34FC70
   STA.b $04                             ; $34FC72
   LDA.b $13                             ; $34FC74
@@ -5715,7 +5715,7 @@ CODE_34FC70:
   LDY.w $F837,x                         ; $34FC7A
   LDA.w $0DF5,x                         ; $34FC7D
   TAX                                   ; $34FC80
-CODE_34FC81:
+SMW_OWSpr_07_Loop:
   PHY                                   ; $34FC81
   PHX                                   ; $34FC82
   LDX.w $0DDE                           ; $34FC83
@@ -5727,27 +5727,27 @@ CODE_34FC81:
   CLC                                   ; $34FC90
   ADC.b $02                             ; $34FC91
   STA.b $02                             ; $34FC93
-  BCS CODE_34FC99                       ; $34FC95
+  BCS SMW_OWSpr_07_CheckTemp00          ; $34FC95
   DEC.b $03                             ; $34FC97
-CODE_34FC99:
+SMW_OWSpr_07_CheckTemp00:
   LDA.b $00                             ; $34FC99
   CLC                                   ; $34FC9B
   ADC.w $FC1A,x                         ; $34FC9C
   STA.b $00                             ; $34FC9F
-  BCC CODE_34FCA5                       ; $34FCA1
+  BCC SMW_OWSpr_07_Test                 ; $34FCA1
   INC.b $01                             ; $34FCA3
-CODE_34FCA5:
+SMW_OWSpr_07_Test:
   TXA                                   ; $34FCA5
   CLC                                   ; $34FCA6
   ADC.b #$0C                            ; $34FCA7
   CMP.b #$10                            ; $34FCA9
   AND.b #$0F                            ; $34FCAB
   TAX                                   ; $34FCAD
-  BCC CODE_34FCB6                       ; $34FCAE
+  BCC SMW_OWSpr_07_CheckTemp06          ; $34FCAE
   LDA.b $07                             ; $34FCB0
   SBC.b #$0C                            ; $34FCB2
   STA.b $07                             ; $34FCB4
-CODE_34FCB6:
+SMW_OWSpr_07_CheckTemp06:
   LDA.b #$30                            ; $34FCB6
   XBA                                   ; $34FCB8
   LDY.b #$28                            ; $34FCB9
@@ -5756,14 +5756,14 @@ CODE_34FCB6:
   ADC.b #$0A                            ; $34FCBE
   STA.b $06                             ; $34FCC0
   AND.b #$20                            ; $34FCC2
-  BEQ CODE_34FCC8                       ; $34FCC4
+  BEQ SMW_OWSpr_07_CallOWSprWriteOAMClc ; $34FCC4
   LDY.b #$5F                            ; $34FCC6
-CODE_34FCC8:
+SMW_OWSpr_07_CallOWSprWriteOAMClc:
   TYA                                   ; $34FCC8
   PLY                                   ; $34FCC9
   JSR SMW_OWSprWriteOAMClc              ; $34FCCA
   DEC.b $04                             ; $34FCCD
-  BNE CODE_34FC81                       ; $34FCCF
+  BNE SMW_OWSpr_07_Loop                 ; $34FCCF
   LDX.w $0DDE                           ; $34FCD1
   RTS                                   ; $34FCD4
 SMW_OWSpr_08:
@@ -5773,7 +5773,7 @@ SMW_OWSpr_08:
   LDA.b #$6F                            ; $34FCDC
   STA.b $05                             ; $34FCDE
   LDY.w $F837,x                         ; $34FCE0
-CODE_34FCE3:
+SMW_OWSpr_08_Loop:
   LDA.b $13                             ; $34FCE3
   LSR                                   ; $34FCE5
   AND.b #$06                            ; $34FCE6
@@ -5787,11 +5787,11 @@ CODE_34FCE3:
   STA.b $00                             ; $34FCF5
   DEC.b $05                             ; $34FCF7
   DEC.b $04                             ; $34FCF9
-  BNE CODE_34FCE3                       ; $34FCFB
+  BNE SMW_OWSpr_08_Loop                 ; $34FCFB
   RTS                                   ; $34FCFD
-DATA_34FCFE:
+SMW_OWSprOscillateSpeed_0E95Table:
   incbin "!baserom":$1A7CFE..$1A7D16    ; $34FCFE-$34FD15 (24 bytes)  same bytes as USA $34:FCFE; USA evidence: read at $34:FD4D ADC $FD04,y, $34:FD53 CMP $FD0E,y, $34:FDCA LDA $FCFA,y; 2 tables; emulator reads every table to its end
-DATA_34FD16:
+SMW_InitOWSprites_0EB5Table:
 ; data, 2 bytes (extent guessed); from read at $34F6A8
   incbin "!baserom":$1A7D16..$1A7D18    ; $34FD16-$34FD17 (2 bytes)  same bytes as USA $34:FD16; USA evidence: read at $34:F6A8 LDA $FD16, $34:FD53 CMP $FD0E,y; table; emulator reads every byte
 SMW_OWSpr_09:
@@ -5800,16 +5800,16 @@ SMW_OWSpr_09:
   JSR SMW_OWSprScreenPos                ; $34FD1E
   LDA.b #$00                            ; $34FD21
   LDY.w $0E95,x                         ; $34FD23
-  BMI CODE_34FD2A                       ; $34FD26
+  BMI SMW_OWSpr_09_CallOWSprWriteOAMDefSlot; $34FD26
   LDA.b #$40                            ; $34FD28
-CODE_34FD2A:
+SMW_OWSpr_09_CallOWSprWriteOAMDefSlot:
   XBA                                   ; $34FD2A
   LDA.b #$68                            ; $34FD2B
   JSR SMW_OWSprWriteOAMDefSlot          ; $34FD2D
   INC.w $0E15,x                         ; $34FD30
   LDA.w $0E15,x                         ; $34FD33
   LSR                                   ; $34FD36
-  BCS CODE_34FD63                       ; $34FD37
+  BCS SMW_OWSprOscillateSpeed_Return    ; $34FD37
   LDA.w $0E05,x                         ; $34FD39
   ORA.b #$02                            ; $34FD3C
   TAY                                   ; $34FD3E
@@ -5825,15 +5825,15 @@ SMW_OWSprOscillateSpeed:
   ADC.w $FD04,y                         ; $34FD4D
   STA.w $0E95,x                         ; $34FD50
   CMP.w $FD0E,y                         ; $34FD53
-  BNE CODE_34FD5C                       ; $34FD56
+  BNE SMW_OWSprOscillateSpeed_Set0DF5   ; $34FD56
   TYA                                   ; $34FD58
   EOR.b #$01                            ; $34FD59
   TAY                                   ; $34FD5B
-CODE_34FD5C:
+SMW_OWSprOscillateSpeed_Set0DF5:
   TYA                                   ; $34FD5C
   STA.w $0DF5,x                         ; $34FD5D
   LDX.w $0DDE                           ; $34FD60
-CODE_34FD63:
+SMW_OWSprOscillateSpeed_Return:
   RTS                                   ; $34FD63
 
 SMW_OWSpr_0A:
@@ -5844,12 +5844,12 @@ SMW_OWSpr_0A:
   LDA.w $1F11,y                         ; $34FD70
   BEQ SMW_OWSpr_0A_Draw                 ; $34FD73
   CPX.b #$0F                            ; $34FD75
-  BNE CODE_34FD82                       ; $34FD77
+  BNE SMW_OWSpr_0A_SetTemp00            ; $34FD77
   LDA.w $1F07                           ; $34FD79
   AND.b #$12                            ; $34FD7C
-  BNE CODE_34FD82                       ; $34FD7E
+  BNE SMW_OWSpr_0A_SetTemp00            ; $34FD7E
   STX.b $03                             ; $34FD80
-CODE_34FD82:
+SMW_OWSpr_0A_SetTemp00:
   TXA                                   ; $34FD82
   ASL                                   ; $34FD83
   TAY                                   ; $34FD84
@@ -5867,9 +5867,9 @@ CODE_34FD82:
 SMW_OWSpr_0A_Draw:
   LDA.b #$34                            ; $34FD99  executed in the emulator, not reached by the static trace
   LDY.w $0E95,x                         ; $34FD9B
-  BMI CODE_34FDA2                       ; $34FD9E
+  BMI SMW_OWSpr_0A_Draw_CallOWSprWriteOAMDefSlot; $34FD9E
   LDA.b #$44                            ; $34FDA0
-CODE_34FDA2:
+SMW_OWSpr_0A_Draw_CallOWSprWriteOAMDefSlot:
   XBA                                   ; $34FDA2
   LDA.b #$60                            ; $34FDA3
   JSR SMW_OWSprWriteOAMDefSlot          ; $34FDA5
@@ -5895,9 +5895,9 @@ SMW_OWSprOscillateIfMask:
   TAY                                   ; $34FDC9
   LDA.w $FCFA,y                         ; $34FDCA
   AND.b $00                             ; $34FDCD
-  BNE CODE_34FD5C                       ; $34FDCF
+  BNE SMW_OWSprOscillateSpeed_Set0DF5   ; $34FDCF
   JMP SMW_OWSprOscillateSpeed           ; $34FDD1
-DATA_34FDD4:
+SMW_OWSprDrawWithHeight_Data:
   incbin "!baserom":$1A7DD4..$1A7DF4    ; $34FDD4-$34FDF3 (32 bytes)  same bytes as USA $34:FDD4; USA evidence: overworld sprite tile X/Y offsets ($FDD4, $FDE4), 16 each, Y = frame (+8) at $34:FE16/$FE2D
 
 SMW_OWSprDrawWithHeight:
@@ -5911,11 +5911,11 @@ SMW_OWSprDrawWithHeight:
   LSR                                   ; $34FE02
   LDY.b #$29                            ; $34FE03
   BIT.b $04                             ; $34FE05
-  BPL CODE_34FE0E                       ; $34FE07
+  BPL SMW_OWSprDrawWithHeight_CheckTemp00; $34FE07
   LDY.b #$2E                            ; $34FE09
   CLC                                   ; $34FE0B
   ADC.b #$08                            ; $34FE0C
-CODE_34FE0E:
+SMW_OWSprDrawWithHeight_CheckTemp00:
   STY.b $05                             ; $34FE0E
   TAY                                   ; $34FE10
   STY.b $06                             ; $34FE11
@@ -5923,9 +5923,9 @@ CODE_34FE0E:
   CLC                                   ; $34FE15
   ADC.w $FDD4,y                         ; $34FE16
   STA.b $00                             ; $34FE19
-  BCC CODE_34FE1F                       ; $34FE1B
+  BCC SMW_OWSprDrawWithHeight_CallOWSprWriteOAMTile05; $34FE1B
   INC.b $01                             ; $34FE1D
-CODE_34FE1F:
+SMW_OWSprDrawWithHeight_CallOWSprWriteOAMTile05:
   LDA.b #$32                            ; $34FE1F
   LDY.w $F837,x                         ; $34FE21
   JSR SMW_OWSprWriteOAMTile05           ; $34FE24
@@ -5935,9 +5935,9 @@ CODE_34FE1F:
   CLC                                   ; $34FE2C
   ADC.w $FDE4,y                         ; $34FE2D
   STA.b $00                             ; $34FE30
-  BCC CODE_34FE36                       ; $34FE32
+  BCC SMW_OWSprDrawWithHeight_Load72    ; $34FE32
   INC.b $01                             ; $34FE34
-CODE_34FE36:
+SMW_OWSprDrawWithHeight_Load72:
   LDA.b #$72                            ; $34FE36
   PLY                                   ; $34FE38
 
@@ -5953,9 +5953,9 @@ SMW_OWSprAddHeightToY:
   CLC                                   ; $34FE44
   ADC.w $0E55,x                         ; $34FE45
   STA.b $02                             ; $34FE48
-  BCC CODE_34FE4E                       ; $34FE4A
+  BCC SMW_OWSprAddHeightToY_Return      ; $34FE4A
   INC.b $03                             ; $34FE4C
-CODE_34FE4E:
+SMW_OWSprAddHeightToY_Return:
   RTS                                   ; $34FE4E
 
 SMW_OWSprFrameOffset:
@@ -5976,9 +5976,9 @@ SMW_OWSprScreenPos:
   SEC                                   ; $34FE65
   SBC.w $0E55,x                         ; $34FE66
   STA.b $02                             ; $34FE69
-  BCS CODE_34FE6F                       ; $34FE6B
+  BCS SMW_OWSprScreenPos_Load00         ; $34FE6B
   DEC.b $03                             ; $34FE6D
-CODE_34FE6F:
+SMW_OWSprScreenPos_Load00:
   LDY.b #$00                            ; $34FE6F
 
 SMW_OWSprAxisScreenPos:
@@ -6027,10 +6027,10 @@ SMW_OWSprApplySpeedAxis:
   LSR                                   ; $34FEB4
   LDY.b #$00                            ; $34FEB5
   PLP                                   ; $34FEB7
-  BPL CODE_34FEBD                       ; $34FEB8
+  BPL SMW_OWSprApplySpeedAxis_Set0E35   ; $34FEB8
   ORA.b #$F0                            ; $34FEBA
   DEY                                   ; $34FEBC
-CODE_34FEBD:
+SMW_OWSprApplySpeedAxis_Set0E35:
   ADC.w $0E35,x                         ; $34FEBD
   STA.w $0E35,x                         ; $34FEC0
   TYA                                   ; $34FEC3
@@ -6042,15 +6042,15 @@ SMW_OWSprMarkIfNearPlayer:
   JSR SMW_OWSprDistanceToPlayer         ; $34FECB  within 8 px on both axes: $0EF7 = X
   LDA.b $06                             ; $34FECE
   CMP.w #$0008                          ; $34FED0
-  BCS CODE_34FEDA                       ; $34FED3
+  BCS SMW_OWSprMarkIfNearPlayer_Test    ; $34FED3
   LDA.b $08                             ; $34FED5
   CMP.w #$0008                          ; $34FED7
-CODE_34FEDA:
+SMW_OWSprMarkIfNearPlayer_Test:
   SEP.b #$20                            ; $34FEDA
   TXA                                   ; $34FEDC
-  BCS CODE_34FEE2                       ; $34FEDD
+  BCS SMW_OWSprMarkIfNearPlayer_Return  ; $34FEDD
   STA.w $0EF7                           ; $34FEDF
-CODE_34FEE2:
+SMW_OWSprMarkIfNearPlayer_Return:
   RTS                                   ; $34FEE2
 
 SMW_OWSprDistanceToPlayer:
@@ -6064,10 +6064,10 @@ SMW_OWSprDistanceToPlayer:
   SEC                                   ; $34FEF3
   SBC.w $1F17,y                         ; $34FEF4
   STA.b $00                             ; $34FEF7
-  BPL CODE_34FEFF                       ; $34FEF9
+  BPL SMW_OWSprDistanceToPlayer_Check0E45; $34FEF9
   EOR.w #$FFFF                          ; $34FEFB
   INC                                   ; $34FEFE
-CODE_34FEFF:
+SMW_OWSprDistanceToPlayer_Check0E45:
   STA.b $06                             ; $34FEFF
   SEP.b #$20                            ; $34FF01
   LDA.w $0E75,x                         ; $34FF03
@@ -6080,10 +6080,10 @@ CODE_34FEFF:
   SEC                                   ; $34FF13
   SBC.w $1F19,y                         ; $34FF14
   STA.b $02                             ; $34FF17
-  BPL CODE_34FF1F                       ; $34FF19
+  BPL SMW_OWSprDistanceToPlayer_SetTemp08; $34FF19
   EOR.w #$FFFF                          ; $34FF1B
   INC                                   ; $34FF1E
-CODE_34FF1F:
+SMW_OWSprDistanceToPlayer_SetTemp08:
   STA.b $08                             ; $34FF1F
   RTS                                   ; $34FF21
 
@@ -6098,17 +6098,17 @@ SMW_OWSprHomeOnPlayer:
   STZ.b $05                             ; $34FF31
   LDY.b #$04                            ; $34FF33
   CMP.b $08                             ; $34FF35
-  BCS CODE_34FF3D                       ; $34FF37
+  BCS SMW_OWSprHomeOnPlayer_CheckTemp06 ; $34FF37
   LDY.b #$02                            ; $34FF39
   LDA.b $08                             ; $34FF3B
-CODE_34FF3D:
+SMW_OWSprHomeOnPlayer_CheckTemp06:
   CMP.b $06                             ; $34FF3D
-  BCS CODE_34FF45                       ; $34FF3F
+  BCS SMW_OWSprHomeOnPlayer_Test        ; $34FF3F
   LDY.b #$00                            ; $34FF41
   LDA.b $06                             ; $34FF43
-CODE_34FF45:
+SMW_OWSprHomeOnPlayer_Test:
   CMP.b #$01                            ; $34FF45
-  BCS CODE_34FF5B                       ; $34FF47
+  BCS SMW_OWSprHomeOnPlayer_SetTemp0C   ; $34FF47
   STZ.w $0E15,x                         ; $34FF49
   STZ.w $0E95,x                         ; $34FF4C
   STZ.w $0EA5,x                         ; $34FF4F
@@ -6116,15 +6116,15 @@ CODE_34FF45:
   LDA.b #$40                            ; $34FF55
   STA.w $0E55,x                         ; $34FF57
   RTS                                   ; $34FF5A
-CODE_34FF5B:
+SMW_OWSprHomeOnPlayer_SetTemp0C:
   STY.b $0C                             ; $34FF5B
   LDX.b #$04                            ; $34FF5D
-CODE_34FF5F:
+SMW_OWSprHomeOnPlayer_Loop:
   CPX.b $0C                             ; $34FF5F
-  BNE CODE_34FF67                       ; $34FF61
+  BNE SMW_OWSprHomeOnPlayer_ClearWRDIVL ; $34FF61
   LDA.b #$20                            ; $34FF63
-  BRA CODE_34FF85                       ; $34FF65
-CODE_34FF67:
+  BRA SMW_OWSprHomeOnPlayer_CheckTemp01 ; $34FF65
+SMW_OWSprHomeOnPlayer_ClearWRDIVL:
   STZ.w $4204                           ; $34FF67
   LDA.b $06,x                           ; $34FF6A
   STA.w $4205                           ; $34FF6C
@@ -6142,16 +6142,16 @@ CODE_34FF67:
   LSR                                   ; $34FF81
   LSR                                   ; $34FF82
   SEP.b #$20                            ; $34FF83
-CODE_34FF85:
+SMW_OWSprHomeOnPlayer_CheckTemp01:
   BIT.b $01,x                           ; $34FF85
-  BMI CODE_34FF8C                       ; $34FF87
+  BMI SMW_OWSprHomeOnPlayer_SetTemp00   ; $34FF87
   EOR.b #$FF                            ; $34FF89
   INC                                   ; $34FF8B
-CODE_34FF8C:
+SMW_OWSprHomeOnPlayer_SetTemp00:
   STA.b $00,x                           ; $34FF8C
   DEX                                   ; $34FF8E
   DEX                                   ; $34FF8F
-  BPL CODE_34FF5F                       ; $34FF90
+  BPL SMW_OWSprHomeOnPlayer_Loop        ; $34FF90
   LDX.w $0DDE                           ; $34FF92
   LDA.b $00                             ; $34FF95
   STA.w $0E95,x                         ; $34FF97

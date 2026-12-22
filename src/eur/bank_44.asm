@@ -9,45 +9,45 @@
 
 org $448000
 
-GFX_448000:
+SMB3_LoadLevelGraphics_Gfx_58:
 ; gfx, 2048 bytes (exact); from call at $20AEA3
   incbin "!baserom":$220000..$220800    ; $448000-$4487FF (2048 bytes)
-GFX_448800:
+SMB3_LoadLevelGraphics_Gfx_59:
 ; gfx, 2048 bytes (exact); from call at $20AEA3
   incbin "!baserom":$220800..$221000    ; $448800-$448FFF (2048 bytes)
-GFX_449000:
+SMB3_LoadLevelGraphics_Gfx_60:
 ; gfx, 2048 bytes (exact); from call at $20AEA3
   incbin "!baserom":$221000..$221800    ; $449000-$4497FF (2048 bytes)
-GFX_449800:
+SMB3_LoadLevelGraphics_Gfx_61:
 ; gfx, 2048 bytes (exact); from call at $20AEA3
   incbin "!baserom":$221800..$222000    ; $449800-$449FFF (2048 bytes)
-GFX_44A000:
+SMB3_LoadLevelGraphics_Gfx_62:
 ; gfx, 2048 bytes (exact); from call at $20AE1C
   incbin "!baserom":$222000..$222800    ; $44A000-$44A7FF (2048 bytes)
-GFX_44A800:
+SMB3_BattleMode_LoadGraphics_Gfx_4:
 ; gfx, 6144 bytes (exact); from DMA at $25F0D7
   incbin "!baserom":$222800..$224000    ; $44A800-$44BFFF (6144 bytes)
-GFX_44C000:
+SMB3_NMI_Mode20Effects_Gfx_13:
 ; gfx, 2048 bytes (exact); from call at $20D026
   incbin "!baserom":$224000..$224800    ; $44C000-$44C7FF (2048 bytes)
-GFX_44C800:
+SMB3_NMI_Mode20Effects_Gfx_14:
 ; gfx, 2048 bytes (exact); from call at $20D026
   incbin "!baserom":$224800..$225000    ; $44C800-$44CFFF (2048 bytes)
-GFX_44D000:
+SMB3_BattleMode_LoadGraphics_Gfx_5:
 ; gfx, 2048 bytes (exact); from DMA at $25F0E4
   incbin "!baserom":$225000..$225800    ; $44D000-$44D7FF (2048 bytes)
-GFX_44D800:
+SMB3_LoadLevelGraphics_Gfx_63:
 ; gfx, 2048 bytes (exact); from call at $20AE60
   incbin "!baserom":$225800..$226000    ; $44D800-$44DFFF (2048 bytes)
-GFX_44E000:
+SMB3_LoadLevelGraphics_Gfx_64:
 ; gfx, 2048 bytes (exact); from call at $20AE1C, call at $20AEC5
   incbin "!baserom":$226000..$226800    ; $44E000-$44E7FF (2048 bytes)
-GFX_44E800:
+SMB3_LoadLevelGraphics_Gfx_65:
 ; gfx, 2048 bytes (exact); from call at $20AE60
   incbin "!baserom":$226800..$227000    ; $44E800-$44EFFF (2048 bytes)
-GFX_44F000:
+SMB3_LoadLevelGraphics_Gfx_66:
 ; gfx, 2048 bytes (exact); from call at $20AEA3
   incbin "!baserom":$227000..$227800    ; $44F000-$44F7FF (2048 bytes)
-GFX_44F800:
+SMB3_LoadLevelGraphics_Gfx_67:
 ; gfx, 2048 bytes (exact); from call at $20AE3E, call at $20AE60, call at $20AEA3
   incbin "!baserom":$227800..$228000    ; $44F800-$44FFFF (2048 bytes)

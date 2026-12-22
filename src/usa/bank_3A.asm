@@ -9,34 +9,34 @@
 
 org $3A8000
 
-GFX_3A8000:
+SMB3_LoadLevelGraphics_Gfx_12:
 ; gfx, 4096 bytes (exact); from call at $20AD87, call at $20ADA9, call at $20AF98
   incbin "!baserom":$1D0000..$1D1000    ; $3A8000-$3A8FFF (4096 bytes)
-GFX_3A9000:
+SMB3_LoadLevelGraphics_Gfx_13:
 ; gfx, 2048 bytes (exact); from call at $20AD11, call at $20D01B
   incbin "!baserom":$1D1000..$1D1800    ; $3A9000-$3A97FF (2048 bytes)
-GFX_3A9800:
+SMB3_LoadLevelGraphics_Gfx_14:
 ; gfx, 2048 bytes (exact); from call at $20AD11, call at $20D01B
   incbin "!baserom":$1D1800..$1D2000    ; $3A9800-$3A9FFF (2048 bytes)
-GFX_3AA000:
+SMB3_LoadLevelGraphics_Gfx_15:
 ; gfx, 2048 bytes (exact); from call at $20AD11
   incbin "!baserom":$1D2000..$1D2800    ; $3AA000-$3AA7FF (2048 bytes)
-GFX_3AA800:
+SMB3_LoadLevelGraphics_Gfx_16:
 ; gfx, 2048 bytes (exact); from call at $20AD11, call at $20ADA9, call at $20D01B
   incbin "!baserom":$1D2800..$1D3000    ; $3AA800-$3AAFFF (2048 bytes)
-GFX_3AB000:
+SMB3_Ending_PartB_Init_Gfx_2:
 ; gfx, 10240 bytes (exact); from DMA at $20CC28, DMA at $20CC3E, call at $20A4FB ...
   incbin "!baserom":$1D3000..$1D5800    ; $3AB000-$3AD7FF (10240 bytes)
-GFX_3AD800:
+SMB3_LoadLevelGraphics_Gfx_17:
 ; gfx, 2048 bytes (exact); from call at $20AD11
   incbin "!baserom":$1D5800..$1D6000    ; $3AD800-$3ADFFF (2048 bytes)
-GFX_3AE000:
+SMB3_NMI_Mode20Effects_Gfx_8:
 ; gfx, 2048 bytes (exact); from call at $20D01B
   incbin "!baserom":$1D6000..$1D6800    ; $3AE000-$3AE7FF (2048 bytes)
-GFX_3AE800:
+SMB3_LoadLevelGraphics_Gfx_18:
 ; gfx, 2048 bytes (exact); from call at $20AD11, call at $20AD87, call at $20D01B
   incbin "!baserom":$1D6800..$1D7000    ; $3AE800-$3AEFFF (2048 bytes)
-DATA_3AF000:
+SMB3_LoadLevelGraphics_Gfx_19:
   incbin "!baserom":$1D7000..$1D7800    ; $3AF000-$3AF7FF (2048 bytes)  SMB3 sprite gfx $3A:F000, $0350 table entry ($20:AD3B), $0800 bytes
-DATA_3AF800:
+SMB3_LoadLevelGraphics_Gfx_20:
   incbin "!baserom":$1D7800..$1D8000    ; $3AF800-$3AFFFF (2048 bytes)  SMB3 sprite gfx $3A:F800, $0350 table entry ($20:AD3B/$20:AD65), $0800 bytes

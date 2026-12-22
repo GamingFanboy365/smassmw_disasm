@@ -9,340 +9,340 @@
 
 org $3C8000
 
-GFX_3C8000:
+Shell_UploadTitleGFX_Gfx_5:
 ; gfx, 2048 bytes (exact); from DMA at $00863F, MVN at $00B791
   incbin "!baserom":$1E0000..$1E0800    ; $3C8000-$3C87FF (2048 bytes)
-BIN_3C8800:
+SMB3_LoadTitlePalettes_Data:
 ; bin, 160 bytes (exact); from MVN at $29CDF1, MVN at $29C852, MVN at $20C68D ...
   incbin "!baserom":$1E0800..$1E08A0    ; $3C8800-$3C889F (160 bytes)
-BIN_3C88A0:
+SMB3_SetPlayerPalette_Data:
 ; bin, 32 bytes (exact); from MVN at $23C49F, MVN at $29CE09, MVN at $29CCF0 ...
   incbin "!baserom":$1E08A0..$1E08C0    ; $3C88A0-$3C88BF (32 bytes)
-BIN_3C88C0:
+SMB3_SetPlayerPalette_Data_2:
 ; bin, 32 bytes (exact); from MVN at $23C49F, MVN at $29CCA3, MVN at $29CF00 ...
   incbin "!baserom":$1E08C0..$1E08E0    ; $3C88C0-$3C88DF (32 bytes)
-BIN_3C88E0:
+SMB3_SetPlayerPalette_Data_3:
 ; bin, 32 bytes (exact); from MVN at $23C49F, MVN at $29C8E1, MVN at $29CCA3 ...
   incbin "!baserom":$1E08E0..$1E0900    ; $3C88E0-$3C88FF (32 bytes)
-BIN_3C8900:
+SMB3_SetPlayerPalette_Data_4:
 ; bin, 32 bytes (exact); from MVN at $23C49F, MVN at $29CCA3, MVN at $29CF00 ...
   incbin "!baserom":$1E0900..$1E0920    ; $3C8900-$3C891F (32 bytes)
-BIN_3C8920:
+SMB3_SetPlayerPalette_Data_5:
 ; bin, 32 bytes (exact); from MVN at $23C49F, MVN at $29CCA3, MVN at $238AFE
   incbin "!baserom":$1E0920..$1E0940    ; $3C8920-$3C893F (32 bytes)
-BIN_3C8940:
+SMB3_SetPlayerPalette_Data_6:
 ; bin, 32 bytes (exact); from MVN at $23C49F, MVN at $29CCA3, MVN at $238AFE
   incbin "!baserom":$1E0940..$1E0960    ; $3C8940-$3C895F (32 bytes)
-BIN_3C8960:
+SMB3_LoadPalette1480Special_Data:
 ; bin, 32 bytes (exact); from MVN at $29CC0F
   incbin "!baserom":$1E0960..$1E0980    ; $3C8960-$3C897F (32 bytes)
-BIN_3C8980:
+SMB3_LoadPalette1480Special_Data_2:
 ; bin, 32 bytes (exact); from MVN at $29CC0F
   incbin "!baserom":$1E0980..$1E09A0    ; $3C8980-$3C899F (32 bytes)
-BIN_3C89A0:
+SMB3_LoadPalette1480Special_Data_3:
 ; bin, 32 bytes (exact); from MVN at $29CC0F
   incbin "!baserom":$1E09A0..$1E09C0    ; $3C89A0-$3C89BF (32 bytes)
-BIN_3C89C0:
+SMB3_LoadPalette1480Special_Data_4:
 ; bin, 32 bytes (exact); from MVN at $29CC0F
   incbin "!baserom":$1E09C0..$1E09E0    ; $3C89C0-$3C89DF (32 bytes)
-BIN_3C89E0:
+SMB3_LoadPalette1480Special_Data_5:
 ; bin, 32 bytes (exact); from MVN at $29CC0F
   incbin "!baserom":$1E09E0..$1E0A00    ; $3C89E0-$3C89FF (32 bytes)
-BIN_3C8A00:
+SMB3_LoadPalette1480Special_Data_6:
 ; bin, 32 bytes (exact); from MVN at $29CC0F
   incbin "!baserom":$1E0A00..$1E0A20    ; $3C8A00-$3C8A1F (32 bytes)
-BIN_3C8A20:
+SMB3_LoadPalette1480Special_Data_7:
 ; bin, 32 bytes (exact); from MVN at $29CC0F, MVN at $29CEC2
   incbin "!baserom":$1E0A20..$1E0A40    ; $3C8A20-$3C8A3F (32 bytes)
-BIN_3C8A40:
+SMB3_LoadEnemyPalettesByIndex_Data:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78, MVN at $29CEDB
   incbin "!baserom":$1E0A40..$1E0A60    ; $3C8A40-$3C8A5F (32 bytes)
-BIN_3C8A60:
+SMB3_LoadPalettesBody_Data:
 ; bin, 32 bytes (exact); from MVN at $29C8C0, MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0A60..$1E0A80    ; $3C8A60-$3C8A7F (32 bytes)
-BIN_3C8A80:
+SMB3_LoadEnemyPalettesByIndex_Data_2:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0A80..$1E0AA0    ; $3C8A80-$3C8A9F (32 bytes)
-BIN_3C8AA0:
+SMB3_LoadEnemyPalettesByIndex_Data_3:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0AA0..$1E0AC0    ; $3C8AA0-$3C8ABF (32 bytes)
-BIN_3C8AC0:
+SMB3_LoadEnemyPalettesByIndex_Data_4:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0AC0..$1E0AE0    ; $3C8AC0-$3C8ADF (32 bytes)
-BIN_3C8AE0:
+SMB3_LoadEnemyPalettesByIndex_Data_5:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78, MVN at $29CEDB
   incbin "!baserom":$1E0AE0..$1E0B00    ; $3C8AE0-$3C8AFF (32 bytes)
-BIN_3C8B00:
+SMB3_LoadEnemyPalettesByIndex_Data_6:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0B00..$1E0B20    ; $3C8B00-$3C8B1F (32 bytes)
-BIN_3C8B20:
+SMB3_LoadEnemyPalettesByIndex_Data_7:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0B20..$1E0B40    ; $3C8B20-$3C8B3F (32 bytes)
-BIN_3C8B40:
+SMB3_LoadEnemyPalettesByIndex_Data_8:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0B40..$1E0B60    ; $3C8B40-$3C8B5F (32 bytes)
-BIN_3C8B60:
+SMB3_LoadPalettesBody_Data_2:
 ; bin, 32 bytes (exact); from MVN at $29C8FC, MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0B60..$1E0B80    ; $3C8B60-$3C8B7F (32 bytes)
-BIN_3C8B80:
+SMB3_SetupWorldMapScreen_Data:
 ; bin, 32 bytes (exact); from MVN at $208373, MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0B80..$1E0BA0    ; $3C8B80-$3C8B9F (32 bytes)
-BIN_3C8BA0:
+SMB3_LoadEnemyPalettesByIndex_Data_9:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0BA0..$1E0BC0    ; $3C8BA0-$3C8BBF (32 bytes)
-BIN_3C8BC0:
+SMB3_LoadPalettesBody_Data_3:
 ; bin, 32 bytes (exact); from MVN at $29C8FC, MVN at $29CB65, MVN at $29CB78
   incbin "!baserom":$1E0BC0..$1E0BE0    ; $3C8BC0-$3C8BDF (32 bytes)
-BIN_3C8BE0:
+SMB3_LoadEnemyPalettesByIndex_Data_10:
 ; bin, 32 bytes (exact); from MVN at $29CB65, MVN at $29CB78, MVN at $20C699 ...
   incbin "!baserom":$1E0BE0..$1E0C00    ; $3C8BE0-$3C8BFF (32 bytes)
-BIN_3C8C00:
+SMB3_LoadTitlePalettes_Data_2:
 ; bin, 64 bytes (exact); from MVN at $29CDFD, MVN at $29CCE4, MVN at $29CC79
   incbin "!baserom":$1E0C00..$1E0C40    ; $3C8C00-$3C8C3F (64 bytes)
   incbin "!baserom":$1E0C40..$1E1000    ; $3C8C40-$3C8FFF (960 bytes)
-DATA_3C9000:
+SMB3_LoadLevelPalettes_Palette:
   incbin "!baserom":$1E1000..$1E14C0    ; $3C9000-$3C94BF (1216 bytes)  SMB3 palettes, MVN at $29:CAAC via $29:C799; $29:CAFE via $29:C963 lists $29:C983-$29:C9EA
-BIN_3C94C0:
+SMB3_LoadLevelPalettes_Data:
 ; bin, 64 bytes (exact); from MVN at $29CAFE
   incbin "!baserom":$1E14C0..$1E1500    ; $3C94C0-$3C94FF (64 bytes)
-DATA_3C9500:
+SMB3_LoadLevelPalettes_Palette_2:
   incbin "!baserom":$1E1500..$1E16E0    ; $3C9500-$3C96DF (480 bytes)  SMB3 palettes, MVN at $29:CAAC via $29:C799; $29:CAFE via $29:C963 lists $29:C983-$29:C9EA
-BIN_3C96E0:
+SMB3_LoadPalettesFixedSet_Data:
 ; bin, 96 bytes (exact); from MVN at $29CCCC
   incbin "!baserom":$1E16E0..$1E1740    ; $3C96E0-$3C973F (96 bytes)
-DATA_3C9740:
+SMB3_LoadLevelPalettes_Palette_3:
   incbin "!baserom":$1E1740..$1E1780    ; $3C9740-$3C977F (64 bytes)  SMB3 palettes, MVN at $29:CAFE via $29:C963 lists $29:C983-$29:C9EA
-BIN_3C9780:
+SMB3_LoadPalettesFixedSet_Data_2:
 ; bin, 64 bytes (exact); from MVN at $29CCD8
   incbin "!baserom":$1E1780..$1E17C0    ; $3C9780-$3C97BF (64 bytes)
-DATA_3C97C0:
+SMB3_LoadLevelPalettes_Palette_4:
   incbin "!baserom":$1E17C0..$1E1C60    ; $3C97C0-$3C9C5F (1184 bytes)  SMB3 palettes, MVN at $29:CAAC via $29:C799; $29:CAFE via $29:C963 lists $29:C983-$29:C9EA
 SMB3_BGColorBy073C:
 ; data, 32 bytes (extent guessed); from read at $29C894
   incbin "!baserom":$1E1C60..$1E1C70    ; $3C9C60-$3C9C6F (16 bytes)  8 colour words, X = ($073C & 7)*2 at $29:C894 -> $02B9/$1300 (emulator reads stop at +15)
   incbin "!baserom":$1E1C70..$1E1C80    ; $3C9C70-$3C9C7F (16 bytes)
-BIN_3C9C80:
+SMB3_LoadLevelPalettes_Data_2:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1C80..$1E1C90    ; $3C9C80-$3C9C8F (16 bytes)
-BIN_3C9C90:
+SMB3_LoadLevelPalettes_Data_3:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1C90..$1E1CA0    ; $3C9C90-$3C9C9F (16 bytes)
-BIN_3C9CA0:
+SMB3_LoadLevelPalettes_Data_4:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1CA0..$1E1CB0    ; $3C9CA0-$3C9CAF (16 bytes)
-BIN_3C9CB0:
+SMB3_LoadLevelPalettes_Data_5:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1CB0..$1E1CC0    ; $3C9CB0-$3C9CBF (16 bytes)
-BIN_3C9CC0:
+SMB3_LoadLevelPalettes_Data_6:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1CC0..$1E1CD0    ; $3C9CC0-$3C9CCF (16 bytes)
-BIN_3C9CD0:
+SMB3_LoadLevelPalettes_Data_7:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1CD0..$1E1CE0    ; $3C9CD0-$3C9CDF (16 bytes)
-BIN_3C9CE0:
+SMB3_LoadLevelPalettes_Data_8:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1CE0..$1E1CF0    ; $3C9CE0-$3C9CEF (16 bytes)
-BIN_3C9CF0:
+SMB3_LoadLevelPalettes_Data_9:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1CF0..$1E1D00    ; $3C9CF0-$3C9CFF (16 bytes)
-BIN_3C9D00:
+SMB3_LoadLevelPalettes_Data_10:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D00..$1E1D10    ; $3C9D00-$3C9D0F (16 bytes)
-BIN_3C9D10:
+SMB3_LoadLevelPalettes_Data_11:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D10..$1E1D20    ; $3C9D10-$3C9D1F (16 bytes)
-BIN_3C9D20:
+SMB3_LoadLevelPalettes_Data_12:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D20..$1E1D30    ; $3C9D20-$3C9D2F (16 bytes)
-BIN_3C9D30:
+SMB3_LoadLevelPalettes_Data_13:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D30..$1E1D40    ; $3C9D30-$3C9D3F (16 bytes)
-BIN_3C9D40:
+SMB3_LoadLevelPalettes_Data_14:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D40..$1E1D50    ; $3C9D40-$3C9D4F (16 bytes)
-BIN_3C9D50:
+SMB3_LoadLevelPalettes_Data_15:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D50..$1E1D60    ; $3C9D50-$3C9D5F (16 bytes)
-BIN_3C9D60:
+SMB3_LoadLevelPalettes_Data_16:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D60..$1E1D70    ; $3C9D60-$3C9D6F (16 bytes)
-DATA_3C9D70:
+SMB3_LoadLevelPalettes_Data_16_Plus10:
   incbin "!baserom":$1E1D70..$1E1D80    ; $3C9D70-$3C9D7F (16 bytes)  zero fill after the 15 16-byte rows of the $29:C7FF table ($9C80-$9D6F) up to the $9D80 rows of $29:C7BF (nothing reads it)
-BIN_3C9D80:
+SMB3_LoadMapPalettes_Data:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E1D80..$1E1E00    ; $3C9D80-$3C9DFF (128 bytes)
-BIN_3C9E00:
+SMB3_LoadMapPalettes_Data_2:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E1E00..$1E1E80    ; $3C9E00-$3C9E7F (128 bytes)
-BIN_3C9E80:
+SMB3_LoadMapPalettes_Data_3:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E1E80..$1E1F00    ; $3C9E80-$3C9EFF (128 bytes)
-BIN_3C9F00:
+SMB3_LoadMapPalettes_Data_4:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E1F00..$1E1F80    ; $3C9F00-$3C9F7F (128 bytes)
-BIN_3C9F80:
+SMB3_LoadMapPalettes_Data_5:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E1F80..$1E2000    ; $3C9F80-$3C9FFF (128 bytes)
-BIN_3CA000:
+SMB3_LoadMapPalettes_Data_6:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E2000..$1E2080    ; $3CA000-$3CA07F (128 bytes)
-BIN_3CA080:
+SMB3_LoadMapPalettes_Data_7:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E2080..$1E2100    ; $3CA080-$3CA0FF (128 bytes)
-BIN_3CA100:
+SMB3_LoadPalettesBody_Data_4:
 ; bin, 32 bytes (exact); from MVN at $29C844
   incbin "!baserom":$1E2100..$1E2120    ; $3CA100-$3CA11F (32 bytes)
-BIN_3CA120:
+SMB3_LoadPalettesBody_Data_5:
 ; bin, 224 bytes (exact); from MVN at $29C8B4, MVN at $20C675
   incbin "!baserom":$1E2120..$1E2200    ; $3CA120-$3CA1FF (224 bytes)
   incbin "!baserom":$1E2200..$1E23A0    ; $3CA200-$3CA39F (416 bytes)
-BIN_3CA3A0:
+SMB3_LoadMapPalettes_Data_8:
 ; bin, 96 bytes (exact); from MVN at $29CC1E
   incbin "!baserom":$1E23A0..$1E2400    ; $3CA3A0-$3CA3FF (96 bytes)
-BIN_3CA400:
+SMB3_ClearPalBufCopy3CA400_Data:
 ; bin, 128 bytes (exact); from MVN at $20B07C, MVN at $22E66B, MVN at $29CF6E ...
   incbin "!baserom":$1E2400..$1E243E    ; $3CA400-$3CA43D (62 bytes)
-DATA_3CA43E:
+SMB3_InitPaletteFadeFrom3CA400_7F943ETable:
   incbin "!baserom":$1E243E..$1E245E    ; $3CA43E-$3CA45D (32 bytes)
-DATA_3CA45E:
+SMB3_InitPaletteFadeFrom3CA400_7F945ETable:
   incbin "!baserom":$1E245E..$1E2480    ; $3CA45E-$3CA47F (34 bytes)
-BIN_3CA480:
+SMB3_InitPaletteFadeFrom3CA400_Data:
 ; bin, 128 bytes (exact); from MVN at $29CF7A, contains $3CA4C0 (bin)
   incbin "!baserom":$1E2480..$1E2500    ; $3CA480-$3CA4FF (128 bytes)
-BIN_3CA500:
+SMB3_LoadPalettesTS02Set16_Data:
 ; bin, 224 bytes (exact); from MVN at $29CB88
   incbin "!baserom":$1E2500..$1E25E0    ; $3CA500-$3CA5DF (224 bytes)
   incbin "!baserom":$1E25E0..$1E2600    ; $3CA5E0-$3CA5FF (32 bytes)
-BIN_3CA600:
+SMB3_LoadLevelPalettes_Data_17:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2600..$1E2640    ; $3CA600-$3CA63F (64 bytes)
-BIN_3CA640:
+SMB3_LoadLevelPalettes_Data_18:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2640..$1E2680    ; $3CA640-$3CA67F (64 bytes)
-BIN_3CA680:
+SMB3_LoadLevelPalettes_Data_19:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2680..$1E26C0    ; $3CA680-$3CA6BF (64 bytes)
-BIN_3CA6C0:
+SMB3_LoadLevelPalettes_Data_20:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E26C0..$1E2700    ; $3CA6C0-$3CA6FF (64 bytes)
-BIN_3CA700:
+SMB3_LoadLevelPalettes_Data_21:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2700..$1E2740    ; $3CA700-$3CA73F (64 bytes)
-BIN_3CA740:
+SMB3_LoadLevelPalettes_Data_22:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2740..$1E2780    ; $3CA740-$3CA77F (64 bytes)
-BIN_3CA780:
+SMB3_LoadLevelPalettes_Data_23:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2780..$1E27C0    ; $3CA780-$3CA7BF (64 bytes)
-BIN_3CA7C0:
+SMB3_LoadLevelPalettes_Data_24:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E27C0..$1E2800    ; $3CA7C0-$3CA7FF (64 bytes)
-BIN_3CA800:
+SMB3_LoadLevelPalettes_Data_25:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2800..$1E2840    ; $3CA800-$3CA83F (64 bytes)
-BIN_3CA840:
+SMB3_LoadLevelPalettes_Data_26:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2840..$1E2880    ; $3CA840-$3CA87F (64 bytes)
-BIN_3CA880:
+SMB3_LoadLevelPalettes_Data_27:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2880..$1E28C0    ; $3CA880-$3CA8BF (64 bytes)
-BIN_3CA8C0:
+SMB3_LoadLevelPalettes_Data_28:
 ; bin, 64 bytes (exact); from MVN at $29CB16, MVN at $20C681
   incbin "!baserom":$1E28C0..$1E2900    ; $3CA8C0-$3CA8FF (64 bytes)
-BIN_3CA900:
+SMB3_LoadLevelPalettes_Data_29:
 ; bin, 32 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2900..$1E2920    ; $3CA900-$3CA91F (32 bytes)
-BIN_3CA920:
+SMB3_LoadPalettesFixedSet_Data_3:
 ; bin, 32 bytes (exact); from MVN at $29CCC0
   incbin "!baserom":$1E2920..$1E2940    ; $3CA920-$3CA93F (32 bytes)
-BIN_3CA940:
+SMB3_LoadLevelPalettes_Data_30:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2940..$1E2980    ; $3CA940-$3CA97F (64 bytes)
-BIN_3CA980:
+SMB3_LoadLevelPalettes_Data_31:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2980..$1E29C0    ; $3CA980-$3CA9BF (64 bytes)
-BIN_3CA9C0:
+SMB3_LoadLevelPalettes_Data_32:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E29C0..$1E2A00    ; $3CA9C0-$3CA9FF (64 bytes)
-BIN_3CAA00:
+SMB3_LoadLevelPalettes_Data_33:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2A00..$1E2A40    ; $3CAA00-$3CAA3F (64 bytes)
-BIN_3CAA40:
+SMB3_LoadLevelPalettes_Data_34:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2A40..$1E2A80    ; $3CAA40-$3CAA7F (64 bytes)
-BIN_3CAA80:
+SMB3_LoadLevelPalettes_Data_35:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2A80..$1E2AC0    ; $3CAA80-$3CAABF (64 bytes)
-BIN_3CAAC0:
+SMB3_LoadLevelPalettes_Data_36:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2AC0..$1E2B00    ; $3CAAC0-$3CAAFF (64 bytes)
-BIN_3CAB00:
+SMB3_LoadLevelPalettes_Data_37:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2B00..$1E2B40    ; $3CAB00-$3CAB3F (64 bytes)
-BIN_3CAB40:
+SMB3_LoadLevelPalettes_Data_38:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2B40..$1E2B80    ; $3CAB40-$3CAB7F (64 bytes)
-BIN_3CAB80:
+SMB3_LoadLevelPalettes_Data_39:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2B80..$1E2BC0    ; $3CAB80-$3CABBF (64 bytes)
-BIN_3CABC0:
+SMB3_LoadLevelPalettes_Data_40:
 ; bin, 64 bytes (exact); from MVN at $29CB16
   incbin "!baserom":$1E2BC0..$1E2C00    ; $3CABC0-$3CABFF (64 bytes)
-BIN_3CAC00:
+SMB3_ClearPalBufCopy3CAC00_Data:
 ; bin, 256 bytes (exact); from MVN at $20B0DD, MVN at $29CEAA
   incbin "!baserom":$1E2C00..$1E2D00    ; $3CAC00-$3CACFF (256 bytes)
-BIN_3CAD00:
+SMB3_CopyScenePalettesTo7F9400_Data:
 ; bin, 256 bytes (exact); from MVN at $29CEAA
   incbin "!baserom":$1E2D00..$1E2E00    ; $3CAD00-$3CADFF (256 bytes)
-BIN_3CAE00:
+SMB3_CopyScenePalettesTo7F9400_Data_2:
 ; bin, 256 bytes (exact); from MVN at $29CEAA
   incbin "!baserom":$1E2E00..$1E2F00    ; $3CAE00-$3CAEFF (256 bytes)
-BIN_3CAF00:
+SMB3_CopyScenePalettesTo7F9400_Data_3:
 ; bin, 256 bytes (exact); from MVN at $29CEAA
   incbin "!baserom":$1E2F00..$1E3000    ; $3CAF00-$3CAFFF (256 bytes)
-BIN_3CB000:
+SMB3_CopyScenePalettesTo7F9400_Data_4:
 ; bin, 256 bytes (exact); from MVN at $29CEAA
   incbin "!baserom":$1E3000..$1E3100    ; $3CB000-$3CB0FF (256 bytes)
-BIN_3CB100:
+SMB3_CopyScenePalettesTo7F9400_Data_5:
 ; bin, 256 bytes (exact); from MVN at $29CEAA
   incbin "!baserom":$1E3100..$1E3200    ; $3CB100-$3CB1FF (256 bytes)
-BIN_3CB200:
+SMB3_CopyScenePalettesTo7F9400_Data_6:
 ; bin, 256 bytes (exact); from MVN at $29CEAA
   incbin "!baserom":$1E3200..$1E3300    ; $3CB200-$3CB2FF (256 bytes)
-BIN_3CB300:
+SMB3_CopyScenePalettesTo7F9400_Data_7:
 ; bin, 256 bytes (exact); from MVN at $29CEAA
   incbin "!baserom":$1E3300..$1E3400    ; $3CB300-$3CB3FF (256 bytes)
-DATA_3CB400:
+Shell_SetupScreen_Palette:
   incbin "!baserom":$1E3400..$1E3600    ; $3CB400-$3CB5FF (512 bytes)  shell game-select palette: Shell_ScreenPalettePtrs ($00:8903) entry 1, DMA_ROMToWRAM at $00:8594 (512 bytes to $7F:9200)
   incbin "!baserom":$1E3600..$1E4600    ; $3CB600-$3CC5FF (4096 bytes)
-DATA_3CC600:
+SMB3_Ending_PartB_Init_PackedData:
   incbin "!baserom":$1E4600..$1E4F40    ; $3CC600-$3CCF3F (2368 bytes)  SMB3 compressed stream (SMB3_Decompress format, $FF end), LDX #$C6/LDY #$3C -> SMB3_DecompressTo7E6000 at $20:CD7B
-DATA_3CCF40:
+SMB3_Ending_PartB_Init_PackedData_Plus940:
   incbin "!baserom":$1E4F40..$1E5000    ; $3CCF40-$3CCFFF (192 bytes)  $FF fill after the compressed stream ending at $3C:CF3F, up to $3C:D000 (nothing reads it)
-DATA_3CD000:
+SMB3_Ending_PartB_Init_PackedData_2:
   incbin "!baserom":$1E5000..$1E5753    ; $3CD000-$3CD752 (1875 bytes)  SMB3 compressed stream, LDX #$D0/LDY #$3C -> SMB3_DecompressTo7E8000 at $20:CD85
-DATA_3CD753:
+SMB3_Ending_PartB_Init_PackedData_2_Plus753:
   incbin "!baserom":$1E5753..$1E5800    ; $3CD753-$3CD7FF (173 bytes)  $FF fill after the compressed stream ending at $3C:D752, up to $3C:D800 (nothing reads it)
-DATA_3CD800:
+SMB3_LoadBGMap3CD800ToVRAM1000_PackedData:
   incbin "!baserom":$1E5800..$1E60D5    ; $3CD800-$3CE0D4 (2261 bytes)  SMB3 compressed stream, SMB3_LoadBGMap3CD800ToVRAM1000 ($22:E576)
-DATA_3CE0D5:
+SMB3_LoadBGMap3CD800ToVRAM1000_PackedData_Plus8D5:
   incbin "!baserom":$1E60D5..$1E6100    ; $3CE0D5-$3CE0FF (43 bytes)  $FF fill after the compressed stream ending at $3C:E0D4, up to $3C:E100 (nothing reads it)
-DATA_3CE100:
+SMB3_BG3Type0B_Load_PackedData:
   incbin "!baserom":$1E6100..$1E65AA    ; $3CE100-$3CE5A9 (1194 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type0B_Load ($22:E4F5)
-DATA_3CE5AA:
+SMB3_BG3Type0B_Load_PackedData_Plus4AA:
   incbin "!baserom":$1E65AA..$1E6600    ; $3CE5AA-$3CE5FF (86 bytes)  $FF fill after the compressed stream ending at $3C:E5A9, up to $3C:E600 (nothing reads it)
-DATA_3CE600:
+SMB3_BG3Type0F_Load_PackedData:
   incbin "!baserom":$1E6600..$1E699A    ; $3CE600-$3CE999 (922 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type0F_Load ($22:E64D)
-DATA_3CE99A:
+SMB3_BG3Type0F_Load_PackedData_Plus39A:
   incbin "!baserom":$1E699A..$1E6A00    ; $3CE99A-$3CE9FF (102 bytes)  $FF fill after the compressed stream ending at $3C:E999, up to $3C:EA00 (nothing reads it)
-DATA_3CEA00:
+SMB3_BG3Type02_Load_PackedData:
   incbin "!baserom":$1E6A00..$1E6C26    ; $3CEA00-$3CEC25 (550 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type02_Load ($22:E2E4); emulator saw $20:A26A-$20:A288 read exactly $3C:EA00-$3C:EC25
-DATA_3CEC26:
+SMB3_BG3Type02_Load_PackedData_Plus226:
   incbin "!baserom":$1E6C26..$1E6D00    ; $3CEC26-$3CECFF (218 bytes)  $FF fill after the compressed stream ending at $3C:EC25, up to $3C:ED00 (nothing reads it)
-DATA_3CED00:
+SMB3_BG3Type05_Load_PackedData:
   incbin "!baserom":$1E6D00..$1E6E6C    ; $3CED00-$3CEE6B (364 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type05_Load/SMB3_BG3Type06_Load ($22:E483/$22:E499)
-DATA_3CEE6C:
+SMB3_BG3Type05_Load_PackedData_Plus16C:
   incbin "!baserom":$1E6E6C..$1E6F00    ; $3CEE6C-$3CEEFF (148 bytes)  $FF fill after the compressed stream ending at $3C:EE6B, up to $3C:EF00 (nothing reads it)
-DATA_3CEF00:
+SMB3_BG3Type08_Load_PackedData:
   incbin "!baserom":$1E6F00..$1E79A2    ; $3CEF00-$3CF9A1 (2722 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type08_Load/SMB3_BG3Type09_Load ($22:E4B1/$22:E4D1); the stream includes a "NAK1989 S-CG-CADVer1.23" tool string as literal bytes and ends with $E5 $FF $FF $FF at $3C:F99E
   incbin "!baserom":$1E79A2..$1E8000    ; $3CF9A2-$3CFFFF (1630 bytes)

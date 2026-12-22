@@ -9,6 +9,6 @@
 
 org $3B8000
 
-BIN_3B8000:
+Shell_UploadBootSPC_Data_2:
 ; bin, 32768 bytes (exact); from call at $008ABB, contains $3BA251 (spc)
   incbin "!baserom":$1D8000..$1E0000    ; $3B8000-$3BFFFF (32768 bytes)

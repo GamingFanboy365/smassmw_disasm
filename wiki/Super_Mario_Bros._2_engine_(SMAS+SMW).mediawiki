@@ -37,7 +37,7 @@ Two entry points in front of it set the brightness shadow <code>$FE</code> first
 == NMI ==
 <code>SMB2_NMI</code> (<code>$11:921E</code>) forces blank, turns HDMA off and uploads the animated tiles (<code>SMB2_NMI_UploadAnimatedTiles</code>, <code>$13:8B2A</code>: to VRAM <code>$6000</code> by the frame counter <code>$10</code>, when <code>$0217</code> is set). Then:
 * '''Lag frame''': if <code>$0154</code> is not 0 the main code has not reached its wait yet; <code>SMB2_NMI_LagFrame</code> (<code>$11:9216</code>) writes only the brightness and PPU registers.
-* Otherwise it sends OAM from <code>$0400</code> (with the high table packed first), the screen-wipe tilemap buffer at <code>$7F:F600</code> and the palette at <code>$0B00</code> when <code>$02A9</code> is set (<code>SMB2_NMI_DMAOAMAndBuffers</code>, <code>$11:937D</code>), and queued graphics.
+* Otherwise it sends OAM from <code>$0800</code> (with the high table packed first), the screen-wipe tilemap buffer at <code>$7F:F600</code> and the palette at <code>$0B00</code> when <code>$02A9</code> is set (<code>SMB2_NMI_DMAOAMAndBuffers</code>, <code>$11:937D</code>), and queued graphics.
 * The '''NMI mode''' is in bits 7 and 6 of <code>$0100</code> (set for example by <code>SMB2_SetNMIMode_C0</code>, <code>$11:8890</code>):
 ** bit 7 clear: only the list at <code>[$F0]</code> chosen by <code>SMB2_WaitForNMI</code> (<code>SMB2_NMI_IndirectBufferOnly</code>, <code>$11:9204</code>);
 ** <code>$80</code>: no tile uploads, only brightness and registers (<code>SMB2_NMI_NoUploads</code>, <code>$11:91F0</code>);

@@ -17,7 +17,7 @@ SMW_Map16Shared:
   incbin "!baserom":$160000..$160A70    ; $2C8000-$2C8A6F (2672 bytes)  334 shared tiles at $8000+8n (count = set bits of the $35:81BB bitmap)
 SMW_Map16Tileset0Extra:
   incbin "!baserom":$160A70..$160AB0    ; $2C8A70-$2C8AAF (64 bytes)  8 tiles for tilesets 0 and 7: $35:8295 points tiles $1C4-$1C7 and $1EC-$1EF at $8A70+8n
-DATA_2C8AB0:
+SMW_BuildLayer1Column_Data:
   incbin "!baserom":$160AB0..$160B70    ; $2C8AB0-$2C8B6F (192 bytes)  24 Map16 tiles (8 bytes = 4 tilemap words each) between SMW_Map16Tileset0Extra and SMW_Map16TilesetA: read through the $0FBE tile pointers as [$0A],y by $35:8A6E-$8A83 and $35:8B4E-$8B65 when levels draw (emulator: pointers $8AC0/$8AB0 for tiles $E1/$F1 in level $000, $8B58/$8B48 for $158/$168 in level $0D0; 152 of 192 bytes read over all 512 levels)
 SMW_Map16TilesetA:
   incbin "!baserom":$160B70..$161100    ; $2C8B70-$2C90FF (1424 bytes)  178 tiles for tilesets 0, 7, $0C (base $8B70 in SMW_Map16TilesetBase)
@@ -34,7 +34,7 @@ SMW_RunExtendedObject:
   LDA.b $59                             ; $2CA108
   TAX                                   ; $2CA10A
   JSL SMW_JumpEngineLong                ; $2CA10B
-DATA_2CA10F:
+SMW_RunExtendedObject_Ptrs:
   dl SMW_ExtObj_ScreenExit              ; $2CA10F
   dl SMW_ExtObj_ScreenJump              ; $2CA112
   dl $000000                            ; $2CA115
@@ -301,7 +301,7 @@ SMW_RunStandardObject:
   SEP.b #$30                            ; $2CA415  JSL SMW_JumpEngineLong on tileset $1931
   LDA.w $1931                           ; $2CA417
   JSL SMW_JumpEngineLong                ; $2CA41A
-DATA_2CA41E:
+SMW_RunStandardObject_Ptrs:
   dl SMW_RunObjTS0                      ; $2CA41E
   dl SMW_RunObjTS1                      ; $2CA421
   dl SMW_RunObjTS2                      ; $2CA424
@@ -323,7 +323,7 @@ SMW_RunObjTS0:
   DEX                                   ; $2CA44F
   TXA                                   ; $2CA450
   JSL SMW_JumpEngineLong                ; $2CA451
-DATA_2CA455:
+SMW_RunObjTS0_Ptrs:
   dl SMW_ObjFillRectangle               ; $2CA455
   dl SMW_ObjFillRectangle               ; $2CA458
   dl SMW_ObjFillRectangle               ; $2CA45B
@@ -417,7 +417,7 @@ SMW_ExtObj_ScreenJump:
   STA.w $1928                           ; $2CA541
   STA.w $1BA1                           ; $2CA544
   RTS                                   ; $2CA547
-DATA_2CA548:
+SMW_ExtObj_PlaceSingleTile_Temp0CTable:
 ; data, 51 bytes (extent guessed); from read at $2CA5BF
   incbin "!baserom":$162548..$16257B    ; $2CA548-$2CA57A (51 bytes)  read at $2C:A5BF LDA $2CA548,x; table; emulator reads every table to its end
 SMW_ExtObj_10:
@@ -428,9 +428,9 @@ SMW_ExtObj_10:
 SMW_ExtObj_PlaceSingleTile:
   STA.b $00                             ; $2CA57F  ext. objects $10+/$17: tile $2CA548[n]; $18-$1C skipped when bit $13BF set in $1F3C/$1FEE; item memory check -> tile $132
   CPX.b #$18                            ; $2CA581
-  BCC CODE_2CA5B1                       ; $2CA583
+  BCC SMW_ExtObj_PlaceSingleTile_CallObjSetHighByte0; $2CA583
   CPX.b #$1D                            ; $2CA585
-  BCS CODE_2CA5B1                       ; $2CA587
+  BCS SMW_ExtObj_PlaceSingleTile_CallObjSetHighByte0; $2CA587
   LDA.w $13BF                           ; $2CA589
   LSR                                   ; $2CA58C
   LSR                                   ; $2CA58D
@@ -441,50 +441,50 @@ SMW_ExtObj_PlaceSingleTile:
   TAX                                   ; $2CA595
   LDA.b $00                             ; $2CA596
   CMP.b #$08                            ; $2CA598
-  BNE CODE_2CA5A7                       ; $2CA59A
+  BNE SMW_ExtObj_PlaceSingleTile_CheckOWProgress; $2CA59A
   LDA.w $1FEE,y                         ; $2CA59C
-  AND.l DATA_2CA8A6,x                   ; $2CA59F
-  BEQ CODE_2CA5B1                       ; $2CA5A3
-  BRA CODE_2CA5B0                       ; $2CA5A5
-CODE_2CA5A7:
+  AND.l SMW_ExtObj_PlaceSingleTile_Table,x; $2CA59F
+  BEQ SMW_ExtObj_PlaceSingleTile_CallObjSetHighByte0; $2CA5A3
+  BRA SMW_ExtObj_PlaceSingleTile_Return ; $2CA5A5
+SMW_ExtObj_PlaceSingleTile_CheckOWProgress:
   LDA.w $1F3C,y                         ; $2CA5A7
-  AND.l DATA_2CA8A6,x                   ; $2CA5AA
-  BEQ CODE_2CA5B1                       ; $2CA5AE
-CODE_2CA5B0:
+  AND.l SMW_ExtObj_PlaceSingleTile_Table,x; $2CA5AA
+  BEQ SMW_ExtObj_PlaceSingleTile_CallObjSetHighByte0; $2CA5AE
+SMW_ExtObj_PlaceSingleTile_Return:
   RTS                                   ; $2CA5B0
-CODE_2CA5B1:
+SMW_ExtObj_PlaceSingleTile_CallObjSetHighByte0:
   LDY.b $57                             ; $2CA5B1
   JSR SMW_ObjSetHighByte0               ; $2CA5B3
   LDX.b $00                             ; $2CA5B6
   CPX.b #$13                            ; $2CA5B8
-  BMI CODE_2CA5BF                       ; $2CA5BA
+  BMI SMW_ExtObj_PlaceSingleTile_SetTemp0C; $2CA5BA
   JSR SMW_ObjSetHighByte1               ; $2CA5BC
-CODE_2CA5BF:
-  LDA.l DATA_2CA548,x                   ; $2CA5BF
+SMW_ExtObj_PlaceSingleTile_SetTemp0C:
+  LDA.l SMW_ExtObj_PlaceSingleTile_Temp0CTable,x; $2CA5BF
   STA.b $0C                             ; $2CA5C3
   CPX.b #$01                            ; $2CA5C5
-  BEQ CODE_2CA5F0                       ; $2CA5C7
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5C7
   CPX.b #$07                            ; $2CA5C9
-  BEQ CODE_2CA5F0                       ; $2CA5CB
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5CB
   CPX.b #$32                            ; $2CA5CD
-  BEQ CODE_2CA5F0                       ; $2CA5CF
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5CF
   CPX.b #$26                            ; $2CA5D1
-  BEQ CODE_2CA5F0                       ; $2CA5D3
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5D3
   CPX.b #$1B                            ; $2CA5D5
-  BNE CODE_2CA648                       ; $2CA5D7
+  BNE SMW_ExtObj_PlaceSingleTile_SetMap16Data; $2CA5D7
   TYA                                   ; $2CA5D9
   AND.b #$0F                            ; $2CA5DA
   CMP.b #$01                            ; $2CA5DC
-  BEQ CODE_2CA5F0                       ; $2CA5DE
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5DE
   CMP.b #$04                            ; $2CA5E0
-  BEQ CODE_2CA5F0                       ; $2CA5E2
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5E2
   CMP.b #$07                            ; $2CA5E4
-  BEQ CODE_2CA5F0                       ; $2CA5E6
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5E6
   CMP.b #$0A                            ; $2CA5E8
-  BEQ CODE_2CA5F0                       ; $2CA5EA
+  BEQ SMW_ExtObj_PlaceSingleTile_SetTemp08; $2CA5EA
   CMP.b #$0D                            ; $2CA5EC
-  BNE CODE_2CA648                       ; $2CA5EE
-CODE_2CA5F0:
+  BNE SMW_ExtObj_PlaceSingleTile_SetMap16Data; $2CA5EE
+SMW_ExtObj_PlaceSingleTile_SetTemp08:
   TXA                                   ; $2CA5F0
   PHA                                   ; $2CA5F1
   TYA                                   ; $2CA5F2
@@ -492,10 +492,10 @@ CODE_2CA5F0:
   LDX.w $13BE                           ; $2CA5F4
   LDA.b #$F8                            ; $2CA5F7
   CLC                                   ; $2CA5F9
-  ADC.l DATA_2CA8AE,x                   ; $2CA5FA
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp08Table,x; $2CA5FA
   STA.b $08                             ; $2CA5FE
   LDA.b #$19                            ; $2CA600
-  ADC.l DATA_2CA8B1,x                   ; $2CA602
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp09Table,x; $2CA602
   STA.b $09                             ; $2CA606
   LDA.w $1BA1                           ; $2CA608
   ASL                                   ; $2CA60B
@@ -503,48 +503,48 @@ CODE_2CA5F0:
   STA.b $0E                             ; $2CA60D
   LDA.b $0A                             ; $2CA60F
   AND.b #$10                            ; $2CA611
-  BEQ CODE_2CA61B                       ; $2CA613
+  BEQ SMW_ExtObj_PlaceSingleTile_Test   ; $2CA613
   LDA.b $0E                             ; $2CA615
   ORA.b #$02                            ; $2CA617
   STA.b $0E                             ; $2CA619
-CODE_2CA61B:
+SMW_ExtObj_PlaceSingleTile_Test:
   TYA                                   ; $2CA61B
   AND.b #$08                            ; $2CA61C
-  BEQ CODE_2CA626                       ; $2CA61E
+  BEQ SMW_ExtObj_PlaceSingleTile_CheckTemp0F; $2CA61E
   LDA.b $0E                             ; $2CA620
   ORA.b #$01                            ; $2CA622
   STA.b $0E                             ; $2CA624
-CODE_2CA626:
+SMW_ExtObj_PlaceSingleTile_CheckTemp0F:
   LDA.b $57                             ; $2CA626
   AND.b #$07                            ; $2CA628
   TAX                                   ; $2CA62A
   LDY.b $0E                             ; $2CA62B
   LDA.b ($08),y                         ; $2CA62D
-  AND.l DATA_2CA8A6,x                   ; $2CA62F
+  AND.l SMW_ExtObj_PlaceSingleTile_Table,x; $2CA62F
   STA.b $0F                             ; $2CA633
   PLA                                   ; $2CA635
   TAY                                   ; $2CA636
   PLA                                   ; $2CA637
   TAX                                   ; $2CA638
   LDA.b $0F                             ; $2CA639
-  BEQ CODE_2CA648                       ; $2CA63B
+  BEQ SMW_ExtObj_PlaceSingleTile_SetMap16Data; $2CA63B
   CPX.b #$07                            ; $2CA63D
-  BEQ CODE_2CA64C                       ; $2CA63F
+  BEQ SMW_ExtObj_PlaceSingleTile_Return_2; $2CA63F
   JSR SMW_ObjSetHighByte1               ; $2CA641
   LDA.b #$32                            ; $2CA644
   STA.b $0C                             ; $2CA646
-CODE_2CA648:
+SMW_ExtObj_PlaceSingleTile_SetMap16Data:
   LDA.b $0C                             ; $2CA648
   STA.b [$6B],y                         ; $2CA64A
-CODE_2CA64C:
+SMW_ExtObj_PlaceSingleTile_Return_2:
   RTS                                   ; $2CA64C
 SMW_ExtObj_17:
   LDA.b #$32                            ; $2CA64D
   JMP SMW_ExtObj_PlaceSingleTile        ; $2CA64F
-DATA_2CA652:
+SMW_ExtObj_42_Table:
 ; data, 2 bytes (extent guessed); from read at $2CA660
   incbin "!baserom":$162652..$162654    ; $2CA652-$2CA653 (2 bytes)  read at $2C:A660, up to the next known address; not read in the emulator runs
-DATA_2CA654:
+SMW_ExtObj_42_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CA667
   incbin "!baserom":$162654..$162656    ; $2CA654-$2CA655 (2 bytes)  read at $2C:A667, up to the next known address; not read in the emulator runs
 SMW_ExtObj_42:
@@ -554,13 +554,13 @@ SMW_ExtObj_42:
   SBC.b #$42                            ; $2CA65A
   TAX                                   ; $2CA65C
   JSR SMW_ObjSetHighByte1               ; $2CA65D
-  LDA.l DATA_2CA652,x                   ; $2CA660
+  LDA.l SMW_ExtObj_42_Table,x           ; $2CA660
   JSR SMW_ObjStoreTileStepRight         ; $2CA664
-  LDA.l DATA_2CA654,x                   ; $2CA667
+  LDA.l SMW_ExtObj_42_Table_2,x         ; $2CA667
   STA.b [$6B],y                         ; $2CA66B
   JSR SMW_ObjSetHighByte1               ; $2CA66D
   RTS                                   ; $2CA670
-DATA_2CA671:
+SMW_ExtObj_44_Table:
 ; data, 2 bytes (extent guessed); from read at $2CA67A
   incbin "!baserom":$162671..$162673    ; $2CA671-$2CA672 (2 bytes)  read at $2C:A67A LDA $2CA671,x; table; emulator reads every byte
 SMW_ExtObj_44:
@@ -569,7 +569,7 @@ SMW_ExtObj_44:
   SEC                                   ; $2CA676
   SBC.b #$44                            ; $2CA677
   TAX                                   ; $2CA679
-  LDA.l DATA_2CA671,x                   ; $2CA67A
+  LDA.l SMW_ExtObj_44_Table,x           ; $2CA67A
   STA.b [$6B],y                         ; $2CA67E
   JSR SMW_ObjSetHighByte1               ; $2CA680
   JSR SMW_ObjStepDown                   ; $2CA683
@@ -581,9 +581,9 @@ SMW_ExtObj_46:
   LDX.w $13BF                           ; $2CA68E
   LDA.l $001EA2,x                       ; $2CA691
   AND.b #$40                            ; $2CA695
-  BNE CODE_2CA6B0                       ; $2CA697
+  BNE SMW_ExtObj_46_Return              ; $2CA697
   LDA.w $13CE                           ; $2CA699
-  BNE CODE_2CA6B0                       ; $2CA69C
+  BNE SMW_ExtObj_46_Return              ; $2CA69C
   LDY.b $57                             ; $2CA69E
   DEY                                   ; $2CA6A0
   JSR SMW_ObjSetHighByte0               ; $2CA6A1
@@ -592,7 +592,7 @@ SMW_ExtObj_46:
   JSR SMW_ObjSetHighByte0               ; $2CA6A9
   LDA.b #$38                            ; $2CA6AC
   STA.b [$6B],y                         ; $2CA6AE
-CODE_2CA6B0:
+SMW_ExtObj_46_Return:
   RTS                                   ; $2CA6B0
 
 SMW_ObjSavePointer:
@@ -612,10 +612,10 @@ SMW_ObjRestorePointer:
   LDA.w $1928                           ; $2CA6C6
   STA.w $1BA1                           ; $2CA6C9
   RTS                                   ; $2CA6CC
-DATA_2CA6CD:
+SMW_ExtObj_47_Table:
 ; data, 2 bytes (extent guessed); from read at $2CA6DB
   incbin "!baserom":$1626CD..$1626CF    ; $2CA6CD-$2CA6CE (2 bytes)  read at $2C:A6DB, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_2CA6CF:
+SMW_ExtObj_47_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CA6E7
   incbin "!baserom":$1626CF..$1626D1    ; $2CA6CF-$2CA6D0 (2 bytes)  read at $2C:A6E7, up to the next known address; 1 of 2 bytes read in the emulator
 SMW_ExtObj_47:
@@ -625,14 +625,14 @@ SMW_ExtObj_47:
   SBC.b #$47                            ; $2CA6D5
   TAX                                   ; $2CA6D7
   JSR SMW_ObjSetHighByte0               ; $2CA6D8
-  LDA.l DATA_2CA6CD,x                   ; $2CA6DB
+  LDA.l SMW_ExtObj_47_Table,x           ; $2CA6DB
   STA.b [$6B],y                         ; $2CA6DF
   JSR SMW_ObjStepDown                   ; $2CA6E1
   JSR SMW_ObjSetHighByte0               ; $2CA6E4
-  LDA.l DATA_2CA6CF,x                   ; $2CA6E7
+  LDA.l SMW_ExtObj_47_Table_2,x         ; $2CA6E7
   STA.b [$6B],y                         ; $2CA6EB
   RTS                                   ; $2CA6ED
-DATA_2CA6EE:
+SMW_ExtObj_82_Table:
 ; data, 45 bytes (extent guessed); from read at $2CA731
   incbin "!baserom":$1626EE..$16271B    ; $2CA6EE-$2CA71A (45 bytes)  read at $2C:A731 LDA $2CA6EE,x; table; emulator reads every byte
 SMW_ExtObj_82:
@@ -643,22 +643,22 @@ SMW_ExtObj_82:
   STA.b $01                             ; $2CA723
   LDX.b #$00                            ; $2CA725
   JSR SMW_ObjSavePointer                ; $2CA727
-CODE_2CA72A:
+SMW_ExtObj_82_Loop:
   LDA.b $00                             ; $2CA72A
   STA.b $02                             ; $2CA72C
-CODE_2CA72E:
+SMW_ExtObj_82_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CA72E
-  LDA.l DATA_2CA6EE,x                   ; $2CA731
+  LDA.l SMW_ExtObj_82_Table,x           ; $2CA731
   JSR SMW_ObjStoreTileSkip25            ; $2CA735
   INX                                   ; $2CA738
   DEC.b $02                             ; $2CA739
-  BPL CODE_2CA72E                       ; $2CA73B
+  BPL SMW_ExtObj_82_Loop_2              ; $2CA73B
   JSR SMW_ObjRestorePointer             ; $2CA73D
   JSR SMW_ObjStepDown                   ; $2CA740
   DEC.b $01                             ; $2CA743
-  BPL CODE_2CA72A                       ; $2CA745
+  BPL SMW_ExtObj_82_Loop                ; $2CA745
   RTS                                   ; $2CA747
-DATA_2CA748:
+SMW_ExtObj_83_Table:
 ; data, 24 bytes (extent guessed); from read at $2CA776
   incbin "!baserom":$162748..$162760    ; $2CA748-$2CA75F (24 bytes)  read at $2C:A776 LDA $2CA748,x; table; emulator reads every byte
 SMW_ExtObj_83:
@@ -669,88 +669,88 @@ SMW_ExtObj_83:
   STA.b $01                             ; $2CA768
   LDX.b #$00                            ; $2CA76A
   JSR SMW_ObjSavePointer                ; $2CA76C
-CODE_2CA76F:
+SMW_ExtObj_83_Loop:
   LDA.b $00                             ; $2CA76F
   STA.b $02                             ; $2CA771
-CODE_2CA773:
+SMW_ExtObj_83_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CA773
-  LDA.l DATA_2CA748,x                   ; $2CA776
+  LDA.l SMW_ExtObj_83_Table,x           ; $2CA776
   JSR SMW_ObjStoreTileSkip25            ; $2CA77A
   INX                                   ; $2CA77D
   DEC.b $02                             ; $2CA77E
-  BPL CODE_2CA773                       ; $2CA780
+  BPL SMW_ExtObj_83_Loop_2              ; $2CA780
   JSR SMW_ObjRestorePointer             ; $2CA782
   JSR SMW_ObjStepDown                   ; $2CA785
   DEC.b $01                             ; $2CA788
-  BPL CODE_2CA76F                       ; $2CA78A
+  BPL SMW_ExtObj_83_Loop                ; $2CA78A
   RTS                                   ; $2CA78C
 
 SMW_ObjStoreTileSkip25:
   STA.b $0F                             ; $2CA78D  tile $25 = leave cell; tiles $49-$53 get +1/+2 unless the cell holds $25/$49
   CMP.b #$25                            ; $2CA78F
-  BNE CODE_2CA796                       ; $2CA791
+  BNE SMW_ObjStoreTileSkip25_Test       ; $2CA791
   JMP SMW_ObjStepRight                  ; $2CA793
-CODE_2CA796:
+SMW_ObjStoreTileSkip25_Test:
   CMP.b #$49                            ; $2CA796
-  BCC CODE_2CA7AC                       ; $2CA798
+  BCC SMW_ObjStoreTileSkip25_GoToObjStoreTileStepRight; $2CA798
   CMP.b #$54                            ; $2CA79A
-  BCC CODE_2CA7AC                       ; $2CA79C
+  BCC SMW_ObjStoreTileSkip25_GoToObjStoreTileStepRight; $2CA79C
   LDA.b [$6B],y                         ; $2CA79E
   CMP.b #$25                            ; $2CA7A0
-  BEQ CODE_2CA7AC                       ; $2CA7A2
+  BEQ SMW_ObjStoreTileSkip25_GoToObjStoreTileStepRight; $2CA7A2
   CMP.b #$49                            ; $2CA7A4
-  BEQ CODE_2CA7AA                       ; $2CA7A6
+  BEQ SMW_ObjStoreTileSkip25_IncTemp0F  ; $2CA7A6
   INC.b $0F                             ; $2CA7A8
-CODE_2CA7AA:
+SMW_ObjStoreTileSkip25_IncTemp0F:
   INC.b $0F                             ; $2CA7AA
-CODE_2CA7AC:
+SMW_ObjStoreTileSkip25_GoToObjStoreTileStepRight:
   LDA.b $0F                             ; $2CA7AC
   JMP SMW_ObjStoreTileStepRight         ; $2CA7AE
-DATA_2CA7B1:
+SMW_ExtObj_4A_Table:
 ; data, 16 bytes (extent guessed); from read at $2CA7CC
   incbin "!baserom":$1627B1..$1627C1    ; $2CA7B1-$2CA7C0 (16 bytes)  tiles of extended object $4A (SMW_ExtObj_4A): 4 per row, read at $2C:A7CC with X = 0 until X = $10
 SMW_ExtObj_4A:
   LDY.b $57                             ; $2CA7C1
   LDX.b #$00                            ; $2CA7C3
   JSR SMW_ObjSavePointer                ; $2CA7C5
-CODE_2CA7C8:
+SMW_ExtObj_4A_Loop:
   LDA.b #$03                            ; $2CA7C8
   STA.b $02                             ; $2CA7CA
-CODE_2CA7CC:
-  LDA.l DATA_2CA7B1,x                   ; $2CA7CC
+SMW_ExtObj_4A_Loop_2:
+  LDA.l SMW_ExtObj_4A_Table,x           ; $2CA7CC
   JSR SMW_ObjStoreTileStepRight         ; $2CA7D0
   INX                                   ; $2CA7D3
   DEC.b $02                             ; $2CA7D4
-  BPL CODE_2CA7CC                       ; $2CA7D6
+  BPL SMW_ExtObj_4A_Loop_2              ; $2CA7D6
   JSR SMW_ObjRestorePointer             ; $2CA7D8
   JSR SMW_ObjStepDown                   ; $2CA7DB
   CPX.b #$10                            ; $2CA7DE
-  BNE CODE_2CA7C8                       ; $2CA7E0
+  BNE SMW_ExtObj_4A_Loop                ; $2CA7E0
   RTS                                   ; $2CA7E2
-DATA_2CA7E3:
+SMW_ExtObj_86_Table:
 ; data, 4 bytes (extent guessed); from read at $2CA7F1
   incbin "!baserom":$1627E3..$1627E7    ; $2CA7E3-$2CA7E6 (4 bytes)  read at $2C:A7F1 LDA $2CA7E3,x; table; emulator reads every byte
 SMW_ExtObj_86:
   LDY.b $57                             ; $2CA7E7
   LDX.b #$00                            ; $2CA7E9
   JSR SMW_ObjSavePointer                ; $2CA7EB
-CODE_2CA7EE:
+SMW_ExtObj_86_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CA7EE
-  LDA.l DATA_2CA7E3,x                   ; $2CA7F1
+  LDA.l SMW_ExtObj_86_Table,x           ; $2CA7F1
   JSR SMW_ObjStoreTileStepRight         ; $2CA7F5
   INX                                   ; $2CA7F8
   TXA                                   ; $2CA7F9
   AND.b #$01                            ; $2CA7FA
-  BNE CODE_2CA7EE                       ; $2CA7FC
+  BNE SMW_ExtObj_86_Loop                ; $2CA7FC
   JSR SMW_ObjRestorePointer             ; $2CA7FE
   JSR SMW_ObjStepDown                   ; $2CA801
   CPX.b #$04                            ; $2CA804
-  BNE CODE_2CA7EE                       ; $2CA806
+  BNE SMW_ExtObj_86_Loop                ; $2CA806
   RTS                                   ; $2CA808
-DATA_2CA809:
+SMW_ExtObj_91_Table:
 ; data, 2 bytes (extent guessed); from read at $2CA817
   incbin "!baserom":$162809..$16280B    ; $2CA809-$2CA80A (2 bytes)  read at $2C:A817 LDA $2CA809,x, $2C:A823 LDA $2CA80B,x; 2 tables; emulator reads every byte
-DATA_2CA80B:
+SMW_ExtObj_91_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CA823
   incbin "!baserom":$16280B..$16280D    ; $2CA80B-$2CA80C (2 bytes)
 SMW_ExtObj_91:
@@ -760,11 +760,11 @@ SMW_ExtObj_91:
   SBC.b #$91                            ; $2CA811
   TAX                                   ; $2CA813
   JSR SMW_ObjSetHighByte1               ; $2CA814
-  LDA.l DATA_2CA809,x                   ; $2CA817
+  LDA.l SMW_ExtObj_91_Table,x           ; $2CA817
   STA.b [$6B],y                         ; $2CA81B
   JSR SMW_ObjStepDownPage2              ; $2CA81D
   JSR SMW_ObjSetHighByte1               ; $2CA820
-  LDA.l DATA_2CA80B,x                   ; $2CA823
+  LDA.l SMW_ExtObj_91_Table_2,x         ; $2CA823
   STA.b [$6B],y                         ; $2CA827
   RTS                                   ; $2CA829
 
@@ -774,24 +774,24 @@ SMW_ObjStepDownPage2:
   ADC.b #$10                            ; $2CA82D
   STA.b $57                             ; $2CA82F
   TAY                                   ; $2CA831
-  BCC CODE_2CA83D                       ; $2CA832
+  BCC SMW_ObjStepDownPage2_Return       ; $2CA832
   LDA.b $6C                             ; $2CA834
   CLC                                   ; $2CA836
   ADC.b #$02                            ; $2CA837
   STA.b $6C                             ; $2CA839
   STA.b $6F                             ; $2CA83B
-CODE_2CA83D:
+SMW_ObjStepDownPage2_Return:
   RTS                                   ; $2CA83D
-DATA_2CA83E:
+SMW_ExtObj_93_Table:
 ; data, 2 bytes (extent guessed); from read at $2CA850
   incbin "!baserom":$16283E..$162840    ; $2CA83E-$2CA83F (2 bytes)  read at $2C:A850 LDA $2CA83E,x, $2C:A85A LDA $2CA840,x, $2C:A866 LDA $2CA842,x, $2C:A870 LDA $2CA844,x; 4 tables; emulator reads every byte
-DATA_2CA840:
+SMW_ExtObj_93_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CA85A
   incbin "!baserom":$162840..$162842    ; $2CA840-$2CA841 (2 bytes)
-DATA_2CA842:
+SMW_ExtObj_93_Table_3:
 ; data, 2 bytes (extent guessed); from read at $2CA866
   incbin "!baserom":$162842..$162844    ; $2CA842-$2CA843 (2 bytes)
-DATA_2CA844:
+SMW_ExtObj_93_Table_4:
 ; data, 2 bytes (extent guessed); from read at $2CA870
   incbin "!baserom":$162844..$162846    ; $2CA844-$2CA845 (2 bytes)
 SMW_ExtObj_93:
@@ -801,26 +801,26 @@ SMW_ExtObj_93:
   SBC.b #$93                            ; $2CA84A
   TAX                                   ; $2CA84C
   JSR SMW_ObjSetHighByte1               ; $2CA84D
-  LDA.l DATA_2CA83E,x                   ; $2CA850
+  LDA.l SMW_ExtObj_93_Table,x           ; $2CA850
   JSR SMW_ObjStoreTileStepRight         ; $2CA854
   JSR SMW_ObjSetHighByte1               ; $2CA857
-  LDA.l DATA_2CA840,x                   ; $2CA85A
+  LDA.l SMW_ExtObj_93_Table_2,x         ; $2CA85A
   STA.b [$6B],y                         ; $2CA85E
   JSR SMW_ObjStepDownPage2              ; $2CA860
   JSR SMW_ObjSetHighByte1               ; $2CA863
-  LDA.l DATA_2CA842,x                   ; $2CA866
+  LDA.l SMW_ExtObj_93_Table_3,x         ; $2CA866
   JSR SMW_ObjStoreTileStepRight         ; $2CA86A
   JSR SMW_ObjSetHighByte1               ; $2CA86D
-  LDA.l DATA_2CA844,x                   ; $2CA870
+  LDA.l SMW_ExtObj_93_Table_4,x         ; $2CA870
   STA.b [$6B],y                         ; $2CA874
   RTS                                   ; $2CA876
-DATA_2CA877:
+SMW_ExtObj_95_Table:
 ; data, 2 bytes (extent guessed); from read at $2CA887
   incbin "!baserom":$162877..$162879    ; $2CA877-$2CA878 (2 bytes)  read at $2C:A887 LDA $2CA877,x, $2C:A893 LDA $2CA879,x, $2C:A89F LDA $2CA87B,x; 3 tables; emulator reads every byte
-DATA_2CA879:
+SMW_ExtObj_95_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CA893
   incbin "!baserom":$162879..$16287B    ; $2CA879-$2CA87A (2 bytes)
-DATA_2CA87B:
+SMW_ExtObj_95_Table_3:
 ; data, 2 bytes (extent guessed); from read at $2CA89F
   incbin "!baserom":$16287B..$16287D    ; $2CA87B-$2CA87C (2 bytes)
 SMW_ExtObj_95:
@@ -830,27 +830,27 @@ SMW_ExtObj_95:
   SBC.b #$95                            ; $2CA881
   TAX                                   ; $2CA883
   JSR SMW_ObjSetHighByte1               ; $2CA884
-  LDA.l DATA_2CA877,x                   ; $2CA887
+  LDA.l SMW_ExtObj_95_Table,x           ; $2CA887
   STA.b [$6B],y                         ; $2CA88B
   JSR SMW_ObjStepDownPage2              ; $2CA88D
   JSR SMW_ObjSetHighByte1               ; $2CA890
-  LDA.l DATA_2CA879,x                   ; $2CA893
+  LDA.l SMW_ExtObj_95_Table_2,x         ; $2CA893
   STA.b [$6B],y                         ; $2CA897
   JSR SMW_ObjStepDownPage2              ; $2CA899
   JSR SMW_ObjSetHighByte1               ; $2CA89C
-  LDA.l DATA_2CA87B,x                   ; $2CA89F
+  LDA.l SMW_ExtObj_95_Table_3,x         ; $2CA89F
   STA.b [$6B],y                         ; $2CA8A3
   RTS                                   ; $2CA8A5
-DATA_2CA8A6:
+SMW_ExtObj_PlaceSingleTile_Table:
 ; data, 8 bytes (extent guessed); from read at $2CA59F
   incbin "!baserom":$1628A6..$1628AE    ; $2CA8A6-$2CA8AD (8 bytes)  read at $2C:A59F AND $2CA8A6,x, $2C:A5AA AND $2CA8A6,x, $2C:A5FA ADC $2CA8AE,x, $2C:A602 ADC $2CA8B1,x and 12 more; 4 tables; emulator reads every table to its end
-DATA_2CA8AE:
+SMW_ExtObj_PlaceSingleTile_Temp08Table:
 ; data, 3 bytes (extent guessed); from read at $2CA5FA
   incbin "!baserom":$1628AE..$1628B1    ; $2CA8AE-$2CA8B0 (3 bytes)
-DATA_2CA8B1:
+SMW_ExtObj_PlaceSingleTile_Temp09Table:
 ; data, 3 bytes (extent guessed); from read at $2CA602
   incbin "!baserom":$1628B1..$1628B4    ; $2CA8B1-$2CA8B3 (3 bytes)
-DATA_2CA8B4:
+SMW_ObjFillRectangle_TileLoop_Temp0CTable:
 ; data, 15 bytes (extent guessed); from read at $2CA92E
   incbin "!baserom":$1628B4..$1628C3    ; $2CA8B4-$2CA8C2 (15 bytes)
 
@@ -870,7 +870,7 @@ SMW_ObjFillRectangle:
 
 SMW_ObjFillRectangle_TileLoop:
   CPX.b #$04                            ; $2CA8D8
-  BNE CODE_2CA92E                       ; $2CA8DA
+  BNE SMW_ObjFillRectangle_TileLoop_CallObjSetHighByte0; $2CA8DA
   TXA                                   ; $2CA8DC
   PHA                                   ; $2CA8DD
   TYA                                   ; $2CA8DE
@@ -878,10 +878,10 @@ SMW_ObjFillRectangle_TileLoop:
   LDX.w $13BE                           ; $2CA8E0
   LDA.b #$F8                            ; $2CA8E3
   CLC                                   ; $2CA8E5
-  ADC.l DATA_2CA8AE,x                   ; $2CA8E6
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp08Table,x; $2CA8E6
   STA.b $08                             ; $2CA8EA
   LDA.b #$19                            ; $2CA8EC
-  ADC.l DATA_2CA8B1,x                   ; $2CA8EE
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp09Table,x; $2CA8EE
   STA.b $09                             ; $2CA8F2
   LDA.w $1BA1                           ; $2CA8F4
   ASL                                   ; $2CA8F7
@@ -889,41 +889,41 @@ SMW_ObjFillRectangle_TileLoop:
   STA.b $0E                             ; $2CA8F9
   LDA.b $0A                             ; $2CA8FB
   AND.b #$10                            ; $2CA8FD
-  BEQ CODE_2CA907                       ; $2CA8FF
+  BEQ SMW_ObjFillRectangle_TileLoop_Test; $2CA8FF
   LDA.b $0E                             ; $2CA901
   ORA.b #$02                            ; $2CA903
   STA.b $0E                             ; $2CA905
-CODE_2CA907:
+SMW_ObjFillRectangle_TileLoop_Test:
   TYA                                   ; $2CA907
   AND.b #$08                            ; $2CA908
-  BEQ CODE_2CA912                       ; $2CA90A
+  BEQ SMW_ObjFillRectangle_TileLoop_CheckTemp0F; $2CA90A
   LDA.b $0E                             ; $2CA90C
   ORA.b #$01                            ; $2CA90E
   STA.b $0E                             ; $2CA910
-CODE_2CA912:
+SMW_ObjFillRectangle_TileLoop_CheckTemp0F:
   TYA                                   ; $2CA912
   AND.b #$07                            ; $2CA913
   TAX                                   ; $2CA915
   LDY.b $0E                             ; $2CA916
   LDA.b ($08),y                         ; $2CA918
-  AND.l DATA_2CA8A6,x                   ; $2CA91A
+  AND.l SMW_ExtObj_PlaceSingleTile_Table,x; $2CA91A
   STA.b $0F                             ; $2CA91E
   PLA                                   ; $2CA920
   TAY                                   ; $2CA921
   PLA                                   ; $2CA922
   TAX                                   ; $2CA923
   LDA.b $0F                             ; $2CA924
-  BEQ CODE_2CA92E                       ; $2CA926
+  BEQ SMW_ObjFillRectangle_TileLoop_CallObjSetHighByte0; $2CA926
   JSR SMW_ObjStepRight                  ; $2CA928
   JMP SMW_ObjFillRectangle_NextTile     ; $2CA92B
-CODE_2CA92E:
-  LDA.l DATA_2CA8B4,x                   ; $2CA92E
+SMW_ObjFillRectangle_TileLoop_CallObjSetHighByte0:
+  LDA.l SMW_ObjFillRectangle_TileLoop_Temp0CTable,x; $2CA92E
   STA.b $0C                             ; $2CA932
   JSR SMW_ObjSetHighByte0               ; $2CA934
   CPX.b #$07                            ; $2CA937
-  BMI CODE_2CA93E                       ; $2CA939
+  BMI SMW_ObjFillRectangle_TileLoop_CallObjStoreTileStepRight; $2CA939
   JSR SMW_ObjSetHighByte1               ; $2CA93B
-CODE_2CA93E:
+SMW_ObjFillRectangle_TileLoop_CallObjStoreTileStepRight:
   LDA.b $0C                             ; $2CA93E
   JSR SMW_ObjStoreTileStepRight         ; $2CA940
 
@@ -936,9 +936,9 @@ SMW_ObjFillRectangle_NextTile:
   LDA.b $00                             ; $2CA94F
   STA.b $02                             ; $2CA951
   DEC.b $01                             ; $2CA953
-  BMI CODE_2CA95A                       ; $2CA955
+  BMI SMW_ObjFillRectangle_NextTile_Return; $2CA955
   JMP SMW_ObjFillRectangle_TileLoop     ; $2CA957
-CODE_2CA95A:
+SMW_ObjFillRectangle_NextTile_Return:
   RTS                                   ; $2CA95A
 
 SMW_ObjStoreTileStepRight:
@@ -948,7 +948,7 @@ SMW_ObjStepRight:
   INY                                   ; $2CA95D  INY; on a 16-column wrap moves pointers +$1B0 to the next screen
   TYA                                   ; $2CA95E
   AND.b #$0F                            ; $2CA95F
-  BNE CODE_2CA97C                       ; $2CA961
+  BNE SMW_ObjStepRight_Return           ; $2CA961
   LDA.b $6B                             ; $2CA963
   CLC                                   ; $2CA965
   ADC.b #$B0                            ; $2CA966
@@ -962,7 +962,7 @@ SMW_ObjStepRight:
   LDA.b $57                             ; $2CA977
   AND.b #$F0                            ; $2CA979
   TAY                                   ; $2CA97B
-CODE_2CA97C:
+SMW_ObjStepRight_Return:
   RTS                                   ; $2CA97C
 
 SMW_ObjStepDown:
@@ -971,7 +971,7 @@ SMW_ObjStepDown:
   ADC.b #$10                            ; $2CA980
   STA.b $57                             ; $2CA982
   TAY                                   ; $2CA984
-  BCC CODE_2CA991                       ; $2CA985
+  BCC SMW_ObjCarryPointerHigh_Return    ; $2CA985
 
 SMW_ObjCarryPointerHigh:
   LDA.b $6C                             ; $2CA987  $6C/$6F += carry
@@ -979,7 +979,7 @@ SMW_ObjCarryPointerHigh:
   STA.b $6C                             ; $2CA98B
   STA.b $6F                             ; $2CA98D
   STA.b $05                             ; $2CA98F
-CODE_2CA991:
+SMW_ObjCarryPointerHigh_Return:
   RTS                                   ; $2CA991
 
 SMW_ObjStepDownLeft:
@@ -987,22 +987,22 @@ SMW_ObjStepDownLeft:
   CLC                                   ; $2CA994
   ADC.b #$0F                            ; $2CA995
   TAY                                   ; $2CA997
-  BCC CODE_2CA99D                       ; $2CA998
+  BCC SMW_ObjStepDownLeft_Test          ; $2CA998
   JSR SMW_ObjCarryPointerHigh           ; $2CA99A
-CODE_2CA99D:
+SMW_ObjStepDownLeft_Test:
   TYA                                   ; $2CA99D
   AND.b #$0F                            ; $2CA99E
   CMP.b #$0F                            ; $2CA9A0
-  BNE CODE_2CA9B1                       ; $2CA9A2
+  BNE SMW_ObjStepDownLeft_Set57         ; $2CA9A2
   TYA                                   ; $2CA9A4
   CLC                                   ; $2CA9A5
   ADC.b #$10                            ; $2CA9A6
   TAY                                   ; $2CA9A8
-  BCC CODE_2CA9AE                       ; $2CA9A9
+  BCC SMW_ObjStepDownLeft_CallObjPrevScreen; $2CA9A9
   JSR SMW_ObjCarryPointerHigh           ; $2CA9AB
-CODE_2CA9AE:
+SMW_ObjStepDownLeft_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CA9AE
-CODE_2CA9B1:
+SMW_ObjStepDownLeft_Set57:
   STY.b $57                             ; $2CA9B1
   RTS                                   ; $2CA9B3
 
@@ -1011,22 +1011,22 @@ SMW_ObjStepDownRight:
   CLC                                   ; $2CA9B6
   ADC.b #$11                            ; $2CA9B7
   TAY                                   ; $2CA9B9
-  BCC CODE_2CA9BF                       ; $2CA9BA
+  BCC SMW_ObjStepDownRight_Test         ; $2CA9BA
   JSR SMW_ObjCarryPointerHigh           ; $2CA9BC
-CODE_2CA9BF:
+SMW_ObjStepDownRight_Test:
   TYA                                   ; $2CA9BF
   AND.b #$0F                            ; $2CA9C0
   CMP.b #$01                            ; $2CA9C2
-  BPL CODE_2CA9D3                       ; $2CA9C4
+  BPL SMW_ObjStepDownRight_Set57        ; $2CA9C4
   TYA                                   ; $2CA9C6
   SEC                                   ; $2CA9C7
   SBC.b #$10                            ; $2CA9C8
   TAY                                   ; $2CA9CA
-  BCS CODE_2CA9D0                       ; $2CA9CB
+  BCS SMW_ObjStepDownRight_CallObjNextScreen; $2CA9CB
   JSR SMW_ObjCarryPointerHigh           ; $2CA9CD
-CODE_2CA9D0:
+SMW_ObjStepDownRight_CallObjNextScreen:
   JSR SMW_ObjNextScreen                 ; $2CA9D0
-CODE_2CA9D3:
+SMW_ObjStepDownRight_Set57:
   STY.b $57                             ; $2CA9D3
   RTS                                   ; $2CA9D5
 
@@ -1069,16 +1069,16 @@ SMW_ObjSetHighByte0:
   LDA.b #$00                            ; $2CAA0D  [$6E],y = $00
   STA.b [$6E],y                         ; $2CAA0F
   RTS                                   ; $2CAA11
-DATA_2CAA12:
+SMW_Obj_0F_Table:
 ; data, 5 bytes (extent guessed); from read at $2CAA3F
   incbin "!baserom":$162A12..$162A17    ; $2CAA12-$2CAA16 (5 bytes)  read at $2C:AA3F LDA $2CAA12,x, $2C:AA49 LDA $2CAA17,x, $2C:AA93 LDA $2CAA1C,x, $2C:AA9D LDA $2CAA21,x; 4 tables, each to the next table; emulator reads 8 of 20 bytes
-DATA_2CAA17:
+SMW_Obj_0F_Table_2:
 ; data, 5 bytes (extent guessed); from read at $2CAA49
   incbin "!baserom":$162A17..$162A1C    ; $2CAA17-$2CAA1B (5 bytes)
-DATA_2CAA1C:
+SMW_Obj_0F_NextRow_Table:
 ; data, 5 bytes (extent guessed); from read at $2CAA93
   incbin "!baserom":$162A1C..$162A21    ; $2CAA1C-$2CAA20 (5 bytes)
-DATA_2CAA21:
+SMW_Obj_0F_NextRow_Table_2:
 ; data, 5 bytes (extent guessed); from read at $2CAA9D
   incbin "!baserom":$162A21..$162A26    ; $2CAA21-$2CAA25 (5 bytes)
 SMW_Obj_0F:
@@ -1094,17 +1094,17 @@ SMW_Obj_0F:
   TAX                                   ; $2CAA34
   JSR SMW_ObjSavePointer                ; $2CAA35
   CPX.b #$03                            ; $2CAA38
-  BPL CODE_2CAA52                       ; $2CAA3A
+  BPL SMW_Obj_0F_Loop                   ; $2CAA3A
   JSR SMW_ObjSetHighByte1               ; $2CAA3C
-  LDA.l DATA_2CAA12,x                   ; $2CAA3F
+  LDA.l SMW_Obj_0F_Table,x              ; $2CAA3F
   JSR SMW_ObjStoreTileStepRight         ; $2CAA43
   JSR SMW_ObjSetHighByte1               ; $2CAA46
-  LDA.l DATA_2CAA17,x                   ; $2CAA49
+  LDA.l SMW_Obj_0F_Table_2,x            ; $2CAA49
   STA.b [$6B],y                         ; $2CAA4D
   JMP SMW_Obj_0F_NextRow                ; $2CAA4F
-CODE_2CAA52:
+SMW_Obj_0F_Loop:
   CPX.b #$05                            ; $2CAA52
-  BNE CODE_2CAA68                       ; $2CAA54
+  BNE SMW_Obj_0F_Loop_2                 ; $2CAA54
   JSR SMW_ObjSetHighByte1               ; $2CAA56
   LDA.b #$68                            ; $2CAA59
   JSR SMW_ObjStoreTileStepRight         ; $2CAA5B
@@ -1112,7 +1112,7 @@ CODE_2CAA52:
   LDA.b #$69                            ; $2CAA61
   STA.b [$6B],y                         ; $2CAA63
   JMP SMW_Obj_0F_NextRow                ; $2CAA65
-CODE_2CAA68:
+SMW_Obj_0F_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CAA68
   LDA.b #$35                            ; $2CAA6B
   JSR SMW_ObjStoreTileStepRight         ; $2CAA6D
@@ -1124,29 +1124,29 @@ SMW_Obj_0F_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CAA77
   JSR SMW_ObjStepDown                   ; $2CAA7A
   CPX.b #$05                            ; $2CAA7D
-  BEQ CODE_2CAA85                       ; $2CAA7F
+  BEQ SMW_Obj_0F_NextRow_CheckTemp00    ; $2CAA7F
   CPX.b #$02                            ; $2CAA81
-  BPL CODE_2CAA8C                       ; $2CAA83
-CODE_2CAA85:
+  BPL SMW_Obj_0F_NextRow_CheckTemp00_2  ; $2CAA83
+SMW_Obj_0F_NextRow_CheckTemp00:
   DEC.b $00                             ; $2CAA85
-  BPL CODE_2CAA52                       ; $2CAA87
+  BPL SMW_Obj_0F_Loop                   ; $2CAA87
   JMP SMW_Obj_0F_Return                 ; $2CAA89
-CODE_2CAA8C:
+SMW_Obj_0F_NextRow_CheckTemp00_2:
   DEC.b $00                             ; $2CAA8C
-  BNE CODE_2CAA68                       ; $2CAA8E
+  BNE SMW_Obj_0F_Loop_2                 ; $2CAA8E
   JSR SMW_ObjSetHighByte1               ; $2CAA90
-  LDA.l DATA_2CAA1C,x                   ; $2CAA93
+  LDA.l SMW_Obj_0F_NextRow_Table,x      ; $2CAA93
   JSR SMW_ObjStoreTileStepRight         ; $2CAA97
   JSR SMW_ObjSetHighByte1               ; $2CAA9A
-  LDA.l DATA_2CAA21,x                   ; $2CAA9D
+  LDA.l SMW_Obj_0F_NextRow_Table_2,x    ; $2CAA9D
   STA.b [$6B],y                         ; $2CAAA1
 
 SMW_Obj_0F_Return:
   RTS                                   ; $2CAAA3
-DATA_2CAAA4:
+SMW_Obj_10_Table:
 ; data, 8 bytes (extent guessed); from read at $2CAAD0
   incbin "!baserom":$162AA4..$162AAC    ; $2CAAA4-$2CAAAB (8 bytes)  read at $2C:AAD0 LDA $2CAAA4,x, $2C:AADD LDA $2CAAAC,x, $2C:AAF6 LDA $2CAAA4,x; 2 tables; emulator reads every byte
-DATA_2CAAAC:
+SMW_Obj_10_Table_2:
 ; data, 8 bytes (extent guessed); from read at $2CAADD
   incbin "!baserom":$162AAC..$162AB4    ; $2CAAAC-$2CAAB3 (8 bytes)
 SMW_Obj_10:
@@ -1162,29 +1162,29 @@ SMW_Obj_10:
   LSR                                   ; $2CAAC4
   TAX                                   ; $2CAAC5
   JSR SMW_ObjSavePointer                ; $2CAAC6
-CODE_2CAAC9:
+SMW_Obj_10_Loop:
   CPX.b #$04                            ; $2CAAC9
-  BPL CODE_2CAADA                       ; $2CAACB
+  BPL SMW_Obj_10_Loop_2                 ; $2CAACB
   JSR SMW_ObjSetHighByte1               ; $2CAACD
-  LDA.l DATA_2CAAA4,x                   ; $2CAAD0
+  LDA.l SMW_Obj_10_Table,x              ; $2CAAD0
   JSR SMW_ObjStoreTileStepRight         ; $2CAAD4
   JMP SMW_Obj_10_NextTile               ; $2CAAD7
-CODE_2CAADA:
+SMW_Obj_10_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CAADA
-  LDA.l DATA_2CAAAC,x                   ; $2CAADD
+  LDA.l SMW_Obj_10_Table_2,x            ; $2CAADD
   JSR SMW_ObjStoreTileStepRight         ; $2CAAE1
 
 SMW_Obj_10_NextTile:
   CPX.b #$04                            ; $2CAAE4
-  BPL CODE_2CAAEF                       ; $2CAAE6
+  BPL SMW_Obj_10_NextTile_CheckTemp01   ; $2CAAE6
   DEC.b $01                             ; $2CAAE8
-  BPL CODE_2CAADA                       ; $2CAAEA
+  BPL SMW_Obj_10_Loop_2                 ; $2CAAEA
   JMP SMW_Obj_10_NextRow                ; $2CAAEC
-CODE_2CAAEF:
+SMW_Obj_10_NextTile_CheckTemp01:
   DEC.b $01                             ; $2CAAEF
-  BNE CODE_2CAAC9                       ; $2CAAF1
+  BNE SMW_Obj_10_Loop                   ; $2CAAF1
   JSR SMW_ObjSetHighByte1               ; $2CAAF3
-  LDA.l DATA_2CAAA4,x                   ; $2CAAF6
+  LDA.l SMW_Obj_10_Table,x              ; $2CAAF6
   STA.b [$6B],y                         ; $2CAAFA
 
 SMW_Obj_10_NextRow:
@@ -1195,7 +1195,7 @@ SMW_Obj_10_NextRow:
   INX                                   ; $2CAB06
   TXA                                   ; $2CAB07
   AND.b #$01                            ; $2CAB08
-  BNE CODE_2CAAC9                       ; $2CAB0A
+  BNE SMW_Obj_10_Loop                   ; $2CAB0A
   RTS                                   ; $2CAB0C
 SMW_Obj_11:
   LDY.b $57                             ; $2CAB0D
@@ -1210,21 +1210,21 @@ SMW_Obj_11:
   STA.b [$6B],y                         ; $2CAB1B
   JSR SMW_ObjStepDown                   ; $2CAB1D
   DEX                                   ; $2CAB20
-  BMI CODE_2CAB3D                       ; $2CAB21
+  BMI SMW_Obj_11_Return                 ; $2CAB21
   JSR SMW_ObjSetHighByte1               ; $2CAB23
   LDA.b #$42                            ; $2CAB26
   STA.b [$6B],y                         ; $2CAB28
   JSR SMW_ObjStepDown                   ; $2CAB2A
   DEX                                   ; $2CAB2D
-  BMI CODE_2CAB3D                       ; $2CAB2E
-CODE_2CAB30:
+  BMI SMW_Obj_11_Return                 ; $2CAB2E
+SMW_Obj_11_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CAB30
   LDA.b #$43                            ; $2CAB33
   STA.b [$6B],y                         ; $2CAB35
   JSR SMW_ObjStepDown                   ; $2CAB37
   DEX                                   ; $2CAB3A
-  BPL CODE_2CAB30                       ; $2CAB3B
-CODE_2CAB3D:
+  BPL SMW_Obj_11_Loop                   ; $2CAB3B
+SMW_Obj_11_Return:
   RTS                                   ; $2CAB3D
 SMW_Obj_12:
   LDA.b $59                             ; $2CAB3E
@@ -1238,7 +1238,7 @@ SMW_Obj_12_Mod10:
   JMP SMW_Obj_12_Mod10                  ; $2CAB49
 SMW_RunSlopeObject:
   JSL SMW_JumpEngineLong                ; $2CAB4C  object $12: JSL SMW_JumpEngineLong on ($59 & $0F) mod 10
-DATA_2CAB50:
+SMW_RunSlopeObject_Ptrs:
   dl SMW_SlopeObj_00                    ; $2CAB50
   dl SMW_SlopeObj_01                    ; $2CAB53
   dl SMW_SlopeObj_02                    ; $2CAB56
@@ -1273,7 +1273,7 @@ SMW_SlopeObj_00_RowLoop:
   JSR SMW_ObjStoreTileBlend             ; $2CAB92
   DEX                                   ; $2CAB95
   DEX                                   ; $2CAB96
-  BMI CODE_2CABB8                       ; $2CAB97
+  BMI SMW_SlopeObj_00_NextTile_CallObjRestorePointer; $2CAB97
 
 SMW_SlopeObj_00_BodyLoop:
   JSR SMW_ObjSetHighByte1               ; $2CAB99
@@ -1284,46 +1284,46 @@ SMW_SlopeObj_00_BodyLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CABA6
   DEX                                   ; $2CABA9
   JMP SMW_SlopeObj_00_NextTile          ; $2CABAA
-CODE_2CABAD:
+SMW_SlopeObj_00_NextTile_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CABAD
   LDA.b #$3F                            ; $2CABB0
   JSR SMW_ObjStoreTileStepRight         ; $2CABB2
 
 SMW_SlopeObj_00_NextTile:
   DEX                                   ; $2CABB5
-  BPL CODE_2CABAD                       ; $2CABB6
-CODE_2CABB8:
+  BPL SMW_SlopeObj_00_NextTile_Loop     ; $2CABB6
+SMW_SlopeObj_00_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CABB8
   INC.b $02                             ; $2CABBB
   INC.b $02                             ; $2CABBD
   DEC.b $00                             ; $2CABBF
-  BEQ CODE_2CABEC                       ; $2CABC1
-  BPL CODE_2CABC8                       ; $2CABC3
+  BEQ SMW_SlopeObj_00_NextTile_CallObjStepDown; $2CABC1
+  BPL SMW_SlopeObj_00_NextTile_Check57  ; $2CABC3
   JMP SMW_SlopeObj_00_Return            ; $2CABC5
-CODE_2CABC8:
+SMW_SlopeObj_00_NextTile_Check57:
   LDA.b $57                             ; $2CABC8
   CLC                                   ; $2CABCA
   ADC.b #$0E                            ; $2CABCB
   TAY                                   ; $2CABCD
-  BCC CODE_2CABD3                       ; $2CABCE
+  BCC SMW_SlopeObj_00_NextTile_Test     ; $2CABCE
   JSR SMW_ObjCarryPointerHigh           ; $2CABD0
-CODE_2CABD3:
+SMW_SlopeObj_00_NextTile_Test:
   TYA                                   ; $2CABD3
   AND.b #$0F                            ; $2CABD4
   CMP.b #$0E                            ; $2CABD6
-  BMI CODE_2CABE7                       ; $2CABD8
+  BMI SMW_SlopeObj_00_NextTile_Set57    ; $2CABD8
   TYA                                   ; $2CABDA
   CLC                                   ; $2CABDB
   ADC.b #$10                            ; $2CABDC
   TAY                                   ; $2CABDE
-  BCC CODE_2CABE4                       ; $2CABDF
+  BCC SMW_SlopeObj_00_NextTile_CallObjPrevScreen; $2CABDF
   JSR SMW_ObjCarryPointerHigh           ; $2CABE1
-CODE_2CABE4:
+SMW_SlopeObj_00_NextTile_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CABE4
-CODE_2CABE7:
+SMW_SlopeObj_00_NextTile_Set57:
   STY.b $57                             ; $2CABE7
   JMP SMW_SlopeObj_00_RowLoop           ; $2CABE9
-CODE_2CABEC:
+SMW_SlopeObj_00_NextTile_CallObjStepDown:
   LDX.b $02                             ; $2CABEC
   DEX                                   ; $2CABEE
   DEX                                   ; $2CABEF
@@ -1332,10 +1332,10 @@ CODE_2CABEC:
 
 SMW_SlopeObj_00_Return:
   RTS                                   ; $2CABF6
-DATA_2CABF7:
+SMW_ObjStoreTileBlend_Limit:
 ; data, 3 bytes (extent guessed); from read at $2CAC05
   incbin "!baserom":$162BF7..$162BFA    ; $2CABF7-$2CABF9 (3 bytes)  read at $2C:AC05 CMP $2CABF7,x, $2C:AC14 ADC $2CABFA,x; 2 tables; emulator reads every byte
-DATA_2CABFA:
+SMW_ObjStoreTileBlend_Temp0CTable:
 ; data, 3 bytes (extent guessed); from read at $2CAC14
   incbin "!baserom":$162BFA..$162BFD    ; $2CABFA-$2CABFC (3 bytes)
 
@@ -1345,16 +1345,16 @@ SMW_ObjStoreTileBlend:
   PHA                                   ; $2CAC00
   LDX.b #$02                            ; $2CAC01
   LDA.b [$6B],y                         ; $2CAC03
-CODE_2CAC05:
-  CMP.l DATA_2CABF7,x                   ; $2CAC05
-  BEQ CODE_2CAC11                       ; $2CAC09
+SMW_ObjStoreTileBlend_Loop:
+  CMP.l SMW_ObjStoreTileBlend_Limit,x   ; $2CAC05
+  BEQ SMW_ObjStoreTileBlend_SetTemp0C   ; $2CAC09
   DEX                                   ; $2CAC0B
-  BPL CODE_2CAC05                       ; $2CAC0C
+  BPL SMW_ObjStoreTileBlend_Loop        ; $2CAC0C
   JMP SMW_ObjStoreTileBlend_Store       ; $2CAC0E
-CODE_2CAC11:
+SMW_ObjStoreTileBlend_SetTemp0C:
   LDA.b $0C                             ; $2CAC11
   CLC                                   ; $2CAC13
-  ADC.l DATA_2CABFA,x                   ; $2CAC14
+  ADC.l SMW_ObjStoreTileBlend_Temp0CTable,x; $2CAC14
   STA.b $0C                             ; $2CAC18
 
 SMW_ObjStoreTileBlend_Store:
@@ -1383,50 +1383,50 @@ SMW_SlopeObj_01_RowLoop:
 
 SMW_SlopeObj_01_BodyLoop:
   DEX                                   ; $2CAC3E
-  BMI CODE_2CAC57                       ; $2CAC3F
+  BMI SMW_SlopeObj_01_NextTile_CallObjRestorePointer; $2CAC3F
   JSR SMW_ObjSetHighByte1               ; $2CAC41
   LDA.b #$E2                            ; $2CAC44
   JSR SMW_ObjStoreTileStepRight         ; $2CAC46
   JMP SMW_SlopeObj_01_NextTile          ; $2CAC49
-CODE_2CAC4C:
+SMW_SlopeObj_01_NextTile_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CAC4C
   LDA.b #$3F                            ; $2CAC4F
   JSR SMW_ObjStoreTileStepRight         ; $2CAC51
 
 SMW_SlopeObj_01_NextTile:
   DEX                                   ; $2CAC54
-  BPL CODE_2CAC4C                       ; $2CAC55
-CODE_2CAC57:
+  BPL SMW_SlopeObj_01_NextTile_Loop     ; $2CAC55
+SMW_SlopeObj_01_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CAC57
   INC.b $02                             ; $2CAC5A
   DEC.b $00                             ; $2CAC5C
-  BEQ CODE_2CAC89                       ; $2CAC5E
-  BPL CODE_2CAC65                       ; $2CAC60
+  BEQ SMW_SlopeObj_01_NextTile_CallObjStepDown; $2CAC5E
+  BPL SMW_SlopeObj_01_NextTile_Check57  ; $2CAC60
   JMP SMW_SlopeObj_01_Return            ; $2CAC62
-CODE_2CAC65:
+SMW_SlopeObj_01_NextTile_Check57:
   LDA.b $57                             ; $2CAC65
   CLC                                   ; $2CAC67
   ADC.b #$0F                            ; $2CAC68
   TAY                                   ; $2CAC6A
-  BCC CODE_2CAC70                       ; $2CAC6B
+  BCC SMW_SlopeObj_01_NextTile_Test     ; $2CAC6B
   JSR SMW_ObjCarryPointerHigh           ; $2CAC6D
-CODE_2CAC70:
+SMW_SlopeObj_01_NextTile_Test:
   TYA                                   ; $2CAC70
   AND.b #$0F                            ; $2CAC71
   CMP.b #$0F                            ; $2CAC73
-  BNE CODE_2CAC84                       ; $2CAC75
+  BNE SMW_SlopeObj_01_NextTile_Set57    ; $2CAC75
   TYA                                   ; $2CAC77
   CLC                                   ; $2CAC78
   ADC.b #$10                            ; $2CAC79
   TAY                                   ; $2CAC7B
-  BCC CODE_2CAC81                       ; $2CAC7C
+  BCC SMW_SlopeObj_01_NextTile_CallObjPrevScreen; $2CAC7C
   JSR SMW_ObjCarryPointerHigh           ; $2CAC7E
-CODE_2CAC81:
+SMW_SlopeObj_01_NextTile_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CAC81
-CODE_2CAC84:
+SMW_SlopeObj_01_NextTile_Set57:
   STY.b $57                             ; $2CAC84
   JMP SMW_SlopeObj_01_RowLoop           ; $2CAC86
-CODE_2CAC89:
+SMW_SlopeObj_01_NextTile_CallObjStepDown:
   LDX.b $02                             ; $2CAC89
   JSR SMW_ObjStepDown                   ; $2CAC8B
   JMP SMW_SlopeObj_01_BodyLoop          ; $2CAC8E
@@ -1465,7 +1465,7 @@ SMW_SlopeObj_02_RowLoop:
   DEX                                   ; $2CACCA
   DEX                                   ; $2CACCB
   DEX                                   ; $2CACCC
-  BMI CODE_2CAD00                       ; $2CACCD
+  BMI SMW_SlopeObj_02_NextTile_CallObjRestorePointer; $2CACCD
 
 SMW_SlopeObj_02_BodyLoop:
   JSR SMW_ObjSetHighByte1               ; $2CACCF
@@ -1484,48 +1484,48 @@ SMW_SlopeObj_02_BodyLoop:
   DEX                                   ; $2CACF0
   DEX                                   ; $2CACF1
   JMP SMW_SlopeObj_02_NextTile          ; $2CACF2
-CODE_2CACF5:
+SMW_SlopeObj_02_NextTile_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CACF5
   LDA.b #$3F                            ; $2CACF8
   JSR SMW_ObjStoreTileStepRight         ; $2CACFA
 
 SMW_SlopeObj_02_NextTile:
   DEX                                   ; $2CACFD
-  BPL CODE_2CACF5                       ; $2CACFE
-CODE_2CAD00:
+  BPL SMW_SlopeObj_02_NextTile_Loop     ; $2CACFE
+SMW_SlopeObj_02_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CAD00
   LDA.b $02                             ; $2CAD03
   CLC                                   ; $2CAD05
   ADC.b #$04                            ; $2CAD06
   STA.b $02                             ; $2CAD08
   DEC.b $00                             ; $2CAD0A
-  BEQ CODE_2CAD37                       ; $2CAD0C
-  BPL CODE_2CAD13                       ; $2CAD0E
+  BEQ SMW_SlopeObj_02_NextTile_CallObjStepDown; $2CAD0C
+  BPL SMW_SlopeObj_02_NextTile_Check57  ; $2CAD0E
   JMP SMW_SlopeObj_02_Return            ; $2CAD10
-CODE_2CAD13:
+SMW_SlopeObj_02_NextTile_Check57:
   LDA.b $57                             ; $2CAD13
   CLC                                   ; $2CAD15
   ADC.b #$0C                            ; $2CAD16
   TAY                                   ; $2CAD18
-  BCC CODE_2CAD1E                       ; $2CAD19
+  BCC SMW_SlopeObj_02_NextTile_Test     ; $2CAD19
   JSR SMW_ObjCarryPointerHigh           ; $2CAD1B
-CODE_2CAD1E:
+SMW_SlopeObj_02_NextTile_Test:
   TYA                                   ; $2CAD1E
   AND.b #$0F                            ; $2CAD1F
   CMP.b #$0C                            ; $2CAD21
-  BMI CODE_2CAD32                       ; $2CAD23
+  BMI SMW_SlopeObj_02_NextTile_Set57    ; $2CAD23
   TYA                                   ; $2CAD25
   CLC                                   ; $2CAD26
   ADC.b #$10                            ; $2CAD27
   TAY                                   ; $2CAD29
-  BCC CODE_2CAD2F                       ; $2CAD2A
+  BCC SMW_SlopeObj_02_NextTile_CallObjPrevScreen; $2CAD2A
   JSR SMW_ObjCarryPointerHigh           ; $2CAD2C
-CODE_2CAD2F:
+SMW_SlopeObj_02_NextTile_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CAD2F
-CODE_2CAD32:
+SMW_SlopeObj_02_NextTile_Set57:
   STY.b $57                             ; $2CAD32
   JMP SMW_SlopeObj_02_RowLoop           ; $2CAD34
-CODE_2CAD37:
+SMW_SlopeObj_02_NextTile_CallObjStepDown:
   LDX.b $02                             ; $2CAD37
   DEX                                   ; $2CAD39
   DEX                                   ; $2CAD3A
@@ -1550,7 +1550,7 @@ SMW_SlopeObj_03:
   STA.b $00                             ; $2CAD55
   INC.b $00                             ; $2CAD57
   JMP SMW_SlopeObj_03_EdgeTiles         ; $2CAD59
-CODE_2CAD5C:
+SMW_SlopeObj_03_RowLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CAD5C
   LDA.b #$3F                            ; $2CAD5F
   JSR SMW_ObjStoreTileStepRight         ; $2CAD61
@@ -1558,7 +1558,7 @@ CODE_2CAD5C:
 
 SMW_SlopeObj_03_RowLoop:
   CPX.b #$03                            ; $2CAD65
-  BNE CODE_2CAD5C                       ; $2CAD67
+  BNE SMW_SlopeObj_03_RowLoop_Loop      ; $2CAD67
   JSR SMW_ObjSetHighByte1               ; $2CAD69
   LDA.b #$E6                            ; $2CAD6C
   JSR SMW_ObjStoreTileStepRight         ; $2CAD6E
@@ -1568,7 +1568,7 @@ SMW_SlopeObj_03_RowLoop:
   DEX                                   ; $2CAD79
   DEX                                   ; $2CAD7A
   LDA.b $00                             ; $2CAD7B
-  BEQ CODE_2CAD9F                       ; $2CAD7D
+  BEQ SMW_SlopeObj_03_EdgeTiles_Return  ; $2CAD7D
 
 SMW_SlopeObj_03_EdgeTiles:
   JSR SMW_ObjSetHighByte1               ; $2CAD7F  blend tiles $1A0/$1A5, then next row
@@ -1583,10 +1583,10 @@ SMW_SlopeObj_03_EdgeTiles:
   INC.b $02                             ; $2CAD97
   LDX.b $02                             ; $2CAD99
   DEC.b $00                             ; $2CAD9B
-  BPL CODE_2CADA0                       ; $2CAD9D
-CODE_2CAD9F:
+  BPL SMW_SlopeObj_03_EdgeTiles_GoToSlopeObj_03_RowLoop; $2CAD9D
+SMW_SlopeObj_03_EdgeTiles_Return:
   RTS                                   ; $2CAD9F
-CODE_2CADA0:
+SMW_SlopeObj_03_EdgeTiles_GoToSlopeObj_03_RowLoop:
   JMP SMW_SlopeObj_03_RowLoop           ; $2CADA0
 SMW_SlopeObj_04:
   LDY.b $57                             ; $2CADA3
@@ -1602,21 +1602,21 @@ SMW_SlopeObj_04:
   STA.b $00                             ; $2CADB4
   INC.b $00                             ; $2CADB6
   JMP SMW_SlopeObj_04_NextRow           ; $2CADB8
-CODE_2CADBB:
+SMW_SlopeObj_04_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CADBB
   LDA.b #$3F                            ; $2CADBE
   JSR SMW_ObjStoreTileStepRight         ; $2CADC0
   DEX                                   ; $2CADC3
-CODE_2CADC4:
+SMW_SlopeObj_04_NextRow_Loop_2:
   CPX.b #$01                            ; $2CADC4
-  BNE CODE_2CADBB                       ; $2CADC6
+  BNE SMW_SlopeObj_04_NextRow_Loop      ; $2CADC6
   JSR SMW_ObjSetHighByte1               ; $2CADC8
   LDA.b #$E4                            ; $2CADCB
   JSR SMW_ObjStoreTileStepRight         ; $2CADCD
 
 SMW_SlopeObj_04_NextRow:
   LDA.b $00                             ; $2CADD0
-  BEQ CODE_2CADEA                       ; $2CADD2
+  BEQ SMW_SlopeObj_04_NextRow_Return    ; $2CADD2
   JSR SMW_ObjSetHighByte1               ; $2CADD4
   LDA.b #$AF                            ; $2CADD7
   JSR SMW_ObjStoreTileBlend             ; $2CADD9
@@ -1625,8 +1625,8 @@ SMW_SlopeObj_04_NextRow:
   INC.b $02                             ; $2CADE2
   LDX.b $02                             ; $2CADE4
   DEC.b $00                             ; $2CADE6
-  BPL CODE_2CADC4                       ; $2CADE8
-CODE_2CADEA:
+  BPL SMW_SlopeObj_04_NextRow_Loop_2    ; $2CADE8
+SMW_SlopeObj_04_NextRow_Return:
   RTS                                   ; $2CADEA
 SMW_SlopeObj_05:
   LDY.b $57                             ; $2CADEB
@@ -1641,7 +1641,7 @@ SMW_SlopeObj_05:
   STA.b $00                             ; $2CADFA
   INC.b $00                             ; $2CADFC
   JMP SMW_SlopeObj_05_EdgeTiles         ; $2CADFE
-CODE_2CAE01:
+SMW_SlopeObj_05_RowLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CAE01
   LDA.b #$3F                            ; $2CAE04
   JSR SMW_ObjStoreTileStepRight         ; $2CAE06
@@ -1649,7 +1649,7 @@ CODE_2CAE01:
 
 SMW_SlopeObj_05_RowLoop:
   CPX.b #$07                            ; $2CAE0A
-  BNE CODE_2CAE01                       ; $2CAE0C
+  BNE SMW_SlopeObj_05_RowLoop_Loop      ; $2CAE0C
   JSR SMW_ObjSetHighByte1               ; $2CAE0E
   LDA.b #$E6                            ; $2CAE11
   JSR SMW_ObjStoreTileStepRight         ; $2CAE13
@@ -1667,7 +1667,7 @@ SMW_SlopeObj_05_RowLoop:
   DEX                                   ; $2CAE30
   DEX                                   ; $2CAE31
   LDA.b $00                             ; $2CAE32
-  BEQ CODE_2CAE69                       ; $2CAE34
+  BEQ SMW_SlopeObj_05_EdgeTiles_Return  ; $2CAE34
 
 SMW_SlopeObj_05_EdgeTiles:
   JSR SMW_ObjSetHighByte1               ; $2CAE36  blend tiles $182/$187
@@ -1690,10 +1690,10 @@ SMW_SlopeObj_05_EdgeTiles:
   STA.b $02                             ; $2CAE61
   LDX.b $02                             ; $2CAE63
   DEC.b $00                             ; $2CAE65
-  BPL CODE_2CAE6A                       ; $2CAE67
-CODE_2CAE69:
+  BPL SMW_SlopeObj_05_EdgeTiles_GoToSlopeObj_05_RowLoop; $2CAE67
+SMW_SlopeObj_05_EdgeTiles_Return:
   RTS                                   ; $2CAE69
-CODE_2CAE6A:
+SMW_SlopeObj_05_EdgeTiles_GoToSlopeObj_05_RowLoop:
   JMP SMW_SlopeObj_05_RowLoop           ; $2CAE6A
 SMW_SlopeObj_06:
   LDY.b $57                             ; $2CAE6D
@@ -1722,7 +1722,7 @@ SMW_SlopeObj_06_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CAE97
   DEX                                   ; $2CAE9A
   DEX                                   ; $2CAE9B
-  BMI CODE_2CAEBD                       ; $2CAE9C
+  BMI SMW_SlopeObj_06_NextTile_CallObjRestorePointer; $2CAE9C
 
 SMW_SlopeObj_06_Body:
   JSR SMW_ObjSetHighByte1               ; $2CAE9E
@@ -1733,22 +1733,22 @@ SMW_SlopeObj_06_Body:
   JSR SMW_ObjStoreTileStepRight         ; $2CAEAB
   DEX                                   ; $2CAEAE
   JMP SMW_SlopeObj_06_NextTile          ; $2CAEAF
-CODE_2CAEB2:
+SMW_SlopeObj_06_NextTile_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CAEB2
   LDA.b #$65                            ; $2CAEB5
   JSR SMW_ObjStoreTileStepRight         ; $2CAEB7
 
 SMW_SlopeObj_06_NextTile:
   DEX                                   ; $2CAEBA
-  BPL CODE_2CAEB2                       ; $2CAEBB
-CODE_2CAEBD:
+  BPL SMW_SlopeObj_06_NextTile_Loop     ; $2CAEBB
+SMW_SlopeObj_06_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CAEBD
   LDA.b $01                             ; $2CAEC0
-  BNE CODE_2CAECC                       ; $2CAEC2
+  BNE SMW_SlopeObj_06_NextTile_Check57  ; $2CAEC2
   INC.b $01                             ; $2CAEC4
   JSR SMW_ObjStepDown                   ; $2CAEC6
   JMP SMW_SlopeObj_06_NextRow           ; $2CAEC9
-CODE_2CAECC:
+SMW_SlopeObj_06_NextTile_Check57:
   LDA.b $02                             ; $2CAECC
   SEC                                   ; $2CAECE
   SBC.b #$02                            ; $2CAECF
@@ -1757,9 +1757,9 @@ CODE_2CAECC:
   CLC                                   ; $2CAED5
   ADC.b #$12                            ; $2CAED6
   TAY                                   ; $2CAED8
-  BCC CODE_2CAEDE                       ; $2CAED9
+  BCC SMW_SlopeObj_06_NextTile_Test     ; $2CAED9
   JSR SMW_ObjCarryPointerHigh           ; $2CAEDB
-CODE_2CAEDE:
+SMW_SlopeObj_06_NextTile_Test:
   TYA                                   ; $2CAEDE
   AND.b #$0F                            ; $2CAEDF
   CMP.b #$02                            ; $2CAEE1
@@ -1768,17 +1768,17 @@ CODE_2CAEDE:
   SEC                                   ; $2CAEE6
   SBC.b #$10                            ; $2CAEE7
   TAY                                   ; $2CAEE9
-  BCS CODE_2CAEEF                       ; $2CAEEA
+  BCS SMW_SlopeObj_06_NextTile_CallObjNextScreen; $2CAEEA
   JSR SMW_ObjCarryPointerHigh           ; $2CAEEC
-CODE_2CAEEF:
+SMW_SlopeObj_06_NextTile_CallObjNextScreen:
   JSR SMW_ObjNextScreen                 ; $2CAEEF
 
 SMW_SlopeObj_06_NextRow:
   STY.b $57                             ; $2CAEF2
   DEC.b $00                             ; $2CAEF4
-  BMI CODE_2CAEFB                       ; $2CAEF6
+  BMI SMW_SlopeObj_06_NextRow_Return    ; $2CAEF6
   JMP SMW_SlopeObj_06_RowLoop           ; $2CAEF8
-CODE_2CAEFB:
+SMW_SlopeObj_06_NextRow_Return:
   RTS                                   ; $2CAEFB
 SMW_SlopeObj_07:
   LDY.b $57                             ; $2CAEFC
@@ -1796,7 +1796,7 @@ SMW_SlopeObj_07:
   JSR SMW_ObjSavePointer                ; $2CAF0F
   LDX.b $02                             ; $2CAF12
   JMP SMW_SlopeObj_07_TileLoop          ; $2CAF14
-CODE_2CAF17:
+SMW_SlopeObj_07_TileLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CAF17
   LDA.b #$65                            ; $2CAF1A
   JSR SMW_ObjStoreTileStepRight         ; $2CAF1C
@@ -1804,9 +1804,9 @@ CODE_2CAF17:
 
 SMW_SlopeObj_07_TileLoop:
   CPX.b #$04                            ; $2CAF20
-  BPL CODE_2CAF17                       ; $2CAF22
+  BPL SMW_SlopeObj_07_TileLoop_Loop     ; $2CAF22
   CPX.b #$02                            ; $2CAF24
-  BMI CODE_2CAF3C                       ; $2CAF26
+  BMI SMW_SlopeObj_07_TileLoop_CallObjSetHighByte1; $2CAF26
   JSR SMW_ObjSetHighByte1               ; $2CAF28
   LDA.b #$F0                            ; $2CAF2B
   JSR SMW_ObjStoreTileStepRight         ; $2CAF2D
@@ -1814,15 +1814,15 @@ SMW_SlopeObj_07_TileLoop:
   LDA.b #$EF                            ; $2CAF33
   JSR SMW_ObjStoreTileStepRight         ; $2CAF35
   LDA.b $01                             ; $2CAF38
-  BEQ CODE_2CAF4C                       ; $2CAF3A
-CODE_2CAF3C:
+  BEQ SMW_SlopeObj_07_TileLoop_CallObjRestorePointer; $2CAF3A
+SMW_SlopeObj_07_TileLoop_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CAF3C
   LDA.b #$C8                            ; $2CAF3F
   JSR SMW_ObjStoreTileStepRight         ; $2CAF41
   JSR SMW_ObjSetHighByte1               ; $2CAF44
   LDA.b #$C9                            ; $2CAF47
   JSR SMW_ObjStoreTileStepRight         ; $2CAF49
-CODE_2CAF4C:
+SMW_SlopeObj_07_TileLoop_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CAF4C
   LDA.b $02                             ; $2CAF4F
   SEC                                   ; $2CAF51
@@ -1856,30 +1856,30 @@ SMW_SlopeObj_08_RowLoop:
   LDA.b #$C4                            ; $2CAF80
   JSR SMW_ObjStoreTileStepRight         ; $2CAF82
   DEX                                   ; $2CAF85
-  BMI CODE_2CAF9E                       ; $2CAF86
+  BMI SMW_SlopeObj_08_NextTile_CallObjRestorePointer; $2CAF86
 
 SMW_SlopeObj_08_Body:
   JSR SMW_ObjSetHighByte1               ; $2CAF88
   LDA.b #$EC                            ; $2CAF8B
   JSR SMW_ObjStoreTileStepRight         ; $2CAF8D
   JMP SMW_SlopeObj_08_NextTile          ; $2CAF90
-CODE_2CAF93:
+SMW_SlopeObj_08_NextTile_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CAF93
   LDA.b #$65                            ; $2CAF96
   JSR SMW_ObjStoreTileStepRight         ; $2CAF98
 
 SMW_SlopeObj_08_NextTile:
   DEX                                   ; $2CAF9B
-  BPL CODE_2CAF93                       ; $2CAF9C
-CODE_2CAF9E:
+  BPL SMW_SlopeObj_08_NextTile_Loop     ; $2CAF9C
+SMW_SlopeObj_08_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CAF9E
   LDA.b $01                             ; $2CAFA1
-  BNE CODE_2CAFAF                       ; $2CAFA3
+  BNE SMW_SlopeObj_08_NextTile_Check57  ; $2CAFA3
   INC.b $01                             ; $2CAFA5
   LDX.b $02                             ; $2CAFA7
   JSR SMW_ObjStepDown                   ; $2CAFA9
   JMP SMW_SlopeObj_08_NextRow           ; $2CAFAC
-CODE_2CAFAF:
+SMW_SlopeObj_08_NextTile_Check57:
   LDA.b $02                             ; $2CAFAF
   SEC                                   ; $2CAFB1
   SBC.b #$01                            ; $2CAFB2
@@ -1888,9 +1888,9 @@ CODE_2CAFAF:
   CLC                                   ; $2CAFB8
   ADC.b #$11                            ; $2CAFB9
   TAY                                   ; $2CAFBB
-  BCC CODE_2CAFC1                       ; $2CAFBC
+  BCC SMW_SlopeObj_08_NextTile_Test     ; $2CAFBC
   JSR SMW_ObjCarryPointerHigh           ; $2CAFBE
-CODE_2CAFC1:
+SMW_SlopeObj_08_NextTile_Test:
   TYA                                   ; $2CAFC1
   AND.b #$0F                            ; $2CAFC2
   CMP.b #$01                            ; $2CAFC4
@@ -1899,17 +1899,17 @@ CODE_2CAFC1:
   SEC                                   ; $2CAFC9
   SBC.b #$10                            ; $2CAFCA
   TAY                                   ; $2CAFCC
-  BCS CODE_2CAFD2                       ; $2CAFCD
+  BCS SMW_SlopeObj_08_NextTile_CallObjNextScreen; $2CAFCD
   JSR SMW_ObjBorrowPointerHigh          ; $2CAFCF
-CODE_2CAFD2:
+SMW_SlopeObj_08_NextTile_CallObjNextScreen:
   JSR SMW_ObjNextScreen                 ; $2CAFD2
 
 SMW_SlopeObj_08_NextRow:
   STY.b $57                             ; $2CAFD5
   DEC.b $00                             ; $2CAFD7
-  BMI CODE_2CAFDE                       ; $2CAFD9
+  BMI SMW_SlopeObj_08_NextRow_Return    ; $2CAFD9
   JMP SMW_SlopeObj_08_RowLoop           ; $2CAFDB
-CODE_2CAFDE:
+SMW_SlopeObj_08_NextRow_Return:
   RTS                                   ; $2CAFDE
 
 SMW_ObjBorrowPointerHigh:
@@ -1933,7 +1933,7 @@ SMW_SlopeObj_09:
   JSR SMW_ObjSavePointer                ; $2CAFFA
   LDX.b $02                             ; $2CAFFD
   JMP SMW_SlopeObj_09_TileLoop          ; $2CAFFF
-CODE_2CB002:
+SMW_SlopeObj_09_TileLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CB002
   LDA.b #$65                            ; $2CB005
   JSR SMW_ObjStoreTileStepRight         ; $2CB007
@@ -1941,19 +1941,19 @@ CODE_2CB002:
 
 SMW_SlopeObj_09_TileLoop:
   CPX.b #$02                            ; $2CB00B
-  BPL CODE_2CB002                       ; $2CB00D
+  BPL SMW_SlopeObj_09_TileLoop_Loop     ; $2CB00D
   CPX.b #$01                            ; $2CB00F
-  BMI CODE_2CB01F                       ; $2CB011
+  BMI SMW_SlopeObj_09_TileLoop_CallObjSetHighByte1; $2CB011
   JSR SMW_ObjSetHighByte1               ; $2CB013
   LDA.b #$ED                            ; $2CB016
   JSR SMW_ObjStoreTileStepRight         ; $2CB018
   LDA.b $01                             ; $2CB01B
-  BEQ CODE_2CB027                       ; $2CB01D
-CODE_2CB01F:
+  BEQ SMW_SlopeObj_09_TileLoop_CallObjRestorePointer; $2CB01D
+SMW_SlopeObj_09_TileLoop_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CB01F
   LDA.b #$C5                            ; $2CB022
   JSR SMW_ObjStoreTileStepRight         ; $2CB024
-CODE_2CB027:
+SMW_SlopeObj_09_TileLoop_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CB027
   LDX.b $02                             ; $2CB02A
   DEX                                   ; $2CB02C
@@ -1963,16 +1963,16 @@ CODE_2CB027:
   DEC.b $00                             ; $2CB034
   BPL SMW_SlopeObj_09_TileLoop          ; $2CB036
   RTS                                   ; $2CB038
-DATA_2CB039:
+SMW_Obj_13_Table:
 ; data, 15 bytes (extent guessed); from read at $2CB08E
   incbin "!baserom":$163039..$163048    ; $2CB039-$2CB047 (15 bytes)  read at $2C:B08E LDA $2CB039,x, $2C:B0B0 LDA $2CB048,x, $2C:B0D2 LDA $2CB057,x, $2C:B0E9 LDA $2CB066,x; 4 tables; emulator reads every table to its end
-DATA_2CB048:
+SMW_Obj_13_Table_2:
 ; data, 15 bytes (extent guessed); from read at $2CB0B0
   incbin "!baserom":$163048..$163057    ; $2CB048-$2CB056 (15 bytes)
-DATA_2CB057:
+SMW_Obj_13_Table_3:
 ; data, 15 bytes (extent guessed); from read at $2CB0D2
   incbin "!baserom":$163057..$163066    ; $2CB057-$2CB065 (15 bytes)
-DATA_2CB066:
+SMW_Obj_13_Table_4:
 ; data, 15 bytes (extent guessed); from read at $2CB0E9
   incbin "!baserom":$163066..$163075    ; $2CB066-$2CB074 (15 bytes)
 SMW_Obj_13:
@@ -1988,141 +1988,141 @@ SMW_Obj_13:
   TAX                                   ; $2CB083
   JSR SMW_ObjSetHighByte0               ; $2CB084
   CPX.b #$03                            ; $2CB087
-  BMI CODE_2CB08E                       ; $2CB089
+  BMI SMW_Obj_13_CallObj_13_BlendTopTile; $2CB089
   JSR SMW_ObjSetHighByte1               ; $2CB08B
-CODE_2CB08E:
-  LDA.l DATA_2CB039,x                   ; $2CB08E
+SMW_Obj_13_CallObj_13_BlendTopTile:
+  LDA.l SMW_Obj_13_Table,x              ; $2CB08E
   JSR SMW_Obj_13_BlendTopTile           ; $2CB092
   STA.b [$6B],y                         ; $2CB095
   JSR SMW_ObjStepDown                   ; $2CB097
   DEC.b $00                             ; $2CB09A
-  BMI CODE_2CB0E2                       ; $2CB09C
+  BMI SMW_Obj_13_Test                   ; $2CB09C
   JSR SMW_ObjSetHighByte0               ; $2CB09E
   CPX.b #$09                            ; $2CB0A1
-  BPL CODE_2CB0AD                       ; $2CB0A3
+  BPL SMW_Obj_13_CallObjSetHighByte1    ; $2CB0A3
   CPX.b #$07                            ; $2CB0A5
-  BPL CODE_2CB0B0                       ; $2CB0A7
+  BPL SMW_Obj_13_CallObj_13_BlendBodyTile; $2CB0A7
   CPX.b #$03                            ; $2CB0A9
-  BMI CODE_2CB0B0                       ; $2CB0AB
-CODE_2CB0AD:
+  BMI SMW_Obj_13_CallObj_13_BlendBodyTile; $2CB0AB
+SMW_Obj_13_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CB0AD
-CODE_2CB0B0:
-  LDA.l DATA_2CB048,x                   ; $2CB0B0
+SMW_Obj_13_CallObj_13_BlendBodyTile:
+  LDA.l SMW_Obj_13_Table_2,x            ; $2CB0B0
   JSR SMW_Obj_13_BlendBodyTile          ; $2CB0B4
   STA.b [$6B],y                         ; $2CB0B7
   JSR SMW_ObjStepDown                   ; $2CB0B9
   DEC.b $00                             ; $2CB0BC
-  BMI CODE_2CB0E2                       ; $2CB0BE
-CODE_2CB0C0:
+  BMI SMW_Obj_13_Test                   ; $2CB0BE
+SMW_Obj_13_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB0C0
   CPX.b #$09                            ; $2CB0C3
-  BPL CODE_2CB0CF                       ; $2CB0C5
+  BPL SMW_Obj_13_CallObjSetHighByte1_2  ; $2CB0C5
   CPX.b #$07                            ; $2CB0C7
-  BPL CODE_2CB0D2                       ; $2CB0C9
+  BPL SMW_Obj_13_CallObj_13_BlendBodyTile_2; $2CB0C9
   CPX.b #$03                            ; $2CB0CB
-  BMI CODE_2CB0D2                       ; $2CB0CD
-CODE_2CB0CF:
+  BMI SMW_Obj_13_CallObj_13_BlendBodyTile_2; $2CB0CD
+SMW_Obj_13_CallObjSetHighByte1_2:
   JSR SMW_ObjSetHighByte1               ; $2CB0CF
-CODE_2CB0D2:
-  LDA.l DATA_2CB057,x                   ; $2CB0D2
+SMW_Obj_13_CallObj_13_BlendBodyTile_2:
+  LDA.l SMW_Obj_13_Table_3,x            ; $2CB0D2
   JSR SMW_Obj_13_BlendBodyTile          ; $2CB0D6
   STA.b [$6B],y                         ; $2CB0D9
   JSR SMW_ObjStepDown                   ; $2CB0DB
   DEC.b $00                             ; $2CB0DE
-  BPL CODE_2CB0C0                       ; $2CB0E0
-CODE_2CB0E2:
+  BPL SMW_Obj_13_Loop                   ; $2CB0E0
+SMW_Obj_13_Test:
   CPX.b #$0B                            ; $2CB0E2
-  BMI CODE_2CB0EF                       ; $2CB0E4
+  BMI SMW_Obj_13_Return                 ; $2CB0E4
   JSR SMW_ObjSetHighByte1               ; $2CB0E6
-  LDA.l DATA_2CB066,x                   ; $2CB0E9
+  LDA.l SMW_Obj_13_Table_4,x            ; $2CB0E9
   STA.b [$6B],y                         ; $2CB0ED
-CODE_2CB0EF:
+SMW_Obj_13_Return:
   RTS                                   ; $2CB0EF
-DATA_2CB0F0:
+SMW_Obj_13_BlendTopTile_Limit:
 ; data, 18 bytes (extent guessed); from read at $2CB12C
   incbin "!baserom":$1630F0..$163102    ; $2CB0F0-$2CB101 (18 bytes)  read at $2C:B12C CMP $2CB0F0,x, $2C:B155 LDA $2CB102,x; 2 tables; emulator reads every table to its end
-DATA_2CB102:
+SMW_Obj_13_BlendTopTile_Table:
 ; data, 18 bytes (extent guessed); from read at $2CB155
   incbin "!baserom":$163102..$163114    ; $2CB102-$2CB113 (18 bytes)
 
 SMW_Obj_13_BlendTopTile:
   CPX.b #$03                            ; $2CB114  existing tile found in $2CB0F0 (18) -> $1xx tile from $2CB102; else +1 for tiles 1/3/$45/$48
-  BMI CODE_2CB120                       ; $2CB116
+  BMI SMW_Obj_13_BlendTopTile_Test      ; $2CB116
   CPX.b #$09                            ; $2CB118
-  BMI CODE_2CB120                       ; $2CB11A
+  BMI SMW_Obj_13_BlendTopTile_Test      ; $2CB11A
   CPX.b #$0B                            ; $2CB11C
-  BMI CODE_2CB15B                       ; $2CB11E
-CODE_2CB120:
+  BMI SMW_Obj_13_BlendTopTile_Done_Return; $2CB11E
+SMW_Obj_13_BlendTopTile_Test:
   CPX.b #$02                            ; $2CB120
-  BEQ CODE_2CB15B                       ; $2CB122
+  BEQ SMW_Obj_13_BlendTopTile_Done_Return; $2CB122
   STX.b $0B                             ; $2CB124
   STA.b $0C                             ; $2CB126
   LDX.b #$11                            ; $2CB128
   LDA.b [$6B],y                         ; $2CB12A
-CODE_2CB12C:
-  CMP.l DATA_2CB0F0,x                   ; $2CB12C
-  BEQ CODE_2CB152                       ; $2CB130
+SMW_Obj_13_BlendTopTile_Loop:
+  CMP.l SMW_Obj_13_BlendTopTile_Limit,x ; $2CB12C
+  BEQ SMW_Obj_13_BlendTopTile_CallObjSetHighByte1; $2CB130
   DEX                                   ; $2CB132
-  BPL CODE_2CB12C                       ; $2CB133
+  BPL SMW_Obj_13_BlendTopTile_Loop      ; $2CB133
   CMP.b #$25                            ; $2CB135
-  BEQ CODE_2CB14D                       ; $2CB137
+  BEQ SMW_Obj_13_BlendTopTile_GoToObj_13_BlendTopTile_Done; $2CB137
   LDA.b $0C                             ; $2CB139
   CMP.b #$01                            ; $2CB13B
-  BEQ CODE_2CB14B                       ; $2CB13D
+  BEQ SMW_Obj_13_BlendTopTile_IncTemp0C ; $2CB13D
   CMP.b #$03                            ; $2CB13F
-  BEQ CODE_2CB14B                       ; $2CB141
+  BEQ SMW_Obj_13_BlendTopTile_IncTemp0C ; $2CB141
   CMP.b #$45                            ; $2CB143
-  BEQ CODE_2CB14B                       ; $2CB145
+  BEQ SMW_Obj_13_BlendTopTile_IncTemp0C ; $2CB145
   CMP.b #$48                            ; $2CB147
-  BNE CODE_2CB14D                       ; $2CB149
-CODE_2CB14B:
+  BNE SMW_Obj_13_BlendTopTile_GoToObj_13_BlendTopTile_Done; $2CB149
+SMW_Obj_13_BlendTopTile_IncTemp0C:
   INC.b $0C                             ; $2CB14B
-CODE_2CB14D:
+SMW_Obj_13_BlendTopTile_GoToObj_13_BlendTopTile_Done:
   LDA.b $0C                             ; $2CB14D
   JMP SMW_Obj_13_BlendTopTile_Done      ; $2CB14F
-CODE_2CB152:
+SMW_Obj_13_BlendTopTile_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CB152
-  LDA.l DATA_2CB102,x                   ; $2CB155
+  LDA.l SMW_Obj_13_BlendTopTile_Table,x ; $2CB155
 
 SMW_Obj_13_BlendTopTile_Done:
   LDX.b $0B                             ; $2CB159  LDX $0B, RTS
-CODE_2CB15B:
+SMW_Obj_13_BlendTopTile_Done_Return:
   RTS                                   ; $2CB15B
-DATA_2CB15C:
+SMW_Obj_13_BlendBodyTile_Limit:
 ; data, 30 bytes (extent guessed); from read at $2CB1B0
   incbin "!baserom":$16315C..$16317A    ; $2CB15C-$2CB179 (30 bytes)  read at $2C:B1B0 CMP $2CB15C,x, $2C:B1C1 LDA $2CB17A,x; 2 tables; emulator reads every table to its end
-DATA_2CB17A:
+SMW_Obj_13_BlendBodyTile_Table:
 ; data, 30 bytes (extent guessed); from read at $2CB1C1
   incbin "!baserom":$16317A..$163198    ; $2CB17A-$2CB197 (30 bytes)
 
 SMW_Obj_13_BlendBodyTile:
   CPX.b #$03                            ; $2CB198  existing tile found in $2CB15C (30) -> $2CB17A
-  BMI CODE_2CB1A4                       ; $2CB19A
+  BMI SMW_Obj_13_BlendBodyTile_Test     ; $2CB19A
   CPX.b #$07                            ; $2CB19C
-  BMI CODE_2CB1C7                       ; $2CB19E
+  BMI SMW_Obj_13_BlendBodyTile_Done_Return; $2CB19E
   CPX.b #$09                            ; $2CB1A0
-  BPL CODE_2CB1C7                       ; $2CB1A2
-CODE_2CB1A4:
+  BPL SMW_Obj_13_BlendBodyTile_Done_Return; $2CB1A2
+SMW_Obj_13_BlendBodyTile_Test:
   CPX.b #$02                            ; $2CB1A4
-  BEQ CODE_2CB1C7                       ; $2CB1A6
+  BEQ SMW_Obj_13_BlendBodyTile_Done_Return; $2CB1A6
   STX.b $0B                             ; $2CB1A8
   STA.b $0C                             ; $2CB1AA
   LDX.b #$1D                            ; $2CB1AC
   LDA.b [$6B],y                         ; $2CB1AE
-CODE_2CB1B0:
-  CMP.l DATA_2CB15C,x                   ; $2CB1B0
-  BEQ CODE_2CB1BE                       ; $2CB1B4
+SMW_Obj_13_BlendBodyTile_Loop:
+  CMP.l SMW_Obj_13_BlendBodyTile_Limit,x; $2CB1B0
+  BEQ SMW_Obj_13_BlendBodyTile_CallObjSetHighByte1; $2CB1B4
   DEX                                   ; $2CB1B6
-  BPL CODE_2CB1B0                       ; $2CB1B7
+  BPL SMW_Obj_13_BlendBodyTile_Loop     ; $2CB1B7
   LDA.b $0C                             ; $2CB1B9
   JMP SMW_Obj_13_BlendBodyTile_Done     ; $2CB1BB
-CODE_2CB1BE:
+SMW_Obj_13_BlendBodyTile_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CB1BE
-  LDA.l DATA_2CB17A,x                   ; $2CB1C1
+  LDA.l SMW_Obj_13_BlendBodyTile_Table,x; $2CB1C1
 
 SMW_Obj_13_BlendBodyTile_Done:
   LDX.b $0B                             ; $2CB1C5
-CODE_2CB1C7:
+SMW_Obj_13_BlendBodyTile_Done_Return:
   RTS                                   ; $2CB1C7
 SMW_Obj_21:
   LDA.b $59                             ; $2CB1C8
@@ -2146,45 +2146,45 @@ SMW_Obj_14:
 SMW_ObjFillTop100Body03F:
   JSR SMW_ObjSavePointer                ; $2CB1E3  objects $14/$21: W x H, top row tile $100, rows below tile $03F
   LDY.b $57                             ; $2CB1E6
-CODE_2CB1E8:
+SMW_ObjFillTop100Body03F_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CB1E8
   LDA.b #$00                            ; $2CB1EB
   JSR SMW_ObjStoreTileStepRight         ; $2CB1ED
   DEX                                   ; $2CB1F0
   CPX.b #$FF                            ; $2CB1F1
-  BNE CODE_2CB1E8                       ; $2CB1F3
+  BNE SMW_ObjFillTop100Body03F_Loop     ; $2CB1F3
   JMP SMW_ObjFillTop100Body03F_NextRow  ; $2CB1F5
-CODE_2CB1F8:
+SMW_ObjFillTop100Body03F_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB1F8
   LDA.b #$3F                            ; $2CB1FB
   JSR SMW_ObjStoreTileStepRight         ; $2CB1FD
   DEX                                   ; $2CB200
   CPX.b #$FF                            ; $2CB201
-  BNE CODE_2CB1F8                       ; $2CB203
+  BNE SMW_ObjFillTop100Body03F_NextRow_Loop; $2CB203
 
 SMW_ObjFillTop100Body03F_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CB205
   JSR SMW_ObjStepDown                   ; $2CB208
   LDX.b $00                             ; $2CB20B
   DEC.b $02                             ; $2CB20D
-  BPL CODE_2CB1F8                       ; $2CB20F
+  BPL SMW_ObjFillTop100Body03F_NextRow_Loop; $2CB20F
   RTS                                   ; $2CB211
-DATA_2CB212:
+SMW_Obj_15_ColumnLoop_Temp03Table:
 ; data, 3 bytes (extent guessed); from read at $2CB23B
   incbin "!baserom":$163212..$163215    ; $2CB212-$2CB214 (3 bytes)  read at $2C:B23B LDA $2CB212,x, $2C:B245 LDA $2CB21B,x, $2C:B265 LDA $2CB215,x, $2C:B26F LDA $2CB21E,x and 2 more; 6 tables; emulator reads every byte
-DATA_2CB215:
+SMW_Obj_15_ColumnLoop_Temp03Table_2:
 ; data, 3 bytes (extent guessed); from read at $2CB265
   incbin "!baserom":$163215..$163218    ; $2CB215-$2CB217 (3 bytes)
-DATA_2CB218:
+SMW_Obj_15_ColumnLoop_Temp03Table_3:
 ; data, 3 bytes (extent guessed); from read at $2CB28F
   incbin "!baserom":$163218..$16321B    ; $2CB218-$2CB21A (3 bytes)
-DATA_2CB21B:
+SMW_Obj_15_ColumnLoop_Temp03Table_4:
 ; data, 3 bytes (extent guessed); from read at $2CB245
   incbin "!baserom":$16321B..$16321E    ; $2CB21B-$2CB21D (3 bytes)
-DATA_2CB21E:
+SMW_Obj_15_ColumnLoop_Temp03Table_5:
 ; data, 3 bytes (extent guessed); from read at $2CB26F
   incbin "!baserom":$16321E..$163221    ; $2CB21E-$2CB220 (3 bytes)
-DATA_2CB221:
+SMW_Obj_15_ColumnLoop_Temp03Table_6:
 ; data, 3 bytes (extent guessed); from read at $2CB299
   incbin "!baserom":$163221..$163224    ; $2CB221-$2CB223 (3 bytes)
 SMW_Obj_15:
@@ -2203,13 +2203,13 @@ SMW_Obj_15:
   LDX.b #$00                            ; $2CB239
 
 SMW_Obj_15_ColumnLoop:
-  LDA.l DATA_2CB212,x                   ; $2CB23B
+  LDA.l SMW_Obj_15_ColumnLoop_Temp03Table,x; $2CB23B
   STA.b $03                             ; $2CB23F
   LDA.b $02                             ; $2CB241
-  BEQ CODE_2CB24B                       ; $2CB243
-  LDA.l DATA_2CB21B,x                   ; $2CB245
+  BEQ SMW_Obj_15_ColumnLoop_CallObjSetHighByte0; $2CB243
+  LDA.l SMW_Obj_15_ColumnLoop_Temp03Table_4,x; $2CB245
   STA.b $03                             ; $2CB249
-CODE_2CB24B:
+SMW_Obj_15_ColumnLoop_CallObjSetHighByte0:
   JSR SMW_ObjSetHighByte0               ; $2CB24B
   LDA.b $03                             ; $2CB24E
   STA.b [$6B],y                         ; $2CB250
@@ -2217,22 +2217,22 @@ CODE_2CB24B:
   CLC                                   ; $2CB253
   ADC.b #$10                            ; $2CB254
   TAY                                   ; $2CB256
-  BCC CODE_2CB261                       ; $2CB257
+  BCC SMW_Obj_15_ColumnLoop_CheckTemp01 ; $2CB257
   LDA.b $6C                             ; $2CB259
   ADC.b #$00                            ; $2CB25B
   STA.b $6C                             ; $2CB25D
   STA.b $6F                             ; $2CB25F
-CODE_2CB261:
+SMW_Obj_15_ColumnLoop_CheckTemp01:
   DEC.b $01                             ; $2CB261
-  BEQ CODE_2CB28F                       ; $2CB263
-CODE_2CB265:
-  LDA.l DATA_2CB215,x                   ; $2CB265
+  BEQ SMW_Obj_15_ColumnLoop_CheckTemp02 ; $2CB263
+SMW_Obj_15_ColumnLoop_Loop:
+  LDA.l SMW_Obj_15_ColumnLoop_Temp03Table_2,x; $2CB265
   STA.b $03                             ; $2CB269
   LDA.b $02                             ; $2CB26B
-  BEQ CODE_2CB275                       ; $2CB26D
-  LDA.l DATA_2CB21E,x                   ; $2CB26F
+  BEQ SMW_Obj_15_ColumnLoop_CallObjSetHighByte0_2; $2CB26D
+  LDA.l SMW_Obj_15_ColumnLoop_Temp03Table_5,x; $2CB26F
   STA.b $03                             ; $2CB273
-CODE_2CB275:
+SMW_Obj_15_ColumnLoop_CallObjSetHighByte0_2:
   JSR SMW_ObjSetHighByte0               ; $2CB275
   LDA.b $03                             ; $2CB278
   STA.b [$6B],y                         ; $2CB27A
@@ -2240,22 +2240,22 @@ CODE_2CB275:
   CLC                                   ; $2CB27D
   ADC.b #$10                            ; $2CB27E
   TAY                                   ; $2CB280
-  BCC CODE_2CB28B                       ; $2CB281
+  BCC SMW_Obj_15_ColumnLoop_CheckTemp01_2; $2CB281
   LDA.b $6C                             ; $2CB283
   ADC.b #$00                            ; $2CB285
   STA.b $6C                             ; $2CB287
   STA.b $6F                             ; $2CB289
-CODE_2CB28B:
+SMW_Obj_15_ColumnLoop_CheckTemp01_2:
   DEC.b $01                             ; $2CB28B
-  BNE CODE_2CB265                       ; $2CB28D
-CODE_2CB28F:
-  LDA.l DATA_2CB218,x                   ; $2CB28F
+  BNE SMW_Obj_15_ColumnLoop_Loop        ; $2CB28D
+SMW_Obj_15_ColumnLoop_CheckTemp02:
+  LDA.l SMW_Obj_15_ColumnLoop_Temp03Table_3,x; $2CB28F
   STA.b $03                             ; $2CB293
   LDA.b $02                             ; $2CB295
-  BEQ CODE_2CB29F                       ; $2CB297
-  LDA.l DATA_2CB221,x                   ; $2CB299
+  BEQ SMW_Obj_15_ColumnLoop_CallObjSetHighByte0_3; $2CB297
+  LDA.l SMW_Obj_15_ColumnLoop_Temp03Table_6,x; $2CB299
   STA.b $03                             ; $2CB29D
-CODE_2CB29F:
+SMW_Obj_15_ColumnLoop_CallObjSetHighByte0_3:
   JSR SMW_ObjSetHighByte0               ; $2CB29F
   LDA.b $03                             ; $2CB2A2
   STA.b [$6B],y                         ; $2CB2A4
@@ -2265,20 +2265,20 @@ CODE_2CB29F:
   ADC.b #$01                            ; $2CB2AC
   TAY                                   ; $2CB2AE
   AND.b #$0F                            ; $2CB2AF
-  BNE CODE_2CB2BB                       ; $2CB2B1
+  BNE SMW_Obj_15_ColumnLoop_Set57       ; $2CB2B1
   JSR SMW_ObjNextScreen                 ; $2CB2B3
   LDA.b $57                             ; $2CB2B6
   AND.b #$F0                            ; $2CB2B8
   TAY                                   ; $2CB2BA
-CODE_2CB2BB:
+SMW_Obj_15_ColumnLoop_Set57:
   STY.b $57                             ; $2CB2BB
   LDA.b $00                             ; $2CB2BD
   STA.b $01                             ; $2CB2BF
   INX                                   ; $2CB2C1
   CPX.b #$03                            ; $2CB2C2
-  BEQ CODE_2CB2C9                       ; $2CB2C4
+  BEQ SMW_Obj_15_ColumnLoop_Return      ; $2CB2C4
   JMP SMW_Obj_15_ColumnLoop             ; $2CB2C6
-CODE_2CB2C9:
+SMW_Obj_15_ColumnLoop_Return:
   RTS                                   ; $2CB2C9
 SMW_ExtObj_41:
   LDA.w $13BF                           ; $2CB2CA
@@ -2290,15 +2290,15 @@ SMW_ExtObj_41:
   AND.b #$07                            ; $2CB2D4
   TAX                                   ; $2CB2D6
   LDA.w $1F2F,y                         ; $2CB2D7
-  AND.l DATA_2CA8A6,x                   ; $2CB2DA
-  BNE CODE_2CB2C9                       ; $2CB2DE
+  AND.l SMW_ExtObj_PlaceSingleTile_Table,x; $2CB2DA
+  BNE SMW_Obj_15_ColumnLoop_Return      ; $2CB2DE
   LDX.w $13BE                           ; $2CB2E0
   LDA.b #$F8                            ; $2CB2E3
   CLC                                   ; $2CB2E5
-  ADC.l DATA_2CA8AE,x                   ; $2CB2E6
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp08Table,x; $2CB2E6
   STA.b $08                             ; $2CB2EA
   LDA.b #$19                            ; $2CB2EC
-  ADC.l DATA_2CA8B1,x                   ; $2CB2EE
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp09Table,x; $2CB2EE
   STA.b $09                             ; $2CB2F2
   LDA.w $1BA1                           ; $2CB2F4
   ASL                                   ; $2CB2F7
@@ -2306,26 +2306,26 @@ SMW_ExtObj_41:
   STA.b $0E                             ; $2CB2F9
   LDA.b $0A                             ; $2CB2FB
   AND.b #$10                            ; $2CB2FD
-  BEQ CODE_2CB307                       ; $2CB2FF
+  BEQ SMW_ExtObj_41_Check57             ; $2CB2FF
   LDA.b $0E                             ; $2CB301
   ORA.b #$02                            ; $2CB303
   STA.b $0E                             ; $2CB305
-CODE_2CB307:
+SMW_ExtObj_41_Check57:
   LDY.b $57                             ; $2CB307
   TYA                                   ; $2CB309
   AND.b #$08                            ; $2CB30A
-  BEQ CODE_2CB314                       ; $2CB30C
+  BEQ SMW_ExtObj_41_CheckPtr08          ; $2CB30C
   LDA.b $0E                             ; $2CB30E
   ORA.b #$01                            ; $2CB310
   STA.b $0E                             ; $2CB312
-CODE_2CB314:
+SMW_ExtObj_41_CheckPtr08:
   TYA                                   ; $2CB314
   AND.b #$07                            ; $2CB315
   TAX                                   ; $2CB317
   LDY.b $0E                             ; $2CB318
   LDA.b ($08),y                         ; $2CB31A
-  AND.l DATA_2CA8A6,x                   ; $2CB31C
-  BNE CODE_2CB335                       ; $2CB320
+  AND.l SMW_ExtObj_PlaceSingleTile_Table,x; $2CB31C
+  BNE SMW_ExtObj_41_Return              ; $2CB320
   LDY.b $57                             ; $2CB322
   JSR SMW_ObjSetHighByte0               ; $2CB324
   LDA.b #$2D                            ; $2CB327
@@ -2334,7 +2334,7 @@ CODE_2CB314:
   JSR SMW_ObjSetHighByte0               ; $2CB32E
   LDA.b #$2E                            ; $2CB331
   STA.b [$6B],y                         ; $2CB333
-CODE_2CB335:
+SMW_ExtObj_41_Return:
   RTS                                   ; $2CB335
 SMW_Obj_16:
   LDY.b $57                             ; $2CB336
@@ -2358,10 +2358,10 @@ SMW_Obj_16_TileLoop:
   LDX.w $13BE                           ; $2CB34E
   LDA.b #$F8                            ; $2CB351
   CLC                                   ; $2CB353
-  ADC.l DATA_2CA8AE,x                   ; $2CB354
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp08Table,x; $2CB354
   STA.b $08                             ; $2CB358
   LDA.b #$19                            ; $2CB35A
-  ADC.l DATA_2CA8B1,x                   ; $2CB35C
+  ADC.l SMW_ExtObj_PlaceSingleTile_Temp09Table,x; $2CB35C
   STA.b $09                             ; $2CB360
   LDA.w $1BA1                           ; $2CB362
   ASL                                   ; $2CB365
@@ -2369,24 +2369,24 @@ SMW_Obj_16_TileLoop:
   STA.b $0E                             ; $2CB367
   LDA.b $0A                             ; $2CB369
   AND.b #$10                            ; $2CB36B
-  BEQ CODE_2CB375                       ; $2CB36D
+  BEQ SMW_Obj_16_TileLoop_Test          ; $2CB36D
   LDA.b $0E                             ; $2CB36F
   ORA.b #$02                            ; $2CB371
   STA.b $0E                             ; $2CB373
-CODE_2CB375:
+SMW_Obj_16_TileLoop_Test:
   TYA                                   ; $2CB375
   AND.b #$08                            ; $2CB376
-  BEQ CODE_2CB380                       ; $2CB378
+  BEQ SMW_Obj_16_TileLoop_CallObjSetHighByte0; $2CB378
   LDA.b $0E                             ; $2CB37A
   ORA.b #$01                            ; $2CB37C
   STA.b $0E                             ; $2CB37E
-CODE_2CB380:
+SMW_Obj_16_TileLoop_CallObjSetHighByte0:
   TYA                                   ; $2CB380
   AND.b #$07                            ; $2CB381
   TAX                                   ; $2CB383
   LDY.b $0E                             ; $2CB384
   LDA.b ($08),y                         ; $2CB386
-  AND.l DATA_2CA8A6,x                   ; $2CB388
+  AND.l SMW_ExtObj_PlaceSingleTile_Table,x; $2CB388
   STA.b $0F                             ; $2CB38C
   PLA                                   ; $2CB38E
   TAX                                   ; $2CB38F
@@ -2396,10 +2396,10 @@ CODE_2CB380:
   LDA.b #$2C                            ; $2CB395
   STA.b $0C                             ; $2CB397
   LDA.b $0F                             ; $2CB399
-  BEQ CODE_2CB3A3                       ; $2CB39B
+  BEQ SMW_Obj_16_TileLoop_CallObjStoreTileStepRight; $2CB39B
   JSR SMW_ObjCarryPointerHigh           ; $2CB39D
   JMP SMW_Obj_16_NextTile               ; $2CB3A0
-CODE_2CB3A3:
+SMW_Obj_16_TileLoop_CallObjStoreTileStepRight:
   LDA.b $0C                             ; $2CB3A3
   JSR SMW_ObjStoreTileStepRight         ; $2CB3A5
 
@@ -2410,11 +2410,11 @@ SMW_Obj_16_NextTile:
   JSR SMW_ObjStepDown                   ; $2CB3AE
   LDX.b $00                             ; $2CB3B1
   DEC.b $01                             ; $2CB3B3
-  BMI CODE_2CB3BA                       ; $2CB3B5
+  BMI SMW_Obj_16_NextTile_Return        ; $2CB3B5
   JMP SMW_Obj_16_TileLoop               ; $2CB3B7
-CODE_2CB3BA:
+SMW_Obj_16_NextTile_Return:
   RTS                                   ; $2CB3BA
-DATA_2CB3BB:
+SMW_Obj_17_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB3CF
   incbin "!baserom":$1633BB..$1633BD    ; $2CB3BB-$2CB3BC (2 bytes)  read at $2C:B3CF LDA $2CB3BB,x; table; emulator reads every table to its end
 SMW_Obj_17:
@@ -2428,17 +2428,17 @@ SMW_Obj_17:
   LSR                                   ; $2CB3C9
   LSR                                   ; $2CB3CA
   TAX                                   ; $2CB3CB
-CODE_2CB3CC:
+SMW_Obj_17_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CB3CC
-  LDA.l DATA_2CB3BB,x                   ; $2CB3CF
+  LDA.l SMW_Obj_17_Table,x              ; $2CB3CF
   JSR SMW_ObjStoreTileStepRight         ; $2CB3D3
   DEC.b $00                             ; $2CB3D6
-  BPL CODE_2CB3CC                       ; $2CB3D8
+  BPL SMW_Obj_17_Loop                   ; $2CB3D8
   RTS                                   ; $2CB3DA
-DATA_2CB3DB:
+SMW_ObjFillTopAndBody_Table:
 ; data, 4 bytes (extent guessed); from read at $2CB400
   incbin "!baserom":$1633DB..$1633DF    ; $2CB3DB-$2CB3DE (4 bytes)  read at $2C:B400, up to the next known address; 3 of 4 bytes read in the emulator
-DATA_2CB3DF:
+SMW_ObjFillTopAndBody_NextRow_Table:
 ; data, 4 bytes (extent guessed); from read at $2CB411
   incbin "!baserom":$1633DF..$1633E3    ; $2CB3DF-$2CB3E2 (4 bytes)  read at $2C:B411, up to the next known address; 3 of 4 bytes read in the emulator
 SMW_ObjFillTopAndBody:
@@ -2458,19 +2458,19 @@ SMW_ObjFillTopAndBody:
   SBC.b #$17                            ; $2CB3F7
   TAX                                   ; $2CB3F9
   JSR SMW_ObjSavePointer                ; $2CB3FA
-CODE_2CB3FD:
+SMW_ObjFillTopAndBody_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB3FD
-  LDA.l DATA_2CB3DB,x                   ; $2CB400
+  LDA.l SMW_ObjFillTopAndBody_Table,x   ; $2CB400
   JSR SMW_ObjStoreTileStepRight         ; $2CB404
   DEC.b $02                             ; $2CB407
-  BPL CODE_2CB3FD                       ; $2CB409
+  BPL SMW_ObjFillTopAndBody_Loop        ; $2CB409
   JMP SMW_ObjFillTopAndBody_NextRow     ; $2CB40B
-CODE_2CB40E:
+SMW_ObjFillTopAndBody_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB40E
-  LDA.l DATA_2CB3DF,x                   ; $2CB411
+  LDA.l SMW_ObjFillTopAndBody_NextRow_Table,x; $2CB411
   JSR SMW_ObjStoreTileStepRight         ; $2CB415
   DEC.b $02                             ; $2CB418
-  BPL CODE_2CB40E                       ; $2CB41A
+  BPL SMW_ObjFillTopAndBody_NextRow_Loop; $2CB41A
 
 SMW_ObjFillTopAndBody_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CB41C
@@ -2478,9 +2478,9 @@ SMW_ObjFillTopAndBody_NextRow:
   LDA.b $00                             ; $2CB422
   STA.b $02                             ; $2CB424
   DEC.b $01                             ; $2CB426
-  BPL CODE_2CB40E                       ; $2CB428
+  BPL SMW_ObjFillTopAndBody_NextRow_Loop; $2CB428
   RTS                                   ; $2CB42A
-DATA_2CB42B:
+SMW_Obj_1C_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB446
   incbin "!baserom":$16342B..$16342D    ; $2CB42B-$2CB42C (2 bytes)  read at $2C:B446 LDA $2CB42B,x; table; emulator reads every byte
 SMW_Obj_1C:
@@ -2491,23 +2491,23 @@ SMW_Obj_1C:
   STA.b $01                             ; $2CB435
   JSR SMW_ObjSavePointer                ; $2CB437
   LDX.b #$00                            ; $2CB43A
-CODE_2CB43C:
+SMW_Obj_1C_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB43C
   CPX.b #$00                            ; $2CB43F
-  BEQ CODE_2CB446                       ; $2CB441
+  BEQ SMW_Obj_1C_CallObjStoreTileStepRight; $2CB441
   JSR SMW_ObjSetHighByte1               ; $2CB443
-CODE_2CB446:
-  LDA.l DATA_2CB42B,x                   ; $2CB446
+SMW_Obj_1C_CallObjStoreTileStepRight:
+  LDA.l SMW_Obj_1C_Table,x              ; $2CB446
   JSR SMW_ObjStoreTileStepRight         ; $2CB44A
   DEC.b $01                             ; $2CB44D
-  BPL CODE_2CB43C                       ; $2CB44F
+  BPL SMW_Obj_1C_Loop                   ; $2CB44F
   JSR SMW_ObjRestorePointer             ; $2CB451
   JSR SMW_ObjStepDown                   ; $2CB454
   LDA.b $00                             ; $2CB457
   STA.b $01                             ; $2CB459
   INX                                   ; $2CB45B
   CPX.b #$02                            ; $2CB45C
-  BNE CODE_2CB43C                       ; $2CB45E
+  BNE SMW_Obj_1C_Loop                   ; $2CB45E
   RTS                                   ; $2CB460
 SMW_Obj_1D:
   LDY.b $57                             ; $2CB461
@@ -2523,26 +2523,26 @@ SMW_Obj_1D:
   TAX                                   ; $2CB471
   JSR SMW_ObjSavePointer                ; $2CB472
   LDA.b $00                             ; $2CB475
-  BEQ CODE_2CB490                       ; $2CB477
-CODE_2CB479:
+  BEQ SMW_Obj_1D_Loop_2                 ; $2CB477
+SMW_Obj_1D_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB479
   LDA.b #$0B                            ; $2CB47C
   JSR SMW_ObjStoreTileStepRight         ; $2CB47E
   DEX                                   ; $2CB481
-  BPL CODE_2CB479                       ; $2CB482
+  BPL SMW_Obj_1D_Loop                   ; $2CB482
   JSR SMW_ObjRestorePointer             ; $2CB484
   JSR SMW_ObjStepDown                   ; $2CB487
   LDX.b $01                             ; $2CB48A
   DEC.b $00                             ; $2CB48C
-  BNE CODE_2CB479                       ; $2CB48E
-CODE_2CB490:
+  BNE SMW_Obj_1D_Loop                   ; $2CB48E
+SMW_Obj_1D_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CB490
   LDA.b #$0E                            ; $2CB493
   JSR SMW_ObjStoreTileStepRight         ; $2CB495
   DEX                                   ; $2CB498
-  BPL CODE_2CB490                       ; $2CB499
+  BPL SMW_Obj_1D_Loop_2                 ; $2CB499
   RTS                                   ; $2CB49B
-DATA_2CB49C:
+SMW_Obj_1E_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB4AD
   incbin "!baserom":$16349C..$16349E    ; $2CB49C-$2CB49D (2 bytes)  read at $2C:B4AD, $2C:B4CE, $2C:B4BA, up to the next known address; not read in the emulator runs
 SMW_Obj_1E:
@@ -2556,12 +2556,12 @@ SMW_Obj_1E:
   LDA.b $59                             ; $2CB4A8
   AND.b #$0F                            ; $2CB4AA
   TAX                                   ; $2CB4AC
-  LDA.l DATA_2CB49C,x                   ; $2CB4AD
+  LDA.l SMW_Obj_1E_Table,x              ; $2CB4AD
   JSR SMW_Obj_1E_StoreTopTile           ; $2CB4B1
   JMP SMW_Obj_1E_NextRow                ; $2CB4B4
-CODE_2CB4B7:
+SMW_Obj_1E_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB4B7
-  LDA.l DATA_2CB49C,x                   ; $2CB4BA
+  LDA.l SMW_Obj_1E_Table,x              ; $2CB4BA
   STA.b [$6B],y                         ; $2CB4BE
 
 SMW_Obj_1E_NextRow:
@@ -2569,17 +2569,17 @@ SMW_Obj_1E_NextRow:
   CLC                                   ; $2CB4C1
   ADC.b #$10                            ; $2CB4C2
   TAY                                   ; $2CB4C4
-  BCC CODE_2CB4CA                       ; $2CB4C5
+  BCC SMW_Obj_1E_NextRow_CheckTemp00    ; $2CB4C5
   JSR SMW_ObjCarryPointerHigh           ; $2CB4C7
-CODE_2CB4CA:
+SMW_Obj_1E_NextRow_CheckTemp00:
   DEC.b $00                             ; $2CB4CA
-  BNE CODE_2CB4B7                       ; $2CB4CC
-  LDA.l DATA_2CB49C,x                   ; $2CB4CE
+  BNE SMW_Obj_1E_NextRow_Loop           ; $2CB4CC
+  LDA.l SMW_Obj_1E_Table,x              ; $2CB4CE
   JMP SMW_Obj_1E_StoreBottomTile        ; $2CB4D2
-DATA_2CB4D5:
+SMW_Obj_1E_StoreTopTile_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB4E1
   incbin "!baserom":$1634D5..$1634D7    ; $2CB4D5-$2CB4D6 (2 bytes)  read at $2C:B4E1, up to the next known address; not read in the emulator runs
-DATA_2CB4D7:
+SMW_Obj_1E_StoreTopTile_Temp0CTable:
 ; data, 2 bytes (extent guessed); from read at $2CB4EC
   incbin "!baserom":$1634D7..$1634D9    ; $2CB4D7-$2CB4D8 (2 bytes)  read at $2C:B4EC, up to the next known address; not read in the emulator runs
 
@@ -2587,25 +2587,25 @@ SMW_Obj_1E_StoreTopTile:
   STA.b $0C                             ; $2CB4D9  cell holding $08 / $0E -> tile $2CB4D5 / $2CB4D7 instead
   LDA.b [$6B],y                         ; $2CB4DB
   CMP.b #$08                            ; $2CB4DD
-  BNE CODE_2CB4E8                       ; $2CB4DF
-  LDA.l DATA_2CB4D5,x                   ; $2CB4E1
+  BNE SMW_Obj_1E_StoreTopTile_Test      ; $2CB4DF
+  LDA.l SMW_Obj_1E_StoreTopTile_Table,x ; $2CB4E1
   JMP SMW_Obj_1E_StoreTopTile_Store     ; $2CB4E5
-CODE_2CB4E8:
+SMW_Obj_1E_StoreTopTile_Test:
   CMP.b #$0E                            ; $2CB4E8
-  BNE CODE_2CB4F2                       ; $2CB4EA
-  LDA.l DATA_2CB4D7,x                   ; $2CB4EC
+  BNE SMW_Obj_1E_StoreTopTile_Store_CallObjSetHighByte0; $2CB4EA
+  LDA.l SMW_Obj_1E_StoreTopTile_Temp0CTable,x; $2CB4EC
 
 SMW_Obj_1E_StoreTopTile_Store:
   STA.b $0C                             ; $2CB4F0
-CODE_2CB4F2:
+SMW_Obj_1E_StoreTopTile_Store_CallObjSetHighByte0:
   JSR SMW_ObjSetHighByte0               ; $2CB4F2
   LDA.b $0C                             ; $2CB4F5
   STA.b [$6B],y                         ; $2CB4F7
   RTS                                   ; $2CB4F9
-DATA_2CB4FA:
+SMW_Obj_1E_StoreBottomTile_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB506
   incbin "!baserom":$1634FA..$1634FC    ; $2CB4FA-$2CB4FB (2 bytes)  read at $2C:B506, up to the next known address; not read in the emulator runs
-DATA_2CB4FC:
+SMW_Obj_1E_StoreBottomTile_Temp0CTable:
 ; data, 2 bytes (extent guessed); from read at $2CB511
   incbin "!baserom":$1634FC..$1634FE    ; $2CB4FC-$2CB4FD (2 bytes)  read at $2C:B511, up to the next known address; not read in the emulator runs
 
@@ -2613,17 +2613,17 @@ SMW_Obj_1E_StoreBottomTile:
   STA.b $0C                             ; $2CB4FE  cell holding $0E / $08 -> tile $2CB4FA / $2CB4FC instead
   LDA.b [$6B],y                         ; $2CB500
   CMP.b #$0E                            ; $2CB502
-  BNE CODE_2CB50D                       ; $2CB504
-  LDA.l DATA_2CB4FA,x                   ; $2CB506
+  BNE SMW_Obj_1E_StoreBottomTile_Test   ; $2CB504
+  LDA.l SMW_Obj_1E_StoreBottomTile_Table,x; $2CB506
   JMP SMW_Obj_1E_StoreBottomTile_Store  ; $2CB50A
-CODE_2CB50D:
+SMW_Obj_1E_StoreBottomTile_Test:
   CMP.b #$08                            ; $2CB50D
-  BNE CODE_2CB517                       ; $2CB50F
-  LDA.l DATA_2CB4FC,x                   ; $2CB511
+  BNE SMW_Obj_1E_StoreBottomTile_Store_CallObjSetHighByte0; $2CB50F
+  LDA.l SMW_Obj_1E_StoreBottomTile_Temp0CTable,x; $2CB511
 
 SMW_Obj_1E_StoreBottomTile_Store:
   STA.b $0C                             ; $2CB515
-CODE_2CB517:
+SMW_Obj_1E_StoreBottomTile_Store_CallObjSetHighByte0:
   JSR SMW_ObjSetHighByte0               ; $2CB517
   LDA.b $0C                             ; $2CB51A
   STA.b [$6B],y                         ; $2CB51C
@@ -2640,7 +2640,7 @@ SMW_Obj_1F:
   JSR SMW_ObjSetHighByte1               ; $2CB52A
   LDA.b #$53                            ; $2CB52D
   JMP SMW_Obj_1F_ColumnLoop             ; $2CB52F
-CODE_2CB532:
+SMW_Obj_1F_ColumnLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CB532
   LDA.b #$54                            ; $2CB535
 
@@ -2648,7 +2648,7 @@ SMW_Obj_1F_ColumnLoop:
   STA.b [$6B],y                         ; $2CB537
   JSR SMW_ObjStepDown                   ; $2CB539
   DEX                                   ; $2CB53C
-  BNE CODE_2CB532                       ; $2CB53D
+  BNE SMW_Obj_1F_ColumnLoop_Loop        ; $2CB53D
   JSR SMW_ObjSetHighByte1               ; $2CB53F
   LDA.b #$55                            ; $2CB542
   STA.b [$6B],y                         ; $2CB544
@@ -2661,19 +2661,19 @@ SMW_Obj_20:
   JSR SMW_ObjSetHighByte1               ; $2CB54E
   LDA.b #$56                            ; $2CB551
   JMP SMW_Obj_20_RowLoop                ; $2CB553
-CODE_2CB556:
+SMW_Obj_20_RowLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CB556
   LDA.b #$57                            ; $2CB559
 
 SMW_Obj_20_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CB55B
   DEX                                   ; $2CB55E
-  BNE CODE_2CB556                       ; $2CB55F
+  BNE SMW_Obj_20_RowLoop_Loop           ; $2CB55F
   JSR SMW_ObjSetHighByte1               ; $2CB561
   LDA.b #$58                            ; $2CB564
   STA.b [$6B],y                         ; $2CB566
   RTS                                   ; $2CB568
-DATA_2CB569:
+SMW_ExtObj_68_Table:
 ; data, 8 bytes (extent guessed); from read at $2CB57C
   incbin "!baserom":$163569..$163571    ; $2CB569-$2CB570 (8 bytes)  read at $2C:B57C, up to the next known address; not read in the emulator runs
 SMW_ExtObj_68:
@@ -2683,40 +2683,40 @@ SMW_ExtObj_68:
   SBC.b #$68                            ; $2CB576
   TAX                                   ; $2CB578
   JSR SMW_ObjSetHighByte0               ; $2CB579
-  LDA.l DATA_2CB569,x                   ; $2CB57C
+  LDA.l SMW_ExtObj_68_Table,x           ; $2CB57C
   STA.b [$6B],y                         ; $2CB580
   RTS                                   ; $2CB582
 SMW_ExtObj_8E:
   LDX.b #$01                            ; $2CB583
-  BNE CODE_2CB58D                       ; $2CB585
-DATA_2CB587:
+  BNE SMW_ExtObj_87_CheckOWProgress     ; $2CB585
+SMW_ExtObj_87_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB5A1
   incbin "!baserom":$163587..$163589    ; $2CB587-$2CB588 (2 bytes)  read at $2C:B5A1, up to the next known address; not read in the emulator runs
-DATA_2CB589:
+SMW_ExtObj_87_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CB597
   incbin "!baserom":$163589..$16358B    ; $2CB589-$2CB58A (2 bytes)  read at $2C:B597, up to the next known address; 2 of 2 bytes read in the emulator
 SMW_ExtObj_87:
   LDX.b #$00                            ; $2CB58B
-CODE_2CB58D:
+SMW_ExtObj_87_CheckOWProgress:
   LDY.b $57                             ; $2CB58D
   LDA.w $1F27,x                         ; $2CB58F
-  BNE CODE_2CB59E                       ; $2CB592
+  BNE SMW_ExtObj_87_CallObjSetHighByte1 ; $2CB592
   JSR SMW_ObjSetHighByte0               ; $2CB594
-  LDA.l DATA_2CB589,x                   ; $2CB597
+  LDA.l SMW_ExtObj_87_Table_2,x         ; $2CB597
   STA.b [$6B],y                         ; $2CB59B
   RTS                                   ; $2CB59D
-CODE_2CB59E:
+SMW_ExtObj_87_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CB59E
-  LDA.l DATA_2CB587,x                   ; $2CB5A1
+  LDA.l SMW_ExtObj_87_Table,x           ; $2CB5A1
   STA.b [$6B],y                         ; $2CB5A5
   RTS                                   ; $2CB5A7
-DATA_2CB5A8:
+SMW_Obj_3F_Table:
 ; data, 5 bytes (extent guessed); from read at $2CB5C9
   incbin "!baserom":$1635A8..$1635AD    ; $2CB5A8-$2CB5AC (5 bytes)  read at $2C:B5C9, up to the next known address; 2 of 5 bytes read in the emulator
-DATA_2CB5AD:
+SMW_Obj_3F_RowLoop_Table:
 ; data, 5 bytes (extent guessed); from read at $2CB5D3
   incbin "!baserom":$1635AD..$1635B2    ; $2CB5AD-$2CB5B1 (5 bytes)  read at $2C:B5D3, up to the next known address; 2 of 5 bytes read in the emulator
-DATA_2CB5B2:
+SMW_Obj_3F_RowLoop_Table_2:
 ; data, 5 bytes (extent guessed); from read at $2CB5E1
   incbin "!baserom":$1635B2..$1635B7    ; $2CB5B2-$2CB5B6 (5 bytes)  read at $2C:B5E1, up to the next known address; 2 of 5 bytes read in the emulator
 SMW_Obj_3F:
@@ -2731,27 +2731,27 @@ SMW_Obj_3F:
   LSR                                   ; $2CB5C4
   TAX                                   ; $2CB5C5
   JSR SMW_ObjSetHighByte0               ; $2CB5C6
-  LDA.l DATA_2CB5A8,x                   ; $2CB5C9
+  LDA.l SMW_Obj_3F_Table,x              ; $2CB5C9
   JMP SMW_Obj_3F_RowLoop                ; $2CB5CD
-CODE_2CB5D0:
+SMW_Obj_3F_RowLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB5D0
-  LDA.l DATA_2CB5AD,x                   ; $2CB5D3
+  LDA.l SMW_Obj_3F_RowLoop_Table,x      ; $2CB5D3
 
 SMW_Obj_3F_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CB5D7
   DEC.b $00                             ; $2CB5DA
-  BNE CODE_2CB5D0                       ; $2CB5DC
+  BNE SMW_Obj_3F_RowLoop_Loop           ; $2CB5DC
   JSR SMW_ObjSetHighByte0               ; $2CB5DE
-  LDA.l DATA_2CB5B2,x                   ; $2CB5E1
+  LDA.l SMW_Obj_3F_RowLoop_Table_2,x    ; $2CB5E1
   STA.b [$6B],y                         ; $2CB5E5
   RTS                                   ; $2CB5E7
-DATA_2CB5E8:
+SMW_Obj_3C_Table:
 ; data, 1 bytes (extent guessed); from read at $2CB620
   incbin "!baserom":$1635E8..$1635E9    ; $2CB5E8-$2CB5E8 (1 bytes)  read at $2C:B620 LDA $2CB5E8,x, $2C:B633 LDA $2CB5E8,x, $2C:B63D LDA $2CB5E9,x, $2C:B647 LDA $2CB5EA,x and 6 more; 3 tables; emulator reads every byte
-DATA_2CB5E9:
+SMW_Obj_3C_Table_2:
 ; data, 1 bytes (extent guessed); from read at $2CB63D
   incbin "!baserom":$1635E9..$1635EA    ; $2CB5E9-$2CB5E9 (1 bytes)
-DATA_2CB5EA:
+SMW_Obj_3C_Table_3:
 ; data, 26 bytes (extent guessed); from read at $2CB647
   incbin "!baserom":$1635EA..$163604    ; $2CB5EA-$2CB603 (26 bytes)
 SMW_Obj_3C:
@@ -2767,34 +2767,34 @@ SMW_Obj_3C:
   STA.b $02                             ; $2CB617
   LDA.b #$02                            ; $2CB619
   STA.b $01                             ; $2CB61B
-CODE_2CB61D:
+SMW_Obj_3C_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CB61D
-  LDA.l DATA_2CB5E8,x                   ; $2CB620
+  LDA.l SMW_Obj_3C_Table,x              ; $2CB620
   JSR SMW_ObjStoreTileStepRight         ; $2CB624
   INX                                   ; $2CB627
   DEC.b $01                             ; $2CB628
-  BPL CODE_2CB61D                       ; $2CB62A
+  BPL SMW_Obj_3C_Loop                   ; $2CB62A
   DEC.b $02                             ; $2CB62C
-  BEQ CODE_2CB652                       ; $2CB62E
-CODE_2CB630:
+  BEQ SMW_Obj_3C_CallObjSetHighByte1    ; $2CB62E
+SMW_Obj_3C_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CB630
-  LDA.l DATA_2CB5E8,x                   ; $2CB633
+  LDA.l SMW_Obj_3C_Table,x              ; $2CB633
   JSR SMW_ObjStoreTileStepRight         ; $2CB637
   JSR SMW_ObjSetHighByte1               ; $2CB63A
-  LDA.l DATA_2CB5E9,x                   ; $2CB63D
+  LDA.l SMW_Obj_3C_Table_2,x            ; $2CB63D
   JSR SMW_ObjStoreTileStepRight         ; $2CB641
   JSR SMW_ObjSetHighByte1               ; $2CB644
-  LDA.l DATA_2CB5EA,x                   ; $2CB647
+  LDA.l SMW_Obj_3C_Table_3,x            ; $2CB647
   JSR SMW_ObjStoreTileStepRight         ; $2CB64B
   DEC.b $02                             ; $2CB64E
-  BNE CODE_2CB630                       ; $2CB650
-CODE_2CB652:
+  BNE SMW_Obj_3C_Loop_2                 ; $2CB650
+SMW_Obj_3C_CallObjSetHighByte1:
   TXA                                   ; $2CB652
   CLC                                   ; $2CB653
   ADC.b #$03                            ; $2CB654
   TAX                                   ; $2CB656
   JSR SMW_ObjSetHighByte1               ; $2CB657
-  LDA.l DATA_2CB5E8,x                   ; $2CB65A
+  LDA.l SMW_Obj_3C_Table,x              ; $2CB65A
   JSR SMW_ObjStoreTileStepRight         ; $2CB65E
   JMP SMW_Obj_3C_NextRow                ; $2CB661
 
@@ -2804,34 +2804,34 @@ SMW_Obj_3C_RowLoop:
   STA.b $02                             ; $2CB668
   LDA.b #$02                            ; $2CB66A
   STA.b $01                             ; $2CB66C
-CODE_2CB66E:
+SMW_Obj_3C_RowLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB66E
-  LDA.l DATA_2CB5E8,x                   ; $2CB671
+  LDA.l SMW_Obj_3C_Table,x              ; $2CB671
   JSR SMW_ObjStoreTileStepRight         ; $2CB675
   INX                                   ; $2CB678
   DEC.b $01                             ; $2CB679
-  BPL CODE_2CB66E                       ; $2CB67B
+  BPL SMW_Obj_3C_RowLoop_Loop           ; $2CB67B
   DEC.b $02                             ; $2CB67D
-  BEQ CODE_2CB6A3                       ; $2CB67F
-CODE_2CB681:
+  BEQ SMW_Obj_3C_RowLoop_CallObjSetHighByte0; $2CB67F
+SMW_Obj_3C_RowLoop_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CB681
-  LDA.l DATA_2CB5E8,x                   ; $2CB684
+  LDA.l SMW_Obj_3C_Table,x              ; $2CB684
   JSR SMW_ObjStoreTileStepRight         ; $2CB688
   JSR SMW_ObjSetHighByte0               ; $2CB68B
-  LDA.l DATA_2CB5E9,x                   ; $2CB68E
+  LDA.l SMW_Obj_3C_Table_2,x            ; $2CB68E
   JSR SMW_ObjStoreTileStepRight         ; $2CB692
   JSR SMW_ObjSetHighByte0               ; $2CB695
-  LDA.l DATA_2CB5EA,x                   ; $2CB698
+  LDA.l SMW_Obj_3C_Table_3,x            ; $2CB698
   JSR SMW_ObjStoreTileStepRight         ; $2CB69C
   DEC.b $02                             ; $2CB69F
-  BNE CODE_2CB681                       ; $2CB6A1
-CODE_2CB6A3:
+  BNE SMW_Obj_3C_RowLoop_Loop_2         ; $2CB6A1
+SMW_Obj_3C_RowLoop_CallObjSetHighByte0:
   TXA                                   ; $2CB6A3
   CLC                                   ; $2CB6A4
   ADC.b #$03                            ; $2CB6A5
   TAX                                   ; $2CB6A7
   JSR SMW_ObjSetHighByte0               ; $2CB6A8
-  LDA.l DATA_2CB5E8,x                   ; $2CB6AB
+  LDA.l SMW_Obj_3C_Table,x              ; $2CB6AB
   JSR SMW_ObjStoreTileStepRight         ; $2CB6AF
 
 SMW_Obj_3C_NextRow:
@@ -2839,11 +2839,11 @@ SMW_Obj_3C_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CB6B3
   JSR SMW_ObjStepDown                   ; $2CB6B6
   DEC.b $03                             ; $2CB6B9
-  BMI CODE_2CB6C0                       ; $2CB6BB
+  BMI SMW_Obj_3C_NextRow_Return         ; $2CB6BB
   JMP SMW_Obj_3C_RowLoop                ; $2CB6BD
-CODE_2CB6C0:
+SMW_Obj_3C_NextRow_Return:
   RTS                                   ; $2CB6C0
-DATA_2CB6C1:
+SMW_Obj_3D_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB6D5
   incbin "!baserom":$1636C1..$1636C3    ; $2CB6C1-$2CB6C2 (2 bytes)  read at $2C:B6D5, up to the next known address; 1 of 2 bytes read in the emulator
 SMW_Obj_3D:
@@ -2857,14 +2857,14 @@ SMW_Obj_3D:
   LSR                                   ; $2CB6CF
   LSR                                   ; $2CB6D0
   TAX                                   ; $2CB6D1
-CODE_2CB6D2:
+SMW_Obj_3D_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB6D2
-  LDA.l DATA_2CB6C1,x                   ; $2CB6D5
+  LDA.l SMW_Obj_3D_Table,x              ; $2CB6D5
   JSR SMW_ObjStoreTileStepRight         ; $2CB6D9
   DEC.b $00                             ; $2CB6DC
-  BPL CODE_2CB6D2                       ; $2CB6DE
+  BPL SMW_Obj_3D_Loop                   ; $2CB6DE
   RTS                                   ; $2CB6E0
-DATA_2CB6E1:
+SMW_ExtObj_88_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB6EE
   incbin "!baserom":$1636E1..$1636E3    ; $2CB6E1-$2CB6E2 (2 bytes)  read at $2C:B6EE LDA $2CB6E1,x; table; emulator reads every byte
 SMW_ExtObj_88:
@@ -2874,13 +2874,13 @@ SMW_ExtObj_88:
   SBC.b #$88                            ; $2CB6E8
   TAX                                   ; $2CB6EA
   JSR SMW_ObjSetHighByte0               ; $2CB6EB
-  LDA.l DATA_2CB6E1,x                   ; $2CB6EE
+  LDA.l SMW_ExtObj_88_Table,x           ; $2CB6EE
   STA.b [$6B],y                         ; $2CB6F2
   RTS                                   ; $2CB6F4
-DATA_2CB6F5:
+SMW_Obj_3E_Table:
 ; data, 8 bytes (extent guessed); from read at $2CB717
   incbin "!baserom":$1636F5..$1636FD    ; $2CB6F5-$2CB6FC (8 bytes)  read at $2C:B717 LDA $2CB6F5,x, $2C:B721 LDA $2CB6FD,x; 2 tables, each to the next table; not read in the emulator runs
-DATA_2CB6FD:
+SMW_Obj_3E_ColumnLoop_Table:
 ; data, 8 bytes (extent guessed); from read at $2CB721
   incbin "!baserom":$1636FD..$163705    ; $2CB6FD-$2CB704 (8 bytes)
 SMW_Obj_3E:
@@ -2895,19 +2895,19 @@ SMW_Obj_3E:
   AND.b #$0F                            ; $2CB711
   TAX                                   ; $2CB713
   JSR SMW_ObjSetHighByte0               ; $2CB714
-  LDA.l DATA_2CB6F5,x                   ; $2CB717
+  LDA.l SMW_Obj_3E_Table,x              ; $2CB717
   JMP SMW_Obj_3E_ColumnLoop             ; $2CB71B
-CODE_2CB71E:
+SMW_Obj_3E_ColumnLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB71E
-  LDA.l DATA_2CB6FD,x                   ; $2CB721
+  LDA.l SMW_Obj_3E_ColumnLoop_Table,x   ; $2CB721
 
 SMW_Obj_3E_ColumnLoop:
   STA.b [$6B],y                         ; $2CB725
   JSR SMW_ObjStepDown                   ; $2CB727
   DEC.b $00                             ; $2CB72A
-  BPL CODE_2CB71E                       ; $2CB72C
+  BPL SMW_Obj_3E_ColumnLoop_Loop        ; $2CB72C
   RTS                                   ; $2CB72E
-DATA_2CB72F:
+SMW_Obj_39_Table:
 ; data, 16 bytes (extent guessed); from read at $2CB759
   incbin "!baserom":$16372F..$16373F    ; $2CB72F-$2CB73E (16 bytes)  read at $2C:B759 LDA $2CB72F,x, $2C:B780 LDA $2CB72F,x; table; emulator reads every byte
 SMW_Obj_39:
@@ -2922,47 +2922,47 @@ SMW_Obj_39:
   STA.b $01                             ; $2CB74B
   LDX.b #$00                            ; $2CB74D
   JSR SMW_ObjSavePointer                ; $2CB74F
-CODE_2CB752:
+SMW_Obj_39_Loop:
   LDA.b $01                             ; $2CB752
   STA.b $02                             ; $2CB754
-CODE_2CB756:
+SMW_Obj_39_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CB756
-  LDA.l DATA_2CB72F,x                   ; $2CB759
+  LDA.l SMW_Obj_39_Table,x              ; $2CB759
   JSR SMW_ObjStoreTileStepRight         ; $2CB75D
   INX                                   ; $2CB760
   DEC.b $02                             ; $2CB761
-  BPL CODE_2CB756                       ; $2CB763
+  BPL SMW_Obj_39_Loop_2                 ; $2CB763
   JSR SMW_ObjRestorePointer             ; $2CB765
   JSR SMW_ObjStepDownLeft               ; $2CB768
   INC.b $01                             ; $2CB76B
   INC.b $01                             ; $2CB76D
   DEC.b $00                             ; $2CB76F
-  BMI CODE_2CB79F                       ; $2CB771
+  BMI SMW_Obj_39_CallObjStepRight       ; $2CB771
   CPX.b #$06                            ; $2CB773
-  BNE CODE_2CB752                       ; $2CB775
+  BNE SMW_Obj_39_Loop                   ; $2CB775
   DEC.b $01                             ; $2CB777
-CODE_2CB779:
+SMW_Obj_39_Loop_3:
   LDA.b $01                             ; $2CB779
   STA.b $02                             ; $2CB77B
-CODE_2CB77D:
+SMW_Obj_39_Loop_4:
   JSR SMW_ObjSetHighByte1               ; $2CB77D
-  LDA.l DATA_2CB72F,x                   ; $2CB780
+  LDA.l SMW_Obj_39_Table,x              ; $2CB780
   JSR SMW_ObjStoreTileStepRight         ; $2CB784
   INX                                   ; $2CB787
   DEC.b $02                             ; $2CB788
-  BPL CODE_2CB77D                       ; $2CB78A
+  BPL SMW_Obj_39_Loop_4                 ; $2CB78A
   JSR SMW_ObjRestorePointer             ; $2CB78C
   JSR SMW_ObjStepDownLeft               ; $2CB78F
   CPX.b #$10                            ; $2CB792
-  BNE CODE_2CB79B                       ; $2CB794
+  BNE SMW_Obj_39_CheckTemp00            ; $2CB794
   TXA                                   ; $2CB796
   SEC                                   ; $2CB797
   SBC.b #$05                            ; $2CB798
   TAX                                   ; $2CB79A
-CODE_2CB79B:
+SMW_Obj_39_CheckTemp00:
   DEC.b $00                             ; $2CB79B
-  BPL CODE_2CB779                       ; $2CB79D
-CODE_2CB79F:
+  BPL SMW_Obj_39_Loop_3                 ; $2CB79D
+SMW_Obj_39_CallObjStepRight:
   JSR SMW_ObjStepRight                  ; $2CB79F
   JSR SMW_ObjSetHighByte1               ; $2CB7A2
   LDA.b #$EB                            ; $2CB7A5
@@ -2990,7 +2990,7 @@ SMW_Obj_3A:
   LDA.b #$A1                            ; $2CB7CE
   JSR SMW_ObjStoreTileOverBg            ; $2CB7D0
   JMP SMW_Obj_3A_NextWiderRow           ; $2CB7D3
-CODE_2CB7D6:
+SMW_Obj_3A_NextWiderRow_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CB7D6
   LDA.b #$AA                            ; $2CB7D9
   JSR SMW_ObjStoreTileBlend             ; $2CB7DB
@@ -2999,14 +2999,14 @@ CODE_2CB7D6:
   LDA.b #$E2                            ; $2CB7E2
   JSR SMW_ObjStoreTileStepRight         ; $2CB7E4
   JMP SMW_Obj_3A_FillRow                ; $2CB7E7
-CODE_2CB7EA:
+SMW_Obj_3A_FillRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB7EA
   LDA.b #$3F                            ; $2CB7ED
   JSR SMW_ObjStoreTileStepRight         ; $2CB7EF
 
 SMW_Obj_3A_FillRow:
   DEX                                   ; $2CB7F2
-  BNE CODE_2CB7EA                       ; $2CB7F3
+  BNE SMW_Obj_3A_FillRow_Loop           ; $2CB7F3
   JSR SMW_ObjSetHighByte0               ; $2CB7F5
   LDA.b #$A6                            ; $2CB7F8
   JSR SMW_ObjStoreTileOverBg            ; $2CB7FA
@@ -3018,7 +3018,7 @@ SMW_Obj_3A_NextWiderRow:
   INC.b $01                             ; $2CB805
   LDX.b $01                             ; $2CB807
   DEC.b $02                             ; $2CB809
-  BPL CODE_2CB7D6                       ; $2CB80B
+  BPL SMW_Obj_3A_NextWiderRow_Loop      ; $2CB80B
   JSR SMW_ObjStepRight                  ; $2CB80D
   STY.b $57                             ; $2CB810
   JSR SMW_ObjSavePointer                ; $2CB812
@@ -3028,19 +3028,19 @@ SMW_Obj_3A_NextWiderRow:
   LDA.b #$F7                            ; $2CB81B
   JSR SMW_ObjStoreTileBlend             ; $2CB81D
   JMP SMW_Obj_3A_FillNarrowingRow       ; $2CB820
-CODE_2CB823:
+SMW_Obj_3A_FillNarrowingRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB823
   LDA.b #$A3                            ; $2CB826
   JSR SMW_ObjStoreTileOverBg            ; $2CB828
   JMP SMW_Obj_3A_FillNarrowingRow       ; $2CB82B
-CODE_2CB82E:
+SMW_Obj_3A_FillNarrowingRow_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CB82E
   LDA.b #$3F                            ; $2CB831
   JSR SMW_ObjStoreTileStepRight         ; $2CB833
 
 SMW_Obj_3A_FillNarrowingRow:
   DEX                                   ; $2CB836  second half: rows step down-right
-  BNE CODE_2CB82E                       ; $2CB837
+  BNE SMW_Obj_3A_FillNarrowingRow_Loop_2; $2CB837
   JSR SMW_ObjSetHighByte0               ; $2CB839
   LDA.b #$A6                            ; $2CB83C
   JSR SMW_ObjStoreTileOverBg            ; $2CB83E
@@ -3048,20 +3048,20 @@ SMW_Obj_3A_FillNarrowingRow:
   JSR SMW_ObjStepDownRight              ; $2CB844
   LDX.b $01                             ; $2CB847
   DEC.b $03                             ; $2CB849
-  BPL CODE_2CB823                       ; $2CB84B
+  BPL SMW_Obj_3A_FillNarrowingRow_Loop  ; $2CB84B
   RTS                                   ; $2CB84D
 
 SMW_ObjStoreTileOverBg:
   STA.b $0F                             ; $2CB84E  tile A, A+1 or A+2 by the existing tile ($25 / $3F / other)
   LDA.b [$6B],y                         ; $2CB850
   CMP.b #$25                            ; $2CB852
-  BEQ CODE_2CB85E                       ; $2CB854
+  BEQ SMW_ObjStoreTileOverBg_GoToObjStoreTileStepRight; $2CB854
   CMP.b #$3F                            ; $2CB856
-  BEQ CODE_2CB85C                       ; $2CB858
+  BEQ SMW_ObjStoreTileOverBg_IncTemp0F  ; $2CB858
   INC.b $0F                             ; $2CB85A
-CODE_2CB85C:
+SMW_ObjStoreTileOverBg_IncTemp0F:
   INC.b $0F                             ; $2CB85C
-CODE_2CB85E:
+SMW_ObjStoreTileOverBg_GoToObjStoreTileStepRight:
   LDA.b $0F                             ; $2CB85E
   JMP SMW_ObjStoreTileStepRight         ; $2CB860
 SMW_Obj_3B:
@@ -3086,12 +3086,12 @@ SMW_Obj_3B:
   LDA.b #$AF                            ; $2CB887
   JSR SMW_ObjStoreTileBlend             ; $2CB889
   JMP SMW_Obj_3B_NextWiderRow           ; $2CB88C
-CODE_2CB88F:
+SMW_Obj_3B_NextWiderRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB88F
   LDA.b #$A9                            ; $2CB892
   JSR SMW_ObjStoreTileOverBg            ; $2CB894
   JMP SMW_Obj_3B_FillRow                ; $2CB897
-CODE_2CB89A:
+SMW_Obj_3B_FillRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB89A
   LDA.b #$3F                            ; $2CB89D
   JSR SMW_ObjStoreTileStepRight         ; $2CB89F
@@ -3099,7 +3099,7 @@ CODE_2CB89A:
 SMW_Obj_3B_FillRow:
   DEX                                   ; $2CB8A2
   CPX.b #$01                            ; $2CB8A3
-  BNE CODE_2CB89A                       ; $2CB8A5
+  BNE SMW_Obj_3B_FillRow_Loop           ; $2CB8A5
   JSR SMW_ObjSetHighByte1               ; $2CB8A7
   LDA.b #$E4                            ; $2CB8AA
   JSR SMW_ObjStoreTileStepRight         ; $2CB8AC
@@ -3114,38 +3114,38 @@ SMW_Obj_3B_NextWiderRow:
   INC.b $01                             ; $2CB8BF
   LDX.b $01                             ; $2CB8C1
   DEC.b $02                             ; $2CB8C3
-  BPL CODE_2CB88F                       ; $2CB8C5
+  BPL SMW_Obj_3B_NextWiderRow_Loop      ; $2CB8C5
   DEX                                   ; $2CB8C7
   STX.b $01                             ; $2CB8C8
   JSR SMW_ObjSetHighByte0               ; $2CB8CA
   LDA.b #$A9                            ; $2CB8CD
   JSR SMW_ObjStoreTileOverBg            ; $2CB8CF
   JMP SMW_Obj_3B_FillLastWideRow        ; $2CB8D2
-CODE_2CB8D5:
+SMW_Obj_3B_FillLastWideRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB8D5
   LDA.b #$3F                            ; $2CB8D8
   JSR SMW_ObjStoreTileStepRight         ; $2CB8DA
 
 SMW_Obj_3B_FillLastWideRow:
   DEX                                   ; $2CB8DD
-  BNE CODE_2CB8D5                       ; $2CB8DE
+  BNE SMW_Obj_3B_FillLastWideRow_Loop   ; $2CB8DE
   JSR SMW_ObjSetHighByte1               ; $2CB8E0
   LDA.b #$F9                            ; $2CB8E3
   JSR SMW_ObjStoreTileOverBg            ; $2CB8E5
   JMP SMW_Obj_3B_NextBodyRow            ; $2CB8E8
-CODE_2CB8EB:
+SMW_Obj_3B_NextBodyRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB8EB
   LDA.b #$A9                            ; $2CB8EE
   JSR SMW_ObjStoreTileOverBg            ; $2CB8F0
   JMP SMW_Obj_3B_FillBodyRow            ; $2CB8F3
-CODE_2CB8F6:
+SMW_Obj_3B_FillBodyRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB8F6
   LDA.b #$3F                            ; $2CB8F9
   JSR SMW_ObjStoreTileStepRight         ; $2CB8FB
 
 SMW_Obj_3B_FillBodyRow:
   DEX                                   ; $2CB8FE
-  BNE CODE_2CB8F6                       ; $2CB8FF
+  BNE SMW_Obj_3B_FillBodyRow_Loop       ; $2CB8FF
   JSR SMW_ObjSetHighByte0               ; $2CB901
   LDA.b #$AC                            ; $2CB904
   JSR SMW_ObjStoreTileOverBg            ; $2CB906
@@ -3155,20 +3155,20 @@ SMW_Obj_3B_NextBodyRow:
   JSR SMW_ObjStepDownLeft               ; $2CB90C
   LDX.b $01                             ; $2CB90F
   DEC.b $03                             ; $2CB911
-  BPL CODE_2CB8EB                       ; $2CB913
+  BPL SMW_Obj_3B_NextBodyRow_Loop       ; $2CB913
   RTS                                   ; $2CB915
 SMW_Obj_32:
   LDX.b #$00                            ; $2CB916
-  BEQ CODE_2CB920                       ; $2CB918
-DATA_2CB91A:
+  BEQ SMW_Obj_38_SetTemp00              ; $2CB918
+SMW_Obj_38_Temp0FTable:
 ; data, 2 bytes (extent guessed); from read at $2CB93A
   incbin "!baserom":$16391A..$16391C    ; $2CB91A-$2CB91B (2 bytes)  read at $2C:B93A, up to the next known address; 2 of 2 bytes read in the emulator
-DATA_2CB91C:
+SMW_Obj_38_Temp0FTable_2:
 ; data, 2 bytes (extent guessed); from read at $2CB948
   incbin "!baserom":$16391C..$16391E    ; $2CB91C-$2CB91D (2 bytes)  read at $2C:B948, up to the next known address; not read in the emulator runs
 SMW_Obj_38:
   LDX.b #$01                            ; $2CB91E
-CODE_2CB920:
+SMW_Obj_38_SetTemp00:
   LDY.b $57                             ; $2CB920
   LDA.b $59                             ; $2CB922
   AND.b #$0F                            ; $2CB924
@@ -3179,33 +3179,33 @@ CODE_2CB920:
   LSR                                   ; $2CB92C
   LSR                                   ; $2CB92D
   STA.b $01                             ; $2CB92E
-CODE_2CB930:
+SMW_Obj_38_Loop:
   LDA.b $00                             ; $2CB930
   STA.b $02                             ; $2CB932
   JSR SMW_ObjSavePointer                ; $2CB934
-CODE_2CB937:
+SMW_Obj_38_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CB937
-  LDA.l DATA_2CB91A,x                   ; $2CB93A
+  LDA.l SMW_Obj_38_Temp0FTable,x        ; $2CB93A
   STA.b $0F                             ; $2CB93E
   LDA.w $1F29,x                         ; $2CB940
-  BEQ CODE_2CB94E                       ; $2CB943
+  BEQ SMW_Obj_38_CallObjStoreTileStepRight; $2CB943
   JSR SMW_ObjSetHighByte1               ; $2CB945
-  LDA.l DATA_2CB91C,x                   ; $2CB948
+  LDA.l SMW_Obj_38_Temp0FTable_2,x      ; $2CB948
   STA.b $0F                             ; $2CB94C
-CODE_2CB94E:
+SMW_Obj_38_CallObjStoreTileStepRight:
   LDA.b $0F                             ; $2CB94E
   JSR SMW_ObjStoreTileStepRight         ; $2CB950
   DEC.b $02                             ; $2CB953
-  BPL CODE_2CB937                       ; $2CB955
+  BPL SMW_Obj_38_Loop_2                 ; $2CB955
   JSR SMW_ObjRestorePointer             ; $2CB957
   JSR SMW_ObjStepDown                   ; $2CB95A
   DEC.b $01                             ; $2CB95D
-  BPL CODE_2CB930                       ; $2CB95F
+  BPL SMW_Obj_38_Loop                   ; $2CB95F
   RTS                                   ; $2CB961
-DATA_2CB962:
+SMW_Obj_37_Table:
 ; data, 2 bytes (extent guessed); from read at $2CB978
   incbin "!baserom":$163962..$163964    ; $2CB962-$2CB963 (2 bytes)  read at $2C:B978 LDA $2CB962,x, $2C:B989 LDA $2CB964,x; 2 tables; emulator reads every byte
-DATA_2CB964:
+SMW_Obj_37_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CB989
   incbin "!baserom":$163964..$163966    ; $2CB964-$2CB965 (2 bytes)
 SMW_Obj_37:
@@ -3219,36 +3219,36 @@ SMW_Obj_37:
   LSR                                   ; $2CB971
   LSR                                   ; $2CB972
   STA.b $00                             ; $2CB973
-CODE_2CB975:
+SMW_Obj_37_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CB975
-  LDA.l DATA_2CB962,x                   ; $2CB978
+  LDA.l SMW_Obj_37_Table,x              ; $2CB978
   JSR SMW_Obj_37_StoreTopTile           ; $2CB97C
   JSR SMW_ObjStepDown                   ; $2CB97F
   DEC.b $00                             ; $2CB982
-  BMI CODE_2CB996                       ; $2CB984
+  BMI SMW_Obj_37_Return                 ; $2CB984
   JSR SMW_ObjSetHighByte0               ; $2CB986
-  LDA.l DATA_2CB964,x                   ; $2CB989
+  LDA.l SMW_Obj_37_Table_2,x            ; $2CB989
   STA.b [$6B],y                         ; $2CB98D
   JSR SMW_ObjStepDown                   ; $2CB98F
   DEC.b $00                             ; $2CB992
-  BPL CODE_2CB975                       ; $2CB994
-CODE_2CB996:
+  BPL SMW_Obj_37_Loop                   ; $2CB994
+SMW_Obj_37_Return:
   RTS                                   ; $2CB996
 
 SMW_Obj_37_StoreTopTile:
   STA.b $0F                             ; $2CB997  cell $B1/$B6 -> that tile+1; cell $0E -> tile $10D
   CPX.b #$01                            ; $2CB999
-  BNE CODE_2CB9AE                       ; $2CB99B
+  BNE SMW_Obj_37_StoreTopTile_CheckMap16Data; $2CB99B
   LDA.b [$6B],y                         ; $2CB99D
   CMP.b #$B1                            ; $2CB99F
-  BEQ CODE_2CB9A7                       ; $2CB9A1
+  BEQ SMW_Obj_37_StoreTopTile_GoToObj_37_StoreTopTile_Store; $2CB9A1
   CMP.b #$B6                            ; $2CB9A3
   BNE SMW_Obj_37_StoreTopTile_Store     ; $2CB9A5
-CODE_2CB9A7:
+SMW_Obj_37_StoreTopTile_GoToObj_37_StoreTopTile_Store:
   STA.b $0F                             ; $2CB9A7
   INC.b $0F                             ; $2CB9A9
   JMP SMW_Obj_37_StoreTopTile_Store     ; $2CB9AB
-CODE_2CB9AE:
+SMW_Obj_37_StoreTopTile_CheckMap16Data:
   LDA.b [$6B],y                         ; $2CB9AE
   CMP.b #$0E                            ; $2CB9B0
   BNE SMW_Obj_37_StoreTopTile_Store     ; $2CB9B2
@@ -3268,14 +3268,14 @@ SMW_Obj_36:
   LSR                                   ; $2CB9C6
   LSR                                   ; $2CB9C7
   STA.b $00                             ; $2CB9C8
-CODE_2CB9CA:
+SMW_Obj_36_Loop:
   JSR SMW_ObjSavePointer                ; $2CB9CA
   LDX.b #$B9                            ; $2CB9CD
   JSR SMW_Obj_36_StoreTilePair          ; $2CB9CF
   JSR SMW_ObjRestorePointer             ; $2CB9D2
   JSR SMW_ObjStepDown                   ; $2CB9D5
   DEC.b $00                             ; $2CB9D8
-  BMI CODE_2CB9F5                       ; $2CB9DA
+  BMI SMW_Obj_36_Return                 ; $2CB9DA
   JSR SMW_ObjSetHighByte0               ; $2CB9DC
   LDA.b #$BB                            ; $2CB9DF
   JSR SMW_ObjStoreTileStepRight         ; $2CB9E1
@@ -3285,17 +3285,17 @@ CODE_2CB9CA:
   JSR SMW_ObjRestorePointer             ; $2CB9EB
   JSR SMW_ObjStepDown                   ; $2CB9EE
   DEC.b $00                             ; $2CB9F1
-  BPL CODE_2CB9CA                       ; $2CB9F3
-CODE_2CB9F5:
+  BPL SMW_Obj_36_Loop                   ; $2CB9F3
+SMW_Obj_36_Return:
   RTS                                   ; $2CB9F5
 
 SMW_Obj_36_StoreTilePair:
   LDA.b [$6B],y                         ; $2CB9F6  tiles X, X+1 (cell $0E -> $10B/$10C)
   CMP.b #$0E                            ; $2CB9F8
-  BNE CODE_2CBA01                       ; $2CB9FA
+  BNE SMW_Obj_36_StoreTilePair_CallObjStoreTileStepRight; $2CB9FA
   JSR SMW_ObjSetHighByte1               ; $2CB9FC
   LDX.b #$0B                            ; $2CB9FF
-CODE_2CBA01:
+SMW_Obj_36_StoreTilePair_CallObjStoreTileStepRight:
   TXA                                   ; $2CBA01
   JSR SMW_ObjStoreTileStepRight         ; $2CBA02
   INX                                   ; $2CBA05
@@ -3315,31 +3315,31 @@ SMW_Obj_35:
   LSR                                   ; $2CBA18
   STA.b $01                             ; $2CBA19
   JSR SMW_ObjSavePointer                ; $2CBA1B
-CODE_2CBA1E:
+SMW_Obj_35_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CBA1E
   LDA.b #$0E                            ; $2CBA21
   JSR SMW_ObjStoreTileStepRight         ; $2CBA23
   DEX                                   ; $2CBA26
-  BPL CODE_2CBA1E                       ; $2CBA27
+  BPL SMW_Obj_35_Loop                   ; $2CBA27
   JMP SMW_Obj_35_NextRow                ; $2CBA29
-CODE_2CBA2C:
+SMW_Obj_35_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CBA2C
   LDA.b #$B8                            ; $2CBA2F
   JSR SMW_ObjStoreTileStepRight         ; $2CBA31
   DEX                                   ; $2CBA34
-  BPL CODE_2CBA2C                       ; $2CBA35
+  BPL SMW_Obj_35_NextRow_Loop           ; $2CBA35
 
 SMW_Obj_35_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CBA37
   JSR SMW_ObjStepDown                   ; $2CBA3A
   LDX.b $00                             ; $2CBA3D
   DEC.b $01                             ; $2CBA3F
-  BPL CODE_2CBA2C                       ; $2CBA41
+  BPL SMW_Obj_35_NextRow_Loop           ; $2CBA41
   RTS                                   ; $2CBA43
-DATA_2CBA44:
+SMW_Obj_34_Table:
 ; data, 4 bytes (extent guessed); from read at $2CBA5E
   incbin "!baserom":$163A44..$163A48    ; $2CBA44-$2CBA47 (4 bytes)  read at $2C:BA5E, up to the next known address; 2 of 4 bytes read in the emulator
-DATA_2CBA48:
+SMW_Obj_34_ColumnLoop_Table:
 ; data, 4 bytes (extent guessed); from read at $2CBA6E
   incbin "!baserom":$163A48..$163A4C    ; $2CBA48-$2CBA4B (4 bytes)  read at $2C:BA6E, up to the next known address; 2 of 4 bytes read in the emulator
 SMW_Obj_34:
@@ -3354,29 +3354,29 @@ SMW_Obj_34:
   LSR                                   ; $2CBA58
   STA.b $00                             ; $2CBA59
   JSR SMW_ObjSetHighByte1               ; $2CBA5B
-  LDA.l DATA_2CBA44,x                   ; $2CBA5E
+  LDA.l SMW_Obj_34_Table,x              ; $2CBA5E
   STA.b [$6B],y                         ; $2CBA62
   JMP SMW_Obj_34_ColumnLoop             ; $2CBA64
-CODE_2CBA67:
+SMW_Obj_34_ColumnLoop_Loop:
   CPX.b #$02                            ; $2CBA67
-  BPL CODE_2CBA6E                       ; $2CBA69
+  BPL SMW_Obj_34_ColumnLoop_SetMap16Data; $2CBA69
   JSR SMW_ObjSetHighByte1               ; $2CBA6B
-CODE_2CBA6E:
-  LDA.l DATA_2CBA48,x                   ; $2CBA6E
+SMW_Obj_34_ColumnLoop_SetMap16Data:
+  LDA.l SMW_Obj_34_ColumnLoop_Table,x   ; $2CBA6E
   STA.b [$6B],y                         ; $2CBA72
 
 SMW_Obj_34_ColumnLoop:
   JSR SMW_ObjStepDown                   ; $2CBA74
   DEC.b $00                             ; $2CBA77
-  BPL CODE_2CBA67                       ; $2CBA79
+  BPL SMW_Obj_34_ColumnLoop_Loop        ; $2CBA79
   RTS                                   ; $2CBA7B
-DATA_2CBA7C:
+SMW_Obj_33_Table:
 ; data, 96 bytes (extent guessed); from read at $2CBAF6
   incbin "!baserom":$163A7C..$163ADC    ; $2CBA7C-$2CBADB (96 bytes)  read at $2C:BAF6 LDA $2CBA7C,x; table; emulator reads every byte
 SMW_Obj_33:
   LDA.b $59                             ; $2CBADC
   STA.b $0F                             ; $2CBADE
-CODE_2CBAE0:
+SMW_Obj_33_Loop:
   LDA.b $57                             ; $2CBAE0
   STA.b $0E                             ; $2CBAE2
   TAY                                   ; $2CBAE4
@@ -3386,26 +3386,26 @@ CODE_2CBAE0:
   LDA.b #$0F                            ; $2CBAEB
   STA.b $00                             ; $2CBAED
   JSR SMW_ObjSavePointer                ; $2CBAEF
-CODE_2CBAF2:
+SMW_Obj_33_Loop_2:
   LDA.b $00                             ; $2CBAF2
   STA.b $02                             ; $2CBAF4
-CODE_2CBAF6:
-  LDA.l DATA_2CBA7C,x                   ; $2CBAF6
+SMW_Obj_33_Loop_3:
+  LDA.l SMW_Obj_33_Table,x              ; $2CBAF6
   JSR SMW_ObjStoreTileStepRight         ; $2CBAFA
   INX                                   ; $2CBAFD
   DEC.b $02                             ; $2CBAFE
-  BPL CODE_2CBAF6                       ; $2CBB00
+  BPL SMW_Obj_33_Loop_3                 ; $2CBB00
   JSR SMW_ObjRestorePointer             ; $2CBB02
   LDA.b $0E                             ; $2CBB05
   CLC                                   ; $2CBB07
   ADC.b #$10                            ; $2CBB08
   STA.b $0E                             ; $2CBB0A
   TAY                                   ; $2CBB0C
-  BCC CODE_2CBB12                       ; $2CBB0D
+  BCC SMW_Obj_33_CheckTemp01            ; $2CBB0D
   JSR SMW_ObjCarryPointerHigh           ; $2CBB0F
-CODE_2CBB12:
+SMW_Obj_33_CheckTemp01:
   DEC.b $01                             ; $2CBB12
-  BPL CODE_2CBAF2                       ; $2CBB14
+  BPL SMW_Obj_33_Loop_2                 ; $2CBB14
   LDA.b $6B                             ; $2CBB16
   CLC                                   ; $2CBB18
   ADC.b #$B0                            ; $2CBB19
@@ -3416,7 +3416,7 @@ CODE_2CBB12:
   STA.b $6C                             ; $2CBB23
   STA.b $6F                             ; $2CBB25
   DEC.b $0F                             ; $2CBB27
-  BPL CODE_2CBAE0                       ; $2CBB29
+  BPL SMW_Obj_33_Loop                   ; $2CBB29
   RTS                                   ; $2CBB2B
 SMW_Obj_30:
   LDY.b $57                             ; $2CBB2C
@@ -3434,7 +3434,7 @@ SMW_Obj_30:
   LDA.b #$62                            ; $2CBB43
   STA.b [$6B],y                         ; $2CBB45
   JMP SMW_Obj_30_NextRow                ; $2CBB47
-CODE_2CBB4A:
+SMW_Obj_30_NextRow_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CBB4A
   LDA.b #$63                            ; $2CBB4D
   JSR SMW_ObjStoreTileStepRight         ; $2CBB4F
@@ -3446,12 +3446,12 @@ SMW_Obj_30_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CBB59
   JSR SMW_ObjStepDown                   ; $2CBB5C
   DEX                                   ; $2CBB5F
-  BPL CODE_2CBB4A                       ; $2CBB60
+  BPL SMW_Obj_30_NextRow_Loop           ; $2CBB60
   RTS                                   ; $2CBB62
 SMW_Obj_31:
   LDX.b #$0E                            ; $2CBB63
   JMP SMW_ObjFillRectangle              ; $2CBB65
-DATA_2CBB68:
+SMW_Obj_31_Data:
   incbin "!baserom":$163B68..$163C00    ; $2CBB68-$2CBBFF (152 bytes)  $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_Map16TilesetB:
   incbin "!baserom":$163C00..$164190    ; $2CBC00-$2CC18F (1424 bytes)  178 tiles for tileset 1 (base $BC00)
@@ -3461,7 +3461,7 @@ SMW_RunObjTS1:
   DEX                                   ; $2CC194
   TXA                                   ; $2CC195
   JSL SMW_JumpEngineLong                ; $2CC196
-DATA_2CC19A:
+SMW_RunObjTS1_Ptrs:
   dl SMW_ObjFillRectangle               ; $2CC19A
   dl SMW_ObjFillRectangle               ; $2CC19D
   dl SMW_ObjFillRectangle               ; $2CC1A0
@@ -3525,7 +3525,7 @@ DATA_2CC19A:
   dl SMW_ObjTS1_3D                      ; $2CC24E
   dl SMW_ObjTS1_3E                      ; $2CC251
   dl SMW_ObjTS1_3F                      ; $2CC254
-DATA_2CC257:
+SMW_ExtObj_4B_Table:
 ; data, 2 bytes (extent guessed); from read at $2CC264
   incbin "!baserom":$164257..$164259    ; $2CC257-$2CC258 (2 bytes)  read at $2C:C264, up to the next known address; not read in the emulator runs
 SMW_ExtObj_4B:
@@ -3535,38 +3535,38 @@ SMW_ExtObj_4B:
   SBC.b #$4B                            ; $2CC25E
   TAX                                   ; $2CC260
   JSR SMW_ObjSetHighByte1               ; $2CC261
-  LDA.l DATA_2CC257,x                   ; $2CC264
+  LDA.l SMW_ExtObj_4B_Table,x           ; $2CC264
   STA.b [$6B],y                         ; $2CC268
   RTS                                   ; $2CC26A
-DATA_2CC26B:
+SMW_ExtObj_84_Table:
 ; data, 126 bytes (extent guessed); from read at $2CC2F4
   incbin "!baserom":$16426B..$1642E9    ; $2CC26B-$2CC2E8 (126 bytes)  read at $2C:C2F4 LDA $2CC26B,x, $2C:C309 LDA $2CC26B,x; table; emulator reads every byte
 SMW_ExtObj_84:
   LDY.b $57                             ; $2CC2E9
   LDX.b #$00                            ; $2CC2EB
-CODE_2CC2ED:
+SMW_ExtObj_84_Loop:
   LDA.b #$08                            ; $2CC2ED
   STA.b $00                             ; $2CC2EF
-CODE_2CC2F1:
+SMW_ExtObj_84_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CC2F1
-  LDA.l DATA_2CC26B,x                   ; $2CC2F4
+  LDA.l SMW_ExtObj_84_Table,x           ; $2CC2F4
   CMP.b #$25                            ; $2CC2F8
-  BEQ CODE_2CC2FE                       ; $2CC2FA
+  BEQ SMW_ExtObj_84_CallObjStepRight    ; $2CC2FA
   STA.b [$6B],y                         ; $2CC2FC
-CODE_2CC2FE:
+SMW_ExtObj_84_CallObjStepRight:
   JSR SMW_ObjStepRight                  ; $2CC2FE
   INX                                   ; $2CC301
   DEC.b $00                             ; $2CC302
-  BNE CODE_2CC2F1                       ; $2CC304
+  BNE SMW_ExtObj_84_Loop_2              ; $2CC304
   JSR SMW_ObjSetHighByte0               ; $2CC306
-  LDA.l DATA_2CC26B,x                   ; $2CC309
+  LDA.l SMW_ExtObj_84_Table,x           ; $2CC309
   STA.b [$6B],y                         ; $2CC30D
   INX                                   ; $2CC30F
   JSR SMW_ObjStepDown                   ; $2CC310
   CPX.b #$7E                            ; $2CC313
-  BNE CODE_2CC2ED                       ; $2CC315
+  BNE SMW_ExtObj_84_Loop                ; $2CC315
   RTS                                   ; $2CC317
-DATA_2CC318:
+SMW_ExtObj_90_Table:
 ; data, 6 bytes (extent guessed); from read at $2CC32D
   incbin "!baserom":$164318..$16431E    ; $2CC318-$2CC31D (6 bytes)  read at $2C:C32D, up to the next known address; not read in the emulator runs
 SMW_ExtObj_90:
@@ -3574,32 +3574,32 @@ SMW_ExtObj_90:
   LDX.b #$00                            ; $2CC320
   LDA.b #$01                            ; $2CC322
   STA.b $00                             ; $2CC324
-CODE_2CC326:
+SMW_ExtObj_90_Loop:
   LDA.b $00                             ; $2CC326
   STA.b $01                             ; $2CC328
-CODE_2CC32A:
+SMW_ExtObj_90_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CC32A
-  LDA.l DATA_2CC318,x                   ; $2CC32D
+  LDA.l SMW_ExtObj_90_Table,x           ; $2CC32D
   JSR SMW_ObjStoreTileStepRight         ; $2CC331
   INX                                   ; $2CC334
   DEC.b $01                             ; $2CC335
-  BPL CODE_2CC32A                       ; $2CC337
+  BPL SMW_ExtObj_90_Loop_2              ; $2CC337
   JSR SMW_ObjStepDown                   ; $2CC339
   CPX.b #$06                            ; $2CC33C
-  BNE CODE_2CC326                       ; $2CC33E
+  BNE SMW_ExtObj_90_Loop                ; $2CC33E
   RTS                                   ; $2CC340
 SMW_ObjTS1_3D:
   LDA.b $59                             ; $2CC341
   AND.b #$02                            ; $2CC343
   LSR                                   ; $2CC345
   JSL SMW_JumpEngineLong                ; $2CC346
-DATA_2CC34A:
+SMW_ObjTS1_3D_Ptrs:
   dl SMW_ObjTS1_3D_Var_00               ; $2CC34A
   dl SMW_ObjTS1_3D_Var_01               ; $2CC34D  $59 bit 1
-DATA_2CC350:
+SMW_ObjTS1_3D_Var_00_RowLoop_Table:
 ; data, 4 bytes (extent guessed); from read at $2CC377
   incbin "!baserom":$164350..$164354    ; $2CC350-$2CC353 (4 bytes)  read at $2C:C377, $2C:C414, up to the next known address; not read in the emulator runs
-DATA_2CC354:
+SMW_ObjTS1_3D_Var_00_BodyLoop_Table:
 ; data, 4 bytes (extent guessed); from read at $2CC385
   incbin "!baserom":$164354..$164358    ; $2CC354-$2CC357 (4 bytes)  read at $2C:C385, $2C:C406, up to the next known address; not read in the emulator runs
 SMW_ObjTS1_3D_Var_00:
@@ -3622,55 +3622,55 @@ SMW_ObjTS1_3D_Var_00_RowLoop:
   LDA.b $02                             ; $2CC370
   STA.b $03                             ; $2CC372
   JSR SMW_ObjSetHighByte1               ; $2CC374
-  LDA.l DATA_2CC350,x                   ; $2CC377
+  LDA.l SMW_ObjTS1_3D_Var_00_RowLoop_Table,x; $2CC377
   JSR SMW_ObjStoreTileStepRight         ; $2CC37B
 
 SMW_ObjTS1_3D_Var_00_BodyLoop:
   DEC.b $03                             ; $2CC37E
-  BMI CODE_2CC39B                       ; $2CC380
+  BMI SMW_ObjTS1_3D_Var_00_NextTile_CallObjRestorePointer; $2CC380
   JSR SMW_ObjSetHighByte1               ; $2CC382
-  LDA.l DATA_2CC354,x                   ; $2CC385
+  LDA.l SMW_ObjTS1_3D_Var_00_BodyLoop_Table,x; $2CC385
   JSR SMW_ObjStoreTileStepRight         ; $2CC389
   JMP SMW_ObjTS1_3D_Var_00_NextTile     ; $2CC38C
-CODE_2CC38F:
+SMW_ObjTS1_3D_Var_00_NextTile_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CC38F
   LDA.b #$3F                            ; $2CC392
   JSR SMW_ObjStoreTileStepRight         ; $2CC394
 
 SMW_ObjTS1_3D_Var_00_NextTile:
   DEC.b $03                             ; $2CC397
-  BPL CODE_2CC38F                       ; $2CC399
-CODE_2CC39B:
+  BPL SMW_ObjTS1_3D_Var_00_NextTile_Loop; $2CC399
+SMW_ObjTS1_3D_Var_00_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CC39B
   INC.b $02                             ; $2CC39E
   DEC.b $00                             ; $2CC3A0
-  BEQ CODE_2CC3CD                       ; $2CC3A2
-  BPL CODE_2CC3A9                       ; $2CC3A4
+  BEQ SMW_ObjTS1_3D_Var_00_NextTile_CallObjStepDown; $2CC3A2
+  BPL SMW_ObjTS1_3D_Var_00_NextTile_Check57; $2CC3A4
   JMP SMW_ObjTS1_3D_Var_00_Return       ; $2CC3A6
-CODE_2CC3A9:
+SMW_ObjTS1_3D_Var_00_NextTile_Check57:
   LDA.b $57                             ; $2CC3A9
   CLC                                   ; $2CC3AB
   ADC.b #$0F                            ; $2CC3AC
   TAY                                   ; $2CC3AE
-  BCC CODE_2CC3B4                       ; $2CC3AF
+  BCC SMW_ObjTS1_3D_Var_00_NextTile_Test; $2CC3AF
   JSR SMW_ObjCarryPointerHigh           ; $2CC3B1
-CODE_2CC3B4:
+SMW_ObjTS1_3D_Var_00_NextTile_Test:
   TYA                                   ; $2CC3B4
   AND.b #$0F                            ; $2CC3B5
   CMP.b #$0F                            ; $2CC3B7
-  BNE CODE_2CC3C8                       ; $2CC3B9
+  BNE SMW_ObjTS1_3D_Var_00_NextTile_Set57; $2CC3B9
   TYA                                   ; $2CC3BB
   CLC                                   ; $2CC3BC
   ADC.b #$10                            ; $2CC3BD
   TAY                                   ; $2CC3BF
-  BCC CODE_2CC3C5                       ; $2CC3C0
+  BCC SMW_ObjTS1_3D_Var_00_NextTile_CallObjPrevScreen; $2CC3C0
   JSR SMW_ObjCarryPointerHigh           ; $2CC3C2
-CODE_2CC3C5:
+SMW_ObjTS1_3D_Var_00_NextTile_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CC3C5
-CODE_2CC3C8:
+SMW_ObjTS1_3D_Var_00_NextTile_Set57:
   STY.b $57                             ; $2CC3C8
   JMP SMW_ObjTS1_3D_Var_00_RowLoop      ; $2CC3CA
-CODE_2CC3CD:
+SMW_ObjTS1_3D_Var_00_NextTile_CallObjStepDown:
   LDA.b $02                             ; $2CC3CD
   STA.b $03                             ; $2CC3CF
   JSR SMW_ObjStepDown                   ; $2CC3D1
@@ -3694,24 +3694,24 @@ SMW_ObjTS1_3D_Var_01:
   STA.b $00                             ; $2CC3EC
   INC.b $00                             ; $2CC3EE
   JMP SMW_ObjTS1_3D_Var_01_NextRow      ; $2CC3F0
-CODE_2CC3F3:
+SMW_ObjTS1_3D_Var_01_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CC3F3
   LDA.b #$3F                            ; $2CC3F6
   JSR SMW_ObjStoreTileStepRight         ; $2CC3F8
   DEC.b $03                             ; $2CC3FB
-CODE_2CC3FD:
+SMW_ObjTS1_3D_Var_01_NextRow_Loop_2:
   LDA.b $03                             ; $2CC3FD
   CMP.b #$01                            ; $2CC3FF
-  BNE CODE_2CC3F3                       ; $2CC401
+  BNE SMW_ObjTS1_3D_Var_01_NextRow_Loop ; $2CC401
   JSR SMW_ObjSetHighByte1               ; $2CC403
-  LDA.l DATA_2CC354,x                   ; $2CC406
+  LDA.l SMW_ObjTS1_3D_Var_00_BodyLoop_Table,x; $2CC406
   JSR SMW_ObjStoreTileStepRight         ; $2CC40A
 
 SMW_ObjTS1_3D_Var_01_NextRow:
   LDA.b $00                             ; $2CC40D
-  BEQ CODE_2CC42B                       ; $2CC40F
+  BEQ SMW_ObjTS1_3D_Var_01_NextRow_Return; $2CC40F
   JSR SMW_ObjSetHighByte1               ; $2CC411
-  LDA.l DATA_2CC350,x                   ; $2CC414
+  LDA.l SMW_ObjTS1_3D_Var_00_RowLoop_Table,x; $2CC414
   JSR SMW_ObjStoreTileStepRight         ; $2CC418
   JSR SMW_ObjRestorePointer             ; $2CC41B
   JSR SMW_ObjStepDown                   ; $2CC41E
@@ -3719,10 +3719,10 @@ SMW_ObjTS1_3D_Var_01_NextRow:
   LDA.b $02                             ; $2CC423
   STA.b $03                             ; $2CC425
   DEC.b $00                             ; $2CC427
-  BPL CODE_2CC3FD                       ; $2CC429
-CODE_2CC42B:
+  BPL SMW_ObjTS1_3D_Var_01_NextRow_Loop_2; $2CC429
+SMW_ObjTS1_3D_Var_01_NextRow_Return:
   RTS                                   ; $2CC42B
-DATA_2CC42C:
+SMW_ObjTS1_3E_Table:
 ; data, 2 bytes (extent guessed); from read at $2CC440
   incbin "!baserom":$16442C..$16442E    ; $2CC42C-$2CC42D (2 bytes)  read at $2C:C440, up to the next known address; not read in the emulator runs
 SMW_ObjTS1_3E:
@@ -3736,14 +3736,14 @@ SMW_ObjTS1_3E:
   LSR                                   ; $2CC43A
   LSR                                   ; $2CC43B
   TAX                                   ; $2CC43C
-CODE_2CC43D:
+SMW_ObjTS1_3E_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CC43D
-  LDA.l DATA_2CC42C,x                   ; $2CC440
+  LDA.l SMW_ObjTS1_3E_Table,x           ; $2CC440
   JSR SMW_ObjStoreTileStepRight         ; $2CC444
   DEC.b $00                             ; $2CC447
-  BPL CODE_2CC43D                       ; $2CC449
+  BPL SMW_ObjTS1_3E_Loop                ; $2CC449
   RTS                                   ; $2CC44B
-DATA_2CC44C:
+SMW_ObjTS1_3F_Table:
 ; data, 3 bytes (extent guessed); from read at $2CC461
   incbin "!baserom":$16444C..$16444F    ; $2CC44C-$2CC44E (3 bytes)  read at $2C:C461, up to the next known address; not read in the emulator runs
 SMW_ObjTS1_3F:
@@ -3757,21 +3757,21 @@ SMW_ObjTS1_3F:
   LDA.b $59                             ; $2CC459
   AND.b #$0F                            ; $2CC45B
   TAX                                   ; $2CC45D
-CODE_2CC45E:
+SMW_ObjTS1_3F_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CC45E
-  LDA.l DATA_2CC44C,x                   ; $2CC461
+  LDA.l SMW_ObjTS1_3F_Table,x           ; $2CC461
   STA.b [$6B],y                         ; $2CC465
   JSR SMW_ObjStepDown                   ; $2CC467
   DEC.b $00                             ; $2CC46A
-  BPL CODE_2CC45E                       ; $2CC46C
+  BPL SMW_ObjTS1_3F_Loop                ; $2CC46C
   RTS                                   ; $2CC46E
-DATA_2CC46F:
+SMW_ObjTS1_3C_RowLoop_Table:
 ; data, 3 bytes (extent guessed); from read at $2CC494
   incbin "!baserom":$16446F..$164472    ; $2CC46F-$2CC471 (3 bytes)  read at $2C:C494 LDA $2CC46F,x, $2C:C4A1 LDA $2CC472,x, $2C:C4AF LDA $2CC475,x; 3 tables; emulator reads every byte
-DATA_2CC472:
+SMW_ObjTS1_3C_NextTile_Table:
 ; data, 3 bytes (extent guessed); from read at $2CC4A1
   incbin "!baserom":$164472..$164475    ; $2CC472-$2CC474 (3 bytes)
-DATA_2CC475:
+SMW_ObjTS1_3C_NextTile_Table_2:
 ; data, 3 bytes (extent guessed); from read at $2CC4AF
   incbin "!baserom":$164475..$164478    ; $2CC475-$2CC477 (3 bytes)
 SMW_ObjTS1_3C:
@@ -3792,30 +3792,30 @@ SMW_ObjTS1_3C_RowLoop:
   LDA.b $00                             ; $2CC48D
   STA.b $02                             ; $2CC48F
   JSR SMW_ObjSetHighByte1               ; $2CC491
-  LDA.l DATA_2CC46F,x                   ; $2CC494
+  LDA.l SMW_ObjTS1_3C_RowLoop_Table,x   ; $2CC494
   JSR SMW_ObjStoreTileStepRight         ; $2CC498
   JMP SMW_ObjTS1_3C_NextTile            ; $2CC49B
-CODE_2CC49E:
+SMW_ObjTS1_3C_NextTile_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CC49E
-  LDA.l DATA_2CC472,x                   ; $2CC4A1
+  LDA.l SMW_ObjTS1_3C_NextTile_Table,x  ; $2CC4A1
   JSR SMW_ObjStoreTileStepRight         ; $2CC4A5
 
 SMW_ObjTS1_3C_NextTile:
   DEC.b $02                             ; $2CC4A8
-  BNE CODE_2CC49E                       ; $2CC4AA
+  BNE SMW_ObjTS1_3C_NextTile_Loop       ; $2CC4AA
   JSR SMW_ObjSetHighByte1               ; $2CC4AC
-  LDA.l DATA_2CC475,x                   ; $2CC4AF
+  LDA.l SMW_ObjTS1_3C_NextTile_Table_2,x; $2CC4AF
   STA.b [$6B],y                         ; $2CC4B3
   JSR SMW_ObjRestorePointer             ; $2CC4B5
   JSR SMW_ObjStepDown                   ; $2CC4B8
   LDX.b #$01                            ; $2CC4BB
   DEC.b $01                             ; $2CC4BD
-  BMI CODE_2CC4C8                       ; $2CC4BF
-  BNE CODE_2CC4C5                       ; $2CC4C1
+  BMI SMW_ObjTS1_3C_NextTile_Return     ; $2CC4BF
+  BNE SMW_ObjTS1_3C_NextTile_GoToObjTS1_3C_RowLoop; $2CC4C1
   LDX.b #$02                            ; $2CC4C3
-CODE_2CC4C5:
+SMW_ObjTS1_3C_NextTile_GoToObjTS1_3C_RowLoop:
   JMP SMW_ObjTS1_3C_RowLoop             ; $2CC4C5
-CODE_2CC4C8:
+SMW_ObjTS1_3C_NextTile_Return:
   RTS                                   ; $2CC4C8
 SMW_ObjTS1_3B:
   LDY.b $57                             ; $2CC4C9
@@ -3823,20 +3823,20 @@ SMW_ObjTS1_3B:
   AND.b #$0F                            ; $2CC4CD
   STA.b $00                             ; $2CC4CF
   LDX.b $00                             ; $2CC4D1
-CODE_2CC4D3:
+SMW_ObjTS1_3B_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CC4D3
   LDA.b #$09                            ; $2CC4D6
   JSR SMW_ObjStoreTileStepRight         ; $2CC4D8
   DEX                                   ; $2CC4DB
-  BPL CODE_2CC4D3                       ; $2CC4DC
+  BPL SMW_ObjTS1_3B_Loop                ; $2CC4DC
   JSR SMW_ObjStepDown                   ; $2CC4DE
   LDX.b $00                             ; $2CC4E1
-CODE_2CC4E3:
+SMW_ObjTS1_3B_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CC4E3
   LDA.b #$86                            ; $2CC4E6
   JSR SMW_ObjStoreTileStepRight         ; $2CC4E8
   DEX                                   ; $2CC4EB
-  BPL CODE_2CC4E3                       ; $2CC4EC
+  BPL SMW_ObjTS1_3B_Loop_2              ; $2CC4EC
   RTS                                   ; $2CC4EE
 SMW_ObjTS1_36:
   LDY.b $57                             ; $2CC4EF
@@ -3851,7 +3851,7 @@ SMW_ObjTS1_36:
   STA.b $00                             ; $2CC4FC
   JSR SMW_ObjSavePointer                ; $2CC4FE
   CPX.b #$00                            ; $2CC501
-  BEQ CODE_2CC51E                       ; $2CC503
+  BEQ SMW_ObjTS1_36_Loop                ; $2CC503
   JSR SMW_ObjStepRight                  ; $2CC505
   JSR SMW_ObjSetHighByte0               ; $2CC508
   LDA.b #$87                            ; $2CC50B
@@ -3861,7 +3861,7 @@ SMW_ObjTS1_36:
   JSR SMW_ObjStoreTileStepRight         ; $2CC515
   JSR SMW_ObjRestorePointer             ; $2CC518
   JSR SMW_ObjStepDown                   ; $2CC51B
-CODE_2CC51E:
+SMW_ObjTS1_36_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CC51E
   LDA.b #$89                            ; $2CC521
   JSR SMW_ObjStoreTileStepRight         ; $2CC523
@@ -3877,7 +3877,7 @@ CODE_2CC51E:
   JSR SMW_ObjRestorePointer             ; $2CC53E
   JSR SMW_ObjStepDown                   ; $2CC541
   DEC.b $00                             ; $2CC544
-  BMI CODE_2CC572                       ; $2CC546
+  BMI SMW_ObjTS1_36_Test                ; $2CC546
   JSR SMW_ObjSetHighByte0               ; $2CC548
   LDA.b #$8B                            ; $2CC54B
   JSR SMW_ObjStoreTileStepRight         ; $2CC54D
@@ -3893,10 +3893,10 @@ CODE_2CC51E:
   JSR SMW_ObjRestorePointer             ; $2CC568
   JSR SMW_ObjStepDown                   ; $2CC56B
   DEC.b $00                             ; $2CC56E
-  BPL CODE_2CC51E                       ; $2CC570
-CODE_2CC572:
+  BPL SMW_ObjTS1_36_Loop                ; $2CC570
+SMW_ObjTS1_36_Test:
   CPX.b #$00                            ; $2CC572
-  BNE CODE_2CC589                       ; $2CC574
+  BNE SMW_ObjTS1_36_Return              ; $2CC574
   JSR SMW_ObjStepRight                  ; $2CC576
   JSR SMW_ObjSetHighByte0               ; $2CC579
   LDA.b #$8D                            ; $2CC57C
@@ -3904,7 +3904,7 @@ CODE_2CC572:
   JSR SMW_ObjSetHighByte0               ; $2CC581
   LDA.b #$8E                            ; $2CC584
   JSR SMW_ObjStoreTileStepRight         ; $2CC586
-CODE_2CC589:
+SMW_ObjTS1_36_Return:
   RTS                                   ; $2CC589
 SMW_ObjTS1_35:
   LDY.b $57                             ; $2CC58A
@@ -3918,9 +3918,9 @@ SMW_ObjTS1_35:
   LSR                                   ; $2CC597
   STA.b $01                             ; $2CC598
   JSR SMW_ObjSavePointer                ; $2CC59A
-CODE_2CC59D:
+SMW_ObjTS1_35_Loop:
   LDX.b $00                             ; $2CC59D
-CODE_2CC59F:
+SMW_ObjTS1_35_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CC59F
   LDA.b #$94                            ; $2CC5A2
   JSR SMW_ObjStoreTileStepRight         ; $2CC5A4
@@ -3928,11 +3928,11 @@ CODE_2CC59F:
   LDA.b #$95                            ; $2CC5AA
   JSR SMW_ObjStoreTileStepRight         ; $2CC5AC
   DEX                                   ; $2CC5AF
-  BPL CODE_2CC59F                       ; $2CC5B0
+  BPL SMW_ObjTS1_35_Loop_2              ; $2CC5B0
   JSR SMW_ObjRestorePointer             ; $2CC5B2
   JSR SMW_ObjStepDown                   ; $2CC5B5
   LDX.b $00                             ; $2CC5B8
-CODE_2CC5BA:
+SMW_ObjTS1_35_Loop_3:
   JSR SMW_ObjSetHighByte0               ; $2CC5BA
   LDA.b #$96                            ; $2CC5BD
   JSR SMW_ObjStoreTileStepRight         ; $2CC5BF
@@ -3940,11 +3940,11 @@ CODE_2CC5BA:
   LDA.b #$97                            ; $2CC5C5
   JSR SMW_ObjStoreTileStepRight         ; $2CC5C7
   DEX                                   ; $2CC5CA
-  BPL CODE_2CC5BA                       ; $2CC5CB
+  BPL SMW_ObjTS1_35_Loop_3              ; $2CC5CB
   JSR SMW_ObjRestorePointer             ; $2CC5CD
   JSR SMW_ObjStepDown                   ; $2CC5D0
   DEC.b $01                             ; $2CC5D3
-  BPL CODE_2CC59D                       ; $2CC5D5
+  BPL SMW_ObjTS1_35_Loop                ; $2CC5D5
   RTS                                   ; $2CC5D7
 SMW_ObjTS1_34:
   LDY.b $57                             ; $2CC5D8
@@ -3962,7 +3962,7 @@ SMW_ObjTS1_34:
   LDA.b #$34                            ; $2CC5F0
   STA.b [$6B],y                         ; $2CC5F2
   JMP SMW_ObjTS1_34_NextRow             ; $2CC5F4
-CODE_2CC5F7:
+SMW_ObjTS1_34_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CC5F7
   LDA.b #$9D                            ; $2CC5FA
   JSR SMW_ObjStoreTileStepRight         ; $2CC5FC
@@ -3974,7 +3974,7 @@ SMW_ObjTS1_34_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CC606
   JSR SMW_ObjStepDown                   ; $2CC609
   DEC.b $00                             ; $2CC60C
-  BNE CODE_2CC5F7                       ; $2CC60E
+  BNE SMW_ObjTS1_34_NextRow_Loop        ; $2CC60E
   JSR SMW_ObjSetHighByte1               ; $2CC610
   LDA.b #$33                            ; $2CC613
   JSR SMW_ObjStoreTileStepRight         ; $2CC615
@@ -3991,7 +3991,7 @@ SMW_RunObjTS2:
   DEX                                   ; $2CCD94
   TXA                                   ; $2CCD95
   JSL SMW_JumpEngineLong                ; $2CCD96
-DATA_2CCD9A:
+SMW_RunObjTS2_Ptrs:
   dl SMW_ObjFillRectangle               ; $2CCD9A
   dl SMW_ObjFillRectangle               ; $2CCD9D
   dl SMW_ObjFillRectangle               ; $2CCDA0
@@ -4055,7 +4055,7 @@ DATA_2CCD9A:
   dl SMW_ObjTS2_3D                      ; $2CCE4E
   dl SMW_ObjTS2_3E                      ; $2CCE51
   dl SMW_ObjTS2_3F                      ; $2CCE54
-DATA_2CCE57:
+SMW_ExtObj_4D_Table:
 ; data, 16 bytes (extent guessed); from read at $2CCE77
   incbin "!baserom":$164E57..$164E67    ; $2CCE57-$2CCE66 (16 bytes)  read at $2C:CE77 LDA $2CCE57,x; table; emulator reads every byte
 SMW_ExtObj_4D:
@@ -4067,21 +4067,21 @@ SMW_ExtObj_4D:
   ASL                                   ; $2CCE6F
   TAX                                   ; $2CCE70
   JSR SMW_ObjSavePointer                ; $2CCE71
-CODE_2CCE74:
+SMW_ExtObj_4D_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCE74
-  LDA.l DATA_2CCE57,x                   ; $2CCE77
+  LDA.l SMW_ExtObj_4D_Table,x           ; $2CCE77
   JSR SMW_ObjStoreTileStepRight         ; $2CCE7B
   INX                                   ; $2CCE7E
   TXA                                   ; $2CCE7F
   AND.b #$01                            ; $2CCE80
-  BNE CODE_2CCE74                       ; $2CCE82
+  BNE SMW_ExtObj_4D_Loop                ; $2CCE82
   JSR SMW_ObjRestorePointer             ; $2CCE84
   JSR SMW_ObjStepDown                   ; $2CCE87
   TXA                                   ; $2CCE8A
   AND.b #$03                            ; $2CCE8B
-  BNE CODE_2CCE74                       ; $2CCE8D
+  BNE SMW_ExtObj_4D_Loop                ; $2CCE8D
   RTS                                   ; $2CCE8F
-DATA_2CCE90:
+SMW_ExtObj_51_Table:
 ; data, 4 bytes (extent guessed); from read at $2CCE9F
   incbin "!baserom":$164E90..$164E94    ; $2CCE90-$2CCE93 (4 bytes)  read at $2C:CE9F LDA $2CCE90,x; table; emulator reads every byte
 SMW_ExtObj_51:
@@ -4091,7 +4091,7 @@ SMW_ExtObj_51:
   SBC.b #$51                            ; $2CCE99
   TAX                                   ; $2CCE9B
   JSR SMW_ObjSetHighByte0               ; $2CCE9C
-  LDA.l DATA_2CCE90,x                   ; $2CCE9F
+  LDA.l SMW_ExtObj_51_Table,x           ; $2CCE9F
   STA.b [$6B],y                         ; $2CCEA3
   RTS                                   ; $2CCEA5
 SMW_ExtObj_70:
@@ -4107,38 +4107,38 @@ SMW_ExtObj_70:
   LDA.b #$85                            ; $2CCEB9
   STA.b [$6B],y                         ; $2CCEBB
   RTS                                   ; $2CCEBD
-DATA_2CCEBE:
+SMW_ExtObj_55_Table:
 ; data, 2 bytes (extent guessed); from read at $2CCEC9
   incbin "!baserom":$164EBE..$164EC0    ; $2CCEBE-$2CCEBF (2 bytes)  read at $2C:CEC9 LDA $2CCEBE,x; table; emulator reads every byte
 SMW_ExtObj_55:
   LDY.b $57                             ; $2CCEC0
   LDA.b $59                             ; $2CCEC2
   LDX.b #$00                            ; $2CCEC4
-CODE_2CCEC6:
+SMW_ExtObj_55_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCEC6
-  LDA.l DATA_2CCEBE,x                   ; $2CCEC9
+  LDA.l SMW_ExtObj_55_Table,x           ; $2CCEC9
   STA.b [$6B],y                         ; $2CCECD
   JSR SMW_ObjStepDown                   ; $2CCECF
   INX                                   ; $2CCED2
   CPX.b #$02                            ; $2CCED3
-  BNE CODE_2CCEC6                       ; $2CCED5
+  BNE SMW_ExtObj_55_Loop                ; $2CCED5
   RTS                                   ; $2CCED7
-DATA_2CCED8:
+SMW_ExtObj_56_Table:
 ; data, 2 bytes (extent guessed); from read at $2CCEE3
   incbin "!baserom":$164ED8..$164EDA    ; $2CCED8-$2CCED9 (2 bytes)  read at $2C:CEE3 LDA $2CCED8,x; table; emulator reads every byte
 SMW_ExtObj_56:
   LDY.b $57                             ; $2CCEDA
   LDA.b $59                             ; $2CCEDC
   LDX.b #$00                            ; $2CCEDE
-CODE_2CCEE0:
+SMW_ExtObj_56_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCEE0
-  LDA.l DATA_2CCED8,x                   ; $2CCEE3
+  LDA.l SMW_ExtObj_56_Table,x           ; $2CCEE3
   JSR SMW_ObjStoreTileStepRight         ; $2CCEE7
   INX                                   ; $2CCEEA
   CPX.b #$02                            ; $2CCEEB
-  BNE CODE_2CCEE0                       ; $2CCEED
+  BNE SMW_ExtObj_56_Loop                ; $2CCEED
   RTS                                   ; $2CCEEF
-DATA_2CCEF0:
+SMW_ObjTS2_36_Table:
 ; data, 2 bytes (extent guessed); from read at $2CCF04
   incbin "!baserom":$164EF0..$164EF2    ; $2CCEF0-$2CCEF1 (2 bytes)  read at $2C:CF04, up to the next known address; not read in the emulator runs
 SMW_ObjTS2_36:
@@ -4152,14 +4152,14 @@ SMW_ObjTS2_36:
   LSR                                   ; $2CCEFE
   LSR                                   ; $2CCEFF
   TAX                                   ; $2CCF00
-CODE_2CCF01:
+SMW_ObjTS2_36_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CCF01
-  LDA.l DATA_2CCEF0,x                   ; $2CCF04
+  LDA.l SMW_ObjTS2_36_Table,x           ; $2CCF04
   JSR SMW_ObjStoreTileStepRight         ; $2CCF08
   DEC.b $00                             ; $2CCF0B
-  BPL CODE_2CCF01                       ; $2CCF0D
+  BPL SMW_ObjTS2_36_Loop                ; $2CCF0D
   RTS                                   ; $2CCF0F
-DATA_2CCF10:
+SMW_ObjTS1_37_Table:
 ; data, 2 bytes (extent guessed); from read at $2CCF24
   incbin "!baserom":$164F10..$164F12    ; $2CCF10-$2CCF11 (2 bytes)  read at $2C:CF24 LDA $2CCF10,x; table; emulator reads every byte
 SMW_ObjTS1_37:
@@ -4173,14 +4173,14 @@ SMW_ObjTS1_37:
   LSR                                   ; $2CCF1E
   LSR                                   ; $2CCF1F
   TAX                                   ; $2CCF20
-CODE_2CCF21:
+SMW_ObjTS1_37_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCF21
-  LDA.l DATA_2CCF10,x                   ; $2CCF24
+  LDA.l SMW_ObjTS1_37_Table,x           ; $2CCF24
   JSR SMW_ObjStoreTileStepRight         ; $2CCF28
   DEC.b $00                             ; $2CCF2B
-  BPL CODE_2CCF21                       ; $2CCF2D
+  BPL SMW_ObjTS1_37_Loop                ; $2CCF2D
   RTS                                   ; $2CCF2F
-DATA_2CCF30:
+SMW_ObjTS1_38_Table:
 ; data, 3 bytes (extent guessed); from read at $2CCF45
   incbin "!baserom":$164F30..$164F33    ; $2CCF30-$2CCF32 (3 bytes)  read at $2C:CF45 LDA $2CCF30,x; table; emulator reads every byte
 SMW_ObjTS1_38:
@@ -4194,20 +4194,20 @@ SMW_ObjTS1_38:
   LSR                                   ; $2CCF3E
   LSR                                   ; $2CCF3F
   STA.b $00                             ; $2CCF40
-CODE_2CCF42:
+SMW_ObjTS1_38_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCF42
-  LDA.l DATA_2CCF30,x                   ; $2CCF45
+  LDA.l SMW_ObjTS1_38_Table,x           ; $2CCF45
   STA.b [$6B],y                         ; $2CCF49
   JSR SMW_ObjStepDown                   ; $2CCF4B
   DEC.b $00                             ; $2CCF4E
-  BPL CODE_2CCF42                       ; $2CCF50
+  BPL SMW_ObjTS1_38_Loop                ; $2CCF50
   RTS                                   ; $2CCF52
 SMW_ObjTS2_3A:
   LDA.b $59                             ; $2CCF53
   AND.b #$0F                            ; $2CCF55
   TAX                                   ; $2CCF57
   JSL SMW_JumpEngineLong                ; $2CCF58
-DATA_2CCF5C:
+SMW_ObjTS2_3A_Ptrs:
   dl SMW_ObjTS2_3A_Var_00               ; $2CCF5C
   dl SMW_ObjTS2_3A_Var_01               ; $2CCF5F
   dl SMW_ObjTS2_3A_Var_02               ; $2CCF62
@@ -4223,7 +4223,7 @@ SMW_ObjTS2_3A_Var_00:
   LSR                                   ; $2CCF75
   TAX                                   ; $2CCF76
   JSR SMW_ObjSavePointer                ; $2CCF77
-CODE_2CCF7A:
+SMW_ObjTS2_3A_Var_00_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCF7A
   LDA.b #$8C                            ; $2CCF7D
   JSR SMW_ObjStoreTileStepRight         ; $2CCF7F
@@ -4235,32 +4235,32 @@ CODE_2CCF7A:
   CLC                                   ; $2CCF8E
   ADC.b #$0E                            ; $2CCF8F
   TAY                                   ; $2CCF91
-  BCC CODE_2CCF97                       ; $2CCF92
+  BCC SMW_ObjTS2_3A_Var_00_Test         ; $2CCF92
   JSR SMW_ObjCarryPointerHigh           ; $2CCF94
-CODE_2CCF97:
+SMW_ObjTS2_3A_Var_00_Test:
   TYA                                   ; $2CCF97
   AND.b #$0F                            ; $2CCF98
   CMP.b #$0E                            ; $2CCF9A
-  BMI CODE_2CCFAB                       ; $2CCF9C
+  BMI SMW_ObjTS2_3A_Var_00_Set57        ; $2CCF9C
   TYA                                   ; $2CCF9E
   CLC                                   ; $2CCF9F
   ADC.b #$10                            ; $2CCFA0
   TAY                                   ; $2CCFA2
-  BCC CODE_2CCFA8                       ; $2CCFA3
+  BCC SMW_ObjTS2_3A_Var_00_CallObjPrevScreen; $2CCFA3
   JSR SMW_ObjCarryPointerHigh           ; $2CCFA5
-CODE_2CCFA8:
+SMW_ObjTS2_3A_Var_00_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CCFA8
-CODE_2CCFAB:
+SMW_ObjTS2_3A_Var_00_Set57:
   STY.b $57                             ; $2CCFAB
   DEX                                   ; $2CCFAD
-  BPL CODE_2CCF7A                       ; $2CCFAE
+  BPL SMW_ObjTS2_3A_Var_00_Loop         ; $2CCFAE
   RTS                                   ; $2CCFB0
 SMW_ObjTS2_3A_Var_01:
   LDA.b #$86                            ; $2CCFB1
   CPX.b #$04                            ; $2CCFB3
-  BNE CODE_2CCFB9                       ; $2CCFB5
+  BNE SMW_ObjTS2_3A_Var_01_SetTemp00    ; $2CCFB5
   LDA.b #$94                            ; $2CCFB7
-CODE_2CCFB9:
+SMW_ObjTS2_3A_Var_01_SetTemp00:
   STA.b $00                             ; $2CCFB9
   LDY.b $57                             ; $2CCFBB
   LDA.b $59                             ; $2CCFBD
@@ -4269,7 +4269,7 @@ CODE_2CCFB9:
   LSR                                   ; $2CCFC1
   LSR                                   ; $2CCFC2
   TAX                                   ; $2CCFC3
-CODE_2CCFC4:
+SMW_ObjTS2_3A_Var_01_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCFC4
   LDA.b $00                             ; $2CCFC7
   STA.b [$6B],y                         ; $2CCFC9
@@ -4277,25 +4277,25 @@ CODE_2CCFC4:
   CLC                                   ; $2CCFCD
   ADC.b #$0F                            ; $2CCFCE
   TAY                                   ; $2CCFD0
-  BCC CODE_2CCFD6                       ; $2CCFD1
+  BCC SMW_ObjTS2_3A_Var_01_Test         ; $2CCFD1
   JSR SMW_ObjCarryPointerHigh           ; $2CCFD3
-CODE_2CCFD6:
+SMW_ObjTS2_3A_Var_01_Test:
   TYA                                   ; $2CCFD6
   AND.b #$0F                            ; $2CCFD7
   CMP.b #$0F                            ; $2CCFD9
-  BMI CODE_2CCFEA                       ; $2CCFDB
+  BMI SMW_ObjTS2_3A_Var_01_Set57        ; $2CCFDB
   TYA                                   ; $2CCFDD
   CLC                                   ; $2CCFDE
   ADC.b #$10                            ; $2CCFDF
   TAY                                   ; $2CCFE1
-  BCC CODE_2CCFE7                       ; $2CCFE2
+  BCC SMW_ObjTS2_3A_Var_01_CallObjPrevScreen; $2CCFE2
   JSR SMW_ObjCarryPointerHigh           ; $2CCFE4
-CODE_2CCFE7:
+SMW_ObjTS2_3A_Var_01_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CCFE7
-CODE_2CCFEA:
+SMW_ObjTS2_3A_Var_01_Set57:
   STY.b $57                             ; $2CCFEA
   DEX                                   ; $2CCFEC
-  BPL CODE_2CCFC4                       ; $2CCFED
+  BPL SMW_ObjTS2_3A_Var_01_Loop         ; $2CCFED
   RTS                                   ; $2CCFEF
 SMW_ObjTS2_3A_Var_02:
   LDY.b $57                             ; $2CCFF0
@@ -4306,7 +4306,7 @@ SMW_ObjTS2_3A_Var_02:
   LSR                                   ; $2CCFF7
   TAX                                   ; $2CCFF8
   JSR SMW_ObjSavePointer                ; $2CCFF9
-CODE_2CCFFC:
+SMW_ObjTS2_3A_Var_02_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CCFFC
   LDA.b #$8E                            ; $2CCFFF
   JSR SMW_ObjStoreTileStepRight         ; $2CD001
@@ -4318,33 +4318,33 @@ CODE_2CCFFC:
   CLC                                   ; $2CD010
   ADC.b #$10                            ; $2CD011
   TAY                                   ; $2CD013
-  BCC CODE_2CD019                       ; $2CD014
+  BCC SMW_ObjTS2_3A_Var_02_Test         ; $2CD014
   JSR SMW_ObjCarryPointerHigh           ; $2CD016
-CODE_2CD019:
+SMW_ObjTS2_3A_Var_02_Test:
   TYA                                   ; $2CD019
   CLC                                   ; $2CD01A
   ADC.b #$02                            ; $2CD01B
   TAY                                   ; $2CD01D
   AND.b #$0F                            ; $2CD01E
   CMP.b #$02                            ; $2CD020
-  BPL CODE_2CD02E                       ; $2CD022
+  BPL SMW_ObjTS2_3A_Var_02_Set57        ; $2CD022
   TYA                                   ; $2CD024
   SEC                                   ; $2CD025
   SBC.b #$10                            ; $2CD026
   AND.b #$F1                            ; $2CD028
   TAY                                   ; $2CD02A
   JSR SMW_ObjNextScreen                 ; $2CD02B
-CODE_2CD02E:
+SMW_ObjTS2_3A_Var_02_Set57:
   STY.b $57                             ; $2CD02E
   DEX                                   ; $2CD030
-  BPL CODE_2CCFFC                       ; $2CD031
+  BPL SMW_ObjTS2_3A_Var_02_Loop         ; $2CD031
   RTS                                   ; $2CD033
 SMW_ObjTS2_3A_Var_03:
   LDA.b #$87                            ; $2CD034
   CPX.b #$05                            ; $2CD036
-  BNE CODE_2CD03C                       ; $2CD038
+  BNE SMW_ObjTS2_3A_Var_03_SetTemp00    ; $2CD038
   LDA.b #$95                            ; $2CD03A
-CODE_2CD03C:
+SMW_ObjTS2_3A_Var_03_SetTemp00:
   STA.b $00                             ; $2CD03C
   LDY.b $57                             ; $2CD03E
   LDA.b $59                             ; $2CD040
@@ -4353,7 +4353,7 @@ CODE_2CD03C:
   LSR                                   ; $2CD044
   LSR                                   ; $2CD045
   TAX                                   ; $2CD046
-CODE_2CD047:
+SMW_ObjTS2_3A_Var_03_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CD047
   LDA.b $00                             ; $2CD04A
   STA.b [$6B],y                         ; $2CD04C
@@ -4361,24 +4361,24 @@ CODE_2CD047:
   CLC                                   ; $2CD050
   ADC.b #$10                            ; $2CD051
   TAY                                   ; $2CD053
-  BCC CODE_2CD059                       ; $2CD054
+  BCC SMW_ObjTS2_3A_Var_03_Test         ; $2CD054
   JSR SMW_ObjCarryPointerHigh           ; $2CD056
-CODE_2CD059:
+SMW_ObjTS2_3A_Var_03_Test:
   TYA                                   ; $2CD059
   CLC                                   ; $2CD05A
   ADC.b #$01                            ; $2CD05B
   TAY                                   ; $2CD05D
   AND.b #$0F                            ; $2CD05E
-  BNE CODE_2CD06A                       ; $2CD060
+  BNE SMW_ObjTS2_3A_Var_03_Set57        ; $2CD060
   DEY                                   ; $2CD062
   TYA                                   ; $2CD063
   AND.b #$F0                            ; $2CD064
   TAY                                   ; $2CD066
   JSR SMW_ObjNextScreen                 ; $2CD067
-CODE_2CD06A:
+SMW_ObjTS2_3A_Var_03_Set57:
   STY.b $57                             ; $2CD06A
   DEX                                   ; $2CD06C
-  BPL CODE_2CD047                       ; $2CD06D
+  BPL SMW_ObjTS2_3A_Var_03_Loop         ; $2CD06D
   RTS                                   ; $2CD06F
 SMW_ObjTS2_3B:
   LDA.b $59                             ; $2CD070
@@ -4387,7 +4387,7 @@ SMW_ObjTS2_3B:
   LSR                                   ; $2CD074
   LSR                                   ; $2CD075
   JSL SMW_JumpEngineLong                ; $2CD076
-DATA_2CD07A:
+SMW_ObjTS2_3B_Ptrs:
   dl SMW_ObjTS2_3B_Var_00               ; $2CD07A
   dl SMW_ObjTS2_3B_Var_01               ; $2CD07D  $59 >> 4
 SMW_ObjTS2_3B_Var_00:
@@ -4395,7 +4395,7 @@ SMW_ObjTS2_3B_Var_00:
   LDA.b $59                             ; $2CD082
   AND.b #$0F                            ; $2CD084
   TAX                                   ; $2CD086
-CODE_2CD087:
+SMW_ObjTS2_3B_Var_00_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CD087
   LDA.b #$88                            ; $2CD08A
   STA.b [$6B],y                         ; $2CD08C
@@ -4403,9 +4403,9 @@ CODE_2CD087:
   CLC                                   ; $2CD08F
   ADC.b #$10                            ; $2CD090
   TAY                                   ; $2CD092
-  BCC CODE_2CD098                       ; $2CD093
+  BCC SMW_ObjTS2_3B_Var_00_CallObjSetHighByte0; $2CD093
   JSR SMW_ObjCarryPointerHigh           ; $2CD095
-CODE_2CD098:
+SMW_ObjTS2_3B_Var_00_CallObjSetHighByte0:
   JSR SMW_ObjSetHighByte0               ; $2CD098
   LDA.b #$8A                            ; $2CD09B
   STA.b [$6B],y                         ; $2CD09D
@@ -4413,32 +4413,32 @@ CODE_2CD098:
   CLC                                   ; $2CD0A0
   ADC.b #$0F                            ; $2CD0A1
   TAY                                   ; $2CD0A3
-  BCC CODE_2CD0A9                       ; $2CD0A4
+  BCC SMW_ObjTS2_3B_Var_00_Test         ; $2CD0A4
   JSR SMW_ObjCarryPointerHigh           ; $2CD0A6
-CODE_2CD0A9:
+SMW_ObjTS2_3B_Var_00_Test:
   TYA                                   ; $2CD0A9
   AND.b #$0F                            ; $2CD0AA
   CMP.b #$0F                            ; $2CD0AC
-  BNE CODE_2CD0BD                       ; $2CD0AE
+  BNE SMW_ObjTS2_3B_Var_00_Set57        ; $2CD0AE
   TYA                                   ; $2CD0B0
   CLC                                   ; $2CD0B1
   ADC.b #$10                            ; $2CD0B2
   TAY                                   ; $2CD0B4
-  BCC CODE_2CD0BA                       ; $2CD0B5
+  BCC SMW_ObjTS2_3B_Var_00_CallObjPrevScreen; $2CD0B5
   JSR SMW_ObjCarryPointerHigh           ; $2CD0B7
-CODE_2CD0BA:
+SMW_ObjTS2_3B_Var_00_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CD0BA
-CODE_2CD0BD:
+SMW_ObjTS2_3B_Var_00_Set57:
   STY.b $57                             ; $2CD0BD
   DEX                                   ; $2CD0BF
-  BPL CODE_2CD087                       ; $2CD0C0
+  BPL SMW_ObjTS2_3B_Var_00_Loop         ; $2CD0C0
   RTS                                   ; $2CD0C2
 SMW_ObjTS2_3B_Var_01:
   LDY.b $57                             ; $2CD0C3
   LDA.b $59                             ; $2CD0C5
   AND.b #$0F                            ; $2CD0C7
   TAX                                   ; $2CD0C9
-CODE_2CD0CA:
+SMW_ObjTS2_3B_Var_01_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CD0CA
   LDA.b #$89                            ; $2CD0CD
   STA.b [$6B],y                         ; $2CD0CF
@@ -4446,9 +4446,9 @@ CODE_2CD0CA:
   CLC                                   ; $2CD0D2
   ADC.b #$10                            ; $2CD0D3
   TAY                                   ; $2CD0D5
-  BCC CODE_2CD0DB                       ; $2CD0D6
+  BCC SMW_ObjTS2_3B_Var_01_CallObjSetHighByte0; $2CD0D6
   JSR SMW_ObjCarryPointerHigh           ; $2CD0D8
-CODE_2CD0DB:
+SMW_ObjTS2_3B_Var_01_CallObjSetHighByte0:
   JSR SMW_ObjSetHighByte0               ; $2CD0DB
   LDA.b #$8B                            ; $2CD0DE
   STA.b [$6B],y                         ; $2CD0E0
@@ -4456,24 +4456,24 @@ CODE_2CD0DB:
   CLC                                   ; $2CD0E3
   ADC.b #$10                            ; $2CD0E4
   TAY                                   ; $2CD0E6
-  BCC CODE_2CD0EC                       ; $2CD0E7
+  BCC SMW_ObjTS2_3B_Var_01_Test         ; $2CD0E7
   JSR SMW_ObjCarryPointerHigh           ; $2CD0E9
-CODE_2CD0EC:
+SMW_ObjTS2_3B_Var_01_Test:
   TYA                                   ; $2CD0EC
   CLC                                   ; $2CD0ED
   ADC.b #$01                            ; $2CD0EE
   TAY                                   ; $2CD0F0
   AND.b #$0F                            ; $2CD0F1
-  BNE CODE_2CD0FD                       ; $2CD0F3
+  BNE SMW_ObjTS2_3B_Var_01_Set57        ; $2CD0F3
   DEY                                   ; $2CD0F5
   TYA                                   ; $2CD0F6
   AND.b #$F0                            ; $2CD0F7
   TAY                                   ; $2CD0F9
   JSR SMW_ObjNextScreen                 ; $2CD0FA
-CODE_2CD0FD:
+SMW_ObjTS2_3B_Var_01_Set57:
   STY.b $57                             ; $2CD0FD
   DEX                                   ; $2CD0FF
-  BPL CODE_2CD0CA                       ; $2CD100
+  BPL SMW_ObjTS2_3B_Var_01_Loop         ; $2CD100
   RTS                                   ; $2CD102
 SMW_ObjTS2_3C:
   LDY.b $57                             ; $2CD103
@@ -4484,31 +4484,31 @@ SMW_ObjTS2_3C:
   LDX.b #$07                            ; $2CD10E
   LDA.b [$6B],y                         ; $2CD110
   CMP.b #$73                            ; $2CD112
-  BMI CODE_2CD11C                       ; $2CD114
+  BMI SMW_ObjTS2_3C_CallObjStoreTileStepRight; $2CD114
   CMP.b #$76                            ; $2CD116
-  BPL CODE_2CD11C                       ; $2CD118
+  BPL SMW_ObjTS2_3C_CallObjStoreTileStepRight; $2CD118
   LDX.b #$0A                            ; $2CD11A
-CODE_2CD11C:
+SMW_ObjTS2_3C_CallObjStoreTileStepRight:
   TXA                                   ; $2CD11C
   JSR SMW_ObjStoreTileStepRight         ; $2CD11D
   JMP SMW_ObjTS2_3C_NextTile            ; $2CD120
-CODE_2CD123:
+SMW_ObjTS2_3C_NextTile_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CD123
   LDA.b #$08                            ; $2CD126
   JSR SMW_ObjStoreTileStepRight         ; $2CD128
 
 SMW_ObjTS2_3C_NextTile:
   DEC.b $00                             ; $2CD12B
-  BNE CODE_2CD123                       ; $2CD12D
+  BNE SMW_ObjTS2_3C_NextTile_Loop       ; $2CD12D
   JSR SMW_ObjSetHighByte1               ; $2CD12F
   LDX.b #$09                            ; $2CD132
   LDA.b [$6B],y                         ; $2CD134
   CMP.b #$73                            ; $2CD136
-  BMI CODE_2CD140                       ; $2CD138
+  BMI SMW_ObjTS2_3C_NextTile_CallObjStoreTileStepRight; $2CD138
   CMP.b #$76                            ; $2CD13A
-  BPL CODE_2CD140                       ; $2CD13C
+  BPL SMW_ObjTS2_3C_NextTile_CallObjStoreTileStepRight; $2CD13C
   LDX.b #$0B                            ; $2CD13E
-CODE_2CD140:
+SMW_ObjTS2_3C_NextTile_CallObjStoreTileStepRight:
   TXA                                   ; $2CD140
   JSR SMW_ObjStoreTileStepRight         ; $2CD141
   RTS                                   ; $2CD144
@@ -4524,19 +4524,19 @@ SMW_ObjTS2_3D:
   LSR                                   ; $2CD152
   STA.b $01                             ; $2CD153
   JSR SMW_ObjSavePointer                ; $2CD155
-CODE_2CD158:
+SMW_ObjTS2_3D_Loop:
   LDX.b $00                             ; $2CD158
   JSR SMW_ObjSetHighByte0               ; $2CD15A
   LDA.b #$73                            ; $2CD15D
   JMP SMW_ObjTS2_3D_RowLoop             ; $2CD15F
-CODE_2CD162:
+SMW_ObjTS2_3D_RowLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CD162
   LDA.b #$74                            ; $2CD165
 
 SMW_ObjTS2_3D_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CD167
   DEX                                   ; $2CD16A
-  BNE CODE_2CD162                       ; $2CD16B
+  BNE SMW_ObjTS2_3D_RowLoop_Loop        ; $2CD16B
   JSR SMW_ObjSetHighByte0               ; $2CD16D
   LDA.b #$75                            ; $2CD170
   JSR SMW_ObjStoreTileStepRight         ; $2CD172
@@ -4544,7 +4544,7 @@ SMW_ObjTS2_3D_RowLoop:
   LDX.b $00                             ; $2CD178
   JSR SMW_ObjStepDown                   ; $2CD17A
   DEC.b $01                             ; $2CD17D
-  BPL CODE_2CD158                       ; $2CD17F
+  BPL SMW_ObjTS2_3D_Loop                ; $2CD17F
   RTS                                   ; $2CD181
 SMW_ObjTS2_3E:
   LDY.b $57                             ; $2CD182
@@ -4554,14 +4554,14 @@ SMW_ObjTS2_3E:
   JSR SMW_ObjSetHighByte1               ; $2CD189
   LDA.b #$59                            ; $2CD18C
   JMP SMW_ObjTS2_3E_RowLoop             ; $2CD18E
-CODE_2CD191:
+SMW_ObjTS2_3E_RowLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CD191
   LDA.b #$5A                            ; $2CD194
 
 SMW_ObjTS2_3E_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CD196
   DEX                                   ; $2CD199
-  BNE CODE_2CD191                       ; $2CD19A
+  BNE SMW_ObjTS2_3E_RowLoop_Loop        ; $2CD19A
   JSR SMW_ObjSetHighByte1               ; $2CD19C
   LDA.b #$5B                            ; $2CD19F
   JSR SMW_ObjStoreTileStepRight         ; $2CD1A1
@@ -4577,7 +4577,7 @@ SMW_ObjTS2_3F:
   JSR SMW_ObjSetHighByte1               ; $2CD1AE
   LDA.b #$5C                            ; $2CD1B1
   JMP SMW_ObjTS2_3F_ColumnLoop          ; $2CD1B3
-CODE_2CD1B6:
+SMW_ObjTS2_3F_ColumnLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CD1B6
   LDA.b #$5D                            ; $2CD1B9
 
@@ -4585,18 +4585,18 @@ SMW_ObjTS2_3F_ColumnLoop:
   STA.b [$6B],y                         ; $2CD1BB
   JSR SMW_ObjStepDown                   ; $2CD1BD
   DEX                                   ; $2CD1C0
-  BNE CODE_2CD1B6                       ; $2CD1C1
+  BNE SMW_ObjTS2_3F_ColumnLoop_Loop     ; $2CD1C1
   JSR SMW_ObjSetHighByte1               ; $2CD1C3
   LDA.b #$5E                            ; $2CD1C6
   STA.b [$6B],y                         ; $2CD1C8
   RTS                                   ; $2CD1CA
-DATA_2CD1CB:
+SMW_ObjTS2_35_Table:
 ; data, 4 bytes (extent guessed); from read at $2CD1EE
   incbin "!baserom":$1651CB..$1651CF    ; $2CD1CB-$2CD1CE (4 bytes)  read at $2C:D1EE LDA $2CD1CB,x, $2C:D1F8 LDA $2CD1CF,x, $2C:D229 LDA $2CD1D3,x, $2C:D234 LDA $2CD1D3,x; 3 tables; emulator reads every byte
-DATA_2CD1CF:
+SMW_ObjTS2_35_Table_2:
 ; data, 4 bytes (extent guessed); from read at $2CD1F8
   incbin "!baserom":$1651CF..$1651D3    ; $2CD1CF-$2CD1D2 (4 bytes)
-DATA_2CD1D3:
+SMW_ObjTS2_35_Table_3:
 ; data, 6 bytes (extent guessed); from read at $2CD229
   incbin "!baserom":$1651D3..$1651D9    ; $2CD1D3-$2CD1D8 (6 bytes)
 SMW_ObjTS2_35:
@@ -4612,15 +4612,15 @@ SMW_ObjTS2_35:
   STA.b $00                             ; $2CD1E6
   JSR SMW_ObjSavePointer                ; $2CD1E8
   JSR SMW_ObjSetHighByte0               ; $2CD1EB
-  LDA.l DATA_2CD1CB,x                   ; $2CD1EE
+  LDA.l SMW_ObjTS2_35_Table,x           ; $2CD1EE
   JSR SMW_ObjStoreTileStepRight         ; $2CD1F2
   JSR SMW_ObjSetHighByte0               ; $2CD1F5
-  LDA.l DATA_2CD1CF,x                   ; $2CD1F8
+  LDA.l SMW_ObjTS2_35_Table_2,x         ; $2CD1F8
   STA.b [$6B],y                         ; $2CD1FC
   DEC.b $00                             ; $2CD1FE
-  BPL CODE_2CD205                       ; $2CD200
+  BPL SMW_ObjTS2_35_CallObjRestorePointer; $2CD200
   JMP SMW_ObjTS2_35_Return              ; $2CD202
-CODE_2CD205:
+SMW_ObjTS2_35_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CD205
   JSR SMW_ObjStepDown                   ; $2CD208
   JSR SMW_ObjSetHighByte1               ; $2CD20B
@@ -4634,27 +4634,27 @@ CODE_2CD205:
   JSR SMW_ObjRestorePointer             ; $2CD21E
   JSR SMW_ObjStepDown                   ; $2CD221
   LDX.b #$00                            ; $2CD224
-CODE_2CD226:
+SMW_ObjTS2_35_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CD226
-  LDA.l DATA_2CD1D3,x                   ; $2CD229
+  LDA.l SMW_ObjTS2_35_Table_3,x         ; $2CD229
   JSR SMW_ObjStoreTileStepRight         ; $2CD22D
   INX                                   ; $2CD230
   JSR SMW_ObjSetHighByte1               ; $2CD231
-  LDA.l DATA_2CD1D3,x                   ; $2CD234
+  LDA.l SMW_ObjTS2_35_Table_3,x         ; $2CD234
   STA.b [$6B],y                         ; $2CD238
   INX                                   ; $2CD23A
   JSR SMW_ObjRestorePointer             ; $2CD23B
   JSR SMW_ObjStepDown                   ; $2CD23E
   CPX.b #$06                            ; $2CD241
-  BNE CODE_2CD247                       ; $2CD243
+  BNE SMW_ObjTS2_35_CheckTemp00         ; $2CD243
   LDX.b #$00                            ; $2CD245
-CODE_2CD247:
+SMW_ObjTS2_35_CheckTemp00:
   DEC.b $00                             ; $2CD247
-  BPL CODE_2CD226                       ; $2CD249
+  BPL SMW_ObjTS2_35_Loop                ; $2CD249
 
 SMW_ObjTS2_35_Return:
   RTS                                   ; $2CD24B
-DATA_2CD24C:
+SMW_ObjTS2_32_Table:
 ; data, 2 bytes (extent guessed); from read at $2CD267
   incbin "!baserom":$16524C..$16524E    ; $2CD24C-$2CD24D (2 bytes)  read at $2C:D267 LDA $2CD24C,x; table; emulator reads every byte
 SMW_ObjTS2_32:
@@ -4665,23 +4665,23 @@ SMW_ObjTS2_32:
   STA.b $01                             ; $2CD256
   JSR SMW_ObjSavePointer                ; $2CD258
   LDX.b #$00                            ; $2CD25B
-CODE_2CD25D:
+SMW_ObjTS2_32_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CD25D
   CPX.b #$00                            ; $2CD260
-  BEQ CODE_2CD267                       ; $2CD262
+  BEQ SMW_ObjTS2_32_CallObjStoreTileStepRight; $2CD262
   JSR SMW_ObjSetHighByte1               ; $2CD264
-CODE_2CD267:
-  LDA.l DATA_2CD24C,x                   ; $2CD267
+SMW_ObjTS2_32_CallObjStoreTileStepRight:
+  LDA.l SMW_ObjTS2_32_Table,x           ; $2CD267
   JSR SMW_ObjStoreTileStepRight         ; $2CD26B
   DEC.b $01                             ; $2CD26E
-  BPL CODE_2CD25D                       ; $2CD270
+  BPL SMW_ObjTS2_32_Loop                ; $2CD270
   JSR SMW_ObjRestorePointer             ; $2CD272
   JSR SMW_ObjStepDown                   ; $2CD275
   LDA.b $00                             ; $2CD278
   STA.b $01                             ; $2CD27A
   INX                                   ; $2CD27C
   CPX.b #$02                            ; $2CD27D
-  BNE CODE_2CD25D                       ; $2CD27F
+  BNE SMW_ObjTS2_32_Loop                ; $2CD27F
   RTS                                   ; $2CD281
   incbin "!baserom":$165282..$165400    ; $2CD282-$2CD3FF (382 bytes)
 SMW_Map16TilesetD:
@@ -4692,7 +4692,7 @@ SMW_RunObjTS3:
   DEX                                   ; $2CD994
   TXA                                   ; $2CD995
   JSL SMW_JumpEngineLong                ; $2CD996
-DATA_2CD99A:
+SMW_RunObjTS3_Ptrs:
   dl SMW_ObjFillRectangle               ; $2CD99A
   dl SMW_ObjFillRectangle               ; $2CD99D
   dl SMW_ObjFillRectangle               ; $2CD9A0
@@ -4762,7 +4762,7 @@ SMW_ExtObj_60:
   LDA.b #$FE                            ; $2CDA5C
   STA.b [$6B],y                         ; $2CDA5E
   RTS                                   ; $2CDA60
-DATA_2CDA61:
+SMW_ExtObj_75_Table:
 ; data, 7 bytes (extent guessed); from read at $2CDA73
   incbin "!baserom":$165A61..$165A68    ; $2CDA61-$2CDA67 (7 bytes)  read at $2C:DA73, up to the next known address; 4 of 7 bytes read in the emulator
 SMW_ExtObj_75:
@@ -4772,13 +4772,13 @@ SMW_ExtObj_75:
   SBC.b #$75                            ; $2CDA6D
   TAX                                   ; $2CDA6F
   JSR SMW_ObjSetHighByte0               ; $2CDA70
-  LDA.l DATA_2CDA61,x                   ; $2CDA73
+  LDA.l SMW_ExtObj_75_Table,x           ; $2CDA73
   STA.b [$6B],y                         ; $2CDA77
   RTS                                   ; $2CDA79
-DATA_2CDA7A:
+SMW_ExtObj_7C_Table:
 ; data, 3 bytes (extent guessed); from read at $2CDA8B
   incbin "!baserom":$165A7A..$165A7D    ; $2CDA7A-$2CDA7C (3 bytes)  read at $2C:DA8B LDA $2CDA7A,x, $2C:DA97 LDA $2CDA7D,x; 2 tables; emulator reads every byte
-DATA_2CDA7D:
+SMW_ExtObj_7C_Table_2:
 ; data, 3 bytes (extent guessed); from read at $2CDA97
   incbin "!baserom":$165A7D..$165A80    ; $2CDA7D-$2CDA7F (3 bytes)
 SMW_ExtObj_7C:
@@ -4788,37 +4788,37 @@ SMW_ExtObj_7C:
   SBC.b #$7C                            ; $2CDA85
   TAX                                   ; $2CDA87
   JSR SMW_ObjSetHighByte0               ; $2CDA88
-  LDA.l DATA_2CDA7A,x                   ; $2CDA8B
+  LDA.l SMW_ExtObj_7C_Table,x           ; $2CDA8B
   STA.b [$6B],y                         ; $2CDA8F
   JSR SMW_ObjStepDown                   ; $2CDA91
   JSR SMW_ObjSetHighByte0               ; $2CDA94
-  LDA.l DATA_2CDA7D,x                   ; $2CDA97
+  LDA.l SMW_ExtObj_7C_Table_2,x         ; $2CDA97
   STA.b [$6B],y                         ; $2CDA9B
   RTS                                   ; $2CDA9D
-DATA_2CDA9E:
+SMW_ExtObj_7F_Table:
 ; data, 4 bytes (extent guessed); from read at $2CDAAC
   incbin "!baserom":$165A9E..$165AA2    ; $2CDA9E-$2CDAA1 (4 bytes)  read at $2C:DAAC LDA $2CDA9E,x; table; emulator reads every byte
 SMW_ExtObj_7F:
   LDY.b $57                             ; $2CDAA2
   LDX.b #$00                            ; $2CDAA4
   JSR SMW_ObjSavePointer                ; $2CDAA6
-CODE_2CDAA9:
+SMW_ExtObj_7F_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDAA9
-  LDA.l DATA_2CDA9E,x                   ; $2CDAAC
+  LDA.l SMW_ExtObj_7F_Table,x           ; $2CDAAC
   JSR SMW_ObjStoreTileStepRight         ; $2CDAB0
   INX                                   ; $2CDAB3
   TXA                                   ; $2CDAB4
   AND.b #$01                            ; $2CDAB5
-  BNE CODE_2CDAA9                       ; $2CDAB7
+  BNE SMW_ExtObj_7F_Loop                ; $2CDAB7
   JSR SMW_ObjRestorePointer             ; $2CDAB9
   JSR SMW_ObjStepDown                   ; $2CDABC
   CPX.b #$04                            ; $2CDABF
-  BNE CODE_2CDAA9                       ; $2CDAC1
+  BNE SMW_ExtObj_7F_Loop                ; $2CDAC1
   RTS                                   ; $2CDAC3
-DATA_2CDAC4:
+SMW_ObjTS3_38_Table:
 ; data, 2 bytes (extent guessed); from read at $2CDADA
   incbin "!baserom":$165AC4..$165AC6    ; $2CDAC4-$2CDAC5 (2 bytes)  read at $2C:DADA, up to the next known address; 1 of 2 bytes read in the emulator
-DATA_2CDAC6:
+SMW_ObjTS3_38_ColumnLoop_Table:
 ; data, 2 bytes (extent guessed); from read at $2CDAE4
   incbin "!baserom":$165AC6..$165AC8    ; $2CDAC6-$2CDAC7 (2 bytes)  read at $2C:DAE4, up to the next known address; 1 of 2 bytes read in the emulator
 SMW_ObjTS3_38:
@@ -4833,23 +4833,23 @@ SMW_ObjTS3_38:
   LSR                                   ; $2CDAD4
   STA.b $00                             ; $2CDAD5
   JSR SMW_ObjSetHighByte1               ; $2CDAD7
-  LDA.l DATA_2CDAC4,x                   ; $2CDADA
+  LDA.l SMW_ObjTS3_38_Table,x           ; $2CDADA
   JMP SMW_ObjTS3_38_ColumnLoop          ; $2CDADE
-CODE_2CDAE1:
+SMW_ObjTS3_38_ColumnLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDAE1
-  LDA.l DATA_2CDAC6,x                   ; $2CDAE4
+  LDA.l SMW_ObjTS3_38_ColumnLoop_Table,x; $2CDAE4
 
 SMW_ObjTS3_38_ColumnLoop:
   STA.b [$6B],y                         ; $2CDAE8
   JSR SMW_ObjStepDown                   ; $2CDAEA
   DEC.b $00                             ; $2CDAED
-  BPL CODE_2CDAE1                       ; $2CDAEF
+  BPL SMW_ObjTS3_38_ColumnLoop_Loop     ; $2CDAEF
   RTS                                   ; $2CDAF1
 SMW_ObjTS3_39:
   LDA.b $59                             ; $2CDAF2
   AND.b #$03                            ; $2CDAF4
   JSL SMW_JumpEngineLong                ; $2CDAF6
-DATA_2CDAFA:
+SMW_ObjTS3_39_Ptrs:
   dl SMW_ObjTS3_39_Var_00               ; $2CDAFA
   dl SMW_ObjTS3_39_Var_01               ; $2CDAFD
   dl SMW_ObjTS3_39_Var_02               ; $2CDB00
@@ -4878,7 +4878,7 @@ SMW_ObjTS3_39_Var_00_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CDB2A
   DEX                                   ; $2CDB2D
   DEX                                   ; $2CDB2E
-  BMI CODE_2CDB50                       ; $2CDB2F
+  BMI SMW_ObjTS3_39_Var_00_NextTile_CallObjRestorePointer; $2CDB2F
 
 SMW_ObjTS3_39_Var_00_BodyLoop:
   JSR SMW_ObjSetHighByte1               ; $2CDB31
@@ -4889,46 +4889,46 @@ SMW_ObjTS3_39_Var_00_BodyLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CDB3E
   DEX                                   ; $2CDB41
   JMP SMW_ObjTS3_39_Var_00_NextTile     ; $2CDB42
-CODE_2CDB45:
+SMW_ObjTS3_39_Var_00_NextTile_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDB45
   LDA.b #$FF                            ; $2CDB48
   JSR SMW_ObjStoreTileStepRight         ; $2CDB4A
 
 SMW_ObjTS3_39_Var_00_NextTile:
   DEX                                   ; $2CDB4D
-  BPL CODE_2CDB45                       ; $2CDB4E
-CODE_2CDB50:
+  BPL SMW_ObjTS3_39_Var_00_NextTile_Loop; $2CDB4E
+SMW_ObjTS3_39_Var_00_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CDB50
   INC.b $02                             ; $2CDB53
   INC.b $02                             ; $2CDB55
   DEC.b $00                             ; $2CDB57
-  BEQ CODE_2CDB84                       ; $2CDB59
-  BPL CODE_2CDB60                       ; $2CDB5B
+  BEQ SMW_ObjTS3_39_Var_00_NextTile_CallObjStepDown; $2CDB59
+  BPL SMW_ObjTS3_39_Var_00_NextTile_Check57; $2CDB5B
   JMP SMW_ObjTS3_39_Var_00_Return       ; $2CDB5D
-CODE_2CDB60:
+SMW_ObjTS3_39_Var_00_NextTile_Check57:
   LDA.b $57                             ; $2CDB60
   CLC                                   ; $2CDB62
   ADC.b #$0E                            ; $2CDB63
   TAY                                   ; $2CDB65
-  BCC CODE_2CDB6B                       ; $2CDB66
+  BCC SMW_ObjTS3_39_Var_00_NextTile_Test; $2CDB66
   JSR SMW_ObjCarryPointerHigh           ; $2CDB68
-CODE_2CDB6B:
+SMW_ObjTS3_39_Var_00_NextTile_Test:
   TYA                                   ; $2CDB6B
   AND.b #$0F                            ; $2CDB6C
   CMP.b #$0E                            ; $2CDB6E
-  BMI CODE_2CDB7F                       ; $2CDB70
+  BMI SMW_ObjTS3_39_Var_00_NextTile_Set57; $2CDB70
   TYA                                   ; $2CDB72
   CLC                                   ; $2CDB73
   ADC.b #$10                            ; $2CDB74
   TAY                                   ; $2CDB76
-  BCC CODE_2CDB7C                       ; $2CDB77
+  BCC SMW_ObjTS3_39_Var_00_NextTile_CallObjPrevScreen; $2CDB77
   JSR SMW_ObjCarryPointerHigh           ; $2CDB79
-CODE_2CDB7C:
+SMW_ObjTS3_39_Var_00_NextTile_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CDB7C
-CODE_2CDB7F:
+SMW_ObjTS3_39_Var_00_NextTile_Set57:
   STY.b $57                             ; $2CDB7F
   JMP SMW_ObjTS3_39_Var_00_RowLoop      ; $2CDB81
-CODE_2CDB84:
+SMW_ObjTS3_39_Var_00_NextTile_CallObjStepDown:
   LDX.b $02                             ; $2CDB84
   DEX                                   ; $2CDB86
   DEX                                   ; $2CDB87
@@ -4959,50 +4959,50 @@ SMW_ObjTS3_39_Var_01_RowLoop:
 
 SMW_ObjTS3_39_Var_01_BodyLoop:
   DEX                                   ; $2CDBAE
-  BMI CODE_2CDBC7                       ; $2CDBAF
+  BMI SMW_ObjTS3_39_Var_01_NextTile_CallObjRestorePointer; $2CDBAF
   JSR SMW_ObjSetHighByte1               ; $2CDBB1
   LDA.b #$FD                            ; $2CDBB4
   JSR SMW_ObjStoreTileStepRight         ; $2CDBB6
   JMP SMW_ObjTS3_39_Var_01_NextTile     ; $2CDBB9
-CODE_2CDBBC:
+SMW_ObjTS3_39_Var_01_NextTile_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDBBC
   LDA.b #$FF                            ; $2CDBBF
   JSR SMW_ObjStoreTileStepRight         ; $2CDBC1
 
 SMW_ObjTS3_39_Var_01_NextTile:
   DEX                                   ; $2CDBC4
-  BPL CODE_2CDBBC                       ; $2CDBC5
-CODE_2CDBC7:
+  BPL SMW_ObjTS3_39_Var_01_NextTile_Loop; $2CDBC5
+SMW_ObjTS3_39_Var_01_NextTile_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CDBC7
   INC.b $02                             ; $2CDBCA
   DEC.b $00                             ; $2CDBCC
-  BEQ CODE_2CDBF9                       ; $2CDBCE
-  BPL CODE_2CDBD5                       ; $2CDBD0
+  BEQ SMW_ObjTS3_39_Var_01_NextTile_CallObjStepDown; $2CDBCE
+  BPL SMW_ObjTS3_39_Var_01_NextTile_Check57; $2CDBD0
   JMP SMW_ObjTS3_39_Var_01_Return       ; $2CDBD2
-CODE_2CDBD5:
+SMW_ObjTS3_39_Var_01_NextTile_Check57:
   LDA.b $57                             ; $2CDBD5
   CLC                                   ; $2CDBD7
   ADC.b #$0F                            ; $2CDBD8
   TAY                                   ; $2CDBDA
-  BCC CODE_2CDBE0                       ; $2CDBDB
+  BCC SMW_ObjTS3_39_Var_01_NextTile_Test; $2CDBDB
   JSR SMW_ObjCarryPointerHigh           ; $2CDBDD
-CODE_2CDBE0:
+SMW_ObjTS3_39_Var_01_NextTile_Test:
   TYA                                   ; $2CDBE0
   AND.b #$0F                            ; $2CDBE1
   CMP.b #$0F                            ; $2CDBE3
-  BNE CODE_2CDBF4                       ; $2CDBE5
+  BNE SMW_ObjTS3_39_Var_01_NextTile_Set57; $2CDBE5
   TYA                                   ; $2CDBE7
   CLC                                   ; $2CDBE8
   ADC.b #$10                            ; $2CDBE9
   TAY                                   ; $2CDBEB
-  BCC CODE_2CDBF1                       ; $2CDBEC
+  BCC SMW_ObjTS3_39_Var_01_NextTile_CallObjPrevScreen; $2CDBEC
   JSR SMW_ObjCarryPointerHigh           ; $2CDBEE
-CODE_2CDBF1:
+SMW_ObjTS3_39_Var_01_NextTile_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CDBF1
-CODE_2CDBF4:
+SMW_ObjTS3_39_Var_01_NextTile_Set57:
   STY.b $57                             ; $2CDBF4
   JMP SMW_ObjTS3_39_Var_01_RowLoop      ; $2CDBF6
-CODE_2CDBF9:
+SMW_ObjTS3_39_Var_01_NextTile_CallObjStepDown:
   LDX.b $02                             ; $2CDBF9
   JSR SMW_ObjStepDown                   ; $2CDBFB
   JMP SMW_ObjTS3_39_Var_01_BodyLoop     ; $2CDBFE
@@ -5023,7 +5023,7 @@ SMW_ObjTS3_39_Var_02:
   STA.b $00                             ; $2CDC13
   INC.b $00                             ; $2CDC15
   JMP SMW_ObjTS3_39_Var_02_EdgeTiles    ; $2CDC17
-CODE_2CDC1A:
+SMW_ObjTS3_39_Var_02_RowLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDC1A
   LDA.b #$FF                            ; $2CDC1D
   JSR SMW_ObjStoreTileStepRight         ; $2CDC1F
@@ -5031,7 +5031,7 @@ CODE_2CDC1A:
 
 SMW_ObjTS3_39_Var_02_RowLoop:
   CPX.b #$03                            ; $2CDC23
-  BNE CODE_2CDC1A                       ; $2CDC25
+  BNE SMW_ObjTS3_39_Var_02_RowLoop_Loop ; $2CDC25
   JSR SMW_ObjSetHighByte1               ; $2CDC27
   LDA.b #$FF                            ; $2CDC2A
   JSR SMW_ObjStoreTileStepRight         ; $2CDC2C
@@ -5041,7 +5041,7 @@ SMW_ObjTS3_39_Var_02_RowLoop:
   DEX                                   ; $2CDC37
   DEX                                   ; $2CDC38
   LDA.b $00                             ; $2CDC39
-  BEQ CODE_2CDC5D                       ; $2CDC3B
+  BEQ SMW_ObjTS3_39_Var_02_EdgeTiles_Return; $2CDC3B
 
 SMW_ObjTS3_39_Var_02_EdgeTiles:
   JSR SMW_ObjSetHighByte1               ; $2CDC3D
@@ -5056,10 +5056,10 @@ SMW_ObjTS3_39_Var_02_EdgeTiles:
   INC.b $02                             ; $2CDC55
   LDX.b $02                             ; $2CDC57
   DEC.b $00                             ; $2CDC59
-  BPL CODE_2CDC5E                       ; $2CDC5B
-CODE_2CDC5D:
+  BPL SMW_ObjTS3_39_Var_02_EdgeTiles_GoToObjTS3_39_Var_02_RowLoop; $2CDC5B
+SMW_ObjTS3_39_Var_02_EdgeTiles_Return:
   RTS                                   ; $2CDC5D
-CODE_2CDC5E:
+SMW_ObjTS3_39_Var_02_EdgeTiles_GoToObjTS3_39_Var_02_RowLoop:
   JMP SMW_ObjTS3_39_Var_02_RowLoop      ; $2CDC5E
 SMW_ObjTS3_39_Var_03:
   LDY.b $57                             ; $2CDC61
@@ -5075,21 +5075,21 @@ SMW_ObjTS3_39_Var_03:
   STA.b $00                             ; $2CDC72
   INC.b $00                             ; $2CDC74
   JMP SMW_ObjTS3_39_Var_03_NextRow      ; $2CDC76
-CODE_2CDC79:
+SMW_ObjTS3_39_Var_03_NextRow_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDC79
   LDA.b #$FF                            ; $2CDC7C
   JSR SMW_ObjStoreTileStepRight         ; $2CDC7E
   DEX                                   ; $2CDC81
-CODE_2CDC82:
+SMW_ObjTS3_39_Var_03_NextRow_Loop_2:
   CPX.b #$01                            ; $2CDC82
-  BNE CODE_2CDC79                       ; $2CDC84
+  BNE SMW_ObjTS3_39_Var_03_NextRow_Loop ; $2CDC84
   JSR SMW_ObjSetHighByte1               ; $2CDC86
   LDA.b #$FE                            ; $2CDC89
   JSR SMW_ObjStoreTileStepRight         ; $2CDC8B
 
 SMW_ObjTS3_39_Var_03_NextRow:
   LDA.b $00                             ; $2CDC8E
-  BEQ CODE_2CDCA8                       ; $2CDC90
+  BEQ SMW_ObjTS3_39_Var_03_NextRow_Return; $2CDC90
   JSR SMW_ObjSetHighByte1               ; $2CDC92
   LDA.b #$D7                            ; $2CDC95
   JSR SMW_ObjStoreTileStepRight         ; $2CDC97
@@ -5098,8 +5098,8 @@ SMW_ObjTS3_39_Var_03_NextRow:
   INC.b $02                             ; $2CDCA0
   LDX.b $02                             ; $2CDCA2
   DEC.b $00                             ; $2CDCA4
-  BPL CODE_2CDC82                       ; $2CDCA6
-CODE_2CDCA8:
+  BPL SMW_ObjTS3_39_Var_03_NextRow_Loop_2; $2CDCA6
+SMW_ObjTS3_39_Var_03_NextRow_Return:
   RTS                                   ; $2CDCA8
 SMW_ObjTS3_3A:
   LDY.b $57                             ; $2CDCA9
@@ -5117,27 +5117,27 @@ SMW_ObjTS3_3A:
   LDX.b $00                             ; $2CDCBD
   SEC                                   ; $2CDCBF
   SBC.b #$39                            ; $2CDCC0
-  BNE CODE_2CDCD2                       ; $2CDCC2
-CODE_2CDCC4:
+  BNE SMW_ObjTS3_3A_Loop_2              ; $2CDCC2
+SMW_ObjTS3_3A_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDCC4
   LDA.b #$59                            ; $2CDCC7
   JSR SMW_ObjStoreTileStepRight         ; $2CDCC9
   DEX                                   ; $2CDCCC
-  BPL CODE_2CDCC4                       ; $2CDCCD
+  BPL SMW_ObjTS3_3A_Loop                ; $2CDCCD
   JMP SMW_ObjTS3_3A_NextRow             ; $2CDCCF
-CODE_2CDCD2:
+SMW_ObjTS3_3A_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CDCD2
   LDA.b #$FF                            ; $2CDCD5
   JSR SMW_ObjStoreTileStepRight         ; $2CDCD7
   DEX                                   ; $2CDCDA
-  BPL CODE_2CDCD2                       ; $2CDCDB
+  BPL SMW_ObjTS3_3A_Loop_2              ; $2CDCDB
 
 SMW_ObjTS3_3A_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CDCDD
   JSR SMW_ObjStepDown                   ; $2CDCE0
   LDX.b $00                             ; $2CDCE3
   DEC.b $01                             ; $2CDCE5
-  BPL CODE_2CDCD2                       ; $2CDCE7
+  BPL SMW_ObjTS3_3A_Loop_2              ; $2CDCE7
   RTS                                   ; $2CDCE9
 SMW_ObjTS3_3D:
   LDY.b $57                             ; $2CDCEA
@@ -5152,32 +5152,32 @@ SMW_ObjTS3_3D:
   STA.b $01                             ; $2CDCF8
   JSR SMW_ObjSavePointer                ; $2CDCFA
   LDA.b $00                             ; $2CDCFD
-  BEQ CODE_2CDD18                       ; $2CDCFF
-CODE_2CDD01:
+  BEQ SMW_ObjTS3_3D_Next                ; $2CDCFF
+SMW_ObjTS3_3D_Loop:
   LDX.b $01                             ; $2CDD01
-CODE_2CDD03:
+SMW_ObjTS3_3D_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CDD03
   LDA.b #$65                            ; $2CDD06
   JSR SMW_ObjStoreTileStepRight         ; $2CDD08
   DEX                                   ; $2CDD0B
-  BPL CODE_2CDD03                       ; $2CDD0C
+  BPL SMW_ObjTS3_3D_Loop_2              ; $2CDD0C
   JSR SMW_ObjRestorePointer             ; $2CDD0E
   JSR SMW_ObjStepDown                   ; $2CDD11
   DEC.b $00                             ; $2CDD14
-  BNE CODE_2CDD01                       ; $2CDD16
-CODE_2CDD18:
+  BNE SMW_ObjTS3_3D_Loop                ; $2CDD16
+SMW_ObjTS3_3D_Next:
   LDX.b $01                             ; $2CDD18
-CODE_2CDD1A:
+SMW_ObjTS3_3D_Loop_3:
   JSR SMW_ObjSetHighByte1               ; $2CDD1A
   LDA.b #$4E                            ; $2CDD1D
   JSR SMW_ObjStoreTileStepRight         ; $2CDD1F
   DEX                                   ; $2CDD22
-  BPL CODE_2CDD1A                       ; $2CDD23
+  BPL SMW_ObjTS3_3D_Loop_3              ; $2CDD23
   RTS                                   ; $2CDD25
-DATA_2CDD26:
+SMW_ObjTS3_3E_Table:
 ; data, 4 bytes (extent guessed); from read at $2CDD44
   incbin "!baserom":$165D26..$165D2A    ; $2CDD26-$2CDD29 (4 bytes)  read at $2C:DD44 LDA $2CDD26,x, $2C:DD54 LDA $2CDD2A,x; 2 tables; emulator reads every byte
-DATA_2CDD2A:
+SMW_ObjTS3_3E_Table_2:
 ; data, 4 bytes (extent guessed); from read at $2CDD54
   incbin "!baserom":$165D2A..$165D2E    ; $2CDD2A-$2CDD2D (4 bytes)
 SMW_ObjTS3_3E:
@@ -5192,17 +5192,17 @@ SMW_ObjTS3_3E:
   AND.b #$0F                            ; $2CDD3A
   TAX                                   ; $2CDD3C
   LDA.b $00                             ; $2CDD3D
-  BEQ CODE_2CDD51                       ; $2CDD3F
-CODE_2CDD41:
+  BEQ SMW_ObjTS3_3E_CallObjSetHighByte1 ; $2CDD3F
+SMW_ObjTS3_3E_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDD41
-  LDA.l DATA_2CDD26,x                   ; $2CDD44
+  LDA.l SMW_ObjTS3_3E_Table,x           ; $2CDD44
   STA.b [$6B],y                         ; $2CDD48
   JSR SMW_ObjStepDown                   ; $2CDD4A
   DEC.b $00                             ; $2CDD4D
-  BNE CODE_2CDD41                       ; $2CDD4F
-CODE_2CDD51:
+  BNE SMW_ObjTS3_3E_Loop                ; $2CDD4F
+SMW_ObjTS3_3E_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CDD51
-  LDA.l DATA_2CDD2A,x                   ; $2CDD54
+  LDA.l SMW_ObjTS3_3E_Table_2,x         ; $2CDD54
   JSR SMW_ObjStoreTileStepRight         ; $2CDD58
   RTS                                   ; $2CDD5B
 SMW_ObjTS3_3F:
@@ -5217,18 +5217,18 @@ SMW_ObjTS3_3F:
   AND.b #$0F                            ; $2CDD68
   STA.b $01                             ; $2CDD6A
   JSR SMW_ObjSavePointer                ; $2CDD6C
-CODE_2CDD6F:
+SMW_ObjTS3_3F_Loop:
   LDX.b $01                             ; $2CDD6F
-CODE_2CDD71:
+SMW_ObjTS3_3F_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CDD71
   LDA.b #$65                            ; $2CDD74
   JSR SMW_ObjStoreTileStepRight         ; $2CDD76
   DEX                                   ; $2CDD79
-  BPL CODE_2CDD71                       ; $2CDD7A
+  BPL SMW_ObjTS3_3F_Loop_2              ; $2CDD7A
   JSR SMW_ObjRestorePointer             ; $2CDD7C
   JSR SMW_ObjStepDown                   ; $2CDD7F
   DEC.b $00                             ; $2CDD82
-  BPL CODE_2CDD6F                       ; $2CDD84
+  BPL SMW_ObjTS3_3F_Loop                ; $2CDD84
   RTS                                   ; $2CDD86
 SMW_ObjTS3_3C:
   LDA.b $59                             ; $2CDD87
@@ -5238,7 +5238,7 @@ SMW_ObjTS3_3C:
   LSR                                   ; $2CDD8C
   AND.b #$01                            ; $2CDD8D
   JSL SMW_JumpEngineLong                ; $2CDD8F
-DATA_2CDD93:
+SMW_ObjTS3_3C_Ptrs:
   dl SMW_ObjTS3_3C_Var_00               ; $2CDD93
   dl SMW_ObjTS3_3C_Var_01               ; $2CDD96  $59 bit 4
 SMW_ObjTS3_3C_Var_00:
@@ -5261,12 +5261,12 @@ SMW_ObjTS3_3C_Var_00_Loop:
   CLC                                   ; $2CDDB4
   ADC.b #$10                            ; $2CDDB5
   TAY                                   ; $2CDDB7
-  BCC CODE_2CDDC2                       ; $2CDDB8
+  BCC SMW_ObjTS3_3C_Var_00_Loop_CallObjSetHighByte1; $2CDDB8
   LDA.b $6C                             ; $2CDDBA
   ADC.b #$00                            ; $2CDDBC
   STA.b $6C                             ; $2CDDBE
   STA.b $6F                             ; $2CDDC0
-CODE_2CDDC2:
+SMW_ObjTS3_3C_Var_00_Loop_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CDDC2
   LDA.b #$CB                            ; $2CDDC5
   STA.b [$6B],y                         ; $2CDDC7
@@ -5274,12 +5274,12 @@ CODE_2CDDC2:
   CLC                                   ; $2CDDCA
   ADC.b #$10                            ; $2CDDCB
   TAY                                   ; $2CDDCD
-  BCC CODE_2CDDD8                       ; $2CDDCE
+  BCC SMW_ObjTS3_3C_Var_00_Loop_CallObjSetHighByte1_2; $2CDDCE
   LDA.b $6C                             ; $2CDDD0
   ADC.b #$00                            ; $2CDDD2
   STA.b $6C                             ; $2CDDD4
   STA.b $6F                             ; $2CDDD6
-CODE_2CDDD8:
+SMW_ObjTS3_3C_Var_00_Loop_CallObjSetHighByte1_2:
   JSR SMW_ObjSetHighByte1               ; $2CDDD8
   LDA.b #$F1                            ; $2CDDDB
   STA.b [$6B],y                         ; $2CDDDD
@@ -5287,16 +5287,16 @@ CODE_2CDDD8:
   CLC                                   ; $2CDDE0
   ADC.b #$10                            ; $2CDDE1
   TAY                                   ; $2CDDE3
-  BCC CODE_2CDDEE                       ; $2CDDE4
+  BCC SMW_ObjTS3_3C_Var_00_Loop_GoToObjTS3_3C_Var_00_NextTile; $2CDDE4
   LDA.b $6C                             ; $2CDDE6
   ADC.b #$00                            ; $2CDDE8
   STA.b $6C                             ; $2CDDEA
   STA.b $6F                             ; $2CDDEC
-CODE_2CDDEE:
+SMW_ObjTS3_3C_Var_00_Loop_GoToObjTS3_3C_Var_00_NextTile:
   DEX                                   ; $2CDDEE
   DEX                                   ; $2CDDEF
   JMP SMW_ObjTS3_3C_Var_00_NextTile     ; $2CDDF0
-CODE_2CDDF3:
+SMW_ObjTS3_3C_Var_00_NextTile_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CDDF3
   LDA.b #$3F                            ; $2CDDF6
   STA.b [$6B],y                         ; $2CDDF8
@@ -5312,35 +5312,35 @@ CODE_2CDDF3:
 
 SMW_ObjTS3_3C_Var_00_NextTile:
   DEX                                   ; $2CDE09
-  BPL CODE_2CDDF3                       ; $2CDE0A
+  BPL SMW_ObjTS3_3C_Var_00_NextTile_Loop; $2CDE0A
   JSR SMW_ObjRestorePointer             ; $2CDE0C
   LDA.b $57                             ; $2CDE0F
   CLC                                   ; $2CDE11
   ADC.b #$1F                            ; $2CDE12
   TAY                                   ; $2CDE14
-  BCC CODE_2CDE1A                       ; $2CDE15
+  BCC SMW_ObjTS3_3C_Var_00_NextTile_Test; $2CDE15
   JSR SMW_ObjCarryPointerHigh           ; $2CDE17
-CODE_2CDE1A:
+SMW_ObjTS3_3C_Var_00_NextTile_Test:
   TYA                                   ; $2CDE1A
   AND.b #$0F                            ; $2CDE1B
   CMP.b #$0F                            ; $2CDE1D
-  BNE CODE_2CDE2E                       ; $2CDE1F
+  BNE SMW_ObjTS3_3C_Var_00_NextTile_Set57; $2CDE1F
   TYA                                   ; $2CDE21
   CLC                                   ; $2CDE22
   ADC.b #$10                            ; $2CDE23
   TAY                                   ; $2CDE25
-  BCC CODE_2CDE2B                       ; $2CDE26
+  BCC SMW_ObjTS3_3C_Var_00_NextTile_CallObjPrevScreen; $2CDE26
   JSR SMW_ObjCarryPointerHigh           ; $2CDE28
-CODE_2CDE2B:
+SMW_ObjTS3_3C_Var_00_NextTile_CallObjPrevScreen:
   JSR SMW_ObjPrevScreen                 ; $2CDE2B
-CODE_2CDE2E:
+SMW_ObjTS3_3C_Var_00_NextTile_Set57:
   STY.b $57                             ; $2CDE2E
   DEC.b $01                             ; $2CDE30
   DEC.b $01                             ; $2CDE32
   DEC.b $00                             ; $2CDE34
-  BMI CODE_2CDE3B                       ; $2CDE36
+  BMI SMW_ObjTS3_3C_Var_00_NextTile_Return; $2CDE36
   JMP SMW_ObjTS3_3C_Var_00_Loop         ; $2CDE38
-CODE_2CDE3B:
+SMW_ObjTS3_3C_Var_00_NextTile_Return:
   RTS                                   ; $2CDE3B
 SMW_ObjTS3_3C_Var_01:
   LDY.b $57                             ; $2CDE3C
@@ -5362,12 +5362,12 @@ SMW_ObjTS3_3C_Var_01_Loop:
   CLC                                   ; $2CDE57
   ADC.b #$10                            ; $2CDE58
   TAY                                   ; $2CDE5A
-  BCC CODE_2CDE65                       ; $2CDE5B
+  BCC SMW_ObjTS3_3C_Var_01_Loop_CallObjSetHighByte1; $2CDE5B
   LDA.b $6C                             ; $2CDE5D
   ADC.b #$00                            ; $2CDE5F
   STA.b $6C                             ; $2CDE61
   STA.b $6F                             ; $2CDE63
-CODE_2CDE65:
+SMW_ObjTS3_3C_Var_01_Loop_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CDE65
   LDA.b #$CD                            ; $2CDE68
   STA.b [$6B],y                         ; $2CDE6A
@@ -5375,12 +5375,12 @@ CODE_2CDE65:
   CLC                                   ; $2CDE6D
   ADC.b #$10                            ; $2CDE6E
   TAY                                   ; $2CDE70
-  BCC CODE_2CDE7B                       ; $2CDE71
+  BCC SMW_ObjTS3_3C_Var_01_Loop_CallObjSetHighByte1_2; $2CDE71
   LDA.b $6C                             ; $2CDE73
   ADC.b #$00                            ; $2CDE75
   STA.b $6C                             ; $2CDE77
   STA.b $6F                             ; $2CDE79
-CODE_2CDE7B:
+SMW_ObjTS3_3C_Var_01_Loop_CallObjSetHighByte1_2:
   JSR SMW_ObjSetHighByte1               ; $2CDE7B
   LDA.b #$F2                            ; $2CDE7E
   STA.b [$6B],y                         ; $2CDE80
@@ -5388,16 +5388,16 @@ CODE_2CDE7B:
   CLC                                   ; $2CDE83
   ADC.b #$10                            ; $2CDE84
   TAY                                   ; $2CDE86
-  BCC CODE_2CDE91                       ; $2CDE87
+  BCC SMW_ObjTS3_3C_Var_01_Loop_GoToObjTS3_3C_Var_01_NextTile; $2CDE87
   LDA.b $6C                             ; $2CDE89
   ADC.b #$00                            ; $2CDE8B
   STA.b $6C                             ; $2CDE8D
   STA.b $6F                             ; $2CDE8F
-CODE_2CDE91:
+SMW_ObjTS3_3C_Var_01_Loop_GoToObjTS3_3C_Var_01_NextTile:
   DEX                                   ; $2CDE91
   DEX                                   ; $2CDE92
   JMP SMW_ObjTS3_3C_Var_01_NextTile     ; $2CDE93
-CODE_2CDE96:
+SMW_ObjTS3_3C_Var_01_NextTile_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CDE96
   LDA.b #$3F                            ; $2CDE99
   STA.b [$6B],y                         ; $2CDE9B
@@ -5413,54 +5413,54 @@ CODE_2CDE96:
 
 SMW_ObjTS3_3C_Var_01_NextTile:
   DEX                                   ; $2CDEAC
-  BPL CODE_2CDE96                       ; $2CDEAD
+  BPL SMW_ObjTS3_3C_Var_01_NextTile_Loop; $2CDEAD
   JSR SMW_ObjRestorePointer             ; $2CDEAF
   LDA.b $57                             ; $2CDEB2
   CLC                                   ; $2CDEB4
   ADC.b #$20                            ; $2CDEB5
   TAY                                   ; $2CDEB7
-  BCC CODE_2CDEBD                       ; $2CDEB8
+  BCC SMW_ObjTS3_3C_Var_01_NextTile_Test; $2CDEB8
   JSR SMW_ObjCarryPointerHigh           ; $2CDEBA
-CODE_2CDEBD:
+SMW_ObjTS3_3C_Var_01_NextTile_Test:
   TYA                                   ; $2CDEBD
   CLC                                   ; $2CDEBE
   ADC.b #$01                            ; $2CDEBF
   TAY                                   ; $2CDEC1
   AND.b #$0F                            ; $2CDEC2
-  BNE CODE_2CDECE                       ; $2CDEC4
+  BNE SMW_ObjTS3_3C_Var_01_NextTile_Set57; $2CDEC4
   JSR SMW_ObjNextScreen                 ; $2CDEC6
   DEY                                   ; $2CDEC9
   TYA                                   ; $2CDECA
   AND.b #$F0                            ; $2CDECB
   TAY                                   ; $2CDECD
-CODE_2CDECE:
+SMW_ObjTS3_3C_Var_01_NextTile_Set57:
   STY.b $57                             ; $2CDECE
   DEC.b $01                             ; $2CDED0
   DEC.b $01                             ; $2CDED2
   DEC.b $00                             ; $2CDED4
-  BMI CODE_2CDEDB                       ; $2CDED6
+  BMI SMW_ObjTS3_3C_Var_01_NextTile_Return; $2CDED6
   JMP SMW_ObjTS3_3C_Var_01_Loop         ; $2CDED8
-CODE_2CDEDB:
+SMW_ObjTS3_3C_Var_01_NextTile_Return:
   RTS                                   ; $2CDEDB
-DATA_2CDEDC:
+SMW_ObjTS3_37_PieceLoop_Table:
 ; data, 1 bytes (extent guessed); from read at $2CDFA0
   incbin "!baserom":$165EDC..$165EDD    ; $2CDEDC-$2CDEDC (1 bytes)  object TS3 $37: 14 tile bytes ($DEDC, read at $2C:DFA0-$DFF9), piece positions $DEEA/$DEF2 (8 each, X = $00, read at $2C:DF86/$DF8D) and the 16-word screen address tables $DEFA/$DF1A (read at $2C:E01C/$E022 with X = $08*2); emulator reads 42 of 94 bytes
-DATA_2CDEDD:
+SMW_ObjTS3_37_PieceLoop_Table_2:
 ; data, 1 bytes (extent guessed); from read at $2CDFBF
   incbin "!baserom":$165EDD..$165EDE    ; $2CDEDD-$2CDEDD (1 bytes)
-DATA_2CDEDE:
+SMW_ObjTS3_37_PieceLoop_Table_3:
 ; data, 12 bytes (extent guessed); from read at $2CDFC9
   incbin "!baserom":$165EDE..$165EEA    ; $2CDEDE-$2CDEE9 (12 bytes)
-DATA_2CDEEA:
+SMW_ObjTS3_37_PieceLoop_57Table:
 ; data, 8 bytes (extent guessed); from read at $2CDF86
   incbin "!baserom":$165EEA..$165EF2    ; $2CDEEA-$2CDEF1 (8 bytes)
-DATA_2CDEF2:
+SMW_ObjTS3_37_PieceLoop_Map16PtrLoTable:
 ; data, 8 bytes (extent guessed); from read at $2CDF8D
   incbin "!baserom":$165EF2..$165EFA    ; $2CDEF2-$2CDEF9 (8 bytes)
-DATA_2CDEFA:
+SMW_ObjTS3_37_CopyScreenLoop_Temp04Table:
 ; data, 32 bytes (extent guessed); from read at $2CE01C
   incbin "!baserom":$165EFA..$165F1A    ; $2CDEFA-$2CDF19 (32 bytes)
-DATA_2CDF1A:
+SMW_ObjTS3_37_CopyScreenLoop_Temp06Table:
 ; data, 32 bytes (extent guessed); from read at $2CE022
   incbin "!baserom":$165F1A..$165F3A    ; $2CDF1A-$2CDF39 (32 bytes)
 SMW_ObjTS3_37:
@@ -5474,25 +5474,25 @@ SMW_ObjTS3_37:
   STA.b $00                             ; $2CDF49
   LDA.b #$04                            ; $2CDF4B
   STA.b $01                             ; $2CDF4D
-CODE_2CDF4F:
+SMW_ObjTS3_37_Loop:
   LDX.b $00                             ; $2CDF4F
-CODE_2CDF51:
+SMW_ObjTS3_37_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CDF51
   LDA.b #$61                            ; $2CDF54
   JSR SMW_ObjStoreTileStepRight         ; $2CDF56
   DEX                                   ; $2CDF59
-  BPL CODE_2CDF51                       ; $2CDF5A
+  BPL SMW_ObjTS3_37_Loop_2              ; $2CDF5A
   JSR SMW_ObjRestorePointer             ; $2CDF5C
   LDA.b $57                             ; $2CDF5F
   CLC                                   ; $2CDF61
   ADC.b #$40                            ; $2CDF62
   STA.b $57                             ; $2CDF64
   TAY                                   ; $2CDF66
-  BCC CODE_2CDF6C                       ; $2CDF67
+  BCC SMW_ObjTS3_37_CheckTemp01         ; $2CDF67
   JSR SMW_ObjCarryPointerHigh           ; $2CDF69
-CODE_2CDF6C:
+SMW_ObjTS3_37_CheckTemp01:
   DEC.b $01                             ; $2CDF6C
-  BPL CODE_2CDF4F                       ; $2CDF6E
+  BPL SMW_ObjTS3_37_Loop                ; $2CDF6E
   LDA.b #$00                            ; $2CDF70
   STA.b $6B                             ; $2CDF72
   STA.b $04                             ; $2CDF74
@@ -5506,66 +5506,66 @@ SMW_ObjTS3_37_PieceLoop:
   LDA.b #$02                            ; $2CDF80  8 pieces at positions $2CDEEA/$2CDEF2, tiles $2CDEDC
   STA.b $01                             ; $2CDF82
   LDX.b $00                             ; $2CDF84
-  LDA.l DATA_2CDEEA,x                   ; $2CDF86
+  LDA.l SMW_ObjTS3_37_PieceLoop_57Table,x; $2CDF86
   STA.b $57                             ; $2CDF8A
   TAY                                   ; $2CDF8C
-  LDA.l DATA_2CDEF2,x                   ; $2CDF8D
+  LDA.l SMW_ObjTS3_37_PieceLoop_Map16PtrLoTable,x; $2CDF8D
   STA.b $6C                             ; $2CDF91
   STA.b $05                             ; $2CDF93
   STA.b $6F                             ; $2CDF95
   LDA.b #$03                            ; $2CDF97
   STA.b $02                             ; $2CDF99
   LDX.b #$00                            ; $2CDF9B
-CODE_2CDF9D:
+SMW_ObjTS3_37_PieceLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CDF9D
-  LDA.l DATA_2CDEDC,x                   ; $2CDFA0
+  LDA.l SMW_ObjTS3_37_PieceLoop_Table,x ; $2CDFA0
   JSR SMW_ObjStoreTileStepRight         ; $2CDFA4
   INX                                   ; $2CDFA7
   DEC.b $02                             ; $2CDFA8
-  BPL CODE_2CDF9D                       ; $2CDFAA
+  BPL SMW_ObjTS3_37_PieceLoop_Loop      ; $2CDFAA
   JSR SMW_ObjRestorePointer             ; $2CDFAC
   JSR SMW_ObjStepDown                   ; $2CDFAF
-CODE_2CDFB2:
+SMW_ObjTS3_37_PieceLoop_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CDFB2
-  LDA.l DATA_2CDEDC,x                   ; $2CDFB5
+  LDA.l SMW_ObjTS3_37_PieceLoop_Table,x ; $2CDFB5
   JSR SMW_ObjStoreTileStepRight         ; $2CDFB9
   JSR SMW_ObjSetHighByte0               ; $2CDFBC
-  LDA.l DATA_2CDEDD,x                   ; $2CDFBF
+  LDA.l SMW_ObjTS3_37_PieceLoop_Table_2,x; $2CDFBF
   JSR SMW_ObjStoreTileStepRight         ; $2CDFC3
   JSR SMW_ObjSetHighByte0               ; $2CDFC6
-  LDA.l DATA_2CDEDE,x                   ; $2CDFC9
+  LDA.l SMW_ObjTS3_37_PieceLoop_Table_3,x; $2CDFC9
   STA.b [$6B],y                         ; $2CDFCD
   JSR SMW_ObjStepDown                   ; $2CDFCF
   DEC.b $01                             ; $2CDFD2
-  BPL CODE_2CDFB2                       ; $2CDFD4
+  BPL SMW_ObjTS3_37_PieceLoop_Loop_2    ; $2CDFD4
   INX                                   ; $2CDFD6
   INX                                   ; $2CDFD7
   INX                                   ; $2CDFD8
   LDA.b #$03                            ; $2CDFD9
   STA.b $02                             ; $2CDFDB
-CODE_2CDFDD:
+SMW_ObjTS3_37_PieceLoop_Loop_3:
   JSR SMW_ObjSetHighByte1               ; $2CDFDD
-  LDA.l DATA_2CDEDC,x                   ; $2CDFE0
+  LDA.l SMW_ObjTS3_37_PieceLoop_Table,x ; $2CDFE0
   JSR SMW_ObjStoreTileStepRight         ; $2CDFE4
   INX                                   ; $2CDFE7
   DEC.b $02                             ; $2CDFE8
-  BPL CODE_2CDFDD                       ; $2CDFEA
+  BPL SMW_ObjTS3_37_PieceLoop_Loop_3    ; $2CDFEA
   JSR SMW_ObjRestorePointer             ; $2CDFEC
   LDA.b #$02                            ; $2CDFEF
   STA.b $02                             ; $2CDFF1
   JSR SMW_ObjStepDown                   ; $2CDFF3
-CODE_2CDFF6:
+SMW_ObjTS3_37_PieceLoop_Loop_4:
   JSR SMW_ObjSetHighByte0               ; $2CDFF6
-  LDA.l DATA_2CDEDC,x                   ; $2CDFF9
+  LDA.l SMW_ObjTS3_37_PieceLoop_Table,x ; $2CDFF9
   JSR SMW_ObjStoreTileStepRight         ; $2CDFFD
   INX                                   ; $2CE000
   DEC.b $02                             ; $2CE001
-  BPL CODE_2CDFF6                       ; $2CE003
+  BPL SMW_ObjTS3_37_PieceLoop_Loop_4    ; $2CE003
   DEC.b $03                             ; $2CE005
-  BMI CODE_2CE00E                       ; $2CE007
+  BMI SMW_ObjTS3_37_PieceLoop_SetTemp08 ; $2CE007
   INC.b $00                             ; $2CE009
   JMP SMW_ObjTS3_37_PieceLoop           ; $2CE00B
-CODE_2CE00E:
+SMW_ObjTS3_37_PieceLoop_SetTemp08:
   LDA.b #$01                            ; $2CE00E
   STA.b $08                             ; $2CE010
   LDA.b #$00                            ; $2CE012
@@ -5576,9 +5576,9 @@ SMW_ObjTS3_37_CopyScreenLoop:
   LDA.b $08                             ; $2CE018
   ASL                                   ; $2CE01A
   TAX                                   ; $2CE01B
-  LDA.l DATA_2CDEFA,x                   ; $2CE01C
+  LDA.l SMW_ObjTS3_37_CopyScreenLoop_Temp04Table,x; $2CE01C
   STA.b $04                             ; $2CE020
-  LDA.l DATA_2CDF1A,x                   ; $2CE022
+  LDA.l SMW_ObjTS3_37_CopyScreenLoop_Temp06Table,x; $2CE022
   STA.b $06                             ; $2CE026
   LDA.w #$01B0                          ; $2CE028
   STA.b $00                             ; $2CE02B
@@ -5602,15 +5602,15 @@ SMW_ObjTS3_37_CopyScreenLoop:
   PLB                                   ; $2CE051
   SEP.b #$30                            ; $2CE052
   DEC.b $59                             ; $2CE054
-  BEQ CODE_2CE05D                       ; $2CE056
+  BEQ SMW_ObjTS3_37_CopyScreenLoop_Return; $2CE056
   INC.b $08                             ; $2CE058
   JMP SMW_ObjTS3_37_CopyScreenLoop      ; $2CE05A
-CODE_2CE05D:
+SMW_ObjTS3_37_CopyScreenLoop_Return:
   RTS                                   ; $2CE05D
-DATA_2CE05E:
+SMW_ExtObj_71_Table:
 ; data, 76 bytes (extent guessed); from read at $2CE0C9
   incbin "!baserom":$16605E..$1660AA    ; $2CE05E-$2CE0A9 (76 bytes)  read at $2C:E0B6 LDA $2CE0AA,x, $2C:E0C9 LDA $2CE05E,x, $2C:E0E2 LDA $2CE05E,x, $2C:E0FF LDA $2CE05E,x and 1 more; 2 tables; emulator reads every table to its end
-DATA_2CE0AA:
+SMW_ExtObj_71_Index:
 ; data, 4 bytes (extent guessed); from read at $2CE0B6
   incbin "!baserom":$1660AA..$1660AE    ; $2CE0AA-$2CE0AD (4 bytes)
 SMW_ExtObj_71:
@@ -5619,45 +5619,45 @@ SMW_ExtObj_71:
   SEC                                   ; $2CE0B2
   SBC.b #$71                            ; $2CE0B3
   TAX                                   ; $2CE0B5
-  LDA.l DATA_2CE0AA,x                   ; $2CE0B6
+  LDA.l SMW_ExtObj_71_Index,x           ; $2CE0B6
   TAX                                   ; $2CE0BA
   JSR SMW_ObjSavePointer                ; $2CE0BB
   LDA.b #$02                            ; $2CE0BE
   STA.b $01                             ; $2CE0C0
   LDA.b #$03                            ; $2CE0C2
   STA.b $02                             ; $2CE0C4
-CODE_2CE0C6:
+SMW_ExtObj_71_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CE0C6
-  LDA.l DATA_2CE05E,x                   ; $2CE0C9
+  LDA.l SMW_ExtObj_71_Table,x           ; $2CE0C9
   JSR SMW_ObjStoreTileStepRight         ; $2CE0CD
   INX                                   ; $2CE0D0
   DEC.b $02                             ; $2CE0D1
-  BPL CODE_2CE0C6                       ; $2CE0D3
+  BPL SMW_ExtObj_71_Loop                ; $2CE0D3
   JSR SMW_ObjRestorePointer             ; $2CE0D5
   JSR SMW_ObjStepDown                   ; $2CE0D8
-CODE_2CE0DB:
+SMW_ExtObj_71_Loop_2:
   LDA.b #$02                            ; $2CE0DB
   STA.b $02                             ; $2CE0DD
-CODE_2CE0DF:
+SMW_ExtObj_71_Loop_3:
   JSR SMW_ObjSetHighByte0               ; $2CE0DF
-  LDA.l DATA_2CE05E,x                   ; $2CE0E2
+  LDA.l SMW_ExtObj_71_Table,x           ; $2CE0E2
   JSR SMW_ObjStoreTileStepRight         ; $2CE0E6
   INX                                   ; $2CE0E9
   DEC.b $02                             ; $2CE0EA
-  BPL CODE_2CE0DF                       ; $2CE0EC
+  BPL SMW_ExtObj_71_Loop_3              ; $2CE0EC
   JSR SMW_ObjRestorePointer             ; $2CE0EE
   JSR SMW_ObjStepDown                   ; $2CE0F1
   DEC.b $01                             ; $2CE0F4
-  BPL CODE_2CE0DB                       ; $2CE0F6
+  BPL SMW_ExtObj_71_Loop_2              ; $2CE0F6
   LDA.b #$02                            ; $2CE0F8
   STA.b $02                             ; $2CE0FA
-CODE_2CE0FC:
+SMW_ExtObj_71_Loop_4:
   JSR SMW_ObjSetHighByte0               ; $2CE0FC
-  LDA.l DATA_2CE05E,x                   ; $2CE0FF
+  LDA.l SMW_ExtObj_71_Table,x           ; $2CE0FF
   JSR SMW_ObjStoreTileStepRight         ; $2CE103
   INX                                   ; $2CE106
   DEC.b $02                             ; $2CE107
-  BPL CODE_2CE0FC                       ; $2CE109
+  BPL SMW_ExtObj_71_Loop_4              ; $2CE109
   JSR SMW_ObjSetHighByte1               ; $2CE10B
   LDA.b #$5F                            ; $2CE10E
   STA.b [$6B],y                         ; $2CE110
@@ -5665,21 +5665,21 @@ CODE_2CE0FC:
   LDA.b #$02                            ; $2CE115
   STA.b $02                             ; $2CE117
   JSR SMW_ObjStepDown                   ; $2CE119
-CODE_2CE11C:
+SMW_ExtObj_71_Loop_5:
   JSR SMW_ObjSetHighByte0               ; $2CE11C
-  LDA.l DATA_2CE05E,x                   ; $2CE11F
+  LDA.l SMW_ExtObj_71_Table,x           ; $2CE11F
   JSR SMW_ObjStoreTileStepRight         ; $2CE123
   INX                                   ; $2CE126
   DEC.b $02                             ; $2CE127
-  BPL CODE_2CE11C                       ; $2CE129
+  BPL SMW_ExtObj_71_Loop_5              ; $2CE129
   RTS                                   ; $2CE12B
-DATA_2CE12C:
+SMW_ObjTS3_36_RowLoop_Table:
 ; data, 3 bytes (extent guessed); from read at $2CE151
   incbin "!baserom":$16612C..$16612F    ; $2CE12C-$2CE12E (3 bytes)  read at $2C:E151 LDA $2CE12C,x, $2C:E15E LDA $2CE12F,x, $2C:E16C LDA $2CE132,x; 3 tables; emulator reads every byte
-DATA_2CE12F:
+SMW_ObjTS3_36_NextTile_Table:
 ; data, 3 bytes (extent guessed); from read at $2CE15E
   incbin "!baserom":$16612F..$166132    ; $2CE12F-$2CE131 (3 bytes)
-DATA_2CE132:
+SMW_ObjTS3_36_NextTile_Table_2:
 ; data, 3 bytes (extent guessed); from read at $2CE16C
   incbin "!baserom":$166132..$166135    ; $2CE132-$2CE134 (3 bytes)
 SMW_ObjTS3_36:
@@ -5700,30 +5700,30 @@ SMW_ObjTS3_36_RowLoop:
   LDA.b $00                             ; $2CE14A
   STA.b $02                             ; $2CE14C
   JSR SMW_ObjSetHighByte1               ; $2CE14E
-  LDA.l DATA_2CE12C,x                   ; $2CE151
+  LDA.l SMW_ObjTS3_36_RowLoop_Table,x   ; $2CE151
   JSR SMW_ObjStoreTileStepRight         ; $2CE155
   JMP SMW_ObjTS3_36_NextTile            ; $2CE158
-CODE_2CE15B:
+SMW_ObjTS3_36_NextTile_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CE15B
-  LDA.l DATA_2CE12F,x                   ; $2CE15E
+  LDA.l SMW_ObjTS3_36_NextTile_Table,x  ; $2CE15E
   JSR SMW_ObjStoreTileStepRight         ; $2CE162
 
 SMW_ObjTS3_36_NextTile:
   DEC.b $02                             ; $2CE165
-  BNE CODE_2CE15B                       ; $2CE167
+  BNE SMW_ObjTS3_36_NextTile_Loop       ; $2CE167
   JSR SMW_ObjSetHighByte1               ; $2CE169
-  LDA.l DATA_2CE132,x                   ; $2CE16C
+  LDA.l SMW_ObjTS3_36_NextTile_Table_2,x; $2CE16C
   STA.b [$6B],y                         ; $2CE170
   JSR SMW_ObjRestorePointer             ; $2CE172
   JSR SMW_ObjStepDown                   ; $2CE175
   LDX.b #$01                            ; $2CE178
   DEC.b $01                             ; $2CE17A
-  BMI CODE_2CE185                       ; $2CE17C
-  BNE CODE_2CE182                       ; $2CE17E
+  BMI SMW_ObjTS3_36_NextTile_Return     ; $2CE17C
+  BNE SMW_ObjTS3_36_NextTile_GoToObjTS3_36_RowLoop; $2CE17E
   LDX.b #$02                            ; $2CE180
-CODE_2CE182:
+SMW_ObjTS3_36_NextTile_GoToObjTS3_36_RowLoop:
   JMP SMW_ObjTS3_36_RowLoop             ; $2CE182
-CODE_2CE185:
+SMW_ObjTS3_36_NextTile_Return:
   RTS                                   ; $2CE185
   incbin "!baserom":$166186..$166300    ; $2CE186-$2CE2FF (378 bytes)
 SMW_Map16TilesetE:
@@ -5734,7 +5734,7 @@ SMW_RunObjTS4:
   DEX                                   ; $2CE894
   TXA                                   ; $2CE895
   JSL SMW_JumpEngineLong                ; $2CE896
-DATA_2CE89A:
+SMW_RunObjTS4_Ptrs:
   dl SMW_ObjFillRectangle               ; $2CE89A
   dl SMW_ObjFillRectangle               ; $2CE89D
   dl SMW_ObjFillRectangle               ; $2CE8A0
@@ -5798,7 +5798,7 @@ DATA_2CE89A:
   dl SMW_ObjTS4_3D                      ; $2CE94E
   dl SMW_ObjTS4_3E                      ; $2CE951
   dl SMW_ObjTS4_3F                      ; $2CE954
-DATA_2CE957:
+SMW_ExtObj_57_Table:
 ; data, 8 bytes (extent guessed); from read at $2CE96A
   incbin "!baserom":$166957..$16695F    ; $2CE957-$2CE95E (8 bytes)  read at $2C:E96A, up to the next known address; 4 of 8 bytes read in the emulator
 SMW_ExtObj_57:
@@ -5808,28 +5808,28 @@ SMW_ExtObj_57:
   SBC.b #$57                            ; $2CE964
   TAX                                   ; $2CE966
   JSR SMW_ObjSetHighByte0               ; $2CE967
-  LDA.l DATA_2CE957,x                   ; $2CE96A
+  LDA.l SMW_ExtObj_57_Table,x           ; $2CE96A
   STA.b [$6B],y                         ; $2CE96E
   RTS                                   ; $2CE970
 SMW_ExtObj_5F:
   LDA.b #$03                            ; $2CE971
   STA.b $00                             ; $2CE973
   LDY.b #$00                            ; $2CE975
-CODE_2CE977:
+SMW_ExtObj_5F_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CE977
   LDA.b #$77                            ; $2CE97A
   STA.b [$6B],y                         ; $2CE97C
   INY                                   ; $2CE97E
-  BNE CODE_2CE977                       ; $2CE97F
+  BNE SMW_ExtObj_5F_Loop                ; $2CE97F
   LDA.b $6C                             ; $2CE981
   CLC                                   ; $2CE983
   ADC.b #$01                            ; $2CE984
   STA.b $6C                             ; $2CE986
   STA.b $6F                             ; $2CE988
   DEC.b $00                             ; $2CE98A
-  BPL CODE_2CE977                       ; $2CE98C
+  BPL SMW_ExtObj_5F_Loop                ; $2CE98C
   RTS                                   ; $2CE98E
-DATA_2CE98F:
+SMW_ExtObj_61_Table:
 ; data, 27 bytes (extent guessed); from read at $2CE9C6
   incbin "!baserom":$16698F..$1669AA    ; $2CE98F-$2CE9A9 (27 bytes)  read at $2C:E9C6 LDA $2CE98F,x; table; emulator reads every table to its end
 SMW_ExtObj_61:
@@ -5848,21 +5848,21 @@ SMW_ExtObj_61:
   STA.b $00                             ; $2CE9BC
   STA.b $01                             ; $2CE9BE
   JSR SMW_ObjSavePointer                ; $2CE9C0
-CODE_2CE9C3:
+SMW_ExtObj_61_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CE9C3
-  LDA.l DATA_2CE98F,x                   ; $2CE9C6
+  LDA.l SMW_ExtObj_61_Table,x           ; $2CE9C6
   JSR SMW_ObjStoreTileStepRight         ; $2CE9CA
   INX                                   ; $2CE9CD
   DEC.b $00                             ; $2CE9CE
-  BPL CODE_2CE9C3                       ; $2CE9D0
+  BPL SMW_ExtObj_61_Loop                ; $2CE9D0
   JSR SMW_ObjRestorePointer             ; $2CE9D2
   JSR SMW_ObjStepDown                   ; $2CE9D5
   LDA.b #$02                            ; $2CE9D8
   STA.b $00                             ; $2CE9DA
   DEC.b $01                             ; $2CE9DC
-  BPL CODE_2CE9C3                       ; $2CE9DE
+  BPL SMW_ExtObj_61_Loop                ; $2CE9DE
   RTS                                   ; $2CE9E0
-DATA_2CE9E1:
+SMW_ExtObj_Draw2x2FromE9E1_Table:
 ; data, 12 bytes (extent guessed); from read at $2CEA03
   incbin "!baserom":$1669E1..$1669ED    ; $2CE9E1-$2CE9EC (12 bytes)  read at $2C:EA03, up to the next known address; not read in the emulator runs
 SMW_ExtObj_64:
@@ -5879,21 +5879,21 @@ SMW_ExtObj_Draw2x2FromE9E1:
   STA.b $00                             ; $2CE9F9
   STA.b $01                             ; $2CE9FB
   JSR SMW_ObjSavePointer                ; $2CE9FD
-CODE_2CEA00:
+SMW_ExtObj_Draw2x2FromE9E1_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CEA00
-  LDA.l DATA_2CE9E1,x                   ; $2CEA03
+  LDA.l SMW_ExtObj_Draw2x2FromE9E1_Table,x; $2CEA03
   JSR SMW_ObjStoreTileStepRight         ; $2CEA07
   INX                                   ; $2CEA0A
   DEC.b $00                             ; $2CEA0B
-  BPL CODE_2CEA00                       ; $2CEA0D
+  BPL SMW_ExtObj_Draw2x2FromE9E1_Loop   ; $2CEA0D
   JSR SMW_ObjRestorePointer             ; $2CEA0F
   JSR SMW_ObjStepDown                   ; $2CEA12
   LDA.b #$01                            ; $2CEA15
   STA.b $00                             ; $2CEA17
   DEC.b $01                             ; $2CEA19
-  BPL CODE_2CEA00                       ; $2CEA1B
+  BPL SMW_ExtObj_Draw2x2FromE9E1_Loop   ; $2CEA1B
   RTS                                   ; $2CEA1D
-DATA_2CEA1E:
+SMW_ExtObj_66_Table:
 ; data, 32 bytes (extent guessed); from read at $2CEA56
   incbin "!baserom":$166A1E..$166A3E    ; $2CEA1E-$2CEA3D (32 bytes)  tiles of extended objects $66/$67 (both SMW_ExtObj table entries, $2C:A241/$A244, point at $2C:EA3E): X = (object-$66)*16, 4x4 tiles read at $2C:EA56
 SMW_ExtObj_66:
@@ -5910,87 +5910,87 @@ SMW_ExtObj_66:
   STA.b $00                             ; $2CEA4C
   STA.b $01                             ; $2CEA4E
   JSR SMW_ObjSavePointer                ; $2CEA50
-CODE_2CEA53:
+SMW_ExtObj_66_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CEA53
-  LDA.l DATA_2CEA1E,x                   ; $2CEA56
+  LDA.l SMW_ExtObj_66_Table,x           ; $2CEA56
   JSR SMW_ObjStoreTileStepRight         ; $2CEA5A
   INX                                   ; $2CEA5D
   DEC.b $00                             ; $2CEA5E
-  BPL CODE_2CEA53                       ; $2CEA60
+  BPL SMW_ExtObj_66_Loop                ; $2CEA60
   JSR SMW_ObjRestorePointer             ; $2CEA62
   JSR SMW_ObjStepDown                   ; $2CEA65
   LDA.b #$03                            ; $2CEA68
   STA.b $00                             ; $2CEA6A
   DEC.b $01                             ; $2CEA6C
-  BPL CODE_2CEA53                       ; $2CEA6E
+  BPL SMW_ExtObj_66_Loop                ; $2CEA6E
   RTS                                   ; $2CEA70
-DATA_2CEA71:
+SMW_ExtObj_49_Table:
 ; data, 78 bytes (extent guessed); from read at $2CEACA
   incbin "!baserom":$166A71..$166ABF    ; $2CEA71-$2CEABE (78 bytes)  tiles of extended object $49: 6 per row, read at $2C:EACA with X = 0 until X = $4E
 SMW_ExtObj_49:
   LDY.b $57                             ; $2CEABF
   LDX.b #$00                            ; $2CEAC1
-CODE_2CEAC3:
+SMW_ExtObj_49_Loop:
   LDA.b #$05                            ; $2CEAC3
   STA.b $00                             ; $2CEAC5
-CODE_2CEAC7:
+SMW_ExtObj_49_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CEAC7
-  LDA.l DATA_2CEA71,x                   ; $2CEACA
+  LDA.l SMW_ExtObj_49_Table,x           ; $2CEACA
   JSR SMW_ObjStoreTileStepRight         ; $2CEACE
   INX                                   ; $2CEAD1
   DEC.b $00                             ; $2CEAD2
-  BPL CODE_2CEAC7                       ; $2CEAD4
+  BPL SMW_ExtObj_49_Loop_2              ; $2CEAD4
   JSR SMW_ObjStepDown                   ; $2CEAD6
   CPX.b #$4E                            ; $2CEAD9
-  BNE CODE_2CEAC3                       ; $2CEADB
+  BNE SMW_ExtObj_49_Loop                ; $2CEADB
   RTS                                   ; $2CEADD
-DATA_2CEADE:
+SMW_ExtObj_80_Table:
 ; data, 140 bytes (extent guessed); from read at $2CEB75
   incbin "!baserom":$166ADE..$166B6A    ; $2CEADE-$2CEB69 (140 bytes)  read at $2C:EB75 LDA $2CEADE,x, $2C:EB84 LDA $2CEADE,x; table; emulator reads every byte
 SMW_ExtObj_80:
   LDY.b $57                             ; $2CEB6A
   LDX.b #$00                            ; $2CEB6C
-CODE_2CEB6E:
+SMW_ExtObj_80_Loop:
   LDA.b #$09                            ; $2CEB6E
   STA.b $00                             ; $2CEB70
-CODE_2CEB72:
+SMW_ExtObj_80_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CEB72
-  LDA.l DATA_2CEADE,x                   ; $2CEB75
+  LDA.l SMW_ExtObj_80_Table,x           ; $2CEB75
   JSR SMW_ObjStoreTileStepRight         ; $2CEB79
   INX                                   ; $2CEB7C
   DEC.b $00                             ; $2CEB7D
-  BNE CODE_2CEB72                       ; $2CEB7F
+  BNE SMW_ExtObj_80_Loop_2              ; $2CEB7F
   JSR SMW_ObjSetHighByte0               ; $2CEB81
-  LDA.l DATA_2CEADE,x                   ; $2CEB84
+  LDA.l SMW_ExtObj_80_Table,x           ; $2CEB84
   STA.b [$6B],y                         ; $2CEB88
   INX                                   ; $2CEB8A
   JSR SMW_ObjStepDown                   ; $2CEB8B
   CPX.b #$8C                            ; $2CEB8E
-  BNE CODE_2CEB6E                       ; $2CEB90
+  BNE SMW_ExtObj_80_Loop                ; $2CEB90
   RTS                                   ; $2CEB92
-DATA_2CEB93:
+SMW_ExtObj_85_Table:
 ; data, 160 bytes (extent guessed); from read at $2CEC3E
   incbin "!baserom":$166B93..$166C33    ; $2CEB93-$2CEC32 (160 bytes)  read at $2C:EC3E LDA $2CEB93,x, $2C:EC4D LDA $2CEB93,x; table; emulator reads every byte
 SMW_ExtObj_85:
   LDY.b $57                             ; $2CEC33
   LDX.b #$00                            ; $2CEC35
-CODE_2CEC37:
+SMW_ExtObj_85_Loop:
   LDA.b #$0F                            ; $2CEC37
   STA.b $00                             ; $2CEC39
-CODE_2CEC3B:
+SMW_ExtObj_85_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CEC3B
-  LDA.l DATA_2CEB93,x                   ; $2CEC3E
+  LDA.l SMW_ExtObj_85_Table,x           ; $2CEC3E
   JSR SMW_ObjStoreTileStepRight         ; $2CEC42
   INX                                   ; $2CEC45
   DEC.b $00                             ; $2CEC46
-  BNE CODE_2CEC3B                       ; $2CEC48
+  BNE SMW_ExtObj_85_Loop_2              ; $2CEC48
   JSR SMW_ObjSetHighByte0               ; $2CEC4A
-  LDA.l DATA_2CEB93,x                   ; $2CEC4D
+  LDA.l SMW_ExtObj_85_Table,x           ; $2CEC4D
   STA.b [$6B],y                         ; $2CEC51
   INX                                   ; $2CEC53
   JSR SMW_ObjStepDown                   ; $2CEC54
   CPX.b #$A0                            ; $2CEC57
-  BNE CODE_2CEC37                       ; $2CEC59
+  BNE SMW_ExtObj_85_Loop                ; $2CEC59
   RTS                                   ; $2CEC5B
 SMW_ExtObj_97:
   LDY.b $57                             ; $2CEC5C
@@ -5998,22 +5998,22 @@ SMW_ExtObj_97:
   LDA.b #$10                            ; $2CEC61
   STA.b [$6B],y                         ; $2CEC63
   RTS                                   ; $2CEC65
-DATA_2CEC66:
+SMW_ExtObj_81_Table:
 ; data, 2 bytes (extent guessed); from read at $2CEC6F
   incbin "!baserom":$166C66..$166C68    ; $2CEC66-$2CEC67 (2 bytes)  read at $2C:EC6F, up to the next known address; not read in the emulator runs
 SMW_ExtObj_81:
   LDY.b $57                             ; $2CEC68
   LDX.b #$00                            ; $2CEC6A
-CODE_2CEC6C:
+SMW_ExtObj_81_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CEC6C
-  LDA.l DATA_2CEC66,x                   ; $2CEC6F
+  LDA.l SMW_ExtObj_81_Table,x           ; $2CEC6F
   STA.b [$6B],y                         ; $2CEC73
   JSR SMW_ObjStepDown                   ; $2CEC75
   INX                                   ; $2CEC78
   CPX.b #$02                            ; $2CEC79
-  BNE CODE_2CEC6C                       ; $2CEC7B
+  BNE SMW_ExtObj_81_Loop                ; $2CEC7B
   RTS                                   ; $2CEC7D
-DATA_2CEC7E:
+SMW_ExtObj_8A_Table:
 ; data, 16 bytes (extent guessed); from read at $2CECAD
   incbin "!baserom":$166C7E..$166C8E    ; $2CEC7E-$2CEC8D (16 bytes)  read at $2C:ECAD LDA $2CEC7E,x; table; emulator reads every byte
 SMW_ExtObj_8A:
@@ -6023,7 +6023,7 @@ SMW_ExtObj_8A:
   SBC.b #$8A                            ; $2CEC93
   TAX                                   ; $2CEC95
   LDA.l $001F27,x                       ; $2CEC96
-  BNE CODE_2CECC0                       ; $2CEC9A
+  BNE SMW_ExtObj_8A_Return              ; $2CEC9A
   TXA                                   ; $2CEC9C
   ASL                                   ; $2CEC9D
   ASL                                   ; $2CEC9E
@@ -6031,25 +6031,25 @@ SMW_ExtObj_8A:
   LDA.b #$01                            ; $2CECA0
   STA.b $00                             ; $2CECA2
   STA.b $01                             ; $2CECA4
-CODE_2CECA6:
+SMW_ExtObj_8A_Loop:
   LDA.b $00                             ; $2CECA6
   STA.b $02                             ; $2CECA8
-CODE_2CECAA:
+SMW_ExtObj_8A_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CECAA
-  LDA.l DATA_2CEC7E,x                   ; $2CECAD
+  LDA.l SMW_ExtObj_8A_Table,x           ; $2CECAD
   JSR SMW_ObjStoreTileStepRight         ; $2CECB1
   INX                                   ; $2CECB4
   DEC.b $02                             ; $2CECB5
-  BPL CODE_2CECAA                       ; $2CECB7
+  BPL SMW_ExtObj_8A_Loop_2              ; $2CECB7
   JSR SMW_ObjStepDown                   ; $2CECB9
   DEC.b $01                             ; $2CECBC
-  BPL CODE_2CECA6                       ; $2CECBE
-CODE_2CECC0:
+  BPL SMW_ExtObj_8A_Loop                ; $2CECBE
+SMW_ExtObj_8A_Return:
   RTS                                   ; $2CECC0
 SMW_ExtObj_8F:
   LDX.b #$08                            ; $2CECC1
   JMP SMW_ExtObj_Draw2x2FromE9E1        ; $2CECC3
-DATA_2CECC6:
+SMW_ObjFillRectTileECC6_Table:
 ; data, 3 bytes (extent guessed); from read at $2CECED
   incbin "!baserom":$166CC6..$166CC9    ; $2CECC6-$2CECC8 (3 bytes)  read at $2C:ECED, up to the next known address; 1 of 3 bytes read in the emulator
 SMW_ObjTS4_35:
@@ -6071,31 +6071,31 @@ SMW_ObjFillRectTileECC6:
   LSR                                   ; $2CECDD
   STA.b $01                             ; $2CECDE
   JSR SMW_ObjSavePointer                ; $2CECE0
-CODE_2CECE3:
+SMW_ObjFillRectTileECC6_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CECE3
   CPX.b #$01                            ; $2CECE6
-  BNE CODE_2CECED                       ; $2CECE8
+  BNE SMW_ObjFillRectTileECC6_CallObjStoreTileStepRight; $2CECE8
   JSR SMW_ObjSetHighByte1               ; $2CECEA
-CODE_2CECED:
-  LDA.l DATA_2CECC6,x                   ; $2CECED
+SMW_ObjFillRectTileECC6_CallObjStoreTileStepRight:
+  LDA.l SMW_ObjFillRectTileECC6_Table,x ; $2CECED
   JSR SMW_ObjStoreTileStepRight         ; $2CECF1
   DEC.b $02                             ; $2CECF4
   LDA.b $02                             ; $2CECF6
-  BPL CODE_2CECE3                       ; $2CECF8
+  BPL SMW_ObjFillRectTileECC6_Loop      ; $2CECF8
   JSR SMW_ObjRestorePointer             ; $2CECFA
   JSR SMW_ObjStepDown                   ; $2CECFD
   LDA.b $00                             ; $2CED00
   STA.b $02                             ; $2CED02
   DEC.b $01                             ; $2CED04
-  BPL CODE_2CECE3                       ; $2CED06
+  BPL SMW_ObjFillRectTileECC6_Loop      ; $2CED06
   RTS                                   ; $2CED08
-DATA_2CED09:
+SMW_ObjTS4_37_Table:
 ; data, 3 bytes (extent guessed); from read at $2CED24
   incbin "!baserom":$166D09..$166D0C    ; $2CED09-$2CED0B (3 bytes)  read at $2C:ED24 LDA $2CED09,x, $2C:ED2E LDA $2CED0C,x, $2C:ED3C LDA $2CED0F,x; 3 tables; emulator reads every table to its end
-DATA_2CED0C:
+SMW_ObjTS4_37_RowLoop_Table:
 ; data, 3 bytes (extent guessed); from read at $2CED2E
   incbin "!baserom":$166D0C..$166D0F    ; $2CED0C-$2CED0E (3 bytes)
-DATA_2CED0F:
+SMW_ObjTS4_37_RowLoop_Table_2:
 ; data, 3 bytes (extent guessed); from read at $2CED3C
   incbin "!baserom":$166D0F..$166D12    ; $2CED0F-$2CED11 (3 bytes)
 SMW_ObjTS4_37:
@@ -6110,18 +6110,18 @@ SMW_ObjTS4_37:
   LSR                                   ; $2CED1F
   TAX                                   ; $2CED20
   JSR SMW_ObjSetHighByte0               ; $2CED21
-  LDA.l DATA_2CED09,x                   ; $2CED24
+  LDA.l SMW_ObjTS4_37_Table,x           ; $2CED24
   JMP SMW_ObjTS4_37_RowLoop             ; $2CED28
-CODE_2CED2B:
+SMW_ObjTS4_37_RowLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CED2B
-  LDA.l DATA_2CED0C,x                   ; $2CED2E
+  LDA.l SMW_ObjTS4_37_RowLoop_Table,x   ; $2CED2E
 
 SMW_ObjTS4_37_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CED32
   DEC.b $00                             ; $2CED35
-  BNE CODE_2CED2B                       ; $2CED37
+  BNE SMW_ObjTS4_37_RowLoop_Loop        ; $2CED37
   JSR SMW_ObjSetHighByte0               ; $2CED39
-  LDA.l DATA_2CED0F,x                   ; $2CED3C
+  LDA.l SMW_ObjTS4_37_RowLoop_Table_2,x ; $2CED3C
   STA.b [$6B],y                         ; $2CED40
   RTS                                   ; $2CED42
 SMW_ObjTS4_38:
@@ -6134,22 +6134,22 @@ SMW_ObjStoreRow10A_10B_10C:
   JSR SMW_ObjSetHighByte1               ; $2CED4A  tile $10A, X tiles $10B, then $10C
   LDA.b #$0A                            ; $2CED4D
   JMP SMW_ObjStoreRow10A_10B_10C_Loop   ; $2CED4F
-CODE_2CED52:
+SMW_ObjStoreRow10A_10B_10C_Loop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CED52
   LDA.b #$0B                            ; $2CED55
 
 SMW_ObjStoreRow10A_10B_10C_Loop:
   JSR SMW_ObjStoreTileStepRight         ; $2CED57
   DEX                                   ; $2CED5A
-  BNE CODE_2CED52                       ; $2CED5B
+  BNE SMW_ObjStoreRow10A_10B_10C_Loop_Loop; $2CED5B
   JSR SMW_ObjSetHighByte1               ; $2CED5D
   LDA.b #$0C                            ; $2CED60
   STA.b [$6B],y                         ; $2CED62
   RTS                                   ; $2CED64
-DATA_2CED65:
+SMW_ObjTS4_39_Table:
 ; data, 3 bytes (extent guessed); from read at $2CED7D
   incbin "!baserom":$166D65..$166D68    ; $2CED65-$2CED67 (3 bytes)  read at $2C:ED7D, up to the next known address; 1 of 3 bytes read in the emulator
-DATA_2CED68:
+SMW_ObjTS4_39_ColumnLoop_Table:
 ; data, 3 bytes (extent guessed); from read at $2CED87
   incbin "!baserom":$166D68..$166D6B    ; $2CED68-$2CED6A (3 bytes)  read at $2C:ED87, up to the next known address; 1 of 3 bytes read in the emulator
 SMW_ObjTS4_39:
@@ -6164,19 +6164,19 @@ SMW_ObjTS4_39:
   AND.b #$0F                            ; $2CED77
   TAX                                   ; $2CED79
   JSR SMW_ObjSetHighByte0               ; $2CED7A
-  LDA.l DATA_2CED65,x                   ; $2CED7D
+  LDA.l SMW_ObjTS4_39_Table,x           ; $2CED7D
   JMP SMW_ObjTS4_39_ColumnLoop          ; $2CED81
-CODE_2CED84:
+SMW_ObjTS4_39_ColumnLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CED84
-  LDA.l DATA_2CED68,x                   ; $2CED87
+  LDA.l SMW_ObjTS4_39_ColumnLoop_Table,x; $2CED87
 
 SMW_ObjTS4_39_ColumnLoop:
   STA.b [$6B],y                         ; $2CED8B
   JSR SMW_ObjStepDown                   ; $2CED8D
   DEC.b $00                             ; $2CED90
-  BPL CODE_2CED84                       ; $2CED92
+  BPL SMW_ObjTS4_39_ColumnLoop_Loop     ; $2CED92
   RTS                                   ; $2CED94
-DATA_2CED95:
+SMW_ObjTS4_3A_Table:
 ; data, 4 bytes (extent guessed); from read at $2CEDAB
   incbin "!baserom":$166D95..$166D99    ; $2CED95-$2CED98 (4 bytes)  read at $2C:EDAB, up to the next known address; not read in the emulator runs
 SMW_ObjTS4_3A:
@@ -6190,13 +6190,13 @@ SMW_ObjTS4_3A:
   LSR                                   ; $2CEDA4
   LSR                                   ; $2CEDA5
   STA.b $00                             ; $2CEDA6
-CODE_2CEDA8:
+SMW_ObjTS4_3A_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEDA8
-  LDA.l DATA_2CED95,x                   ; $2CEDAB
+  LDA.l SMW_ObjTS4_3A_Table,x           ; $2CEDAB
   STA.b [$6B],y                         ; $2CEDAF
   JSR SMW_ObjStepDown                   ; $2CEDB1
   DEC.b $00                             ; $2CEDB4
-  BPL CODE_2CEDA8                       ; $2CEDB6
+  BPL SMW_ObjTS4_3A_Loop                ; $2CEDB6
   RTS                                   ; $2CEDB8
 SMW_ObjTS4_3B:
   LDY.b $57                             ; $2CEDB9
@@ -6206,14 +6206,14 @@ SMW_ObjTS4_3B:
   JSR SMW_ObjSetHighByte1               ; $2CEDC0
   LDA.b #$07                            ; $2CEDC3
   JMP SMW_ObjTS4_3B_RowLoop             ; $2CEDC5
-CODE_2CEDC8:
+SMW_ObjTS4_3B_RowLoop_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEDC8
   LDA.b #$08                            ; $2CEDCB
 
 SMW_ObjTS4_3B_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CEDCD
   DEX                                   ; $2CEDD0
-  BNE CODE_2CEDC8                       ; $2CEDD1
+  BNE SMW_ObjTS4_3B_RowLoop_Loop        ; $2CEDD1
   JSR SMW_ObjSetHighByte1               ; $2CEDD3
   LDA.b #$09                            ; $2CEDD6
   STA.b [$6B],y                         ; $2CEDD8
@@ -6232,24 +6232,24 @@ SMW_ObjTS4_3C:
   JSR SMW_ObjSavePointer                ; $2CEDEB
   LDX.b $00                             ; $2CEDEE
   LDA.b $01                             ; $2CEDF0
-  BEQ CODE_2CEE0B                       ; $2CEDF2
-CODE_2CEDF4:
+  BEQ SMW_ObjTS4_3C_Loop_2              ; $2CEDF2
+SMW_ObjTS4_3C_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEDF4
   LDA.b #$53                            ; $2CEDF7
   JSR SMW_ObjStoreTileStepRight         ; $2CEDF9
   DEX                                   ; $2CEDFC
-  BPL CODE_2CEDF4                       ; $2CEDFD
+  BPL SMW_ObjTS4_3C_Loop                ; $2CEDFD
   JSR SMW_ObjRestorePointer             ; $2CEDFF
   JSR SMW_ObjStepDown                   ; $2CEE02
   LDX.b $00                             ; $2CEE05
   DEC.b $01                             ; $2CEE07
-  BNE CODE_2CEDF4                       ; $2CEE09
-CODE_2CEE0B:
+  BNE SMW_ObjTS4_3C_Loop                ; $2CEE09
+SMW_ObjTS4_3C_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CEE0B
   LDA.b #$54                            ; $2CEE0E
   JSR SMW_ObjStoreTileStepRight         ; $2CEE10
   DEX                                   ; $2CEE13
-  BPL CODE_2CEE0B                       ; $2CEE14
+  BPL SMW_ObjTS4_3C_Loop_2              ; $2CEE14
   RTS                                   ; $2CEE16
 SMW_ObjTS4_3D:
   LDY.b $57                             ; $2CEE17
@@ -6264,26 +6264,26 @@ SMW_ObjTS4_3D:
   STA.b $01                             ; $2CEE25
   JSR SMW_ObjSavePointer                ; $2CEE27
   LDX.b $00                             ; $2CEE2A
-CODE_2CEE2C:
+SMW_ObjTS4_3D_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEE2C
   LDA.b #$5D                            ; $2CEE2F
   JSR SMW_ObjStoreTileStepRight         ; $2CEE31
   DEX                                   ; $2CEE34
-  BPL CODE_2CEE2C                       ; $2CEE35
+  BPL SMW_ObjTS4_3D_Loop                ; $2CEE35
   JMP SMW_ObjTS4_3D_NextRow             ; $2CEE37
-CODE_2CEE3A:
+SMW_ObjTS4_3D_NextRow_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEE3A
   LDA.b #$53                            ; $2CEE3D
   JSR SMW_ObjStoreTileStepRight         ; $2CEE3F
   DEX                                   ; $2CEE42
-  BPL CODE_2CEE3A                       ; $2CEE43
+  BPL SMW_ObjTS4_3D_NextRow_Loop        ; $2CEE43
 
 SMW_ObjTS4_3D_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CEE45
   JSR SMW_ObjStepDown                   ; $2CEE48
   LDX.b $00                             ; $2CEE4B
   DEC.b $01                             ; $2CEE4D
-  BPL CODE_2CEE3A                       ; $2CEE4F
+  BPL SMW_ObjTS4_3D_NextRow_Loop        ; $2CEE4F
   RTS                                   ; $2CEE51
 SMW_ObjTS4_3E:
   LDY.b $57                             ; $2CEE52
@@ -6297,16 +6297,16 @@ SMW_ObjTS4_3E:
   LSR                                   ; $2CEE5F
   STA.b $01                             ; $2CEE60
   JSR SMW_ObjSavePointer                ; $2CEE62
-CODE_2CEE65:
+SMW_ObjTS4_3E_Loop:
   LDX.b $00                             ; $2CEE65
-  BEQ CODE_2CEE74                       ; $2CEE67
-CODE_2CEE69:
+  BEQ SMW_ObjTS4_3E_CallObjSetHighByte1 ; $2CEE67
+SMW_ObjTS4_3E_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CEE69
   LDA.b #$53                            ; $2CEE6C
   JSR SMW_ObjStoreTileStepRight         ; $2CEE6E
   DEX                                   ; $2CEE71
-  BNE CODE_2CEE69                       ; $2CEE72
-CODE_2CEE74:
+  BNE SMW_ObjTS4_3E_Loop_2              ; $2CEE72
+SMW_ObjTS4_3E_CallObjSetHighByte1:
   JSR SMW_ObjSetHighByte1               ; $2CEE74
   LDA.b #$55                            ; $2CEE77
   JSR SMW_ObjStoreTileStepRight         ; $2CEE79
@@ -6314,7 +6314,7 @@ CODE_2CEE74:
   JSR SMW_ObjStepDown                   ; $2CEE7F
   LDX.b $00                             ; $2CEE82
   DEC.b $01                             ; $2CEE84
-  BPL CODE_2CEE65                       ; $2CEE86
+  BPL SMW_ObjTS4_3E_Loop                ; $2CEE86
   RTS                                   ; $2CEE88
 SMW_ObjTS4_3F:
   LDY.b $57                             ; $2CEE89
@@ -6328,24 +6328,24 @@ SMW_ObjTS4_3F:
   LSR                                   ; $2CEE96
   STA.b $01                             ; $2CEE97
   JSR SMW_ObjSavePointer                ; $2CEE99
-CODE_2CEE9C:
+SMW_ObjTS4_3F_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEE9C
   LDA.b #$5C                            ; $2CEE9F
   JSR SMW_ObjStoreTileStepRight         ; $2CEEA1
   LDX.b $00                             ; $2CEEA4
-  BEQ CODE_2CEEB3                       ; $2CEEA6
-CODE_2CEEA8:
+  BEQ SMW_ObjTS4_3F_CallObjRestorePointer; $2CEEA6
+SMW_ObjTS4_3F_Loop_2:
   JSR SMW_ObjSetHighByte1               ; $2CEEA8
   LDA.b #$53                            ; $2CEEAB
   JSR SMW_ObjStoreTileStepRight         ; $2CEEAD
   DEX                                   ; $2CEEB0
-  BPL CODE_2CEEA8                       ; $2CEEB1
-CODE_2CEEB3:
+  BPL SMW_ObjTS4_3F_Loop_2              ; $2CEEB1
+SMW_ObjTS4_3F_CallObjRestorePointer:
   JSR SMW_ObjRestorePointer             ; $2CEEB3
   JSR SMW_ObjStepDown                   ; $2CEEB6
   LDX.b $00                             ; $2CEEB9
   DEC.b $01                             ; $2CEEBB
-  BPL CODE_2CEE9C                       ; $2CEEBD
+  BPL SMW_ObjTS4_3F_Loop                ; $2CEEBD
   RTS                                   ; $2CEEBF
 SMW_ObjTS4_34:
   LDY.b $57                             ; $2CEEC0
@@ -6371,12 +6371,12 @@ SMW_ObjTS4_34:
   ADC.b #$01                            ; $2CEEE2
   TAY                                   ; $2CEEE4
   AND.b #$0F                            ; $2CEEE5
-  BNE CODE_2CEEF1                       ; $2CEEE7
+  BNE SMW_ObjTS4_34_Set57               ; $2CEEE7
   LDA.b $57                             ; $2CEEE9
   AND.b #$F0                            ; $2CEEEB
   TAY                                   ; $2CEEED
   JSR SMW_ObjNextScreen                 ; $2CEEEE
-CODE_2CEEF1:
+SMW_ObjTS4_34_Set57:
   TYA                                   ; $2CEEF1
   CLC                                   ; $2CEEF2
   ADC.b #$10                            ; $2CEEF3
@@ -6391,7 +6391,7 @@ SMW_ObjTS4_34_ColumnStart:
   JSR SMW_ObjSetHighByte0               ; $2CEF02
   LDA.b #$78                            ; $2CEF05
   JMP SMW_ObjTS4_34_ColumnLoop          ; $2CEF07
-CODE_2CEF0A:
+SMW_ObjTS4_34_ColumnLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CEF0A
   LDA.b #$79                            ; $2CEF0D
 
@@ -6401,15 +6401,15 @@ SMW_ObjTS4_34_ColumnLoop:
   CLC                                   ; $2CEF12
   ADC.b #$10                            ; $2CEF13
   TAY                                   ; $2CEF15
-  BCC CODE_2CEF21                       ; $2CEF16
+  BCC SMW_ObjTS4_34_ColumnLoop_Test     ; $2CEF16
   LDA.b $6C                             ; $2CEF18
   CLC                                   ; $2CEF1A
   ADC.b #$01                            ; $2CEF1B
   STA.b $6C                             ; $2CEF1D
   STA.b $6F                             ; $2CEF1F
-CODE_2CEF21:
+SMW_ObjTS4_34_ColumnLoop_Test:
   DEX                                   ; $2CEF21
-  BNE CODE_2CEF0A                       ; $2CEF22
+  BNE SMW_ObjTS4_34_ColumnLoop_Loop     ; $2CEF22
   JSR SMW_ObjRestorePointer             ; $2CEF24
   LDA.b $57                             ; $2CEF27
   CLC                                   ; $2CEF29
@@ -6417,18 +6417,18 @@ CODE_2CEF21:
   TAY                                   ; $2CEF2C
   AND.b #$0F                            ; $2CEF2D
   CMP.b #$04                            ; $2CEF2F
-  BPL CODE_2CEF3B                       ; $2CEF31
+  BPL SMW_ObjTS4_34_ColumnLoop_Set57    ; $2CEF31
   TYA                                   ; $2CEF33
   SEC                                   ; $2CEF34
   SBC.b #$10                            ; $2CEF35
   TAY                                   ; $2CEF37
   JSR SMW_ObjNextScreen                 ; $2CEF38
-CODE_2CEF3B:
+SMW_ObjTS4_34_ColumnLoop_Set57:
   STY.b $57                             ; $2CEF3B
   DEC.b $00                             ; $2CEF3D
-  BMI CODE_2CEF44                       ; $2CEF3F
+  BMI SMW_ObjTS4_34_ColumnLoop_Return   ; $2CEF3F
   JMP SMW_ObjTS4_34_ColumnStart         ; $2CEF41
-CODE_2CEF44:
+SMW_ObjTS4_34_ColumnLoop_Return:
   RTS                                   ; $2CEF44
 SMW_ObjTS4_33:
   LDY.b $57                             ; $2CEF45
@@ -6438,14 +6438,14 @@ SMW_ObjTS4_33:
   JSR SMW_ObjSetHighByte0               ; $2CEF4C
   LDA.b #$A0                            ; $2CEF4F
   JMP SMW_ObjTS4_33_RowLoop             ; $2CEF51
-CODE_2CEF54:
+SMW_ObjTS4_33_RowLoop_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CEF54
   LDA.b #$A1                            ; $2CEF57
 
 SMW_ObjTS4_33_RowLoop:
   JSR SMW_ObjStoreTileStepRight         ; $2CEF59
   DEX                                   ; $2CEF5C
-  BNE CODE_2CEF54                       ; $2CEF5D
+  BNE SMW_ObjTS4_33_RowLoop_Loop        ; $2CEF5D
   JSR SMW_ObjSetHighByte0               ; $2CEF5F
   LDA.b #$A2                            ; $2CEF62
   STA.b [$6B],y                         ; $2CEF64
@@ -6463,35 +6463,35 @@ SMW_ObjTS4_32:
   STA.b $01                             ; $2CEF75
   LDX.b $00                             ; $2CEF77
   JSR SMW_ObjSavePointer                ; $2CEF79
-CODE_2CEF7C:
+SMW_ObjTS4_32_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEF7C
   LDA.b #$0E                            ; $2CEF7F
   JSR SMW_ObjStoreTileStepRight         ; $2CEF81
   DEX                                   ; $2CEF84
-  BPL CODE_2CEF7C                       ; $2CEF85
+  BPL SMW_ObjTS4_32_Loop                ; $2CEF85
 
 SMW_ObjTS4_32_NextRow:
   DEC.b $01                             ; $2CEF87
-  BMI CODE_2CEFA1                       ; $2CEF89
+  BMI SMW_ObjTS4_32_NextRow_Return      ; $2CEF89
   JSR SMW_ObjRestorePointer             ; $2CEF8B
   JSR SMW_ObjStepDown                   ; $2CEF8E
   LDX.b $00                             ; $2CEF91
-CODE_2CEF93:
+SMW_ObjTS4_32_NextRow_Loop:
   JSR SMW_ObjSetHighByte0               ; $2CEF93
   LDA.b #$A3                            ; $2CEF96
   JSR SMW_ObjStoreTileStepRight         ; $2CEF98
   DEX                                   ; $2CEF9B
-  BPL CODE_2CEF93                       ; $2CEF9C
+  BPL SMW_ObjTS4_32_NextRow_Loop        ; $2CEF9C
   JMP SMW_ObjTS4_32_NextRow             ; $2CEF9E
-CODE_2CEFA1:
+SMW_ObjTS4_32_NextRow_Return:
   RTS                                   ; $2CEFA1
-DATA_2CEFA2:
+SMW_ObjTS4_31_NextRow_Table:
 ; data, 2 bytes (extent guessed); from read at $2CEFE1
   incbin "!baserom":$166FA2..$166FA4    ; $2CEFA2-$2CEFA3 (2 bytes)  read at $2C:EFE1 LDA $2CEFA2,x, $2C:EFEA LDA $2CEFA4,x, $2C:EFF8 LDA $2CEFA6,x; 3 tables; emulator reads every byte
-DATA_2CEFA4:
+SMW_ObjTS4_31_NextRow_Table_2:
 ; data, 2 bytes (extent guessed); from read at $2CEFEA
   incbin "!baserom":$166FA4..$166FA6    ; $2CEFA4-$2CEFA5 (2 bytes)
-DATA_2CEFA6:
+SMW_ObjTS4_31_NextRow_Table_3:
 ; data, 2 bytes (extent guessed); from read at $2CEFF8
   incbin "!baserom":$166FA6..$166FA8    ; $2CEFA6-$2CEFA7 (2 bytes)
 SMW_ObjTS4_31:
@@ -6510,32 +6510,32 @@ SMW_ObjTS4_31:
   STA.b $02                             ; $2CEFBD
   JSR SMW_ObjSetHighByte1               ; $2CEFBF
   LDA.b #$61                            ; $2CEFC2
-  BNE CODE_2CEFCB                       ; $2CEFC4
-CODE_2CEFC6:
+  BNE SMW_ObjTS4_31_CallObjStoreTileStepRight; $2CEFC4
+SMW_ObjTS4_31_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEFC6
   LDA.b #$0D                            ; $2CEFC9
-CODE_2CEFCB:
+SMW_ObjTS4_31_CallObjStoreTileStepRight:
   JSR SMW_ObjStoreTileStepRight         ; $2CEFCB
   DEC.b $02                             ; $2CEFCE
-  BNE CODE_2CEFC6                       ; $2CEFD0
+  BNE SMW_ObjTS4_31_Loop                ; $2CEFD0
   JSR SMW_ObjSetHighByte1               ; $2CEFD2
   LDA.b #$62                            ; $2CEFD5
   STA.b [$6B],y                         ; $2CEFD7
   LDX.b #$01                            ; $2CEFD9
   JMP SMW_ObjTS4_31_NextRow             ; $2CEFDB
-CODE_2CEFDE:
+SMW_ObjTS4_31_NextRow_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CEFDE
-  LDA.l DATA_2CEFA2,x                   ; $2CEFE1
-  BNE CODE_2CEFEE                       ; $2CEFE5
-CODE_2CEFE7:
+  LDA.l SMW_ObjTS4_31_NextRow_Table,x   ; $2CEFE1
+  BNE SMW_ObjTS4_31_NextRow_CallObjStoreTileStepRight; $2CEFE5
+SMW_ObjTS4_31_NextRow_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CEFE7
-  LDA.l DATA_2CEFA4,x                   ; $2CEFEA
-CODE_2CEFEE:
+  LDA.l SMW_ObjTS4_31_NextRow_Table_2,x ; $2CEFEA
+SMW_ObjTS4_31_NextRow_CallObjStoreTileStepRight:
   JSR SMW_ObjStoreTileStepRight         ; $2CEFEE
   DEC.b $02                             ; $2CEFF1
-  BNE CODE_2CEFE7                       ; $2CEFF3
+  BNE SMW_ObjTS4_31_NextRow_Loop_2      ; $2CEFF3
   JSR SMW_ObjSetHighByte1               ; $2CEFF5
-  LDA.l DATA_2CEFA6,x                   ; $2CEFF8
+  LDA.l SMW_ObjTS4_31_NextRow_Table_3,x ; $2CEFF8
   STA.b [$6B],y                         ; $2CEFFC
 
 SMW_ObjTS4_31_NextRow:
@@ -6547,17 +6547,17 @@ SMW_ObjTS4_31_NextRow:
   TAX                                   ; $2CF008
   JSR SMW_ObjStepDown                   ; $2CF009
   DEC.b $01                             ; $2CF00C
-  BNE CODE_2CEFDE                       ; $2CF00E
+  BNE SMW_ObjTS4_31_NextRow_Loop        ; $2CF00E
   JSR SMW_ObjSetHighByte1               ; $2CF010
   LDA.b #$6B                            ; $2CF013
-  BNE CODE_2CF01C                       ; $2CF015
-CODE_2CF017:
+  BNE SMW_ObjTS4_31_NextRow_CallObjStoreTileStepRight_2; $2CF015
+SMW_ObjTS4_31_NextRow_Loop_3:
   JSR SMW_ObjSetHighByte1               ; $2CF017
   LDA.b #$6C                            ; $2CF01A
-CODE_2CF01C:
+SMW_ObjTS4_31_NextRow_CallObjStoreTileStepRight_2:
   JSR SMW_ObjStoreTileStepRight         ; $2CF01C
   DEC.b $00                             ; $2CF01F
-  BNE CODE_2CF017                       ; $2CF021
+  BNE SMW_ObjTS4_31_NextRow_Loop_3      ; $2CF021
   JSR SMW_ObjSetHighByte1               ; $2CF023
   LDA.b #$6D                            ; $2CF026
   STA.b [$6B],y                         ; $2CF028
@@ -6575,32 +6575,32 @@ SMW_ObjTS4_30:
   STA.b $01                             ; $2CF039
   JSR SMW_ObjSavePointer                ; $2CF03B
   LDX.b $00                             ; $2CF03E
-CODE_2CF040:
+SMW_ObjTS4_30_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CF040
   LDA.b #$0F                            ; $2CF043
   JSR SMW_ObjStoreTileStepRight         ; $2CF045
   DEX                                   ; $2CF048
-  BPL CODE_2CF040                       ; $2CF049
+  BPL SMW_ObjTS4_30_Loop                ; $2CF049
   JMP SMW_ObjTS4_30_NextRow             ; $2CF04B
-CODE_2CF04E:
+SMW_ObjTS4_30_NextRow_Loop:
   LDX.b $00                             ; $2CF04E
-CODE_2CF050:
+SMW_ObjTS4_30_NextRow_Loop_2:
   JSR SMW_ObjSetHighByte0               ; $2CF050
   LDA.b #$EA                            ; $2CF053
   JSR SMW_ObjStoreTileStepRight         ; $2CF055
   DEX                                   ; $2CF058
-  BPL CODE_2CF050                       ; $2CF059
+  BPL SMW_ObjTS4_30_NextRow_Loop_2      ; $2CF059
 
 SMW_ObjTS4_30_NextRow:
   JSR SMW_ObjRestorePointer             ; $2CF05B
   JSR SMW_ObjStepDown                   ; $2CF05E
   DEC.b $01                             ; $2CF061
-  BPL CODE_2CF04E                       ; $2CF063
+  BPL SMW_ObjTS4_30_NextRow_Loop        ; $2CF063
   RTS                                   ; $2CF065
 SMW_ObjTS4_2F:
   LDX.b #$02                            ; $2CF066
   JMP SMW_ObjFillRectTileECC6           ; $2CF068
-DATA_2CF06B:
+SMW_ObjTS4_2E_Table:
 ; data, 1 bytes (extent guessed); from read at $2CF07E
   incbin "!baserom":$16706B..$16706C    ; $2CF06B-$2CF06B (1 bytes)  read at $2C:F07E, up to the next known address; not read in the emulator runs
 SMW_ObjTS4_2E:
@@ -6614,12 +6614,12 @@ SMW_ObjTS4_2E:
   LSR                                   ; $2CF078
   LSR                                   ; $2CF079
   TAX                                   ; $2CF07A
-CODE_2CF07B:
+SMW_ObjTS4_2E_Loop:
   JSR SMW_ObjSetHighByte1               ; $2CF07B
-  LDA.l DATA_2CF06B,x                   ; $2CF07E
+  LDA.l SMW_ObjTS4_2E_Table,x           ; $2CF07E
   JSR SMW_ObjStoreTileStepRight         ; $2CF082
   DEC.b $00                             ; $2CF085
-  BPL CODE_2CF07B                       ; $2CF087
+  BPL SMW_ObjTS4_2E_Loop                ; $2CF087
   RTS                                   ; $2CF089
   incbin "!baserom":$16708A..$167300    ; $2CF08A-$2CF2FF (630 bytes)
 SMW_StripeImage48:

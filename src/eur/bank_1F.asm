@@ -9,11 +9,11 @@
 
 org $1F8000
 
-SPC_1F8000:
+Shell_UploadSPC_SMB1LL_SoundData:
 ; spc, 14185 bytes (exact); from call at $008B63
   incbin "!baserom":$0F8000..$0FB769    ; $1F8000-$1FB768 (14185 bytes)
   incbin "!baserom":$0FB769..$0FC000    ; $1FB769-$1FBFFF (2199 bytes)
-SPC_1FC000:
+Shell_UploadSPC_SMB2_SoundData:
 ; spc, 11478 bytes (exact); from call at $008B73
   incbin "!baserom":$0FC000..$0FECD6    ; $1FC000-$1FECD5 (11478 bytes)
   incbin "!baserom":$0FECD6..$100000    ; $1FECD6-$1FFFFF (4906 bytes)

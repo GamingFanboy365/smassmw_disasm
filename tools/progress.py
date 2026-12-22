@@ -118,6 +118,9 @@ def main():
            "`CODE_xxxxxx`. *Derived* names follow mechanically from another name: entry "
            "`NN` of a named jump table (`tablenames`), or a thin wrapper around a named "
            "routine (`_Long` / `_Near`). They are counted, and shown separately.",
+           "* **Labels**: every other label (a branch target inside a routine, a data table) is named too, "
+           "mostly by the rules in [docs/naming.md](docs/naming.md#names-by-rule) rather than by hand. "
+           "The totals below keep the two apart; these names do not count toward the percentages.",
            "* **Overall** = (classified + named) / 2.", ""]
     for r, s in stats.items():
         mods = module_of_banks(r)
@@ -127,7 +130,9 @@ def main():
                 f"{b['data']:,} data, {b['padding']:,} padding, "
                 f"{b['probable']:,} probable data (start known, size not), "
                 f"{b['unknown']:,} not yet classified.  "
-                f"{s['labels']['named']:,} of {s['labels']['total']:,} labels named; "
+                f"{s['labels']['named']:,} of {s['labels']['total']:,} labels named "
+                f"({s['labels']['named'] - s['labels']['by_rule']:,} from the config files and tables, "
+                f"{s['labels']['by_rule']:,} by rule); "
                 f"{s['unused_entries']} unused-content entries documented.", "",
                 "Least certain parts of that total: "
                 f"{s['weak']['tail']:,} bytes lie right after a table the game reads, with no reader of their own found "

@@ -9,7 +9,7 @@
 
 org $4F8000
 
-SPC_4F8000:
+SMW_UploadSPCBlockAt00_SoundData_4:
 ; spc, 28540 bytes (exact); from call at $30811E
   incbin "!baserom":$278000..$27EF7C    ; $4F8000-$4FEF7B (28540 bytes)
   incbin "!baserom":$27EF7C..$280000    ; $4FEF7C-$4FFFFF (4228 bytes)

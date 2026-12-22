@@ -19,27 +19,27 @@ SMB3_TilesetParams_02:
   incbin "!baserom":$130828..$130830    ; $268828-$26882F (8 bytes)  copied to $1E96 by $20:9666
 SMB3_FillLevelBG_TS02:
   LDX.b #$00                            ; $268830
-CODE_268832:
+SMB3_FillLevelBG_TS02_Loop:
   LDA.b #$02                            ; $268832
   JSL SMB3_StoreTileAllScreens_Row0C    ; $268834
   LDA.b #$E5                            ; $268838
   JSL SMB3_StoreTileAllScreens_Row00    ; $26883A
   CPX.b #$10                            ; $26883E
-  BNE CODE_268832                       ; $268840
-CODE_268842:
+  BNE SMB3_FillLevelBG_TS02_Loop        ; $268840
+SMB3_FillLevelBG_TS02_Loop_2:
   LDA.b #$02                            ; $268842
   JSL SMB3_StoreTileAllScreens_Row0C    ; $268844
   LDA.b #$02                            ; $268848
   JSL SMB3_StoreTileAllScreens_Row00    ; $26884A
   CPX.b #$20                            ; $26884E
-  BNE CODE_268842                       ; $268850
-CODE_268852:
+  BNE SMB3_FillLevelBG_TS02_Loop_2      ; $268850
+SMB3_FillLevelBG_TS02_Loop_3:
   LDA.b #$02                            ; $268852
   JSL SMB3_StoreTileAllScreens_Row0C    ; $268854
   JSL SMB3_StoreTileAllScreens_Row00    ; $268858
   CPX.b #$D0                            ; $26885C
-  BNE CODE_268852                       ; $26885E
-CODE_268860:
+  BNE SMB3_FillLevelBG_TS02_Loop_3      ; $26885E
+SMB3_FillLevelBG_TS02_Loop_4:
   LDA.b #$14                            ; $268860
   JSL SMB3_StoreTileAllScreens_Row0C    ; $268862
   INX                                   ; $268866
@@ -47,8 +47,8 @@ CODE_268860:
   JSL SMB3_StoreTileAllScreens_Row0C    ; $268869
   INX                                   ; $26886D
   CPX.b #$E0                            ; $26886E
-  BNE CODE_268860                       ; $268870
-CODE_268872:
+  BNE SMB3_FillLevelBG_TS02_Loop_4      ; $268870
+SMB3_FillLevelBG_TS02_Loop_5:
   LDA.b #$16                            ; $268872
   JSL SMB3_StoreTileAllScreens_Row0C    ; $268874
   INX                                   ; $268878
@@ -56,13 +56,13 @@ CODE_268872:
   JSL SMB3_StoreTileAllScreens_Row0C    ; $26887B
   INX                                   ; $26887F
   CPX.b #$F0                            ; $268880
-  BNE CODE_268872                       ; $268882
+  BNE SMB3_FillLevelBG_TS02_Loop_5      ; $268882
   JSL SMB3_ParseLevelData               ; $268884
   RTL                                   ; $268888
-DATA_268889:
+SMB3_LvlObjVar_TS02_Index:
 ; data, 8 bytes (extent guessed); from read at $2688A3
   incbin "!baserom":$130889..$13088D    ; $268889-$26888C (4 bytes)  read at $26:88A3; emulator reads ($26:88A3) reach +3
-DATA_26888D:
+SMB3_LvlObjVar_TS02_Index_Plus04:
   incbin "!baserom":$13088D..$130891    ; $26888D-$268890 (4 bytes)  follows the table at $26:8889 (read at $26:88A3); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS02:
   LDA.b $0E                             ; $268891
@@ -79,12 +79,12 @@ SMB3_LvlObjVar_TS02:
   LSR                                   ; $2688A0
   LSR                                   ; $2688A1
   CLC                                   ; $2688A2
-  ADC.l DATA_268889,x                   ; $2688A3
+  ADC.l SMB3_LvlObjVar_TS02_Index,x     ; $2688A3
   TAX                                   ; $2688A7
   DEX                                   ; $2688A8
   TXA                                   ; $2688A9
   JSL SMB3_JumpEngineLong               ; $2688AA
-DATA_2688AE:
+SMB3_LvlObjVar_TS02_Ptrs:
   dl SMB3_LvlGen_ColumnToFloorA5C5      ; $2688AE
   dl SMB3_LvlGen_ColumnToFloorA5C6      ; $2688B1
   dl SMB3_LvlGen_Rows9C_90_8E           ; $2688B4
@@ -152,7 +152,7 @@ SMB3_LvlObjFixed_TS02:
   ADC.w $0706                           ; $268965
   TAX                                   ; $268968
   JSL SMB3_JumpEngineLong               ; $268969
-DATA_26896D:
+SMB3_LvlObjFixed_TS02_Ptrs:
   dl SMB3_LvlGen_Tile00Over43           ; $26896D
   dl SMB3_LvlGen_TS02F_01               ; $268970
   dl SMB3_LvlGen_TS02F_02               ; $268973
@@ -209,12 +209,12 @@ SMB3_LvlGen_TS02V_03:
   AND.b #$0F                            ; $2689F8
   STA.b $02                             ; $2689FA
   LDY.w $0700                           ; $2689FC
-CODE_2689FF:
+SMB3_LvlGen_TS02V_03_Loop:
   LDA.b #$02                            ; $2689FF
   STA.b [$2E],y                         ; $268A01
   JSL SMB3_LevelTileStepRight           ; $268A03
   DEC.b $02                             ; $268A07
-  BPL CODE_2689FF                       ; $268A09
+  BPL SMB3_LvlGen_TS02V_03_Loop         ; $268A09
   RTL                                   ; $268A0B
 SMB3_LvlGen_TS02V_05:
   LDY.w $0700                           ; $268A0C
@@ -257,11 +257,11 @@ SMB3_LvlGen_TS02V_08:
   AND.b #$0F                            ; $268A4A
   STA.b $02                             ; $268A4C
   LDY.w $0700                           ; $268A4E
-CODE_268A51:
+SMB3_LvlGen_TS02V_08_Loop:
   LDA.b #$8A                            ; $268A51
   STA.b [$2E],y                         ; $268A53
   JMP SMB3_LvlGen_TS02V_08_Up           ; $268A55
-CODE_268A58:
+SMB3_LvlGen_TS02V_08_Up_Loop:
   LDA.b #$89                            ; $268A58
   STA.b [$2E],y                         ; $268A5A
 
@@ -272,79 +272,79 @@ SMB3_LvlGen_TS02V_08_Up:
   TAY                                   ; $268A60
   AND.b #$F0                            ; $268A61
   CMP.b #$10                            ; $268A63
-  BNE CODE_268A58                       ; $268A65
+  BNE SMB3_LvlGen_TS02V_08_Up_Loop      ; $268A65
   LDA.b #$88                            ; $268A67
   STA.b [$2E],y                         ; $268A69
   LDX.b #$03                            ; $268A6B
   LDY.w $0700                           ; $268A6D
-CODE_268A70:
+SMB3_LvlGen_TS02V_08_Up_Loop_2:
   JSL SMB3_LevelTileStepRight           ; $268A70
   DEX                                   ; $268A74
-  BPL CODE_268A70                       ; $268A75
+  BPL SMB3_LvlGen_TS02V_08_Up_Loop_2    ; $268A75
   STY.w $0700                           ; $268A77
   DEC.b $02                             ; $268A7A
-  BPL CODE_268A51                       ; $268A7C
+  BPL SMB3_LvlGen_TS02V_08_Loop         ; $268A7C
   RTL                                   ; $268A7E
 SMB3_LvlGen_TS02V_09:
   LDX.b #$00                            ; $268A7F
-  BEQ CODE_268A8B                       ; $268A81
-DATA_268A83:
+  BEQ SMB3_LvlGen_TS02V_0A_GoToLvlGen_TS02V_09_Store; $268A81
+SMB3_LvlGen_TS02V_0A_Table:
 ; data, 2 bytes (extent guessed); from read at $268A95
   incbin "!baserom":$130A83..$130A85    ; $268A83-$268A84 (2 bytes)  read at $26:8A95; emulator reads ($26:8A95) reach +1
-DATA_268A85:
+SMB3_LvlGen_TS02V_09_Store_Table:
 ; data, 2 bytes (extent guessed); from read at $268A9E
   incbin "!baserom":$130A85..$130A87    ; $268A85-$268A86 (2 bytes)  read at $26:8A9E; emulator reads ($26:8A9E) reach +1
-DATA_268A87:
+SMB3_LvlGen_TS02V_09_Store_Table_2:
 ; data, 2 bytes (extent guessed); from read at $268AB0
   incbin "!baserom":$130A87..$130A89    ; $268A87-$268A88 (2 bytes)  read at $26:8AB0; emulator reads ($26:8AB0) reach +1
 SMB3_LvlGen_TS02V_0A:
   LDX.b #$01                            ; $268A89
-CODE_268A8B:
+SMB3_LvlGen_TS02V_0A_GoToLvlGen_TS02V_09_Store:
   LDA.w $0706                           ; $268A8B
   AND.b #$0F                            ; $268A8E
   STA.b $02                             ; $268A90
   LDY.w $0700                           ; $268A92
-  LDA.l DATA_268A83,x                   ; $268A95
+  LDA.l SMB3_LvlGen_TS02V_0A_Table,x    ; $268A95
   STA.b [$2E],y                         ; $268A99
   JMP SMB3_LvlGen_TS02V_09_Store        ; $268A9B
-CODE_268A9E:
-  LDA.l DATA_268A85,x                   ; $268A9E
+SMB3_LvlGen_TS02V_09_Store_Loop:
+  LDA.l SMB3_LvlGen_TS02V_09_Store_Table,x; $268A9E
   STA.b [$2E],y                         ; $268AA2
 
 SMB3_LvlGen_TS02V_09_Store:
   JSL SMB3_ClearTileAttrAtY             ; $268AA4  clear attribute, step right; end tile $26:8A87,x
   JSL SMB3_LevelTileStepRight           ; $268AA8
   DEC.b $02                             ; $268AAC
-  BNE CODE_268A9E                       ; $268AAE
-  LDA.l DATA_268A87,x                   ; $268AB0
+  BNE SMB3_LvlGen_TS02V_09_Store_Loop   ; $268AAE
+  LDA.l SMB3_LvlGen_TS02V_09_Store_Table_2,x; $268AB0
   STA.b [$2E],y                         ; $268AB4
   JSL SMB3_ClearTileAttrAtY             ; $268AB6
   RTL                                   ; $268ABA
 SMB3_LvlGen_TS02V_39:
   LDX.b #$01                            ; $268ABB
-  BNE CODE_268AC3                       ; $268ABD
-DATA_268ABF:
+  BNE SMB3_LvlGen_TS02V_0D_CallLvlGenReadParam_TS02; $268ABD
+SMB3_LvlGen_TS02V_0D_Table:
 ; data, 2 bytes (extent guessed); from read at $268ACA
   incbin "!baserom":$130ABF..$130AC1    ; $268ABF-$268AC0 (2 bytes)  read at $26:8ACA; emulator reads ($26:8ACA) reach +1
 SMB3_LvlGen_TS02V_0D:
   LDX.b #$00                            ; $268AC1
-CODE_268AC3:
+SMB3_LvlGen_TS02V_0D_CallLvlGenReadParam_TS02:
   JSR SMB3_LvlGenReadParam_TS02         ; $268AC3
-CODE_268AC6:
+SMB3_LvlGen_TS02V_0D_Loop:
   LDA.b $02                             ; $268AC6
   STA.b $04                             ; $268AC8
-CODE_268ACA:
-  LDA.l DATA_268ABF,x                   ; $268ACA
+SMB3_LvlGen_TS02V_0D_Loop_2:
+  LDA.l SMB3_LvlGen_TS02V_0D_Table,x    ; $268ACA
   STA.b [$2E],y                         ; $268ACE
   JSL SMB3_ClearTileAttrAtY             ; $268AD0
   JSL SMB3_LevelTileStepRight           ; $268AD4
   DEC.b $04                             ; $268AD8
   LDA.b $04                             ; $268ADA
   CMP.b #$FF                            ; $268ADC
-  BNE CODE_268ACA                       ; $268ADE
+  BNE SMB3_LvlGen_TS02V_0D_Loop_2       ; $268ADE
   JSR SMB3_LvlGenNextRow_TS02           ; $268AE0
   DEC.b $03                             ; $268AE3
-  BPL CODE_268AC6                       ; $268AE5
+  BPL SMB3_LvlGen_TS02V_0D_Loop         ; $268AE5
   RTL                                   ; $268AE7
 
 SMB3_LvlGenReadParam_TS02:
@@ -385,38 +385,38 @@ SMB3_LvlGenNextRow_TS02:
   RTS                                   ; $268B28
 SMB3_LvlGen_TS02V_0E:
   JSR SMB3_LvlGenReadParam_TS02         ; $268B29
-CODE_268B2C:
+SMB3_LvlGen_TS02V_0E_Loop:
   LDX.b $03                             ; $268B2C
-CODE_268B2E:
+SMB3_LvlGen_TS02V_0E_Loop_2:
   LDA.b #$E4                            ; $268B2E
   STA.b [$2E],y                         ; $268B30
   JSL SMB3_ClearTileAttrAtY             ; $268B32
   JSL SMB3_LevelTileStepRight           ; $268B36
   DEX                                   ; $268B3A
-  BPL CODE_268B2E                       ; $268B3B
+  BPL SMB3_LvlGen_TS02V_0E_Loop_2       ; $268B3B
   JSR SMB3_LvlGenNextRow_TS02           ; $268B3D
   DEC.b $02                             ; $268B40
-  BPL CODE_268B2C                       ; $268B42
+  BPL SMB3_LvlGen_TS02V_0E_Loop         ; $268B42
   RTL                                   ; $268B44
 SMB3_LvlGen_TS02V_0B:
   LDX.b #$00                            ; $268B45
-  BEQ CODE_268B4D                       ; $268B47
-DATA_268B49:
+  BEQ SMB3_LvlGen_TS02V_0C_SetTemp03    ; $268B47
+SMB3_LvlGen_TS02V_0C_Table:
 ; data, 2 bytes (extent guessed); from read at $268B57
   incbin "!baserom":$130B49..$130B4B    ; $268B49-$268B4A (2 bytes)  read at $26:8B57; emulator reads ($26:8B57) reach +1
 SMB3_LvlGen_TS02V_0C:
   LDX.b #$01                            ; $268B4B
-CODE_268B4D:
+SMB3_LvlGen_TS02V_0C_SetTemp03:
   LDA.w $0706                           ; $268B4D
   AND.b #$0F                            ; $268B50
   STA.b $03                             ; $268B52
   LDY.w $0700                           ; $268B54
-CODE_268B57:
-  LDA.l DATA_268B49,x                   ; $268B57
+SMB3_LvlGen_TS02V_0C_Loop:
+  LDA.l SMB3_LvlGen_TS02V_0C_Table,x    ; $268B57
   STA.b [$2E],y                         ; $268B5B
   JSL SMB3_LevelTileStepRight           ; $268B5D
   DEC.b $03                             ; $268B61
-  BPL CODE_268B57                       ; $268B63
+  BPL SMB3_LvlGen_TS02V_0C_Loop         ; $268B63
   RTL                                   ; $268B65
 SMB3_LvlGen_TS02V_2D:
   LDA.b $2E                             ; $268B66
@@ -427,17 +427,17 @@ SMB3_LvlGen_TS02V_2D:
   AND.b #$0F                            ; $268B71
   STA.b $02                             ; $268B73
   LDY.w $0700                           ; $268B75
-CODE_268B78:
+SMB3_LvlGen_TS02V_2D_Loop:
   LDX.b $02                             ; $268B78
-CODE_268B7A:
+SMB3_LvlGen_TS02V_2D_Loop_2:
   LDA.b #$02                            ; $268B7A
   STA.b [$2E],y                         ; $268B7C
   JSL SMB3_LevelTileStepRight           ; $268B7E
   DEX                                   ; $268B82
-  BPL CODE_268B7A                       ; $268B83
+  BPL SMB3_LvlGen_TS02V_2D_Loop_2       ; $268B83
   JSR SMB3_LvlGenNextRow_TS02           ; $268B85
   CPY.b #$B0                            ; $268B88
-  BCC CODE_268B78                       ; $268B8A
+  BCC SMB3_LvlGen_TS02V_2D_Loop         ; $268B8A
   RTL                                   ; $268B8C
 SMB3_LvlGen_TS02V_2E:
   LDY.b #$00                            ; $268B8D
@@ -460,39 +460,39 @@ SMB3_LvlGen_TS02V_2E:
   PLA                                   ; $268BA9
   AND.b #$0F                            ; $268BAA
   STA.b $03                             ; $268BAC
-CODE_268BAE:
+SMB3_LvlGen_TS02V_2E_Loop:
   LDY.w $0700                           ; $268BAE
   LDA.b $02                             ; $268BB1
   STA.b $04                             ; $268BB3
-CODE_268BB5:
+SMB3_LvlGen_TS02V_2E_Loop_2:
   LDA.b #$02                            ; $268BB5
   STA.b [$2E],y                         ; $268BB7
   JSL SMB3_LevelTileStepRight           ; $268BB9
   DEC.b $04                             ; $268BBD
   LDA.b $04                             ; $268BBF
   CMP.b #$FF                            ; $268BC1
-  BNE CODE_268BB5                       ; $268BC3
+  BNE SMB3_LvlGen_TS02V_2E_Loop_2       ; $268BC3
   JSR SMB3_LvlGenNextRow_TS02           ; $268BC5
   DEC.b $03                             ; $268BC8
-  BPL CODE_268BAE                       ; $268BCA
+  BPL SMB3_LvlGen_TS02V_2E_Loop         ; $268BCA
   RTL                                   ; $268BCC
 SMB3_LvlGen_TS02F_01:
   LDX.b #$00                            ; $268BCD
-CODE_268BCF:
+SMB3_LvlGen_TS02F_01_Loop:
   LDA.b #$9D                            ; $268BCF
   JSL SMB3_StoreTileAllScreens_Row00    ; $268BD1
   CPX.b #$10                            ; $268BD5
-  BNE CODE_268BCF                       ; $268BD7
-CODE_268BD9:
+  BNE SMB3_LvlGen_TS02F_01_Loop         ; $268BD7
+SMB3_LvlGen_TS02F_01_Loop_2:
   LDA.b #$02                            ; $268BD9
   JSL SMB3_StoreTileAllScreens_Row00    ; $268BDB
   CPX.b #$20                            ; $268BDF
-  BNE CODE_268BD9                       ; $268BE1
-CODE_268BE3:
+  BNE SMB3_LvlGen_TS02F_01_Loop_2       ; $268BE1
+SMB3_LvlGen_TS02F_01_Loop_3:
   LDA.b #$02                            ; $268BE3
   JSL SMB3_StoreTileAllScreens_Row00    ; $268BE5
   CPX.b #$80                            ; $268BE9
-  BNE CODE_268BE3                       ; $268BEB
+  BNE SMB3_LvlGen_TS02F_01_Loop_3       ; $268BEB
   RTL                                   ; $268BED
 SMB3_LvlGen_TS02F_02:
   LDY.w $0700                           ; $268BEE
@@ -520,130 +520,130 @@ SMB3_LvlGen_TS02F_05:
   LDA.b #$E9                            ; $268C18
   STA.b [$2E],y                         ; $268C1A
   RTL                                   ; $268C1C
-DATA_268C1D:
+SMB3_LvlGen_TS02F_07_Table:
 ; data, 4 bytes (extent guessed); from read at $268C26
   incbin "!baserom":$130C1D..$130C21    ; $268C1D-$268C20 (4 bytes)  read at $26:8C26; emulator reads ($26:8C26) reach +3
 SMB3_LvlGen_TS02F_07:
   LDX.b #$00                            ; $268C21
   LDY.w $0700                           ; $268C23
-CODE_268C26:
-  LDA.l DATA_268C1D,x                   ; $268C26
+SMB3_LvlGen_TS02F_07_Loop:
+  LDA.l SMB3_LvlGen_TS02F_07_Table,x    ; $268C26
   STA.b [$2E],y                         ; $268C2A
   INY                                   ; $268C2C
   INX                                   ; $268C2D
   TXA                                   ; $268C2E
   AND.b #$01                            ; $268C2F
-  BNE CODE_268C26                       ; $268C31
+  BNE SMB3_LvlGen_TS02F_07_Loop         ; $268C31
   LDA.w $0700                           ; $268C33
   CLC                                   ; $268C36
   ADC.b #$10                            ; $268C37
   TAY                                   ; $268C39
   CPX.b #$04                            ; $268C3A
-  BNE CODE_268C26                       ; $268C3C
+  BNE SMB3_LvlGen_TS02F_07_Loop         ; $268C3C
   RTL                                   ; $268C3E
-LEVEL_268C3F:
+SMB3_World2_Entry24_Layout:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130C3F..$130C53    ; $268C3F-$268C52 (20 bytes)
-LEVEL_268C53:
+SMB3_World3_Entry31_Layout:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130C53..$130C67    ; $268C53-$268C66 (20 bytes)
-LEVEL_268C67:
+SMB3_World4_Entry06_Layout:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130C67..$130C7B    ; $268C67-$268C7A (20 bytes)
-LEVEL_268C7B:
+SMB3_World5_Entry23_Layout:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130C7B..$130C8F    ; $268C7B-$268C8E (20 bytes)
-LEVEL_268C8F:
+SMB3_World6_Entry35_Layout:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130C8F..$130CA3    ; $268C8F-$268CA2 (20 bytes)
-LEVEL_268CA3:
+SMB3_World1_Entry11_Layout:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130CA3..$130CB7    ; $268CA3-$268CB6 (20 bytes)
-LEVEL_268CB7:
+SMB3_World7_Entry2B_Layout:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130CB7..$130CCB    ; $268CB7-$268CCA (20 bytes)
-LEVEL_268CCB:
+SMB3_World5_Entry1F_Layout:
 ; level, 86 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130CCB..$130D21    ; $268CCB-$268D20 (86 bytes)
-LEVEL_268D21:
+SMB3_World5_Entry1F_AltLayout:
 ; level, 130 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130D21..$130DA3    ; $268D21-$268DA2 (130 bytes)
 SMB3_UnrefLayout_268DA3:
   incbin "!baserom":$130DA3..$130DD4    ; $268DA3-$268DD3 (49 bytes)
-LEVEL_268DD4:
+SMB3_World1_Entry0B_Layout:
 ; level, 197 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130DD4..$130E99    ; $268DD4-$268E98 (197 bytes)
-LEVEL_268E99:
+SMB3_World1_Entry0B_AltLayout:
 ; level, 80 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130E99..$130EE9    ; $268E99-$268EE8 (80 bytes)
-LEVEL_268EE9:
+SMB3_World3_Entry22_Layout:
 ; level, 147 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130EE9..$130F7C    ; $268EE9-$268F7B (147 bytes)
-LEVEL_268F7C:
+SMB3_World3_Entry22_AltLayout:
 ; level, 119 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130F7C..$130FF3    ; $268F7C-$268FF2 (119 bytes)
-LEVEL_268FF3:
+SMB3_World3_Entry0D_Layout:
 ; level, 194 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$130FF3..$1310B5    ; $268FF3-$2690B4 (194 bytes)
-LEVEL_2690B5:
+SMB3_World3_Entry0D_AltLayout:
 ; level, 226 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$1310B5..$131197    ; $2690B5-$269196 (226 bytes)
-LEVEL_269197:
+SMB3_World5_Entry0C_Layout:
 ; level, 385 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131197..$131318    ; $269197-$269317 (385 bytes)
-LEVEL_269318:
+SMB3_World5_Entry0C_AltLayout:
 ; level, 84 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131318..$13136C    ; $269318-$26936B (84 bytes)
 SMB3_UnrefLayout_26936C:
   incbin "!baserom":$13136C..$13137A    ; $26936C-$269379 (14 bytes)  header only and $FF
-LEVEL_26937A:
+SMB3_World7_Entry28_Layout:
 ; level, 220 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$13137A..$131456    ; $26937A-$269455 (220 bytes)
-LEVEL_269456:
+SMB3_World7_Entry28_AltLayout:
 ; level, 91 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131456..$1314B1    ; $269456-$2694B0 (91 bytes)
-LEVEL_2694B1:
+SMB3_World6_Entry30_Layout:
 ; level, 215 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$1314B1..$131588    ; $2694B1-$269587 (215 bytes)
-LEVEL_269588:
+SMB3_World6_Entry30_AltLayout:
 ; level, 30 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131588..$1315A6    ; $269588-$2695A5 (30 bytes)
-LEVEL_2695A6:
+SMB3_World6_Entry09_Layout:
 ; level, 172 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$1315A6..$131652    ; $2695A6-$269651 (172 bytes)
-LEVEL_269652:
+SMB3_World6_Entry09_AltLayout:
 ; level, 141 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131652..$1316DF    ; $269652-$2696DE (141 bytes)
-LEVEL_2696DF:
+SMB3_World7_Entry05_Layout:
 ; level, 318 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$1316DF..$13181D    ; $2696DF-$26981C (318 bytes)
-LEVEL_26981D:
+SMB3_World7_Entry05_AltLayout:
 ; level, 151 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$13181D..$1318B4    ; $26981D-$2698B3 (151 bytes)
-LEVEL_2698B4:
+SMB3_World5_Entry0A_Layout:
 ; level, 164 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$1318B4..$131958    ; $2698B4-$269957 (164 bytes)
-LEVEL_269958:
+SMB3_World5_Entry0A_AltLayout2:
 ; level, 160 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131958..$1319F8    ; $269958-$2699F7 (160 bytes)
-LEVEL_2699F8:
+SMB3_World4_Entry09_Layout:
 ; level, 218 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$1319F8..$131AD2    ; $2699F8-$269AD1 (218 bytes)
-LEVEL_269AD2:
+SMB3_World4_Entry10_Layout:
 ; level, 172 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131AD2..$131B7E    ; $269AD2-$269B7D (172 bytes)
 SMB3_UnrefLayout_269B7E:
   incbin "!baserom":$131B7E..$131CA8    ; $269B7E-$269CA7 (298 bytes)
-LEVEL_269CA8:
+SMB3_World8_Entry1A_Layout:
 ; level, 555 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131CA8..$131ED3    ; $269CA8-$269ED2 (555 bytes)
-LEVEL_269ED3:
+SMB3_World8_Entry1A_AltLayout:
 ; level, 382 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131ED3..$132051    ; $269ED3-$26A050 (382 bytes)
-LEVEL_26A051:
+SMB3_World8_Entry28_Layout:
 ; level, 512 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$132051..$132251    ; $26A051-$26A250 (512 bytes)
-LEVEL_26A251:
+SMB3_World8_Entry28_AltLayout:
 ; level, 392 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$132251..$1323D9    ; $26A251-$26A3D8 (392 bytes)
   incbin "!baserom":$1323D9..$132800    ; $26A3D9-$26A7FF (1063 bytes)
@@ -653,18 +653,18 @@ SMB3_TilesetParams_10:
   incbin "!baserom":$133020..$133028    ; $26B020-$26B027 (8 bytes)  copied by $20:9666
 SMB3_FillLevelBG_TS10:
   LDX.b #$00                            ; $26B028
-CODE_26B02A:
+SMB3_FillLevelBG_TS10_Loop:
   LDA.b #$06                            ; $26B02A
   JSL SMB3_StoreTileAllScreens_Row0C    ; $26B02C
   JSL SMB3_StoreTileAllScreens_Row00    ; $26B030
   CPX.b #$F0                            ; $26B034
-  BNE CODE_26B02A                       ; $26B036
+  BNE SMB3_FillLevelBG_TS10_Loop        ; $26B036
   JSL SMB3_ParseLevelData               ; $26B038
   RTL                                   ; $26B03C
-DATA_26B03D:
+SMB3_LvlObjVar_TS10_Index:
 ; data, 8 bytes (extent guessed); from read at $26B057
   incbin "!baserom":$13303D..$133041    ; $26B03D-$26B040 (4 bytes)  read at $26:B057; emulator reads ($26:B057) reach +3
-DATA_26B041:
+SMB3_LvlObjVar_TS10_Index_Plus04:
   incbin "!baserom":$133041..$133045    ; $26B041-$26B044 (4 bytes)  follows the table at $26:B03D (read at $26:B057); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS10:
   LDA.b $0E                             ; $26B045
@@ -681,12 +681,12 @@ SMB3_LvlObjVar_TS10:
   LSR                                   ; $26B054
   LSR                                   ; $26B055
   CLC                                   ; $26B056
-  ADC.l DATA_26B03D,x                   ; $26B057
+  ADC.l SMB3_LvlObjVar_TS10_Index,x     ; $26B057
   TAX                                   ; $26B05B
   DEX                                   ; $26B05C
   TXA                                   ; $26B05D
   JSL SMB3_JumpEngineLong               ; $26B05E
-DATA_26B062:
+SMB3_LvlObjVar_TS10_Ptrs:
   dl SMB3_LvlGen_TS10V_00               ; $26B062
   dl SMB3_LvlGen_TS10V_01               ; $26B065
   dl SMB3_LvlGen_TS10V_01               ; $26B068
@@ -754,7 +754,7 @@ SMB3_LvlObjFixed_TS10:
   ADC.w $0706                           ; $26B119
   TAX                                   ; $26B11C
   JSL SMB3_JumpEngineLong               ; $26B11D
-DATA_26B121:
+SMB3_LvlObjFixed_TS10_Ptrs:
   dl SMB3_LvlGenPutTile_26B514          ; $26B121
   dl SMB3_LvlGenPutTile_26B514          ; $26B124
   dl SMB3_LvlGenPutTile_26B514          ; $26B127
@@ -806,16 +806,16 @@ DATA_26B121:
   dl SMB3_LvlGen_TS10F_30               ; $26B1B1
   dl SMB3_LvlGen_TS10F_31               ; $26B1B4
   dl SMB3_LvlGen_TS10F_31               ; $26B1B7
-DATA_26B1BA:
+SMB3_LvlGen_TS10V_00_Row_Table:
 ; data, 2 bytes (extent guessed); from read at $26B1CE
   incbin "!baserom":$1331BA..$1331BC    ; $26B1BA-$26B1BB (2 bytes)  read at $26:B1CE; emulator reads ($26:B1CE) reach +1
-DATA_26B1BC:
+SMB3_LvlGen_TS10V_00_Row_Table_2:
 ; data, 2 bytes (extent guessed); from read at $26B1DC
   incbin "!baserom":$1331BC..$1331BE    ; $26B1BC-$26B1BD (2 bytes)  read at $26:B1DC; emulator reads ($26:B1DC) reach +1
-DATA_26B1BE:
+SMB3_LvlGen_TS10V_00_Row_Table_3:
 ; data, 2 bytes (extent guessed); from read at $26B1EA
   incbin "!baserom":$1331BE..$1331C0    ; $26B1BE-$26B1BF (2 bytes)  read at $26:B1EA; emulator reads ($26:B1EA) reach +1
-DATA_26B1C0:
+SMB3_LvlGen_TS10V_00_Row_Table_4:
 ; data, 2 bytes (extent guessed); from read at $26B1F8
   incbin "!baserom":$1331C0..$1331C2    ; $26B1C0-$26B1C1 (2 bytes)  read at $26:B1F8; emulator reads ($26:B1F8) reach +1
 SMB3_LvlGen_TS10V_00:
@@ -826,24 +826,24 @@ SMB3_LvlGen_TS10V_00:
 
 SMB3_LvlGen_TS10V_00_Row:
   LDY.w $0700                           ; $26B1CB  $26:B1BA,x, then $26:B1BC/$26:B1BE alternating, end $26:B1C0
-  LDA.l DATA_26B1BA,x                   ; $26B1CE
+  LDA.l SMB3_LvlGen_TS10V_00_Row_Table,x; $26B1CE
   STA.b [$2E],y                         ; $26B1D2
   JSL SMB3_LevelTileStepRight           ; $26B1D4
   DEC.b $02                             ; $26B1D8
-  BEQ CODE_26B1F8                       ; $26B1DA
-CODE_26B1DC:
-  LDA.l DATA_26B1BC,x                   ; $26B1DC
+  BEQ SMB3_LvlGen_TS10V_00_Row_SetPtr2E ; $26B1DA
+SMB3_LvlGen_TS10V_00_Row_Loop:
+  LDA.l SMB3_LvlGen_TS10V_00_Row_Table_2,x; $26B1DC
   STA.b [$2E],y                         ; $26B1E0
   JSL SMB3_LevelTileStepRight           ; $26B1E2
   DEC.b $02                             ; $26B1E6
-  BEQ CODE_26B1F8                       ; $26B1E8
-  LDA.l DATA_26B1BE,x                   ; $26B1EA
+  BEQ SMB3_LvlGen_TS10V_00_Row_SetPtr2E ; $26B1E8
+  LDA.l SMB3_LvlGen_TS10V_00_Row_Table_3,x; $26B1EA
   STA.b [$2E],y                         ; $26B1EE
   JSL SMB3_LevelTileStepRight           ; $26B1F0
   DEC.b $02                             ; $26B1F4
-  BNE CODE_26B1DC                       ; $26B1F6
-CODE_26B1F8:
-  LDA.l DATA_26B1C0,x                   ; $26B1F8
+  BNE SMB3_LvlGen_TS10V_00_Row_Loop     ; $26B1F6
+SMB3_LvlGen_TS10V_00_Row_SetPtr2E:
+  LDA.l SMB3_LvlGen_TS10V_00_Row_Table_4,x; $26B1F8
   STA.b [$2E],y                         ; $26B1FC
   RTL                                   ; $26B1FE
 SMB3_LvlGen_TS10V_01:
@@ -868,7 +868,7 @@ SMB3_LvlGen_TS10_ColumnE6E9:
   LDA.b #$E6                            ; $26B21B
   STA.b [$2E],y                         ; $26B21D
   JMP SMB3_LvlGen_TS10_ColumnE6E9_Down  ; $26B21F
-CODE_26B222:
+SMB3_LvlGen_TS10_ColumnE6E9_Down_Loop:
   LDA.b #$E7                            ; $26B222
   STA.b [$2E],y                         ; $26B224
   TYA                                   ; $26B226
@@ -879,7 +879,7 @@ CODE_26B222:
   ADC.b #$00                            ; $26B22D
   STA.b $2F                             ; $26B22F
   DEX                                   ; $26B231
-  BEQ CODE_26B246                       ; $26B232
+  BEQ SMB3_LvlGen_TS10_ColumnE6E9_Down_SetPtr2E; $26B232
   LDA.b #$E8                            ; $26B234
   STA.b [$2E],y                         ; $26B236
 
@@ -892,8 +892,8 @@ SMB3_LvlGen_TS10_ColumnE6E9_Down:
   ADC.b #$00                            ; $26B23F
   STA.b $2F                             ; $26B241
   DEX                                   ; $26B243
-  BNE CODE_26B222                       ; $26B244
-CODE_26B246:
+  BNE SMB3_LvlGen_TS10_ColumnE6E9_Down_Loop; $26B244
+SMB3_LvlGen_TS10_ColumnE6E9_Down_SetPtr2E:
   LDA.b #$E9                            ; $26B246
   STA.b [$2E],y                         ; $26B248
   RTL                                   ; $26B24A
@@ -905,7 +905,7 @@ SMB3_LvlGen_TS10V_04:
   LDA.w $0706                           ; $26B253
   AND.b #$0F                            ; $26B256
   STA.b $02                             ; $26B258
-CODE_26B25A:
+SMB3_LvlGen_TS10V_04_Loop:
   LDX.b #$02                            ; $26B25A
   JSL SMB3_LvlGen_TS10_ColumnE6E9       ; $26B25C
   LDA.b $00                             ; $26B260
@@ -920,18 +920,18 @@ CODE_26B25A:
   LDA.b $2F                             ; $26B276
   STA.b $01                             ; $26B278
   DEC.b $02                             ; $26B27A
-  BPL CODE_26B25A                       ; $26B27C
+  BPL SMB3_LvlGen_TS10V_04_Loop         ; $26B27C
   RTL                                   ; $26B27E
-DATA_26B27F:
+SMB3_LvlGen_TS10V_05_Table:
 ; data, 2 bytes (extent guessed); from read at $26B29F
   incbin "!baserom":$13327F..$133281    ; $26B27F-$26B280 (2 bytes)  read at $26:B29F; emulator reads ($26:B29F) reach +1
-DATA_26B281:
+SMB3_LvlGen_TS10V_05_Table_2:
 ; data, 2 bytes (extent guessed); from read at $26B2B4
   incbin "!baserom":$133281..$133283    ; $26B281-$26B282 (2 bytes)  read at $26:B2B4; emulator reads ($26:B2B4) reach +1
-DATA_26B283:
+SMB3_LvlGen_TS10V_05_Table_3:
 ; data, 2 bytes (extent guessed); from read at $26B2C9
   incbin "!baserom":$133283..$133285    ; $26B283-$26B284 (2 bytes)  read at $26:B2C9; emulator reads ($26:B2C9) reach +1
-DATA_26B285:
+SMB3_LvlGen_TS10V_05_Table_4:
 ; data, 2 bytes (extent guessed); from read at $26B2DE
   incbin "!baserom":$133285..$133287    ; $26B285-$26B286 (2 bytes)  read at $26:B2DE; emulator reads ($26:B2DE) reach +1
 SMB3_LvlGen_TS10V_05:
@@ -943,11 +943,11 @@ SMB3_LvlGen_TS10V_05:
   AND.b #$0F                            ; $26B292
   STA.b $02                             ; $26B294
   LDX.b #$00                            ; $26B296
-CODE_26B298:
+SMB3_LvlGen_TS10V_05_Loop:
   LDA.b $02                             ; $26B298
   STA.b $03                             ; $26B29A
   LDY.w $0700                           ; $26B29C
-  LDA.l DATA_26B27F,x                   ; $26B29F
+  LDA.l SMB3_LvlGen_TS10V_05_Table,x    ; $26B29F
   STA.b [$2E],y                         ; $26B2A3
   TYA                                   ; $26B2A5
   CLC                                   ; $26B2A6
@@ -957,9 +957,9 @@ CODE_26B298:
   ADC.b #$00                            ; $26B2AC
   STA.b $2F                             ; $26B2AE
   DEC.b $03                             ; $26B2B0
-  BEQ CODE_26B2DE                       ; $26B2B2
-CODE_26B2B4:
-  LDA.l DATA_26B281,x                   ; $26B2B4
+  BEQ SMB3_LvlGen_TS10V_05_Set2E        ; $26B2B2
+SMB3_LvlGen_TS10V_05_Loop_2:
+  LDA.l SMB3_LvlGen_TS10V_05_Table_2,x  ; $26B2B4
   STA.b [$2E],y                         ; $26B2B8
   TYA                                   ; $26B2BA
   CLC                                   ; $26B2BB
@@ -969,8 +969,8 @@ CODE_26B2B4:
   ADC.b #$00                            ; $26B2C1
   STA.b $2F                             ; $26B2C3
   DEC.b $03                             ; $26B2C5
-  BEQ CODE_26B2DE                       ; $26B2C7
-  LDA.l DATA_26B283,x                   ; $26B2C9
+  BEQ SMB3_LvlGen_TS10V_05_Set2E        ; $26B2C7
+  LDA.l SMB3_LvlGen_TS10V_05_Table_3,x  ; $26B2C9
   STA.b [$2E],y                         ; $26B2CD
   TYA                                   ; $26B2CF
   CLC                                   ; $26B2D0
@@ -980,9 +980,9 @@ CODE_26B2B4:
   ADC.b #$00                            ; $26B2D6
   STA.b $2F                             ; $26B2D8
   DEC.b $03                             ; $26B2DA
-  BNE CODE_26B2B4                       ; $26B2DC
-CODE_26B2DE:
-  LDA.l DATA_26B285,x                   ; $26B2DE
+  BNE SMB3_LvlGen_TS10V_05_Loop_2       ; $26B2DC
+SMB3_LvlGen_TS10V_05_Set2E:
+  LDA.l SMB3_LvlGen_TS10V_05_Table_4,x  ; $26B2DE
   STA.b [$2E],y                         ; $26B2E2
   LDA.b $00                             ; $26B2E4
   STA.b $2E                             ; $26B2E6
@@ -993,7 +993,7 @@ CODE_26B2DE:
   STY.w $0700                           ; $26B2F3
   INX                                   ; $26B2F6
   CPX.b #$02                            ; $26B2F7
-  BNE CODE_26B298                       ; $26B2F9
+  BNE SMB3_LvlGen_TS10V_05_Loop         ; $26B2F9
   RTL                                   ; $26B2FB
 SMB3_LvlGen_TS10V_06:
   LDA.w $0706                           ; $26B2FC
@@ -1003,14 +1003,14 @@ SMB3_LvlGen_TS10V_06:
   LDA.b #$9D                            ; $26B305
   STA.b [$2E],y                         ; $26B307
   JMP SMB3_LvlGen_TS10V_06_Step         ; $26B309
-CODE_26B30C:
+SMB3_LvlGen_TS10V_06_Step_Loop:
   LDA.b #$81                            ; $26B30C
   STA.b [$2E],y                         ; $26B30E
 
 SMB3_LvlGen_TS10V_06_Step:
   JSL SMB3_LevelTileStepRight           ; $26B310
   DEX                                   ; $26B314
-  BPL CODE_26B30C                       ; $26B315
+  BPL SMB3_LvlGen_TS10V_06_Step_Loop    ; $26B315
   RTL                                   ; $26B317
 SMB3_LvlGen_TS10V_07:
   LDA.w $0706                           ; $26B318
@@ -1018,14 +1018,14 @@ SMB3_LvlGen_TS10V_07:
   TAX                                   ; $26B31D
   LDY.w $0700                           ; $26B31E
   CPX.b #$00                            ; $26B321
-  BEQ CODE_26B330                       ; $26B323
-CODE_26B325:
+  BEQ SMB3_LvlGen_TS10V_07_SetPtr2E     ; $26B323
+SMB3_LvlGen_TS10V_07_Loop:
   LDA.b #$81                            ; $26B325
   STA.b [$2E],y                         ; $26B327
   JSL SMB3_LevelTileStepRight           ; $26B329
   DEX                                   ; $26B32D
-  BNE CODE_26B325                       ; $26B32E
-CODE_26B330:
+  BNE SMB3_LvlGen_TS10V_07_Loop         ; $26B32E
+SMB3_LvlGen_TS10V_07_SetPtr2E:
   LDA.b #$9D                            ; $26B330
   STA.b [$2E],y                         ; $26B332
   RTL                                   ; $26B334
@@ -1034,7 +1034,7 @@ SMB3_LvlGen_TS10V_08:
   AND.b #$0F                            ; $26B338
   TAX                                   ; $26B33A
   LDY.w $0700                           ; $26B33B
-CODE_26B33E:
+SMB3_LvlGen_TS10V_08_Loop:
   LDA.b #$82                            ; $26B33E
   STA.b [$2E],y                         ; $26B340
   TYA                                   ; $26B342
@@ -1045,7 +1045,7 @@ CODE_26B33E:
   ADC.b #$00                            ; $26B349
   STA.b $2F                             ; $26B34B
   DEX                                   ; $26B34D
-  BNE CODE_26B33E                       ; $26B34E
+  BNE SMB3_LvlGen_TS10V_08_Loop         ; $26B34E
   LDA.b #$9C                            ; $26B350
   STA.b [$2E],y                         ; $26B352
   RTL                                   ; $26B354
@@ -1057,7 +1057,7 @@ SMB3_LvlGen_TS10V_09:
   LDA.b #$9C                            ; $26B35E
   STA.b [$2E],y                         ; $26B360
   JMP SMB3_LvlGen_TS10V_09_Down         ; $26B362
-CODE_26B365:
+SMB3_LvlGen_TS10V_09_Down_Loop:
   LDA.b #$82                            ; $26B365
   STA.b [$2E],y                         ; $26B367
 
@@ -1070,19 +1070,19 @@ SMB3_LvlGen_TS10V_09_Down:
   ADC.b #$00                            ; $26B370
   STA.b $2F                             ; $26B372
   DEX                                   ; $26B374
-  BPL CODE_26B365                       ; $26B375
+  BPL SMB3_LvlGen_TS10V_09_Down_Loop    ; $26B375
   RTL                                   ; $26B377
 SMB3_LvlGen_TS10V_0A:
   LDA.w $0706                           ; $26B378
   AND.b #$0F                            ; $26B37B
   TAX                                   ; $26B37D
   LDY.w $0700                           ; $26B37E
-CODE_26B381:
+SMB3_LvlGen_TS10V_0A_Loop:
   LDA.b #$9E                            ; $26B381
   STA.b [$2E],y                         ; $26B383
   JSL SMB3_LevelTileStepRight           ; $26B385
   DEX                                   ; $26B389
-  BPL CODE_26B381                       ; $26B38A
+  BPL SMB3_LvlGen_TS10V_0A_Loop         ; $26B38A
   RTL                                   ; $26B38C
 SMB3_LvlGen_TS10V_0B:
   LDA.w $0706                           ; $26B38D
@@ -1091,16 +1091,16 @@ SMB3_LvlGen_TS10V_0B:
   LDY.w $0700                           ; $26B393
   LDA.b [$2E],y                         ; $26B396
   CMP.b #$9E                            ; $26B398
-  BNE CODE_26B3A1                       ; $26B39A
+  BNE SMB3_LvlGen_TS10V_0B_Load87       ; $26B39A
   LDA.b #$9F                            ; $26B39C
   JMP SMB3_LvlGen_TS10V_0B_StoreTop     ; $26B39E
-CODE_26B3A1:
+SMB3_LvlGen_TS10V_0B_Load87:
   LDA.b #$87                            ; $26B3A1
 
 SMB3_LvlGen_TS10V_0B_StoreTop:
   STA.b [$2E],y                         ; $26B3A3  top tile, then $88 down; bottom $A1 (over $9E) or $89
   JMP SMB3_LvlGen_TS10V_0B_Down         ; $26B3A5
-CODE_26B3A8:
+SMB3_LvlGen_TS10V_0B_Down_Loop:
   LDA.b #$88                            ; $26B3A8
   STA.b [$2E],y                         ; $26B3AA
 
@@ -1113,13 +1113,13 @@ SMB3_LvlGen_TS10V_0B_Down:
   ADC.b #$00                            ; $26B3B3
   STA.b $2F                             ; $26B3B5
   DEX                                   ; $26B3B7
-  BNE CODE_26B3A8                       ; $26B3B8
+  BNE SMB3_LvlGen_TS10V_0B_Down_Loop    ; $26B3B8
   LDA.b [$2E],y                         ; $26B3BA
   CMP.b #$9E                            ; $26B3BC
-  BNE CODE_26B3C5                       ; $26B3BE
+  BNE SMB3_LvlGen_TS10V_0B_Down_Load89  ; $26B3BE
   LDA.b #$A1                            ; $26B3C0
   JMP SMB3_LvlGen_TS10V_0B_StoreBottom  ; $26B3C2
-CODE_26B3C5:
+SMB3_LvlGen_TS10V_0B_Down_Load89:
   LDA.b #$89                            ; $26B3C5
 
 SMB3_LvlGen_TS10V_0B_StoreBottom:
@@ -1132,16 +1132,16 @@ SMB3_LvlGen_TS10V_0C:
   LDY.w $0700                           ; $26B3D0
   LDA.b [$2E],y                         ; $26B3D3
   CMP.b #$9E                            ; $26B3D5
-  BNE CODE_26B3DE                       ; $26B3D7
+  BNE SMB3_LvlGen_TS10V_0C_Load8A       ; $26B3D7
   LDA.b #$A0                            ; $26B3D9
   JMP SMB3_LvlGen_TS10V_0C_StoreTop     ; $26B3DB
-CODE_26B3DE:
+SMB3_LvlGen_TS10V_0C_Load8A:
   LDA.b #$8A                            ; $26B3DE
 
 SMB3_LvlGen_TS10V_0C_StoreTop:
   STA.b [$2E],y                         ; $26B3E0  top $A0 (over $9E) or $8A, $8B down, bottom $A2 (over $9E) or $8C
   JMP SMB3_LvlGen_TS10V_0C_Down         ; $26B3E2
-CODE_26B3E5:
+SMB3_LvlGen_TS10V_0C_Down_Loop:
   LDA.b #$8B                            ; $26B3E5
   STA.b [$2E],y                         ; $26B3E7
 
@@ -1154,13 +1154,13 @@ SMB3_LvlGen_TS10V_0C_Down:
   ADC.b #$00                            ; $26B3F0
   STA.b $2F                             ; $26B3F2
   DEX                                   ; $26B3F4
-  BNE CODE_26B3E5                       ; $26B3F5
+  BNE SMB3_LvlGen_TS10V_0C_Down_Loop    ; $26B3F5
   LDA.b [$2E],y                         ; $26B3F7
   CMP.b #$9E                            ; $26B3F9
-  BNE CODE_26B402                       ; $26B3FB
+  BNE SMB3_LvlGen_TS10V_0C_Down_Load8C  ; $26B3FB
   LDA.b #$A2                            ; $26B3FD
   JMP SMB3_LvlGen_TS10V_0C_StoreBottom  ; $26B3FF
-CODE_26B402:
+SMB3_LvlGen_TS10V_0C_Down_Load8C:
   LDA.b #$8C                            ; $26B402
 
 SMB3_LvlGen_TS10V_0C_StoreBottom:
@@ -1173,31 +1173,31 @@ SMB3_LvlGen_TS10V_2D:
   AND.b #$0F                            ; $26B40B
   TAX                                   ; $26B40D
   LDY.w $0700                           ; $26B40E
-CODE_26B411:
+SMB3_LvlGen_TS10V_2D_Loop:
   LDA.b #$58                            ; $26B411
   STA.b [$2E],y                         ; $26B413
   JSL SMB3_LevelTileStepRight           ; $26B415
   DEX                                   ; $26B419
-  BPL CODE_26B411                       ; $26B41A
+  BPL SMB3_LvlGen_TS10V_2D_Loop         ; $26B41A
   RTL                                   ; $26B41C
 SMB3_LvlGen_TS10V_2E:
   LDA.w $0706                           ; $26B41D
   AND.b #$0F                            ; $26B420
   TAX                                   ; $26B422
   LDY.w $0700                           ; $26B423
-CODE_26B426:
+SMB3_LvlGen_TS10V_2E_Loop:
   LDA.b #$C6                            ; $26B426
   STA.b [$2E],y                         ; $26B428
   JSL SMB3_LevelTileStepRight           ; $26B42A
   DEX                                   ; $26B42E
-  BNE CODE_26B426                       ; $26B42F
+  BNE SMB3_LvlGen_TS10V_2E_Loop         ; $26B42F
   LDA.b #$C7                            ; $26B431
   STA.b [$2E],y                         ; $26B433
   RTL                                   ; $26B435
-DATA_26B436:
+SMB3_LvlGen_TS10V_2F_Table:
 ; data, 2 bytes (extent guessed); from read at $26B452
   incbin "!baserom":$133436..$133438    ; $26B436-$26B437 (2 bytes)  read at $26:B452; emulator reads ($26:B452) reach +1
-DATA_26B438:
+SMB3_LvlGen_TS10V_2F_Table_2:
 ; data, 2 bytes (extent guessed); from read at $26B460
   incbin "!baserom":$133438..$13343A    ; $26B438-$26B439 (2 bytes)  read at $26:B460; emulator reads ($26:B460) reach +1
 SMB3_LvlGen_TS10V_2F:
@@ -1210,33 +1210,33 @@ SMB3_LvlGen_TS10V_2F:
   AND.b #$0F                            ; $26B447
   STA.b $02                             ; $26B449
   LDY.w $0700                           ; $26B44B
-CODE_26B44E:
+SMB3_LvlGen_TS10V_2F_Loop:
   LDA.b $02                             ; $26B44E
   STA.b $03                             ; $26B450
-CODE_26B452:
-  LDA.l DATA_26B436,x                   ; $26B452
+SMB3_LvlGen_TS10V_2F_Loop_2:
+  LDA.l SMB3_LvlGen_TS10V_2F_Table,x    ; $26B452
   STA.b [$2E],y                         ; $26B456
   JSL SMB3_LevelTileStepRight           ; $26B458
   DEC.b $03                             ; $26B45C
-  BMI CODE_26B46E                       ; $26B45E
-  LDA.l DATA_26B438,x                   ; $26B460
+  BMI SMB3_LvlGen_TS10V_2F_CallLvlGenNextRow_TS10; $26B45E
+  LDA.l SMB3_LvlGen_TS10V_2F_Table_2,x  ; $26B460
   STA.b [$2E],y                         ; $26B464
   JSL SMB3_LevelTileStepRight           ; $26B466
   DEC.b $03                             ; $26B46A
-  BPL CODE_26B452                       ; $26B46C
-CODE_26B46E:
+  BPL SMB3_LvlGen_TS10V_2F_Loop_2       ; $26B46C
+SMB3_LvlGen_TS10V_2F_CallLvlGenNextRow_TS10:
   JSR SMB3_LvlGenNextRow_TS10           ; $26B46E
   INX                                   ; $26B471
   CPX.b #$02                            ; $26B472
-  BNE CODE_26B44E                       ; $26B474
+  BNE SMB3_LvlGen_TS10V_2F_Loop         ; $26B474
   RTL                                   ; $26B476
-DATA_26B477:
+SMB3_LvlGen_TS10V_31_Row_Table:
 ; data, 3 bytes (extent guessed); from read at $26B49C
   incbin "!baserom":$133477..$13347A    ; $26B477-$26B479 (3 bytes)  read at $26:B49C; emulator reads ($26:B49C) reach +2
-DATA_26B47A:
+SMB3_LvlGen_TS10V_31_Step_Table:
 ; data, 3 bytes (extent guessed); from read at $26B4A5
   incbin "!baserom":$13347A..$13347D    ; $26B47A-$26B47C (3 bytes)  read at $26:B4A5; emulator reads ($26:B4A5) reach +2
-DATA_26B47D:
+SMB3_LvlGen_TS10V_31_Step_Table_2:
 ; data, 3 bytes (extent guessed); from read at $26B4B3
   incbin "!baserom":$13347D..$133480    ; $26B47D-$26B47F (3 bytes)  read at $26:B4B3; emulator reads ($26:B4B3) reach +2
 SMB3_LvlGen_TS10V_31:
@@ -1255,35 +1255,35 @@ SMB3_LvlGen_TS10V_31:
 SMB3_LvlGen_TS10V_31_Row:
   LDA.b $02                             ; $26B498  row X: left $26:B477, middle $26:B47A, right $26:B47D; last row uses set 2
   STA.b $03                             ; $26B49A
-  LDA.l DATA_26B477,x                   ; $26B49C
+  LDA.l SMB3_LvlGen_TS10V_31_Row_Table,x; $26B49C
   STA.b [$2E],y                         ; $26B4A0
   JMP SMB3_LvlGen_TS10V_31_Step         ; $26B4A2
-CODE_26B4A5:
-  LDA.l DATA_26B47A,x                   ; $26B4A5
+SMB3_LvlGen_TS10V_31_Step_Loop:
+  LDA.l SMB3_LvlGen_TS10V_31_Step_Table,x; $26B4A5
   STA.b [$2E],y                         ; $26B4A9
 
 SMB3_LvlGen_TS10V_31_Step:
   JSL SMB3_LevelTileStepRight           ; $26B4AB
   DEC.b $03                             ; $26B4AF
-  BNE CODE_26B4A5                       ; $26B4B1
-  LDA.l DATA_26B47D,x                   ; $26B4B3
+  BNE SMB3_LvlGen_TS10V_31_Step_Loop    ; $26B4B1
+  LDA.l SMB3_LvlGen_TS10V_31_Step_Table_2,x; $26B4B3
   STA.b [$2E],y                         ; $26B4B7
   JSR SMB3_LvlGenNextRow_TS10           ; $26B4B9
   LDX.b #$01                            ; $26B4BC
   DEC.b $04                             ; $26B4BE
-  BNE CODE_26B4C7                       ; $26B4C0
+  BNE SMB3_LvlGen_TS10V_31_Step_Test    ; $26B4C0
   LDX.b #$02                            ; $26B4C2
   JMP SMB3_LvlGen_TS10V_31_Row          ; $26B4C4
-CODE_26B4C7:
+SMB3_LvlGen_TS10V_31_Step_Test:
   BPL SMB3_LvlGen_TS10V_31_Row          ; $26B4C7
   RTL                                   ; $26B4C9
-DATA_26B4CA:
+SMB3_LvlGen_TS10V_30_Row_Table:
 ; data, 3 bytes (extent guessed); from read at $26B4E6
   incbin "!baserom":$1334CA..$1334CD    ; $26B4CA-$26B4CC (3 bytes)  read at $26:B4E6; emulator reads ($26:B4E6) reach +2
-DATA_26B4CD:
+SMB3_LvlGen_TS10V_30_Step_Table:
 ; data, 3 bytes (extent guessed); from read at $26B4EF
   incbin "!baserom":$1334CD..$1334D0    ; $26B4CD-$26B4CF (3 bytes)  read at $26:B4EF; emulator reads ($26:B4EF) reach +2
-DATA_26B4D0:
+SMB3_LvlGen_TS10V_30_Step_Table_2:
 ; data, 3 bytes (extent guessed); from read at $26B4FD
   incbin "!baserom":$1334D0..$1334D3    ; $26B4D0-$26B4D2 (3 bytes)  read at $26:B4FD; emulator reads ($26:B4FD) reach +2
 SMB3_LvlGen_TS10V_30:
@@ -1297,38 +1297,38 @@ SMB3_LvlGen_TS10V_30:
 SMB3_LvlGen_TS10V_30_Row:
   LDA.b $02                             ; $26B4E2  row X: left $26:B4CA, middle $26:B4CD, right $26:B4D0; last row uses set 2
   STA.b $03                             ; $26B4E4
-  LDA.l DATA_26B4CA,x                   ; $26B4E6
+  LDA.l SMB3_LvlGen_TS10V_30_Row_Table,x; $26B4E6
   STA.b [$2E],y                         ; $26B4EA
   JMP SMB3_LvlGen_TS10V_30_Step         ; $26B4EC
-CODE_26B4EF:
-  LDA.l DATA_26B4CD,x                   ; $26B4EF
+SMB3_LvlGen_TS10V_30_Step_Loop:
+  LDA.l SMB3_LvlGen_TS10V_30_Step_Table,x; $26B4EF
   STA.b [$2E],y                         ; $26B4F3
 
 SMB3_LvlGen_TS10V_30_Step:
   JSL SMB3_LevelTileStepRight           ; $26B4F5
   DEC.b $03                             ; $26B4F9
-  BNE CODE_26B4EF                       ; $26B4FB
-  LDA.l DATA_26B4D0,x                   ; $26B4FD
+  BNE SMB3_LvlGen_TS10V_30_Step_Loop    ; $26B4FB
+  LDA.l SMB3_LvlGen_TS10V_30_Step_Table_2,x; $26B4FD
   STA.b [$2E],y                         ; $26B501
   JSR SMB3_LvlGenNextRow_TS10           ; $26B503
   LDX.b #$01                            ; $26B506
   DEC.b $04                             ; $26B508
-  BNE CODE_26B511                       ; $26B50A
+  BNE SMB3_LvlGen_TS10V_30_Step_Test    ; $26B50A
   LDX.b #$02                            ; $26B50C
   JMP SMB3_LvlGen_TS10V_30_Row          ; $26B50E
-CODE_26B511:
+SMB3_LvlGen_TS10V_30_Step_Test:
   BPL SMB3_LvlGen_TS10V_30_Row          ; $26B511
   RTL                                   ; $26B513
-DATA_26B514:
+SMB3_LvlGenPutTile_26B514_Table:
 ; data, 10 bytes (extent guessed); from read at $26B524
   incbin "!baserom":$133514..$13351E    ; $26B514-$26B51D (10 bytes)  read at $26:B524; emulator reads ($26:B524) reach +9
 SMB3_LvlGenPutTile_26B514:
   LDX.w $0706                           ; $26B51E  [$2E],$0700 = $26:B514[$0706]
   LDY.w $0700                           ; $26B521
-  LDA.l DATA_26B514,x                   ; $26B524
+  LDA.l SMB3_LvlGenPutTile_26B514_Table,x; $26B524
   STA.b [$2E],y                         ; $26B528
   RTL                                   ; $26B52A
-DATA_26B52B:
+SMB3_LvlGen_TS10F_Block2Wide_Table:
 ; data, 24 bytes (extent guessed); from read at $26B559
   incbin "!baserom":$13352B..$133543    ; $26B52B-$26B542 (24 bytes)  read at $26:B559; emulator reads ($26:B559) reach +23
 SMB3_LvlGen_TS10F_0A:
@@ -1347,18 +1347,18 @@ SMB3_LvlGen_TS10F_Block2Wide:
   LDA.b $2F                             ; $26B552
   STA.b $01                             ; $26B554
   LDY.w $0700                           ; $26B556
-CODE_26B559:
-  LDA.l DATA_26B52B,x                   ; $26B559
+SMB3_LvlGen_TS10F_Block2Wide_Loop:
+  LDA.l SMB3_LvlGen_TS10F_Block2Wide_Table,x; $26B559
   STA.b [$2E],y                         ; $26B55D
   JSL SMB3_LevelTileStepRight           ; $26B55F
   DEC.b $02                             ; $26B563
   INX                                   ; $26B565
   TXA                                   ; $26B566
   AND.b #$01                            ; $26B567
-  BNE CODE_26B559                       ; $26B569
+  BNE SMB3_LvlGen_TS10F_Block2Wide_Loop ; $26B569
   JSR SMB3_LvlGenNextRow_TS10           ; $26B56B
   LDA.b $02                             ; $26B56E
-  BNE CODE_26B559                       ; $26B570
+  BNE SMB3_LvlGen_TS10F_Block2Wide_Loop ; $26B570
   RTL                                   ; $26B572
 SMB3_LvlGen_TS10F_0C:
   LDX.b #$0C                            ; $26B573
@@ -1373,10 +1373,10 @@ SMB3_LvlGen_TS10F_Block2x2:
 SMB3_LvlGen_TS10F_0E:
   LDX.b #$14                            ; $26B581
   JMP SMB3_LvlGen_TS10F_Block2x2        ; $26B583
-DATA_26B586:
+SMB3_LvlGen_TS10F_2A_Table:
 ; data, 2 bytes (extent guessed); from read at $26B594
   incbin "!baserom":$133586..$133588    ; $26B586-$26B587 (2 bytes)  read at $26:B594; emulator reads ($26:B594) reach +1
-DATA_26B588:
+SMB3_LvlGen_TS10F_2A_Table_2:
 ; data, 2 bytes (extent guessed); from read at $26B59E
   incbin "!baserom":$133588..$13358A    ; $26B588-$26B589 (2 bytes)  read at $26:B59E; emulator reads ($26:B59E) reach +1
 SMB3_LvlGen_TS10F_2A:
@@ -1385,10 +1385,10 @@ SMB3_LvlGen_TS10F_2A:
   SEC                                   ; $26B590
   SBC.b #$0A                            ; $26B591
   TAX                                   ; $26B593
-  LDA.l DATA_26B586,x                   ; $26B594
+  LDA.l SMB3_LvlGen_TS10F_2A_Table,x    ; $26B594
   STA.b [$2E],y                         ; $26B598
   JSL SMB3_LevelTileStepRight           ; $26B59A
-  LDA.l DATA_26B588,x                   ; $26B59E
+  LDA.l SMB3_LvlGen_TS10F_2A_Table_2,x  ; $26B59E
   STA.b [$2E],y                         ; $26B5A2
   RTL                                   ; $26B5A4
 SMB3_LvlGen_TS10V_32:
@@ -1396,13 +1396,13 @@ SMB3_LvlGen_TS10V_32:
   AND.b #$0F                            ; $26B5A8
   TAX                                   ; $26B5AA
   LDY.w $0700                           ; $26B5AB
-CODE_26B5AE:
+SMB3_LvlGen_TS10V_32_Loop:
   LDA.b #$C9                            ; $26B5AE
   STA.b [$2E],y                         ; $26B5B0
   JSL SMB3_LevelTileStepRight           ; $26B5B2
   JSL SMB3_LevelTileStepRight           ; $26B5B6
   DEX                                   ; $26B5BA
-  BPL CODE_26B5AE                       ; $26B5BB
+  BPL SMB3_LvlGen_TS10V_32_Loop         ; $26B5BB
   RTL                                   ; $26B5BD
 SMB3_LvlGen_TS10V_33:
   JSR SMB3_LvlGenReadParam_TS10         ; $26B5BE
@@ -1410,27 +1410,27 @@ SMB3_LvlGen_TS10V_33:
   LDY.w $0700                           ; $26B5C3
   LDA.b #$F6                            ; $26B5C6
   JMP SMB3_LvlGen_TS10V_33_Store        ; $26B5C8
-CODE_26B5CB:
+SMB3_LvlGen_TS10V_33_Store_Loop:
   LDA.b #$E3                            ; $26B5CB
   STA.b [$2E],y                         ; $26B5CD
   JSL SMB3_LevelTileStepRight           ; $26B5CF
   DEX                                   ; $26B5D3
-  BEQ CODE_26B5E1                       ; $26B5D4
+  BEQ SMB3_LvlGen_TS10V_33_Store_SetPtr2E; $26B5D4
   LDA.b #$E4                            ; $26B5D6
 
 SMB3_LvlGen_TS10V_33_Store:
   STA.b [$2E],y                         ; $26B5D8  ... ending with $FE
   JSL SMB3_LevelTileStepRight           ; $26B5DA
   DEX                                   ; $26B5DE
-  BNE CODE_26B5CB                       ; $26B5DF
-CODE_26B5E1:
+  BNE SMB3_LvlGen_TS10V_33_Store_Loop   ; $26B5DF
+SMB3_LvlGen_TS10V_33_Store_SetPtr2E:
   LDA.b #$FE                            ; $26B5E1
   STA.b [$2E],y                         ; $26B5E3
   RTL                                   ; $26B5E5
-DATA_26B5E6:
+SMB3_LvlGen_TS10V_34_Table:
 ; data, 2 bytes (extent guessed); from read at $26B602
   incbin "!baserom":$1335E6..$1335E8    ; $26B5E6-$26B5E7 (2 bytes)  read at $26:B602, $26:B646; emulator reads ($26:B602, $26:B646) reach +1
-DATA_26B5E8:
+SMB3_LvlGen_TS10V_34_Store_Table:
 ; data, 2 bytes (extent guessed); from read at $26B609
   incbin "!baserom":$1335E8..$1335EA    ; $26B5E8-$26B5E9 (2 bytes)  read at $26:B609, $26:B638; emulator reads ($26:B609, $26:B638) reach +1
 SMB3_LvlGen_TS10V_34:
@@ -1443,23 +1443,23 @@ SMB3_LvlGen_TS10V_34:
   STA.b $02                             ; $26B5F7
   LDX.b #$00                            ; $26B5F9
   LDY.w $0700                           ; $26B5FB
-CODE_26B5FE:
+SMB3_LvlGen_TS10V_34_Loop:
   LDA.b $02                             ; $26B5FE
   STA.b $03                             ; $26B600
-  LDA.l DATA_26B5E6,x                   ; $26B602
+  LDA.l SMB3_LvlGen_TS10V_34_Table,x    ; $26B602
   JMP SMB3_LvlGen_TS10V_34_Store        ; $26B606
-CODE_26B609:
-  LDA.l DATA_26B5E8,x                   ; $26B609
+SMB3_LvlGen_TS10V_34_Store_Loop:
+  LDA.l SMB3_LvlGen_TS10V_34_Store_Table,x; $26B609
 
 SMB3_LvlGen_TS10V_34_Store:
   STA.b [$2E],y                         ; $26B60D
   JSL SMB3_LevelTileStepRight           ; $26B60F
   DEC.b $03                             ; $26B613
-  BPL CODE_26B609                       ; $26B615
+  BPL SMB3_LvlGen_TS10V_34_Store_Loop   ; $26B615
   JSR SMB3_LvlGenNextRow_TS10           ; $26B617
   INX                                   ; $26B61A
   CPX.b #$02                            ; $26B61B
-  BNE CODE_26B5FE                       ; $26B61D
+  BNE SMB3_LvlGen_TS10V_34_Loop         ; $26B61D
   RTL                                   ; $26B61F
 SMB3_LvlGen_TS10V_35:
   LDA.b $2E                             ; $26B620
@@ -1471,21 +1471,21 @@ SMB3_LvlGen_TS10V_35:
   STA.b $02                             ; $26B62D
   LDX.b #$00                            ; $26B62F
   LDY.w $0700                           ; $26B631
-CODE_26B634:
+SMB3_LvlGen_TS10V_35_Loop:
   LDA.b $02                             ; $26B634
   STA.b $03                             ; $26B636
-CODE_26B638:
-  LDA.l DATA_26B5E8,x                   ; $26B638
+SMB3_LvlGen_TS10V_35_Loop_2:
+  LDA.l SMB3_LvlGen_TS10V_34_Store_Table,x; $26B638
   STA.b [$2E],y                         ; $26B63C
   JSL SMB3_LevelTileStepRight           ; $26B63E
   DEC.b $03                             ; $26B642
-  BNE CODE_26B638                       ; $26B644
-  LDA.l DATA_26B5E6,x                   ; $26B646
+  BNE SMB3_LvlGen_TS10V_35_Loop_2       ; $26B644
+  LDA.l SMB3_LvlGen_TS10V_34_Table,x    ; $26B646
   STA.b [$2E],y                         ; $26B64A
   JSR SMB3_LvlGenNextRow_TS10           ; $26B64C
   INX                                   ; $26B64F
   CPX.b #$02                            ; $26B650
-  BNE CODE_26B634                       ; $26B652
+  BNE SMB3_LvlGen_TS10V_35_Loop         ; $26B652
   RTL                                   ; $26B654
 SMB3_LvlGen_TS10V_36:
   LDA.w $0706                           ; $26B655
@@ -1494,14 +1494,14 @@ SMB3_LvlGen_TS10V_36:
   LDY.w $0700                           ; $26B65B
   LDA.b #$2C                            ; $26B65E
   JMP SMB3_LvlGen_TS10V_36_Store        ; $26B660
-CODE_26B663:
+SMB3_LvlGen_TS10V_36_Store_Loop:
   LDA.b #$2D                            ; $26B663
 
 SMB3_LvlGen_TS10V_36_Store:
   STA.b [$2E],y                         ; $26B665
   JSL SMB3_LevelTileStepRight           ; $26B667
   DEX                                   ; $26B66B
-  BPL CODE_26B663                       ; $26B66C
+  BPL SMB3_LvlGen_TS10V_36_Store_Loop   ; $26B66C
   RTL                                   ; $26B66E
 SMB3_LvlGen_TS10V_37:
   LDA.w $0706                           ; $26B66F
@@ -1510,14 +1510,14 @@ SMB3_LvlGen_TS10V_37:
   LDY.w $0700                           ; $26B675
   LDA.b #$AC                            ; $26B678
   JMP SMB3_LvlGen_TS10V_37_Store        ; $26B67A
-CODE_26B67D:
+SMB3_LvlGen_TS10V_37_Store_Loop:
   LDA.b #$A3                            ; $26B67D
 
 SMB3_LvlGen_TS10V_37_Store:
   STA.b [$2E],y                         ; $26B67F  $AC first, $A3 middle, $BE last
   JSL SMB3_LevelTileStepRight           ; $26B681
   DEX                                   ; $26B685
-  BNE CODE_26B67D                       ; $26B686
+  BNE SMB3_LvlGen_TS10V_37_Store_Loop   ; $26B686
   LDA.b #$BE                            ; $26B688
   STA.b [$2E],y                         ; $26B68A
   RTL                                   ; $26B68C
@@ -1525,20 +1525,20 @@ SMB3_LvlGen_TS10F_0F:
   LDA.b #$0E                            ; $26B68D
   STA.b $00                             ; $26B68F
   LDY.w $0700                           ; $26B691
-CODE_26B694:
+SMB3_LvlGen_TS10F_0F_Loop:
   LDA.b #$80                            ; $26B694
   STA.b [$2E],y                         ; $26B696
   INY                                   ; $26B698
   TYA                                   ; $26B699
   AND.b #$0F                            ; $26B69A
-  BNE CODE_26B694                       ; $26B69C
+  BNE SMB3_LvlGen_TS10F_0F_Loop         ; $26B69C
   DEC.b $00                             ; $26B69E
-  BPL CODE_26B694                       ; $26B6A0
+  BPL SMB3_LvlGen_TS10F_0F_Loop         ; $26B6A0
   RTL                                   ; $26B6A2
 SMB3_LvlGen_TS10F_2C:
   LDX.b #$00                            ; $26B6A3
   JMP SMB3_LvlGen_TS10F_2C_Block        ; $26B6A5
-DATA_26B6A8:
+SMB3_LvlGen_TS10F_2C_Tile_Table:
 ; data, 95 bytes (extent guessed); from read at $26B718
   incbin "!baserom":$1336A8..$133707    ; $26B6A8-$26B706 (95 bytes)  read at $26:B718; emulator reads ($26:B718) reach +94
 SMB3_LvlGen_TS10F_2D:
@@ -1551,24 +1551,24 @@ SMB3_LvlGen_TS10F_2C_Block:
   STA.b $01                             ; $26B70F
   LDA.b #$04                            ; $26B711
   STA.b $03                             ; $26B713
-CODE_26B715:
+SMB3_LvlGen_TS10F_2C_Block_Loop:
   LDY.w $0700                           ; $26B715
 
 SMB3_LvlGen_TS10F_2C_Tile:
-  LDA.l DATA_26B6A8,x                   ; $26B718
+  LDA.l SMB3_LvlGen_TS10F_2C_Tile_Table,x; $26B718
   CMP.b #$FF                            ; $26B71C
-  BEQ CODE_26B72A                       ; $26B71E
+  BEQ SMB3_LvlGen_TS10F_2C_Tile_CallLvlGenNextRow_TS10; $26B71E
   STA.b [$2E],y                         ; $26B720
   JSL SMB3_LevelTileStepRight           ; $26B722
   INX                                   ; $26B726
   JMP SMB3_LvlGen_TS10F_2C_Tile         ; $26B727
-CODE_26B72A:
+SMB3_LvlGen_TS10F_2C_Tile_CallLvlGenNextRow_TS10:
   JSR SMB3_LvlGenNextRow_TS10           ; $26B72A
   INX                                   ; $26B72D
   DEC.b $03                             ; $26B72E
-  BPL CODE_26B715                       ; $26B730
+  BPL SMB3_LvlGen_TS10F_2C_Block_Loop   ; $26B730
   RTL                                   ; $26B732
-DATA_26B733:
+SMB3_LvlGen_TS10F_2E_Tile_Table:
 ; data, 125 bytes (extent guessed); from read at $26B7C1
   incbin "!baserom":$133733..$1337B0    ; $26B733-$26B7AF (125 bytes)  read at $26:B7C1; emulator reads ($26:B7C1) reach +124
 SMB3_LvlGen_TS10F_2E:
@@ -1582,14 +1582,14 @@ SMB3_LvlGen_TS10F_2E:
   STA.b $02                             ; $26B7BF
 
 SMB3_LvlGen_TS10F_2E_Tile:
-  LDA.l DATA_26B733,x                   ; $26B7C1  list $26:B733,x ($FF = next row)
+  LDA.l SMB3_LvlGen_TS10F_2E_Tile_Table,x; $26B7C1  list $26:B733,x ($FF = next row)
   CMP.b #$FF                            ; $26B7C5
-  BEQ CODE_26B7D3                       ; $26B7C7
+  BEQ SMB3_LvlGen_TS10F_2E_Tile_CallLvlGenNextRow_TS10; $26B7C7
   STA.b [$2E],y                         ; $26B7C9
   JSL SMB3_LevelTileStepRight           ; $26B7CB
   INX                                   ; $26B7CF
   JMP SMB3_LvlGen_TS10F_2E_Tile         ; $26B7D0
-CODE_26B7D3:
+SMB3_LvlGen_TS10F_2E_Tile_CallLvlGenNextRow_TS10:
   INX                                   ; $26B7D3
   JSR SMB3_LvlGenNextRow_TS10           ; $26B7D4
   DEC.b $02                             ; $26B7D7
@@ -1598,7 +1598,7 @@ CODE_26B7D3:
 SMB3_LvlGen_TS10F_2F:
   LDX.b #$00                            ; $26B7DC
   JMP SMB3_LvlGen_TS10F_2F_2F30Store    ; $26B7DE
-DATA_26B7E1:
+SMB3_LvlGen_TS10F_2F_2F30Store_Table:
 ; data, 2 bytes (extent guessed); from read at $26B7E8
   incbin "!baserom":$1337E1..$1337E3    ; $26B7E1-$26B7E2 (2 bytes)  read at $26:B7E8; emulator reads ($26:B7E8) reach +1
 SMB3_LvlGen_TS10F_30:
@@ -1606,16 +1606,16 @@ SMB3_LvlGen_TS10F_30:
 
 SMB3_LvlGen_TS10F_2F_2F30Store:
   LDY.w $0700                           ; $26B7E5  single tile $26:B7E1,x
-  LDA.l DATA_26B7E1,x                   ; $26B7E8
+  LDA.l SMB3_LvlGen_TS10F_2F_2F30Store_Table,x; $26B7E8
   STA.b [$2E],y                         ; $26B7EC
   RTL                                   ; $26B7EE
-DATA_26B7EF:
+SMB3_LvlGen_TS10F_31_Tile_Table:
 ; data, 30 bytes (extent guessed); from read at $26B82E
   incbin "!baserom":$1337EF..$13380D    ; $26B7EF-$26B80C (30 bytes)  read at $26:B82E; emulator reads ($26:B82E) reach +29
-DATA_26B80D:
+SMB3_LvlGen_TS10F_31_Index:
 ; data, 2 bytes (extent guessed); from read at $26B826
   incbin "!baserom":$13380D..$13380F    ; $26B80D-$26B80E (2 bytes)  read at $26:B826; emulator reads ($26:B826) reach +1
-DATA_26B80F:
+SMB3_LvlGen_TS10F_31_Temp02Table:
 ; data, 2 bytes (extent guessed); from read at $26B820
   incbin "!baserom":$13380F..$133811    ; $26B80F-$26B810 (2 bytes)  read at $26:B820; emulator reads ($26:B820) reach +1
 SMB3_LvlGen_TS10F_31:
@@ -1627,21 +1627,21 @@ SMB3_LvlGen_TS10F_31:
   SEC                                   ; $26B81C
   SBC.b #$01                            ; $26B81D
   TAX                                   ; $26B81F
-  LDA.l DATA_26B80F,x                   ; $26B820
+  LDA.l SMB3_LvlGen_TS10F_31_Temp02Table,x; $26B820
   STA.b $02                             ; $26B824
-  LDA.l DATA_26B80D,x                   ; $26B826
+  LDA.l SMB3_LvlGen_TS10F_31_Index,x    ; $26B826
   TAX                                   ; $26B82A
   LDY.w $0700                           ; $26B82B
 
 SMB3_LvlGen_TS10F_31_Tile:
-  LDA.l DATA_26B7EF,x                   ; $26B82E  list $26:B7EF,x ($FF = next row)
+  LDA.l SMB3_LvlGen_TS10F_31_Tile_Table,x; $26B82E  list $26:B7EF,x ($FF = next row)
   CMP.b #$FF                            ; $26B832
-  BEQ CODE_26B840                       ; $26B834
+  BEQ SMB3_LvlGen_TS10F_31_Tile_CallLvlGenNextRow_TS10; $26B834
   STA.b [$2E],y                         ; $26B836
   JSL SMB3_LevelTileStepRight           ; $26B838
   INX                                   ; $26B83C
   JMP SMB3_LvlGen_TS10F_31_Tile         ; $26B83D
-CODE_26B840:
+SMB3_LvlGen_TS10F_31_Tile_CallLvlGenNextRow_TS10:
   INX                                   ; $26B840
   JSR SMB3_LvlGenNextRow_TS10           ; $26B841
   DEC.b $02                             ; $26B844
@@ -1652,7 +1652,7 @@ SMB3_LvlGen_TS10V_38:
   AND.b #$0F                            ; $26B84C
   TAX                                   ; $26B84E
   LDY.w $0700                           ; $26B84F
-CODE_26B852:
+SMB3_LvlGen_TS10V_38_Loop:
   LDA.b #$37                            ; $26B852
   STA.b [$2E],y                         ; $26B854
   TYA                                   ; $26B856
@@ -1663,7 +1663,7 @@ CODE_26B852:
   ADC.b #$00                            ; $26B85D
   STA.b $2F                             ; $26B85F
   DEX                                   ; $26B861
-  BPL CODE_26B852                       ; $26B862
+  BPL SMB3_LvlGen_TS10V_38_Loop         ; $26B862
   RTL                                   ; $26B864
 
 SMB3_LvlGenReadParam_TS10:
@@ -1698,101 +1698,101 @@ SMB3_LvlGenNextRow_TS10:
   STA.b $2F                             ; $26B897
   STA.b $01                             ; $26B899
   RTS                                   ; $26B89B
-LEVEL_26B89C:
+SMB3_World2_Entry24_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13389C..$1338B9    ; $26B89C-$26B8B8 (29 bytes)
-LEVEL_26B8B9:
+SMB3_World3_Entry31_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1338B9..$1338D6    ; $26B8B9-$26B8D5 (29 bytes)
-LEVEL_26B8D6:
+SMB3_World1_Entry11_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1338D6..$1338F3    ; $26B8D6-$26B8F2 (29 bytes)
-LEVEL_26B8F3:
+SMB3_SpecialLevels2_Entry3_AltLayout:
 ; level, 56 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1338F3..$13392B    ; $26B8F3-$26B92A (56 bytes)
-LEVEL_26B92B:
+SMB3_SpecialLevels2_Entry4_Layout:
 ; level, 292 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13392B..$133A4F    ; $26B92B-$26BA4E (292 bytes)
-LEVEL_26BA4F:
+SMB3_SpecialLevels2_Entry0_Layout:
 ; level, 248 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$133A4F..$133B47    ; $26BA4F-$26BB46 (248 bytes)
-LEVEL_26BB47:
+SMB3_SpecialLevels2_Entry1_Layout:
 ; level, 354 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$133B47..$133CA9    ; $26BB47-$26BCA8 (354 bytes)
-LEVEL_26BCA9:
+SMB3_SpecialLevels2_Entry2_Layout:
 ; level, 309 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$133CA9..$133DDE    ; $26BCA9-$26BDDD (309 bytes)
-LEVEL_26BDDE:
+SMB3_SpecialLevels2_Entry3_Layout:
 ; level, 381 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$133DDE..$133F5B    ; $26BDDE-$26BF5A (381 bytes)
-LEVEL_26BF5B:
+SMB3_SpecialLevels2_Entry5_Layout:
 ; level, 374 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$133F5B..$1340D1    ; $26BF5B-$26C0D0 (374 bytes)
-LEVEL_26C0D1:
+SMB3_World4_Entry06_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1340D1..$1340EE    ; $26C0D1-$26C0ED (29 bytes)
-LEVEL_26C0EE:
+SMB3_World5_Entry23_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1340EE..$13410B    ; $26C0EE-$26C10A (29 bytes)
-LEVEL_26C10B:
+SMB3_World6_Entry35_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13410B..$134128    ; $26C10B-$26C127 (29 bytes)
-LEVEL_26C128:
+SMB3_World7_Entry2B_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$134128..$134145    ; $26C128-$26C144 (29 bytes)
-LEVEL_26C145:
+SMB3_SpecialLevels2_Entry6_Layout:
 ; level, 402 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$134145..$1342D7    ; $26C145-$26C2D6 (402 bytes)
-LEVEL_26C2D7:
+SMB3_World8_Entry0A_Layout:
 ; level, 158 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1342D7..$134375    ; $26C2D7-$26C374 (158 bytes)
-LEVEL_26C375:
+SMB3_World8_Entry07_Layout:
 ; level, 305 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$134375..$1344A6    ; $26C375-$26C4A5 (305 bytes)
-LEVEL_26C4A6:
+SMB3_World8_Entry24_Layout:
 ; level, 249 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1344A6..$13459F    ; $26C4A6-$26C59E (249 bytes)
-LEVEL_26C59F:
+SMB3_World8_Entry05_Layout:
 ; level, 307 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13459F..$1346D2    ; $26C59F-$26C6D1 (307 bytes)
-LEVEL_26C6D2:
+SMB3_SpecialLevels2_Entry0_AltLayout:
 ; level, 29 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1346D2..$1346EF    ; $26C6D2-$26C6EE (29 bytes)
-LEVEL_26C6EF:
+SMB3_SpecialLevels2_Entry1_AltLayout:
 ; level, 38 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1346EF..$134715    ; $26C6EF-$26C714 (38 bytes)
-LEVEL_26C715:
+SMB3_SpecialLevels2_Entry2_AltLayout:
 ; level, 38 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$134715..$13473B    ; $26C715-$26C73A (38 bytes)
-LEVEL_26C73B:
+SMB3_SpecialLevels2_Entry4_AltLayout:
 ; level, 32 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13473B..$13475B    ; $26C73B-$26C75A (32 bytes)
-LEVEL_26C75B:
+SMB3_SpecialLevels2_Entry5_AltLayout:
 ; level, 41 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13475B..$134784    ; $26C75B-$26C783 (41 bytes)
-LEVEL_26C784:
+SMB3_SpecialLevels2_Entry6_AltLayout:
 ; level, 47 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$134784..$1347B3    ; $26C784-$26C7B2 (47 bytes)
-LEVEL_26C7B3:
+SMB3_SpecialLevels4_Entry0_Layout:
 ; level, 170 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1347B3..$13485D    ; $26C7B3-$26C85C (170 bytes)
-LEVEL_26C85D:
+SMB3_SpecialLevels4_Entry0_AltLayout:
 ; level, 47 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13485D..$13488C    ; $26C85D-$26C88B (47 bytes)
-LEVEL_26C88C:
+SMB3_World8_Entry24_AltLayout:
 ; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13488C..$1348C1    ; $26C88C-$26C8C0 (53 bytes)
-LEVEL_26C8C1:
+SMB3_World8_Entry07_AltLayout:
 ; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1348C1..$1348F6    ; $26C8C1-$26C8F5 (53 bytes)
-LEVEL_26C8F6:
+SMB3_World8_Entry0A_AltLayout:
 ; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$1348F6..$13492B    ; $26C8F6-$26C92A (53 bytes)
-LEVEL_26C92B:
+SMB3_World8_Entry05_AltLayout:
 ; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13492B..$134960    ; $26C92B-$26C95F (53 bytes)
   incbin "!baserom":$134960..$13496C    ; $26C960-$26C96B (12 bytes)
-DATA_26C96C:
+SMB3_BattleMode_CheckCardSets_Data:
   incbin "!baserom":$13496C..$134A00    ; $26C96C-$26C9FF (148 bytes)  $FF filler up to the code at $26:CA00; nothing reads it
 
 SMB3_BattleMode_CheckCardSets:
@@ -1807,14 +1807,14 @@ SMB3_BattleMode_CheckPlayerCardSet:
   STY.b $00                             ; $26CA0D
   STX.b $01                             ; $26CA0F
   LDA.w $1D9C,x                         ; $26CA11
-  BEQ CODE_26CA20                       ; $26CA14
+  BEQ SMB3_BattleMode_CheckPlayerCardSet_Return; $26CA14
   LDA.w $1D9D,x                         ; $26CA16
-  BEQ CODE_26CA20                       ; $26CA19
+  BEQ SMB3_BattleMode_CheckPlayerCardSet_Return; $26CA19
   LDA.w $1D9E,x                         ; $26CA1B
-  BNE CODE_26CA21                       ; $26CA1E
-CODE_26CA20:
+  BNE SMB3_BattleMode_CheckPlayerCardSet_SetSoundPort; $26CA1E
+SMB3_BattleMode_CheckPlayerCardSet_Return:
   RTS                                   ; $26CA20
-CODE_26CA21:
+SMB3_BattleMode_CheckPlayerCardSet_SetSoundPort:
   LDY.w $1D9C,x                         ; $26CA21
   LDA.w $EC71,y                         ; $26CA24
   LDY.w $1D9D,x                         ; $26CA27
@@ -1834,12 +1834,12 @@ CODE_26CA21:
   SBC.b #$08                            ; $26CA4C
   STA.w $19A3,x                         ; $26CA4E
   LDA.w $19AB,x                         ; $26CA51
-  BNE CODE_26CA5F                       ; $26CA54
+  BNE SMB3_BattleMode_CheckPlayerCardSet_Set19A7; $26CA54
   LDA.w $19A3,x                         ; $26CA56
   CLC                                   ; $26CA59
   ADC.b #$10                            ; $26CA5A
   STA.w $19A3,x                         ; $26CA5C
-CODE_26CA5F:
+SMB3_BattleMode_CheckPlayerCardSet_Set19A7:
   LDA.w $EC59,y                         ; $26CA5F
   PHA                                   ; $26CA62
   STA.w $19A7,x                         ; $26CA63
@@ -1847,39 +1847,39 @@ CODE_26CA5F:
   ADC.w $0736,x                         ; $26CA67
   STA.w $0736,x                         ; $26CA6A
   PLA                                   ; $26CA6D
-  BEQ CODE_26CA7B                       ; $26CA6E
+  BEQ SMB3_BattleMode_CheckPlayerCardSet_Return_2; $26CA6E
   LDX.b $01                             ; $26CA70
   STZ.w $1D9C,x                         ; $26CA72
   STZ.w $1D9D,x                         ; $26CA75
   STZ.w $1D9E,x                         ; $26CA78
-CODE_26CA7B:
+SMB3_BattleMode_CheckPlayerCardSet_Return_2:
   RTS                                   ; $26CA7B
 
 SMB3_BattleMode_UpdateCardBonuses:
   LDX.b #$01                            ; $26CA7C  both players' bonus popups $19A1,x
-CODE_26CA7E:
+SMB3_BattleMode_UpdateCardBonuses_Loop:
   STX.b $00                             ; $26CA7E
   JSR SMB3_BattleMode_UpdateCardBonusPopup; $26CA80
   DEX                                   ; $26CA83
-  BPL CODE_26CA7E                       ; $26CA84
+  BPL SMB3_BattleMode_UpdateCardBonuses_Loop; $26CA84
   RTS                                   ; $26CA86
 
 SMB3_BattleMode_UpdateCardBonusPopup:
   LDA.w $19A1,x                         ; $26CA87  one player: $19A1,x rises every other frame up to $20, sprite at $19A5/$19A3 - $19A1
-  BEQ CODE_26CA93                       ; $26CA8A
+  BEQ SMB3_BattleMode_UpdateCardBonusPopup_Return; $26CA8A
   CMP.b #$20                            ; $26CA8C
-  BCC CODE_26CA94                       ; $26CA8E
+  BCC SMB3_BattleMode_UpdateCardBonusPopup_Check76; $26CA8E
   STZ.w $19A1,x                         ; $26CA90
-CODE_26CA93:
+SMB3_BattleMode_UpdateCardBonusPopup_Return:
   RTS                                   ; $26CA93
-CODE_26CA94:
+SMB3_BattleMode_UpdateCardBonusPopup_Check76:
   LDA.w $0076                           ; $26CA94
-  BNE CODE_26CAA1                       ; $26CA97
+  BNE SMB3_BattleMode_UpdateCardBonusPopup_SetOAM; $26CA97
   LDA.b $15                             ; $26CA99
   LSR                                   ; $26CA9B
-  BCC CODE_26CAA1                       ; $26CA9C
+  BCC SMB3_BattleMode_UpdateCardBonusPopup_SetOAM; $26CA9C
   INC.w $19A1,x                         ; $26CA9E
-CODE_26CAA1:
+SMB3_BattleMode_UpdateCardBonusPopup_SetOAM:
   LDY.w $EC7A,x                         ; $26CAA1
   LDA.w $19A3,x                         ; $26CAA4
   SEC                                   ; $26CAA7
@@ -1897,7 +1897,7 @@ CODE_26CAA1:
   SEC                                   ; $26CAC6
   SBC.b #$08                            ; $26CAC7
   CMP.b #$F1                            ; $26CAC9
-  BCC CODE_26CAF0                       ; $26CACB
+  BCC SMB3_BattleMode_UpdateCardBonusPopup_Next; $26CACB
   LDA.w $0800,y                         ; $26CACD
   STA.w $0804,y                         ; $26CAD0
   LDA.w $0801,y                         ; $26CAD3
@@ -1912,13 +1912,13 @@ CODE_26CAA1:
   TAY                                   ; $26CAE8
   LDA.b #$03                            ; $26CAE9
   STA.w $0A21,y                         ; $26CAEB
-  BRA CODE_26CAF4                       ; $26CAEE
-CODE_26CAF0:
+  BRA SMB3_BattleMode_UpdateCardBonusPopup_SetOAMSize; $26CAEE
+SMB3_BattleMode_UpdateCardBonusPopup_Next:
   TYA                                   ; $26CAF0
   LSR                                   ; $26CAF1
   LSR                                   ; $26CAF2
   TAY                                   ; $26CAF3
-CODE_26CAF4:
+SMB3_BattleMode_UpdateCardBonusPopup_SetOAMSize:
   LDA.b #$02                            ; $26CAF4
   STA.w $0A20,y                         ; $26CAF6
   LDX.b $00                             ; $26CAF9
@@ -1927,14 +1927,14 @@ CODE_26CAF4:
 SMB3_BattleMode_DrawCards:
   STZ.b $00                             ; $26CAFC  OAM $09E0..: card tiles $26:EC90[card] for both players
   LDA.b #$02                            ; $26CAFE
-CODE_26CB00:
+SMB3_BattleMode_DrawCards_Loop:
   STA.b $01                             ; $26CB00
   LDX.b #$02                            ; $26CB02
-CODE_26CB04:
+SMB3_BattleMode_DrawCards_Loop_2:
   LDY.b $01                             ; $26CB04
   STX.b $03                             ; $26CB06
   LDA.w $1D9C,y                         ; $26CB08
-  BEQ CODE_26CB51                       ; $26CB0B
+  BEQ SMB3_BattleMode_DrawCards_SetTemp00; $26CB0B
   TAY                                   ; $26CB0D
   LDA.w $EC90,y                         ; $26CB0E
   LDY.b $00                             ; $26CB11
@@ -1943,28 +1943,28 @@ CODE_26CB04:
   STA.w $09E1,y                         ; $26CB18
   LDX.b #$00                            ; $26CB1B
   CPY.b #$04                            ; $26CB1D
-  BEQ CODE_26CB26                       ; $26CB1F
+  BEQ SMB3_BattleMode_DrawCards_Check1989; $26CB1F
   INX                                   ; $26CB21
   CPY.b #$0C                            ; $26CB22
-  BNE CODE_26CB32                       ; $26CB24
-CODE_26CB26:
+  BNE SMB3_BattleMode_DrawCards_Load24  ; $26CB24
+SMB3_BattleMode_DrawCards_Check1989:
   LDA.w $1989,x                         ; $26CB26
-  BEQ CODE_26CB32                       ; $26CB29
+  BEQ SMB3_BattleMode_DrawCards_Load24  ; $26CB29
   LSR                                   ; $26CB2B
   LSR                                   ; $26CB2C
   LSR                                   ; $26CB2D
   AND.b #$0E                            ; $26CB2E
-  BRA CODE_26CB34                       ; $26CB30
-CODE_26CB32:
+  BRA SMB3_BattleMode_DrawCards_SetOAM  ; $26CB30
+SMB3_BattleMode_DrawCards_Load24:
   LDA.b #$24                            ; $26CB32
-CODE_26CB34:
+SMB3_BattleMode_DrawCards_SetOAM:
   STA.w $09E3,y                         ; $26CB34
   LDX.b $03                             ; $26CB37
   LDA.b #$10                            ; $26CB39
   CPY.b #$0C                            ; $26CB3B
-  BCC CODE_26CB41                       ; $26CB3D
+  BCC SMB3_BattleMode_DrawCards_SetOAM_2; $26CB3D
   LDA.b #$C0                            ; $26CB3F
-CODE_26CB41:
+SMB3_BattleMode_DrawCards_SetOAM_2:
   CLC                                   ; $26CB41
   ADC.w $EC8E,x                         ; $26CB42
   STA.w $09E0,y                         ; $26CB45
@@ -1974,21 +1974,21 @@ CODE_26CB41:
   TAY                                   ; $26CB4B
   LDA.b #$02                            ; $26CB4C
   STA.w $0A98,y                         ; $26CB4E
-CODE_26CB51:
+SMB3_BattleMode_DrawCards_SetTemp00:
   LDA.b $00                             ; $26CB51
   CLC                                   ; $26CB53
   ADC.b #$04                            ; $26CB54
   STA.b $00                             ; $26CB56
   DEC.b $01                             ; $26CB58
   DEX                                   ; $26CB5A
-  BMI CODE_26CB5F                       ; $26CB5B
-  BRA CODE_26CB04                       ; $26CB5D
-CODE_26CB5F:
+  BMI SMB3_BattleMode_DrawCards_CheckTemp01; $26CB5B
+  BRA SMB3_BattleMode_DrawCards_Loop_2  ; $26CB5D
+SMB3_BattleMode_DrawCards_CheckTemp01:
   LDA.b #$0C                            ; $26CB5F
   STA.b $00                             ; $26CB61
   LDA.b #$25                            ; $26CB63
   LDY.b $01                             ; $26CB65
-  BMI CODE_26CB00                       ; $26CB67
+  BMI SMB3_BattleMode_DrawCards_Loop    ; $26CB67
   RTS                                   ; $26CB69
 
 SMB3_BattleMode_QueueStripe192E_Long:
@@ -1997,7 +1997,7 @@ SMB3_BattleMode_QueueStripe192E_Long:
   LDA.w #$0010                          ; $26CB6D
   STA.b $00                             ; $26CB70
   LDY.w #$0008                          ; $26CB72
-  BRA CODE_26CB82                       ; $26CB75
+  BRA SMB3_BattleMode_QueueStripe192E_ReadStripeBufPos; $26CB75
 
 SMB3_BattleMode_QueueStripe192E:
   PHX                                   ; $26CB77  8-byte template $26:EC7C, then tile $26:EC8C[$0F] + $192E[$0F]
@@ -2005,9 +2005,9 @@ SMB3_BattleMode_QueueStripe192E:
   LDA.w #$0008                          ; $26CB7A
   STA.b $00                             ; $26CB7D
   LDY.w #$0000                          ; $26CB7F
-CODE_26CB82:
+SMB3_BattleMode_QueueStripe192E_ReadStripeBufPos:
   LDX.w $1600                           ; $26CB82
-CODE_26CB85:
+SMB3_BattleMode_QueueStripe192E_Loop:
   LDA.w $EC7C,y                         ; $26CB85
   STA.w $1602,x                         ; $26CB88
   INX                                   ; $26CB8B
@@ -2015,7 +2015,7 @@ CODE_26CB85:
   INY                                   ; $26CB8D
   INY                                   ; $26CB8E
   CPY.b $00                             ; $26CB8F
-  BNE CODE_26CB85                       ; $26CB91
+  BNE SMB3_BattleMode_QueueStripe192E_Loop; $26CB91
   SEP.b #$30                            ; $26CB93
   LDY.b $0F                             ; $26CB95
   LDA.w $EC8C,y                         ; $26CB97
@@ -2023,10 +2023,10 @@ CODE_26CB85:
   ADC.w $192E,y                         ; $26CB9B
   STA.w $15FB,x                         ; $26CB9E
   TYA                                   ; $26CBA1
-  BNE CODE_26CBA9                       ; $26CBA2
+  BNE SMB3_BattleMode_QueueStripe192E_SetStripeBufPos; $26CBA2
   LDA.b #$18                            ; $26CBA4
   STA.w $15FF,x                         ; $26CBA6
-CODE_26CBA9:
+SMB3_BattleMode_QueueStripe192E_SetStripeBufPos:
   DEX                                   ; $26CBA9
   DEX                                   ; $26CBAA
   STX.w $1600                           ; $26CBAB
@@ -2036,46 +2036,46 @@ CODE_26CBA9:
 SMB3_BattleMode_Frame:
   LDA.w $1930                           ; $26CBB0  Start toggles pause $0076 (saves/restores $18CB-$18D9), then state $0075
   ORA.w $1A28                           ; $26CBB3
-  BNE CODE_26CBF6                       ; $26CBB6
+  BNE SMB3_BattleMode_Frame_Check76     ; $26CBB6
   LDA.b $F6                             ; $26CBB8
   ORA.b $F7                             ; $26CBBA
   AND.b #$10                            ; $26CBBC
-  BEQ CODE_26CBF6                       ; $26CBBE
+  BEQ SMB3_BattleMode_Frame_Check76     ; $26CBBE
   LDA.w $0076                           ; $26CBC0
   EOR.b #$01                            ; $26CBC3
   STA.w $0076                           ; $26CBC5
-  BNE CODE_26CBE1                       ; $26CBC8
+  BNE SMB3_BattleMode_Frame_SetSoundPort; $26CBC8
   LDA.b #$F2                            ; $26CBCA
   STA.w $1202                           ; $26CBCC
   LDA.b #$43                            ; $26CBCF
   STA.w $1200                           ; $26CBD1
   LDX.b #$0E                            ; $26CBD4
-CODE_26CBD6:
+SMB3_BattleMode_Frame_Loop:
   LDA.w $198B,x                         ; $26CBD6
   STA.w $18CB,x                         ; $26CBD9
   DEX                                   ; $26CBDC
-  BPL CODE_26CBD6                       ; $26CBDD
-  BMI CODE_26CBF6                       ; $26CBDF
-CODE_26CBE1:
+  BPL SMB3_BattleMode_Frame_Loop        ; $26CBDD
+  BMI SMB3_BattleMode_Frame_Check76     ; $26CBDF
+SMB3_BattleMode_Frame_SetSoundPort:
   LDA.b #$F1                            ; $26CBE1
   STA.w $1202                           ; $26CBE3
   LDA.b #$43                            ; $26CBE6
   STA.w $1200                           ; $26CBE8
   LDX.b #$0E                            ; $26CBEB
-CODE_26CBED:
+SMB3_BattleMode_Frame_Loop_2:
   LDA.w $18CB,x                         ; $26CBED
   STA.w $198B,x                         ; $26CBF0
   DEX                                   ; $26CBF3
-  BPL CODE_26CBED                       ; $26CBF4
-CODE_26CBF6:
+  BPL SMB3_BattleMode_Frame_Loop_2      ; $26CBF4
+SMB3_BattleMode_Frame_Check76:
   LDA.w $0076                           ; $26CBF6
   BEQ SMB3_BattleMode_RunState0075_Long ; $26CBF9
   LDX.b #$0E                            ; $26CBFB
   LDA.b #$FF                            ; $26CBFD
-CODE_26CBFF:
+SMB3_BattleMode_Frame_Loop_3:
   STA.w $18CB,x                         ; $26CBFF
   DEX                                   ; $26CC02
-  BPL CODE_26CBFF                       ; $26CC03
+  BPL SMB3_BattleMode_Frame_Loop_3      ; $26CC03
 SMB3_BattleMode_RunState0075_Long:
   JSR SMB3_BattleMode_RunState0075      ; $26CC05
   RTL                                   ; $26CC08
@@ -2084,8 +2084,8 @@ SMB3_BattleMode_RunState0075:
   LDA.w $0075                           ; $26CC09  dw table $26:CC11: setup / play
   ASL                                   ; $26CC0C
   TAX                                   ; $26CC0D
-  JMP (DATA_26CC11,x)                   ; $26CC0E
-DATA_26CC11:
+  JMP (SMB3_BattleMode_RunState0075_Ptrs,x); $26CC0E
+SMB3_BattleMode_RunState0075_Ptrs:
   dw SMB3_BattleMode_Setup              ; $26CC11
   dw SMB3_BattleMode_Play               ; $26CC13
 
@@ -2104,19 +2104,19 @@ SMB3_BattleMode_Setup:
   STA.b $8E                             ; $26CC2B
   LDY.w #$0200                          ; $26CC2D
   LDA.w #$0000                          ; $26CC30
-CODE_26CC33:
+SMB3_BattleMode_Setup_Loop:
   STA.w $1800,y                         ; $26CC33
   DEY                                   ; $26CC36
   DEY                                   ; $26CC37
-  BPL CODE_26CC33                       ; $26CC38
+  BPL SMB3_BattleMode_Setup_Loop        ; $26CC38
   SEP.b #$30                            ; $26CC3A
   LDA.w $1F26                           ; $26CC3C
-  BNE CODE_26CC4C                       ; $26CC3F
+  BNE SMB3_BattleMode_Setup_Set19E0     ; $26CC3F
   STZ.w $1A69                           ; $26CC41
   LDA.b #$04                            ; $26CC44
   STA.w $1A68                           ; $26CC46
   STZ.w $1A67                           ; $26CC49
-CODE_26CC4C:
+SMB3_BattleMode_Setup_Set19E0:
   LDA.b #$FF                            ; $26CC4C
   STA.w $19E0                           ; $26CC4E
   STA.w $19E1                           ; $26CC51
@@ -2185,41 +2185,41 @@ SMB3_BattleMode_PickRandomSpot:
   STA.b $00                             ; $26CCEB
   JSL SMB3_2P_Random                    ; $26CCED
   AND.b #$03                            ; $26CCF1
-  BEQ CODE_26CD18                       ; $26CCF3
+  BEQ SMB3_BattleMode_PickRandomSpot_CheckTemp00; $26CCF3
   CMP.b #$03                            ; $26CCF5
-  BEQ CODE_26CD18                       ; $26CCF7
+  BEQ SMB3_BattleMode_PickRandomSpot_CheckTemp00; $26CCF7
   LDA.b $00                             ; $26CCF9
   CMP.b #$0A                            ; $26CCFB
-  BCC CODE_26CD0A                       ; $26CCFD
+  BCC SMB3_BattleMode_PickRandomSpot_Test; $26CCFD
   CLC                                   ; $26CCFF
   ADC.b #$04                            ; $26CD00
-CODE_26CD02:
+SMB3_BattleMode_PickRandomSpot_SetTemp02:
   PHA                                   ; $26CD02
   LDA.b #$70                            ; $26CD03
   STA.b $02                             ; $26CD05
   PLA                                   ; $26CD07
-  BRA CODE_26CD28                       ; $26CD08
-CODE_26CD0A:
+  BRA SMB3_BattleMode_PickRandomSpot_SetTemp01; $26CD08
+SMB3_BattleMode_PickRandomSpot_Test:
   CMP.b #$02                            ; $26CD0A
-  BCC CODE_26CD02                       ; $26CD0C
+  BCC SMB3_BattleMode_PickRandomSpot_SetTemp02; $26CD0C
   PHA                                   ; $26CD0E
   LDA.b #$60                            ; $26CD0F
   STA.b $02                             ; $26CD11
   PLA                                   ; $26CD13
   INC                                   ; $26CD14
   INC                                   ; $26CD15
-  BRA CODE_26CD28                       ; $26CD16
-CODE_26CD18:
+  BRA SMB3_BattleMode_PickRandomSpot_SetTemp01; $26CD16
+SMB3_BattleMode_PickRandomSpot_CheckTemp00:
   LSR                                   ; $26CD18
   TAY                                   ; $26CD19
   LDA.w $ED15,y                         ; $26CD1A
   STA.b $02                             ; $26CD1D
   LDA.b $00                             ; $26CD1F
   CMP.b #$06                            ; $26CD21
-  BCC CODE_26CD28                       ; $26CD23
+  BCC SMB3_BattleMode_PickRandomSpot_SetTemp01; $26CD23
   CLC                                   ; $26CD25
   ADC.b #$04                            ; $26CD26
-CODE_26CD28:
+SMB3_BattleMode_PickRandomSpot_SetTemp01:
   ASL                                   ; $26CD28
   ASL                                   ; $26CD29
   ASL                                   ; $26CD2A
@@ -2229,16 +2229,16 @@ CODE_26CD28:
 
 SMB3_Unref_ShuffleSlots:
   LDX.b #$0D                            ; $26CD2F  random order of 5 slots via $25:F805, tables $26:EC94/$26:ECA2
-CODE_26CD31:
+SMB3_Unref_ShuffleSlots_Loop:
   TXA                                   ; $26CD31
   STA.b $00,x                           ; $26CD32
   DEX                                   ; $26CD34
-  BPL CODE_26CD31                       ; $26CD35
+  BPL SMB3_Unref_ShuffleSlots_Loop      ; $26CD35
   LDA.b #$FF                            ; $26CD37
   STA.b $0E                             ; $26CD39
   STA.b $0F                             ; $26CD3B
   LDX.b #$04                            ; $26CD3D
-CODE_26CD3F:
+SMB3_Unref_ShuffleSlots_Loop_2:
   JSR SMB3_Unref_PickUnusedRandomSlot   ; $26CD3F
   TAY                                   ; $26CD42
   LDA.w $EC94,y                         ; $26CD43
@@ -2250,7 +2250,7 @@ CODE_26CD3F:
   LDA.b #$0B                            ; $26CD54
   STA.w $18BB,x                         ; $26CD56
   DEX                                   ; $26CD59
-  BPL CODE_26CD3F                       ; $26CD5A
+  BPL SMB3_Unref_ShuffleSlots_Loop_2    ; $26CD5A
   RTS                                   ; $26CD5C
 
 SMB3_Unref_PickUnusedRandomSlot:
@@ -2267,7 +2267,7 @@ SMB3_Unref_PickUnusedRandomSlot:
 
 SMB3_Unref_InitSlots1802:
   LDX.b #$04                            ; $26CD71  5 slots from $26:ECB0/$26:ECB5, JSR $26:DD0B
-CODE_26CD73:
+SMB3_Unref_InitSlots1802_Loop:
   INC.w $1802,x                         ; $26CD73
   LDA.b #$0B                            ; $26CD76
   STA.w $18BB,x                         ; $26CD78
@@ -2277,7 +2277,7 @@ CODE_26CD73:
   STA.w $1824,x                         ; $26CD84
   JSR SMB3_BattleMode_ClearObjectState  ; $26CD87
   DEX                                   ; $26CD8A
-  BPL CODE_26CD73                       ; $26CD8B
+  BPL SMB3_Unref_InitSlots1802_Loop     ; $26CD8B
   RTS                                   ; $26CD8D
 SMB3_BattleMode_Play:
   JSR SMB3_BattleMode_DrawCards         ; $26CD8E  per-frame list of updates
@@ -2298,13 +2298,13 @@ SMB3_BattleMode_Play:
 SMB3_Unref_BattleTimer1941:
   LDA.b $15                             ; $26CDC4  every 8 frames INC $1941; on wrap $078C = 1 and a JMP in place of the live round end
   AND.b #$07                            ; $26CDC6
-  BNE CODE_26CDD7                       ; $26CDC8
+  BNE SMB3_Unref_BattleTimer1941_Return ; $26CDC8
   INC.w $1941                           ; $26CDCA
-  BNE CODE_26CDD7                       ; $26CDCD
+  BNE SMB3_Unref_BattleTimer1941_Return ; $26CDCD
   LDA.b #$01                            ; $26CDCF
   STA.w $078C                           ; $26CDD1
   JMP SMB3_BattleMode_EndBattle         ; $26CDD4
-CODE_26CDD7:
+SMB3_Unref_BattleTimer1941_Return:
   RTS                                   ; $26CDD7
 
 SMB3_Unref_BattleLaunchObject:
@@ -2314,23 +2314,23 @@ SMB3_Unref_BattleLaunchObject:
   ORA.w $18CC                           ; $26CDDF
   ORA.w $1930                           ; $26CDE2
   ORA.w $0076                           ; $26CDE5
-  BNE CODE_26CDF4                       ; $26CDE8
+  BNE SMB3_Unref_BattleLaunchObject_Return; $26CDE8
   LDX.b #$09                            ; $26CDEA
-CODE_26CDEC:
+SMB3_Unref_BattleLaunchObject_Loop:
   LDA.w $1802,x                         ; $26CDEC
-  BEQ CODE_26CDF5                       ; $26CDEF
+  BEQ SMB3_Unref_BattleLaunchObject_Inc1802; $26CDEF
   DEX                                   ; $26CDF1
-  BPL CODE_26CDEC                       ; $26CDF2
-CODE_26CDF4:
+  BPL SMB3_Unref_BattleLaunchObject_Loop; $26CDF2
+SMB3_Unref_BattleLaunchObject_Return:
   RTS                                   ; $26CDF4
-CODE_26CDF5:
+SMB3_Unref_BattleLaunchObject_Inc1802:
   INC.w $1802,x                         ; $26CDF5
   LDY.b #$0B                            ; $26CDF8
   LDA.w $192D                           ; $26CDFA
   AND.b #$1C                            ; $26CDFD
-  BNE CODE_26CE03                       ; $26CDFF
+  BNE SMB3_Unref_BattleLaunchObject_Set18BB; $26CDFF
   LDY.b #$09                            ; $26CE01
-CODE_26CE03:
+SMB3_Unref_BattleLaunchObject_Set18BB:
   TYA                                   ; $26CE03
   STA.w $18BB,x                         ; $26CE04
   LDA.b #$B0                            ; $26CE07
@@ -2355,28 +2355,28 @@ SMB3_BattleMode_UseCard:
   LDX.b #$02                            ; $26CE33  first non-empty card of the slot's player -> object of type card+$0B in slot $0B/$0A
   TXY                                   ; $26CE35
   LDA.w $190E                           ; $26CE36
-  BEQ CODE_26CE3D                       ; $26CE39
+  BEQ SMB3_BattleMode_UseCard_Loop      ; $26CE39
   LDY.b #$25                            ; $26CE3B
-CODE_26CE3D:
+SMB3_BattleMode_UseCard_Loop:
   STY.b $00                             ; $26CE3D
   LDA.w $1D9C,y                         ; $26CE3F
-  BNE CODE_26CE4C                       ; $26CE42
+  BNE SMB3_BattleMode_UseCard_Load0B    ; $26CE42
   DEY                                   ; $26CE44
   DEX                                   ; $26CE45
-  BPL CODE_26CE3D                       ; $26CE46
+  BPL SMB3_BattleMode_UseCard_Loop      ; $26CE46
   LDX.w $190E                           ; $26CE48
   RTS                                   ; $26CE4B
-CODE_26CE4C:
+SMB3_BattleMode_UseCard_Load0B:
   LDX.b #$0B                            ; $26CE4C
-CODE_26CE4E:
+SMB3_BattleMode_UseCard_Loop_2:
   LDA.w $1802,x                         ; $26CE4E
-  BEQ CODE_26CE5C                       ; $26CE51
+  BEQ SMB3_BattleMode_UseCard_Set18BB   ; $26CE51
   DEX                                   ; $26CE53
   CPX.b #$0A                            ; $26CE54
-  BNE CODE_26CE4E                       ; $26CE56
+  BNE SMB3_BattleMode_UseCard_Loop_2    ; $26CE56
   LDX.w $190E                           ; $26CE58
   RTS                                   ; $26CE5B
-CODE_26CE5C:
+SMB3_BattleMode_UseCard_Set18BB:
   LDA.w $1D9C,y                         ; $26CE5C
   TAY                                   ; $26CE5F
   CLC                                   ; $26CE60
@@ -2394,19 +2394,19 @@ CODE_26CE5C:
   STA.w $1824,x                         ; $26CE7F
   ASL                                   ; $26CE82
   LDA.b #$06                            ; $26CE83
-  BCC CODE_26CE89                       ; $26CE85
+  BCC SMB3_BattleMode_UseCard_Set1846   ; $26CE85
   LDA.b #$FA                            ; $26CE87
-CODE_26CE89:
+SMB3_BattleMode_UseCard_Set1846:
   STA.w $1846,x                         ; $26CE89
   LDA.w $1811,y                         ; $26CE8C
   STA.w $1813,x                         ; $26CE8F
   LDA.w $19AB,y                         ; $26CE92
-  BNE CODE_26CEA0                       ; $26CE95
+  BNE SMB3_BattleMode_UseCard_Clear1944 ; $26CE95
   LDA.w $1813,x                         ; $26CE97
   CLC                                   ; $26CE9A
   ADC.b #$10                            ; $26CE9B
   STA.w $1813,x                         ; $26CE9D
-CODE_26CEA0:
+SMB3_BattleMode_UseCard_Clear1944:
   STZ.w $1944,x                         ; $26CEA0
   LDA.b #$20                            ; $26CEA3
   STA.w $18E9,x                         ; $26CEA5
@@ -2416,86 +2416,86 @@ CODE_26CEA0:
 SMB3_BattleMode_ProcessInput:
   JSL SMB3_GetPlayerInput               ; $26CEAC  as SMB3_2P_ProcessInput
   LDA.w $1930                           ; $26CEB0
-  BEQ CODE_26CEBC                       ; $26CEB3
+  BEQ SMB3_BattleMode_ProcessInput_Load01; $26CEB3
   STZ.w $0076                           ; $26CEB5
   STZ.b $F2                             ; $26CEB8
   STZ.b $F3                             ; $26CEBA
-CODE_26CEBC:
+SMB3_BattleMode_ProcessInput_Load01:
   LDX.b #$01                            ; $26CEBC
-CODE_26CEBE:
+SMB3_BattleMode_ProcessInput_Loop:
   STX.w $190E                           ; $26CEBE
   LDA.b $F2,x                           ; $26CEC1
   AND.b #$03                            ; $26CEC3
   CMP.b #$03                            ; $26CEC5
-  BNE CODE_26CECB                       ; $26CEC7
+  BNE SMB3_BattleMode_ProcessInput_CheckJoyHeldAll; $26CEC7
   DEC.b $F2,x                           ; $26CEC9
-CODE_26CECB:
+SMB3_BattleMode_ProcessInput_CheckJoyHeldAll:
   LDA.b $F2,x                           ; $26CECB
   AND.b #$0C                            ; $26CECD
   CMP.b #$0C                            ; $26CECF
-  BNE CODE_26CED9                       ; $26CED1
+  BNE SMB3_BattleMode_ProcessInput_Check76; $26CED1
   LDA.b $F2,x                           ; $26CED3
   AND.b #$F7                            ; $26CED5
   STA.b $F2,x                           ; $26CED7
-CODE_26CED9:
+SMB3_BattleMode_ProcessInput_Check76:
   LDA.w $0076                           ; $26CED9
-  BNE CODE_26CEEE                       ; $26CEDC
+  BNE SMB3_BattleMode_ProcessInput_CallBattleMode_UpdatePlayer; $26CEDC
   LDA.w $18E7,x                         ; $26CEDE
-  BEQ CODE_26CEE6                       ; $26CEE1
+  BEQ SMB3_BattleMode_ProcessInput_Check1989; $26CEE1
   DEC.w $18E7,x                         ; $26CEE3
-CODE_26CEE6:
+SMB3_BattleMode_ProcessInput_Check1989:
   LDA.w $1989,x                         ; $26CEE6
-  BEQ CODE_26CEEE                       ; $26CEE9
+  BEQ SMB3_BattleMode_ProcessInput_CallBattleMode_UpdatePlayer; $26CEE9
   DEC.w $1989,x                         ; $26CEEB
-CODE_26CEEE:
+SMB3_BattleMode_ProcessInput_CallBattleMode_UpdatePlayer:
   JSR SMB3_BattleMode_UpdatePlayer      ; $26CEEE
   STZ.w $193F,x                         ; $26CEF1
   DEX                                   ; $26CEF4
-  BPL CODE_26CEBE                       ; $26CEF5
+  BPL SMB3_BattleMode_ProcessInput_Loop ; $26CEF5
   LDA.w $0076                           ; $26CEF7
-  BNE CODE_26CEFF                       ; $26CEFA
+  BNE SMB3_BattleMode_ProcessInput_Call2P_SetupPlayerTileDMA; $26CEFA
   JSR SMB3_BattleMode_CheckPlayersTouch ; $26CEFC
-CODE_26CEFF:
+SMB3_BattleMode_ProcessInput_Call2P_SetupPlayerTileDMA:
   JSL SMB3_2P_SetupPlayerTileDMA        ; $26CEFF
   RTS                                   ; $26CF03
 
 SMB3_BattleMode_UpdatePlayer:
   LDA.w $1930                           ; $26CF04  timers $18CB,x, then player state $1800,x via $26:CFE8
-  BEQ CODE_26CF0C                       ; $26CF07
+  BEQ SMB3_BattleMode_UpdatePlayer_Check18CB; $26CF07
   JMP SMB3_BattleMode_UpdatePlayer_RoundOver; $26CF09
-CODE_26CF0C:
+SMB3_BattleMode_UpdatePlayer_Check18CB:
   LDA.w $18CB,x                         ; $26CF0C
-  BEQ CODE_26CF19                       ; $26CF0F
+  BEQ SMB3_BattleMode_UpdatePlayer_Check1800; $26CF0F
   DEC.w $18CB,x                         ; $26CF11
-  BEQ CODE_26CF19                       ; $26CF14
+  BEQ SMB3_BattleMode_UpdatePlayer_Check1800; $26CF14
   JMP SMB3_BattleMode_UpdatePlayer_Frozen; $26CF16
-CODE_26CF19:
+SMB3_BattleMode_UpdatePlayer_Check1800:
   LDA.w $1800,x                         ; $26CF19
-  BEQ CODE_26CF26                       ; $26CF1C
+  BEQ SMB3_BattleMode_UpdatePlayer_Check19C0; $26CF1C
   LDA.w $1A28                           ; $26CF1E
-  BEQ CODE_26CF26                       ; $26CF21
+  BEQ SMB3_BattleMode_UpdatePlayer_Check19C0; $26CF21
   JMP SMB3_BattleMode_UpdatePlayer_SkipState; $26CF23
-CODE_26CF26:
+SMB3_BattleMode_UpdatePlayer_Check19C0:
   LDA.w $19C0                           ; $26CF26
-  BEQ CODE_26CF80                       ; $26CF29
+  BEQ SMB3_BattleMode_UpdatePlayer_Check19AF; $26CF29
   TXA                                   ; $26CF2B
-  BEQ CODE_26CF31                       ; $26CF2C
+  BEQ SMB3_BattleMode_UpdatePlayer_Check19C0_2; $26CF2C
   JMP SMB3_BattleMode_UpdatePlayer_SkipState; $26CF2E
-CODE_26CF31:
+SMB3_BattleMode_UpdatePlayer_Check19C0_2:
   LDA.w $19C0                           ; $26CF31
   AND.b #$03                            ; $26CF34
-  BNE CODE_26CF7A                       ; $26CF36
+  BNE SMB3_BattleMode_UpdatePlayer_Dec19C0; $26CF36
   LDA.w $19AB                           ; $26CF38
   EOR.w $19AC                           ; $26CF3B
-  BEQ CODE_26CF50                       ; $26CF3E
+  BEQ SMB3_BattleMode_UpdatePlayer_Set1822; $26CF3E
   LDA.w $19AB                           ; $26CF40
   PHA                                   ; $26CF43
   LDA.w $19AC                           ; $26CF44
   STA.w $19AB                           ; $26CF47
   PLA                                   ; $26CF4A
   STA.w $19AC                           ; $26CF4B
-  BRA CODE_26CF7A                       ; $26CF4E
-CODE_26CF50:
+  BRA SMB3_BattleMode_UpdatePlayer_Dec19C0; $26CF4E
+SMB3_BattleMode_UpdatePlayer_Set1822:
   LDA.w $1822                           ; $26CF50
   PHA                                   ; $26CF53
   LDA.w $1823                           ; $26CF54
@@ -2514,29 +2514,29 @@ CODE_26CF50:
   STA.w $1942                           ; $26CF73
   PLA                                   ; $26CF76
   STA.w $1943                           ; $26CF77
-CODE_26CF7A:
+SMB3_BattleMode_UpdatePlayer_Dec19C0:
   DEC.w $19C0                           ; $26CF7A
   JMP SMB3_BattleMode_UpdatePlayer_SkipState; $26CF7D
-CODE_26CF80:
+SMB3_BattleMode_UpdatePlayer_Check19AF:
   LDA.w $19AF                           ; $26CF80
   ORA.w $19B0                           ; $26CF83
-  BNE CODE_26CFCA                       ; $26CF86
+  BNE SMB3_BattleMode_UpdatePlayer_SkipState_Check193F; $26CF86
   LDY.w $1930                           ; $26CF88
-  BEQ CODE_26CFDF                       ; $26CF8B
+  BEQ SMB3_BattleMode_UpdatePlayer_RoundOver_Read1800; $26CF8B
 
 SMB3_BattleMode_UpdatePlayer_RoundOver:
   TXA                                   ; $26CF8D  $1930 countdown; player 0 runs the animation and counts down
-  BEQ CODE_26CF99                       ; $26CF8E
+  BEQ SMB3_BattleMode_UpdatePlayer_RoundOver_CallBattleMode_RoundOverAnim; $26CF8E
   LDA.w $1800,x                         ; $26CF90
   CMP.b #$02                            ; $26CF93
-  BEQ CODE_26CFDF                       ; $26CF95
+  BEQ SMB3_BattleMode_UpdatePlayer_RoundOver_Read1800; $26CF95
   BRA SMB3_BattleMode_UpdatePlayer_Frozen; $26CF97
-CODE_26CF99:
+SMB3_BattleMode_UpdatePlayer_RoundOver_CallBattleMode_RoundOverAnim:
   JSR SMB3_BattleMode_RoundOverAnim     ; $26CF99
   DEC.w $1930                           ; $26CF9C
   LDA.w $1800                           ; $26CF9F
   CMP.b #$02                            ; $26CFA2
-  BEQ CODE_26CFDF                       ; $26CFA4
+  BEQ SMB3_BattleMode_UpdatePlayer_RoundOver_Read1800; $26CFA4
   LDA.w $1930                           ; $26CFA6
   BNE SMB3_BattleMode_UpdatePlayer_Frozen; $26CFA9
   INC.w $1930                           ; $26CFAB
@@ -2546,36 +2546,36 @@ SMB3_BattleMode_EndBattle:
   LDA.b #$01                            ; $26CFB1  $14 = 1, $75 = 0
   STA.w $0014                           ; $26CFB3
   STZ.w $0075                           ; $26CFB6
-CODE_26CFB9:
+SMB3_BattleMode_EndBattle_Return:
   RTS                                   ; $26CFB9
 
 SMB3_BattleMode_UpdatePlayer_Frozen:
   LDA.w $1800,x                         ; $26CFBA
-  BEQ CODE_26CFB9                       ; $26CFBD
+  BEQ SMB3_BattleMode_EndBattle_Return  ; $26CFBD
 
 SMB3_BattleMode_UpdatePlayer_SkipState:
   LDA.w $0076                           ; $26CFBF  snaps Y ($1811 & $F8 + $193F) and runs SMB3_BattleMode_PlayerAnimate
   ORA.w $1930                           ; $26CFC2
   ORA.w $19C0                           ; $26CFC5
-  BEQ CODE_26CFDB                       ; $26CFC8
-CODE_26CFCA:
+  BEQ SMB3_BattleMode_UpdatePlayer_SkipState_CallBattleMode_PlayerAnimate; $26CFC8
+SMB3_BattleMode_UpdatePlayer_SkipState_Check193F:
   LDA.w $193F,x                         ; $26CFCA
-  BEQ CODE_26CFDB                       ; $26CFCD
+  BEQ SMB3_BattleMode_UpdatePlayer_SkipState_CallBattleMode_PlayerAnimate; $26CFCD
   LDA.w $1811,x                         ; $26CFCF
   AND.b #$F8                            ; $26CFD2
   CLC                                   ; $26CFD4
   ADC.w $193F,x                         ; $26CFD5
   STA.w $1811,x                         ; $26CFD8
-CODE_26CFDB:
+SMB3_BattleMode_UpdatePlayer_SkipState_CallBattleMode_PlayerAnimate:
   JSR SMB3_BattleMode_PlayerAnimate     ; $26CFDB
   RTS                                   ; $26CFDE
-CODE_26CFDF:
+SMB3_BattleMode_UpdatePlayer_RoundOver_Read1800:
   TXY                                   ; $26CFDF
   LDA.w $1800,x                         ; $26CFE0
   ASL                                   ; $26CFE3
   TAX                                   ; $26CFE4
-  JMP (DATA_26CFE8,x)                   ; $26CFE5
-DATA_26CFE8:
+  JMP (SMB3_BattleMode_UpdatePlayer_RoundOver_Ptrs,x); $26CFE5
+SMB3_BattleMode_UpdatePlayer_RoundOver_Ptrs:
   dw SMB3_BattleMode_PlayerState_00     ; $26CFE8
   dw SMB3_BattleMode_PlayerState_01     ; $26CFEA
   dw SMB3_BattleMode_PlayerState_02     ; $26CFEC
@@ -2583,13 +2583,13 @@ DATA_26CFE8:
 SMB3_BattleMode_PlayerState_00:
   TYX                                   ; $26CFF0
   LDY.w $18E7,x                         ; $26CFF1
-  BEQ CODE_26D000                       ; $26CFF4
+  BEQ SMB3_BattleMode_PlayerState_00_Clear1844; $26CFF4
   DEY                                   ; $26CFF6
-  BNE CODE_26D01E                       ; $26CFF7
+  BNE SMB3_BattleMode_PlayerState_00_Return; $26CFF7
   INX                                   ; $26CFF9
   STX.w $078C                           ; $26CFFA
   JMP SMB3_BattleMode_EndBattle         ; $26CFFD
-CODE_26D000:
+SMB3_BattleMode_PlayerState_00_Clear1844:
   STZ.w $1844,x                         ; $26D000
   STZ.w $1833,x                         ; $26D003
   LDA.b #$01                            ; $26D006
@@ -2602,7 +2602,7 @@ CODE_26D000:
   STA.w $1811,x                         ; $26D015
   LDA.w $ECBD,y                         ; $26D018
   STA.w $1822,x                         ; $26D01B
-CODE_26D01E:
+SMB3_BattleMode_PlayerState_00_Return:
   RTS                                   ; $26D01E
 SMB3_BattleMode_PlayerState_01:
   TYX                                   ; $26D01F
@@ -2613,132 +2613,132 @@ SMB3_BattleMode_PlayerState_01:
 SMB3_BattleMode_PlayerControl:
   LDA.w $1895,x                         ; $26D027  up/down on tile $C0 -> state 3, card use, X/Y speed from $F2
   AND.b #$04                            ; $26D02A
-  BEQ CODE_26D031                       ; $26D02C
+  BEQ SMB3_BattleMode_PlayerControl_Check18B9; $26D02C
   STZ.w $19AD,x                         ; $26D02E
-CODE_26D031:
+SMB3_BattleMode_PlayerControl_Check18B9:
   LDA.w $18B9                           ; $26D031
-  BNE CODE_26D094                       ; $26D034
+  BNE SMB3_BattleMode_PlayerControl_Check19AF; $26D034
   LDA.b $F2,x                           ; $26D036
   AND.b #$0C                            ; $26D038
-  BEQ CODE_26D094                       ; $26D03A
+  BEQ SMB3_BattleMode_PlayerControl_Check19AF; $26D03A
   BIT.w $1895,x                         ; $26D03C
-  BNE CODE_26D081                       ; $26D03F
+  BNE SMB3_BattleMode_PlayerControl_Test; $26D03F
   LDA.w $190F,x                         ; $26D041
   CMP.b #$C0                            ; $26D044
-  BNE CODE_26D094                       ; $26D046
+  BNE SMB3_BattleMode_PlayerControl_Check19AF; $26D046
   STZ.w $1844,x                         ; $26D048
   STZ.w $1833,x                         ; $26D04B
   LDA.b #$03                            ; $26D04E
   STA.w $1800,x                         ; $26D050
   LDA.w $19B3,x                         ; $26D053
-  BEQ CODE_26D07E                       ; $26D056
+  BEQ SMB3_BattleMode_PlayerControl_GoToBattleMode_DrawPlayer; $26D056
   LDA.w $19B5,x                         ; $26D058
-  BEQ CODE_26D066                       ; $26D05B
+  BEQ SMB3_BattleMode_PlayerControl_Check76; $26D05B
   LDA.b $F2,x                           ; $26D05D
   AND.b #$CF                            ; $26D05F
-  BEQ CODE_26D078                       ; $26D061
+  BEQ SMB3_BattleMode_PlayerControl_CheckFrameCounter; $26D061
   STZ.w $19B5,x                         ; $26D063
-CODE_26D066:
+SMB3_BattleMode_PlayerControl_Check76:
   LDA.w $0076                           ; $26D066
-  BNE CODE_26D078                       ; $26D069
+  BNE SMB3_BattleMode_PlayerControl_CheckFrameCounter; $26D069
   DEC.w $19B3,x                         ; $26D06B
   LDA.w $19B3,x                         ; $26D06E
   BIT.b #$01                            ; $26D071
-  BNE CODE_26D01E                       ; $26D073
+  BNE SMB3_BattleMode_PlayerState_00_Return; $26D073
   JMP SMB3_BattleMode_DrawPlayer        ; $26D075
-CODE_26D078:
+SMB3_BattleMode_PlayerControl_CheckFrameCounter:
   LDA.b $15                             ; $26D078
   BIT.b #$01                            ; $26D07A
-  BNE CODE_26D01E                       ; $26D07C
-CODE_26D07E:
+  BNE SMB3_BattleMode_PlayerState_00_Return; $26D07C
+SMB3_BattleMode_PlayerControl_GoToBattleMode_DrawPlayer:
   JMP SMB3_BattleMode_DrawPlayer        ; $26D07E
-CODE_26D081:
+SMB3_BattleMode_PlayerControl_Test:
   BIT.b #$04                            ; $26D081
-  BEQ CODE_26D094                       ; $26D083
+  BEQ SMB3_BattleMode_PlayerControl_Check19AF; $26D083
   LDA.w $19AB,x                         ; $26D085
-  BEQ CODE_26D094                       ; $26D088
+  BEQ SMB3_BattleMode_PlayerControl_Check19AF; $26D088
   LDA.b #$FF                            ; $26D08A
   STA.w $19AD,x                         ; $26D08C
   STZ.w $1833,x                         ; $26D08F
   STZ.b $F2,x                           ; $26D092
-CODE_26D094:
+SMB3_BattleMode_PlayerControl_Check19AF:
   LDA.w $19AF                           ; $26D094
   ORA.w $19B0                           ; $26D097
-  BNE CODE_26D0AF                       ; $26D09A
+  BNE SMB3_BattleMode_PlayerControl_ClearJoyHeldAll; $26D09A
   LDA.b $F2,x                           ; $26D09C
-  BEQ CODE_26D0A3                       ; $26D09E
+  BEQ SMB3_BattleMode_PlayerControl_Check18B5; $26D09E
   STZ.w $190A,x                         ; $26D0A0
-CODE_26D0A3:
+SMB3_BattleMode_PlayerControl_Check18B5:
   LDA.w $18B5,x                         ; $26D0A3
-  BEQ CODE_26D0B3                       ; $26D0A6
+  BEQ SMB3_BattleMode_PlayerControl_CheckJoyHeldAll; $26D0A6
   CMP.b #$08                            ; $26D0A8
-  BNE CODE_26D0AF                       ; $26D0AA
+  BNE SMB3_BattleMode_PlayerControl_ClearJoyHeldAll; $26D0AA
   JSR SMB3_BattleMode_UseCard           ; $26D0AC
-CODE_26D0AF:
+SMB3_BattleMode_PlayerControl_ClearJoyHeldAll:
   STZ.b $F2,x                           ; $26D0AF
   STZ.b $F6,x                           ; $26D0B1
-CODE_26D0B3:
+SMB3_BattleMode_PlayerControl_CheckJoyHeldAll:
   LDA.w $19AB,x                         ; $26D0B3
   TAY                                   ; $26D0B6
   LDA.b $F2,x                           ; $26D0B7
   AND.b #$03                            ; $26D0B9
-  BEQ CODE_26D10D                       ; $26D0BB
+  BEQ SMB3_BattleMode_PlayerControl_SetXSpeed_Check1895; $26D0BB
   STA.w $1864,x                         ; $26D0BD
   LSR                                   ; $26D0C0
-  BCC CODE_26D0E7                       ; $26D0C1
+  BCC SMB3_BattleMode_PlayerControl_CheckJoyHeldAll_2; $26D0C1
   LDA.b $F2,x                           ; $26D0C3
   AND.b #$40                            ; $26D0C5
-  BEQ CODE_26D0D5                       ; $26D0C7
+  BEQ SMB3_BattleMode_PlayerControl_Check1844; $26D0C7
   LDA.w $1844,x                         ; $26D0C9
   CMP.w $ED2E,y                         ; $26D0CC
-  BPL CODE_26D0D2                       ; $26D0CF
+  BPL SMB3_BattleMode_PlayerControl_GoToBattleMode_PlayerControl_SetXSpeed; $26D0CF
   INC                                   ; $26D0D1
-CODE_26D0D2:
+SMB3_BattleMode_PlayerControl_GoToBattleMode_PlayerControl_SetXSpeed:
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D0D2
-CODE_26D0D5:
+SMB3_BattleMode_PlayerControl_Check1844:
   LDA.w $1844,x                         ; $26D0D5
   CMP.w $ED2A,y                         ; $26D0D8
-  BEQ CODE_26D0E4                       ; $26D0DB
-  BPL CODE_26D0E3                       ; $26D0DD
+  BEQ SMB3_BattleMode_PlayerControl_GoToBattleMode_PlayerControl_SetXSpeed_2; $26D0DB
+  BPL SMB3_BattleMode_PlayerControl_Next; $26D0DD
   INC                                   ; $26D0DF
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D0E0
-CODE_26D0E3:
+SMB3_BattleMode_PlayerControl_Next:
   DEC                                   ; $26D0E3
-CODE_26D0E4:
+SMB3_BattleMode_PlayerControl_GoToBattleMode_PlayerControl_SetXSpeed_2:
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D0E4
-CODE_26D0E7:
+SMB3_BattleMode_PlayerControl_CheckJoyHeldAll_2:
   INY                                   ; $26D0E7
   INY                                   ; $26D0E8
   LDA.b $F2,x                           ; $26D0E9
   AND.b #$40                            ; $26D0EB
-  BEQ CODE_26D0FB                       ; $26D0ED
+  BEQ SMB3_BattleMode_PlayerControl_Check1844_2; $26D0ED
   LDA.w $1844,x                         ; $26D0EF
   CMP.w $ED2E,y                         ; $26D0F2
-  BMI CODE_26D0F8                       ; $26D0F5
+  BMI SMB3_BattleMode_PlayerControl_GoToBattleMode_PlayerControl_SetXSpeed_3; $26D0F5
   DEC                                   ; $26D0F7
-CODE_26D0F8:
+SMB3_BattleMode_PlayerControl_GoToBattleMode_PlayerControl_SetXSpeed_3:
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D0F8
-CODE_26D0FB:
+SMB3_BattleMode_PlayerControl_Check1844_2:
   LDA.w $1844,x                         ; $26D0FB
   CMP.w $ED2A,y                         ; $26D0FE
   BEQ SMB3_BattleMode_PlayerControl_SetXSpeed; $26D101
-  BMI CODE_26D109                       ; $26D103
+  BMI SMB3_BattleMode_PlayerControl_Next_2; $26D103
   DEC                                   ; $26D105
   JMP SMB3_BattleMode_PlayerControl_SetXSpeed; $26D106
-CODE_26D109:
+SMB3_BattleMode_PlayerControl_Next_2:
   INC                                   ; $26D109
 
 SMB3_BattleMode_PlayerControl_SetXSpeed:
   STA.w $1844,x                         ; $26D10A  A -> $1844,x
-CODE_26D10D:
+SMB3_BattleMode_PlayerControl_SetXSpeed_Check1895:
   LDA.w $1895,x                         ; $26D10D
   AND.b #$04                            ; $26D110
-  BEQ CODE_26D119                       ; $26D112
+  BEQ SMB3_BattleMode_PlayerControl_SetXSpeed_GoToBattleMode_PlayerControl_Move; $26D112
   LDA.w $1833,x                         ; $26D114
-  BPL CODE_26D11C                       ; $26D117
-CODE_26D119:
+  BPL SMB3_BattleMode_PlayerControl_SetXSpeed_Set1811; $26D117
+SMB3_BattleMode_PlayerControl_SetXSpeed_GoToBattleMode_PlayerControl_Move:
   JMP SMB3_BattleMode_PlayerControl_Move; $26D119
-CODE_26D11C:
+SMB3_BattleMode_PlayerControl_SetXSpeed_Set1811:
   LDA.w $1811,x                         ; $26D11C
   AND.b #$F8                            ; $26D11F
   CLC                                   ; $26D121
@@ -2748,31 +2748,31 @@ CODE_26D11C:
   STZ.w $18F6,x                         ; $26D12B
   LDY.w $18F8,x                         ; $26D12E
   CPY.b #$C2                            ; $26D131
-  BNE CODE_26D15C                       ; $26D133
+  BNE SMB3_BattleMode_PlayerControl_SetXSpeed_Check18BA; $26D133
   STZ.w $19B5,x                         ; $26D135
   LDA.w $1895,x                         ; $26D138
   AND.b #$C0                            ; $26D13B
   LDY.b #$08                            ; $26D13D
   CMP.b #$C0                            ; $26D13F
-  BEQ CODE_26D14F                       ; $26D141
+  BEQ SMB3_BattleMode_PlayerControl_SetXSpeed_Check1822; $26D141
   CMP.b #$80                            ; $26D143
-  BEQ CODE_26D149                       ; $26D145
+  BEQ SMB3_BattleMode_PlayerControl_SetXSpeed_Set1844; $26D145
   LDY.b #$F8                            ; $26D147
-CODE_26D149:
+SMB3_BattleMode_PlayerControl_SetXSpeed_Set1844:
   TYA                                   ; $26D149
   STA.w $1844,x                         ; $26D14A
-  BRA CODE_26D161                       ; $26D14D
-CODE_26D14F:
+  BRA SMB3_BattleMode_PlayerControl_SetXSpeed_Clear19B5; $26D14D
+SMB3_BattleMode_PlayerControl_SetXSpeed_Check1822:
   LDY.b #$04                            ; $26D14F
   LDA.w $1822,x                         ; $26D151
   AND.b #$08                            ; $26D154
-  BEQ CODE_26D149                       ; $26D156
+  BEQ SMB3_BattleMode_PlayerControl_SetXSpeed_Set1844; $26D156
   LDY.b #$FC                            ; $26D158
-  BRA CODE_26D149                       ; $26D15A
-CODE_26D15C:
+  BRA SMB3_BattleMode_PlayerControl_SetXSpeed_Set1844; $26D15A
+SMB3_BattleMode_PlayerControl_SetXSpeed_Check18BA:
   LDY.w $18BA                           ; $26D15C
-  BEQ CODE_26D173                       ; $26D15F
-CODE_26D161:
+  BEQ SMB3_BattleMode_PlayerControl_SetXSpeed_CheckJoyPressedAll; $26D15F
+SMB3_BattleMode_PlayerControl_SetXSpeed_Clear19B5:
   STZ.w $19B5,x                         ; $26D161
   LDA.b #$12                            ; $26D164
   STA.w $18B5,x                         ; $26D166
@@ -2780,22 +2780,22 @@ CODE_26D161:
   STA.w $1200                           ; $26D16B
   LDA.b #$C8                            ; $26D16E
   JMP SMB3_BattleMode_PlayerControl_SetYSpeed; $26D170
-CODE_26D173:
+SMB3_BattleMode_PlayerControl_SetXSpeed_CheckJoyPressedAll:
   LDA.b $F6,x                           ; $26D173
-  BPL CODE_26D199                       ; $26D175
+  BPL SMB3_BattleMode_PlayerControl_SetYSpeed_CheckJoyHeldAll; $26D175
   LDA.b $F2,x                           ; $26D177
   AND.b #$04                            ; $26D179
-  BEQ CODE_26D180                       ; $26D17B
+  BEQ SMB3_BattleMode_PlayerControl_SetXSpeed_SetSoundPort; $26D17B
   STA.w $19AD,x                         ; $26D17D
-CODE_26D180:
+SMB3_BattleMode_PlayerControl_SetXSpeed_SetSoundPort:
   LDA.b #$01                            ; $26D180
   STA.w $1201                           ; $26D182
   STA.w $18F6,x                         ; $26D185
   LDA.w $1844,x                         ; $26D188
-  BPL CODE_26D190                       ; $26D18B
+  BPL SMB3_BattleMode_PlayerControl_SetXSpeed_Next; $26D18B
   EOR.b #$FF                            ; $26D18D
   INC                                   ; $26D18F
-CODE_26D190:
+SMB3_BattleMode_PlayerControl_SetXSpeed_Next:
   LSR                                   ; $26D190
   LSR                                   ; $26D191
   TAY                                   ; $26D192
@@ -2803,32 +2803,32 @@ CODE_26D190:
 
 SMB3_BattleMode_PlayerControl_SetYSpeed:
   STA.w $1833,x                         ; $26D196  A -> $1833,x
-CODE_26D199:
+SMB3_BattleMode_PlayerControl_SetYSpeed_CheckJoyHeldAll:
   LDA.b $F2,x                           ; $26D199
   AND.b #$03                            ; $26D19B
   BNE SMB3_BattleMode_PlayerControl_Move; $26D19D
   LDA.w $1844,x                         ; $26D19F
   BEQ SMB3_BattleMode_PlayerControl_Move; $26D1A2
-  BPL CODE_26D1AC                       ; $26D1A4
+  BPL SMB3_BattleMode_PlayerControl_SetYSpeed_Set1844; $26D1A4
   INC                                   ; $26D1A6
   STA.w $1844,x                         ; $26D1A7
   BRA SMB3_BattleMode_PlayerControl_Move; $26D1AA
-CODE_26D1AC:
+SMB3_BattleMode_PlayerControl_SetYSpeed_Set1844:
   DEC                                   ; $26D1AC
   STA.w $1844,x                         ; $26D1AD
 
 SMB3_BattleMode_PlayerControl_Move:
   JSR SMB3_BattleMode_ApplyXVelocity    ; $26D1B0
   LDA.w $18B7,x                         ; $26D1B3
-  BEQ CODE_26D1BD                       ; $26D1B6
+  BEQ SMB3_BattleMode_PlayerControl_Move_Check1833; $26D1B6
   DEC.w $18B7,x                         ; $26D1B8
-  BNE CODE_26D216                       ; $26D1BB
-CODE_26D1BD:
+  BNE SMB3_BattleMode_PlayerControl_Move_Return; $26D1BB
+SMB3_BattleMode_PlayerControl_Move_Check1833:
   LDY.w $1833,x                         ; $26D1BD
-  BPL CODE_26D1F4                       ; $26D1C0
+  BPL SMB3_BattleMode_PlayerControl_Move_Check19C0; $26D1C0
   LDA.w $1895,x                         ; $26D1C2
   AND.b #$08                            ; $26D1C5
-  BEQ CODE_26D1F4                       ; $26D1C7
+  BEQ SMB3_BattleMode_PlayerControl_Move_Check19C0; $26D1C7
   TYA                                   ; $26D1C9
   EOR.b #$FF                            ; $26D1CA
   LSR                                   ; $26D1CC
@@ -2840,102 +2840,102 @@ CODE_26D1BD:
   LDA.b #$0E                            ; $26D1D7
   STA.b $00                             ; $26D1D9
   LDA.w $19AB,x                         ; $26D1DB
-  BEQ CODE_26D1E9                       ; $26D1DE
+  BEQ SMB3_BattleMode_PlayerControl_Move_Set1811; $26D1DE
   LDA.w $19AD,x                         ; $26D1E0
-  BNE CODE_26D1E9                       ; $26D1E3
+  BNE SMB3_BattleMode_PlayerControl_Move_Set1811; $26D1E3
   LDA.b #$0A                            ; $26D1E5
   STA.b $00                             ; $26D1E7
-CODE_26D1E9:
+SMB3_BattleMode_PlayerControl_Move_Set1811:
   LDA.w $1811,x                         ; $26D1E9
   AND.b #$F0                            ; $26D1EC
   CLC                                   ; $26D1EE
   ADC.b $00                             ; $26D1EF
   STA.w $1811,x                         ; $26D1F1
-CODE_26D1F4:
+SMB3_BattleMode_PlayerControl_Move_Check19C0:
   LDA.w $19C0                           ; $26D1F4
-  BNE CODE_26D1FC                       ; $26D1F7
+  BNE SMB3_BattleMode_PlayerControl_Move_Check1833_2; $26D1F7
   JSR SMB3_BattleMode_ApplyYVelocity    ; $26D1F9
-CODE_26D1FC:
+SMB3_BattleMode_PlayerControl_Move_Check1833_2:
   LDA.w $1833,x                         ; $26D1FC
-  BMI CODE_26D205                       ; $26D1FF
+  BMI SMB3_BattleMode_PlayerControl_Move_Check1833_3; $26D1FF
   CMP.b #$40                            ; $26D201
-  BCS CODE_26D216                       ; $26D203
-CODE_26D205:
+  BCS SMB3_BattleMode_PlayerControl_Move_Return; $26D203
+SMB3_BattleMode_PlayerControl_Move_Check1833_3:
   LDA.w $1833,x                         ; $26D205
-  BPL CODE_26D20E                       ; $26D208
+  BPL SMB3_BattleMode_PlayerControl_Move_Next; $26D208
   LDY.b $F2,x                           ; $26D20A
-  BMI CODE_26D211                       ; $26D20C
-CODE_26D20E:
+  BMI SMB3_BattleMode_PlayerControl_Move_Set1833; $26D20C
+SMB3_BattleMode_PlayerControl_Move_Next:
   CLC                                   ; $26D20E
   ADC.b #$03                            ; $26D20F
-CODE_26D211:
+SMB3_BattleMode_PlayerControl_Move_Set1833:
   INC                                   ; $26D211
   INC                                   ; $26D212
   STA.w $1833,x                         ; $26D213
-CODE_26D216:
+SMB3_BattleMode_PlayerControl_Move_Return:
   RTS                                   ; $26D216
 
 SMB3_BattleMode_PlayerAnimate:
   LDA.w $1930                           ; $26D217  walking/skid frame $8D; during $1930 only the player in $078C bit 0 moves
-  BEQ CODE_26D251                       ; $26D21A
+  BEQ SMB3_BattleMode_PlayerAnimate_Check19AB; $26D21A
   TXA                                   ; $26D21C
   EOR.w $078C                           ; $26D21D
   AND.b #$01                            ; $26D220
-  BNE CODE_26D251                       ; $26D222
+  BNE SMB3_BattleMode_PlayerAnimate_Check19AB; $26D222
   LDA.w $1895,x                         ; $26D224
   BIT.b #$04                            ; $26D227
-  BEQ CODE_26D24E                       ; $26D229
+  BEQ SMB3_BattleMode_PlayerAnimate_CallBattleMode_PlayerControl; $26D229
   LDA.b $8D,x                           ; $26D22B
   CMP.b #$50                            ; $26D22D
-  BEQ CODE_26D23D                       ; $26D22F
+  BEQ SMB3_BattleMode_PlayerAnimate_Set8D; $26D22F
   CMP.b #$98                            ; $26D231
-  BEQ CODE_26D23D                       ; $26D233
+  BEQ SMB3_BattleMode_PlayerAnimate_Set8D; $26D233
   CMP.b #$10                            ; $26D235
-  BEQ CODE_26D23D                       ; $26D237
+  BEQ SMB3_BattleMode_PlayerAnimate_Set8D; $26D237
   CMP.b #$58                            ; $26D239
-  BNE CODE_26D24E                       ; $26D23B
-CODE_26D23D:
+  BNE SMB3_BattleMode_PlayerAnimate_CallBattleMode_PlayerControl; $26D23B
+SMB3_BattleMode_PlayerAnimate_Set8D:
   LDA.b #$50                            ; $26D23D
   STA.b $8D,x                           ; $26D23F
   LDA.w $19AB,x                         ; $26D241
-  BNE CODE_26D24A                       ; $26D244
+  BNE SMB3_BattleMode_PlayerAnimate_CallBattleMode_DrawPlayer; $26D244
   LDA.b #$98                            ; $26D246
   STA.b $8D,x                           ; $26D248
-CODE_26D24A:
+SMB3_BattleMode_PlayerAnimate_CallBattleMode_DrawPlayer:
   JSR SMB3_BattleMode_DrawPlayer        ; $26D24A
   RTS                                   ; $26D24D
-CODE_26D24E:
+SMB3_BattleMode_PlayerAnimate_CallBattleMode_PlayerControl:
   JSR SMB3_BattleMode_PlayerControl     ; $26D24E
-CODE_26D251:
+SMB3_BattleMode_PlayerAnimate_Check19AB:
   LDY.b #$58                            ; $26D251
   LDA.w $19AB,x                         ; $26D253
-  BEQ CODE_26D25A                       ; $26D256
+  BEQ SMB3_BattleMode_PlayerAnimate_Check1844; $26D256
   LDY.b #$10                            ; $26D258
-CODE_26D25A:
+SMB3_BattleMode_PlayerAnimate_Check1844:
   LDA.w $1844,x                         ; $26D25A
-  BNE CODE_26D264                       ; $26D25D
+  BNE SMB3_BattleMode_PlayerAnimate_Load01; $26D25D
   STA.w $1855,x                         ; $26D25F
-  BEQ CODE_26D2D9                       ; $26D262
-CODE_26D264:
+  BEQ SMB3_BattleMode_PlayerAnimate_Check19AF; $26D262
+SMB3_BattleMode_PlayerAnimate_Load01:
   LDY.b #$01                            ; $26D264
   ASL                                   ; $26D266
-  BCC CODE_26D26A                       ; $26D267
+  BCC SMB3_BattleMode_PlayerAnimate_Check1864; $26D267
   INY                                   ; $26D269
-CODE_26D26A:
+SMB3_BattleMode_PlayerAnimate_Check1864:
   TYA                                   ; $26D26A
   LDY.b #$68                            ; $26D26B
   CMP.w $1864,x                         ; $26D26D
-  BNE CODE_26D2D9                       ; $26D270
+  BNE SMB3_BattleMode_PlayerAnimate_Check19AF; $26D270
   LDA.w $18CB                           ; $26D272
   ORA.w $18CC                           ; $26D275
   ORA.w $1930                           ; $26D278
   ORA.w $19C0                           ; $26D27B
-  BNE CODE_26D2A2                       ; $26D27E
+  BNE SMB3_BattleMode_PlayerAnimate_Check19AB_2; $26D27E
   LDA.w $1844,x                         ; $26D280
-  BPL CODE_26D288                       ; $26D283
+  BPL SMB3_BattleMode_PlayerAnimate_Set199C; $26D283
   EOR.b #$FF                            ; $26D285
   INC                                   ; $26D287
-CODE_26D288:
+SMB3_BattleMode_PlayerAnimate_Set199C:
   LSR                                   ; $26D288
   LSR                                   ; $26D289
   TAY                                   ; $26D28A
@@ -2943,59 +2943,59 @@ CODE_26D288:
   CLC                                   ; $26D28E
   ADC.w $ECC3,y                         ; $26D28F
   STA.w $199C,x                         ; $26D292
-  BCC CODE_26D2A2                       ; $26D295
+  BCC SMB3_BattleMode_PlayerAnimate_Check19AB_2; $26D295
   LDA.w $19AF                           ; $26D297
   ORA.w $19B0                           ; $26D29A
-  BNE CODE_26D2A2                       ; $26D29D
+  BNE SMB3_BattleMode_PlayerAnimate_Check19AB_2; $26D29D
   INC.w $199E,x                         ; $26D29F
-CODE_26D2A2:
+SMB3_BattleMode_PlayerAnimate_Check19AB_2:
   LDA.w $199E,x                         ; $26D2A2
   TAY                                   ; $26D2A5
   LDA.w $19AB,x                         ; $26D2A6
-  BNE CODE_26D2BD                       ; $26D2A9
+  BNE SMB3_BattleMode_PlayerAnimate_Test; $26D2A9
   TYA                                   ; $26D2AB
-  BEQ CODE_26D2B5                       ; $26D2AC
+  BEQ SMB3_BattleMode_PlayerAnimate_Load58; $26D2AC
   BIT.b #$01                            ; $26D2AE
-  BNE CODE_26D2B9                       ; $26D2B0
+  BNE SMB3_BattleMode_PlayerAnimate_Load60; $26D2B0
   STZ.w $199E,x                         ; $26D2B2
-CODE_26D2B5:
+SMB3_BattleMode_PlayerAnimate_Load58:
   LDY.b #$58                            ; $26D2B5
-  BRA CODE_26D2D9                       ; $26D2B7
-CODE_26D2B9:
+  BRA SMB3_BattleMode_PlayerAnimate_Check19AF; $26D2B7
+SMB3_BattleMode_PlayerAnimate_Load60:
   LDY.b #$60                            ; $26D2B9
-  BRA CODE_26D2D9                       ; $26D2BB
-CODE_26D2BD:
+  BRA SMB3_BattleMode_PlayerAnimate_Check19AF; $26D2BB
+SMB3_BattleMode_PlayerAnimate_Test:
   TYA                                   ; $26D2BD
-  BEQ CODE_26D2CF                       ; $26D2BE
+  BEQ SMB3_BattleMode_PlayerAnimate_Load10; $26D2BE
   CMP.b #$01                            ; $26D2C0
-  BEQ CODE_26D2D3                       ; $26D2C2
+  BEQ SMB3_BattleMode_PlayerAnimate_Load00; $26D2C2
   CMP.b #$02                            ; $26D2C4
-  BEQ CODE_26D2CF                       ; $26D2C6
+  BEQ SMB3_BattleMode_PlayerAnimate_Load10; $26D2C6
   CMP.b #$03                            ; $26D2C8
-  BEQ CODE_26D2D7                       ; $26D2CA
+  BEQ SMB3_BattleMode_PlayerAnimate_Load08; $26D2CA
   STZ.w $199E,x                         ; $26D2CC
-CODE_26D2CF:
+SMB3_BattleMode_PlayerAnimate_Load10:
   LDY.b #$10                            ; $26D2CF
-  BRA CODE_26D2D9                       ; $26D2D1
-CODE_26D2D3:
+  BRA SMB3_BattleMode_PlayerAnimate_Check19AF; $26D2D1
+SMB3_BattleMode_PlayerAnimate_Load00:
   LDY.b #$00                            ; $26D2D3
-  BRA CODE_26D2D9                       ; $26D2D5
-CODE_26D2D7:
+  BRA SMB3_BattleMode_PlayerAnimate_Check19AF; $26D2D5
+SMB3_BattleMode_PlayerAnimate_Load08:
   LDY.b #$08                            ; $26D2D7
-CODE_26D2D9:
+SMB3_BattleMode_PlayerAnimate_Check19AF:
   LDA.w $19AF,x                         ; $26D2D9
-  BEQ CODE_26D319                       ; $26D2DC
+  BEQ SMB3_BattleMode_PlayerAnimate_Check1895; $26D2DC
   PHA                                   ; $26D2DE
   CMP.b #$01                            ; $26D2DF
-  BNE CODE_26D2F5                       ; $26D2E1
+  BNE SMB3_BattleMode_PlayerAnimate_Check19B1; $26D2E1
   LDA.w $19B1,x                         ; $26D2E3
   STA.w $19AB,x                         ; $26D2E6
-  BNE CODE_26D2F5                       ; $26D2E9
+  BNE SMB3_BattleMode_PlayerAnimate_Check19B1; $26D2E9
   LDA.b #$61                            ; $26D2EB
   STA.w $19B3,x                         ; $26D2ED
   STA.w $19B5,x                         ; $26D2F0
-  BRA CODE_26D2F5                       ; $26D2F3
-CODE_26D2F5:
+  BRA SMB3_BattleMode_PlayerAnimate_Check19B1; $26D2F3
+SMB3_BattleMode_PlayerAnimate_Check19B1:
   PLA                                   ; $26D2F5
   LSR                                   ; $26D2F6
   LSR                                   ; $26D2F7
@@ -3003,58 +3003,58 @@ CODE_26D2F5:
   STA.b $00                             ; $26D2F9
   TAY                                   ; $26D2FB
   LDA.w $19B1,x                         ; $26D2FC
-  BNE CODE_26D307                       ; $26D2FF
+  BNE SMB3_BattleMode_PlayerAnimate_Check76; $26D2FF
   LDA.b #$0B                            ; $26D301
   SEC                                   ; $26D303
   SBC.b $00                             ; $26D304
   TAY                                   ; $26D306
-CODE_26D307:
+SMB3_BattleMode_PlayerAnimate_Check76:
   PHB                                   ; $26D307
   PHK                                   ; $26D308
   PLB                                   ; $26D309
-  LDA.w DATA_26D3F3,y                   ; $26D30A
+  LDA.w SMB3_BattleMode_PlayerAnimate_Index,y; $26D30A
   TAY                                   ; $26D30D
   PLB                                   ; $26D30E
   LDA.w $0076                           ; $26D30F
   BNE SMB3_BattleMode_PlayerAnimate_SetFrame; $26D312
   DEC.w $19AF,x                         ; $26D314
   BRA SMB3_BattleMode_PlayerAnimate_SetFrame; $26D317
-CODE_26D319:
+SMB3_BattleMode_PlayerAnimate_Check1895:
   LDA.w $1895,x                         ; $26D319
   AND.b #$04                            ; $26D31C
-  BNE CODE_26D34D                       ; $26D31E
+  BNE SMB3_BattleMode_PlayerAnimate_Check18B5; $26D31E
   LDA.w $18F6,x                         ; $26D320
-  BNE CODE_26D33E                       ; $26D323
+  BNE SMB3_BattleMode_PlayerAnimate_Check19AB_3; $26D323
   LDY.b #$60                            ; $26D325
   LDA.w $19AB,x                         ; $26D327
-  BNE CODE_26D32F                       ; $26D32A
+  BNE SMB3_BattleMode_PlayerAnimate_Check199E; $26D32A
   JMP SMB3_BattleMode_PlayerAnimate_SetFrame; $26D32C
-CODE_26D32F:
+SMB3_BattleMode_PlayerAnimate_Check199E:
   LDA.w $199E,x                         ; $26D32F
-  BEQ CODE_26D339                       ; $26D332
+  BEQ SMB3_BattleMode_PlayerAnimate_GoToBattleMode_PlayerAnimate_PickFrame; $26D332
   LDY.b #$10                            ; $26D334
   JMP SMB3_BattleMode_PlayerAnimate_PickFrame; $26D336
-CODE_26D339:
+SMB3_BattleMode_PlayerAnimate_GoToBattleMode_PlayerAnimate_PickFrame:
   LDY.b #$00                            ; $26D339
   JMP SMB3_BattleMode_PlayerAnimate_PickFrame; $26D33B
-CODE_26D33E:
+SMB3_BattleMode_PlayerAnimate_Check19AB_3:
   LDY.b #$70                            ; $26D33E
   LDA.w $19AB,x                         ; $26D340
-  BNE CODE_26D348                       ; $26D343
+  BNE SMB3_BattleMode_PlayerAnimate_GoToBattleMode_PlayerAnimate_PickFrame_2; $26D343
   JMP SMB3_BattleMode_PlayerAnimate_SetFrame; $26D345
-CODE_26D348:
+SMB3_BattleMode_PlayerAnimate_GoToBattleMode_PlayerAnimate_PickFrame_2:
   LDY.b #$20                            ; $26D348
   JMP SMB3_BattleMode_PlayerAnimate_PickFrame; $26D34A
-CODE_26D34D:
+SMB3_BattleMode_PlayerAnimate_Check18B5:
   LDA.w $18B5,x                         ; $26D34D
-  BEQ CODE_26D360                       ; $26D350
+  BEQ SMB3_BattleMode_PlayerAnimate_Check18B3; $26D350
   DEC.w $18B5,x                         ; $26D352
   LDY.b #$78                            ; $26D355
   LDA.w $19AB,x                         ; $26D357
   BEQ SMB3_BattleMode_PlayerAnimate_SetFrame; $26D35A
   LDY.b #$48                            ; $26D35C
   BRA SMB3_BattleMode_PlayerAnimate_SetFrame; $26D35E
-CODE_26D360:
+SMB3_BattleMode_PlayerAnimate_Check18B3:
   LDA.w $18B3,x                         ; $26D360
   BEQ SMB3_BattleMode_PlayerAnimate_PickFrame; $26D363
   DEC.w $18B3,x                         ; $26D365
@@ -3074,12 +3074,12 @@ SMB3_BattleMode_PlayerAnimate_SetFrame:
   TYA                                   ; $26D37C  Y -> $8D; frame $68 (skid) spawns a dust effect every 4 frames
   STA.b $8D,x                           ; $26D37D
   CMP.b #$68                            ; $26D37F
-  BNE CODE_26D3C2                       ; $26D381
+  BNE SMB3_BattleMode_PlayerAnimate_SetFrame_Check19B3; $26D381
   LDA.b $15                             ; $26D383
   BIT.b #$03                            ; $26D385
-  BNE CODE_26D3AF                       ; $26D387
+  BNE SMB3_BattleMode_PlayerAnimate_SetFrame_Check19AB; $26D387
   JSR SMB3_BattleMode_FindFreeEffectSlot; $26D389
-  BCS CODE_26D3AF                       ; $26D38C
+  BCS SMB3_BattleMode_PlayerAnimate_SetFrame_Check19AB; $26D38C
   LDA.b #$00                            ; $26D38E
   STA.w $19E0,y                         ; $26D390
   LDA.b #$04                            ; $26D393
@@ -3094,108 +3094,108 @@ SMB3_BattleMode_PlayerAnimate_SetFrame:
   STA.w $19CE,y                         ; $26D3A7
   LDA.b #$00                            ; $26D3AA
   STA.w $19E9,y                         ; $26D3AC
-CODE_26D3AF:
+SMB3_BattleMode_PlayerAnimate_SetFrame_Check19AB:
   LDA.w $19AB,x                         ; $26D3AF
-  BEQ CODE_26D3B8                       ; $26D3B2
+  BEQ SMB3_BattleMode_PlayerAnimate_SetFrame_CheckSoundPort; $26D3B2
   LDA.b #$18                            ; $26D3B4
   STA.b $8D,x                           ; $26D3B6
-CODE_26D3B8:
+SMB3_BattleMode_PlayerAnimate_SetFrame_CheckSoundPort:
   LDA.w $1201                           ; $26D3B8
-  BNE CODE_26D3C2                       ; $26D3BB
+  BNE SMB3_BattleMode_PlayerAnimate_SetFrame_Check19B3; $26D3BB
   LDA.b #$04                            ; $26D3BD
   STA.w $1201                           ; $26D3BF
-CODE_26D3C2:
+SMB3_BattleMode_PlayerAnimate_SetFrame_Check19B3:
   LDA.w $19B3,x                         ; $26D3C2
-  BEQ CODE_26D3EC                       ; $26D3C5
+  BEQ SMB3_BattleMode_PlayerAnimate_SetFrame_CallBattleMode_DrawPlayer; $26D3C5
   LDA.w $19B5,x                         ; $26D3C7
-  BEQ CODE_26D3D5                       ; $26D3CA
+  BEQ SMB3_BattleMode_PlayerAnimate_SetFrame_Check76; $26D3CA
   LDA.b $F2,x                           ; $26D3CC
   AND.b #$CF                            ; $26D3CE
-  BEQ CODE_26D3E6                       ; $26D3D0
+  BEQ SMB3_BattleMode_PlayerAnimate_SetFrame_CheckFrameCounter; $26D3D0
   STZ.w $19B5,x                         ; $26D3D2
-CODE_26D3D5:
+SMB3_BattleMode_PlayerAnimate_SetFrame_Check76:
   LDA.w $0076                           ; $26D3D5
-  BNE CODE_26D3DD                       ; $26D3D8
+  BNE SMB3_BattleMode_PlayerAnimate_SetFrame_Check19B3_2; $26D3D8
   DEC.w $19B3,x                         ; $26D3DA
-CODE_26D3DD:
+SMB3_BattleMode_PlayerAnimate_SetFrame_Check19B3_2:
   LDA.w $19B3,x                         ; $26D3DD
   BIT.b #$01                            ; $26D3E0
-  BNE CODE_26D3EF                       ; $26D3E2
-  BRA CODE_26D3EC                       ; $26D3E4
-CODE_26D3E6:
+  BNE SMB3_BattleMode_PlayerAnimate_SetFrame_CallBattleMode_CheckTiles; $26D3E2
+  BRA SMB3_BattleMode_PlayerAnimate_SetFrame_CallBattleMode_DrawPlayer; $26D3E4
+SMB3_BattleMode_PlayerAnimate_SetFrame_CheckFrameCounter:
   LDA.b $15                             ; $26D3E6
   BIT.b #$01                            ; $26D3E8
-  BNE CODE_26D3EF                       ; $26D3EA
-CODE_26D3EC:
+  BNE SMB3_BattleMode_PlayerAnimate_SetFrame_CallBattleMode_CheckTiles; $26D3EA
+SMB3_BattleMode_PlayerAnimate_SetFrame_CallBattleMode_DrawPlayer:
   JSR SMB3_BattleMode_DrawPlayer        ; $26D3EC
-CODE_26D3EF:
+SMB3_BattleMode_PlayerAnimate_SetFrame_CallBattleMode_CheckTiles:
   JSR SMB3_BattleMode_CheckTiles        ; $26D3EF
   RTS                                   ; $26D3F2
-DATA_26D3F3:
+SMB3_BattleMode_PlayerAnimate_Index:
 ; data, 12 bytes (extent guessed); from read at $26D30A
   incbin "!baserom":$1353F3..$1353FF    ; $26D3F3-$26D3FE (12 bytes)  read at $26:D30A; emulator reads ($26:D30A) reach +11
 SMB3_BattleMode_PlayerState_03:
   TYX                                   ; $26D3FF
   LDA.b $F2,x                           ; $26D400
   AND.b #$0C                            ; $26D402
-  BEQ CODE_26D422                       ; $26D404
+  BEQ SMB3_BattleMode_PlayerState_03_CheckJoyHeldAll; $26D404
   AND.w $1895,x                         ; $26D406
-  BNE CODE_26D422                       ; $26D409
+  BNE SMB3_BattleMode_PlayerState_03_CheckJoyHeldAll; $26D409
   LDA.w $1822,x                         ; $26D40B
   AND.b #$0F                            ; $26D40E
-  BEQ CODE_26D422                       ; $26D410
+  BEQ SMB3_BattleMode_PlayerState_03_CheckJoyHeldAll; $26D410
   CMP.b #$08                            ; $26D412
   LDY.b #$01                            ; $26D414
-  BCS CODE_26D41A                       ; $26D416
+  BCS SMB3_BattleMode_PlayerState_03_Set1822; $26D416
   LDY.b #$FF                            ; $26D418
-CODE_26D41A:
+SMB3_BattleMode_PlayerState_03_Set1822:
   TYA                                   ; $26D41A
   CLC                                   ; $26D41B
   ADC.w $1822,x                         ; $26D41C
   STA.w $1822,x                         ; $26D41F
-CODE_26D422:
+SMB3_BattleMode_PlayerState_03_CheckJoyHeldAll:
   LDA.b $F2,x                           ; $26D422
   AND.b #$0C                            ; $26D424
-  BEQ CODE_26D458                       ; $26D426
+  BEQ SMB3_BattleMode_PlayerState_03_CheckJoyHeldAll_2; $26D426
   STA.b $00                             ; $26D428
   AND.w $1895,x                         ; $26D42A
-  BNE CODE_26D478                       ; $26D42D
+  BNE SMB3_BattleMode_PlayerState_03_Set1800; $26D42D
   LDA.b $00                             ; $26D42F
   CMP.b #$08                            ; $26D431
-  BNE CODE_26D452                       ; $26D433
+  BNE SMB3_BattleMode_PlayerState_03_Inc1811; $26D433
   LDA.b #$C0                            ; $26D435
   CMP.w $190F,x                         ; $26D437
-  BNE CODE_26D478                       ; $26D43A
+  BNE SMB3_BattleMode_PlayerState_03_Set1800; $26D43A
   DEC.w $1811,x                         ; $26D43C
   JSR SMB3_BattleMode_CheckTiles        ; $26D43F
   LDA.w $190F,x                         ; $26D442
   CMP.b #$C0                            ; $26D445
-  BEQ CODE_26D44C                       ; $26D447
+  BEQ SMB3_BattleMode_PlayerState_03_Inc1855; $26D447
   INC.w $1811,x                         ; $26D449
-CODE_26D44C:
+SMB3_BattleMode_PlayerState_03_Inc1855:
   INC.w $1855,x                         ; $26D44C
   JMP SMB3_BattleMode_PlayerState03_Draw; $26D44F
-CODE_26D452:
+SMB3_BattleMode_PlayerState_03_Inc1811:
   INC.w $1811,x                         ; $26D452
   INC.w $1855,x                         ; $26D455
-CODE_26D458:
+SMB3_BattleMode_PlayerState_03_CheckJoyHeldAll_2:
   LDA.b $F2,x                           ; $26D458
   AND.b #$03                            ; $26D45A
   STA.b $00                             ; $26D45C
   AND.w $1895,x                         ; $26D45E
-  BNE CODE_26D471                       ; $26D461
+  BNE SMB3_BattleMode_PlayerState_03_Check190F; $26D461
   LSR.b $00                             ; $26D463
-  BCC CODE_26D46A                       ; $26D465
+  BCC SMB3_BattleMode_PlayerState_03_CheckTemp00; $26D465
   INC.w $1822,x                         ; $26D467
-CODE_26D46A:
+SMB3_BattleMode_PlayerState_03_CheckTemp00:
   LSR.b $00                             ; $26D46A
-  BCC CODE_26D471                       ; $26D46C
+  BCC SMB3_BattleMode_PlayerState_03_Check190F; $26D46C
   DEC.w $1822,x                         ; $26D46E
-CODE_26D471:
+SMB3_BattleMode_PlayerState_03_Check190F:
   LDA.w $190F,x                         ; $26D471
   CMP.b #$C0                            ; $26D474
   BEQ SMB3_BattleMode_PlayerState03_Draw; $26D476
-CODE_26D478:
+SMB3_BattleMode_PlayerState_03_Set1800:
   LDA.b #$01                            ; $26D478
   STA.w $1800,x                         ; $26D47A
   STZ.w $1844,x                         ; $26D47D
@@ -3206,10 +3206,10 @@ SMB3_BattleMode_PlayerState03_Draw:
   LDA.b #$88                            ; $26D486  frame $88 ($38 when $19AB), check tiles, draw
   STA.b $8D,x                           ; $26D488
   LDA.w $19AB,x                         ; $26D48A
-  BEQ CODE_26D493                       ; $26D48D
+  BEQ SMB3_BattleMode_PlayerState03_Draw_CallBattleMode_CheckTiles; $26D48D
   LDA.b #$38                            ; $26D48F
   STA.b $8D,x                           ; $26D491
-CODE_26D493:
+SMB3_BattleMode_PlayerState03_Draw_CallBattleMode_CheckTiles:
   JSR SMB3_BattleMode_CheckTiles        ; $26D493
   LDA.w $1855,x                         ; $26D496
   AND.b #$04                            ; $26D499
@@ -3224,29 +3224,29 @@ SMB3_BattleMode_PlayerState_02:
   STA.b $8D,x                           ; $26D4A8
   JSR SMB3_BattleMode_DrawPlayer        ; $26D4AA
   LDA.w $0076                           ; $26D4AD
-  BNE CODE_26D4E2                       ; $26D4B0
+  BNE SMB3_BattleMode_PlayerState_02_Return; $26D4B0
   LDA.w $18E7,x                         ; $26D4B2
-  BNE CODE_26D4E2                       ; $26D4B5
+  BNE SMB3_BattleMode_PlayerState_02_Return; $26D4B5
   JSR SMB3_BattleMode_ApplyYVelocity    ; $26D4B7
   LDA.w $1833,x                         ; $26D4BA
-  BMI CODE_26D4C3                       ; $26D4BD
+  BMI SMB3_BattleMode_PlayerState_02_Inc1833; $26D4BD
   CMP.b #$40                            ; $26D4BF
-  BCS CODE_26D4C9                       ; $26D4C1
-CODE_26D4C3:
+  BCS SMB3_BattleMode_PlayerState_02_Check1811; $26D4C1
+SMB3_BattleMode_PlayerState_02_Inc1833:
   INC.w $1833,x                         ; $26D4C3
   INC.w $1833,x                         ; $26D4C6
-CODE_26D4C9:
+SMB3_BattleMode_PlayerState_02_Check1811:
   LDA.w $1811,x                         ; $26D4C9
   CMP.b #$E0                            ; $26D4CC
-  BCC CODE_26D4E2                       ; $26D4CE
+  BCC SMB3_BattleMode_PlayerState_02_Return; $26D4CE
   LDA.w $1942,x                         ; $26D4D0
-  BNE CODE_26D4E2                       ; $26D4D3
+  BNE SMB3_BattleMode_PlayerState_02_Return; $26D4D3
   LDA.b #$40                            ; $26D4D5
   STA.w $18E7,x                         ; $26D4D7
   STA.w $190A,x                         ; $26D4DA
   LDA.b #$00                            ; $26D4DD
   STA.w $1800,x                         ; $26D4DF
-CODE_26D4E2:
+SMB3_BattleMode_PlayerState_02_Return:
   RTS                                   ; $26D4E2
 
 SMB3_BattleMode_CheckTiles:
@@ -3254,11 +3254,11 @@ SMB3_BattleMode_CheckTiles:
   STZ.w $18F8,x                         ; $26D4E6
   STZ.w $190F,x                         ; $26D4E9
   LDA.w $1942,x                         ; $26D4EC
-  BEQ CODE_26D4F6                       ; $26D4EF
+  BEQ SMB3_BattleMode_CheckTiles_Load05 ; $26D4EF
   CPX.b #$02                            ; $26D4F1
-  BCS CODE_26D4F6                       ; $26D4F3
+  BCS SMB3_BattleMode_CheckTiles_Load05 ; $26D4F3
   RTS                                   ; $26D4F5
-CODE_26D4F6:
+SMB3_BattleMode_CheckTiles_Load05:
   LDY.b #$05                            ; $26D4F6
 
 SMB3_BattleMode_CheckTiles_Probe:
@@ -3269,72 +3269,72 @@ SMB3_BattleMode_CheckTiles_Probe:
   AND.b #$F0                            ; $26D501
   STA.b $00                             ; $26D503
   CPX.b #$02                            ; $26D505
-  BCC CODE_26D51B                       ; $26D507
+  BCC SMB3_BattleMode_CheckTiles_Probe_Check19AB; $26D507
   LDA.w $18B9,x                         ; $26D509
   CMP.b #$0B                            ; $26D50C
-  BEQ CODE_26D514                       ; $26D50E
+  BEQ SMB3_BattleMode_CheckTiles_Probe_Next; $26D50E
   CMP.b #$13                            ; $26D510
-  BNE CODE_26D539                       ; $26D512
-CODE_26D514:
+  BNE SMB3_BattleMode_CheckTiles_Probe_CallBattleMode_GetTileAt; $26D512
+SMB3_BattleMode_CheckTiles_Probe_Next:
   TYA                                   ; $26D514
   CLC                                   ; $26D515
   ADC.b #$06                            ; $26D516
   TAY                                   ; $26D518
-  BRA CODE_26D539                       ; $26D519
-CODE_26D51B:
+  BRA SMB3_BattleMode_CheckTiles_Probe_CallBattleMode_GetTileAt; $26D519
+SMB3_BattleMode_CheckTiles_Probe_Check19AB:
   LDA.w $19AB,x                         ; $26D51B
-  BEQ CODE_26D525                       ; $26D51E
+  BEQ SMB3_BattleMode_CheckTiles_Probe_SetTemp00; $26D51E
   LDA.w $19AD,x                         ; $26D520
-  BEQ CODE_26D52E                       ; $26D523
-CODE_26D525:
+  BEQ SMB3_BattleMode_CheckTiles_Probe_SetTemp00_2; $26D523
+SMB3_BattleMode_CheckTiles_Probe_SetTemp00:
   LDA.b $00                             ; $26D525
   CLC                                   ; $26D527
   ADC.b #$10                            ; $26D528
   STA.b $00                             ; $26D52A
-  BRA CODE_26D539                       ; $26D52C
-CODE_26D52E:
+  BRA SMB3_BattleMode_CheckTiles_Probe_CallBattleMode_GetTileAt; $26D52C
+SMB3_BattleMode_CheckTiles_Probe_SetTemp00_2:
   LDA.w $1811,x                         ; $26D52E
   CLC                                   ; $26D531
   ADC.w $ECF9,y                         ; $26D532
   AND.b #$F0                            ; $26D535
   STA.b $00                             ; $26D537
-CODE_26D539:
+SMB3_BattleMode_CheckTiles_Probe_CallBattleMode_GetTileAt:
   LDA.w $1822,x                         ; $26D539
   CLC                                   ; $26D53C
   ADC.w $ECE7,y                         ; $26D53D
   STA.b $01                             ; $26D540
   JSR SMB3_BattleMode_GetTileAt         ; $26D542
   LDY.b $0F                             ; $26D545
-  BCS CODE_26D54C                       ; $26D547
+  BCS SMB3_BattleMode_CheckTiles_Probe_Test; $26D547
   JMP SMB3_BattleMode_CheckTiles_Next   ; $26D549
-CODE_26D54C:
+SMB3_BattleMode_CheckTiles_Probe_Test:
   CPY.b #$02                            ; $26D54C
-  BCC CODE_26D553                       ; $26D54E
+  BCC SMB3_BattleMode_CheckTiles_Probe_Check1811; $26D54E
   JMP SMB3_BattleMode_CheckTiles_SideOrFloor; $26D550
-CODE_26D553:
+SMB3_BattleMode_CheckTiles_Probe_Check1811:
   LDA.w $1811,x                         ; $26D553
   CMP.b #$D0                            ; $26D556
-  BCC CODE_26D55D                       ; $26D558
+  BCC SMB3_BattleMode_CheckTiles_Probe_Test_2; $26D558
   JMP SMB3_BattleMode_CheckTiles_Solid  ; $26D55A
-CODE_26D55D:
+SMB3_BattleMode_CheckTiles_Probe_Test_2:
   CPX.b #$02                            ; $26D55D
-  BCS CODE_26D573                       ; $26D55F
+  BCS SMB3_BattleMode_CheckTiles_Probe_Read1811; $26D55F
   LDA.w $19AB,x                         ; $26D561
-  BEQ CODE_26D573                       ; $26D564
+  BEQ SMB3_BattleMode_CheckTiles_Probe_Read1811; $26D564
   LDA.w $19AD,x                         ; $26D566
-  BNE CODE_26D573                       ; $26D569
+  BNE SMB3_BattleMode_CheckTiles_Probe_Read1811; $26D569
   LDA.w $1811,x                         ; $26D56B
   CLC                                   ; $26D56E
   ADC.b #$05                            ; $26D56F
-  BRA CODE_26D576                       ; $26D571
-CODE_26D573:
+  BRA SMB3_BattleMode_CheckTiles_Probe_Test_3; $26D571
+SMB3_BattleMode_CheckTiles_Probe_Read1811:
   LDA.w $1811,x                         ; $26D573
-CODE_26D576:
+SMB3_BattleMode_CheckTiles_Probe_Test_3:
   AND.b #$0F                            ; $26D576
   CMP.b #$09                            ; $26D578
-  BCS CODE_26D57F                       ; $26D57A
+  BCS SMB3_BattleMode_CheckTiles_Probe_Test_4; $26D57A
   JMP SMB3_BattleMode_CheckTiles_Next   ; $26D57C
-CODE_26D57F:
+SMB3_BattleMode_CheckTiles_Probe_Test_4:
   CPX.b #$02                            ; $26D57F
   BCS SMB3_BattleMode_CheckTiles_Solid  ; $26D581
   LDA.w $1833,x                         ; $26D583
@@ -3355,27 +3355,27 @@ CODE_26D57F:
   LDA.w $1811,x                         ; $26D5A3
   STA.w $0000                           ; $26D5A6
   LDA.w $19AB,x                         ; $26D5A9
-  BEQ CODE_26D5BC                       ; $26D5AC
+  BEQ SMB3_BattleMode_CheckTiles_Probe_Set1820; $26D5AC
   LDA.w $19AD,x                         ; $26D5AE
-  BNE CODE_26D5BC                       ; $26D5B1
+  BNE SMB3_BattleMode_CheckTiles_Probe_Set1820; $26D5B1
   LDA.w $0000                           ; $26D5B3
   CLC                                   ; $26D5B6
   ADC.b #$05                            ; $26D5B7
   STA.w $0000                           ; $26D5B9
-CODE_26D5BC:
+SMB3_BattleMode_CheckTiles_Probe_Set1820:
   LDA.w $0000                           ; $26D5BC
   AND.b #$F0                            ; $26D5BF
   STA.w $1820,x                         ; $26D5C1
   LDA.w $19AB,x                         ; $26D5C4
-  BEQ CODE_26D5CE                       ; $26D5C7
+  BEQ SMB3_BattleMode_CheckTiles_Probe_Set1820_2; $26D5C7
   LDA.w $19AD,x                         ; $26D5C9
-  BEQ CODE_26D5D7                       ; $26D5CC
-CODE_26D5CE:
+  BEQ SMB3_BattleMode_CheckTiles_Probe_Set1831; $26D5CC
+SMB3_BattleMode_CheckTiles_Probe_Set1820_2:
   LDA.w $1820,x                         ; $26D5CE
   CLC                                   ; $26D5D1
   ADC.b #$10                            ; $26D5D2
   STA.w $1820,x                         ; $26D5D4
-CODE_26D5D7:
+SMB3_BattleMode_CheckTiles_Probe_Set1831:
   LDA.w $1822,x                         ; $26D5D7
   CLC                                   ; $26D5DA
   ADC.b #$08                            ; $26D5DB
@@ -3393,9 +3393,9 @@ SMB3_BattleMode_CheckTiles_Solid:
 
 SMB3_BattleMode_CheckTiles_SideOrFloor:
   CPY.b #$04                            ; $26D5F5
-  BCC CODE_26D5FC                       ; $26D5F7
+  BCC SMB3_BattleMode_CheckTiles_SideOrFloor_GoToBattleMode_CheckTiles_SetBlocked; $26D5F7
   JMP SMB3_BattleMode_CheckTiles_Floor  ; $26D5F9
-CODE_26D5FC:
+SMB3_BattleMode_CheckTiles_SideOrFloor_GoToBattleMode_CheckTiles_SetBlocked:
   JMP SMB3_BattleMode_CheckTiles_SetBlocked; $26D5FC
 
 SMB3_BattleMode_CheckTiles_Floor:
@@ -3417,11 +3417,11 @@ SMB3_BattleMode_CheckTiles_Floor:
   STA.b $30                             ; $26D620
   LDA.b [$2E],y                         ; $26D622
   CMP.b #$FE                            ; $26D624
-  BCC CODE_26D62E                       ; $26D626
+  BCC SMB3_BattleMode_CheckTiles_Floor_Set18F8; $26D626
   AND.b #$01                            ; $26D628
   TAY                                   ; $26D62A
   LDA.w $EC57,y                         ; $26D62B
-CODE_26D62E:
+SMB3_BattleMode_CheckTiles_Floor_Set18F8:
   STA.w $18F8,x                         ; $26D62E
 
 SMB3_BattleMode_CheckTiles_SetBlocked:
@@ -3430,11 +3430,11 @@ SMB3_BattleMode_CheckTiles_SetBlocked:
   ORA.w $ECFF,y                         ; $26D636
   STA.w $1895,x                         ; $26D639
   CPX.b #$02                            ; $26D63C
-  BCC CODE_26D647                       ; $26D63E
+  BCC SMB3_BattleMode_CheckTiles_SetBlocked_Set2E; $26D63E
   LDA.w $18B9,x                         ; $26D640
   CMP.b #$01                            ; $26D643
-  BEQ CODE_26D667                       ; $26D645
-CODE_26D647:
+  BEQ SMB3_BattleMode_CheckTiles_SetBlocked_Set1895; $26D645
+SMB3_BattleMode_CheckTiles_SetBlocked_Set2E:
   LDY.b $02                             ; $26D647
   LDA.b #$00                            ; $26D649
   STA.b $2E                             ; $26D64B
@@ -3444,26 +3444,26 @@ CODE_26D647:
   STA.b $30                             ; $26D653
   LDA.b [$2E],y                         ; $26D655
   CMP.b #$FE                            ; $26D657
-  BCC CODE_26D661                       ; $26D659
+  BCC SMB3_BattleMode_CheckTiles_SetBlocked_Test; $26D659
   AND.b #$01                            ; $26D65B
   TAY                                   ; $26D65D
   LDA.w $EC57,y                         ; $26D65E
-CODE_26D661:
+SMB3_BattleMode_CheckTiles_SetBlocked_Test:
   LDY.b $0F                             ; $26D661
   CMP.b #$C2                            ; $26D663
   BNE SMB3_BattleMode_CheckTiles_Next   ; $26D665
-CODE_26D667:
+SMB3_BattleMode_CheckTiles_SetBlocked_Set1895:
   LDA.w $1895,x                         ; $26D667
   ORA.w $ED05,y                         ; $26D66A
   STA.w $1895,x                         ; $26D66D
 
 SMB3_BattleMode_CheckTiles_Next:
   CPY.b #$02                            ; $26D670  foot probes store the tile in $190F,x
-  BCS CODE_26D698                       ; $26D672
+  BCS SMB3_BattleMode_CheckTiles_Next_CheckTemp0F; $26D672
   LDY.b $02                             ; $26D674
   LDA.w $190F,x                         ; $26D676
   CMP.b #$C0                            ; $26D679
-  BEQ CODE_26D698                       ; $26D67B
+  BEQ SMB3_BattleMode_CheckTiles_Next_CheckTemp0F; $26D67B
   LDA.b #$00                            ; $26D67D
   STA.b $2E                             ; $26D67F
   LDA.b #$20                            ; $26D681
@@ -3472,36 +3472,36 @@ SMB3_BattleMode_CheckTiles_Next:
   STA.b $30                             ; $26D687
   LDA.b [$2E],y                         ; $26D689
   CMP.b #$FE                            ; $26D68B
-  BCC CODE_26D695                       ; $26D68D
+  BCC SMB3_BattleMode_CheckTiles_Next_Set190F; $26D68D
   AND.b #$01                            ; $26D68F
   TAY                                   ; $26D691
   LDA.w $EC57,y                         ; $26D692
-CODE_26D695:
+SMB3_BattleMode_CheckTiles_Next_Set190F:
   STA.w $190F,x                         ; $26D695
-CODE_26D698:
+SMB3_BattleMode_CheckTiles_Next_CheckTemp0F:
   LDY.b $0F                             ; $26D698
   DEY                                   ; $26D69A
-  BMI CODE_26D6A0                       ; $26D69B
+  BMI SMB3_BattleMode_CheckTiles_Next_Return; $26D69B
   JMP SMB3_BattleMode_CheckTiles_Probe  ; $26D69D
-CODE_26D6A0:
+SMB3_BattleMode_CheckTiles_Next_Return:
   RTS                                   ; $26D6A0
 
 SMB3_BattleMode_CheckBumpHiddenItem:
   LDA.w $1A2F                           ; $26D6A1  bumped tile = $19B7/$19B9 -> spawn object (slot 7+) rising from it, sound 3
-  BEQ CODE_26D6A7                       ; $26D6A4
+  BEQ SMB3_BattleMode_CheckBumpHiddenItem_Check19B7; $26D6A4
   RTS                                   ; $26D6A6
-CODE_26D6A7:
+SMB3_BattleMode_CheckBumpHiddenItem_Check19B7:
   LDY.b #$00                            ; $26D6A7
   LDA.w $19B7                           ; $26D6A9
   CMP.w $1831,x                         ; $26D6AC
-  BEQ CODE_26D6B4                       ; $26D6AF
+  BEQ SMB3_BattleMode_CheckBumpHiddenItem_Check19B9; $26D6AF
   JMP SMB3_BattleMode_CheckBumpHiddenItem_Return; $26D6B1
-CODE_26D6B4:
+SMB3_BattleMode_CheckBumpHiddenItem_Check19B9:
   LDA.w $19B9                           ; $26D6B4
   CMP.w $1820,x                         ; $26D6B7
-  BEQ CODE_26D6BF                       ; $26D6BA
+  BEQ SMB3_BattleMode_CheckBumpHiddenItem_CallBattleMode_SpawnObject; $26D6BA
   JMP SMB3_BattleMode_CheckBumpHiddenItem_Return; $26D6BC
-CODE_26D6BF:
+SMB3_BattleMode_CheckBumpHiddenItem_CallBattleMode_SpawnObject:
   LDA.w $1844,x                         ; $26D6BF
   STA.b $00                             ; $26D6C2
   PHX                                   ; $26D6C4
@@ -3512,21 +3512,21 @@ CODE_26D6BF:
   JSR SMB3_BattleMode_SpawnObject       ; $26D6CE
   PLY                                   ; $26D6D1
   TXA                                   ; $26D6D2
-  BMI CODE_26D749                       ; $26D6D3
+  BMI SMB3_BattleMode_CheckBumpHiddenItem_Return_2; $26D6D3
   LDA.w $0002                           ; $26D6D5
   STA.w $1A31                           ; $26D6D8
   DEC.w $18CA                           ; $26D6DB
   CPX.b #$07                            ; $26D6DE
-  BCS CODE_26D6E5                       ; $26D6E0
+  BCS SMB3_BattleMode_CheckBumpHiddenItem_Set1846; $26D6E0
   JMP SMB3_BattleMode_DeleteObject      ; $26D6E2
-CODE_26D6E5:
+SMB3_BattleMode_CheckBumpHiddenItem_Set1846:
   LDA.b #$10                            ; $26D6E5
   STA.w $1846,x                         ; $26D6E7
   LDA.b $00                             ; $26D6EA
-  BMI CODE_26D6F3                       ; $26D6EC
+  BMI SMB3_BattleMode_CheckBumpHiddenItem_Inc1A2F; $26D6EC
   LDA.b #$F0                            ; $26D6EE
   STA.w $1846,x                         ; $26D6F0
-CODE_26D6F3:
+SMB3_BattleMode_CheckBumpHiddenItem_Inc1A2F:
   INC.w $1A2F                           ; $26D6F3
   LDA.w $19B7,y                         ; $26D6F6
   STA.w $1824,x                         ; $26D6F9
@@ -3545,23 +3545,23 @@ CODE_26D6F3:
   LDA.b #$10                            ; $26D71A
   STA.w $18BB,x                         ; $26D71C
   LDA.w $1A30                           ; $26D71F
-  BNE CODE_26D73E                       ; $26D722
+  BNE SMB3_BattleMode_CheckBumpHiddenItem_Inc1A3F; $26D722
   JSL SMB3_2P_Random                    ; $26D724
   AND.b #$1F                            ; $26D728
   CMP.w $1A3F                           ; $26D72A
-  BCS CODE_26D73E                       ; $26D72D
+  BCS SMB3_BattleMode_CheckBumpHiddenItem_Inc1A3F; $26D72D
   INC.w $1A30                           ; $26D72F
   LDA.b #$11                            ; $26D732
   STA.w $18BB,x                         ; $26D734
   LDA.b #$01                            ; $26D737
   STA.w $1A3F                           ; $26D739
-  BRA CODE_26D73E                       ; $26D73C
-CODE_26D73E:
+  BRA SMB3_BattleMode_CheckBumpHiddenItem_Inc1A3F; $26D73C
+SMB3_BattleMode_CheckBumpHiddenItem_Inc1A3F:
   INC.w $1A3F                           ; $26D73E
   LDA.b #$03                            ; $26D741
   STA.w $1200                           ; $26D743
   INC.w $19BD                           ; $26D746
-CODE_26D749:
+SMB3_BattleMode_CheckBumpHiddenItem_Return_2:
   PLX                                   ; $26D749
 
 SMB3_BattleMode_CheckBumpHiddenItem_Return:
@@ -3570,17 +3570,17 @@ SMB3_BattleMode_CheckBumpHiddenItem_Return:
 SMB3_BattleMode_CheckBumpSpot1A36:
   LDA.w $1A36                           ; $26D74B  bumped tile = $1A36/$1A37 -> sound $0A, $1A35 = $18
   CMP.w $1831,x                         ; $26D74E
-  BNE CODE_26D76A                       ; $26D751
+  BNE SMB3_BattleMode_CheckBumpSpot1A36_Return; $26D751
   LDA.w $1A37                           ; $26D753
   CMP.w $1820,x                         ; $26D756
-  BNE CODE_26D76A                       ; $26D759
+  BNE SMB3_BattleMode_CheckBumpSpot1A36_Return; $26D759
   LDA.b #$0A                            ; $26D75B
   STA.w $1200                           ; $26D75D
   LDA.b #$18                            ; $26D760
   STA.w $1A35                           ; $26D762
   LDA.b #$FF                            ; $26D765
   STA.w $1A37                           ; $26D767
-CODE_26D76A:
+SMB3_BattleMode_CheckBumpSpot1A36_Return:
   RTS                                   ; $26D76A
 
 SMB3_Unref_StripeFrom02:
@@ -3641,11 +3641,11 @@ SMB3_BattleMode_GetTileAt:
   STA.b $30                             ; $26D7D5
   LDA.b [$2E],y                         ; $26D7D7
   CMP.b #$FE                            ; $26D7D9
-  BCC CODE_26D7E3                       ; $26D7DB
+  BCC SMB3_BattleMode_GetTileAt_ShiftTemp0E; $26D7DB
   AND.b #$01                            ; $26D7DD
   TAY                                   ; $26D7DF
   LDA.w $EC57,y                         ; $26D7E0
-CODE_26D7E3:
+SMB3_BattleMode_GetTileAt_ShiftTemp0E:
   PHA                                   ; $26D7E3
   ASL                                   ; $26D7E4
   ROL.b $0E                             ; $26D7E5
@@ -3669,22 +3669,22 @@ SMB3_BattleMode_CheckTilesSlot2:
 
 SMB3_BattleMode_DrawPlayer:
   LDA.w $1942,x                         ; $26D800  OAM $08F0 + 32 * slot from $1822,x / $1811,x; blinks while $190A,x
-  BPL CODE_26D80D                       ; $26D803
+  BPL SMB3_BattleMode_DrawPlayer_Test   ; $26D803
   LDA.w $1811,x                         ; $26D805
   CMP.b #$E0                            ; $26D808
-  BCS CODE_26D810                       ; $26D80A
+  BCS SMB3_BattleMode_DrawPlayer_Check190A; $26D80A
   RTS                                   ; $26D80C
-CODE_26D80D:
-  BEQ CODE_26D810                       ; $26D80D
+SMB3_BattleMode_DrawPlayer_Test:
+  BEQ SMB3_BattleMode_DrawPlayer_Check190A; $26D80D
   RTS                                   ; $26D80F
-CODE_26D810:
+SMB3_BattleMode_DrawPlayer_Check190A:
   LDA.w $190A,x                         ; $26D810
-  BEQ CODE_26D81C                       ; $26D813
+  BEQ SMB3_BattleMode_DrawPlayer_SetOAM ; $26D813
   LDA.b $15                             ; $26D815
   AND.b #$02                            ; $26D817
-  BEQ CODE_26D81C                       ; $26D819
+  BEQ SMB3_BattleMode_DrawPlayer_SetOAM ; $26D819
   RTS                                   ; $26D81B
-CODE_26D81C:
+SMB3_BattleMode_DrawPlayer_SetOAM:
   TXA                                   ; $26D81C
   ASL                                   ; $26D81D
   ASL                                   ; $26D81E
@@ -3699,10 +3699,10 @@ CODE_26D81C:
   LDA.b #$0E                            ; $26D82F
   STA.b $0A                             ; $26D831
   LDA.w $190E                           ; $26D833
-  BEQ CODE_26D83C                       ; $26D836
+  BEQ SMB3_BattleMode_DrawPlayer_SetOAM_2; $26D836
   LDA.b #$0A                            ; $26D838
   STA.b $0A                             ; $26D83A
-CODE_26D83C:
+SMB3_BattleMode_DrawPlayer_SetOAM_2:
   LDA.w $1864,x                         ; $26D83C
   TAX                                   ; $26D83F
   LDA.w $ED16,x                         ; $26D840
@@ -3711,55 +3711,55 @@ CODE_26D83C:
   LDX.w $190E                           ; $26D848
   LDA.w $1800,x                         ; $26D84B
   CMP.b #$02                            ; $26D84E
-  BEQ CODE_26D859                       ; $26D850
+  BEQ SMB3_BattleMode_DrawPlayer_SetOAM_3; $26D850
   LDA.w $1864,x                         ; $26D852
   BIT.b #$01                            ; $26D855
-  BNE CODE_26D861                       ; $26D857
-CODE_26D859:
+  BNE SMB3_BattleMode_DrawPlayer_Check1800; $26D857
+SMB3_BattleMode_DrawPlayer_SetOAM_3:
   LDA.w $08F3,y                         ; $26D859
   AND.b #$BF                            ; $26D85C
   STA.w $08F3,y                         ; $26D85E
-CODE_26D861:
+SMB3_BattleMode_DrawPlayer_Check1800:
   LDA.w $1800,x                         ; $26D861
   CMP.b #$02                            ; $26D864
-  BEQ CODE_26D89D                       ; $26D866
+  BEQ SMB3_BattleMode_DrawPlayer_Load08 ; $26D866
   LDA.w $1864,x                         ; $26D868
   BIT.b #$01                            ; $26D86B
-  BEQ CODE_26D89D                       ; $26D86D
+  BEQ SMB3_BattleMode_DrawPlayer_Load08 ; $26D86D
   LDA.w $1930                           ; $26D86F
-  BEQ CODE_26D890                       ; $26D872
+  BEQ SMB3_BattleMode_DrawPlayer_SetOAM_5; $26D872
   TXA                                   ; $26D874
   EOR.w $078C                           ; $26D875
   AND.b #$01                            ; $26D878
-  BNE CODE_26D890                       ; $26D87A
+  BNE SMB3_BattleMode_DrawPlayer_SetOAM_5; $26D87A
   LDA.b $8D,x                           ; $26D87C
   CMP.b #$50                            ; $26D87E
-  BEQ CODE_26D886                       ; $26D880
+  BEQ SMB3_BattleMode_DrawPlayer_SetOAM_4; $26D880
   CMP.b #$98                            ; $26D882
-  BNE CODE_26D890                       ; $26D884
-CODE_26D886:
+  BNE SMB3_BattleMode_DrawPlayer_SetOAM_5; $26D884
+SMB3_BattleMode_DrawPlayer_SetOAM_4:
   LDA.w $08F3,y                         ; $26D886
   AND.b #$BF                            ; $26D889
   STA.w $08F3,y                         ; $26D88B
-  BRA CODE_26D89D                       ; $26D88E
-CODE_26D890:
+  BRA SMB3_BattleMode_DrawPlayer_Load08 ; $26D88E
+SMB3_BattleMode_DrawPlayer_SetOAM_5:
   LDA.w $08F0,y                         ; $26D890
   CLC                                   ; $26D893
   ADC.b #$08                            ; $26D894
   STA.w $08F0,y                         ; $26D896
   LDA.b #$F8                            ; $26D899
-  BRA CODE_26D89F                       ; $26D89B
-CODE_26D89D:
+  BRA SMB3_BattleMode_DrawPlayer_SetOAM_6; $26D89B
+SMB3_BattleMode_DrawPlayer_Load08:
   LDA.b #$08                            ; $26D89D
-CODE_26D89F:
+SMB3_BattleMode_DrawPlayer_SetOAM_6:
   STA.w $0000                           ; $26D89F
   LDA.b #$00                            ; $26D8A2
   STA.w $08F2,y                         ; $26D8A4
   CPX.b #$00                            ; $26D8A7
-  BEQ CODE_26D8B0                       ; $26D8A9
+  BEQ SMB3_BattleMode_DrawPlayer_SetOAM_7; $26D8A9
   LDA.b #$10                            ; $26D8AB
   STA.w $08F2,y                         ; $26D8AD
-CODE_26D8B0:
+SMB3_BattleMode_DrawPlayer_SetOAM_7:
   LDA.w $08F0,y                         ; $26D8B0
   STA.w $08F8,y                         ; $26D8B3
   STA.w $0900,y                         ; $26D8B6
@@ -3810,9 +3810,9 @@ CODE_26D8B0:
   STA.b $00                             ; $26D924
   LDA.b $8D,x                           ; $26D926
   CMP.b #$30                            ; $26D928
-  BNE CODE_26D97D                       ; $26D92A
+  BNE SMB3_BattleMode_DrawPlayer_Check1822; $26D92A
   LDA.w $19AB,x                         ; $26D92C
-  BEQ CODE_26D97D                       ; $26D92F
+  BEQ SMB3_BattleMode_DrawPlayer_Check1822; $26D92F
   PHY                                   ; $26D931
   TYA                                   ; $26D932
   LSR                                   ; $26D933
@@ -3833,16 +3833,16 @@ CODE_26D8B0:
   STA.w $08D7,y                         ; $26D952
   LDA.w $1864,x                         ; $26D955
   BIT.b #$01                            ; $26D958
-  BNE CODE_26D964                       ; $26D95A
+  BNE SMB3_BattleMode_DrawPlayer_Read1822; $26D95A
   LDA.w $1822,x                         ; $26D95C
   SEC                                   ; $26D95F
   SBC.b #$08                            ; $26D960
-  BRA CODE_26D96A                       ; $26D962
-CODE_26D964:
+  BRA SMB3_BattleMode_DrawPlayer_SetOAM_8; $26D962
+SMB3_BattleMode_DrawPlayer_Read1822:
   LDA.w $1822,x                         ; $26D964
   CLC                                   ; $26D967
   ADC.b #$10                            ; $26D968
-CODE_26D96A:
+SMB3_BattleMode_DrawPlayer_SetOAM_8:
   STA.w $08D0,y                         ; $26D96A
   STA.w $08D4,y                         ; $26D96D
   TYA                                   ; $26D970
@@ -3853,14 +3853,14 @@ CODE_26D96A:
   STA.w $0A54,y                         ; $26D976
   STA.w $0A55,y                         ; $26D979
   PLY                                   ; $26D97C
-CODE_26D97D:
+SMB3_BattleMode_DrawPlayer_Check1822:
   LDA.w $1822,x                         ; $26D97D
   CMP.b #$F1                            ; $26D980
-  BCC CODE_26D9CA                       ; $26D982
+  BCC SMB3_BattleMode_DrawPlayer_Next   ; $26D982
   PHY                                   ; $26D984
   LDA.b #$08                            ; $26D985
   STA.b $00                             ; $26D987
-CODE_26D989:
+SMB3_BattleMode_DrawPlayer_Loop:
   LDA.w $08F0,y                         ; $26D989
   STA.w $0930,y                         ; $26D98C
   LDA.w $08F1,y                         ; $26D98F
@@ -3874,7 +3874,7 @@ CODE_26D989:
   ADC.b #$04                            ; $26D9A3
   TAY                                   ; $26D9A5
   DEC.b $00                             ; $26D9A6
-  BNE CODE_26D989                       ; $26D9A8
+  BNE SMB3_BattleMode_DrawPlayer_Loop   ; $26D9A8
   PLA                                   ; $26D9AA
   LSR                                   ; $26D9AB
   LSR                                   ; $26D9AC
@@ -3888,13 +3888,13 @@ CODE_26D989:
   STA.w $0A6F,y                         ; $26D9BF
   STA.w $0A71,y                         ; $26D9C2
   STA.w $0A73,y                         ; $26D9C5
-  BRA CODE_26D9CE                       ; $26D9C8
-CODE_26D9CA:
+  BRA SMB3_BattleMode_DrawPlayer_SetOAMSize; $26D9C8
+SMB3_BattleMode_DrawPlayer_Next:
   TYA                                   ; $26D9CA
   LSR                                   ; $26D9CB
   LSR                                   ; $26D9CC
   TAY                                   ; $26D9CD
-CODE_26D9CE:
+SMB3_BattleMode_DrawPlayer_SetOAMSize:
   LDA.b #$00                            ; $26D9CE
   STA.w $0A5C,y                         ; $26D9D0
   STA.w $0A5D,y                         ; $26D9D3
@@ -3909,43 +3909,43 @@ CODE_26D9CE:
 SMB3_BattleMode_CheckPlayersTouch:
   LDA.w $1800                           ; $26D9E9  box overlap of both players -> both state 1, $18B9 = $0C
   CMP.b #$02                            ; $26D9EC
-  BEQ CODE_26DA35                       ; $26D9EE
+  BEQ SMB3_BattleMode_CheckPlayersTouch_Return; $26D9EE
   LDA.w $1801                           ; $26D9F0
   CMP.b #$02                            ; $26D9F3
-  BEQ CODE_26DA35                       ; $26D9F5
+  BEQ SMB3_BattleMode_CheckPlayersTouch_Return; $26D9F5
   LDA.w $18B9                           ; $26D9F7
-  BNE CODE_26DA32                       ; $26D9FA
+  BNE SMB3_BattleMode_CheckPlayersTouch_Dec18B9; $26D9FA
   LDX.b #$01                            ; $26D9FC
   LDY.b #$04                            ; $26D9FE
-CODE_26DA00:
+SMB3_BattleMode_CheckPlayersTouch_Loop:
   JSR SMB3_BattleMode_SetPlayerHitbox   ; $26DA00
   LDA.w $19AB,x                         ; $26DA03
-  BEQ CODE_26DA0D                       ; $26DA06
+  BEQ SMB3_BattleMode_CheckPlayersTouch_SetTemp00; $26DA06
   LDA.w $19AD,x                         ; $26DA08
-  BEQ CODE_26DA16                       ; $26DA0B
-CODE_26DA0D:
+  BEQ SMB3_BattleMode_CheckPlayersTouch_Test; $26DA0B
+SMB3_BattleMode_CheckPlayersTouch_SetTemp00:
   LDA.w $0000,y                         ; $26DA0D
   SEC                                   ; $26DA10
   SBC.b #$02                            ; $26DA11
   STA.w $0000,y                         ; $26DA13
-CODE_26DA16:
+SMB3_BattleMode_CheckPlayersTouch_Test:
   DEY                                   ; $26DA16
   DEY                                   ; $26DA17
   DEY                                   ; $26DA18
   DEY                                   ; $26DA19
   DEX                                   ; $26DA1A
-  BPL CODE_26DA00                       ; $26DA1B
+  BPL SMB3_BattleMode_CheckPlayersTouch_Loop; $26DA1B
   JSR SMB3_BattleMode_CheckBoxOverlap   ; $26DA1D
-  BCC CODE_26DA35                       ; $26DA20
+  BCC SMB3_BattleMode_CheckPlayersTouch_Return; $26DA20
   LDA.b #$01                            ; $26DA22
   STA.w $1800                           ; $26DA24
   STA.w $1801                           ; $26DA27
   LDA.b #$0C                            ; $26DA2A
   STA.w $18B9                           ; $26DA2C
   JMP SMB3_BattleMode_PlayersCollide    ; $26DA2F
-CODE_26DA32:
+SMB3_BattleMode_CheckPlayersTouch_Dec18B9:
   DEC.w $18B9                           ; $26DA32
-CODE_26DA35:
+SMB3_BattleMode_CheckPlayersTouch_Return:
   RTS                                   ; $26DA35
 
 SMB3_BattleMode_PlayersCollide:
@@ -3953,37 +3953,37 @@ SMB3_BattleMode_PlayersCollide:
   STZ.w $19B6                           ; $26DA39
   STZ.w $0000                           ; $26DA3C
   LDA.w $19AB,x                         ; $26DA3F
-  BEQ CODE_26DA49                       ; $26DA42
+  BEQ SMB3_BattleMode_PlayersCollide_Check1811; $26DA42
   LDA.b #$10                            ; $26DA44
   STA.w $0000                           ; $26DA46
-CODE_26DA49:
+SMB3_BattleMode_PlayersCollide_Check1811:
   LDA.w $1811                           ; $26DA49
   CLC                                   ; $26DA4C
   ADC.w $0000                           ; $26DA4D
   SEC                                   ; $26DA50
   SBC.w $1812                           ; $26DA51
   PHP                                   ; $26DA54
-  BPL CODE_26DA5A                       ; $26DA55
+  BPL SMB3_BattleMode_PlayersCollide_Test; $26DA55
   EOR.b #$FF                            ; $26DA57
   INC                                   ; $26DA59
-CODE_26DA5A:
+SMB3_BattleMode_PlayersCollide_Test:
   CMP.b #$08                            ; $26DA5A
-  BCS CODE_26DA61                       ; $26DA5C
+  BCS SMB3_BattleMode_PlayersCollide_Load00; $26DA5C
   JMP SMB3_BattleMode_PlayersCollide_Side; $26DA5E
-CODE_26DA61:
+SMB3_BattleMode_PlayersCollide_Load00:
   LDY.b #$00                            ; $26DA61
   PLP                                   ; $26DA63
-  BCC CODE_26DA67                       ; $26DA64
+  BCC SMB3_BattleMode_PlayersCollide_Check1942; $26DA64
   INY                                   ; $26DA66
-CODE_26DA67:
+SMB3_BattleMode_PlayersCollide_Check1942:
   LDA.w $1942                           ; $26DA67
   ORA.w $1943                           ; $26DA6A
-  BNE CODE_26DAD2                       ; $26DA6D
+  BNE SMB3_BattleMode_PlayersCollide_Check1822; $26DA6D
   PHY                                   ; $26DA6F
   TYA                                   ; $26DA70
   STA.w $000F                           ; $26DA71
   JSR SMB3_BattleMode_FindFreeEffectSlot; $26DA74
-  BCS CODE_26DAD1                       ; $26DA77
+  BCS SMB3_BattleMode_PlayersCollide_Next_2; $26DA77
   LDA.b #$00                            ; $26DA79
   STA.w $19E0,y                         ; $26DA7B
   LDA.b #$02                            ; $26DA7E
@@ -3993,47 +3993,47 @@ CODE_26DA67:
   LDA.w $1823                           ; $26DA87
   SEC                                   ; $26DA8A
   SBC.w $1822                           ; $26DA8B
-  BPL CODE_26DA94                       ; $26DA8E
+  BPL SMB3_BattleMode_PlayersCollide_Next; $26DA8E
   SEC                                   ; $26DA90
   ROR                                   ; $26DA91
-  BRA CODE_26DA95                       ; $26DA92
-CODE_26DA94:
+  BRA SMB3_BattleMode_PlayersCollide_Set19C5; $26DA92
+SMB3_BattleMode_PlayersCollide_Next:
   LSR                                   ; $26DA94
-CODE_26DA95:
+SMB3_BattleMode_PlayersCollide_Set19C5:
   CLC                                   ; $26DA95
   ADC.w $1822                           ; $26DA96
   STA.w $19C5,y                         ; $26DA99
   LDA.w $000F                           ; $26DA9C
-  BEQ CODE_26DAB6                       ; $26DA9F
+  BEQ SMB3_BattleMode_PlayersCollide_Check19AC; $26DA9F
   LDA.w $19AB                           ; $26DAA1
-  BNE CODE_26DAAE                       ; $26DAA4
+  BNE SMB3_BattleMode_PlayersCollide_Read1811; $26DAA4
   LDA.w $1811                           ; $26DAA6
   CLC                                   ; $26DAA9
   ADC.b #$08                            ; $26DAAA
-  BRA CODE_26DAC9                       ; $26DAAC
-CODE_26DAAE:
+  BRA SMB3_BattleMode_PlayersCollide_Set19CE; $26DAAC
+SMB3_BattleMode_PlayersCollide_Read1811:
   LDA.w $1811                           ; $26DAAE
   SEC                                   ; $26DAB1
   SBC.b #$08                            ; $26DAB2
-  BRA CODE_26DAC9                       ; $26DAB4
-CODE_26DAB6:
+  BRA SMB3_BattleMode_PlayersCollide_Set19CE; $26DAB4
+SMB3_BattleMode_PlayersCollide_Check19AC:
   LDA.w $19AC                           ; $26DAB6
-  BNE CODE_26DAC3                       ; $26DAB9
+  BNE SMB3_BattleMode_PlayersCollide_Read1812; $26DAB9
   LDA.w $1812                           ; $26DABB
   CLC                                   ; $26DABE
   ADC.b #$08                            ; $26DABF
-  BRA CODE_26DAC9                       ; $26DAC1
-CODE_26DAC3:
+  BRA SMB3_BattleMode_PlayersCollide_Set19CE; $26DAC1
+SMB3_BattleMode_PlayersCollide_Read1812:
   LDA.w $1812                           ; $26DAC3
   SEC                                   ; $26DAC6
   SBC.b #$08                            ; $26DAC7
-CODE_26DAC9:
+SMB3_BattleMode_PlayersCollide_Set19CE:
   STA.w $19CE,y                         ; $26DAC9
   LDA.b #$01                            ; $26DACC
   STA.w $19E9,y                         ; $26DACE
-CODE_26DAD1:
+SMB3_BattleMode_PlayersCollide_Next_2:
   PLY                                   ; $26DAD1
-CODE_26DAD2:
+SMB3_BattleMode_PlayersCollide_Check1822:
   PHX                                   ; $26DAD2
   TYX                                   ; $26DAD3
   TYA                                   ; $26DAD4
@@ -4042,19 +4042,19 @@ CODE_26DAD2:
   LDA.w $1822,x                         ; $26DAD8
   SEC                                   ; $26DADB
   SBC.w $1822,y                         ; $26DADC
-  BCC CODE_26DAE6                       ; $26DADF
+  BCC SMB3_BattleMode_PlayersCollide_Dec1822; $26DADF
   INC.w $1822,x                         ; $26DAE1
-  BRA CODE_26DAE9                       ; $26DAE4
-CODE_26DAE6:
+  BRA SMB3_BattleMode_PlayersCollide_CheckTable; $26DAE4
+SMB3_BattleMode_PlayersCollide_Dec1822:
   DEC.w $1822,x                         ; $26DAE6
-CODE_26DAE9:
+SMB3_BattleMode_PlayersCollide_CheckTable:
   TXY                                   ; $26DAE9
   PLX                                   ; $26DAEA
   LDA.w $ED1D,y                         ; $26DAEB
   AND.w $1833                           ; $26DAEE
-  BPL CODE_26DAF6                       ; $26DAF1
+  BPL SMB3_BattleMode_PlayersCollide_Set1833; $26DAF1
   JMP SMB3_BattleMode_PlayersCollide_BounceP2; $26DAF3
-CODE_26DAF6:
+SMB3_BattleMode_PlayersCollide_Set1833:
   LDA.w $ED1D,y                         ; $26DAF6
   STA.w $1833                           ; $26DAF9
   LDA.w $1895                           ; $26DAFC
@@ -4068,28 +4068,28 @@ CODE_26DAF6:
 SMB3_BattleMode_PlayersCollide_BounceP2:
   LDA.w $ED1E,y                         ; $26DB0F
   AND.w $1834                           ; $26DB12
-  BMI CODE_26DB30                       ; $26DB15
+  BMI SMB3_BattleMode_PlayersCollide_BounceP2_Return; $26DB15
   LDA.w $ED1E,y                         ; $26DB17
   STA.w $1834                           ; $26DB1A
   LDA.w $1896                           ; $26DB1D
   AND.b #$04                            ; $26DB20
-  BEQ CODE_26DB30                       ; $26DB22
+  BEQ SMB3_BattleMode_PlayersCollide_BounceP2_Return; $26DB22
   LDA.w $ED21,y                         ; $26DB24
   STA.w $18B6                           ; $26DB27
   LDA.w $ED24,y                         ; $26DB2A
   STA.w $1200                           ; $26DB2D
-CODE_26DB30:
+SMB3_BattleMode_PlayersCollide_BounceP2_Return:
   RTS                                   ; $26DB30
 
 SMB3_BattleMode_PlayersCollide_Side:
   LDA.w $1942                           ; $26DB31  effect between them, X speeds from $26:ED19
-  BEQ CODE_26DB3D                       ; $26DB34
+  BEQ SMB3_BattleMode_PlayersCollide_Side_CallBattleMode_FindFreeEffectSlot; $26DB34
   LDA.w $1811                           ; $26DB36
   CMP.b #$F0                            ; $26DB39
-  BCC CODE_26DB87                       ; $26DB3B
-CODE_26DB3D:
+  BCC SMB3_BattleMode_PlayersCollide_Side_Check1822; $26DB3B
+SMB3_BattleMode_PlayersCollide_Side_CallBattleMode_FindFreeEffectSlot:
   JSR SMB3_BattleMode_FindFreeEffectSlot; $26DB3D
-  BCS CODE_26DB87                       ; $26DB40
+  BCS SMB3_BattleMode_PlayersCollide_Side_Check1822; $26DB40
   LDA.b #$00                            ; $26DB42
   STA.w $19E0,y                         ; $26DB44
   LDA.b #$02                            ; $26DB47
@@ -4098,68 +4098,68 @@ CODE_26DB3D:
   STA.w $19D7,y                         ; $26DB4E
   LDA.w $1822                           ; $26DB51
   CMP.w $1823                           ; $26DB54
-  BCS CODE_26DB5E                       ; $26DB57
+  BCS SMB3_BattleMode_PlayersCollide_Side_Next; $26DB57
   CLC                                   ; $26DB59
   ADC.b #$08                            ; $26DB5A
-  BRA CODE_26DB61                       ; $26DB5C
-CODE_26DB5E:
+  BRA SMB3_BattleMode_PlayersCollide_Side_Set19C5; $26DB5C
+SMB3_BattleMode_PlayersCollide_Side_Next:
   SEC                                   ; $26DB5E
   SBC.b #$08                            ; $26DB5F
-CODE_26DB61:
+SMB3_BattleMode_PlayersCollide_Side_Set19C5:
   STA.w $19C5,y                         ; $26DB61
   LDA.w $19AB                           ; $26DB64
   EOR.w $19AC                           ; $26DB67
-  BNE CODE_26DB79                       ; $26DB6A
+  BNE SMB3_BattleMode_PlayersCollide_Side_Read1811; $26DB6A
   LDA.w $19AB                           ; $26DB6C
-  BEQ CODE_26DB79                       ; $26DB6F
+  BEQ SMB3_BattleMode_PlayersCollide_Side_Read1811; $26DB6F
   LDA.w $1811                           ; $26DB71
   CLC                                   ; $26DB74
   ADC.b #$08                            ; $26DB75
-  BRA CODE_26DB7F                       ; $26DB77
-CODE_26DB79:
+  BRA SMB3_BattleMode_PlayersCollide_Side_Set19CE; $26DB77
+SMB3_BattleMode_PlayersCollide_Side_Read1811:
   LDA.w $1811                           ; $26DB79
   CLC                                   ; $26DB7C
   ADC.b #$14                            ; $26DB7D
-CODE_26DB7F:
+SMB3_BattleMode_PlayersCollide_Side_Set19CE:
   STA.w $19CE,y                         ; $26DB7F
   LDA.b #$01                            ; $26DB82
   STA.w $19E9,y                         ; $26DB84
-CODE_26DB87:
+SMB3_BattleMode_PlayersCollide_Side_Check1822:
   PLP                                   ; $26DB87
   LDY.b #$00                            ; $26DB88
   LDA.w $1822                           ; $26DB8A
   CMP.w $1823                           ; $26DB8D
-  BCS CODE_26DB93                       ; $26DB90
+  BCS SMB3_BattleMode_PlayersCollide_Side_Check1823; $26DB90
   INY                                   ; $26DB92
-CODE_26DB93:
+SMB3_BattleMode_PlayersCollide_Side_Check1823:
   EOR.w $1823                           ; $26DB93
-  BPL CODE_26DBA5                       ; $26DB96
+  BPL SMB3_BattleMode_PlayersCollide_Side_Set1844; $26DB96
   LDA.b #$EF                            ; $26DB98
   CMP.w $1822                           ; $26DB9A
-  BCC CODE_26DBA4                       ; $26DB9D
+  BCC SMB3_BattleMode_PlayersCollide_Side_Next_2; $26DB9D
   CMP.w $1823                           ; $26DB9F
-  BCS CODE_26DBA5                       ; $26DBA2
-CODE_26DBA4:
+  BCS SMB3_BattleMode_PlayersCollide_Side_Set1844; $26DBA2
+SMB3_BattleMode_PlayersCollide_Side_Next_2:
   INY                                   ; $26DBA4
-CODE_26DBA5:
+SMB3_BattleMode_PlayersCollide_Side_Set1844:
   LDA.w $ED19,y                         ; $26DBA5
   STA.w $1844                           ; $26DBA8
   LDA.w $ED1A,y                         ; $26DBAB
   STA.w $1845                           ; $26DBAE
   LDA.w $19AB                           ; $26DBB1
-  BNE CODE_26DBC1                       ; $26DBB4
+  BNE SMB3_BattleMode_PlayersCollide_Side_Check19AC; $26DBB4
   LDA.w $19AC                           ; $26DBB6
-  BEQ CODE_26DBC1                       ; $26DBB9
+  BEQ SMB3_BattleMode_PlayersCollide_Side_Check19AC; $26DBB9
   LDA.w $ED26,y                         ; $26DBBB
   STA.w $1844                           ; $26DBBE
-CODE_26DBC1:
+SMB3_BattleMode_PlayersCollide_Side_Check19AC:
   LDA.w $19AC                           ; $26DBC1
-  BNE CODE_26DBD1                       ; $26DBC4
+  BNE SMB3_BattleMode_PlayersCollide_Side_Set1865; $26DBC4
   LDA.w $19AB                           ; $26DBC6
-  BEQ CODE_26DBD1                       ; $26DBC9
+  BEQ SMB3_BattleMode_PlayersCollide_Side_Set1865; $26DBC9
   LDA.w $ED27,y                         ; $26DBCB
   STA.w $1845                           ; $26DBCE
-CODE_26DBD1:
+SMB3_BattleMode_PlayersCollide_Side_Set1865:
   TYA                                   ; $26DBD1
   AND.b #$01                            ; $26DBD2
   INC                                   ; $26DBD4
@@ -4172,11 +4172,11 @@ SMB3_BattleMode_SetPlayerHitbox:
   PHY                                   ; $26DBDE  [Y] = $1811,x + $26:ED0B[...], $1822,x + 8, width 6
   LDA.w $19AB,x                         ; $26DBDF
   TAY                                   ; $26DBE2
-  BEQ CODE_26DBEB                       ; $26DBE3
+  BEQ SMB3_BattleMode_SetPlayerHitbox_Check19AB; $26DBE3
   LDA.w $19AD,x                         ; $26DBE5
-  BEQ CODE_26DBEB                       ; $26DBE8
+  BEQ SMB3_BattleMode_SetPlayerHitbox_Check19AB; $26DBE8
   DEY                                   ; $26DBEA
-CODE_26DBEB:
+SMB3_BattleMode_SetPlayerHitbox_Check19AB:
   LDA.w $ED0B,y                         ; $26DBEB
   PLY                                   ; $26DBEE
   CLC                                   ; $26DBEF
@@ -4189,15 +4189,15 @@ CODE_26DBEB:
   LDA.b #$06                            ; $26DBFF
   PHA                                   ; $26DC01
   LDA.w $19AB,x                         ; $26DC02
-  BEQ CODE_26DC10                       ; $26DC05
+  BEQ SMB3_BattleMode_SetPlayerHitbox_Next; $26DC05
   LDA.w $19AD,x                         ; $26DC07
-  BNE CODE_26DC10                       ; $26DC0A
+  BNE SMB3_BattleMode_SetPlayerHitbox_Next; $26DC0A
   PLA                                   ; $26DC0C
   ASL                                   ; $26DC0D
-  BRA CODE_26DC11                       ; $26DC0E
-CODE_26DC10:
+  BRA SMB3_BattleMode_SetPlayerHitbox_SetTemp02; $26DC0E
+SMB3_BattleMode_SetPlayerHitbox_Next:
   PLA                                   ; $26DC10
-CODE_26DC11:
+SMB3_BattleMode_SetPlayerHitbox_SetTemp02:
   STA.w $0002,y                         ; $26DC11
   LDA.b #$06                            ; $26DC14
   STA.w $0003,y                         ; $26DC16
@@ -4207,23 +4207,23 @@ SMB3_BattleMode_CheckBoxOverlap:
   TXA                                   ; $26DC1A  as SMB3_2P_CheckBoxOverlap
   PHA                                   ; $26DC1B
   LDX.b #$01                            ; $26DC1C
-CODE_26DC1E:
+SMB3_BattleMode_CheckBoxOverlap_Loop:
   LDA.b $04,x                           ; $26DC1E
   SEC                                   ; $26DC20
   SBC.b $00,x                           ; $26DC21
-  BPL CODE_26DC28                       ; $26DC23
+  BPL SMB3_BattleMode_CheckBoxOverlap_CheckTemp02; $26DC23
   EOR.b #$FF                            ; $26DC25
   INC                                   ; $26DC27
-CODE_26DC28:
+SMB3_BattleMode_CheckBoxOverlap_CheckTemp02:
   STA.b $08                             ; $26DC28
   LDA.b $02,x                           ; $26DC2A
   CLC                                   ; $26DC2C
   ADC.b $06,x                           ; $26DC2D
   CMP.b $08                             ; $26DC2F
-  BCC CODE_26DC36                       ; $26DC31
+  BCC SMB3_BattleMode_CheckBoxOverlap_Next; $26DC31
   DEX                                   ; $26DC33
-  BPL CODE_26DC1E                       ; $26DC34
-CODE_26DC36:
+  BPL SMB3_BattleMode_CheckBoxOverlap_Loop; $26DC34
+SMB3_BattleMode_CheckBoxOverlap_Next:
   PLA                                   ; $26DC36
   TAX                                   ; $26DC37
   RTS                                   ; $26DC38
@@ -4232,28 +4232,28 @@ SMB3_BattleMode_EnemySpawnTimer:
   LDA.w $18CB                           ; $26DC39  counter $A9: every $20 frames $190D, at $80 $190C/$1A32; spawns via SMB3_BattleMode_SpawnObject
   ORA.w $18CC                           ; $26DC3C
   ORA.w $1930                           ; $26DC3F
-  BNE CODE_26DC61                       ; $26DC42
+  BNE SMB3_BattleMode_EnemySpawnTimer_Return; $26DC42
   INC.b $A9                             ; $26DC44
   LDA.b $A9                             ; $26DC46
   AND.b #$1F                            ; $26DC48
-  BNE CODE_26DC62                       ; $26DC4A
+  BNE SMB3_BattleMode_EnemySpawnTimer_CheckA9; $26DC4A
   INC.w $190D                           ; $26DC4C
-  BNE CODE_26DC62                       ; $26DC4F
+  BNE SMB3_BattleMode_EnemySpawnTimer_CheckA9; $26DC4F
   JSR SMB3_BattleMode_SpawnPipeEnemy    ; $26DC51
   TXA                                   ; $26DC54
-  BMI CODE_26DC62                       ; $26DC55
+  BMI SMB3_BattleMode_EnemySpawnTimer_CheckA9; $26DC55
   LDA.b #$10                            ; $26DC57
   STA.w $1835,x                         ; $26DC59
   LDA.b #$08                            ; $26DC5C
   STA.w $18BB,x                         ; $26DC5E
-CODE_26DC61:
+SMB3_BattleMode_EnemySpawnTimer_Return:
   RTS                                   ; $26DC61
-CODE_26DC62:
+SMB3_BattleMode_EnemySpawnTimer_CheckA9:
   LDA.b $A9                             ; $26DC62
   CMP.b #$80                            ; $26DC64
-  BEQ CODE_26DC6B                       ; $26DC66
+  BEQ SMB3_BattleMode_EnemySpawnTimer_Inc190C; $26DC66
   JMP SMB3_BattleMode_PickSpawnKindIfA9Zero; $26DC68
-CODE_26DC6B:
+SMB3_BattleMode_EnemySpawnTimer_Inc190C:
   INC.w $190C                           ; $26DC6B
   LDA.w $190C                           ; $26DC6E
   BIT.b #$07                            ; $26DC71
@@ -4261,14 +4261,14 @@ CODE_26DC6B:
   INC.w $1A32                           ; $26DC75
   LDA.w $1A32                           ; $26DC78
   BIT.b #$03                            ; $26DC7B
-  BEQ CODE_26DC82                       ; $26DC7D
+  BEQ SMB3_BattleMode_EnemySpawnTimer_Check19BB; $26DC7D
   JMP SMB3_BattleMode_PickSpawnKindIfA9Zero; $26DC7F
-CODE_26DC82:
+SMB3_BattleMode_EnemySpawnTimer_Check19BB:
   LDA.w $19BB                           ; $26DC82
   CMP.b #$02                            ; $26DC85
-  BNE CODE_26DC8C                       ; $26DC87
+  BNE SMB3_BattleMode_EnemySpawnTimer_GoToBattleMode_SpawnSlot8Object; $26DC87
   JMP SMB3_BattleMode_PickSpawnKindIfA9Zero; $26DC89
-CODE_26DC8C:
+SMB3_BattleMode_EnemySpawnTimer_GoToBattleMode_SpawnSlot8Object:
   JMP SMB3_BattleMode_SpawnSlot8Object  ; $26DC8C
 
 SMB3_BattleMode_SpawnPipeEnemy:
@@ -4277,16 +4277,16 @@ SMB3_BattleMode_SpawnPipeEnemy:
   LDX.b #$06                            ; $26DC95
   JSR SMB3_BattleMode_SpawnObject       ; $26DC97
   TXA                                   ; $26DC9A
-  BPL CODE_26DCA0                       ; $26DC9B
+  BPL SMB3_BattleMode_SpawnPipeEnemy_Set1A31; $26DC9B
   JMP SMB3_BattleMode_SpawnPipeEnemy_Return; $26DC9D
-CODE_26DCA0:
+SMB3_BattleMode_SpawnPipeEnemy_Set1A31:
   LDA.w $0000                           ; $26DCA0
   STA.w $1A31                           ; $26DCA3
   DEC.w $18CA                           ; $26DCA6
   CPX.b #$05                            ; $26DCA9
-  BCS CODE_26DCB0                       ; $26DCAB
+  BCS SMB3_BattleMode_SpawnPipeEnemy_Set1846; $26DCAB
   JMP SMB3_BattleMode_DeleteObject      ; $26DCAD
-CODE_26DCB0:
+SMB3_BattleMode_SpawnPipeEnemy_Set1846:
   LDA.w $190C                           ; $26DCB0
   LSR                                   ; $26DCB3
   AND.b #$01                            ; $26DCB4
@@ -4302,21 +4302,21 @@ CODE_26DCB0:
   LDA.w $1811,y                         ; $26DCCD
   STA.w $1813,x                         ; $26DCD0
   LDA.w $1942,y                         ; $26DCD3
-  BNE CODE_26DCED                       ; $26DCD6
+  BNE SMB3_BattleMode_SpawnPipeEnemy_Set1813; $26DCD6
   LDA.w $19AB,y                         ; $26DCD8
-  BNE CODE_26DCE6                       ; $26DCDB
+  BNE SMB3_BattleMode_SpawnPipeEnemy_Check1813; $26DCDB
   LDA.w $1813,x                         ; $26DCDD
   CLC                                   ; $26DCE0
   ADC.b #$10                            ; $26DCE1
   STA.w $1813,x                         ; $26DCE3
-CODE_26DCE6:
+SMB3_BattleMode_SpawnPipeEnemy_Check1813:
   LDA.w $1813,x                         ; $26DCE6
   CMP.b #$10                            ; $26DCE9
-  BCS CODE_26DCF2                       ; $26DCEB
-CODE_26DCED:
+  BCS SMB3_BattleMode_SpawnPipeEnemy_Set18BB; $26DCEB
+SMB3_BattleMode_SpawnPipeEnemy_Set1813:
   LDA.b #$10                            ; $26DCED
   STA.w $1813,x                         ; $26DCEF
-CODE_26DCF2:
+SMB3_BattleMode_SpawnPipeEnemy_Set18BB:
   LDA.b #$07                            ; $26DCF2
   STA.w $18BB,x                         ; $26DCF4
   STZ.w $1835,x                         ; $26DCF7
@@ -4361,52 +4361,52 @@ SMB3_BattleMode_PickSpawnKind:
   PHB                                   ; $26DD48
   PHK                                   ; $26DD49
   PLB                                   ; $26DD4A
-  LDA.w DATA_26DD6B,y                   ; $26DD4B
+  LDA.w SMB3_BattleMode_PickSpawnKind_Table,y; $26DD4B
   CMP.b #$03                            ; $26DD4E
-  BNE CODE_26DD5D                       ; $26DD50
+  BNE SMB3_BattleMode_PickSpawnKind_Next; $26DD50
   LDY.w $1A2A                           ; $26DD52
-  BEQ CODE_26DD5D                       ; $26DD55
+  BEQ SMB3_BattleMode_PickSpawnKind_Next; $26DD55
   PLB                                   ; $26DD57
   INC.w $1A31                           ; $26DD58
   BRA SMB3_BattleMode_PickSpawnKind     ; $26DD5B
-CODE_26DD5D:
+SMB3_BattleMode_PickSpawnKind_Next:
   PLB                                   ; $26DD5D
   ASL                                   ; $26DD5E
   TAX                                   ; $26DD5F
-  JMP (DATA_26DD63,x)                   ; $26DD60
-DATA_26DD63:
+  JMP (SMB3_BattleMode_PickSpawnKind_Ptrs,x); $26DD60
+SMB3_BattleMode_PickSpawnKind_Ptrs:
   dw SMB3_BattleMode_SpawnKind_00       ; $26DD63
   dw SMB3_BattleMode_SpawnKind_01       ; $26DD65
   dw SMB3_BattleMode_SpawnKind_02       ; $26DD67
   dw SMB3_BattleMode_SpawnKind_03       ; $26DD69
-DATA_26DD6B:
+SMB3_BattleMode_PickSpawnKind_Table:
 ; data, 54 bytes (extent guessed); from read at $26DD4B
   incbin "!baserom":$135D6B..$135D71    ; $26DD6B-$26DD70 (6 bytes)  read at $26:DD4B; emulator reads ($26:DD4B) reach +5
-DATA_26DD71:
+SMB3_BattleMode_PickSpawnKind_Table_2:
   incbin "!baserom":$135D71..$135D79    ; $26DD71-$26DD78 (8 bytes)  read by $26:DD4B (emulator), $26:DD71-$26:DD78
-DATA_26DD79:
+SMB3_BattleMode_PickSpawnKind_Table_2_Plus08:
   incbin "!baserom":$135D79..$135DA1    ; $26DD79-$26DDA0 (40 bytes)  follows the table at $26:DD6B (read at $26:DD4B); no reader of its own found; not read in the emulator runs
 SMB3_BattleMode_SpawnKind_02:
   JSR SMB3_BattleMode_SpawnKind_00      ; $26DDA1
   TXA                                   ; $26DDA4
-  BMI CODE_26DDBC                       ; $26DDA5
+  BMI SMB3_BattleMode_SpawnKind_02_Return; $26DDA5
   LDA.b #$02                            ; $26DDA7
   STA.w $18BB,x                         ; $26DDA9
   LDA.w $1960                           ; $26DDAC
-  BEQ CODE_26DDBC                       ; $26DDAF
+  BEQ SMB3_BattleMode_SpawnKind_02_Return; $26DDAF
   DEC.w $1960                           ; $26DDB1
   LDA.b #$01                            ; $26DDB4
   STA.w $1953,x                         ; $26DDB6
   JSR SMB3_BattleMode_ObjPickPipeSide   ; $26DDB9
-CODE_26DDBC:
+SMB3_BattleMode_SpawnKind_02_Return:
   RTS                                   ; $26DDBC
 SMB3_BattleMode_SpawnKind_01:
   JSR SMB3_BattleMode_SpawnKind_00      ; $26DDBD
   TXA                                   ; $26DDC0
-  BMI CODE_26DDC8                       ; $26DDC1
+  BMI SMB3_BattleMode_SpawnKind_01_Return; $26DDC1
   LDA.b #$03                            ; $26DDC3
   STA.w $18BB,x                         ; $26DDC5
-CODE_26DDC8:
+SMB3_BattleMode_SpawnKind_01_Return:
   RTS                                   ; $26DDC8
 
 SMB3_BattleMode_SpawnKind_00:
@@ -4414,18 +4414,18 @@ SMB3_BattleMode_SpawnKind_00:
 
 SMB3_BattleMode_SpawnObject:
   LDA.w $1802,x                         ; $26DDCB  X = highest free slot (from X down) with $1802,x = 0: state 1, X $20, $191E,x = $30
-  BEQ CODE_26DDD4                       ; $26DDCE
+  BEQ SMB3_BattleMode_SpawnObject_Inc18CA; $26DDCE
   DEX                                   ; $26DDD0
   BPL SMB3_BattleMode_SpawnObject       ; $26DDD1
   RTS                                   ; $26DDD3
-CODE_26DDD4:
+SMB3_BattleMode_SpawnObject_Inc18CA:
   INC.w $18CA                           ; $26DDD4
   INC.w $1A31                           ; $26DDD7
   LDA.w $1A31                           ; $26DDDA
   CMP.b #$06                            ; $26DDDD
-  BNE CODE_26DDE4                       ; $26DDDF
+  BNE SMB3_BattleMode_SpawnObject_Set1802; $26DDDF
   STZ.w $1A31                           ; $26DDE1
-CODE_26DDE4:
+SMB3_BattleMode_SpawnObject_Set1802:
   LDA.b #$01                            ; $26DDE4
   STA.w $1802,x                         ; $26DDE6
   LDA.b #$20                            ; $26DDE9
@@ -4442,13 +4442,13 @@ SMB3_BattleMode_ObjPickPipeSide:
   LDY.w #$0000                          ; $26DE00
   LDA.w $1A3A                           ; $26DE03
   CMP.w $1A3C                           ; $26DE06
-  BCS CODE_26DE11                       ; $26DE09
+  BCS SMB3_BattleMode_ObjPickPipeSide_Clear1A3A; $26DE09
   INY                                   ; $26DE0B
   STZ.w $1A3C                           ; $26DE0C
-  BRA CODE_26DE14                       ; $26DE0F
-CODE_26DE11:
+  BRA SMB3_BattleMode_ObjPickPipeSide_Set1824; $26DE0F
+SMB3_BattleMode_ObjPickPipeSide_Clear1A3A:
   STZ.w $1A3A                           ; $26DE11
-CODE_26DE14:
+SMB3_BattleMode_ObjPickPipeSide_Set1824:
   SEP.b #$30                            ; $26DE14
   LDA.w $ED32,y                         ; $26DE16
   STA.w $1824,x                         ; $26DE19
@@ -4460,28 +4460,28 @@ SMB3_BattleMode_ObjSetXSpeedED34:
 
 SMB3_BattleMode_SpawnSlot8Object:
   LDA.w $1A2F                           ; $26DE23  unless $1A2F: slot >= 8 via SMB3_BattleMode_SpawnObject, type $10 (or $11 by chance $1A3F)
-  BNE CODE_26DE88                       ; $26DE26
+  BNE SMB3_BattleMode_SpawnSlot8Object_Return; $26DE26
   LDA.w $1A31                           ; $26DE28
   STA.w $0000                           ; $26DE2B
   LDX.b #$08                            ; $26DE2E
   JSR SMB3_BattleMode_SpawnObject       ; $26DE30
   TXA                                   ; $26DE33
-  BMI CODE_26DE88                       ; $26DE34
+  BMI SMB3_BattleMode_SpawnSlot8Object_Return; $26DE34
   LDA.w $0000                           ; $26DE36
   STA.w $1A31                           ; $26DE39
   DEC.w $18CA                           ; $26DE3C
   CPX.b #$08                            ; $26DE3F
-  BCS CODE_26DE46                       ; $26DE41
+  BCS SMB3_BattleMode_SpawnSlot8Object_Check1846; $26DE41
   JMP SMB3_BattleMode_DeleteObject      ; $26DE43
-CODE_26DE46:
+SMB3_BattleMode_SpawnSlot8Object_Check1846:
   LDA.b #$10                            ; $26DE46
   PHA                                   ; $26DE48
   LDA.w $1846,x                         ; $26DE49
-  BPL CODE_26DE52                       ; $26DE4C
+  BPL SMB3_BattleMode_SpawnSlot8Object_Set1846; $26DE4C
   PLA                                   ; $26DE4E
   LDA.b #$F0                            ; $26DE4F
   PHA                                   ; $26DE51
-CODE_26DE52:
+SMB3_BattleMode_SpawnSlot8Object_Set1846:
   PLA                                   ; $26DE52
   STA.w $1846,x                         ; $26DE53
   LDA.b #$10                            ; $26DE56
@@ -4489,35 +4489,35 @@ CODE_26DE52:
   LDA.b #$10                            ; $26DE5B
   STA.w $18BB,x                         ; $26DE5D
   LDA.w $1A30                           ; $26DE60
-  BNE CODE_26DE7F                       ; $26DE63
+  BNE SMB3_BattleMode_SpawnSlot8Object_Inc1A3F; $26DE63
   JSL SMB3_2P_Random                    ; $26DE65
   AND.b #$1F                            ; $26DE69
   CMP.w $1A3F                           ; $26DE6B
-  BCS CODE_26DE7F                       ; $26DE6E
+  BCS SMB3_BattleMode_SpawnSlot8Object_Inc1A3F; $26DE6E
   INC.w $1A30                           ; $26DE70
   LDA.b #$11                            ; $26DE73
   STA.w $18BB,x                         ; $26DE75
   LDA.b #$01                            ; $26DE78
   STA.w $1A3F                           ; $26DE7A
-  BRA CODE_26DE82                       ; $26DE7D
-CODE_26DE7F:
+  BRA SMB3_BattleMode_SpawnSlot8Object_Inc1A2F; $26DE7D
+SMB3_BattleMode_SpawnSlot8Object_Inc1A3F:
   INC.w $1A3F                           ; $26DE7F
-CODE_26DE82:
+SMB3_BattleMode_SpawnSlot8Object_Inc1A2F:
   INC.w $1A2F                           ; $26DE82
   INC.w $19BB                           ; $26DE85
-CODE_26DE88:
+SMB3_BattleMode_SpawnSlot8Object_Return:
   RTS                                   ; $26DE88
 
 SMB3_BattleMode_UpdateObjects:
   LDA.w $1A28                           ; $26DE89  slots $0B..0 via $190E, RNG each ($25:F805)
-  BNE CODE_26DEB3                       ; $26DE8C
+  BNE SMB3_BattleMode_UpdateObjects_Return; $26DE8C
   DEC.w $18C9                           ; $26DE8E
-  BPL CODE_26DE98                       ; $26DE91
+  BPL SMB3_BattleMode_UpdateObjects_Load0B; $26DE91
   LDA.b #$0D                            ; $26DE93
   STA.w $18C9                           ; $26DE95
-CODE_26DE98:
+SMB3_BattleMode_UpdateObjects_Load0B:
   LDX.b #$0B                            ; $26DE98
-CODE_26DE9A:
+SMB3_BattleMode_UpdateObjects_Loop:
   STX.w $190E                           ; $26DE9A
   TXA                                   ; $26DE9D
   CLC                                   ; $26DE9E
@@ -4528,26 +4528,26 @@ CODE_26DE9A:
   JSL SMB3_2P_Random                    ; $26DEA9
   JSR SMB3_BattleMode_UpdateObject      ; $26DEAD
   DEX                                   ; $26DEB0
-  BPL CODE_26DE9A                       ; $26DEB1
-CODE_26DEB3:
+  BPL SMB3_BattleMode_UpdateObjects_Loop; $26DEB1
+SMB3_BattleMode_UpdateObjects_Return:
   RTS                                   ; $26DEB3
 
 SMB3_BattleMode_UpdateObject:
   LDA.w $18CD,x                         ; $26DEB4  timers $18CD,x/$197C,x, then state $1802,x via $26:DECF
-  BEQ CODE_26DEBC                       ; $26DEB7
+  BEQ SMB3_BattleMode_UpdateObject_Check197C; $26DEB7
   DEC.w $18CD,x                         ; $26DEB9
-CODE_26DEBC:
+SMB3_BattleMode_UpdateObject_Check197C:
   LDA.w $197C,x                         ; $26DEBC
-  BEQ CODE_26DEC4                       ; $26DEBF
+  BEQ SMB3_BattleMode_UpdateObject_Check1802; $26DEBF
   DEC.w $197C,x                         ; $26DEC1
-CODE_26DEC4:
+SMB3_BattleMode_UpdateObject_Check1802:
   LDA.w $1802,x                         ; $26DEC4
-  BEQ CODE_26DEB3                       ; $26DEC7
+  BEQ SMB3_BattleMode_UpdateObjects_Return; $26DEC7
   TXY                                   ; $26DEC9
   ASL                                   ; $26DECA
   TAX                                   ; $26DECB
-  JMP (DATA_26DECF,x)                   ; $26DECC
-DATA_26DECF:
+  JMP (SMB3_BattleMode_UpdateObject_Ptrs,x); $26DECC
+SMB3_BattleMode_UpdateObject_Ptrs:
   dw SMB3_BattleMode_ObjState_00        ; $26DECF
   dw SMB3_BattleMode_ObjState_01        ; $26DED1
   dw SMB3_BattleMode_ObjState_02        ; $26DED3
@@ -4564,56 +4564,56 @@ SMB3_BattleMode_ObjState_01:
   ORA.w $1930                           ; $26DEE5
   ORA.w $19AF                           ; $26DEE8
   ORA.w $19B0                           ; $26DEEB
-  BEQ CODE_26DF18                       ; $26DEEE
+  BEQ SMB3_BattleMode_ObjState_01_Check18DA; $26DEEE
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26DEF0
   JSR SMB3_BattleMode_ObjCheckBumpFromBelow; $26DEF3
   LDA.w $18BB,x                         ; $26DEF6
   CMP.b #$0B                            ; $26DEF9
-  BEQ CODE_26DF28                       ; $26DEFB
+  BEQ SMB3_BattleMode_ObjState_01_Check18E9; $26DEFB
   CMP.b #$13                            ; $26DEFD
-  BEQ CODE_26DF28                       ; $26DEFF
+  BEQ SMB3_BattleMode_ObjState_01_Check18E9; $26DEFF
   CMP.b #$10                            ; $26DF01
-  BCS CODE_26DF28                       ; $26DF03
+  BCS SMB3_BattleMode_ObjState_01_Check18E9; $26DF03
   CMP.b #$07                            ; $26DF05
-  BEQ CODE_26DF30                       ; $26DF07
+  BEQ SMB3_BattleMode_ObjState_01_Check1846; $26DF07
   CMP.b #$08                            ; $26DF09
-  BEQ CODE_26DF30                       ; $26DF0B
+  BEQ SMB3_BattleMode_ObjState_01_Check1846; $26DF0B
   CMP.b #$09                            ; $26DF0D
-  BEQ CODE_26DF30                       ; $26DF0F
+  BEQ SMB3_BattleMode_ObjState_01_Check1846; $26DF0F
   CMP.b #$0F                            ; $26DF11
-  BEQ CODE_26DF28                       ; $26DF13
+  BEQ SMB3_BattleMode_ObjState_01_Check18E9; $26DF13
   JMP SMB3_BattleMode_ObjAnimDrawAndCollide; $26DF15
-CODE_26DF18:
+SMB3_BattleMode_ObjState_01_Check18DA:
   LDA.w $18DA,x                         ; $26DF18
-  BEQ CODE_26DF20                       ; $26DF1B
+  BEQ SMB3_BattleMode_ObjState_01_Check191E; $26DF1B
   DEC.w $18DA,x                         ; $26DF1D
-CODE_26DF20:
+SMB3_BattleMode_ObjState_01_Check191E:
   LDA.w $191E,x                         ; $26DF20
-  BEQ CODE_26DF28                       ; $26DF23
+  BEQ SMB3_BattleMode_ObjState_01_Check18E9; $26DF23
   DEC.w $191E,x                         ; $26DF25
-CODE_26DF28:
+SMB3_BattleMode_ObjState_01_Check18E9:
   LDA.w $18E9,x                         ; $26DF28
-  BEQ CODE_26DF30                       ; $26DF2B
+  BEQ SMB3_BattleMode_ObjState_01_Check1846; $26DF2B
   DEC.w $18E9,x                         ; $26DF2D
-CODE_26DF30:
+SMB3_BattleMode_ObjState_01_Check1846:
   LDA.b #$01                            ; $26DF30
   LDY.w $1846,x                         ; $26DF32
-  BPL CODE_26DF39                       ; $26DF35
+  BPL SMB3_BattleMode_ObjState_01_Set1866; $26DF35
   LDA.b #$02                            ; $26DF37
-CODE_26DF39:
+SMB3_BattleMode_ObjState_01_Set1866:
   STA.w $1866,x                         ; $26DF39
   LDA.b #$04                            ; $26DF3C
   LDY.w $1835,x                         ; $26DF3E
-  BPL CODE_26DF45                       ; $26DF41
+  BPL SMB3_BattleMode_ObjState_01_Set1962; $26DF41
   LDA.b #$08                            ; $26DF43
-CODE_26DF45:
+SMB3_BattleMode_ObjState_01_Set1962:
   STA.w $1962,x                         ; $26DF45
   LDA.w $18BB,x                         ; $26DF48
   TXY                                   ; $26DF4B
   ASL                                   ; $26DF4C
   TAX                                   ; $26DF4D
-  JMP (DATA_26DF51,x)                   ; $26DF4E
-DATA_26DF51:
+  JMP (SMB3_BattleMode_ObjState_01_Ptrs,x); $26DF4E
+SMB3_BattleMode_ObjState_01_Ptrs:
   dw SMB3_BattleMode_ObjType_00         ; $26DF51
   dw SMB3_BattleMode_ObjType_01         ; $26DF53
   dw SMB3_BattleMode_ObjType_00         ; $26DF55
@@ -4639,72 +4639,72 @@ SMB3_BattleMode_ObjType_0F:
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26DF7A
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26DF7D
   LDA.w $1835,x                         ; $26DF80
-  BMI CODE_26DF89                       ; $26DF83
+  BMI SMB3_BattleMode_ObjType_0F_Inc1835; $26DF83
   CMP.b #$7D                            ; $26DF85
-  BCS CODE_26DF92                       ; $26DF87
-CODE_26DF89:
+  BCS SMB3_BattleMode_ObjType_0F_Check1813; $26DF87
+SMB3_BattleMode_ObjType_0F_Inc1835:
   INC.w $1835,x                         ; $26DF89
   INC.w $1835,x                         ; $26DF8C
   INC.w $1835,x                         ; $26DF8F
-CODE_26DF92:
+SMB3_BattleMode_ObjType_0F_Check1813:
   LDA.w $1813,x                         ; $26DF92
   CMP.b #$F0                            ; $26DF95
-  BCC CODE_26DF9C                       ; $26DF97
+  BCC SMB3_BattleMode_ObjType_0F_GoToBattleMode_DrawObject; $26DF97
   JMP SMB3_BattleMode_DeleteObject      ; $26DF99
-CODE_26DF9C:
+SMB3_BattleMode_ObjType_0F_GoToBattleMode_DrawObject:
   JMP SMB3_BattleMode_DrawObject        ; $26DF9C
 SMB3_BattleMode_ObjType_0D:
   TYX                                   ; $26DF9F
   STZ.w $1846,x                         ; $26DFA0
-  BRA CODE_26DFA6                       ; $26DFA3
+  BRA SMB3_BattleMode_ObjType_0C_Check18CD; $26DFA3
 SMB3_BattleMode_ObjType_0C:
   TYX                                   ; $26DFA5
-CODE_26DFA6:
+SMB3_BattleMode_ObjType_0C_Check18CD:
   LDA.w $18CD,x                         ; $26DFA6
   ORA.w $197C,x                         ; $26DFA9
   ORA.w $19C0                           ; $26DFAC
   ORA.w $1930                           ; $26DFAF
   ORA.w $19AF                           ; $26DFB2
   ORA.w $19B0                           ; $26DFB5
-  BNE CODE_26DFE7                       ; $26DFB8
+  BNE SMB3_BattleMode_ObjType_0C_Check1944; $26DFB8
   LDA.w $18BB,x                         ; $26DFBA
   CMP.b #$10                            ; $26DFBD
-  BCC CODE_26DFC4                       ; $26DFBF
+  BCC SMB3_BattleMode_ObjType_0C_CallBattleMode_ApplyXVelocitySlot2; $26DFBF
   JSR SMB3_BattleMode_ObjBottomPipeWarp ; $26DFC1
-CODE_26DFC4:
+SMB3_BattleMode_ObjType_0C_CallBattleMode_ApplyXVelocitySlot2:
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26DFC4
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26DFC7
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26DFCA
   INC.w $1835,x                         ; $26DFCD
   LDA.w $18BB,x                         ; $26DFD0
   CMP.b #$0E                            ; $26DFD3
-  BEQ CODE_26DFE7                       ; $26DFD5
+  BEQ SMB3_BattleMode_ObjType_0C_Check1944; $26DFD5
   INC.w $1835,x                         ; $26DFD7
   LDA.w $1897,x                         ; $26DFDA
   AND.b #$03                            ; $26DFDD
   AND.w $1866,x                         ; $26DFDF
-  BEQ CODE_26DFE7                       ; $26DFE2
+  BEQ SMB3_BattleMode_ObjType_0C_Check1944; $26DFE2
   JSR SMB3_BattleMode_NegateYSpeed      ; $26DFE4
-CODE_26DFE7:
+SMB3_BattleMode_ObjType_0C_Check1944:
   LDA.w $1944,x                         ; $26DFE7
-  BNE CODE_26E036                       ; $26DFEA
+  BNE SMB3_BattleMode_ObjType_0C_Return ; $26DFEA
   LDA.w $1897,x                         ; $26DFEC
   AND.b #$04                            ; $26DFEF
-  BEQ CODE_26E00A                       ; $26DFF1
+  BEQ SMB3_BattleMode_ObjType_0C_Check18BB; $26DFF1
   JSR SMB3_BattleMode_AlignXAndStop     ; $26DFF3
   LDA.w $18BB,x                         ; $26DFF6
   CMP.b #$0E                            ; $26DFF9
-  BNE CODE_26E007                       ; $26DFFB
+  BNE SMB3_BattleMode_ObjType_0C_CallBattleMode_ObjCheckBumpFromBelow; $26DFFB
   LDA.w $1835,x                         ; $26DFFD
-  BMI CODE_26E007                       ; $26E000
+  BMI SMB3_BattleMode_ObjType_0C_CallBattleMode_ObjCheckBumpFromBelow; $26E000
   LDA.b #$DC                            ; $26E002
   STA.w $1835,x                         ; $26E004
-CODE_26E007:
+SMB3_BattleMode_ObjType_0C_CallBattleMode_ObjCheckBumpFromBelow:
   JSR SMB3_BattleMode_ObjCheckBumpFromBelow; $26E007
-CODE_26E00A:
+SMB3_BattleMode_ObjType_0C_Check18BB:
   LDA.w $18BB,x                         ; $26E00A
   CMP.b #$10                            ; $26E00D
-  BCS CODE_26E020                       ; $26E00F
+  BCS SMB3_BattleMode_ObjType_0C_CallBattleMode_DrawObject; $26E00F
   LDY.w $18BB,x                         ; $26E011
   LDX.w $ED81,y                         ; $26E014
   LDA.b $15                             ; $26E017
@@ -4712,48 +4712,48 @@ CODE_26E00A:
   LSR                                   ; $26E01A
   LSR                                   ; $26E01B
   AND.b #$06                            ; $26E01C
-  BRA CODE_26E030                       ; $26E01E
-CODE_26E020:
+  BRA SMB3_BattleMode_ObjType_0C_CallBattleMode_DrawObjectTiles; $26E01E
+SMB3_BattleMode_ObjType_0C_CallBattleMode_DrawObject:
   JSR SMB3_BattleMode_DrawObject        ; $26E020
   LDY.w $18C8                           ; $26E023
   LDA.w $0973,y                         ; $26E026
   AND.b #$BF                            ; $26E029
   STA.w $0973,y                         ; $26E02B
-  BRA CODE_26E033                       ; $26E02E
-CODE_26E030:
+  BRA SMB3_BattleMode_ObjType_0C_CallBattleMode_ObjCheckPlayers; $26E02E
+SMB3_BattleMode_ObjType_0C_CallBattleMode_DrawObjectTiles:
   JSR SMB3_BattleMode_DrawObjectTiles   ; $26E030
-CODE_26E033:
+SMB3_BattleMode_ObjType_0C_CallBattleMode_ObjCheckPlayers:
   JSR SMB3_BattleMode_ObjCheckPlayers   ; $26E033
-CODE_26E036:
+SMB3_BattleMode_ObjType_0C_Return:
   RTS                                   ; $26E036
 SMB3_BattleMode_ObjType_0B:
   TYX                                   ; $26E037
   LDY.w $18E9,x                         ; $26E038
-  BEQ CODE_26E043                       ; $26E03B
+  BEQ SMB3_BattleMode_ObjType_0B_Check1930; $26E03B
   DEY                                   ; $26E03D
-  BNE CODE_26E073                       ; $26E03E
+  BNE SMB3_BattleMode_ObjType_0B_Check18E9; $26E03E
   JMP SMB3_BattleMode_DeleteObject      ; $26E040
-CODE_26E043:
+SMB3_BattleMode_ObjType_0B_Check1930:
   LDA.w $1930                           ; $26E043
   ORA.w $0076                           ; $26E046
   ORA.w $18CD,x                         ; $26E049
-  BNE CODE_26E073                       ; $26E04C
+  BNE SMB3_BattleMode_ObjType_0B_Check18E9; $26E04C
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26E04E
   LDA.w $18A6,x                         ; $26E051
-  BEQ CODE_26E06D                       ; $26E054
+  BEQ SMB3_BattleMode_ObjType_0B_CallBattleMode_ObjCheckPlayers; $26E054
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26E056
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26E059
   INC.w $1835,x                         ; $26E05C
   INC.w $1835,x                         ; $26E05F
   LDA.w $1813,x                         ; $26E062
   CMP.b #$E0                            ; $26E065
-  BCC CODE_26E06D                       ; $26E067
+  BCC SMB3_BattleMode_ObjType_0B_CallBattleMode_ObjCheckPlayers; $26E067
   STZ.w $1802,x                         ; $26E069
   RTS                                   ; $26E06C
-CODE_26E06D:
+SMB3_BattleMode_ObjType_0B_CallBattleMode_ObjCheckPlayers:
   JSR SMB3_BattleMode_ObjCheckPlayers   ; $26E06D
   INC.w $1857,x                         ; $26E070
-CODE_26E073:
+SMB3_BattleMode_ObjType_0B_Check18E9:
   REP.b #$30                            ; $26E073
   LDA.w $18C8                           ; $26E075
   AND.w #$00FF                          ; $26E078
@@ -4762,24 +4762,24 @@ CODE_26E073:
   TAY                                   ; $26E07F
   SEP.b #$20                            ; $26E080
   LDA.w $18E9,x                         ; $26E082
-  BEQ CODE_26E09D                       ; $26E085
+  BEQ SMB3_BattleMode_ObjType_0B_Load00_2; $26E085
   LDA.w $0801                           ; $26E087
   CMP.b #$F0                            ; $26E08A
-  BEQ CODE_26E09A                       ; $26E08C
+  BEQ SMB3_BattleMode_ObjType_0B_Load00 ; $26E08C
   LDA.w $0811                           ; $26E08E
   CMP.b #$F0                            ; $26E091
-  BNE CODE_26E09D                       ; $26E093
+  BNE SMB3_BattleMode_ObjType_0B_Load00_2; $26E093
   LDY.w #$0010                          ; $26E095
-  BNE CODE_26E09D                       ; $26E098
-CODE_26E09A:
+  BNE SMB3_BattleMode_ObjType_0B_Load00_2; $26E098
+SMB3_BattleMode_ObjType_0B_Load00:
   LDY.w #$0000                          ; $26E09A
-CODE_26E09D:
+SMB3_BattleMode_ObjType_0B_Load00_2:
   LDA.b #$00                            ; $26E09D
   CMP.w $191E,x                         ; $26E09F
   LDA.b #$22                            ; $26E0A2
-  BCS CODE_26E0A8                       ; $26E0A4
+  BCS SMB3_BattleMode_ObjType_0B_SetOAM ; $26E0A4
   LDA.b #$12                            ; $26E0A6
-CODE_26E0A8:
+SMB3_BattleMode_ObjType_0B_SetOAM:
   STA.w $0803,y                         ; $26E0A8
   LDA.w $1813,x                         ; $26E0AB
   STA.w $0801,y                         ; $26E0AE
@@ -4788,7 +4788,7 @@ CODE_26E0A8:
   SBC.b #$04                            ; $26E0B5
   STA.w $0800,y                         ; $26E0B7
   LDA.w $18E9,x                         ; $26E0BA
-  BEQ CODE_26E0D7                       ; $26E0BD
+  BEQ SMB3_BattleMode_ObjType_0B_SetOAM_2; $26E0BD
   SEP.b #$10                            ; $26E0BF
   LSR                                   ; $26E0C1
   AND.b #$07                            ; $26E0C2
@@ -4799,8 +4799,8 @@ CODE_26E0A8:
   LDA.b #$02                            ; $26E0CE
   STA.w $0803,y                         ; $26E0D0
   REP.b #$10                            ; $26E0D3
-  BRA CODE_26E0EF                       ; $26E0D5
-CODE_26E0D7:
+  BRA SMB3_BattleMode_ObjType_0B_SetOAMSize; $26E0D5
+SMB3_BattleMode_ObjType_0B_SetOAM_2:
   PHY                                   ; $26E0D7
   SEP.b #$10                            ; $26E0D8
   LDA.w $1857,x                         ; $26E0DA
@@ -4814,7 +4814,7 @@ CODE_26E0D7:
   REP.b #$10                            ; $26E0E9
   PLY                                   ; $26E0EB
   STA.w $0802,y                         ; $26E0EC
-CODE_26E0EF:
+SMB3_BattleMode_ObjType_0B_SetOAMSize:
   REP.b #$20                            ; $26E0EF
   TYA                                   ; $26E0F1
   LSR                                   ; $26E0F2
@@ -4827,11 +4827,11 @@ CODE_26E0EF:
 SMB3_BattleMode_ObjType_13:
   TYX                                   ; $26E0FE
   LDA.w $18E9,x                         ; $26E0FF
-  BEQ CODE_26E10A                       ; $26E102
+  BEQ SMB3_BattleMode_ObjType_13_Check18CD; $26E102
   DEC                                   ; $26E104
-  BNE CODE_26E10A                       ; $26E105
+  BNE SMB3_BattleMode_ObjType_13_Check18CD; $26E105
   JMP SMB3_BattleMode_DeleteObject      ; $26E107
-CODE_26E10A:
+SMB3_BattleMode_ObjType_13_Check18CD:
   LDA.w $18CD,x                         ; $26E10A
   ORA.w $197C,x                         ; $26E10D
   ORA.w $19C0                           ; $26E110
@@ -4839,40 +4839,40 @@ CODE_26E10A:
   ORA.w $19AF                           ; $26E116
   ORA.w $19B0                           ; $26E119
   STA.b $0F                             ; $26E11C
-  BNE CODE_26E132                       ; $26E11E
+  BNE SMB3_BattleMode_ObjType_13_Check1897; $26E11E
   JSR SMB3_BattleMode_ObjBottomPipeWarp ; $26E120
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26E123
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26E126
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26E129
   INC.w $1835,x                         ; $26E12C
   INC.w $1835,x                         ; $26E12F
-CODE_26E132:
+SMB3_BattleMode_ObjType_13_Check1897:
   LDA.w $1897,x                         ; $26E132
   AND.b #$03                            ; $26E135
   AND.w $1866,x                         ; $26E137
-  BEQ CODE_26E13F                       ; $26E13A
+  BEQ SMB3_BattleMode_ObjType_13_Check1944; $26E13A
   JSR SMB3_BattleMode_NegateYSpeed      ; $26E13C
-CODE_26E13F:
+SMB3_BattleMode_ObjType_13_Check1944:
   LDA.w $1944,x                         ; $26E13F
-  BNE CODE_26E17E                       ; $26E142
+  BNE SMB3_BattleMode_ObjType_13_Return ; $26E142
   LDA.w $1897,x                         ; $26E144
   AND.b #$04                            ; $26E147
-  BEQ CODE_26E151                       ; $26E149
+  BEQ SMB3_BattleMode_ObjType_13_Check18E9; $26E149
   JSR SMB3_BattleMode_AlignXAndStop     ; $26E14B
   JSR SMB3_BattleMode_ObjCheckBumpFromBelow; $26E14E
-CODE_26E151:
+SMB3_BattleMode_ObjType_13_Check18E9:
   LDA.w $18E9,x                         ; $26E151
-  BEQ CODE_26E15F                       ; $26E154
+  BEQ SMB3_BattleMode_ObjType_13_CheckTemp0F; $26E154
   LSR                                   ; $26E156
   AND.b #$07                            ; $26E157
   TAY                                   ; $26E159
   LDA.w $ED5D,x                         ; $26E15A
-  BRA CODE_26E178                       ; $26E15D
-CODE_26E15F:
+  BRA SMB3_BattleMode_ObjType_13_CallBattleMode_DrawObjectTiles; $26E15D
+SMB3_BattleMode_ObjType_13_CheckTemp0F:
   LDA.b $0F                             ; $26E15F
-  BNE CODE_26E166                       ; $26E161
+  BNE SMB3_BattleMode_ObjType_13_Inc1857; $26E161
   JSR SMB3_BattleMode_ObjCheckPlayers   ; $26E163
-CODE_26E166:
+SMB3_BattleMode_ObjType_13_Inc1857:
   INC.w $1857,x                         ; $26E166
   LDA.w $1857,x                         ; $26E169
   LSR                                   ; $26E16C
@@ -4882,11 +4882,11 @@ CODE_26E166:
   AND.b #$03                            ; $26E172
   TAY                                   ; $26E174
   LDA.w $ED59,y                         ; $26E175
-CODE_26E178:
+SMB3_BattleMode_ObjType_13_CallBattleMode_DrawObjectTiles:
   TAX                                   ; $26E178
   LDA.b #$02                            ; $26E179
   JSR SMB3_BattleMode_DrawObjectTiles   ; $26E17B
-CODE_26E17E:
+SMB3_BattleMode_ObjType_13_Return:
   RTS                                   ; $26E17E
 SMB3_BattleMode_ObjType_01:
   TYX                                   ; $26E17F
@@ -4895,11 +4895,11 @@ SMB3_BattleMode_ObjMoveX_PipeSpeed:
   LDA.w $1846,x                         ; $26E180  while $191E,x: X speed forced to $26:ED6A[$1866,x]
   PHA                                   ; $26E183
   LDA.w $191E,x                         ; $26E184
-  BEQ CODE_26E192                       ; $26E187
+  BEQ SMB3_BattleMode_ObjMoveX_PipeSpeed_CallBattleMode_ApplyXVelocitySlot2; $26E187
   LDY.w $1866,x                         ; $26E189
   LDA.w $ED6A,y                         ; $26E18C
   STA.w $1846,x                         ; $26E18F
-CODE_26E192:
+SMB3_BattleMode_ObjMoveX_PipeSpeed_CallBattleMode_ApplyXVelocitySlot2:
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26E192
   PLA                                   ; $26E195
   STA.w $1846,x                         ; $26E196
@@ -4908,68 +4908,68 @@ SMB3_BattleMode_ObjType_03:
   TYX                                   ; $26E19A
   JSR SMB3_BattleMode_ObjBottomPipeWarp ; $26E19B
   LDY.w $18E9,x                         ; $26E19E
-  BEQ CODE_26E1AB                       ; $26E1A1
+  BEQ SMB3_BattleMode_ObjType_03_CallBattleMode_ObjMoveX_PipeSpeed; $26E1A1
   DEY                                   ; $26E1A3
-  BNE CODE_26E1BD                       ; $26E1A4
+  BNE SMB3_BattleMode_ObjType_03_CallBattleMode_CheckTilesSlot2; $26E1A4
   LDA.b #$E4                            ; $26E1A6
   STA.w $1835,x                         ; $26E1A8
-CODE_26E1AB:
+SMB3_BattleMode_ObjType_03_CallBattleMode_ObjMoveX_PipeSpeed:
   JSR SMB3_BattleMode_ObjMoveX_PipeSpeed; $26E1AB
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26E1AE
   LDA.w $1835,x                         ; $26E1B1
-  BMI CODE_26E1BA                       ; $26E1B4
+  BMI SMB3_BattleMode_ObjType_03_Inc1835; $26E1B4
   CMP.b #$40                            ; $26E1B6
-  BCS CODE_26E1BD                       ; $26E1B8
-CODE_26E1BA:
+  BCS SMB3_BattleMode_ObjType_03_CallBattleMode_CheckTilesSlot2; $26E1B8
+SMB3_BattleMode_ObjType_03_Inc1835:
   INC.w $1835,x                         ; $26E1BA
-CODE_26E1BD:
+SMB3_BattleMode_ObjType_03_CallBattleMode_CheckTilesSlot2:
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26E1BD
   LDA.w $1897,x                         ; $26E1C0
   AND.b #$04                            ; $26E1C3
-  BNE CODE_26E1D2                       ; $26E1C5
+  BNE SMB3_BattleMode_ObjType_03_Set1857; $26E1C5
   LDA.w $1857,x                         ; $26E1C7
   CLC                                   ; $26E1CA
   ADC.b #$04                            ; $26E1CB
   STA.w $1857,x                         ; $26E1CD
-  BRA CODE_26E201                       ; $26E1D0
-CODE_26E1D2:
+  BRA SMB3_BattleMode_ObjType_03_GoToBattleMode_ObjAnimDrawAndCollide; $26E1D0
+SMB3_BattleMode_ObjType_03_Set1857:
   ASL                                   ; $26E1D2
   STA.w $1857,x                         ; $26E1D3
   LDA.w $196F,x                         ; $26E1D6
-  BEQ CODE_26E1E1                       ; $26E1D9
+  BEQ SMB3_BattleMode_ObjType_03_Check18E9; $26E1D9
   STA.w $1846,x                         ; $26E1DB
   STZ.w $196F,x                         ; $26E1DE
-CODE_26E1E1:
+SMB3_BattleMode_ObjType_03_Check18E9:
   LDA.w $18E9,x                         ; $26E1E1
-  BNE CODE_26E1EB                       ; $26E1E4
+  BNE SMB3_BattleMode_ObjType_03_CallBattleMode_AlignXAndStop; $26E1E4
   LDA.b #$10                            ; $26E1E6
   STA.w $18E9,x                         ; $26E1E8
-CODE_26E1EB:
+SMB3_BattleMode_ObjType_03_CallBattleMode_AlignXAndStop:
   JSR SMB3_BattleMode_AlignXAndStop     ; $26E1EB
   JSR SMB3_BattleMode_ObjCheckBumpFromBelow; $26E1EE
   LDA.w $191E,x                         ; $26E1F1
-  BEQ CODE_26E201                       ; $26E1F4
+  BEQ SMB3_BattleMode_ObjType_03_GoToBattleMode_ObjAnimDrawAndCollide; $26E1F4
   STZ.w $18E9,x                         ; $26E1F6
   STZ.w $1835,x                         ; $26E1F9
   LDA.b $15                             ; $26E1FC
   STA.w $1857,x                         ; $26E1FE
-CODE_26E201:
+SMB3_BattleMode_ObjType_03_GoToBattleMode_ObjAnimDrawAndCollide:
   JMP SMB3_BattleMode_ObjAnimDrawAndCollide; $26E201
 
 SMB3_BattleMode_ObjBottomPipeWarp:
   LDA.w $1813,x                         ; $26E204  Y >= $A0 at X $26:ED64 -> $191E = $60; at X $26:ED66 -> back to Y $20 (type >= $10 deleted)
   CMP.b #$A0                            ; $26E207
-  BCS CODE_26E20E                       ; $26E209
-CODE_26E20B:
+  BCS SMB3_BattleMode_ObjBottomPipeWarp_Check1944; $26E209
+SMB3_BattleMode_ObjBottomPipeWarp_GoToBattleMode_ObjBottomPipeWarp_Return:
   JMP SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E20B
-CODE_26E20E:
+SMB3_BattleMode_ObjBottomPipeWarp_Check1944:
   LDA.w $1944,x                         ; $26E20E
-  BNE CODE_26E20B                       ; $26E211
+  BNE SMB3_BattleMode_ObjBottomPipeWarp_GoToBattleMode_ObjBottomPipeWarp_Return; $26E211
   LDY.w $1866,x                         ; $26E213
   LDA.w $1824,x                         ; $26E216
   AND.b #$FE                            ; $26E219
   CMP.w $ED64,y                         ; $26E21B
-  BNE CODE_26E251                       ; $26E21E
+  BNE SMB3_BattleMode_ObjBottomPipeWarp_CheckTable; $26E21E
   LDA.b #$60                            ; $26E220
   STA.w $191E,x                         ; $26E222
   LDA.w $18BB,x                         ; $26E225
@@ -4983,25 +4983,25 @@ CODE_26E20E:
   LDA.b #$28                            ; $26E238
   STA.w $191E,x                         ; $26E23A
   BRA SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E23D
-CODE_26E23F:
+SMB3_BattleMode_ObjBottomPipeWarp_CallBattleMode_DeleteObject:
   JSR SMB3_BattleMode_DeleteObject      ; $26E23F
   STZ.b $A9                             ; $26E242
   JSR SMB3_BattleMode_PickSpawnKindIfA9Zero; $26E244
-  BRA CODE_26E294                       ; $26E247
-CODE_26E249:
+  BRA SMB3_BattleMode_ObjBottomPipeWarp_Return_2; $26E247
+SMB3_BattleMode_ObjBottomPipeWarp_CallBattleMode_HiddenItemGone:
   JSR SMB3_BattleMode_HiddenItemGone    ; $26E249
   JSR SMB3_BattleMode_DeleteObject      ; $26E24C
-  BRA CODE_26E294                       ; $26E24F
-CODE_26E251:
+  BRA SMB3_BattleMode_ObjBottomPipeWarp_Return_2; $26E24F
+SMB3_BattleMode_ObjBottomPipeWarp_CheckTable:
   CMP.w $ED66,y                         ; $26E251
   BNE SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E254
   LDA.w $191E,x                         ; $26E256
   BEQ SMB3_BattleMode_ObjBottomPipeWarp_Return; $26E259
   LDA.w $18BB,x                         ; $26E25B
   CMP.b #$13                            ; $26E25E
-  BEQ CODE_26E23F                       ; $26E260
+  BEQ SMB3_BattleMode_ObjBottomPipeWarp_CallBattleMode_DeleteObject; $26E260
   CMP.b #$10                            ; $26E262
-  BCS CODE_26E249                       ; $26E264
+  BCS SMB3_BattleMode_ObjBottomPipeWarp_CallBattleMode_HiddenItemGone; $26E264
   LDA.b #$20                            ; $26E266
   STA.w $1813,x                         ; $26E268
   STZ.w $1A40,x                         ; $26E26B
@@ -5009,20 +5009,20 @@ CODE_26E251:
   LDY.w #$0000                          ; $26E270
   LDA.w $1A3A                           ; $26E273
   CMP.w $1A3C                           ; $26E276
-  BCS CODE_26E281                       ; $26E279
+  BCS SMB3_BattleMode_ObjBottomPipeWarp_Clear1A3A; $26E279
   INY                                   ; $26E27B
   STZ.w $1A3C                           ; $26E27C
-  BRA CODE_26E284                       ; $26E27F
-CODE_26E281:
+  BRA SMB3_BattleMode_ObjBottomPipeWarp_Set1824; $26E27F
+SMB3_BattleMode_ObjBottomPipeWarp_Clear1A3A:
   STZ.w $1A3A                           ; $26E281
-CODE_26E284:
+SMB3_BattleMode_ObjBottomPipeWarp_Set1824:
   SEP.b #$30                            ; $26E284
   LDA.w $ED32,y                         ; $26E286
   STA.w $1824,x                         ; $26E289
   EOR.w $1846,x                         ; $26E28C
-  BPL CODE_26E294                       ; $26E28F
+  BPL SMB3_BattleMode_ObjBottomPipeWarp_Return_2; $26E28F
   JSR SMB3_BattleMode_NegateYSpeed      ; $26E291
-CODE_26E294:
+SMB3_BattleMode_ObjBottomPipeWarp_Return_2:
   PLA                                   ; $26E294
   PLA                                   ; $26E295
 
@@ -5032,76 +5032,76 @@ SMB3_BattleMode_ObjType_00:
   TYX                                   ; $26E297
   JSR SMB3_BattleMode_ObjBottomPipeWarp ; $26E298
   LDA.w $1A40,x                         ; $26E29B
-  BNE CODE_26E2B5                       ; $26E29E
+  BNE SMB3_BattleMode_ObjType_00_Loop   ; $26E29E
   JSR SMB3_BattleMode_ObjMoveX_PipeSpeed; $26E2A0
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26E2A3
   LDA.w $1835,x                         ; $26E2A6
-  BMI CODE_26E2AF                       ; $26E2A9
+  BMI SMB3_BattleMode_ObjType_00_Inc1835; $26E2A9
   CMP.b #$40                            ; $26E2AB
-  BCS CODE_26E2B5                       ; $26E2AD
-CODE_26E2AF:
+  BCS SMB3_BattleMode_ObjType_00_Loop   ; $26E2AD
+SMB3_BattleMode_ObjType_00_Inc1835:
   INC.w $1835,x                         ; $26E2AF
   INC.w $1835,x                         ; $26E2B2
-CODE_26E2B5:
+SMB3_BattleMode_ObjType_00_Loop:
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26E2B5
   LDA.w $1897,x                         ; $26E2B8
   AND.b #$04                            ; $26E2BB
-  BNE CODE_26E2E2                       ; $26E2BD
+  BNE SMB3_BattleMode_ObjType_00_CallBattleMode_AlignXAndStop; $26E2BD
   LDA.w $1A40,x                         ; $26E2BF
-  BEQ CODE_26E2DC                       ; $26E2C2
+  BEQ SMB3_BattleMode_ObjType_00_Clear1857; $26E2C2
   JSR SMB3_BattleMode_ObjMoveX_PipeSpeed; $26E2C4
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26E2C7
   LDA.w $1835,x                         ; $26E2CA
-  BMI CODE_26E2D3                       ; $26E2CD
+  BMI SMB3_BattleMode_ObjType_00_Inc1835_2; $26E2CD
   CMP.b #$40                            ; $26E2CF
-  BCS CODE_26E2B5                       ; $26E2D1
-CODE_26E2D3:
+  BCS SMB3_BattleMode_ObjType_00_Loop   ; $26E2D1
+SMB3_BattleMode_ObjType_00_Inc1835_2:
   INC.w $1835,x                         ; $26E2D3
   INC.w $1835,x                         ; $26E2D6
   JMP SMB3_BattleMode_ObjAnimDrawAndCollide; $26E2D9
-CODE_26E2DC:
+SMB3_BattleMode_ObjType_00_Clear1857:
   STZ.w $1857,x                         ; $26E2DC
   JMP SMB3_BattleMode_ObjAnimDrawAndCollide; $26E2DF
-CODE_26E2E2:
+SMB3_BattleMode_ObjType_00_CallBattleMode_AlignXAndStop:
   LDA.w $1835,x                         ; $26E2E2
   PHA                                   ; $26E2E5
   JSR SMB3_BattleMode_AlignXAndStop     ; $26E2E6
   JSR SMB3_BattleMode_ObjCheckBumpFromBelow; $26E2E9
   LDA.w $1A40,x                         ; $26E2EC
-  BNE CODE_26E35E                       ; $26E2EF
+  BNE SMB3_BattleMode_ObjType_00_Next   ; $26E2EF
   LDA.w $18BB,x                         ; $26E2F1
   CMP.b #$02                            ; $26E2F4
-  BNE CODE_26E2FB                       ; $26E2F6
+  BNE SMB3_BattleMode_ObjType_00_Check1931; $26E2F6
   INC.w $1857,x                         ; $26E2F8
-CODE_26E2FB:
+SMB3_BattleMode_ObjType_00_Check1931:
   LDA.w $1931,x                         ; $26E2FB
   ORA.w $1953,x                         ; $26E2FE
-  BEQ CODE_26E306                       ; $26E301
+  BEQ SMB3_BattleMode_ObjType_00_Inc1857; $26E301
   INC.w $1857,x                         ; $26E303
-CODE_26E306:
+SMB3_BattleMode_ObjType_00_Inc1857:
   INC.w $1857,x                         ; $26E306
   LDA.w $191E,x                         ; $26E309
-  BEQ CODE_26E311                       ; $26E30C
+  BEQ SMB3_BattleMode_ObjType_00_Check18BB; $26E30C
   INC.w $1857,x                         ; $26E30E
-CODE_26E311:
+SMB3_BattleMode_ObjType_00_Check18BB:
   LDA.w $18BB,x                         ; $26E311
   CMP.b #$0A                            ; $26E314
-  BNE CODE_26E327                       ; $26E316
+  BNE SMB3_BattleMode_ObjType_00_Test_2 ; $26E316
   LDA.w $1846,x                         ; $26E318
-  BPL CODE_26E320                       ; $26E31B
+  BPL SMB3_BattleMode_ObjType_00_Test   ; $26E31B
   EOR.b #$FF                            ; $26E31D
   INC                                   ; $26E31F
-CODE_26E320:
+SMB3_BattleMode_ObjType_00_Test:
   CMP.b #$18                            ; $26E320
-  BCC CODE_26E327                       ; $26E322
+  BCC SMB3_BattleMode_ObjType_00_Test_2 ; $26E322
   INC.w $1857,x                         ; $26E324
-CODE_26E327:
+SMB3_BattleMode_ObjType_00_Test_2:
   PLA                                   ; $26E327
   CMP.b #$08                            ; $26E328
   BCC SMB3_BattleMode_ObjAnimDrawAndCollide; $26E32A
   LDA.w $18BB,x                         ; $26E32C
   CMP.b #$0A                            ; $26E32F
-  BNE CODE_26E351                       ; $26E331
+  BNE SMB3_BattleMode_ObjType_00_Check196F; $26E331
   LDA.w $1846,x                         ; $26E333
   CMP.b #$18                            ; $26E336
   BEQ SMB3_BattleMode_ObjAnimDrawAndCollide; $26E338
@@ -5116,125 +5116,125 @@ CODE_26E327:
   BPL SMB3_BattleMode_ObjAnimDrawAndCollide; $26E34A
   JSR SMB3_BattleMode_ObjStartAnim1A40  ; $26E34C
   BRA SMB3_BattleMode_ObjAnimDrawAndCollide; $26E34F
-CODE_26E351:
+SMB3_BattleMode_ObjType_00_Check196F:
   LDA.w $196F,x                         ; $26E351
   BEQ SMB3_BattleMode_ObjAnimDrawAndCollide; $26E354
   STA.w $1846,x                         ; $26E356
   STZ.w $196F,x                         ; $26E359
   BRA SMB3_BattleMode_ObjAnimDrawAndCollide; $26E35C
-CODE_26E35E:
+SMB3_BattleMode_ObjType_00_Next:
   PLA                                   ; $26E35E
 
 SMB3_BattleMode_ObjAnimDrawAndCollide:
   LDA.w $1A40,x                         ; $26E35F  $1A40 animation ($1857 steps), draw, vs objects and players
-  BEQ CODE_26E3E3                       ; $26E362
+  BEQ SMB3_BattleMode_ObjAnimDrawAndCollide_CallBattleMode_DrawObject; $26E362
   LDA.w $18E9,x                         ; $26E364
-  BNE CODE_26E3E3                       ; $26E367
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_CallBattleMode_DrawObject; $26E367
   LDA.w $18CD,x                         ; $26E369
   ORA.w $197C,x                         ; $26E36C
   ORA.w $19C0                           ; $26E36F
   ORA.w $1930                           ; $26E372
   ORA.w $19AF                           ; $26E375
   ORA.w $19B0                           ; $26E378
-  BNE CODE_26E3E3                       ; $26E37B
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_CallBattleMode_DrawObject; $26E37B
   LDA.b #$05                            ; $26E37D
   STA.b $0B                             ; $26E37F
   LDA.b #$03                            ; $26E381
   STA.b $0C                             ; $26E383
   LDA.w $18BB,x                         ; $26E385
   CMP.b #$02                            ; $26E388
-  BNE CODE_26E394                       ; $26E38A
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_Inc1857; $26E38A
   LDA.b #$06                            ; $26E38C
   STA.b $0B                             ; $26E38E
   LDA.b #$04                            ; $26E390
   STA.b $0C                             ; $26E392
-CODE_26E394:
+SMB3_BattleMode_ObjAnimDrawAndCollide_Inc1857:
   INC.w $1857,x                         ; $26E394
   LDA.w $1857,x                         ; $26E397
   CMP.b $0B                             ; $26E39A
-  BNE CODE_26E3A8                       ; $26E39C
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_CheckTemp0C; $26E39C
   LDA.b #$10                            ; $26E39E
   STA.w $18DA,x                         ; $26E3A0
   STZ.w $1A40,x                         ; $26E3A3
-  BRA CODE_26E3E3                       ; $26E3A6
-CODE_26E3A8:
+  BRA SMB3_BattleMode_ObjAnimDrawAndCollide_CallBattleMode_DrawObject; $26E3A6
+SMB3_BattleMode_ObjAnimDrawAndCollide_CheckTemp0C:
   CMP.b $0C                             ; $26E3A8
-  BNE CODE_26E3B7                       ; $26E3AA
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_Check18BB; $26E3AA
   JSR SMB3_BattleMode_NegateYSpeed      ; $26E3AC
   LDA.w $1866,x                         ; $26E3AF
   EOR.b #$03                            ; $26E3B2
   STA.w $1866,x                         ; $26E3B4
-CODE_26E3B7:
+SMB3_BattleMode_ObjAnimDrawAndCollide_Check18BB:
   PHX                                   ; $26E3B7
   LDA.w $18BB,x                         ; $26E3B8
   CMP.b #$02                            ; $26E3BB
-  BNE CODE_26E3C9                       ; $26E3BD
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_Test; $26E3BD
   LDA.w $1857,x                         ; $26E3BF
   TAX                                   ; $26E3C2
-  LDA.l DATA_26E42C,x                   ; $26E3C3
-  BRA CODE_26E3DF                       ; $26E3C7
-CODE_26E3C9:
+  LDA.l SMB3_BattleMode_ObjAnimDrawAndCollide_Table_2,x; $26E3C3
+  BRA SMB3_BattleMode_ObjAnimDrawAndCollide_Set18E9; $26E3C7
+SMB3_BattleMode_ObjAnimDrawAndCollide_Test:
   CMP.b #$0A                            ; $26E3C9
-  BNE CODE_26E3D7                       ; $26E3CB
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_Read1857; $26E3CB
   LDA.w $1857,x                         ; $26E3CD
   TAX                                   ; $26E3D0
-  LDA.l DATA_26E432,x                   ; $26E3D1
-  BRA CODE_26E3DF                       ; $26E3D5
-CODE_26E3D7:
+  LDA.l SMB3_BattleMode_ObjAnimDrawAndCollide_Table_3,x; $26E3D1
+  BRA SMB3_BattleMode_ObjAnimDrawAndCollide_Set18E9; $26E3D5
+SMB3_BattleMode_ObjAnimDrawAndCollide_Read1857:
   LDA.w $1857,x                         ; $26E3D7
   TAX                                   ; $26E3DA
-  LDA.l DATA_26E427,x                   ; $26E3DB
-CODE_26E3DF:
+  LDA.l SMB3_BattleMode_ObjAnimDrawAndCollide_Table,x; $26E3DB
+SMB3_BattleMode_ObjAnimDrawAndCollide_Set18E9:
   PLX                                   ; $26E3DF
   STA.w $18E9,x                         ; $26E3E0
-CODE_26E3E3:
+SMB3_BattleMode_ObjAnimDrawAndCollide_CallBattleMode_DrawObject:
   JSR SMB3_BattleMode_DrawObject        ; $26E3E3
   LDA.w $1A40,x                         ; $26E3E6
-  BEQ CODE_26E407                       ; $26E3E9
+  BEQ SMB3_BattleMode_ObjAnimDrawAndCollide_Check18CD; $26E3E9
   PHX                                   ; $26E3EB
   LDA.w $1A4D,x                         ; $26E3EC
   CLC                                   ; $26E3EF
   ADC.w $1857,x                         ; $26E3F0
   TAX                                   ; $26E3F3
   LDY.w $18C8                           ; $26E3F4
-  LDA.l DATA_26E437,x                   ; $26E3F7
+  LDA.l SMB3_BattleMode_ObjAnimDrawAndCollide_OAMTable,x; $26E3F7
   STA.w $0972,y                         ; $26E3FB
   LDA.w $0973,y                         ; $26E3FE
   ORA.b #$01                            ; $26E401
   STA.w $0973,y                         ; $26E403
   PLX                                   ; $26E406
-CODE_26E407:
+SMB3_BattleMode_ObjAnimDrawAndCollide_Check18CD:
   LDA.w $18CD,x                         ; $26E407
   ORA.w $197C,x                         ; $26E40A
   ORA.w $19C0                           ; $26E40D
   ORA.w $1930                           ; $26E410
   ORA.w $19AF                           ; $26E413
   ORA.w $19B0                           ; $26E416
-  BNE CODE_26E426                       ; $26E419
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_Return; $26E419
   LDA.w $1A40,x                         ; $26E41B
-  BNE CODE_26E423                       ; $26E41E
+  BNE SMB3_BattleMode_ObjAnimDrawAndCollide_CallBattleMode_ObjCheckPlayers; $26E41E
   JSR SMB3_BattleMode_ObjVsObjects      ; $26E420
-CODE_26E423:
+SMB3_BattleMode_ObjAnimDrawAndCollide_CallBattleMode_ObjCheckPlayers:
   JSR SMB3_BattleMode_ObjCheckPlayers   ; $26E423
-CODE_26E426:
+SMB3_BattleMode_ObjAnimDrawAndCollide_Return:
   RTS                                   ; $26E426
-DATA_26E427:
+SMB3_BattleMode_ObjAnimDrawAndCollide_Table:
 ; data, 5 bytes (extent guessed); from read at $26E3DB
   incbin "!baserom":$136427..$13642C    ; $26E427-$26E42B (5 bytes)  read at $26:E3DB; emulator reads ($26:E3DB) reach +4
-DATA_26E42C:
+SMB3_BattleMode_ObjAnimDrawAndCollide_Table_2:
 ; data, 6 bytes (extent guessed); from read at $26E3C3
   incbin "!baserom":$13642C..$136432    ; $26E42C-$26E431 (6 bytes)  read at $26:E3C3, up to the next known address; not read in the emulator runs
-DATA_26E432:
+SMB3_BattleMode_ObjAnimDrawAndCollide_Table_3:
 ; data, 5 bytes (extent guessed); from read at $26E3D1
   incbin "!baserom":$136432..$136437    ; $26E432-$26E436 (5 bytes)  read at $26:E3D1; emulator reads ($26:E3D1) reach +4
-DATA_26E437:
+SMB3_BattleMode_ObjAnimDrawAndCollide_OAMTable:
 ; data, 21 bytes (extent guessed); from read at $26E3F7
   incbin "!baserom":$136437..$13644C    ; $26E437-$26E44B (21 bytes)  read at $26:E3F7, $26:F52C; emulator reads ($26:E3F7, $26:F52C) reach +20
 
 SMB3_BattleMode_ObjStartAnim1A40:
   LDA.w $1802,x                         ; $26E44C  state 1 only: $1A4D = $0B, $18E9 = 8, $18DA = $30
   CMP.b #$01                            ; $26E44F
-  BNE CODE_26E46F                       ; $26E451
+  BNE SMB3_BattleMode_ObjStartAnim1A40_Return; $26E451
   PHB                                   ; $26E453
   PHK                                   ; $26E454
   PLB                                   ; $26E455
@@ -5248,7 +5248,7 @@ SMB3_BattleMode_ObjStartAnim1A40:
   STA.w $18DA,x                         ; $26E468
   STZ.w $18CD,x                         ; $26E46B
   PLB                                   ; $26E46E
-CODE_26E46F:
+SMB3_BattleMode_ObjStartAnim1A40_Return:
   RTS                                   ; $26E46F
 
 SMB3_BattleMode_AlignXAndStop:
@@ -5256,27 +5256,27 @@ SMB3_BattleMode_AlignXAndStop:
   AND.b #$F0                            ; $26E473
   STA.w $1813,x                         ; $26E475
   STZ.w $1835,x                         ; $26E478
-CODE_26E47B:
+SMB3_BattleMode_AlignXAndStop_Return:
   RTS                                   ; $26E47B
 
 SMB3_BattleMode_ObjCheckBumpFromBelow:
   LDA.w $1835,x                         ; $26E47C  floor tile $C2 under it or screen shake $18BA: sound 2, flipped (types 7-9 immune)
-  BMI CODE_26E47B                       ; $26E47F
+  BMI SMB3_BattleMode_AlignXAndStop_Return; $26E47F
   LDA.w $191E,x                         ; $26E481
-  BNE CODE_26E47B                       ; $26E484
+  BNE SMB3_BattleMode_AlignXAndStop_Return; $26E484
   LDA.w $18FA,x                         ; $26E486
   CMP.b #$C2                            ; $26E489
-  BEQ CODE_26E492                       ; $26E48B
+  BEQ SMB3_BattleMode_ObjCheckBumpFromBelow_Check18BB; $26E48B
   LDA.w $18BA                           ; $26E48D
-  BEQ CODE_26E47B                       ; $26E490
-CODE_26E492:
+  BEQ SMB3_BattleMode_AlignXAndStop_Return; $26E490
+SMB3_BattleMode_ObjCheckBumpFromBelow_Check18BB:
   LDA.w $18BB,x                         ; $26E492
   CMP.b #$07                            ; $26E495
-  BEQ CODE_26E47B                       ; $26E497
+  BEQ SMB3_BattleMode_AlignXAndStop_Return; $26E497
   CMP.b #$08                            ; $26E499
-  BEQ CODE_26E47B                       ; $26E49B
+  BEQ SMB3_BattleMode_AlignXAndStop_Return; $26E49B
   CMP.b #$09                            ; $26E49D
-  BEQ CODE_26E47B                       ; $26E49F
+  BEQ SMB3_BattleMode_AlignXAndStop_Return; $26E49F
   LDA.b #$02                            ; $26E4A1
   STA.w $1200                           ; $26E4A3
   STZ.w $1A40,x                         ; $26E4A6
@@ -5284,19 +5284,19 @@ CODE_26E492:
   STZ.w $197C,x                         ; $26E4AC
   LDA.w $18BB,x                         ; $26E4AF
   CMP.b #$0C                            ; $26E4B2
-  BCC CODE_26E4B9                       ; $26E4B4
+  BCC SMB3_BattleMode_ObjCheckBumpFromBelow_Test; $26E4B4
   JMP SMB3_BattleMode_ObjBumped_TileC2  ; $26E4B6
-CODE_26E4B9:
+SMB3_BattleMode_ObjCheckBumpFromBelow_Test:
   CMP.b #$02                            ; $26E4B9
-  BNE CODE_26E4E3                       ; $26E4BB
+  BNE SMB3_BattleMode_ObjCheckBumpFromBelow_Check18BB_2; $26E4BB
   LDA.w $1802,x                         ; $26E4BD
   CMP.b #$02                            ; $26E4C0
-  BNE CODE_26E4C9                       ; $26E4C2
+  BNE SMB3_BattleMode_ObjCheckBumpFromBelow_Check1953; $26E4C2
   STZ.w $1953,x                         ; $26E4C4
-  BRA CODE_26E500                       ; $26E4C7
-CODE_26E4C9:
+  BRA SMB3_BattleMode_ObjFlipState_Read1802; $26E4C7
+SMB3_BattleMode_ObjCheckBumpFromBelow_Check1953:
   LDA.w $1953,x                         ; $26E4C9
-  BNE CODE_26E500                       ; $26E4CC
+  BNE SMB3_BattleMode_ObjFlipState_Read1802; $26E4CC
   INC                                   ; $26E4CE
   STA.w $1953,x                         ; $26E4CF
   LDA.w $1A5A,x                         ; $26E4D2
@@ -5306,98 +5306,98 @@ CODE_26E4C9:
   PLA                                   ; $26E4DC
   STA.w $1A5A,x                         ; $26E4DD
   JMP SMB3_BattleMode_ObjBumped_Set18E9FF; $26E4E0
-CODE_26E4E3:
+SMB3_BattleMode_ObjCheckBumpFromBelow_Check18BB_2:
   LDA.w $18BB,x                         ; $26E4E3
   CMP.b #$0A                            ; $26E4E6
   BNE SMB3_BattleMode_ObjFlipState      ; $26E4E8
   LDA.w $1A33                           ; $26E4EA
-  BEQ CODE_26E4F2                       ; $26E4ED
+  BEQ SMB3_BattleMode_ObjCheckBumpFromBelow_Clear1A34; $26E4ED
   DEC.w $1A33                           ; $26E4EF
-CODE_26E4F2:
+SMB3_BattleMode_ObjCheckBumpFromBelow_Clear1A34:
   STZ.w $1A34                           ; $26E4F2
 
 SMB3_BattleMode_ObjFlipState:
   LDA.w $1802,x                         ; $26E4F5  $1802,x: 1 <-> 2, 4 -> 2
   CMP.b #$04                            ; $26E4F8
-  BNE CODE_26E500                       ; $26E4FA
+  BNE SMB3_BattleMode_ObjFlipState_Read1802; $26E4FA
   LDA.b #$02                            ; $26E4FC
-  BRA CODE_26E505                       ; $26E4FE
-CODE_26E500:
+  BRA SMB3_BattleMode_ObjFlipState_Set1802; $26E4FE
+SMB3_BattleMode_ObjFlipState_Read1802:
   LDA.w $1802,x                         ; $26E500
   EOR.b #$03                            ; $26E503
-CODE_26E505:
+SMB3_BattleMode_ObjFlipState_Set1802:
   STA.w $1802,x                         ; $26E505
   CMP.b #$01                            ; $26E508
   BNE SMB3_BattleMode_ObjBumped_Set18E9FF; $26E50A
   LDA.w $18BB,x                         ; $26E50C
   CMP.b #$07                            ; $26E50F
-  BCS CODE_26E524                       ; $26E511
+  BCS SMB3_BattleMode_ObjFlipState_Check18BB; $26E511
   LDA.w $18FA,x                         ; $26E513
   CMP.b #$C2                            ; $26E516
-  BNE CODE_26E538                       ; $26E518
+  BNE SMB3_BattleMode_ObjFlipState_Check1A5A; $26E518
   LDA.w $1A5A,x                         ; $26E51A
   EOR.b #$01                            ; $26E51D
   STA.w $1A5A,x                         ; $26E51F
-  BRA CODE_26E538                       ; $26E522
-CODE_26E524:
+  BRA SMB3_BattleMode_ObjFlipState_Check1A5A; $26E522
+SMB3_BattleMode_ObjFlipState_Check18BB:
   LDA.w $18BB,x                         ; $26E524
   CMP.b #$0A                            ; $26E527
-  BNE CODE_26E538                       ; $26E529
+  BNE SMB3_BattleMode_ObjFlipState_Check1A5A; $26E529
   LDA.w $1A33                           ; $26E52B
-  BNE CODE_26E538                       ; $26E52E
+  BNE SMB3_BattleMode_ObjFlipState_Check1A5A; $26E52E
   LDA.w $1846,x                         ; $26E530
   JSR SMB3_BattleMode_ObjSetXSpeedBySpeed; $26E533
-  BRA CODE_26E547                       ; $26E536
-CODE_26E538:
+  BRA SMB3_BattleMode_ObjFlipState_Load00; $26E536
+SMB3_BattleMode_ObjFlipState_Check1A5A:
   LDY.w $1866,x                         ; $26E538
   DEY                                   ; $26E53B
   LDA.w $1A5A,x                         ; $26E53C
-  BEQ CODE_26E544                       ; $26E53F
+  BEQ SMB3_BattleMode_ObjFlipState_CallBattleMode_ObjSetXSpeedED34; $26E53F
   INY                                   ; $26E541
   INY                                   ; $26E542
   INY                                   ; $26E543
-CODE_26E544:
+SMB3_BattleMode_ObjFlipState_CallBattleMode_ObjSetXSpeedED34:
   JSR SMB3_BattleMode_ObjSetXSpeedED34  ; $26E544
-CODE_26E547:
+SMB3_BattleMode_ObjFlipState_Load00:
   LDA.b #$00                            ; $26E547
-  BRA CODE_26E54D                       ; $26E549
+  BRA SMB3_BattleMode_ObjBumped_Set18E9FF_Set18E9; $26E549
 
 SMB3_BattleMode_ObjBumped_Set18E9FF:
   LDA.b #$FF                            ; $26E54B
-CODE_26E54D:
+SMB3_BattleMode_ObjBumped_Set18E9FF_Set18E9:
   STA.w $18E9,x                         ; $26E54D
 
 SMB3_BattleMode_ObjBumped_TileC2:
   LDA.w $18FA,x                         ; $26E550  standing on tile $C2: types $10-$12 handled specially
   CMP.b #$C2                            ; $26E553
-  BNE CODE_26E586                       ; $26E555
+  BNE SMB3_BattleMode_ObjBumped_TileC2_Set1835; $26E555
   LDA.w $1897,x                         ; $26E557
   AND.b #$C0                            ; $26E55A
   LDY.b #$01                            ; $26E55C
   ASL                                   ; $26E55E
-  BCC CODE_26E562                       ; $26E55F
+  BCC SMB3_BattleMode_ObjBumped_TileC2_Set196F; $26E55F
   DEY                                   ; $26E561
-CODE_26E562:
+SMB3_BattleMode_ObjBumped_TileC2_Set196F:
   LDA.w $1846,x                         ; $26E562
   STA.w $196F,x                         ; $26E565
   LDA.w $18BB,x                         ; $26E568
   CMP.b #$10                            ; $26E56B
-  BEQ CODE_26E580                       ; $26E56D
+  BEQ SMB3_BattleMode_ObjBumped_TileC2_Next; $26E56D
   CMP.b #$11                            ; $26E56F
-  BEQ CODE_26E580                       ; $26E571
+  BEQ SMB3_BattleMode_ObjBumped_TileC2_Next; $26E571
   CMP.b #$12                            ; $26E573
-  BEQ CODE_26E580                       ; $26E575
+  BEQ SMB3_BattleMode_ObjBumped_TileC2_Next; $26E575
   CMP.b #$03                            ; $26E577
-  BNE CODE_26E583                       ; $26E579
+  BNE SMB3_BattleMode_ObjBumped_TileC2_CallBattleMode_ObjSetXSpeedED34; $26E579
   LDA.w $1A5A,x                         ; $26E57B
-  BEQ CODE_26E583                       ; $26E57E
-CODE_26E580:
+  BEQ SMB3_BattleMode_ObjBumped_TileC2_CallBattleMode_ObjSetXSpeedED34; $26E57E
+SMB3_BattleMode_ObjBumped_TileC2_Next:
   INY                                   ; $26E580
   INY                                   ; $26E581
   INY                                   ; $26E582
-CODE_26E583:
+SMB3_BattleMode_ObjBumped_TileC2_CallBattleMode_ObjSetXSpeedED34:
   JSR SMB3_BattleMode_ObjSetXSpeedED34  ; $26E583
-CODE_26E586:
+SMB3_BattleMode_ObjBumped_TileC2_Set1835:
   LDA.b #$E0                            ; $26E586
   STA.w $1835,x                         ; $26E588
   RTS                                   ; $26E58B
@@ -5412,67 +5412,67 @@ SMB3_BattleMode_DrawObjectTiles:
   STX.b $01                             ; $26E597
   LDX.w $190E                           ; $26E599
   LDA.w $1944,x                         ; $26E59C
-  BEQ CODE_26E5A9                       ; $26E59F
+  BEQ SMB3_BattleMode_DrawObjectTiles_Check18BB; $26E59F
   LDA.w $1813,x                         ; $26E5A1
   CMP.b #$E0                            ; $26E5A4
-  BCS CODE_26E5A9                       ; $26E5A6
+  BCS SMB3_BattleMode_DrawObjectTiles_Check18BB; $26E5A6
   RTS                                   ; $26E5A8
-CODE_26E5A9:
+SMB3_BattleMode_DrawObjectTiles_Check18BB:
   LDY.w $18BB,x                         ; $26E5A9
   CPY.b #$07                            ; $26E5AC
-  BCS CODE_26E5B9                       ; $26E5AE
+  BCS SMB3_BattleMode_DrawObjectTiles_Check1802; $26E5AE
   LDA.w $1A5A,x                         ; $26E5B0
-  BEQ CODE_26E5B9                       ; $26E5B3
+  BEQ SMB3_BattleMode_DrawObjectTiles_Check1802; $26E5B3
   LDA.b #$0C                            ; $26E5B5
   STA.b $00                             ; $26E5B7
-CODE_26E5B9:
+SMB3_BattleMode_DrawObjectTiles_Check1802:
   LDA.w $1813,x                         ; $26E5B9
   STA.b $03                             ; $26E5BC
   LDY.b #$20                            ; $26E5BE
   LDA.w $1802,x                         ; $26E5C0
   CMP.b #$02                            ; $26E5C3
-  BCC CODE_26E5EF                       ; $26E5C5
+  BCC SMB3_BattleMode_DrawObjectTiles_Check191E; $26E5C5
   CMP.b #$04                            ; $26E5C7
-  BEQ CODE_26E5EF                       ; $26E5C9
+  BEQ SMB3_BattleMode_DrawObjectTiles_Check191E; $26E5C9
   LDA.w $18BB,x                         ; $26E5CB
   CMP.b #$03                            ; $26E5CE
-  BEQ CODE_26E5EF                       ; $26E5D0
+  BEQ SMB3_BattleMode_DrawObjectTiles_Check191E; $26E5D0
   CMP.b #$0A                            ; $26E5D2
-  BNE CODE_26E5E1                       ; $26E5D4
+  BNE SMB3_BattleMode_DrawObjectTiles_Test; $26E5D4
   LDA.w $1A34                           ; $26E5D6
-  BEQ CODE_26E5EF                       ; $26E5D9
+  BEQ SMB3_BattleMode_DrawObjectTiles_Check191E; $26E5D9
   INC.b $03                             ; $26E5DB
   INC.b $03                             ; $26E5DD
-  BRA CODE_26E5EF                       ; $26E5DF
-CODE_26E5E1:
+  BRA SMB3_BattleMode_DrawObjectTiles_Check191E; $26E5DF
+SMB3_BattleMode_DrawObjectTiles_Test:
   CMP.b #$02                            ; $26E5E1
-  BCS CODE_26E5ED                       ; $26E5E3
+  BCS SMB3_BattleMode_DrawObjectTiles_LoadA0; $26E5E3
   INC.b $03                             ; $26E5E5
   INC.b $03                             ; $26E5E7
   LDA.b #$1A                            ; $26E5E9
   STA.b $01                             ; $26E5EB
-CODE_26E5ED:
+SMB3_BattleMode_DrawObjectTiles_LoadA0:
   LDY.b #$A0                            ; $26E5ED
-CODE_26E5EF:
+SMB3_BattleMode_DrawObjectTiles_Check191E:
   LDA.w $191E,x                         ; $26E5EF
-  BEQ CODE_26E5FC                       ; $26E5F2
+  BEQ SMB3_BattleMode_DrawObjectTiles_Check1802_2; $26E5F2
   DEC.b $03                             ; $26E5F4
   DEC.b $03                             ; $26E5F6
   DEC.b $03                             ; $26E5F8
   LDY.b #$00                            ; $26E5FA
-CODE_26E5FC:
+SMB3_BattleMode_DrawObjectTiles_Check1802_2:
   LDA.w $1802,x                         ; $26E5FC
   CMP.b #$01                            ; $26E5FF
-  BEQ CODE_26E612                       ; $26E601
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetOAM; $26E601
   LDA.w $18BB,x                         ; $26E603
   CMP.b #$00                            ; $26E606
-  BEQ CODE_26E612                       ; $26E608
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetOAM; $26E608
   CMP.b #$0A                            ; $26E60A
-  BEQ CODE_26E612                       ; $26E60C
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetOAM; $26E60C
   TYA                                   ; $26E60E
   ORA.b #$80                            ; $26E60F
   TAY                                   ; $26E611
-CODE_26E612:
+SMB3_BattleMode_DrawObjectTiles_SetOAM:
   STY.b $02                             ; $26E612
   LDY.w $18C8                           ; $26E614
   LDA.w $1824,x                         ; $26E617
@@ -5484,17 +5484,17 @@ CODE_26E612:
   STA.w $0971,y                         ; $26E626
   LDA.w $18BB,x                         ; $26E629
   CMP.b #$02                            ; $26E62C
-  BNE CODE_26E642                       ; $26E62E
+  BNE SMB3_BattleMode_DrawObjectTiles_Test_2; $26E62E
   LDA.w $1857,x                         ; $26E630
   LDY.b #$00                            ; $26E633
   AND.b #$08                            ; $26E635
-  BEQ CODE_26E63B                       ; $26E637
+  BEQ SMB3_BattleMode_DrawObjectTiles_GoToBattleMode_DrawObjectTiles_SetAttr; $26E637
   LDY.b #$40                            ; $26E639
-CODE_26E63B:
+SMB3_BattleMode_DrawObjectTiles_GoToBattleMode_DrawObjectTiles_SetAttr:
   TYA                                   ; $26E63B
   LDY.w $18C8                           ; $26E63C
   JMP SMB3_BattleMode_DrawObjectTiles_SetAttr; $26E63F
-CODE_26E642:
+SMB3_BattleMode_DrawObjectTiles_Test_2:
   LDA.w $1866,x                         ; $26E642
   LSR                                   ; $26E645
   LDA.b #$00                            ; $26E646
@@ -5507,37 +5507,37 @@ SMB3_BattleMode_DrawObjectTiles_SetAttr:
   STA.w $0973,y                         ; $26E650
   LDA.w $18BB,x                         ; $26E653
   CMP.b #$02                            ; $26E656
-  BNE CODE_26E669                       ; $26E658
+  BNE SMB3_BattleMode_DrawObjectTiles_SetAttr_Test; $26E658
   LDA.w $1953,x                         ; $26E65A
   LDX.b $01                             ; $26E65D
   AND.b #$01                            ; $26E65F
-  BNE CODE_26E67A                       ; $26E661
-  BEQ CODE_26E67B                       ; $26E663
-CODE_26E665:
+  BNE SMB3_BattleMode_DrawObjectTiles_SetAttr_Next; $26E661
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetAttr_Next_2; $26E663
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Load00:
   LDA.b #$00                            ; $26E665
-  BRA CODE_26E674                       ; $26E667
-CODE_26E669:
+  BRA SMB3_BattleMode_DrawObjectTiles_SetAttr_Test_2; $26E667
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Test:
   CMP.b #$0F                            ; $26E669
-  BEQ CODE_26E665                       ; $26E66B
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetAttr_Load00; $26E66B
   CMP.b #$13                            ; $26E66D
-  BEQ CODE_26E680                       ; $26E66F
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetAttr_Next_3; $26E66F
   LDA.w $1857,x                         ; $26E671
-CODE_26E674:
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Test_2:
   LDX.b $01                             ; $26E674
   AND.b #$08                            ; $26E676
-  BEQ CODE_26E67B                       ; $26E678
-CODE_26E67A:
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetAttr_Next_2; $26E678
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Next:
   INX                                   ; $26E67A
-CODE_26E67B:
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Next_2:
   LDA.w $ED95,x                         ; $26E67B
-  BRA CODE_26E682                       ; $26E67E
-CODE_26E680:
+  BRA SMB3_BattleMode_DrawObjectTiles_SetAttr_SetOAM; $26E67E
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Next_3:
   LDA.b $01                             ; $26E680
-CODE_26E682:
+SMB3_BattleMode_DrawObjectTiles_SetAttr_SetOAM:
   STA.w $0972,y                         ; $26E682
   LDA.w $0970,y                         ; $26E685
   CMP.b #$F1                            ; $26E688
-  BCC CODE_26E6AF                       ; $26E68A
+  BCC SMB3_BattleMode_DrawObjectTiles_SetAttr_Next_4; $26E68A
   LDA.w $0970,y                         ; $26E68C
   STA.w $0974,y                         ; $26E68F
   LDA.w $0971,y                         ; $26E692
@@ -5552,68 +5552,68 @@ CODE_26E682:
   TAY                                   ; $26E6A7
   LDA.b #$03                            ; $26E6A8
   STA.w $0A7D,y                         ; $26E6AA
-  BRA CODE_26E6B3                       ; $26E6AD
-CODE_26E6AF:
+  BRA SMB3_BattleMode_DrawObjectTiles_SetAttr_SetOAMSize; $26E6AD
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Next_4:
   TYA                                   ; $26E6AF
   LSR                                   ; $26E6B0
   LSR                                   ; $26E6B1
   TAY                                   ; $26E6B2
-CODE_26E6B3:
+SMB3_BattleMode_DrawObjectTiles_SetAttr_SetOAMSize:
   LDA.b #$02                            ; $26E6B3
   STA.w $0A7C,y                         ; $26E6B5
-CODE_26E6B8:
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Check18BB:
   LDX.w $190E                           ; $26E6B8
   LDA.w $18BB,x                         ; $26E6BB
   CMP.b #$0A                            ; $26E6BE
-  BNE CODE_26E6C5                       ; $26E6C0
+  BNE SMB3_BattleMode_DrawObjectTiles_SetAttr_Return; $26E6C0
   JSR SMB3_BattleMode_DrawObjTopSprite  ; $26E6C2
-CODE_26E6C5:
+SMB3_BattleMode_DrawObjectTiles_SetAttr_Return:
   RTS                                   ; $26E6C5
 
 SMB3_BattleMode_ObjVsObjects:
   CPX.b #$00                            ; $26E6C6  every other frame: against the lower slots
-  BEQ CODE_26E6DD                       ; $26E6C8
+  BEQ SMB3_BattleMode_ObjVsObjects_Return_2; $26E6C8
   TXA                                   ; $26E6CA
   CLC                                   ; $26E6CB
   ADC.b $15                             ; $26E6CC
   LSR                                   ; $26E6CE
-  BCC CODE_26E6DD                       ; $26E6CF
+  BCC SMB3_BattleMode_ObjVsObjects_Return_2; $26E6CF
   TXA                                   ; $26E6D1
   TAY                                   ; $26E6D2
   DEY                                   ; $26E6D3
   STY.b $0F                             ; $26E6D4
-CODE_26E6D6:
+SMB3_BattleMode_ObjVsObjects_Loop:
   JSR SMB3_BattleMode_ObjVsObjects_Pair ; $26E6D6
   DEC.b $0F                             ; $26E6D9
-  BPL CODE_26E6D6                       ; $26E6DB
-CODE_26E6DD:
+  BPL SMB3_BattleMode_ObjVsObjects_Loop ; $26E6DB
+SMB3_BattleMode_ObjVsObjects_Return_2:
   RTS                                   ; $26E6DD
 
 SMB3_BattleMode_ObjVsObjects_Pair:
   LDY.b $0F                             ; $26E6DE
   LDA.w $18BB,y                         ; $26E6E0
   CMP.b #$07                            ; $26E6E3
-  BEQ CODE_26E6B8                       ; $26E6E5
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetAttr_Check18BB; $26E6E5
   CMP.b #$08                            ; $26E6E7
-  BEQ CODE_26E6B8                       ; $26E6E9
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetAttr_Check18BB; $26E6E9
   LDA.w $1802,y                         ; $26E6EB
-  BEQ CODE_26E6B8                       ; $26E6EE
+  BEQ SMB3_BattleMode_DrawObjectTiles_SetAttr_Check18BB; $26E6EE
   CMP.b #$03                            ; $26E6F0
-  BEQ CODE_26E6FC                       ; $26E6F2
+  BEQ SMB3_BattleMode_ObjVsObjects_Pair_GoToBattleMode_ObjVsObjects_Return; $26E6F2
   LDA.w $191E,x                         ; $26E6F4
   ORA.w $191E,y                         ; $26E6F7
-  BEQ CODE_26E6FF                       ; $26E6FA
-CODE_26E6FC:
+  BEQ SMB3_BattleMode_ObjVsObjects_Pair_Check1A40; $26E6FA
+SMB3_BattleMode_ObjVsObjects_Pair_GoToBattleMode_ObjVsObjects_Return:
   JMP SMB3_BattleMode_ObjVsObjects_Return; $26E6FC
-CODE_26E6FF:
+SMB3_BattleMode_ObjVsObjects_Pair_Check1A40:
   LDA.w $1A40,x                         ; $26E6FF
   ORA.w $1A40,y                         ; $26E702
-  BNE CODE_26E6FC                       ; $26E705
+  BNE SMB3_BattleMode_ObjVsObjects_Pair_GoToBattleMode_ObjVsObjects_Return; $26E705
   LDA.w $18DA,x                         ; $26E707
-  BEQ CODE_26E711                       ; $26E70A
+  BEQ SMB3_BattleMode_ObjVsObjects_Pair_CallBattleMode_SetObjHitbox; $26E70A
   LDA.w $18DA,y                         ; $26E70C
-  BNE CODE_26E6FC                       ; $26E70F
-CODE_26E711:
+  BNE SMB3_BattleMode_ObjVsObjects_Pair_GoToBattleMode_ObjVsObjects_Return; $26E70F
+SMB3_BattleMode_ObjVsObjects_Pair_CallBattleMode_SetObjHitbox:
   LDX.b $0F                             ; $26E711
   LDY.b #$04                            ; $26E713
   JSR SMB3_BattleMode_SetObjHitbox      ; $26E715
@@ -5624,53 +5624,53 @@ CODE_26E711:
   BCC SMB3_BattleMode_ObjVsObjects_Return; $26E723
   LDA.w $1802,x                         ; $26E725
   CMP.b #$04                            ; $26E728
-  BNE CODE_26E72F                       ; $26E72A
+  BNE SMB3_BattleMode_ObjVsObjects_Pair_Check1897; $26E72A
   JMP SMB3_BattleMode_ObjVsObjects_KnockOther; $26E72C
-CODE_26E72F:
+SMB3_BattleMode_ObjVsObjects_Pair_Check1897:
   LDY.b $0F                             ; $26E72F
   LDA.w $1897,x                         ; $26E731
   AND.w $1897,y                         ; $26E734
   AND.b #$04                            ; $26E737
   BEQ SMB3_BattleMode_ObjVsObjects_Return; $26E739
   LDA.w $18CD,x                         ; $26E73B
-  BNE CODE_26E764                       ; $26E73E
+  BNE SMB3_BattleMode_ObjVsObjects_Pair_Check18CD; $26E73E
   LDA.b #$28                            ; $26E740
   STA.w $18DA,x                         ; $26E742
   LDA.w $1802,x                         ; $26E745
   CMP.b #$01                            ; $26E748
-  BNE CODE_26E755                       ; $26E74A
+  BNE SMB3_BattleMode_ObjVsObjects_Pair_Check1824; $26E74A
   LDA.b #$10                            ; $26E74C
   STA.w $18CD,x                         ; $26E74E
   LSR                                   ; $26E751
   STA.w $1857,x                         ; $26E752
-CODE_26E755:
+SMB3_BattleMode_ObjVsObjects_Pair_Check1824:
   LDA.w $1824,x                         ; $26E755
   CMP.w $1824,y                         ; $26E758
   ROR                                   ; $26E75B
   EOR.w $1846,x                         ; $26E75C
-  BMI CODE_26E764                       ; $26E75F
+  BMI SMB3_BattleMode_ObjVsObjects_Pair_Check18CD; $26E75F
   JSR SMB3_BattleMode_ObjStartAnim1A40ByType; $26E761
-CODE_26E764:
+SMB3_BattleMode_ObjVsObjects_Pair_Check18CD:
   LDA.w $18CD,y                         ; $26E764
   BNE SMB3_BattleMode_ObjVsObjects_Return; $26E767
   LDA.b #$28                            ; $26E769
   STA.w $18DA,y                         ; $26E76B
   LDA.w $1802,y                         ; $26E76E
   CMP.b #$01                            ; $26E771
-  BNE CODE_26E77E                       ; $26E773
+  BNE SMB3_BattleMode_ObjVsObjects_Pair_Check1824_2; $26E773
   LDA.b #$10                            ; $26E775
   STA.w $18CD,y                         ; $26E777
   LSR                                   ; $26E77A
   STA.w $1857,y                         ; $26E77B
-CODE_26E77E:
+SMB3_BattleMode_ObjVsObjects_Pair_Check1824_2:
   LDA.w $1824,y                         ; $26E77E
   CMP.w $1824,x                         ; $26E781
   ROR                                   ; $26E784
   EOR.w $1846,y                         ; $26E785
-  BMI CODE_26E78F                       ; $26E788
+  BMI SMB3_BattleMode_ObjVsObjects_Pair_Read190E; $26E788
   LDX.b $0F                             ; $26E78A
   JSR SMB3_BattleMode_ObjStartAnim1A40ByType; $26E78C
-CODE_26E78F:
+SMB3_BattleMode_ObjVsObjects_Pair_Read190E:
   LDY.b $0F                             ; $26E78F
   LDX.w $190E                           ; $26E791
 
@@ -5681,25 +5681,25 @@ SMB3_BattleMode_ObjVsObjects_Return:
 SMB3_BattleMode_ObjStartAnim1A40ByType:
   LDA.w $1802,x                         ; $26E798  state 1 only: $1A4D = 0 / 5 / $0B for types 0 / 2 / $0A
   CMP.b #$01                            ; $26E79B
-  BNE CODE_26E7D4                       ; $26E79D
+  BNE SMB3_BattleMode_ObjStartAnim1A40ByType_GoToBattleMode_NegateYSpeed; $26E79D
   PHB                                   ; $26E79F
   PHK                                   ; $26E7A0
   PLB                                   ; $26E7A1
   LDA.w $18BB,x                         ; $26E7A2
   CMP.b #$00                            ; $26E7A5
-  BEQ CODE_26E7B5                       ; $26E7A7
+  BEQ SMB3_BattleMode_ObjStartAnim1A40ByType_Load00; $26E7A7
   CMP.b #$0A                            ; $26E7A9
-  BEQ CODE_26E7B9                       ; $26E7AB
+  BEQ SMB3_BattleMode_ObjStartAnim1A40ByType_Load0B; $26E7AB
   CMP.b #$02                            ; $26E7AD
-  BNE CODE_26E7D3                       ; $26E7AF
+  BNE SMB3_BattleMode_ObjStartAnim1A40ByType_Next; $26E7AF
   LDA.b #$05                            ; $26E7B1
-  BRA CODE_26E7BB                       ; $26E7B3
-CODE_26E7B5:
+  BRA SMB3_BattleMode_ObjStartAnim1A40ByType_Set1A4D; $26E7B3
+SMB3_BattleMode_ObjStartAnim1A40ByType_Load00:
   LDA.b #$00                            ; $26E7B5
-  BRA CODE_26E7BB                       ; $26E7B7
-CODE_26E7B9:
+  BRA SMB3_BattleMode_ObjStartAnim1A40ByType_Set1A4D; $26E7B7
+SMB3_BattleMode_ObjStartAnim1A40ByType_Load0B:
   LDA.b #$0B                            ; $26E7B9
-CODE_26E7BB:
+SMB3_BattleMode_ObjStartAnim1A40ByType_Set1A4D:
   STA.w $1A4D,x                         ; $26E7BB
   INC.w $1A40,x                         ; $26E7BE
   STZ.w $1857,x                         ; $26E7C1
@@ -5710,9 +5710,9 @@ CODE_26E7BB:
   STZ.w $18CD,x                         ; $26E7CE
   PLB                                   ; $26E7D1
   RTS                                   ; $26E7D2
-CODE_26E7D3:
+SMB3_BattleMode_ObjStartAnim1A40ByType_Next:
   PLB                                   ; $26E7D3
-CODE_26E7D4:
+SMB3_BattleMode_ObjStartAnim1A40ByType_GoToBattleMode_NegateYSpeed:
   JMP SMB3_BattleMode_NegateYSpeed      ; $26E7D4
 
 SMB3_BattleMode_ObjVsObjects_KnockOther:
@@ -5722,13 +5722,13 @@ SMB3_BattleMode_ObjVsObjects_KnockOther:
   BCS SMB3_BattleMode_ObjVsObjects_Return; $26E7DE
   LDA.w $1802,y                         ; $26E7E0
   CMP.b #$02                            ; $26E7E3
-  BEQ CODE_26E814                       ; $26E7E5
+  BEQ SMB3_BattleMode_ObjVsObjects_KnockOther_Check18DA; $26E7E5
   CMP.b #$01                            ; $26E7E7
   BNE SMB3_BattleMode_ObjVsObjects_Return; $26E7E9
   LDA.w $18DA,y                         ; $26E7EB
-  BEQ CODE_26E7F3                       ; $26E7EE
+  BEQ SMB3_BattleMode_ObjVsObjects_KnockOther_CallBattleMode_SpawnEffectAtObject; $26E7EE
   JMP SMB3_BattleMode_ObjVsObjects_Return; $26E7F0
-CODE_26E7F3:
+SMB3_BattleMode_ObjVsObjects_KnockOther_CallBattleMode_SpawnEffectAtObject:
   JSR SMB3_BattleMode_SpawnEffectAtObject; $26E7F3
   LDA.b #$03                            ; $26E7F6
   STA.w $1200                           ; $26E7F8
@@ -5736,59 +5736,59 @@ CODE_26E7F3:
   STA.w $1835,y                         ; $26E7FD
   LDA.w $18BB,y                         ; $26E800
   CMP.b #$03                            ; $26E803
-  BNE CODE_26E80C                       ; $26E805
+  BNE SMB3_BattleMode_ObjVsObjects_KnockOther_Set18DA; $26E805
   LDA.b #$F0                            ; $26E807
   STA.w $1835,y                         ; $26E809
-CODE_26E80C:
+SMB3_BattleMode_ObjVsObjects_KnockOther_Set18DA:
   LDA.b #$28                            ; $26E80C
   STA.w $18DA,y                         ; $26E80E
   JMP SMB3_BattleMode_ObjVsObjects_Return; $26E811
-CODE_26E814:
+SMB3_BattleMode_ObjVsObjects_KnockOther_Check18DA:
   LDA.w $18DA,y                         ; $26E814
-  BEQ CODE_26E81C                       ; $26E817
+  BEQ SMB3_BattleMode_ObjVsObjects_KnockOther_CallBattleMode_SpawnEffectAtObject_2; $26E817
   JMP SMB3_BattleMode_ObjVsObjects_Return; $26E819
-CODE_26E81C:
+SMB3_BattleMode_ObjVsObjects_KnockOther_CallBattleMode_SpawnEffectAtObject_2:
   JSR SMB3_BattleMode_SpawnEffectAtObject; $26E81C
   LDA.b #$03                            ; $26E81F
   STA.w $1200                           ; $26E821
   LDA.w $1846,y                         ; $26E824
   PHA                                   ; $26E827
   LDA.w $196F,y                         ; $26E828
-  BNE CODE_26E846                       ; $26E82B
+  BNE SMB3_BattleMode_ObjVsObjects_KnockOther_Set1846; $26E82B
   PHX                                   ; $26E82D
   TYX                                   ; $26E82E
   LDY.w $1866,x                         ; $26E82F
   DEY                                   ; $26E832
   LDA.w $1A5A,x                         ; $26E833
-  BEQ CODE_26E83B                       ; $26E836
+  BEQ SMB3_BattleMode_ObjVsObjects_KnockOther_CallBattleMode_ObjSetXSpeedED34; $26E836
   INY                                   ; $26E838
   INY                                   ; $26E839
   INY                                   ; $26E83A
-CODE_26E83B:
+SMB3_BattleMode_ObjVsObjects_KnockOther_CallBattleMode_ObjSetXSpeedED34:
   JSR SMB3_BattleMode_ObjSetXSpeedED34  ; $26E83B
   LDA.w $1846,x                         ; $26E83E
   STA.w $196F,x                         ; $26E841
   TXY                                   ; $26E844
   PLX                                   ; $26E845
-CODE_26E846:
+SMB3_BattleMode_ObjVsObjects_KnockOther_Set1846:
   PLA                                   ; $26E846
   STA.w $1846,y                         ; $26E847
   PHY                                   ; $26E84A
   LDA.w $1846,x                         ; $26E84B
   LDY.b #$00                            ; $26E84E
   CMP.b #$00                            ; $26E850
-  BMI CODE_26E855                       ; $26E852
+  BMI SMB3_BattleMode_ObjVsObjects_KnockOther_Check18BB; $26E852
   INY                                   ; $26E854
-CODE_26E855:
+SMB3_BattleMode_ObjVsObjects_KnockOther_Check18BB:
   LDA.w $18BB,x                         ; $26E855
   CMP.b #$03                            ; $26E858
-  BNE CODE_26E85E                       ; $26E85A
+  BNE SMB3_BattleMode_ObjVsObjects_KnockOther_Set1846_2; $26E85A
   INY                                   ; $26E85C
   INY                                   ; $26E85D
-CODE_26E85E:
+SMB3_BattleMode_ObjVsObjects_KnockOther_Set1846_2:
   PHX                                   ; $26E85E
   TYX                                   ; $26E85F
-  LDA.l DATA_26E8A4,x                   ; $26E860
+  LDA.l SMB3_BattleMode_ObjVsObjects_KnockOther_Table,x; $26E860
   PLX                                   ; $26E864
   PLY                                   ; $26E865
   STA.w $1846,y                         ; $26E866
@@ -5796,19 +5796,19 @@ CODE_26E85E:
   CLC                                   ; $26E86C
   ADC.b #$06                            ; $26E86D
   CMP.b #$0D                            ; $26E86F
-  BCC CODE_26E885                       ; $26E871
+  BCC SMB3_BattleMode_ObjVsObjects_KnockOther_Load00; $26E871
   LDA.w $18BB,x                         ; $26E873
   CMP.b #$02                            ; $26E876
-  BNE CODE_26E881                       ; $26E878
+  BNE SMB3_BattleMode_ObjVsObjects_KnockOther_Load01; $26E878
   LDA.w $1A5A,x                         ; $26E87A
   EOR.b #$01                            ; $26E87D
-  BRA CODE_26E887                       ; $26E87F
-CODE_26E881:
+  BRA SMB3_BattleMode_ObjVsObjects_KnockOther_Set1A5A; $26E87F
+SMB3_BattleMode_ObjVsObjects_KnockOther_Load01:
   LDA.b #$01                            ; $26E881
-  BRA CODE_26E887                       ; $26E883
-CODE_26E885:
+  BRA SMB3_BattleMode_ObjVsObjects_KnockOther_Set1A5A; $26E883
+SMB3_BattleMode_ObjVsObjects_KnockOther_Load00:
   LDA.b #$00                            ; $26E885
-CODE_26E887:
+SMB3_BattleMode_ObjVsObjects_KnockOther_Set1A5A:
   STA.w $1A5A,x                         ; $26E887
   LDA.b #$01                            ; $26E88A
   STA.w $1802,y                         ; $26E88C
@@ -5820,7 +5820,7 @@ CODE_26E887:
   STA.w $18E9,y                         ; $26E89B
   INC.w $19BC                           ; $26E89E
   JMP SMB3_BattleMode_ObjVsObjects_Return; $26E8A1
-DATA_26E8A4:
+SMB3_BattleMode_ObjVsObjects_KnockOther_Table:
 ; data, 4 bytes (extent guessed); from read at $26E860
   incbin "!baserom":$1368A4..$1368A8    ; $26E8A4-$26E8A7 (4 bytes)  read at $26:E860, up to the next known address; not read in the emulator runs
 
@@ -5835,9 +5835,9 @@ SMB3_BattleMode_GetSideOfObject:
   LDA.w $1822,y                         ; $26E8B2  Y = 1 when player X ($1822,y) < object X ($1824,x)
   LDY.b #$00                            ; $26E8B5
   SBC.w $1824,x                         ; $26E8B7
-  BPL CODE_26E8BD                       ; $26E8BA
+  BPL SMB3_BattleMode_GetSideOfObject_Return; $26E8BA
   INY                                   ; $26E8BC
-CODE_26E8BD:
+SMB3_BattleMode_GetSideOfObject_Return:
   RTS                                   ; $26E8BD
 
 SMB3_BattleMode_SetObjHitbox:
@@ -5856,18 +5856,18 @@ SMB3_BattleMode_SetObjHitbox:
   STA.w $0001,y                         ; $26E8D9
   LDA.w $18BB,x                         ; $26E8DC
   CMP.b #$0B                            ; $26E8DF
-  BEQ CODE_26E8E7                       ; $26E8E1
+  BEQ SMB3_BattleMode_SetObjHitbox_SetTemp01; $26E8E1
   CMP.b #$13                            ; $26E8E3
-  BNE CODE_26E8F0                       ; $26E8E5
-CODE_26E8E7:
+  BNE SMB3_BattleMode_SetObjHitbox_SetTemp03; $26E8E5
+SMB3_BattleMode_SetObjHitbox_SetTemp01:
   LDA.w $1824,x                         ; $26E8E7
   CLC                                   ; $26E8EA
   ADC.b #$04                            ; $26E8EB
   STA.w $0001,y                         ; $26E8ED
-CODE_26E8F0:
+SMB3_BattleMode_SetObjHitbox_SetTemp03:
   LDA.b #$06                            ; $26E8F0
   STA.w $0003,y                         ; $26E8F2
-CODE_26E8F5:
+SMB3_BattleMode_SetObjHitbox_Return:
   RTS                                   ; $26E8F5
 SMB3_BattleMode_SetObjHitbox0A:
   LDA.w $1813,x                         ; $26E8F6  type $0A: [Y] = $1813,x + 6, $1824,x + 8, 8 x 8
@@ -5887,27 +5887,27 @@ SMB3_BattleMode_SetObjHitbox0A:
 SMB3_BattleMode_ObjCheckPlayers:
   LDA.w $1800                           ; $26E913  every other frame, players in state 1 or 3
   CMP.b #$03                            ; $26E916
-  BEQ CODE_26E91E                       ; $26E918
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Check1801; $26E918
   CMP.b #$01                            ; $26E91A
-  BNE CODE_26E8F5                       ; $26E91C
-CODE_26E91E:
+  BNE SMB3_BattleMode_SetObjHitbox_Return; $26E91C
+SMB3_BattleMode_ObjCheckPlayers_Check1801:
   LDA.w $1801                           ; $26E91E
   CMP.b #$03                            ; $26E921
-  BEQ CODE_26E929                       ; $26E923
+  BEQ SMB3_BattleMode_ObjCheckPlayers_CheckFrameCounter; $26E923
   CMP.b #$01                            ; $26E925
-  BNE CODE_26E8F5                       ; $26E927
-CODE_26E929:
+  BNE SMB3_BattleMode_SetObjHitbox_Return; $26E927
+SMB3_BattleMode_ObjCheckPlayers_CheckFrameCounter:
   TXA                                   ; $26E929
   CLC                                   ; $26E92A
   ADC.b $15                             ; $26E92B
   LSR                                   ; $26E92D
-  BCS CODE_26E8F5                       ; $26E92E
+  BCS SMB3_BattleMode_SetObjHitbox_Return; $26E92E
   LDA.w $18BB,x                         ; $26E930
   CMP.b #$09                            ; $26E933
-  BEQ CODE_26E93C                       ; $26E935
+  BEQ SMB3_BattleMode_ObjCheckPlayers_SetTemp0F; $26E935
   LDA.w $191E,x                         ; $26E937
-  BNE CODE_26E8F5                       ; $26E93A
-CODE_26E93C:
+  BNE SMB3_BattleMode_SetObjHitbox_Return; $26E93A
+SMB3_BattleMode_ObjCheckPlayers_SetTemp0F:
   LDA.b #$01                            ; $26E93C
   STA.b $0F                             ; $26E93E
 
@@ -5915,14 +5915,14 @@ SMB3_BattleMode_ObjCheckPlayers_Player:
   LDX.b $0F                             ; $26E940
   LDA.w $1800,x                         ; $26E942
   CMP.b #$01                            ; $26E945
-  BNE CODE_26E94E                       ; $26E947
+  BNE SMB3_BattleMode_ObjCheckPlayers_Player_Loop; $26E947
   LDA.w $190A,x                         ; $26E949
-  BEQ CODE_26E951                       ; $26E94C
-CODE_26E94E:
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Player_Check1942; $26E94C
+SMB3_BattleMode_ObjCheckPlayers_Player_Loop:
   JMP SMB3_BattleMode_ObjCheckPlayers_Next; $26E94E
-CODE_26E951:
+SMB3_BattleMode_ObjCheckPlayers_Player_Check1942:
   LDA.w $1942,x                         ; $26E951
-  BNE CODE_26E94E                       ; $26E954
+  BNE SMB3_BattleMode_ObjCheckPlayers_Player_Loop; $26E954
   LDY.b #$04                            ; $26E956
   JSR SMB3_BattleMode_SetPlayerHitbox   ; $26E958
   LDY.b #$00                            ; $26E95B
@@ -5930,18 +5930,18 @@ CODE_26E951:
   JSR SMB3_BattleMode_SetObjHitbox      ; $26E960
   JSR SMB3_BattleMode_CheckBoxOverlap   ; $26E963
   LDY.b $0F                             ; $26E966
-  BCC CODE_26E94E                       ; $26E968
+  BCC SMB3_BattleMode_ObjCheckPlayers_Player_Loop; $26E968
   LDA.w $18BB,x                         ; $26E96A
   CMP.b #$13                            ; $26E96D
-  BEQ CODE_26E97F                       ; $26E96F
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Player_SetSoundPort; $26E96F
   CMP.b #$0C                            ; $26E971
-  BCC CODE_26E978                       ; $26E973
+  BCC SMB3_BattleMode_ObjCheckPlayers_Player_Check18BB; $26E973
   JMP SMB3_BattleMode_ObjCheckPlayers_Collect; $26E975
-CODE_26E978:
+SMB3_BattleMode_ObjCheckPlayers_Player_Check18BB:
   LDA.w $18BB,x                         ; $26E978
   CMP.b #$0B                            ; $26E97B
-  BNE CODE_26E9CC                       ; $26E97D
-CODE_26E97F:
+  BNE SMB3_BattleMode_ObjCheckPlayers_Player_Check1802; $26E97D
+SMB3_BattleMode_ObjCheckPlayers_Player_SetSoundPort:
   LDA.b #$01                            ; $26E97F
   STA.w $1203                           ; $26E981
   LDA.b #$0F                            ; $26E984
@@ -5951,23 +5951,23 @@ CODE_26E97F:
   STA.w $192E,y                         ; $26E98D
   LDA.w $192E                           ; $26E990
   CMP.b #$05                            ; $26E993
-  BCS CODE_26E99E                       ; $26E995
+  BCS SMB3_BattleMode_ObjCheckPlayers_Player_Load0B; $26E995
   LDA.w $192F                           ; $26E997
   CMP.b #$05                            ; $26E99A
-  BCC CODE_26E9C8                       ; $26E99C
-CODE_26E99E:
+  BCC SMB3_BattleMode_ObjCheckPlayers_Player_CallBattleMode_QueueStripe192E; $26E99C
+SMB3_BattleMode_ObjCheckPlayers_Player_Load0B:
   LDY.b #$0B                            ; $26E99E
   LDA.b #$FF                            ; $26E9A0
-CODE_26E9A2:
+SMB3_BattleMode_ObjCheckPlayers_Player_Loop_2:
   STA.w $18CD,y                         ; $26E9A2
   DEY                                   ; $26E9A5
-  BPL CODE_26E9A2                       ; $26E9A6
+  BPL SMB3_BattleMode_ObjCheckPlayers_Player_Loop_2; $26E9A6
   LDY.b #$01                            ; $26E9A8
   LDA.w $192E                           ; $26E9AA
   CMP.w $192F                           ; $26E9AD
-  BCC CODE_26E9B3                       ; $26E9B0
+  BCC SMB3_BattleMode_ObjCheckPlayers_Player_Set078C; $26E9B0
   INY                                   ; $26E9B2
-CODE_26E9B3:
+SMB3_BattleMode_ObjCheckPlayers_Player_Set078C:
   STY.w $078C                           ; $26E9B3
   LDA.b #$07                            ; $26E9B6
   STA.w $1202                           ; $26E9B8
@@ -5976,15 +5976,15 @@ CODE_26E9B3:
   LDA.b #$04                            ; $26E9C0
   STA.w $1A2C                           ; $26E9C2
   STZ.w $1A2B                           ; $26E9C5
-CODE_26E9C8:
+SMB3_BattleMode_ObjCheckPlayers_Player_CallBattleMode_QueueStripe192E:
   JSR SMB3_BattleMode_QueueStripe192E   ; $26E9C8
   RTS                                   ; $26E9CB
-CODE_26E9CC:
+SMB3_BattleMode_ObjCheckPlayers_Player_Check1802:
   LDA.w $1802,x                         ; $26E9CC
   CMP.b #$01                            ; $26E9CF
-  BEQ CODE_26E9D6                       ; $26E9D1
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Player_Check18BB_2; $26E9D1
   JMP SMB3_BattleMode_ObjCheckPlayers_Kick; $26E9D3
-CODE_26E9D6:
+SMB3_BattleMode_ObjCheckPlayers_Player_Check18BB_2:
   LDA.w $18BB,x                         ; $26E9D6
   CMP.b #$0A                            ; $26E9D9
   BNE SMB3_BattleMode_ObjCheckPlayers_HurtPlayer; $26E9DB
@@ -5992,35 +5992,35 @@ CODE_26E9D6:
 
 SMB3_BattleMode_ObjCheckPlayers_HurtPlayer:
   LDA.w $19B3,y                         ; $26E9E0  $19AB -> $19AF = $2F (sound 4), else ...
-  BEQ CODE_26E9E8                       ; $26E9E3
+  BEQ SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Check19AB; $26E9E3
   JMP SMB3_BattleMode_ObjCheckPlayers_Next; $26E9E5
-CODE_26E9E8:
+SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Check19AB:
   LDY.b $0F                             ; $26E9E8
   LDA.w $19AB,y                         ; $26E9EA
-  BEQ CODE_26EA0E                       ; $26E9ED
+  BEQ SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Check19B3; $26E9ED
   LDA.w $19AF,y                         ; $26E9EF
   ORA.w $19B3,y                         ; $26E9F2
-  BNE CODE_26EA6F                       ; $26E9F5
+  BNE SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Read190E; $26E9F5
   STA.w $19B1,y                         ; $26E9F7
   LDA.b #$04                            ; $26E9FA
   STA.w $1200                           ; $26E9FC
   LDA.b #$2F                            ; $26E9FF
   STA.w $19AF,y                         ; $26EA01
   LDY.b #$0B                            ; $26EA04
-CODE_26EA06:
+SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Loop:
   STA.w $18CD,y                         ; $26EA06
   DEY                                   ; $26EA09
-  BPL CODE_26EA06                       ; $26EA0A
-  BRA CODE_26EA6F                       ; $26EA0C
-CODE_26EA0E:
+  BPL SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Loop; $26EA0A
+  BRA SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Read190E; $26EA0C
+SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Check19B3:
   LDA.w $19B3,y                         ; $26EA0E
-  BNE CODE_26EA6F                       ; $26EA11
+  BNE SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Read190E; $26EA11
   LDY.b #$0B                            ; $26EA13
   DEC                                   ; $26EA15
-CODE_26EA16:
+SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Loop_2:
   STA.w $18CD,y                         ; $26EA16
   DEY                                   ; $26EA19
-  BPL CODE_26EA16                       ; $26EA1A
+  BPL SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Loop_2; $26EA1A
   LDA.b $0F                             ; $26EA1C
   EOR.b #$01                            ; $26EA1E
   TAY                                   ; $26EA20
@@ -6033,15 +6033,15 @@ CODE_26EA16:
   LDA.b #$02                            ; $26EA30
   STA.w $078C                           ; $26EA32
   CPY.b #$01                            ; $26EA35
-  BEQ CODE_26EA3E                       ; $26EA37
+  BEQ SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Check1A40; $26EA37
   LDA.b #$01                            ; $26EA39
   STA.w $078C                           ; $26EA3B
-CODE_26EA3E:
+SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Check1A40:
   LDA.w $1A40,x                         ; $26EA3E
-  BNE CODE_26EA48                       ; $26EA41
+  BNE SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Set18E7; $26EA41
   LDA.b #$20                            ; $26EA43
   STA.w $1857,x                         ; $26EA45
-CODE_26EA48:
+SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Set18E7:
   LDA.b #$20                            ; $26EA48
   STA.w $18E7,y                         ; $26EA4A
   LDA.b #$07                            ; $26EA4D
@@ -6052,31 +6052,31 @@ CODE_26EA48:
   STA.w $1833,y                         ; $26EA59
   LDA.w $18BB,x                         ; $26EA5C
   CMP.b #$07                            ; $26EA5F
-  BEQ CODE_26EA6F                       ; $26EA61
+  BEQ SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Read190E; $26EA61
   CMP.b #$08                            ; $26EA63
-  BEQ CODE_26EA6F                       ; $26EA65
+  BEQ SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Read190E; $26EA65
   JSR SMB3_BattleMode_GetSideOfObject   ; $26EA67
   INY                                   ; $26EA6A
   TYA                                   ; $26EA6B
   STA.w $1866,x                         ; $26EA6C
-CODE_26EA6F:
+SMB3_BattleMode_ObjCheckPlayers_HurtPlayer_Read190E:
   LDX.w $190E                           ; $26EA6F
   RTS                                   ; $26EA72
 
 SMB3_BattleMode_ObjCheckPlayers_Next:
   DEC.b $0F                             ; $26EA73
-  BMI CODE_26EA7A                       ; $26EA75
+  BMI SMB3_BattleMode_ObjCheckPlayers_Next_Read190E; $26EA75
   JMP SMB3_BattleMode_ObjCheckPlayers_Player; $26EA77
-CODE_26EA7A:
+SMB3_BattleMode_ObjCheckPlayers_Next_Read190E:
   LDX.w $190E                           ; $26EA7A
   RTS                                   ; $26EA7D
 
 SMB3_BattleMode_ObjCheckPlayers_Kick:
   LDA.w $18BB,x                         ; $26EA7E  state 3, Y speed $E0, X speed $26:EDCD by player direction
   CMP.b #$0A                            ; $26EA81
-  BNE CODE_26EA88                       ; $26EA83
+  BNE SMB3_BattleMode_ObjCheckPlayers_Kick_Check19B3; $26EA83
   JMP SMB3_BattleMode_ObjCheckPlayers_Type0A; $26EA85
-CODE_26EA88:
+SMB3_BattleMode_ObjCheckPlayers_Kick_Check19B3:
   LDA.w $19B3,y                         ; $26EA88
   BNE SMB3_BattleMode_ObjCheckPlayers_Next; $26EA8B
   LDA.b #$03                            ; $26EA8D
@@ -6084,9 +6084,9 @@ CODE_26EA88:
   LDA.w $1844,y                         ; $26EA92
   LDY.b #$00                            ; $26EA95
   CMP.b #$00                            ; $26EA97
-  BMI CODE_26EA9C                       ; $26EA99
+  BMI SMB3_BattleMode_ObjCheckPlayers_Kick_Set1846; $26EA99
   INY                                   ; $26EA9B
-CODE_26EA9C:
+SMB3_BattleMode_ObjCheckPlayers_Kick_Set1846:
   LDA.w $EDCD,y                         ; $26EA9C
   STA.w $1846,x                         ; $26EA9F
   LDY.b $0F                             ; $26EAA2
@@ -6103,24 +6103,24 @@ CODE_26EA9C:
   LDA.b #$80                            ; $26EABE
   STA.b $8D,x                           ; $26EAC0
   LDA.w $19AB,x                         ; $26EAC2
-  BEQ CODE_26EACB                       ; $26EAC5
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Kick_Return; $26EAC5
   LDA.b #$30                            ; $26EAC7
   STA.b $8D,x                           ; $26EAC9
-CODE_26EACB:
+SMB3_BattleMode_ObjCheckPlayers_Kick_Return:
   RTS                                   ; $26EACB
 
 SMB3_BattleMode_ObjCheckPlayers_Type0A:
   LDA.w $1802,x                         ; $26EACC
   CMP.b #$04                            ; $26EACF
-  BNE CODE_26EAE2                       ; $26EAD1
+  BNE SMB3_BattleMode_ObjCheckPlayers_Type0A_CallBattleMode_SpawnEffectAtHit; $26EAD1
   CPY.w $1A2E                           ; $26EAD3
-  BNE CODE_26EAE0                       ; $26EAD6
+  BNE SMB3_BattleMode_ObjCheckPlayers_Type0A_GoToBattleMode_ObjCheckPlayers_Stomp; $26EAD6
   LDA.w $18E9,x                         ; $26EAD8
-  BEQ CODE_26EAE0                       ; $26EADB
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Type0A_GoToBattleMode_ObjCheckPlayers_Stomp; $26EADB
   JMP SMB3_BattleMode_ObjCheckPlayers_Next; $26EADD
-CODE_26EAE0:
+SMB3_BattleMode_ObjCheckPlayers_Type0A_GoToBattleMode_ObjCheckPlayers_Stomp:
   BRA SMB3_BattleMode_ObjCheckPlayers_Stomp; $26EAE0
-CODE_26EAE2:
+SMB3_BattleMode_ObjCheckPlayers_Type0A_CallBattleMode_SpawnEffectAtHit:
   JSR SMB3_BattleMode_SpawnEffectAtHit  ; $26EAE2
   LDA.b #$03                            ; $26EAE5
   STA.w $1200                           ; $26EAE7
@@ -6133,11 +6133,11 @@ CODE_26EAE2:
   STY.w $1A2E                           ; $26EAF9
   LDA.w $1822,y                         ; $26EAFC
   CMP.w $1824,x                         ; $26EAFF
-  BMI CODE_26EB0C                       ; $26EB02
+  BMI SMB3_BattleMode_ObjCheckPlayers_Type0A_Set18E9; $26EB02
   LDA.b #$E0                            ; $26EB04
   STA.w $1846,x                         ; $26EB06
   INC.w $1866,x                         ; $26EB09
-CODE_26EB0C:
+SMB3_BattleMode_ObjCheckPlayers_Type0A_Set18E9:
   LDA.b #$20                            ; $26EB0C
   STA.w $18E9,x                         ; $26EB0E
   RTS                                   ; $26EB11
@@ -6145,20 +6145,20 @@ CODE_26EB0C:
 SMB3_BattleMode_ObjCheckPlayers_Stomp:
   LDA.w $1802,x                         ; $26EB12  player above and falling: player Y speed $C0, object flipped
   CMP.b #$01                            ; $26EB15
-  BNE CODE_26EB1E                       ; $26EB17
+  BNE SMB3_BattleMode_ObjCheckPlayers_Stomp_Check1811; $26EB17
   LDA.b #$80                            ; $26EB19
   STA.w $1A34                           ; $26EB1B
-CODE_26EB1E:
+SMB3_BattleMode_ObjCheckPlayers_Stomp_Check1811:
   LDA.w $1811,y                         ; $26EB1E
   CLC                                   ; $26EB21
   ADC.b #$14                            ; $26EB22
   CMP.w $1813,x                         ; $26EB24
-  BCC CODE_26EB2C                       ; $26EB27
-CODE_26EB29:
+  BCC SMB3_BattleMode_ObjCheckPlayers_Stomp_Check1833; $26EB27
+SMB3_BattleMode_ObjCheckPlayers_Stomp_Loop:
   JMP SMB3_BattleMode_ObjCheckPlayers_HurtPlayer; $26EB29
-CODE_26EB2C:
+SMB3_BattleMode_ObjCheckPlayers_Stomp_Check1833:
   LDA.w $1833,y                         ; $26EB2C
-  BMI CODE_26EB29                       ; $26EB2F
+  BMI SMB3_BattleMode_ObjCheckPlayers_Stomp_Loop; $26EB2F
   LDA.b #$C0                            ; $26EB31
   STA.w $1833,y                         ; $26EB33
   JSR SMB3_BattleMode_SpawnEffectAtHit  ; $26EB36
@@ -6169,36 +6169,36 @@ CODE_26EB2C:
   LDA.b #$02                            ; $26EB44
   STA.w $1200                           ; $26EB46
   LDA.w $1A33                           ; $26EB49
-  BEQ CODE_26EB51                       ; $26EB4C
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Stomp_Return; $26EB4C
   DEC.w $1A33                           ; $26EB4E
-CODE_26EB51:
+SMB3_BattleMode_ObjCheckPlayers_Stomp_Return:
   RTS                                   ; $26EB51
 
 SMB3_BattleMode_ObjCheckPlayers_Collect:
   LDA.w $18E9,x                         ; $26EB52  type $10/$11 effects, card types via SMB3_BattleMode_PlayerGetCard
-  BEQ CODE_26EB5A                       ; $26EB55
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Collect_CallBattleMode_DeleteObject; $26EB55
   JMP SMB3_BattleMode_ObjCheckPlayers_Return; $26EB57
-CODE_26EB5A:
+SMB3_BattleMode_ObjCheckPlayers_Collect_CallBattleMode_DeleteObject:
   JSR SMB3_BattleMode_DeleteObject      ; $26EB5A
   LDA.w $18BB,x                         ; $26EB5D
   CMP.b #$10                            ; $26EB60
-  BEQ CODE_26EB77                       ; $26EB62
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Collect_Check19AB; $26EB62
   CMP.b #$11                            ; $26EB64
-  BEQ CODE_26EB6B                       ; $26EB66
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Collect_Set19C0; $26EB66
   JMP SMB3_BattleMode_PlayerGetCard     ; $26EB68
-CODE_26EB6B:
+SMB3_BattleMode_ObjCheckPlayers_Collect_Set19C0:
   LDA.b #$14                            ; $26EB6B
   STA.w $19C0                           ; $26EB6D
   LDA.b #$3A                            ; $26EB70
   STA.w $1203                           ; $26EB72
   BRA SMB3_BattleMode_HiddenItemGone    ; $26EB75
-CODE_26EB77:
+SMB3_BattleMode_ObjCheckPlayers_Collect_Check19AB:
   LDA.w $19AB,y                         ; $26EB77
-  BEQ CODE_26EB83                       ; $26EB7A
+  BEQ SMB3_BattleMode_ObjCheckPlayers_Collect_Set19B1; $26EB7A
   LDA.b #$20                            ; $26EB7C
   STA.w $1200                           ; $26EB7E
   BRA SMB3_BattleMode_HiddenItemGone    ; $26EB81
-CODE_26EB83:
+SMB3_BattleMode_ObjCheckPlayers_Collect_Set19B1:
   INC                                   ; $26EB83
   STA.w $19B1,y                         ; $26EB84
   LDA.b #$0A                            ; $26EB87
@@ -6206,17 +6206,17 @@ CODE_26EB83:
   LDA.b #$2F                            ; $26EB8C
   STA.w $19AF,y                         ; $26EB8E
   LDY.b #$0B                            ; $26EB91
-CODE_26EB93:
+SMB3_BattleMode_ObjCheckPlayers_Collect_Loop:
   STA.w $18CD,y                         ; $26EB93
   DEY                                   ; $26EB96
-  BPL CODE_26EB93                       ; $26EB97
+  BPL SMB3_BattleMode_ObjCheckPlayers_Collect_Loop; $26EB97
 
 SMB3_BattleMode_HiddenItemGone:
   STZ.w $1A2F                           ; $26EB99  clears $1A2F/$1A32, DEC $19BB, new spot if $19BD
   STZ.w $1A32                           ; $26EB9C
   DEC.w $19BB                           ; $26EB9F
   LDA.w $19BD                           ; $26EBA2
-  BEQ CODE_26EBB2                       ; $26EBA5
+  BEQ SMB3_BattleMode_HiddenItemGone_Return; $26EBA5
   TXA                                   ; $26EBA7
   LSR                                   ; $26EBA8
   LSR                                   ; $26EBA9
@@ -6224,7 +6224,7 @@ SMB3_BattleMode_HiddenItemGone:
   TAX                                   ; $26EBAB
   STZ.w $19BD                           ; $26EBAC
   JMP SMB3_BattleMode_SetHiddenItemSpot ; $26EBAF
-CODE_26EBB2:
+SMB3_BattleMode_HiddenItemGone_Return:
   RTS                                   ; $26EBB2
 
 SMB3_BattleMode_PlayerGetCard:
@@ -6233,9 +6233,9 @@ SMB3_BattleMode_PlayerGetCard:
   STA.w $1989,y                         ; $26EBB7
   LDY.b #$00                            ; $26EBBA
   LDA.b $0F                             ; $26EBBC
-  BEQ CODE_26EBC2                       ; $26EBBE
+  BEQ SMB3_BattleMode_PlayerGetCard_SetCards; $26EBBE
   LDY.b #$23                            ; $26EBC0
-CODE_26EBC2:
+SMB3_BattleMode_PlayerGetCard_SetCards:
   LDA.w $1D9D,y                         ; $26EBC2
   STA.w $1D9E,y                         ; $26EBC5
   LDA.w $1D9C,y                         ; $26EBC8
@@ -6252,18 +6252,18 @@ SMB3_BattleMode_ObjCheckPlayers_Return:
 SMB3_BattleMode_ObjState_02:
   TYX                                   ; $26EBDD
   LDA.w $18CD,x                         ; $26EBDE
-  BEQ CODE_26EBE6                       ; $26EBE1
+  BEQ SMB3_BattleMode_ObjState_02_Clear1857; $26EBE1
   JMP SMB3_BattleMode_ObjState02_Finish ; $26EBE3
-CODE_26EBE6:
+SMB3_BattleMode_ObjState_02_Clear1857:
   STZ.w $1857,x                         ; $26EBE6
   LDA.w $18E9,x                         ; $26EBE9
-  BNE CODE_26EC58                       ; $26EBEC
+  BNE SMB3_BattleMode_ObjState_02_Check18DA; $26EBEC
   LDA.w $18BB,x                         ; $26EBEE
   CMP.b #$0A                            ; $26EBF1
-  BEQ CODE_26EBFA                       ; $26EBF3
+  BEQ SMB3_BattleMode_ObjState_02_CallBattleMode_DrawObjectTiles; $26EBF3
   JSR SMB3_BattleMode_DrawObject        ; $26EBF5
-  BRA CODE_26EC0D                       ; $26EBF8
-CODE_26EBFA:
+  BRA SMB3_BattleMode_ObjState_02_Set1802; $26EBF8
+SMB3_BattleMode_ObjState_02_CallBattleMode_DrawObjectTiles:
   LDA.b #$04                            ; $26EBFA
   LDX.b #$26                            ; $26EBFC
   JSR SMB3_BattleMode_DrawObjectTiles   ; $26EBFE
@@ -6271,7 +6271,7 @@ CODE_26EBFA:
   LDA.w $0973,y                         ; $26EC04
   ORA.w $1A34                           ; $26EC07
   STA.w $0973,y                         ; $26EC0A
-CODE_26EC0D:
+SMB3_BattleMode_ObjState_02_Set1802:
   LDA.b #$01                            ; $26EC0D
   STA.w $1802,x                         ; $26EC0F
   LDA.w $196F,x                         ; $26EC12
@@ -6281,56 +6281,56 @@ CODE_26EC0D:
 
 SMB3_BattleMode_ObjSetXSpeedBySpeed:
   PHP                                   ; $26EC1A  |A| >= $0A / $0C picks $26:EDD5 entry (sign kept)
-  BPL CODE_26EC20                       ; $26EC1B
+  BPL SMB3_BattleMode_ObjSetXSpeedBySpeed_Load00; $26EC1B
   EOR.b #$FF                            ; $26EC1D
   INC                                   ; $26EC1F
-CODE_26EC20:
+SMB3_BattleMode_ObjSetXSpeedBySpeed_Load00:
   LDY.b #$00                            ; $26EC20
   CMP.b #$0A                            ; $26EC22
-  BCC CODE_26EC28                       ; $26EC24
+  BCC SMB3_BattleMode_ObjSetXSpeedBySpeed_Test; $26EC24
   INY                                   ; $26EC26
   INY                                   ; $26EC27
-CODE_26EC28:
+SMB3_BattleMode_ObjSetXSpeedBySpeed_Test:
   CMP.b #$0C                            ; $26EC28
-  BCC CODE_26EC2E                       ; $26EC2A
+  BCC SMB3_BattleMode_ObjSetXSpeedBySpeed_Check18BB; $26EC2A
   INY                                   ; $26EC2C
   INY                                   ; $26EC2D
-CODE_26EC2E:
+SMB3_BattleMode_ObjSetXSpeedBySpeed_Check18BB:
   LDA.w $18BB,x                         ; $26EC2E
   CMP.b #$0A                            ; $26EC31
-  BNE CODE_26EC41                       ; $26EC33
+  BNE SMB3_BattleMode_ObjSetXSpeedBySpeed_Test_2; $26EC33
   LDA.w $1A33                           ; $26EC35
-  BNE CODE_26EC41                       ; $26EC38
+  BNE SMB3_BattleMode_ObjSetXSpeedBySpeed_Test_2; $26EC38
   LDA.b #$04                            ; $26EC3A
   STA.w $1A33                           ; $26EC3C
   LDY.b #$06                            ; $26EC3F
-CODE_26EC41:
+SMB3_BattleMode_ObjSetXSpeedBySpeed_Test_2:
   PLP                                   ; $26EC41
-  BPL CODE_26EC45                       ; $26EC42
+  BPL SMB3_BattleMode_ObjSetXSpeedBySpeed_Set1846; $26EC42
   INY                                   ; $26EC44
-CODE_26EC45:
+SMB3_BattleMode_ObjSetXSpeedBySpeed_Set1846:
   LDA.w $EDD5,y                         ; $26EC45
   STA.w $1846,x                         ; $26EC48
   LDA.w $18BB,x                         ; $26EC4B
   CMP.b #$07                            ; $26EC4E
-  BCS CODE_26EC57                       ; $26EC50
+  BCS SMB3_BattleMode_ObjSetXSpeedBySpeed_Return; $26EC50
   LDA.b #$01                            ; $26EC52
   STA.w $1A5A,x                         ; $26EC54
-CODE_26EC57:
+SMB3_BattleMode_ObjSetXSpeedBySpeed_Return:
   RTS                                   ; $26EC57
-CODE_26EC58:
+SMB3_BattleMode_ObjState_02_Check18DA:
   LDA.w $18DA,x                         ; $26EC58
-  BEQ CODE_26EC60                       ; $26EC5B
+  BEQ SMB3_BattleMode_ObjState_02_CheckFrameCounter; $26EC5B
   DEC.w $18DA,x                         ; $26EC5D
-CODE_26EC60:
+SMB3_BattleMode_ObjState_02_CheckFrameCounter:
   LDA.b $15                             ; $26EC60
   AND.b #$01                            ; $26EC62
-  BNE CODE_26EC69                       ; $26EC64
+  BNE SMB3_BattleMode_ObjState_02_Check18E9; $26EC64
   DEC.w $18E9,x                         ; $26EC66
-CODE_26EC69:
+SMB3_BattleMode_ObjState_02_Check18E9:
   LDA.w $18E9,x                         ; $26EC69
   CMP.b #$60                            ; $26EC6C
-  BCS CODE_26EC85                       ; $26EC6E
+  BCS SMB3_BattleMode_ObjState_02_CallBattleMode_CheckTilesSlot2; $26EC6E
   LSR                                   ; $26EC70
   LSR                                   ; $26EC71
   LSR                                   ; $26EC72
@@ -6339,27 +6339,27 @@ CODE_26EC69:
   TAY                                   ; $26EC75
   LDA.b $15                             ; $26EC76
   AND.w $EDCF,y                         ; $26EC78
-  BEQ CODE_26EC85                       ; $26EC7B
+  BEQ SMB3_BattleMode_ObjState_02_CallBattleMode_CheckTilesSlot2; $26EC7B
   INC.w $199B                           ; $26EC7D
   LDA.b #$08                            ; $26EC80
   STA.w $1857,x                         ; $26EC82
-CODE_26EC85:
+SMB3_BattleMode_ObjState_02_CallBattleMode_CheckTilesSlot2:
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26EC85
   LDA.w $1897,x                         ; $26EC88
   AND.b #$04                            ; $26EC8B
-  BEQ CODE_26EC98                       ; $26EC8D
+  BEQ SMB3_BattleMode_ObjState_02_CallBattleMode_ObjMoveWithGravity; $26EC8D
   JSR SMB3_BattleMode_AlignXAndStop     ; $26EC8F
   STZ.w $1846,x                         ; $26EC92
   JSR SMB3_BattleMode_ObjCheckBumpFromBelow; $26EC95
-CODE_26EC98:
+SMB3_BattleMode_ObjState_02_CallBattleMode_ObjMoveWithGravity:
   JSR SMB3_BattleMode_ObjMoveWithGravity; $26EC98
 
 SMB3_BattleMode_ObjState02_Finish:
   LDA.w $18BB,x                         ; $26EC9B
   CMP.b #$0A                            ; $26EC9E
-  BEQ CODE_26ECA5                       ; $26ECA0
+  BEQ SMB3_BattleMode_ObjState02_Finish_CallBattleMode_DrawObjectTiles; $26ECA0
   JMP SMB3_BattleMode_ObjAnimDrawAndCollide; $26ECA2
-CODE_26ECA5:
+SMB3_BattleMode_ObjState02_Finish_CallBattleMode_DrawObjectTiles:
   LDA.b #$04                            ; $26ECA5
   LDX.b #$26                            ; $26ECA7
   JSR SMB3_BattleMode_DrawObjectTiles   ; $26ECA9
@@ -6369,36 +6369,36 @@ CODE_26ECA5:
   STA.w $0973,y                         ; $26ECB5
   JSR SMB3_BattleMode_ObjVsObjects      ; $26ECB8
   LDA.w $1A3E                           ; $26ECBB
-  BEQ CODE_26ECC4                       ; $26ECBE
+  BEQ SMB3_BattleMode_ObjState02_Finish_GoToBattleMode_ObjCheckPlayers; $26ECBE
   DEC.w $1A3E                           ; $26ECC0
   RTS                                   ; $26ECC3
-CODE_26ECC4:
+SMB3_BattleMode_ObjState02_Finish_GoToBattleMode_ObjCheckPlayers:
   JMP SMB3_BattleMode_ObjCheckPlayers   ; $26ECC4
 
 SMB3_BattleMode_ObjMoveWithGravity:
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26ECC7  Y speed +2 up to $40
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26ECCA
   LDA.w $1835,x                         ; $26ECCD
-  BMI CODE_26ECD6                       ; $26ECD0
+  BMI SMB3_BattleMode_ObjMoveWithGravity_Inc1835; $26ECD0
   CMP.b #$40                            ; $26ECD2
-  BCS CODE_26ECDC                       ; $26ECD4
-CODE_26ECD6:
+  BCS SMB3_BattleMode_ObjMoveWithGravity_Return; $26ECD4
+SMB3_BattleMode_ObjMoveWithGravity_Inc1835:
   INC.w $1835,x                         ; $26ECD6
   INC.w $1835,x                         ; $26ECD9
-CODE_26ECDC:
+SMB3_BattleMode_ObjMoveWithGravity_Return:
   RTS                                   ; $26ECDC
 SMB3_BattleMode_ObjState_03:
   TYX                                   ; $26ECDD
   LDA.w $1931,x                         ; $26ECDE
-  BNE CODE_26ECE8                       ; $26ECE1
+  BNE SMB3_BattleMode_ObjState_03_Check1813; $26ECE1
   LDA.w $18CD,x                         ; $26ECE3
-  BNE CODE_26ED4A                       ; $26ECE6
-CODE_26ECE8:
+  BNE SMB3_BattleMode_ObjState_03_GoToBattleMode_DrawObject; $26ECE6
+SMB3_BattleMode_ObjState_03_Check1813:
   LDA.w $1813,x                         ; $26ECE8
   CMP.b #$E0                            ; $26ECEB
-  BCC CODE_26ED2E                       ; $26ECED
+  BCC SMB3_BattleMode_ObjState_03_CallBattleMode_ObjMoveWithGravity; $26ECED
   LDA.w $1944,x                         ; $26ECEF
-  BNE CODE_26ED2E                       ; $26ECF2
+  BNE SMB3_BattleMode_ObjState_03_CallBattleMode_ObjMoveWithGravity; $26ECF2
   STZ.w $1802,x                         ; $26ECF4
   LDA.w $1A31                           ; $26ECF7
   PHA                                   ; $26ECFA
@@ -6409,11 +6409,11 @@ CODE_26ECE8:
   LDA.b #$0A                            ; $26ED05
   PHA                                   ; $26ED07
   LDA.w $1846,x                         ; $26ED08
-  BPL CODE_26ED11                       ; $26ED0B
+  BPL SMB3_BattleMode_ObjState_03_Set1846; $26ED0B
   PLA                                   ; $26ED0D
   LDA.b #$F6                            ; $26ED0E
   PHA                                   ; $26ED10
-CODE_26ED11:
+SMB3_BattleMode_ObjState_03_Set1846:
   PLA                                   ; $26ED11
   STA.w $1846,x                         ; $26ED12
   LDA.b #$20                            ; $26ED15
@@ -6421,56 +6421,56 @@ CODE_26ED11:
   LDA.b #$13                            ; $26ED1A
   STA.w $18BB,x                         ; $26ED1C
   LDA.w $1200                           ; $26ED1F
-  BNE CODE_26ED29                       ; $26ED22
+  BNE SMB3_BattleMode_ObjState_03_Return; $26ED22
   LDA.b #$47                            ; $26ED24
   STA.w $1200                           ; $26ED26
-CODE_26ED29:
+SMB3_BattleMode_ObjState_03_Return:
   RTS                                   ; $26ED29
 
 SMB3_BattleMode_DeleteObject:
   STZ.w $1802,x                         ; $26ED2A  $1802,x = 0
   RTS                                   ; $26ED2D
-CODE_26ED2E:
+SMB3_BattleMode_ObjState_03_CallBattleMode_ObjMoveWithGravity:
   JSR SMB3_BattleMode_ObjMoveWithGravity; $26ED2E
   INC.w $1835,x                         ; $26ED31
   LDA.b $15                             ; $26ED34
   AND.b #$01                            ; $26ED36
-  BNE CODE_26ED4A                       ; $26ED38
+  BNE SMB3_BattleMode_ObjState_03_GoToBattleMode_DrawObject; $26ED38
   LDA.w $1846,x                         ; $26ED3A
-  BEQ CODE_26ED4A                       ; $26ED3D
-  BMI CODE_26ED47                       ; $26ED3F
+  BEQ SMB3_BattleMode_ObjState_03_GoToBattleMode_DrawObject; $26ED3D
+  BMI SMB3_BattleMode_ObjState_03_Inc1846; $26ED3F
   DEC.w $1846,x                         ; $26ED41
   DEC.w $1846,x                         ; $26ED44
-CODE_26ED47:
+SMB3_BattleMode_ObjState_03_Inc1846:
   INC.w $1846,x                         ; $26ED47
-CODE_26ED4A:
+SMB3_BattleMode_ObjState_03_GoToBattleMode_DrawObject:
   JMP SMB3_BattleMode_DrawObject        ; $26ED4A
 
 SMB3_BattleMode_UpdateCenterBlock:
   LDA.w $18BA                           ; $26ED4D  screen shake $18BA -> $0216; block sprite at $78/$98 with tile $26:EDE1[hits left $193E]
   STA.b $00                             ; $26ED50
-  BEQ CODE_26ED61                       ; $26ED52
+  BEQ SMB3_BattleMode_UpdateCenterBlock_Check193E; $26ED52
   DEC.w $18BA                           ; $26ED54
   LSR                                   ; $26ED57
   AND.b #$03                            ; $26ED58
   TAY                                   ; $26ED5A
   LDA.w $EDDD,y                         ; $26ED5B
   STA.w $0216                           ; $26ED5E
-CODE_26ED61:
+SMB3_BattleMode_UpdateCenterBlock_Check193E:
   LDA.w $193E                           ; $26ED61
   CMP.b #$03                            ; $26ED64
-  BCC CODE_26ED7D                       ; $26ED66
+  BCC SMB3_BattleMode_UpdateCenterBlock_SetOAM; $26ED66
   LDA.w $1A37                           ; $26ED68
   CMP.b #$F0                            ; $26ED6B
-  BNE CODE_26ED7C                       ; $26ED6D
+  BNE SMB3_BattleMode_UpdateCenterBlock_Return; $26ED6D
   JSR SMB3_BattleMode_PickRandomSpot    ; $26ED6F
   LDA.b $01                             ; $26ED72
   STA.w $1A36                           ; $26ED74
   LDA.b $02                             ; $26ED77
   STA.w $1A37                           ; $26ED79
-CODE_26ED7C:
+SMB3_BattleMode_UpdateCenterBlock_Return:
   RTS                                   ; $26ED7C
-CODE_26ED7D:
+SMB3_BattleMode_UpdateCenterBlock_SetOAM:
   LDA.b #$98                            ; $26ED7D
   SEC                                   ; $26ED7F
   SBC.w $0216                           ; $26ED80
@@ -6490,21 +6490,21 @@ CODE_26ED7D:
 SMB3_BattleMode_UpdateCenterBlock_Player:
   LDA.w $193E                           ; $26EDA0
   CMP.b #$03                            ; $26EDA3
-  BNE CODE_26EDAA                       ; $26EDA5
+  BNE SMB3_BattleMode_UpdateCenterBlock_Player_Check1800; $26EDA5
   JMP SMB3_BattleMode_UpdateCenterBlock_Next; $26EDA7
-CODE_26EDAA:
+SMB3_BattleMode_UpdateCenterBlock_Player_Check1800:
   LDA.w $1800,x                         ; $26EDAA
   CMP.b #$01                            ; $26EDAD
-  BEQ CODE_26EDB4                       ; $26EDAF
+  BEQ SMB3_BattleMode_UpdateCenterBlock_Player_CallBattleMode_SetPlayerHitbox; $26EDAF
   JMP SMB3_BattleMode_UpdateCenterBlock_Next; $26EDB1
-CODE_26EDB4:
+SMB3_BattleMode_UpdateCenterBlock_Player_CallBattleMode_SetPlayerHitbox:
   LDY.b #$00                            ; $26EDB4
   JSR SMB3_BattleMode_SetPlayerHitbox   ; $26EDB6
   LDA.w $19AB,x                         ; $26EDB9
-  BNE CODE_26EDC2                       ; $26EDBC
+  BNE SMB3_BattleMode_UpdateCenterBlock_Player_CheckTemp02; $26EDBC
   DEC.b $00                             ; $26EDBE
   DEC.b $00                             ; $26EDC0
-CODE_26EDC2:
+SMB3_BattleMode_UpdateCenterBlock_Player_CheckTemp02:
   LDA.b #$02                            ; $26EDC2
   STA.b $06                             ; $26EDC4
   LDA.b #$A0                            ; $26EDC6
@@ -6514,14 +6514,14 @@ CODE_26EDC2:
   LDA.b $02                             ; $26EDCE
   LSR                                   ; $26EDD0
   BIT.b #$01                            ; $26EDD1
-  BNE CODE_26EDE1                       ; $26EDD3
+  BNE SMB3_BattleMode_UpdateCenterBlock_Player_CallBattleMode_CheckBoxOverlap; $26EDD3
   LDA.b #$04                            ; $26EDD5
   STA.b $06                             ; $26EDD7
   LDA.b #$98                            ; $26EDD9
   STA.b $04                             ; $26EDDB
   LDA.b #$11                            ; $26EDDD
   STA.b $0F                             ; $26EDDF
-CODE_26EDE1:
+SMB3_BattleMode_UpdateCenterBlock_Player_CallBattleMode_CheckBoxOverlap:
   LDA.b #$80                            ; $26EDE1
   STA.b $05                             ; $26EDE3
   LDY.w $193E                           ; $26EDE5
@@ -6542,7 +6542,7 @@ CODE_26EDE1:
   SEC                                   ; $26EE08
   SBC.w $193F,x                         ; $26EE09
   CMP.b #$80                            ; $26EE0C
-  BCS CODE_26EE22                       ; $26EE0E
+  BCS SMB3_BattleMode_UpdateCenterBlock_Player_Check1811; $26EE0E
   LDA.b $08                             ; $26EE10
   CMP.b $0F                             ; $26EE12
   BCS SMB3_BattleMode_UpdateCenterBlock_Next; $26EE14
@@ -6551,7 +6551,7 @@ CODE_26EDE1:
   LDA.b #$04                            ; $26EE1B
   STA.w $1895,x                         ; $26EE1D
   BRA SMB3_BattleMode_UpdateCenterBlock_Next; $26EE20
-CODE_26EE22:
+SMB3_BattleMode_UpdateCenterBlock_Player_Check1811:
   LDA.w $1811,x                         ; $26EE22
   CLC                                   ; $26EE25
   ADC.w $193F,x                         ; $26EE26
@@ -6568,65 +6568,65 @@ CODE_26EE22:
   LDA.b #$10                            ; $26EE42
   STA.w $18B7,x                         ; $26EE44
   LDA.w $19AD,x                         ; $26EE47
-  BNE CODE_26EE51                       ; $26EE4A
+  BNE SMB3_BattleMode_UpdateCenterBlock_Player_Set1811; $26EE4A
   LDA.w $19AB,x                         ; $26EE4C
-  BNE CODE_26EE5F                       ; $26EE4F
-CODE_26EE51:
+  BNE SMB3_BattleMode_UpdateCenterBlock_Player_Set18BA; $26EE4F
+SMB3_BattleMode_UpdateCenterBlock_Player_Set1811:
   LDA.w $1811,x                         ; $26EE51
   SEC                                   ; $26EE54
   SBC.b #$10                            ; $26EE55
   STA.w $1811,x                         ; $26EE57
   LDA.b #$08                            ; $26EE5A
   STA.w $18B7,x                         ; $26EE5C
-CODE_26EE5F:
+SMB3_BattleMode_UpdateCenterBlock_Player_Set18BA:
   LDA.b #$10                            ; $26EE5F
   STA.w $18BA                           ; $26EE61
 
 SMB3_BattleMode_UpdateCenterBlock_Next:
   DEX                                   ; $26EE64
-  BMI CODE_26EE6A                       ; $26EE65
+  BMI SMB3_BattleMode_UpdateCenterBlock_Next_Return; $26EE65
   JMP SMB3_BattleMode_UpdateCenterBlock_Player; $26EE67
-CODE_26EE6A:
+SMB3_BattleMode_UpdateCenterBlock_Next_Return:
   RTS                                   ; $26EE6A
 
 SMB3_BattleMode_RestoreCenterBlock:
   LDA.w $1A35                           ; $26EE6B  $1A35 countdown: every 8 frames DEC $193E
-  BEQ CODE_26EE6A                       ; $26EE6E
+  BEQ SMB3_BattleMode_UpdateCenterBlock_Next_Return; $26EE6E
   LDA.w $18CB                           ; $26EE70
   ORA.w $18CC                           ; $26EE73
   ORA.w $1930                           ; $26EE76
   ORA.w $19C0                           ; $26EE79
   ORA.w $19AF                           ; $26EE7C
   ORA.w $19B0                           ; $26EE7F
-  BNE CODE_26EE6A                       ; $26EE82
+  BNE SMB3_BattleMode_UpdateCenterBlock_Next_Return; $26EE82
   DEC.w $1A35                           ; $26EE84
   LDA.w $1A35                           ; $26EE87
   AND.b #$07                            ; $26EE8A
-  BNE CODE_26EE6A                       ; $26EE8C
+  BNE SMB3_BattleMode_UpdateCenterBlock_Next_Return; $26EE8C
   DEC.w $193E                           ; $26EE8E
-  BNE CODE_26EE6A                       ; $26EE91
+  BNE SMB3_BattleMode_UpdateCenterBlock_Next_Return; $26EE91
   LDA.b #$F0                            ; $26EE93
   STA.w $1A37                           ; $26EE95
   RTS                                   ; $26EE98
 SMB3_BattleMode_ObjType_04:
   TYX                                   ; $26EE99
   LDA.w $18E9,x                         ; $26EE9A
-  BEQ CODE_26EEDF                       ; $26EE9D
+  BEQ SMB3_BattleMode_ObjType_04_CallBattleMode_DrawObject; $26EE9D
   CMP.b #$68                            ; $26EE9F
-  BNE CODE_26EEA6                       ; $26EEA1
+  BNE SMB3_BattleMode_ObjType_04_Test   ; $26EEA1
   JMP SMB3_BattleMode_DeleteObject      ; $26EEA3
-CODE_26EEA6:
+SMB3_BattleMode_ObjType_04_Test:
   CMP.b #$50                            ; $26EEA6
-  BCC CODE_26EEBD                       ; $26EEA8
+  BCC SMB3_BattleMode_ObjType_04_Set1857; $26EEA8
   CMP.b #$78                            ; $26EEAA
-  BCS CODE_26EEBD                       ; $26EEAC
+  BCS SMB3_BattleMode_ObjType_04_Set1857; $26EEAC
   LDA.w $18E9,x                         ; $26EEAE
   AND.b #$08                            ; $26EEB1
   STA.w $1857,x                         ; $26EEB3
   LDX.b #$1E                            ; $26EEB6
   LDA.b #$02                            ; $26EEB8
   JMP SMB3_BattleMode_DrawObjectTiles   ; $26EEBA
-CODE_26EEBD:
+SMB3_BattleMode_ObjType_04_Set1857:
   LDA.w $18E9,x                         ; $26EEBD
   AND.b #$08                            ; $26EEC0
   STA.w $1857,x                         ; $26EEC2
@@ -6635,44 +6635,44 @@ CODE_26EEBD:
   JSR SMB3_BattleMode_DrawObjectTiles   ; $26EEC9
   LDA.w $18E9,x                         ; $26EECC
   AND.b #$10                            ; $26EECF
-  BEQ CODE_26EEDE                       ; $26EED1
+  BEQ SMB3_BattleMode_ObjType_04_Return ; $26EED1
   LDY.w $18C8                           ; $26EED3
   LDA.w $0973,y                         ; $26EED6
   EOR.b #$C0                            ; $26EED9
   STA.w $0973,y                         ; $26EEDB
-CODE_26EEDE:
+SMB3_BattleMode_ObjType_04_Return:
   RTS                                   ; $26EEDE
-CODE_26EEDF:
+SMB3_BattleMode_ObjType_04_CallBattleMode_DrawObject:
   JSR SMB3_BattleMode_DrawObject        ; $26EEDF
   LDA.w $18CD,x                         ; $26EEE2
   ORA.w $197C,x                         ; $26EEE5
   ORA.w $19C0                           ; $26EEE8
-  BNE CODE_26EEDE                       ; $26EEEB
+  BNE SMB3_BattleMode_ObjType_04_Return ; $26EEEB
   INC.w $1857,x                         ; $26EEED
   LDY.w $1866,x                         ; $26EEF0
   LDA.w $1824,x                         ; $26EEF3
   CMP.w $EDEA,y                         ; $26EEF6
-  BNE CODE_26EF07                       ; $26EEF9
+  BNE SMB3_BattleMode_ObjType_04_CallBattleMode_ObjCheckPlayers; $26EEF9
   LDA.w $18BB,x                         ; $26EEFB
   CMP.b #$07                            ; $26EEFE
-  BNE CODE_26EF07                       ; $26EF00
+  BNE SMB3_BattleMode_ObjType_04_CallBattleMode_ObjCheckPlayers; $26EF00
   LDA.b #$B0                            ; $26EF02
   STA.w $18E9,x                         ; $26EF04
-CODE_26EF07:
+SMB3_BattleMode_ObjType_04_CallBattleMode_ObjCheckPlayers:
   JSR SMB3_BattleMode_ObjCheckPlayers   ; $26EF07
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26EF0A
   LDA.w $18BA                           ; $26EF0D
-  BNE CODE_26EF19                       ; $26EF10
+  BNE SMB3_BattleMode_ObjType_04_Set18E9; $26EF10
   LDA.w $18FA,x                         ; $26EF12
   CMP.b #$C2                            ; $26EF15
-  BNE CODE_26EF1E                       ; $26EF17
-CODE_26EF19:
+  BNE SMB3_BattleMode_ObjType_04_Check18BB; $26EF17
+SMB3_BattleMode_ObjType_04_Set18E9:
   LDA.b #$B0                            ; $26EF19
   STA.w $18E9,x                         ; $26EF1B
-CODE_26EF1E:
+SMB3_BattleMode_ObjType_04_Check18BB:
   LDA.w $18BB,x                         ; $26EF1E
   CMP.b #$07                            ; $26EF21
-  BNE CODE_26EF44                       ; $26EF23
+  BNE SMB3_BattleMode_ObjType_04_Test_2 ; $26EF23
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26EF25
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26EF28
   LDA.w $18A6,x                         ; $26EF2B
@@ -6683,19 +6683,19 @@ CODE_26EF1E:
   ADC.w $EDE7,y                         ; $26EF35
   STA.w $1835,x                         ; $26EF38
   CMP.w $EDE9,y                         ; $26EF3B
-  BNE CODE_26EF43                       ; $26EF3E
+  BNE SMB3_BattleMode_ObjType_04_Return_2; $26EF3E
   INC.w $18A6,x                         ; $26EF40
-CODE_26EF43:
+SMB3_BattleMode_ObjType_04_Return_2:
   RTS                                   ; $26EF43
-CODE_26EF44:
+SMB3_BattleMode_ObjType_04_Test_2:
   CMP.b #$09                            ; $26EF44
-  BEQ CODE_26EF6F                       ; $26EF46
+  BEQ SMB3_BattleMode_ObjType_04_CallBattleMode_ObjApplyVelocity; $26EF46
   LDA.w $1897,x                         ; $26EF48
   AND.b #$03                            ; $26EF4B
   AND.w $1866,x                         ; $26EF4D
-  BEQ CODE_26EF55                       ; $26EF50
+  BEQ SMB3_BattleMode_ObjType_04_Check1897; $26EF50
   JSR SMB3_BattleMode_NegateYSpeed      ; $26EF52
-CODE_26EF55:
+SMB3_BattleMode_ObjType_04_Check1897:
   LDA.w $1897,x                         ; $26EF55
   AND.b #$0C                            ; $26EF58
   AND.w $1962,x                         ; $26EF5A
@@ -6709,31 +6709,31 @@ SMB3_BattleMode_ObjApplyVelocity:
   JSR SMB3_BattleMode_ApplyXVelocitySlot2; $26EF68
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26EF6B
   RTS                                   ; $26EF6E
-CODE_26EF6F:
+SMB3_BattleMode_ObjType_04_CallBattleMode_ObjApplyVelocity:
   JSR SMB3_BattleMode_ObjApplyVelocity  ; $26EF6F
   INC.w $1835,x                         ; $26EF72
   INC.w $1835,x                         ; $26EF75
   LDA.w $1813,x                         ; $26EF78
   CMP.b #$E0                            ; $26EF7B
-  BCC CODE_26EF82                       ; $26EF7D
+  BCC SMB3_BattleMode_ObjType_04_Return_3; $26EF7D
   STZ.w $1802,x                         ; $26EF7F
-CODE_26EF82:
+SMB3_BattleMode_ObjType_04_Return_3:
   RTS                                   ; $26EF82
 
 SMB3_BattleMode_UpdateBumpedBlocks:
   LDX.b #$01                            ; $26EF83  $180F,x: $0E blanks the 2x2 block, 1 restores it (map tile $C1)
-CODE_26EF85:
+SMB3_BattleMode_UpdateBumpedBlocks_Loop:
   STX.w $190E                           ; $26EF85
   LDA.w $180F,x                         ; $26EF88
-  BEQ CODE_26EFB3                       ; $26EF8B
+  BEQ SMB3_BattleMode_UpdateBumpedBlocks_Test_2; $26EF8B
   PHA                                   ; $26EF8D
   CMP.b #$0E                            ; $26EF8E
-  BNE CODE_26EF95                       ; $26EF90
+  BNE SMB3_BattleMode_UpdateBumpedBlocks_Test; $26EF90
   JSR SMB3_BattleMode_QueueBlockStripe_Blank; $26EF92
-CODE_26EF95:
+SMB3_BattleMode_UpdateBumpedBlocks_Test:
   PLA                                   ; $26EF95
   CMP.b #$01                            ; $26EF96
-  BNE CODE_26EFB0                       ; $26EF98
+  BNE SMB3_BattleMode_UpdateBumpedBlocks_CallBattleMode_DrawBumpedBlock; $26EF98
   JSR SMB3_BattleMode_QueueBlockStripe_Restore; $26EF9A
   LDA.b #$00                            ; $26EF9D
   STA.b $2E                             ; $26EF9F
@@ -6744,11 +6744,11 @@ CODE_26EF95:
   LDY.w $1908,x                         ; $26EFA9
   LDA.b #$C1                            ; $26EFAC
   STA.b [$2E],y                         ; $26EFAE
-CODE_26EFB0:
+SMB3_BattleMode_UpdateBumpedBlocks_CallBattleMode_DrawBumpedBlock:
   JSR SMB3_BattleMode_DrawBumpedBlock   ; $26EFB0
-CODE_26EFB3:
+SMB3_BattleMode_UpdateBumpedBlocks_Test_2:
   DEX                                   ; $26EFB3
-  BPL CODE_26EF85                       ; $26EFB4
+  BPL SMB3_BattleMode_UpdateBumpedBlocks_Loop; $26EFB4
   RTS                                   ; $26EFB6
 
 SMB3_BattleMode_DrawBumpedBlock:
@@ -6758,19 +6758,19 @@ SMB3_BattleMode_DrawBumpedBlock:
   ORA.w $19C0                           ; $26EFC0
   ORA.w $19AF                           ; $26EFC3
   ORA.w $19B0                           ; $26EFC6
-  BNE CODE_26EFDA                       ; $26EFC9
+  BNE SMB3_BattleMode_DrawBumpedBlock_LoadE8; $26EFC9
   DEC.w $180F,x                         ; $26EFCB
   JSR SMB3_BattleMode_MoveBumpedBlockY  ; $26EFCE
   LDA.w $1842,x                         ; $26EFD1
   CLC                                   ; $26EFD4
   ADC.b #$05                            ; $26EFD5
   STA.w $1842,x                         ; $26EFD7
-CODE_26EFDA:
+SMB3_BattleMode_DrawBumpedBlock_LoadE8:
   LDY.b #$E8                            ; $26EFDA
   CPX.b #$00                            ; $26EFDC
-  BNE CODE_26EFE2                       ; $26EFDE
+  BNE SMB3_BattleMode_DrawBumpedBlock_SetOAM; $26EFDE
   LDY.b #$EC                            ; $26EFE0
-CODE_26EFE2:
+SMB3_BattleMode_DrawBumpedBlock_SetOAM:
   LDA.w $1831,x                         ; $26EFE2
   STA.w $0900,y                         ; $26EFE5
   LDA.w $1820,x                         ; $26EFE8
@@ -6863,17 +6863,17 @@ SMB3_BattleMode_FindFreeEffectSlot:
   ORA.w $18CC                           ; $26F091
   ORA.w $1930                           ; $26F094
   ORA.w $19C0                           ; $26F097
-  BNE CODE_26F0A6                       ; $26F09A
+  BNE SMB3_BattleMode_FindFreeEffectSlot_Return; $26F09A
   LDY.b #$07                            ; $26F09C
-CODE_26F09E:
+SMB3_BattleMode_FindFreeEffectSlot_Loop:
   LDA.w $19E0,y                         ; $26F09E
-  BMI CODE_26F0A8                       ; $26F0A1
+  BMI SMB3_BattleMode_FindFreeEffectSlot_Return_2; $26F0A1
   DEY                                   ; $26F0A3
-  BPL CODE_26F09E                       ; $26F0A4
-CODE_26F0A6:
+  BPL SMB3_BattleMode_FindFreeEffectSlot_Loop; $26F0A4
+SMB3_BattleMode_FindFreeEffectSlot_Return:
   SEC                                   ; $26F0A6
   RTS                                   ; $26F0A7
-CODE_26F0A8:
+SMB3_BattleMode_FindFreeEffectSlot_Return_2:
   CLC                                   ; $26F0A8
   RTS                                   ; $26F0A9
 
@@ -6882,21 +6882,21 @@ SMB3_BattleMode_SpawnEffectAtObject:
   STA.b $06                             ; $26F0AD
   LDA.w $1813,y                         ; $26F0AF
   STA.b $07                             ; $26F0B2
-  BRA CODE_26F0C8                       ; $26F0B4
+  BRA SMB3_BattleMode_SpawnEffectAtHit_CallBattleMode_FindFreeEffectSlot; $26F0B4
 
 SMB3_BattleMode_SpawnEffectAtHit:
   LDA.w $1942,y                         ; $26F0B6  effect slot (SMB3_BattleMode_FindFreeEffectSlot) half-way between player Y and object X
-  BNE CODE_26F110                       ; $26F0B9
+  BNE SMB3_BattleMode_SpawnEffectAtHit_Return_2; $26F0B9
   LDA.w $1822,y                         ; $26F0BB
   STA.b $06                             ; $26F0BE
   LDA.w $1811,y                         ; $26F0C0
   CLC                                   ; $26F0C3
   ADC.b #$20                            ; $26F0C4
   STA.b $07                             ; $26F0C6
-CODE_26F0C8:
+SMB3_BattleMode_SpawnEffectAtHit_CallBattleMode_FindFreeEffectSlot:
   PHY                                   ; $26F0C8
   JSR SMB3_BattleMode_FindFreeEffectSlot; $26F0C9
-  BCS CODE_26F10F                       ; $26F0CC
+  BCS SMB3_BattleMode_SpawnEffectAtHit_Return; $26F0CC
   LDA.b #$00                            ; $26F0CE
   STA.w $19E0,y                         ; $26F0D0
   LDA.b #$02                            ; $26F0D3
@@ -6908,13 +6908,13 @@ CODE_26F0C8:
   LDA.w $1824,x                         ; $26F0DF
   SEC                                   ; $26F0E2
   SBC.b $06                             ; $26F0E3
-  BPL CODE_26F0EB                       ; $26F0E5
+  BPL SMB3_BattleMode_SpawnEffectAtHit_Next; $26F0E5
   SEC                                   ; $26F0E7
   ROR                                   ; $26F0E8
-  BRA CODE_26F0EC                       ; $26F0E9
-CODE_26F0EB:
+  BRA SMB3_BattleMode_SpawnEffectAtHit_Set19C5; $26F0E9
+SMB3_BattleMode_SpawnEffectAtHit_Next:
   LSR                                   ; $26F0EB
-CODE_26F0EC:
+SMB3_BattleMode_SpawnEffectAtHit_Set19C5:
   CLC                                   ; $26F0EC
   ADC.b $06                             ; $26F0ED
   PLY                                   ; $26F0EF
@@ -6924,33 +6924,33 @@ CODE_26F0EC:
   LDA.w $1813,x                         ; $26F0F6
   SEC                                   ; $26F0F9
   SBC.b $07                             ; $26F0FA
-  BPL CODE_26F102                       ; $26F0FC
+  BPL SMB3_BattleMode_SpawnEffectAtHit_Next_2; $26F0FC
   SEC                                   ; $26F0FE
   ROR                                   ; $26F0FF
-  BRA CODE_26F103                       ; $26F100
-CODE_26F102:
+  BRA SMB3_BattleMode_SpawnEffectAtHit_Set19CE; $26F100
+SMB3_BattleMode_SpawnEffectAtHit_Next_2:
   LSR                                   ; $26F102
-CODE_26F103:
+SMB3_BattleMode_SpawnEffectAtHit_Set19CE:
   CLC                                   ; $26F103
   ADC.b $07                             ; $26F104
   PLY                                   ; $26F106
   STA.w $19CE,y                         ; $26F107
   LDA.b #$01                            ; $26F10A
   STA.w $19E9,y                         ; $26F10C
-CODE_26F10F:
+SMB3_BattleMode_SpawnEffectAtHit_Return:
   PLY                                   ; $26F10F
-CODE_26F110:
+SMB3_BattleMode_SpawnEffectAtHit_Return_2:
   RTS                                   ; $26F110
 
 SMB3_BattleMode_UpdateEffects:
   LDX.b #$07                            ; $26F111  8 slots $19E0,x (active when >= 0), type $19E9,x via $26:F128
-CODE_26F113:
+SMB3_BattleMode_UpdateEffects_Loop:
   LDA.w $19E0,x                         ; $26F113
-  BMI CODE_26F11B                       ; $26F116
+  BMI SMB3_BattleMode_UpdateEffects_Test; $26F116
   JSR SMB3_BattleMode_RunEffect         ; $26F118
-CODE_26F11B:
+SMB3_BattleMode_UpdateEffects_Test:
   DEX                                   ; $26F11B
-  BPL CODE_26F113                       ; $26F11C
+  BPL SMB3_BattleMode_UpdateEffects_Loop; $26F11C
   RTS                                   ; $26F11E
 
 SMB3_BattleMode_RunEffect:
@@ -6958,8 +6958,8 @@ SMB3_BattleMode_RunEffect:
   TXY                                   ; $26F122
   ASL                                   ; $26F123
   TAX                                   ; $26F124
-  JMP (DATA_26F128,x)                   ; $26F125
-DATA_26F128:
+  JMP (SMB3_BattleMode_RunEffect_Ptrs,x); $26F125
+SMB3_BattleMode_RunEffect_Ptrs:
   dw SMB3_BattleMode_Effect_00          ; $26F128
   dw SMB3_BattleMode_Effect_01          ; $26F12A
 SMB3_BattleMode_Effect_00:
@@ -6970,36 +6970,36 @@ SMB3_BattleMode_Effect_00:
   LDA.w $18CB                           ; $26F130
   ORA.w $18CC                           ; $26F133
   ORA.w $19C0                           ; $26F136
-  BNE CODE_26F159                       ; $26F139
+  BNE SMB3_BattleMode_Effect_00_Set19FB ; $26F139
   LDA.w $19D7,x                         ; $26F13B
-  BNE CODE_26F156                       ; $26F13E
+  BNE SMB3_BattleMode_Effect_00_Dec19D7 ; $26F13E
   INC.w $19E0,x                         ; $26F140
   LDA.w $19E0,x                         ; $26F143
   TAY                                   ; $26F146
-  LDA.w DATA_26F779,y                   ; $26F147
-  BPL CODE_26F151                       ; $26F14A
+  LDA.w SMB3_BattleMode_Effect_00_Table,y; $26F147
+  BPL SMB3_BattleMode_Effect_00_Set19D7 ; $26F14A
   STA.w $19E0,x                         ; $26F14C
   PLB                                   ; $26F14F
   RTS                                   ; $26F150
-CODE_26F151:
+SMB3_BattleMode_Effect_00_Set19D7:
   STA.w $19D7,x                         ; $26F151
-  BRA CODE_26F159                       ; $26F154
-CODE_26F156:
+  BRA SMB3_BattleMode_Effect_00_Set19FB ; $26F154
+SMB3_BattleMode_Effect_00_Dec19D7:
   DEC.w $19D7,x                         ; $26F156
-CODE_26F159:
+SMB3_BattleMode_Effect_00_Set19FB:
   LDA.w $19E0,x                         ; $26F159
   TAY                                   ; $26F15C
   LDA.w $19C5,x                         ; $26F15D
   CLC                                   ; $26F160
-  ADC.w DATA_26F77E,y                   ; $26F161
+  ADC.w SMB3_BattleMode_Effect_00_19FBTable,y; $26F161
   STA.w $19FB,x                         ; $26F164
   LDA.w $19CE,x                         ; $26F167
   CLC                                   ; $26F16A
-  ADC.w DATA_26F77E,y                   ; $26F16B
+  ADC.w SMB3_BattleMode_Effect_00_19FBTable,y; $26F16B
   STA.w $1A04,x                         ; $26F16E
-  LDA.w DATA_26F782,y                   ; $26F171
+  LDA.w SMB3_BattleMode_Effect_00_1A1FTable,y; $26F171
   STA.w $1A1F,x                         ; $26F174
-  LDA.w DATA_26F786,y                   ; $26F177
+  LDA.w SMB3_BattleMode_Effect_00_1A0DTable,y; $26F177
   STA.w $1A0D,x                         ; $26F17A
   STZ.w $1A16,x                         ; $26F17D
   STZ.w $0000                           ; $26F180
@@ -7014,31 +7014,31 @@ SMB3_BattleMode_Effect_01:
   LDA.w $18CB                           ; $26F18C
   ORA.w $18CC                           ; $26F18F
   ORA.w $19C0                           ; $26F192
-  BNE CODE_26F1B5                       ; $26F195
+  BNE SMB3_BattleMode_Effect_01_Check19E0; $26F195
   LDA.w $19D7,x                         ; $26F197
-  BNE CODE_26F1B2                       ; $26F19A
+  BNE SMB3_BattleMode_Effect_01_Dec19D7 ; $26F19A
   INC.w $19E0,x                         ; $26F19C
   LDA.w $19E0,x                         ; $26F19F
   TAY                                   ; $26F1A2
-  LDA.w DATA_26F78A,y                   ; $26F1A3
-  BPL CODE_26F1AD                       ; $26F1A6
+  LDA.w SMB3_BattleMode_Effect_01_Table,y; $26F1A3
+  BPL SMB3_BattleMode_Effect_01_Set19D7 ; $26F1A6
   STA.w $19E0,x                         ; $26F1A8
   PLB                                   ; $26F1AB
   RTS                                   ; $26F1AC
-CODE_26F1AD:
+SMB3_BattleMode_Effect_01_Set19D7:
   STA.w $19D7,x                         ; $26F1AD
-  BRA CODE_26F1B5                       ; $26F1B0
-CODE_26F1B2:
+  BRA SMB3_BattleMode_Effect_01_Check19E0; $26F1B0
+SMB3_BattleMode_Effect_01_Dec19D7:
   DEC.w $19D7,x                         ; $26F1B2
-CODE_26F1B5:
+SMB3_BattleMode_Effect_01_Check19E0:
   LDA.w $19E0,x                         ; $26F1B5
   TAY                                   ; $26F1B8
-  BEQ CODE_26F1BE                       ; $26F1B9
+  BEQ SMB3_BattleMode_Effect_01_Set1A1F ; $26F1B9
   STZ.w $1A16,x                         ; $26F1BB
-CODE_26F1BE:
-  LDA.w DATA_26F7AF,y                   ; $26F1BE
+SMB3_BattleMode_Effect_01_Set1A1F:
+  LDA.w SMB3_BattleMode_Effect_01_1A1FTable,y; $26F1BE
   STA.w $1A1F,x                         ; $26F1C1
-  LDA.w DATA_26F7B3,y                   ; $26F1C4
+  LDA.w SMB3_BattleMode_Effect_01_1A0DTable,y; $26F1C4
   STA.w $1A0D,x                         ; $26F1C7
   TYA                                   ; $26F1CA
   ASL                                   ; $26F1CB
@@ -7047,25 +7047,25 @@ CODE_26F1BE:
   LDA.b #$04                            ; $26F1CE
   STA.w $19F2,x                         ; $26F1D0
   STZ.w $0000                           ; $26F1D3
-CODE_26F1D6:
+SMB3_BattleMode_Effect_01_Loop:
   LDA.w $19C5,x                         ; $26F1D6
   CLC                                   ; $26F1D9
-  ADC.w DATA_26F78F,y                   ; $26F1DA
+  ADC.w SMB3_BattleMode_Effect_01_19FBTable,y; $26F1DA
   STA.w $19FB,x                         ; $26F1DD
   LDA.w $19CE,x                         ; $26F1E0
   CLC                                   ; $26F1E3
-  ADC.w DATA_26F79F,y                   ; $26F1E4
+  ADC.w SMB3_BattleMode_Effect_01_1A04Table,y; $26F1E4
   STA.w $1A04,x                         ; $26F1E7
   JSR SMB3_BattleMode_WriteEffectOAM    ; $26F1EA
   DEC.w $19F2,x                         ; $26F1ED
-  BEQ CODE_26F1FE                       ; $26F1F0
+  BEQ SMB3_BattleMode_Effect_01_Return  ; $26F1F0
   LDA.w $0000                           ; $26F1F2
   CLC                                   ; $26F1F5
   ADC.b #$04                            ; $26F1F6
   STA.w $0000                           ; $26F1F8
   INY                                   ; $26F1FB
-  BRA CODE_26F1D6                       ; $26F1FC
-CODE_26F1FE:
+  BRA SMB3_BattleMode_Effect_01_Loop    ; $26F1FC
+SMB3_BattleMode_Effect_01_Return:
   PLB                                   ; $26F1FE
   RTS                                   ; $26F1FF
 
@@ -7096,16 +7096,16 @@ SMB3_BattleMode_WriteEffectOAM:
 
 SMB3_BattleMode_RunIntroScript:
   LDA.w $1A28                           ; $26F22D  while $1A28: timed steps ($1A6A/$1A6B, $26:F823; $1F26 = 0 uses $26:F369)
-  BEQ CODE_26F245                       ; $26F230
+  BEQ SMB3_BattleMode_RunIntroScript_Return; $26F230
   STZ.w $1A6C                           ; $26F232
   LDA.w $1F26                           ; $26F235
-  BNE CODE_26F242                       ; $26F238
+  BNE SMB3_BattleMode_RunIntroScript_CallBattleMode_IntroAnim; $26F238
   JSR SMB3_BattleMode_IntroAnim_1F26Is0 ; $26F23A
   LDA.w $1A67                           ; $26F23D
-  BEQ CODE_26F245                       ; $26F240
-CODE_26F242:
+  BEQ SMB3_BattleMode_RunIntroScript_Return; $26F240
+SMB3_BattleMode_RunIntroScript_CallBattleMode_IntroAnim:
   JSR SMB3_BattleMode_IntroAnim         ; $26F242
-CODE_26F245:
+SMB3_BattleMode_RunIntroScript_Return:
   RTS                                   ; $26F245
 
 SMB3_BattleMode_IntroAnim:
@@ -7115,22 +7115,22 @@ SMB3_BattleMode_IntroAnim:
   PHX                                   ; $26F249
   LDA.w $1F26                           ; $26F24A
   CMP.b #$08                            ; $26F24D
-  BNE CODE_26F254                       ; $26F24F
+  BNE SMB3_BattleMode_IntroAnim_Dec1A6A ; $26F24F
   JMP SMB3_BattleMode_IntroAnim_1F26Is8 ; $26F251
-CODE_26F254:
+SMB3_BattleMode_IntroAnim_Dec1A6A:
   LDY.w $1A6B                           ; $26F254
   DEC.w $1A6A                           ; $26F257
-  BNE CODE_26F273                       ; $26F25A
+  BNE SMB3_BattleMode_IntroAnim_SetTemp0A; $26F25A
   INC.w $1A6B                           ; $26F25C
   INY                                   ; $26F25F
-  LDA.w DATA_26F823,y                   ; $26F260
+  LDA.w SMB3_BattleMode_IntroAnim_1A6ATable,y; $26F260
   STA.w $1A6A                           ; $26F263
   LDA.w $1A6B                           ; $26F266
   CMP.b #$07                            ; $26F269
-  BCC CODE_26F273                       ; $26F26B
+  BCC SMB3_BattleMode_IntroAnim_SetTemp0A; $26F26B
   STZ.w $1A28                           ; $26F26D
   JMP SMB3_BattleMode_IntroAnim_Return  ; $26F270
-CODE_26F273:
+SMB3_BattleMode_IntroAnim_SetTemp0A:
   LDY.w $1A6C                           ; $26F273
   REP.b #$30                            ; $26F276
   LDA.w $1A6B                           ; $26F278
@@ -7138,9 +7138,9 @@ CODE_26F273:
   ASL                                   ; $26F27E
   TAX                                   ; $26F27F
   STA.b $0A                             ; $26F280
-  LDA.w DATA_26F815,x                   ; $26F282
+  LDA.w SMB3_BattleMode_IntroAnim_Temp02Table,x; $26F282
   STA.w $0002                           ; $26F285
-  LDA.w DATA_26F807,x                   ; $26F288
+  LDA.w SMB3_BattleMode_IntroAnim_Temp00Table,x; $26F288
   STA.w $0000                           ; $26F28B
   LDA.w #$0028                          ; $26F28E
   CLC                                   ; $26F291
@@ -7150,11 +7150,11 @@ CODE_26F273:
   LDA.w $1F26                           ; $26F29B
   INC                                   ; $26F29E
   CMP.w #$000A                          ; $26F29F
-  BCC CODE_26F2C7                       ; $26F2A2
+  BCC SMB3_BattleMode_IntroAnim_Next    ; $26F2A2
   LDX.b $0A                             ; $26F2A4
-  LDA.w DATA_26F902,x                   ; $26F2A6
+  LDA.w SMB3_BattleMode_IntroAnim_Temp02Table_2,x; $26F2A6
   STA.b $02                             ; $26F2A9
-  LDA.w DATA_26F8E6,x                   ; $26F2AB
+  LDA.w SMB3_BattleMode_IntroAnim_Temp00Table_2,x; $26F2AB
   STA.w $0000                           ; $26F2AE
   LDA.w #$0030                          ; $26F2B1
   CLC                                   ; $26F2B4
@@ -7164,29 +7164,29 @@ CODE_26F273:
   LDA.w $1F26                           ; $26F2BE
   SEC                                   ; $26F2C1
   SBC.w #$0009                          ; $26F2C2
-  BRA CODE_26F2CF                       ; $26F2C5
-CODE_26F2C7:
+  BRA SMB3_BattleMode_IntroAnim_Check1A6B; $26F2C5
+SMB3_BattleMode_IntroAnim_Next:
   PHA                                   ; $26F2C7
   TYA                                   ; $26F2C8
   CLC                                   ; $26F2C9
   ADC.w #$0008                          ; $26F2CA
   TAY                                   ; $26F2CD
   PLA                                   ; $26F2CE
-CODE_26F2CF:
+SMB3_BattleMode_IntroAnim_Check1A6B:
   ASL                                   ; $26F2CF
   ASL                                   ; $26F2D0
   CLC                                   ; $26F2D1
   ADC.w #$F8BA                          ; $26F2D2
   STA.w $0002                           ; $26F2D5
   LDX.b $0A                             ; $26F2D8
-  LDA.w DATA_26F8F4,x                   ; $26F2DA
+  LDA.w SMB3_BattleMode_IntroAnim_Temp00Table_3,x; $26F2DA
   STA.b $00                             ; $26F2DD
   LDA.w $1A6B                           ; $26F2DF
   CMP.w #$0003                          ; $26F2E2
-  BEQ CODE_26F2EC                       ; $26F2E5
-  LDA.w DATA_26F902,x                   ; $26F2E7
+  BEQ SMB3_BattleMode_IntroAnim_CallBattleMode_WriteOAMFromLists; $26F2E5
+  LDA.w SMB3_BattleMode_IntroAnim_Temp02Table_2,x; $26F2E7
   STA.b $02                             ; $26F2EA
-CODE_26F2EC:
+SMB3_BattleMode_IntroAnim_CallBattleMode_WriteOAMFromLists:
   LDA.w #$0038                          ; $26F2EC
   CLC                                   ; $26F2EF
   ADC.w $1A6C                           ; $26F2F0
@@ -7202,17 +7202,17 @@ SMB3_BattleMode_IntroAnim_Return:
 SMB3_BattleMode_IntroAnim_1F26Is8:
   LDY.w $1A6B                           ; $26F2FE
   DEC.w $1A6A                           ; $26F301
-  BNE CODE_26F31C                       ; $26F304
+  BNE SMB3_BattleMode_IntroAnim_1F26Is8_CallBattleMode_WriteOAMFromLists; $26F304
   INC.w $1A6B                           ; $26F306
   INY                                   ; $26F309
-  LDA.w DATA_26F823,y                   ; $26F30A
+  LDA.w SMB3_BattleMode_IntroAnim_1A6ATable,y; $26F30A
   STA.w $1A6A                           ; $26F30D
   LDA.w $1A6B                           ; $26F310
   CMP.b #$07                            ; $26F313
-  BCC CODE_26F31C                       ; $26F315
+  BCC SMB3_BattleMode_IntroAnim_1F26Is8_CallBattleMode_WriteOAMFromLists; $26F315
   STZ.w $1A28                           ; $26F317
-  BRA CODE_26F341                       ; $26F31A
-CODE_26F31C:
+  BRA SMB3_BattleMode_IntroAnim_1F26Is8_Return; $26F31A
+SMB3_BattleMode_IntroAnim_1F26Is8_CallBattleMode_WriteOAMFromLists:
   LDY.b #$00                            ; $26F31C
   REP.b #$30                            ; $26F31E
   LDA.w $1A6B                           ; $26F320
@@ -7220,22 +7220,22 @@ CODE_26F31C:
   ASL                                   ; $26F326
   TAX                                   ; $26F327
   STA.b $0A                             ; $26F328
-  LDA.w DATA_26F88E,x                   ; $26F32A
+  LDA.w SMB3_BattleMode_IntroAnim_1F26Is8_Temp02Table,x; $26F32A
   STA.w $0002                           ; $26F32D
-  LDA.w DATA_26F89C,x                   ; $26F330
+  LDA.w SMB3_BattleMode_IntroAnim_1F26Is8_Temp00Table,x; $26F330
   STA.w $0000                           ; $26F333
   LDA.w #$0028                          ; $26F336
   STA.w $0004                           ; $26F339
   JSR SMB3_BattleMode_WriteOAMFromLists ; $26F33C
   SEP.b #$30                            ; $26F33F
-CODE_26F341:
+SMB3_BattleMode_IntroAnim_1F26Is8_Return:
   PLX                                   ; $26F341
   PLB                                   ; $26F342
   RTS                                   ; $26F343
 
 SMB3_BattleMode_DrawPauseSprites:
   LDA.w $0076                           ; $26F344  while paused $0076: OAM from lists $26:F82A/$26:F87A
-  BEQ CODE_26F368                       ; $26F347
+  BEQ SMB3_BattleMode_DrawPauseSprites_Return; $26F347
   PHB                                   ; $26F349
   PHK                                   ; $26F34A
   PLB                                   ; $26F34B
@@ -7250,7 +7250,7 @@ SMB3_BattleMode_DrawPauseSprites:
   JSR SMB3_BattleMode_WriteOAMFromLists ; $26F362
   SEP.b #$30                            ; $26F365
   PLB                                   ; $26F367
-CODE_26F368:
+SMB3_BattleMode_DrawPauseSprites_Return:
   RTS                                   ; $26F368
 
 SMB3_BattleMode_IntroAnim_1F26Is0:
@@ -7260,40 +7260,40 @@ SMB3_BattleMode_IntroAnim_1F26Is0:
   PHX                                   ; $26F36C
   LDY.w $1A69                           ; $26F36D
   DEC.w $1A68                           ; $26F370
-  BNE CODE_26F388                       ; $26F373
+  BNE SMB3_BattleMode_IntroAnim_1F26Is0_Check1A69; $26F373
   INC.w $1A69                           ; $26F375
   INY                                   ; $26F378
-  LDA.w DATA_26FA8E,y                   ; $26F379
+  LDA.w SMB3_BattleMode_IntroAnim_1F26Is0_1A68Table,y; $26F379
   STA.w $1A68                           ; $26F37C
   LDA.w $1A69                           ; $26F37F
   CMP.b #$07                            ; $26F382
-  BCC CODE_26F388                       ; $26F384
-  BRA CODE_26F3BF                       ; $26F386
-CODE_26F388:
+  BCC SMB3_BattleMode_IntroAnim_1F26Is0_Check1A69; $26F384
+  BRA SMB3_BattleMode_IntroAnim_1F26Is0_Return; $26F386
+SMB3_BattleMode_IntroAnim_1F26Is0_Check1A69:
   LDA.w $1A69                           ; $26F388
   CMP.b #$03                            ; $26F38B
-  BNE CODE_26F399                       ; $26F38D
+  BNE SMB3_BattleMode_IntroAnim_1F26Is0_CallBattleMode_WriteOAMFromLists; $26F38D
   LDA.w $1A68                           ; $26F38F
   CMP.b #$7C                            ; $26F392
-  BNE CODE_26F399                       ; $26F394
+  BNE SMB3_BattleMode_IntroAnim_1F26Is0_CallBattleMode_WriteOAMFromLists; $26F394
   INC.w $1A67                           ; $26F396
-CODE_26F399:
+SMB3_BattleMode_IntroAnim_1F26Is0_CallBattleMode_WriteOAMFromLists:
   LDY.b #$00                            ; $26F399
   REP.b #$30                            ; $26F39B
   LDA.w $1A69                           ; $26F39D
   AND.w #$00FF                          ; $26F3A0
   ASL                                   ; $26F3A3
   TAX                                   ; $26F3A4
-  LDA.w DATA_26FA72,x                   ; $26F3A5
+  LDA.w SMB3_BattleMode_IntroAnim_1F26Is0_Temp02Table,x; $26F3A5
   STA.w $0002                           ; $26F3A8
-  LDA.w DATA_26FA95,x                   ; $26F3AB
+  LDA.w SMB3_BattleMode_IntroAnim_1F26Is0_Temp00Table,x; $26F3AB
   STA.w $0000                           ; $26F3AE
-  LDA.w DATA_26FA80,x                   ; $26F3B1
+  LDA.w SMB3_BattleMode_IntroAnim_1F26Is0_Temp04Table,x; $26F3B1
   STA.w $0004                           ; $26F3B4
   JSR SMB3_BattleMode_WriteOAMFromLists ; $26F3B7
   SEP.b #$30                            ; $26F3BA
   STY.w $1A6C                           ; $26F3BC
-CODE_26F3BF:
+SMB3_BattleMode_IntroAnim_1F26Is0_Return:
   PLX                                   ; $26F3BF
   PLB                                   ; $26F3C0
   RTS                                   ; $26F3C1
@@ -7304,14 +7304,14 @@ SMB3_BattleMode_RoundOverAnim:
   PLB                                   ; $26F3C4
   PHX                                   ; $26F3C5
   DEC.w $1A2C                           ; $26F3C6
-  BNE CODE_26F3DA                       ; $26F3C9
+  BNE SMB3_BattleMode_RoundOverAnim_SetTemp00; $26F3C9
   LDA.b #$04                            ; $26F3CB
   STA.w $1A2C                           ; $26F3CD
   LDA.w $1A2B                           ; $26F3D0
   CMP.b #$03                            ; $26F3D3
-  BEQ CODE_26F3DA                       ; $26F3D5
+  BEQ SMB3_BattleMode_RoundOverAnim_SetTemp00; $26F3D5
   INC.w $1A2B                           ; $26F3D7
-CODE_26F3DA:
+SMB3_BattleMode_RoundOverAnim_SetTemp00:
   REP.b #$30                            ; $26F3DA
   LDA.w #$F95C                          ; $26F3DC
   STA.w $0000                           ; $26F3DF
@@ -7320,13 +7320,13 @@ CODE_26F3DA:
   PHA                                   ; $26F3E8
   ASL                                   ; $26F3E9
   TAX                                   ; $26F3EA
-  LDA.w DATA_26F992,x                   ; $26F3EB
+  LDA.w SMB3_BattleMode_RoundOverAnim_Temp02Table,x; $26F3EB
   STA.w $0002                           ; $26F3EE
   LDA.w #$0014                          ; $26F3F1
   STA.w $0004                           ; $26F3F4
   PLA                                   ; $26F3F7
   CMP.w #$0002                          ; $26F3F8
-  BCC CODE_26F41E                       ; $26F3FB
+  BCC SMB3_BattleMode_RoundOverAnim_CallBattleMode_WriteOAMFromLists; $26F3FB
   PHA                                   ; $26F3FD
   LDA.w #$F910                          ; $26F3FE
   STA.w $0000                           ; $26F401
@@ -7334,13 +7334,13 @@ CODE_26F3DA:
   STA.w $0004                           ; $26F407
   PLA                                   ; $26F40A
   CMP.w #$0003                          ; $26F40B
-  BCC CODE_26F41E                       ; $26F40E
+  BCC SMB3_BattleMode_RoundOverAnim_CallBattleMode_WriteOAMFromLists; $26F40E
   LDA.w $078C                           ; $26F410
   AND.w #$0001                          ; $26F413
-  BEQ CODE_26F41E                       ; $26F416
+  BEQ SMB3_BattleMode_RoundOverAnim_CallBattleMode_WriteOAMFromLists; $26F416
   LDA.w #$F938                          ; $26F418
   STA.w $0002                           ; $26F41B
-CODE_26F41E:
+SMB3_BattleMode_RoundOverAnim_CallBattleMode_WriteOAMFromLists:
   LDY.w #$0000                          ; $26F41E
   JSR SMB3_BattleMode_WriteOAMFromLists ; $26F421
   LDA.w #$F966                          ; $26F424
@@ -7350,13 +7350,13 @@ CODE_26F41E:
   PHA                                   ; $26F430
   ASL                                   ; $26F431
   TAX                                   ; $26F432
-  LDA.w DATA_26F992,x                   ; $26F433
+  LDA.w SMB3_BattleMode_RoundOverAnim_Temp02Table,x; $26F433
   STA.w $0002                           ; $26F436
   LDA.w #$0024                          ; $26F439
   STA.w $0004                           ; $26F43C
   PLA                                   ; $26F43F
   CMP.w #$0002                          ; $26F440
-  BCC CODE_26F45E                       ; $26F443
+  BCC SMB3_BattleMode_RoundOverAnim_CallBattleMode_WriteOAMFromLists_2; $26F443
   PHA                                   ; $26F445
   LDA.w #$F94C                          ; $26F446
   STA.w $0000                           ; $26F449
@@ -7364,10 +7364,10 @@ CODE_26F41E:
   STA.w $0004                           ; $26F44F
   PLA                                   ; $26F452
   CMP.w #$0003                          ; $26F453
-  BCC CODE_26F45E                       ; $26F456
+  BCC SMB3_BattleMode_RoundOverAnim_CallBattleMode_WriteOAMFromLists_2; $26F456
   LDA.w #$F96E                          ; $26F458
   STA.w $0002                           ; $26F45B
-CODE_26F45E:
+SMB3_BattleMode_RoundOverAnim_CallBattleMode_WriteOAMFromLists_2:
   JSR SMB3_BattleMode_WriteOAMFromLists ; $26F45E
   SEP.b #$30                            ; $26F461
   PLX                                   ; $26F463
@@ -7404,23 +7404,23 @@ SMB3_BattleMode_SpawnKind_03:
   LDX.b #$0B                            ; $26F495
   JSR SMB3_BattleMode_SpawnObject       ; $26F497
   TXA                                   ; $26F49A
-  BMI CODE_26F4B1                       ; $26F49B
+  BMI SMB3_BattleMode_SpawnKind_03_Return; $26F49B
   CPX.b #$0B                            ; $26F49D
-  BEQ CODE_26F4A4                       ; $26F49F
+  BEQ SMB3_BattleMode_SpawnKind_03_Inc1A2A; $26F49F
   JMP SMB3_BattleMode_DeleteObject      ; $26F4A1
-CODE_26F4A4:
+SMB3_BattleMode_SpawnKind_03_Inc1A2A:
   INC.w $1A2A                           ; $26F4A4
   LDA.b #$30                            ; $26F4A7
   STA.w $191E,x                         ; $26F4A9
   LDA.b #$0A                            ; $26F4AC
   STA.w $18BB,x                         ; $26F4AE
-CODE_26F4B1:
+SMB3_BattleMode_SpawnKind_03_Return:
   RTS                                   ; $26F4B1
 
 SMB3_BattleMode_DrawObjTopSprite:
   LDA.w $1802,x                         ; $26F4B2  state 1: extra sprite 16 px above, tile $DE + n
   CMP.b #$01                            ; $26F4B5
-  BNE CODE_26F4B1                       ; $26F4B7
+  BNE SMB3_BattleMode_SpawnKind_03_Return; $26F4B7
   LDY.w $18C8                           ; $26F4B9
   LDA.w $0970,y                         ; $26F4BC
   STA.w $09E0                           ; $26F4BF
@@ -7447,7 +7447,7 @@ SMB3_BattleMode_DrawObjTopSprite:
   PLY                                   ; $26F4ED
   LDA.w $0975,y                         ; $26F4EE
   CMP.b #$F0                            ; $26F4F1
-  BEQ CODE_26F517                       ; $26F4F3
+  BEQ SMB3_BattleMode_DrawObjTopSprite_Check1A40; $26F4F3
   LDA.w $0974,y                         ; $26F4F5
   STA.w $09E4                           ; $26F4F8
   LDA.w $0000                           ; $26F4FB
@@ -7462,11 +7462,11 @@ SMB3_BattleMode_DrawObjTopSprite:
   TAY                                   ; $26F510
   LDA.w $0A7D,y                         ; $26F511
   STA.w $0A99                           ; $26F514
-CODE_26F517:
+SMB3_BattleMode_DrawObjTopSprite_Check1A40:
   LDA.w $1A40,x                         ; $26F517
-  BNE CODE_26F51D                       ; $26F51A
+  BNE SMB3_BattleMode_DrawObjTopSprite_SetOAM; $26F51A
   RTS                                   ; $26F51C
-CODE_26F51D:
+SMB3_BattleMode_DrawObjTopSprite_SetOAM:
   PHX                                   ; $26F51D
   LDA.w $1A4D,x                         ; $26F51E
   CLC                                   ; $26F521
@@ -7475,7 +7475,7 @@ CODE_26F51D:
   ADC.b #$05                            ; $26F526
   TAX                                   ; $26F528
   LDY.w $18C8                           ; $26F529
-  LDA.l DATA_26E437,x                   ; $26F52C
+  LDA.l SMB3_BattleMode_ObjAnimDrawAndCollide_OAMTable,x; $26F52C
   STA.w $09E2                           ; $26F530
   STA.w $09E6                           ; $26F533
   LDA.w $09E3                           ; $26F536
@@ -7494,61 +7494,61 @@ SMB3_BattleMode_ObjState_04:
   ORA.w $19C0                           ; $26F552
   ORA.w $19AF                           ; $26F555
   ORA.w $19B0                           ; $26F558
-  BNE CODE_26F5CB                       ; $26F55B
+  BNE SMB3_BattleMode_ObjState_04_CallBattleMode_DrawObject; $26F55B
   LDA.w $191E,x                         ; $26F55D
-  BEQ CODE_26F58D                       ; $26F560
+  BEQ SMB3_BattleMode_ObjState_04_CallBattleMode_ObjBottomPipeWarp; $26F560
   DEC.w $191E,x                         ; $26F562
-  BNE CODE_26F58D                       ; $26F565
+  BNE SMB3_BattleMode_ObjState_04_CallBattleMode_ObjBottomPipeWarp; $26F565
   LDA.b #$01                            ; $26F567
   STA.w $1802,x                         ; $26F569
   LDA.w $1A33                           ; $26F56C
-  BNE CODE_26F579                       ; $26F56F
+  BNE SMB3_BattleMode_ObjState_04_Check1846; $26F56F
   LDA.w $1846,x                         ; $26F571
   JSR SMB3_BattleMode_ObjSetXSpeedBySpeed; $26F574
-  BRA CODE_26F587                       ; $26F577
-CODE_26F579:
+  BRA SMB3_BattleMode_ObjState_04_Set191E; $26F577
+SMB3_BattleMode_ObjState_04_Check1846:
   LDA.w $1846,x                         ; $26F579
-  BMI CODE_26F582                       ; $26F57C
+  BMI SMB3_BattleMode_ObjState_04_LoadFA; $26F57C
   LDA.b #$06                            ; $26F57E
-  BRA CODE_26F584                       ; $26F580
-CODE_26F582:
+  BRA SMB3_BattleMode_ObjState_04_Set1846; $26F580
+SMB3_BattleMode_ObjState_04_LoadFA:
   LDA.b #$FA                            ; $26F582
-CODE_26F584:
+SMB3_BattleMode_ObjState_04_Set1846:
   STA.w $1846,x                         ; $26F584
-CODE_26F587:
+SMB3_BattleMode_ObjState_04_Set191E:
   LDA.b #$3C                            ; $26F587
   STA.w $191E,x                         ; $26F589
   RTS                                   ; $26F58C
-CODE_26F58D:
+SMB3_BattleMode_ObjState_04_CallBattleMode_ObjBottomPipeWarp:
   JSR SMB3_BattleMode_ObjBottomPipeWarp ; $26F58D
   JSR SMB3_BattleMode_ObjMoveX_PipeSpeed; $26F590
   JSR SMB3_BattleMode_ApplyYVelocitySlot2; $26F593
   LDA.w $1835,x                         ; $26F596
-  BMI CODE_26F59F                       ; $26F599
+  BMI SMB3_BattleMode_ObjState_04_Inc1835; $26F599
   CMP.b #$40                            ; $26F59B
-  BCS CODE_26F5A5                       ; $26F59D
-CODE_26F59F:
+  BCS SMB3_BattleMode_ObjState_04_CallBattleMode_CheckTilesSlot2; $26F59D
+SMB3_BattleMode_ObjState_04_Inc1835:
   INC.w $1835,x                         ; $26F59F
   INC.w $1835,x                         ; $26F5A2
-CODE_26F5A5:
+SMB3_BattleMode_ObjState_04_CallBattleMode_CheckTilesSlot2:
   JSR SMB3_BattleMode_CheckTilesSlot2   ; $26F5A5
   LDA.w $1897,x                         ; $26F5A8
   AND.b #$04                            ; $26F5AB
-  BNE CODE_26F5B4                       ; $26F5AD
+  BNE SMB3_BattleMode_ObjState_04_CallBattleMode_AlignXAndStop; $26F5AD
   STA.w $1857,x                         ; $26F5AF
-  BRA CODE_26F5BA                       ; $26F5B2
-CODE_26F5B4:
+  BRA SMB3_BattleMode_ObjState_04_CallBattleMode_ObjVsObjects; $26F5B2
+SMB3_BattleMode_ObjState_04_CallBattleMode_AlignXAndStop:
   JSR SMB3_BattleMode_AlignXAndStop     ; $26F5B4
   JSR SMB3_BattleMode_ObjCheckBumpFromBelow; $26F5B7
-CODE_26F5BA:
+SMB3_BattleMode_ObjState_04_CallBattleMode_ObjVsObjects:
   JSR SMB3_BattleMode_ObjVsObjects      ; $26F5BA
   INC.w $1A2D                           ; $26F5BD
   LDA.w $18E9,x                         ; $26F5C0
-  BEQ CODE_26F5C8                       ; $26F5C3
+  BEQ SMB3_BattleMode_ObjState_04_CallBattleMode_ObjCheckPlayers; $26F5C3
   DEC.w $18E9,x                         ; $26F5C5
-CODE_26F5C8:
+SMB3_BattleMode_ObjState_04_CallBattleMode_ObjCheckPlayers:
   JSR SMB3_BattleMode_ObjCheckPlayers   ; $26F5C8
-CODE_26F5CB:
+SMB3_BattleMode_ObjState_04_CallBattleMode_DrawObject:
   JSR SMB3_BattleMode_DrawObject        ; $26F5CB
   LDA.w $1A2D                           ; $26F5CE
   AND.b #$0C                            ; $26F5D1
@@ -7567,44 +7567,44 @@ CODE_26F5CB:
   INC                                   ; $26F5ED
   AND.b #$03                            ; $26F5EE
   STA.w $0001                           ; $26F5F0
-  BNE CODE_26F5FD                       ; $26F5F3
+  BNE SMB3_BattleMode_ObjState_04_CheckOAM; $26F5F3
   LDA.w $0973,y                         ; $26F5F5
   EOR.b #$40                            ; $26F5F8
   STA.w $0973,y                         ; $26F5FA
-CODE_26F5FD:
+SMB3_BattleMode_ObjState_04_CheckOAM:
   LDA.w $0975,y                         ; $26F5FD
   CMP.b #$F0                            ; $26F600
-  BEQ CODE_26F620                       ; $26F602
+  BEQ SMB3_BattleMode_ObjState_04_Return; $26F602
   LDA.w $0000                           ; $26F604
   STA.w $0976,y                         ; $26F607
   LDA.w $0977,y                         ; $26F60A
   ORA.w $1A34                           ; $26F60D
   STA.w $0977,y                         ; $26F610
   LDA.w $0001                           ; $26F613
-  BNE CODE_26F620                       ; $26F616
+  BNE SMB3_BattleMode_ObjState_04_Return; $26F616
   LDA.w $0977,y                         ; $26F618
   EOR.b #$40                            ; $26F61B
   STA.w $0977,y                         ; $26F61D
-CODE_26F620:
+SMB3_BattleMode_ObjState_04_Return:
   RTS                                   ; $26F620
 
 SMB3_BattleMode_MoveBumpedBlockY:
   TXA                                   ; $26F621  SMB3_BattleMode_ApplyYVelocity on slot X + $0F
   CLC                                   ; $26F622
   ADC.b #$0F                            ; $26F623
-  BPL CODE_26F631                       ; $26F625
+  BPL SMB3_BattleMode_ApplyYVelocitySlot2_CallBattleMode_ApplyYVelocity; $26F625
 
 SMB3_BattleMode_ApplyXVelocitySlot2:
   TXA                                   ; $26F627
   CLC                                   ; $26F628
   ADC.b #$13                            ; $26F629
-  BPL CODE_26F631                       ; $26F62B
+  BPL SMB3_BattleMode_ApplyYVelocitySlot2_CallBattleMode_ApplyYVelocity; $26F62B
 
 SMB3_BattleMode_ApplyYVelocitySlot2:
   TXA                                   ; $26F62D
   CLC                                   ; $26F62E
   ADC.b #$02                            ; $26F62F
-CODE_26F631:
+SMB3_BattleMode_ApplyYVelocitySlot2_CallBattleMode_ApplyYVelocity:
   TAX                                   ; $26F631
   JSR SMB3_BattleMode_ApplyYVelocity    ; $26F632
   LDX.w $190E                           ; $26F635
@@ -7636,21 +7636,21 @@ SMB3_BattleMode_ApplyYVelocity:
   LSR                                   ; $26F65B
   LSR                                   ; $26F65C
   CMP.b #$08                            ; $26F65D
-  BCC CODE_26F664                       ; $26F65F
+  BCC SMB3_BattleMode_ApplyYVelocity_Set1811; $26F65F
   ORA.b #$F0                            ; $26F661
   DEY                                   ; $26F663
-CODE_26F664:
+SMB3_BattleMode_ApplyYVelocity_Set1811:
   PLP                                   ; $26F664
   ADC.w $1811,x                         ; $26F665
   STA.w $1811,x                         ; $26F668
   ROL                                   ; $26F66B
   CPX.b #$11                            ; $26F66C
-  BCS CODE_26F678                       ; $26F66E
+  BCS SMB3_BattleMode_ApplyYVelocity_Return; $26F66E
   ROR                                   ; $26F670
   TYA                                   ; $26F671
   ADC.w $1942,x                         ; $26F672
   STA.w $1942,x                         ; $26F675
-CODE_26F678:
+SMB3_BattleMode_ApplyYVelocity_Return:
   RTS                                   ; $26F678
 
 SMB3_BattleMode_MatchWonEffects:
@@ -7659,26 +7659,26 @@ SMB3_BattleMode_MatchWonEffects:
   INC.w $1A3A                           ; $26F67E
   SEP.b #$30                            ; $26F681
   LDA.w $1930                           ; $26F683
-  BEQ CODE_26F678                       ; $26F686
+  BEQ SMB3_BattleMode_ApplyYVelocity_Return; $26F686
   BIT.b #$03                            ; $26F688
-  BNE CODE_26F678                       ; $26F68A
+  BNE SMB3_BattleMode_ApplyYVelocity_Return; $26F68A
   LDA.w $078C                           ; $26F68C
   AND.b #$01                            ; $26F68F
   STA.b $0F                             ; $26F691
   TAX                                   ; $26F693
   LDA.w $192E,x                         ; $26F694
   CMP.b #$05                            ; $26F697
-  BNE CODE_26F678                       ; $26F699
+  BNE SMB3_BattleMode_ApplyYVelocity_Return; $26F699
   LDA.w $2143                           ; $26F69B
-  BNE CODE_26F6A5                       ; $26F69E
+  BNE SMB3_BattleMode_MatchWonEffects_CheckTemp0F; $26F69E
   LDA.b #$05                            ; $26F6A0
   STA.w $1203                           ; $26F6A2
-CODE_26F6A5:
+SMB3_BattleMode_MatchWonEffects_CheckTemp0F:
   LDY.b #$00                            ; $26F6A5
   LDA.b $0F                             ; $26F6A7
-  BEQ CODE_26F6AD                       ; $26F6A9
+  BEQ SMB3_BattleMode_MatchWonEffects_Inc1A39; $26F6A9
   LDY.b #$20                            ; $26F6AB
-CODE_26F6AD:
+SMB3_BattleMode_MatchWonEffects_Inc1A39:
   INC.w $1A39                           ; $26F6AD
   LDA.w $1A39                           ; $26F6B0
   AND.b #$03                            ; $26F6B3
@@ -7692,22 +7692,22 @@ CODE_26F6AD:
   LDA.w $192E,x                         ; $26F6BF
   PHA                                   ; $26F6C2
   LDA.w $1A38                           ; $26F6C3
-  BEQ CODE_26F6CE                       ; $26F6C6
+  BEQ SMB3_BattleMode_MatchWonEffects_Inc1A38; $26F6C6
   STA.w $192E,x                         ; $26F6C8
   JSR SMB3_BattleMode_QueueStripe192E   ; $26F6CB
-CODE_26F6CE:
+SMB3_BattleMode_MatchWonEffects_Inc1A38:
   INC.w $1A38                           ; $26F6CE
   LDA.w $1A38                           ; $26F6D1
   CMP.b #$06                            ; $26F6D4
-  BCC CODE_26F6DB                       ; $26F6D6
+  BCC SMB3_BattleMode_MatchWonEffects_Check1A38; $26F6D6
   STZ.w $1A38                           ; $26F6D8
-CODE_26F6DB:
+SMB3_BattleMode_MatchWonEffects_Check1A38:
   LDA.w $1A38                           ; $26F6DB
-  BEQ CODE_26F6E8                       ; $26F6DE
+  BEQ SMB3_BattleMode_MatchWonEffects_Set192E; $26F6DE
   LDX.b $0F                             ; $26F6E0
   STA.w $192E,x                         ; $26F6E2
   JSR SMB3_BattleMode_QueueStripe192E_Long; $26F6E5
-CODE_26F6E8:
+SMB3_BattleMode_MatchWonEffects_Set192E:
   LDX.b $0F                             ; $26F6E8
   PLA                                   ; $26F6EA
   STA.w $192E,x                         ; $26F6EB
@@ -7718,113 +7718,113 @@ SMB3_BattleMode_SetPlayerPalette:
   PHB                                   ; $26F6F1
   PHK                                   ; $26F6F2
   PLB                                   ; $26F6F3
-  LDA.w DATA_26F71B,x                   ; $26F6F4
+  LDA.w SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable,x; $26F6F4
   STA.w $13CE,y                         ; $26F6F7
-  LDA.w DATA_26F71D,x                   ; $26F6FA
+  LDA.w SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_2,x; $26F6FA
   STA.w $13D0,y                         ; $26F6FD
-  LDA.w DATA_26F71F,x                   ; $26F700
+  LDA.w SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_3,x; $26F700
   STA.w $13D2,y                         ; $26F703
-  LDA.w DATA_26F723,x                   ; $26F706
+  LDA.w SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_4,x; $26F706
   STA.w $13DC,y                         ; $26F709
-  LDA.w DATA_26F725,x                   ; $26F70C
+  LDA.w SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_5,x; $26F70C
   STA.w $13DE,y                         ; $26F70F
   PLB                                   ; $26F712
   SEP.b #$30                            ; $26F713
   INC.w $1500                           ; $26F715
   RTS                                   ; $26F718
   incbin "!baserom":$137719..$13771B    ; $26F719-$26F71A (2 bytes)
-DATA_26F71B:
+SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable:
 ; data, 2 bytes (extent guessed); from read at $26F6F4
   incbin "!baserom":$13771B..$13771D    ; $26F71B-$26F71C (2 bytes)  read at $26:F6F4, up to the next known address; not read in the emulator runs
-DATA_26F71D:
+SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_2:
 ; data, 2 bytes (extent guessed); from read at $26F6FA
   incbin "!baserom":$13771D..$13771F    ; $26F71D-$26F71E (2 bytes)  read at $26:F6FA, up to the next known address; not read in the emulator runs
-DATA_26F71F:
+SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_3:
 ; data, 4 bytes (extent guessed); from read at $26F700
   incbin "!baserom":$13771F..$137723    ; $26F71F-$26F722 (4 bytes)  read at $26:F700, up to the next known address; not read in the emulator runs
-DATA_26F723:
+SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_4:
 ; data, 2 bytes (extent guessed); from read at $26F706
   incbin "!baserom":$137723..$137725    ; $26F723-$26F724 (2 bytes)  read at $26:F706, up to the next known address; not read in the emulator runs
-DATA_26F725:
+SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_5:
 ; data, 84 bytes (extent guessed); from read at $26F70C
   incbin "!baserom":$137725..$137777    ; $26F725-$26F776 (82 bytes)  read at $26:F70C; emulator reads ($26:F6F4, $26:F6FA, $26:F700 ...) reach +81
-DATA_26F777:
+SMB3_BattleMode_SetPlayerPalette_PaletteBufferTable_5_Plus52:
   incbin "!baserom":$137777..$137779    ; $26F777-$26F778 (2 bytes)  follows the table at $26:F725 (read at $26:F70C); no reader of its own found; not read in the emulator runs
-DATA_26F779:
+SMB3_BattleMode_Effect_00_Table:
 ; data, 5 bytes (extent guessed); from read at $26F147
   incbin "!baserom":$137779..$13777E    ; $26F779-$26F77D (5 bytes)  read at $26:F147; emulator reads ($26:F147) reach +4
-DATA_26F77E:
+SMB3_BattleMode_Effect_00_19FBTable:
 ; data, 4 bytes (extent guessed); from read at $26F161
   incbin "!baserom":$13777E..$137782    ; $26F77E-$26F781 (4 bytes)  read at $26:F161, $26:F16B; emulator reads ($26:F161, $26:F16B) reach +3
-DATA_26F782:
+SMB3_BattleMode_Effect_00_1A1FTable:
 ; data, 4 bytes (extent guessed); from read at $26F171
   incbin "!baserom":$137782..$137786    ; $26F782-$26F785 (4 bytes)  read at $26:F171; emulator reads ($26:F171) reach +3
-DATA_26F786:
+SMB3_BattleMode_Effect_00_1A0DTable:
 ; data, 4 bytes (extent guessed); from read at $26F177
   incbin "!baserom":$137786..$13778A    ; $26F786-$26F789 (4 bytes)  read at $26:F177; emulator reads ($26:F177) reach +3
-DATA_26F78A:
+SMB3_BattleMode_Effect_01_Table:
 ; data, 5 bytes (extent guessed); from read at $26F1A3
   incbin "!baserom":$13778A..$13778F    ; $26F78A-$26F78E (5 bytes)  read at $26:F1A3; emulator reads ($26:F1A3) reach +4
-DATA_26F78F:
+SMB3_BattleMode_Effect_01_19FBTable:
 ; data, 16 bytes (extent guessed); from read at $26F1DA
   incbin "!baserom":$13778F..$13779F    ; $26F78F-$26F79E (16 bytes)  read at $26:F1DA; emulator reads ($26:F1DA) reach +15
-DATA_26F79F:
+SMB3_BattleMode_Effect_01_1A04Table:
 ; data, 16 bytes (extent guessed); from read at $26F1E4
   incbin "!baserom":$13779F..$1377AF    ; $26F79F-$26F7AE (16 bytes)  read at $26:F1E4; emulator reads ($26:F1E4) reach +15
-DATA_26F7AF:
+SMB3_BattleMode_Effect_01_1A1FTable:
 ; data, 4 bytes (extent guessed); from read at $26F1BE
   incbin "!baserom":$1377AF..$1377B3    ; $26F7AF-$26F7B2 (4 bytes)  read at $26:F1BE; emulator reads ($26:F1BE) reach +3
-DATA_26F7B3:
+SMB3_BattleMode_Effect_01_1A0DTable:
 ; data, 84 bytes (extent guessed); from read at $26F1C4
   incbin "!baserom":$1377B3..$137807    ; $26F7B3-$26F806 (84 bytes)  read at $26:F1C4; emulator reads ($26:F1C4, $26:F466, $26:F46B) reach +83
-DATA_26F807:
+SMB3_BattleMode_IntroAnim_Temp00Table:
 ; data, 14 bytes (extent guessed); from read at $26F288
   incbin "!baserom":$137807..$137815    ; $26F807-$26F814 (14 bytes)  read at $26:F288; emulator reads ($26:F288) reach +13
-DATA_26F815:
+SMB3_BattleMode_IntroAnim_Temp02Table:
 ; data, 14 bytes (extent guessed); from read at $26F282
   incbin "!baserom":$137815..$137823    ; $26F815-$26F822 (14 bytes)  read at $26:F282; emulator reads ($26:F282) reach +13
-DATA_26F823:
+SMB3_BattleMode_IntroAnim_1A6ATable:
 ; data, 107 bytes (extent guessed); from read at $26F260
   incbin "!baserom":$137823..$13782B    ; $26F823-$26F82A (8 bytes)  read at $26:F260, $26:F30A; emulator reads ($26:F260) reach +7
-DATA_26F82B:
+SMB3_BattleMode_WriteOAMFromLists_OAMTable:
   incbin "!baserom":$13782B..$13783E    ; $26F82B-$26F83D (19 bytes)  read by $26:F466 (emulator), $26:F82B-$26:F83D
-DATA_26F83E:
+SMB3_BattleMode_WriteOAMFromLists_OAMTable_Plus13:
   incbin "!baserom":$13783E..$13787A    ; $26F83E-$26F879 (60 bytes)  follows the table at $26:F823 (read at $26:F260, $26:F30A); no reader of its own found; not read in the emulator runs
-DATA_26F87A:
+SMB3_BattleMode_WriteOAMFromLists_OAMTable_2:
   incbin "!baserom":$13787A..$13788E    ; $26F87A-$26F88D (20 bytes)  read by $26:F46B (emulator), $26:F87A-$26:F88D
-DATA_26F88E:
+SMB3_BattleMode_IntroAnim_1F26Is8_Temp02Table:
 ; data, 14 bytes (extent guessed); from read at $26F32A
   incbin "!baserom":$13788E..$13789C    ; $26F88E-$26F89B (14 bytes)  read at $26:F32A, up to the next known address; not read in the emulator runs
-DATA_26F89C:
+SMB3_BattleMode_IntroAnim_1F26Is8_Temp00Table:
 ; data, 74 bytes (extent guessed); from read at $26F330
   incbin "!baserom":$13789C..$1378BA    ; $26F89C-$26F8B9 (30 bytes)  read at $26:F330; emulator reads ($26:F466) reach +29
-DATA_26F8BA:
+SMB3_BattleMode_IntroAnim_1F26Is8_Temp00Table_Plus1E:
   incbin "!baserom":$1378BA..$1378BE    ; $26F8BA-$26F8BD (4 bytes)  follows the table at $26:F89C (read at $26:F330); no reader of its own found; not read in the emulator runs
-DATA_26F8BE:
+SMB3_BattleMode_WriteOAMFromLists_OAMTable_3:
   incbin "!baserom":$1378BE..$1378E6    ; $26F8BE-$26F8E5 (40 bytes)  read by $26:F46B (emulator), $26:F8BE-$26:F8E5
-DATA_26F8E6:
+SMB3_BattleMode_IntroAnim_Temp00Table_2:
 ; data, 14 bytes (extent guessed); from read at $26F2AB
   incbin "!baserom":$1378E6..$1378F4    ; $26F8E6-$26F8F3 (14 bytes)  read at $26:F2AB, up to the next known address; not read in the emulator runs
-DATA_26F8F4:
+SMB3_BattleMode_IntroAnim_Temp00Table_3:
 ; data, 14 bytes (extent guessed); from read at $26F2DA
   incbin "!baserom":$1378F4..$137902    ; $26F8F4-$26F901 (14 bytes)  read at $26:F2DA; emulator reads ($26:F2DA) reach +13
-DATA_26F902:
+SMB3_BattleMode_IntroAnim_Temp02Table_2:
 ; data, 144 bytes (extent guessed); from read at $26F2A6
   incbin "!baserom":$137902..$137992    ; $26F902-$26F991 (144 bytes)  read at $26:F2A6, $26:F2E7; emulator reads ($26:F2E7, $26:F466, $26:F46B) reach +143
-DATA_26F992:
+SMB3_BattleMode_RoundOverAnim_Temp02Table:
 ; data, 224 bytes (extent guessed); from read at $26F3EB
   incbin "!baserom":$137992..$137A72    ; $26F992-$26FA71 (224 bytes)  read at $26:F3EB, $26:F433; emulator reads ($26:F3EB, $26:F433, $26:F466 ...) reach +223
-DATA_26FA72:
+SMB3_BattleMode_IntroAnim_1F26Is0_Temp02Table:
 ; data, 14 bytes (extent guessed); from read at $26F3A5
   incbin "!baserom":$137A72..$137A80    ; $26FA72-$26FA7F (14 bytes)  read at $26:F3A5; emulator reads ($26:F3A5) reach +13
-DATA_26FA80:
+SMB3_BattleMode_IntroAnim_1F26Is0_Temp04Table:
 ; data, 14 bytes (extent guessed); from read at $26F3B1
   incbin "!baserom":$137A80..$137A8E    ; $26FA80-$26FA8D (14 bytes)  read at $26:F3B1; emulator reads ($26:F3B1) reach +13
-DATA_26FA8E:
+SMB3_BattleMode_IntroAnim_1F26Is0_1A68Table:
 ; data, 7 bytes (extent guessed); from read at $26F379
   incbin "!baserom":$137A8E..$137A95    ; $26FA8E-$26FA94 (7 bytes)  read at $26:F379; emulator reads ($26:F379) reach +6
-DATA_26FA95:
+SMB3_BattleMode_IntroAnim_1F26Is0_Temp00Table:
 ; data, 1387 bytes (extent guessed); from read at $26F3AB
   incbin "!baserom":$137A95..$137AA3    ; $26FA95-$26FAA2 (14 bytes)  read at $26:F3AB; emulator reads ($26:F3AB) reach +13
-DATA_26FAA3:
+SMB3_BattleMode_IntroAnim_1F26Is0_Temp00Table_Plus0E:
   incbin "!baserom":$137AA3..$138000    ; $26FAA3-$26FFFF (1373 bytes)  $FF filler to the end of bank $26; nothing reads it

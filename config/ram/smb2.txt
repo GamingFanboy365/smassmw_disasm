@@ -1,0 +1,81 @@
+# RAM vocabulary for derived label names (Super Mario Bros. 2).
+# ADDR[-END] Word   - used by tools/disasm/autoname.py to turn an address into a
+# word, e.g. "STA $0756" -> ..._SetPowerup.  Meanings are those of the RAM map
+# article in wiki/; an address without an entry appears as its number.
+# own REGEX shared ADDR[-END] ...: routines matching REGEX use memory their own
+# way; only the listed addresses keep their word there, the rest stay numbers.
+own SMB2_(Title|Ending|LoadEnding|CharSel|Bonus) shared 0010-0011 008F 00F0-00FE 0100-03FF 04EE 0533-0534 0585-0588 062B-0635 0800-1FFF
+0000-000F Temp
+0010 FrameCounter
+0011 VRAMListID
+0014 PlayerXHigh
+0015-001D ObjXHigh
+001E PlayerYHigh
+001F-0027 ObjYHigh
+0028 PlayerX
+0029-0031 ObjX
+0032 PlayerY
+0033-003B ObjY
+003C PlayerXSpeed
+003D-0045 ObjXSpeed
+0046 PlayerYSpeed
+0047-004F ObjYSpeed
+0050 PlayerState
+0051-0059 ObjState
+0085 HurtTimer
+0086-008E ObjTimer
+008F Character
+0090-0098 ObjType
+0099 InAir
+009A Ducking
+009C Carrying
+00BA ScrollStep
+00C7 PlayerFrame
+00D9-00DA AreaDataPtr
+00EB Horizontal
+00F0-00F2 VRAMListPtr
+00F6 JoyHeld
+00F8 JoyHeld2
+00FA JoyPressed
+00FC JoyPressed2
+00FE Brightness
+0100 NMIMode
+0154 NMIFlag
+0200-020B BGScroll
+0217 AnimTiles
+023A HDMAEnable
+024B IRQLine
+02A9 PaletteFlag
+0300-03FF VRAMBuffer
+0400 OAMRotation
+04AE AreaObjsInit
+04AF CarriedType
+04C3 Health
+04ED AreaExit
+04EE Lives
+04EF ExitDownMode
+051F-0528 PageDest
+0533 Level
+0534 Area
+0535 EntryPage
+0536 EntryMode
+0537 PlayerPage
+0541 PageCount
+0543 GroundSetting
+0546 AreaMusic
+0547 CurrentMusic
+0560 GroundType
+0585-0588 Random
+0627 AreaTransition
+0628 SubArea
+062B Coins
+062D-0630 LevelsCleared
+0635 World
+06C2 PlayerSize
+078E MenuCursor
+0B00-0CFF PaletteBuffer
+1A00-1AFF JarArea
+1B00-1BFF EnemyList
+1DE0-1DE3 SoundPort
+0800-0A1F OAM
+0A20-0A9F OAMSize

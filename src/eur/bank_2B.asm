@@ -18,7 +18,7 @@ SMW_OWEventTileNums:
   incbin "!baserom":$158000..$158D00    ; $2B8000-$2B8CFF (3328 bytes)  same bytes as USA $2B:8000; USA evidence: overworld layer 2 tile numbers, parallel to the 3328 attribute bytes SMW_OWEventPropRLE unpacks to $7F0000: read at $34:EAF4 (LDA $2B8000,x next to $7F0000,x) and as [$09] = $2B8000+Y in SMW_OWCopyTileBlockAtY ($34:E4A9)
 SMW_OWEventPropRLE:
   incbin "!baserom":$158D00..$15936A    ; $2B8D00-$2B9369 (1642 bytes)  same bytes as USA $2B:8D00; USA evidence: RLE decoded by SMW_OWDecodeRLEUntilFFFF ($34:DD57) from $34:DD44 to $7F0000 (3328 bytes), ends with word $FFFF
-DATA_2B936A:
+SMW_OWEventPropRLE_Plus66A:
   incbin "!baserom":$15936A..$159380    ; $2B936A-$2B937F (22 bytes)  same bytes as USA $2B:936A; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_StripeImage46:
   incbin "!baserom":$159380..$15938D    ; $2B9380-$2B938C (13 bytes)  same bytes as USA $2B:9380; USA evidence: stripe image, entry $46 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
@@ -55,48 +55,48 @@ SMW_EndingWaitTimer:
   PHK                                   ; $2B93AE
   PLB                                   ; $2B93AF
   DEC.w $145B                           ; $2B93B0
-  BNE CODE_2B93BF                       ; $2B93B3
+  BNE SMW_EndingWaitTimer_Return        ; $2B93B3
   LDA.b #$23                            ; $2B93B5
   STA.w $0100                           ; $2B93B7
   LDA.b #$FF                            ; $2B93BA
   STA.w $1DE9                           ; $2B93BC
-CODE_2B93BF:
+SMW_EndingWaitTimer_Return:
   PLB                                   ; $2B93BF
   RTL                                   ; $2B93C0
-DATA_2B93C1:
+SMW_LoadCutsceneLevel_Layer2PtrTable:
 ; data, 14 bytes (extent guessed); from read at $2B93EA
   incbin "!baserom":$1593C1..$1593CF    ; $2B93C1-$2B93CE (14 bytes)  same bytes as USA $2B:93C1; USA evidence: read at $2B:93EA LDA $2B93C1,x, $2B:93F0 LDA $2B93CF,x; 2 tables; emulator reads every byte
-DATA_2B93CF:
+SMW_LoadCutsceneLevel_Layer1PtrTable:
 ; data, 14 bytes (extent guessed); from read at $2B93F0
   incbin "!baserom":$1593CF..$1593DD    ; $2B93CF-$2B93DC (14 bytes)
 
 SMW_LoadCutsceneLevel:
   REP.b #$30                            ; $2B93DD  game mode $19: level pointers $2B93C1/$2B93CF by $1928
   STZ.w $1928                           ; $2B93DF
-CODE_2B93E2:
+SMW_LoadCutsceneLevel_Loop:
   LDA.w $1928                           ; $2B93E2
   AND.w #$00FF                          ; $2B93E5
   ASL                                   ; $2B93E8
   TAX                                   ; $2B93E9
-  LDA.l DATA_2B93C1,x                   ; $2B93EA
+  LDA.l SMW_LoadCutsceneLevel_Layer2PtrTable,x; $2B93EA
   STA.b $68                             ; $2B93EE
-  LDA.l DATA_2B93CF,x                   ; $2B93F0
+  LDA.l SMW_LoadCutsceneLevel_Layer1PtrTable,x; $2B93F0
   STA.b $65                             ; $2B93F4
   SEP.b #$20                            ; $2B93F6
   LDY.w #$0000                          ; $2B93F8
   LDX.b $68                             ; $2B93FB
   CPX.w #$E8FE                          ; $2B93FD
-  BCC CODE_2B9405                       ; $2B9400
+  BCC SMW_LoadCutsceneLevel_Load00      ; $2B9400
   LDY.w #$0001                          ; $2B9402
-CODE_2B9405:
+SMW_LoadCutsceneLevel_Load00:
   LDX.w #$0000                          ; $2B9405
   TYA                                   ; $2B9408
-CODE_2B9409:
+SMW_LoadCutsceneLevel_Loop_2:
   STA.l $7EBD00,x                       ; $2B9409
   STA.l $7EBF00,x                       ; $2B940D
   INX                                   ; $2B9411
   CPX.w #$0200                          ; $2B9412
-  BNE CODE_2B9409                       ; $2B9415
+  BNE SMW_LoadCutsceneLevel_Loop_2      ; $2B9415
   LDA.b #$2B                            ; $2B9417
   STA.b $6A                             ; $2B9419
   LDX.w #$B900                          ; $2B941B
@@ -107,7 +107,7 @@ CODE_2B9409:
   INC.w $1928                           ; $2B9428
   LDA.w $1928                           ; $2B942B
   CMP.w #$0007                          ; $2B942E
-  BNE CODE_2B93E2                       ; $2B9431
+  BNE SMW_LoadCutsceneLevel_Loop        ; $2B9431
   LDA.w #$5840                          ; $2B9433
   STA.b $65                             ; $2B9436
   SEP.b #$30                            ; $2B9438
@@ -127,14 +127,14 @@ SMW_CutsceneDecodeLevelRLE:
   SEP.b #$20                            ; $2B9455
   LDA.b #$7E                            ; $2B9457
   STA.b $0F                             ; $2B9459
-CODE_2B945B:
+SMW_CutsceneDecodeLevelRLE_Loop:
   LDY.b $03                             ; $2B945B
   LDA.b [$68],y                         ; $2B945D
   STA.b $07                             ; $2B945F
   INY                                   ; $2B9461
   STY.b $03                             ; $2B9462
   AND.b #$80                            ; $2B9464
-  BEQ CODE_2B9480                       ; $2B9466
+  BEQ SMW_CutsceneDecodeLevelRLE_Loop_3 ; $2B9466
   LDA.b $07                             ; $2B9468
   AND.b #$7F                            ; $2B946A
   STA.b $07                             ; $2B946C
@@ -142,14 +142,14 @@ CODE_2B945B:
   INY                                   ; $2B9470
   STY.b $03                             ; $2B9471
   LDY.b $05                             ; $2B9473
-CODE_2B9475:
+SMW_CutsceneDecodeLevelRLE_Loop_2:
   STA.b [$0D],y                         ; $2B9475
   INY                                   ; $2B9477
   DEC.b $07                             ; $2B9478
-  BPL CODE_2B9475                       ; $2B947A
+  BPL SMW_CutsceneDecodeLevelRLE_Loop_2 ; $2B947A
   STY.b $05                             ; $2B947C
-  BRA CODE_2B9492                       ; $2B947E
-CODE_2B9480:
+  BRA SMW_CutsceneDecodeLevelRLE_CheckPtr68; $2B947E
+SMW_CutsceneDecodeLevelRLE_Loop_3:
   LDY.b $03                             ; $2B9480
   LDA.b [$68],y                         ; $2B9482
   INY                                   ; $2B9484
@@ -159,21 +159,21 @@ CODE_2B9480:
   INY                                   ; $2B948B
   STY.b $05                             ; $2B948C
   DEC.b $07                             ; $2B948E
-  BPL CODE_2B9480                       ; $2B9490
-CODE_2B9492:
+  BPL SMW_CutsceneDecodeLevelRLE_Loop_3 ; $2B9490
+SMW_CutsceneDecodeLevelRLE_CheckPtr68:
   LDY.b $03                             ; $2B9492
   LDA.b [$68],y                         ; $2B9494
   CMP.b #$FF                            ; $2B9496
-  BNE CODE_2B945B                       ; $2B9498
+  BNE SMW_CutsceneDecodeLevelRLE_Loop   ; $2B9498
   INY                                   ; $2B949A
   LDA.b [$68],y                         ; $2B949B
   CMP.b #$FF                            ; $2B949D
-  BNE CODE_2B945B                       ; $2B949F
+  BNE SMW_CutsceneDecodeLevelRLE_Loop   ; $2B949F
   REP.b #$20                            ; $2B94A1
   LDA.w #$9100                          ; $2B94A3
   STA.b $00                             ; $2B94A6
   LDX.w #$0000                          ; $2B94A8
-CODE_2B94AB:
+SMW_CutsceneDecodeLevelRLE_Loop_4:
   LDA.b $00                             ; $2B94AB
   STA.w $0FBE,x                         ; $2B94AD
   LDA.b $00                             ; $2B94B0
@@ -183,7 +183,7 @@ CODE_2B94AB:
   INX                                   ; $2B94B8
   INX                                   ; $2B94B9
   CPX.w #$0400                          ; $2B94BA
-  BNE CODE_2B94AB                       ; $2B94BD
+  BNE SMW_CutsceneDecodeLevelRLE_Loop_4 ; $2B94BD
   RTS                                   ; $2B94BF
 
 SMW_CutsceneInitMap16Pointers:
@@ -207,7 +207,7 @@ SMW_CutsceneInitMap16Pointers:
   STX.b $00                             ; $2B94E4
   LDX.w #$007F                          ; $2B94E6
   STX.b $08                             ; $2B94E9
-CODE_2B94EB:
+SMW_CutsceneInitMap16Pointers_Loop:
   SEP.b #$20                            ; $2B94EB
   LDY.b $04                             ; $2B94ED
   LDA.b [$6B],y                         ; $2B94EF
@@ -253,21 +253,21 @@ CODE_2B94EB:
   INC.b $00                             ; $2B953D
   INC.b $04                             ; $2B953F
   DEC.b $08                             ; $2B9541
-  BPL CODE_2B94EB                       ; $2B9543
+  BPL SMW_CutsceneInitMap16Pointers_Loop; $2B9543
   LDA.w #$007F                          ; $2B9545
   STA.b $08                             ; $2B9548
   LDA.b $04                             ; $2B954A
   CMP.w #$0170                          ; $2B954C
-  BNE CODE_2B9558                       ; $2B954F
+  BNE SMW_CutsceneInitMap16Pointers_Return; $2B954F
   LDA.w #$02A0                          ; $2B9551
   STA.b $04                             ; $2B9554
-  BRA CODE_2B94EB                       ; $2B9556
-CODE_2B9558:
+  BRA SMW_CutsceneInitMap16Pointers_Loop; $2B9556
+SMW_CutsceneInitMap16Pointers_Return:
   RTS                                   ; $2B9558
-DATA_2B9559:
+SMW_UploadCutsceneTilemap_DMA1Table:
 ; data, 7 bytes (extent guessed); from read at $2B957D
   incbin "!baserom":$159559..$159560    ; $2B9559-$2B955F (7 bytes)  same bytes as USA $2B:9559; USA evidence: read at $2B:957D LDA $9559,y, $2B:95A8 LDA $9560,y; 2 tables; emulator reads every byte
-DATA_2B9560:
+SMW_UploadCutsceneTilemap_DMA1Table_2:
 ; data, 7 bytes (extent guessed); from read at $2B95A8
   incbin "!baserom":$159560..$159567    ; $2B9560-$2B9566 (7 bytes)
 
@@ -283,11 +283,11 @@ SMW_UploadCutsceneTilemap:
   LDA.b #$30                            ; $2B9576
   STA.w $2117                           ; $2B9578
   LDY.b #$06                            ; $2B957B
-CODE_2B957D:
-  LDA.w DATA_2B9559,y                   ; $2B957D
+SMW_UploadCutsceneTilemap_Loop:
+  LDA.w SMW_UploadCutsceneTilemap_DMA1Table,y; $2B957D
   STA.w $4310,y                         ; $2B9580
   DEY                                   ; $2B9583
-  BPL CODE_2B957D                       ; $2B9584
+  BPL SMW_UploadCutsceneTilemap_Loop    ; $2B9584
   LDA.w $1928                           ; $2B9586
   ASL                                   ; $2B9589
   ASL                                   ; $2B958A
@@ -303,11 +303,11 @@ CODE_2B957D:
   LDA.b #$34                            ; $2B95A1
   STA.w $2117                           ; $2B95A3
   LDY.b #$06                            ; $2B95A6
-CODE_2B95A8:
-  LDA.w DATA_2B9560,y                   ; $2B95A8
+SMW_UploadCutsceneTilemap_Loop_2:
+  LDA.w SMW_UploadCutsceneTilemap_DMA1Table_2,y; $2B95A8
   STA.w $4310,y                         ; $2B95AB
   DEY                                   ; $2B95AE
-  BPL CODE_2B95A8                       ; $2B95AF
+  BPL SMW_UploadCutsceneTilemap_Loop_2  ; $2B95AF
   LDA.w $1928                           ; $2B95B1
   ASL                                   ; $2B95B4
   ASL                                   ; $2B95B5
@@ -322,7 +322,7 @@ CODE_2B95A8:
 SMW_CreditsText:
 ; data, 1 bytes (extent guessed); from read at $2B9EF0
   incbin "!baserom":$1595C7..$1595C8    ; $2B95C7-$2B95C7 (1 bytes)  same bytes as USA $2B:95C7; USA evidence: credits lines: $FF (blank line) or [x offset][byte count-1] + tilemap words; read at $2B:9EF0/$9EF7/$9EFC/$9F26 at offsets from SMW_CreditsLineOffsets. The 202 entries cover the block exactly
-DATA_2B95C8:
+SMW_CutsceneQueueStripe_Temp00Table:
 ; data, 1872 bytes (extent guessed); from read at $2B9EFC
   incbin "!baserom":$1595C8..$159D18    ; $2B95C8-$2B9D17 (1872 bytes)
 SMW_CreditsLineOffsets:
@@ -344,13 +344,13 @@ SMW_CutsceneQueueStripe:
   STA.l $7F837E,x                       ; $2B9EC5
   INX                                   ; $2B9EC9
   INX                                   ; $2B9ECA
-CODE_2B9ECB:
+SMW_CutsceneQueueStripe_Loop:
   LDA.w SMW_CreditsStripeHeader,y       ; $2B9ECB
   STA.l $7F837D,x                       ; $2B9ECE
   INX                                   ; $2B9ED2
   INY                                   ; $2B9ED3
   CPY.w #$0005                          ; $2B9ED4
-  BNE CODE_2B9ECB                       ; $2B9ED7
+  BNE SMW_CutsceneQueueStripe_Loop      ; $2B9ED7
   REP.b #$20                            ; $2B9ED9
   DEX                                   ; $2B9EDB
   TXA                                   ; $2B9EDC
@@ -365,10 +365,10 @@ CODE_2B9ECB:
   INC.b $67                             ; $2B9EEE
   LDA.w SMW_CreditsText,y               ; $2B9EF0
   CMP.b #$FF                            ; $2B9EF3
-  BEQ CODE_2B9F43                       ; $2B9EF5
+  BEQ SMW_CutsceneQueueStripe_Set65     ; $2B9EF5
   LDA.w SMW_CreditsText,y               ; $2B9EF7
   STA.b $02                             ; $2B9EFA
-  LDA.w DATA_2B95C8,y                   ; $2B9EFC
+  LDA.w SMW_CutsceneQueueStripe_Temp00Table,y; $2B9EFC
   STA.b $00                             ; $2B9EFF
   STZ.b $01                             ; $2B9F01
   INY                                   ; $2B9F03
@@ -388,7 +388,7 @@ CODE_2B9ECB:
   INX                                   ; $2B9F22
   INX                                   ; $2B9F23
   REP.b #$20                            ; $2B9F24
-CODE_2B9F26:
+SMW_CutsceneQueueStripe_Loop_2:
   LDA.w SMW_CreditsText,y               ; $2B9F26
   STA.l $7F837D,x                       ; $2B9F29
   INX                                   ; $2B9F2D
@@ -397,12 +397,12 @@ CODE_2B9F26:
   INY                                   ; $2B9F30
   DEC.b $00                             ; $2B9F31
   DEC.b $00                             ; $2B9F33
-  BPL CODE_2B9F26                       ; $2B9F35
+  BPL SMW_CutsceneQueueStripe_Loop_2    ; $2B9F35
   LDA.w #$00FF                          ; $2B9F37
   STA.l $7F837D,x                       ; $2B9F3A
   TXA                                   ; $2B9F3E
   STA.l $7F837B                         ; $2B9F3F
-CODE_2B9F43:
+SMW_CutsceneQueueStripe_Set65:
   REP.b #$20                            ; $2B9F43
   SEP.b #$10                            ; $2B9F45
   LDA.b $65                             ; $2B9F47
@@ -410,13 +410,13 @@ CODE_2B9F43:
   ADC.w #$0020                          ; $2B9F4A
   STA.b $65                             ; $2B9F4D
   AND.w #$03FF                          ; $2B9F4F
-  BNE CODE_2B9F5B                       ; $2B9F52
+  BNE SMW_CutsceneQueueStripe_Return    ; $2B9F52
   LDA.b $65                             ; $2B9F54
   EOR.w #$0C00                          ; $2B9F56
   STA.b $65                             ; $2B9F59
-CODE_2B9F5B:
+SMW_CutsceneQueueStripe_Return:
   RTS                                   ; $2B9F5B
-DATA_2B9F5C:
+SMW_EndingScrollLayers_Layer3YLimit:
 ; data, 14 bytes (extent guessed); from read at $2B9FB0
   incbin "!baserom":$159F5C..$159F6A    ; $2B9F5C-$2B9F69 (14 bytes)  same bytes as USA $2B:9F5C; USA evidence: read at $2B:9FB0 CMP $9F5C,x; table; emulator reads every byte
 
@@ -432,7 +432,7 @@ SMW_EndingScrollLayers:
   STA.b $1E,x                           ; $2B9F7D
   LDA.b $24                             ; $2B9F7F
   CMP.w #$0559                          ; $2B9F81
-  BCS CODE_2B9FAC                       ; $2B9F84
+  BCS SMW_EndingScrollLayers_Load0C     ; $2B9F84
   LDX.b #$02                            ; $2B9F86
   LDA.w #$004E                          ; $2B9F88
   STA.w $1446,x                         ; $2B9F8B
@@ -442,31 +442,31 @@ SMW_EndingScrollLayers:
   JSR SMW_AddFixedSpeed16               ; $2B9F94
   LDA.b $00,x                           ; $2B9F97
   CMP.b $04                             ; $2B9F99
-  BEQ CODE_2B9FAC                       ; $2B9F9B
+  BEQ SMW_EndingScrollLayers_Load0C     ; $2B9F9B
   STA.b $24                             ; $2B9F9D
   LDA.b $24                             ; $2B9F9F
   AND.w #$0007                          ; $2B9FA1
   CMP.w #$0001                          ; $2B9FA4
-  BNE CODE_2B9FAC                       ; $2B9FA7
+  BNE SMW_EndingScrollLayers_Load0C     ; $2B9FA7
   JSR SMW_CutsceneQueueStripe           ; $2B9FA9
-CODE_2B9FAC:
+SMW_EndingScrollLayers_Load0C:
   LDX.b #$0C                            ; $2B9FAC
-CODE_2B9FAE:
+SMW_EndingScrollLayers_Loop:
   LDA.b $24                             ; $2B9FAE
-  CMP.w DATA_2B9F5C,x                   ; $2B9FB0
-  BEQ CODE_2B9FBB                       ; $2B9FB3
+  CMP.w SMW_EndingScrollLayers_Layer3YLimit,x; $2B9FB0
+  BEQ SMW_EndingScrollLayers_Check1B88  ; $2B9FB3
   DEX                                   ; $2B9FB5
   DEX                                   ; $2B9FB6
-  BPL CODE_2B9FAE                       ; $2B9FB7
-  BRA CODE_2B9FC6                       ; $2B9FB9
-CODE_2B9FBB:
+  BPL SMW_EndingScrollLayers_Loop       ; $2B9FB7
+  BRA SMW_EndingScrollLayers_Next       ; $2B9FB9
+SMW_EndingScrollLayers_Check1B88:
   LDA.w $1B88                           ; $2B9FBB
   AND.w #$00FF                          ; $2B9FBE
-  BNE CODE_2B9FC6                       ; $2B9FC1
+  BNE SMW_EndingScrollLayers_Next       ; $2B9FC1
   INC.w $1B88                           ; $2B9FC3
-CODE_2B9FC6:
+SMW_EndingScrollLayers_Next:
   SEP.b #$20                            ; $2B9FC6
-  BRL CODE_2B9FEA                       ; $2B9FC8
+  BRL SMW_EndingScrollLayers_Set94      ; $2B9FC8
 
 SMW_AddFixedSpeed16:
   LDA.w $144E,x                         ; $2B9FCB  16-bit: $144E,x += $1446,x; high byte (sign-ext) added to $00,x
@@ -475,18 +475,18 @@ SMW_AddFixedSpeed16:
   ADC.w $1446,x                         ; $2B9FD2
   STA.w $144E,x                         ; $2B9FD5
   AND.w #$FF00                          ; $2B9FD8
-  BPL CODE_2B9FE0                       ; $2B9FDB
+  BPL SMW_AddFixedSpeed16_SetTemp00     ; $2B9FDB
   ORA.w #$00FF                          ; $2B9FDD
-CODE_2B9FE0:
+SMW_AddFixedSpeed16_SetTemp00:
   XBA                                   ; $2B9FE0
   CLC                                   ; $2B9FE1
   ADC.b $00,x                           ; $2B9FE2
   STA.b $00,x                           ; $2B9FE4
   RTS                                   ; $2B9FE6
-DATA_2B9FE7:
+SMW_EndingScrollLayers_Temp02Table:
 ; data, 3 bytes (extent guessed); from read at $2BA023
   incbin "!baserom":$159FE7..$159FEA    ; $2B9FE7-$2B9FE9 (3 bytes)  same bytes as USA $2B:9FE7; USA evidence: read at $2B:A023 LDA $9FE7,x; table; emulator reads every byte
-CODE_2B9FEA:
+SMW_EndingScrollLayers_Set94:
   REP.b #$20                            ; $2B9FEA
   LDA.w #$0038                          ; $2B9FEC
   STA.b $94                             ; $2B9FEF
@@ -511,7 +511,7 @@ CODE_2B9FEA:
   LDA.b #$51                            ; $2BA01D
   STA.b $00                             ; $2BA01F
   STZ.b $01                             ; $2BA021
-  LDA.w DATA_2B9FE7,x                   ; $2BA023
+  LDA.w SMW_EndingScrollLayers_Temp02Table,x; $2BA023
   CLC                                   ; $2BA026
   ADC.b #$85                            ; $2BA027
   STA.b $02                             ; $2BA029
@@ -528,10 +528,10 @@ CODE_2B9FEA:
   STA.b $02                             ; $2BA03D
   JSR SMW_EndingDrawObjects7To13        ; $2BA03F
   RTS                                   ; $2BA042
-DATA_2BA043:
+SMW_InitEndingObjects_0B50Table:
 ; data, 7 bytes (extent guessed); from read at $2BA06C
   incbin "!baserom":$15A043..$15A04A    ; $2BA043-$2BA049 (7 bytes)  same bytes as USA $2B:A043; USA evidence: read at $2B:A063 LDA $A04A,y, $2B:A06C LDA $A043,y; 2 tables; emulator reads every byte
-DATA_2BA04A:
+SMW_InitEndingObjects_0B41Table:
 ; data, 7 bytes (extent guessed); from read at $2BA063
   incbin "!baserom":$15A04A..$15A051    ; $2BA04A-$2BA050 (7 bytes)
 
@@ -540,28 +540,28 @@ SMW_InitEndingObjects:
   PHK                                   ; $2BA052
   PLB                                   ; $2BA053
   LDX.b #$0E                            ; $2BA054
-CODE_2BA056:
+SMW_InitEndingObjects_Loop:
   STZ.w $0B23,x                         ; $2BA056
   STZ.w $0B32,x                         ; $2BA059
   DEX                                   ; $2BA05C
-  BPL CODE_2BA056                       ; $2BA05D
+  BPL SMW_InitEndingObjects_Loop        ; $2BA05D
   LDX.b #$0D                            ; $2BA05F
   LDY.b #$06                            ; $2BA061
-CODE_2BA063:
-  LDA.w DATA_2BA04A,y                   ; $2BA063
+SMW_InitEndingObjects_Loop_2:
+  LDA.w SMW_InitEndingObjects_0B41Table,y; $2BA063
   STA.w $0B41,x                         ; $2BA066
   STZ.w $0B5F,x                         ; $2BA069
-  LDA.w DATA_2BA043,y                   ; $2BA06C
+  LDA.w SMW_InitEndingObjects_0B50Table,y; $2BA06C
   STA.w $0B50,x                         ; $2BA06F
   STZ.w $0B6E,x                         ; $2BA072
-  LDA.w DATA_2BA3C2,y                   ; $2BA075
+  LDA.w SMW_InitEndingObjects_0B05Table,y; $2BA075
   STA.w $0B05,x                         ; $2BA078
   LDA.b #$01                            ; $2BA07B
   STA.w $0AF6,x                         ; $2BA07D
   DEY                                   ; $2BA080
   DEX                                   ; $2BA081
   CPX.b #$06                            ; $2BA082
-  BNE CODE_2BA063                       ; $2BA084
+  BNE SMW_InitEndingObjects_Loop_2      ; $2BA084
   STZ.b $76                             ; $2BA086
   LDA.b #$FE                            ; $2BA088
   STA.w $1B89                           ; $2BA08A
@@ -582,10 +582,10 @@ SMW_DrawEndingTileList:
   STA.b $01                             ; $2BA0EB
   LDX.b #$90                            ; $2BA0ED
   LDY.b #$00                            ; $2BA0EF
-CODE_2BA0F1:
+SMW_DrawEndingTileList_Loop:
   LDA.w SMW_EndingOAMTiles,y            ; $2BA0F1
   CMP.b #$FF                            ; $2BA0F4
-  BEQ CODE_2BA11A                       ; $2BA0F6
+  BEQ SMW_DrawEndingTileList_CheckTemp00; $2BA0F6
   STA.w $0302,x                         ; $2BA0F8
   LDA.w SMW_EndingOAMProps,y            ; $2BA0FB
   STA.w $0303,x                         ; $2BA0FE
@@ -605,25 +605,25 @@ CODE_2BA0F1:
   INX                                   ; $2BA117
   INX                                   ; $2BA118
   INX                                   ; $2BA119
-CODE_2BA11A:
+SMW_DrawEndingTileList_CheckTemp00:
   LDA.b $00                             ; $2BA11A
   CLC                                   ; $2BA11C
   ADC.b #$10                            ; $2BA11D
   STA.b $00                             ; $2BA11F
   CMP.b #$F0                            ; $2BA121
-  BNE CODE_2BA130                       ; $2BA123
+  BNE SMW_DrawEndingTileList_Test       ; $2BA123
   LDA.b $02                             ; $2BA125
   STA.b $00                             ; $2BA127
   LDA.b $01                             ; $2BA129
   CLC                                   ; $2BA12B
   ADC.b #$10                            ; $2BA12C
   STA.b $01                             ; $2BA12E
-CODE_2BA130:
+SMW_DrawEndingTileList_Test:
   INY                                   ; $2BA130
   CPY.b #$2A                            ; $2BA131
-  BNE CODE_2BA0F1                       ; $2BA133
+  BNE SMW_DrawEndingTileList_Loop       ; $2BA133
   RTS                                   ; $2BA135
-DATA_2BA136:
+SMW_EndingDraw4x2TileBlock_OAMTable:
   incbin "!baserom":$15A136..$15A146    ; $2BA136-$2BA145 (16 bytes)  same bytes as USA $2B:A136; USA evidence: read at $2B:A187 LDA $A136,y; table; emulator reads every byte
 
 SMW_EndingDraw4x2BlockPairAt0:
@@ -661,7 +661,7 @@ SMW_EndingDraw4x2BlockPair:
 
 SMW_EndingDraw4x2TileBlock:
   LDA.b $01                             ; $2BA183  8 16x16 OAM tiles from $2BA136 (props $35) at $0300,x, 4 per row, rows $10 apart
-  BNE CODE_2BA1AB                       ; $2BA185
+  BNE SMW_EndingDraw4x2TileBlock_SetTemp00; $2BA185
   LDA.w $A136,y                         ; $2BA187
   STA.w $0302,x                         ; $2BA18A
   LDA.b #$35                            ; $2BA18D
@@ -682,7 +682,7 @@ SMW_EndingDraw4x2TileBlock:
   INX                                   ; $2BA1A8
   INX                                   ; $2BA1A9
   INX                                   ; $2BA1AA
-CODE_2BA1AB:
+SMW_EndingDraw4x2TileBlock_SetTemp00:
   REP.b #$20                            ; $2BA1AB
   LDA.b $00                             ; $2BA1AD
   CLC                                   ; $2BA1AF
@@ -692,7 +692,7 @@ CODE_2BA1AB:
   TYA                                   ; $2BA1B7
   AND.b #$07                            ; $2BA1B8
   CMP.b #$03                            ; $2BA1BA
-  BNE CODE_2BA1CD                       ; $2BA1BC
+  BNE SMW_EndingDraw4x2TileBlock_Test   ; $2BA1BC
   LDA.b $02                             ; $2BA1BE
   STA.b $00                             ; $2BA1C0
   LDA.b $03                             ; $2BA1C2
@@ -701,7 +701,7 @@ CODE_2BA1AB:
   CLC                                   ; $2BA1C8
   ADC.b #$10                            ; $2BA1C9
   STA.b $08                             ; $2BA1CB
-CODE_2BA1CD:
+SMW_EndingDraw4x2TileBlock_Test:
   INY                                   ; $2BA1CD
   TYA                                   ; $2BA1CE
   AND.b #$07                            ; $2BA1CF
@@ -712,7 +712,7 @@ SMW_RunEndingStep:
   JSR SMW_UpdateEndingWindow            ; $2BA1D4  JSL SMW_JumpEngineLong on $1442
   LDA.w $1442                           ; $2BA1D7
   JSL SMW_JumpEngineLong                ; $2BA1DA
-DATA_2BA1DE:
+SMW_RunEndingStep_Ptrs:
   dl SMW_EndingStep_00                  ; $2BA1DE
   dl SMW_EndingStep_01                  ; $2BA1E1
   dl SMW_EndingStep_02                  ; $2BA1E4
@@ -721,9 +721,9 @@ DATA_2BA1DE:
 SMW_EndingStep_00:
   JSR SMW_EndingBounceObject1           ; $2BA1ED
   LDA.w $1B89                           ; $2BA1F0
-  BEQ CODE_2BA1F6                       ; $2BA1F3
+  BEQ SMW_EndingStep_00_Set96           ; $2BA1F3
   RTS                                   ; $2BA1F5
-CODE_2BA1F6:
+SMW_EndingStep_00_Set96:
   LDA.b #$60                            ; $2BA1F6
   STA.b $96                             ; $2BA1F8
   LDA.b #$01                            ; $2BA1FA
@@ -731,14 +731,14 @@ CODE_2BA1F6:
   LDX.b #$00                            ; $2BA1FE
   LDA.w $0B50,x                         ; $2BA200
   CMP.b #$70                            ; $2BA203
-  BNE CODE_2BA24F                       ; $2BA205
+  BNE SMW_EndingStep_00_Set0B14         ; $2BA205
   STZ.w $18E2                           ; $2BA207
   LDA.b #$0F                            ; $2BA20A
   STA.w $13E0                           ; $2BA20C
   JSR SMW_EndingTickPlayerTimers        ; $2BA20F
   JSR SMW_DrawPlayer_Near               ; $2BA212
   LDA.w $1442                           ; $2BA215
-  BNE CODE_2BA22D                       ; $2BA218
+  BNE SMW_EndingStep_00_ClearTemp01     ; $2BA218
   LDA.b $E4                             ; $2BA21A
   STA.b $00                             ; $2BA21C
   LDA.b #$9F                            ; $2BA21E
@@ -748,7 +748,7 @@ CODE_2BA1F6:
   LDA.b #$01                            ; $2BA226
   STA.b $0E                             ; $2BA228
   JSR SMW_EndingDrawTallTile            ; $2BA22A
-CODE_2BA22D:
+SMW_EndingStep_00_ClearTemp01:
   STZ.b $01                             ; $2BA22D
   LDA.w $0B50                           ; $2BA22F
   CLC                                   ; $2BA232
@@ -765,8 +765,8 @@ CODE_2BA22D:
   TAY                                   ; $2BA246
   LDX.b #$A4                            ; $2BA247
   JSR SMW_EndingDrawTile                ; $2BA249
-  BRL CODE_2BA2C3                       ; $2BA24C
-CODE_2BA24F:
+  BRL SMW_EndingStep_00_CheckTemp00     ; $2BA24C
+SMW_EndingStep_00_Set0B14:
   LDA.b #$F8                            ; $2BA24F
   STA.w $0B14,x                         ; $2BA251
   JSR SMW_EndingObjApplyXSpeed          ; $2BA254
@@ -804,13 +804,13 @@ CODE_2BA24F:
   LDA.b #$9F                            ; $2BA29F
   STA.b $02                             ; $2BA2A1
   DEC.w $144E                           ; $2BA2A3
-  BPL CODE_2BA2B5                       ; $2BA2A6
+  BPL SMW_EndingStep_00_CallEndingDrawTile; $2BA2A6
   LDA.b #$06                            ; $2BA2A8
   STA.w $144E                           ; $2BA2AA
   LDA.w $144F                           ; $2BA2AD
   EOR.b #$01                            ; $2BA2B0
   STA.w $144F                           ; $2BA2B2
-CODE_2BA2B5:
+SMW_EndingStep_00_CallEndingDrawTile:
   LDA.w $144F                           ; $2BA2B5
   CLC                                   ; $2BA2B8
   ADC.b #$03                            ; $2BA2B9
@@ -819,7 +819,7 @@ CODE_2BA2B5:
   TAY                                   ; $2BA2BD
   LDX.b #$A4                            ; $2BA2BE
   JSR SMW_EndingDrawTile                ; $2BA2C0
-CODE_2BA2C3:
+SMW_EndingStep_00_CheckTemp00:
   LDA.w $0B57                           ; $2BA2C3
   STA.b $00                             ; $2BA2C6
   LDA.w $0B75                           ; $2BA2C8
@@ -827,28 +827,28 @@ CODE_2BA2C3:
   REP.b #$20                            ; $2BA2CD
   LDA.b $00                             ; $2BA2CF
   CMP.w #$0030                          ; $2BA2D1
-  BNE CODE_2BA2E0                       ; $2BA2D4
+  BNE SMW_EndingStep_00_Next            ; $2BA2D4
   LDA.w $1442                           ; $2BA2D6
   BNE SMW_EndingUpdateObjects7To13      ; $2BA2D9
   INC.w $1442                           ; $2BA2DB
   BRA SMW_EndingUpdateObjects7To13      ; $2BA2DE
-CODE_2BA2E0:
+SMW_EndingStep_00_Next:
   SEP.b #$20                            ; $2BA2E0
   LDX.b #$0D                            ; $2BA2E2
-CODE_2BA2E4:
+SMW_EndingStep_00_Loop:
   CPX.b #$0B                            ; $2BA2E4
-  BCC CODE_2BA2EF                       ; $2BA2E6
+  BCC SMW_EndingStep_00_Set0B14_2       ; $2BA2E6
   LDA.w $0B5B                           ; $2BA2E8
   CMP.b #$98                            ; $2BA2EB
-  BEQ CODE_2BA2F7                       ; $2BA2ED
-CODE_2BA2EF:
+  BEQ SMW_EndingStep_00_Test            ; $2BA2ED
+SMW_EndingStep_00_Set0B14_2:
   LDA.b #$F8                            ; $2BA2EF
   STA.w $0B14,x                         ; $2BA2F1
   JSR SMW_EndingObjApplyXSpeed          ; $2BA2F4
-CODE_2BA2F7:
+SMW_EndingStep_00_Test:
   DEX                                   ; $2BA2F7
   CPX.b #$06                            ; $2BA2F8
-  BNE CODE_2BA2E4                       ; $2BA2FA
+  BNE SMW_EndingStep_00_Loop            ; $2BA2FA
 
 SMW_EndingUpdateObjects7To13:
   SEP.b #$20                            ; $2BA2FC  SMW_EndingBounceObjects7To13 + SMW_EndingDrawObjects7To13
@@ -859,9 +859,9 @@ SMW_EndingUpdateObjects7To13:
   STA.b $02                             ; $2BA307
   JSR SMW_EndingDrawObjects7To13        ; $2BA309
   RTS                                   ; $2BA30C
-DATA_2BA30D:
+SMW_EndingBounceObject1_Index:
   incbin "!baserom":$15A30D..$15A311    ; $2BA30D-$2BA310 (4 bytes)  read at $2B:A36F, $2B:A38B (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
-DATA_2BA311:
+SMW_EndingStep_04_Index:
   incbin "!baserom":$15A311..$15A315    ; $2BA311-$2BA314 (4 bytes)  read at $2B:A6D2, $2B:A39C (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
 
 SMW_EndingBounceObject1:
@@ -873,35 +873,35 @@ SMW_EndingBounceObject1:
   JSR SMW_EndingObjApplyYSpeed          ; $2BA320
   LDA.w $0B41,x                         ; $2BA323
   CMP.b #$9F                            ; $2BA326
-  BCC CODE_2BA334                       ; $2BA328
+  BCC SMW_EndingBounceObject1_Check0B06 ; $2BA328
   LDA.b #$F0                            ; $2BA32A
   STA.w $0B05,x                         ; $2BA32C
   LDA.b #$9F                            ; $2BA32F
   STA.w $0B41,x                         ; $2BA331
-CODE_2BA334:
+SMW_EndingBounceObject1_Check0B06:
   LDY.b #$00                            ; $2BA334
   LDA.w $0B06                           ; $2BA336
-  BPL CODE_2BA349                       ; $2BA339
+  BPL SMW_EndingBounceObject1_Test      ; $2BA339
   CMP.b #$F4                            ; $2BA33B
-  BCC CODE_2BA355                       ; $2BA33D
+  BCC SMW_EndingBounceObject1_Set1458   ; $2BA33D
   LDY.b #$01                            ; $2BA33F
   CMP.b #$F8                            ; $2BA341
-  BCC CODE_2BA355                       ; $2BA343
+  BCC SMW_EndingBounceObject1_Set1458   ; $2BA343
   LDY.b #$02                            ; $2BA345
-  BRA CODE_2BA349                       ; $2BA347
-CODE_2BA349:
+  BRA SMW_EndingBounceObject1_Test      ; $2BA347
+SMW_EndingBounceObject1_Test:
   CMP.b #$0C                            ; $2BA349
-  BCS CODE_2BA355                       ; $2BA34B
+  BCS SMW_EndingBounceObject1_Set1458   ; $2BA34B
   LDY.b #$01                            ; $2BA34D
   CMP.b #$08                            ; $2BA34F
-  BCS CODE_2BA355                       ; $2BA351
+  BCS SMW_EndingBounceObject1_Set1458   ; $2BA351
   LDY.b #$02                            ; $2BA353
-CODE_2BA355:
+SMW_EndingBounceObject1_Set1458:
   STY.w $1458                           ; $2BA355
   LDA.w $1457                           ; $2BA358
-  BEQ CODE_2BA3B3                       ; $2BA35B
+  BEQ SMW_EndingBounceObject1_Return    ; $2BA35B
   CMP.b #$01                            ; $2BA35D
-  BNE CODE_2BA3B3                       ; $2BA35F
+  BNE SMW_EndingBounceObject1_Return    ; $2BA35F
   LDA.b #$18                            ; $2BA361
   STA.b $00                             ; $2BA363
   STZ.b $01                             ; $2BA365
@@ -942,15 +942,15 @@ CODE_2BA355:
   LDA.b #$00                            ; $2BA3AC
   STA.b $0E                             ; $2BA3AE
   JSR SMW_EndingDrawTallTile            ; $2BA3B0
-CODE_2BA3B3:
+SMW_EndingBounceObject1_Return:
   RTS                                   ; $2BA3B3
-DATA_2BA3B4:
+SMW_InitEnding_0B50Table:
 ; data, 7 bytes (extent guessed); from read at $2BA41D
   incbin "!baserom":$15A3B4..$15A3BB    ; $2BA3B4-$2BA3BA (7 bytes)  same bytes as USA $2B:A3B4; USA evidence: read at $2B:A075 LDA $A3C2,y, $2B:A414 LDA $A3BB,y, $2B:A41D LDA $A3B4,y, $2B:A423 LDA $A3C2,y; 3 tables; emulator reads every byte
-DATA_2BA3BB:
+SMW_InitEnding_0B41Table:
 ; data, 7 bytes (extent guessed); from read at $2BA414
   incbin "!baserom":$15A3BB..$15A3C2    ; $2BA3BB-$2BA3C1 (7 bytes)
-DATA_2BA3C2:
+SMW_InitEndingObjects_0B05Table:
 ; data, 7 bytes (extent guessed); from read at $2BA075
   incbin "!baserom":$15A3C2..$15A3C9    ; $2BA3C2-$2BA3C8 (7 bytes)
 
@@ -986,13 +986,13 @@ SMW_InitEnding:
   STA.w $1DFB                           ; $2BA40D
   LDX.b #$0D                            ; $2BA410
   LDY.b #$06                            ; $2BA412
-CODE_2BA414:
-  LDA.w DATA_2BA3BB,y                   ; $2BA414
+SMW_InitEnding_Loop:
+  LDA.w SMW_InitEnding_0B41Table,y      ; $2BA414
   STA.w $0B41,x                         ; $2BA417
   STZ.w $0B5F,x                         ; $2BA41A
-  LDA.w DATA_2BA3B4,y                   ; $2BA41D
+  LDA.w SMW_InitEnding_0B50Table,y      ; $2BA41D
   STA.w $0B50,x                         ; $2BA420
-  LDA.w DATA_2BA3C2,y                   ; $2BA423
+  LDA.w SMW_InitEndingObjects_0B05Table,y; $2BA423
   STA.w $0B05,x                         ; $2BA426
   LDA.b #$01                            ; $2BA429
   STA.w $0AF6,x                         ; $2BA42B
@@ -1000,27 +1000,27 @@ CODE_2BA414:
   DEY                                   ; $2BA431
   DEX                                   ; $2BA432
   CPX.b #$06                            ; $2BA433
-  BNE CODE_2BA414                       ; $2BA435
+  BNE SMW_InitEnding_Loop               ; $2BA435
   PLB                                   ; $2BA437
   RTL                                   ; $2BA438
-DATA_2BA439:
+SMW_EndingDrawSceneBy1458_Pairs_Index:
   incbin "!baserom":$15A439..$15A43C    ; $2BA439-$2BA43B (3 bytes)  same bytes as USA $2B:A439; USA evidence: read at $2B:A4EF LDA $A439,y, $2B:A50B LDA $A439,y; table; emulator reads every byte
 SMW_EndingStep_01:
   LDA.w $1458                           ; $2BA43C
   CMP.b #$08                            ; $2BA43F
-  BCS CODE_2BA45C                       ; $2BA441
+  BCS SMW_EndingStep_01_Dec1459         ; $2BA441
   JSR SMW_EndingBounceObject1           ; $2BA443
   LDA.w $1458                           ; $2BA446
-  BNE CODE_2BA457                       ; $2BA449
+  BNE SMW_EndingStep_01_Load00          ; $2BA449
   LDA.w $0B42                           ; $2BA44B
   CMP.b #$9F                            ; $2BA44E
-  BNE CODE_2BA457                       ; $2BA450
+  BNE SMW_EndingStep_01_Load00          ; $2BA450
   LDA.b #$08                            ; $2BA452
   STA.w $1458                           ; $2BA454
-CODE_2BA457:
+SMW_EndingStep_01_Load00:
   LDY.b #$00                            ; $2BA457
-  BRL CODE_2BA510                       ; $2BA459
-CODE_2BA45C:
+  BRL SMW_EndingDrawSceneBy1458_Pairs_CallEndingDrawTallTile_2; $2BA459
+SMW_EndingStep_01_Dec1459:
   DEC.w $1459                           ; $2BA45C
   BPL SMW_EndingDrawSceneBy1458         ; $2BA45F
   LDA.b #$06                            ; $2BA461
@@ -1065,7 +1065,7 @@ SMW_EndingDrawSceneBy1458:
   TAY                                   ; $2BA4AD
   LDX.b #$F0                            ; $2BA4AE
   JSR SMW_EndingDrawTile                ; $2BA4B0
-  BRL CODE_2BA4E9                       ; $2BA4B3
+  BRL SMW_EndingDrawSceneBy1458_Pairs_CallEndingDrawTallTile; $2BA4B3
 
 SMW_EndingDrawSceneBy1458_Pairs:
   LDA.b #$18                            ; $2BA4B6  $1458&3 != 0 half: SMW_EndingDrawTilePair at X $18/$CC Y $A7
@@ -1096,7 +1096,7 @@ SMW_EndingDrawSceneBy1458_Pairs:
   TAY                                   ; $2BA4E3
   LDX.b #$D8                            ; $2BA4E4
   JSR SMW_EndingDrawTilePair            ; $2BA4E6
-CODE_2BA4E9:
+SMW_EndingDrawSceneBy1458_Pairs_CallEndingDrawTallTile:
   LDA.w $1458                           ; $2BA4E9
   AND.b #$03                            ; $2BA4EC
   TAY                                   ; $2BA4EE
@@ -1117,7 +1117,7 @@ CODE_2BA4E9:
   LDA.w $A439,y                         ; $2BA50B
   ASL                                   ; $2BA50E
   TAY                                   ; $2BA50F
-CODE_2BA510:
+SMW_EndingDrawSceneBy1458_Pairs_CallEndingDrawTallTile_2:
   LDA.b $E4                             ; $2BA510
   STA.b $00                             ; $2BA512
   LDA.b #$9F                            ; $2BA514
@@ -1126,14 +1126,14 @@ CODE_2BA510:
   LDA.b #$01                            ; $2BA51A
   STA.b $0E                             ; $2BA51C
   JSR SMW_EndingDrawTallTile            ; $2BA51E
-  BRL CODE_2BA1F6                       ; $2BA521
-DATA_2BA524:
+  BRL SMW_EndingStep_00_Set96           ; $2BA521
+SMW_EndingStep_02_Index:
   incbin "!baserom":$15A524..$15A532    ; $2BA524-$2BA531 (14 bytes)  same bytes as USA $2B:A524; USA evidence: read at $2B:A54D LDA $A52B,y, $2B:A59F LDA $A524,y; 2 tables; emulator reads every byte
 SMW_EndingStep_02:
   LDA.w $145C                           ; $2BA532
-  BEQ CODE_2BA53A                       ; $2BA535
-  BRL CODE_2BA5CB                       ; $2BA537
-CODE_2BA53A:
+  BEQ SMW_EndingStep_02_Set0B08         ; $2BA535
+  BRL SMW_EndingStep_02_CallEndingMoveAndDrawObjects3To6; $2BA537
+SMW_EndingStep_02_Set0B08:
   LDA.b #$98                            ; $2BA53A
   STA.w $0B08                           ; $2BA53C
   STA.w $0B09                           ; $2BA53F
@@ -1180,11 +1180,11 @@ CODE_2BA53A:
   INC.w $145B                           ; $2BA5A5
   LDA.w $145B                           ; $2BA5A8
   CMP.b #$08                            ; $2BA5AB
-  BEQ CODE_2BA5B6                       ; $2BA5AD
+  BEQ SMW_EndingStep_02_Clear0B70       ; $2BA5AD
   LDA.b #$0A                            ; $2BA5AF
   STA.w $1DFC                           ; $2BA5B1
-  BRA CODE_2BA5CB                       ; $2BA5B4
-CODE_2BA5B6:
+  BRA SMW_EndingStep_02_CallEndingMoveAndDrawObjects3To6; $2BA5B4
+SMW_EndingStep_02_Clear0B70:
   STZ.w $0B70                           ; $2BA5B6
   LDA.b #$80                            ; $2BA5B9
   STA.w $0B52                           ; $2BA5BB
@@ -1192,27 +1192,27 @@ CODE_2BA5B6:
   LDA.b #$0B                            ; $2BA5C1
   STA.w $1DFB                           ; $2BA5C3
   INC.w $1442                           ; $2BA5C6
-  BRA CODE_2BA5CE                       ; $2BA5C9
-CODE_2BA5CB:
+  BRA SMW_EndingStep_02_CallEndingDrawSceneBy1458_Pairs; $2BA5C9
+SMW_EndingStep_02_CallEndingMoveAndDrawObjects3To6:
   JSR SMW_EndingMoveAndDrawObjects3To6  ; $2BA5CB
-CODE_2BA5CE:
+SMW_EndingStep_02_CallEndingDrawSceneBy1458_Pairs:
   JSR SMW_EndingDrawSceneBy1458_Pairs   ; $2BA5CE
   RTS                                   ; $2BA5D1
-DATA_2BA5D2:
+SMW_EndingMoveAndDrawObjects3To6_0B14Table:
   incbin "!baserom":$15A5D2..$15A5DE    ; $2BA5D2-$2BA5DD (12 bytes)  same bytes as USA $2B:A5D2; USA evidence: read at $2B:A5F7 LDA $A5DA,y, $2B:A63B LDA $A5D2,y, $2B:A641 LDA $A5D6,y; 3 tables; emulator reads every byte
 
 SMW_EndingMoveAndDrawObjects3To6:
   LDA.w $145C                           ; $2BA5DE  while $145C: objects 6..3 fall (+6, cap $70) with X speeds $2BA5DA, OAM $0200 when on screen
-  BEQ CODE_2BA65A                       ; $2BA5E1
+  BEQ SMW_EndingMoveAndDrawObjects3To6_Return; $2BA5E1
   LDX.b #$06                            ; $2BA5E3
-CODE_2BA5E5:
+SMW_EndingMoveAndDrawObjects3To6_Loop:
   LDA.w $0B05,x                         ; $2BA5E5
   CLC                                   ; $2BA5E8
   ADC.b #$06                            ; $2BA5E9
   CMP.b #$70                            ; $2BA5EB
-  BEQ CODE_2BA5F2                       ; $2BA5ED
+  BEQ SMW_EndingMoveAndDrawObjects3To6_Set0B14; $2BA5ED
   STA.w $0B05,x                         ; $2BA5EF
-CODE_2BA5F2:
+SMW_EndingMoveAndDrawObjects3To6_Set0B14:
   TXA                                   ; $2BA5F2
   SEC                                   ; $2BA5F3
   SBC.b #$03                            ; $2BA5F4
@@ -1223,23 +1223,23 @@ CODE_2BA5F2:
   JSR SMW_EndingObjApplyXSpeed          ; $2BA600
   DEX                                   ; $2BA603
   CPX.b #$02                            ; $2BA604
-  BNE CODE_2BA5E5                       ; $2BA606
+  BNE SMW_EndingMoveAndDrawObjects3To6_Loop; $2BA606
   LDA.w $0B44                           ; $2BA608
   AND.b #$F0                            ; $2BA60B
   CMP.b #$F0                            ; $2BA60D
-  BNE CODE_2BA614                       ; $2BA60F
+  BNE SMW_EndingMoveAndDrawObjects3To6_Load00; $2BA60F
   STZ.w $145C                           ; $2BA611
-CODE_2BA614:
+SMW_EndingMoveAndDrawObjects3To6_Load00:
   LDX.b #$00                            ; $2BA614
   LDY.b #$06                            ; $2BA616
-CODE_2BA618:
+SMW_EndingMoveAndDrawObjects3To6_Loop_2:
   LDA.w $0B6E,y                         ; $2BA618
-  BNE CODE_2BA655                       ; $2BA61B
+  BNE SMW_EndingMoveAndDrawObjects3To6_Test; $2BA61B
   LDA.w $0B5F,y                         ; $2BA61D
-  BNE CODE_2BA655                       ; $2BA620
+  BNE SMW_EndingMoveAndDrawObjects3To6_Test; $2BA620
   LDA.w $0B41,y                         ; $2BA622
   CMP.b #$F0                            ; $2BA625
-  BCS CODE_2BA655                       ; $2BA627
+  BCS SMW_EndingMoveAndDrawObjects3To6_Test; $2BA627
   LDA.w $0B50,y                         ; $2BA629
   STA.w $0200,x                         ; $2BA62C
   LDA.w $0B41,y                         ; $2BA62F
@@ -1265,11 +1265,11 @@ CODE_2BA618:
   INX                                   ; $2BA652
   INX                                   ; $2BA653
   INX                                   ; $2BA654
-CODE_2BA655:
+SMW_EndingMoveAndDrawObjects3To6_Test:
   DEY                                   ; $2BA655
   CPY.b #$02                            ; $2BA656
-  BNE CODE_2BA618                       ; $2BA658
-CODE_2BA65A:
+  BNE SMW_EndingMoveAndDrawObjects3To6_Loop_2; $2BA658
+SMW_EndingMoveAndDrawObjects3To6_Return:
   RTS                                   ; $2BA65A
 SMW_EndingStep_03:
   LDX.b #$02                            ; $2BA65B
@@ -1280,12 +1280,12 @@ SMW_EndingStep_03:
   JSR SMW_EndingObjApplyXSpeed          ; $2BA666
   LDA.w $0B50,x                         ; $2BA669
   CMP.b #$F8                            ; $2BA66C
-  BCC CODE_2BA67A                       ; $2BA66E
+  BCC SMW_EndingStep_03_CallEndingDraw4x2BlockPair; $2BA66E
   INC.w $1442                           ; $2BA670
   LDA.b #$F0                            ; $2BA673
   STA.w $145D                           ; $2BA675
   LDA.b #$00                            ; $2BA678
-CODE_2BA67A:
+SMW_EndingStep_03_CallEndingDraw4x2BlockPair:
   STA.b $00                             ; $2BA67A
   STA.b $02                             ; $2BA67C
   STA.b $04                             ; $2BA67E
@@ -1299,16 +1299,16 @@ CODE_2BA67A:
   LDX.b #$50                            ; $2BA68E
   JSR SMW_EndingDraw4x2BlockPair        ; $2BA690
   DEC.w $1459                           ; $2BA693
-  BPL CODE_2BA6AC                       ; $2BA696
+  BPL SMW_EndingStep_03_CallEndingDrawSceneBy1458; $2BA696
   LDA.b #$06                            ; $2BA698
   STA.w $1459                           ; $2BA69A
   DEC.w $1458                           ; $2BA69D
   LDA.w $1458                           ; $2BA6A0
   CMP.b #$07                            ; $2BA6A3
-  BNE CODE_2BA6AC                       ; $2BA6A5
+  BNE SMW_EndingStep_03_CallEndingDrawSceneBy1458; $2BA6A5
   LDA.b #$08                            ; $2BA6A7
   STA.w $1458                           ; $2BA6A9
-CODE_2BA6AC:
+SMW_EndingStep_03_CallEndingDrawSceneBy1458:
   JSR SMW_EndingDrawSceneBy1458         ; $2BA6AC
   RTS                                   ; $2BA6AF
 SMW_EndingStep_04:
@@ -1360,11 +1360,11 @@ SMW_EndingStep_04:
   JSR SMW_EndingDrawTile                ; $2BA70D
   DEC.w $145D                           ; $2BA710
   LDA.w $145D                           ; $2BA713
-  BNE CODE_2BA720                       ; $2BA716
+  BNE SMW_EndingStep_04_Return          ; $2BA716
   INC.w $0100                           ; $2BA718
   LDA.b #$40                            ; $2BA71B
   STA.w $145B                           ; $2BA71D
-CODE_2BA720:
+SMW_EndingStep_04_Return:
   RTS                                   ; $2BA720
 
 SMW_EndingObjApplyYSpeed:
@@ -1384,10 +1384,10 @@ SMW_EndingObjApplyYSpeed:
   LSR                                   ; $2BA736
   CMP.b #$08                            ; $2BA737
   LDY.b #$00                            ; $2BA739
-  BCC CODE_2BA740                       ; $2BA73B
+  BCC SMW_EndingObjApplyYSpeed_Set0B41  ; $2BA73B
   ORA.b #$F0                            ; $2BA73D
   DEY                                   ; $2BA73F
-CODE_2BA740:
+SMW_EndingObjApplyYSpeed_Set0B41:
   PLP                                   ; $2BA740
   ADC.w $0B41,x                         ; $2BA741
   STA.w $0B41,x                         ; $2BA744
@@ -1417,13 +1417,13 @@ SMW_EndingSetPlayerPose:
 SMW_EndingTickPlayerTimers:
   STZ.w $13F9                           ; $2BA764  STZ $13F9, DEC $1496 and $14A2 when nonzero
   LDA.w $1496                           ; $2BA767
-  BEQ CODE_2BA76F                       ; $2BA76A
+  BEQ SMW_EndingTickPlayerTimers_Check14A2; $2BA76A
   DEC.w $1496                           ; $2BA76C
-CODE_2BA76F:
+SMW_EndingTickPlayerTimers_Check14A2:
   LDA.w $14A2                           ; $2BA76F
-  BEQ CODE_2BA777                       ; $2BA772
+  BEQ SMW_EndingTickPlayerTimers_Return ; $2BA772
   DEC.w $14A2                           ; $2BA774
-CODE_2BA777:
+SMW_EndingTickPlayerTimers_Return:
   RTS                                   ; $2BA777
 
 SMW_EndingDrawYoshi:
@@ -1444,30 +1444,30 @@ SMW_EndingDrawYoshi:
   CLC                                   ; $2BA799
   ADC.b #$38                            ; $2BA79A
   STA.w $1456                           ; $2BA79C
-  BCC CODE_2BA7AF                       ; $2BA79F
+  BCC SMW_EndingDrawYoshi_Set18E2       ; $2BA79F
   LDA.w $1602                           ; $2BA7A1
   INC                                   ; $2BA7A4
   STA.w $1602                           ; $2BA7A5
   CMP.b #$03                            ; $2BA7A8
-  BCC CODE_2BA7AF                       ; $2BA7AA
+  BCC SMW_EndingDrawYoshi_Set18E2       ; $2BA7AA
   STZ.w $1602                           ; $2BA7AC
-CODE_2BA7AF:
+SMW_EndingDrawYoshi_Set18E2:
   LDA.b #$01                            ; $2BA7AF
   STA.w $18E2                           ; $2BA7B1
 
 SMW_DrawPlayer_Near:
   JSL SMW_DrawPlayer                    ; $2BA7B4
   RTS                                   ; $2BA7B8
-DATA_2BA7B9:
+SMW_EndingDrawTile_OAMTable:
 ; data, 1 bytes (extent guessed); from read at $2BA85D
   incbin "!baserom":$15A7B9..$15A7BA    ; $2BA7B9-$2BA7B9 (1 bytes)  same bytes as USA $2B:A7B9; USA evidence: read at $2B:A85D LDA $A7B9,y, $2B:A863 LDA $A7BA,y, $2B:A869 LDA $A7ED,y, $2B:A86F LDA $A7EE,y; 4 tables; emulator reads every byte
-DATA_2BA7BA:
+SMW_EndingDrawTile_OAMTable_2:
 ; data, 51 bytes (extent guessed); from read at $2BA863
   incbin "!baserom":$15A7BA..$15A7ED    ; $2BA7BA-$2BA7EC (51 bytes)
-DATA_2BA7ED:
+SMW_EndingDrawTile_OAMTable_3:
 ; data, 1 bytes (extent guessed); from read at $2BA869
   incbin "!baserom":$15A7ED..$15A7EE    ; $2BA7ED-$2BA7ED (1 bytes)
-DATA_2BA7EE:
+SMW_EndingDrawTile_OAMTable_4:
 ; data, 51 bytes (extent guessed); from read at $2BA86F
   incbin "!baserom":$15A7EE..$15A821    ; $2BA7EE-$2BA820 (51 bytes)
 
@@ -1479,17 +1479,17 @@ SMW_EndingDrawTile:
   TYA                                   ; $2BA828
   AND.w #$00FF                          ; $2BA829
   CMP.w #$0028                          ; $2BA82C
-  BCC CODE_2BA836                       ; $2BA82F
+  BCC SMW_EndingDrawTile_SetTemp04      ; $2BA82F
   TXA                                   ; $2BA831
   ORA.w #$0100                          ; $2BA832
   TAX                                   ; $2BA835
-CODE_2BA836:
+SMW_EndingDrawTile_SetTemp04:
   SEP.b #$20                            ; $2BA836
   LDA.b #$01                            ; $2BA838
   STA.b $04                             ; $2BA83A
-CODE_2BA83C:
+SMW_EndingDrawTile_Loop:
   LDA.b $01                             ; $2BA83C
-  BNE CODE_2BA8A0                       ; $2BA83E
+  BNE SMW_EndingDrawTile_Return         ; $2BA83E
   LDA.b #$02                            ; $2BA840
   STA.b $0A                             ; $2BA842
   LDA.b $00                             ; $2BA844
@@ -1497,20 +1497,20 @@ CODE_2BA83C:
   CLC                                   ; $2BA849
   ADC.b #$08                            ; $2BA84A
   STA.w $0200,x                         ; $2BA84C
-  BCC CODE_2BA855                       ; $2BA84F
+  BCC SMW_EndingDrawTile_SetOAM         ; $2BA84F
   LDA.b #$01                            ; $2BA851
   STA.b $0A                             ; $2BA853
-CODE_2BA855:
+SMW_EndingDrawTile_SetOAM:
   LDA.b $02                             ; $2BA855
   STA.w $0201,x                         ; $2BA857
   STA.w $0205,x                         ; $2BA85A
-  LDA.w DATA_2BA7B9,y                   ; $2BA85D
+  LDA.w SMW_EndingDrawTile_OAMTable,y   ; $2BA85D
   STA.w $0206,x                         ; $2BA860
-  LDA.w DATA_2BA7BA,y                   ; $2BA863
+  LDA.w SMW_EndingDrawTile_OAMTable_2,y ; $2BA863
   STA.w $0202,x                         ; $2BA866
-  LDA.w DATA_2BA7ED,y                   ; $2BA869
+  LDA.w SMW_EndingDrawTile_OAMTable_3,y ; $2BA869
   STA.w $0207,x                         ; $2BA86C
-  LDA.w DATA_2BA7EE,y                   ; $2BA86F
+  LDA.w SMW_EndingDrawTile_OAMTable_4,y ; $2BA86F
   STA.w $0203,x                         ; $2BA872
   LDA.b $02                             ; $2BA875
   CLC                                   ; $2BA877
@@ -1537,14 +1537,14 @@ CODE_2BA855:
   INY                                   ; $2BA89A
   INY                                   ; $2BA89B
   DEC.b $04                             ; $2BA89C
-  BPL CODE_2BA83C                       ; $2BA89E
-CODE_2BA8A0:
+  BPL SMW_EndingDrawTile_Loop           ; $2BA89E
+SMW_EndingDrawTile_Return:
   SEP.b #$30                            ; $2BA8A0
   RTS                                   ; $2BA8A2
 
 SMW_EndingBounceObjects7To13:
   LDX.b #$0D                            ; $2BA8A3  objects $0D..$07: gravity $0AF6, bounce ($F6) at Y $0E
-CODE_2BA8A5:
+SMW_EndingBounceObjects7To13_Loop:
   LDA.w $0B05,x                         ; $2BA8A5
   CLC                                   ; $2BA8A8
   ADC.w $0AF6,x                         ; $2BA8A9
@@ -1552,7 +1552,7 @@ CODE_2BA8A5:
   JSR SMW_EndingObjApplyYSpeed          ; $2BA8AF
   LDA.w $0B41,x                         ; $2BA8B2
   CMP.b $0E                             ; $2BA8B5
-  BCC CODE_2BA8CB                       ; $2BA8B7
+  BCC SMW_EndingBounceObjects7To13_Test ; $2BA8B7
   STZ.w $0B23,x                         ; $2BA8B9
   LDA.b #$F6                            ; $2BA8BC
   STA.w $0B05,x                         ; $2BA8BE
@@ -1560,13 +1560,13 @@ CODE_2BA8A5:
   STA.w $0AF6,x                         ; $2BA8C3
   LDA.b $0E                             ; $2BA8C6
   STA.w $0B41,x                         ; $2BA8C8
-CODE_2BA8CB:
+SMW_EndingBounceObjects7To13_Test:
   DEX                                   ; $2BA8CB
   CPX.b #$06                            ; $2BA8CC
-  BNE CODE_2BA8A5                       ; $2BA8CE
+  BNE SMW_EndingBounceObjects7To13_Loop ; $2BA8CE
   RTS                                   ; $2BA8D0
   incbin "!baserom":$15A8D1..$15A8D8    ; $2BA8D1-$2BA8D7 (7 bytes)
-DATA_2BA8D8:
+SMW_EndingDrawObjects7To13_OAMTable:
 ; data, 7 bytes (extent guessed); from read at $2BA91C
   incbin "!baserom":$15A8D8..$15A8DF    ; $2BA8D8-$2BA8DE (7 bytes)  read at $2B:A91C, up to the next known address; 7 of 7 bytes read in the emulator
 
@@ -1574,9 +1574,9 @@ SMW_EndingDrawObjects7To13:
   LDA.w $145A                           ; $2BA8DF  OAM at $02 for objects $0D..$07 on screen 0, tile $86 or $EA by $145A bits
   STA.b $0E                             ; $2BA8E2
   LDY.b #$0D                            ; $2BA8E4
-CODE_2BA8E6:
+SMW_EndingDrawObjects7To13_Loop:
   LDA.w $0B6E,y                         ; $2BA8E6
-  BNE CODE_2BA934                       ; $2BA8E9
+  BNE SMW_EndingDrawObjects7To13_Test   ; $2BA8E9
   LDA.w $0B50,y                         ; $2BA8EB
   STA.b $00                             ; $2BA8EE
   LDA.w $0B41,y                         ; $2BA8F0
@@ -1587,13 +1587,13 @@ CODE_2BA8E6:
   LDA.b $01                             ; $2BA8FC
   STA.w $0201,x                         ; $2BA8FE
   LSR.b $0E                             ; $2BA901
-  BCS CODE_2BA911                       ; $2BA903
+  BCS SMW_EndingDrawObjects7To13_SetOAM ; $2BA903
   LDA.b #$86                            ; $2BA905
   STA.w $0202,x                         ; $2BA907
   LDA.b #$21                            ; $2BA90A
   STA.w $0203,x                         ; $2BA90C
-  BRA CODE_2BA923                       ; $2BA90F
-CODE_2BA911:
+  BRA SMW_EndingDrawObjects7To13_SetOAMSize; $2BA90F
+SMW_EndingDrawObjects7To13_SetOAM:
   PHY                                   ; $2BA911
   TYA                                   ; $2BA912
   SEC                                   ; $2BA913
@@ -1601,10 +1601,10 @@ CODE_2BA911:
   TAY                                   ; $2BA916
   LDA.b #$EA                            ; $2BA917
   STA.w $0202,x                         ; $2BA919
-  LDA.w DATA_2BA8D8,y                   ; $2BA91C
+  LDA.w SMW_EndingDrawObjects7To13_OAMTable,y; $2BA91C
   STA.w $0203,x                         ; $2BA91F
   PLY                                   ; $2BA922
-CODE_2BA923:
+SMW_EndingDrawObjects7To13_SetOAMSize:
   TXA                                   ; $2BA923
   LSR                                   ; $2BA924
   LSR                                   ; $2BA925
@@ -1615,12 +1615,12 @@ CODE_2BA923:
   INC.b $02                             ; $2BA92E
   INC.b $02                             ; $2BA930
   INC.b $02                             ; $2BA932
-CODE_2BA934:
+SMW_EndingDrawObjects7To13_Test:
   DEY                                   ; $2BA934
   CPY.b #$06                            ; $2BA935
-  BNE CODE_2BA8E6                       ; $2BA937
+  BNE SMW_EndingDrawObjects7To13_Loop   ; $2BA937
   RTS                                   ; $2BA939
-DATA_2BA93A:
+SMW_EndingDrawTilePair_Index:
   incbin "!baserom":$15A93A..$15A99E    ; $2BA93A-$2BA99D (100 bytes)  same bytes as USA $2B:A93A; USA evidence: read at $2B:A9A2 LDA $A99A,y, $2B:A9AA LDA $A96A,y, $2B:A9B3 LDA $A96B,y, $2B:A9BC LDA $A982,y and 5 more; 9 tables; emulator reads every byte
 
 SMW_EndingDrawTilePair:
@@ -1632,7 +1632,7 @@ SMW_EndingDrawTilePair:
   TAY                                   ; $2BA9A5
   LDA.b #$02                            ; $2BA9A6
   STA.b $04                             ; $2BA9A8
-CODE_2BA9AA:
+SMW_EndingDrawTilePair_Loop:
   LDA.w $A96A,y                         ; $2BA9AA
   CLC                                   ; $2BA9AD
   ADC.b $00                             ; $2BA9AE
@@ -1666,9 +1666,9 @@ CODE_2BA9AA:
   LDY.b #$02                            ; $2BA9EC
   LDA.b $04                             ; $2BA9EE
   AND.b #$02                            ; $2BA9F0
-  BNE CODE_2BA9F6                       ; $2BA9F2
+  BNE SMW_EndingDrawTilePair_SetOAMSize ; $2BA9F2
   LDY.b #$00                            ; $2BA9F4
-CODE_2BA9F6:
+SMW_EndingDrawTilePair_SetOAMSize:
   TYA                                   ; $2BA9F6
   STA.w $0420,x                         ; $2BA9F7
   STA.w $0421,x                         ; $2BA9FA
@@ -1681,9 +1681,9 @@ CODE_2BA9F6:
   INY                                   ; $2BAA04
   INY                                   ; $2BAA05
   DEC.b $04                             ; $2BAA06
-  BPL CODE_2BA9AA                       ; $2BAA08
+  BPL SMW_EndingDrawTilePair_Loop       ; $2BAA08
   RTS                                   ; $2BAA0A
-DATA_2BAA0B:
+SMW_EndingDrawTallTile_OAMTable:
   incbin "!baserom":$15AA0B..$15AA15    ; $2BAA0B-$2BAA14 (10 bytes)  same bytes as USA $2B:AA0B; USA evidence: read at $2B:AA1A LDA $AA11,y, $2B:AA20 LDA $AA12,y, $2B:AA3A LDA $AA0B,y, $2B:AA40 LDA $AA0C,y; 4 tables; emulator reads every byte
 
 SMW_EndingDrawTallTile:
@@ -1716,16 +1716,16 @@ SMW_EndingDrawTallTile:
   STA.w $0420,x                         ; $2BAA4C
   STA.w $0421,x                         ; $2BAA4F
   RTS                                   ; $2BAA52
-DATA_2BAA53:
+SMW_DrawFinalScreenSprites_OAMTable:
 ; data, 1 bytes (extent guessed); from read at $2BAAE5
   incbin "!baserom":$15AA53..$15AA54    ; $2BAA53-$2BAA53 (1 bytes)  same bytes as USA $2B:AA53; USA evidence: read at $2B:AAE5 LDA $AA53,y, $2B:AAEB LDA $AA54,y, $2B:AAF1 LDA $AA55,y, $2B:AAF7 LDA $AA56,y; 4 tables; emulator reads every byte
-DATA_2BAA54:
+SMW_DrawFinalScreenSprites_OAMTable_2:
 ; data, 1 bytes (extent guessed); from read at $2BAAEB
   incbin "!baserom":$15AA54..$15AA55    ; $2BAA54-$2BAA54 (1 bytes)
-DATA_2BAA55:
+SMW_DrawFinalScreenSprites_OAMTable_3:
 ; data, 1 bytes (extent guessed); from read at $2BAAF1
   incbin "!baserom":$15AA55..$15AA56    ; $2BAA55-$2BAA55 (1 bytes)
-DATA_2BAA56:
+SMW_DrawFinalScreenSprites_OAMTable_4:
 ; data, 137 bytes (extent guessed); from read at $2BAAF7
   incbin "!baserom":$15AA56..$15AADF    ; $2BAA56-$2BAADE (137 bytes)
 
@@ -1735,14 +1735,14 @@ SMW_DrawFinalScreenSprites:
   PLB                                   ; $2BAAE1
   LDX.b #$00                            ; $2BAAE2
   TXY                                   ; $2BAAE4
-CODE_2BAAE5:
-  LDA.w DATA_2BAA53,y                   ; $2BAAE5
+SMW_DrawFinalScreenSprites_Loop:
+  LDA.w SMW_DrawFinalScreenSprites_OAMTable,y; $2BAAE5
   STA.w $0200,x                         ; $2BAAE8
-  LDA.w DATA_2BAA54,y                   ; $2BAAEB
+  LDA.w SMW_DrawFinalScreenSprites_OAMTable_2,y; $2BAAEB
   STA.w $0201,x                         ; $2BAAEE
-  LDA.w DATA_2BAA55,y                   ; $2BAAF1
+  LDA.w SMW_DrawFinalScreenSprites_OAMTable_3,y; $2BAAF1
   STA.w $0202,x                         ; $2BAAF4
-  LDA.w DATA_2BAA56,y                   ; $2BAAF7
+  LDA.w SMW_DrawFinalScreenSprites_OAMTable_4,y; $2BAAF7
   STA.w $0203,x                         ; $2BAAFA
   PHX                                   ; $2BAAFD
   TXA                                   ; $2BAAFE
@@ -1758,7 +1758,7 @@ CODE_2BAAE5:
   INX                                   ; $2BAB0B
   TXY                                   ; $2BAB0C
   CPY.b #$8C                            ; $2BAB0D
-  BNE CODE_2BAAE5                       ; $2BAB0F
+  BNE SMW_DrawFinalScreenSprites_Loop   ; $2BAB0F
   PLB                                   ; $2BAB11
   RTL                                   ; $2BAB12
 
@@ -1769,10 +1769,10 @@ SMW_UpdateEndingWindow_Long:
   JSR SMW_UpdateEndingWindow            ; $2BAB16
   PLB                                   ; $2BAB19
   RTL                                   ; $2BAB1A
-DATA_2BAB1B:
+SMW_UpdateEndingWindow_1B89Table:
 ; data, 2 bytes (extent guessed); from read at $2BAB65
   incbin "!baserom":$15AB1B..$15AB1D    ; $2BAB1B-$2BAB1C (2 bytes)  EUR copy of USA $2B:AB1B, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $2B:AB40 CMP $AB1D,x, $2B:AB65 ADC $AB1B,x; 2 tables; emulator reads every byte
-DATA_2BAB1D:
+SMW_UpdateEndingWindow_1B89Limit:
 ; data, 2 bytes (extent guessed); from read at $2BAB40
   incbin "!baserom":$15AB1D..$15AB1F    ; $2BAB1D-$2BAB1E (2 bytes)
 
@@ -1781,31 +1781,31 @@ SMW_UpdateEndingWindow:
   LDA.b #$33                            ; $2BAB22
   STA.b $41                             ; $2BAB24
   LDY.w $1928                           ; $2BAB26
-  BNE CODE_2BAB2F                       ; $2BAB29
+  BNE SMW_UpdateEndingWindow_Test       ; $2BAB29
   CPX.b #$00                            ; $2BAB2B
-  BEQ CODE_2BAB3B                       ; $2BAB2D
-CODE_2BAB2F:
+  BEQ SMW_UpdateEndingWindow_SetWindowReg; $2BAB2D
+SMW_UpdateEndingWindow_Test:
   CPY.b #$06                            ; $2BAB2F
-  BCC CODE_2BAB39                       ; $2BAB31
-  BNE CODE_2BAB3B                       ; $2BAB33
+  BCC SMW_UpdateEndingWindow_Load30     ; $2BAB31
+  BNE SMW_UpdateEndingWindow_SetWindowReg; $2BAB33
   CPX.b #$00                            ; $2BAB35
-  BNE CODE_2BAB3B                       ; $2BAB37
-CODE_2BAB39:
+  BNE SMW_UpdateEndingWindow_SetWindowReg; $2BAB37
+SMW_UpdateEndingWindow_Load30:
   LDA.b #$30                            ; $2BAB39
-CODE_2BAB3B:
+SMW_UpdateEndingWindow_SetWindowReg:
   STA.b $43                             ; $2BAB3B
   LDA.w $1B89                           ; $2BAB3D
-  CMP.w DATA_2BAB1D,x                   ; $2BAB40
-  BNE CODE_2BAB64                       ; $2BAB43
+  CMP.w SMW_UpdateEndingWindow_1B89Limit,x; $2BAB40
+  BNE SMW_UpdateEndingWindow_Set1B89    ; $2BAB43
   CPX.b #$00                            ; $2BAB45
-  BEQ CODE_2BAB6B                       ; $2BAB47
+  BEQ SMW_UpdateEndingWindow_Set0110    ; $2BAB47
   LDX.b #$00                            ; $2BAB49
   STX.w $1B88                           ; $2BAB4B
   CPY.b #$06                            ; $2BAB4E
-  BCC CODE_2BAB57                       ; $2BAB50
+  BCC SMW_UpdateEndingWindow_Inc1FFE    ; $2BAB50
   INC.w $0100                           ; $2BAB52
-  BRA CODE_2BAB6B                       ; $2BAB55
-CODE_2BAB57:
+  BRA SMW_UpdateEndingWindow_Set0110    ; $2BAB55
+SMW_UpdateEndingWindow_Inc1FFE:
   PHA                                   ; $2BAB57
   PHX                                   ; $2BAB58
   INC.w $1FFE                           ; $2BAB59
@@ -1813,11 +1813,11 @@ CODE_2BAB57:
   JSR SMW_LoadEndingScenePalette        ; $2BAB5F
   PLX                                   ; $2BAB62
   PLA                                   ; $2BAB63
-CODE_2BAB64:
+SMW_UpdateEndingWindow_Set1B89:
   CLC                                   ; $2BAB64
-  ADC.w DATA_2BAB1B,x                   ; $2BAB65
+  ADC.w SMW_UpdateEndingWindow_1B89Table,x; $2BAB65
   STA.w $1B89                           ; $2BAB68
-CODE_2BAB6B:
+SMW_UpdateEndingWindow_Set0110:
   REP.b #$30                            ; $2BAB6B
   LDA.w $1B89                           ; $2BAB6D
   AND.w #$00FF                          ; $2BAB70
@@ -1825,22 +1825,22 @@ CODE_2BAB6B:
   LDX.w #$0000                          ; $2BAB76
   LDY.w #$00FE                          ; $2BAB79
   LDA.w #$00FF                          ; $2BAB7C
-CODE_2BAB7F:
+SMW_UpdateEndingWindow_Loop:
   CPX.w $0110                           ; $2BAB7F
-  BCC CODE_2BAB89                       ; $2BAB82
-  BEQ CODE_2BAB89                       ; $2BAB84
+  BCC SMW_UpdateEndingWindow_Set057E    ; $2BAB82
+  BEQ SMW_UpdateEndingWindow_Set057E    ; $2BAB84
   LDA.w #$FF00                          ; $2BAB86
-CODE_2BAB89:
+SMW_UpdateEndingWindow_Set057E:
   STA.w $057E,y                         ; $2BAB89
   CPX.w #$001E                          ; $2BAB8C
-  BMI CODE_2BAB94                       ; $2BAB8F
+  BMI SMW_UpdateEndingWindow_Test_2     ; $2BAB8F
   STA.w $0482,x                         ; $2BAB91
-CODE_2BAB94:
+SMW_UpdateEndingWindow_Test_2:
   INX                                   ; $2BAB94
   INX                                   ; $2BAB95
   DEY                                   ; $2BAB96
   DEY                                   ; $2BAB97
-  BNE CODE_2BAB7F                       ; $2BAB98
+  BNE SMW_UpdateEndingWindow_Loop       ; $2BAB98
   SEP.b #$30                            ; $2BAB9A
   LDA.b #$13                            ; $2BAB9C
   STA.w $212E                           ; $2BAB9E
@@ -1850,13 +1850,13 @@ CODE_2BAB94:
   LDA.b #$80                            ; $2BABA8
   STA.w $0D9F                           ; $2BABAA
   RTS                                   ; $2BABAD
-DATA_2BABAE:
+SMW_LoadEndingScenePalette_Temp00Table:
 ; data, 8 bytes (extent guessed); from read at $2BABFC
   incbin "!baserom":$15ABAE..$15ABB6    ; $2BABAE-$2BABB5 (8 bytes)  same bytes as USA $2B:AB9C; USA evidence: read at $2B:ABCF LDA $ABA4,y, $2B:ABE3 LDA $ABAB,y, $2B:ABEA LDA $AB9C,x; 3 tables; emulator reads every table to its end
-DATA_2BABB6:
+SMW_LoadEndingScenePalette_Index:
 ; data, 7 bytes (extent guessed); from read at $2BABE1
   incbin "!baserom":$15ABB6..$15ABBD    ; $2BABB6-$2BABBC (7 bytes)
-DATA_2BABBD:
+SMW_LoadEndingScenePalette_Index_2:
 ; data, 7 bytes (extent guessed); from read at $2BABF5
   incbin "!baserom":$15ABBD..$15ABC4    ; $2BABBD-$2BABC3 (7 bytes)
 
@@ -1873,7 +1873,7 @@ SMW_LoadEndingScenePalette:
   LDA.w $1928                           ; $2BABDA
   AND.w #$00FF                          ; $2BABDD
   TAY                                   ; $2BABE0
-  LDA.w DATA_2BABB6,y                   ; $2BABE1
+  LDA.w SMW_LoadEndingScenePalette_Index,y; $2BABE1
   AND.w #$000F                          ; $2BABE4
   ASL                                   ; $2BABE7
   TAX                                   ; $2BABE8
@@ -1881,10 +1881,10 @@ SMW_LoadEndingScenePalette:
   STA.w $0701                           ; $2BABED
   LDA.w #$B0A0                          ; $2BABF0
   STA.b $00                             ; $2BABF3
-  LDA.w DATA_2BABBD,y                   ; $2BABF5
+  LDA.w SMW_LoadEndingScenePalette_Index_2,y; $2BABF5
   AND.w #$000F                          ; $2BABF8
   TAX                                   ; $2BABFB
-  LDA.w DATA_2BABAE,x                   ; $2BABFC
+  LDA.w SMW_LoadEndingScenePalette_Temp00Table,x; $2BABFC
   AND.w #$00FF                          ; $2BABFF
   CLC                                   ; $2BAC02
   ADC.b $00                             ; $2BAC03
@@ -1895,10 +1895,10 @@ SMW_LoadEndingScenePalette:
   STA.b $04                             ; $2BAC0F
   LDA.w #$0001                          ; $2BAC11
   STA.b $08                             ; $2BAC14
-CODE_2BAC16:
+SMW_LoadEndingScenePalette_Loop:
   LDX.b $04                             ; $2BAC16
   LDY.w #$0005                          ; $2BAC18
-CODE_2BAC1B:
+SMW_LoadEndingScenePalette_Loop_2:
   LDA.b [$00]                           ; $2BAC1B
   STA.w $0684,x                         ; $2BAC1D
   INC.b $00                             ; $2BAC20
@@ -1906,13 +1906,13 @@ CODE_2BAC1B:
   INX                                   ; $2BAC24
   INX                                   ; $2BAC25
   DEY                                   ; $2BAC26
-  BPL CODE_2BAC1B                       ; $2BAC27
+  BPL SMW_LoadEndingScenePalette_Loop_2 ; $2BAC27
   LDA.b $04                             ; $2BAC29
   CLC                                   ; $2BAC2B
   ADC.w #$000E                          ; $2BAC2C
   STA.b $04                             ; $2BAC2F
   DEC.b $08                             ; $2BAC31
-  BPL CODE_2BAC16                       ; $2BAC33
+  BPL SMW_LoadEndingScenePalette_Loop   ; $2BAC33
   LDA.w #$0000                          ; $2BAC35
   STA.w $0684,x                         ; $2BAC38
   SEP.b #$30                            ; $2BAC3B
@@ -1934,9 +1934,9 @@ SMW_AdvanceCreditsPage:
   LDX.b #$FF                            ; $2BADA7
   LDA.w $1DE9                           ; $2BADA9
   CMP.b #$0C                            ; $2BADAC
-  BNE CODE_2BADB2                       ; $2BADAE
+  BNE SMW_AdvanceCreditsPage_SetLayer1Ptr; $2BADAE
   LDX.b #$2B                            ; $2BADB0
-CODE_2BADB2:
+SMW_AdvanceCreditsPage_SetLayer1Ptr:
   ASL                                   ; $2BADB2
   TAY                                   ; $2BADB3
   LDA.b #$2B                            ; $2BADB4
@@ -1959,7 +1959,7 @@ SMW_EndingLayer1Y:
 SMW_EndingStripePtrs:
 ; data, 1 bytes (extent guessed); from read at $2BAE2D
   incbin "!baserom":$15ADF1..$15ADF2    ; $2BADF1-$2BADF1 (1 bytes)  same bytes as USA $2B:ADDF; USA evidence: 13 words (bank $2C set at $2B:AE27), read at $2B:AE1B/$AE21 indexed by $1DE9*2; each list is copied a word at a time until $FFFF
-DATA_2BADF2:
+SMW_InitCreditsPage_Temp01Table:
 ; data, 25 bytes (extent guessed); from read at $2BAE33
   incbin "!baserom":$15ADF2..$15AE0B    ; $2BADF2-$2BAE0A (25 bytes)
 
@@ -1980,20 +1980,20 @@ SMW_InitCreditsPage:
   PHX                                   ; $2BAE1E
   JSL SMW_UploadStripeByIndex_Long      ; $2BAE1F
   LDA.w $1EEB                           ; $2BAE23
-  BPL CODE_2BAE5D                       ; $2BAE26
+  BPL SMW_InitCreditsPage_Set04A3       ; $2BAE26
   LDA.w $1DE9                           ; $2BAE28
   ASL                                   ; $2BAE2B
   TAY                                   ; $2BAE2C
   LDA.w SMW_EndingStripePtrs,y          ; $2BAE2D
   STA.w $0000                           ; $2BAE30
-  LDA.w DATA_2BADF2,y                   ; $2BAE33
+  LDA.w SMW_InitCreditsPage_Temp01Table,y; $2BAE33
   STA.w $0001                           ; $2BAE36
   LDA.b #$2C                            ; $2BAE39
   STA.w $0002                           ; $2BAE3B
   LDY.b #$00                            ; $2BAE3E
   LDA.l $7F837B                         ; $2BAE40
   TAX                                   ; $2BAE44
-CODE_2BAE45:
+SMW_InitCreditsPage_Loop:
   REP.b #$20                            ; $2BAE45
   LDA.b [$00],y                         ; $2BAE47
   STA.l $7F837D,x                       ; $2BAE49
@@ -2002,11 +2002,11 @@ CODE_2BAE45:
   INX                                   ; $2BAE4F
   INX                                   ; $2BAE50
   CMP.w #$FFFF                          ; $2BAE51
-  BNE CODE_2BAE45                       ; $2BAE54
+  BNE SMW_InitCreditsPage_Loop          ; $2BAE54
   TXA                                   ; $2BAE56
   STA.l $7F837B                         ; $2BAE57
   SEP.b #$20                            ; $2BAE5B
-CODE_2BAE5D:
+SMW_InitCreditsPage_Set04A3:
   PLX                                   ; $2BAE5D
   PLY                                   ; $2BAE5E
   LDA.w SMW_EndingWindowX,y             ; $2BAE5F
@@ -2025,15 +2025,15 @@ CODE_2BAE5D:
   LDA.w $1DE9                           ; $2BAE81
   AND.w #$00FF                          ; $2BAE84
   CMP.w #$000C                          ; $2BAE87
-  BNE CODE_2BAE9D                       ; $2BAE8A
+  BNE SMW_InitCreditsPage_SetLayer1X    ; $2BAE8A
   STZ.b $1A                             ; $2BAE8C
   STZ.b $1E                             ; $2BAE8E
   STZ.b $22                             ; $2BAE90
   STZ.w $1462                           ; $2BAE92
   STZ.w $1466                           ; $2BAE95
   STZ.w $146A                           ; $2BAE98
-  BRA CODE_2BAEB8                       ; $2BAE9B
-CODE_2BAE9D:
+  BRA SMW_InitCreditsPage_Set145B       ; $2BAE9B
+SMW_InitCreditsPage_SetLayer1X:
   LDA.w #$FF00                          ; $2BAE9D
   STA.b $1A                             ; $2BAEA0
   STA.b $22                             ; $2BAEA2
@@ -2044,7 +2044,7 @@ CODE_2BAE9D:
   STA.b $1E                             ; $2BAEB0
   LDA.w #$0080                          ; $2BAEB2
   STA.w $1466                           ; $2BAEB5
-CODE_2BAEB8:
+SMW_InitCreditsPage_Set145B:
   LDA.w #$00A0                          ; $2BAEB8
   STA.w $145B                           ; $2BAEBB
   SEP.b #$20                            ; $2BAEBE
@@ -2055,19 +2055,19 @@ SMW_RunCreditsFrame:
   SEP.b #$20                            ; $2BAEC2
   LDA.w $1DE9                           ; $2BAEC4
   CMP.b #$0C                            ; $2BAEC7
-  BNE CODE_2BAED1                       ; $2BAEC9
+  BNE SMW_RunCreditsFrame_CheckLayer1X  ; $2BAEC9
   DEC.w $145B                           ; $2BAECB
   JMP SMW_CreditsCheckTimerDone         ; $2BAECE
-CODE_2BAED1:
+SMW_RunCreditsFrame_CheckLayer1X:
   REP.b #$20                            ; $2BAED1
   LDA.b $1A                             ; $2BAED3
   CMP.w $1462                           ; $2BAED5
-  BNE CODE_2BAEE5                       ; $2BAED8
+  BNE SMW_RunCreditsFrame_SetLayer1X    ; $2BAED8
   LDA.w $145B                           ; $2BAEDA
-  BEQ CODE_2BAEE5                       ; $2BAEDD
+  BEQ SMW_RunCreditsFrame_SetLayer1X    ; $2BAEDD
   DEC.w $145B                           ; $2BAEDF
   JMP SMW_RunCreditsFrame_Draw          ; $2BAEE2
-CODE_2BAEE5:
+SMW_RunCreditsFrame_SetLayer1X:
   LDA.b $1A                             ; $2BAEE5
   CLC                                   ; $2BAEE7
   ADC.w #$0002                          ; $2BAEE8
@@ -2102,13 +2102,13 @@ SMW_RunCreditsFrame_Draw:
 SMW_EndingOAMLists:
 ; data, 1 bytes (extent guessed); from read at $2BB600
   incbin "!baserom":$15AF26..$15AF27    ; $2BAF26-$2BAF26 (1 bytes)  same bytes as USA $2B:AF14; USA evidence: 13 lists of 4-byte OAM entries (Y, tile, attributes, flags), each ended by $FF, back to back; read at $2B:B5EE/$B614/$B61A/$B620 from offsets in SMW_EndingOAMListOffsets
-DATA_2BAF27:
+SMW_DrawCreditsPageSprites_OAMTable:
 ; data, 1 bytes (extent guessed); from read at $2BB626
   incbin "!baserom":$15AF27..$15AF28    ; $2BAF27-$2BAF27 (1 bytes)
-DATA_2BAF28:
+SMW_DrawCreditsPageSprites_OAMTable_2:
 ; data, 1 bytes (extent guessed); from read at $2BB62C
   incbin "!baserom":$15AF28..$15AF29    ; $2BAF28-$2BAF28 (1 bytes)
-DATA_2BAF29:
+SMW_DrawCreditsPageSprites_Table:
 ; data, 1678 bytes (extent guessed); from read at $2BB5F3
   incbin "!baserom":$15AF29..$15B5B7    ; $2BAF29-$2BB5B6 (1678 bytes)
 SMW_EndingOAMListOffsets:
@@ -2121,9 +2121,9 @@ SMW_DrawCreditsPageSprites:
   LDY.b #$20                            ; $2BB5D4
   LDA.w $1DE9                           ; $2BB5D6
   CMP.b #$05                            ; $2BB5D9
-  BNE CODE_2BB5DF                       ; $2BB5DB
+  BNE SMW_DrawCreditsPageSprites_SetTemp00; $2BB5DB
   LDY.b #$30                            ; $2BB5DD
-CODE_2BB5DF:
+SMW_DrawCreditsPageSprites_SetTemp00:
   STY.b $00                             ; $2BB5DF
   ASL                                   ; $2BB5E1
   REP.b #$10                            ; $2BB5E2
@@ -2132,19 +2132,19 @@ CODE_2BB5DF:
   LDY.w #$007F                          ; $2BB5E8
   STY.b $01                             ; $2BB5EB
   LDY.w #$01FC                          ; $2BB5ED
-CODE_2BB5F0:
+SMW_DrawCreditsPageSprites_Loop:
   PHY                                   ; $2BB5F0
   LDY.b $1A                             ; $2BB5F1
-  LDA.w DATA_2BAF29,x                   ; $2BB5F3
+  LDA.w SMW_DrawCreditsPageSprites_Table,x; $2BB5F3
   AND.b #$20                            ; $2BB5F6
-  BEQ CODE_2BB5FD                       ; $2BB5F8
+  BEQ SMW_DrawCreditsPageSprites_CheckTable; $2BB5F8
   LDY.w $1462                           ; $2BB5FA
-CODE_2BB5FD:
+SMW_DrawCreditsPageSprites_CheckTable:
   STY.b $03                             ; $2BB5FD
   PLY                                   ; $2BB5FF
   LDA.w SMW_EndingOAMLists,x            ; $2BB600
   CMP.b #$FF                            ; $2BB603
-  BEQ CODE_2BB648                       ; $2BB605
+  BEQ SMW_DrawCreditsPageSprites_Return ; $2BB605
   SEC                                   ; $2BB607
   SBC.b $03                             ; $2BB608
   STA.w $0200,y                         ; $2BB60A
@@ -2152,7 +2152,7 @@ CODE_2BB5FD:
   SBC.b $04                             ; $2BB60F
   AND.b #$01                            ; $2BB611
   STA.b $04                             ; $2BB613
-  LDA.w DATA_2BAF29,x                   ; $2BB615
+  LDA.w SMW_DrawCreditsPageSprites_Table,x; $2BB615
   AND.b #$10                            ; $2BB618
   LSR                                   ; $2BB61A
   LSR                                   ; $2BB61B
@@ -2162,11 +2162,11 @@ CODE_2BB5FD:
   LDY.b $01                             ; $2BB620
   STA.w $0420,y                         ; $2BB622
   PLY                                   ; $2BB625
-  LDA.w DATA_2BAF27,x                   ; $2BB626
+  LDA.w SMW_DrawCreditsPageSprites_OAMTable,x; $2BB626
   STA.w $0201,y                         ; $2BB629
-  LDA.w DATA_2BAF28,x                   ; $2BB62C
+  LDA.w SMW_DrawCreditsPageSprites_OAMTable_2,x; $2BB62C
   STA.w $0202,y                         ; $2BB62F
-  LDA.w DATA_2BAF29,x                   ; $2BB632
+  LDA.w SMW_DrawCreditsPageSprites_Table,x; $2BB632
   AND.b #$CF                            ; $2BB635
   ORA.b $00                             ; $2BB637
   STA.w $0203,y                         ; $2BB639
@@ -2179,8 +2179,8 @@ CODE_2BB5FD:
   INX                                   ; $2BB642
   INX                                   ; $2BB643
   DEC.b $01                             ; $2BB644
-  BRA CODE_2BB5F0                       ; $2BB646
-CODE_2BB648:
+  BRA SMW_DrawCreditsPageSprites_Loop   ; $2BB646
+SMW_DrawCreditsPageSprites_Return:
   SEP.b #$10                            ; $2BB648
   RTS                                   ; $2BB64A
 SMW_StripeImage47:
@@ -2305,11 +2305,11 @@ SMW_StripeImage3B:
 
 SMW_CutsceneTimedTextStripe:
   LDA.w $1443                           ; $2BC94E  DEC $1443; every $20 frames $12 = ((cutscene-1)*8 + $1443>>5)*3 + $21
-  BEQ CODE_2BC97D                       ; $2BC951
+  BEQ SMW_CutsceneTimedTextStripe_Return; $2BC951
   DEC.w $1443                           ; $2BC953
   LDA.w $1443                           ; $2BC956
   AND.b #$1F                            ; $2BC959
-  BNE CODE_2BC97D                       ; $2BC95B
+  BNE SMW_CutsceneTimedTextStripe_Return; $2BC95B
   LDA.w $13C6                           ; $2BC95D
   DEC                                   ; $2BC960
   ASL                                   ; $2BC961
@@ -2331,7 +2331,7 @@ SMW_CutsceneTimedTextStripe:
   CLC                                   ; $2BC978
   ADC.b #$21                            ; $2BC979
   STA.b $12                             ; $2BC97B
-CODE_2BC97D:
+SMW_CutsceneTimedTextStripe_Return:
   RTS                                   ; $2BC97D
 
 SMW_RunCutscene:
@@ -2347,16 +2347,16 @@ SMW_RunCutscene:
 SMW_RunCutsceneByNumber:
   LDA.b $13                             ; $2BC98C  JSL SMW_JumpEngine on $13C6-1
   AND.b #$03                            ; $2BC98E
-  BNE CODE_2BC99A                       ; $2BC990
+  BNE SMW_RunCutsceneByNumber_CallCutsceneUpdateHeldItem; $2BC990
   LDA.w $144D                           ; $2BC992
-  BEQ CODE_2BC99A                       ; $2BC995
+  BEQ SMW_RunCutsceneByNumber_CallCutsceneUpdateHeldItem; $2BC995
   DEC.w $144D                           ; $2BC997
-CODE_2BC99A:
+SMW_RunCutsceneByNumber_CallCutsceneUpdateHeldItem:
   JSR SMW_CutsceneUpdateHeldItem        ; $2BC99A
   LDA.w $13C6                           ; $2BC99D
   DEC                                   ; $2BC9A0
   JSL SMW_JumpEngine                    ; $2BC9A1
-DATA_2BC9A5:
+SMW_RunCutsceneByNumber_Ptrs:
   dw SMW_RunCutsceneStep                ; $2BC9A5
   dw SMW_Cutscene_01                    ; $2BC9A7
   dw SMW_Cutscene_02                    ; $2BC9A9
@@ -2369,7 +2369,7 @@ SMW_RunCutsceneStep:
   JSR SMW_CutsceneMoveDrawObject1       ; $2BC9B6
   LDA.w $1442                           ; $2BC9B9
   JSL SMW_JumpEngine                    ; $2BC9BC
-DATA_2BC9C0:
+SMW_RunCutsceneStep_Ptrs:
   dw SMW_CutsceneStep_00                ; $2BC9C0
   dw SMW_CutsceneStep_01                ; $2BC9C2
   dw SMW_CutsceneStep_02                ; $2BC9C4
@@ -2381,7 +2381,7 @@ SMW_Cutscene_01:
   JSR SMW_CutsceneMoveDrawObject1       ; $2BC9CC
   LDA.w $1442                           ; $2BC9CF
   JSL SMW_JumpEngine                    ; $2BC9D2
-DATA_2BC9D6:
+SMW_Cutscene_01_Ptrs:
   dw SMW_Cutscene01_Step00_HandleEvents ; $2BC9D6
   dw SMW_CutsceneStep_03                ; $2BC9D8
   dw SMW_CutsceneStep_04                ; $2BC9DA
@@ -2393,7 +2393,7 @@ SMW_Cutscene_04:
   JSR SMW_Cutscene04_DrawRisingTileAtPlayer; $2BC9E6
   LDA.w $1442                           ; $2BC9E9
   JSL SMW_JumpEngine                    ; $2BC9EC
-DATA_2BC9F0:
+SMW_Cutscene_04_Ptrs:
   dw SMW_CutsceneStep_00                ; $2BC9F0
   dw SMW_Cutscene04_Step01_StartTileAnim; $2BC9F2
   dw SMW_Cutscene04_Step02_Anim4Frames  ; $2BC9F4
@@ -2407,17 +2407,17 @@ DATA_2BC9F0:
 SMW_Cutscene_03:
   JSR SMW_CutsceneDrawTileE0            ; $2BCA04
   LDA.w $1442                           ; $2BCA07
-  BNE CODE_2BCA11                       ; $2BCA0A
+  BNE SMW_Cutscene_03_Test              ; $2BCA0A
   LDY.b #$04                            ; $2BCA0C
   STY.w $1445                           ; $2BCA0E
-CODE_2BCA11:
+SMW_Cutscene_03_Test:
   CMP.b #$07                            ; $2BCA11
-  BNE CODE_2BCA18                       ; $2BCA13
+  BNE SMW_Cutscene_03_CallJumpEngine    ; $2BCA13
   JSR SMW_CutsceneDrawObject2Frame      ; $2BCA15
-CODE_2BCA18:
+SMW_Cutscene_03_CallJumpEngine:
   LDA.w $1442                           ; $2BCA18
   JSL SMW_JumpEngine                    ; $2BCA1B
-DATA_2BCA1F:
+SMW_Cutscene_03_Ptrs:
   dw SMW_CutsceneStep_00                ; $2BCA1F
   dw SMW_CutsceneStep_01                ; $2BCA21
   dw SMW_CutsceneStep_02                ; $2BCA23
@@ -2431,13 +2431,13 @@ SMW_Cutscene_02:
   JSR SMW_CutsceneMoveDrawObject1       ; $2BCA32
   LDA.w $1442                           ; $2BCA35
   CMP.b #$03                            ; $2BCA38
-  BEQ CODE_2BCA3F                       ; $2BCA3A
+  BEQ SMW_Cutscene_02_CallCutscene02_UpdateDrawParticles; $2BCA3A
   JSR SMW_Cutscene02_SpawnParticleAtPlayer; $2BCA3C
-CODE_2BCA3F:
+SMW_Cutscene_02_CallCutscene02_UpdateDrawParticles:
   JSR SMW_Cutscene02_UpdateDrawParticles; $2BCA3F
   LDA.w $1442                           ; $2BCA42
   JSL SMW_JumpEngine                    ; $2BCA45
-DATA_2BCA49:
+SMW_Cutscene_02_Ptrs:
   dw SMW_Cutscene02_Step00_WaitEvent1   ; $2BCA49
   dw SMW_CutsceneStep_03                ; $2BCA4B
   dw SMW_CutsceneStep_04                ; $2BCA4D
@@ -2445,54 +2445,54 @@ DATA_2BCA49:
 SMW_Cutscene_05:
   JSR SMW_Cutscene05_DrawItemTiles      ; $2BCA51
   LDA.w $1444                           ; $2BCA54
-  BEQ CODE_2BCA67                       ; $2BCA57
+  BEQ SMW_Cutscene_05_CallJumpEngine    ; $2BCA57
   LDX.b #$30                            ; $2BCA59
   LDA.b #$B0                            ; $2BCA5B
   STA.b $00                             ; $2BCA5D
   LDA.b #$68                            ; $2BCA5F
   STA.w $0B51                           ; $2BCA61
   JSR SMW_CutsceneDrawTileE6At0380      ; $2BCA64
-CODE_2BCA67:
+SMW_Cutscene_05_CallJumpEngine:
   LDA.w $1442                           ; $2BCA67
   JSL SMW_JumpEngine                    ; $2BCA6A
-DATA_2BCA6E:
+SMW_Cutscene_05_Ptrs:
   dw SMW_Cutscene05_Step00_WaitEventThenMusic; $2BCA6E
   dw SMW_CutsceneStep_05                ; $2BCA70
 SMW_Cutscene_06:
   LDA.w $1442                           ; $2BCA72
   JSL SMW_JumpEngine                    ; $2BCA75
-DATA_2BCA79:
+SMW_Cutscene_06_Ptrs:
   dw SMW_Cutscene06_Step00_IncLayer1Y   ; $2BCA79
   dw SMW_Cutscene06_Step01_ArcLayer1Scroll; $2BCA7B
   dw SMW_Cutscene06_Step02_ShakeLayer2Y ; $2BCA7D
   dw SMW_Cutscene06_Step03_WaitEvent3ThenMusic; $2BCA7F
   dw SMW_CutsceneStep_05                ; $2BCA81
-DATA_2BCA83:
+SMW_CutsceneDrawOverlay_OAMTable:
 ; data, 1 bytes (extent guessed); from read at $2BCA97
   incbin "!baserom":$15CA83..$15CA84    ; $2BCA83-$2BCA83 (1 bytes)  same bytes as USA $2B:CA83; USA evidence: read at $2B:CA97 LDA $CA83,y, $2B:CA9D LDA $CA84,y, $2B:CAA3 LDA $CA85,y, $2B:CAA9 LDA $CA86,y and 1 more; 4 tables; emulator reads every byte
-DATA_2BCA84:
+SMW_CutsceneDrawOverlay_OAMTable_2:
 ; data, 1 bytes (extent guessed); from read at $2BCA9D
   incbin "!baserom":$15CA84..$15CA85    ; $2BCA84-$2BCA84 (1 bytes)
-DATA_2BCA85:
+SMW_CutsceneDrawOverlay_OAMTable_3:
 ; data, 1 bytes (extent guessed); from read at $2BCAA3
   incbin "!baserom":$15CA85..$15CA86    ; $2BCA85-$2BCA85 (1 bytes)
-DATA_2BCA86:
+SMW_CutsceneDrawOverlay_OAMTable_4:
 ; data, 9 bytes (extent guessed); from read at $2BCAA9
   incbin "!baserom":$15CA86..$15CA8F    ; $2BCA86-$2BCA8E (9 bytes)
 
 SMW_CutsceneDrawOverlay:
   LDA.w $144A                           ; $2BCA8F  when $144A: OAM $03E0.. from $2BCA83 (props forced to priority 2)
-  BEQ CODE_2BCACD                       ; $2BCA92
+  BEQ SMW_CutsceneDrawOverlay_Return    ; $2BCA92
   LDY.b #$00                            ; $2BCA94
   TYX                                   ; $2BCA96
-CODE_2BCA97:
-  LDA.w DATA_2BCA83,y                   ; $2BCA97
+SMW_CutsceneDrawOverlay_Loop:
+  LDA.w SMW_CutsceneDrawOverlay_OAMTable,y; $2BCA97
   STA.w $03E0,x                         ; $2BCA9A
-  LDA.w DATA_2BCA84,y                   ; $2BCA9D
+  LDA.w SMW_CutsceneDrawOverlay_OAMTable_2,y; $2BCA9D
   STA.w $03E1,x                         ; $2BCAA0
-  LDA.w DATA_2BCA85,y                   ; $2BCAA3
+  LDA.w SMW_CutsceneDrawOverlay_OAMTable_3,y; $2BCAA3
   STA.w $03E2,x                         ; $2BCAA6
-  LDA.w DATA_2BCA86,y                   ; $2BCAA9
+  LDA.w SMW_CutsceneDrawOverlay_OAMTable_4,y; $2BCAA9
   AND.b #$CF                            ; $2BCAAC
   ORA.b #$20                            ; $2BCAAE
   STA.w $03E3,x                         ; $2BCAB0
@@ -2501,7 +2501,7 @@ CODE_2BCA97:
   LSR                                   ; $2BCAB5
   LSR                                   ; $2BCAB6
   TAX                                   ; $2BCAB7
-  LDA.w DATA_2BCA86,y                   ; $2BCAB8
+  LDA.w SMW_CutsceneDrawOverlay_OAMTable_4,y; $2BCAB8
   AND.b #$10                            ; $2BCABB
   LSR                                   ; $2BCABD
   LSR                                   ; $2BCABE
@@ -2514,33 +2514,33 @@ CODE_2BCA97:
   INX                                   ; $2BCAC7
   TXY                                   ; $2BCAC8
   CPY.b #$0C                            ; $2BCAC9
-  BNE CODE_2BCA97                       ; $2BCACB
-CODE_2BCACD:
+  BNE SMW_CutsceneDrawOverlay_Loop      ; $2BCACB
+SMW_CutsceneDrawOverlay_Return:
   RTS                                   ; $2BCACD
 
 SMW_CutsceneMoveDrawObject1:
   LDA.w $1442                           ; $2BCACE  from step 1 with $1444: object 1 X speed $F0 until $0B51 < $5C, tile $E6 at OAM $03B0
-  BNE CODE_2BCADD                       ; $2BCAD1
+  BNE SMW_CutsceneMoveDrawObject1_Check1444; $2BCAD1
   STZ.w $1444                           ; $2BCAD3
   LDA.b #$98                            ; $2BCAD6
   STA.w $0B51                           ; $2BCAD8
-  BRA CODE_2BCAFC                       ; $2BCADB
-CODE_2BCADD:
+  BRA SMW_CutsceneMoveDrawObject1_Return; $2BCADB
+SMW_CutsceneMoveDrawObject1_Check1444:
   LDA.w $1444                           ; $2BCADD
-  BEQ CODE_2BCAFC                       ; $2BCAE0
+  BEQ SMW_CutsceneMoveDrawObject1_Return; $2BCAE0
   LDA.w $0B51                           ; $2BCAE2
   CMP.b #$5C                            ; $2BCAE5
-  BCC CODE_2BCAF3                       ; $2BCAE7
+  BCC SMW_CutsceneMoveDrawObject1_GoToCutsceneDrawTileE6At0380; $2BCAE7
   LDX.b #$01                            ; $2BCAE9
   LDA.b #$F0                            ; $2BCAEB
   STA.w $0B14,x                         ; $2BCAED
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BCAF0
-CODE_2BCAF3:
+SMW_CutsceneMoveDrawObject1_GoToCutsceneDrawTileE6At0380:
   LDX.b #$30                            ; $2BCAF3
   LDA.b #$AB                            ; $2BCAF5
   STA.b $00                             ; $2BCAF7
   BRL SMW_CutsceneDrawTileE6At0380      ; $2BCAF9
-CODE_2BCAFC:
+SMW_CutsceneMoveDrawObject1_Return:
   RTS                                   ; $2BCAFC
 
 SMW_CutsceneDrawTileE6At0380:
@@ -2561,41 +2561,41 @@ SMW_CutsceneDrawTileE6At0380:
   RTS                                   ; $2BCB1B
 SMW_CutsceneStep_00:
   LDA.w $143E                           ; $2BCB1C
-  BNE CODE_2BCB30                       ; $2BCB1F
+  BNE SMW_CutsceneStep_00_CheckCutscene ; $2BCB1F
   LDA.b #$60                            ; $2BCB21
   STA.w $0B50                           ; $2BCB23
   LDA.b #$01                            ; $2BCB26
   STA.w $143F                           ; $2BCB28
   STZ.w $1440                           ; $2BCB2B
-  BRA CODE_2BCB55                       ; $2BCB2E
-CODE_2BCB30:
+  BRA SMW_CutsceneStep_00_CallCutsceneDraw2x2At0380; $2BCB2E
+SMW_CutsceneStep_00_CheckCutscene:
   LDX.b #$00                            ; $2BCB30
   LDY.b #$30                            ; $2BCB32
   LDA.w $13C6                           ; $2BCB34
   DEC                                   ; $2BCB37
-  BNE CODE_2BCB3C                       ; $2BCB38
+  BNE SMW_CutsceneStep_00_Set0B14       ; $2BCB38
   LDY.b #$18                            ; $2BCB3A
-CODE_2BCB3C:
+SMW_CutsceneStep_00_Set0B14:
   TYA                                   ; $2BCB3C
   STA.w $0B14,x                         ; $2BCB3D
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BCB40
   DEC.w $143F                           ; $2BCB43
-  BPL CODE_2BCB55                       ; $2BCB46
+  BPL SMW_CutsceneStep_00_CallCutsceneDraw2x2At0380; $2BCB46
   LDA.b #$01                            ; $2BCB48
   STA.w $143F                           ; $2BCB4A
   LDA.w $1440                           ; $2BCB4D
   EOR.b #$01                            ; $2BCB50
   STA.w $1440                           ; $2BCB52
-CODE_2BCB55:
+SMW_CutsceneStep_00_CallCutsceneDraw2x2At0380:
   JSR SMW_CutsceneDraw2x2At0380         ; $2BCB55
-  BRL CODE_2BCB80                       ; $2BCB58
+  BRL SMW_CutsceneStep_00_CheckLayer1Command; $2BCB58
 
 SMW_CutsceneDrawTileE0:
   LDY.b #$E0                            ; $2BCB5B  OAM $0200: tile $E0 (or $E2 when $143E) at X $50 Y $67
   LDA.w $143E                           ; $2BCB5D
-  BEQ CODE_2BCB64                       ; $2BCB60
+  BEQ SMW_CutsceneDrawTileE0_SetOAM     ; $2BCB60
   LDY.b #$E2                            ; $2BCB62
-CODE_2BCB64:
+SMW_CutsceneDrawTileE0_SetOAM:
   STY.w $0202                           ; $2BCB64
   LDA.b #$39                            ; $2BCB67
   STA.w $0203                           ; $2BCB69
@@ -2606,22 +2606,22 @@ CODE_2BCB64:
   LDA.b #$02                            ; $2BCB76
   STA.w $0420                           ; $2BCB78
   RTS                                   ; $2BCB7B
-DATA_2BCB7C:
+SMW_CutsceneDraw2x2At0380_OAMTable:
   incbin "!baserom":$15CB7C..$15CB80    ; $2BCB7C-$2BCB7F (4 bytes)  same bytes as USA $2B:CB7C; USA evidence: read at $2B:CC12 LDA $CB7C,y; table; emulator reads every byte
-CODE_2BCB80:
+SMW_CutsceneStep_00_CheckLayer1Command:
   LDX.b #$60                            ; $2BCB80
   LDA.w $143E                           ; $2BCB82
-  BEQ CODE_2BCB8A                       ; $2BCB85
+  BEQ SMW_CutsceneStep_00_SetTemp00     ; $2BCB85
   LDX.w $0B50                           ; $2BCB87
-CODE_2BCB8A:
+SMW_CutsceneStep_00_SetTemp00:
   STX.b $00                             ; $2BCB8A
   LDA.b #$67                            ; $2BCB8C
   STA.b $01                             ; $2BCB8E
   LDX.b #$14                            ; $2BCB90
-CODE_2BCB92:
+SMW_CutsceneStep_00_Loop:
   LDA.b $00                             ; $2BCB92
   CMP.b #$B0                            ; $2BCB94
-  BCS CODE_2BCBB5                       ; $2BCB96
+  BCS SMW_CutsceneStep_00_SetTemp00_2   ; $2BCB96
   STA.w $0380,x                         ; $2BCB98
   LDA.b $01                             ; $2BCB9B
   STA.w $0381,x                         ; $2BCB9D
@@ -2637,7 +2637,7 @@ CODE_2BCB92:
   LDA.b #$02                            ; $2BCBAF
   STA.w $0480,x                         ; $2BCBB1
   PLX                                   ; $2BCBB4
-CODE_2BCBB5:
+SMW_CutsceneStep_00_SetTemp00_2:
   LDA.b $00                             ; $2BCBB5
   CLC                                   ; $2BCBB7
   ADC.b #$10                            ; $2BCBB8
@@ -2647,25 +2647,25 @@ CODE_2BCBB5:
   INX                                   ; $2BCBBE
   INX                                   ; $2BCBBF
   CPX.b #$28                            ; $2BCBC0
-  BNE CODE_2BCB92                       ; $2BCBC2
+  BNE SMW_CutsceneStep_00_Loop          ; $2BCBC2
   LDA.w $143E                           ; $2BCBC4
-  BEQ CODE_2BCBF9                       ; $2BCBC7
+  BEQ SMW_CutsceneStep_00_Return        ; $2BCBC7
   LDA.w $0B50                           ; $2BCBC9
   SEC                                   ; $2BCBCC
   SBC.b #$08                            ; $2BCBCD
   CMP.b #$B0                            ; $2BCBCF
-  BCC CODE_2BCBD8                       ; $2BCBD1
+  BCC SMW_CutsceneStep_00_SetOAM        ; $2BCBD1
   INC.w $1442                           ; $2BCBD3
-  BRA CODE_2BCBF9                       ; $2BCBD6
-CODE_2BCBD8:
+  BRA SMW_CutsceneStep_00_Return        ; $2BCBD6
+SMW_CutsceneStep_00_SetOAM:
   STA.w $0380,x                         ; $2BCBD8
   LDA.b #$6F                            ; $2BCBDB
   STA.w $0381,x                         ; $2BCBDD
   LDY.b #$85                            ; $2BCBE0
   LDA.w $1440                           ; $2BCBE2
-  BEQ CODE_2BCBE9                       ; $2BCBE5
+  BEQ SMW_CutsceneStep_00_SetOAM_2      ; $2BCBE5
   LDY.b #$95                            ; $2BCBE7
-CODE_2BCBE9:
+SMW_CutsceneStep_00_SetOAM_2:
   TYA                                   ; $2BCBE9
   STA.w $0382,x                         ; $2BCBEA
   LDA.b #$35                            ; $2BCBED
@@ -2675,20 +2675,20 @@ CODE_2BCBE9:
   LSR                                   ; $2BCBF4
   TAX                                   ; $2BCBF5
   STZ.w $0480,x                         ; $2BCBF6
-CODE_2BCBF9:
+SMW_CutsceneStep_00_Return:
   RTS                                   ; $2BCBF9
 
 SMW_CutsceneDraw2x2At0380:
   LDX.b #$04                            ; $2BCBFA  four 8x8 at X=$A8 Y=$5F (tiles $2BCB7C, props $2D) into OAM $0380
-CODE_2BCBFC:
+SMW_CutsceneDraw2x2At0380_SetTemp00:
   LDA.b #$A8                            ; $2BCBFC
   STA.b $00                             ; $2BCBFE
   STA.b $02                             ; $2BCC00
   LDA.b #$5F                            ; $2BCC02
   STA.b $01                             ; $2BCC04
-CODE_2BCC06:
+SMW_CutsceneDraw2x2At0380_Load00:
   LDY.b #$00                            ; $2BCC06
-CODE_2BCC08:
+SMW_CutsceneDraw2x2At0380_Loop:
   LDA.b $00                             ; $2BCC08
   STA.w $0380,x                         ; $2BCC0A
   LDA.b $01                             ; $2BCC0D
@@ -2712,22 +2712,22 @@ CODE_2BCC08:
   STA.b $00                             ; $2BCC2E
   TYA                                   ; $2BCC30
   AND.b #$01                            ; $2BCC31
-  BNE CODE_2BCC40                       ; $2BCC33
+  BNE SMW_CutsceneDraw2x2At0380_Test    ; $2BCC33
   LDA.b $02                             ; $2BCC35
   STA.b $00                             ; $2BCC37
   LDA.b $01                             ; $2BCC39
   CLC                                   ; $2BCC3B
   ADC.b #$08                            ; $2BCC3C
   STA.b $01                             ; $2BCC3E
-CODE_2BCC40:
+SMW_CutsceneDraw2x2At0380_Test:
   INX                                   ; $2BCC40
   INX                                   ; $2BCC41
   INX                                   ; $2BCC42
   INX                                   ; $2BCC43
   CPY.b #$04                            ; $2BCC44
-  BNE CODE_2BCC08                       ; $2BCC46
+  BNE SMW_CutsceneDraw2x2At0380_Loop    ; $2BCC46
   RTS                                   ; $2BCC48
-DATA_2BCC49:
+SMW_CutsceneStep_02_BackdropColorTable:
   incbin "!baserom":$15CC49..$15CC51    ; $2BCC49-$2BCC50 (8 bytes)  same bytes as USA $2B:CC49; USA evidence: read at $2B:CC58 LDA $CC4D,x, $2B:CC91 LDA $CC49,x; 2 tables; emulator reads every byte
 SMW_CutsceneStep_02:
   LDA.b $13                             ; $2BCC51
@@ -2738,7 +2738,7 @@ SMW_CutsceneStep_02:
   STA.w $0701                           ; $2BCC5B
   SEP.b #$20                            ; $2BCC5E
   DEC.w $1441                           ; $2BCC60
-  BPL CODE_2BCC82                       ; $2BCC63
+  BPL SMW_CutsceneStep_02_DecLayer2Command; $2BCC63
   JSR SMW_CutsceneClearObjFractions     ; $2BCC65
   LDX.w $13C6                           ; $2BCC68
   LDA.l $309473,x                       ; $2BCC6B
@@ -2749,10 +2749,10 @@ SMW_CutsceneStep_02:
   STA.w $0701                           ; $2BCC77
   SEP.b #$20                            ; $2BCC7A
   INC.w $1442                           ; $2BCC7C
-  BRL CODE_2BCC9A                       ; $2BCC7F
-CODE_2BCC82:
+  BRL SMW_CutsceneStep_02_Load1C        ; $2BCC7F
+SMW_CutsceneStep_02_DecLayer2Command:
   DEC.w $143F                           ; $2BCC82
-  BPL CODE_2BCC97                       ; $2BCC85
+  BPL SMW_CutsceneStep_02_CallCutsceneDraw3x2Block; $2BCC85
   LDA.w $1440                           ; $2BCC87
   INC                                   ; $2BCC8A
   AND.b #$03                            ; $2BCC8B
@@ -2760,12 +2760,12 @@ CODE_2BCC82:
   TAX                                   ; $2BCC90
   LDA.w $CC49,x                         ; $2BCC91
   STA.w $143F                           ; $2BCC94
-CODE_2BCC97:
+SMW_CutsceneStep_02_CallCutsceneDraw3x2Block:
   JSR SMW_CutsceneDraw3x2Block          ; $2BCC97
-CODE_2BCC9A:
+SMW_CutsceneStep_02_Load1C:
   LDX.b #$1C                            ; $2BCC9A
-  BRL CODE_2BCBFC                       ; $2BCC9C
-DATA_2BCC9F:
+  BRL SMW_CutsceneDraw2x2At0380_SetTemp00; $2BCC9C
+SMW_CutsceneDraw3x2Block_Temp08Table:
   incbin "!baserom":$15CC9F..$15CCB6    ; $2BCC9F-$2BCCB5 (23 bytes)  same bytes as USA $2B:CC9F; USA evidence: read at $2B:CCBB LDA $CCB1,x, $2B:CCD4 LDA $CC9F,y; 2 tables; emulator reads every byte
 
 SMW_CutsceneDraw3x2Block:
@@ -2776,26 +2776,26 @@ SMW_CutsceneDraw3x2Block:
   STA.b $08                             ; $2BCCBE
   LDY.b #$A0                            ; $2BCCC0
   CPX.b #$00                            ; $2BCCC2
-  BNE CODE_2BCCC8                       ; $2BCCC4
+  BNE SMW_CutsceneDraw3x2Block_SetTemp00; $2BCCC4
   LDY.b #$A8                            ; $2BCCC6
-CODE_2BCCC8:
+SMW_CutsceneDraw3x2Block_SetTemp00:
   STY.b $00                             ; $2BCCC8
   STY.b $04                             ; $2BCCCA
   LDA.b #$57                            ; $2BCCCC
   STA.b $02                             ; $2BCCCE
   LDX.b #$00                            ; $2BCCD0
-CODE_2BCCD2:
+SMW_CutsceneDraw3x2Block_Loop:
   LDY.b $08                             ; $2BCCD2
   LDA.w $CC9F,y                         ; $2BCCD4
-  BEQ CODE_2BCD02                       ; $2BCCD7
+  BEQ SMW_CutsceneDraw3x2Block_IncTemp08; $2BCCD7
   STA.w $0206,x                         ; $2BCCD9
   LDY.b #$35                            ; $2BCCDC
   LDA.w $1440                           ; $2BCCDE
-  BMI CODE_2BCCE9                       ; $2BCCE1
+  BMI SMW_CutsceneDraw3x2Block_SetOAM   ; $2BCCE1
   AND.b #$02                            ; $2BCCE3
-  BEQ CODE_2BCCE9                       ; $2BCCE5
+  BEQ SMW_CutsceneDraw3x2Block_SetOAM   ; $2BCCE5
   LDY.b #$39                            ; $2BCCE7
-CODE_2BCCE9:
+SMW_CutsceneDraw3x2Block_SetOAM:
   TYA                                   ; $2BCCE9
   STA.w $0207,x                         ; $2BCCEA
   LDA.b $00                             ; $2BCCED
@@ -2810,7 +2810,7 @@ CODE_2BCCE9:
   LDA.b #$02                            ; $2BCCFC
   STA.w $0421,x                         ; $2BCCFE
   PLX                                   ; $2BCD01
-CODE_2BCD02:
+SMW_CutsceneDraw3x2Block_IncTemp08:
   INC.b $08                             ; $2BCD02
   LDA.b $00                             ; $2BCD04
   CLC                                   ; $2BCD06
@@ -2821,26 +2821,26 @@ CODE_2BCD02:
   INX                                   ; $2BCD0D
   INX                                   ; $2BCD0E
   CPX.b #$0C                            ; $2BCD0F
-  BNE CODE_2BCD1E                       ; $2BCD11
+  BNE SMW_CutsceneDraw3x2Block_Test     ; $2BCD11
   LDA.b $04                             ; $2BCD13
   STA.b $00                             ; $2BCD15
   LDA.b $02                             ; $2BCD17
   CLC                                   ; $2BCD19
   ADC.b #$10                            ; $2BCD1A
   STA.b $02                             ; $2BCD1C
-CODE_2BCD1E:
+SMW_CutsceneDraw3x2Block_Test:
   CPX.b #$18                            ; $2BCD1E
-  BNE CODE_2BCCD2                       ; $2BCD20
+  BNE SMW_CutsceneDraw3x2Block_Loop     ; $2BCD20
   RTS                                   ; $2BCD22
 SMW_CutsceneStep_04:
   LDX.b #$00                            ; $2BCD23
   LDA.b $1C                             ; $2BCD25
   CMP.b #$C0                            ; $2BCD27
-  BNE CODE_2BCD31                       ; $2BCD29
+  BNE SMW_CutsceneStep_04_Set0B41       ; $2BCD29
   STZ.b $1A                             ; $2BCD2B
   STZ.b $1B                             ; $2BCD2D
-  BRA CODE_2BCD75                       ; $2BCD2F
-CODE_2BCD31:
+  BRA SMW_CutsceneStep_04_Check0B05     ; $2BCD2F
+SMW_CutsceneStep_04_Set0B41:
   STA.w $0B41,x                         ; $2BCD31
   LDA.b $1D                             ; $2BCD34
   STA.w $0B5F,x                         ; $2BCD36
@@ -2854,59 +2854,59 @@ CODE_2BCD31:
   LDA.w $0B41,x                         ; $2BCD4B
   STA.b $1C                             ; $2BCD4E
   CMP.b #$FD                            ; $2BCD50
-  BNE CODE_2BCD59                       ; $2BCD52
+  BNE SMW_CutsceneStep_04_CheckLayer1Y  ; $2BCD52
   LDA.b #$01                            ; $2BCD54
   STA.w $1444                           ; $2BCD56
-CODE_2BCD59:
+SMW_CutsceneStep_04_CheckLayer1Y:
   LDA.b $1C                             ; $2BCD59
   CMP.b #$E8                            ; $2BCD5B
-  BNE CODE_2BCD62                       ; $2BCD5D
+  BNE SMW_CutsceneStep_04_CheckLayer1Y_2; $2BCD5D
   JSR SMW_CutsceneStartMusic13          ; $2BCD5F
-CODE_2BCD62:
+SMW_CutsceneStep_04_CheckLayer1Y_2:
   LDA.b $1C                             ; $2BCD62
   CMP.b #$C0                            ; $2BCD64
-  BNE CODE_2BCD75                       ; $2BCD66
+  BNE SMW_CutsceneStep_04_Check0B05     ; $2BCD66
   LDA.b #$22                            ; $2BCD68
   STA.w $1DF9                           ; $2BCD6A
   JSR SMW_CutsceneAppendStripe_D1A7     ; $2BCD6D
   LDA.b #$08                            ; $2BCD70
   STA.w $0B06                           ; $2BCD72
-CODE_2BCD75:
+SMW_CutsceneStep_04_Check0B05:
   LDX.b #$01                            ; $2BCD75
   LDA.w $0B05,x                         ; $2BCD77
-  BPL CODE_2BCD85                       ; $2BCD7A
+  BPL SMW_CutsceneStep_04_Check0B41     ; $2BCD7A
   LDA.w $0B41,x                         ; $2BCD7C
   CMP.b #$68                            ; $2BCD7F
-  BCS CODE_2BCD91                       ; $2BCD81
-  BRA CODE_2BCD94                       ; $2BCD83
-CODE_2BCD85:
+  BCS SMW_CutsceneStep_04_CallCutsceneObjApplyYSpeed; $2BCD81
+  BRA SMW_CutsceneStep_04_Set0B14       ; $2BCD83
+SMW_CutsceneStep_04_Check0B41:
   LDA.w $0B41,x                         ; $2BCD85
   CMP.b #$78                            ; $2BCD88
-  BNE CODE_2BCD91                       ; $2BCD8A
+  BNE SMW_CutsceneStep_04_CallCutsceneObjApplyYSpeed; $2BCD8A
   INC.w $1442                           ; $2BCD8C
-  BRA CODE_2BCD9E                       ; $2BCD8F
-CODE_2BCD91:
+  BRA SMW_CutsceneStep_04_Next          ; $2BCD8F
+SMW_CutsceneStep_04_CallCutsceneObjApplyYSpeed:
   JSR SMW_CutsceneObjApplyYSpeed        ; $2BCD91
-CODE_2BCD94:
+SMW_CutsceneStep_04_Set0B14:
   LDX.b #$00                            ; $2BCD94
   LDA.b #$04                            ; $2BCD96
   STA.w $0B14,x                         ; $2BCD98
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BCD9B
-CODE_2BCD9E:
-  BRL CODE_2BCE2A                       ; $2BCD9E
+SMW_CutsceneStep_04_Next:
+  BRL SMW_Cutscene03_Step04_ScrollLayer1YAccel_CallCutsceneDraw4TileRow; $2BCD9E
 SMW_Cutscene03_Step04_ScrollLayer1YAccel:
   LDA.b $13                             ; $2BCDA1  $1447 += 2 every 4 frames (cap $7F) as Y speed of layer 1 ($1C); X jitter; at $A8 next step
   AND.b #$03                            ; $2BCDA3
-  BNE CODE_2BCDB9                       ; $2BCDA5
+  BNE SMW_Cutscene03_Step04_ScrollLayer1YAccel_Set0B41; $2BCDA5
   LDA.w $1447                           ; $2BCDA7
   CLC                                   ; $2BCDAA
   ADC.b #$02                            ; $2BCDAB
   STA.w $1447                           ; $2BCDAD
   CMP.b #$80                            ; $2BCDB0
-  BCC CODE_2BCDB9                       ; $2BCDB2
+  BCC SMW_Cutscene03_Step04_ScrollLayer1YAccel_Set0B41; $2BCDB2
   LDA.b #$7F                            ; $2BCDB4
   STA.w $1447                           ; $2BCDB6
-CODE_2BCDB9:
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_Set0B41:
   LDX.b #$00                            ; $2BCDB9
   LDA.b $1C                             ; $2BCDBB
   STA.w $0B41,x                         ; $2BCDBD
@@ -2916,52 +2916,52 @@ CODE_2BCDB9:
   STA.w $0B05,x                         ; $2BCDC8
   JSR SMW_CutsceneObjApplyYSpeed        ; $2BCDCB
   LDA.w $0B41,x                         ; $2BCDCE
-  BEQ CODE_2BCDD7                       ; $2BCDD1
+  BEQ SMW_Cutscene03_Step04_ScrollLayer1YAccel_CallJitterLayer1X; $2BCDD1
   CMP.b #$20                            ; $2BCDD3
-  BCS CODE_2BCDDA                       ; $2BCDD5
-CODE_2BCDD7:
+  BCS SMW_Cutscene03_Step04_ScrollLayer1YAccel_SetLayer1Y; $2BCDD5
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_CallJitterLayer1X:
   JSR SMW_JitterLayer1X                 ; $2BCDD7
-CODE_2BCDDA:
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_SetLayer1Y:
   LDA.w $0B5F,x                         ; $2BCDDA
   STA.b $1D                             ; $2BCDDD
   LDA.w $0B41,x                         ; $2BCDDF
   STA.b $1C                             ; $2BCDE2
-  BEQ CODE_2BCDEF                       ; $2BCDE4
+  BEQ SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B41; $2BCDE4
   CMP.b #$20                            ; $2BCDE6
-  BCC CODE_2BCDEF                       ; $2BCDE8
+  BCC SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B41; $2BCDE8
   LDA.b #$08                            ; $2BCDEA
   STA.w $0B06                           ; $2BCDEC
-CODE_2BCDEF:
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B41:
   LDA.w $0B41,x                         ; $2BCDEF
-  BEQ CODE_2BCE02                       ; $2BCDF2
+  BEQ SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B05; $2BCDF2
   CMP.b #$A8                            ; $2BCDF4
-  BCC CODE_2BCE02                       ; $2BCDF6
+  BCC SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B05; $2BCDF6
   LDA.b #$7F                            ; $2BCDF8
   STA.w $143F                           ; $2BCDFA
   INC.w $1442                           ; $2BCDFD
-  BRA CODE_2BCE1E                       ; $2BCE00
-CODE_2BCE02:
+  BRA SMW_Cutscene03_Step04_ScrollLayer1YAccel_Set0B43; $2BCE00
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B05:
   SEP.b #$20                            ; $2BCE02
   LDX.b #$01                            ; $2BCE04
   LDA.w $0B05,x                         ; $2BCE06
-  BPL CODE_2BCE14                       ; $2BCE09
+  BPL SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B41_2; $2BCE09
   LDA.w $0B41,x                         ; $2BCE0B
   CMP.b #$68                            ; $2BCE0E
-  BCS CODE_2BCE1B                       ; $2BCE10
-  BRA CODE_2BCE1E                       ; $2BCE12
-CODE_2BCE14:
+  BCS SMW_Cutscene03_Step04_ScrollLayer1YAccel_CallCutsceneObjApplyYSpeed; $2BCE10
+  BRA SMW_Cutscene03_Step04_ScrollLayer1YAccel_Set0B43; $2BCE12
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_Check0B41_2:
   LDA.w $0B41,x                         ; $2BCE14
   CMP.b #$78                            ; $2BCE17
-  BCS CODE_2BCE1E                       ; $2BCE19
-CODE_2BCE1B:
+  BCS SMW_Cutscene03_Step04_ScrollLayer1YAccel_Set0B43; $2BCE19
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_CallCutsceneObjApplyYSpeed:
   JSR SMW_CutsceneObjApplyYSpeed        ; $2BCE1B
-CODE_2BCE1E:
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_Set0B43:
   LDA.b #$77                            ; $2BCE1E
   SEC                                   ; $2BCE20
   SBC.w $0B41                           ; $2BCE21
   STA.w $0B43                           ; $2BCE24
   JSR SMW_CutsceneDrawAnimTile          ; $2BCE27
-CODE_2BCE2A:
+SMW_Cutscene03_Step04_ScrollLayer1YAccel_CallCutsceneDraw4TileRow:
   JSR SMW_CutsceneDraw4TileRow          ; $2BCE2A
   LDX.b #$14                            ; $2BCE2D
   LDA.b #$A8                            ; $2BCE2F
@@ -2971,33 +2971,33 @@ CODE_2BCE2A:
   SEC                                   ; $2BCE37
   SBC.w $0B41                           ; $2BCE38
   STA.b $01                             ; $2BCE3B
-  BRL CODE_2BCC06                       ; $2BCE3D
-DATA_2BCE40:
+  BRL SMW_CutsceneDraw2x2At0380_Load00  ; $2BCE3D
+SMW_CutsceneDraw4TileRow_OAMTable:
   incbin "!baserom":$15CE40..$15CE48    ; $2BCE40-$2BCE47 (8 bytes)  same bytes as USA $2B:CE40; USA evidence: read at $2B:CE7C LDA $CE40,y; table; emulator reads every byte
 
 SMW_CutsceneDraw4TileRow:
   DEC.w $143F                           ; $2BCE48  $143F timer toggles $1440; 4 tiles from $2BCE40 at X $98.., Y $0B42, OAM $0204
-  BPL CODE_2BCE5A                       ; $2BCE4B
+  BPL SMW_CutsceneDraw4TileRow_Check1440; $2BCE4B
   LDA.b #$05                            ; $2BCE4D
   STA.w $143F                           ; $2BCE4F
   LDA.w $1440                           ; $2BCE52
   EOR.b #$01                            ; $2BCE55
   STA.w $1440                           ; $2BCE57
-CODE_2BCE5A:
+SMW_CutsceneDraw4TileRow_Check1440:
   LDA.b #$98                            ; $2BCE5A
   STA.b $00                             ; $2BCE5C
   LDY.b #$21                            ; $2BCE5E
   LDA.w $1440                           ; $2BCE60
-  BEQ CODE_2BCE67                       ; $2BCE63
+  BEQ SMW_CutsceneDraw4TileRow_SetTemp04; $2BCE63
   LDY.b #$61                            ; $2BCE65
-CODE_2BCE67:
+SMW_CutsceneDraw4TileRow_SetTemp04:
   STY.b $04                             ; $2BCE67
   LDA.w $1440                           ; $2BCE69
   ASL                                   ; $2BCE6C
   ASL                                   ; $2BCE6D
   TAY                                   ; $2BCE6E
   LDX.b #$00                            ; $2BCE6F
-CODE_2BCE71:
+SMW_CutsceneDraw4TileRow_Loop:
   LDA.b $00                             ; $2BCE71
   STA.w $0204,x                         ; $2BCE73
   LDA.w $0B42                           ; $2BCE76
@@ -3024,9 +3024,9 @@ CODE_2BCE71:
   INX                                   ; $2BCE9C
   INX                                   ; $2BCE9D
   CPX.b #$10                            ; $2BCE9E
-  BNE CODE_2BCE71                       ; $2BCEA0
+  BNE SMW_CutsceneDraw4TileRow_Loop     ; $2BCEA0
   RTS                                   ; $2BCEA2
-DATA_2BCEA3:
+SMW_CutsceneDrawAnimTile_OAMTable:
   incbin "!baserom":$15CEA3..$15CEAB    ; $2BCEA3-$2BCEAA (8 bytes)  same bytes as USA $2B:CEA3; USA evidence: read at $2B:CEBE LDA $CEA3,y, $2B:CEC4 LDA $CEA7,y; 2 tables; emulator reads every byte
 
 SMW_CutsceneDrawAnimTile:
@@ -3050,33 +3050,33 @@ SMW_CutsceneDrawAnimTile:
   LDA.b #$02                            ; $2BCECE
   STA.w $0420,x                         ; $2BCED0
   RTS                                   ; $2BCED3
-DATA_2BCED4:
+SMW_Cutscene03_Step06_DropAndAnimObject2_1440Table:
   incbin "!baserom":$15CED4..$15CEE2    ; $2BCED4-$2BCEE1 (14 bytes)  same bytes as USA $2B:CED4; USA evidence: read at $2B:CF1C LDA $CED4,x, $2B:CF22 LDA $CEDB,x; 2 tables; emulator reads every table to its end
 SMW_Cutscene03_Step06_DropAndAnimObject2:
   LDA.w $1440                           ; $2BCEE2  object 2 moves until Y >= $5C, then frame/timer list $2BCED4/$2BCEDB (sound 8; end -> music)
   CMP.b #$02                            ; $2BCEE5
-  BCS CODE_2BCF0F                       ; $2BCEE7
+  BCS SMW_Cutscene03_Step06_DropAndAnimObject2_DecLayer2Command; $2BCEE7
   LDA.b $13                             ; $2BCEE9
   AND.b #$01                            ; $2BCEEB
-  BEQ CODE_2BCEF7                       ; $2BCEED
+  BEQ SMW_Cutscene03_Step06_DropAndAnimObject2_CallCutsceneObjApplyYSpeed; $2BCEED
   LDA.w $1440                           ; $2BCEEF
   EOR.b #$01                            ; $2BCEF2
   STA.w $1440                           ; $2BCEF4
-CODE_2BCEF7:
+SMW_Cutscene03_Step06_DropAndAnimObject2_CallCutsceneObjApplyYSpeed:
   LDX.b #$02                            ; $2BCEF7
   JSR SMW_CutsceneObjApplyYSpeed        ; $2BCEF9
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BCEFC
   LDA.w $0B43                           ; $2BCEFF
   CMP.b #$5C                            ; $2BCF02
-  BCC CODE_2BCF0D                       ; $2BCF04
+  BCC SMW_Cutscene03_Step06_DropAndAnimObject2_Next; $2BCF04
   LDA.b #$02                            ; $2BCF06
   STA.w $1440                           ; $2BCF08
-  BRA CODE_2BCF0F                       ; $2BCF0B
-CODE_2BCF0D:
-  BRA CODE_2BCF38                       ; $2BCF0D
-CODE_2BCF0F:
+  BRA SMW_Cutscene03_Step06_DropAndAnimObject2_DecLayer2Command; $2BCF0B
+SMW_Cutscene03_Step06_DropAndAnimObject2_Next:
+  BRA SMW_Cutscene03_Step06_DropAndAnimObject2_GoToCutsceneDrawObject2Frame; $2BCF0D
+SMW_Cutscene03_Step06_DropAndAnimObject2_DecLayer2Command:
   DEC.w $143F                           ; $2BCF0F
-  BPL CODE_2BCF38                       ; $2BCF12
+  BPL SMW_Cutscene03_Step06_DropAndAnimObject2_GoToCutsceneDrawObject2Frame; $2BCF12
   LDA.w $1447                           ; $2BCF14
   INC                                   ; $2BCF17
   STA.w $1447                           ; $2BCF18
@@ -3086,22 +3086,22 @@ CODE_2BCF0F:
   LDA.w $CEDB,x                         ; $2BCF22
   STA.w $143F                           ; $2BCF25
   CPX.b #$01                            ; $2BCF28
-  BNE CODE_2BCF31                       ; $2BCF2A
+  BNE SMW_Cutscene03_Step06_DropAndAnimObject2_Test; $2BCF2A
   LDA.b #$08                            ; $2BCF2C
   STA.w $1DF9                           ; $2BCF2E
-CODE_2BCF31:
+SMW_Cutscene03_Step06_DropAndAnimObject2_Test:
   CPX.b #$06                            ; $2BCF31
-  BNE CODE_2BCF38                       ; $2BCF33
+  BNE SMW_Cutscene03_Step06_DropAndAnimObject2_GoToCutsceneDrawObject2Frame; $2BCF33
   JSR SMW_CutsceneNextStepStartMusic13  ; $2BCF35
-CODE_2BCF38:
+SMW_Cutscene03_Step06_DropAndAnimObject2_GoToCutsceneDrawObject2Frame:
   BRL SMW_CutsceneDrawObject2Frame      ; $2BCF38
-DATA_2BCF3B:
+SMW_CutsceneDrawObject2Frame_OAMTable:
   incbin "!baserom":$15CF3B..$15CF49    ; $2BCF3B-$2BCF48 (14 bytes)  same bytes as USA $2B:CF3B; USA evidence: read at $2B:CF5E LDA $CF3B,y, $2B:CF64 LDA $CF42,y; 2 tables; emulator reads every byte
 
 SMW_CutsceneDrawObject2Frame:
   LDY.w $1440                           ; $2BCF49  OAM $0204 at $0B52/$0B43, tile/props $2BCF3B/$2BCF42 by $1440 ($FF = none)
   CPY.b #$FF                            ; $2BCF4C
-  BEQ CODE_2BCF71                       ; $2BCF4E
+  BEQ SMW_CutsceneDrawObject2Frame_Return; $2BCF4E
   LDX.b #$04                            ; $2BCF50
   LDA.w $0B52                           ; $2BCF52
   STA.w $0200,x                         ; $2BCF55
@@ -3116,31 +3116,31 @@ SMW_CutsceneDrawObject2Frame:
   LSR                                   ; $2BCF6C
   TAX                                   ; $2BCF6D
   STZ.w $0420,x                         ; $2BCF6E
-CODE_2BCF71:
+SMW_CutsceneDrawObject2Frame_Return:
   RTS                                   ; $2BCF71
 SMW_Cutscene04_Step02_Anim4Frames:
   DEC.w $143F                           ; $2BCF72  $1440 0-3 every 4 frames, then next step
-  BPL CODE_2BCF8B                       ; $2BCF75
+  BPL SMW_Cutscene04_Step02_Anim4Frames_CallCutsceneDrawTileAtAC63; $2BCF75
   LDA.b #$03                            ; $2BCF77
   STA.w $143F                           ; $2BCF79
   INC.w $1440                           ; $2BCF7C
   LDA.w $1440                           ; $2BCF7F
   CMP.b #$04                            ; $2BCF82
-  BNE CODE_2BCF8B                       ; $2BCF84
+  BNE SMW_Cutscene04_Step02_Anim4Frames_CallCutsceneDrawTileAtAC63; $2BCF84
   INC.w $1442                           ; $2BCF86
-  BRA CODE_2BCF90                       ; $2BCF89
-CODE_2BCF8B:
+  BRA SMW_Cutscene04_Step02_Anim4Frames_SetTemp00; $2BCF89
+SMW_Cutscene04_Step02_Anim4Frames_CallCutsceneDrawTileAtAC63:
   LDX.b #$04                            ; $2BCF8B
   JSR SMW_CutsceneDrawTileAtAC63        ; $2BCF8D
-CODE_2BCF90:
+SMW_Cutscene04_Step02_Anim4Frames_SetTemp00:
   LDX.b #$08                            ; $2BCF90
   LDA.b #$A8                            ; $2BCF92
   STA.b $00                             ; $2BCF94
   STA.b $02                             ; $2BCF96
   LDA.b #$5F                            ; $2BCF98
   STA.b $01                             ; $2BCF9A
-  BRL CODE_2BCC06                       ; $2BCF9C
-DATA_2BCF9F:
+  BRL SMW_CutsceneDraw2x2At0380_Load00  ; $2BCF9C
+SMW_CutsceneDrawTileAtAC63_OAMTable:
   incbin "!baserom":$15CF9F..$15CFA3    ; $2BCF9F-$2BCFA2 (4 bytes)  same bytes as USA $2B:CF9F; USA evidence: read at $2B:CFA6 LDA $CF9F,y; table; emulator reads every byte
 
 SMW_CutsceneDrawTileAtAC63:
@@ -3163,86 +3163,86 @@ SMW_CutsceneDrawTileAtAC63:
 SMW_Cutscene04_Step03_WaitScript1445:
   LDA.w $1445                           ; $2BCFC5  waits for $1445 = 3, then 8 frames
   CMP.b #$03                            ; $2BCFC8
-  BEQ CODE_2BCFD3                       ; $2BCFCA
+  BEQ SMW_Cutscene04_Step03_WaitScript1445_DecLayer2Command; $2BCFCA
   LDA.b #$08                            ; $2BCFCC
   STA.w $143F                           ; $2BCFCE
-  BRA CODE_2BCFDB                       ; $2BCFD1
-CODE_2BCFD3:
+  BRA SMW_Cutscene04_Step03_WaitScript1445_Next; $2BCFD1
+SMW_Cutscene04_Step03_WaitScript1445_DecLayer2Command:
   DEC.w $143F                           ; $2BCFD3
-  BPL CODE_2BCFDB                       ; $2BCFD6
+  BPL SMW_Cutscene04_Step03_WaitScript1445_Next; $2BCFD6
   INC.w $1442                           ; $2BCFD8
-CODE_2BCFDB:
-  BRL CODE_2BCF90                       ; $2BCFDB
+SMW_Cutscene04_Step03_WaitScript1445_Next:
+  BRL SMW_Cutscene04_Step02_Anim4Frames_SetTemp00; $2BCFDB
 SMW_CutsceneStep_05:
   LDA.w $1443                           ; $2BCFDE
   ORA.w $144D                           ; $2BCFE1
-  BNE CODE_2BCFF6                       ; $2BCFE4
+  BNE SMW_CutsceneStep_05_Return        ; $2BCFE4
   LDA.b $16                             ; $2BCFE6
   ORA.b $18                             ; $2BCFE8
   AND.b #$C0                            ; $2BCFEA
-  BEQ CODE_2BCFF6                       ; $2BCFEC
+  BEQ SMW_CutsceneStep_05_Return        ; $2BCFEC
   STZ.w $1442                           ; $2BCFEE
   LDA.b #$0B                            ; $2BCFF1
   STA.w $0100                           ; $2BCFF3
-CODE_2BCFF6:
+SMW_CutsceneStep_05_Return:
   RTS                                   ; $2BCFF6
 SMW_CutsceneWaitTextTimerStart:
   LDA.w $1443                           ; $2BCFF7  $1443 set -> INC $1442 and SMW_CutsceneStep_05
-  BEQ CODE_2BD002                       ; $2BCFFA
+  BEQ SMW_CutsceneWaitTextTimerStart_Return; $2BCFFA
   INC.w $1442                           ; $2BCFFC
   BRL SMW_CutsceneStep_05               ; $2BCFFF
-CODE_2BD002:
+SMW_CutsceneWaitTextTimerStart_Return:
   RTS                                   ; $2BD002
 SMW_Cutscene01_Step00_HandleEvents:
   LDA.w $143E                           ; $2BD003  by $143E: 2 = shake layer 1 X + SMW_CutsceneDraw2x2AtPlayer; 1/3 = $3F-frame wait, next step
   CMP.b #$01                            ; $2BD006
-  BEQ CODE_2BD034                       ; $2BD008
+  BEQ SMW_Cutscene01_Step00_HandleEvents_SetLayer2Command; $2BD008
   CMP.b #$02                            ; $2BD00A
-  BEQ CODE_2BD019                       ; $2BD00C
+  BEQ SMW_Cutscene01_Step00_HandleEvents_CheckLayer2Command; $2BD00C
   CMP.b #$03                            ; $2BD00E
-  BEQ CODE_2BD03E                       ; $2BD010
+  BEQ SMW_Cutscene01_Step00_HandleEvents_DecLayer2Command; $2BD010
   LDA.b #$10                            ; $2BD012
   STA.w $143F                           ; $2BD014
-  BRA CODE_2BD046                       ; $2BD017
-CODE_2BD019:
+  BRA SMW_Cutscene01_Step00_HandleEvents_CheckLayer1X; $2BD017
+SMW_Cutscene01_Step00_HandleEvents_CheckLayer2Command:
   LDA.w $143F                           ; $2BD019
   AND.b #$F8                            ; $2BD01C
-  BEQ CODE_2BD023                       ; $2BD01E
+  BEQ SMW_Cutscene01_Step00_HandleEvents_CallJitterLayer1X; $2BD01E
   JSR SMW_CutsceneDraw2x2AtPlayer       ; $2BD020
-CODE_2BD023:
+SMW_Cutscene01_Step00_HandleEvents_CallJitterLayer1X:
   JSR SMW_JitterLayer1X                 ; $2BD023
   DEC.w $143F                           ; $2BD026
-  BPL CODE_2BD046                       ; $2BD029
+  BPL SMW_Cutscene01_Step00_HandleEvents_CheckLayer1X; $2BD029
   STZ.w $143E                           ; $2BD02B
   STZ.b $1A                             ; $2BD02E
   STZ.b $1B                             ; $2BD030
-  BRA CODE_2BD046                       ; $2BD032
-CODE_2BD034:
+  BRA SMW_Cutscene01_Step00_HandleEvents_CheckLayer1X; $2BD032
+SMW_Cutscene01_Step00_HandleEvents_SetLayer2Command:
   LDA.b #$3F                            ; $2BD034
   STA.w $143F                           ; $2BD036
   LDA.b #$03                            ; $2BD039
   STA.w $143E                           ; $2BD03B
-CODE_2BD03E:
+SMW_Cutscene01_Step00_HandleEvents_DecLayer2Command:
   DEC.w $143F                           ; $2BD03E
-  BPL CODE_2BD046                       ; $2BD041
+  BPL SMW_Cutscene01_Step00_HandleEvents_CheckLayer1X; $2BD041
   INC.w $1442                           ; $2BD043
-CODE_2BD046:
+SMW_Cutscene01_Step00_HandleEvents_CheckLayer1X:
   LDX.b #$A8                            ; $2BD046
   LDA.b $1A                             ; $2BD048
-  BEQ CODE_2BD054                       ; $2BD04A
-  BPL CODE_2BD052                       ; $2BD04C
+  BEQ SMW_Cutscene01_Step00_HandleEvents_SetTemp00; $2BD04A
+  BPL SMW_Cutscene01_Step00_HandleEvents_LoadA7; $2BD04C
   LDX.b #$A9                            ; $2BD04E
-  BRA CODE_2BD054                       ; $2BD050
-CODE_2BD052:
+  BRA SMW_Cutscene01_Step00_HandleEvents_SetTemp00; $2BD050
+SMW_Cutscene01_Step00_HandleEvents_LoadA7:
   LDX.b #$A7                            ; $2BD052
-CODE_2BD054:
+SMW_Cutscene01_Step00_HandleEvents_SetTemp00:
   STX.b $00                             ; $2BD054
   STX.b $02                             ; $2BD056
   LDA.b #$5F                            ; $2BD058
   STA.b $01                             ; $2BD05A
   LDX.b #$08                            ; $2BD05C
-  BRL CODE_2BCC06                       ; $2BD05E
-DATA_2BD061:
+  BRL SMW_CutsceneDraw2x2At0380_Load00  ; $2BD05E
+SMW_CutsceneDraw2x2AtPlayer_OAMTable:
   incbin "!baserom":$15D061..$15D069    ; $2BD061-$2BD068 (8 bytes)  same bytes as USA $2B:D061; USA evidence: read at $2B:D087 LDA $D061,y, $2B:D08D LDA $D065,y; 2 tables; emulator reads every byte
 
 SMW_CutsceneDraw2x2AtPlayer:
@@ -3257,7 +3257,7 @@ SMW_CutsceneDraw2x2AtPlayer:
   CLC                                   ; $2BD078
   ADC.b #$10                            ; $2BD079
   STA.b $01                             ; $2BD07B
-CODE_2BD07D:
+SMW_CutsceneDraw2x2AtPlayer_Loop:
   LDA.b $00                             ; $2BD07D
   STA.w $0200,x                         ; $2BD07F
   LDA.b $01                             ; $2BD082
@@ -3279,38 +3279,38 @@ CODE_2BD07D:
   STA.b $00                             ; $2BD0A1
   INY                                   ; $2BD0A3
   CPY.b #$02                            ; $2BD0A4
-  BNE CODE_2BD0B3                       ; $2BD0A6
+  BNE SMW_CutsceneDraw2x2AtPlayer_Test  ; $2BD0A6
   LDA.b $02                             ; $2BD0A8
   STA.b $00                             ; $2BD0AA
   LDA.b $01                             ; $2BD0AC
   CLC                                   ; $2BD0AE
   ADC.b #$08                            ; $2BD0AF
   STA.b $01                             ; $2BD0B1
-CODE_2BD0B3:
+SMW_CutsceneDraw2x2AtPlayer_Test:
   INX                                   ; $2BD0B3
   INX                                   ; $2BD0B4
   INX                                   ; $2BD0B5
   INX                                   ; $2BD0B6
   CPY.b #$04                            ; $2BD0B7
-  BNE CODE_2BD07D                       ; $2BD0B9
+  BNE SMW_CutsceneDraw2x2AtPlayer_Loop  ; $2BD0B9
   RTS                                   ; $2BD0BB
 SMW_Cutscene02_Step00_WaitEvent1:
   LDA.w $143E                           ; $2BD0BC  $143E = 1 -> next step
   CMP.b #$01                            ; $2BD0BF
-  BNE CODE_2BD0C6                       ; $2BD0C1
+  BNE SMW_Cutscene02_Step00_WaitEvent1_Next; $2BD0C1
   INC.w $1442                           ; $2BD0C3
-CODE_2BD0C6:
-  BRL CODE_2BCF90                       ; $2BD0C6
+SMW_Cutscene02_Step00_WaitEvent1_Next:
+  BRL SMW_Cutscene04_Step02_Anim4Frames_SetTemp00; $2BD0C6
 SMW_Cutscene05_Step00_WaitEventThenMusic:
   LDA.w $143E                           ; $2BD0C9  $143E != 0 -> SMW_CutsceneNextStepStartMusic13
-  BEQ CODE_2BD0D1                       ; $2BD0CC
+  BEQ SMW_Cutscene05_Step00_WaitEventThenMusic_Return; $2BD0CC
   JSR SMW_CutsceneNextStepStartMusic13  ; $2BD0CE
-CODE_2BD0D1:
+SMW_Cutscene05_Step00_WaitEventThenMusic_Return:
   RTS                                   ; $2BD0D1
 SMW_Cutscene06_Step00_IncLayer1Y:
   LDA.w $143E                           ; $2BD0D2  $143E = 1: layer 1 Y ($1C) speed 8 until >= 9; $1447 = $28
   CMP.b #$01                            ; $2BD0D5
-  BNE CODE_2BD107                       ; $2BD0D7
+  BNE SMW_Cutscene06_Step00_IncLayer1Y_Return; $2BD0D7
   LDX.b #$00                            ; $2BD0D9
   LDA.b $1C                             ; $2BD0DB
   STA.w $0B41,x                         ; $2BD0DD
@@ -3320,40 +3320,40 @@ SMW_Cutscene06_Step00_IncLayer1Y:
   STA.w $0B05,x                         ; $2BD0E7
   JSR SMW_CutsceneObjApplyYSpeed        ; $2BD0EA
   LDA.w $0B41,x                         ; $2BD0ED
-  BEQ CODE_2BD100                       ; $2BD0F0
+  BEQ SMW_Cutscene06_Step00_IncLayer1Y_SetLayer1Y; $2BD0F0
   CMP.b #$09                            ; $2BD0F2
-  BCC CODE_2BD100                       ; $2BD0F4
+  BCC SMW_Cutscene06_Step00_IncLayer1Y_SetLayer1Y; $2BD0F4
   INC.w $1442                           ; $2BD0F6
   LDA.b #$28                            ; $2BD0F9
   STA.w $1447                           ; $2BD0FB
-  BRA CODE_2BD107                       ; $2BD0FE
-CODE_2BD100:
+  BRA SMW_Cutscene06_Step00_IncLayer1Y_Return; $2BD0FE
+SMW_Cutscene06_Step00_IncLayer1Y_SetLayer1Y:
   STA.b $1C                             ; $2BD100
   LDA.w $0B5F,x                         ; $2BD102
   STA.b $1D                             ; $2BD105
-CODE_2BD107:
+SMW_Cutscene06_Step00_IncLayer1Y_Return:
   RTS                                   ; $2BD107
 SMW_Cutscene06_Step01_ArcLayer1Scroll:
   LDA.w $143E                           ; $2BD108  $143E = 2: layer 1 X speed $E8, Y speed $1447 counting down to $C8; then sound $1A
   CMP.b #$02                            ; $2BD10B
-  BNE CODE_2BD16E                       ; $2BD10D
+  BNE SMW_Cutscene06_Step01_ArcLayer1Scroll_Return; $2BD10D
   DEC.w $1447                           ; $2BD10F
   LDA.w $1447                           ; $2BD112
-  BMI CODE_2BD11E                       ; $2BD115
+  BMI SMW_Cutscene06_Step01_ArcLayer1Scroll_Check1447; $2BD115
   CMP.b #$24                            ; $2BD117
-  BCC CODE_2BD11E                       ; $2BD119
+  BCC SMW_Cutscene06_Step01_ArcLayer1Scroll_Check1447; $2BD119
   JSR SMW_CutsceneDraw2x2AtPlayer       ; $2BD11B
-CODE_2BD11E:
+SMW_Cutscene06_Step01_ArcLayer1Scroll_Check1447:
   LDA.w $1447                           ; $2BD11E
   CMP.b #$C8                            ; $2BD121
-  BNE CODE_2BD133                       ; $2BD123
+  BNE SMW_Cutscene06_Step01_ArcLayer1Scroll_Set0B41; $2BD123
   LDA.b #$40                            ; $2BD125
   STA.w $143F                           ; $2BD127
   LDA.b #$1A                            ; $2BD12A
   STA.w $1DFC                           ; $2BD12C
   INC.w $1442                           ; $2BD12F
   RTS                                   ; $2BD132
-CODE_2BD133:
+SMW_Cutscene06_Step01_ArcLayer1Scroll_Set0B41:
   LDX.b #$00                            ; $2BD133
   LDA.b $1C                             ; $2BD135
   STA.w $0B41,x                         ; $2BD137
@@ -3377,40 +3377,40 @@ CODE_2BD133:
   STA.b $1A                             ; $2BD167
   LDA.w $0B6E,x                         ; $2BD169
   STA.b $1B                             ; $2BD16C
-CODE_2BD16E:
+SMW_Cutscene06_Step01_ArcLayer1Scroll_Return:
   RTS                                   ; $2BD16E
 SMW_Cutscene06_Step02_ShakeLayer2Y:
   LDA.b $13                             ; $2BD16F  $20 +/-1 for $143F frames, then 0
   AND.b #$02                            ; $2BD171
-  BEQ CODE_2BD183                       ; $2BD173
+  BEQ SMW_Cutscene06_Step02_ShakeLayer2Y_SetLayer2Y; $2BD173
   REP.b #$20                            ; $2BD175
   LDA.b $20                             ; $2BD177
   SEC                                   ; $2BD179
   SBC.w #$0001                          ; $2BD17A
   STA.b $20                             ; $2BD17D
   SEP.b #$20                            ; $2BD17F
-  BRA CODE_2BD18F                       ; $2BD181
-CODE_2BD183:
+  BRA SMW_Cutscene06_Step02_ShakeLayer2Y_DecLayer2Command; $2BD181
+SMW_Cutscene06_Step02_ShakeLayer2Y_SetLayer2Y:
   REP.b #$20                            ; $2BD183
   LDA.b $20                             ; $2BD185
   CLC                                   ; $2BD187
   ADC.w #$0001                          ; $2BD188
   STA.b $20                             ; $2BD18B
   SEP.b #$20                            ; $2BD18D
-CODE_2BD18F:
+SMW_Cutscene06_Step02_ShakeLayer2Y_DecLayer2Command:
   DEC.w $143F                           ; $2BD18F
-  BPL CODE_2BD19B                       ; $2BD192
+  BPL SMW_Cutscene06_Step02_ShakeLayer2Y_Return; $2BD192
   STZ.b $20                             ; $2BD194
   STZ.b $21                             ; $2BD196
   INC.w $1442                           ; $2BD198
-CODE_2BD19B:
+SMW_Cutscene06_Step02_ShakeLayer2Y_Return:
   RTS                                   ; $2BD19B
 SMW_Cutscene06_Step03_WaitEvent3ThenMusic:
   LDA.w $143E                           ; $2BD19C  $143E = 3 -> SMW_CutsceneNextStepStartMusic13
   CMP.b #$03                            ; $2BD19F
-  BNE CODE_2BD1A6                       ; $2BD1A1
+  BNE SMW_Cutscene06_Step03_WaitEvent3ThenMusic_Return; $2BD1A1
   JSR SMW_CutsceneNextStepStartMusic13  ; $2BD1A3
-CODE_2BD1A6:
+SMW_Cutscene06_Step03_WaitEvent3ThenMusic_Return:
   RTS                                   ; $2BD1A6
 SMW_CutsceneStripeD1A7:
   incbin "!baserom":$15D1A7..$15D1D0    ; $2BD1A7-$2BD1CF (41 bytes)  same bytes as USA $2B:D1A7; USA evidence: 41 bytes copied to the stripe buffer at $2B:D1D9 (Y = $28..0)
@@ -3421,12 +3421,12 @@ SMW_CutsceneAppendStripe_D1A7:
   CLC                                   ; $2BD1D3
   ADC.l $7F837B                         ; $2BD1D4
   TAX                                   ; $2BD1D8
-CODE_2BD1D9:
+SMW_CutsceneAppendStripe_D1A7_Loop:
   LDA.w $D1A7,y                         ; $2BD1D9
   STA.l $7F837D,x                       ; $2BD1DC
   DEX                                   ; $2BD1E0
   DEY                                   ; $2BD1E1
-  BPL CODE_2BD1D9                       ; $2BD1E2
+  BPL SMW_CutsceneAppendStripe_D1A7_Loop; $2BD1E2
   LDA.b #$28                            ; $2BD1E4
   CLC                                   ; $2BD1E6
   ADC.l $7F837B                         ; $2BD1E7
@@ -3445,12 +3445,12 @@ SMW_CutsceneAppendStripe_D1F0:
   CLC                                   ; $2BD236
   ADC.l $7F837B                         ; $2BD237
   TAX                                   ; $2BD23B
-CODE_2BD23C:
+SMW_CutsceneAppendStripe_D1F0_Loop:
   LDA.w $D1F0,y                         ; $2BD23C
   STA.l $7F837D,x                       ; $2BD23F
   DEX                                   ; $2BD243
   DEY                                   ; $2BD244
-  BPL CODE_2BD23C                       ; $2BD245
+  BPL SMW_CutsceneAppendStripe_D1F0_Loop; $2BD245
   LDA.b #$0C                            ; $2BD247
   CLC                                   ; $2BD249
   ADC.l $7F837B                         ; $2BD24A
@@ -3475,22 +3475,22 @@ CODE_2BD23C:
   STA.l $7F8383,x                       ; $2BD273
   SEP.b #$20                            ; $2BD277
   CPY.b #$1C                            ; $2BD279
-  BNE CODE_2BD282                       ; $2BD27B
+  BNE SMW_CutsceneAppendStripe_D1F0_Return; $2BD27B
   LDA.b #$01                            ; $2BD27D
   STA.w $1444                           ; $2BD27F
-CODE_2BD282:
+SMW_CutsceneAppendStripe_D1F0_Return:
   RTS                                   ; $2BD282
 
 SMW_JitterLayer1X:
   REP.b #$20                            ; $2BD283  $1A alternately +1 / -1 by frame parity
   LDA.b $13                             ; $2BD285
   AND.w #$0001                          ; $2BD287
-  BEQ CODE_2BD290                       ; $2BD28A
+  BEQ SMW_JitterLayer1X_DecLayer1X      ; $2BD28A
   INC.b $1A                             ; $2BD28C
-  BRA CODE_2BD292                       ; $2BD28E
-CODE_2BD290:
+  BRA SMW_JitterLayer1X_Return          ; $2BD28E
+SMW_JitterLayer1X_DecLayer1X:
   DEC.b $1A                             ; $2BD290
-CODE_2BD292:
+SMW_JitterLayer1X_Return:
   SEP.b #$20                            ; $2BD292
   RTS                                   ; $2BD294
 SMW_CutsceneStep_01:
@@ -3529,9 +3529,9 @@ SMW_Cutscene04_Step01_StartTileAnim:
   BRL SMW_Cutscene04_Step02_Anim4Frames ; $2BD2E3
 SMW_Cutscene03_Step05_WaitThenInitObject2:
   DEC.w $143F                           ; $2BD2E6  after $143F: object 2 at X $90 Y $0F, speeds $08/$FF
-  BMI CODE_2BD2EC                       ; $2BD2E9
+  BMI SMW_Cutscene03_Step05_WaitThenInitObject2_CallCutsceneClearObjFractions; $2BD2E9
   RTS                                   ; $2BD2EB
-CODE_2BD2EC:
+SMW_Cutscene03_Step05_WaitThenInitObject2_CallCutsceneClearObjFractions:
   JSR SMW_CutsceneClearObjFractions     ; $2BD2EC
   LDA.b #$0F                            ; $2BD2EF
   STA.w $0B43                           ; $2BD2F1
@@ -3581,10 +3581,10 @@ SMW_CutsceneObjApplyYSpeed:
   LSR                                   ; $2BD34F
   CMP.b #$08                            ; $2BD350
   LDY.b #$00                            ; $2BD352
-  BCC CODE_2BD359                       ; $2BD354
+  BCC SMW_CutsceneObjApplyYSpeed_Set0B41; $2BD354
   ORA.b #$F0                            ; $2BD356
   DEY                                   ; $2BD358
-CODE_2BD359:
+SMW_CutsceneObjApplyYSpeed_Set0B41:
   PLP                                   ; $2BD359
   ADC.w $0B41,x                         ; $2BD35A
   STA.w $0B41,x                         ; $2BD35D
@@ -3611,21 +3611,21 @@ SMW_CutsceneClearObjFractions:
   STZ.w $0B34                           ; $2BD37F
   STZ.w $0B34                           ; $2BD382
   RTS                                   ; $2BD385
-DATA_2BD386:
+SMW_Cutscene02_SpawnParticleAtPlayer_0B05Table:
   incbin "!baserom":$15D386..$15D3A6    ; $2BD386-$2BD3A5 (32 bytes)  same bytes as USA $2B:D386; USA evidence: read at $2B:D3C5 LDA $D386,x, $2B:D3CB LDA $D396,x; 2 tables, each to the next table; emulator reads 16 of 32 bytes
 
 SMW_Cutscene02_SpawnParticleAtPlayer:
   LDA.w $1445                           ; $2BD3A6  even frames: free slot $0E..$04 ($0B8C), speeds $2BD386/$2BD396, at $94+$18/$96+$20, sound 7
   DEC                                   ; $2BD3A9
   CMP.b #$E7                            ; $2BD3AA
-  BCS CODE_2BD3F3                       ; $2BD3AC
+  BCS SMW_Cutscene02_SpawnParticleAtPlayer_Return; $2BD3AC
   LDA.b $13                             ; $2BD3AE
   AND.b #$01                            ; $2BD3B0
-  BNE CODE_2BD3F3                       ; $2BD3B2
+  BNE SMW_Cutscene02_SpawnParticleAtPlayer_Return; $2BD3B2
   LDX.b #$0E                            ; $2BD3B4
-CODE_2BD3B6:
+SMW_Cutscene02_SpawnParticleAtPlayer_Loop:
   LDA.w $0B8C,x                         ; $2BD3B6
-  BNE CODE_2BD3EE                       ; $2BD3B9
+  BNE SMW_Cutscene02_SpawnParticleAtPlayer_Test; $2BD3B9
   LDA.b #$01                            ; $2BD3BB
   STA.w $0B8C,x                         ; $2BD3BD
   LDA.b #$04                            ; $2BD3C0
@@ -3644,53 +3644,53 @@ CODE_2BD3B6:
   STA.w $0B41,x                         ; $2BD3DE
   LDA.b $13                             ; $2BD3E1
   AND.b #$02                            ; $2BD3E3
-  BNE CODE_2BD3F3                       ; $2BD3E5
+  BNE SMW_Cutscene02_SpawnParticleAtPlayer_Return; $2BD3E5
   LDA.b #$07                            ; $2BD3E7
   STA.w $1DFC                           ; $2BD3E9
-  BRA CODE_2BD3F3                       ; $2BD3EC
-CODE_2BD3EE:
+  BRA SMW_Cutscene02_SpawnParticleAtPlayer_Return; $2BD3EC
+SMW_Cutscene02_SpawnParticleAtPlayer_Test:
   DEX                                   ; $2BD3EE
   CPX.b #$03                            ; $2BD3EF
-  BNE CODE_2BD3B6                       ; $2BD3F1
-CODE_2BD3F3:
+  BNE SMW_Cutscene02_SpawnParticleAtPlayer_Loop; $2BD3F1
+SMW_Cutscene02_SpawnParticleAtPlayer_Return:
   RTS                                   ; $2BD3F3
 
 SMW_Cutscene02_UpdateDrawParticles:
   LDX.b #$0E                            ; $2BD3F4  gravity $0B7D up to $40, move, free at Y >= $80, OAM $0214.. (X >= $50)
-CODE_2BD3F6:
+SMW_Cutscene02_UpdateDrawParticles_Loop:
   LDA.w $0B8C,x                         ; $2BD3F6
-  BEQ CODE_2BD41B                       ; $2BD3F9
+  BEQ SMW_Cutscene02_UpdateDrawParticles_Test; $2BD3F9
   LDA.w $0B05,x                         ; $2BD3FB
-  BMI CODE_2BD404                       ; $2BD3FE
+  BMI SMW_Cutscene02_UpdateDrawParticles_Set0B05; $2BD3FE
   CMP.b #$40                            ; $2BD400
-  BCS CODE_2BD40B                       ; $2BD402
-CODE_2BD404:
+  BCS SMW_Cutscene02_UpdateDrawParticles_CallCutsceneObjApplyYSpeed; $2BD402
+SMW_Cutscene02_UpdateDrawParticles_Set0B05:
   CLC                                   ; $2BD404
   ADC.w $0B7D,x                         ; $2BD405
   STA.w $0B05,x                         ; $2BD408
-CODE_2BD40B:
+SMW_Cutscene02_UpdateDrawParticles_CallCutsceneObjApplyYSpeed:
   JSR SMW_CutsceneObjApplyYSpeed        ; $2BD40B
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BD40E
   LDA.w $0B41,x                         ; $2BD411
   CMP.b #$80                            ; $2BD414
-  BCC CODE_2BD41B                       ; $2BD416
+  BCC SMW_Cutscene02_UpdateDrawParticles_Test; $2BD416
   STZ.w $0B8C,x                         ; $2BD418
-CODE_2BD41B:
+SMW_Cutscene02_UpdateDrawParticles_Test:
   DEX                                   ; $2BD41B
   CPX.b #$03                            ; $2BD41C
-  BNE CODE_2BD3F6                       ; $2BD41E
-  BRL CODE_2BD425                       ; $2BD420
-DATA_2BD423:
+  BNE SMW_Cutscene02_UpdateDrawParticles_Loop; $2BD41E
+  BRL SMW_Cutscene02_UpdateDrawParticles_Load0E; $2BD420
+SMW_Cutscene02_UpdateDrawParticles_OAMTable:
   incbin "!baserom":$15D423..$15D425    ; $2BD423-$2BD424 (2 bytes)  same bytes as USA $2B:D423; USA evidence: read at $2B:D445 LDA $D423,y; table; emulator reads every byte
-CODE_2BD425:
+SMW_Cutscene02_UpdateDrawParticles_Load0E:
   LDY.b #$0E                            ; $2BD425
   LDX.b #$14                            ; $2BD427
-CODE_2BD429:
+SMW_Cutscene02_UpdateDrawParticles_Loop_2:
   LDA.w $0B8C,y                         ; $2BD429
-  BEQ CODE_2BD45A                       ; $2BD42C
+  BEQ SMW_Cutscene02_UpdateDrawParticles_Test_2; $2BD42C
   LDA.w $0B50,y                         ; $2BD42E
   CMP.b #$50                            ; $2BD431
-  BCC CODE_2BD45A                       ; $2BD433
+  BCC SMW_Cutscene02_UpdateDrawParticles_Test_2; $2BD433
   STA.w $0200,x                         ; $2BD435
   LDA.w $0B41,y                         ; $2BD438
   STA.w $0201,x                         ; $2BD43B
@@ -3711,19 +3711,19 @@ CODE_2BD429:
   TAX                                   ; $2BD455
   STZ.w $0420,x                         ; $2BD456
   PLX                                   ; $2BD459
-CODE_2BD45A:
+SMW_Cutscene02_UpdateDrawParticles_Test_2:
   INX                                   ; $2BD45A
   INX                                   ; $2BD45B
   INX                                   ; $2BD45C
   INX                                   ; $2BD45D
   DEY                                   ; $2BD45E
   CPY.b #$03                            ; $2BD45F
-  BNE CODE_2BD429                       ; $2BD461
+  BNE SMW_Cutscene02_UpdateDrawParticles_Loop_2; $2BD461
   RTS                                   ; $2BD463
-DATA_2BD464:
+SMW_CutsceneDrawTilesAtPlayer_OAMTable:
 ; data, 32 bytes (extent guessed); from read at $2BD4CA
   incbin "!baserom":$15D464..$15D484    ; $2BD464-$2BD483 (32 bytes)  same bytes as USA $2B:D464; USA evidence: read at $2B:D4BD LDA $D484,y, $2B:D4CA LDA $D464,y; 2 tables, each to the next table; emulator reads 35 of 64 bytes
-DATA_2BD484:
+SMW_CutsceneDrawTilesAtPlayer_Table:
 ; data, 32 bytes (extent guessed); from read at $2BD4BD
   incbin "!baserom":$15D484..$15D4A4    ; $2BD484-$2BD4A3 (32 bytes)
 
@@ -3733,9 +3733,9 @@ SMW_CutsceneDrawTilesAtPlayer:
   PLB                                   ; $2BD4A6
   LDX.b #$00                            ; $2BD4A7
   LDA.b $19                             ; $2BD4A9
-  BNE CODE_2BD4AF                       ; $2BD4AB
+  BNE SMW_CutsceneDrawTilesAtPlayer_SetTemp02; $2BD4AB
   LDX.b #$08                            ; $2BD4AD
-CODE_2BD4AF:
+SMW_CutsceneDrawTilesAtPlayer_SetTemp02:
   STX.b $02                             ; $2BD4AF
   LDX.b #$40                            ; $2BD4B1
   LDA.b #$02                            ; $2BD4B3
@@ -3744,14 +3744,14 @@ CODE_2BD4AF:
   ASL                                   ; $2BD4BA
   ASL                                   ; $2BD4BB
   TAY                                   ; $2BD4BC
-CODE_2BD4BD:
-  LDA.w DATA_2BD484,y                   ; $2BD4BD
+SMW_CutsceneDrawTilesAtPlayer_Loop:
+  LDA.w SMW_CutsceneDrawTilesAtPlayer_Table,y; $2BD4BD
   CMP.b #$80                            ; $2BD4C0
-  BEQ CODE_2BD4ED                       ; $2BD4C2
+  BEQ SMW_CutsceneDrawTilesAtPlayer_CheckTemp00; $2BD4C2
   CLC                                   ; $2BD4C4
   ADC.b $94                             ; $2BD4C5
   STA.w $0200,x                         ; $2BD4C7
-  LDA.w DATA_2BD464,y                   ; $2BD4CA
+  LDA.w SMW_CutsceneDrawTilesAtPlayer_OAMTable,y; $2BD4CA
   CLC                                   ; $2BD4CD
   ADC.b $96                             ; $2BD4CE
   CLC                                   ; $2BD4D0
@@ -3772,21 +3772,21 @@ CODE_2BD4BD:
   INX                                   ; $2BD4EA
   INX                                   ; $2BD4EB
   INX                                   ; $2BD4EC
-CODE_2BD4ED:
+SMW_CutsceneDrawTilesAtPlayer_CheckTemp00:
   INY                                   ; $2BD4ED
   DEC.b $00                             ; $2BD4EE
-  BPL CODE_2BD4BD                       ; $2BD4F0
+  BPL SMW_CutsceneDrawTilesAtPlayer_Loop; $2BD4F0
   PLB                                   ; $2BD4F2
   RTL                                   ; $2BD4F3
-DATA_2BD4F4:
+SMW_Cutscene04_DrawRisingTileAtPlayer_OAMTable:
   incbin "!baserom":$15D4F4..$15D4F8    ; $2BD4F4-$2BD4F7 (4 bytes)  same bytes as USA $2B:D4F4; USA evidence: read at $2B:D544 LDA $D4F4,y, $2B:D5B3 LDA $D4F4,y; table; emulator reads every byte
 
 SMW_Cutscene04_DrawRisingTileAtPlayer:
   LDA.w $1446                           ; $2BD4F8  while $1446: object 2 Y speed $FD for $0D px, tile $2BD4F4 at the player, OAM $0234
-  BNE CODE_2BD502                       ; $2BD4FB
+  BNE SMW_Cutscene04_DrawRisingTileAtPlayer_Set0B05; $2BD4FB
   STZ.w $0B43                           ; $2BD4FD
-  BRA CODE_2BD556                       ; $2BD500
-CODE_2BD502:
+  BRA SMW_Cutscene04_DrawRisingTileAtPlayer_Return; $2BD500
+SMW_Cutscene04_DrawRisingTileAtPlayer_Set0B05:
   LDX.b #$02                            ; $2BD502
   LDA.b #$FD                            ; $2BD504
   STA.w $0B05,x                         ; $2BD506
@@ -3795,15 +3795,15 @@ CODE_2BD502:
   EOR.b #$FF                            ; $2BD50F
   INC                                   ; $2BD511
   CMP.b #$0D                            ; $2BD512
-  BCC CODE_2BD51B                       ; $2BD514
+  BCC SMW_Cutscene04_DrawRisingTileAtPlayer_CheckPowerup; $2BD514
   STZ.w $1446                           ; $2BD516
-  BRA CODE_2BD556                       ; $2BD519
-CODE_2BD51B:
+  BRA SMW_Cutscene04_DrawRisingTileAtPlayer_Return; $2BD519
+SMW_Cutscene04_DrawRisingTileAtPlayer_CheckPowerup:
   LDX.b #$00                            ; $2BD51B
   LDA.b $19                             ; $2BD51D
-  BNE CODE_2BD523                       ; $2BD51F
+  BNE SMW_Cutscene04_DrawRisingTileAtPlayer_SetOAM; $2BD51F
   LDX.b #$08                            ; $2BD521
-CODE_2BD523:
+SMW_Cutscene04_DrawRisingTileAtPlayer_SetOAM:
   STX.b $00                             ; $2BD523
   LDX.b #$34                            ; $2BD525
   LDA.b #$04                            ; $2BD527
@@ -3831,15 +3831,15 @@ CODE_2BD523:
   LSR                                   ; $2BD551
   TAX                                   ; $2BD552
   STZ.w $0420,x                         ; $2BD553
-CODE_2BD556:
+SMW_Cutscene04_DrawRisingTileAtPlayer_Return:
   RTS                                   ; $2BD556
 SMW_Cutscene01_Step03_MoveTileFromPlayer:
   LDA.w $1446                           ; $2BD557  waits for $1446; object 3 speeds 6/1 for $0D px, tile at the player; then next step
-  BNE CODE_2BD564                       ; $2BD55A
+  BNE SMW_Cutscene01_Step03_MoveTileFromPlayer_Set0B14; $2BD55A
   STZ.w $0B44                           ; $2BD55C
   STZ.w $0B53                           ; $2BD55F
-  BRA CODE_2BD5C5                       ; $2BD562
-CODE_2BD564:
+  BRA SMW_Cutscene01_Step03_MoveTileFromPlayer_Return; $2BD562
+SMW_Cutscene01_Step03_MoveTileFromPlayer_Set0B14:
   LDX.b #$03                            ; $2BD564
   LDA.b #$06                            ; $2BD566
   STA.w $0B14,x                         ; $2BD568
@@ -3849,17 +3849,17 @@ CODE_2BD564:
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BD573
   LDA.w $0B50,x                         ; $2BD576
   CMP.b #$0D                            ; $2BD579
-  BCC CODE_2BD585                       ; $2BD57B
+  BCC SMW_Cutscene01_Step03_MoveTileFromPlayer_CheckPowerup; $2BD57B
   STZ.w $1446                           ; $2BD57D
   INC.w $1442                           ; $2BD580
-  BRA CODE_2BD5C5                       ; $2BD583
-CODE_2BD585:
+  BRA SMW_Cutscene01_Step03_MoveTileFromPlayer_Return; $2BD583
+SMW_Cutscene01_Step03_MoveTileFromPlayer_CheckPowerup:
   LDX.b #$0F                            ; $2BD585
   LDY.b #$0C                            ; $2BD587
   LDA.b $19                             ; $2BD589
-  BNE CODE_2BD58F                       ; $2BD58B
+  BNE SMW_Cutscene01_Step03_MoveTileFromPlayer_SetOAM; $2BD58B
   LDX.b #$13                            ; $2BD58D
-CODE_2BD58F:
+SMW_Cutscene01_Step03_MoveTileFromPlayer_SetOAM:
   STX.b $00                             ; $2BD58F
   STY.b $01                             ; $2BD591
   LDX.b #$34                            ; $2BD593
@@ -3888,7 +3888,7 @@ CODE_2BD58F:
   LSR                                   ; $2BD5C0
   TAX                                   ; $2BD5C1
   STZ.w $0420,x                         ; $2BD5C2
-CODE_2BD5C5:
+SMW_Cutscene01_Step03_MoveTileFromPlayer_Return:
   RTS                                   ; $2BD5C5
 
 SMW_CutsceneNextStepStartMusic13:
@@ -3902,36 +3902,36 @@ SMW_CutsceneStartMusic13:
   LDA.b #$13                            ; $2BD5D3
   STA.w $1DFB                           ; $2BD5D5
   RTS                                   ; $2BD5D8
-DATA_2BD5D9:
+SMW_Cutscene02_DrawItemByPlayerPose_13E0Table:
   incbin "!baserom":$15D5D9..$15D65B    ; $2BD5D9-$2BD65A (130 bytes)  same bytes as USA $2B:D5D9; USA evidence: read at $2B:D67A LDA $D5D6,x, $2B:D682 LDA $D5E9,x, $2B:D693 EOR $D5FC,x, $2B:D6A4 ADC $D635,x and 1 more; 4 tables, each to the next table; emulator reads 88 of 130 bytes
 
 SMW_Cutscene02_DrawItemByPlayerPose:
   LDA.w $144A                           ; $2BD65B  $144A >= 2: pose $13E0 from $2BD5D6 while $1445 counts; one 16x16 tile at the player by pose
   LSR                                   ; $2BD65E
-  BEQ CODE_2BD6C3                       ; $2BD65F
+  BEQ SMW_Cutscene02_DrawItemByPlayerPose_Return; $2BD65F
   LDA.w $1445                           ; $2BD661
-  BNE CODE_2BD66B                       ; $2BD664
+  BNE SMW_Cutscene02_DrawItemByPlayerPose_Dec1445; $2BD664
   LDX.w $13DB                           ; $2BD666
-  BRA CODE_2BD680                       ; $2BD669
-CODE_2BD66B:
+  BRA SMW_Cutscene02_DrawItemByPlayerPose_CheckTable; $2BD669
+SMW_Cutscene02_DrawItemByPlayerPose_Dec1445:
   DEC.w $1445                           ; $2BD66B
   CMP.b #$F0                            ; $2BD66E
-  BCC CODE_2BD674                       ; $2BD670
+  BCC SMW_Cutscene02_DrawItemByPlayerPose_Set13E0; $2BD670
   LDA.b #$0F                            ; $2BD672
-CODE_2BD674:
+SMW_Cutscene02_DrawItemByPlayerPose_Set13E0:
   AND.b #$0F                            ; $2BD674
   CLC                                   ; $2BD676
   ADC.b #$03                            ; $2BD677
   TAX                                   ; $2BD679
   LDA.w $D5D6,x                         ; $2BD67A
   STA.w $13E0                           ; $2BD67D
-CODE_2BD680:
+SMW_Cutscene02_DrawItemByPlayerPose_CheckTable:
   LDY.b #$00                            ; $2BD680
   LDA.w $D5E9,x                         ; $2BD682
   LSR                                   ; $2BD685
-  BCC CODE_2BD68A                       ; $2BD686
+  BCC SMW_Cutscene02_DrawItemByPlayerPose_SetOAM; $2BD686
   LDY.b #$30                            ; $2BD688
-CODE_2BD68A:
+SMW_Cutscene02_DrawItemByPlayerPose_SetOAM:
   ASL                                   ; $2BD68A
   STA.w $02FE,y                         ; $2BD68B
   LDA.b $76                             ; $2BD68E
@@ -3944,19 +3944,19 @@ CODE_2BD68A:
   ASL                                   ; $2BD69A
   TAX                                   ; $2BD69B
   LDA.b $19                             ; $2BD69C
-  BEQ CODE_2BD6A1                       ; $2BD69E
+  BEQ SMW_Cutscene02_DrawItemByPlayerPose_SetOAM_2; $2BD69E
   INX                                   ; $2BD6A0
-CODE_2BD6A1:
+SMW_Cutscene02_DrawItemByPlayerPose_SetOAM_2:
   LDA.b $96                             ; $2BD6A1
   CLC                                   ; $2BD6A3
   ADC.w $D635,x                         ; $2BD6A4
   STA.w $02FD,y                         ; $2BD6A7
   LDA.w $D60F,x                         ; $2BD6AA
   LDX.b $76                             ; $2BD6AD
-  BNE CODE_2BD6B4                       ; $2BD6AF
+  BNE SMW_Cutscene02_DrawItemByPlayerPose_SetOAM_3; $2BD6AF
   EOR.b #$FF                            ; $2BD6B1
   INC                                   ; $2BD6B3
-CODE_2BD6B4:
+SMW_Cutscene02_DrawItemByPlayerPose_SetOAM_3:
   CLC                                   ; $2BD6B4
   ADC.b $94                             ; $2BD6B5
   STA.w $02FC,y                         ; $2BD6B7
@@ -3966,29 +3966,29 @@ CODE_2BD6B4:
   TAY                                   ; $2BD6BD
   LDA.b #$02                            ; $2BD6BE
   STA.w $045F,y                         ; $2BD6C0
-CODE_2BD6C3:
+SMW_Cutscene02_DrawItemByPlayerPose_Return:
   RTS                                   ; $2BD6C3
-DATA_2BD6C4:
+SMW_Cutscene05_DrawItemTiles_Temp00Table:
   incbin "!baserom":$15D6C4..$15D6EC    ; $2BD6C4-$2BD6EB (40 bytes)  same bytes as USA $2B:D6C4; USA evidence: read at $2B:D70B LDA $D6C4,y, $2B:D710 LDA $D6CA,y, $2B:D727 ADC $D6D0,x, $2B:D73A ADC $D6D3,x and 4 more; 8 tables, each to the next table; emulator reads 30 of 40 bytes
 
 SMW_Cutscene05_DrawItemTiles:
   LDA.w $144A                           ; $2BD6EC  $144A >= 2: 3 tiles at the player by $13DB, or (while $1446) a column of tiles $AC/$AE and stripe updates
   LSR                                   ; $2BD6EF
-  BEQ CODE_2BD751                       ; $2BD6F0
+  BEQ SMW_Cutscene05_DrawItemTiles_Return; $2BD6F0
   LDY.b #$04                            ; $2BD6F2
   LDA.b #$02                            ; $2BD6F4
-CODE_2BD6F6:
+SMW_Cutscene05_DrawItemTiles_Loop:
   STA.w $0470,y                         ; $2BD6F6
   DEY                                   ; $2BD6F9
-  BPL CODE_2BD6F6                       ; $2BD6FA
+  BPL SMW_Cutscene05_DrawItemTiles_Loop ; $2BD6FA
   LDA.w $1446                           ; $2BD6FC
-  BNE CODE_2BD752                       ; $2BD6FF
+  BNE SMW_Cutscene05_DrawItemTiles_Test ; $2BD6FF
   LDA.w $13DB                           ; $2BD701
   ASL                                   ; $2BD704
   LDY.b $19                             ; $2BD705
-  BEQ CODE_2BD70A                       ; $2BD707
+  BEQ SMW_Cutscene05_DrawItemTiles_SetTemp00; $2BD707
   INC                                   ; $2BD709
-CODE_2BD70A:
+SMW_Cutscene05_DrawItemTiles_SetTemp00:
   TAY                                   ; $2BD70A
   LDA.w $D6C4,y                         ; $2BD70B
   STA.b $00                             ; $2BD70E
@@ -4001,7 +4001,7 @@ CODE_2BD70A:
   EOR.b #$61                            ; $2BD71A
   STA.b $02                             ; $2BD71C
   LDX.b #$02                            ; $2BD71E
-CODE_2BD720:
+SMW_Cutscene05_DrawItemTiles_Loop_2:
   TXA                                   ; $2BD720
   ASL                                   ; $2BD721
   ASL                                   ; $2BD722
@@ -4010,10 +4010,10 @@ CODE_2BD720:
   CLC                                   ; $2BD726
   ADC.w $D6D0,x                         ; $2BD727
   BIT.b $02                             ; $2BD72A
-  BVC CODE_2BD731                       ; $2BD72C
+  BVC SMW_Cutscene05_DrawItemTiles_SetOAM; $2BD72C
   EOR.b #$FF                            ; $2BD72E
   INC                                   ; $2BD730
-CODE_2BD731:
+SMW_Cutscene05_DrawItemTiles_SetOAM:
   CLC                                   ; $2BD731
   ADC.b $94                             ; $2BD732
   STA.w $0340,y                         ; $2BD734
@@ -4028,26 +4028,26 @@ CODE_2BD731:
   LDA.b $02                             ; $2BD749
   STA.w $0343,y                         ; $2BD74B
   DEX                                   ; $2BD74E
-  BPL CODE_2BD720                       ; $2BD74F
-CODE_2BD751:
+  BPL SMW_Cutscene05_DrawItemTiles_Loop_2; $2BD74F
+SMW_Cutscene05_DrawItemTiles_Return:
   RTS                                   ; $2BD751
-CODE_2BD752:
+SMW_Cutscene05_DrawItemTiles_Test:
   AND.b #$07                            ; $2BD752
-  BNE CODE_2BD759                       ; $2BD754
+  BNE SMW_Cutscene05_DrawItemTiles_Check1446; $2BD754
   JSR SMW_CutsceneAppendStripe_D1F0     ; $2BD756
-CODE_2BD759:
+SMW_Cutscene05_DrawItemTiles_Check1446:
   LDY.b #$25                            ; $2BD759
   LDA.w $1446                           ; $2BD75B
   CMP.b #$4C                            ; $2BD75E
-  BCC CODE_2BD764                       ; $2BD760
+  BCC SMW_Cutscene05_DrawItemTiles_Set13E0; $2BD760
   LDY.b #$38                            ; $2BD762
-CODE_2BD764:
+SMW_Cutscene05_DrawItemTiles_Set13E0:
   STY.w $13E0                           ; $2BD764
   LDY.b #$00                            ; $2BD767
   DEC                                   ; $2BD769
   STA.b $00                             ; $2BD76A
   LDA.b #$AC                            ; $2BD76C
-CODE_2BD76E:
+SMW_Cutscene05_DrawItemTiles_Loop_3:
   STA.w $0342,y                         ; $2BD76E
   LDA.b #$21                            ; $2BD771
   STA.w $0343,y                         ; $2BD773
@@ -4058,9 +4058,9 @@ CODE_2BD76E:
   CLC                                   ; $2BD780
   ADC.b #$10                            ; $2BD781
   CMP.b #$68                            ; $2BD783
-  BCC CODE_2BD789                       ; $2BD785
+  BCC SMW_Cutscene05_DrawItemTiles_SetTemp00_2; $2BD785
   LDA.b #$68                            ; $2BD787
-CODE_2BD789:
+SMW_Cutscene05_DrawItemTiles_SetTemp00_2:
   STA.b $00                             ; $2BD789
   INY                                   ; $2BD78B
   INY                                   ; $2BD78C
@@ -4068,114 +4068,114 @@ CODE_2BD789:
   INY                                   ; $2BD78E
   LDA.b #$AE                            ; $2BD78F
   CPY.b #$14                            ; $2BD791
-  BCC CODE_2BD76E                       ; $2BD793
+  BCC SMW_Cutscene05_DrawItemTiles_Loop_3; $2BD793
   LDX.w $1445                           ; $2BD795
   LDA.w $1446                           ; $2BD798
   CMP.w $D6E0,x                         ; $2BD79B
-  BNE CODE_2BD7DE                       ; $2BD79E
+  BNE SMW_Cutscene05_DrawItemTiles_Set1446; $2BD79E
   LDA.w $1449                           ; $2BD7A0
-  BEQ CODE_2BD7A9                       ; $2BD7A3
+  BEQ SMW_Cutscene05_DrawItemTiles_Test_2; $2BD7A3
   DEC.w $1449                           ; $2BD7A5
   RTS                                   ; $2BD7A8
-CODE_2BD7A9:
+SMW_Cutscene05_DrawItemTiles_Test_2:
   TXA                                   ; $2BD7A9
-  BEQ CODE_2BD7C9                       ; $2BD7AA
+  BEQ SMW_Cutscene05_DrawItemTiles_Inc1445; $2BD7AA
   LSR                                   ; $2BD7AC
-  BCS CODE_2BD7C9                       ; $2BD7AD
+  BCS SMW_Cutscene05_DrawItemTiles_Inc1445; $2BD7AD
   LDA.b $13                             ; $2BD7AF
   AND.b #$04                            ; $2BD7B1
-  BEQ CODE_2BD7BA                       ; $2BD7B3
+  BEQ SMW_Cutscene05_DrawItemTiles_Check94; $2BD7B3
   LDA.b #$39                            ; $2BD7B5
   STA.w $13E0                           ; $2BD7B7
-CODE_2BD7BA:
+SMW_Cutscene05_DrawItemTiles_Check94:
   LDA.b $94                             ; $2BD7BA
   CMP.w $D6E5,x                         ; $2BD7BC
-  BEQ CODE_2BD7C9                       ; $2BD7BF
+  BEQ SMW_Cutscene05_DrawItemTiles_Inc1445; $2BD7BF
   INC                                   ; $2BD7C1
   STA.b $94                             ; $2BD7C2
   AND.b #$0F                            ; $2BD7C4
-  BEQ CODE_2BD7E5                       ; $2BD7C6
+  BEQ SMW_Cutscene05_DrawItemTiles_Set1449; $2BD7C6
   RTS                                   ; $2BD7C8
-CODE_2BD7C9:
+SMW_Cutscene05_DrawItemTiles_Inc1445:
   INC.w $1445                           ; $2BD7C9
   CPX.b #$06                            ; $2BD7CC
-  BCC CODE_2BD7D4                       ; $2BD7CE
+  BCC SMW_Cutscene05_DrawItemTiles_Test_3; $2BD7CE
   STZ.w $1446                           ; $2BD7D0
   RTS                                   ; $2BD7D3
-CODE_2BD7D4:
+SMW_Cutscene05_DrawItemTiles_Test_3:
   TXA                                   ; $2BD7D4
   LSR                                   ; $2BD7D5
-  BCS CODE_2BD7DD                       ; $2BD7D6
+  BCS SMW_Cutscene05_DrawItemTiles_Return_2; $2BD7D6
   LDA.b #$0F                            ; $2BD7D8
   STA.w $1DF9                           ; $2BD7DA
-CODE_2BD7DD:
+SMW_Cutscene05_DrawItemTiles_Return_2:
   RTS                                   ; $2BD7DD
-CODE_2BD7DE:
+SMW_Cutscene05_DrawItemTiles_Set1446:
   CLC                                   ; $2BD7DE
   ADC.w $D6D9,x                         ; $2BD7DF
   STA.w $1446                           ; $2BD7E2
-CODE_2BD7E5:
+SMW_Cutscene05_DrawItemTiles_Set1449:
   LDA.b #$10                            ; $2BD7E5
   STA.w $1449                           ; $2BD7E7
   RTS                                   ; $2BD7EA
-DATA_2BD7EB:
+SMW_CutsceneUpdateHeldItem_144CTable:
 ; data, 2 bytes (extent guessed); from read at $2BD81B
   incbin "!baserom":$15D7EB..$15D7ED    ; $2BD7EB-$2BD7EC (2 bytes)  same bytes as USA $2B:D7EB; USA evidence: read at $2B:D81B ADC $D7EB,y, $2B:D828 LDA $D7ED,y, $2B:D855 LDA $D7F3,y; 3 tables, each to the next table; emulator reads 19 of 24 bytes
-DATA_2BD7ED:
+SMW_CutsceneUpdateHeldItem_Table:
 ; data, 6 bytes (extent guessed); from read at $2BD828
   incbin "!baserom":$15D7ED..$15D7F3    ; $2BD7ED-$2BD7F2 (6 bytes)
-DATA_2BD7F3:
+SMW_CutsceneUpdateHeldItem_OAMTable:
 ; data, 16 bytes (extent guessed); from read at $2BD855
   incbin "!baserom":$15D7F3..$15D803    ; $2BD7F3-$2BD802 (16 bytes)
 
 SMW_CutsceneUpdateHeldItem:
   LDX.w $144A                           ; $2BD803  every cutscene frame: item tile at OAM $0380 follows $94/$13DB; X<$40 and stopped -> $1498=$10, $148F=0, $144A
-  BNE CODE_2BD83D                       ; $2BD806
+  BNE SMW_CutsceneUpdateHeldItem_Check94; $2BD806
   LDA.w $1498                           ; $2BD808
-  BEQ CODE_2BD812                       ; $2BD80B
+  BEQ SMW_CutsceneUpdateHeldItem_CheckPowerup; $2BD80B
   LSR                                   ; $2BD80D
-  BEQ CODE_2BD849                       ; $2BD80E
-  BRA CODE_2BD84F                       ; $2BD810
-CODE_2BD812:
+  BEQ SMW_CutsceneUpdateHeldItem_Inc144A; $2BD80E
+  BRA SMW_CutsceneUpdateHeldItem_Read144B; $2BD810
+SMW_CutsceneUpdateHeldItem_CheckPowerup:
   LDY.b $19                             ; $2BD812
-  BEQ CODE_2BD818                       ; $2BD814
+  BEQ SMW_CutsceneUpdateHeldItem_Set144C; $2BD814
   LDY.b #$01                            ; $2BD816
-CODE_2BD818:
+SMW_CutsceneUpdateHeldItem_Set144C:
   LDA.b $94                             ; $2BD818
   CLC                                   ; $2BD81A
-  ADC.w DATA_2BD7EB,y                   ; $2BD81B
+  ADC.w SMW_CutsceneUpdateHeldItem_144CTable,y; $2BD81B
   STA.w $144C                           ; $2BD81E
   TYA                                   ; $2BD821
   LSR                                   ; $2BD822
   LDA.w $13DB                           ; $2BD823
   ROL                                   ; $2BD826
   TAY                                   ; $2BD827
-  LDA.w DATA_2BD7ED,y                   ; $2BD828
+  LDA.w SMW_CutsceneUpdateHeldItem_Table,y; $2BD828
   LDY.b $94                             ; $2BD82B
   CPY.b #$40                            ; $2BD82D
-  BCS CODE_2BD858                       ; $2BD82F
+  BCS SMW_CutsceneUpdateHeldItem_SetOAM ; $2BD82F
   LDY.b $7B                             ; $2BD831
-  BNE CODE_2BD858                       ; $2BD833
+  BNE SMW_CutsceneUpdateHeldItem_SetOAM ; $2BD833
   LDA.b #$10                            ; $2BD835
   STA.w $1498                           ; $2BD837
   STZ.w $148F                           ; $2BD83A
-CODE_2BD83D:
+SMW_CutsceneUpdateHeldItem_Check94:
   LDA.b #$05                            ; $2BD83D
   CMP.b $94                             ; $2BD83F
-  BCC CODE_2BD84C                       ; $2BD841
+  BCC SMW_CutsceneUpdateHeldItem_Inc144B; $2BD841
   STA.b $94                             ; $2BD843
   LDA.b $7B                             ; $2BD845
-  BMI CODE_2BD84C                       ; $2BD847
-CODE_2BD849:
+  BMI SMW_CutsceneUpdateHeldItem_Inc144B; $2BD847
+SMW_CutsceneUpdateHeldItem_Inc144A:
   INC.w $144A                           ; $2BD849
-CODE_2BD84C:
+SMW_CutsceneUpdateHeldItem_Inc144B:
   INC.w $144B                           ; $2BD84C
-CODE_2BD84F:
+SMW_CutsceneUpdateHeldItem_Read144B:
   LDA.w $144B                           ; $2BD84F
   AND.b #$0F                            ; $2BD852
   TAY                                   ; $2BD854
-  LDA.w DATA_2BD7F3,y                   ; $2BD855
-CODE_2BD858:
+  LDA.w SMW_CutsceneUpdateHeldItem_OAMTable,y; $2BD855
+SMW_CutsceneUpdateHeldItem_SetOAM:
   STA.w $0381                           ; $2BD858
   LDA.w $144C                           ; $2BD85B
   STA.w $0380                           ; $2BD85E
@@ -4185,7 +4185,7 @@ CODE_2BD858:
   LDA.b #$02                            ; $2BD869
   STA.w $0480                           ; $2BD86B
   RTS                                   ; $2BD86E
-DATA_2BD86F:
+SMW_CutsceneUpdateHeldItem_Data:
   incbin "!baserom":$15D86F..$15D900    ; $2BD86F-$2BD8FF (145 bytes)  same bytes as USA $2B:D86F; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_BGTilemap_D900:
   incbin "!baserom":$15D900..$15DAB9    ; $2BD900-$2BDAB8 (441 bytes)  same bytes as USA $2B:D900; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 285 layer 2 pointers with bank $FF (levels 017, 019, 01E...)
@@ -4221,7 +4221,7 @@ SMW_BGTilemap_F175:
   incbin "!baserom":$15F175..$15F45A    ; $2BF175-$2BF459 (741 bytes)  same bytes as USA $2B:F175; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 1 layer 2 pointers with bank $FF (levels 0F8)
 SMW_BGTilemap_F45A:
   incbin "!baserom":$15F45A..$15F7DF    ; $2BF45A-$2BF7DE (901 bytes)  same bytes as USA $2B:F45A; USA evidence: BG tilemap RLE (unpacks to 864 bytes at $7EB900), 49 layer 2 pointers with bank $FF (levels 007, 00B, 01B...)
-BIN_2BF7DF:
+SMW_LoadOverworldMap_Data:
 ; bin, 2048 bytes (exact); from MVN at $34DC60
   incbin "!baserom":$15F7DF..$15FFDF    ; $2BF7DF-$2BFFDE (2048 bytes)
   incbin "!baserom":$15FFDF..$160000    ; $2BFFDF-$2BFFFF (33 bytes)

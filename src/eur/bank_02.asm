@@ -9,7 +9,7 @@
 
 org $028000
 
-GFX_028000:
+Shell_TitleStep_FadeOutLogo_Gfx:
 ; gfx, 8192 bytes (exact); from DMA at $009B09
   incbin "!baserom":$010000..$012000    ; $028000-$029FFF (8192 bytes)
   incbin "!baserom":$012000..$013400    ; $02A000-$02B3FF (5120 bytes)

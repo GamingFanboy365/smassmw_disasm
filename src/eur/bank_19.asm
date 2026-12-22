@@ -9,36 +9,36 @@
 
 org $198000
 
-GFX_198000:
+SMB2_LoadGfx_2000_2400_Gfx:
 ; gfx, 6144 bytes (exact); from call at $1387EB, call at $138A78, contains $198800 (gfx) ...
   incbin "!baserom":$0C8000..$0C9800    ; $198000-$1997FF (6144 bytes)
-GFX_199800:
+RegionLockoutScreen_Gfx:
 ; gfx, 2048 bytes (exact); from DMA at $0093EE, DMA at $0096B9, call at $13899C ...
   incbin "!baserom":$0C9800..$0CA000    ; $199800-$199FFF (2048 bytes)
-GFX_19A000:
+SMB2_LoadGfx_2000_2400_Gfx_2:
 ; gfx, 2048 bytes (exact); from call at $1387FF
   incbin "!baserom":$0CA000..$0CA800    ; $19A000-$19A7FF (2048 bytes)
-GFX_19A800:
+SMB2_LoadGfx_3000_3800_Gfx:
 ; gfx, 2048 bytes (exact); from call at $13886D
   incbin "!baserom":$0CA800..$0CB000    ; $19A800-$19AFFF (2048 bytes)
-GFX_19B000:
+SMB2_LoadGfx_3000_3800_Gfx_2:
 ; gfx, 4096 bytes (exact); from call at $138859
   incbin "!baserom":$0CB000..$0CC000    ; $19B000-$19BFFF (4096 bytes)
-GFX_19C000:
+SMB2_LoadEndingGfxA_Gfx_3:
 ; gfx, 2048 bytes (exact); from call at $1388B3
   incbin "!baserom":$0CC000..$0CC800    ; $19C000-$19C7FF (2048 bytes)
-GFX_19C800:
+SMB2_LoadEndingGfxB_Gfx:
 ; gfx, 6144 bytes (exact); from call at $13891C
   incbin "!baserom":$0CC800..$0CE000    ; $19C800-$19DFFF (6144 bytes)
-GFX_19E000:
+SMB2_LoadGfx_6000_6800_Gfx_16:
 ; gfx, 4096 bytes (exact); from call at $138075
   incbin "!baserom":$0CE000..$0CF000    ; $19E000-$19EFFF (4096 bytes)
-GFX_19F000:
+SMB2_LoadGfx_2000_2400_Gfx_3:
 ; gfx, 2048 bytes (exact); from call at $138827
   incbin "!baserom":$0CF000..$0CF800    ; $19F000-$19F7FF (2048 bytes)
-GFX_19F800:
+SMB2_Unref_LoadAltTitleGfx_Gfx:
 ; gfx, 1536 bytes (exact); from call at $138974, call at $138A37, contains $19FA00 (gfx) ...
   incbin "!baserom":$0CF800..$0CFE00    ; $19F800-$19FDFF (1536 bytes)
-GFX_19FE00:
+SMB2_NMI_UploadQueuedGfx_Gfx_3:
 ; gfx, 512 bytes (exact); from call at $138A37
   incbin "!baserom":$0CFE00..$0D0000    ; $19FE00-$19FFFF (512 bytes)

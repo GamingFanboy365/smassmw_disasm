@@ -1,0 +1,5 @@
+# RAM vocabulary for derived label names (game-select shell).
+# ADDR[-END] Word   - used by tools/disasm/autoname.py to turn an address into a
+# word, e.g. "STA $0756" -> ..._SetPowerup.  Meanings are those of the RAM map
+# article in wiki/; an address without an entry appears as its number.
+0000-000F Temp

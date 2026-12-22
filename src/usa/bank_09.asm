@@ -9,30 +9,30 @@
 
 org $098000
 
-GFX_098000:
+SMB1_DMAToVRAM_0285_Gfx_13:
 ; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$048000..$049000    ; $098000-$098FFF (4096 bytes)
-GFX_099000:
+SMB1_DMAToVRAM_0285_Gfx_14:
 ; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$049000..$04A000    ; $099000-$099FFF (4096 bytes)
-GFX_09A000:
+SMB1_DMAToVRAM_0285_Gfx_15:
 ; gfx, 8192 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$04A000..$04C000    ; $09A000-$09BFFF (8192 bytes)
-GFX_09C000:
+SMB1_DMAToVRAM_0285_Gfx_16:
 ; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$04C000..$04D000    ; $09C000-$09CFFF (4096 bytes)
-GFX_09D000:
+SMB1_DMAToVRAM_0285_Gfx_17:
 ; gfx, 4096 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$04D000..$04E000    ; $09D000-$09DFFF (4096 bytes)
-GFX_09E000:
+SMB1_DMAToVRAM_0285_Gfx_18:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$04E000..$04E800    ; $09E000-$09E7FF (2048 bytes)
-GFX_09E800:
+SMB1_DMAToVRAM_0285_Gfx_19:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$04E800..$04F000    ; $09E800-$09EFFF (2048 bytes)
-GFX_09F000:
+SMB1_DMAToVRAM_0285_Gfx_20:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$04F000..$04F800    ; $09F000-$09F7FF (2048 bytes)
-GFX_09F800:
+SMB1_DMAToVRAM_0285_Gfx_21:
 ; gfx, 2048 bytes (exact); from DMA at $05E8C4, DMA at $0FF249
   incbin "!baserom":$04F800..$050000    ; $09F800-$09FFFF (2048 bytes)

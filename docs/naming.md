@@ -44,3 +44,50 @@ These follow mechanically from another name and are counted separately in
   `JSL x/RTS` gives `x_Near`.
 
 Hand-written names always win over derived ones.
+
+## Names by rule
+
+Branch targets inside routines and data tables that no config file names are
+named by `tools/disasm/autoname.py`. A rule only says what the code shows at
+that spot; it is a signpost, not an explanation. The tracker counts these
+names separately, and a `name` line in `config/` always replaces one.
+
+Inside a routine, `<Routine>_<Role>`, using the first role that fits:
+
+| Role | Meaning |
+|---|---|
+| `Return` | only restores registers and returns |
+| `Loop` | jumped back to from code it leads to |
+| `Call<X>`, `GoTo<X>` | calls or jumps to the named routine X |
+| `Check<V>` | branches on a value that came from V |
+| `Set<V>`, `Clear<V>`, `Inc<V>`, `Dec<V>`, `Shift<V>`, `Modify<V>` | the first notable write is to V |
+| `LoadNN` | starts by loading the constant `$NN` |
+| `Test` | branches on a value it was handed |
+| `Read<V>` | only reads V before the next label |
+| `Next` | none of the above |
+
+`V` is the word for the address in `config/ram/<game>.txt`, a hardware
+register name, or the address itself (`Set1540`). `TempNN` is scratch memory,
+`PtrNN` a value read through a pointer, `Table` one read from ROM.
+
+Data, in this order:
+
+1. its place in a level, area, map or graphics-file table:
+   `SMW_Level105_Layer1`, `SMB2_Level04_Area2_Enemies`, `SMB3_World2_Entry0A_Layout`,
+   `SMW_GfxFile0C`. When several entries share the data, the lowest one names it;
+   numbers are the table's own (counted from 0, except `World` in SMB3);
+2. the first code that reads it: `<Routine>_<V>Table` (the value goes to V),
+   `_Limit` (compared), `_Index` (loaded into X or Y), `_Ptrs`;
+3. the routine named by the evidence in its config comment;
+4. `<Label>_PlusNN`: NN (hex) bytes after the nearest label before it. This is
+   an offset only. It does not claim that both belong to one table.
+
+Repeated names get `_2`, `_3` ... in address order.
+
+### RAM words
+
+`config/ram/<game>.txt` lists `ADDR[-END] Word`. Give an address a word only
+when its meaning is known from the code, and keep the RAM map in `wiki/` in
+step. Some scenes (title demo, battle mode, endings, overworld) reuse the same
+addresses for other things: `own REGEX shared ...` lists the routines and the
+addresses whose word still holds there.
