@@ -128,103 +128,103 @@ CODE_0580C9:
 SMB1_BGObjHandlerTables:
   incbin "!baserom":$0280E1..$028125    ; $0580E1-$058124 (68 bytes)  34 words (one per BG index $DB, 0-$21), each the address of a jump table for object types 0-15; read at $05:80CF
 SMB1_BGObjHandlers:
-  dw CODE_05823F                        ; $058125
-  dw CODE_058244                        ; $058127
-  dw CODE_0581F5                        ; $058129
-  dw CODE_0582E2                        ; $05812B
+  dw SMB1_BGObj_TallColumnToBottomB     ; $058125
+  dw SMB1_BGObj_TallColumnToBottomA     ; $058127
+  dw SMB1_BGObj_Column5FromTable        ; $058129
+  dw SMB1_BGObj_RowStreamByLength       ; $05812B
   dw CODE_05900C                        ; $05812D
-  dw CODE_05864E                        ; $05812F
-  dw CODE_05864C                        ; $058131
-  dw CODE_058643                        ; $058133
-  dw CODE_058639                        ; $058135
-  dw CODE_05864E                        ; $058137
-  dw CODE_05864E                        ; $058139
-  dw CODE_058639                        ; $05813B
-  dw CODE_05864C                        ; $05813D
-  dw CODE_05864E                        ; $05813F
-  dw CODE_058724                        ; $058141
-  dw CODE_058726                        ; $058143
-  dw CODE_05875E                        ; $058145
-  dw CODE_058760                        ; $058147
-  dw CODE_05899D                        ; $058149
-  dw CODE_0586E9                        ; $05814B
-  dw CODE_0586E9                        ; $05814D
-  dw CODE_0586E9                        ; $05814F
-  dw CODE_058845                        ; $058151
+  dw SMB1_BGObj_TypedShapeB_At0         ; $05812F
+  dw SMB1_BGObj_TypedShapeB_At1         ; $058131
+  dw SMB1_BGObj_TypedShapeB_At10        ; $058133
+  dw SMB1_BGObj_TypedShapeB_At11        ; $058135
+  dw SMB1_BGObj_TypedShapeB_At0         ; $058137
+  dw SMB1_BGObj_TypedShapeB_At0         ; $058139
+  dw SMB1_BGObj_TypedShapeB_At11        ; $05813B
+  dw SMB1_BGObj_TypedShapeB_At1         ; $05813D
+  dw SMB1_BGObj_TypedShapeB_At0         ; $05813F
+  dw SMB1_BGObj_Block2x3At21            ; $058141
+  dw SMB1_BGObj_Block2x3At20            ; $058143
+  dw SMB1_BGObj_Block2x2At31            ; $058145
+  dw SMB1_BGObj_Block2x2At30            ; $058147
+  dw SMB1_BGObj_Block6x6At20            ; $058149
+  dw SMB1_BGObj_Block2x2ByTypeLength    ; $05814B
+  dw SMB1_BGObj_Block2x2ByTypeLength    ; $05814D
+  dw SMB1_BGObj_Block2x2ByTypeLength    ; $05814F
+  dw SMB1_BGObj_ShapeBaseAt0            ; $058151
   dw SMB1_BGObj_ShapeBaseAt1            ; $058153
-  dw CODE_05883A                        ; $058155
+  dw SMB1_BGObj_ShapeBaseAt10           ; $058155
   dw SMB1_BGObj_ShapeBaseAt11           ; $058157
   dw SMB1_BGObj_Shape0At2               ; $058159
   dw SMB1_BGObj_Shape1At12              ; $05815B
   dw SMB1_BGObj_Shape2At1               ; $05815D
   dw SMB1_BGObj_Shape3At11              ; $05815F
-  dw CODE_058818                        ; $058161
-  dw CODE_058824                        ; $058163
+  dw SMB1_BGObj_Shape4At20              ; $058161
+  dw SMB1_BGObj_Shape5At1               ; $058163
   dw SMB1_BGObj_Shape6At12              ; $058165
-  dw CODE_05848D                        ; $058167
-  dw CODE_0589E8                        ; $058169
-  dw CODE_058A05                        ; $05816B
-  dw CODE_058A36                        ; $05816D
-  dw CODE_0585EE                        ; $05816F
-  dw CODE_0585EC                        ; $058171
-  dw CODE_0585EE                        ; $058173
-  dw CODE_0585EC                        ; $058175
-  dw CODE_0585EE                        ; $058177
-  dw CODE_0585EC                        ; $058179
-  dw CODE_0585EE                        ; $05817B
-  dw CODE_0585EC                        ; $05817D
-  dw CODE_0585EE                        ; $05817F
-  dw CODE_0585EC                        ; $058181
-  dw CODE_0585EE                        ; $058183
-  dw CODE_0585EC                        ; $058185
-  dw CODE_0585EE                        ; $058187
-  dw CODE_0585EC                        ; $058189
-  dw CODE_0585EE                        ; $05818B
-  dw CODE_0585EC                        ; $05818D
-  dw CODE_058B59                        ; $05818F
-  dw CODE_058B59                        ; $058191
-  dw CODE_058B97                        ; $058193
-  dw CODE_058C6E                        ; $058195
-  dw CODE_058CE8                        ; $058197
-  dw CODE_058D92                        ; $058199
-  dw CODE_058B2A                        ; $05819B
-  dw CODE_058A70                        ; $05819D
-  dw CODE_058ADD                        ; $05819F
-  dw CODE_058DDB                        ; $0581A1
-  dw CODE_058DD9                        ; $0581A3
-  dw CODE_058DCD                        ; $0581A5
-  dw CODE_058699                        ; $0581A7
-  dw CODE_058699                        ; $0581A9
-  dw CODE_058699                        ; $0581AB
-  dw CODE_058699                        ; $0581AD
-  dw CODE_058699                        ; $0581AF
-  dw CODE_058699                        ; $0581B1
-  dw CODE_058699                        ; $0581B3
-  dw CODE_058699                        ; $0581B5
-  dw CODE_058699                        ; $0581B7
-  dw CODE_058699                        ; $0581B9
-  dw CODE_058699                        ; $0581BB
-  dw CODE_058699                        ; $0581BD
-  dw CODE_058699                        ; $0581BF
-  dw CODE_058699                        ; $0581C1
-  dw CODE_058699                        ; $0581C3
-  dw CODE_058699                        ; $0581C5
-  dw CODE_058445                        ; $0581C7
-  dw CODE_058443                        ; $0581C9
-  dw CODE_058439                        ; $0581CB
-  dw CODE_058437                        ; $0581CD
-  dw CODE_058432                        ; $0581CF
-  dw CODE_058430                        ; $0581D1
-  dw CODE_058426                        ; $0581D3
-  dw CODE_058424                        ; $0581D5
-  dw CODE_0583E9                        ; $0581D7
-  dw CODE_0583E7                        ; $0581D9
-  dw CODE_0583DD                        ; $0581DB
-  dw CODE_0583DB                        ; $0581DD
-  dw CODE_058307                        ; $0581DF  overlapping per-$DB jump tables (JMP ($0000) at $05:80DE, index = object type*2); 94 words, up to the last table's single entry
+  dw SMB1_BGObj_Span4Rows               ; $058167
+  dw SMB1_BGObj_RowPairs09_0B           ; $058169
+  dw SMB1_BGObj_StackColumnLeft         ; $05816B
+  dw SMB1_BGObj_StackColumnRight        ; $05816D
+  dw SMB1_BGObj_TypedShapeA_At0         ; $05816F
+  dw SMB1_BGObj_TypedShapeA_At1         ; $058171
+  dw SMB1_BGObj_TypedShapeA_At0         ; $058173
+  dw SMB1_BGObj_TypedShapeA_At1         ; $058175
+  dw SMB1_BGObj_TypedShapeA_At0         ; $058177
+  dw SMB1_BGObj_TypedShapeA_At1         ; $058179
+  dw SMB1_BGObj_TypedShapeA_At0         ; $05817B
+  dw SMB1_BGObj_TypedShapeA_At1         ; $05817D
+  dw SMB1_BGObj_TypedShapeA_At0         ; $05817F
+  dw SMB1_BGObj_TypedShapeA_At1         ; $058181
+  dw SMB1_BGObj_TypedShapeA_At0         ; $058183
+  dw SMB1_BGObj_TypedShapeA_At1         ; $058185
+  dw SMB1_BGObj_TypedShapeA_At0         ; $058187
+  dw SMB1_BGObj_TypedShapeA_At1         ; $058189
+  dw SMB1_BGObj_TypedShapeA_At0         ; $05818B
+  dw SMB1_BGObj_TypedShapeA_At1         ; $05818D
+  dw SMB1_BGObj_Column2Wide             ; $05818F
+  dw SMB1_BGObj_Column2Wide             ; $058191
+  dw SMB1_BGObj_Column3Wide             ; $058193
+  dw SMB1_BGObj_Row3TallRun             ; $058195
+  dw SMB1_BGObj_CappedColumn2Wide       ; $058197
+  dw SMB1_BGObj_Block4x5At20            ; $058199
+  dw SMB1_BGObj_Block2x4At20            ; $05819B
+  dw SMB1_BGObj_FixedColumn2Wide        ; $05819D
+  dw SMB1_BGObj_Block4x4At1             ; $05819F
+  dw SMB1_BGObj_Block67At10             ; $0581A1
+  dw SMB1_BGObj_Block67At11             ; $0581A3
+  dw SMB1_BGObj_Pair1A1B                ; $0581A5
+  dw SMB1_BGObj_TypedShapeC             ; $0581A7
+  dw SMB1_BGObj_TypedShapeC             ; $0581A9
+  dw SMB1_BGObj_TypedShapeC             ; $0581AB
+  dw SMB1_BGObj_TypedShapeC             ; $0581AD
+  dw SMB1_BGObj_TypedShapeC             ; $0581AF
+  dw SMB1_BGObj_TypedShapeC             ; $0581B1
+  dw SMB1_BGObj_TypedShapeC             ; $0581B3
+  dw SMB1_BGObj_TypedShapeC             ; $0581B5
+  dw SMB1_BGObj_TypedShapeC             ; $0581B7
+  dw SMB1_BGObj_TypedShapeC             ; $0581B9
+  dw SMB1_BGObj_TypedShapeC             ; $0581BB
+  dw SMB1_BGObj_TypedShapeC             ; $0581BD
+  dw SMB1_BGObj_TypedShapeC             ; $0581BF
+  dw SMB1_BGObj_TypedShapeC             ; $0581C1
+  dw SMB1_BGObj_TypedShapeC             ; $0581C3
+  dw SMB1_BGObj_TypedShapeC             ; $0581C5
+  dw SMB1_BGObj_VColumnA_At0            ; $0581C7
+  dw SMB1_BGObj_VColumnA_At1            ; $0581C9
+  dw SMB1_BGObj_VColumnA_At10           ; $0581CB
+  dw SMB1_BGObj_VColumnA_At11           ; $0581CD
+  dw SMB1_BGObj_VColumnB_At0            ; $0581CF
+  dw SMB1_BGObj_VColumnB_At1            ; $0581D1
+  dw SMB1_BGObj_VColumnB_At10           ; $0581D3
+  dw SMB1_BGObj_VColumnB_At11           ; $0581D5
+  dw SMB1_BGObj_RowSegmentAt0           ; $0581D7
+  dw SMB1_BGObj_RowSegmentAt1           ; $0581D9
+  dw SMB1_BGObj_RowSegmentAt10          ; $0581DB
+  dw SMB1_BGObj_RowSegmentAt11          ; $0581DD
+  dw SMB1_BGObj_Band6RowsAltColumns     ; $0581DF  overlapping per-$DB jump tables (JMP ($0000) at $05:80DE, index = object type*2); 94 words, up to the last table's single entry
   incbin "!baserom":$0281E1..$0281F5    ; $0581E1-$0581F4 (20 bytes)
-CODE_0581F5:
-  LDY.b $F1                             ; $0581F5
+SMB1_BGObj_Column5FromTable:
+  LDY.b $F1                             ; $0581F5  5 cells down from $EB, bytes (table+$F1): the $F1 length picks one of four 5-byte columns ($05:81E1 / $0F:8256)
   LDX.b $EB                             ; $0581F7
   SEP.b #$20                            ; $0581F9
   LDA.w $81E1,y                         ; $0581FB
@@ -240,11 +240,11 @@ CODE_0581F5:
   REP.b #$20                            ; $05821E
   JMP SMB1_DecodeBackgroundObject       ; $058220
   incbin "!baserom":$028223..$02823F    ; $058223-$05823E (28 bytes)
-CODE_05823F:
-  LDY.w #$000E                          ; $05823F
+SMB1_BGObj_TallColumnToBottomB:
+  LDY.w #$000E                          ; $05823F  Y=$0E: 2-wide column at $EB+1: 2x3 top, 2x2 body repeated every 2 rows until row >= $D, 2x3 base (second set in $05:8223 / $0F:8298)
   BRA CODE_058247                       ; $058242
-CODE_058244:
-  LDY.w #$0000                          ; $058244
+SMB1_BGObj_TallColumnToBottomA:
+  LDY.w #$0000                          ; $058244  Y=0: same 2-wide top/body/base column as the B variant with the first table set
 CODE_058247:
   LDX.b $EB                             ; $058247
   INX                                   ; $058249
@@ -301,8 +301,8 @@ CODE_0582AD:
   REP.b #$20                            ; $0582D7
   JMP SMB1_DecodeBackgroundObject       ; $0582D9
   incbin "!baserom":$0282DC..$0282E2    ; $0582DC-$0582E1 (6 bytes)
-CODE_0582E2:
-  LDA.b $F1                             ; $0582E2
+SMB1_BGObj_RowStreamByLength:
+  LDA.b $F1                             ; $0582E2  $FF-terminated metatile row at $EB+$10, stream start picked by $F1 from a 3-word table; no page wrap
   ASL                                   ; $0582E4
   TAY                                   ; $0582E5
   LDA.w $82DC,y                         ; $0582E6
@@ -323,8 +323,8 @@ CODE_0582F3:
 CODE_058302:
   REP.b #$20                            ; $058302
   JMP SMB1_DecodeBackgroundObject       ; $058304
-CODE_058307:
-  LDX.b $EB                             ; $058307
+SMB1_BGObj_Band6RowsAltColumns:
+  LDX.b $EB                             ; $058307  $F1+1 columns, rows 0-5: alternating 09/0E/12/0E/12/0E and 09/0F/13/0F/13/0F columns, then end caps at X-1 and X+$F1+1 by min($F1,4)
   LDA.b $F1                             ; $058309
   STA.b $E6                             ; $05830B
   SEP.b #$20                            ; $05830D
@@ -406,18 +406,18 @@ CODE_05839D:
   REP.b #$20                            ; $0583AB
   JMP SMB1_DecodeBackgroundObject       ; $0583AD
   incbin "!baserom":$0283B0..$0283DB    ; $0583B0-$0583DA (43 bytes)
-CODE_0583DB:
-  INC.b $EB                             ; $0583DB
-CODE_0583DD:
-  LDA.b $EB                             ; $0583DD
+SMB1_BGObj_RowSegmentAt11:
+  INC.b $EB                             ; $0583DB  INC $EB, $EB+=$10, then row segment
+SMB1_BGObj_RowSegmentAt10:
+  LDA.b $EB                             ; $0583DD  $EB+=$10, then row segment
   CLC                                   ; $0583DF
   ADC.w #$0010                          ; $0583E0
   STA.b $EB                             ; $0583E3
-  BRA CODE_0583E9                       ; $0583E5
-CODE_0583E7:
-  INC.b $EB                             ; $0583E7
-CODE_0583E9:
-  LDX.b $EB                             ; $0583E9
+  BRA SMB1_BGObj_RowSegmentAt0          ; $0583E5
+SMB1_BGObj_RowSegmentAt1:
+  INC.b $EB                             ; $0583E7  INC $EB, then row segment
+SMB1_BGObj_RowSegmentAt0:
+  LDX.b $EB                             ; $0583E9  horizontal run copied from a byte table: count and start picked by $F1 (two 5-byte tables), wraps to the next page
   LDA.b $F1                             ; $0583EB
   TAY                                   ; $0583ED
   LDA.w $83D1,y                         ; $0583EE
@@ -447,31 +447,31 @@ CODE_058417:
   REP.b #$20                            ; $05841B
   JMP SMB1_DecodeBackgroundObject       ; $05841D
   incbin "!baserom":$028420..$028424    ; $058420-$058423 (4 bytes)
-CODE_058424:
-  INC.b $EB                             ; $058424
-CODE_058426:
-  LDA.b $EB                             ; $058426
+SMB1_BGObj_VColumnB_At11:
+  INC.b $EB                             ; $058424  INC $EB, $EB+=$10, vertical column variant B (Y=1)
+SMB1_BGObj_VColumnB_At10:
+  LDA.b $EB                             ; $058426  $EB+=$10, vertical column variant B (Y=1)
   CLC                                   ; $058428
   ADC.w #$0010                          ; $058429
   STA.b $EB                             ; $05842C
-  BRA CODE_058432                       ; $05842E
-CODE_058430:
-  INC.b $EB                             ; $058430
-CODE_058432:
-  LDY.w #$0001                          ; $058432
+  BRA SMB1_BGObj_VColumnB_At0           ; $05842E
+SMB1_BGObj_VColumnB_At1:
+  INC.b $EB                             ; $058430  INC $EB, vertical column variant B (Y=1)
+SMB1_BGObj_VColumnB_At0:
+  LDY.w #$0001                          ; $058432  vertical column variant B (Y=1)
   BRA CODE_058448                       ; $058435
-CODE_058437:
-  INC.b $EB                             ; $058437
-CODE_058439:
-  LDA.b $EB                             ; $058439
+SMB1_BGObj_VColumnA_At11:
+  INC.b $EB                             ; $058437  INC $EB, $EB+=$10, vertical column variant A (Y=0)
+SMB1_BGObj_VColumnA_At10:
+  LDA.b $EB                             ; $058439  $EB+=$10, vertical column variant A (Y=0)
   CLC                                   ; $05843B
   ADC.w #$0010                          ; $05843C
   STA.b $EB                             ; $05843F
-  BRA CODE_058445                       ; $058441
-CODE_058443:
-  INC.b $EB                             ; $058443
-CODE_058445:
-  LDY.w #$0000                          ; $058445
+  BRA SMB1_BGObj_VColumnA_At0           ; $058441
+SMB1_BGObj_VColumnA_At1:
+  INC.b $EB                             ; $058443  INC $EB, vertical column variant A (Y=0)
+SMB1_BGObj_VColumnA_At0:
+  LDY.w #$0000                          ; $058445  top metatile table[Y], then $F1 cells below: existing $0E -> $0D, $02 -> $0B, else table[Y+2]
 CODE_058448:
   LDX.b $EB                             ; $058448
   SEP.b #$20                            ; $05844A
@@ -509,8 +509,8 @@ CODE_058476:
   BPL CODE_05845F                       ; $058486
   REP.b #$20                            ; $058488
   JMP SMB1_DecodeBackgroundObject       ; $05848A
-CODE_05848D:
-  LDA.b $EB                             ; $05848D
+SMB1_BGObj_Span4Rows:
+  LDA.b $EB                             ; $05848D  4 rows at $EB+$10, $F1 columns: 2-column left end ($34-$4E ids, merged with what is already in the map), 2-column middle pairs, right end
   CLC                                   ; $05848F
   ADC.w #$0010                          ; $058490
   TAX                                   ; $058493
@@ -576,11 +576,11 @@ CODE_0584F9:
   STA.l $7ED030,x                       ; $05850B
   INX                                   ; $05850F
 
-CODE_058510:
-  DEC.b $F1                             ; $058510
+SMB1_BGObj_Span4Rows_PairLoop:
+  DEC.b $F1                             ; $058510  middle 2-column pairs; picks $36/$35 or $3A/$39 tops by the existing top cell; wraps to the next page
   LDA.b $F1                             ; $058512
   BNE CODE_058519                       ; $058514
-  JMP CODE_058599                       ; $058516
+  JMP SMB1_BGObj_Span4Rows_RightEnd     ; $058516
 CODE_058519:
   LDA.l $7ED000,x                       ; $058519
   BNE CODE_058539                       ; $05851D
@@ -626,17 +626,17 @@ CODE_05856F:
   INX                                   ; $058586
   TXA                                   ; $058587
   AND.b #$0F                            ; $058588
-  BNE CODE_058510                       ; $05858A
+  BNE SMB1_BGObj_Span4Rows_PairLoop     ; $05858A
   REP.b #$20                            ; $05858C
   TXA                                   ; $05858E
   CLC                                   ; $05858F
   ADC.w #$00F0                          ; $058590
   TAX                                   ; $058593
   SEP.b #$20                            ; $058594
-  JMP CODE_058510                       ; $058596
+  JMP SMB1_BGObj_Span4Rows_PairLoop     ; $058596
 
-CODE_058599:
-  LDA.b #$42                            ; $058599
+SMB1_BGObj_Span4Rows_RightEnd:
+  LDA.b #$42                            ; $058599  last column pair: $36/$37 or $3A/$3B tops by the existing cell
   STA.l $7ED010,x                       ; $05859B
   LDA.b #$47                            ; $05859F
   STA.l $7ED020,x                       ; $0585A1
@@ -666,10 +666,10 @@ CODE_0585CF:
 CODE_0585E7:
   REP.b #$20                            ; $0585E7
   JMP SMB1_DecodeBackgroundObject       ; $0585E9
-CODE_0585EC:
-  INC.b $EB                             ; $0585EC
-CODE_0585EE:
-  LDX.b $EB                             ; $0585EE
+SMB1_BGObj_TypedShapeA_At1:
+  INC.b $EB                             ; $0585EC  INC $EB, then shape stream A
+SMB1_BGObj_TypedShapeA_At0:
+  LDX.b $EB                             ; $0585EE  shape stream by type $EF ($05:878A -> $05:B323 / $0F:87FF -> $0F:B46D): 0 skip, $FE next row, $FF end
   STX.b $E2                             ; $0585F0
   LDA.b $EF                             ; $0585F2
   ASL                                   ; $0585F4
@@ -713,23 +713,23 @@ CODE_058624:
 CODE_058634:
   REP.b #$20                            ; $058634
   JMP SMB1_DecodeBackgroundObject       ; $058636
-CODE_058639:
-  LDA.b $EB                             ; $058639
+SMB1_BGObj_TypedShapeB_At11:
+  LDA.b $EB                             ; $058639  origin $EB+$11, shape stream B
   CLC                                   ; $05863B
   ADC.w #$0010                          ; $05863C
   TAX                                   ; $05863F
   INX                                   ; $058640
   BRA CODE_058650                       ; $058641
-CODE_058643:
-  LDA.b $EB                             ; $058643
+SMB1_BGObj_TypedShapeB_At10:
+  LDA.b $EB                             ; $058643  origin $EB+$10, shape stream B
   CLC                                   ; $058645
   ADC.w #$0010                          ; $058646
   TAX                                   ; $058649
   BRA CODE_058650                       ; $05864A
-CODE_05864C:
-  INC.b $EB                             ; $05864C
-CODE_05864E:
-  LDX.b $EB                             ; $05864E
+SMB1_BGObj_TypedShapeB_At1:
+  INC.b $EB                             ; $05864C  INC $EB, shape stream B
+SMB1_BGObj_TypedShapeB_At0:
+  LDX.b $EB                             ; $05864E  shape stream by type $EF ($05:87AA -> $05:B3E2 / $0F:881F -> $0F:B52C): 0 skip, $FE next row, $FF end
 CODE_058650:
   STX.b $E2                             ; $058650
   LDA.b $EF                             ; $058652
@@ -774,8 +774,8 @@ CODE_058684:
 CODE_058694:
   REP.b #$20                            ; $058694
   JMP SMB1_DecodeBackgroundObject       ; $058696
-CODE_058699:
-  LDX.b $EB                             ; $058699
+SMB1_BGObj_TypedShapeC:
+  LDX.b $EB                             ; $058699  shape stream by type $EF ($05:87BE -> $05:AD48 / $0F:8833 -> $0F:AE92): 0 skip, $FE next row (stops at row $F), $FF end
   STX.b $E2                             ; $05869B
   LDA.b $EF                             ; $05869D
   ASL                                   ; $05869F
@@ -821,8 +821,8 @@ CODE_0586CC:
 CODE_0586E4:
   REP.b #$20                            ; $0586E4
   JMP SMB1_DecodeBackgroundObject       ; $0586E6
-CODE_0586E9:
-  DEC.b $EF                             ; $0586E9
+SMB1_BGObj_Block2x2ByTypeLength:
+  DEC.b $EF                             ; $0586E9  2x2 metatiles at $EB from table[(($EF-1)&3)*16+$F1]*4 ($05:91E4 / $0F:92E2)
   LDA.b $EF                             ; $0586EB
   AND.w #$0003                          ; $0586ED
   ASL                                   ; $0586F0
@@ -846,10 +846,10 @@ CODE_0586E9:
   REP.b #$20                            ; $058719
   JMP SMB1_DecodeBackgroundObject       ; $05871B
   incbin "!baserom":$02871E..$028724    ; $05871E-$058723 (6 bytes)
-CODE_058724:
-  INC.b $EB                             ; $058724
-CODE_058726:
-  LDA.b $EB                             ; $058726
+SMB1_BGObj_Block2x3At21:
+  INC.b $EB                             ; $058724  INC $EB, then the fixed 2x3 block
+SMB1_BGObj_Block2x3At20:
+  LDA.b $EB                             ; $058726  fixed 2x3 metatile block (6-byte table) at $EB+$20
   CLC                                   ; $058728
   ADC.w #$0020                          ; $058729
   TAX                                   ; $05872C
@@ -868,10 +868,10 @@ CODE_058726:
   STA.l $7ED021,x                       ; $058755
   REP.b #$20                            ; $058759
   JMP SMB1_DecodeBackgroundObject       ; $05875B
-CODE_05875E:
-  INC.b $EB                             ; $05875E
-CODE_058760:
-  LDA.b $EB                             ; $058760
+SMB1_BGObj_Block2x2At31:
+  INC.b $EB                             ; $05875E  INC $EB, then the fixed 2x2 block
+SMB1_BGObj_Block2x2At30:
+  LDA.b $EB                             ; $058760  first 4 bytes of the 2x3 block table as a 2x2 block at $EB+$30
   CLC                                   ; $058762
   ADC.w #$0020                          ; $058763
   TAX                                   ; $058766
@@ -919,15 +919,15 @@ SMB1_BGObj_Shape3At11:
   ADC.w #$0011                          ; $058812
   TAX                                   ; $058815
   BRA CODE_05884A                       ; $058816
-CODE_058818:
-  LDY.w $87E4                           ; $058818
+SMB1_BGObj_Shape4At20:
+  LDY.w $87E4                           ; $058818  merged shape (offset word 4 of the shape table) at $EB+$20
   LDA.b $EB                             ; $05881B
   CLC                                   ; $05881D
   ADC.w #$0020                          ; $05881E
   TAX                                   ; $058821
   BRA CODE_05884A                       ; $058822
-CODE_058824:
-  LDY.w $87E6                           ; $058824
+SMB1_BGObj_Shape5At1:
+  LDY.w $87E6                           ; $058824  merged shape (offset word 5 of the shape table) at $EB+1
   LDX.b $EB                             ; $058827
   INX                                   ; $058829
   BRA CODE_05884A                       ; $05882A
@@ -942,8 +942,8 @@ SMB1_BGObj_Shape6At12:
 
 SMB1_BGObj_ShapeBaseAt11:
   INC.b $EB                             ; $058838  executed in the emulator, not reached by the static trace
-CODE_05883A:
-  LDA.b $EB                             ; $05883A
+SMB1_BGObj_ShapeBaseAt10:
+  LDA.b $EB                             ; $05883A  merged shape at offset 0, origin $EB+$10
   CLC                                   ; $05883C
   ADC.w #$0010                          ; $05883D
   TAX                                   ; $058840
@@ -951,8 +951,8 @@ CODE_05883A:
 
 SMB1_BGObj_ShapeBaseAt1:
   INC.b $EB                             ; $058843  executed in the emulator, not reached by the static trace
-CODE_058845:
-  LDX.b $EB                             ; $058845
+SMB1_BGObj_ShapeBaseAt0:
+  LDX.b $EB                             ; $058845  merged shape at offset 0, origin $EB
 CODE_058847:
   LDY.w #$0000                          ; $058847
 CODE_05884A:
@@ -1160,8 +1160,8 @@ SMB1_MergeBGTile07_Empty:
 CODE_058978:
   RTS                                   ; $058978
   incbin "!baserom":$028979..$02899D    ; $058979-$05899C (36 bytes)
-CODE_05899D:
-  SEP.b #$20                            ; $05899D
+SMB1_BGObj_Block6x6At20:
+  SEP.b #$20                            ; $05899D  fixed 6x6 metatile block (36-byte table) at $EB+$20
   LDX.b $EB                             ; $05899F
   LDY.w #$0000                          ; $0589A1
 CODE_0589A4:
@@ -1193,8 +1193,8 @@ CODE_0589A4:
   BNE CODE_0589A4                       ; $0589E1
   REP.b #$20                            ; $0589E3
   JMP SMB1_DecodeBackgroundObject       ; $0589E5
-CODE_0589E8:
-  LDX.b $EB                             ; $0589E8
+SMB1_BGObj_RowPairs09_0B:
+  LDX.b $EB                             ; $0589E8  $F1+1 pairs of metatiles $09,$0B on row $EB+$20
   SEP.b #$20                            ; $0589EA
 CODE_0589EC:
   LDA.b #$09                            ; $0589EC
@@ -1208,8 +1208,8 @@ CODE_0589EC:
   BPL CODE_0589EC                       ; $0589FE
   REP.b #$20                            ; $058A00
   JMP SMB1_DecodeBackgroundObject       ; $058A02
-CODE_058A05:
-  LDX.b $EB                             ; $058A05
+SMB1_BGObj_StackColumnLeft:
+  LDX.b $EB                             ; $058A05  every 2 rows from $EB+$20, $F1+1 times: $09 -> $0A else $04, $01 below
   SEP.b #$20                            ; $058A07
 CODE_058A09:
   LDA.l $7ED020,x                       ; $058A09
@@ -1234,8 +1234,8 @@ CODE_058A17:
   BPL CODE_058A09                       ; $058A2F
   REP.b #$20                            ; $058A31
   JMP SMB1_DecodeBackgroundObject       ; $058A33
-CODE_058A36:
-  LDX.b $EB                             ; $058A36
+SMB1_BGObj_StackColumnRight:
+  LDX.b $EB                             ; $058A36  as the left one at $EB+$21: $0B -> $0A else $04, $01 below
   SEP.b #$20                            ; $058A38
 CODE_058A3A:
   LDA.l $7ED021,x                       ; $058A3A
@@ -1261,8 +1261,8 @@ CODE_058A48:
   REP.b #$20                            ; $058A62
   JMP SMB1_DecodeBackgroundObject       ; $058A64
   incbin "!baserom":$028A67..$028A70    ; $058A67-$058A6F (9 bytes)
-CODE_058A70:
-  LDX.b $EB                             ; $058A70
+SMB1_BGObj_FixedColumn2Wide:
+  LDX.b $EB                             ; $058A70  2-wide column from a 9-byte table: top pair at $EB+$20, 6 body pairs, 2+3 base
   LDA.w #$0006                          ; $058A72
   STA.b $F1                             ; $058A75
   SEP.b #$20                            ; $058A77
@@ -1297,8 +1297,8 @@ CODE_058A87:
   REP.b #$20                            ; $058AC8
   JMP SMB1_DecodeBackgroundObject       ; $058ACA
   incbin "!baserom":$028ACD..$028ADD    ; $058ACD-$058ADC (16 bytes)
-CODE_058ADD:
-  LDX.b $EB                             ; $058ADD
+SMB1_BGObj_Block4x4At1:
+  LDX.b $EB                             ; $058ADD  fixed 4x4 metatile block (16-byte table) at $EB+1
   INX                                   ; $058ADF
   SEP.b #$20                            ; $058AE0
   STZ.b $E5                             ; $058AE2
@@ -1333,8 +1333,8 @@ CODE_058AE7:
   REP.b #$20                            ; $058B1D
   JMP SMB1_DecodeBackgroundObject       ; $058B1F
   incbin "!baserom":$028B22..$028B2A    ; $058B22-$058B29 (8 bytes)
-CODE_058B2A:
-  SEP.b #$20                            ; $058B2A
+SMB1_BGObj_Block2x4At20:
+  SEP.b #$20                            ; $058B2A  fixed 2x4 metatile block (8-byte table) at $EB+$20
   LDY.w #$0000                          ; $058B2C
   LDX.b $EB                             ; $058B2F
 CODE_058B31:
@@ -1356,8 +1356,8 @@ CODE_058B31:
   JMP SMB1_DecodeBackgroundObject       ; $058B52
   incbin "!baserom":$028B55..$028B59    ; $058B55-$058B58 (4 bytes)
 
-CODE_058B59:
-  SEP.b #$20                            ; $058B59
+SMB1_BGObj_Column2Wide:
+  SEP.b #$20                            ; $058B59  2-wide column at $EB+$20, $F1+1 rows, left/right ids picked by type $EF (0/1)
   LDX.b $EB                             ; $058B5B
   LDY.b $EF                             ; $058B5D
 CODE_058B5F:
@@ -1377,12 +1377,12 @@ CODE_058B5F:
   REP.b #$20                            ; $058B7D
   JMP SMB1_DecodeBackgroundObject       ; $058B7F
   incbin "!baserom":$028B82..$028B97    ; $058B82-$058B96 (21 bytes)
-CODE_058B97:
-  SEP.b #$20                            ; $058B97
+SMB1_BGObj_Column3Wide:
+  SEP.b #$20                            ; $058B97  3-wide column at $EB+$20 drawn 2 rows per step: top variant at row 0, 3x4 variant over existing $0C, else 3x2
   LDX.b $EB                             ; $058B99
 
-CODE_058B9B:
-  TXA                                   ; $058B9B
+SMB1_BGObj_Column3Wide_Loop:
+  TXA                                   ; $058B9B  per-step body of the 3-wide column
   AND.b #$F0                            ; $058B9C
   BEQ CODE_058BBF                       ; $058B9E
   LDA.l $7ED020,x                       ; $058BA0
@@ -1452,13 +1452,13 @@ CODE_058C4B:
   DEC.b $F1                             ; $058C55
   LDA.b $F1                             ; $058C57
   BMI CODE_058C5E                       ; $058C59
-  JMP CODE_058B9B                       ; $058C5B
+  JMP SMB1_BGObj_Column3Wide_Loop       ; $058C5B
 CODE_058C5E:
   REP.b #$20                            ; $058C5E
   JMP SMB1_DecodeBackgroundObject       ; $058C60
   incbin "!baserom":$028C63..$028C6E    ; $058C63-$058C6D (11 bytes)
-CODE_058C6E:
-  SEP.b #$20                            ; $058C6E
+SMB1_BGObj_Row3TallRun:
+  SEP.b #$20                            ; $058C6E  $F1+1 columns of 3 cells at $EB+$20; over an existing $1F a 2x4 piece (rows 1-4) is drawn instead
   LDX.b $EB                             ; $058C70
 CODE_058C72:
   LDA.l $7ED020,x                       ; $058C72
@@ -1498,8 +1498,8 @@ CODE_058CCC:
   REP.b #$20                            ; $058CD3
   JMP SMB1_DecodeBackgroundObject       ; $058CD5
   incbin "!baserom":$028CD8..$028CE8    ; $058CD8-$058CE7 (16 bytes)
-CODE_058CE8:
-  LDX.b $EB                             ; $058CE8
+SMB1_BGObj_CappedColumn2Wide:
+  LDX.b $EB                             ; $058CE8  2x4 cap at $EB+$10 (variant over existing $0C), then $F1-=3, $EB+=$30, $EF=1 and JMP to Column2Wide
   SEP.b #$20                            ; $058CEA
   LDA.l $7ED020,x                       ; $058CEC
   CMP.b #$0C                            ; $058CF0
@@ -1549,10 +1549,10 @@ CODE_058D66:
   STA.b $EB                             ; $058D74
   LDA.w #$0001                          ; $058D76
   STA.b $EF                             ; $058D79
-  JMP CODE_058B59                       ; $058D7B
+  JMP SMB1_BGObj_Column2Wide            ; $058D7B
   incbin "!baserom":$028D7E..$028D92    ; $058D7E-$058D91 (20 bytes)
-CODE_058D92:
-  SEP.b #$20                            ; $058D92
+SMB1_BGObj_Block4x5At20:
+  SEP.b #$20                            ; $058D92  fixed 4x5 metatile block (20-byte table) at $EB+$20
   LDX.b $EB                             ; $058D94
   LDY.w #$0000                          ; $058D96
 CODE_058D99:
@@ -1578,15 +1578,15 @@ CODE_058D99:
   BNE CODE_058D99                       ; $058DC6
   REP.b #$20                            ; $058DC8
   JMP SMB1_DecodeBackgroundObject       ; $058DCA
-CODE_058DCD:
-  LDX.b $EB                             ; $058DCD
+SMB1_BGObj_Pair1A1B:
+  LDX.b $EB                             ; $058DCD  16-bit store of $1B1A at $EB: metatiles $1A,$1B side by side
   LDA.w #$1B1A                          ; $058DCF
   STA.l $7ED000,x                       ; $058DD2
   JMP SMB1_DecodeBackgroundObject       ; $058DD6
-CODE_058DD9:
-  INC.b $EB                             ; $058DD9
-CODE_058DDB:
-  LDA.b $EB                             ; $058DDB
+SMB1_BGObj_Block67At11:
+  INC.b $EB                             ; $058DD9  INC $EB, then the $67-$6A 2x2 block
+SMB1_BGObj_Block67At10:
+  LDA.b $EB                             ; $058DDB  2x2 metatiles $67 $69 / $68 $6A at $EB+$10
   CLC                                   ; $058DDD
   ADC.w #$0010                          ; $058DDE
   TAX                                   ; $058DE1

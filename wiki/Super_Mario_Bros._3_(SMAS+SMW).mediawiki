@@ -19,7 +19,7 @@
 | 180
 |-
 ! Progress (snapshot, December 2026)
-| USA 95.2% classified, 2544 of 2633 routines named; EUR 95.4%, 2380 of 2639
+| USA 95.2% classified, 2633 of 2633 routines named; EUR 95.4%, 2469 of 2639
 |}
 
 == Identification ==

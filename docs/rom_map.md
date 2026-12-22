@@ -110,11 +110,12 @@ mostly SMB3 player, sprite, battle and map graphics, SMB3 palettes and compresse
 map tiles; SMW's banks its overworld tilemaps, Map16, message and credits text, stripe images,
 BG tilemaps, palettes and level tables.
 
-The bank `$13` "second stream set" of SMB2 (`SMB2_ParseAreaStream2`, `$13:9729`) appears to
-be the background (BG2) decoration layer: its objects draw patterns from the table at
+The bank `$13` "second stream set" of SMB2 (`SMB2_ParseAreaStream2`, `$13:9729`) is the
+background (BG2) decoration layer: its objects draw patterns from the table at
 `$13:C661` (`SMB2_DrawStream2Pattern`, `$13:986E`) into the empty cells of the map, and
-tile blocks (`$13:D51A`) and lists (`$13:DA0E`) that place background pieces. Not yet
-checked on screen in the emulator.
+tile blocks (`$13:D51A`) and lists (`$13:DA0E`) that place background pieces. Confirmed in
+the emulator (`tools/checks/smb2_stream2_bg2.py`): with the stream skipped, an underground
+area loses its rock back wall and ferns on BG2 (map at VRAM `$1000`) and nothing else changes.
 
 ### How the data finder reaches indirect loads
 

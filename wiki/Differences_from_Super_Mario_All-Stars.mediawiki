@@ -20,7 +20,7 @@ Percentages are the share of bytes that are equal at the same offset in the same
 |-
 | <code>$01</code> || shell graphics || 90% equal || 90% equal
 |-
-| <code>$02</code> || graphics || '''new''' (part of the original <code>$02</code> now sits in <code>$05</code>/<code>$07</code>) || '''new'''
+| <code>$02</code> || graphics || '''new''' (part of the original <code>$02</code> now sits in <code>$05</code>/<code>$07</code>; includes about 24 KB of new sprite graphics that nothing reads, see [[Unused content]]) || '''new'''
 |-
 | <code>$03</code>–<code>$05</code> || Super Mario Bros. || <code>$03</code> 77%, <code>$04</code> 99.9%, <code>$05</code> 73% || <code>$03</code> 99.99%, <code>$04</code> same, <code>$05</code> 88%
 |-

@@ -145,103 +145,103 @@ CODE_0F80F2:
 SMBLL_BGObjHandlerTables:
   incbin "!baserom":$07810A..$07819A    ; $0F810A-$0F8199 (144 bytes)  72 words (one per BG index $DB, 0-$47), each the address of a jump table for object types 0-15; read at $0F:80F8
 SMBLL_BGObjHandlers:
-  dw CODE_0F82B4                        ; $0F819A
-  dw CODE_0F82B9                        ; $0F819C
-  dw CODE_0F826A                        ; $0F819E
-  dw CODE_0F8357                        ; $0F81A0
+  dw SMBLL_BGObj_TallColumnToBottomB    ; $0F819A
+  dw SMBLL_BGObj_TallColumnToBottomA    ; $0F819C
+  dw SMBLL_BGObj_Column5FromTable       ; $0F819E
+  dw SMBLL_BGObj_RowStreamByLength      ; $0F81A0
   dw SMBLL_BGSpecialObj_08              ; $0F81A2
-  dw CODE_0F86C3                        ; $0F81A4
-  dw CODE_0F86C1                        ; $0F81A6
-  dw CODE_0F86B8                        ; $0F81A8
-  dw CODE_0F86AE                        ; $0F81AA
-  dw CODE_0F86C3                        ; $0F81AC
-  dw CODE_0F86C3                        ; $0F81AE
-  dw CODE_0F86AE                        ; $0F81B0
-  dw CODE_0F86C1                        ; $0F81B2
-  dw CODE_0F86C3                        ; $0F81B4
-  dw CODE_0F8799                        ; $0F81B6
-  dw CODE_0F879B                        ; $0F81B8
-  dw CODE_0F87D3                        ; $0F81BA
-  dw CODE_0F87D5                        ; $0F81BC
-  dw CODE_0F8A0A                        ; $0F81BE
-  dw CODE_0F875E                        ; $0F81C0
-  dw CODE_0F875E                        ; $0F81C2
-  dw CODE_0F875E                        ; $0F81C4
-  dw CODE_0F88BA                        ; $0F81C6
+  dw SMBLL_BGObj_TypedShapeB_At0        ; $0F81A4
+  dw SMBLL_BGObj_TypedShapeB_At1        ; $0F81A6
+  dw SMBLL_BGObj_TypedShapeB_At10       ; $0F81A8
+  dw SMBLL_BGObj_TypedShapeB_At11       ; $0F81AA
+  dw SMBLL_BGObj_TypedShapeB_At0        ; $0F81AC
+  dw SMBLL_BGObj_TypedShapeB_At0        ; $0F81AE
+  dw SMBLL_BGObj_TypedShapeB_At11       ; $0F81B0
+  dw SMBLL_BGObj_TypedShapeB_At1        ; $0F81B2
+  dw SMBLL_BGObj_TypedShapeB_At0        ; $0F81B4
+  dw SMBLL_BGObj_Block2x3At21           ; $0F81B6
+  dw SMBLL_BGObj_Block2x3At20           ; $0F81B8
+  dw SMBLL_BGObj_Block2x2At31           ; $0F81BA
+  dw SMBLL_BGObj_Block2x2At30           ; $0F81BC
+  dw SMBLL_BGObj_Block6x6At20           ; $0F81BE
+  dw SMBLL_BGObj_Block2x2ByTypeLength   ; $0F81C0
+  dw SMBLL_BGObj_Block2x2ByTypeLength   ; $0F81C2
+  dw SMBLL_BGObj_Block2x2ByTypeLength   ; $0F81C4
+  dw SMBLL_BGObj_ShapeBaseAt0           ; $0F81C6
   dw SMBLL_BGObj_ShapeBaseAt1           ; $0F81C8
-  dw CODE_0F88AF                        ; $0F81CA
+  dw SMBLL_BGObj_ShapeBaseAt10          ; $0F81CA
   dw SMBLL_BGObj_ShapeBaseAt11          ; $0F81CC
   dw SMBLL_BGObj_Shape0At2              ; $0F81CE
   dw SMBLL_BGObj_Shape1At12             ; $0F81D0
   dw SMBLL_BGObj_Shape2At1              ; $0F81D2
   dw SMBLL_BGObj_Shape3At11             ; $0F81D4
-  dw CODE_0F888D                        ; $0F81D6
-  dw CODE_0F8899                        ; $0F81D8
+  dw SMBLL_BGObj_Shape4At20             ; $0F81D6
+  dw SMBLL_BGObj_Shape5At1              ; $0F81D8
   dw SMBLL_BGObj_Shape6At12             ; $0F81DA
-  dw CODE_0F8502                        ; $0F81DC
-  dw CODE_0F8A78                        ; $0F81DE
-  dw CODE_0F8A95                        ; $0F81E0
-  dw CODE_0F8AC6                        ; $0F81E2
-  dw CODE_0F8663                        ; $0F81E4
-  dw CODE_0F8661                        ; $0F81E6
-  dw CODE_0F8663                        ; $0F81E8
-  dw CODE_0F8661                        ; $0F81EA
-  dw CODE_0F8663                        ; $0F81EC
-  dw CODE_0F8661                        ; $0F81EE
-  dw CODE_0F8663                        ; $0F81F0
-  dw CODE_0F8661                        ; $0F81F2
-  dw CODE_0F8663                        ; $0F81F4
-  dw CODE_0F8661                        ; $0F81F6
-  dw CODE_0F8663                        ; $0F81F8
-  dw CODE_0F8661                        ; $0F81FA
-  dw CODE_0F8663                        ; $0F81FC
-  dw CODE_0F8661                        ; $0F81FE
-  dw CODE_0F8663                        ; $0F8200
-  dw CODE_0F8661                        ; $0F8202
-  dw CODE_0F8BE9                        ; $0F8204
-  dw CODE_0F8BE9                        ; $0F8206
-  dw CODE_0F8C27                        ; $0F8208
-  dw CODE_0F8CFE                        ; $0F820A
-  dw CODE_0F8D78                        ; $0F820C
-  dw CODE_0F8E22                        ; $0F820E
-  dw CODE_0F8BBA                        ; $0F8210
-  dw CODE_0F8B00                        ; $0F8212
-  dw CODE_0F8B6D                        ; $0F8214
-  dw CODE_0F8E6B                        ; $0F8216
-  dw CODE_0F8E69                        ; $0F8218
-  dw CODE_0F8E5D                        ; $0F821A
-  dw CODE_0F870E                        ; $0F821C
-  dw CODE_0F870E                        ; $0F821E
-  dw CODE_0F870E                        ; $0F8220
-  dw CODE_0F870E                        ; $0F8222
-  dw CODE_0F870E                        ; $0F8224
-  dw CODE_0F870E                        ; $0F8226
-  dw CODE_0F870E                        ; $0F8228
-  dw CODE_0F870E                        ; $0F822A
-  dw CODE_0F870E                        ; $0F822C
-  dw CODE_0F870E                        ; $0F822E
-  dw CODE_0F870E                        ; $0F8230
-  dw CODE_0F870E                        ; $0F8232
-  dw CODE_0F870E                        ; $0F8234
-  dw CODE_0F870E                        ; $0F8236
-  dw CODE_0F870E                        ; $0F8238
-  dw CODE_0F870E                        ; $0F823A
-  dw CODE_0F84BA                        ; $0F823C
-  dw CODE_0F84B8                        ; $0F823E
-  dw CODE_0F84AE                        ; $0F8240
-  dw CODE_0F84AC                        ; $0F8242
-  dw CODE_0F84A7                        ; $0F8244
-  dw CODE_0F84A5                        ; $0F8246
-  dw CODE_0F849B                        ; $0F8248
-  dw CODE_0F8499                        ; $0F824A
-  dw CODE_0F845E                        ; $0F824C
-  dw CODE_0F845C                        ; $0F824E
-  dw CODE_0F8452                        ; $0F8250
-  dw CODE_0F8450                        ; $0F8252
-  dw CODE_0F837C                        ; $0F8254  overlapping per-$DB jump tables (JMP ($0000) at $0F:8107, index = object type*2); 94 words, up to the last table's single entry
+  dw SMBLL_BGObj_Span4Rows              ; $0F81DC
+  dw SMBLL_BGObj_RowPairs09_0B          ; $0F81DE
+  dw SMBLL_BGObj_StackColumnLeft        ; $0F81E0
+  dw SMBLL_BGObj_StackColumnRight       ; $0F81E2
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F81E4
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F81E6
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F81E8
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F81EA
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F81EC
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F81EE
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F81F0
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F81F2
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F81F4
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F81F6
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F81F8
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F81FA
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F81FC
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F81FE
+  dw SMBLL_BGObj_TypedShapeA_At0        ; $0F8200
+  dw SMBLL_BGObj_TypedShapeA_At1        ; $0F8202
+  dw SMBLL_BGObj_Column2Wide            ; $0F8204
+  dw SMBLL_BGObj_Column2Wide            ; $0F8206
+  dw SMBLL_BGObj_Column3Wide            ; $0F8208
+  dw SMBLL_BGObj_Row3TallRun            ; $0F820A
+  dw SMBLL_BGObj_CappedColumn2Wide      ; $0F820C
+  dw SMBLL_BGObj_Block4x5At20           ; $0F820E
+  dw SMBLL_BGObj_Block2x4At20           ; $0F8210
+  dw SMBLL_BGObj_FixedColumn2Wide       ; $0F8212
+  dw SMBLL_BGObj_Block4x4At1            ; $0F8214
+  dw SMBLL_BGObj_Block67At10            ; $0F8216
+  dw SMBLL_BGObj_Block67At11            ; $0F8218
+  dw SMBLL_BGObj_Pair1A1B               ; $0F821A
+  dw SMBLL_BGObj_TypedShapeC            ; $0F821C
+  dw SMBLL_BGObj_TypedShapeC            ; $0F821E
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8220
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8222
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8224
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8226
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8228
+  dw SMBLL_BGObj_TypedShapeC            ; $0F822A
+  dw SMBLL_BGObj_TypedShapeC            ; $0F822C
+  dw SMBLL_BGObj_TypedShapeC            ; $0F822E
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8230
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8232
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8234
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8236
+  dw SMBLL_BGObj_TypedShapeC            ; $0F8238
+  dw SMBLL_BGObj_TypedShapeC            ; $0F823A
+  dw SMBLL_BGObj_VColumnA_At0           ; $0F823C
+  dw SMBLL_BGObj_VColumnA_At1           ; $0F823E
+  dw SMBLL_BGObj_VColumnA_At10          ; $0F8240
+  dw SMBLL_BGObj_VColumnA_At11          ; $0F8242
+  dw SMBLL_BGObj_VColumnB_At0           ; $0F8244
+  dw SMBLL_BGObj_VColumnB_At1           ; $0F8246
+  dw SMBLL_BGObj_VColumnB_At10          ; $0F8248
+  dw SMBLL_BGObj_VColumnB_At11          ; $0F824A
+  dw SMBLL_BGObj_RowSegmentAt0          ; $0F824C
+  dw SMBLL_BGObj_RowSegmentAt1          ; $0F824E
+  dw SMBLL_BGObj_RowSegmentAt10         ; $0F8250
+  dw SMBLL_BGObj_RowSegmentAt11         ; $0F8252
+  dw SMBLL_BGObj_Band6RowsAltColumns    ; $0F8254  overlapping per-$DB jump tables (JMP ($0000) at $0F:8107, index = object type*2); 94 words, up to the last table's single entry
   incbin "!baserom":$078256..$07826A    ; $0F8256-$0F8269 (20 bytes)
-CODE_0F826A:
-  LDY.b $F1                             ; $0F826A
+SMBLL_BGObj_Column5FromTable:
+  LDY.b $F1                             ; $0F826A  = SMB1 twin at $05:81F5
   LDX.b $EB                             ; $0F826C
   SEP.b #$20                            ; $0F826E
   LDA.w $8256,y                         ; $0F8270
@@ -257,11 +257,11 @@ CODE_0F826A:
   REP.b #$20                            ; $0F8293
   JMP SMBLL_DecodeBackgroundObject      ; $0F8295
   incbin "!baserom":$078298..$0782B4    ; $0F8298-$0F82B3 (28 bytes)
-CODE_0F82B4:
-  LDY.w #$000E                          ; $0F82B4
+SMBLL_BGObj_TallColumnToBottomB:
+  LDY.w #$000E                          ; $0F82B4  = SMB1 twin at $05:823F
   BRA CODE_0F82BC                       ; $0F82B7
-CODE_0F82B9:
-  LDY.w #$0000                          ; $0F82B9
+SMBLL_BGObj_TallColumnToBottomA:
+  LDY.w #$0000                          ; $0F82B9  = SMB1 twin at $05:8244
 CODE_0F82BC:
   LDX.b $EB                             ; $0F82BC
   INX                                   ; $0F82BE
@@ -318,8 +318,8 @@ CODE_0F8322:
   REP.b #$20                            ; $0F834C
   JMP SMBLL_DecodeBackgroundObject      ; $0F834E
   incbin "!baserom":$078351..$078357    ; $0F8351-$0F8356 (6 bytes)
-CODE_0F8357:
-  LDA.b $F1                             ; $0F8357
+SMBLL_BGObj_RowStreamByLength:
+  LDA.b $F1                             ; $0F8357  = SMB1 twin at $05:82E2
   ASL                                   ; $0F8359
   TAY                                   ; $0F835A
   LDA.w $8351,y                         ; $0F835B
@@ -340,8 +340,8 @@ CODE_0F8368:
 CODE_0F8377:
   REP.b #$20                            ; $0F8377
   JMP SMBLL_DecodeBackgroundObject      ; $0F8379
-CODE_0F837C:
-  LDX.b $EB                             ; $0F837C
+SMBLL_BGObj_Band6RowsAltColumns:
+  LDX.b $EB                             ; $0F837C  = SMB1 twin at $05:8307
   LDA.b $F1                             ; $0F837E
   STA.b $E6                             ; $0F8380
   SEP.b #$20                            ; $0F8382
@@ -423,18 +423,18 @@ CODE_0F8412:
   REP.b #$20                            ; $0F8420
   JMP SMBLL_DecodeBackgroundObject      ; $0F8422
   incbin "!baserom":$078425..$078450    ; $0F8425-$0F844F (43 bytes)
-CODE_0F8450:
-  INC.b $EB                             ; $0F8450
-CODE_0F8452:
-  LDA.b $EB                             ; $0F8452
+SMBLL_BGObj_RowSegmentAt11:
+  INC.b $EB                             ; $0F8450  = SMB1 twin at $05:83DB
+SMBLL_BGObj_RowSegmentAt10:
+  LDA.b $EB                             ; $0F8452  = SMB1 twin at $05:83DD
   CLC                                   ; $0F8454
   ADC.w #$0010                          ; $0F8455
   STA.b $EB                             ; $0F8458
-  BRA CODE_0F845E                       ; $0F845A
-CODE_0F845C:
-  INC.b $EB                             ; $0F845C
-CODE_0F845E:
-  LDX.b $EB                             ; $0F845E
+  BRA SMBLL_BGObj_RowSegmentAt0         ; $0F845A
+SMBLL_BGObj_RowSegmentAt1:
+  INC.b $EB                             ; $0F845C  = SMB1 twin at $05:83E7
+SMBLL_BGObj_RowSegmentAt0:
+  LDX.b $EB                             ; $0F845E  = SMB1 twin at $05:83E9
   LDA.b $F1                             ; $0F8460
   TAY                                   ; $0F8462
   LDA.w $8446,y                         ; $0F8463
@@ -464,31 +464,31 @@ CODE_0F848C:
   REP.b #$20                            ; $0F8490
   JMP SMBLL_DecodeBackgroundObject      ; $0F8492
   incbin "!baserom":$078495..$078499    ; $0F8495-$0F8498 (4 bytes)
-CODE_0F8499:
-  INC.b $EB                             ; $0F8499
-CODE_0F849B:
-  LDA.b $EB                             ; $0F849B
+SMBLL_BGObj_VColumnB_At11:
+  INC.b $EB                             ; $0F8499  = SMB1 twin at $05:8424
+SMBLL_BGObj_VColumnB_At10:
+  LDA.b $EB                             ; $0F849B  = SMB1 twin at $05:8426
   CLC                                   ; $0F849D
   ADC.w #$0010                          ; $0F849E
   STA.b $EB                             ; $0F84A1
-  BRA CODE_0F84A7                       ; $0F84A3
-CODE_0F84A5:
-  INC.b $EB                             ; $0F84A5
-CODE_0F84A7:
-  LDY.w #$0001                          ; $0F84A7
+  BRA SMBLL_BGObj_VColumnB_At0          ; $0F84A3
+SMBLL_BGObj_VColumnB_At1:
+  INC.b $EB                             ; $0F84A5  = SMB1 twin at $05:8430
+SMBLL_BGObj_VColumnB_At0:
+  LDY.w #$0001                          ; $0F84A7  = SMB1 twin at $05:8432
   BRA CODE_0F84BD                       ; $0F84AA
-CODE_0F84AC:
-  INC.b $EB                             ; $0F84AC
-CODE_0F84AE:
-  LDA.b $EB                             ; $0F84AE
+SMBLL_BGObj_VColumnA_At11:
+  INC.b $EB                             ; $0F84AC  = SMB1 twin at $05:8437
+SMBLL_BGObj_VColumnA_At10:
+  LDA.b $EB                             ; $0F84AE  = SMB1 twin at $05:8439
   CLC                                   ; $0F84B0
   ADC.w #$0010                          ; $0F84B1
   STA.b $EB                             ; $0F84B4
-  BRA CODE_0F84BA                       ; $0F84B6
-CODE_0F84B8:
-  INC.b $EB                             ; $0F84B8
-CODE_0F84BA:
-  LDY.w #$0000                          ; $0F84BA
+  BRA SMBLL_BGObj_VColumnA_At0          ; $0F84B6
+SMBLL_BGObj_VColumnA_At1:
+  INC.b $EB                             ; $0F84B8  = SMB1 twin at $05:8443
+SMBLL_BGObj_VColumnA_At0:
+  LDY.w #$0000                          ; $0F84BA  = SMB1 twin at $05:8445
 CODE_0F84BD:
   LDX.b $EB                             ; $0F84BD
   SEP.b #$20                            ; $0F84BF
@@ -526,8 +526,8 @@ CODE_0F84EB:
   BPL CODE_0F84D4                       ; $0F84FB
   REP.b #$20                            ; $0F84FD
   JMP SMBLL_DecodeBackgroundObject      ; $0F84FF
-CODE_0F8502:
-  LDA.b $EB                             ; $0F8502
+SMBLL_BGObj_Span4Rows:
+  LDA.b $EB                             ; $0F8502  = SMB1 twin at $05:848D
   CLC                                   ; $0F8504
   ADC.w #$0010                          ; $0F8505
   TAX                                   ; $0F8508
@@ -593,11 +593,11 @@ CODE_0F856E:
   STA.l $7ED030,x                       ; $0F8580
   INX                                   ; $0F8584
 
-CODE_0F8585:
-  DEC.b $F1                             ; $0F8585
+SMBLL_BGObj_Span4Rows_PairLoop:
+  DEC.b $F1                             ; $0F8585  = SMB1 twin at $05:8510
   LDA.b $F1                             ; $0F8587
   BNE CODE_0F858E                       ; $0F8589
-  JMP CODE_0F860E                       ; $0F858B
+  JMP SMBLL_BGObj_Span4Rows_RightEnd    ; $0F858B
 CODE_0F858E:
   LDA.l $7ED000,x                       ; $0F858E
   BNE CODE_0F85AE                       ; $0F8592
@@ -643,17 +643,17 @@ CODE_0F85E4:
   INX                                   ; $0F85FB
   TXA                                   ; $0F85FC
   AND.b #$0F                            ; $0F85FD
-  BNE CODE_0F8585                       ; $0F85FF
+  BNE SMBLL_BGObj_Span4Rows_PairLoop    ; $0F85FF
   REP.b #$20                            ; $0F8601
   TXA                                   ; $0F8603
   CLC                                   ; $0F8604
   ADC.w #$00F0                          ; $0F8605
   TAX                                   ; $0F8608
   SEP.b #$20                            ; $0F8609
-  JMP CODE_0F8585                       ; $0F860B
+  JMP SMBLL_BGObj_Span4Rows_PairLoop    ; $0F860B
 
-CODE_0F860E:
-  LDA.b #$42                            ; $0F860E
+SMBLL_BGObj_Span4Rows_RightEnd:
+  LDA.b #$42                            ; $0F860E  = SMB1 twin at $05:8599
   STA.l $7ED010,x                       ; $0F8610
   LDA.b #$47                            ; $0F8614
   STA.l $7ED020,x                       ; $0F8616
@@ -683,10 +683,10 @@ CODE_0F8644:
 CODE_0F865C:
   REP.b #$20                            ; $0F865C
   JMP SMBLL_DecodeBackgroundObject      ; $0F865E
-CODE_0F8661:
-  INC.b $EB                             ; $0F8661
-CODE_0F8663:
-  LDX.b $EB                             ; $0F8663
+SMBLL_BGObj_TypedShapeA_At1:
+  INC.b $EB                             ; $0F8661  = SMB1 twin at $05:85EC
+SMBLL_BGObj_TypedShapeA_At0:
+  LDX.b $EB                             ; $0F8663  = SMB1 twin at $05:85EE
   STX.b $E2                             ; $0F8665
   LDA.b $EF                             ; $0F8667
   ASL                                   ; $0F8669
@@ -730,23 +730,23 @@ CODE_0F8699:
 CODE_0F86A9:
   REP.b #$20                            ; $0F86A9
   JMP SMBLL_DecodeBackgroundObject      ; $0F86AB
-CODE_0F86AE:
-  LDA.b $EB                             ; $0F86AE
+SMBLL_BGObj_TypedShapeB_At11:
+  LDA.b $EB                             ; $0F86AE  = SMB1 twin at $05:8639
   CLC                                   ; $0F86B0
   ADC.w #$0010                          ; $0F86B1
   TAX                                   ; $0F86B4
   INX                                   ; $0F86B5
   BRA CODE_0F86C5                       ; $0F86B6
-CODE_0F86B8:
-  LDA.b $EB                             ; $0F86B8
+SMBLL_BGObj_TypedShapeB_At10:
+  LDA.b $EB                             ; $0F86B8  = SMB1 twin at $05:8643
   CLC                                   ; $0F86BA
   ADC.w #$0010                          ; $0F86BB
   TAX                                   ; $0F86BE
   BRA CODE_0F86C5                       ; $0F86BF
-CODE_0F86C1:
-  INC.b $EB                             ; $0F86C1
-CODE_0F86C3:
-  LDX.b $EB                             ; $0F86C3
+SMBLL_BGObj_TypedShapeB_At1:
+  INC.b $EB                             ; $0F86C1  = SMB1 twin at $05:864C
+SMBLL_BGObj_TypedShapeB_At0:
+  LDX.b $EB                             ; $0F86C3  = SMB1 twin at $05:864E
 CODE_0F86C5:
   STX.b $E2                             ; $0F86C5
   LDA.b $EF                             ; $0F86C7
@@ -791,8 +791,8 @@ CODE_0F86F9:
 CODE_0F8709:
   REP.b #$20                            ; $0F8709
   JMP SMBLL_DecodeBackgroundObject      ; $0F870B
-CODE_0F870E:
-  LDX.b $EB                             ; $0F870E
+SMBLL_BGObj_TypedShapeC:
+  LDX.b $EB                             ; $0F870E  = SMB1 twin at $05:8699
   STX.b $E2                             ; $0F8710
   LDA.b $EF                             ; $0F8712
   ASL                                   ; $0F8714
@@ -838,8 +838,8 @@ CODE_0F8741:
 CODE_0F8759:
   REP.b #$20                            ; $0F8759
   JMP SMBLL_DecodeBackgroundObject      ; $0F875B
-CODE_0F875E:
-  DEC.b $EF                             ; $0F875E
+SMBLL_BGObj_Block2x2ByTypeLength:
+  DEC.b $EF                             ; $0F875E  = SMB1 twin at $05:86E9
   LDA.b $EF                             ; $0F8760
   AND.w #$0003                          ; $0F8762
   ASL                                   ; $0F8765
@@ -863,10 +863,10 @@ CODE_0F875E:
   REP.b #$20                            ; $0F878E
   JMP SMBLL_DecodeBackgroundObject      ; $0F8790
   incbin "!baserom":$078793..$078799    ; $0F8793-$0F8798 (6 bytes)
-CODE_0F8799:
-  INC.b $EB                             ; $0F8799
-CODE_0F879B:
-  LDA.b $EB                             ; $0F879B
+SMBLL_BGObj_Block2x3At21:
+  INC.b $EB                             ; $0F8799  = SMB1 twin at $05:8724
+SMBLL_BGObj_Block2x3At20:
+  LDA.b $EB                             ; $0F879B  = SMB1 twin at $05:8726
   CLC                                   ; $0F879D
   ADC.w #$0020                          ; $0F879E
   TAX                                   ; $0F87A1
@@ -885,10 +885,10 @@ CODE_0F879B:
   STA.l $7ED021,x                       ; $0F87CA
   REP.b #$20                            ; $0F87CE
   JMP SMBLL_DecodeBackgroundObject      ; $0F87D0
-CODE_0F87D3:
-  INC.b $EB                             ; $0F87D3
-CODE_0F87D5:
-  LDA.b $EB                             ; $0F87D5
+SMBLL_BGObj_Block2x2At31:
+  INC.b $EB                             ; $0F87D3  = SMB1 twin at $05:875E
+SMBLL_BGObj_Block2x2At30:
+  LDA.b $EB                             ; $0F87D5  = SMB1 twin at $05:8760
   CLC                                   ; $0F87D7
   ADC.w #$0020                          ; $0F87D8
   TAX                                   ; $0F87DB
@@ -936,15 +936,15 @@ SMBLL_BGObj_Shape3At11:
   ADC.w #$0011                          ; $0F8887
   TAX                                   ; $0F888A
   BRA CODE_0F88BF                       ; $0F888B
-CODE_0F888D:
-  LDY.w $8859                           ; $0F888D
+SMBLL_BGObj_Shape4At20:
+  LDY.w $8859                           ; $0F888D  = SMB1 twin at $05:8818
   LDA.b $EB                             ; $0F8890
   CLC                                   ; $0F8892
   ADC.w #$0020                          ; $0F8893
   TAX                                   ; $0F8896
   BRA CODE_0F88BF                       ; $0F8897
-CODE_0F8899:
-  LDY.w $885B                           ; $0F8899
+SMBLL_BGObj_Shape5At1:
+  LDY.w $885B                           ; $0F8899  = SMB1 twin at $05:8824
   LDX.b $EB                             ; $0F889C
   INX                                   ; $0F889E
   BRA CODE_0F88BF                       ; $0F889F
@@ -959,8 +959,8 @@ SMBLL_BGObj_Shape6At12:
 
 SMBLL_BGObj_ShapeBaseAt11:
   INC.b $EB                             ; $0F88AD  executed in the emulator, not reached by the static trace
-CODE_0F88AF:
-  LDA.b $EB                             ; $0F88AF
+SMBLL_BGObj_ShapeBaseAt10:
+  LDA.b $EB                             ; $0F88AF  = SMB1 twin at $05:883A
   CLC                                   ; $0F88B1
   ADC.w #$0010                          ; $0F88B2
   TAX                                   ; $0F88B5
@@ -968,8 +968,8 @@ CODE_0F88AF:
 
 SMBLL_BGObj_ShapeBaseAt1:
   INC.b $EB                             ; $0F88B8  executed in the emulator, not reached by the static trace
-CODE_0F88BA:
-  LDX.b $EB                             ; $0F88BA
+SMBLL_BGObj_ShapeBaseAt0:
+  LDX.b $EB                             ; $0F88BA  = SMB1 twin at $05:8845
 CODE_0F88BC:
   LDY.w #$0000                          ; $0F88BC
 CODE_0F88BF:
@@ -1172,27 +1172,27 @@ SMBLL_MergeBGTile07_Empty:
 CODE_0F89E5:
   RTS                                   ; $0F89E5
   incbin "!baserom":$0789E6..$078A0A    ; $0F89E6-$0F8A09 (36 bytes)
-CODE_0F8A0A:
-  SEP.b #$20                            ; $0F8A0A
+SMBLL_BGObj_Block6x6At20:
+  SEP.b #$20                            ; $0F8A0A  = SMB1 twin at $05:8995
   LDX.b $EB                             ; $0F8A0C
   LDY.w #$0000                          ; $0F8A0E
 CODE_0F8A11:
   PHX                                   ; $0F8A11
   LDA.w $89E6,y                         ; $0F8A12
   STA.l $7ED020,x                       ; $0F8A15
-  JSR CODE_0F8A66                       ; $0F8A19
+  JSR SMBLL_BGMapNextColumnWrapPage     ; $0F8A19
   LDA.w $89E7,y                         ; $0F8A1C
   STA.l $7ED020,x                       ; $0F8A1F
-  JSR CODE_0F8A66                       ; $0F8A23
+  JSR SMBLL_BGMapNextColumnWrapPage     ; $0F8A23
   LDA.w $89E8,y                         ; $0F8A26
   STA.l $7ED020,x                       ; $0F8A29
-  JSR CODE_0F8A66                       ; $0F8A2D
+  JSR SMBLL_BGMapNextColumnWrapPage     ; $0F8A2D
   LDA.w $89E9,y                         ; $0F8A30
   STA.l $7ED020,x                       ; $0F8A33
-  JSR CODE_0F8A66                       ; $0F8A37
+  JSR SMBLL_BGMapNextColumnWrapPage     ; $0F8A37
   LDA.w $89EA,y                         ; $0F8A3A
   STA.l $7ED020,x                       ; $0F8A3D
-  JSR CODE_0F8A66                       ; $0F8A41
+  JSR SMBLL_BGMapNextColumnWrapPage     ; $0F8A41
   LDA.w $89EB,y                         ; $0F8A44
   STA.l $7ED020,x                       ; $0F8A47
   PLX                                   ; $0F8A4B
@@ -1213,8 +1213,8 @@ CODE_0F8A11:
   REP.b #$20                            ; $0F8A61
   JMP SMBLL_DecodeBackgroundObject      ; $0F8A63
 
-CODE_0F8A66:
-  REP.b #$20                            ; $0F8A66
+SMBLL_BGMapNextColumnWrapPage:
+  REP.b #$20                            ; $0F8A66  INX; if column wrapped to 0, X += $F0 (next page). Used by SMBLL_BGObj_Block6x6At20; the SMB1 twin writes 6 cells without a wrap
   INX                                   ; $0F8A68
   TXA                                   ; $0F8A69
   AND.w #$000F                          ; $0F8A6A
@@ -1226,8 +1226,8 @@ CODE_0F8A66:
 CODE_0F8A75:
   SEP.b #$20                            ; $0F8A75
   RTS                                   ; $0F8A77
-CODE_0F8A78:
-  LDX.b $EB                             ; $0F8A78
+SMBLL_BGObj_RowPairs09_0B:
+  LDX.b $EB                             ; $0F8A78  = SMB1 twin at $05:89E0
   SEP.b #$20                            ; $0F8A7A
 CODE_0F8A7C:
   LDA.b #$09                            ; $0F8A7C
@@ -1241,8 +1241,8 @@ CODE_0F8A7C:
   BPL CODE_0F8A7C                       ; $0F8A8E
   REP.b #$20                            ; $0F8A90
   JMP SMBLL_DecodeBackgroundObject      ; $0F8A92
-CODE_0F8A95:
-  LDX.b $EB                             ; $0F8A95
+SMBLL_BGObj_StackColumnLeft:
+  LDX.b $EB                             ; $0F8A95  = SMB1 twin at $05:89FD
   SEP.b #$20                            ; $0F8A97
 CODE_0F8A99:
   LDA.l $7ED020,x                       ; $0F8A99
@@ -1267,8 +1267,8 @@ CODE_0F8AA7:
   BPL CODE_0F8A99                       ; $0F8ABF
   REP.b #$20                            ; $0F8AC1
   JMP SMBLL_DecodeBackgroundObject      ; $0F8AC3
-CODE_0F8AC6:
-  LDX.b $EB                             ; $0F8AC6
+SMBLL_BGObj_StackColumnRight:
+  LDX.b $EB                             ; $0F8AC6  = SMB1 twin at $05:8A2E
   SEP.b #$20                            ; $0F8AC8
 CODE_0F8ACA:
   LDA.l $7ED021,x                       ; $0F8ACA
@@ -1294,8 +1294,8 @@ CODE_0F8AD8:
   REP.b #$20                            ; $0F8AF2
   JMP SMBLL_DecodeBackgroundObject      ; $0F8AF4
   incbin "!baserom":$078AF7..$078B00    ; $0F8AF7-$0F8AFF (9 bytes)
-CODE_0F8B00:
-  LDX.b $EB                             ; $0F8B00
+SMBLL_BGObj_FixedColumn2Wide:
+  LDX.b $EB                             ; $0F8B00  = SMB1 twin at $05:8A68
   LDA.w #$0006                          ; $0F8B02
   STA.b $F1                             ; $0F8B05
   SEP.b #$20                            ; $0F8B07
@@ -1330,8 +1330,8 @@ CODE_0F8B17:
   REP.b #$20                            ; $0F8B58
   JMP SMBLL_DecodeBackgroundObject      ; $0F8B5A
   incbin "!baserom":$078B5D..$078B6D    ; $0F8B5D-$0F8B6C (16 bytes)
-CODE_0F8B6D:
-  LDX.b $EB                             ; $0F8B6D
+SMBLL_BGObj_Block4x4At1:
+  LDX.b $EB                             ; $0F8B6D  = SMB1 twin at $05:8AD5
   INX                                   ; $0F8B6F
   SEP.b #$20                            ; $0F8B70
   STZ.b $E5                             ; $0F8B72
@@ -1366,8 +1366,8 @@ CODE_0F8B77:
   REP.b #$20                            ; $0F8BAD
   JMP SMBLL_DecodeBackgroundObject      ; $0F8BAF
   incbin "!baserom":$078BB2..$078BBA    ; $0F8BB2-$0F8BB9 (8 bytes)
-CODE_0F8BBA:
-  SEP.b #$20                            ; $0F8BBA
+SMBLL_BGObj_Block2x4At20:
+  SEP.b #$20                            ; $0F8BBA  = SMB1 twin at $05:8B22
   LDY.w #$0000                          ; $0F8BBC
   LDX.b $EB                             ; $0F8BBF
 CODE_0F8BC1:
@@ -1389,8 +1389,8 @@ CODE_0F8BC1:
   JMP SMBLL_DecodeBackgroundObject      ; $0F8BE2
   incbin "!baserom":$078BE5..$078BE9    ; $0F8BE5-$0F8BE8 (4 bytes)
 
-CODE_0F8BE9:
-  SEP.b #$20                            ; $0F8BE9
+SMBLL_BGObj_Column2Wide:
+  SEP.b #$20                            ; $0F8BE9  = SMB1 twin at $05:8B51
   LDX.b $EB                             ; $0F8BEB
   LDY.b $EF                             ; $0F8BED
 CODE_0F8BEF:
@@ -1410,12 +1410,12 @@ CODE_0F8BEF:
   REP.b #$20                            ; $0F8C0D
   JMP SMBLL_DecodeBackgroundObject      ; $0F8C0F
   incbin "!baserom":$078C12..$078C27    ; $0F8C12-$0F8C26 (21 bytes)
-CODE_0F8C27:
-  SEP.b #$20                            ; $0F8C27
+SMBLL_BGObj_Column3Wide:
+  SEP.b #$20                            ; $0F8C27  = SMB1 twin at $05:8B8F
   LDX.b $EB                             ; $0F8C29
 
-CODE_0F8C2B:
-  TXA                                   ; $0F8C2B
+SMBLL_BGObj_Column3Wide_Loop:
+  TXA                                   ; $0F8C2B  = SMB1 twin at $05:8B93
   AND.b #$F0                            ; $0F8C2C
   BEQ CODE_0F8C4F                       ; $0F8C2E
   LDA.l $7ED020,x                       ; $0F8C30
@@ -1485,13 +1485,13 @@ CODE_0F8CDB:
   DEC.b $F1                             ; $0F8CE5
   LDA.b $F1                             ; $0F8CE7
   BMI CODE_0F8CEE                       ; $0F8CE9
-  JMP CODE_0F8C2B                       ; $0F8CEB
+  JMP SMBLL_BGObj_Column3Wide_Loop      ; $0F8CEB
 CODE_0F8CEE:
   REP.b #$20                            ; $0F8CEE
   JMP SMBLL_DecodeBackgroundObject      ; $0F8CF0
   incbin "!baserom":$078CF3..$078CFE    ; $0F8CF3-$0F8CFD (11 bytes)
-CODE_0F8CFE:
-  SEP.b #$20                            ; $0F8CFE
+SMBLL_BGObj_Row3TallRun:
+  SEP.b #$20                            ; $0F8CFE  = SMB1 twin at $05:8C66
   LDX.b $EB                             ; $0F8D00
 CODE_0F8D02:
   LDA.l $7ED020,x                       ; $0F8D02
@@ -1531,8 +1531,8 @@ CODE_0F8D5C:
   REP.b #$20                            ; $0F8D63
   JMP SMBLL_DecodeBackgroundObject      ; $0F8D65
   incbin "!baserom":$078D68..$078D78    ; $0F8D68-$0F8D77 (16 bytes)
-CODE_0F8D78:
-  LDX.b $EB                             ; $0F8D78
+SMBLL_BGObj_CappedColumn2Wide:
+  LDX.b $EB                             ; $0F8D78  = SMB1 twin at $05:8CE0
   SEP.b #$20                            ; $0F8D7A
   LDA.l $7ED020,x                       ; $0F8D7C
   CMP.b #$0C                            ; $0F8D80
@@ -1582,10 +1582,10 @@ CODE_0F8DF6:
   STA.b $EB                             ; $0F8E04
   LDA.w #$0001                          ; $0F8E06
   STA.b $EF                             ; $0F8E09
-  JMP CODE_0F8BE9                       ; $0F8E0B
+  JMP SMBLL_BGObj_Column2Wide           ; $0F8E0B
   incbin "!baserom":$078E0E..$078E22    ; $0F8E0E-$0F8E21 (20 bytes)
-CODE_0F8E22:
-  SEP.b #$20                            ; $0F8E22
+SMBLL_BGObj_Block4x5At20:
+  SEP.b #$20                            ; $0F8E22  = SMB1 twin at $05:8D8A
   LDX.b $EB                             ; $0F8E24
   LDY.w #$0000                          ; $0F8E26
 CODE_0F8E29:
@@ -1611,15 +1611,15 @@ CODE_0F8E29:
   BNE CODE_0F8E29                       ; $0F8E56
   REP.b #$20                            ; $0F8E58
   JMP SMBLL_DecodeBackgroundObject      ; $0F8E5A
-CODE_0F8E5D:
-  LDX.b $EB                             ; $0F8E5D
+SMBLL_BGObj_Pair1A1B:
+  LDX.b $EB                             ; $0F8E5D  = SMB1 twin at $05:8DC5
   LDA.w #$1B1A                          ; $0F8E5F
   STA.l $7ED000,x                       ; $0F8E62
   JMP SMBLL_DecodeBackgroundObject      ; $0F8E66
-CODE_0F8E69:
-  INC.b $EB                             ; $0F8E69
-CODE_0F8E6B:
-  LDA.b $EB                             ; $0F8E6B
+SMBLL_BGObj_Block67At11:
+  INC.b $EB                             ; $0F8E69  = SMB1 twin at $05:8DD1
+SMBLL_BGObj_Block67At10:
+  LDA.b $EB                             ; $0F8E6B  = SMB1 twin at $05:8DD3
   CLC                                   ; $0F8E6D
   ADC.w #$0010                          ; $0F8E6E
   TAX                                   ; $0F8E71

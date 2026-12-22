@@ -19,7 +19,7 @@
 | 210 slots: 21 levels × 10 areas
 |-
 ! Progress (snapshot, December 2026)
-| USA 94.9% classified, 935 of 936 routines named; EUR 95.2%, 879 of 940
+| USA 94.9% classified, 936 of 936 routines named; EUR 95.2%, 880 of 940
 |}
 
 == Structure ==
@@ -53,7 +53,7 @@ Areas are numbered per level (<code>$0533</code>) and area (<code>$0534</code>).
 |}
 
 * '''Area objects''': a 4-byte header, then objects until <code>$FF</code>. An object is 2 bytes; a byte with high nibble <code>$F</code> is a command (<code>$F5</code> takes 3 bytes, <code>$F0</code>/<code>$F1</code>/<code>$F6</code> 2 bytes, the rest 1 byte).
-* '''Second stream''' (header read at <code>$12:FCFB</code>, walked at <code>$13:9729</code>): a 2-byte header, then 2-byte entries until <code>$FF</code>. Between its streams are four short runs (<code>$13:A16D</code>, <code>$A2B7</code>, <code>$A551</code>, <code>$A608</code>) that start mid-command; they look like leftover tails of edited streams.
+* '''Second stream''' (header read at <code>$12:FCFB</code>, walked at <code>$13:9729</code>): a 2-byte header, then 2-byte entries until <code>$FF</code>. It builds the background (BG2) decoration layer: its objects draw patterns (table <code>$13:C661</code>) and tile blocks into the empty cells of the map. Checked in the emulator: with the stream skipped, an underground area loses its rock back wall and ferns and nothing else changes. Between its streams are four short runs (<code>$13:A16D</code>, <code>$A2B7</code>, <code>$A551</code>, <code>$A608</code>) that start mid-command; they look like leftover tails of edited streams.
 * '''Enemy lists''': <code>SMB2_LoadAreaEnemies</code> (<code>$14:E3DE</code>) takes, per level, two 10-byte lists holding the high and low bytes of each area's list, then copies 256 bytes to RAM <code>$1B00</code>. There, <code>$12:9E2D</code> walks it as pages, each starting with its own length (1 + 2 bytes per enemy). A list's length is not stored; each is sized up to where the next one starts.
 
 == Debug mode ==

@@ -80,7 +80,7 @@ of the original.
 |---|---|---|---|
 | `$00` | Shell code | rewritten, 54% equal | rewritten, 53% equal |
 | `$01` | Shell graphics | 90% equal | 90% equal |
-| `$02` | Graphics | **new** (part of the original `$02` now sits in `$05`/`$07`) | **new** |
+| `$02` | Graphics | **new** (part of the original `$02` now sits in `$05`/`$07`; includes ~24 KB of new, unused sprite graphics) | **new** |
 | `$03`-`$05` | Super Mario Bros. | `$03` 77%, `$04` 99.9%, `$05` 73% | `$03` 99.99%, `$04` same, `$05` 88% |
 | `$06`-`$0B` | Graphics and data | same (`$07` 85%) | same (`$07` 85%) |
 | `$0C` | Graphics and data | 88% equal | 88% equal |

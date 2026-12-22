@@ -87,6 +87,13 @@ About 170 routines differ only in addresses and data pointers, for example
 (`$00:9385`). Palettes and graphics that were in bank `$02` were moved to
 `$07`, `$05` and `$0C`.
 
+The new bank `$02` also holds about 24 KB of sprite graphics that nothing in
+this cartridge reads (`$02:A000`-`$02:B3FF`, `$02:B600`-`$02:FFFF`): mostly
+16×16 pieces of large Mario sprites, plus Toad-like caps. Only 30 of their 709
+non-blank tiles occur anywhere in the original, so they are new to this
+cartridge, not leftovers from it (see
+[unused_and_hidden.md](../unused_and_hidden.md#unused-graphics-and-data-data-classification-round)).
+
 ## Bug: the fourth SMW file is not checked at power-on — Confirmed (USA, EUR)
 
 `Shell_CheckSRAM` loops over three SMW files, but the offset table

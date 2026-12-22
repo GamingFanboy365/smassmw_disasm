@@ -2351,27 +2351,27 @@ SMW_Cutscene_01:
   LDA.w $1442                           ; $2BC9CF
   JSL SMW_JumpEngine                    ; $2BC9D2
 DATA_2BC9D6:
-  dw CODE_2BD003                        ; $2BC9D6
+  dw SMW_Cutscene01_Step00_HandleEvents ; $2BC9D6
   dw SMW_CutsceneStep_03                ; $2BC9D8
   dw SMW_CutsceneStep_04                ; $2BC9DA
-  dw CODE_2BD557                        ; $2BC9DC
+  dw SMW_Cutscene01_Step03_MoveTileFromPlayer; $2BC9DC
   dw SMW_CutsceneStep_05                ; $2BC9DE
 SMW_Cutscene_04:
   JSR SMW_CutsceneDrawTileE0            ; $2BC9E0
   JSR SMW_CutsceneMoveDrawObject1       ; $2BC9E3
-  JSR CODE_2BD4F8                       ; $2BC9E6
+  JSR SMW_Cutscene04_DrawRisingTileAtPlayer; $2BC9E6
   LDA.w $1442                           ; $2BC9E9
   JSL SMW_JumpEngine                    ; $2BC9EC
 DATA_2BC9F0:
   dw SMW_CutsceneStep_00                ; $2BC9F0
-  dw CODE_2BD2D0                        ; $2BC9F2
-  dw CODE_2BCF72                        ; $2BC9F4
-  dw CODE_2BCFC5                        ; $2BC9F6
+  dw SMW_Cutscene04_Step01_StartTileAnim; $2BC9F2
+  dw SMW_Cutscene04_Step02_Anim4Frames  ; $2BC9F4
+  dw SMW_Cutscene04_Step03_WaitScript1445; $2BC9F6
   dw SMW_CutsceneStep_01                ; $2BC9F8
   dw SMW_CutsceneStep_02                ; $2BC9FA
   dw SMW_CutsceneStep_03                ; $2BC9FC
   dw SMW_CutsceneStep_04                ; $2BC9FE
-  dw CODE_2BCFF7                        ; $2BCA00
+  dw SMW_CutsceneWaitTextTimerStart     ; $2BCA00
   dw SMW_CutsceneStep_05                ; $2BCA02
 SMW_Cutscene_03:
   JSR SMW_CutsceneDrawTileE0            ; $2BCA04
@@ -2382,7 +2382,7 @@ SMW_Cutscene_03:
 CODE_2BCA11:
   CMP.b #$07                            ; $2BCA11
   BNE CODE_2BCA18                       ; $2BCA13
-  JSR CODE_2BCF49                       ; $2BCA15
+  JSR SMW_CutsceneDrawObject2Frame      ; $2BCA15
 CODE_2BCA18:
   LDA.w $1442                           ; $2BCA18
   JSL SMW_JumpEngine                    ; $2BCA1B
@@ -2390,29 +2390,29 @@ DATA_2BCA1F:
   dw SMW_CutsceneStep_00                ; $2BCA1F
   dw SMW_CutsceneStep_01                ; $2BCA21
   dw SMW_CutsceneStep_02                ; $2BCA23
-  dw CODE_2BD2BD                        ; $2BCA25
-  dw CODE_2BCDA1                        ; $2BCA27
-  dw CODE_2BD2E6                        ; $2BCA29
-  dw CODE_2BCEE2                        ; $2BCA2B
+  dw SMW_Cutscene03_Step03_InitAccelScroll; $2BCA25
+  dw SMW_Cutscene03_Step04_ScrollLayer1YAccel; $2BCA27
+  dw SMW_Cutscene03_Step05_WaitThenInitObject2; $2BCA29
+  dw SMW_Cutscene03_Step06_DropAndAnimObject2; $2BCA2B
   dw SMW_CutsceneStep_05                ; $2BCA2D
 SMW_Cutscene_02:
-  JSR CODE_2BD65B                       ; $2BCA2F
+  JSR SMW_Cutscene02_DrawItemByPlayerPose; $2BCA2F
   JSR SMW_CutsceneMoveDrawObject1       ; $2BCA32
   LDA.w $1442                           ; $2BCA35
   CMP.b #$03                            ; $2BCA38
   BEQ CODE_2BCA3F                       ; $2BCA3A
-  JSR CODE_2BD3A6                       ; $2BCA3C
+  JSR SMW_Cutscene02_SpawnParticleAtPlayer; $2BCA3C
 CODE_2BCA3F:
-  JSR CODE_2BD3F4                       ; $2BCA3F
+  JSR SMW_Cutscene02_UpdateDrawParticles; $2BCA3F
   LDA.w $1442                           ; $2BCA42
   JSL SMW_JumpEngine                    ; $2BCA45
 DATA_2BCA49:
-  dw CODE_2BD0BC                        ; $2BCA49
+  dw SMW_Cutscene02_Step00_WaitEvent1   ; $2BCA49
   dw SMW_CutsceneStep_03                ; $2BCA4B
   dw SMW_CutsceneStep_04                ; $2BCA4D
   dw SMW_CutsceneStep_05                ; $2BCA4F
 SMW_Cutscene_05:
-  JSR CODE_2BD6EC                       ; $2BCA51
+  JSR SMW_Cutscene05_DrawItemTiles      ; $2BCA51
   LDA.w $1444                           ; $2BCA54
   BEQ CODE_2BCA67                       ; $2BCA57
   LDX.b #$30                            ; $2BCA59
@@ -2420,21 +2420,21 @@ SMW_Cutscene_05:
   STA.b $00                             ; $2BCA5D
   LDA.b #$68                            ; $2BCA5F
   STA.w $0B51                           ; $2BCA61
-  JSR CODE_2BCAFD                       ; $2BCA64
+  JSR SMW_CutsceneDrawTileE6At0380      ; $2BCA64
 CODE_2BCA67:
   LDA.w $1442                           ; $2BCA67
   JSL SMW_JumpEngine                    ; $2BCA6A
 DATA_2BCA6E:
-  dw CODE_2BD0C9                        ; $2BCA6E
+  dw SMW_Cutscene05_Step00_WaitEventThenMusic; $2BCA6E
   dw SMW_CutsceneStep_05                ; $2BCA70
 SMW_Cutscene_06:
   LDA.w $1442                           ; $2BCA72
   JSL SMW_JumpEngine                    ; $2BCA75
 DATA_2BCA79:
-  dw CODE_2BD0D2                        ; $2BCA79
-  dw CODE_2BD108                        ; $2BCA7B
-  dw CODE_2BD16F                        ; $2BCA7D
-  dw CODE_2BD19C                        ; $2BCA7F
+  dw SMW_Cutscene06_Step00_IncLayer1Y   ; $2BCA79
+  dw SMW_Cutscene06_Step01_ArcLayer1Scroll; $2BCA7B
+  dw SMW_Cutscene06_Step02_ShakeLayer2Y ; $2BCA7D
+  dw SMW_Cutscene06_Step03_WaitEvent3ThenMusic; $2BCA7F
   dw SMW_CutsceneStep_05                ; $2BCA81
 DATA_2BCA83:
 ; data, 1 bytes (extent guessed); from read at $2BCA97
@@ -2508,12 +2508,12 @@ CODE_2BCAF3:
   LDX.b #$30                            ; $2BCAF3
   LDA.b #$AB                            ; $2BCAF5
   STA.b $00                             ; $2BCAF7
-  BRL CODE_2BCAFD                       ; $2BCAF9
+  BRL SMW_CutsceneDrawTileE6At0380      ; $2BCAF9
 CODE_2BCAFC:
   RTS                                   ; $2BCAFC
 
-CODE_2BCAFD:
-  LDA.b $00                             ; $2BCAFD
+SMW_CutsceneDrawTileE6At0380:
+  LDA.b $00                             ; $2BCAFD  OAM $0380,x: X $00, Y $0B51, tile $E6 props $21, 16x16
   STA.w $0380,x                         ; $2BCAFF
   LDA.w $0B51                           ; $2BCB02
   STA.w $0381,x                         ; $2BCB05
@@ -2860,8 +2860,8 @@ CODE_2BCD94:
   JSR SMW_CutsceneObjApplyXSpeed        ; $2BCD9B
 CODE_2BCD9E:
   BRL CODE_2BCE2A                       ; $2BCD9E
-CODE_2BCDA1:
-  LDA.b $13                             ; $2BCDA1
+SMW_Cutscene03_Step04_ScrollLayer1YAccel:
+  LDA.b $13                             ; $2BCDA1  $1447 += 2 every 4 frames (cap $7F) as Y speed of layer 1 ($1C); X jitter; at $A8 next step
   AND.b #$03                            ; $2BCDA3
   BNE CODE_2BCDB9                       ; $2BCDA5
   LDA.w $1447                           ; $2BCDA7
@@ -3015,8 +3015,8 @@ SMW_CutsceneDrawAnimTile:
   STA.w $0420,x                         ; $2BCED0
   RTS                                   ; $2BCED3
   incbin "!baserom":$15CED4..$15CEE2    ; $2BCED4-$2BCEE1 (14 bytes)
-CODE_2BCEE2:
-  LDA.w $1440                           ; $2BCEE2
+SMW_Cutscene03_Step06_DropAndAnimObject2:
+  LDA.w $1440                           ; $2BCEE2  object 2 moves until Y >= $5C, then frame/timer list $2BCED4/$2BCEDB (sound 8; end -> music)
   CMP.b #$02                            ; $2BCEE5
   BCS CODE_2BCF0F                       ; $2BCEE7
   LDA.b $13                             ; $2BCEE9
@@ -3055,13 +3055,13 @@ CODE_2BCF0F:
 CODE_2BCF31:
   CPX.b #$06                            ; $2BCF31
   BNE CODE_2BCF38                       ; $2BCF33
-  JSR CODE_2BD5C6                       ; $2BCF35
+  JSR SMW_CutsceneNextStepStartMusic13  ; $2BCF35
 CODE_2BCF38:
-  BRL CODE_2BCF49                       ; $2BCF38
+  BRL SMW_CutsceneDrawObject2Frame      ; $2BCF38
   incbin "!baserom":$15CF3B..$15CF49    ; $2BCF3B-$2BCF48 (14 bytes)
 
-CODE_2BCF49:
-  LDY.w $1440                           ; $2BCF49
+SMW_CutsceneDrawObject2Frame:
+  LDY.w $1440                           ; $2BCF49  OAM $0204 at $0B52/$0B43, tile/props $2BCF3B/$2BCF42 by $1440 ($FF = none)
   CPY.b #$FF                            ; $2BCF4C
   BEQ CODE_2BCF71                       ; $2BCF4E
   LDX.b #$04                            ; $2BCF50
@@ -3080,8 +3080,8 @@ CODE_2BCF49:
   STZ.w $0420,x                         ; $2BCF6E
 CODE_2BCF71:
   RTS                                   ; $2BCF71
-CODE_2BCF72:
-  DEC.w $143F                           ; $2BCF72
+SMW_Cutscene04_Step02_Anim4Frames:
+  DEC.w $143F                           ; $2BCF72  $1440 0-3 every 4 frames, then next step
   BPL CODE_2BCF8B                       ; $2BCF75
   LDA.b #$03                            ; $2BCF77
   STA.w $143F                           ; $2BCF79
@@ -3093,7 +3093,7 @@ CODE_2BCF72:
   BRA CODE_2BCF90                       ; $2BCF89
 CODE_2BCF8B:
   LDX.b #$04                            ; $2BCF8B
-  JSR CODE_2BCFA3                       ; $2BCF8D
+  JSR SMW_CutsceneDrawTileAtAC63        ; $2BCF8D
 CODE_2BCF90:
   LDX.b #$08                            ; $2BCF90
   LDA.b #$A8                            ; $2BCF92
@@ -3104,8 +3104,8 @@ CODE_2BCF90:
   BRL CODE_2BCC06                       ; $2BCF9C
   incbin "!baserom":$15CF9F..$15CFA3    ; $2BCF9F-$2BCFA2 (4 bytes)
 
-CODE_2BCFA3:
-  LDY.w $1440                           ; $2BCFA3
+SMW_CutsceneDrawTileAtAC63:
+  LDY.w $1440                           ; $2BCFA3  OAM at X $AC Y $63, tile $2BCF9F[$1440]
   LDA.w $CF9F,y                         ; $2BCFA6
   STA.w $0202,x                         ; $2BCFA9
   LDY.b #$21                            ; $2BCFAC
@@ -3121,8 +3121,8 @@ CODE_2BCFA3:
   LDA.b #$02                            ; $2BCFBF
   STA.w $0420,x                         ; $2BCFC1
   RTS                                   ; $2BCFC4
-CODE_2BCFC5:
-  LDA.w $1445                           ; $2BCFC5
+SMW_Cutscene04_Step03_WaitScript1445:
+  LDA.w $1445                           ; $2BCFC5  waits for $1445 = 3, then 8 frames
   CMP.b #$03                            ; $2BCFC8
   BEQ CODE_2BCFD3                       ; $2BCFCA
   LDA.b #$08                            ; $2BCFCC
@@ -3147,15 +3147,15 @@ SMW_CutsceneStep_05:
   STA.w $0100                           ; $2BCFF3
 CODE_2BCFF6:
   RTS                                   ; $2BCFF6
-CODE_2BCFF7:
-  LDA.w $1443                           ; $2BCFF7
+SMW_CutsceneWaitTextTimerStart:
+  LDA.w $1443                           ; $2BCFF7  $1443 set -> INC $1442 and SMW_CutsceneStep_05
   BEQ CODE_2BD002                       ; $2BCFFA
   INC.w $1442                           ; $2BCFFC
   BRL SMW_CutsceneStep_05               ; $2BCFFF
 CODE_2BD002:
   RTS                                   ; $2BD002
-CODE_2BD003:
-  LDA.w $143E                           ; $2BD003
+SMW_Cutscene01_Step00_HandleEvents:
+  LDA.w $143E                           ; $2BD003  by $143E: 2 = shake layer 1 X + SMW_CutsceneDraw2x2AtPlayer; 1/3 = $3F-frame wait, next step
   CMP.b #$01                            ; $2BD006
   BEQ CODE_2BD034                       ; $2BD008
   CMP.b #$02                            ; $2BD00A
@@ -3169,7 +3169,7 @@ CODE_2BD019:
   LDA.w $143F                           ; $2BD019
   AND.b #$F8                            ; $2BD01C
   BEQ CODE_2BD023                       ; $2BD01E
-  JSR CODE_2BD069                       ; $2BD020
+  JSR SMW_CutsceneDraw2x2AtPlayer       ; $2BD020
 CODE_2BD023:
   JSR SMW_JitterLayer1X                 ; $2BD023
   DEC.w $143F                           ; $2BD026
@@ -3205,8 +3205,8 @@ CODE_2BD054:
   BRL CODE_2BCC06                       ; $2BD05E
   incbin "!baserom":$15D061..$15D069    ; $2BD061-$2BD068 (8 bytes)
 
-CODE_2BD069:
-  LDY.b #$00                            ; $2BD069
+SMW_CutsceneDraw2x2AtPlayer:
+  LDY.b #$00                            ; $2BD069  4 8x8 at $94+$10/$96+$10 into OAM $0204, tiles $2BD061 props $2BD065
   LDX.b #$04                            ; $2BD06B
   LDA.b $94                             ; $2BD06D
   CLC                                   ; $2BD06F
@@ -3254,21 +3254,21 @@ CODE_2BD0B3:
   CPY.b #$04                            ; $2BD0B7
   BNE CODE_2BD07D                       ; $2BD0B9
   RTS                                   ; $2BD0BB
-CODE_2BD0BC:
-  LDA.w $143E                           ; $2BD0BC
+SMW_Cutscene02_Step00_WaitEvent1:
+  LDA.w $143E                           ; $2BD0BC  $143E = 1 -> next step
   CMP.b #$01                            ; $2BD0BF
   BNE CODE_2BD0C6                       ; $2BD0C1
   INC.w $1442                           ; $2BD0C3
 CODE_2BD0C6:
   BRL CODE_2BCF90                       ; $2BD0C6
-CODE_2BD0C9:
-  LDA.w $143E                           ; $2BD0C9
+SMW_Cutscene05_Step00_WaitEventThenMusic:
+  LDA.w $143E                           ; $2BD0C9  $143E != 0 -> SMW_CutsceneNextStepStartMusic13
   BEQ CODE_2BD0D1                       ; $2BD0CC
-  JSR CODE_2BD5C6                       ; $2BD0CE
+  JSR SMW_CutsceneNextStepStartMusic13  ; $2BD0CE
 CODE_2BD0D1:
   RTS                                   ; $2BD0D1
-CODE_2BD0D2:
-  LDA.w $143E                           ; $2BD0D2
+SMW_Cutscene06_Step00_IncLayer1Y:
+  LDA.w $143E                           ; $2BD0D2  $143E = 1: layer 1 Y ($1C) speed 8 until >= 9; $1447 = $28
   CMP.b #$01                            ; $2BD0D5
   BNE CODE_2BD107                       ; $2BD0D7
   LDX.b #$00                            ; $2BD0D9
@@ -3293,8 +3293,8 @@ CODE_2BD100:
   STA.b $1D                             ; $2BD105
 CODE_2BD107:
   RTS                                   ; $2BD107
-CODE_2BD108:
-  LDA.w $143E                           ; $2BD108
+SMW_Cutscene06_Step01_ArcLayer1Scroll:
+  LDA.w $143E                           ; $2BD108  $143E = 2: layer 1 X speed $E8, Y speed $1447 counting down to $C8; then sound $1A
   CMP.b #$02                            ; $2BD10B
   BNE CODE_2BD16E                       ; $2BD10D
   DEC.w $1447                           ; $2BD10F
@@ -3302,7 +3302,7 @@ CODE_2BD108:
   BMI CODE_2BD11E                       ; $2BD115
   CMP.b #$24                            ; $2BD117
   BCC CODE_2BD11E                       ; $2BD119
-  JSR CODE_2BD069                       ; $2BD11B
+  JSR SMW_CutsceneDraw2x2AtPlayer       ; $2BD11B
 CODE_2BD11E:
   LDA.w $1447                           ; $2BD11E
   CMP.b #$C8                            ; $2BD121
@@ -3339,8 +3339,8 @@ CODE_2BD133:
   STA.b $1B                             ; $2BD16C
 CODE_2BD16E:
   RTS                                   ; $2BD16E
-CODE_2BD16F:
-  LDA.b $13                             ; $2BD16F
+SMW_Cutscene06_Step02_ShakeLayer2Y:
+  LDA.b $13                             ; $2BD16F  $20 +/-1 for $143F frames, then 0
   AND.b #$02                            ; $2BD171
   BEQ CODE_2BD183                       ; $2BD173
   REP.b #$20                            ; $2BD175
@@ -3365,11 +3365,11 @@ CODE_2BD18F:
   INC.w $1442                           ; $2BD198
 CODE_2BD19B:
   RTS                                   ; $2BD19B
-CODE_2BD19C:
-  LDA.w $143E                           ; $2BD19C
+SMW_Cutscene06_Step03_WaitEvent3ThenMusic:
+  LDA.w $143E                           ; $2BD19C  $143E = 3 -> SMW_CutsceneNextStepStartMusic13
   CMP.b #$03                            ; $2BD19F
   BNE CODE_2BD1A6                       ; $2BD1A1
-  JSR CODE_2BD5C6                       ; $2BD1A3
+  JSR SMW_CutsceneNextStepStartMusic13  ; $2BD1A3
 CODE_2BD1A6:
   RTS                                   ; $2BD1A6
 SMW_CutsceneStripeD1A7:
@@ -3397,8 +3397,8 @@ SMW_CutsceneStripeD1F0:
 SMW_CutsceneStripeAddrs:
   incbin "!baserom":$15D1FD..$15D22D    ; $2BD1FD-$2BD22C (48 bytes)  VRAM address words ($20F4, $2114 ... in steps of $20), read at $2B:D269/$D270 with Y from $94/$1446 (Y = $1C ends the effect); ends where code starts
 
-CODE_2BD22D:
-  LDA.l $7F837B                         ; $2BD22D
+SMW_CutsceneAppendStripe_D1F0:
+  LDA.l $7F837B                         ; $2BD22D  13 bytes from $2BD1F0 + 2 words from $2BD1FD by $94/$1446; index $1C -> $1444 = 1
   STA.b $01                             ; $2BD231
   LDY.b #$0C                            ; $2BD233
   TYA                                   ; $2BD235
@@ -3470,25 +3470,25 @@ SMW_CutsceneStep_03:
   STA.w $1DF9                           ; $2BD2B4
   JSR SMW_CutsceneInitObjectsNextStep   ; $2BD2B7
   BRL SMW_CutsceneStep_04               ; $2BD2BA
-CODE_2BD2BD:
-  LDA.b #$17                            ; $2BD2BD
+SMW_Cutscene03_Step03_InitAccelScroll:
+  LDA.b #$17                            ; $2BD2BD  sound $17, $0B43 = $77, $1447 = 0, SMW_CutsceneInitObjectsNextStep
   STA.w $1DFC                           ; $2BD2BF
   LDA.b #$77                            ; $2BD2C2
   STA.w $0B43                           ; $2BD2C4
   STZ.w $1447                           ; $2BD2C7
   JSR SMW_CutsceneInitObjectsNextStep   ; $2BD2CA
-  BRL CODE_2BCDA1                       ; $2BD2CD
-CODE_2BD2D0:
-  LDA.b #$03                            ; $2BD2D0
+  BRL SMW_Cutscene03_Step04_ScrollLayer1YAccel; $2BD2CD
+SMW_Cutscene04_Step01_StartTileAnim:
+  LDA.b #$03                            ; $2BD2D0  $143F = 3, $1440 = 0, sound $19, next step
   STA.w $143F                           ; $2BD2D2
   STZ.w $1440                           ; $2BD2D5
   LDA.b #$19                            ; $2BD2D8
   STA.w $1DFC                           ; $2BD2DA
   INC.w $1442                           ; $2BD2DD
   JSR SMW_CutsceneDraw2x2At0380         ; $2BD2E0
-  BRL CODE_2BCF72                       ; $2BD2E3
-CODE_2BD2E6:
-  DEC.w $143F                           ; $2BD2E6
+  BRL SMW_Cutscene04_Step02_Anim4Frames ; $2BD2E3
+SMW_Cutscene03_Step05_WaitThenInitObject2:
+  DEC.w $143F                           ; $2BD2E6  after $143F: object 2 at X $90 Y $0F, speeds $08/$FF
   BMI CODE_2BD2EC                       ; $2BD2E9
   RTS                                   ; $2BD2EB
 CODE_2BD2EC:
@@ -3508,7 +3508,7 @@ CODE_2BD2EC:
   STZ.w $1440                           ; $2BD30E
   STZ.w $1447                           ; $2BD311
   INC.w $1442                           ; $2BD314
-  BRL CODE_2BCEE2                       ; $2BD317
+  BRL SMW_Cutscene03_Step06_DropAndAnimObject2; $2BD317
 
 SMW_CutsceneInitObjectsNextStep:
   LDA.b #$77                            ; $2BD31A  $0B42=$77 $0B50=$5F $0B06=$F8, $1440=0 $143F=5, INC $1442, clear fractions, draw
@@ -3573,8 +3573,8 @@ SMW_CutsceneClearObjFractions:
   RTS                                   ; $2BD385
   incbin "!baserom":$15D386..$15D3A6    ; $2BD386-$2BD3A5 (32 bytes)
 
-CODE_2BD3A6:
-  LDA.w $1445                           ; $2BD3A6
+SMW_Cutscene02_SpawnParticleAtPlayer:
+  LDA.w $1445                           ; $2BD3A6  even frames: free slot $0E..$04 ($0B8C), speeds $2BD386/$2BD396, at $94+$18/$96+$20, sound 7
   DEC                                   ; $2BD3A9
   CMP.b #$E7                            ; $2BD3AA
   BCS CODE_2BD3F3                       ; $2BD3AC
@@ -3614,8 +3614,8 @@ CODE_2BD3EE:
 CODE_2BD3F3:
   RTS                                   ; $2BD3F3
 
-CODE_2BD3F4:
-  LDX.b #$0E                            ; $2BD3F4
+SMW_Cutscene02_UpdateDrawParticles:
+  LDX.b #$0E                            ; $2BD3F4  gravity $0B7D up to $40, move, free at Y >= $80, OAM $0214.. (X >= $50)
 CODE_2BD3F6:
   LDA.w $0B8C,x                         ; $2BD3F6
   BEQ CODE_2BD41B                       ; $2BD3F9
@@ -3738,8 +3738,8 @@ CODE_2BD4ED:
   RTL                                   ; $2BD4F3
   incbin "!baserom":$15D4F4..$15D4F8    ; $2BD4F4-$2BD4F7 (4 bytes)
 
-CODE_2BD4F8:
-  LDA.w $1446                           ; $2BD4F8
+SMW_Cutscene04_DrawRisingTileAtPlayer:
+  LDA.w $1446                           ; $2BD4F8  while $1446: object 2 Y speed $FD for $0D px, tile $2BD4F4 at the player, OAM $0234
   BNE CODE_2BD502                       ; $2BD4FB
   STZ.w $0B43                           ; $2BD4FD
   BRA CODE_2BD556                       ; $2BD500
@@ -3790,8 +3790,8 @@ CODE_2BD523:
   STZ.w $0420,x                         ; $2BD553
 CODE_2BD556:
   RTS                                   ; $2BD556
-CODE_2BD557:
-  LDA.w $1446                           ; $2BD557
+SMW_Cutscene01_Step03_MoveTileFromPlayer:
+  LDA.w $1446                           ; $2BD557  waits for $1446; object 3 speeds 6/1 for $0D px, tile at the player; then next step
   BNE CODE_2BD564                       ; $2BD55A
   STZ.w $0B44                           ; $2BD55C
   STZ.w $0B53                           ; $2BD55F
@@ -3848,8 +3848,8 @@ CODE_2BD58F:
 CODE_2BD5C5:
   RTS                                   ; $2BD5C5
 
-CODE_2BD5C6:
-  INC.w $1442                           ; $2BD5C6
+SMW_CutsceneNextStepStartMusic13:
+  INC.w $1442                           ; $2BD5C6  INC $1442, SMW_CutsceneStartMusic13
 
 SMW_CutsceneStartMusic13:
   LDA.b #$FF                            ; $2BD5C9  $1443 = $FF, $144D = $D0, music $13
@@ -3861,8 +3861,8 @@ SMW_CutsceneStartMusic13:
   RTS                                   ; $2BD5D8
   incbin "!baserom":$15D5D9..$15D65B    ; $2BD5D9-$2BD65A (130 bytes)
 
-CODE_2BD65B:
-  LDA.w $144A                           ; $2BD65B
+SMW_Cutscene02_DrawItemByPlayerPose:
+  LDA.w $144A                           ; $2BD65B  $144A >= 2: pose $13E0 from $2BD5D6 while $1445 counts; one 16x16 tile at the player by pose
   LSR                                   ; $2BD65E
   BEQ CODE_2BD6C3                       ; $2BD65F
   LDA.w $1445                           ; $2BD661
@@ -3926,8 +3926,8 @@ CODE_2BD6C3:
   RTS                                   ; $2BD6C3
   incbin "!baserom":$15D6C4..$15D6EC    ; $2BD6C4-$2BD6EB (40 bytes)
 
-CODE_2BD6EC:
-  LDA.w $144A                           ; $2BD6EC
+SMW_Cutscene05_DrawItemTiles:
+  LDA.w $144A                           ; $2BD6EC  $144A >= 2: 3 tiles at the player by $13DB, or (while $1446) a column of tiles $AC/$AE and stripe updates
   LSR                                   ; $2BD6EF
   BEQ CODE_2BD751                       ; $2BD6F0
   LDY.b #$04                            ; $2BD6F2
@@ -3989,7 +3989,7 @@ CODE_2BD751:
 CODE_2BD752:
   AND.b #$07                            ; $2BD752
   BNE CODE_2BD759                       ; $2BD754
-  JSR CODE_2BD22D                       ; $2BD756
+  JSR SMW_CutsceneAppendStripe_D1F0     ; $2BD756
 CODE_2BD759:
   LDY.b #$25                            ; $2BD759
   LDA.w $1446                           ; $2BD75B

@@ -59,7 +59,7 @@
    "bank": "05",
    "code": 10488,
    "data": 18742,
-   "named": 110,
+   "named": 162,
    "padding": 330,
    "probable": 1981,
    "routines": 175,
@@ -169,7 +169,7 @@
    "bank": "0F",
    "code": 11211,
    "data": 17564,
-   "named": 121,
+   "named": 174,
    "padding": 680,
    "probable": 1812,
    "routines": 188,
@@ -213,7 +213,7 @@
    "bank": "13",
    "code": 11534,
    "data": 15874,
-   "named": 150,
+   "named": 151,
    "padding": 1321,
    "probable": 569,
    "routines": 170,
@@ -433,7 +433,7 @@
    "bank": "27",
    "code": 22434,
    "data": 8203,
-   "named": 260,
+   "named": 296,
    "padding": 424,
    "probable": 127,
    "routines": 297,
@@ -444,7 +444,7 @@
    "bank": "28",
    "code": 21766,
    "data": 248,
-   "named": 347,
+   "named": 366,
    "padding": 8818,
    "probable": 56,
    "routines": 366,
@@ -455,7 +455,7 @@
    "bank": "29",
    "code": 27100,
    "data": 1869,
-   "named": 364,
+   "named": 398,
    "padding": 1636,
    "probable": 167,
    "routines": 398,
@@ -477,7 +477,7 @@
    "bank": "2B",
    "code": 7123,
    "data": 24016,
-   "named": 81,
+   "named": 108,
    "padding": 413,
    "probable": 493,
    "routines": 108,
@@ -608,10 +608,10 @@
   {
    "bank": "37",
    "code": 428,
-   "data": 27162,
+   "data": 27698,
    "named": 9,
    "padding": 4232,
-   "probable": 540,
+   "probable": 4,
    "routines": 9,
    "table": 0,
    "unknown": 406
@@ -883,9 +883,9 @@
  ],
  "bytes": {
   "code": 480588,
-  "data": 1855136,
+  "data": 1855672,
   "padding": 120379,
-  "probable": 41857,
+  "probable": 41321,
   "table": 24734,
   "unknown": 98746
  },
@@ -899,20 +899,20 @@
   "sprites": 20010
  },
  "labels": {
-  "named": 8166,
-  "total": 32546
+  "named": 8389,
+  "total": 32547
  },
  "percent": {
-  "classified": 94.636,
-  "named": 92.659,
-  "overall": 93.648
+  "classified": 94.657,
+  "named": 95.528,
+  "overall": 95.092
  },
  "routines": {
   "derived": 1334,
-  "named": 7169,
+  "named": 7391,
   "total": 7737
  },
  "total": 2621440,
  "unused_candidates": 91,
- "unused_entries": 100
+ "unused_entries": 103
 }

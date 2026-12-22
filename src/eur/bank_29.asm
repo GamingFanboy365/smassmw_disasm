@@ -103,7 +103,7 @@ CODE_2980B5:
 CODE_2980B6:
   LDA.b $9C                             ; $2980B6
   BEQ CODE_2980BD                       ; $2980B8
-  JMP CODE_298143                       ; $2980BA
+  JMP SMB3_ObjMain9E_Draw               ; $2980BA
 CODE_2980BD:
   JSL SMB3_ObjInteractPlayer_Long       ; $2980BD
   LDA.b #$00                            ; $2980C1
@@ -174,8 +174,8 @@ CODE_29813A:
 CODE_29813F:
   JSL SMB3_ObjDeleteIfOffscreen_Long    ; $29813F
 
-CODE_298143:
-  JSL SMB3_ObjDraw16x16Mirrored_Long    ; $298143
+SMB3_ObjMain9E_Draw:
+  JSL SMB3_ObjDraw16x16Mirrored_Long    ; $298143  SMB3_ObjDraw16x16Mirrored_Long
   RTL                                   ; $298147
 SMB3_ObjInit_B3:
   JSL SMB3_ObjCalcPlayerXDiff           ; $298148
@@ -3497,10 +3497,10 @@ SMB3_Obj94_Draw:
   LDA.w $0669,x                         ; $2999A4
   LDX.w #$0006                          ; $2999A7
   CMP.b #$00                            ; $2999AA
-  BEQ CODE_2999AF                       ; $2999AC
+  BEQ SMB3_Obj94_DrawRowLoop            ; $2999AC
   INX                                   ; $2999AE
 
-CODE_2999AF:
+SMB3_Obj94_DrawRowLoop:
   ASL.b $0E                             ; $2999AF
   BCS CODE_2999D7                       ; $2999B1
   LDA.b $04                             ; $2999B3
@@ -3563,7 +3563,7 @@ CODE_2999D7:
   BMI CODE_299A48                       ; $299A27
   CPX.w #$0002                          ; $299A29
   BCC CODE_299A31                       ; $299A2C
-  JMP CODE_2999AF                       ; $299A2E
+  JMP SMB3_Obj94_DrawRowLoop            ; $299A2E
 CODE_299A31:
   SEP.b #$10                            ; $299A31
   PHX                                   ; $299A33
@@ -3575,7 +3575,7 @@ CODE_299A31:
   LDA.w $00C6,y                         ; $299A3F
   TAY                                   ; $299A42
   SEP.b #$20                            ; $299A43
-  JMP CODE_2999AF                       ; $299A45
+  JMP SMB3_Obj94_DrawRowLoop            ; $299A45
 CODE_299A48:
   SEP.b #$10                            ; $299A48
   LDX.b $9B                             ; $299A4A
@@ -4201,8 +4201,8 @@ SMB3_AutoSpawner_06:
   STA.w $0671,x                         ; $299EBA
   LDA.w $0783,x                         ; $299EBD
 
-CODE_299EC0:
-  AND.b #$7F                            ; $299EC0
+SMB3_AutoSpawner06_ChooseFreeRow:
+  AND.b #$7F                            ; $299EC0  Y row not used by another object $36 (+$30 per retry)
   CLC                                   ; $299EC2
   ADC.b #$40                            ; $299EC3
   CLC                                   ; $299EC5
@@ -4226,7 +4226,7 @@ CODE_299ED2:
   ADC.b #$30                            ; $299EE9
   STA.w $0783,x                         ; $299EEB
   PLP                                   ; $299EEE
-  JMP CODE_299EC0                       ; $299EEF
+  JMP SMB3_AutoSpawner06_ChooseFreeRow  ; $299EEF
 CODE_299EF2:
   DEY                                   ; $299EF2
   BPL CODE_299ED2                       ; $299EF3
@@ -4567,8 +4567,8 @@ CODE_29A162:
   TAY                                   ; $29A186
   INY                                   ; $29A187
 
-CODE_29A188:
-  CPX.b #$10                            ; $29A188
+SMB3_BuildObjPageIndex1B01:
+  CPX.b #$10                            ; $29A188  in SMB3_ClearEffectSlots: per-page counts of the $1B40 list (3-byte entries) -> $1B01,x
   BEQ CODE_29A1CE                       ; $29A18A
   LDA.w $1B40,y                         ; $29A18C
   CMP.b #$FF                            ; $29A18F
@@ -4593,7 +4593,7 @@ CODE_29A1A0:
   INY                                   ; $29A1B1
   INY                                   ; $29A1B2
   INY                                   ; $29A1B3
-  JMP CODE_29A188                       ; $29A1B4
+  JMP SMB3_BuildObjPageIndex1B01        ; $29A1B4
 CODE_29A1B7:
   LDA.b $00                             ; $29A1B7
   CPX.b #$0F                            ; $29A1B9
@@ -4606,7 +4606,7 @@ CODE_29A1C0:
   STA.w $1B00,x                         ; $29A1C7
 CODE_29A1CA:
   INX                                   ; $29A1CA
-  JMP CODE_29A188                       ; $29A1CB
+  JMP SMB3_BuildObjPageIndex1B01        ; $29A1CB
 CODE_29A1CE:
   LDX.b #$07                            ; $29A1CE
 CODE_29A1D0:
@@ -5410,18 +5410,18 @@ SMB3_MapPlayerState_04:
   LDA.w $E595,y                         ; $29A990
   STA.l $7E3974                         ; $29A993
   STA.b $43,x                           ; $29A997
-  JMP CODE_29A9AB                       ; $29A999
+  JMP SMB3_MapPlayerState04_Draw        ; $29A999
 CODE_29A99C:
   CMP.w $E593,x                         ; $29A99C
-  BNE CODE_29A9AB                       ; $29A99F
+  BNE SMB3_MapPlayerState04_Draw        ; $29A99F
   LDA.b #$00                            ; $29A9A1
   STA.b $57                             ; $29A9A3
   STA.b $59                             ; $29A9A5
   LDA.b #$F8                            ; $29A9A7
   STA.b $56                             ; $29A9A9
 
-CODE_29A9AB:
-  JMP SMB3_MapDrawPlayerAndSprite54     ; $29A9AB
+SMB3_MapPlayerState04_Draw:
+  JMP SMB3_MapDrawPlayerAndSprite54     ; $29A9AB  JMP SMB3_MapDrawPlayerAndSprite54
 SMB3_Map0729_0E:
   LDA.w $072E                           ; $29A9AE  entry $0E of the $0729 table at $23:8276: states via $072E
   JSL SMB3_JumpEngine                   ; $29A9B1
@@ -5528,14 +5528,14 @@ SMB3_MapDrawSprite54:
   BEQ CODE_29AA8C                       ; $29AA79
   LDA.l $7E3974                         ; $29AA7B
   CMP.b #$F0                            ; $29AA7F
-  BNE CODE_29AAAB                       ; $29AA81
+  BNE SMB3_MapDrawSprite54_SetTile      ; $29AA81
   STA.w $0885                           ; $29AA83
   STA.w $0889                           ; $29AA86
-  JMP CODE_29AAAB                       ; $29AA89
+  JMP SMB3_MapDrawSprite54_SetTile      ; $29AA89
 CODE_29AA8C:
   LDA.b $57                             ; $29AA8C
   AND.b #$10                            ; $29AA8E
-  BEQ CODE_29AAAB                       ; $29AA90
+  BEQ SMB3_MapDrawSprite54_SetTile      ; $29AA90
   LDA.l $7E3974                         ; $29AA92
   STA.w $0889                           ; $29AA96
   SEC                                   ; $29AA99
@@ -5543,12 +5543,12 @@ CODE_29AA8C:
   STA.w $0885                           ; $29AA9C
   LDA.w $0886                           ; $29AA9F
   CMP.b #$26                            ; $29AAA2
-  BNE CODE_29AAAB                       ; $29AAA4
+  BNE SMB3_MapDrawSprite54_SetTile      ; $29AAA4
   LDA.b #$F0                            ; $29AAA6
   STA.w $0885                           ; $29AAA8
 
-CODE_29AAAB:
-  LDA.w $E5B2,x                         ; $29AAAB
+SMB3_MapDrawSprite54_SetTile:
+  LDA.w $E5B2,x                         ; $29AAAB  tile/attr $29:E5B2/$E5B4/$E5B6, edge sprite $A8/$AA
   STA.w $0863                           ; $29AAAE
   LDA.b $01                             ; $29AAB1
   STA.w $0860                           ; $29AAB3
@@ -5655,7 +5655,7 @@ CODE_29AB5E:
   LDA.b $45,x                           ; $29AB76
   ADC.b #$00                            ; $29AB78
   STA.b $45,x                           ; $29AB7A
-  JMP CODE_29AB92                       ; $29AB7C
+  JMP SMB3_MapState04_StepY             ; $29AB7C
 CODE_29AB7F:
   LDA.b $62                             ; $29AB7F
   SEC                                   ; $29AB81
@@ -5668,8 +5668,8 @@ CODE_29AB7F:
   SBC.b #$00                            ; $29AB8E
   STA.b $45,x                           ; $29AB90
 
-CODE_29AB92:
-  LDA.b $66                             ; $29AB92
+SMB3_MapState04_StepY:
+  LDA.b $66                             ; $29AB92  $43,x +/- $5C.$5D by $66 bit 1
   AND.b #$02                            ; $29AB94
   BEQ CODE_29ABA8                       ; $29AB96
   LDA.b $5E                             ; $29AB98
@@ -5679,7 +5679,7 @@ CODE_29AB92:
   LDA.b $43,x                           ; $29AB9F
   ADC.b $5C                             ; $29ABA1
   STA.b $43,x                           ; $29ABA3
-  JMP CODE_29ABB5                       ; $29ABA5
+  JMP SMB3_MapState04_CountDown         ; $29ABA5
 CODE_29ABA8:
   LDA.b $5E                             ; $29ABA8
   SEC                                   ; $29ABAA
@@ -5689,12 +5689,12 @@ CODE_29ABA8:
   SBC.b $5C                             ; $29ABB1
   STA.b $43,x                           ; $29ABB3
 
-CODE_29ABB5:
-  DEC.b $65                             ; $29ABB5
+SMB3_MapState04_CountDown:
+  DEC.b $65                             ; $29ABB5  DEC $65
   BNE CODE_29ABE2                       ; $29ABB7
 
-CODE_29ABB9:
-  LDA.b #$08                            ; $29ABB9
+SMB3_MapPlayerArriveSavePos:
+  LDA.b #$08                            ; $29ABB9  $0728 = 8, $93 = 0; position -> $7E397D/$7E397F/$7E3981
   STA.w $0728                           ; $29ABBB
   LDX.w $0726                           ; $29ABBE
   LDA.b #$00                            ; $29ABC1
@@ -5777,7 +5777,7 @@ SMB3_MapState_07:
   STA.b $47,x                           ; $29AC69
   CMP.b #$20                            ; $29AC6B
   BNE CODE_29AC72                       ; $29AC6D
-  JMP CODE_29ABB9                       ; $29AC6F
+  JMP SMB3_MapPlayerArriveSavePos       ; $29AC6F
 CODE_29AC72:
   LDA.b #$04                            ; $29AC72
   STA.w $1203                           ; $29AC74
@@ -5786,42 +5786,42 @@ SMB3_MapPhase_02:
   LDX.w $0726                           ; $29AC7A
   LDA.b $93                             ; $29AC7D
   BEQ CODE_29AC84                       ; $29AC7F
-  JMP CODE_29AD61                       ; $29AC81
+  JMP SMB3_MapPhase02_StepToSavedPos    ; $29AC81
 CODE_29AC84:
   LDY.b #$0D                            ; $29AC84
 CODE_29AC86:
   LDA.w $1F17,y                         ; $29AC86
   BNE CODE_29AC91                       ; $29AC89
 
-CODE_29AC8B:
-  DEY                                   ; $29AC8B
+SMB3_MapPhase02_NextMapObj:
+  DEY                                   ; $29AC8B  map object loop ($1F17,y at the player: type 2 -> $053D, $0B -> 3)
   BNE CODE_29AC86                       ; $29AC8C
-  JMP CODE_29ACC1                       ; $29AC8E
+  JMP SMB3_MapPhase02_CalcReturnDelta   ; $29AC8E
 CODE_29AC91:
   LDA.b $43,x                           ; $29AC91
   CMP.w $1EED,y                         ; $29AC93
-  BNE CODE_29AC8B                       ; $29AC96
+  BNE SMB3_MapPhase02_NextMapObj        ; $29AC96
   LDA.b $45,x                           ; $29AC98
   CMP.w $1F09,y                         ; $29AC9A
-  BNE CODE_29AC8B                       ; $29AC9D
+  BNE SMB3_MapPhase02_NextMapObj        ; $29AC9D
   LDA.b $47,x                           ; $29AC9F
   CMP.w $1EFB,y                         ; $29ACA1
-  BNE CODE_29AC8B                       ; $29ACA4
+  BNE SMB3_MapPhase02_NextMapObj        ; $29ACA4
   LDA.w $1F17,y                         ; $29ACA6
   CMP.b #$02                            ; $29ACA9
   BNE CODE_29ACB5                       ; $29ACAB
   LDA.b #$20                            ; $29ACAD
   STA.w $053D                           ; $29ACAF
-  JMP CODE_29AC8B                       ; $29ACB2
+  JMP SMB3_MapPhase02_NextMapObj        ; $29ACB2
 CODE_29ACB5:
   CMP.b #$0B                            ; $29ACB5
-  BNE CODE_29AC8B                       ; $29ACB7
+  BNE SMB3_MapPhase02_NextMapObj        ; $29ACB7
   LDA.b #$03                            ; $29ACB9
   STA.w $1F17,y                         ; $29ACBB
-  JMP CODE_29AC8B                       ; $29ACBE
+  JMP SMB3_MapPhase02_NextMapObj        ; $29ACBE
 
-CODE_29ACC1:
-  LDA.l $7E397D,x                       ; $29ACC1
+SMB3_MapPhase02_CalcReturnDelta:
+  LDA.l $7E397D,x                       ; $29ACC1  delta to the saved position $7E397D/7F/81
   SEC                                   ; $29ACC5
   SBC.b $43,x                           ; $29ACC6
   STA.b $5C                             ; $29ACC8
@@ -5843,7 +5843,7 @@ CODE_29ACDE:
   SBC.b $45,x                           ; $29ACEB
   STA.b $60                             ; $29ACED
   LDY.b #$00                            ; $29ACEF
-  JMP CODE_29AD07                       ; $29ACF1
+  JMP SMB3_MapPhase02_SetupSteps        ; $29ACF1
 CODE_29ACF4:
   LDA.b $47,x                           ; $29ACF4
   SEC                                   ; $29ACF6
@@ -5854,8 +5854,8 @@ CODE_29ACF4:
   STA.b $60                             ; $29AD03
   LDY.b #$01                            ; $29AD05
 
-CODE_29AD07:
-  STY.b $66                             ; $29AD07
+SMB3_MapPhase02_SetupSteps:
+  STY.b $66                             ; $29AD07  direction $66, 32-step fixed-point increments, $65 = $20
   LDA.b #$00                            ; $29AD09
   STA.b $62                             ; $29AD0B
   STA.b $5D                             ; $29AD0D
@@ -5909,8 +5909,8 @@ CODE_29AD4C:
   STA.b $65                             ; $29AD5D
   INC.b $93                             ; $29AD5F
 
-CODE_29AD61:
-  LDA.b $65                             ; $29AD61
+SMB3_MapPhase02_StepToSavedPos:
+  LDA.b $65                             ; $29AD61  one step of X ($47/$45), sound 4
   BEQ CODE_29ADBE                       ; $29AD63
   LDA.b #$04                            ; $29AD65
   STA.w $1203                           ; $29AD67
@@ -5927,7 +5927,7 @@ CODE_29AD61:
   LDA.b $45,x                           ; $29AD7D
   ADC.b $60                             ; $29AD7F
   STA.b $45,x                           ; $29AD81
-  JMP CODE_29AD99                       ; $29AD83
+  JMP SMB3_MapPhase02_StepY             ; $29AD83
 CODE_29AD86:
   LDA.b $63                             ; $29AD86
   SEC                                   ; $29AD88
@@ -5940,7 +5940,7 @@ CODE_29AD86:
   SBC.b $60                             ; $29AD95
   STA.b $45,x                           ; $29AD97
 
-CODE_29AD99:
+SMB3_MapPhase02_StepY:
   LDA.b $66                             ; $29AD99
   AND.b #$02                            ; $29AD9B
   BNE CODE_29ADAF                       ; $29AD9D
@@ -5951,7 +5951,7 @@ CODE_29AD99:
   LDA.b $43,x                           ; $29ADA6
   ADC.b $5C                             ; $29ADA8
   STA.b $43,x                           ; $29ADAA
-  JMP CODE_29ADBC                       ; $29ADAC
+  JMP SMB3_MapPhase02_CountDown         ; $29ADAC
 CODE_29ADAF:
   LDA.b $5E                             ; $29ADAF
   SEC                                   ; $29ADB1
@@ -5961,8 +5961,8 @@ CODE_29ADAF:
   SBC.b $5C                             ; $29ADB8
   STA.b $43,x                           ; $29ADBA
 
-CODE_29ADBC:
-  DEC.b $65                             ; $29ADBC
+SMB3_MapPhase02_CountDown:
+  DEC.b $65                             ; $29ADBC  DEC $65; done -> $0729 = $0B, store position
 CODE_29ADBE:
   JSL SMB3_DrawMapPlayer                ; $29ADBE
   LDA.b $65                             ; $29ADC2
@@ -6716,7 +6716,7 @@ CODE_29B3C4:
   CMP.b #$0B                            ; $29B3C4
   BNE CODE_29B3C3                       ; $29B3C6
   LDA.w $1F55                           ; $29B3C8
-  BNE CODE_29B438                       ; $29B3CB
+  BNE SMB3_MapObjEndStepCheckOverlap    ; $29B3CB
   LDY.b $0C                             ; $29B3CD
   LDX.b #$01                            ; $29B3CF
 CODE_29B3D1:
@@ -6744,7 +6744,7 @@ CODE_29B3EC:
 CODE_29B3FE:
   LDY.b $0C                             ; $29B3FE
   LDA.w $1F17,y                         ; $29B400
-  BEQ CODE_29B438                       ; $29B403
+  BEQ SMB3_MapObjEndStepCheckOverlap    ; $29B403
   CMP.b #$03                            ; $29B405
   BCC CODE_29B418                       ; $29B407
   CMP.b #$07                            ; $29B409
@@ -6768,8 +6768,8 @@ CODE_29B418:
   ADC.w $E619,x                         ; $29B432
   STA.w $051E,y                         ; $29B435
 
-CODE_29B438:
-  LDX.b $0C                             ; $29B438
+SMB3_MapObjEndStepCheckOverlap:
+  LDX.b $0C                             ; $29B438  DEC $053C,x; at 0, two objects on one spot both wait $20
   JSR SMB3_MapObjCopyPosToShadow        ; $29B43A
   DEC.w $053C,x                         ; $29B43D
   BNE CODE_29B476                       ; $29B440
@@ -6812,7 +6812,7 @@ SMB3_MapObjMove_07:
   LDA.w $0729                           ; $29B486
   CMP.b #$0B                            ; $29B489
   BNE CODE_29B485                       ; $29B48B
-  JMP CODE_29B438                       ; $29B48D
+  JMP SMB3_MapObjEndStepCheckOverlap    ; $29B48D
 SMB3_MapObjMove_02:
   LDA.w $0729                           ; $29B490
   CMP.b #$0D                            ; $29B493
@@ -7270,8 +7270,8 @@ CODE_29B7E7:
   DEC.b $0C                             ; $29B7E7
   BPL CODE_29B7C5                       ; $29B7E9
 
-CODE_29B7EB:
-  LDA.w $0729                           ; $29B7EB
+SMB3_UpdateMapObjects_TickTimer:
+  LDA.w $0729                           ; $29B7EB  phase $0D: INC $053C every 4 frames
   CMP.b #$0D                            ; $29B7EE
   BNE CODE_29B7FB                       ; $29B7F0
   LDA.b $15                             ; $29B7F2
@@ -7331,22 +7331,22 @@ CODE_29B840:
   STA.b $07                             ; $29B858
   LDX.b #$08                            ; $29B85A
   CMP.b #$10                            ; $29B85C
-  BCS CODE_29B879                       ; $29B85E
+  BCS SMB3_DrawMapObjectSprite_SetFrameMask; $29B85E
   CMP.b #$01                            ; $29B860
   BNE CODE_29B869                       ; $29B862
   LDX.b #$30                            ; $29B864
-  JMP CODE_29B879                       ; $29B866
+  JMP SMB3_DrawMapObjectSprite_SetFrameMask; $29B866
 CODE_29B869:
   LDA.w $0729                           ; $29B869
   CMP.b #$0B                            ; $29B86C
-  BNE CODE_29B879                       ; $29B86E
+  BNE SMB3_DrawMapObjectSprite_SetFrameMask; $29B86E
   LDY.b $0C                             ; $29B870
   LDA.w $053C,y                         ; $29B872
-  BEQ CODE_29B879                       ; $29B875
+  BEQ SMB3_DrawMapObjectSprite_SetFrameMask; $29B875
   LDX.b #$04                            ; $29B877
 
-CODE_29B879:
-  STX.b $08                             ; $29B879
+SMB3_DrawMapObjectSprite_SetFrameMask:
+  STX.b $08                             ; $29B879  $08 = frame-toggle mask (8, $30 type 1, 4 while waiting)
   LDA.b $07                             ; $29B87B
   ASL                                   ; $29B87D
   CLC                                   ; $29B87E
@@ -7458,7 +7458,7 @@ CODE_29B93D:
   STA.w $0729                           ; $29B94B
   PLA                                   ; $29B94E
   PLA                                   ; $29B94F
-  JMP CODE_29B7EB                       ; $29B950
+  JMP SMB3_UpdateMapObjects_TickTimer   ; $29B950
 CODE_29B953:
   RTS                                   ; $29B953
   incbin "!baserom":$14B954..$14B9C4    ; $29B954-$29B9C3 (112 bytes)
@@ -7503,7 +7503,7 @@ CODE_29B9F0:
   STA.w $0411                           ; $29BA05
   LDA.b #$D0                            ; $29BA08
   STA.w $0412                           ; $29BA0A
-  JMP CODE_29BA2B                       ; $29BA0D
+  JMP SMB3_MapRingCalcCenterSteps       ; $29BA0D
 CODE_29BA10:
   LDA.b #$88                            ; $29BA10
   STA.b $7F                             ; $29BA12
@@ -7518,8 +7518,8 @@ CODE_29BA10:
   STA.w $0412                           ; $29BA26
   INC.b $59                             ; $29BA29
 
-CODE_29BA2B:
-  LDX.b $7F                             ; $29BA2B
+SMB3_MapRingCalcCenterSteps:
+  LDX.b $7F                             ; $29BA2B  $7D/$03FF and $88/$0400 = steps from $7F/$80 to $0411/$0412
   LDA.w $0411                           ; $29BA2D
   JSR SMB3_AbsDiffTimes256Div23         ; $29BA30
   STA.b $7D                             ; $29BA33
@@ -7554,7 +7554,7 @@ SMB3_MapPlayerStateB_02:
   ADC.b #$05                            ; $29BA6D
   CMP.b #$73                            ; $29BA6F
   BCS CODE_29BA76                       ; $29BA71
-  JMP CODE_29BAF7                       ; $29BA73
+  JMP SMB3_MapRingSetRadiusAndDraw      ; $29BA73
 CODE_29BA76:
   LDA.b #$01                            ; $29BA76
   STA.b $87                             ; $29BA78
@@ -7567,41 +7567,41 @@ CODE_29BA7A:
   ADC.w $03FF                           ; $29BA85
   TAX                                   ; $29BA88
   DEC.b $7D                             ; $29BA89
-  BMI CODE_29BA9A                       ; $29BA8B
+  BMI SMB3_MapRingStoreCenterX          ; $29BA8B
   INX                                   ; $29BA8D
-  JMP CODE_29BA9A                       ; $29BA8E
+  JMP SMB3_MapRingStoreCenterX          ; $29BA8E
 CODE_29BA91:
   SBC.w $03FF                           ; $29BA91
   TAX                                   ; $29BA94
   DEC.b $7D                             ; $29BA95
-  BMI CODE_29BA9A                       ; $29BA97
+  BMI SMB3_MapRingStoreCenterX          ; $29BA97
   DEX                                   ; $29BA99
 
-CODE_29BA9A:
-  STX.b $7F                             ; $29BA9A
+SMB3_MapRingStoreCenterX:
+  STX.b $7F                             ; $29BA9A  $7F = new center X (X register)
   LDA.b $80                             ; $29BA9C
   CMP.w $0412                           ; $29BA9E
   BCS CODE_29BAAF                       ; $29BAA1
   ADC.w $0400                           ; $29BAA3
   TAX                                   ; $29BAA6
   DEC.b $88                             ; $29BAA7
-  BMI CODE_29BAB8                       ; $29BAA9
+  BMI SMB3_MapRingStoreCenterY          ; $29BAA9
   INX                                   ; $29BAAB
-  JMP CODE_29BAB8                       ; $29BAAC
+  JMP SMB3_MapRingStoreCenterY          ; $29BAAC
 CODE_29BAAF:
   SBC.w $0400                           ; $29BAAF
   TAX                                   ; $29BAB2
   DEC.b $88                             ; $29BAB3
-  BMI CODE_29BAB8                       ; $29BAB5
+  BMI SMB3_MapRingStoreCenterY          ; $29BAB5
   DEX                                   ; $29BAB7
 
-CODE_29BAB8:
-  STX.b $80                             ; $29BAB8
+SMB3_MapRingStoreCenterY:
+  STX.b $80                             ; $29BAB8  $80 = new center Y (X register)
 CODE_29BABA:
   LDA.b $79                             ; $29BABA
   SEC                                   ; $29BABC
   SBC.b #$05                            ; $29BABD
-  BNE CODE_29BAF7                       ; $29BABF
+  BNE SMB3_MapRingSetRadiusAndDraw      ; $29BABF
   LDA.b #$00                            ; $29BAC1
   STA.w $0059                           ; $29BAC3
   STA.b $87                             ; $29BAC6
@@ -7633,8 +7633,8 @@ CODE_29BAEC:
 CODE_29BAF6:
   RTS                                   ; $29BAF6
 
-CODE_29BAF7:
-  STA.b $79                             ; $29BAF7
+SMB3_MapRingSetRadiusAndDraw:
+  STA.b $79                             ; $29BAF7  $79 = A; rotate angles $8A,x; 8 ring sprites
   LDA.b $84                             ; $29BAF9
   CLC                                   ; $29BAFB
   ADC.b #$20                            ; $29BAFC
@@ -7734,15 +7734,15 @@ SMB3_MapRingStoreX:
   STA.b $00                             ; $29BBA8
   LDA.b $80                             ; $29BBAA
   SBC.b $02                             ; $29BBAC
-  JMP CODE_29BBB9                       ; $29BBAE
+  JMP SMB3_MapRingStoreY                ; $29BBAE
 CODE_29BBB1:
   LDA.b #$01                            ; $29BBB1
   STA.b $00                             ; $29BBB3
   LDA.b $80                             ; $29BBB5
   ADC.b $02                             ; $29BBB7
 
-CODE_29BBB9:
-  STA.b $71,x                           ; $29BBB9
+SMB3_MapRingStoreY:
+  STA.b $71,x                           ; $29BBB9  $71,x = A, hide on wrap
   STA.b $06                             ; $29BBBB
   LDA.b $80                             ; $29BBBD
   STA.b $07                             ; $29BBBF
@@ -8147,8 +8147,8 @@ CODE_29BEA1:
   STA.w $073C                           ; $29BEB3
   STZ.b $00                             ; $29BEB6
 
-CODE_29BEB8:
-  LDA.b #$80                            ; $29BEB8
+SMB3_LoadWorldMapTiles_ByteLoop:
+  LDA.b #$80                            ; $29BEB8  $01 = $80 for byte $00 of $1D00
   STA.b $01                             ; $29BEBA
 
 SMB3_LoadWorldMapTiles_BitLoop:
@@ -8192,8 +8192,8 @@ CODE_29BEEC:
   ORA.b $02                             ; $29BEF9
   TAY                                   ; $29BEFB
 
-CODE_29BEFC:
-  LDA.b [$2E],y                         ; $29BEFC
+SMB3_LoadWorldMapTiles_CheckTile:
+  LDA.b [$2E],y                         ; $29BEFC  tile [$2E],y vs $21:D7A0/$21:D790 lists -> replacement
   STY.b $04                             ; $29BEFE
   STA.b $B3                             ; $29BF00
   AND.b #$C0                            ; $29BF02
@@ -8237,7 +8237,7 @@ CODE_29BF34:
   CLC                                   ; $29BF41
   ADC.b #$10                            ; $29BF42
   TAY                                   ; $29BF44
-  JMP CODE_29BEFC                       ; $29BF45
+  JMP SMB3_LoadWorldMapTiles_CheckTile  ; $29BF45
 CODE_29BF48:
   TXA                                   ; $29BF48
   ASL                                   ; $29BF49
@@ -8275,7 +8275,7 @@ CODE_29BF78:
   LDA.b $00                             ; $29BF7A
   CMP.b $DC                             ; $29BF7C
   BEQ CODE_29BF83                       ; $29BF7E
-  JMP CODE_29BEB8                       ; $29BF80
+  JMP SMB3_LoadWorldMapTiles_ByteLoop   ; $29BF80
 CODE_29BF83:
   RTL                                   ; $29BF83
 
@@ -11034,7 +11034,7 @@ SMB3_ItemPanelState_04:
   BNE SMB3_ItemPanelRowNone             ; $29DAF8
   LDA.b $A8                             ; $29DAFA
   BEQ CODE_29DB01                       ; $29DAFC
-  JMP CODE_29DC21                       ; $29DAFE
+  JMP SMB3_ItemPanelTryUseItem          ; $29DAFE
 CODE_29DB01:
   LDX.w $0726                           ; $29DB01
   LDA.b $F8,x                           ; $29DB04
@@ -11179,16 +11179,16 @@ CODE_29DBFB:
 CODE_29DC0D:
   LDA.w $1D80,y                         ; $29DC0D
   BEQ CODE_29DBD6                       ; $29DC10
-  JMP CODE_29DC49                       ; $29DC12
+  JMP SMB3_ItemPanelDrawSelected_Jmp    ; $29DC12
 CODE_29DC15:
   LDY.w $0726                           ; $29DC15
   LDA.w $00F8,y                         ; $29DC18
   ORA.b $18                             ; $29DC1B
   AND.b #$80                            ; $29DC1D
-  BEQ CODE_29DC49                       ; $29DC1F
+  BEQ SMB3_ItemPanelDrawSelected_Jmp    ; $29DC1F
 
-CODE_29DC21:
-  LDA.w $041F                           ; $29DC21
+SMB3_ItemPanelTryUseItem:
+  LDA.w $041F                           ; $29DC21  item $0C refused (sound $2A) while $0597, else SMB3_UseSelectedItem
   CLC                                   ; $29DC24
   ADC.w $041D                           ; $29DC25
   TAY                                   ; $29DC28
@@ -11206,12 +11206,12 @@ CODE_29DC33:
   BEQ CODE_29DC46                       ; $29DC3D
   LDA.b #$2A                            ; $29DC3F
   STA.w $1203                           ; $29DC41
-  BRA CODE_29DC49                       ; $29DC44
+  BRA SMB3_ItemPanelDrawSelected_Jmp    ; $29DC44
 CODE_29DC46:
   JMP SMB3_UseSelectedItem              ; $29DC46
 
-CODE_29DC49:
-  JMP CODE_29DF1D                       ; $29DC49
+SMB3_ItemPanelDrawSelected_Jmp:
+  JMP SMB3_ItemPanelDrawSelectedItem    ; $29DC49
   incbin "!baserom":$14DC4C..$14DC65    ; $29DC4C-$29DC64 (25 bytes)
 
 SMB3_UseSelectedItem:
@@ -11320,8 +11320,8 @@ CODE_29DD1F:
   LDA.b #$00                            ; $29DD1F
   STA.w $1D80,y                         ; $29DD21
 
-CODE_29DD24:
-  LDY.w $041D                           ; $29DD24
+SMB3_RemoveSelectedItem_BackUpRow:
+  LDY.w $041D                           ; $29DD24  row $041D empty -> $041D -= 7
   BEQ CODE_29DD44                       ; $29DD27
   LDA.w $0726                           ; $29DD29
   BEQ CODE_29DD33                       ; $29DD2C
@@ -11336,10 +11336,10 @@ CODE_29DD33:
   SEC                                   ; $29DD3B
   SBC.b #$07                            ; $29DD3C
   STA.w $041D                           ; $29DD3E
-  JMP CODE_29DD24                       ; $29DD41
+  JMP SMB3_RemoveSelectedItem_BackUpRow ; $29DD41
 CODE_29DD44:
   JSR SMB3_ItemPanelEnterState3         ; $29DD44
-  JMP CODE_29DF1D                       ; $29DD47
+  JMP SMB3_ItemPanelDrawSelectedItem    ; $29DD47
 SMB3_UseItem_09:
   INC.w $0428                           ; $29DD4A
   LDA.b #$03                            ; $29DD4D
@@ -11353,8 +11353,8 @@ SMB3_UseItem_0A:
   LDA.l $7E396F                         ; $29DD60
   BEQ CODE_29DD6C                       ; $29DD64
 
-CODE_29DD66:
-  LDA.b #$2A                            ; $29DD66
+SMB3_UseItem_PlayRefuseSound:
+  LDA.b #$2A                            ; $29DD66  $1203 = $2A
   STA.w $1203                           ; $29DD68
   RTS                                   ; $29DD6B
 CODE_29DD6C:
@@ -11384,7 +11384,7 @@ CODE_29DD94:
   BCC CODE_29DDA8                       ; $29DD9F
   DEC.b $00                             ; $29DDA1
   BPL CODE_29DD94                       ; $29DDA3
-  JMP CODE_29DD66                       ; $29DDA5
+  JMP SMB3_UseItem_PlayRefuseSound      ; $29DDA5
 CODE_29DDA8:
   STX.b $01                             ; $29DDA8
   LSR.b $01                             ; $29DDAA
@@ -11553,8 +11553,8 @@ DATA_29DF0F:
   incbin "!baserom":$14DF0F..$14DF17    ; $29DF0F-$29DF16 (8 bytes)  read at $29:DF66; emulator reads ($29:DF66) reach +7
   incbin "!baserom":$14DF17..$14DF1D    ; $29DF17-$29DF1C (6 bytes)
 
-CODE_29DF1D:
-  LDY.b #$C7                            ; $29DF1D
+SMB3_ItemPanelDrawSelectedItem:
+  LDY.b #$C7                            ; $29DF1D  OAM 0 at X $041E, Y $C7 (blinks while $A8), tile $C0 + item bits, attr $29:DF0F
   LDA.b $A8                             ; $29DF1F
   BEQ CODE_29DF2B                       ; $29DF21
   LDA.b $15                             ; $29DF23
@@ -11803,12 +11803,12 @@ CODE_29E0F5:
   STA.b $31                             ; $29E10D
   LDA.w $023B                           ; $29E10F
   STA.b $32                             ; $29E112
-  JMP CODE_29E11A                       ; $29E114
+  JMP SMB3_LevelTransition_SetPlayerFromPageExit; $29E114
 SMB3_LevelTransition_03:
   JSR SMB3_LevelTransition_01           ; $29E117
 
-CODE_29E11A:
-  LDX.b $43                             ; $29E11A
+SMB3_LevelTransition_SetPlayerFromPageExit:
+  LDX.b $43                             ; $29E11A  $1F66/$1F56[page $43]: X page/X, $0377, vertical $0425, Y $29:EF8E; scroll reset
   LDA.w $0425                           ; $29E11C
   BEQ CODE_29E12B                       ; $29E11F
   LDY.b $55                             ; $29E121
@@ -12337,7 +12337,7 @@ SMB3_DMAStripeToVRAM:
 CODE_29E8BC:
   STZ.b $06                             ; $29E8BC
 
-CODE_29E8BE:
+SMB3_DMAStripeToVRAM_NextStripe:
   STA.b $04                             ; $29E8BE
   INY                                   ; $29E8C0
   LDA.b [$36],y                         ; $29E8C1
@@ -12415,7 +12415,7 @@ CODE_29E934:
   STA.w $420B                           ; $29E946
   LDA.b [$36],y                         ; $29E949
   BMI CODE_29E950                       ; $29E94B
-  JMP CODE_29E8BE                       ; $29E94D
+  JMP SMB3_DMAStripeToVRAM_NextStripe   ; $29E94D
 CODE_29E950:
   SEP.b #$30                            ; $29E950
   RTL                                   ; $29E952
@@ -12883,7 +12883,7 @@ CODE_29ECF6:
   LDY.b #$00                            ; $29ECF8
   LDA.w $02E5                           ; $29ECFA
   BNE CODE_29ED02                       ; $29ECFD
-  JMP CODE_29EE07                       ; $29ECFF
+  JMP SMB3_PauseMenu3ChoiceCursor       ; $29ECFF
 CODE_29ED02:
   LDX.w $0726                           ; $29ED02
   LDA.b $F6,x                           ; $29ED05
@@ -13008,8 +13008,8 @@ CODE_29EDFC:
   JSL Save_SMB3                         ; $29EE02
   RTS                                   ; $29EE06
 
-CODE_29EE07:
-  LDX.w $0726                           ; $29EE07
+SMB3_PauseMenu3ChoiceCursor:
+  LDX.w $0726                           ; $29EE07  up/down/select move $028E 0-2, cursor X $4C; Start: save score, Save_SMB3, maybe exit
   LDA.w $00F6,x                         ; $29EE0A
   AND.b #$2C                            ; $29EE0D
   STA.b $0F                             ; $29EE0F
@@ -13546,15 +13546,15 @@ CODE_29F981:
   LDA.b $9E,x                           ; $29F981
   BPL CODE_29F989                       ; $29F983
   CMP.b #$E0                            ; $29F985
-  BCC CODE_29F9B6                       ; $29F987
+  BCC SMB3_Obj18_CheckLanding           ; $29F987
 CODE_29F989:
   JSR SMB3_ObjCalcPlayerXDiffCentered   ; $29F989
   LDA.w $C8C3,y                         ; $29F98C
   EOR.b $8C,x                           ; $29F98F
-  BPL CODE_29F9B6                       ; $29F991
+  BPL SMB3_Obj18_CheckLanding           ; $29F991
   JSL SMB3_ObjCalcPlayerYDiff           ; $29F993
   DEY                                   ; $29F997
-  BEQ CODE_29F9B6                       ; $29F998
+  BEQ SMB3_Obj18_CheckLanding           ; $29F998
   LDA.b #$02                            ; $29F99A
   STA.b $4D,x                           ; $29F99C
   LDA.b #$0A                            ; $29F99E
@@ -13570,8 +13570,8 @@ CODE_29F989:
   STA.b $8C,x                           ; $29F9B3
   RTS                                   ; $29F9B5
 
-CODE_29F9B6:
-  LDA.b $A7,x                           ; $29F9B6
+SMB3_Obj18_CheckLanding:
+  LDA.b $A7,x                           ; $29F9B6  on floor: align, $1CF3 = $2C, sound 9, $4D = 3 with random timers
   AND.b #$04                            ; $29F9B8
   BEQ CODE_29F9E7                       ; $29F9BA
   JSL SMB3_ObjAlignToFloor              ; $29F9BC
@@ -13620,7 +13620,7 @@ CODE_29FA12:
   ADC.b #$06                            ; $29FA13
   STA.b $9E,x                           ; $29FA15
 CODE_29FA17:
-  JMP CODE_29F9B6                       ; $29FA17
+  JMP SMB3_Obj18_CheckLanding           ; $29FA17
 SMB3_Obj18_Phase_03:
   JSR SMB3_Obj18_MoveAndCollide         ; $29FA1A
   LDA.b $9E,x                           ; $29FA1D

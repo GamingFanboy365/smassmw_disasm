@@ -104,3 +104,11 @@ flags immediate operands the trace decoded at a different width from the one the
 CPU used. After this round, every byte the attract demos execute is traced in both
 regions, and the roughly 3,900 executed immediate operands per region all have the
 width the CPU used.
+
+## Looking at graphics
+
+`tools/gfx_render.py` renders ROM tile graphics (2bpp or 4bpp) to a PNG, with a grey ramp, a
+palette from the ROM, or a CGRAM dump taken from the emulator while the game shows the matching
+character (`python3 tools/gfx_render.py --help`). `tools/checks/unused_gfx_reads.py` puts read
+and DMA watches on the unused graphics ranges during scripted play of each game and prints the
+reading address of any hit. Images are for checking only and are not committed.

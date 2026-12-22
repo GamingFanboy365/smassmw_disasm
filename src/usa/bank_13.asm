@@ -4403,8 +4403,8 @@ DATA_13E91B:
   dw SMB2_EndingScene3State_0A          ; $13E92F
   incbin "!baserom":$09E931..$09E932    ; $13E931-$13E931 (1 bytes)
 
-CODE_13E932:
-  PHX                                   ; $13E932
+SMB2_CastRollNextOAMPointer:
+  PHX                                   ; $13E932  [$2F] = SMB2_CastRollOAMPtr{Lo,Hi,Bank}[$2B], INC $2B (3 callers in the cast roll)
   LDX.b $2B                             ; $13E933
   LDA.l SMB2_CastRollOAMPtrLo,x         ; $13E935
   STA.b $2F                             ; $13E939
@@ -4512,7 +4512,7 @@ SMB2_EndingScene3State_03:
   LDA.b $39                             ; $13EA03
   BNE CODE_13EA6D                       ; $13EA05
 ; JSR $E932: real routine at $13:E932 (PHX; $2F/$30/$31 = $14:C5BD/$14:C5A0/$14:C583[$2B]; $2B++; PLX; RTS) left untraced because SMB2_EndingScene3State is sized one entry too long (its "entry" $0B is the bytes 60 DA = RTS at $E931 + the routine)
-  JSR CODE_13E932                       ; $13EA07
+  JSR SMB2_CastRollNextOAMPointer       ; $13EA07
   LDY.b #$2F                            ; $13EA0A
 CODE_13EA0C:
   LDA.b [$2F],y                         ; $13EA0C
@@ -4561,7 +4561,7 @@ CODE_13EA6D:
   BNE CODE_13EABA                       ; $13EA6F
   LDA.b $3A                             ; $13EA71
   BNE CODE_13EABA                       ; $13EA73
-  JSR CODE_13E932                       ; $13EA75
+  JSR SMB2_CastRollNextOAMPointer       ; $13EA75
   LDY.b #$2F                            ; $13EA78
 CODE_13EA7A:
   LDA.b [$2F],y                         ; $13EA7A
@@ -4595,7 +4595,7 @@ CODE_13EABA:
   BNE CODE_13EB0F                       ; $13EABC
   LDA.b $3B                             ; $13EABE
   BNE CODE_13EB0F                       ; $13EAC0
-  JSR CODE_13E932                       ; $13EAC2
+  JSR SMB2_CastRollNextOAMPointer       ; $13EAC2
   LDY.b #$2F                            ; $13EAC5
 CODE_13EAC7:
   LDA.b [$2F],y                         ; $13EAC7

@@ -226,51 +226,101 @@ immediate in traced code names it.
 ## Unused graphics and data (data classification round)
 
 Found while sizing the data banks. "Unused" here means that no traced code
-or pointer reaches the bytes and that emulator read and DMA watches over the
-attract demos and scripted play never saw them read; each has an `unused`
-line in `config/*/7x_*.cfg`. Same addresses in USA and EUR unless noted.
+or pointer reaches the bytes and that emulator read and DMA watches never saw
+them read. The longest run (about 560,000 frames per region,
+`tools/checks/unused_gfx_reads.py`) covered the shell, the title demos, SMB1 and
+Lost Levels worlds 1-8, all 20 SMB2 levels with all four characters plus the
+ending, SMB3 worlds 1-8, and all 512 SMW level numbers; the SMB1 / Lost Levels
+endings and SMB3 battle mode were not reached. Each item has an `unused` line in
+`config/*/7x_*.cfg`. Images can be made with `tools/gfx_render.py`. "Also in the
+original" means the same bytes are in the original *Super Mario All-Stars*.
 
 **Shell**
-* `$02:A000`-`$02:B3FF` and `$02:B600`-`$02:FFFF` (about 24 KB): 4bpp
-  sprite graphics of Mario, Luigi, Toad and Peach poses. Only the palette
-  between them (`$02:B400`, 512 bytes, the game-start palette) is read.
+* `$02:A000`-`$02:B3FF` and `$02:B600`-`$02:FFFF` (about 24 KB): 4bpp sprite
+  graphics, mostly 16×16 pieces of large Mario sprites (heads from many angles,
+  body halves, cap and cloth shapes, charred faces), plus Toad-like spotted caps
+  and a plaid block. Only the palette between them (`$02:B400`, the game-start
+  palette) is read; it does not fit them. **New in this cartridge**: only 30 of
+  the 709 non-blank tiles occur anywhere in the original *Super Mario
+  All-Stars* (USA or EUR). Same bytes in our USA and EUR.
+* `$00:B8C9` (49 bytes; EUR `$00:B8D9`): a title-screen tile animation that
+  nothing calls. Patched into the title loop
+  (`tools/checks/shell_unused_title_anim.py`), it makes the Goomba in front of
+  Bowser open and close its mouth. Its counter `$0207` is the high byte of the
+  word another title animation reads at `$0206`, so the two cannot run
+  together without garbling the title. Also in the original (USA `$00:B7F4`,
+  EUR `$00:B802`), also never called.
 * `$00:C5C3` (106 bytes): an unreferenced copy of the Lost Levels
-  ending-graphics routine with its own tables.
-* `$00:B8C9` (49 bytes; EUR `$00:B8D9`): an unreferenced title-screen tile
-  animation routine.
+  ending-graphics routine `$00:C555`, identical except for its three tables and
+  a missing `CMP #$0A` bound. Its chunks come from `$07:8100`-`$07:B800`, the
+  normal sprite tiles, so it would put those back where the used routine loads
+  the ending graphics (`tools/checks/shell_unused_ending_gfx.py`; compared, not
+  run). Also in the original.
 
 **Super Mario Bros. / The Lost Levels**
-* `$0A:E000`-`$0A:FFFF` (8 KB): large 16×32 Mario and Luigi frames after the
-  player tile rows. The player-tile loader's row index stops at `$0A:DF00`.
-* The last 512 bytes of each of the eight animated-tile frames, in both
-  copies (`$06:C600` + n×`$800` for SMB1, `$10:C600` + n×`$800` for Lost
-  Levels): the DMA length is fixed at `$600`, so they are never sent. The
-  eight tails are identical.
-* World-number screen layouts that the offset tables skip: SMB1 `$04:A7F9`,
-  `$04:AA73`, `$04:AC4B`; Lost Levels `$0E:A5AF`, `$0E:A8D7`, `$0E:AAAF`,
-  `$0E:AB51`. The lists before and after each are used.
-* Lost Levels background-layer object lists that no offset table entry
-  reaches: `$0F:B9FB` (a copy of the used list at `$0F:C49B`), `$0F:C187`
-  and `$0F:CAE5` (copies of `$0F:BD09`), and 16 empty lists at `$0F:CB75`.
+* `$0A:E000`-`$0A:FFFF` (8 KB): a sheet of 25 large (16×32) Mario frames,
+  stored as a picture rather than in the tile order the player loader uses:
+  running, jumping, skidding, crouching, and front-facing waving, pointing and
+  V-sign poses. The bodies mostly match the used frames; the heads differ. The
+  player-tile loader's row index stops at `$0A:DF00`. Also in the original.
+* The last 512 bytes of each of the eight animated-tile frames
+  (`$06:C600` + n×`$800` for SMB1, `$10:C600` + n×`$800` for Lost Levels): the
+  transfer length is fixed at `$600`. SMB1's tails are 16 copies of a filler
+  tile; Lost Levels' are six copies of a used flame-like tile group plus filler.
+  Also in the original.
+* World-number screen layouts that the offset tables skip
+  (`tools/checks/smb1_unused_world_screens.py`, shown by pointing a table entry
+  at each):
+  * SMB1 `$04:A7F9` (EUR `$04:A824`): mushroom platforms on teal stems, the
+    used `$04:A6CB` scene without the red stalks.
+  * SMB1 `$04:AA73` (EUR `$04:AA9E`): a bare treetop platform, the used
+    `$04:AB05` without its trees and fence.
+  * SMB1 `$04:AC4B` (EUR `$04:AC76`): snowy ground with a round tree between two
+    fence posts and a cloud; the used `$04:ACED` has a tall oval tree.
+  * Lost Levels `$0E:A5AF`, `$0E:A8D7`, `$0E:AAAF`, `$0E:AB51` (EUR `$0E:A600`,
+    `$0E:A928`, `$0E:AB00`, `$0E:ABA2`): byte copies of SMB1's lists `$04:A6CB`
+    (used), `$04:AA73`, `$04:AC4B` (both unused) and `$04:ACED` (used).
+
+  All seven are unreferenced in the original as well.
+* Lost Levels background-layer object lists that no offset-table entry
+  reaches: `$0F:B9FB` (equal to the used `$0F:C49B`), `$0F:C187` and `$0F:CAE5`
+  (equal to the used `$0F:BD09`), and 16 empty lists at `$0F:CB75` (EUR
+  `$0F:BAB1`, `$0F:C23D`, `$0F:CB9B`, `$0F:CC2B`). Swapped in, they draw exactly
+  the same picture as the lists they copy
+  (`tools/checks/lostlevels_unused_bg2_lists.py`). The same bytes are also
+  SMB1's own lists in bank `$05`. Also in the original.
 
 **Super Mario Bros. 2**
-* `$16:8000`-`$16:BFFF` (16 KB): player sprite tiles. Many 128-byte pieces
-  equal the player sheet the game uses (`$2F:8000`), so this looks like an
-  older copy.
-* `$17:C800`-`$17:CFFF` (2 KB): character-head sprite tiles continuing the
-  ending sheet at `$17:C000`, of which only the first 2 KB is sent.
+* `$16:8000`-`$16:BFFF` (16 KB): player-character sprite tiles, the same
+  characters as the sheet the game uses (`$2F:8000`) but packed differently and
+  partly redrawn: 60 of 512 tiles are identical at the same offset, 165 of the
+  429 non-blank ones occur somewhere in `$2F`, and none of the Princess frames
+  (`$16:A000`-`$16:AFFF`) do. Also in the original.
+* `$17:C800`-`$17:CFFF` (2 KB): front-facing heads and bodies of Mario, Toad
+  and the Princess (two variants each), continuing the ending sheet at
+  `$17:C000`, of which only the first 2 KB is sent. Also in the original.
 
 **Super Mario Bros. 3**
-* `$2A:841D` (90 bytes, code) and the 256-byte wave table it reads
-  (`$2A:BC0A`): a window-wave effect nothing calls.
+* `$2A:841D` (90 bytes) and its 256-byte wave table `$2A:BC0A`: a window-wave
+  effect. It follows a lone `RTL` at `$2A:841C`, which the level loop calls only
+  while `$034D` is non-zero (never seen; EUR has no call at all). Run by
+  removing the `RTL` (`tools/checks/smb3_unused_window_wave.py`), it fills the
+  HDMA buffer of channel 6 but enables channel 7 and no window, so nothing
+  changes on screen; with further patches it gives a waving window edge. Also in
+  the original.
+* `$40:F800`, `$43:D800`, `$45:D800` (2 KB each): second halves of sprite
+  blocks whose loader entries send only `$800` bytes. Filler, diagonal stripes,
+  and 22 tiles (16 equal to `$42:D800`'s). Also in the original (at `$30:F800`,
+  `$33:D800`, `$35:D800`).
 
 **Candidates (no reader found, not marked unused)**
-* SMW: `$37:F9DB`-`$37:FBF2` (536 bytes of curve-like tables after the sine
-  table; one byte read in a run through all 512 levels).
 * SMB2: palette-like `$14:B9DC`-`$14:BADF` and a cosine lead-in
   `$14:D50D`-`$14:D58C` before the sine table.
 * SMB3: palette-like `$21:F069`-`$21:F842`; bonus-game-like data after
-  `$21:9649`; 2 KB blocks `$40:F800`, `$43:D800`, `$45:D800`.
+  `$21:9649`.
+
+(`$37:F9DB`-`$37:FBF2`, earlier a candidate, is SMW's line-guide path table:
+read through RAM pointers by `SMW_LineGuideGetSegment`.)
 
 ## Oddities
 
@@ -728,6 +778,40 @@ bytes are in the original *Super Mario All-Stars* (USA and EUR).
   only ever takes the values 0 and 1.
 * `$2B:D373` clears `$0B34` twice (noted above), and `$31:DC04` repeats the
   tail of `$31:B37E`.
+
+### Fourth naming round
+
+Read from the code (USA addresses) unless marked otherwise.
+
+**Super Mario Bros. / The Lost Levels (background-layer object handlers)**
+* Handlers that no object list selects, found by parsing every list through
+  its own table (not tried in the emulator): SMB1 `$05:8430`, `$05:8643`,
+  `$05:8724`, `$05:875E`, `$05:8A68` and the slots pointing at
+  `SMB1_BGSpecialObj_08` (`$05:9004`); Lost Levels `$0F:8450`-`$0F:84BA` (12
+  handlers, reachable only through a table whose list uses a single other
+  type), `$0F:86B8`, `$0F:8799`, `$0F:87D3`, `$0F:8899`, `$0F:8B00` and
+  `$0F:90A0`.
+* The 6×6 block handler writes six cells in a row in SMB1 (`$05:8995`), with no
+  wrap to the next 16-column page; the Lost Levels version (`$0F:8A0A`) steps
+  one column at a time through `SMBLL_BGMapNextColumnWrapPage` (`$0F:8A66`),
+  which adds `$F0` at a page edge. Lost Levels lists place this block at
+  column `$C`, where it crosses a page; SMB1's only use columns 4 and 6. Also in
+  the original *Super Mario All-Stars*.
+
+**Super Mario Bros. 3**
+* `$27:D0C0` (and `$27:D52C`): `LDA $15 / AND #$00 / BNE` can never branch, so
+  an "every Nth frame" test always passes.
+* `$28:E9AF`: `CMP #$58 / BNE` branches to the next instruction.
+* `$28:9139`: a load immediately overwritten; `$27:8C79` reloads 0 into X when
+  X is already 0.
+
+**Super Mario World**
+* `$2B:CFAC`: in a cutscene sprite routine, `LDY #$21` is followed by
+  `STA $0203,x`, so the sprite's attribute byte gets the tile number
+  (`$60`-`$66`) instead of `$21`: the four frames get different palettes, X-flip
+  and priority. Probably meant as `STY`.
+* Cutscene 2 runs its own small particle system (slots at `$0B8C`,
+  `$2B:D3A6`/`$2B:D3F4`).
 
 ## Leftover development text (banks `$25` and `$3C`)
 

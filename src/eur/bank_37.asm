@@ -1019,7 +1019,8 @@ SMW_InitSpriteSlot:
 SMW_SineTable:
 ; data, 1048 bytes (extent guessed); from read at $31CB43
   incbin "!baserom":$1BF7DB..$1BF9DB    ; $37F7DB-$37F9DA (512 bytes)  same bytes as USA $37:F7DB; USA evidence: 256 words, read at $31:CB2F/$32:D671/$32:FB1E/$33:9949 with X = ($36*2) & $1FF (cosine reads add $80 first)
-  incbin "!baserom":$1BF9DB..$1BFBF3    ; $37F9DB-$37FBF2 (536 bytes)
+SMW_LineGuidePaths:
+  incbin "!baserom":$1BF9DB..$1BFBF3    ; $37F9DB-$37FBF2 (536 bytes)  line-guide segment offsets, read at $31:D7BF/$31:D7C5 (EUR $31:D7CD/$31:D7D3)
 DATA_37FBF3:
 ; data, 32 bytes (extent guessed); from read at $31D8DB
   incbin "!baserom":$1BFBF3..$1BFC13    ; $37FBF3-$37FC12 (32 bytes)  same bytes as USA $37:FBF3; USA evidence: read at $31:D8CD; parallel tables: $FBF3/$FC13 indexed by the same Y at $31:D8CD/$D8D3; $FC33/$FC37 by X = 0-3 at $37:FC7C/$FC83
