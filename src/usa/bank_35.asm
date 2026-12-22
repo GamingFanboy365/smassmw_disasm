@@ -3234,13 +3234,13 @@ CODE_35C3FD:
   RTS                                   ; $35C405
 DATA_35C406:
 ; data, 2 bytes (extent guessed); from read at $35C4B5
-  incbin "!baserom":$1AC406..$1AC408    ; $35C406-$35C407 (2 bytes)
+  incbin "!baserom":$1AC406..$1AC408    ; $35C406-$35C407 (2 bytes)  read at $35:C4B5, up to the next known address; not read in the emulator runs
 DATA_35C408:
 ; data, 2 bytes (extent guessed); from read at $35C4AF
-  incbin "!baserom":$1AC408..$1AC40A    ; $35C408-$35C409 (2 bytes)
+  incbin "!baserom":$1AC408..$1AC40A    ; $35C408-$35C409 (2 bytes)  read at $35:C4AF, up to the next known address; not read in the emulator runs
 DATA_35C40A:
 ; data, 2 bytes (extent guessed); from read at $35C4C2
-  incbin "!baserom":$1AC40A..$1AC40C    ; $35C40A-$35C40B (2 bytes)
+  incbin "!baserom":$1AC40A..$1AC40C    ; $35C40A-$35C40B (2 bytes)  read at $35:C4C2, up to the next known address; 1 of 2 bytes read in the emulator
 
 SMW_UpdateLayer3Scroll:
   LDA.w $1403                           ; $35C40C  $22/$24 from $1458-$1460
@@ -3652,7 +3652,12 @@ CODE_35C711:
   STA.b $1E                             ; $35C714
   STY.b $5B                             ; $35C716
   JMP SMW_ScrollExit8Bit                ; $35C718
-  incbin "!baserom":$1AC71B..$1AC727    ; $35C71B-$35C726 (12 bytes)
+DATA_35C71B:
+  incbin "!baserom":$1AC71B..$1AC71F    ; $35C71B-$35C71E (4 bytes)  read at $35:C754 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_35C71F:
+  incbin "!baserom":$1AC71F..$1AC723    ; $35C71F-$35C722 (4 bytes)  read at $35:C773 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_35C723:
+  incbin "!baserom":$1AC723..$1AC727    ; $35C723-$35C726 (4 bytes)  read at $35:C779 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_L1Scroll_0B:
   LDX.w $14AF                           ; $35C727
   BEQ CODE_35C72E                       ; $35C72A
@@ -4880,7 +4885,7 @@ CODE_35DBA6:
   JMP SMW_SetAltLevelPointers           ; $35DBA6
 DATA_35DBA9:
 ; data, 3 bytes (extent guessed); from read at $35DBBF
-  incbin "!baserom":$1ADBA9..$1ADBAC    ; $35DBA9-$35DBAB (3 bytes)
+  incbin "!baserom":$1ADBA9..$1ADBAC    ; $35DBA9-$35DBAB (3 bytes)  read at $35:DBBF, up to the next known address; not read in the emulator runs
 
 SMW_SetScreenExit:
   LDY.b #$00                            ; $35DBAC  $19B8,x for the current screen, INC $141A

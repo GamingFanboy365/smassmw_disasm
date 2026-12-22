@@ -129,6 +129,10 @@ def main():
                 f"{b['unknown']:,} not yet classified.  "
                 f"{s['labels']['named']:,} of {s['labels']['total']:,} labels named; "
                 f"{s['unused_entries']} unused-content entries documented.", "",
+                "Least certain parts of that total: "
+                f"{s['weak']['tail']:,} bytes lie right after a table the game reads, with no reader of their own found "
+                f"(`kind=tail`), and {s['weak']['unreferenced']:,} bytes are listed as unused because nothing was found that refers to them. "
+                "The evidence for each piece is in `config/`.", "",
                 "### Located data by kind", "", kinds_table(s), "",
                 "### By module", "", module_table(s, mods), "",
                 "<details><summary>By bank</summary>", "", bank_table(s), "", "</details>", ""]

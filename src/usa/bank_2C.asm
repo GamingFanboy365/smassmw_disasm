@@ -543,10 +543,10 @@ SMW_ExtObj_17:
   JMP SMW_ExtObj_PlaceSingleTile        ; $2CA64F
 DATA_2CA652:
 ; data, 2 bytes (extent guessed); from read at $2CA660
-  incbin "!baserom":$162652..$162654    ; $2CA652-$2CA653 (2 bytes)
+  incbin "!baserom":$162652..$162654    ; $2CA652-$2CA653 (2 bytes)  read at $2C:A660, up to the next known address; not read in the emulator runs
 DATA_2CA654:
 ; data, 2 bytes (extent guessed); from read at $2CA667
-  incbin "!baserom":$162654..$162656    ; $2CA654-$2CA655 (2 bytes)
+  incbin "!baserom":$162654..$162656    ; $2CA654-$2CA655 (2 bytes)  read at $2C:A667, up to the next known address; not read in the emulator runs
 SMW_ExtObj_42:
   LDY.b $57                             ; $2CA656
   TXA                                   ; $2CA658
@@ -614,10 +614,10 @@ SMW_ObjRestorePointer:
   RTS                                   ; $2CA6CC
 DATA_2CA6CD:
 ; data, 2 bytes (extent guessed); from read at $2CA6DB
-  incbin "!baserom":$1626CD..$1626CF    ; $2CA6CD-$2CA6CE (2 bytes)
+  incbin "!baserom":$1626CD..$1626CF    ; $2CA6CD-$2CA6CE (2 bytes)  read at $2C:A6DB, up to the next known address; 1 of 2 bytes read in the emulator
 DATA_2CA6CF:
 ; data, 2 bytes (extent guessed); from read at $2CA6E7
-  incbin "!baserom":$1626CF..$1626D1    ; $2CA6CF-$2CA6D0 (2 bytes)
+  incbin "!baserom":$1626CF..$1626D1    ; $2CA6CF-$2CA6D0 (2 bytes)  read at $2C:A6E7, up to the next known address; 1 of 2 bytes read in the emulator
 SMW_ExtObj_47:
   LDY.b $57                             ; $2CA6D1
   TXA                                   ; $2CA6D3
@@ -2437,10 +2437,10 @@ CODE_2CB3CC:
   RTS                                   ; $2CB3DA
 DATA_2CB3DB:
 ; data, 4 bytes (extent guessed); from read at $2CB400
-  incbin "!baserom":$1633DB..$1633DF    ; $2CB3DB-$2CB3DE (4 bytes)
+  incbin "!baserom":$1633DB..$1633DF    ; $2CB3DB-$2CB3DE (4 bytes)  read at $2C:B400, up to the next known address; 3 of 4 bytes read in the emulator
 DATA_2CB3DF:
 ; data, 4 bytes (extent guessed); from read at $2CB411
-  incbin "!baserom":$1633DF..$1633E3    ; $2CB3DF-$2CB3E2 (4 bytes)
+  incbin "!baserom":$1633DF..$1633E3    ; $2CB3DF-$2CB3E2 (4 bytes)  read at $2C:B411, up to the next known address; 3 of 4 bytes read in the emulator
 SMW_ObjFillTopAndBody:
   LDY.b $57                             ; $2CB3E3  objects $18-$1B: top row from $2CB3DB, body from $2CB3DF (index obj-$18)
   LDA.b $59                             ; $2CB3E5
@@ -2544,7 +2544,7 @@ CODE_2CB490:
   RTS                                   ; $2CB49B
 DATA_2CB49C:
 ; data, 2 bytes (extent guessed); from read at $2CB4AD
-  incbin "!baserom":$16349C..$16349E    ; $2CB49C-$2CB49D (2 bytes)
+  incbin "!baserom":$16349C..$16349E    ; $2CB49C-$2CB49D (2 bytes)  read at $2C:B4AD, $2C:B4CE, $2C:B4BA, up to the next known address; not read in the emulator runs
 SMW_Obj_1E:
   LDY.b $57                             ; $2CB49E
   LDA.b $59                             ; $2CB4A0
@@ -2578,10 +2578,10 @@ CODE_2CB4CA:
   JMP SMW_Obj_1E_StoreBottomTile        ; $2CB4D2
 DATA_2CB4D5:
 ; data, 2 bytes (extent guessed); from read at $2CB4E1
-  incbin "!baserom":$1634D5..$1634D7    ; $2CB4D5-$2CB4D6 (2 bytes)
+  incbin "!baserom":$1634D5..$1634D7    ; $2CB4D5-$2CB4D6 (2 bytes)  read at $2C:B4E1, up to the next known address; not read in the emulator runs
 DATA_2CB4D7:
 ; data, 2 bytes (extent guessed); from read at $2CB4EC
-  incbin "!baserom":$1634D7..$1634D9    ; $2CB4D7-$2CB4D8 (2 bytes)
+  incbin "!baserom":$1634D7..$1634D9    ; $2CB4D7-$2CB4D8 (2 bytes)  read at $2C:B4EC, up to the next known address; not read in the emulator runs
 
 SMW_Obj_1E_StoreTopTile:
   STA.b $0C                             ; $2CB4D9  cell holding $08 / $0E -> tile $2CB4D5 / $2CB4D7 instead
@@ -2604,10 +2604,10 @@ CODE_2CB4F2:
   RTS                                   ; $2CB4F9
 DATA_2CB4FA:
 ; data, 2 bytes (extent guessed); from read at $2CB506
-  incbin "!baserom":$1634FA..$1634FC    ; $2CB4FA-$2CB4FB (2 bytes)
+  incbin "!baserom":$1634FA..$1634FC    ; $2CB4FA-$2CB4FB (2 bytes)  read at $2C:B506, up to the next known address; not read in the emulator runs
 DATA_2CB4FC:
 ; data, 2 bytes (extent guessed); from read at $2CB511
-  incbin "!baserom":$1634FC..$1634FE    ; $2CB4FC-$2CB4FD (2 bytes)
+  incbin "!baserom":$1634FC..$1634FE    ; $2CB4FC-$2CB4FD (2 bytes)  read at $2C:B511, up to the next known address; not read in the emulator runs
 
 SMW_Obj_1E_StoreBottomTile:
   STA.b $0C                             ; $2CB4FE  cell holding $0E / $08 -> tile $2CB4FA / $2CB4FC instead
@@ -2675,7 +2675,7 @@ SMW_Obj_20_RowLoop:
   RTS                                   ; $2CB568
 DATA_2CB569:
 ; data, 8 bytes (extent guessed); from read at $2CB57C
-  incbin "!baserom":$163569..$163571    ; $2CB569-$2CB570 (8 bytes)
+  incbin "!baserom":$163569..$163571    ; $2CB569-$2CB570 (8 bytes)  read at $2C:B57C, up to the next known address; not read in the emulator runs
 SMW_ExtObj_68:
   LDY.b $57                             ; $2CB571
   LDA.b $59                             ; $2CB573
@@ -2691,10 +2691,10 @@ SMW_ExtObj_8E:
   BNE CODE_2CB58D                       ; $2CB585
 DATA_2CB587:
 ; data, 2 bytes (extent guessed); from read at $2CB5A1
-  incbin "!baserom":$163587..$163589    ; $2CB587-$2CB588 (2 bytes)
+  incbin "!baserom":$163587..$163589    ; $2CB587-$2CB588 (2 bytes)  read at $2C:B5A1, up to the next known address; not read in the emulator runs
 DATA_2CB589:
 ; data, 2 bytes (extent guessed); from read at $2CB597
-  incbin "!baserom":$163589..$16358B    ; $2CB589-$2CB58A (2 bytes)
+  incbin "!baserom":$163589..$16358B    ; $2CB589-$2CB58A (2 bytes)  read at $2C:B597, up to the next known address; 2 of 2 bytes read in the emulator
 SMW_ExtObj_87:
   LDX.b #$00                            ; $2CB58B
 CODE_2CB58D:
@@ -2712,13 +2712,13 @@ CODE_2CB59E:
   RTS                                   ; $2CB5A7
 DATA_2CB5A8:
 ; data, 5 bytes (extent guessed); from read at $2CB5C9
-  incbin "!baserom":$1635A8..$1635AD    ; $2CB5A8-$2CB5AC (5 bytes)
+  incbin "!baserom":$1635A8..$1635AD    ; $2CB5A8-$2CB5AC (5 bytes)  read at $2C:B5C9, up to the next known address; 2 of 5 bytes read in the emulator
 DATA_2CB5AD:
 ; data, 5 bytes (extent guessed); from read at $2CB5D3
-  incbin "!baserom":$1635AD..$1635B2    ; $2CB5AD-$2CB5B1 (5 bytes)
+  incbin "!baserom":$1635AD..$1635B2    ; $2CB5AD-$2CB5B1 (5 bytes)  read at $2C:B5D3, up to the next known address; 2 of 5 bytes read in the emulator
 DATA_2CB5B2:
 ; data, 5 bytes (extent guessed); from read at $2CB5E1
-  incbin "!baserom":$1635B2..$1635B7    ; $2CB5B2-$2CB5B6 (5 bytes)
+  incbin "!baserom":$1635B2..$1635B7    ; $2CB5B2-$2CB5B6 (5 bytes)  read at $2C:B5E1, up to the next known address; 2 of 5 bytes read in the emulator
 SMW_Obj_3F:
   LDY.b $57                             ; $2CB5B7
   LDA.b $59                             ; $2CB5B9
@@ -2845,7 +2845,7 @@ CODE_2CB6C0:
   RTS                                   ; $2CB6C0
 DATA_2CB6C1:
 ; data, 2 bytes (extent guessed); from read at $2CB6D5
-  incbin "!baserom":$1636C1..$1636C3    ; $2CB6C1-$2CB6C2 (2 bytes)
+  incbin "!baserom":$1636C1..$1636C3    ; $2CB6C1-$2CB6C2 (2 bytes)  read at $2C:B6D5, up to the next known address; 1 of 2 bytes read in the emulator
 SMW_Obj_3D:
   LDY.b $57                             ; $2CB6C3
   LDA.b $59                             ; $2CB6C5
@@ -3162,10 +3162,10 @@ SMW_Obj_32:
   BEQ CODE_2CB920                       ; $2CB918
 DATA_2CB91A:
 ; data, 2 bytes (extent guessed); from read at $2CB93A
-  incbin "!baserom":$16391A..$16391C    ; $2CB91A-$2CB91B (2 bytes)
+  incbin "!baserom":$16391A..$16391C    ; $2CB91A-$2CB91B (2 bytes)  read at $2C:B93A, up to the next known address; 2 of 2 bytes read in the emulator
 DATA_2CB91C:
 ; data, 2 bytes (extent guessed); from read at $2CB948
-  incbin "!baserom":$16391C..$16391E    ; $2CB91C-$2CB91D (2 bytes)
+  incbin "!baserom":$16391C..$16391E    ; $2CB91C-$2CB91D (2 bytes)  read at $2C:B948, up to the next known address; not read in the emulator runs
 SMW_Obj_38:
   LDX.b #$01                            ; $2CB91E
 CODE_2CB920:
@@ -3338,10 +3338,10 @@ SMW_Obj_35_NextRow:
   RTS                                   ; $2CBA43
 DATA_2CBA44:
 ; data, 4 bytes (extent guessed); from read at $2CBA5E
-  incbin "!baserom":$163A44..$163A48    ; $2CBA44-$2CBA47 (4 bytes)
+  incbin "!baserom":$163A44..$163A48    ; $2CBA44-$2CBA47 (4 bytes)  read at $2C:BA5E, up to the next known address; 2 of 4 bytes read in the emulator
 DATA_2CBA48:
 ; data, 4 bytes (extent guessed); from read at $2CBA6E
-  incbin "!baserom":$163A48..$163A4C    ; $2CBA48-$2CBA4B (4 bytes)
+  incbin "!baserom":$163A48..$163A4C    ; $2CBA48-$2CBA4B (4 bytes)  read at $2C:BA6E, up to the next known address; 2 of 4 bytes read in the emulator
 SMW_Obj_34:
   LDY.b $57                             ; $2CBA4C
   LDA.b $59                             ; $2CBA4E
@@ -3527,7 +3527,7 @@ DATA_2CC19A:
   dl SMW_ObjTS1_3F                      ; $2CC254
 DATA_2CC257:
 ; data, 2 bytes (extent guessed); from read at $2CC264
-  incbin "!baserom":$164257..$164259    ; $2CC257-$2CC258 (2 bytes)
+  incbin "!baserom":$164257..$164259    ; $2CC257-$2CC258 (2 bytes)  read at $2C:C264, up to the next known address; not read in the emulator runs
 SMW_ExtObj_4B:
   LDY.b $57                             ; $2CC259
   LDA.b $59                             ; $2CC25B
@@ -3568,7 +3568,7 @@ CODE_2CC2FE:
   RTS                                   ; $2CC317
 DATA_2CC318:
 ; data, 6 bytes (extent guessed); from read at $2CC32D
-  incbin "!baserom":$164318..$16431E    ; $2CC318-$2CC31D (6 bytes)
+  incbin "!baserom":$164318..$16431E    ; $2CC318-$2CC31D (6 bytes)  read at $2C:C32D, up to the next known address; not read in the emulator runs
 SMW_ExtObj_90:
   LDY.b $57                             ; $2CC31E
   LDX.b #$00                            ; $2CC320
@@ -3598,10 +3598,10 @@ DATA_2CC34A:
   dl SMW_ObjTS1_3D_Var_01               ; $2CC34D  $59 bit 1
 DATA_2CC350:
 ; data, 4 bytes (extent guessed); from read at $2CC377
-  incbin "!baserom":$164350..$164354    ; $2CC350-$2CC353 (4 bytes)
+  incbin "!baserom":$164350..$164354    ; $2CC350-$2CC353 (4 bytes)  read at $2C:C377, $2C:C414, up to the next known address; not read in the emulator runs
 DATA_2CC354:
 ; data, 4 bytes (extent guessed); from read at $2CC385
-  incbin "!baserom":$164354..$164358    ; $2CC354-$2CC357 (4 bytes)
+  incbin "!baserom":$164354..$164358    ; $2CC354-$2CC357 (4 bytes)  read at $2C:C385, $2C:C406, up to the next known address; not read in the emulator runs
 SMW_ObjTS1_3D_Var_00:
   LDY.b $57                             ; $2CC358
   LDA.b #$00                            ; $2CC35A
@@ -3724,7 +3724,7 @@ CODE_2CC42B:
   RTS                                   ; $2CC42B
 DATA_2CC42C:
 ; data, 2 bytes (extent guessed); from read at $2CC440
-  incbin "!baserom":$16442C..$16442E    ; $2CC42C-$2CC42D (2 bytes)
+  incbin "!baserom":$16442C..$16442E    ; $2CC42C-$2CC42D (2 bytes)  read at $2C:C440, up to the next known address; not read in the emulator runs
 SMW_ObjTS1_3E:
   LDY.b $57                             ; $2CC42E
   LDA.b $59                             ; $2CC430
@@ -3745,7 +3745,7 @@ CODE_2CC43D:
   RTS                                   ; $2CC44B
 DATA_2CC44C:
 ; data, 3 bytes (extent guessed); from read at $2CC461
-  incbin "!baserom":$16444C..$16444F    ; $2CC44C-$2CC44E (3 bytes)
+  incbin "!baserom":$16444C..$16444F    ; $2CC44C-$2CC44E (3 bytes)  read at $2C:C461, up to the next known address; not read in the emulator runs
 SMW_ObjTS1_3F:
   LDY.b $57                             ; $2CC44F
   LDA.b $59                             ; $2CC451
@@ -4140,7 +4140,7 @@ CODE_2CCEE0:
   RTS                                   ; $2CCEEF
 DATA_2CCEF0:
 ; data, 2 bytes (extent guessed); from read at $2CCF04
-  incbin "!baserom":$164EF0..$164EF2    ; $2CCEF0-$2CCEF1 (2 bytes)
+  incbin "!baserom":$164EF0..$164EF2    ; $2CCEF0-$2CCEF1 (2 bytes)  read at $2C:CF04, up to the next known address; not read in the emulator runs
 SMW_ObjTS2_36:
   LDY.b $57                             ; $2CCEF2
   LDA.b $59                             ; $2CCEF4
@@ -4764,7 +4764,7 @@ SMW_ExtObj_60:
   RTS                                   ; $2CDA60
 DATA_2CDA61:
 ; data, 7 bytes (extent guessed); from read at $2CDA73
-  incbin "!baserom":$165A61..$165A68    ; $2CDA61-$2CDA67 (7 bytes)
+  incbin "!baserom":$165A61..$165A68    ; $2CDA61-$2CDA67 (7 bytes)  read at $2C:DA73, up to the next known address; 4 of 7 bytes read in the emulator
 SMW_ExtObj_75:
   LDY.b $57                             ; $2CDA68
   LDA.b $59                             ; $2CDA6A
@@ -4817,10 +4817,10 @@ CODE_2CDAA9:
   RTS                                   ; $2CDAC3
 DATA_2CDAC4:
 ; data, 2 bytes (extent guessed); from read at $2CDADA
-  incbin "!baserom":$165AC4..$165AC6    ; $2CDAC4-$2CDAC5 (2 bytes)
+  incbin "!baserom":$165AC4..$165AC6    ; $2CDAC4-$2CDAC5 (2 bytes)  read at $2C:DADA, up to the next known address; 1 of 2 bytes read in the emulator
 DATA_2CDAC6:
 ; data, 2 bytes (extent guessed); from read at $2CDAE4
-  incbin "!baserom":$165AC6..$165AC8    ; $2CDAC6-$2CDAC7 (2 bytes)
+  incbin "!baserom":$165AC6..$165AC8    ; $2CDAC6-$2CDAC7 (2 bytes)  read at $2C:DAE4, up to the next known address; 1 of 2 bytes read in the emulator
 SMW_ObjTS3_38:
   LDY.b $57                             ; $2CDAC8
   LDA.b $59                             ; $2CDACA
@@ -5800,7 +5800,7 @@ DATA_2CE89A:
   dl SMW_ObjTS4_3F                      ; $2CE954
 DATA_2CE957:
 ; data, 8 bytes (extent guessed); from read at $2CE96A
-  incbin "!baserom":$166957..$16695F    ; $2CE957-$2CE95E (8 bytes)
+  incbin "!baserom":$166957..$16695F    ; $2CE957-$2CE95E (8 bytes)  read at $2C:E96A, up to the next known address; 4 of 8 bytes read in the emulator
 SMW_ExtObj_57:
   LDY.b $57                             ; $2CE95F
   LDA.b $59                             ; $2CE961
@@ -5864,7 +5864,7 @@ CODE_2CE9C3:
   RTS                                   ; $2CE9E0
 DATA_2CE9E1:
 ; data, 12 bytes (extent guessed); from read at $2CEA03
-  incbin "!baserom":$1669E1..$1669ED    ; $2CE9E1-$2CE9EC (12 bytes)
+  incbin "!baserom":$1669E1..$1669ED    ; $2CE9E1-$2CE9EC (12 bytes)  read at $2C:EA03, up to the next known address; not read in the emulator runs
 SMW_ExtObj_64:
   LDA.b $59                             ; $2CE9ED
   SEC                                   ; $2CE9EF
@@ -6000,7 +6000,7 @@ SMW_ExtObj_97:
   RTS                                   ; $2CEC65
 DATA_2CEC66:
 ; data, 2 bytes (extent guessed); from read at $2CEC6F
-  incbin "!baserom":$166C66..$166C68    ; $2CEC66-$2CEC67 (2 bytes)
+  incbin "!baserom":$166C66..$166C68    ; $2CEC66-$2CEC67 (2 bytes)  read at $2C:EC6F, up to the next known address; not read in the emulator runs
 SMW_ExtObj_81:
   LDY.b $57                             ; $2CEC68
   LDX.b #$00                            ; $2CEC6A
@@ -6051,7 +6051,7 @@ SMW_ExtObj_8F:
   JMP SMW_ExtObj_Draw2x2FromE9E1        ; $2CECC3
 DATA_2CECC6:
 ; data, 3 bytes (extent guessed); from read at $2CECED
-  incbin "!baserom":$166CC6..$166CC9    ; $2CECC6-$2CECC8 (3 bytes)
+  incbin "!baserom":$166CC6..$166CC9    ; $2CECC6-$2CECC8 (3 bytes)  read at $2C:ECED, up to the next known address; 1 of 3 bytes read in the emulator
 SMW_ObjTS4_35:
   TXA                                   ; $2CECC9
   SEC                                   ; $2CECCA
@@ -6148,10 +6148,10 @@ SMW_ObjStoreRow10A_10B_10C_Loop:
   RTS                                   ; $2CED64
 DATA_2CED65:
 ; data, 3 bytes (extent guessed); from read at $2CED7D
-  incbin "!baserom":$166D65..$166D68    ; $2CED65-$2CED67 (3 bytes)
+  incbin "!baserom":$166D65..$166D68    ; $2CED65-$2CED67 (3 bytes)  read at $2C:ED7D, up to the next known address; 1 of 3 bytes read in the emulator
 DATA_2CED68:
 ; data, 3 bytes (extent guessed); from read at $2CED87
-  incbin "!baserom":$166D68..$166D6B    ; $2CED68-$2CED6A (3 bytes)
+  incbin "!baserom":$166D68..$166D6B    ; $2CED68-$2CED6A (3 bytes)  read at $2C:ED87, up to the next known address; 1 of 3 bytes read in the emulator
 SMW_ObjTS4_39:
   LDY.b $57                             ; $2CED6B
   LDA.b $59                             ; $2CED6D
@@ -6178,7 +6178,7 @@ SMW_ObjTS4_39_ColumnLoop:
   RTS                                   ; $2CED94
 DATA_2CED95:
 ; data, 4 bytes (extent guessed); from read at $2CEDAB
-  incbin "!baserom":$166D95..$166D99    ; $2CED95-$2CED98 (4 bytes)
+  incbin "!baserom":$166D95..$166D99    ; $2CED95-$2CED98 (4 bytes)  read at $2C:EDAB, up to the next known address; not read in the emulator runs
 SMW_ObjTS4_3A:
   LDA.b $59                             ; $2CED99
   AND.b #$0F                            ; $2CED9B
@@ -6602,7 +6602,7 @@ SMW_ObjTS4_2F:
   JMP SMW_ObjFillRectTileECC6           ; $2CF068
 DATA_2CF06B:
 ; data, 1 bytes (extent guessed); from read at $2CF07E
-  incbin "!baserom":$16706B..$16706C    ; $2CF06B-$2CF06B (1 bytes)
+  incbin "!baserom":$16706B..$16706C    ; $2CF06B-$2CF06B (1 bytes)  read at $2C:F07E, up to the next known address; not read in the emulator runs
 SMW_ObjTS4_2E:
   LDY.b $57                             ; $2CF06C
   LDA.b $59                             ; $2CF06E

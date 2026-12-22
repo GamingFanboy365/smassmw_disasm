@@ -313,11 +313,14 @@ original" means the same bytes are in the original *Super Mario All-Stars*.
   and 22 tiles (16 equal to `$42:D800`'s). Also in the original (at `$30:F800`,
   `$33:D800`, `$35:D800`).
 
-**Candidates (no reader found, not marked unused)**
-* SMB3: 64 palette-like bytes at `$21:F069`, 141 text-like bytes at `$21:BE62`,
-  and `$21:8616` (149 bytes). Most of the rest of the palette-like run and of the data after
-  the bonus-game layouts at `$21:9649` turned out to be read (message scenes and
-  bonus rooms; see the final data pass below).
+**Earlier candidates, now settled**
+* SMB3's text-like bytes at `$21:BE62` are used data: two more Toad House messages
+  ("One toot on this whistle will send you to a far away land!" and "Hello, You found
+  my shop of strange and wonderful things!"), chosen by the start offsets at `$21:BEEE`.
+* SMB3's `$21:8616` (149 bytes) is the rest of the table at `$21:85B4`, read at
+  `$27:8244`; the emulator read 98 of the bytes.
+* SMB3's 64 palette-like bytes at `$21:F069` follow a table the game reads but still have
+  no reader of their own that we can prove.
 
 (SMB2's `$14:B9DC` and `$14:D50D`, earlier candidates, are now shown unused: see
 the final data pass.)
@@ -400,6 +403,44 @@ full list is.
 
 **Shared graphics**
 * `$49:F800` (2 KB): two solid tiles repeated; the shell sends only `$49:8000`-`$D7FF`.
+
+## The last 11 KB
+
+The last 11,268 bytes (USA) and 11,606 (EUR) were about 1,000 small gaps per region.
+Every piece now has a line in `config/*/75_last_gaps.cfg` that says what the claim rests
+on, and `PROGRESS.md` counts the least certain ones separately. None of these bytes ever
+ran in the emulator, and none marked unused was ever read. Most gaps were simply the ends
+of tables the game reads. The unused pieces, all also in the original
+*Super Mario All-Stars* unless noted:
+
+* **SMB3 object tables, old copies** (648 unused bytes in `$21:BB0C`, `$21:BFF7`, `$21:C33B`,
+  `$21:C494`): the game reads per-object attributes from five merged 180-entry tables
+  (`$21:B047`, `$21:B0FB`, `$21:B1AF`, `$21:B263`, `$21:B317`). These four blocks are
+  copies split by object group (IDs `$24`-`$47`, `$48`-`$6B`, `$6C`-`$8F`, `$90`-`$B3`),
+  each with five 36-byte tables. Two of the 20 tables are still used: `$21:BB30` by
+  `$28:B7A3`/`$28:BA4F` and `$21:C383` by `$22:C4B2`. The copies of the widths, tile
+  detection, draw and death-style tables match the merged ones except for object `$2B`
+  (width `$12`, live `$22`), object `$7D` (draw `$35`, live `$25`) and the last group's
+  widths (28 of 36 differ). The fourth table of each block does not match the live
+  palettes at all.
+* **SMB3 battle-mode leftovers** (`$26:CDB3`, 128 bytes): a 17-byte tile upload, a timer
+  that is the twin of the unreferenced `$23:E307`, and an object launcher close to
+  `SMB3_2P_LaunchObjects` (`$23:E31B`). Nothing calls or points to them.
+* **SMB3 backdrop flash, two old versions** (`$27:B228`, 113 bytes) in front of the live
+  `SMB3_UpdatePaletteFlash1CFB`. The first starts mid-routine and has 8-bit immediates
+  where it shifts a 16-bit colour, so it would not have worked as written.
+* **SMB3 word table** (USA `$21:F84A`, EUR `$21:F84C`): 16 rows of 12 words rising by
+  `$80` from `$8000` to `$DF80` (they look like graphics addresses), 19 pointers to the
+  rows, the numbers 0-8, and nine 4-colour sets that differ in one colour.
+* **Unreachable instructions**: about 80 scraps of 1 to 15 bytes after an `RTS`, `RTL`,
+  `JMP` or `BRA`, in every game except the shared data banks. The decoded instructions are
+  in the config. Two exist only in EUR's SMW: the start of a sound upload from `$4E:8000`
+  (`$30:814E`) and `STZ $0DDE / LDX #$00 / JMP $9D9B` (`$30:9D48`).
+* **SMW bit masks**: six copies of the usual bit-mask table with no reader found
+  (`$30:C067`, `$30:C0AE`, `$32:8000`, `$32:D4F2`, `$34:9907`, `$34:DCAE`).
+
+"No reader found" is weaker than "unused": an address worked out at run time could still
+reach such bytes in a situation the emulator runs did not cover.
 
 ## Oddities
 

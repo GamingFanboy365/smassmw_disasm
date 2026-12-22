@@ -452,7 +452,8 @@ CODE_2A83D9:
 DATA_2A83DB:
 ; data, 66 bytes (extent guessed); from read at $2A83B0
   incbin "!baserom":$1503DB..$15041C    ; $2A83DB-$2A841B (65 bytes)  read at $2A:83B0; emulator reads ($2A:83B0) reach +64
-  incbin "!baserom":$15041C..$15041D    ; $2A841C-$2A841C (1 bytes)
+DATA_2A841C:
+  incbin "!baserom":$15041C..$15041D    ; $2A841C-$2A841C (1 bytes)  follows the table at $2A:83DB (read at $2A:83B0); no reader of its own found; not read in the emulator runs
 
 SMB3_UnusedWindowWave:
   PHB                                   ; $2A841D
@@ -2043,7 +2044,8 @@ CODE_2A8FE2:
   RTS                                   ; $2A8FE4
 DATA_2A8FE5:
   incbin "!baserom":$150FE5..$150FF2    ; $2A8FE5-$2A8FF1 (13 bytes)  read by $2A:8F95 (emulator), $2A:8FE5-$2A:8FF1
-  incbin "!baserom":$150FF2..$150FF3    ; $2A8FF2-$2A8FF2 (1 bytes)
+DATA_2A8FF2:
+  incbin "!baserom":$150FF2..$150FF3    ; $2A8FF2-$2A8FF2 (1 bytes)  follows the table at $2A:8FE5 (read at $2A:8F95); no reader of its own found; not read in the emulator runs
 DATA_2A8FF3:
   incbin "!baserom":$150FF3..$151144    ; $2A8FF3-$2A9143 (337 bytes)  read by $2A:8F84, $2A:8F89, $2A:8F8E ... (emulator), $2A:8FF3-$2A:9143
 SMB3_BGBuilder_02:
@@ -2194,7 +2196,8 @@ SMB3_BG02Cmd_01:
   RTS                                   ; $2A9251
 DATA_2A9252:
   incbin "!baserom":$151252..$15125B    ; $2A9252-$2A925A (9 bytes)  read by $2A:9240 (emulator), $2A:9252-$2A:925A
-  incbin "!baserom":$15125B..$15125C    ; $2A925B-$2A925B (1 bytes)
+DATA_2A925B:
+  incbin "!baserom":$15125B..$15125C    ; $2A925B-$2A925B (1 bytes)  follows the table at $2A:9252 (read at $2A:9240); no reader of its own found; not read in the emulator runs
 DATA_2A925C:
   incbin "!baserom":$15125C..$151342    ; $2A925C-$2A9341 (230 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:925C-$2A:9341
 SMB3_BGBuilder_03:
@@ -2328,7 +2331,12 @@ CODE_2A9440:
   RTS                                   ; $2A9440
 DATA_2A9441:
   incbin "!baserom":$151441..$15144A    ; $2A9441-$2A9449 (9 bytes)  read by $2A:9408, $2A:940F, $2A:9416 (emulator), $2A:9441-$2A:9449
-  incbin "!baserom":$15144A..$151453    ; $2A944A-$2A9452 (9 bytes)
+DATA_2A944A:
+  incbin "!baserom":$15144A..$15144D    ; $2A944A-$2A944C (3 bytes)  read at $2A:9425 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_2A944D:
+  incbin "!baserom":$15144D..$151450    ; $2A944D-$2A944F (3 bytes)  read at $2A:942C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_2A9450:
+  incbin "!baserom":$151450..$151453    ; $2A9450-$2A9452 (3 bytes)  read at $2A:9433 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB3_BG03Cmd_03:
   LDX.b $00                             ; $2A9453  same routine as USA $2A:9453 (instructions identical; matched through neighbouring names)
 CODE_2A9455:
@@ -2758,7 +2766,8 @@ SMB3_BGMap_RepeatTiles2_Row16_B:
   RTS                                   ; $2A9789
 DATA_2A978A:
   incbin "!baserom":$15178A..$151795    ; $2A978A-$2A9794 (11 bytes)  read by $2A:96D7 (emulator), $2A:978A-$2A:9794
-  incbin "!baserom":$151795..$151796    ; $2A9795-$2A9795 (1 bytes)
+DATA_2A9795:
+  incbin "!baserom":$151795..$151796    ; $2A9795-$2A9795 (1 bytes)  follows the table at $2A:978A (read at $2A:96D7); no reader of its own found; not read in the emulator runs
 DATA_2A9796:
   incbin "!baserom":$151796..$1518B5    ; $2A9796-$2A98B4 (287 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:9796-$2A:98B4
 SMB3_BGBuilder_06:
@@ -3838,7 +3847,8 @@ CODE_2AA22F:
   RTS                                   ; $2AA25F
 DATA_2AA260:
   incbin "!baserom":$152260..$152267    ; $2AA260-$2AA266 (7 bytes)  read by $2A:A24C (emulator), $2A:A260-$2A:A266
-  incbin "!baserom":$152267..$152268    ; $2AA267-$2AA267 (1 bytes)
+DATA_2AA267:
+  incbin "!baserom":$152267..$152268    ; $2AA267-$2AA267 (1 bytes)  follows the table at $2A:A260 (read at $2A:A24C); no reader of its own found; not read in the emulator runs
 DATA_2AA268:
   incbin "!baserom":$152268..$152339    ; $2AA268-$2AA338 (209 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:A268-$2A:A338
 SMB3_BGBuilder_0D:
@@ -4908,7 +4918,8 @@ SMB3_BG11Cmd_00:
   RTS                                   ; $2AAB00
 DATA_2AAB01:
   incbin "!baserom":$152B01..$152B0C    ; $2AAB01-$2AAB0B (11 bytes)  read by $2A:AAED (emulator), $2A:AB01-$2A:AB0B
-  incbin "!baserom":$152B0C..$152B0D    ; $2AAB0C-$2AAB0C (1 bytes)
+DATA_2AAB0C:
+  incbin "!baserom":$152B0C..$152B0D    ; $2AAB0C-$2AAB0C (1 bytes)  follows the table at $2A:AB01 (read at $2A:AAED); no reader of its own found; not read in the emulator runs
 DATA_2AAB0D:
   incbin "!baserom":$152B0D..$152B8D    ; $2AAB0D-$2AAB8C (128 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:AB0D-$2A:AB8C
 SMB3_BG11Cmd_01:
@@ -6472,7 +6483,8 @@ SMB3_ReelGame_VRAMLists:
 SMB3_UnusedWaveTable:
 ; data, 9804 bytes (extent guessed); from read at $2A8438
   incbin "!baserom":$153C0A..$153D0A    ; $2ABC0A-$2ABD09 (256 bytes)  128 words read only by the unreferenced routine at $2A:841D (LDA $2ABC0A,x, X = $0249 & $FE)
-  incbin "!baserom":$153D0A..$153D10    ; $2ABD0A-$2ABD0F (6 bytes)
+DATA_2ABD0A:
+  incbin "!baserom":$153D0A..$153D10    ; $2ABD0A-$2ABD0F (6 bytes)  $FF fill
 SMB3_BGMetatiles:
   incbin "!baserom":$153D10..$155C80    ; $2ABD10-$2ADC7F (8048 bytes)  8-byte background blocks reached through $2A:B546 (23 set starts $2A:BD10-$2A:DC68), read by $2A:B623/$2A:8576/$2A:B71B; emulator read 7856 of the bytes up to $2A:DC77; ends at the BG map streams
 SMB3_BGMapStreams:
@@ -6696,7 +6708,8 @@ CODE_2AF9A3:
   RTL                                   ; $2AF9A3
 DATA_2AF9A4:
   incbin "!baserom":$1579A4..$1579A7    ; $2AF9A4-$2AF9A6 (3 bytes)  read by $2A:F9CC (emulator), $2A:F9A4-$2A:F9A6
-  incbin "!baserom":$1579A7..$1579A9    ; $2AF9A7-$2AF9A8 (2 bytes)
+DATA_2AF9A7:
+  incbin "!baserom":$1579A7..$1579A9    ; $2AF9A7-$2AF9A8 (2 bytes)  read at $2A:F9CC with a base just before it (index starts above 0); not read in the emulator runs
 
 SMB3_SetupWindowRegsB:
   PHB                                   ; $2AF9A9
@@ -7223,10 +7236,10 @@ CODE_2AFD9C:
   RTL                                   ; $2AFDE9
 DATA_2AFDEA:
 ; data, 2 bytes (extent guessed); from read at $2AFE10
-  incbin "!baserom":$157DEA..$157DEC    ; $2AFDEA-$2AFDEB (2 bytes)
+  incbin "!baserom":$157DEA..$157DEC    ; $2AFDEA-$2AFDEB (2 bytes)  read at $2A:FE10, up to the next known address; not read in the emulator runs
 DATA_2AFDEC:
 ; data, 14 bytes (extent guessed); from read at $2AFE16
-  incbin "!baserom":$157DEC..$157DFA    ; $2AFDEC-$2AFDF9 (14 bytes)
+  incbin "!baserom":$157DEC..$157DFA    ; $2AFDEC-$2AFDF9 (14 bytes)  read at $2A:FE16, up to the next known address; not read in the emulator runs
 
 SMB3_ExpandBitsToTiles7FA000:
   REP.b #$30                            ; $2AFDFA  each 2-bit field of the words at [$D8] -> tile word pair from $2A:FDEA/$2A:FDEC at $7FA000..

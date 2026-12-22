@@ -319,7 +319,8 @@ CODE_0F8322:
   STA.l $7ED021,x                       ; $0F8348
   REP.b #$20                            ; $0F834C
   JMP SMBLL_DecodeBackgroundObject      ; $0F834E
-  incbin "!baserom":$078351..$078357    ; $0F8351-$0F8356 (6 bytes)
+DATA_0F8351:
+  incbin "!baserom":$078351..$078357    ; $0F8351-$0F8356 (6 bytes)  read at $0F:835B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGObj_RowStreamByLength:
   LDA.b $F1                             ; $0F8357  = SMB1 twin at $05:82E2
   ASL                                   ; $0F8359
@@ -474,7 +475,10 @@ CODE_0F848C:
   BPL CODE_0F8474                       ; $0F848E
   REP.b #$20                            ; $0F8490
   JMP SMBLL_DecodeBackgroundObject      ; $0F8492
-  incbin "!baserom":$078495..$078499    ; $0F8495-$0F8498 (4 bytes)
+DATA_0F8495:
+  incbin "!baserom":$078495..$078497    ; $0F8495-$0F8496 (2 bytes)  read at $0F:84C1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8497:
+  incbin "!baserom":$078497..$078499    ; $0F8497-$0F8498 (2 bytes)  read at $0F:84E8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGObj_VColumnB_At11:
   INC.b $EB                             ; $0F8499  = SMB1 twin at $05:8424
 SMBLL_BGObj_VColumnB_At10:
@@ -873,7 +877,18 @@ SMBLL_BGObj_Block2x2ByTypeLength:
   STA.l $7ED011,x                       ; $0F878A
   REP.b #$20                            ; $0F878E
   JMP SMBLL_DecodeBackgroundObject      ; $0F8790
-  incbin "!baserom":$078793..$078799    ; $0F8793-$0F8798 (6 bytes)
+DATA_0F8793:
+  incbin "!baserom":$078793..$078794    ; $0F8793-$0F8793 (1 bytes)  read at $0F:87A4, $0F:87DE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8794:
+  incbin "!baserom":$078794..$078795    ; $0F8794-$0F8794 (1 bytes)  read at $0F:87AB, $0F:87E5 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8795:
+  incbin "!baserom":$078795..$078796    ; $0F8795-$0F8795 (1 bytes)  read at $0F:87B2, $0F:87EC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8796:
+  incbin "!baserom":$078796..$078797    ; $0F8796-$0F8796 (1 bytes)  read at $0F:87B9, $0F:87F3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8797:
+  incbin "!baserom":$078797..$078798    ; $0F8797-$0F8797 (1 bytes)  read at $0F:87C0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8798:
+  incbin "!baserom":$078798..$078799    ; $0F8798-$0F8798 (1 bytes)  read at $0F:87C7 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGObj_Block2x3At21:
   INC.b $EB                             ; $0F8799  = SMB1 twin at $05:8724
 SMBLL_BGObj_Block2x3At20:
@@ -1317,7 +1332,24 @@ CODE_0F8AE0:
   BPL CODE_0F8AD2                       ; $0F8AF8
   REP.b #$20                            ; $0F8AFA
   JMP SMBLL_DecodeBackgroundObject      ; $0F8AFC
-  incbin "!baserom":$078AFF..$078B08    ; $0F8AFF-$0F8B07 (9 bytes)
+DATA_0F8AFF:
+  incbin "!baserom":$078AFF..$078B00    ; $0F8AFF-$0F8AFF (1 bytes)  read at $0F:8B11 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B00:
+  incbin "!baserom":$078B00..$078B01    ; $0F8B00-$0F8B00 (1 bytes)  read at $0F:8B18 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B01:
+  incbin "!baserom":$078B01..$078B02    ; $0F8B01-$0F8B01 (1 bytes)  read at $0F:8B1F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B02:
+  incbin "!baserom":$078B02..$078B03    ; $0F8B02-$0F8B02 (1 bytes)  read at $0F:8B26 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B03:
+  incbin "!baserom":$078B03..$078B04    ; $0F8B03-$0F8B03 (1 bytes)  read at $0F:8B3D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B04:
+  incbin "!baserom":$078B04..$078B05    ; $0F8B04-$0F8B04 (1 bytes)  read at $0F:8B44 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B05:
+  incbin "!baserom":$078B05..$078B06    ; $0F8B05-$0F8B05 (1 bytes)  read at $0F:8B4B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B06:
+  incbin "!baserom":$078B06..$078B07    ; $0F8B06-$0F8B06 (1 bytes)  read at $0F:8B52 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8B07:
+  incbin "!baserom":$078B07..$078B08    ; $0F8B07-$0F8B07 (1 bytes)  read at $0F:8B59 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGObj_FixedColumn2Wide:
   LDX.b $EB                             ; $0F8B08  = SMB1 twin at $05:8A68
   LDA.w #$0006                          ; $0F8B0A
@@ -1390,7 +1422,10 @@ CODE_0F8B7F:
   BNE CODE_0F8B7F                       ; $0F8BB3
   REP.b #$20                            ; $0F8BB5
   JMP SMBLL_DecodeBackgroundObject      ; $0F8BB7
-  incbin "!baserom":$078BBA..$078BC2    ; $0F8BBA-$0F8BC1 (8 bytes)
+DATA_0F8BBA:
+  incbin "!baserom":$078BBA..$078BBB    ; $0F8BBA-$0F8BBA (1 bytes)  read at $0F:8BC9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8BBB:
+  incbin "!baserom":$078BBB..$078BC2    ; $0F8BBB-$0F8BC1 (7 bytes)  read at $0F:8BD0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGObj_Block2x4At20:
   SEP.b #$20                            ; $0F8BC2  = SMB1 twin at $05:8B22
   LDY.w #$0000                          ; $0F8BC4
@@ -1412,7 +1447,10 @@ CODE_0F8BC9:
   BNE CODE_0F8BC9                       ; $0F8BE6
   REP.b #$20                            ; $0F8BE8
   JMP SMBLL_DecodeBackgroundObject      ; $0F8BEA
-  incbin "!baserom":$078BED..$078BF1    ; $0F8BED-$0F8BF0 (4 bytes)
+DATA_0F8BED:
+  incbin "!baserom":$078BED..$078BEF    ; $0F8BED-$0F8BEE (2 bytes)  read at $0F:8BF7 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8BEF:
+  incbin "!baserom":$078BEF..$078BF1    ; $0F8BEF-$0F8BF0 (2 bytes)  read at $0F:8BFE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMBLL_BGObj_Column2Wide:
   SEP.b #$20                            ; $0F8BF1  = SMB1 twin at $05:8B51
@@ -1515,7 +1553,28 @@ CODE_0F8CE3:
 CODE_0F8CF6:
   REP.b #$20                            ; $0F8CF6
   JMP SMBLL_DecodeBackgroundObject      ; $0F8CF8
-  incbin "!baserom":$078CFB..$078D06    ; $0F8CFB-$0F8D05 (11 bytes)
+DATA_0F8CFB:
+  incbin "!baserom":$078CFB..$078CFC    ; $0F8CFB-$0F8CFB (1 bytes)  read at $0F:8D4F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8CFC:
+  incbin "!baserom":$078CFC..$078CFD    ; $0F8CFC-$0F8CFC (1 bytes)  read at $0F:8D56 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8CFD:
+  incbin "!baserom":$078CFD..$078CFE    ; $0F8CFD-$0F8CFD (1 bytes)  read at $0F:8D5D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8CFE:
+  incbin "!baserom":$078CFE..$078CFF    ; $0F8CFE-$0F8CFE (1 bytes)  read at $0F:8D12 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8CFF:
+  incbin "!baserom":$078CFF..$078D00    ; $0F8CFF-$0F8CFF (1 bytes)  read at $0F:8D19 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8D00:
+  incbin "!baserom":$078D00..$078D01    ; $0F8D00-$0F8D00 (1 bytes)  read at $0F:8D20 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8D01:
+  incbin "!baserom":$078D01..$078D02    ; $0F8D01-$0F8D01 (1 bytes)  read at $0F:8D27 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8D02:
+  incbin "!baserom":$078D02..$078D03    ; $0F8D02-$0F8D02 (1 bytes)  read at $0F:8D2E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8D03:
+  incbin "!baserom":$078D03..$078D04    ; $0F8D03-$0F8D03 (1 bytes)  read at $0F:8D35 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8D04:
+  incbin "!baserom":$078D04..$078D05    ; $0F8D04-$0F8D04 (1 bytes)  read at $0F:8D3C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F8D05:
+  incbin "!baserom":$078D05..$078D06    ; $0F8D05-$0F8D05 (1 bytes)  read at $0F:8D43 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGObj_Row3TallRun:
   SEP.b #$20                            ; $0F8D06  = SMB1 twin at $05:8C66
   LDX.b $EB                             ; $0F8D08
@@ -1863,7 +1922,14 @@ CODE_0F90F4:
   CPX.w #$0030                          ; $0F90F9
   BNE CODE_0F90F4                       ; $0F90FC
   RTS                                   ; $0F90FE
-  incbin "!baserom":$0790FF..$079103    ; $0F90FF-$0F9102 (4 bytes)
+DATA_0F90FF:
+  incbin "!baserom":$0790FF..$079100    ; $0F90FF-$0F90FF (1 bytes)  read at $0F:9108 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F9100:
+  incbin "!baserom":$079100..$079101    ; $0F9100-$0F9100 (1 bytes)  read at $0F:910F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F9101:
+  incbin "!baserom":$079101..$079102    ; $0F9101-$0F9101 (1 bytes)  read at $0F:9116 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F9102:
+  incbin "!baserom":$079102..$079103    ; $0F9102-$0F9102 (1 bytes)  read at $0F:911D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGSpecialObj_06:
   LDX.w #$0000                          ; $0F9103  same routine as USA $0F:90FB (instructions identical; matched through neighbouring names)
   SEP.b #$20                            ; $0F9106
@@ -1941,7 +2007,10 @@ SMBLL_BGSpecialObj_02:
   JSL SMB1_InitGradientHDMA             ; $0F918B
   REP.b #$30                            ; $0F918F
   RTS                                   ; $0F9191
-  incbin "!baserom":$079192..$07919E    ; $0F9192-$0F919D (12 bytes)
+DATA_0F9192:
+  incbin "!baserom":$079192..$079198    ; $0F9192-$0F9197 (6 bytes)  read at $0F:91A3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0F9198:
+  incbin "!baserom":$079198..$07919E    ; $0F9198-$0F919D (6 bytes)  read at $0F:91AF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_BGSpecialObj_03:
   LDX.w #$00D0                          ; $0F919E  same routine as USA $0F:9196 (instructions identical; matched through neighbouring names)
   LDY.b $F1                             ; $0F91A1
@@ -2625,10 +2694,10 @@ CODE_0FD382:
   RTS                                   ; $0FD392
 DATA_0FD393:
 ; data, 4 bytes (extent guessed); from read at $0FD3C1
-  incbin "!baserom":$07D393..$07D397    ; $0FD393-$0FD396 (4 bytes)
+  incbin "!baserom":$07D393..$07D397    ; $0FD393-$0FD396 (4 bytes)  read at $0F:D3C1, up to the next known address; not read in the emulator runs
 DATA_0FD397:
 ; data, 2 bytes (extent guessed); from read at $0FD3CC
-  incbin "!baserom":$07D397..$07D399    ; $0FD397-$0FD398 (2 bytes)
+  incbin "!baserom":$07D397..$07D399    ; $0FD397-$0FD398 (2 bytes)  read at $0F:D3CC, up to the next known address; not read in the emulator runs
 
 SMBLL_SetupBowserFlamePos:
   PHX                                   ; $0FD399  flame slot $0F4E placed at Bowser ($0368) X-$0E, Y+8, target height from $CCAB
@@ -2781,10 +2850,10 @@ CODE_0FD4C3:
   RTL                                   ; $0FD4C9
 DATA_0FD4CA:
 ; data, 3 bytes (extent guessed); from read at $0FD43A
-  incbin "!baserom":$07D4CA..$07D4CD    ; $0FD4CA-$0FD4CC (3 bytes)
+  incbin "!baserom":$07D4CA..$07D4CD    ; $0FD4CA-$0FD4CC (3 bytes)  read at $0F:D43A, up to the next known address; not read in the emulator runs
 DATA_0FD4CD:
 ; data, 6 bytes (extent guessed); from read at $0FD4AB
-  incbin "!baserom":$07D4CD..$07D4D3    ; $0FD4CD-$0FD4D2 (6 bytes)
+  incbin "!baserom":$07D4CD..$07D4D3    ; $0FD4CD-$0FD4D2 (6 bytes)  read at $0F:D4AB, up to the next known address; not read in the emulator runs
 
 SMBLL_DrawCloudPlatform:
   PHB                                   ; $0FD4D3  cloud levels ($0743): 5 animated sprites at the platform position, $02FF = 4 (also from ChgAreaMode)
@@ -3237,7 +3306,7 @@ CODE_0FD8EB:
   RTL                                   ; $0FD8EF
 DATA_0FD8F0:
 ; data, 6 bytes (extent guessed); from read at $0FD934
-  incbin "!baserom":$07D8F0..$07D8F6    ; $0FD8F0-$0FD8F5 (6 bytes)
+  incbin "!baserom":$07D8F0..$07D8F6    ; $0FD8F0-$0FD8F5 (6 bytes)  read at $0F:D934, up to the next known address; 1 of 6 bytes read in the emulator
 
 SMBLL_GetAreaMusic:
   PHB                                   ; $0FD8F6  music queue $1602 from $C8F5[$BA] (cloud 4, pipe-intro 5, area $1B -> 1)
@@ -3860,7 +3929,8 @@ CODE_0FDE2F:
   ORA.b #$08                            ; $0FDE78
   STA.w $1203                           ; $0FDE7A
   RTS                                   ; $0FDE7D
-  incbin "!baserom":$07DE7E..$07DE85    ; $0FDE7E-$0FDE84 (7 bytes)
+DATA_0FDE7E:
+  incbin "!baserom":$07DE7E..$07DE85    ; $0FDE7E-$0FDE84 (7 bytes)  7 bytes read through the address loaded at $0F:DE48 (Lost Levels copy of $05:E27B) (same place as USA)
 
 SMBLL_ClearWindowTable:
   PHB                                   ; $0FDE85  $00FF in rows $7F:F000+ (closed window)
@@ -4038,7 +4108,8 @@ SMBLL_DebugPlayerControls_SkipMovement:
   PLB                                   ; $0FDFEB
 CODE_0FDFEC:
   RTL                                   ; $0FDFEC
-  incbin "!baserom":$07DFED..$07DFEE    ; $0FDFED-$0FDFED (1 bytes)
+DATA_0FDFED:
+  incbin "!baserom":$07DFED..$07DFEE    ; $0FDFED-$0FDFED (1 bytes)  read at $0F:DFBD, $0F:DFD8 with a base just before it (index starts above 0); 1 of 1 bytes read in the emulator
 SMBLL_DebugMoveHighBytes:
 ; data, 3 bytes (extent guessed); from read at $0FDFC5
   incbin "!baserom":$07DFEE..$07DFF1    ; $0FDFEE-$0FDFF0 (3 bytes)  high bytes added at $0F:DFC5/$0F:DFE0 with Y = 1-3 (pad bits); Y = 3 reads $0F:DFF1, the first byte of the next routine
@@ -4251,10 +4322,10 @@ CODE_0FE1A0:
   RTS                                   ; $0FE1A6
 DATA_0FE1A7:
 ; data, 4 bytes (extent guessed); from read at $0FE1BE
-  incbin "!baserom":$07E1A7..$07E1AB    ; $0FE1A7-$0FE1AA (4 bytes)
+  incbin "!baserom":$07E1A7..$07E1AB    ; $0FE1A7-$0FE1AA (4 bytes)  read at $0F:E1BE, $0F:E1F3, up to the next known address; 4 of 4 bytes read in the emulator
 DATA_0FE1AB:
 ; data, 4 bytes (extent guessed); from read at $0FE1CB
-  incbin "!baserom":$07E1AB..$07E1AF    ; $0FE1AB-$0FE1AE (4 bytes)
+  incbin "!baserom":$07E1AB..$07E1AF    ; $0FE1AB-$0FE1AE (4 bytes)  read at $0F:E1CB, $0F:E21F, up to the next known address; 4 of 4 bytes read in the emulator
 
 SMBLL_DrawHitEffectFrame2:
   STX.b $F1                             ; $0FE1AF  frame 2: two sprites, offsets $E1A7/$E1AB by $0B25 & 3
@@ -4343,7 +4414,7 @@ SMBLL_GetHitEffectPos:
   RTS                                   ; $0FE267
 DATA_0FE268:
 ; data, 5 bytes (extent guessed); from read at $0FE102
-  incbin "!baserom":$07E268..$07E26D    ; $0FE268-$0FE26C (5 bytes)
+  incbin "!baserom":$07E268..$07E26D    ; $0FE268-$0FE26C (5 bytes)  read at $0F:E102, up to the next known address; 5 of 5 bytes read in the emulator
 
 SMBLL_ChkLavaSplash:
   PHB                                   ; $0FE26D  castles (not world 8): Bowser or a dropping object below Y $B8 starts the lava splash (sounds $25/$20)
@@ -4716,13 +4787,13 @@ CODE_0FE58E:
   incbin "!baserom":$07E594..$07E598    ; $0FE594-$0FE597 (4 bytes)
 DATA_0FE598:
 ; data, 4 bytes (extent guessed); from read at $0FE646
-  incbin "!baserom":$07E598..$07E59C    ; $0FE598-$0FE59B (4 bytes)
+  incbin "!baserom":$07E598..$07E59C    ; $0FE598-$0FE59B (4 bytes)  read at $0F:E646, up to the next known address; 1 of 4 bytes read in the emulator
 DATA_0FE59C:
 ; data, 4 bytes (extent guessed); from read at $0FE5EA
-  incbin "!baserom":$07E59C..$07E5A0    ; $0FE59C-$0FE59F (4 bytes)
+  incbin "!baserom":$07E59C..$07E5A0    ; $0FE59C-$0FE59F (4 bytes)  read at $0F:E5EA, up to the next known address; 3 of 4 bytes read in the emulator
 DATA_0FE5A0:
 ; data, 4 bytes (extent guessed); from read at $0FE5C7
-  incbin "!baserom":$07E5A0..$07E5A4    ; $0FE5A0-$0FE5A3 (4 bytes)
+  incbin "!baserom":$07E5A0..$07E5A4    ; $0FE5A0-$0FE5A3 (4 bytes)  read at $0F:E5C7, up to the next known address; 4 of 4 bytes read in the emulator
 
 SMBLL_RunPlayerPuffs:
   PHB                                   ; $0FE5A4  player gfx code, frame $06D5 = $18/$78 (seen when reversing direction at run speed): 4 small sprites (attr $38), timers $0E42-$0E45
@@ -5176,7 +5247,7 @@ SMBLL_InitCoinSparkle:
   RTL                                   ; $0FEB38
 DATA_0FEB39:
 ; data, 4 bytes (extent guessed); from read at $0FEB7F
-  incbin "!baserom":$07EB39..$07EB3D    ; $0FEB39-$0FEB3C (4 bytes)
+  incbin "!baserom":$07EB39..$07EB3D    ; $0FEB39-$0FEB3C (4 bytes)  read at $0F:EB7F, up to the next known address; 4 of 4 bytes read in the emulator
 
 SMBLL_DrawMiscObject:
   PHB                                   ; $0FEB3D  jumping coin / floatey states of misc slots
@@ -5715,7 +5786,7 @@ CODE_0FF07B:
   RTL                                   ; $0FF07B
 DATA_0FF07C:
 ; data, 2 bytes (extent guessed); from read at $0FF08F
-  incbin "!baserom":$07F07C..$07F07E    ; $0FF07C-$0FF07D (2 bytes)
+  incbin "!baserom":$07F07C..$07F07E    ; $0FF07C-$0FF07D (2 bytes)  read at $0F:F08F, up to the next known address; not read in the emulator runs
 
 SMBLL_LoadGraphicsSet:
   SEP.b #$30                            ; $0FF07E  set $99 ($01 -> per-player $E700): DMA by $E87B, then JMP ($E72C, $99*2)
@@ -5999,7 +6070,7 @@ CODE_0FF35D:
   RTL                                   ; $0FF360
 DATA_0FF361:
 ; data, 13 bytes (extent guessed); from read at $0FF373
-  incbin "!baserom":$07F361..$07F36E    ; $0FF361-$0FF36D (13 bytes)
+  incbin "!baserom":$07F361..$07F36E    ; $0FF361-$0FF36D (13 bytes)  read at $0F:F373, up to the next known address; 13 of 13 bytes read in the emulator
 
 SMBLL_DrawMushroomIcon:
   PHB                                   ; $0FF36E  title menu template $F35B into $1700; $077A set: second option tiles
@@ -6551,13 +6622,13 @@ CODE_0FFC86:
   RTL                                   ; $0FFC87
 DATA_0FFC88:
 ; data, 1 bytes (extent guessed); from read at $0FFD0A
-  incbin "!baserom":$07FC88..$07FC89    ; $0FFC88-$0FFC88 (1 bytes)
+  incbin "!baserom":$07FC88..$07FC89    ; $0FFC88-$0FFC88 (1 bytes)  read at $0F:FD0A, up to the next known address; not read in the emulator runs
 DATA_0FFC89:
 ; data, 11 bytes (extent guessed); from read at $0FFD10
-  incbin "!baserom":$07FC89..$07FC94    ; $0FFC89-$0FFC93 (11 bytes)
+  incbin "!baserom":$07FC89..$07FC94    ; $0FFC89-$0FFC93 (11 bytes)  read at $0F:FD10, up to the next known address; not read in the emulator runs
 DATA_0FFC94:
 ; data, 3 bytes (extent guessed); from read at $0FFCE6
-  incbin "!baserom":$07FC94..$07FC97    ; $0FFC94-$0FFC96 (3 bytes)
+  incbin "!baserom":$07FC94..$07FC97    ; $0FFC94-$0FFC96 (3 bytes)  read at $0F:FCE6, up to the next known address; not read in the emulator runs
 
 SMBLL_DrawFlagpoleFlag:
   PHB                                   ; $0FFC97  = SMB1_DrawFlagpoleFlag

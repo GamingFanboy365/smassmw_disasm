@@ -1697,7 +1697,8 @@ SaveSlotSizes:
 DefaultSaveData:
 ; data, 288 bytes (extent guessed); from read at $008D59
   incbin "!baserom":$000DA1..$000EBF    ; $008DA1-$008EBE (286 bytes)  DefaultSaveData: largest copy is offset $1A + ($0106-2) bytes, loop at $00:8D59
-  incbin "!baserom":$000EBF..$000EC1    ; $008EBF-$008EC0 (2 bytes)
+DATA_008EBF:
+  incbin "!baserom":$000EBF..$000EC1    ; $008EBF-$008EC0 (2 bytes)  follows the table at $00:8DA1 (read at $00:82E5, $00:8D59, $00:8D6B); no reader of its own found; not read in the emulator runs
 
 Save_SMB1:
   PHX                                   ; $008EC1  called from SMB1; writes the slot at $70:0004
@@ -4222,7 +4223,8 @@ DATA_00A8B7:
   incbin "!baserom":$0028B7..$0028BD    ; $00A8B7-$00A8BC (6 bytes)  animation stripe words, read at $00:A87F
 DATA_00A8BD:
   incbin "!baserom":$0028BD..$0028C0    ; $00A8BD-$00A8BF (3 bytes)  animation delays read at $00:A8A9 until $80
-  incbin "!baserom":$0028C0..$0028C3    ; $00A8C0-$00A8C2 (3 bytes)
+DATA_00A8C0:
+  incbin "!baserom":$0028C0..$0028C3    ; $00A8C0-$00A8C2 (3 bytes)  follows the table at $00:A8BD (read at $00:A8A9); no reader of its own found; not read in the emulator runs
 
 Shell_QueueTileAnimFrame_7EFB:
   LDX.w $0227                           ; $00A8C3  3 stripes $7EFB/$7F1B/$7F3B
@@ -4942,7 +4944,8 @@ CODE_00AEB1:
   BEQ CODE_00AE96                       ; $00AEC2
   SEP.b #$10                            ; $00AEC4
   RTS                                   ; $00AEC6
-  incbin "!baserom":$002EC7..$002ED3    ; $00AEC7-$00AED2 (12 bytes)
+DATA_00AEC7:
+  incbin "!baserom":$002EC7..$002ED3    ; $00AEC7-$00AED2 (12 bytes)  read at $00:AEA7 (data bank worked out from the routine's other reads), up to the next known address; 4 of 12 bytes read in the emulator
 
 Shell_QueueFileWindowRow:
   LDA.l $7F8000                         ; $00AED3  $15 words of $0400 buffer -> stripe at $021C
@@ -6609,7 +6612,7 @@ SMBLL_PrincessStep_MoveLeft:
   RTL                                   ; $00C4B3
 DATA_00C4B4:
 ; data, 7 bytes (extent guessed); from read at $00C476
-  incbin "!baserom":$0044B4..$0044BB    ; $00C4B4-$00C4BA (7 bytes)
+  incbin "!baserom":$0044B4..$0044BB    ; $00C4B4-$00C4BA (7 bytes)  read at $00:C476, up to the next known address; 5 of 7 bytes read in the emulator
 
 SMBLL_DrawVictorySprites:
   PHX                                   ; $00C4BB  OAM $08B0-$08B7 and $09E2-$09EF
@@ -6681,7 +6684,7 @@ CODE_00C54C:
   RTL                                   ; $00C54D
 DATA_00C54E:
 ; data, 7 bytes (extent guessed); from read at $00C4E1
-  incbin "!baserom":$00454E..$004555    ; $00C54E-$00C554 (7 bytes)
+  incbin "!baserom":$00454E..$004555    ; $00C54E-$00C554 (7 bytes)  read at $00:C4E1, $00:C4E9, up to the next known address; 7 of 7 bytes read in the emulator
 
 SMBLL_QueueEndingGFXChunk:
   LDA.w $0F83                           ; $00C555  10 chunks via DMA queue $0285-$028A
@@ -7521,7 +7524,8 @@ DATA_00D645:
   dw SMBLL_RetainerScene6               ; $00D659
   dw SMBLL_RetainerScene7               ; $00D65B
   dw SMBLL_RetainerScene1               ; $00D65D
-  incbin "!baserom":$00565F..$005661    ; $00D65F-$00D660 (2 bytes)
+DATA_00D65F:
+  incbin "!baserom":$00565F..$005661    ; $00D65F-$00D660 (2 bytes)  read at $00:D6D7, $00:D75C, $00:D824 (data bank worked out from the routine's other reads), up to the next known address; 2 of 2 bytes read in the emulator
 SMBLL_RetainerScene1:
   JSR SMBLL_StepCastleNPCAnim           ; $00D661  worlds 1 (entries 8, 9, 13 too)
   LDA.w $0F7F                           ; $00D664
@@ -8373,7 +8377,8 @@ CODE_00DD58:
   DEX                                   ; $00DD7E
   BPL CODE_00DD58                       ; $00DD7F
   RTS                                   ; $00DD81
-  incbin "!baserom":$005D82..$005D86    ; $00DD82-$00DD85 (4 bytes)
+DATA_00DD82:
+  incbin "!baserom":$005D82..$005D86    ; $00DD82-$00DD85 (4 bytes)  read at $00:DD5F (data bank worked out from the routine's other reads), up to the next known address; 4 of 4 bytes read in the emulator
 
 SMBLL_RetainerScene5_Draw2x2:
   LDY.w $0B9D                           ; $00DD86  2x2 16px sprites, frame ($0B9F & $0C) tiles $F5DA / attrs $F5EA

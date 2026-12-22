@@ -62,7 +62,8 @@ CODE_268872:
 DATA_268889:
 ; data, 8 bytes (extent guessed); from read at $2688A3
   incbin "!baserom":$130889..$13088D    ; $268889-$26888C (4 bytes)  read at $26:88A3; emulator reads ($26:88A3) reach +3
-  incbin "!baserom":$13088D..$130891    ; $26888D-$268890 (4 bytes)
+DATA_26888D:
+  incbin "!baserom":$13088D..$130891    ; $26888D-$268890 (4 bytes)  follows the table at $26:8889 (read at $26:88A3); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS02:
   LDA.b $0E                             ; $268891
   AND.b #$E0                            ; $268893
@@ -663,7 +664,8 @@ CODE_26B02A:
 DATA_26B03D:
 ; data, 8 bytes (extent guessed); from read at $26B057
   incbin "!baserom":$13303D..$133041    ; $26B03D-$26B040 (4 bytes)  read at $26:B057; emulator reads ($26:B057) reach +3
-  incbin "!baserom":$133041..$133045    ; $26B041-$26B044 (4 bytes)
+DATA_26B041:
+  incbin "!baserom":$133041..$133045    ; $26B041-$26B044 (4 bytes)  follows the table at $26:B03D (read at $26:B057); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS10:
   LDA.b $0E                             ; $26B045
   AND.b #$E0                            ; $26B047
@@ -2291,7 +2293,63 @@ SMB3_BattleMode_Play:
   JSR SMB3_BattleMode_RunIntroScript    ; $26CDAC
   JSR SMB3_BattleMode_DrawPauseSprites  ; $26CDAF
   RTS                                   ; $26CDB2
-  incbin "!baserom":$134DB3..$134E33    ; $26CDB3-$26CE32 (128 bytes)
+  incbin "!baserom":$134DB3..$134DC4    ; $26CDB3-$26CDC3 (17 bytes)
+
+SMB3_Unref_BattleTimer1941:
+  LDA.b $15                             ; $26CDC4  every 8 frames INC $1941; on wrap $078C = 1 and a JMP in place of the live round end
+  AND.b #$07                            ; $26CDC6
+  BNE CODE_26CDD7                       ; $26CDC8
+  INC.w $1941                           ; $26CDCA
+  BNE CODE_26CDD7                       ; $26CDCD
+  LDA.b #$01                            ; $26CDCF
+  STA.w $078C                           ; $26CDD1
+  JMP SMB3_BattleMode_EndBattle         ; $26CDD4
+CODE_26CDD7:
+  RTS                                   ; $26CDD7
+
+SMB3_Unref_BattleLaunchObject:
+  LDA.b $15                             ; $26CDD8  every 8 frames fills a free $1802 slot at X $7C with random position and speed from $25:F805
+  AND.b #$07                            ; $26CDDA
+  ORA.w $18CB                           ; $26CDDC
+  ORA.w $18CC                           ; $26CDDF
+  ORA.w $1930                           ; $26CDE2
+  ORA.w $0076                           ; $26CDE5
+  BNE CODE_26CDF4                       ; $26CDE8
+  LDX.b #$09                            ; $26CDEA
+CODE_26CDEC:
+  LDA.w $1802,x                         ; $26CDEC
+  BEQ CODE_26CDF5                       ; $26CDEF
+  DEX                                   ; $26CDF1
+  BPL CODE_26CDEC                       ; $26CDF2
+CODE_26CDF4:
+  RTS                                   ; $26CDF4
+CODE_26CDF5:
+  INC.w $1802,x                         ; $26CDF5
+  LDY.b #$0B                            ; $26CDF8
+  LDA.w $192D                           ; $26CDFA
+  AND.b #$1C                            ; $26CDFD
+  BNE CODE_26CE03                       ; $26CDFF
+  LDY.b #$09                            ; $26CE01
+CODE_26CE03:
+  TYA                                   ; $26CE03
+  STA.w $18BB,x                         ; $26CE04
+  LDA.b #$B0                            ; $26CE07
+  STA.w $1813,x                         ; $26CE09
+  LDA.b #$7C                            ; $26CE0C
+  STA.w $1824,x                         ; $26CE0E
+  JSL SMB3_2P_Random                    ; $26CE11
+  AND.b #$0F                            ; $26CE15
+  ADC.b #$A8                            ; $26CE17
+  STA.w $1835,x                         ; $26CE19
+  JSL SMB3_2P_Random                    ; $26CE1C
+  AND.b #$1F                            ; $26CE20
+  SBC.b #$10                            ; $26CE22
+  STA.w $1846,x                         ; $26CE24
+  JSR SMB3_BattleMode_ClearObjectState  ; $26CE27
+  INC.w $18A6,x                         ; $26CE2A
+  LDA.b #$30                            ; $26CE2D
+  STA.w $191E,x                         ; $26CE2F
+  RTS                                   ; $26CE32
 
 SMB3_BattleMode_UseCard:
   LDX.b #$02                            ; $26CE33  first non-empty card of the slot's player -> object of type card+$0B in slot $0B/$0A
@@ -4326,7 +4384,8 @@ DATA_26DD6B:
   incbin "!baserom":$135D6B..$135D71    ; $26DD6B-$26DD70 (6 bytes)  read at $26:DD4B; emulator reads ($26:DD4B) reach +5
 DATA_26DD71:
   incbin "!baserom":$135D71..$135D79    ; $26DD71-$26DD78 (8 bytes)  read by $26:DD4B (emulator), $26:DD71-$26:DD78
-  incbin "!baserom":$135D79..$135DA1    ; $26DD79-$26DDA0 (40 bytes)
+DATA_26DD79:
+  incbin "!baserom":$135D79..$135DA1    ; $26DD79-$26DDA0 (40 bytes)  follows the table at $26:DD6B (read at $26:DD4B); no reader of its own found; not read in the emulator runs
 SMB3_BattleMode_SpawnKind_02:
   JSR SMB3_BattleMode_SpawnKind_00      ; $26DDA1
   TXA                                   ; $26DDA4
@@ -5164,7 +5223,7 @@ DATA_26E427:
   incbin "!baserom":$136427..$13642C    ; $26E427-$26E42B (5 bytes)  read at $26:E3DB; emulator reads ($26:E3DB) reach +4
 DATA_26E42C:
 ; data, 6 bytes (extent guessed); from read at $26E3C3
-  incbin "!baserom":$13642C..$136432    ; $26E42C-$26E431 (6 bytes)
+  incbin "!baserom":$13642C..$136432    ; $26E42C-$26E431 (6 bytes)  read at $26:E3C3, up to the next known address; not read in the emulator runs
 DATA_26E432:
 ; data, 5 bytes (extent guessed); from read at $26E3D1
   incbin "!baserom":$136432..$136437    ; $26E432-$26E436 (5 bytes)  read at $26:E3D1; emulator reads ($26:E3D1) reach +4
@@ -5763,7 +5822,7 @@ CODE_26E887:
   JMP SMB3_BattleMode_ObjVsObjects_Return; $26E8A1
 DATA_26E8A4:
 ; data, 4 bytes (extent guessed); from read at $26E860
-  incbin "!baserom":$1368A4..$1368A8    ; $26E8A4-$26E8A7 (4 bytes)
+  incbin "!baserom":$1368A4..$1368A8    ; $26E8A4-$26E8A7 (4 bytes)  read at $26:E860, up to the next known address; not read in the emulator runs
 
 SMB3_BattleMode_NegateYSpeed:
   LDA.w $1846,x                         ; $26E8A8  $1846,x = -$1846,x
@@ -7676,20 +7735,21 @@ SMB3_BattleMode_SetPlayerPalette:
   incbin "!baserom":$137719..$13771B    ; $26F719-$26F71A (2 bytes)
 DATA_26F71B:
 ; data, 2 bytes (extent guessed); from read at $26F6F4
-  incbin "!baserom":$13771B..$13771D    ; $26F71B-$26F71C (2 bytes)
+  incbin "!baserom":$13771B..$13771D    ; $26F71B-$26F71C (2 bytes)  read at $26:F6F4, up to the next known address; not read in the emulator runs
 DATA_26F71D:
 ; data, 2 bytes (extent guessed); from read at $26F6FA
-  incbin "!baserom":$13771D..$13771F    ; $26F71D-$26F71E (2 bytes)
+  incbin "!baserom":$13771D..$13771F    ; $26F71D-$26F71E (2 bytes)  read at $26:F6FA, up to the next known address; not read in the emulator runs
 DATA_26F71F:
 ; data, 4 bytes (extent guessed); from read at $26F700
-  incbin "!baserom":$13771F..$137723    ; $26F71F-$26F722 (4 bytes)
+  incbin "!baserom":$13771F..$137723    ; $26F71F-$26F722 (4 bytes)  read at $26:F700, up to the next known address; not read in the emulator runs
 DATA_26F723:
 ; data, 2 bytes (extent guessed); from read at $26F706
-  incbin "!baserom":$137723..$137725    ; $26F723-$26F724 (2 bytes)
+  incbin "!baserom":$137723..$137725    ; $26F723-$26F724 (2 bytes)  read at $26:F706, up to the next known address; not read in the emulator runs
 DATA_26F725:
 ; data, 84 bytes (extent guessed); from read at $26F70C
   incbin "!baserom":$137725..$137777    ; $26F725-$26F776 (82 bytes)  read at $26:F70C; emulator reads ($26:F6F4, $26:F6FA, $26:F700 ...) reach +81
-  incbin "!baserom":$137777..$137779    ; $26F777-$26F778 (2 bytes)
+DATA_26F777:
+  incbin "!baserom":$137777..$137779    ; $26F777-$26F778 (2 bytes)  follows the table at $26:F725 (read at $26:F70C); no reader of its own found; not read in the emulator runs
 DATA_26F779:
 ; data, 5 bytes (extent guessed); from read at $26F147
   incbin "!baserom":$137779..$13777E    ; $26F779-$26F77D (5 bytes)  read at $26:F147; emulator reads ($26:F147) reach +4
@@ -7728,21 +7788,23 @@ DATA_26F823:
   incbin "!baserom":$137823..$13782B    ; $26F823-$26F82A (8 bytes)  read at $26:F260, $26:F30A; emulator reads ($26:F260) reach +7
 DATA_26F82B:
   incbin "!baserom":$13782B..$13783E    ; $26F82B-$26F83D (19 bytes)  read by $26:F466 (emulator), $26:F82B-$26:F83D
-  incbin "!baserom":$13783E..$13787A    ; $26F83E-$26F879 (60 bytes)
+DATA_26F83E:
+  incbin "!baserom":$13783E..$13787A    ; $26F83E-$26F879 (60 bytes)  follows the table at $26:F823 (read at $26:F260, $26:F30A); no reader of its own found; not read in the emulator runs
 DATA_26F87A:
   incbin "!baserom":$13787A..$13788E    ; $26F87A-$26F88D (20 bytes)  read by $26:F46B (emulator), $26:F87A-$26:F88D
 DATA_26F88E:
 ; data, 14 bytes (extent guessed); from read at $26F32A
-  incbin "!baserom":$13788E..$13789C    ; $26F88E-$26F89B (14 bytes)
+  incbin "!baserom":$13788E..$13789C    ; $26F88E-$26F89B (14 bytes)  read at $26:F32A, up to the next known address; not read in the emulator runs
 DATA_26F89C:
 ; data, 74 bytes (extent guessed); from read at $26F330
   incbin "!baserom":$13789C..$1378BA    ; $26F89C-$26F8B9 (30 bytes)  read at $26:F330; emulator reads ($26:F466) reach +29
-  incbin "!baserom":$1378BA..$1378BE    ; $26F8BA-$26F8BD (4 bytes)
+DATA_26F8BA:
+  incbin "!baserom":$1378BA..$1378BE    ; $26F8BA-$26F8BD (4 bytes)  follows the table at $26:F89C (read at $26:F330); no reader of its own found; not read in the emulator runs
 DATA_26F8BE:
   incbin "!baserom":$1378BE..$1378E6    ; $26F8BE-$26F8E5 (40 bytes)  read by $26:F46B (emulator), $26:F8BE-$26:F8E5
 DATA_26F8E6:
 ; data, 14 bytes (extent guessed); from read at $26F2AB
-  incbin "!baserom":$1378E6..$1378F4    ; $26F8E6-$26F8F3 (14 bytes)
+  incbin "!baserom":$1378E6..$1378F4    ; $26F8E6-$26F8F3 (14 bytes)  read at $26:F2AB, up to the next known address; not read in the emulator runs
 DATA_26F8F4:
 ; data, 14 bytes (extent guessed); from read at $26F2DA
   incbin "!baserom":$1378F4..$137902    ; $26F8F4-$26F901 (14 bytes)  read at $26:F2DA; emulator reads ($26:F2DA) reach +13

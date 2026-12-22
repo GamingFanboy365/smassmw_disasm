@@ -568,10 +568,10 @@ CODE_0486D7:
   RTL                                   ; $0486D8
 DATA_0486D9:
 ; data, 2 bytes (extent guessed); from read at $0486B8
-  incbin "!baserom":$0206D9..$0206DB    ; $0486D9-$0486DA (2 bytes)
+  incbin "!baserom":$0206D9..$0206DB    ; $0486D9-$0486DA (2 bytes)  read at $04:86B8, up to the next known address; not read in the emulator runs
 DATA_0486DB:
 ; data, 4 bytes (extent guessed); from read at $04866F
-  incbin "!baserom":$0206DB..$0206DF    ; $0486DB-$0486DE (4 bytes)
+  incbin "!baserom":$0206DB..$0206DF    ; $0486DB-$0486DE (4 bytes)  read at $04:866F, up to the next known address; not read in the emulator runs
 
 SMB1_CopyVRAMList_86FD:
   PHB                                   ; $0486DF  copies the $86FD word list into VRAM buffer $1702,y
@@ -1069,7 +1069,7 @@ SMB1_TileListAt0EF4B:
   incbin "!baserom":$020CC4..$020CEA    ; $048CC4-$048CE9 (38 bytes)  the odd-$0EE6 list (pointer $04:8CEC); same format; the LL copy at $0E:876F was read in the emulator, this SMB1 copy was not reached by the SMB1 runs
 DATA_048CEA:
 ; data, 4 bytes (extent guessed); from read at $048D01
-  incbin "!baserom":$020CEA..$020CEE    ; $048CEA-$048CED (4 bytes)
+  incbin "!baserom":$020CEA..$020CEE    ; $048CEA-$048CED (4 bytes)  read at $04:8D01, up to the next known address; not read in the emulator runs
 
 SMB1_CopyTileListAt0EF4:
   PHB                                   ; $048CEE  copies the $8CEA list ($0EE6 parity) to VRAM buffer, patches 3 tiles at $0EF4+$2C1
@@ -1613,7 +1613,12 @@ CODE_049165:
   BPL CODE_049165                       ; $04916E
   PLB                                   ; $049170
   RTL                                   ; $049171
-  incbin "!baserom":$021172..$02117E    ; $049172-$04917D (12 bytes)
+DATA_049172:
+  incbin "!baserom":$021172..$021176    ; $049172-$049175 (4 bytes)  read at $04:9193 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_049176:
+  incbin "!baserom":$021176..$02117A    ; $049176-$049179 (4 bytes)  read at $04:91A5 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_04917A:
+  incbin "!baserom":$02117A..$02117E    ; $04917A-$04917D (4 bytes)  read at $04:91AB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_ExitPipe:
   LDY.b #$03                            ; $04917E  object $40: fixed length 3, sideways pipe from $9172/$9176/$917A
   JSL SMB1_ChkLrgObjFixedLength_Long    ; $049180
@@ -2049,7 +2054,8 @@ CODE_049509:
   JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049586
 CODE_049589:
   RTS                                   ; $049589
-  incbin "!baserom":$02158A..$021591    ; $04958A-$049590 (7 bytes)
+DATA_04958A:
+  incbin "!baserom":$02158A..$021591    ; $04958A-$049590 (7 bytes)  7 bytes read through the address loaded at $04:959C (EUR counterpart of USA $04:9564; addresses in this note are USA)
 
 SMB1_SetupAreaBackground:
   PHB                                   ; $049591  screen task 9 tail: BG2 build, HDMA/colour-math setup by area type $5C, palettes
@@ -2709,7 +2715,7 @@ DATA_04BEB4:
   incbin "!baserom":$023EB4..$024000    ; $04BEB4-$04BFFF (332 bytes)  $FF fill up to the next table (at $C000)
 DATA_04C000:
 ; data, 11 bytes (extent guessed); from read at $03C4B0
-  incbin "!baserom":$024000..$02400B    ; $04C000-$04C00A (11 bytes)
+  incbin "!baserom":$024000..$02400B    ; $04C000-$04C00A (11 bytes)  read at $03:C4B0, up to the next known address; not read in the emulator runs
 
 SMB1_GetAreaTypeFromWorld:
   PHB                                   ; $04C00B  $0750 = world/area pointer, $5C = its type bits 5-6
@@ -2894,7 +2900,7 @@ PTRS_04C16E:
   incbin "!baserom":$02416E..$024190    ; $04C16E-$04C18F (34 bytes)
 DATA_04C190:
 ; data, 4 bytes (extent guessed); from read at $04C072
-  incbin "!baserom":$024190..$024194    ; $04C190-$04C193 (4 bytes)
+  incbin "!baserom":$024190..$024194    ; $04C190-$04C193 (4 bytes)  read at $04:C072, up to the next known address; 1 of 4 bytes read in the emulator
 PTRS_04C194:
 ; ptrtable, 34 bytes (exact); from SMB1 area pointer tables, read at $04C092
   incbin "!baserom":$024194..$0241B6    ; $04C194-$04C1B5 (34 bytes)
@@ -3343,7 +3349,7 @@ SMB1_PrincessStep_MoveLeft:
   RTL                                   ; $04DCB3
 DATA_04DCB4:
 ; data, 7 bytes (extent guessed); from read at $04DC76
-  incbin "!baserom":$025CB4..$025CBB    ; $04DCB4-$04DCBA (7 bytes)
+  incbin "!baserom":$025CB4..$025CBB    ; $04DCB4-$04DCBA (7 bytes)  read at $04:DC76, up to the next known address; not read in the emulator runs
 
 SMB1_DrawPrincess:
   PHX                                   ; $04DCBB  enemy $35 in world 8: OAM $08B0-$08B7 from rel. pos $03AE/$03B9, frame by $0F87
@@ -3415,7 +3421,7 @@ CODE_04DD4C:
   RTL                                   ; $04DD4D
 DATA_04DD4E:
 ; data, 7 bytes (extent guessed); from read at $04DCE1
-  incbin "!baserom":$025D4E..$025D55    ; $04DD4E-$04DD54 (7 bytes)
+  incbin "!baserom":$025D4E..$025D55    ; $04DD4E-$04DD54 (7 bytes)  read at $04:DCE1, $04:DCE9, up to the next known address; not read in the emulator runs
 
 SMB1_QueueEndingGfxChunk:
   LDA.w $0F83                           ; $04DD55  DMA list entries $DD87/$DD9B/$DDAF (10 chunks, counter $0F83)
@@ -4255,7 +4261,8 @@ DATA_04EE45:
   dw SMB1_RetainerScene6                ; $04EE59
   dw SMB1_RetainerScene7                ; $04EE5B
   dw SMB1_RetainerScene1                ; $04EE5D
-  incbin "!baserom":$026E5F..$026E61    ; $04EE5F-$04EE60 (2 bytes)
+DATA_04EE5F:
+  incbin "!baserom":$026E5F..$026E61    ; $04EE5F-$04EE60 (2 bytes)  read at $04:EED7, $04:EF5C, $04:F024 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_RetainerScene1:
   JSR SMB1_AnimateRetainer              ; $04EE61  worlds 1 (entries 8, 9, 13 too)
   LDA.w $0F7F                           ; $04EE64
@@ -5107,7 +5114,8 @@ CODE_04F558:
   DEX                                   ; $04F57E
   BPL CODE_04F558                       ; $04F57F
   RTS                                   ; $04F581
-  incbin "!baserom":$027582..$027586    ; $04F582-$04F585 (4 bytes)
+DATA_04F582:
+  incbin "!baserom":$027582..$027586    ; $04F582-$04F585 (4 bytes)  read at $04:F55F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_RetainerScene5_Draw2x2:
   LDY.w $0B9D                           ; $04F586  2x2 16px sprites, frame ($0B9F & $0C) tiles $F5DA / attrs $F5EA

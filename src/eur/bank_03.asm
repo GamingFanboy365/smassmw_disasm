@@ -982,7 +982,8 @@ SMB1_SetWorldNumber:
   JSL SMB1_LoadSavedProgress            ; $038858
   PLA                                   ; $03885C
   RTS                                   ; $03885D
-  incbin "!baserom":$01885E..$01886C    ; $03885E-$03886B (14 bytes)
+DATA_03885E:
+  incbin "!baserom":$01885E..$01886C    ; $03885E-$03886B (14 bytes)  read at $03:8870 (data bank worked out from the routine's other reads), up to the next known address; 14 of 14 bytes read in the emulator
 
 SMB1_DrawMushroomIcon:
   REP.b #$20                            ; $03886C  copies the $8853 title-menu template into VRAM buffer $1700 (1/2 player variant by $077A)
@@ -1822,7 +1823,8 @@ SMB1_BlankUnchosenPlayerCountLine:
   PLY                                   ; $038F08
   PLX                                   ; $038F09
   RTS                                   ; $038F0A
-  incbin "!baserom":$018F0B..$018F0F    ; $038F0B-$038F0E (4 bytes)
+DATA_038F0B:
+  incbin "!baserom":$018F0B..$018F0F    ; $038F0B-$038F0E (4 bytes)  read at $03:8EE2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_ClearBuffersDrawIcon:
   LDA.w $0770                           ; $038F0F  screen task 13: clears $0300-$04FF
   BNE SMB1_IncModeTask                  ; $038F12
@@ -2707,7 +2709,8 @@ SMB1_FreeSpace_039D58:
   incbin "!baserom":$019E09..$019E20    ; $039E09-$039E1F (23 bytes)  $FF fill before SMB1_AreaInitValues_0B45 (nothing reads it)
 SMB1_AreaInitValues_0B45:
   incbin "!baserom":$019E20..$019E3D    ; $039E20-$039E3C (29 bytes)  copied to $0B45 at $03:9FCA with X = $1C..0
-  incbin "!baserom":$019E3D..$019E41    ; $039E3D-$039E40 (4 bytes)
+DATA_039E3D:
+  incbin "!baserom":$019E3D..$019E41    ; $039E3D-$039E40 (4 bytes)  follows the table at $03:9E20 (read at $03:9FCA); no reader of its own found; not read in the emulator runs
 SMB1_InitializeGame:
   LDA.b #$80                            ; $039E41  title task 0: clears memory, sets $07FF=$A5, loads area pointers, InitializeArea
   STA.w $1201                           ; $039E43
@@ -3085,7 +3088,10 @@ SMB1_SetupGameOver:
   INC.w $0774                           ; $03A171
   INC.w $0772                           ; $03A174
   RTS                                   ; $03A177
-  incbin "!baserom":$01A178..$01A17F    ; $03A178-$03A17E (7 bytes)
+DATA_03A178:
+  incbin "!baserom":$01A178..$01A17C    ; $03A178-$03A17B (4 bytes)  read at $03:A205 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03A17C:
+  incbin "!baserom":$01A17C..$01A17F    ; $03A17C-$03A17E (3 bytes)  read at $03:A211 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_GameOverMenu:
   LDA.w $077A                           ; $03A17F  up/down/select move cursor $0F06 (3 choices), start: continue, save+continue or save+quit
@@ -3643,7 +3649,8 @@ CODE_03A666:
   BCC CODE_03A64C                       ; $03A672
 CODE_03A674:
   RTS                                   ; $03A674
-  incbin "!baserom":$01A675..$01A679    ; $03A675-$03A678 (4 bytes)
+DATA_03A675:
+  incbin "!baserom":$01A675..$01A679    ; $03A675-$03A678 (4 bytes)  read at $03:A65F (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
 
 SMB1_ProcessAreaData:
   REP.b #$10                            ; $03A679  loops object slots $1300,x (4..0) over level data at [$FA],$072C
@@ -4053,7 +4060,8 @@ CODE_03A940:
   DEX                                   ; $03A940
   BPL CODE_03A938                       ; $03A941
   RTS                                   ; $03A943
-  incbin "!baserom":$01A944..$01A947    ; $03A944-$03A946 (3 bytes)
+DATA_03A944:
+  incbin "!baserom":$01A944..$01A947    ; $03A944-$03A946 (3 bytes)  read at $03:A949 with a base just before it (index starts above 0); not read in the emulator runs
 SMB1_AreaFrenzy:
   LDX.b $00                             ; $03A947  area objects $2A-$2C: frenzy enemy id from $A88F into $06CD unless already present
   LDA.w $A93C,x                         ; $03A949
@@ -4168,7 +4176,8 @@ SMB1_RenderUnderPart_Y00:
   LDX.b $07                             ; $03AA1B  X=$07, Y=0, RenderUnderPart
   LDY.b #$00                            ; $03AA1D
   JMP SMB1_RenderUnderPart              ; $03AA1F
-  incbin "!baserom":$01AA22..$01AA25    ; $03AA22-$03AA24 (3 bytes)
+DATA_03AA22:
+  incbin "!baserom":$01AA22..$01AA25    ; $03AA22-$03AA24 (3 bytes)  read at $03:AA33 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_PulleyRopeObject:
   JSR SMB1_ChkLrgObjLength              ; $03AA25  area object 9: metatile from $A975 into $06A1
   LDY.b #$00                            ; $03AA28
@@ -4312,7 +4321,10 @@ CODE_03AB1A:
   BNE CODE_03AB1A                       ; $03AB22
 CODE_03AB24:
   RTS                                   ; $03AB24
-  incbin "!baserom":$01AB25..$01AB2B    ; $03AB25-$03AB2A (6 bytes)
+DATA_03AB25:
+  incbin "!baserom":$01AB25..$01AB29    ; $03AB25-$03AB28 (4 bytes)  read at $03:AB39 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03AB29:
+  incbin "!baserom":$01AB29..$01AB2B    ; $03AB29-$03AB2A (2 bytes)  read at $03:AB43 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_Hole_Water:
   JSR SMB1_ChkLrgObjLength              ; $03AB2B  area object $0D
   LDX.b #$0A                            ; $03AB2E
@@ -4404,12 +4416,16 @@ SMB1_FlagpoleObject:
   STA.w $0FB6                           ; $03ABCC
   STA.w $0FB7                           ; $03ABCF
   RTS                                   ; $03ABD2
-  incbin "!baserom":$01ABD3..$01ABD7    ; $03ABD3-$03ABD6 (4 bytes)
+DATA_03ABD3:
+  incbin "!baserom":$01ABD3..$01ABD7    ; $03ABD3-$03ABD6 (4 bytes)  read at $03:ABD9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_RowOfCoins:
   LDY.b $5C                             ; $03ABD7  area object 4
   LDA.w $ABD3,y                         ; $03ABD9
   JMP SMB1_RenderHorizontalRow          ; $03ABDC
-  incbin "!baserom":$01ABDF..$01ABE5    ; $03ABDF-$03ABE4 (6 bytes)
+DATA_03ABDF:
+  incbin "!baserom":$01ABDF..$01ABE0    ; $03ABDF-$03ABDF (1 bytes)  read at $03:ABF3 with a base just before it (index starts above 0); not read in the emulator runs
+DATA_03ABE0:
+  incbin "!baserom":$01ABE0..$01ABE5    ; $03ABE0-$03ABE4 (5 bytes)  read at $03:ABF6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_CastleBridgeObj:
   LDY.b #$0C                            ; $03ABE5  area object $26
   JSR SMB1_ChkLrgObjFixedLength         ; $03ABE7
@@ -4429,7 +4445,10 @@ SMB1_EmptyBlock:
 CODE_03AC02:
   LDY.b #$00                            ; $03AC02
   JMP SMB1_RenderUnderPart              ; $03AC04
-  incbin "!baserom":$01AC07..$01AC10    ; $03AC07-$03AC0F (9 bytes)
+DATA_03AC07:
+  incbin "!baserom":$01AC07..$01AC0B    ; $03AC07-$03AC0A (4 bytes)  read at $03:AC21, $03:AC39 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03AC0B:
+  incbin "!baserom":$01AC0B..$01AC10    ; $03AC0B-$03AC0F (5 bytes)  read at $03:AC19, $03:AC32 (data bank worked out from the routine's other reads), up to the next known address; 1 of 5 bytes read in the emulator
 SMB1_RowOfBricks:
   LDY.b $5C                             ; $03AC10  area object 2
   LDA.w $0743                           ; $03AC12
@@ -4674,10 +4693,10 @@ SMB1_GetAreaObjYPosition:
   RTS                                   ; $03ADA0
 DATA_03ADA1:
 ; data, 2 bytes (extent guessed); from read at $03ADB4
-  incbin "!baserom":$01ADA1..$01ADA3    ; $03ADA1-$03ADA2 (2 bytes)
+  incbin "!baserom":$01ADA1..$01ADA3    ; $03ADA1-$03ADA2 (2 bytes)  read at $03:ADB4, up to the next known address; 2 of 2 bytes read in the emulator
 DATA_03ADA3:
 ; data, 2 bytes (extent guessed); from read at $03ADAB
-  incbin "!baserom":$01ADA3..$01ADA5    ; $03ADA3-$03ADA4 (2 bytes)
+  incbin "!baserom":$01ADA3..$01ADA5    ; $03ADA3-$03ADA4 (2 bytes)  read at $03:ADAB, up to the next known address; 2 of 2 bytes read in the emulator
 
 SMB1_GetBlockBufferAddr:
   PHA                                   ; $03ADA5  A = column/page bits -> ($06) block buffer pointer
@@ -4945,7 +4964,10 @@ CODE_03AF95:
   LDA.b #$00                            ; $03AF95
   STA.w $03A1                           ; $03AF97
   RTS                                   ; $03AF9A
-  incbin "!baserom":$01AF9B..$01AF9F    ; $03AF9B-$03AF9E (4 bytes)
+DATA_03AF9B:
+  incbin "!baserom":$01AF9B..$01AF9D    ; $03AF9B-$03AF9C (2 bytes)  read at $03:AF7F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03AF9D:
+  incbin "!baserom":$01AF9D..$01AF9F    ; $03AF9D-$03AF9E (2 bytes)  read at $03:AF8E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_GetScreenPosition:
   LDA.w $071C                           ; $03AF9F  right edge $071D/$071B = left $071C/$071A + $FF
@@ -5055,7 +5077,8 @@ CODE_03B05F:
   STA.w $0758                           ; $03B072
 CODE_03B075:
   RTS                                   ; $03B075
-  incbin "!baserom":$01B076..$01B07A    ; $03B076-$03B079 (4 bytes)
+DATA_03B076:
+  incbin "!baserom":$01B076..$01B07A    ; $03B076-$03B079 (4 bytes)  4 of 4 bytes read in the emulator; reader not pinned down statically
 
 SMB1_AutoControlPlayer:
   STA.w $0FF4                           ; $03B07A  A -> joypad $0FF4, $0B7A=1, then PlayerCtrlRoutine
@@ -5502,7 +5525,8 @@ CODE_03B3AD:
 CODE_03B3B0:
   INC.b $0F                             ; $03B3B0
   RTS                                   ; $03B3B2
-  incbin "!baserom":$01B3B3..$01B3BB    ; $03B3B3-$03B3BA (8 bytes)
+DATA_03B3B3:
+  incbin "!baserom":$01B3B3..$01B3BB    ; $03B3B3-$03B3BA (8 bytes)  read at $03:B3E7 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_PlayerEndLevel:
   JSL SMB1_PlayerEnterCastle            ; $03B3BB  engine sub 5: walk to castle, next level/area when $0746 = 5
   BEQ CODE_03B3D0                       ; $03B3BF
@@ -5624,7 +5648,10 @@ CODE_03B493:
   STA.w $0709                           ; $03B4A1
 CODE_03B4A4:
   JMP SMB1_MovePlayerVertically         ; $03B4A4
-  incbin "!baserom":$01B4A7..$01B4AF    ; $03B4A7-$03B4AE (8 bytes)
+DATA_03B4A7:
+  incbin "!baserom":$01B4A7..$01B4AB    ; $03B4A7-$03B4AA (4 bytes)  read at $03:B4F8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03B4AB:
+  incbin "!baserom":$01B4AB..$01B4AF    ; $03B4AB-$03B4AE (4 bytes)  read at $03:B500 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_ClimbingSub:
   LDA.w $041C                           ; $03B4AF  player state 3: vine climbing
   CLC                                   ; $03B4B2
@@ -5860,7 +5887,8 @@ CODE_03B65E:
   ROL.w $0701                           ; $03B67B
 CODE_03B67E:
   RTS                                   ; $03B67E
-  incbin "!baserom":$01B67F..$01B682    ; $03B67F-$03B681 (3 bytes)
+DATA_03B67F:
+  incbin "!baserom":$01B67F..$01B682    ; $03B67F-$03B681 (3 bytes)  read at $03:B6B6 (data bank worked out from the routine's other reads), up to the next known address; 3 of 3 bytes read in the emulator
 
 SMB1_GetPlayerAnimSpeed:
   LDY.b #$00                            ; $03B682  $070C animation speed from |X speed| $0700
@@ -5992,7 +6020,7 @@ CODE_03B775:
   RTS                                   ; $03B775
 DATA_03B776:
 ; data, 2 bytes (extent guessed); from read at $03B7A8
-  incbin "!baserom":$01B776..$01B778    ; $03B776-$03B777 (2 bytes)
+  incbin "!baserom":$01B776..$01B778    ; $03B776-$03B777 (2 bytes)  read at $03:B7A8, up to the next known address; 1 of 2 bytes read in the emulator
 
 SMB1_FireballObjCore:
   STX.b $9E                             ; $03B778  X = fireball 0/1: position from player, movement, BG/enemy collision, draw
@@ -6125,10 +6153,10 @@ CODE_03B86B:
   RTS                                   ; $03B86B
 DATA_03B86C:
 ; data, 2 bytes (extent guessed); from read at $03B857
-  incbin "!baserom":$01B86C..$01B86E    ; $03B86C-$03B86D (2 bytes)
+  incbin "!baserom":$01B86C..$01B86E    ; $03B86C-$03B86D (2 bytes)  read at $03:B857, up to the next known address; not read in the emulator runs
 DATA_03B86E:
 ; data, 2 bytes (extent guessed); from read at $03B84B
-  incbin "!baserom":$01B86E..$01B870    ; $03B86E-$03B86F (2 bytes)
+  incbin "!baserom":$01B86E..$01B870    ; $03B86E-$03B86F (2 bytes)  read at $03:B84B, up to the next known address; not read in the emulator runs
 
 SMB1_RunGameTimer:
   LDA.w $0770                           ; $03B870  decrements time digits $07E9-$07EB every $18 frames, hurry music, time-up kills player
@@ -6268,10 +6296,10 @@ CODE_03B96D:
   JMP SMB1_ImposeGravity                ; $03B97A
 DATA_03B97D:
 ; data, 5 bytes (extent guessed); from read at $03B9D4
-  incbin "!baserom":$01B97D..$01B982    ; $03B97D-$03B981 (5 bytes)
+  incbin "!baserom":$01B97D..$01B982    ; $03B97D-$03B981 (5 bytes)  read at $03:B9D4, up to the next known address; not read in the emulator runs
 DATA_03B982:
 ; data, 5 bytes (extent guessed); from read at $03B9D7
-  incbin "!baserom":$01B982..$01B987    ; $03B982-$03B986 (5 bytes)
+  incbin "!baserom":$01B982..$01B987    ; $03B982-$03B986 (5 bytes)  read at $03:B9D7, up to the next known address; not read in the emulator runs
 
 SMB1_FlagpoleRoutine:
   LDX.b #$09                            ; $03B987  slot 5 enemy $30 (flag): lowers flag with player, awards flagpole score $010F, sub 5
@@ -6341,7 +6369,8 @@ CODE_03BA0C:
 
 SMB1_FlagpoleRoutine_Exit:
   RTS                                   ; $03BA16  same routine as USA $03:B98C (instructions identical; matched through neighbouring names)
-  incbin "!baserom":$01BA17..$01BA1B    ; $03BA17-$03BA1A (4 bytes)
+DATA_03BA17:
+  incbin "!baserom":$01BA17..$01BA1B    ; $03BA17-$03BA1A (4 bytes)  read at $03:BA41 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_JumpspringHandler:
   JSR SMB1_GetEnemyOffscreenBits        ; $03BA1B  $070E animation, $06DB force; B/A pressed boosts, sound 8
   LDA.w $0747                           ; $03BA1E
@@ -6420,7 +6449,10 @@ CODE_03BAAC:
   LDA.b #$03                            ; $03BAB3
   STA.w $1603                           ; $03BAB5
   RTS                                   ; $03BAB8
-  incbin "!baserom":$01BAB9..$01BABB    ; $03BAB9-$03BABA (2 bytes)
+DATA_03BAB9:
+  incbin "!baserom":$01BAB9..$01BABA    ; $03BAB9-$03BAB9 (1 bytes)  read at $03:BACA (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03BABA:
+  incbin "!baserom":$01BABA..$01BABB    ; $03BABA-$03BABA (1 bytes)  read at $03:BAC5 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_VineObjectHandler:
   CPX.b #$09                            ; $03BABB  same routine as USA $03:BA31 (instructions identical; matched through neighbouring names)
   BEQ CODE_03BAC0                       ; $03BABD
@@ -6481,7 +6513,7 @@ CODE_03BB2B:
   RTS                                   ; $03BB2D
 DATA_03BB2E:
 ; data, 2 bytes (extent guessed); from read at $03BB42
-  incbin "!baserom":$01BB2E..$01BB30    ; $03BB2E-$03BB2F (2 bytes)
+  incbin "!baserom":$01BB2E..$01BB30    ; $03BB2E-$03BB2F (2 bytes)  read at $03:BB42, up to the next known address; 1 of 2 bytes read in the emulator
 
 SMB1_ProcessCannons:
   LDA.b $5C                             ; $03BB30  non-water areas: random cannon from $026B/.. fires enemy $33 (bullet bill) into slots 0-2
@@ -6543,7 +6575,7 @@ CODE_03BBA3:
   RTS                                   ; $03BBA3
 DATA_03BBA4:
 ; data, 2 bytes (extent guessed); from read at $03BBC3
-  incbin "!baserom":$01BBA4..$01BBA6    ; $03BBA4-$03BBA5 (2 bytes)
+  incbin "!baserom":$01BBA4..$01BBA6    ; $03BBA4-$03BBA5 (2 bytes)  read at $03:BBC3, up to the next known address; not read in the emulator runs
 
 SMB1_BulletBillHandler:
   LDA.w $0747                           ; $03BBA6  enemy $33: direction toward player, sound $4A, move/draw/erase
@@ -6597,10 +6629,11 @@ CODE_03BBFE:
 CODE_03BC0D:
   JSR SMB1_EraseEnemyObject             ; $03BC0D
   RTS                                   ; $03BC10
-  incbin "!baserom":$01BC11..$01BC1A    ; $03BC11-$03BC19 (9 bytes)
+DATA_03BC11:
+  incbin "!baserom":$01BC11..$01BC1A    ; $03BC11-$03BC19 (9 bytes)  read at $03:BC2E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_03BC1A:
 ; data, 2 bytes (extent guessed); from read at $03BC8D
-  incbin "!baserom":$01BC1A..$01BC1C    ; $03BC1A-$03BC1B (2 bytes)
+  incbin "!baserom":$01BC1A..$01BC1C    ; $03BC1A-$03BC1B (2 bytes)  read at $03:BC8D, up to the next known address; not read in the emulator runs
 
 SMB1_SpawnHammerObj:
   LDA.w $07B8                           ; $03BC1C  random free misc slot ($39,y) -> hammer, C=1 on success
@@ -6822,13 +6855,14 @@ SMB1_MiscObjectsCore_Next:
   DEX                                   ; $03BDB0  DEX, loop
   BPL CODE_03BD49                       ; $03BDB1
   RTS                                   ; $03BDB3
-  incbin "!baserom":$01BDB4..$01BDB6    ; $03BDB4-$03BDB5 (2 bytes)
+DATA_03BDB4:
+  incbin "!baserom":$01BDB4..$01BDB6    ; $03BDB4-$03BDB5 (2 bytes)  read at $03:BDC2 (data bank worked out from the routine's other reads), up to the next known address; 1 of 2 bytes read in the emulator
 DATA_03BDB6:
 ; data, 2 bytes (extent guessed); from read at $03BDE6
-  incbin "!baserom":$01BDB6..$01BDB8    ; $03BDB6-$03BDB7 (2 bytes)
+  incbin "!baserom":$01BDB6..$01BDB8    ; $03BDB6-$03BDB7 (2 bytes)  read at $03:BDE6, up to the next known address; 1 of 2 bytes read in the emulator
 DATA_03BDB8:
 ; data, 2 bytes (extent guessed); from read at $039CC5
-  incbin "!baserom":$01BDB8..$01BDBA    ; $03BDB8-$03BDB9 (2 bytes)
+  incbin "!baserom":$01BDB8..$01BDBA    ; $03BDB8-$03BDB9 (2 bytes)  read at $03:9CC5, $03:9CD0, $03:BDEF, up to the next known address; 1 of 2 bytes read in the emulator
 
 SMB1_GiveOneCoin:
   LDA.b #$01                            ; $03BDBA  coin digit +1, coin tally $075E (100 -> extra life $04:8596, sound 5), then CoinPoints
@@ -6992,7 +7026,8 @@ SMB1_PowerUpObjHandler_Draw:
 
 SMB1_PowerUpObjHandler_Exit:
   RTS                                   ; $03BEF4
-  incbin "!baserom":$01BEF5..$01BEF7    ; $03BEF5-$03BEF6 (2 bytes)
+DATA_03BEF5:
+  incbin "!baserom":$01BEF5..$01BEF7    ; $03BEF5-$03BEF6 (2 bytes)  read at $03:BF70 (data bank worked out from the routine's other reads), up to the next known address; 2 of 2 bytes read in the emulator
 
 SMB1_PlayerHeadCollision:
   PHA                                   ; $03BEF7  block hit from below: block object state $11/$12, destroy/replace metatile, bump or shatter
@@ -7141,7 +7176,8 @@ SMB1_VineBlock:
   JSR SMB1_Setup_Vine                   ; $03C005
 CODE_03C008:
   RTS                                   ; $03C008
-  incbin "!baserom":$01C009..$01C017    ; $03C009-$03C016 (14 bytes)
+DATA_03C009:
+  incbin "!baserom":$01C009..$01C017    ; $03C009-$03C016 (14 bytes)  read at $03:C019, $03:ACD9 (data bank worked out from the routine's other reads), up to the next known address; 14 of 14 bytes read in the emulator
 
 SMB1_BlockBumpedChk:
   LDY.b #$0D                            ; $03C017  C=1, Y=index if A is in the 14 item-block metatiles at $BF8F
@@ -7413,7 +7449,7 @@ SMB1_SetXMoveAmt:
   RTS                                   ; $03C1CE
 DATA_03C1CF:
 ; data, 6 bytes (extent guessed); from read at $03C1DB
-  incbin "!baserom":$01C1CF..$01C1D5    ; $03C1CF-$03C1D4 (6 bytes)
+  incbin "!baserom":$01C1CF..$01C1D5    ; $03C1CF-$03C1D4 (6 bytes)  read at $03:C1DB, up to the next known address; 1 of 6 bytes read in the emulator
 
 SMB1_ImposeGravityBlock:
   LDY.b #$01                            ; $03C1D5  gravity $50, max speed from $C155
@@ -8154,7 +8190,8 @@ CODE_03C749:
 CODE_03C74D:
   LDA.b #$B8                            ; $03C74D
   BRA CODE_03C749                       ; $03C74F
-  incbin "!baserom":$01C751..$01C753    ; $03C751-$03C752 (2 bytes)
+DATA_03C751:
+  incbin "!baserom":$01C751..$01C753    ; $03C751-$03C752 (2 bytes)  read at $03:C75B (data bank worked out from the routine's other reads), up to the next known address; 1 of 2 bytes read in the emulator
 
 SMB1_InitNormalEnemy:
   LDY.b #$01                            ; $03C753  enemies 0-2: X speed by hard mode $076A, tall box
@@ -8172,7 +8209,8 @@ SMB1_InitRedKoopa:
   LDA.b #$01                            ; $03C766
   STA.b $29,x                           ; $03C768
   RTS                                   ; $03C76A
-  incbin "!baserom":$01C76B..$01C76D    ; $03C76B-$03C76C (2 bytes)
+DATA_03C76B:
+  incbin "!baserom":$01C76B..$01C76D    ; $03C76B-$03C76C (2 bytes)  read at $03:C775 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_InitHammerBro:
   STZ.w $03A2,x                         ; $03C76D  enemy 5: timers by $06CC, box $0B
   STZ.b $5E,x                           ; $03C770
@@ -8240,7 +8278,8 @@ SMB1_SetupLakitu:
   JMP SMB1_TallBBox2                    ; $03C7D6
 CODE_03C7D9:
   JMP SMB1_EraseEnemyObject             ; $03C7D9
-  incbin "!baserom":$01C7DC..$01C7E8    ; $03C7DC-$03C7E7 (12 bytes)
+DATA_03C7DC:
+  incbin "!baserom":$01C7DC..$01C7E8    ; $03C7DC-$03C7E7 (12 bytes)  read at $03:C854 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_LakituAndSpinyHandler:
   LDA.w $079B                           ; $03C7E8  frenzy $12: respawn lakitu ($11) after $06D1 >= 7 or throw spiny
   BNE CODE_03C827                       ; $03C7EB
@@ -8339,7 +8378,10 @@ CODE_03C885:
 
 SMB1_InitFlyingCheepCheep_Exit:
   RTS                                   ; $03C893
-  incbin "!baserom":$01C894..$01C89E    ; $03C894-$03C89D (10 bytes)
+DATA_03C894:
+  incbin "!baserom":$01C894..$01C899    ; $03C894-$03C898 (5 bytes)  read at $03:C8A9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03C899:
+  incbin "!baserom":$01C899..$01C89E    ; $03C899-$03C89D (5 bytes)  read at $03:C8AF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_InitLongFirebar:
   JSR SMB1_DuplicateEnemyObj            ; $03C89E  enemy $1F: DuplicateEnemyObj then short-firebar init
 SMB1_InitShortFirebar:
@@ -8501,7 +8543,10 @@ CODE_03C9C8:
   STA.w $0238,y                         ; $03C9EC
 CODE_03C9EF:
   RTS                                   ; $03C9EF
-  incbin "!baserom":$01C9F0..$01C9F6    ; $03C9F0-$03C9F5 (6 bytes)
+DATA_03C9F0:
+  incbin "!baserom":$01C9F0..$01C9F4    ; $03C9F0-$03C9F3 (4 bytes)  read at $03:CA9E, $03:D78D, $03:CA2F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03C9F4:
+  incbin "!baserom":$01C9F4..$01C9F6    ; $03C9F4-$03C9F5 (2 bytes)  read at $03:CAA9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_InitBowserFlame:
   LDA.w $079B                           ; $03C9F6  frenzy $15: flame from bowser or screen edge, sound $17
   BNE CODE_03C9EF                       ; $03C9F9
@@ -8600,7 +8645,10 @@ SMB1_FinishFlame:
   STA.w $0402,x                         ; $03CABE
   STA.b $29,x                           ; $03CAC1
   RTS                                   ; $03CAC3
-  incbin "!baserom":$01CAC4..$01CAD0    ; $03CAC4-$03CACF (12 bytes)
+DATA_03CAC4:
+  incbin "!baserom":$01CAC4..$01CACA    ; $03CAC4-$03CAC9 (6 bytes)  read at $03:CAFF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03CACA:
+  incbin "!baserom":$01CACA..$01CAD0    ; $03CACA-$03CACF (6 bytes)  read at $03:CB0B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_InitFireworks:
   LDA.w $079B                           ; $03CAD0  frenzy $16: firework near the star-flag enemy $31
   BNE CODE_03CB1E                       ; $03CAD3
@@ -8927,7 +8975,10 @@ SMB1_CommonSmallLift:
   LDA.b #$04                            ; $03CD09
   STA.w $0490,x                         ; $03CD0B
   RTS                                   ; $03CD0E
-  incbin "!baserom":$01CD0F..$01CD15    ; $03CD0F-$03CD14 (6 bytes)
+DATA_03CD0F:
+  incbin "!baserom":$01CD0F..$01CD12    ; $03CD0F-$03CD11 (3 bytes)  read at $03:CD19 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03CD12:
+  incbin "!baserom":$01CD12..$01CD15    ; $03CD12-$03CD14 (3 bytes)  read at $03:CD21 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_PosPlatform:
   LDA.w $021A,x                         ; $03CD15  X/page += $CC8F/$CC92,y
@@ -9156,7 +9207,12 @@ CODE_03CED3:
   INC.w $0B09,x                         ; $03CED3
   JSL SMB1_RunPodobooEffect             ; $03CED6
   JMP SMB1_MoveJ_EnemyVertically        ; $03CEDA
-  incbin "!baserom":$01CEDD..$01CEE7    ; $03CEDD-$03CEE6 (10 bytes)
+DATA_03CEDD:
+  incbin "!baserom":$01CEDD..$01CEDF    ; $03CEDD-$03CEDE (2 bytes)  read at $03:CF07 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03CEDF:
+  incbin "!baserom":$01CEDF..$01CEE3    ; $03CEDF-$03CEE2 (4 bytes)  read at $03:CFCD (data bank worked out from the routine's other reads), up to the next known address; 2 of 4 bytes read in the emulator
+DATA_03CEE3:
+  incbin "!baserom":$01CEE3..$01CEE7    ; $03CEE3-$03CEE6 (4 bytes)  read at $03:CFF0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_ProcHammerBro:
   LDA.b $29,x                           ; $03CEE7  enemy 5: hammer throwing ($03A2 timer, SpawnHammerObj), jumping, X dir
   AND.b #$20                            ; $03CEE9
@@ -9183,7 +9239,8 @@ CODE_03CEF0:
 CODE_03CF1B:
   DEC.w $03A2,x                         ; $03CF1B
   JMP SMB1_MoveHammerBroXDir            ; $03CF1E
-  incbin "!baserom":$01CF21..$01CF23    ; $03CF21-$03CF22 (2 bytes)
+DATA_03CF21:
+  incbin "!baserom":$01CF21..$01CF23    ; $03CF21-$03CF22 (2 bytes)  read at $03:CF5B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 CODE_03CF23:
   LDA.b $29,x                           ; $03CF23
   AND.b #$07                            ; $03CF25
@@ -9410,7 +9467,8 @@ CODE_03D092:
   PLA                                   ; $03D099
   STA.b $5E,x                           ; $03D09A
   RTS                                   ; $03D09C
-  incbin "!baserom":$01D09D..$01D09F    ; $03D09D-$03D09E (2 bytes)
+DATA_03D09D:
+  incbin "!baserom":$01D09D..$01D09F    ; $03D09D-$03D09E (2 bytes)  read at $03:D0AB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_MoveBloober:
   LDA.b $29,x                           ; $03D09F  enemy 7
   AND.b #$20                            ; $03D0A1
@@ -9526,7 +9584,8 @@ CODE_03D15E:
   LDA.b #$E8                            ; $03D15E
   STA.b $5E,x                           ; $03D160
   JMP SMB1_MoveEnemyHorizontally        ; $03D162
-  incbin "!baserom":$01D165..$01D169    ; $03D165-$03D168 (4 bytes)
+DATA_03D165:
+  incbin "!baserom":$01D165..$01D169    ; $03D165-$03D168 (4 bytes)  read at $03:D17A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_MoveSwimmingCheepCheep:
   LDA.b $29,x                           ; $03D169  enemies $0A/$0B
   AND.b #$20                            ; $03D16B
@@ -9861,7 +9920,8 @@ SMB1_MoveFlyingCheepCheep:
 CODE_03D41A:
   LDA.b #$05                            ; $03D41A
   JMP SMB1_SetXMoveAmt                  ; $03D41C
-  incbin "!baserom":$01D41F..$01D422    ; $03D41F-$03D421 (3 bytes)
+DATA_03D41F:
+  incbin "!baserom":$01D41F..$01D422    ; $03D41F-$03D421 (3 bytes)  read at $03:D43F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_MoveLakitu:
   LDA.b $29,x                           ; $03D422  enemy $11
   AND.b #$20                            ; $03D424
@@ -9969,7 +10029,8 @@ CODE_03D4CE:
   BPL CODE_03D4CE                       ; $03D4D2
 CODE_03D4D4:
   RTS                                   ; $03D4D4
-  incbin "!baserom":$01D4D5..$01D4E4    ; $03D4D5-$03D4E3 (15 bytes)
+DATA_03D4D5:
+  incbin "!baserom":$01D4D5..$01D4E4    ; $03D4D5-$03D4E3 (15 bytes)  read at $03:D560 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_BridgeCollapse_InitPiece:
   PHX                                   ; $03D4E4  A bit 7: starts a falling-piece entry in $0300/$030D/$031A/$0327 tables at column $04
@@ -10062,7 +10123,8 @@ CODE_03D58A:
   STA.b $29,x                           ; $03D599
 CODE_03D59B:
   JMP SMB1_BowserGfxHandler             ; $03D59B
-  incbin "!baserom":$01D59E..$01D5A2    ; $03D59E-$03D5A1 (4 bytes)
+DATA_03D59E:
+  incbin "!baserom":$01D59E..$01D5A2    ; $03D59E-$03D5A1 (4 bytes)  read at $03:D622, $03:D674 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB1_RunBowser:
   LDA.b $29,x                           ; $03D5A2  enemy $2D
   AND.b #$20                            ; $03D5A4
@@ -10271,7 +10333,8 @@ SMB1_ProcessBowserHalf:
   JMP SMB1_PlayerEnemyCollision         ; $03D731
 CODE_03D734:
   RTS                                   ; $03D734
-  incbin "!baserom":$01D735..$01D73D    ; $03D735-$03D73C (8 bytes)
+DATA_03D735:
+  incbin "!baserom":$01D735..$01D73D    ; $03D735-$03D73C (8 bytes)  read at $03:D74B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_SetFlameTimer:
   LDY.w $0367                           ; $03D73D  A = next value of the 8-entry $D6F1 table ($0367 index)
@@ -11086,7 +11149,7 @@ CODE_03DD1A:
   RTS                                   ; $03DD1C
 DATA_03DD1D:
 ; data, 8 bytes (extent guessed); from read at $03DD88
-  incbin "!baserom":$01DD1D..$01DD25    ; $03DD1D-$03DD24 (8 bytes)
+  incbin "!baserom":$01DD1D..$01DD25    ; $03DD1D-$03DD24 (8 bytes)  read at $03:DD88, up to the next known address; not read in the emulator runs
 
 SMB1_HandleEnemyFBallCol:
   JSR SMB1_RelativeEnemyPosition        ; $03DD25  fireball hit: bowser hit count $0283, defeat into world enemy $DCCD, or ShellOrBlockDefeat
@@ -11290,7 +11353,11 @@ CODE_03DE95:
   JSR SMB1_SetKRout                     ; $03DE97
 CODE_03DE9A:
   RTS                                   ; $03DE9A
-  incbin "!baserom":$01DE9B..$01DEA1    ; $03DE9B-$03DEA0 (6 bytes)
+  incbin "!baserom":$01DE9B..$01DE9D    ; $03DE9B-$03DE9C (2 bytes)
+DATA_03DE9D:
+  incbin "!baserom":$01DE9D..$01DE9F    ; $03DE9D-$03DE9E (2 bytes)  read at $03:DF48 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03DE9F:
+  incbin "!baserom":$01DE9F..$01DEA1    ; $03DE9F-$03DEA0 (2 bytes)  read at $03:E055 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_PlayerEnemyCollision:
   LDA.b $09                             ; $03DEA1  player box vs enemy every other frame; stomp, injure, kick shell, power-up
@@ -11332,7 +11399,8 @@ CODE_03DEE5:
   LDA.w $07AF                           ; $03DEE5
   BEQ CODE_03DEF0                       ; $03DEE8
   JMP SMB1_ShellOrBlockDefeat           ; $03DEEA
-  incbin "!baserom":$01DEED..$01DEF0    ; $03DEED-$03DEEF (3 bytes)
+DATA_03DEED:
+  incbin "!baserom":$01DEED..$01DEF0    ; $03DEED-$03DEEF (3 bytes)  read at $03:DF5A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 CODE_03DEF0:
   LDA.w $0481,x                         ; $03DEF0
   AND.b #$01                            ; $03DEF3
@@ -11462,7 +11530,8 @@ SMB1_KillPlayer:
   STA.b $A0                             ; $03DFE9
   LDA.b #$0B                            ; $03DFEB
   BNE CODE_03DFB7                       ; $03DFED
-  incbin "!baserom":$01DFEF..$01DFF3    ; $03DFEF-$03DFF2 (4 bytes)
+DATA_03DFEF:
+  incbin "!baserom":$01DFEF..$01DFF3    ; $03DFEF-$03DFF2 (4 bytes)  read at $03:E021 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_EnemyStomped:
   LDA.b $1C,x                           ; $03DFF3  stomp: points by enemy id, defeat/stun/shell state, bounce $A0
@@ -11518,7 +11587,8 @@ CODE_03E03E:
   LDA.w $DE9F,y                         ; $03E055
   STA.b $5E,x                           ; $03E058
   JMP SMB1_SetStompBounceSpeed          ; $03E05A
-  incbin "!baserom":$01E05D..$01E05F    ; $03E05D-$03E05E (2 bytes)
+DATA_03E05D:
+  incbin "!baserom":$01E05D..$01E05F    ; $03E05D-$03E05E (2 bytes)  read at $03:E076 (data bank worked out from the routine's other reads), up to the next known address; 1 of 2 bytes read in the emulator
 CODE_03E05F:
   LDA.b #$04                            ; $03E05F
   STA.b $29,x                           ; $03E061
@@ -11612,7 +11682,10 @@ CODE_03E0D1:
   STA.w $011A,x                         ; $03E0FE
   PLY                                   ; $03E101
   RTS                                   ; $03E102
-  incbin "!baserom":$01E103..$01E111    ; $03E103-$03E110 (14 bytes)
+DATA_03E103:
+  incbin "!baserom":$01E103..$01E10A    ; $03E103-$03E109 (7 bytes)  read at $03:E16A, $03:E172 (data bank worked out from the routine's other reads), up to the next known address; 1 of 7 bytes read in the emulator
+DATA_03E10A:
+  incbin "!baserom":$01E10A..$01E111    ; $03E10A-$03E110 (7 bytes)  read at $03:E180 (data bank worked out from the routine's other reads), up to the next known address; 2 of 7 bytes read in the emulator
 
 SMB1_EnemiesCollision:
   LDA.b $09                             ; $03E111  enemy vs enemy boxes (odd frames, not castle-less areas)
@@ -11895,7 +11968,8 @@ CODE_03E301:
 CODE_03E304:
   LDX.b $9E                             ; $03E304
   RTS                                   ; $03E306
-  incbin "!baserom":$01E307..$01E309    ; $03E307-$03E308 (2 bytes)
+DATA_03E307:
+  incbin "!baserom":$01E307..$01E309    ; $03E307-$03E308 (2 bytes)  read at $03:E30E with a base just before it (index starts above 0); not read in the emulator runs
 
 SMB1_PositionPlayerOnS_Plat:
   TAY                                   ; $03E309  Y from platform + offset $E2B9
@@ -11950,7 +12024,8 @@ SMB1_GetEnemyBoundBoxOfsArg:
   AND.b #$0F                            ; $03E34F
   CMP.b #$0F                            ; $03E351
   RTS                                   ; $03E353
-  incbin "!baserom":$01E354..$01E356    ; $03E354-$03E355 (2 bytes)
+DATA_03E354:
+  incbin "!baserom":$01E354..$01E356    ; $03E354-$03E355 (2 bytes)  read at $03:E3B0 (data bank worked out from the routine's other reads), up to the next known address; 2 of 2 bytes read in the emulator
 
 SMB1_PlayerBGCollision:
   LDA.w $0716                           ; $03E356  head, feet and side checks of the player against the block buffer
@@ -12188,7 +12263,8 @@ SMB1_PlayerBGCollision_Impede:
   JSR SMB1_ImpedePlayerMove             ; $03E515  same routine as USA $03:E4C2 (instructions identical; matched through neighbouring names)
 CODE_03E518:
   RTS                                   ; $03E518
-  incbin "!baserom":$01E519..$01E51B    ; $03E519-$03E51A (2 bytes)
+DATA_03E519:
+  incbin "!baserom":$01E519..$01E51B    ; $03E519-$03E51A (2 bytes)  read at $03:E500 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_HandleCoinMetatile:
   JSR SMB1_ErACM                        ; $03E51B  erase coin metatile, coin tally $0748, GiveOneCoin
@@ -12235,7 +12311,12 @@ SMB1_ErACM:
   LDA.b #$00                            ; $03E569
   STA.b ($06),y                         ; $03E56B
   JMP SMB1_RemoveCoin_Axe               ; $03E56D
-  incbin "!baserom":$01E570..$01E579    ; $03E570-$03E578 (9 bytes)
+DATA_03E570:
+  incbin "!baserom":$01E570..$01E571    ; $03E570-$03E570 (1 bytes)  read at $03:E639 with a base just before it (index starts above 0); not read in the emulator runs
+DATA_03E571:
+  incbin "!baserom":$01E571..$01E574    ; $03E571-$03E573 (3 bytes)  read at $03:E647 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03E574:
+  incbin "!baserom":$01E574..$01E579    ; $03E574-$03E578 (5 bytes)  read at $03:E5BF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_HandleClimbing:
   LDY.b $04                             ; $03E579  side metatile $28/$29 flagpole (score height $010F, sub 4), $2A vine top, then PutPlayerOnVine
@@ -12491,13 +12572,15 @@ CODE_03E740:
   AND.w $0480                           ; $03E743
   STA.w $0480                           ; $03E746
   RTS                                   ; $03E749
-  incbin "!baserom":$01E74A..$01E74E    ; $03E74A-$03E74D (4 bytes)
+DATA_03E74A:
+  incbin "!baserom":$01E74A..$01E74E    ; $03E74A-$03E74D (4 bytes)  read at $03:E751 (data bank worked out from the routine's other reads), up to the next known address; 1 of 4 bytes read in the emulator
 
 SMB1_CheckForSolidMTiles:
   JSR SMB1_GetMTileAttrib               ; $03E74E  C=1 if A >= solid limit $E6F7 for its palette group
   CMP.w $E74A,x                         ; $03E751
   RTS                                   ; $03E754
-  incbin "!baserom":$01E755..$01E759    ; $03E755-$03E758 (4 bytes)
+DATA_03E755:
+  incbin "!baserom":$01E755..$01E759    ; $03E755-$03E758 (4 bytes)  read at $03:E75C (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
 
 SMB1_CheckForClimbMTiles:
   JSR SMB1_GetMTileAttrib               ; $03E759  C=1 if A >= climb limit $E702 for its palette group
@@ -12526,7 +12609,10 @@ SMB1_GetMTileAttrib:
   TYA                                   ; $03E777
 CODE_03E778:
   RTS                                   ; $03E778
-  incbin "!baserom":$01E779..$01E781    ; $03E779-$03E780 (8 bytes)
+DATA_03E779:
+  incbin "!baserom":$01E779..$01E77F    ; $03E779-$03E77E (6 bytes)  read at $03:E8BB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03E77F:
+  incbin "!baserom":$01E77F..$01E781    ; $03E77F-$03E780 (2 bytes)  read at $03:E823 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_EnemyToBGCollisionDet:
   LDA.b $29,x                           ; $03E781  enemy vs block buffer: bumped blocks, landing, side walls
@@ -13114,7 +13200,8 @@ SMB1_BBChk_E:
   LDX.b $9E                             ; $03EB8D
   CMP.b #$00                            ; $03EB8F
   RTS                                   ; $03EB91
-  incbin "!baserom":$01EB92..$01EB95    ; $03EB92-$03EB94 (3 bytes)
+DATA_03EB92:
+  incbin "!baserom":$01EB92..$01EB95    ; $03EB92-$03EB94 (3 bytes)  read at $03:E39E (data bank worked out from the routine's other reads), up to the next known address; 2 of 3 bytes read in the emulator
 SMB1_BlockBufferXAdder:
 ; data, 28 bytes (extent guessed); from read at $03EBD9
   incbin "!baserom":$01EB95..$01EBB1    ; $03EB95-$03EBB0 (28 bytes)  read at $03:EBD9 with Y = probe index (0-27)
@@ -14203,7 +14290,7 @@ CODE_03F4C0:
   RTS                                   ; $03F4C3
 DATA_03F4C4:
 ; data, 4 bytes (extent guessed); from read at $03F512
-  incbin "!baserom":$01F4C4..$01F4C8    ; $03F4C4-$03F4C7 (4 bytes)
+  incbin "!baserom":$01F4C4..$01F4C8    ; $03F4C4-$03F4C7 (4 bytes)  read at $03:F512, up to the next known address; not read in the emulator runs
 
 SMB1_DrawExplosion_Fireball:
   LDY.w $0B51,x                         ; $03F4C8  3-frame 2x2 explosion from $F4A4, then fireball state 0
@@ -14276,7 +14363,10 @@ CODE_03F506:
 CODE_03F558:
   STZ.b $33,x                           ; $03F558
   RTS                                   ; $03F55A
-  incbin "!baserom":$01F55B..$01F568    ; $03F55B-$03F567 (13 bytes)
+DATA_03F55B:
+  incbin "!baserom":$01F55B..$01F55F    ; $03F55B-$03F55E (4 bytes)  read at $03:F569 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_03F55F:
+  incbin "!baserom":$01F55F..$01F568    ; $03F55F-$03F567 (9 bytes)  read at $03:F5B0, $03:F5B8, $03:F5C0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 
 SMB1_DrawExplosion_Fireworks:
   TAX                                   ; $03F568  A = frame: 4 large sprites around the firework
@@ -14401,7 +14491,8 @@ SMB1_PlayerGraphicsTable:
 DATA_03F65F:
 ; data, 209 bytes (extent guessed); from read at $03FBA3
   incbin "!baserom":$01F65F..$01F72E    ; $03F65F-$03F72D (207 bytes)
-  incbin "!baserom":$01F72E..$01F730    ; $03F72E-$03F72F (2 bytes)
+DATA_03F72E:
+  incbin "!baserom":$01F72E..$01F730    ; $03F72E-$03F72F (2 bytes)  follows the table at $03:F65F (read at $03:FBA3); no reader of its own found; not read in the emulator runs
 
 SMB1_PlayerGfxHandler:
   LDA.w $0E41                           ; $03F730  blink while injured, death/size-change/swim frames, render, fireball-throw pose, offscreen rows
@@ -14579,7 +14670,8 @@ CODE_03F86F:
   BPL CODE_03F866                       ; $03F875
   JSR SMB1_CopyPlayerOAMTo09E0          ; $03F877
   RTS                                   ; $03F87A
-  incbin "!baserom":$01F87B..$01F881    ; $03F87B-$03F880 (6 bytes)
+DATA_03F87B:
+  incbin "!baserom":$01F87B..$01F881    ; $03F87B-$03F880 (6 bytes)  read at $03:F88F (data bank worked out from the routine's other reads), up to the next known address; 6 of 6 bytes read in the emulator
 
 SMB1_DrawPlayer_Intermediate:
   JSR SMB1_ResetOAM                     ; $03F881  intermediate screen: clears OAM, player at X $B8/Y $D0, enemy preview, Entrance_GameTimerSetup
@@ -15296,7 +15388,7 @@ SMB1_GetMiscOffscreenBits:
   JMP SMB1_GetOffScreenBitsSet          ; $03FDDE
 DATA_03FDE1:
 ; data, 3 bytes (extent guessed); from read at $03FDE6
-  incbin "!baserom":$01FDE1..$01FDE4    ; $03FDE1-$03FDE3 (3 bytes)
+  incbin "!baserom":$01FDE1..$01FDE4    ; $03FDE1-$03FDE3 (3 bytes)  read at $03:FDE6, up to the next known address; 2 of 3 bytes read in the emulator
 
 SMB1_GetProperObjOffset:
   TXA                                   ; $03FDE4  X += $FDC1,y
@@ -15388,7 +15480,14 @@ CODE_03FE67:
   BPL CODE_03FE42                       ; $03FE71
 CODE_03FE73:
   RTS                                   ; $03FE73
-  incbin "!baserom":$01FE74..$01FE82    ; $03FE74-$03FE81 (14 bytes)
+DATA_03FE74:
+  incbin "!baserom":$01FE74..$01FE7D    ; $03FE74-$03FE7C (9 bytes)  read at $03:FEAA (data bank worked out from the routine's other reads), up to the next known address; 5 of 9 bytes read in the emulator
+DATA_03FE7D:
+  incbin "!baserom":$01FE7D..$01FE7E    ; $03FE7D-$03FE7D (1 bytes)  read at $03:FE93 (data bank worked out from the routine's other reads), up to the next known address; 1 of 1 bytes read in the emulator
+DATA_03FE7E:
+  incbin "!baserom":$01FE7E..$01FE80    ; $03FE7E-$03FE7F (2 bytes)  read at $03:FE9A (data bank worked out from the routine's other reads), up to the next known address; 1 of 2 bytes read in the emulator
+DATA_03FE80:
+  incbin "!baserom":$01FE80..$01FE82    ; $03FE80-$03FE81 (2 bytes)  read at $03:FE86 (data bank worked out from the routine's other reads), up to the next known address; 2 of 2 bytes read in the emulator
 
 SMB1_GetYOffscreenBits:
   STX.b $04                             ; $03FE82  bits for rows outside the screen ($FE54 table)
@@ -15609,4 +15708,5 @@ CODE_03FFD4:
   INX                                   ; $03FFFB
   INX                                   ; $03FFFC
   RTS                                   ; $03FFFD
-  incbin "!baserom":$01FFFE..$020000    ; $03FFFE-$03FFFF (2 bytes)
+DATA_03FFFE:
+  incbin "!baserom":$01FFFE..$020000    ; $03FFFE-$03FFFF (2 bytes)  $FF fill

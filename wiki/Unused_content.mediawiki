@@ -256,7 +256,7 @@ Found while sizing the data banks. No traced code or pointer reaches these bytes
 |-
 | Super Mario Bros. 3 || <code>$40:F800</code>, <code>$43:D800</code>, <code>$45:D800</code> || Second halves of sprite blocks whose loaders send only <code>$800</code> bytes. || Yes
 |}
-Candidates with no reader found (not counted as unused): in SMB3, 64 palette-like bytes at <code>$21:F069</code>, text-like bytes at <code>$21:BE62</code> and 149 bytes at <code>$21:8616</code>. (SMB2's <code>$14:B9DC</code>, earlier a candidate, is now shown unused; see below.)
+The text-like bytes at <code>$21:BE62</code> in SMB3, once a candidate, are used: they are two more Toad House messages (the whistle and the “strange and wonderful things” shop).
 
 == Found in the final data pass ==
 The last classification pass found more code and data that nothing reaches. Each was checked to never run or be read during scripted emulator play of the game it belongs to (USA ROM). Selected items; the full list is in the repository's <code>docs/unused_and_hidden.md</code>.
@@ -280,6 +280,14 @@ The last classification pass found more code and data that nothing reaches. Each
 | Super Mario World || banks <code>$30</code>–<code>$35</code> || Unreferenced routines such as clearing all sprite slots, Yoshi walking in from the left, a raised-goal-tape init and two scroll routines in no scroll table; and three blocks of code an existing <code>BRA</code> always skips.
 |-
 | Super Mario World || <code>$37:D7EA</code>–<code>$37:D8A1</code> || Five sprite lists that no level selects.
+|-
+| Super Mario Bros. 3 || <code>$21:BB0C</code>, <code>$21:BFF7</code>, <code>$21:C33B</code>, <code>$21:C494</code> || Old copies of the object attribute tables, split by object group. The game reads merged tables at <code>$21:B047</code>–<code>$21:B3CA</code>; only two of the 20 small tables are still used. Objects <code>$2B</code> and <code>$7D</code> have different values in the old copies.
+|-
+| Super Mario Bros. 3 || <code>$26:CDB3</code>, <code>$27:B228</code> || Leftover battle-mode code (a tile upload, a timer and an object launcher) and two old versions of the backdrop colour flash.
+|-
+| Super Mario Bros. 3 || USA <code>$21:F84A</code>, EUR <code>$21:F84C</code> || A table of 192 rising words that look like graphics addresses, with a pointer list and nine small colour sets. No reader found.
+|-
+| All five games || — || About 80 scraps of 1–15 bytes of unreachable instructions after a return or jump.
 |}
 
 == Checked in the emulator (third round) ==

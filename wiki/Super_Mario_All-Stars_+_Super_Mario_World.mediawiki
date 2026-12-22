@@ -92,9 +92,9 @@ The progress tracker (<code>PROGRESS.md</code>) reports the following figures. T
 |+ Progress snapshot
 ! ROM !! Overall !! Classified bytes !! Named routines
 |-
-| USA || 99.78% || 99.57% || 100.00% (7899 of 7899; 1561 derived)
+| USA || 100.00% || 100.00% || 100.00% (7903 of 7903; 1561 derived)
 |-
-| EUR || 99.78% || 99.56% || 100.00% (7912 of 7912; 1325 derived)
+| EUR || 100.00% || 100.00% || 100.00% (7916 of 7916; 1325 derived)
 |}
 
 "Classified" counts ROM bytes whose role is known (traced code, pointer tables, data with known start and size, and padding). "Named" counts routines with a real name instead of an automatic <code>CODE_xxxxxx</code> label. "Overall" is the mean of the two.

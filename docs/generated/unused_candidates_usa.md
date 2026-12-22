@@ -31,5 +31,4 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$30C578` | `$30C584` | 7 | no | BRA | 0 |
 | `$32AF29` | `$32AF2C` | 2 | yes | RTS | 0 |
 | `$32CE8C` | `$32CE8F` | 2 | yes | RTL | 0 |
-| `$339624` | `$339627` | 3 | no | RTS | 0 |
 | `$30A25C` | `$30A26D` | 8 | no | BRA | 1 |

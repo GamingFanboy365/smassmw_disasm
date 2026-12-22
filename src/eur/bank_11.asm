@@ -1316,7 +1316,7 @@ SMB2_HandleAreaExit:
   JMP SMB2_FadeOutAndEnterArea          ; $118BE3
 DATA_118BE6:
 ; data, 4 bytes (extent guessed); from read at $118CCB
-  incbin "!baserom":$088BE6..$088BEA    ; $118BE6-$118BE9 (4 bytes)
+  incbin "!baserom":$088BE6..$088BEA    ; $118BE6-$118BE9 (4 bytes)  read at $11:8CCB, up to the next known address; not read in the emulator runs
 SMB2_GameOverScreen:
   LDA.b #$1F                            ; $118BEA  $04ED = 2: cursor $078E, Start confirms
   STA.w $04C3                           ; $118BEC
@@ -1638,7 +1638,7 @@ CODE_118EE8:
   JMP SMB2_StartLevelFromCharSelect     ; $118F10
 DATA_118F13:
 ; data, 4 bytes (extent guessed); from read at $118F50
-  incbin "!baserom":$088F13..$088F17    ; $118F13-$118F16 (4 bytes)
+  incbin "!baserom":$088F13..$088F17    ; $118F13-$118F16 (4 bytes)  read at $11:8F50, up to the next known address; not read in the emulator runs
 SMB2_BonusChanceSpin:
   DEC.w $062B                           ; $118F17  spends a coin ($062B), slot reels; matches add lives to $04EE
   STZ.w $0793                           ; $118F1A
@@ -2663,56 +2663,94 @@ DATA_119718:
   incbin "!baserom":$089718..$089770    ; $119718-$11976F (88 bytes)  $FF fill (nothing reads it)
 SMB2_ObjAttr_9780:
   incbin "!baserom":$089770..$089784    ; $119770-$119783 (20 bytes)  object/attribute table, read at $12:98A7, $12:98AD, $12:98B3, $12:98B9, $12:9ADF, $12:9AE9, $12:9B74, $12:9B7D ...; sized by the emulator reads
-  incbin "!baserom":$089784..$089786    ; $119784-$119785 (2 bytes)
+DATA_119784:
+  incbin "!baserom":$089784..$089786    ; $119784-$119785 (2 bytes)  follows the table at $11:9783 (read at $12:9D4B); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9796:
   incbin "!baserom":$089786..$089796    ; $119786-$119795 (16 bytes)  object/attribute table, read at $12:9D69; static bound: Y = ($32-$CB)>>4 (0-15) at $12:9D69
-  incbin "!baserom":$089796..$0897A1    ; $119796-$1197A0 (11 bytes)
+DATA_119796:
+  incbin "!baserom":$089796..$0897A0    ; $119796-$11979F (10 bytes)  follows the table at $11:9786 (read at $12:9D69); no reader of its own found; not read in the emulator runs
+DATA_1197A0:
+  incbin "!baserom":$0897A0..$0897A1    ; $1197A0-$1197A0 (1 bytes)  read at $12:9D34 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_97B1:
   incbin "!baserom":$0897A1..$0897A3    ; $1197A1-$1197A2 (2 bytes)  object/attribute table, read at $12:9D34; sized by the emulator reads
 SMB2_ObjAttr_97B3:
   incbin "!baserom":$0897A3..$0897D0    ; $1197A3-$1197CF (45 bytes)  bases $11:97A6 at $12:A0C6, $11:97AA at $12:A73C, $11:97AC at $12:A741, $11:97AF at $12:A0CD, $11:97B8 at $12:A0D8, $11:97C1 at $12:A0E3, $11:97CA at $12:A132, $11:97CC at $12:A231; each table runs to the next base; the first 3 bytes continue the $11:97A0 table read at $12:9D34
 SMB2_ObjAttr_97E0:
   incbin "!baserom":$0897D0..$0897D8    ; $1197D0-$1197D7 (8 bytes)  object/attribute table, read at $12:A4DA, $12:A4F3; sized by the emulator reads
-  incbin "!baserom":$0897D8..$0897E6    ; $1197D8-$1197E5 (14 bytes)
+DATA_1197D8:
+  incbin "!baserom":$0897D8..$0897DE    ; $1197D8-$1197DD (6 bytes)  follows the table at $11:97D4 (read at $12:A4DA); no reader of its own found; not read in the emulator runs
+DATA_1197DE:
+  incbin "!baserom":$0897DE..$0897E0    ; $1197DE-$1197DF (2 bytes)  read at $12:A76D, $12:A772 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_1197E0:
+  incbin "!baserom":$0897E0..$0897E2    ; $1197E0-$1197E1 (2 bytes)  read at $12:A784 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_1197E2:
+  incbin "!baserom":$0897E2..$0897E4    ; $1197E2-$1197E3 (2 bytes)  read at $12:A7AF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_1197E4:
+  incbin "!baserom":$0897E4..$0897E6    ; $1197E4-$1197E5 (2 bytes)  read at $12:A7B7 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_97F6:
   incbin "!baserom":$0897E6..$0897EA    ; $1197E6-$1197E9 (4 bytes)  object/attribute table, read at $12:A7E1, $12:A8D6; sized by the emulator reads
-  incbin "!baserom":$0897EA..$0897EC    ; $1197EA-$1197EB (2 bytes)
+DATA_1197EA:
+  incbin "!baserom":$0897EA..$0897EC    ; $1197EA-$1197EB (2 bytes)  read at $12:ABDF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_97FC:
   incbin "!baserom":$0897EC..$0897F0    ; $1197EC-$1197EF (4 bytes)  object/attribute table, read at $12:ABDF; sized by the emulator reads
-  incbin "!baserom":$0897F0..$0897F7    ; $1197F0-$1197F6 (7 bytes)
+DATA_1197F0:
+  incbin "!baserom":$0897F0..$0897F6    ; $1197F0-$1197F5 (6 bytes)  follows the table at $11:97EA (read at $12:ABDF); no reader of its own found; not read in the emulator runs
+DATA_1197F6:
+  incbin "!baserom":$0897F6..$0897F7    ; $1197F6-$1197F6 (1 bytes)  read at $12:ABD2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9807:
   incbin "!baserom":$0897F7..$0897FC    ; $1197F7-$1197FB (5 bytes)  object/attribute table, read at $12:ABD2, $12:AC44, $12:AC49; sized by the emulator reads
 SMB2_ObjAttr_980C:
   incbin "!baserom":$0897FC..$08980F    ; $1197FC-$11980E (19 bytes)  bases $11:97FC at $12:AD05, $11:97FE at $12:ADD9, $11:9801 at $12:AD6D, $11:9804 at $12:ADBF, $11:9809 at $12:AEBB, $11:980D at $12:B029; each table runs to the next base
 SMB2_ObjAttr_981F:
   incbin "!baserom":$08980F..$089811    ; $11980F-$119810 (2 bytes)  object/attribute table, read at $12:B053, $12:B05B; sized by the emulator reads
-  incbin "!baserom":$089811..$08981C    ; $119811-$11981B (11 bytes)
+DATA_119811:
+  incbin "!baserom":$089811..$089812    ; $119811-$119811 (1 bytes)  follows the table at $11:9810 (read at $12:B05B); no reader of its own found; not read in the emulator runs
+DATA_119812:
+  incbin "!baserom":$089812..$089814    ; $119812-$119813 (2 bytes)  read at $12:B199, $12:D7FB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_119814:
+  incbin "!baserom":$089814..$089816    ; $119814-$119815 (2 bytes)  read at $12:B19E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_119816:
+  incbin "!baserom":$089816..$089819    ; $119816-$119818 (3 bytes)  read at $12:B180, $12:D7E4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_119819:
+  incbin "!baserom":$089819..$08981C    ; $119819-$11981B (3 bytes)  read at $12:B17A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_982C:
   incbin "!baserom":$08981C..$08981E    ; $11981C-$11981D (2 bytes)  object/attribute table, read at $12:B1FD; sized by the emulator reads
-  incbin "!baserom":$08981E..$089820    ; $11981E-$11981F (2 bytes)
+DATA_11981E:
+  incbin "!baserom":$08981E..$08981F    ; $11981E-$11981E (1 bytes)  follows the table at $11:981C (read at $12:B1FD); no reader of its own found; not read in the emulator runs
+DATA_11981F:
+  incbin "!baserom":$08981F..$089820    ; $11981F-$11981F (1 bytes)  read at $12:B443 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9830:
   incbin "!baserom":$089820..$08982A    ; $119820-$119829 (10 bytes)  object/attribute table, read at $12:B443, $12:B491; sized by the emulator reads
-  incbin "!baserom":$08982A..$08982D    ; $11982A-$11982C (3 bytes)
+DATA_11982A:
+  incbin "!baserom":$08982A..$08982C    ; $11982A-$11982B (2 bytes)  follows the table at $11:9822 (read at $12:B491); no reader of its own found; not read in the emulator runs
+DATA_11982C:
+  incbin "!baserom":$08982C..$08982D    ; $11982C-$11982C (1 bytes)  read at $12:B5C7, $12:B64A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_983D:
   incbin "!baserom":$08982D..$08985D    ; $11982D-$11985C (48 bytes)  object/attribute table, read at $12:B5C7, $12:B64A, $12:B816; sized by the emulator reads
-  incbin "!baserom":$08985D..$08985F    ; $11985D-$11985E (2 bytes)
+DATA_11985D:
+  incbin "!baserom":$08985D..$08985F    ; $11985D-$11985E (2 bytes)  follows the table at $11:985C (read at $12:B816); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_986F:
   incbin "!baserom":$08985F..$08990E    ; $11985F-$11990D (175 bytes)  object/attribute table, read at $12:BEDB; sized by the emulator reads
-  incbin "!baserom":$08990E..$08992B    ; $11990E-$11992A (29 bytes)
+DATA_11990E:
+  incbin "!baserom":$08990E..$08992B    ; $11990E-$11992A (29 bytes)  follows the table at $11:985F (read at $12:BEDB); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_993B:
   incbin "!baserom":$08992B..$089A1D    ; $11992B-$119A1C (242 bytes)  object/attribute table, read at $12:A860, $12:BB3D, $12:BBE4, $12:BEE0, $12:BF9F, $12:BFA3, $12:BFA8, $12:BFAC ...; static bound: object type $90,x (0-$46, 71 types) at $12:BB3D
-  incbin "!baserom":$089A1D..$089A74    ; $119A1D-$119A73 (87 bytes)
+DATA_119A1D:
+  incbin "!baserom":$089A1D..$089A74    ; $119A1D-$119A73 (87 bytes)  follows the table at $11:9983 (read at $12:BFA3, $12:BFA8); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9A84:
   incbin "!baserom":$089A74..$089A99    ; $119A74-$119A98 (37 bytes)  bases $11:9A74 at $12:C1AA, $11:9A7C at $12:C16D, $11:9A83 at $12:C290, $11:9A86 at $12:C29F, $11:9A8D at $12:C2BF, $11:9A95 at $12:C403/$12:C44A; each table runs to the next base; this version has 3 more bytes, with an extra base $11:9A89 read at $12:C2A7
 SMB2_ObjAttr_9AA6:
   incbin "!baserom":$089A99..$089AA1    ; $119A99-$119AA0 (8 bytes)  object/attribute table, read at $15:CCF8; sized by the emulator reads
-  incbin "!baserom":$089AA1..$089AA5    ; $119AA1-$119AA4 (4 bytes)
+DATA_119AA1:
+  incbin "!baserom":$089AA1..$089AA5    ; $119AA1-$119AA4 (4 bytes)  follows the table at $11:9A99 (read at $15:CCF8); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9AB2:
   incbin "!baserom":$089AA5..$089AAD    ; $119AA5-$119AAC (8 bytes)  object/attribute table, read at $12:C508, $12:C50D, $12:C51E, $12:C523; sized by the emulator reads
-  incbin "!baserom":$089AAD..$089AAE    ; $119AAD-$119AAD (1 bytes)
+DATA_119AAD:
+  incbin "!baserom":$089AAD..$089AAE    ; $119AAD-$119AAD (1 bytes)  read at $12:C4F5 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9ABB:
   incbin "!baserom":$089AAE..$089AB2    ; $119AAE-$119AB1 (4 bytes)  object/attribute table, read at $12:C4F5, $12:C811, $12:C9E4, $12:CA2A, $12:CB3F; sized by the emulator reads
-  incbin "!baserom":$089AB2..$089AC1    ; $119AB2-$119AC0 (15 bytes)
+DATA_119AB2:
+  incbin "!baserom":$089AB2..$089AC1    ; $119AB2-$119AC0 (15 bytes)  follows the table at $11:9AB1 (read at $12:C9E4, $12:CA2A, $12:CB3F); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9ACE:
   incbin "!baserom":$089AC1..$089B03    ; $119AC1-$119B02 (66 bytes)  bases $11:9AC1 at $12:CB1D, $11:9ACD at $12:CB23, $11:9AD9 at $12:CD30, $11:9ADD at $12:CDD7, $11:9ADE-$11:9AE0 at $12:CDF0/$12:CE0D/$12:CE26, $11:9AE4 at $12:D126, $11:9AE5 at $12:D17E, $11:9AE7/$11:9AEB/$11:9AEF at $12:D231/$12:D23A/$12:D241, $11:9AF3/$11:9AF5/$11:9AF7/$11:9AF9 at $12:D29F/$12:D2A4/$12:D28A/$12:D28F, $11:9AFB at $12:D307, $11:9AFF at $12:D313, $11:9B02 at $12:D6EF; each table runs to the next base
 SMB2_ObjAttr_9B10:
@@ -2721,53 +2759,81 @@ SMB2_ObjAttr_9B14:
   incbin "!baserom":$089B07..$089B36    ; $119B07-$119B35 (47 bytes)  bases $11:9B07 at $12:D7F5, $11:9B09 at $12:D7E9, $11:9B0A at $12:D84A, $11:9B0D at $12:DAE5, $11:9B11 at $12:DAEA, $11:9B15 at $12:DAD8, $11:9B1D at $12:DB79, $11:9B30/$11:9B33 at $14:E787/$14:E78F; each table runs to the next base; this version is 13 bytes longer (the bases up to $11:9B1D move, $11:9B30/$11:9B33 stay)
 SMB2_ObjAttr_9B36:
   incbin "!baserom":$089B36..$089B37    ; $119B36-$119B36 (1 bytes)  object/attribute table, read at $14:E8F5; sized by the emulator reads
-  incbin "!baserom":$089B37..$089B39    ; $119B37-$119B38 (2 bytes)
+DATA_119B37:
+  incbin "!baserom":$089B37..$089B39    ; $119B37-$119B38 (2 bytes)  follows the table at $11:9B36 (read at $14:E8F5); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9B39:
   incbin "!baserom":$089B39..$089B3A    ; $119B39-$119B39 (1 bytes)  object/attribute table, read at $14:E8FD; sized by the emulator reads
-  incbin "!baserom":$089B3A..$089B3D    ; $119B3A-$119B3C (3 bytes)
+DATA_119B3A:
+  incbin "!baserom":$089B3A..$089B3C    ; $119B3A-$119B3B (2 bytes)  follows the table at $11:9B39 (read at $14:E8FD); no reader of its own found; not read in the emulator runs
+DATA_119B3C:
+  incbin "!baserom":$089B3C..$089B3D    ; $119B3C-$119B3C (1 bytes)  read at $12:F966, $13:F13C, $15:813A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B3D:
   incbin "!baserom":$089B3D..$089B3E    ; $119B3D-$119B3D (1 bytes)  object/attribute table, read at $13:F13C, $14:F0F0, $15:813A; sized by the emulator reads
-  incbin "!baserom":$089B3E..$089B3F    ; $119B3E-$119B3E (1 bytes)
+DATA_119B3E:
+  incbin "!baserom":$089B3E..$089B3F    ; $119B3E-$119B3E (1 bytes)  read at $13:F158, $13:F169, $13:F16F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B3F:
   incbin "!baserom":$089B3F..$089B40    ; $119B3F-$119B3F (1 bytes)  object/attribute table, read at $12:8025, $12:8129; sized by the emulator reads
-  incbin "!baserom":$089B40..$089B47    ; $119B40-$119B46 (7 bytes)
+DATA_119B40:
+  incbin "!baserom":$089B40..$089B45    ; $119B40-$119B44 (5 bytes)  follows the table at $11:9B3F (read at $12:8025, $12:8129); no reader of its own found; not read in the emulator runs
+DATA_119B45:
+  incbin "!baserom":$089B45..$089B47    ; $119B45-$119B46 (2 bytes)  read at $12:8118 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B47:
   incbin "!baserom":$089B47..$089B4F    ; $119B47-$119B4E (8 bytes)  object/attribute table, read at $12:8118, $12:8153; sized by the emulator reads
-  incbin "!baserom":$089B4F..$089B50    ; $119B4F-$119B4F (1 bytes)
+DATA_119B4F:
+  incbin "!baserom":$089B4F..$089B50    ; $119B4F-$119B4F (1 bytes)  follows the table at $11:9B4D (read at $12:8153); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9B50:
   incbin "!baserom":$089B50..$089B5C    ; $119B50-$119B5B (12 bytes)  object/attribute table, read at $12:819D, $12:E460; sized by the emulator reads
-  incbin "!baserom":$089B5C..$089B62    ; $119B5C-$119B61 (6 bytes)
+DATA_119B5C:
+  incbin "!baserom":$089B5C..$089B5E    ; $119B5C-$119B5D (2 bytes)  read at $12:81FB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_119B5E:
+  incbin "!baserom":$089B5E..$089B60    ; $119B5E-$119B5F (2 bytes)  read at $12:8203, $12:820C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_119B60:
+  incbin "!baserom":$089B60..$089B62    ; $119B60-$119B61 (2 bytes)  read at $12:8226, $12:822F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B62:
   incbin "!baserom":$089B62..$089B74    ; $119B62-$119B73 (18 bytes)  object/attribute table, read at $12:826F, $12:8312, $12:8391, $12:83C6, $12:83CA, $12:8419; sized by the emulator reads
-  incbin "!baserom":$089B74..$089B79    ; $119B74-$119B78 (5 bytes)
+DATA_119B74:
+  incbin "!baserom":$089B74..$089B79    ; $119B74-$119B78 (5 bytes)  follows the table at $11:9B6F (read at $12:8419); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9B79:
   incbin "!baserom":$089B79..$089B7C    ; $119B79-$119B7B (3 bytes)  object/attribute table, read at $12:8437; sized by the emulator reads
-  incbin "!baserom":$089B7C..$089B82    ; $119B7C-$119B81 (6 bytes)
+DATA_119B7C:
+  incbin "!baserom":$089B7C..$089B82    ; $119B7C-$119B81 (6 bytes)  read at $12:852D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B82:
   incbin "!baserom":$089B82..$089B84    ; $119B82-$119B83 (2 bytes)  object/attribute table, read at $12:852D; sized by the emulator reads
-  incbin "!baserom":$089B84..$089B87    ; $119B84-$119B86 (3 bytes)
+DATA_119B84:
+  incbin "!baserom":$089B84..$089B87    ; $119B84-$119B86 (3 bytes)  read at $12:8522 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B87:
   incbin "!baserom":$089B87..$089B88    ; $119B87-$119B87 (1 bytes)  object/attribute table, read at $12:8522; sized by the emulator reads
-  incbin "!baserom":$089B88..$089B8A    ; $119B88-$119B89 (2 bytes)
+DATA_119B88:
+  incbin "!baserom":$089B88..$089B8A    ; $119B88-$119B89 (2 bytes)  read at $12:850E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B8A:
   incbin "!baserom":$089B8A..$089B9A    ; $119B8A-$119B99 (16 bytes)  object/attribute table, read at $12:866E, $12:867D, $12:8688, $12:8697, $12:869C; sized by the emulator reads
-  incbin "!baserom":$089B9A..$089B9D    ; $119B9A-$119B9C (3 bytes)
+DATA_119B9A:
+  incbin "!baserom":$089B9A..$089B9C    ; $119B9A-$119B9B (2 bytes)  read at $12:8617 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_119B9C:
+  incbin "!baserom":$089B9C..$089B9D    ; $119B9C-$119B9C (1 bytes)  read at $13:F9A2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9B9D:
   incbin "!baserom":$089B9D..$089B9F    ; $119B9D-$119B9E (2 bytes)  object/attribute table, read at $13:F9A2; sized by the emulator reads
-  incbin "!baserom":$089B9F..$089BA4    ; $119B9F-$119BA3 (5 bytes)
+DATA_119B9F:
+  incbin "!baserom":$089B9F..$089BA4    ; $119B9F-$119BA3 (5 bytes)  read at $12:8752 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BA4:
   incbin "!baserom":$089BA4..$089BA5    ; $119BA4-$119BA4 (1 bytes)  object/attribute table, read at $12:8752; sized by the emulator reads
-  incbin "!baserom":$089BA5..$089BAE    ; $119BA5-$119BAD (9 bytes)
+DATA_119BA5:
+  incbin "!baserom":$089BA5..$089BAD    ; $119BA5-$119BAC (8 bytes)  follows the table at $11:9B9F (read at $12:8752); no reader of its own found; not read in the emulator runs
+DATA_119BAD:
+  incbin "!baserom":$089BAD..$089BAE    ; $119BAD-$119BAD (1 bytes)  read at $12:8EDD (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BAE:
 ; data, 4075 bytes (extent guessed); from read at $12AF82
   incbin "!baserom":$089BAE..$089BBA    ; $119BAE-$119BB9 (12 bytes)  object/attribute table, read at $12:88A1, $12:88EE, $12:8BBF, $12:8BC6, $12:8C11, $12:8EDD, $13:FA02, $13:FA09; sized by the emulator reads
-  incbin "!baserom":$089BBA..$089BBB    ; $119BBA-$119BBA (1 bytes)
+DATA_119BBA:
+  incbin "!baserom":$089BBA..$089BBB    ; $119BBA-$119BBA (1 bytes)  read at $12:8C1C, $12:8C26, $13:F9C1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BBB:
   incbin "!baserom":$089BBB..$089BBD    ; $119BBB-$119BBC (2 bytes)  object/attribute table, read at $12:8C1C, $12:8C26, $13:F9C1, $13:F9CB; sized by the emulator reads
-  incbin "!baserom":$089BBD..$089BBE    ; $119BBD-$119BBD (1 bytes)
+DATA_119BBD:
+  incbin "!baserom":$089BBD..$089BBE    ; $119BBD-$119BBD (1 bytes)  read at $12:8C88 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjAttr_9BBE:
   incbin "!baserom":$089BBE..$089BBF    ; $119BBE-$119BBE (1 bytes)  object/attribute table, read at $12:8C88; sized by the emulator reads
-  incbin "!baserom":$089BBF..$089BC1    ; $119BBF-$119BC0 (2 bytes)
+DATA_119BBF:
+  incbin "!baserom":$089BBF..$089BC1    ; $119BBF-$119BC0 (2 bytes)  follows the table at $11:9BBD (read at $12:8C88); no reader of its own found; not read in the emulator runs
 SMB2_ObjAttr_9BC1:
   incbin "!baserom":$089BC1..$089C17    ; $119BC1-$119C16 (86 bytes)  object/attribute table, read at $12:8CFF, $12:8D14, $12:8D71, $12:8D7F, $12:8D98; static bound: X = ((0/$0535>>2)+1)*2*8, 4 groups of up to 8 words at $12:8D98; static bound: words by X 0-6 at $12:8D7F; static bound: words by X 0-6 at $12:8D71; static bound: ADC,y at $12:8D14; static bound: ADC,y at $12:8CFF
 SMB2_EndingNMIBufferPtrs:
@@ -2776,7 +2842,8 @@ SMB2_EndingVRAMBuffer1:
   incbin "!baserom":$089C2D..$08A3EC    ; $119C2D-$11A3EB (1983 bytes)  same bytes as USA; USA: VRAM strip list for SMB2_NMI_UploadIndirectBuffer ($11:952D), parsed to its $80+ end at $11:A3EB
 SMB2_EndingActorInit:
   incbin "!baserom":$08A3EC..$08A428    ; $11A3EC-$11A427 (60 bytes)  same bytes as USA; USA: six 10-byte tables ($A3EC/$A3F6/$A400/$A40A/$A414/$A41E) copied to $28/$32/$3C/$46/$85/$64 at $12:925C (X 9-0)
-  incbin "!baserom":$08A428..$08A42B    ; $11A428-$11A42A (3 bytes)
+DATA_11A428:
+  incbin "!baserom":$08A428..$08A42B    ; $11A428-$11A42A (3 bytes)  follows the table at $11:A427 (read at $12:9124); no reader of its own found; not read in the emulator runs
 SMB2_EndingActorYOffset:
   incbin "!baserom":$08A42B..$08A435    ; $11A42B-$11A434 (10 bytes)  same bytes as USA; USA: indexed by $8E at $12:93F4
 SMB2_EndingActorTiles:
@@ -2810,13 +2877,20 @@ SMB2_PageMapLo:
 SMB2_PageMapHi:
 ; data, 62 bytes (extent guessed); from read at $12A2FB
   incbin "!baserom":$08ABAD..$08ABB7    ; $11ABAD-$11ABB6 (10 bytes)  same bytes as USA $11AB25; USA: read at $12:A56C by page $04F0,x (0-9)
-  incbin "!baserom":$08ABB7..$08ABB9    ; $11ABB7-$11ABB8 (2 bytes)
+DATA_11ABB7:
+  incbin "!baserom":$08ABB7..$08ABB9    ; $11ABB7-$11ABB8 (2 bytes)  read at $12:DE22 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_PlayerPhysics_AB31:
   incbin "!baserom":$08ABB9..$08ABBD    ; $11ABB9-$11ABBC (4 bytes)  player physics table, read at $12:DE53; sized by the emulator reads
-  incbin "!baserom":$08ABBD..$08ABC1    ; $11ABBD-$11ABC0 (4 bytes)
+DATA_11ABBD:
+  incbin "!baserom":$08ABBD..$08ABC1    ; $11ABBD-$11ABC0 (4 bytes)  follows the table at $11:ABB9 (read at $12:DE53); no reader of its own found; not read in the emulator runs
 SMB2_PlayerPhysics_AB39:
   incbin "!baserom":$08ABC1..$08ABC5    ; $11ABC1-$11ABC4 (4 bytes)  player physics table, read at $12:DE61; sized by the emulator reads
-  incbin "!baserom":$08ABC5..$08ABCD    ; $11ABC5-$11ABCC (8 bytes)
+DATA_11ABC5:
+  incbin "!baserom":$08ABC5..$08ABC9    ; $11ABC5-$11ABC8 (4 bytes)  follows the table at $11:ABC1 (read at $12:DE61); no reader of its own found; not read in the emulator runs
+DATA_11ABC9:
+  incbin "!baserom":$08ABC9..$08ABCB    ; $11ABC9-$11ABCA (2 bytes)  read at $12:E149 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_11ABCB:
+  incbin "!baserom":$08ABCB..$08ABCD    ; $11ABCB-$11ABCC (2 bytes)  read at $12:E21A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_PlayerPhysics_AB45:
   incbin "!baserom":$08ABCD..$08ABCF    ; $11ABCD-$11ABCE (2 bytes)  player physics table, read at $12:E3CA; sized by the emulator reads
 SMB2_PlayerInitVars:
@@ -2848,39 +2922,50 @@ SMB2_MetatileGroups:
   incbin "!baserom":$08ADF4..$08B5F4    ; $11ADF4-$11B5F3 (2048 bytes)  EUR (USA $11:AD6C): targets of $11:ADEC/$11:ADF0: groups at $ADF4/$AFF4/$B1F4/$B3F4, 512 bytes each; USA: 4 groups x 64 metatiles x 8 bytes (4 tile words), [$00],y with y = (tile & $3F)*8 at $14:ECF5
 SMB2_ObjDraw_B56C:
   incbin "!baserom":$08B5F4..$08B5FA    ; $11B5F4-$11B5F9 (6 bytes)  object drawing table, read at $12:E530; sized by the emulator reads
-  incbin "!baserom":$08B5FA..$08B5FB    ; $11B5FA-$11B5FA (1 bytes)
+DATA_11B5FA:
+  incbin "!baserom":$08B5FA..$08B5FB    ; $11B5FA-$11B5FA (1 bytes)  follows the table at $11:B5F3 (read at $12:E530); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B573:
   incbin "!baserom":$08B5FB..$08B6F0    ; $11B5FB-$11B6EF (245 bytes)  object drawing table, read at $12:E53B; sized by the emulator reads
-  incbin "!baserom":$08B6F0..$08B6F6    ; $11B6F0-$11B6F5 (6 bytes)
+DATA_11B6F0:
+  incbin "!baserom":$08B6F0..$08B6F6    ; $11B6F0-$11B6F5 (6 bytes)  follows the table at $11:996E (read at $12:C06F); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B66E:
   incbin "!baserom":$08B6F6..$08B720    ; $11B6F6-$11B71F (42 bytes)  object drawing table, read at $12:E938, $12:E942, $12:E975, $12:E985, $12:E995, $12:EA1E, $12:EA24, $12:EA2A ...; sized by the emulator reads
-  incbin "!baserom":$08B720..$08B721    ; $11B720-$11B720 (1 bytes)
+DATA_11B720:
+  incbin "!baserom":$08B720..$08B721    ; $11B720-$11B720 (1 bytes)  read at $12:EAB9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B699:
   incbin "!baserom":$08B721..$08B722    ; $11B721-$11B721 (1 bytes)  object drawing table, read at $12:EAB9; sized by the emulator reads
-  incbin "!baserom":$08B722..$08B723    ; $11B722-$11B722 (1 bytes)
+DATA_11B722:
+  incbin "!baserom":$08B722..$08B723    ; $11B722-$11B722 (1 bytes)  read at $12:EACC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B69B:
   incbin "!baserom":$08B723..$08B727    ; $11B723-$11B726 (4 bytes)  object drawing table, read at $12:EACC, $12:EB1A; sized by the emulator reads
 SMB2_SingleTileObjectTiles:
   incbin "!baserom":$08B727..$08B737    ; $11B727-$11B736 (16 bytes)  same bytes as USA $11B69F; USA: read at $12:EBAB by $050F = object low nibble (0-$0F)
-  incbin "!baserom":$08B737..$08B73A    ; $11B737-$11B739 (3 bytes)
+DATA_11B737:
+  incbin "!baserom":$08B737..$08B73A    ; $11B737-$11B739 (3 bytes)  follows the table at $11:B736 (read at $12:EC09); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6B2:
   incbin "!baserom":$08B73A..$08B73C    ; $11B73A-$11B73B (2 bytes)  object drawing table, read at $12:EC49; sized by the emulator reads
-  incbin "!baserom":$08B73C..$08B74B    ; $11B73C-$11B74A (15 bytes)
+DATA_11B73C:
+  incbin "!baserom":$08B73C..$08B74B    ; $11B73C-$11B74A (15 bytes)  follows the table at $11:B73A (read at $12:EC49); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6C3:
   incbin "!baserom":$08B74B..$08B765    ; $11B74B-$11B764 (26 bytes)  object drawing table, read at $12:ED3F, $12:ED4B, $12:ED59, $12:ED67, $12:ED7C, $12:ED8A, $12:ED9F; sized by the emulator reads
-  incbin "!baserom":$08B765..$08B767    ; $11B765-$11B766 (2 bytes)
+DATA_11B765:
+  incbin "!baserom":$08B765..$08B767    ; $11B765-$11B766 (2 bytes)  follows the table at $11:B762 (read at $12:ED9F); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6DF:
   incbin "!baserom":$08B767..$08B76F    ; $11B767-$11B76E (8 bytes)  object drawing table, read at $12:EE55, $12:EE6B, $12:EE82; sized by the emulator reads
-  incbin "!baserom":$08B76F..$08B775    ; $11B76F-$11B774 (6 bytes)
+DATA_11B76F:
+  incbin "!baserom":$08B76F..$08B775    ; $11B76F-$11B774 (6 bytes)  follows the table at $11:B76C (read at $12:EE82); no reader of its own found; not read in the emulator runs
 SMB2_ObjDraw_B6ED:
   incbin "!baserom":$08B775..$08B79C    ; $11B775-$11B79B (39 bytes)  object drawing table, read at $12:EF36, $12:EF49, $12:EF5C, $12:EFAD, $12:EFB8; sized by the emulator reads
-  incbin "!baserom":$08B79C..$08B79E    ; $11B79C-$11B79D (2 bytes)
+DATA_11B79C:
+  incbin "!baserom":$08B79C..$08B79E    ; $11B79C-$11B79D (2 bytes)  read at $12:EFD8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B716:
   incbin "!baserom":$08B79E..$08B7A1    ; $11B79E-$11B7A0 (3 bytes)  object drawing table, read at $12:EFD8; sized by the emulator reads
-  incbin "!baserom":$08B7A1..$08B7A3    ; $11B7A1-$11B7A2 (2 bytes)
+DATA_11B7A1:
+  incbin "!baserom":$08B7A1..$08B7A3    ; $11B7A1-$11B7A2 (2 bytes)  read at $12:EFE8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B71B:
   incbin "!baserom":$08B7A3..$08B7A6    ; $11B7A3-$11B7A5 (3 bytes)  object drawing table, read at $12:EFE8; sized by the emulator reads
-  incbin "!baserom":$08B7A6..$08B7A8    ; $11B7A6-$11B7A7 (2 bytes)
+DATA_11B7A6:
+  incbin "!baserom":$08B7A6..$08B7A8    ; $11B7A6-$11B7A7 (2 bytes)  read at $12:EFF8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_ObjDraw_B720:
   incbin "!baserom":$08B7A8..$08B7B9    ; $11B7A8-$11B7B8 (17 bytes)  object drawing table, read at $12:EFF8, $12:F04F, $12:F063; sized by the emulator reads
 SMB2_GroundEdgeReplace:
@@ -2982,35 +3067,50 @@ SMB2_CharSelectTileB:
   incbin "!baserom":$08CAC2..$08CAC6    ; $11CAC2-$11CAC5 (4 bytes)  same bytes as USA $11C9F8; USA: by $8F at $14:D218
 SMB2_NMIBuffer_C9FC:
   incbin "!baserom":$08CAC6..$08CBBD    ; $11CAC6-$11CBBC (247 bytes)  same bytes as USA $11C9FC; USA: strip list 5 of $11:C1D0 (list 7 starts inside it at $11:CAAA), to its terminator at $11:CAF2
-  incbin "!baserom":$08CBBD..$08CBC1    ; $11CBBD-$11CBC0 (4 bytes)
+DATA_11CBBD:
+  incbin "!baserom":$08CBBD..$08CBBF    ; $11CBBD-$11CBBE (2 bytes)  follows the table at $11:CAC2 (read at $14:D21B); no reader of its own found; not read in the emulator runs
+DATA_11CBBF:
+  incbin "!baserom":$08CBBF..$08CBC1    ; $11CBBF-$11CBC0 (2 bytes)  read at $11:8F74 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CAF7:
   incbin "!baserom":$08CBC1..$08CBC3    ; $11CBC1-$11CBC2 (2 bytes)  table, read at $11:9087; sized by the emulator reads
-  incbin "!baserom":$08CBC3..$08CBC7    ; $11CBC3-$11CBC6 (4 bytes)
+DATA_11CBC3:
+  incbin "!baserom":$08CBC3..$08CBC5    ; $11CBC3-$11CBC4 (2 bytes)  read at $11:9027 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_11CBC5:
+  incbin "!baserom":$08CBC5..$08CBC6    ; $11CBC5-$11CBC5 (1 bytes)  read at $15:A248 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_11CBC6:
+  incbin "!baserom":$08CBC6..$08CBC7    ; $11CBC6-$11CBC6 (1 bytes)  read at $15:A21B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CAFD:
   incbin "!baserom":$08CBC7..$08CBCB    ; $11CBC7-$11CBCA (4 bytes)  table, read at $12:85BF, $12:DE79; sized by the emulator reads
-  incbin "!baserom":$08CBCB..$08CBCC    ; $11CBCB-$11CBCB (1 bytes)
+DATA_11CBCB:
+  incbin "!baserom":$08CBCB..$08CBCC    ; $11CBCB-$11CBCB (1 bytes)  follows the table at $11:CBC7 (read at $12:85BF, $12:DE79); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB02:
   incbin "!baserom":$08CBCC..$08CBCD    ; $11CBCC-$11CBCC (1 bytes)  table, read at $12:DE79; sized by the emulator reads
-  incbin "!baserom":$08CBCD..$08CBD1    ; $11CBCD-$11CBD0 (4 bytes)
+DATA_11CBCD:
+  incbin "!baserom":$08CBCD..$08CBD1    ; $11CBCD-$11CBD0 (4 bytes)  read at $12:84AD (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CB07:
   incbin "!baserom":$08CBD1..$08CBD5    ; $11CBD1-$11CBD4 (4 bytes)  table, read at $12:8163, $12:86AE, $12:DE79; sized by the emulator reads
-  incbin "!baserom":$08CBD5..$08CBD8    ; $11CBD5-$11CBD7 (3 bytes)
+DATA_11CBD5:
+  incbin "!baserom":$08CBD5..$08CBD8    ; $11CBD5-$11CBD7 (3 bytes)  follows the table at $11:CBCD (read at $12:84AD); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB0E:
   incbin "!baserom":$08CBD8..$08CC14    ; $11CBD8-$11CC13 (60 bytes)  table, read at $13:F908; sized by the emulator reads
-  incbin "!baserom":$08CC14..$08CC20    ; $11CC14-$11CC1F (12 bytes)
+DATA_11CC14:
+  incbin "!baserom":$08CC14..$08CC20    ; $11CC14-$11CC1F (12 bytes)  follows the table at $11:CBD8 (read at $13:F908); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB56:
   incbin "!baserom":$08CC20..$08CC5C    ; $11CC20-$11CC5B (60 bytes)  table, read at $13:F92E; sized by the emulator reads
-  incbin "!baserom":$08CC5C..$08CC68    ; $11CC5C-$11CC67 (12 bytes)
+DATA_11CC5C:
+  incbin "!baserom":$08CC5C..$08CC68    ; $11CC5C-$11CC67 (12 bytes)  follows the table at $11:CC20 (read at $13:F92E); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CB9E:
 ; data, 80 bytes (extent guessed); from read at $12FA8D
   incbin "!baserom":$08CC68..$08CCB8    ; $11CC68-$11CCB7 (80 bytes)  table, read at $12:E0E2, $12:FA8D, $14:E0A0; sized by the emulator reads
 DATA_11CCB8:
 ; data, 371 bytes (extent guessed); from read at $14E0A0
   incbin "!baserom":$08CCB8..$08CCB9    ; $11CCB8-$11CCB8 (1 bytes)
-  incbin "!baserom":$08CCB9..$08CCBB    ; $11CCB9-$11CCBA (2 bytes)
+DATA_11CCB9:
+  incbin "!baserom":$08CCB9..$08CCBB    ; $11CCB9-$11CCBA (2 bytes)  follows the table at $11:CCB8 (read at $12:E0E2, $14:E0A0); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CBF1:
   incbin "!baserom":$08CCBB..$08CCBE    ; $11CCBB-$11CCBD (3 bytes)  table, read at $12:8149, $14:E11A, $14:E12D; sized by the emulator reads
-  incbin "!baserom":$08CCBE..$08CCCD    ; $11CCBE-$11CCCC (15 bytes)
+DATA_11CCBE:
+  incbin "!baserom":$08CCBE..$08CCCD    ; $11CCBE-$11CCCC (15 bytes)  follows the table at $11:CCBB (read at $12:8149); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CC03:
   incbin "!baserom":$08CCCD..$08CD0F    ; $11CCCD-$11CD0E (66 bytes)  table, read at $12:9A00, $14:E16A, $14:E4C2, $14:E5D0, $14:E5F0; sized by the emulator reads
 SMB2_Tbl11_CC45:
@@ -3024,16 +3124,19 @@ SMB2_Tbl11_CD1A:
 SMB2_Tbl11_CD61:
 ; data, 114 bytes (extent guessed); from read at $12FAA9
   incbin "!baserom":$08CE2B..$08CE75    ; $11CE2B-$11CE74 (74 bytes)  table, read at $12:FAA9, $13:F9A7; sized by the emulator reads
-  incbin "!baserom":$08CE75..$08CE76    ; $11CE75-$11CE75 (1 bytes)
+DATA_11CE75:
+  incbin "!baserom":$08CE75..$08CE76    ; $11CE75-$11CE75 (1 bytes)  follows the table at $11:CE72 (read at $13:F9A7); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CDAC:
   incbin "!baserom":$08CE76..$08CE9D    ; $11CE76-$11CE9C (39 bytes)  table, read at $11:8D44, $11:8D5E, $11:8D64, $11:8D6A, $12:FAC4, $13:F9A7; static bound: warp destination world, Y = world $0635 (0-6) at $11:8D44; static bound: words, Y = (warp world - 3)*2 (worlds 3-6) at $11:8D5E; static bound: words, same Y at $11:8D64; static bound: words, same Y at $11:8D6A
 DATA_11CE9D:
 ; data, 157 bytes (extent guessed); from read at $12FAC4
   incbin "!baserom":$08CE9D..$08CF0A    ; $11CE9D-$11CF09 (109 bytes)
-  incbin "!baserom":$08CF0A..$08CF12    ; $11CF0A-$11CF11 (8 bytes)
+DATA_11CF0A:
+  incbin "!baserom":$08CF0A..$08CF12    ; $11CF0A-$11CF11 (8 bytes)  read at $12:A277 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB2_Tbl11_CE48:
   incbin "!baserom":$08CF12..$08CF31    ; $11CF12-$11CF30 (31 bytes)  table, read at $14:E45B, $14:E463; sized by the emulator reads
-  incbin "!baserom":$08CF31..$08CF32    ; $11CF31-$11CF31 (1 bytes)
+DATA_11CF31:
+  incbin "!baserom":$08CF31..$08CF32    ; $11CF31-$11CF31 (1 bytes)  follows the table at $11:CF22 (read at $14:E463); no reader of its own found; not read in the emulator runs
 SMB2_Tbl11_CE68:
   incbin "!baserom":$08CF32..$08CF3A    ; $11CF32-$11CF39 (8 bytes)  table, read at $13:F01A, $13:F021, $13:F028, $13:F512, $13:F51C, $14:D05A, $14:D061, $14:D068 ...; static bound: colour words, X = 0 or 4 at $14:D05A; static bound: X = 0 or 4 at $14:D061; static bound: X = 0 or 4 at $14:D068; static bound: X = 0 or 4 at $14:D06F; static bound: X = 2 or 4 at $14:D0DF; static bound: X = area $0535 (0-9) at $13:F512; static bound: X = area $0535 (0-9) at $13:F51C
 DATA_11CF3A:

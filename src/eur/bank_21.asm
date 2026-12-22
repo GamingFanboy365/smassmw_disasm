@@ -26,35 +26,48 @@ DATA_21821E:
   incbin "!baserom":$10821E..$10821F    ; $21821E-$21821E (1 bytes)  read at $20:9FC4; emulator reads ($20:9DCB, $20:9FC4, $27:8E8B) reach +0
 DATA_21821F:
   incbin "!baserom":$10821F..$108234    ; $21821F-$218233 (21 bytes)  read at $20:9FC9; emulator reads ($20:9DCB, $20:9FC4, $20:9FC9 ...) reach +20
-  incbin "!baserom":$108234..$10823C    ; $218234-$21823B (8 bytes)
+DATA_218234:
+  incbin "!baserom":$108234..$10823C    ; $218234-$21823B (8 bytes)  follows the table at $21:821F (read at $20:9FC9, $27:8E90); no reader of its own found; not read in the emulator runs
 DATA_21823C:
 ; data, 16 bytes (extent guessed); from read at $209E7B
   incbin "!baserom":$10823C..$10824C    ; $21823C-$21824B (16 bytes)  read at $20:8A96, $20:9E7B, $20:9F3C ...; emulator reads ($20:8A96, $20:9B4C, $20:9E7B ...) reach +15
 DATA_21824C:
 ; data, 1947 bytes (extent guessed); from read at $209E80
   incbin "!baserom":$10824C..$10848B    ; $21824C-$21848A (575 bytes)  read at $20:8A9B, $20:9E80, $20:9F43 ...; emulator reads ($20:8A9B, $20:9B51, $20:9E80 ...) reach +574
-  incbin "!baserom":$10848B..$108490    ; $21848B-$21848F (5 bytes)
+DATA_21848B:
+  incbin "!baserom":$10848B..$108490    ; $21848B-$21848F (5 bytes)  follows the table at $21:8462 (read at $27:861F); no reader of its own found; not read in the emulator runs
 DATA_218490:
   incbin "!baserom":$108490..$1084B9    ; $218490-$2184B8 (41 bytes)  read by $27:8609 (emulator), $21:8490-$21:84B8
-  incbin "!baserom":$1084B9..$1084BE    ; $2184B9-$2184BD (5 bytes)
+DATA_2184B9:
+  incbin "!baserom":$1084B9..$1084BE    ; $2184B9-$2184BD (5 bytes)  follows the table at $21:8490 (read at $27:8609); no reader of its own found; not read in the emulator runs
 DATA_2184BE:
   incbin "!baserom":$1084BE..$1084D8    ; $2184BE-$2184D7 (26 bytes)  read by $27:8553, $27:8783, $27:8789 ... (emulator), $21:84BE-$21:84D7
-  incbin "!baserom":$1084D8..$1084E6    ; $2184D8-$2184E5 (14 bytes)
+DATA_2184D8:
+  incbin "!baserom":$1084D8..$1084DC    ; $2184D8-$2184DB (4 bytes)  follows the table at $21:84D0 (read at $27:8853); no reader of its own found; not read in the emulator runs
+DATA_2184DC:
+  incbin "!baserom":$1084DC..$1084E6    ; $2184DC-$2184E5 (10 bytes)  read at $27:8903 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_2184E6:
   incbin "!baserom":$1084E6..$1084F7    ; $2184E6-$2184F6 (17 bytes)  read by $27:80B9 (emulator), $21:84E6-$21:84F6
-  incbin "!baserom":$1084F7..$1084F8    ; $2184F7-$2184F7 (1 bytes)
+DATA_2184F7:
+  incbin "!baserom":$1084F7..$1084F8    ; $2184F7-$2184F7 (1 bytes)  follows the table at $21:84E6 (read at $27:80B9); no reader of its own found; not read in the emulator runs
 DATA_2184F8:
   incbin "!baserom":$1084F8..$108580    ; $2184F8-$21857F (136 bytes)  read by $27:80C5 (emulator), $21:84F8-$21:857F
-  incbin "!baserom":$108580..$108595    ; $218580-$218594 (21 bytes)
+DATA_218580:
+  incbin "!baserom":$108580..$108588    ; $218580-$218587 (8 bytes)  follows the table at $21:84F8 (read at $27:80C5); no reader of its own found; not read in the emulator runs
+DATA_218588:
+  incbin "!baserom":$108588..$108595    ; $218588-$218594 (13 bytes)  read at $27:8165 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_218595:
   incbin "!baserom":$108595..$1085B3    ; $218595-$2185B2 (30 bytes)  read by $27:81CC, $27:822F (emulator), $21:8595-$21:85B2
-  incbin "!baserom":$1085B3..$1085B4    ; $2185B3-$2185B3 (1 bytes)
+DATA_2185B3:
+  incbin "!baserom":$1085B3..$1085B4    ; $2185B3-$2185B3 (1 bytes)  follows the table at $21:85AF (read at $27:822F); no reader of its own found; not read in the emulator runs
 DATA_2185B4:
   incbin "!baserom":$1085B4..$108678    ; $2185B4-$218677 (196 bytes)  read by $27:8244 (emulator), $21:85B4-$21:8677
-  incbin "!baserom":$108678..$1086AB    ; $218678-$2186AA (51 bytes)
+DATA_218678:
+  incbin "!baserom":$108678..$1086AB    ; $218678-$2186AA (51 bytes)  follows the table at $21:85B4 (read at $27:8244); no reader of its own found; not read in the emulator runs
 DATA_2186AB:
   incbin "!baserom":$1086AB..$1086BB    ; $2186AB-$2186BA (16 bytes)  read by $27:82E4, $27:82EA (emulator), $21:86AB-$21:86BA
-  incbin "!baserom":$1086BB..$1086BF    ; $2186BB-$2186BE (4 bytes)
+DATA_2186BB:
+  incbin "!baserom":$1086BB..$1086BF    ; $2186BB-$2186BE (4 bytes)  follows the table at $21:86AC (read at $27:82EA); no reader of its own found; not read in the emulator runs
 SMB3_Unref_CyclePaletteColours:
   incbin "!baserom":$1086BF..$1086CF    ; $2186BF-$2186CE (16 bytes)  4 x 4 colours, read by SMB3_Unref_CyclePalette86BF ($27:833C, X = ($15 & $18) / 2 + 0-3)
 SMB3_PlayerFrameSlotOfs:
@@ -70,29 +83,38 @@ SMB3_PlayerFormBanks:
 BIN_2189E7:
 ; bin, 64 bytes (exact); from SMB3 player tile offsets
   incbin "!baserom":$1089E7..$108A27    ; $2189E7-$218A26 (64 bytes)
-  incbin "!baserom":$108A27..$108A28    ; $218A27-$218A27 (1 bytes)
+DATA_218A27:
+  incbin "!baserom":$108A27..$108A28    ; $218A27-$218A27 (1 bytes)  follows the table at $21:89E7 (read at $22:E04D, $22:E05D, $22:E06D); no reader of its own found; not read in the emulator runs
 DATA_218A28:
   incbin "!baserom":$108A28..$108A2A    ; $218A28-$218A29 (2 bytes)  read by $22:E04D (emulator), $21:8A28-$21:8A29
-  incbin "!baserom":$108A2A..$108A39    ; $218A2A-$218A38 (15 bytes)
+DATA_218A2A:
+  incbin "!baserom":$108A2A..$108A39    ; $218A2A-$218A38 (15 bytes)  follows the table at $21:89E7 (read at $22:E04D, $22:E05D, $22:E06D); no reader of its own found; not read in the emulator runs
 DATA_218A39:
   incbin "!baserom":$108A39..$108A3C    ; $218A39-$218A3B (3 bytes)  read by $22:E06D, $22:E08D (emulator), $21:8A39-$21:8A3B
-  incbin "!baserom":$108A3C..$108A7E    ; $218A3C-$218A7D (66 bytes)
+DATA_218A3C:
+  incbin "!baserom":$108A3C..$108A7E    ; $218A3C-$218A7D (66 bytes)  follows the table at $21:89E7 (read at $22:E04D, $22:E05D, $22:E06D); no reader of its own found; not read in the emulator runs
 DATA_218A7E:
   incbin "!baserom":$108A7E..$108A8D    ; $218A7E-$218A8C (15 bytes)  read at $20:E84D; emulator reads ($20:E84D) reach +14
 DATA_218A8D:
   incbin "!baserom":$108A8D..$108A96    ; $218A8D-$218A95 (9 bytes)  read at $20:E849; emulator reads ($20:E849, $22:E07D, $22:E08D) reach +8
-  incbin "!baserom":$108A96..$108A97    ; $218A96-$218A96 (1 bytes)
+DATA_218A96:
+  incbin "!baserom":$108A96..$108A97    ; $218A96-$218A96 (1 bytes)  follows the table at $21:8A8D (read at $20:E849); no reader of its own found; not read in the emulator runs
 DATA_218A97:
   incbin "!baserom":$108A97..$108AA1    ; $218A97-$218AA0 (10 bytes)  read at $20:E845; emulator reads ($20:E845) reach +9
-  incbin "!baserom":$108AA1..$108AA7    ; $218AA1-$218AA6 (6 bytes)
+DATA_218AA1:
+  incbin "!baserom":$108AA1..$108AA7    ; $218AA1-$218AA6 (6 bytes)  follows the table at $21:8A97 (read at $20:E845); no reader of its own found; not read in the emulator runs
 DATA_218AA7:
   incbin "!baserom":$108AA7..$108AA9    ; $218AA7-$218AA8 (2 bytes)  read at $20:E829; emulator reads ($20:E829) reach +1
-  incbin "!baserom":$108AA9..$108AB1    ; $218AA9-$218AB0 (8 bytes)
+DATA_218AA9:
+  incbin "!baserom":$108AA9..$108AAA    ; $218AA9-$218AA9 (1 bytes)  follows the table at $21:8AA7 (read at $20:E829); no reader of its own found; not read in the emulator runs
+DATA_218AAA:
+  incbin "!baserom":$108AAA..$108AB1    ; $218AAA-$218AB0 (7 bytes)  read at $20:EAE9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_218AB1:
   incbin "!baserom":$108AB1..$108AB8    ; $218AB1-$218AB7 (7 bytes)  read at $20:EAE3; emulator reads ($20:EAE3) reach +6
 DATA_218AB8:
   incbin "!baserom":$108AB8..$108AB9    ; $218AB8-$218AB8 (1 bytes)  read at $20:EB02; emulator reads ($20:EAE3) reach +0
-  incbin "!baserom":$108AB9..$108ABC    ; $218AB9-$218ABB (3 bytes)
+DATA_218AB9:
+  incbin "!baserom":$108AB9..$108ABC    ; $218AB9-$218ABB (3 bytes)  follows the table at $21:8AB8 (read at $20:EB02); no reader of its own found; not read in the emulator runs
 DATA_218ABC:
   incbin "!baserom":$108ABC..$108ABF    ; $218ABC-$218ABE (3 bytes)  read by $20:EB02 (emulator), $21:8ABC-$21:8ABE
 DATA_218ABF:
@@ -101,17 +123,32 @@ DATA_218AC1:
   incbin "!baserom":$108AC1..$108AC3    ; $218AC1-$218AC2 (2 bytes)  read at $20:EEF8; emulator reads ($20:EEF8) reach +1
 DATA_218AC3:
   incbin "!baserom":$108AC3..$108AC6    ; $218AC3-$218AC5 (3 bytes)  read at $20:EF1B; emulator reads ($20:EC27, $20:EF1B) reach +2
-  incbin "!baserom":$108AC6..$108AE5    ; $218AC6-$218AE4 (31 bytes)
+DATA_218AC6:
+  incbin "!baserom":$108AC6..$108AC7    ; $218AC6-$218AC6 (1 bytes)  follows the table at $21:8AC5 (read at $20:EC27); no reader of its own found; not read in the emulator runs
+DATA_218AC7:
+  incbin "!baserom":$108AC7..$108AC9    ; $218AC7-$218AC8 (2 bytes)  read at $20:EC38 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218AC9:
+  incbin "!baserom":$108AC9..$108ACB    ; $218AC9-$218ACA (2 bytes)  read at $20:EC41 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218ACB:
+  incbin "!baserom":$108ACB..$108ACD    ; $218ACB-$218ACC (2 bytes)  read at $20:ECBF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218ACD:
+  incbin "!baserom":$108ACD..$108ACE    ; $218ACD-$218ACD (1 bytes)  read at $20:ED9F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218ACE:
+  incbin "!baserom":$108ACE..$108ADD    ; $218ACE-$218ADC (15 bytes)  read at $20:EDA4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218ADD:
+  incbin "!baserom":$108ADD..$108AE1    ; $218ADD-$218AE0 (4 bytes)  read at $20:ED15, $20:ED2F, $20:ED50 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218AE1:
+  incbin "!baserom":$108AE1..$108AE5    ; $218AE1-$218AE4 (4 bytes)  read at $20:EDF0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_218AE5:
   incbin "!baserom":$108AE5..$108AE9    ; $218AE5-$218AE8 (4 bytes)  read at $20:EF41; emulator reads ($20:EF41) reach +3
 SMB3_Unref_StatusStripeBytes:
   incbin "!baserom":$108AE9..$108AFF    ; $218AE9-$218AFE (22 bytes)  two 11-byte stripe bodies, read by SMB3_Unref_CopyStatusStripe ($23:800E, X = 0 or 11 by player)
 DATA_218AFF:
 ; data, 2 bytes (extent guessed); from read at $2381FF
-  incbin "!baserom":$108AFF..$108B01    ; $218AFF-$218B00 (2 bytes)
+  incbin "!baserom":$108AFF..$108B01    ; $218AFF-$218B00 (2 bytes)  read at $23:81FF, up to the next known address; not read in the emulator runs
 DATA_218B01:
 ; data, 2 bytes (extent guessed); from read at $23820A
-  incbin "!baserom":$108B01..$108B03    ; $218B01-$218B02 (2 bytes)
+  incbin "!baserom":$108B01..$108B03    ; $218B01-$218B02 (2 bytes)  read at $23:820A, up to the next known address; not read in the emulator runs
 DATA_218B03:
 ; data, 9 bytes (extent guessed); from read at $2380B9
   incbin "!baserom":$108B03..$108B0B    ; $218B03-$218B0A (8 bytes)  read at $23:80B9; emulator reads ($23:80B9) reach +7
@@ -120,68 +157,116 @@ DATA_218B0B:
 DATA_218B0C:
 ; data, 3759 bytes (extent guessed); from read at $2382B3
   incbin "!baserom":$108B0C..$108B19    ; $218B0C-$218B18 (13 bytes)  read at $23:82B3; emulator reads ($23:8308, $23:832C) reach +12
-  incbin "!baserom":$108B19..$108B1F    ; $218B19-$218B1E (6 bytes)
+DATA_218B19:
+  incbin "!baserom":$108B19..$108B1F    ; $218B19-$218B1E (6 bytes)  follows the table at $21:8B18 (read at $23:832C); no reader of its own found; not read in the emulator runs
 DATA_218B1F:
   incbin "!baserom":$108B1F..$108B20    ; $218B1F-$218B1F (1 bytes)  read by $23:832C (emulator), $21:8B1F-$21:8B1F [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$108B20..$108B26    ; $218B20-$218B25 (6 bytes)
+DATA_218B20:
+  incbin "!baserom":$108B20..$108B26    ; $218B20-$218B25 (6 bytes)  follows the table at $21:8B18 (read at $23:832C); no reader of its own found; not read in the emulator runs
 DATA_218B26:
   incbin "!baserom":$108B26..$108B2A    ; $218B26-$218B29 (4 bytes)  read by $23:85B2 (emulator), $21:8B26-$21:8B29
-  incbin "!baserom":$108B2A..$108B33    ; $218B2A-$218B32 (9 bytes)
+DATA_218B2A:
+  incbin "!baserom":$108B2A..$108B33    ; $218B2A-$218B32 (9 bytes)  read at $23:869C, up to the next known address; not read in the emulator runs
 DATA_218B33:
   incbin "!baserom":$108B33..$108B34    ; $218B33-$218B33 (1 bytes)  read by $23:869C (emulator), $21:8B33-$21:8B33
-  incbin "!baserom":$108B34..$108B44    ; $218B34-$218B43 (16 bytes)
+DATA_218B34:
+  incbin "!baserom":$108B34..$108B3B    ; $218B34-$218B3A (7 bytes)  follows the table at $21:8B2A (read at $23:869C); no reader of its own found; not read in the emulator runs
+DATA_218B3B:
+  incbin "!baserom":$108B3B..$108B44    ; $218B3B-$218B43 (9 bytes)  read at $23:86A5, up to the next known address; not read in the emulator runs
 DATA_218B44:
   incbin "!baserom":$108B44..$108B45    ; $218B44-$218B44 (1 bytes)  read by $23:86A5 (emulator), $21:8B44-$21:8B44
-  incbin "!baserom":$108B45..$108B5E    ; $218B45-$218B5D (25 bytes)
+DATA_218B45:
+  incbin "!baserom":$108B45..$108B4C    ; $218B45-$218B4B (7 bytes)  follows the table at $21:8B3B (read at $23:86A5); no reader of its own found; not read in the emulator runs
+DATA_218B4C:
+  incbin "!baserom":$108B4C..$108B5E    ; $218B4C-$218B5D (18 bytes)  read at $23:8707, $23:870D, up to the next known address; not read in the emulator runs
 DATA_218B5E:
   incbin "!baserom":$108B5E..$108B60    ; $218B5E-$218B5F (2 bytes)  read by $23:8707, $23:870D (emulator), $21:8B5E-$21:8B5F
-  incbin "!baserom":$108B60..$108BB6    ; $218B60-$218BB5 (86 bytes)
+DATA_218B60:
+  incbin "!baserom":$108B60..$108B6E    ; $218B60-$218B6D (14 bytes)  follows the table at $21:8B4C (read at $23:8707, $23:870D); no reader of its own found; not read in the emulator runs
+DATA_218B6E:
+  incbin "!baserom":$108B6E..$108B70    ; $218B6E-$218B6F (2 bytes)  read at $23:86C3, up to the next known address; not read in the emulator runs
+DATA_218B70:
+  incbin "!baserom":$108B70..$108B72    ; $218B70-$218B71 (2 bytes)  read at $23:86CB, up to the next known address; not read in the emulator runs
+DATA_218B72:
+  incbin "!baserom":$108B72..$108B74    ; $218B72-$218B73 (2 bytes)  read at $23:86E8, up to the next known address; not read in the emulator runs
+DATA_218B74:
+  incbin "!baserom":$108B74..$108BB6    ; $218B74-$218BB5 (66 bytes)  read at $23:86F0, up to the next known address; not read in the emulator runs
 DATA_218BB6:
   incbin "!baserom":$108BB6..$108BBE    ; $218BB6-$218BBD (8 bytes)  read by $23:86C3, $23:86CB, $23:86E8 ... (emulator), $21:8BB6-$21:8BBD
-  incbin "!baserom":$108BBE..$108BFF    ; $218BBE-$218BFE (65 bytes)
+DATA_218BBE:
+  incbin "!baserom":$108BBE..$108BF6    ; $218BBE-$218BF5 (56 bytes)  follows the table at $21:8B74 (read at $23:86F0); no reader of its own found; not read in the emulator runs
+DATA_218BF6:
+  incbin "!baserom":$108BF6..$108BFF    ; $218BF6-$218BFE (9 bytes)  read at $23:8769, $23:874F, up to the next known address; not read in the emulator runs
 DATA_218BFF:
   incbin "!baserom":$108BFF..$108C00    ; $218BFF-$218BFF (1 bytes)  read by $23:874F, $23:8769 (emulator), $21:8BFF-$21:8BFF
-  incbin "!baserom":$108C00..$108C10    ; $218C00-$218C0F (16 bytes)
+DATA_218C00:
+  incbin "!baserom":$108C00..$108C07    ; $218C00-$218C06 (7 bytes)  follows the table at $21:8BF6 (read at $23:8769, $23:874F); no reader of its own found; not read in the emulator runs
+DATA_218C07:
+  incbin "!baserom":$108C07..$108C10    ; $218C07-$218C0F (9 bytes)  read at $23:876E, $23:872E, $23:8748, up to the next known address; not read in the emulator runs
 DATA_218C10:
   incbin "!baserom":$108C10..$108C11    ; $218C10-$218C10 (1 bytes)  read by $23:872E, $23:8748, $23:876E (emulator), $21:8C10-$21:8C10
-  incbin "!baserom":$108C11..$108C21    ; $218C11-$218C20 (16 bytes)
+DATA_218C11:
+  incbin "!baserom":$108C11..$108C18    ; $218C11-$218C17 (7 bytes)  follows the table at $21:8C07 (read at $23:876E, $23:872E, $23:8748); no reader of its own found; not read in the emulator runs
+DATA_218C18:
+  incbin "!baserom":$108C18..$108C21    ; $218C18-$218C20 (9 bytes)  read at $23:8753, up to the next known address; not read in the emulator runs
 DATA_218C21:
   incbin "!baserom":$108C21..$108C22    ; $218C21-$218C21 (1 bytes)  read by $23:8753 (emulator), $21:8C21-$21:8C21
-  incbin "!baserom":$108C22..$108C3E    ; $218C22-$218C3D (28 bytes)
+DATA_218C22:
+  incbin "!baserom":$108C22..$108C29    ; $218C22-$218C28 (7 bytes)  follows the table at $21:8C18 (read at $23:8753); no reader of its own found; not read in the emulator runs
+DATA_218C29:
+  incbin "!baserom":$108C29..$108C3E    ; $218C29-$218C3D (21 bytes)  read at $23:868C, up to the next known address; not read in the emulator runs
 DATA_218C3E:
   incbin "!baserom":$108C3E..$108C3F    ; $218C3E-$218C3E (1 bytes)  read by $23:868C (emulator), $21:8C3E-$21:8C3E
-  incbin "!baserom":$108C3F..$108C4E    ; $218C3F-$218C4D (15 bytes)
+DATA_218C3F:
+  incbin "!baserom":$108C3F..$108C49    ; $218C3F-$218C48 (10 bytes)  follows the table at $21:8C29 (read at $23:868C); no reader of its own found; not read in the emulator runs
+DATA_218C49:
+  incbin "!baserom":$108C49..$108C4E    ; $218C49-$218C4D (5 bytes)  read at $23:8684, up to the next known address; not read in the emulator runs
 DATA_218C4E:
   incbin "!baserom":$108C4E..$108C4F    ; $218C4E-$218C4E (1 bytes)  read by $23:8684 (emulator), $21:8C4E-$21:8C4E
-  incbin "!baserom":$108C4F..$108C9C    ; $218C4F-$218C9B (77 bytes)
+DATA_218C4F:
+  incbin "!baserom":$108C4F..$108C5A    ; $218C4F-$218C59 (11 bytes)  follows the table at $21:8C49 (read at $23:8684); no reader of its own found; not read in the emulator runs
+DATA_218C5A:
+  incbin "!baserom":$108C5A..$108C97    ; $218C5A-$218C96 (61 bytes)  read at $23:88AB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218C97:
+  incbin "!baserom":$108C97..$108C9B    ; $218C97-$218C9A (4 bytes)  read at $23:895B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218C9B:
+  incbin "!baserom":$108C9B..$108C9C    ; $218C9B-$218C9B (1 bytes)  read at $23:8BEF, up to the next known address; not read in the emulator runs
 DATA_218C9C:
   incbin "!baserom":$108C9C..$108CA4    ; $218C9C-$218CA3 (8 bytes)  read by $23:8BEF (emulator), $21:8C9C-$21:8CA3
-  incbin "!baserom":$108CA4..$108CA5    ; $218CA4-$218CA4 (1 bytes)
+DATA_218CA4:
+  incbin "!baserom":$108CA4..$108CA5    ; $218CA4-$218CA4 (1 bytes)  read at $23:8BF7, up to the next known address; not read in the emulator runs
 DATA_218CA5:
   incbin "!baserom":$108CA5..$108CAD    ; $218CA5-$218CAC (8 bytes)  read by $23:8BF7 (emulator), $21:8CA5-$21:8CAC
-  incbin "!baserom":$108CAD..$108CAE    ; $218CAD-$218CAD (1 bytes)
+DATA_218CAD:
+  incbin "!baserom":$108CAD..$108CAE    ; $218CAD-$218CAD (1 bytes)  read at $23:8BFE, up to the next known address; not read in the emulator runs
 DATA_218CAE:
   incbin "!baserom":$108CAE..$108CB6    ; $218CAE-$218CB5 (8 bytes)  read by $23:8BFE (emulator), $21:8CAE-$21:8CB5
-  incbin "!baserom":$108CB6..$108CD9    ; $218CB6-$218CD8 (35 bytes)
+DATA_218CB6:
+  incbin "!baserom":$108CB6..$108CD9    ; $218CB6-$218CD8 (35 bytes)  follows the table at $21:8CAD (read at $23:8BFE); no reader of its own found; not read in the emulator runs
 DATA_218CD9:
   incbin "!baserom":$108CD9..$108CE4    ; $218CD9-$218CE3 (11 bytes)  read by $23:8BBE (emulator), $21:8CD9-$21:8CE3
-  incbin "!baserom":$108CE4..$108D04    ; $218CE4-$218D03 (32 bytes)
+DATA_218CE4:
+  incbin "!baserom":$108CE4..$108D04    ; $218CE4-$218D03 (32 bytes)  follows the table at $21:8CD9 (read at $23:8BBE); no reader of its own found; not read in the emulator runs
 DATA_218D04:
   incbin "!baserom":$108D04..$108D07    ; $218D04-$218D06 (3 bytes)  read at $23:8D37; emulator reads ($23:8D37) reach +2
-  incbin "!baserom":$108D07..$108D0C    ; $218D07-$218D0B (5 bytes)
+DATA_218D07:
+  incbin "!baserom":$108D07..$108D0C    ; $218D07-$218D0B (5 bytes)  follows the table at $21:8D04 (read at $23:8D37); no reader of its own found; not read in the emulator runs
 DATA_218D0C:
   incbin "!baserom":$108D0C..$108D0D    ; $218D0C-$218D0C (1 bytes)  read at $23:8C76; emulator reads ($23:8C76) reach +0
 DATA_218D0D:
   incbin "!baserom":$108D0D..$108D2E    ; $218D0D-$218D2D (33 bytes)  read at $23:8C91; emulator reads ($23:8C76, $23:8C91) reach +32
-  incbin "!baserom":$108D2E..$108D30    ; $218D2E-$218D2F (2 bytes)
+DATA_218D2E:
+  incbin "!baserom":$108D2E..$108D30    ; $218D2E-$218D2F (2 bytes)  follows the table at $21:8D0D (read at $23:8C91); no reader of its own found; not read in the emulator runs
 DATA_218D30:
   incbin "!baserom":$108D30..$108D44    ; $218D30-$218D43 (20 bytes)  read by $23:8C68, $23:8C81 (emulator), $21:8D30-$21:8D43 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$108D44..$108D54    ; $218D44-$218D53 (16 bytes)
+DATA_218D44:
+  incbin "!baserom":$108D44..$108D54    ; $218D44-$218D53 (16 bytes)  follows the table at $21:8D31 (read at $23:8C81); no reader of its own found; not read in the emulator runs
 DATA_218D54:
   incbin "!baserom":$108D54..$108D55    ; $218D54-$218D54 (1 bytes)  read at $23:8C60, $23:8C70; emulator reads ($23:8C70) reach +0
 DATA_218D55:
   incbin "!baserom":$108D55..$108D76    ; $218D55-$218D75 (33 bytes)  read at $23:8C87, $23:8C97; emulator reads ($23:8C70, $23:8C97) reach +32
-  incbin "!baserom":$108D76..$108D78    ; $218D76-$218D77 (2 bytes)
+DATA_218D76:
+  incbin "!baserom":$108D76..$108D78    ; $218D76-$218D77 (2 bytes)  follows the table at $21:8D55 (read at $23:8C87, $23:8C97); no reader of its own found; not read in the emulator runs
 DATA_218D78:
   incbin "!baserom":$108D78..$108D79    ; $218D78-$218D78 (1 bytes)  read at $23:8CE1, $23:8D87; emulator reads ($23:8CE1) reach +0
 DATA_218D79:
@@ -190,10 +275,22 @@ DATA_218D7A:
   incbin "!baserom":$108D7A..$108D7B    ; $218D7A-$218D7A (1 bytes)  read at $23:8CE7, $23:8D8D; emulator reads ($23:8CE7) reach +0
 DATA_218D7B:
   incbin "!baserom":$108D7B..$108D7C    ; $218D7B-$218D7B (1 bytes)  read by $23:8CE7, $23:8D8D (emulator), $21:8D7B-$21:8D7B [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$108D7C..$108D98    ; $218D7C-$218D97 (28 bytes)
+DATA_218D7C:
+  incbin "!baserom":$108D7C..$108D80    ; $218D7C-$218D7F (4 bytes)  follows the table at $21:8D7A (read at $23:8CE7, $23:8D8D); no reader of its own found; not read in the emulator runs
+DATA_218D80:
+  incbin "!baserom":$108D80..$108D84    ; $218D80-$218D83 (4 bytes)  read at $23:8CFC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218D84:
+  incbin "!baserom":$108D84..$108D98    ; $218D84-$218D97 (20 bytes)  read at $23:8D02 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_218D98:
   incbin "!baserom":$108D98..$108DEC    ; $218D98-$218DEB (84 bytes)  read at $23:8DBC; emulator reads ($23:8A8F, $23:8A9A, $23:8E38 ...) reach +83
-  incbin "!baserom":$108DEC..$108DFC    ; $218DEC-$218DFB (16 bytes)
+DATA_218DEC:
+  incbin "!baserom":$108DEC..$108DF0    ; $218DEC-$218DEF (4 bytes)  read at $23:8EE1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218DF0:
+  incbin "!baserom":$108DF0..$108DF4    ; $218DF0-$218DF3 (4 bytes)  read at $23:8E91 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218DF4:
+  incbin "!baserom":$108DF4..$108DF8    ; $218DF4-$218DF7 (4 bytes)  read at $23:8E99 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_218DF8:
+  incbin "!baserom":$108DF8..$108DFC    ; $218DF8-$218DFB (4 bytes)  read at $23:8EA0 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_218DFC:
   incbin "!baserom":$108DFC..$108E08    ; $218DFC-$218E07 (12 bytes)  read by $23:8F08, $23:8F12, $23:8F19 (emulator), $21:8DFC-$21:8E07
 SMB3_Unref_MapStripeOffsets:
@@ -210,25 +307,60 @@ SMB3_BonusLayouts:
   incbin "!baserom":$109649..$1096B9    ; $219649-$2196B8 (112 bytes)  5 layouts reached through $21:963A: 13-byte header, 3-byte objects, $FF; parsed back to back $21:9649-$21:96B8
 DATA_2196B9:
   incbin "!baserom":$1096B9..$1096F2    ; $2196B9-$2196F1 (57 bytes)  read by $23:9170, $23:9175, $23:917A ... (emulator), $21:96B9-$21:96F1 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$1096F2..$10970A    ; $2196F2-$219709 (24 bytes)
+DATA_2196F2:
+  incbin "!baserom":$1096F2..$10970A    ; $2196F2-$219709 (24 bytes)  read at $23:920E, up to the next known address; not read in the emulator runs
 DATA_21970A:
   incbin "!baserom":$10970A..$109716    ; $21970A-$219715 (12 bytes)  read by $23:920E (emulator), $21:970A-$21:9715 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$109716..$109718    ; $219716-$219717 (2 bytes)
+DATA_219716:
+  incbin "!baserom":$109716..$109718    ; $219716-$219717 (2 bytes)  read at $23:91F7, up to the next known address; not read in the emulator runs
 DATA_219718:
   incbin "!baserom":$109718..$109719    ; $219718-$219718 (1 bytes)  read by $23:91F7 (emulator), $21:9718-$21:9718 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$109719..$10971B    ; $219719-$21971A (2 bytes)
+DATA_219719:
+  incbin "!baserom":$109719..$10971B    ; $219719-$21971A (2 bytes)  read at $23:91FF, up to the next known address; not read in the emulator runs
 DATA_21971B:
   incbin "!baserom":$10971B..$10971C    ; $21971B-$21971B (1 bytes)  read by $23:91FF (emulator), $21:971B-$21:971B [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10971C..$109728    ; $21971C-$219727 (12 bytes)
+DATA_21971C:
+  incbin "!baserom":$10971C..$109724    ; $21971C-$219723 (8 bytes)  read at $23:9235 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_219724:
+  incbin "!baserom":$109724..$109728    ; $219724-$219727 (4 bytes)  read at $23:9295 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_219728:
   incbin "!baserom":$109728..$109742    ; $219728-$219741 (26 bytes)  read by $23:92B8, $23:937B, $23:9384 (emulator), $21:9728-$21:9741 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$109742..$109782    ; $219742-$219781 (64 bytes)
+DATA_219742:
+  incbin "!baserom":$109742..$10974C    ; $219742-$21974B (10 bytes)  read at $23:93C4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21974C:
+  incbin "!baserom":$10974C..$109756    ; $21974C-$219755 (10 bytes)  read at $23:93D7 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_219756:
+  incbin "!baserom":$109756..$109761    ; $219756-$219760 (11 bytes)  read at $23:93EE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_219761:
+  incbin "!baserom":$109761..$10976C    ; $219761-$21976B (11 bytes)  read at $23:9401 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21976C:
+  incbin "!baserom":$10976C..$109774    ; $21976C-$219773 (8 bytes)  read at $23:9414 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_219774:
+  incbin "!baserom":$109774..$10977C    ; $219774-$21977B (8 bytes)  read at $23:9427 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21977C:
+  incbin "!baserom":$10977C..$10977E    ; $21977C-$21977D (2 bytes)  read at $23:9458 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21977E:
+  incbin "!baserom":$10977E..$109782    ; $21977E-$219781 (4 bytes)  read at $23:943F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_219782:
   incbin "!baserom":$109782..$109792    ; $219782-$219791 (16 bytes)  read by $23:94DC, $23:94E1 (emulator), $21:9782-$21:9791 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$109792..$1097E9    ; $219792-$2197E8 (87 bytes)
+DATA_219792:
+  incbin "!baserom":$109792..$1097E9    ; $219792-$2197E8 (87 bytes)  follows the table at $21:978A (read at $23:94E1); no reader of its own found; not read in the emulator runs
 DATA_2197E9:
   incbin "!baserom":$1097E9..$1098FC    ; $2197E9-$2198FB (275 bytes)  read by $23:952D, $23:95AA (emulator), $21:97E9-$21:98FB
-  incbin "!baserom":$1098FC..$10998B    ; $2198FC-$21998A (143 bytes)
+DATA_2198FC:
+  incbin "!baserom":$1098FC..$109928    ; $2198FC-$219927 (44 bytes)  follows the table at $21:89E7 (read at $22:E04D, $22:E05D, $22:E06D); no reader of its own found; not read in the emulator runs
+DATA_219928:
+  incbin "!baserom":$109928..$109976    ; $219928-$219975 (78 bytes)  read at $29:9923 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_219976:
+  incbin "!baserom":$109976..$10997A    ; $219976-$219979 (4 bytes)  read at $23:95D6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21997A:
+  incbin "!baserom":$10997A..$10997E    ; $21997A-$21997D (4 bytes)  read at $23:95DD, $23:95E6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21997E:
+  incbin "!baserom":$10997E..$109980    ; $21997E-$21997F (2 bytes)  read at $23:9634 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_219980:
+  incbin "!baserom":$109980..$109982    ; $219980-$219981 (2 bytes)  read at $23:9639 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_219982:
+  incbin "!baserom":$109982..$10998B    ; $219982-$21998A (9 bytes)  read at $23:969D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21998B:
   incbin "!baserom":$10998B..$1099BB    ; $21998B-$2199BA (48 bytes)  read by $23:9930 (emulator), $21:998B-$21:99BA [extent from the USA emulator run; same bytes and reading code here]
 DATA_2199BB:
@@ -240,12 +372,14 @@ DATA_2199BC:
 DATA_2199C3:
 ; data, 2494 bytes (extent guessed); from read at $239B2C
   incbin "!baserom":$1099C3..$1099C6    ; $2199C3-$2199C5 (3 bytes)  read at $23:9B2C; emulator reads ($23:9B2C) reach +2
-  incbin "!baserom":$1099C6..$1099C7    ; $2199C6-$2199C6 (1 bytes)
+DATA_2199C6:
+  incbin "!baserom":$1099C6..$1099C7    ; $2199C6-$2199C6 (1 bytes)  follows the table at $21:998B (read at $23:9930); no reader of its own found; not read in the emulator runs
 DATA_2199C7:
   incbin "!baserom":$1099C7..$1099CF    ; $2199C7-$2199CE (8 bytes)  read at $20:EB6C; emulator reads ($20:EB6C) reach +7
 DATA_2199CF:
   incbin "!baserom":$1099CF..$1099FE    ; $2199CF-$2199FD (47 bytes)  read by $23:A2F6, $23:A2FC, $23:A30C ... (emulator), $21:99CF-$21:99FD [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$1099FE..$109A03    ; $2199FE-$219A02 (5 bytes)
+DATA_2199FE:
+  incbin "!baserom":$1099FE..$109A03    ; $2199FE-$219A02 (5 bytes)  follows the table at $21:99EC (read at $23:A315, $23:A391); no reader of its own found; not read in the emulator runs
 DATA_219A03:
   incbin "!baserom":$109A03..$109B79    ; $219A03-$219B78 (374 bytes)  read by $23:9E00, $23:A02E, $23:A03F ... (emulator), $21:9A03-$21:9B78 [extent from the USA emulator run; same bytes and reading code here]
 SMB3_Map16_TS18:
@@ -254,7 +388,8 @@ DATA_21A379:
   incbin "!baserom":$10A379..$10A37A    ; $21A379-$21A379 (1 bytes)  read by $23:A57B (emulator), $21:A379-$21:A379
 DATA_21A37A:
   incbin "!baserom":$10A37A..$10A37B    ; $21A37A-$21A37A (1 bytes)  read by $23:A57B (emulator), $21:A37A-$21:A37A [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10A37B..$10A381    ; $21A37B-$21A380 (6 bytes)
+DATA_21A37B:
+  incbin "!baserom":$10A37B..$10A381    ; $21A37B-$21A380 (6 bytes)  follows the table at $21:A379 (read at $23:A57B); no reader of its own found; not read in the emulator runs
 DATA_21A381:
 ; data, 1 bytes (extent guessed); from read at $20A2F4
   incbin "!baserom":$10A381..$10A382    ; $21A381-$21A381 (1 bytes)  read at $20:86F6, $20:A2F4; emulator reads ($20:A2F4) reach +0
@@ -265,149 +400,220 @@ DATA_21A383:
   incbin "!baserom":$10A383..$10A399    ; $21A383-$21A398 (22 bytes)  read by $20:86F6, $20:86FB (emulator), $21:A383-$21:A398 [extent from the USA emulator run; same bytes and reading code here]
 DATA_21A399:
   incbin "!baserom":$10A399..$10A3CB    ; $21A399-$21A3CA (50 bytes)  read by $20:98E6, $20:98EC, $20:98F2 ... (emulator), $21:A399-$21:A3CA
-  incbin "!baserom":$10A3CB..$10A403    ; $21A3CB-$21A402 (56 bytes)
+DATA_21A3CB:
+  incbin "!baserom":$10A3CB..$10A403    ; $21A3CB-$21A402 (56 bytes)  follows the table at $21:A382 (read at $20:86FB, $20:A2F9); no reader of its own found; not read in the emulator runs
 DATA_21A403:
   incbin "!baserom":$10A403..$10A465    ; $21A403-$21A464 (98 bytes)  read by $20:98E6, $20:98EC, $20:98F2 ... (emulator), $21:A403-$21:A464
 DATA_21A465:
   incbin "!baserom":$10A465..$10A466    ; $21A465-$21A465 (1 bytes)  read by $23:A614 (emulator), $21:A465-$21:A465
-  incbin "!baserom":$10A466..$10A467    ; $21A466-$21A466 (1 bytes)
+DATA_21A466:
+  incbin "!baserom":$10A466..$10A467    ; $21A466-$21A466 (1 bytes)  follows the table at $21:A464 (read at $23:A614); no reader of its own found; not read in the emulator runs
 DATA_21A467:
   incbin "!baserom":$10A467..$10A55C    ; $21A467-$21A55B (245 bytes)  read by $20:B97A, $23:A63F, $23:A669 ... (emulator), $21:A467-$21:A55B
-  incbin "!baserom":$10A55C..$10A55E    ; $21A55C-$21A55D (2 bytes)
+DATA_21A55C:
+  incbin "!baserom":$10A55C..$10A55D    ; $21A55C-$21A55C (1 bytes)  follows the table at $21:A50A (read at $23:AB1C); no reader of its own found; not read in the emulator runs
+DATA_21A55D:
+  incbin "!baserom":$10A55D..$10A55E    ; $21A55D-$21A55D (1 bytes)  read at $23:AB46, up to the next known address; not read in the emulator runs
 DATA_21A55E:
   incbin "!baserom":$10A55E..$10A5AF    ; $21A55E-$21A5AE (81 bytes)  read by $23:AB46 (emulator), $21:A55E-$21:A5AE
-  incbin "!baserom":$10A5AF..$10A5B0    ; $21A5AF-$21A5AF (1 bytes)
+DATA_21A5AF:
+  incbin "!baserom":$10A5AF..$10A5B0    ; $21A5AF-$21A5AF (1 bytes)  follows the table at $21:A55D (read at $23:AB46); no reader of its own found; not read in the emulator runs
 DATA_21A5B0:
   incbin "!baserom":$10A5B0..$10A5B8    ; $21A5B0-$21A5B7 (8 bytes)  read by $23:AB00, $23:AC1C, $23:AC2D ... (emulator), $21:A5B0-$21:A5B7
-  incbin "!baserom":$10A5B8..$10A5B9    ; $21A5B8-$21A5B8 (1 bytes)
+DATA_21A5B8:
+  incbin "!baserom":$10A5B8..$10A5B9    ; $21A5B8-$21A5B8 (1 bytes)  follows the table at $21:A5B7 (read at $23:AC45); no reader of its own found; not read in the emulator runs
 DATA_21A5B9:
   incbin "!baserom":$10A5B9..$10A5BC    ; $21A5B9-$21A5BB (3 bytes)  read by $23:AC64, $23:AC83 (emulator), $21:A5B9-$21:A5BB
-  incbin "!baserom":$10A5BC..$10A5BD    ; $21A5BC-$21A5BC (1 bytes)
+DATA_21A5BC:
+  incbin "!baserom":$10A5BC..$10A5BD    ; $21A5BC-$21A5BC (1 bytes)  follows the table at $21:A5BB (read at $23:AC83); no reader of its own found; not read in the emulator runs
 DATA_21A5BD:
   incbin "!baserom":$10A5BD..$10A5BE    ; $21A5BD-$21A5BD (1 bytes)  read by $23:AC93 (emulator), $21:A5BD-$21:A5BD
-  incbin "!baserom":$10A5BE..$10A5BF    ; $21A5BE-$21A5BE (1 bytes)
+DATA_21A5BE:
+  incbin "!baserom":$10A5BE..$10A5BF    ; $21A5BE-$21A5BE (1 bytes)  follows the table at $21:A5BD (read at $23:AC93); no reader of its own found; not read in the emulator runs
 DATA_21A5BF:
   incbin "!baserom":$10A5BF..$10A5C0    ; $21A5BF-$21A5BF (1 bytes)  read by $23:ACB2 (emulator), $21:A5BF-$21:A5BF
-  incbin "!baserom":$10A5C0..$10A5C1    ; $21A5C0-$21A5C0 (1 bytes)
+DATA_21A5C0:
+  incbin "!baserom":$10A5C0..$10A5C1    ; $21A5C0-$21A5C0 (1 bytes)  follows the table at $21:A5BF (read at $23:ACB2); no reader of its own found; not read in the emulator runs
 DATA_21A5C1:
   incbin "!baserom":$10A5C1..$10A5C2    ; $21A5C1-$21A5C1 (1 bytes)  read by $23:ACC2 (emulator), $21:A5C1-$21:A5C1
-  incbin "!baserom":$10A5C2..$10A5C3    ; $21A5C2-$21A5C2 (1 bytes)
+DATA_21A5C2:
+  incbin "!baserom":$10A5C2..$10A5C3    ; $21A5C2-$21A5C2 (1 bytes)  follows the table at $21:A5C1 (read at $23:ACC2); no reader of its own found; not read in the emulator runs
 DATA_21A5C3:
   incbin "!baserom":$10A5C3..$10A5CB    ; $21A5C3-$21A5CA (8 bytes)  read by $23:AD3E, $23:AD8B, $23:ADA1 ... (emulator), $21:A5C3-$21:A5CA
-  incbin "!baserom":$10A5CB..$10A5CF    ; $21A5CB-$21A5CE (4 bytes)
+DATA_21A5CB:
+  incbin "!baserom":$10A5CB..$10A5CD    ; $21A5CB-$21A5CC (2 bytes)  follows the table at $21:A5C9 (read at $23:ADB3); no reader of its own found; not read in the emulator runs
+DATA_21A5CD:
+  incbin "!baserom":$10A5CD..$10A5CF    ; $21A5CD-$21A5CE (2 bytes)  read at $23:ADF2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21A5CF:
   incbin "!baserom":$10A5CF..$10A5E6    ; $21A5CF-$21A5E5 (23 bytes)  read by $23:ADED, $23:AEE5, $23:AF14 ... (emulator), $21:A5CF-$21:A5E5
-  incbin "!baserom":$10A5E6..$10A5E7    ; $21A5E6-$21A5E6 (1 bytes)
+DATA_21A5E6:
+  incbin "!baserom":$10A5E6..$10A5E7    ; $21A5E6-$21A5E6 (1 bytes)  follows the table at $21:A5E5 (read at $23:B034); no reader of its own found; not read in the emulator runs
 DATA_21A5E7:
   incbin "!baserom":$10A5E7..$10A627    ; $21A5E7-$21A626 (64 bytes)  read by $23:B05E, $23:B0C8, $23:B0F4 ... (emulator), $21:A5E7-$21:A626
-  incbin "!baserom":$10A627..$10A628    ; $21A627-$21A627 (1 bytes)
+DATA_21A627:
+  incbin "!baserom":$10A627..$10A628    ; $21A627-$21A627 (1 bytes)  read at $23:B19E, up to the next known address; not read in the emulator runs
 DATA_21A628:
   incbin "!baserom":$10A628..$10A636    ; $21A628-$21A635 (14 bytes)  read by $23:B19E (emulator), $21:A628-$21:A635
-  incbin "!baserom":$10A636..$10A644    ; $21A636-$21A643 (14 bytes)
+DATA_21A636:
+  incbin "!baserom":$10A636..$10A644    ; $21A636-$21A643 (14 bytes)  follows the table at $21:A627 (read at $23:B19E); no reader of its own found; not read in the emulator runs
 DATA_21A644:
   incbin "!baserom":$10A644..$10A653    ; $21A644-$21A652 (15 bytes)  read by $23:B0A0, $23:B1E1, $23:B1E8 (emulator), $21:A644-$21:A652
-  incbin "!baserom":$10A653..$10A654    ; $21A653-$21A653 (1 bytes)
+DATA_21A653:
+  incbin "!baserom":$10A653..$10A654    ; $21A653-$21A653 (1 bytes)  follows the table at $21:A648 (read at $23:B1E8); no reader of its own found; not read in the emulator runs
 DATA_21A654:
   incbin "!baserom":$10A654..$10A65F    ; $21A654-$21A65E (11 bytes)  read by $23:B1F3 (emulator), $21:A654-$21:A65E
-  incbin "!baserom":$10A65F..$10A660    ; $21A65F-$21A65F (1 bytes)
+DATA_21A65F:
+  incbin "!baserom":$10A65F..$10A660    ; $21A65F-$21A65F (1 bytes)  follows the table at $21:A654 (read at $23:B1F3); no reader of its own found; not read in the emulator runs
 DATA_21A660:
   incbin "!baserom":$10A660..$10A66B    ; $21A660-$21A66A (11 bytes)  read by $23:B204 (emulator), $21:A660-$21:A66A
-  incbin "!baserom":$10A66B..$10A67B    ; $21A66B-$21A67A (16 bytes)
+DATA_21A66B:
+  incbin "!baserom":$10A66B..$10A67B    ; $21A66B-$21A67A (16 bytes)  follows the table at $21:A660 (read at $23:B204); no reader of its own found; not read in the emulator runs
 DATA_21A67B:
   incbin "!baserom":$10A67B..$10A67C    ; $21A67B-$21A67B (1 bytes)  read by $23:B285 (emulator), $21:A67B-$21:A67B
-  incbin "!baserom":$10A67C..$10A67F    ; $21A67C-$21A67E (3 bytes)
+DATA_21A67C:
+  incbin "!baserom":$10A67C..$10A67F    ; $21A67C-$21A67E (3 bytes)  follows the table at $21:A67B (read at $23:B285); no reader of its own found; not read in the emulator runs
 DATA_21A67F:
   incbin "!baserom":$10A67F..$10A680    ; $21A67F-$21A67F (1 bytes)  read by $23:B28C (emulator), $21:A67F-$21:A67F
-  incbin "!baserom":$10A680..$10A683    ; $21A680-$21A682 (3 bytes)
+DATA_21A680:
+  incbin "!baserom":$10A680..$10A683    ; $21A680-$21A682 (3 bytes)  follows the table at $21:A67F (read at $23:B28C); no reader of its own found; not read in the emulator runs
 DATA_21A683:
   incbin "!baserom":$10A683..$10A684    ; $21A683-$21A683 (1 bytes)  read by $23:B299 (emulator), $21:A683-$21:A683
-  incbin "!baserom":$10A684..$10A687    ; $21A684-$21A686 (3 bytes)
+DATA_21A684:
+  incbin "!baserom":$10A684..$10A687    ; $21A684-$21A686 (3 bytes)  follows the table at $21:A683 (read at $23:B299); no reader of its own found; not read in the emulator runs
 DATA_21A687:
   incbin "!baserom":$10A687..$10A690    ; $21A687-$21A68F (9 bytes)  read by $23:B2F4, $23:B305, $23:B316 ... (emulator), $21:A687-$21:A68F
-  incbin "!baserom":$10A690..$10A693    ; $21A690-$21A692 (3 bytes)
+DATA_21A690:
+  incbin "!baserom":$10A690..$10A693    ; $21A690-$21A692 (3 bytes)  follows the table at $21:A68F (read at $23:B363); no reader of its own found; not read in the emulator runs
 DATA_21A693:
   incbin "!baserom":$10A693..$10A695    ; $21A693-$21A694 (2 bytes)  read by $23:B2E5 (emulator), $21:A693-$21:A694
-  incbin "!baserom":$10A695..$10A69B    ; $21A695-$21A69A (6 bytes)
+DATA_21A695:
+  incbin "!baserom":$10A695..$10A69B    ; $21A695-$21A69A (6 bytes)  follows the table at $21:A693 (read at $23:B2E5); no reader of its own found; not read in the emulator runs
 DATA_21A69B:
   incbin "!baserom":$10A69B..$10A6B0    ; $21A69B-$21A6AF (21 bytes)  read by $23:B3BE, $23:B4D8, $23:B4E5 ... (emulator), $21:A69B-$21:A6AF
-  incbin "!baserom":$10A6B0..$10A6B1    ; $21A6B0-$21A6B0 (1 bytes)
+DATA_21A6B0:
+  incbin "!baserom":$10A6B0..$10A6B1    ; $21A6B0-$21A6B0 (1 bytes)  read at $23:B5CC, up to the next known address; not read in the emulator runs
 DATA_21A6B1:
   incbin "!baserom":$10A6B1..$10A6B3    ; $21A6B1-$21A6B2 (2 bytes)  read by $23:B5CC (emulator), $21:A6B1-$21:A6B2
-  incbin "!baserom":$10A6B3..$10A6B4    ; $21A6B3-$21A6B3 (1 bytes)
+DATA_21A6B3:
+  incbin "!baserom":$10A6B3..$10A6B4    ; $21A6B3-$21A6B3 (1 bytes)  read at $23:B666, up to the next known address; not read in the emulator runs
 DATA_21A6B4:
   incbin "!baserom":$10A6B4..$10A6BC    ; $21A6B4-$21A6BB (8 bytes)  read by $23:B666, $23:B6DF, $23:B6F3 (emulator), $21:A6B4-$21:A6BB
-  incbin "!baserom":$10A6BC..$10A6BD    ; $21A6BC-$21A6BC (1 bytes)
+DATA_21A6BC:
+  incbin "!baserom":$10A6BC..$10A6BD    ; $21A6BC-$21A6BC (1 bytes)  read at $23:B746, up to the next known address; not read in the emulator runs
 DATA_21A6BD:
   incbin "!baserom":$10A6BD..$10A6BE    ; $21A6BD-$21A6BD (1 bytes)  read by $23:B746 (emulator), $21:A6BD-$21:A6BD
-  incbin "!baserom":$10A6BE..$10A6C0    ; $21A6BE-$21A6BF (2 bytes)
+DATA_21A6BE:
+  incbin "!baserom":$10A6BE..$10A6BF    ; $21A6BE-$21A6BE (1 bytes)  follows the table at $21:A6BC (read at $23:B746); no reader of its own found; not read in the emulator runs
+DATA_21A6BF:
+  incbin "!baserom":$10A6BF..$10A6C0    ; $21A6BF-$21A6BF (1 bytes)  read at $23:B75B, up to the next known address; not read in the emulator runs
 DATA_21A6C0:
   incbin "!baserom":$10A6C0..$10A6C1    ; $21A6C0-$21A6C0 (1 bytes)  read by $23:B75B (emulator), $21:A6C0-$21:A6C0
-  incbin "!baserom":$10A6C1..$10A6C3    ; $21A6C1-$21A6C2 (2 bytes)
+DATA_21A6C1:
+  incbin "!baserom":$10A6C1..$10A6C2    ; $21A6C1-$21A6C1 (1 bytes)  follows the table at $21:A6BF (read at $23:B75B); no reader of its own found; not read in the emulator runs
+DATA_21A6C2:
+  incbin "!baserom":$10A6C2..$10A6C3    ; $21A6C2-$21A6C2 (1 bytes)  read at $23:B806, up to the next known address; not read in the emulator runs
 DATA_21A6C3:
   incbin "!baserom":$10A6C3..$10A6C4    ; $21A6C3-$21A6C3 (1 bytes)  read by $23:B806 (emulator), $21:A6C3-$21:A6C3
-  incbin "!baserom":$10A6C4..$10A6C6    ; $21A6C4-$21A6C5 (2 bytes)
+DATA_21A6C4:
+  incbin "!baserom":$10A6C4..$10A6C5    ; $21A6C4-$21A6C4 (1 bytes)  follows the table at $21:A6C2 (read at $23:B806); no reader of its own found; not read in the emulator runs
+DATA_21A6C5:
+  incbin "!baserom":$10A6C5..$10A6C6    ; $21A6C5-$21A6C5 (1 bytes)  read at $23:B813, up to the next known address; not read in the emulator runs
 DATA_21A6C6:
   incbin "!baserom":$10A6C6..$10A6C7    ; $21A6C6-$21A6C6 (1 bytes)  read by $23:B813 (emulator), $21:A6C6-$21:A6C6
-  incbin "!baserom":$10A6C7..$10A6C9    ; $21A6C7-$21A6C8 (2 bytes)
+DATA_21A6C7:
+  incbin "!baserom":$10A6C7..$10A6C8    ; $21A6C7-$21A6C7 (1 bytes)  follows the table at $21:A6C5 (read at $23:B813); no reader of its own found; not read in the emulator runs
+DATA_21A6C8:
+  incbin "!baserom":$10A6C8..$10A6C9    ; $21A6C8-$21A6C8 (1 bytes)  read at $23:B8A5, up to the next known address; not read in the emulator runs
 DATA_21A6C9:
   incbin "!baserom":$10A6C9..$10A6CA    ; $21A6C9-$21A6C9 (1 bytes)  read by $23:B8A5 (emulator), $21:A6C9-$21:A6C9
-  incbin "!baserom":$10A6CA..$10A6CC    ; $21A6CA-$21A6CB (2 bytes)
+DATA_21A6CA:
+  incbin "!baserom":$10A6CA..$10A6CB    ; $21A6CA-$21A6CA (1 bytes)  follows the table at $21:A6C8 (read at $23:B8A5); no reader of its own found; not read in the emulator runs
+DATA_21A6CB:
+  incbin "!baserom":$10A6CB..$10A6CC    ; $21A6CB-$21A6CB (1 bytes)  read at $23:B8B6, up to the next known address; not read in the emulator runs
 DATA_21A6CC:
   incbin "!baserom":$10A6CC..$10A6CD    ; $21A6CC-$21A6CC (1 bytes)  read by $23:B8B6 (emulator), $21:A6CC-$21:A6CC
-  incbin "!baserom":$10A6CD..$10A6CE    ; $21A6CD-$21A6CD (1 bytes)
+DATA_21A6CD:
+  incbin "!baserom":$10A6CD..$10A6CE    ; $21A6CD-$21A6CD (1 bytes)  follows the table at $21:A6CB (read at $23:B8B6); no reader of its own found; not read in the emulator runs
 DATA_21A6CE:
   incbin "!baserom":$10A6CE..$10A6E0    ; $21A6CE-$21A6DF (18 bytes)  read by $23:B8F9, $23:B9C8, $23:B9FA (emulator), $21:A6CE-$21:A6DF
-  incbin "!baserom":$10A6E0..$10A6E1    ; $21A6E0-$21A6E0 (1 bytes)
+DATA_21A6E0:
+  incbin "!baserom":$10A6E0..$10A6E1    ; $21A6E0-$21A6E0 (1 bytes)  read at $23:BA97, up to the next known address; not read in the emulator runs
 DATA_21A6E1:
   incbin "!baserom":$10A6E1..$10A6E3    ; $21A6E1-$21A6E2 (2 bytes)  read by $23:BA97 (emulator), $21:A6E1-$21:A6E2
-  incbin "!baserom":$10A6E3..$10A6E4    ; $21A6E3-$21A6E3 (1 bytes)
+DATA_21A6E3:
+  incbin "!baserom":$10A6E3..$10A6E4    ; $21A6E3-$21A6E3 (1 bytes)  read at $23:BAD9, up to the next known address; not read in the emulator runs
 DATA_21A6E4:
   incbin "!baserom":$10A6E4..$10A6EE    ; $21A6E4-$21A6ED (10 bytes)  read by $23:BAD9, $23:BB69, $23:BB83 ... (emulator), $21:A6E4-$21:A6ED
-  incbin "!baserom":$10A6EE..$10A6F5    ; $21A6EE-$21A6F4 (7 bytes)
+DATA_21A6EE:
+  incbin "!baserom":$10A6EE..$10A6EF    ; $21A6EE-$21A6EE (1 bytes)  follows the table at $21:A6EC (read at $23:BBCB, $23:BBD6); no reader of its own found; not read in the emulator runs
+DATA_21A6EF:
+  incbin "!baserom":$10A6EF..$10A6F1    ; $21A6EF-$21A6F0 (2 bytes)  read at $23:BCCD (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21A6F1:
+  incbin "!baserom":$10A6F1..$10A6F3    ; $21A6F1-$21A6F2 (2 bytes)  read at $23:BCD4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21A6F3:
+  incbin "!baserom":$10A6F3..$10A6F5    ; $21A6F3-$21A6F4 (2 bytes)  read at $23:BCE1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21A6F5:
   incbin "!baserom":$10A6F5..$10A6F6    ; $21A6F5-$21A6F5 (1 bytes)  read by $23:BD1E (emulator), $21:A6F5-$21:A6F5
-  incbin "!baserom":$10A6F6..$10A6FA    ; $21A6F6-$21A6F9 (4 bytes)
+DATA_21A6F6:
+  incbin "!baserom":$10A6F6..$10A6F7    ; $21A6F6-$21A6F6 (1 bytes)  follows the table at $21:A6F5 (read at $23:BD1E); no reader of its own found; not read in the emulator runs
+DATA_21A6F7:
+  incbin "!baserom":$10A6F7..$10A6FA    ; $21A6F7-$21A6F9 (3 bytes)  read at $23:BD36 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21A6FA:
   incbin "!baserom":$10A6FA..$10A811    ; $21A6FA-$21A810 (279 bytes)  read by $23:BD86, $23:BD9B (emulator), $21:A6FA-$21:A810
-  incbin "!baserom":$10A811..$10A817    ; $21A811-$21A816 (6 bytes)
+DATA_21A811:
+  incbin "!baserom":$10A811..$10A817    ; $21A811-$21A816 (6 bytes)  follows the table at $21:89E7 (read at $22:E04D, $22:E05D, $22:E06D); no reader of its own found; not read in the emulator runs
 DATA_21A817:
   incbin "!baserom":$10A817..$10A907    ; $21A817-$21A906 (240 bytes)  read by $23:BD57, $23:BD5C (emulator), $21:A817-$21:A906
-  incbin "!baserom":$10A907..$10A917    ; $21A907-$21A916 (16 bytes)
+DATA_21A907:
+  incbin "!baserom":$10A907..$10A917    ; $21A907-$21A916 (16 bytes)  follows the table at $21:A818 (read at $23:BD5C); no reader of its own found; not read in the emulator runs
 DATA_21A917:
   incbin "!baserom":$10A917..$10AAB0    ; $21A917-$21AAAF (409 bytes)  read by $23:BE5C, $23:BEB3 (emulator), $21:A917-$21:AAAF
-  incbin "!baserom":$10AAB0..$10AAD0    ; $21AAB0-$21AACF (32 bytes)
+DATA_21AAB0:
+  incbin "!baserom":$10AAB0..$10AAD0    ; $21AAB0-$21AACF (32 bytes)  follows the table at $21:AAA8 (read at $23:BEB3); no reader of its own found; not read in the emulator runs
 DATA_21AAD0:
   incbin "!baserom":$10AAD0..$10AAD1    ; $21AAD0-$21AAD0 (1 bytes)  read at $20:A023, $27:B838; emulator reads ($20:A023, $27:8DBF, $27:B838) reach +0
 DATA_21AAD1:
   incbin "!baserom":$10AAD1..$10AB53    ; $21AAD1-$21AB52 (130 bytes)  read at $20:A028, $27:B83D; emulator reads ($20:A023, $20:A028, $20:A036 ...) reach +129
-  incbin "!baserom":$10AB53..$10AB58    ; $21AB53-$21AB57 (5 bytes)
+DATA_21AB53:
+  incbin "!baserom":$10AB53..$10AB57    ; $21AB53-$21AB56 (4 bytes)  follows the table at $21:AAD1 (read at $20:A028, $27:8DC4, $27:B83D); no reader of its own found; not read in the emulator runs
+DATA_21AB57:
+  incbin "!baserom":$10AB57..$10AB58    ; $21AB57-$21AB57 (1 bytes)  read at $20:9FEC, $27:8EB3, $27:B063, up to the next known address; not read in the emulator runs
 DATA_21AB58:
   incbin "!baserom":$10AB58..$10AB75    ; $21AB58-$21AB74 (29 bytes)  read at $20:9F75, $20:9FF1, $27:B068 ...; emulator reads ($20:9F70, $20:9F75, $20:9FEC ...) reach +28
-  incbin "!baserom":$10AB75..$10AB77    ; $21AB75-$21AB76 (2 bytes)
+DATA_21AB75:
+  incbin "!baserom":$10AB75..$10AB77    ; $21AB75-$21AB76 (2 bytes)  follows the table at $21:AB58 (read at $20:9FF1, $27:8EB8, $27:B068); no reader of its own found; not read in the emulator runs
 DATA_21AB77:
   incbin "!baserom":$10AB77..$10AC09    ; $21AB77-$21AC08 (146 bytes)  read by $20:9F7D, $20:9FF9, $27:8EC0 ... (emulator), $21:AB77-$21:AC08
-  incbin "!baserom":$10AC09..$10AC0B    ; $21AC09-$21AC0A (2 bytes)
+DATA_21AC09:
+  incbin "!baserom":$10AC09..$10AC0B    ; $21AC09-$21AC0A (2 bytes)  follows the table at $21:AB58 (read at $20:9FF1, $27:8EB8, $27:B068); no reader of its own found; not read in the emulator runs
 DATA_21AC0B:
   incbin "!baserom":$10AC0B..$10AD33    ; $21AC0B-$21AD32 (296 bytes)  read at $27:B862; emulator reads ($23:D9E7, $23:DA36, $23:DA43 ...) reach +295
-  incbin "!baserom":$10AD33..$10AD5B    ; $21AD33-$21AD5A (40 bytes)
+DATA_21AD33:
+  incbin "!baserom":$10AD33..$10AD5B    ; $21AD33-$21AD5A (40 bytes)  follows the table at $21:89E7 (read at $22:E04D, $22:E05D, $22:E06D); no reader of its own found; not read in the emulator runs
 DATA_21AD5B:
   incbin "!baserom":$10AD5B..$10AD6E    ; $21AD5B-$21AD6D (19 bytes)  read at $23:D99D; emulator reads ($23:D99D) reach +18
-  incbin "!baserom":$10AD6E..$10AD70    ; $21AD6E-$21AD6F (2 bytes)
+DATA_21AD6E:
+  incbin "!baserom":$10AD6E..$10AD70    ; $21AD6E-$21AD6F (2 bytes)  follows the table at $21:AD5B (read at $23:D99D); no reader of its own found; not read in the emulator runs
 DATA_21AD70:
   incbin "!baserom":$10AD70..$10AD80    ; $21AD70-$21AD7F (16 bytes)  read at $27:B850; emulator reads ($27:8C34, $27:8C76, $27:B850) reach +15
-  incbin "!baserom":$10AD80..$10AD82    ; $21AD80-$21AD81 (2 bytes)
+DATA_21AD80:
+  incbin "!baserom":$10AD80..$10AD81    ; $21AD80-$21AD80 (1 bytes)  read at $23:D382 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21AD81:
+  incbin "!baserom":$10AD81..$10AD82    ; $21AD81-$21AD81 (1 bytes)  read at $23:D387 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21AD82:
   incbin "!baserom":$10AD82..$10AD83    ; $21AD82-$21AD82 (1 bytes)  read at $23:D368; emulator reads ($23:D368) reach +0
 DATA_21AD83:
   incbin "!baserom":$10AD83..$10AD84    ; $21AD83-$21AD83 (1 bytes)  read at $23:D36D; emulator reads ($23:D36D) reach +0
 DATA_21AD84:
   incbin "!baserom":$10AD84..$10ADC4    ; $21AD84-$21ADC3 (64 bytes)  read at $23:C4E1, $27:BC3E; emulator reads ($23:C4E1, $27:8D30, $27:BC3E ...) reach +63
-  incbin "!baserom":$10ADC4..$10ADCA    ; $21ADC4-$21ADC9 (6 bytes)
+DATA_21ADC4:
+  incbin "!baserom":$10ADC4..$10ADCA    ; $21ADC4-$21ADC9 (6 bytes)  follows the table at $21:ADBC (read at $28:D052); no reader of its own found; not read in the emulator runs
 DATA_21ADCA:
   incbin "!baserom":$10ADCA..$10AE78    ; $21ADCA-$21AE77 (174 bytes)  read by $27:8E23, $27:8E45, $27:8E69 ... (emulator), $21:ADCA-$21:AE77
 DATA_21AE78:
   incbin "!baserom":$10AE78..$10AF2B    ; $21AE78-$21AF2A (179 bytes)  read at $27:B8A5; emulator reads ($22:C425, $27:93AC, $27:9B4F ...) reach +178
-  incbin "!baserom":$10AF2B..$10AF3A    ; $21AF2B-$21AF39 (15 bytes)
+DATA_21AF2B:
+  incbin "!baserom":$10AF2B..$10AF3A    ; $21AF2B-$21AF39 (15 bytes)  follows the table at $21:AE78 (read at $27:A3E4, $28:C553, $22:C425); no reader of its own found; not read in the emulator runs
 DATA_21AF3A:
   incbin "!baserom":$10AF3A..$10AF48    ; $21AF3A-$21AF47 (14 bytes)  read at $23:DC16; emulator reads ($23:DC16, $27:8815) reach +13
 DATA_21AF48:
@@ -416,82 +622,126 @@ DATA_21AF56:
   incbin "!baserom":$10AF56..$10AF64    ; $21AF56-$21AF63 (14 bytes)  read at $23:DC3E; emulator reads ($23:DC3E, $27:880E) reach +13
 DATA_21AF64:
   incbin "!baserom":$10AF64..$10AF6C    ; $21AF64-$21AF6B (8 bytes)  read at $23:CD40, $23:CE2A, $23:DA86; emulator reads ($23:C169, $23:CB27, $23:CB63 ...) reach +7
-  incbin "!baserom":$10AF6C..$10AF6E    ; $21AF6C-$21AF6D (2 bytes)
+DATA_21AF6C:
+  incbin "!baserom":$10AF6C..$10AF6E    ; $21AF6C-$21AF6D (2 bytes)  follows the table at $21:AF6B (read at $27:8A05, $27:8A11); no reader of its own found; not read in the emulator runs
 DATA_21AF6E:
   incbin "!baserom":$10AF6E..$10AF8E    ; $21AF6E-$21AF8D (32 bytes)  read at $27:9063, $27:D752; emulator reads ($27:8A3C, $27:9063, $27:A1DB ...) reach +31
-  incbin "!baserom":$10AF8E..$10AF92    ; $21AF8E-$21AF91 (4 bytes)
+DATA_21AF8E:
+  incbin "!baserom":$10AF8E..$10AF90    ; $21AF8E-$21AF8F (2 bytes)  read at $27:8B58, $27:8B3B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21AF90:
+  incbin "!baserom":$10AF90..$10AF92    ; $21AF90-$21AF91 (2 bytes)  read at $27:8B42 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21AF92:
   incbin "!baserom":$10AF92..$10AF96    ; $21AF92-$21AF95 (4 bytes)  read by $27:8ED9 (emulator), $21:AF92-$21:AF95
-  incbin "!baserom":$10AF96..$10AF99    ; $21AF96-$21AF98 (3 bytes)
+DATA_21AF96:
+  incbin "!baserom":$10AF96..$10AF99    ; $21AF96-$21AF98 (3 bytes)  read at $27:8EE3, up to the next known address; not read in the emulator runs
 DATA_21AF99:
   incbin "!baserom":$10AF99..$10AF9A    ; $21AF99-$21AF99 (1 bytes)  read by $27:8EE3 (emulator), $21:AF99-$21:AF99
-  incbin "!baserom":$10AF9A..$10AF9D    ; $21AF9A-$21AF9C (3 bytes)
+DATA_21AF9A:
+  incbin "!baserom":$10AF9A..$10AF9D    ; $21AF9A-$21AF9C (3 bytes)  read at $27:8EDE, up to the next known address; not read in the emulator runs
 DATA_21AF9D:
   incbin "!baserom":$10AF9D..$10AF9E    ; $21AF9D-$21AF9D (1 bytes)  read by $27:8EDE (emulator), $21:AF9D-$21:AF9D
-  incbin "!baserom":$10AF9E..$10AFA2    ; $21AF9E-$21AFA1 (4 bytes)
+DATA_21AF9E:
+  incbin "!baserom":$10AF9E..$10AFA1    ; $21AF9E-$21AFA0 (3 bytes)  follows the table at $21:AF9A (read at $27:8EDE); no reader of its own found; not read in the emulator runs
+DATA_21AFA1:
+  incbin "!baserom":$10AFA1..$10AFA2    ; $21AFA1-$21AFA1 (1 bytes)  read at $27:9106, up to the next known address; not read in the emulator runs
 DATA_21AFA2:
   incbin "!baserom":$10AFA2..$10AFAB    ; $21AFA2-$21AFAA (9 bytes)  read at $27:90FA; emulator reads ($27:90FA, $27:9106, $27:917B) reach +8
-  incbin "!baserom":$10AFAB..$10AFB5    ; $21AFAB-$21AFB4 (10 bytes)
+DATA_21AFAB:
+  incbin "!baserom":$10AFAB..$10AFB1    ; $21AFAB-$21AFB0 (6 bytes)  read at $27:92EE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21AFB1:
+  incbin "!baserom":$10AFB1..$10AFB3    ; $21AFB1-$21AFB2 (2 bytes)  read at $27:930D, $27:9325 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21AFB3:
+  incbin "!baserom":$10AFB3..$10AFB5    ; $21AFB3-$21AFB4 (2 bytes)  read at $27:93FE (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21AFB5:
   incbin "!baserom":$10AFB5..$10AFBD    ; $21AFB5-$21AFBC (8 bytes)  read by $27:94D1, $27:94D7 (emulator), $21:AFB5-$21:AFBC
-  incbin "!baserom":$10AFBD..$10AFBE    ; $21AFBD-$21AFBD (1 bytes)
+DATA_21AFBD:
+  incbin "!baserom":$10AFBD..$10AFBE    ; $21AFBD-$21AFBD (1 bytes)  read at $27:95F0, $27:9648, $27:9659, up to the next known address; not read in the emulator runs
 DATA_21AFBE:
   incbin "!baserom":$10AFBE..$10AFBF    ; $21AFBE-$21AFBE (1 bytes)  read by $27:9648, $27:9659 (emulator), $21:AFBE-$21:AFBE
-  incbin "!baserom":$10AFBF..$10AFC3    ; $21AFBF-$21AFC2 (4 bytes)
+DATA_21AFBF:
+  incbin "!baserom":$10AFBF..$10AFC1    ; $21AFBF-$21AFC0 (2 bytes)  read at $27:9643 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21AFC1:
+  incbin "!baserom":$10AFC1..$10AFC3    ; $21AFC1-$21AFC2 (2 bytes)  read at $27:95DF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21AFC3:
   incbin "!baserom":$10AFC3..$10AFC8    ; $21AFC3-$21AFC7 (5 bytes)  read by $27:96A8 (emulator), $21:AFC3-$21:AFC7
-  incbin "!baserom":$10AFC8..$10AFCE    ; $21AFC8-$21AFCD (6 bytes)
+DATA_21AFC8:
+  incbin "!baserom":$10AFC8..$10AFCE    ; $21AFC8-$21AFCD (6 bytes)  follows the table at $21:AFC3 (read at $27:96A8); no reader of its own found; not read in the emulator runs
 DATA_21AFCE:
   incbin "!baserom":$10AFCE..$10AFD3    ; $21AFCE-$21AFD2 (5 bytes)  read by $27:96AF (emulator), $21:AFCE-$21:AFD2
-  incbin "!baserom":$10AFD3..$10AFDA    ; $21AFD3-$21AFD9 (7 bytes)
+DATA_21AFD3:
+  incbin "!baserom":$10AFD3..$10AFD9    ; $21AFD3-$21AFD8 (6 bytes)  follows the table at $21:AFCE (read at $27:96AF); no reader of its own found; not read in the emulator runs
+DATA_21AFD9:
+  incbin "!baserom":$10AFD9..$10AFDA    ; $21AFD9-$21AFD9 (1 bytes)  read at $27:971A, up to the next known address; not read in the emulator runs
 DATA_21AFDA:
   incbin "!baserom":$10AFDA..$10AFDF    ; $21AFDA-$21AFDE (5 bytes)  read by $27:971A, $27:9875, $27:987C ... (emulator), $21:AFDA-$21:AFDE
-  incbin "!baserom":$10AFDF..$10AFE1    ; $21AFDF-$21AFE0 (2 bytes)
+DATA_21AFDF:
+  incbin "!baserom":$10AFDF..$10AFE1    ; $21AFDF-$21AFE0 (2 bytes)  read at $27:98FA (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21AFE1:
   incbin "!baserom":$10AFE1..$10AFE2    ; $21AFE1-$21AFE1 (1 bytes)  read by $27:992C (emulator), $21:AFE1-$21:AFE1
-  incbin "!baserom":$10AFE2..$10AFE3    ; $21AFE2-$21AFE2 (1 bytes)
+DATA_21AFE2:
+  incbin "!baserom":$10AFE2..$10AFE3    ; $21AFE2-$21AFE2 (1 bytes)  follows the table at $21:AFE1 (read at $27:992C); no reader of its own found; not read in the emulator runs
 DATA_21AFE3:
   incbin "!baserom":$10AFE3..$10AFF3    ; $21AFE3-$21AFF2 (16 bytes)  read by $27:9C14, $27:9C20, $27:9C74 ... (emulator), $21:AFE3-$21:AFF2
-  incbin "!baserom":$10AFF3..$10AFFB    ; $21AFF3-$21AFFA (8 bytes)
+DATA_21AFF3:
+  incbin "!baserom":$10AFF3..$10AFF7    ; $21AFF3-$21AFF6 (4 bytes)  follows the table at $21:AFED (read at $27:9C20); no reader of its own found; not read in the emulator runs
+DATA_21AFF7:
+  incbin "!baserom":$10AFF7..$10AFFB    ; $21AFF7-$21AFFA (4 bytes)  read at $27:9F82 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21AFFB:
   incbin "!baserom":$10AFFB..$10B020    ; $21AFFB-$21B01F (37 bytes)  read by $27:A1AE, $27:A2A6, $27:A2BD ... (emulator), $21:AFFB-$21:B01F
-  incbin "!baserom":$10B020..$10B028    ; $21B020-$21B027 (8 bytes)
+DATA_21B020:
+  incbin "!baserom":$10B020..$10B024    ; $21B020-$21B023 (4 bytes)  follows the table at $21:B01E (read at $27:A403); no reader of its own found; not read in the emulator runs
+DATA_21B024:
+  incbin "!baserom":$10B024..$10B028    ; $21B024-$21B027 (4 bytes)  read at $27:A4FB, up to the next known address; not read in the emulator runs
 DATA_21B028:
   incbin "!baserom":$10B028..$10B02A    ; $21B028-$21B029 (2 bytes)  read by $27:A4FB (emulator), $21:B028-$21:B029
-  incbin "!baserom":$10B02A..$10B02C    ; $21B02A-$21B02B (2 bytes)
+DATA_21B02A:
+  incbin "!baserom":$10B02A..$10B02B    ; $21B02A-$21B02A (1 bytes)  follows the table at $21:B024 (read at $27:A4FB); no reader of its own found; not read in the emulator runs
+DATA_21B02B:
+  incbin "!baserom":$10B02B..$10B02C    ; $21B02B-$21B02B (1 bytes)  read at $27:A6DE, up to the next known address; not read in the emulator runs
 DATA_21B02C:
   incbin "!baserom":$10B02C..$10B02D    ; $21B02C-$21B02C (1 bytes)  read by $27:A6DE (emulator), $21:B02C-$21:B02C
 DATA_21B02D:
   incbin "!baserom":$10B02D..$10B02F    ; $21B02D-$21B02E (2 bytes)  read at $27:A5F7; emulator reads ($27:A5F7) reach +1
-  incbin "!baserom":$10B02F..$10B031    ; $21B02F-$21B030 (2 bytes)
+DATA_21B02F:
+  incbin "!baserom":$10B02F..$10B031    ; $21B02F-$21B030 (2 bytes)  follows the table at $21:B02D (read at $27:A5F7); no reader of its own found; not read in the emulator runs
 DATA_21B031:
   incbin "!baserom":$10B031..$10B032    ; $21B031-$21B031 (1 bytes)  read at $27:A656; emulator reads ($27:A656) reach +0
-  incbin "!baserom":$10B032..$10B033    ; $21B032-$21B032 (1 bytes)
+DATA_21B032:
+  incbin "!baserom":$10B032..$10B033    ; $21B032-$21B032 (1 bytes)  follows the table at $21:B031 (read at $27:A656); no reader of its own found; not read in the emulator runs
 DATA_21B033:
   incbin "!baserom":$10B033..$10B03C    ; $21B033-$21B03B (9 bytes)  read at $27:A618, $27:B89D; emulator reads ($27:A618, $27:A70B, $27:B89D) reach +8
 DATA_21B03C:
   incbin "!baserom":$10B03C..$10B040    ; $21B03C-$21B03F (4 bytes)  read at $27:A906; emulator reads ($27:A906) reach +3
 DATA_21B040:
   incbin "!baserom":$10B040..$10B042    ; $21B040-$21B041 (2 bytes)  read at $27:A91A; emulator reads ($27:A91A) reach +1
-  incbin "!baserom":$10B042..$10B047    ; $21B042-$21B046 (5 bytes)
+DATA_21B042:
+  incbin "!baserom":$10B042..$10B047    ; $21B042-$21B046 (5 bytes)  follows the table at $21:B040 (read at $27:A91A); no reader of its own found; not read in the emulator runs
 DATA_21B047:
   incbin "!baserom":$10B047..$10B0FA    ; $21B047-$21B0F9 (179 bytes)  read by $27:A280, $27:A2CC (emulator), $21:B047-$21:B0F9
-  incbin "!baserom":$10B0FA..$10B0FB    ; $21B0FA-$21B0FA (1 bytes)
+DATA_21B0FA:
+  incbin "!baserom":$10B0FA..$10B0FB    ; $21B0FA-$21B0FA (1 bytes)  follows the table at $21:B047 (read at $27:A280, $27:A2CC); no reader of its own found; not read in the emulator runs
 DATA_21B0FB:
   incbin "!baserom":$10B0FB..$10B1AD    ; $21B0FB-$21B1AC (178 bytes)  read by $27:8D6E, $27:9993, $27:9A36 ... (emulator), $21:B0FB-$21:B1AC
-  incbin "!baserom":$10B1AD..$10B1AF    ; $21B1AD-$21B1AE (2 bytes)
+DATA_21B1AD:
+  incbin "!baserom":$10B1AD..$10B1AF    ; $21B1AD-$21B1AE (2 bytes)  follows the table at $21:B0FB (read at $27:A7FC, $27:8D6E, $27:9993); no reader of its own found; not read in the emulator runs
 DATA_21B1AF:
   incbin "!baserom":$10B1AF..$10B261    ; $21B1AF-$21B260 (178 bytes)  read at $27:A638; emulator reads ($27:91EB, $27:9939, $27:9A21 ...) reach +177
-  incbin "!baserom":$10B261..$10B263    ; $21B261-$21B262 (2 bytes)
+DATA_21B261:
+  incbin "!baserom":$10B261..$10B263    ; $21B261-$21B262 (2 bytes)  follows the table at $21:B1AF (read at $27:9939, $27:9A21, $27:9A4B); no reader of its own found; not read in the emulator runs
 DATA_21B263:
   incbin "!baserom":$10B263..$10B316    ; $21B263-$21B315 (179 bytes)  read by $27:9BBB (emulator), $21:B263-$21:B315
-  incbin "!baserom":$10B316..$10B317    ; $21B316-$21B316 (1 bytes)
+DATA_21B316:
+  incbin "!baserom":$10B316..$10B317    ; $21B316-$21B316 (1 bytes)  follows the table at $21:B263 (read at $27:9BBB); no reader of its own found; not read in the emulator runs
 DATA_21B317:
   incbin "!baserom":$10B317..$10B3C5    ; $21B317-$21B3C4 (174 bytes)  read by $27:9751 (emulator), $21:B317-$21:B3C4
-  incbin "!baserom":$10B3C5..$10B3D4    ; $21B3C5-$21B3D3 (15 bytes)
+DATA_21B3C5:
+  incbin "!baserom":$10B3C5..$10B3CB    ; $21B3C5-$21B3CA (6 bytes)  follows the table at $21:B317 (read at $27:9751); no reader of its own found; not read in the emulator runs
+DATA_21B3CB:
+  incbin "!baserom":$10B3CB..$10B3D4    ; $21B3CB-$21B3D3 (9 bytes)  read at $27:9E2B, up to the next known address; not read in the emulator runs
 DATA_21B3D4:
   incbin "!baserom":$10B3D4..$10B47E    ; $21B3D4-$21B47D (170 bytes)  read by $27:9E2B (emulator), $21:B3D4-$21:B47D
-  incbin "!baserom":$10B47E..$10B47F    ; $21B47E-$21B47E (1 bytes)
+DATA_21B47E:
+  incbin "!baserom":$10B47E..$10B47F    ; $21B47E-$21B47E (1 bytes)  follows the table at $21:B3CB (read at $27:9E2B); no reader of its own found; not read in the emulator runs
 DATA_21B47F:
 ; data, 1 bytes (extent guessed); from read at $279E7E
   incbin "!baserom":$10B47F..$10B480    ; $21B47F-$21B47F (1 bytes)  read at $27:9E7E; emulator reads ($27:9E7E) reach +0
@@ -501,349 +751,600 @@ DATA_21B480:
 DATA_21B481:
 ; data, 5356 bytes (extent guessed); from read at $279E8A
   incbin "!baserom":$10B481..$10B49D    ; $21B481-$21B49C (28 bytes)  read at $27:9E8A; emulator reads ($27:9E7E, $27:9E84, $27:9E8A ...) reach +27
-  incbin "!baserom":$10B49D..$10B4A6    ; $21B49D-$21B4A5 (9 bytes)
+DATA_21B49D:
+  incbin "!baserom":$10B49D..$10B4A6    ; $21B49D-$21B4A5 (9 bytes)  follows the table at $21:B490 (read at $27:A0D7, $27:9FE2); no reader of its own found; not read in the emulator runs
 DATA_21B4A6:
   incbin "!baserom":$10B4A6..$10B550    ; $21B4A6-$21B54F (170 bytes)  read by $22:CC48, $27:9E90, $28:B631 (emulator), $21:B4A6-$21:B54F
-  incbin "!baserom":$10B550..$10B575    ; $21B550-$21B574 (37 bytes)
+DATA_21B550:
+  incbin "!baserom":$10B550..$10B575    ; $21B550-$21B574 (37 bytes)  follows the table at $21:B509 (read at $22:CC48); no reader of its own found; not read in the emulator runs
 DATA_21B575:
   incbin "!baserom":$10B575..$10B888    ; $21B575-$21B887 (787 bytes)  read by $20:B99E, $22:CC4C, $22:CC5A ... (emulator), $21:B575-$21:B887
-  incbin "!baserom":$10B888..$10B8AE    ; $21B888-$21B8AD (38 bytes)
+DATA_21B888:
+  incbin "!baserom":$10B888..$10B88C    ; $21B888-$21B88B (4 bytes)  follows the table at $21:B7AB (read at $20:B99E); no reader of its own found; not read in the emulator runs
+DATA_21B88C:
+  incbin "!baserom":$10B88C..$10B88E    ; $21B88C-$21B88D (2 bytes)  read at $28:865B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21B88E:
+  incbin "!baserom":$10B88E..$10B890    ; $21B88E-$21B88F (2 bytes)  read at $28:8683 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21B890:
+  incbin "!baserom":$10B890..$10B892    ; $21B890-$21B891 (2 bytes)  read at $28:8688 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21B892:
+  incbin "!baserom":$10B892..$10B898    ; $21B892-$21B897 (6 bytes)  read at $28:8759 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21B898:
+  incbin "!baserom":$10B898..$10B8AD    ; $21B898-$21B8AC (21 bytes)  read at $28:87D6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21B8AD:
+  incbin "!baserom":$10B8AD..$10B8AE    ; $21B8AD-$21B8AD (1 bytes)  read at $28:89BD, $28:9130, up to the next known address; not read in the emulator runs
 DATA_21B8AE:
   incbin "!baserom":$10B8AE..$10B8B3    ; $21B8AE-$21B8B2 (5 bytes)  read by $28:89BD, $28:9130 (emulator), $21:B8AE-$21:B8B2
-  incbin "!baserom":$10B8B3..$10B8B6    ; $21B8B3-$21B8B5 (3 bytes)
+DATA_21B8B3:
+  incbin "!baserom":$10B8B3..$10B8B5    ; $21B8B3-$21B8B4 (2 bytes)  follows the table at $21:B8AD (read at $28:89BD, $28:9130); no reader of its own found; not read in the emulator runs
+DATA_21B8B5:
+  incbin "!baserom":$10B8B5..$10B8B6    ; $21B8B5-$21B8B5 (1 bytes)  read at $28:8957, $28:90E6, up to the next known address; not read in the emulator runs
 DATA_21B8B6:
   incbin "!baserom":$10B8B6..$10B8BC    ; $21B8B6-$21B8BB (6 bytes)  read by $28:8957, $28:90E6 (emulator), $21:B8B6-$21:B8BB
-  incbin "!baserom":$10B8BC..$10B8BE    ; $21B8BC-$21B8BD (2 bytes)
+DATA_21B8BC:
+  incbin "!baserom":$10B8BC..$10B8BD    ; $21B8BC-$21B8BC (1 bytes)  follows the table at $21:B8B5 (read at $28:8957, $28:90E6); no reader of its own found; not read in the emulator runs
+DATA_21B8BD:
+  incbin "!baserom":$10B8BD..$10B8BE    ; $21B8BD-$21B8BD (1 bytes)  read at $28:8A21, $28:87DC, $28:916A, up to the next known address; not read in the emulator runs
 DATA_21B8BE:
   incbin "!baserom":$10B8BE..$10B8C8    ; $21B8BE-$21B8C7 (10 bytes)  read by $28:8A21, $28:916A (emulator), $21:B8BE-$21:B8C7
-  incbin "!baserom":$10B8C8..$10B8C9    ; $21B8C8-$21B8C8 (1 bytes)
+DATA_21B8C8:
+  incbin "!baserom":$10B8C8..$10B8C9    ; $21B8C8-$21B8C8 (1 bytes)  read at $28:8A4D, up to the next known address; not read in the emulator runs
 DATA_21B8C9:
   incbin "!baserom":$10B8C9..$10B8CF    ; $21B8C9-$21B8CE (6 bytes)  read by $28:8A4D (emulator), $21:B8C9-$21:B8CE
-  incbin "!baserom":$10B8CF..$10B8D6    ; $21B8CF-$21B8D5 (7 bytes)
+DATA_21B8CF:
+  incbin "!baserom":$10B8CF..$10B8D4    ; $21B8CF-$21B8D3 (5 bytes)  follows the table at $21:B8C8 (read at $28:8A4D); no reader of its own found; not read in the emulator runs
+DATA_21B8D4:
+  incbin "!baserom":$10B8D4..$10B8D5    ; $21B8D4-$21B8D4 (1 bytes)  read at $28:8A56, up to the next known address; not read in the emulator runs
+DATA_21B8D5:
+  incbin "!baserom":$10B8D5..$10B8D6    ; $21B8D5-$21B8D5 (1 bytes)  read at $28:8A5B, up to the next known address; not read in the emulator runs
 DATA_21B8D6:
   incbin "!baserom":$10B8D6..$10B8E2    ; $21B8D6-$21B8E1 (12 bytes)  read by $28:8A56, $28:8A5B (emulator), $21:B8D6-$21:B8E1
-  incbin "!baserom":$10B8E2..$10B8E4    ; $21B8E2-$21B8E3 (2 bytes)
+DATA_21B8E2:
+  incbin "!baserom":$10B8E2..$10B8E4    ; $21B8E2-$21B8E3 (2 bytes)  follows the table at $21:B8D5 (read at $28:8A5B); no reader of its own found; not read in the emulator runs
 DATA_21B8E4:
   incbin "!baserom":$10B8E4..$10B8E5    ; $21B8E4-$21B8E4 (1 bytes)  read by $28:8D06 (emulator), $21:B8E4-$21:B8E4
-  incbin "!baserom":$10B8E5..$10B8F5    ; $21B8E5-$21B8F4 (16 bytes)
+DATA_21B8E5:
+  incbin "!baserom":$10B8E5..$10B8E8    ; $21B8E5-$21B8E7 (3 bytes)  follows the table at $21:B8E4 (read at $28:8D06); no reader of its own found; not read in the emulator runs
+DATA_21B8E8:
+  incbin "!baserom":$10B8E8..$10B8F4    ; $21B8E8-$21B8F3 (12 bytes)  read at $28:8D66 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21B8F4:
+  incbin "!baserom":$10B8F4..$10B8F5    ; $21B8F4-$21B8F4 (1 bytes)  read at $28:921A, up to the next known address; not read in the emulator runs
 DATA_21B8F5:
   incbin "!baserom":$10B8F5..$10B8F7    ; $21B8F5-$21B8F6 (2 bytes)  read by $28:921A (emulator), $21:B8F5-$21:B8F6
-  incbin "!baserom":$10B8F7..$10B8F9    ; $21B8F7-$21B8F8 (2 bytes)
+DATA_21B8F7:
+  incbin "!baserom":$10B8F7..$10B8F8    ; $21B8F7-$21B8F7 (1 bytes)  follows the table at $21:B8F4 (read at $28:921A); no reader of its own found; not read in the emulator runs
+DATA_21B8F8:
+  incbin "!baserom":$10B8F8..$10B8F9    ; $21B8F8-$21B8F8 (1 bytes)  read at $28:9214, up to the next known address; not read in the emulator runs
 DATA_21B8F9:
   incbin "!baserom":$10B8F9..$10B8FB    ; $21B8F9-$21B8FA (2 bytes)  read by $28:9214 (emulator), $21:B8F9-$21:B8FA
-  incbin "!baserom":$10B8FB..$10B8FC    ; $21B8FB-$21B8FB (1 bytes)
+DATA_21B8FB:
+  incbin "!baserom":$10B8FB..$10B8FC    ; $21B8FB-$21B8FB (1 bytes)  follows the table at $21:B8F8 (read at $28:9214); no reader of its own found; not read in the emulator runs
 DATA_21B8FC:
   incbin "!baserom":$10B8FC..$10B903    ; $21B8FC-$21B902 (7 bytes)  read by $28:9255, $28:925A, $28:9267 (emulator), $21:B8FC-$21:B902
-  incbin "!baserom":$10B903..$10B905    ; $21B903-$21B904 (2 bytes)
+DATA_21B903:
+  incbin "!baserom":$10B903..$10B905    ; $21B903-$21B904 (2 bytes)  read at $28:9366 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21B905:
   incbin "!baserom":$10B905..$10B93D    ; $21B905-$21B93C (56 bytes)  read by $28:94C9, $28:94CF, $28:94D5 ... (emulator), $21:B905-$21:B93C
-  incbin "!baserom":$10B93D..$10B94B    ; $21B93D-$21B94A (14 bytes)
+DATA_21B93D:
+  incbin "!baserom":$10B93D..$10B94B    ; $21B93D-$21B94A (14 bytes)  follows the table at $21:B90B (read at $28:94DB); no reader of its own found; not read in the emulator runs
 DATA_21B94B:
   incbin "!baserom":$10B94B..$10B995    ; $21B94B-$21B994 (74 bytes)  read by $28:95B4, $28:95FF, $28:9609 ... (emulator), $21:B94B-$21:B994
-  incbin "!baserom":$10B995..$10B996    ; $21B995-$21B995 (1 bytes)
+DATA_21B995:
+  incbin "!baserom":$10B995..$10B996    ; $21B995-$21B995 (1 bytes)  read at $28:983F, up to the next known address; not read in the emulator runs
 DATA_21B996:
   incbin "!baserom":$10B996..$10BACF    ; $21B996-$21BACE (313 bytes)  read by $28:983F, $28:9894, $28:9945 ... (emulator), $21:B996-$21:BACE
-  incbin "!baserom":$10BACF..$10BAD2    ; $21BACF-$21BAD1 (3 bytes)
+DATA_21BACF:
+  incbin "!baserom":$10BACF..$10BAD2    ; $21BACF-$21BAD1 (3 bytes)  read at $28:9B43, up to the next known address; not read in the emulator runs
 DATA_21BAD2:
   incbin "!baserom":$10BAD2..$10BAE2    ; $21BAD2-$21BAE1 (16 bytes)  read by $28:9B43, $28:9B84, $28:9BD4 (emulator), $21:BAD2-$21:BAE1
-  incbin "!baserom":$10BAE2..$10BAE5    ; $21BAE2-$21BAE4 (3 bytes)
+DATA_21BAE2:
+  incbin "!baserom":$10BAE2..$10BAE5    ; $21BAE2-$21BAE4 (3 bytes)  follows the table at $21:BADC (read at $28:9BD4); no reader of its own found; not read in the emulator runs
 DATA_21BAE5:
   incbin "!baserom":$10BAE5..$10BAF8    ; $21BAE5-$21BAF7 (19 bytes)  read by $28:9AEB, $28:9C9C, $28:9CE3 ... (emulator), $21:BAE5-$21:BAF7
-  incbin "!baserom":$10BAF8..$10BAFC    ; $21BAF8-$21BAFB (4 bytes)
+DATA_21BAF8:
+  incbin "!baserom":$10BAF8..$10BAFC    ; $21BAF8-$21BAFB (4 bytes)  follows the table at $21:BAF4 (read at $28:9CE3); no reader of its own found; not read in the emulator runs
 DATA_21BAFC:
   incbin "!baserom":$10BAFC..$10BB0C    ; $21BAFC-$21BB0B (16 bytes)  read by $28:9D7E, $28:9D88, $28:9D92 ... (emulator), $21:BAFC-$21:BB0B
-  incbin "!baserom":$10BB0C..$10BB3D    ; $21BB0C-$21BB3C (49 bytes)
+  incbin "!baserom":$10BB0C..$10BB30    ; $21BB0C-$21BB2F (36 bytes)
+DATA_21BB30:
+  incbin "!baserom":$10BB30..$10BB3D    ; $21BB30-$21BB3C (13 bytes)  object IDs $24-$47, per-group copy of tile-detection offsets ($21:B0FB), read at $28:B7A3 and $28:BA4F by $0418; not read in the emulator runs
 DATA_21BB3D:
   incbin "!baserom":$10BB3D..$10BB3F    ; $21BB3D-$21BB3E (2 bytes)  read by $28:B7A3 (emulator), $21:BB3D-$21:BB3E
-  incbin "!baserom":$10BB3F..$10BB46    ; $21BB3F-$21BB45 (7 bytes)
+DATA_21BB3F:
+  incbin "!baserom":$10BB3F..$10BB46    ; $21BB3F-$21BB45 (7 bytes)  object IDs $24-$47, per-group copy of tile-detection offsets ($21:B0FB), read at $28:B7A3 and $28:BA4F by $0418; not read in the emulator runs
 DATA_21BB46:
   incbin "!baserom":$10BB46..$10BB49    ; $21BB46-$21BB48 (3 bytes)  read by $28:BA4F (emulator), $21:BB46-$21:BB48
-  incbin "!baserom":$10BB49..$10BBC1    ; $21BB49-$21BBC0 (120 bytes)
+DATA_21BB49:
+  incbin "!baserom":$10BB49..$10BB54    ; $21BB49-$21BB53 (11 bytes)  object IDs $24-$47, per-group copy of tile-detection offsets ($21:B0FB), read at $28:B7A3 and $28:BA4F by $0418; not read in the emulator runs
+  incbin "!baserom":$10BB54..$10BBC0    ; $21BB54-$21BBBF (108 bytes)
+DATA_21BBC0:
+  incbin "!baserom":$10BBC0..$10BBC1    ; $21BBC0-$21BBC0 (1 bytes)  read at $28:B04F, up to the next known address; not read in the emulator runs
 DATA_21BBC1:
   incbin "!baserom":$10BBC1..$10BBC2    ; $21BBC1-$21BBC1 (1 bytes)  read by $28:B04F (emulator), $21:BBC1-$21:BBC1
-  incbin "!baserom":$10BBC2..$10BBC4    ; $21BBC2-$21BBC3 (2 bytes)
+DATA_21BBC2:
+  incbin "!baserom":$10BBC2..$10BBC4    ; $21BBC2-$21BBC3 (2 bytes)  follows the table at $21:BBC0 (read at $28:B04F); no reader of its own found; not read in the emulator runs
 DATA_21BBC4:
   incbin "!baserom":$10BBC4..$10BBC7    ; $21BBC4-$21BBC6 (3 bytes)  read by $28:B022 (emulator), $21:BBC4-$21:BBC6
-  incbin "!baserom":$10BBC7..$10BBC8    ; $21BBC7-$21BBC7 (1 bytes)
+DATA_21BBC7:
+  incbin "!baserom":$10BBC7..$10BBC8    ; $21BBC7-$21BBC7 (1 bytes)  read at $28:B029, up to the next known address; not read in the emulator runs
 DATA_21BBC8:
   incbin "!baserom":$10BBC8..$10BBC9    ; $21BBC8-$21BBC8 (1 bytes)  read by $28:B029 (emulator), $21:BBC8-$21:BBC8
-  incbin "!baserom":$10BBC9..$10BBCD    ; $21BBC9-$21BBCC (4 bytes)
+DATA_21BBC9:
+  incbin "!baserom":$10BBC9..$10BBCB    ; $21BBC9-$21BBCA (2 bytes)  follows the table at $21:BBC7 (read at $28:B029); no reader of its own found; not read in the emulator runs
+DATA_21BBCB:
+  incbin "!baserom":$10BBCB..$10BBCD    ; $21BBCB-$21BBCC (2 bytes)  read at $28:B08A, up to the next known address; not read in the emulator runs
 DATA_21BBCD:
   incbin "!baserom":$10BBCD..$10BBD6    ; $21BBCD-$21BBD5 (9 bytes)  read by $28:B08A (emulator), $21:BBCD-$21:BBD5
-  incbin "!baserom":$10BBD6..$10BBEE    ; $21BBD6-$21BBED (24 bytes)
+DATA_21BBD6:
+  incbin "!baserom":$10BBD6..$10BBDA    ; $21BBD6-$21BBD9 (4 bytes)  read at $28:B15D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BBDA:
+  incbin "!baserom":$10BBDA..$10BBDE    ; $21BBDA-$21BBDD (4 bytes)  read at $28:B16E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BBDE:
+  incbin "!baserom":$10BBDE..$10BBE2    ; $21BBDE-$21BBE1 (4 bytes)  read at $28:B180 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BBE2:
+  incbin "!baserom":$10BBE2..$10BBE6    ; $21BBE2-$21BBE5 (4 bytes)  read at $28:B186 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BBE6:
+  incbin "!baserom":$10BBE6..$10BBEE    ; $21BBE6-$21BBED (8 bytes)  read at $28:B210, up to the next known address; not read in the emulator runs
 DATA_21BBEE:
   incbin "!baserom":$10BBEE..$10BBF6    ; $21BBEE-$21BBF5 (8 bytes)  read by $28:B210 (emulator), $21:BBEE-$21:BBF5
-  incbin "!baserom":$10BBF6..$10BBFE    ; $21BBF6-$21BBFD (8 bytes)
+DATA_21BBF6:
+  incbin "!baserom":$10BBF6..$10BBFE    ; $21BBF6-$21BBFD (8 bytes)  read at $28:B21C, up to the next known address; not read in the emulator runs
 DATA_21BBFE:
   incbin "!baserom":$10BBFE..$10BC1F    ; $21BBFE-$21BC1E (33 bytes)  read by $28:B21C, $28:B26D, $28:B3E5 (emulator), $21:BBFE-$21:BC1E
-  incbin "!baserom":$10BC1F..$10BC20    ; $21BC1F-$21BC1F (1 bytes)
+DATA_21BC1F:
+  incbin "!baserom":$10BC1F..$10BC20    ; $21BC1F-$21BC1F (1 bytes)  follows the table at $21:BC08 (read at $28:B3E5); no reader of its own found; not read in the emulator runs
 DATA_21BC20:
   incbin "!baserom":$10BC20..$10BC37    ; $21BC20-$21BC36 (23 bytes)  read by $28:B3BA, $28:B3D8 (emulator), $21:BC20-$21:BC36
-  incbin "!baserom":$10BC37..$10BC38    ; $21BC37-$21BC37 (1 bytes)
+DATA_21BC37:
+  incbin "!baserom":$10BC37..$10BC38    ; $21BC37-$21BC37 (1 bytes)  follows the table at $21:BC20 (read at $28:B3BA, $28:B3D8); no reader of its own found; not read in the emulator runs
 DATA_21BC38:
   incbin "!baserom":$10BC38..$10BC98    ; $21BC38-$21BC97 (96 bytes)  read by $28:B47E, $28:B48F, $28:B499 ... (emulator), $21:BC38-$21:BC97
-  incbin "!baserom":$10BC98..$10BC9C    ; $21BC98-$21BC9B (4 bytes)
+DATA_21BC98:
+  incbin "!baserom":$10BC98..$10BC9C    ; $21BC98-$21BC9B (4 bytes)  read at $28:B515, up to the next known address; not read in the emulator runs
 DATA_21BC9C:
   incbin "!baserom":$10BC9C..$10BC9E    ; $21BC9C-$21BC9D (2 bytes)  read by $28:B515 (emulator), $21:BC9C-$21:BC9D
-  incbin "!baserom":$10BC9E..$10BCA2    ; $21BC9E-$21BCA1 (4 bytes)
+DATA_21BC9E:
+  incbin "!baserom":$10BC9E..$10BCA2    ; $21BC9E-$21BCA1 (4 bytes)  read at $28:B510, up to the next known address; not read in the emulator runs
 DATA_21BCA2:
   incbin "!baserom":$10BCA2..$10BCA4    ; $21BCA2-$21BCA3 (2 bytes)  read by $28:B510 (emulator), $21:BCA2-$21:BCA3
-  incbin "!baserom":$10BCA4..$10BCA8    ; $21BCA4-$21BCA7 (4 bytes)
+DATA_21BCA4:
+  incbin "!baserom":$10BCA4..$10BCA8    ; $21BCA4-$21BCA7 (4 bytes)  read at $28:B54D, up to the next known address; not read in the emulator runs
 DATA_21BCA8:
   incbin "!baserom":$10BCA8..$10BCAA    ; $21BCA8-$21BCA9 (2 bytes)  read by $28:B54D (emulator), $21:BCA8-$21:BCA9
-  incbin "!baserom":$10BCAA..$10BCAB    ; $21BCAA-$21BCAA (1 bytes)
+DATA_21BCAA:
+  incbin "!baserom":$10BCAA..$10BCAB    ; $21BCAA-$21BCAA (1 bytes)  read at $28:B5B9, $28:BB15, $28:BCE5, up to the next known address; not read in the emulator runs
 DATA_21BCAB:
   incbin "!baserom":$10BCAB..$10BCB4    ; $21BCAB-$21BCB3 (9 bytes)  read by $28:B6E8, $28:B6EE, $28:B709 ... (emulator), $21:BCAB-$21:BCB3
-  incbin "!baserom":$10BCB4..$10BCB5    ; $21BCB4-$21BCB4 (1 bytes)
+DATA_21BCB4:
+  incbin "!baserom":$10BCB4..$10BCB5    ; $21BCB4-$21BCB4 (1 bytes)  follows the table at $21:BCB3 (read at $28:B75A); no reader of its own found; not read in the emulator runs
 DATA_21BCB5:
   incbin "!baserom":$10BCB5..$10BCBD    ; $21BCB5-$21BCBC (8 bytes)  read by $28:B267, $28:B6F3, $28:B754 ... (emulator), $21:BCB5-$21:BCBC
-  incbin "!baserom":$10BCBD..$10BCBE    ; $21BCBD-$21BCBD (1 bytes)
+DATA_21BCBD:
+  incbin "!baserom":$10BCBD..$10BCBE    ; $21BCBD-$21BCBD (1 bytes)  follows the table at $21:BCBC (read at $28:B94E); no reader of its own found; not read in the emulator runs
 DATA_21BCBE:
   incbin "!baserom":$10BCBE..$10BCBF    ; $21BCBE-$21BCBE (1 bytes)  read by $28:B949 (emulator), $21:BCBE-$21:BCBE
-  incbin "!baserom":$10BCBF..$10BCC0    ; $21BCBF-$21BCBF (1 bytes)
+DATA_21BCBF:
+  incbin "!baserom":$10BCBF..$10BCC0    ; $21BCBF-$21BCBF (1 bytes)  follows the table at $21:BCBE (read at $28:B949); no reader of its own found; not read in the emulator runs
 DATA_21BCC0:
   incbin "!baserom":$10BCC0..$10BCC1    ; $21BCC0-$21BCC0 (1 bytes)  read by $28:B95A (emulator), $21:BCC0-$21:BCC0
-  incbin "!baserom":$10BCC1..$10BCC2    ; $21BCC1-$21BCC1 (1 bytes)
+DATA_21BCC1:
+  incbin "!baserom":$10BCC1..$10BCC2    ; $21BCC1-$21BCC1 (1 bytes)  follows the table at $21:BCC0 (read at $28:B95A); no reader of its own found; not read in the emulator runs
 DATA_21BCC2:
   incbin "!baserom":$10BCC2..$10BCC3    ; $21BCC2-$21BCC2 (1 bytes)  read by $28:B9AA (emulator), $21:BCC2-$21:BCC2
-  incbin "!baserom":$10BCC3..$10BCC5    ; $21BCC3-$21BCC4 (2 bytes)
+DATA_21BCC3:
+  incbin "!baserom":$10BCC3..$10BCC5    ; $21BCC3-$21BCC4 (2 bytes)  follows the table at $21:BCC2 (read at $28:B9AA); no reader of its own found; not read in the emulator runs
 DATA_21BCC5:
   incbin "!baserom":$10BCC5..$10BD13    ; $21BCC5-$21BD12 (78 bytes)  read by $28:B9C1, $28:BA73, $28:BA7C ... (emulator), $21:BCC5-$21:BD12
-  incbin "!baserom":$10BD13..$10BD16    ; $21BD13-$21BD15 (3 bytes)
+DATA_21BD13:
+  incbin "!baserom":$10BD13..$10BD16    ; $21BD13-$21BD15 (3 bytes)  follows the table at $21:BD05 (read at $28:BAAD); no reader of its own found; not read in the emulator runs
 DATA_21BD16:
   incbin "!baserom":$10BD16..$10BD24    ; $21BD16-$21BD23 (14 bytes)  read by $28:BAA8 (emulator), $21:BD16-$21:BD23
-  incbin "!baserom":$10BD24..$10BD27    ; $21BD24-$21BD26 (3 bytes)
+DATA_21BD24:
+  incbin "!baserom":$10BD24..$10BD27    ; $21BD24-$21BD26 (3 bytes)  follows the table at $21:BD16 (read at $28:BAA8); no reader of its own found; not read in the emulator runs
 DATA_21BD27:
   incbin "!baserom":$10BD27..$10BD57    ; $21BD27-$21BD56 (48 bytes)  read by $28:BAC9, $28:BACF, $28:BAF8 ... (emulator), $21:BD27-$21:BD56
-  incbin "!baserom":$10BD57..$10BD58    ; $21BD57-$21BD57 (1 bytes)
+DATA_21BD57:
+  incbin "!baserom":$10BD57..$10BD58    ; $21BD57-$21BD57 (1 bytes)  follows the table at $21:BD3A (read at $28:BB9B); no reader of its own found; not read in the emulator runs
 DATA_21BD58:
   incbin "!baserom":$10BD58..$10BD75    ; $21BD58-$21BD74 (29 bytes)  read by $28:BB78, $28:BB8E (emulator), $21:BD58-$21:BD74
-  incbin "!baserom":$10BD75..$10BD76    ; $21BD75-$21BD75 (1 bytes)
+DATA_21BD75:
+  incbin "!baserom":$10BD75..$10BD76    ; $21BD75-$21BD75 (1 bytes)  follows the table at $21:BD58 (read at $28:BB78, $28:BB8E); no reader of its own found; not read in the emulator runs
 DATA_21BD76:
   incbin "!baserom":$10BD76..$10BDA2    ; $21BD76-$21BDA1 (44 bytes)  read by $28:BCB3, $28:BD45, $28:BE0E ... (emulator), $21:BD76-$21:BDA1
-  incbin "!baserom":$10BDA2..$10BDA9    ; $21BDA2-$21BDA8 (7 bytes)
+DATA_21BDA2:
+  incbin "!baserom":$10BDA2..$10BDA9    ; $21BDA2-$21BDA8 (7 bytes)  follows the table at $21:BD96 (read at $28:BFE9, $28:BFFF); no reader of its own found; not read in the emulator runs
 DATA_21BDA9:
   incbin "!baserom":$10BDA9..$10BE62    ; $21BDA9-$21BE61 (185 bytes)  read by $28:C156, $28:C15C, $28:C1A8 (emulator), $21:BDA9-$21:BE61
-  incbin "!baserom":$10BE62..$10BEEF    ; $21BE62-$21BEEE (141 bytes)
+SMB3_ToadHouseMsg_Whistle:
+  incbin "!baserom":$10BE62..$10BEA8    ; $21BE62-$21BEA7 (70 bytes)  "One toot on this whistle will send you to a far away land!"; start offset $46 in the table at $21:BEEE
+SMB3_ToadHouseMsg_Shop:
+  incbin "!baserom":$10BEA8..$10BEEE    ; $21BEA8-$21BEED (70 bytes)  "Hello, You found my shop of strange and wonderful things!"; start offset $8C in the table at $21:BEEE
+DATA_21BEEE:
+  incbin "!baserom":$10BEEE..$10BEEF    ; $21BEEE-$21BEEE (1 bytes)  read at $28:C188, up to the next known address; not read in the emulator runs
 DATA_21BEEF:
   incbin "!baserom":$10BEEF..$10BEF0    ; $21BEEF-$21BEEF (1 bytes)  read by $28:C188 (emulator), $21:BEEF-$21:BEEF
-  incbin "!baserom":$10BEF0..$10BEF1    ; $21BEF0-$21BEF0 (1 bytes)
+DATA_21BEF0:
+  incbin "!baserom":$10BEF0..$10BEF1    ; $21BEF0-$21BEF0 (1 bytes)  read at $28:C2AD, up to the next known address; not read in the emulator runs
 DATA_21BEF1:
   incbin "!baserom":$10BEF1..$10BEF7    ; $21BEF1-$21BEF6 (6 bytes)  read by $28:C2AD (emulator), $21:BEF1-$21:BEF6
-  incbin "!baserom":$10BEF7..$10BEFE    ; $21BEF7-$21BEFD (7 bytes)
+DATA_21BEF7:
+  incbin "!baserom":$10BEF7..$10BEFD    ; $21BEF7-$21BEFC (6 bytes)  follows the table at $21:BEF0 (read at $28:C2AD); no reader of its own found; not read in the emulator runs
+DATA_21BEFD:
+  incbin "!baserom":$10BEFD..$10BEFE    ; $21BEFD-$21BEFD (1 bytes)  read at $28:C2B7, up to the next known address; not read in the emulator runs
 DATA_21BEFE:
   incbin "!baserom":$10BEFE..$10BF04    ; $21BEFE-$21BF03 (6 bytes)  read by $28:C2B7 (emulator), $21:BEFE-$21:BF03
-  incbin "!baserom":$10BF04..$10BF0B    ; $21BF04-$21BF0A (7 bytes)
+DATA_21BF04:
+  incbin "!baserom":$10BF04..$10BF0A    ; $21BF04-$21BF09 (6 bytes)  follows the table at $21:BEFD (read at $28:C2B7); no reader of its own found; not read in the emulator runs
+DATA_21BF0A:
+  incbin "!baserom":$10BF0A..$10BF0B    ; $21BF0A-$21BF0A (1 bytes)  read at $28:C2C1, $28:C2CE, up to the next known address; not read in the emulator runs
 DATA_21BF0B:
   incbin "!baserom":$10BF0B..$10BF11    ; $21BF0B-$21BF10 (6 bytes)  read by $28:C2C1, $28:C2CE (emulator), $21:BF0B-$21:BF10
-  incbin "!baserom":$10BF11..$10BF19    ; $21BF11-$21BF18 (8 bytes)
+DATA_21BF11:
+  incbin "!baserom":$10BF11..$10BF18    ; $21BF11-$21BF17 (7 bytes)  follows the table at $21:BF0A (read at $28:C2C1, $28:C2CE); no reader of its own found; not read in the emulator runs
+DATA_21BF18:
+  incbin "!baserom":$10BF18..$10BF19    ; $21BF18-$21BF18 (1 bytes)  read at $28:C41F, up to the next known address; not read in the emulator runs
 DATA_21BF19:
   incbin "!baserom":$10BF19..$10BF1A    ; $21BF19-$21BF19 (1 bytes)  read by $28:C41F (emulator), $21:BF19-$21:BF19
-  incbin "!baserom":$10BF1A..$10BF1C    ; $21BF1A-$21BF1B (2 bytes)
+DATA_21BF1A:
+  incbin "!baserom":$10BF1A..$10BF1B    ; $21BF1A-$21BF1A (1 bytes)  follows the table at $21:BF18 (read at $28:C41F); no reader of its own found; not read in the emulator runs
+DATA_21BF1B:
+  incbin "!baserom":$10BF1B..$10BF1C    ; $21BF1B-$21BF1B (1 bytes)  read at $28:C432, up to the next known address; not read in the emulator runs
 DATA_21BF1C:
   incbin "!baserom":$10BF1C..$10BF1D    ; $21BF1C-$21BF1C (1 bytes)  read by $28:C432 (emulator), $21:BF1C-$21:BF1C
-  incbin "!baserom":$10BF1D..$10BF2E    ; $21BF1D-$21BF2D (17 bytes)
+DATA_21BF1D:
+  incbin "!baserom":$10BF1D..$10BF25    ; $21BF1D-$21BF24 (8 bytes)  read at $28:C450 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BF25:
+  incbin "!baserom":$10BF25..$10BF2C    ; $21BF25-$21BF2B (7 bytes)  read at $28:C456 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BF2C:
+  incbin "!baserom":$10BF2C..$10BF2E    ; $21BF2C-$21BF2D (2 bytes)  read at $28:C4B1, up to the next known address; not read in the emulator runs
 DATA_21BF2E:
   incbin "!baserom":$10BF2E..$10BF2F    ; $21BF2E-$21BF2E (1 bytes)  read by $28:C4B1 (emulator), $21:BF2E-$21:BF2E
-  incbin "!baserom":$10BF2F..$10BF30    ; $21BF2F-$21BF2F (1 bytes)
+DATA_21BF2F:
+  incbin "!baserom":$10BF2F..$10BF30    ; $21BF2F-$21BF2F (1 bytes)  follows the table at $21:BF2C (read at $28:C4B1); no reader of its own found; not read in the emulator runs
 DATA_21BF30:
   incbin "!baserom":$10BF30..$10BF31    ; $21BF30-$21BF30 (1 bytes)  read by $28:C4DE (emulator), $21:BF30-$21:BF30
-  incbin "!baserom":$10BF31..$10BF39    ; $21BF31-$21BF38 (8 bytes)
+DATA_21BF31:
+  incbin "!baserom":$10BF31..$10BF39    ; $21BF31-$21BF38 (8 bytes)  follows the table at $21:BF30 (read at $28:C4DE); no reader of its own found; not read in the emulator runs
 DATA_21BF39:
   incbin "!baserom":$10BF39..$10BF47    ; $21BF39-$21BF46 (14 bytes)  read by $28:C5C9, $28:C5D0, $28:C65E ... (emulator), $21:BF39-$21:BF46
-  incbin "!baserom":$10BF47..$10BF4F    ; $21BF47-$21BF4E (8 bytes)
+DATA_21BF47:
+  incbin "!baserom":$10BF47..$10BF4F    ; $21BF47-$21BF4E (8 bytes)  follows the table at $21:BF45 (read at $28:C6D6); no reader of its own found; not read in the emulator runs
 DATA_21BF4F:
   incbin "!baserom":$10BF4F..$10BF66    ; $21BF4F-$21BF65 (23 bytes)  read by $28:C83E, $28:C846, $28:C868 ... (emulator), $21:BF4F-$21:BF65
-  incbin "!baserom":$10BF66..$10BF6F    ; $21BF66-$21BF6E (9 bytes)
+DATA_21BF66:
+  incbin "!baserom":$10BF66..$10BF6E    ; $21BF66-$21BF6D (8 bytes)  read at $28:C98F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BF6E:
+  incbin "!baserom":$10BF6E..$10BF6F    ; $21BF6E-$21BF6E (1 bytes)  read at $28:CCFC, up to the next known address; not read in the emulator runs
 DATA_21BF6F:
   incbin "!baserom":$10BF6F..$10BF71    ; $21BF6F-$21BF70 (2 bytes)  read by $28:CCF7, $28:CCFC (emulator), $21:BF6F-$21:BF70
-  incbin "!baserom":$10BF71..$10BF92    ; $21BF71-$21BF91 (33 bytes)
+DATA_21BF71:
+  incbin "!baserom":$10BF71..$10BF92    ; $21BF71-$21BF91 (33 bytes)  read at $28:CD02, up to the next known address; not read in the emulator runs
 DATA_21BF92:
   incbin "!baserom":$10BF92..$10BFB3    ; $21BF92-$21BFB2 (33 bytes)  read by $28:CD02 (emulator), $21:BF92-$21:BFB2
-  incbin "!baserom":$10BFB3..$10BFC3    ; $21BFB3-$21BFC2 (16 bytes)
+DATA_21BFB3:
+  incbin "!baserom":$10BFB3..$10BFB7    ; $21BFB3-$21BFB6 (4 bytes)  follows the table at $21:BFB2 (read at $28:CB4B); no reader of its own found; not read in the emulator runs
+DATA_21BFB7:
+  incbin "!baserom":$10BFB7..$10BFB9    ; $21BFB7-$21BFB8 (2 bytes)  read at $28:CC10 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BFB9:
+  incbin "!baserom":$10BFB9..$10BFBA    ; $21BFB9-$21BFB9 (1 bytes)  read at $28:CCCE, up to the next known address; not read in the emulator runs
+DATA_21BFBA:
+  incbin "!baserom":$10BFBA..$10BFBC    ; $21BFBA-$21BFBB (2 bytes)  read at $28:CC22 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21BFBC:
+  incbin "!baserom":$10BFBC..$10BFC3    ; $21BFBC-$21BFC2 (7 bytes)  read at $28:CC59 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21BFC3:
   incbin "!baserom":$10BFC3..$10BFD9    ; $21BFC3-$21BFD8 (22 bytes)  read by $28:CCCE (emulator), $21:BFC3-$21:BFD8
-  incbin "!baserom":$10BFD9..$10BFDB    ; $21BFD9-$21BFDA (2 bytes)
+DATA_21BFD9:
+  incbin "!baserom":$10BFD9..$10BFDB    ; $21BFD9-$21BFDA (2 bytes)  follows the table at $21:BFD1 (read at $28:CCD7); no reader of its own found; not read in the emulator runs
 DATA_21BFDB:
   incbin "!baserom":$10BFDB..$10BFF7    ; $21BFDB-$21BFF6 (28 bytes)  read by $28:CCD7, $28:CDFE, $28:CE04 (emulator), $21:BFDB-$21:BFF6
   incbin "!baserom":$10BFF7..$10C0AB    ; $21BFF7-$21C0AA (180 bytes)
 DATA_21C0AB:
   incbin "!baserom":$10C0AB..$10C0B3    ; $21C0AB-$21C0B2 (8 bytes)  read by $28:D0A4 (emulator), $21:C0AB-$21:C0B2
-  incbin "!baserom":$10C0B3..$10C0B9    ; $21C0B3-$21C0B8 (6 bytes)
+DATA_21C0B3:
+  incbin "!baserom":$10C0B3..$10C0B9    ; $21C0B3-$21C0B8 (6 bytes)  follows the table at $21:C0AB (read at $28:D0A4); no reader of its own found; not read in the emulator runs
 DATA_21C0B9:
   incbin "!baserom":$10C0B9..$10C0CB    ; $21C0B9-$21C0CA (18 bytes)  read by $28:D174, $28:D24D, $28:D25D ... (emulator), $21:C0B9-$21:C0CA
-  incbin "!baserom":$10C0CB..$10C0D0    ; $21C0CB-$21C0CF (5 bytes)
+DATA_21C0CB:
+  incbin "!baserom":$10C0CB..$10C0D0    ; $21C0CB-$21C0CF (5 bytes)  follows the table at $21:C0C6 (read at $28:D2E5); no reader of its own found; not read in the emulator runs
 DATA_21C0D0:
   incbin "!baserom":$10C0D0..$10C0DA    ; $21C0D0-$21C0D9 (10 bytes)  read by $28:D2F5, $28:D2FB (emulator), $21:C0D0-$21:C0D9
-  incbin "!baserom":$10C0DA..$10C0DB    ; $21C0DA-$21C0DA (1 bytes)
+DATA_21C0DA:
+  incbin "!baserom":$10C0DA..$10C0DB    ; $21C0DA-$21C0DA (1 bytes)  read at $28:D327, up to the next known address; not read in the emulator runs
 DATA_21C0DB:
   incbin "!baserom":$10C0DB..$10C0DC    ; $21C0DB-$21C0DB (1 bytes)  read by $28:D327 (emulator), $21:C0DB-$21:C0DB
-  incbin "!baserom":$10C0DC..$10C0E7    ; $21C0DC-$21C0E6 (11 bytes)
+DATA_21C0DC:
+  incbin "!baserom":$10C0DC..$10C0E6    ; $21C0DC-$21C0E5 (10 bytes)  follows the table at $21:C0DA (read at $28:D327); no reader of its own found; not read in the emulator runs
+DATA_21C0E6:
+  incbin "!baserom":$10C0E6..$10C0E7    ; $21C0E6-$21C0E6 (1 bytes)  read at $28:D472, up to the next known address; not read in the emulator runs
 DATA_21C0E7:
   incbin "!baserom":$10C0E7..$10C0EA    ; $21C0E7-$21C0E9 (3 bytes)  read by $28:D472, $28:D4F3 (emulator), $21:C0E7-$21:C0E9
-  incbin "!baserom":$10C0EA..$10C0F2    ; $21C0EA-$21C0F1 (8 bytes)
+DATA_21C0EA:
+  incbin "!baserom":$10C0EA..$10C0F2    ; $21C0EA-$21C0F1 (8 bytes)  follows the table at $21:C0E8 (read at $28:D47C, $28:D4F3); no reader of its own found; not read in the emulator runs
 DATA_21C0F2:
   incbin "!baserom":$10C0F2..$10C10A    ; $21C0F2-$21C109 (24 bytes)  read by $28:D60E, $28:D616 (emulator), $21:C0F2-$21:C109
 SMB3_Unref_ObjColumnTiles:
   incbin "!baserom":$10C10A..$10C12A    ; $21C10A-$21C129 (32 bytes)  4 frames x 8 bytes (6 tiles used), read by SMB3_Unref_ObjDraw6Rows ($28:D7A3, X = frame * 8 + row 0-5); next table $21:C12A
-  incbin "!baserom":$10C12A..$10C12B    ; $21C12A-$21C12A (1 bytes)
+DATA_21C12A:
+  incbin "!baserom":$10C12A..$10C12B    ; $21C12A-$21C12A (1 bytes)  read at $28:D8C0, $28:D982, $28:DA7B, up to the next known address; not read in the emulator runs
 DATA_21C12B:
   incbin "!baserom":$10C12B..$10C12C    ; $21C12B-$21C12B (1 bytes)  read by $28:D8C0 (emulator), $21:C12B-$21:C12B
-  incbin "!baserom":$10C12C..$10C130    ; $21C12C-$21C12F (4 bytes)
+DATA_21C12C:
+  incbin "!baserom":$10C12C..$10C130    ; $21C12C-$21C12F (4 bytes)  read at $28:DB64 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C130:
   incbin "!baserom":$10C130..$10C138    ; $21C130-$21C137 (8 bytes)  read by $28:D8A6 (emulator), $21:C130-$21:C137
-  incbin "!baserom":$10C138..$10C140    ; $21C138-$21C13F (8 bytes)
+DATA_21C138:
+  incbin "!baserom":$10C138..$10C140    ; $21C138-$21C13F (8 bytes)  follows the table at $21:C130 (read at $28:D8A6); no reader of its own found; not read in the emulator runs
 DATA_21C140:
   incbin "!baserom":$10C140..$10C142    ; $21C140-$21C141 (2 bytes)  read by $28:D93B (emulator), $21:C140-$21:C141
-  incbin "!baserom":$10C142..$10C144    ; $21C142-$21C143 (2 bytes)
+DATA_21C142:
+  incbin "!baserom":$10C142..$10C144    ; $21C142-$21C143 (2 bytes)  read at $28:DB44 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C144:
   incbin "!baserom":$10C144..$10C146    ; $21C144-$21C145 (2 bytes)  read by $28:D941 (emulator), $21:C144-$21:C145
-  incbin "!baserom":$10C146..$10C148    ; $21C146-$21C147 (2 bytes)
+DATA_21C146:
+  incbin "!baserom":$10C146..$10C148    ; $21C146-$21C147 (2 bytes)  read at $28:DB4A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C148:
   incbin "!baserom":$10C148..$10C153    ; $21C148-$21C152 (11 bytes)  read by $28:DBF0 (emulator), $21:C148-$21:C152
-  incbin "!baserom":$10C153..$10C15E    ; $21C153-$21C15D (11 bytes)
+DATA_21C153:
+  incbin "!baserom":$10C153..$10C15E    ; $21C153-$21C15D (11 bytes)  follows the table at $21:C148 (read at $28:DBF0); no reader of its own found; not read in the emulator runs
 DATA_21C15E:
   incbin "!baserom":$10C15E..$10C169    ; $21C15E-$21C168 (11 bytes)  read by $28:DBFA (emulator), $21:C15E-$21:C168
-  incbin "!baserom":$10C169..$10C174    ; $21C169-$21C173 (11 bytes)
+DATA_21C169:
+  incbin "!baserom":$10C169..$10C174    ; $21C169-$21C173 (11 bytes)  follows the table at $21:C15E (read at $28:DBFA); no reader of its own found; not read in the emulator runs
 DATA_21C174:
   incbin "!baserom":$10C174..$10C17F    ; $21C174-$21C17E (11 bytes)  read by $28:DBCE (emulator), $21:C174-$21:C17E
-  incbin "!baserom":$10C17F..$10C18A    ; $21C17F-$21C189 (11 bytes)
+DATA_21C17F:
+  incbin "!baserom":$10C17F..$10C18A    ; $21C17F-$21C189 (11 bytes)  follows the table at $21:C174 (read at $28:DBCE); no reader of its own found; not read in the emulator runs
 DATA_21C18A:
   incbin "!baserom":$10C18A..$10C195    ; $21C18A-$21C194 (11 bytes)  read by $28:DBE4 (emulator), $21:C18A-$21:C194
-  incbin "!baserom":$10C195..$10C1B0    ; $21C195-$21C1AF (27 bytes)
+DATA_21C195:
+  incbin "!baserom":$10C195..$10C1B0    ; $21C195-$21C1AF (27 bytes)  follows the table at $21:C18A (read at $28:DBE4); no reader of its own found; not read in the emulator runs
 DATA_21C1B0:
   incbin "!baserom":$10C1B0..$10C1B8    ; $21C1B0-$21C1B7 (8 bytes)  read by $28:DD22, $28:DD2F (emulator), $21:C1B0-$21:C1B7
-  incbin "!baserom":$10C1B8..$10C1BA    ; $21C1B8-$21C1B9 (2 bytes)
+DATA_21C1B8:
+  incbin "!baserom":$10C1B8..$10C1BA    ; $21C1B8-$21C1B9 (2 bytes)  read at $28:DDF8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C1BA:
   incbin "!baserom":$10C1BA..$10C2C0    ; $21C1BA-$21C2BF (262 bytes)  read by $28:DEF5, $28:DEFF, $28:DF60 ... (emulator), $21:C1BA-$21:C2BF
-  incbin "!baserom":$10C2C0..$10C2D3    ; $21C2C0-$21C2D2 (19 bytes)
+DATA_21C2C0:
+  incbin "!baserom":$10C2C0..$10C2CB    ; $21C2C0-$21C2CA (11 bytes)  follows the table at $21:C2BB (read at $28:E53A); no reader of its own found; not read in the emulator runs
+DATA_21C2CB:
+  incbin "!baserom":$10C2CB..$10C2D3    ; $21C2CB-$21C2D2 (8 bytes)  read at $28:E4EE, $28:E4F5 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C2D3:
   incbin "!baserom":$10C2D3..$10C2D7    ; $21C2D3-$21C2D6 (4 bytes)  read by $28:E5E6, $28:E5EB (emulator), $21:C2D3-$21:C2D6
-  incbin "!baserom":$10C2D7..$10C2DC    ; $21C2D7-$21C2DB (5 bytes)
+DATA_21C2D7:
+  incbin "!baserom":$10C2D7..$10C2DC    ; $21C2D7-$21C2DB (5 bytes)  follows the table at $21:C2D5 (read at $28:E5EB); no reader of its own found; not read in the emulator runs
 DATA_21C2DC:
   incbin "!baserom":$10C2DC..$10C2EE    ; $21C2DC-$21C2ED (18 bytes)  read by $28:E612, $28:E6D3, $28:E6D9 ... (emulator), $21:C2DC-$21:C2ED
-  incbin "!baserom":$10C2EE..$10C2FA    ; $21C2EE-$21C2F9 (12 bytes)
+DATA_21C2EE:
+  incbin "!baserom":$10C2EE..$10C2F0    ; $21C2EE-$21C2EF (2 bytes)  read at $28:E7A1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C2F0:
+  incbin "!baserom":$10C2F0..$10C2F2    ; $21C2F0-$21C2F1 (2 bytes)  read at $28:E7AD (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C2F2:
+  incbin "!baserom":$10C2F2..$10C2FA    ; $21C2F2-$21C2F9 (8 bytes)  read at $28:EB69, $28:EB91, up to the next known address; not read in the emulator runs
 DATA_21C2FA:
   incbin "!baserom":$10C2FA..$10C2FC    ; $21C2FA-$21C2FB (2 bytes)  read by $28:EB69, $28:EB91 (emulator), $21:C2FA-$21:C2FB
-  incbin "!baserom":$10C2FC..$10C300    ; $21C2FC-$21C2FF (4 bytes)
+DATA_21C2FC:
+  incbin "!baserom":$10C2FC..$10C2FD    ; $21C2FC-$21C2FC (1 bytes)  follows the table at $21:C2F2 (read at $28:EB69, $28:EB91); no reader of its own found; not read in the emulator runs
+DATA_21C2FD:
+  incbin "!baserom":$10C2FD..$10C300    ; $21C2FD-$21C2FF (3 bytes)  read at $28:EB39, up to the next known address; not read in the emulator runs
 DATA_21C300:
   incbin "!baserom":$10C300..$10C301    ; $21C300-$21C300 (1 bytes)  read by $28:EB39 (emulator), $21:C300-$21:C300
-  incbin "!baserom":$10C301..$10C309    ; $21C301-$21C308 (8 bytes)
+DATA_21C301:
+  incbin "!baserom":$10C301..$10C309    ; $21C301-$21C308 (8 bytes)  read at $28:EB55, $28:EB7D, up to the next known address; not read in the emulator runs
 DATA_21C309:
   incbin "!baserom":$10C309..$10C30B    ; $21C309-$21C30A (2 bytes)  read by $28:EB55, $28:EB7D, $28:EDAF ... (emulator), $21:C309-$21:C30A
-  incbin "!baserom":$10C30B..$10C323    ; $21C30B-$21C322 (24 bytes)
+DATA_21C30B:
+  incbin "!baserom":$10C30B..$10C30D    ; $21C30B-$21C30C (2 bytes)  follows the table at $21:C301 (read at $28:EB55, $28:EB7D); no reader of its own found; not read in the emulator runs
+DATA_21C30D:
+  incbin "!baserom":$10C30D..$10C311    ; $21C30D-$21C310 (4 bytes)  read at $28:E8B3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C311:
+  incbin "!baserom":$10C311..$10C315    ; $21C311-$21C314 (4 bytes)  read at $28:E8B9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C315:
+  incbin "!baserom":$10C315..$10C317    ; $21C315-$21C316 (2 bytes)  read at $28:E89B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C317:
+  incbin "!baserom":$10C317..$10C319    ; $21C317-$21C318 (2 bytes)  read at $28:E8E3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C319:
+  incbin "!baserom":$10C319..$10C31B    ; $21C319-$21C31A (2 bytes)  read at $28:E8E9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C31B:
+  incbin "!baserom":$10C31B..$10C31F    ; $21C31B-$21C31E (4 bytes)  read at $28:EA58 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C31F:
+  incbin "!baserom":$10C31F..$10C323    ; $21C31F-$21C322 (4 bytes)  read at $28:EA62 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C323:
   incbin "!baserom":$10C323..$10C338    ; $21C323-$21C337 (21 bytes)  read by $28:EC71, $28:EC74, $28:ECA3 ... (emulator), $21:C323-$21:C337
-  incbin "!baserom":$10C338..$10C387    ; $21C338-$21C386 (79 bytes)
+DATA_21C338:
+  incbin "!baserom":$10C338..$10C33B    ; $21C338-$21C33A (3 bytes)  follows the table at $21:C333 (read at $28:ED02); no reader of its own found; not read in the emulator runs
+  incbin "!baserom":$10C33B..$10C383    ; $21C33B-$21C382 (72 bytes)
+DATA_21C383:
+  incbin "!baserom":$10C383..$10C387    ; $21C383-$21C386 (4 bytes)  object IDs $6C-$8F, per-group copy of draw routine and stomp flags ($21:B1AF), read at $22:C4B2 by $0418; not read in the emulator runs
 DATA_21C387:
   incbin "!baserom":$10C387..$10C38A    ; $21C387-$21C389 (3 bytes)  read by $22:C4B2 (emulator), $21:C387-$21:C389
-  incbin "!baserom":$10C38A..$10C3F1    ; $21C38A-$21C3F0 (103 bytes)
+DATA_21C38A:
+  incbin "!baserom":$10C38A..$10C3A7    ; $21C38A-$21C3A6 (29 bytes)  object IDs $6C-$8F, per-group copy of draw routine and stomp flags ($21:B1AF), read at $22:C4B2 by $0418; not read in the emulator runs
+  incbin "!baserom":$10C3A7..$10C3EF    ; $21C3A7-$21C3EE (72 bytes)
+DATA_21C3EF:
+  incbin "!baserom":$10C3EF..$10C3F1    ; $21C3EF-$21C3F0 (2 bytes)  read at $22:B004 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C3F1:
   incbin "!baserom":$10C3F1..$10C3F9    ; $21C3F1-$21C3F8 (8 bytes)  read by $22:B136, $22:B165 (emulator), $21:C3F1-$21:C3F8
-  incbin "!baserom":$10C3F9..$10C401    ; $21C3F9-$21C400 (8 bytes)
+DATA_21C3F9:
+  incbin "!baserom":$10C3F9..$10C401    ; $21C3F9-$21C400 (8 bytes)  read at $22:B030 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C401:
   incbin "!baserom":$10C401..$10C406    ; $21C401-$21C405 (5 bytes)  read by $22:B1D0, $22:B1E5 (emulator), $21:C401-$21:C405
-  incbin "!baserom":$10C406..$10C40F    ; $21C406-$21C40E (9 bytes)
+DATA_21C406:
+  incbin "!baserom":$10C406..$10C40F    ; $21C406-$21C40E (9 bytes)  follows the table at $21:C405 (read at $22:B1E5); no reader of its own found; not read in the emulator runs
 DATA_21C40F:
   incbin "!baserom":$10C40F..$10C417    ; $21C40F-$21C416 (8 bytes)  read by $22:B228, $22:B2E4, $22:B2E9 (emulator), $21:C40F-$21:C416
-  incbin "!baserom":$10C417..$10C41A    ; $21C417-$21C419 (3 bytes)
+DATA_21C417:
+  incbin "!baserom":$10C417..$10C41A    ; $21C417-$21C419 (3 bytes)  follows the table at $21:C414 (read at $22:B2E9); no reader of its own found; not read in the emulator runs
 DATA_21C41A:
   incbin "!baserom":$10C41A..$10C41E    ; $21C41A-$21C41D (4 bytes)  read by $22:B293, $22:B395 (emulator), $21:C41A-$21:C41D
-  incbin "!baserom":$10C41E..$10C41F    ; $21C41E-$21C41E (1 bytes)
+DATA_21C41E:
+  incbin "!baserom":$10C41E..$10C41F    ; $21C41E-$21C41E (1 bytes)  read at $22:B3C1, up to the next known address; not read in the emulator runs
 DATA_21C41F:
   incbin "!baserom":$10C41F..$10C420    ; $21C41F-$21C41F (1 bytes)  read by $22:B3C1 (emulator), $21:C41F-$21:C41F
-  incbin "!baserom":$10C420..$10C421    ; $21C420-$21C420 (1 bytes)
+DATA_21C420:
+  incbin "!baserom":$10C420..$10C421    ; $21C420-$21C420 (1 bytes)  read at $22:B3C5, up to the next known address; not read in the emulator runs
 DATA_21C421:
   incbin "!baserom":$10C421..$10C428    ; $21C421-$21C427 (7 bytes)  read by $22:B3C5, $22:B58A, $22:B590 ... (emulator), $21:C421-$21:C427
-  incbin "!baserom":$10C428..$10C432    ; $21C428-$21C431 (10 bytes)
+DATA_21C428:
+  incbin "!baserom":$10C428..$10C42B    ; $21C428-$21C42A (3 bytes)  read at $22:B5B8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C42B:
+  incbin "!baserom":$10C42B..$10C42E    ; $21C42B-$21C42D (3 bytes)  read at $22:B5BD (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C42E:
+  incbin "!baserom":$10C42E..$10C430    ; $21C42E-$21C42F (2 bytes)  read at $22:B649 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C430:
+  incbin "!baserom":$10C430..$10C432    ; $21C430-$21C431 (2 bytes)  read at $22:B64E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C432:
   incbin "!baserom":$10C432..$10C434    ; $21C432-$21C433 (2 bytes)  read by $22:B67E (emulator), $21:C432-$21:C433
-  incbin "!baserom":$10C434..$10C435    ; $21C434-$21C434 (1 bytes)
+DATA_21C434:
+  incbin "!baserom":$10C434..$10C435    ; $21C434-$21C434 (1 bytes)  read at $22:B7DD, up to the next known address; not read in the emulator runs
 DATA_21C435:
   incbin "!baserom":$10C435..$10C438    ; $21C435-$21C437 (3 bytes)  read by $22:B7DD, $22:B824 (emulator), $21:C435-$21:C437
-  incbin "!baserom":$10C438..$10C43A    ; $21C438-$21C439 (2 bytes)
+DATA_21C438:
+  incbin "!baserom":$10C438..$10C43A    ; $21C438-$21C439 (2 bytes)  follows the table at $21:C436 (read at $22:B824); no reader of its own found; not read in the emulator runs
 DATA_21C43A:
   incbin "!baserom":$10C43A..$10C43C    ; $21C43A-$21C43B (2 bytes)  read by $22:B981, $22:C7A2 (emulator), $21:C43A-$21:C43B
-  incbin "!baserom":$10C43C..$10C43E    ; $21C43C-$21C43D (2 bytes)
+DATA_21C43C:
+  incbin "!baserom":$10C43C..$10C43E    ; $21C43C-$21C43D (2 bytes)  read at $22:BA89 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C43E:
   incbin "!baserom":$10C43E..$10C450    ; $21C43E-$21C44F (18 bytes)  read by $22:BB69, $22:BC6F, $22:BC75 ... (emulator), $21:C43E-$21:C44F
-  incbin "!baserom":$10C450..$10C456    ; $21C450-$21C455 (6 bytes)
+DATA_21C450:
+  incbin "!baserom":$10C450..$10C452    ; $21C450-$21C451 (2 bytes)  read at $22:C175 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C452:
+  incbin "!baserom":$10C452..$10C454    ; $21C452-$21C453 (2 bytes)  read at $22:C180 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C454:
+  incbin "!baserom":$10C454..$10C456    ; $21C454-$21C455 (2 bytes)  read at $22:C16C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C456:
   incbin "!baserom":$10C456..$10C458    ; $21C456-$21C457 (2 bytes)  read by $22:BE36, $22:BF7B, $22:C01E ... (emulator), $21:C456-$21:C457
-  incbin "!baserom":$10C458..$10C459    ; $21C458-$21C458 (1 bytes)
+DATA_21C458:
+  incbin "!baserom":$10C458..$10C459    ; $21C458-$21C458 (1 bytes)  read at $22:C20A, up to the next known address; not read in the emulator runs
 DATA_21C459:
   incbin "!baserom":$10C459..$10C45E    ; $21C459-$21C45D (5 bytes)  read by $22:C20A, $22:C2BE, $22:C2C3 ... (emulator), $21:C459-$21:C45D
-  incbin "!baserom":$10C45E..$10C460    ; $21C45E-$21C45F (2 bytes)
+DATA_21C45E:
+  incbin "!baserom":$10C45E..$10C460    ; $21C45E-$21C45F (2 bytes)  read at $22:BF2F, up to the next known address; not read in the emulator runs
 DATA_21C460:
   incbin "!baserom":$10C460..$10C461    ; $21C460-$21C460 (1 bytes)  read by $22:BF2F (emulator), $21:C460-$21:C460
-  incbin "!baserom":$10C461..$10C463    ; $21C461-$21C462 (2 bytes)
+DATA_21C461:
+  incbin "!baserom":$10C461..$10C463    ; $21C461-$21C462 (2 bytes)  follows the table at $21:C45E (read at $22:BF2F); no reader of its own found; not read in the emulator runs
 DATA_21C463:
   incbin "!baserom":$10C463..$10C46E    ; $21C463-$21C46D (11 bytes)  read by $22:C34B, $22:C3A3 (emulator), $21:C463-$21:C46D
-  incbin "!baserom":$10C46E..$10C474    ; $21C46E-$21C473 (6 bytes)
+DATA_21C46E:
+  incbin "!baserom":$10C46E..$10C474    ; $21C46E-$21C473 (6 bytes)  follows the table at $21:C468 (read at $22:C34B); no reader of its own found; not read in the emulator runs
 DATA_21C474:
   incbin "!baserom":$10C474..$10C494    ; $21C474-$21C493 (32 bytes)  read by $22:C4CE, $22:C5FD, $22:C603 ... (emulator), $21:C474-$21:C493
-  incbin "!baserom":$10C494..$10C54C    ; $21C494-$21C54B (184 bytes)
+  incbin "!baserom":$10C494..$10C548    ; $21C494-$21C547 (180 bytes)
+DATA_21C548:
+  incbin "!baserom":$10C548..$10C54C    ; $21C548-$21C54B (4 bytes)  read at $29:8104, up to the next known address; not read in the emulator runs
 DATA_21C54C:
   incbin "!baserom":$10C54C..$10C554    ; $21C54C-$21C553 (8 bytes)  read by $29:8104 (emulator), $21:C54C-$21:C553
-  incbin "!baserom":$10C554..$10C597    ; $21C554-$21C596 (67 bytes)
+DATA_21C554:
+  incbin "!baserom":$10C554..$10C55E    ; $21C554-$21C55D (10 bytes)  follows the table at $21:C548 (read at $29:8104); no reader of its own found; not read in the emulator runs
+DATA_21C55E:
+  incbin "!baserom":$10C55E..$10C560    ; $21C55E-$21C55F (2 bytes)  read at $29:814C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C560:
+  incbin "!baserom":$10C560..$10C597    ; $21C560-$21C596 (55 bytes)  read at $29:815D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C597:
   incbin "!baserom":$10C597..$10C59D    ; $21C597-$21C59C (6 bytes)  read by $29:82F2 (emulator), $21:C597-$21:C59C
-  incbin "!baserom":$10C59D..$10C59E    ; $21C59D-$21C59D (1 bytes)
+DATA_21C59D:
+  incbin "!baserom":$10C59D..$10C59E    ; $21C59D-$21C59D (1 bytes)  read at $29:8340, $29:83B5, $29:83FE, up to the next known address; not read in the emulator runs
 DATA_21C59E:
   incbin "!baserom":$10C59E..$10C5B9    ; $21C59E-$21C5B8 (27 bytes)  read by $29:8340, $29:83B5, $29:83FE ... (emulator), $21:C59E-$21:C5B8
-  incbin "!baserom":$10C5B9..$10C5BB    ; $21C5B9-$21C5BA (2 bytes)
+DATA_21C5B9:
+  incbin "!baserom":$10C5B9..$10C5BB    ; $21C5B9-$21C5BA (2 bytes)  follows the table at $21:C5A3 (read at $29:84A3); no reader of its own found; not read in the emulator runs
 DATA_21C5BB:
   incbin "!baserom":$10C5BB..$10C5C2    ; $21C5BB-$21C5C1 (7 bytes)  read by $29:8577 (emulator), $21:C5BB-$21:C5C1
-  incbin "!baserom":$10C5C2..$10C5C3    ; $21C5C2-$21C5C2 (1 bytes)
+DATA_21C5C2:
+  incbin "!baserom":$10C5C2..$10C5C3    ; $21C5C2-$21C5C2 (1 bytes)  follows the table at $21:C5BB (read at $29:8577); no reader of its own found; not read in the emulator runs
 DATA_21C5C3:
   incbin "!baserom":$10C5C3..$10C5D1    ; $21C5C3-$21C5D0 (14 bytes)  read by $29:8553, $29:85EC, $29:888D ... (emulator), $21:C5C3-$21:C5D0
-  incbin "!baserom":$10C5D1..$10C5D2    ; $21C5D1-$21C5D1 (1 bytes)
+DATA_21C5D1:
+  incbin "!baserom":$10C5D1..$10C5D2    ; $21C5D1-$21C5D1 (1 bytes)  read at $29:8AE0, up to the next known address; not read in the emulator runs
 DATA_21C5D2:
   incbin "!baserom":$10C5D2..$10C5DF    ; $21C5D2-$21C5DE (13 bytes)  read by $29:8AE0, $29:8BE4 (emulator), $21:C5D2-$21:C5DE
-  incbin "!baserom":$10C5DF..$10C5F3    ; $21C5DF-$21C5F2 (20 bytes)
+DATA_21C5DF:
+  incbin "!baserom":$10C5DF..$10C5E6    ; $21C5DF-$21C5E5 (7 bytes)  read at $29:997B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C5E6:
+  incbin "!baserom":$10C5E6..$10C5E7    ; $21C5E6-$21C5E6 (1 bytes)  read at $29:9981 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C5E7:
+  incbin "!baserom":$10C5E7..$10C5EB    ; $21C5E7-$21C5EA (4 bytes)  read at $29:8F04, $29:8F1B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C5EB:
+  incbin "!baserom":$10C5EB..$10C5EF    ; $21C5EB-$21C5EE (4 bytes)  read at $29:8EFA, $29:8F11 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C5EF:
+  incbin "!baserom":$10C5EF..$10C5F3    ; $21C5EF-$21C5F2 (4 bytes)  read at $29:8EA3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C5F3:
   incbin "!baserom":$10C5F3..$10C5F4    ; $21C5F3-$21C5F3 (1 bytes)  read by $29:8F9D (emulator), $21:C5F3-$21:C5F3
-  incbin "!baserom":$10C5F4..$10C5F5    ; $21C5F4-$21C5F4 (1 bytes)
+DATA_21C5F4:
+  incbin "!baserom":$10C5F4..$10C5F5    ; $21C5F4-$21C5F4 (1 bytes)  follows the table at $21:C5F3 (read at $29:8F9D); no reader of its own found; not read in the emulator runs
 DATA_21C5F5:
   incbin "!baserom":$10C5F5..$10C5F6    ; $21C5F5-$21C5F5 (1 bytes)  read by $29:8F7B, $29:8F91 (emulator), $21:C5F5-$21:C5F5
-  incbin "!baserom":$10C5F6..$10C5F7    ; $21C5F6-$21C5F6 (1 bytes)
+DATA_21C5F6:
+  incbin "!baserom":$10C5F6..$10C5F7    ; $21C5F6-$21C5F6 (1 bytes)  follows the table at $21:C5F5 (read at $29:8F7B, $29:8F91); no reader of its own found; not read in the emulator runs
 DATA_21C5F7:
   incbin "!baserom":$10C5F7..$10C5F8    ; $21C5F7-$21C5F7 (1 bytes)  read by $29:909B (emulator), $21:C5F7-$21:C5F7
-  incbin "!baserom":$10C5F8..$10C5FB    ; $21C5F8-$21C5FA (3 bytes)
+DATA_21C5F8:
+  incbin "!baserom":$10C5F8..$10C5FB    ; $21C5F8-$21C5FA (3 bytes)  follows the table at $21:C5F7 (read at $29:909B); no reader of its own found; not read in the emulator runs
 DATA_21C5FB:
   incbin "!baserom":$10C5FB..$10C5FC    ; $21C5FB-$21C5FB (1 bytes)  read by $29:90A0 (emulator), $21:C5FB-$21:C5FB
-  incbin "!baserom":$10C5FC..$10C5FF    ; $21C5FC-$21C5FE (3 bytes)
+DATA_21C5FC:
+  incbin "!baserom":$10C5FC..$10C5FF    ; $21C5FC-$21C5FE (3 bytes)  follows the table at $21:C5FB (read at $29:90A0); no reader of its own found; not read in the emulator runs
 DATA_21C5FF:
   incbin "!baserom":$10C5FF..$10C603    ; $21C5FF-$21C602 (4 bytes)  read by $29:91CC (emulator), $21:C5FF-$21:C602
-  incbin "!baserom":$10C603..$10C613    ; $21C603-$21C612 (16 bytes)
+DATA_21C603:
+  incbin "!baserom":$10C603..$10C613    ; $21C603-$21C612 (16 bytes)  follows the table at $21:C5FF (read at $29:91CC); no reader of its own found; not read in the emulator runs
 DATA_21C613:
   incbin "!baserom":$10C613..$10C614    ; $21C613-$21C613 (1 bytes)  read by $29:91D8 (emulator), $21:C613-$21:C613
-  incbin "!baserom":$10C614..$10C61D    ; $21C614-$21C61C (9 bytes)
+DATA_21C614:
+  incbin "!baserom":$10C614..$10C618    ; $21C614-$21C617 (4 bytes)  follows the table at $21:C613 (read at $29:91D8); no reader of its own found; not read in the emulator runs
+DATA_21C618:
+  incbin "!baserom":$10C618..$10C61C    ; $21C618-$21C61B (4 bytes)  read at $29:9174 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C61C:
+  incbin "!baserom":$10C61C..$10C61D    ; $21C61C-$21C61C (1 bytes)  read at $29:92D8, up to the next known address; not read in the emulator runs
 DATA_21C61D:
   incbin "!baserom":$10C61D..$10C61E    ; $21C61D-$21C61D (1 bytes)  read by $29:92D8 (emulator), $21:C61D-$21:C61D
-  incbin "!baserom":$10C61E..$10C62A    ; $21C61E-$21C629 (12 bytes)
+DATA_21C61E:
+  incbin "!baserom":$10C61E..$10C622    ; $21C61E-$21C621 (4 bytes)  read at $29:93E5 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C622:
+  incbin "!baserom":$10C622..$10C626    ; $21C622-$21C625 (4 bytes)  read at $29:93F9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C626:
+  incbin "!baserom":$10C626..$10C62A    ; $21C626-$21C629 (4 bytes)  read at $29:93F3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C62A:
   incbin "!baserom":$10C62A..$10C63B    ; $21C62A-$21C63A (17 bytes)  read by $29:95F8, $29:9606 (emulator), $21:C62A-$21:C63A
-  incbin "!baserom":$10C63B..$10C64D    ; $21C63B-$21C64C (18 bytes)
+DATA_21C63B:
+  incbin "!baserom":$10C63B..$10C649    ; $21C63B-$21C648 (14 bytes)  read at $29:953A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C649:
+  incbin "!baserom":$10C649..$10C64B    ; $21C649-$21C64A (2 bytes)  read at $29:9410 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C64B:
+  incbin "!baserom":$10C64B..$10C64D    ; $21C64B-$21C64C (2 bytes)  read at $29:9415 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C64D:
   incbin "!baserom":$10C64D..$10C662    ; $21C64D-$21C661 (21 bytes)  read by $29:97B5, $29:9826, $29:982F ... (emulator), $21:C64D-$21:C661
-  incbin "!baserom":$10C662..$10C669    ; $21C662-$21C668 (7 bytes)
+DATA_21C662:
+  incbin "!baserom":$10C662..$10C669    ; $21C662-$21C668 (7 bytes)  follows the table at $21:C661 (read at $29:9880, $29:9952); no reader of its own found; not read in the emulator runs
 DATA_21C669:
   incbin "!baserom":$10C669..$10C66A    ; $21C669-$21C669 (1 bytes)  read by $29:98AF (emulator), $21:C669-$21:C669
-  incbin "!baserom":$10C66A..$10C681    ; $21C66A-$21C680 (23 bytes)
+DATA_21C66A:
+  incbin "!baserom":$10C66A..$10C681    ; $21C66A-$21C680 (23 bytes)  follows the table at $21:C669 (read at $29:98AF); no reader of its own found; not read in the emulator runs
 DATA_21C681:
   incbin "!baserom":$10C681..$10C688    ; $21C681-$21C687 (7 bytes)  read by $29:99D7 (emulator), $21:C681-$21:C687
-  incbin "!baserom":$10C688..$10C689    ; $21C688-$21C688 (1 bytes)
+DATA_21C688:
+  incbin "!baserom":$10C688..$10C689    ; $21C688-$21C688 (1 bytes)  follows the table at $21:C681 (read at $29:99D7); no reader of its own found; not read in the emulator runs
 DATA_21C689:
   incbin "!baserom":$10C689..$10C690    ; $21C689-$21C68F (7 bytes)  read by $29:99E1 (emulator), $21:C689-$21:C68F
-  incbin "!baserom":$10C690..$10C699    ; $21C690-$21C698 (9 bytes)
+DATA_21C690:
+  incbin "!baserom":$10C690..$10C699    ; $21C690-$21C698 (9 bytes)  follows the table at $21:C689 (read at $29:99E1); no reader of its own found; not read in the emulator runs
 DATA_21C699:
   incbin "!baserom":$10C699..$10C69A    ; $21C699-$21C699 (1 bytes)  read at $29:9AE6, $29:A1F7; emulator reads ($29:9AE6, $29:A1F7) reach +0
 DATA_21C69A:
   incbin "!baserom":$10C69A..$10C69B    ; $21C69A-$21C69A (1 bytes)  read at $29:A1FB; emulator reads ($29:9AE6, $29:A1FB) reach +0
 DATA_21C69B:
   incbin "!baserom":$10C69B..$10C69D    ; $21C69B-$21C69C (2 bytes)  read at $29:9AEF, $29:A209; emulator reads ($29:9AEF, $29:A209) reach +1
-  incbin "!baserom":$10C69D..$10C6A9    ; $21C69D-$21C6A8 (12 bytes)
+DATA_21C69D:
+  incbin "!baserom":$10C69D..$10C69F    ; $21C69D-$21C69E (2 bytes)  read at $29:9CE3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C69F:
+  incbin "!baserom":$10C69F..$10C6A1    ; $21C69F-$21C6A0 (2 bytes)  read at $29:9CEC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C6A1:
+  incbin "!baserom":$10C6A1..$10C6A3    ; $21C6A1-$21C6A2 (2 bytes)  read at $29:9CF3 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C6A3:
+  incbin "!baserom":$10C6A3..$10C6A6    ; $21C6A3-$21C6A5 (3 bytes)  read at $29:9D01 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C6A6:
+  incbin "!baserom":$10C6A6..$10C6A9    ; $21C6A6-$21C6A8 (3 bytes)  read at $29:9D06 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C6A9:
   incbin "!baserom":$10C6A9..$10C6AA    ; $21C6A9-$21C6A9 (1 bytes)  read at $29:9DD3; emulator reads ($29:9DD3) reach +0
 DATA_21C6AA:
@@ -852,28 +1353,38 @@ DATA_21C6AB:
   incbin "!baserom":$10C6AB..$10C6AC    ; $21C6AB-$21C6AB (1 bytes)  read at $29:9DDD; emulator reads ($29:9DDD) reach +0
 DATA_21C6AC:
   incbin "!baserom":$10C6AC..$10C6AD    ; $21C6AC-$21C6AC (1 bytes)  read at $29:A25B; emulator reads ($29:9DDD, $29:A25B) reach +0
-  incbin "!baserom":$10C6AD..$10C6B1    ; $21C6AD-$21C6B0 (4 bytes)
+DATA_21C6AD:
+  incbin "!baserom":$10C6AD..$10C6B1    ; $21C6AD-$21C6B0 (4 bytes)  read at $29:9F14 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C6B1:
   incbin "!baserom":$10C6B1..$10C6B3    ; $21C6B1-$21C6B2 (2 bytes)  read by $29:9F73 (emulator), $21:C6B1-$21:C6B2
-  incbin "!baserom":$10C6B3..$10C6B5    ; $21C6B3-$21C6B4 (2 bytes)
+DATA_21C6B3:
+  incbin "!baserom":$10C6B3..$10C6B5    ; $21C6B3-$21C6B4 (2 bytes)  follows the table at $21:C6B1 (read at $29:9F73); no reader of its own found; not read in the emulator runs
 DATA_21C6B5:
   incbin "!baserom":$10C6B5..$10C6B7    ; $21C6B5-$21C6B6 (2 bytes)  read by $29:9F78 (emulator), $21:C6B5-$21:C6B6
-  incbin "!baserom":$10C6B7..$10C6B9    ; $21C6B7-$21C6B8 (2 bytes)
+DATA_21C6B7:
+  incbin "!baserom":$10C6B7..$10C6B9    ; $21C6B7-$21C6B8 (2 bytes)  follows the table at $21:C6B5 (read at $29:9F78); no reader of its own found; not read in the emulator runs
 DATA_21C6B9:
   incbin "!baserom":$10C6B9..$10C6C0    ; $21C6B9-$21C6BF (7 bytes)  read by $29:9FFF, $29:A019 (emulator), $21:C6B9-$21:C6BF
-  incbin "!baserom":$10C6C0..$10C6C1    ; $21C6C0-$21C6C0 (1 bytes)
+DATA_21C6C0:
+  incbin "!baserom":$10C6C0..$10C6C1    ; $21C6C0-$21C6C0 (1 bytes)  follows the table at $21:C6BD (read at $29:A019); no reader of its own found; not read in the emulator runs
 DATA_21C6C1:
   incbin "!baserom":$10C6C1..$10C6C5    ; $21C6C1-$21C6C4 (4 bytes)  read by $29:A04D, $29:A058 (emulator), $21:C6C1-$21:C6C4
-  incbin "!baserom":$10C6C5..$10C6C9    ; $21C6C5-$21C6C8 (4 bytes)
+DATA_21C6C5:
+  incbin "!baserom":$10C6C5..$10C6C7    ; $21C6C5-$21C6C6 (2 bytes)  read at $29:A0A6 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C6C7:
+  incbin "!baserom":$10C6C7..$10C6C9    ; $21C6C7-$21C6C8 (2 bytes)  read at $29:A0B1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C6C9:
   incbin "!baserom":$10C6C9..$10C6CB    ; $21C6C9-$21C6CA (2 bytes)  read at $27:B18D; emulator reads ($27:B18D) reach +1
-  incbin "!baserom":$10C6CB..$10C6D2    ; $21C6CB-$21C6D1 (7 bytes)
+DATA_21C6CB:
+  incbin "!baserom":$10C6CB..$10C6D2    ; $21C6CB-$21C6D1 (7 bytes)  follows the table at $21:C6C9 (read at $27:B18D); no reader of its own found; not read in the emulator runs
 DATA_21C6D2:
   incbin "!baserom":$10C6D2..$10C6D4    ; $21C6D2-$21C6D3 (2 bytes)  read at $27:B193; emulator reads ($27:B193) reach +1
-  incbin "!baserom":$10C6D4..$10C6DB    ; $21C6D4-$21C6DA (7 bytes)
+DATA_21C6D4:
+  incbin "!baserom":$10C6D4..$10C6DB    ; $21C6D4-$21C6DA (7 bytes)  follows the table at $21:C6D2 (read at $27:B193); no reader of its own found; not read in the emulator runs
 DATA_21C6DB:
   incbin "!baserom":$10C6DB..$10C6DD    ; $21C6DB-$21C6DC (2 bytes)  read at $27:B1B0; emulator reads ($27:B1B0) reach +1
-  incbin "!baserom":$10C6DD..$10C6E4    ; $21C6DD-$21C6E3 (7 bytes)
+DATA_21C6DD:
+  incbin "!baserom":$10C6DD..$10C6E4    ; $21C6DD-$21C6E3 (7 bytes)  follows the table at $21:C6DB (read at $27:B1B0); no reader of its own found; not read in the emulator runs
 DATA_21C6E4:
   incbin "!baserom":$10C6E4..$10C6EC    ; $21C6E4-$21C6EB (8 bytes)  read at $27:B1E6; emulator reads ($27:B1E6) reach +7
 DATA_21C6EC:
@@ -888,18 +1399,22 @@ DATA_21C6F9:
   incbin "!baserom":$10C6F9..$10C6FD    ; $21C6F9-$21C6FC (4 bytes)  read at $27:B5CB; emulator reads ($27:B5CB, $27:B5E1) reach +3
 DATA_21C6FD:
   incbin "!baserom":$10C6FD..$10C70B    ; $21C6FD-$21C70A (14 bytes)  read at $27:B8C0; emulator reads ($27:B8C0) reach +13
-  incbin "!baserom":$10C70B..$10C70D    ; $21C70B-$21C70C (2 bytes)
+DATA_21C70B:
+  incbin "!baserom":$10C70B..$10C70D    ; $21C70B-$21C70C (2 bytes)  follows the table at $21:C6FD (read at $27:B8C0); no reader of its own found; not read in the emulator runs
 DATA_21C70D:
   incbin "!baserom":$10C70D..$10C71B    ; $21C70D-$21C71A (14 bytes)  read at $27:B8C7; emulator reads ($27:B8C7) reach +13
-  incbin "!baserom":$10C71B..$10C71D    ; $21C71B-$21C71C (2 bytes)
+DATA_21C71B:
+  incbin "!baserom":$10C71B..$10C71D    ; $21C71B-$21C71C (2 bytes)  follows the table at $21:C70D (read at $27:B8C7); no reader of its own found; not read in the emulator runs
 DATA_21C71D:
   incbin "!baserom":$10C71D..$10C721    ; $21C71D-$21C720 (4 bytes)  read at $27:B9D4; emulator reads ($27:B9D4) reach +3
 DATA_21C721:
   incbin "!baserom":$10C721..$10C725    ; $21C721-$21C724 (4 bytes)  read at $27:BB40; emulator reads ($27:BB40) reach +3
-  incbin "!baserom":$10C725..$10C729    ; $21C725-$21C728 (4 bytes)
+DATA_21C725:
+  incbin "!baserom":$10C725..$10C729    ; $21C725-$21C728 (4 bytes)  follows the table at $21:C721 (read at $27:BB40); no reader of its own found; not read in the emulator runs
 DATA_21C729:
   incbin "!baserom":$10C729..$10C72D    ; $21C729-$21C72C (4 bytes)  read at $27:BB50; emulator reads ($27:BB50) reach +3
-  incbin "!baserom":$10C72D..$10C731    ; $21C72D-$21C730 (4 bytes)
+DATA_21C72D:
+  incbin "!baserom":$10C72D..$10C731    ; $21C72D-$21C730 (4 bytes)  follows the table at $21:C729 (read at $27:BB50); no reader of its own found; not read in the emulator runs
 DATA_21C731:
   incbin "!baserom":$10C731..$10C735    ; $21C731-$21C734 (4 bytes)  read at $27:BC57; emulator reads ($27:BC57, $27:CBC7) reach +3
 DATA_21C735:
@@ -908,25 +1423,32 @@ DATA_21C73C:
   incbin "!baserom":$10C73C..$10C741    ; $21C73C-$21C740 (5 bytes)  read at $27:BDA0; emulator reads ($27:BC69, $27:BDA0) reach +4
 DATA_21C741:
   incbin "!baserom":$10C741..$10C742    ; $21C741-$21C741 (1 bytes)  read at $27:BF55; emulator reads ($27:BDA0) reach +0
-  incbin "!baserom":$10C742..$10C746    ; $21C742-$21C745 (4 bytes)
+DATA_21C742:
+  incbin "!baserom":$10C742..$10C746    ; $21C742-$21C745 (4 bytes)  follows the table at $21:C741 (read at $27:BF55); no reader of its own found; not read in the emulator runs
 DATA_21C746:
   incbin "!baserom":$10C746..$10C74D    ; $21C746-$21C74C (7 bytes)  read by $27:BF55 (emulator), $21:C746-$21:C74C
-  incbin "!baserom":$10C74D..$10C74E    ; $21C74D-$21C74D (1 bytes)
+DATA_21C74D:
+  incbin "!baserom":$10C74D..$10C74E    ; $21C74D-$21C74D (1 bytes)  follows the table at $21:C741 (read at $27:BF55); no reader of its own found; not read in the emulator runs
 DATA_21C74E:
   incbin "!baserom":$10C74E..$10C74F    ; $21C74E-$21C74E (1 bytes)  read at $27:BF65, $27:BFB5; emulator reads ($27:BF65) reach +0
-  incbin "!baserom":$10C74F..$10C753    ; $21C74F-$21C752 (4 bytes)
+DATA_21C74F:
+  incbin "!baserom":$10C74F..$10C753    ; $21C74F-$21C752 (4 bytes)  follows the table at $21:C74E (read at $27:BF65, $27:BFB5); no reader of its own found; not read in the emulator runs
 DATA_21C753:
   incbin "!baserom":$10C753..$10C75A    ; $21C753-$21C759 (7 bytes)  read by $27:BFB5 (emulator), $21:C753-$21:C759
-  incbin "!baserom":$10C75A..$10C75B    ; $21C75A-$21C75A (1 bytes)
+DATA_21C75A:
+  incbin "!baserom":$10C75A..$10C75B    ; $21C75A-$21C75A (1 bytes)  follows the table at $21:C74E (read at $27:BF65, $27:BFB5); no reader of its own found; not read in the emulator runs
 DATA_21C75B:
   incbin "!baserom":$10C75B..$10C767    ; $21C75B-$21C766 (12 bytes)  read at $27:BED5; emulator reads ($27:BED5) reach +11
-  incbin "!baserom":$10C767..$10C768    ; $21C767-$21C767 (1 bytes)
+DATA_21C767:
+  incbin "!baserom":$10C767..$10C768    ; $21C767-$21C767 (1 bytes)  follows the table at $21:C75B (read at $27:BED5); no reader of its own found; not read in the emulator runs
 DATA_21C768:
   incbin "!baserom":$10C768..$10C774    ; $21C768-$21C773 (12 bytes)  read at $27:BEDE; emulator reads ($27:BEDE) reach +11
-  incbin "!baserom":$10C774..$10C776    ; $21C774-$21C775 (2 bytes)
+DATA_21C774:
+  incbin "!baserom":$10C774..$10C776    ; $21C774-$21C775 (2 bytes)  follows the table at $21:C768 (read at $27:BEDE); no reader of its own found; not read in the emulator runs
 DATA_21C776:
   incbin "!baserom":$10C776..$10C779    ; $21C776-$21C778 (3 bytes)  read at $27:BF04; emulator reads ($27:BF04) reach +2
-  incbin "!baserom":$10C779..$10C77A    ; $21C779-$21C779 (1 bytes)
+DATA_21C779:
+  incbin "!baserom":$10C779..$10C77A    ; $21C779-$21C779 (1 bytes)  follows the table at $21:C776 (read at $27:BF04); no reader of its own found; not read in the emulator runs
 DATA_21C77A:
   incbin "!baserom":$10C77A..$10C77C    ; $21C77A-$21C77B (2 bytes)  read at $27:D7A2; emulator reads ($27:D7A2) reach +1
 DATA_21C77C:
@@ -935,51 +1457,116 @@ DATA_21C77E:
   incbin "!baserom":$10C77E..$10C782    ; $21C77E-$21C781 (4 bytes)  read at $27:C35F; emulator reads ($27:C35F) reach +3
 DATA_21C782:
   incbin "!baserom":$10C782..$10C7CA    ; $21C782-$21C7C9 (72 bytes)  read at $27:C369; emulator reads ($27:C369, $27:C6EA, $27:C6F0 ...) reach +71
-  incbin "!baserom":$10C7CA..$10C7CC    ; $21C7CA-$21C7CB (2 bytes)
+DATA_21C7CA:
+  incbin "!baserom":$10C7CA..$10C7CB    ; $21C7CA-$21C7CA (1 bytes)  read at $27:CF13, up to the next known address; not read in the emulator runs
+DATA_21C7CB:
+  incbin "!baserom":$10C7CB..$10C7CC    ; $21C7CB-$21C7CB (1 bytes)  read at $27:CF1D, up to the next known address; not read in the emulator runs
 DATA_21C7CC:
   incbin "!baserom":$10C7CC..$10C7D0    ; $21C7CC-$21C7CF (4 bytes)  read by $27:CF13, $27:CF1D (emulator), $21:C7CC-$21:C7CF
-  incbin "!baserom":$10C7D0..$10C7D3    ; $21C7D0-$21C7D2 (3 bytes)
+DATA_21C7D0:
+  incbin "!baserom":$10C7D0..$10C7D2    ; $21C7D0-$21C7D1 (2 bytes)  follows the table at $21:C7CB (read at $27:CF1D); no reader of its own found; not read in the emulator runs
+DATA_21C7D2:
+  incbin "!baserom":$10C7D2..$10C7D3    ; $21C7D2-$21C7D2 (1 bytes)  read at $27:CEFA, up to the next known address; not read in the emulator runs
 DATA_21C7D3:
   incbin "!baserom":$10C7D3..$10C7D5    ; $21C7D3-$21C7D4 (2 bytes)  read by $27:CEFA (emulator), $21:C7D3-$21:C7D4
-  incbin "!baserom":$10C7D5..$10C7D6    ; $21C7D5-$21C7D5 (1 bytes)
+DATA_21C7D5:
+  incbin "!baserom":$10C7D5..$10C7D6    ; $21C7D5-$21C7D5 (1 bytes)  follows the table at $21:C7D2 (read at $27:CEFA); no reader of its own found; not read in the emulator runs
 DATA_21C7D6:
   incbin "!baserom":$10C7D6..$10C7DA    ; $21C7D6-$21C7D9 (4 bytes)  read by $27:D0D6, $27:D0DC (emulator), $21:C7D6-$21:C7D9
-  incbin "!baserom":$10C7DA..$10C7EE    ; $21C7DA-$21C7ED (20 bytes)
+DATA_21C7DA:
+  incbin "!baserom":$10C7DA..$10C7EE    ; $21C7DA-$21C7ED (20 bytes)  read at $27:D119 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C7EE:
   incbin "!baserom":$10C7EE..$10C7F3    ; $21C7EE-$21C7F2 (5 bytes)  read by $27:D1EF (emulator), $21:C7EE-$21:C7F2
-  incbin "!baserom":$10C7F3..$10C7F4    ; $21C7F3-$21C7F3 (1 bytes)
+DATA_21C7F3:
+  incbin "!baserom":$10C7F3..$10C7F4    ; $21C7F3-$21C7F3 (1 bytes)  follows the table at $21:C7EE (read at $27:D1EF); no reader of its own found; not read in the emulator runs
 DATA_21C7F4:
   incbin "!baserom":$10C7F4..$10C7F9    ; $21C7F4-$21C7F8 (5 bytes)  read by $27:D1F9 (emulator), $21:C7F4-$21:C7F8
-  incbin "!baserom":$10C7F9..$10C7FA    ; $21C7F9-$21C7F9 (1 bytes)
+DATA_21C7F9:
+  incbin "!baserom":$10C7F9..$10C7FA    ; $21C7F9-$21C7F9 (1 bytes)  follows the table at $21:C7F4 (read at $27:D1F9); no reader of its own found; not read in the emulator runs
 DATA_21C7FA:
   incbin "!baserom":$10C7FA..$10C7FE    ; $21C7FA-$21C7FD (4 bytes)  read by $27:D332, $27:D335 (emulator), $21:C7FA-$21:C7FD
-  incbin "!baserom":$10C7FE..$10C800    ; $21C7FE-$21C7FF (2 bytes)
+DATA_21C7FE:
+  incbin "!baserom":$10C7FE..$10C800    ; $21C7FE-$21C7FF (2 bytes)  follows the table at $21:C7FC (read at $27:D335); no reader of its own found; not read in the emulator runs
 DATA_21C800:
   incbin "!baserom":$10C800..$10C815    ; $21C800-$21C814 (21 bytes)  read by $27:D3D3, $27:D3F5, $27:D3FD ... (emulator), $21:C800-$21:C814
-  incbin "!baserom":$10C815..$10C816    ; $21C815-$21C815 (1 bytes)
+DATA_21C815:
+  incbin "!baserom":$10C815..$10C816    ; $21C815-$21C815 (1 bytes)  follows the table at $21:C814 (read at $27:D488); no reader of its own found; not read in the emulator runs
 DATA_21C816:
   incbin "!baserom":$10C816..$10C817    ; $21C816-$21C816 (1 bytes)  read by $27:D48E (emulator), $21:C816-$21:C816
-  incbin "!baserom":$10C817..$10C818    ; $21C817-$21C817 (1 bytes)
+DATA_21C817:
+  incbin "!baserom":$10C817..$10C818    ; $21C817-$21C817 (1 bytes)  follows the table at $21:C816 (read at $27:D48E); no reader of its own found; not read in the emulator runs
 DATA_21C818:
   incbin "!baserom":$10C818..$10C826    ; $21C818-$21C825 (14 bytes)  read by $27:D28C, $27:D2AC, $27:D2B6 ... (emulator), $21:C818-$21:C825
-  incbin "!baserom":$10C826..$10C82E    ; $21C826-$21C82D (8 bytes)
+DATA_21C826:
+  incbin "!baserom":$10C826..$10C828    ; $21C826-$21C827 (2 bytes)  read at $27:D54B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C828:
+  incbin "!baserom":$10C828..$10C82A    ; $21C828-$21C829 (2 bytes)  read at $27:D551 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C82A:
+  incbin "!baserom":$10C82A..$10C82C    ; $21C82A-$21C82B (2 bytes)  read at $27:D579 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C82C:
+  incbin "!baserom":$10C82C..$10C82E    ; $21C82C-$21C82D (2 bytes)  read at $27:D57F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C82E:
   incbin "!baserom":$10C82E..$10C836    ; $21C82E-$21C835 (8 bytes)  read by $27:D625, $27:D643 (emulator), $21:C82E-$21:C835
 DATA_21C836:
   incbin "!baserom":$10C836..$10C83A    ; $21C836-$21C839 (4 bytes)  read at $27:C256; emulator reads ($27:C256, $27:D6E6) reach +3
-  incbin "!baserom":$10C83A..$10C843    ; $21C83A-$21C842 (9 bytes)
+DATA_21C83A:
+  incbin "!baserom":$10C83A..$10C843    ; $21C83A-$21C842 (9 bytes)  follows the table at $21:C836 (read at $27:C256, $27:D6E6); no reader of its own found; not read in the emulator runs
 DATA_21C843:
   incbin "!baserom":$10C843..$10C844    ; $21C843-$21C843 (1 bytes)  read by $27:DA36 (emulator), $21:C843-$21:C843
-  incbin "!baserom":$10C844..$10C84D    ; $21C844-$21C84C (9 bytes)
+DATA_21C844:
+  incbin "!baserom":$10C844..$10C84D    ; $21C844-$21C84C (9 bytes)  follows the table at $21:C843 (read at $27:DA36); no reader of its own found; not read in the emulator runs
 DATA_21C84D:
   incbin "!baserom":$10C84D..$10C85F    ; $21C84D-$21C85E (18 bytes)  read by $27:DB37 (emulator), $21:C84D-$21:C85E
-  incbin "!baserom":$10C85F..$10C861    ; $21C85F-$21C860 (2 bytes)
+DATA_21C85F:
+  incbin "!baserom":$10C85F..$10C861    ; $21C85F-$21C860 (2 bytes)  follows the table at $21:C84D (read at $27:DB37); no reader of its own found; not read in the emulator runs
 DATA_21C861:
   incbin "!baserom":$10C861..$10C873    ; $21C861-$21C872 (18 bytes)  read by $27:DB31 (emulator), $21:C861-$21:C872
-  incbin "!baserom":$10C873..$10C875    ; $21C873-$21C874 (2 bytes)
+DATA_21C873:
+  incbin "!baserom":$10C873..$10C875    ; $21C873-$21C874 (2 bytes)  follows the table at $21:C861 (read at $27:DB31); no reader of its own found; not read in the emulator runs
 DATA_21C875:
   incbin "!baserom":$10C875..$10C8A7    ; $21C875-$21C8A6 (50 bytes)  read by $27:DB12, $27:DB41, $27:DB76 ... (emulator), $21:C875-$21:C8A6
-  incbin "!baserom":$10C8A7..$10C96D    ; $21C8A7-$21C96C (198 bytes)
+DATA_21C8A7:
+  incbin "!baserom":$10C8A7..$10C8A9    ; $21C8A7-$21C8A8 (2 bytes)  read at $29:F847 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8A9:
+  incbin "!baserom":$10C8A9..$10C8B9    ; $21C8A9-$21C8B8 (16 bytes)  read at $29:F950 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8B9:
+  incbin "!baserom":$10C8B9..$10C8BE    ; $21C8B9-$21C8BD (5 bytes)  read at $29:F8F2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8BE:
+  incbin "!baserom":$10C8BE..$10C8C3    ; $21C8BE-$21C8C2 (5 bytes)  read at $29:F8EC (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8C3:
+  incbin "!baserom":$10C8C3..$10C8C5    ; $21C8C3-$21C8C4 (2 bytes)  read at $29:F98C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8C5:
+  incbin "!baserom":$10C8C5..$10C8CD    ; $21C8C5-$21C8CC (8 bytes)  read at $29:FA60 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8CD:
+  incbin "!baserom":$10C8CD..$10C8D5    ; $21C8CD-$21C8D4 (8 bytes)  read at $29:FA66 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8D5:
+  incbin "!baserom":$10C8D5..$10C8D7    ; $21C8D5-$21C8D6 (2 bytes)  read at $29:FA7B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8D7:
+  incbin "!baserom":$10C8D7..$10C8DF    ; $21C8D7-$21C8DE (8 bytes)  read at $29:FA8E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8DF:
+  incbin "!baserom":$10C8DF..$10C8E1    ; $21C8DF-$21C8E0 (2 bytes)  read at $29:FADF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8E1:
+  incbin "!baserom":$10C8E1..$10C8E3    ; $21C8E1-$21C8E2 (2 bytes)  read at $29:FAF1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8E3:
+  incbin "!baserom":$10C8E3..$10C8EB    ; $21C8E3-$21C8EA (8 bytes)  read at $29:FB0B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8EB:
+  incbin "!baserom":$10C8EB..$10C8ED    ; $21C8EB-$21C8EC (2 bytes)  read at $29:FBB4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C8ED:
+  incbin "!baserom":$10C8ED..$10C923    ; $21C8ED-$21C922 (54 bytes)  read at $29:FCA7 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C923:
+  incbin "!baserom":$10C923..$10C92F    ; $21C923-$21C92E (12 bytes)  read at $29:FCF2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C92F:
+  incbin "!baserom":$10C92F..$10C93F    ; $21C92F-$21C93E (16 bytes)  read at $29:FCC1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C93F:
+  incbin "!baserom":$10C93F..$10C945    ; $21C93F-$21C944 (6 bytes)  read at $29:FC99 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C945:
+  incbin "!baserom":$10C945..$10C95D    ; $21C945-$21C95C (24 bytes)  read at $29:FC8E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C95D:
+  incbin "!baserom":$10C95D..$10C95F    ; $21C95D-$21C95E (2 bytes)  read at $29:FE09, $29:FE2C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C95F:
+  incbin "!baserom":$10C95F..$10C963    ; $21C95F-$21C962 (4 bytes)  read at $29:FE0F, $29:FE26 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21C963:
+  incbin "!baserom":$10C963..$10C96D    ; $21C963-$21C96C (10 bytes)  read at $29:FE80 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21C96D:
 ; data, 8 bytes (extent guessed); from read at $29A753
   incbin "!baserom":$10C96D..$10C975    ; $21C96D-$21C974 (8 bytes)  read at $29:A753; emulator reads ($29:A753) reach +7
@@ -990,18 +1577,22 @@ DATA_21C976:
   incbin "!baserom":$10C976..$10C984    ; $21C976-$21C983 (14 bytes)  read at $20:89DF; emulator reads ($20:8722, $20:89DF) reach +13
 DATA_21C984:
   incbin "!baserom":$10C984..$10C985    ; $21C984-$21C984 (1 bytes)  read by $20:8722 (emulator), $21:C984-$21:C984 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10C985..$10C987    ; $21C985-$21C986 (2 bytes)
+DATA_21C985:
+  incbin "!baserom":$10C985..$10C987    ; $21C985-$21C986 (2 bytes)  follows the table at $21:C975 (read at $20:8722, $20:A305); no reader of its own found; not read in the emulator runs
 DATA_21C987:
   incbin "!baserom":$10C987..$10C988    ; $21C987-$21C987 (1 bytes)  read by $20:A305 (emulator), $21:C987-$21:C987
-  incbin "!baserom":$10C988..$10C98E    ; $21C988-$21C98D (6 bytes)
+DATA_21C988:
+  incbin "!baserom":$10C988..$10C98E    ; $21C988-$21C98D (6 bytes)  follows the table at $21:C975 (read at $20:8722, $20:A305); no reader of its own found; not read in the emulator runs
 DATA_21C98E:
   incbin "!baserom":$10C98E..$10C98F    ; $21C98E-$21C98E (1 bytes)  read at $20:8CE9; emulator reads ($20:8CE9) reach +0
 DATA_21C98F:
   incbin "!baserom":$10C98F..$10C9A9    ; $21C98F-$21C9A8 (26 bytes)  read at $20:8D29; emulator reads ($20:8D29) reach +25
-  incbin "!baserom":$10C9A9..$10C9DF    ; $21C9A9-$21C9DE (54 bytes)
+DATA_21C9A9:
+  incbin "!baserom":$10C9A9..$10C9DF    ; $21C9A9-$21C9DE (54 bytes)  follows the table at $21:C98F (read at $20:8D29); no reader of its own found; not read in the emulator runs
 DATA_21C9DF:
   incbin "!baserom":$10C9DF..$10C9E3    ; $21C9DF-$21C9E2 (4 bytes)  read at $20:8D80; emulator reads ($20:8D80, $20:D0B0) reach +3
-  incbin "!baserom":$10C9E3..$10CA0B    ; $21C9E3-$21CA0A (40 bytes)
+DATA_21C9E3:
+  incbin "!baserom":$10C9E3..$10CA0B    ; $21C9E3-$21CA0A (40 bytes)  follows the table at $21:C9DF (read at $20:8D80, $20:D0B0); no reader of its own found; not read in the emulator runs
 DATA_21CA0B:
 ; data, 33 bytes (extent guessed); from read at $208325
   incbin "!baserom":$10CA0B..$10CA13    ; $21CA0B-$21CA12 (8 bytes)  read at $20:8325; emulator reads ($20:8325) reach +7
@@ -1045,7 +1636,8 @@ DATA_21CC0B:
   incbin "!baserom":$10CC0B..$10CC11    ; $21CC0B-$21CC10 (6 bytes)  read at $22:E5E0; emulator reads ($22:E5E0) reach +5
 DATA_21CC11:
   incbin "!baserom":$10CC11..$10CD21    ; $21CC11-$21CD20 (272 bytes)  read at $22:E417; emulator reads ($22:E417, $22:E5E0) reach +271
-  incbin "!baserom":$10CD21..$10CD31    ; $21CD21-$21CD30 (16 bytes)
+DATA_21CD21:
+  incbin "!baserom":$10CD21..$10CD31    ; $21CD21-$21CD30 (16 bytes)  follows the table at $21:CC11 (read at $22:E417); no reader of its own found; not read in the emulator runs
 DATA_21CD31:
   incbin "!baserom":$10CD31..$10CDB9    ; $21CD31-$21CDB8 (136 bytes)  read at $22:E451; emulator reads ($22:E451) reach +135
 DATA_21CDB9:
@@ -1066,7 +1658,8 @@ DATA_21CDF2:
   incbin "!baserom":$10CDF2..$10CDF7    ; $21CDF2-$21CDF6 (5 bytes)  read at $20:8AE4; emulator reads ($20:8AE4) reach +4
 DATA_21CDF7:
   incbin "!baserom":$10CDF7..$10CDFC    ; $21CDF7-$21CDFB (5 bytes)  read at $20:8AF0; emulator reads ($20:8AF0) reach +4
-  incbin "!baserom":$10CDFC..$10CE2A    ; $21CDFC-$21CE29 (46 bytes)
+DATA_21CDFC:
+  incbin "!baserom":$10CDFC..$10CE2A    ; $21CDFC-$21CE29 (46 bytes)  follows the table at $21:CDF7 (read at $20:8AF0); no reader of its own found; not read in the emulator runs
 DATA_21CE2A:
   incbin "!baserom":$10CE2A..$10CE52    ; $21CE2A-$21CE51 (40 bytes)  read by $20:9919, $20:991E, $20:9925 ... (emulator), $21:CE2A-$21:CE51
 DATA_21CE52:
@@ -1089,7 +1682,8 @@ DATA_21CE95:
 DATA_21CE97:
 ; data, 44 bytes (extent guessed); from read at $209CA9
   incbin "!baserom":$10CE97..$10CE99    ; $21CE97-$21CE98 (2 bytes)  read at $20:9CA9, $2A:B4DB; emulator reads ($20:9CA9, $2A:B4DB) reach +1
-  incbin "!baserom":$10CE99..$10CEB2    ; $21CE99-$21CEB1 (25 bytes)
+DATA_21CE99:
+  incbin "!baserom":$10CE99..$10CEB2    ; $21CE99-$21CEB1 (25 bytes)  follows the table at $21:CE97 (read at $2A:B4DB, $20:9CA9); no reader of its own found; not read in the emulator runs
 DATA_21CEB2:
   incbin "!baserom":$10CEB2..$10CEC3    ; $21CEB2-$21CEC2 (17 bytes)  read at $20:9F9F; emulator reads ($20:9F8C, $20:9F9F) reach +16
 DATA_21CEC3:
@@ -1104,23 +1698,32 @@ DATA_21CEE4:
 DATA_21CEE8:
 ; data, 2190 bytes (extent guessed); from read at $20F54D
   incbin "!baserom":$10CEE8..$10CEEC    ; $21CEE8-$21CEEB (4 bytes)  read at $20:F54D; emulator reads ($20:F54D) reach +3
-  incbin "!baserom":$10CEEC..$10CEEE    ; $21CEEC-$21CEED (2 bytes)
+DATA_21CEEC:
+  incbin "!baserom":$10CEEC..$10CEED    ; $21CEEC-$21CEEC (1 bytes)  follows the table at $21:CEB2 (read at $20:9F8C, $20:9F9F); no reader of its own found; not read in the emulator runs
+DATA_21CEED:
+  incbin "!baserom":$10CEED..$10CEEE    ; $21CEED-$21CEED (1 bytes)  read at $23:C112, $23:D1FB, up to the next known address; not read in the emulator runs
 DATA_21CEEE:
   incbin "!baserom":$10CEEE..$10CEFA    ; $21CEEE-$21CEF9 (12 bytes)  read at $29:9DE4; emulator reads ($23:C112, $23:D1FB, $29:9DE4) reach +11
-  incbin "!baserom":$10CEFA..$10CEFE    ; $21CEFA-$21CEFD (4 bytes)
+DATA_21CEFA:
+  incbin "!baserom":$10CEFA..$10CEFD    ; $21CEFA-$21CEFC (3 bytes)  follows the table at $21:CEEE (read at $29:9DE4); no reader of its own found; not read in the emulator runs
+DATA_21CEFD:
+  incbin "!baserom":$10CEFD..$10CEFE    ; $21CEFD-$21CEFD (1 bytes)  read at $23:C118, $23:D200, up to the next known address; not read in the emulator runs
 DATA_21CEFE:
   incbin "!baserom":$10CEFE..$10CF0A    ; $21CEFE-$21CF09 (12 bytes)  read at $29:9DED; emulator reads ($23:C118, $23:D200, $29:9DED) reach +11
-  incbin "!baserom":$10CF0A..$10CF0D    ; $21CF0A-$21CF0C (3 bytes)
+DATA_21CF0A:
+  incbin "!baserom":$10CF0A..$10CF0D    ; $21CF0A-$21CF0C (3 bytes)  follows the table at $21:CEFE (read at $29:9DED); no reader of its own found; not read in the emulator runs
 DATA_21CF0D:
   incbin "!baserom":$10CF0D..$10CF33    ; $21CF0D-$21CF32 (38 bytes)  read by $20:F5B3, $20:F5B9, $20:F5BF ... (emulator), $21:CF0D-$21:CF32
 SMB3_Unref_BGMapFillTables:
   incbin "!baserom":$10CF33..$10CF42    ; $21CF33-$21CF41 (15 bytes)  5 scroll values ($0216 match) and 5 VRAM high/low bytes, read by SMB3_Unref_FillBGMapWith0739 ($20:FADC/$20:FAE4/$20:FAE9, Y = 0-4)
-  incbin "!baserom":$10CF42..$10CF56    ; $21CF42-$21CF55 (20 bytes)
+DATA_21CF42:
+  incbin "!baserom":$10CF42..$10CF56    ; $21CF42-$21CF55 (20 bytes)  follows the table at $21:CF3D (read at $20:FAE9); no reader of its own found; not read in the emulator runs
 SMB3_Map16_Map:
   incbin "!baserom":$10CF56..$10D756    ; $21CF56-$21D755 (2048 bytes)  tileset 0 (world map) blocks, 256 x 8
 DATA_21D756:
   incbin "!baserom":$10D756..$10D76E    ; $21D756-$21D76D (24 bytes)  read by $20:9E0D, $20:9E14 (emulator), $21:D756-$21:D76D
-  incbin "!baserom":$10D76E..$10D776    ; $21D76E-$21D775 (8 bytes)
+DATA_21D76E:
+  incbin "!baserom":$10D76E..$10D776    ; $21D76E-$21D775 (8 bytes)  follows the table at $21:CDC3 (read at $22:E537, $22:E546); no reader of its own found; not read in the emulator runs
 DATA_21D776:
 ; data, 9 bytes (extent guessed); from read at $29BEAA
   incbin "!baserom":$10D776..$10D77E    ; $21D776-$21D77D (8 bytes)  read at $29:BEAA; emulator reads ($29:BEAA) reach +7
@@ -1136,29 +1739,32 @@ DATA_21D788:
   incbin "!baserom":$10D788..$10D790    ; $21D788-$21D78F (8 bytes)  read at $29:BEE4; emulator reads ($29:BEE4) reach +7
 DATA_21D790:
 ; data, 8 bytes (extent guessed); from read at $29BF25
-  incbin "!baserom":$10D790..$10D798    ; $21D790-$21D797 (8 bytes)
+  incbin "!baserom":$10D790..$10D798    ; $21D790-$21D797 (8 bytes)  read at $29:BF25, up to the next known address; not read in the emulator runs
 DATA_21D798:
 ; data, 8 bytes (extent guessed); from read at $29BF2F
-  incbin "!baserom":$10D798..$10D7A0    ; $21D798-$21D79F (8 bytes)
+  incbin "!baserom":$10D798..$10D7A0    ; $21D798-$21D79F (8 bytes)  read at $29:BF2F, up to the next known address; not read in the emulator runs
 DATA_21D7A0:
 ; data, 5 bytes (extent guessed); from read at $29BF0D
   incbin "!baserom":$10D7A0..$10D7A5    ; $21D7A0-$21D7A4 (5 bytes)  read at $29:BF0D; emulator reads ($29:BF0D) reach +4
 DATA_21D7A5:
 ; data, 8 bytes (extent guessed); from read at $29BF56
   incbin "!baserom":$10D7A5..$10D7AC    ; $21D7A5-$21D7AB (7 bytes)  read at $29:BF56; emulator reads ($29:BF56) reach +6
-  incbin "!baserom":$10D7AC..$10D7AD    ; $21D7AC-$21D7AC (1 bytes)
+DATA_21D7AC:
+  incbin "!baserom":$10D7AC..$10D7AD    ; $21D7AC-$21D7AC (1 bytes)  follows the table at $21:D7A5 (read at $29:BF56); no reader of its own found; not read in the emulator runs
 DATA_21D7AD:
 ; data, 21 bytes (extent guessed); from read at $29BE9E
   incbin "!baserom":$10D7AD..$10D7B5    ; $21D7AD-$21D7B4 (8 bytes)  read at $29:BE9E; emulator reads ($29:BE9E) reach +7
 DATA_21D7B5:
   incbin "!baserom":$10D7B5..$10D7B6    ; $21D7B5-$21D7B5 (1 bytes)  read by $29:BE9E (emulator), $21:D7B5-$21:D7B5 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10D7B6..$10D7C2    ; $21D7B6-$21D7C1 (12 bytes)
+DATA_21D7B6:
+  incbin "!baserom":$10D7B6..$10D7C2    ; $21D7B6-$21D7C1 (12 bytes)  follows the table at $21:D7AD (read at $29:BE9E); no reader of its own found; not read in the emulator runs
 PTRS_21D7C2:
 ; ptrtable, 24 bytes (exact); from SMB3 special level table
   incbin "!baserom":$10D7C2..$10D7DA    ; $21D7C2-$21D7D9 (24 bytes)
 DATA_21D7DA:
   incbin "!baserom":$10D7DA..$10D7DC    ; $21D7DA-$21D7DB (2 bytes)  read at $29:C0D7; emulator reads ($29:C0D7) reach +1
-  incbin "!baserom":$10D7DC..$10D7DD    ; $21D7DC-$21D7DC (1 bytes)
+DATA_21D7DC:
+  incbin "!baserom":$10D7DC..$10D7DD    ; $21D7DC-$21D7DC (1 bytes)  follows the table at $21:D7C4 (read at $29:C0DE); no reader of its own found; not read in the emulator runs
 PTRS_21D7DD:
 ; ptrtable, 24 bytes (exact); from SMB3 special level table
   incbin "!baserom":$10D7DD..$10D7F5    ; $21D7DD-$21D7F4 (24 bytes)
@@ -1183,7 +1789,8 @@ PTRS_21D865:
 PTRS_21D868:
 ; ptrtable, 2 bytes (exact); from SMB3 special level enemy table
   incbin "!baserom":$10D868..$10D86A    ; $21D868-$21D869 (2 bytes)
-  incbin "!baserom":$10D86A..$10D86B    ; $21D86A-$21D86A (1 bytes)
+DATA_21D86A:
+  incbin "!baserom":$10D86A..$10D86B    ; $21D86A-$21D86A (1 bytes)  follows the table at $21:D84D (read at $29:C173); no reader of its own found; not read in the emulator runs
 PTRS_21D86B:
 ; ptrtable, 18 bytes (exact); from SMB3 map level tables
   incbin "!baserom":$10D86B..$10D87D    ; $21D86B-$21D87C (18 bytes)
@@ -1361,37 +1968,72 @@ DATA_21E4CC:
 DATA_21E514:
 ; data, 97 bytes (extent guessed); from read at $29EDED
   incbin "!baserom":$10E514..$10E565    ; $21E514-$21E564 (81 bytes)  read at $29:EDED; emulator reads ($20:B938, $29:A73D, $29:A743) reach +80
-  incbin "!baserom":$10E565..$10E575    ; $21E565-$21E574 (16 bytes)
+DATA_21E565:
+  incbin "!baserom":$10E565..$10E575    ; $21E565-$21E574 (16 bytes)  follows the table at $21:E514 (read at $20:C968, $29:EDED); no reader of its own found; not read in the emulator runs
 DATA_21E575:
 ; data, 8 bytes (extent guessed); from read at $29A7D0
   incbin "!baserom":$10E575..$10E57D    ; $21E575-$21E57C (8 bytes)  read at $29:A7D0; emulator reads ($29:A7D0) reach +7
 DATA_21E57D:
 ; data, 876 bytes (extent guessed); from read at $29A7CC
   incbin "!baserom":$10E57D..$10E589    ; $21E57D-$21E588 (12 bytes)  read at $29:A7CC; emulator reads ($29:A7CC) reach +11
-  incbin "!baserom":$10E589..$10E58A    ; $21E589-$21E589 (1 bytes)
+DATA_21E589:
+  incbin "!baserom":$10E589..$10E58A    ; $21E589-$21E589 (1 bytes)  follows the table at $21:E57D (read at $29:A7CC); no reader of its own found; not read in the emulator runs
 DATA_21E58A:
   incbin "!baserom":$10E58A..$10E58B    ; $21E58A-$21E58A (1 bytes)  read by $29:A7CC (emulator), $21:E58A-$21:E58A
-  incbin "!baserom":$10E58B..$10E5B9    ; $21E58B-$21E5B8 (46 bytes)
+DATA_21E58B:
+  incbin "!baserom":$10E58B..$10E58D    ; $21E58B-$21E58C (2 bytes)  rest of the table at $21:E57D (read at $29:A7CC); 1 of 2 bytes read in the emulator
+DATA_21E58D:
+  incbin "!baserom":$10E58D..$10E58F    ; $21E58D-$21E58E (2 bytes)  read at $29:A7DA (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E58F:
+  incbin "!baserom":$10E58F..$10E591    ; $21E58F-$21E590 (2 bytes)  read at $29:A8A1 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E591:
+  incbin "!baserom":$10E591..$10E593    ; $21E591-$21E592 (2 bytes)  read at $29:A8EF, $29:A983 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E593:
+  incbin "!baserom":$10E593..$10E595    ; $21E593-$21E594 (2 bytes)  read at $29:A90A, $29:A99C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E595:
+  incbin "!baserom":$10E595..$10E5A7    ; $21E595-$21E5A6 (18 bytes)  read at $29:A959, $29:A990 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E5A7:
+  incbin "!baserom":$10E5A7..$10E5B0    ; $21E5A7-$21E5AF (9 bytes)  read at $29:A950, $29:A988 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E5B0:
+  incbin "!baserom":$10E5B0..$10E5B2    ; $21E5B0-$21E5B1 (2 bytes)  read at $29:AA5C (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E5B2:
+  incbin "!baserom":$10E5B2..$10E5B4    ; $21E5B2-$21E5B3 (2 bytes)  read at $29:AAAB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E5B4:
+  incbin "!baserom":$10E5B4..$10E5B6    ; $21E5B4-$21E5B5 (2 bytes)  read at $29:AABB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E5B6:
+  incbin "!baserom":$10E5B6..$10E5B8    ; $21E5B6-$21E5B7 (2 bytes)  read at $29:AAC4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E5B8:
+  incbin "!baserom":$10E5B8..$10E5B9    ; $21E5B8-$21E5B8 (1 bytes)  read at $29:B088, $29:B161, up to the next known address; not read in the emulator runs
 DATA_21E5B9:
   incbin "!baserom":$10E5B9..$10E5C1    ; $21E5B9-$21E5C0 (8 bytes)  read by $29:B088, $29:B161 (emulator), $21:E5B9-$21:E5C0
-  incbin "!baserom":$10E5C1..$10E5C2    ; $21E5C1-$21E5C1 (1 bytes)
+DATA_21E5C1:
+  incbin "!baserom":$10E5C1..$10E5C2    ; $21E5C1-$21E5C1 (1 bytes)  follows the table at $21:E5B8 (read at $29:B088, $29:B161); no reader of its own found; not read in the emulator runs
 DATA_21E5C2:
   incbin "!baserom":$10E5C2..$10E5C9    ; $21E5C2-$21E5C8 (7 bytes)  read by $29:AFE3 (emulator), $21:E5C2-$21:E5C8
-  incbin "!baserom":$10E5C9..$10E5CD    ; $21E5C9-$21E5CC (4 bytes)
+DATA_21E5C9:
+  incbin "!baserom":$10E5C9..$10E5CD    ; $21E5C9-$21E5CC (4 bytes)  follows the table at $21:E5C2 (read at $29:AFE3); no reader of its own found; not read in the emulator runs
 DATA_21E5CD:
   incbin "!baserom":$10E5CD..$10E5DA    ; $21E5CD-$21E5D9 (13 bytes)  read by $29:AF2E, $29:B046, $29:B04C ... (emulator), $21:E5CD-$21:E5D9
 DATA_21E5DA:
   incbin "!baserom":$10E5DA..$10E5E2    ; $21E5DA-$21E5E1 (8 bytes)  read by $29:B046, $29:B04C, $29:B052 ... (emulator), $21:E5DA-$21:E5E1 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10E5E2..$10E5F2    ; $21E5E2-$21E5F1 (16 bytes)
+DATA_21E5E2:
+  incbin "!baserom":$10E5E2..$10E5F2    ; $21E5E2-$21E5F1 (16 bytes)  follows the table at $21:E5D8 (read at $29:B058); no reader of its own found; not read in the emulator runs
 DATA_21E5F2:
   incbin "!baserom":$10E5F2..$10E5FB    ; $21E5F2-$21E5FA (9 bytes)  read by $29:AF0B, $29:B187 (emulator), $21:E5F2-$21:E5FA
-  incbin "!baserom":$10E5FB..$10E5FD    ; $21E5FB-$21E5FC (2 bytes)
+DATA_21E5FB:
+  incbin "!baserom":$10E5FB..$10E5FC    ; $21E5FB-$21E5FB (1 bytes)  read at $29:B2C9 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E5FC:
+  incbin "!baserom":$10E5FC..$10E5FD    ; $21E5FC-$21E5FC (1 bytes)  read at $29:B2D2 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21E5FD:
   incbin "!baserom":$10E5FD..$10E60D    ; $21E5FD-$21E60C (16 bytes)  read at $29:B315; emulator reads ($29:B315) reach +15
-  incbin "!baserom":$10E60D..$10E611    ; $21E60D-$21E610 (4 bytes)
+DATA_21E60D:
+  incbin "!baserom":$10E60D..$10E611    ; $21E60D-$21E610 (4 bytes)  follows the table at $21:E5FD (read at $29:B315); no reader of its own found; not read in the emulator runs
 DATA_21E611:
   incbin "!baserom":$10E611..$10E65D    ; $21E611-$21E65C (76 bytes)  read by $29:B3B4, $29:B3BD, $29:B41F ... (emulator), $21:E611-$21:E65C
-  incbin "!baserom":$10E65D..$10E65F    ; $21E65D-$21E65E (2 bytes)
+DATA_21E65D:
+  incbin "!baserom":$10E65D..$10E65E    ; $21E65D-$21E65D (1 bytes)  read at $29:B4C1, up to the next known address; not read in the emulator runs
+DATA_21E65E:
+  incbin "!baserom":$10E65E..$10E65F    ; $21E65E-$21E65E (1 bytes)  read at $29:B4C6, up to the next known address; not read in the emulator runs
 DATA_21E65F:
   incbin "!baserom":$10E65F..$10E661    ; $21E65F-$21E660 (2 bytes)  read by $29:B4C1, $29:B4C6 (emulator), $21:E65F-$21:E660
 DATA_21E661:
@@ -1406,22 +2048,34 @@ SMB3_MapObj02_WaypointX:
   incbin "!baserom":$10E6BD..$10E74D    ; $21E6BD-$21E74C (144 bytes)  24 rows of 6 X positions, pointed to by $21:E65D, read at $29:B4F1 (Y = $1F2F < 6)
 SMB3_MapObj02_WaypointY:
   incbin "!baserom":$10E74D..$10E7DD    ; $21E74D-$21E7DC (144 bytes)  24 rows of 6 (Y in the high nibble, X high in the low), pointed to by $21:E68D, read at $29:B4F9
-  incbin "!baserom":$10E7DD..$10E7E5    ; $21E7DD-$21E7E4 (8 bytes)
+DATA_21E7DD:
+  incbin "!baserom":$10E7DD..$10E7E5    ; $21E7DD-$21E7E4 (8 bytes)  follows the table at $21:CDC3 (read at $22:E537, $22:E546); no reader of its own found; not read in the emulator runs
 DATA_21E7E5:
   incbin "!baserom":$10E7E5..$10E812    ; $21E7E5-$21E811 (45 bytes)  read by $29:B743, $29:B752, $29:B77C ... (emulator), $21:E7E5-$21:E811
-  incbin "!baserom":$10E812..$10E813    ; $21E812-$21E812 (1 bytes)
+DATA_21E812:
+  incbin "!baserom":$10E812..$10E813    ; $21E812-$21E812 (1 bytes)  follows the table at $21:E80F (read at $29:B8A1); no reader of its own found; not read in the emulator runs
 DATA_21E813:
   incbin "!baserom":$10E813..$10E83C    ; $21E813-$21E83B (41 bytes)  read by $29:B8A1 (emulator), $21:E813-$21:E83B
-  incbin "!baserom":$10E83C..$10E843    ; $21E83C-$21E842 (7 bytes)
+DATA_21E83C:
+  incbin "!baserom":$10E83C..$10E83F    ; $21E83C-$21E83E (3 bytes)  follows the table at $21:E80F (read at $29:B8A1); no reader of its own found; not read in the emulator runs
+DATA_21E83F:
+  incbin "!baserom":$10E83F..$10E843    ; $21E83F-$21E842 (4 bytes)  read at $29:B8A7, up to the next known address; not read in the emulator runs
 DATA_21E843:
   incbin "!baserom":$10E843..$10E86C    ; $21E843-$21E86B (41 bytes)  read by $29:B8A7 (emulator), $21:E843-$21:E86B
-  incbin "!baserom":$10E86C..$10E872    ; $21E86C-$21E871 (6 bytes)
+DATA_21E86C:
+  incbin "!baserom":$10E86C..$10E872    ; $21E86C-$21E871 (6 bytes)  follows the table at $21:E83F (read at $29:B8A7); no reader of its own found; not read in the emulator runs
 DATA_21E872:
   incbin "!baserom":$10E872..$10E87E    ; $21E872-$21E87D (12 bytes)  read at $29:B7D8; emulator reads ($29:B7D8) reach +11
-  incbin "!baserom":$10E87E..$10E88A    ; $21E87E-$21E889 (12 bytes)
+DATA_21E87E:
+  incbin "!baserom":$10E87E..$10E882    ; $21E87E-$21E881 (4 bytes)  read at $29:B96A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E882:
+  incbin "!baserom":$10E882..$10E886    ; $21E882-$21E885 (4 bytes)  read at $29:B979 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E886:
+  incbin "!baserom":$10E886..$10E88A    ; $21E886-$21E889 (4 bytes)  read at $29:B972 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21E88A:
   incbin "!baserom":$10E88A..$10E8AC    ; $21E88A-$21E8AB (34 bytes)  read by $29:B9DC, $29:BB09, $29:BB41 ... (emulator), $21:E88A-$21:E8AB
-  incbin "!baserom":$10E8AC..$10E8E9    ; $21E8AC-$21E8E8 (61 bytes)
+DATA_21E8AC:
+  incbin "!baserom":$10E8AC..$10E8E9    ; $21E8AC-$21E8E8 (61 bytes)  follows the table at $21:E8AB (read at $29:BCA0, $29:BCB7); no reader of its own found; not read in the emulator runs
 DATA_21E8E9:
 ; data, 36 bytes (extent guessed); from read at $29BD67
   incbin "!baserom":$10E8E9..$10E909    ; $21E8E9-$21E908 (32 bytes)  read at $29:BD67; emulator reads ($29:BD67) reach +31
@@ -1444,14 +2098,16 @@ DATA_21E935:
   incbin "!baserom":$10E935..$10E945    ; $21E935-$21E944 (16 bytes)  read at $20:A080, $20:A0CC, $29:BDC0; emulator reads ($20:A080, $20:A0CC, $29:BDC0) reach +15
 DATA_21E945:
   incbin "!baserom":$10E945..$10E954    ; $21E945-$21E953 (15 bytes)  read at $23:BFAA; emulator reads ($23:BFAA) reach +14
-  incbin "!baserom":$10E954..$10E958    ; $21E954-$21E957 (4 bytes)
+DATA_21E954:
+  incbin "!baserom":$10E954..$10E958    ; $21E954-$21E957 (4 bytes)  follows the table at $21:E945 (read at $23:BFAA); no reader of its own found; not read in the emulator runs
 DATA_21E958:
   incbin "!baserom":$10E958..$10E974    ; $21E958-$21E973 (28 bytes)  read at $20:EBA4, $23:CCE2; emulator reads ($20:EBA4, $23:CCE2) reach +27
 DATA_21E974:
   incbin "!baserom":$10E974..$10E980    ; $21E974-$21E97F (12 bytes)  read at $20:E8DB; emulator reads ($20:E8DB, $20:EBA4, $23:CCE2) reach +11
 DATA_21E980:
   incbin "!baserom":$10E980..$10E983    ; $21E980-$21E982 (3 bytes)  read at $23:DDC0; emulator reads ($23:DDC0) reach +2
-  incbin "!baserom":$10E983..$10E984    ; $21E983-$21E983 (1 bytes)
+DATA_21E983:
+  incbin "!baserom":$10E983..$10E984    ; $21E983-$21E983 (1 bytes)  follows the table at $21:E980 (read at $23:DDC0); no reader of its own found; not read in the emulator runs
 DATA_21E984:
   incbin "!baserom":$10E984..$10E985    ; $21E984-$21E984 (1 bytes)  read at $23:CD06, $27:DDE6; emulator reads ($23:CD06, $27:DDE6) reach +0
 DATA_21E985:
@@ -1462,20 +2118,30 @@ DATA_21E9A6:
   incbin "!baserom":$10E9A6..$10E9B2    ; $21E9A6-$21E9B1 (12 bytes)  read at $23:CD46; emulator reads ($23:C8CC, $23:CD46, $23:CFBD) reach +11
 DATA_21E9B2:
   incbin "!baserom":$10E9B2..$10E9B6    ; $21E9B2-$21E9B5 (4 bytes)  read at $23:CD93; emulator reads ($23:CD93) reach +3
-  incbin "!baserom":$10E9B6..$10E9C0    ; $21E9B6-$21E9BF (10 bytes)
+DATA_21E9B6:
+  incbin "!baserom":$10E9B6..$10E9BA    ; $21E9B6-$21E9B9 (4 bytes)  follows the table at $21:E9B2 (read at $23:CD93); no reader of its own found; not read in the emulator runs
+DATA_21E9BA:
+  incbin "!baserom":$10E9BA..$10E9C0    ; $21E9BA-$21E9BF (6 bytes)  read at $23:CF23, up to the next known address; not read in the emulator runs
 DATA_21E9C0:
   incbin "!baserom":$10E9C0..$10E9C6    ; $21E9C0-$21E9C5 (6 bytes)  read by $23:CF23 (emulator), $21:E9C0-$21:E9C5
 DATA_21E9C6:
   incbin "!baserom":$10E9C6..$10E9CA    ; $21E9C6-$21E9C9 (4 bytes)  read at $23:CDD2; emulator reads ($23:CDD2) reach +3
-  incbin "!baserom":$10E9CA..$10E9E5    ; $21E9CA-$21E9E4 (27 bytes)
+DATA_21E9CA:
+  incbin "!baserom":$10E9CA..$10E9CE    ; $21E9CA-$21E9CD (4 bytes)  follows the table at $21:E9C6 (read at $23:CDD2); no reader of its own found; not read in the emulator runs
+DATA_21E9CE:
+  incbin "!baserom":$10E9CE..$10E9DE    ; $21E9CE-$21E9DD (16 bytes)  read at $23:CE48 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21E9DE:
+  incbin "!baserom":$10E9DE..$10E9E5    ; $21E9DE-$21E9E4 (7 bytes)  read at $23:CECA (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21E9E5:
   incbin "!baserom":$10E9E5..$10E9E8    ; $21E9E5-$21E9E7 (3 bytes)  read at $20:EA24; emulator reads ($20:E9C0) reach +2
-  incbin "!baserom":$10E9E8..$10E9E9    ; $21E9E8-$21E9E8 (1 bytes)
+DATA_21E9E8:
+  incbin "!baserom":$10E9E8..$10E9E9    ; $21E9E8-$21E9E8 (1 bytes)  follows the table at $21:E9E5 (read at $20:EA24, $20:E9C0); no reader of its own found; not read in the emulator runs
 DATA_21E9E9:
   incbin "!baserom":$10E9E9..$10E9EC    ; $21E9E9-$21E9EB (3 bytes)  read by $20:EA24 (emulator), $21:E9E9-$21:E9EB
 DATA_21E9EC:
   incbin "!baserom":$10E9EC..$10E9F4    ; $21E9EC-$21E9F3 (8 bytes)  read at $23:CE54; emulator reads ($20:E9C0, $20:EA24, $23:CE54) reach +7
-  incbin "!baserom":$10E9F4..$10E9FB    ; $21E9F4-$21E9FA (7 bytes)
+DATA_21E9F4:
+  incbin "!baserom":$10E9F4..$10E9FB    ; $21E9F4-$21E9FA (7 bytes)  follows the table at $21:E9EC (read at $23:CE54); no reader of its own found; not read in the emulator runs
 DATA_21E9FB:
   incbin "!baserom":$10E9FB..$10E9FE    ; $21E9FB-$21E9FD (3 bytes)  read at $23:BF88; emulator reads ($23:BF88) reach +2
 DATA_21E9FE:
@@ -1484,31 +2150,42 @@ DATA_21EA01:
   incbin "!baserom":$10EA01..$10EA05    ; $21EA01-$21EA04 (4 bytes)  read at $23:C0ED; emulator reads ($23:C0ED) reach +3
 DATA_21EA05:
   incbin "!baserom":$10EA05..$10EA09    ; $21EA05-$21EA08 (4 bytes)  read at $23:C25A; emulator reads ($23:C25A) reach +3
-  incbin "!baserom":$10EA09..$10EA0A    ; $21EA09-$21EA09 (1 bytes)
+DATA_21EA09:
+  incbin "!baserom":$10EA09..$10EA0A    ; $21EA09-$21EA09 (1 bytes)  follows the table at $21:EA05 (read at $23:C25A); no reader of its own found; not read in the emulator runs
 DATA_21EA0A:
   incbin "!baserom":$10EA0A..$10EA12    ; $21EA0A-$21EA11 (8 bytes)  read at $23:C3CE; emulator reads ($23:C3CE) reach +7
-  incbin "!baserom":$10EA12..$10EA52    ; $21EA12-$21EA51 (64 bytes)
+DATA_21EA12:
+  incbin "!baserom":$10EA12..$10EA52    ; $21EA12-$21EA51 (64 bytes)  follows the table at $21:EA0A (read at $23:C3CE); no reader of its own found; not read in the emulator runs
 DATA_21EA52:
   incbin "!baserom":$10EA52..$10EAA1    ; $21EA52-$21EAA0 (79 bytes)  read by $23:CA66, $23:CA7B (emulator), $21:EA52-$21:EAA0
-  incbin "!baserom":$10EAA1..$10EAA2    ; $21EAA1-$21EAA1 (1 bytes)
+DATA_21EAA1:
+  incbin "!baserom":$10EAA1..$10EAA2    ; $21EAA1-$21EAA1 (1 bytes)  follows the table at $21:EA52 (read at $23:CA66, $23:CA7B); no reader of its own found; not read in the emulator runs
 DATA_21EAA2:
   incbin "!baserom":$10EAA2..$10EAF1    ; $21EAA2-$21EAF0 (79 bytes)  read by $23:CA61, $23:CA76 (emulator), $21:EAA2-$21:EAF0
-  incbin "!baserom":$10EAF1..$10EAF4    ; $21EAF1-$21EAF3 (3 bytes)
+DATA_21EAF1:
+  incbin "!baserom":$10EAF1..$10EAF4    ; $21EAF1-$21EAF3 (3 bytes)  follows the table at $21:EAA2 (read at $23:CA61, $23:CA76); no reader of its own found; not read in the emulator runs
 DATA_21EAF4:
   incbin "!baserom":$10EAF4..$10EB02    ; $21EAF4-$21EB01 (14 bytes)  read at $23:CC6D; emulator reads ($23:C9B4, $23:CAFB, $23:CAFF ...) reach +13
-  incbin "!baserom":$10EB02..$10EB14    ; $21EB02-$21EB13 (18 bytes)
+DATA_21EB02:
+  incbin "!baserom":$10EB02..$10EB14    ; $21EB02-$21EB13 (18 bytes)  follows the table at $21:EAFE (read at $23:CAFF); no reader of its own found; not read in the emulator runs
 DATA_21EB14:
   incbin "!baserom":$10EB14..$10EB1C    ; $21EB14-$21EB1B (8 bytes)  read at $23:CDA4; emulator reads ($23:CDA4) reach +7
-  incbin "!baserom":$10EB1C..$10EB1E    ; $21EB1C-$21EB1D (2 bytes)
+DATA_21EB1C:
+  incbin "!baserom":$10EB1C..$10EB1E    ; $21EB1C-$21EB1D (2 bytes)  follows the table at $21:EB14 (read at $23:CDA4); no reader of its own found; not read in the emulator runs
 DATA_21EB1E:
   incbin "!baserom":$10EB1E..$10EB21    ; $21EB1E-$21EB20 (3 bytes)  read at $23:C4C1; emulator reads ($23:C4C1, $23:C951) reach +2
-  incbin "!baserom":$10EB21..$10EB22    ; $21EB21-$21EB21 (1 bytes)
+DATA_21EB21:
+  incbin "!baserom":$10EB21..$10EB22    ; $21EB21-$21EB21 (1 bytes)  follows the table at $21:EB20 (read at $23:C951); no reader of its own found; not read in the emulator runs
 DATA_21EB22:
   incbin "!baserom":$10EB22..$10EB2F    ; $21EB22-$21EB2E (13 bytes)  read by $23:C8E0, $23:C915, $23:C95B ... (emulator), $21:EB22-$21:EB2E
-  incbin "!baserom":$10EB2F..$10EB30    ; $21EB2F-$21EB2F (1 bytes)
+DATA_21EB2F:
+  incbin "!baserom":$10EB2F..$10EB30    ; $21EB2F-$21EB2F (1 bytes)  read at $23:C9E6, up to the next known address; not read in the emulator runs
 DATA_21EB30:
   incbin "!baserom":$10EB30..$10EB3A    ; $21EB30-$21EB39 (10 bytes)  read by $23:C9E6 (emulator), $21:EB30-$21:EB39
-  incbin "!baserom":$10EB3A..$10EB42    ; $21EB3A-$21EB41 (8 bytes)
+DATA_21EB3A:
+  incbin "!baserom":$10EB3A..$10EB40    ; $21EB3A-$21EB3F (6 bytes)  read at $23:CBA8 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EB40:
+  incbin "!baserom":$10EB40..$10EB42    ; $21EB40-$21EB41 (2 bytes)  read at $23:CE3E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21EB42:
   incbin "!baserom":$10EB42..$10EB43    ; $21EB42-$21EB42 (1 bytes)  read at $23:D3B6; emulator reads ($23:D3B6) reach +0
 DATA_21EB43:
@@ -1525,25 +2202,36 @@ DATA_21EBAC:
   incbin "!baserom":$10EBAC..$10EBAE    ; $21EBAC-$21EBAD (2 bytes)  read at $23:D948; emulator reads ($23:D948) reach +1
 DATA_21EBAE:
   incbin "!baserom":$10EBAE..$10EBC0    ; $21EBAE-$21EBBF (18 bytes)  read at $23:D977; emulator reads ($23:D977) reach +17
-  incbin "!baserom":$10EBC0..$10EBC4    ; $21EBC0-$21EBC3 (4 bytes)
+DATA_21EBC0:
+  incbin "!baserom":$10EBC0..$10EBC3    ; $21EBC0-$21EBC2 (3 bytes)  follows the table at $21:EBAE (read at $23:D977); no reader of its own found; not read in the emulator runs
+DATA_21EBC3:
+  incbin "!baserom":$10EBC3..$10EBC4    ; $21EBC3-$21EBC3 (1 bytes)  read at $23:D59E, up to the next known address; not read in the emulator runs
 DATA_21EBC4:
   incbin "!baserom":$10EBC4..$10EBE1    ; $21EBC4-$21EBE0 (29 bytes)  read by $23:D59E (emulator), $21:EBC4-$21:EBE0
-  incbin "!baserom":$10EBE1..$10EBE4    ; $21EBE1-$21EBE3 (3 bytes)
+DATA_21EBE1:
+  incbin "!baserom":$10EBE1..$10EBE3    ; $21EBE1-$21EBE2 (2 bytes)  follows the table at $21:EBC3 (read at $23:D59E); no reader of its own found; not read in the emulator runs
+DATA_21EBE3:
+  incbin "!baserom":$10EBE3..$10EBE4    ; $21EBE3-$21EBE3 (1 bytes)  read at $23:D5AE, up to the next known address; not read in the emulator runs
 DATA_21EBE4:
   incbin "!baserom":$10EBE4..$10EC01    ; $21EBE4-$21EC00 (29 bytes)  read by $23:D5AE (emulator), $21:EBE4-$21:EC00
-  incbin "!baserom":$10EC01..$10EC03    ; $21EC01-$21EC02 (2 bytes)
+DATA_21EC01:
+  incbin "!baserom":$10EC01..$10EC03    ; $21EC01-$21EC02 (2 bytes)  follows the table at $21:EBE3 (read at $23:D5AE); no reader of its own found; not read in the emulator runs
 DATA_21EC03:
   incbin "!baserom":$10EC03..$10EC0B    ; $21EC03-$21EC0A (8 bytes)  read by $23:D57E (emulator), $21:EC03-$21:EC0A
-  incbin "!baserom":$10EC0B..$10EC0C    ; $21EC0B-$21EC0B (1 bytes)
+DATA_21EC0B:
+  incbin "!baserom":$10EC0B..$10EC0C    ; $21EC0B-$21EC0B (1 bytes)  read at $23:D58A, up to the next known address; not read in the emulator runs
 DATA_21EC0C:
   incbin "!baserom":$10EC0C..$10EC11    ; $21EC0C-$21EC10 (5 bytes)  read by $23:D58A (emulator), $21:EC0C-$21:EC10
-  incbin "!baserom":$10EC11..$10EC13    ; $21EC11-$21EC12 (2 bytes)
+DATA_21EC11:
+  incbin "!baserom":$10EC11..$10EC13    ; $21EC11-$21EC12 (2 bytes)  follows the table at $21:EC0B (read at $23:D58A); no reader of its own found; not read in the emulator runs
 DATA_21EC13:
   incbin "!baserom":$10EC13..$10EC1B    ; $21EC13-$21EC1A (8 bytes)  read by $23:D57B (emulator), $21:EC13-$21:EC1A
-  incbin "!baserom":$10EC1B..$10EC1C    ; $21EC1B-$21EC1B (1 bytes)
+DATA_21EC1B:
+  incbin "!baserom":$10EC1B..$10EC1C    ; $21EC1B-$21EC1B (1 bytes)  read at $23:D592, up to the next known address; not read in the emulator runs
 DATA_21EC1C:
   incbin "!baserom":$10EC1C..$10EC21    ; $21EC1C-$21EC20 (5 bytes)  read by $23:D592 (emulator), $21:EC1C-$21:EC20
-  incbin "!baserom":$10EC21..$10EC23    ; $21EC21-$21EC22 (2 bytes)
+DATA_21EC21:
+  incbin "!baserom":$10EC21..$10EC23    ; $21EC21-$21EC22 (2 bytes)  follows the table at $21:EC1B (read at $23:D592); no reader of its own found; not read in the emulator runs
 DATA_21EC23:
   incbin "!baserom":$10EC23..$10EC28    ; $21EC23-$21EC27 (5 bytes)  read by $23:D58F (emulator), $21:EC23-$21:EC27
 DATA_21EC28:
@@ -1564,7 +2252,8 @@ DATA_21EC43:
   incbin "!baserom":$10EC43..$10EC47    ; $21EC43-$21EC46 (4 bytes)  read at $23:DB34, $23:DBA6; emulator reads ($23:DB34, $23:DBA6) reach +3
 DATA_21EC47:
   incbin "!baserom":$10EC47..$10EC49    ; $21EC47-$21EC48 (2 bytes)  read at $23:DC08; emulator reads ($23:DC08) reach +1
-  incbin "!baserom":$10EC49..$10EC4B    ; $21EC49-$21EC4A (2 bytes)
+DATA_21EC49:
+  incbin "!baserom":$10EC49..$10EC4B    ; $21EC49-$21EC4A (2 bytes)  follows the table at $21:EC47 (read at $23:DC08); no reader of its own found; not read in the emulator runs
 DATA_21EC4B:
   incbin "!baserom":$10EC4B..$10EC4D    ; $21EC4B-$21EC4C (2 bytes)  read at $23:DC75; emulator reads ($23:DC75) reach +1
 DATA_21EC4D:
@@ -1577,21 +2266,40 @@ DATA_21EC57:
   incbin "!baserom":$10EC57..$10EC58    ; $21EC57-$21EC57 (1 bytes)  read by $23:EAAB, $26:D6C3, $26:D811 (emulator), $21:EC57-$21:EC57
 DATA_21EC58:
   incbin "!baserom":$10EC58..$10EC59    ; $21EC58-$21EC58 (1 bytes)  read by $26:D6C3, $26:D811 (emulator), $21:EC58-$21:EC58
-  incbin "!baserom":$10EC59..$10EC7C    ; $21EC59-$21EC7B (35 bytes)
+DATA_21EC59:
+  incbin "!baserom":$10EC59..$10EC61    ; $21EC59-$21EC60 (8 bytes)  read at $26:CA5F, $23:E052 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EC61:
+  incbin "!baserom":$10EC61..$10EC69    ; $21EC61-$21EC68 (8 bytes)  read at $26:CA36, $23:E037 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EC69:
+  incbin "!baserom":$10EC69..$10EC71    ; $21EC69-$21EC70 (8 bytes)  read at $26:CA3C, $23:E03D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EC71:
+  incbin "!baserom":$10EC71..$10EC74    ; $21EC71-$21EC73 (3 bytes)  read at $26:CA24, $26:CA2A, $26:CA30 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EC74:
+  incbin "!baserom":$10EC74..$10EC7A    ; $21EC74-$21EC79 (6 bytes)  read at $26:CABD, $23:E0B4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EC7A:
+  incbin "!baserom":$10EC7A..$10EC7C    ; $21EC7A-$21EC7B (2 bytes)  read at $26:CAA1, $23:E098 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21EC7C:
   incbin "!baserom":$10EC7C..$10EC84    ; $21EC7C-$21EC83 (8 bytes)  read by $26:CB85 (emulator), $21:EC7C-$21:EC83
-  incbin "!baserom":$10EC84..$10EC8C    ; $21EC84-$21EC8B (8 bytes)
+DATA_21EC84:
+  incbin "!baserom":$10EC84..$10EC8C    ; $21EC84-$21EC8B (8 bytes)  follows the table at $21:EC7C (read at $26:CB85, $23:E16B); no reader of its own found; not read in the emulator runs
 DATA_21EC8C:
   incbin "!baserom":$10EC8C..$10EC8D    ; $21EC8C-$21EC8C (1 bytes)  read by $23:E17E (emulator), $21:EC8C-$21:EC8C
 DATA_21EC8D:
   incbin "!baserom":$10EC8D..$10EC8E    ; $21EC8D-$21EC8D (1 bytes)  read by $26:CB97 (emulator), $21:EC8D-$21:EC8D
-  incbin "!baserom":$10EC8E..$10EC96    ; $21EC8E-$21EC95 (8 bytes)
+DATA_21EC8E:
+  incbin "!baserom":$10EC8E..$10EC90    ; $21EC8E-$21EC8F (2 bytes)  read at $26:CB42, $23:E139 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EC90:
+  incbin "!baserom":$10EC90..$10EC94    ; $21EC90-$21EC93 (4 bytes)  read at $26:CB0E, $23:E105 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EC94:
+  incbin "!baserom":$10EC94..$10EC96    ; $21EC94-$21EC95 (2 bytes)  read at $26:CD43, $23:E260, up to the next known address; not read in the emulator runs
 DATA_21EC96:
   incbin "!baserom":$10EC96..$10ECA2    ; $21EC96-$21ECA1 (12 bytes)  read by $23:E260 (emulator), $21:EC96-$21:ECA1 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10ECA2..$10ECA4    ; $21ECA2-$21ECA3 (2 bytes)
+DATA_21ECA2:
+  incbin "!baserom":$10ECA2..$10ECA4    ; $21ECA2-$21ECA3 (2 bytes)  read at $26:CD49, $23:E266, up to the next known address; not read in the emulator runs
 DATA_21ECA4:
   incbin "!baserom":$10ECA4..$10ECBA    ; $21ECA4-$21ECB9 (22 bytes)  read by $23:E266, $23:E298, $23:E29E (emulator), $21:ECA4-$21:ECB9 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10ECBA..$10ECBD    ; $21ECBA-$21ECBC (3 bytes)
+DATA_21ECBA:
+  incbin "!baserom":$10ECBA..$10ECBD    ; $21ECBA-$21ECBC (3 bytes)  follows the table at $21:ECB9 (read at $26:CE66, $23:E3C4); no reader of its own found; not read in the emulator runs
 DATA_21ECBD:
   incbin "!baserom":$10ECBD..$10ECBF    ; $21ECBD-$21ECBE (2 bytes)  read by $26:D01B (emulator), $21:ECBD-$21:ECBE
 DATA_21ECBF:
@@ -1604,55 +2312,68 @@ DATA_21ECD9:
   incbin "!baserom":$10ECD9..$10ECDE    ; $21ECD9-$21ECDD (5 bytes)  read by $26:D1A3 (emulator), $21:ECD9-$21:ECDD
 DATA_21ECDE:
   incbin "!baserom":$10ECDE..$10ECE1    ; $21ECDE-$21ECE0 (3 bytes)  read by $23:E638 (emulator), $21:ECDE-$21:ECE0
-  incbin "!baserom":$10ECE1..$10ECE7    ; $21ECE1-$21ECE6 (6 bytes)
+DATA_21ECE1:
+  incbin "!baserom":$10ECE1..$10ECE7    ; $21ECE1-$21ECE6 (6 bytes)  follows the table at $21:ECD9 (read at $26:D1A3, $23:E638); no reader of its own found; not read in the emulator runs
 DATA_21ECE7:
   incbin "!baserom":$10ECE7..$10ED0D    ; $21ECE7-$21ED0C (38 bytes)  read by $26:D52F, $26:D563, $26:D56E ... (emulator), $21:ECE7-$21:ED0C
-  incbin "!baserom":$10ED0D..$10ED15    ; $21ED0D-$21ED14 (8 bytes)
+DATA_21ED0D:
+  incbin "!baserom":$10ED0D..$10ED15    ; $21ED0D-$21ED14 (8 bytes)  follows the table at $21:ED0B (read at $26:DC24); no reader of its own found; not read in the emulator runs
 DATA_21ED15:
   incbin "!baserom":$10ED15..$10ED16    ; $21ED15-$21ED15 (1 bytes)  read by $26:CD1A (emulator), $21:ED15-$21:ED15
-  incbin "!baserom":$10ED16..$10ED17    ; $21ED16-$21ED16 (1 bytes)
+DATA_21ED16:
+  incbin "!baserom":$10ED16..$10ED17    ; $21ED16-$21ED16 (1 bytes)  read at $26:D871, $23:EB0B, up to the next known address; not read in the emulator runs
 DATA_21ED17:
   incbin "!baserom":$10ED17..$10ED19    ; $21ED17-$21ED18 (2 bytes)  read by $26:D871 (emulator), $21:ED17-$21:ED18
 DATA_21ED19:
   incbin "!baserom":$10ED19..$10ED1A    ; $21ED19-$21ED19 (1 bytes)  read by $23:ECBB, $26:DBDE (emulator), $21:ED19-$21:ED19 [extent from the USA emulator run; same reading code, some byte values differ in EUR]
 DATA_21ED1A:
   incbin "!baserom":$10ED1A..$10ED1C    ; $21ED1A-$21ED1B (2 bytes)  read by $26:DBDE, $26:DBE4 (emulator), $21:ED1A-$21:ED1B
-  incbin "!baserom":$10ED1C..$10ED1D    ; $21ED1C-$21ED1C (1 bytes)
+DATA_21ED1C:
+  incbin "!baserom":$10ED1C..$10ED1D    ; $21ED1C-$21ED1C (1 bytes)  follows the table at $21:ED1A (read at $23:ECC1, $26:DBE4); no reader of its own found; not read in the emulator runs
 DATA_21ED1D:
   incbin "!baserom":$10ED1D..$10ED20    ; $21ED1D-$21ED1F (3 bytes)  read by $26:DB24, $26:DB2F, $26:DB48 ... (emulator), $21:ED1D-$21:ED1F
-  incbin "!baserom":$10ED20..$10ED21    ; $21ED20-$21ED20 (1 bytes)
+DATA_21ED20:
+  incbin "!baserom":$10ED20..$10ED21    ; $21ED20-$21ED20 (1 bytes)  read at $23:EC6F, $26:DB3C, up to the next known address; not read in the emulator runs
 DATA_21ED21:
   incbin "!baserom":$10ED21..$10ED22    ; $21ED21-$21ED21 (1 bytes)  read by $26:DB3C, $26:DB5D (emulator), $21:ED21-$21:ED21
 DATA_21ED22:
   incbin "!baserom":$10ED22..$10ED23    ; $21ED22-$21ED22 (1 bytes)  read by $23:EC90 (emulator), $21:ED22-$21:ED22
-  incbin "!baserom":$10ED23..$10ED24    ; $21ED23-$21ED23 (1 bytes)
+DATA_21ED23:
+  incbin "!baserom":$10ED23..$10ED24    ; $21ED23-$21ED23 (1 bytes)  read at $23:EC75, $26:DB42, up to the next known address; not read in the emulator runs
 DATA_21ED24:
   incbin "!baserom":$10ED24..$10ED25    ; $21ED24-$21ED24 (1 bytes)  read by $26:DB42, $26:DB63 (emulator), $21:ED24-$21:ED24
 DATA_21ED25:
   incbin "!baserom":$10ED25..$10ED26    ; $21ED25-$21ED25 (1 bytes)  read by $23:EC96 (emulator), $21:ED25-$21:ED25
-  incbin "!baserom":$10ED26..$10ED27    ; $21ED26-$21ED26 (1 bytes)
+DATA_21ED26:
+  incbin "!baserom":$10ED26..$10ED27    ; $21ED26-$21ED26 (1 bytes)  read at $26:DBF4, up to the next known address; not read in the emulator runs
 DATA_21ED27:
   incbin "!baserom":$10ED27..$10ED29    ; $21ED27-$21ED28 (2 bytes)  read by $26:DBF4, $26:DC04 (emulator), $21:ED27-$21:ED28
-  incbin "!baserom":$10ED29..$10ED2A    ; $21ED29-$21ED29 (1 bytes)
+DATA_21ED29:
+  incbin "!baserom":$10ED29..$10ED2A    ; $21ED29-$21ED29 (1 bytes)  follows the table at $21:ED27 (read at $26:DC04); no reader of its own found; not read in the emulator runs
 DATA_21ED2A:
   incbin "!baserom":$10ED2A..$10ED2E    ; $21ED2A-$21ED2D (4 bytes)  read by $26:D0DD, $26:D109 (emulator), $21:ED2A-$21:ED2D
-  incbin "!baserom":$10ED2E..$10ED32    ; $21ED2E-$21ED31 (4 bytes)
+DATA_21ED2E:
+  incbin "!baserom":$10ED2E..$10ED32    ; $21ED2E-$21ED31 (4 bytes)  read at $26:D0CF, $26:D0FB (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_21ED32:
   incbin "!baserom":$10ED32..$10ED39    ; $21ED32-$21ED38 (7 bytes)  read by $26:DE4F, $26:DE55, $26:E2F1 ... (emulator), $21:ED32-$21:ED38
-  incbin "!baserom":$10ED39..$10ED3A    ; $21ED39-$21ED39 (1 bytes)
+DATA_21ED39:
+  incbin "!baserom":$10ED39..$10ED3A    ; $21ED39-$21ED39 (1 bytes)  follows the table at $21:ED34 (read at $26:DE55, $23:EE8E, $26:E3C4); no reader of its own found; not read in the emulator runs
 DATA_21ED3A:
   incbin "!baserom":$10ED3A..$10ED3B    ; $21ED3A-$21ED3A (1 bytes)  read by $26:DCF6 (emulator), $21:ED3A-$21:ED3A
-  incbin "!baserom":$10ED3B..$10ED3C    ; $21ED3B-$21ED3B (1 bytes)
+DATA_21ED3B:
+  incbin "!baserom":$10ED3B..$10ED3C    ; $21ED3B-$21ED3B (1 bytes)  follows the table at $21:ED3A (read at $26:DCF6, $23:ED8F); no reader of its own found; not read in the emulator runs
 DATA_21ED3C:
   incbin "!baserom":$10ED3C..$10ED3D    ; $21ED3C-$21ED3C (1 bytes)  read by $26:DCF0 (emulator), $21:ED3C-$21:ED3C
-  incbin "!baserom":$10ED3D..$10ED3E    ; $21ED3D-$21ED3D (1 bytes)
+DATA_21ED3D:
+  incbin "!baserom":$10ED3D..$10ED3E    ; $21ED3D-$21ED3D (1 bytes)  follows the table at $21:ED3C (read at $26:DCF0, $23:ED89); no reader of its own found; not read in the emulator runs
 DATA_21ED3E:
   incbin "!baserom":$10ED3E..$10ED57    ; $21ED3E-$21ED56 (25 bytes)  read by $26:DEDC (emulator), $21:ED3E-$21:ED56
 DATA_21ED57:
   incbin "!baserom":$10ED57..$10ED59    ; $21ED57-$21ED58 (2 bytes)  read by $23:F91C (emulator), $21:ED57-$21:ED58
 DATA_21ED59:
   incbin "!baserom":$10ED59..$10ED5D    ; $21ED59-$21ED5C (4 bytes)  read by $26:E1D2 (emulator), $21:ED59-$21:ED5C
-  incbin "!baserom":$10ED5D..$10ED5E    ; $21ED5D-$21ED5D (1 bytes)
+DATA_21ED5D:
+  incbin "!baserom":$10ED5D..$10ED5E    ; $21ED5D-$21ED5D (1 bytes)  read at $26:E1B7, $26:E119, $23:F09A, up to the next known address; not read in the emulator runs
 DATA_21ED5E:
   incbin "!baserom":$10ED5E..$10ED60    ; $21ED5E-$21ED5F (2 bytes)  read by $23:F09A (emulator), $21:ED5E-$21:ED5F
 DATA_21ED60:
@@ -1661,26 +2382,32 @@ DATA_21ED61:
   incbin "!baserom":$10ED61..$10ED65    ; $21ED61-$21ED64 (4 bytes)  read by $23:F09A (emulator), $21:ED61-$21:ED64
 DATA_21ED65:
   incbin "!baserom":$10ED65..$10ED7F    ; $21ED65-$21ED7E (26 bytes)  read by $26:E1E9, $26:E27F, $26:E286 ... (emulator), $21:ED65-$21:ED7E
-  incbin "!baserom":$10ED7F..$10ED81    ; $21ED7F-$21ED80 (2 bytes)
+DATA_21ED7F:
+  incbin "!baserom":$10ED7F..$10ED81    ; $21ED7F-$21ED80 (2 bytes)  follows the table at $21:ED6D (read at $26:E60F, $23:F2C4); no reader of its own found; not read in the emulator runs
 DATA_21ED81:
   incbin "!baserom":$10ED81..$10ED93    ; $21ED81-$21ED92 (18 bytes)  read by $26:E60C (emulator), $21:ED81-$21:ED92
-  incbin "!baserom":$10ED93..$10ED95    ; $21ED93-$21ED94 (2 bytes)
+DATA_21ED93:
+  incbin "!baserom":$10ED93..$10ED95    ; $21ED93-$21ED94 (2 bytes)  follows the table at $21:ED81 (read at $26:E05F, $26:E60C, $23:F2C1); no reader of its own found; not read in the emulator runs
 DATA_21ED95:
   incbin "!baserom":$10ED95..$10EDBD    ; $21ED95-$21EDBC (40 bytes)  read by $26:E6F8, $26:F700 (emulator), $21:ED95-$21:EDBC
 DATA_21EDBD:
   incbin "!baserom":$10EDBD..$10EDC5    ; $21EDBD-$21EDC4 (8 bytes)  read by $23:F2B4 (emulator), $21:EDBD-$21:EDC4 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10EDC5..$10EDCD    ; $21EDC5-$21EDCC (8 bytes)
+DATA_21EDC5:
+  incbin "!baserom":$10EDC5..$10EDCD    ; $21EDC5-$21EDCC (8 bytes)  follows the table at $21:EDBD (read at $23:F2B4); no reader of its own found; not read in the emulator runs
 DATA_21EDCD:
   incbin "!baserom":$10EDCD..$10EDCE    ; $21EDCD-$21EDCD (1 bytes)  read by $26:EB20 (emulator), $21:EDCD-$21:EDCD
-  incbin "!baserom":$10EDCE..$10EDCF    ; $21EDCE-$21EDCE (1 bytes)
+DATA_21EDCE:
+  incbin "!baserom":$10EDCE..$10EDCF    ; $21EDCE-$21EDCE (1 bytes)  follows the table at $21:EDCD (read at $26:EB20, $23:F5E4); no reader of its own found; not read in the emulator runs
 DATA_21EDCF:
   incbin "!baserom":$10EDCF..$10EDD2    ; $21EDCF-$21EDD1 (3 bytes)  read by $26:ECFC (emulator), $21:EDCF-$21:EDD1
-  incbin "!baserom":$10EDD2..$10EDD5    ; $21EDD2-$21EDD4 (3 bytes)
+DATA_21EDD2:
+  incbin "!baserom":$10EDD2..$10EDD5    ; $21EDD2-$21EDD4 (3 bytes)  follows the table at $21:EDCF (read at $26:ECFC, $23:F6D0); no reader of its own found; not read in the emulator runs
 DATA_21EDD5:
   incbin "!baserom":$10EDD5..$10EDD6    ; $21EDD5-$21EDD5 (1 bytes)  read by $26:ECC9 (emulator), $21:EDD5-$21:EDD5
 DATA_21EDD6:
   incbin "!baserom":$10EDD6..$10EDD7    ; $21EDD6-$21EDD6 (1 bytes)  read by $23:F6B1 (emulator), $21:EDD6-$21:EDD6
-  incbin "!baserom":$10EDD7..$10EDDD    ; $21EDD7-$21EDDC (6 bytes)
+DATA_21EDD7:
+  incbin "!baserom":$10EDD7..$10EDDD    ; $21EDD7-$21EDDC (6 bytes)  follows the table at $21:EDD5 (read at $26:ECC9, $23:F6B1); no reader of its own found; not read in the emulator runs
 DATA_21EDDD:
   incbin "!baserom":$10EDDD..$10EDEC    ; $21EDDD-$21EDEB (15 bytes)  read by $26:EE0A, $26:EE3E, $26:EE9A ... (emulator), $21:EDDD-$21:EDEB
 DATA_21EDEC:
@@ -1691,23 +2418,53 @@ DATA_21EDEE:
   incbin "!baserom":$10EDEE..$10EDEF    ; $21EDEE-$21EDEE (1 bytes)  read by $23:F864 (emulator), $21:EDEE-$21:EDEE
 DATA_21EDEF:
   incbin "!baserom":$10EDEF..$10EE3B    ; $21EDEF-$21EE3A (76 bytes)  read by $29:D949, $29:D991, $29:D996 ... (emulator), $21:EDEF-$21:EE3A
-  incbin "!baserom":$10EE3B..$10EE43    ; $21EE3B-$21EE42 (8 bytes)
+DATA_21EE3B:
+  incbin "!baserom":$10EE3B..$10EE43    ; $21EE3B-$21EE42 (8 bytes)  follows the table at $21:EE38 (read at $29:DA36); no reader of its own found; not read in the emulator runs
 DATA_21EE43:
   incbin "!baserom":$10EE43..$10EECB    ; $21EE43-$21EECA (136 bytes)  read by $29:DA62 (emulator), $21:EE43-$21:EECA
-  incbin "!baserom":$10EECB..$10EEFA    ; $21EECB-$21EEF9 (47 bytes)
+DATA_21EECB:
+  incbin "!baserom":$10EECB..$10EECD    ; $21EECB-$21EECC (2 bytes)  read at $29:DB64 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EECD:
+  incbin "!baserom":$10EECD..$10EECF    ; $21EECD-$21EECE (2 bytes)  read at $29:DB6A (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EECF:
+  incbin "!baserom":$10EECF..$10EED1    ; $21EECF-$21EED0 (2 bytes)  read at $29:DB6F (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EED1:
+  incbin "!baserom":$10EED1..$10EED3    ; $21EED1-$21EED2 (2 bytes)  read at $29:DBE4 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EED3:
+  incbin "!baserom":$10EED3..$10EED5    ; $21EED3-$21EED4 (2 bytes)  read at $29:DBEA (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EED5:
+  incbin "!baserom":$10EED5..$10EED7    ; $21EED5-$21EED6 (2 bytes)  read at $29:DBF5 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EED7:
+  incbin "!baserom":$10EED7..$10EED9    ; $21EED7-$21EED8 (2 bytes)  read at $29:DBDA (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EED9:
+  incbin "!baserom":$10EED9..$10EEDB    ; $21EED9-$21EEDA (2 bytes)  read at $29:DBEF (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EEDB:
+  incbin "!baserom":$10EEDB..$10EEDD    ; $21EEDB-$21EEDC (2 bytes)  read at $29:DB86 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EEDD:
+  incbin "!baserom":$10EEDD..$10EEF9    ; $21EEDD-$21EEF8 (28 bytes)  read at $29:DC57 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_21EEF9:
+  incbin "!baserom":$10EEF9..$10EEFA    ; $21EEF9-$21EEF9 (1 bytes)  read at $29:DCC8, up to the next known address; not read in the emulator runs
 DATA_21EEFA:
   incbin "!baserom":$10EEFA..$10EF01    ; $21EEFA-$21EF00 (7 bytes)  read by $29:DCC8 (emulator), $21:EEFA-$21:EF00
-  incbin "!baserom":$10EF01..$10EF03    ; $21EF01-$21EF02 (2 bytes)
+DATA_21EF01:
+  incbin "!baserom":$10EF01..$10EF02    ; $21EF01-$21EF01 (1 bytes)  follows the table at $21:EEF9 (read at $29:DCC8); no reader of its own found; not read in the emulator runs
+DATA_21EF02:
+  incbin "!baserom":$10EF02..$10EF03    ; $21EF02-$21EF02 (1 bytes)  read at $29:DCCE, up to the next known address; not read in the emulator runs
 DATA_21EF03:
   incbin "!baserom":$10EF03..$10EF0A    ; $21EF03-$21EF09 (7 bytes)  read by $29:DCCE (emulator), $21:EF03-$21:EF09
-  incbin "!baserom":$10EF0A..$10EF0D    ; $21EF0A-$21EF0C (3 bytes)
+DATA_21EF0A:
+  incbin "!baserom":$10EF0A..$10EF0B    ; $21EF0A-$21EF0A (1 bytes)  follows the table at $21:EF02 (read at $29:DCCE); no reader of its own found; not read in the emulator runs
+DATA_21EF0B:
+  incbin "!baserom":$10EF0B..$10EF0D    ; $21EF0B-$21EF0C (2 bytes)  read at $29:DCB3, up to the next known address; not read in the emulator runs
 DATA_21EF0D:
   incbin "!baserom":$10EF0D..$10EF1B    ; $21EF0D-$21EF1A (14 bytes)  read by $29:DCB3 (emulator), $21:EF0D-$21:EF1A
-  incbin "!baserom":$10EF1B..$10EF43    ; $21EF1B-$21EF42 (40 bytes)
+DATA_21EF1B:
+  incbin "!baserom":$10EF1B..$10EF43    ; $21EF1B-$21EF42 (40 bytes)  follows the table at $21:EF0B (read at $29:DCB3); no reader of its own found; not read in the emulator runs
 DATA_21EF43:
 ; data, 21 bytes (extent guessed); from read at $29DEE6
   incbin "!baserom":$10EF43..$10EF49    ; $21EF43-$21EF48 (6 bytes)  read at $29:DEE6; emulator reads ($29:DEE6) reach +5
-  incbin "!baserom":$10EF49..$10EF58    ; $21EF49-$21EF57 (15 bytes)
+DATA_21EF49:
+  incbin "!baserom":$10EF49..$10EF58    ; $21EF49-$21EF57 (15 bytes)  follows the table at $21:EF43 (read at $29:DEE6); no reader of its own found; not read in the emulator runs
 PTRS_21EF58:
 ; ptrtable, 24 bytes (exact); from SMB3 special level table
   incbin "!baserom":$10EF58..$10EF70    ; $21EF58-$21EF6F (24 bytes)
@@ -1749,14 +2506,16 @@ DATA_21F00E:
   incbin "!baserom":$10F00E..$10F014    ; $21F00E-$21F013 (6 bytes)  read at $29:E7D2, $29:E7F2; emulator reads ($29:E7D2, $29:E7F2) reach +5
 DATA_21F014:
 ; data, 24 bytes (extent guessed); from read at $29E822
-  incbin "!baserom":$10F014..$10F02C    ; $21F014-$21F02B (24 bytes)
+  incbin "!baserom":$10F014..$10F02C    ; $21F014-$21F02B (24 bytes)  read at $29:E822, up to the next known address; not read in the emulator runs
 DATA_21F02C:
 ; data, 4052 bytes (extent guessed); from read at $29EAD7
   incbin "!baserom":$10F02C..$10F06B    ; $21F02C-$21F06A (63 bytes)  read at $29:EAD7; emulator reads ($29:EAD7) reach +62
-  incbin "!baserom":$10F06B..$10F0AB    ; $21F06B-$21F0AA (64 bytes)
+DATA_21F06B:
+  incbin "!baserom":$10F06B..$10F0AB    ; $21F06B-$21F0AA (64 bytes)  follows the table at $21:F014 (read at $29:E822); no reader of its own found; not read in the emulator runs
 DATA_21F0AB:
   incbin "!baserom":$10F0AB..$10F0EB    ; $21F0AB-$21F0EA (64 bytes)  read by $29:C359, $29:C3DE, $29:C3EC ... (emulator), $21:F0AB-$21:F0EA [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$10F0EB..$10F0EF    ; $21F0EB-$21F0EE (4 bytes)
+DATA_21F0EB:
+  incbin "!baserom":$10F0EB..$10F0EF    ; $21F0EB-$21F0EE (4 bytes)  follows the table at $21:F0E8 (read at $29:C40C); no reader of its own found; not read in the emulator runs
 DATA_21F0EF:
   incbin "!baserom":$10F0EF..$10F20B    ; $21F0EF-$21F20A (284 bytes)  read by $29:C46A, $29:C470, $29:C4C5 (emulator), $21:F0EF-$21:F20A [extent from the USA emulator run; same bytes and reading code here]
 SMB3_KingMessageByPowerUp:
@@ -1765,7 +2524,8 @@ DATA_21F397:
   incbin "!baserom":$10F397..$10F399    ; $21F397-$21F398 (2 bytes)  read by $29:C49F (emulator), $21:F397-$21:F398 [extent from the USA emulator run; same bytes and reading code here]
 DATA_21F399:
   incbin "!baserom":$10F399..$10F3A5    ; $21F399-$21F3A4 (12 bytes)  rest of the word table $21:F397 ($BB = 1-6), read at $29:C49F (Y = $BB * 2)
-  incbin "!baserom":$10F3A5..$10F3BA    ; $21F3A5-$21F3B9 (21 bytes)
+DATA_21F3A5:
+  incbin "!baserom":$10F3A5..$10F3BA    ; $21F3A5-$21F3B9 (21 bytes)  follows the table at $21:F397 (read at $29:C49F); no reader of its own found; not read in the emulator runs
 DATA_21F3BA:
   incbin "!baserom":$10F3BA..$10F3BC    ; $21F3BA-$21F3BB (2 bytes)  read at $29:C559; emulator reads ($29:C559) reach +1
 DATA_21F3BC:
@@ -1796,10 +2556,12 @@ DATA_21F471:
   incbin "!baserom":$10F471..$10F479    ; $21F471-$21F478 (8 bytes)  read at $29:C66E; emulator reads ($29:C66E) reach +7
 DATA_21F479:
   incbin "!baserom":$10F479..$10F47A    ; $21F479-$21F479 (1 bytes)  read by $29:C6EB (emulator), $21:F479-$21:F479
-  incbin "!baserom":$10F47A..$10F480    ; $21F47A-$21F47F (6 bytes)
+DATA_21F47A:
+  incbin "!baserom":$10F47A..$10F480    ; $21F47A-$21F47F (6 bytes)  follows the table at $21:F479 (read at $29:C6EB); no reader of its own found; not read in the emulator runs
 DATA_21F480:
   incbin "!baserom":$10F480..$10F481    ; $21F480-$21F480 (1 bytes)  read at $29:C6F0; emulator reads ($29:C6EB) reach +0
-  incbin "!baserom":$10F481..$10F487    ; $21F481-$21F486 (6 bytes)
+DATA_21F481:
+  incbin "!baserom":$10F481..$10F487    ; $21F481-$21F486 (6 bytes)  follows the table at $21:F480 (read at $29:C6F0); no reader of its own found; not read in the emulator runs
 DATA_21F487:
   incbin "!baserom":$10F487..$10F488    ; $21F487-$21F487 (1 bytes)  read at $29:C72F; emulator reads ($29:C6F0) reach +0
 DATA_21F488:
@@ -1820,7 +2582,8 @@ DATA_21F786:
   incbin "!baserom":$10F786..$10F7E7    ; $21F786-$21F7E6 (97 bytes)  read at $29:C714; emulator reads ($29:C714) reach +96
 DATA_21F7E7:
   incbin "!baserom":$10F7E7..$10F836    ; $21F7E7-$21F835 (79 bytes)  read by $29:C714 (emulator), $21:F7E7-$21:F835
-  incbin "!baserom":$10F836..$10F837    ; $21F836-$21F836 (1 bytes)
+DATA_21F836:
+  incbin "!baserom":$10F836..$10F837    ; $21F836-$21F836 (1 bytes)  follows the table at $21:F786 (read at $29:C714); no reader of its own found; not read in the emulator runs
 DATA_21F837:
   incbin "!baserom":$10F837..$10F839    ; $21F837-$21F838 (2 bytes)  read at $29:C6FD; emulator reads ($29:C6FD) reach +1
 DATA_21F839:
@@ -1850,7 +2613,8 @@ DATA_21FC17:
   incbin "!baserom":$10FC17..$10FC6F    ; $21FC17-$21FC6E (88 bytes)  read at $22:F297; emulator reads ($22:F297) reach +87
 DATA_21FC6F:
   incbin "!baserom":$10FC6F..$10FCC6    ; $21FC6F-$21FCC5 (87 bytes)  read at $22:F2A6; emulator reads ($22:F2A6) reach +86
-  incbin "!baserom":$10FCC6..$10FCC7    ; $21FCC6-$21FCC6 (1 bytes)
+DATA_21FCC6:
+  incbin "!baserom":$10FCC6..$10FCC7    ; $21FCC6-$21FCC6 (1 bytes)  follows the table at $21:FC6F (read at $22:F2A6); no reader of its own found; not read in the emulator runs
 DATA_21FCC7:
   incbin "!baserom":$10FCC7..$10FCD7    ; $21FCC7-$21FCD6 (16 bytes)  read at $22:F220; emulator reads ($22:F220) reach +15
 DATA_21FCD7:

@@ -664,7 +664,7 @@ SMBLL_TileListAt0EF4B:
   incbin "!baserom":$07076F..$070795    ; $0E876F-$0E8794 (38 bytes)  the odd-$0EE6 list (pointer $0E:877B(USA)); the emulator read all 38 bytes
 DATA_0E8795:
 ; data, 4 bytes (extent guessed); from read at $0E87AC
-  incbin "!baserom":$070795..$070799    ; $0E8795-$0E8798 (4 bytes)
+  incbin "!baserom":$070795..$070799    ; $0E8795-$0E8798 (4 bytes)  read at $0E:87AC, up to the next known address; not read in the emulator runs
 
 SMBLL_CopyTileListAt0EF4:
   PHB                                   ; $0E8799  = SMB1_CopyTileListAt0EF4 (list in bank $0E)
@@ -807,7 +807,7 @@ SMBLL_RenderColumnExtraTiles_Exit:
   RTL                                   ; $0E88BE
 DATA_0E88BF:
 ; data, 3 bytes (extent guessed); from read at $0E88D4
-  incbin "!baserom":$0708BF..$0708C2    ; $0E88BF-$0E88C1 (3 bytes)
+  incbin "!baserom":$0708BF..$0708C2    ; $0E88BF-$0E88C1 (3 bytes)  read at $0E:88D4, up to the next known address; not read in the emulator runs
 
 SMBLL_PulleyRopeObject:
   JSL SMBLL_ChkLrgObjLength_Long        ; $0E88C2  area object $09 (via JSL from $0D:A6FF)
@@ -1323,7 +1323,12 @@ CODE_0E8CD2:
   BPL CODE_0E8CD2                       ; $0E8CDB
   PLB                                   ; $0E8CDD
   RTL                                   ; $0E8CDE
-  incbin "!baserom":$070CDF..$070CEB    ; $0E8CDF-$0E8CEA (12 bytes)
+DATA_0E8CDF:
+  incbin "!baserom":$070CDF..$070CE3    ; $0E8CDF-$0E8CE2 (4 bytes)  read at $0E:8D00 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0E8CE3:
+  incbin "!baserom":$070CE3..$070CE7    ; $0E8CE3-$0E8CE6 (4 bytes)  read at $0E:8D12 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_0E8CE7:
+  incbin "!baserom":$070CE7..$070CEB    ; $0E8CE7-$0E8CEA (4 bytes)  read at $0E:8D18 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMBLL_ExitPipe:
   LDY.b #$03                            ; $0E8CEB  object $40: fixed length 3, sideways pipe from $9172/$9176/$917A
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8CED
@@ -1729,7 +1734,8 @@ CODE_0E910B:
   JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9188
 CODE_0E918B:
   RTS                                   ; $0E918B
-  incbin "!baserom":$07118C..$071193    ; $0E918C-$0E9192 (7 bytes)
+DATA_0E918C:
+  incbin "!baserom":$07118C..$071193    ; $0E918C-$0E9192 (7 bytes)  7 bytes read through the address loaded at $0E:9171 (Lost Levels copy of $04:9564) (EUR counterpart of USA $0E:9140; addresses in this note are USA)
 
 SMBLL_SetupAreaBackground:
   PHB                                   ; $0E9193  screen task 9 tail: BG2 build, HDMA/colour-math setup by area type $5C, palettes
@@ -2639,7 +2645,7 @@ PTRS_0EC537:
   incbin "!baserom":$074537..$07457E    ; $0EC537-$0EC57D (71 bytes)
 DATA_0EC57E:
 ; data, 4 bytes (extent guessed); from read at $0EC403
-  incbin "!baserom":$07457E..$074582    ; $0EC57E-$0EC581 (4 bytes)
+  incbin "!baserom":$07457E..$074582    ; $0EC57E-$0EC581 (4 bytes)  read at $0E:C403, up to the next known address; 1 of 4 bytes read in the emulator
 PTRS_0EC582:
 ; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC40D
   incbin "!baserom":$074582..$0745C9    ; $0EC582-$0EC5C8 (71 bytes)

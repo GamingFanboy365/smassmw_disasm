@@ -930,7 +930,8 @@ CODE_158779:
   EOR.b #$01                            ; $1587AA
   STA.w $074F                           ; $1587AC
   RTL                                   ; $1587AF
-  incbin "!baserom":$0A87B0..$0A87B1    ; $1587B0-$1587B0 (1 bytes)
+DATA_1587B0:
+  incbin "!baserom":$0A87B0..$0A87B1    ; $1587B0-$1587B0 (1 bytes)  $FF fill
 SMB2_BGPatternSequence:
 ; data, 40 bytes (extent guessed); from read at $14F568
   incbin "!baserom":$0A87B1..$0A87D9    ; $1587B1-$1587D8 (40 bytes)  same bytes as USA $158900; USA: pattern numbers by $074E (start (frame & 7)*4 or $20/$21, +1 per page, 6 or 4 pages: indexes 0-38) at $14:F568/$F785; ends where $15:8928 starts
@@ -3172,7 +3173,8 @@ SMB2_SetBonusCoinPalette:
   LDA.b #$01                            ; $15A2AA
   STA.w $02A9                           ; $15A2AC
   RTS                                   ; $15A2AF
-  incbin "!baserom":$0AA2B0..$0AA2B1    ; $15A2B0-$15A2B0 (1 bytes)
+DATA_15A2B0:
+  incbin "!baserom":$0AA2B0..$0AA2B1    ; $15A2B0-$15A2B0 (1 bytes)  $FF fill
 SMB2_AreaBGStyle:
 ; data, 200 bytes (extent guessed); from read at $12F477
   incbin "!baserom":$0AA2B1..$0AA379    ; $15A2B1-$15A378 (200 bytes)  same bytes as USA $15A400; USA: per level*10+area (levels 0-19): 0 none, 1 enhanced ground, 2-7 overlay list $15:C440[value-2]; read at $12:F46D/$F5AE/$FB5A
@@ -3230,7 +3232,8 @@ SMB2_TilePatchAddress:
 SMB2_TilePatchTile:
 ; data, 156 bytes (extent guessed); from read at $15A12F
   incbin "!baserom":$0ACA05..$0ACAA0    ; $15CA05-$15CA9F (155 bytes)  EUR (USA $15:CB38): 155 entries at $15:A12F; USA: 152 entries at $15:A272; $FF padding follows
-  incbin "!baserom":$0ACAA0..$0ACAA1    ; $15CAA0-$15CAA0 (1 bytes)
+DATA_15CAA0:
+  incbin "!baserom":$0ACAA0..$0ACAA1    ; $15CAA0-$15CAA0 (1 bytes)  $FF fill
 SMB2_Table_D000:
 ; data, 7 bytes (extent guessed); from read at $15CAC6
   incbin "!baserom":$0ACAA1..$0ACAA8    ; $15CAA1-$15CAA7 (7 bytes)  read at $15:CAC6
@@ -4023,7 +4026,8 @@ CODE_15D270:
   JML Shell_ExitToGameSelect_Copy       ; $15D281
 CODE_15D285:
   BRL SMB2_TitleScreenRestart           ; $15D285
-  incbin "!baserom":$0AD288..$0AD289    ; $15D288-$15D288 (1 bytes)
+DATA_15D288:
+  incbin "!baserom":$0AD288..$0AD289    ; $15D288-$15D288 (1 bytes)  $FF fill
 SMB2_NMIBufferPtrs:
 ; data, 1 bytes (extent guessed); from read at $14F90F
   incbin "!baserom":$0AD289..$0AD28A    ; $15D289-$15D289 (1 bytes)  EUR (USA $15:E000): read by the same code at $14:F90F/$F915/$F91B; first ROM target $15:D298 ends the table; USA: 5 long pointers indexed by $11*3 at $14:F90F (SMB2_WaitForNMI_Table15E000): RAM $0302, then $15:E00F/$E250/$E41F/$E660; the first ROM target ends the table
@@ -4091,7 +4095,8 @@ SMB2_ObjectAttributeB:
 SMB2_TitleCardTemplate:
 ; data, 37 bytes (extent guessed); from read at $138D69
   incbin "!baserom":$0ADEBC..$0ADEE0    ; $15DEBC-$15DEDF (36 bytes)  same bytes as USA $15EC33; USA: 36 bytes to $1194 at $13:8D69 (X $23-0)
-  incbin "!baserom":$0ADEE0..$0ADEE1    ; $15DEE0-$15DEE0 (1 bytes)
+DATA_15DEE0:
+  incbin "!baserom":$0ADEE0..$0ADEE1    ; $15DEE0-$15DEE0 (1 bytes)  $FF fill
 SMB2_WorldTilemapPtrs:
 ; data, 1 bytes (extent guessed); from read at $12F9DB
   incbin "!baserom":$0ADEE1..$0ADEE2    ; $15DEE1-$15DEE1 (1 bytes)  EUR (USA $15:EF00): read by the same code (EUR $12:F9DB/$F9E1/$F9E7); pointers USA-4127 into $15:DEF6; USA: 7 long pointers by world ($0635*3) at $12:F9D1/$F9D7/$F9DD

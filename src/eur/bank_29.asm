@@ -5323,7 +5323,7 @@ CODE_29A888:
   RTS                                   ; $29A888
 DATA_29A889:
 ; data, 4 bytes (extent guessed); from read at $29A865
-  incbin "!baserom":$14A889..$14A88D    ; $29A889-$29A88C (4 bytes)
+  incbin "!baserom":$14A889..$14A88D    ; $29A889-$29A88C (4 bytes)  read at $29:A865, up to the next known address; not read in the emulator runs
 SMB3_MapPlayerState_00:
   LDY.w $0726                           ; $29A88D
   LDX.b #$00                            ; $29A890
@@ -9437,7 +9437,8 @@ PTRS_29C7BF:
 PTRS_29C7D3:
 ; ptrtable, 14 bytes (exact); from MVN at $29CC0F, read at $29CC01
   incbin "!baserom":$14C7D3..$14C7E1    ; $29C7D3-$29C7E0 (14 bytes)
-  incbin "!baserom":$14C7E1..$14C7E3    ; $29C7E1-$29C7E2 (2 bytes)
+DATA_29C7E1:
+  incbin "!baserom":$14C7E1..$14C7E3    ; $29C7E1-$29C7E2 (2 bytes)  follows the table at $29:C7D3 (read at $29:CC01); no reader of its own found; not read in the emulator runs
 PTRS_29C7E3:
 ; ptrtable, 28 bytes (exact); from MVN at $29CCA3, MVN at $238B04, read at $238AF8
   incbin "!baserom":$14C7E3..$14C7FF    ; $29C7E3-$29C7FE (28 bytes)
@@ -9610,7 +9611,7 @@ PTRS_29C9EB:
   incbin "!baserom":$14C9EB..$14CA1D    ; $29C9EB-$29CA1C (50 bytes)
 DATA_29CA1D:
 ; data, 1 bytes (extent guessed); from read at $29CB22
-  incbin "!baserom":$14CA1D..$14CA1E    ; $29CA1D-$29CA1D (1 bytes)
+  incbin "!baserom":$14CA1D..$14CA1E    ; $29CA1D-$29CA1D (1 bytes)  read at $29:CB22, $29:CB94, up to the next known address; not read in the emulator runs
 DATA_29CA1E:
 ; data, 95 bytes (extent guessed); from read at $29CB2C
   incbin "!baserom":$14CA1E..$14CA7D    ; $29CA1E-$29CA7C (95 bytes)  read at $29:CB2C, $29:CB9E; emulator reads ($29:CB22, $29:CB2C, $29:CB94 ...) reach +94
@@ -11735,7 +11736,8 @@ CODE_29DF0E:
 DATA_29DF0F:
 ; data, 14 bytes (extent guessed); from read at $29DF66
   incbin "!baserom":$14DF0F..$14DF17    ; $29DF0F-$29DF16 (8 bytes)  read at $29:DF66; emulator reads ($29:DF66) reach +7
-  incbin "!baserom":$14DF17..$14DF1D    ; $29DF17-$29DF1C (6 bytes)
+DATA_29DF17:
+  incbin "!baserom":$14DF17..$14DF1D    ; $29DF17-$29DF1C (6 bytes)  follows the table at $29:DF0F (read at $29:DF66); no reader of its own found; not read in the emulator runs
 
 SMB3_ItemPanelDrawSelectedItem:
   LDY.b #$C7                            ; $29DF1D  OAM 0 at X $041E, Y $C7 (blinks while $A8), tile $C0 + item bits, attr $29:DF0F
@@ -13773,10 +13775,22 @@ CODE_29EF07:
   RTL                                   ; $29EF0D
 DATA_29EF0E:
   incbin "!baserom":$14EF0E..$14EF11    ; $29EF0E-$29EF10 (3 bytes)  read by $29:EE77 (emulator), $29:EF0E-$29:EF10 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$14EF11..$14EF13    ; $29EF11-$29EF12 (2 bytes)
+DATA_29EF11:
+  incbin "!baserom":$14EF11..$14EF13    ; $29EF11-$29EF12 (2 bytes)  read at $29:ED55 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 DATA_29EF13:
   incbin "!baserom":$14EF13..$14EF64    ; $29EF13-$29EF63 (81 bytes)  read by $29:EC53, $29:EE87 (emulator), $29:EF13-$29:EF63 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$14EF64..$14EFB3    ; $29EF64-$29EFB2 (79 bytes)
+DATA_29EF64:
+  incbin "!baserom":$14EF64..$14EF70    ; $29EF64-$29EF6F (12 bytes)  read at $29:EC4E (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_29EF70:
+  incbin "!baserom":$14EF70..$14EF71    ; $29EF70-$29EF70 (1 bytes)  read at $29:E098 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_29EF71:
+  incbin "!baserom":$14EF71..$14EF88    ; $29EF71-$29EF87 (23 bytes)  read at $29:E09D (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_29EF88:
+  incbin "!baserom":$14EF88..$14EF90    ; $29EF88-$29EF8F (8 bytes)  read at $29:E07B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_29EF90:
+  incbin "!baserom":$14EF90..$14EF98    ; $29EF90-$29EF97 (8 bytes)  read at $29:E0DA (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
+DATA_29EF98:
+  incbin "!baserom":$14EF98..$14EFB3    ; $29EF98-$29EFB2 (27 bytes)  read at $29:E0E7 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMB3_PauseState_01:
   LDA.w $028B                           ; $29EFB3
   BEQ CODE_29F016                       ; $29EFB6
@@ -14995,10 +15009,10 @@ CODE_29FF62:
   RTL                                   ; $29FF6B
 DATA_29FF6C:
 ; data, 1 bytes (extent guessed); from read at $29FED7
-  incbin "!baserom":$14FF6C..$14FF6D    ; $29FF6C-$29FF6C (1 bytes)
+  incbin "!baserom":$14FF6C..$14FF6D    ; $29FF6C-$29FF6C (1 bytes)  read at $29:FED7, up to the next known address; not read in the emulator runs
 DATA_29FF6D:
 ; data, 1 bytes (extent guessed); from read at $29FEDD
-  incbin "!baserom":$14FF6D..$14FF6E    ; $29FF6D-$29FF6D (1 bytes)
+  incbin "!baserom":$14FF6D..$14FF6E    ; $29FF6D-$29FF6D (1 bytes)  read at $29:FEDD, up to the next known address; not read in the emulator runs
 DATA_29FF6E:
 ; data, 146 bytes (extent guessed); from read at $29FEE3
   incbin "!baserom":$14FF6E..$150000    ; $29FF6E-$29FFFF (146 bytes)  read at $29:FEE3; emulator reads ($20:8044) reach +145 [extent from the USA emulator run; same bytes and reading code here]

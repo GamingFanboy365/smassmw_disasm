@@ -28,19 +28,19 @@ The ROM is 2,621,440 bytes: 80 banks of 32 KiB, mapped as LoROM and numbered <co
 {| class="wikitable sortable"
 ! Bank !! Part !! Code bytes (USA / EUR) !! Classified (USA / EUR) !! Contents
 |-
-| <code>$00</code> || [[Game-select shell|Shell]] || 17,869 / 17,886 || 75.5% / 75.5% || Shell code: boot, title and game-select screens, saving, NMI/IRQ dispatch. <code>$00:C000</code>–<code>$00:E5C3</code> is a copy of Super Mario Bros. code used by The Lost Levels.
+| <code>$00</code> || [[Game-select shell|Shell]] || 18,095 / 18,111 || 100.0% / 100.0% || Shell code: boot, title and game-select screens, saving, NMI/IRQ dispatch. <code>$00:C000</code>–<code>$00:E5C3</code> is a copy of Super Mario Bros. code used by The Lost Levels.
 |-
 | <code>$01</code> || Data || 0 / 0 || 100.0% / 100.0% || Shell graphics (title upload from <code>$01:8000</code>).
 |-
-| <code>$02</code> || Data || 0 / 0 || 26.2% / 26.2% || Graphics; new in SMAS+SMW. The title-screen logo fade loads graphics from <code>$02:8000</code>.
+| <code>$02</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics; new in SMAS+SMW. The title-screen logo fade loads graphics from <code>$02:8000</code>.
 |-
-| <code>$03</code> || [[Super Mario Bros. (SMAS+SMW)|SMB1]] || 27,572 / 27,661 || 86.9% / 87.1% || Super Mario Bros. entry bank and main code; castle message text at <code>$03:99C6</code> (EUR <code>$03:99D7</code>).
+| <code>$03</code> || [[Super Mario Bros. (SMAS+SMW)|SMB1]] || 27,844 / 27,933 || 100.0% / 100.0% || Super Mario Bros. entry bank and main code; castle message text at <code>$03:99C6</code> (EUR <code>$03:99D7</code>).
 |-
-| <code>$04</code> || [[Super Mario Bros. (SMAS+SMW)|SMB1]] || 10,853 / 10,896 || 52.8% / 53.0% || Super Mario Bros. code (also called by The Lost Levels); area data <code>$04:C1D8</code>–<code>$04:D775</code>.
+| <code>$04</code> || [[Super Mario Bros. (SMAS+SMW)|SMB1]] || 10,984 / 11,027 || 100.0% / 100.0% || Super Mario Bros. code (also called by The Lost Levels); area data <code>$04:C1D8</code>–<code>$04:D775</code>.
 |-
-| <code>$05</code> || [[Super Mario Bros. (SMAS+SMW)|SMB1]] || 8,099 / 8,107 || 38.8% / 38.9% || Super Mario Bros. code; tile-bank DMA tables; 4 KiB of shell title graphics at <code>$05:F000</code>.
+| <code>$05</code> || [[Super Mario Bros. (SMAS+SMW)|SMB1]] || 10,650 / 10,658 || 100.0% / 100.0% || Super Mario Bros. code; tile-bank DMA tables; 4 KiB of shell title graphics at <code>$05:F000</code>.
 |-
-| <code>$06</code> || Data || 0 / 0 || 50.0% / 50.0% || Graphics, e.g. <code>$06:8000</code> (16 KiB, DMA'd by SMB1 init).
+| <code>$06</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics, e.g. <code>$06:8000</code> (16 KiB, DMA'd by SMB1 init).
 |-
 | <code>$07</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics, e.g. <code>$07:8000</code> (16 KiB, SMB1 init); shell palettes and title tilemap sources.
 |-
@@ -48,35 +48,35 @@ The ROM is 2,621,440 bytes: 80 banks of 32 KiB, mapped as LoROM and numbered <co
 |-
 | <code>$09</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (<code>$08</code> is reached by the SMB1 tile-bank DMA).
 |-
-| <code>$0A</code> || Data || 0 / 0 || 31.3% / 31.3% || Graphics and data (<code>$08</code> is reached by the SMB1 tile-bank DMA).
+| <code>$0A</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (<code>$08</code> is reached by the SMB1 tile-bank DMA).
 |-
 | <code>$0B</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 upload at <code>$0B:8000</code> (shell menu sound program).
 |-
 | <code>$0C</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 upload at <code>$0C:8000</code> (Super Mario Bros. 3 sound program).
 |-
-| <code>$0D</code> || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Lost Levels]] || 27,242 / 27,328 || 84.8% / 85.1% || The Lost Levels entry bank and main code.
+| <code>$0D</code> || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Lost Levels]] || 28,046 / 28,132 || 100.0% / 100.0% || The Lost Levels entry bank and main code.
 |-
-| <code>$0E</code> || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Lost Levels]] || 4,596 / 4,677 || 60.7% / 61.0% || The Lost Levels code; area data <code>$0E:C300</code>–<code>$0E:F4C7</code>.
+| <code>$0E</code> || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Lost Levels]] || 4,608 / 4,689 || 100.0% / 100.0% || The Lost Levels code; area data <code>$0E:C300</code>–<code>$0E:F4C7</code>.
 |-
-| <code>$0F</code> || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Lost Levels]] || 8,781 / 8,795 || 29.5% / 29.5% || The Lost Levels code; ending and World 9 text; tile-bank DMA.
+| <code>$0F</code> || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Lost Levels]] || 11,510 / 11,524 || 100.0% / 100.0% || The Lost Levels code; ending and World 9 text; tile-bank DMA.
 |-
-| <code>$10</code> || Data || 0 / 0 || 50.0% / 50.0% || Graphics.
+| <code>$10</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics.
 |-
-| <code>$11</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 5,686 / 5,683 || 54.4% / 53.9% || Super Mario Bros. 2 entry bank and game flow; area object streams; USA enemy lists.
+| <code>$11</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 5,906 / 5,903 || 100.0% / 100.0% || Super Mario Bros. 2 entry bank and game flow; area object streams; USA enemy lists.
 |-
-| <code>$12</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 31,502 / 31,622 || 97.7% / 98.1% || Super Mario Bros. 2 player, objects and level loading.
+| <code>$12</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 31,729 / 31,849 || 100.0% / 100.0% || Super Mario Bros. 2 player, objects and level loading.
 |-
-| <code>$13</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 11,533 / 11,528 || 50.4% / 50.3% || Super Mario Bros. 2 code; second object-stream set (<code>$13:9E00</code>).
+| <code>$13</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 12,109 / 12,106 || 100.0% / 100.0% || Super Mario Bros. 2 code; second object-stream set (<code>$13:9E00</code>).
 |-
-| <code>$14</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 10,066 / 10,071 || 30.8% / 30.8% || Super Mario Bros. 2 code (area frame, scrolling, menus).
+| <code>$14</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 10,235 / 10,240 || 100.0% / 100.0% || Super Mario Bros. 2 code (area frame, scrolling, menus).
 |-
-| <code>$15</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 6,382 / 7,205 || 29.5% / 36.0% || Super Mario Bros. 2 code; EUR enemy lists (<code>$15:EF90</code>).
+| <code>$15</code> || [[Super Mario Bros. 2 (SMAS+SMW)|SMB2]] || 6,439 / 7,262 || 100.0% / 100.0% || Super Mario Bros. 2 code; EUR enemy lists (<code>$15:EF90</code>).
 |-
-| <code>$16</code> || Data || 0 / 0 || 50.0% / 50.0% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
+| <code>$16</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
 |-
-| <code>$17</code> || Data || 0 / 0 || 93.8% / 93.8% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
+| <code>$17</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
 |-
-| <code>$18</code> || Data || 0 / 0 || 68.8% / 68.8% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
+| <code>$18</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
 |-
 | <code>$19</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
 |-
@@ -86,97 +86,97 @@ The ROM is 2,621,440 bytes: 80 banks of 32 KiB, mapped as LoROM and numbered <co
 |-
 | <code>$1C</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
 |-
-| <code>$1D</code> || Data || 0 / 0 || 64.1% / 64.1% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
+| <code>$1D</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (the Super Mario Bros. 2 animation DMA at <code>$13:8C9D</code> reads bank <code>$1A</code>).
 |-
 | <code>$1E</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data; reached by the SMB1 tile-bank DMA; Lost Levels castle graphics at <code>$1E:C000</code>.
 |-
 | <code>$1F</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 uploads at <code>$1F:8000</code> (Super Mario Bros. / Lost Levels) and <code>$1F:C000</code> (Super Mario Bros. 2).
 |-
-| <code>$20</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 25,140 / 25,154 || 84.0% / 84.1% || Super Mario Bros. 3 entry bank: frame loop, NMI/IRQ modes, title screen, level parser.
+| <code>$20</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 25,668 / 25,682 || 100.0% / 100.0% || Super Mario Bros. 3 entry bank: frame loop, NMI/IRQ modes, title screen, level parser.
 |-
-| <code>$21</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 0 / 0 || 10.1% / 10.1% || Super Mario Bros. 3 tables (no traced code): world-map level tables, special-level tables, per-object attribute tables.
+| <code>$21</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 tables (no traced code): world-map level tables, special-level tables, per-object attribute tables.
 |-
-| <code>$22</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 11,949 / 11,949 || 61.5% / 60.1% || Super Mario Bros. 3 code; stripe pointer table at <code>$22:8B5C</code>.
+| <code>$22</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 12,259 / 12,259 || 100.0% / 100.0% || Super Mario Bros. 3 code; stripe pointer table at <code>$22:8B5C</code>.
 |-
-| <code>$23</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 29,154 / 29,361 || 94.8% / 94.7% || Super Mario Bros. 3 code: player, tileset setup, reel game.
+| <code>$23</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 30,489 / 30,696 || 100.0% / 100.0% || Super Mario Bros. 3 code: player, tileset setup, reel game.
 |-
-| <code>$24</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 879 / 879 || 78.0% / 78.0% || Super Mario Bros. 3 level-object generators and level layouts.
+| <code>$24</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 879 / 879 || 100.0% / 100.0% || Super Mario Bros. 3 level-object generators and level layouts.
 |-
-| <code>$25</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 6,963 / 6,963 || 72.8% / 72.8% || Super Mario Bros. 3 level-object generators and level layouts.
+| <code>$25</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 6,963 / 6,963 || 100.0% / 100.0% || Super Mario Bros. 3 level-object generators and level layouts.
 |-
-| <code>$26</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 13,260 / 13,585 || 77.4% / 81.6% || Super Mario Bros. 3 level-object generators and level layouts.
+| <code>$26</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 13,551 / 13,876 || 100.0% / 100.0% || Super Mario Bros. 3 level-object generators and level layouts.
 |-
-| <code>$27</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 22,417 / 22,434 || 87.5% / 87.5% || Super Mario Bros. 3 object engine; enemy lists.
+| <code>$27</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 22,684 / 22,701 || 100.0% / 100.0% || Super Mario Bros. 3 object engine; enemy lists.
 |-
-| <code>$28</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 21,766 / 21,766 || 98.5% / 98.5% || Super Mario Bros. 3 per-object handlers (tables at <code>$28:8000</code>, <code>$28:821C</code>, <code>$28:8438</code>).
+| <code>$28</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 21,931 / 21,931 || 100.0% / 100.0% || Super Mario Bros. 3 per-object handlers (tables at <code>$28:8000</code>, <code>$28:821C</code>, <code>$28:8438</code>).
 |-
-| <code>$29</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 27,100 / 27,100 || 89.3% / 89.3% || Super Mario Bros. 3 code (world map, background builders).
+| <code>$29</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 28,335 / 28,335 || 100.0% / 100.0% || Super Mario Bros. 3 code (world map, background builders).
 |-
-| <code>$2A</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 12,597 / 12,596 || 40.4% / 40.4% || Super Mario Bros. 3 code (world map, background builders).
+| <code>$2A</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 12,859 / 12,858 || 100.0% / 100.0% || Super Mario Bros. 3 code (world map, background builders).
 |-
-| <code>$2B</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 5,269 / 449 || 23.7% / 8.9% || Super Mario World code. In the original <i>Super Mario All-Stars</i> these banks held the game-select graphics.
+| <code>$2B</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 7,105 / 7,123 || 100.0% / 100.0% || Super Mario World code. In the original <i>Super Mario All-Stars</i> these banks held the game-select graphics.
 |-
-| <code>$2C</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 9,881 / 9,887 || 51.8% / 51.8% || Super Mario World code. In the original <i>Super Mario All-Stars</i> these banks held the game-select graphics.
+| <code>$2C</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 9,881 / 9,887 || 100.0% / 100.0% || Super Mario World code. In the original <i>Super Mario All-Stars</i> these banks held the game-select graphics.
 |-
-| <code>$2D</code> || Data || 0 / 0 || 50.0% / 50.0% || Graphics and data.
+| <code>$2D</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data.
 |-
-| <code>$2E</code> || Data || 0 / 0 || 19.9% / 19.9% || Graphics and data.
+| <code>$2E</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data.
 |-
-| <code>$2F</code> || Data || 0 / 0 || 43.0% / 43.0% || Graphics and data (reached by the SMB1 tile-bank DMA).
+| <code>$2F</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (reached by the SMB1 tile-bank DMA).
 |-
-| <code>$30</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 21,958 / 19,632 || 68.6% / 60.8% || Super Mario World entry bank: main loop, game modes, player, saving, decompressor.
+| <code>$30</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 22,065 / 22,035 || 100.0% / 100.0% || Super Mario World entry bank: main loop, game modes, player, saving, decompressor.
 |-
-| <code>$31</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 29,186 / 29,211 || 92.1% / 92.2% || Super Mario World sprite code.
+| <code>$31</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 29,210 / 29,235 || 100.0% / 100.0% || Super Mario World sprite code.
 |-
-| <code>$32</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 28,468 / 28,461 || 87.7% / 87.7% || Super Mario World sprite code.
+| <code>$32</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 28,806 / 28,799 || 100.0% / 100.0% || Super Mario World sprite code.
 |-
-| <code>$33</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 15,955 / 15,807 || 73.3% / 53.2% || Super Mario World sprite code; SPC700 upload at <code>$33:E400</code>.
+| <code>$33</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 15,955 / 15,807 || 100.0% / 100.0% || Super Mario World sprite code; SPC700 upload at <code>$33:E400</code>.
 |-
-| <code>$34</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 9,735 / 1,774 || 32.4% / 9.7% || Super Mario World code (overworld).
+| <code>$34</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 11,051 / 11,051 || 100.0% / 100.0% || Super Mario World code (overworld).
 |-
-| <code>$35</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 8,242 / 8,182 || 43.8% / 43.5% || Super Mario World level loading and level pointer tables (<code>$35:E000</code>, <code>$35:E600</code>, <code>$35:EC00</code>).
+| <code>$35</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 8,551 / 8,575 || 100.0% / 100.0% || Super Mario World level loading and level pointer tables (<code>$35:E000</code>, <code>$35:E600</code>, <code>$35:EC00</code>).
 |-
-| <code>$36</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 0 / 210 || 99.8% / 99.2% || Super Mario World level object data (no traced code).
+| <code>$36</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 0 / 210 || 100.0% / 100.0% || Super Mario World level object data (no traced code).
 |-
-| <code>$37</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 428 / 428 || 90.3% / 90.3% || Super Mario World level data and sprite lists, plus some sprite code.
+| <code>$37</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 428 / 428 || 100.0% / 100.0% || Super Mario World level data and sprite lists, plus some sprite code.
 |-
-| <code>$38</code> || Data || 0 / 0 || 93.8% / 93.8% || Graphics and data (reached by the SMB1 tile-bank DMA).
+| <code>$38</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (reached by the SMB1 tile-bank DMA).
 |-
-| <code>$39</code> || Data || 0 / 0 || 67.2% / 67.2% || Graphics and data.
+| <code>$39</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data.
 |-
-| <code>$3A</code> || Data || 0 / 0 || 87.5% / 87.5% || Graphics and data.
+| <code>$3A</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data.
 |-
 | <code>$3B</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data; boot and menu sound uploads read <code>$3B:8000</code> and <code>$3B:A251</code>.
 |-
-| <code>$3C</code> || Data || 0 / 0 || 46.2% / 46.2% || Graphics and data; title tilemap at <code>$3C:8000</code>.
+| <code>$3C</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data; title tilemap at <code>$3C:8000</code>.
 |-
-| <code>$3D</code> || Data || 0 / 0 || 75.0% / 75.0% || Graphics and data; title graphics at <code>$3D:C000</code>.
+| <code>$3D</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data; title graphics at <code>$3D:C000</code>.
 |-
-| <code>$3E</code> || Data || 0 / 0 || 39.5% / 39.5% || Graphics and data.
+| <code>$3E</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data.
 |-
-| <code>$3F</code> || Data || 0 / 0 || 70.3% / 70.3% || Graphics and data.
+| <code>$3F</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data.
 |-
-| <code>$40</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 93.8% / 93.8% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
+| <code>$40</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
-| <code>$41</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 93.8% / 93.8% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
+| <code>$41</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
-| <code>$42</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 93.8% / 93.8% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
+| <code>$42</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
-| <code>$43</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 93.8% / 93.8% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
+| <code>$43</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
 | <code>$44</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
-| <code>$45</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 93.8% / 93.8% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
+| <code>$45</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
-| <code>$46</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 71.9% / 71.9% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
+| <code>$46</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
-| <code>$47</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 82.0% / 82.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
+| <code>$47</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] data || 0 / 0 || 100.0% / 100.0% || Super Mario Bros. 3 data, moved unchanged from <code>$30</code>–<code>$37</code> of the original.
 |-
 | <code>$48</code> || Data || 0 / 0 || 100.0% / 100.0% || New game-select screen graphics.
 |-
-| <code>$49</code> || Data || 0 / 0 || 93.8% / 93.8% || New game-select screen graphics.
+| <code>$49</code> || Data || 0 / 0 || 100.0% / 100.0% || New game-select screen graphics.
 |-
-| <code>$4A</code> || [[Super Mario World (SMAS+SMW)|SMW]] data || 0 / 0 || 50.2% / 50.2% || Super Mario World compressed graphics (54 streams).
+| <code>$4A</code> || [[Super Mario World (SMAS+SMW)|SMW]] data || 0 / 0 || 100.0% / 100.0% || Super Mario World compressed graphics (54 streams).
 |-
 | <code>$4B</code> || [[Super Mario World (SMAS+SMW)|SMW]] data || 0 / 0 || 100.0% / 100.0% || Super Mario World compressed graphics (54 streams).
 |-

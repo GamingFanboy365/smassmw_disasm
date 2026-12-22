@@ -5896,9 +5896,74 @@ CODE_27B21B:
   STA.w $1500                           ; $27B21F
   RTS                                   ; $27B222
 DATA_27B223:
-; data, 118 bytes (extent guessed); from read at $27B20E
+; data, 5 bytes (extent guessed); from read at $27B20E
   incbin "!baserom":$13B223..$13B228    ; $27B223-$27B227 (5 bytes)  read at $27:B20E; emulator reads ($27:B20E) reach +4
-  incbin "!baserom":$13B228..$13B299    ; $27B228-$27B298 (113 bytes)
+
+SMB3_Unref_BackdropFlashSplit:
+  BEQ CODE_27B232                       ; $27B228  starts mid-routine: colour from $C6E4 or $02B9 split into $0205-$0207
+  TYA                                   ; $27B22A
+  ASL                                   ; $27B22B
+  TAY                                   ; $27B22C
+  LDA.w $C6E4,y                         ; $27B22D
+  BRA CODE_27B235                       ; $27B230
+CODE_27B232:
+  LDA.w $02B9                           ; $27B232
+CODE_27B235:
+  STA.b $DC                             ; $27B235
+  AND.b #$1F                            ; $27B237
+  ORA.b #$20                            ; $27B239
+  STA.b $D8                             ; $27B23B
+  LDA.b $DC                             ; $27B23D
+  LSR                                   ; $27B23F
+  LSR                                   ; $27B240
+  LSR                                   ; $27B241
+  LSR                                   ; $27B242
+  LSR                                   ; $27B243
+  AND.b #$1F                            ; $27B244
+  ORA.b #$40                            ; $27B246
+  STA.b $DA                             ; $27B248
+  LDA.b $DC                             ; $27B24A
+  XBA                                   ; $27B24C
+  LSR                                   ; $27B24D
+  LSR                                   ; $27B24E
+  AND.b #$1F                            ; $27B24F
+  ORA.b #$80                            ; $27B251
+  STA.b $DC                             ; $27B253
+  SEP.b #$20                            ; $27B255
+  LDA.b $D8                             ; $27B257
+  STA.w $0205                           ; $27B259
+  LDA.b $DA                             ; $27B25C
+  STA.w $0206                           ; $27B25E
+  LDA.b $DC                             ; $27B261
+  STA.w $0207                           ; $27B263
+  LDA.b #$01                            ; $27B266
+  STA.w $1500                           ; $27B268
+  RTS                                   ; $27B26B
+
+SMB3_Unref_BackdropFlash1300:
+  REP.b #$20                            ; $27B26C  colour from $C6E4 or $02B9 into $1300; $0205-$0207 = $20/$40/$80
+  LDA.w $1CFB                           ; $27B26E
+  AND.w #$00FF                          ; $27B271
+  BEQ CODE_27B27E                       ; $27B274
+  TYA                                   ; $27B276
+  ASL                                   ; $27B277
+  TAY                                   ; $27B278
+  LDA.w $C6E4,y                         ; $27B279
+  BRA CODE_27B281                       ; $27B27C
+CODE_27B27E:
+  LDA.w $02B9                           ; $27B27E
+CODE_27B281:
+  STA.w $1300                           ; $27B281
+  SEP.b #$20                            ; $27B284
+  LDA.b #$20                            ; $27B286
+  STA.w $0205                           ; $27B288
+  ASL                                   ; $27B28B
+  STA.w $0206                           ; $27B28C
+  ASL                                   ; $27B28F
+  STA.w $0207                           ; $27B290
+  LDA.b #$01                            ; $27B293
+  STA.w $1500                           ; $27B295
+  RTS                                   ; $27B298
 
 SMB3_UpdateLevelEffects:
   JSR SMB3_UpdatePaletteFlash1CFB       ; $27B299  per frame: player tiles, effects, bubbles, splashes, special objects, spawners, projectiles

@@ -859,7 +859,10 @@ SMW_EndingUpdateObjects7To13:
   STA.b $02                             ; $2BA307
   JSR SMW_EndingDrawObjects7To13        ; $2BA309
   RTS                                   ; $2BA30C
-  incbin "!baserom":$15A30D..$15A315    ; $2BA30D-$2BA314 (8 bytes)
+DATA_2BA30D:
+  incbin "!baserom":$15A30D..$15A311    ; $2BA30D-$2BA310 (4 bytes)  read at $2B:A36F, $2B:A38B (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
+DATA_2BA311:
+  incbin "!baserom":$15A311..$15A315    ; $2BA311-$2BA314 (4 bytes)  read at $2B:A6D2, $2B:A39C (data bank worked out from the routine's other reads), up to the next known address; 3 of 4 bytes read in the emulator
 
 SMW_EndingBounceObject1:
   LDX.b #$01                            ; $2BA315  object 1 falls (speed+1) and bounces at Y $9F; draws when $1457=1
@@ -1565,7 +1568,7 @@ CODE_2BA8CB:
   incbin "!baserom":$15A8D1..$15A8D8    ; $2BA8D1-$2BA8D7 (7 bytes)
 DATA_2BA8D8:
 ; data, 7 bytes (extent guessed); from read at $2BA91C
-  incbin "!baserom":$15A8D8..$15A8DF    ; $2BA8D8-$2BA8DE (7 bytes)
+  incbin "!baserom":$15A8D8..$15A8DF    ; $2BA8D8-$2BA8DE (7 bytes)  read at $2B:A91C, up to the next known address; 7 of 7 bytes read in the emulator
 
 SMW_EndingDrawObjects7To13:
   LDA.w $145A                           ; $2BA8DF  OAM at $02 for objects $0D..$07 on screen 0, tile $86 or $EA by $145A bits

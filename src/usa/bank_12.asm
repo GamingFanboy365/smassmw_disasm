@@ -61,7 +61,7 @@ DATA_12803F:
   dw SMB2_PlayerState_ChangeSize        ; $12804F
 DATA_128051:
 ; data, 16 bytes (extent guessed); from read at $1280B0
-  incbin "!baserom":$090051..$090055    ; $128051-$128054 (4 bytes)
+  incbin "!baserom":$090051..$090055    ; $128051-$128054 (4 bytes)  read at $12:80B0, up to the next known address; 2 of 4 bytes read in the emulator
 SMB2_DebugFreeRoamSpeedY_Rest:
   incbin "!baserom":$090055..$090061    ; $128055-$128060 (12 bytes)  entries 4-15 of the Y speed table at $12:8051 (first 4 bytes traced as words), by d-pad $F6 & $0F (0-15) at $12:80B0 (debug free-roam, $70:0007)
 SMB2_DebugFreeRoamSpeedX:

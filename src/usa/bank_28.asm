@@ -7181,7 +7181,8 @@ CODE_28C914:
   PLX                                   ; $28C92C
 CODE_28C92D:
   RTS                                   ; $28C92D
-  incbin "!baserom":$14492E..$144930    ; $28C92E-$28C92F (2 bytes)
+DATA_28C92E:
+  incbin "!baserom":$14492E..$144930    ; $28C92E-$28C92F (2 bytes)  read at $28:C926 with a base just before it (index starts above 0); not read in the emulator runs
 SMB3_ObjMain_GoalCard:
   JSR SMB3_GoalCardRunState             ; $28C930  state in $A7,x, card frame -> $ED, stores the card in $1D9C
   RTL                                   ; $28C933
@@ -7288,7 +7289,7 @@ CODE_28C9FA:
   JMP SMB3_GoalCardDraw                 ; $28C9FA
 DATA_28C9FD:
 ; data, 12 bytes (extent guessed); from read at $28CA20
-  incbin "!baserom":$1449FD..$144A09    ; $28C9FD-$28CA08 (12 bytes)
+  incbin "!baserom":$1449FD..$144A09    ; $28C9FD-$28CA08 (12 bytes)  read at $28:CA20, up to the next known address; not read in the emulator runs
 SMB3_GoalCardState_02:
   JSR SMB3_FlashIfCardsMatch            ; $28CA09
   LDA.b $15                             ; $28CA0C
@@ -7892,10 +7893,10 @@ SMB3_ObjTouch_2A:
   RTL                                   ; $28CEAC
 DATA_28CEAD:
 ; data, 31 bytes (extent guessed); from read at $28CEFA
-  incbin "!baserom":$144EAD..$144ECC    ; $28CEAD-$28CECB (31 bytes)
+  incbin "!baserom":$144EAD..$144ECC    ; $28CEAD-$28CECB (31 bytes)  read at $28:CEFA, up to the next known address; not read in the emulator runs
 DATA_28CECC:
 ; data, 5 bytes (extent guessed); from read at $28CEF3
-  incbin "!baserom":$144ECC..$144ED1    ; $28CECC-$28CED0 (5 bytes)
+  incbin "!baserom":$144ECC..$144ED1    ; $28CECC-$28CED0 (5 bytes)  read at $28:CEF3, up to the next known address; not read in the emulator runs
 
 SMB3_FlashIfCardsMatch:
   PHX                                   ; $28CED1  three equal cards in $1D9C: palette $136C cycles
@@ -9180,7 +9181,7 @@ CODE_28D959:
   RTS                                   ; $28D977
 DATA_28D978:
 ; data, 2 bytes (extent guessed); from read at $28D96C
-  incbin "!baserom":$145978..$14597A    ; $28D978-$28D979 (2 bytes)
+  incbin "!baserom":$145978..$14597A    ; $28D978-$28D979 (2 bytes)  read at $28:D96C, up to the next known address; not read in the emulator runs
 CODE_28D97A:
   AND.b #$3F                            ; $28D97A
   BNE SMB3_ObjAnimate6AndMove           ; $28D97C
@@ -9325,13 +9326,13 @@ CODE_28DA80:
   RTS                                   ; $28DA80
 DATA_28DA81:
 ; data, 2 bytes (extent guessed); from read at $28DA92
-  incbin "!baserom":$145A81..$145A83    ; $28DA81-$28DA82 (2 bytes)
+  incbin "!baserom":$145A81..$145A83    ; $28DA81-$28DA82 (2 bytes)  read at $28:DA92, up to the next known address; not read in the emulator runs
 DATA_28DA83:
 ; data, 2 bytes (extent guessed); from read at $28DA98
-  incbin "!baserom":$145A83..$145A85    ; $28DA83-$28DA84 (2 bytes)
+  incbin "!baserom":$145A83..$145A85    ; $28DA83-$28DA84 (2 bytes)  read at $28:DA98, $28:DACA, up to the next known address; not read in the emulator runs
 DATA_28DA85:
 ; data, 2 bytes (extent guessed); from read at $28DAC4
-  incbin "!baserom":$145A85..$145A87    ; $28DA85-$28DA86 (2 bytes)
+  incbin "!baserom":$145A85..$145A87    ; $28DA85-$28DA86 (2 bytes)  read at $28:DAC4, up to the next known address; not read in the emulator runs
 
 SMB3_Obj4C_State03_ChasePlayer:
   JSL SMB3_ObjCalcPlayerXDiff           ; $28DA87  ID $4C: X speed steps toward the player, reverse at screen edge, dispatch $1CD7,x

@@ -72,7 +72,8 @@ SMB3_EndingSpriteOfsHi:
 SMB3_EndingSpriteOfsLo:
 ; data, 16 bytes (extent guessed); from read at $20D16E
   incbin "!baserom":$111246..$11124E    ; $229246-$22924D (8 bytes)  by world $4D (0-7), read at $20:D16E
-  incbin "!baserom":$11124E..$111256    ; $22924E-$229255 (8 bytes)
+DATA_22924E:
+  incbin "!baserom":$11124E..$111256    ; $22924E-$229255 (8 bytes)  follows the table at $22:9246 (read at $20:D16E); no reader of its own found; not read in the emulator runs
 SMB3_EndingSpriteLists:
 ; data, 7594 bytes (extent guessed); from read at $20D177
   incbin "!baserom":$111256..$111652    ; $229256-$229651 (1020 bytes)  8 lists of 4-byte records ended by $FF (offsets $22:923E/$9246), read by $20:D177; parsed back to back to $22:9651

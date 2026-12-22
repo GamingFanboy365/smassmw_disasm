@@ -5857,7 +5857,7 @@ CODE_20B765:
   RTS                                   ; $20B769
 DATA_20B76A:
 ; data, 2 bytes (extent guessed); from read at $20B5E2
-  incbin "!baserom":$10376A..$10376C    ; $20B76A-$20B76B (2 bytes)
+  incbin "!baserom":$10376A..$10376C    ; $20B76A-$20B76B (2 bytes)  read at $20:B5E2, $20:B75D, up to the next known address; not read in the emulator runs
 SMB3_TitleState_02:
   STZ.b $A7                             ; $20B76C
   STZ.b $A8                             ; $20B76E
@@ -6232,7 +6232,8 @@ DATA_20BB2A:
 DATA_20BB2E:
 ; data, 3 bytes (extent guessed); from read at $20BDAE
   incbin "!baserom":$103B2E..$103B30    ; $20BB2E-$20BB2F (2 bytes)  read at $20:BDAE; emulator reads ($20:BDAE) reach +1
-  incbin "!baserom":$103B30..$103B31    ; $20BB30-$20BB30 (1 bytes)
+DATA_20BB30:
+  incbin "!baserom":$103B30..$103B31    ; $20BB30-$20BB30 (1 bytes)  follows the table at $20:BB2E (read at $20:BDAE); no reader of its own found; not read in the emulator runs
 DATA_20BB31:
 ; data, 2 bytes (extent guessed); from read at $20BDA1
   incbin "!baserom":$103B31..$103B33    ; $20BB31-$20BB32 (2 bytes)  read at $20:BDA1; emulator reads ($20:BDA1) reach +1
@@ -6408,7 +6409,8 @@ DATA_20BC5A:
 DATA_20BC5B:
 ; data, 4 bytes (extent guessed); from read at $20BC80
   incbin "!baserom":$103C5B..$103C5D    ; $20BC5B-$20BC5C (2 bytes)  read at $20:BC80; emulator reads ($20:BC80) reach +1
-  incbin "!baserom":$103C5D..$103C5F    ; $20BC5D-$20BC5E (2 bytes)
+DATA_20BC5D:
+  incbin "!baserom":$103C5D..$103C5F    ; $20BC5D-$20BC5E (2 bytes)  follows the table at $20:BC5B (read at $20:BC80); no reader of its own found; not read in the emulator runs
 
 SMB3_TitleDemo_PlayerJump:
   PHB                                   ; $20BC5F  button bit 7 of $BA,x on the ground ($83,x = 0): Y speed $6B,x from $20:BC5A-|X speed|
@@ -6540,7 +6542,8 @@ SMB3_TitleObj_ApplyYVel:
 DATA_20BD23:
 ; data, 9 bytes (extent guessed); from read at $20BD40
   incbin "!baserom":$103D23..$103D29    ; $20BD23-$20BD28 (6 bytes)  read at $20:BD40; emulator reads ($20:BD40) reach +5
-  incbin "!baserom":$103D29..$103D2C    ; $20BD29-$20BD2B (3 bytes)
+DATA_20BD29:
+  incbin "!baserom":$103D29..$103D2C    ; $20BD29-$20BD2B (3 bytes)  follows the table at $20:BD23 (read at $20:BD40); no reader of its own found; not read in the emulator runs
 
 SMB3_TitleDemo_PlayerAnimate:
   PHB                                   ; $20BD2C  walk-cycle counter $8B,x vs $20:BD23[|speed|/8], frame $89,x 0-3
@@ -7449,7 +7452,8 @@ CODE_20C359:
 DATA_20C35C:
 ; data, 16 bytes (extent guessed); from read at $20C38F
   incbin "!baserom":$10435C..$104365    ; $20C35C-$20C364 (9 bytes)  read at $20:C38F; emulator reads ($20:C38F) reach +8
-  incbin "!baserom":$104365..$10436C    ; $20C365-$20C36B (7 bytes)
+DATA_20C365:
+  incbin "!baserom":$104365..$10436C    ; $20C365-$20C36B (7 bytes)  follows the table at $20:C35C (read at $20:C38F); no reader of its own found; not read in the emulator runs
 
 SMB3_TitleObj_FollowPlayer:
   LDA.w $0053,y                         ; $20C36C  Y = title player: X from $53,y/$43,y + $20:C35C by facing/frame, Y = $5B,y + $0D
@@ -11003,10 +11007,10 @@ CODE_20EE4B:
   RTS                                   ; $20EE4B
 DATA_20EE4C:
 ; data, 7 bytes (extent guessed); from read at $20EE95
-  incbin "!baserom":$106E4C..$106E53    ; $20EE4C-$20EE52 (7 bytes)
+  incbin "!baserom":$106E4C..$106E53    ; $20EE4C-$20EE52 (7 bytes)  read at $20:EE95, up to the next known address; 7 of 7 bytes read in the emulator
 DATA_20EE53:
 ; data, 7 bytes (extent guessed); from read at $20EEB3
-  incbin "!baserom":$106E53..$106E5A    ; $20EE53-$20EE59 (7 bytes)
+  incbin "!baserom":$106E53..$106E5A    ; $20EE53-$20EE59 (7 bytes)  read at $20:EEB3, up to the next known address; 7 of 7 bytes read in the emulator
 SMB3_PlayerStateBF_3:
   LDA.w $0544                           ; $20EE5A  like state 1, but at screen row $B0: DEC $53, $52 += $53 while $52 >= $60 (timer $70); frame $A2 tiles at OAM $C4; ends like state 1
   BNE CODE_20EE67                       ; $20EE5D

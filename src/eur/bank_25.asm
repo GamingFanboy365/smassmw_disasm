@@ -107,7 +107,8 @@ CODE_258918:
 DATA_258927:
 ; data, 8 bytes (extent guessed); from read at $258941
   incbin "!baserom":$128927..$12892B    ; $258927-$25892A (4 bytes)  read at $25:8941; emulator reads ($25:8941) reach +3
-  incbin "!baserom":$12892B..$12892F    ; $25892B-$25892E (4 bytes)
+DATA_25892B:
+  incbin "!baserom":$12892B..$12892F    ; $25892B-$25892E (4 bytes)  follows the table at $25:8927 (read at $25:8941); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS06:
   LDA.b $0E                             ; $25892F  also tilesets 7, 8
   AND.b #$E0                            ; $258931
@@ -376,11 +377,13 @@ DATA_258B5B:
 DATA_258B5E:
 ; data, 3 bytes (extent guessed); from read at $258B7E
   incbin "!baserom":$128B5E..$128B60    ; $258B5E-$258B5F (2 bytes)  read at $25:8B7E; emulator reads ($25:8B7E) reach +1
-  incbin "!baserom":$128B60..$128B61    ; $258B60-$258B60 (1 bytes)
+DATA_258B60:
+  incbin "!baserom":$128B60..$128B61    ; $258B60-$258B60 (1 bytes)  follows the table at $25:8B5E (read at $25:8B7E); no reader of its own found; not read in the emulator runs
 DATA_258B61:
 ; data, 3 bytes (extent guessed); from read at $258B85
   incbin "!baserom":$128B61..$128B63    ; $258B61-$258B62 (2 bytes)  read at $25:8B85; emulator reads ($25:8B85) reach +1
-  incbin "!baserom":$128B63..$128B64    ; $258B63-$258B63 (1 bytes)
+DATA_258B63:
+  incbin "!baserom":$128B63..$128B64    ; $258B63-$258B63 (1 bytes)  follows the table at $25:8B61 (read at $25:8B85); no reader of its own found; not read in the emulator runs
 
 SMB3_LvlGen_TS06_PickTile8B5B:
   LDX.b #$02                            ; $258B64  existing tile found in $25:8B5B -> $25:8B5E / $25:8B61 by row $04, else $25:8B1B[$04]
@@ -900,7 +903,7 @@ CODE_258ECC:
   RTL                                   ; $258EDE
 DATA_258EDF:
 ; data, 2 bytes (extent guessed); from read at $258EF5
-  incbin "!baserom":$128EDF..$128EE1    ; $258EDF-$258EE0 (2 bytes)
+  incbin "!baserom":$128EDF..$128EE1    ; $258EDF-$258EE0 (2 bytes)  read at $25:8EF5, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS06V_0A:
   LDA.b $2E                             ; $258EE1
   STA.b $00                             ; $258EE3
@@ -965,7 +968,8 @@ DATA_258F4A:
 DATA_258F4E:
 ; data, 4 bytes (extent guessed); from read at $258F8F
   incbin "!baserom":$128F4E..$128F4F    ; $258F4E-$258F4E (1 bytes)  read at $25:8F8F, $25:8FBD; emulator reads ($25:8F8F) reach +0
-  incbin "!baserom":$128F4F..$128F52    ; $258F4F-$258F51 (3 bytes)
+DATA_258F4F:
+  incbin "!baserom":$128F4F..$128F52    ; $258F4F-$258F51 (3 bytes)  follows the table at $25:8F4E (read at $25:8F8F); no reader of its own found; not read in the emulator runs
 DATA_258F52:
 ; data, 4 bytes (extent guessed); from read at $258F5B
   incbin "!baserom":$128F52..$128F56    ; $258F52-$258F55 (4 bytes)  read at $25:8F5B; emulator reads ($25:8F5B) reach +3
@@ -1034,7 +1038,7 @@ CODE_258FCA:
   RTL                                   ; $258FCA
 DATA_258FCB:
 ; data, 2 bytes (extent guessed); from read at $258FDB
-  incbin "!baserom":$128FCB..$128FCD    ; $258FCB-$258FCC (2 bytes)
+  incbin "!baserom":$128FCB..$128FCD    ; $258FCB-$258FCC (2 bytes)  read at $25:8FDB, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS06F_0E:
   LDA.w $0706                           ; $258FCD
   SEC                                   ; $258FD0
@@ -1107,7 +1111,8 @@ CODE_25B04F:
 DATA_25B062:
 ; data, 8 bytes (extent guessed); from read at $25B07C
   incbin "!baserom":$12B062..$12B066    ; $25B062-$25B065 (4 bytes)  read at $25:B07C; emulator reads ($25:B07C) reach +3
-  incbin "!baserom":$12B066..$12B06A    ; $25B066-$25B069 (4 bytes)
+DATA_25B066:
+  incbin "!baserom":$12B066..$12B06A    ; $25B066-$25B069 (4 bytes)  follows the table at $25:B062 (read at $25:B07C); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS05:
   LDA.b $0E                             ; $25B06A  also tilesets 11, 13
   AND.b #$E0                            ; $25B06C
@@ -1435,7 +1440,7 @@ SMB3_LvlGen_TS05V_09_Store:
   RTL                                   ; $25B337
 DATA_25B338:
 ; data, 2 bytes (extent guessed); from read at $25B352
-  incbin "!baserom":$12B338..$12B33A    ; $25B338-$25B339 (2 bytes)
+  incbin "!baserom":$12B338..$12B33A    ; $25B338-$25B339 (2 bytes)  read at $25:B352, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS05V_2F:
   LDA.b $2E                             ; $25B33A
   STA.b $00                             ; $25B33C
@@ -1463,10 +1468,10 @@ CODE_25B352:
   RTL                                   ; $25B36C
 DATA_25B36D:
 ; data, 77 bytes (extent guessed); from read at $25B3D3
-  incbin "!baserom":$12B36D..$12B3BA    ; $25B36D-$25B3B9 (77 bytes)
+  incbin "!baserom":$12B36D..$12B3BA    ; $25B36D-$25B3B9 (77 bytes)  read at $25:B3D3, $25:B426, $25:B40B, up to the next known address; not read in the emulator runs
 DATA_25B3BA:
 ; data, 8 bytes (extent guessed); from read at $25B413
-  incbin "!baserom":$12B3BA..$12B3C2    ; $25B3BA-$25B3C1 (8 bytes)
+  incbin "!baserom":$12B3BA..$12B3C2    ; $25B3BA-$25B3C1 (8 bytes)  read at $25:B3F2, $25:B413, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS05F_02:
   LDA.b $2E                             ; $25B3C2
   STA.b $00                             ; $25B3C4
@@ -1563,13 +1568,13 @@ CODE_25B453:
   RTL                                   ; $25B45E
 DATA_25B45F:
 ; data, 3 bytes (extent guessed); from read at $25B49B
-  incbin "!baserom":$12B45F..$12B462    ; $25B45F-$25B461 (3 bytes)
+  incbin "!baserom":$12B45F..$12B462    ; $25B45F-$25B461 (3 bytes)  read at $25:B49B, up to the next known address; not read in the emulator runs
 DATA_25B462:
 ; data, 2 bytes (extent guessed); from read at $25B4A5
-  incbin "!baserom":$12B462..$12B464    ; $25B462-$25B463 (2 bytes)
+  incbin "!baserom":$12B462..$12B464    ; $25B462-$25B463 (2 bytes)  read at $25:B4A5, up to the next known address; not read in the emulator runs
 DATA_25B464:
 ; data, 2 bytes (extent guessed); from read at $25B4B0
-  incbin "!baserom":$12B464..$12B466    ; $25B464-$25B465 (2 bytes)
+  incbin "!baserom":$12B464..$12B466    ; $25B464-$25B465 (2 bytes)  read at $25:B4B0, $25:B4BE, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS05F_04:
   LDA.b #$60                            ; $25B466
   STA.w $05ED                           ; $25B468
@@ -1812,7 +1817,7 @@ DATA_25B614:
   incbin "!baserom":$12B614..$12B619    ; $25B614-$25B618 (5 bytes)  read at $25:B639; emulator reads ($25:B639) reach +4
 DATA_25B619:
 ; data, 5 bytes (extent guessed); from read at $25B647
-  incbin "!baserom":$12B619..$12B61E    ; $25B619-$25B61D (5 bytes)
+  incbin "!baserom":$12B619..$12B61E    ; $25B619-$25B61D (5 bytes)  read at $25:B647, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS05V_2E:
   JSL SMB3_LvlGenReadParam_TS05         ; $25B61E
   LDX.b #$00                            ; $25B622
@@ -1853,13 +1858,13 @@ SMB3_LvlGen_TS05F_05:
   RTL                                   ; $25B664
 DATA_25B665:
 ; data, 42 bytes (extent guessed); from read at $25B6B0
-  incbin "!baserom":$12B665..$12B68F    ; $25B665-$25B68E (42 bytes)
+  incbin "!baserom":$12B665..$12B68F    ; $25B665-$25B68E (42 bytes)  read at $25:B6B0, up to the next known address; not read in the emulator runs
 DATA_25B68F:
 ; data, 2 bytes (extent guessed); from read at $25B6A8
-  incbin "!baserom":$12B68F..$12B691    ; $25B68F-$25B690 (2 bytes)
+  incbin "!baserom":$12B68F..$12B691    ; $25B68F-$25B690 (2 bytes)  read at $25:B6A8, up to the next known address; not read in the emulator runs
 DATA_25B691:
 ; data, 2 bytes (extent guessed); from read at $25B6A2
-  incbin "!baserom":$12B691..$12B693    ; $25B691-$25B692 (2 bytes)
+  incbin "!baserom":$12B691..$12B693    ; $25B691-$25B692 (2 bytes)  read at $25:B6A2, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS05F_06:
   LDA.b $2E                             ; $25B693
   STA.b $00                             ; $25B695
@@ -2072,7 +2077,8 @@ CODE_25D528:
 DATA_25D538:
 ; data, 8 bytes (extent guessed); from read at $25D552
   incbin "!baserom":$12D538..$12D53D    ; $25D538-$25D53C (5 bytes)  read at $25:D552; emulator reads ($25:D552) reach +4
-  incbin "!baserom":$12D53D..$12D540    ; $25D53D-$25D53F (3 bytes)
+DATA_25D53D:
+  incbin "!baserom":$12D53D..$12D540    ; $25D53D-$25D53F (3 bytes)  follows the table at $25:D538 (read at $25:D552); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS09:
   LDA.b $0E                             ; $25D540
   AND.b #$E0                            ; $25D542
@@ -2820,7 +2826,8 @@ SMB3_LvlGen_TS09V_2D_Down:
 DATA_25DB3C:
 ; data, 4 bytes (extent guessed); from read at $25DB54
   incbin "!baserom":$12DB3C..$12DB3F    ; $25DB3C-$25DB3E (3 bytes)  read at $25:DB54; emulator reads ($25:DB54) reach +2
-  incbin "!baserom":$12DB3F..$12DB40    ; $25DB3F-$25DB3F (1 bytes)
+DATA_25DB3F:
+  incbin "!baserom":$12DB3F..$12DB40    ; $25DB3F-$25DB3F (1 bytes)  follows the table at $25:DB3C (read at $25:DB54); no reader of its own found; not read in the emulator runs
 SMB3_LvlGen_TS09V_2E:
   LDA.w $0706                           ; $25DB40
   PHA                                   ; $25DB43
@@ -2847,7 +2854,7 @@ SMB3_LvlGen_TS09V_33:
   BEQ CODE_25DB6B                       ; $25DB65
 DATA_25DB67:
 ; data, 2 bytes (extent guessed); from read at $25DB75
-  incbin "!baserom":$12DB67..$12DB69    ; $25DB67-$25DB68 (2 bytes)
+  incbin "!baserom":$12DB67..$12DB69    ; $25DB67-$25DB68 (2 bytes)  read at $25:DB75, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS09V_34:
   LDX.b #$01                            ; $25DB69
 CODE_25DB6B:
@@ -3425,7 +3432,7 @@ SMB3_LvlGen_TS09F_0C:
   incbin "!baserom":$12DF5C..$12DF5D    ; $25DF5C-$25DF5C (1 bytes)
 DATA_25DF5D:
 ; data, 3 bytes (extent guessed); from read at $25DF9D
-  incbin "!baserom":$12DF5D..$12DF60    ; $25DF5D-$25DF5F (3 bytes)
+  incbin "!baserom":$12DF5D..$12DF60    ; $25DF5D-$25DF5F (3 bytes)  read at $25:DF9D, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS09F_05:
   LDY.w $0700                           ; $25DF60
   LDA.b #$ED                            ; $25DF63
@@ -3790,7 +3797,8 @@ DATA_25F197:
   incbin "!baserom":$12F197..$12F1A1    ; $25F197-$25F1A0 (10 bytes)  read at $25:F224, $25:F250, $25:F27C; emulator reads ($25:F20C, $25:F214, $25:F21C ...) reach +9
 DATA_25F1A1:
   incbin "!baserom":$12F1A1..$12F1B1    ; $25F1A1-$25F1B0 (16 bytes)  read by $25:F20C, $25:F214, $25:F21C ... (emulator), $25:F1A1-$25:F1B0 [extent from the USA emulator run; same bytes and reading code here]
-  incbin "!baserom":$12F1B1..$12F1E1    ; $25F1B1-$25F1E0 (48 bytes)
+DATA_25F1B1:
+  incbin "!baserom":$12F1B1..$12F1E1    ; $25F1B1-$25F1E0 (48 bytes)  24 more tile words after those read at $25:F20C; not read in the emulator runs (same place as USA)
 
 SMB3_BattleMode_BuildScoreScreen:
   STZ.w $02DC                           ; $25F1E1  map $38:B800 -> $7F3800, round number ($1F26+1) and wins $02DA/$02DB digit tiles
@@ -4088,7 +4096,8 @@ DATA_25F47C:
 DATA_25F486:
 ; data, 210 bytes (extent guessed); from read at $25F6D3
   incbin "!baserom":$12F486..$12F530    ; $25F486-$25F52F (170 bytes)  read at $25:F6D3; emulator reads ($25:F6BE, $25:F6C5, $25:F6CC ...) reach +169
-  incbin "!baserom":$12F530..$12F558    ; $25F530-$25F557 (40 bytes)
+DATA_25F530:
+  incbin "!baserom":$12F530..$12F558    ; $25F530-$25F557 (40 bytes)  last 4 rows (5 tile words each) of the table read at $25:F6D3; not read in the emulator runs (same place as USA)
 DATA_25F558:
 ; data, 10 bytes (extent guessed); from read at $25F733
   incbin "!baserom":$12F558..$12F562    ; $25F558-$25F561 (10 bytes)  read at $25:F733; emulator reads ($25:F733) reach +9
@@ -4101,7 +4110,8 @@ DATA_25F56C:
 DATA_25F576:
 ; data, 210 bytes (extent guessed); from read at $25F748
   incbin "!baserom":$12F576..$12F620    ; $25F576-$25F61F (170 bytes)  read at $25:F748; emulator reads ($25:F733, $25:F73A, $25:F741 ...) reach +169
-  incbin "!baserom":$12F620..$12F648    ; $25F620-$25F647 (40 bytes)
+DATA_25F620:
+  incbin "!baserom":$12F620..$12F648    ; $25F620-$25F647 (40 bytes)  last 4 rows (5 tile words each) of the table read at $25:F748; not read in the emulator runs (same place as USA)
 DATA_25F648:
 ; data, 8 bytes (extent guessed); from read at $25F28B
   incbin "!baserom":$12F648..$12F650    ; $25F648-$25F64F (8 bytes)  read at $25:F28B, $25:F785; emulator reads ($25:F28B, $25:F785) reach +7
@@ -4116,7 +4126,7 @@ DATA_25F660:
   incbin "!baserom":$12F660..$12F668    ; $25F660-$25F667 (8 bytes)  read at $25:F2A0; emulator reads ($25:F2A0, $25:F78C) reach +7
 DATA_25F668:
 ; data, 8 bytes (extent guessed); from read at $25F7A1
-  incbin "!baserom":$12F668..$12F670    ; $25F668-$25F66F (8 bytes)
+  incbin "!baserom":$12F668..$12F670    ; $25F668-$25F66F (8 bytes)  read at $25:F7A1, up to the next known address; not read in the emulator runs
 
 SMB3_BattleMode_BlinkScores:
   INC.w $02DC                           ; $25F670  $02DC counter: blinks the winner's ($078C) digits
@@ -4484,15 +4494,18 @@ CODE_25F9B4:
 DATA_25F9B6:
 ; data, 4 bytes (extent guessed); from read at $25F9C9
   incbin "!baserom":$12F9B6..$12F9B8    ; $25F9B6-$25F9B7 (2 bytes)  read at $25:F9C9; emulator reads ($25:F9C9) reach +1
-  incbin "!baserom":$12F9B8..$12F9BA    ; $25F9B8-$25F9B9 (2 bytes)
+DATA_25F9B8:
+  incbin "!baserom":$12F9B8..$12F9BA    ; $25F9B8-$25F9B9 (2 bytes)  follows the table at $25:F9B6 (read at $25:F9C9); no reader of its own found; not read in the emulator runs
 DATA_25F9BA:
 ; data, 4 bytes (extent guessed); from read at $25F9CF
   incbin "!baserom":$12F9BA..$12F9BC    ; $25F9BA-$25F9BB (2 bytes)  read at $25:F9CF; emulator reads ($25:F9CF) reach +1
-  incbin "!baserom":$12F9BC..$12F9BE    ; $25F9BC-$25F9BD (2 bytes)
+DATA_25F9BC:
+  incbin "!baserom":$12F9BC..$12F9BE    ; $25F9BC-$25F9BD (2 bytes)  follows the table at $25:F9BA (read at $25:F9CF); no reader of its own found; not read in the emulator runs
 DATA_25F9BE:
 ; data, 4 bytes (extent guessed); from read at $25F9D5
   incbin "!baserom":$12F9BE..$12F9C0    ; $25F9BE-$25F9BF (2 bytes)  read at $25:F9D5; emulator reads ($25:F9D5) reach +1
-  incbin "!baserom":$12F9C0..$12F9C2    ; $25F9C0-$25F9C1 (2 bytes)
+DATA_25F9C0:
+  incbin "!baserom":$12F9C0..$12F9C2    ; $25F9C0-$25F9C1 (2 bytes)  follows the table at $25:F9BE (read at $25:F9D5); no reader of its own found; not read in the emulator runs
 
 SMB3_BattleMode_BuildTransitionTable:
   REP.b #$30                            ; $25F9C2  clears $7F5000-$7F507F, shape from $25:F9B6/$25:F9BA/$25:F9BE indexed by $7F3002

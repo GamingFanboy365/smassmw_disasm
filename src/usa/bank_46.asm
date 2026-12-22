@@ -12,7 +12,8 @@ org $468000
 GFX_468000:
 ; gfx, 4096 bytes (exact); from call at $20ACEF, call at $20AD11, call at $20AD3B ...
   incbin "!baserom":$230000..$231000    ; $468000-$468FFF (4096 bytes)
-  incbin "!baserom":$231000..$231200    ; $469000-$4691FF (512 bytes)
+DATA_469000:
+  incbin "!baserom":$231000..$231200    ; $469000-$4691FF (512 bytes)  first $200 bytes of the 4 KB animated-tile block $46:9000 (entry 2 of $21:CA14), sent by $20:A040; DMA reads seen in the emulator
 SMB3_AnimTiles_469000:
   incbin "!baserom":$231200..$231300    ; $469200-$4692FF (256 bytes)  rest of the 4 KB block $46:9000 (entry 2 of $21:CA14), DMA'd 8 x $200 by $20:A040; DMA reads seen in the emulator
 DATA_469300:
@@ -29,7 +30,8 @@ SMB3_AnimTiles_46A000:
 DATA_46AB80:
 ; gfx, 1920 bytes (extent guessed); from DMA at $20F88E
   incbin "!baserom":$232B80..$233000    ; $46AB80-$46AFFF (1152 bytes)
-  incbin "!baserom":$233000..$233200    ; $46B000-$46B1FF (512 bytes)
+DATA_46B000:
+  incbin "!baserom":$233000..$233200    ; $46B000-$46B1FF (512 bytes)  first $200 bytes of the 4 KB animated-tile block $46:B000 (entry 4 of $21:CA14), sent by $20:A040; DMA reads seen in the emulator
 SMB3_AnimTiles_46B000:
   incbin "!baserom":$233200..$233300    ; $46B200-$46B2FF (256 bytes)  rest of the 4 KB block $46:B000 (entry 4 of $21:CA14), DMA'd by $20:A040
 DATA_46B300:

@@ -1931,7 +1931,7 @@ CODE_238EF8:
   RTS                                   ; $238EF8
 DATA_238EF9:
 ; data, 3 bytes (extent guessed); from read at $238F43
-  incbin "!baserom":$118EF9..$118EFC    ; $238EF9-$238EFB (3 bytes)
+  incbin "!baserom":$118EF9..$118EFC    ; $238EF9-$238EFB (3 bytes)  read at $23:8F43, up to the next known address; 1 of 3 bytes read in the emulator
 
 SMB3_GetMapTilePtrAtPlayerDir:
   LDX.w $0726                           ; $238EFC  same with direction offsets $23:8DFC/$23:8E04/$23:8E00 indexed by Y
@@ -3689,10 +3689,12 @@ CODE_239BD8:
   DEC.w $02D8                           ; $239BD8
 CODE_239BDB:
   RTS                                   ; $239BDB
-  incbin "!baserom":$119BDC..$119BDD    ; $239BDC-$239BDC (1 bytes)
+DATA_239BDC:
+  incbin "!baserom":$119BDC..$119BDD    ; $239BDC-$239BDC (1 bytes)  read at $23:9C65 with a base just before it (index starts above 0); not read in the emulator runs
 DATA_239BDD:
   incbin "!baserom":$119BDD..$119BDE    ; $239BDD-$239BDD (1 bytes)  read by $23:9C65 (emulator), $23:9BDD-$23:9BDD
-  incbin "!baserom":$119BDE..$119BE1    ; $239BDE-$239BE0 (3 bytes)
+DATA_239BDE:
+  incbin "!baserom":$119BDE..$119BE1    ; $239BDE-$239BE0 (3 bytes)  read at $23:9C65 with a base just before it (index starts above 0); not read in the emulator runs
 SMB3_ReelGameState_05:
   LDA.w $1012                           ; $239BE1
   BEQ CODE_239C14                       ; $239BE4
@@ -4899,10 +4901,12 @@ DATA_23A585:
   dl SMB3_TS12_VarObj_02                ; $23A58B
   dl SMB3_TS12_VarObj_03                ; $23A58E
   dl SMB3_TS12_VarObj_04                ; $23A591
-  incbin "!baserom":$11A594..$11A5CD    ; $23A594-$23A5CC (57 bytes)
+DATA_23A594:
+  incbin "!baserom":$11A594..$11A5CD    ; $23A594-$23A5CC (57 bytes)  entries 5-23 of the long-pointer table at $23:A585 (0-4 and 24 up are filled): all zero, no object there
 DATA_23A5CD:
   incbin "!baserom":$11A5CD..$11A5D0    ; $23A5CD-$23A5CF (3 bytes)  read by $20:FB4F, $20:FB54 (emulator), $23:A5CD-$23:A5CF
-  incbin "!baserom":$11A5D0..$11A5E8    ; $23A5D0-$23A5E7 (24 bytes)
+DATA_23A5D0:
+  incbin "!baserom":$11A5D0..$11A5E8    ; $23A5D0-$23A5E7 (24 bytes)  entries 25-32 of the long-pointer table at $23:A585; the same 8 pointers as at $24:89A2
 SMB3_Tileset12_FixedObj:
   LDA.b $0E                             ; $23A5E8  dw table $23:A5F6 by ($0E & $E0)/2 + $0706
   AND.b #$E0                            ; $23A5EA
@@ -16559,4 +16563,6 @@ SMB3_2P_DrawPauseSprites_Loop:
   CPY.w $0004                           ; $23FA11
   BNE SMB3_2P_DrawPauseSprites_Loop     ; $23FA14
   RTS                                   ; $23FA16
-  incbin "!baserom":$11FA17..$120000    ; $23FA17-$23FFFF (1513 bytes)
+SMB3_2P_PauseSpriteWords:
+  incbin "!baserom":$11FA17..$11FA3F    ; $23FA17-$23FA3E (40 bytes)  two lists of 10 words (position, then tile/attribute from $23:FA2B) for the two-player pause sprites; addresses loaded at $23:F9CF/$23:F9D5
+  incbin "!baserom":$11FA3F..$120000    ; $23FA3F-$23FFFF (1473 bytes)

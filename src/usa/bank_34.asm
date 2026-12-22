@@ -957,7 +957,7 @@ SMW_OWSpriteTileY:
   incbin "!baserom":$1A0C2A..$1A0CEA    ; $348C2A-$348CE9 (192 bytes)  read at $34:8D38 indexed by Y/2
 DATA_348CEA:
 ; data, 8 bytes (extent guessed); from read at $348D62
-  incbin "!baserom":$1A0CEA..$1A0CF2    ; $348CEA-$348CF1 (8 bytes)
+  incbin "!baserom":$1A0CEA..$1A0CF2    ; $348CEA-$348CF1 (8 bytes)  read at $34:8D62, up to the next known address; not read in the emulator runs
 
 SMW_DrawOWPlayerOnYoshi:
   LDA.b #$07                            ; $348CF2
@@ -1146,10 +1146,10 @@ CODE_348E53:
   RTL                                   ; $348E54
 DATA_348E55:
 ; data, 6 bytes (extent guessed); from read at $348EC9
-  incbin "!baserom":$1A0E55..$1A0E5B    ; $348E55-$348E5A (6 bytes)
+  incbin "!baserom":$1A0E55..$1A0E5B    ; $348E55-$348E5A (6 bytes)  read at $34:8EC9, up to the next known address; not read in the emulator runs
 DATA_348E5B:
 ; data, 6 bytes (extent guessed); from read at $348ECF
-  incbin "!baserom":$1A0E5B..$1A0E61    ; $348E5B-$348E60 (6 bytes)
+  incbin "!baserom":$1A0E5B..$1A0E61    ; $348E5B-$348E60 (6 bytes)  read at $34:8ECF, up to the next known address; not read in the emulator runs
 
 SMW_OWInitPlayerTile:
   REP.b #$30                            ; $348E61  $0DD6 = player*4; level name stripe and $13C1 for the tile under the player
@@ -1292,7 +1292,8 @@ CODE_348F6B:
 CODE_348F86:
   REP.b #$30                            ; $348F86
   JMP SMW_OWCenterCamera                ; $348F88
-  incbin "!baserom":$1A0F8B..$1A0F93    ; $348F8B-$348F92 (8 bytes)
+DATA_348F8B:
+  incbin "!baserom":$1A0F8B..$1A0F93    ; $348F8B-$348F92 (8 bytes)  read at $34:8F9B (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_OWProcess_02:
   JSR SMW_OWMarkLevelExitDirection      ; $348F93
   LDX.b #$07                            ; $348F96
@@ -1411,7 +1412,8 @@ DATA_34906C:
   incbin "!baserom":$1A106C..$1A1070    ; $34906C-$34906F (4 bytes)  read at $34:9221 indexed by $0DD5-1 (0-3)
 DATA_349070:
   incbin "!baserom":$1A1070..$1A1078    ; $349070-$349077 (8 bytes)  4 words, read at $34:925F indexed by (A & 3)*2
-  incbin "!baserom":$1A1078..$1A1084    ; $349078-$349083 (12 bytes)
+DATA_349078:
+  incbin "!baserom":$1A1078..$1A1084    ; $349078-$349083 (12 bytes)  read at $34:9236 (data bank worked out from the routine's other reads), up to the next known address; not read in the emulator runs
 SMW_OWWarpTiles:
   incbin "!baserom":$1A1084..$1A108E    ; $349084-$34908D (10 bytes)  scanned at $34:9321 with X = 9..0
 DATA_34908E:
@@ -1424,7 +1426,8 @@ DATA_3490D6:
   incbin "!baserom":$1A10D6..$1A111A    ; $3490D6-$349119 (68 bytes)  read at $34:9368
 DATA_34911A:
   incbin "!baserom":$1A111A..$1A1124    ; $34911A-$349123 (10 bytes)  per warp tile (X = 9..0, the SMW_OWWarpTiles scan at $34:9321), read at $34:935B
-  incbin "!baserom":$1A1124..$1A112C    ; $349124-$34912B (8 bytes)
+DATA_349124:
+  incbin "!baserom":$1A1124..$1A112C    ; $349124-$34912B (8 bytes)  follows the table at $34:911A (read at $34:935B); no reader of its own found; not read in the emulator runs
 SMW_OWProcess_03:
   STZ.w $0DD8                           ; $34912C
   LDY.w $0EF7                           ; $34912F
@@ -3168,7 +3171,7 @@ SMW_OWSwitch_05:
   RTS                                   ; $34DBC7
 DATA_34DBC8:
 ; data, 7 bytes (extent guessed); from read at $34DBF7
-  incbin "!baserom":$1A5BC8..$1A5BCF    ; $34DBC8-$34DBCE (7 bytes)
+  incbin "!baserom":$1A5BC8..$1A5BCF    ; $34DBC8-$34DBCE (7 bytes)  read at $34:DBF7, up to the next known address; not read in the emulator runs
 SMW_OWSwitch_07:
   STZ.w $1DE8                           ; $34DBCF
   LDA.b #$04                            ; $34DBD2
@@ -3197,7 +3200,7 @@ CODE_34DC01:
   RTS                                   ; $34DC01
 DATA_34DC02:
 ; data, 7 bytes (extent guessed); from read at $34DBA7
-  incbin "!baserom":$1A5C02..$1A5C09    ; $34DC02-$34DC08 (7 bytes)
+  incbin "!baserom":$1A5C02..$1A5C09    ; $34DC02-$34DC08 (7 bytes)  read at $34:DBA7, $34:DC15, up to the next known address; 1 of 7 bytes read in the emulator
 
 SMW_LoadOverworldMap:
   SEP.b #$30                            ; $34DC09  submap $1F11 of player $0DD6: tilemaps into $7EC700.. / $7FC700..
@@ -4756,10 +4759,10 @@ SMW_ClearWindowSettings:
   RTS                                   ; $34F3F0
 DATA_34F3F1:
 ; data, 2 bytes (extent guessed); from read at $34F440
-  incbin "!baserom":$1A73F1..$1A73F3    ; $34F3F1-$34F3F2 (2 bytes)
+  incbin "!baserom":$1A73F1..$1A73F3    ; $34F3F1-$34F3F2 (2 bytes)  read at $34:F440, up to the next known address; 2 of 2 bytes read in the emulator
 DATA_34F3F3:
 ; data, 2 bytes (extent guessed); from read at $34F409
-  incbin "!baserom":$1A73F3..$1A73F5    ; $34F3F3-$34F3F4 (2 bytes)
+  incbin "!baserom":$1A73F3..$1A73F5    ; $34F3F3-$34F3F4 (2 bytes)  read at $34:F409, up to the next known address; 2 of 2 bytes read in the emulator
 SMW_OWPromptWindow:
   LDX.b #$00                            ; $34F3F5  grows/shrinks the prompt window
   LDA.w $0DB4                           ; $34F3F7
@@ -5216,7 +5219,7 @@ DATA_34F853:
   dw SMW_OWSpr_0A                       ; $34F867
 DATA_34F869:
 ; data, 7 bytes (extent guessed); from read at $34F890
-  incbin "!baserom":$1A7869..$1A7870    ; $34F869-$34F86F (7 bytes)
+  incbin "!baserom":$1A7869..$1A7870    ; $34F869-$34F86F (7 bytes)  read at $34:F890, up to the next known address; 2 of 7 bytes read in the emulator
 
 SMW_OWSprCheckVisible:
   LDY.w $0DE5,x                         ; $34F870  mask byte $34F81C,type (shares the RTS byte of SMW_OWSpr_00) vs submap $1F11

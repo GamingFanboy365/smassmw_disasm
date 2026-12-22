@@ -172,7 +172,7 @@ SMB2_QuitMenuOAM:
   incbin "!baserom":$0A4557..$0A4563    ; $14C557-$14C562 (12 bytes)
 DATA_14C563:
 ; data, 1 bytes (extent guessed); from read at $139050
-  incbin "!baserom":$0A4563..$0A4564    ; $14C563-$14C563 (1 bytes)
+  incbin "!baserom":$0A4563..$0A4564    ; $14C563-$14C563 (1 bytes)  read at $13:9050, up to the next known address; not read in the emulator runs
 SMB2_EndingScene3InitOAM:
 ; data, 16 bytes (extent guessed); from read at $13E94D
   incbin "!baserom":$0A4564..$0A4574    ; $14C564-$14C573 (16 bytes)  same bytes as USA; USA: 16 bytes to OAM buffer $0840 at $13:E94D (X $0F-0)
@@ -182,7 +182,8 @@ SMB2_EndingScene3BlinkTilesA:
 SMB2_EndingScene3BlinkTilesB:
 ; data, 9 bytes (extent guessed); from read at $13EE76
   incbin "!baserom":$0A457A..$0A4580    ; $14C57A-$14C57F (6 bytes)  same bytes as USA; USA: 6 tiles at $13:EE76 (X 0-5)
-  incbin "!baserom":$0A4580..$0A4583    ; $14C580-$14C582 (3 bytes)
+DATA_14C580:
+  incbin "!baserom":$0A4580..$0A4583    ; $14C580-$14C582 (3 bytes)  follows the table at $14:C57A (read at $13:EE76); no reader of its own found; not read in the emulator runs
 SMB2_CastRollOAMPtrBank:
 ; data, 29 bytes (extent guessed); from read at $13E941
   incbin "!baserom":$0A4583..$0A45A0    ; $14C583-$14C59F (29 bytes)  same bytes as USA; USA: 29 cast-roll entries ($2B 0-$1C), bank bytes, read at $13:E941

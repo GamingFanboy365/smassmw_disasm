@@ -30,7 +30,8 @@ CODE_248922:
 DATA_248935:
 ; data, 8 bytes (extent guessed); from read at $24894F
   incbin "!baserom":$120935..$120939    ; $248935-$248938 (4 bytes)  read at $24:894F; emulator reads ($24:894F) reach +3
-  incbin "!baserom":$120939..$12093D    ; $248939-$24893C (4 bytes)
+DATA_248939:
+  incbin "!baserom":$120939..$12093D    ; $248939-$24893C (4 bytes)  follows the table at $24:8935 (read at $24:894F); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS01:
   LDA.b $0E                             ; $24893D  variable-size objects: index from $0E bits 5-7 and $0706 >> 4
   AND.b #$E0                            ; $24893F
@@ -301,7 +302,8 @@ CODE_24ADC8:
 DATA_24ADDB:
 ; data, 8 bytes (extent guessed); from read at $24ADF5
   incbin "!baserom":$122DDB..$122DE1    ; $24ADDB-$24ADE0 (6 bytes)  read at $24:ADF5; emulator reads ($24:ADF5) reach +5
-  incbin "!baserom":$122DE1..$122DE3    ; $24ADE1-$24ADE2 (2 bytes)
+DATA_24ADE1:
+  incbin "!baserom":$122DE1..$122DE3    ; $24ADE1-$24ADE2 (2 bytes)  follows the table at $24:ADDB (read at $24:ADF5); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS03:
   LDA.b $0E                             ; $24ADE3  also tileset 14
   AND.b #$E0                            ; $24ADE5
@@ -648,7 +650,8 @@ CODE_24E67A:
 DATA_24E68D:
 ; data, 8 bytes (extent guessed); from read at $24E6A7
   incbin "!baserom":$12668D..$126691    ; $24E68D-$24E690 (4 bytes)  read at $24:E6A7; emulator reads ($24:E6A7) reach +3
-  incbin "!baserom":$126691..$126695    ; $24E691-$24E694 (4 bytes)
+DATA_24E691:
+  incbin "!baserom":$126691..$126695    ; $24E691-$24E694 (4 bytes)  follows the table at $24:E68D (read at $24:E6A7); no reader of its own found; not read in the emulator runs
 SMB3_LvlObjVar_TS04:
   LDA.b $0E                             ; $24E695  also tileset 12
   AND.b #$E0                            ; $24E697
@@ -961,13 +964,13 @@ CODE_24E931:
   RTL                                   ; $24E931
 DATA_24E932:
 ; data, 2 bytes (extent guessed); from read at $24E950
-  incbin "!baserom":$126932..$126934    ; $24E932-$24E933 (2 bytes)
+  incbin "!baserom":$126932..$126934    ; $24E932-$24E933 (2 bytes)  read at $24:E950, up to the next known address; not read in the emulator runs
 DATA_24E934:
 ; data, 2 bytes (extent guessed); from read at $24E958
-  incbin "!baserom":$126934..$126936    ; $24E934-$24E935 (2 bytes)
+  incbin "!baserom":$126934..$126936    ; $24E934-$24E935 (2 bytes)  read at $24:E958, up to the next known address; not read in the emulator runs
 DATA_24E936:
 ; data, 2 bytes (extent guessed); from read at $24E966
-  incbin "!baserom":$126936..$126938    ; $24E936-$24E937 (2 bytes)
+  incbin "!baserom":$126936..$126938    ; $24E936-$24E937 (2 bytes)  read at $24:E966, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS04V_0E:
   REP.b #$20                            ; $24E938
   LDA.b $2E                             ; $24E93A
@@ -1057,13 +1060,13 @@ CODE_24E9B7:
   RTL                                   ; $24E9D7
 DATA_24E9D8:
 ; data, 2 bytes (extent guessed); from read at $24E9F6
-  incbin "!baserom":$1269D8..$1269DA    ; $24E9D8-$24E9D9 (2 bytes)
+  incbin "!baserom":$1269D8..$1269DA    ; $24E9D8-$24E9D9 (2 bytes)  read at $24:E9F6, up to the next known address; not read in the emulator runs
 DATA_24E9DA:
 ; data, 2 bytes (extent guessed); from read at $24E9FE
-  incbin "!baserom":$1269DA..$1269DC    ; $24E9DA-$24E9DB (2 bytes)
+  incbin "!baserom":$1269DA..$1269DC    ; $24E9DA-$24E9DB (2 bytes)  read at $24:E9FE, up to the next known address; not read in the emulator runs
 DATA_24E9DC:
 ; data, 2 bytes (extent guessed); from read at $24EA0C
-  incbin "!baserom":$1269DC..$1269DE    ; $24E9DC-$24E9DD (2 bytes)
+  incbin "!baserom":$1269DC..$1269DE    ; $24E9DC-$24E9DD (2 bytes)  read at $24:EA0C, up to the next known address; not read in the emulator runs
 SMB3_LvlGen_TS04V_0B:
   LDA.b $2E                             ; $24E9DE
   STA.b $00                             ; $24E9E0

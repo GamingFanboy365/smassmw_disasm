@@ -11,7 +11,6 @@ occurrences of the address as a little-endian word anywhere in its bank;
 
 | Start | End | Instructions | Branches stay inside | Ends with | Pointer hits |
 |---|---|---:|---|---|---:|
-| `$00C05A` | `$00C05F` | 3 | yes | RTL | 0 |
 | `$039FE0` | `$039FED` | 8 | yes | RTS | 0 |
 | `$03EB77` | `$03EB80` | 6 | yes | JMP | 0 |
 | `$03F3BF` | `$03F3CB` | 6 | yes | RTS | 0 |
@@ -32,5 +31,4 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$30A2CD` | `$30A2DE` | 8 | no | BRA | 0 |
 | `$32AF29` | `$32AF2C` | 2 | yes | RTS | 0 |
 | `$32CE8C` | `$32CE8F` | 2 | yes | RTL | 0 |
-| `$339624` | `$339627` | 3 | no | RTS | 0 |
 | `$0DEA9D` | `$0DEAA6` | 6 | yes | JMP | 1 |

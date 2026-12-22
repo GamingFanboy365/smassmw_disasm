@@ -32,7 +32,9 @@ DATA_2FBC0B:
   incbin "!baserom":$17CD00..$17CE00    ; $2FCD00-$2FCDFF (256 bytes)
 DATA_2FCE00:
   incbin "!baserom":$17CE00..$17CEFE    ; $2FCE00-$2FCEFD (254 bytes)  SMB2 player tiles, character base $3C00
-  incbin "!baserom":$17CEFE..$17D100    ; $2FCEFE-$2FD0FF (514 bytes)
+  incbin "!baserom":$17CEFE..$17D000    ; $2FCEFE-$2FCFFF (258 bytes)
+DATA_2FD000:
+  incbin "!baserom":$17D000..$17D100    ; $2FD000-$2FD0FF (256 bytes)  256 bytes of $FF fill (same place as USA)
 GFX_2FD100:
 ; gfx, 1792 bytes (exact); from DMA at $05E8C4, DMA at $0FF24F
   incbin "!baserom":$17D100..$17D800    ; $2FD100-$2FD7FF (1792 bytes)

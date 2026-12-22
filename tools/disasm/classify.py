@@ -75,6 +75,15 @@ def classify(rom, t, cfg, labels, regions=()):
             p = max(q, p + 1)
         else:
             p += 1
+    # How firmly the last pieces are known: data that only follows a table
+    # that is read, and unused bytes that nothing was found to refer to.
+    weak = {"tail": 0, "unreferenced": 0}
+    for addr, (length, k) in cfg.data.items():
+        if k == "tail":
+            weak["tail"] += length
+    for _addr, length, text in cfg.unused:
+        if "no reader" in text:
+            weak["unreferenced"] += length
     names = ["unknown", "code", "table", "data", "padding", "probable"]
     totals = {k: 0 for k in names}
     banks = []
@@ -113,6 +122,7 @@ def classify(rom, t, cfg, labels, regions=()):
         "total": n,
         "bytes": totals,
         "data_kinds": kinds,
+        "weak": weak,
         "banks": banks,
         "routines": {"total": len(routines), "named": named_routines, "derived": derived_routines},
         "labels": {"total": total_labels, "named": named_labels},
