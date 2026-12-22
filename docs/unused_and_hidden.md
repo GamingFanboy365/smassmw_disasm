@@ -223,6 +223,55 @@ immediate in traced code names it.
 
 **Status: candidate.** Still to do: load it in an emulator.
 
+## Unused graphics and data (data classification round)
+
+Found while sizing the data banks. "Unused" here means that no traced code
+or pointer reaches the bytes and that emulator read and DMA watches over the
+attract demos and scripted play never saw them read; each has an `unused`
+line in `config/*/7x_*.cfg`. Same addresses in USA and EUR unless noted.
+
+**Shell**
+* `$02:A000`-`$02:B3FF` and `$02:B600`-`$02:FFFF` (about 24 KB): 4bpp
+  sprite graphics of Mario, Luigi, Toad and Peach poses. Only the palette
+  between them (`$02:B400`, 512 bytes, the game-start palette) is read.
+* `$00:C5C3` (106 bytes): an unreferenced copy of the Lost Levels
+  ending-graphics routine with its own tables.
+* `$00:B8C9` (49 bytes; EUR `$00:B8D9`): an unreferenced title-screen tile
+  animation routine.
+
+**Super Mario Bros. / The Lost Levels**
+* `$0A:E000`-`$0A:FFFF` (8 KB): large 16×32 Mario and Luigi frames after the
+  player tile rows. The player-tile loader's row index stops at `$0A:DF00`.
+* The last 512 bytes of each of the eight animated-tile frames, in both
+  copies (`$06:C600` + n×`$800` for SMB1, `$10:C600` + n×`$800` for Lost
+  Levels): the DMA length is fixed at `$600`, so they are never sent. The
+  eight tails are identical.
+* World-number screen layouts that the offset tables skip: SMB1 `$04:A7F9`,
+  `$04:AA73`, `$04:AC4B`; Lost Levels `$0E:A5AF`, `$0E:A8D7`, `$0E:AAAF`,
+  `$0E:AB51`. The lists before and after each are used.
+* Lost Levels background-layer object lists that no offset table entry
+  reaches: `$0F:B9FB` (a copy of the used list at `$0F:C49B`), `$0F:C187`
+  and `$0F:CAE5` (copies of `$0F:BD09`), and 16 empty lists at `$0F:CB75`.
+
+**Super Mario Bros. 2**
+* `$16:8000`-`$16:BFFF` (16 KB): player sprite tiles. Many 128-byte pieces
+  equal the player sheet the game uses (`$2F:8000`), so this looks like an
+  older copy.
+* `$17:C800`-`$17:CFFF` (2 KB): character-head sprite tiles continuing the
+  ending sheet at `$17:C000`, of which only the first 2 KB is sent.
+
+**Super Mario Bros. 3**
+* `$2A:841D` (90 bytes, code) and the 256-byte wave table it reads
+  (`$2A:BC0A`): a window-wave effect nothing calls.
+
+**Candidates (no reader found, not marked unused)**
+* SMW: `$37:F9DB`-`$37:FBF2` (536 bytes of curve-like tables after the sine
+  table; one byte read in a run through all 512 levels).
+* SMB2: palette-like `$14:B9DC`-`$14:BADF` and a cosine lead-in
+  `$14:D50D`-`$14:D58C` before the sine table.
+* SMB3: palette-like `$21:F069`-`$21:F842`; bonus-game-like data after
+  `$21:9649`; 2 KB blocks `$40:F800`, `$43:D800`, `$45:D800`.
+
 ## Oddities
 
 ### SMB2 animation DMA reads past the end of bank `$1A`
@@ -680,13 +729,20 @@ bytes are in the original *Super Mario All-Stars* (USA and EUR).
 * `$2B:D373` clears `$0B34` twice (noted above), and `$31:DC04` repeats the
   tail of `$31:B37E`.
 
-## Leftover development text (bank `$25`)
+## Leftover development text (banks `$25` and `$3C`)
 
 `$25:FF27`-`$25:FF6F` (73 bytes, after the last Super Mario Bros. 3 level
 data in the bank and before the `$FF` padding) hold the ASCII string
 `NAK1989 S-CG-CADVer1.23 9b0` followed by 46 binary bytes. No code or
 pointer refers to it; it looks like a header left behind by a graphics
 tool. Identical in USA and EUR.
+
+The same string, `NAK1989 S-CG-CADVer1.23`, also appears inside each of
+the eight Super Mario Bros. 3 compressed background streams in bank `$3C`
+(`$3C:CF13`, `$D726`, `$E0A3`, `$E572`, `$E95A`, `$EBE2`, `$EE42`,
+`$F978`), 28 to 64 bytes before each stream's end, stored as literal bytes
+in the stream: it looks as if the tool's file trailer was compressed along
+with the graphics.
 
 ## Region differences
 

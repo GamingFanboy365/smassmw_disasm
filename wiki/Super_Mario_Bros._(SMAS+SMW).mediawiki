@@ -19,7 +19,7 @@
 | bank <code>$04</code>, 34 areas
 |-
 ! Progress (snapshot, December 2026)
-| USA 59.5% classified, 842 of 842 routines named; EUR 59.6%, 801 of 843
+| USA 88.6% classified, 842 of 894 routines named; EUR 88.7%, 801 of 895
 |}
 
 == Structure ==

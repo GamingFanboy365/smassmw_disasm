@@ -15,15 +15,18 @@ GFX_478000:
 GFX_479000:
 ; gfx, 1024 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$239000..$239400    ; $479000-$4793FF (1024 bytes)
-  incbin "!baserom":$239400..$239640    ; $479400-$47963F (576 bytes)
+SMB3_AnimTiles_479000a:
+  incbin "!baserom":$239400..$239640    ; $479400-$47963F (576 bytes)  part of the 4 KB block $47:9000 (entry 1 of $21:CA23), DMA'd 4 x $400 by $20:A08B
 GFX_479640:
 ; gfx, 256 bytes (exact); from DMA at $20F828
   incbin "!baserom":$239640..$239740    ; $479640-$47973F (256 bytes)
-  incbin "!baserom":$239740..$23A000    ; $479740-$479FFF (2240 bytes)
+SMB3_AnimTiles_479000b:
+  incbin "!baserom":$239740..$23A000    ; $479740-$479FFF (2240 bytes)  part of the 4 KB block $47:9000 (entry 1 of $21:CA23), DMA'd by $20:A08B
 GFX_47A000:
 ; gfx, 1024 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$23A000..$23A400    ; $47A000-$47A3FF (1024 bytes)
-  incbin "!baserom":$23A400..$23B000    ; $47A400-$47AFFF (3072 bytes)
+SMB3_AnimTiles_47A000:
+  incbin "!baserom":$23A400..$23B000    ; $47A400-$47AFFF (3072 bytes)  rest of the 4 KB block $47:A000 (entry 2 of $21:CA23), DMA'd by $20:A08B
 GFX_47B000:
 ; gfx, 4096 bytes (exact); from DMA at $20CC28
   incbin "!baserom":$23B000..$23C000    ; $47B000-$47BFFF (4096 bytes)

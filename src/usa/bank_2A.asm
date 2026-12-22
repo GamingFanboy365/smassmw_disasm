@@ -119,7 +119,10 @@ SMB3_ReelGame_Sub2AState_01:
   SEP.b #$20                            ; $2A80C2
 CODE_2A80C4:
   RTS                                   ; $2A80C4
-  incbin "!baserom":$1500C5..$15010D    ; $2A80C5-$2A810C (72 bytes)
+SMB3_ReelGame_TileWords:
+  incbin "!baserom":$1500C5..$150105    ; $2A80C5-$2A8104 (64 bytes)  words at $2A:80C5/$80CD + (($034A & $18) * 2 | $1006 * 2), $1006 = 0-3, read at $2A:8039/$2A:8041
+SMB3_ReelGame_ClearCounts:
+  incbin "!baserom":$150105..$15010D    ; $2A8105-$2A810C (8 bytes)  4 words by $1006 * 2, read at $2A:8072
 
 SMB3_ReelGame_DrawTiles:
   PHB                                   ; $2A810D  VRAM increment on 2, tiles $FC.., then SMB3_ReelGame_DrawTileLists
@@ -141,11 +144,11 @@ SMB3_ReelGame_DrawTiles:
   AND.w #$000F                          ; $2A812D
   ASL                                   ; $2A8130
   TAX                                   ; $2A8131
-  LDA.w DATA_2A8156,x                   ; $2A8132
+  LDA.w SMB3_ReelGame_FillTiles,x       ; $2A8132
   STA.b $00                             ; $2A8135
   LDY.b #$00                            ; $2A8137
 CODE_2A8139:
-  LDA.w DATA_2A82BA,y                   ; $2A8139
+  LDA.w SMB3_ReelGame_VRAMAddrs,y       ; $2A8139
   STA.w $2116                           ; $2A813C
   LDA.b $00                             ; $2A813F
   STA.w $2118                           ; $2A8141
@@ -160,9 +163,13 @@ CODE_2A8139:
   STZ.w $034A                           ; $2A814F
   STZ.w $034B                           ; $2A8152
   RTL                                   ; $2A8155
-DATA_2A8156:
+SMB3_ReelGame_FillTiles:
 ; data, 40 bytes (extent guessed); from read at $2A8132
-  incbin "!baserom":$150156..$15017E    ; $2A8156-$2A817D (40 bytes)
+  incbin "!baserom":$150156..$15015E    ; $2A8156-$2A815D (8 bytes)  4 words by ($1006 & $0F) * 2 (0-3), read at $2A:8132
+SMB3_ReelGame_ListPtrs:
+  incbin "!baserom":$15015E..$15016E    ; $2A815E-$2A816D (16 bytes)  2 list pointers per game ($1006 * 4), read at $2A:8188/$2A:8197
+SMB3_ReelGame_ListCounts:
+  incbin "!baserom":$15016E..$15017E    ; $2A816E-$2A817D (16 bytes)  2 x 4 entry counts ($1006 * 2), read at $2A:818D/$2A:819C
 
 SMB3_ReelGame_DrawTileLists:
   LDA.w $1006                           ; $2A817E  two SMB3_Write2x2TilesAtList calls, lists by $1006 & $0F ($2A:815E/$2A:816E..)
@@ -214,7 +221,7 @@ SMB3_FillVRAM1000WithFC:
   LDA.w #$0001                          ; $2A81E6
   STA.w $4302                           ; $2A81E9
   STY.w $420B                           ; $2A81EC
-  LDA.w DATA_2A82B2                     ; $2A81EF
+  LDA.w SMB3_ReelGame_ClearListPtrs     ; $2A81EF
   STA.b $0A                             ; $2A81F2
   LDA.w #$09A5                          ; $2A81F4
   STA.b $00                             ; $2A81F7
@@ -262,7 +269,7 @@ CODE_2A8252:
   LDA.w #$09AB                          ; $2A8252
   STA.b $00                             ; $2A8255
 CODE_2A8257:
-  LDA.w DATA_2A82BA,y                   ; $2A8257
+  LDA.w SMB3_ReelGame_VRAMAddrs,y       ; $2A8257
   STA.w $2116                           ; $2A825A
   LDA.b $00                             ; $2A825D
   STA.w $2118                           ; $2A825F
@@ -309,18 +316,18 @@ CODE_2A8289:
   DEC.b $08                             ; $2A82AD
   BNE CODE_2A8289                       ; $2A82AF
   RTS                                   ; $2A82B1
-DATA_2A82B2:
+SMB3_ReelGame_ClearListPtrs:
 ; data, 2 bytes (extent guessed); from read at $2A81EF
-  incbin "!baserom":$1502B2..$1502B4    ; $2A82B2-$2A82B3 (2 bytes)
+  incbin "!baserom":$1502B2..$1502B4    ; $2A82B2-$2A82B3 (2 bytes)  4 list pointers by $1006 * 2, read at $2A:805F (and $2A:81EF-$2A:8229)
 DATA_2A82B4:
 ; data, 4 bytes (extent guessed); from read at $2A820C
   incbin "!baserom":$1502B4..$1502B8    ; $2A82B4-$2A82B7 (4 bytes)
 DATA_2A82B8:
 ; data, 2 bytes (extent guessed); from read at $2A8229
   incbin "!baserom":$1502B8..$1502BA    ; $2A82B8-$2A82B9 (2 bytes)
-DATA_2A82BA:
+SMB3_ReelGame_VRAMAddrs:
 ; data, 48 bytes (extent guessed); from read at $2A8139
-  incbin "!baserom":$1502BA..$1502EA    ; $2A82BA-$2A82E9 (48 bytes)
+  incbin "!baserom":$1502BA..$1502EA    ; $2A82BA-$2A82E9 (48 bytes)  24 VRAM addresses, Y = 0-$2E, read at $2A:8139 / $2A:8257
 
 SMB3_DMAGfx47F000To6800:
   LDA.b #$80                            ; $2A82EA  $1000 bytes $47:F000 -> VRAM $6800
@@ -444,17 +451,61 @@ CODE_2A83D9:
   RTL                                   ; $2A83DA
 DATA_2A83DB:
 ; data, 65 bytes (extent guessed); from read at $2A83B0
-  incbin "!baserom":$1503DB..$15041C    ; $2A83DB-$2A841B (65 bytes)
+  incbin "!baserom":$1503DB..$15041C    ; $2A83DB-$2A841B (65 bytes)  read at $2A:83B0; emulator reads ($2A:83B0) reach +64
 
 SMB3_LevelFrameStub:
   RTL                                   ; $2A841C  called every level frame from SMB3_LevelFrameLoop; just RTL, followed by 90 unreferenced bytes
-  incbin "!baserom":$15041D..$150477    ; $2A841D-$2A8476 (90 bytes)
+
+SMB3_UnusedWindowWave:
+  PHB                                   ; $2A841D
+  LDA.b #$7F                            ; $2A841E
+  PHA                                   ; $2A8420
+  PLB                                   ; $2A8421
+  LDA.l $000249                         ; $2A8422
+  AND.b #$FE                            ; $2A8426
+  TAX                                   ; $2A8428
+  LDY.b #$00                            ; $2A8429
+  REP.b #$20                            ; $2A842B
+  LDA.w #$001F                          ; $2A842D
+  STA.b $00                             ; $2A8430
+  LDA.l $000212                         ; $2A8432
+  STA.b $02                             ; $2A8436
+CODE_2A8438:
+  LDA.l SMB3_UnusedWaveTable,x          ; $2A8438
+  CLC                                   ; $2A843C
+  ADC.b $02                             ; $2A843D
+  STA.w $9200,y                         ; $2A843F
+  STA.w $9240,y                         ; $2A8442
+  STA.w $9280,y                         ; $2A8445
+  STA.w $92C0,y                         ; $2A8448
+  STA.w $9300,y                         ; $2A844B
+  STA.w $9340,y                         ; $2A844E
+  STA.w $9380,y                         ; $2A8451
+  STA.w $93C0,y                         ; $2A8454
+  INX                                   ; $2A8457
+  INX                                   ; $2A8458
+  INY                                   ; $2A8459
+  INY                                   ; $2A845A
+  DEC.b $00                             ; $2A845B
+  BPL CODE_2A8438                       ; $2A845D
+  SEP.b #$20                            ; $2A845F
+  PLB                                   ; $2A8461
+  LDA.b $15                             ; $2A8462
+  AND.b #$03                            ; $2A8464
+  BNE CODE_2A846E                       ; $2A8466
+  INC.w $0249                           ; $2A8468
+  INC.w $0249                           ; $2A846B
+CODE_2A846E:
+  LDA.w $0293                           ; $2A846E
+  ORA.b #$80                            ; $2A8471
+  STA.w $0293                           ; $2A8473
+  RTL                                   ; $2A8476
 DATA_2A8477:
 ; data, 6 bytes (extent guessed); from read at $2A849B
-  incbin "!baserom":$150477..$15047D    ; $2A8477-$2A847C (6 bytes)
+  incbin "!baserom":$150477..$15047D    ; $2A8477-$2A847C (6 bytes)  read at $2A:849B; emulator reads ($2A:849B) reach +5
 DATA_2A847D:
 ; data, 6 bytes (extent guessed); from read at $2A84A0
-  incbin "!baserom":$15047D..$150483    ; $2A847D-$2A8482 (6 bytes)
+  incbin "!baserom":$15047D..$150483    ; $2A847D-$2A8482 (6 bytes)  read at $2A:84A0; emulator reads ($2A:84A0) reach +5
 SMB3_LvlGen_TS09V_3C:
   PHB                                   ; $2A8483
   PHK                                   ; $2A8484
@@ -625,7 +676,7 @@ SMB3_LvlGen_TS05V_34:
   RTL                                   ; $2A85CA
 DATA_2A85CB:
 ; data, 4 bytes (extent guessed); from read at $2A85B5
-  incbin "!baserom":$1505CB..$1505CF    ; $2A85CB-$2A85CE (4 bytes)
+  incbin "!baserom":$1505CB..$1505CF    ; $2A85CB-$2A85CE (4 bytes)  read at $2A:85B5, $2A:85C1; emulator reads ($2A:85B5, $2A:85C1) reach +3
 SMB3_LvlGen_TS06V_3A:
   PHB                                   ; $2A85CF
   PHK                                   ; $2A85D0
@@ -707,10 +758,11 @@ SMB3_LvlGenRepeatTileWithAttr:
   BRA SMB3_LvlGenRepeatTileWithAttr     ; $2A8665
 CODE_2A8667:
   RTS                                   ; $2A8667
-  incbin "!baserom":$150668..$15066D    ; $2A8668-$2A866C (5 bytes)
+DATA_2A8668:
+  incbin "!baserom":$150668..$15066D    ; $2A8668-$2A866C (5 bytes)  read by $2A:8615 (emulator), $2A:8668-$2A:866C
 DATA_2A866D:
 ; data, 7 bytes (extent guessed); from read at $2A8629
-  incbin "!baserom":$15066D..$150674    ; $2A866D-$2A8673 (7 bytes)
+  incbin "!baserom":$15066D..$150674    ; $2A866D-$2A8673 (7 bytes)  read at $2A:8629; emulator reads ($2A:8615, $2A:8629) reach +6
 SMB3_LvlGen_TS01V_2E:
   PHB                                   ; $2A8674  also TS03V / TS09V
   PHK                                   ; $2A8675
@@ -766,10 +818,10 @@ CODE_2A86D3:
   RTL                                   ; $2A86D4
 DATA_2A86D5:
 ; data, 16 bytes (extent guessed); from read at $2A8691
-  incbin "!baserom":$1506D5..$1506E5    ; $2A86D5-$2A86E4 (16 bytes)
+  incbin "!baserom":$1506D5..$1506E5    ; $2A86D5-$2A86E4 (16 bytes)  read at $2A:8691; emulator reads ($2A:8691) reach +15
 DATA_2A86E5:
 ; data, 16 bytes (extent guessed); from read at $2A86AA
-  incbin "!baserom":$1506E5..$1506F5    ; $2A86E5-$2A86F4 (16 bytes)
+  incbin "!baserom":$1506E5..$1506F5    ; $2A86E5-$2A86F4 (16 bytes)  read at $2A:86AA; emulator reads ($2A:86AA) reach +15
 
 SMB3_RestoreD8FromAttr:
   REP.b #$20                            ; $2A86F5  $D8 = $D8 - $2000 + $DB
@@ -837,7 +889,7 @@ CODE_2A8755:
   RTL                                   ; $2A875D
 DATA_2A875E:
 ; data, 3 bytes (extent guessed); from read at $2A8732
-  incbin "!baserom":$15075E..$150761    ; $2A875E-$2A8760 (3 bytes)
+  incbin "!baserom":$15075E..$150761    ; $2A875E-$2A8760 (3 bytes)  read at $2A:8732; emulator reads ($2A:8732) reach +2
 
 SMB3_MoveD8DBUpRow:
   REP.b #$20                            ; $2A8761  $D8 -= $10, $DB -= $10
@@ -973,7 +1025,7 @@ CODE_2A8840:
   RTL                                   ; $2A8841
 DATA_2A8842:
 ; data, 2 bytes (extent guessed); from read at $2A8863
-  incbin "!baserom":$150842..$150844    ; $2A8842-$2A8843 (2 bytes)
+  incbin "!baserom":$150842..$150844    ; $2A8842-$2A8843 (2 bytes)  read at $2A:8863; emulator reads ($2A:8863) reach +1
 
 SMB3_LvlGenSetTileAboveFromX:
   PHB                                   ; $2A8844  [$2E-$10],y = $2A:8842[X] (+attribute) unless it is $AA or $A9
@@ -1115,7 +1167,7 @@ CODE_2A8927:
   RTL                                   ; $2A8928
 DATA_2A8929:
 ; data, 3 bytes (extent guessed); from read at $2A898F
-  incbin "!baserom":$150929..$15092C    ; $2A8929-$2A892B (3 bytes)
+  incbin "!baserom":$150929..$15092C    ; $2A8929-$2A892B (3 bytes)  read at $2A:898F; emulator reads ($2A:898F) reach +2
 
 SMB3_LvlGenFixTilesAroundCol:
   PHB                                   ; $2A892C  upper-left tile in $9F/$27/$35/$36/$E4/$F8/$9B/$AA -> $2A:8929 variant at left; $A8/$F6 upper-right -> $02; tile below $02/$04 -> $AB
@@ -1220,10 +1272,10 @@ CODE_2A89D3:
   RTL                                   ; $2A89D6
 DATA_2A89D7:
 ; data, 3 bytes (extent guessed); from read at $2A8A48
-  incbin "!baserom":$1509D7..$1509DA    ; $2A89D7-$2A89D9 (3 bytes)
+  incbin "!baserom":$1509D7..$1509DA    ; $2A89D7-$2A89D9 (3 bytes)  read at $2A:8A48, $2A:8AA0; emulator reads ($2A:8A48) reach +2
 DATA_2A89DA:
 ; data, 2 bytes (extent guessed); from read at $2A8AC6
-  incbin "!baserom":$1509DA..$1509DC    ; $2A89DA-$2A89DB (2 bytes)
+  incbin "!baserom":$1509DA..$1509DC    ; $2A89DA-$2A89DB (2 bytes)  read at $2A:8AC6; emulator reads ($2A:8A48, $2A:8AA0, $2A:8AC6) reach +1
 
 SMB3_LvlGenFixTileLeftOfC2:
   PHB                                   ; $2A89DC  tile at Y+1 (next screen at column 16) == $C2: tile at Y = $03 (+attribute)
@@ -1381,7 +1433,7 @@ SMB3_SetAttrAtD8:
   RTS                                   ; $2A8ADD
 DATA_2A8ADE:
 ; data, 4 bytes (extent guessed); from read at $2A8B10
-  incbin "!baserom":$150ADE..$150AE2    ; $2A8ADE-$2A8AE1 (4 bytes)
+  incbin "!baserom":$150ADE..$150AE2    ; $2A8ADE-$2A8AE1 (4 bytes)  read at $2A:8B10; emulator reads ($2A:8B10) reach +3
 
 SMB3_LvlGenSetTileBelow:
   PHB                                   ; $2A8AE2  [$2E+$10],y = $2A:8ADE[X] (+attribute) unless $9A/$A8/$F6
@@ -1674,7 +1726,8 @@ SMB3_BGMap_StoreAllScreens_Row16:
   PLB                                   ; $2A8D45
 CODE_2A8D46:
   RTS                                   ; $2A8D46
-  incbin "!baserom":$150D47..$150DB6    ; $2A8D47-$2A8DB5 (111 bytes)
+SMB3_BGMapPtrs:
+  incbin "!baserom":$150D47..$150DB6    ; $2A8D47-$2A8DB5 (111 bytes)  3-byte pointers for background $0350 = 1-37 (entry 0 overlaps the RTS at $2A:8D46), read at $2A:8DD2/$2A:8DD9; ends at code $2A:8DB6
 
 SMB3_BuildBGMapFromHeader:
   PHB                                   ; $2A8DB6  $0350 (level header byte) selects a builder via $2A:8E08 and data ptr $2A:8D47
@@ -1990,7 +2043,11 @@ CODE_2A8FBD:
 CODE_2A8FE2:
   SEP.b #$10                            ; $2A8FE2
   RTS                                   ; $2A8FE4
-  incbin "!baserom":$150FE5..$151144    ; $2A8FE5-$2A9143 (351 bytes)
+DATA_2A8FE5:
+  incbin "!baserom":$150FE5..$150FF2    ; $2A8FE5-$2A8FF1 (13 bytes)  read by $2A:8F95 (emulator), $2A:8FE5-$2A:8FF1
+  incbin "!baserom":$150FF2..$150FF3    ; $2A8FF2-$2A8FF2 (1 bytes)
+DATA_2A8FF3:
+  incbin "!baserom":$150FF3..$151144    ; $2A8FF3-$2A9143 (337 bytes)  read by $2A:8F84, $2A:8F89, $2A:8F8E ... (emulator), $2A:8FF3-$2A:9143
 SMB3_BGBuilder_02:
   SEP.b #$10                            ; $2A9144
   STZ.w $02D9                           ; $2A9146
@@ -2112,7 +2169,8 @@ CODE_2A91F1:
   SEP.b #$10                            ; $2A9214
 CODE_2A9216:
   RTS                                   ; $2A9216
-  incbin "!baserom":$151217..$151221    ; $2A9217-$2A9220 (10 bytes)
+DATA_2A9217:
+  incbin "!baserom":$151217..$151221    ; $2A9217-$2A9220 (10 bytes)  read by $2A:91FB (emulator), $2A:9217-$2A:9220
 SMB3_BG02Cmd_01:
   LDA.b #$2A                            ; $2A9221
   STA.b $08                             ; $2A9223
@@ -2136,7 +2194,11 @@ SMB3_BG02Cmd_01:
   STA.b $02                             ; $2A924C
   JSR SMB3_BGMap_CopyRowFromList        ; $2A924E
   RTS                                   ; $2A9251
-  incbin "!baserom":$151252..$151342    ; $2A9252-$2A9341 (240 bytes)
+DATA_2A9252:
+  incbin "!baserom":$151252..$15125B    ; $2A9252-$2A925A (9 bytes)  read by $2A:9240 (emulator), $2A:9252-$2A:925A
+  incbin "!baserom":$15125B..$15125C    ; $2A925B-$2A925B (1 bytes)
+DATA_2A925C:
+  incbin "!baserom":$15125C..$151342    ; $2A925C-$2A9341 (230 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:925C-$2A:9341
 SMB3_BGBuilder_03:
   SEP.b #$10                            ; $2A9342
   LDX.b #$00                            ; $2A9344
@@ -2233,7 +2295,8 @@ CODE_2A93E9:
   DEC.b $D8                             ; $2A93EA
   BPL CODE_2A93DB                       ; $2A93EC
   RTS                                   ; $2A93EE
-  incbin "!baserom":$1513EF..$1513FD    ; $2A93EF-$2A93FC (14 bytes)
+DATA_2A93EF:
+  incbin "!baserom":$1513EF..$1513FD    ; $2A93EF-$2A93FC (14 bytes)  read by $2A:93E1 (emulator), $2A:93EF-$2A:93FC
 SMB3_BG03Cmd_02:
   LDY.b #$00                            ; $2A93FD
   LDX.b $00                             ; $2A93FF
@@ -2265,7 +2328,9 @@ CODE_2A9425:
   BPL CODE_2A9425                       ; $2A943E
 CODE_2A9440:
   RTS                                   ; $2A9440
-  incbin "!baserom":$151441..$151453    ; $2A9441-$2A9452 (18 bytes)
+DATA_2A9441:
+  incbin "!baserom":$151441..$15144A    ; $2A9441-$2A9449 (9 bytes)  read by $2A:9408, $2A:940F, $2A:9416 (emulator), $2A:9441-$2A:9449
+  incbin "!baserom":$15144A..$151453    ; $2A944A-$2A9452 (9 bytes)
 SMB3_BG03Cmd_03:
   LDX.b $00                             ; $2A9453
 CODE_2A9455:
@@ -2298,7 +2363,8 @@ SMB3_BG03Cmd_05:
   LDA.w $948C,y                         ; $2A9484
   STA.l $7F0000,x                       ; $2A9487
   RTS                                   ; $2A948B
-  incbin "!baserom":$15148C..$15148E    ; $2A948C-$2A948D (2 bytes)
+DATA_2A948C:
+  incbin "!baserom":$15148C..$15148E    ; $2A948C-$2A948D (2 bytes)  read by $2A:9484 (emulator), $2A:948C-$2A:948D
 SMB3_BGBuilder_04:
   SEP.b #$10                            ; $2A948E
   LDX.b #$60                            ; $2A9490
@@ -2480,7 +2546,8 @@ SMB3_BGMap_RepeatTiles4:
   DEC.b $04                             ; $2A95D1
   BNE SMB3_BGMap_RepeatTiles4           ; $2A95D3
   RTS                                   ; $2A95D5
-  incbin "!baserom":$1515D6..$1515FA    ; $2A95D6-$2A95F9 (36 bytes)
+DATA_2A95D6:
+  incbin "!baserom":$1515D6..$1515FA    ; $2A95D6-$2A95F9 (36 bytes)  read by $2A:9589 (emulator), $2A:95D6-$2A:95F9
 SMB3_BGBuilder_05:
   SEP.b #$10                            ; $2A95FA
   LDA.b #$3A                            ; $2A95FC
@@ -2691,7 +2758,11 @@ SMB3_BGMap_RepeatTiles2_Row16_B:
   DEC.b $04                             ; $2A9785
   BNE SMB3_BGMap_RepeatTiles2_Row16_B   ; $2A9787
   RTS                                   ; $2A9789
-  incbin "!baserom":$15178A..$1518B5    ; $2A978A-$2A98B4 (299 bytes)
+DATA_2A978A:
+  incbin "!baserom":$15178A..$151795    ; $2A978A-$2A9794 (11 bytes)  read by $2A:96D7 (emulator), $2A:978A-$2A:9794
+  incbin "!baserom":$151795..$151796    ; $2A9795-$2A9795 (1 bytes)
+DATA_2A9796:
+  incbin "!baserom":$151796..$1518B5    ; $2A9796-$2A98B4 (287 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:9796-$2A:98B4
 SMB3_BGBuilder_06:
   SEP.b #$10                            ; $2A98B5
   LDX.b #$10                            ; $2A98B7
@@ -2827,7 +2898,8 @@ CODE_2A998F:
 CODE_2A99AE:
   SEP.b #$10                            ; $2A99AE
   RTS                                   ; $2A99B0
-  incbin "!baserom":$1519B1..$1519BB    ; $2A99B1-$2A99BA (10 bytes)
+DATA_2A99B1:
+  incbin "!baserom":$1519B1..$1519BB    ; $2A99B1-$2A99BA (10 bytes)  read by $2A:998F (emulator), $2A:99B1-$2A:99BA
 SMB3_BG06Cmd_02:
   REP.b #$10                            ; $2A99BB
   LDX.b $00                             ; $2A99BD
@@ -2899,7 +2971,8 @@ CODE_2A9A2A:
   CPY.w #$0005                          ; $2A9A32
   BNE CODE_2A9A2A                       ; $2A9A35
   BRA CODE_2A9A4D                       ; $2A9A37
-  incbin "!baserom":$151A39..$151A3E    ; $2A9A39-$2A9A3D (5 bytes)
+DATA_2A9A39:
+  incbin "!baserom":$151A39..$151A3E    ; $2A9A39-$2A9A3D (5 bytes)  read by $2A:9A2A (emulator), $2A:9A39-$2A:9A3D
 SMB3_BG06Cmd_05:
   REP.b #$10                            ; $2A9A3E
   LDX.b $00                             ; $2A9A40
@@ -2963,7 +3036,8 @@ CODE_2A9A92:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2A9AA8
   SEP.b #$10                            ; $2A9AAB
   RTS                                   ; $2A9AAD
-  incbin "!baserom":$151AAE..$151AB4    ; $2A9AAE-$2A9AB3 (6 bytes)
+DATA_2A9AAE:
+  incbin "!baserom":$151AAE..$151AB4    ; $2A9AAE-$2A9AB3 (6 bytes)  read by $2A:9A5B, $2A:9A61 (emulator), $2A:9AAE-$2A:9AB3
 SMB3_BGBuilder_07:
   SEP.b #$10                            ; $2A9AB4
   LDA.w $0727                           ; $2A9AB6
@@ -3097,7 +3171,8 @@ CODE_2A9B8D:
   BNE CODE_2A9B8B                       ; $2A9BA5
   SEP.b #$10                            ; $2A9BA7
   RTS                                   ; $2A9BA9
-  incbin "!baserom":$151BAA..$151BC5    ; $2A9BAA-$2A9BC4 (27 bytes)
+DATA_2A9BAA:
+  incbin "!baserom":$151BAA..$151BC5    ; $2A9BAA-$2A9BC4 (27 bytes)  read by $2A:9B8D (emulator), $2A:9BAA-$2A:9BC4
 SMB3_BGBuilder_08:
   SEP.b #$10                            ; $2A9BC5
   LDX.b #$C0                            ; $2A9BC7
@@ -3178,7 +3253,8 @@ CODE_2A9C36:
   BNE CODE_2A9C30                       ; $2A9C54
   SEP.b #$10                            ; $2A9C56
   RTS                                   ; $2A9C58
-  incbin "!baserom":$151C59..$151C9D    ; $2A9C59-$2A9C9C (68 bytes)
+DATA_2A9C59:
+  incbin "!baserom":$151C59..$151C9D    ; $2A9C59-$2A9C9C (68 bytes)  read by $2A:9C36 (emulator), $2A:9C59-$2A:9C9C
 SMB3_BGBuilder_09:
   SEP.b #$10                            ; $2A9C9D
 CODE_2A9C9F:
@@ -3217,7 +3293,8 @@ SMB3_BG09Cmd_00:
   SEP.b #$20                            ; $2A9CDA
   JSR SMB3_BGMap_DrawColumnFromList     ; $2A9CDC
   RTS                                   ; $2A9CDF
-  incbin "!baserom":$151CE0..$151D3A    ; $2A9CE0-$2A9D39 (90 bytes)
+DATA_2A9CE0:
+  incbin "!baserom":$151CE0..$151D3A    ; $2A9CE0-$2A9D39 (90 bytes)  read by $2A:9CD5, $2A:9D3F (emulator), $2A:9CE0-$2A:9D39
 
 SMB3_BGMap_DrawColumnFromList:
   LDX.b $00                             ; $2A9D3A  16 tiles from ($02),y down column X (even screens)
@@ -3253,7 +3330,8 @@ SMB3_BG09Cmd_01:
   LDX.b $00                             ; $2A9D6E
   JSR SMB3_BGMap_FillEmptyInRow         ; $2A9D70
   RTS                                   ; $2A9D73
-  incbin "!baserom":$151D74..$151DA6    ; $2A9D74-$2A9DA5 (50 bytes)
+DATA_2A9D74:
+  incbin "!baserom":$151D74..$151DA6    ; $2A9D74-$2A9DA5 (50 bytes)  read by $2A:9D67, $2A:9DAC (emulator), $2A:9D74-$2A:9DA5
 
 SMB3_BGMap_FillEmptyInRow:
   LDA.l $7F0000,x                       ; $2A9DA6  empty $7F0000,x cells of the row get the next tile from ($02)
@@ -3289,7 +3367,8 @@ SMB3_BG09Cmd_02:
   SEP.b #$20                            ; $2A9DDD
   JSR SMB3_BGMap_DrawColumnFromList     ; $2A9DDF
   RTS                                   ; $2A9DE2
-  incbin "!baserom":$151DE3..$151E6B    ; $2A9DE3-$2A9E6A (136 bytes)
+DATA_2A9DE3:
+  incbin "!baserom":$151DE3..$151E6B    ; $2A9DE3-$2A9E6A (136 bytes)  read by $2A:9D3F, $2A:9DC6 (emulator), $2A:9DE3-$2A:9E6A
 SMB3_BG09Cmd_03:
   REP.b #$30                            ; $2A9E6B
   LDA.b $DA                             ; $2A9E6D
@@ -3308,7 +3387,8 @@ SMB3_BG09Cmd_03:
   SEP.b #$20                            ; $2A9E86
   JSR SMB3_BGMap_FillEmptyInRow         ; $2A9E88
   RTS                                   ; $2A9E8B
-  incbin "!baserom":$151E8C..$151ED2    ; $2A9E8C-$2A9ED1 (70 bytes)
+DATA_2A9E8C:
+  incbin "!baserom":$151E8C..$151ED2    ; $2A9E8C-$2A9ED1 (70 bytes)  read by $2A:9DAC, $2A:9E71 (emulator), $2A:9E8C-$2A:9ED1
 SMB3_BG09Cmd_04:
   REP.b #$10                            ; $2A9ED2
   LDX.b $00                             ; $2A9ED4
@@ -3317,7 +3397,8 @@ SMB3_BG09Cmd_04:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2A9EDB
   SEP.b #$10                            ; $2A9EDE
   RTS                                   ; $2A9EE0
-  incbin "!baserom":$151EE1..$151EE8    ; $2A9EE1-$2A9EE7 (7 bytes)
+DATA_2A9EE1:
+  incbin "!baserom":$151EE1..$151EE8    ; $2A9EE1-$2A9EE7 (7 bytes)  read by $2A:9ED8 (emulator), $2A:9EE1-$2A:9EE7
 SMB3_BG09Cmd_05:
   REP.b #$30                            ; $2A9EE8
   LDA.b $DA                             ; $2A9EEA
@@ -3343,7 +3424,8 @@ SMB3_BG09Cmd_05:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2A9F15
   SEP.b #$10                            ; $2A9F18
   RTS                                   ; $2A9F1A
-  incbin "!baserom":$151F1B..$151F2D    ; $2A9F1B-$2A9F2C (18 bytes)
+DATA_2A9F1B:
+  incbin "!baserom":$151F1B..$151F2D    ; $2A9F1B-$2A9F2C (18 bytes)  read by $2A:9EEE, $2A:9EF8, $2A:9EFF ... (emulator), $2A:9F1B-$2A:9F2C
 SMB3_BGBuilder_0A:
   SEP.b #$10                            ; $2A9F2D
   LDA.w $0727                           ; $2A9F2F
@@ -3484,7 +3566,8 @@ CODE_2AA01D:
 CODE_2AA023:
   SEP.b #$20                            ; $2AA023
   RTS                                   ; $2AA025
-  incbin "!baserom":$152026..$152066    ; $2AA026-$2AA065 (64 bytes)
+DATA_2AA026:
+  incbin "!baserom":$152026..$152066    ; $2AA026-$2AA065 (64 bytes)  read by $2A:9FB6, $2A:9FDE (emulator), $2A:A026-$2A:A065
 SMB3_BG0ACmd_07:
   REP.b #$10                            ; $2AA066
   LDY.w #$0000                          ; $2AA068
@@ -3515,7 +3598,8 @@ CODE_2AA07F:
 CODE_2AA098:
   SEP.b #$10                            ; $2AA098
   RTS                                   ; $2AA09A
-  incbin "!baserom":$15209B..$1520A7    ; $2AA09B-$2AA0A6 (12 bytes)
+DATA_2AA09B:
+  incbin "!baserom":$15209B..$1520A7    ; $2AA09B-$2AA0A6 (12 bytes)  read by $2A:A079 (emulator), $2A:A09B-$2A:A0A6
 SMB3_BGBuilder_0B:
   SEP.b #$10                            ; $2AA0A7
   LDX.b #$00                            ; $2AA0A9
@@ -3754,7 +3838,11 @@ CODE_2AA22F:
   JSR SMB3_BGMap_CopyRowFromList        ; $2AA25A
   SEP.b #$10                            ; $2AA25D
   RTS                                   ; $2AA25F
-  incbin "!baserom":$152260..$152339    ; $2AA260-$2AA338 (217 bytes)
+DATA_2AA260:
+  incbin "!baserom":$152260..$152267    ; $2AA260-$2AA266 (7 bytes)  read by $2A:A24C (emulator), $2A:A260-$2A:A266
+  incbin "!baserom":$152267..$152268    ; $2AA267-$2AA267 (1 bytes)
+DATA_2AA268:
+  incbin "!baserom":$152268..$152339    ; $2AA268-$2AA338 (209 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:A268-$2A:A338
 SMB3_BGBuilder_0D:
   SEP.b #$10                            ; $2AA339
   JSR.w $A38B                           ; $2AA33B
@@ -4093,7 +4181,8 @@ CODE_2AA5DF:
 CODE_2AA5EB:
   SEP.b #$10                            ; $2AA5EB
   RTS                                   ; $2AA5ED
-  incbin "!baserom":$1525EE..$152600    ; $2AA5EE-$2AA5FF (18 bytes)
+DATA_2AA5EE:
+  incbin "!baserom":$1525EE..$152600    ; $2AA5EE-$2AA5FF (18 bytes)  read by $2A:A5B3, $2A:A5BC (emulator), $2A:A5EE-$2A:A5FF
 SMB3_BG0ECmd_04:
   REP.b #$10                            ; $2AA600
   LDX.b $00                             ; $2AA602
@@ -4619,7 +4708,8 @@ CODE_2AA9A4:
   DEC.b $D8                             ; $2AA9AA
   BNE CODE_2AA97C                       ; $2AA9AC
   RTS                                   ; $2AA9AE
-  incbin "!baserom":$1529AF..$1529B7    ; $2AA9AF-$2AA9B6 (8 bytes)
+DATA_2AA9AF:
+  incbin "!baserom":$1529AF..$1529B7    ; $2AA9AF-$2AA9B6 (8 bytes)  read by $2A:A97F, $2A:A984 (emulator), $2A:A9AF-$2A:A9B6
 SMB3_BG10Cmd_01:
   REP.b #$30                            ; $2AA9B7
   LDA.w #$A9EE                          ; $2AA9B9
@@ -4651,7 +4741,8 @@ CODE_2AA9CE:
   AND.b #$03                            ; $2AA9E9
   BNE CODE_2AA9CE                       ; $2AA9EB
   RTS                                   ; $2AA9ED
-  incbin "!baserom":$1529EE..$1529F6    ; $2AA9EE-$2AA9F5 (8 bytes)
+DATA_2AA9EE:
+  incbin "!baserom":$1529EE..$1529F6    ; $2AA9EE-$2AA9F5 (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:A9EE-$2A:A9F5
 SMB3_BG10Cmd_02:
   REP.b #$10                            ; $2AA9F6
   LDX.b $00                             ; $2AA9F8
@@ -4691,7 +4782,8 @@ SMB3_BG10Cmd_03:
   JSR SMB3_BGMap_CopyTwoRowsFromLists   ; $2AAA41
   SEP.b #$10                            ; $2AAA44
   RTS                                   ; $2AAA46
-  incbin "!baserom":$152A47..$152A57    ; $2AAA47-$2AAA56 (16 bytes)
+DATA_2AAA47:
+  incbin "!baserom":$152A47..$152A57    ; $2AAA47-$2AAA56 (16 bytes)  read by $2A:A97F, $2A:A984 (emulator), $2A:AA47-$2A:AA56
 SMB3_BG10Cmd_04:
   REP.b #$30                            ; $2AAA57
   LDA.w #$AA87                          ; $2AAA59
@@ -4718,7 +4810,8 @@ CODE_2AAA7F:
   JSR SMB3_BGMap_CopyTwoColumnsFromLists; $2AAA81
   SEP.b #$10                            ; $2AAA84
   RTS                                   ; $2AAA86
-  incbin "!baserom":$152A87..$152A8F    ; $2AAA87-$2AAA8E (8 bytes)
+DATA_2AAA87:
+  incbin "!baserom":$152A87..$152A8F    ; $2AAA87-$2AAA8E (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:AA87-$2A:AA8E
 SMB3_BGBuilder_11:
   SEP.b #$10                            ; $2AAA8F
   LDX.b #$10                            ; $2AAA91
@@ -4775,7 +4868,11 @@ SMB3_BG11Cmd_00:
   JSR SMB3_BGMap_CopyRowFromList        ; $2AAAFB
   SEP.b #$10                            ; $2AAAFE
   RTS                                   ; $2AAB00
-  incbin "!baserom":$152B01..$152B8D    ; $2AAB01-$2AAB8C (140 bytes)
+DATA_2AAB01:
+  incbin "!baserom":$152B01..$152B0C    ; $2AAB01-$2AAB0B (11 bytes)  read by $2A:AAED (emulator), $2A:AB01-$2A:AB0B
+  incbin "!baserom":$152B0C..$152B0D    ; $2AAB0C-$2AAB0C (1 bytes)
+DATA_2AAB0D:
+  incbin "!baserom":$152B0D..$152B8D    ; $2AAB0D-$2AAB8C (128 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:AB0D-$2A:AB8C
 SMB3_BG11Cmd_01:
   REP.b #$10                            ; $2AAB8D
   LDX.b $00                             ; $2AAB8F
@@ -5051,7 +5148,8 @@ SMB3_BGMap_CopyRowFromList30:
   CPY.w #$0030                          ; $2AAD9D
   BNE SMB3_BGMap_CopyRowFromList30      ; $2AADA0
   RTS                                   ; $2AADA2
-  incbin "!baserom":$152DA3..$152E0F    ; $2AADA3-$2AAE0E (108 bytes)
+DATA_2AADA3:
+  incbin "!baserom":$152DA3..$152E0F    ; $2AADA3-$2AAE0E (108 bytes)  read by $2A:AD05, $2A:AD2A, $2A:AD96 (emulator), $2A:ADA3-$2A:AE0E
 
 SMB3_BGMap_DrawColumns5Tall:
   REP.b #$10                            ; $2AAE0F  per list entry: 5-row column $2A:AE71, $D8-1 middle columns $2A:AE76 (wrapping screens), end column $2A:AE7B
@@ -5101,7 +5199,8 @@ CODE_2AAE5C:
   LDX.b $00                             ; $2AAE6C
   SEP.b #$10                            ; $2AAE6E
   RTS                                   ; $2AAE70
-  incbin "!baserom":$152E71..$152E80    ; $2AAE71-$2AAE7F (15 bytes)
+DATA_2AAE71:
+  incbin "!baserom":$152E71..$152E80    ; $2AAE71-$2AAE7F (15 bytes)  read by $2A:AE18, $2A:AE2F, $2A:AE5C (emulator), $2A:AE71-$2A:AE7F
 
 SMB3_XPlus16IncY:
   REP.b #$20                            ; $2AAE80  X += $10, Y++
@@ -5204,7 +5303,8 @@ CODE_2AAF11:
   DEC.b $D8                             ; $2AAF28
   BNE CODE_2AAF0D                       ; $2AAF2A
   RTS                                   ; $2AAF2C
-  incbin "!baserom":$152F2D..$152F39    ; $2AAF2D-$2AAF38 (12 bytes)
+DATA_2AAF2D:
+  incbin "!baserom":$152F2D..$152F39    ; $2AAF2D-$2AAF38 (12 bytes)  read by $2A:AF13 (emulator), $2A:AF2D-$2A:AF38
 SMB3_BG17Cmd_01:
   LDX.b $00                             ; $2AAF39
   LDA.b #$03                            ; $2AAF3B
@@ -5346,7 +5446,8 @@ CODE_2AB017:
   BRA SMB3_BG1BCmd_00                   ; $2AB036
 CODE_2AB038:
   RTS                                   ; $2AB038
-  incbin "!baserom":$153039..$153064    ; $2AB039-$2AB063 (43 bytes)
+DATA_2AB039:
+  incbin "!baserom":$153039..$153064    ; $2AB039-$2AB063 (43 bytes)  read by $2A:B019 (emulator), $2A:B039-$2A:B063
 SMB3_BG1BCmd_01:
   LDA.b #$15                            ; $2AB064
   STA.b $02                             ; $2AB066
@@ -5666,7 +5767,8 @@ CODE_2AB292:
 CODE_2AB2A0:
   SEP.b #$10                            ; $2AB2A0
   RTS                                   ; $2AB2A2
-  incbin "!baserom":$1532A3..$1532B3    ; $2AB2A3-$2AB2B2 (16 bytes)
+DATA_2AB2A3:
+  incbin "!baserom":$1532A3..$1532B3    ; $2AB2A3-$2AB2B2 (16 bytes)  read by $2A:B268, $2A:B26D (emulator), $2A:B2A3-$2A:B2B2
 SMB3_BGBuilder_1F:
   SEP.b #$10                            ; $2AB2B3
   LDX.b #$F0                            ; $2AB2B5
@@ -5733,7 +5835,8 @@ SMB3_BG1FCmd_04:
   JSR SMB3_BGMap_CopyTwoRowsFromLists   ; $2AB323
   SEP.b #$10                            ; $2AB326
   RTS                                   ; $2AB328
-  incbin "!baserom":$153329..$153331    ; $2AB329-$2AB330 (8 bytes)
+DATA_2AB329:
+  incbin "!baserom":$153329..$153331    ; $2AB329-$2AB330 (8 bytes)  read by $2A:A97F, $2A:A984 (emulator), $2A:B329-$2A:B330
 SMB3_BG1FCmd_05:
   REP.b #$30                            ; $2AB331
   LDA.w #$B345                          ; $2AB333
@@ -5744,7 +5847,8 @@ SMB3_BG1FCmd_05:
   JSR SMB3_BGMap_CopyTwoColumnsFromLists; $2AB33F
   SEP.b #$10                            ; $2AB342
   RTS                                   ; $2AB344
-  incbin "!baserom":$153345..$15334D    ; $2AB345-$2AB34C (8 bytes)
+DATA_2AB345:
+  incbin "!baserom":$153345..$15334D    ; $2AB345-$2AB34C (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:B345-$2A:B34C
 SMB3_BG1FCmd_06:
   REP.b #$10                            ; $2AB34D
   LDX.b $00                             ; $2AB34F
@@ -5785,7 +5889,8 @@ CODE_2AB391:
   JSR SMB3_BGMap_CopyTwoColumnsFromLists; $2AB393
   SEP.b #$10                            ; $2AB396
   RTS                                   ; $2AB398
-  incbin "!baserom":$153399..$1533A1    ; $2AB399-$2AB3A0 (8 bytes)
+DATA_2AB399:
+  incbin "!baserom":$153399..$1533A1    ; $2AB399-$2AB3A0 (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:B399-$2A:B3A0
 SMB3_BGBuilder_20:
   LDA.w $0213                           ; $2AB3A1
   BEQ CODE_2AB3B1                       ; $2AB3A4
@@ -5898,7 +6003,8 @@ CODE_2AB45D:
   DEC.b $D8                             ; $2AB46D
   BNE SMB3_BG22Cmd_02                   ; $2AB46F
   RTS                                   ; $2AB471
-  incbin "!baserom":$153472..$15348E    ; $2AB472-$2AB48D (28 bytes)
+DATA_2AB472:
+  incbin "!baserom":$153472..$15348E    ; $2AB472-$2AB48D (28 bytes)  read by $2A:B445, $2A:B44E (emulator), $2A:B472-$2A:B48D
 
 SMB3_DrawInitialBGColumns:
   LDA.w $0350                           ; $2AB48E  if $0350: ($12: $22:E576) columns from $0212/$0213 built by SMB3_BuildBGColumn and DMAed
@@ -5989,7 +6095,8 @@ CODE_2AB53A:
   STZ.w $0249                           ; $2AB542
 CODE_2AB545:
   RTL                                   ; $2AB545
-  incbin "!baserom":$153546..$1535B5    ; $2AB546-$2AB5B4 (111 bytes)
+SMB3_BGMetatilePtrs:
+  incbin "!baserom":$153546..$1535B5    ; $2AB546-$2AB5B4 (111 bytes)  3-byte pointers for background $0350 = 1-37 (entry 0 overlaps the RTL at $2A:B545), read at $2A:852B/$2A:B5CB/$2A:B6C5; ends at code $2A:B5B5
 
 SMB3_BuildBGColumn:
   PHB                                   ; $2AB5B5  column $0249/$024B of the BG map into the $7F2000 column buffer
@@ -6242,7 +6349,7 @@ SMB3_LvlGen_TS03V_4F:
   RTL                                   ; $2AB777
 DATA_2AB778:
 ; data, 4 bytes (extent guessed); from read at $2AB766
-  incbin "!baserom":$153778..$15377C    ; $2AB778-$2AB77B (4 bytes)
+  incbin "!baserom":$153778..$15377C    ; $2AB778-$2AB77B (4 bytes)  read at $2A:B766; emulator reads ($2A:B766) reach +3
 SMB3_LvlGen_TS04V_37:
   LDY.w $0700                           ; $2AB77C
   LDA.b #$23                            ; $2AB77F
@@ -6269,9 +6376,9 @@ SMB3_LvlGen_TS03V_50:
   TAX                                   ; $2AB7A4
   CPX.b #$08                            ; $2AB7A5
   BEQ CODE_2AB7C6                       ; $2AB7A7
-  LDA.w DATA_2AB7EF,x                   ; $2AB7A9
+  LDA.w SMB3_TS3SlopeTileTable,x        ; $2AB7A9
   STA.b $03                             ; $2AB7AC
-  LDA.w DATA_2AB7F9,x                   ; $2AB7AE
+  LDA.w SMB3_TS3SlopeAttrTable,x        ; $2AB7AE
   STA.b $DB                             ; $2AB7B1
   LDY.w $0700                           ; $2AB7B3
 CODE_2AB7B6:
@@ -6304,30 +6411,52 @@ CODE_2AB7D0:
 CODE_2AB7ED:
   PLB                                   ; $2AB7ED
   RTL                                   ; $2AB7EE
-DATA_2AB7EF:
+SMB3_TS3SlopeTileTable:
 ; data, 10 bytes (extent guessed); from read at $2AB7A9
-  incbin "!baserom":$1537EF..$1537F9    ; $2AB7EF-$2AB7F8 (10 bytes)
-DATA_2AB7F9:
+  incbin "!baserom":$1537EF..$1537F9    ; $2AB7EF-$2AB7F8 (10 bytes)  tile per object-id low nibble ($0706 & $0F, 0-9), read at $2A:B7A9; next table at +10
+SMB3_TS3SlopeAttrTable:
 ; data, 490 bytes (extent guessed); from read at $2AB7AE
-  incbin "!baserom":$1537F9..$1539E3    ; $2AB7F9-$2AB9E2 (490 bytes)
-DATA_2AB9E3:
+  incbin "!baserom":$1537F9..$153803    ; $2AB7F9-$2AB802 (10 bytes)  attribute per object-id low nibble, read at $2A:B7AE; the tile blocks start at +10
+SMB3_TilesetBlockTiles:
+  incbin "!baserom":$153803..$1539E3    ; $2AB803-$2AB9E2 (480 bytes)  5 blocks of 6 rows x 16 tiles, reached through SMB3_TilesetBlockTilePtrs, copied by $23:AA27 (6 x 16 bytes)
+SMB3_TilesetBlockTilePtrs:
 ; data, 14 bytes (extent guessed); from read at $23AA0F
-  incbin "!baserom":$1539E3..$1539F1    ; $2AB9E3-$2AB9F0 (14 bytes)
-DATA_2AB9F1:
+  incbin "!baserom":$1539E3..$1539F1    ; $2AB9E3-$2AB9F0 (14 bytes)  7 words, index = position of $070A in $2A:B9F1 (X 0-6) * 2, read at $23:AA0F
+SMB3_TilesetBlockTilesets:
 ; data, 487 bytes (extent guessed); from read at $23AA02
-  incbin "!baserom":$1539F1..$153BD8    ; $2AB9F1-$2ABBD7 (487 bytes)
-DATA_2ABBD8:
-; data, 9854 bytes (extent guessed); from read at $23AA14
-  incbin "!baserom":$153BD8..$156256    ; $2ABBD8-$2AE255 (9854 bytes)
-DATA_2AE256:
+  incbin "!baserom":$1539F1..$1539F8    ; $2AB9F1-$2AB9F7 (7 bytes)  tilesets searched X = 6..1 at $23:AA02 (no match = 0)
+SMB3_TilesetBlockAttrs:
+  incbin "!baserom":$1539F8..$153BD8    ; $2AB9F8-$2ABBD7 (480 bytes)  5 blocks of 6 x 16 attribute bytes, reached through $2A:BBD8, copied by $23:AA2D
+SMB3_TilesetBlockAttrPtrs:
+; data, 50 bytes (extent guessed); from read at $23AA14
+  incbin "!baserom":$153BD8..$153BE6    ; $2ABBD8-$2ABBE5 (14 bytes)  7 words, same index as $2A:B9E3, read at $23:AA14
+SMB3_ReelGame_VRAMLists:
+  incbin "!baserom":$153BE6..$153C0A    ; $2ABBE6-$2ABC09 (36 bytes)  lists of 6, 5 and 7 VRAM addresses reached through $2A:815E/$2A:82B2, read by SMB3_Write2x2TilesAtList ($2A:8289)
+SMB3_UnusedWaveTable:
+; data, 9804 bytes (extent guessed); from read at $2A8438
+  incbin "!baserom":$153C0A..$153D0A    ; $2ABC0A-$2ABD09 (256 bytes)  128 words read only by the unreferenced routine at $2A:841D (LDA $2ABC0A,x, X = $0249 & $FE)
+  incbin "!baserom":$153D0A..$153D10    ; $2ABD0A-$2ABD0F (6 bytes)
+SMB3_BGMetatiles:
+  incbin "!baserom":$153D10..$155C80    ; $2ABD10-$2ADC7F (8048 bytes)  8-byte background blocks reached through $2A:B546 (23 set starts $2A:BD10-$2A:DC68), read by $2A:B623/$2A:8576/$2A:B71B; emulator read 7856 of the bytes up to $2A:DC77; ends at the BG map streams
+SMB3_BGMapStreams:
+  incbin "!baserom":$155C80..$156256    ; $2ADC80-$2AE255 (1494 bytes)  30 streams reached through $2A:8D47 (2 header bytes, then parsed by the builders at $2A:8E08), back to back from $2A:DC80 to $2A:E255; the emulator read 1490 of these bytes
+SMB3_WorldMapTilePtrs:
 ; data, 3163 bytes (extent guessed); from read at $29BE53
-  incbin "!baserom":$156256..$156EB1    ; $2AE256-$2AEEB0 (3163 bytes)
-DATA_2AEEB1:
+  incbin "!baserom":$156256..$156268    ; $2AE256-$2AE267 (18 bytes)  9 words indexed by world $0727 * 2, read at $29:BE53 (bank $2A)
+SMB3_WorldMapTiles:
+  incbin "!baserom":$156268..$156DB1    ; $2AE268-$2AEDB0 (2889 bytes)  9 streams of $90-byte map screens ended by $FF, read by $29:BE62; parse back to back to $2A:EDB0
+SMB3_EndingPalettes:
+  incbin "!baserom":$156DB1..$156EB1    ; $2AEDB1-$2AEEB0 (256 bytes)  8 x 32-byte palettes, pointers at $20:C96F, copied to $1320 by $20:C8CD
+SMB3_EndingTileRowsA:
 ; data, 384 bytes (extent guessed); from read at $20C8F2
-  incbin "!baserom":$156EB1..$157031    ; $2AEEB1-$2AF030 (384 bytes)
-DATA_2AF031:
+  incbin "!baserom":$156EB1..$157031    ; $2AEEB1-$2AF030 (384 bytes)  8 steps x $30 bytes copied to $7F:9000+X by $20:C8F2 ($A0 = 8..1, X advances by $30 from 0)
+SMB3_EndingTileRowsB:
 ; data, 1999 bytes (extent guessed); from read at $20C8F9
-  incbin "!baserom":$157031..$157800    ; $2AF031-$2AF7FF (1999 bytes)
+  incbin "!baserom":$157031..$1571B1    ; $2AF031-$2AF1B0 (384 bytes)  same steps, copied to $7F:9200+X by $20:C8F9
+SMB3_TitleMenuStripe:
+  incbin "!baserom":$1571B1..$1577B6    ; $2AF1B1-$2AF7B5 (1541 bytes)  title/menu screen stripe (read in the title and battle-menu runs; its pointer is computed) for SMB3_DMAStripeToVRAM ($29:E8AB): headers + data, ends with $FF at $2A:F7B5 (parsed; read by $29:E8B5-$29:E949 in the emulator)
+DATA_2AF7B6:
+  incbin "!baserom":$1577B6..$157800    ; $2AF7B6-$2AF7FF (74 bytes)  74 bytes of $FF filler up to $2A:F800
 
 SMB3_SetupWindowRegsA:
   PHB                                   ; $2AF800  $0200-$0202 (window select shadows of $2123-$2125)
@@ -6369,7 +6498,7 @@ CODE_2AF856:
   BRL SMB3_WindowSetupClear0209_020B    ; $2AF856
 DATA_2AF859:
 ; bin, 7 bytes (extent guessed); from DMA at $20CC28
-  incbin "!baserom":$157859..$157860    ; $2AF859-$2AF85F (7 bytes)
+  incbin "!baserom":$157859..$157860    ; $2AF859-$2AF85F (7 bytes)  read by $20:8037, $20:8041, $20:8044 ... (emulator), $2A:F859-$2A:F866
 DATA_2AF860:
 ; bin, 7 bytes (extent guessed); from DMA at $20CC28
   incbin "!baserom":$157860..$157867    ; $2AF860-$2AF866 (7 bytes)
@@ -6528,7 +6657,9 @@ CODE_2AF9A2:
   PLB                                   ; $2AF9A2
 CODE_2AF9A3:
   RTL                                   ; $2AF9A3
-  incbin "!baserom":$1579A4..$1579A9    ; $2AF9A4-$2AF9A8 (5 bytes)
+DATA_2AF9A4:
+  incbin "!baserom":$1579A4..$1579A7    ; $2AF9A4-$2AF9A6 (3 bytes)  read by $2A:F9CC (emulator), $2A:F9A4-$2A:F9A6
+  incbin "!baserom":$1579A7..$1579A9    ; $2AF9A7-$2AF9A8 (2 bytes)
 
 SMB3_SetupWindowRegsB:
   PHB                                   ; $2AF9A9
@@ -6906,10 +7037,11 @@ CODE_2AFC71:
   RTL                                   ; $2AFC73
 DATA_2AFC74:
 ; data, 1 bytes (extent guessed); from read at $2AFD0F
-  incbin "!baserom":$157C74..$157C75    ; $2AFC74-$2AFC74 (1 bytes)
+  incbin "!baserom":$157C74..$157C75    ; $2AFC74-$2AFC74 (1 bytes)  read at $2A:FD0F; emulator reads ($2A:FD0F) reach +0
 DATA_2AFC75:
 ; data, 53 bytes (extent guessed); from read at $2AFD18
-  incbin "!baserom":$157C75..$157CAA    ; $2AFC75-$2AFCA9 (53 bytes)
+  incbin "!baserom":$157C75..$157CA9    ; $2AFC75-$2AFCA8 (52 bytes)  read at $2A:FD18; emulator reads ($2A:FD0F, $2A:FD18) reach +51
+  incbin "!baserom":$157CA9..$157CAA    ; $2AFCA9-$2AFCA9 (1 bytes)
 
 SMB3_InitWindowAroundMapPlayer:
   PHB                                   ; $2AFCAA  centre from map player Y $43,x
@@ -7073,7 +7205,7 @@ CODE_2AFE04:
   RTL                                   ; $2AFE3E
 DATA_2AFE3F:
 ; data, 36 bytes (extent guessed); from read at $2AFE65
-  incbin "!baserom":$157E3F..$157E63    ; $2AFE3F-$2AFE62 (36 bytes)
+  incbin "!baserom":$157E3F..$157E63    ; $2AFE3F-$2AFE62 (36 bytes)  read at $2A:FE65; emulator reads ($2A:FE65) reach +35
 
 SMB3_LoadFixedSprites0900:
   LDX.b #$23                            ; $2AFE63  36 bytes $2A:FE3F -> OAM $0900, clears hi-table bytes $0A60-$0A68

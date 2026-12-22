@@ -13,7 +13,10 @@ org $268000
 ;===========================================================================
 ; Module 4 (Super Mario Bros. 3) - bank $26
 ;===========================================================================
-  incbin "!baserom":$130000..$130830    ; $268000-$26882F (2096 bytes)
+SMB3_Map16_TS02:
+  incbin "!baserom":$130000..$130828    ; $268000-$268827 (2088 bytes)  tileset 2 blocks (261 x 8), read at $20:9E0D
+SMB3_TilesetParams_02:
+  incbin "!baserom":$130828..$130830    ; $268828-$26882F (8 bytes)  copied to $1E96 by $20:9667
 SMB3_FillLevelBG_TS02:
   LDX.b #$00                            ; $268830
 CODE_268832:
@@ -58,7 +61,8 @@ CODE_268872:
   RTL                                   ; $268888
 DATA_268889:
 ; data, 8 bytes (extent guessed); from read at $2688A3
-  incbin "!baserom":$130889..$130891    ; $268889-$268890 (8 bytes)
+  incbin "!baserom":$130889..$13088D    ; $268889-$26888C (4 bytes)  read at $26:88A3; emulator reads ($26:88A3) reach +3
+  incbin "!baserom":$13088D..$130891    ; $26888D-$268890 (4 bytes)
 SMB3_LvlObjVar_TS02:
   LDA.b $0E                             ; $268891
   AND.b #$E0                            ; $268893
@@ -285,13 +289,13 @@ SMB3_LvlGen_TS02V_09:
   BEQ CODE_268A8B                       ; $268A81
 DATA_268A83:
 ; data, 2 bytes (extent guessed); from read at $268A95
-  incbin "!baserom":$130A83..$130A85    ; $268A83-$268A84 (2 bytes)
+  incbin "!baserom":$130A83..$130A85    ; $268A83-$268A84 (2 bytes)  read at $26:8A95; emulator reads ($26:8A95) reach +1
 DATA_268A85:
 ; data, 2 bytes (extent guessed); from read at $268A9E
-  incbin "!baserom":$130A85..$130A87    ; $268A85-$268A86 (2 bytes)
+  incbin "!baserom":$130A85..$130A87    ; $268A85-$268A86 (2 bytes)  read at $26:8A9E; emulator reads ($26:8A9E) reach +1
 DATA_268A87:
 ; data, 2 bytes (extent guessed); from read at $268AB0
-  incbin "!baserom":$130A87..$130A89    ; $268A87-$268A88 (2 bytes)
+  incbin "!baserom":$130A87..$130A89    ; $268A87-$268A88 (2 bytes)  read at $26:8AB0; emulator reads ($26:8AB0) reach +1
 SMB3_LvlGen_TS02V_0A:
   LDX.b #$01                            ; $268A89
 CODE_268A8B:
@@ -320,7 +324,7 @@ SMB3_LvlGen_TS02V_39:
   BNE CODE_268AC3                       ; $268ABD
 DATA_268ABF:
 ; data, 2 bytes (extent guessed); from read at $268ACA
-  incbin "!baserom":$130ABF..$130AC1    ; $268ABF-$268AC0 (2 bytes)
+  incbin "!baserom":$130ABF..$130AC1    ; $268ABF-$268AC0 (2 bytes)  read at $26:8ACA; emulator reads ($26:8ACA) reach +1
 SMB3_LvlGen_TS02V_0D:
   LDX.b #$00                            ; $268AC1
 CODE_268AC3:
@@ -398,7 +402,7 @@ SMB3_LvlGen_TS02V_0B:
   BEQ CODE_268B4D                       ; $268B47
 DATA_268B49:
 ; data, 2 bytes (extent guessed); from read at $268B57
-  incbin "!baserom":$130B49..$130B4B    ; $268B49-$268B4A (2 bytes)
+  incbin "!baserom":$130B49..$130B4B    ; $268B49-$268B4A (2 bytes)  read at $26:8B57; emulator reads ($26:8B57) reach +1
 SMB3_LvlGen_TS02V_0C:
   LDX.b #$01                            ; $268B4B
 CODE_268B4D:
@@ -517,7 +521,7 @@ SMB3_LvlGen_TS02F_05:
   RTL                                   ; $268C1C
 DATA_268C1D:
 ; data, 4 bytes (extent guessed); from read at $268C26
-  incbin "!baserom":$130C1D..$130C21    ; $268C1D-$268C20 (4 bytes)
+  incbin "!baserom":$130C1D..$130C21    ; $268C1D-$268C20 (4 bytes)  read at $26:8C26; emulator reads ($26:8C26) reach +3
 SMB3_LvlGen_TS02F_07:
   LDX.b #$00                            ; $268C21
   LDY.w $0700                           ; $268C23
@@ -640,7 +644,11 @@ LEVEL_26A051:
 LEVEL_26A251:
 ; level, 392 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$132251..$1323D9    ; $26A251-$26A3D8 (392 bytes)
-  incbin "!baserom":$1323D9..$133028    ; $26A3D9-$26B027 (3151 bytes)
+  incbin "!baserom":$1323D9..$132800    ; $26A3D9-$26A7FF (1063 bytes)
+SMB3_Map16_TS10:
+  incbin "!baserom":$132800..$133020    ; $26A800-$26B01F (2080 bytes)  tileset 10 blocks (260 x 8), read at $20:9E0D
+SMB3_TilesetParams_10:
+  incbin "!baserom":$133020..$133028    ; $26B020-$26B027 (8 bytes)  copied by $20:9667
 SMB3_FillLevelBG_TS10:
   LDX.b #$00                            ; $26B028
 CODE_26B02A:
@@ -653,7 +661,8 @@ CODE_26B02A:
   RTL                                   ; $26B03C
 DATA_26B03D:
 ; data, 8 bytes (extent guessed); from read at $26B057
-  incbin "!baserom":$13303D..$133045    ; $26B03D-$26B044 (8 bytes)
+  incbin "!baserom":$13303D..$133041    ; $26B03D-$26B040 (4 bytes)  read at $26:B057; emulator reads ($26:B057) reach +3
+  incbin "!baserom":$133041..$133045    ; $26B041-$26B044 (4 bytes)
 SMB3_LvlObjVar_TS10:
   LDA.b $0E                             ; $26B045
   AND.b #$E0                            ; $26B047
@@ -796,16 +805,16 @@ DATA_26B121:
   dl SMB3_LvlGen_TS10F_31               ; $26B1B7
 DATA_26B1BA:
 ; data, 2 bytes (extent guessed); from read at $26B1CE
-  incbin "!baserom":$1331BA..$1331BC    ; $26B1BA-$26B1BB (2 bytes)
+  incbin "!baserom":$1331BA..$1331BC    ; $26B1BA-$26B1BB (2 bytes)  read at $26:B1CE; emulator reads ($26:B1CE) reach +1
 DATA_26B1BC:
 ; data, 2 bytes (extent guessed); from read at $26B1DC
-  incbin "!baserom":$1331BC..$1331BE    ; $26B1BC-$26B1BD (2 bytes)
+  incbin "!baserom":$1331BC..$1331BE    ; $26B1BC-$26B1BD (2 bytes)  read at $26:B1DC; emulator reads ($26:B1DC) reach +1
 DATA_26B1BE:
 ; data, 2 bytes (extent guessed); from read at $26B1EA
-  incbin "!baserom":$1331BE..$1331C0    ; $26B1BE-$26B1BF (2 bytes)
+  incbin "!baserom":$1331BE..$1331C0    ; $26B1BE-$26B1BF (2 bytes)  read at $26:B1EA; emulator reads ($26:B1EA) reach +1
 DATA_26B1C0:
 ; data, 2 bytes (extent guessed); from read at $26B1F8
-  incbin "!baserom":$1331C0..$1331C2    ; $26B1C0-$26B1C1 (2 bytes)
+  incbin "!baserom":$1331C0..$1331C2    ; $26B1C0-$26B1C1 (2 bytes)  read at $26:B1F8; emulator reads ($26:B1F8) reach +1
 SMB3_LvlGen_TS10V_00:
   LDA.w $0706                           ; $26B1C2
   AND.b #$0F                            ; $26B1C5
@@ -912,16 +921,16 @@ CODE_26B25A:
   RTL                                   ; $26B27E
 DATA_26B27F:
 ; data, 2 bytes (extent guessed); from read at $26B29F
-  incbin "!baserom":$13327F..$133281    ; $26B27F-$26B280 (2 bytes)
+  incbin "!baserom":$13327F..$133281    ; $26B27F-$26B280 (2 bytes)  read at $26:B29F; emulator reads ($26:B29F) reach +1
 DATA_26B281:
 ; data, 2 bytes (extent guessed); from read at $26B2B4
-  incbin "!baserom":$133281..$133283    ; $26B281-$26B282 (2 bytes)
+  incbin "!baserom":$133281..$133283    ; $26B281-$26B282 (2 bytes)  read at $26:B2B4; emulator reads ($26:B2B4) reach +1
 DATA_26B283:
 ; data, 2 bytes (extent guessed); from read at $26B2C9
-  incbin "!baserom":$133283..$133285    ; $26B283-$26B284 (2 bytes)
+  incbin "!baserom":$133283..$133285    ; $26B283-$26B284 (2 bytes)  read at $26:B2C9; emulator reads ($26:B2C9) reach +1
 DATA_26B285:
 ; data, 2 bytes (extent guessed); from read at $26B2DE
-  incbin "!baserom":$133285..$133287    ; $26B285-$26B286 (2 bytes)
+  incbin "!baserom":$133285..$133287    ; $26B285-$26B286 (2 bytes)  read at $26:B2DE; emulator reads ($26:B2DE) reach +1
 SMB3_LvlGen_TS10V_05:
   LDA.b $2E                             ; $26B287
   STA.b $00                             ; $26B289
@@ -1184,10 +1193,10 @@ CODE_26B426:
   RTL                                   ; $26B435
 DATA_26B436:
 ; data, 2 bytes (extent guessed); from read at $26B452
-  incbin "!baserom":$133436..$133438    ; $26B436-$26B437 (2 bytes)
+  incbin "!baserom":$133436..$133438    ; $26B436-$26B437 (2 bytes)  read at $26:B452; emulator reads ($26:B452) reach +1
 DATA_26B438:
 ; data, 2 bytes (extent guessed); from read at $26B460
-  incbin "!baserom":$133438..$13343A    ; $26B438-$26B439 (2 bytes)
+  incbin "!baserom":$133438..$13343A    ; $26B438-$26B439 (2 bytes)  read at $26:B460; emulator reads ($26:B460) reach +1
 SMB3_LvlGen_TS10V_2F:
   LDA.b $2E                             ; $26B43A
   STA.b $00                             ; $26B43C
@@ -1220,13 +1229,13 @@ CODE_26B46E:
   RTL                                   ; $26B476
 DATA_26B477:
 ; data, 3 bytes (extent guessed); from read at $26B49C
-  incbin "!baserom":$133477..$13347A    ; $26B477-$26B479 (3 bytes)
+  incbin "!baserom":$133477..$13347A    ; $26B477-$26B479 (3 bytes)  read at $26:B49C; emulator reads ($26:B49C) reach +2
 DATA_26B47A:
 ; data, 3 bytes (extent guessed); from read at $26B4A5
-  incbin "!baserom":$13347A..$13347D    ; $26B47A-$26B47C (3 bytes)
+  incbin "!baserom":$13347A..$13347D    ; $26B47A-$26B47C (3 bytes)  read at $26:B4A5; emulator reads ($26:B4A5) reach +2
 DATA_26B47D:
 ; data, 3 bytes (extent guessed); from read at $26B4B3
-  incbin "!baserom":$13347D..$133480    ; $26B47D-$26B47F (3 bytes)
+  incbin "!baserom":$13347D..$133480    ; $26B47D-$26B47F (3 bytes)  read at $26:B4B3; emulator reads ($26:B4B3) reach +2
 SMB3_LvlGen_TS10V_31:
   LDA.b $2E                             ; $26B480
   STA.b $00                             ; $26B482
@@ -1267,13 +1276,13 @@ CODE_26B4C7:
   RTL                                   ; $26B4C9
 DATA_26B4CA:
 ; data, 3 bytes (extent guessed); from read at $26B4E6
-  incbin "!baserom":$1334CA..$1334CD    ; $26B4CA-$26B4CC (3 bytes)
+  incbin "!baserom":$1334CA..$1334CD    ; $26B4CA-$26B4CC (3 bytes)  read at $26:B4E6; emulator reads ($26:B4E6) reach +2
 DATA_26B4CD:
 ; data, 3 bytes (extent guessed); from read at $26B4EF
-  incbin "!baserom":$1334CD..$1334D0    ; $26B4CD-$26B4CF (3 bytes)
+  incbin "!baserom":$1334CD..$1334D0    ; $26B4CD-$26B4CF (3 bytes)  read at $26:B4EF; emulator reads ($26:B4EF) reach +2
 DATA_26B4D0:
 ; data, 3 bytes (extent guessed); from read at $26B4FD
-  incbin "!baserom":$1334D0..$1334D3    ; $26B4D0-$26B4D2 (3 bytes)
+  incbin "!baserom":$1334D0..$1334D3    ; $26B4D0-$26B4D2 (3 bytes)  read at $26:B4FD; emulator reads ($26:B4FD) reach +2
 SMB3_LvlGen_TS10V_30:
   JSR SMB3_LvlGenReadParam_TS10         ; $26B4D3
   LDA.w $0706                           ; $26B4D6
@@ -1309,7 +1318,7 @@ CODE_26B511:
   RTL                                   ; $26B513
 DATA_26B514:
 ; data, 10 bytes (extent guessed); from read at $26B524
-  incbin "!baserom":$133514..$13351E    ; $26B514-$26B51D (10 bytes)
+  incbin "!baserom":$133514..$13351E    ; $26B514-$26B51D (10 bytes)  read at $26:B524; emulator reads ($26:B524) reach +9
 SMB3_LvlGenPutTile_26B514:
   LDX.w $0706                           ; $26B51E  [$2E],$0700 = $26:B514[$0706]
   LDY.w $0700                           ; $26B521
@@ -1318,7 +1327,7 @@ SMB3_LvlGenPutTile_26B514:
   RTL                                   ; $26B52A
 DATA_26B52B:
 ; data, 24 bytes (extent guessed); from read at $26B559
-  incbin "!baserom":$13352B..$133543    ; $26B52B-$26B542 (24 bytes)
+  incbin "!baserom":$13352B..$133543    ; $26B52B-$26B542 (24 bytes)  read at $26:B559; emulator reads ($26:B559) reach +23
 SMB3_LvlGen_TS10F_0A:
   LDX.b #$00                            ; $26B543
   JMP SMB3_LvlGen_TS10F_0B_Body         ; $26B545
@@ -1363,10 +1372,10 @@ SMB3_LvlGen_TS10F_0E:
   JMP SMB3_LvlGen_TS10F_Block2x2        ; $26B583
 DATA_26B586:
 ; data, 2 bytes (extent guessed); from read at $26B594
-  incbin "!baserom":$133586..$133588    ; $26B586-$26B587 (2 bytes)
+  incbin "!baserom":$133586..$133588    ; $26B586-$26B587 (2 bytes)  read at $26:B594; emulator reads ($26:B594) reach +1
 DATA_26B588:
 ; data, 2 bytes (extent guessed); from read at $26B59E
-  incbin "!baserom":$133588..$13358A    ; $26B588-$26B589 (2 bytes)
+  incbin "!baserom":$133588..$13358A    ; $26B588-$26B589 (2 bytes)  read at $26:B59E; emulator reads ($26:B59E) reach +1
 SMB3_LvlGen_TS10F_2A:
   LDY.w $0700                           ; $26B58A
   LDA.w $0706                           ; $26B58D
@@ -1417,10 +1426,10 @@ CODE_26B5E1:
   RTL                                   ; $26B5E5
 DATA_26B5E6:
 ; data, 2 bytes (extent guessed); from read at $26B602
-  incbin "!baserom":$1335E6..$1335E8    ; $26B5E6-$26B5E7 (2 bytes)
+  incbin "!baserom":$1335E6..$1335E8    ; $26B5E6-$26B5E7 (2 bytes)  read at $26:B602, $26:B646; emulator reads ($26:B602, $26:B646) reach +1
 DATA_26B5E8:
 ; data, 2 bytes (extent guessed); from read at $26B609
-  incbin "!baserom":$1335E8..$1335EA    ; $26B5E8-$26B5E9 (2 bytes)
+  incbin "!baserom":$1335E8..$1335EA    ; $26B5E8-$26B5E9 (2 bytes)  read at $26:B609, $26:B638; emulator reads ($26:B609, $26:B638) reach +1
 SMB3_LvlGen_TS10V_34:
   LDA.b $2E                             ; $26B5EA
   STA.b $00                             ; $26B5EC
@@ -1528,7 +1537,7 @@ SMB3_LvlGen_TS10F_2C:
   JMP SMB3_LvlGen_TS10F_2C_Block        ; $26B6A5
 DATA_26B6A8:
 ; data, 95 bytes (extent guessed); from read at $26B718
-  incbin "!baserom":$1336A8..$133707    ; $26B6A8-$26B706 (95 bytes)
+  incbin "!baserom":$1336A8..$133707    ; $26B6A8-$26B706 (95 bytes)  read at $26:B718; emulator reads ($26:B718) reach +94
 SMB3_LvlGen_TS10F_2D:
   LDX.b #$23                            ; $26B707
 
@@ -1558,7 +1567,7 @@ CODE_26B72A:
   RTL                                   ; $26B732
 DATA_26B733:
 ; data, 125 bytes (extent guessed); from read at $26B7C1
-  incbin "!baserom":$133733..$1337B0    ; $26B733-$26B7AF (125 bytes)
+  incbin "!baserom":$133733..$1337B0    ; $26B733-$26B7AF (125 bytes)  read at $26:B7C1; emulator reads ($26:B7C1) reach +124
 SMB3_LvlGen_TS10F_2E:
   LDA.b $2E                             ; $26B7B0
   STA.b $00                             ; $26B7B2
@@ -1588,7 +1597,7 @@ SMB3_LvlGen_TS10F_2F:
   JMP SMB3_LvlGen_TS10F_2F_2F30Store    ; $26B7DE
 DATA_26B7E1:
 ; data, 2 bytes (extent guessed); from read at $26B7E8
-  incbin "!baserom":$1337E1..$1337E3    ; $26B7E1-$26B7E2 (2 bytes)
+  incbin "!baserom":$1337E1..$1337E3    ; $26B7E1-$26B7E2 (2 bytes)  read at $26:B7E8; emulator reads ($26:B7E8) reach +1
 SMB3_LvlGen_TS10F_30:
   LDX.b #$01                            ; $26B7E3
 
@@ -1599,13 +1608,13 @@ SMB3_LvlGen_TS10F_2F_2F30Store:
   RTL                                   ; $26B7EE
 DATA_26B7EF:
 ; data, 30 bytes (extent guessed); from read at $26B82E
-  incbin "!baserom":$1337EF..$13380D    ; $26B7EF-$26B80C (30 bytes)
+  incbin "!baserom":$1337EF..$13380D    ; $26B7EF-$26B80C (30 bytes)  read at $26:B82E; emulator reads ($26:B82E) reach +29
 DATA_26B80D:
 ; data, 2 bytes (extent guessed); from read at $26B826
-  incbin "!baserom":$13380D..$13380F    ; $26B80D-$26B80E (2 bytes)
+  incbin "!baserom":$13380D..$13380F    ; $26B80D-$26B80E (2 bytes)  read at $26:B826; emulator reads ($26:B826) reach +1
 DATA_26B80F:
 ; data, 2 bytes (extent guessed); from read at $26B820
-  incbin "!baserom":$13380F..$133811    ; $26B80F-$26B810 (2 bytes)
+  incbin "!baserom":$13380F..$133811    ; $26B80F-$26B810 (2 bytes)  read at $26:B820; emulator reads ($26:B820) reach +1
 SMB3_LvlGen_TS10F_31:
   LDA.b $2E                             ; $26B811
   STA.b $00                             ; $26B813
@@ -3029,7 +3038,7 @@ CODE_26D417:
   RTS                                   ; $26D41A
 DATA_26D41B:
 ; data, 12 bytes (extent guessed); from read at $26D332
-  incbin "!baserom":$13541B..$135427    ; $26D41B-$26D426 (12 bytes)
+  incbin "!baserom":$13541B..$135427    ; $26D41B-$26D426 (12 bytes)  read at $26:D332; emulator reads ($26:D332) reach +11
 CODE_26D427:
   TYX                                   ; $26D427
   LDA.b $F2,x                           ; $26D428
@@ -4245,7 +4254,8 @@ DATA_26DD9C:
   dw CODE_26F5B5                        ; $26DDA2
 DATA_26DDA4:
 ; data, 54 bytes (extent guessed); from read at $26DD84
-  incbin "!baserom":$135DA4..$135DDA    ; $26DDA4-$26DDD9 (54 bytes)
+  incbin "!baserom":$135DA4..$135DAA    ; $26DDA4-$26DDA9 (6 bytes)  read at $26:DD84; emulator reads ($26:DD84) reach +5
+  incbin "!baserom":$135DAA..$135DDA    ; $26DDAA-$26DDD9 (48 bytes)
 CODE_26DDDA:
   JSR CODE_26DE02                       ; $26DDDA
   TXA                                   ; $26DDDD
@@ -5115,16 +5125,16 @@ CODE_26E4A3:
   RTS                                   ; $26E4A3
 DATA_26E4A4:
 ; data, 5 bytes (extent guessed); from read at $26E458
-  incbin "!baserom":$1364A4..$1364A9    ; $26E4A4-$26E4A8 (5 bytes)
+  incbin "!baserom":$1364A4..$1364A9    ; $26E4A4-$26E4A8 (5 bytes)  read at $26:E458; emulator reads ($26:E458) reach +4
 DATA_26E4A9:
 ; data, 6 bytes (extent guessed); from read at $26E440
   incbin "!baserom":$1364A9..$1364AF    ; $26E4A9-$26E4AE (6 bytes)
 DATA_26E4AF:
 ; data, 5 bytes (extent guessed); from read at $26E44E
-  incbin "!baserom":$1364AF..$1364B4    ; $26E4AF-$26E4B3 (5 bytes)
+  incbin "!baserom":$1364AF..$1364B4    ; $26E4AF-$26E4B3 (5 bytes)  read at $26:E44E; emulator reads ($26:E44E) reach +4
 DATA_26E4B4:
 ; data, 21 bytes (extent guessed); from read at $26E474
-  incbin "!baserom":$1364B4..$1364C9    ; $26E4B4-$26E4C8 (21 bytes)
+  incbin "!baserom":$1364B4..$1364C9    ; $26E4B4-$26E4C8 (21 bytes)  read at $26:E474, $26:F64C; emulator reads ($26:E474, $26:F64C) reach +20
 
 SMB3_BattleMode_ObjStartAnim1A40:
   LDA.w $1802,x                         ; $26E4C9  state 1 only: $1A4D = $0B, $18E9 = 8, $18DA = $30
@@ -7732,73 +7742,78 @@ DATA_26F84C:
   incbin "!baserom":$13784C..$13784E    ; $26F84C-$26F84D (2 bytes)
 DATA_26F84E:
 ; data, 84 bytes (extent guessed); from read at $26F835
-  incbin "!baserom":$13784E..$1378A2    ; $26F84E-$26F8A1 (84 bytes)
+  incbin "!baserom":$13784E..$1378A0    ; $26F84E-$26F89F (82 bytes)  read at $26:F835; emulator reads ($26:F81D, $26:F823, $26:F829 ...) reach +81
+  incbin "!baserom":$1378A0..$1378A2    ; $26F8A0-$26F8A1 (2 bytes)
 DATA_26F8A2:
 ; data, 5 bytes (extent guessed); from read at $26F267
-  incbin "!baserom":$1378A2..$1378A7    ; $26F8A2-$26F8A6 (5 bytes)
+  incbin "!baserom":$1378A2..$1378A7    ; $26F8A2-$26F8A6 (5 bytes)  read at $26:F267; emulator reads ($26:F267) reach +4
 DATA_26F8A7:
 ; data, 4 bytes (extent guessed); from read at $26F281
-  incbin "!baserom":$1378A7..$1378AB    ; $26F8A7-$26F8AA (4 bytes)
+  incbin "!baserom":$1378A7..$1378AB    ; $26F8A7-$26F8AA (4 bytes)  read at $26:F281, $26:F28B; emulator reads ($26:F281, $26:F28B) reach +3
 DATA_26F8AB:
 ; data, 4 bytes (extent guessed); from read at $26F291
-  incbin "!baserom":$1378AB..$1378AF    ; $26F8AB-$26F8AE (4 bytes)
+  incbin "!baserom":$1378AB..$1378AF    ; $26F8AB-$26F8AE (4 bytes)  read at $26:F291; emulator reads ($26:F291) reach +3
 DATA_26F8AF:
 ; data, 4 bytes (extent guessed); from read at $26F297
-  incbin "!baserom":$1378AF..$1378B3    ; $26F8AF-$26F8B2 (4 bytes)
+  incbin "!baserom":$1378AF..$1378B3    ; $26F8AF-$26F8B2 (4 bytes)  read at $26:F297; emulator reads ($26:F297) reach +3
 DATA_26F8B3:
 ; data, 5 bytes (extent guessed); from read at $26F2C3
-  incbin "!baserom":$1378B3..$1378B8    ; $26F8B3-$26F8B7 (5 bytes)
+  incbin "!baserom":$1378B3..$1378B8    ; $26F8B3-$26F8B7 (5 bytes)  read at $26:F2C3; emulator reads ($26:F2C3) reach +4
 DATA_26F8B8:
 ; data, 16 bytes (extent guessed); from read at $26F2FA
-  incbin "!baserom":$1378B8..$1378C8    ; $26F8B8-$26F8C7 (16 bytes)
+  incbin "!baserom":$1378B8..$1378C8    ; $26F8B8-$26F8C7 (16 bytes)  read at $26:F2FA; emulator reads ($26:F2FA) reach +15
 DATA_26F8C8:
 ; data, 16 bytes (extent guessed); from read at $26F304
-  incbin "!baserom":$1378C8..$1378D8    ; $26F8C8-$26F8D7 (16 bytes)
+  incbin "!baserom":$1378C8..$1378D8    ; $26F8C8-$26F8D7 (16 bytes)  read at $26:F304; emulator reads ($26:F304) reach +15
 DATA_26F8D8:
 ; data, 4 bytes (extent guessed); from read at $26F2DE
-  incbin "!baserom":$1378D8..$1378DC    ; $26F8D8-$26F8DB (4 bytes)
+  incbin "!baserom":$1378D8..$1378DC    ; $26F8D8-$26F8DB (4 bytes)  read at $26:F2DE; emulator reads ($26:F2DE) reach +3
 DATA_26F8DC:
 ; data, 84 bytes (extent guessed); from read at $26F2E4
-  incbin "!baserom":$1378DC..$137930    ; $26F8DC-$26F92F (84 bytes)
+  incbin "!baserom":$1378DC..$137930    ; $26F8DC-$26F92F (84 bytes)  read at $26:F2E4; emulator reads ($26:F2E4, $26:F586, $26:F58B) reach +83
 DATA_26F930:
 ; data, 14 bytes (extent guessed); from read at $26F3A8
-  incbin "!baserom":$137930..$13793E    ; $26F930-$26F93D (14 bytes)
+  incbin "!baserom":$137930..$13793E    ; $26F930-$26F93D (14 bytes)  read at $26:F3A8; emulator reads ($26:F3A8) reach +13
 DATA_26F93E:
 ; data, 14 bytes (extent guessed); from read at $26F3A2
-  incbin "!baserom":$13793E..$13794C    ; $26F93E-$26F94B (14 bytes)
+  incbin "!baserom":$13793E..$13794C    ; $26F93E-$26F94B (14 bytes)  read at $26:F3A2; emulator reads ($26:F3A2) reach +13
 DATA_26F94C:
 ; data, 107 bytes (extent guessed); from read at $26F380
-  incbin "!baserom":$13794C..$1379B7    ; $26F94C-$26F9B6 (107 bytes)
+  incbin "!baserom":$13794C..$137954    ; $26F94C-$26F953 (8 bytes)  read at $26:F380, $26:F42A; emulator reads ($26:F380) reach +7
+  incbin "!baserom":$137954..$1379B7    ; $26F954-$26F9B6 (99 bytes)
 DATA_26F9B7:
 ; data, 14 bytes (extent guessed); from read at $26F44A
   incbin "!baserom":$1379B7..$1379C5    ; $26F9B7-$26F9C4 (14 bytes)
 DATA_26F9C5:
 ; data, 74 bytes (extent guessed); from read at $26F450
-  incbin "!baserom":$1379C5..$137A0F    ; $26F9C5-$26FA0E (74 bytes)
+  incbin "!baserom":$1379C5..$1379E3    ; $26F9C5-$26F9E2 (30 bytes)  read at $26:F450; emulator reads ($26:F586) reach +29
+  incbin "!baserom":$1379E3..$1379E7    ; $26F9E3-$26F9E6 (4 bytes)
+DATA_26F9E7:
+  incbin "!baserom":$1379E7..$137A0F    ; $26F9E7-$26FA0E (40 bytes)  read by $26:F58B (emulator), $26:F9E7-$26:FA0E
 DATA_26FA0F:
 ; data, 14 bytes (extent guessed); from read at $26F3CB
   incbin "!baserom":$137A0F..$137A1D    ; $26FA0F-$26FA1C (14 bytes)
 DATA_26FA1D:
 ; data, 14 bytes (extent guessed); from read at $26F3FA
-  incbin "!baserom":$137A1D..$137A2B    ; $26FA1D-$26FA2A (14 bytes)
+  incbin "!baserom":$137A1D..$137A2B    ; $26FA1D-$26FA2A (14 bytes)  read at $26:F3FA; emulator reads ($26:F3FA) reach +13
 DATA_26FA2B:
 ; data, 144 bytes (extent guessed); from read at $26F3C6
-  incbin "!baserom":$137A2B..$137ABB    ; $26FA2B-$26FABA (144 bytes)
+  incbin "!baserom":$137A2B..$137ABB    ; $26FA2B-$26FABA (144 bytes)  read at $26:F3C6, $26:F407; emulator reads ($26:F407, $26:F586, $26:F58B) reach +143
 DATA_26FABB:
 ; data, 224 bytes (extent guessed); from read at $26F50B
-  incbin "!baserom":$137ABB..$137B9B    ; $26FABB-$26FB9A (224 bytes)
+  incbin "!baserom":$137ABB..$137B9B    ; $26FABB-$26FB9A (224 bytes)  read at $26:F50B, $26:F553; emulator reads ($26:F50B, $26:F553, $26:F586 ...) reach +223
 DATA_26FB9B:
 ; data, 14 bytes (extent guessed); from read at $26F4C5
-  incbin "!baserom":$137B9B..$137BA9    ; $26FB9B-$26FBA8 (14 bytes)
+  incbin "!baserom":$137B9B..$137BA9    ; $26FB9B-$26FBA8 (14 bytes)  read at $26:F4C5; emulator reads ($26:F4C5) reach +13
 DATA_26FBA9:
 ; data, 14 bytes (extent guessed); from read at $26F4D1
-  incbin "!baserom":$137BA9..$137BB7    ; $26FBA9-$26FBB6 (14 bytes)
+  incbin "!baserom":$137BA9..$137BB7    ; $26FBA9-$26FBB6 (14 bytes)  read at $26:F4D1; emulator reads ($26:F4D1) reach +13
 DATA_26FBB7:
 ; data, 7 bytes (extent guessed); from read at $26F499
-  incbin "!baserom":$137BB7..$137BBE    ; $26FBB7-$26FBBD (7 bytes)
+  incbin "!baserom":$137BB7..$137BBE    ; $26FBB7-$26FBBD (7 bytes)  read at $26:F499; emulator reads ($26:F499) reach +6
 DATA_26FBBE:
 ; data, 14 bytes (extent guessed); from read at $26F4CB
-  incbin "!baserom":$137BBE..$137BCC    ; $26FBBE-$26FBCB (14 bytes)
+  incbin "!baserom":$137BBE..$137BCC    ; $26FBBE-$26FBCB (14 bytes)  read at $26:F4CB; emulator reads ($26:F4CB) reach +13
 
 CODE_26FBCC:
   PHA                                   ; $26FBCC

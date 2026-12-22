@@ -35,7 +35,7 @@ SMB3_WaitNMI_LoadStripe:
   LDA.b #$22                            ; $208029
   PHA                                   ; $20802B
   PLB                                   ; $20802C
-  LDA.w DATA_228B5C,y                   ; $20802D
+  LDA.w SMB3_StripePtrs,y               ; $20802D
   STA.b $36                             ; $208030
   LDA.w DATA_228B5D,y                   ; $208032
   STA.b $37                             ; $208035
@@ -2475,7 +2475,7 @@ SMB3_UploadStripeNow:
   LDA.b #$22                            ; $2095DE
   PHA                                   ; $2095E0
   PLB                                   ; $2095E1
-  LDA.w DATA_228B5C,y                   ; $2095E2
+  LDA.w SMB3_StripePtrs,y               ; $2095E2
   STA.b $36                             ; $2095E5
   LDA.w DATA_228B5D,y                   ; $2095E7
   STA.b $37                             ; $2095EA
@@ -2492,15 +2492,17 @@ SMB3_UploadStripeNow:
   STA.w $1603                           ; $209603
 CODE_209606:
   RTS                                   ; $209606
-DATA_209607:
+SMB3_TilesetParamPtrs:
 ; data, 1 bytes (extent guessed); from read at $209652
-  incbin "!baserom":$101607..$101608    ; $209607-$209607 (1 bytes)
+  incbin "!baserom":$101607..$101608    ; $209607-$209607 (1 bytes)  19 3-byte pointers by tileset * 3, read at $20:9652-$20:965E
 DATA_209608:
 ; data, 1 bytes (extent guessed); from read at $209658
   incbin "!baserom":$101608..$101609    ; $209608-$209608 (1 bytes)
 DATA_209609:
 ; data, 63 bytes (extent guessed); from read at $20965E
-  incbin "!baserom":$101609..$101648    ; $209609-$209647 (63 bytes)
+  incbin "!baserom":$101609..$101640    ; $209609-$20963F (55 bytes)
+SMB3_TilesetParams_15:
+  incbin "!baserom":$101640..$101648    ; $209640-$209647 (8 bytes)  8 bytes copied by $20:9666 (tilesets 15-17)
 
 SMB3_LoadTilesetParams1E96:
   LDA.w $070A                           ; $209648  copies 8 bytes for tileset $070A (ptr table $20:9607) to $1E96
@@ -2509,7 +2511,7 @@ SMB3_LoadTilesetParams1E96:
   CLC                                   ; $20964E
   ADC.b $00                             ; $20964F
   TAX                                   ; $209651
-  LDA.l DATA_209607,x                   ; $209652
+  LDA.l SMB3_TilesetParamPtrs,x         ; $209652
   STA.b $00                             ; $209656
   LDA.l DATA_209608,x                   ; $209658
   STA.b $01                             ; $20965C
@@ -3357,12 +3359,12 @@ CODE_209D9E:
   STA.w $0707                           ; $209DA0
 CODE_209DA3:
   LDY.w $070A                           ; $209DA3
-  LDA.w DATA_21CE80,y                   ; $209DA6
+  LDA.w SMB3_Map16PtrBank,y             ; $209DA6
   STA.b $08                             ; $209DA9
   LDA.w $070A                           ; $209DAB
   ASL                                   ; $209DAE
   TAY                                   ; $209DAF
-  LDA.w DATA_21CE5A,y                   ; $209DB0
+  LDA.w SMB3_Map16PtrLo,y               ; $209DB0
   STA.b $06                             ; $209DB3
   LDX.w DATA_21CE5B,y                   ; $209DB5
   STX.b $07                             ; $209DB8
@@ -3560,12 +3562,12 @@ CODE_209EDE:
 
 SMB3_GetTilesetTilePtrs:
   LDY.w $070A                           ; $209EFC  $0E = $21:CE80[tileset $070A], $0C/$0D = $21:CE5A[tileset*2], Y = $0A
-  LDA.w DATA_21CE80,y                   ; $209EFF
+  LDA.w SMB3_Map16PtrBank,y             ; $209EFF
   STA.b $0E                             ; $209F02
   LDA.w $070A                           ; $209F04
   ASL                                   ; $209F07
   TAX                                   ; $209F08
-  LDA.w DATA_21CE5A,x                   ; $209F09
+  LDA.w SMB3_Map16PtrLo,x               ; $209F09
   STA.b $0C                             ; $209F0C
   LDA.w DATA_21CE5B,x                   ; $209F0E
   STA.b $0D                             ; $209F11
@@ -4199,13 +4201,15 @@ CODE_20A403:
   STZ.w $192E                           ; $20A412
   STZ.w $192F                           ; $20A415
   JMP SMB3_Battle_RoundLoop             ; $20A418
-  incbin "!baserom":$10241B..$1024B6    ; $20A41B-$20A4B5 (155 bytes)
+DATA_20A41B:
+  incbin "!baserom":$10241B..$1024B0    ; $20A41B-$20A4AF (149 bytes)  149 bytes of $FF filler up to $20:A4B0
+  incbin "!baserom":$1024B0..$1024B6    ; $20A4B0-$20A4B5 (6 bytes)
 
 SMB3_WaitNMI_LoadStripeB20:
   LDA.b $28                             ; $20A4B6  as SMB3_WaitNMI_LoadStripe but ptr table $20:D2FE[$28*2], bank $20
   ASL                                   ; $20A4B8
   TAX                                   ; $20A4B9
-  LDA.l DATA_20D2FE,x                   ; $20A4BA
+  LDA.l SMB3_StripePtrsB20,x            ; $20A4BA
   STA.b $36                             ; $20A4BE
   LDA.l DATA_20D2FF,x                   ; $20A4C0
   STA.b $37                             ; $20A4C4
@@ -4328,14 +4332,16 @@ PTRS_20A751:
 PTRS_20A752:
 ; ptrtable, 1 bytes (exact); from call at $20AD3B
   incbin "!baserom":$102752..$102753    ; $20A752-$20A752 (1 bytes)
-  incbin "!baserom":$102753..$10279D    ; $20A753-$20A79C (74 bytes)
+DATA_20A753:
+  incbin "!baserom":$102753..$10279D    ; $20A753-$20A79C (74 bytes)  read by $20:AD1E (emulator), $20:A753-$20:A79C
 PTRS_20A79D:
 ; ptrtable, 1 bytes (exact); from call at $20AD65, read at $20AD48
   incbin "!baserom":$10279D..$10279E    ; $20A79D-$20A79D (1 bytes)
 PTRS_20A79E:
 ; ptrtable, 1 bytes (exact); from call at $20AD65
   incbin "!baserom":$10279E..$10279F    ; $20A79E-$20A79E (1 bytes)
-  incbin "!baserom":$10279F..$1027E9    ; $20A79F-$20A7E8 (74 bytes)
+DATA_20A79F:
+  incbin "!baserom":$10279F..$1027E9    ; $20A79F-$20A7E8 (74 bytes)  read by $20:AD48 (emulator), $20:A79F-$20:A7E8
 PTRS_20A7E9:
 ; ptrtable, 96 bytes (exact); from call at $20AD87, read at $20AD78
   incbin "!baserom":$1027E9..$102849    ; $20A7E9-$20A848 (96 bytes)
@@ -4906,10 +4912,10 @@ CODE_20B09F:
   RTS                                   ; $20B0EE
 DATA_20B0EF:
 ; data, 6 bytes (extent guessed); from read at $20B210
-  incbin "!baserom":$1030EF..$1030F5    ; $20B0EF-$20B0F4 (6 bytes)
+  incbin "!baserom":$1030EF..$1030F5    ; $20B0EF-$20B0F4 (6 bytes)  read at $20:B210; emulator reads ($20:B210) reach +5
 DATA_20B0F5:
 ; data, 6 bytes (extent guessed); from read at $20B20A
-  incbin "!baserom":$1030F5..$1030FB    ; $20B0F5-$20B0FA (6 bytes)
+  incbin "!baserom":$1030F5..$1030FB    ; $20B0F5-$20B0FA (6 bytes)  read at $20:B20A; emulator reads ($20:B20A) reach +5
 
 SMB3_TitleScreen:
   LDA.b #$11                            ; $20B0FB  menu loop: Start/Select/Up/Down set player count $072B; $AC = state
@@ -4975,7 +4981,7 @@ CODE_20B14B:
   LDA.b #$1D                            ; $20B180
   ASL                                   ; $20B182
   TAX                                   ; $20B183
-  LDA.l DATA_20D2FE,x                   ; $20B184
+  LDA.l SMB3_StripePtrsB20,x            ; $20B184
   STA.b $36                             ; $20B188
   LDA.l DATA_20D2FF,x                   ; $20B18A
   STA.b $37                             ; $20B18E
@@ -5152,7 +5158,7 @@ CODE_20B28A:
   RTS                                   ; $20B2DF
 DATA_20B2E0:
 ; data, 11 bytes (extent guessed); from read at $20B263
-  incbin "!baserom":$1032E0..$1032EB    ; $20B2E0-$20B2EA (11 bytes)
+  incbin "!baserom":$1032E0..$1032EB    ; $20B2E0-$20B2EA (11 bytes)  read at $20:B263; emulator reads ($20:B263) reach +10
 
 SMB3_FillTitleBGRows:
   REP.b #$20                            ; $20B2EB  VRAM $1000+: rows of tile $1562/$1563..
@@ -5324,10 +5330,11 @@ CODE_20B418:
   RTS                                   ; $20B424
 DATA_20B425:
 ; data, 88 bytes (extent guessed); from read at $20B5F6
-  incbin "!baserom":$103425..$10347D    ; $20B425-$20B47C (88 bytes)
+  incbin "!baserom":$103425..$10347C    ; $20B425-$20B47B (87 bytes)  read at $20:B5F6, $20:B605, $20:B613; emulator reads ($20:B5F6, $20:B605, $20:B613) reach +86
+  incbin "!baserom":$10347C..$10347D    ; $20B47C-$20B47C (1 bytes)
 DATA_20B47D:
 ; data, 29 bytes (extent guessed); from read at $20B62B
-  incbin "!baserom":$10347D..$10349A    ; $20B47D-$20B499 (29 bytes)
+  incbin "!baserom":$10347D..$10349A    ; $20B47D-$20B499 (29 bytes)  read at $20:B62B, $20:B636; emulator reads ($20:B62B, $20:B636) reach +28
 
 SMB3_TitleCyclePalette1326:
   DEC.b $B1                             ; $20B49A  every 5 frames ($B1): 4 colours $1326-$132D from $20:B4D2[$C1 & 7], palette upload flag $1500
@@ -5357,16 +5364,16 @@ CODE_20B4D1:
   RTS                                   ; $20B4D1
 DATA_20B4D2:
 ; data, 2 bytes (extent guessed); from read at $20B4AC
-  incbin "!baserom":$1034D2..$1034D4    ; $20B4D2-$20B4D3 (2 bytes)
+  incbin "!baserom":$1034D2..$1034D4    ; $20B4D2-$20B4D3 (2 bytes)  read at $20:B4AC; emulator reads ($20:B4AC) reach +1
 DATA_20B4D4:
 ; data, 2 bytes (extent guessed); from read at $20B4B3
-  incbin "!baserom":$1034D4..$1034D6    ; $20B4D4-$20B4D5 (2 bytes)
+  incbin "!baserom":$1034D4..$1034D6    ; $20B4D4-$20B4D5 (2 bytes)  read at $20:B4B3; emulator reads ($20:B4B3) reach +1
 DATA_20B4D6:
 ; data, 2 bytes (extent guessed); from read at $20B4BA
-  incbin "!baserom":$1034D6..$1034D8    ; $20B4D6-$20B4D7 (2 bytes)
+  incbin "!baserom":$1034D6..$1034D8    ; $20B4D6-$20B4D7 (2 bytes)  read at $20:B4BA; emulator reads ($20:B4BA) reach +1
 DATA_20B4D8:
 ; data, 58 bytes (extent guessed); from read at $20B4C1
-  incbin "!baserom":$1034D8..$103512    ; $20B4D8-$20B511 (58 bytes)
+  incbin "!baserom":$1034D8..$103512    ; $20B4D8-$20B511 (58 bytes)  read at $20:B4C1; emulator reads ($20:B4AC, $20:B4B3, $20:B4BA ...) reach +57
 SMB3_TitleState_01:
   DEC.b $B4                             ; $20B512
   LDA.b $B4                             ; $20B514
@@ -5454,7 +5461,7 @@ CODE_20B59C:
   LDA.b #$1D                            ; $20B5B9
   ASL                                   ; $20B5BB
   TAX                                   ; $20B5BC
-  LDA.l DATA_20D2FE,x                   ; $20B5BD
+  LDA.l SMB3_StripePtrsB20,x            ; $20B5BD
   STA.b $36                             ; $20B5C1
   LDA.l DATA_20D2FF,x                   ; $20B5C3
   STA.b $37                             ; $20B5C7
@@ -5712,7 +5719,7 @@ SMB3_TitleState_02:
   RTS                                   ; $20B797
 DATA_20B798:
 ; data, 3 bytes (extent guessed); from read at $20B823
-  incbin "!baserom":$103798..$10379B    ; $20B798-$20B79A (3 bytes)
+  incbin "!baserom":$103798..$10379B    ; $20B798-$20B79A (3 bytes)  read at $20:B823; emulator reads ($20:B823) reach +2
 SMB3_TitleState_03:
   LDA.b $F3                             ; $20B79B
   AND.b #$C0                            ; $20B79D
@@ -6053,34 +6060,35 @@ BIN_20BB02:
   incbin "!baserom":$103B02..$103B1E    ; $20BB02-$20BB1D (28 bytes)
 DATA_20BB1E:
 ; data, 4 bytes (extent guessed); from read at $20BD85
-  incbin "!baserom":$103B1E..$103B22    ; $20BB1E-$20BB21 (4 bytes)
+  incbin "!baserom":$103B1E..$103B22    ; $20BB1E-$20BB21 (4 bytes)  read at $20:BD85; emulator reads ($20:BD85) reach +3
 DATA_20BB22:
 ; data, 8 bytes (extent guessed); from read at $20C875
-  incbin "!baserom":$103B22..$103B2A    ; $20BB22-$20BB29 (8 bytes)
+  incbin "!baserom":$103B22..$103B2A    ; $20BB22-$20BB29 (8 bytes)  read at $20:C875, $20:C9B5; emulator reads ($20:BD85, $20:C875, $20:C9B5) reach +7
 DATA_20BB2A:
 ; data, 4 bytes (extent guessed); from read at $20C9BB
-  incbin "!baserom":$103B2A..$103B2E    ; $20BB2A-$20BB2D (4 bytes)
+  incbin "!baserom":$103B2A..$103B2E    ; $20BB2A-$20BB2D (4 bytes)  read at $20:C9BB; emulator reads ($20:C9BB) reach +3
 DATA_20BB2E:
 ; data, 3 bytes (extent guessed); from read at $20BDAE
-  incbin "!baserom":$103B2E..$103B31    ; $20BB2E-$20BB30 (3 bytes)
+  incbin "!baserom":$103B2E..$103B30    ; $20BB2E-$20BB2F (2 bytes)  read at $20:BDAE; emulator reads ($20:BDAE) reach +1
+  incbin "!baserom":$103B30..$103B31    ; $20BB30-$20BB30 (1 bytes)
 DATA_20BB31:
 ; data, 2 bytes (extent guessed); from read at $20BDA1
-  incbin "!baserom":$103B31..$103B33    ; $20BB31-$20BB32 (2 bytes)
+  incbin "!baserom":$103B31..$103B33    ; $20BB31-$20BB32 (2 bytes)  read at $20:BDA1; emulator reads ($20:BDA1) reach +1
 DATA_20BB33:
 ; data, 3 bytes (extent guessed); from read at $20BDFB
-  incbin "!baserom":$103B33..$103B36    ; $20BB33-$20BB35 (3 bytes)
+  incbin "!baserom":$103B33..$103B36    ; $20BB33-$20BB35 (3 bytes)  read at $20:BDFB; emulator reads ($20:BDFB) reach +2
 DATA_20BB36:
 ; data, 4 bytes (extent guessed); from read at $20BE4E
-  incbin "!baserom":$103B36..$103B3A    ; $20BB36-$20BB39 (4 bytes)
+  incbin "!baserom":$103B36..$103B3A    ; $20BB36-$20BB39 (4 bytes)  read at $20:BE4E; emulator reads ($20:BE4E) reach +3
 DATA_20BB3A:
 ; data, 12 bytes (extent guessed); from read at $20BE29
-  incbin "!baserom":$103B3A..$103B46    ; $20BB3A-$20BB45 (12 bytes)
+  incbin "!baserom":$103B3A..$103B46    ; $20BB3A-$20BB45 (12 bytes)  read at $20:BE29; emulator reads ($20:BE29) reach +11
 DATA_20BB46:
 ; data, 2 bytes (extent guessed); from read at $20BB77
-  incbin "!baserom":$103B46..$103B48    ; $20BB46-$20BB47 (2 bytes)
+  incbin "!baserom":$103B46..$103B48    ; $20BB46-$20BB47 (2 bytes)  read at $20:BB77; emulator reads ($20:BB77) reach +1
 DATA_20BB48:
 ; data, 2 bytes (extent guessed); from read at $20BB81
-  incbin "!baserom":$103B48..$103B4A    ; $20BB48-$20BB49 (2 bytes)
+  incbin "!baserom":$103B48..$103B4A    ; $20BB48-$20BB49 (2 bytes)  read at $20:BB81; emulator reads ($20:BB81) reach +1
 
 SMB3_TitleDemo_UpdatePlayers:
   JSL SMB3_ClearOAMBuffer               ; $20BB4A  both title players (X = 1, 0; $9F): movement, animation, drawing; then SMB3_TitleDemo_UpdateObjects
@@ -6146,7 +6154,8 @@ SMB3_TitleDemo_UpdatePlayers_Next:
   BPL CODE_20BB63                       ; $20BBC4
   JSR SMB3_TitleDemo_UpdateObjects      ; $20BBC6
   RTS                                   ; $20BBC9
-  incbin "!baserom":$103BCA..$103BD0    ; $20BBCA-$20BBCF (6 bytes)
+DATA_20BBCA:
+  incbin "!baserom":$103BCA..$103BD0    ; $20BBCA-$20BBCF (6 bytes)  read by $20:BC24, $20:BC29, $20:BC39 ... (emulator), $20:BBCA-$20:BBCF
 
 SMB3_TitleDemo_PlayerXMovement:
   PHB                                   ; $20BBD0  scripted buttons $B8,x drive speed $63,x and facing $87,x
@@ -6233,10 +6242,11 @@ CODE_20BC4F:
   incbin "!baserom":$103C54..$103C5A    ; $20BC54-$20BC59 (6 bytes)
 DATA_20BC5A:
 ; data, 1 bytes (extent guessed); from read at $20BC7C
-  incbin "!baserom":$103C5A..$103C5B    ; $20BC5A-$20BC5A (1 bytes)
+  incbin "!baserom":$103C5A..$103C5B    ; $20BC5A-$20BC5A (1 bytes)  read at $20:BC7C; emulator reads ($20:BC7C) reach +0
 DATA_20BC5B:
 ; data, 4 bytes (extent guessed); from read at $20BC80
-  incbin "!baserom":$103C5B..$103C5F    ; $20BC5B-$20BC5E (4 bytes)
+  incbin "!baserom":$103C5B..$103C5D    ; $20BC5B-$20BC5C (2 bytes)  read at $20:BC80; emulator reads ($20:BC80) reach +1
+  incbin "!baserom":$103C5D..$103C5F    ; $20BC5D-$20BC5E (2 bytes)
 
 SMB3_TitleDemo_PlayerJump:
   PHB                                   ; $20BC5F  button bit 7 of $BA,x on the ground ($83,x = 0): Y speed $6B,x from $20:BC5A-|X speed|
@@ -6367,7 +6377,8 @@ SMB3_TitleObj_ApplyYVel:
   RTS                                   ; $20BD22
 DATA_20BD23:
 ; data, 9 bytes (extent guessed); from read at $20BD40
-  incbin "!baserom":$103D23..$103D2C    ; $20BD23-$20BD2B (9 bytes)
+  incbin "!baserom":$103D23..$103D29    ; $20BD23-$20BD28 (6 bytes)  read at $20:BD40; emulator reads ($20:BD40) reach +5
+  incbin "!baserom":$103D29..$103D2C    ; $20BD29-$20BD2B (3 bytes)
 
 SMB3_TitleDemo_PlayerAnimate:
   PHB                                   ; $20BD2C  walk-cycle counter $8B,x vs $20:BD23[|speed|/8], frame $89,x 0-3
@@ -6569,22 +6580,22 @@ CODE_20BE73:
   RTS                                   ; $20BE74
 DATA_20BE75:
 ; data, 3 bytes (extent guessed); from read at $20BF19
-  incbin "!baserom":$103E75..$103E78    ; $20BE75-$20BE77 (3 bytes)
+  incbin "!baserom":$103E75..$103E78    ; $20BE75-$20BE77 (3 bytes)  read at $20:BF19; emulator reads ($20:BF19) reach +2
 DATA_20BE78:
 ; data, 3 bytes (extent guessed); from read at $20BED2
-  incbin "!baserom":$103E78..$103E7B    ; $20BE78-$20BE7A (3 bytes)
+  incbin "!baserom":$103E78..$103E7B    ; $20BE78-$20BE7A (3 bytes)  read at $20:BED2; emulator reads ($20:BED2) reach +2
 DATA_20BE7B:
 ; data, 9 bytes (extent guessed); from read at $20BEDC
-  incbin "!baserom":$103E7B..$103E84    ; $20BE7B-$20BE83 (9 bytes)
+  incbin "!baserom":$103E7B..$103E84    ; $20BE7B-$20BE83 (9 bytes)  read at $20:BEDC; emulator reads ($20:BED2, $20:BEDC) reach +8
 DATA_20BE84:
 ; data, 2 bytes (extent guessed); from read at $20BEC4
-  incbin "!baserom":$103E84..$103E86    ; $20BE84-$20BE85 (2 bytes)
+  incbin "!baserom":$103E84..$103E86    ; $20BE84-$20BE85 (2 bytes)  read at $20:BEC4; emulator reads ($20:BEC4) reach +1
 DATA_20BE86:
 ; data, 2 bytes (extent guessed); from read at $20BFFB
-  incbin "!baserom":$103E86..$103E88    ; $20BE86-$20BE87 (2 bytes)
+  incbin "!baserom":$103E86..$103E88    ; $20BE86-$20BE87 (2 bytes)  read at $20:BFFB; emulator reads ($20:BFFB) reach +1
 DATA_20BE88:
 ; data, 2 bytes (extent guessed); from read at $20BEBC
-  incbin "!baserom":$103E88..$103E8A    ; $20BE88-$20BE89 (2 bytes)
+  incbin "!baserom":$103E88..$103E8A    ; $20BE88-$20BE89 (2 bytes)  read at $20:BEBC; emulator reads ($20:BEBC) reach +1
 
 SMB3_TitleDemo_DrawPlayerB:
   PHX                                   ; $20BE8A  SMB3_SetupPlayerTileDMA, then SMB3_TitleDemo_DrawPlayerSprites
@@ -6784,13 +6795,13 @@ CODE_20C00E:
   RTS                                   ; $20C011
 DATA_20C012:
 ; data, 6 bytes (extent guessed); from read at $20C03D
-  incbin "!baserom":$104012..$104018    ; $20C012-$20C017 (6 bytes)
+  incbin "!baserom":$104012..$104018    ; $20C012-$20C017 (6 bytes)  read at $20:C03D; emulator reads ($20:C03D) reach +5
 DATA_20C018:
 ; data, 6 bytes (extent guessed); from read at $20C038
-  incbin "!baserom":$104018..$10401E    ; $20C018-$20C01D (6 bytes)
+  incbin "!baserom":$104018..$10401E    ; $20C018-$20C01D (6 bytes)  read at $20:C038; emulator reads ($20:C038) reach +5
 DATA_20C01E:
 ; data, 6 bytes (extent guessed); from read at $20C044
-  incbin "!baserom":$10401E..$104024    ; $20C01E-$20C023 (6 bytes)
+  incbin "!baserom":$10401E..$104024    ; $20C01E-$20C023 (6 bytes)  read at $20:C044; emulator reads ($20:C044) reach +5
 
 SMB3_TitleDemo_SetOffscreenBits:
   PHB                                   ; $20C024  $93,x bits from the X position $53,x/$43,x with offsets $20:C018/$20:C012
@@ -6823,7 +6834,7 @@ CODE_20C050:
   RTS                                   ; $20C051
 DATA_20C052:
 ; data, 4 bytes (extent guessed); from read at $20C06A
-  incbin "!baserom":$104052..$104056    ; $20C052-$20C055 (4 bytes)
+  incbin "!baserom":$104052..$104056    ; $20C052-$20C055 (4 bytes)  read at $20:C06A; emulator reads ($20:C06A) reach +3
 
 SMB3_TitleDemo_DrawPlayer0Effect:
   PHX                                   ; $20C056  player 0 while timer $0511: tile pairs ($20:C052 by timer bits 2-3) beside the player at $5B+8
@@ -6928,7 +6939,7 @@ CODE_20C0FF:
   RTS                                   ; $20C102
 DATA_20C103:
 ; data, 6 bytes (extent guessed); from read at $20C109
-  incbin "!baserom":$104103..$104109    ; $20C103-$20C108 (6 bytes)
+  incbin "!baserom":$104103..$104109    ; $20C103-$20C108 (6 bytes)  read at $20:C109; emulator reads ($20:C109) reach +5
 
 SMB3_TitleObj_Init:
   LDA.l DATA_20C103,x                   ; $20C109  Y $55,x from $20:C103, clears speeds, INC $A6,x; dw table on the slot number
@@ -6990,13 +7001,13 @@ CODE_20C16A:
   JMP SMB3_TitleObj_ClearIfOffscreen    ; $20C16D
 DATA_20C170:
 ; data, 2 bytes (extent guessed); from read at $20C191
-  incbin "!baserom":$104170..$104172    ; $20C170-$20C171 (2 bytes)
+  incbin "!baserom":$104170..$104172    ; $20C170-$20C171 (2 bytes)  read at $20:C191; emulator reads ($20:C191) reach +1
 DATA_20C172:
 ; data, 2 bytes (extent guessed); from read at $20C199
-  incbin "!baserom":$104172..$104174    ; $20C172-$20C173 (2 bytes)
+  incbin "!baserom":$104172..$104174    ; $20C172-$20C173 (2 bytes)  read at $20:C199; emulator reads ($20:C199) reach +1
 DATA_20C174:
 ; data, 3 bytes (extent guessed); from read at $20C1A6
-  incbin "!baserom":$104174..$104177    ; $20C174-$20C176 (3 bytes)
+  incbin "!baserom":$104174..$104177    ; $20C174-$20C176 (3 bytes)  read at $20:C1A6; emulator reads ($20:C1A6) reach +2
 SMB3_TitleObjMain_02:
   PHB                                   ; $20C177
   PHK                                   ; $20C178
@@ -7275,7 +7286,8 @@ CODE_20C359:
   JMP SMB3_TitleObj_Draw                ; $20C359
 DATA_20C35C:
 ; data, 16 bytes (extent guessed); from read at $20C38F
-  incbin "!baserom":$10435C..$10436C    ; $20C35C-$20C36B (16 bytes)
+  incbin "!baserom":$10435C..$104365    ; $20C35C-$20C364 (9 bytes)  read at $20:C38F; emulator reads ($20:C38F) reach +8
+  incbin "!baserom":$104365..$10436C    ; $20C365-$20C36B (7 bytes)
 
 SMB3_TitleObj_FollowPlayer:
   LDA.w $0053,y                         ; $20C36C  Y = title player: X from $53,y/$43,y + $20:C35C by facing/frame, Y = $5B,y + $0D
@@ -7332,10 +7344,10 @@ CODE_20C3C6:
   RTS                                   ; $20C3C6
 DATA_20C3C7:
 ; data, 2 bytes (extent guessed); from read at $20C3DB
-  incbin "!baserom":$1043C7..$1043C9    ; $20C3C7-$20C3C8 (2 bytes)
+  incbin "!baserom":$1043C7..$1043C9    ; $20C3C7-$20C3C8 (2 bytes)  read at $20:C3DB; emulator reads ($20:C3DB) reach +1
 DATA_20C3C9:
 ; data, 2 bytes (extent guessed); from read at $20C3E2
-  incbin "!baserom":$1043C9..$1043CB    ; $20C3C9-$20C3CA (2 bytes)
+  incbin "!baserom":$1043C9..$1043CB    ; $20C3C9-$20C3CA (2 bytes)  read at $20:C3E2; emulator reads ($20:C3E2) reach +1
 
 SMB3_TitleObj_ClearIfOffscreen:
   PHX                                   ; $20C3CB  $A6,y = 0 once $45,y/$55,y is past the screen edge
@@ -7359,19 +7371,19 @@ CODE_20C3ED:
   RTS                                   ; $20C3EE
 DATA_20C3EF:
 ; data, 1 bytes (extent guessed); from read at $20C42C
-  incbin "!baserom":$1043EF..$1043F0    ; $20C3EF-$20C3EF (1 bytes)
+  incbin "!baserom":$1043EF..$1043F0    ; $20C3EF-$20C3EF (1 bytes)  read at $20:C42C; emulator reads ($20:C42C) reach +0
 DATA_20C3F0:
 ; data, 19 bytes (extent guessed); from read at $20C432
-  incbin "!baserom":$1043F0..$104403    ; $20C3F0-$20C402 (19 bytes)
+  incbin "!baserom":$1043F0..$104403    ; $20C3F0-$20C402 (19 bytes)  read at $20:C432; emulator reads ($20:C42C, $20:C432) reach +18
 DATA_20C403:
 ; data, 6 bytes (extent guessed); from read at $20C427
-  incbin "!baserom":$104403..$104409    ; $20C403-$20C408 (6 bytes)
+  incbin "!baserom":$104403..$104409    ; $20C403-$20C408 (6 bytes)  read at $20:C427; emulator reads ($20:C427) reach +5
 DATA_20C409:
 ; data, 6 bytes (extent guessed); from read at $20C415
-  incbin "!baserom":$104409..$10440F    ; $20C409-$20C40E (6 bytes)
+  incbin "!baserom":$104409..$10440F    ; $20C409-$20C40E (6 bytes)  read at $20:C415; emulator reads ($20:C415) reach +5
 DATA_20C40F:
 ; data, 6 bytes (extent guessed); from read at $20C41A
-  incbin "!baserom":$10440F..$104415    ; $20C40F-$20C414 (6 bytes)
+  incbin "!baserom":$10440F..$104415    ; $20C40F-$20C414 (6 bytes)  read at $20:C41A; emulator reads ($20:C41A) reach +5
 
 SMB3_TitleObj_Draw:
   LDA.l DATA_20C409,x                   ; $20C415  tile list $20:C3EF[$20:C403,x + frame $051F,x * 2], size $20:C40F,x; skipped when $5D,x >= $E8
@@ -7515,7 +7527,7 @@ CODE_20C511:
   RTS                                   ; $20C518
 DATA_20C519:
 ; data, 4 bytes (extent guessed); from read at $20C59E
-  incbin "!baserom":$104519..$10451D    ; $20C519-$20C51C (4 bytes)
+  incbin "!baserom":$104519..$10451D    ; $20C519-$20C51C (4 bytes)  read at $20:C59E; emulator reads ($20:C59E) reach +3
 
 SMB3_UpdateObjects4:
   JSL SMB3_ClearOAMBuffer               ; $20C51D  4 slots $A6,x (=1 init, else run); called from title state code at $20:B7B8 and the hidden menu
@@ -7549,22 +7561,22 @@ CODE_20C549:
   RTS                                   ; $20C54B
 DATA_20C54C:
 ; data, 3 bytes (extent guessed); from read at $20C5A8
-  incbin "!baserom":$10454C..$10454F    ; $20C54C-$20C54E (3 bytes)
+  incbin "!baserom":$10454C..$10454F    ; $20C54C-$20C54E (3 bytes)  read at $20:C5A8; emulator reads ($20:C5A8) reach +2
 DATA_20C54F:
 ; data, 4 bytes (extent guessed); from read at $20C56F
-  incbin "!baserom":$10454F..$104553    ; $20C54F-$20C552 (4 bytes)
+  incbin "!baserom":$10454F..$104553    ; $20C54F-$20C552 (4 bytes)  read at $20:C56F; emulator reads ($20:C56F) reach +3
 DATA_20C553:
 ; data, 3 bytes (extent guessed); from read at $20C5E0
-  incbin "!baserom":$104553..$104556    ; $20C553-$20C555 (3 bytes)
+  incbin "!baserom":$104553..$104556    ; $20C553-$20C555 (3 bytes)  read at $20:C5E0; emulator reads ($20:C5E0) reach +2
 DATA_20C556:
 ; data, 3 bytes (extent guessed); from read at $20C5EC
-  incbin "!baserom":$104556..$104559    ; $20C556-$20C558 (3 bytes)
+  incbin "!baserom":$104556..$104559    ; $20C556-$20C558 (3 bytes)  read at $20:C5EC; emulator reads ($20:C5EC) reach +2
 DATA_20C559:
 ; data, 6 bytes (extent guessed); from read at $20C5C1
-  incbin "!baserom":$104559..$10455F    ; $20C559-$20C55E (6 bytes)
+  incbin "!baserom":$104559..$10455F    ; $20C559-$20C55E (6 bytes)  read at $20:C5C1; emulator reads ($20:C5C1) reach +5
 DATA_20C55F:
 ; data, 6 bytes (extent guessed); from read at $20C5CC
-  incbin "!baserom":$10455F..$104565    ; $20C55F-$20C564 (6 bytes)
+  incbin "!baserom":$10455F..$104565    ; $20C55F-$20C564 (6 bytes)  read at $20:C5CC; emulator reads ($20:C5CC) reach +5
 
 SMB3_Objects4_Run:
   JSR SMB3_TitleObjB_ApplyXVel          ; $20C565  move, clear off-screen, trigger the next slot at $20:C54F,x, frame from the frame counter
@@ -7784,7 +7796,7 @@ CODE_20C749:
   LDA.b #$51                            ; $20C75B
   ASL                                   ; $20C75D
   TAX                                   ; $20C75E
-  LDA.l DATA_20D2FE,x                   ; $20C75F
+  LDA.l SMB3_StripePtrsB20,x            ; $20C75F
   STA.b $36                             ; $20C763
   LDA.l DATA_20D2FF,x                   ; $20C765
   STA.b $37                             ; $20C769
@@ -7970,7 +7982,7 @@ SMB3_EndingState_04:
   LDA.b #$2A                            ; $20C8BD
   STA.b $DA                             ; $20C8BF
   REP.b #$20                            ; $20C8C1
-  LDA.l DATA_20C96F,x                   ; $20C8C3
+  LDA.l SMB3_EndingPalettePtrs,x        ; $20C8C3
   BEQ CODE_20C911                       ; $20C8C7
   STA.b $D8                             ; $20C8C9
   LDY.b #$00                            ; $20C8CB
@@ -7995,9 +8007,9 @@ CODE_20C8CD:
   LDA.l $000249                         ; $20C8ED
   TAX                                   ; $20C8F1
 CODE_20C8F2:
-  LDA.l DATA_2AEEB1,x                   ; $20C8F2
+  LDA.l SMB3_EndingTileRowsA,x          ; $20C8F2
   STA.w $9000,x                         ; $20C8F6
-  LDA.l DATA_2AF031,x                   ; $20C8F9
+  LDA.l SMB3_EndingTileRowsB,x          ; $20C8F9
   STA.w $9200,x                         ; $20C8FD
   INX                                   ; $20C900
   INX                                   ; $20C901
@@ -8023,9 +8035,9 @@ CODE_20C913:
   incbin "!baserom":$104923..$10496E    ; $20C923-$20C96D (75 bytes)
 CODE_20C96E:
   RTS                                   ; $20C96E
-DATA_20C96F:
+SMB3_EndingPalettePtrs:
 ; data, 20 bytes (extent guessed); from read at $20C8C3
-  incbin "!baserom":$10496F..$104983    ; $20C96F-$20C982 (20 bytes)
+  incbin "!baserom":$10496F..$104983    ; $20C96F-$20C982 (20 bytes)  10 words indexed by $A0 & $FE ($A0 <= $13), read at $20:C8C3; entries 8-9 are 0 (no copy)
 SMB3_EndingState_05:
   LDA.b $A0                             ; $20C983
   BEQ CODE_20C990                       ; $20C985
@@ -8094,10 +8106,10 @@ DATA_20C9E6:
   dw SMB3_EndingText_02                 ; $20C9EA
 DATA_20C9EC:
 ; data, 114 bytes (extent guessed); from read at $20CA91
-  incbin "!baserom":$1049EC..$104A5E    ; $20C9EC-$20CA5D (114 bytes)
+  incbin "!baserom":$1049EC..$104A5E    ; $20C9EC-$20CA5D (114 bytes)  read at $20:CA91; emulator reads ($20:CA91) reach +113
 DATA_20CA5E:
 ; data, 8 bytes (extent guessed); from read at $20CA8D
-  incbin "!baserom":$104A5E..$104A66    ; $20CA5E-$20CA65 (8 bytes)
+  incbin "!baserom":$104A5E..$104A66    ; $20CA5E-$20CA65 (8 bytes)  read at $20:CA8D; emulator reads ($20:CA8D) reach +7
 SMB3_EndingText_00:
   PHB                                   ; $20CA66
   PHK                                   ; $20CA67
@@ -8154,10 +8166,10 @@ CODE_20CAC6:
   RTS                                   ; $20CAC7
 DATA_20CAC8:
 ; data, 90 bytes (extent guessed); from read at $20CB3E
-  incbin "!baserom":$104AC8..$104B22    ; $20CAC8-$20CB21 (90 bytes)
+  incbin "!baserom":$104AC8..$104B22    ; $20CAC8-$20CB21 (90 bytes)  read at $20:CB3E, $20:CB7B; emulator reads ($20:CB3E, $20:CB7B) reach +89
 DATA_20CB22:
 ; data, 1 bytes (extent guessed); from read at $20CAB3
-  incbin "!baserom":$104B22..$104B23    ; $20CB22-$20CB22 (1 bytes)
+  incbin "!baserom":$104B22..$104B23    ; $20CB22-$20CB22 (1 bytes)  read at $20:CAB3; emulator reads ($20:CAB3) reach +0
 SMB3_EndingText_01:
   PHB                                   ; $20CB23
   PHK                                   ; $20CB24
@@ -8380,7 +8392,7 @@ CODE_20CD11:
   LDA.b #$20                            ; $20CD1A
   ASL                                   ; $20CD1C
   TAX                                   ; $20CD1D
-  LDA.l DATA_20D2FE,x                   ; $20CD1E
+  LDA.l SMB3_StripePtrsB20,x            ; $20CD1E
   STA.b $36                             ; $20CD22
   LDA.l DATA_20D2FF,x                   ; $20CD24
   STA.b $37                             ; $20CD28
@@ -8398,7 +8410,7 @@ CODE_20CD11:
   LDA.b #$1F                            ; $20CD49
   ASL                                   ; $20CD4B
   TAX                                   ; $20CD4C
-  LDA.l DATA_20D2FE,x                   ; $20CD4D
+  LDA.l SMB3_StripePtrsB20,x            ; $20CD4D
   STA.b $36                             ; $20CD51
   LDA.l DATA_20D2FF,x                   ; $20CD53
   STA.b $37                             ; $20CD57
@@ -8663,13 +8675,13 @@ PTRS_20CF9A:
   incbin "!baserom":$104F9A..$104FC2    ; $20CF9A-$20CFC1 (40 bytes)
 DATA_20CFC2:
 ; data, 5 bytes (extent guessed); from read at $20CFF3
-  incbin "!baserom":$104FC2..$104FC7    ; $20CFC2-$20CFC6 (5 bytes)
+  incbin "!baserom":$104FC2..$104FC7    ; $20CFC2-$20CFC6 (5 bytes)  read at $20:CFF3; emulator reads ($20:CFF3) reach +4
 DATA_20CFC7:
 ; data, 10 bytes (extent guessed); from read at $20D017
-  incbin "!baserom":$104FC7..$104FD1    ; $20CFC7-$20CFD0 (10 bytes)
+  incbin "!baserom":$104FC7..$104FD1    ; $20CFC7-$20CFD0 (10 bytes)  read at $20:D017; emulator reads ($20:D017) reach +9
 DATA_20CFD1:
 ; data, 8 bytes (extent guessed); from read at $20D04F
-  incbin "!baserom":$104FD1..$104FD9    ; $20CFD1-$20CFD8 (8 bytes)
+  incbin "!baserom":$104FD1..$104FD9    ; $20CFD1-$20CFD8 (8 bytes)  read at $20:D04F; emulator reads ($20:D04F) reach +7
 
 SMB3_NMI_Mode20Effects:
   LDA.w $02D3                           ; $20CFD9  NMI mode $0100=$20: dispatch on $02D3
@@ -8880,20 +8892,20 @@ SMB3_EndingPartBState_07:
   PHA                                   ; $20D166
   PLB                                   ; $20D167
   LDX.b $4D                             ; $20D168
-  LDA.w DATA_22923E,x                   ; $20D16A
+  LDA.w SMB3_EndingSpriteOfsHi,x        ; $20D16A
   XBA                                   ; $20D16D
-  LDA.w DATA_229246,x                   ; $20D16E
+  LDA.w SMB3_EndingSpriteOfsLo,x        ; $20D16E
   REP.b #$10                            ; $20D171
   TAX                                   ; $20D173
   LDY.w #$0000                          ; $20D174
 CODE_20D177:
-  LDA.w DATA_229256,x                   ; $20D177
+  LDA.w SMB3_EndingSpriteLists,x        ; $20D177
   CMP.b #$FF                            ; $20D17A
   BEQ CODE_20D1C2                       ; $20D17C
   STA.w $0800,y                         ; $20D17E
   STA.w $0804,y                         ; $20D181
   INX                                   ; $20D184
-  LDA.w DATA_229256,x                   ; $20D185
+  LDA.w SMB3_EndingSpriteLists,x        ; $20D185
   SEC                                   ; $20D188
   SBC.b #$10                            ; $20D189
   STA.w $0801,y                         ; $20D18B
@@ -8901,12 +8913,12 @@ CODE_20D177:
   ADC.b #$08                            ; $20D18F
   STA.w $0805,y                         ; $20D191
   INX                                   ; $20D194
-  LDA.w DATA_229256,x                   ; $20D195
+  LDA.w SMB3_EndingSpriteLists,x        ; $20D195
   STA.w $0802,y                         ; $20D198
   INC                                   ; $20D19B
   STA.w $0806,y                         ; $20D19C
   INX                                   ; $20D19F
-  LDA.w DATA_229256,x                   ; $20D1A0
+  LDA.w SMB3_EndingSpriteLists,x        ; $20D1A0
   STA.w $0803,y                         ; $20D1A3
   STA.w $0807,y                         ; $20D1A6
   INX                                   ; $20D1A9
@@ -9007,7 +9019,7 @@ CODE_20D25C:
   RTS                                   ; $20D25C
 DATA_20D25D:
 ; data, 8 bytes (extent guessed); from read at $20D21C
-  incbin "!baserom":$10525D..$105265    ; $20D25D-$20D264 (8 bytes)
+  incbin "!baserom":$10525D..$105265    ; $20D25D-$20D264 (8 bytes)  read at $20:D21C; emulator reads ($20:D21C) reach +7
 SMB3_EndingPartBState_0A:
   JSR SMB3_SelectAnimTileSetByFrame     ; $20D265
   JSL SMB3_PaletteFadeStep              ; $20D268
@@ -9069,12 +9081,14 @@ SMB3_AdvanceVRAMRow46_47:
 CODE_20D2DD:
   RTS                                   ; $20D2DD
   incbin "!baserom":$1052DE..$1052FE    ; $20D2DE-$20D2FD (32 bytes)
-DATA_20D2FE:
+SMB3_StripePtrsB20:
 ; data, 1 bytes (extent guessed); from read at $20A4BA
-  incbin "!baserom":$1052FE..$1052FF    ; $20D2FE-$20D2FE (1 bytes)
+  incbin "!baserom":$1052FE..$1052FF    ; $20D2FE-$20D2FE (1 bytes)  94 words by $28 * 2 (entry 0 = $1602 RAM buffer), bank $20 (SMB3_WaitNMI_LoadStripeB20 $20:A4BA/$20:A4C0); targets are the stripes $20:D3BA-$20:E060; ends at the first target
 DATA_20D2FF:
 ; data, 3426 bytes (extent guessed); from read at $20A4C0
-  incbin "!baserom":$1052FF..$106061    ; $20D2FF-$20E060 (3426 bytes)
+  incbin "!baserom":$1052FF..$1053BA    ; $20D2FF-$20D3B9 (187 bytes)
+DATA_20D3BA:
+  incbin "!baserom":$1053BA..$106061    ; $20D3BA-$20E060 (3239 bytes)  read by $29:E8B5, $29:E8C1, $29:E8C6 ... (emulator), $20:D3BA-$20:E060
 BIN_20E061:
 ; bin, 6 bytes (exact); from SMB3 player graphics base pages, read at $20E0B2
   incbin "!baserom":$106061..$106067    ; $20E061-$20E066 (6 bytes)
@@ -9257,10 +9271,11 @@ CODE_20E14D:
   STA.w $0236                           ; $20E1C9
   SEP.b #$30                            ; $20E1CC
   RTS                                   ; $20E1CE
-  incbin "!baserom":$1061CF..$106230    ; $20E1CF-$20E22F (97 bytes)
+DATA_20E1CF:
+  incbin "!baserom":$1061CF..$106230    ; $20E1CF-$20E22F (97 bytes)  97 bytes of $FF filler up to $20:E230
 DATA_20E230:
 ; data, 7 bytes (extent guessed); from read at $20E598
-  incbin "!baserom":$106230..$106237    ; $20E230-$20E236 (7 bytes)
+  incbin "!baserom":$106230..$106237    ; $20E230-$20E236 (7 bytes)  read at $20:E598; emulator reads ($20:E598) reach +6
 
 SMB3_DrawPlayer:
   PHX                                   ; $20E237  SMB3_SetupPlayerTileDMAFromFrame, then OAM from $5E/$43 - $0210 and $70/$55
@@ -11013,7 +11028,8 @@ CODE_20EFBF:
 CODE_20EFE5:
   SEP.b #$10                            ; $20EFE5
   RTS                                   ; $20EFE7
-  incbin "!baserom":$106FE8..$107000    ; $20EFE8-$20EFFF (24 bytes)
+DATA_20EFE8:
+  incbin "!baserom":$106FE8..$107000    ; $20EFE8-$20EFFF (24 bytes)  24 bytes of $FF filler up to $20:F000
 
 SMB3_NMI:
   LDA.w $4210                           ; $20F000
@@ -11291,7 +11307,7 @@ SMB3_CopyPPUShadowRegs:
 
 SMB3_NMI_Mode40:
   JSR SMB3_NMI_UploadOAM_Mode40         ; $20F25A  also reads joypads and runs SMB3_ReelGame_Update
-  LDA.l DATA_2282BB                     ; $20F25D
+  LDA.l SMB3_StripeBufferPtr            ; $20F25D
   STA.b $36                             ; $20F261
   LDA.l DATA_2282BC                     ; $20F263
   STA.b $37                             ; $20F267

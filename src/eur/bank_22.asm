@@ -13,43 +13,71 @@ org $228000
 ;===========================================================================
 ; Module 4 (Super Mario Bros. 3) - bank $22
 ;===========================================================================
-  incbin "!baserom":$110000..$1102BB    ; $228000-$2282BA (699 bytes)
-DATA_2282BB:
+SMB3_Stripes_8000:
+  incbin "!baserom":$110000..$1102BB    ; $228000-$2282BA (699 bytes)  stripes 14, 18, 16, 20, 19, 21, 45, 15, 17 of $22:8B5C, parsed back to back from $22:8000 to $22:82BA
+SMB3_StripeBufferPtr:
 ; data, 1 bytes (extent guessed); from read at $20F25D
-  incbin "!baserom":$1102BB..$1102BC    ; $2282BB-$2282BB (1 bytes)
+  incbin "!baserom":$1102BB..$1102BC    ; $2282BB-$2282BB (1 bytes)  long pointer to the RAM stripe buffer $00:1602, read at $20:F25D-$20:F269
 DATA_2282BC:
 ; data, 1 bytes (extent guessed); from read at $20F263
   incbin "!baserom":$1102BC..$1102BD    ; $2282BC-$2282BC (1 bytes)
 DATA_2282BD:
 ; data, 62 bytes (extent guessed); from read at $20F269
-  incbin "!baserom":$1102BD..$1102FB    ; $2282BD-$2282FA (62 bytes)
-DATA_2282FB:
+  incbin "!baserom":$1102BD..$1102BE    ; $2282BD-$2282BD (1 bytes)
+  incbin "!baserom":$1102BE..$1102D0    ; $2282BE-$2282CF (18 bytes)
+SMB3_Stripe_07:
+  incbin "!baserom":$1102D0..$1102FB    ; $2282D0-$2282FA (43 bytes)  stripe 7 of $22:8B5C (parsed, ends $22:82FA)
+SMB3_ReelRowPtrs:
 ; data, 1 bytes (extent guessed); from read at $239D4E
-  incbin "!baserom":$1102FB..$1102FC    ; $2282FB-$2282FB (1 bytes)
+  incbin "!baserom":$1102FB..$1102FC    ; $2282FB-$2282FB (1 bytes)  3 long pointers by reel $04 * 3, read at $23:9D4E-$23:9D5A
 DATA_2282FC:
 ; data, 1 bytes (extent guessed); from read at $239D54
   incbin "!baserom":$1102FC..$1102FD    ; $2282FC-$2282FC (1 bytes)
 DATA_2282FD:
 ; data, 2143 bytes (extent guessed); from read at $239D5A
-  incbin "!baserom":$1102FD..$110B5C    ; $2282FD-$228B5B (2143 bytes)
-DATA_228B5C:
+  incbin "!baserom":$1102FD..$110304    ; $2282FD-$228303 (7 bytes)
+SMB3_ReelRows:
+  incbin "!baserom":$110304..$1106F4    ; $228304-$2286F3 (1008 bytes)  3 x 336 bytes (rows of 6 words, stride 24) reached through $22:82FB, read by $23:9D6A; back to back up to stripe 13
+SMB3_Stripe_0D:
+  incbin "!baserom":$1106F4..$1108FD    ; $2286F4-$2288FC (521 bytes)  stripe 13 (parsed, ends $22:88FC)
+SMB3_GoalCardBitmapsA:
+  incbin "!baserom":$1108FD..$110AFD    ; $2288FD-$228AFC (512 bytes)  8 x 64-byte 2-bit bitmaps (entries $17, $1A, $1D, $20, $18, $1B, $1E, $21 of $22:8B5C chosen by $28:C9FD), expanded by $2A:FDFA (Y = 0-$3E)
+SMB3_Stripes_8AFD:
+  incbin "!baserom":$110AFD..$110B5C    ; $228AFD-$228B5B (95 bytes)  stripes 8-12 (5 x 19 bytes, parsed)
+SMB3_StripePtrs:
 ; data, 1 bytes (extent guessed); from read at $20802D
-  incbin "!baserom":$110B5C..$110B5D    ; $228B5C-$228B5C (1 bytes)
+  incbin "!baserom":$110B5C..$110B5D    ; $228B5C-$228B5C (1 bytes)  50 3-byte pointers by $28 * 3 (SMB3_WaitNMI_LoadStripe $20:802D, SMB3_UploadStripeNow $20:95E3); entries $17-$22 are goal-card bitmaps ($28:CA2B); ends at the first target $22:8BF2
 DATA_228B5D:
 ; data, 1 bytes (extent guessed); from read at $208032
   incbin "!baserom":$110B5D..$110B5E    ; $228B5D-$228B5D (1 bytes)
 DATA_228B5E:
 ; data, 1760 bytes (extent guessed); from read at $208037
-  incbin "!baserom":$110B5E..$11123E    ; $228B5E-$22923D (1760 bytes)
-DATA_22923E:
+  incbin "!baserom":$110B5E..$110BF2    ; $228B5E-$228BF1 (148 bytes)
+SMB3_Stripe_01:
+  incbin "!baserom":$110BF2..$110CDB    ; $228BF2-$228CDA (233 bytes)  stripes 1, 2, 5 (parsed, ends $22:8CDA)
+SMB3_GoalCardBitmapsB:
+  incbin "!baserom":$110CDB..$110DDB    ; $228CDB-$228DDA (256 bytes)  4 x 64-byte bitmaps (entries $19, $1C, $1F, $22), expanded by $2A:FDFA
+SMB3_Stripe_16:
+  incbin "!baserom":$110DDB..$110DDC    ; $228DDB-$228DDB (1 bytes)  stripe 22 and 37-44: just the end byte
+  incbin "!baserom":$110DDC..$110DEE    ; $228DDC-$228DED (18 bytes)
+SMB3_Stripes_8DEE:
+  incbin "!baserom":$110DEE..$111044    ; $228DEE-$229043 (598 bytes)  stripes 46, 47, 48, 3/4 (parsed back to back, ends $22:9043)
+SMB3_ItemPanelRows:
+  incbin "!baserom":$111044..$11120D    ; $229044-$22920C (457 bytes)  item panel rows copied to the stripe buffer by $29:D9B7 (pointer $29:EDF1 by $05F2, ranges $29:EDF5/$29:EE15); all bytes read in the emulator
+SMB3_Stripe_31:
+  incbin "!baserom":$11120D..$11123E    ; $22920D-$22923D (49 bytes)  stripe 49 (parsed, ends $22:923D)
+SMB3_EndingSpriteOfsHi:
 ; data, 8 bytes (extent guessed); from read at $20D175
-  incbin "!baserom":$11123E..$111246    ; $22923E-$229245 (8 bytes)
-DATA_229246:
+  incbin "!baserom":$11123E..$111246    ; $22923E-$229245 (8 bytes)  by world $4D (0-7), read at $20:D175
+SMB3_EndingSpriteOfsLo:
 ; data, 16 bytes (extent guessed); from read at $20D179
-  incbin "!baserom":$111246..$111256    ; $229246-$229255 (16 bytes)
-DATA_229256:
+  incbin "!baserom":$111246..$11124E    ; $229246-$22924D (8 bytes)  by world $4D (0-7), read at $20:D179
+  incbin "!baserom":$11124E..$111256    ; $22924E-$229255 (8 bytes)
+SMB3_EndingSpriteLists:
 ; data, 7594 bytes (extent guessed); from read at $20D182
-  incbin "!baserom":$111256..$113000    ; $229256-$22AFFF (7594 bytes)
+  incbin "!baserom":$111256..$111652    ; $229256-$229651 (1020 bytes)  8 lists of 4-byte records ended by $FF (offsets $22:923E/$9246), read by $20:D182; parsed back to back to $22:9651
+DATA_229652:
+  incbin "!baserom":$111652..$113000    ; $229652-$22AFFF (6574 bytes)  6574 bytes of $FF filler up to $22:B000
 SMB3_ObjInit_75:
   JSL SMB3_ObjCalcPlayerXDiff           ; $22B000
   LDA.w $C3EF,y                         ; $22B004
@@ -4685,7 +4713,7 @@ CODE_22E007:
   LDA.b $BC                             ; $22E009
   LSR                                   ; $22E00B
   TAX                                   ; $22E00C
-  LDA.w DATA_21896F,x                   ; $22E00D
+  LDA.w SMB3_PlayerFramePages,x         ; $22E00D
   LDX.b $BB                             ; $22E010
   CMP.b #$20                            ; $22E012
   BCC CODE_22E01D                       ; $22E014
@@ -4701,10 +4729,10 @@ CODE_22E01D:
   TAX                                   ; $22E022
   TYA                                   ; $22E023
   CLC                                   ; $22E024
-  ADC.w DATA_2189C3,x                   ; $22E025
+  ADC.w SMB3_PlayerFormPageBase,x       ; $22E025
   STA.b $01                             ; $22E028
   STZ.b $00                             ; $22E02A
-  LDA.w DATA_2189D5,x                   ; $22E02C
+  LDA.w SMB3_PlayerFormBanks,x          ; $22E02C
   STA.w $0238                           ; $22E02F
   LDA.b #$21                            ; $22E032
   STA.b $06                             ; $22E034
@@ -4714,7 +4742,7 @@ CODE_22E01D:
   LDA.b $BC                             ; $22E03D
   AND.w #$00FF                          ; $22E03F
   TAX                                   ; $22E042
-  LDA.w DATA_2186CF,x                   ; $22E043
+  LDA.w SMB3_PlayerFrameSlotOfs,x       ; $22E043
   TAY                                   ; $22E046
   LDA.b [$04],y                         ; $22E047
   AND.w #$00FF                          ; $22E049
@@ -6122,7 +6150,7 @@ DATA_22F3BD:
   incbin "!baserom":$1173CB..$1173CC    ; $22F3CB-$22F3CB (1 bytes)
 DATA_22F3CC:
 ; data, 5 bytes (extent guessed); from read at $22F40F
-  incbin "!baserom":$1173CC..$1173D1    ; $22F3CC-$22F3D0 (5 bytes)
+  incbin "!baserom":$1173CC..$1173D1    ; $22F3CC-$22F3D0 (5 bytes)  read at $22:F40F; emulator reads ($22:F40F) reach +4
 SMB3_MsgSceneObj_01:
   LDX.b #$01                            ; $22F3D1
   LDA.w $077B                           ; $22F3D3
@@ -6183,4 +6211,6 @@ CODE_22F43C:
   STZ.w $0669,x                         ; $22F446
 CODE_22F449:
   RTS                                   ; $22F449
-  incbin "!baserom":$11744A..$118000    ; $22F44A-$22FFFF (2998 bytes)
+DATA_22F44A:
+  incbin "!baserom":$11744A..$11744F    ; $22F44A-$22F44E (5 bytes)  read by $29:E8B5, $29:E8C1, $29:E8C6 ... (emulator), $22:F44A-$22:F44E
+  incbin "!baserom":$11744F..$118000    ; $22F44F-$22FFFF (2993 bytes)

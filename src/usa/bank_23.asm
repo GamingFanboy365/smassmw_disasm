@@ -861,7 +861,7 @@ CODE_2387DF:
   RTL                                   ; $2387DF
 DATA_2387E0:
 ; data, 4 bytes (extent guessed); from read at $2387BB
-  incbin "!baserom":$1187E0..$1187E4    ; $2387E0-$2387E3 (4 bytes)
+  incbin "!baserom":$1187E0..$1187E4    ; $2387E0-$2387E3 (4 bytes)  read at $23:87BB; emulator reads ($23:87BB) reach +3
 SMB3_MapPhase0B:
   LDA.l $7E396D                         ; $2387E4  $7E396D set: $0729 = $0C
   BEQ CODE_2387F4                       ; $2387E8
@@ -3324,7 +3324,7 @@ SMB3_ReelGame_WriteReelRows:
   CLC                                   ; $239D4A
   ADC.b $04                             ; $239D4B
   TAX                                   ; $239D4D
-  LDA.l DATA_2282FB,x                   ; $239D4E
+  LDA.l SMB3_ReelRowPtrs,x              ; $239D4E
   STA.b $0D                             ; $239D52
   LDA.l DATA_2282FC,x                   ; $239D54
   STA.b $0E                             ; $239D58
@@ -4247,7 +4247,10 @@ CODE_23A4EC:
 CODE_23A4EE:
   CLC                                   ; $23A4EE
   RTS                                   ; $23A4EF
-  incbin "!baserom":$11A4F0..$11A548    ; $23A4F0-$23A547 (88 bytes)
+DATA_23A4F0:
+  incbin "!baserom":$11A4F0..$11A540    ; $23A4F0-$23A53F (80 bytes)  80 bytes of $FF filler up to $23:A540
+DATA_23A540:
+  incbin "!baserom":$11A540..$11A548    ; $23A540-$23A547 (8 bytes)  read by $20:9666 (emulator), $23:A540-$23:A547
 SMB3_Tileset12_Init:
   LDX.b #$00                            ; $23A548  tileset $12: tile $02 background, rows $D-$E tile $50, then SMB3_ParseLevelData
 CODE_23A54A:
@@ -4852,7 +4855,7 @@ SMB3_LvlGen_CopyBlockByTileset:
   LDX.b #$06                            ; $23A9FD
   LDA.w $070A                           ; $23A9FF
 CODE_23AA02:
-  CMP.w DATA_2AB9F1,x                   ; $23AA02
+  CMP.w SMB3_TilesetBlockTilesets,x     ; $23AA02
   BEQ CODE_23AA0A                       ; $23AA05
   DEX                                   ; $23AA07
   BNE CODE_23AA02                       ; $23AA08
@@ -4861,9 +4864,9 @@ CODE_23AA0A:
   ASL                                   ; $23AA0B
   TAX                                   ; $23AA0C
   REP.b #$20                            ; $23AA0D
-  LDA.w DATA_2AB9E3,x                   ; $23AA0F
+  LDA.w SMB3_TilesetBlockTilePtrs,x     ; $23AA0F
   STA.b $0C                             ; $23AA12
-  LDA.w DATA_2ABBD8,x                   ; $23AA14
+  LDA.w SMB3_TilesetBlockAttrPtrs,x     ; $23AA14
   STA.b $D8                             ; $23AA17
   LDA.b $2E                             ; $23AA19
   CLC                                   ; $23AA1B
@@ -6333,7 +6336,7 @@ CODE_23B49D:
   RTL                                   ; $23B49D
 DATA_23B49E:
 ; data, 5 bytes (extent guessed); from read at $23B45E
-  incbin "!baserom":$11B49E..$11B4A3    ; $23B49E-$23B4A2 (5 bytes)
+  incbin "!baserom":$11B49E..$11B4A3    ; $23B49E-$23B4A2 (5 bytes)  read at $23:B45E; emulator reads ($23:B45E) reach +4
 SMB3_LvlGen_ShapeA6A7_A6AA:
   LDA.b $2E                             ; $23B4A3  body $23:A6A7, end $A6AA (variant by bits 6-7 of the type)
   STA.b $00                             ; $23B4A5
@@ -7721,7 +7724,8 @@ SMB3_StoreLevelJumpEntry:
   LDA.w $0706                           ; $23BEDE
   STA.w $1F66,y                         ; $23BEE1
   RTL                                   ; $23BEE4
-  incbin "!baserom":$11BEE5..$11BF00    ; $23BEE5-$23BEFF (27 bytes)
+DATA_23BEE5:
+  incbin "!baserom":$11BEE5..$11BF00    ; $23BEE5-$23BEFF (27 bytes)  27 bytes of $FF filler up to $23:BF00
 
 SMB3_PlayerSpawnWaterSplash:
   LDA.b $82                             ; $23BF00  on entering/leaving water ($0575 change): splash slot $1F90 at the player (Y rounded to 16), then bubbles $1F7C
@@ -12283,7 +12287,8 @@ CODE_23DF2D:
 CODE_23DF45:
   PLB                                   ; $23DF45
   RTS                                   ; $23DF46
-  incbin "!baserom":$11DF47..$11DF67    ; $23DF47-$23DF66 (32 bytes)
+DATA_23DF47:
+  incbin "!baserom":$11DF47..$11DF67    ; $23DF47-$23DF66 (32 bytes)  read by $23:DF06 (emulator), $23:DF47-$23:DF66
 
 SMB3_GetPlayerInput:
   PHB                                   ; $23DF67  button remap when SRAM $70:0006 = 0, then $17/$18 = held/pressed of player $0726
@@ -12359,7 +12364,8 @@ CODE_23DFDE:
   PLX                                   ; $23DFEA
   PLB                                   ; $23DFEB
   RTL                                   ; $23DFEC
-  incbin "!baserom":$11DFED..$11E000    ; $23DFED-$23DFFF (19 bytes)
+DATA_23DFED:
+  incbin "!baserom":$11DFED..$11E000    ; $23DFED-$23DFFF (19 bytes)  19 bytes of $FF filler up to $23:E000
 
 SMB3_2P_CheckCardSets:
   JSR SMB3_2P_TickCardBonusTimers       ; $23E000  per player: SMB3_2P_TickCardBonusTimers, then SMB3_2P_CheckCardTriple

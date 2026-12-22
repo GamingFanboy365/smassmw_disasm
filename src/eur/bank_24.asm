@@ -13,7 +13,10 @@ org $248000
 ;===========================================================================
 ; Module 4 (Super Mario Bros. 3) - bank $24
 ;===========================================================================
-  incbin "!baserom":$120000..$120920    ; $248000-$24891F (2336 bytes)
+SMB3_Map16_TS01:
+  incbin "!baserom":$120000..$120918    ; $248000-$248917 (2328 bytes)  tileset 1 blocks (291 x 8), read at $20:9E0D; up to the parameter block
+SMB3_TilesetParams_01:
+  incbin "!baserom":$120918..$120920    ; $248918-$24891F (8 bytes)  copied to $1E96 by $20:9667
 SMB3_FillLevelBG_TS01:
   LDX.b #$00                            ; $248920  fill rows via $20:986D/$20:9809, then SMB3_ParseLevelData
 CODE_248922:
@@ -26,7 +29,8 @@ CODE_248922:
   RTL                                   ; $248934
 DATA_248935:
 ; data, 8 bytes (extent guessed); from read at $24894F
-  incbin "!baserom":$120935..$12093D    ; $248935-$24893C (8 bytes)
+  incbin "!baserom":$120935..$120939    ; $248935-$248938 (4 bytes)  read at $24:894F; emulator reads ($24:894F) reach +3
+  incbin "!baserom":$120939..$12093D    ; $248939-$24893C (4 bytes)
 SMB3_LvlObjVar_TS01:
   LDA.b $0E                             ; $24893D  variable-size objects: index from $0E bits 5-7 and $0706 >> 4
   AND.b #$E0                            ; $24893F
@@ -273,7 +277,11 @@ LEVEL_24A222:
 LEVEL_24A327:
 ; level, 38 bytes (exact); from SMB3 level layout (tileset 1)
   incbin "!baserom":$122327..$12234D    ; $24A327-$24A34C (38 bytes)
-  incbin "!baserom":$12234D..$122DB8    ; $24A34D-$24ADB7 (2667 bytes)
+  incbin "!baserom":$12234D..$122480    ; $24A34D-$24A47F (307 bytes)
+SMB3_Map16_TS03:
+  incbin "!baserom":$122480..$122DB0    ; $24A480-$24ADAF (2352 bytes)  tilesets 3/14 blocks (294 x 8), read at $20:9E0D
+SMB3_TilesetParams_03:
+  incbin "!baserom":$122DB0..$122DB8    ; $24ADB0-$24ADB7 (8 bytes)  tilesets 3/14, copied by $20:9667
 SMB3_FillLevelBG_TS03:
   LDX.b #$00                            ; $24ADB8  also tileset 14
 CODE_24ADBA:
@@ -292,7 +300,8 @@ CODE_24ADC8:
   RTL                                   ; $24ADDA
 DATA_24ADDB:
 ; data, 8 bytes (extent guessed); from read at $24ADF5
-  incbin "!baserom":$122DDB..$122DE3    ; $24ADDB-$24ADE2 (8 bytes)
+  incbin "!baserom":$122DDB..$122DE1    ; $24ADDB-$24ADE0 (6 bytes)  read at $24:ADF5; emulator reads ($24:ADF5) reach +5
+  incbin "!baserom":$122DE1..$122DE3    ; $24ADE1-$24ADE2 (2 bytes)
 SMB3_LvlObjVar_TS03:
   LDA.b $0E                             ; $24ADE3  also tileset 14
   AND.b #$E0                            ; $24ADE5
@@ -610,7 +619,12 @@ LEVEL_24DB5E:
   incbin "!baserom":$125B5E..$125D01    ; $24DB5E-$24DD00 (419 bytes)
 SMB3_UnrefLayout_24DD01:
   incbin "!baserom":$125D01..$125D28    ; $24DD01-$24DD27 (39 bytes)
-  incbin "!baserom":$125D28..$126668    ; $24DD28-$24E667 (2368 bytes)
+DATA_24DD28:
+  incbin "!baserom":$125D28..$125E00    ; $24DD28-$24DDFF (216 bytes)  216 bytes of $FF filler up to $24:DE00
+SMB3_Map16_TS04:
+  incbin "!baserom":$125E00..$126660    ; $24DE00-$24E65F (2144 bytes)  tilesets 4/12 blocks (268 x 8), read at $20:9E0D
+SMB3_TilesetParams_04:
+  incbin "!baserom":$126660..$126668    ; $24E660-$24E667 (8 bytes)  tilesets 4/12, copied by $20:9667
 SMB3_FillLevelBG_TS04:
   LDX.b #$00                            ; $24E668  also tileset 12
 CODE_24E66A:
@@ -630,7 +644,8 @@ CODE_24E67A:
   RTL                                   ; $24E68C
 DATA_24E68D:
 ; data, 8 bytes (extent guessed); from read at $24E6A7
-  incbin "!baserom":$12668D..$126695    ; $24E68D-$24E694 (8 bytes)
+  incbin "!baserom":$12668D..$126691    ; $24E68D-$24E690 (4 bytes)  read at $24:E6A7; emulator reads ($24:E6A7) reach +3
+  incbin "!baserom":$126691..$126695    ; $24E691-$24E694 (4 bytes)
 SMB3_LvlObjVar_TS04:
   LDA.b $0E                             ; $24E695  also tileset 12
   AND.b #$E0                            ; $24E697
@@ -761,7 +776,7 @@ DATA_24E768:
   dl SMB3_LvlGen_FullHeightColumns      ; $24E7E3
 DATA_24E7E6:
 ; data, 2 bytes (extent guessed); from read at $24E7F2
-  incbin "!baserom":$1267E6..$1267E8    ; $24E7E6-$24E7E7 (2 bytes)
+  incbin "!baserom":$1267E6..$1267E8    ; $24E7E6-$24E7E7 (2 bytes)  read at $24:E7F2; emulator reads ($24:E7F2) reach +1
 SMB3_LvlGen_TS04F_06:
   LDA.w $0706                           ; $24E7E8
   SEC                                   ; $24E7EB
@@ -789,13 +804,13 @@ CODE_24E809:
   RTL                                   ; $24E814
 DATA_24E815:
 ; data, 4 bytes (extent guessed); from read at $24E840
-  incbin "!baserom":$126815..$126819    ; $24E815-$24E818 (4 bytes)
+  incbin "!baserom":$126815..$126819    ; $24E815-$24E818 (4 bytes)  read at $24:E840; emulator reads ($24:E840) reach +3
 DATA_24E819:
 ; data, 4 bytes (extent guessed); from read at $24E848
-  incbin "!baserom":$126819..$12681D    ; $24E819-$24E81C (4 bytes)
+  incbin "!baserom":$126819..$12681D    ; $24E819-$24E81C (4 bytes)  read at $24:E848; emulator reads ($24:E848) reach +3
 DATA_24E81D:
 ; data, 4 bytes (extent guessed); from read at $24E856
-  incbin "!baserom":$12681D..$126821    ; $24E81D-$24E820 (4 bytes)
+  incbin "!baserom":$12681D..$126821    ; $24E81D-$24E820 (4 bytes)  read at $24:E856; emulator reads ($24:E856) reach +3
 SMB3_LvlGen_TS04V_01:
   LDA.b $2E                             ; $24E821
   STA.b $00                             ; $24E823
@@ -887,13 +902,13 @@ CODE_24E8C0:
   RTL                                   ; $24E8CC
 DATA_24E8CD:
 ; data, 4 bytes (extent guessed); from read at $24E8FE
-  incbin "!baserom":$1268CD..$1268D1    ; $24E8CD-$24E8D0 (4 bytes)
+  incbin "!baserom":$1268CD..$1268D1    ; $24E8CD-$24E8D0 (4 bytes)  read at $24:E8FE; emulator reads ($24:E8FE) reach +3
 DATA_24E8D1:
 ; data, 4 bytes (extent guessed); from read at $24E906
-  incbin "!baserom":$1268D1..$1268D5    ; $24E8D1-$24E8D4 (4 bytes)
+  incbin "!baserom":$1268D1..$1268D5    ; $24E8D1-$24E8D4 (4 bytes)  read at $24:E906; emulator reads ($24:E906) reach +3
 DATA_24E8D5:
 ; data, 4 bytes (extent guessed); from read at $24E922
-  incbin "!baserom":$1268D5..$1268D9    ; $24E8D5-$24E8D8 (4 bytes)
+  incbin "!baserom":$1268D5..$1268D9    ; $24E8D5-$24E8D8 (4 bytes)  read at $24:E922; emulator reads ($24:E922) reach +3
 SMB3_LvlGen_TS04V_05:
   LDA.b $2E                             ; $24E8D9
   STA.b $00                             ; $24E8DB
@@ -982,7 +997,7 @@ CODE_24E95E:
   RTL                                   ; $24E974
 DATA_24E975:
 ; data, 3 bytes (extent guessed); from read at $24E98C
-  incbin "!baserom":$126975..$126978    ; $24E975-$24E977 (3 bytes)
+  incbin "!baserom":$126975..$126978    ; $24E975-$24E977 (3 bytes)  read at $24:E98C; emulator reads ($24:E98C) reach +2
 SMB3_LvlGen_TS04V_2D:
   LDA.w $0706                           ; $24E978
   PHA                                   ; $24E97B
@@ -1006,10 +1021,10 @@ CODE_24E98C:
   RTL                                   ; $24E99A
 DATA_24E99B:
 ; data, 2 bytes (extent guessed); from read at $24E9B7
-  incbin "!baserom":$12699B..$12699D    ; $24E99B-$24E99C (2 bytes)
+  incbin "!baserom":$12699B..$12699D    ; $24E99B-$24E99C (2 bytes)  read at $24:E9B7; emulator reads ($24:E9B7) reach +1
 DATA_24E99D:
 ; data, 2 bytes (extent guessed); from read at $24E9C1
-  incbin "!baserom":$12699D..$12699F    ; $24E99D-$24E99E (2 bytes)
+  incbin "!baserom":$12699D..$12699F    ; $24E99D-$24E99E (2 bytes)  read at $24:E9C1; emulator reads ($24:E9C1) reach +1
 SMB3_LvlGen_TS04V_34:
   LDA.b $2E                             ; $24E99F
   STA.b $00                             ; $24E9A1
@@ -1085,10 +1100,10 @@ SMB3_LvlGen_TS04F_02:
   BRA CODE_24EA27                       ; $24EA1F
 DATA_24EA21:
 ; data, 2 bytes (extent guessed); from read at $24EA2A
-  incbin "!baserom":$126A21..$126A23    ; $24EA21-$24EA22 (2 bytes)
+  incbin "!baserom":$126A21..$126A23    ; $24EA21-$24EA22 (2 bytes)  read at $24:EA2A; emulator reads ($24:EA2A) reach +1
 DATA_24EA23:
 ; data, 2 bytes (extent guessed); from read at $24EA38
-  incbin "!baserom":$126A23..$126A25    ; $24EA23-$24EA24 (2 bytes)
+  incbin "!baserom":$126A23..$126A25    ; $24EA23-$24EA24 (2 bytes)  read at $24:EA38, $24:EA4B; emulator reads ($24:EA38, $24:EA4B) reach +1
 SMB3_LvlGen_TS04F_03:
   LDX.b #$01                            ; $24EA25
 CODE_24EA27:

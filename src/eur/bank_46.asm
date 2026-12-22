@@ -15,7 +15,8 @@ GFX_468000:
 GFX_469000:
 ; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$231000..$231200    ; $469000-$4691FF (512 bytes)
-  incbin "!baserom":$231200..$231300    ; $469200-$4692FF (256 bytes)
+SMB3_AnimTiles_469000:
+  incbin "!baserom":$231200..$231300    ; $469200-$4692FF (256 bytes)  rest of the 4 KB block $46:9000 (entry 2 of $21:CA14), DMA'd 8 x $200 by $20:A041; DMA reads seen in the emulator
 DATA_469300:
 ; gfx, 2176 bytes (extent guessed); from DMA at $20F874
   incbin "!baserom":$231300..$231B80    ; $469300-$469B7F (2176 bytes)
@@ -25,14 +26,16 @@ DATA_469B80:
 GFX_46A000:
 ; gfx, 2048 bytes (exact); from DMA at $20F7E6, call at $20AE60, call at $20AEA3 ...
   incbin "!baserom":$232000..$232800    ; $46A000-$46A7FF (2048 bytes)
-  incbin "!baserom":$232800..$232B80    ; $46A800-$46AB7F (896 bytes)
+SMB3_AnimTiles_46A000:
+  incbin "!baserom":$232800..$232B80    ; $46A800-$46AB7F (896 bytes)  rest of the 4 KB block $46:A000 (entry 3 of $21:CA14), DMA'd by $20:A041
 DATA_46AB80:
 ; gfx, 1152 bytes (extent guessed); from DMA at $20F88E
   incbin "!baserom":$232B80..$233000    ; $46AB80-$46AFFF (1152 bytes)
 GFX_46B000:
 ; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$233000..$233200    ; $46B000-$46B1FF (512 bytes)
-  incbin "!baserom":$233200..$233300    ; $46B200-$46B2FF (256 bytes)
+SMB3_AnimTiles_46B000:
+  incbin "!baserom":$233200..$233300    ; $46B200-$46B2FF (256 bytes)  rest of the 4 KB block $46:B000 (entry 4 of $21:CA14), DMA'd by $20:A041
 DATA_46B300:
 ; gfx, 2176 bytes (extent guessed); from DMA at $20F874
   incbin "!baserom":$233300..$233B80    ; $46B300-$46BB7F (2176 bytes)

@@ -36,4 +36,6 @@ GFX_41E000:
 GFX_41F000:
 ; gfx, 2048 bytes (exact); from call at $20AD11
   incbin "!baserom":$20F000..$20F800    ; $41F000-$41F7FF (2048 bytes)
-  incbin "!baserom":$20F800..$210000    ; $41F800-$41FFFF (2048 bytes)
+SMB3_SprGfx_41F800:
+  incbin "!baserom":$20F800..$20FFEF    ; $41F800-$41FFEE (2031 bytes)  $800-byte DMA source from $20:A79D (read at $20:AD48), VRAM $3800; to $41:FFEE (the rest is already covered)
+  incbin "!baserom":$20FFEF..$210000    ; $41FFEF-$41FFFF (17 bytes)

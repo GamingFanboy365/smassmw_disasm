@@ -63,7 +63,6 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$23E307` | `$23E31A` | 9 | yes | RTS | 0 |
 | `$26CD2F` | `$26CD8D` | 44 | yes | RTS | 0 |
 | `$26D79C` | `$26D7F0` | 39 | yes | RTS | 0 |
-| `$278959` | `$278A16` | 54 | yes | RTS | 0 |
 | `$27A6EC` | `$27A6EF` | 2 | yes | RTL | 0 |
 | `$27A867` | `$27A8B1` | 39 | yes | RTS | 0 |
 | `$27D5B9` | `$27D5BE` | 2 | yes | JMP | 0 |
@@ -71,6 +70,7 @@ occurrences of the address as a little-endian word anywhere in its bank;
 | `$29A7D7` | `$29A820` | 30 | yes | RTS | 0 |
 | `$29B954` | `$29B9C3` | 58 | no | RTS | 0 |
 | `$29D2A0` | `$29D2CD` | 19 | yes | RTS | 0 |
+| `$29D2D8` | `$29D2FD` | 16 | yes | RTS | 0 |
 | `$29DC4C` | `$29DC64` | 12 | yes | RTS | 0 |
 | `$29E274` | `$29E29C` | 17 | yes | RTS | 0 |
 | `$29E663` | `$29E6A9` | 29 | yes | RTS | 0 |

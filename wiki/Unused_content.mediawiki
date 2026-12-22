@@ -134,7 +134,7 @@ See [[Debug features]].
 {| class="wikitable"
 ! Item !! Address !! Status
 |-
-| '''Development text''': ASCII <code>NAK1989 S-CG-CADVer1.23 9b0</code> and 46 binary bytes after the last level data, before the padding; no code or pointer refers to it. Looks like a header left by a graphics tool. Identical in USA and EUR. || <code>$25:FF27</code>–<code>$25:FF6F</code> || read from the data
+| '''Development text''': ASCII <code>NAK1989 S-CG-CADVer1.23 9b0</code> and 46 binary bytes after the last level data, before the padding; no code or pointer refers to it. Looks like a header left by a graphics tool. The same string also sits inside each of the eight SMB3 compressed background streams in bank <code>$3C</code> (<code>$3C:CF13</code> … <code>$3C:F978</code>). Identical in USA and EUR. || <code>$25:FF27</code>–<code>$25:FF6F</code> || read from the data
 |-
 | Object IDs <code>$0F</code>–<code>$16</code>, <code>$1D</code>, <code>$20</code>, <code>$4D</code>, <code>$4E</code>, <code>$9B</code>, <code>$9C</code> have init and main handlers that do nothing; <code>$0F</code>–<code>$15</code> and <code>$20</code> also have all-zero attributes || object tables in bank <code>$28</code> || Candidate unused object slots
 |-
@@ -226,6 +226,31 @@ Seven sprite lists in <code>$37:C300</code>–<code>$37:C406</code> are not poin
 | The 15th entry of the rectangle tile table (tile <code>$165</code>) is never used || <code>$2C:A8C2</code> || read from the code
 |}
 See [[Super Mario World (SMAS+SMW)]].
+
+== Unused graphics and data ==
+Found while sizing the data banks. No traced code or pointer reaches these bytes, and emulator read and DMA watches over the attract demos and scripted play never saw them read. Same addresses in USA and EUR unless noted.
+{| class="wikitable"
+! Part !! Where !! What
+|-
+| Shell || <code>$02:A000</code>–<code>$02:B3FF</code>, <code>$02:B600</code>–<code>$02:FFFF</code> || About 24 KB of sprite graphics: Mario, Luigi, Toad and Peach poses. Only the palette between them is read.
+|-
+| Shell || <code>$00:C5C3</code>, <code>$00:B8C9</code> (EUR <code>$00:B8D9</code>) || An unreferenced copy of a Lost Levels ending-graphics routine, and an unreferenced title tile-animation routine.
+|-
+| Super Mario Bros. || <code>$0A:E000</code>–<code>$0A:FFFF</code> || 8 KB of large 16×32 Mario and Luigi frames, past the last row the player-tile loader reaches.
+|-
+| Super Mario Bros. / The Lost Levels || <code>$06:C600</code> + n×<code>$800</code>, <code>$10:C600</code> + n×<code>$800</code> || The last 512 bytes of each of the eight animated-tile frames; the transfer length is fixed at <code>$600</code>.
+|-
+| Super Mario Bros. / The Lost Levels || <code>$04:A7F9</code>, <code>$04:AA73</code>, <code>$04:AC4B</code>; <code>$0E:A5AF</code>, <code>$0E:A8D7</code>, <code>$0E:AAAF</code>, <code>$0E:AB51</code> || World-number screen layouts that the offset tables skip.
+|-
+| The Lost Levels || <code>$0F:B9FB</code>, <code>$0F:C187</code>, <code>$0F:CAE5</code>, <code>$0F:CB75</code> || Background-layer object lists no table entry reaches (three are copies of used lists; the last is 16 empty lists).
+|-
+| Super Mario Bros. 2 || <code>$16:8000</code>–<code>$16:BFFF</code> || 16 KB of player sprite tiles, partly identical to the sheet the game uses; probably an older copy.
+|-
+| Super Mario Bros. 2 || <code>$17:C800</code>–<code>$17:CFFF</code> || 2 KB of character-head tiles continuing the ending sprite sheet, of which only the first 2 KB is sent.
+|-
+| Super Mario Bros. 3 || <code>$2A:841D</code>, <code>$2A:BC0A</code> || A 90-byte window-wave routine nothing calls, and the 256-byte wave table it reads.
+|}
+Candidates with no reader found (not counted as unused): a 536-byte table after SMW's sine table (<code>$37:F9DB</code>), palette-like data in SMB2 (<code>$14:B9DC</code>) and SMB3 (<code>$21:F069</code>), and three 2 KB blocks in banks <code>$40</code>, <code>$43</code> and <code>$45</code>.
 
 == Checked in the emulator (third round) ==
 Each was tried with a script in <code>tools/checks/</code>; "restored" means the skipped code was re-enabled in memory only.

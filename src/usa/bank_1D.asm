@@ -39,8 +39,10 @@ GFX_1DC000:
 GFX_1DC800:
 ; gfx, 2048 bytes (exact); from call at $138696
   incbin "!baserom":$0EC800..$0ED000    ; $1DC800-$1DCFFF (2048 bytes)
-  incbin "!baserom":$0ED000..$0ED600    ; $1DD000-$1DD5FF (1536 bytes)
+SMB2_AnimTilesB_Start:
+  incbin "!baserom":$0ED000..$0ED600    ; $1DD000-$1DD5FF (1536 bytes)  first $600 bytes (frame 0) of the bank-$1D set ($0787 = 1), DMA at $13:8BD1/$8BE6
 GFX_1DD600:
 ; gfx, 512 bytes (exact); from DMA at $138BD1
   incbin "!baserom":$0ED600..$0ED800    ; $1DD600-$1DD7FF (512 bytes)
-  incbin "!baserom":$0ED800..$0F0000    ; $1DD800-$1DFFFF (10240 bytes)
+SMB2_AnimTilesB_Rest:
+  incbin "!baserom":$0ED800..$0F0000    ; $1DD800-$1DFFFF (10240 bytes)  bank-$1D set from $1D:D800 to the bank end ($1D:D600-$D7FF already located), DMA at $13:8BD1/$8BE6

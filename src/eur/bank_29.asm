@@ -4715,10 +4715,10 @@ CODE_29A281:
   RTS                                   ; $29A29F
 DATA_29A2A0:
 ; data, 48 bytes (extent guessed); from read at $29A346
-  incbin "!baserom":$14A2A0..$14A2D0    ; $29A2A0-$29A2CF (48 bytes)
+  incbin "!baserom":$14A2A0..$14A2D0    ; $29A2A0-$29A2CF (48 bytes)  read at $29:A346; emulator reads ($29:A346) reach +47
 DATA_29A2D0:
 ; data, 48 bytes (extent guessed); from read at $29A34C
-  incbin "!baserom":$14A2D0..$14A300    ; $29A2D0-$29A2FF (48 bytes)
+  incbin "!baserom":$14A2D0..$14A300    ; $29A2D0-$29A2FF (48 bytes)  read at $29:A34C; emulator reads ($29:A34C) reach +47
 
 SMB3_Obj2D_DrawLarge:
   PHB                                   ; $29A300  3 columns x 4 rows of 8x8 at the object, tiles/attrs $29:A2A0/$29:A2D0 (12 per facing, set chosen by $1EBF)
@@ -5142,7 +5142,8 @@ SMB3_ObjMirrorYAroundPivot:
   ADC.b #$10                            ; $29A645
   STA.b $C6,x                           ; $29A647
   RTL                                   ; $29A649
-  incbin "!baserom":$14A64A..$14A700    ; $29A64A-$29A6FF (182 bytes)
+DATA_29A64A:
+  incbin "!baserom":$14A64A..$14A700    ; $29A64A-$29A6FF (182 bytes)  182 bytes of $FF filler up to $29:A700
 
 SMB3_LoadWorldMapObjects:
   JSR SMB3_SetWorldRandom0743           ; $29A700  per world $0727: $1EEC and map object tables ($21:E3AD..)
@@ -8045,10 +8046,11 @@ CODE_29BD8C:
   INC.w $0243                           ; $29BDC8
 CODE_29BDCB:
   RTL                                   ; $29BDCB
-  incbin "!baserom":$14BDCC..$14BE00    ; $29BDCC-$29BDFF (52 bytes)
-DATA_29BE00:
+DATA_29BDCC:
+  incbin "!baserom":$14BDCC..$14BE00    ; $29BDCC-$29BDFF (52 bytes)  52 bytes of $FF filler up to $29:BE00
+SMB3_TilesetParams_00:
 ; data, 8 bytes (extent guessed); from read at $29BF1D
-  incbin "!baserom":$14BE00..$14BE08    ; $29BE00-$29BE07 (8 bytes)
+  incbin "!baserom":$14BE00..$14BE08    ; $29BE00-$29BE07 (8 bytes)  tileset 0, copied by $20:9667
 SMB3_Tileset00_Init:
   JSR SMB3_FillLevelMapTile02           ; $29BE08  entry 0 of SMB3_RunTilesetInit
   JSL SMB3_ParseLevelData               ; $29BE0B
@@ -8090,7 +8092,7 @@ CODE_29BE32:
   STA.b $D8                             ; $29BE4F
   PHX                                   ; $29BE51
   TYX                                   ; $29BE52
-  LDA.l DATA_2AE256,x                   ; $29BE53
+  LDA.l SMB3_WorldMapTilePtrs,x         ; $29BE53
   STA.b $00                             ; $29BE57
   PLX                                   ; $29BE59
   SEP.b #$20                            ; $29BE5A
@@ -8211,7 +8213,7 @@ CODE_29BF0D:
   BEQ CODE_29BF23                       ; $29BF17
   CMP.b #$EB                            ; $29BF19
   BEQ CODE_29BF23                       ; $29BF1B
-  CMP.l DATA_29BE00,x                   ; $29BF1D
+  CMP.l SMB3_TilesetParams_00,x         ; $29BF1D
   BCS CODE_29BF48                       ; $29BF21
 CODE_29BF23:
   LDX.b #$07                            ; $29BF23
@@ -8566,7 +8568,7 @@ SMB3_SaveMapPosEnterTileset0F:
   CLC                                   ; $29C1D3
   ADC.b ($06),y                         ; $29C1D4
   TAY                                   ; $29C1D6
-  LDA.w DATA_21963A,y                   ; $29C1D7
+  LDA.w SMB3_BonusLayoutPtrs,y          ; $29C1D7
   STA.b $2B                             ; $29C1DA
   LDA.w DATA_21963B,y                   ; $29C1DC
   STA.b $2C                             ; $29C1DF
@@ -9301,7 +9303,7 @@ SMB3_LoadPalettes:
   RTL                                   ; $29C798
 DATA_29C799:
 ; data, 38 bytes (extent guessed); from read at $29C85E
-  incbin "!baserom":$14C799..$14C7BF    ; $29C799-$29C7BE (38 bytes)
+  incbin "!baserom":$14C799..$14C7BF    ; $29C799-$29C7BE (38 bytes)  read at $29:C85E, $29:C8E6, $29:CAA0; emulator reads ($29:C85E, $29:C8E6, $29:CAA0) reach +37
 PTRS_29C7BF:
 ; ptrtable, 20 bytes (exact); from MVN at $29CC6D, read at $29CC61
   incbin "!baserom":$14C7BF..$14C7D3    ; $29C7BF-$29C7D2 (20 bytes)
@@ -9317,10 +9319,10 @@ PTRS_29C7FF:
   incbin "!baserom":$14C7FF..$14C81D    ; $29C7FF-$29C81C (30 bytes)
 DATA_29C81D:
 ; data, 2 bytes (extent guessed); from read at $238AEC
-  incbin "!baserom":$14C81D..$14C81F    ; $29C81D-$29C81E (2 bytes)
+  incbin "!baserom":$14C81D..$14C81F    ; $29C81D-$29C81E (2 bytes)  read at $23:8AEC, $29:CC8C; emulator reads ($29:CC8C) reach +1
 DATA_29C81F:
 ; data, 6 bytes (extent guessed); from read at $29C901
-  incbin "!baserom":$14C81F..$14C825    ; $29C81F-$29C824 (6 bytes)
+  incbin "!baserom":$14C81F..$14C825    ; $29C81F-$29C824 (6 bytes)  read at $29:C901; emulator reads ($29:C901) reach +5
 PTRS_29C825:
 ; ptrtable, 6 bytes (exact); from MVN at $29C8FC, read at $29C8F1
   incbin "!baserom":$14C825..$14C82B    ; $29C825-$29C82A (6 bytes)
@@ -9471,7 +9473,11 @@ CODE_29C95D:
   RTL                                   ; $29C962
 DATA_29C963:
 ; data, 136 bytes (extent guessed); from read at $29CAD3
-  incbin "!baserom":$14C963..$14C9EB    ; $29C963-$29C9EA (136 bytes)
+  incbin "!baserom":$14C963..$14C981    ; $29C963-$29C980 (30 bytes)  read at $29:CAD3; emulator reads ($29:CAD3) reach +29
+  incbin "!baserom":$14C981..$14C983    ; $29C981-$29C982 (2 bytes)
+DATA_29C983:
+  incbin "!baserom":$14C983..$14C9E9    ; $29C983-$29C9E8 (102 bytes)  read by $29:CAE6 (emulator), $29:C983-$29:C9E8
+  incbin "!baserom":$14C9E9..$14C9EB    ; $29C9E9-$29C9EA (2 bytes)
 PTRS_29C9EB:
 ; ptrtable, 50 bytes (exact); from MVN at $29CB16, read at $29CB0A
   incbin "!baserom":$14C9EB..$14CA1D    ; $29C9EB-$29CA1C (50 bytes)
@@ -9480,10 +9486,11 @@ DATA_29CA1D:
   incbin "!baserom":$14CA1D..$14CA1E    ; $29CA1D-$29CA1D (1 bytes)
 DATA_29CA1E:
 ; data, 95 bytes (extent guessed); from read at $29CB2C
-  incbin "!baserom":$14CA1E..$14CA7D    ; $29CA1E-$29CA7C (95 bytes)
+  incbin "!baserom":$14CA1E..$14CA7D    ; $29CA1E-$29CA7C (95 bytes)  read at $29:CB2C, $29:CB9E; emulator reads ($29:CB22, $29:CB2C, $29:CB94 ...) reach +94
 DATA_29CA7D:
 ; data, 7 bytes (extent guessed); from read at $29CB4C
-  incbin "!baserom":$14CA7D..$14CA84    ; $29CA7D-$29CA83 (7 bytes)
+  incbin "!baserom":$14CA7D..$14CA80    ; $29CA7D-$29CA7F (3 bytes)  read at $29:CB4C; emulator reads ($29:CB2C, $29:CB4C) reach +2
+  incbin "!baserom":$14CA80..$14CA84    ; $29CA80-$29CA83 (4 bytes)
 PTRS_29CA84:
 ; ptrtable, 28 bytes (exact); from MVN at $29CB65, MVN at $29CB78, read at $29CB58
   incbin "!baserom":$14CA84..$14CAA0    ; $29CA84-$29CA9F (28 bytes)
@@ -9776,16 +9783,17 @@ SMB3_LoadPalettes3C8800:
   PLB                                   ; $29CD13
   SEP.b #$30                            ; $29CD14
   RTS                                   ; $29CD16
-  incbin "!baserom":$14CD17..$14CD77    ; $29CD17-$29CD76 (96 bytes)
+DATA_29CD17:
+  incbin "!baserom":$14CD17..$14CD77    ; $29CD17-$29CD76 (96 bytes)  read by $29:CDD4 (emulator), $29:CD17-$29:CD76
 DATA_29CD77:
 ; data, 1 bytes (extent guessed); from read at $29CDBE
-  incbin "!baserom":$14CD77..$14CD78    ; $29CD77-$29CD77 (1 bytes)
+  incbin "!baserom":$14CD77..$14CD78    ; $29CD77-$29CD77 (1 bytes)  read at $29:CDBE; emulator reads ($29:CDBE) reach +0
 DATA_29CD78:
 ; data, 1 bytes (extent guessed); from read at $29CDC4
-  incbin "!baserom":$14CD78..$14CD79    ; $29CD78-$29CD78 (1 bytes)
+  incbin "!baserom":$14CD78..$14CD79    ; $29CD78-$29CD78 (1 bytes)  read at $29:CDC4; emulator reads ($29:CDC4) reach +0
 DATA_29CD79:
 ; data, 10 bytes (extent guessed); from read at $29CDCA
-  incbin "!baserom":$14CD79..$14CD83    ; $29CD79-$29CD82 (10 bytes)
+  incbin "!baserom":$14CD79..$14CD83    ; $29CD79-$29CD82 (10 bytes)  read at $29:CDCA; emulator reads ($29:CDBE, $29:CDC4, $29:CDCA) reach +9
 
 SMB3_CycleInvincibilityPalette:
   LDY.w $0553                           ; $29CD83  $0553 timer: $02C7 steps faster/slower by the time left, then SMB3_LoadSpritePalette02C7
@@ -9900,7 +9908,8 @@ PTRS_29CE65:
 PTRS_29CE75:
 ; ptrtable, 14 bytes (exact); from MVN at $29CEDB, read at $29CECD
   incbin "!baserom":$14CE75..$14CE83    ; $29CE75-$29CE82 (14 bytes)
-  incbin "!baserom":$14CE83..$14CE85    ; $29CE83-$29CE84 (2 bytes)
+DATA_29CE83:
+  incbin "!baserom":$14CE83..$14CE85    ; $29CE83-$29CE84 (2 bytes)  read by $29:CECD (emulator), $29:CE83-$29:CE84
 PTRS_29CE85:
 ; ptrtable, 16 bytes (exact); from MVN at $29CF00, read at $29CEEE
   incbin "!baserom":$14CE85..$14CE95    ; $29CE85-$29CE94 (16 bytes)
@@ -10045,34 +10054,34 @@ SMB3_CopyPal3C8840To7F9540:
   RTL                                   ; $29CFD5
 DATA_29CFD6:
 ; data, 16 bytes (extent guessed); from read at $29D0CF
-  incbin "!baserom":$14CFD6..$14CFE6    ; $29CFD6-$29CFE5 (16 bytes)
+  incbin "!baserom":$14CFD6..$14CFE6    ; $29CFD6-$29CFE5 (16 bytes)  read at $29:D0CF; emulator reads ($29:D0CF) reach +15
 DATA_29CFE6:
 ; data, 16 bytes (extent guessed); from read at $29D0D8
-  incbin "!baserom":$14CFE6..$14CFF6    ; $29CFE6-$29CFF5 (16 bytes)
+  incbin "!baserom":$14CFE6..$14CFF6    ; $29CFE6-$29CFF5 (16 bytes)  read at $29:D0D8; emulator reads ($29:D0D8) reach +15
 DATA_29CFF6:
 ; data, 16 bytes (extent guessed); from read at $29D0E1
-  incbin "!baserom":$14CFF6..$14D006    ; $29CFF6-$29D005 (16 bytes)
+  incbin "!baserom":$14CFF6..$14D006    ; $29CFF6-$29D005 (16 bytes)  read at $29:D0E1; emulator reads ($29:D0E1) reach +15
 DATA_29D006:
 ; data, 16 bytes (extent guessed); from read at $29D0EA
-  incbin "!baserom":$14D006..$14D016    ; $29D006-$29D015 (16 bytes)
+  incbin "!baserom":$14D006..$14D016    ; $29D006-$29D015 (16 bytes)  read at $29:D0EA; emulator reads ($29:D0EA) reach +15
 DATA_29D016:
 ; data, 16 bytes (extent guessed); from read at $29D0F3
-  incbin "!baserom":$14D016..$14D026    ; $29D016-$29D025 (16 bytes)
+  incbin "!baserom":$14D016..$14D026    ; $29D016-$29D025 (16 bytes)  read at $29:D0F3; emulator reads ($29:D0F3) reach +15
 DATA_29D026:
 ; data, 16 bytes (extent guessed); from read at $29D0FC
-  incbin "!baserom":$14D026..$14D036    ; $29D026-$29D035 (16 bytes)
+  incbin "!baserom":$14D026..$14D036    ; $29D026-$29D035 (16 bytes)  read at $29:D0FC; emulator reads ($29:D0FC) reach +15
 DATA_29D036:
 ; data, 16 bytes (extent guessed); from read at $29D105
-  incbin "!baserom":$14D036..$14D046    ; $29D036-$29D045 (16 bytes)
+  incbin "!baserom":$14D036..$14D046    ; $29D036-$29D045 (16 bytes)  read at $29:D105; emulator reads ($29:D105) reach +15
 DATA_29D046:
 ; data, 16 bytes (extent guessed); from read at $29D10E
-  incbin "!baserom":$14D046..$14D056    ; $29D046-$29D055 (16 bytes)
+  incbin "!baserom":$14D046..$14D056    ; $29D046-$29D055 (16 bytes)  read at $29:D10E; emulator reads ($29:D10E) reach +15
 DATA_29D056:
 ; data, 36 bytes (extent guessed); from read at $29D09F
-  incbin "!baserom":$14D056..$14D07A    ; $29D056-$29D079 (36 bytes)
+  incbin "!baserom":$14D056..$14D07A    ; $29D056-$29D079 (36 bytes)  read at $29:D09F; emulator reads ($29:D09F, $29:D179, $29:D20F ...) reach +35
 DATA_29D07A:
 ; data, 32 bytes (extent guessed); from read at $29D0B2
-  incbin "!baserom":$14D07A..$14D09A    ; $29D07A-$29D099 (32 bytes)
+  incbin "!baserom":$14D07A..$14D09A    ; $29D07A-$29D099 (32 bytes)  read at $29:D0B2; emulator reads ($29:D0B2) reach +31
 
 SMB3_PaletteFadeStep:
   REP.b #$30                            ; $29D09A  adds per-component steps toward $7F9400 to $1300..; step $02B5 0-$1F, direction $02B3
@@ -10341,10 +10350,10 @@ CODE_29D2D7:
   incbin "!baserom":$14D2D8..$14D2FE    ; $29D2D8-$29D2FD (38 bytes)
 DATA_29D2FE:
 ; data, 76 bytes (extent guessed); from read at $29D380
-  incbin "!baserom":$14D2FE..$14D34A    ; $29D2FE-$29D349 (76 bytes)
+  incbin "!baserom":$14D2FE..$14D34A    ; $29D2FE-$29D349 (76 bytes)  read at $29:D380; emulator reads ($29:D380, $29:D388) reach +75
 DATA_29D34A:
 ; data, 12 bytes (extent guessed); from read at $29D37A
-  incbin "!baserom":$14D34A..$14D356    ; $29D34A-$29D355 (12 bytes)
+  incbin "!baserom":$14D34A..$14D356    ; $29D34A-$29D355 (12 bytes)  read at $29:D37A; emulator reads ($29:D37A) reach +11
 
 SMB3_RandomBackdropFlash:
   PHB                                   ; $29D356  when RNG $0783 < 6: sound $45, backdrop $1300 and colours $1310.. from tables over 6 frames ($0356)
@@ -10397,7 +10406,7 @@ CODE_29D3AB:
   RTL                                   ; $29D3AC
 DATA_29D3AD:
 ; data, 20 bytes (extent guessed); from read at $29D3E9
-  incbin "!baserom":$14D3AD..$14D3C1    ; $29D3AD-$29D3C0 (20 bytes)
+  incbin "!baserom":$14D3AD..$14D3C1    ; $29D3AD-$29D3C0 (20 bytes)  read at $29:D3E9; emulator reads ($29:D3E9) reach +19
 
 SMB3_RandomPalette135EFlash:
   PHB                                   ; $29D3C1  when RNG $0783 < 5 and $07BE = 0: sound $45, colour $135E cycles for $14 frames
@@ -10435,112 +10444,112 @@ CODE_29D401:
   RTL                                   ; $29D402
 DATA_29D403:
 ; data, 2 bytes (extent guessed); from read at $29D733
-  incbin "!baserom":$14D403..$14D405    ; $29D403-$29D404 (2 bytes)
+  incbin "!baserom":$14D403..$14D405    ; $29D403-$29D404 (2 bytes)  read at $29:D733; emulator reads ($29:D733) reach +1
 DATA_29D405:
 ; data, 2 bytes (extent guessed); from read at $29D739
-  incbin "!baserom":$14D405..$14D407    ; $29D405-$29D406 (2 bytes)
+  incbin "!baserom":$14D405..$14D407    ; $29D405-$29D406 (2 bytes)  read at $29:D739; emulator reads ($29:D739) reach +1
 DATA_29D407:
 ; data, 44 bytes (extent guessed); from read at $29D73F
-  incbin "!baserom":$14D407..$14D433    ; $29D407-$29D432 (44 bytes)
+  incbin "!baserom":$14D407..$14D433    ; $29D407-$29D432 (44 bytes)  read at $29:D73F; emulator reads ($29:D733, $29:D739, $29:D73F) reach +43
 DATA_29D433:
 ; data, 272 bytes (extent guessed); from read at $29D75B
-  incbin "!baserom":$14D433..$14D543    ; $29D433-$29D542 (272 bytes)
+  incbin "!baserom":$14D433..$14D543    ; $29D433-$29D542 (272 bytes)  read at $29:D75B; emulator reads ($29:D75B, $29:D762) reach +271
 DATA_29D543:
 ; data, 2 bytes (extent guessed); from read at $29D788
-  incbin "!baserom":$14D543..$14D545    ; $29D543-$29D544 (2 bytes)
+  incbin "!baserom":$14D543..$14D545    ; $29D543-$29D544 (2 bytes)  read at $29:D788; emulator reads ($29:D788) reach +1
 DATA_29D545:
 ; data, 2 bytes (extent guessed); from read at $29D78E
-  incbin "!baserom":$14D545..$14D547    ; $29D545-$29D546 (2 bytes)
+  incbin "!baserom":$14D545..$14D547    ; $29D545-$29D546 (2 bytes)  read at $29:D78E; emulator reads ($29:D78E) reach +1
 DATA_29D547:
 ; data, 2 bytes (extent guessed); from read at $29D794
-  incbin "!baserom":$14D547..$14D549    ; $29D547-$29D548 (2 bytes)
+  incbin "!baserom":$14D547..$14D549    ; $29D547-$29D548 (2 bytes)  read at $29:D794; emulator reads ($29:D794) reach +1
 DATA_29D549:
 ; data, 26 bytes (extent guessed); from read at $29D79A
-  incbin "!baserom":$14D549..$14D563    ; $29D549-$29D562 (26 bytes)
+  incbin "!baserom":$14D549..$14D563    ; $29D549-$29D562 (26 bytes)  read at $29:D79A; emulator reads ($29:D788, $29:D78E, $29:D794 ...) reach +25
 DATA_29D563:
 ; data, 2 bytes (extent guessed); from read at $29D7B4
-  incbin "!baserom":$14D563..$14D565    ; $29D563-$29D564 (2 bytes)
+  incbin "!baserom":$14D563..$14D565    ; $29D563-$29D564 (2 bytes)  read at $29:D7B4; emulator reads ($29:D7B4) reach +1
 DATA_29D565:
 ; data, 2 bytes (extent guessed); from read at $29D7BA
-  incbin "!baserom":$14D565..$14D567    ; $29D565-$29D566 (2 bytes)
+  incbin "!baserom":$14D565..$14D567    ; $29D565-$29D566 (2 bytes)  read at $29:D7BA; emulator reads ($29:D7BA) reach +1
 DATA_29D567:
 ; data, 2 bytes (extent guessed); from read at $29D7C0
-  incbin "!baserom":$14D567..$14D569    ; $29D567-$29D568 (2 bytes)
+  incbin "!baserom":$14D567..$14D569    ; $29D567-$29D568 (2 bytes)  read at $29:D7C0; emulator reads ($29:D7C0) reach +1
 DATA_29D569:
 ; data, 58 bytes (extent guessed); from read at $29D7C6
-  incbin "!baserom":$14D569..$14D5A3    ; $29D569-$29D5A2 (58 bytes)
+  incbin "!baserom":$14D569..$14D5A3    ; $29D569-$29D5A2 (58 bytes)  read at $29:D7C6; emulator reads ($29:D7B4, $29:D7BA, $29:D7C0 ...) reach +57
 DATA_29D5A3:
 ; data, 2 bytes (extent guessed); from read at $29D7E0
-  incbin "!baserom":$14D5A3..$14D5A5    ; $29D5A3-$29D5A4 (2 bytes)
+  incbin "!baserom":$14D5A3..$14D5A5    ; $29D5A3-$29D5A4 (2 bytes)  read at $29:D7E0; emulator reads ($29:D7E0) reach +1
 DATA_29D5A5:
 ; data, 2 bytes (extent guessed); from read at $29D7E6
-  incbin "!baserom":$14D5A5..$14D5A7    ; $29D5A5-$29D5A6 (2 bytes)
+  incbin "!baserom":$14D5A5..$14D5A7    ; $29D5A5-$29D5A6 (2 bytes)  read at $29:D7E6; emulator reads ($29:D7E6) reach +1
 DATA_29D5A7:
 ; data, 2 bytes (extent guessed); from read at $29D7EC
-  incbin "!baserom":$14D5A7..$14D5A9    ; $29D5A7-$29D5A8 (2 bytes)
+  incbin "!baserom":$14D5A7..$14D5A9    ; $29D5A7-$29D5A8 (2 bytes)  read at $29:D7EC; emulator reads ($29:D7EC) reach +1
 DATA_29D5A9:
 ; data, 2 bytes (extent guessed); from read at $29D7F2
-  incbin "!baserom":$14D5A9..$14D5AB    ; $29D5A9-$29D5AA (2 bytes)
+  incbin "!baserom":$14D5A9..$14D5AB    ; $29D5A9-$29D5AA (2 bytes)  read at $29:D7F2; emulator reads ($29:D7F2) reach +1
 DATA_29D5AB:
 ; data, 2 bytes (extent guessed); from read at $29D7F8
-  incbin "!baserom":$14D5AB..$14D5AD    ; $29D5AB-$29D5AC (2 bytes)
+  incbin "!baserom":$14D5AB..$14D5AD    ; $29D5AB-$29D5AC (2 bytes)  read at $29:D7F8; emulator reads ($29:D7F8) reach +1
 DATA_29D5AD:
 ; data, 2 bytes (extent guessed); from read at $29D7FE
-  incbin "!baserom":$14D5AD..$14D5AF    ; $29D5AD-$29D5AE (2 bytes)
+  incbin "!baserom":$14D5AD..$14D5AF    ; $29D5AD-$29D5AE (2 bytes)  read at $29:D7FE; emulator reads ($29:D7FE) reach +1
 DATA_29D5AF:
 ; data, 2 bytes (extent guessed); from read at $29D804
-  incbin "!baserom":$14D5AF..$14D5B1    ; $29D5AF-$29D5B0 (2 bytes)
+  incbin "!baserom":$14D5AF..$14D5B1    ; $29D5AF-$29D5B0 (2 bytes)  read at $29:D804; emulator reads ($29:D804) reach +1
 DATA_29D5B1:
 ; data, 50 bytes (extent guessed); from read at $29D80A
-  incbin "!baserom":$14D5B1..$14D5E3    ; $29D5B1-$29D5E2 (50 bytes)
+  incbin "!baserom":$14D5B1..$14D5E3    ; $29D5B1-$29D5E2 (50 bytes)  read at $29:D80A; emulator reads ($29:D7E0, $29:D7E6, $29:D7EC ...) reach +49
 DATA_29D5E3:
 ; data, 2 bytes (extent guessed); from read at $29D824
-  incbin "!baserom":$14D5E3..$14D5E5    ; $29D5E3-$29D5E4 (2 bytes)
+  incbin "!baserom":$14D5E3..$14D5E5    ; $29D5E3-$29D5E4 (2 bytes)  read at $29:D824; emulator reads ($29:D824) reach +1
 DATA_29D5E5:
 ; data, 2 bytes (extent guessed); from read at $29D82A
-  incbin "!baserom":$14D5E5..$14D5E7    ; $29D5E5-$29D5E6 (2 bytes)
+  incbin "!baserom":$14D5E5..$14D5E7    ; $29D5E5-$29D5E6 (2 bytes)  read at $29:D82A; emulator reads ($29:D82A) reach +1
 DATA_29D5E7:
 ; data, 2 bytes (extent guessed); from read at $29D830
-  incbin "!baserom":$14D5E7..$14D5E9    ; $29D5E7-$29D5E8 (2 bytes)
+  incbin "!baserom":$14D5E7..$14D5E9    ; $29D5E7-$29D5E8 (2 bytes)  read at $29:D830; emulator reads ($29:D830) reach +1
 DATA_29D5E9:
 ; data, 2 bytes (extent guessed); from read at $29D836
-  incbin "!baserom":$14D5E9..$14D5EB    ; $29D5E9-$29D5EA (2 bytes)
+  incbin "!baserom":$14D5E9..$14D5EB    ; $29D5E9-$29D5EA (2 bytes)  read at $29:D836; emulator reads ($29:D836) reach +1
 DATA_29D5EB:
 ; data, 2 bytes (extent guessed); from read at $29D83C
-  incbin "!baserom":$14D5EB..$14D5ED    ; $29D5EB-$29D5EC (2 bytes)
+  incbin "!baserom":$14D5EB..$14D5ED    ; $29D5EB-$29D5EC (2 bytes)  read at $29:D83C; emulator reads ($29:D83C) reach +1
 DATA_29D5ED:
 ; data, 2 bytes (extent guessed); from read at $29D842
-  incbin "!baserom":$14D5ED..$14D5EF    ; $29D5ED-$29D5EE (2 bytes)
+  incbin "!baserom":$14D5ED..$14D5EF    ; $29D5ED-$29D5EE (2 bytes)  read at $29:D842; emulator reads ($29:D842) reach +1
 DATA_29D5EF:
 ; data, 2 bytes (extent guessed); from read at $29D848
-  incbin "!baserom":$14D5EF..$14D5F1    ; $29D5EF-$29D5F0 (2 bytes)
+  incbin "!baserom":$14D5EF..$14D5F1    ; $29D5EF-$29D5F0 (2 bytes)  read at $29:D848; emulator reads ($29:D848) reach +1
 DATA_29D5F1:
 ; data, 50 bytes (extent guessed); from read at $29D84E
-  incbin "!baserom":$14D5F1..$14D623    ; $29D5F1-$29D622 (50 bytes)
+  incbin "!baserom":$14D5F1..$14D623    ; $29D5F1-$29D622 (50 bytes)  read at $29:D84E; emulator reads ($29:D824, $29:D82A, $29:D830 ...) reach +49
 DATA_29D623:
 ; data, 128 bytes (extent guessed); from read at $29D89A
-  incbin "!baserom":$14D623..$14D6A3    ; $29D623-$29D6A2 (128 bytes)
+  incbin "!baserom":$14D623..$14D6A3    ; $29D623-$29D6A2 (128 bytes)  read at $29:D89A; emulator reads ($29:D89A) reach +127
 DATA_29D6A3:
 ; data, 16 bytes (extent guessed); from read at $29D86E
-  incbin "!baserom":$14D6A3..$14D6B3    ; $29D6A3-$29D6B2 (16 bytes)
+  incbin "!baserom":$14D6A3..$14D6B3    ; $29D6A3-$29D6B2 (16 bytes)  read at $29:D86E; emulator reads ($29:D86E) reach +15
 DATA_29D6B3:
 ; data, 16 bytes (extent guessed); from read at $29D874
-  incbin "!baserom":$14D6B3..$14D6C3    ; $29D6B3-$29D6C2 (16 bytes)
+  incbin "!baserom":$14D6B3..$14D6C3    ; $29D6B3-$29D6C2 (16 bytes)  read at $29:D874; emulator reads ($29:D874) reach +15
 DATA_29D6C3:
 ; data, 16 bytes (extent guessed); from read at $29D87A
-  incbin "!baserom":$14D6C3..$14D6D3    ; $29D6C3-$29D6D2 (16 bytes)
+  incbin "!baserom":$14D6C3..$14D6D3    ; $29D6C3-$29D6D2 (16 bytes)  read at $29:D87A; emulator reads ($29:D87A) reach +15
 DATA_29D6D3:
 ; data, 16 bytes (extent guessed); from read at $29D880
-  incbin "!baserom":$14D6D3..$14D6E3    ; $29D6D3-$29D6E2 (16 bytes)
+  incbin "!baserom":$14D6D3..$14D6E3    ; $29D6D3-$29D6E2 (16 bytes)  read at $29:D880; emulator reads ($29:D880) reach +15
 DATA_29D6E3:
 ; data, 16 bytes (extent guessed); from read at $29D886
-  incbin "!baserom":$14D6E3..$14D6F3    ; $29D6E3-$29D6F2 (16 bytes)
+  incbin "!baserom":$14D6E3..$14D6F3    ; $29D6E3-$29D6F2 (16 bytes)  read at $29:D886; emulator reads ($29:D886) reach +15
 DATA_29D6F3:
 ; data, 16 bytes (extent guessed); from read at $29D88C
-  incbin "!baserom":$14D6F3..$14D703    ; $29D6F3-$29D702 (16 bytes)
+  incbin "!baserom":$14D6F3..$14D703    ; $29D6F3-$29D702 (16 bytes)  read at $29:D88C; emulator reads ($29:D88C) reach +15
 DATA_29D703:
 ; data, 16 bytes (extent guessed); from read at $29D892
-  incbin "!baserom":$14D703..$14D713    ; $29D703-$29D712 (16 bytes)
+  incbin "!baserom":$14D703..$14D713    ; $29D703-$29D712 (16 bytes)  read at $29:D892; emulator reads ($29:D892) reach +15
 
 SMB3_AnimateLevelBGPalette:
   PHB                                   ; $29D713  by background $0350 ($06: colours $132E-$1332; $14: ...), counter $0356
@@ -10730,7 +10739,8 @@ CODE_29D89A:
 CODE_29D8AD:
   PLB                                   ; $29D8AD
   RTL                                   ; $29D8AE
-  incbin "!baserom":$14D8AF..$14D8E0    ; $29D8AF-$29D8DF (49 bytes)
+DATA_29D8AF:
+  incbin "!baserom":$14D8AF..$14D8E0    ; $29D8AF-$29D8DF (49 bytes)  49 bytes of $FF filler up to $29:D8E0
 
 SMB3_Run041CState:
   LDA.w $0423                           ; $29D8E0  dw table $29:D8FD on $041C (map loop, while $041C or $05F2 set)
@@ -11540,7 +11550,8 @@ CODE_29DF0E:
   RTS                                   ; $29DF0E
 DATA_29DF0F:
 ; data, 14 bytes (extent guessed); from read at $29DF66
-  incbin "!baserom":$14DF0F..$14DF1D    ; $29DF0F-$29DF1C (14 bytes)
+  incbin "!baserom":$14DF0F..$14DF17    ; $29DF0F-$29DF16 (8 bytes)  read at $29:DF66; emulator reads ($29:DF66) reach +7
+  incbin "!baserom":$14DF17..$14DF1D    ; $29DF17-$29DF1C (6 bytes)
 
 CODE_29DF1D:
   LDY.b #$C7                            ; $29DF1D

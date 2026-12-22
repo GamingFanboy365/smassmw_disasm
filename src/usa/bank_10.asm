@@ -15,4 +15,27 @@ GFX_108000:
 GFX_10A000:
 ; gfx, 8192 bytes (exact); from DMA at $0FF249
   incbin "!baserom":$082000..$084000    ; $10A000-$10BFFF (8192 bytes)
-  incbin "!baserom":$084000..$088000    ; $10C000-$10FFFF (16384 bytes)
+SMBLL_AnimTilesFrame0:
+  incbin "!baserom":$084000..$084600    ; $10C000-$10C5FF (1536 bytes)  DMA at $0D:9730 (source set at $0F:F02B)
+  incbin "!baserom":$084600..$084800    ; $10C600-$10C7FF (512 bytes)
+SMBLL_AnimTilesFrame1:
+  incbin "!baserom":$084800..$084E00    ; $10C800-$10CDFF (1536 bytes)  DMA at $0D:9730
+  incbin "!baserom":$084E00..$085000    ; $10CE00-$10CFFF (512 bytes)
+SMBLL_AnimTilesFrame2:
+  incbin "!baserom":$085000..$085600    ; $10D000-$10D5FF (1536 bytes)  DMA at $0D:9730
+  incbin "!baserom":$085600..$085800    ; $10D600-$10D7FF (512 bytes)
+SMBLL_AnimTilesFrame3:
+  incbin "!baserom":$085800..$085E00    ; $10D800-$10DDFF (1536 bytes)  DMA at $0D:9730
+  incbin "!baserom":$085E00..$086000    ; $10DE00-$10DFFF (512 bytes)
+SMBLL_AnimTilesFrame4:
+  incbin "!baserom":$086000..$086600    ; $10E000-$10E5FF (1536 bytes)  DMA at $0D:9730
+  incbin "!baserom":$086600..$086800    ; $10E600-$10E7FF (512 bytes)
+SMBLL_AnimTilesFrame5:
+  incbin "!baserom":$086800..$086E00    ; $10E800-$10EDFF (1536 bytes)  DMA at $0D:9730
+  incbin "!baserom":$086E00..$087000    ; $10EE00-$10EFFF (512 bytes)
+SMBLL_AnimTilesFrame6:
+  incbin "!baserom":$087000..$087600    ; $10F000-$10F5FF (1536 bytes)  DMA at $0D:9730
+  incbin "!baserom":$087600..$087800    ; $10F600-$10F7FF (512 bytes)
+SMBLL_AnimTilesFrame7:
+  incbin "!baserom":$087800..$087E00    ; $10F800-$10FDFF (1536 bytes)  DMA at $0D:9730
+  incbin "!baserom":$087E00..$088000    ; $10FE00-$10FFFF (512 bytes)

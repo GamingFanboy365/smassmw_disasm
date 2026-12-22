@@ -7309,7 +7309,7 @@ SMB3_GoalCardState_02:
   CLC                                   ; $28CA27
   ADC.b $D8                             ; $28CA28
   TAX                                   ; $28CA2A
-  LDA.l DATA_228B5C,x                   ; $28CA2B
+  LDA.l SMB3_StripePtrs,x               ; $28CA2B
   STA.b $D8                             ; $28CA2F
   LDA.l DATA_228B5D,x                   ; $28CA31
   STA.b $D9                             ; $28CA35
@@ -7925,7 +7925,8 @@ CODE_28CED9:
 CODE_28CF06:
   PLX                                   ; $28CF06
   RTS                                   ; $28CF07
-  incbin "!baserom":$144F08..$145000    ; $28CF08-$28CFFF (248 bytes)
+DATA_28CF08:
+  incbin "!baserom":$144F08..$145000    ; $28CF08-$28CFFF (248 bytes)  248 bytes of $FF filler up to $28:D000
 SMB3_ObjMain_5C:
   LDA.b #$00                            ; $28D000
   STA.w $0661,x                         ; $28D002

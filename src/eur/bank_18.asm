@@ -39,4 +39,5 @@ GFX_18D400:
 GFX_18D600:
 ; gfx, 512 bytes (exact); from call at $138A37
   incbin "!baserom":$0C5600..$0C5800    ; $18D600-$18D7FF (512 bytes)
-  incbin "!baserom":$0C5800..$0C8000    ; $18D800-$18FFFF (10240 bytes)
+SMB2_AnimTilesA_Rest:
+  incbin "!baserom":$0C5800..$0C8000    ; $18D800-$18FFFF (10240 bytes)  same bytes as USA; USA: bank-$18 set ($0787 = 0) from $18:D800 to the bank end (frames at $D000 + n*$600; $D000-$D7FF already located), DMA at $13:8BD1/$8BE6

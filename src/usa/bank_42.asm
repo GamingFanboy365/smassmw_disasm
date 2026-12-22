@@ -21,7 +21,8 @@ GFX_429000:
 GFX_42A000:
 ; gfx, 4096 bytes (exact); from call at $20ACA7
   incbin "!baserom":$212000..$213000    ; $42A000-$42AFFF (4096 bytes)
-  incbin "!baserom":$213000..$213800    ; $42B000-$42B7FF (2048 bytes)
+SMB3_SprGfx_42B000:
+  incbin "!baserom":$213000..$213800    ; $42B000-$42B7FF (2048 bytes)  $800-byte DMA source from $20:A751/$20:A79D (read at $20:AD1E/$20:AD48)
 GFX_42B800:
 ; gfx, 2048 bytes (exact); from call at $20ADBD
   incbin "!baserom":$213800..$214000    ; $42B800-$42BFFF (2048 bytes)

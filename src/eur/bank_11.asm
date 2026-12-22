@@ -39,7 +39,7 @@ SMB2_WaitForNMI:
   CLC                                   ; $118017
   ADC.b $11                             ; $118018
   TAX                                   ; $11801A
-  LDA.w DATA_11C258,x                   ; $11801B
+  LDA.w SMB2_NMIBufferPtrs11,x          ; $11801B
   STA.b $F0                             ; $11801E
   LDA.w DATA_11C259,x                   ; $118020
   STA.b $F1                             ; $118023
@@ -188,7 +188,7 @@ SMB2_ContinueWith5Lives:
 
 SMB2_StartWorldFirstLevel:
   LDX.w $0635                           ; $118174  $0533 = $11:C9B4[$0635], character select, area reset, title card
-  LDA.l DATA_11CA7E,x                   ; $118177
+  LDA.l SMB2_WorldFirstLevel,x          ; $118177
   STA.w $0533                           ; $11817B
   STA.w $04E8                           ; $11817E
 CODE_118181:
@@ -626,7 +626,7 @@ CODE_118597:
   CLC                                   ; $11859D
   ADC.w $0534                           ; $11859E
   TAY                                   ; $1185A1
-  LDA.w DATA_11D01C,y                   ; $1185A2
+  LDA.w SMB2_AreaColorHDMASet,y         ; $1185A2
   CMP.b #$FF                            ; $1185A5
   BNE CODE_1185AD                       ; $1185A7
   LDA.b #$00                            ; $1185A9
@@ -898,7 +898,7 @@ CODE_118839:
   LDX.w $0635                           ; $118847
   LDA.w $0533                           ; $11884A
   SEC                                   ; $11884D
-  SBC.l DATA_11CA7E,x                   ; $11884E
+  SBC.l SMB2_WorldFirstLevel,x          ; $11884E
   STA.w $0629                           ; $118852
   CLC                                   ; $118855
   ADC.b #$81                            ; $118856
@@ -907,7 +907,7 @@ CODE_118839:
   STA.w $1193                           ; $11885D
   LDA.l DATA_11CA7F,x                   ; $118860
   SEC                                   ; $118864
-  SBC.l DATA_11CA7E,x                   ; $118865
+  SBC.l SMB2_WorldFirstLevel,x          ; $118865
   STA.b $03                             ; $118869
   LDX.b #$00                            ; $11886B
   TXY                                   ; $11886D
@@ -1101,10 +1101,10 @@ CODE_118A67:
   JSL SMB2_WaitForNMI                   ; $118A71
   LDY.b #$00                            ; $118A75
   LDX.b $8F                             ; $118A77
-  LDA.l DATA_15DE2A,x                   ; $118A79
+  LDA.l SMB2_CharSelectRecordOffset,x   ; $118A79
   TAX                                   ; $118A7D
 CODE_118A7E:
-  LDA.l DATA_15DDCA,x                   ; $118A7E
+  LDA.l SMB2_CharSelectPicked,x         ; $118A7E
   STA.w $0302,y                         ; $118A82
   INX                                   ; $118A85
   INY                                   ; $118A86
@@ -1147,10 +1147,10 @@ SMB2_QueueCharSelectHighlight:
   STA.w $0712                           ; $118ADF
   LDY.w $0300                           ; $118AE2
   LDX.b $8F                             ; $118AE5
-  LDA.l DATA_15DE2A,x                   ; $118AE7
+  LDA.l SMB2_CharSelectRecordOffset,x   ; $118AE7
   TAX                                   ; $118AEB
 CODE_118AEC:
-  LDA.l DATA_15DD6A,x                   ; $118AEC
+  LDA.l SMB2_CharSelectHighlight,x      ; $118AEC
   STA.w $0302,y                         ; $118AF0
   INX                                   ; $118AF3
   INY                                   ; $118AF4
@@ -1167,7 +1167,7 @@ SMB2_QueueCharSelectUnhighlight:
   STA.w $0712                           ; $118B06
   LDY.w $0300                           ; $118B09
   LDX.b $8F                             ; $118B0C
-  LDA.l DATA_15DE2A,x                   ; $118B0E
+  LDA.l SMB2_CharSelectRecordOffset,x   ; $118B0E
   TAX                                   ; $118B12
 CODE_118B13:
   LDA.l DATA_11C775,x                   ; $118B13
@@ -1412,7 +1412,7 @@ CODE_118D26:
   STA.w $0635                           ; $118D47
   TAY                                   ; $118D4A
   LDX.b $8F                             ; $118D4B
-  LDA.w DATA_11CA7E,y                   ; $118D4D
+  LDA.w SMB2_WorldFirstLevel,y          ; $118D4D
   STA.w $0533                           ; $118D50
   STA.w $04E8                           ; $118D53
   TYA                                   ; $118D56
@@ -1516,14 +1516,14 @@ CODE_118E5C:
   LDY.b #$00                            ; $118E63
 CODE_118E65:
   INY                                   ; $118E65
-  CMP.w DATA_11CA7E,y                   ; $118E66
+  CMP.w SMB2_WorldFirstLevel,y          ; $118E66
   BCS CODE_118E65                       ; $118E69
   DEY                                   ; $118E6B
   STY.w $0635                           ; $118E6C
   LDY.w $0635                           ; $118E6F
   LDA.w $0533                           ; $118E72
   SEC                                   ; $118E75
-  SBC.w DATA_11CA7E,y                   ; $118E76
+  SBC.w SMB2_WorldFirstLevel,y          ; $118E76
   STA.w $0629                           ; $118E79
 CODE_118E7C:
   JSL SMB2_LoadGfxSets3And4             ; $118E7C
@@ -2683,15 +2683,17 @@ DATA_119B3F:
 DATA_119BAE:
 ; data, 105 bytes (extent guessed); from read at $12AF82
   incbin "!baserom":$089BAE..$089C17    ; $119BAE-$119C16 (105 bytes)
-DATA_119C17:
+SMB2_EndingNMIBufferPtrs:
 ; data, 1 bytes (extent guessed); from read at $128FA4
-  incbin "!baserom":$089C17..$089C18    ; $119C17-$119C17 (1 bytes)
+  incbin "!baserom":$089C17..$089C18    ; $119C17-$119C17 (1 bytes)  EUR (USA $11:9C17): read by the same code (EUR $12:8FA4/$8FA9); 11 words, first ROM target $11:9C2D ends the table; USA: 11 words read as lo/hi bytes at $12:91F0/$91F5 with X = $11*2 (SMB2_WaitForNMI_Table119C17); entry 0 = RAM $0302; the first ROM target ($9C2D) ends the table; entries 6-10 point into the tables below
 DATA_119C18:
 ; data, 2004 bytes (extent guessed); from read at $128FA9
-  incbin "!baserom":$089C18..$08A3EC    ; $119C18-$11A3EB (2004 bytes)
-DATA_11A3EC:
+  incbin "!baserom":$089C18..$089C2D    ; $119C18-$119C2C (21 bytes)
+SMB2_EndingVRAMBuffer1:
+  incbin "!baserom":$089C2D..$08A3EC    ; $119C2D-$11A3EB (1983 bytes)  same bytes as USA; USA: VRAM strip list for SMB2_NMI_UploadIndirectBuffer ($11:952D), parsed to its $80+ end at $11:A3EB
+SMB2_EndingActorInit:
 ; data, 10 bytes (extent guessed); from read at $129010
-  incbin "!baserom":$08A3EC..$08A3F6    ; $11A3EC-$11A3F5 (10 bytes)
+  incbin "!baserom":$08A3EC..$08A3F6    ; $11A3EC-$11A3F5 (10 bytes)  same bytes as USA; USA: six 10-byte tables ($A3EC/$A3F6/$A400/$A40A/$A414/$A41E) copied to $28/$32/$3C/$46/$85/$64 at $12:925C (X 9-0)
 DATA_11A3F6:
 ; data, 10 bytes (extent guessed); from read at $129015
   incbin "!baserom":$08A3F6..$08A400    ; $11A3F6-$11A3FF (10 bytes)
@@ -2706,151 +2708,173 @@ DATA_11A414:
   incbin "!baserom":$08A414..$08A41E    ; $11A414-$11A41D (10 bytes)
 DATA_11A41E:
 ; data, 13 bytes (extent guessed); from read at $129029
-  incbin "!baserom":$08A41E..$08A42B    ; $11A41E-$11A42A (13 bytes)
-DATA_11A42B:
+  incbin "!baserom":$08A41E..$08A428    ; $11A41E-$11A427 (10 bytes)
+  incbin "!baserom":$08A428..$08A42B    ; $11A428-$11A42A (3 bytes)
+SMB2_EndingActorYOffset:
 ; data, 10 bytes (extent guessed); from read at $1291A8
-  incbin "!baserom":$08A42B..$08A435    ; $11A42B-$11A434 (10 bytes)
-DATA_11A435:
+  incbin "!baserom":$08A42B..$08A435    ; $11A42B-$11A434 (10 bytes)  same bytes as USA; USA: indexed by $8E at $12:93F4
+SMB2_EndingActorTiles:
 ; data, 1 bytes (extent guessed); from read at $1291CD
-  incbin "!baserom":$08A435..$08A436    ; $11A435-$11A435 (1 bytes)
+  incbin "!baserom":$08A435..$08A436    ; $11A435-$11A435 (1 bytes)  same bytes as USA; USA: tile pairs read at $11:A435/$A436 + $0F at $12:9419/$941E; ends where $11:A43B starts
 DATA_11A436:
 ; data, 5 bytes (extent guessed); from read at $1291D2
   incbin "!baserom":$08A436..$08A43B    ; $11A436-$11A43A (5 bytes)
-DATA_11A43B:
+SMB2_EndingActorOAMSlot:
 ; data, 1675 bytes (extent guessed); from read at $1291B1
-  incbin "!baserom":$08A43B..$08AAC6    ; $11A43B-$11AAC5 (1675 bytes)
-DATA_11AAC6:
+  incbin "!baserom":$08A43B..$08A444    ; $11A43B-$11A443 (9 bytes)  same bytes as USA; USA: OAM offset by actor slot at $12:93FD; ends where buffer 2 starts
+SMB2_EndingVRAMBuffers2to5:
+  incbin "!baserom":$08A444..$08AAC6    ; $11A444-$11AAC5 (1666 bytes)  EUR (USA $11:A444): strip lists 2-5 of $11:9C17 ($A444/$A8F1/$AA2A/$AAB3: 1197+313+137+19 bytes) back-to-back up to $11:AAC6; USA: buffers 2-5 of $11:9C17 ($A444/$A869/$A9A2/$AA2B), VRAM strip lists parsed back-to-back to $11:AA3D
+SMB2_EndingSpriteBlockOAM:
 ; data, 74 bytes (extent guessed); from read at $12944A
-  incbin "!baserom":$08AAC6..$08AB10    ; $11AAC6-$11AB0F (74 bytes)
-DATA_11AB10:
+  incbin "!baserom":$08AAC6..$08AAE6    ; $11AAC6-$11AAE5 (32 bytes)  same bytes as USA $11AA3E; USA: copied to OAM $0810 by SMB2_LoadEndingSpriteBlock $12:9694 (Y = $1F..0)
+  incbin "!baserom":$08AAE6..$08AB10    ; $11AAE6-$11AB0F (42 bytes)
+SMB2_EndingSpriteBlockTiles:
 ; data, 16 bytes (extent guessed); from read at $129433
-  incbin "!baserom":$08AB10..$08AB20    ; $11AB10-$11AB1F (16 bytes)
-DATA_11AB20:
+  incbin "!baserom":$08AB10..$08AB20    ; $11AB10-$11AB1F (16 bytes)  same bytes as USA $11AA88; USA: read at $12:967F with X = $11:AA98[0-3] (+1) stepping down by 2 (offsets 0-$0F)
+SMB2_EndingSpriteBlockTileStart:
 ; data, 88 bytes (extent guessed); from read at $129422
-  incbin "!baserom":$08AB20..$08AB78    ; $11AB20-$11AB77 (88 bytes)
-DATA_11AB78:
+  incbin "!baserom":$08AB20..$08AB24    ; $11AB20-$11AB23 (4 bytes)  same bytes as USA $11AA98; USA: read at $12:966E, X = $00 = 3..0
+SMB2_EndingVRAMBuffers6to9:
+  incbin "!baserom":$08AB24..$08AB78    ; $11AB24-$11AB77 (84 bytes)  same bytes as USA $11AA9C; USA: NMI VRAM strip lists 6-9 of $11:9C17 (4 x 21 bytes, each ends with its $FF terminator), back-to-back up to $11:AAF0
+SMB2_PagePtrLo:
 ; data, 11 bytes (extent guessed); from read at $12FF92
-  incbin "!baserom":$08AB78..$08AB83    ; $11AB78-$11AB82 (11 bytes)
-DATA_11AB83:
+  incbin "!baserom":$08AB78..$08AB83    ; $11AB78-$11AB82 (11 bytes)  same bytes as USA $11AAF0; USA: page address low byte, X = page 0-$0A ($12:FF86 uses X = $0A; $12:F8C1 path)
+SMB2_PagePtrHi:
 ; data, 11 bytes (extent guessed); from read at $12FF97
-  incbin "!baserom":$08AB83..$08AB8E    ; $11AB83-$11AB8D (11 bytes)
-DATA_11AB8E:
+  incbin "!baserom":$08AB83..$08AB8E    ; $11AB83-$11AB8D (11 bytes)  same bytes as USA $11AAFB; USA: page address high byte, same index
+SMB2_PagePtrBank:
 ; data, 11 bytes (extent guessed); from read at $12FF9C
-  incbin "!baserom":$08AB8E..$08AB99    ; $11AB8E-$11AB98 (11 bytes)
-DATA_11AB99:
+  incbin "!baserom":$08AB8E..$08AB99    ; $11AB8E-$11AB98 (11 bytes)  same bytes as USA $11AB06; USA: page address bank byte ($7E/$7F), same index
+SMB2_AreaPageBase:
 ; data, 10 bytes (extent guessed); from read at $12F8CB
-  incbin "!baserom":$08AB99..$08ABA3    ; $11AB99-$11ABA2 (10 bytes)
-DATA_11ABA3:
+  incbin "!baserom":$08AB99..$08ABA3    ; $11AB99-$11ABA2 (10 bytes)  same bytes as USA $11AB11; USA: area*11, read at $12:F8C1 by $0534 (areas 0-9)
+SMB2_PageMapLo:
 ; data, 10 bytes (extent guessed); from read at $12A301
-  incbin "!baserom":$08ABA3..$08ABAD    ; $11ABA3-$11ABAC (10 bytes)
-DATA_11ABAD:
+  incbin "!baserom":$08ABA3..$08ABAD    ; $11ABA3-$11ABAC (10 bytes)  same bytes as USA $11AB1B; USA: read at $12:A572 by page $04F0,x (0-9); emulator: index 9 read, never beyond
+SMB2_PageMapHi:
 ; data, 34 bytes (extent guessed); from read at $12A2FB
-  incbin "!baserom":$08ABAD..$08ABCF    ; $11ABAD-$11ABCE (34 bytes)
-DATA_11ABCF:
+  incbin "!baserom":$08ABAD..$08ABB7    ; $11ABAD-$11ABB6 (10 bytes)  same bytes as USA $11AB25; USA: read at $12:A56C by page $04F0,x (0-9)
+  incbin "!baserom":$08ABB7..$08ABCF    ; $11ABB7-$11ABCE (24 bytes)
+SMB2_PlayerInitVars:
 ; data, 28 bytes (extent guessed); from read at $12989C
-  incbin "!baserom":$08ABCF..$08ABEB    ; $11ABCF-$11ABEA (28 bytes)
-DATA_11ABEB:
+  incbin "!baserom":$08ABCF..$08ABEB    ; $11ABCF-$11ABEA (28 bytes)  same bytes as USA $11AB47; USA: copied to $1F00 at $12:9B43 (Y = $1B..0)
+SMB2_HealthMeterTiles:
 ; data, 20 bytes (extent guessed); from read at $13FB5D
-  incbin "!baserom":$08ABEB..$08ABFF    ; $11ABEB-$11ABFE (20 bytes)
-DATA_11ABFF:
+  incbin "!baserom":$08ABEB..$08ABFF    ; $11ABEB-$11ABFE (20 bytes)  same bytes as USA $11AB63; USA: $13:FB5D: X = (health $04C3 & $F0)/4 + 4 plus up to 4 segments (offsets 0-19)
+SMB2_HealthBlinkTable:
 ; data, 4 bytes (extent guessed); from read at $13FBB6
-  incbin "!baserom":$08ABFF..$08AC03    ; $11ABFF-$11AC02 (4 bytes)
+  incbin "!baserom":$08ABFF..$08AC03    ; $11ABFF-$11AC02 (4 bytes)  same bytes as USA $11AB77; USA: read at $13:FBB6, Y = 0-3
 DATA_11AC03:
 ; data, 13 bytes (extent guessed); from read at $13FB26
   incbin "!baserom":$08AC03..$08AC10    ; $11AC03-$11AC0F (13 bytes)
-DATA_11AC10:
+SMB2_GroundTilePtrLoH:
 ; data, 7 bytes (extent guessed); from read at $12F84C
-  incbin "!baserom":$08AC10..$08AC17    ; $11AC10-$11AC16 (7 bytes)
-DATA_11AC17:
+  incbin "!baserom":$08AC10..$08AC17    ; $11AC10-$11AC16 (7 bytes)  EUR (USA $11:AB88): read by the same code (EUR $12:F84C); pointers USA+136; USA: per world $0635 (0-6), horizontal areas ($EB set), read at $12:F842
+SMB2_GroundTilePtrLoV:
 ; data, 7 bytes (extent guessed); from read at $12F83C
-  incbin "!baserom":$08AC17..$08AC1E    ; $11AC17-$11AC1D (7 bytes)
-DATA_11AC1E:
+  incbin "!baserom":$08AC17..$08AC1E    ; $11AC17-$11AC1D (7 bytes)  EUR (USA $11:AB8F): read by the same code (EUR $12:F83C); USA: per world, vertical areas, read at $12:F832
+SMB2_GroundTilePtrHiH:
 ; data, 7 bytes (extent guessed); from read at $12F851
-  incbin "!baserom":$08AC1E..$08AC25    ; $11AC1E-$11AC24 (7 bytes)
-DATA_11AC25:
+  incbin "!baserom":$08AC1E..$08AC25    ; $11AC1E-$11AC24 (7 bytes)  EUR (USA $11:AB96): read by the same code (EUR $12:F851); USA: read at $12:F847
+SMB2_GroundTilePtrHiV:
 ; data, 455 bytes (extent guessed); from read at $12F841
-  incbin "!baserom":$08AC25..$08ADEC    ; $11AC25-$11ADEB (455 bytes)
-DATA_11ADEC:
+  incbin "!baserom":$08AC25..$08AC2C    ; $11AC25-$11AC2B (7 bytes)  EUR (USA $11:AB9D): read by the same code (EUR $12:F841); USA: read at $12:F837
+SMB2_GroundTiles:
+  incbin "!baserom":$08AC2C..$08ADEC    ; $11AC2C-$11ADEB (448 bytes)  same bytes as USA $11ABA4; USA: 7 worlds x (32 horizontal + 32 vertical) ground tiles, [$DC],y at $12:F852 with y = 2-bit ground code + $0560 (type*4, <= $1F); targets of $11:AB88-$AB9D, ends at $11:AD64
+SMB2_MetatileGroupPtrLo:
 ; data, 4 bytes (extent guessed); from read at $14ECAC
-  incbin "!baserom":$08ADEC..$08ADF0    ; $11ADEC-$11ADEF (4 bytes)
-DATA_11ADF0:
+  incbin "!baserom":$08ADEC..$08ADF0    ; $11ADEC-$11ADEF (4 bytes)  EUR (USA $11:AD64): read by the same code at $14:ECAC; USA: read at $14:ECAC, Y = tile >> 6 (0-3)
+SMB2_MetatileGroupPtrHi:
 ; data, 2359 bytes (extent guessed); from read at $14ECB1
-  incbin "!baserom":$08ADF0..$08B727    ; $11ADF0-$11B726 (2359 bytes)
-DATA_11B727:
+  incbin "!baserom":$08ADF0..$08ADF4    ; $11ADF0-$11ADF3 (4 bytes)  EUR (USA $11:AD68): read by the same code at $14:ECB1; USA: read at $14:ECB1, Y = tile >> 6
+SMB2_MetatileGroups:
+  incbin "!baserom":$08ADF4..$08B5F4    ; $11ADF4-$11B5F3 (2048 bytes)  EUR (USA $11:AD6C): targets of $11:ADEC/$11:ADF0: groups at $ADF4/$AFF4/$B1F4/$B3F4, 512 bytes each; USA: 4 groups x 64 metatiles x 8 bytes (4 tile words), [$00],y with y = (tile & $3F)*8 at $14:ECF5
+  incbin "!baserom":$08B5F4..$08B727    ; $11B5F4-$11B726 (307 bytes)
+SMB2_SingleTileObjectTiles:
 ; data, 146 bytes (extent guessed); from read at $12EBB5
-  incbin "!baserom":$08B727..$08B7B9    ; $11B727-$11B7B8 (146 bytes)
-DATA_11B7B9:
+  incbin "!baserom":$08B727..$08B737    ; $11B727-$11B736 (16 bytes)  same bytes as USA $11B69F; USA: read at $12:EBAB by $050F = object low nibble (0-$0F)
+  incbin "!baserom":$08B737..$08B7B9    ; $11B737-$11B7B8 (130 bytes)
+SMB2_GroundEdgeReplace:
 ; data, 4 bytes (extent guessed); from read at $12FE2E
-  incbin "!baserom":$08B7B9..$08B7BD    ; $11B7B9-$11B7BC (4 bytes)
-DATA_11B7BD:
+  incbin "!baserom":$08B7B9..$08B7BD    ; $11B7B9-$11B7BC (4 bytes)  same bytes as USA $11B731; USA: read at $12:FE24, X = 3..0 (match in $11:B735)
+SMB2_GroundEdgeMatchA:
 ; data, 4 bytes (extent guessed); from read at $12FE23
-  incbin "!baserom":$08B7BD..$08B7C1    ; $11B7BD-$11B7C0 (4 bytes)
-DATA_11B7C1:
+  incbin "!baserom":$08B7BD..$08B7C1    ; $11B7BD-$11B7C0 (4 bytes)  same bytes as USA $11B735; USA: compared at $12:FE19, X = 3..0
+SMB2_GroundEdgeMatchB:
 ; data, 4 bytes (extent guessed); from read at $12FE79
-  incbin "!baserom":$08B7C1..$08B7C5    ; $11B7C1-$11B7C4 (4 bytes)
-DATA_11B7C5:
+  incbin "!baserom":$08B7C1..$08B7C5    ; $11B7C1-$11B7C4 (4 bytes)  same bytes as USA $11B739; USA: compared at $12:FE6F, X = 3..0
+SMB2_GroundEdgeMatchC:
 ; data, 4 bytes (extent guessed); from read at $12FE5D
-  incbin "!baserom":$08B7C5..$08B7C9    ; $11B7C5-$11B7C8 (4 bytes)
-DATA_11B7C9:
+  incbin "!baserom":$08B7C5..$08B7C9    ; $11B7C5-$11B7C8 (4 bytes)  same bytes as USA $11B73D; USA: compared at $12:FE53, X = 3..0
+SMB2_GroundSettingsH:
 ; data, 124 bytes (extent guessed); from read at $12F7F0
-  incbin "!baserom":$08B7C9..$08B845    ; $11B7C9-$11B844 (124 bytes)
-DATA_11B845:
+  incbin "!baserom":$08B7C9..$08B845    ; $11B7C9-$11B844 (124 bytes)  same bytes as USA $11B741; USA: 31 x 4 bytes (2-bit cell codes), X = $0543*4 ($0543 = header & $1F, $1F excluded at $12:F594), horizontal areas, read at $12:F7E6
+SMB2_GroundSettingsV:
 ; data, 124 bytes (extent guessed); from read at $12F7EA
-  incbin "!baserom":$08B845..$08B8C1    ; $11B845-$11B8C0 (124 bytes)
-DATA_11B8C1:
+  incbin "!baserom":$08B845..$08B8C1    ; $11B845-$11B8C0 (124 bytes)  same bytes as USA $11B7BD; USA: same, vertical areas, read at $12:F7E0
+SMB2_AreaMusic:
 ; data, 515 bytes (extent guessed); from read at $14E33A
-  incbin "!baserom":$08B8C1..$08BAC4    ; $11B8C1-$11BAC3 (515 bytes)
-DATA_11BAC4:
+  incbin "!baserom":$08B8C1..$08B989    ; $11B8C1-$11B988 (200 bytes)  same bytes as USA $11B839; USA: $0546 = [$11:D098 level start + area], read at $14:E33A (200 level/area slots, as $15:A400)
+SMB2_NMIBuffer_B901:
+  incbin "!baserom":$08B989..$08BAC4    ; $11B989-$11BAC3 (315 bytes)  same bytes as USA $11B901; USA: NMI VRAM strip list, entry $17 of $11:C1D0; parses to its terminator at $11:BA3B
+SMB2_CharStatsOffset:
 ; data, 4 bytes (extent guessed); from read at $12FA45
-  incbin "!baserom":$08BAC4..$08BAC8    ; $11BAC4-$11BAC7 (4 bytes)
-DATA_11BAC8:
+  incbin "!baserom":$08BAC4..$08BAC8    ; $11BAC4-$11BAC7 (4 bytes)  EUR (USA $11:BA3C): read by the same code (EUR $12:FA45); same offsets 0/$45/$17/$2E; USA: by character $8F at $12:FA3B (0, $45, $17, $2E)
+SMB2_CharStats:
 ; data, 92 bytes (extent guessed); from read at $12FA4E
-  incbin "!baserom":$08BAC8..$08BB24    ; $11BAC8-$11BB23 (92 bytes)
-DATA_11BB24:
+  incbin "!baserom":$08BAC8..$08BB24    ; $11BAC8-$11BB23 (92 bytes)  EUR (USA $11:BA40): read by the same code (EUR $12:FA4E), 4 x 23 bytes (values differ from USA); USA: 4 x 23 bytes ($12:FA42 loop X < $17) -> $0548
+SMB2_CharPalettes:
 ; data, 128 bytes (extent guessed); from read at $12FA30
-  incbin "!baserom":$08BB24..$08BBA4    ; $11BB24-$11BBA3 (128 bytes)
-DATA_11BBA4:
+  incbin "!baserom":$08BB24..$08BBA4    ; $11BB24-$11BBA3 (128 bytes)  same bytes as USA $11BA9C; USA: $8F*32, 16 words -> $12D0 at $12:FA26
+SMB2_AreaSpritePalettes:
 ; data, 32 bytes (extent guessed); from read at $12F37C
-  incbin "!baserom":$08BBA4..$08BBC4    ; $11BBA4-$11BBC3 (32 bytes)
+  incbin "!baserom":$08BBA4..$08BBC4    ; $11BBA4-$11BBC3 (32 bytes)  same bytes as USA $11BB1C; USA: X = $7E..0 words -> $0C20 at $12:F372 ($11:BB3C-$BB5B also read at $14:DC6F)
 DATA_11BBC4:
 ; data, 96 bytes (extent guessed); from read at $14DC74
   incbin "!baserom":$08BBC4..$08BC24    ; $11BBC4-$11BC23 (96 bytes)
-DATA_11BC24:
+SMB2_InitVars_0050:
 ; data, 24 bytes (extent guessed); from read at $12FA82
-  incbin "!baserom":$08BC24..$08BC3C    ; $11BC24-$11BC3B (24 bytes)
-DATA_11BC3C:
+  incbin "!baserom":$08BC24..$08BC3C    ; $11BC24-$11BC3B (24 bytes)  same bytes as USA $11BB9C; USA: -> $50 at $12:FA78 (X = $17..0)
+SMB2_InitVars_1206:
 ; data, 4 bytes (extent guessed); from read at $12FA9E
-  incbin "!baserom":$08BC3C..$08BC40    ; $11BC3C-$11BC3F (4 bytes)
-DATA_11BC40:
+  incbin "!baserom":$08BC3C..$08BC40    ; $11BC3C-$11BC3F (4 bytes)  same bytes as USA $11BBB4; USA: -> $1206 at $12:FA94 (X = 3..0)
+SMB2_InitVars_1268:
 ; data, 14 bytes (extent guessed); from read at $12FAB6
-  incbin "!baserom":$08BC40..$08BC4E    ; $11BC40-$11BC4D (14 bytes)
-DATA_11BC4E:
+  incbin "!baserom":$08BC40..$08BC4E    ; $11BC40-$11BC4D (14 bytes)  same bytes as USA $11BBB8; USA: words -> $1268 at $12:FAAC (X = $0C..0)
+SMB2_BonusTextTemplate:
 ; data, 240 bytes (extent guessed); from read at $138D5A
-  incbin "!baserom":$08BC4E..$08BD3E    ; $11BC4E-$11BD3D (240 bytes)
-DATA_11BD3E:
+  incbin "!baserom":$08BC4E..$08BC7E    ; $11BC4E-$11BC7D (48 bytes)  same bytes as USA $11BBC6; USA: words -> $1400 at $13:8D5A (X = $2E..0)
+  incbin "!baserom":$08BC7E..$08BCD9    ; $11BC7E-$11BCD8 (91 bytes)
+SMB2_NMIBuffers_BC51:
+  incbin "!baserom":$08BCD9..$08BD3E    ; $11BCD9-$11BD3D (101 bytes)  same bytes as USA $11BC51; USA: NMI VRAM strip lists $09/$0A/$0B/$0D/$0F of $11:C1D0 (7+45+27+15+7 bytes) back-to-back up to $11:BCB6
+SMB2_InitVars_0680:
 ; data, 48 bytes (extent guessed); from read at $12FA61
-  incbin "!baserom":$08BD3E..$08BD6E    ; $11BD3E-$11BD6D (48 bytes)
-DATA_11BD6E:
+  incbin "!baserom":$08BD3E..$08BD6E    ; $11BD3E-$11BD6D (48 bytes)  same bytes as USA $11BCB6; USA: words -> $0680 at $12:FA57 (X = $2F..1 odd, so offsets 1-$30 are read)
+SMB2_InitVars_1168:
 ; data, 192 bytes (extent guessed); from read at $12FA72
-  incbin "!baserom":$08BD6E..$08BE2E    ; $11BD6E-$11BE2D (192 bytes)
-DATA_11BE2E:
+  incbin "!baserom":$08BD6E..$08BE0B    ; $11BD6E-$11BE0A (157 bytes)  same bytes as USA $11BCE6; USA: words -> $1168 at $12:FA68 (X = $9C..0, offsets 0-$9D; the last byte is shared with $11:BD83)
+SMB2_NMIBuffer_BD83:
+  incbin "!baserom":$08BE0B..$08BE2E    ; $11BE0B-$11BE2D (35 bytes)  same bytes as USA $11BD83; USA: NMI VRAM strip list $1A of $11:C1D0, parses to its terminator at $11:BDA5
+SMB2_EndingNMIBufferPtrs2:
 ; data, 1 bytes (extent guessed); from read at $13E70C
-  incbin "!baserom":$08BE2E..$08BE2F    ; $11BE2E-$11BE2E (1 bytes)
+  incbin "!baserom":$08BE2E..$08BE2F    ; $11BE2E-$11BE2E (1 bytes)  EUR (USA $11:BDA6): read by the same code at $13:E70C; first target $11:BE42 ends the table; USA: 10 words, $13:E70C (X = $11*2), bank $11; ends at its first target $11:BDBA
 DATA_11BE2F:
 ; data, 908 bytes (extent guessed); from read at $13E711
-  incbin "!baserom":$08BE2F..$08C1BB    ; $11BE2F-$11C1BA (908 bytes)
-DATA_11C1BB:
+  incbin "!baserom":$08BE2F..$08BE42    ; $11BE2F-$11BE41 (19 bytes)
+SMB2_EndingScene3VRAMBuffers:
+  incbin "!baserom":$08BE42..$08C1BB    ; $11BE42-$11C1BA (889 bytes)  same bytes as USA $11BDBA; USA: strip lists of $11:BDA6 (1+809+1+1+13+13+13+13+25 bytes) back-to-back up to $11:C133
+SMB2_EndingScene3BlinkOAMA:
 ; data, 32 bytes (extent guessed); from read at $13E8AC
-  incbin "!baserom":$08C1BB..$08C1DB    ; $11C1BB-$11C1DA (32 bytes)
-DATA_11C1DB:
+  incbin "!baserom":$08C1BB..$08C1DB    ; $11C1BB-$11C1DA (32 bytes)  same bytes as USA $11C133; USA: -> $0800 at $13:E8AC (Y = $1F..0)
+SMB2_EndingScene3BlinkOAMB:
 ; data, 32 bytes (extent guessed); from read at $13E8B7
-  incbin "!baserom":$08C1DB..$08C1FB    ; $11C1DB-$11C1FA (32 bytes)
-DATA_11C1FB:
+  incbin "!baserom":$08C1DB..$08C1FB    ; $11C1DB-$11C1FA (32 bytes)  same bytes as USA $11C153; USA: -> $0800 at $13:E8B7
+SMB2_EndingScene3BlinkOAMC:
 ; data, 24 bytes (extent guessed); from read at $13E8C8
-  incbin "!baserom":$08C1FB..$08C213    ; $11C1FB-$11C212 (24 bytes)
-DATA_11C213:
+  incbin "!baserom":$08C1FB..$08C213    ; $11C1FB-$11C212 (24 bytes)  same bytes as USA $11C173; USA: -> $0820 at $13:E8C8 (Y = $17..0)
+SMB2_EndingScene3BlinkOAMD:
 ; data, 24 bytes (extent guessed); from read at $13E8D3
-  incbin "!baserom":$08C213..$08C22B    ; $11C213-$11C22A (24 bytes)
+  incbin "!baserom":$08C213..$08C22B    ; $11C213-$11C22A (24 bytes)  same bytes as USA $11C18B; USA: -> $0820 at $13:E8D3
 DATA_11C22B:
 ; data, 14 bytes (extent guessed); from read at $13E77D
   incbin "!baserom":$08C22B..$08C239    ; $11C22B-$11C238 (14 bytes)
@@ -2863,30 +2887,40 @@ DATA_11C240:
 DATA_11C24E:
 ; data, 10 bytes (extent guessed); from read at $13E809
   incbin "!baserom":$08C24E..$08C258    ; $11C24E-$11C257 (10 bytes)
-DATA_11C258:
+SMB2_NMIBufferPtrs11:
 ; data, 1 bytes (extent guessed); from read at $11801B
-  incbin "!baserom":$08C258..$08C259    ; $11C258-$11C258 (1 bytes)
+  incbin "!baserom":$08C258..$08C259    ; $11C258-$11C258 (1 bytes)  EUR (USA $11:C1D0): read by the same code at $11:801B/$8020/$8025; 27 pointers, first ROM target $11:C2A9 ends the table; USA: 27 3-byte pointers ($11:801B/$8020/$8025 X = $11*3); ends at its first ROM target $11:C221
 DATA_11C259:
 ; data, 1 bytes (extent guessed); from read at $118020
   incbin "!baserom":$08C259..$08C25A    ; $11C259-$11C259 (1 bytes)
 DATA_11C25A:
 ; data, 1307 bytes (extent guessed); from read at $118025
-  incbin "!baserom":$08C25A..$08C775    ; $11C25A-$11C774 (1307 bytes)
+  incbin "!baserom":$08C25A..$08C2A9    ; $11C25A-$11C2A8 (79 bytes)
+SMB2_NMIBuffer_C221:
+  incbin "!baserom":$08C2A9..$08C775    ; $11C2A9-$11C774 (1228 bytes)  EUR (USA $11:C221): strip list 3 of $11:C258, parses to its terminator at $11:C7D5 (66 bytes longer than USA); USA: strip list 3 of $11:C1D0, parses to its terminator at $11:C70B ($11:C6AB part also read at $11:8B16)
 DATA_11C775:
 ; data, 777 bytes (extent guessed); from read at $118B13
-  incbin "!baserom":$08C775..$08CA7E    ; $11C775-$11CA7D (777 bytes)
-DATA_11CA7E:
+  incbin "!baserom":$08C775..$08C7D6    ; $11C775-$11C7D5 (97 bytes)
+SMB2_NMIBuffer_C70C:
+  incbin "!baserom":$08C7D6..$08C957    ; $11C7D6-$11C956 (385 bytes)  same bytes as USA $11C70C; USA: strip list 4, to $11:C88C
+SMB2_NMIBuffers_C88D:
+  incbin "!baserom":$08C957..$08CA7E    ; $11C957-$11CA7D (295 bytes)  same bytes as USA $11C88D; USA: strip lists $15/$16, $18 and $19 of $11:C1D0 (13+141+141 bytes) back-to-back up to $11:C9B4
+SMB2_WorldFirstLevel:
 ; data, 1 bytes (extent guessed); from read at $118177
-  incbin "!baserom":$08CA7E..$08CA7F    ; $11CA7E-$11CA7E (1 bytes)
+  incbin "!baserom":$08CA7E..$08CA7F    ; $11CA7E-$11CA7E (1 bytes)  same bytes as USA $11C9B4; USA: by world $0635 at $11:8175, and X+1 at $11:8863 (world 6 reads $11:C9BB)
 DATA_11CA7F:
 ; data, 63 bytes (extent guessed); from read at $118860
-  incbin "!baserom":$08CA7F..$08CABE    ; $11CA7F-$11CABD (63 bytes)
-DATA_11CABE:
+  incbin "!baserom":$08CA7F..$08CA86    ; $11CA7F-$11CA85 (7 bytes)
+  incbin "!baserom":$08CA86..$08CABE    ; $11CA86-$11CABD (56 bytes)
+SMB2_CharSelectTileA:
 ; data, 4 bytes (extent guessed); from read at $14D215
-  incbin "!baserom":$08CABE..$08CAC2    ; $11CABE-$11CAC1 (4 bytes)
-DATA_11CAC2:
+  incbin "!baserom":$08CABE..$08CAC2    ; $11CABE-$11CAC1 (4 bytes)  same bytes as USA $11C9F4; USA: by $8F at $14:D212
+SMB2_CharSelectTileB:
 ; data, 253 bytes (extent guessed); from read at $14D21B
-  incbin "!baserom":$08CAC2..$08CBBF    ; $11CAC2-$11CBBE (253 bytes)
+  incbin "!baserom":$08CAC2..$08CAC6    ; $11CAC2-$11CAC5 (4 bytes)  same bytes as USA $11C9F8; USA: by $8F at $14:D218
+SMB2_NMIBuffer_C9FC:
+  incbin "!baserom":$08CAC6..$08CBBD    ; $11CAC6-$11CBBC (247 bytes)  same bytes as USA $11C9FC; USA: strip list 5 of $11:C1D0 (list 7 starts inside it at $11:CAAA), to its terminator at $11:CAF2
+  incbin "!baserom":$08CBBD..$08CBBF    ; $11CBBD-$11CBBE (2 bytes)
 DATA_11CBBF:
 ; data, 2 bytes (extent guessed); from read at $118F74
   incbin "!baserom":$08CBBF..$08CBC1    ; $11CBBF-$11CBC0 (2 bytes)
@@ -3019,9 +3053,9 @@ DATA_11D00E:
 DATA_11D015:
 ; data, 7 bytes (extent guessed); from read at $12FCC2
   incbin "!baserom":$08D015..$08D01C    ; $11D015-$11D01B (7 bytes)
-DATA_11D01C:
+SMB2_AreaColorHDMASet:
 ; data, 200 bytes (extent guessed); from read at $1185A2
-  incbin "!baserom":$08D01C..$08D0E4    ; $11D01C-$11D0E3 (200 bytes)
+  incbin "!baserom":$08D01C..$08D0E4    ; $11D01C-$11D0E3 (200 bytes)  same bytes as USA $11CF52; USA: per level*10+area (levels 0-19): colour-HDMA set 0-3 or $FF, read at $13:FC94
 DATA_11D0E4:
 ; data, 10 bytes (extent guessed); from read at $15801A
   incbin "!baserom":$08D0E4..$08D0EE    ; $11D0E4-$11D0ED (10 bytes)

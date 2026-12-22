@@ -1226,7 +1226,7 @@ CODE_128839:
   CMP.b #$2A                            ; $128879
   BEQ CODE_128884                       ; $12887B
   TAX                                   ; $12887D
-  LDA.l DATA_14CCBD,x                   ; $12887E
+  LDA.l SMB2_TileAboveRemap,x           ; $12887E
   BRA CODE_128886                       ; $128882
 CODE_128884:
   LDA.b [$01],y                         ; $128884
@@ -2169,7 +2169,7 @@ SMB2_WaitForNMI_Table119C17:
   LDA.b $11                             ; $128FA0
   ASL                                   ; $128FA2
   TAX                                   ; $128FA3
-  LDA.w DATA_119C17,x                   ; $128FA4
+  LDA.w SMB2_EndingNMIBufferPtrs,x      ; $128FA4
   STA.b $F0                             ; $128FA7
   LDA.w DATA_119C18,x                   ; $128FA9
   STA.b $F1                             ; $128FAC
@@ -2217,7 +2217,7 @@ CODE_128FC2:
   STZ.w $0400                           ; $12900B
   LDX.b #$09                            ; $12900E
 CODE_129010:
-  LDA.w DATA_11A3EC,x                   ; $129010
+  LDA.w SMB2_EndingActorInit,x          ; $129010
   STA.b $28,x                           ; $129013
   LDA.w DATA_11A3F6,x                   ; $129015
   STA.b $32,x                           ; $129018
@@ -2434,7 +2434,7 @@ SMB2_EndingUpdateSlot8Sprite:
 CODE_1291A5:
   JMP SMB2_ApplyObjectPhysicsY_B        ; $1291A5
 CODE_1291A8:
-  LDA.w DATA_11A42B,y                   ; $1291A8
+  LDA.w SMB2_EndingActorYOffset,y       ; $1291A8
   CLC                                   ; $1291AB
   ADC.b $32                             ; $1291AC
   STA.b $3B                             ; $1291AE
@@ -2442,7 +2442,7 @@ CODE_1291B0:
   RTS                                   ; $1291B0
 
 SMB2_EndingDrawObjectSprite:
-  LDY.w DATA_11A43B,x                   ; $1291B1  one 16x16 OAM entry at $0800+$11:A43B[x], tile $11:A435/6[$0F] by H-flip
+  LDY.w SMB2_EndingActorOAMSlot,x       ; $1291B1  one 16x16 OAM entry at $0800+$11:A43B[x], tile $11:A435/6[$0F] by H-flip
   LDA.b $33,x                           ; $1291B4
   STA.w $0801,y                         ; $1291B6
   LDA.b $29,x                           ; $1291B9
@@ -2454,7 +2454,7 @@ SMB2_EndingDrawObjectSprite:
   LDX.b $0F                             ; $1291C7
   AND.b #$40                            ; $1291C9
   BNE CODE_1291D2                       ; $1291CB
-  LDA.w DATA_11A435,x                   ; $1291CD
+  LDA.w SMB2_EndingActorTiles,x         ; $1291CD
   BRA CODE_1291D5                       ; $1291D0
 CODE_1291D2:
   LDA.w DATA_11A436,x                   ; $1291D2
@@ -2782,7 +2782,7 @@ SMB2_AnimateEndingSpriteBlock:
   LDY.b #$1C                            ; $12941E
 CODE_129420:
   LDX.b $00                             ; $129420
-  LDA.w DATA_11AB20,x                   ; $129422
+  LDA.w SMB2_EndingSpriteBlockTileStart,x; $129422
   TAX                                   ; $129425
   INC.b $01                             ; $129426
   LDA.b $01                             ; $129428
@@ -2793,7 +2793,7 @@ CODE_12942F:
   LDA.b #$01                            ; $12942F
   STA.b $02                             ; $129431
 CODE_129433:
-  LDA.w DATA_11AB10,x                   ; $129433
+  LDA.w SMB2_EndingSpriteBlockTiles,x   ; $129433
   STA.w $0812,y                         ; $129436
   DEX                                   ; $129439
   DEX                                   ; $12943A
@@ -2810,7 +2810,7 @@ CODE_129433:
 SMB2_LoadEndingSpriteBlock:
   LDY.b #$1F                            ; $129448  $11:AA3E -> OAM $0810-$082F, size bits $0A24-$0A2B
 CODE_12944A:
-  LDA.w DATA_11AAC6,y                   ; $12944A
+  LDA.w SMB2_EndingSpriteBlockOAM,y     ; $12944A
   STA.w $0810,y                         ; $12944D
   DEY                                   ; $129450
   BPL CODE_12944A                       ; $129451
@@ -3402,7 +3402,7 @@ SMB2_InitAreaObjects:
   STA.w $04B8                           ; $129897
   LDY.b #$1B                            ; $12989A
 CODE_12989C:
-  LDA.w DATA_11ABCF,y                   ; $12989C
+  LDA.w SMB2_PlayerInitVars,y           ; $12989C
   STA.w $1F00,y                         ; $12989F
   DEY                                   ; $1298A2
   BPL CODE_12989C                       ; $1298A3
@@ -4838,9 +4838,9 @@ CODE_12A2F3:
   STA.b $05                             ; $12A2F5
   LDA.w $04F0,x                         ; $12A2F7
   TAX                                   ; $12A2FA
-  LDA.l DATA_11ABAD,x                   ; $12A2FB
+  LDA.l SMB2_PageMapHi,x                ; $12A2FB
   STA.b $04                             ; $12A2FF
-  LDA.l DATA_11ABA3,x                   ; $12A301
+  LDA.l SMB2_PageMapLo,x                ; $12A301
   STA.b $03                             ; $12A305
   LDA.w $0635                           ; $12A307
   CMP.b #$04                            ; $12A30A
@@ -8257,7 +8257,7 @@ CODE_12BC34:
   PHX                                   ; $12BC39
   LDA.b $90,x                           ; $12BC3A
   TAX                                   ; $12BC3C
-  LDA.l DATA_15DE2E,x                   ; $12BC3D
+  LDA.l SMB2_ObjectAttributeA,x         ; $12BC3D
   PHA                                   ; $12BC41
   AND.b #$0F                            ; $12BC42
   ORA.w $0249                           ; $12BC44
@@ -8280,7 +8280,7 @@ CODE_12BC64:
   ASL                                   ; $12BC65
   ROL.w $0218                           ; $12BC66
   ASL.w $0218                           ; $12BC69
-  LDA.l DATA_15DE75,x                   ; $12BC6C
+  LDA.l SMB2_ObjectAttributeB,x         ; $12BC6C
   CLC                                   ; $12BC70
   ADC.b $00                             ; $12BC71
   STA.b $00                             ; $12BC73
@@ -10924,7 +10924,7 @@ SMB2_RenderType38:
   PHX                                   ; $12D0A9
   LDA.b $90,x                           ; $12D0AA
   TAX                                   ; $12D0AC
-  LDA.l DATA_15DE2E,x                   ; $12D0AD
+  LDA.l SMB2_ObjectAttributeA,x         ; $12D0AD
   AND.b #$0F                            ; $12D0B1
   STA.w $0213                           ; $12D0B3
   PLX                                   ; $12D0B6
@@ -14527,10 +14527,10 @@ CODE_12EBB1:
 
 SMB2_DrawSingleTileObject:
   LDX.w $050F                           ; $12EBB2  tile $11:B69F[$050F] at $E7, flag cleared
-  LDA.w DATA_11B727,x                   ; $12EBB5
+  LDA.w SMB2_SingleTileObjectTiles,x    ; $12EBB5
   CMP.b #$5A                            ; $12EBB8
   BNE CODE_12EBC6                       ; $12EBBA
-  LDA.w DATA_11B727,x                   ; $12EBBC
+  LDA.w SMB2_SingleTileObjectTiles,x    ; $12EBBC
   LDY.w $0242                           ; $12EBBF
   BNE CODE_12EBC6                       ; $12EBC2
   LDA.b #$EB                            ; $12EBC4
@@ -15478,7 +15478,7 @@ SMB2_ReadWorldTable_148000:
   STY.b $0E                             ; $12F2C0  A = [$14:8000/$14:800E by $0635] + X
   STX.b $0D                             ; $12F2C2
   LDX.w $0635                           ; $12F2C4
-  LDA.l DATA_148000,x                   ; $12F2C7
+  LDA.l SMB2_WorldPalettePtrs,x         ; $12F2C7
   STA.b $07                             ; $12F2CB
   LDA.l DATA_14800E,x                   ; $12F2CD
   STA.b $08                             ; $12F2D1
@@ -15580,7 +15580,7 @@ CODE_12F370:
   BPL CODE_12F370                       ; $12F378
   LDX.b #$7E                            ; $12F37A
 CODE_12F37C:
-  LDA.w DATA_11BBA4,x                   ; $12F37C
+  LDA.w SMB2_AreaSpritePalettes,x       ; $12F37C
   STA.w $0C20,x                         ; $12F37F
   DEX                                   ; $12F382
   DEX                                   ; $12F383
@@ -15716,7 +15716,7 @@ CODE_12F467:
   CLC                                   ; $12F473
   ADC.b #$04                            ; $12F474
   TAX                                   ; $12F476
-  LDA.l DATA_15A2B1,x                   ; $12F477
+  LDA.l SMB2_AreaBGStyle,x              ; $12F477
   DEC                                   ; $12F47B
   DEC                                   ; $12F47C
   STA.w $076B                           ; $12F47D
@@ -15864,7 +15864,7 @@ SMB2_LoadArea:
   CLC                                   ; $12F5B3
   ADC.w $0534                           ; $12F5B4
   TAX                                   ; $12F5B7
-  LDA.l DATA_15A2B1,x                   ; $12F5B8
+  LDA.l SMB2_AreaBGStyle,x              ; $12F5B8
   BEQ CODE_12F5C8                       ; $12F5BC
   CMP.b #$01                            ; $12F5BE
   BNE CODE_12F5CB                       ; $12F5C0
@@ -16208,10 +16208,10 @@ SMB2_DrawGroundStrip:
 CODE_12F7E6:
   LDA.b $EB                             ; $12F7E6
   BNE CODE_12F7F0                       ; $12F7E8
-  LDA.l DATA_11B845,x                   ; $12F7EA
+  LDA.l SMB2_GroundSettingsV,x          ; $12F7EA
   BRA CODE_12F7F4                       ; $12F7EE
 CODE_12F7F0:
-  LDA.l DATA_11B7C9,x                   ; $12F7F0
+  LDA.l SMB2_GroundSettingsH,x          ; $12F7F0
 CODE_12F7F4:
   STA.w $0717                           ; $12F7F4
   JSR SMB2_DrawGroundCell_Bits76        ; $12F7F7
@@ -16259,17 +16259,17 @@ SMB2_DrawGroundCell_Bits10:
   LDX.w $0635                           ; $12F835
   LDA.b $EB                             ; $12F838
   BNE CODE_12F84C                       ; $12F83A
-  LDA.w DATA_11AC17,x                   ; $12F83C
+  LDA.w SMB2_GroundTilePtrLoV,x         ; $12F83C
   STA.b $DC                             ; $12F83F
-  LDA.w DATA_11AC25,x                   ; $12F841
+  LDA.w SMB2_GroundTilePtrHiV,x         ; $12F841
   STA.b $DD                             ; $12F844
   LDA.b #$11                            ; $12F846
   STA.b $DE                             ; $12F848
   BRA CODE_12F85A                       ; $12F84A
 CODE_12F84C:
-  LDA.w DATA_11AC10,x                   ; $12F84C
+  LDA.w SMB2_GroundTilePtrLoH,x         ; $12F84C
   STA.b $DC                             ; $12F84F
-  LDA.w DATA_11AC1E,x                   ; $12F851
+  LDA.w SMB2_GroundTilePtrHiH,x         ; $12F851
   STA.b $DD                             ; $12F854
   LDA.b #$11                            ; $12F856
   STA.b $DE                             ; $12F858
@@ -16343,7 +16343,7 @@ SMB2_GetAreaPagePointer:
   BEQ CODE_12F8D0                       ; $12F8C5
   PHX                                   ; $12F8C7
   LDX.w $0534                           ; $12F8C8
-  LDA.l DATA_11AB99,x                   ; $12F8CB
+  LDA.l SMB2_AreaPageBase,x             ; $12F8CB
   PLX                                   ; $12F8CF
 CODE_12F8D0:
   CLC                                   ; $12F8D0
@@ -16490,7 +16490,7 @@ SMB2_DrawWorldTilemap:
   CLC                                   ; $12F9D6
   ADC.w $0635                           ; $12F9D7
   TAX                                   ; $12F9DA
-  LDA.l DATA_15DEE1,x                   ; $12F9DB
+  LDA.l SMB2_WorldTilemapPtrs,x         ; $12F9DB
   STA.b $02                             ; $12F9DF
   LDA.l DATA_15DEE2,x                   ; $12F9E1
   STA.b $03                             ; $12F9E5
@@ -16536,7 +16536,7 @@ SMB2_LoadCharacterPalette:
 CODE_12FA2E:
   PHX                                   ; $12FA2E
   TYX                                   ; $12FA2F
-  LDA.l DATA_11BB24,x                   ; $12FA30
+  LDA.l SMB2_CharPalettes,x             ; $12FA30
   PLX                                   ; $12FA34
   STA.w $12D0,x                         ; $12FA35
   INY                                   ; $12FA38
@@ -16549,13 +16549,13 @@ CODE_12FA2E:
 
 SMB2_LoadCharacterStats:
   LDX.b $8F                             ; $12FA43  $8F -> $0548.. and per-character tables
-  LDA.l DATA_11BAC4,x                   ; $12FA45
+  LDA.l SMB2_CharStatsOffset,x          ; $12FA45
   TAY                                   ; $12FA49
   LDX.b #$00                            ; $12FA4A
 CODE_12FA4C:
   PHX                                   ; $12FA4C
   TYX                                   ; $12FA4D
-  LDA.l DATA_11BAC8,x                   ; $12FA4E
+  LDA.l SMB2_CharStats,x                ; $12FA4E
   PLX                                   ; $12FA52
   STA.w $0548,x                         ; $12FA53
   INY                                   ; $12FA56
@@ -16566,7 +16566,7 @@ CODE_12FA4C:
   REP.b #$20                            ; $12FA5D
   LDX.b #$2F                            ; $12FA5F
 CODE_12FA61:
-  LDA.l DATA_11BD3E,x                   ; $12FA61
+  LDA.l SMB2_InitVars_0680,x            ; $12FA61
   STA.w $0680,x                         ; $12FA65
   DEX                                   ; $12FA68
   DEX                                   ; $12FA69
@@ -16575,7 +16575,7 @@ CODE_12FA61:
   TCD                                   ; $12FA6F
   LDX.b #$9C                            ; $12FA70
 CODE_12FA72:
-  LDA.l DATA_11BD6E,x                   ; $12FA72
+  LDA.l SMB2_InitVars_1168,x            ; $12FA72
   STA.b $68,x                           ; $12FA76
   DEX                                   ; $12FA78
   DEX                                   ; $12FA79
@@ -16584,7 +16584,7 @@ CODE_12FA72:
   SEP.b #$20                            ; $12FA7E
   LDX.b #$17                            ; $12FA80
 CODE_12FA82:
-  LDA.l DATA_11BC24,x                   ; $12FA82
+  LDA.l SMB2_InitVars_0050,x            ; $12FA82
   STA.b $50,x                           ; $12FA86
   DEX                                   ; $12FA88
   BPL CODE_12FA82                       ; $12FA89
@@ -16600,7 +16600,7 @@ CODE_12FA8D:
   TCD                                   ; $12FA9B
   LDX.b #$03                            ; $12FA9C
 CODE_12FA9E:
-  LDA.l DATA_11BC3C,x                   ; $12FA9E
+  LDA.l SMB2_InitVars_1206,x            ; $12FA9E
   STA.b $06,x                           ; $12FAA2
   DEX                                   ; $12FAA4
   BPL CODE_12FA9E                       ; $12FAA5
@@ -16613,7 +16613,7 @@ CODE_12FAA9:
   REP.b #$20                            ; $12FAB2
   LDX.b #$0C                            ; $12FAB4
 CODE_12FAB6:
-  LDA.l DATA_11BC40,x                   ; $12FAB6
+  LDA.l SMB2_InitVars_1268,x            ; $12FAB6
   STA.b $68,x                           ; $12FABA
   DEX                                   ; $12FABC
   BPL CODE_12FAB6                       ; $12FABD
@@ -16700,7 +16700,7 @@ CODE_12FB1F:
   CLC                                   ; $12FB5F
   ADC.w $0534                           ; $12FB60
   TAX                                   ; $12FB63
-  LDA.l DATA_15A2B1,x                   ; $12FB64
+  LDA.l SMB2_AreaBGStyle,x              ; $12FB64
   BEQ CODE_12FB82                       ; $12FB68
   CMP.b #$01                            ; $12FB6A
   BNE CODE_12FB74                       ; $12FB6C
@@ -17060,13 +17060,13 @@ CODE_12FE1C:
   LDX.b #$03                            ; $12FE1F
   LDA.b [$01],y                         ; $12FE21
 CODE_12FE23:
-  CMP.l DATA_11B7BD,x                   ; $12FE23
+  CMP.l SMB2_GroundEdgeMatchA,x         ; $12FE23
   BEQ CODE_12FE2E                       ; $12FE27
   DEX                                   ; $12FE29
   BPL CODE_12FE23                       ; $12FE2A
   BRA CODE_12FE34                       ; $12FE2C
 CODE_12FE2E:
-  LDA.l DATA_11B7B9,x                   ; $12FE2E
+  LDA.l SMB2_GroundEdgeReplace,x        ; $12FE2E
   STA.b [$01],y                         ; $12FE32
 CODE_12FE34:
   REP.b #$20                            ; $12FE34
@@ -17094,7 +17094,7 @@ CODE_12FE4C:
   LDX.b #$03                            ; $12FE59
   LDA.b [$01],y                         ; $12FE5B
 CODE_12FE5D:
-  CMP.l DATA_11B7C5,x                   ; $12FE5D
+  CMP.l SMB2_GroundEdgeMatchC,x         ; $12FE5D
   BEQ CODE_12FE8A                       ; $12FE61
   DEX                                   ; $12FE63
   BPL CODE_12FE5D                       ; $12FE64
@@ -17109,13 +17109,13 @@ CODE_12FE6B:
   LDX.b #$03                            ; $12FE74
   LDA.w $02C5                           ; $12FE76
 CODE_12FE79:
-  CMP.l DATA_11B7C1,x                   ; $12FE79
+  CMP.l SMB2_GroundEdgeMatchB,x         ; $12FE79
   BEQ CODE_12FE84                       ; $12FE7D
   DEX                                   ; $12FE7F
   BPL CODE_12FE79                       ; $12FE80
   BRA CODE_12FE8A                       ; $12FE82
 CODE_12FE84:
-  LDA.l DATA_11B7C5,x                   ; $12FE84
+  LDA.l SMB2_GroundEdgeMatchC,x         ; $12FE84
   BRA CODE_12FE8D                       ; $12FE88
 CODE_12FE8A:
   LDA.w $02C5                           ; $12FE8A
@@ -17143,13 +17143,13 @@ CODE_12FEAC:
   DEY                                   ; $12FEB0
   LDA.b [$01],y                         ; $12FEB1
 CODE_12FEB3:
-  CMP.l DATA_11B7BD,x                   ; $12FEB3
+  CMP.l SMB2_GroundEdgeMatchA,x         ; $12FEB3
   BEQ CODE_12FEBE                       ; $12FEB7
   DEX                                   ; $12FEB9
   BPL CODE_12FEB3                       ; $12FEBA
   BRA CODE_12FEC4                       ; $12FEBC
 CODE_12FEBE:
-  LDA.l DATA_11B7B9,x                   ; $12FEBE
+  LDA.l SMB2_GroundEdgeReplace,x        ; $12FEBE
   STA.b [$01],y                         ; $12FEC2
 CODE_12FEC4:
   REP.b #$20                            ; $12FEC4
@@ -17172,13 +17172,13 @@ CODE_12FED8:
   LDX.b #$03                            ; $12FEE4
   LDA.w $02C5                           ; $12FEE6
 CODE_12FEE9:
-  CMP.l DATA_11B7B9,x                   ; $12FEE9
+  CMP.l SMB2_GroundEdgeReplace,x        ; $12FEE9
   BEQ CODE_12FEF4                       ; $12FEED
   DEX                                   ; $12FEEF
   BPL CODE_12FEE9                       ; $12FEF0
   BRA CODE_12FEFA                       ; $12FEF2
 CODE_12FEF4:
-  LDA.l DATA_11B7BD,x                   ; $12FEF4
+  LDA.l SMB2_GroundEdgeMatchA,x         ; $12FEF4
   BRA CODE_12FEFD                       ; $12FEF8
 CODE_12FEFA:
   LDA.w $02C5                           ; $12FEFA
@@ -17254,11 +17254,11 @@ CODE_12FF71:
   RTS                                   ; $12FF74
 CODE_12FF75:
   REP.b #$20                            ; $12FF75
-  LDA.l DATA_14BF80                     ; $12FF77
+  LDA.l SMB2_SpecialAreaBGPalette       ; $12FF77
   STA.w $04BC                           ; $12FF7B
   LDX.b #$00                            ; $12FF7E
 CODE_12FF80:
-  LDA.l DATA_14BF80,x                   ; $12FF80
+  LDA.l SMB2_SpecialAreaBGPalette,x     ; $12FF80
   STA.w $0B00,x                         ; $12FF84
   INX                                   ; $12FF87
   INX                                   ; $12FF88
@@ -17269,23 +17269,23 @@ CODE_12FF80:
 
 SMB2_GetSubAreaPagePointer:
   LDX.b #$0A                            ; $12FF90  ($C4) = page $0A pointer
-  LDA.w DATA_11AB78,x                   ; $12FF92
+  LDA.w SMB2_PagePtrLo,x                ; $12FF92
   STA.b $C4                             ; $12FF95
-  LDA.w DATA_11AB83,x                   ; $12FF97
+  LDA.w SMB2_PagePtrHi,x                ; $12FF97
   STA.b $C5                             ; $12FF9A
-  LDA.w DATA_11AB8E,x                   ; $12FF9C
+  LDA.w SMB2_PagePtrBank,x              ; $12FF9C
   STA.b $C6                             ; $12FF9F
   RTS                                   ; $12FFA1
 
 SMB2_GetAreaPage0PointerC4:
   LDX.w $0534                           ; $12FFA2  ($C4) = page 0 pointer of area $0534
-  LDA.l DATA_11AB99,x                   ; $12FFA5
+  LDA.l SMB2_AreaPageBase,x             ; $12FFA5
   CLC                                   ; $12FFA9
-  ADC.w DATA_11AB83                     ; $12FFAA
+  ADC.w SMB2_PagePtrHi                  ; $12FFAA
   STA.b $C5                             ; $12FFAD
-  LDA.w DATA_11AB78                     ; $12FFAF
+  LDA.w SMB2_PagePtrLo                  ; $12FFAF
   STA.b $C4                             ; $12FFB2
-  LDA.w DATA_11AB8E                     ; $12FFB4
+  LDA.w SMB2_PagePtrBank                ; $12FFB4
   STA.b $C6                             ; $12FFB7
   RTS                                   ; $12FFB9
 

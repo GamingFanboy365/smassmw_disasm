@@ -1042,7 +1042,9 @@ CODE_278942:
   ADC.b #$00                            ; $278953
   STA.w $1A12                           ; $278955
   RTS                                   ; $278958
-  incbin "!baserom":$138959..$138A17    ; $278959-$278A16 (190 bytes)
+DATA_278959:
+  incbin "!baserom":$138959..$138A00    ; $278959-$2789FF (167 bytes)  167 bytes of $FF filler up to $27:8A00
+  incbin "!baserom":$138A00..$138A17    ; $278A00-$278A16 (23 bytes)
 
 SMB3_CountDownTimeBonus:
   REP.b #$20                            ; $278A17  $02E3 timer: decrements the time digits $05EE-$05F0, sound $4B/$4C
@@ -5450,10 +5452,10 @@ CODE_27AA5A:
   RTS                                   ; $27AA5E
 DATA_27AA5F:
 ; data, 1 bytes (extent guessed); from read at $299C76
-  incbin "!baserom":$13AA5F..$13AA60    ; $27AA5F-$27AA5F (1 bytes)
+  incbin "!baserom":$13AA5F..$13AA60    ; $27AA5F-$27AA5F (1 bytes)  read at $29:9C76; emulator reads ($29:9C76) reach +0
 DATA_27AA60:
 ; data, 21 bytes (extent guessed); from read at $278597
-  incbin "!baserom":$13AA60..$13AA75    ; $27AA60-$27AA74 (21 bytes)
+  incbin "!baserom":$13AA60..$13AA75    ; $27AA60-$27AA74 (21 bytes)  read at $27:8597; emulator reads ($27:8597, $29:9C76) reach +20
 
 SMB3_GetCyclingPalette8:
   PHB                                   ; $27AA75  A = $27:AA86[($15 >> 2) & 7]
@@ -5471,7 +5473,7 @@ SMB3_GetCyclingPalette8:
   RTL                                   ; $27AA85
 DATA_27AA86:
 ; data, 8 bytes (extent guessed); from read at $27AA80
-  incbin "!baserom":$13AA86..$13AA8E    ; $27AA86-$27AA8D (8 bytes)
+  incbin "!baserom":$13AA86..$13AA8E    ; $27AA86-$27AA8D (8 bytes)  read at $27:AA80; emulator reads ($27:AA80) reach +7
 
 SMB3_GetCyclingPalette4:
   PHB                                   ; $27AA8E  A = $27:AA9E[($15 >> 1) & 3]: 0,1,2,1
@@ -5488,7 +5490,13 @@ SMB3_GetCyclingPalette4:
   RTL                                   ; $27AA9D
 DATA_27AA9E:
 ; data, 1378 bytes (extent guessed); from read at $27AA98
-  incbin "!baserom":$13AA9E..$13B000    ; $27AA9E-$27AFFF (1378 bytes)
+  incbin "!baserom":$13AA9E..$13AAA2    ; $27AA9E-$27AAA1 (4 bytes)  read at $27:AA98; emulator reads ($27:AA98) reach +3
+DATA_27AAA2:
+  incbin "!baserom":$13AAA2..$13AF6E    ; $27AAA2-$27AF6D (1228 bytes)  1228 bytes of $FF filler up to $27:AF6E
+DATA_27AF6E:
+  incbin "!baserom":$13AF6E..$13AF80    ; $27AF6E-$27AF7F (18 bytes)  read by $27:D741 (emulator), $27:AF6E-$27:AF7F
+DATA_27AF80:
+  incbin "!baserom":$13AF80..$13B000    ; $27AF80-$27AFFF (128 bytes)  128 bytes of $FF filler up to $27:B000
 
 SMB3_CheckPlayerSpecialTiles:
   LDA.b $BF                             ; $27B000  tile $F3 bounces the player, $94 in tilesets 2/$0B kills, $5B spawns object $54
@@ -5796,7 +5804,8 @@ CODE_27B21B:
   RTS                                   ; $27B222
 DATA_27B223:
 ; data, 118 bytes (extent guessed); from read at $27B20E
-  incbin "!baserom":$13B223..$13B299    ; $27B223-$27B298 (118 bytes)
+  incbin "!baserom":$13B223..$13B228    ; $27B223-$27B227 (5 bytes)  read at $27:B20E; emulator reads ($27:B20E) reach +4
+  incbin "!baserom":$13B228..$13B299    ; $27B228-$27B298 (113 bytes)
 
 SMB3_UpdateLevelEffects:
   JSR SMB3_UpdatePaletteFlash1CFB       ; $27B299  per frame: player tiles, effects, bubbles, splashes, special objects, spawners, projectiles
@@ -8039,7 +8048,7 @@ CODE_27C33B:
   RTS                                   ; $27C38A
 DATA_27C38B:
 ; data, 16 bytes (extent guessed); from read at $27C3E4
-  incbin "!baserom":$13C38B..$13C39B    ; $27C38B-$27C39A (16 bytes)
+  incbin "!baserom":$13C38B..$13C39B    ; $27C38B-$27C39A (16 bytes)  read at $27:C3E4; emulator reads ($27:C3E4) reach +15
 CODE_27C39B:
   LDA.b $9C                             ; $27C39B
   BEQ CODE_27C3B2                       ; $27C39D
@@ -11451,10 +11460,10 @@ CODE_27DDBC:
   RTS                                   ; $27DDBC
 DATA_27DDBD:
 ; data, 16 bytes (extent guessed); from read at $27DE84
-  incbin "!baserom":$13DDBD..$13DDCD    ; $27DDBD-$27DDCC (16 bytes)
+  incbin "!baserom":$13DDBD..$13DDCD    ; $27DDBD-$27DDCC (16 bytes)  read at $27:DE84; emulator reads ($27:DE84) reach +15
 DATA_27DDCD:
 ; data, 4 bytes (extent guessed); from read at $27DE92
-  incbin "!baserom":$13DDCD..$13DDD1    ; $27DDCD-$27DDD0 (4 bytes)
+  incbin "!baserom":$13DDCD..$13DDD1    ; $27DDCD-$27DDD0 (4 bytes)  read at $27:DE92; emulator reads ($27:DE92) reach +3
 
 SMB3_UpdatePlayerPoseSprites:
   STZ.b $D8                             ; $27DDD1  2 slots $7FC522: started while the player frame $BC is $21:E984/$21:E985 (sound $1201 = 4 every 8 frames); store player X/Y/facing, drawn for 8 frames with tiles $27:DDBD/$27:DDCD
@@ -11746,19 +11755,19 @@ CODE_27DFE2:
   RTS                                   ; $27DFEB
 DATA_27DFEC:
 ; data, 3 bytes (extent guessed); from read at $27DFE5
-  incbin "!baserom":$13DFEC..$13DFEF    ; $27DFEC-$27DFEE (3 bytes)
+  incbin "!baserom":$13DFEC..$13DFEF    ; $27DFEC-$27DFEE (3 bytes)  read at $27:DFE5; emulator reads ($27:DFE5) reach +2
 DATA_27DFEF:
 ; data, 3 bytes (extent guessed); from read at $27DF7B
-  incbin "!baserom":$13DFEF..$13DFF2    ; $27DFEF-$27DFF1 (3 bytes)
+  incbin "!baserom":$13DFEF..$13DFF2    ; $27DFEF-$27DFF1 (3 bytes)  read at $27:DF7B; emulator reads ($27:DF7B) reach +2
 DATA_27DFF2:
 ; data, 3 bytes (extent guessed); from read at $27DF9E
-  incbin "!baserom":$13DFF2..$13DFF5    ; $27DFF2-$27DFF4 (3 bytes)
+  incbin "!baserom":$13DFF2..$13DFF5    ; $27DFF2-$27DFF4 (3 bytes)  read at $27:DF9E; emulator reads ($27:DF9E) reach +2
 DATA_27DFF5:
 ; data, 3 bytes (extent guessed); from read at $27E026
-  incbin "!baserom":$13DFF5..$13DFF8    ; $27DFF5-$27DFF7 (3 bytes)
+  incbin "!baserom":$13DFF5..$13DFF8    ; $27DFF5-$27DFF7 (3 bytes)  read at $27:E026; emulator reads ($27:E026) reach +2
 DATA_27DFF8:
 ; data, 3 bytes (extent guessed); from read at $27E02C
-  incbin "!baserom":$13DFF8..$13DFFB    ; $27DFF8-$27DFFA (3 bytes)
+  incbin "!baserom":$13DFF8..$13DFFB    ; $27DFF8-$27DFFA (3 bytes)  read at $27:E02C; emulator reads ($27:E02C) reach +2
 SMB3_SpecObj_17:
   LDA.b $9C                             ; $27DFFB
   BNE CODE_27E018                       ; $27DFFD
@@ -11928,22 +11937,22 @@ CODE_27E145:
   RTS                                   ; $27E14B
 DATA_27E14C:
 ; data, 12 bytes (extent guessed); from read at $27E090
-  incbin "!baserom":$13E14C..$13E158    ; $27E14C-$27E157 (12 bytes)
+  incbin "!baserom":$13E14C..$13E158    ; $27E14C-$27E157 (12 bytes)  read at $27:E090, $27:E0A0; emulator reads ($27:E090, $27:E0A0) reach +11
 DATA_27E158:
 ; data, 12 bytes (extent guessed); from read at $27E098
-  incbin "!baserom":$13E158..$13E164    ; $27E158-$27E163 (12 bytes)
+  incbin "!baserom":$13E158..$13E164    ; $27E158-$27E163 (12 bytes)  read at $27:E098, $27:E0A8; emulator reads ($27:E098, $27:E0A8) reach +11
 DATA_27E164:
 ; data, 6 bytes (extent guessed); from read at $27E0C4
-  incbin "!baserom":$13E164..$13E16A    ; $27E164-$27E169 (6 bytes)
+  incbin "!baserom":$13E164..$13E16A    ; $27E164-$27E169 (6 bytes)  read at $27:E0C4; emulator reads ($27:E0C4) reach +5
 DATA_27E16A:
 ; data, 6 bytes (extent guessed); from read at $27E0BC
-  incbin "!baserom":$13E16A..$13E170    ; $27E16A-$27E16F (6 bytes)
+  incbin "!baserom":$13E16A..$13E170    ; $27E16A-$27E16F (6 bytes)  read at $27:E0BC; emulator reads ($27:E0BC) reach +5
 DATA_27E170:
 ; data, 6 bytes (extent guessed); from read at $27E0C9
-  incbin "!baserom":$13E170..$13E176    ; $27E170-$27E175 (6 bytes)
+  incbin "!baserom":$13E170..$13E176    ; $27E170-$27E175 (6 bytes)  read at $27:E0C9; emulator reads ($27:E0C9) reach +5
 DATA_27E176:
 ; data, 6 bytes (extent guessed); from read at $27E0CE
-  incbin "!baserom":$13E176..$13E17C    ; $27E176-$27E17B (6 bytes)
+  incbin "!baserom":$13E176..$13E17C    ; $27E176-$27E17B (6 bytes)  read at $27:E0CE; emulator reads ($27:E0CE) reach +5
 
 SMB3_DrawPlayerLabelSprites:
   PHB                                   ; $27E17C  6 OAM entries at Y $60: 3 from $27:E1E8/$27:E1F1 by $1A80 * 3 ($1A80 = player $0726), 3 from $27:E1FA/$27:E1FD
@@ -12013,16 +12022,21 @@ CODE_27E1BA:
   RTL                                   ; $27E1E7
 DATA_27E1E8:
 ; data, 9 bytes (extent guessed); from read at $27E18E
-  incbin "!baserom":$13E1E8..$13E1F1    ; $27E1E8-$27E1F0 (9 bytes)
+  incbin "!baserom":$13E1E8..$13E1EB    ; $27E1E8-$27E1EA (3 bytes)  read at $27:E18E; emulator reads ($27:E18E) reach +2
+  incbin "!baserom":$13E1EB..$13E1F1    ; $27E1EB-$27E1F0 (6 bytes)
 DATA_27E1F1:
 ; data, 9 bytes (extent guessed); from read at $27E199
-  incbin "!baserom":$13E1F1..$13E1FA    ; $27E1F1-$27E1F9 (9 bytes)
+  incbin "!baserom":$13E1F1..$13E1F4    ; $27E1F1-$27E1F3 (3 bytes)  read at $27:E199; emulator reads ($27:E199) reach +2
+  incbin "!baserom":$13E1F4..$13E1FA    ; $27E1F4-$27E1F9 (6 bytes)
 DATA_27E1FA:
 ; data, 3 bytes (extent guessed); from read at $27E1BA
-  incbin "!baserom":$13E1FA..$13E1FD    ; $27E1FA-$27E1FC (3 bytes)
+  incbin "!baserom":$13E1FA..$13E1FD    ; $27E1FA-$27E1FC (3 bytes)  read at $27:E1BA; emulator reads ($27:E1BA) reach +2
 DATA_27E1FD:
 ; data, 949 bytes (extent guessed); from read at $27E1C5
-  incbin "!baserom":$13E1FD..$13E5B2    ; $27E1FD-$27E5B1 (949 bytes)
+  incbin "!baserom":$13E1FD..$13E200    ; $27E1FD-$27E1FF (3 bytes)  read at $27:E1C5; emulator reads ($27:E1C5) reach +2
+DATA_27E200:
+  incbin "!baserom":$13E200..$13E5B0    ; $27E200-$27E5AF (944 bytes)  944 bytes of $FF filler up to $27:E5B0
+  incbin "!baserom":$13E5B0..$13E5B2    ; $27E5B0-$27E5B1 (2 bytes)
 SPRLIST_27E5B2:
 ; sprites, 2 bytes (exact); from SMB3 world 2 level table
   incbin "!baserom":$13E5B2..$13E5B4    ; $27E5B2-$27E5B3 (2 bytes)
@@ -12030,7 +12044,10 @@ SPRLIST_27E5B2:
 SPRLIST_27E5B6:
 ; sprites, 2 bytes (exact); from SMB3 world 5 level table
   incbin "!baserom":$13E5B6..$13E5B8    ; $27E5B6-$27E5B7 (2 bytes)
-  incbin "!baserom":$13E5B8..$13E5ED    ; $27E5B8-$27E5EC (53 bytes)
+  incbin "!baserom":$13E5B8..$13E5E3    ; $27E5B8-$27E5E2 (43 bytes)
+DATA_27E5E3:
+  incbin "!baserom":$13E5E3..$13E5E8    ; $27E5E3-$27E5E7 (5 bytes)  read by $29:EB44, $29:EB4A, $29:EB54 ... (emulator), $27:E5E3-$27:E5E7
+  incbin "!baserom":$13E5E8..$13E5ED    ; $27E5E8-$27E5EC (5 bytes)
 SPRLIST_27E5ED:
 ; sprites, 50 bytes (exact); from SMB3 world 8 level table
   incbin "!baserom":$13E5ED..$13E61F    ; $27E5ED-$27E61E (50 bytes)

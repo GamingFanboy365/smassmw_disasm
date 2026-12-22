@@ -19,7 +19,7 @@
 | 180
 |-
 ! Progress (snapshot, December 2026)
-| USA 72.2% classified, 2543 of 2632 routines named; EUR 72.5%, 2379 of 2638
+| USA 95.2% classified, 2544 of 2633 routines named; EUR 95.4%, 2380 of 2639
 |}
 
 == Identification ==
@@ -71,7 +71,7 @@ Details: [[Debug features#Super Mario Bros. 3]].
 
 == Unused content ==
 * '''27 unreferenced layouts and 5 enemy lists''' in the gaps between referenced level data in banks <code>$24</code>–<code>$27</code> (Candidates). Several link to each other as main and alternate area, the way real levels do. Same addresses and bytes in USA and EUR. Not yet loaded in an emulator. Full table: [[Unused content#Super Mario Bros. 3]].
-* '''Development text''' at <code>$25:FF27</code>–<code>$25:FF6F</code>: the ASCII string <code>NAK1989 S-CG-CADVer1.23 9b0</code> followed by 46 binary bytes, after the last level data in the bank. Nothing refers to it.
+* '''Development text''' at <code>$25:FF27</code>–<code>$25:FF6F</code>: the ASCII string <code>NAK1989 S-CG-CADVer1.23 9b0</code> followed by 46 binary bytes, after the last level data in the bank. Nothing refers to it. The same string also sits as literal bytes inside each of the eight compressed background streams in bank <code>$3C</code>, near each stream's end.
 * <code>$1019</code> is only ever written as 0 (<code>$23:9977</code>), so a retry branch in the reel game (<code>$23:9B77</code>) never runs.
 * Object IDs <code>$0F</code>–<code>$16</code>, <code>$1D</code>, <code>$20</code>, <code>$4D</code>, <code>$4E</code>, <code>$9B</code> and <code>$9C</code> have init and main handlers that do nothing (candidate unused object slots).
 * <code>$2A:841C</code>, called every level frame, is an <code>RTL</code> stub; the 90 bytes after it are unreferenced.

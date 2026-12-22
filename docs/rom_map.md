@@ -90,6 +90,32 @@ What has been located in them so far, with the code that proves each block, is i
   `$11` (`$11:F4BB` tables, lists `$11:F6B3`–`$11:FFDF`); EUR keeps them in bank `$15`
   (`$15:EF90` tables, lists `$15:F188`–).
 
+### Hand-sized data (config `70`-`74`)
+
+Most of the remaining data was sized by hand in `config/<region>/70_data_banks_01_0f.cfg`,
+`71_data_banks_10_1f.cfg`, `72_data_smb3.cfg`, `73_data_smw.cfg` and `74_data_shared.cfg`.
+Each `data` line's note names the code that reads the region and how its size was found
+(pointer table, parse to an end marker, bounded index). About 860 Super Mario Bros. 3
+regions in `72_data_smb3.cfg` are sized from the bytes the emulator saw read during scripted
+play (their notes list the reading instructions), so those sizes are lower bounds. `$FF`
+runs that nothing reads inside these banks are declared with `kind=pad`, `kind=free` or
+`kind=fill`. What is still unclassified is listed in `build/<region>/unclassified.txt`
+after `make disasm`.
+
+Broadly: `$01`-`$0F` hold SMB1 / Lost Levels player and animated tiles, BG palettes,
+second-layer metatiles and object lists, and world-number / title screen lists; `$10`-`$1F`
+SMB2 world palettes, animated tiles, BG decoration patterns and tile patches; `$2D`-`$3E`
+mostly SMB3 player, sprite, battle and map graphics, SMB3 palettes and compressed BG streams
+(`$3C`), and SMB2 player tiles (`$2F`); SMB3's own banks its Map16 tables, stripes and world
+map tiles; SMW's banks its overworld tilemaps, Map16, message and credits text, stripe images,
+BG tilemaps, palettes and level tables.
+
+The bank `$13` "second stream set" of SMB2 (`SMB2_ParseAreaStream2`, `$13:9729`) appears to
+be the background (BG2) decoration layer: its objects draw patterns from the table at
+`$13:C661` (`SMB2_DrawStream2Pattern`, `$13:986E`) into the empty cells of the map, and
+tile blocks (`$13:D51A`) and lists (`$13:DA0E`) that place background pieces. Not yet
+checked on screen in the emulator.
+
 ### How the data finder reaches indirect loads
 
 Many loaders keep a pointer in a RAM variable rather than in registers. The tracer logs
