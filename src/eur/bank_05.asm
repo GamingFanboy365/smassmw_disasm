@@ -132,7 +132,7 @@ SMB1_BGObjHandlers:
   dw SMB1_BGObj_TallColumnToBottomA     ; $058127
   dw SMB1_BGObj_Column5FromTable        ; $058129
   dw SMB1_BGObj_RowStreamByLength       ; $05812B
-  dw CODE_05900C                        ; $05812D
+  dw SMB1_BGSpecialObj_08               ; $05812D
   dw SMB1_BGObj_TypedShapeB_At0         ; $05812F
   dw SMB1_BGObj_TypedShapeB_At1         ; $058131
   dw SMB1_BGObj_TypedShapeB_At10        ; $058133
@@ -1702,23 +1702,23 @@ SMB1_RunBGSpecialObject:
   STA.b $00                             ; $058F28
   JMP ($0000)                           ; $058F2A
 DATA_058F2D:
-  dw CODE_0590BE                        ; $058F2D
-  dw CODE_0590C2                        ; $058F2F
-  dw CODE_0590DA                        ; $058F31
-  dw CODE_0590F1                        ; $058F33
-  dw CODE_059115                        ; $058F35
-  dw CODE_0590A1                        ; $058F37
-  dw CODE_059067                        ; $058F39
-  dw CODE_059045                        ; $058F3B
-  dw CODE_05900C                        ; $058F3D
-  dw CODE_059002                        ; $058F3F
-  dw CODE_058F9F                        ; $058F41
-  dw CODE_05911E                        ; $058F43
-  dw CODE_058F77                        ; $058F45
+  dw SMB1_BGSpecialObj_00               ; $058F2D
+  dw SMB1_BGSpecialObj_01               ; $058F2F
+  dw SMB1_BGSpecialObj_02               ; $058F31
+  dw SMB1_BGSpecialObj_03               ; $058F33
+  dw SMB1_BGSpecialObj_04               ; $058F35
+  dw SMB1_BGSpecialObj_05               ; $058F37
+  dw SMB1_BGSpecialObj_06               ; $058F39
+  dw SMB1_BGSpecialObj_07               ; $058F3B
+  dw SMB1_BGSpecialObj_08               ; $058F3D
+  dw SMB1_BGSpecialObj_09               ; $058F3F
+  dw SMB1_BGSpecialObj_0A               ; $058F41
+  dw SMB1_BGSpecialObj_0B               ; $058F43
+  dw SMB1_BGSpecialObj_0C               ; $058F45
 SMB1_BGSpecialObj0CColumns:
   incbin "!baserom":$028F47..$028F77    ; $058F47-$058F76 (48 bytes)  read at $05:8F7F with Y = 0..$2F (CPY #$30)
-CODE_058F77:
-  LDX.w #$00D0                          ; $058F77
+SMB1_BGSpecialObj_0C:
+  LDX.w #$00D0                          ; $058F77  same routine as USA $05:8F6F (instructions identical; matched through neighbouring names)
   LDY.w #$0000                          ; $058F7A
   SEP.b #$20                            ; $058F7D
 CODE_058F7F:
@@ -1732,8 +1732,8 @@ CODE_058F7F:
   RTS                                   ; $058F8E
 SMB1_BGSpecialObj0ARow:
   incbin "!baserom":$028F8F..$028F9F    ; $058F8F-$058F9E (16 bytes)  read at $05:8FB1 with Y = 0..15 (AND #$0F loop), six times
-CODE_058F9F:
-  STZ.b $E4                             ; $058F9F
+SMB1_BGSpecialObj_0A:
+  STZ.b $E4                             ; $058F9F  same routine as USA $05:8F97 (instructions identical; matched through neighbouring names)
 CODE_058FA1:
   LDA.b $E4                             ; $058FA1
   AND.w #$00FF                          ; $058FA3
@@ -1777,14 +1777,14 @@ CODE_058FEF:
   CMP.w #$0006                          ; $058FFC
   BNE CODE_058FA1                       ; $058FFF
   RTS                                   ; $059001
-CODE_059002:
-  SEP.b #$20                            ; $059002
+SMB1_BGSpecialObj_09:
+  SEP.b #$20                            ; $059002  same routine as USA $05:8FFA (instructions identical; matched through neighbouring names)
   LDA.b $F1                             ; $059004
   STA.w $0EDC                           ; $059006
   REP.b #$20                            ; $059009
   RTS                                   ; $05900B
-CODE_05900C:
-  LDX.w #$0080                          ; $05900C
+SMB1_BGSpecialObj_08:
+  LDX.w #$0080                          ; $05900C  same routine as USA $05:9004 (instructions identical; matched through neighbouring names)
 CODE_05900F:
   LDA.w #$0403                          ; $05900F
   STA.l $7ED000,x                       ; $059012
@@ -1807,8 +1807,8 @@ CODE_05900F:
   CPX.w #$1000                          ; $05903F
   BCC CODE_05900F                       ; $059042
   RTS                                   ; $059044
-CODE_059045:
-  LDX.w #$0000                          ; $059045
+SMB1_BGSpecialObj_07:
+  LDX.w #$0000                          ; $059045  same routine as USA $05:903D (instructions identical; matched through neighbouring names)
   LDA.w #$0202                          ; $059048
 CODE_05904B:
   JSR SMB1_FillBGColumn                 ; $05904B
@@ -1825,8 +1825,8 @@ CODE_059058:
   BNE CODE_059058                       ; $059060
   RTS                                   ; $059062
   incbin "!baserom":$029063..$029067    ; $059063-$059066 (4 bytes)
-CODE_059067:
-  LDX.w #$0000                          ; $059067
+SMB1_BGSpecialObj_06:
+  LDX.w #$0000                          ; $059067  same routine as USA $05:905F (instructions identical; matched through neighbouring names)
   SEP.b #$20                            ; $05906A
 CODE_05906C:
   LDA.w $9063                           ; $05906C
@@ -1852,8 +1852,8 @@ CODE_05906C:
   BNE CODE_05906C                       ; $05909C
   REP.b #$20                            ; $05909E
   RTS                                   ; $0590A0
-CODE_0590A1:
-  SEP.b #$20                            ; $0590A1
+SMB1_BGSpecialObj_05:
+  SEP.b #$20                            ; $0590A1  same routine as USA $05:9099 (instructions identical; matched through neighbouring names)
   LDA.b $5C                             ; $0590A3
   CMP.b #$02                            ; $0590A5
   BEQ CODE_0590AD                       ; $0590A7
@@ -1870,11 +1870,11 @@ CODE_0590B2:
   BNE CODE_0590B2                       ; $0590B9
   REP.b #$20                            ; $0590BB
   RTS                                   ; $0590BD
-CODE_0590BE:
-  INC.w $0EC0                           ; $0590BE
+SMB1_BGSpecialObj_00:
+  INC.w $0EC0                           ; $0590BE  same routine as USA $05:90B6 (instructions identical; matched through neighbouring names)
   RTS                                   ; $0590C1
-CODE_0590C2:
-  SEP.b #$30                            ; $0590C2
+SMB1_BGSpecialObj_01:
+  SEP.b #$30                            ; $0590C2  same routine as USA $05:90BA (instructions identical; matched through neighbouring names)
   LDA.b $F1                             ; $0590C4
   CMP.b #$02                            ; $0590C6
   BNE CODE_0590CC                       ; $0590C8
@@ -1887,15 +1887,15 @@ CODE_0590D3:
   JSL SMB1_InitGradientHDMA             ; $0590D3
   REP.b #$30                            ; $0590D7
   RTS                                   ; $0590D9
-CODE_0590DA:
-  SEP.b #$30                            ; $0590DA
+SMB1_BGSpecialObj_02:
+  SEP.b #$30                            ; $0590DA  same routine as USA $05:90D2 (instructions identical; matched through neighbouring names)
   LDA.b #$02                            ; $0590DC
   JSL SMB1_InitGradientHDMA             ; $0590DE
   REP.b #$30                            ; $0590E2
   RTS                                   ; $0590E4
   incbin "!baserom":$0290E5..$0290F1    ; $0590E5-$0590F0 (12 bytes)
-CODE_0590F1:
-  LDX.w #$00D0                          ; $0590F1
+SMB1_BGSpecialObj_03:
+  LDX.w #$00D0                          ; $0590F1  same routine as USA $05:90E9 (instructions identical; matched through neighbouring names)
   LDY.b $F1                             ; $0590F4
   LDA.w $90E5,y                         ; $0590F6
 CODE_0590F9:
@@ -1912,13 +1912,13 @@ CODE_059105:
   LDA.w #$0050                          ; $05910E
   JSR SMB1_FillBGColumn                 ; $059111
   RTS                                   ; $059114
-CODE_059115:
-  LDA.b $F1                             ; $059115
+SMB1_BGSpecialObj_04:
+  LDA.b $F1                             ; $059115  same routine as USA $05:910D (instructions identical; matched through neighbouring names)
   STA.b $99                             ; $059117
   JSL SMB1_LoadGraphicsSet              ; $059119
   RTS                                   ; $05911D
-CODE_05911E:
-  LDA.b $F1                             ; $05911E
+SMB1_BGSpecialObj_0B:
+  LDA.b $F1                             ; $05911E  same routine as USA $05:9116 (instructions identical; matched through neighbouring names)
   ORA.w #$0010                          ; $059120
   STA.b $99                             ; $059123
   JSL SMB1_LoadGraphicsSet              ; $059125

@@ -71,7 +71,7 @@ CODE_308053:
   STZ.w $0100                           ; $308071
   STZ.w $0109                           ; $308074
   JSR SMW_ClearRAM                      ; $308077
-  JSR CODE_308163                       ; $30807A
+  JSR SMW_UploadSPCEngine               ; $30807A
   JSR SMW_InitWindowHDMAChannel7        ; $30807D
   LDA.b #$03                            ; $308080
   STA.w $2101                           ; $308082
@@ -188,8 +188,8 @@ SMW_UploadToSPC700_NoIRQ:
   CLI                                   ; $308161
   RTS                                   ; $308162
 
-CODE_308163:
-  LDA.b #$00                            ; $308163
+SMW_UploadSPCEngine:
+  LDA.b #$00                            ; $308163  same routine as USA $30:80F8 (instructions identical; matched through neighbouring names)
   STA.w $0000                           ; $308165
   LDA.b #$80                            ; $308168
   STA.w $0001                           ; $30816A
@@ -2081,7 +2081,7 @@ SMW_GameMode_06:
   JSR SMW_CheckAnyButton                ; $309441
   BEQ CODE_309451                       ; $309444
   LDA.b #$EC                            ; $309446
-  JSR CODE_309463                       ; $309448
+  JSR SMW_SetCircleRadiusAndBuild       ; $309448
   INC.w $0100                           ; $30944B
   JMP SMW_TitleStartGame                ; $30944E
 CODE_309451:
@@ -2094,8 +2094,8 @@ CODE_309451:
   CMP.b #$F0                            ; $30945F
   BCS SMW_IncGameMode                   ; $309461
 
-CODE_309463:
-  STA.w $1433                           ; $309463
+SMW_SetCircleRadiusAndBuild:
+  STA.w $1433                           ; $309463  same routine as USA $30:9410 (instructions identical; matched through neighbouring names)
 
 SMW_BuildCenteredCircleWindow:
   JSR SMW_SetCircleWindowTable          ; $309466  SMW_SetCircleWindowTable, centre $80,$70, SMW_BuildCircleWindowHDMA
@@ -5468,8 +5468,8 @@ SMW_Decompress:
   REP.b #$10                            ; $30B8CE  back-reference offsets are little-endian here
   LDY.w #$0000                          ; $30B8D0
 
-CODE_30B8D3:
-  JSR SMW_DecompReadByte                ; $30B8D3
+SMW_DecompNextCommand:
+  JSR SMW_DecompReadByte                ; $30B8D3  same routine as USA $30:B8F3 (instructions identical; matched through neighbouring names)
   CMP.b #$FF                            ; $30B8D6
   BNE CODE_30B8DD                       ; $30B8D8
   SEP.b #$10                            ; $30B8DA
@@ -5515,7 +5515,7 @@ CODE_30B916:
   INY                                   ; $30B919
   DEX                                   ; $30B91A
   BNE CODE_30B916                       ; $30B91B
-  JMP CODE_30B8D3                       ; $30B91D
+  JMP SMW_DecompNextCommand             ; $30B91D
 CODE_30B920:
   JSR SMW_DecompReadByte                ; $30B920
   STA.b [$00],y                         ; $30B923
@@ -5524,7 +5524,7 @@ CODE_30B920:
   DEX                                   ; $30B928
   STX.b $8D                             ; $30B929
   BNE CODE_30B920                       ; $30B92B
-  BRA CODE_30B8D3                       ; $30B92D
+  BRA SMW_DecompNextCommand             ; $30B92D
 CODE_30B92F:
   JSR SMW_DecompReadByte                ; $30B92F
   LDX.b $8D                             ; $30B932
@@ -5533,7 +5533,7 @@ CODE_30B934:
   INY                                   ; $30B936
   DEX                                   ; $30B937
   BNE CODE_30B934                       ; $30B938
-  BRA CODE_30B8D3                       ; $30B93A
+  BRA SMW_DecompNextCommand             ; $30B93A
 CODE_30B93C:
   JSR SMW_DecompReadByte                ; $30B93C
   XBA                                   ; $30B93F
@@ -5551,7 +5551,7 @@ CODE_30B945:
   DEX                                   ; $30B950
   BNE CODE_30B945                       ; $30B951
 CODE_30B953:
-  JMP CODE_30B8D3                       ; $30B953
+  JMP SMW_DecompNextCommand             ; $30B953
 CODE_30B956:
   JSR SMW_DecompReadByte                ; $30B956
   XBA                                   ; $30B959
@@ -5571,7 +5571,7 @@ CODE_30B95F:
   DEC.b $8D                             ; $30B96B
   SEP.b #$20                            ; $30B96D
   BNE CODE_30B95F                       ; $30B96F
-  JMP CODE_30B8D3                       ; $30B971
+  JMP SMW_DecompNextCommand             ; $30B971
 
 SMW_DecompReadByte:
   LDA.b [$8A]                           ; $30B974  LDA [$8A], advance $8A, wraps to next bank at $10000
@@ -6418,7 +6418,7 @@ CODE_30C4AC:
 CODE_30C4E8:
   LDA.w $13FB                           ; $30C4E8
   BEQ CODE_30C4F0                       ; $30C4EB
-  JMP CODE_30C56C                       ; $30C4ED
+  JMP SMW_ProcessPlayer_Done            ; $30C4ED
 CODE_30C4F0:
   LDA.b $9D                             ; $30C4F0
   BNE CODE_30C559                       ; $30C4F2
@@ -6479,7 +6479,7 @@ CODE_30C559:
   JSR SMW_RunPlayerState                ; $30C559
   LDA.b $16                             ; $30C55C
   AND.b #$20                            ; $30C55E
-  BEQ CODE_30C56C                       ; $30C560
+  BEQ SMW_ProcessPlayer_Done            ; $30C560
   PHB                                   ; $30C562
   LDA.b #$32                            ; $30C563
   PHA                                   ; $30C565
@@ -6487,8 +6487,8 @@ CODE_30C559:
   JSL SMW_DropReserveItem               ; $30C567
   PLB                                   ; $30C56B
 
-CODE_30C56C:
-  STZ.w $1402                           ; $30C56C
+SMW_ProcessPlayer_Done:
+  STZ.w $1402                           ; $30C56C  same routine as USA $30:C58F (instructions identical; matched through neighbouring names)
 SMW_PlayerState_0D:
   RTS                                   ; $30C56F
 
@@ -6814,8 +6814,8 @@ SMW_Set1B9BPlaySound03:
   STA.w $1DFA                           ; $30C8EE
   RTS                                   ; $30C8F1
 
-CODE_30C8F2:
-  JSR SMW_ClearControllerInput          ; $30C8F2
+SMW_PlayerGoalSequence:
+  JSR SMW_ClearControllerInput          ; $30C8F2  same routine as USA $30:C915 (instructions identical; matched through neighbouring names)
   STZ.w $18C2                           ; $30C8F5
   STZ.w $13DE                           ; $30C8F8
   STZ.w $13ED                           ; $30C8FB
@@ -7148,7 +7148,7 @@ SMW_PlayerState_00:
 CODE_30CCA8:
   LDA.w $1493                           ; $30CCA8
   BEQ CODE_30CCB0                       ; $30CCAB
-  JMP CODE_30C8F2                       ; $30CCAD
+  JMP SMW_PlayerGoalSequence            ; $30CCAD
 CODE_30CCB0:
   JSR SMW_HandleLRScroll                ; $30CCB0
   LDA.b $9D                             ; $30CCB3
@@ -8225,7 +8225,7 @@ CODE_30D806:
   LDA.w $149F                           ; $30D813
   BNE CODE_30D81B                       ; $30D816
 CODE_30D818:
-  JMP CODE_30D8E4                       ; $30D818
+  JMP SMW_PlayerCapeFlight_NotFlying    ; $30D818
 CODE_30D81B:
   STZ.b $73                             ; $30D81B
   LDA.b #$0B                            ; $30D81D
@@ -8287,7 +8287,7 @@ CODE_30D882:
 CODE_30D885:
   STX.w $1408                           ; $30D885
   LDY.w $1407                           ; $30D888
-  BEQ CODE_30D8E4                       ; $30D88B
+  BEQ SMW_PlayerCapeFlight_NotFlying    ; $30D88B
   PHY                                   ; $30D88D
   TYA                                   ; $30D88E
   ASL                                   ; $30D88F
@@ -8340,8 +8340,8 @@ CODE_30D8D8:
   PLA                                   ; $30D8E0
   JMP CODE_30D964                       ; $30D8E1
 
-CODE_30D8E4:
-  LDA.b $72                             ; $30D8E4
+SMW_PlayerCapeFlight_NotFlying:
+  LDA.b $72                             ; $30D8E4  same routine as USA $30:D8CD (instructions identical; matched through neighbouring names)
   BEQ CODE_30D93F                       ; $30D8E6
   LDX.b #$00                            ; $30D8E8
   LDA.w $187A                           ; $30D8EA

@@ -5588,16 +5588,16 @@ CODE_33AD25:
   LDA.b $C2,x                           ; $33AD2E
   JSL SMW_JumpEngine                    ; $33AD30
 DATA_33AD34:
-  dw CODE_33AD44                        ; $33AD34
-  dw CODE_33ADC0                        ; $33AD36
-  dw CODE_33ADEA                        ; $33AD38
-  dw CODE_33AE32                        ; $33AD3A
-  dw CODE_33AE3F                        ; $33AD3C
-  dw CODE_33AEBC                        ; $33AD3E
-  dw CODE_33AEF5                        ; $33AD40
-  dw CODE_33C796                        ; $33AD42
-CODE_33AD44:
-  LDA.b #$06                            ; $33AD44
+  dw SMW_Spr7C_State_00                 ; $33AD34
+  dw SMW_Spr7C_State_01                 ; $33AD36
+  dw SMW_Spr7C_State_02                 ; $33AD38
+  dw SMW_Spr7C_State_03                 ; $33AD3A
+  dw SMW_Spr7C_State_04                 ; $33AD3C
+  dw SMW_Spr7C_State_05                 ; $33AD3E
+  dw SMW_Spr7C_State_06                 ; $33AD40
+  dw SMW_Spr7C_State_07                 ; $33AD42
+SMW_Spr7C_State_00:
+  LDA.b #$06                            ; $33AD44  same routine as USA $33:AD45 (instructions identical; matched through neighbouring names)
   STA.w $1602,x                         ; $33AD46
   JSL SMW_SprApplyYSpeed_Long           ; $33AD49
   LDA.b $AA,x                           ; $33AD4D
@@ -5659,8 +5659,8 @@ CODE_33AD95:
   LDA.b #$17                            ; $33ADBA
   STA.w $1850,y                         ; $33ADBC
   RTS                                   ; $33ADBF
-CODE_33ADC0:
-  LDA.w $1540,x                         ; $33ADC0
+SMW_Spr7C_State_01:
+  LDA.w $1540,x                         ; $33ADC0  same routine as USA $33:ADC1 (instructions identical; matched through neighbouring names)
   BNE CODE_33ADCF                       ; $33ADC3
   INC.b $C2,x                           ; $33ADC5
   JSR SMW_SprCheckMarioContact_B33      ; $33ADC7
@@ -5679,8 +5679,8 @@ SMW_SprCheckMarioContact_B33:
   JSL SMW_CheckForContact               ; $33ADE1
   RTS                                   ; $33ADE5
   incbin "!baserom":$19ADE6..$19ADEA    ; $33ADE6-$33ADE9 (4 bytes)
-CODE_33ADEA:
-  LDA.b $14                             ; $33ADEA
+SMW_Spr7C_State_02:
+  LDA.b $14                             ; $33ADEA  same routine as USA $33:ADEB (instructions identical; matched through neighbouring names)
   AND.b #$08                            ; $33ADEC
   BNE CODE_33ADF5                       ; $33ADEE
   LDA.b #$08                            ; $33ADF0
@@ -5719,16 +5719,16 @@ CODE_33AE21:
   LDA.b #$60                            ; $33AE2C
   STA.w $1540,x                         ; $33AE2E
   RTS                                   ; $33AE31
-CODE_33AE32:
-  LDA.w $1540,x                         ; $33AE32
+SMW_Spr7C_State_03:
+  LDA.w $1540,x                         ; $33AE32  same routine as USA $33:AE33 (instructions identical; matched through neighbouring names)
   BNE CODE_33AE3E                       ; $33AE35
   INC.b $C2,x                           ; $33AE37
   LDA.b #$A0                            ; $33AE39
   STA.w $1540,x                         ; $33AE3B
 CODE_33AE3E:
   RTS                                   ; $33AE3E
-CODE_33AE3F:
-  LDA.w $1540,x                         ; $33AE3F
+SMW_Spr7C_State_04:
+  LDA.w $1540,x                         ; $33AE3F  same routine as USA $33:AE40 (instructions identical; matched through neighbouring names)
   BNE CODE_33AE4C                       ; $33AE42
   INC.b $C2,x                           ; $33AE44
   STZ.w $188A                           ; $33AE46
@@ -5752,8 +5752,8 @@ CODE_33AE67:
   RTS                                   ; $33AE67
 DATA_33AE68:
   incbin "!baserom":$19AE68..$19AEBC    ; $33AE68-$33AEBB (84 bytes)  EUR copy of USA $33:AE69: EUR reader $33:AECE LDA $AE68,y (USA $33:AECF), values differ (PAL timings); USA evidence: sprite $7C state 5 frame timers: Y = $1921 counted up to $54 (CPY #$54 at $33:AEC8), read at $33:AECF
-CODE_33AEBC:
-  JSR SMW_DrawOAMList1921               ; $33AEBC
+SMW_Spr7C_State_05:
+  JSR SMW_DrawOAMList1921               ; $33AEBC  same routine as USA $33:AEBD (instructions identical; matched through neighbouring names)
   LDA.w $1540,x                         ; $33AEBF
   BNE CODE_33AED4                       ; $33AEC2
   LDY.w $1921                           ; $33AEC4
@@ -5775,8 +5775,8 @@ CODE_33AEDD:
   STA.w $1FEB                           ; $33AEE1
   RTS                                   ; $33AEE4
   incbin "!baserom":$19AEE5..$19AEF5    ; $33AEE5-$33AEF4 (16 bytes)
-CODE_33AEF5:
-  LDA.w $1540,x                         ; $33AEF5
+SMW_Spr7C_State_06:
+  LDA.w $1540,x                         ; $33AEF5  same routine as USA $33:AEF6 (instructions identical; matched through neighbouring names)
   BEQ CODE_33AEDD                       ; $33AEF8
   LSR                                   ; $33AEFA
   STA.b $00                             ; $33AEFB
@@ -7860,8 +7860,8 @@ DATA_33C626:
   incbin "!baserom":$19C626..$19C776    ; $33C626-$33C775 (336 bytes)  same bytes as USA $33:C626; USA evidence: read at (none); one of four parallel 84-byte tables read with the same index at $33:CA13-$CA2A and $33:CAE2-$CAF8
 DATA_33C776:
   incbin "!baserom":$19C776..$19C796    ; $33C776-$33C795 (32 bytes)  same bytes as USA $33:C776; USA evidence: eight 4-byte tables ($C776-$C792) read with the same Y at $33:C7AD-$C89C (emulator reads entry 0 of four of them)
-CODE_33C796:
-  LDA.w $1564,x                         ; $33C796
+SMW_Spr7C_State_07:
+  LDA.w $1564,x                         ; $33C796  same routine as USA $33:C796 (instructions identical; matched through neighbouring names)
   BEQ CODE_33C7A7                       ; $33C799
   DEC                                   ; $33C79B
   BNE CODE_33C7A6                       ; $33C79C

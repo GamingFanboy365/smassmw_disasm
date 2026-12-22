@@ -2448,16 +2448,16 @@ Shell_ReciprocalTable:
 DATA_009979:
   dw Shell_TitleStep_Init               ; $009979
   dw Shell_TitleStep_FadeInLogo         ; $00997B
-  dw CODE_009A81                        ; $00997D
+  dw Shell_TitleStep_02                 ; $00997D
   dw Shell_TitleStep_FadeOutLogo        ; $00997F
   dw Shell_TitleStep_FadeIn             ; $009981
-  dw CODE_009B54                        ; $009983
+  dw Shell_TitleStep_05                 ; $009983
   dw Shell_TitleStep_Next               ; $009985
   dw Shell_TitleStep_Next               ; $009987
   dw Shell_TitleStep_Next               ; $009989
   dw Shell_TitleStep_Next               ; $00998B
   dw Shell_TitleStep_UploadMenuSPC      ; $00998D
-  dw CODE_009BBC                        ; $00998F
+  dw Shell_TitleStep_0B                 ; $00998F
   dw Shell_TitleStep_FlashPaletteA      ; $009991
   dw Shell_TitleStep_FlashPaletteB      ; $009993
   dw Shell_TitleStep_FlashPaletteA      ; $009995
@@ -2471,10 +2471,10 @@ DATA_009979:
   dw Shell_TitleStep_Next               ; $0099A5
   dw Shell_TitleStep_Next               ; $0099A7
   dw Shell_TitleStep_Next               ; $0099A9
-  dw CODE_009CFA                        ; $0099AB
-  dw CODE_009C52                        ; $0099AD
-  dw CODE_009D0A                        ; $0099AF
-  dw CODE_009D69                        ; $0099B1
+  dw Shell_TitleStep_19                 ; $0099AB
+  dw Shell_TitleStep_1A                 ; $0099AD
+  dw Shell_TitleStep_1B                 ; $0099AF
+  dw Shell_TitleStep_1C                 ; $0099B1
   dw Shell_TitleStep_FadeOutToDemo      ; $0099B3
   dw Shell_TitleStep_StartPressed       ; $0099B5
   dw Shell_TitleStep_PlayExitAnim       ; $0099B7
@@ -2568,8 +2568,8 @@ Shell_TitleStep_FadeInLogo:
   INC.b $E1                             ; $009A7E
 CODE_009A80:
   RTS                                   ; $009A80
-CODE_009A81:
-  LDA.b $1C                             ; $009A81
+Shell_TitleStep_02:
+  LDA.b $1C                             ; $009A81  same routine as USA $00:9A89 (instructions identical; matched through neighbouring names)
   CMP.b #$61                            ; $009A83
   BNE CODE_009A93                       ; $009A85
   LDA.b #$01                            ; $009A87
@@ -2662,8 +2662,8 @@ Shell_TitleStep_FadeIn:
   INC.b $E1                             ; $009B51
 CODE_009B53:
   RTS                                   ; $009B53
-CODE_009B54:
-  REP.b #$20                            ; $009B54
+Shell_TitleStep_05:
+  REP.b #$20                            ; $009B54  same routine as USA $00:9B5C (instructions identical; matched through neighbouring names)
   LDA.b $E3                             ; $009B56
   CMP.w #$0020                          ; $009B58
   BCC CODE_009B62                       ; $009B5B
@@ -2709,8 +2709,8 @@ CODE_009B62:
 CODE_009BB9:
   SEP.b #$20                            ; $009BB9
   RTS                                   ; $009BBB
-CODE_009BBC:
-  JSR Shell_StepTitlePaletteWipe        ; $009BBC
+Shell_TitleStep_0B:
+  JSR Shell_StepTitlePaletteWipe        ; $009BBC  same routine as USA $00:9BC4 (instructions identical; matched through neighbouring names)
   REP.b #$20                            ; $009BBF
   DEC.b $E3                             ; $009BC1
   BNE CODE_009BB9                       ; $009BC3
@@ -2772,8 +2772,8 @@ Shell_TitleStep_FlashPaletteA:
 CODE_009C4F:
   SEP.b #$20                            ; $009C4F
   RTS                                   ; $009C51
-CODE_009C52:
-  JSR Shell_AnimateTitleTilemap         ; $009C52
+Shell_TitleStep_1A:
+  JSR Shell_AnimateTitleTilemap         ; $009C52  same routine as USA $00:9C5A (instructions identical; matched through neighbouring names)
   REP.b #$20                            ; $009C55
   DEC.b $E3                             ; $009C57
   BNE CODE_009C9F                       ; $009C59
@@ -2847,16 +2847,16 @@ Shell_TitleStep_UploadMenuSPC:
 Shell_TitleStep_Next:
   INC.b $E1                             ; $009CF7  INC $E1
   RTS                                   ; $009CF9
-CODE_009CFA:
-  JSR Shell_AnimateTitleTilemap         ; $009CFA
+Shell_TitleStep_19:
+  JSR Shell_AnimateTitleTilemap         ; $009CFA  same routine as USA $00:9D02 (instructions identical; matched through neighbouring names)
   JSR Shell_UploadMenuSPC_3BA251        ; $009CFD
   REP.b #$20                            ; $009D00
   LDA.w #$00FA                          ; $009D02
   STA.b $E3                             ; $009D05
   SEP.b #$20                            ; $009D07
   RTS                                   ; $009D09
-CODE_009D0A:
-  JSR Shell_StepTitlePaletteWipe        ; $009D0A
+Shell_TitleStep_1B:
+  JSR Shell_StepTitlePaletteWipe        ; $009D0A  same routine as USA $00:9D12 (instructions identical; matched through neighbouring names)
   JSR Shell_AnimateTitleTilemap         ; $009D0D
   REP.b #$20                            ; $009D10
   DEC.b $E3                             ; $009D12
@@ -2894,8 +2894,8 @@ CODE_009D0A:
 CODE_009D66:
   SEP.b #$20                            ; $009D66
   RTS                                   ; $009D68
-CODE_009D69:
-  JSR Shell_StepTitlePaletteWipe        ; $009D69
+Shell_TitleStep_1C:
+  JSR Shell_StepTitlePaletteWipe        ; $009D69  same routine as USA $00:9D71 (instructions identical; matched through neighbouring names)
   JSR Shell_AnimateTitleTilemapAlt      ; $009D6C
   REP.b #$20                            ; $009D6F
   DEC.b $E3                             ; $009D71
@@ -3400,11 +3400,11 @@ CODE_00A1EF:
   BNE CODE_00A263                       ; $00A1F7
   LDX.w $021A                           ; $00A1F9
   BEQ CODE_00A201                       ; $00A1FC
-  JMP CODE_00A284                       ; $00A1FE
+  JMP Shell_GameSelectHandleButtons     ; $00A1FE
 CODE_00A201:
   LDX.w $0220                           ; $00A201
   BEQ CODE_00A209                       ; $00A204
-  JMP CODE_00A284                       ; $00A206
+  JMP Shell_GameSelectHandleButtons     ; $00A206
 CODE_00A209:
   LDA.b $F4                             ; $00A209
   ORA.b $F5                             ; $00A20B
@@ -3460,11 +3460,11 @@ CODE_00A263:
 CODE_00A279:
   LDA.w $0216                           ; $00A279
   ORA.w $0217                           ; $00A27C
-  BEQ CODE_00A284                       ; $00A27F
+  BEQ Shell_GameSelectHandleButtons     ; $00A27F
   JMP Shell_GameSelect_Return           ; $00A281
 
-CODE_00A284:
-  STZ.b $00                             ; $00A284
+Shell_GameSelectHandleButtons:
+  STZ.b $00                             ; $00A284  same routine as USA $00:A275 (instructions identical; matched through neighbouring names)
   LDA.w $0224                           ; $00A286
   BEQ CODE_00A2A7                       ; $00A289
   DEC.w $0223                           ; $00A28B
@@ -3505,7 +3505,7 @@ CODE_00A2C1:
 CODE_00A2D2:
   LDA.b $00                             ; $00A2D2
   PHA                                   ; $00A2D4
-  JSR CODE_00A681                       ; $00A2D5
+  JSR Shell_BuildFileWindowTilemap      ; $00A2D5
   PLA                                   ; $00A2D8
   STA.b $00                             ; $00A2D9
 CODE_00A2DB:
@@ -4012,8 +4012,8 @@ DATA_00A677:
   dw Shell_FileWindow_SMB3              ; $00A67D
   dw Shell_FileWindow_SMW               ; $00A67F
 
-CODE_00A681:
-  REP.b #$20                            ; $00A681
+Shell_BuildFileWindowTilemap:
+  REP.b #$20                            ; $00A681  same routine as USA $00:A66E (instructions identical; matched through neighbouring names)
   LDX.b #$80                            ; $00A683
   LDA.w #$02FF                          ; $00A685
 CODE_00A688:
@@ -4084,7 +4084,7 @@ CODE_00A6E8:
   AND.w #$0004                          ; $00A716
   BEQ CODE_00A721                       ; $00A719
   JSR Shell_BuildFileWindowTilemap_SMW  ; $00A71B
-  JMP CODE_00A7A6                       ; $00A71E
+  JMP Shell_BuildFileWindowTilemap_Exit ; $00A71E
 CODE_00A721:
   LDX.b #$00                            ; $00A721
   LDA.w #$038B                          ; $00A723
@@ -4138,7 +4138,7 @@ CODE_00A77B:
   BNE CODE_00A77B                       ; $00A783
   LDA.l $700006                         ; $00A785
   AND.w #$00FF                          ; $00A789
-  BEQ CODE_00A7A6                       ; $00A78C
+  BEQ Shell_BuildFileWindowTilemap_Exit ; $00A78C
   LDA.w #$0368                          ; $00A78E
   STA.w $0702                           ; $00A791
   INC                                   ; $00A794
@@ -4150,8 +4150,8 @@ CODE_00A77B:
   INC                                   ; $00A7A2
   STA.w $072C                           ; $00A7A3
 
-CODE_00A7A6:
-  SEP.b #$20                            ; $00A7A6
+Shell_BuildFileWindowTilemap_Exit:
+  SEP.b #$20                            ; $00A7A6  same routine as USA $00:A792 (instructions identical; matched through neighbouring names)
   RTS                                   ; $00A7A8
 
 Shell_BuildFileWindowTilemap_SMW:
@@ -5659,7 +5659,7 @@ ShellState_04:
   LDA.b #$23                            ; $00B59F
   STA.b $63                             ; $00B5A1
 CODE_00B5A3:
-  JMP CODE_00B688                       ; $00B5A3
+  JMP ShellState_EraseConfirm_Exit      ; $00B5A3
 CODE_00B5A6:
   LDA.b $00                             ; $00B5A6
   AND.b #$90                            ; $00B5A8
@@ -5667,7 +5667,7 @@ CODE_00B5A6:
 CODE_00B5AC:
   LDA.b #$22                            ; $00B5AC
   STA.b $63                             ; $00B5AE
-  JMP CODE_00B688                       ; $00B5B0
+  JMP ShellState_EraseConfirm_Exit      ; $00B5B0
 CODE_00B5B3:
   LDA.b #$05                            ; $00B5B3
   STA.b $63                             ; $00B5B5
@@ -5772,8 +5772,8 @@ CODE_00B67A:
   STA.l $7F8000                         ; $00B682
   SEP.b #$20                            ; $00B686
 
-CODE_00B688:
-  RTL                                   ; $00B688
+ShellState_EraseConfirm_Exit:
+  RTL                                   ; $00B688  same routine as USA $00:B678 (instructions identical; matched through neighbouring names)
 
 Shell_AppendErasedFileStripe:
   PHY                                   ; $00B689  tiles from $B6F4
@@ -8097,16 +8097,16 @@ CODE_00DAF8:
   STA.b $01                             ; $00DB03
   LDA.b #$01                            ; $00DB05
   JMP ($0000)                           ; $00DB07
-CODE_00DB0A:
-  STA.w $0DB0                           ; $00DB0A
+SMBLL_RetainerScene4Step_00:
+  STA.w $0DB0                           ; $00DB0A  same routine as USA $00:DB0A (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $00DB0D
   STA.w $0DB8                           ; $00DB10
   STA.w $0DC8                           ; $00DB13
   STA.w $0DCC                           ; $00DB16
   STA.w $0DD0                           ; $00DB19
   RTS                                   ; $00DB1C
-CODE_00DB1D:
-  STA.w $0DB0                           ; $00DB1D
+SMBLL_RetainerScene4Step_01:
+  STA.w $0DB0                           ; $00DB1D  same routine as USA $00:DB1D (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $00DB20
   STA.w $0DB8                           ; $00DB23
   STA.w $0DCC                           ; $00DB26
@@ -8114,47 +8114,47 @@ CODE_00DB1D:
   LDA.b #$09                            ; $00DB2C
   STA.w $1600                           ; $00DB2E
   RTS                                   ; $00DB31
-CODE_00DB32:
-  STA.w $0DB0                           ; $00DB32
+SMBLL_RetainerScene4Step_02:
+  STA.w $0DB0                           ; $00DB32  same routine as USA $00:DB32 (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $00DB35
   STA.w $0DC8                           ; $00DB38
   STA.w $0DCC                           ; $00DB3B
   STA.w $0DD0                           ; $00DB3E
   RTS                                   ; $00DB41
-CODE_00DB42:
-  STA.w $0DB0                           ; $00DB42
+SMBLL_RetainerScene4Step_03:
+  STA.w $0DB0                           ; $00DB42  same routine as USA $00:DB42 (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $00DB45
   STA.w $0DC8                           ; $00DB48
   STA.w $0DD0                           ; $00DB4B
   LDA.b #$09                            ; $00DB4E
   STA.w $1600                           ; $00DB50
   RTS                                   ; $00DB53
-CODE_00DB54:
-  STA.w $0DB0                           ; $00DB54
+SMBLL_RetainerScene4Step_04:
+  STA.w $0DB0                           ; $00DB54  same routine as USA $00:DB54 (instructions identical; matched through neighbouring names)
   STA.w $0DC8                           ; $00DB57
   STA.w $0DCC                           ; $00DB5A
   STA.w $0DD0                           ; $00DB5D
   RTS                                   ; $00DB60
-CODE_00DB61:
-  STA.w $0DB0                           ; $00DB61
+SMBLL_RetainerScene4Step_05:
+  STA.w $0DB0                           ; $00DB61  same routine as USA $00:DB61 (instructions identical; matched through neighbouring names)
   STA.w $0DC8                           ; $00DB64
   STA.w $0DCC                           ; $00DB67
   LDA.b #$09                            ; $00DB6A
   STA.w $1600                           ; $00DB6C
   RTS                                   ; $00DB6F
-CODE_00DB70:
-  STA.w $0DC8                           ; $00DB70
+SMBLL_RetainerScene4Step_06:
+  STA.w $0DC8                           ; $00DB70  same routine as USA $00:DB70 (instructions identical; matched through neighbouring names)
   STA.w $0DCC                           ; $00DB73
   STA.w $0DD0                           ; $00DB76
   RTS                                   ; $00DB79
 DATA_00DB7A:
-  dw CODE_00DB0A                        ; $00DB7A
-  dw CODE_00DB1D                        ; $00DB7C
-  dw CODE_00DB32                        ; $00DB7E
-  dw CODE_00DB42                        ; $00DB80
-  dw CODE_00DB54                        ; $00DB82
-  dw CODE_00DB61                        ; $00DB84
-  dw CODE_00DB70                        ; $00DB86
+  dw SMBLL_RetainerScene4Step_00        ; $00DB7A
+  dw SMBLL_RetainerScene4Step_01        ; $00DB7C
+  dw SMBLL_RetainerScene4Step_02        ; $00DB7E
+  dw SMBLL_RetainerScene4Step_03        ; $00DB80
+  dw SMBLL_RetainerScene4Step_04        ; $00DB82
+  dw SMBLL_RetainerScene4Step_05        ; $00DB84
+  dw SMBLL_RetainerScene4Step_06        ; $00DB86
 SMBLL_RetainerScene4Thresholds:
   incbin "!baserom":$005B88..$005B8F    ; $00DB88-$00DB8E (7 bytes)  compared with $0B9F at $00:DAEB for X = 0-5 (loop ends at X = 6); the 7th byte ($BF) is never compared
 SMBLL_RetainerScene4Sprites:
@@ -8963,12 +8963,12 @@ CODE_00E297:
   STA.b $01                             ; $00E2A2
   JMP ($0000)                           ; $00E2A4
 DATA_00E2A7:
-  dw CODE_00E2AF                        ; $00E2A7
-  dw CODE_00E318                        ; $00E2A9
-  dw CODE_00E35E                        ; $00E2AB
-  dw CODE_00E377                        ; $00E2AD
-CODE_00E2AF:
-  LDA.b #$94                            ; $00E2AF
+  dw SMBLL_CastleNPCAnim_00             ; $00E2A7
+  dw SMBLL_CastleNPCAnim_01             ; $00E2A9
+  dw SMBLL_CastleNPCAnim_02             ; $00E2AB
+  dw SMBLL_CastleNPCAnim_03             ; $00E2AD
+SMBLL_CastleNPCAnim_00:
+  LDA.b #$94                            ; $00E2AF  same routine as USA $00:E2AF (instructions identical; matched through neighbouring names)
   STA.w $0958                           ; $00E2B1
   LDA.b #$BB                            ; $00E2B4
   STA.w $0959                           ; $00E2B6
@@ -9010,8 +9010,8 @@ CODE_00E2AF:
   STA.w $0D64                           ; $00E313
   PLX                                   ; $00E316
   RTS                                   ; $00E317
-CODE_00E318:
-  LDA.b #$9A                            ; $00E318
+SMBLL_CastleNPCAnim_01:
+  LDA.b #$9A                            ; $00E318  same routine as USA $00:E318 (instructions identical; matched through neighbouring names)
   STA.w $0958                           ; $00E31A
   LDA.b #$BE                            ; $00E31D
   STA.w $0959                           ; $00E31F
@@ -9040,8 +9040,8 @@ CODE_00E318:
   STA.w $0D74                           ; $00E359
   PLX                                   ; $00E35C
   RTS                                   ; $00E35D
-CODE_00E35E:
-  LDA.b #$9C                            ; $00E35E
+SMBLL_CastleNPCAnim_02:
+  LDA.b #$9C                            ; $00E35E  same routine as USA $00:E35E (instructions identical; matched through neighbouring names)
   STA.w $0958                           ; $00E360
   LDA.b #$C1                            ; $00E363
   STA.w $0959                           ; $00E365
@@ -9051,8 +9051,8 @@ CODE_00E35E:
   STA.w $095B                           ; $00E36F
   LDA.b #$02                            ; $00E372
   STA.w $0D58                           ; $00E374
-CODE_00E377:
-  LDA.b #$88                            ; $00E377
+SMBLL_CastleNPCAnim_03:
+  LDA.b #$88                            ; $00E377  same routine as USA $00:E377 (instructions identical; matched through neighbouring names)
   STA.w $0970                           ; $00E379
   LDA.b #$90                            ; $00E37C
   STA.w $0974                           ; $00E37E

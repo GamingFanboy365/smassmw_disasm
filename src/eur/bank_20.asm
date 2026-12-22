@@ -57,8 +57,8 @@ SMB3_WaitNMI_LoadStripe_Long:
   JSR SMB3_WaitNMI_LoadStripe           ; $20804D
   RTL                                   ; $208050
 
-CODE_208051:
-  LDA.b #$1F                            ; $208051
+SMB3_MainStart:
+  LDA.b #$1F                            ; $208051  same routine as USA $20:8051 (instructions identical; matched through neighbouring names)
   STA.l $7E3968                         ; $208053
   LDA.b #$40                            ; $208057
   STA.l $7E3969                         ; $208059
@@ -4041,7 +4041,7 @@ SMB3_Init:
   STA.w $120D                           ; $20A17B
   LDA.b #$01                            ; $20A17E
   STA.w $120C                           ; $20A180
-  JMP CODE_208051                       ; $20A183
+  JMP SMB3_MainStart                    ; $20A183
 
 SMB3_DecompressTo7FA500:
   STA.b $08                             ; $20A186  A/X/Y = source lo/hi/bank
@@ -5435,16 +5435,16 @@ SMB3_RunTitleState:
   TAX                                   ; $20B3BC
   JMP (DATA_20B3C0,x)                   ; $20B3BD
 DATA_20B3C0:
-  dw CODE_20B3D0                        ; $20B3C0
-  dw CODE_20B525                        ; $20B3C2
-  dw CODE_20B77F                        ; $20B3C4
-  dw CODE_20B7AE                        ; $20B3C6
-  dw CODE_20B8F1                        ; $20B3C8
+  dw SMB3_TitleState_00                 ; $20B3C0
+  dw SMB3_TitleState_01                 ; $20B3C2
+  dw SMB3_TitleState_02                 ; $20B3C4
+  dw SMB3_TitleState_03                 ; $20B3C6
+  dw SMB3_TitleState_04                 ; $20B3C8
   dw SMB3_TitleScene_00                 ; $20B3CA
-  dw CODE_20B596                        ; $20B3CC
+  dw SMB3_TitleState_06                 ; $20B3CC
   dw SMB3_TitleState_HiddenMenu         ; $20B3CE
-CODE_20B3D0:
-  LDY.b #$01                            ; $20B3D0
+SMB3_TitleState_00:
+  LDY.b #$01                            ; $20B3D0  same routine as USA $20:B3BD (instructions identical; matched through neighbouring names)
 CODE_20B3D2:
   INC.w $0216                           ; $20B3D2
   LDA.w $0216                           ; $20B3D5
@@ -5546,8 +5546,8 @@ DATA_20B4E9:
 DATA_20B4EB:
 ; data, 58 bytes (extent guessed); from read at $20B4D4
   incbin "!baserom":$1034EB..$103525    ; $20B4EB-$20B524 (58 bytes)  read at $20:B4D4; emulator reads ($20:B4BF, $20:B4C6, $20:B4CD ...) reach +57
-CODE_20B525:
-  DEC.b $B4                             ; $20B525
+SMB3_TitleState_01:
+  DEC.b $B4                             ; $20B525  same routine as USA $20:B512 (instructions identical; matched through neighbouring names)
   LDA.b $B4                             ; $20B527
   CMP.b #$FF                            ; $20B529
   BNE CODE_20B530                       ; $20B52B
@@ -5606,8 +5606,8 @@ CODE_20B589:
   JML Shell_ExitToGameSelect            ; $20B591
 CODE_20B595:
   RTS                                   ; $20B595
-CODE_20B596:
-  STZ.w $0216                           ; $20B596
+SMB3_TitleState_06:
+  STZ.w $0216                           ; $20B596  same routine as USA $20:B583 (instructions identical; matched through neighbouring names)
   STZ.w $0217                           ; $20B599
   LDA.b #$B1                            ; $20B59C
   STA.b $36                             ; $20B59E
@@ -5868,8 +5868,8 @@ CODE_20B778:
 DATA_20B77D:
 ; data, 2 bytes (extent guessed); from read at $20B5F5
   incbin "!baserom":$10377D..$10377F    ; $20B77D-$20B77E (2 bytes)
-CODE_20B77F:
-  STZ.b $A7                             ; $20B77F
+SMB3_TitleState_02:
+  STZ.b $A7                             ; $20B77F  same routine as USA $20:B76C (instructions identical; matched through neighbouring names)
   STZ.b $A8                             ; $20B781
   STZ.b $A9                             ; $20B783
   STZ.b $AA                             ; $20B785
@@ -5892,8 +5892,8 @@ CODE_20B77F:
 DATA_20B7AB:
 ; data, 3 bytes (extent guessed); from read at $20B836
   incbin "!baserom":$1037AB..$1037AE    ; $20B7AB-$20B7AD (3 bytes)  read at $20:B836; emulator reads ($20:B836) reach +2
-CODE_20B7AE:
-  LDA.b $F3                             ; $20B7AE
+SMB3_TitleState_03:
+  LDA.b $F3                             ; $20B7AE  same routine as USA $20:B79B (instructions identical; matched through neighbouring names)
   AND.b #$C0                            ; $20B7B0
   CMP.b #$C0                            ; $20B7B2
   BNE CODE_20B7BB                       ; $20B7B4
@@ -6051,8 +6051,8 @@ CODE_20B8EB:
   LDA.b #$2A                            ; $20B8EB
   STA.w $1203                           ; $20B8ED
   RTS                                   ; $20B8F0
-CODE_20B8F1:
-  STZ.w $0747                           ; $20B8F1
+SMB3_TitleState_04:
+  STZ.w $0747                           ; $20B8F1  same routine as USA $20:B8DE (instructions identical; matched through neighbouring names)
   STZ.w $0748                           ; $20B8F4
   INC.w $072B                           ; $20B8F7
   LDA.w $0727                           ; $20B8FA

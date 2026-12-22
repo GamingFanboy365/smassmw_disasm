@@ -32,10 +32,10 @@ SMB3_ReelGame_Sub2A:
 CODE_2A8018:
   RTL                                   ; $2A8018
 DATA_2A8019:
-  dw CODE_2A801D                        ; $2A8019
-  dw CODE_2A8083                        ; $2A801B
-CODE_2A801D:
-  LDA.w $034A                           ; $2A801D
+  dw SMB3_ReelGame_Sub2AState_00        ; $2A8019
+  dw SMB3_ReelGame_Sub2AState_01        ; $2A801B
+SMB3_ReelGame_Sub2AState_00:
+  LDA.w $034A                           ; $2A801D  same routine as USA $2A:801D (instructions identical; matched through neighbouring names)
   AND.b #$07                            ; $2A8020
   BNE CODE_2A804E                       ; $2A8022
   REP.b #$20                            ; $2A8024
@@ -83,8 +83,8 @@ CODE_2A804E:
   INC.w $034B                           ; $2A807F
 CODE_2A8082:
   RTS                                   ; $2A8082
-CODE_2A8083:
-  LDA.w $034A                           ; $2A8083
+SMB3_ReelGame_Sub2AState_01:
+  LDA.w $034A                           ; $2A8083  same routine as USA $2A:8083 (instructions identical; matched through neighbouring names)
   AND.b #$07                            ; $2A8086
   BNE CODE_2A80C4                       ; $2A8088
   LDA.w $034A                           ; $2A808A
@@ -1766,49 +1766,49 @@ CODE_2A8DC0:
   TAX                                   ; $2A8DFE
   SEP.b #$20                            ; $2A8DFF
   JMP (DATA_2A8E08,x)                   ; $2A8E01
-CODE_2A8E04:
-  SEP.b #$10                            ; $2A8E04
+SMB3_BGBuilder_00:
+  SEP.b #$10                            ; $2A8E04  same routine as USA $2A:8E04 (instructions identical; matched through neighbouring names)
   PLB                                   ; $2A8E06
   RTL                                   ; $2A8E07
 DATA_2A8E08:
-  dw CODE_2A8E04                        ; $2A8E08
-  dw CODE_2A8EBA                        ; $2A8E0A
-  dw CODE_2A9144                        ; $2A8E0C
-  dw CODE_2A9342                        ; $2A8E0E
-  dw CODE_2A948E                        ; $2A8E10
-  dw CODE_2A95FA                        ; $2A8E12
-  dw CODE_2A98B5                        ; $2A8E14
-  dw CODE_2A9AB4                        ; $2A8E16
-  dw CODE_2A9BC5                        ; $2A8E18
-  dw CODE_2A9C9D                        ; $2A8E1A
-  dw CODE_2A9F2D                        ; $2A8E1C
-  dw CODE_2AA0A7                        ; $2A8E1E
-  dw CODE_2AA181                        ; $2A8E20
-  dw CODE_2AA339                        ; $2A8E22
-  dw CODE_2AA44A                        ; $2A8E24
-  dw CODE_2AA69A                        ; $2A8E26
-  dw CODE_2AA948                        ; $2A8E28
-  dw CODE_2AAA8F                        ; $2A8E2A
-  dw CODE_2A8E04                        ; $2A8E2C
-  dw CODE_2AAC05                        ; $2A8E2E
-  dw CODE_2AAC05                        ; $2A8E30
-  dw CODE_2AA0A7                        ; $2A8E32
-  dw CODE_2AACA9                        ; $2A8E34
-  dw CODE_2AAE8C                        ; $2A8E36
-  dw CODE_2AA69A                        ; $2A8E38
-  dw CODE_2AA44A                        ; $2A8E3A
-  dw CODE_2A95FA                        ; $2A8E3C
-  dw CODE_2AAF58                        ; $2A8E3E
-  dw CODE_2AB13F                        ; $2A8E40
-  dw CODE_2AA69A                        ; $2A8E42
-  dw CODE_2AACA9                        ; $2A8E44
-  dw CODE_2AB2B3                        ; $2A8E46
-  dw CODE_2AB3A1                        ; $2A8E48
-  dw CODE_2A8EBA                        ; $2A8E4A
-  dw CODE_2AB3FE                        ; $2A8E4C
-  dw CODE_2A9144                        ; $2A8E4E
-  dw CODE_2A9342                        ; $2A8E50
-  dw CODE_2A8EBA                        ; $2A8E52
+  dw SMB3_BGBuilder_00                  ; $2A8E08
+  dw SMB3_BGBuilder_01                  ; $2A8E0A
+  dw SMB3_BGBuilder_02                  ; $2A8E0C
+  dw SMB3_BGBuilder_03                  ; $2A8E0E
+  dw SMB3_BGBuilder_04                  ; $2A8E10
+  dw SMB3_BGBuilder_05                  ; $2A8E12
+  dw SMB3_BGBuilder_06                  ; $2A8E14
+  dw SMB3_BGBuilder_07                  ; $2A8E16
+  dw SMB3_BGBuilder_08                  ; $2A8E18
+  dw SMB3_BGBuilder_09                  ; $2A8E1A
+  dw SMB3_BGBuilder_0A                  ; $2A8E1C
+  dw SMB3_BGBuilder_0B                  ; $2A8E1E
+  dw SMB3_BGBuilder_0C                  ; $2A8E20
+  dw SMB3_BGBuilder_0D                  ; $2A8E22
+  dw SMB3_BGBuilder_0E                  ; $2A8E24
+  dw SMB3_BGBuilder_0F                  ; $2A8E26
+  dw SMB3_BGBuilder_10                  ; $2A8E28
+  dw SMB3_BGBuilder_11                  ; $2A8E2A
+  dw SMB3_BGBuilder_00                  ; $2A8E2C
+  dw SMB3_BGBuilder_13                  ; $2A8E2E
+  dw SMB3_BGBuilder_13                  ; $2A8E30
+  dw SMB3_BGBuilder_0B                  ; $2A8E32
+  dw SMB3_BGBuilder_16                  ; $2A8E34
+  dw SMB3_BGBuilder_17                  ; $2A8E36
+  dw SMB3_BGBuilder_0F                  ; $2A8E38
+  dw SMB3_BGBuilder_0E                  ; $2A8E3A
+  dw SMB3_BGBuilder_05                  ; $2A8E3C
+  dw SMB3_BGBuilder_1B                  ; $2A8E3E
+  dw SMB3_BGBuilder_1C                  ; $2A8E40
+  dw SMB3_BGBuilder_0F                  ; $2A8E42
+  dw SMB3_BGBuilder_16                  ; $2A8E44
+  dw SMB3_BGBuilder_1F                  ; $2A8E46
+  dw SMB3_BGBuilder_20                  ; $2A8E48
+  dw SMB3_BGBuilder_01                  ; $2A8E4A
+  dw SMB3_BGBuilder_22                  ; $2A8E4C
+  dw SMB3_BGBuilder_02                  ; $2A8E4E
+  dw SMB3_BGBuilder_03                  ; $2A8E50
+  dw SMB3_BGBuilder_01                  ; $2A8E52
 
 SMB3_BGMap_ReadCommand:
   PHA                                   ; $2A8E54  parses 3-4 byte command at [$2B],y into $00 (offset), $D8, $DA, X
@@ -1875,8 +1875,8 @@ CODE_2A8EB1:
   INC.b $2B                             ; $2A8EB5
   SEP.b #$20                            ; $2A8EB7
   RTS                                   ; $2A8EB9
-CODE_2A8EBA:
-  SEP.b #$10                            ; $2A8EBA
+SMB3_BGBuilder_01:
+  SEP.b #$10                            ; $2A8EBA  same routine as USA $2A:8EBA (instructions identical; matched through neighbouring names)
   LDY.b #$00                            ; $2A8EBC
   LDX.b #$70                            ; $2A8EBE
 CODE_2A8EC0:
@@ -1927,11 +1927,11 @@ CODE_2A8F16:
   PLB                                   ; $2A8F16
   RTL                                   ; $2A8F17
 DATA_2A8F18:
-  dw CODE_2A8F1E                        ; $2A8F18
-  dw CODE_2A8F58                        ; $2A8F1A
-  dw CODE_2A8F78                        ; $2A8F1C
-CODE_2A8F1E:
-  REP.b #$10                            ; $2A8F1E
+  dw SMB3_BG01Cmd_00                    ; $2A8F18
+  dw SMB3_BG01Cmd_01                    ; $2A8F1A
+  dw SMB3_BG01Cmd_02                    ; $2A8F1C
+SMB3_BG01Cmd_00:
+  REP.b #$10                            ; $2A8F1E  same routine as USA $2A:8F1E (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A8F20
   LDA.b #$11                            ; $2A8F22
   JSR SMB3_BGMap_StoreEvenScreens       ; $2A8F24
@@ -1960,8 +1960,8 @@ CODE_2A8F4A:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2A8F52
   SEP.b #$10                            ; $2A8F55
   RTS                                   ; $2A8F57
-CODE_2A8F58:
-  REP.b #$10                            ; $2A8F58
+SMB3_BG01Cmd_01:
+  REP.b #$10                            ; $2A8F58  same routine as USA $2A:8F58 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A8F5A
   LDA.b #$25                            ; $2A8F5C
   JSR SMB3_BGMap_StoreEvenScreens       ; $2A8F5E
@@ -1979,8 +1979,8 @@ CODE_2A8F6F:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2A8F72
   SEP.b #$10                            ; $2A8F75
   RTS                                   ; $2A8F77
-CODE_2A8F78:
-  LDA.b #$2A                            ; $2A8F78
+SMB3_BG01Cmd_02:
+  LDA.b #$2A                            ; $2A8F78  same routine as USA $2A:8F78 (instructions identical; matched through neighbouring names)
   STA.b $08                             ; $2A8F7A
   STA.b $0B                             ; $2A8F7C
   STA.b $0E                             ; $2A8F7E
@@ -2046,8 +2046,8 @@ DATA_2A8FE5:
   incbin "!baserom":$150FF2..$150FF3    ; $2A8FF2-$2A8FF2 (1 bytes)
 DATA_2A8FF3:
   incbin "!baserom":$150FF3..$151144    ; $2A8FF3-$2A9143 (337 bytes)  read by $2A:8F84, $2A:8F89, $2A:8F8E ... (emulator), $2A:8FF3-$2A:9143
-CODE_2A9144:
-  SEP.b #$10                            ; $2A9144
+SMB3_BGBuilder_02:
+  SEP.b #$10                            ; $2A9144  same routine as USA $2A:9144 (instructions identical; matched through neighbouring names)
   STZ.w $02D9                           ; $2A9146
   LDA.w $0350                           ; $2A9149
   CMP.b #$23                            ; $2A914C
@@ -2116,10 +2116,10 @@ CODE_2A91BD:
   PLB                                   ; $2A91BD
   RTL                                   ; $2A91BE
 DATA_2A91BF:
-  dw CODE_2A91C3                        ; $2A91BF
-  dw CODE_2A9221                        ; $2A91C1
-CODE_2A91C3:
-  LDA.w $0350                           ; $2A91C3
+  dw SMB3_BG02Cmd_00                    ; $2A91BF
+  dw SMB3_BG02Cmd_01                    ; $2A91C1
+SMB3_BG02Cmd_00:
+  LDA.w $0350                           ; $2A91C3  same routine as USA $2A:91C3 (instructions identical; matched through neighbouring names)
   CMP.b #$23                            ; $2A91C6
   BEQ CODE_2A9216                       ; $2A91C8
   REP.b #$10                            ; $2A91CA
@@ -2169,8 +2169,8 @@ CODE_2A9216:
   RTS                                   ; $2A9216
 DATA_2A9217:
   incbin "!baserom":$151217..$151221    ; $2A9217-$2A9220 (10 bytes)  read by $2A:91FB (emulator), $2A:9217-$2A:9220
-CODE_2A9221:
-  LDA.b #$2A                            ; $2A9221
+SMB3_BG02Cmd_01:
+  LDA.b #$2A                            ; $2A9221  same routine as USA $2A:9221 (instructions identical; matched through neighbouring names)
   STA.b $08                             ; $2A9223
   STA.b $0B                             ; $2A9225
   STA.b $0E                             ; $2A9227
@@ -2197,8 +2197,8 @@ DATA_2A9252:
   incbin "!baserom":$15125B..$15125C    ; $2A925B-$2A925B (1 bytes)
 DATA_2A925C:
   incbin "!baserom":$15125C..$151342    ; $2A925C-$2A9341 (230 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:925C-$2A:9341
-CODE_2A9342:
-  SEP.b #$10                            ; $2A9342
+SMB3_BGBuilder_03:
+  SEP.b #$10                            ; $2A9342  same routine as USA $2A:9342 (instructions identical; matched through neighbouring names)
   LDX.b #$00                            ; $2A9344
 CODE_2A9346:
   LDA.b #$02                            ; $2A9346
@@ -2236,14 +2236,14 @@ CODE_2A9384:
   PLB                                   ; $2A9384
   RTL                                   ; $2A9385
 DATA_2A9386:
-  dw CODE_2A9392                        ; $2A9386
-  dw CODE_2A93D7                        ; $2A9388
-  dw CODE_2A93FD                        ; $2A938A
-  dw CODE_2A9453                        ; $2A938C
-  dw CODE_2A9465                        ; $2A938E
-  dw CODE_2A9480                        ; $2A9390
-CODE_2A9392:
-  REP.b #$10                            ; $2A9392
+  dw SMB3_BG03Cmd_00                    ; $2A9386
+  dw SMB3_BG03Cmd_01                    ; $2A9388
+  dw SMB3_BG03Cmd_02                    ; $2A938A
+  dw SMB3_BG03Cmd_03                    ; $2A938C
+  dw SMB3_BG03Cmd_04                    ; $2A938E
+  dw SMB3_BG03Cmd_05                    ; $2A9390
+SMB3_BG03Cmd_00:
+  REP.b #$10                            ; $2A9392  same routine as USA $2A:9392 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A9394
 CODE_2A9396:
   LDA.b #$01                            ; $2A9396
@@ -2279,8 +2279,8 @@ CODE_2A93C6:
 CODE_2A93D4:
   SEP.b #$10                            ; $2A93D4
   RTS                                   ; $2A93D6
-CODE_2A93D7:
-  LDY.b #$00                            ; $2A93D7
+SMB3_BG03Cmd_01:
+  LDY.b #$00                            ; $2A93D7  same routine as USA $2A:93D7 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A93D9
 CODE_2A93DB:
   LDA.l $7F0000,x                       ; $2A93DB
@@ -2295,8 +2295,8 @@ CODE_2A93E9:
   RTS                                   ; $2A93EE
 DATA_2A93EF:
   incbin "!baserom":$1513EF..$1513FD    ; $2A93EF-$2A93FC (14 bytes)  read by $2A:93E1 (emulator), $2A:93EF-$2A:93FC
-CODE_2A93FD:
-  LDY.b #$00                            ; $2A93FD
+SMB3_BG03Cmd_02:
+  LDY.b #$00                            ; $2A93FD  same routine as USA $2A:93FD (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A93FF
   LDA.w $1EBF                           ; $2A9401
   CMP.b #$24                            ; $2A9404
@@ -2329,8 +2329,8 @@ CODE_2A9440:
 DATA_2A9441:
   incbin "!baserom":$151441..$15144A    ; $2A9441-$2A9449 (9 bytes)  read by $2A:9408, $2A:940F, $2A:9416 (emulator), $2A:9441-$2A:9449
   incbin "!baserom":$15144A..$151453    ; $2A944A-$2A9452 (9 bytes)
-CODE_2A9453:
-  LDX.b $00                             ; $2A9453
+SMB3_BG03Cmd_03:
+  LDX.b $00                             ; $2A9453  same routine as USA $2A:9453 (instructions identical; matched through neighbouring names)
 CODE_2A9455:
   LDA.b #$11                            ; $2A9455
   STA.l $7F0000,x                       ; $2A9457
@@ -2341,8 +2341,8 @@ CODE_2A9455:
   DEC.b $D8                             ; $2A9460
   BPL CODE_2A9455                       ; $2A9462
   RTS                                   ; $2A9464
-CODE_2A9465:
-  LDX.b $00                             ; $2A9465
+SMB3_BG03Cmd_04:
+  LDX.b $00                             ; $2A9465  same routine as USA $2A:9465 (instructions identical; matched through neighbouring names)
   LDA.l $7F0000,x                       ; $2A9467
   CMP.b #$11                            ; $2A946B
   BEQ CODE_2A9473                       ; $2A946D
@@ -2355,16 +2355,16 @@ CODE_2A9475:
   LDA.b #$1C                            ; $2A9479
   STA.l $7F0001,x                       ; $2A947B
   RTS                                   ; $2A947F
-CODE_2A9480:
-  LDX.b $00                             ; $2A9480
+SMB3_BG03Cmd_05:
+  LDX.b $00                             ; $2A9480  same routine as USA $2A:9480 (instructions identical; matched through neighbouring names)
   LDY.b $D8                             ; $2A9482
   LDA.w $948C,y                         ; $2A9484
   STA.l $7F0000,x                       ; $2A9487
   RTS                                   ; $2A948B
 DATA_2A948C:
   incbin "!baserom":$15148C..$15148E    ; $2A948C-$2A948D (2 bytes)  read by $2A:9484 (emulator), $2A:948C-$2A:948D
-CODE_2A948E:
-  SEP.b #$10                            ; $2A948E
+SMB3_BGBuilder_04:
+  SEP.b #$10                            ; $2A948E  same routine as USA $2A:948E (instructions identical; matched through neighbouring names)
   LDX.b #$60                            ; $2A9490
   LDA.b #$3D                            ; $2A9492
 CODE_2A9494:
@@ -2546,8 +2546,8 @@ SMB3_BGMap_RepeatTiles4:
   RTS                                   ; $2A95D5
 DATA_2A95D6:
   incbin "!baserom":$1515D6..$1515FA    ; $2A95D6-$2A95F9 (36 bytes)  read by $2A:9589 (emulator), $2A:95D6-$2A:95F9
-CODE_2A95FA:
-  SEP.b #$10                            ; $2A95FA
+SMB3_BGBuilder_05:
+  SEP.b #$10                            ; $2A95FA  same routine as USA $2A:95FA (instructions identical; matched through neighbouring names)
   LDA.b #$3A                            ; $2A95FC
   STA.b $00                             ; $2A95FE
   LDA.b #$01                            ; $2A9600
@@ -2761,8 +2761,8 @@ DATA_2A978A:
   incbin "!baserom":$151795..$151796    ; $2A9795-$2A9795 (1 bytes)
 DATA_2A9796:
   incbin "!baserom":$151796..$1518B5    ; $2A9796-$2A98B4 (287 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:9796-$2A:98B4
-CODE_2A98B5:
-  SEP.b #$10                            ; $2A98B5
+SMB3_BGBuilder_06:
+  SEP.b #$10                            ; $2A98B5  same routine as USA $2A:98B5 (instructions identical; matched through neighbouring names)
   LDX.b #$10                            ; $2A98B7
   LDA.b #$01                            ; $2A98B9
   STA.b $00                             ; $2A98BB
@@ -2816,12 +2816,12 @@ CODE_2A9916:
   PLB                                   ; $2A9916
   RTL                                   ; $2A9917
 DATA_2A9918:
-  dw CODE_2A994C                        ; $2A9918
-  dw CODE_2A9988                        ; $2A991A
-  dw CODE_2A99BB                        ; $2A991C
-  dw CODE_2A99F7                        ; $2A991E
-  dw CODE_2A9A23                        ; $2A9920
-  dw CODE_2A9A3E                        ; $2A9922
+  dw SMB3_BG06Cmd_00                    ; $2A9918
+  dw SMB3_BG06Cmd_01                    ; $2A991A
+  dw SMB3_BG06Cmd_02                    ; $2A991C
+  dw SMB3_BG06Cmd_03                    ; $2A991E
+  dw SMB3_BG06Cmd_04                    ; $2A9920
+  dw SMB3_BG06Cmd_05                    ; $2A9922
 
 SMB3_BGMap_FillRestOfRow:
   LDA.b $00                             ; $2A9924  $00 -> SMB3_BGMap_StoreAllScreens until X&$0F == 0
@@ -2841,8 +2841,8 @@ SMB3_BGMap_FillRestOfRow_Row16:
   BNE SMB3_BGMap_FillRestOfRow_Row16    ; $2A9939
   RTS                                   ; $2A993B
   incbin "!baserom":$15193C..$15194C    ; $2A993C-$2A994B (16 bytes)
-CODE_2A994C:
-  REP.b #$10                            ; $2A994C
+SMB3_BG06Cmd_00:
+  REP.b #$10                            ; $2A994C  same routine as USA $2A:994C (instructions identical; matched through neighbouring names)
 CODE_2A994E:
   LDX.b $00                             ; $2A994E
   LDA.l $7F0000,x                       ; $2A9950
@@ -2872,8 +2872,8 @@ CODE_2A996B:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2A9982
   SEP.b #$10                            ; $2A9985
   RTS                                   ; $2A9987
-CODE_2A9988:
-  REP.b #$10                            ; $2A9988
+SMB3_BG06Cmd_01:
+  REP.b #$10                            ; $2A9988  same routine as USA $2A:9988 (instructions identical; matched through neighbouring names)
   LDY.w #$0000                          ; $2A998A
 CODE_2A998D:
   LDX.b $00                             ; $2A998D
@@ -2898,8 +2898,8 @@ CODE_2A99AE:
   RTS                                   ; $2A99B0
 DATA_2A99B1:
   incbin "!baserom":$1519B1..$1519BB    ; $2A99B1-$2A99BA (10 bytes)  read by $2A:998F (emulator), $2A:99B1-$2A:99BA
-CODE_2A99BB:
-  REP.b #$10                            ; $2A99BB
+SMB3_BG06Cmd_02:
+  REP.b #$10                            ; $2A99BB  same routine as USA $2A:99BB (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A99BD
   LDA.b #$05                            ; $2A99BF
   JSR SMB3_BGMap_Store3Sequential       ; $2A99C1
@@ -2932,8 +2932,8 @@ SMB3_BGMap_Store3Sequential:
   INC                                   ; $2A99F2
   JSR SMB3_BGMap_StoreEvenScreens       ; $2A99F3
   RTS                                   ; $2A99F6
-CODE_2A99F7:
-  REP.b #$10                            ; $2A99F7
+SMB3_BG06Cmd_03:
+  REP.b #$10                            ; $2A99F7  same routine as USA $2A:99F7 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A99F9
   LDA.b #$15                            ; $2A99FB
   JSR SMB3_BGMap_Store2SequentialNextRow; $2A99FD
@@ -2957,8 +2957,8 @@ SMB3_BGMap_Store2SequentialNextRow:
   TAX                                   ; $2A9A1F
   SEP.b #$20                            ; $2A9A20
   RTS                                   ; $2A9A22
-CODE_2A9A23:
-  REP.b #$10                            ; $2A9A23
+SMB3_BG06Cmd_04:
+  REP.b #$10                            ; $2A9A23  same routine as USA $2A:9A23 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A9A25
   LDY.w #$0000                          ; $2A9A27
 CODE_2A9A2A:
@@ -2971,8 +2971,8 @@ CODE_2A9A2A:
   BRA CODE_2A9A4D                       ; $2A9A37
 DATA_2A9A39:
   incbin "!baserom":$151A39..$151A3E    ; $2A9A39-$2A9A3D (5 bytes)  read by $2A:9A2A (emulator), $2A:9A39-$2A:9A3D
-CODE_2A9A3E:
-  REP.b #$10                            ; $2A9A3E
+SMB3_BG06Cmd_05:
+  REP.b #$10                            ; $2A9A3E  same routine as USA $2A:9A3E (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A9A40
   LDA.b #$23                            ; $2A9A42
 CODE_2A9A44:
@@ -3036,8 +3036,8 @@ CODE_2A9A92:
   RTS                                   ; $2A9AAD
 DATA_2A9AAE:
   incbin "!baserom":$151AAE..$151AB4    ; $2A9AAE-$2A9AB3 (6 bytes)  read by $2A:9A5B, $2A:9A61 (emulator), $2A:9AAE-$2A:9AB3
-CODE_2A9AB4:
-  SEP.b #$10                            ; $2A9AB4
+SMB3_BGBuilder_07:
+  SEP.b #$10                            ; $2A9AB4  same routine as USA $2A:9AB4 (instructions identical; matched through neighbouring names)
   LDA.w $0727                           ; $2A9AB6
   CMP.b #$07                            ; $2A9AB9
   BEQ CODE_2A9AC2                       ; $2A9ABB
@@ -3077,11 +3077,11 @@ CODE_2A9B04:
   PLB                                   ; $2A9B04
   RTL                                   ; $2A9B05
 DATA_2A9B06:
-  dw CODE_2A9B0C                        ; $2A9B06
-  dw CODE_2A9B6A                        ; $2A9B08
-  dw CODE_2A9B86                        ; $2A9B0A
-CODE_2A9B0C:
-  LDX.b $00                             ; $2A9B0C
+  dw SMB3_BG07Cmd_00                    ; $2A9B06
+  dw SMB3_BG07Cmd_01                    ; $2A9B08
+  dw SMB3_BG07Cmd_02                    ; $2A9B0A
+SMB3_BG07Cmd_00:
+  LDX.b $00                             ; $2A9B0C  same routine as USA $2A:9B0C (instructions identical; matched through neighbouring names)
   STX.b $01                             ; $2A9B0E
   LDA.b #$03                            ; $2A9B10
   STA.b $D8                             ; $2A9B12
@@ -3133,8 +3133,8 @@ SMB3_BGMap_StoreSequence_Row16:
   STA.b $00                             ; $2A9B66
   TAX                                   ; $2A9B68
   RTS                                   ; $2A9B69
-CODE_2A9B6A:
-  REP.b #$10                            ; $2A9B6A
+SMB3_BG07Cmd_01:
+  REP.b #$10                            ; $2A9B6A  same routine as USA $2A:9B6A (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A9B6C
   LDA.b #$18                            ; $2A9B6E
   JSR SMB3_BGMap_StoreEvenScreens       ; $2A9B70
@@ -3147,8 +3147,8 @@ CODE_2A9B6A:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2A9B80
   SEP.b #$10                            ; $2A9B83
   RTS                                   ; $2A9B85
-CODE_2A9B86:
-  REP.b #$10                            ; $2A9B86
+SMB3_BG07Cmd_02:
+  REP.b #$10                            ; $2A9B86  same routine as USA $2A:9B86 (instructions identical; matched through neighbouring names)
   LDY.w #$0000                          ; $2A9B88
 CODE_2A9B8B:
   LDX.b $00                             ; $2A9B8B
@@ -3171,8 +3171,8 @@ CODE_2A9B8D:
   RTS                                   ; $2A9BA9
 DATA_2A9BAA:
   incbin "!baserom":$151BAA..$151BC5    ; $2A9BAA-$2A9BC4 (27 bytes)  read by $2A:9B8D (emulator), $2A:9BAA-$2A:9BC4
-CODE_2A9BC5:
-  SEP.b #$10                            ; $2A9BC5
+SMB3_BGBuilder_08:
+  SEP.b #$10                            ; $2A9BC5  same routine as USA $2A:9BC5 (instructions identical; matched through neighbouring names)
   LDX.b #$C0                            ; $2A9BC7
   LDA.b #$30                            ; $2A9BC9
   STA.b $00                             ; $2A9BCB
@@ -3203,25 +3203,25 @@ CODE_2A9BFE:
   PLB                                   ; $2A9BFE
   RTL                                   ; $2A9BFF
 DATA_2A9C00:
-  dw CODE_2A9C06                        ; $2A9C00
-  dw CODE_2A9C14                        ; $2A9C02
-  dw CODE_2A9C22                        ; $2A9C04
-CODE_2A9C06:
-  REP.b #$30                            ; $2A9C06
+  dw SMB3_BG08Cmd_00                    ; $2A9C00
+  dw SMB3_BG08Cmd_01                    ; $2A9C02
+  dw SMB3_BG08Cmd_02                    ; $2A9C04
+SMB3_BG08Cmd_00:
+  REP.b #$30                            ; $2A9C06  same routine as USA $2A:9C06 (instructions identical; matched through neighbouring names)
   LDA.w #$9C59                          ; $2A9C08
   STA.b $02                             ; $2A9C0B
   LDA.w #$0007                          ; $2A9C0D
   STA.b $05                             ; $2A9C10
   BRA CODE_2A9C2E                       ; $2A9C12
-CODE_2A9C14:
-  REP.b #$30                            ; $2A9C14
+SMB3_BG08Cmd_01:
+  REP.b #$30                            ; $2A9C14  same routine as USA $2A:9C14 (instructions identical; matched through neighbouring names)
   LDA.w #$9C75                          ; $2A9C16
   STA.b $02                             ; $2A9C19
   LDA.w #$0005                          ; $2A9C1B
   STA.b $05                             ; $2A9C1E
   BRA CODE_2A9C2E                       ; $2A9C20
-CODE_2A9C22:
-  REP.b #$30                            ; $2A9C22
+SMB3_BG08Cmd_02:
+  REP.b #$30                            ; $2A9C22  same routine as USA $2A:9C22 (instructions identical; matched through neighbouring names)
   LDA.w #$9C89                          ; $2A9C24
   STA.b $02                             ; $2A9C27
   LDA.w #$0005                          ; $2A9C29
@@ -3253,8 +3253,8 @@ CODE_2A9C36:
   RTS                                   ; $2A9C58
 DATA_2A9C59:
   incbin "!baserom":$151C59..$151C9D    ; $2A9C59-$2A9C9C (68 bytes)  read by $2A:9C36 (emulator), $2A:9C59-$2A:9C9C
-CODE_2A9C9D:
-  SEP.b #$10                            ; $2A9C9D
+SMB3_BGBuilder_09:
+  SEP.b #$10                            ; $2A9C9D  same routine as USA $2A:9C9D (instructions identical; matched through neighbouring names)
 CODE_2A9C9F:
   LDY.b #$00                            ; $2A9C9F
   LDA.b [$2B],y                         ; $2A9CA1
@@ -3275,14 +3275,14 @@ CODE_2A9CAF:
   PLB                                   ; $2A9CC1
   RTL                                   ; $2A9CC2
 DATA_2A9CC3:
-  dw CODE_2A9CCF                        ; $2A9CC3
-  dw CODE_2A9D61                        ; $2A9CC5
-  dw CODE_2A9DC0                        ; $2A9CC7
-  dw CODE_2A9E6B                        ; $2A9CC9
-  dw CODE_2A9ED2                        ; $2A9CCB
-  dw CODE_2A9EE8                        ; $2A9CCD
-CODE_2A9CCF:
-  REP.b #$30                            ; $2A9CCF
+  dw SMB3_BG09Cmd_00                    ; $2A9CC3
+  dw SMB3_BG09Cmd_01                    ; $2A9CC5
+  dw SMB3_BG09Cmd_02                    ; $2A9CC7
+  dw SMB3_BG09Cmd_03                    ; $2A9CC9
+  dw SMB3_BG09Cmd_04                    ; $2A9CCB
+  dw SMB3_BG09Cmd_05                    ; $2A9CCD
+SMB3_BG09Cmd_00:
+  REP.b #$30                            ; $2A9CCF  same routine as USA $2A:9CCF (instructions identical; matched through neighbouring names)
   LDA.b $DA                             ; $2A9CD1
   ASL                                   ; $2A9CD3
   TAY                                   ; $2A9CD4
@@ -3317,8 +3317,8 @@ CODE_2A9D3F:
 CODE_2A9D5E:
   SEP.b #$10                            ; $2A9D5E
   RTS                                   ; $2A9D60
-CODE_2A9D61:
-  REP.b #$30                            ; $2A9D61
+SMB3_BG09Cmd_01:
+  REP.b #$30                            ; $2A9D61  same routine as USA $2A:9D61 (instructions identical; matched through neighbouring names)
   LDA.b $DA                             ; $2A9D63
   ASL                                   ; $2A9D65
   TAX                                   ; $2A9D66
@@ -3346,8 +3346,8 @@ CODE_2A9DB7:
   BNE SMB3_BGMap_FillEmptyInRow         ; $2A9DBB
   SEP.b #$10                            ; $2A9DBD
   RTS                                   ; $2A9DBF
-CODE_2A9DC0:
-  REP.b #$30                            ; $2A9DC0
+SMB3_BG09Cmd_02:
+  REP.b #$30                            ; $2A9DC0  same routine as USA $2A:9DC0 (instructions identical; matched through neighbouring names)
   LDA.b $DA                             ; $2A9DC2
   ASL                                   ; $2A9DC4
   TAX                                   ; $2A9DC5
@@ -3367,8 +3367,8 @@ CODE_2A9DC0:
   RTS                                   ; $2A9DE2
 DATA_2A9DE3:
   incbin "!baserom":$151DE3..$151E6B    ; $2A9DE3-$2A9E6A (136 bytes)  read by $2A:9D3F, $2A:9DC6 (emulator), $2A:9DE3-$2A:9E6A
-CODE_2A9E6B:
-  REP.b #$30                            ; $2A9E6B
+SMB3_BG09Cmd_03:
+  REP.b #$30                            ; $2A9E6B  same routine as USA $2A:9E6B (instructions identical; matched through neighbouring names)
   LDA.b $DA                             ; $2A9E6D
   ASL                                   ; $2A9E6F
   TAX                                   ; $2A9E70
@@ -3387,8 +3387,8 @@ CODE_2A9E6B:
   RTS                                   ; $2A9E8B
 DATA_2A9E8C:
   incbin "!baserom":$151E8C..$151ED2    ; $2A9E8C-$2A9ED1 (70 bytes)  read by $2A:9DAC, $2A:9E71 (emulator), $2A:9E8C-$2A:9ED1
-CODE_2A9ED2:
-  REP.b #$10                            ; $2A9ED2
+SMB3_BG09Cmd_04:
+  REP.b #$10                            ; $2A9ED2  same routine as USA $2A:9ED2 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2A9ED4
   LDY.b $DA                             ; $2A9ED6
   LDA.w $9EE1,y                         ; $2A9ED8
@@ -3397,8 +3397,8 @@ CODE_2A9ED2:
   RTS                                   ; $2A9EE0
 DATA_2A9EE1:
   incbin "!baserom":$151EE1..$151EE8    ; $2A9EE1-$2A9EE7 (7 bytes)  read by $2A:9ED8 (emulator), $2A:9EE1-$2A:9EE7
-CODE_2A9EE8:
-  REP.b #$30                            ; $2A9EE8
+SMB3_BG09Cmd_05:
+  REP.b #$30                            ; $2A9EE8  same routine as USA $2A:9EE8 (instructions identical; matched through neighbouring names)
   LDA.b $DA                             ; $2A9EEA
   ASL                                   ; $2A9EEC
   TAX                                   ; $2A9EED
@@ -3424,8 +3424,8 @@ CODE_2A9EE8:
   RTS                                   ; $2A9F1A
 DATA_2A9F1B:
   incbin "!baserom":$151F1B..$151F2D    ; $2A9F1B-$2A9F2C (18 bytes)  read by $2A:9EEE, $2A:9EF8, $2A:9EFF ... (emulator), $2A:9F1B-$2A:9F2C
-CODE_2A9F2D:
-  SEP.b #$10                            ; $2A9F2D
+SMB3_BGBuilder_0A:
+  SEP.b #$10                            ; $2A9F2D  same routine as USA $2A:9F2D (instructions identical; matched through neighbouring names)
   LDA.w $0727                           ; $2A9F2F
   CMP.b #$01                            ; $2A9F32
   BNE CODE_2A9F3B                       ; $2A9F34
@@ -3457,40 +3457,40 @@ CODE_2A9F6B:
   PLB                                   ; $2A9F6B
   RTL                                   ; $2A9F6C
 DATA_2A9F6D:
-  dw CODE_2A9F7D                        ; $2A9F6D
-  dw CODE_2A9F84                        ; $2A9F6F
-  dw CODE_2A9F8B                        ; $2A9F71
-  dw CODE_2A9F92                        ; $2A9F73
-  dw CODE_2A9F99                        ; $2A9F75
-  dw CODE_2A9FA0                        ; $2A9F77
-  dw CODE_2A9FA7                        ; $2A9F79
-  dw CODE_2AA066                        ; $2A9F7B
-CODE_2A9F7D:
-  REP.b #$10                            ; $2A9F7D
+  dw SMB3_BG0ACmd_00                    ; $2A9F6D
+  dw SMB3_BG0ACmd_01                    ; $2A9F6F
+  dw SMB3_BG0ACmd_02                    ; $2A9F71
+  dw SMB3_BG0ACmd_03                    ; $2A9F73
+  dw SMB3_BG0ACmd_04                    ; $2A9F75
+  dw SMB3_BG0ACmd_05                    ; $2A9F77
+  dw SMB3_BG0ACmd_06                    ; $2A9F79
+  dw SMB3_BG0ACmd_07                    ; $2A9F7B
+SMB3_BG0ACmd_00:
+  REP.b #$10                            ; $2A9F7D  same routine as USA $2A:9F7D (instructions identical; matched through neighbouring names)
   LDY.w #$0000                          ; $2A9F7F
   BRA CODE_2A9FAC                       ; $2A9F82
-CODE_2A9F84:
-  REP.b #$10                            ; $2A9F84
+SMB3_BG0ACmd_01:
+  REP.b #$10                            ; $2A9F84  same routine as USA $2A:9F84 (instructions identical; matched through neighbouring names)
   LDY.w #$0008                          ; $2A9F86
   BRA CODE_2A9FAC                       ; $2A9F89
-CODE_2A9F8B:
-  REP.b #$10                            ; $2A9F8B
+SMB3_BG0ACmd_02:
+  REP.b #$10                            ; $2A9F8B  same routine as USA $2A:9F8B (instructions identical; matched through neighbouring names)
   LDY.w #$0010                          ; $2A9F8D
   BRA CODE_2A9FAC                       ; $2A9F90
-CODE_2A9F92:
-  REP.b #$10                            ; $2A9F92
+SMB3_BG0ACmd_03:
+  REP.b #$10                            ; $2A9F92  same routine as USA $2A:9F92 (instructions identical; matched through neighbouring names)
   LDY.w #$0018                          ; $2A9F94
   BRA CODE_2A9FAC                       ; $2A9F97
-CODE_2A9F99:
-  REP.b #$10                            ; $2A9F99
+SMB3_BG0ACmd_04:
+  REP.b #$10                            ; $2A9F99  same routine as USA $2A:9F99 (instructions identical; matched through neighbouring names)
   LDY.w #$0020                          ; $2A9F9B
   BRA CODE_2A9FAC                       ; $2A9F9E
-CODE_2A9FA0:
-  REP.b #$10                            ; $2A9FA0
+SMB3_BG0ACmd_05:
+  REP.b #$10                            ; $2A9FA0  same routine as USA $2A:9FA0 (instructions identical; matched through neighbouring names)
   LDY.w #$0028                          ; $2A9FA2
   BRA CODE_2A9FAC                       ; $2A9FA5
-CODE_2A9FA7:
-  REP.b #$10                            ; $2A9FA7
+SMB3_BG0ACmd_06:
+  REP.b #$10                            ; $2A9FA7  same routine as USA $2A:9FA7 (instructions identical; matched through neighbouring names)
   LDY.w #$0030                          ; $2A9FA9
 CODE_2A9FAC:
   LDA.b #$01                            ; $2A9FAC
@@ -3566,8 +3566,8 @@ CODE_2AA023:
   RTS                                   ; $2AA025
 DATA_2AA026:
   incbin "!baserom":$152026..$152066    ; $2AA026-$2AA065 (64 bytes)  read by $2A:9FB6, $2A:9FDE (emulator), $2A:A026-$2A:A065
-CODE_2AA066:
-  REP.b #$10                            ; $2AA066
+SMB3_BG0ACmd_07:
+  REP.b #$10                            ; $2AA066  same routine as USA $2A:A066 (instructions identical; matched through neighbouring names)
   LDY.w #$0000                          ; $2AA068
 CODE_2AA06B:
   LDX.b $00                             ; $2AA06B
@@ -3598,8 +3598,8 @@ CODE_2AA098:
   RTS                                   ; $2AA09A
 DATA_2AA09B:
   incbin "!baserom":$15209B..$1520A7    ; $2AA09B-$2AA0A6 (12 bytes)  read by $2A:A079 (emulator), $2A:A09B-$2A:A0A6
-CODE_2AA0A7:
-  SEP.b #$10                            ; $2AA0A7
+SMB3_BGBuilder_0B:
+  SEP.b #$10                            ; $2AA0A7  same routine as USA $2A:A0A7 (instructions identical; matched through neighbouring names)
   LDX.b #$00                            ; $2AA0A9
   LDA.b #$02                            ; $2AA0AB
   STA.b $00                             ; $2AA0AD
@@ -3665,12 +3665,12 @@ CODE_2AA116:
   PLB                                   ; $2AA116
   RTL                                   ; $2AA117
 DATA_2AA118:
-  dw CODE_2AA120                        ; $2AA118
-  dw CODE_2AA143                        ; $2AA11A
+  dw SMB3_BG0BCmd_00                    ; $2AA118
+  dw SMB3_BG0BCmd_01                    ; $2AA11A
   dw SMB3_BGMap_StoreTile04             ; $2AA11C
-  dw CODE_2AA15F                        ; $2AA11E
-CODE_2AA120:
-  JSR CODE_2AA143                       ; $2AA120
+  dw SMB3_BG0BCmd_03                    ; $2AA11E
+SMB3_BG0BCmd_00:
+  JSR SMB3_BG0BCmd_01                   ; $2AA120  same routine as USA $2A:A120 (instructions identical; matched through neighbouring names)
   REP.b #$10                            ; $2AA123
   LDA.b $DA                             ; $2AA125
   BEQ CODE_2AA12B                       ; $2AA127
@@ -3692,8 +3692,8 @@ SMB3_BGMap_AddD8ToOffset:
   SEP.b #$20                            ; $2AA140
   RTS                                   ; $2AA142
 
-CODE_2AA143:
-  JSR SMB3_BGMap_StoreTile04            ; $2AA143
+SMB3_BG0BCmd_01:
+  JSR SMB3_BGMap_StoreTile04            ; $2AA143  same routine as USA $2A:A143 (instructions identical; matched through neighbouring names)
   REP.b #$10                            ; $2AA146
   JSR SMB3_BGMap_AddD8ToOffset          ; $2AA148
   LDA.b #$04                            ; $2AA14B
@@ -3708,8 +3708,8 @@ SMB3_BGMap_StoreTile04:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA159
   SEP.b #$10                            ; $2AA15C
   RTS                                   ; $2AA15E
-CODE_2AA15F:
-  REP.b #$10                            ; $2AA15F
+SMB3_BG0BCmd_03:
+  REP.b #$10                            ; $2AA15F  same routine as USA $2A:A15F (instructions identical; matched through neighbouring names)
   JSR SMB3_BGMap_StoreTile04            ; $2AA161
   JSR SMB3_BGMap_AddD8ToOffset          ; $2AA164
   JSR SMB3_BGMap_StoreTile04            ; $2AA167
@@ -3724,8 +3724,8 @@ CODE_2AA176:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA17B
   SEP.b #$10                            ; $2AA17E
   RTS                                   ; $2AA180
-CODE_2AA181:
-  SEP.b #$10                            ; $2AA181
+SMB3_BGBuilder_0C:
+  SEP.b #$10                            ; $2AA181  same routine as USA $2A:A181 (instructions identical; matched through neighbouring names)
   LDX.b #$40                            ; $2AA183
   LDA.b #$3C                            ; $2AA185
   STA.b $00                             ; $2AA187
@@ -3798,21 +3798,21 @@ CODE_2AA217:
   PLB                                   ; $2AA217
   RTL                                   ; $2AA218
 DATA_2AA219:
-  dw CODE_2AA221                        ; $2AA219
-  dw CODE_2AA225                        ; $2AA21B
-  dw CODE_2AA229                        ; $2AA21D
-  dw CODE_2AA22D                        ; $2AA21F
-CODE_2AA221:
-  LDY.b #$00                            ; $2AA221
+  dw SMB3_BG0CCmd_00                    ; $2AA219
+  dw SMB3_BG0CCmd_01                    ; $2AA21B
+  dw SMB3_BG0CCmd_02                    ; $2AA21D
+  dw SMB3_BG0CCmd_03                    ; $2AA21F
+SMB3_BG0CCmd_00:
+  LDY.b #$00                            ; $2AA221  same routine as USA $2A:A221 (instructions identical; matched through neighbouring names)
   BRA CODE_2AA22F                       ; $2AA223
-CODE_2AA225:
-  LDY.b #$02                            ; $2AA225
+SMB3_BG0CCmd_01:
+  LDY.b #$02                            ; $2AA225  same routine as USA $2A:A225 (instructions identical; matched through neighbouring names)
   BRA CODE_2AA22F                       ; $2AA227
-CODE_2AA229:
-  LDY.b #$04                            ; $2AA229
+SMB3_BG0CCmd_02:
+  LDY.b #$04                            ; $2AA229  same routine as USA $2A:A229 (instructions identical; matched through neighbouring names)
   BRA CODE_2AA22F                       ; $2AA22B
-CODE_2AA22D:
-  LDY.b #$06                            ; $2AA22D
+SMB3_BG0CCmd_03:
+  LDY.b #$06                            ; $2AA22D  same routine as USA $2A:A22D (instructions identical; matched through neighbouring names)
 CODE_2AA22F:
   LDA.b #$2A                            ; $2AA22F
   STA.b $08                             ; $2AA231
@@ -3841,8 +3841,8 @@ DATA_2AA260:
   incbin "!baserom":$152267..$152268    ; $2AA267-$2AA267 (1 bytes)
 DATA_2AA268:
   incbin "!baserom":$152268..$152339    ; $2AA268-$2AA338 (209 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:A268-$2A:A338
-CODE_2AA339:
-  SEP.b #$10                            ; $2AA339
+SMB3_BGBuilder_0D:
+  SEP.b #$10                            ; $2AA339  same routine as USA $2A:A339 (instructions identical; matched through neighbouring names)
   JSR SMB3_BGBuilder_0E_Body            ; $2AA33B
   LDX.b #$40                            ; $2AA33E
   LDA.b #$05                            ; $2AA340
@@ -3887,8 +3887,8 @@ CODE_2AA385:
   PLB                                   ; $2AA385
   RTL                                   ; $2AA386
 DATA_2AA387:
-  dw CODE_2AA3E1                        ; $2AA387
-  dw CODE_2AA40E                        ; $2AA389
+  dw SMB3_BG0DCmd_00                    ; $2AA387
+  dw SMB3_BG0DCmd_01                    ; $2AA389
 
 SMB3_BGBuilder_0E_Body:
   LDX.b #$B0                            ; $2AA38B
@@ -3931,8 +3931,8 @@ CODE_2AA3AA:
   STA.b $00                             ; $2AA3DB
   JSR SMB3_BGMap_FillRestOfRow_Row16    ; $2AA3DD
   RTS                                   ; $2AA3E0
-CODE_2AA3E1:
-  REP.b #$10                            ; $2AA3E1
+SMB3_BG0DCmd_00:
+  REP.b #$10                            ; $2AA3E1  same routine as USA $2A:A3E1 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA3E3
   LDA.b #$3B                            ; $2AA3E5
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA3E7
@@ -3955,8 +3955,8 @@ CODE_2AA400:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2AA408
   SEP.b #$10                            ; $2AA40B
   RTS                                   ; $2AA40D
-CODE_2AA40E:
-  REP.b #$10                            ; $2AA40E
+SMB3_BG0DCmd_01:
+  REP.b #$10                            ; $2AA40E  same routine as USA $2A:A40E (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA410
   LDA.b #$35                            ; $2AA412
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA414
@@ -3989,8 +3989,8 @@ CODE_2AA43C:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2AA444
   SEP.b #$10                            ; $2AA447
   RTS                                   ; $2AA449
-CODE_2AA44A:
-  SEP.b #$10                            ; $2AA44A
+SMB3_BGBuilder_0E:
+  SEP.b #$10                            ; $2AA44A  same routine as USA $2A:A44A (instructions identical; matched through neighbouring names)
   JSR SMB3_BGBuilder_0E_Body            ; $2AA44C
   LDX.b #$50                            ; $2AA44F
   LDA.b #$0F                            ; $2AA451
@@ -4077,14 +4077,14 @@ CODE_2AA4F7:
   PLB                                   ; $2AA4F7
   RTL                                   ; $2AA4F8
 DATA_2AA4F9:
-  dw CODE_2AA3E1                        ; $2AA4F9
-  dw CODE_2AA40E                        ; $2AA4FB
-  dw CODE_2AA505                        ; $2AA4FD
-  dw CODE_2AA5AB                        ; $2AA4FF
-  dw CODE_2AA600                        ; $2AA501
-  dw CODE_2AA65A                        ; $2AA503
-CODE_2AA505:
-  REP.b #$10                            ; $2AA505
+  dw SMB3_BG0DCmd_00                    ; $2AA4F9
+  dw SMB3_BG0DCmd_01                    ; $2AA4FB
+  dw SMB3_BG0ECmd_02                    ; $2AA4FD
+  dw SMB3_BG0ECmd_03                    ; $2AA4FF
+  dw SMB3_BG0ECmd_04                    ; $2AA501
+  dw SMB3_BG0ECmd_05                    ; $2AA503
+SMB3_BG0ECmd_02:
+  REP.b #$10                            ; $2AA505  same routine as USA $2A:A505 (instructions identical; matched through neighbouring names)
   STZ.b $02                             ; $2AA507
 CODE_2AA509:
   LDX.b $00                             ; $2AA509
@@ -4178,8 +4178,8 @@ CODE_2AA58C:
 CODE_2AA5A8:
   SEP.b #$10                            ; $2AA5A8
   RTS                                   ; $2AA5AA
-CODE_2AA5AB:
-  REP.b #$10                            ; $2AA5AB
+SMB3_BG0ECmd_03:
+  REP.b #$10                            ; $2AA5AB  same routine as USA $2A:A5AB (instructions identical; matched through neighbouring names)
   REP.b #$20                            ; $2AA5AD
   LDA.b $DA                             ; $2AA5AF
   ASL                                   ; $2AA5B1
@@ -4221,8 +4221,8 @@ CODE_2AA5EB:
   RTS                                   ; $2AA5ED
 DATA_2AA5EE:
   incbin "!baserom":$1525EE..$152600    ; $2AA5EE-$2AA5FF (18 bytes)  read by $2A:A5B3, $2A:A5BC (emulator), $2A:A5EE-$2A:A5FF
-CODE_2AA600:
-  REP.b #$10                            ; $2AA600
+SMB3_BG0ECmd_04:
+  REP.b #$10                            ; $2AA600  same routine as USA $2A:A600 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA602
   LDA.b #$1C                            ; $2AA604
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA606
@@ -4270,8 +4270,8 @@ CODE_2AA651:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA654
   SEP.b #$10                            ; $2AA657
   RTS                                   ; $2AA659
-CODE_2AA65A:
-  REP.b #$10                            ; $2AA65A
+SMB3_BG0ECmd_05:
+  REP.b #$10                            ; $2AA65A  same routine as USA $2A:A65A (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA65C
   LDA.b #$20                            ; $2AA65E
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA660
@@ -4303,8 +4303,8 @@ CODE_2AA65A:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA694
   SEP.b #$10                            ; $2AA697
   RTS                                   ; $2AA699
-CODE_2AA69A:
-  SEP.b #$10                            ; $2AA69A
+SMB3_BGBuilder_0F:
+  SEP.b #$10                            ; $2AA69A  same routine as USA $2A:A69A (instructions identical; matched through neighbouring names)
   LDA.w $0727                           ; $2AA69C
   CMP.b #$05                            ; $2AA69F
   BNE CODE_2AA6A8                       ; $2AA6A1
@@ -4330,16 +4330,16 @@ CODE_2AA6C5:
   PLB                                   ; $2AA6C5
   RTL                                   ; $2AA6C6
 DATA_2AA6C7:
-  dw CODE_2AA6D7                        ; $2AA6C7
-  dw CODE_2AA755                        ; $2AA6C9
-  dw CODE_2AA8A5                        ; $2AA6CB
-  dw CODE_2AA8D5                        ; $2AA6CD
-  dw CODE_2AA926                        ; $2AA6CF
-  dw CODE_2AA92C                        ; $2AA6D1
-  dw CODE_2AA932                        ; $2AA6D3
-  dw CODE_2AA938                        ; $2AA6D5
-CODE_2AA6D7:
-  REP.b #$10                            ; $2AA6D7
+  dw SMB3_BG0FCmd_00                    ; $2AA6C7
+  dw SMB3_BG0FCmd_01                    ; $2AA6C9
+  dw SMB3_BG0FCmd_02                    ; $2AA6CB
+  dw SMB3_BG0FCmd_03                    ; $2AA6CD
+  dw SMB3_BG0FCmd_04                    ; $2AA6CF
+  dw SMB3_BG0FCmd_05                    ; $2AA6D1
+  dw SMB3_BG0FCmd_06                    ; $2AA6D3
+  dw SMB3_BG0FCmd_07                    ; $2AA6D5
+SMB3_BG0FCmd_00:
+  REP.b #$10                            ; $2AA6D7  same routine as USA $2A:A6D7 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA6D9
   LDA.l $7F0000,x                       ; $2AA6DB
   BNE CODE_2AA6E5                       ; $2AA6DF
@@ -4412,8 +4412,8 @@ CODE_2AA747:
 CODE_2AA752:
   SEP.b #$10                            ; $2AA752
   RTS                                   ; $2AA754
-CODE_2AA755:
-  REP.b #$10                            ; $2AA755
+SMB3_BG0FCmd_01:
+  REP.b #$10                            ; $2AA755  same routine as USA $2A:A755 (instructions identical; matched through neighbouring names)
   LDA.b $D8                             ; $2AA757
   STA.b $DA                             ; $2AA759
   LDX.b $00                             ; $2AA75B
@@ -4585,8 +4585,8 @@ CODE_2AA89E:
 CODE_2AA8A3:
   TYA                                   ; $2AA8A3
   RTS                                   ; $2AA8A4
-CODE_2AA8A5:
-  REP.b #$10                            ; $2AA8A5
+SMB3_BG0FCmd_02:
+  REP.b #$10                            ; $2AA8A5  same routine as USA $2A:A8A5 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA8A7
   LDA.l $7EFFFF,x                       ; $2AA8A9
   CMP.b #$25                            ; $2AA8AD
@@ -4612,8 +4612,8 @@ CODE_2AA8CF:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA8CF
   SEP.b #$10                            ; $2AA8D2
   RTS                                   ; $2AA8D4
-CODE_2AA8D5:
-  REP.b #$10                            ; $2AA8D5
+SMB3_BG0FCmd_03:
+  REP.b #$10                            ; $2AA8D5  same routine as USA $2A:A8D5 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA8D7
   LDA.l $7F0000,x                       ; $2AA8D9
   CMP.b #$27                            ; $2AA8DD
@@ -4660,20 +4660,20 @@ CODE_2AA916:
 CODE_2AA923:
   SEP.b #$10                            ; $2AA923
   RTS                                   ; $2AA925
-CODE_2AA926:
-  LDA.b #$2F                            ; $2AA926
+SMB3_BG0FCmd_04:
+  LDA.b #$2F                            ; $2AA926  same routine as USA $2A:A926 (instructions identical; matched through neighbouring names)
   STA.b $02                             ; $2AA928
   BRA CODE_2AA93C                       ; $2AA92A
-CODE_2AA92C:
-  LDA.b #$30                            ; $2AA92C
+SMB3_BG0FCmd_05:
+  LDA.b #$30                            ; $2AA92C  same routine as USA $2A:A92C (instructions identical; matched through neighbouring names)
   STA.b $02                             ; $2AA92E
   BRA CODE_2AA93C                       ; $2AA930
-CODE_2AA932:
-  LDA.b #$31                            ; $2AA932
+SMB3_BG0FCmd_06:
+  LDA.b #$31                            ; $2AA932  same routine as USA $2A:A932 (instructions identical; matched through neighbouring names)
   STA.b $02                             ; $2AA934
   BRA CODE_2AA93C                       ; $2AA936
-CODE_2AA938:
-  LDA.b #$32                            ; $2AA938
+SMB3_BG0FCmd_07:
+  LDA.b #$32                            ; $2AA938  same routine as USA $2A:A938 (instructions identical; matched through neighbouring names)
   STA.b $02                             ; $2AA93A
 CODE_2AA93C:
   REP.b #$10                            ; $2AA93C
@@ -4682,8 +4682,8 @@ CODE_2AA93C:
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA942
   SEP.b #$10                            ; $2AA945
   RTS                                   ; $2AA947
-CODE_2AA948:
-  SEP.b #$10                            ; $2AA948
+SMB3_BGBuilder_10:
+  SEP.b #$10                            ; $2AA948  same routine as USA $2A:A948 (instructions identical; matched through neighbouring names)
 CODE_2AA94A:
   LDY.b #$00                            ; $2AA94A
   LDA.b [$2B],y                         ; $2AA94C
@@ -4696,13 +4696,13 @@ CODE_2AA95A:
   PLB                                   ; $2AA95A
   RTL                                   ; $2AA95B
 DATA_2AA95C:
-  dw CODE_2AA966                        ; $2AA95C
-  dw CODE_2AA9B7                        ; $2AA95E
-  dw CODE_2AA9F6                        ; $2AA960
-  dw CODE_2AAA12                        ; $2AA962
-  dw CODE_2AAA57                        ; $2AA964
-CODE_2AA966:
-  REP.b #$30                            ; $2AA966
+  dw SMB3_BG10Cmd_00                    ; $2AA95C
+  dw SMB3_BG10Cmd_01                    ; $2AA95E
+  dw SMB3_BG10Cmd_02                    ; $2AA960
+  dw SMB3_BG10Cmd_03                    ; $2AA962
+  dw SMB3_BG10Cmd_04                    ; $2AA964
+SMB3_BG10Cmd_00:
+  REP.b #$30                            ; $2AA966  same routine as USA $2A:A966 (instructions identical; matched through neighbouring names)
   LDA.w #$A9AF                          ; $2AA968
   STA.b $02                             ; $2AA96B
   LDA.w #$A9B3                          ; $2AA96D
@@ -4748,8 +4748,8 @@ CODE_2AA9A4:
   RTS                                   ; $2AA9AE
 DATA_2AA9AF:
   incbin "!baserom":$1529AF..$1529B7    ; $2AA9AF-$2AA9B6 (8 bytes)  read by $2A:A97F, $2A:A984 (emulator), $2A:A9AF-$2A:A9B6
-CODE_2AA9B7:
-  REP.b #$30                            ; $2AA9B7
+SMB3_BG10Cmd_01:
+  REP.b #$30                            ; $2AA9B7  same routine as USA $2A:A9B7 (instructions identical; matched through neighbouring names)
   LDA.w #$A9EE                          ; $2AA9B9
   STA.b $02                             ; $2AA9BC
   LDA.w #$A9F2                          ; $2AA9BE
@@ -4781,8 +4781,8 @@ CODE_2AA9CE:
   RTS                                   ; $2AA9ED
 DATA_2AA9EE:
   incbin "!baserom":$1529EE..$1529F6    ; $2AA9EE-$2AA9F5 (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:A9EE-$2A:A9F5
-CODE_2AA9F6:
-  REP.b #$10                            ; $2AA9F6
+SMB3_BG10Cmd_02:
+  REP.b #$10                            ; $2AA9F6  same routine as USA $2A:A9F6 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AA9F8
   LDA.b #$04                            ; $2AA9FA
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AA9FC
@@ -4795,8 +4795,8 @@ CODE_2AA9F6:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2AAA0C
   SEP.b #$10                            ; $2AAA0F
   RTS                                   ; $2AAA11
-CODE_2AAA12:
-  REP.b #$30                            ; $2AAA12
+SMB3_BG10Cmd_03:
+  REP.b #$30                            ; $2AAA12  same routine as USA $2A:AA12 (instructions identical; matched through neighbouring names)
   LDA.b $D8                             ; $2AAA14
   STA.b $DA                             ; $2AAA16
   LDA.w #$AA47                          ; $2AAA18
@@ -4822,8 +4822,8 @@ CODE_2AAA12:
   RTS                                   ; $2AAA46
 DATA_2AAA47:
   incbin "!baserom":$152A47..$152A57    ; $2AAA47-$2AAA56 (16 bytes)  read by $2A:A97F, $2A:A984 (emulator), $2A:AA47-$2A:AA56
-CODE_2AAA57:
-  REP.b #$30                            ; $2AAA57
+SMB3_BG10Cmd_04:
+  REP.b #$30                            ; $2AAA57  same routine as USA $2A:AA57 (instructions identical; matched through neighbouring names)
   LDA.w #$AA87                          ; $2AAA59
   STA.b $02                             ; $2AAA5C
   LDA.w #$AA8B                          ; $2AAA5E
@@ -4850,8 +4850,8 @@ CODE_2AAA7F:
   RTS                                   ; $2AAA86
 DATA_2AAA87:
   incbin "!baserom":$152A87..$152A8F    ; $2AAA87-$2AAA8E (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:AA87-$2A:AA8E
-CODE_2AAA8F:
-  SEP.b #$10                            ; $2AAA8F
+SMB3_BGBuilder_11:
+  SEP.b #$10                            ; $2AAA8F  same routine as USA $2A:AA8F (instructions identical; matched through neighbouring names)
   LDX.b #$10                            ; $2AAA91
   LDA.b #$1B                            ; $2AAA93
   STA.b $00                             ; $2AAA95
@@ -4879,11 +4879,11 @@ CODE_2AAAC6:
   PLB                                   ; $2AAAC6
   RTL                                   ; $2AAAC7
 DATA_2AAAC8:
-  dw CODE_2AAACE                        ; $2AAAC8
-  dw CODE_2AAB8D                        ; $2AAACA
-  dw CODE_2AABB1                        ; $2AAACC
-CODE_2AAACE:
-  LDA.b #$2A                            ; $2AAACE
+  dw SMB3_BG11Cmd_00                    ; $2AAAC8
+  dw SMB3_BG11Cmd_01                    ; $2AAACA
+  dw SMB3_BG11Cmd_02                    ; $2AAACC
+SMB3_BG11Cmd_00:
+  LDA.b #$2A                            ; $2AAACE  same routine as USA $2A:AACE (instructions identical; matched through neighbouring names)
   STA.b $08                             ; $2AAAD0
   STA.b $0B                             ; $2AAAD2
   STA.b $0E                             ; $2AAAD4
@@ -4911,8 +4911,8 @@ DATA_2AAB01:
   incbin "!baserom":$152B0C..$152B0D    ; $2AAB0C-$2AAB0C (1 bytes)
 DATA_2AAB0D:
   incbin "!baserom":$152B0D..$152B8D    ; $2AAB0D-$2AAB8C (128 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:AB0D-$2A:AB8C
-CODE_2AAB8D:
-  REP.b #$10                            ; $2AAB8D
+SMB3_BG11Cmd_01:
+  REP.b #$10                            ; $2AAB8D  same routine as USA $2A:AB8D (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AAB8F
   LDA.b #$2B                            ; $2AAB91
   STA.b $02                             ; $2AAB93
@@ -4932,8 +4932,8 @@ CODE_2AAB99:
 CODE_2AABAE:
   SEP.b #$10                            ; $2AABAE
   RTS                                   ; $2AABB0
-CODE_2AABB1:
-  REP.b #$10                            ; $2AABB1
+SMB3_BG11Cmd_02:
+  REP.b #$10                            ; $2AABB1  same routine as USA $2A:ABB1 (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AABB3
   LDY.w #$0004                          ; $2AABB5
   LDA.b #$1F                            ; $2AABB8
@@ -4979,8 +4979,8 @@ CODE_2AAC01:
   DEY                                   ; $2AAC01
   BNE SMB3_BGMap_StoreIncrementingRun   ; $2AAC02
   RTS                                   ; $2AAC04
-CODE_2AAC05:
-  SEP.b #$10                            ; $2AAC05
+SMB3_BGBuilder_13:
+  SEP.b #$10                            ; $2AAC05  same routine as USA $2A:AC05 (instructions identical; matched through neighbouring names)
   LDA.b #$00                            ; $2AAC07
   STA.b $00                             ; $2AAC09
   INC                                   ; $2AAC0B
@@ -5073,8 +5073,8 @@ SMB3_BGMap_RepeatTiles4ToRowEnd:
   AND.b #$0F                            ; $2AACA4
   BNE SMB3_BGMap_RepeatTiles4ToRowEnd   ; $2AACA6
   RTS                                   ; $2AACA8
-CODE_2AACA9:
-  SEP.b #$10                            ; $2AACA9
+SMB3_BGBuilder_16:
+  SEP.b #$10                            ; $2AACA9  same routine as USA $2A:ACA9 (instructions identical; matched through neighbouring names)
   LDX.b #$D0                            ; $2AACAB
   LDA.b #$1B                            ; $2AACAD
   STA.b $00                             ; $2AACAF
@@ -5249,8 +5249,8 @@ SMB3_XPlus16IncY:
   SEP.b #$20                            ; $2AAE88
   INY                                   ; $2AAE8A
   RTS                                   ; $2AAE8B
-CODE_2AAE8C:
-  SEP.b #$10                            ; $2AAE8C
+SMB3_BGBuilder_17:
+  SEP.b #$10                            ; $2AAE8C  same routine as USA $2A:AE8C (instructions identical; matched through neighbouring names)
   LDA.b #$01                            ; $2AAE8E
   STA.w $02D9                           ; $2AAE90
   LDX.b #$00                            ; $2AAE93
@@ -5307,10 +5307,10 @@ CODE_2AAEF0:
   PLB                                   ; $2AAEF0
   RTL                                   ; $2AAEF1
 DATA_2AAEF2:
-  dw CODE_2AAEF6                        ; $2AAEF2
-  dw CODE_2AAF39                        ; $2AAEF4
-CODE_2AAEF6:
-  LDX.b $00                             ; $2AAEF6
+  dw SMB3_BG17Cmd_00                    ; $2AAEF2
+  dw SMB3_BG17Cmd_01                    ; $2AAEF4
+SMB3_BG17Cmd_00:
+  LDX.b $00                             ; $2AAEF6  same routine as USA $2A:AEF6 (instructions identical; matched through neighbouring names)
   LDA.b #$01                            ; $2AAEF8
   JSR SMB3_BGMap_StoreAllScreens        ; $2AAEFA
   INX                                   ; $2AAEFD
@@ -5343,8 +5343,8 @@ CODE_2AAF11:
   RTS                                   ; $2AAF2C
 DATA_2AAF2D:
   incbin "!baserom":$152F2D..$152F39    ; $2AAF2D-$2AAF38 (12 bytes)  read by $2A:AF13 (emulator), $2A:AF2D-$2A:AF38
-CODE_2AAF39:
-  LDX.b $00                             ; $2AAF39
+SMB3_BG17Cmd_01:
+  LDX.b $00                             ; $2AAF39  same routine as USA $2A:AF39 (instructions identical; matched through neighbouring names)
   LDA.b #$03                            ; $2AAF3B
   JSR SMB3_BGMap_StoreAllScreens        ; $2AAF3D
   INX                                   ; $2AAF40
@@ -5360,8 +5360,8 @@ CODE_2AAF39:
   LDA.b #$0A                            ; $2AAF52
   JSR SMB3_BGMap_StoreAllScreens        ; $2AAF54
   RTS                                   ; $2AAF57
-CODE_2AAF58:
-  SEP.b #$10                            ; $2AAF58
+SMB3_BGBuilder_1B:
+  SEP.b #$10                            ; $2AAF58  same routine as USA $2A:AF58 (instructions identical; matched through neighbouring names)
   LDX.b #$07                            ; $2AAF5A
 CODE_2AAF5C:
   LDA.b #$06                            ; $2AAF5C
@@ -5436,10 +5436,10 @@ CODE_2AAFEA:
   PLB                                   ; $2AAFEA
   RTL                                   ; $2AAFEB
 DATA_2AAFEC:
-  dw CODE_2AB011                        ; $2AAFEC
-  dw CODE_2AB064                        ; $2AAFEE
-  dw CODE_2AB08B                        ; $2AAFF0
-  dw CODE_2AB0DD                        ; $2AAFF2
+  dw SMB3_BG1BCmd_00                    ; $2AAFEC
+  dw SMB3_BG1BCmd_01                    ; $2AAFEE
+  dw SMB3_BG1BCmd_02                    ; $2AAFF0
+  dw SMB3_BG1BCmd_03                    ; $2AAFF2
 
 SMB3_BGMap_Repeat01Six:
   LDA.b #$06                            ; $2AAFF4  tile $01 six times
@@ -5461,8 +5461,8 @@ SMB3_BGMap_Sequence8_Row16:
   AND.b #$07                            ; $2AB00C
   BNE SMB3_BGMap_Sequence8_Row16        ; $2AB00E
   RTS                                   ; $2AB010
-CODE_2AB011:
-  LDX.b $00                             ; $2AB011
+SMB3_BG1BCmd_00:
+  LDX.b $00                             ; $2AB011  same routine as USA $2A:B011 (instructions identical; matched through neighbouring names)
   LDA.b $D8                             ; $2AB013
   STA.b $02                             ; $2AB015
 CODE_2AB017:
@@ -5481,13 +5481,13 @@ CODE_2AB017:
   ADC.w #$0010                          ; $2AB02F
   STA.b $00                             ; $2AB032
   SEP.b #$20                            ; $2AB034
-  BRA CODE_2AB011                       ; $2AB036
+  BRA SMB3_BG1BCmd_00                   ; $2AB036
 CODE_2AB038:
   RTS                                   ; $2AB038
 DATA_2AB039:
   incbin "!baserom":$153039..$153064    ; $2AB039-$2AB063 (43 bytes)  read by $2A:B019 (emulator), $2A:B039-$2A:B063
-CODE_2AB064:
-  LDA.b #$15                            ; $2AB064
+SMB3_BG1BCmd_01:
+  LDA.b #$15                            ; $2AB064  same routine as USA $2A:B064 (instructions identical; matched through neighbouring names)
   STA.b $02                             ; $2AB066
 CODE_2AB068:
   LDA.b $D8                             ; $2AB068
@@ -5509,8 +5509,8 @@ CODE_2AB06E:
   DEC.b $DA                             ; $2AB086
   BNE CODE_2AB068                       ; $2AB088
   RTS                                   ; $2AB08A
-CODE_2AB08B:
-  LDX.b $00                             ; $2AB08B
+SMB3_BG1BCmd_02:
+  LDX.b $00                             ; $2AB08B  same routine as USA $2A:B08B (instructions identical; matched through neighbouring names)
   LDA.b #$3A                            ; $2AB08D
   JSR SMB3_BGMap_StoreAllScreens_Row16  ; $2AB08F
   INX                                   ; $2AB092
@@ -5551,8 +5551,8 @@ CODE_2AB08B:
   STA.b $D9                             ; $2AB0D7
   JSR SMB3_BGMap_FillColumn_Row16       ; $2AB0D9
   RTS                                   ; $2AB0DC
-CODE_2AB0DD:
-  LDX.b $00                             ; $2AB0DD
+SMB3_BG1BCmd_03:
+  LDX.b $00                             ; $2AB0DD  same routine as USA $2A:B0DD (instructions identical; matched through neighbouring names)
   LDA.b #$54                            ; $2AB0DF
   JSR SMB3_BGMap_StoreAllScreens_Row16  ; $2AB0E1
   INX                                   ; $2AB0E4
@@ -5604,8 +5604,8 @@ SMB3_BGMap_FillColumn_Row16:
   DEC.b $D9                             ; $2AB13A
   BNE SMB3_BGMap_FillColumn_Row16       ; $2AB13C
   RTS                                   ; $2AB13E
-CODE_2AB13F:
-  SEP.b #$10                            ; $2AB13F
+SMB3_BGBuilder_1C:
+  SEP.b #$10                            ; $2AB13F  same routine as USA $2A:B13F (instructions identical; matched through neighbouring names)
   LDX.b #$90                            ; $2AB141
   LDA.b #$03                            ; $2AB143
   STA.b $00                             ; $2AB145
@@ -5702,26 +5702,26 @@ SMB3_BGMap_Sequence4ToRowEnd_Row16:
   BNE SMB3_BGMap_Sequence4ToRowEnd_Row16; $2AB1F0
   RTS                                   ; $2AB1F2
 DATA_2AB1F3:
-  dw CODE_2AB1FF                        ; $2AB1F3
-  dw CODE_2AB205                        ; $2AB1F5
-  dw CODE_2AB241                        ; $2AB1F7
-  dw CODE_2AB252                        ; $2AB1F9
-  dw CODE_2AB20B                        ; $2AB1FB
-  dw CODE_2AB211                        ; $2AB1FD
-CODE_2AB1FF:
-  LDA.b #$01                            ; $2AB1FF
+  dw SMB3_BG1CCmd_00                    ; $2AB1F3
+  dw SMB3_BG1CCmd_01                    ; $2AB1F5
+  dw SMB3_BG1CCmd_02                    ; $2AB1F7
+  dw SMB3_BG1CCmd_03                    ; $2AB1F9
+  dw SMB3_BG1CCmd_04                    ; $2AB1FB
+  dw SMB3_BG1CCmd_05                    ; $2AB1FD
+SMB3_BG1CCmd_00:
+  LDA.b #$01                            ; $2AB1FF  same routine as USA $2A:B1FF (instructions identical; matched through neighbouring names)
   STA.b $03                             ; $2AB201
   BRA CODE_2AB215                       ; $2AB203
-CODE_2AB205:
-  LDA.b #$02                            ; $2AB205
+SMB3_BG1CCmd_01:
+  LDA.b #$02                            ; $2AB205  same routine as USA $2A:B205 (instructions identical; matched through neighbouring names)
   STA.b $03                             ; $2AB207
   BRA CODE_2AB215                       ; $2AB209
-CODE_2AB20B:
-  LDA.b #$2C                            ; $2AB20B
+SMB3_BG1CCmd_04:
+  LDA.b #$2C                            ; $2AB20B  same routine as USA $2A:B20B (instructions identical; matched through neighbouring names)
   STA.b $03                             ; $2AB20D
   BRA CODE_2AB215                       ; $2AB20F
-CODE_2AB211:
-  LDA.b #$2D                            ; $2AB211
+SMB3_BG1CCmd_05:
+  LDA.b #$2D                            ; $2AB211  same routine as USA $2A:B211 (instructions identical; matched through neighbouring names)
   STA.b $03                             ; $2AB213
 CODE_2AB215:
   REP.b #$10                            ; $2AB215
@@ -5747,8 +5747,8 @@ CODE_2AB215:
 CODE_2AB23E:
   SEP.b #$10                            ; $2AB23E
   RTS                                   ; $2AB240
-CODE_2AB241:
-  REP.b #$20                            ; $2AB241
+SMB3_BG1CCmd_02:
+  REP.b #$20                            ; $2AB241  same routine as USA $2A:B241 (instructions identical; matched through neighbouring names)
   LDA.w #$B2A3                          ; $2AB243
   STA.b $03                             ; $2AB246
   INC                                   ; $2AB248
@@ -5758,8 +5758,8 @@ CODE_2AB241:
   STA.b $05                             ; $2AB24C
   SEP.b #$20                            ; $2AB24E
   BRA CODE_2AB261                       ; $2AB250
-CODE_2AB252:
-  REP.b #$20                            ; $2AB252
+SMB3_BG1CCmd_03:
+  REP.b #$20                            ; $2AB252  same routine as USA $2A:B252 (instructions identical; matched through neighbouring names)
   LDA.w #$B2AB                          ; $2AB254
   STA.b $03                             ; $2AB257
   INC                                   ; $2AB259
@@ -5806,8 +5806,8 @@ CODE_2AB2A0:
   RTS                                   ; $2AB2A2
 DATA_2AB2A3:
   incbin "!baserom":$1532A3..$1532B3    ; $2AB2A3-$2AB2B2 (16 bytes)  read by $2A:B268, $2A:B26D (emulator), $2A:B2A3-$2A:B2B2
-CODE_2AB2B3:
-  SEP.b #$10                            ; $2AB2B3
+SMB3_BGBuilder_1F:
+  SEP.b #$10                            ; $2AB2B3  same routine as USA $2A:B2B3 (instructions identical; matched through neighbouring names)
   LDX.b #$F0                            ; $2AB2B5
 CODE_2AB2B7:
   LDA.b #$12                            ; $2AB2B7
@@ -5854,16 +5854,16 @@ CODE_2AB303:
   PLB                                   ; $2AB303
   RTL                                   ; $2AB304
 DATA_2AB305:
-  dw CODE_2AA966                        ; $2AB305
-  dw CODE_2AA9F6                        ; $2AB307
-  dw CODE_2AAA12                        ; $2AB309
-  dw CODE_2AAA57                        ; $2AB30B
-  dw CODE_2AB315                        ; $2AB30D
-  dw CODE_2AB331                        ; $2AB30F
-  dw CODE_2AB34D                        ; $2AB311
-  dw CODE_2AB369                        ; $2AB313
-CODE_2AB315:
-  REP.b #$30                            ; $2AB315
+  dw SMB3_BG10Cmd_00                    ; $2AB305
+  dw SMB3_BG10Cmd_02                    ; $2AB307
+  dw SMB3_BG10Cmd_03                    ; $2AB309
+  dw SMB3_BG10Cmd_04                    ; $2AB30B
+  dw SMB3_BG1FCmd_04                    ; $2AB30D
+  dw SMB3_BG1FCmd_05                    ; $2AB30F
+  dw SMB3_BG1FCmd_06                    ; $2AB311
+  dw SMB3_BG1FCmd_07                    ; $2AB313
+SMB3_BG1FCmd_04:
+  REP.b #$30                            ; $2AB315  same routine as USA $2A:B315 (instructions identical; matched through neighbouring names)
   LDA.w #$B329                          ; $2AB317
   STA.b $02                             ; $2AB31A
   LDA.w #$B32D                          ; $2AB31C
@@ -5874,8 +5874,8 @@ CODE_2AB315:
   RTS                                   ; $2AB328
 DATA_2AB329:
   incbin "!baserom":$153329..$153331    ; $2AB329-$2AB330 (8 bytes)  read by $2A:A97F, $2A:A984 (emulator), $2A:B329-$2A:B330
-CODE_2AB331:
-  REP.b #$30                            ; $2AB331
+SMB3_BG1FCmd_05:
+  REP.b #$30                            ; $2AB331  same routine as USA $2A:B331 (instructions identical; matched through neighbouring names)
   LDA.w #$B345                          ; $2AB333
   STA.b $02                             ; $2AB336
   LDA.w #$B349                          ; $2AB338
@@ -5886,8 +5886,8 @@ CODE_2AB331:
   RTS                                   ; $2AB344
 DATA_2AB345:
   incbin "!baserom":$153345..$15334D    ; $2AB345-$2AB34C (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:B345-$2A:B34C
-CODE_2AB34D:
-  REP.b #$10                            ; $2AB34D
+SMB3_BG1FCmd_06:
+  REP.b #$10                            ; $2AB34D  same routine as USA $2A:B34D (instructions identical; matched through neighbouring names)
   LDX.b $00                             ; $2AB34F
   LDA.b #$1A                            ; $2AB351
   JSR SMB3_BGMap_StoreEvenScreens       ; $2AB353
@@ -5900,8 +5900,8 @@ CODE_2AB34D:
   JSR SMB3_BGMap_StoreEvenScreens_Row1  ; $2AB363
   SEP.b #$10                            ; $2AB366
   RTS                                   ; $2AB368
-CODE_2AB369:
-  REP.b #$30                            ; $2AB369
+SMB3_BG1FCmd_07:
+  REP.b #$30                            ; $2AB369  same routine as USA $2A:B369 (instructions identical; matched through neighbouring names)
   LDA.w #$B399                          ; $2AB36B
   STA.b $02                             ; $2AB36E
   LDA.w #$B39D                          ; $2AB370
@@ -5928,8 +5928,8 @@ CODE_2AB391:
   RTS                                   ; $2AB398
 DATA_2AB399:
   incbin "!baserom":$153399..$1533A1    ; $2AB399-$2AB3A0 (8 bytes)  read by $2A:A9D0, $2A:A9D6 (emulator), $2A:B399-$2A:B3A0
-CODE_2AB3A1:
-  LDA.w $0213                           ; $2AB3A1
+SMB3_BGBuilder_20:
+  LDA.w $0213                           ; $2AB3A1  same routine as USA $2A:B3A1 (instructions identical; matched through neighbouring names)
   BEQ CODE_2AB3B1                       ; $2AB3A4
   LDA.b #$05                            ; $2AB3A6
   STA.w $0350                           ; $2AB3A8
@@ -5978,8 +5978,8 @@ CODE_2AB3E1:
   DEC.b $02                             ; $2AB3F9
   BNE SMB3_BGMap_FillColumnsTile01      ; $2AB3FB
   RTS                                   ; $2AB3FD
-CODE_2AB3FE:
-  SEP.b #$10                            ; $2AB3FE
+SMB3_BGBuilder_22:
+  SEP.b #$10                            ; $2AB3FE  same routine as USA $2A:B3FE (instructions identical; matched through neighbouring names)
   LDX.b #$F0                            ; $2AB400
   LDA.b #$29                            ; $2AB402
   STA.b $00                             ; $2AB404
@@ -6010,11 +6010,11 @@ CODE_2AB439:
   PLB                                   ; $2AB439
   RTL                                   ; $2AB43A
 DATA_2AB43B:
-  dw CODE_2AB08B                        ; $2AB43B
-  dw CODE_2AB0DD                        ; $2AB43D
-  dw CODE_2AB441                        ; $2AB43F
-CODE_2AB441:
-  LDX.b $00                             ; $2AB441
+  dw SMB3_BG1BCmd_02                    ; $2AB43B
+  dw SMB3_BG1BCmd_03                    ; $2AB43D
+  dw SMB3_BG22Cmd_02                    ; $2AB43F
+SMB3_BG22Cmd_02:
+  LDX.b $00                             ; $2AB441  same routine as USA $2A:B441 (instructions identical; matched through neighbouring names)
   LDY.b $DA                             ; $2AB443
   LDA.w $B472,y                         ; $2AB445
   JSR SMB3_BGMap_StoreAllScreens        ; $2AB448
@@ -6038,7 +6038,7 @@ CODE_2AB45D:
   INC.b $DA                             ; $2AB469
   INC.b $DB                             ; $2AB46B
   DEC.b $D8                             ; $2AB46D
-  BNE CODE_2AB441                       ; $2AB46F
+  BNE SMB3_BG22Cmd_02                   ; $2AB46F
   RTS                                   ; $2AB471
 DATA_2AB472:
   incbin "!baserom":$153472..$15348E    ; $2AB472-$2AB48D (28 bytes)  read by $2A:B445, $2A:B44E (emulator), $2A:B472-$2A:B48D

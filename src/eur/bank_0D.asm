@@ -803,7 +803,7 @@ SMBLL_VictoryModeSubroutines:
   JSR SMBLL_JumpEngine                  ; $0D8673
 DATA_0D8676:
   dw SMBLL_BridgeCollapse               ; $0D8676
-  dw CODE_0D8762                        ; $0D8678
+  dw SMBLL_SetupVictoryMode             ; $0D8678
   dw SMBLL_PlayerVictoryWalk            ; $0D867A
   dw SMBLL_VictoryPause                 ; $0D867C
   dw SMBLL_PrintVictoryMessages         ; $0D867E
@@ -814,7 +814,7 @@ CODE_0D8684:
   JSR SMBLL_JumpEngine                  ; $0D8687
 DATA_0D868A:
   dw SMBLL_BridgeCollapse               ; $0D868A
-  dw CODE_0D875C                        ; $0D868C
+  dw SMBLL_SetupVictoryModeW8           ; $0D868C
   dw SMBLL_PlayerVictoryWalk            ; $0D868E
   dw SMBLL_EndingChkSmallPlayer         ; $0D8690
   dw SMBLL_EndingRunUntilBig            ; $0D8692
@@ -915,11 +915,11 @@ CODE_0D8738:
   INC.w $0772                           ; $0D8758
 CODE_0D875B:
   RTS                                   ; $0D875B
-CODE_0D875C:
-  JSL SMBLL_InitEndingGFXQueue          ; $0D875C
+SMBLL_SetupVictoryModeW8:
+  JSL SMBLL_InitEndingGFXQueue          ; $0D875C  same routine as USA $0D:876D (instructions identical; matched through neighbouring names)
   BRA CODE_0D876B                       ; $0D8760
-CODE_0D8762:
-  LDA.w $0B76                           ; $0D8762
+SMBLL_SetupVictoryMode:
+  LDA.w $0B76                           ; $0D8762  EUR counterpart of USA $0D:8773 (instruction match 0.88; the code differs; matched through neighbouring names)
   BEQ SMBLL_InitCastleNPCScene_Near     ; $0D8765
   JSL SMBLL_QueueCastleNPCGFX           ; $0D8767
 CODE_0D876B:
@@ -3168,7 +3168,7 @@ CODE_0DA0C1:
   LDA.b #$01                            ; $0DA0C1
   STA.w $0EFC                           ; $0DA0C3
 CODE_0DA0C6:
-  JSL CODE_0E99BC                       ; $0DA0C6
+  JSL SMBLL_QueueBG2Columns             ; $0DA0C6
 CODE_0DA0CA:
   LDA.w $0EEE                           ; $0DA0CA
   AND.b #$10                            ; $0DA0CD
@@ -3799,9 +3799,9 @@ DATA_0DA540:
   dw SMBLL_BrickWithItem                ; $0DA588
   dw SMBLL_WaterPipe                    ; $0DA58A
   dw SMBLL_EmptyBlock                   ; $0DA58C
-  dw CODE_0DA994                        ; $0DA58E
+  dw SMBLL_Jumpspring                   ; $0DA58E
   dw SMBLL_IntroPipe                    ; $0DA590
-  dw CODE_0DA8A4                        ; $0DA592
+  dw SMBLL_FlagpoleObject               ; $0DA592
   dw SMBLL_AxeObj                       ; $0DA594
   dw SMBLL_ChainObj                     ; $0DA596
   dw SMBLL_CastleBridgeObj              ; $0DA598
@@ -4246,8 +4246,8 @@ CODE_0DA898:
   LDY.b #$00                            ; $0DA89D
   LDA.b #$6A                            ; $0DA89F
   JMP SMBLL_RenderUnderPart             ; $0DA8A1
-CODE_0DA8A4:
-  LDA.b #$2D                            ; $0DA8A4
+SMBLL_FlagpoleObject:
+  LDA.b #$2D                            ; $0DA8A4  same routine as USA $0D:A877 (instructions identical; matched through neighbouring names)
   STA.w $06A1                           ; $0DA8A6
   LDX.b #$01                            ; $0DA8A9
   LDY.b #$08                            ; $0DA8AB
@@ -4363,8 +4363,8 @@ CODE_0DA974:
 CODE_0DA990:
   STX.w $026A                           ; $0DA990
   RTS                                   ; $0DA993
-CODE_0DA994:
-  JSR SMBLL_GetLrgObjAttrib             ; $0DA994
+SMBLL_Jumpspring:
+  JSR SMBLL_GetLrgObjAttrib             ; $0DA994  EUR counterpart of USA $0D:A967 (instruction match 0.92; the code differs; matched through neighbouring names)
   LDX.b #$00                            ; $0DA997
 CODE_0DA999:
   CLC                                   ; $0DA999
@@ -4946,7 +4946,7 @@ DATA_0DAD87:
   dw SMBLL_Vine_AutoClimb               ; $0DAD89
   dw SMBLL_SideExitPipeEntry            ; $0DAD8B
   dw SMBLL_VerticalPipeEntry            ; $0DAD8D
-  dw CODE_0DB08B                        ; $0DAD8F
+  dw SMBLL_FlagpoleSlide                ; $0DAD8F
   dw SMBLL_PlayerEndLevel               ; $0DAD91
   dw SMBLL_PlayerLoseLife               ; $0DAD93
   dw SMBLL_PlayerEntrance               ; $0DAD95
@@ -5357,8 +5357,8 @@ SMBLL_ResetPalStar:
   STA.w $0256                           ; $0DB087
 CODE_0DB08A:
   RTS                                   ; $0DB08A
-CODE_0DB08B:
-  LDA.b $25                             ; $0DB08B
+SMBLL_FlagpoleSlide:
+  LDA.b $25                             ; $0DB08B  same routine as USA $0D:B05B (instructions identical; matched through neighbouring names)
   CMP.b #$30                            ; $0DB08D
   BNE CODE_0DB0A2                       ; $0DB08F
   LDA.b #$00                            ; $0DB091
@@ -6363,8 +6363,8 @@ CODE_0DB82F:
   LDA.b #$03                            ; $0DB836
   STA.w $1603                           ; $0DB838
   RTS                                   ; $0DB83B
-CODE_0DB83C:
-  CPX.b #$09                            ; $0DB83C
+SMBLL_VineObjectHandler:
+  CPX.b #$09                            ; $0DB83C  same routine as USA $0D:B7FB (instructions identical; matched through neighbouring names)
   BEQ CODE_0DB841                       ; $0DB83E
   RTS                                   ; $0DB840
 CODE_0DB841:
@@ -6842,8 +6842,8 @@ CODE_0DBBB0:
   LDA.b #$02                            ; $0DBBB5
   STA.w $1603                           ; $0DBBB7
   RTS                                   ; $0DBBBA
-CODE_0DBBBB:
-  LDX.b #$09                            ; $0DBBBB
+SMBLL_PowerUpObjHandler:
+  LDX.b #$09                            ; $0DBBBB  same routine as USA $0D:BB8F (instructions identical; matched through neighbouring names)
   STX.b $9E                             ; $0DBBBD
   LDA.b $32                             ; $0DBBBF
   BNE CODE_0DBBC6                       ; $0DBBC1
@@ -6852,7 +6852,7 @@ CODE_0DBBC6:
   ASL                                   ; $0DBBC6
   BCC CODE_0DBBF5                       ; $0DBBC7
   LDA.w $0747                           ; $0DBBC9
-  BNE CODE_0DBC28                       ; $0DBBCC
+  BNE SMBLL_PowerUpObjHandler_GoDraw    ; $0DBBCC
   LDA.w $020C                           ; $0DBBCE
   BEQ CODE_0DBBEC                       ; $0DBBD1
   CMP.b #$03                            ; $0DBBD3
@@ -6862,14 +6862,14 @@ CODE_0DBBC6:
   CMP.b #$05                            ; $0DBBDB
   BEQ CODE_0DBBEC                       ; $0DBBDD
   CMP.b #$02                            ; $0DBBDF
-  BNE CODE_0DBC28                       ; $0DBBE1
+  BNE SMBLL_PowerUpObjHandler_GoDraw    ; $0DBBE1
   JSR SMBLL_MoveJumpingEnemy            ; $0DBBE3
   JSR SMBLL_HammerBroBGColl             ; $0DBBE6
-  JMP CODE_0DBC28                       ; $0DBBE9
+  JMP SMBLL_PowerUpObjHandler_GoDraw    ; $0DBBE9
 CODE_0DBBEC:
   JSR SMBLL_MoveNormalEnemy             ; $0DBBEC
   JSR SMBLL_EnemyToBGCollisionDet       ; $0DBBEF
-  JMP CODE_0DBC28                       ; $0DBBF2
+  JMP SMBLL_PowerUpObjHandler_GoDraw    ; $0DBBF2
 CODE_0DBBF5:
   LDA.b $09                             ; $0DBBF5
   AND.b #$07                            ; $0DBBF7
@@ -6896,11 +6896,11 @@ CODE_0DBC05:
 CODE_0DBC1F:
   LDA.b $32                             ; $0DBC1F
   CMP.b #$06                            ; $0DBC21
-  BCS CODE_0DBC28                       ; $0DBC23
+  BCS SMBLL_PowerUpObjHandler_GoDraw    ; $0DBC23
   JMP SMBLL_PowerUpObjHandler_Exit      ; $0DBC25
 
-CODE_0DBC28:
-  JMP SMBLL_PowerUpObjHandler_Draw      ; $0DBC28
+SMBLL_PowerUpObjHandler_GoDraw:
+  JMP SMBLL_PowerUpObjHandler_Draw      ; $0DBC28  same routine as USA $0D:BBF2 (instructions identical; matched through neighbouring names)
 
 SMBLL_Unref_DrawEnemyShiftedX:
   LDA.b $79,x                           ; $0DBC2B
@@ -8998,8 +8998,8 @@ DATA_0DCBFC:
   dw SMBLL_RunSmallPlatform             ; $0DCC2A
   dw SMBLL_RunSmallPlatform             ; $0DCC2C
   dw SMBLL_RunBowser                    ; $0DCC2E
-  dw CODE_0DBBBB                        ; $0DCC30
-  dw CODE_0DB83C                        ; $0DCC32
+  dw SMBLL_PowerUpObjHandler            ; $0DCC30
+  dw SMBLL_VineObjectHandler            ; $0DCC32
   dw SMBLL_NoRunCode                    ; $0DCC34
   dw SMBLL_RunStarFlagObj               ; $0DCC36
   dw SMBLL_JumpspringHandler            ; $0DCC38
@@ -11128,7 +11128,7 @@ CODE_0DDBF5:
   LDA.b $1C,x                           ; $0DDBF5
   CMP.b #$02                            ; $0DDBF7
   BNE CODE_0DDBFE                       ; $0DDBF9
-  JMP CODE_0DDCC8                       ; $0DDBFB
+  JMP SMBLL_HandleEnemyFBallCol_Exit    ; $0DDBFB
 CODE_0DDBFE:
   CMP.b #$2D                            ; $0DDBFE
   BNE CODE_0DDC7C                       ; $0DDC00
@@ -11195,11 +11195,11 @@ CODE_0DDC74:
   BNE CODE_0DDCBC                       ; $0DDC7A
 CODE_0DDC7C:
   CMP.b #$08                            ; $0DDC7C
-  BEQ CODE_0DDCC8                       ; $0DDC7E
+  BEQ SMBLL_HandleEnemyFBallCol_Exit    ; $0DDC7E
   CMP.b #$0C                            ; $0DDC80
-  BEQ CODE_0DDCC8                       ; $0DDC82
+  BEQ SMBLL_HandleEnemyFBallCol_Exit    ; $0DDC82
   CMP.b #$15                            ; $0DDC84
-  BCS CODE_0DDCC8                       ; $0DDC86
+  BCS SMBLL_HandleEnemyFBallCol_Exit    ; $0DDC86
 
 SMBLL_ShellOrBlockDefeat:
   LDA.b $1C,x                           ; $0DDC88  state | $20, points (2, 6 hammer bro, 1 goomba), sound 3
@@ -11234,14 +11234,14 @@ CODE_0DDCB6:
 CODE_0DDCBC:
   JSR SMBLL_SetupFloateyNumber          ; $0DDCBC
   CMP.b #$03                            ; $0DDCBF
-  BEQ CODE_0DDCC8                       ; $0DDCC1
+  BEQ SMBLL_HandleEnemyFBallCol_Exit    ; $0DDCC1
 
 CODE_0DDCC3:
   LDA.b #$03                            ; $0DDCC3
   STA.w $1600                           ; $0DDCC5
 
-CODE_0DDCC8:
-  RTS                                   ; $0DDCC8
+SMBLL_HandleEnemyFBallCol_Exit:
+  RTS                                   ; $0DDCC8  same routine as USA $0D:DCD8 (instructions identical; matched through neighbouring names)
 
 SMBLL_PlayerHammerCollision:
   LDA.b $09                             ; $0DDCC9  hammer vs player box -> reverse hammer, InjurePlayer
@@ -12203,18 +12203,18 @@ CODE_0DE3B5:
   BCC CODE_0DE3C7                       ; $0DE3BD
   LDA.w $070E                           ; $0DE3BF
   BNE CODE_0DE41A                       ; $0DE3C2
-  JMP CODE_0DE417                       ; $0DE3C4
+  JMP SMBLL_PlayerBGCollision_Impede    ; $0DE3C4
 CODE_0DE3C7:
   LDY.b $28                             ; $0DE3C7
   CPY.b #$00                            ; $0DE3C9
-  BNE CODE_0DE417                       ; $0DE3CB
+  BNE SMBLL_PlayerBGCollision_Impede    ; $0DE3CB
   LDY.w $0202                           ; $0DE3CD
   DEY                                   ; $0DE3D0
-  BNE CODE_0DE417                       ; $0DE3D1
+  BNE SMBLL_PlayerBGCollision_Impede    ; $0DE3D1
   CMP.b #$77                            ; $0DE3D3
   BEQ CODE_0DE3DB                       ; $0DE3D5
   CMP.b #$28                            ; $0DE3D7
-  BNE CODE_0DE417                       ; $0DE3D9
+  BNE SMBLL_PlayerBGCollision_Impede    ; $0DE3D9
 CODE_0DE3DB:
   LDA.w $0256                           ; $0DE3DB
   BEQ CODE_0DE3EE                       ; $0DE3DE
@@ -12247,8 +12247,8 @@ CODE_0DE408:
   STA.b $0F                             ; $0DE414
   RTS                                   ; $0DE416
 
-CODE_0DE417:
-  JSR SMBLL_ImpedePlayerMove            ; $0DE417
+SMBLL_PlayerBGCollision_Impede:
+  JSR SMBLL_ImpedePlayerMove            ; $0DE417  same routine as USA $0D:E41A (instructions identical; matched through neighbouring names)
 CODE_0DE41A:
   RTS                                   ; $0DE41A
   incbin "!baserom":$06E41B..$06E41D    ; $0DE41B-$0DE41C (2 bytes)

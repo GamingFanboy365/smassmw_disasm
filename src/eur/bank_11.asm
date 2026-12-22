@@ -570,8 +570,8 @@ CODE_1184F9:
   LDA.b #$04                            ; $118512
   STA.w $022B                           ; $118514
 
-CODE_118517:
-  JSL SMB2_WaitForNMI                   ; $118517
+SMB2_PauseLoop:
+  JSL SMB2_WaitForNMI                   ; $118517  same routine as USA $11:8515 (instructions identical; matched through neighbouring names)
   JSL SMB2_UpdatePauseWindow            ; $11851B
   LDA.b $F8                             ; $11851F
   CMP.b #$30                            ; $118521
@@ -588,7 +588,7 @@ CODE_118531:
   AND.b #$10                            ; $11853B
   BNE CODE_118558                       ; $11853D
   JSR SMB2_TickPauseExitDelay           ; $11853F
-  JMP CODE_118517                       ; $118542
+  JMP SMB2_PauseLoop                    ; $118542
 
 SMB2_TickPauseExitDelay:
   LDA.w $07A2                           ; $118545  $07A3 counts to $20, then $07A2 = 1 (Start may leave pause)

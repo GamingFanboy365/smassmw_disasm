@@ -2010,43 +2010,43 @@ CODE_049509:
   STZ.w $0EF8                           ; $049514
   JSL SMB1_BuildAreaBackground          ; $049517
   JSR SMB1_InitBG2ColumnPtr             ; $04951B
-  JSR CODE_049BE4                       ; $04951E
-  JSR CODE_049BE4                       ; $049521
-  JSR CODE_049BE4                       ; $049524
-  JSR CODE_049BE4                       ; $049527
-  JSR CODE_049BE4                       ; $04952A
-  JSR CODE_049BE4                       ; $04952D
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04951E
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049521
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049524
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049527
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04952A
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04952D
   LDA.b $BA                             ; $049530
   CMP.b #$03                            ; $049532
   BEQ CODE_049589                       ; $049534
-  JSR CODE_049BE4                       ; $049536
-  JSR CODE_049BE4                       ; $049539
-  JSR CODE_049BE4                       ; $04953C
-  JSR CODE_049BE4                       ; $04953F
-  JSR CODE_049BE4                       ; $049542
-  JSR CODE_049BE4                       ; $049545
-  JSR CODE_049BE4                       ; $049548
-  JSR CODE_049BE4                       ; $04954B
-  JSR CODE_049BE4                       ; $04954E
-  JSR CODE_049BE4                       ; $049551
-  JSR CODE_049BE4                       ; $049554
-  JSR CODE_049BE4                       ; $049557
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049536
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049539
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04953C
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04953F
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049542
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049545
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049548
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04954B
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04954E
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049551
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049554
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049557
   LDA.w $0ED1                           ; $04955A
   BEQ CODE_049589                       ; $04955D
-  JSR CODE_049BE4                       ; $04955F
-  JSR CODE_049BE4                       ; $049562
-  JSR CODE_049BE4                       ; $049565
-  JSR CODE_049BE4                       ; $049568
-  JSR CODE_049BE4                       ; $04956B
-  JSR CODE_049BE4                       ; $04956E
-  JSR CODE_049BE4                       ; $049571
-  JSR CODE_049BE4                       ; $049574
-  JSR CODE_049BE4                       ; $049577
-  JSR CODE_049BE4                       ; $04957A
-  JSR CODE_049BE4                       ; $04957D
-  JSR CODE_049BE4                       ; $049580
-  JSR CODE_049BE4                       ; $049583
-  JSR CODE_049BE4                       ; $049586
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04955F
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049562
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049565
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049568
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04956B
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04956E
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049571
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049574
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049577
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04957A
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $04957D
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049580
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049583
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049586
 CODE_049589:
   RTS                                   ; $049589
   incbin "!baserom":$02158A..$021591    ; $04958A-$049590 (7 bytes)
@@ -2471,8 +2471,8 @@ CODE_049B58:
 SMB1_BackgroundColorTask_Exit:
   RTL                                   ; $049B5A  RTL (task skipped while $0E22 set)
 
-CODE_049B5B:
-  PHB                                   ; $049B5B
+SMB1_QueueBG2Columns:
+  PHB                                   ; $049B5B  EUR counterpart of USA $04:9B35 (instruction match 0.92; the code differs; matched through neighbouring names)
   PHK                                   ; $049B5C
   PLB                                   ; $049B5D
   PHX                                   ; $049B5E
@@ -2527,7 +2527,7 @@ CODE_049BAF:
   ASL                                   ; $049BB1
   ASL                                   ; $049BB2
   STA.w $0EF8                           ; $049BB3
-  JSR CODE_049BE4                       ; $049BB6
+  JSR SMB1_CopyBG2ColumnsToVRAMList     ; $049BB6
   PLA                                   ; $049BB9
   PLY                                   ; $049BBA
   PLX                                   ; $049BBB
@@ -2558,8 +2558,8 @@ CODE_049BE1:
   STA.b $01                             ; $049BE1
   RTS                                   ; $049BE3
 
-CODE_049BE4:
-  REP.b #$30                            ; $049BE4
+SMB1_CopyBG2ColumnsToVRAMList:
+  REP.b #$30                            ; $049BE4  EUR counterpart of USA $04:9BBC (instruction match 0.83; the code differs; matched through neighbouring names)
   LDA.w #$0002                          ; $049BE6
   STA.w $0EFA                           ; $049BE9
   LDA.b $BA                             ; $049BEC
@@ -4829,16 +4829,16 @@ CODE_04F2F8:
   STA.b $01                             ; $04F303
   LDA.b #$01                            ; $04F305
   JMP ($0000)                           ; $04F307
-CODE_04F30A:
-  STA.w $0DB0                           ; $04F30A
+SMB1_RetainerScene4Step_00:
+  STA.w $0DB0                           ; $04F30A  same routine as USA $04:F30A (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $04F30D
   STA.w $0DB8                           ; $04F310
   STA.w $0DC8                           ; $04F313
   STA.w $0DCC                           ; $04F316
   STA.w $0DD0                           ; $04F319
   RTS                                   ; $04F31C
-CODE_04F31D:
-  STA.w $0DB0                           ; $04F31D
+SMB1_RetainerScene4Step_01:
+  STA.w $0DB0                           ; $04F31D  same routine as USA $04:F31D (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $04F320
   STA.w $0DB8                           ; $04F323
   STA.w $0DCC                           ; $04F326
@@ -4846,47 +4846,47 @@ CODE_04F31D:
   LDA.b #$09                            ; $04F32C
   STA.w $1600                           ; $04F32E
   RTS                                   ; $04F331
-CODE_04F332:
-  STA.w $0DB0                           ; $04F332
+SMB1_RetainerScene4Step_02:
+  STA.w $0DB0                           ; $04F332  same routine as USA $04:F332 (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $04F335
   STA.w $0DC8                           ; $04F338
   STA.w $0DCC                           ; $04F33B
   STA.w $0DD0                           ; $04F33E
   RTS                                   ; $04F341
-CODE_04F342:
-  STA.w $0DB0                           ; $04F342
+SMB1_RetainerScene4Step_03:
+  STA.w $0DB0                           ; $04F342  same routine as USA $04:F342 (instructions identical; matched through neighbouring names)
   STA.w $0DB4                           ; $04F345
   STA.w $0DC8                           ; $04F348
   STA.w $0DD0                           ; $04F34B
   LDA.b #$09                            ; $04F34E
   STA.w $1600                           ; $04F350
   RTS                                   ; $04F353
-CODE_04F354:
-  STA.w $0DB0                           ; $04F354
+SMB1_RetainerScene4Step_04:
+  STA.w $0DB0                           ; $04F354  same routine as USA $04:F354 (instructions identical; matched through neighbouring names)
   STA.w $0DC8                           ; $04F357
   STA.w $0DCC                           ; $04F35A
   STA.w $0DD0                           ; $04F35D
   RTS                                   ; $04F360
-CODE_04F361:
-  STA.w $0DB0                           ; $04F361
+SMB1_RetainerScene4Step_05:
+  STA.w $0DB0                           ; $04F361  same routine as USA $04:F361 (instructions identical; matched through neighbouring names)
   STA.w $0DC8                           ; $04F364
   STA.w $0DCC                           ; $04F367
   LDA.b #$09                            ; $04F36A
   STA.w $1600                           ; $04F36C
   RTS                                   ; $04F36F
-CODE_04F370:
-  STA.w $0DC8                           ; $04F370
+SMB1_RetainerScene4Step_06:
+  STA.w $0DC8                           ; $04F370  same routine as USA $04:F370 (instructions identical; matched through neighbouring names)
   STA.w $0DCC                           ; $04F373
   STA.w $0DD0                           ; $04F376
   RTS                                   ; $04F379
 DATA_04F37A:
-  dw CODE_04F30A                        ; $04F37A
-  dw CODE_04F31D                        ; $04F37C
-  dw CODE_04F332                        ; $04F37E
-  dw CODE_04F342                        ; $04F380
-  dw CODE_04F354                        ; $04F382
-  dw CODE_04F361                        ; $04F384
-  dw CODE_04F370                        ; $04F386
+  dw SMB1_RetainerScene4Step_00         ; $04F37A
+  dw SMB1_RetainerScene4Step_01         ; $04F37C
+  dw SMB1_RetainerScene4Step_02         ; $04F37E
+  dw SMB1_RetainerScene4Step_03         ; $04F380
+  dw SMB1_RetainerScene4Step_04         ; $04F382
+  dw SMB1_RetainerScene4Step_05         ; $04F384
+  dw SMB1_RetainerScene4Step_06         ; $04F386
 SMB1_RetainerScene4Thresholds:
   incbin "!baserom":$027388..$02738F    ; $04F388-$04F38E (7 bytes)  compared with $0B9F at $04:F2EB for X = 0-5 (loop ends at X = 6); the 7th byte ($BF) is never compared
 SMB1_RetainerScene4Sprites:
@@ -5695,12 +5695,12 @@ CODE_04FA97:
   STA.b $01                             ; $04FAA2
   JMP ($0000)                           ; $04FAA4
 DATA_04FAA7:
-  dw CODE_04FAAF                        ; $04FAA7
-  dw CODE_04FB18                        ; $04FAA9
-  dw CODE_04FB5E                        ; $04FAAB
-  dw CODE_04FB77                        ; $04FAAD
-CODE_04FAAF:
-  LDA.b #$94                            ; $04FAAF
+  dw SMB1_RetainerFrame_00              ; $04FAA7
+  dw SMB1_RetainerFrame_01              ; $04FAA9
+  dw SMB1_RetainerFrame_02              ; $04FAAB
+  dw SMB1_RetainerFrame_03              ; $04FAAD
+SMB1_RetainerFrame_00:
+  LDA.b #$94                            ; $04FAAF  same routine as USA $04:FAAF (instructions identical; matched through neighbouring names)
   STA.w $0958                           ; $04FAB1
   LDA.b #$BB                            ; $04FAB4
   STA.w $0959                           ; $04FAB6
@@ -5742,8 +5742,8 @@ CODE_04FAAF:
   STA.w $0D64                           ; $04FB13
   PLX                                   ; $04FB16
   RTS                                   ; $04FB17
-CODE_04FB18:
-  LDA.b #$9A                            ; $04FB18
+SMB1_RetainerFrame_01:
+  LDA.b #$9A                            ; $04FB18  same routine as USA $04:FB18 (instructions identical; matched through neighbouring names)
   STA.w $0958                           ; $04FB1A
   LDA.b #$BE                            ; $04FB1D
   STA.w $0959                           ; $04FB1F
@@ -5772,8 +5772,8 @@ CODE_04FB18:
   STA.w $0D74                           ; $04FB59
   PLX                                   ; $04FB5C
   RTS                                   ; $04FB5D
-CODE_04FB5E:
-  LDA.b #$9C                            ; $04FB5E
+SMB1_RetainerFrame_02:
+  LDA.b #$9C                            ; $04FB5E  same routine as USA $04:FB5E (instructions identical; matched through neighbouring names)
   STA.w $0958                           ; $04FB60
   LDA.b #$C1                            ; $04FB63
   STA.w $0959                           ; $04FB65
@@ -5783,8 +5783,8 @@ CODE_04FB5E:
   STA.w $095B                           ; $04FB6F
   LDA.b #$02                            ; $04FB72
   STA.w $0D58                           ; $04FB74
-CODE_04FB77:
-  LDA.b #$88                            ; $04FB77
+SMB1_RetainerFrame_03:
+  LDA.b #$88                            ; $04FB77  same routine as USA $04:FB77 (instructions identical; matched through neighbouring names)
   STA.w $0970                           ; $04FB79
   LDA.b #$90                            ; $04FB7C
   STA.w $0974                           ; $04FB7E

@@ -1690,43 +1690,43 @@ CODE_0E910B:
   STZ.w $0EF8                           ; $0E9116
   JSL SMBLL_BuildAreaBackground         ; $0E9119
   JSR SMBLL_InitBG2ColumnPtr            ; $0E911D
-  JSR CODE_0E9A54                       ; $0E9120
-  JSR CODE_0E9A54                       ; $0E9123
-  JSR CODE_0E9A54                       ; $0E9126
-  JSR CODE_0E9A54                       ; $0E9129
-  JSR CODE_0E9A54                       ; $0E912C
-  JSR CODE_0E9A54                       ; $0E912F
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9120
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9123
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9126
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9129
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E912C
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E912F
   LDA.b $BA                             ; $0E9132
   CMP.b #$03                            ; $0E9134
   BEQ CODE_0E918B                       ; $0E9136
-  JSR CODE_0E9A54                       ; $0E9138
-  JSR CODE_0E9A54                       ; $0E913B
-  JSR CODE_0E9A54                       ; $0E913E
-  JSR CODE_0E9A54                       ; $0E9141
-  JSR CODE_0E9A54                       ; $0E9144
-  JSR CODE_0E9A54                       ; $0E9147
-  JSR CODE_0E9A54                       ; $0E914A
-  JSR CODE_0E9A54                       ; $0E914D
-  JSR CODE_0E9A54                       ; $0E9150
-  JSR CODE_0E9A54                       ; $0E9153
-  JSR CODE_0E9A54                       ; $0E9156
-  JSR CODE_0E9A54                       ; $0E9159
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9138
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E913B
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E913E
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9141
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9144
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9147
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E914A
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E914D
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9150
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9153
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9156
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9159
   LDA.w $0ED1                           ; $0E915C
   BEQ CODE_0E918B                       ; $0E915F
-  JSR CODE_0E9A54                       ; $0E9161
-  JSR CODE_0E9A54                       ; $0E9164
-  JSR CODE_0E9A54                       ; $0E9167
-  JSR CODE_0E9A54                       ; $0E916A
-  JSR CODE_0E9A54                       ; $0E916D
-  JSR CODE_0E9A54                       ; $0E9170
-  JSR CODE_0E9A54                       ; $0E9173
-  JSR CODE_0E9A54                       ; $0E9176
-  JSR CODE_0E9A54                       ; $0E9179
-  JSR CODE_0E9A54                       ; $0E917C
-  JSR CODE_0E9A54                       ; $0E917F
-  JSR CODE_0E9A54                       ; $0E9182
-  JSR CODE_0E9A54                       ; $0E9185
-  JSR CODE_0E9A54                       ; $0E9188
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9161
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9164
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9167
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E916A
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E916D
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9170
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9173
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9176
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9179
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E917C
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E917F
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9182
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9185
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9188
 CODE_0E918B:
   RTS                                   ; $0E918B
   incbin "!baserom":$07118C..$071193    ; $0E918C-$0E9192 (7 bytes)
@@ -2160,8 +2160,8 @@ CODE_0E99B9:
 SMBLL_BackgroundColorTask_Exit:
   RTL                                   ; $0E99BB  RTL (task skipped while $0E22 set)
 
-CODE_0E99BC:
-  PHB                                   ; $0E99BC
+SMBLL_QueueBG2Columns:
+  PHB                                   ; $0E99BC  same routine as USA $0E:9970 (instructions identical; matched through neighbouring names)
   PHK                                   ; $0E99BD
   PLB                                   ; $0E99BE
   PHX                                   ; $0E99BF
@@ -2225,7 +2225,7 @@ CODE_0E9A1F:
   ASL                                   ; $0E9A21
   ASL                                   ; $0E9A22
   STA.w $0EF8                           ; $0E9A23
-  JSR CODE_0E9A54                       ; $0E9A26
+  JSR SMBLL_CopyBG2ColumnsToVRAMList    ; $0E9A26
   PLA                                   ; $0E9A29
   PLY                                   ; $0E9A2A
   PLX                                   ; $0E9A2B
@@ -2256,8 +2256,8 @@ CODE_0E9A51:
   STA.b $01                             ; $0E9A51
   RTS                                   ; $0E9A53
 
-CODE_0E9A54:
-  REP.b #$30                            ; $0E9A54
+SMBLL_CopyBG2ColumnsToVRAMList:
+  REP.b #$30                            ; $0E9A54  EUR counterpart of USA $0E:9A06 (instruction match 0.83; the code differs; matched through neighbouring names)
   LDA.w #$0002                          ; $0E9A56
   STA.w $0EFA                           ; $0E9A59
   LDA.b $BA                             ; $0E9A5C

@@ -360,7 +360,7 @@ CODE_14CE26:
   LDA.w $0797,x                         ; $14CE27
   BEQ CODE_14CE32                       ; $14CE2A
   DEC.w $0797,x                         ; $14CE2C
-  JMP CODE_14CEFB                       ; $14CE2F
+  JMP SMB2_BonusSettleReelsNextY        ; $14CE2F
 CODE_14CE32:
   TXA                                   ; $14CE32
   ASL                                   ; $14CE33
@@ -407,7 +407,7 @@ CODE_14CE71:
 CODE_14CE83:
   DEC.w $0792                           ; $14CE83
   BMI CODE_14CE8B                       ; $14CE86
-  JMP CODE_14CEFB                       ; $14CE88
+  JMP SMB2_BonusSettleReelsNextY        ; $14CE88
 CODE_14CE8B:
   LDA.b $38,x                           ; $14CE8B
   CMP.b #$30                            ; $14CE8D
@@ -418,7 +418,7 @@ CODE_14CE92:
   STA.b $38,x                           ; $14CE93
   STA.b $39,x                           ; $14CE95
   CMP.b #$10                            ; $14CE97
-  BCS CODE_14CEFB                       ; $14CE99
+  BCS SMB2_BonusSettleReelsNextY        ; $14CE99
   LDA.b #$10                            ; $14CE9B
   STA.b $38,x                           ; $14CE9D
   STA.b $39,x                           ; $14CE9F
@@ -427,7 +427,7 @@ CODE_14CE92:
   ADC.b #$09                            ; $14CEA4
   AND.b #$1F                            ; $14CEA6
   CMP.b #$02                            ; $14CEA8
-  BCS CODE_14CEFB                       ; $14CEAA
+  BCS SMB2_BonusSettleReelsNextY        ; $14CEAA
   STZ.b $38,x                           ; $14CEAC
   STZ.b $39,x                           ; $14CEAE
   STZ.w $0712                           ; $14CEB0
@@ -474,8 +474,8 @@ CODE_14CEDB:
   STZ.b $29,x                           ; $14CEF7
   STA.b $2F,x                           ; $14CEF9
 
-CODE_14CEFB:
-  TYX                                   ; $14CEFB
+SMB2_BonusSettleReelsNextY:
+  TYX                                   ; $14CEFB  same routine as USA $14:CEF8 (instructions identical; matched through neighbouring names)
 
 SMB2_BonusSettleReelsNext:
   DEX                                   ; $14CEFC  X--, loop
@@ -1652,11 +1652,11 @@ SMB2_RunPauseChoice:
   TAX                                   ; $14DAFB
   JMP (DATA_14DAFF,x)                   ; $14DAFC
 DATA_14DAFF:
-  dw CODE_14DB05                        ; $14DAFF
+  dw SMB2_PauseContinue                 ; $14DAFF
   dw SMB2_PauseSave                     ; $14DB01
   dw SMB2_PauseSaveAndQuit              ; $14DB03
-CODE_14DB05:
-  LDA.w $078F                           ; $14DB05
+SMB2_PauseContinue:
+  LDA.w $078F                           ; $14DB05  EUR counterpart of USA $14:DB02 (instruction match 0.80; the code differs; matched through neighbouring names)
   BNE CODE_14DB11                       ; $14DB08
   LDA.b #$43                            ; $14DB0A
   STA.w $1DE0                           ; $14DB0C

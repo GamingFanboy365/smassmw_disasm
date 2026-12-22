@@ -8425,20 +8425,20 @@ CODE_12BCBF:
   BEQ CODE_12BD1B                       ; $12BCCF
   LDA.b $05                             ; $12BCD1
   AND.b #$04                            ; $12BCD3
-  BEQ CODE_12BCEB                       ; $12BCD5
+  BEQ SMB2_RenderObjectTilePairs        ; $12BCD5
   LDA.b $ED                             ; $12BCD7
   STA.b $08                             ; $12BCD9
   LDA.b $02                             ; $12BCDB
   CMP.b #$01                            ; $12BCDD
-  BNE CODE_12BCEB                       ; $12BCDF
+  BNE SMB2_RenderObjectTilePairs        ; $12BCDF
   LDA.b $01                             ; $12BCE1
   ADC.b #$0F                            ; $12BCE3
   STA.b $01                             ; $12BCE5
   ASL.b $ED                             ; $12BCE7
   ASL.b $ED                             ; $12BCE9
 
-CODE_12BCEB:
-  JSR CODE_12BEA0                       ; $12BCEB
+SMB2_RenderObjectTilePairs:
+  JSR CODE_12BEA0                       ; $12BCEB  EUR counterpart of USA $12:BED6 (instruction match 0.92; the code differs; matched through neighbouring names)
   LDA.b $05                             ; $12BCEE
   AND.b #$04                            ; $12BCF0
   BEQ CODE_12BD1B                       ; $12BCF2
@@ -8679,7 +8679,7 @@ CODE_12BECC:
   LDA.b $0C                             ; $12BECE
   AND.b #$20                            ; $12BED0
   BEQ CODE_12BED7                       ; $12BED2
-  JMP CODE_12BF7E                       ; $12BED4
+  JMP SMB2_DrawObjectSpritePair8        ; $12BED4
 CODE_12BED7:
   LDA.b $0B                             ; $12BED7
   BNE CODE_12BEE0                       ; $12BED9
@@ -8769,8 +8769,8 @@ CODE_12BF37:
 CODE_12BF7D:
   RTS                                   ; $12BF7D
 
-CODE_12BF7E:
-  LDA.b $02                             ; $12BF7E
+SMB2_DrawObjectSpritePair8:
+  LDA.b $02                             ; $12BF7E  same routine as USA $12:C105 (instructions identical; matched through neighbouring names)
   LSR                                   ; $12BF80
   PHP                                   ; $12BF81
   LDA.b $03                             ; $12BF82
@@ -10679,7 +10679,7 @@ CODE_12CDC3:
   LDA.w $0429                           ; $12CDD1
   STA.w $0714                           ; $12CDD4
   LDA.w $9ADD,y                         ; $12CDD7
-  JSR CODE_12CE34                       ; $12CDDA
+  JSR SMB2_SetSpriteXOffset             ; $12CDDA
   JSR SMB2_RenderObjectDefault          ; $12CDDD
   LDA.b $79,x                           ; $12CDE0
   STA.b $09                             ; $12CDE2
@@ -10689,7 +10689,7 @@ CODE_12CDC3:
   STZ.w $0713                           ; $12CDEB
   LDX.b $07                             ; $12CDEE
   LDA.w $9ADE,x                         ; $12CDF0
-  JSR CODE_12CE34                       ; $12CDF3
+  JSR SMB2_SetSpriteXOffset             ; $12CDF3
   LDX.b #$6C                            ; $12CDF6
   JSR CODE_12BEA0                       ; $12CDF8
   DEC.b $09                             ; $12CDFB
@@ -10700,7 +10700,7 @@ CODE_12CDC3:
   STZ.w $0713                           ; $12CE08
   LDX.b $07                             ; $12CE0B
   LDA.w $9ADF,x                         ; $12CE0D
-  JSR CODE_12CE34                       ; $12CE10
+  JSR SMB2_SetSpriteXOffset             ; $12CE10
   LDX.b #$6C                            ; $12CE13
   JSR CODE_12BEA0                       ; $12CE15
   DEC.b $09                             ; $12CE18
@@ -10710,15 +10710,15 @@ CODE_12CDC3:
   STZ.w $0713                           ; $12CE21
   LDX.b $07                             ; $12CE24
   LDA.w $9AE0,x                         ; $12CE26
-  JSR CODE_12CE34                       ; $12CE29
+  JSR SMB2_SetSpriteXOffset             ; $12CE29
   LDX.b #$6C                            ; $12CE2C
   JSR CODE_12BEA0                       ; $12CE2E
 CODE_12CE31:
   LDX.b $12                             ; $12CE31
   RTS                                   ; $12CE33
 
-CODE_12CE34:
-  STZ.b $ED                             ; $12CE34
+SMB2_SetSpriteXOffset:
+  STZ.b $ED                             ; $12CE34  same routine as USA $12:CF55 (instructions identical; matched through neighbouring names)
   REP.b #$20                            ; $12CE36
   AND.w #$00FF                          ; $12CE38
   CMP.w #$0080                          ; $12CE3B
@@ -11025,7 +11025,7 @@ SMB2_RenderType38:
   STA.w $02F8                           ; $12D0BF
   STZ.w $02F9                           ; $12D0C2
   LDX.b #$94                            ; $12D0C5
-  JSR CODE_12BCEB                       ; $12D0C7
+  JSR SMB2_RenderObjectTilePairs        ; $12D0C7
   LDA.b $01                             ; $12D0CA
   CLC                                   ; $12D0CC
   ADC.b #$10                            ; $12D0CD
@@ -11040,7 +11040,7 @@ SMB2_RenderType38:
   STA.w $02F8                           ; $12D0E3
   STZ.w $02F9                           ; $12D0E6
   LDX.b #$94                            ; $12D0E9
-  JMP CODE_12BCEB                       ; $12D0EB
+  JMP SMB2_RenderObjectTilePairs        ; $12D0EB
 SMB2_Table_D1FD:
 ; data, 4 bytes (extent guessed); from read at $12D162
   incbin "!baserom":$0950EE..$0950F2    ; $12D0EE-$12D0F1 (4 bytes)  three 4-byte tables read at $12:D162/$12:D191/$12:D1D7
@@ -11552,7 +11552,7 @@ CODE_12D4DD:
   JSL CODE_15CDDF                       ; $12D4DF
   BCS CODE_12D4EC                       ; $12D4E3
   JSL CODE_15CE17                       ; $12D4E5
-  JSR CODE_12D63F                       ; $12D4E9
+  JSR SMB2_WriteBlinkSpritePair2        ; $12D4E9
 CODE_12D4EC:
   REP.b #$10                            ; $12D4EC
   LDX.w $02F8                           ; $12D4EE
@@ -11713,8 +11713,8 @@ CODE_12D628:
   SEP.b #$10                            ; $12D63C
   RTS                                   ; $12D63E
 
-CODE_12D63F:
-  JSR SMB2_WriteBlinkSpritePair         ; $12D63F
+SMB2_WriteBlinkSpritePair2:
+  JSR SMB2_WriteBlinkSpritePair         ; $12D63F  same routine as USA $12:D73A (instructions identical; matched through neighbouring names)
   JSL CODE_15CE17                       ; $12D642
 
 SMB2_WriteBlinkSpritePair:
@@ -13584,41 +13584,41 @@ SMB2_DrawLargeObject:
   TAX                                   ; $12E46B
   JMP (DATA_12E46F,x)                   ; $12E46C
 DATA_12E46F:
-  dw CODE_12E7F3                        ; $12E46F
-  dw CODE_12E7F3                        ; $12E471
-  dw CODE_12E7F3                        ; $12E473
-  dw CODE_12E7F3                        ; $12E475
-  dw CODE_12E7F3                        ; $12E477
-  dw CODE_12E8A4                        ; $12E479
-  dw CODE_12E8A4                        ; $12E47B
-  dw CODE_12E8A4                        ; $12E47D
-  dw CODE_12EDAB                        ; $12E47F
-  dw CODE_12E99E                        ; $12E481
-  dw CODE_12E962                        ; $12E483
-  dw CODE_12E962                        ; $12E485
-  dw CODE_12EC22                        ; $12E487
+  dw SMB2_LargeObj_00                   ; $12E46F
+  dw SMB2_LargeObj_00                   ; $12E471
+  dw SMB2_LargeObj_00                   ; $12E473
+  dw SMB2_LargeObj_00                   ; $12E475
+  dw SMB2_LargeObj_00                   ; $12E477
+  dw SMB2_LargeObj_05                   ; $12E479
+  dw SMB2_LargeObj_05                   ; $12E47B
+  dw SMB2_LargeObj_05                   ; $12E47D
+  dw SMB2_LargeObj_08                   ; $12E47F
+  dw SMB2_LargeObj_09                   ; $12E481
+  dw SMB2_LargeObj_0A                   ; $12E483
+  dw SMB2_LargeObj_0A                   ; $12E485
+  dw SMB2_LargeObj_0C                   ; $12E487
 
 SMB2_DrawAreaObject0:
   ASL                                   ; $12E489  A = low nibble of an $0x object byte, table SMB2_AreaObj0
   TAX                                   ; $12E48A
   JMP (DATA_12E48E,x)                   ; $12E48B
 DATA_12E48E:
-  dw CODE_12E92B                        ; $12E48E
-  dw CODE_12E92B                        ; $12E490
-  dw CODE_12E92B                        ; $12E492
-  dw CODE_12E92B                        ; $12E494
-  dw CODE_12E92B                        ; $12E496
-  dw CODE_12E92B                        ; $12E498
-  dw CODE_12EB11                        ; $12E49A
-  dw CODE_12EB11                        ; $12E49C
-  dw CODE_12EB11                        ; $12E49E
-  dw CODE_12EF7C                        ; $12E4A0
-  dw CODE_12EF7C                        ; $12E4A2
-  dw CODE_12EF7C                        ; $12E4A4
-  dw CODE_12EB3C                        ; $12E4A6
-  dw CODE_12EB3C                        ; $12E4A8
-  dw CODE_12ED26                        ; $12E4AA
-  dw CODE_12F04A                        ; $12E4AC
+  dw SMB2_AreaObj0_00                   ; $12E48E
+  dw SMB2_AreaObj0_00                   ; $12E490
+  dw SMB2_AreaObj0_00                   ; $12E492
+  dw SMB2_AreaObj0_00                   ; $12E494
+  dw SMB2_AreaObj0_00                   ; $12E496
+  dw SMB2_AreaObj0_00                   ; $12E498
+  dw SMB2_AreaObj0_06                   ; $12E49A
+  dw SMB2_AreaObj0_06                   ; $12E49C
+  dw SMB2_AreaObj0_06                   ; $12E49E
+  dw SMB2_SmallObj_0C                   ; $12E4A0
+  dw SMB2_SmallObj_0C                   ; $12E4A2
+  dw SMB2_SmallObj_0C                   ; $12E4A4
+  dw SMB2_AreaObj0_0C                   ; $12E4A6
+  dw SMB2_AreaObj0_0C                   ; $12E4A8
+  dw SMB2_AreaObj0_0E                   ; $12E4AA
+  dw SMB2_AreaObj0_0F                   ; $12E4AC
 
 SMB2_DrawSmallObject:
   LDA.w $050F                           ; $12E4AE  table by $050F
@@ -13626,22 +13626,22 @@ SMB2_DrawSmallObject:
   TAX                                   ; $12E4B2
   JMP (DATA_12E4B6,x)                   ; $12E4B3
 DATA_12E4B6:
-  dw CODE_12EAD9                        ; $12E4B6
-  dw CODE_12EAF9                        ; $12E4B8
-  dw CODE_12EB89                        ; $12E4BA
-  dw CODE_12E801                        ; $12E4BC
-  dw CODE_12E87A                        ; $12E4BE
-  dw CODE_12EA7B                        ; $12E4C0
-  dw CODE_12EA7B                        ; $12E4C2
-  dw CODE_12EC6D                        ; $12E4C4
-  dw CODE_12EBD0                        ; $12E4C6
-  dw CODE_12EBD0                        ; $12E4C8
-  dw CODE_12F074                        ; $12E4CA
-  dw CODE_12F09B                        ; $12E4CC
-  dw CODE_12EF7C                        ; $12E4CE
-  dw CODE_12EF7C                        ; $12E4D0
-  dw CODE_12EF2D                        ; $12E4D2
-  dw CODE_12EE9A                        ; $12E4D4
+  dw SMB2_SmallObj_00                   ; $12E4B6
+  dw SMB2_SmallObj_01                   ; $12E4B8
+  dw SMB2_SmallObj_02                   ; $12E4BA
+  dw SMB2_SmallObj_03                   ; $12E4BC
+  dw SMB2_SmallObj_04                   ; $12E4BE
+  dw SMB2_SmallObj_05                   ; $12E4C0
+  dw SMB2_SmallObj_05                   ; $12E4C2
+  dw SMB2_SmallObj_07                   ; $12E4C4
+  dw SMB2_SmallObj_08                   ; $12E4C6
+  dw SMB2_SmallObj_08                   ; $12E4C8
+  dw SMB2_SmallObj_0A                   ; $12E4CA
+  dw SMB2_SmallObj_0B                   ; $12E4CC
+  dw SMB2_SmallObj_0C                   ; $12E4CE
+  dw SMB2_SmallObj_0C                   ; $12E4D0
+  dw SMB2_SmallObj_0E                   ; $12E4D2
+  dw SMB2_SmallObj_0F                   ; $12E4D4
 SMB2_Table_E4CC:
 ; data, 2 bytes (extent guessed); from read at $12E58D
   incbin "!baserom":$0964D6..$0964D8    ; $12E4D6-$12E4D7 (2 bytes)  read at $12:E58D (emulator read both bytes)
@@ -14092,16 +14092,16 @@ CODE_12E7E6:
   SEP.b #$20                            ; $12E7ED
   LDA.w $02C6                           ; $12E7EF
   RTS                                   ; $12E7F2
-CODE_12E7F3:
-  LDY.b $E7                             ; $12E7F3
+SMB2_LargeObj_00:
+  LDY.b $E7                             ; $12E7F3  same routine as USA $12:E7E9 (instructions identical; matched through neighbouring names)
 CODE_12E7F5:
   JSR SMB2_PlaceSmallObjectTile         ; $12E7F5
   JSR SMB2_TileCursorRight              ; $12E7F8
   DEC.w $050E                           ; $12E7FB
   BPL CODE_12E7F5                       ; $12E7FE
   RTS                                   ; $12E800
-CODE_12E801:
-  LDA.w $0635                           ; $12E801
+SMB2_SmallObj_03:
+  LDA.w $0635                           ; $12E801  same routine as USA $12:E7F7 (instructions identical; matched through neighbouring names)
   CMP.b #$05                            ; $12E804
   BEQ CODE_12E831                       ; $12E806
   LDY.b $E7                             ; $12E808
@@ -14166,8 +14166,8 @@ CODE_12E869:
   BPL CODE_12E869                       ; $12E873
   JSL SMB2_DrawBGMapSmallObj03          ; $12E875
   RTS                                   ; $12E879
-CODE_12E87A:
-  LDY.b $E7                             ; $12E87A
+SMB2_SmallObj_04:
+  LDY.b $E7                             ; $12E87A  same routine as USA $12:E870 (instructions identical; matched through neighbouring names)
   LDA.b #$52                            ; $12E87C
   STA.b [$01],y                         ; $12E87E
   JSR SMB2_ClearTileFlag                ; $12E880
@@ -14188,8 +14188,8 @@ CODE_12E87A:
 SMB2_DrawBGMapSmallObj04_Near:
   JSL SMB2_DrawBGMapSmallObj04          ; $12E89F
   RTS                                   ; $12E8A3
-CODE_12E8A4:
-  LDA.w $0533                           ; $12E8A4
+SMB2_LargeObj_05:
+  LDA.w $0533                           ; $12E8A4  same routine as USA $12:E89A (instructions identical; matched through neighbouring names)
   CMP.b #$0B                            ; $12E8A7
   BNE CODE_12E8B2                       ; $12E8A9
   LDA.w $0534                           ; $12E8AB
@@ -14265,8 +14265,8 @@ CODE_12E90E:
   BRA CODE_12E90E                       ; $12E928
 CODE_12E92A:
   RTS                                   ; $12E92A
-CODE_12E92B:
-  LDX.w $050F                           ; $12E92B
+SMB2_AreaObj0_00:
+  LDX.w $050F                           ; $12E92B  same routine as USA $12:E921 (instructions identical; matched through neighbouring names)
   CPX.b #$05                            ; $12E92E
   BNE CODE_12E938                       ; $12E930
   LDA.w $0545                           ; $12E932
@@ -14293,8 +14293,8 @@ CODE_12E945:
   STA.b [$01],y                         ; $12E95C
   JSR SMB2_ClearTileFlag                ; $12E95E
   RTS                                   ; $12E961
-CODE_12E962:
-  LDA.w $0635                           ; $12E962
+SMB2_LargeObj_0A:
+  LDA.w $0635                           ; $12E962  same routine as USA $12:E958 (instructions identical; matched through neighbouring names)
   CMP.b #$04                            ; $12E965
   BNE CODE_12E96C                       ; $12E967
   JMP SMB2_LargeObj0A_World5            ; $12E969
@@ -14322,8 +14322,8 @@ CODE_12E992:
   STA.b [$01],y                         ; $12E998
   JSR SMB2_ClearTileFlag                ; $12E99A
   RTS                                   ; $12E99D
-CODE_12E99E:
-  LDA.w $0635                           ; $12E99E
+SMB2_LargeObj_09:
+  LDA.w $0635                           ; $12E99E  same routine as USA $12:E994 (instructions identical; matched through neighbouring names)
   CMP.b #$06                            ; $12E9A1
   BNE CODE_12E9A8                       ; $12E9A3
   JMP SMB2_LargeObj09_World7            ; $12E9A5
@@ -14445,8 +14445,8 @@ CODE_12EA76:
   LDX.b $08                             ; $12EA76
   DEC.b $07                             ; $12EA78
   RTS                                   ; $12EA7A
-CODE_12EA7B:
-  LDA.w $0635                           ; $12EA7B
+SMB2_SmallObj_05:
+  LDA.w $0635                           ; $12EA7B  same routine as USA $12:EA71 (instructions identical; matched through neighbouring names)
   CMP.b #$04                            ; $12EA7E
   BEQ CODE_12EAAB                       ; $12EA80
   LDA.w $050F                           ; $12EA82
@@ -14495,8 +14495,8 @@ CODE_12EAC1:
   BCC CODE_12EAC1                       ; $12EAD6
 CODE_12EAD8:
   RTS                                   ; $12EAD8
-CODE_12EAD9:
-  LDA.w $0533                           ; $12EAD9
+SMB2_SmallObj_00:
+  LDA.w $0533                           ; $12EAD9  same routine as USA $12:EACF (instructions identical; matched through neighbouring names)
   CMP.b #$06                            ; $12EADC
   BNE CODE_12EAF8                       ; $12EADE
   LDA.w $0534                           ; $12EAE0
@@ -14512,8 +14512,8 @@ CODE_12EAD9:
   JSR SMB2_ClearTileFlag                ; $12EAF5
 CODE_12EAF8:
   RTS                                   ; $12EAF8
-CODE_12EAF9:
-  LDA.w $0533                           ; $12EAF9
+SMB2_SmallObj_01:
+  LDA.w $0533                           ; $12EAF9  same routine as USA $12:EAEF (instructions identical; matched through neighbouring names)
   CMP.b #$06                            ; $12EAFC
   BNE CODE_12EB10                       ; $12EAFE
   LDA.w $0534                           ; $12EB00
@@ -14525,8 +14525,8 @@ CODE_12EAF9:
   JSR SMB2_ClearTileFlag                ; $12EB0D
 CODE_12EB10:
   RTS                                   ; $12EB10
-CODE_12EB11:
-  LDY.b $E7                             ; $12EB11
+SMB2_AreaObj0_06:
+  LDY.b $E7                             ; $12EB11  same routine as USA $12:EB07 (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $12EB13
   SEC                                   ; $12EB16
   SBC.b #$06                            ; $12EB17
@@ -14550,8 +14550,8 @@ CODE_12EB2F:
   STA.b [$01],y                         ; $12EB36
   JSR SMB2_ClearTileFlag                ; $12EB38
   RTS                                   ; $12EB3B
-CODE_12EB3C:
-  LDY.b $E7                             ; $12EB3C
+SMB2_AreaObj0_0C:
+  LDY.b $E7                             ; $12EB3C  same routine as USA $12:EB32 (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $12EB3E
   CMP.b #$0D                            ; $12EB41
   BEQ CODE_12EB61                       ; $12EB43
@@ -14589,8 +14589,8 @@ CODE_12EB61:
   BCC CODE_12EB5E                       ; $12EB86
 CODE_12EB88:
   RTS                                   ; $12EB88
-CODE_12EB89:
-  LDY.b $E7                             ; $12EB89
+SMB2_SmallObj_02:
+  LDY.b $E7                             ; $12EB89  same routine as USA $12:EB7F (instructions identical; matched through neighbouring names)
   DEY                                   ; $12EB8B
   JSL SMB2_PatchLeftNeighborTile_Flagged; $12EB8C
   INY                                   ; $12EB90
@@ -14631,8 +14631,8 @@ CODE_12EBC6:
   RTS                                   ; $12EBCD
 CODE_12EBCE:
   STA.b $E7                             ; $12EBCE
-CODE_12EBD0:
-  LDA.w $0533                           ; $12EBD0
+SMB2_SmallObj_08:
+  LDA.w $0533                           ; $12EBD0  same routine as USA $12:EBC6 (instructions identical; matched through neighbouring names)
   CMP.b #$02                            ; $12EBD3
   BEQ CODE_12EBDF                       ; $12EBD5
   CMP.b #$08                            ; $12EBD7
@@ -14675,8 +14675,8 @@ CODE_12EC09:
   BCC CODE_12EBCE                       ; $12EC1F
 CODE_12EC21:
   RTS                                   ; $12EC21
-CODE_12EC22:
-  STZ.b $08                             ; $12EC22
+SMB2_LargeObj_0C:
+  STZ.b $08                             ; $12EC22  same routine as USA $12:EC18 (instructions identical; matched through neighbouring names)
   LDA.w $0635                           ; $12EC24
   CMP.b #$03                            ; $12EC27
   BNE CODE_12EC32                       ; $12EC29
@@ -14712,8 +14712,8 @@ CODE_12EC49:
   CMP.b #$F0                            ; $12EC68
   BCC CODE_12EC30                       ; $12EC6A
   RTS                                   ; $12EC6C
-CODE_12EC6D:
-  LDY.b $E7                             ; $12EC6D
+SMB2_SmallObj_07:
+  LDY.b $E7                             ; $12EC6D  same routine as USA $12:EC63 (instructions identical; matched through neighbouring names)
   STZ.b $08                             ; $12EC6F
   STZ.w $0242                           ; $12EC71
 
@@ -14830,8 +14830,8 @@ CODE_12ED13:
 CODE_12ED22:
   LDA.b #$32                            ; $12ED22
   BRA CODE_12ED13                       ; $12ED24
-CODE_12ED26:
-  RTS                                   ; $12ED26
+SMB2_AreaObj0_0E:
+  RTS                                   ; $12ED26  same routine as USA $12:ED1C (instructions identical; matched through neighbouring names)
 
 SMB2_DrawWideCappedRow:
   LDY.b $E7                             ; $12ED27  caps/middle tiles from $11:B6C3-$11:B6D7 by $050F-$0C, length $050E
@@ -14894,13 +14894,13 @@ CODE_12ED9B:
   JSR SMB2_TileCursorLeft               ; $12EDA7
 CODE_12EDAA:
   RTS                                   ; $12EDAA
-CODE_12EDAB:
-  STZ.w $0242                           ; $12EDAB
+SMB2_LargeObj_08:
+  STZ.w $0242                           ; $12EDAB  same routine as USA $12:EDA1 (instructions identical; matched through neighbouring names)
   STZ.w $0246                           ; $12EDAE
   LDA.w $0635                           ; $12EDB1
   CMP.b #$06                            ; $12EDB4
   BNE CODE_12EDBB                       ; $12EDB6
-  JMP CODE_12F09B                       ; $12EDB8
+  JMP SMB2_SmallObj_0B                  ; $12EDB8
 CODE_12EDBB:
   LDA.w $050E                           ; $12EDBB
   STA.b $07                             ; $12EDBE
@@ -15008,8 +15008,8 @@ SMB2_PickOverlapVariant:
   LDX.b #$02                            ; $12EE97
 CODE_12EE99:
   RTS                                   ; $12EE99
-CODE_12EE9A:
-  STZ.b $07                             ; $12EE9A
+SMB2_SmallObj_0F:
+  STZ.b $07                             ; $12EE9A  same routine as USA $12:EE90 (instructions identical; matched through neighbouring names)
 CODE_12EE9C:
   STZ.w $024A                           ; $12EE9C
 CODE_12EE9F:
@@ -15088,8 +15088,8 @@ CODE_12EF12:
   JSR SMB2_SetTileFlag                  ; $12EF29
 CODE_12EF2C:
   RTS                                   ; $12EF2C
-CODE_12EF2D:
-  LDA.b $E7                             ; $12EF2D
+SMB2_SmallObj_0E:
+  LDA.b $E7                             ; $12EF2D  same routine as USA $12:EF23 (instructions identical; matched through neighbouring names)
   STA.w $0721                           ; $12EF2F
   LDX.b #$00                            ; $12EF32
 CODE_12EF34:
@@ -15132,8 +15132,8 @@ CODE_12EF5A:
   STA.b $E7                             ; $12EF75
   JSL SMB2_DrawSmallObj0EStrip          ; $12EF77
   RTS                                   ; $12EF7B
-CODE_12EF7C:
-  LDY.b $E7                             ; $12EF7C
+SMB2_SmallObj_0C:
+  LDY.b $E7                             ; $12EF7C  same routine as USA $12:EF72 (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $12EF7E
   CMP.b #$09                            ; $12EF81
   BNE CODE_12EF8D                       ; $12EF83
@@ -15236,8 +15236,8 @@ CODE_12F023:
   BCC CODE_12F023                       ; $12F047
 CODE_12F049:
   RTS                                   ; $12F049
-CODE_12F04A:
-  LDX.w $0635                           ; $12F04A
+SMB2_AreaObj0_0F:
+  LDX.w $0635                           ; $12F04A  same routine as USA $12:F040 (instructions identical; matched through neighbouring names)
   LDY.b $E7                             ; $12F04D
   LDA.w $B7AB,x                         ; $12F04F
   STA.b [$01],y                         ; $12F052
@@ -15257,8 +15257,8 @@ CODE_12F057:
   BCC CODE_12F057                       ; $12F071
 CODE_12F073:
   RTS                                   ; $12F073
-CODE_12F074:
-  DEC.b $E7                             ; $12F074
+SMB2_SmallObj_0A:
+  DEC.b $E7                             ; $12F074  same routine as USA $12:F06A (instructions identical; matched through neighbouring names)
   DEC.b $E7                             ; $12F076
   LDX.b #$00                            ; $12F078
 CODE_12F07A:
@@ -15282,8 +15282,8 @@ CODE_12F081:
 CODE_12F09A:
   RTS                                   ; $12F09A
 
-CODE_12F09B:
-  LDY.b $E7                             ; $12F09B
+SMB2_SmallObj_0B:
+  LDY.b $E7                             ; $12F09B  same routine as USA $12:F091 (instructions identical; matched through neighbouring names)
 CODE_12F09D:
   LDA.b #$58                            ; $12F09D
   STA.b [$01],y                         ; $12F09F

@@ -1060,7 +1060,7 @@ CODE_0388EF:
   JMP (DATA_038905,x)                   ; $0388F4
 DATA_0388F7:
   dw SMB1_BridgeCollapse                ; $0388F7
-  dw CODE_0389EA                        ; $0388F9
+  dw SMB1_SetupVictoryMode              ; $0388F9
   dw SMB1_PlayerVictoryWalk             ; $0388FB
   dw SMB1_VictoryPause                  ; $0388FD
   dw SMB1_PrintVictoryMessages          ; $0388FF
@@ -1068,7 +1068,7 @@ DATA_0388F7:
   dw SMB1_PlayerEndWorld                ; $038903
 DATA_038905:
   dw SMB1_BridgeCollapse                ; $038905
-  dw CODE_0389E4                        ; $038907
+  dw SMB1_SetupVictoryModeW8            ; $038907
   dw SMB1_PlayerVictoryWalk             ; $038909
   dw SMB1_EndingChkSmallPlayer          ; $03890B
   dw SMB1_EndingRunUntilBig             ; $03890D
@@ -1177,11 +1177,11 @@ CODE_0389C0:
   INC.w $0772                           ; $0389E0
 CODE_0389E3:
   RTS                                   ; $0389E3
-CODE_0389E4:
-  JSL SMB1_InitEndingVars               ; $0389E4
+SMB1_SetupVictoryModeW8:
+  JSL SMB1_InitEndingVars               ; $0389E4  same routine as USA $03:89D9 (instructions identical; matched through neighbouring names)
   BRA CODE_0389F3                       ; $0389E8
-CODE_0389EA:
-  LDA.w $0B76                           ; $0389EA
+SMB1_SetupVictoryMode:
+  LDA.w $0B76                           ; $0389EA  EUR counterpart of USA $03:89DF (instruction match 0.88; the code differs; matched through neighbouring names)
   BEQ SMB1_QueueRetainerGfx_Near        ; $0389ED
   JSL SMB1_QueueRetainerSceneGfx        ; $0389EF
 CODE_0389F3:
@@ -3351,7 +3351,7 @@ CODE_03A382:
   LDA.b #$01                            ; $03A382
   STA.w $0EFC                           ; $03A384
 CODE_03A387:
-  JSL CODE_049B5B                       ; $03A387
+  JSL SMB1_QueueBG2Columns              ; $03A387
 CODE_03A38B:
   LDA.w $0EEE                           ; $03A38B
   AND.b #$10                            ; $03A38E
@@ -3965,9 +3965,9 @@ DATA_03A876:
   dw SMB1_BrickWithItem                 ; $03A8B2
   dw SMB1_WaterPipe                     ; $03A8B4
   dw SMB1_EmptyBlock                    ; $03A8B6
-  dw CODE_03AC82                        ; $03A8B8
+  dw SMB1_Jumpspring                    ; $03A8B8
   dw SMB1_IntroPipe                     ; $03A8BA
-  dw CODE_03AB91                        ; $03A8BC
+  dw SMB1_FlagpoleObject                ; $03A8BC
   dw SMB1_AxeObj                        ; $03A8BE
   dw SMB1_ChainObj                      ; $03A8C0
   dw SMB1_CastleBridgeObj               ; $03A8C2
@@ -4375,8 +4375,8 @@ CODE_03AB85:
   LDY.b #$00                            ; $03AB8A
   LDA.b #$6B                            ; $03AB8C
   JMP SMB1_RenderUnderPart              ; $03AB8E
-CODE_03AB91:
-  LDA.b #$28                            ; $03AB91
+SMB1_FlagpoleObject:
+  LDA.b #$28                            ; $03AB91  same routine as USA $03:AAE4 (instructions identical; matched through neighbouring names)
   STA.w $06A1                           ; $03AB93
   LDX.b #$01                            ; $03AB96
   LDY.b #$08                            ; $03AB98
@@ -4492,8 +4492,8 @@ CODE_03AC62:
 CODE_03AC7E:
   STX.w $026A                           ; $03AC7E
   RTS                                   ; $03AC81
-CODE_03AC82:
-  JSR SMB1_GetLrgObjAttrib              ; $03AC82
+SMB1_Jumpspring:
+  JSR SMB1_GetLrgObjAttrib              ; $03AC82  EUR counterpart of USA $03:ABD5 (instruction match 0.92; the code differs; matched through neighbouring names)
   JSR SMB1_FindEmptyEnemySlot           ; $03AC85
   BCS CODE_03ACB3                       ; $03AC88
   JSR SMB1_GetAreaObjXPosition          ; $03AC8A
@@ -4967,7 +4967,7 @@ DATA_03AFB8:
   dw SMB1_Vine_AutoClimb                ; $03AFBA
   dw SMB1_SideExitPipeEntry             ; $03AFBC
   dw SMB1_VerticalPipeEntry             ; $03AFBE
-  dw CODE_03B399                        ; $03AFC0
+  dw SMB1_FlagpoleSlide                 ; $03AFC0
   dw SMB1_PlayerEndLevel                ; $03AFC2
   dw SMB1_PlayerLoseLife                ; $03AFC4
   dw SMB1_PlayerEntrance                ; $03AFC6
@@ -5487,8 +5487,8 @@ SMB1_ResetPalStar:
   RTS                                   ; $03B397
 CODE_03B398:
   RTS                                   ; $03B398
-CODE_03B399:
-  LDA.b $25                             ; $03B399
+SMB1_FlagpoleSlide:
+  LDA.b $25                             ; $03B399  same routine as USA $03:B309 (instructions identical; matched through neighbouring names)
   CMP.b #$30                            ; $03B39B
   BNE CODE_03B3B0                       ; $03B39D
   LDA.b #$00                            ; $03B39F
@@ -6279,7 +6279,7 @@ SMB1_FlagpoleRoutine:
   LDA.b $1C,x                           ; $03B98B
   CMP.b #$30                            ; $03B98D
   BEQ CODE_03B994                       ; $03B98F
-  JMP CODE_03BA16                       ; $03B991
+  JMP SMB1_FlagpoleRoutine_Exit         ; $03B991
 CODE_03B994:
   LDA.b $0F                             ; $03B994
   CMP.b #$04                            ; $03B996
@@ -6339,8 +6339,8 @@ CODE_03BA0C:
   JSR SMB1_RelativeEnemyPosition        ; $03BA0F
   JSL SMB1_DrawFlagpoleFlag             ; $03BA12
 
-CODE_03BA16:
-  RTS                                   ; $03BA16
+SMB1_FlagpoleRoutine_Exit:
+  RTS                                   ; $03BA16  same routine as USA $03:B98C (instructions identical; matched through neighbouring names)
   incbin "!baserom":$01BA17..$01BA1B    ; $03BA17-$03BA1A (4 bytes)
 SMB1_JumpspringHandler:
   JSR SMB1_GetEnemyOffscreenBits        ; $03BA1B  $070E animation, $06DB force; B/A pressed boosts, sound 8
@@ -6421,8 +6421,8 @@ CODE_03BAAC:
   STA.w $1603                           ; $03BAB5
   RTS                                   ; $03BAB8
   incbin "!baserom":$01BAB9..$01BABB    ; $03BAB9-$03BABA (2 bytes)
-CODE_03BABB:
-  CPX.b #$09                            ; $03BABB
+SMB1_VineObjectHandler:
+  CPX.b #$09                            ; $03BABB  same routine as USA $03:BA31 (instructions identical; matched through neighbouring names)
   BEQ CODE_03BAC0                       ; $03BABD
   RTS                                   ; $03BABF
 CODE_03BAC0:
@@ -6896,8 +6896,8 @@ CODE_03BE30:
   LDA.b #$02                            ; $03BE35
   STA.w $1603                           ; $03BE37
   RTS                                   ; $03BE3A
-CODE_03BE3B:
-  LDX.b #$09                            ; $03BE3B
+SMB1_PowerUpObjHandler:
+  LDX.b #$09                            ; $03BE3B  same routine as USA $03:BDCB (instructions identical; matched through neighbouring names)
   STX.b $9E                             ; $03BE3D
   LDA.b $32                             ; $03BE3F
   BNE CODE_03BE46                       ; $03BE41
@@ -6906,20 +6906,20 @@ CODE_03BE46:
   ASL                                   ; $03BE46
   BCC CODE_03BE6D                       ; $03BE47
   LDA.w $0747                           ; $03BE49
-  BNE CODE_03BEA0                       ; $03BE4C
+  BNE SMB1_PowerUpObjHandler_GoDraw     ; $03BE4C
   LDA.w $020C                           ; $03BE4E
   BEQ CODE_03BE64                       ; $03BE51
   CMP.b #$03                            ; $03BE53
   BEQ CODE_03BE64                       ; $03BE55
   CMP.b #$02                            ; $03BE57
-  BNE CODE_03BEA0                       ; $03BE59
+  BNE SMB1_PowerUpObjHandler_GoDraw     ; $03BE59
   JSR SMB1_MoveJumpingEnemy             ; $03BE5B
   JSR SMB1_HammerBroBGColl              ; $03BE5E
-  JMP CODE_03BEA0                       ; $03BE61
+  JMP SMB1_PowerUpObjHandler_GoDraw     ; $03BE61
 CODE_03BE64:
   JSR SMB1_MoveNormalEnemy              ; $03BE64
   JSR SMB1_EnemyToBGCollisionDet        ; $03BE67
-  JMP CODE_03BEA0                       ; $03BE6A
+  JMP SMB1_PowerUpObjHandler_GoDraw     ; $03BE6A
 CODE_03BE6D:
   LDA.b $09                             ; $03BE6D
   AND.b #$07                            ; $03BE6F
@@ -6946,11 +6946,11 @@ CODE_03BE7D:
 CODE_03BE97:
   LDA.b $32                             ; $03BE97
   CMP.b #$06                            ; $03BE99
-  BCS CODE_03BEA0                       ; $03BE9B
+  BCS SMB1_PowerUpObjHandler_GoDraw     ; $03BE9B
   JMP SMB1_PowerUpObjHandler_Exit       ; $03BE9D
 
-CODE_03BEA0:
-  JMP SMB1_PowerUpObjHandler_Draw       ; $03BEA0
+SMB1_PowerUpObjHandler_GoDraw:
+  JMP SMB1_PowerUpObjHandler_Draw       ; $03BEA0  same routine as USA $03:BE26 (instructions identical; matched through neighbouring names)
 
 SMB1_Unref_DrawEnemyShiftedX:
   LDA.b $79,x                           ; $03BEA3
@@ -8984,8 +8984,8 @@ DATA_03CD44:
   dw SMB1_RunSmallPlatform              ; $03CD72
   dw SMB1_RunSmallPlatform              ; $03CD74
   dw SMB1_RunBowser                     ; $03CD76
-  dw CODE_03BE3B                        ; $03CD78
-  dw CODE_03BABB                        ; $03CD7A
+  dw SMB1_PowerUpObjHandler             ; $03CD78
+  dw SMB1_VineObjectHandler             ; $03CD7A
   dw SMB1_NoRunCode                     ; $03CD7C
   dw SMB1_RunStarFlagObj                ; $03CD7E
   dw SMB1_JumpspringHandler             ; $03CD80
@@ -11105,7 +11105,7 @@ CODE_03DD3E:
   LDA.b $1C,x                           ; $03DD3E
   CMP.b #$02                            ; $03DD40
   BNE CODE_03DD47                       ; $03DD42
-  JMP CODE_03DE09                       ; $03DD44
+  JMP SMB1_HandleEnemyFBallCol_Exit     ; $03DD44
 CODE_03DD47:
   CMP.b #$2D                            ; $03DD47
   BNE CODE_03DDC5                       ; $03DD49
@@ -11172,11 +11172,11 @@ CODE_03DDBD:
   BNE CODE_03DDFA                       ; $03DDC3
 CODE_03DDC5:
   CMP.b #$08                            ; $03DDC5
-  BEQ CODE_03DE09                       ; $03DDC7
+  BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DDC7
   CMP.b #$0C                            ; $03DDC9
-  BEQ CODE_03DE09                       ; $03DDCB
+  BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DDCB
   CMP.b #$15                            ; $03DDCD
-  BCS CODE_03DE09                       ; $03DDCF
+  BCS SMB1_HandleEnemyFBallCol_Exit     ; $03DDCF
 
 SMB1_ShellOrBlockDefeat:
   LDA.b $1C,x                           ; $03DDD1  state | $20, points (2, 6 hammer bro, 1 goomba), sound 3
@@ -11204,14 +11204,14 @@ CODE_03DDFA:
   JSR SMB1_SetupFloateyNumber           ; $03DDFA
   LDA.w $1600                           ; $03DDFD
   CMP.b #$03                            ; $03DE00
-  BEQ CODE_03DE09                       ; $03DE02
+  BEQ SMB1_HandleEnemyFBallCol_Exit     ; $03DE02
 
 CODE_03DE04:
   LDA.b #$03                            ; $03DE04
   STA.w $1600                           ; $03DE06
 
-CODE_03DE09:
-  RTS                                   ; $03DE09
+SMB1_HandleEnemyFBallCol_Exit:
+  RTS                                   ; $03DE09  same routine as USA $03:DDBD (instructions identical; matched through neighbouring names)
 
 SMB1_PlayerHammerCollision:
   LDA.b $09                             ; $03DE0A  hammer vs player box -> reverse hammer, InjurePlayer
@@ -12140,18 +12140,18 @@ CODE_03E4B3:
   BCC CODE_03E4C5                       ; $03E4BB
   LDA.w $070E                           ; $03E4BD
   BNE CODE_03E518                       ; $03E4C0
-  JMP CODE_03E515                       ; $03E4C2
+  JMP SMB1_PlayerBGCollision_Impede     ; $03E4C2
 CODE_03E4C5:
   LDY.b $28                             ; $03E4C5
   CPY.b #$00                            ; $03E4C7
-  BNE CODE_03E515                       ; $03E4C9
+  BNE SMB1_PlayerBGCollision_Impede     ; $03E4C9
   LDY.w $0202                           ; $03E4CB
   DEY                                   ; $03E4CE
-  BNE CODE_03E515                       ; $03E4CF
+  BNE SMB1_PlayerBGCollision_Impede     ; $03E4CF
   CMP.b #$76                            ; $03E4D1
   BEQ CODE_03E4D9                       ; $03E4D3
   CMP.b #$23                            ; $03E4D5
-  BNE CODE_03E515                       ; $03E4D7
+  BNE SMB1_PlayerBGCollision_Impede     ; $03E4D7
 CODE_03E4D9:
   LDA.w $0256                           ; $03E4D9
   BEQ CODE_03E4EC                       ; $03E4DC
@@ -12184,8 +12184,8 @@ CODE_03E506:
   STA.b $0F                             ; $03E512
   RTS                                   ; $03E514
 
-CODE_03E515:
-  JSR SMB1_ImpedePlayerMove             ; $03E515
+SMB1_PlayerBGCollision_Impede:
+  JSR SMB1_ImpedePlayerMove             ; $03E515  same routine as USA $03:E4C2 (instructions identical; matched through neighbouring names)
 CODE_03E518:
   RTS                                   ; $03E518
   incbin "!baserom":$01E519..$01E51B    ; $03E519-$03E51A (2 bytes)

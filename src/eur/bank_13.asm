@@ -1681,99 +1681,99 @@ SMB2_DrawStream2Object:
   TAX                                   ; $13931C
   JMP (DATA_139320,x)                   ; $13931D
 DATA_139320:
-  dw CODE_1394CF                        ; $139320
-  dw CODE_1394B5                        ; $139322
-  dw CODE_1395AE                        ; $139324
-  dw CODE_13993E                        ; $139326
-  dw CODE_13997C                        ; $139328
-  dw CODE_1399A9                        ; $13932A
-  dw CODE_1399A9                        ; $13932C
-  dw CODE_1399A9                        ; $13932E
-  dw CODE_1399A9                        ; $139330
-  dw CODE_1399A9                        ; $139332
-  dw CODE_1394CF                        ; $139334
-  dw CODE_13993E                        ; $139336
-  dw CODE_13951D                        ; $139338
-  dw CODE_13951D                        ; $13933A
-  dw CODE_139A2A                        ; $13933C
-  dw CODE_139A2A                        ; $13933E
-  dw CODE_139A2A                        ; $139340
-  dw CODE_13951D                        ; $139342
-  dw CODE_13951D                        ; $139344
-  dw CODE_139AA2                        ; $139346
-  dw CODE_1394CF                        ; $139348
-  dw CODE_1394CF                        ; $13934A
-  dw CODE_1394B5                        ; $13934C
-  dw CODE_1399A9                        ; $13934E
-  dw CODE_1399A9                        ; $139350
-  dw CODE_1399A9                        ; $139352
-  dw CODE_1399A9                        ; $139354
-  dw CODE_1399A9                        ; $139356
-  dw CODE_1399A9                        ; $139358
-  dw CODE_1399A9                        ; $13935A
-  dw CODE_1399A9                        ; $13935C
-  dw CODE_1399A9                        ; $13935E
-  dw CODE_1399A9                        ; $139360
-  dw CODE_1399A9                        ; $139362
-  dw CODE_1399A9                        ; $139364
-  dw CODE_1399A9                        ; $139366
-  dw CODE_139AEF                        ; $139368
-  dw CODE_1399A9                        ; $13936A
-  dw CODE_1399A9                        ; $13936C
-  dw CODE_1399A9                        ; $13936E
-  dw CODE_1394B5                        ; $139370
-  dw CODE_1399A9                        ; $139372
-  dw CODE_1399A9                        ; $139374
-  dw CODE_1399A9                        ; $139376
-  dw CODE_1399A9                        ; $139378
-  dw CODE_1399A9                        ; $13937A
-  dw CODE_1399A9                        ; $13937C
-  dw CODE_1399A9                        ; $13937E
-  dw CODE_1395AE                        ; $139380
-  dw CODE_139B34                        ; $139382
-  dw CODE_139B34                        ; $139384
-  dw CODE_139B34                        ; $139386
-  dw CODE_139B34                        ; $139388
-  dw CODE_1399A9                        ; $13938A
-  dw CODE_1399A9                        ; $13938C
-  dw CODE_1399A9                        ; $13938E
-  dw CODE_1394CF                        ; $139390
-  dw CODE_139BA6                        ; $139392
-  dw CODE_139BA6                        ; $139394
-  dw CODE_139BA6                        ; $139396
-  dw CODE_139BA6                        ; $139398
-  dw CODE_1399A9                        ; $13939A
-  dw CODE_1399A9                        ; $13939C
-  dw CODE_139C94                        ; $13939E
-  dw CODE_13993E                        ; $1393A0
-  dw CODE_1394F6                        ; $1393A2
-  dw CODE_1394F6                        ; $1393A4
-  dw CODE_1394F6                        ; $1393A6
-  dw CODE_1394F6                        ; $1393A8
-  dw CODE_1394F6                        ; $1393AA
-  dw CODE_1394F6                        ; $1393AC
-  dw CODE_1399A9                        ; $1393AE
-  dw CODE_1399A9                        ; $1393B0
-  dw CODE_13993E                        ; $1393B2
-  dw CODE_139D38                        ; $1393B4
-  dw CODE_1399A9                        ; $1393B6
-  dw CODE_1399A9                        ; $1393B8
-  dw CODE_1399A9                        ; $1393BA
-  dw CODE_13951D                        ; $1393BC
-  dw CODE_1399A9                        ; $1393BE
-  dw CODE_1399A9                        ; $1393C0
-  dw CODE_1399A9                        ; $1393C2
-  dw CODE_1399A9                        ; $1393C4
-  dw CODE_1399A9                        ; $1393C6
-  dw CODE_1399A9                        ; $1393C8
-  dw CODE_1399A9                        ; $1393CA
-  dw CODE_1399A9                        ; $1393CC
-  dw CODE_1399A9                        ; $1393CE
-  dw CODE_1399A9                        ; $1393D0
-  dw CODE_1399A9                        ; $1393D2
-  dw CODE_1399A9                        ; $1393D4
-  dw CODE_1399A9                        ; $1393D6
-  dw CODE_1399A9                        ; $1393D8
+  dw SMB2_Stream2Obj_00                 ; $139320
+  dw SMB2_Stream2Obj_01                 ; $139322
+  dw SMB2_Stream2Obj_02                 ; $139324
+  dw SMB2_Stream2Obj_03                 ; $139326
+  dw SMB2_Stream2Obj_04                 ; $139328
+  dw SMB2_Stream2Obj_05                 ; $13932A
+  dw SMB2_Stream2Obj_05                 ; $13932C
+  dw SMB2_Stream2Obj_05                 ; $13932E
+  dw SMB2_Stream2Obj_05                 ; $139330
+  dw SMB2_Stream2Obj_05                 ; $139332
+  dw SMB2_Stream2Obj_00                 ; $139334
+  dw SMB2_Stream2Obj_03                 ; $139336
+  dw SMB2_Stream2Obj_0C                 ; $139338
+  dw SMB2_Stream2Obj_0C                 ; $13933A
+  dw SMB2_Stream2Obj_0E                 ; $13933C
+  dw SMB2_Stream2Obj_0E                 ; $13933E
+  dw SMB2_Stream2Obj_0E                 ; $139340
+  dw SMB2_Stream2Obj_0C                 ; $139342
+  dw SMB2_Stream2Obj_0C                 ; $139344
+  dw SMB2_Stream2Obj_13                 ; $139346
+  dw SMB2_Stream2Obj_00                 ; $139348
+  dw SMB2_Stream2Obj_00                 ; $13934A
+  dw SMB2_Stream2Obj_01                 ; $13934C
+  dw SMB2_Stream2Obj_05                 ; $13934E
+  dw SMB2_Stream2Obj_05                 ; $139350
+  dw SMB2_Stream2Obj_05                 ; $139352
+  dw SMB2_Stream2Obj_05                 ; $139354
+  dw SMB2_Stream2Obj_05                 ; $139356
+  dw SMB2_Stream2Obj_05                 ; $139358
+  dw SMB2_Stream2Obj_05                 ; $13935A
+  dw SMB2_Stream2Obj_05                 ; $13935C
+  dw SMB2_Stream2Obj_05                 ; $13935E
+  dw SMB2_Stream2Obj_05                 ; $139360
+  dw SMB2_Stream2Obj_05                 ; $139362
+  dw SMB2_Stream2Obj_05                 ; $139364
+  dw SMB2_Stream2Obj_05                 ; $139366
+  dw SMB2_Stream2Obj_24                 ; $139368
+  dw SMB2_Stream2Obj_05                 ; $13936A
+  dw SMB2_Stream2Obj_05                 ; $13936C
+  dw SMB2_Stream2Obj_05                 ; $13936E
+  dw SMB2_Stream2Obj_01                 ; $139370
+  dw SMB2_Stream2Obj_05                 ; $139372
+  dw SMB2_Stream2Obj_05                 ; $139374
+  dw SMB2_Stream2Obj_05                 ; $139376
+  dw SMB2_Stream2Obj_05                 ; $139378
+  dw SMB2_Stream2Obj_05                 ; $13937A
+  dw SMB2_Stream2Obj_05                 ; $13937C
+  dw SMB2_Stream2Obj_05                 ; $13937E
+  dw SMB2_Stream2Obj_02                 ; $139380
+  dw SMB2_Stream2Obj_31                 ; $139382
+  dw SMB2_Stream2Obj_31                 ; $139384
+  dw SMB2_Stream2Obj_31                 ; $139386
+  dw SMB2_Stream2Obj_31                 ; $139388
+  dw SMB2_Stream2Obj_05                 ; $13938A
+  dw SMB2_Stream2Obj_05                 ; $13938C
+  dw SMB2_Stream2Obj_05                 ; $13938E
+  dw SMB2_Stream2Obj_00                 ; $139390
+  dw SMB2_Stream2Obj_39                 ; $139392
+  dw SMB2_Stream2Obj_39                 ; $139394
+  dw SMB2_Stream2Obj_39                 ; $139396
+  dw SMB2_Stream2Obj_39                 ; $139398
+  dw SMB2_Stream2Obj_05                 ; $13939A
+  dw SMB2_Stream2Obj_05                 ; $13939C
+  dw SMB2_Stream2Obj_3F                 ; $13939E
+  dw SMB2_Stream2Obj_03                 ; $1393A0
+  dw SMB2_Stream2Obj_41                 ; $1393A2
+  dw SMB2_Stream2Obj_41                 ; $1393A4
+  dw SMB2_Stream2Obj_41                 ; $1393A6
+  dw SMB2_Stream2Obj_41                 ; $1393A8
+  dw SMB2_Stream2Obj_41                 ; $1393AA
+  dw SMB2_Stream2Obj_41                 ; $1393AC
+  dw SMB2_Stream2Obj_05                 ; $1393AE
+  dw SMB2_Stream2Obj_05                 ; $1393B0
+  dw SMB2_Stream2Obj_03                 ; $1393B2
+  dw SMB2_Stream2Obj_4A                 ; $1393B4
+  dw SMB2_Stream2Obj_05                 ; $1393B6
+  dw SMB2_Stream2Obj_05                 ; $1393B8
+  dw SMB2_Stream2Obj_05                 ; $1393BA
+  dw SMB2_Stream2Obj_0C                 ; $1393BC
+  dw SMB2_Stream2Obj_05                 ; $1393BE
+  dw SMB2_Stream2Obj_05                 ; $1393C0
+  dw SMB2_Stream2Obj_05                 ; $1393C2
+  dw SMB2_Stream2Obj_05                 ; $1393C4
+  dw SMB2_Stream2Obj_05                 ; $1393C6
+  dw SMB2_Stream2Obj_05                 ; $1393C8
+  dw SMB2_Stream2Obj_05                 ; $1393CA
+  dw SMB2_Stream2Obj_05                 ; $1393CC
+  dw SMB2_Stream2Obj_05                 ; $1393CE
+  dw SMB2_Stream2Obj_05                 ; $1393D0
+  dw SMB2_Stream2Obj_05                 ; $1393D2
+  dw SMB2_Stream2Obj_05                 ; $1393D4
+  dw SMB2_Stream2Obj_05                 ; $1393D6
+  dw SMB2_Stream2Obj_05                 ; $1393D8
 SMB2_Table_93DA:
 ; data, 2 bytes (extent guessed); from read at $1393E6
   incbin "!baserom":$0993DA..$0993DC    ; $1393DA-$1393DB (2 bytes)  read at $13:93E6
@@ -1897,8 +1897,8 @@ CODE_1394B0:
   BRA CODE_139490                       ; $1394B2
 CODE_1394B4:
   RTS                                   ; $1394B4
-CODE_1394B5:
-  LDX.b #$01                            ; $1394B5
+SMB2_Stream2Obj_01:
+  LDX.b #$01                            ; $1394B5  same routine as USA $13:94B5 (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $1394B7
   CLC                                   ; $1394BA
   ADC.b #$10                            ; $1394BB
@@ -1912,8 +1912,8 @@ CODE_1394C6:
   LDA.l DATA_13D464,x                   ; $1394C8
   STA.b [$01],y                         ; $1394CC
   RTS                                   ; $1394CE
-CODE_1394CF:
-  LDX.b #$02                            ; $1394CF
+SMB2_Stream2Obj_00:
+  LDX.b #$02                            ; $1394CF  same routine as USA $13:94CF (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $1394D1
   CLC                                   ; $1394D4
   ADC.b #$10                            ; $1394D5
@@ -1934,8 +1934,8 @@ CODE_1394E0:
   LDA.l DATA_13D469,x                   ; $1394EF
   STA.b [$01],y                         ; $1394F3
   RTS                                   ; $1394F5
-CODE_1394F6:
-  LDX.b #$05                            ; $1394F6
+SMB2_Stream2Obj_41:
+  LDX.b #$05                            ; $1394F6  same routine as USA $13:94F6 (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $1394F8
   CLC                                   ; $1394FB
   ADC.b #$10                            ; $1394FC
@@ -1956,8 +1956,8 @@ CODE_139507:
   LDA.l DATA_13D475,x                   ; $139516
   STA.b [$01],y                         ; $13951A
   RTS                                   ; $13951C
-CODE_13951D:
-  LDX.b #$04                            ; $13951D
+SMB2_Stream2Obj_0C:
+  LDX.b #$04                            ; $13951D  same routine as USA $13:951D (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $13951F
   CLC                                   ; $139522
   ADC.b #$10                            ; $139523
@@ -2044,8 +2044,8 @@ CODE_1395A6:
 CODE_1395A9:
   LDA.l DATA_13D4D3,x                   ; $1395A9
   RTS                                   ; $1395AD
-CODE_1395AE:
-  STZ.b $0F                             ; $1395AE
+SMB2_Stream2Obj_02:
+  STZ.b $0F                             ; $1395AE  same routine as USA $13:95AE (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $1395B0
   CMP.b #$02                            ; $1395B3
   BEQ CODE_1395BB                       ; $1395B5
@@ -2577,8 +2577,8 @@ SMB2_CheckStream2Pattern:
 CODE_13993B:
   INC.b $08                             ; $13993B
   RTS                                   ; $13993D
-CODE_13993E:
-  LDX.b #$03                            ; $13993E
+SMB2_Stream2Obj_03:
+  LDX.b #$03                            ; $13993E  same routine as USA $13:993E (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $139940
   CLC                                   ; $139943
   ADC.b #$10                            ; $139944
@@ -2609,8 +2609,8 @@ CODE_13994F:
   LDA.l DATA_13D485,x                   ; $139975
   STA.b [$01],y                         ; $139979
   RTS                                   ; $13997B
-CODE_13997C:
-  LDY.b $E7                             ; $13997C
+SMB2_Stream2Obj_04:
+  LDY.b $E7                             ; $13997C  same routine as USA $13:997C (instructions identical; matched through neighbouring names)
   LDX.b #$00                            ; $13997E
 CODE_139980:
   LDA.l DATA_13D4DA,x                   ; $139980
@@ -2634,8 +2634,8 @@ CODE_1399A3:
   BRA CODE_139980                       ; $1399A6
 CODE_1399A8:
   RTS                                   ; $1399A8
-CODE_1399A9:
-  LDX.b #$33                            ; $1399A9
+SMB2_Stream2Obj_05:
+  LDX.b #$33                            ; $1399A9  same routine as USA $13:99A9 (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $1399AB
   CLC                                   ; $1399AE
   ADC.b #$10                            ; $1399AF
@@ -2702,8 +2702,8 @@ CODE_1399F7:
   BRA CODE_1399F7                       ; $139A27
 CODE_139A29:
   RTS                                   ; $139A29
-CODE_139A2A:
-  LDA.w $050F                           ; $139A2A
+SMB2_Stream2Obj_0E:
+  LDA.w $050F                           ; $139A2A  same routine as USA $13:9A2A (instructions identical; matched through neighbouring names)
   SEC                                   ; $139A2D
   SBC.b #$0E                            ; $139A2E
   STA.b $0C                             ; $139A30
@@ -2770,8 +2770,8 @@ CODE_139A6D:
   BRA CODE_139A3D                       ; $139A9F
 CODE_139AA1:
   RTS                                   ; $139AA1
-CODE_139AA2:
-  LDY.b $E7                             ; $139AA2
+SMB2_Stream2Obj_13:
+  LDY.b $E7                             ; $139AA2  same routine as USA $13:9AA2 (instructions identical; matched through neighbouring names)
   LDA.b #$03                            ; $139AA4
   STA.b $0F                             ; $139AA6
 CODE_139AA8:
@@ -2817,8 +2817,8 @@ CODE_139ADC:
 CODE_139AEA:
   LDA.l DATA_13D9E8,x                   ; $139AEA
   RTS                                   ; $139AEE
-CODE_139AEF:
-  LDY.b $E7                             ; $139AEF
+SMB2_Stream2Obj_24:
+  LDY.b $E7                             ; $139AEF  same routine as USA $13:9AEF (instructions identical; matched through neighbouring names)
   STY.b $0C                             ; $139AF1
   STZ.b $0D                             ; $139AF3
   STZ.b $0F                             ; $139AF5
@@ -2856,8 +2856,8 @@ CODE_139B27:
 CODE_139B32:
   RTS                                   ; $139B32
   incbin "!baserom":$099B33..$099B34    ; $139B33-$139B33 (1 bytes)
-CODE_139B34:
-  STZ.b $0D                             ; $139B34
+SMB2_Stream2Obj_31:
+  STZ.b $0D                             ; $139B34  same routine as USA $13:9B34 (instructions identical; matched through neighbouring names)
   STZ.b $0E                             ; $139B36
   LDA.w $050F                           ; $139B38
   SEC                                   ; $139B3B
@@ -2913,8 +2913,8 @@ CODE_139B99:
   BRL CODE_139B42                       ; $139BA2
 CODE_139BA5:
   RTS                                   ; $139BA5
-CODE_139BA6:
-  STZ.b $0E                             ; $139BA6
+SMB2_Stream2Obj_39:
+  STZ.b $0E                             ; $139BA6  same routine as USA $13:9BA6 (instructions identical; matched through neighbouring names)
   LDA.w $050F                           ; $139BA8
   SEC                                   ; $139BAB
   SBC.b #$39                            ; $139BAC
@@ -3049,8 +3049,8 @@ CODE_139C87:
   BRA CODE_139C6E                       ; $139C91
 CODE_139C93:
   RTS                                   ; $139C93
-CODE_139C94:
-  LDA.w $0533                           ; $139C94
+SMB2_Stream2Obj_3F:
+  LDA.w $0533                           ; $139C94  same routine as USA $13:9C94 (instructions identical; matched through neighbouring names)
   CMP.b #$0D                            ; $139C97
   BNE CODE_139CAA                       ; $139C99
   LDA.w $0534                           ; $139C9B
@@ -3143,8 +3143,8 @@ CODE_139D31:
   STA.b [$01],y                         ; $139D35
 CODE_139D37:
   RTS                                   ; $139D37
-CODE_139D38:
-  LDY.b $E7                             ; $139D38
+SMB2_Stream2Obj_4A:
+  LDY.b $E7                             ; $139D38  same routine as USA $13:9D38 (instructions identical; matched through neighbouring names)
   LDA.l DATA_13DB5B                     ; $139D3A
   STA.b [$01],y                         ; $139D3E
   JSR SMB2_TileCursorDown_13            ; $139D40
@@ -4248,7 +4248,7 @@ CODE_13E46B:
   BNE CODE_13E484                       ; $13E47A
   LDA.w $051B                           ; $13E47C
   BNE CODE_13E484                       ; $13E47F
-  JSR CODE_13E49D                       ; $13E481
+  JSR SMB2_AreaSpecialPal_00            ; $13E481
 CODE_13E484:
   RTL                                   ; $13E484
 SMB2_RunAreaSpecialPalette_Long:
@@ -4261,16 +4261,16 @@ SMB2_RunAreaSpecialPalette:
   TAX                                   ; $13E48B
   JMP (DATA_13E48F,x)                   ; $13E48C
 DATA_13E48F:
-  dw CODE_13E49D                        ; $13E48F
-  dw CODE_13E49D                        ; $13E491
-  dw CODE_13E4B8                        ; $13E493
-  dw CODE_13E4B8                        ; $13E495
-  dw CODE_13E49D                        ; $13E497
-  dw CODE_13E49D                        ; $13E499
-  dw CODE_13E4CC                        ; $13E49B
+  dw SMB2_AreaSpecialPal_00             ; $13E48F
+  dw SMB2_AreaSpecialPal_00             ; $13E491
+  dw SMB2_AreaSpecialPal_02             ; $13E493
+  dw SMB2_AreaSpecialPal_02             ; $13E495
+  dw SMB2_AreaSpecialPal_00             ; $13E497
+  dw SMB2_AreaSpecialPal_00             ; $13E499
+  dw SMB2_AreaSpecialPal_06             ; $13E49B
 
-CODE_13E49D:
-  REP.b #$20                            ; $13E49D
+SMB2_AreaSpecialPal_00:
+  REP.b #$20                            ; $13E49D  same routine as USA $13:E49D (instructions identical; matched through neighbouring names)
   LDX.b #$00                            ; $13E49F
 CODE_13E4A1:
   LDA.l SMB2_AreaSpecialPal0A,x         ; $13E4A1
@@ -4283,8 +4283,8 @@ CODE_13E4A1:
   BNE CODE_13E4A1                       ; $13E4B3
   SEP.b #$20                            ; $13E4B5
   RTS                                   ; $13E4B7
-CODE_13E4B8:
-  REP.b #$20                            ; $13E4B8
+SMB2_AreaSpecialPal_02:
+  REP.b #$20                            ; $13E4B8  same routine as USA $13:E4B8 (instructions identical; matched through neighbouring names)
   LDX.b #$00                            ; $13E4BA
 CODE_13E4BC:
   LDA.l SMB2_AreaSpecialPal2,x          ; $13E4BC
@@ -4295,8 +4295,8 @@ CODE_13E4BC:
   BNE CODE_13E4BC                       ; $13E4C7
   SEP.b #$20                            ; $13E4C9
   RTS                                   ; $13E4CB
-CODE_13E4CC:
-  REP.b #$20                            ; $13E4CC
+SMB2_AreaSpecialPal_06:
+  REP.b #$20                            ; $13E4CC  same routine as USA $13:E4CC (instructions identical; matched through neighbouring names)
   LDX.b #$00                            ; $13E4CE
 CODE_13E4D0:
   LDA.l SMB2_AreaSpecialPal6,x          ; $13E4D0

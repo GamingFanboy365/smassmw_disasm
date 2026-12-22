@@ -149,7 +149,7 @@ SMBLL_BGObjHandlers:
   dw SMBLL_BGObj_TallColumnToBottomA    ; $0F819C
   dw SMBLL_BGObj_Column5FromTable       ; $0F819E
   dw SMBLL_BGObj_RowStreamByLength      ; $0F81A0
-  dw CODE_0F90A8                        ; $0F81A2
+  dw SMBLL_BGSpecialObj_08              ; $0F81A2
   dw SMBLL_BGObj_TypedShapeB_At0        ; $0F81A4
   dw SMBLL_BGObj_TypedShapeB_At1        ; $0F81A6
   dw SMBLL_BGObj_TypedShapeB_At10       ; $0F81A8
@@ -1741,23 +1741,23 @@ SMBLL_RunBGSpecialObject:
   STA.b $00                             ; $0F8FC4
   JMP ($0000)                           ; $0F8FC6
 DATA_0F8FC9:
-  dw CODE_0F915A                        ; $0F8FC9
-  dw CODE_0F915E                        ; $0F8FCB
-  dw CODE_0F9187                        ; $0F8FCD
-  dw CODE_0F919E                        ; $0F8FCF
-  dw CODE_0F91C2                        ; $0F8FD1
-  dw CODE_0F913D                        ; $0F8FD3
-  dw CODE_0F9103                        ; $0F8FD5
-  dw CODE_0F90E1                        ; $0F8FD7
-  dw CODE_0F90A8                        ; $0F8FD9
-  dw CODE_0F909E                        ; $0F8FDB
-  dw CODE_0F903B                        ; $0F8FDD
-  dw CODE_0F91CB                        ; $0F8FDF
-  dw CODE_0F9013                        ; $0F8FE1
+  dw SMBLL_BGSpecialObj_00              ; $0F8FC9
+  dw SMBLL_BGSpecialObj_01              ; $0F8FCB
+  dw SMBLL_BGSpecialObj_02              ; $0F8FCD
+  dw SMBLL_BGSpecialObj_03              ; $0F8FCF
+  dw SMBLL_BGSpecialObj_04              ; $0F8FD1
+  dw SMBLL_BGSpecialObj_05              ; $0F8FD3
+  dw SMBLL_BGSpecialObj_06              ; $0F8FD5
+  dw SMBLL_BGSpecialObj_07              ; $0F8FD7
+  dw SMBLL_BGSpecialObj_08              ; $0F8FD9
+  dw SMBLL_BGSpecialObj_09              ; $0F8FDB
+  dw SMBLL_BGSpecialObj_0A              ; $0F8FDD
+  dw SMBLL_BGSpecialObj_0B              ; $0F8FDF
+  dw SMBLL_BGSpecialObj_0C              ; $0F8FE1
 SMBLL_BGSpecialObj0CColumns:
   incbin "!baserom":$078FE3..$079013    ; $0F8FE3-$0F9012 (48 bytes)  LL copy of SMB1_BGSpecialObj0CColumns; read at $0F:901B
-CODE_0F9013:
-  LDX.w #$00D0                          ; $0F9013
+SMBLL_BGSpecialObj_0C:
+  LDX.w #$00D0                          ; $0F9013  same routine as USA $0F:900B (instructions identical; matched through neighbouring names)
   LDY.w #$0000                          ; $0F9016
   SEP.b #$20                            ; $0F9019
 CODE_0F901B:
@@ -1771,8 +1771,8 @@ CODE_0F901B:
   RTS                                   ; $0F902A
 SMBLL_BGSpecialObj0ARow:
   incbin "!baserom":$07902B..$07903B    ; $0F902B-$0F903A (16 bytes)  LL copy of SMB1_BGSpecialObj0ARow; read at $0F:904D
-CODE_0F903B:
-  STZ.b $E4                             ; $0F903B
+SMBLL_BGSpecialObj_0A:
+  STZ.b $E4                             ; $0F903B  same routine as USA $0F:9033 (instructions identical; matched through neighbouring names)
 CODE_0F903D:
   LDA.b $E4                             ; $0F903D
   AND.w #$00FF                          ; $0F903F
@@ -1816,14 +1816,14 @@ CODE_0F908B:
   CMP.w #$0008                          ; $0F9098
   BNE CODE_0F903D                       ; $0F909B
   RTS                                   ; $0F909D
-CODE_0F909E:
-  SEP.b #$20                            ; $0F909E
+SMBLL_BGSpecialObj_09:
+  SEP.b #$20                            ; $0F909E  same routine as USA $0F:9096 (instructions identical; matched through neighbouring names)
   LDA.b $F1                             ; $0F90A0
   STA.w $0EDC                           ; $0F90A2
   REP.b #$20                            ; $0F90A5
   RTS                                   ; $0F90A7
-CODE_0F90A8:
-  LDX.w #$0080                          ; $0F90A8
+SMBLL_BGSpecialObj_08:
+  LDX.w #$0080                          ; $0F90A8  same routine as USA $0F:90A0 (instructions identical; matched through neighbouring names)
 CODE_0F90AB:
   LDA.w #$0403                          ; $0F90AB
   STA.l $7ED000,x                       ; $0F90AE
@@ -1846,8 +1846,8 @@ CODE_0F90AB:
   CPX.w #$1000                          ; $0F90DB
   BCC CODE_0F90AB                       ; $0F90DE
   RTS                                   ; $0F90E0
-CODE_0F90E1:
-  LDX.w #$0000                          ; $0F90E1
+SMBLL_BGSpecialObj_07:
+  LDX.w #$0000                          ; $0F90E1  same routine as USA $0F:90D9 (instructions identical; matched through neighbouring names)
   LDA.w #$0202                          ; $0F90E4
 CODE_0F90E7:
   JSR SMBLL_FillBGColumn                ; $0F90E7
@@ -1864,8 +1864,8 @@ CODE_0F90F4:
   BNE CODE_0F90F4                       ; $0F90FC
   RTS                                   ; $0F90FE
   incbin "!baserom":$0790FF..$079103    ; $0F90FF-$0F9102 (4 bytes)
-CODE_0F9103:
-  LDX.w #$0000                          ; $0F9103
+SMBLL_BGSpecialObj_06:
+  LDX.w #$0000                          ; $0F9103  same routine as USA $0F:90FB (instructions identical; matched through neighbouring names)
   SEP.b #$20                            ; $0F9106
 CODE_0F9108:
   LDA.w $90FF                           ; $0F9108
@@ -1891,8 +1891,8 @@ CODE_0F9108:
   BNE CODE_0F9108                       ; $0F9138
   REP.b #$20                            ; $0F913A
   RTS                                   ; $0F913C
-CODE_0F913D:
-  SEP.b #$20                            ; $0F913D
+SMBLL_BGSpecialObj_05:
+  SEP.b #$20                            ; $0F913D  same routine as USA $0F:9135 (instructions identical; matched through neighbouring names)
   LDA.b $5C                             ; $0F913F
   CMP.b #$02                            ; $0F9141
   BEQ CODE_0F9149                       ; $0F9143
@@ -1909,11 +1909,11 @@ CODE_0F914E:
   BNE CODE_0F914E                       ; $0F9155
   REP.b #$20                            ; $0F9157
   RTS                                   ; $0F9159
-CODE_0F915A:
-  INC.w $0EC0                           ; $0F915A
+SMBLL_BGSpecialObj_00:
+  INC.w $0EC0                           ; $0F915A  same routine as USA $0F:9152 (instructions identical; matched through neighbouring names)
   RTS                                   ; $0F915D
-CODE_0F915E:
-  SEP.b #$30                            ; $0F915E
+SMBLL_BGSpecialObj_01:
+  SEP.b #$30                            ; $0F915E  same routine as USA $0F:9156 (instructions identical; matched through neighbouring names)
   LDA.w $075F                           ; $0F9160
   CMP.b #$01                            ; $0F9163
   BNE CODE_0F9171                       ; $0F9165
@@ -1935,15 +1935,15 @@ CODE_0F9180:
   JSL SMB1_InitGradientHDMA             ; $0F9180
   REP.b #$30                            ; $0F9184
   RTS                                   ; $0F9186
-CODE_0F9187:
-  SEP.b #$30                            ; $0F9187
+SMBLL_BGSpecialObj_02:
+  SEP.b #$30                            ; $0F9187  same routine as USA $0F:917F (instructions identical; matched through neighbouring names)
   LDA.b #$02                            ; $0F9189
   JSL SMB1_InitGradientHDMA             ; $0F918B
   REP.b #$30                            ; $0F918F
   RTS                                   ; $0F9191
   incbin "!baserom":$079192..$07919E    ; $0F9192-$0F919D (12 bytes)
-CODE_0F919E:
-  LDX.w #$00D0                          ; $0F919E
+SMBLL_BGSpecialObj_03:
+  LDX.w #$00D0                          ; $0F919E  same routine as USA $0F:9196 (instructions identical; matched through neighbouring names)
   LDY.b $F1                             ; $0F91A1
   LDA.w $9192,y                         ; $0F91A3
 CODE_0F91A6:
@@ -1960,13 +1960,13 @@ CODE_0F91B2:
   LDA.w #$0050                          ; $0F91BB
   JSR SMBLL_FillBGColumn                ; $0F91BE
   RTS                                   ; $0F91C1
-CODE_0F91C2:
-  LDA.b $F1                             ; $0F91C2
+SMBLL_BGSpecialObj_04:
+  LDA.b $F1                             ; $0F91C2  same routine as USA $0F:91BA (instructions identical; matched through neighbouring names)
   STA.b $99                             ; $0F91C4
   JSL SMBLL_LoadGraphicsSet             ; $0F91C6
   RTS                                   ; $0F91CA
-CODE_0F91CB:
-  LDA.b $F1                             ; $0F91CB
+SMBLL_BGSpecialObj_0B:
+  LDA.b $F1                             ; $0F91CB  same routine as USA $0F:91C3 (instructions identical; matched through neighbouring names)
   ORA.w #$0010                          ; $0F91CD
   STA.b $99                             ; $0F91D0
   JSL SMBLL_LoadGraphicsSet             ; $0F91D2
@@ -5004,16 +5004,16 @@ CODE_0FE9B3:
   STA.w $0803,y                         ; $0FE9C6
   DEC.w $0E6E                           ; $0FE9C9
   BEQ CODE_0FE9D1                       ; $0FE9CC
-  JMP CODE_0FEA15                       ; $0FE9CE
+  JMP SMBLL_DrawCoinSparkle_Done        ; $0FE9CE
 CODE_0FE9D1:
   LDA.b #$06                            ; $0FE9D1
   STA.w $0E6E                           ; $0FE9D3
   INC.w $0E6F                           ; $0FE9D6
-  BRA CODE_0FEA15                       ; $0FE9D9
+  BRA SMBLL_DrawCoinSparkle_Done        ; $0FE9D9
 CODE_0FE9DB:
   LDA.w $0E6F                           ; $0FE9DB
   CMP.b #$06                            ; $0FE9DE
-  BCS CODE_0FEA15                       ; $0FE9E0
+  BCS SMBLL_DrawCoinSparkle_Done        ; $0FE9E0
   PHX                                   ; $0FE9E2
   JSR SMBLL_DrawCoinSparkleFrame        ; $0FE9E3
   LDX.w $0E6F                           ; $0FE9E6
@@ -5044,8 +5044,8 @@ CODE_0FE9F2:
 CODE_0FEA14:
   PLX                                   ; $0FEA14
 
-CODE_0FEA15:
-  JMP SMBLL_DrawMiscObject_Exit         ; $0FEA15
+SMBLL_DrawCoinSparkle_Done:
+  JMP SMBLL_DrawMiscObject_Exit         ; $0FEA15  same routine as USA $0F:EA0F (instructions identical; matched through neighbouring names)
 
 SMBLL_DrawMiscObj_RisingSprite:
   LDA.b $09                             ; $0FEA18  state >= 2: tile $2E attr $23 rising 1 px every 2 frames, then the sparkle

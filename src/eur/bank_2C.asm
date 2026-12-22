@@ -3788,20 +3788,20 @@ SMW_ObjTS1_3C:
   JSR SMW_ObjSavePointer                ; $2CC488
   LDX.b #$00                            ; $2CC48B
 
-CODE_2CC48D:
-  LDA.b $00                             ; $2CC48D
+SMW_ObjTS1_3C_RowLoop:
+  LDA.b $00                             ; $2CC48D  same routine as USA $2C:C48D (instructions identical; matched through neighbouring names)
   STA.b $02                             ; $2CC48F
   JSR SMW_ObjSetHighByte1               ; $2CC491
   LDA.l DATA_2CC46F,x                   ; $2CC494
   JSR SMW_ObjStoreTileStepRight         ; $2CC498
-  JMP CODE_2CC4A8                       ; $2CC49B
+  JMP SMW_ObjTS1_3C_NextTile            ; $2CC49B
 CODE_2CC49E:
   JSR SMW_ObjSetHighByte1               ; $2CC49E
   LDA.l DATA_2CC472,x                   ; $2CC4A1
   JSR SMW_ObjStoreTileStepRight         ; $2CC4A5
 
-CODE_2CC4A8:
-  DEC.b $02                             ; $2CC4A8
+SMW_ObjTS1_3C_NextTile:
+  DEC.b $02                             ; $2CC4A8  same routine as USA $2C:C4A8 (instructions identical; matched through neighbouring names)
   BNE CODE_2CC49E                       ; $2CC4AA
   JSR SMW_ObjSetHighByte1               ; $2CC4AC
   LDA.l DATA_2CC475,x                   ; $2CC4AF
@@ -3814,7 +3814,7 @@ CODE_2CC4A8:
   BNE CODE_2CC4C5                       ; $2CC4C1
   LDX.b #$02                            ; $2CC4C3
 CODE_2CC4C5:
-  JMP CODE_2CC48D                       ; $2CC4C5
+  JMP SMW_ObjTS1_3C_RowLoop             ; $2CC4C5
 CODE_2CC4C8:
   RTS                                   ; $2CC4C8
 SMW_ObjTS1_3B:
