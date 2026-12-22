@@ -4,7 +4,8 @@ Every ROM byte falls in exactly one class:
 
   code     decoded as an instruction by the tracer
   table    pointer table found by the tracer or declared in config
-  data     declared in config, or located exactly by tools/disasm/data.py
+  data     declared in config (`data`, or `unused`: content shown to be unused),
+           or located exactly by tools/disasm/data.py
   padding  trailing run (>= 16 bytes) of $FF at the end of a bank, or any
            run of >= 256 identical $00 / $FF bytes that nothing else covers
   probable data whose start code refers to, extent not yet known
@@ -31,6 +32,14 @@ def classify(rom, t, cfg, labels, regions=()):
         if cls[b] == 0:
             cls[b] = 2
     for addr, (length, _k) in cfg.data.items():
+        p = snes_to_pc(addr, n)
+        if p is None:
+            continue
+        for b in range(p, min(p + length, n)):
+            if cls[b] == 0:
+                cls[b] = 3
+    # Confirmed-unused content is understood, so it counts as data.
+    for addr, length, _text in cfg.unused:
         p = snes_to_pc(addr, n)
         if p is None:
             continue
