@@ -15,7 +15,7 @@ org $348000
 ;===========================================================================
 DATA_348000:
 ; data, 6 bytes (extent guessed); from read at $34808E
-  incbin "!baserom":$1A0000..$1A0006    ; $348000-$348005 (6 bytes)
+  incbin "!baserom":$1A0000..$1A0006    ; $348000-$348005 (6 bytes)  read at $34:808E LDA $8000,x, $34:8148 LDA $8006,x; 2 tables; emulator reads every byte
 DATA_348006:
 ; data, 128 bytes (extent guessed); from read at $348148
   incbin "!baserom":$1A0006..$1A0086    ; $348006-$348085 (128 bytes)
@@ -190,7 +190,7 @@ SMW_StripeImage08:
   incbin "!baserom":$1A01E0..$1A0211    ; $3481E0-$348210 (49 bytes)  stripe image, entry $08 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 DATA_348211:
 ; data, 16 bytes (extent guessed); from read at $348427
-  incbin "!baserom":$1A0211..$1A0221    ; $348211-$348220 (16 bytes)
+  incbin "!baserom":$1A0211..$1A0221    ; $348211-$348220 (16 bytes)  overworld free scroll (L/R): step words $8211 and limit words $8221, Y = ($15 & 3)*2 (X axis) or (($15 & $0C) | $10)/2 (Y axis) = 0-$0E, read at $34:8427/$842C/$842F; $8231: 16 frame masks, read at $34:83EA
 DATA_348221:
 ; data, 16 bytes (extent guessed); from read at $34842C
   incbin "!baserom":$1A0221..$1A0231    ; $348221-$348230 (16 bytes)
@@ -483,10 +483,11 @@ SMW_OWFreeScrollStep:
 CODE_34843A:
   SEP.b #$20                            ; $34843A
   RTS                                   ; $34843C
-  incbin "!baserom":$1A043D..$1A04A9    ; $34843D-$3484A8 (108 bytes)
+DATA_34843D:
+  incbin "!baserom":$1A043D..$1A04A9    ; $34843D-$3484A8 (108 bytes)  overworld warp positions: two 27-word tables (X tile $843D with submap in bit 9, Y tile $8473), scanned at $34:8526/$8538 with Y = $34..0 step 2
 DATA_3484A9:
 ; data, 54 bytes (extent guessed); from read at $348552
-  incbin "!baserom":$1A04A9..$1A04DF    ; $3484A9-$3484DE (54 bytes)
+  incbin "!baserom":$1A04A9..$1A04DF    ; $3484A9-$3484DE (54 bytes)  warp destinations: two 27-word tables (X $84A9, Y $84DF), read at $34:8552/$8563 with Y = $1DF6 (the index found at $34:8541)
 DATA_3484DF:
 ; data, 54 bytes (extent guessed); from read at $348563
   incbin "!baserom":$1A04DF..$1A0515    ; $3484DF-$348514 (54 bytes)
@@ -1043,7 +1044,7 @@ CODE_348D73:
   RTS                                   ; $348D7F
 DATA_348D80:
 ; data, 22 bytes (extent guessed); from read at $348E37
-  incbin "!baserom":$1A0D80..$1A0D96    ; $348D80-$348D95 (22 bytes)
+  incbin "!baserom":$1A0D80..$1A0D96    ; $348D80-$348D95 (22 bytes)  read at $34:8E37 CMP $8D80,y, $34:8E4D LDA $8D96,x; 2 tables, each to the next table; emulator reads 1 of 29 bytes
 DATA_348D96:
 ; data, 7 bytes (extent guessed); from read at $348E4D
   incbin "!baserom":$1A0D96..$1A0D9D    ; $348D96-$348D9C (7 bytes)
@@ -1404,7 +1405,8 @@ CODE_349060:
   PLY                                   ; $349061
   PLX                                   ; $349062
   RTS                                   ; $349063
-  incbin "!baserom":$1A1064..$1A106C    ; $349064-$34906B (8 bytes)
+DATA_349064:
+  incbin "!baserom":$1A1064..$1A106C    ; $349064-$34906B (8 bytes)  read at $34:92DE ADC $9064,y, $34:95A9 ADC $9064,y; table; emulator reads every byte
 DATA_34906C:
   incbin "!baserom":$1A106C..$1A1070    ; $34906C-$34906F (4 bytes)  read at $34:9221 indexed by $0DD5-1 (0-3)
 DATA_349070:
@@ -1420,7 +1422,9 @@ DATA_349092:
   incbin "!baserom":$1A1092..$1A10D6    ; $349092-$3490D5 (68 bytes)  read at $34:9378, parallel to the next table (same X)
 DATA_3490D6:
   incbin "!baserom":$1A10D6..$1A111A    ; $3490D6-$349119 (68 bytes)  read at $34:9368
-  incbin "!baserom":$1A111A..$1A112C    ; $34911A-$34912B (18 bytes)
+DATA_34911A:
+  incbin "!baserom":$1A111A..$1A1124    ; $34911A-$349123 (10 bytes)  per warp tile (X = 9..0, the SMW_OWWarpTiles scan at $34:9321), read at $34:935B
+  incbin "!baserom":$1A1124..$1A112C    ; $349124-$34912B (8 bytes)
 SMW_OWProcess_03:
   STZ.w $0DD8                           ; $34912C
   LDY.w $0EF7                           ; $34912F
@@ -1800,7 +1804,8 @@ CODE_3493E6:
 
 SMW_OWCenterCameraJmp:
   JMP SMW_OWCenterCamera                ; $34941D
-  incbin "!baserom":$1A1420..$1A1469    ; $349420-$349468 (73 bytes)
+DATA_349420:
+  incbin "!baserom":$1A1420..$1A1469    ; $349420-$349468 (73 bytes)  read at $34:94B7 LDA $9420,x, $34:94ED LDA $9420,x, $34:9622 CMP $9432,x, $34:96D4 LDA $942A,y and 8 more; 8 tables, each to the next table; emulator reads 35 of 73 bytes
 
 SMW_OWProcess_04:
   LDA.w $0DD8                           ; $349469
@@ -2465,7 +2470,8 @@ CODE_349955:
   STA.w $1EA2,x                         ; $34996A
   SEP.b #$30                            ; $34996D
   RTS                                   ; $34996F
-  incbin "!baserom":$1A1970..$1A1A30    ; $349970-$349A2F (192 bytes)
+DATA_349970:
+  incbin "!baserom":$1A1970..$1A1A30    ; $349970-$349A2F (192 bytes)  overworld pipe/star connections: 14 source records of 5 bytes (Y word, X word, submap) $9970, 14 destination records $99B6 (Y = $41..0 step 5 at $34:9A4E-$9A72), 14 tile position pairs $99FC (Y = $1A..0 step 2 at $34:9A7D/$9A86), camera X/Y word pairs $9A18 (Y = (n-1)*4, 6 entries) at $34:9AC0/$9AC7
 
 SMW_OWCheckSubmapWarp:
   REP.b #$20                            ; $349A30  $13C3 = submap; player position vs table $349970/$349972
@@ -2752,7 +2758,17 @@ CODE_349E9F:
 CODE_349EA2:
   SEP.b #$20                            ; $349EA2
   JMP SMW_OWSetGameMode0B               ; $349EA4
-  incbin "!baserom":$1A1EA7..$1A1EB3    ; $349EA7-$349EB2 (12 bytes)
+
+SMW_Unref_SplitTens:
+  LDY.b #$00                            ; $349EA7
+CODE_349EA9:
+  CMP.b #$0A                            ; $349EA9
+  BCC CODE_349EB2                       ; $349EAB
+  SBC.b #$0A                            ; $349EAD
+  INY                                   ; $349EAF
+  BRA CODE_349EA9                       ; $349EB0
+CODE_349EB2:
+  RTS                                   ; $349EB2
 SMW_OWPathTileA:
   incbin "!baserom":$1A1EB3..$1A1F55    ; $349EB3-$349F54 (162 bytes)  81 words, read at $34:9731 indexed by (path tile-1)*2, parallel to SMW_OWPathTileB
 SMW_OWPathTileB:
@@ -2780,7 +2796,7 @@ SMW_OWTilemapPropRLE:
   incbin "!baserom":$1A402B..$1A5678    ; $34C02B-$34D677 (5709 bytes)  RLE decoded by SMW_OWDecodeRLE from $34:DC8C to odd bytes of $7F4000 until X = $4000; ends at $34:D678 (next known table)
 DATA_34D678:
 ; data, 113 bytes (extent guessed); from read at $34D841
-  incbin "!baserom":$1A5678..$1A56E9    ; $34D678-$34D6E8 (113 bytes)
+  incbin "!baserom":$1A5678..$1A56E9    ; $34D678-$34D6E8 (113 bytes)  read at $34:D841 LDA $34D678,x; table, each to the next table; emulator reads 92 of 113 bytes
 
 SMW_OWBuildInitialTilemaps:
   REP.b #$30                            ; $34D6E9  layer 1 strips over 512 px ($1C/$47 steps), then DMA ch1 from $34DAB3 to VRAM $3000
@@ -3012,7 +3028,7 @@ SMW_OWLoadLayer1Map:
   RTL                                   ; $34DAB2
 DATA_34DAB3:
 ; data, 7 bytes (extent guessed); from read at $34D750
-  incbin "!baserom":$1A5AB3..$1A5ABA    ; $34DAB3-$34DAB9 (7 bytes)
+  incbin "!baserom":$1A5AB3..$1A5ABA    ; $34DAB3-$34DAB9 (7 bytes)  read at $34:D750 LDA $34DAB3,x; table; emulator reads every byte
 
 SMW_OWDecodeRLE:
   SEP.b #$20                            ; $34DABA  [$00],y: bit 7 = run, else literal; bytes to $7F4000,x step 2 until $0E
@@ -3061,7 +3077,8 @@ DATA_34DAF8:
   dw SMW_OWSwitch_05                    ; $34DB02
   dw SMW_OWSwitch_00                    ; $34DB04
   dw SMW_OWSwitch_07                    ; $34DB06
-  incbin "!baserom":$1A5B08..$1A5B18    ; $34DB08-$34DB17 (16 bytes)
+DATA_34DB08:
+  incbin "!baserom":$1A5B08..$1A5B18    ; $34DB08-$34DB17 (16 bytes)  read at $34:DB21 ADC $DB08,x, $34:DB28 SBC $DB0C,x, $34:DB2B EOR $DB08,x, $34:DB34 ADC $DB10,x and 4 more; 4 tables, each to the next table; not read in the emulator runs
 SMW_OWSwitch_00:
   REP.b #$20                            ; $34DB18
   LDX.w $1B8C                           ; $34DB1A
@@ -3396,7 +3413,7 @@ DATA_34E35B:
   incbin "!baserom":$1A635B..$1A644B    ; $34E35B-$34E44A (240 bytes)
 DATA_34E44B:
 ; data, 8 bytes (extent guessed); from read at $34DA5F
-  incbin "!baserom":$1A644B..$1A6453    ; $34E44B-$34E452 (8 bytes)
+  incbin "!baserom":$1A644B..$1A6453    ; $34E44B-$34E452 (8 bytes)  read at $34:DA5F AND $34E44B,x, $34:E463 AND $34E44B,x, $34:E614 AND $34E44B,x, $34:EA17 ORA $34E44B,x; table; emulator reads every byte
 
 SMW_OWApplyEventTilemapIfSet:
   SEP.b #$30                            ; $34E453  event $0F flag in $1F02 set -> its layer 1 tiles
@@ -3572,7 +3589,7 @@ DATA_34E577:
   dw SMW_OWEvent_07                     ; $34E585
 DATA_34E587:
 ; data, 32 bytes (extent guessed); from read at $34EEC8
-  incbin "!baserom":$1A6587..$1A65A7    ; $34E587-$34E5A6 (32 bytes)
+  incbin "!baserom":$1A6587..$1A65A7    ; $34E587-$34E5A6 (32 bytes)  read at $34:E61C LDA $E5E6,x, $34:E67B CMP $34E5D6,x, $34:E69B LDA $34E5B6,x, $34:E6A7 CMP $34E5A7,x and 3 more; 7 tables, each to the next table; not read in the emulator runs
 DATA_34E5A7:
 ; data, 5 bytes (extent guessed); from read at $34E6A7
   incbin "!baserom":$1A65A7..$1A65AC    ; $34E5A7-$34E5AB (5 bytes)
@@ -4198,7 +4215,8 @@ CODE_34EB48:
   DEC.b $8A                             ; $34EB4F
   BNE CODE_34EB48                       ; $34EB51
   JMP SMW_OWSetupPaletteFadeQueue       ; $34EB53
-  incbin "!baserom":$1A6B56..$1A6BEB    ; $34EB56-$34EBEA (149 bytes)
+DATA_34EB56:
+  incbin "!baserom":$1A6B56..$1A6BEB    ; $34EB56-$34EBEA (149 bytes)  overworld event dust-cloud OAM: X offsets $EB56, Y offsets $EB82, attributes $EBAE (11 frames x 4 tiles, X = frame*4 at $34:EC37/$EC40/$EC4B), tile per frame $EBDA (X = A>>2 at $34:EC0A) and $EBE1 (Y = A>>2 at $34:EC26)
 SMW_OWEvent_01:
   DEC.w $1B84                           ; $34EBEB
   BPL CODE_34EBF4                       ; $34EBEE
@@ -4324,7 +4342,8 @@ CODE_34ECA8:
   LDA.b #$1C                            ; $34ECCD
   STA.w $1B84                           ; $34ECCF
   RTS                                   ; $34ECD2
-  incbin "!baserom":$1A6CD3..$1A6D83    ; $34ECD3-$34ED82 (176 bytes)
+DATA_34ECD3:
+  incbin "!baserom":$1A6CD3..$1A6D83    ; $34ECD3-$34ED82 (176 bytes)  22 overworld event tiles of 8 bytes (4 tilemap words): [$0A] = $34:ECD3 set at $34:EDD6, Y = $0E*8 with $0E = the matching index in $34:DA1D (X = $15..0 at $34:EDA2), read at $34:EDFF+
 
 SMW_OWFindEventMap16Tile:
   LDA.b #$7E                            ; $34ED83  Map16 at event $1DEA's position ($34D85D) vs table $34DA1D
@@ -4444,7 +4463,8 @@ SMW_OWTerminateStripe:
   STA.l $7F837B                         ; $34EE73
   SEP.b #$30                            ; $34EE77
   RTS                                   ; $34EE79
-  incbin "!baserom":$1A6E7A..$1A6EAA    ; $34EE7A-$34EEA9 (48 bytes)
+DATA_34EE7A:
+  incbin "!baserom":$1A6E7A..$1A6EAA    ; $34EE7A-$34EEA9 (48 bytes)  6 overworld tiles of 8 bytes (4 tilemap words): [$0A] = $34:EE7A set at $34:EEBB, Y = $13D0*8, read at $34:EF03+
 
 SMW_OWBuildEventTileStripe:
   SEP.b #$30                            ; $34EEAA  tiles from $34EE7A by $13D1 into the $7F837D stripe
@@ -4518,10 +4538,12 @@ CODE_34EF38:
   LDY.w #$0028                          ; $34EF38
 CODE_34EF3B:
   JMP SMW_OWFindEventMap16Tile_StripeTile; $34EF3B
-  incbin "!baserom":$1A6F3E..$1A7253    ; $34EF3E-$34F252 (789 bytes)
+  incbin "!baserom":$1A6F3E..$1A7200    ; $34EF3E-$34F1FF (706 bytes)
+DATA_34F200:
+  incbin "!baserom":$1A7200..$1A7253    ; $34F200-$34F252 (83 bytes)  read at $34:F425 LDA $F200,x; table; emulator reads every byte
 DATA_34F253:
 ; data, 8 bytes (extent guessed); from read at $34F2AE
-  incbin "!baserom":$1A7253..$1A725B    ; $34F253-$34F25A (8 bytes)
+  incbin "!baserom":$1A7253..$1A725B    ; $34F253-$34F25A (8 bytes)  read at $34:F2AE LDA $F253,y, $34:F2B5 LDA $F25B,y, $34:F425 LDA $F200,x; 2 tables, each to the next table; emulator reads 1 of 16 bytes
 DATA_34F25B:
 ; data, 8 bytes (extent guessed); from read at $34F2B5
   incbin "!baserom":$1A725B..$1A7263    ; $34F25B-$34F262 (8 bytes)
@@ -4822,7 +4844,8 @@ CODE_34F473:
   JMP SMW_OWEnableWindowHDMA            ; $34F48A
 SMW_StripeImage09:
   incbin "!baserom":$1A748D..$1A74A6    ; $34F48D-$34F4A5 (25 bytes)  stripe image, entry $09 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
-  incbin "!baserom":$1A74A6..$1A7507    ; $34F4A6-$34F506 (97 bytes)
+DATA_34F4A6:
+  incbin "!baserom":$1A74A6..$1A7507    ; $34F4A6-$34F506 (97 bytes)  read at $34:F595 LDA $F4A6,y, $34:F5D6 LDA $F4F7,y, $34:F5DD LDA $F4FB,y, $34:F5E4 LDA $F4FF,y and 1 more; 5 tables, each to the next table; not read in the emulator runs
 SMW_OWLivesExchange:
   LDA.w $0DA6                           ; $34F507  prompt 3: A/B moves lives between $0DB4/$0DB5, Start closes
   ORA.w $0DA7                           ; $34F50A
@@ -4951,10 +4974,11 @@ CODE_34F60E:
   TYA                                   ; $34F613
   STA.l $7F839F,x                       ; $34F614
   RTS                                   ; $34F618
-  incbin "!baserom":$1A7619..$1A7659    ; $34F619-$34F658 (64 bytes)
+DATA_34F619:
+  incbin "!baserom":$1A7619..$1A7659    ; $34F619-$34F658 (64 bytes)  read at $34:F670 LDA $F60A,y, $34:F683 LDA $F60B,y, $34:F689 LDA $F60C,y, $34:F68F LDA $F60D,y and 3 more; 2 tables; emulator reads every byte
 DATA_34F659:
 ; data, 16 bytes (extent guessed); from read at $34F6AF
-  incbin "!baserom":$1A7659..$1A7669    ; $34F659-$34F668 (16 bytes)
+  incbin "!baserom":$1A7659..$1A7669    ; $34F659-$34F668 (16 bytes)  read at $34:F695 LDA $F60E,y, $34:F6AF LDA $F659,x, $34:FD8A ADC $F640,y, $34:FD92 ADC $F646,y; table; emulator reads every byte
 
 SMW_InitOWSprites:
   PHB                                   ; $34F669  $0DE8-$0EB5 sprite tables
@@ -5008,7 +5032,7 @@ CODE_34F6B2:
   RTL                                   ; $34F6C3
 DATA_34F6C4:
 ; data, 8 bytes (extent guessed); from read at $34F774
-  incbin "!baserom":$1A76C4..$1A76CC    ; $34F6C4-$34F6CB (8 bytes)
+  incbin "!baserom":$1A76C4..$1A76CC    ; $34F6C4-$34F6CB (8 bytes)  read at $33:E004 LDA $34F6EC,x, $33:E00B LDA $34F6F4,x, $34:F719 LDA $F6EC,x, $34:F71F LDY $F6F4,x and 3 more; 5 tables, each to the next table; emulator reads 23 of 56 bytes
 DATA_34F6CC:
 ; data, 16 bytes (extent guessed); from read at $34F782
   incbin "!baserom":$1A76CC..$1A76DC    ; $34F6CC-$34F6DB (16 bytes)
@@ -5170,7 +5194,8 @@ CODE_34F819:
   BPL CODE_34F7F5                       ; $34F81A
 SMW_OWSpr_00:
   RTS                                   ; $34F81C
-  incbin "!baserom":$1A781D..$1A7847    ; $34F81D-$34F846 (42 bytes)
+DATA_34F81D:
+  incbin "!baserom":$1A781D..$1A7847    ; $34F81D-$34F846 (42 bytes)  read at $34:F873 LDA $F81C,y, $34:FAFB LDY $F837,x, $34:FC7A LDY $F837,x, $34:FCE0 LDY $F837,x and 2 more; 2 tables, each to the next table; emulator reads 14 of 42 bytes
 
 SMW_RunOWSprite:
   JSR SMW_OWSprCheckVisible             ; $34F847  JSL SMW_JumpEngine on $0DE5,x
@@ -5219,7 +5244,8 @@ CODE_34F897:
   LDA.b #$01                            ; $34F897
 CODE_34F899:
   RTS                                   ; $34F899
-  incbin "!baserom":$1A789A..$1A78C0    ; $34F89A-$34F8BF (38 bytes)
+DATA_34F89A:
+  incbin "!baserom":$1A789A..$1A78C0    ; $34F89A-$34F8BF (38 bytes)  read at $34:F8E1 ADC $F89A,x, $34:F8ED ADC $F8A2,x, $34:F926 ADC $F8BA,y, $34:F92C CMP $F8BE,y and 6 more; 7 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_01:
   JSR SMW_OWSprApplySpeeds              ; $34F8C0
   CLC                                   ; $34F8C3
@@ -5333,7 +5359,8 @@ CODE_34F98C:
   STA.w $0E95,x                         ; $34F998
 CODE_34F99B:
   RTS                                   ; $34F99B
-  incbin "!baserom":$1A799C..$1A79AC    ; $34F99C-$34F9AB (16 bytes)
+DATA_34F99C:
+  incbin "!baserom":$1A799C..$1A79AC    ; $34F99C-$34F9AB (16 bytes)  read at $34:F9FB LDA $F9A0,y, $34:FA03 LDA $F9A4,y, $34:FA0F LDA $F9A8,y, $34:FA1B LDA $F99C,y; 4 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_02:
   CLC                                   ; $34F9AC
   JSR SMW_OWSprDrawWithHeight           ; $34F9AD
@@ -5396,7 +5423,8 @@ CODE_34FA1B:
   LDA.w $F99C,y                         ; $34FA1B
   CLC                                   ; $34FA1E
   JMP SMW_OWSprWriteOAMAt0DDF           ; $34FA1F
-  incbin "!baserom":$1A7A22..$1A7A32    ; $34FA22-$34FA31 (16 bytes)
+DATA_34FA22:
+  incbin "!baserom":$1A7A22..$1A7A32    ; $34FA22-$34FA31 (16 bytes)  read at $34:FA42 LDA $FA22,y, $34:FA48 LDA $FA25,y, $34:FA4E LDA $FA28,y, $34:FA54 LDA $FA2B,y and 1 more; 5 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_03:
   LDA.w $0DF5,x                         ; $34FA32
   BNE CODE_34FA77                       ; $34FA35
@@ -5587,7 +5615,7 @@ CODE_34FB78:
   RTS                                   ; $34FB78
 DATA_34FB79:
 ; data, 19 bytes (extent guessed); from read at $348EDA
-  incbin "!baserom":$1A7B79..$1A7B8C    ; $34FB79-$34FB8B (19 bytes)
+  incbin "!baserom":$1A7B79..$1A7B8C    ; $34FB79-$34FB8B (19 bytes)  read at $34:8EDA LDA $FB79,x, $34:FBA2 AND $FB79,y, $34:FBA7 LDA $FB7C,y, $34:FBAD LDA $FB7F,y and 4 more; 7 tables, each to the next table; not read in the emulator runs
 SMW_OWSpr_06:
   LDA.w $0DF5,x                         ; $34FB8C
   BNE CODE_34FBCC                       ; $34FB8F
@@ -5647,7 +5675,8 @@ CODE_34FC00:
   STA.w $0EF7                           ; $34FC0E
 CODE_34FC11:
   RTS                                   ; $34FC11
-  incbin "!baserom":$1A7C12..$1A7C3A    ; $34FC12-$34FC39 (40 bytes)
+DATA_34FC12:
+  incbin "!baserom":$1A7C12..$1A7C3A    ; $34FC12-$34FC39 (40 bytes)  read at $34:FC45 LDA $FC12,y, $34:FC4B LDA $FC13,y, $34:FC51 LDA $FC16,y, $34:FC57 LDA $FC17,y and 2 more; 6 tables, each to the next table; emulator reads 36 of 40 bytes
 
 SMW_OWSpr_07:
   LDA.w $0DD6                           ; $34FC3A  executed in the emulator, not reached by the static trace (gameplay checks)
@@ -5758,10 +5787,11 @@ CODE_34FCE3:
   DEC.b $04                             ; $34FCF9
   BNE CODE_34FCE3                       ; $34FCFB
   RTS                                   ; $34FCFD
-  incbin "!baserom":$1A7CFE..$1A7D16    ; $34FCFE-$34FD15 (24 bytes)
+DATA_34FCFE:
+  incbin "!baserom":$1A7CFE..$1A7D16    ; $34FCFE-$34FD15 (24 bytes)  read at $34:FD4D ADC $FD04,y, $34:FD53 CMP $FD0E,y, $34:FDCA LDA $FCFA,y; 2 tables; emulator reads every table to its end
 DATA_34FD16:
 ; data, 2 bytes (extent guessed); from read at $34F6A8
-  incbin "!baserom":$1A7D16..$1A7D18    ; $34FD16-$34FD17 (2 bytes)
+  incbin "!baserom":$1A7D16..$1A7D18    ; $34FD16-$34FD17 (2 bytes)  read at $34:F6A8 LDA $FD16, $34:FD53 CMP $FD0E,y; table; emulator reads every byte
 SMW_OWSpr_09:
   JSR SMW_OWSprApplySpeeds              ; $34FD18
   JSR SMW_OWSprScreenPos                ; $34FD1B
@@ -5865,7 +5895,8 @@ SMW_OWSprOscillateIfMask:
   AND.b $00                             ; $34FDCD
   BNE CODE_34FD5C                       ; $34FDCF
   JMP SMW_OWSprOscillateSpeed           ; $34FDD1
-  incbin "!baserom":$1A7DD4..$1A7DF4    ; $34FDD4-$34FDF3 (32 bytes)
+DATA_34FDD4:
+  incbin "!baserom":$1A7DD4..$1A7DF4    ; $34FDD4-$34FDF3 (32 bytes)  overworld sprite tile X/Y offsets ($FDD4, $FDE4), 16 each, Y = frame (+8) at $34:FE16/$FE2D
 
 SMW_OWSprDrawWithHeight:
   ROR.b $04                             ; $34FDF4  tile $29/$2E by C, height $0E55

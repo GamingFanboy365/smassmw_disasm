@@ -239,7 +239,8 @@ SMBLL_BGObjHandlers:
   dw SMBLL_BGObj_RowSegmentAt10         ; $0F8250
   dw SMBLL_BGObj_RowSegmentAt11         ; $0F8252
   dw SMBLL_BGObj_Band6RowsAltColumns    ; $0F8254  overlapping per-$DB jump tables (JMP ($0000) at $0F:8107, index = object type*2); 94 words, up to the last table's single entry
-  incbin "!baserom":$078256..$07826A    ; $0F8256-$0F8269 (20 bytes)
+SMBLL_BGObjColumn5Data:
+  incbin "!baserom":$078256..$07826A    ; $0F8256-$0F8269 (20 bytes)  LL copy of SMB1_BGObjColumn5Data; read at $0F:8270/$0F:8277/$0F:827E/$0F:8285
 SMBLL_BGObj_Column5FromTable:
   LDY.b $F1                             ; $0F826A  = SMB1 twin at $05:81F5
   LDX.b $EB                             ; $0F826C
@@ -256,7 +257,8 @@ SMBLL_BGObj_Column5FromTable:
   STA.l $7ED040,x                       ; $0F828F
   REP.b #$20                            ; $0F8293
   JMP SMBLL_DecodeBackgroundObject      ; $0F8295
-  incbin "!baserom":$078298..$0782B4    ; $0F8298-$0F82B3 (28 bytes)
+SMBLL_BGObjTallColumnData:
+  incbin "!baserom":$078298..$0782B4    ; $0F8298-$0F82B3 (28 bytes)  LL copy of SMB1_BGObjTallColumnData; read at $0F:82C1/$0F:82C8/$0F:82CF/$0F:82D6
 SMBLL_BGObj_TallColumnToBottomB:
   LDY.w #$000E                          ; $0F82B4  = SMB1 twin at $05:823F
   BRA CODE_0F82BC                       ; $0F82B7
@@ -422,7 +424,16 @@ CODE_0F8412:
   STA.l $7ED001,x                       ; $0F841C
   REP.b #$20                            ; $0F8420
   JMP SMBLL_DecodeBackgroundObject      ; $0F8422
-  incbin "!baserom":$078425..$078450    ; $0F8425-$0F844F (43 bytes)
+SMBLL_BGObjBandLeftCap:
+  incbin "!baserom":$078425..$07842A    ; $0F8425-$0F8429 (5 bytes)  LL copy of SMB1_BGObjBandLeftCap; read at $0F:83FF
+SMBLL_BGObjBandRightCap:
+  incbin "!baserom":$07842A..$07842F    ; $0F842A-$0F842E (5 bytes)  LL copy of SMB1_BGObjBandRightCap; read at $0F:8419
+SMBLL_BGObjRowSegmentData:
+  incbin "!baserom":$07842F..$078446    ; $0F842F-$0F8445 (23 bytes)  LL copy of SMB1_BGObjRowSegmentData; read at $0F:8474
+SMBLL_BGObjRowSegmentCount:
+  incbin "!baserom":$078446..$07844B    ; $0F8446-$0F844A (5 bytes)  LL copy of SMB1_BGObjRowSegmentCount; read at $0F:8463
+SMBLL_BGObjRowSegmentStart:
+  incbin "!baserom":$07844B..$078450    ; $0F844B-$0F844F (5 bytes)  LL copy of SMB1_BGObjRowSegmentStart; read at $0F:846B
 SMBLL_BGObj_RowSegmentAt11:
   INC.b $EB                             ; $0F8450  = SMB1 twin at $05:83DB
 SMBLL_BGObj_RowSegmentAt10:
@@ -903,7 +914,14 @@ SMBLL_BGObj_Block2x2At30:
   STA.l $7ED021,x                       ; $0F87F6
   REP.b #$20                            ; $0F87FA
   JMP SMBLL_DecodeBackgroundObject      ; $0F87FC
-  incbin "!baserom":$0787FF..$07885F    ; $0F87FF-$0F885E (96 bytes)
+SMBLL_BGObjShapeAOffsets:
+  incbin "!baserom":$0787FF..$07881F    ; $0F87FF-$0F881E (32 bytes)  LL copy of SMB1_BGObjShapeAOffsets; read at $0F:866B
+SMBLL_BGObjShapeBOffsets:
+  incbin "!baserom":$07881F..$078833    ; $0F881F-$0F8832 (20 bytes)  LL copy of SMB1_BGObjShapeBOffsets; read at $0F:86CB
+SMBLL_BGObjShapeCOffsets:
+  incbin "!baserom":$078833..$078851    ; $0F8833-$0F8850 (30 bytes)  LL copy of SMB1_BGObjShapeCOffsets; read at $0F:8716
+SMBLL_BGObjFixedShapeOffsets:
+  incbin "!baserom":$078851..$07885F    ; $0F8851-$0F885E (14 bytes)  LL copy of SMB1_BGObjFixedShapeOffsets; read at $0F:885F/$0F:8869/$0F:8875/$0F:8881
 
 SMBLL_BGObj_Shape0At2:
   LDY.w $8851                           ; $0F885F  executed in the emulator, not reached by the static trace
@@ -1176,7 +1194,8 @@ SMBLL_MergeBGTile07_Empty:
   LDA.b $E4                             ; $0F89EB  executed in the emulator, not reached by the static trace
 CODE_0F89ED:
   RTS                                   ; $0F89ED
-  incbin "!baserom":$0789EE..$078A12    ; $0F89EE-$0F8A11 (36 bytes)
+SMBLL_BGObjBlock6x6:
+  incbin "!baserom":$0789EE..$078A12    ; $0F89EE-$0F8A11 (36 bytes)  LL copy of SMB1_BGObjBlock6x6; read at $0F:89D5/$0F:89DD/$0F:89E5/$0F:89E9
 SMBLL_BGObj_Block6x6At20:
   SEP.b #$20                            ; $0F8A12  = SMB1 twin at $05:8995
   LDX.b $EB                             ; $0F8A14
@@ -1334,7 +1353,8 @@ CODE_0F8B1F:
   STA.l $7ED042,x                       ; $0F8B5C
   REP.b #$20                            ; $0F8B60
   JMP SMBLL_DecodeBackgroundObject      ; $0F8B62
-  incbin "!baserom":$078B65..$078B75    ; $0F8B65-$0F8B74 (16 bytes)
+SMBLL_BGObjBlock4x4:
+  incbin "!baserom":$078B65..$078B75    ; $0F8B65-$0F8B74 (16 bytes)  LL copy of SMB1_BGObjBlock4x4; read at $0F:8B7F/$0F:8B86/$0F:8B8D/$0F:8B94
 SMBLL_BGObj_Block4x4At1:
   LDX.b $EB                             ; $0F8B75  = SMB1 twin at $05:8AD5
   INX                                   ; $0F8B77
@@ -1414,7 +1434,8 @@ CODE_0F8BF7:
   BPL CODE_0F8BF7                       ; $0F8C13
   REP.b #$20                            ; $0F8C15
   JMP SMBLL_DecodeBackgroundObject      ; $0F8C17
-  incbin "!baserom":$078C1A..$078C2F    ; $0F8C1A-$0F8C2E (21 bytes)
+SMBLL_BGObjColumn3WideData:
+  incbin "!baserom":$078C1A..$078C2F    ; $0F8C1A-$0F8C2E (21 bytes)  LL copy of SMB1_BGObjColumn3WideData; read at $0F:8C40/$0F:8C47/$0F:8C4E/$0F:8C57
 SMBLL_BGObj_Column3Wide:
   SEP.b #$20                            ; $0F8C2F  = SMB1 twin at $05:8B8F
   LDX.b $EB                             ; $0F8C31
@@ -1535,7 +1556,8 @@ CODE_0F8D64:
   BPL CODE_0F8D0A                       ; $0F8D69
   REP.b #$20                            ; $0F8D6B
   JMP SMBLL_DecodeBackgroundObject      ; $0F8D6D
-  incbin "!baserom":$078D70..$078D80    ; $0F8D70-$0F8D7F (16 bytes)
+SMBLL_BGObjCappedColumnData:
+  incbin "!baserom":$078D70..$078D80    ; $0F8D70-$0F8D7F (16 bytes)  LL copy of SMB1_BGObjCappedColumnData; read at $0F:8D8C/$0F:8D93/$0F:8D9A/$0F:8DA1
 SMBLL_BGObj_CappedColumn2Wide:
   LDX.b $EB                             ; $0F8D80  = SMB1 twin at $05:8CE0
   SEP.b #$20                            ; $0F8D82
@@ -1588,7 +1610,8 @@ CODE_0F8DFE:
   LDA.w #$0001                          ; $0F8E0E
   STA.b $EF                             ; $0F8E11
   JMP SMBLL_BGObj_Column2Wide           ; $0F8E13
-  incbin "!baserom":$078E16..$078E2A    ; $0F8E16-$0F8E29 (20 bytes)
+SMBLL_BGObjBlock4x5:
+  incbin "!baserom":$078E16..$078E2A    ; $0F8E16-$0F8E29 (20 bytes)  LL copy of SMB1_BGObjBlock4x5; read at $0F:8E31/$0F:8E38/$0F:8E3F/$0F:8E46
 SMBLL_BGObj_Block4x5At20:
   SEP.b #$20                            ; $0F8E2A  = SMB1 twin at $05:8D8A
   LDX.b $EB                             ; $0F8E2C
@@ -1639,7 +1662,10 @@ SMBLL_BGObj_Block67At10:
   STA.l $7ED011,x                       ; $0F8E90
   REP.b #$20                            ; $0F8E94
   JMP SMBLL_DecodeBackgroundObject      ; $0F8E96
-  incbin "!baserom":$078E99..$078F25    ; $0F8E99-$0F8F24 (140 bytes)
+SMBLL_BGMetatileRunSetPtrs:
+  incbin "!baserom":$078E99..$078EA1    ; $0F8E99-$0F8EA0 (8 bytes)  LL copy of SMB1_BGMetatileRunSetPtrs: 4 word pointers by area type $5C, read at $0F:8F31
+SMBLL_BGMetatileRunSets:
+  incbin "!baserom":$078EA1..$078F25    ; $0F8EA1-$0F8F24 (132 bytes)  LL copy of SMB1_BGMetatileRunSets: 2x2 metatile sets for area types 0-2, read through [$D8],y after the pointer load at $0F:8F31
 
 SMBLL_PlaceBGMetatileRun:
   LDA.b $5C                             ; $0F8F25  types $10+: 2x2 tiles from the $8DF9[$5C] set, $F1+1 wide
@@ -1728,7 +1754,8 @@ DATA_0F8FC9:
   dw CODE_0F903B                        ; $0F8FDD
   dw CODE_0F91CB                        ; $0F8FDF
   dw CODE_0F9013                        ; $0F8FE1
-  incbin "!baserom":$078FE3..$079013    ; $0F8FE3-$0F9012 (48 bytes)
+SMBLL_BGSpecialObj0CColumns:
+  incbin "!baserom":$078FE3..$079013    ; $0F8FE3-$0F9012 (48 bytes)  LL copy of SMB1_BGSpecialObj0CColumns; read at $0F:901B
 CODE_0F9013:
   LDX.w #$00D0                          ; $0F9013
   LDY.w #$0000                          ; $0F9016
@@ -1742,7 +1769,8 @@ CODE_0F901B:
   BNE CODE_0F901B                       ; $0F9026
   REP.b #$20                            ; $0F9028
   RTS                                   ; $0F902A
-  incbin "!baserom":$07902B..$07903B    ; $0F902B-$0F903A (16 bytes)
+SMBLL_BGSpecialObj0ARow:
+  incbin "!baserom":$07902B..$07903B    ; $0F902B-$0F903A (16 bytes)  LL copy of SMB1_BGSpecialObj0ARow; read at $0F:904D
 CODE_0F903B:
   STZ.b $E4                             ; $0F903B
 CODE_0F903D:
@@ -2294,7 +2322,7 @@ SMBLL_DrawBridgePiece:
   PHX                                   ; $0FD11C
   LDY.w $030D,x                         ; $0FD11D
   STY.b $E6                             ; $0FD120
-  LDA.w DATA_0FD215,y                   ; $0FD122
+  LDA.w SMBLL_BridgePieceFallY,y        ; $0FD122
   CLC                                   ; $0FD125
   ADC.b #$A0                            ; $0FD126
   STA.b $E4                             ; $0FD128
@@ -2343,7 +2371,7 @@ CODE_0FD160:
   LDA.b #$08                            ; $0FD174
   STA.b $E8                             ; $0FD176
 CODE_0FD178:
-  LDA.w DATA_0FD1CD,x                   ; $0FD178
+  LDA.w SMBLL_BridgePieceTiles,x        ; $0FD178
   STA.w $0902,y                         ; $0FD17B
   INY                                   ; $0FD17E
   INY                                   ; $0FD17F
@@ -2390,18 +2418,18 @@ SMBLL_SetOAMColumnX:
   ADC.b #$10                            ; $0FD1C9
   TAY                                   ; $0FD1CB
   RTS                                   ; $0FD1CC
-DATA_0FD1CD:
+SMBLL_BridgePieceTiles:
 ; data, 72 bytes (extent guessed); from read at $0FD178
-  incbin "!baserom":$07D1CD..$07D215    ; $0FD1CD-$0FD214 (72 bytes)
-DATA_0FD215:
+  incbin "!baserom":$07D1CD..$07D215    ; $0FD1CD-$0FD214 (72 bytes)  LL copy of SMB1_BridgePieceTiles; read at $0F:802D/$0F:D178
+SMBLL_BridgePieceFallY:
 ; data, 1 bytes (extent guessed); from read at $0FD122
-  incbin "!baserom":$07D215..$07D216    ; $0FD215-$0FD215 (1 bytes)
+  incbin "!baserom":$07D215..$07D216    ; $0FD215-$0FD215 (1 bytes)  LL copy of SMB1_BridgePieceFallY; read at $0F:D122/$0F:D12A
 DATA_0FD216:
 ; data, 10 bytes (extent guessed); from read at $0FD12A
   incbin "!baserom":$07D216..$07D220    ; $0FD216-$0FD21F (10 bytes)
-DATA_0FD220:
+SMBLL_BowserFlameTiles:
 ; data, 10 bytes (extent guessed); from read at $0FD28E
-  incbin "!baserom":$07D220..$07D22A    ; $0FD220-$0FD229 (10 bytes)
+  incbin "!baserom":$07D220..$07D22A    ; $0FD220-$0FD229 (10 bytes)  LL copy of SMB1_BowserFlameTiles; read at $0F:D28E
 
 SMBLL_DrawBulletBill:
   PHB                                   ; $0FD22A  enemies $08/$33: attrs by direction, flame frame $0F4F,x from $CB38
@@ -2457,7 +2485,7 @@ CODE_0FD27D:
   CLC                                   ; $0FD288
   ADC.b #$08                            ; $0FD289
   STA.w $0901,y                         ; $0FD28B
-  LDA.w DATA_0FD220,x                   ; $0FD28E
+  LDA.w SMBLL_BowserFlameTiles,x        ; $0FD28E
   STA.w $0902,y                         ; $0FD291
   LDA.b #$02                            ; $0FD294
   STA.w $0D00,y                         ; $0FD296
@@ -2770,7 +2798,7 @@ SMBLL_DrawCloudPlatform:
   STA.b $E4                             ; $0FD4E1
   LDX.b #$00                            ; $0FD4E3
 CODE_0FD4E5:
-  LDA.w DATA_0FD603,x                   ; $0FD4E5
+  LDA.w SMBLL_FireworkSpriteXOffsets,x  ; $0FD4E5
   CLC                                   ; $0FD4E8
   ADC.b $E4                             ; $0FD4E9
   STA.w $0800,y                         ; $0FD4EB
@@ -2785,9 +2813,9 @@ CODE_0FD4E5:
   CLC                                   ; $0FD4FE
   ADC.b $E5                             ; $0FD4FF
   TAX                                   ; $0FD501
-  LDA.w DATA_0FD5E3,x                   ; $0FD502
+  LDA.w SMBLL_FireworkSpriteAttrs,x     ; $0FD502
   STA.w $0803,y                         ; $0FD505
-  LDA.w DATA_0FD5C3,x                   ; $0FD508
+  LDA.w SMBLL_FireworkSpriteTiles,x     ; $0FD508
   STA.w $0802,y                         ; $0FD50B
   PLX                                   ; $0FD50E
   INY                                   ; $0FD50F
@@ -2888,48 +2916,48 @@ CODE_0FD5A6:
   LDX.b $9E                             ; $0FD5BF
   PLB                                   ; $0FD5C1
   RTL                                   ; $0FD5C2
-DATA_0FD5C3:
+SMBLL_FireworkSpriteTiles:
 ; data, 32 bytes (extent guessed); from read at $0FD508
-  incbin "!baserom":$07D5C3..$07D5E3    ; $0FD5C3-$0FD5E2 (32 bytes)
-DATA_0FD5E3:
+  incbin "!baserom":$07D5C3..$07D5E3    ; $0FD5C3-$0FD5E2 (32 bytes)  LL copy of SMB1_FireworkSpriteTiles; read at $0F:D508
+SMBLL_FireworkSpriteAttrs:
 ; data, 32 bytes (extent guessed); from read at $0FD502
-  incbin "!baserom":$07D5E3..$07D603    ; $0FD5E3-$0FD602 (32 bytes)
-DATA_0FD603:
+  incbin "!baserom":$07D5E3..$07D603    ; $0FD5E3-$0FD602 (32 bytes)  LL copy of SMB1_FireworkSpriteAttrs; read at $0F:8039/$0F:D502
+SMBLL_FireworkSpriteXOffsets:
 ; data, 5 bytes (extent guessed); from read at $0FD4E5
-  incbin "!baserom":$07D603..$07D608    ; $0FD603-$0FD607 (5 bytes)
-DATA_0FD608:
+  incbin "!baserom":$07D603..$07D608    ; $0FD603-$0FD607 (5 bytes)  LL copy of SMB1_FireworkSpriteXOffsets; read at $0F:8039/$0F:D4E5
+SMBLL_BowserHitTiles:
 ; data, 84 bytes (extent guessed); from read at $0FD7F4
-  incbin "!baserom":$07D608..$07D65C    ; $0FD608-$0FD65B (84 bytes)
-DATA_0FD65C:
+  incbin "!baserom":$07D608..$07D65C    ; $0FD608-$0FD65B (84 bytes)  LL copy of SMB1_BowserHitTiles; read at $0F:D7F4
+SMBLL_BowserHitFrames:
 ; data, 10 bytes (extent guessed); from read at $0FD771
-  incbin "!baserom":$07D65C..$07D666    ; $0FD65C-$0FD665 (10 bytes)
-DATA_0FD666:
+  incbin "!baserom":$07D65C..$07D666    ; $0FD65C-$0FD665 (10 bytes)  LL copy of SMB1_BowserHitFrames; read at $0F:D771
+SMBLL_BowserHitFramesFlash:
 ; data, 2 bytes (extent guessed); from read at $0FD75C
-  incbin "!baserom":$07D666..$07D668    ; $0FD666-$0FD667 (2 bytes)
-DATA_0FD668:
+  incbin "!baserom":$07D666..$07D668    ; $0FD666-$0FD667 (2 bytes)  LL copy of SMB1_BowserHitFramesFlash; read at $0F:D75C
+SMBLL_BowserLastHitX1:
 ; data, 13 bytes (extent guessed); from read at $0FD6DE
-  incbin "!baserom":$07D668..$07D675    ; $0FD668-$0FD674 (13 bytes)
-DATA_0FD675:
+  incbin "!baserom":$07D668..$07D675    ; $0FD668-$0FD674 (13 bytes)  LL copy of SMB1_BowserLastHitX1; read at $0F:D6DE/$0F:D75C
+SMBLL_BowserLastHitX2:
 ; data, 13 bytes (extent guessed); from read at $0FD6EB
-  incbin "!baserom":$07D675..$07D682    ; $0FD675-$0FD681 (13 bytes)
-DATA_0FD682:
+  incbin "!baserom":$07D675..$07D682    ; $0FD675-$0FD681 (13 bytes)  LL copy of SMB1_BowserLastHitX2; read at $0F:D6EB
+SMBLL_BowserLastHitY1:
 ; data, 13 bytes (extent guessed); from read at $0FD6F8
-  incbin "!baserom":$07D682..$07D68F    ; $0FD682-$0FD68E (13 bytes)
-DATA_0FD68F:
+  incbin "!baserom":$07D682..$07D68F    ; $0FD682-$0FD68E (13 bytes)  LL copy of SMB1_BowserLastHitY1; read at $0F:D6F8
+SMBLL_BowserLastHitY2:
 ; data, 13 bytes (extent guessed); from read at $0FD70B
-  incbin "!baserom":$07D68F..$07D69C    ; $0FD68F-$0FD69B (13 bytes)
-DATA_0FD69C:
+  incbin "!baserom":$07D68F..$07D69C    ; $0FD68F-$0FD69B (13 bytes)  LL copy of SMB1_BowserLastHitY2; read at $0F:D70B
+SMBLL_BowserLastHitTile1:
 ; data, 13 bytes (extent guessed); from read at $0FD71E
-  incbin "!baserom":$07D69C..$07D6A9    ; $0FD69C-$0FD6A8 (13 bytes)
-DATA_0FD6A9:
+  incbin "!baserom":$07D69C..$07D6A9    ; $0FD69C-$0FD6A8 (13 bytes)  LL copy of SMB1_BowserLastHitTile1; read at $0F:D71E
+SMBLL_BowserLastHitTile2:
 ; data, 13 bytes (extent guessed); from read at $0FD724
-  incbin "!baserom":$07D6A9..$07D6B6    ; $0FD6A9-$0FD6B5 (13 bytes)
-DATA_0FD6B6:
+  incbin "!baserom":$07D6A9..$07D6B6    ; $0FD6A9-$0FD6B5 (13 bytes)  LL copy of SMB1_BowserLastHitTile2; read at $0F:D724
+SMBLL_BowserLastHitAttr1:
 ; data, 13 bytes (extent guessed); from read at $0FD72A
-  incbin "!baserom":$07D6B6..$07D6C3    ; $0FD6B6-$0FD6C2 (13 bytes)
-DATA_0FD6C3:
+  incbin "!baserom":$07D6B6..$07D6C3    ; $0FD6B6-$0FD6C2 (13 bytes)  LL copy of SMB1_BowserLastHitAttr1; read at $0F:D72A
+SMBLL_BowserLastHitAttr2:
 ; data, 13 bytes (extent guessed); from read at $0FD730
-  incbin "!baserom":$07D6C3..$07D6D0    ; $0FD6C3-$0FD6CF (13 bytes)
+  incbin "!baserom":$07D6C3..$07D6D0    ; $0FD6C3-$0FD6CF (13 bytes)  LL copy of SMB1_BowserLastHitAttr2; read at $0F:D730
 
 SMBLL_DrawBowserLastHitEffect:
   PHX                                   ; $0FD6D0  $03CB set when a fireball leaves bowser hit count $0283 = 1: 2 sprites at $08F8/$08FC for $34 frames ($03CA)
@@ -2940,19 +2968,19 @@ SMBLL_DrawBowserLastHitEffect:
   LSR                                   ; $0FD6DB
   LSR                                   ; $0FD6DC
   TAX                                   ; $0FD6DD
-  LDA.w DATA_0FD668,x                   ; $0FD6DE
+  LDA.w SMBLL_BowserLastHitX1,x         ; $0FD6DE
   CLC                                   ; $0FD6E1
   ADC.w $03AE                           ; $0FD6E2
   CLC                                   ; $0FD6E5
   ADC.b #$18                            ; $0FD6E6
   STA.w $08F8                           ; $0FD6E8
-  LDA.w DATA_0FD675,x                   ; $0FD6EB
+  LDA.w SMBLL_BowserLastHitX2,x         ; $0FD6EB
   CLC                                   ; $0FD6EE
   ADC.w $03AE                           ; $0FD6EF
   CLC                                   ; $0FD6F2
   ADC.b #$18                            ; $0FD6F3
   STA.w $08FC                           ; $0FD6F5
-  LDA.w DATA_0FD682,x                   ; $0FD6F8
+  LDA.w SMBLL_BowserLastHitY1,x         ; $0FD6F8
   BNE CODE_0FD701                       ; $0FD6FB
   LDA.b #$F0                            ; $0FD6FD
   BRA CODE_0FD708                       ; $0FD6FF
@@ -2963,7 +2991,7 @@ CODE_0FD701:
   ADC.b #$10                            ; $0FD706
 CODE_0FD708:
   STA.w $08F9                           ; $0FD708
-  LDA.w DATA_0FD68F,x                   ; $0FD70B
+  LDA.w SMBLL_BowserLastHitY2,x         ; $0FD70B
   BNE CODE_0FD714                       ; $0FD70E
   LDA.b #$F0                            ; $0FD710
   BRA CODE_0FD71B                       ; $0FD712
@@ -2974,13 +3002,13 @@ CODE_0FD714:
   ADC.w $03B9                           ; $0FD718
 CODE_0FD71B:
   STA.w $08FD                           ; $0FD71B
-  LDA.w DATA_0FD69C,x                   ; $0FD71E
+  LDA.w SMBLL_BowserLastHitTile1,x      ; $0FD71E
   STA.w $08FA                           ; $0FD721
-  LDA.w DATA_0FD6A9,x                   ; $0FD724
+  LDA.w SMBLL_BowserLastHitTile2,x      ; $0FD724
   STA.w $08FE                           ; $0FD727
-  LDA.w DATA_0FD6B6,x                   ; $0FD72A
+  LDA.w SMBLL_BowserLastHitAttr1,x      ; $0FD72A
   STA.w $08FB                           ; $0FD72D
-  LDA.w DATA_0FD6C3,x                   ; $0FD730
+  LDA.w SMBLL_BowserLastHitAttr2,x      ; $0FD730
   STA.w $08FF                           ; $0FD733
   BRA CODE_0FD73B                       ; $0FD736
 CODE_0FD738:
@@ -3007,7 +3035,7 @@ CODE_0FD748:
   LSR                                   ; $0FD758
   AND.b #$01                            ; $0FD759
   TAY                                   ; $0FD75B
-  LDA.w DATA_0FD666,y                   ; $0FD75C
+  LDA.w SMBLL_BowserHitFramesFlash,y    ; $0FD75C
   TAY                                   ; $0FD75F
   BRA CODE_0FD771                       ; $0FD760
 CODE_0FD762:
@@ -3021,7 +3049,7 @@ CODE_0FD76A:
   LSR                                   ; $0FD76F
   TAY                                   ; $0FD770
 CODE_0FD771:
-  LDA.w DATA_0FD65C,y                   ; $0FD771
+  LDA.w SMBLL_BowserHitFrames,y         ; $0FD771
   STA.w $014C                           ; $0FD774
   LDA.w $0B46,x                         ; $0FD777
   TAY                                   ; $0FD77A
@@ -3084,7 +3112,7 @@ CODE_0FD7BF:
   SBC.b #$06                            ; $0FD7F1
   TAX                                   ; $0FD7F3
 CODE_0FD7F4:
-  LDA.w DATA_0FD608,x                   ; $0FD7F4
+  LDA.w SMBLL_BowserHitTiles,x          ; $0FD7F4
   STA.w $0902,y                         ; $0FD7F7
   LDA.b #$02                            ; $0FD7FA
   STA.w $0D00,y                         ; $0FD7FC
@@ -3546,7 +3574,14 @@ CODE_0FDB82:
   JSL Save_SMBLL                        ; $0FDB8C
 CODE_0FDB90:
   RTS                                   ; $0FDB90
-  incbin "!baserom":$07DB91..$07DC34    ; $0FDB91-$0FDC33 (163 bytes)
+SMBLL_PauseMenuCursorY:
+  incbin "!baserom":$07DB91..$07DB94    ; $0FDB91-$0FDB93 (3 bytes)  LL copy of SMB1_PauseMenuCursorY, read at $0F:DAFB/$0F:DCDF with X = cursor 0-2
+SMBLL_PauseMenuCursorTiles:
+  incbin "!baserom":$07DB94..$07DB96    ; $0FDB94-$0FDB95 (2 bytes)  LL copy of SMB1_PauseMenuCursorTiles, read at $0F:DB0B/$0F:DCEF
+SMBLL_PauseMenuSpriteText:
+  incbin "!baserom":$07DB96..$07DBE5    ; $0FDB96-$0FDBE4 (79 bytes)  LL copy of SMB1_PauseMenuSpriteText ($05:DFFF): sprite text, $AA = blank column, $FF = end, read at $0F:DC5A; the emulator read all 79 bytes
+SMBLL_PauseMenuSpriteTextAlt:
+  incbin "!baserom":$07DBE5..$07DC34    ; $0FDBE5-$0FDC33 (79 bytes)  second sprite-text list ($AA blank, $FF end), read at $0F:DC4F instead of $DB96 when $1680 is set and bit 4 of it is clear; the emulator read all 79 bytes
 
 SMBLL_DrawPauseMenuText:
   REP.b #$10                            ; $0FDC34  sprite text from $DFFF list (FF = skip column)
@@ -3975,7 +4010,7 @@ CODE_0FDFAC:
   ADC.w CODE_0FDFEC,y                   ; $0FDFBD
   STA.w $0219                           ; $0FDFC0
   LDA.b $78                             ; $0FDFC3
-  ADC.w DATA_0FDFEE,y                   ; $0FDFC5
+  ADC.w SMBLL_DebugMoveHighBytes,y      ; $0FDFC5
   STA.b $78                             ; $0FDFC8
 CODE_0FDFCA:
   LDA.w $0FF4                           ; $0FDFCA
@@ -3989,7 +4024,7 @@ CODE_0FDFCA:
   ADC.w CODE_0FDFEC,y                   ; $0FDFD8
   STA.w $0237                           ; $0FDFDB
   LDA.b $BB                             ; $0FDFDE
-  ADC.w DATA_0FDFEE,y                   ; $0FDFE0
+  ADC.w SMBLL_DebugMoveHighBytes,y      ; $0FDFE0
   STA.b $BB                             ; $0FDFE3
   BRA SMBLL_DebugPlayerControls_SkipMovement; $0FDFE5
 
@@ -4004,12 +4039,78 @@ SMBLL_DebugPlayerControls_SkipMovement:
 CODE_0FDFEC:
   RTL                                   ; $0FDFEC
   incbin "!baserom":$07DFED..$07DFEE    ; $0FDFED-$0FDFED (1 bytes)
-DATA_0FDFEE:
-; data, 127 bytes (extent guessed); from read at $0FDFC5
-  incbin "!baserom":$07DFEE..$07E06D    ; $0FDFEE-$0FE06C (127 bytes)
-DATA_0FE06D:
-; data, 63 bytes (extent guessed); from read at $0E802E
-  incbin "!baserom":$07E06D..$07E0AC    ; $0FE06D-$0FE0AB (63 bytes)
+SMBLL_DebugMoveHighBytes:
+; data, 3 bytes (extent guessed); from read at $0FDFC5
+  incbin "!baserom":$07DFEE..$07DFF1    ; $0FDFEE-$0FDFF0 (3 bytes)  high bytes added at $0F:DFC5/$0F:DFE0 with Y = 1-3 (pad bits); Y = 3 reads $0F:DFF1, the first byte of the next routine
+
+SMBLL_Unref_DebugLevelSelect:
+  PHA                                   ; $0FDFF1
+  PHB                                   ; $0FDFF2
+  PHK                                   ; $0FDFF3
+  PLB                                   ; $0FDFF4
+  LDA.w $07B2                           ; $0FDFF5
+  BEQ CODE_0FE06A                       ; $0FDFF8
+  LDA.w $0FF4                           ; $0FDFFA
+  STA.b $E4                             ; $0FDFFD
+  AND.b #$C0                            ; $0FDFFF
+  BEQ CODE_0FE06A                       ; $0FE001
+  LDA.b $09                             ; $0FE003
+  AND.b #$07                            ; $0FE005
+  BNE CODE_0FE06A                       ; $0FE007
+  LDA.b $E4                             ; $0FE009
+  CMP.b #$40                            ; $0FE00B
+  BNE CODE_0FE021                       ; $0FE00D
+  LDA.b #$17                            ; $0FE00F
+  STA.w $07B2                           ; $0FE011
+  INC.w $075F                           ; $0FE014
+  LDA.w $075F                           ; $0FE017
+  CMP.b #$0D                            ; $0FE01A
+  BCC CODE_0FE021                       ; $0FE01C
+  STZ.w $075F                           ; $0FE01E
+CODE_0FE021:
+  LDA.b $E4                             ; $0FE021
+  CMP.b #$80                            ; $0FE023
+  BNE CODE_0FE039                       ; $0FE025
+  LDA.b #$17                            ; $0FE027
+  STA.w $07B2                           ; $0FE029
+  INC.w $075C                           ; $0FE02C
+  LDA.w $075C                           ; $0FE02F
+  CMP.b #$04                            ; $0FE032
+  BCC CODE_0FE039                       ; $0FE034
+  STZ.w $075C                           ; $0FE036
+CODE_0FE039:
+  LDX.b #$00                            ; $0FE039
+CODE_0FE03B:
+  LDA.w SMBLL_DebugLevelSelectStripe,x  ; $0FE03B
+  STA.l $001702,x                       ; $0FE03E
+  INX                                   ; $0FE042
+  CPX.b #$0B                            ; $0FE043
+  BCC CODE_0FE03B                       ; $0FE045
+  LDA.w $075F                           ; $0FE047
+  CLC                                   ; $0FE04A
+  ADC.b #$01                            ; $0FE04B
+  STA.l $001706                         ; $0FE04D
+  LDA.w $075C                           ; $0FE051
+  CLC                                   ; $0FE054
+  ADC.b #$01                            ; $0FE055
+  STA.l $00170A                         ; $0FE057
+  LDA.w $075F                           ; $0FE05B
+  ASL                                   ; $0FE05E
+  ASL                                   ; $0FE05F
+  ORA.w $075C                           ; $0FE060
+  TAX                                   ; $0FE063
+  LDA.w SMBLL_WorldLevelAreaNumbers,x   ; $0FE064
+  STA.w $0760                           ; $0FE067
+CODE_0FE06A:
+  PLB                                   ; $0FE06A
+  PLA                                   ; $0FE06B
+  RTL                                   ; $0FE06C
+SMBLL_WorldLevelAreaNumbers:
+; data, 52 bytes (extent guessed); from read at $0E802E
+  incbin "!baserom":$07E06D..$07E0A1    ; $0FE06D-$0FE0A0 (52 bytes)  area number by world*4 + level (13 worlds), read with LDA.l at $0E:802E(USA) when a saved game starts
+SMBLL_DebugLevelSelectStripe:
+; data, 11 bytes (extent guessed); from read at $0FE03B
+  incbin "!baserom":$07E0A1..$07E0AC    ; $0FE0A1-$0FE0AB (11 bytes)  stripe for the unreferenced routine at $0F:DFF1 (copied with X = 0..10)
 
 SMBLL_SpawnHitEffect:
   PHY                                   ; $0FE0AC  free slot of 5 in $0B25 at the enemy's position (after stomp/kick/bump)
@@ -4335,7 +4436,7 @@ CODE_0FE307:
   CLC                                   ; $0FE30A
   ADC.b #$FF                            ; $0FE30B
   STA.b $E8                             ; $0FE30D
-  LDA.w DATA_0FE35E,x                   ; $0FE30F
+  LDA.w SMBLL_LavaSplashXOffsets,x      ; $0FE30F
   STA.b $E7                             ; $0FE312
   REP.b #$20                            ; $0FE314
   LDA.b $E7                             ; $0FE316
@@ -4353,16 +4454,16 @@ CODE_0FE307:
 CODE_0FE32E:
   ORA.b $E9                             ; $0FE32E
   STA.w $0C00,y                         ; $0FE330
-  LDA.w DATA_0FE386,x                   ; $0FE333
+  LDA.w SMBLL_LavaSplashYOffsets,x      ; $0FE333
   CLC                                   ; $0FE336
   ADC.b #$D8                            ; $0FE337
   STA.w $0801,y                         ; $0FE339
   PHX                                   ; $0FE33C
   LDX.b $DD                             ; $0FE33D
-  LDA.w DATA_0FE3B7,x                   ; $0FE33F
+  LDA.w SMBLL_LavaSplashTiles,x         ; $0FE33F
   STA.w $0802,y                         ; $0FE342
   LDX.b $E4                             ; $0FE345
-  LDA.w DATA_0FE3AE,x                   ; $0FE347
+  LDA.w SMBLL_LavaSplashAttrs,x         ; $0FE347
   STA.w $0803,y                         ; $0FE34A
   PLX                                   ; $0FE34D
   INY                                   ; $0FE34E
@@ -4377,30 +4478,30 @@ CODE_0FE358:
   STZ.w $02FC                           ; $0FE358
   STZ.b $96                             ; $0FE35B
   RTS                                   ; $0FE35D
-DATA_0FE35E:
+SMBLL_LavaSplashXOffsets:
 ; data, 40 bytes (extent guessed); from read at $0FE30F
-  incbin "!baserom":$07E35E..$07E386    ; $0FE35E-$0FE385 (40 bytes)
-DATA_0FE386:
+  incbin "!baserom":$07E35E..$07E386    ; $0FE35E-$0FE385 (40 bytes)  LL copy of SMB1_LavaSplashXOffsets; read at $0F:E30F
+SMBLL_LavaSplashYOffsets:
 ; data, 40 bytes (extent guessed); from read at $0FE333
-  incbin "!baserom":$07E386..$07E3AE    ; $0FE386-$0FE3AD (40 bytes)
-DATA_0FE3AE:
+  incbin "!baserom":$07E386..$07E3AE    ; $0FE386-$0FE3AD (40 bytes)  LL copy of SMB1_LavaSplashYOffsets; read at $0F:E333
+SMBLL_LavaSplashAttrs:
 ; data, 9 bytes (extent guessed); from read at $0FE347
-  incbin "!baserom":$07E3AE..$07E3B7    ; $0FE3AE-$0FE3B6 (9 bytes)
-DATA_0FE3B7:
+  incbin "!baserom":$07E3AE..$07E3B7    ; $0FE3AE-$0FE3B6 (9 bytes)  LL copy of SMB1_LavaSplashAttrs; read at $0F:E347
+SMBLL_LavaSplashTiles:
 ; data, 6 bytes (extent guessed); from read at $0FE33F
-  incbin "!baserom":$07E3B7..$07E3BD    ; $0FE3B7-$0FE3BC (6 bytes)
-DATA_0FE3BD:
+  incbin "!baserom":$07E3B7..$07E3BD    ; $0FE3B7-$0FE3BC (6 bytes)  LL copy of SMB1_LavaSplashTiles; read at $0F:E33F
+SMBLL_PodobooEffectX:
 ; data, 48 bytes (extent guessed); from read at $0FE560
-  incbin "!baserom":$07E3BD..$07E3ED    ; $0FE3BD-$0FE3EC (48 bytes)
-DATA_0FE3ED:
+  incbin "!baserom":$07E3BD..$07E3ED    ; $0FE3BD-$0FE3EC (48 bytes)  LL copy of SMB1_PodobooEffectX; read at $0F:E560
+SMBLL_PodobooEffectY:
 ; data, 24 bytes (extent guessed); from read at $0FE549
-  incbin "!baserom":$07E3ED..$07E405    ; $0FE3ED-$0FE404 (24 bytes)
-DATA_0FE405:
+  incbin "!baserom":$07E3ED..$07E405    ; $0FE3ED-$0FE404 (24 bytes)  LL copy of SMB1_PodobooEffectY; read at $0F:E549
+SMBLL_PodobooEffectTiles:
 ; data, 6 bytes (extent guessed); from read at $0FE428
-  incbin "!baserom":$07E405..$07E40B    ; $0FE405-$0FE40A (6 bytes)
-DATA_0FE40B:
+  incbin "!baserom":$07E405..$07E40B    ; $0FE405-$0FE40A (6 bytes)  LL copy of SMB1_PodobooEffectTiles; read at $0F:E428
+SMBLL_PodobooEffectAttrs:
 ; data, 4 bytes (extent guessed); from read at $0FE556
-  incbin "!baserom":$07E40B..$07E40F    ; $0FE40B-$0FE40E (4 bytes)
+  incbin "!baserom":$07E40B..$07E40F    ; $0FE40B-$0FE40E (4 bytes)  LL copy of SMB1_PodobooEffectAttrs; read at $0F:E556
 
 SMBLL_RunPodobooEffect:
   PHB                                   ; $0FE40F  called from MovePodoboo; frames from $D60A by $0B09,x
@@ -4419,7 +4520,7 @@ SMBLL_RunPodobooEffect:
   CMP.b #$06                            ; $0FE423
   BEQ CODE_0FE454                       ; $0FE425
   TAY                                   ; $0FE427
-  LDA.w DATA_0FE405,y                   ; $0FE428
+  LDA.w SMBLL_PodobooEffectTiles,y      ; $0FE428
   STA.b $ED                             ; $0FE42B
   LDA.w $021A,x                         ; $0FE42D
   STA.b $00                             ; $0FE430
@@ -4455,27 +4556,27 @@ SMBLL_RunPodobooEffect_Exit:
   PLX                                   ; $0FE468
   PLB                                   ; $0FE469
   RTL                                   ; $0FE46A
-DATA_0FE46B:
+SMBLL_PodobooSparkX1:
 ; data, 10 bytes (extent guessed); from read at $0FE4C4
-  incbin "!baserom":$07E46B..$07E475    ; $0FE46B-$0FE474 (10 bytes)
-DATA_0FE475:
+  incbin "!baserom":$07E46B..$07E475    ; $0FE46B-$0FE474 (10 bytes)  LL copy of SMB1_PodobooSparkX1; read at $0F:E4C4
+SMBLL_PodobooSparkX2:
 ; data, 10 bytes (extent guessed); from read at $0FE4CB
-  incbin "!baserom":$07E475..$07E47F    ; $0FE475-$0FE47E (10 bytes)
-DATA_0FE47F:
+  incbin "!baserom":$07E475..$07E47F    ; $0FE475-$0FE47E (10 bytes)  LL copy of SMB1_PodobooSparkX2; read at $0F:E4CB
+SMBLL_PodobooSparkY1:
 ; data, 5 bytes (extent guessed); from read at $0FE4DE
-  incbin "!baserom":$07E47F..$07E484    ; $0FE47F-$0FE483 (5 bytes)
-DATA_0FE484:
+  incbin "!baserom":$07E47F..$07E484    ; $0FE47F-$0FE483 (5 bytes)  LL copy of SMB1_PodobooSparkY1; read at $0F:E4DE
+SMBLL_PodobooSparkY2:
 ; data, 5 bytes (extent guessed); from read at $0FE4E7
-  incbin "!baserom":$07E484..$07E489    ; $0FE484-$0FE488 (5 bytes)
-DATA_0FE489:
+  incbin "!baserom":$07E484..$07E489    ; $0FE484-$0FE488 (5 bytes)  LL copy of SMB1_PodobooSparkY2; read at $0F:E4E7
+SMBLL_PodobooSparkTile1:
 ; data, 5 bytes (extent guessed); from read at $0FE50E
-  incbin "!baserom":$07E489..$07E48E    ; $0FE489-$0FE48D (5 bytes)
-DATA_0FE48E:
+  incbin "!baserom":$07E489..$07E48E    ; $0FE489-$0FE48D (5 bytes)  LL copy of SMB1_PodobooSparkTile1; read at $0F:E50E
+SMBLL_PodobooSparkTile2:
 ; data, 5 bytes (extent guessed); from read at $0FE514
-  incbin "!baserom":$07E48E..$07E493    ; $0FE48E-$0FE492 (5 bytes)
-DATA_0FE493:
+  incbin "!baserom":$07E48E..$07E493    ; $0FE48E-$0FE492 (5 bytes)  LL copy of SMB1_PodobooSparkTile2; read at $0F:E514
+SMBLL_PodobooSparkYSpeed:
 ; data, 5 bytes (extent guessed); from read at $0FE4D4
-  incbin "!baserom":$07E493..$07E498    ; $0FE493-$0FE497 (5 bytes)
+  incbin "!baserom":$07E493..$07E498    ; $0FE493-$0FE497 (5 bytes)  LL copy of SMB1_PodobooSparkYSpeed; read at $0F:E4D4
 CODE_0FE498:
   LDA.w $0B09,x                         ; $0FE498
   LSR                                   ; $0FE49B
@@ -4502,23 +4603,23 @@ CODE_0FE4AA:
   SBC.b $42                             ; $0FE4C0
   PHA                                   ; $0FE4C2
   CLC                                   ; $0FE4C3
-  ADC.w DATA_0FE46B,y                   ; $0FE4C4
+  ADC.w SMBLL_PodobooSparkX1,y          ; $0FE4C4
   STA.b $00                             ; $0FE4C7
   PLA                                   ; $0FE4C9
   CLC                                   ; $0FE4CA
-  ADC.w DATA_0FE475,y                   ; $0FE4CB
+  ADC.w SMBLL_PodobooSparkX2,y          ; $0FE4CB
   STA.b $02                             ; $0FE4CE
   SEP.b #$20                            ; $0FE4D0
   LDY.b $EB                             ; $0FE4D2
-  LDA.w DATA_0FE493,y                   ; $0FE4D4
+  LDA.w SMBLL_PodobooSparkYSpeed,y      ; $0FE4D4
   CLC                                   ; $0FE4D7
   ADC.w $0B12,x                         ; $0FE4D8
   STA.w $0B12,x                         ; $0FE4DB
-  LDA.w DATA_0FE47F,y                   ; $0FE4DE
+  LDA.w SMBLL_PodobooSparkY1,y          ; $0FE4DE
   CLC                                   ; $0FE4E1
   ADC.w $0B12,x                         ; $0FE4E2
   STA.b $04                             ; $0FE4E5
-  LDA.w DATA_0FE484,y                   ; $0FE4E7
+  LDA.w SMBLL_PodobooSparkY2,y          ; $0FE4E7
   CLC                                   ; $0FE4EA
   ADC.w $0B12,x                         ; $0FE4EB
   STA.b $ED                             ; $0FE4EE
@@ -4537,9 +4638,9 @@ CODE_0FE4AA:
   STA.w $0901,y                         ; $0FE506
   LDA.b $ED                             ; $0FE509
   STA.w $0905,y                         ; $0FE50B
-  LDA.w DATA_0FE489,x                   ; $0FE50E
+  LDA.w SMBLL_PodobooSparkTile1,x       ; $0FE50E
   STA.w $0902,y                         ; $0FE511
-  LDA.w DATA_0FE48E,x                   ; $0FE514
+  LDA.w SMBLL_PodobooSparkTile2,x       ; $0FE514
   STA.w $0906,y                         ; $0FE517
   LDA.b #$28                            ; $0FE51A
   STA.w $0903,y                         ; $0FE51C
@@ -4571,20 +4672,20 @@ CODE_0FE53B:
   TAY                                   ; $0FE545
   LDA.b #$D8                            ; $0FE546
   CLC                                   ; $0FE548
-  ADC.w DATA_0FE3ED,y                   ; $0FE549
+  ADC.w SMBLL_PodobooEffectY,y          ; $0FE549
   STA.b $EE                             ; $0FE54C
   LDA.b $5C                             ; $0FE54E
   BNE CODE_0FE556                       ; $0FE550
   LDA.b #$F0                            ; $0FE552
   STA.b $EE                             ; $0FE554
 CODE_0FE556:
-  LDA.w DATA_0FE40B,x                   ; $0FE556
+  LDA.w SMBLL_PodobooEffectAttrs,x      ; $0FE556
   STA.b $EF                             ; $0FE559
   TYA                                   ; $0FE55B
   ASL                                   ; $0FE55C
   TAY                                   ; $0FE55D
   REP.b #$20                            ; $0FE55E
-  LDA.w DATA_0FE3BD,y                   ; $0FE560
+  LDA.w SMBLL_PodobooEffectX,y          ; $0FE560
   CLC                                   ; $0FE563
   ADC.b $00                             ; $0FE564
   STA.b $F0                             ; $0FE566
@@ -4924,9 +5025,9 @@ CODE_0FE9DB:
   LDA.b #$03                            ; $0FE9EE
   STA.b $04                             ; $0FE9F0
 CODE_0FE9F2:
-  LDA.w DATA_0FEAE4,x                   ; $0FE9F2
+  LDA.w SMBLL_CoinSparkleTiles,x        ; $0FE9F2
   STA.w $0802,y                         ; $0FE9F5
-  LDA.w DATA_0FEAF8,x                   ; $0FE9F8
+  LDA.w SMBLL_CoinSparkleAttrs,x        ; $0FE9F8
   STA.w $0803,y                         ; $0FE9FB
   INY                                   ; $0FE9FE
   INY                                   ; $0FE9FF
@@ -4972,7 +5073,7 @@ CODE_0FEA3A:
 SMBLL_DrawCoinSparkleFrame:
   LDX.w $0E6F                           ; $0FEA47  sparkle frames 1+: 2 sprites at offsets $EACC/$EAD8 by $0E6F
   REP.b #$20                            ; $0FEA4A
-  LDA.w DATA_0FEAD2,x                   ; $0FEA4C
+  LDA.w SMBLL_CoinSparkleX,x            ; $0FEA4C
   AND.w #$00FF                          ; $0FEA4F
   ORA.w #$FF00                          ; $0FEA52
   CLC                                   ; $0FEA55
@@ -4987,7 +5088,7 @@ SMBLL_DrawCoinSparkleFrame:
   STA.w $0C00,y                         ; $0FEA69
   STA.w $0C04,y                         ; $0FEA6C
 CODE_0FEA6F:
-  LDA.w DATA_0FEADE,x                   ; $0FEA6F
+  LDA.w SMBLL_CoinSparkleSize,x         ; $0FEA6F
   CLC                                   ; $0FEA72
   ADC.w $0E6D                           ; $0FEA73
   STA.w $0801,y                         ; $0FEA76
@@ -5003,7 +5104,7 @@ CODE_0FEA6F:
   STA.w $0805,y                         ; $0FEA8C
 CODE_0FEA8F:
   REP.b #$20                            ; $0FEA8F
-  LDA.w DATA_0FEAD8,x                   ; $0FEA91
+  LDA.w SMBLL_CoinSparkleY,x            ; $0FEA91
   AND.w #$00FF                          ; $0FEA94
   CLC                                   ; $0FEA97
   ADC.w $0E6B                           ; $0FEA98
@@ -5017,7 +5118,7 @@ CODE_0FEA8F:
   STA.w $0C08,y                         ; $0FEAAB
   STA.w $0C0C,y                         ; $0FEAAE
 CODE_0FEAB1:
-  LDA.w DATA_0FEADE,x                   ; $0FEAB1
+  LDA.w SMBLL_CoinSparkleSize,x         ; $0FEAB1
   CLC                                   ; $0FEAB4
   ADC.w $0E6D                           ; $0FEAB5
   STA.w $0809,y                         ; $0FEAB8
@@ -5033,21 +5134,21 @@ CODE_0FEAB1:
   STA.w $080D,y                         ; $0FEACE
 CODE_0FEAD1:
   RTS                                   ; $0FEAD1
-DATA_0FEAD2:
+SMBLL_CoinSparkleX:
 ; data, 6 bytes (extent guessed); from read at $0FEA4C
-  incbin "!baserom":$07EAD2..$07EAD8    ; $0FEAD2-$0FEAD7 (6 bytes)
-DATA_0FEAD8:
+  incbin "!baserom":$07EAD2..$07EAD8    ; $0FEAD2-$0FEAD7 (6 bytes)  LL copy of SMB1_CoinSparkleX; read at $0F:EA4C/$0F:EAC3/$0F:EAC7
+SMBLL_CoinSparkleY:
 ; data, 6 bytes (extent guessed); from read at $0FEA91
-  incbin "!baserom":$07EAD8..$07EADE    ; $0FEAD8-$0FEADD (6 bytes)
-DATA_0FEADE:
+  incbin "!baserom":$07EAD8..$07EADE    ; $0FEAD8-$0FEADD (6 bytes)  LL copy of SMB1_CoinSparkleY; read at $0F:EA91
+SMBLL_CoinSparkleSize:
 ; data, 6 bytes (extent guessed); from read at $0FEA6F
-  incbin "!baserom":$07EADE..$07EAE4    ; $0FEADE-$0FEAE3 (6 bytes)
-DATA_0FEAE4:
+  incbin "!baserom":$07EADE..$07EAE4    ; $0FEADE-$0FEAE3 (6 bytes)  LL copy of SMB1_CoinSparkleSize; read at $0F:EA6F/$0F:EAB1
+SMBLL_CoinSparkleTiles:
 ; data, 20 bytes (extent guessed); from read at $0FE9F2
-  incbin "!baserom":$07EAE4..$07EAF8    ; $0FEAE4-$0FEAF7 (20 bytes)
-DATA_0FEAF8:
+  incbin "!baserom":$07EAE4..$07EAF8    ; $0FEAE4-$0FEAF7 (20 bytes)  LL copy of SMB1_CoinSparkleTiles; read at $0F:E9EC(USA)
+SMBLL_CoinSparkleAttrs:
 ; data, 20 bytes (extent guessed); from read at $0FE9F8
-  incbin "!baserom":$07EAF8..$07EB0C    ; $0FEAF8-$0FEB0B (20 bytes)
+  incbin "!baserom":$07EAF8..$07EB0C    ; $0FEAF8-$0FEB0B (20 bytes)  LL copy of SMB1_CoinSparkleAttrs; read at $0F:E9F2
 
 SMBLL_ChkSpriteXOffLeft:
   PHA                                   ; $0FEB0C  A >= $F8: OAM high bit 1 for entries y and y+4; A preserved
@@ -5124,18 +5225,22 @@ CODE_0FEB71:
 SMBLL_DrawMiscObject_Exit:
   PLB                                   ; $0FEB8C
   RTL                                   ; $0FEB8D
-DATA_0FEB8E:
+SMBLL_SpinningShellX:
 ; data, 4 bytes (extent guessed); from read at $0FEBD4
-  incbin "!baserom":$07EB8E..$07EB92    ; $0FEB8E-$0FEB91 (4 bytes)
-DATA_0FEB92:
+  incbin "!baserom":$07EB8E..$07EB92    ; $0FEB8E-$0FEB91 (4 bytes)  read at $0F:EBD4 with X = ($09>>2)&3
+SMBLL_SpinningShellY:
 ; data, 12 bytes (extent guessed); from read at $0FEBCC
-  incbin "!baserom":$07EB92..$07EB9E    ; $0FEB92-$0FEB9D (12 bytes)
-DATA_0FEB9E:
+  incbin "!baserom":$07EB92..$07EB96    ; $0FEB92-$0FEB95 (4 bytes)  read at $0F:EBCC, same X
+SMBLL_SpinningShellUnusedOffsets:
+  incbin "!baserom":$07EB96..$07EB9E    ; $0FEB96-$0FEB9D (8 bytes)  LL copy of SMB1_SpinningShellUnusedOffsets; read at $0F:EBCC
+SMBLL_SpinningShellTiles:
 ; data, 8 bytes (extent guessed); from read at $0FEBF9
-  incbin "!baserom":$07EB9E..$07EBA6    ; $0FEB9E-$0FEBA5 (8 bytes)
-DATA_0FEBA6:
+  incbin "!baserom":$07EB9E..$07EBA2    ; $0FEB9E-$0FEBA1 (4 bytes)  read at $0F:EBF9, same X
+SMBLL_SpinningShellUnusedTiles:
+  incbin "!baserom":$07EBA2..$07EBA6    ; $0FEBA2-$0FEBA5 (4 bytes)  a second tile row after SMBLL_SpinningShellTiles
+SMBLL_SpinningShellAttrs:
 ; data, 4 bytes (extent guessed); from read at $0FEBFF
-  incbin "!baserom":$07EBA6..$07EBAA    ; $0FEBA6-$0FEBA9 (4 bytes)
+  incbin "!baserom":$07EBA6..$07EBAA    ; $0FEBA6-$0FEBA9 (4 bytes)  read at $05:DDAD, same X
 
 SMBLL_DrawHammer:
   PHB                                   ; $0FEBAA  spinning frames ($09/4 & 3) unless thrown state
@@ -5160,10 +5265,10 @@ CODE_0FEBC1:
 CODE_0FEBC8:
   LDA.w $03BE                           ; $0FEBC8
   CLC                                   ; $0FEBCB
-  ADC.w DATA_0FEB92,x                   ; $0FEBCC
+  ADC.w SMBLL_SpinningShellY,x          ; $0FEBCC
   STA.w $0801,y                         ; $0FEBCF
   REP.b #$20                            ; $0FEBD2
-  LDA.w DATA_0FEB8E,x                   ; $0FEBD4
+  LDA.w SMBLL_SpinningShellX,x          ; $0FEBD4
   AND.w #$00FF                          ; $0FEBD7
   CLC                                   ; $0FEBDA
   ADC.w $0E93                           ; $0FEBDB
@@ -5180,9 +5285,9 @@ CODE_0FEBC8:
   LDA.b #$03                            ; $0FEBF4
   STA.w $0C00,y                         ; $0FEBF6
 CODE_0FEBF9:
-  LDA.w DATA_0FEB9E,x                   ; $0FEBF9
+  LDA.w SMBLL_SpinningShellTiles,x      ; $0FEBF9
   STA.w $0802,y                         ; $0FEBFC
-  LDA.w DATA_0FEBA6,x                   ; $0FEBFF
+  LDA.w SMBLL_SpinningShellAttrs,x      ; $0FEBFF
   STA.w $0803,y                         ; $0FEC02
   LDA.w $03D6                           ; $0FEC05
   AND.b #$0F                            ; $0FEC08
@@ -5286,42 +5391,44 @@ CODE_0FECA8:
   STA.w $0803,y                         ; $0FECA8
 CODE_0FECAB:
   RTL                                   ; $0FECAB
-DATA_0FECAC:
+SMBLL_PalCycleColorsA:
 ; data, 2 bytes (extent guessed); from read at $0FEDB5
-  incbin "!baserom":$07ECAC..$07ECAE    ; $0FECAC-$0FECAD (2 bytes)
+  incbin "!baserom":$07ECAC..$07ECAE    ; $0FECAC-$0FECAD (2 bytes)  LL copy of SMB1_PalCycleColorsA; read at $0F:EC7A/$0F:EC7F/$0F:EC86/$0F:ECA4
 DATA_0FECAE:
 ; data, 2 bytes (extent guessed); from read at $0FEDC7
   incbin "!baserom":$07ECAE..$07ECB0    ; $0FECAE-$0FECAF (2 bytes)
 DATA_0FECB0:
 ; data, 20 bytes (extent guessed); from read at $0FEDD9
   incbin "!baserom":$07ECB0..$07ECC4    ; $0FECB0-$0FECC3 (20 bytes)
-DATA_0FECC4:
+SMBLL_PalCycleColorsB:
 ; data, 2 bytes (extent guessed); from read at $0FEDC1
-  incbin "!baserom":$07ECC4..$07ECC6    ; $0FECC4-$0FECC5 (2 bytes)
+  incbin "!baserom":$07ECC4..$07ECC6    ; $0FECC4-$0FECC5 (2 bytes)  LL copy of SMB1_PalCycleColorsB; read at $0F:EDC1/$0F:EDD3/$0F:EDE5
 DATA_0FECC6:
 ; data, 2 bytes (extent guessed); from read at $0FEDD3
   incbin "!baserom":$07ECC6..$07ECC8    ; $0FECC6-$0FECC7 (2 bytes)
 DATA_0FECC8:
 ; data, 20 bytes (extent guessed); from read at $0FEDE5
   incbin "!baserom":$07ECC8..$07ECDC    ; $0FECC8-$0FECDB (20 bytes)
-DATA_0FECDC:
+SMBLL_PalCycleColorsFast:
 ; data, 2 bytes (extent guessed); from read at $0FEE2F
-  incbin "!baserom":$07ECDC..$07ECDE    ; $0FECDC-$0FECDD (2 bytes)
+  incbin "!baserom":$07ECDC..$07ECDE    ; $0FECDC-$0FECDD (2 bytes)  LL copy of SMB1_PalCycleColorsFast; read at $0F:EE2F/$0F:EE35/$0F:EE3B
 DATA_0FECDE:
 ; data, 2 bytes (extent guessed); from read at $0FEE35
   incbin "!baserom":$07ECDE..$07ECE0    ; $0FECDE-$0FECDF (2 bytes)
 DATA_0FECE0:
 ; data, 20 bytes (extent guessed); from read at $0FEE3B
   incbin "!baserom":$07ECE0..$07ECF4    ; $0FECE0-$0FECF3 (20 bytes)
-DATA_0FECF4:
+SMBLL_PalCycleColorsC:
 ; data, 2 bytes (extent guessed); from read at $0FEDBB
-  incbin "!baserom":$07ECF4..$07ECF6    ; $0FECF4-$0FECF5 (2 bytes)
+  incbin "!baserom":$07ECF4..$07ECF6    ; $0FECF4-$0FECF5 (2 bytes)  LL copy of SMB1_PalCycleColorsC; read at $0F:EDBB/$0F:EDCD/$0F:EDDF
 DATA_0FECF6:
 ; data, 2 bytes (extent guessed); from read at $0FEDCD
   incbin "!baserom":$07ECF6..$07ECF8    ; $0FECF6-$0FECF7 (2 bytes)
 DATA_0FECF8:
 ; data, 148 bytes (extent guessed); from read at $0FEDDF
-  incbin "!baserom":$07ECF8..$07ED8C    ; $0FECF8-$0FED8B (148 bytes)
+  incbin "!baserom":$07ECF8..$07ED0C    ; $0FECF8-$0FED0B (20 bytes)
+SMBLL_PalCycleArea19:
+  incbin "!baserom":$07ED0C..$07ED8C    ; $0FED0C-$0FED8B (128 bytes)  LL copy of SMB1_PalCycleArea19; read at $0F:EE80/$0F:EE86/$0F:EE8C/$0F:EE92
 
 SMBLL_CyclePalettes:
   LDA.w $0200                           ; $0FED8C  tail of ChkLavaSplash: $0E74 frame counter, every 8 frames step $0E75 (3 colour sets), area-style animation by $0F26 (table $EE00)
@@ -5347,11 +5454,11 @@ CODE_0FEDAF:
   ASL                                   ; $0FEDB1
   TAX                                   ; $0FEDB2
   REP.b #$20                            ; $0FEDB3
-  LDA.w DATA_0FECAC,x                   ; $0FEDB5
+  LDA.w SMBLL_PalCycleColorsA,x         ; $0FEDB5
   STA.w $1026                           ; $0FEDB8
-  LDA.w DATA_0FECF4,x                   ; $0FEDBB
+  LDA.w SMBLL_PalCycleColorsC,x         ; $0FEDBB
   STA.w $100A                           ; $0FEDBE
-  LDA.w DATA_0FECC4,x                   ; $0FEDC1
+  LDA.w SMBLL_PalCycleColorsB,x         ; $0FEDC1
   STA.w $102C                           ; $0FEDC4
   LDA.w DATA_0FECAE,x                   ; $0FEDC7
   STA.w $1028                           ; $0FEDCA
@@ -5404,7 +5511,7 @@ CODE_0FEE29:
   ASL                                   ; $0FEE2B
   TAX                                   ; $0FEE2C
   REP.b #$20                            ; $0FEE2D
-  LDA.w DATA_0FECDC,x                   ; $0FEE2F
+  LDA.w SMBLL_PalCycleColorsFast,x      ; $0FEE2F
   STA.w $1032                           ; $0FEE32
   LDA.w DATA_0FECDE,x                   ; $0FEE35
   STA.w $1034                           ; $0FEE38
@@ -5455,7 +5562,20 @@ SMBLL_PaletteAnimStyle3:
   STA.w $10F0                           ; $0FEEA1
   SEP.b #$20                            ; $0FEEA4
   JMP SMBLL_PaletteAnimStyle2           ; $0FEEA6
-  incbin "!baserom":$07EEA9..$07EF59    ; $0FEEA9-$0FEF58 (176 bytes)
+SMBLL_PalCycleCastleA:
+  incbin "!baserom":$07EEA9..$07EEB9    ; $0FEEA9-$0FEEB8 (16 bytes)  LL copy of SMB1_PalCycleCastleA; read at $0F:EE54
+SMBLL_PalCycleCastleB:
+  incbin "!baserom":$07EEB9..$07EEC9    ; $0FEEB9-$0FEEC8 (16 bytes)  LL copy of SMB1_PalCycleCastleB; read at $0F:EE5A
+SMBLL_PalCycleCastleC:
+  incbin "!baserom":$07EEC9..$07EED9    ; $0FEEC9-$0FEED8 (16 bytes)  LL copy of SMB1_PalCycleCastleC; read at $0F:EE60
+SMBLL_PalCycleCastleD:
+  incbin "!baserom":$07EED9..$07EEE9    ; $0FEED9-$0FEEE8 (16 bytes)  LL copy of SMB1_PalCycleCastleD; read at $0F:EE66
+SMBLL_PalCycleCastleE:
+  incbin "!baserom":$07EEE9..$07EEF9    ; $0FEEE9-$0FEEF8 (16 bytes)  LL copy of SMB1_PalCycleCastleE; read at $0F:EE6C
+SMBLL_PalCycleArea21A:
+  incbin "!baserom":$07EEF9..$07EF39    ; $0FEEF9-$0FEF38 (64 bytes)  LL copy of SMB1_PalCycleArea21A; read at $0F:EF63/$0F:EF69/$0F:EF6F/$0F:EF75
+SMBLL_PalCycleArea21B:
+  incbin "!baserom":$07EF39..$07EF59    ; $0FEF39-$0FEF58 (32 bytes)  LL copy of SMB1_PalCycleArea21B; read at $0F:EF7B/$0F:EF81
 SMBLL_PaletteAnimStyle4:
   LDA.w $0E74                           ; $0FEF59  $0F26 = 4
   AND.b #$38                            ; $0FEF5C
@@ -5772,15 +5892,15 @@ CODE_0FF26A:
   INC.w $06FF                           ; $0FF286
 CODE_0FF289:
   RTL                                   ; $0FF289
-DATA_0FF28A:
+SMBLL_WindLeafY:
 ; data, 12 bytes (extent guessed); from read at $0FF33C
-  incbin "!baserom":$07F28A..$07F296    ; $0FF28A-$0FF295 (12 bytes)
-DATA_0FF296:
+  incbin "!baserom":$07F28A..$07F296    ; $0FF28A-$0FF295 (12 bytes)  read at $0F:F33C with X = 11..0
+SMBLL_WindLeafX:
 ; data, 12 bytes (extent guessed); from read at $0FF336
-  incbin "!baserom":$07F296..$07F2A2    ; $0FF296-$0FF2A1 (12 bytes)
-DATA_0FF2A2:
+  incbin "!baserom":$07F296..$07F2A2    ; $0FF296-$0FF2A1 (12 bytes)  read at $0F:F336, same X
+SMBLL_WindLeafTiles:
 ; data, 12 bytes (extent guessed); from read at $0FF2DA
-  incbin "!baserom":$07F2A2..$07F2AE    ; $0FF2A2-$0FF2AD (12 bytes)
+  incbin "!baserom":$07F2A2..$07F2AE    ; $0FF2A2-$0FF2AD (12 bytes)  read at $0F:F2DA with X = 0-11 (CPX #$0C)
 
 SMBLL_DrawWindLeaves:
   PHB                                   ; $0FF2AE  $0F04 set: moves and draws 12 leaf sprites (tile from $F29C, attr $2A) in free OAM slots
@@ -5808,7 +5928,7 @@ CODE_0FF2C2:
 CODE_0FF2D4:
   LDA.w $0F18,x                         ; $0FF2D4
   STA.w $0901,y                         ; $0FF2D7
-  LDA.w DATA_0FF2A2,x                   ; $0FF2DA
+  LDA.w SMBLL_WindLeafTiles,x           ; $0FF2DA
   STA.w $0902,y                         ; $0FF2DD
   LDA.b #$2A                            ; $0FF2E0
   STA.w $0903,y                         ; $0FF2E2
@@ -5826,21 +5946,23 @@ CODE_0FF2D4:
 CODE_0FF2F9:
   PLB                                   ; $0FF2F9
   RTL                                   ; $0FF2FA
-DATA_0FF2FB:
+SMBLL_WindLeafSpeed:
 ; data, 24 bytes (extent guessed); from read at $0FF319
-  incbin "!baserom":$07F2FB..$07F313    ; $0FF2FB-$0FF312 (24 bytes)
+  incbin "!baserom":$07F2FB..$07F307    ; $0FF2FB-$0FF306 (12 bytes)  read at $0F:F319/$0F:F31C/$0F:F326 with X = 11..0
+SMBLL_WindLeafSpeedUnused:
+  incbin "!baserom":$07F307..$07F313    ; $0FF307-$0FF312 (12 bytes)  second speed row (each value 2 higher)
 
 SMBLL_MoveWindLeaves:
   LDX.b #$0B                            ; $0FF313  12 leaves: $0F0C += 2*speed, $0F18 += speed ($F2F5)
 CODE_0FF315:
   LDA.w $0F0C,x                         ; $0FF315
   CLC                                   ; $0FF318
-  ADC.w DATA_0FF2FB,x                   ; $0FF319
-  ADC.w DATA_0FF2FB,x                   ; $0FF31C
+  ADC.w SMBLL_WindLeafSpeed,x           ; $0FF319
+  ADC.w SMBLL_WindLeafSpeed,x           ; $0FF31C
   STA.w $0F0C,x                         ; $0FF31F
   LDA.w $0F18,x                         ; $0FF322
   CLC                                   ; $0FF325
-  ADC.w DATA_0FF2FB,x                   ; $0FF326
+  ADC.w SMBLL_WindLeafSpeed,x           ; $0FF326
   STA.w $0F18,x                         ; $0FF329
   DEX                                   ; $0FF32C
   BPL CODE_0FF315                       ; $0FF32D
@@ -5853,9 +5975,9 @@ SMBLL_WindOn:
   PHX                                   ; $0FF333
   LDX.b #$0B                            ; $0FF334
 CODE_0FF336:
-  LDA.w DATA_0FF296,x                   ; $0FF336
+  LDA.w SMBLL_WindLeafX,x               ; $0FF336
   STA.w $0F0C,x                         ; $0FF339
-  LDA.w DATA_0FF28A,x                   ; $0FF33C
+  LDA.w SMBLL_WindLeafY,x               ; $0FF33C
   STA.w $0F18,x                         ; $0FF33F
   DEX                                   ; $0FF342
   BPL CODE_0FF336                       ; $0FF343
@@ -5951,10 +6073,11 @@ SMBLL_VRAMString_F6EA:
 DATA_0FF742:
 ; data, 17 bytes (extent guessed); from read at $0FF77E
   incbin "!baserom":$07F742..$07F743    ; $0FF742-$0FF742 (1 bytes)
-  incbin "!baserom":$07F743..$07F753    ; $0FF743-$0FF752 (16 bytes)
-DATA_0FF753:
+SMBLL_DemoActionData:
+  incbin "!baserom":$07F743..$07F753    ; $0FF743-$0FF752 (16 bytes)  demo pad bits, read as base+X with X = 1-17 (the demo ends at X = 18, where SMBLL_DemoTimingData is 0). The base byte is the $FF end of SMBLL_VRAMString_F6EA, and X = 17 reads the first byte of SMBLL_DemoTimingData, which that table never reads itself (its X also starts at 1).
+SMBLL_DemoTimingData:
 ; data, 19 bytes (extent guessed); from read at $0FF776
-  incbin "!baserom":$07F753..$07F766    ; $0FF753-$0FF765 (19 bytes)
+  incbin "!baserom":$07F753..$07F766    ; $0FF753-$0FF765 (19 bytes)  read at $0F:F776 with X = 1-18 (0 at index 18 ends the demo); index 0 is the last action byte
 
 SMBLL_DemoEngine:
   PHB                                   ; $0FF766  demo input: action $0717 / timer $0718 from $F74D/$F73C into $0FF4; C=1 when done
@@ -5966,7 +6089,7 @@ SMBLL_DemoEngine:
   INX                                   ; $0FF771
   INC.w $0717                           ; $0FF772
   SEC                                   ; $0FF775
-  LDA.w DATA_0FF753,x                   ; $0FF776
+  LDA.w SMBLL_DemoTimingData,x          ; $0FF776
   STA.w $0718                           ; $0FF779
   BEQ CODE_0FF788                       ; $0FF77C
 CODE_0FF77E:
@@ -6018,15 +6141,15 @@ CODE_0FF7BB:
   JSL SMBLL_LoadTopScore                ; $0FF7CC
 CODE_0FF7D0:
   RTL                                   ; $0FF7D0
-DATA_0FF7D1:
+SMBLL_BackSceneryData:
 ; data, 144 bytes (extent guessed); from read at $0DA1C0
-  incbin "!baserom":$07F7D1..$07F861    ; $0FF7D1-$0FF860 (144 bytes)
-DATA_0FF861:
+  incbin "!baserom":$07F7D1..$07F861    ; $0FF7D1-$0FF860 (144 bytes)  3 sets of 3 x 16 columns, read with LDA.l at $0D:A1C0 with X = $A0EF offset + (page mod 3)*16 + column, max $8F
+SMBLL_MidScreenEnemyIds:
 ; data, 165 bytes (extent guessed); from read at $0DF932
-  incbin "!baserom":$07F861..$07F906    ; $0FF861-$0FF905 (165 bytes)
-DATA_0FF906:
+  incbin "!baserom":$07F861..$07F906    ; $0FF861-$0FF905 (165 bytes)  33 groups of 5 for worlds 1-8, read with LDA.l at $0D:F932/$0D:F985 with X = group*5 + slot (group = level ID $0E21, 0-$20)
+SMBLL_MidScreenEnemyIdsW9:
 ; data, 100 bytes (extent guessed); from read at $0DF92C
-  incbin "!baserom":$07F906..$07F96A    ; $0FF906-$0FF969 (100 bytes)
+  incbin "!baserom":$07F906..$07F96A    ; $0FF906-$0FF969 (100 bytes)  20 groups of 5 for worlds 9-D (level IDs $21-$34 minus $21), read at $0D:F92C/$0D:F97F
 
 SMBLL_DrawPodoboo:
   LDA.w $0B46,x                         ; $0FF96A  enemy $0C, flip by Y speed, frame from $0E68
@@ -6174,7 +6297,7 @@ CODE_0FFA52:
 CODE_0FFA58:
   JSR SMBLL_DrawShellSpriteRow          ; $0FFA58
   LDX.b $E4                             ; $0FFA5B
-  LDA.w DATA_0FFB70,x                   ; $0FFA5D
+  LDA.w SMBLL_ShellSpriteAttrs,x        ; $0FFA5D
   ORA.b $04                             ; $0FFA60
   STA.w $08F3,y                         ; $0FFA62
   LDA.w DATA_0FFB71,x                   ; $0FFA65
@@ -6191,9 +6314,9 @@ CODE_0FFA58:
   PLB                                   ; $0FFA81
   SEC                                   ; $0FFA82
   RTL                                   ; $0FFA83
-DATA_0FFA84:
+SMBLL_RetainerBobOffsets:
 ; data, 32 bytes (extent guessed); from read at $0FFABF
-  incbin "!baserom":$07FA84..$07FAA4    ; $0FFA84-$0FFAA3 (32 bytes)
+  incbin "!baserom":$07FA84..$07FAA4    ; $0FFA84-$0FFAA3 (32 bytes)  LL copy of SMB1_RetainerBobOffsets; read at $0F:FABF
 
 SMBLL_BobRetainerSprites:
   PHB                                   ; $0FFAA4  enemy $35 outside worlds 8/D: Y of its 6 sprites += $FA7E[$0F4A & $1F]
@@ -6211,7 +6334,7 @@ SMBLL_BobRetainerSprites:
   LDY.w $0B46,x                         ; $0FFABA
   PHY                                   ; $0FFABD
   TAX                                   ; $0FFABE
-  LDA.w DATA_0FFA84,x                   ; $0FFABF
+  LDA.w SMBLL_RetainerBobOffsets,x      ; $0FFABF
   STA.b $DD                             ; $0FFAC2
   JSR SMBLL_AddToSpriteY                ; $0FFAC4
   JSR SMBLL_AddToSpriteY                ; $0FFAC7
@@ -6257,7 +6380,7 @@ SMBLL_DrawShellSpriteRow:
   CLC                                   ; $0FFB13
   ADC.b #$08                            ; $0FFB14
   STA.w $0904,y                         ; $0FFB16
-  LDA.w DATA_0FFB30,x                   ; $0FFB19
+  LDA.w SMBLL_ShellSpriteTiles,x        ; $0FFB19
   STA.w $0902,y                         ; $0FFB1C
   LDA.w DATA_0FFB31,x                   ; $0FFB1F
   STA.w $0906,y                         ; $0FFB22
@@ -6272,15 +6395,15 @@ SMBLL_DrawShellSpriteRow:
   INX                                   ; $0FFB2D
   INX                                   ; $0FFB2E
   RTS                                   ; $0FFB2F
-DATA_0FFB30:
+SMBLL_ShellSpriteTiles:
 ; data, 1 bytes (extent guessed); from read at $0FFB19
-  incbin "!baserom":$07FB30..$07FB31    ; $0FFB30-$0FFB30 (1 bytes)
+  incbin "!baserom":$07FB30..$07FB31    ; $0FFB30-$0FFB30 (1 bytes)  LL copy of SMB1_ShellSpriteTiles; read at $0F:FB19/$0F:FB1F
 DATA_0FFB31:
 ; data, 63 bytes (extent guessed); from read at $0FFB1F
   incbin "!baserom":$07FB31..$07FB70    ; $0FFB31-$0FFB6F (63 bytes)
-DATA_0FFB70:
+SMBLL_ShellSpriteAttrs:
 ; data, 1 bytes (extent guessed); from read at $0FFA5D
-  incbin "!baserom":$07FB70..$07FB71    ; $0FFB70-$0FFB70 (1 bytes)
+  incbin "!baserom":$07FB70..$07FB71    ; $0FFB70-$0FFB70 (1 bytes)  LL copy of SMB1_ShellSpriteAttrs; read at $0F:FA5D/$0F:FA65/$0F:FA6D/$0F:FA75
 DATA_0FFB71:
 ; data, 1 bytes (extent guessed); from read at $0FFA65
   incbin "!baserom":$07FB71..$07FB72    ; $0FFB71-$0FFB71 (1 bytes)
@@ -6290,18 +6413,18 @@ DATA_0FFB72:
 DATA_0FFB73:
 ; data, 13 bytes (extent guessed); from read at $0FFA75
   incbin "!baserom":$07FB73..$07FB80    ; $0FFB73-$0FFB7F (13 bytes)
-DATA_0FFB80:
+SMBLL_TitlePalCycleA:
 ; data, 8 bytes (extent guessed); from read at $0FFBAC
-  incbin "!baserom":$07FB80..$07FB88    ; $0FFB80-$0FFB87 (8 bytes)
-DATA_0FFB88:
+  incbin "!baserom":$07FB80..$07FB88    ; $0FFB80-$0FFB87 (8 bytes)  read at $0F:FBAC with X = ($09&$18)>>2
+SMBLL_TitlePalCycleB:
 ; data, 8 bytes (extent guessed); from read at $0FFBB2
-  incbin "!baserom":$07FB88..$07FB90    ; $0FFB88-$0FFB8F (8 bytes)
-DATA_0FFB90:
+  incbin "!baserom":$07FB88..$07FB90    ; $0FFB88-$0FFB8F (8 bytes)  read at $0F:FBB2, same X
+SMBLL_TitlePalCycleC:
 ; data, 8 bytes (extent guessed); from read at $0FFBB8
-  incbin "!baserom":$07FB90..$07FB98    ; $0FFB90-$0FFB97 (8 bytes)
-DATA_0FFB98:
+  incbin "!baserom":$07FB90..$07FB98    ; $0FFB90-$0FFB97 (8 bytes)  read at $0F:FBB8, same X
+SMBLL_TitlePalCycleD:
 ; data, 8 bytes (extent guessed); from read at $0FFBBE
-  incbin "!baserom":$07FB98..$07FBA0    ; $0FFB98-$0FFB9F (8 bytes)
+  incbin "!baserom":$07FB98..$07FBA0    ; $0FFB98-$0FFB9F (8 bytes)  read at $0F:FBBE, same X
 
 SMBLL_CycleTitlePalette:
   PHB                                   ; $0FFBA0  title: colours $10CC/$10CE/$10D0/$10DA from $FB7A.. by ($09 & $18)
@@ -6313,19 +6436,119 @@ SMBLL_CycleTitlePalette:
   LSR                                   ; $0FFBA8
   TAX                                   ; $0FFBA9
   REP.b #$20                            ; $0FFBAA
-  LDA.w DATA_0FFB80,x                   ; $0FFBAC
+  LDA.w SMBLL_TitlePalCycleA,x          ; $0FFBAC
   STA.w $10CC                           ; $0FFBAF
-  LDA.w DATA_0FFB88,x                   ; $0FFBB2
+  LDA.w SMBLL_TitlePalCycleB,x          ; $0FFBB2
   STA.w $10CE                           ; $0FFBB5
-  LDA.w DATA_0FFB90,x                   ; $0FFBB8
+  LDA.w SMBLL_TitlePalCycleC,x          ; $0FFBB8
   STA.w $10D0                           ; $0FFBBB
-  LDA.w DATA_0FFB98,x                   ; $0FFBBE
+  LDA.w SMBLL_TitlePalCycleD,x          ; $0FFBBE
   STA.w $10DA                           ; $0FFBC1
   SEP.b #$20                            ; $0FFBC4
   INC.w $1200                           ; $0FFBC6
   PLB                                   ; $0FFBC9
   RTL                                   ; $0FFBCA
-  incbin "!baserom":$07FBCB..$07FC88    ; $0FFBCB-$0FFC87 (189 bytes)
+
+SMBLL_Unref_FadePaletteStep:
+  REP.b #$30                            ; $0FFBCB
+  LDX.w #$0000                          ; $0FFBCD
+  STZ.b $E6                             ; $0FFBD0
+CODE_0FFBD2:
+  LDA.w $1000,x                         ; $0FFBD2
+  STA.b $E4                             ; $0FFBD5
+  AND.w #$7C00                          ; $0FFBD7
+  BEQ CODE_0FFBE4                       ; $0FFBDA
+  LDA.b $E4                             ; $0FFBDC
+  SEC                                   ; $0FFBDE
+  SBC.w #$0400                          ; $0FFBDF
+  STA.b $E4                             ; $0FFBE2
+CODE_0FFBE4:
+  LDA.b $E4                             ; $0FFBE4
+  AND.w #$03E0                          ; $0FFBE6
+  BEQ CODE_0FFBF3                       ; $0FFBE9
+  LDA.b $E4                             ; $0FFBEB
+  SEC                                   ; $0FFBED
+  SBC.w #$0020                          ; $0FFBEE
+  STA.b $E4                             ; $0FFBF1
+CODE_0FFBF3:
+  LDA.b $E4                             ; $0FFBF3
+  AND.w #$001F                          ; $0FFBF5
+  BEQ CODE_0FFBFC                       ; $0FFBF8
+  DEC.b $E4                             ; $0FFBFA
+CODE_0FFBFC:
+  LDA.b $E4                             ; $0FFBFC
+  STA.w $1000,x                         ; $0FFBFE
+  ORA.b $E6                             ; $0FFC01
+  STA.b $E6                             ; $0FFC03
+  INX                                   ; $0FFC05
+  INX                                   ; $0FFC06
+  CPX.w #$0200                          ; $0FFC07
+  BCC CODE_0FFBD2                       ; $0FFC0A
+  LDA.b $E6                             ; $0FFC0C
+  BEQ CODE_0FFC1F                       ; $0FFC0E
+  SEP.b #$30                            ; $0FFC10
+  STA.w $0EB8                           ; $0FFC12
+  STA.w $0200                           ; $0FFC15
+  LDA.b #$01                            ; $0FFC18
+  STA.w $1200                           ; $0FFC1A
+  CLC                                   ; $0FFC1D
+  RTL                                   ; $0FFC1E
+CODE_0FFC1F:
+  SEP.b #$30                            ; $0FFC1F
+  STZ.w $0EB8                           ; $0FFC21
+  STZ.w $0200                           ; $0FFC24
+  SEC                                   ; $0FFC27
+  RTL                                   ; $0FFC28
+
+SMBLL_Unref_SpritePriorityByHeight:
+  LDA.b $5E,x                           ; $0FFC29
+  BMI CODE_0FFC36                       ; $0FFC2B
+  LDA.b $00                             ; $0FFC2D
+  SEC                                   ; $0FFC2F
+  SBC.b #$18                            ; $0FFC30
+  STA.b $E4                             ; $0FFC32
+  BRA CODE_0FFC3A                       ; $0FFC34
+CODE_0FFC36:
+  LDA.b $00                             ; $0FFC36
+  STA.b $E4                             ; $0FFC38
+CODE_0FFC3A:
+  LDA.w $0238,x                         ; $0FFC3A
+  SEC                                   ; $0FFC3D
+  SBC.b $E4                             ; $0FFC3E
+  STA.b $E4                             ; $0FFC40
+  PHY                                   ; $0FFC42
+  LDY.w $0B46,x                         ; $0FFC43
+  CMP.b #$18                            ; $0FFC46
+  BCC CODE_0FFC5A                       ; $0FFC48
+  LDA.w $0913,y                         ; $0FFC4A
+  ORA.b #$20                            ; $0FFC4D
+  STA.w $0913,y                         ; $0FFC4F
+  LDA.w $0917,y                         ; $0FFC52
+  ORA.b #$20                            ; $0FFC55
+  STA.w $0917,y                         ; $0FFC57
+CODE_0FFC5A:
+  LDA.b $E4                             ; $0FFC5A
+  CMP.b #$10                            ; $0FFC5C
+  BCC CODE_0FFC70                       ; $0FFC5E
+  LDA.w $090B,y                         ; $0FFC60
+  ORA.b #$20                            ; $0FFC63
+  STA.w $090B,y                         ; $0FFC65
+  LDA.w $090F,y                         ; $0FFC68
+  ORA.b #$20                            ; $0FFC6B
+  STA.w $090F,y                         ; $0FFC6D
+CODE_0FFC70:
+  LDA.b $E4                             ; $0FFC70
+  CMP.b #$08                            ; $0FFC72
+  BCC CODE_0FFC86                       ; $0FFC74
+  LDA.w $0903,y                         ; $0FFC76
+  ORA.b #$20                            ; $0FFC79
+  STA.w $0903,y                         ; $0FFC7B
+  LDA.w $0907,y                         ; $0FFC7E
+  ORA.b #$20                            ; $0FFC81
+  STA.w $0907,y                         ; $0FFC83
+CODE_0FFC86:
+  PLY                                   ; $0FFC86
+  RTL                                   ; $0FFC87
 DATA_0FFC88:
 ; data, 1 bytes (extent guessed); from read at $0FFD0A
   incbin "!baserom":$07FC88..$07FC89    ; $0FFC88-$0FFC88 (1 bytes)

@@ -44,7 +44,8 @@ LEVEL_3780B1:
 LEVEL_3780C3:
 ; level, 42 bytes (exact); from table $35E000
   incbin "!baserom":$1B80C3..$1B80ED    ; $3780C3-$3780EC (42 bytes)
-  incbin "!baserom":$1B80ED..$1B8100    ; $3780ED-$3780FF (19 bytes)
+DATA_3780ED:
+  incbin "!baserom":$1B80ED..$1B8100    ; $3780ED-$3780FF (19 bytes)  same bytes as USA $37:80ED; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 LEVEL_378100:
 ; level, 1204 bytes (exact); from table $35E000
   incbin "!baserom":$1B8100..$1B85B4    ; $378100-$3785B3 (1204 bytes)
@@ -253,7 +254,8 @@ LEVEL_37BDE5:
 LEVEL_37BF65:
 ; level, 705 bytes (exact); from table $35E000
   incbin "!baserom":$1BBF65..$1BC226    ; $37BF65-$37C225 (705 bytes)
-  incbin "!baserom":$1BC226..$1BC300    ; $37C226-$37C2FF (218 bytes)
+DATA_37C226:
+  incbin "!baserom":$1BC226..$1BC300    ; $37C226-$37C2FF (218 bytes)  same bytes as USA $37:C226; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_UnrefSprites_37C300:
   incbin "!baserom":$1BC300..$1BC30E    ; $37C300-$37C30D (14 bytes)
 SMW_UnrefSprites_37C30E:
@@ -610,15 +612,22 @@ SPRLIST_37D7BF:
 SPRLIST_37D7E5:
 ; sprites, 5 bytes (exact); from table $35EC00
   incbin "!baserom":$1BD7E5..$1BD7EA    ; $37D7E5-$37D7E9 (5 bytes)
-  incbin "!baserom":$1BD7EA..$1BD84B    ; $37D7EA-$37D84A (97 bytes)
+SMW_UnrefSprites_37D7EA:
+  incbin "!baserom":$1BD7EA..$1BD827    ; $37D7EA-$37D826 (61 bytes)  same bytes as USA $37:D7EA; USA evidence: sprite list (header $00, 19 sprites, $FF)
+SMW_UnrefSprites_37D827:
+  incbin "!baserom":$1BD827..$1BD84B    ; $37D827-$37D84A (36 bytes)  same bytes as USA $37:D827; USA evidence: sprite list (header $00, 11 sprites, $FF)
 SPRLIST_37D84B:
 ; sprites, 35 bytes (exact); from table $35EC00
   incbin "!baserom":$1BD84B..$1BD86E    ; $37D84B-$37D86D (35 bytes)
-  incbin "!baserom":$1BD86E..$1BD899    ; $37D86E-$37D898 (43 bytes)
+SMW_UnrefSprites_37D86E:
+  incbin "!baserom":$1BD86E..$1BD888    ; $37D86E-$37D887 (26 bytes)  same bytes as USA $37:D86E; USA evidence: sprite list (header $00, 8 sprites, $FF)
+SMW_UnrefSprites_37D888:
+  incbin "!baserom":$1BD888..$1BD899    ; $37D888-$37D898 (17 bytes)  same bytes as USA $37:D888; USA evidence: sprite list (header $00, 5 sprites, $FF)
 SPRLIST_37D899:
 ; sprites, 8 bytes (exact); from table $35EC00
   incbin "!baserom":$1BD899..$1BD8A1    ; $37D899-$37D8A0 (8 bytes)
-  incbin "!baserom":$1BD8A1..$1BD8BE    ; $37D8A1-$37D8BD (29 bytes)
+SMW_UnrefSprites_37D8A1:
+  incbin "!baserom":$1BD8A1..$1BD8BE    ; $37D8A1-$37D8BD (29 bytes)  same bytes as USA $37:D8A1; USA evidence: sprite list (header $00, 9 sprites, $FF)
 SPRLIST_37D8BE:
 ; sprites, 152 bytes (exact); from table $35EC00
   incbin "!baserom":$1BD8BE..$1BD956    ; $37D8BE-$37D955 (152 bytes)
@@ -903,7 +912,7 @@ CODE_37F24A:
   RTS                                   ; $37F24D
 DATA_37F24E:
 ; data, 4 bytes (extent guessed); from read at $37F226
-  incbin "!baserom":$1BF24E..$1BF252    ; $37F24E-$37F251 (4 bytes)
+  incbin "!baserom":$1BF24E..$1BF252    ; $37F24E-$37F251 (4 bytes)  same bytes as USA $37:F24E; USA evidence: read at $37:F226 LDA $37F24E,x; table; emulator reads every byte
 
 SMW_SetBonusValueFromSprite:
   PHX                                   ; $37F252  $1900 = $37F1AA[$1594/4]; $50 -> JSL $32ACE5 with A=$0A

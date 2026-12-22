@@ -39,11 +39,11 @@ SMB2_WaitForNMI:
   CLC                                   ; $118017
   ADC.b $11                             ; $118018
   TAX                                   ; $11801A
-  LDA.w SMB2_NMIBufferPtrs11,x          ; $11801B
+  LDA.w $C258,x                         ; $11801B
   STA.b $F0                             ; $11801E
-  LDA.w DATA_11C259,x                   ; $118020
+  LDA.w $C259,x                         ; $118020
   STA.b $F1                             ; $118023
-  LDA.w DATA_11C25A,x                   ; $118025
+  LDA.w $C25A,x                         ; $118025
   STA.b $F2                             ; $118028
   STZ.w $0154                           ; $11802A
 CODE_11802D:
@@ -206,7 +206,12 @@ SMB2_StartLevelFromCharSelect:
   JSR SMB2_ShowLevelTitleCard           ; $11819A
 ; The 11 bytes after this BRA are never reached: STZ $0217, LDA #$80 / STA $1DE2, JSR $88BA (the unused title-card setup at $11:88BA)
   BRA SMB2_FadeOutAndEnterArea          ; $11819D
-  incbin "!baserom":$08819F..$0881AA    ; $11819F-$1181A9 (11 bytes)
+
+SMB2_Unref_StartMusicAndAltTitle:
+  STZ.w $0217                           ; $11819F  11 bytes, unreferenced: after the BRA at $11:8192: $0217 = 0, music $80, JSR $11:88B7 (see docs/unused_and_hidden.md)
+  LDA.b #$80                            ; $1181A2
+  STA.w $1DE2                           ; $1181A4
+  JSR SMB2_Unref_AltTitleCardSequence   ; $1181A7
 
 SMB2_FadeOutAndEnterArea:
   LDA.b $FE                             ; $1181AA  fades out unless $FE bit 7 already set, then SMB2_EnterArea
@@ -622,11 +627,11 @@ CODE_11857B:
   BRA CODE_1185BB                       ; $118595
 CODE_118597:
   LDY.w $0533                           ; $118597
-  LDA.w BIN_11D130,y                    ; $11859A
+  LDA.w $D130,y                         ; $11859A
   CLC                                   ; $11859D
   ADC.w $0534                           ; $11859E
   TAY                                   ; $1185A1
-  LDA.w SMB2_AreaColorHDMASet,y         ; $1185A2
+  LDA.w $D01C,y                         ; $1185A2
   CMP.b #$FF                            ; $1185A5
   BNE CODE_1185AD                       ; $1185A7
   LDA.b #$00                            ; $1185A9
@@ -864,7 +869,16 @@ SMB2_EnableNMIAndClearTilemap:
   JSL SMB2_WaitForNMI                   ; $1187F1
   JSL CODE_14F9A0                       ; $1187F5
   RTS                                   ; $1187F9
-  incbin "!baserom":$0887FA..$08880F    ; $1187FA-$11880E (21 bytes)
+
+SMB2_Unref_FadeAndSetMode3:
+  JSR SMB2_EnableNMI                    ; $1187FA  21 bytes, unreferenced: JSR $11:9138, screen off, $0100 = $40, $11 = 3, wait for NMI
+  JSL SMB2_WaitForNMI_ScreenOff         ; $1187FD
+  LDA.b #$40                            ; $118801
+  STA.w $0100                           ; $118803
+  LDA.b #$03                            ; $118806
+  STA.b $11                             ; $118808
+  JSL SMB2_WaitForNMI                   ; $11880A
+  RTS                                   ; $11880E
 
 SMB2_BuildTitleCardBuffer:
   TXA                                   ; $11880F  lives digits ($04EE) and level dots ($EB/$EC tiles, current = $0629) into $116C+
@@ -951,7 +965,41 @@ SMB2_ResetAreaState:
   STZ.w $06C2                           ; $1188B3
 ; $11:88BA-$11:8920 is never reached: fade out, gfx ($13:8936), palettes, title card buffer, fade in, falling into SMB2_ShowLevelTitleCard
   RTS                                   ; $1188B6
-  incbin "!baserom":$0888B7..$08891E    ; $1188B7-$11891D (103 bytes)
+
+SMB2_Unref_AltTitleCardSequence:
+  LDA.b $FE                             ; $1188B7  103 bytes, unreferenced: alternate title-card/restart sequence, only called from SMB2_Unref_StartMusicAndAltTitle
+  AND.b #$80                            ; $1188B9
+  BNE CODE_1188C4                       ; $1188BB
+  JSR SMB2_FadeOut                      ; $1188BD
+  JSL SMB2_WaitForNMI_ScreenOff         ; $1188C0
+CODE_1188C4:
+  JSR SMB2_DisableNMI                   ; $1188C4
+  JSL SMB2_Unref_LoadAltTitleGfx        ; $1188C7
+  JSL SMB2_ResetColorMathShadows        ; $1188CB
+  JSL SMB2_LoadCharacterPalette         ; $1188CF
+  JSL SMB2_ForceBlankClearTilemap4800   ; $1188D3
+  JSR SMB2_EnableNMI                    ; $1188D7
+  JSL SMB2_HideAllSprites               ; $1188DA
+  JSL SMB2_LoadWorldBGColor             ; $1188DE
+  JSL CODE_14D859                       ; $1188E2
+  JSL SMB2_WaitForNMI                   ; $1188E6
+  LDX.w $0635                           ; $1188EA
+  LDY.w $0533                           ; $1188ED
+  JSL SMB2_BuildTitleCardBuffer         ; $1188F0
+  JSL SMB2_WaitForNMI                   ; $1188F4
+  LDA.b #$01                            ; $1188F8
+  STA.w $0243                           ; $1188FA
+  JSL SMB2_ClearScrollShadows           ; $1188FD
+  LDA.b #$01                            ; $118901
+  STA.w $0201                           ; $118903
+  STA.w $0203                           ; $118906
+  INC.w $0217                           ; $118909
+  STZ.w $2111                           ; $11890C
+  STZ.w $2111                           ; $11890F
+  STZ.w $2112                           ; $118912
+  STZ.w $2112                           ; $118915
+  STZ.w $0D13                           ; $118918
+  JSR SMB2_FadeIn                       ; $11891B
 
 SMB2_ShowLevelTitleCard:
   LDA.b #$80                            ; $11891E  waits $80 frames or A/Start, reloads data if $0533 changed
@@ -1408,11 +1456,11 @@ CODE_118D26:
   JSL SMB2_ClearHDMATable7FF400         ; $118D3A
   LDY.w $0635                           ; $118D3E
   STY.w $0405                           ; $118D41
-  LDA.w DATA_11CE7E,y                   ; $118D44
+  LDA.w $CE7E,y                         ; $118D44
   STA.w $0635                           ; $118D47
   TAY                                   ; $118D4A
   LDX.b $8F                             ; $118D4B
-  LDA.w SMB2_WorldFirstLevel,y          ; $118D4D
+  LDA.w $CA7E,y                         ; $118D4D
   STA.w $0533                           ; $118D50
   STA.w $04E8                           ; $118D53
   TYA                                   ; $118D56
@@ -1421,11 +1469,11 @@ CODE_118D26:
   ASL                                   ; $118D5A
   TAY                                   ; $118D5B
   REP.b #$20                            ; $118D5C
-  LDA.w DATA_11CE85,y                   ; $118D5E
+  LDA.w $CE85,y                         ; $118D5E
   STA.w $11BD                           ; $118D61
-  LDA.w DATA_11CE8D,y                   ; $118D64
+  LDA.w $CE8D,y                         ; $118D64
   STA.w $11BF                           ; $118D67
-  LDA.w DATA_11CE95,y                   ; $118D6A
+  LDA.w $CE95,y                         ; $118D6A
   STA.w $11C1                           ; $118D6D
   SEP.b #$20                            ; $118D70
   JSL SMB2_WaitForNMI_ScreenOff         ; $118D72
@@ -1502,7 +1550,7 @@ CODE_118E11:
   JSL SMB2_LoadGfx_3000_3800            ; $118E3F
   STZ.w $0D08                           ; $118E43
   LDY.w $0635                           ; $118E46
-  LDA.w DATA_11CA7F,y                   ; $118E49
+  LDA.w $CA7F,y                         ; $118E49
   SEC                                   ; $118E4C
   SBC.b #$01                            ; $118E4D
   CMP.w $0533                           ; $118E4F
@@ -1516,14 +1564,14 @@ CODE_118E5C:
   LDY.b #$00                            ; $118E63
 CODE_118E65:
   INY                                   ; $118E65
-  CMP.w SMB2_WorldFirstLevel,y          ; $118E66
+  CMP.w $CA7E,y                         ; $118E66
   BCS CODE_118E65                       ; $118E69
   DEY                                   ; $118E6B
   STY.w $0635                           ; $118E6C
   LDY.w $0635                           ; $118E6F
   LDA.w $0533                           ; $118E72
   SEC                                   ; $118E75
-  SBC.w SMB2_WorldFirstLevel,y          ; $118E76
+  SBC.w $CA7E,y                         ; $118E76
   STA.w $0629                           ; $118E79
 CODE_118E7C:
   JSL SMB2_LoadGfxSets3And4             ; $118E7C
@@ -1630,7 +1678,7 @@ CODE_118F5E:
   JSL SMB2_BonusDrawReels               ; $118F6A
   STZ.b $33                             ; $118F6E
   JSL SMB2_BonusUpdatePalette           ; $118F70
-  LDA.w DATA_11CBBF                     ; $118F74
+  LDA.w $CBBF                           ; $118F74
   STA.b $11                             ; $118F77
   INC.b $06                             ; $118F79
   LDA.b $29                             ; $118F7B
@@ -1720,7 +1768,7 @@ CODE_11900B:
   LSR                                   ; $119023
   AND.b #$01                            ; $119024
   TAY                                   ; $119026
-  LDA.w DATA_11CBC3,y                   ; $119027
+  LDA.w $CBC3,y                         ; $119027
   STA.b $11                             ; $11902A
   DEC.b $56                             ; $11902C
   BNE CODE_11900B                       ; $11902E
@@ -1745,7 +1793,16 @@ CODE_119058:
   STA.b $11                             ; $11905A
   JSL SMB2_WaitForNMI                   ; $11905C
   JMP SMB2_BonusChanceCheckCoins        ; $119060
-  incbin "!baserom":$089063..$08906E    ; $119063-$11906D (11 bytes)
+
+SMB2_Unref_GetScrollBit4:
+  LDA.w $0210                           ; $119063  11 bytes, unreferenced: Y = ($0210 >> 4) & 1
+  LSR                                   ; $119066
+  LSR                                   ; $119067
+  LSR                                   ; $119068
+  LSR                                   ; $119069
+  AND.b #$01                            ; $11906A
+  TAY                                   ; $11906C
+  RTS                                   ; $11906D
 
 SMB2_BonusChanceNoCoins:
   STZ.w $0D13                           ; $11906E
@@ -1759,7 +1816,7 @@ CODE_119081:
   LDA.w $0782                           ; $119081
   AND.b #$01                            ; $119084
   TAY                                   ; $119086
-  LDA.w DATA_11CBC1,y                   ; $119087
+  LDA.w $CBC1,y                         ; $119087
   STA.b $11                             ; $11908A
   LDA.b #$0A                            ; $11908C
   STA.w $0783                           ; $11908E
@@ -1814,7 +1871,25 @@ SMB2_DisableNMI:
   STA.b $FF                             ; $1190FD
   STZ.w $4200                           ; $1190FF
   RTS                                   ; $119102
-  incbin "!baserom":$089103..$089138    ; $119103-$119137 (53 bytes)
+
+SMB2_Unref_FadeAndTitleCard:
+  JSR SMB2_FadeOut                      ; $119103  53 bytes, unreferenced: fade, title-card palette rows ($13:8CF2/$13:8D25), music from $0596
+  LDA.b #$80                            ; $119106
+  STA.b $FE                             ; $119108
+  JSR SMB2_EnableNMIAndClearTilemap     ; $11910A
+  JSL SMB2_WaitForNMI                   ; $11910D
+  LDA.b #$04                            ; $119111
+  STA.b $11                             ; $119113
+  JSL SMB2_WaitForNMI                   ; $119115
+  LDX.w $0635                           ; $119119
+  LDY.w $0533                           ; $11911C
+  JSL SMB2_BuildTitleCardBuffer         ; $11911F
+  JSL SMB2_SetTitleCardRowPalette       ; $119123
+  JSL SMB2_WaitForNMI                   ; $119127
+  JSL SMB2_ClearTitleCardRowPalette     ; $11912B
+  LDA.w $0596                           ; $11912F
+  STA.b $11                             ; $119132
+  JSL SMB2_WaitForNMI                   ; $119134
 
 SMB2_EnableNMI:
   LDA.b #$81                            ; $119138  $4200 = $81
@@ -1892,7 +1967,23 @@ CODE_1191BA:
 ; $11:91C6-$11:91DA is never reached: a decimal-to-tile routine like SMB2_ToDecimalTiles_80 with tile base $D0 (blank $FB)
 CODE_1191C2:
   RTS                                   ; $1191C2
-  incbin "!baserom":$0891C3..$0891D8    ; $1191C3-$1191D7 (21 bytes)
+
+SMB2_Unref_NumberToTilesD0:
+  LDY.b #$D0                            ; $1191C3  21 bytes, unreferenced: A -> tens in Y / ones in A as tile $D0+n, blank $FB for a zero tens digit
+
+CODE_1191C5:
+  CMP.b #$0A                            ; $1191C5
+  BCC CODE_1191CF                       ; $1191C7
+  SBC.b #$0A                            ; $1191C9
+  INY                                   ; $1191CB
+  JMP CODE_1191C5                       ; $1191CC
+CODE_1191CF:
+  ORA.b #$D0                            ; $1191CF
+  CPY.b #$D0                            ; $1191D1
+  BNE CODE_1191D7                       ; $1191D3
+  LDY.b #$FB                            ; $1191D5
+CODE_1191D7:
+  RTS                                   ; $1191D7
 
 SMB2_ToDecimalTiles_80:
   LDY.b #$80                            ; $1191D8  A -> Y = tens tile $80+n ($BF if 0), A = ones | $80
@@ -2568,182 +2659,147 @@ CODE_119700:
   INC.w $1DEC                           ; $119710
   STA.w $2142                           ; $119713
   BRA CODE_119699                       ; $119716
-  incbin "!baserom":$089718..$089770    ; $119718-$11976F (88 bytes)
-DATA_119770:
-; data, 4 bytes (extent guessed); from read at $1298A7
-  incbin "!baserom":$089770..$089774    ; $119770-$119773 (4 bytes)
-DATA_119774:
-; data, 4 bytes (extent guessed); from read at $1298B3
-  incbin "!baserom":$089774..$089778    ; $119774-$119777 (4 bytes)
-DATA_119778:
-; data, 4 bytes (extent guessed); from read at $1298AD
-  incbin "!baserom":$089778..$08977C    ; $119778-$11977B (4 bytes)
-DATA_11977C:
-; data, 36 bytes (extent guessed); from read at $1298B9
-  incbin "!baserom":$08977C..$0897A0    ; $11977C-$11979F (36 bytes)
-DATA_1197A0:
-; data, 48 bytes (extent guessed); from read at $129D34
-  incbin "!baserom":$0897A0..$0897D0    ; $1197A0-$1197CF (48 bytes)
-DATA_1197D0:
-; data, 4 bytes (extent guessed); from read at $12A4F3
-  incbin "!baserom":$0897D0..$0897D4    ; $1197D0-$1197D3 (4 bytes)
-DATA_1197D4:
-; data, 78 bytes (extent guessed); from read at $12A4DA
-  incbin "!baserom":$0897D4..$089822    ; $1197D4-$119821 (78 bytes)
-DATA_119822:
-; data, 61 bytes (extent guessed); from read at $12B491
-  incbin "!baserom":$089822..$08985F    ; $119822-$11985E (61 bytes)
-DATA_11985F:
-; data, 204 bytes (extent guessed); from read at $12BEDB
-  incbin "!baserom":$08985F..$08992B    ; $11985F-$11992A (204 bytes)
-DATA_11992B:
-; data, 67 bytes (extent guessed); from read at $12BB3D
-  incbin "!baserom":$08992B..$08996E    ; $11992B-$11996D (67 bytes)
-DATA_11996E:
-; data, 8 bytes (extent guessed); from read at $12C06F
-  incbin "!baserom":$08996E..$089976    ; $11996E-$119975 (8 bytes)
-DATA_119976:
-; data, 12 bytes (extent guessed); from read at $12C045
-  incbin "!baserom":$089976..$089982    ; $119976-$119981 (12 bytes)
-DATA_119982:
-; data, 1 bytes (extent guessed); from read at $12BEE0
-  incbin "!baserom":$089982..$089983    ; $119982-$119982 (1 bytes)
-DATA_119983:
-; data, 256 bytes (extent guessed); from read at $12BFA3
-  incbin "!baserom":$089983..$089A83    ; $119983-$119A82 (256 bytes)
-DATA_119A83:
-; data, 3 bytes (extent guessed); from read at $12C290
-  incbin "!baserom":$089A83..$089A86    ; $119A83-$119A85 (3 bytes)
-DATA_119A86:
-; data, 3 bytes (extent guessed); from read at $12C29F
-  incbin "!baserom":$089A86..$089A89    ; $119A86-$119A88 (3 bytes)
-DATA_119A89:
-; data, 4 bytes (extent guessed); from read at $12C2A7
-  incbin "!baserom":$089A89..$089A8D    ; $119A89-$119A8C (4 bytes)
-DATA_119A8D:
-; data, 12 bytes (extent guessed); from read at $12C2BF
-  incbin "!baserom":$089A8D..$089A99    ; $119A8D-$119A98 (12 bytes)
-DATA_119A99:
-; data, 21 bytes (extent guessed); from read at $15CCF8
-  incbin "!baserom":$089A99..$089AAE    ; $119A99-$119AAD (21 bytes)
-DATA_119AAE:
-; data, 3 bytes (extent guessed); from read at $12C811
-  incbin "!baserom":$089AAE..$089AB1    ; $119AAE-$119AB0 (3 bytes)
-DATA_119AB1:
-; data, 16 bytes (extent guessed); from read at $12C9E4
-  incbin "!baserom":$089AB1..$089AC1    ; $119AB1-$119AC0 (16 bytes)
-DATA_119AC1:
-; data, 12 bytes (extent guessed); from read at $12CB1D
-  incbin "!baserom":$089AC1..$089ACD    ; $119AC1-$119ACC (12 bytes)
-DATA_119ACD:
-; data, 16 bytes (extent guessed); from read at $12CB23
-  incbin "!baserom":$089ACD..$089ADD    ; $119ACD-$119ADC (16 bytes)
-DATA_119ADD:
-; data, 1 bytes (extent guessed); from read at $12CDD7
-  incbin "!baserom":$089ADD..$089ADE    ; $119ADD-$119ADD (1 bytes)
-DATA_119ADE:
-; data, 1 bytes (extent guessed); from read at $12CDF0
-  incbin "!baserom":$089ADE..$089ADF    ; $119ADE-$119ADE (1 bytes)
-DATA_119ADF:
-; data, 1 bytes (extent guessed); from read at $12CE0D
-  incbin "!baserom":$089ADF..$089AE0    ; $119ADF-$119ADF (1 bytes)
-DATA_119AE0:
-; data, 4 bytes (extent guessed); from read at $12CE26
-  incbin "!baserom":$089AE0..$089AE4    ; $119AE0-$119AE3 (4 bytes)
-DATA_119AE4:
-; data, 1 bytes (extent guessed); from read at $12D126
-  incbin "!baserom":$089AE4..$089AE5    ; $119AE4-$119AE4 (1 bytes)
-DATA_119AE5:
-; data, 37 bytes (extent guessed); from read at $12D17E
-  incbin "!baserom":$089AE5..$089B0A    ; $119AE5-$119B09 (37 bytes)
-DATA_119B0A:
-; data, 38 bytes (extent guessed); from read at $12D84A
-  incbin "!baserom":$089B0A..$089B30    ; $119B0A-$119B2F (38 bytes)
-DATA_119B30:
-; data, 3 bytes (extent guessed); from read at $14E787
-  incbin "!baserom":$089B30..$089B33    ; $119B30-$119B32 (3 bytes)
-DATA_119B33:
-; data, 3 bytes (extent guessed); from read at $14E78F
-  incbin "!baserom":$089B33..$089B36    ; $119B33-$119B35 (3 bytes)
-DATA_119B36:
-; data, 3 bytes (extent guessed); from read at $14E8F5
-  incbin "!baserom":$089B36..$089B39    ; $119B36-$119B38 (3 bytes)
-DATA_119B39:
-; data, 3 bytes (extent guessed); from read at $14E8FD
-  incbin "!baserom":$089B39..$089B3C    ; $119B39-$119B3B (3 bytes)
-DATA_119B3C:
-; data, 2 bytes (extent guessed); from read at $13F13C
-  incbin "!baserom":$089B3C..$089B3E    ; $119B3C-$119B3D (2 bytes)
-DATA_119B3E:
-; data, 1 bytes (extent guessed); from read at $13F158
+DATA_119718:
+  incbin "!baserom":$089718..$089770    ; $119718-$11976F (88 bytes)  $FF fill (nothing reads it)
+SMB2_ObjAttr_9780:
+  incbin "!baserom":$089770..$089784    ; $119770-$119783 (20 bytes)  object/attribute table, read at $12:98A7, $12:98AD, $12:98B3, $12:98B9, $12:9ADF, $12:9AE9, $12:9B74, $12:9B7D ...; sized by the emulator reads
+  incbin "!baserom":$089784..$089786    ; $119784-$119785 (2 bytes)
+SMB2_ObjAttr_9796:
+  incbin "!baserom":$089786..$089796    ; $119786-$119795 (16 bytes)  object/attribute table, read at $12:9D69; static bound: Y = ($32-$CB)>>4 (0-15) at $12:9D69
+  incbin "!baserom":$089796..$0897A1    ; $119796-$1197A0 (11 bytes)
+SMB2_ObjAttr_97B1:
+  incbin "!baserom":$0897A1..$0897A3    ; $1197A1-$1197A2 (2 bytes)  object/attribute table, read at $12:9D34; sized by the emulator reads
+SMB2_ObjAttr_97B3:
+  incbin "!baserom":$0897A3..$0897D0    ; $1197A3-$1197CF (45 bytes)  bases $11:97A6 at $12:A0C6, $11:97AA at $12:A73C, $11:97AC at $12:A741, $11:97AF at $12:A0CD, $11:97B8 at $12:A0D8, $11:97C1 at $12:A0E3, $11:97CA at $12:A132, $11:97CC at $12:A231; each table runs to the next base; the first 3 bytes continue the $11:97A0 table read at $12:9D34
+SMB2_ObjAttr_97E0:
+  incbin "!baserom":$0897D0..$0897D8    ; $1197D0-$1197D7 (8 bytes)  object/attribute table, read at $12:A4DA, $12:A4F3; sized by the emulator reads
+  incbin "!baserom":$0897D8..$0897E6    ; $1197D8-$1197E5 (14 bytes)
+SMB2_ObjAttr_97F6:
+  incbin "!baserom":$0897E6..$0897EA    ; $1197E6-$1197E9 (4 bytes)  object/attribute table, read at $12:A7E1, $12:A8D6; sized by the emulator reads
+  incbin "!baserom":$0897EA..$0897EC    ; $1197EA-$1197EB (2 bytes)
+SMB2_ObjAttr_97FC:
+  incbin "!baserom":$0897EC..$0897F0    ; $1197EC-$1197EF (4 bytes)  object/attribute table, read at $12:ABDF; sized by the emulator reads
+  incbin "!baserom":$0897F0..$0897F7    ; $1197F0-$1197F6 (7 bytes)
+SMB2_ObjAttr_9807:
+  incbin "!baserom":$0897F7..$0897FC    ; $1197F7-$1197FB (5 bytes)  object/attribute table, read at $12:ABD2, $12:AC44, $12:AC49; sized by the emulator reads
+SMB2_ObjAttr_980C:
+  incbin "!baserom":$0897FC..$08980F    ; $1197FC-$11980E (19 bytes)  bases $11:97FC at $12:AD05, $11:97FE at $12:ADD9, $11:9801 at $12:AD6D, $11:9804 at $12:ADBF, $11:9809 at $12:AEBB, $11:980D at $12:B029; each table runs to the next base
+SMB2_ObjAttr_981F:
+  incbin "!baserom":$08980F..$089811    ; $11980F-$119810 (2 bytes)  object/attribute table, read at $12:B053, $12:B05B; sized by the emulator reads
+  incbin "!baserom":$089811..$08981C    ; $119811-$11981B (11 bytes)
+SMB2_ObjAttr_982C:
+  incbin "!baserom":$08981C..$08981E    ; $11981C-$11981D (2 bytes)  object/attribute table, read at $12:B1FD; sized by the emulator reads
+  incbin "!baserom":$08981E..$089820    ; $11981E-$11981F (2 bytes)
+SMB2_ObjAttr_9830:
+  incbin "!baserom":$089820..$08982A    ; $119820-$119829 (10 bytes)  object/attribute table, read at $12:B443, $12:B491; sized by the emulator reads
+  incbin "!baserom":$08982A..$08982D    ; $11982A-$11982C (3 bytes)
+SMB2_ObjAttr_983D:
+  incbin "!baserom":$08982D..$08985D    ; $11982D-$11985C (48 bytes)  object/attribute table, read at $12:B5C7, $12:B64A, $12:B816; sized by the emulator reads
+  incbin "!baserom":$08985D..$08985F    ; $11985D-$11985E (2 bytes)
+SMB2_ObjAttr_986F:
+  incbin "!baserom":$08985F..$08990E    ; $11985F-$11990D (175 bytes)  object/attribute table, read at $12:BEDB; sized by the emulator reads
+  incbin "!baserom":$08990E..$08992B    ; $11990E-$11992A (29 bytes)
+SMB2_ObjAttr_993B:
+  incbin "!baserom":$08992B..$089A1D    ; $11992B-$119A1C (242 bytes)  object/attribute table, read at $12:A860, $12:BB3D, $12:BBE4, $12:BEE0, $12:BF9F, $12:BFA3, $12:BFA8, $12:BFAC ...; static bound: object type $90,x (0-$46, 71 types) at $12:BB3D
+  incbin "!baserom":$089A1D..$089A74    ; $119A1D-$119A73 (87 bytes)
+SMB2_ObjAttr_9A84:
+  incbin "!baserom":$089A74..$089A99    ; $119A74-$119A98 (37 bytes)  bases $11:9A74 at $12:C1AA, $11:9A7C at $12:C16D, $11:9A83 at $12:C290, $11:9A86 at $12:C29F, $11:9A8D at $12:C2BF, $11:9A95 at $12:C403/$12:C44A; each table runs to the next base; this version has 3 more bytes, with an extra base $11:9A89 read at $12:C2A7
+SMB2_ObjAttr_9AA6:
+  incbin "!baserom":$089A99..$089AA1    ; $119A99-$119AA0 (8 bytes)  object/attribute table, read at $15:CCF8; sized by the emulator reads
+  incbin "!baserom":$089AA1..$089AA5    ; $119AA1-$119AA4 (4 bytes)
+SMB2_ObjAttr_9AB2:
+  incbin "!baserom":$089AA5..$089AAD    ; $119AA5-$119AAC (8 bytes)  object/attribute table, read at $12:C508, $12:C50D, $12:C51E, $12:C523; sized by the emulator reads
+  incbin "!baserom":$089AAD..$089AAE    ; $119AAD-$119AAD (1 bytes)
+SMB2_ObjAttr_9ABB:
+  incbin "!baserom":$089AAE..$089AB2    ; $119AAE-$119AB1 (4 bytes)  object/attribute table, read at $12:C4F5, $12:C811, $12:C9E4, $12:CA2A, $12:CB3F; sized by the emulator reads
+  incbin "!baserom":$089AB2..$089AC1    ; $119AB2-$119AC0 (15 bytes)
+SMB2_ObjAttr_9ACE:
+  incbin "!baserom":$089AC1..$089B03    ; $119AC1-$119B02 (66 bytes)  bases $11:9AC1 at $12:CB1D, $11:9ACD at $12:CB23, $11:9AD9 at $12:CD30, $11:9ADD at $12:CDD7, $11:9ADE-$11:9AE0 at $12:CDF0/$12:CE0D/$12:CE26, $11:9AE4 at $12:D126, $11:9AE5 at $12:D17E, $11:9AE7/$11:9AEB/$11:9AEF at $12:D231/$12:D23A/$12:D241, $11:9AF3/$11:9AF5/$11:9AF7/$11:9AF9 at $12:D29F/$12:D2A4/$12:D28A/$12:D28F, $11:9AFB at $12:D307, $11:9AFF at $12:D313, $11:9B02 at $12:D6EF; each table runs to the next base
+SMB2_ObjAttr_9B10:
+  incbin "!baserom":$089B03..$089B07    ; $119B03-$119B06 (4 bytes)  object/attribute table, read at $12:D6EF, $12:D6F5; sized by the emulator reads
+SMB2_ObjAttr_9B14:
+  incbin "!baserom":$089B07..$089B36    ; $119B07-$119B35 (47 bytes)  bases $11:9B07 at $12:D7F5, $11:9B09 at $12:D7E9, $11:9B0A at $12:D84A, $11:9B0D at $12:DAE5, $11:9B11 at $12:DAEA, $11:9B15 at $12:DAD8, $11:9B1D at $12:DB79, $11:9B30/$11:9B33 at $14:E787/$14:E78F; each table runs to the next base; this version is 13 bytes longer (the bases up to $11:9B1D move, $11:9B30/$11:9B33 stay)
+SMB2_ObjAttr_9B36:
+  incbin "!baserom":$089B36..$089B37    ; $119B36-$119B36 (1 bytes)  object/attribute table, read at $14:E8F5; sized by the emulator reads
+  incbin "!baserom":$089B37..$089B39    ; $119B37-$119B38 (2 bytes)
+SMB2_ObjAttr_9B39:
+  incbin "!baserom":$089B39..$089B3A    ; $119B39-$119B39 (1 bytes)  object/attribute table, read at $14:E8FD; sized by the emulator reads
+  incbin "!baserom":$089B3A..$089B3D    ; $119B3A-$119B3C (3 bytes)
+SMB2_ObjAttr_9B3D:
+  incbin "!baserom":$089B3D..$089B3E    ; $119B3D-$119B3D (1 bytes)  object/attribute table, read at $13:F13C, $14:F0F0, $15:813A; sized by the emulator reads
   incbin "!baserom":$089B3E..$089B3F    ; $119B3E-$119B3E (1 bytes)
-DATA_119B3F:
-; data, 111 bytes (extent guessed); from read at $128025
-  incbin "!baserom":$089B3F..$089BAE    ; $119B3F-$119BAD (111 bytes)
-DATA_119BAE:
-; data, 105 bytes (extent guessed); from read at $12AF82
-  incbin "!baserom":$089BAE..$089C17    ; $119BAE-$119C16 (105 bytes)
+SMB2_ObjAttr_9B3F:
+  incbin "!baserom":$089B3F..$089B40    ; $119B3F-$119B3F (1 bytes)  object/attribute table, read at $12:8025, $12:8129; sized by the emulator reads
+  incbin "!baserom":$089B40..$089B47    ; $119B40-$119B46 (7 bytes)
+SMB2_ObjAttr_9B47:
+  incbin "!baserom":$089B47..$089B4F    ; $119B47-$119B4E (8 bytes)  object/attribute table, read at $12:8118, $12:8153; sized by the emulator reads
+  incbin "!baserom":$089B4F..$089B50    ; $119B4F-$119B4F (1 bytes)
+SMB2_ObjAttr_9B50:
+  incbin "!baserom":$089B50..$089B5C    ; $119B50-$119B5B (12 bytes)  object/attribute table, read at $12:819D, $12:E460; sized by the emulator reads
+  incbin "!baserom":$089B5C..$089B62    ; $119B5C-$119B61 (6 bytes)
+SMB2_ObjAttr_9B62:
+  incbin "!baserom":$089B62..$089B74    ; $119B62-$119B73 (18 bytes)  object/attribute table, read at $12:826F, $12:8312, $12:8391, $12:83C6, $12:83CA, $12:8419; sized by the emulator reads
+  incbin "!baserom":$089B74..$089B79    ; $119B74-$119B78 (5 bytes)
+SMB2_ObjAttr_9B79:
+  incbin "!baserom":$089B79..$089B7C    ; $119B79-$119B7B (3 bytes)  object/attribute table, read at $12:8437; sized by the emulator reads
+  incbin "!baserom":$089B7C..$089B82    ; $119B7C-$119B81 (6 bytes)
+SMB2_ObjAttr_9B82:
+  incbin "!baserom":$089B82..$089B84    ; $119B82-$119B83 (2 bytes)  object/attribute table, read at $12:852D; sized by the emulator reads
+  incbin "!baserom":$089B84..$089B87    ; $119B84-$119B86 (3 bytes)
+SMB2_ObjAttr_9B87:
+  incbin "!baserom":$089B87..$089B88    ; $119B87-$119B87 (1 bytes)  object/attribute table, read at $12:8522; sized by the emulator reads
+  incbin "!baserom":$089B88..$089B8A    ; $119B88-$119B89 (2 bytes)
+SMB2_ObjAttr_9B8A:
+  incbin "!baserom":$089B8A..$089B9A    ; $119B8A-$119B99 (16 bytes)  object/attribute table, read at $12:866E, $12:867D, $12:8688, $12:8697, $12:869C; sized by the emulator reads
+  incbin "!baserom":$089B9A..$089B9D    ; $119B9A-$119B9C (3 bytes)
+SMB2_ObjAttr_9B9D:
+  incbin "!baserom":$089B9D..$089B9F    ; $119B9D-$119B9E (2 bytes)  object/attribute table, read at $13:F9A2; sized by the emulator reads
+  incbin "!baserom":$089B9F..$089BA4    ; $119B9F-$119BA3 (5 bytes)
+SMB2_ObjAttr_9BA4:
+  incbin "!baserom":$089BA4..$089BA5    ; $119BA4-$119BA4 (1 bytes)  object/attribute table, read at $12:8752; sized by the emulator reads
+  incbin "!baserom":$089BA5..$089BAE    ; $119BA5-$119BAD (9 bytes)
+SMB2_ObjAttr_9BAE:
+; data, 4075 bytes (extent guessed); from read at $12AF82
+  incbin "!baserom":$089BAE..$089BBA    ; $119BAE-$119BB9 (12 bytes)  object/attribute table, read at $12:88A1, $12:88EE, $12:8BBF, $12:8BC6, $12:8C11, $12:8EDD, $13:FA02, $13:FA09; sized by the emulator reads
+  incbin "!baserom":$089BBA..$089BBB    ; $119BBA-$119BBA (1 bytes)
+SMB2_ObjAttr_9BBB:
+  incbin "!baserom":$089BBB..$089BBD    ; $119BBB-$119BBC (2 bytes)  object/attribute table, read at $12:8C1C, $12:8C26, $13:F9C1, $13:F9CB; sized by the emulator reads
+  incbin "!baserom":$089BBD..$089BBE    ; $119BBD-$119BBD (1 bytes)
+SMB2_ObjAttr_9BBE:
+  incbin "!baserom":$089BBE..$089BBF    ; $119BBE-$119BBE (1 bytes)  object/attribute table, read at $12:8C88; sized by the emulator reads
+  incbin "!baserom":$089BBF..$089BC1    ; $119BBF-$119BC0 (2 bytes)
+SMB2_ObjAttr_9BC1:
+  incbin "!baserom":$089BC1..$089C17    ; $119BC1-$119C16 (86 bytes)  object/attribute table, read at $12:8CFF, $12:8D14, $12:8D71, $12:8D7F, $12:8D98; static bound: X = ((0/$0535>>2)+1)*2*8, 4 groups of up to 8 words at $12:8D98; static bound: words by X 0-6 at $12:8D7F; static bound: words by X 0-6 at $12:8D71; static bound: ADC,y at $12:8D14; static bound: ADC,y at $12:8CFF
 SMB2_EndingNMIBufferPtrs:
-; data, 1 bytes (extent guessed); from read at $128FA4
-  incbin "!baserom":$089C17..$089C18    ; $119C17-$119C17 (1 bytes)  EUR (USA $11:9C17): read by the same code (EUR $12:8FA4/$8FA9); 11 words, first ROM target $11:9C2D ends the table; USA: 11 words read as lo/hi bytes at $12:91F0/$91F5 with X = $11*2 (SMB2_WaitForNMI_Table119C17); entry 0 = RAM $0302; the first ROM target ($9C2D) ends the table; entries 6-10 point into the tables below
-DATA_119C18:
-; data, 2004 bytes (extent guessed); from read at $128FA9
-  incbin "!baserom":$089C18..$089C2D    ; $119C18-$119C2C (21 bytes)
+  incbin "!baserom":$089C17..$089C2D    ; $119C17-$119C2C (22 bytes)  EUR (USA $11:9C17): read by the same code (EUR $12:8FA4/$8FA9); 11 words, first ROM target $11:9C2D ends the table; USA: 11 words read as lo/hi bytes at $12:91F0/$91F5 with X = $11*2 (SMB2_WaitForNMI_Table119C17); entry 0 = RAM $0302; the first ROM target ($9C2D) ends the table; entries 6-10 point into the tables below
 SMB2_EndingVRAMBuffer1:
   incbin "!baserom":$089C2D..$08A3EC    ; $119C2D-$11A3EB (1983 bytes)  same bytes as USA; USA: VRAM strip list for SMB2_NMI_UploadIndirectBuffer ($11:952D), parsed to its $80+ end at $11:A3EB
 SMB2_EndingActorInit:
-; data, 10 bytes (extent guessed); from read at $129010
-  incbin "!baserom":$08A3EC..$08A3F6    ; $11A3EC-$11A3F5 (10 bytes)  same bytes as USA; USA: six 10-byte tables ($A3EC/$A3F6/$A400/$A40A/$A414/$A41E) copied to $28/$32/$3C/$46/$85/$64 at $12:925C (X 9-0)
-DATA_11A3F6:
-; data, 10 bytes (extent guessed); from read at $129015
-  incbin "!baserom":$08A3F6..$08A400    ; $11A3F6-$11A3FF (10 bytes)
-DATA_11A400:
-; data, 10 bytes (extent guessed); from read at $12901A
-  incbin "!baserom":$08A400..$08A40A    ; $11A400-$11A409 (10 bytes)
-DATA_11A40A:
-; data, 10 bytes (extent guessed); from read at $12901F
-  incbin "!baserom":$08A40A..$08A414    ; $11A40A-$11A413 (10 bytes)
-DATA_11A414:
-; data, 10 bytes (extent guessed); from read at $129024
-  incbin "!baserom":$08A414..$08A41E    ; $11A414-$11A41D (10 bytes)
-DATA_11A41E:
-; data, 13 bytes (extent guessed); from read at $129029
-  incbin "!baserom":$08A41E..$08A428    ; $11A41E-$11A427 (10 bytes)
+  incbin "!baserom":$08A3EC..$08A428    ; $11A3EC-$11A427 (60 bytes)  same bytes as USA; USA: six 10-byte tables ($A3EC/$A3F6/$A400/$A40A/$A414/$A41E) copied to $28/$32/$3C/$46/$85/$64 at $12:925C (X 9-0)
   incbin "!baserom":$08A428..$08A42B    ; $11A428-$11A42A (3 bytes)
 SMB2_EndingActorYOffset:
-; data, 10 bytes (extent guessed); from read at $1291A8
   incbin "!baserom":$08A42B..$08A435    ; $11A42B-$11A434 (10 bytes)  same bytes as USA; USA: indexed by $8E at $12:93F4
 SMB2_EndingActorTiles:
-; data, 1 bytes (extent guessed); from read at $1291CD
-  incbin "!baserom":$08A435..$08A436    ; $11A435-$11A435 (1 bytes)  same bytes as USA; USA: tile pairs read at $11:A435/$A436 + $0F at $12:9419/$941E; ends where $11:A43B starts
-DATA_11A436:
-; data, 5 bytes (extent guessed); from read at $1291D2
-  incbin "!baserom":$08A436..$08A43B    ; $11A436-$11A43A (5 bytes)
+  incbin "!baserom":$08A435..$08A43B    ; $11A435-$11A43A (6 bytes)  same bytes as USA; USA: tile pairs read at $11:A435/$A436 + $0F at $12:9419/$941E; ends where $11:A43B starts
 SMB2_EndingActorOAMSlot:
-; data, 1675 bytes (extent guessed); from read at $1291B1
   incbin "!baserom":$08A43B..$08A444    ; $11A43B-$11A443 (9 bytes)  same bytes as USA; USA: OAM offset by actor slot at $12:93FD; ends where buffer 2 starts
 SMB2_EndingVRAMBuffers2to5:
   incbin "!baserom":$08A444..$08AAC6    ; $11A444-$11AAC5 (1666 bytes)  EUR (USA $11:A444): strip lists 2-5 of $11:9C17 ($A444/$A8F1/$AA2A/$AAB3: 1197+313+137+19 bytes) back-to-back up to $11:AAC6; USA: buffers 2-5 of $11:9C17 ($A444/$A869/$A9A2/$AA2B), VRAM strip lists parsed back-to-back to $11:AA3D
 SMB2_EndingSpriteBlockOAM:
-; data, 74 bytes (extent guessed); from read at $12944A
   incbin "!baserom":$08AAC6..$08AAE6    ; $11AAC6-$11AAE5 (32 bytes)  same bytes as USA $11AA3E; USA: copied to OAM $0810 by SMB2_LoadEndingSpriteBlock $12:9694 (Y = $1F..0)
-  incbin "!baserom":$08AAE6..$08AB10    ; $11AAE6-$11AB0F (42 bytes)
+SMB2_EndingTables_AA5E:
+  incbin "!baserom":$08AAE6..$08AB10    ; $11AAE6-$11AB0F (42 bytes)  seven 6-byte tables at $11:AAE6/$11:AAEC/$11:AAF2/$11:AAF8/$11:AAFE/$11:AB04/$11:AB0A read with DB=$11 at $12:932D/$12:9332/$12:9359/$12:9367/$12:9353/$12:93EC/$12:93BB (ending); the bases step 6 and fill the gap between the neighbouring tables
 SMB2_EndingSpriteBlockTiles:
-; data, 16 bytes (extent guessed); from read at $129433
   incbin "!baserom":$08AB10..$08AB20    ; $11AB10-$11AB1F (16 bytes)  same bytes as USA $11AA88; USA: read at $12:967F with X = $11:AA98[0-3] (+1) stepping down by 2 (offsets 0-$0F)
 SMB2_EndingSpriteBlockTileStart:
-; data, 88 bytes (extent guessed); from read at $129422
   incbin "!baserom":$08AB20..$08AB24    ; $11AB20-$11AB23 (4 bytes)  same bytes as USA $11AA98; USA: read at $12:966E, X = $00 = 3..0
 SMB2_EndingVRAMBuffers6to9:
   incbin "!baserom":$08AB24..$08AB78    ; $11AB24-$11AB77 (84 bytes)  same bytes as USA $11AA9C; USA: NMI VRAM strip lists 6-9 of $11:9C17 (4 x 21 bytes, each ends with its $FF terminator), back-to-back up to $11:AAF0
 SMB2_PagePtrLo:
-; data, 11 bytes (extent guessed); from read at $12FF92
   incbin "!baserom":$08AB78..$08AB83    ; $11AB78-$11AB82 (11 bytes)  same bytes as USA $11AAF0; USA: page address low byte, X = page 0-$0A ($12:FF86 uses X = $0A; $12:F8C1 path)
 SMB2_PagePtrHi:
-; data, 11 bytes (extent guessed); from read at $12FF97
   incbin "!baserom":$08AB83..$08AB8E    ; $11AB83-$11AB8D (11 bytes)  same bytes as USA $11AAFB; USA: page address high byte, same index
 SMB2_PagePtrBank:
-; data, 11 bytes (extent guessed); from read at $12FF9C
   incbin "!baserom":$08AB8E..$08AB99    ; $11AB8E-$11AB98 (11 bytes)  same bytes as USA $11AB06; USA: page address bank byte ($7E/$7F), same index
 SMB2_AreaPageBase:
 ; data, 10 bytes (extent guessed); from read at $12F8CB
@@ -2752,11 +2808,18 @@ SMB2_PageMapLo:
 ; data, 10 bytes (extent guessed); from read at $12A301
   incbin "!baserom":$08ABA3..$08ABAD    ; $11ABA3-$11ABAC (10 bytes)  same bytes as USA $11AB1B; USA: read at $12:A572 by page $04F0,x (0-9); emulator: index 9 read, never beyond
 SMB2_PageMapHi:
-; data, 34 bytes (extent guessed); from read at $12A2FB
+; data, 62 bytes (extent guessed); from read at $12A2FB
   incbin "!baserom":$08ABAD..$08ABB7    ; $11ABAD-$11ABB6 (10 bytes)  same bytes as USA $11AB25; USA: read at $12:A56C by page $04F0,x (0-9)
-  incbin "!baserom":$08ABB7..$08ABCF    ; $11ABB7-$11ABCE (24 bytes)
+  incbin "!baserom":$08ABB7..$08ABB9    ; $11ABB7-$11ABB8 (2 bytes)
+SMB2_PlayerPhysics_AB31:
+  incbin "!baserom":$08ABB9..$08ABBD    ; $11ABB9-$11ABBC (4 bytes)  player physics table, read at $12:DE53; sized by the emulator reads
+  incbin "!baserom":$08ABBD..$08ABC1    ; $11ABBD-$11ABC0 (4 bytes)
+SMB2_PlayerPhysics_AB39:
+  incbin "!baserom":$08ABC1..$08ABC5    ; $11ABC1-$11ABC4 (4 bytes)  player physics table, read at $12:DE61; sized by the emulator reads
+  incbin "!baserom":$08ABC5..$08ABCD    ; $11ABC5-$11ABCC (8 bytes)
+SMB2_PlayerPhysics_AB45:
+  incbin "!baserom":$08ABCD..$08ABCF    ; $11ABCD-$11ABCE (2 bytes)  player physics table, read at $12:E3CA; sized by the emulator reads
 SMB2_PlayerInitVars:
-; data, 28 bytes (extent guessed); from read at $12989C
   incbin "!baserom":$08ABCF..$08ABEB    ; $11ABCF-$11ABEA (28 bytes)  same bytes as USA $11AB47; USA: copied to $1F00 at $12:9B43 (Y = $1B..0)
 SMB2_HealthMeterTiles:
 ; data, 20 bytes (extent guessed); from read at $13FB5D
@@ -2764,36 +2827,62 @@ SMB2_HealthMeterTiles:
 SMB2_HealthBlinkTable:
 ; data, 4 bytes (extent guessed); from read at $13FBB6
   incbin "!baserom":$08ABFF..$08AC03    ; $11ABFF-$11AC02 (4 bytes)  same bytes as USA $11AB77; USA: read at $13:FBB6, Y = 0-3
-DATA_11AC03:
-; data, 13 bytes (extent guessed); from read at $13FB26
-  incbin "!baserom":$08AC03..$08AC10    ; $11AC03-$11AC0F (13 bytes)
+SMB2_Table_AB7B:
+; data, 2998 bytes (extent guessed); from read at $13FB26
+  incbin "!baserom":$08AC03..$08AC10    ; $11AC03-$11AC0F (13 bytes)  8 bytes read at $13:FB26 (long) and 5 at $11:AC0B with DB=$11 at $13:FBD7; fills the gap between the neighbouring tables
 SMB2_GroundTilePtrLoH:
-; data, 7 bytes (extent guessed); from read at $12F84C
   incbin "!baserom":$08AC10..$08AC17    ; $11AC10-$11AC16 (7 bytes)  EUR (USA $11:AB88): read by the same code (EUR $12:F84C); pointers USA+136; USA: per world $0635 (0-6), horizontal areas ($EB set), read at $12:F842
 SMB2_GroundTilePtrLoV:
-; data, 7 bytes (extent guessed); from read at $12F83C
   incbin "!baserom":$08AC17..$08AC1E    ; $11AC17-$11AC1D (7 bytes)  EUR (USA $11:AB8F): read by the same code (EUR $12:F83C); USA: per world, vertical areas, read at $12:F832
 SMB2_GroundTilePtrHiH:
-; data, 7 bytes (extent guessed); from read at $12F851
   incbin "!baserom":$08AC1E..$08AC25    ; $11AC1E-$11AC24 (7 bytes)  EUR (USA $11:AB96): read by the same code (EUR $12:F851); USA: read at $12:F847
 SMB2_GroundTilePtrHiV:
-; data, 455 bytes (extent guessed); from read at $12F841
   incbin "!baserom":$08AC25..$08AC2C    ; $11AC25-$11AC2B (7 bytes)  EUR (USA $11:AB9D): read by the same code (EUR $12:F841); USA: read at $12:F837
 SMB2_GroundTiles:
   incbin "!baserom":$08AC2C..$08ADEC    ; $11AC2C-$11ADEB (448 bytes)  same bytes as USA $11ABA4; USA: 7 worlds x (32 horizontal + 32 vertical) ground tiles, [$DC],y at $12:F852 with y = 2-bit ground code + $0560 (type*4, <= $1F); targets of $11:AB88-$AB9D, ends at $11:AD64
 SMB2_MetatileGroupPtrLo:
-; data, 4 bytes (extent guessed); from read at $14ECAC
   incbin "!baserom":$08ADEC..$08ADF0    ; $11ADEC-$11ADEF (4 bytes)  EUR (USA $11:AD64): read by the same code at $14:ECAC; USA: read at $14:ECAC, Y = tile >> 6 (0-3)
 SMB2_MetatileGroupPtrHi:
-; data, 2359 bytes (extent guessed); from read at $14ECB1
   incbin "!baserom":$08ADF0..$08ADF4    ; $11ADF0-$11ADF3 (4 bytes)  EUR (USA $11:AD68): read by the same code at $14:ECB1; USA: read at $14:ECB1, Y = tile >> 6
 SMB2_MetatileGroups:
   incbin "!baserom":$08ADF4..$08B5F4    ; $11ADF4-$11B5F3 (2048 bytes)  EUR (USA $11:AD6C): targets of $11:ADEC/$11:ADF0: groups at $ADF4/$AFF4/$B1F4/$B3F4, 512 bytes each; USA: 4 groups x 64 metatiles x 8 bytes (4 tile words), [$00],y with y = (tile & $3F)*8 at $14:ECF5
-  incbin "!baserom":$08B5F4..$08B727    ; $11B5F4-$11B726 (307 bytes)
+SMB2_ObjDraw_B56C:
+  incbin "!baserom":$08B5F4..$08B5FA    ; $11B5F4-$11B5F9 (6 bytes)  object drawing table, read at $12:E530; sized by the emulator reads
+  incbin "!baserom":$08B5FA..$08B5FB    ; $11B5FA-$11B5FA (1 bytes)
+SMB2_ObjDraw_B573:
+  incbin "!baserom":$08B5FB..$08B6F0    ; $11B5FB-$11B6EF (245 bytes)  object drawing table, read at $12:E53B; sized by the emulator reads
+  incbin "!baserom":$08B6F0..$08B6F6    ; $11B6F0-$11B6F5 (6 bytes)
+SMB2_ObjDraw_B66E:
+  incbin "!baserom":$08B6F6..$08B720    ; $11B6F6-$11B71F (42 bytes)  object drawing table, read at $12:E938, $12:E942, $12:E975, $12:E985, $12:E995, $12:EA1E, $12:EA24, $12:EA2A ...; sized by the emulator reads
+  incbin "!baserom":$08B720..$08B721    ; $11B720-$11B720 (1 bytes)
+SMB2_ObjDraw_B699:
+  incbin "!baserom":$08B721..$08B722    ; $11B721-$11B721 (1 bytes)  object drawing table, read at $12:EAB9; sized by the emulator reads
+  incbin "!baserom":$08B722..$08B723    ; $11B722-$11B722 (1 bytes)
+SMB2_ObjDraw_B69B:
+  incbin "!baserom":$08B723..$08B727    ; $11B723-$11B726 (4 bytes)  object drawing table, read at $12:EACC, $12:EB1A; sized by the emulator reads
 SMB2_SingleTileObjectTiles:
-; data, 146 bytes (extent guessed); from read at $12EBB5
   incbin "!baserom":$08B727..$08B737    ; $11B727-$11B736 (16 bytes)  same bytes as USA $11B69F; USA: read at $12:EBAB by $050F = object low nibble (0-$0F)
-  incbin "!baserom":$08B737..$08B7B9    ; $11B737-$11B7B8 (130 bytes)
+  incbin "!baserom":$08B737..$08B73A    ; $11B737-$11B739 (3 bytes)
+SMB2_ObjDraw_B6B2:
+  incbin "!baserom":$08B73A..$08B73C    ; $11B73A-$11B73B (2 bytes)  object drawing table, read at $12:EC49; sized by the emulator reads
+  incbin "!baserom":$08B73C..$08B74B    ; $11B73C-$11B74A (15 bytes)
+SMB2_ObjDraw_B6C3:
+  incbin "!baserom":$08B74B..$08B765    ; $11B74B-$11B764 (26 bytes)  object drawing table, read at $12:ED3F, $12:ED4B, $12:ED59, $12:ED67, $12:ED7C, $12:ED8A, $12:ED9F; sized by the emulator reads
+  incbin "!baserom":$08B765..$08B767    ; $11B765-$11B766 (2 bytes)
+SMB2_ObjDraw_B6DF:
+  incbin "!baserom":$08B767..$08B76F    ; $11B767-$11B76E (8 bytes)  object drawing table, read at $12:EE55, $12:EE6B, $12:EE82; sized by the emulator reads
+  incbin "!baserom":$08B76F..$08B775    ; $11B76F-$11B774 (6 bytes)
+SMB2_ObjDraw_B6ED:
+  incbin "!baserom":$08B775..$08B79C    ; $11B775-$11B79B (39 bytes)  object drawing table, read at $12:EF36, $12:EF49, $12:EF5C, $12:EFAD, $12:EFB8; sized by the emulator reads
+  incbin "!baserom":$08B79C..$08B79E    ; $11B79C-$11B79D (2 bytes)
+SMB2_ObjDraw_B716:
+  incbin "!baserom":$08B79E..$08B7A1    ; $11B79E-$11B7A0 (3 bytes)  object drawing table, read at $12:EFD8; sized by the emulator reads
+  incbin "!baserom":$08B7A1..$08B7A3    ; $11B7A1-$11B7A2 (2 bytes)
+SMB2_ObjDraw_B71B:
+  incbin "!baserom":$08B7A3..$08B7A6    ; $11B7A3-$11B7A5 (3 bytes)  object drawing table, read at $12:EFE8; sized by the emulator reads
+  incbin "!baserom":$08B7A6..$08B7A8    ; $11B7A6-$11B7A7 (2 bytes)
+SMB2_ObjDraw_B720:
+  incbin "!baserom":$08B7A8..$08B7B9    ; $11B7A8-$11B7B8 (17 bytes)  object drawing table, read at $12:EFF8, $12:F04F, $12:F063; sized by the emulator reads
 SMB2_GroundEdgeReplace:
 ; data, 4 bytes (extent guessed); from read at $12FE2E
   incbin "!baserom":$08B7B9..$08B7BD    ; $11B7B9-$11B7BC (4 bytes)  same bytes as USA $11B731; USA: read at $12:FE24, X = 3..0 (match in $11:B735)
@@ -2824,10 +2913,9 @@ SMB2_CharStats:
 ; data, 92 bytes (extent guessed); from read at $12FA4E
   incbin "!baserom":$08BAC8..$08BB24    ; $11BAC8-$11BB23 (92 bytes)  EUR (USA $11:BA40): read by the same code (EUR $12:FA4E), 4 x 23 bytes (values differ from USA); USA: 4 x 23 bytes ($12:FA42 loop X < $17) -> $0548
 SMB2_CharPalettes:
-; data, 128 bytes (extent guessed); from read at $12FA30
+; data, 160 bytes (extent guessed); from read at $12FA30
   incbin "!baserom":$08BB24..$08BBA4    ; $11BB24-$11BBA3 (128 bytes)  same bytes as USA $11BA9C; USA: $8F*32, 16 words -> $12D0 at $12:FA26
 SMB2_AreaSpritePalettes:
-; data, 32 bytes (extent guessed); from read at $12F37C
   incbin "!baserom":$08BBA4..$08BBC4    ; $11BBA4-$11BBC3 (32 bytes)  same bytes as USA $11BB1C; USA: X = $7E..0 words -> $0C20 at $12:F372 ($11:BB3C-$BB5B also read at $14:DC6F)
 DATA_11BBC4:
 ; data, 96 bytes (extent guessed); from read at $14DC74
@@ -2839,10 +2927,9 @@ SMB2_InitVars_1206:
 ; data, 4 bytes (extent guessed); from read at $12FA9E
   incbin "!baserom":$08BC3C..$08BC40    ; $11BC3C-$11BC3F (4 bytes)  same bytes as USA $11BBB4; USA: -> $1206 at $12:FA94 (X = 3..0)
 SMB2_InitVars_1268:
-; data, 14 bytes (extent guessed); from read at $12FAB6
+; data, 254 bytes (extent guessed); from read at $12FAB6
   incbin "!baserom":$08BC40..$08BC4E    ; $11BC40-$11BC4D (14 bytes)  same bytes as USA $11BBB8; USA: words -> $1268 at $12:FAAC (X = $0C..0)
 SMB2_BonusTextTemplate:
-; data, 240 bytes (extent guessed); from read at $138D5A
   incbin "!baserom":$08BC4E..$08BC7E    ; $11BC4E-$11BC7D (48 bytes)  same bytes as USA $11BBC6; USA: words -> $1400 at $13:8D5A (X = $2E..0)
   incbin "!baserom":$08BC7E..$08BCD9    ; $11BC7E-$11BCD8 (91 bytes)
 SMB2_NMIBuffers_BC51:
@@ -2851,51 +2938,26 @@ SMB2_InitVars_0680:
 ; data, 48 bytes (extent guessed); from read at $12FA61
   incbin "!baserom":$08BD3E..$08BD6E    ; $11BD3E-$11BD6D (48 bytes)  same bytes as USA $11BCB6; USA: words -> $0680 at $12:FA57 (X = $2F..1 odd, so offsets 1-$30 are read)
 SMB2_InitVars_1168:
-; data, 192 bytes (extent guessed); from read at $12FA72
+; data, 2567 bytes (extent guessed); from read at $12FA72
   incbin "!baserom":$08BD6E..$08BE0B    ; $11BD6E-$11BE0A (157 bytes)  same bytes as USA $11BCE6; USA: words -> $1168 at $12:FA68 (X = $9C..0, offsets 0-$9D; the last byte is shared with $11:BD83)
 SMB2_NMIBuffer_BD83:
   incbin "!baserom":$08BE0B..$08BE2E    ; $11BE0B-$11BE2D (35 bytes)  same bytes as USA $11BD83; USA: NMI VRAM strip list $1A of $11:C1D0, parses to its terminator at $11:BDA5
 SMB2_EndingNMIBufferPtrs2:
-; data, 1 bytes (extent guessed); from read at $13E70C
-  incbin "!baserom":$08BE2E..$08BE2F    ; $11BE2E-$11BE2E (1 bytes)  EUR (USA $11:BDA6): read by the same code at $13:E70C; first target $11:BE42 ends the table; USA: 10 words, $13:E70C (X = $11*2), bank $11; ends at its first target $11:BDBA
-DATA_11BE2F:
-; data, 908 bytes (extent guessed); from read at $13E711
-  incbin "!baserom":$08BE2F..$08BE42    ; $11BE2F-$11BE41 (19 bytes)
+  incbin "!baserom":$08BE2E..$08BE42    ; $11BE2E-$11BE41 (20 bytes)  EUR (USA $11:BDA6): read by the same code at $13:E70C; first target $11:BE42 ends the table; USA: 10 words, $13:E70C (X = $11*2), bank $11; ends at its first target $11:BDBA
 SMB2_EndingScene3VRAMBuffers:
   incbin "!baserom":$08BE42..$08C1BB    ; $11BE42-$11C1BA (889 bytes)  same bytes as USA $11BDBA; USA: strip lists of $11:BDA6 (1+809+1+1+13+13+13+13+25 bytes) back-to-back up to $11:C133
 SMB2_EndingScene3BlinkOAMA:
-; data, 32 bytes (extent guessed); from read at $13E8AC
   incbin "!baserom":$08C1BB..$08C1DB    ; $11C1BB-$11C1DA (32 bytes)  same bytes as USA $11C133; USA: -> $0800 at $13:E8AC (Y = $1F..0)
 SMB2_EndingScene3BlinkOAMB:
-; data, 32 bytes (extent guessed); from read at $13E8B7
   incbin "!baserom":$08C1DB..$08C1FB    ; $11C1DB-$11C1FA (32 bytes)  same bytes as USA $11C153; USA: -> $0800 at $13:E8B7
 SMB2_EndingScene3BlinkOAMC:
-; data, 24 bytes (extent guessed); from read at $13E8C8
   incbin "!baserom":$08C1FB..$08C213    ; $11C1FB-$11C212 (24 bytes)  same bytes as USA $11C173; USA: -> $0820 at $13:E8C8 (Y = $17..0)
 SMB2_EndingScene3BlinkOAMD:
-; data, 24 bytes (extent guessed); from read at $13E8D3
   incbin "!baserom":$08C213..$08C22B    ; $11C213-$11C22A (24 bytes)  same bytes as USA $11C18B; USA: -> $0820 at $13:E8D3
-DATA_11C22B:
-; data, 14 bytes (extent guessed); from read at $13E77D
-  incbin "!baserom":$08C22B..$08C239    ; $11C22B-$11C238 (14 bytes)
-DATA_11C239:
-; data, 7 bytes (extent guessed); from read at $13E815
-  incbin "!baserom":$08C239..$08C240    ; $11C239-$11C23F (7 bytes)
-DATA_11C240:
-; data, 14 bytes (extent guessed); from read at $13E87C
-  incbin "!baserom":$08C240..$08C24E    ; $11C240-$11C24D (14 bytes)
-DATA_11C24E:
-; data, 10 bytes (extent guessed); from read at $13E809
-  incbin "!baserom":$08C24E..$08C258    ; $11C24E-$11C257 (10 bytes)
+SMB2_EndingStepTables:
+  incbin "!baserom":$08C22B..$08C258    ; $11C22B-$11C257 (45 bytes)  four tables $11:C22B (14) / $11:C239 (7) / $11:C240 (14) / $11:C24E (10) read with Y at $13:E77D/$13:E843/$13:E888, $13:E815, $13:E87C, $13:E809 (ending steps); up to the strip lists at $11:C258
 SMB2_NMIBufferPtrs11:
-; data, 1 bytes (extent guessed); from read at $11801B
-  incbin "!baserom":$08C258..$08C259    ; $11C258-$11C258 (1 bytes)  EUR (USA $11:C1D0): read by the same code at $11:801B/$8020/$8025; 27 pointers, first ROM target $11:C2A9 ends the table; USA: 27 3-byte pointers ($11:801B/$8020/$8025 X = $11*3); ends at its first ROM target $11:C221
-DATA_11C259:
-; data, 1 bytes (extent guessed); from read at $118020
-  incbin "!baserom":$08C259..$08C25A    ; $11C259-$11C259 (1 bytes)
-DATA_11C25A:
-; data, 1307 bytes (extent guessed); from read at $118025
-  incbin "!baserom":$08C25A..$08C2A9    ; $11C25A-$11C2A8 (79 bytes)
+  incbin "!baserom":$08C258..$08C2A9    ; $11C258-$11C2A8 (81 bytes)  EUR (USA $11:C1D0): read by the same code at $11:801B/$8020/$8025; 27 pointers, first ROM target $11:C2A9 ends the table; USA: 27 3-byte pointers ($11:801B/$8020/$8025 X = $11*3); ends at its first ROM target $11:C221
 SMB2_NMIBuffer_C221:
   incbin "!baserom":$08C2A9..$08C775    ; $11C2A9-$11C774 (1228 bytes)  EUR (USA $11:C221): strip list 3 of $11:C258, parses to its terminator at $11:C7D5 (66 bytes longer than USA); USA: strip list 3 of $11:C1D0, parses to its terminator at $11:C70B ($11:C6AB part also read at $11:8B16)
 DATA_11C775:
@@ -2916,89 +2978,64 @@ SMB2_CharSelectTileA:
 ; data, 4 bytes (extent guessed); from read at $14D215
   incbin "!baserom":$08CABE..$08CAC2    ; $11CABE-$11CAC1 (4 bytes)  same bytes as USA $11C9F4; USA: by $8F at $14:D212
 SMB2_CharSelectTileB:
-; data, 253 bytes (extent guessed); from read at $14D21B
+; data, 422 bytes (extent guessed); from read at $14D21B
   incbin "!baserom":$08CAC2..$08CAC6    ; $11CAC2-$11CAC5 (4 bytes)  same bytes as USA $11C9F8; USA: by $8F at $14:D218
 SMB2_NMIBuffer_C9FC:
   incbin "!baserom":$08CAC6..$08CBBD    ; $11CAC6-$11CBBC (247 bytes)  same bytes as USA $11C9FC; USA: strip list 5 of $11:C1D0 (list 7 starts inside it at $11:CAAA), to its terminator at $11:CAF2
-  incbin "!baserom":$08CBBD..$08CBBF    ; $11CBBD-$11CBBE (2 bytes)
-DATA_11CBBF:
-; data, 2 bytes (extent guessed); from read at $118F74
-  incbin "!baserom":$08CBBF..$08CBC1    ; $11CBBF-$11CBC0 (2 bytes)
-DATA_11CBC1:
-; data, 2 bytes (extent guessed); from read at $119087
-  incbin "!baserom":$08CBC1..$08CBC3    ; $11CBC1-$11CBC2 (2 bytes)
-DATA_11CBC3:
-; data, 2 bytes (extent guessed); from read at $119027
-  incbin "!baserom":$08CBC3..$08CBC5    ; $11CBC3-$11CBC4 (2 bytes)
-DATA_11CBC5:
-; data, 1 bytes (extent guessed); from read at $15A248
-  incbin "!baserom":$08CBC5..$08CBC6    ; $11CBC5-$11CBC5 (1 bytes)
-DATA_11CBC6:
-; data, 162 bytes (extent guessed); from read at $15A21B
-  incbin "!baserom":$08CBC6..$08CC68    ; $11CBC6-$11CC67 (162 bytes)
-DATA_11CC68:
+  incbin "!baserom":$08CBBD..$08CBC1    ; $11CBBD-$11CBC0 (4 bytes)
+SMB2_Tbl11_CAF7:
+  incbin "!baserom":$08CBC1..$08CBC3    ; $11CBC1-$11CBC2 (2 bytes)  table, read at $11:9087; sized by the emulator reads
+  incbin "!baserom":$08CBC3..$08CBC7    ; $11CBC3-$11CBC6 (4 bytes)
+SMB2_Tbl11_CAFD:
+  incbin "!baserom":$08CBC7..$08CBCB    ; $11CBC7-$11CBCA (4 bytes)  table, read at $12:85BF, $12:DE79; sized by the emulator reads
+  incbin "!baserom":$08CBCB..$08CBCC    ; $11CBCB-$11CBCB (1 bytes)
+SMB2_Tbl11_CB02:
+  incbin "!baserom":$08CBCC..$08CBCD    ; $11CBCC-$11CBCC (1 bytes)  table, read at $12:DE79; sized by the emulator reads
+  incbin "!baserom":$08CBCD..$08CBD1    ; $11CBCD-$11CBD0 (4 bytes)
+SMB2_Tbl11_CB07:
+  incbin "!baserom":$08CBD1..$08CBD5    ; $11CBD1-$11CBD4 (4 bytes)  table, read at $12:8163, $12:86AE, $12:DE79; sized by the emulator reads
+  incbin "!baserom":$08CBD5..$08CBD8    ; $11CBD5-$11CBD7 (3 bytes)
+SMB2_Tbl11_CB0E:
+  incbin "!baserom":$08CBD8..$08CC14    ; $11CBD8-$11CC13 (60 bytes)  table, read at $13:F908; sized by the emulator reads
+  incbin "!baserom":$08CC14..$08CC20    ; $11CC14-$11CC1F (12 bytes)
+SMB2_Tbl11_CB56:
+  incbin "!baserom":$08CC20..$08CC5C    ; $11CC20-$11CC5B (60 bytes)  table, read at $13:F92E; sized by the emulator reads
+  incbin "!baserom":$08CC5C..$08CC68    ; $11CC5C-$11CC67 (12 bytes)
+SMB2_Tbl11_CB9E:
 ; data, 80 bytes (extent guessed); from read at $12FA8D
-  incbin "!baserom":$08CC68..$08CCB8    ; $11CC68-$11CCB7 (80 bytes)
+  incbin "!baserom":$08CC68..$08CCB8    ; $11CC68-$11CCB7 (80 bytes)  table, read at $12:E0E2, $12:FA8D, $14:E0A0; sized by the emulator reads
 DATA_11CCB8:
-; data, 4 bytes (extent guessed); from read at $14E0A0
-  incbin "!baserom":$08CCB8..$08CCBC    ; $11CCB8-$11CCBB (4 bytes)
-DATA_11CCBC:
-; data, 1 bytes (extent guessed); from read at $14E12D
-  incbin "!baserom":$08CCBC..$08CCBD    ; $11CCBC-$11CCBC (1 bytes)
-DATA_11CCBD:
-; data, 16 bytes (extent guessed); from read at $14E11A
-  incbin "!baserom":$08CCBD..$08CCCD    ; $11CCBD-$11CCCC (16 bytes)
-DATA_11CCCD:
-; data, 1 bytes (extent guessed); from read at $14E5D0
-  incbin "!baserom":$08CCCD..$08CCCE    ; $11CCCD-$11CCCD (1 bytes)
-DATA_11CCCE:
-; data, 23 bytes (extent guessed); from read at $14E5F0
-  incbin "!baserom":$08CCCE..$08CCE5    ; $11CCCE-$11CCE4 (23 bytes)
-DATA_11CCE5:
-; data, 8 bytes (extent guessed); from read at $14E16A
-  incbin "!baserom":$08CCE5..$08CCED    ; $11CCE5-$11CCEC (8 bytes)
-DATA_11CCED:
-; data, 34 bytes (extent guessed); from read at $129A00
-  incbin "!baserom":$08CCED..$08CD0F    ; $11CCED-$11CD0E (34 bytes)
-DATA_11CD0F:
-; data, 71 bytes (extent guessed); from read at $129718
-  incbin "!baserom":$08CD0F..$08CD56    ; $11CD0F-$11CD55 (71 bytes)
-DATA_11CD56:
-; data, 71 bytes (extent guessed); from read at $12971F
-  incbin "!baserom":$08CD56..$08CD9D    ; $11CD56-$11CD9C (71 bytes)
-DATA_11CD9D:
-; data, 71 bytes (extent guessed); from read at $12972B
-  incbin "!baserom":$08CD9D..$08CDE4    ; $11CD9D-$11CDE3 (71 bytes)
-DATA_11CDE4:
-; data, 71 bytes (extent guessed); from read at $129725
-  incbin "!baserom":$08CDE4..$08CE2B    ; $11CDE4-$11CE2A (71 bytes)
-DATA_11CE2B:
-; data, 83 bytes (extent guessed); from read at $12FAA9
-  incbin "!baserom":$08CE2B..$08CE7E    ; $11CE2B-$11CE7D (83 bytes)
-DATA_11CE7E:
-; data, 7 bytes (extent guessed); from read at $118D44
-  incbin "!baserom":$08CE7E..$08CE85    ; $11CE7E-$11CE84 (7 bytes)
-DATA_11CE85:
-; data, 8 bytes (extent guessed); from read at $118D5E
-  incbin "!baserom":$08CE85..$08CE8D    ; $11CE85-$11CE8C (8 bytes)
-DATA_11CE8D:
-; data, 8 bytes (extent guessed); from read at $118D64
-  incbin "!baserom":$08CE8D..$08CE95    ; $11CE8D-$11CE94 (8 bytes)
-DATA_11CE95:
-; data, 8 bytes (extent guessed); from read at $118D6A
-  incbin "!baserom":$08CE95..$08CE9D    ; $11CE95-$11CE9C (8 bytes)
+; data, 371 bytes (extent guessed); from read at $14E0A0
+  incbin "!baserom":$08CCB8..$08CCB9    ; $11CCB8-$11CCB8 (1 bytes)
+  incbin "!baserom":$08CCB9..$08CCBB    ; $11CCB9-$11CCBA (2 bytes)
+SMB2_Tbl11_CBF1:
+  incbin "!baserom":$08CCBB..$08CCBE    ; $11CCBB-$11CCBD (3 bytes)  table, read at $12:8149, $14:E11A, $14:E12D; sized by the emulator reads
+  incbin "!baserom":$08CCBE..$08CCCD    ; $11CCBE-$11CCCC (15 bytes)
+SMB2_Tbl11_CC03:
+  incbin "!baserom":$08CCCD..$08CD0F    ; $11CCCD-$11CD0E (66 bytes)  table, read at $12:9A00, $14:E16A, $14:E4C2, $14:E5D0, $14:E5F0; sized by the emulator reads
+SMB2_Tbl11_CC45:
+  incbin "!baserom":$08CD0F..$08CD56    ; $11CD0F-$11CD55 (71 bytes)  table, read at $12:9718, $12:9CDC, $12:A632, $12:A666, $12:F9AC; static bound: 71 entries, object type 0-$46 like $11:992B (types 1-$42 read in the emulator)
+SMB2_Tbl11_CC8C:
+  incbin "!baserom":$08CD56..$08CD9D    ; $11CD56-$11CD9C (71 bytes)  table, read at $12:971F, $12:9CE3, $12:A594, $12:B907, $12:F9B3; static bound: 71 entries, object type 0-$46 like $11:992B (types 1-$42 read in the emulator)
+SMB2_Tbl11_CCD3:
+  incbin "!baserom":$08CD9D..$08CDE4    ; $11CD9D-$11CDE3 (71 bytes)  table, read at $12:972B, $12:9CEF, $12:F9BF; static bound: 71 entries, object type 0-$46 like $11:992B (types 1-$42 read in the emulator)
+SMB2_Tbl11_CD1A:
+  incbin "!baserom":$08CDE4..$08CE2B    ; $11CDE4-$11CE2A (71 bytes)  table, read at $12:9725, $12:9CE9, $12:F9B9; static bound: 71 entries, object type 0-$46 like $11:992B (types 1-$42 read in the emulator)
+SMB2_Tbl11_CD61:
+; data, 114 bytes (extent guessed); from read at $12FAA9
+  incbin "!baserom":$08CE2B..$08CE75    ; $11CE2B-$11CE74 (74 bytes)  table, read at $12:FAA9, $13:F9A7; sized by the emulator reads
+  incbin "!baserom":$08CE75..$08CE76    ; $11CE75-$11CE75 (1 bytes)
+SMB2_Tbl11_CDAC:
+  incbin "!baserom":$08CE76..$08CE9D    ; $11CE76-$11CE9C (39 bytes)  table, read at $11:8D44, $11:8D5E, $11:8D64, $11:8D6A, $12:FAC4, $13:F9A7; static bound: warp destination world, Y = world $0635 (0-6) at $11:8D44; static bound: words, Y = (warp world - 3)*2 (worlds 3-6) at $11:8D5E; static bound: words, same Y at $11:8D64; static bound: words, same Y at $11:8D6A
 DATA_11CE9D:
-; data, 117 bytes (extent guessed); from read at $12FAC4
-  incbin "!baserom":$08CE9D..$08CF12    ; $11CE9D-$11CF11 (117 bytes)
-DATA_11CF12:
-; data, 16 bytes (extent guessed); from read at $14E45B
-  incbin "!baserom":$08CF12..$08CF22    ; $11CF12-$11CF21 (16 bytes)
-DATA_11CF22:
-; data, 16 bytes (extent guessed); from read at $14E463
-  incbin "!baserom":$08CF22..$08CF32    ; $11CF22-$11CF31 (16 bytes)
-DATA_11CF32:
-; data, 8 bytes (extent guessed); from read at $14E46E
-  incbin "!baserom":$08CF32..$08CF3A    ; $11CF32-$11CF39 (8 bytes)
+; data, 157 bytes (extent guessed); from read at $12FAC4
+  incbin "!baserom":$08CE9D..$08CF0A    ; $11CE9D-$11CF09 (109 bytes)
+  incbin "!baserom":$08CF0A..$08CF12    ; $11CF0A-$11CF11 (8 bytes)
+SMB2_Tbl11_CE48:
+  incbin "!baserom":$08CF12..$08CF31    ; $11CF12-$11CF30 (31 bytes)  table, read at $14:E45B, $14:E463; sized by the emulator reads
+  incbin "!baserom":$08CF31..$08CF32    ; $11CF31-$11CF31 (1 bytes)
+SMB2_Tbl11_CE68:
+  incbin "!baserom":$08CF32..$08CF3A    ; $11CF32-$11CF39 (8 bytes)  table, read at $13:F01A, $13:F021, $13:F028, $13:F512, $13:F51C, $14:D05A, $14:D061, $14:D068 ...; static bound: colour words, X = 0 or 4 at $14:D05A; static bound: X = 0 or 4 at $14:D061; static bound: X = 0 or 4 at $14:D068; static bound: X = 0 or 4 at $14:D06F; static bound: X = 2 or 4 at $14:D0DF; static bound: X = area $0535 (0-9) at $13:F512; static bound: X = area $0535 (0-9) at $13:F51C
 DATA_11CF3A:
 ; data, 6 bytes (extent guessed); from read at $14D05A
   incbin "!baserom":$08CF3A..$08CF40    ; $11CF3A-$11CF3F (6 bytes)
@@ -3028,10 +3065,11 @@ DATA_11CF76:
   incbin "!baserom":$08CF76..$08CF80    ; $11CF76-$11CF7F (10 bytes)
 DATA_11CF80:
 ; data, 92 bytes (extent guessed); from read at $13F51C
-  incbin "!baserom":$08CF80..$08CFDC    ; $11CF80-$11CFDB (92 bytes)
-DATA_11CFDC:
+  incbin "!baserom":$08CF80..$08CF8A    ; $11CF80-$11CF89 (10 bytes)
+  incbin "!baserom":$08CF8A..$08CFDC    ; $11CF8A-$11CFDB (82 bytes)
+SMB2_Tbl11_CF12:
 ; data, 8 bytes (extent guessed); from read at $12FF08
-  incbin "!baserom":$08CFDC..$08CFE4    ; $11CFDC-$11CFE3 (8 bytes)
+  incbin "!baserom":$08CFDC..$08CFE4    ; $11CFDC-$11CFE3 (8 bytes)  table, read at $12:F502, $12:FCB4, $12:FCC2, $12:FDAE, $12:FF08, $12:FF11, $12:FF1A, $12:FF49 ...; sized by the emulator reads
 DATA_11CFE4:
 ; data, 8 bytes (extent guessed); from read at $12FF11
   incbin "!baserom":$08CFE4..$08CFEC    ; $11CFE4-$11CFEB (8 bytes)
@@ -3054,25 +3092,29 @@ DATA_11D015:
 ; data, 7 bytes (extent guessed); from read at $12FCC2
   incbin "!baserom":$08D015..$08D01C    ; $11D015-$11D01B (7 bytes)
 SMB2_AreaColorHDMASet:
-; data, 200 bytes (extent guessed); from read at $1185A2
+; data, 200 bytes (extent guessed); from read at $13FC94
   incbin "!baserom":$08D01C..$08D0E4    ; $11D01C-$11D0E3 (200 bytes)  same bytes as USA $11CF52; USA: per level*10+area (levels 0-19): colour-HDMA set 0-3 or $FF, read at $13:FC94
-DATA_11D0E4:
+SMB2_Tbl11_D01A:
 ; data, 10 bytes (extent guessed); from read at $15801A
-  incbin "!baserom":$08D0E4..$08D0EE    ; $11D0E4-$11D0ED (10 bytes)
+  incbin "!baserom":$08D0E4..$08D0EE    ; $11D0E4-$11D0ED (10 bytes)  table, read at $15:801A, $15:8021, $15:8028; sized by the emulator reads (three 10-entry tables; $15:84A2/$15:84AC read SMB2_AreaInitPlayerVars after it)
 DATA_11D0EE:
 ; data, 10 bytes (extent guessed); from read at $158021
   incbin "!baserom":$08D0EE..$08D0F8    ; $11D0EE-$11D0F7 (10 bytes)
 DATA_11D0F8:
 ; data, 10 bytes (extent guessed); from read at $158028
   incbin "!baserom":$08D0F8..$08D102    ; $11D0F8-$11D101 (10 bytes)
-DATA_11D102:
+SMB2_AreaInitPlayerVars:
 ; data, 10 bytes (extent guessed); from read at $1584A2
-  incbin "!baserom":$08D102..$08D10C    ; $11D102-$11D10B (10 bytes)
+  incbin "!baserom":$08D102..$08D10C    ; $11D102-$11D10B (10 bytes)  two 10-entry tables (X = area $0535 0-9) at $15:84A2/$15:84AC, like the three at $11:D0E4
 DATA_11D10C:
 ; data, 36 bytes (extent guessed); from read at $1584AC
-  incbin "!baserom":$08D10C..$08D130    ; $11D10C-$11D12F (36 bytes)
+  incbin "!baserom":$08D10C..$08D116    ; $11D10C-$11D115 (10 bytes)
+SMB2_Tbl11_D04C:
+  incbin "!baserom":$08D116..$08D12E    ; $11D116-$11D12D (24 bytes)  table, read at $12:F081; sized by the emulator reads
+DATA_11D12E:
+  incbin "!baserom":$08D12E..$08D130    ; $11D12E-$11D12F (2 bytes)  $FF fill (nothing reads it)
 BIN_11D130:
-; bin, 21 bytes (exact); from SMB2_Area per-level index, read at $11859A
+; bin, 21 bytes (exact); from SMB2_Area per-level index, read at $12F46F
   incbin "!baserom":$08D130..$08D145    ; $11D130-$11D144 (21 bytes)
 PTRS_11D145:
 ; ptrtable, 210 bytes (exact); from SMB2_Area pointer table, read at $12F518

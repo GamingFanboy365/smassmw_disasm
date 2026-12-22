@@ -8891,7 +8891,96 @@ CODE_28D75E:
   RTL                                   ; $28D75E
 SMB3_ObjMain_49:
   RTL                                   ; $28D75F
-  incbin "!baserom":$145760..$145805    ; $28D760-$28D804 (165 bytes)
+
+SMB3_Unref_ObjDraw6Rows:
+  STZ.b $D8                             ; $28D760  6 rows of 2 sprites from $28:C10A
+  STZ.b $D9                             ; $28D762
+  JSL SMB3_ObjCalcScreenPos             ; $28D764
+  LDA.b $83,x                           ; $28D768
+  SEC                                   ; $28D76A
+  SBC.b #$01                            ; $28D76B
+  STA.b $00                             ; $28D76D
+  LDA.b $7A,x                           ; $28D76F
+  STA.b $01                             ; $28D771
+CODE_28D773:
+  LDA.w $0681,x                         ; $28D773
+  BNE CODE_28D7EE                       ; $28D776
+  JSR SMB3_ObjCheckSpriteOnScreen       ; $28D778
+  LDA.b $D8                             ; $28D77B
+  STA.b $DA                             ; $28D77D
+  STZ.b $DB                             ; $28D77F
+  PHA                                   ; $28D781
+  REP.b #$30                            ; $28D782
+  ASL.b $D8                             ; $28D784
+  ASL.b $D8                             ; $28D786
+  ASL.b $D8                             ; $28D788
+  LDA.b $D8                             ; $28D78A
+  AND.w #$00FF                          ; $28D78C
+  CLC                                   ; $28D78F
+  ADC.b $C6,x                           ; $28D790
+  TAY                                   ; $28D792
+  LDA.b $68,x                           ; $28D793
+  AND.w #$00FF                          ; $28D795
+  ASL                                   ; $28D798
+  ASL                                   ; $28D799
+  ASL                                   ; $28D79A
+  ADC.b $DA                             ; $28D79B
+  TAX                                   ; $28D79D
+  SEP.b #$20                            ; $28D79E
+  PLA                                   ; $28D7A0
+  STA.b $D8                             ; $28D7A1
+  LDA.w $C10A,x                         ; $28D7A3
+  LDX.b $9B                             ; $28D7A6
+  CMP.b #$70                            ; $28D7A8
+  BEQ CODE_28D7EE                       ; $28D7AA
+  CMP.b #$FE                            ; $28D7AC
+  BCC CODE_28D7B2                       ; $28D7AE
+  LDA.b #$D4                            ; $28D7B0
+CODE_28D7B2:
+  STA.w $0802,y                         ; $28D7B2
+  INC                                   ; $28D7B5
+  STA.w $0806,y                         ; $28D7B6
+  LDA.b #$10                            ; $28D7B9
+  BCC CODE_28D7BF                       ; $28D7BB
+  ORA.b #$40                            ; $28D7BD
+CODE_28D7BF:
+  STA.w $0803,y                         ; $28D7BF
+  ORA.b #$0C                            ; $28D7C2
+  STA.w $0807,y                         ; $28D7C4
+  LDA.b $00                             ; $28D7C7
+  STA.w $0801,y                         ; $28D7C9
+  CLC                                   ; $28D7CC
+  ADC.b #$08                            ; $28D7CD
+  STA.w $0805,y                         ; $28D7CF
+  LDA.b $01                             ; $28D7D2
+  STA.w $0800,y                         ; $28D7D4
+  STA.w $0804,y                         ; $28D7D7
+  PHY                                   ; $28D7DA
+  REP.b #$20                            ; $28D7DB
+  TYA                                   ; $28D7DD
+  LSR                                   ; $28D7DE
+  LSR                                   ; $28D7DF
+  TAY                                   ; $28D7E0
+  SEP.b #$20                            ; $28D7E1
+  LDA.b $DD                             ; $28D7E3
+  AND.b #$01                            ; $28D7E5
+  STA.w $0A20,y                         ; $28D7E7
+  STA.w $0A21,y                         ; $28D7EA
+  PLY                                   ; $28D7ED
+CODE_28D7EE:
+  SEP.b #$10                            ; $28D7EE
+  ASL.b $DC                             ; $28D7F0
+  LDA.b $01                             ; $28D7F2
+  CLC                                   ; $28D7F4
+  ADC.b #$08                            ; $28D7F5
+  STA.b $01                             ; $28D7F7
+  INC.b $D8                             ; $28D7F9
+  LDA.b $D8                             ; $28D7FB
+  CMP.b #$06                            ; $28D7FD
+  BEQ CODE_28D804                       ; $28D7FF
+  BRL CODE_28D773                       ; $28D801
+CODE_28D804:
+  RTL                                   ; $28D804
 SMB3_ObjInit_4B:
   LDA.b $56,x                           ; $28D805
   STA.b $4D,x                           ; $28D807

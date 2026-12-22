@@ -17,7 +17,8 @@ SMW_Map16Shared:
   incbin "!baserom":$160000..$160A70    ; $2C8000-$2C8A6F (2672 bytes)  same bytes as USA $2C:8000; USA evidence: 334 shared tiles at $8000+8n (count = set bits of the $35:81BB bitmap)
 SMW_Map16Tileset0Extra:
   incbin "!baserom":$160A70..$160AB0    ; $2C8A70-$2C8AAF (64 bytes)  same bytes as USA $2C:8A70; USA evidence: 8 tiles for tilesets 0 and 7: $35:8295 points tiles $1C4-$1C7 and $1EC-$1EF at $8A70+8n
-  incbin "!baserom":$160AB0..$160B70    ; $2C8AB0-$2C8B6F (192 bytes)
+DATA_2C8AB0:
+  incbin "!baserom":$160AB0..$160B70    ; $2C8AB0-$2C8B6F (192 bytes)  same bytes as USA $2C:8AB0; USA evidence: 24 Map16 tiles (8 bytes = 4 tilemap words each) between SMW_Map16Tileset0Extra and SMW_Map16TilesetA: read through the $0FBE tile pointers as [$0A],y by $35:8A6E-$8A83 and $35:8B4E-$8B65 when levels draw (emulator: pointers $8AC0/$8AB0 for tiles $E1/$F1 in level $000, $8B58/$8B48 for $158/$168 in level $0D0; 152 of 192 bytes read over all 512 levels)
 SMW_Map16TilesetA:
   incbin "!baserom":$160B70..$161100    ; $2C8B70-$2C90FF (1424 bytes)  same bytes as USA $2C:8B70; USA evidence: 178 tiles for tilesets 0, 7, $0C (base $8B70 in SMW_Map16TilesetBase)
 SMW_Map16Background:
@@ -418,7 +419,7 @@ SMW_ExtObj_ScreenJump:
   RTS                                   ; $2CA547
 DATA_2CA548:
 ; data, 51 bytes (extent guessed); from read at $2CA5BF
-  incbin "!baserom":$162548..$16257B    ; $2CA548-$2CA57A (51 bytes)
+  incbin "!baserom":$162548..$16257B    ; $2CA548-$2CA57A (51 bytes)  same bytes as USA $2C:A548; USA evidence: read at $2C:A5BF LDA $2CA548,x; table; emulator reads every table to its end
 SMW_ExtObj_10:
   TXA                                   ; $2CA57B
   SEC                                   ; $2CA57C
@@ -561,7 +562,7 @@ SMW_ExtObj_42:
   RTS                                   ; $2CA670
 DATA_2CA671:
 ; data, 2 bytes (extent guessed); from read at $2CA67A
-  incbin "!baserom":$162671..$162673    ; $2CA671-$2CA672 (2 bytes)
+  incbin "!baserom":$162671..$162673    ; $2CA671-$2CA672 (2 bytes)  same bytes as USA $2C:A671; USA evidence: read at $2C:A67A LDA $2CA671,x; table; emulator reads every byte
 SMW_ExtObj_44:
   LDY.b $57                             ; $2CA673
   TXA                                   ; $2CA675
@@ -633,7 +634,7 @@ SMW_ExtObj_47:
   RTS                                   ; $2CA6ED
 DATA_2CA6EE:
 ; data, 45 bytes (extent guessed); from read at $2CA731
-  incbin "!baserom":$1626EE..$16271B    ; $2CA6EE-$2CA71A (45 bytes)
+  incbin "!baserom":$1626EE..$16271B    ; $2CA6EE-$2CA71A (45 bytes)  same bytes as USA $2C:A6EE; USA evidence: read at $2C:A731 LDA $2CA6EE,x; table; emulator reads every byte
 SMW_ExtObj_82:
   LDY.b $57                             ; $2CA71B
   LDA.b #$08                            ; $2CA71D
@@ -659,7 +660,7 @@ CODE_2CA72E:
   RTS                                   ; $2CA747
 DATA_2CA748:
 ; data, 24 bytes (extent guessed); from read at $2CA776
-  incbin "!baserom":$162748..$162760    ; $2CA748-$2CA75F (24 bytes)
+  incbin "!baserom":$162748..$162760    ; $2CA748-$2CA75F (24 bytes)  same bytes as USA $2C:A748; USA evidence: read at $2C:A776 LDA $2CA748,x; table; emulator reads every byte
 SMW_ExtObj_83:
   LDY.b $57                             ; $2CA760
   LDA.b #$05                            ; $2CA762
@@ -707,7 +708,7 @@ CODE_2CA7AC:
   JMP SMW_ObjStoreTileStepRight         ; $2CA7AE
 DATA_2CA7B1:
 ; data, 16 bytes (extent guessed); from read at $2CA7CC
-  incbin "!baserom":$1627B1..$1627C1    ; $2CA7B1-$2CA7C0 (16 bytes)
+  incbin "!baserom":$1627B1..$1627C1    ; $2CA7B1-$2CA7C0 (16 bytes)  same bytes as USA $2C:A7B1; USA evidence: tiles of extended object $4A (SMW_ExtObj_4A): 4 per row, read at $2C:A7CC with X = 0 until X = $10
 SMW_ExtObj_4A:
   LDY.b $57                             ; $2CA7C1
   LDX.b #$00                            ; $2CA7C3
@@ -728,7 +729,7 @@ CODE_2CA7CC:
   RTS                                   ; $2CA7E2
 DATA_2CA7E3:
 ; data, 4 bytes (extent guessed); from read at $2CA7F1
-  incbin "!baserom":$1627E3..$1627E7    ; $2CA7E3-$2CA7E6 (4 bytes)
+  incbin "!baserom":$1627E3..$1627E7    ; $2CA7E3-$2CA7E6 (4 bytes)  same bytes as USA $2C:A7E3; USA evidence: read at $2C:A7F1 LDA $2CA7E3,x; table; emulator reads every byte
 SMW_ExtObj_86:
   LDY.b $57                             ; $2CA7E7
   LDX.b #$00                            ; $2CA7E9
@@ -748,7 +749,7 @@ CODE_2CA7EE:
   RTS                                   ; $2CA808
 DATA_2CA809:
 ; data, 2 bytes (extent guessed); from read at $2CA817
-  incbin "!baserom":$162809..$16280B    ; $2CA809-$2CA80A (2 bytes)
+  incbin "!baserom":$162809..$16280B    ; $2CA809-$2CA80A (2 bytes)  same bytes as USA $2C:A809; USA evidence: read at $2C:A817 LDA $2CA809,x, $2C:A823 LDA $2CA80B,x; 2 tables; emulator reads every byte
 DATA_2CA80B:
 ; data, 2 bytes (extent guessed); from read at $2CA823
   incbin "!baserom":$16280B..$16280D    ; $2CA80B-$2CA80C (2 bytes)
@@ -783,7 +784,7 @@ CODE_2CA83D:
   RTS                                   ; $2CA83D
 DATA_2CA83E:
 ; data, 2 bytes (extent guessed); from read at $2CA850
-  incbin "!baserom":$16283E..$162840    ; $2CA83E-$2CA83F (2 bytes)
+  incbin "!baserom":$16283E..$162840    ; $2CA83E-$2CA83F (2 bytes)  same bytes as USA $2C:A83E; USA evidence: read at $2C:A850 LDA $2CA83E,x, $2C:A85A LDA $2CA840,x, $2C:A866 LDA $2CA842,x, $2C:A870 LDA $2CA844,x; 4 tables; emulator reads every byte
 DATA_2CA840:
 ; data, 2 bytes (extent guessed); from read at $2CA85A
   incbin "!baserom":$162840..$162842    ; $2CA840-$2CA841 (2 bytes)
@@ -815,7 +816,7 @@ SMW_ExtObj_93:
   RTS                                   ; $2CA876
 DATA_2CA877:
 ; data, 2 bytes (extent guessed); from read at $2CA887
-  incbin "!baserom":$162877..$162879    ; $2CA877-$2CA878 (2 bytes)
+  incbin "!baserom":$162877..$162879    ; $2CA877-$2CA878 (2 bytes)  same bytes as USA $2C:A877; USA evidence: read at $2C:A887 LDA $2CA877,x, $2C:A893 LDA $2CA879,x, $2C:A89F LDA $2CA87B,x; 3 tables; emulator reads every byte
 DATA_2CA879:
 ; data, 2 bytes (extent guessed); from read at $2CA893
   incbin "!baserom":$162879..$16287B    ; $2CA879-$2CA87A (2 bytes)
@@ -842,7 +843,7 @@ SMW_ExtObj_95:
   RTS                                   ; $2CA8A5
 DATA_2CA8A6:
 ; data, 8 bytes (extent guessed); from read at $2CA59F
-  incbin "!baserom":$1628A6..$1628AE    ; $2CA8A6-$2CA8AD (8 bytes)
+  incbin "!baserom":$1628A6..$1628AE    ; $2CA8A6-$2CA8AD (8 bytes)  same bytes as USA $2C:A8A6; USA evidence: read at $2C:A59F AND $2CA8A6,x, $2C:A5AA AND $2CA8A6,x, $2C:A5FA ADC $2CA8AE,x, $2C:A602 ADC $2CA8B1,x and 12 more; 4 tables; emulator reads every table to its end
 DATA_2CA8AE:
 ; data, 3 bytes (extent guessed); from read at $2CA5FA
   incbin "!baserom":$1628AE..$1628B1    ; $2CA8AE-$2CA8B0 (3 bytes)
@@ -1070,7 +1071,7 @@ SMW_ObjSetHighByte0:
   RTS                                   ; $2CAA11
 DATA_2CAA12:
 ; data, 5 bytes (extent guessed); from read at $2CAA3F
-  incbin "!baserom":$162A12..$162A17    ; $2CAA12-$2CAA16 (5 bytes)
+  incbin "!baserom":$162A12..$162A17    ; $2CAA12-$2CAA16 (5 bytes)  same bytes as USA $2C:AA12; USA evidence: read at $2C:AA3F LDA $2CAA12,x, $2C:AA49 LDA $2CAA17,x, $2C:AA93 LDA $2CAA1C,x, $2C:AA9D LDA $2CAA21,x; 4 tables, each to the next table; emulator reads 8 of 20 bytes
 DATA_2CAA17:
 ; data, 5 bytes (extent guessed); from read at $2CAA49
   incbin "!baserom":$162A17..$162A1C    ; $2CAA17-$2CAA1B (5 bytes)
@@ -1144,7 +1145,7 @@ SMW_Obj_0F_Return:
   RTS                                   ; $2CAAA3
 DATA_2CAAA4:
 ; data, 8 bytes (extent guessed); from read at $2CAAD0
-  incbin "!baserom":$162AA4..$162AAC    ; $2CAAA4-$2CAAAB (8 bytes)
+  incbin "!baserom":$162AA4..$162AAC    ; $2CAAA4-$2CAAAB (8 bytes)  same bytes as USA $2C:AAA4; USA evidence: read at $2C:AAD0 LDA $2CAAA4,x, $2C:AADD LDA $2CAAAC,x, $2C:AAF6 LDA $2CAAA4,x; 2 tables; emulator reads every byte
 DATA_2CAAAC:
 ; data, 8 bytes (extent guessed); from read at $2CAADD
   incbin "!baserom":$162AAC..$162AB4    ; $2CAAAC-$2CAAB3 (8 bytes)
@@ -1333,7 +1334,7 @@ SMW_SlopeObj_00_Return:
   RTS                                   ; $2CABF6
 DATA_2CABF7:
 ; data, 3 bytes (extent guessed); from read at $2CAC05
-  incbin "!baserom":$162BF7..$162BFA    ; $2CABF7-$2CABF9 (3 bytes)
+  incbin "!baserom":$162BF7..$162BFA    ; $2CABF7-$2CABF9 (3 bytes)  same bytes as USA $2C:ABF7; USA evidence: read at $2C:AC05 CMP $2CABF7,x, $2C:AC14 ADC $2CABFA,x; 2 tables; emulator reads every byte
 DATA_2CABFA:
 ; data, 3 bytes (extent guessed); from read at $2CAC14
   incbin "!baserom":$162BFA..$162BFD    ; $2CABFA-$2CABFC (3 bytes)
@@ -1964,7 +1965,7 @@ CODE_2CB027:
   RTS                                   ; $2CB038
 DATA_2CB039:
 ; data, 15 bytes (extent guessed); from read at $2CB08E
-  incbin "!baserom":$163039..$163048    ; $2CB039-$2CB047 (15 bytes)
+  incbin "!baserom":$163039..$163048    ; $2CB039-$2CB047 (15 bytes)  same bytes as USA $2C:B039; USA evidence: read at $2C:B08E LDA $2CB039,x, $2C:B0B0 LDA $2CB048,x, $2C:B0D2 LDA $2CB057,x, $2C:B0E9 LDA $2CB066,x; 4 tables; emulator reads every table to its end
 DATA_2CB048:
 ; data, 15 bytes (extent guessed); from read at $2CB0B0
   incbin "!baserom":$163048..$163057    ; $2CB048-$2CB056 (15 bytes)
@@ -2039,7 +2040,7 @@ CODE_2CB0EF:
   RTS                                   ; $2CB0EF
 DATA_2CB0F0:
 ; data, 18 bytes (extent guessed); from read at $2CB12C
-  incbin "!baserom":$1630F0..$163102    ; $2CB0F0-$2CB101 (18 bytes)
+  incbin "!baserom":$1630F0..$163102    ; $2CB0F0-$2CB101 (18 bytes)  same bytes as USA $2C:B0F0; USA evidence: read at $2C:B12C CMP $2CB0F0,x, $2C:B155 LDA $2CB102,x; 2 tables; emulator reads every table to its end
 DATA_2CB102:
 ; data, 18 bytes (extent guessed); from read at $2CB155
   incbin "!baserom":$163102..$163114    ; $2CB102-$2CB113 (18 bytes)
@@ -2089,7 +2090,7 @@ CODE_2CB15B:
   RTS                                   ; $2CB15B
 DATA_2CB15C:
 ; data, 30 bytes (extent guessed); from read at $2CB1B0
-  incbin "!baserom":$16315C..$16317A    ; $2CB15C-$2CB179 (30 bytes)
+  incbin "!baserom":$16315C..$16317A    ; $2CB15C-$2CB179 (30 bytes)  same bytes as USA $2C:B15C; USA evidence: read at $2C:B1B0 CMP $2CB15C,x, $2C:B1C1 LDA $2CB17A,x; 2 tables; emulator reads every table to its end
 DATA_2CB17A:
 ; data, 30 bytes (extent guessed); from read at $2CB1C1
   incbin "!baserom":$16317A..$163198    ; $2CB17A-$2CB197 (30 bytes)
@@ -2170,7 +2171,7 @@ SMW_ObjFillTop100Body03F_NextRow:
   RTS                                   ; $2CB211
 DATA_2CB212:
 ; data, 3 bytes (extent guessed); from read at $2CB23B
-  incbin "!baserom":$163212..$163215    ; $2CB212-$2CB214 (3 bytes)
+  incbin "!baserom":$163212..$163215    ; $2CB212-$2CB214 (3 bytes)  same bytes as USA $2C:B212; USA evidence: read at $2C:B23B LDA $2CB212,x, $2C:B245 LDA $2CB21B,x, $2C:B265 LDA $2CB215,x, $2C:B26F LDA $2CB21E,x and 2 more; 6 tables; emulator reads every byte
 DATA_2CB215:
 ; data, 3 bytes (extent guessed); from read at $2CB265
   incbin "!baserom":$163215..$163218    ; $2CB215-$2CB217 (3 bytes)
@@ -2415,7 +2416,7 @@ CODE_2CB3BA:
   RTS                                   ; $2CB3BA
 DATA_2CB3BB:
 ; data, 2 bytes (extent guessed); from read at $2CB3CF
-  incbin "!baserom":$1633BB..$1633BD    ; $2CB3BB-$2CB3BC (2 bytes)
+  incbin "!baserom":$1633BB..$1633BD    ; $2CB3BB-$2CB3BC (2 bytes)  same bytes as USA $2C:B3BB; USA evidence: read at $2C:B3CF LDA $2CB3BB,x; table; emulator reads every table to its end
 SMW_Obj_17:
   LDY.b $57                             ; $2CB3BD
   LDA.b $59                             ; $2CB3BF
@@ -2481,7 +2482,7 @@ SMW_ObjFillTopAndBody_NextRow:
   RTS                                   ; $2CB42A
 DATA_2CB42B:
 ; data, 2 bytes (extent guessed); from read at $2CB446
-  incbin "!baserom":$16342B..$16342D    ; $2CB42B-$2CB42C (2 bytes)
+  incbin "!baserom":$16342B..$16342D    ; $2CB42B-$2CB42C (2 bytes)  same bytes as USA $2C:B42B; USA evidence: read at $2C:B446 LDA $2CB42B,x; table; emulator reads every byte
 SMW_Obj_1C:
   LDY.b $57                             ; $2CB42D
   LDA.b $59                             ; $2CB42F
@@ -2746,7 +2747,7 @@ SMW_Obj_3F_RowLoop:
   RTS                                   ; $2CB5E7
 DATA_2CB5E8:
 ; data, 1 bytes (extent guessed); from read at $2CB620
-  incbin "!baserom":$1635E8..$1635E9    ; $2CB5E8-$2CB5E8 (1 bytes)
+  incbin "!baserom":$1635E8..$1635E9    ; $2CB5E8-$2CB5E8 (1 bytes)  same bytes as USA $2C:B5E8; USA evidence: read at $2C:B620 LDA $2CB5E8,x, $2C:B633 LDA $2CB5E8,x, $2C:B63D LDA $2CB5E9,x, $2C:B647 LDA $2CB5EA,x and 6 more; 3 tables; emulator reads every byte
 DATA_2CB5E9:
 ; data, 1 bytes (extent guessed); from read at $2CB63D
   incbin "!baserom":$1635E9..$1635EA    ; $2CB5E9-$2CB5E9 (1 bytes)
@@ -2865,7 +2866,7 @@ CODE_2CB6D2:
   RTS                                   ; $2CB6E0
 DATA_2CB6E1:
 ; data, 2 bytes (extent guessed); from read at $2CB6EE
-  incbin "!baserom":$1636E1..$1636E3    ; $2CB6E1-$2CB6E2 (2 bytes)
+  incbin "!baserom":$1636E1..$1636E3    ; $2CB6E1-$2CB6E2 (2 bytes)  same bytes as USA $2C:B6E1; USA evidence: read at $2C:B6EE LDA $2CB6E1,x; table; emulator reads every byte
 SMW_ExtObj_88:
   LDY.b $57                             ; $2CB6E3
   LDA.b $59                             ; $2CB6E5
@@ -2878,7 +2879,7 @@ SMW_ExtObj_88:
   RTS                                   ; $2CB6F4
 DATA_2CB6F5:
 ; data, 8 bytes (extent guessed); from read at $2CB717
-  incbin "!baserom":$1636F5..$1636FD    ; $2CB6F5-$2CB6FC (8 bytes)
+  incbin "!baserom":$1636F5..$1636FD    ; $2CB6F5-$2CB6FC (8 bytes)  same bytes as USA $2C:B6F5; USA evidence: read at $2C:B717 LDA $2CB6F5,x, $2C:B721 LDA $2CB6FD,x; 2 tables, each to the next table; not read in the emulator runs
 DATA_2CB6FD:
 ; data, 8 bytes (extent guessed); from read at $2CB721
   incbin "!baserom":$1636FD..$163705    ; $2CB6FD-$2CB704 (8 bytes)
@@ -2908,7 +2909,7 @@ SMW_Obj_3E_ColumnLoop:
   RTS                                   ; $2CB72E
 DATA_2CB72F:
 ; data, 16 bytes (extent guessed); from read at $2CB759
-  incbin "!baserom":$16372F..$16373F    ; $2CB72F-$2CB73E (16 bytes)
+  incbin "!baserom":$16372F..$16373F    ; $2CB72F-$2CB73E (16 bytes)  same bytes as USA $2C:B72F; USA evidence: read at $2C:B759 LDA $2CB72F,x, $2C:B780 LDA $2CB72F,x; table; emulator reads every byte
 SMW_Obj_39:
   LDY.b $57                             ; $2CB73F
   LDA.b $59                             ; $2CB741
@@ -3203,7 +3204,7 @@ CODE_2CB94E:
   RTS                                   ; $2CB961
 DATA_2CB962:
 ; data, 2 bytes (extent guessed); from read at $2CB978
-  incbin "!baserom":$163962..$163964    ; $2CB962-$2CB963 (2 bytes)
+  incbin "!baserom":$163962..$163964    ; $2CB962-$2CB963 (2 bytes)  same bytes as USA $2C:B962; USA evidence: read at $2C:B978 LDA $2CB962,x, $2C:B989 LDA $2CB964,x; 2 tables; emulator reads every byte
 DATA_2CB964:
 ; data, 2 bytes (extent guessed); from read at $2CB989
   incbin "!baserom":$163964..$163966    ; $2CB964-$2CB965 (2 bytes)
@@ -3371,7 +3372,7 @@ SMW_Obj_34_ColumnLoop:
   RTS                                   ; $2CBA7B
 DATA_2CBA7C:
 ; data, 96 bytes (extent guessed); from read at $2CBAF6
-  incbin "!baserom":$163A7C..$163ADC    ; $2CBA7C-$2CBADB (96 bytes)
+  incbin "!baserom":$163A7C..$163ADC    ; $2CBA7C-$2CBADB (96 bytes)  same bytes as USA $2C:BA7C; USA evidence: read at $2C:BAF6 LDA $2CBA7C,x; table; emulator reads every byte
 SMW_Obj_33:
   LDA.b $59                             ; $2CBADC
   STA.b $0F                             ; $2CBADE
@@ -3450,7 +3451,8 @@ SMW_Obj_30_NextRow:
 SMW_Obj_31:
   LDX.b #$0E                            ; $2CBB63
   JMP SMW_ObjFillRectangle              ; $2CBB65
-  incbin "!baserom":$163B68..$163C00    ; $2CBB68-$2CBBFF (152 bytes)
+DATA_2CBB68:
+  incbin "!baserom":$163B68..$163C00    ; $2CBB68-$2CBBFF (152 bytes)  same bytes as USA $2C:BB68; USA evidence: $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_Map16TilesetB:
   incbin "!baserom":$163C00..$164190    ; $2CBC00-$2CC18F (1424 bytes)  178 tiles for tileset 1 (base $BC00 in SMW_Map16TilesetBase, same table as USA); two bytes differ from USA ($BC99, $BC9D)
 SMW_RunObjTS1:
@@ -3538,7 +3540,7 @@ SMW_ExtObj_4B:
   RTS                                   ; $2CC26A
 DATA_2CC26B:
 ; data, 126 bytes (extent guessed); from read at $2CC2F4
-  incbin "!baserom":$16426B..$1642E9    ; $2CC26B-$2CC2E8 (126 bytes)
+  incbin "!baserom":$16426B..$1642E9    ; $2CC26B-$2CC2E8 (126 bytes)  same bytes as USA $2C:C26B; USA evidence: read at $2C:C2F4 LDA $2CC26B,x, $2C:C309 LDA $2CC26B,x; table; emulator reads every byte
 SMW_ExtObj_84:
   LDY.b $57                             ; $2CC2E9
   LDX.b #$00                            ; $2CC2EB
@@ -3765,7 +3767,7 @@ CODE_2CC45E:
   RTS                                   ; $2CC46E
 DATA_2CC46F:
 ; data, 3 bytes (extent guessed); from read at $2CC494
-  incbin "!baserom":$16446F..$164472    ; $2CC46F-$2CC471 (3 bytes)
+  incbin "!baserom":$16446F..$164472    ; $2CC46F-$2CC471 (3 bytes)  same bytes as USA $2C:C46F; USA evidence: read at $2C:C494 LDA $2CC46F,x, $2C:C4A1 LDA $2CC472,x, $2C:C4AF LDA $2CC475,x; 3 tables; emulator reads every byte
 DATA_2CC472:
 ; data, 3 bytes (extent guessed); from read at $2CC4A1
   incbin "!baserom":$164472..$164475    ; $2CC472-$2CC474 (3 bytes)
@@ -4057,7 +4059,7 @@ DATA_2CCD9A:
   dl SMW_ObjTS2_3F                      ; $2CCE54
 DATA_2CCE57:
 ; data, 16 bytes (extent guessed); from read at $2CCE77
-  incbin "!baserom":$164E57..$164E67    ; $2CCE57-$2CCE66 (16 bytes)
+  incbin "!baserom":$164E57..$164E67    ; $2CCE57-$2CCE66 (16 bytes)  same bytes as USA $2C:CE57; USA evidence: read at $2C:CE77 LDA $2CCE57,x; table; emulator reads every byte
 SMW_ExtObj_4D:
   LDY.b $57                             ; $2CCE67
   LDA.b $59                             ; $2CCE69
@@ -4083,7 +4085,7 @@ CODE_2CCE74:
   RTS                                   ; $2CCE8F
 DATA_2CCE90:
 ; data, 4 bytes (extent guessed); from read at $2CCE9F
-  incbin "!baserom":$164E90..$164E94    ; $2CCE90-$2CCE93 (4 bytes)
+  incbin "!baserom":$164E90..$164E94    ; $2CCE90-$2CCE93 (4 bytes)  same bytes as USA $2C:CE90; USA evidence: read at $2C:CE9F LDA $2CCE90,x; table; emulator reads every byte
 SMW_ExtObj_51:
   LDY.b $57                             ; $2CCE94
   LDA.b $59                             ; $2CCE96
@@ -4109,7 +4111,7 @@ SMW_ExtObj_70:
   RTS                                   ; $2CCEBD
 DATA_2CCEBE:
 ; data, 2 bytes (extent guessed); from read at $2CCEC9
-  incbin "!baserom":$164EBE..$164EC0    ; $2CCEBE-$2CCEBF (2 bytes)
+  incbin "!baserom":$164EBE..$164EC0    ; $2CCEBE-$2CCEBF (2 bytes)  same bytes as USA $2C:CEBE; USA evidence: read at $2C:CEC9 LDA $2CCEBE,x; table; emulator reads every byte
 SMW_ExtObj_55:
   LDY.b $57                             ; $2CCEC0
   LDA.b $59                             ; $2CCEC2
@@ -4125,7 +4127,7 @@ CODE_2CCEC6:
   RTS                                   ; $2CCED7
 DATA_2CCED8:
 ; data, 2 bytes (extent guessed); from read at $2CCEE3
-  incbin "!baserom":$164ED8..$164EDA    ; $2CCED8-$2CCED9 (2 bytes)
+  incbin "!baserom":$164ED8..$164EDA    ; $2CCED8-$2CCED9 (2 bytes)  same bytes as USA $2C:CED8; USA evidence: read at $2C:CEE3 LDA $2CCED8,x; table; emulator reads every byte
 SMW_ExtObj_56:
   LDY.b $57                             ; $2CCEDA
   LDA.b $59                             ; $2CCEDC
@@ -4161,7 +4163,7 @@ CODE_2CCF01:
   RTS                                   ; $2CCF0F
 DATA_2CCF10:
 ; data, 2 bytes (extent guessed); from read at $2CCF24
-  incbin "!baserom":$164F10..$164F12    ; $2CCF10-$2CCF11 (2 bytes)
+  incbin "!baserom":$164F10..$164F12    ; $2CCF10-$2CCF11 (2 bytes)  same bytes as USA $2C:CF10; USA evidence: read at $2C:CF24 LDA $2CCF10,x; table; emulator reads every byte
 SMW_ObjTS1_37:
   LDY.b $57                             ; $2CCF12
   LDA.b $59                             ; $2CCF14
@@ -4182,7 +4184,7 @@ CODE_2CCF21:
   RTS                                   ; $2CCF2F
 DATA_2CCF30:
 ; data, 3 bytes (extent guessed); from read at $2CCF45
-  incbin "!baserom":$164F30..$164F33    ; $2CCF30-$2CCF32 (3 bytes)
+  incbin "!baserom":$164F30..$164F33    ; $2CCF30-$2CCF32 (3 bytes)  same bytes as USA $2C:CF30; USA evidence: read at $2C:CF45 LDA $2CCF30,x; table; emulator reads every byte
 SMW_ObjTS1_38:
   LDY.b $57                             ; $2CCF33
   LDA.b $59                             ; $2CCF35
@@ -4592,7 +4594,7 @@ SMW_ObjTS2_3F_ColumnLoop:
   RTS                                   ; $2CD1CA
 DATA_2CD1CB:
 ; data, 4 bytes (extent guessed); from read at $2CD1EE
-  incbin "!baserom":$1651CB..$1651CF    ; $2CD1CB-$2CD1CE (4 bytes)
+  incbin "!baserom":$1651CB..$1651CF    ; $2CD1CB-$2CD1CE (4 bytes)  same bytes as USA $2C:D1CB; USA evidence: read at $2C:D1EE LDA $2CD1CB,x, $2C:D1F8 LDA $2CD1CF,x, $2C:D229 LDA $2CD1D3,x, $2C:D234 LDA $2CD1D3,x; 3 tables; emulator reads every byte
 DATA_2CD1CF:
 ; data, 4 bytes (extent guessed); from read at $2CD1F8
   incbin "!baserom":$1651CF..$1651D3    ; $2CD1CF-$2CD1D2 (4 bytes)
@@ -4656,7 +4658,7 @@ SMW_ObjTS2_35_Return:
   RTS                                   ; $2CD24B
 DATA_2CD24C:
 ; data, 2 bytes (extent guessed); from read at $2CD267
-  incbin "!baserom":$16524C..$16524E    ; $2CD24C-$2CD24D (2 bytes)
+  incbin "!baserom":$16524C..$16524E    ; $2CD24C-$2CD24D (2 bytes)  same bytes as USA $2C:D24C; USA evidence: read at $2C:D267 LDA $2CD24C,x; table; emulator reads every byte
 SMW_ObjTS2_32:
   LDY.b $57                             ; $2CD24E
   LDA.b $59                             ; $2CD250
@@ -4777,7 +4779,7 @@ SMW_ExtObj_75:
   RTS                                   ; $2CDA79
 DATA_2CDA7A:
 ; data, 3 bytes (extent guessed); from read at $2CDA8B
-  incbin "!baserom":$165A7A..$165A7D    ; $2CDA7A-$2CDA7C (3 bytes)
+  incbin "!baserom":$165A7A..$165A7D    ; $2CDA7A-$2CDA7C (3 bytes)  same bytes as USA $2C:DA7A; USA evidence: read at $2C:DA8B LDA $2CDA7A,x, $2C:DA97 LDA $2CDA7D,x; 2 tables; emulator reads every byte
 DATA_2CDA7D:
 ; data, 3 bytes (extent guessed); from read at $2CDA97
   incbin "!baserom":$165A7D..$165A80    ; $2CDA7D-$2CDA7F (3 bytes)
@@ -4797,7 +4799,7 @@ SMW_ExtObj_7C:
   RTS                                   ; $2CDA9D
 DATA_2CDA9E:
 ; data, 4 bytes (extent guessed); from read at $2CDAAC
-  incbin "!baserom":$165A9E..$165AA2    ; $2CDA9E-$2CDAA1 (4 bytes)
+  incbin "!baserom":$165A9E..$165AA2    ; $2CDA9E-$2CDAA1 (4 bytes)  same bytes as USA $2C:DA9E; USA evidence: read at $2C:DAAC LDA $2CDA9E,x; table; emulator reads every byte
 SMW_ExtObj_7F:
   LDY.b $57                             ; $2CDAA2
   LDX.b #$00                            ; $2CDAA4
@@ -5176,7 +5178,7 @@ CODE_2CDD1A:
   RTS                                   ; $2CDD25
 DATA_2CDD26:
 ; data, 4 bytes (extent guessed); from read at $2CDD44
-  incbin "!baserom":$165D26..$165D2A    ; $2CDD26-$2CDD29 (4 bytes)
+  incbin "!baserom":$165D26..$165D2A    ; $2CDD26-$2CDD29 (4 bytes)  same bytes as USA $2C:DD26; USA evidence: read at $2C:DD44 LDA $2CDD26,x, $2C:DD54 LDA $2CDD2A,x; 2 tables; emulator reads every byte
 DATA_2CDD2A:
 ; data, 4 bytes (extent guessed); from read at $2CDD54
   incbin "!baserom":$165D2A..$165D2E    ; $2CDD2A-$2CDD2D (4 bytes)
@@ -5444,7 +5446,7 @@ CODE_2CDEDB:
   RTS                                   ; $2CDEDB
 DATA_2CDEDC:
 ; data, 1 bytes (extent guessed); from read at $2CDFA0
-  incbin "!baserom":$165EDC..$165EDD    ; $2CDEDC-$2CDEDC (1 bytes)
+  incbin "!baserom":$165EDC..$165EDD    ; $2CDEDC-$2CDEDC (1 bytes)  same bytes as USA $2C:DEDC; USA evidence: object TS3 $37: 14 tile bytes ($DEDC, read at $2C:DFA0-$DFF9), piece positions $DEEA/$DEF2 (8 each, X = $00, read at $2C:DF86/$DF8D) and the 16-word screen address tables $DEFA/$DF1A (read at $2C:E01C/$E022 with X = $08*2); emulator reads 42 of 94 bytes
 DATA_2CDEDD:
 ; data, 1 bytes (extent guessed); from read at $2CDFBF
   incbin "!baserom":$165EDD..$165EDE    ; $2CDEDD-$2CDEDD (1 bytes)
@@ -5609,7 +5611,7 @@ CODE_2CE05D:
   RTS                                   ; $2CE05D
 DATA_2CE05E:
 ; data, 76 bytes (extent guessed); from read at $2CE0C9
-  incbin "!baserom":$16605E..$1660AA    ; $2CE05E-$2CE0A9 (76 bytes)
+  incbin "!baserom":$16605E..$1660AA    ; $2CE05E-$2CE0A9 (76 bytes)  same bytes as USA $2C:E05E; USA evidence: read at $2C:E0B6 LDA $2CE0AA,x, $2C:E0C9 LDA $2CE05E,x, $2C:E0E2 LDA $2CE05E,x, $2C:E0FF LDA $2CE05E,x and 1 more; 2 tables; emulator reads every table to its end
 DATA_2CE0AA:
 ; data, 4 bytes (extent guessed); from read at $2CE0B6
   incbin "!baserom":$1660AA..$1660AE    ; $2CE0AA-$2CE0AD (4 bytes)
@@ -5675,7 +5677,7 @@ CODE_2CE11C:
   RTS                                   ; $2CE12B
 DATA_2CE12C:
 ; data, 3 bytes (extent guessed); from read at $2CE151
-  incbin "!baserom":$16612C..$16612F    ; $2CE12C-$2CE12E (3 bytes)
+  incbin "!baserom":$16612C..$16612F    ; $2CE12C-$2CE12E (3 bytes)  same bytes as USA $2C:E12C; USA evidence: read at $2C:E151 LDA $2CE12C,x, $2C:E15E LDA $2CE12F,x, $2C:E16C LDA $2CE132,x; 3 tables; emulator reads every byte
 DATA_2CE12F:
 ; data, 3 bytes (extent guessed); from read at $2CE15E
   incbin "!baserom":$16612F..$166132    ; $2CE12F-$2CE131 (3 bytes)
@@ -5831,7 +5833,7 @@ CODE_2CE977:
   RTS                                   ; $2CE98E
 DATA_2CE98F:
 ; data, 27 bytes (extent guessed); from read at $2CE9C6
-  incbin "!baserom":$16698F..$1669AA    ; $2CE98F-$2CE9A9 (27 bytes)
+  incbin "!baserom":$16698F..$1669AA    ; $2CE98F-$2CE9A9 (27 bytes)  same bytes as USA $2C:E98F; USA evidence: read at $2C:E9C6 LDA $2CE98F,x; table; emulator reads every table to its end
 SMW_ExtObj_61:
   LDY.b $57                             ; $2CE9AA
   LDA.b $59                             ; $2CE9AC
@@ -5895,7 +5897,7 @@ CODE_2CEA00:
   RTS                                   ; $2CEA1D
 DATA_2CEA1E:
 ; data, 32 bytes (extent guessed); from read at $2CEA56
-  incbin "!baserom":$166A1E..$166A3E    ; $2CEA1E-$2CEA3D (32 bytes)
+  incbin "!baserom":$166A1E..$166A3E    ; $2CEA1E-$2CEA3D (32 bytes)  same bytes as USA $2C:EA1E; USA evidence: tiles of extended objects $66/$67 (both SMW_ExtObj table entries, $2C:A241/$A244, point at $2C:EA3E): X = (object-$66)*16, 4x4 tiles read at $2C:EA56
 SMW_ExtObj_66:
   LDY.b $57                             ; $2CEA3E
   LDA.b $59                             ; $2CEA40
@@ -5926,7 +5928,7 @@ CODE_2CEA53:
   RTS                                   ; $2CEA70
 DATA_2CEA71:
 ; data, 78 bytes (extent guessed); from read at $2CEACA
-  incbin "!baserom":$166A71..$166ABF    ; $2CEA71-$2CEABE (78 bytes)
+  incbin "!baserom":$166A71..$166ABF    ; $2CEA71-$2CEABE (78 bytes)  same bytes as USA $2C:EA71; USA evidence: tiles of extended object $49: 6 per row, read at $2C:EACA with X = 0 until X = $4E
 SMW_ExtObj_49:
   LDY.b $57                             ; $2CEABF
   LDX.b #$00                            ; $2CEAC1
@@ -5946,7 +5948,7 @@ CODE_2CEAC7:
   RTS                                   ; $2CEADD
 DATA_2CEADE:
 ; data, 140 bytes (extent guessed); from read at $2CEB75
-  incbin "!baserom":$166ADE..$166B6A    ; $2CEADE-$2CEB69 (140 bytes)
+  incbin "!baserom":$166ADE..$166B6A    ; $2CEADE-$2CEB69 (140 bytes)  same bytes as USA $2C:EADE; USA evidence: read at $2C:EB75 LDA $2CEADE,x, $2C:EB84 LDA $2CEADE,x; table; emulator reads every byte
 SMW_ExtObj_80:
   LDY.b $57                             ; $2CEB6A
   LDX.b #$00                            ; $2CEB6C
@@ -5970,7 +5972,7 @@ CODE_2CEB72:
   RTS                                   ; $2CEB92
 DATA_2CEB93:
 ; data, 160 bytes (extent guessed); from read at $2CEC3E
-  incbin "!baserom":$166B93..$166C33    ; $2CEB93-$2CEC32 (160 bytes)
+  incbin "!baserom":$166B93..$166C33    ; $2CEB93-$2CEC32 (160 bytes)  same bytes as USA $2C:EB93; USA evidence: read at $2C:EC3E LDA $2CEB93,x, $2C:EC4D LDA $2CEB93,x; table; emulator reads every byte
 SMW_ExtObj_85:
   LDY.b $57                             ; $2CEC33
   LDX.b #$00                            ; $2CEC35
@@ -6015,7 +6017,7 @@ CODE_2CEC6C:
   RTS                                   ; $2CEC7D
 DATA_2CEC7E:
 ; data, 16 bytes (extent guessed); from read at $2CECAD
-  incbin "!baserom":$166C7E..$166C8E    ; $2CEC7E-$2CEC8D (16 bytes)
+  incbin "!baserom":$166C7E..$166C8E    ; $2CEC7E-$2CEC8D (16 bytes)  same bytes as USA $2C:EC7E; USA evidence: read at $2C:ECAD LDA $2CEC7E,x; table; emulator reads every byte
 SMW_ExtObj_8A:
   LDY.b $57                             ; $2CEC8E
   LDA.b $59                             ; $2CEC90
@@ -6091,7 +6093,7 @@ CODE_2CECED:
   RTS                                   ; $2CED08
 DATA_2CED09:
 ; data, 3 bytes (extent guessed); from read at $2CED24
-  incbin "!baserom":$166D09..$166D0C    ; $2CED09-$2CED0B (3 bytes)
+  incbin "!baserom":$166D09..$166D0C    ; $2CED09-$2CED0B (3 bytes)  same bytes as USA $2C:ED09; USA evidence: read at $2C:ED24 LDA $2CED09,x, $2C:ED2E LDA $2CED0C,x, $2C:ED3C LDA $2CED0F,x; 3 tables; emulator reads every table to its end
 DATA_2CED0C:
 ; data, 3 bytes (extent guessed); from read at $2CED2E
   incbin "!baserom":$166D0C..$166D0F    ; $2CED0C-$2CED0E (3 bytes)
@@ -6487,7 +6489,7 @@ CODE_2CEFA1:
   RTS                                   ; $2CEFA1
 DATA_2CEFA2:
 ; data, 2 bytes (extent guessed); from read at $2CEFE1
-  incbin "!baserom":$166FA2..$166FA4    ; $2CEFA2-$2CEFA3 (2 bytes)
+  incbin "!baserom":$166FA2..$166FA4    ; $2CEFA2-$2CEFA3 (2 bytes)  same bytes as USA $2C:EFA2; USA evidence: read at $2C:EFE1 LDA $2CEFA2,x, $2C:EFEA LDA $2CEFA4,x, $2C:EFF8 LDA $2CEFA6,x; 3 tables; emulator reads every byte
 DATA_2CEFA4:
 ; data, 2 bytes (extent guessed); from read at $2CEFEA
   incbin "!baserom":$166FA4..$166FA6    ; $2CEFA4-$2CEFA5 (2 bytes)

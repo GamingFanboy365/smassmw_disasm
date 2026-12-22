@@ -13,7 +13,7 @@ GFX_198000:
 ; gfx, 6144 bytes (exact); from call at $1387EB, call at $138A78, contains $198800 (gfx) ...
   incbin "!baserom":$0C8000..$0C9800    ; $198000-$1997FF (6144 bytes)
 GFX_199800:
-; gfx, 2048 bytes (exact); from DMA at $0093EE, DMA at $0096B9, call at $138881 ...
+; gfx, 2048 bytes (exact); from DMA at $0093EE, DMA at $0096B9, call at $13899C ...
   incbin "!baserom":$0C9800..$0CA000    ; $199800-$199FFF (2048 bytes)
 GFX_19A000:
 ; gfx, 2048 bytes (exact); from call at $1387FF
@@ -37,14 +37,8 @@ GFX_19F000:
 ; gfx, 2048 bytes (exact); from call at $138827
   incbin "!baserom":$0CF000..$0CF800    ; $19F000-$19F7FF (2048 bytes)
 GFX_19F800:
-; gfx, 512 bytes (exact); from call at $138A37
-  incbin "!baserom":$0CF800..$0CFA00    ; $19F800-$19F9FF (512 bytes)
-GFX_19FA00:
-; gfx, 512 bytes (exact); from call at $138A37
-  incbin "!baserom":$0CFA00..$0CFC00    ; $19FA00-$19FBFF (512 bytes)
-GFX_19FC00:
-; gfx, 512 bytes (exact); from call at $138A37
-  incbin "!baserom":$0CFC00..$0CFE00    ; $19FC00-$19FDFF (512 bytes)
+; gfx, 1536 bytes (exact); from call at $138974, call at $138A37, contains $19FA00 (gfx) ...
+  incbin "!baserom":$0CF800..$0CFE00    ; $19F800-$19FDFF (1536 bytes)
 GFX_19FE00:
 ; gfx, 512 bytes (exact); from call at $138A37
   incbin "!baserom":$0CFE00..$0D0000    ; $19FE00-$19FFFF (512 bytes)

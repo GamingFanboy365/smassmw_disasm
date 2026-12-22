@@ -1094,10 +1094,13 @@ Shell_ForceBlank:
   RTL                                   ; $008882
 ShellStateUsesOAM:
 ; data, 134 bytes (extent guessed); from read at $00808A
-  incbin "!baserom":$000883..$0008A3    ; $008883-$0088A2 (32 bytes)  per $E0: nonzero -> main loop clears and packs OAM
+  incbin "!baserom":$000883..$00088E    ; $008883-$00888D (11 bytes)  ShellStateUsesOAM entries for the 11 shell-state slots ($E0 = 0-10, the size of ShellStatePtrs_Lo/_Hi/_Bank), read at $00:808A/$00:8098 with X = $E0
+Shell_StateUsesOAMUnused:
+  incbin "!baserom":$00088E..$0008A3    ; $00888E-$0088A2 (21 bytes)  21 more $01 entries after the 11 state slots
 Shell_SetupScreenParams:
   incbin "!baserom":$0008A3..$0008BD    ; $0088A3-$0088BC (26 bytes)  USA $00:88A1; EUR read at $00:851B, $00:8520, $00:8525, $00:852A, $00:8531, $00:8536. USA note: 13 two-entry tables ($88A1,$88A3..$88B9), read at $00:8519-$00:8562 indexed by X = screen (0 title, 1 game select)
-  incbin "!baserom":$0008BD..$000905    ; $0088BD-$008904 (72 bytes)
+Shell_Unref_ScreenSetupData:
+  incbin "!baserom":$0008BD..$000905    ; $0088BD-$008904 (72 bytes)  eight 8-byte records + 8 bytes after the 13 two-entry Shell_SetupScreen tables ($88A1-$88BA, X = 0 title / 1 game select)
 Shell_ScreenPalettePtrs:
   incbin "!baserom":$000905..$000909    ; $008905-$008908 (4 bytes)  USA $00:8903; EUR read at $00:8588, $00:8A5E. USA note: 2 words, read at $00:8586 indexed by screen*2: $3C:8E00 / $3C:B400, 512 bytes to $7F:9200
 
@@ -2062,6 +2065,7 @@ CODE_009184:
   JSR SRAM_StoreByteAndSum              ; $009196
   LDA.w $0630                           ; $009199
   JSR SRAM_StoreByteAndSum              ; $00919C
+CODE_00919F:
   REP.b #$20                            ; $00919F
   LDA.w #$0000                          ; $0091A1
   SEC                                   ; $0091A4
@@ -2076,7 +2080,25 @@ CODE_0091B4:
   PLY                                   ; $0091B5
   PLX                                   ; $0091B6
   RTL                                   ; $0091B7
-  incbin "!baserom":$0011B8..$0011EB    ; $0091B8-$0091EA (51 bytes)
+
+Shell_Unref_SaveChecksumAlt:
+  STZ.b $00                             ; $0091B8
+  STZ.b $01                             ; $0091BA
+  LDA.l $700010,x                       ; $0091BC
+  JSR SRAM_StoreByteAndSum              ; $0091C0
+  LDA.l $700010,x                       ; $0091C3
+  JSR SRAM_StoreByteAndSum              ; $0091C7
+  LDA.l $700010,x                       ; $0091CA
+  JSR SRAM_StoreByteAndSum              ; $0091CE
+  LDA.w $062D                           ; $0091D1
+  JSR SRAM_StoreByteAndSum              ; $0091D4
+  LDA.w $062E                           ; $0091D7
+  JSR SRAM_StoreByteAndSum              ; $0091DA
+  LDA.w $062F                           ; $0091DD
+  JSR SRAM_StoreByteAndSum              ; $0091E0
+  LDA.w $0630                           ; $0091E3
+  JSR SRAM_StoreByteAndSum              ; $0091E6
+  BRA CODE_00919F                       ; $0091E9
 
 Save_SMB3:
   PHX                                   ; $0091EB  called from SMB3
@@ -4159,7 +4181,8 @@ DATA_00A7DF:
   incbin "!baserom":$0027DF..$0027F5    ; $00A7DF-$00A7F4 (22 bytes)  USA $00:A7CB; EUR read at $00:A6AE. USA note: $FFFF-terminated word list, read at $00:A69B
 DATA_00A7F5:
   incbin "!baserom":$0027F5..$002815    ; $00A7F5-$00A814 (32 bytes)  USA $00:A7E1; EUR read at $00:868A, $00:A732, $00:A738, $00:A73E, $00:A744. USA note: four 8-byte tables $A7E1/$A7E9/$A7F1/$A7F9, X < 8 ($00:A71E-$00:A730)
-  incbin "!baserom":$002815..$00282F    ; $00A815-$00A82E (26 bytes)
+Shell_Unref_FileWindowTiles:
+  incbin "!baserom":$002815..$00282F    ; $00A815-$00A82E (26 bytes)  $FFFF then two tilemap-word rows ($0383/$0395-$0398 ..., $02FF separators) after the four 8-byte file-window tables
 DATA_00A82F:
   incbin "!baserom":$00282F..$002833    ; $00A82F-$00A832 (4 bytes)  USA $00:A81B; EUR read at $00:A6A3. USA note: file row offsets 0/$54/$A8/$FC, LDX $A81B,y at $00:A690
 DATA_00A833:
@@ -6348,7 +6371,8 @@ DATA_00BF9C:
   incbin "!baserom":$003F9C..$003FAE    ; $00BF9C-$00BFAD (18 bytes)  USA $00:BF8C (pointer words +$10 in EUR); EUR read at $00:BF43. USA note: title palette wipe colors ($00:BED2-$00:BF49)
 DATA_00BFAE:
   incbin "!baserom":$003FAE..$003FFE    ; $00BFAE-$00BFFD (80 bytes)  USA $00:BF9E; EUR read at the same code. USA note: title palette wipe colors ($00:BED2-$00:BF49)
-  incbin "!baserom":$003FFE..$004000    ; $00BFFE-$00BFFF (2 bytes)
+Shell_FreeSpace_00BFEE:
+  incbin "!baserom":$003FFE..$004000    ; $00BFFE-$00BFFF (2 bytes)  $FF fill up to the Lost Levels code copy at $00:C000 (nothing reads it)
 ; Lost Levels copy of SMB1 $04:D800-$04:FDC3 (called from banks $0D-$0F).
 
 SMBLL_QueuePlayerGFXUpload:
@@ -6403,10 +6427,10 @@ SMBLL_SetupVictoryMessage:
 CODE_00C064:
   LDA.w $0753                           ; $00C064
   BEQ CODE_00C06F                       ; $00C067
-  LDA.l DATA_00C0A3,x                   ; $00C069
+  LDA.l SMBLL_EndingPaletteLuigi,x      ; $00C069
   BRA CODE_00C073                       ; $00C06D
 CODE_00C06F:
-  LDA.l DATA_00C083,x                   ; $00C06F
+  LDA.l SMBLL_EndingPaletteMario,x      ; $00C06F
 CODE_00C073:
   STA.w $1160,x                         ; $00C073
   DEX                                   ; $00C076
@@ -6416,12 +6440,12 @@ CODE_00C073:
   INC.w $1200                           ; $00C07C
   JSR SMBLL_QueueVictoryMessageText     ; $00C07F
   RTL                                   ; $00C082
-DATA_00C083:
+SMBLL_EndingPaletteMario:
 ; data, 32 bytes (extent guessed); from read at $00C06F
-  incbin "!baserom":$004083..$0040A3    ; $00C083-$00C0A2 (32 bytes)  USA $00:C083; EUR read at $00:C06F. USA note: colors copied with X = $1E..0 at $00:C069
-DATA_00C0A3:
+  incbin "!baserom":$004083..$0040A3    ; $00C083-$00C0A2 (32 bytes)  16 colors copied to $1160 with X = $1E..0 at $04:D86F when $0753 = 0 (twin of $00:C083)
+SMBLL_EndingPaletteLuigi:
 ; data, 32 bytes (extent guessed); from read at $00C069
-  incbin "!baserom":$0040A3..$0040C3    ; $00C0A3-$00C0C2 (32 bytes)  USA $00:C0A3; EUR read at $00:C069. USA note: colors copied with X = $1E..0 at $00:C06F
+  incbin "!baserom":$0040A3..$0040C3    ; $00C0A3-$00C0C2 (32 bytes)  16 colors copied at $04:D869 when $0753 != 0 (twin of $00:C0A3)
 
 SMBLL_QueueVictoryMessageText:
   PHB                                   ; $00C0C3  text by player and world>=9 into $1700 stripe buffer
@@ -6461,7 +6485,7 @@ CODE_00C0F2:
   TAY                                   ; $00C105
   PLA                                   ; $00C106
   STA.w $075F                           ; $00C107
-  LDX.w DATA_00C126,y                   ; $00C10A
+  LDX.w SMBLL_VictoryMessageOffsets,y   ; $00C10A
   TXY                                   ; $00C10D
   LDX.w $1700                           ; $00C10E
 CODE_00C111:
@@ -6478,9 +6502,9 @@ CODE_00C11E:
   PLX                                   ; $00C123
   PLB                                   ; $00C124
   RTS                                   ; $00C125
-DATA_00C126:
+SMBLL_VictoryMessageOffsets:
 ; data, 8 bytes (extent guessed); from read at $00C10A
-  incbin "!baserom":$004126..$00412E    ; $00C126-$00C12D (8 bytes)  USA $00:C126; EUR read at $00:C10A. USA note: string offsets, read at $00:C10A indexed by player*4 + (world&8)/4
+  incbin "!baserom":$004126..$00412E    ; $00C126-$00C12D (8 bytes)  4 word offsets into SMB1_VictoryMessageText, LDX at $04:D90A with Y = $0753*4 + ($075F&8)/4 ($075F is forced to $0C in the second quest)
 SMBLL_VictoryMessageText:
 ; data, 684 bytes (extent guessed); from read at $00C111
   incbin "!baserom":$00412E..$0043DA    ; $00C12E-$00C3D9 (684 bytes)  USA $00:C12E; EUR read at $00:C111. USA note: four $FF-terminated stripe strings copied at $00:C111 (offsets $0000/$00A4/$0156/$01FA)
@@ -6506,14 +6530,14 @@ CODE_00C3E9:
   STA.w $00A1                           ; $00C3FC
   STZ.w $043D                           ; $00C3FF
 CODE_00C402:
-  LDA.l DATA_00C43F,x                   ; $00C402
+  LDA.l SMBLL_EndingWalkTimes,x         ; $00C402
   BNE CODE_00C411                       ; $00C406
   INC.w $0772                           ; $00C408
   STZ.w $0705                           ; $00C40B
   STZ.w $005D                           ; $00C40E
 CODE_00C411:
   STA.w $0F85                           ; $00C411
-  LDA.l DATA_00C44F,x                   ; $00C414
+  LDA.l SMBLL_EndingWalkPad,x           ; $00C414
   STA.w $0F86                           ; $00C418
 CODE_00C41B:
   DEC.w $0F85                           ; $00C41B
@@ -6535,12 +6559,12 @@ CODE_00C41B:
 CODE_00C43D:
   PLX                                   ; $00C43D
   RTL                                   ; $00C43E
-DATA_00C43F:
+SMBLL_EndingWalkTimes:
 ; data, 16 bytes (extent guessed); from read at $00C402
-  incbin "!baserom":$00443F..$00444F    ; $00C43F-$00C44E (16 bytes)
-DATA_00C44F:
+  incbin "!baserom":$00443F..$00444F    ; $00C43F-$00C44E (16 bytes)  LL copy, read with LDA.l at $00:C402 (PAL timings differ from USA)
+SMBLL_EndingWalkPad:
 ; data, 16 bytes (extent guessed); from read at $00C414
-  incbin "!baserom":$00444F..$00445F    ; $00C44F-$00C45E (16 bytes)
+  incbin "!baserom":$00444F..$00445F    ; $00C44F-$00C45E (16 bytes)  joypad bits for the same steps, read at $00:C414 with the same X
 
 SMBLL_StepVictoryTimer:
   DEC.w $0F88                           ; $00C45F  $0F88 timer advances $0F87, dispatches SMBLL_VictoryStep
@@ -6677,7 +6701,7 @@ SMBLL_QueueEndingGFXChunk:
   REP.b #$20                            ; $00C56B
   LDA.w #$0800                          ; $00C56D
   STA.w $0288                           ; $00C570
-  LDA.w DATA_00C5AF,x                   ; $00C573
+  LDA.w SMBLL_EndingGfxChunkVRAM,x      ; $00C573
   STA.w $028A                           ; $00C576
   LDA.w DATA_00C59B,x                   ; $00C579
   STA.w $0285                           ; $00C57C
@@ -6693,9 +6717,9 @@ DATA_00C587:
 DATA_00C59B:
 ; data, 20 bytes (extent guessed); from read at $00C579
   incbin "!baserom":$00459B..$0045AF    ; $00C59B-$00C5AE (20 bytes)  USA $00:C59B; EUR read at $00:C579. USA note: chunk source addresses, read at $00:C579
-DATA_00C5AF:
+SMBLL_EndingGfxChunkVRAM:
 ; data, 20 bytes (extent guessed); from read at $00C573
-  incbin "!baserom":$0045AF..$0045C3    ; $00C5AF-$00C5C2 (20 bytes)  USA $00:C5AF; EUR read at $00:C573. USA note: chunk VRAM addresses, read at $00:C573
+  incbin "!baserom":$0045AF..$0045C3    ; $00C5AF-$00C5C2 (20 bytes)  10 VRAM addresses, read at $04:DD73 with X = $0F83*2 ($0F83 < 10, CMP #$0A at $04:DD58)
 
 SMBLL_UnusedQueueEndingGfxChunk:
   PHB                                   ; $00C5C3
@@ -6789,7 +6813,7 @@ CODE_00C694:
   JSL SMBLL_ComputeIrisWindowTable      ; $00C697
   LDX.w $0F80                           ; $00C69B
   LDA.w $0F81                           ; $00C69E
-  CMP.w DATA_00CA5D,x                   ; $00C6A1
+  CMP.w SMBLL_EndingStepTimes,x         ; $00C6A1
   BCC CODE_00C6BD                       ; $00C6A4
   STZ.w $0F81                           ; $00C6A6
   INC.w $0F80                           ; $00C6A9
@@ -6809,24 +6833,24 @@ CODE_00C6BD:
   ASL                                   ; $00C6C6
   REP.b #$10                            ; $00C6C7
   TAY                                   ; $00C6C9
-  LDX.w DATA_00CAB4,y                   ; $00C6CA
+  LDX.w SMBLL_EndingFrameB,y            ; $00C6CA
   STX.b $ED                             ; $00C6CD
-  LDX.w DATA_00CA80,y                   ; $00C6CF
+  LDX.w SMBLL_EndingFrameA,y            ; $00C6CF
   LDY.w #$0004                          ; $00C6D2
 CODE_00C6D5:
-  LDA.w DATA_00CAFA,x                   ; $00C6D5
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C6D5
   CMP.b #$FF                            ; $00C6D8
   BEQ CODE_00C715                       ; $00C6DA
   CLC                                   ; $00C6DC
   ADC.b #$80                            ; $00C6DD
   STA.w $0801,y                         ; $00C6DF
   INX                                   ; $00C6E2
-  LDA.w DATA_00CAFA,x                   ; $00C6E3
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C6E3
   CLC                                   ; $00C6E6
   ADC.b #$C0                            ; $00C6E7
   STA.w $0800,y                         ; $00C6E9
   INX                                   ; $00C6EC
-  LDA.w DATA_00CAFA,x                   ; $00C6ED
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C6ED
   STA.w $0802,y                         ; $00C6F0
   INX                                   ; $00C6F3
   STZ.b $00                             ; $00C6F4
@@ -6835,7 +6859,7 @@ CODE_00C6D5:
   LDA.w $0753                           ; $00C6FA
   STA.b $00                             ; $00C6FD
 CODE_00C6FF:
-  LDA.w DATA_00CAFA,x                   ; $00C6FF
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C6FF
   ORA.b $00                             ; $00C702
   ORA.b #$20                            ; $00C704
   STA.w $0803,y                         ; $00C706
@@ -6850,14 +6874,14 @@ CODE_00C6FF:
 CODE_00C715:
   LDX.b $ED                             ; $00C715
 CODE_00C717:
-  LDA.w DATA_00CAFA,x                   ; $00C717
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C717
   CMP.b #$FF                            ; $00C71A
   BEQ CODE_00C764                       ; $00C71C
   CLC                                   ; $00C71E
   ADC.b #$80                            ; $00C71F
   STA.w $0801,y                         ; $00C721
   INX                                   ; $00C724
-  LDA.w DATA_00CAFA,x                   ; $00C725
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C725
   CLC                                   ; $00C728
   ADC.b #$C0                            ; $00C729
   CLC                                   ; $00C72B
@@ -6867,7 +6891,7 @@ CODE_00C717:
   ADC.w $0753                           ; $00C735
   STA.w $0800,y                         ; $00C738
   INX                                   ; $00C73B
-  LDA.w DATA_00CAFA,x                   ; $00C73C
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C73C
   STA.w $0802,y                         ; $00C73F
   INX                                   ; $00C742
   STZ.b $00                             ; $00C743
@@ -6876,7 +6900,7 @@ CODE_00C717:
   LDA.w $0753                           ; $00C749
   STA.b $00                             ; $00C74C
 CODE_00C74E:
-  LDA.w DATA_00CAFA,x                   ; $00C74E
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C74E
   ORA.b $00                             ; $00C751
   ORA.b #$20                            ; $00C753
   STA.w $0803,y                         ; $00C755
@@ -6900,7 +6924,7 @@ CODE_00C764:
   LSR                                   ; $00C775
   AND.b #$03                            ; $00C776
   TAX                                   ; $00C778
-  LDA.l DATA_00CA59,x                   ; $00C779
+  LDA.l SMBLL_EndingExtraSpriteX,x      ; $00C779
   CLC                                   ; $00C77D
   ADC.b #$B0                            ; $00C77E
   STA.w $0800                           ; $00C780
@@ -6920,7 +6944,7 @@ CODE_00C764:
   LSR                                   ; $00C799
   AND.b #$03                            ; $00C79A
   TAX                                   ; $00C79C
-  LDA.l DATA_00CA55,x                   ; $00C79D
+  LDA.l SMBLL_EndingExtraSpriteTiles,x  ; $00C79D
   STA.w $0802                           ; $00C7A1
   LDA.b #$26                            ; $00C7A4
   STA.w $0803                           ; $00C7A6
@@ -6948,7 +6972,7 @@ CODE_00C7C9:
   JSL SMBLL_ComputeIrisWindowTable      ; $00C7CC
   LDX.w $0F80                           ; $00C7D0
   LDA.w $0F81                           ; $00C7D3
-  CMP.w DATA_00CA66,x                   ; $00C7D6
+  CMP.w SMBLL_EndingStepTimesLL,x       ; $00C7D6
   BCC CODE_00C7F4                       ; $00C7D9
   STZ.w $0F81                           ; $00C7DB
   INC.w $0F80                           ; $00C7DE
@@ -6969,24 +6993,24 @@ CODE_00C7F4:
   ASL                                   ; $00C7FD
   REP.b #$10                            ; $00C7FE
   TAY                                   ; $00C800
-  LDX.w DATA_00CAC6,y                   ; $00C801
+  LDX.w SMBLL_EndingFrameBLL,y          ; $00C801
   STX.b $ED                             ; $00C804
-  LDX.w DATA_00CA80,y                   ; $00C806
+  LDX.w SMBLL_EndingFrameA,y            ; $00C806
   LDY.w #$0004                          ; $00C809
 CODE_00C80C:
-  LDA.w DATA_00CAFA,x                   ; $00C80C
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C80C
   CMP.b #$FF                            ; $00C80F
   BEQ CODE_00C84C                       ; $00C811
   CLC                                   ; $00C813
   ADC.b #$80                            ; $00C814
   STA.w $0801,y                         ; $00C816
   INX                                   ; $00C819
-  LDA.w DATA_00CAFA,x                   ; $00C81A
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C81A
   CLC                                   ; $00C81D
   ADC.b #$C0                            ; $00C81E
   STA.w $0800,y                         ; $00C820
   INX                                   ; $00C823
-  LDA.w DATA_00CAFA,x                   ; $00C824
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C824
   STA.w $0802,y                         ; $00C827
   INX                                   ; $00C82A
   STZ.b $00                             ; $00C82B
@@ -6995,7 +7019,7 @@ CODE_00C80C:
   LDA.w $0753                           ; $00C831
   STA.b $00                             ; $00C834
 CODE_00C836:
-  LDA.w DATA_00CAFA,x                   ; $00C836
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C836
   ORA.b $00                             ; $00C839
   ORA.b #$20                            ; $00C83B
   STA.w $0803,y                         ; $00C83D
@@ -7010,14 +7034,14 @@ CODE_00C836:
 CODE_00C84C:
   LDX.b $ED                             ; $00C84C
 CODE_00C84E:
-  LDA.w DATA_00CAFA,x                   ; $00C84E
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C84E
   CMP.b #$FF                            ; $00C851
   BEQ CODE_00C89B                       ; $00C853
   CLC                                   ; $00C855
   ADC.b #$80                            ; $00C856
   STA.w $0801,y                         ; $00C858
   INX                                   ; $00C85B
-  LDA.w DATA_00CAFA,x                   ; $00C85C
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C85C
   CLC                                   ; $00C85F
   ADC.b #$C0                            ; $00C860
   CLC                                   ; $00C862
@@ -7027,7 +7051,7 @@ CODE_00C84E:
   ADC.w $0753                           ; $00C86C
   STA.w $0800,y                         ; $00C86F
   INX                                   ; $00C872
-  LDA.w DATA_00CAFA,x                   ; $00C873
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C873
   STA.w $0802,y                         ; $00C876
   INX                                   ; $00C879
   STZ.b $00                             ; $00C87A
@@ -7036,7 +7060,7 @@ CODE_00C84E:
   LDA.w $0753                           ; $00C880
   STA.b $00                             ; $00C883
 CODE_00C885:
-  LDA.w DATA_00CAFA,x                   ; $00C885
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C885
   ORA.b $00                             ; $00C888
   ORA.b #$20                            ; $00C88A
   STA.w $0803,y                         ; $00C88C
@@ -7060,7 +7084,7 @@ CODE_00C89B:
   LSR                                   ; $00C8AC
   AND.b #$03                            ; $00C8AD
   TAX                                   ; $00C8AF
-  LDA.l DATA_00CA59,x                   ; $00C8B0
+  LDA.l SMBLL_EndingExtraSpriteX,x      ; $00C8B0
   CLC                                   ; $00C8B4
   ADC.b #$B0                            ; $00C8B5
   STA.w $0800                           ; $00C8B7
@@ -7080,7 +7104,7 @@ CODE_00C89B:
   LSR                                   ; $00C8D0
   AND.b #$03                            ; $00C8D1
   TAX                                   ; $00C8D3
-  LDA.l DATA_00CA55,x                   ; $00C8D4
+  LDA.l SMBLL_EndingExtraSpriteTiles,x  ; $00C8D4
   STA.w $0802                           ; $00C8D8
   LDA.b #$26                            ; $00C8DB
   STA.w $0803                           ; $00C8DD
@@ -7103,7 +7127,7 @@ SMBLL_AnimateRescueScene_World9:
   JSL SMBLL_ComputeIrisWindowTable      ; $00C8F9
   LDX.w $0F80                           ; $00C8FD
   LDA.w $0F81                           ; $00C900
-  CMP.w DATA_00CA76,x                   ; $00C903
+  CMP.w SMBLL_EndingStepTimesLLW9,x     ; $00C903
   BCC CODE_00C91F                       ; $00C906
   STZ.w $0F81                           ; $00C908
   INC.w $0F80                           ; $00C90B
@@ -7123,24 +7147,24 @@ CODE_00C91F:
   ASL                                   ; $00C928
   REP.b #$10                            ; $00C929
   TAY                                   ; $00C92B
-  LDX.w DATA_00CAE6,y                   ; $00C92C
+  LDX.w SMBLL_EndingFrameBW9,y          ; $00C92C
   STX.b $ED                             ; $00C92F
-  LDX.w DATA_00CAA0,y                   ; $00C931
+  LDX.w SMBLL_EndingFrameAW9,y          ; $00C931
   LDY.w #$0004                          ; $00C934
 CODE_00C937:
-  LDA.w DATA_00CAFA,x                   ; $00C937
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C937
   CMP.b #$FF                            ; $00C93A
   BEQ CODE_00C977                       ; $00C93C
   CLC                                   ; $00C93E
   ADC.b #$80                            ; $00C93F
   STA.w $0801,y                         ; $00C941
   INX                                   ; $00C944
-  LDA.w DATA_00CAFA,x                   ; $00C945
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C945
   CLC                                   ; $00C948
   ADC.b #$C0                            ; $00C949
   STA.w $0800,y                         ; $00C94B
   INX                                   ; $00C94E
-  LDA.w DATA_00CAFA,x                   ; $00C94F
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C94F
   STA.w $0802,y                         ; $00C952
   INX                                   ; $00C955
   STZ.b $00                             ; $00C956
@@ -7149,7 +7173,7 @@ CODE_00C937:
   LDA.w $0753                           ; $00C95C
   STA.b $00                             ; $00C95F
 CODE_00C961:
-  LDA.w DATA_00CAFA,x                   ; $00C961
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C961
   ORA.b $00                             ; $00C964
   ORA.b #$20                            ; $00C966
   STA.w $0803,y                         ; $00C968
@@ -7164,14 +7188,14 @@ CODE_00C961:
 CODE_00C977:
   LDX.b $ED                             ; $00C977
 CODE_00C979:
-  LDA.w DATA_00CAFA,x                   ; $00C979
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C979
   CMP.b #$FF                            ; $00C97C
   BEQ CODE_00C9C6                       ; $00C97E
   CLC                                   ; $00C980
   ADC.b #$80                            ; $00C981
   STA.w $0801,y                         ; $00C983
   INX                                   ; $00C986
-  LDA.w DATA_00CAFA,x                   ; $00C987
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C987
   CLC                                   ; $00C98A
   ADC.b #$C0                            ; $00C98B
   CLC                                   ; $00C98D
@@ -7181,7 +7205,7 @@ CODE_00C979:
   ADC.w $0753                           ; $00C997
   STA.w $0800,y                         ; $00C99A
   INX                                   ; $00C99D
-  LDA.w DATA_00CAFA,x                   ; $00C99E
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C99E
   STA.w $0802,y                         ; $00C9A1
   INX                                   ; $00C9A4
   STZ.b $00                             ; $00C9A5
@@ -7190,7 +7214,7 @@ CODE_00C979:
   LDA.w $0753                           ; $00C9AB
   STA.b $00                             ; $00C9AE
 CODE_00C9B0:
-  LDA.w DATA_00CAFA,x                   ; $00C9B0
+  LDA.w SMBLL_EndingSpriteLists,x       ; $00C9B0
   ORA.b $00                             ; $00C9B3
   ORA.b #$20                            ; $00C9B5
   STA.w $0803,y                         ; $00C9B7
@@ -7214,7 +7238,7 @@ CODE_00C9C6:
   LSR                                   ; $00C9D7
   AND.b #$03                            ; $00C9D8
   TAX                                   ; $00C9DA
-  LDA.l DATA_00CA59,x                   ; $00C9DB
+  LDA.l SMBLL_EndingExtraSpriteX,x      ; $00C9DB
   CLC                                   ; $00C9DF
   ADC.b #$B0                            ; $00C9E0
   STA.w $0800                           ; $00C9E2
@@ -7234,7 +7258,7 @@ CODE_00C9C6:
   LSR                                   ; $00C9FB
   AND.b #$03                            ; $00C9FC
   TAX                                   ; $00C9FE
-  LDA.l DATA_00CA55,x                   ; $00C9FF
+  LDA.l SMBLL_EndingExtraSpriteTiles,x  ; $00C9FF
   STA.w $0802                           ; $00CA03
   LDA.b #$26                            ; $00CA06
   STA.w $0803                           ; $00CA08
@@ -7275,39 +7299,43 @@ SMBLL_PatchLuigiRescueSprites:
   STA.w $0812                           ; $00CA51
 CODE_00CA54:
   RTS                                   ; $00CA54
-DATA_00CA55:
+SMBLL_EndingExtraSpriteTiles:
 ; data, 4 bytes (extent guessed); from read at $00C79D
-  incbin "!baserom":$004A55..$004A59    ; $00CA55-$00CA58 (4 bytes)
-DATA_00CA59:
+  incbin "!baserom":$004A55..$004A59    ; $00CA55-$00CA58 (4 bytes)  4 tile numbers for the extra sprite drawn at the last step (OAM $0800), read at $00:C79D/$00:C8D4/$00:C9FF with X = ($0F89>>5)&3
+SMBLL_EndingExtraSpriteX:
 ; data, 4 bytes (extent guessed); from read at $00C779
-  incbin "!baserom":$004A59..$004A5D    ; $00CA59-$00CA5C (4 bytes)
-DATA_00CA5D:
+  incbin "!baserom":$004A59..$004A5D    ; $00CA59-$00CA5C (4 bytes)  4 X offsets (+$B0) for the same sprite, read at $00:C779/$00:C8B0/$00:C9DB with X = ($0F89>>3)&3
+SMBLL_EndingStepTimes:
 ; data, 9 bytes (extent guessed); from read at $00C6A1
-  incbin "!baserom":$004A5D..$004A66    ; $00CA5D-$00CA65 (9 bytes)
-DATA_00CA66:
+  incbin "!baserom":$004A5D..$004A66    ; $00CA5D-$00CA65 (9 bytes)  frames per step for the SMB1 ending, CMP at $00:C6A1 with X = $0F80 (0-8, held at 8; entry 8 = $FF)
+SMBLL_EndingStepTimesLL:
 ; data, 16 bytes (extent guessed); from read at $00C7D6
-  incbin "!baserom":$004A66..$004A76    ; $00CA66-$00CA75 (16 bytes)
-DATA_00CA76:
+  incbin "!baserom":$004A66..$004A76    ; $00CA66-$00CA75 (16 bytes)  Lost Levels worlds 1-8 ending step times, CMP at $00:C7D6 with X = $0F80 (0-14: at 15 it is reset to 6); the 16th byte ($FF) is never compared
+SMBLL_EndingStepTimesLLW9:
 ; data, 10 bytes (extent guessed); from read at $00C903
-  incbin "!baserom":$004A76..$004A80    ; $00CA76-$00CA7F (10 bytes)
-DATA_00CA80:
+  incbin "!baserom":$004A76..$004A80    ; $00CA76-$00CA7F (10 bytes)  ending step times for $075F >= 8 (Lost Levels worlds 9-D), CMP at $00:C903 with X = $0F80 (0-9, held at 9)
+SMBLL_EndingFrameA:
 ; data, 32 bytes (extent guessed); from read at $00C6CF
-  incbin "!baserom":$004A80..$004AA0    ; $00CA80-$00CA9F (32 bytes)
-DATA_00CAA0:
+  incbin "!baserom":$004A80..$004AA0    ; $00CA80-$00CA9F (32 bytes)  16 words: offsets into the sprite lists at 00:CAFA for the first sprite group, LDX at $00:C6CF/$00:C806 with Y = $0F80*2 (0-14); word 15 is never read
+SMBLL_EndingFrameAW9:
 ; data, 20 bytes (extent guessed); from read at $00C931
-  incbin "!baserom":$004AA0..$004AB4    ; $00CAA0-$00CAB3 (20 bytes)
-DATA_00CAB4:
+  incbin "!baserom":$004AA0..$004AB4    ; $00CAA0-$00CAB3 (20 bytes)  10 words, first sprite group for worlds 9-D, LDX at $00:C931 (Y = $0F80*2, 0-9)
+SMBLL_EndingFrameB:
 ; data, 18 bytes (extent guessed); from read at $00C6CA
-  incbin "!baserom":$004AB4..$004AC6    ; $00CAB4-$00CAC5 (18 bytes)
-DATA_00CAC6:
+  incbin "!baserom":$004AB4..$004AC6    ; $00CAB4-$00CAC5 (18 bytes)  9 words, second sprite group for the SMB1 ending, LDX at $00:C6CA (Y = $0F80*2, 0-8)
+SMBLL_EndingFrameBLL:
 ; data, 32 bytes (extent guessed); from read at $00C801
-  incbin "!baserom":$004AC6..$004AE6    ; $00CAC6-$00CAE5 (32 bytes)
-DATA_00CAE6:
+  incbin "!baserom":$004AC6..$004AE6    ; $00CAC6-$00CAE5 (32 bytes)  16 words, second sprite group for Lost Levels worlds 1-8, LDX at $00:C801 (Y = $0F80*2, 0-14); word 15 (offset $065D) is never read
+SMBLL_EndingFrameBW9:
 ; data, 20 bytes (extent guessed); from read at $00C92C
-  incbin "!baserom":$004AE6..$004AFA    ; $00CAE6-$00CAF9 (20 bytes)
-DATA_00CAFA:
+  incbin "!baserom":$004AE6..$004AFA    ; $00CAE6-$00CAF9 (20 bytes)  10 words, second sprite group for worlds 9-D, LDX at $00:C92C (Y = $0F80*2, 0-9)
+SMBLL_EndingSpriteLists:
 ; data, 2512 bytes (extent guessed); from read at $00C6D5
-  incbin "!baserom":$004AFA..$0054CA    ; $00CAFA-$00D4C9 (2512 bytes)
+  incbin "!baserom":$004AFA..$005157    ; $00CAFA-$00D156 (1629 bytes)  $FF-terminated 4-byte sprite records (Y-$80, X-$C0, tile, attributes) read at $00:C6D5-$00:C9B0 from the offsets in the frame tables; 32 lists parse back to back and end exactly at 00:D4CA
+SMBLL_EndingSpriteListUnused:
+  incbin "!baserom":$005157..$0051B8    ; $00D157-$00D1B7 (97 bytes)  sprite list at offset $065D: only the never-read 16th word of SMBLL_EndingFrameBLL points to it
+SMBLL_EndingSpriteListsW9:
+  incbin "!baserom":$0051B8..$0054CA    ; $00D1B8-$00D4C9 (786 bytes)  the remaining 10 sprite lists (offsets $06BE-$0977), used by the worlds 9-D ending tables; the last ends exactly at 00:D4CA
 
 SMBLL_InitCastleNPCScene:
   LDA.b #$1E                            ; $00D4CA  DMA $1E:C000 (world 8: $1E:D000) to VRAM $7800
@@ -7349,7 +7377,7 @@ SMBLL_QueueCastleNPCGFX:
   AND.w #$00FF                          ; $00D51E
   ASL                                   ; $00D521
   TAX                                   ; $00D522
-  LDA.l DATA_00D55A,x                   ; $00D523
+  LDA.l SMBLL_RetainerSceneGfxSrc,x     ; $00D523
   STA.w $0285                           ; $00D527
   SEP.b #$20                            ; $00D52A
   PLX                                   ; $00D52C
@@ -7373,9 +7401,9 @@ SMBLL_DMASpriteGFX07ToVRAM6000:
   STX.w $420B                           ; $00D554
   SEP.b #$20                            ; $00D557
   RTL                                   ; $00D559
-DATA_00D55A:
+SMBLL_RetainerSceneGfxSrc:
 ; data, 32 bytes (extent guessed); from read at $00D523
-  incbin "!baserom":$00555A..$00557A    ; $00D55A-$00D579 (32 bytes)
+  incbin "!baserom":$00555A..$00557A    ; $00D55A-$00D579 (32 bytes)  16 source words (bank $1E) by world, read at $00:D523 with X = $075F*2 (Lost Levels worlds 0-12); same table as the SMB1 copy at $04:ED5A
 
 SMBLL_UpdateCastleNPC:
   LDA.w $0F7E                           ; $00D57A  $0F7E=0: idle blink; else SMBLL_RunCastleScene
@@ -8127,7 +8155,10 @@ DATA_00DB7A:
   dw CODE_00DB54                        ; $00DB82
   dw CODE_00DB61                        ; $00DB84
   dw CODE_00DB70                        ; $00DB86
-  incbin "!baserom":$005B88..$005BA1    ; $00DB88-$00DBA0 (25 bytes)
+SMBLL_RetainerScene4Thresholds:
+  incbin "!baserom":$005B88..$005B8F    ; $00DB88-$00DB8E (7 bytes)  compared with $0B9F at $00:DAEB for X = 0-5 (loop ends at X = 6); the 7th byte ($BF) is never compared
+SMBLL_RetainerScene4Sprites:
+  incbin "!baserom":$005B8F..$005BA1    ; $00DB8F-$00DBA0 (18 bytes)  9 pairs (Y, tile) for OAM $09B0, read at $00:DAB5/$00:DABB with X = 0..$10 step 2
 SMBLL_RetainerScene5:
   JSR SMBLL_StepCastleNPCAnim           ; $00DBA1  also entry 10
   LDA.w $0F7F                           ; $00DBA4
@@ -8386,7 +8417,10 @@ CODE_00DDBF:
   DEC.b $00                             ; $00DDD5
   BNE CODE_00DDBF                       ; $00DDD7
   RTS                                   ; $00DDD9
-  incbin "!baserom":$005DDA..$005DFA    ; $00DDDA-$00DDF9 (32 bytes)
+SMBLL_RetainerScene5Tiles:
+  incbin "!baserom":$005DDA..$005DEA    ; $00DDDA-$00DDE9 (16 bytes)  read at $00:DDBF (the emulator read every byte)
+SMBLL_RetainerScene5Attrs:
+  incbin "!baserom":$005DEA..$005DFA    ; $00DDEA-$00DDF9 (16 bytes)  read at $00:DDC5 with the same X
 SMBLL_RetainerScene6:
   JSR SMBLL_StepCastleNPCAnim           ; $00DDFA  also entry 11
   LDA.w $0F7F                           ; $00DDFD
@@ -8463,7 +8497,41 @@ CODE_00DE9B:
   JSR SMBLL_RetainerScene6_DrawGroup    ; $00DE9B
   JSR SMBLL_RetainerScene_ArmEndTimer   ; $00DE9E
   JMP SMBLL_CastleSceneFinish           ; $00DEA1
-  incbin "!baserom":$005EA4..$005EF9    ; $00DEA4-$00DEF8 (85 bytes)
+
+SMBLL_Unref_DrawFlipped2x2:
+  LDA.w $03AE                           ; $00DEA4
+  STA.w $0900,y                         ; $00DEA7
+  STA.w $0908,y                         ; $00DEAA
+  CLC                                   ; $00DEAD
+  ADC.b #$10                            ; $00DEAE
+  STA.w $0904,y                         ; $00DEB0
+  STA.w $090C,y                         ; $00DEB3
+  LDA.w $0238                           ; $00DEB6
+  STA.w $0901,y                         ; $00DEB9
+  STA.w $0905,y                         ; $00DEBC
+  CLC                                   ; $00DEBF
+  ADC.b #$10                            ; $00DEC0
+  STA.w $0909,y                         ; $00DEC2
+  STA.w $090D,y                         ; $00DEC5
+  LDA.b #$CE                            ; $00DEC8
+  STA.w $0902,y                         ; $00DECA
+  STA.w $0906,y                         ; $00DECD
+  STA.w $090A,y                         ; $00DED0
+  STA.w $090E,y                         ; $00DED3
+  LDA.b #$2D                            ; $00DED6
+  STA.w $0903,y                         ; $00DED8
+  LDA.b #$6D                            ; $00DEDB
+  STA.w $0907,y                         ; $00DEDD
+  LDA.b #$AD                            ; $00DEE0
+  STA.w $090B,y                         ; $00DEE2
+  LDA.b #$CD                            ; $00DEE5
+  STA.w $090F,y                         ; $00DEE7
+  LDA.b #$02                            ; $00DEEA
+  STA.w $0D00,y                         ; $00DEEC
+  STA.w $0D04,y                         ; $00DEEF
+  STA.w $0D08,y                         ; $00DEF2
+  STA.w $0D0C,y                         ; $00DEF5
+  RTS                                   ; $00DEF8
 
 SMBLL_RetainerScene6_Draw2x2:
   LDA.w $03AE                           ; $00DEF9  2x2 sprites tiles $DE/$CE at $03AE/$0238
@@ -8799,7 +8867,8 @@ CODE_00E18E:
   DEX                                   ; $00E1B1
   BNE CODE_00E16E                       ; $00E1B2
   RTS                                   ; $00E1B4
-  incbin "!baserom":$0061B5..$0061D5    ; $00E1B5-$00E1D4 (32 bytes)
+SMBLL_RetainerScene7Frames:
+  incbin "!baserom":$0061B5..$0061D5    ; $00E1B5-$00E1D4 (32 bytes)  read at $00:E117 (the emulator read every byte)
 
 SMBLL_CastleSceneFinish:
   LDA.w $0BA6                           ; $00E1D5  common tail: $0BA6 timer, $03CE
@@ -8858,7 +8927,18 @@ SMBLL_DrawNPCSprite3:
   STA.w $0D08,y                         ; $00E246
   PLX                                   ; $00E249
   RTS                                   ; $00E24A
-  incbin "!baserom":$00624B..$00627B    ; $00E24B-$00E27A (48 bytes)
+DATA_00E24B:
+  incbin "!baserom":$00624B..$00624C    ; $00E24B-$00E24B (1 bytes)  first of the six interleaved tables read at $00:E220-$00:E23E (bases $E24B/$E24C/$E24D/$E263/$E264/$E265)
+DATA_00E24C:
+  incbin "!baserom":$00624C..$00624D    ; $00E24C-$00E24C (1 bytes)
+SMBLL_RetainerTiles:
+  incbin "!baserom":$00624D..$006263    ; $00E24D-$00E262 (22 bytes)  tiles, read at $00:E220/$00:E226/$00:E22C (bases $E24B-$E24D, the emulator read every byte)
+DATA_00E263:
+  incbin "!baserom":$006263..$006264    ; $00E263-$00E263 (1 bytes)
+DATA_00E264:
+  incbin "!baserom":$006264..$006265    ; $00E264-$00E264 (1 bytes)
+SMBLL_RetainerAttrs:
+  incbin "!baserom":$006265..$00627B    ; $00E265-$00E27A (22 bytes)  attributes, read at $00:E232/$00:E238/$00:E23E (bases $E263-$E265)
 
 SMBLL_StepCastleNPCAnim:
   DEC.w $0F7D                           ; $00E27B  $0F7F every 8 frames (max 3)
@@ -9257,6 +9337,8 @@ SMBLL_QueuePushStartText:
   LDA.b #$15                            ; $00E5BE
   STA.w $1603                           ; $00E5C0
   RTS                                   ; $00E5C3
-  incbin "!baserom":$0065C4..$007FC0    ; $00E5C4-$00FFBF (6652 bytes)
+  incbin "!baserom":$0065C4..$007FB0    ; $00E5C4-$00FFAF (6636 bytes)
+DATA_00FFB0:
+  incbin "!baserom":$007FB0..$007FC0    ; $00FFB0-$00FFBF (16 bytes)  extended cartridge header (maker code "01", game code "5M  ", then zeros) in front of the header at $00:FFC0; the USA ROM has $FF here
 DATA_00FFC0:
   incbin "!baserom":$007FC0..$008000    ; $00FFC0-$00FFFF (64 bytes)  cartridge header (EUR title "MARIO_ALLSTARS+WORLD") and interrupt vectors

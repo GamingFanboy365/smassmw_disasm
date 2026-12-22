@@ -73,7 +73,7 @@ CODE_328070:
   RTL                                   ; $328071
 DATA_328072:
 ; data, 10 bytes (extent guessed); from read at $3280F0
-  incbin "!baserom":$190072..$19007C    ; $328072-$32807B (10 bytes)
+  incbin "!baserom":$190072..$19007C    ; $328072-$32807B (10 bytes)  read at $32:80F0 ADC $8072,y, $32:80F8 ADC $807C,y; 2 tables; emulator reads every byte
 DATA_32807C:
 ; data, 10 bytes (extent guessed); from read at $3280F8
   incbin "!baserom":$19007C..$190086    ; $32807C-$328085 (10 bytes)
@@ -394,7 +394,7 @@ SMW_RunDroppingColumns_Long:
   RTL                                   ; $3283C7
 DATA_3283C8:
 ; data, 4 bytes (extent guessed); from read at $3283A2
-  incbin "!baserom":$1903C8..$1903CC    ; $3283C8-$3283CB (4 bytes)
+  incbin "!baserom":$1903C8..$1903CC    ; $3283C8-$3283CB (4 bytes)  read at $32:83A2 LDA $3283C8,x, $32:8439 LDA $3283CC,x; 2 tables; emulator reads every byte
 DATA_3283CC:
 ; data, 2 bytes (extent guessed); from read at $328439
   incbin "!baserom":$1903CC..$1903CE    ; $3283CC-$3283CD (2 bytes)
@@ -594,7 +594,7 @@ CODE_3284E8:
   RTL                                   ; $32850F
 DATA_328510:
 ; data, 8 bytes (extent guessed); from read at $328567
-  incbin "!baserom":$190510..$190518    ; $328510-$328517 (8 bytes)
+  incbin "!baserom":$190510..$190518    ; $328510-$328517 (8 bytes)  read at $32:8567 LDA $328510,x, $32:8574 LDA $328518,x, $32:8582 LDA $328520,x; 3 tables; emulator reads every byte
 DATA_328518:
 ; data, 8 bytes (extent guessed); from read at $328574
   incbin "!baserom":$190518..$190520    ; $328518-$32851F (8 bytes)
@@ -877,7 +877,7 @@ CODE_32872F:
   RTS                                   ; $328739
 DATA_32873A:
 ; data, 4 bytes (extent guessed); from read at $328852
-  incbin "!baserom":$19073A..$19073E    ; $32873A-$32873D (4 bytes)
+  incbin "!baserom":$19073A..$19073E    ; $32873A-$32873D (4 bytes)  read at $32:868C ADC $8746,y, $32:869C ADC $8742,y, $32:86A9 LDA $874A,y, $32:86AF LDA $874E,y and 2 more; 6 tables, each to the next table; emulator reads 18 of 24 bytes
 DATA_32873E:
 ; data, 4 bytes (extent guessed); from read at $328858
   incbin "!baserom":$19073E..$190742    ; $32873E-$328741 (4 bytes)
@@ -1070,7 +1070,7 @@ CODE_3288A0:
   RTL                                   ; $3288A0
 DATA_3288A1:
 ; data, 2 bytes (extent guessed); from read at $3289FB
-  incbin "!baserom":$1908A1..$1908A3    ; $3288A1-$3288A2 (2 bytes)
+  incbin "!baserom":$1908A1..$1908A3    ; $3288A1-$3288A2 (2 bytes)  read at $32:8927 LDA $88C5,y, $32:893A LDA $88A3,y, $32:89B4 LDA $88D9,y, $32:89BA LDA $88D6,y and 1 more; 5 tables, each to the next table; emulator reads 11 of 59 bytes
 DATA_3288A3:
 ; data, 34 bytes (extent guessed); from read at $32893A
   incbin "!baserom":$1908A3..$1908C5    ; $3288A3-$3288C4 (34 bytes)
@@ -1337,7 +1337,7 @@ CODE_328A7D:
   RTS                                   ; $328AA8
 DATA_328AA9:
 ; data, 8 bytes (extent guessed); from read at $328AE6
-  incbin "!baserom":$190AA9..$190AB1    ; $328AA9-$328AB0 (8 bytes)
+  incbin "!baserom":$190AA9..$190AB1    ; $328AA9-$328AB0 (8 bytes)  read at $32:8AE6 AND $8AA9,y; table; emulator reads every byte
 
 SMW_RunSpriteSubsystems:
   PHB                                   ; $328AB1  JSL'd from $30:A2F9: minor ext, bounce/smoke, score, extended, coin, shooter, generator sprites
@@ -1440,7 +1440,8 @@ CODE_328B74:
   BPL CODE_328B69                       ; $328B75
 SMW_MinorExtSpr_00:
   RTS                                   ; $328B77
-  incbin "!baserom":$190B78..$190B94    ; $328B78-$328B93 (28 bytes)
+DATA_328B78:
+  incbin "!baserom":$190B78..$190B94    ; $328B78-$328B93 (28 bytes)  read at $32:8C6E LDY $8B78,x, $32:8CFF LDY $8B78,x, $32:8D8B LDY $8B78,x, $32:8E20 LDY $8B78,x and 6 more; 3 tables; emulator reads every byte
 ; Jump table indexed by the minor extended sprite type $17F0,x (0 = free).
 
 SMW_RunMinorExtSprite:
@@ -1470,7 +1471,51 @@ SMW_SpawnMinorExt0BPair_Disabled_Long:
 
 SMW_SpawnMinorExt0BPair_Disabled:
   RTS                                   ; $328BB8  starts with RTS: the pair spawner at $328BB9-$328C0E (minor ext $0B x2) never runs
-  incbin "!baserom":$190BB9..$190C0F    ; $328BB9-$328C0E (86 bytes)
+
+SMW_Unref_SpawnTwoMinorExt0B:
+  STZ.b $00                             ; $328BB9
+  JSR CODE_328BC0                       ; $328BBB
+  INC.b $00                             ; $328BBE
+
+CODE_328BC0:
+  LDY.b #$0B                            ; $328BC0
+CODE_328BC2:
+  LDA.w $17F0,y                         ; $328BC2
+  BEQ CODE_328BCB                       ; $328BC5
+  DEY                                   ; $328BC7
+  BPL CODE_328BC2                       ; $328BC8
+  RTS                                   ; $328BCA
+CODE_328BCB:
+  LDA.b #$0B                            ; $328BCB
+  STA.w $17F0,y                         ; $328BCD
+  LDA.b #$00                            ; $328BD0
+  STA.w $1850,y                         ; $328BD2
+  LDA.b $D8,x                           ; $328BD5
+  CLC                                   ; $328BD7
+  ADC.b #$1C                            ; $328BD8
+  STA.w $17FC,y                         ; $328BDA
+  LDA.w $14D4,x                         ; $328BDD
+  ADC.b #$00                            ; $328BE0
+  STA.w $1814,y                         ; $328BE2
+  LDA.b $94                             ; $328BE5
+  STA.b $02                             ; $328BE7
+  LDA.b $95                             ; $328BE9
+  STA.b $03                             ; $328BEB
+  PHX                                   ; $328BED
+  LDX.b $00                             ; $328BEE
+  LDA.w $8C09,x                         ; $328BF0
+  STA.w $182C,y                         ; $328BF3
+  LDA.b $02                             ; $328BF6
+  CLC                                   ; $328BF8
+  ADC.w $8C0B,x                         ; $328BF9
+  STA.w $1808,y                         ; $328BFC
+  LDA.b $03                             ; $328BFF
+  ADC.w $8C0D,x                         ; $328C01
+  STA.w $18EA,y                         ; $328C04
+  PLX                                   ; $328C07
+  RTS                                   ; $328C08
+DATA_328C09:
+  incbin "!baserom":$190C09..$190C0F    ; $328C09-$328C0E (6 bytes)  X speed $8C09 and X offset low/high $8C0B/$8C0D, 2 entries each (X = $00 = 0/1), read only by SMW_Unref_SpawnTwoMinorExt0B
 SMW_MinorExtSpr_0B:
   LDA.w $1850,x                         ; $328C0F
   BNE CODE_328C61                       ; $328C12
@@ -1558,7 +1603,8 @@ CODE_328C6E:
   LDA.b #$00                            ; $328CB2
   STA.w $0420,y                         ; $328CB4
   RTS                                   ; $328CB7
-  incbin "!baserom":$190CB8..$190CC4    ; $328CB8-$328CC3 (12 bytes)
+DATA_328CB8:
+  incbin "!baserom":$190CB8..$190CC4    ; $328CB8-$328CC3 (12 bytes)  read at $32:8D23 LDA $8CB8,x; table; emulator reads every table to its end
 SMW_MinorExtSpr_0A:
   LDA.b $9D                             ; $328CC4
   BNE CODE_328CFF                       ; $328CC6
@@ -1620,7 +1666,8 @@ CODE_328CFF:
   STA.w $0420,y                         ; $328D3E
 CODE_328D41:
   RTS                                   ; $328D41
-  incbin "!baserom":$190D42..$190D4F    ; $328D42-$328D4E (13 bytes)
+DATA_328D42:
+  incbin "!baserom":$190D42..$190D4F    ; $328D42-$328D4E (13 bytes)  read at $32:8DB6 LDA $8D42,x; table; emulator reads every byte
 SMW_MinorExtSpr_07:
   LDA.w $1808,x                         ; $328D4F
   CMP.b $1A                             ; $328D52
@@ -1696,7 +1743,8 @@ CODE_328DB6:
   INC.w $1850,x                         ; $328DD3
 CODE_328DD6:
   RTS                                   ; $328DD6
-  incbin "!baserom":$190DD7..$190DDB    ; $328DD7-$328DDA (4 bytes)
+DATA_328DD7:
+  incbin "!baserom":$190DD7..$190DDB    ; $328DD7-$328DDA (4 bytes)  read at $32:8E63 LDA $8DD7,x; table; emulator reads every byte
 SMW_MinorExtSpr_06:
   LDA.b $9D                             ; $328DDB
   BNE CODE_328E20                       ; $328DDD
@@ -1815,7 +1863,8 @@ SMW_MinorExtSpr_03:
   LDA.b #$00                            ; $328EC6
   STA.w $0420,y                         ; $328EC8
   RTS                                   ; $328ECB
-  incbin "!baserom":$190ECC..$190ED2    ; $328ECC-$328ED1 (6 bytes)
+DATA_328ECC:
+  incbin "!baserom":$190ECC..$190ED2    ; $328ECC-$328ED1 (6 bytes)  read at $32:8F11 LDA $8ECC,x; table; emulator reads every byte
 SMW_MinorExtSpr_02:
   LDA.w $1850,x                         ; $328ED2
   BNE CODE_328EDA                       ; $328ED5
@@ -2082,7 +2131,8 @@ CODE_3290C4:
   STZ.w $1699,x                         ; $3290CA
 CODE_3290CD:
   RTS                                   ; $3290CD
-  incbin "!baserom":$1910CE..$1910DE    ; $3290CE-$3290DD (16 bytes)
+DATA_3290CE:
+  incbin "!baserom":$1910CE..$1910DE    ; $3290CE-$3290DD (16 bytes)  read at $32:90F9 LDA $90D6,y, $32:9102 LDA $90DA,y, $32:911B ADC $90CE,y, $32:9125 ADC $90D2,y; 4 tables, each to the next table; emulator reads 4 of 16 bytes
 SMW_BounceSpr_01:
   JSR SMW_DrawBounceSprite              ; $3290DE
   LDA.b $9D                             ; $3290E1
@@ -2220,7 +2270,8 @@ SMW_BounceSprChangeTile:
   JSL SMW_ChangeMap16Tile               ; $3291E8
 CODE_3291EC:
   RTS                                   ; $3291EC
-  incbin "!baserom":$1911ED..$1911F8    ; $3291ED-$3291F7 (11 bytes)
+DATA_3291ED:
+  incbin "!baserom":$1911ED..$1911F8    ; $3291ED-$3291F7 (11 bytes)  read at $32:922D LDY $91ED,x, $32:9252 LDA $91F0,x; 2 tables; emulator reads every table to its end
 
 SMW_DrawBounceSprite:
   LDY.b #$00                            ; $3291F8  one 16x16 OAM tile at $0200+$91ED,x relative to layer 1/2 camera
@@ -2427,7 +2478,7 @@ CODE_329391:
   RTS                                   ; $329391
 DATA_329392:
 ; data, 2 bytes (extent guessed); from read at $3294B5
-  incbin "!baserom":$191392..$191394    ; $329392-$329393 (2 bytes)
+  incbin "!baserom":$191392..$191394    ; $329392-$329393 (2 bytes)  read at $32:94B5 LDA $9392,y; table; emulator reads every byte
 CODE_329394:
   STZ.w $16CD,x                         ; $329394
 CODE_329397:
@@ -2651,7 +2702,7 @@ CODE_32953B:
   RTS                                   ; $32953B
 DATA_32953C:
 ; data, 2 bytes (extent guessed); from read at $329550
-  incbin "!baserom":$19153C..$19153E    ; $32953C-$32953D (2 bytes)
+  incbin "!baserom":$19153C..$19153E    ; $32953C-$32953D (2 bytes)  read at $32:9550 ADC $953C,y, $32:956A ADC $953E,y, $32:95B2 ADC $953C,y, $32:95CC ADC $953E,y; 2 tables; emulator reads every byte
 DATA_32953E:
 ; data, 2 bytes (extent guessed); from read at $32956A
   incbin "!baserom":$19153E..$191540    ; $32953E-$32953F (2 bytes)
@@ -2798,7 +2849,8 @@ CODE_329653:
   BPL CODE_329633                       ; $329654
 CODE_329656:
   RTS                                   ; $329656
-  incbin "!baserom":$191657..$191658    ; $329657-$329657 (1 bytes)
+DATA_329657:
+  incbin "!baserom":$191657..$191658    ; $329657-$329657 (1 bytes)  read at $32:966C ADC $9656,x; table; emulator reads every byte
 DATA_329658:
 ; data, 2 bytes (extent guessed); from read at $329674
   incbin "!baserom":$191658..$19165A    ; $329658-$329659 (2 bytes)
@@ -2857,7 +2909,8 @@ SMW_GetCapeClipping:
   LDA.b #$10                            ; $3296B3
   STA.b $03                             ; $3296B5
   RTS                                   ; $3296B7
-  incbin "!baserom":$1916B8..$1916C0    ; $3296B8-$3296BF (8 bytes)
+DATA_3296B8:
+  incbin "!baserom":$1916B8..$1916C0    ; $3296B8-$3296BF (8 bytes)  read at $32:9701 LDY $96BC,x, $32:974A LDY $96B8,x, $32:9936 LDY $96BC,x, $32:9967 LDY $96BC,x and 2 more; 2 tables; emulator reads every table to its end
 
 SMW_RunSmokeSprite:
   LDA.w $17C0,x                         ; $3296C0
@@ -2874,7 +2927,8 @@ DATA_3296CB:
   dw SMW_SmokeSpr_05                    ; $3296D5
 SMW_SmokeSpr_00:
   RTS                                   ; $3296D7
-  incbin "!baserom":$1916D8..$1916DF    ; $3296D8-$3296DE (7 bytes)
+DATA_3296D8:
+  incbin "!baserom":$1916D8..$1916DF    ; $3296D8-$3296DE (7 bytes)  read at $32:9739 LDA $96D8,y, $32:9782 LDA $96D8,y; table; emulator reads every byte
 SMW_EraseSmokeSprite:
   STZ.w $17C0,x                         ; $3296DF  STZ $17C0,x
   RTS                                   ; $3296E2
@@ -3122,7 +3176,8 @@ CODE_3298AB:
 CODE_3298BE:
   STZ.w $17C0,x                         ; $3298BE
   RTS                                   ; $3298C1
-  incbin "!baserom":$1918C2..$1918CA    ; $3298C2-$3298C9 (8 bytes)
+DATA_3298C2:
+  incbin "!baserom":$1918C2..$1918CA    ; $3298C2-$3298C9 (8 bytes)  read at $32:9909 LDA $98C2,x, $32:9912 LDA $98C6,x; 2 tables; emulator reads every byte
 SMW_SmokeSpr_05:
   LDA.w $17CC,x                         ; $3298CA
   BEQ CODE_3298BE                       ; $3298CD
@@ -3169,7 +3224,8 @@ CODE_3298F1:
   STA.w $1850,y                         ; $32991E
 CODE_329921:
   RTS                                   ; $329921
-  incbin "!baserom":$191922..$191927    ; $329922-$329926 (5 bytes)
+DATA_329922:
+  incbin "!baserom":$191922..$191927    ; $329922-$329926 (5 bytes)  read at $32:998C LDA $9922,x, $32:99BF LDA $9922,x; table; emulator reads every byte
 SMW_SmokeSpr_03:
   LDA.w $17CC,x                         ; $329927
   BNE CODE_329941                       ; $32992A
@@ -3342,7 +3398,8 @@ CODE_329A08:
   BNE CODE_329A71                       ; $329A6B
 CODE_329A6D:
   RTS                                   ; $329A6D
-  incbin "!baserom":$191A6E..$191A71    ; $329A6E-$329A70 (3 bytes)
+DATA_329A6E:
+  incbin "!baserom":$191A6E..$191A71    ; $329A6E-$329A70 (3 bytes)  read at $32:9A88 LDA $329A6D,x; table; emulator reads every byte
 CODE_329A71:
   LDY.b $0F                             ; $329A71
   PHX                                   ; $329A73
@@ -3651,7 +3708,8 @@ SMW_ExtSpr_10:
   JSR SMW_ExtSprApplyYSpeed             ; $329CAC
 CODE_329CAF:
   RTS                                   ; $329CAF
-  incbin "!baserom":$191CB0..$191CB5    ; $329CB0-$329CB4 (5 bytes)
+DATA_329CB0:
+  incbin "!baserom":$191CB0..$191CB5    ; $329CB0-$329CB4 (5 bytes)  read at $32:9CA4 AND $9CB0,y; table; emulator reads every byte
 SMW_ExtSpr_0A:
   LDA.b $9D                             ; $329CB5
   BNE CODE_329CF8                       ; $329CB7
@@ -3740,7 +3798,8 @@ CODE_329D5A:
   STZ.w $170B,x                         ; $329D5A
 CODE_329D5D:
   RTS                                   ; $329D5D
-  incbin "!baserom":$191D5E..$191D99    ; $329D5E-$329D98 (59 bytes)
+DATA_329D5E:
+  incbin "!baserom":$191D5E..$191D99    ; $329D5E-$329D98 (59 bytes)  read at $32:9DB4 LDA $9D5E,y, $32:9DCB ADC $9D6E,y, $32:9DD7 ADC $9D7A,y, $32:9DFA LDA $9D92,x and 2 more; 6 tables, each to the next table; not read in the emulator runs
 CODE_329D99:
   STZ.w $170B,x                         ; $329D99
   RTS                                   ; $329D9C
@@ -3823,7 +3882,8 @@ SMW_ExtSpr_09:
   JMP SMW_ExtSprHurtMario               ; $329E32
 CODE_329E35:
   RTS                                   ; $329E35
-  incbin "!baserom":$191E36..$191E39    ; $329E36-$329E38 (3 bytes)
+DATA_329E36:
+  incbin "!baserom":$191E36..$191E39    ; $329E36-$329E38 (3 bytes)  read at $32:9E53 LDA $9E36,y; table; emulator reads every byte
 CODE_329E39:
   STZ.w $170B,x                         ; $329E39
   RTS                                   ; $329E3C
@@ -3865,7 +3925,8 @@ CODE_329E6B:
   LDA.b #$02                            ; $329E7C
   STA.w $0420,y                         ; $329E7E
   RTS                                   ; $329E81
-  incbin "!baserom":$191E82..$191E86    ; $329E82-$329E85 (4 bytes)
+DATA_329E82:
+  incbin "!baserom":$191E82..$191E86    ; $329E82-$329E85 (4 bytes)  read at $32:9ECC LDA $9E82,x; table; emulator reads every byte
 SMW_ExtSpr_07:
   LDA.b $9D                             ; $329E86
   BNE CODE_329E9D                       ; $329E88
@@ -3918,7 +3979,8 @@ CODE_329E9D:
 CODE_329EE6:
   STZ.w $170B,x                         ; $329EE6
   RTS                                   ; $329EE9
-  incbin "!baserom":$191EEA..$191EEE    ; $329EEA-$329EED (4 bytes)
+DATA_329EEA:
+  incbin "!baserom":$191EEA..$191EEE    ; $329EEA-$329EED (4 bytes)  read at $32:9F41 LDA $9EEA,y; table; emulator reads every byte
 SMW_ExtSpr_12:
   LDA.b $9D                             ; $329EEE
   BNE CODE_329F2A                       ; $329EF0
@@ -4007,7 +4069,8 @@ CODE_329F7F:
   LDA.b #$02                            ; $329F93
   STA.w $0420,y                         ; $329F95
   RTS                                   ; $329F98
-  incbin "!baserom":$191F99..$191FAF    ; $329F99-$329FAE (22 bytes)
+DATA_329F99:
+  incbin "!baserom":$191F99..$191FAF    ; $329F99-$329FAE (22 bytes)  read at $32:9FF9 LDA $9F99,y, $32:A003 SBC $9FA2,y, $32:A03B LDY $9FA3,x, $32:A04F LDY $9FA5,x and 2 more; 4 tables, each to the next table; emulator reads 14 of 22 bytes
 SMW_ExtSpr_05:
   LDA.b $9D                             ; $329FAF
   BNE SMW_ExtSpr05_Draw                 ; $329FB1
@@ -4218,7 +4281,8 @@ CODE_32A14C:
   PLX                                   ; $32A14C
   STX.w $15E9                           ; $32A14D
   RTS                                   ; $32A150
-  incbin "!baserom":$192151..$19216B    ; $32A151-$32A16A (26 bytes)
+DATA_32A151:
+  incbin "!baserom":$192151..$19216B    ; $32A151-$32A16A (26 bytes)  read at $32:9B51 LDY $A153,x, $32:9C41 LDY $A153,x, $32:9C8B LDY $A153,x, $32:9D10 LDY $A153,x and 18 more; 6 tables, each to the next table; emulator reads 24 of 26 bytes
 SMW_ExtSpr_02:
   LDA.b $9D                             ; $32A16B
   BNE SMW_ExtSpr04_Draw                 ; $32A16D
@@ -4416,7 +4480,8 @@ CODE_32A2D1:
   ORA.b #$02                            ; $32A2D9
   STA.w $0203,y                         ; $32A2DB
   RTS                                   ; $32A2DE
-  incbin "!baserom":$1922DF..$1922EF    ; $32A2DF-$32A2EE (16 bytes)
+DATA_32A2DF:
+  incbin "!baserom":$1922DF..$1922EF    ; $32A2DF-$32A2EE (16 bytes)  read at $32:A327 LDA $A2DF,x, $32:A32D LDA $A2E7,x; 2 tables; emulator reads every byte
 SMW_ExtSpr_04:
   LDA.b $9D                             ; $32A2EF
   BNE CODE_32A30C                       ; $32A2F1
@@ -4464,7 +4529,8 @@ SMW_ExtSpr06_Draw:
   RTS                                   ; $32A343
 CODE_32A344:
   JMP SMW_EraseExtendedSprite           ; $32A344
-  incbin "!baserom":$192347..$19234F    ; $32A347-$32A34E (8 bytes)
+DATA_32A347:
+  incbin "!baserom":$192347..$19234F    ; $32A347-$32A34E (8 bytes)  read at $32:A38C LDA $A347,x, $32:A399 LDA $A34B,x, $32:A3D4 LDA $A347,x, $32:A3E1 LDA $A34B,x; 2 tables; emulator reads every byte
 SMW_ExtSpr_01:
   LDA.w $176F,x                         ; $32A34F
   BEQ CODE_32A344                       ; $32A352
@@ -4664,10 +4730,11 @@ SMW_ExtSprTurnToSmokeTimerA:
   LDA.b #$01                            ; $32A4E3
   STA.w $170B,x                         ; $32A4E5
   RTS                                   ; $32A4E8
-  incbin "!baserom":$1924E9..$1924F3    ; $32A4E9-$32A4F2 (10 bytes)
+DATA_32A4E9:
+  incbin "!baserom":$1924E9..$1924F3    ; $32A4E9-$32A4F2 (10 bytes)  read at $32:A520 ADC $A4E7,y; table; emulator reads every table to its end
 DATA_32A4F3:
 ; data, 12 bytes (extent guessed); from read at $32A535
-  incbin "!baserom":$1924F3..$1924FF    ; $32A4F3-$32A4FE (12 bytes)
+  incbin "!baserom":$1924F3..$1924FF    ; $32A4F3-$32A4FE (12 bytes)  read at $32:A520 ADC $A4E7,y, $32:A52C LDA $A4FF,y, $32:A535 ADC $A4F3,y, $32:A541 LDA $A50B,y; 3 tables; emulator reads every table to its end
 DATA_32A4FF:
 ; data, 12 bytes (extent guessed); from read at $32A52C
   incbin "!baserom":$1924FF..$19250B    ; $32A4FF-$32A50A (12 bytes)
@@ -4984,7 +5051,7 @@ CODE_32A771:
   RTL                                   ; $32A772
 DATA_32A773:
 ; data, 19 bytes (extent guessed); from read at $32A8E7
-  incbin "!baserom":$192773..$192786    ; $32A773-$32A785 (19 bytes)
+  incbin "!baserom":$192773..$192786    ; $32A773-$32A785 (19 bytes)  read at $32:A80C ADC $A7F6,y, $32:A81A ADC $A7F6,y, $32:A823 ADC $A7F9,y, $32:A8E7 LDX $A773,y and 8 more; 9 tables, each to the next table; emulator reads 45 of 137 bytes
 DATA_32A786:
 ; data, 19 bytes (extent guessed); from read at $32A8F6
   incbin "!baserom":$192786..$192799    ; $32A786-$32A798 (19 bytes)
@@ -5326,7 +5393,7 @@ CODE_32AA0A:
   RTS                                   ; $32AA0A
 DATA_32AA0B:
 ; data, 20 bytes (extent guessed); from read at $32AA97
-  incbin "!baserom":$192A0B..$192A1F    ; $32AA0B-$32AA1E (20 bytes)
+  incbin "!baserom":$192A0B..$192A1F    ; $32AA0B-$32AA1E (20 bytes)  two 20-byte position tables read at $32:AA97/$32:AAA8 with X = $13..0 (high/low nibbles to $1E66/$1E52...)
 DATA_32AA1F:
 ; data, 20 bytes (extent guessed); from read at $32AAA8
   incbin "!baserom":$192A1F..$192A33    ; $32AA1F-$32AA32 (20 bytes)
@@ -5764,7 +5831,7 @@ CODE_32AD4B:
   RTL                                   ; $32AD4B
 DATA_32AD4C:
 ; data, 22 bytes (extent guessed); from read at $32AEC5
-  incbin "!baserom":$192D4C..$192D62    ; $32AD4C-$32AD61 (22 bytes)
+  incbin "!baserom":$192D4C..$192D62    ; $32AD4C-$32AD61 (22 bytes)  read at $32:AE1E ADC $AD78,y, $32:AE27 ADC $AD89,y, $32:AE42 AND $AD9A,y, $32:AE9B LDY $AD9E,x and 2 more; 6 tables, each to the next table; emulator reads 47 of 88 bytes
 DATA_32AD62:
 ; data, 22 bytes (extent guessed); from read at $32AECB
   incbin "!baserom":$192D62..$192D78    ; $32AD62-$32AD77 (22 bytes)
@@ -5981,7 +6048,7 @@ CODE_32AEFC:
   incbin "!baserom":$192F29..$192F2D    ; $32AF29-$32AF2C (4 bytes)
 DATA_32AF2D:
 ; data, 3 bytes (extent guessed); from read at $32AF6D
-  incbin "!baserom":$192F2D..$192F30    ; $32AF2D-$32AF2F (3 bytes)
+  incbin "!baserom":$192F2D..$192F30    ; $32AF2D-$32AF2F (3 bytes)  read at $32:AF6D LDA $AF2D,y, $32:AF73 LDA $AF30,y; 2 tables; emulator reads every byte
 DATA_32AF30:
 ; data, 3 bytes (extent guessed); from read at $32AF73
   incbin "!baserom":$192F30..$192F33    ; $32AF30-$32AF32 (3 bytes)
@@ -6030,7 +6097,7 @@ CODE_32AF86:
   RTS                                   ; $32AF86
 DATA_32AF87:
 ; data, 5 bytes (extent guessed); from read at $32AFC8
-  incbin "!baserom":$192F87..$192F8C    ; $32AF87-$32AF8B (5 bytes)
+  incbin "!baserom":$192F87..$192F8C    ; $32AF87-$32AF8B (5 bytes)  read at $32:AFC8 ADC $AF87,y, $32:AFCF ADC $AF8C,y, $32:AFDE LDA $AF91,y, $32:AFE3 LDA $AF96,y and 1 more; 5 tables, each to the next table; not read in the emulator runs
 DATA_32AF8C:
 ; data, 5 bytes (extent guessed); from read at $32AFCF
   incbin "!baserom":$192F8C..$192F91    ; $32AF8C-$32AF90 (5 bytes)
@@ -6222,7 +6289,8 @@ CODE_32B0EF:
   BPL CODE_32B0EF                       ; $32B0F7
 CODE_32B0F9:
   RTS                                   ; $32B0F9
-  incbin "!baserom":$1930FA..$193115    ; $32B0FA-$32B114 (27 bytes)
+DATA_32B0FA:
+  incbin "!baserom":$1930FA..$193115    ; $32B0FA-$32B114 (27 bytes)  read at $32:B12C LDA $B0FA,x, $32:B13C LDA $B103,x, $32:B14C LDA $B10C,x; 3 tables, each to the next table; not read in the emulator runs
 
 SMW_GeneratorSpawnSprite1CAt:
   JSL SMW_FindFreeSpriteSlotLow         ; $32B115  sprite $1C (status 8) at X offset $32B0FA,$0D from the camera
@@ -6303,7 +6371,8 @@ CODE_32B1B1:
   STA.b $AA,x                           ; $32B1B5
 CODE_32B1B7:
   RTS                                   ; $32B1B7
-  incbin "!baserom":$1931B8..$1931BC    ; $32B1B8-$32B1BB (4 bytes)
+DATA_32B1B8:
+  incbin "!baserom":$1931B8..$1931BC    ; $32B1B8-$32B1BB (4 bytes)  read at $32:B0B8 ADC $B1B8,y, $32:B0BF ADC $B1BA,y, $32:B1F5 ADC $B1B8,y, $32:B1FC ADC $B1BA,y and 2 more; 2 tables; emulator reads every byte
 SMW_Generator_SpawnSprite71:
   LDA.b $14                             ; $32B1BC  generator 9
   AND.b #$3F                            ; $32B1BE
@@ -6381,7 +6450,8 @@ SMW_Generator_SpawnSprite9D:
   STA.b $C2,x                           ; $32B257
 CODE_32B259:
   RTS                                   ; $32B259
-  incbin "!baserom":$19325A..$19326C    ; $32B25A-$32B26B (18 bytes)
+DATA_32B25A:
+  incbin "!baserom":$19325A..$19326C    ; $32B25A-$32B26B (18 bytes)  read at $32:B254 LDA $B25A,y, $32:B275 LDX $B263,y, $32:B278 LDA $B265,y, $32:B2AF LDA $B264,y and 2 more; 6 tables, each to the next table; not read in the emulator runs
 SMW_Generator_SpawnSprite41:
   LDA.b $14                             ; $32B26C  generators 5,6
   AND.b #$1F                            ; $32B26E
@@ -6628,7 +6698,8 @@ CODE_32B42D:
   STA.w $1747,y                         ; $32B45F
   PLX                                   ; $32B462
   RTS                                   ; $32B463
-  incbin "!baserom":$193464..$193466    ; $32B464-$32B465 (2 bytes)
+DATA_32B464:
+  incbin "!baserom":$193464..$193466    ; $32B464-$32B465 (2 bytes)  read at $32:B45C LDA $B464,x; table; emulator reads every table to its end
 SMW_Shooter_SpawnSprite1C:
   LDA.w $17AB,x                         ; $32B466  shooter 1: every $60 frames, sound $09, sprite $1C + smoke
   BNE CODE_32B4DD                       ; $32B469
@@ -6692,7 +6763,8 @@ CODE_32B4E0:
   DEY                                   ; $32B4E5
   BPL CODE_32B4E0                       ; $32B4E6
   RTS                                   ; $32B4E8
-  incbin "!baserom":$1934E9..$1934EB    ; $32B4E9-$32B4EA (2 bytes)
+DATA_32B4E9:
+  incbin "!baserom":$1934E9..$1934EB    ; $32B4E9-$32B4EA (2 bytes)  read at $32:B510 ADC $B4E9,x; table; emulator reads every byte
 CODE_32B4EB:
   LDA.b #$01                            ; $32B4EB
   STA.w $17C0,y                         ; $32B4ED
@@ -6854,10 +6926,11 @@ CODE_32B5E4:
   ADC.w $17FC,x                         ; $32B5E5
   STA.w $17FC,x                         ; $32B5E8
   RTS                                   ; $32B5EB
-  incbin "!baserom":$1935EC..$193630    ; $32B5EC-$32B62F (68 bytes)
+DATA_32B5EC:
+  incbin "!baserom":$1935EC..$193630    ; $32B5EC-$32B62F (68 bytes)  $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 DATA_32B630:
 ; data, 6 bytes (extent guessed); from read at $32B64B
-  incbin "!baserom":$193630..$193636    ; $32B630-$32B635 (6 bytes)
+  incbin "!baserom":$193630..$193636    ; $32B630-$32B635 (6 bytes)  read at $32:B64B LDA $B630,y; table; emulator reads every byte
 
 SMW_Spr70_MainBody:
   PHB                                   ; $32B636  segmented: kicked sprites knock off the segment they hit ($32:B7AC)
@@ -6882,7 +6955,7 @@ CODE_32B647:
   RTL                                   ; $32B652
 DATA_32B653:
 ; data, 4 bytes (extent guessed); from read at $32B70B
-  incbin "!baserom":$193653..$193657    ; $32B653-$32B656 (4 bytes)
+  incbin "!baserom":$193653..$193657    ; $32B653-$32B656 (4 bytes)  read at $32:B6D2 LDA $B663,y, $32:B70B AND $B653,y, $32:B713 AND $B657,y, $32:B71A AND $B65B,y and 2 more; 6 tables, each to the next table; emulator reads 29 of 31 bytes
 DATA_32B657:
 ; data, 4 bytes (extent guessed); from read at $32B713
   incbin "!baserom":$193657..$19365B    ; $32B657-$32B65A (4 bytes)
@@ -7147,7 +7220,7 @@ SMW_Spr70_RemoveHitSegment_Long:
   RTL                                   ; $32B823
 DATA_32B824:
 ; data, 5 bytes (extent guessed); from read at $32B805
-  incbin "!baserom":$193824..$193829    ; $32B824-$32B828 (5 bytes)
+  incbin "!baserom":$193824..$193829    ; $32B824-$32B828 (5 bytes)  read at $32:B805 AND $B824,y, $32:B80D LDA $B829,y; 2 tables; emulator reads every table to its end
 DATA_32B829:
 ; data, 5 bytes (extent guessed); from read at $32B80D
   incbin "!baserom":$193829..$19382E    ; $32B829-$32B82D (5 bytes)
@@ -7224,7 +7297,7 @@ CODE_32B8B7:
   RTS                                   ; $32B8B7
 DATA_32B8B8:
 ; data, 2 bytes (extent guessed); from read at $32B8C7
-  incbin "!baserom":$1938B8..$1938BA    ; $32B8B8-$32B8B9 (2 bytes)
+  incbin "!baserom":$1938B8..$1938BA    ; $32B8B8-$32B8B9 (2 bytes)  read at $32:B8C7 CMP $B8B8,y, $32:B8CD ADC $B8BA,y; 2 tables; emulator reads every byte
 DATA_32B8BA:
 ; data, 2 bytes (extent guessed); from read at $32B8CD
   incbin "!baserom":$1938BA..$1938BC    ; $32B8BA-$32B8BB (2 bytes)
@@ -7310,7 +7383,7 @@ CODE_32B944:
   JMP SMW_FinishOAMWrite_Long_Near      ; $32B94B
 DATA_32B94E:
 ; data, 2 bytes (extent guessed); from read at $32B97A
-  incbin "!baserom":$19394E..$193950    ; $32B94E-$32B94F (2 bytes)
+  incbin "!baserom":$19394E..$193950    ; $32B94E-$32B94F (2 bytes)  read at $32:B97A ADC $B94E,x, $32:B981 ADC $B950,x; 2 tables; emulator reads every byte
 DATA_32B950:
 ; data, 2 bytes (extent guessed); from read at $32B981
   incbin "!baserom":$193950..$193952    ; $32B950-$32B951 (2 bytes)
@@ -7359,7 +7432,19 @@ CODE_32B969:
   STA.w $17CC,y                         ; $32B9A0
 CODE_32B9A3:
   RTS                                   ; $32B9A3
-  incbin "!baserom":$1939A4..$1939BD    ; $32B9A4-$32B9BC (25 bytes)
+
+SMW_Unref_SetMap16AtSprite:
+  STA.b $9C                             ; $32B9A4
+  LDA.b $E4,x                           ; $32B9A6
+  STA.b $9A                             ; $32B9A8
+  LDA.w $14E0,x                         ; $32B9AA
+  STA.b $9B                             ; $32B9AD
+  LDA.b $D8,x                           ; $32B9AF
+  STA.b $98                             ; $32B9B1
+  LDA.w $14D4,x                         ; $32B9B3
+  STA.b $99                             ; $32B9B6
+  JSL SMW_ChangeMap16Tile               ; $32B9B8
+  RTL                                   ; $32B9BC
 
 SMW_TurnSpritesIntoSprite21:
   LDA.b #$02                            ; $32B9BD  $18DD=2; every live sprite without $190F bit 6 becomes sprite $21, Y speed $D8
@@ -7399,7 +7484,45 @@ SMW_CheckBerryTileAt00:
   STZ.b $0F                             ; $32B9FA  Map16 $145-$147 at $00/$08,$01/$09 -> $18D6 = 1-3, sprite $74 there, tile change 4
 ; BRA skips $32B9FE-$32BA46: vertical-level Map16 lookup (tables $30BA80/$30BABC) is unreachable
   BRA CODE_32BA48                       ; $32B9FC
-  incbin "!baserom":$1939FE..$193A47    ; $32B9FE-$32BA46 (73 bytes)
+
+SMW_Unref_CheckBerryTileVertical:
+  LDA.b $01                             ; $32B9FE
+  AND.b #$F0                            ; $32BA00
+  STA.b $04                             ; $32BA02
+  LDA.b $09                             ; $32BA04
+  CMP.b $5D                             ; $32BA06
+  BCS CODE_32BA47                       ; $32BA08
+  STA.b $05                             ; $32BA0A
+  LDA.b $00                             ; $32BA0C
+  STA.b $07                             ; $32BA0E
+  LDA.b $08                             ; $32BA10
+  CMP.b #$02                            ; $32BA12
+  BCS CODE_32BA47                       ; $32BA14
+  STA.b $0A                             ; $32BA16
+  LDA.b $07                             ; $32BA18
+  LSR                                   ; $32BA1A
+  LSR                                   ; $32BA1B
+  LSR                                   ; $32BA1C
+  LSR                                   ; $32BA1D
+  ORA.b $04                             ; $32BA1E
+  STA.b $04                             ; $32BA20
+  LDX.b $05                             ; $32BA22
+  LDA.l SMW_Map16ScreenLoV,x            ; $32BA24
+  LDY.b $0F                             ; $32BA28
+  BEQ CODE_32BA30                       ; $32BA2A
+  LDA.l SMW_Map16ScreenLoV2,x           ; $32BA2C
+CODE_32BA30:
+  CLC                                   ; $32BA30
+  ADC.b $04                             ; $32BA31
+  STA.b $05                             ; $32BA33
+  LDA.l SMW_Map16ScreenHiV,x            ; $32BA35
+  LDY.b $0F                             ; $32BA39
+  BEQ CODE_32BA41                       ; $32BA3B
+  LDA.l SMW_Map16ScreenHiV2,x           ; $32BA3D
+CODE_32BA41:
+  ADC.b $0A                             ; $32BA41
+  STA.b $06                             ; $32BA43
+  BRA CODE_32BA92                       ; $32BA45
 CODE_32BA47:
   RTL                                   ; $32BA47
 CODE_32BA48:
@@ -7440,6 +7563,7 @@ CODE_32BA7D:
 CODE_32BA8E:
   ADC.b $0D                             ; $32BA8E
   STA.b $06                             ; $32BA90
+CODE_32BA92:
   LDX.w $15E9                           ; $32BA92
   LDA.b #$7E                            ; $32BA95
   STA.b $07                             ; $32BA97
@@ -7499,7 +7623,7 @@ CODE_32BAC0:
   RTL                                   ; $32BB0A
 DATA_32BB0B:
 ; data, 4 bytes (extent guessed); from read at $32BB44
-  incbin "!baserom":$193B0B..$193B0F    ; $32BB0B-$32BB0E (4 bytes)
+  incbin "!baserom":$193B0B..$193B0F    ; $32BB0B-$32BB0E (4 bytes)  read at $32:BB44 ADC $32BB0B,x, $32:BB4C ADC $32BB0F,x, $32:BB64 ADC $32BB13,x, $32:BB6B LDA $32BB17,x and 2 more; 6 tables, each to the next table; not read in the emulator runs
 DATA_32BB0F:
 ; data, 4 bytes (extent guessed); from read at $32BB4C
   incbin "!baserom":$193B0F..$193B13    ; $32BB0F-$32BB12 (4 bytes)
@@ -7569,7 +7693,7 @@ CODE_32BB87:
   RTL                                   ; $32BB87
 DATA_32BB88:
 ; data, 6 bytes (extent guessed); from read at $32BBEB
-  incbin "!baserom":$193B88..$193B8E    ; $32BB88-$32BB8D (6 bytes)
+  incbin "!baserom":$193B88..$193B8E    ; $32BB88-$32BB8D (6 bytes)  read at $32:BBEB ADC $BB88,y, $32:BBF0 CMP $BB8E,y; 2 tables; emulator reads every table to its end
 DATA_32BB8E:
 ; data, 6 bytes (extent guessed); from read at $32BBF0
   incbin "!baserom":$193B8E..$193B94    ; $32BB8E-$32BB93 (6 bytes)
@@ -7646,7 +7770,7 @@ SMW_Spr43_Draw:
   RTS                                   ; $32BC0D
 DATA_32BC0E:
 ; data, 2 bytes (extent guessed); from read at $32BC62
-  incbin "!baserom":$193C0E..$193C10    ; $32BC0E-$32BC0F (2 bytes)
+  incbin "!baserom":$193C0E..$193C10    ; $32BC0E-$32BC0F (2 bytes)  read at $32:BC62 LDA $BC0E,x, $32:BC68 LDA $BC10,x, $32:BC6E LDA $BC12,x; 3 tables; emulator reads every byte
 DATA_32BC10:
 ; data, 2 bytes (extent guessed); from read at $32BC68
   incbin "!baserom":$193C10..$193C12    ; $32BC10-$32BC11 (2 bytes)
@@ -7718,7 +7842,7 @@ CODE_32BC7F:
   JMP SMW_FinishOAMWrite_Long_Near      ; $32BC8C
 DATA_32BC8F:
 ; data, 8 bytes (extent guessed); from read at $32BE36
-  incbin "!baserom":$193C8F..$193C97    ; $32BC8F-$32BC96 (8 bytes)
+  incbin "!baserom":$193C8F..$193C97    ; $32BC8F-$32BC96 (8 bytes)  read at $32:BD0C ADC $BCB7,y, $32:BD17 ORA $BCC7,y, $32:BDBA LDA $BCA7,y, $32:BDBF LDA $BC9F,y and 4 more; 8 tables; emulator reads every table to its end
 DATA_32BC97:
 ; data, 8 bytes (extent guessed); from read at $32BE31
   incbin "!baserom":$193C97..$193C9F    ; $32BC97-$32BC9E (8 bytes)
@@ -7976,7 +8100,7 @@ CODE_32BE79:
   RTS                                   ; $32BE8C
 DATA_32BE8D:
 ; data, 4 bytes (extent guessed); from read at $32BECC
-  incbin "!baserom":$193E8D..$193E91    ; $32BE8D-$32BE90 (4 bytes)
+  incbin "!baserom":$193E8D..$193E91    ; $32BE8D-$32BE90 (4 bytes)  read at $32:BECC ADC $BE8D,x, $32:BED5 ADC $BE91,x, $32:BEE0 LDA $BE95,x, $32:BEE6 LDA $BE9D,x and 2 more; 6 tables; emulator reads every table to its end
 DATA_32BE91:
 ; data, 4 bytes (extent guessed); from read at $32BED5
   incbin "!baserom":$193E91..$193E95    ; $32BE91-$32BE94 (4 bytes)
@@ -8074,7 +8198,7 @@ CODE_32BF13:
   JMP SMW_FinishOAMWrite_Long_Near      ; $32BF46
 DATA_32BF49:
 ; data, 5 bytes (extent guessed); from read at $32BF89
-  incbin "!baserom":$193F49..$193F4E    ; $32BF49-$32BF4D (5 bytes)
+  incbin "!baserom":$193F49..$193F4E    ; $32BF49-$32BF4D (5 bytes)  read at $32:BF89 ADC $BF49,x, $32:BF92 ADC $BF4E,x, $32:BF98 LDA $BF53,x, $32:BFAE LDA $BF58,x; 4 tables, each to the next table; emulator reads 18 of 19 bytes
 DATA_32BF4E:
 ; data, 5 bytes (extent guessed); from read at $32BF92
   incbin "!baserom":$193F4E..$193F53    ; $32BF4E-$32BF52 (5 bytes)
@@ -8139,7 +8263,8 @@ CODE_32BFB1:
   LDX.w $15E9                           ; $32BFC0
   LDY.b #$02                            ; $32BFC3
   JMP SMW_FinishOAMWriteA4_B32          ; $32BFC5
-  incbin "!baserom":$193FC8..$193FCC    ; $32BFC8-$32BFCB (4 bytes)
+DATA_32BFC8:
+  incbin "!baserom":$193FC8..$193FCC    ; $32BFC8-$32BFCB (4 bytes)  read at $32:C0A0 CMP $BFC8,y, $32:C0A6 ADC $BFCA,y, $32:C0B0 CMP $BFC8,y, $32:C0B6 ADC $BFCA,y; 2 tables; emulator reads every byte
 CODE_32BFCC:
   RTL                                   ; $32BFCC
 
@@ -8281,10 +8406,18 @@ CODE_32C0C5:
 CODE_32C0CA:
   STZ.b $C2,x                           ; $32C0CA
   JMP SMW_Spr3D_State_00                ; $32C0CC
-  incbin "!baserom":$1940CF..$1940D9    ; $32C0CF-$32C0D8 (10 bytes)
+
+SMW_Unref_SprFaceSpeedEntry:
+  LDA.b #$08                            ; $32C0CF
+  LDY.w $157C,x                         ; $32C0D1
+  BEQ CODE_32C0D7                       ; $32C0D4
+  INC                                   ; $32C0D6
+CODE_32C0D7:
+  BRA CODE_32C0DB                       ; $32C0D7
 
 SMW_Spr3D_SpawnMinorExt06:
   LDA.b #$06                            ; $32C0D9  every $28 frames ($1528): minor ext sprite type 6 above the sprite
+CODE_32C0DB:
   TAY                                   ; $32C0DB
   LDA.w $15A0,x                         ; $32C0DC
   ORA.w $186C,x                         ; $32C0DF
@@ -8334,7 +8467,8 @@ CODE_32C12D:
   TYA                                   ; $32C12D
   STA.w $157C,x                         ; $32C12E
   RTS                                   ; $32C131
-  incbin "!baserom":$194132..$19413A    ; $32C132-$32C139 (8 bytes)
+DATA_32C132:
+  incbin "!baserom":$194132..$19413A    ; $32C132-$32C139 (8 bytes)  read at $32:C167 LDA $C132,y, $32:C184 LDA $C136,y; 2 tables; emulator reads every byte
 SMW_ChuckState_04:
   LDA.w $1558,x                         ; $32C13A
   BEQ CODE_32C156                       ; $32C13D
@@ -8377,7 +8511,8 @@ CODE_32C181:
   LDA.w $C1F3,y                         ; $32C18D
   STA.w $151C,x                         ; $32C190
   RTS                                   ; $32C193
-  incbin "!baserom":$194194..$19419A    ; $32C194-$32C199 (6 bytes)
+DATA_32C194:
+  incbin "!baserom":$194194..$19419A    ; $32C194-$32C199 (6 bytes)  read at $32:C1C3 ADC $C194,x, $32:C1CB ADC $C196,x, $32:C1D1 LDA $C198,x; 3 tables; emulator reads every table to its end
 
 SMW_ChuckSpawnSprite48:
   JSL SMW_FindFreeSpriteSlot            ; $32C19A  sprite $48 thrown from the hand, X speed by $157C, Y speed $C0
@@ -8419,7 +8554,8 @@ SMW_ChuckSpawnSprite48:
   STA.w $1540,y                         ; $32C1EF
 CODE_32C1F2:
   RTS                                   ; $32C1F2
-  incbin "!baserom":$1941F3..$1941F5    ; $32C1F3-$32C1F4 (2 bytes)
+DATA_32C1F3:
+  incbin "!baserom":$1941F3..$1941F5    ; $32C1F3-$32C1F4 (2 bytes)  read at $32:C18D LDA $C1F3,y; table; emulator reads every table to its end
 
 SMW_RunChuck:
   PHB                                   ; $32C1F5  $46,$91-$98 share this main (JSL from SMW_SprMain_46/91)
@@ -8441,7 +8577,7 @@ CODE_32C211:
   RTL                                   ; $32C212
 DATA_32C213:
 ; data, 4 bytes (extent guessed); from read at $32C21E
-  incbin "!baserom":$194213..$194217    ; $32C213-$32C216 (4 bytes)
+  incbin "!baserom":$194213..$194217    ; $32C213-$32C216 (4 bytes)  read at $32:C21E LDA $C213,y; table; emulator reads every byte
 CODE_32C217:
   LDA.b $14                             ; $32C217
   LSR                                   ; $32C219
@@ -8661,7 +8797,8 @@ CODE_32C390:
 CODE_32C3AF:
   STA.w $18FD                           ; $32C3AF
   RTS                                   ; $32C3B2
-  incbin "!baserom":$1943B3..$1943CB    ; $32C3B3-$32C3CA (24 bytes)
+DATA_32C3B3:
+  incbin "!baserom":$1943B3..$1943CB    ; $32C3B3-$32C3CA (24 bytes)  read at $32:C406 LDA $C3B3,y, $32:C422 LDA $C3B7,y, $32:C44D LDA $C3BB,y; 3 tables; emulator reads every table to its end
 SMW_ChuckState_0A:
   LDA.w $1534,x                         ; $32C3CB
   BNE CODE_32C43A                       ; $32C3CE
@@ -8743,7 +8880,8 @@ CODE_32C45B:
 CODE_32C45C:
   STZ.w $1534,x                         ; $32C45C
   RTS                                   ; $32C45F
-  incbin "!baserom":$194460..$194466    ; $32C460-$32C465 (6 bytes)
+DATA_32C460:
+  incbin "!baserom":$194460..$194466    ; $32C460-$32C465 (6 bytes)  read at $32:C49F ADC $C460,x, $32:C4A7 ADC $C462,x, $32:C4AD LDA $C464,x; 3 tables; emulator reads every table to its end
 
 SMW_ChuckThrowExtSpr0D:
   LDA.w $1558,x                         ; $32C466  free extended slot = type $0D in front of the sprite
@@ -8784,7 +8922,8 @@ CODE_32C479:
   STA.w $1747,y                         ; $32C4B0
   PLX                                   ; $32C4B3
   RTS                                   ; $32C4B4
-  incbin "!baserom":$1944B5..$1944BD    ; $32C4B5-$32C4BC (8 bytes)
+DATA_32C4B5:
+  incbin "!baserom":$1944B5..$1944BD    ; $32C4B5-$32C4BC (8 bytes)  read at $32:C4DC LDA $C4B5,y; table; emulator reads every byte
 SMW_ChuckState_09:
   STZ.w $1602,x                         ; $32C4BD
   TXA                                   ; $32C4C0
@@ -8890,7 +9029,8 @@ SMW_SprStopXYSpeed_B32:
   STZ.b $AA,x                           ; $32C57B
 CODE_32C57D:
   RTS                                   ; $32C57D
-  incbin "!baserom":$19457E..$194582    ; $32C57E-$32C581 (4 bytes)
+DATA_32C57E:
+  incbin "!baserom":$19457E..$194582    ; $32C57E-$32C581 (4 bytes)  read at $32:C597 LDA $C580,y, $32:C5EB LDA $C57E,x; 2 tables; emulator reads every byte
 SMW_ChuckState_05:
   JSR SMW_ChuckFaceMario                ; $32C582
   LDA.w $1540,x                         ; $32C585
@@ -8975,7 +9115,8 @@ SMW_ChuckSetTurnTimer:
   LDA.b #$08                            ; $32C628  $15AC,x = 8
   STA.w $15AC,x                         ; $32C62A
   RTS                                   ; $32C62D
-  incbin "!baserom":$19462E..$19463B    ; $32C62E-$32C63A (13 bytes)
+DATA_32C62E:
+  incbin "!baserom":$19462E..$19463B    ; $32C62E-$32C63A (13 bytes)  read at $32:C55D LDA $C639,y, $32:C694 LDA $C62E,y, $32:C6EF LDA $C639,y; 2 tables; emulator reads every byte
 SMW_ChuckState_00:
   LDA.b #$03                            ; $32C63B
   STA.w $1602,x                         ; $32C63D
@@ -8997,7 +9138,8 @@ CODE_32C65C:
   LDA.b #$18                            ; $32C660
   STA.w $1540,x                         ; $32C662
   RTS                                   ; $32C665
-  incbin "!baserom":$194666..$194668    ; $32C666-$32C667 (2 bytes)
+DATA_32C666:
+  incbin "!baserom":$194666..$194668    ; $32C666-$32C667 (2 bytes)  read at $32:C687 ADC $C666,y; table; emulator reads every byte
 CODE_32C668:
   LDA.w $1540,x                         ; $32C668
   BNE CODE_32C677                       ; $32C66B
@@ -9026,7 +9168,8 @@ CODE_32C691:
 CODE_32C69B:
   INC.w $1534,x                         ; $32C69B
   RTS                                   ; $32C69E
-  incbin "!baserom":$19469F..$1946A7    ; $32C69F-$32C6A6 (8 bytes)
+DATA_32C69F:
+  incbin "!baserom":$19469F..$1946A7    ; $32C69F-$32C6A6 (8 bytes)  read at $32:C70E LDA $C69F,y, $32:C71F LDA $C6A3,y; 2 tables; emulator reads every table to its end
 SMW_ChuckState_01:
   LDA.w $1588,x                         ; $32C6A7
   AND.b #$04                            ; $32C6AA
@@ -9102,7 +9245,8 @@ SMW_ChuckState_02:
   STA.w $1540,x                         ; $32C739
 CODE_32C73C:
   RTS                                   ; $32C73C
-  incbin "!baserom":$19473D..$19474A    ; $32C73D-$32C749 (13 bytes)
+DATA_32C73D:
+  incbin "!baserom":$19473D..$19474A    ; $32C73D-$32C749 (13 bytes)  read at $32:C75A LDA $C743,y, $32:C760 LDA $C73D,y; 2 tables; emulator reads every byte
 SMW_ChuckState_03:
   LDY.w $1570,x                         ; $32C74A
   LDA.w $1540,x                         ; $32C74D
@@ -9149,7 +9293,7 @@ CODE_32C794:
   incbin "!baserom":$194799..$19479B    ; $32C799-$32C79A (2 bytes)
 DATA_32C79B:
 ; data, 2 bytes (extent guessed); from read at $32C80A
-  incbin "!baserom":$19479B..$19479D    ; $32C79B-$32C79C (2 bytes)
+  incbin "!baserom":$19479B..$19479D    ; $32C79B-$32C79C (2 bytes)  read at $32:C80A LDA $C79B,y; table; emulator reads every byte
 
 SMW_ChuckMarioInteract:
   LDA.w $1564,x                         ; $32C79D  star kills, stomp, or hurt Mario
@@ -9223,7 +9367,7 @@ SMW_FinishOAMWriteA4_B32:
   JMP SMW_FinishOAMWrite_Long_Near      ; $32C82D
 DATA_32C830:
 ; data, 26 bytes (extent guessed); from read at $32C8CE
-  incbin "!baserom":$194830..$19484A    ; $32C830-$32C849 (26 bytes)
+  incbin "!baserom":$194830..$19484A    ; $32C830-$32C849 (26 bytes)  read at $32:C8C8 ADC $C864,y, $32:C8CE LDA $C830,x, $32:C8E3 ADC $C84A,x, $32:C8EE LDA $C885,x and 1 more; 5 tables, each to the next table; emulator reads 79 of 92 bytes
 DATA_32C84A:
 ; data, 26 bytes (extent guessed); from read at $32C8E3
   incbin "!baserom":$19484A..$194864    ; $32C84A-$32C863 (26 bytes)
@@ -9388,7 +9532,7 @@ CODE_32CA36:
   RTS                                   ; $32CA92
 DATA_32CA93:
 ; data, 2 bytes (extent guessed); from read at $32CABB
-  incbin "!baserom":$194A93..$194A95    ; $32CA93-$32CA94 (2 bytes)
+  incbin "!baserom":$194A93..$194A95    ; $32CA93-$32CA94 (2 bytes)  read at $32:CABB ADC $CA93,x, $32:CAC4 ADC $CA95,x, $32:CACD ADC $CA99,x, $32:CAD6 LDA $CA97,x and 1 more; 5 tables; emulator reads every byte
 DATA_32CA95:
 ; data, 2 bytes (extent guessed); from read at $32CAC4
   incbin "!baserom":$194A95..$194A97    ; $32CA95-$32CA96 (2 bytes)
@@ -9450,7 +9594,7 @@ CODE_32CAF9:
   RTS                                   ; $32CAF9
 DATA_32CAFA:
 ; data, 2 bytes (extent guessed); from read at $32CB2A
-  incbin "!baserom":$194AFA..$194AFC    ; $32CAFA-$32CAFB (2 bytes)
+  incbin "!baserom":$194AFA..$194AFC    ; $32CAFA-$32CAFB (2 bytes)  read at $32:CB2A LDA $CAFA,x; table; emulator reads every byte
 CODE_32CAFC:
   LDY.b $05                             ; $32CAFC
   LDA.w $157C,x                         ; $32CAFE
@@ -9491,7 +9635,8 @@ CODE_32CB39:
   STZ.w $0461,x                         ; $32CB3C
   PLX                                   ; $32CB3F
   RTS                                   ; $32CB40
-  incbin "!baserom":$194B41..$194B53    ; $32CB41-$32CB52 (18 bytes)
+DATA_32CB41:
+  incbin "!baserom":$194B41..$194B53    ; $32CB41-$32CB52 (18 bytes)  read at $32:CB68 ADC $CB2D,x, $32:CB70 LDA $CB39,x; table; emulator reads every table to its end
 
 SMW_ChuckDrawFrame14Tiles:
   PHX                                   ; $32CB53  tile $AD from $32CB2D/$32CB39
@@ -9531,7 +9676,7 @@ CODE_32CB8E:
   RTS                                   ; $32CB8F
 DATA_32CB90:
 ; data, 6 bytes (extent guessed); from read at $32CBCD
-  incbin "!baserom":$194B90..$194B96    ; $32CB90-$32CB95 (6 bytes)
+  incbin "!baserom":$194B90..$194B96    ; $32CB90-$32CB95 (6 bytes)  read at $32:CBCD ADC $CB90,x, $32:CBD7 LDA $CB96,x, $32:CBE4 ADC $CB98,x, $32:CBEA LDA $CB9B,x and 1 more; 5 tables; emulator reads every table to its end
 DATA_32CB96:
 ; data, 2 bytes (extent guessed); from read at $32CBD7
   incbin "!baserom":$194B96..$194B98    ; $32CB96-$32CB97 (2 bytes)
@@ -9695,7 +9840,7 @@ CODE_32CCAE:
   RTL                                   ; $32CCB0
 DATA_32CCB1:
 ; data, 4 bytes (extent guessed); from read at $32CCD7
-  incbin "!baserom":$194CB1..$194CB5    ; $32CCB1-$32CCB4 (4 bytes)
+  incbin "!baserom":$194CB1..$194CB5    ; $32CCB1-$32CCB4 (4 bytes)  read at $32:CCD7 ADC $CCB1,x, $32:CCE3 ADC $CCB5,x; 2 tables; emulator reads every byte
 DATA_32CCB5:
 ; data, 4 bytes (extent guessed); from read at $32CCE3
   incbin "!baserom":$194CB5..$194CB9    ; $32CCB5-$32CCB8 (4 bytes)
@@ -9772,7 +9917,7 @@ SMW_Spr60_MainBody:
   RTL                                   ; $32CD34
 DATA_32CD35:
 ; data, 8 bytes (extent guessed); from read at $32CD94
-  incbin "!baserom":$194D35..$194D3D    ; $32CD35-$32CD3C (8 bytes)
+  incbin "!baserom":$194D35..$194D3D    ; $32CD35-$32CD3C (8 bytes)  read at $32:CD8A LDA $CD55,x, $32:CD94 ADC $CD35,x, $32:CD9D ADC $CD3D,x, $32:CDA3 LDA $CD45,x and 1 more; 5 tables, each to the next table; emulator reads 33 of 36 bytes
 DATA_32CD3D:
 ; data, 8 bytes (extent guessed); from read at $32CD9D
   incbin "!baserom":$194D3D..$194D45    ; $32CD3D-$32CD44 (8 bytes)
@@ -9868,7 +10013,7 @@ SMW_Spr6B_State_00:
   RTL                                   ; $32CDFE
 DATA_32CDFF:
 ; data, 8 bytes (extent guessed); from read at $32CDE7
-  incbin "!baserom":$194DFF..$194E07    ; $32CDFF-$32CE06 (8 bytes)
+  incbin "!baserom":$194DFF..$194E07    ; $32CDFF-$32CE06 (8 bytes)  read at $32:CDE7 LDA $CDFF,y, $32:CFE5 LDA $CE07,y; 2 tables, each to the next table; not read in the emulator runs
 DATA_32CE07:
 ; data, 8 bytes (extent guessed); from read at $32CFE5
   incbin "!baserom":$194E07..$194E0F    ; $32CE07-$32CE0E (8 bytes)
@@ -9949,7 +10094,7 @@ CODE_32CE86:
   incbin "!baserom":$194E8C..$194E90    ; $32CE8C-$32CE8F (4 bytes)
 DATA_32CE90:
 ; data, 40 bytes (extent guessed); from read at $32CF08
-  incbin "!baserom":$194E90..$194EB8    ; $32CE90-$32CEB7 (40 bytes)
+  incbin "!baserom":$194E90..$194EB8    ; $32CE90-$32CEB7 (40 bytes)  sprite $6B tile X/Y offset tables, 40 bytes each ($CE90, $CEB8): X = $04*5 + $02 (5 per row) at $32:CF08/$CF1B
 DATA_32CEB8:
 ; data, 40 bytes (extent guessed); from read at $32CF1B
   incbin "!baserom":$194EB8..$194EE0    ; $32CEB8-$32CEDF (40 bytes)
@@ -10117,7 +10262,7 @@ CODE_32CFFD:
   RTS                                   ; $32CFFD
 DATA_32CFFE:
 ; data, 5 bytes (extent guessed); from read at $32CFEF
-  incbin "!baserom":$194FFE..$195003    ; $32CFFE-$32D002 (5 bytes)
+  incbin "!baserom":$194FFE..$195003    ; $32CFFE-$32D002 (5 bytes)  read at $32:CFEF LDA $CFFE,y, $32:D059 ADC $D007,y, $32:D065 ADC $D00F,y, $32:D0A5 ADC $D003,y and 1 more; 5 tables, each to the next table; emulator reads 20 of 25 bytes
 DATA_32D003:
 ; data, 2 bytes (extent guessed); from read at $32D0A5
   incbin "!baserom":$195003..$195005    ; $32D003-$32D004 (2 bytes)
@@ -10264,7 +10409,54 @@ SMW_YoshiCheckBerryLayer1:
   STZ.b $0F                             ; $32D0E6  Map16 $145-$147 in front ($157C) -> $18D6, $18B0-$18B3 = block position
 ; BRA skips $32D0EA-$32D147: vertical-level variant of the berry check is unreachable
   BRA CODE_32D149                       ; $32D0E8
-  incbin "!baserom":$1950EA..$195148    ; $32D0EA-$32D147 (94 bytes)
+
+SMW_Unref_YoshiCheckBerryVertical:
+  LDA.b $D8,x                           ; $32D0EA
+  CLC                                   ; $32D0EC
+  ADC.b #$08                            ; $32D0ED
+  AND.b #$F0                            ; $32D0EF
+  STA.b $00                             ; $32D0F1
+  LDA.w $14D4,x                         ; $32D0F3
+  ADC.b #$00                            ; $32D0F6
+  CMP.b $5D                             ; $32D0F8
+  BCS CODE_32D148                       ; $32D0FA
+  STA.b $03                             ; $32D0FC
+  AND.b #$10                            ; $32D0FE
+  STA.b $08                             ; $32D100
+  LDY.w $157C,x                         ; $32D102
+  LDA.b $E4,x                           ; $32D105
+  CLC                                   ; $32D107
+  ADC.w $D0D0,y                         ; $32D108
+  STA.b $01                             ; $32D10B
+  LDA.w $14E0,x                         ; $32D10D
+  ADC.w $D0D2,y                         ; $32D110
+  CMP.b #$02                            ; $32D113
+  BCS CODE_32D148                       ; $32D115
+  STA.b $02                             ; $32D117
+  LDA.b $01                             ; $32D119
+  LSR                                   ; $32D11B
+  LSR                                   ; $32D11C
+  LSR                                   ; $32D11D
+  LSR                                   ; $32D11E
+  ORA.b $00                             ; $32D11F
+  STA.b $00                             ; $32D121
+  LDX.b $03                             ; $32D123
+  LDA.l SMW_Map16ScreenLoV,x            ; $32D125
+  LDY.b $0F                             ; $32D129
+  BEQ CODE_32D131                       ; $32D12B
+  LDA.l SMW_Map16ScreenLoV2,x           ; $32D12D
+CODE_32D131:
+  CLC                                   ; $32D131
+  ADC.b $00                             ; $32D132
+  STA.b $05                             ; $32D134
+  LDA.l SMW_Map16ScreenHiV,x            ; $32D136
+  LDY.b $0F                             ; $32D13A
+  BEQ CODE_32D142                       ; $32D13C
+  LDA.l SMW_Map16ScreenHiV2,x           ; $32D13E
+CODE_32D142:
+  ADC.b $02                             ; $32D142
+  STA.b $06                             ; $32D144
+  BRA CODE_32D1AD                       ; $32D146
 CODE_32D148:
   RTS                                   ; $32D148
 CODE_32D149:
@@ -10315,6 +10507,7 @@ CODE_32D198:
 CODE_32D1A9:
   ADC.b $02                             ; $32D1A9
   STA.b $06                             ; $32D1AB
+CODE_32D1AD:
   LDA.b #$7E                            ; $32D1AD
   STA.b $07                             ; $32D1AF
   LDX.w $15E9                           ; $32D1B1
@@ -10333,7 +10526,7 @@ CODE_32D1A9:
   STA.w $18D6                           ; $32D1CD
   STZ.w $14A3                           ; $32D1D0
   LDY.w $18DC                           ; $32D1D3
-  LDA.w DATA_32D1F1,y                   ; $32D1D6
+  LDA.w $D1F1,y                         ; $32D1D6
   STA.w $1602,x                         ; $32D1D9
   LDA.b #$22                            ; $32D1DC
   STA.w $1564,x                         ; $32D1DE
@@ -10347,8 +10540,6 @@ CODE_32D1A9:
   STA.b $97                             ; $32D1EE
 CODE_32D1F0:
   RTS                                   ; $32D1F0
-DATA_32D1F1:
-; data, 2 bytes (extent guessed); from read at $32D1D6
   incbin "!baserom":$1951F1..$1951F3    ; $32D1F1-$32D1F2 (2 bytes)
 
 SMW_YoshiEraseBerryTile:
@@ -10365,10 +10556,11 @@ SMW_YoshiEraseBerryTile:
   JSL SMW_ChangeMap16Tile               ; $32D20B
 CODE_32D20F:
   RTL                                   ; $32D20F
-  incbin "!baserom":$195210..$195211    ; $32D210-$32D210 (1 bytes)
+DATA_32D210:
+  incbin "!baserom":$195210..$195211    ; $32D210-$32D210 (1 bytes)  read at $32:D242 ADC $D20F,y; table; emulator reads every byte
 DATA_32D211:
 ; data, 3 bytes (extent guessed); from read at $32D22F
-  incbin "!baserom":$195211..$195214    ; $32D211-$32D213 (3 bytes)
+  incbin "!baserom":$195211..$195214    ; $32D211-$32D213 (3 bytes)  read at $32:D22F CMP $D211,y, $32:D23A CMP $D211,y, $32:D242 ADC $D20F,y; table; emulator reads every byte
 
 SMW_SprSteerWithDPad:
   LDA.b $15                             ; $32D214  X speed toward $32D211 by $15 left/right; Y offset by up/down (sprite $87 differs)
@@ -10484,7 +10676,36 @@ CODE_32D2B2:
   ADC.b #$00                            ; $32D2C1
   STA.w $1491                           ; $32D2C3
   RTS                                   ; $32D2C6
-  incbin "!baserom":$1952C7..$1952FB    ; $32D2C7-$32D2FA (52 bytes)
+
+SMW_Unref_AimAtSpriteY:
+  STA.b $00                             ; $32D2C7
+  LDA.b $94                             ; $32D2C9
+  PHA                                   ; $32D2CB
+  LDA.b $95                             ; $32D2CC
+  PHA                                   ; $32D2CE
+  LDA.b $96                             ; $32D2CF
+  PHA                                   ; $32D2D1
+  LDA.b $97                             ; $32D2D2
+  PHA                                   ; $32D2D4
+  LDA.w $00E4,y                         ; $32D2D5
+  STA.b $94                             ; $32D2D8
+  LDA.w $14E0,y                         ; $32D2DA
+  STA.b $95                             ; $32D2DD
+  LDA.w $00D8,y                         ; $32D2DF
+  STA.b $96                             ; $32D2E2
+  LDA.w $14D4,y                         ; $32D2E4
+  STA.b $97                             ; $32D2E7
+  LDA.b $00                             ; $32D2E9
+  JSR SMW_AimAtMario                    ; $32D2EB
+  PLA                                   ; $32D2EE
+  STA.b $97                             ; $32D2EF
+  PLA                                   ; $32D2F1
+  STA.b $96                             ; $32D2F2
+  PLA                                   ; $32D2F4
+  STA.b $95                             ; $32D2F5
+  PLA                                   ; $32D2F7
+  STA.b $94                             ; $32D2F8
+  RTS                                   ; $32D2FA
 
 SMW_AimAtMario:
   STA.b $01                             ; $32D2FB  A = speed: $00/$01 = Y/X speeds pointing from the sprite to Mario
@@ -10565,7 +10786,7 @@ CODE_32D371:
   RTS                                   ; $32D373
 DATA_32D374:
 ; data, 2 bytes (extent guessed); from read at $32D3B5
-  incbin "!baserom":$195374..$195376    ; $32D374-$32D375 (2 bytes)
+  incbin "!baserom":$195374..$195376    ; $32D374-$32D375 (2 bytes)  read at $32:D3B5 ADC $D374,y, $32:D3CC ORA $D376,y; 2 tables; emulator reads every byte
 DATA_32D376:
 ; data, 2 bytes (extent guessed); from read at $32D3CC
   incbin "!baserom":$195376..$195378    ; $32D376-$32D377 (2 bytes)
@@ -10810,7 +11031,8 @@ SMW_SprGetMarioSideY_B32:
   INY                                   ; $32D51C
 CODE_32D51D:
   RTS                                   ; $32D51D
-  incbin "!baserom":$19551E..$19557F    ; $32D51E-$32D57E (97 bytes)
+DATA_32D51E:
+  incbin "!baserom":$19551E..$19557F    ; $32D51E-$32D57E (97 bytes)  $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 DATA_32D57F:
 ; data, 8 bytes (extent guessed); from read at $32F2C0
   incbin "!baserom":$19557F..$195587    ; $32D57F-$32D586 (8 bytes)
@@ -10831,7 +11053,7 @@ CODE_32D5A3:
   RTS                                   ; $32D5A3
 DATA_32D5A4:
 ; data, 16 bytes (extent guessed); from read at $32D5ED
-  incbin "!baserom":$1955A4..$1955B4    ; $32D5A4-$32D5B3 (16 bytes)
+  incbin "!baserom":$1955A4..$1955B4    ; $32D5A4-$32D5B3 (16 bytes)  read at $32:D5ED ADC $D5A4,x, $32:D5F6 ADC $D5B4,x, $32:D5FC LDA $D5C4,x, $32:D602 LDA $D5D4,x; 4 tables; emulator reads every byte
 DATA_32D5B4:
 ; data, 16 bytes (extent guessed); from read at $32D5F6
   incbin "!baserom":$1955B4..$1955C4    ; $32D5B4-$32D5C3 (16 bytes)
@@ -11145,7 +11367,7 @@ CODE_32D806:
   RTS                                   ; $32D806
 DATA_32D807:
 ; data, 4 bytes (extent guessed); from read at $32D81C
-  incbin "!baserom":$195807..$19580B    ; $32D807-$32D80A (4 bytes)
+  incbin "!baserom":$195807..$19580B    ; $32D807-$32D80A (4 bytes)  read at $32:D81C ADC $D807,x, $32:D825 ADC $D80B,x, $32:D831 LDA $D80F,x; 3 tables; emulator reads every byte
 DATA_32D80B:
 ; data, 4 bytes (extent guessed); from read at $32D825
   incbin "!baserom":$19580B..$19580F    ; $32D80B-$32D80E (4 bytes)
@@ -11180,7 +11402,7 @@ CODE_32D819:
   RTS                                   ; $32D83F
 DATA_32D840:
 ; data, 4 bytes (extent guessed); from read at $32D851
-  incbin "!baserom":$195840..$195844    ; $32D840-$32D843 (4 bytes)
+  incbin "!baserom":$195840..$195844    ; $32D840-$32D843 (4 bytes)  read at $32:D851 ADC $D840,x, $32:D85C LDA $D844,x; 2 tables; emulator reads every byte
 DATA_32D844:
 ; data, 4 bytes (extent guessed); from read at $32D85C
   incbin "!baserom":$195844..$195848    ; $32D844-$32D847 (4 bytes)
@@ -11240,7 +11462,7 @@ CODE_32D8A0:
   RTS                                   ; $32D8A0
 DATA_32D8A1:
 ; data, 4 bytes (extent guessed); from read at $32D8DC
-  incbin "!baserom":$1958A1..$1958A5    ; $32D8A1-$32D8A4 (4 bytes)
+  incbin "!baserom":$1958A1..$1958A5    ; $32D8A1-$32D8A4 (4 bytes)  read at $32:D8CF LDA $D8A9,x, $32:D8DC LDA $D8A1,x, $32:D8E1 LDA $D8A5,x; 3 tables; emulator reads every byte
 DATA_32D8A5:
 ; data, 4 bytes (extent guessed); from read at $32D8E1
   incbin "!baserom":$1958A5..$1958A9    ; $32D8A5-$32D8A8 (4 bytes)
@@ -11257,7 +11479,7 @@ SMW_Spr9D_MainBody:
   RTL                                   ; $32D8B4
 DATA_32D8B5:
 ; data, 2 bytes (extent guessed); from read at $32D937
-  incbin "!baserom":$1958B5..$1958B7    ; $32D8B5-$32D8B6 (2 bytes)
+  incbin "!baserom":$1958B5..$1958B7    ; $32D8B5-$32D8B6 (2 bytes)  read at $32:D937 LDA $D8B5,y, $32:D94B ADC $D8B7,y, $32:D950 CMP $D8B9,y; 3 tables; emulator reads every table to its end
 DATA_32D8B7:
 ; data, 2 bytes (extent guessed); from read at $32D94B
   incbin "!baserom":$1958B7..$1958B9    ; $32D8B7-$32D8B8 (2 bytes)
@@ -11381,7 +11603,7 @@ CODE_32D9A0:
   RTS                                   ; $32D9A0
 DATA_32D9A1:
 ; data, 4 bytes (extent guessed); from read at $32D97A
-  incbin "!baserom":$1959A1..$1959A5    ; $32D9A1-$32D9A4 (4 bytes)
+  incbin "!baserom":$1959A1..$1959A5    ; $32D9A1-$32D9A4 (4 bytes)  read at $32:D97A LDA $D9A1,y, $32:D9E1 LDA $D9D2,y, $32:DA01 ADC $D9A5,x, $32:DA0A ADC $D9B4,x and 3 more; 7 tables; emulator reads every byte
 DATA_32D9A5:
 ; data, 15 bytes (extent guessed); from read at $32DA01
   incbin "!baserom":$1959A5..$1959B4    ; $32D9A5-$32D9B3 (15 bytes)
@@ -11552,7 +11774,7 @@ CODE_32DAE8:
   RTS                                   ; $32DAE8
 DATA_32DAE9:
 ; data, 4 bytes (extent guessed); from read at $32DB0B
-  incbin "!baserom":$195AE9..$195AED    ; $32DAE9-$32DAEC (4 bytes)
+  incbin "!baserom":$195AE9..$195AED    ; $32DAE9-$32DAEC (4 bytes)  read at $32:DB0B ADC $DAE9,x, $32:DB14 ADC $DAED,x, $32:DB2A LDA $DAF1,x, $32:DB36 LDA $DAF9,x; 4 tables; emulator reads every byte
 DATA_32DAED:
 ; data, 4 bytes (extent guessed); from read at $32DB14
   incbin "!baserom":$195AED..$195AF1    ; $32DAED-$32DAF0 (4 bytes)
@@ -11623,7 +11845,7 @@ SMW_Spr9C_MainBody:
   RTL                                   ; $32DB53
 DATA_32DB54:
 ; data, 2 bytes (extent guessed); from read at $32DBB4
-  incbin "!baserom":$195B54..$195B56    ; $32DB54-$32DB55 (2 bytes)
+  incbin "!baserom":$195B54..$195B56    ; $32DB54-$32DB55 (2 bytes)  read at $32:DBB4 ADC $DB54,y, $32:DBB9 CMP $DB56,y, $32:DBCA ADC $DB58,y, $32:DBCF CMP $DB5A,y; 4 tables; emulator reads every byte
 DATA_32DB56:
 ; data, 2 bytes (extent guessed); from read at $32DBB9
   incbin "!baserom":$195B56..$195B58    ; $32DB56-$32DB57 (2 bytes)
@@ -11725,7 +11947,7 @@ CODE_32DC0E:
   RTS                                   ; $32DC0E
 DATA_32DC0F:
 ; data, 8 bytes (extent guessed); from read at $32DC66
-  incbin "!baserom":$195C0F..$195C17    ; $32DC0F-$32DC16 (8 bytes)
+  incbin "!baserom":$195C0F..$195C17    ; $32DC0F-$32DC16 (8 bytes)  read at $32:DC4B LDA $DC37,y, $32:DC66 ADC $DC0F,x, $32:DC6F ADC $DC17,x, $32:DC8B LDA $DC1F,x and 2 more; 6 tables, each to the next table; emulator reads 41 of 48 bytes
 DATA_32DC17:
 ; data, 8 bytes (extent guessed); from read at $32DC6F
   incbin "!baserom":$195C17..$195C1F    ; $32DC17-$32DC1E (8 bytes)
@@ -11859,7 +12081,8 @@ SMW_Spr9A_State_01:
   BRA SMW_Spr9A_NextStateTimerA         ; $32DD09
 CODE_32DD0B:
   RTS                                   ; $32DD0B
-  incbin "!baserom":$195D0C..$195D0E    ; $32DD0C-$32DD0D (2 bytes)
+DATA_32DD0C:
+  incbin "!baserom":$195D0C..$195D0E    ; $32DD0C-$32DD0D (2 bytes)  read at $32:DD16 LDA $DD0C,y; table; emulator reads every byte
 SMW_Spr9A_State_02:
   LDA.w $1558,x                         ; $32DD0E
   BNE CODE_32DD45                       ; $32DD11
@@ -11959,7 +12182,7 @@ CODE_32DDC5:
   RTS                                   ; $32DDC5
 DATA_32DDC6:
 ; data, 48 bytes (extent guessed); from read at $32DE68
-  incbin "!baserom":$195DC6..$195DF6    ; $32DDC6-$32DDF5 (48 bytes)
+  incbin "!baserom":$195DC6..$195DF6    ; $32DDC6-$32DDF5 (48 bytes)  read at $32:DE68 ADC $DDC6,x, $32:DE72 ADC $DDF6,x, $32:DE78 LDA $DE0E,x, $32:DE90 LDA $DE26,x; 4 tables; emulator reads every table to its end
 DATA_32DDF6:
 ; data, 24 bytes (extent guessed); from read at $32DE72
   incbin "!baserom":$195DF6..$195E0E    ; $32DDF6-$32DE0D (24 bytes)
@@ -12096,7 +12319,7 @@ CODE_32DF21:
   RTS                                   ; $32DF21
 DATA_32DF22:
 ; data, 5 bytes (extent guessed); from read at $32DF54
-  incbin "!baserom":$195F22..$195F27    ; $32DF22-$32DF26 (5 bytes)
+  incbin "!baserom":$195F22..$195F27    ; $32DF22-$32DF26 (5 bytes)  read at $32:DF54 ADC $DF22,x, $32:DF5C ADC $DF27,x; 2 tables; emulator reads every byte
 DATA_32DF27:
 ; data, 5 bytes (extent guessed); from read at $32DF5C
   incbin "!baserom":$195F27..$195F2C    ; $32DF27-$32DF2B (5 bytes)
@@ -12227,7 +12450,7 @@ CODE_32E002:
   RTS                                   ; $32E007
 DATA_32E008:
 ; data, 3 bytes (extent guessed); from read at $32E045
-  incbin "!baserom":$196008..$19600B    ; $32E008-$32E00A (3 bytes)
+  incbin "!baserom":$196008..$19600B    ; $32E008-$32E00A (3 bytes)  read at $32:E045 LDA $E008,x; table; emulator reads every table to its end
 
 SMW_Spr99_Draw:
   JSR SMW_SprDrawWideTwoTiles           ; $32E00B  SMW_SprDrawWideTwoTiles with tile $CE
@@ -12480,7 +12703,7 @@ CODE_32E1F7:
   BRA CODE_32E17F                       ; $32E1F7
 DATA_32E1F9:
 ; data, 4 bytes (extent guessed); from read at $32E28A
-  incbin "!baserom":$1961F9..$1961FD    ; $32E1F9-$32E1FC (4 bytes)
+  incbin "!baserom":$1961F9..$1961FD    ; $32E1F9-$32E1FC (4 bytes)  read at $32:E28A LDA $E1F9,y, $32:E28F LDA $E1FD,y, $32:E2A1 LDA $E201,y, $32:E2A5 LDA $E211,y; 4 tables, each to the next table; emulator reads 12 of 28 bytes
 DATA_32E1FD:
 ; data, 4 bytes (extent guessed); from read at $32E28F
   incbin "!baserom":$1961FD..$196201    ; $32E1FD-$32E200 (4 bytes)
@@ -12626,7 +12849,7 @@ SMW_Spr90_MainBody:
   RTL                                   ; $32E30A
 DATA_32E30B:
 ; data, 2 bytes (extent guessed); from read at $32E322
-  incbin "!baserom":$19630B..$19630D    ; $32E30B-$32E30C (2 bytes)
+  incbin "!baserom":$19630B..$19630D    ; $32E30B-$32E30C (2 bytes)  read at $32:E322 LDA $E30B,y, $32:E338 ADC $E30D,y, $32:E33D CMP $E30F,y; 3 tables; emulator reads every table to its end
 DATA_32E30D:
 ; data, 2 bytes (extent guessed); from read at $32E338
   incbin "!baserom":$19630D..$19630F    ; $32E30D-$32E30E (2 bytes)
@@ -12667,7 +12890,7 @@ CODE_32E351:
   RTS                                   ; $32E351
 DATA_32E352:
 ; data, 16 bytes (extent guessed); from read at $32E3C9
-  incbin "!baserom":$196352..$196362    ; $32E352-$32E361 (16 bytes)
+  incbin "!baserom":$196352..$196362    ; $32E352-$32E361 (16 bytes)  read at $32:E3B6 LDA $E3A2,y, $32:E3BB LDA $E3A6,y, $32:E3C9 ADC $E352,x, $32:E3CD LDA $E392,x and 4 more; 7 tables; emulator reads every byte
 DATA_32E362:
 ; data, 16 bytes (extent guessed); from read at $32E3E4
   incbin "!baserom":$196362..$196372    ; $32E362-$32E371 (16 bytes)
@@ -12765,7 +12988,9 @@ SMW_Spr4C_Main:
   LDA.b $9D                             ; $32E423
   BNE CODE_32E462                       ; $32E425
   BRA CODE_32E42D                       ; $32E427
-  incbin "!baserom":$196429..$19642D    ; $32E429-$32E42C (4 bytes)
+
+SMW_Unref_Spr4C_SkippedJSL:
+  JSL SMW_Unref_SprFaceSpeedEntry       ; $32E429
 CODE_32E42D:
   LDY.b #$00                            ; $32E42D
   INC.w $1570,x                         ; $32E42F
@@ -13071,7 +13296,7 @@ CODE_32E63D:
   JMP SMW_FinishOAMWrite_Long_Near      ; $32E663
 DATA_32E666:
 ; data, 4 bytes (extent guessed); from read at $32E640
-  incbin "!baserom":$196666..$19666A    ; $32E666-$32E669 (4 bytes)
+  incbin "!baserom":$196666..$19666A    ; $32E666-$32E669 (4 bytes)  read at $32:E640 ADC $E666,x, $32:E64B LDA $E66A,x, $32:E651 LDA $E66E,x; 3 tables; emulator reads every byte
 DATA_32E66A:
 ; data, 4 bytes (extent guessed); from read at $32E64B
   incbin "!baserom":$19666A..$19666E    ; $32E66A-$32E66D (4 bytes)
@@ -13194,7 +13419,8 @@ DATA_32E747:
   dw SMW_Spr47_State_01                 ; $32E749  $C2 & 1
 CODE_32E74B:
   RTS                                   ; $32E74B
-  incbin "!baserom":$19674C..$19674E    ; $32E74C-$32E74D (2 bytes)
+DATA_32E74C:
+  incbin "!baserom":$19674C..$19674E    ; $32E74C-$32E74D (2 bytes)  read at $32:E751 LDA $E74C,y; table; emulator reads every byte
 SMW_Spr47_State_00:
   LDY.w $157C,x                         ; $32E74E
   LDA.w $E74C,y                         ; $32E751
@@ -13328,7 +13554,7 @@ SMW_Spr49_MainBody:
   RTL                                   ; $32E834
 DATA_32E835:
 ; data, 4 bytes (extent guessed); from read at $32E8A2
-  incbin "!baserom":$196835..$196839    ; $32E835-$32E838 (4 bytes)
+  incbin "!baserom":$196835..$196839    ; $32E835-$32E838 (4 bytes)  read at $32:E896 CMP $E839,y, $32:E8A2 LDA $E835,y, $32:E8BA LDA $E83D,y, $32:E8C0 LDA $E841,y; 4 tables; emulator reads every table to its end
 DATA_32E839:
 ; data, 4 bytes (extent guessed); from read at $32E896
   incbin "!baserom":$196839..$19683D    ; $32E839-$32E83C (4 bytes)
@@ -13740,7 +13966,7 @@ SMW_Spr71to73_MainBody:
   RTL                                   ; $32EB2E
 DATA_32EB2F:
 ; data, 2 bytes (extent guessed); from read at $32EB63
-  incbin "!baserom":$196B2F..$196B31    ; $32EB2F-$32EB30 (2 bytes)
+  incbin "!baserom":$196B2F..$196B31    ; $32EB2F-$32EB30 (2 bytes)  read at $32:EB63 LDA $EB2F,y; table; emulator reads every table to its end
 
 SMW_Spr71to73_Main:
   JSR SMW_Spr71to73_Draw                ; $32EB31
@@ -13790,7 +14016,8 @@ DATA_32EB83:
   dw SMW_Spr71to73_State_00             ; $32EB83
   dw SMW_Spr71to73_State_01             ; $32EB85
   dw SMW_Spr71to73_State_02             ; $32EB87
-  incbin "!baserom":$196B89..$196B8D    ; $32EB89-$32EB8C (4 bytes)
+DATA_32EB89:
+  incbin "!baserom":$196B89..$196B8D    ; $32EB89-$32EB8C (4 bytes)  read at $32:EB9A CMP $EB89,y, $32:EBA0 ADC $EB8B,y, $32:EBEA LDA $EB89,y; 2 tables; emulator reads every byte
 SMW_Spr71to73_State_00:
   LDA.b $13                             ; $32EB8D
   AND.b #$00                            ; $32EB8F
@@ -13934,7 +14161,7 @@ CODE_32ECF7:
   BRA CODE_32ED44                       ; $32ED37
 DATA_32ED39:
 ; data, 2 bytes (extent guessed); from read at $32ED33
-  incbin "!baserom":$196D39..$196D3B    ; $32ED39-$32ED3A (2 bytes)
+  incbin "!baserom":$196D39..$196D3B    ; $32ED39-$32ED3A (2 bytes)  read at $32:ED33 LDA $ED39,y; table; emulator reads every byte
 CODE_32ED3B:
   LDA.b $9E,x                           ; $32ED3B
   CMP.b #$72                            ; $32ED3D
@@ -13980,7 +14207,7 @@ CODE_32ED5F:
   JMP SMW_FinishOAMWrite_Long_Near      ; $32ED7C
 DATA_32ED7F:
 ; data, 3 bytes (extent guessed); from read at $32EDB0
-  incbin "!baserom":$196D7F..$196D82    ; $32ED7F-$32ED81 (3 bytes)
+  incbin "!baserom":$196D7F..$196D82    ; $32ED7F-$32ED81 (3 bytes)  read at $32:EDB0 LDA $ED7F,x; table; emulator reads every byte
 
 SMW_Spr61_InitBody:
   PHB                                   ; $32ED82  spawns more sprite $61 copies beside it
@@ -14154,7 +14381,7 @@ SMW_Spr6A_MainBody:
   RTL                                   ; $32EEB0
 DATA_32EEB1:
 ; data, 2 bytes (extent guessed); from read at $32EF0D
-  incbin "!baserom":$196EB1..$196EB3    ; $32EEB1-$32EEB2 (2 bytes)
+  incbin "!baserom":$196EB1..$196EB3    ; $32EEB1-$32EEB2 (2 bytes)  read at $32:EF07 CMP $EEB3,y, $32:EF0D ADC $EEB1,y; 2 tables; emulator reads every byte
 DATA_32EEB3:
 ; data, 2 bytes (extent guessed); from read at $32EF07
   incbin "!baserom":$196EB3..$196EB5    ; $32EEB3-$32EEB4 (2 bytes)
@@ -14367,7 +14594,7 @@ SMW_Spr86_MainBody:
   RTL                                   ; $32F030
 DATA_32F031:
 ; data, 4 bytes (extent guessed); from read at $32F090
-  incbin "!baserom":$197031..$197035    ; $32F031-$32F034 (4 bytes)
+  incbin "!baserom":$197031..$197035    ; $32F031-$32F034 (4 bytes)  read at $32:F090 LDA $F031,y; table; emulator reads every byte
 
 SMW_Spr86_Main:
   JSR SMW_Spr86_SetHistoryPointer       ; $32F035
@@ -14474,7 +14701,7 @@ SMW_Spr86_ShiftHistory:
   RTS                                   ; $32F102
 DATA_32F103:
 ; data, 5 bytes (extent guessed); from read at $32F141
-  incbin "!baserom":$197103..$197108    ; $32F103-$32F107 (5 bytes)
+  incbin "!baserom":$197103..$197108    ; $32F103-$32F107 (5 bytes)  read at $32:F141 LDY $F103,x, $32:F165 SBC $F108,x, $32:F175 LDA $F10C,x; 3 tables; emulator reads every byte
 DATA_32F108:
 ; data, 4 bytes (extent guessed); from read at $32F165
   incbin "!baserom":$197108..$19710C    ; $32F108-$32F10B (4 bytes)
@@ -14725,7 +14952,7 @@ CODE_32F2D2:
   RTS                                   ; $32F2D2
 DATA_32F2D3:
 ; data, 2 bytes (extent guessed); from read at $32F1D3
-  incbin "!baserom":$1972D3..$1972D5    ; $32F2D3-$32F2D4 (2 bytes)
+  incbin "!baserom":$1972D3..$1972D5    ; $32F2D3-$32F2D4 (2 bytes)  read at $32:F1B0 ADC $F2D5,x, $32:F1D3 ADC $F2D3,x; 2 tables; emulator reads every byte
 DATA_32F2D5:
 ; data, 2 bytes (extent guessed); from read at $32F1B0
   incbin "!baserom":$1972D5..$1972D7    ; $32F2D5-$32F2D6 (2 bytes)
@@ -14867,7 +15094,7 @@ CODE_32F3CE:
   RTS                                   ; $32F3DA
 DATA_32F3DB:
 ; data, 5 bytes (extent guessed); from read at $32F416
-  incbin "!baserom":$1973DB..$1973E0    ; $32F3DB-$32F3DF (5 bytes)
+  incbin "!baserom":$1973DB..$1973E0    ; $32F3DB-$32F3DF (5 bytes)  read at $32:F3EE LDA $F3E2,y, $32:F3F4 ORA $F3E0,y, $32:F3FD LDA $F3E6,y, $32:F416 LDA $F3DB,x; 4 tables; emulator reads every table to its end
 DATA_32F3E0:
 ; data, 2 bytes (extent guessed); from read at $32F3F4
   incbin "!baserom":$1973E0..$1973E2    ; $32F3E0-$32F3E1 (2 bytes)
@@ -14950,7 +15177,7 @@ CODE_32F462:
   RTS                                   ; $32F462
 DATA_32F463:
 ; data, 25 bytes (extent guessed); from read at $32F488
-  incbin "!baserom":$197463..$19747C    ; $32F463-$32F47B (25 bytes)
+  incbin "!baserom":$197463..$19747C    ; $32F463-$32F47B (25 bytes)  read at $32:F488 LDA $F463,y; table; emulator reads every byte
 
 SMW_Spr8B_Draw:
   LDA.b $14                             ; $32F47C  frame $151C advanced every 16 frames
@@ -15014,7 +15241,7 @@ CODE_32F4E6:
   RTS                                   ; $32F4E6
 DATA_32F4E7:
 ; data, 2 bytes (extent guessed); from read at $32F51C
-  incbin "!baserom":$1974E7..$1974E9    ; $32F4E7-$32F4E8 (2 bytes)
+  incbin "!baserom":$1974E7..$1974E9    ; $32F4E7-$32F4E8 (2 bytes)  read at $32:F488 LDA $F463,y, $32:F51C LDA $F4E7,x, $32:F522 LDA $F4E9,x; 2 tables; emulator reads every byte
 DATA_32F4E9:
 ; data, 2 bytes (extent guessed); from read at $32F522
   incbin "!baserom":$1974E9..$1974EB    ; $32F4E9-$32F4EA (2 bytes)
@@ -15134,7 +15361,7 @@ SMW_Spr8D_MainBody:
   RTL                                   ; $32F59D
 DATA_32F59E:
 ; data, 10 bytes (extent guessed); from read at $32F5DC
-  incbin "!baserom":$19759E..$1975A8    ; $32F59E-$32F5A7 (10 bytes)
+  incbin "!baserom":$19759E..$1975A8    ; $32F59E-$32F5A7 (10 bytes)  read at $32:F5DC LDA $F59E,x, $32:F5E4 LDA $F5A8,x, $32:F5F2 LDA $F5B2,x, $32:F5F8 LDA $F5BC,x and 1 more; 5 tables; emulator reads every byte
 DATA_32F5A8:
 ; data, 10 bytes (extent guessed); from read at $32F5E4
   incbin "!baserom":$1975A8..$1975B2    ; $32F5A8-$32F5B1 (10 bytes)
@@ -15192,7 +15419,7 @@ CODE_32F618:
   RTS                                   ; $32F618
 DATA_32F619:
 ; data, 8 bytes (extent guessed); from read at $32F640
-  incbin "!baserom":$197619..$197621    ; $32F619-$32F620 (8 bytes)
+  incbin "!baserom":$197619..$197621    ; $32F619-$32F620 (8 bytes)  read at $32:F640 ADC $F619,x, $32:F649 ADC $F621,x, $32:F64F LDA $F629,x, $32:F655 LDA $F631,x; 4 tables; emulator reads every byte
 DATA_32F621:
 ; data, 8 bytes (extent guessed); from read at $32F649
   incbin "!baserom":$197621..$197629    ; $32F621-$32F628 (8 bytes)
@@ -15267,7 +15494,7 @@ CODE_32F69A:
   RTS                                   ; $32F69F
 DATA_32F6A0:
 ; data, 12 bytes (extent guessed); from read at $32F6BF
-  incbin "!baserom":$1976A0..$1976AC    ; $32F6A0-$32F6AB (12 bytes)
+  incbin "!baserom":$1976A0..$1976AC    ; $32F6A0-$32F6AB (12 bytes)  read at $32:F6BF ADC $F6A0,x, $32:F6CE ADC $F6AC,x; 2 tables; emulator reads every byte
 DATA_32F6AC:
 ; data, 12 bytes (extent guessed); from read at $32F6CE
   incbin "!baserom":$1976AC..$1976B8    ; $32F6AC-$32F6B7 (12 bytes)
@@ -15309,7 +15536,7 @@ CODE_32F6BC:
   RTS                                   ; $32F6F0
 DATA_32F6F1:
 ; data, 32 bytes (extent guessed); from read at $32F7A0
-  incbin "!baserom":$1976F1..$197711    ; $32F6F1-$32F710 (32 bytes)
+  incbin "!baserom":$1976F1..$197711    ; $32F6F1-$32F710 (32 bytes)  read at $32:F777 LDA $F749,y, $32:F78E LDY $F741,x, $32:F7A0 ADC $F6F1,x, $32:F7A6 LDA $F721,x and 6 more; 6 tables, each to the next table; emulator reads 42 of 104 bytes
 DATA_32F711:
 ; data, 8 bytes (extent guessed); from read at $32F7B1
   incbin "!baserom":$197711..$197719    ; $32F711-$32F718 (8 bytes)
@@ -15564,7 +15791,8 @@ CODE_32F8F6:
   JSR SMW_DrawClusterSprTile            ; $32F8F8
 CODE_32F8FB:
   RTS                                   ; $32F8FB
-  incbin "!baserom":$1978FC..$19791C    ; $32F8FC-$32F91B (32 bytes)
+DATA_32F8FC:
+  incbin "!baserom":$1978FC..$19791C    ; $32F8FC-$32F91B (32 bytes)  $F8FC/$F904: 8 each, X = tile | $185E (0-7) at $32:F972/$F97D; $F90C: 16 entries, Y = $0F4A>>3 at $32:F92C
 SMW_ClusterSpr_06:
   LDA.w $0F4A,x                         ; $32F91C
   BEQ CODE_32F93C                       ; $32F91F
@@ -15689,7 +15917,8 @@ CODE_32F9FE:
   RTS                                   ; $32F9FE
 CODE_32F9FF:
   JMP SMW_KnockMarioOffYoshi            ; $32F9FF
-  incbin "!baserom":$197A02..$197A16    ; $32FA02-$32FA15 (20 bytes)
+DATA_32FA02:
+  incbin "!baserom":$197A02..$197A16    ; $32FA02-$32FA15 (20 bytes)  read at $32:FA23 AND $FA02,y, $32:FA2B LDY $FA0A,x, $32:FA48 LDA $FA0E,x, $32:FA4E LDA $FA12,x; 4 tables, each to the next table; not read in the emulator runs
 SMW_ClusterSpr_05:
   LDA.b $9D                             ; $32FA16
   BNE CODE_32FA2B                       ; $32FA18
@@ -15742,7 +15971,8 @@ CODE_32FA2B:
   STA.w $049B                           ; $32FA80
 CODE_32FA83:
   RTS                                   ; $32FA83
-  incbin "!baserom":$197A84..$197A98    ; $32FA84-$32FA97 (20 bytes)
+DATA_32FA84:
+  incbin "!baserom":$197A84..$197A98    ; $32FA84-$32FA97 (20 bytes)  10 words, read at $32:FAF6/$FAFF with X = $0F72*2
 SMW_ClusterSpr_04:
   LDY.w $0F86,x                         ; $32FA98
   LDA.w $0FBA,y                         ; $32FA9B
@@ -16284,7 +16514,11 @@ CODE_32FEB0:
   JSR SMW_ClusterSprHurtMario           ; $32FEC1
 CODE_32FEC4:
   RTS                                   ; $32FEC4
-  incbin "!baserom":$197EC5..$197F6C    ; $32FEC5-$32FF6B (167 bytes)
+DATA_32FEC5:
+  incbin "!baserom":$197EC5..$197ECD    ; $32FEC5-$32FECC (8 bytes)  two pairs of words added to the camera position at $32:FEEC/$32:FEFA/$32:FF2A/$32:FF38 (ADC $FEC9,y / $FECB,y / $FEC5,y / $FEC7,y, Y = 0 or 2), used by the unreferenced code that follows
+  incbin "!baserom":$197ECD..$197F50    ; $32FECD-$32FF4F (131 bytes)
+DATA_32FF50:
+  incbin "!baserom":$197F50..$197F6C    ; $32FF50-$32FF6B (28 bytes)  OAM slot per cluster sprite, read at $32:F943 (Y = X*2), $32:FCCD/$FCD9/$FD4A (X = cluster slot); ends at the bank's end of code
 
 SMW_ClusterSprSpawnScore:
   JSL SMW_FindScoreSpriteSlot           ; $32FF6C  score sprite type $0D above the cluster sprite

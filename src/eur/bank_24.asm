@@ -487,20 +487,23 @@ SMB3_UnrefLayout_24B17C:
   incbin "!baserom":$12317C..$123215    ; $24B17C-$24B214 (153 bytes)
 SMB3_UnrefLayout_24B215:
   incbin "!baserom":$123215..$123258    ; $24B215-$24B257 (67 bytes)
-  incbin "!baserom":$123258..$123266    ; $24B258-$24B265 (14 bytes)
+SMB3_UnrefLayout_24B258:
+  incbin "!baserom":$123258..$123266    ; $24B258-$24B265 (14 bytes)  header only and $FF
 LEVEL_24B266:
 ; level, 483 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$123266..$123449    ; $24B266-$24B448 (483 bytes)
 SMB3_UnrefLayout_24B449:
   incbin "!baserom":$123449..$12348C    ; $24B449-$24B48B (67 bytes)
-  incbin "!baserom":$12348C..$12349A    ; $24B48C-$24B499 (14 bytes)
+SMB3_UnrefLayout_24B48C:
+  incbin "!baserom":$12348C..$12349A    ; $24B48C-$24B499 (14 bytes)  header only and $FF
 LEVEL_24B49A:
 ; level, 781 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$12349A..$1237A7    ; $24B49A-$24B7A6 (781 bytes)
 LEVEL_24B7A7:
 ; level, 41 bytes (exact); from SMB3 level layout (tileset 3)
   incbin "!baserom":$1237A7..$1237D0    ; $24B7A7-$24B7CF (41 bytes)
-  incbin "!baserom":$1237D0..$1237DE    ; $24B7D0-$24B7DD (14 bytes)
+SMB3_UnrefLayout_24B7D0:
+  incbin "!baserom":$1237D0..$1237DE    ; $24B7D0-$24B7DD (14 bytes)  header only and $FF
 LEVEL_24B7DE:
 ; level, 690 bytes (exact); from SMB3 level layout (tileset 14)
   incbin "!baserom":$1237DE..$123A90    ; $24B7DE-$24BA8F (690 bytes)
@@ -1220,7 +1223,8 @@ SMB3_UnrefLayout_24F2C0:
 LEVEL_24F34C:
 ; level, 218 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$12734C..$127426    ; $24F34C-$24F425 (218 bytes)
-  incbin "!baserom":$127426..$127434    ; $24F426-$24F433 (14 bytes)
+SMB3_UnrefLayout_24F426:
+  incbin "!baserom":$127426..$127434    ; $24F426-$24F433 (14 bytes)  header only and $FF
 LEVEL_24F434:
 ; level, 106 bytes (exact); from SMB3 level layout (tileset 12)
   incbin "!baserom":$127434..$12749E    ; $24F434-$24F49D (106 bytes)

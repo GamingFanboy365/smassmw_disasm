@@ -32,7 +32,7 @@ SMBLL_InitPPUAndLoadSavedWorld:
   CLC                                   ; $0E8028
   ADC.l $700009                         ; $0E8029
   TAX                                   ; $0E802D
-  LDA.l DATA_0FE06D,x                   ; $0E802E
+  LDA.l SMBLL_WorldLevelAreaNumbers,x   ; $0E802E
   STA.l $700009                         ; $0E8032
   STA.l $7FFB02                         ; $0E8036
   STA.w $0760                           ; $0E803A
@@ -404,7 +404,7 @@ SMBLL_UpdateWaveScrollTable:
 CODE_0E8359:
   LDX.b $F3                             ; $0E8359
   SEP.b #$20                            ; $0E835B
-  LDA.l DATA_0E83D8,x                   ; $0E835D
+  LDA.l SMBLL_WaveScrollSine,x          ; $0E835D
   CLC                                   ; $0E8361
   ROL                                   ; $0E8362
   ROL                                   ; $0E8363
@@ -462,9 +462,9 @@ CODE_0E83B8:
   SEP.b #$20                            ; $0E83D4
   PLB                                   ; $0E83D6
   RTL                                   ; $0E83D7
-DATA_0E83D8:
+SMBLL_WaveScrollSine:
 ; data, 1 bytes (extent guessed); from read at $0E835D
-  incbin "!baserom":$0703D8..$0703D9    ; $0E83D8-$0E83D8 (1 bytes)
+  incbin "!baserom":$0703D8..$0703D9    ; $0E83D8-$0E83D8 (1 bytes)  LL copy of SMB1_WaveScrollSine; read at $0E:835D/$0E:8368
 DATA_0E83D9:
 ; data, 511 bytes (extent guessed); from read at $0E8368
   incbin "!baserom":$0703D9..$0705D8    ; $0E83D9-$0E85D7 (511 bytes)
@@ -648,7 +648,10 @@ CODE_0E8720:
   ADC.b #$80                            ; $0E8728
   STA.b $F4                             ; $0E872A
   RTS                                   ; $0E872C
-  incbin "!baserom":$07072D..$070779    ; $0E872D-$0E8778 (76 bytes)
+SMBLL_TileListAt0EF4A:
+  incbin "!baserom":$07072D..$070753    ; $0E872D-$0E8752 (38 bytes)  stripe list (2 rows of 4 tiles, $FFFF end) selected through the pointer at $0E:8779 when $0EE6 is even, copied at $0E:879B
+SMBLL_TileListAt0EF4B:
+  incbin "!baserom":$070753..$070779    ; $0E8753-$0E8778 (38 bytes)  the odd-$0EE6 list (pointer $0E:877B); the emulator read all 38 bytes
 DATA_0E8779:
 ; data, 4 bytes (extent guessed); from read at $0E8790
   incbin "!baserom":$070779..$07077D    ; $0E8779-$0E877C (4 bytes)
@@ -966,7 +969,8 @@ CODE_0E89D4:
   JSL SMBLL_RenderUnderPart_Long        ; $0E89D6
   PLB                                   ; $0E89DA
   RTL                                   ; $0E89DB
-  incbin "!baserom":$0709DC..$070A4A    ; $0E89DC-$0E8A49 (110 bytes)
+SMBLL_CastleObjectMetatiles:
+  incbin "!baserom":$0709DC..$070A4A    ; $0E89DC-$0E8A49 (110 bytes)  LL copy of SMB1_CastleObjectMetatiles; read at $0E:8A66
 SMBLL_CastleObject:
   JSR SMBLL_GetLrgObjAttrib_Row0F       ; $0E8A4A  row-$0F object $20 (= SMB1_CastleObject)
   STY.b $07                             ; $0E8A4D
@@ -1110,7 +1114,10 @@ CODE_0E8B39:
 CODE_0E8B46:
   PLB                                   ; $0E8B46
   RTL                                   ; $0E8B47
-  incbin "!baserom":$070B48..$070B5A    ; $0E8B48-$0E8B59 (18 bytes)
+SMBLL_StaircaseHeights:
+  incbin "!baserom":$070B48..$070B51    ; $0E8B48-$0E8B50 (9 bytes)  LL copy of SMB1_StaircaseHeights; read at $0E:8B36/$0E:8B41/$0E:8B71
+SMBLL_StaircaseRows:
+  incbin "!baserom":$070B51..$070B5A    ; $0E8B51-$0E8B59 (9 bytes)  LL copy of SMB1_StaircaseRows; read at $0E:8B6E
 SMBLL_StaircaseObject:
   JSR SMBLL_GetLrgObjAttrib_Row0F       ; $0E8B5A  object $30: $0734 step counter, metatile $64 heights from $9009/$9012
   JSL SMBLL_ChkLrgObjFixedLength_Long   ; $0E8B5D
@@ -2422,11 +2429,11 @@ SMBLL_FindAreaPointer:
   LDY.b #$00                            ; $0EC384
   STY.w $075F                           ; $0EC386
 CODE_0EC389:
-  LDA.w DATA_0EC499,y                   ; $0EC389
+  LDA.w SMBLL_WorldAreaOffsets,y        ; $0EC389
   CLC                                   ; $0EC38C
   ADC.w $0760                           ; $0EC38D
   TAY                                   ; $0EC390
-  LDA.w DATA_0EC4A6,y                   ; $0EC391
+  LDA.w SMBLL_AreaPointerBytes,y        ; $0EC391
   PLB                                   ; $0EC394
   RTL                                   ; $0EC395
 
@@ -2484,7 +2491,7 @@ CODE_0EC3E0:
   AND.b #$1F                            ; $0EC3E3
   JSR SMBLL_RemapLetterWorldArea        ; $0EC3E5
   STA.w $074F                           ; $0EC3E8
-  LDA.w DATA_0EC4EC,y                   ; $0EC3EB
+  LDA.w SMBLL_AreaTypeOffsets,y         ; $0EC3EB
   CLC                                   ; $0EC3EE
   ADC.w $074F                           ; $0EC3EF
   TAY                                   ; $0EC3F2
@@ -2584,18 +2591,18 @@ CODE_0EC493:
   STA.w $0236                           ; $0EC495
 CODE_0EC498:
   RTS                                   ; $0EC498
-DATA_0EC499:
+SMBLL_WorldAreaOffsets:
 ; data, 13 bytes (extent guessed); from read at $0DE5E0
-  incbin "!baserom":$074499..$0744A6    ; $0EC499-$0EC4A5 (13 bytes)
-DATA_0EC4A6:
+  incbin "!baserom":$074499..$0744A6    ; $0EC499-$0EC4A5 (13 bytes)  first area index per world (13 worlds), read at $0E:C389 and $0D:E5E0
+SMBLL_AreaPointerBytes:
 ; data, 58 bytes (extent guessed); from read at $0DE5E5
-  incbin "!baserom":$0744A6..$0744E0    ; $0EC4A6-$0EC4DF (58 bytes)
-DATA_0EC4E0:
+  incbin "!baserom":$0744A6..$0744E0    ; $0EC4A6-$0EC4DF (58 bytes)  read at $0E:C391 and $0D:E5E5 with X = world offset + area (max $39)
+SMBLL_LoopCmdAreaPointers:
 ; data, 12 bytes (extent guessed); from read at $0DC2DD
-  incbin "!baserom":$0744E0..$0744EC    ; $0EC4E0-$0EC4EB (12 bytes)
-DATA_0EC4EC:
+  incbin "!baserom":$0744E0..$0744EC    ; $0EC4E0-$0EC4EB (12 bytes)  read with LDA.l at $0D:C2DD with X = loop command index (0-11)
+SMBLL_AreaTypeOffsets:
 ; data, 4 bytes (extent guessed); from read at $0EC3EB
-  incbin "!baserom":$0744EC..$0744F0    ; $0EC4EC-$0EC4EF (4 bytes)
+  incbin "!baserom":$0744EC..$0744F0    ; $0EC4EC-$0EC4EF (4 bytes)  by area type, read at $0E:C3EB
 PTRS_0EC4F0:
 ; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC3F3
   incbin "!baserom":$0744F0..$074537    ; $0EC4F0-$0EC536 (71 bytes)
@@ -2611,7 +2618,17 @@ PTRS_0EC582:
 PTRS_0EC5C9:
 ; ptrtable, 71 bytes (exact); from LostLevels area pointer tables, read at $0EC412
   incbin "!baserom":$0745C9..$074610    ; $0EC5C9-$0EC60F (71 bytes)
-  incbin "!baserom":$074610..$074624    ; $0EC610-$0EC623 (20 bytes)
+SMBLL_Unref_HalfwayPagesAD:
+  incbin "!baserom":$074610..$074618    ; $0EC610-$0EC617 (8 bytes)  8 restart-page bytes copied over $9F64 by the unreferenced routine at $0E:C618 (the table at $0D:9F64 has zeros for world indices 8-12)
+
+SMBLL_Unref_PatchHalfwayPages:
+  LDY.b #$07                            ; $0EC618
+CODE_0EC61A:
+  LDA.w $C610,y                         ; $0EC61A
+  STA.w $9F64,y                         ; $0EC61D
+  DEY                                   ; $0EC620
+  BPL CODE_0EC61A                       ; $0EC621
+  RTS                                   ; $0EC623
 SPRLIST_0EC624:
 ; sprites, 31 bytes (exact); from LostLevels area table entry 0
   incbin "!baserom":$074624..$074643    ; $0EC624-$0EC642 (31 bytes)

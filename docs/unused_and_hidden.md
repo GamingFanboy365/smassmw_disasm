@@ -314,13 +314,92 @@ original" means the same bytes are in the original *Super Mario All-Stars*.
   `$33:D800`, `$35:D800`).
 
 **Candidates (no reader found, not marked unused)**
-* SMB2: palette-like `$14:B9DC`-`$14:BADF` and a cosine lead-in
-  `$14:D50D`-`$14:D58C` before the sine table.
-* SMB3: palette-like `$21:F069`-`$21:F842`; bonus-game-like data after
-  `$21:9649`.
+* SMB3: 64 palette-like bytes at `$21:F069`, 141 text-like bytes at `$21:BE62`,
+  and `$21:8616` (149 bytes). Most of the rest of the palette-like run and of the data after
+  the bonus-game layouts at `$21:9649` turned out to be read (message scenes and
+  bonus rooms; see the final data pass below).
+
+(SMB2's `$14:B9DC` and `$14:D50D`, earlier candidates, are now shown unused: see
+the final data pass.)
 
 (`$37:F9DB`-`$37:FBF2`, earlier a candidate, is SMW's line-guide path table:
 read through RAM pointers by `SMW_LineGuideGetSegment`.)
+
+## Unused content found in the final data pass
+
+The last pass classified the remaining small gaps. "Never ran" and "never read" mean
+the emulator's execute and read flags stayed clear over scripted play of every game
+(for SMB3 this time including both endings, the battle game, two-player battles,
+every bonus-room type and the king's rooms; for SMB1 and Lost Levels both endings;
+for SMW all 512 level numbers, cutscenes 1-8, the ending and a sprite-spawn run). The
+emulator runs were made on the USA ROM; EUR entries were found by content. Each item
+has a `code ..._Unref_...` and/or `unused` line in `config/*/70`-`74_*.cfg`, where the
+full list is.
+
+**Shell and Super Mario Bros. / The Lost Levels**
+* `$05:D1F6` (124 bytes, same in EUR; Lost Levels copy `$0F:DFF1`): a world/level
+  select that nothing calls. It returns at once while `$07B2` is 0; otherwise, every
+  8th frame, bit 6 of the joypad byte `$0FF4` steps the world (wrapping at 8) and
+  bit 7 the level (wrapping at 4), each press reloading `$07B2` with `$17`. It writes
+  both numbers into an 11-byte stripe (`$05:D2A6`) and sets the area number from
+  `$05:D272`. Read from the code; not run.
+* `$05:C9A5` (46 bytes): start from a saved level; unreferenced.
+* Small unreferenced helpers in bank `$03` with Lost Levels copies in `$0D`: draw
+  an enemy shifted in X (`$03:BE29`), place an enemy from a slot (`$03:C9FE`), and
+  OAM/scroll helpers (`$03:F326`, `$03:FF07`).
+* Endings: an ending sprite frame that is never selected (`$04:E957`, copy
+  `$00:D157`), an unreferenced graphics-queue routine (`$04:DDC3`) and a flipped
+  2×2 draw routine (`$04:F6A4`, copy `$00:DEA4`).
+* Lost Levels `$0D:9A77` (607 bytes): an old continue/game-over screen and a
+  routine that swaps NES-style player physics, with their tables; `$0E:C610` (20
+  bytes): a halfway-page patch, next to a halfway table (`$0D:9F64`) whose entries
+  for worlds 9-13 are zero; `$0F:F301`: an unused row of wind speeds.
+* Shell: an alternate save-checksum entry (`$00:91B7`), state-table slots past the
+  11 that are indexed (`$00:888C`), and 72 bytes of screen-setup data never read
+  (`$00:88BB`).
+
+**Super Mario Bros. 2**
+* `$13:8D74` (199 bytes): a level select that nothing calls. Button bits `$10`/`$20`
+  of `$FC` step the level (`$0533`, within the world's range from `$11:C9B4`) and the
+  world (`$0635`, wrapping at 7), then redraw the digits.
+* 23 more unreferenced routines, among them save/restore routines for the three
+  background layers (`$14:EA75`, `$13:F572`, `$15:8572`) and an upload of a world
+  tilemap (`$14:D97C`). `$13:904E` copies 256 bytes from `$14:C563` to RAM `$14BB`.
+* Data nothing reads: spare palette rows (`$14:B9DC`, 260 bytes), the cosine lead-in
+  before the sine table (`$14:D50D`, 128 bytes; its only reader indexes upward from
+  `$D58D`), stream-2 area data no pointer reaches (`$13:A16D`), and three bank-`$11`
+  blocks (`$11:BBF6`, `$11:C9BC`, `$11:CEC0` with an orphaned 4-word pointer list).
+
+**Super Mario Bros. 3**
+* 53 unreferenced routines (about 4.6 KB), the largest a 780-byte set of world-map
+  spiral routines (`$29:E2F2`-`$29:E5FD`), plus seven small tables only they read.
+* An unreferenced level layout, `$25:9382` (326 bytes), which links to the alternate
+  area `$25:E33F`, and eleven empty 14-byte layouts in banks `$24`-`$26`.
+* 55 enemy lists in bank `$27` that no level uses; the only pointer to any of them
+  (`$27:F705`) is in the dead layout `$25:9382`.
+* In-level player tiles (`$2E`, `$3E`, `$3F`): 52 runs that no frame of Mario or
+  Luigi, in any form, reaches; most are copies of an "X" placeholder tile. One frame
+  (`$BC` = `$30`) has the slot byte `$A8`, which indexes past the offset table at
+  `$21:8A8F`; by the tables, its transfer takes the first 10 bytes of ten of these runs.
+* `$3C`: unused palette blocks at `$8C40` (448 bytes) and `$A200` (416 bytes).
+* EUR only: a 448-byte stripe body at `$22:F44F` (header at `$22:F44A`), read in
+  the EUR game; USA has `$FF` there.
+
+**Super Mario World**
+* Unreferenced routines: clear all sprite slots (`$30:FA10`), Yoshi walking in from
+  the left (`$30:FC23`), an init for a raised goal tape (`$31:C062`), set a Map16
+  tile at a sprite (`$32:B9A4`), aim at a sprite's Y (`$32:D2C7`), test an overworld
+  event bit (`$35:B363`), two scroll routines in no scroll table (`$35:BD7B`,
+  `$35:C1AE`), and a cluster-sprite offscreen check (`$32:FECD`).
+* Code an existing `BRA` always skips: `$32:B9FE`, `$32:D0EA`, and `$32:E429` with
+  the alternate entry it calls at `$32:C0CF`.
+* Five sprite lists in bank `$37` (`$37:D7EA`-`$37:D8A1`, 169 bytes) that no level's
+  sprite pointer selects.
+* A second status-bar stripe template (`$35:B7D4`) whose copy routine is only ever
+  called with X = 0; 40 tile words at `$30:8C3D` and a copy at `$35:DBD2`.
+
+**Shared graphics**
+* `$49:F800` (2 KB): two solid tiles repeated; the shell sends only `$49:8000`-`$D7FF`.
 
 ## Oddities
 

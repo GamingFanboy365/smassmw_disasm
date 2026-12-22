@@ -593,7 +593,8 @@ LEVEL_269197:
 LEVEL_269318:
 ; level, 84 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$131318..$13136C    ; $269318-$26936B (84 bytes)
-  incbin "!baserom":$13136C..$13137A    ; $26936C-$269379 (14 bytes)
+SMB3_UnrefLayout_26936C:
+  incbin "!baserom":$13136C..$13137A    ; $26936C-$269379 (14 bytes)  header only and $FF
 LEVEL_26937A:
 ; level, 220 bytes (exact); from SMB3 level layout (tileset 2)
   incbin "!baserom":$13137A..$131456    ; $26937A-$269455 (220 bytes)
@@ -1788,7 +1789,9 @@ LEVEL_26C8F6:
 LEVEL_26C92B:
 ; level, 53 bytes (exact); from SMB3 level layout (tileset 10)
   incbin "!baserom":$13492B..$134960    ; $26C92B-$26C95F (53 bytes)
-  incbin "!baserom":$134960..$134A00    ; $26C960-$26C9FF (160 bytes)
+  incbin "!baserom":$134960..$13496C    ; $26C960-$26C96B (12 bytes)
+DATA_26C96C:
+  incbin "!baserom":$13496C..$134A00    ; $26C96C-$26C9FF (148 bytes)  $FF filler up to the code at $26:CA00; nothing reads it
 
 SMB3_BattleMode_CheckCardSets:
   JSR SMB3_BattleMode_UpdateCardBonuses ; $26CA00  per player: three cards $1D9C-$1D9E (+$23) -> sound/bonus from $26:EC59/$26:EC61/$26:EC69, lives $0736,x
@@ -2221,7 +2224,59 @@ CODE_26CD28:
   ASL                                   ; $26CD2B
   STA.b $01                             ; $26CD2C
   RTS                                   ; $26CD2E
-  incbin "!baserom":$134D2F..$134D8E    ; $26CD2F-$26CD8D (95 bytes)
+
+SMB3_Unref_ShuffleSlots:
+  LDX.b #$0D                            ; $26CD2F  random order of 5 slots via $25:F805, tables $26:EC94?/$26:ECA2?
+CODE_26CD31:
+  TXA                                   ; $26CD31
+  STA.b $00,x                           ; $26CD32
+  DEX                                   ; $26CD34
+  BPL CODE_26CD31                       ; $26CD35
+  LDA.b #$FF                            ; $26CD37
+  STA.b $0E                             ; $26CD39
+  STA.b $0F                             ; $26CD3B
+  LDX.b #$04                            ; $26CD3D
+CODE_26CD3F:
+  JSR CODE_26CD5D                       ; $26CD3F
+  TAY                                   ; $26CD42
+  LDA.w $EC94,y                         ; $26CD43
+  STA.w $1824,x                         ; $26CD46
+  LDA.w $ECA2,y                         ; $26CD49
+  STA.w $1813,x                         ; $26CD4C
+  LDA.b #$01                            ; $26CD4F
+  STA.w $1802,x                         ; $26CD51
+  LDA.b #$0B                            ; $26CD54
+  STA.w $18BB,x                         ; $26CD56
+  DEX                                   ; $26CD59
+  BPL CODE_26CD3F                       ; $26CD5A
+  RTS                                   ; $26CD5C
+
+CODE_26CD5D:
+  JSL SMB3_2P_Random                    ; $26CD5D
+  AND.b #$0F                            ; $26CD61
+  TAY                                   ; $26CD63
+  LDA.w $0000,y                         ; $26CD64
+  BMI CODE_26CD5D                       ; $26CD67
+  PHA                                   ; $26CD69
+  LDA.b #$FF                            ; $26CD6A
+  STA.w $0000,y                         ; $26CD6C
+  PLA                                   ; $26CD6F
+  RTS                                   ; $26CD70
+
+SMB3_Unref_InitSlots1802:
+  LDX.b #$04                            ; $26CD71  5 slots from $26:ECB0?/$26:ED39, JSR $26:DD44
+CODE_26CD73:
+  INC.w $1802,x                         ; $26CD73
+  LDA.b #$0B                            ; $26CD76
+  STA.w $18BB,x                         ; $26CD78
+  LDA.w $ECB5,x                         ; $26CD7B
+  STA.w $1813,x                         ; $26CD7E
+  LDA.w $ECB0,x                         ; $26CD81
+  STA.w $1824,x                         ; $26CD84
+  JSR SMB3_BattleMode_ClearObjectState  ; $26CD87
+  DEX                                   ; $26CD8A
+  BPL CODE_26CD73                       ; $26CD8B
+  RTS                                   ; $26CD8D
 SMB3_BattleMode_Play:
   JSR SMB3_BattleMode_DrawCards         ; $26CD8E  per-frame list of updates
   JSR SMB3_BattleMode_CheckCardSets     ; $26CD91
@@ -3492,7 +3547,47 @@ SMB3_BattleMode_CheckBumpSpot1A36:
   STA.w $1A37                           ; $26D798
 CODE_26D79B:
   RTS                                   ; $26D79B
-  incbin "!baserom":$13579C..$1357F1    ; $26D79C-$26D7F0 (85 bytes)
+
+SMB3_Unref_StripeFrom02:
+  LDY.w $1600                           ; $26D79C  two-row stripe at VRAM from $02 (tiles $18FF/$1CFF)
+  LDA.b #$08                            ; $26D79F
+  STA.b $03                             ; $26D7A1
+  LDA.b $02                             ; $26D7A3
+  AND.b #$F0                            ; $26D7A5
+  ASL                                   ; $26D7A7
+  ROL.b $03                             ; $26D7A8
+  ASL                                   ; $26D7AA
+  ROL.b $03                             ; $26D7AB
+  STA.b $04                             ; $26D7AD
+  LDA.b $02                             ; $26D7AF
+  ASL                                   ; $26D7B1
+  AND.b #$1F                            ; $26D7B2
+  CLC                                   ; $26D7B4
+  ADC.b $04                             ; $26D7B5
+  STA.w $1603,y                         ; $26D7B7
+  CLC                                   ; $26D7BA
+  ADC.b #$20                            ; $26D7BB
+  STA.w $1609,y                         ; $26D7BD
+  LDA.b $03                             ; $26D7C0
+  AND.b #$DF                            ; $26D7C2
+  STA.w $1602,y                         ; $26D7C4
+  STA.w $1608,y                         ; $26D7C7
+  REP.b #$20                            ; $26D7CA
+  LDA.w #$0240                          ; $26D7CC
+  STA.w $1604,y                         ; $26D7CF
+  STA.w $160A,y                         ; $26D7D2
+  LDA.w #$18FF                          ; $26D7D5
+  STA.w $1606,y                         ; $26D7D8
+  LDA.w #$1CFF                          ; $26D7DB
+  STA.w $160C,y                         ; $26D7DE
+  LDA.w #$FFFF                          ; $26D7E1
+  STA.w $160E,y                         ; $26D7E4
+  SEP.b #$20                            ; $26D7E7
+  TYA                                   ; $26D7E9
+  CLC                                   ; $26D7EA
+  ADC.b #$0C                            ; $26D7EB
+  STA.w $1600                           ; $26D7ED
+  RTS                                   ; $26D7F0
 
 SMB3_BattleMode_GetTileAt:
   LDA.b $01                             ; $26D7F1  tile at row $00, column $01 from $7E:2000 ($FE/$FF via $26:EC57); C = tile >= $1E9A[tile >> 6]
@@ -4255,7 +4350,9 @@ DATA_26DD9C:
 DATA_26DDA4:
 ; data, 54 bytes (extent guessed); from read at $26DD84
   incbin "!baserom":$135DA4..$135DAA    ; $26DDA4-$26DDA9 (6 bytes)  read at $26:DD84; emulator reads ($26:DD84) reach +5
-  incbin "!baserom":$135DAA..$135DDA    ; $26DDAA-$26DDD9 (48 bytes)
+DATA_26DDAA:
+  incbin "!baserom":$135DAA..$135DB2    ; $26DDAA-$26DDB1 (8 bytes)  read by $26:DD84 (emulator), $26:DDAA-$26:DDB1 [extent from the USA emulator run; same bytes and reading code here]
+  incbin "!baserom":$135DB2..$135DDA    ; $26DDB2-$26DDD9 (40 bytes)
 CODE_26DDDA:
   JSR CODE_26DE02                       ; $26DDDA
   TXA                                   ; $26DDDD
@@ -7780,7 +7877,11 @@ DATA_26F93E:
 DATA_26F94C:
 ; data, 107 bytes (extent guessed); from read at $26F380
   incbin "!baserom":$13794C..$137954    ; $26F94C-$26F953 (8 bytes)  read at $26:F380, $26:F42A; emulator reads ($26:F380) reach +7
-  incbin "!baserom":$137954..$1379B7    ; $26F954-$26F9B6 (99 bytes)
+DATA_26F954:
+  incbin "!baserom":$137954..$137967    ; $26F954-$26F966 (19 bytes)  read by $26:F586 (emulator), $26:F954-$26:F966
+  incbin "!baserom":$137967..$1379A3    ; $26F967-$26F9A2 (60 bytes)
+DATA_26F9A3:
+  incbin "!baserom":$1379A3..$1379B7    ; $26F9A3-$26F9B6 (20 bytes)  read by $26:F58B (emulator), $26:F9A3-$26:F9B6
 DATA_26F9B7:
 ; data, 14 bytes (extent guessed); from read at $26F44A
   incbin "!baserom":$1379B7..$1379C5    ; $26F9B7-$26F9C4 (14 bytes)

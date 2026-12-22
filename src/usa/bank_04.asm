@@ -265,18 +265,18 @@ CODE_048226:
   INC.w $160C                           ; $048236
   STA.w $2142                           ; $048239
   BRA CODE_0481BF                       ; $04823C
-DATA_04823E:
+SMB1_GradientColorStart:
 ; data, 8 bytes (extent guessed); from read at $04828D
-  incbin "!baserom":$02023E..$020246    ; $04823E-$048245 (8 bytes)
-DATA_048246:
+  incbin "!baserom":$02023E..$020246    ; $04823E-$048245 (8 bytes)  4 words (high bytes 0): start offset into the three 98-byte color tables, LDX at $04:828D with Y = gradient*2 (gradients 0-3; the emulator read all four)
+SMB1_GradientLineStart:
 ; data, 8 bytes (extent guessed); from read at $0482B0
-  incbin "!baserom":$020246..$02024E    ; $048246-$04824D (8 bytes)
-DATA_04824E:
+  incbin "!baserom":$020246..$02024E    ; $048246-$04824D (8 bytes)  4 words: start offset into the three 64-byte tables, LDX at $04:82B0 with the same Y
+SMB1_GradientColorCount:
 ; data, 8 bytes (extent guessed); from read at $048288
-  incbin "!baserom":$02024E..$020256    ; $04824E-$048255 (8 bytes)
-DATA_048256:
+  incbin "!baserom":$02024E..$020256    ; $04824E-$048255 (8 bytes)  4 words: entries copied by the loop at $04:8292 (CPY $01), all $31
+SMB1_GradientLineCount:
 ; data, 8 bytes (extent guessed); from read at $0482AB
-  incbin "!baserom":$020256..$02025E    ; $048256-$04825D (8 bytes)
+  incbin "!baserom":$020256..$02025E    ; $048256-$04825D (8 bytes)  4 words: entries copied by the loop at $04:82B5, all $10
 
 SMB1_InitGradientHDMA:
   STZ.w $420C                           ; $04825E  A = gradient index ($FF = none): fills $1520/$1560/$15A0 and $1400.. tables, indirect HDMA ch5-7 to COLDATA ($2132)
@@ -300,32 +300,32 @@ CODE_048280:
   ASL                                   ; $048285
   TAY                                   ; $048286
   PHY                                   ; $048287
-  LDA.w DATA_04824E,y                   ; $048288
+  LDA.w SMB1_GradientColorCount,y       ; $048288
   STA.b $01                             ; $04828B
-  LDX.w DATA_04823E,y                   ; $04828D
+  LDX.w SMB1_GradientColorStart,y       ; $04828D
   LDY.b #$00                            ; $048290
 CODE_048292:
-  LDA.w DATA_0483AC,x                   ; $048292
+  LDA.w SMB1_GradientColorsA,x          ; $048292
   STA.w $1520,y                         ; $048295
-  LDA.w DATA_04840E,x                   ; $048298
+  LDA.w SMB1_GradientColorsB,x          ; $048298
   STA.w $1560,y                         ; $04829B
-  LDA.w DATA_048470,x                   ; $04829E
+  LDA.w SMB1_GradientColorsC,x          ; $04829E
   STA.w $15A0,y                         ; $0482A1
   INX                                   ; $0482A4
   INY                                   ; $0482A5
   CPY.b $01                             ; $0482A6
   BNE CODE_048292                       ; $0482A8
   PLY                                   ; $0482AA
-  LDA.w DATA_048256,y                   ; $0482AB
+  LDA.w SMB1_GradientLineCount,y        ; $0482AB
   STA.b $01                             ; $0482AE
-  LDX.w DATA_048246,y                   ; $0482B0
+  LDX.w SMB1_GradientLineStart,y        ; $0482B0
   LDY.b #$00                            ; $0482B3
 CODE_0482B5:
-  LDA.w DATA_0484D2,x                   ; $0482B5
+  LDA.w SMB1_GradientLinesA,x           ; $0482B5
   STA.w $1400,y                         ; $0482B8
-  LDA.w DATA_048512,x                   ; $0482BB
+  LDA.w SMB1_GradientLinesB,x           ; $0482BB
   STA.w $1460,y                         ; $0482BE
-  LDA.w DATA_048552,x                   ; $0482C1
+  LDA.w SMB1_GradientLinesC,x           ; $0482C1
   STA.w $14C0,y                         ; $0482C4
   INX                                   ; $0482C7
   INY                                   ; $0482C8
@@ -390,15 +390,15 @@ CODE_048357:
   SEP.b #$10                            ; $04835C
   PLB                                   ; $04835E
   RTL                                   ; $04835F
-DATA_048360:
+SMB1_GradientCycleEntry:
 ; data, 8 bytes (extent guessed); from read at $048389
-  incbin "!baserom":$020360..$020368    ; $048360-$048367 (8 bytes)
-DATA_048368:
+  incbin "!baserom":$020360..$020368    ; $048360-$048367 (8 bytes)  entry of $1520 changed by SMB1_CycleGradientHDMA, LDY at $04:8389 with X = $15E2 (AND #$07)
+SMB1_GradientCycleDelay:
 ; data, 8 bytes (extent guessed); from read at $048383
-  incbin "!baserom":$020368..$020370    ; $048368-$04836F (8 bytes)
-DATA_048370:
+  incbin "!baserom":$020368..$020370    ; $048368-$04836F (8 bytes)  frames until the next change, read at $04:8383 with the same X
+SMB1_GradientCycleDelta:
 ; data, 8 bytes (extent guessed); from read at $048390
-  incbin "!baserom":$020370..$020378    ; $048370-$048377 (8 bytes)
+  incbin "!baserom":$020370..$020378    ; $048370-$048377 (8 bytes)  value added to the entry, read at $04:8390 with the same X
 
 SMB1_CycleGradientHDMA:
   PHB                                   ; $048378  water areas: every $15E0 frames adds $8370 deltas to gradient table entries
@@ -407,12 +407,12 @@ SMB1_CycleGradientHDMA:
   DEC.w $15E0                           ; $04837B
   BNE CODE_0483A3                       ; $04837E
   LDX.w $15E2                           ; $048380
-  LDA.w DATA_048368,x                   ; $048383
+  LDA.w SMB1_GradientCycleDelay,x       ; $048383
   STA.w $15E0                           ; $048386
-  LDY.w DATA_048360,x                   ; $048389
+  LDY.w SMB1_GradientCycleEntry,x       ; $048389
   LDA.w $1520,y                         ; $04838C
   CLC                                   ; $04838F
-  ADC.w DATA_048370,x                   ; $048390
+  ADC.w SMB1_GradientCycleDelta,x       ; $048390
   STA.w $1520,y                         ; $048393
   STA.w $1560,y                         ; $048396
   STA.w $15A0,y                         ; $048399
@@ -423,25 +423,28 @@ SMB1_CycleGradientHDMA:
 CODE_0483A3:
   PLB                                   ; $0483A3
   RTL                                   ; $0483A4
-  incbin "!baserom":$0203A5..$0203AC    ; $0483A5-$0483AB (7 bytes)
-DATA_0483AC:
+SMB1_GradientWindowHDMA:
+  incbin "!baserom":$0203A5..$0203AC    ; $0483A5-$0483AB (7 bytes)  indirect HDMA table for channel 4 (source set at $04:8318, bank $04 at $04:8320): $27 lines from $8592, 2 lines from $8594, then 0
+SMB1_GradientColorsA:
 ; data, 98 bytes (extent guessed); from read at $048292
-  incbin "!baserom":$0203AC..$02040E    ; $0483AC-$04840D (98 bytes)
-DATA_04840E:
+  incbin "!baserom":$0203AC..$02040E    ; $0483AC-$04840D (98 bytes)  COLDATA values copied to $1520 at $04:8292 from X = start ($0000 or $0031) for $31 entries: max index $61
+SMB1_GradientColorsB:
 ; data, 98 bytes (extent guessed); from read at $048298
-  incbin "!baserom":$02040E..$020470    ; $04840E-$04846F (98 bytes)
-DATA_048470:
+  incbin "!baserom":$02040E..$020470    ; $04840E-$04846F (98 bytes)  copied to $1560 at $04:8298 with the same X
+SMB1_GradientColorsC:
 ; data, 98 bytes (extent guessed); from read at $04829E
-  incbin "!baserom":$020470..$0204D2    ; $048470-$0484D1 (98 bytes)
-DATA_0484D2:
+  incbin "!baserom":$020470..$0204D2    ; $048470-$0484D1 (98 bytes)  copied to $15A0 at $04:829E with the same X
+SMB1_GradientLinesA:
 ; data, 64 bytes (extent guessed); from read at $0482B5
-  incbin "!baserom":$0204D2..$020512    ; $0484D2-$048511 (64 bytes)
-DATA_048512:
+  incbin "!baserom":$0204D2..$020512    ; $0484D2-$048511 (64 bytes)  copied to $1400 at $04:82B5 from X = $00/$10/$20/$30 for $10 entries
+SMB1_GradientLinesB:
 ; data, 64 bytes (extent guessed); from read at $0482BB
-  incbin "!baserom":$020512..$020552    ; $048512-$048551 (64 bytes)
-DATA_048552:
+  incbin "!baserom":$020512..$020552    ; $048512-$048551 (64 bytes)  copied to $1460 at $04:82BB with the same X
+SMB1_GradientLinesC:
 ; data, 68 bytes (extent guessed); from read at $0482C1
-  incbin "!baserom":$020552..$020596    ; $048552-$048595 (68 bytes)
+  incbin "!baserom":$020552..$020592    ; $048552-$048591 (64 bytes)  copied to $14C0 at $04:82C1 with the same X
+SMB1_GradientWindowValues:
+  incbin "!baserom":$020592..$020596    ; $048592-$048595 (4 bytes)  two 2-byte window register pairs read by the indirect HDMA table at $04:83A5 (pointers $8592/$8594)
 
 SMB1_GiveExtraLife:
   INC.w $075A                           ; $048596  INC lives $075A, capped at $7F
@@ -452,7 +455,8 @@ SMB1_GiveExtraLife:
   STA.w $075A                           ; $0485A2
 CODE_0485A5:
   RTL                                   ; $0485A5
-  incbin "!baserom":$0205A6..$020600    ; $0485A6-$0485FF (90 bytes)
+SMB1_FreeSpace_0485A6:
+  incbin "!baserom":$0205A6..$020600    ; $0485A6-$0485FF (90 bytes)  $FF fill from the end of SMB1_GiveExtraLife to $04:8600 (nothing reads it)
 
 SMB1_EndingCheckSkip:
   LDA.w $1680                           ; $048600  start pressed: $1680 = 1, sound $43; counts $0B9A down, then task $0D
@@ -576,7 +580,7 @@ SMB1_CopyVRAMList_86FD:
   REP.b #$30                            ; $0486E2
   LDX.w #$0000                          ; $0486E4
 CODE_0486E7:
-  LDA.w DATA_0486FD,x                   ; $0486E7
+  LDA.w SMB1_TwoPlayerVRAMList,x        ; $0486E7
   STA.w $1702,y                         ; $0486EA
   INY                                   ; $0486ED
   INY                                   ; $0486EE
@@ -588,9 +592,9 @@ CODE_0486E7:
   SEP.b #$30                            ; $0486F9
   PLB                                   ; $0486FB
   RTL                                   ; $0486FC
-DATA_0486FD:
+SMB1_TwoPlayerVRAMList:
 ; data, 34 bytes (extent guessed); from read at $0486E7
-  incbin "!baserom":$0206FD..$02071F    ; $0486FD-$04871E (34 bytes)
+  incbin "!baserom":$0206FD..$02071F    ; $0486FD-$04871E (34 bytes)  word list copied to $1702 at $04:86E7 until the word $FFFF, which is its last word (called from $03:8E3A when $0761 is positive)
 
 SMB1_ComputeIrisWindowTable:
   LDA.w $0B9A                           ; $04871F  radius $0B9A < $30: window left/right per line into $7F:F000 (sine table $00:96BD)
@@ -769,12 +773,12 @@ CODE_04881B:
   LDA.b #$01                            ; $048871
   STA.w $0EC9                           ; $048873
   RTL                                   ; $048876
-DATA_048877:
+SMB1_PlayerNameMario:
 ; data, 15 bytes (extent guessed); from read at $0488A0
-  incbin "!baserom":$020877..$020886    ; $048877-$048885 (15 bytes)
-DATA_048886:
+  incbin "!baserom":$020877..$020886    ; $048877-$048885 (15 bytes)  stripe "MARIO" + $FF, copied at $04:88A0 (X < $0F; emulator read every byte)
+SMB1_PlayerNameLuigi:
 ; data, 15 bytes (extent guessed); from read at $0488B0
-  incbin "!baserom":$020886..$020895    ; $048886-$048894 (15 bytes)
+  incbin "!baserom":$020886..$020895    ; $048886-$048894 (15 bytes)  stripe "LUIGI" + $FF, copied at $04:88B0
 
 SMB1_WritePlayerNameText:
   PHB                                   ; $048895  copies the $8877 (player 1) or $8886 (player 2) string into VRAM buffer $1702,y
@@ -785,7 +789,7 @@ SMB1_WritePlayerNameText:
   BNE CODE_0488AE                       ; $04889C
   LDX.b #$00                            ; $04889E
 CODE_0488A0:
-  LDA.w DATA_048877,x                   ; $0488A0
+  LDA.w SMB1_PlayerNameMario,x          ; $0488A0
   STA.w $1702,y                         ; $0488A3
   INY                                   ; $0488A6
   INX                                   ; $0488A7
@@ -795,7 +799,7 @@ CODE_0488A0:
 CODE_0488AE:
   LDX.b #$00                            ; $0488AE
 CODE_0488B0:
-  LDA.w DATA_048886,x                   ; $0488B0
+  LDA.w SMB1_PlayerNameLuigi,x          ; $0488B0
   STA.w $1702,y                         ; $0488B3
   INY                                   ; $0488B6
   INX                                   ; $0488B7
@@ -815,7 +819,7 @@ SMB1_UpdateWaveScrollTable:
 CODE_0488CA:
   LDX.b $F3                             ; $0488CA
   SEP.b #$20                            ; $0488CC
-  LDA.l DATA_048949,x                   ; $0488CE
+  LDA.l SMB1_WaveScrollSine,x           ; $0488CE
   CLC                                   ; $0488D2
   ROL                                   ; $0488D3
   ROL                                   ; $0488D4
@@ -873,9 +877,9 @@ CODE_048929:
   SEP.b #$20                            ; $048945
   PLB                                   ; $048947
   RTL                                   ; $048948
-DATA_048949:
+SMB1_WaveScrollSine:
 ; data, 1 bytes (extent guessed); from read at $0488CE
-  incbin "!baserom":$020949..$02094A    ; $048949-$048949 (1 bytes)
+  incbin "!baserom":$020949..$02094A    ; $048949-$048949 (1 bytes)  256 signed words read at $04:88CE/$04:88D9 with X = ($0EEC + 16k) & $1FF; $0EEC steps by 4, so only the words at offsets 0 mod 4 are read (the emulator saw exactly those)
 DATA_04894A:
 ; data, 511 bytes (extent guessed); from read at $0488D9
   incbin "!baserom":$02094A..$020B49    ; $04894A-$048B48 (511 bytes)
@@ -1059,7 +1063,10 @@ CODE_048C91:
   ADC.b #$80                            ; $048C99
   STA.b $F4                             ; $048C9B
   RTS                                   ; $048C9D
-  incbin "!baserom":$020C9E..$020CEA    ; $048C9E-$048CE9 (76 bytes)
+SMB1_TileListAt0EF4A:
+  incbin "!baserom":$020C9E..$020CC4    ; $048C9E-$048CC3 (38 bytes)  stripe list (2 rows of 4 tiles, $FFFF end) selected through the pointer at $04:8CEA when $0EE6 is even, copied by SMB1_CopyTileListAt0EF4 ($04:8D01 pointer load, [$F3],y copy)
+SMB1_TileListAt0EF4B:
+  incbin "!baserom":$020CC4..$020CEA    ; $048CC4-$048CE9 (38 bytes)  the odd-$0EE6 list (pointer $04:8CEC); same format; the LL copy at $0E:8753 was read in the emulator, this SMB1 copy was not reached by the SMB1 runs
 DATA_048CEA:
 ; data, 4 bytes (extent guessed); from read at $048D01
   incbin "!baserom":$020CEA..$020CEE    ; $048CEA-$048CED (4 bytes)
@@ -1310,7 +1317,8 @@ CODE_048ECE:
   JSL SMB1_RenderUnderPart_Long         ; $048ED0
   PLB                                   ; $048ED4
   RTL                                   ; $048ED5
-  incbin "!baserom":$020ED6..$020F44    ; $048ED6-$048F43 (110 bytes)
+SMB1_CastleObjectMetatiles:
+  incbin "!baserom":$020ED6..$020F44    ; $048ED6-$048F43 (110 bytes)  castle object metatiles, read at $04:8F60 by SMB1_CastleObject (11 rows; the emulator read all 110 bytes)
 SMB1_CastleObject:
   JSR SMB1_GetLrgObjAttrib_Row0F        ; $048F44  object $20: castle metatiles from $8ED6 (11 rows), star-flag enemy $31 at column 5
   STY.b $07                             ; $048F47
@@ -1417,7 +1425,10 @@ CODE_048FFA:
 CODE_049007:
   PLB                                   ; $049007
   RTL                                   ; $049008
-  incbin "!baserom":$021009..$02101B    ; $049009-$04901A (18 bytes)
+SMB1_StaircaseHeights:
+  incbin "!baserom":$021009..$021012    ; $049009-$049011 (9 bytes)  read at $04:9032 with Y = $0734 (set to 9, then DEC: 8..0)
+SMB1_StaircaseRows:
+  incbin "!baserom":$021012..$02101B    ; $049012-$04901A (9 bytes)  read at $04:902F with the same Y
 SMB1_StaircaseObject:
   JSR SMB1_GetLrgObjAttrib_Row0F        ; $04901B  object $30: $0734 step counter, metatile $64 heights from $9009/$9012
   JSL SMB1_ChkLrgObjFixedLength_Long    ; $04901E
@@ -1741,7 +1752,8 @@ CODE_049221:
 SMB1_IntermediateLayoutOffsets:
 ; data, 73 bytes (extent guessed); from read at $049430
   incbin "!baserom":$02127E..$0212BE    ; $04927E-$0492BD (64 bytes)  32 words, offset into $04:9DEB by level ID $0E21-1 (1-$20 from $05:ED64 for worlds 1-8), read at $04:9430
-  incbin "!baserom":$0212BE..$0212C7    ; $0492BE-$0492C6 (9 bytes)
+SMB1_Unref_Bytes_0492BE:
+  incbin "!baserom":$0212BE..$0212C7    ; $0492BE-$0492C6 (9 bytes)  9 bytes between SMB1_IntermediateLayoutOffsets (32 words, level IDs 1-$20) and SMB1_IntermediateStyle
 SMB1_IntermediateStyle:
 ; data, 32 bytes (extent guessed); from read at $0492FD
   incbin "!baserom":$0212C7..$0212E7    ; $0492C7-$0492E6 (32 bytes)  32 bytes by level ID $0E21-1, read at $04:92FD (bits 0-4 graphics set $99, bits 5-7 -> $0E23)
@@ -2713,11 +2725,11 @@ SMB1_FindAreaPointer:
   LDY.b #$00                            ; $04C02F
   STY.w $075F                           ; $04C031
 CODE_04C034:
-  LDA.w DATA_04C11C,y                   ; $04C034
+  LDA.w SMB1_WorldAreaOffsets,y         ; $04C034
   CLC                                   ; $04C037
   ADC.w $0760                           ; $04C038
   TAY                                   ; $04C03B
-  LDA.w DATA_04C124,y                   ; $04C03C
+  LDA.w SMB1_AreaPointerBytes,y         ; $04C03C
   PLB                                   ; $04C03F
   RTL                                   ; $04C040
 
@@ -2737,7 +2749,7 @@ SMB1_LoadAreaPointers:
   LDA.w $0750                           ; $04C052
   AND.b #$1F                            ; $04C055
   STA.w $074F                           ; $04C057
-  LDA.w DATA_04C148,y                   ; $04C05A
+  LDA.w SMB1_AreaTypeOffsets,y          ; $04C05A
   CLC                                   ; $04C05D
   ADC.w $074F                           ; $04C05E
   TAY                                   ; $04C061
@@ -2852,15 +2864,15 @@ CODE_04C116:
   STA.w $0236                           ; $04C118
 CODE_04C11B:
   RTS                                   ; $04C11B
-DATA_04C11C:
+SMB1_WorldAreaOffsets:
 ; data, 8 bytes (extent guessed); from read at $03E682
-  incbin "!baserom":$02411C..$024124    ; $04C11C-$04C123 (8 bytes)
-DATA_04C124:
+  incbin "!baserom":$02411C..$024124    ; $04C11C-$04C123 (8 bytes)  first area index per world, read at $04:C034 and $03:E682 by world (0-7)
+SMB1_AreaPointerBytes:
 ; data, 36 bytes (extent guessed); from read at $03E687
-  incbin "!baserom":$024124..$024148    ; $04C124-$04C147 (36 bytes)
-DATA_04C148:
+  incbin "!baserom":$024124..$024148    ; $04C124-$04C147 (36 bytes)  area pointer bytes by world offset + area, read at $04:C03C and $03:E687 (the emulator read all 36)
+SMB1_AreaTypeOffsets:
 ; data, 4 bytes (extent guessed); from read at $04C05A
-  incbin "!baserom":$024148..$02414C    ; $04C148-$04C14B (4 bytes)
+  incbin "!baserom":$024148..$02414C    ; $04C148-$04C14B (4 bytes)  per area type (0-3) offsets, read at $04:C05A
 PTRS_04C14C:
 ; ptrtable, 34 bytes (exact); from SMB1 area pointer tables, read at $04C062
   incbin "!baserom":$02414C..$02416E    ; $04C14C-$04C16D (34 bytes)
@@ -3080,7 +3092,8 @@ LEVEL_04D671:
 LEVEL_04D70D:
 ; level, 105 bytes (exact); from SMB1 area table entry 2
   incbin "!baserom":$02570D..$025776    ; $04D70D-$04D775 (105 bytes)
-  incbin "!baserom":$025776..$025800    ; $04D776-$04D7FF (138 bytes)
+SMB1_FreeSpace_04D776:
+  incbin "!baserom":$025776..$025800    ; $04D776-$04D7FF (138 bytes)  $FF fill up to SMB1_QueuePlayerTileDMA at $04:D800 (nothing reads it)
 
 SMB1_QueuePlayerTileDMA:
   LDA.w $0BA5                           ; $04D800  DMA of player tiles row $06D5/8 to VRAM $6000 via $028E-$0295
@@ -3134,10 +3147,10 @@ SMB1_LoadEndingPalette:
 CODE_04D864:
   LDA.w $0753                           ; $04D864
   BEQ CODE_04D86F                       ; $04D867
-  LDA.l DATA_04D8A3,x                   ; $04D869
+  LDA.l SMB1_EndingPaletteLuigi,x       ; $04D869
   BRA CODE_04D873                       ; $04D86D
 CODE_04D86F:
-  LDA.l DATA_04D883,x                   ; $04D86F
+  LDA.l SMB1_EndingPaletteMario,x       ; $04D86F
 CODE_04D873:
   STA.w $1160,x                         ; $04D873
   DEX                                   ; $04D876
@@ -3147,12 +3160,12 @@ CODE_04D873:
   INC.w $1200                           ; $04D87C
   JSR SMB1_WriteEndingText              ; $04D87F
   RTL                                   ; $04D882
-DATA_04D883:
+SMB1_EndingPaletteMario:
 ; data, 32 bytes (extent guessed); from read at $04D86F
-  incbin "!baserom":$025883..$0258A3    ; $04D883-$04D8A2 (32 bytes)
-DATA_04D8A3:
+  incbin "!baserom":$025883..$0258A3    ; $04D883-$04D8A2 (32 bytes)  16 colors copied to $1160 with X = $1E..0 at $04:D86F when $0753 = 0 (twin of $00:C083)
+SMB1_EndingPaletteLuigi:
 ; data, 32 bytes (extent guessed); from read at $04D869
-  incbin "!baserom":$0258A3..$0258C3    ; $04D8A3-$04D8C2 (32 bytes)
+  incbin "!baserom":$0258A3..$0258C3    ; $04D8A3-$04D8C2 (32 bytes)  16 colors copied at $04:D869 when $0753 != 0 (twin of $00:C0A3)
 
 SMB1_WriteEndingText:
   PHB                                   ; $04D8C3  text list from $D92E by player and world bit 3 into VRAM buffer $1700
@@ -3191,11 +3204,11 @@ CODE_04D8F2:
   TAY                                   ; $04D905
   PLA                                   ; $04D906
   STA.w $075F                           ; $04D907
-  LDX.w DATA_04D926,y                   ; $04D90A
+  LDX.w SMB1_VictoryMessageOffsets,y    ; $04D90A
   TXY                                   ; $04D90D
   LDX.w $1700                           ; $04D90E
 CODE_04D911:
-  LDA.w DATA_04D92E,y                   ; $04D911
+  LDA.w SMB1_VictoryMessageText,y       ; $04D911
   STA.w $1702,x                         ; $04D914
   INC                                   ; $04D917
   BEQ CODE_04D91E                       ; $04D918
@@ -3208,12 +3221,12 @@ CODE_04D91E:
   PLX                                   ; $04D923
   PLB                                   ; $04D924
   RTS                                   ; $04D925
-DATA_04D926:
+SMB1_VictoryMessageOffsets:
 ; data, 8 bytes (extent guessed); from read at $04D90A
-  incbin "!baserom":$025926..$02592E    ; $04D926-$04D92D (8 bytes)
-DATA_04D92E:
+  incbin "!baserom":$025926..$02592E    ; $04D926-$04D92D (8 bytes)  4 word offsets into SMB1_VictoryMessageText, LDX at $04:D90A with Y = $0753*4 + ($075F&8)/4 ($075F is forced to $0C in the second quest)
+SMB1_VictoryMessageText:
 ; data, 684 bytes (extent guessed); from read at $04D911
-  incbin "!baserom":$02592E..$025BDA    ; $04D92E-$04DBD9 (684 bytes)
+  incbin "!baserom":$02592E..$025BDA    ; $04D92E-$04DBD9 (684 bytes)  four stripe strings (offsets $0000/$00A4/$0156/$01FA) copied to $1702 at $04:D911 until the first $FF; each ends with $FF $FF and the next starts right after
 
 SMB1_GetEndingWalkInput:
   PHX                                   ; $04DBDA  world 8 walk script $DC3F/$DC4F (timer $0F85, pad $0F86), clamps player X at $A2
@@ -3236,14 +3249,14 @@ CODE_04DBE9:
   STA.w $00A1                           ; $04DBFC
   STZ.w $043D                           ; $04DBFF
 CODE_04DC02:
-  LDA.l DATA_04DC3F,x                   ; $04DC02
+  LDA.l SMB1_EndingWalkTimes,x          ; $04DC02
   BNE CODE_04DC11                       ; $04DC06
   INC.w $0772                           ; $04DC08
   STZ.w $0705                           ; $04DC0B
   STZ.w $005D                           ; $04DC0E
 CODE_04DC11:
   STA.w $0F85                           ; $04DC11
-  LDA.l DATA_04DC4F,x                   ; $04DC14
+  LDA.l SMB1_EndingWalkPad,x            ; $04DC14
   STA.w $0F86                           ; $04DC18
 CODE_04DC1B:
   DEC.w $0F85                           ; $04DC1B
@@ -3265,12 +3278,12 @@ CODE_04DC1B:
 CODE_04DC3D:
   PLX                                   ; $04DC3D
   RTL                                   ; $04DC3E
-DATA_04DC3F:
+SMB1_EndingWalkTimes:
 ; data, 16 bytes (extent guessed); from read at $04DC02
-  incbin "!baserom":$025C3F..$025C4F    ; $04DC3F-$04DC4E (16 bytes)
-DATA_04DC4F:
+  incbin "!baserom":$025C3F..$025C4F    ; $04DC3F-$04DC4E (16 bytes)  two 8-step walk scripts (Mario, Luigi), frame counts read at $04:DC02 with X = player*8 + step $0F84; a 0 ends the script (entry 7 of each)
+SMB1_EndingWalkPad:
 ; data, 16 bytes (extent guessed); from read at $04DC14
-  incbin "!baserom":$025C4F..$025C5F    ; $04DC4F-$04DC5E (16 bytes)
+  incbin "!baserom":$025C4F..$025C5F    ; $04DC4F-$04DC5E (16 bytes)  joypad bits for the same steps, read at $04:DC14 with the same X
 
 SMB1_RunPrincessScript:
   DEC.w $0F88                           ; $04DC5F  step $0F87 with timers $DCB4, JMP ($DC91,x)
@@ -3407,7 +3420,7 @@ SMB1_QueueEndingGfxChunk:
   REP.b #$20                            ; $04DD6B
   LDA.w #$0800                          ; $04DD6D
   STA.w $0288                           ; $04DD70
-  LDA.w DATA_04DDAF,x                   ; $04DD73
+  LDA.w SMB1_EndingGfxChunkVRAM,x       ; $04DD73
   STA.w $028A                           ; $04DD76
   LDA.w PTRS_04DD9B,x                   ; $04DD79
   STA.w $0285                           ; $04DD7C
@@ -3423,9 +3436,42 @@ PTRS_04DD87:
 PTRS_04DD9B:
 ; ptrtable, 20 bytes (exact); from DMA at $05E8C4, DMA at $0FF249, read at $04DD79
   incbin "!baserom":$025D9B..$025DAF    ; $04DD9B-$04DDAE (20 bytes)
-DATA_04DDAF:
-; data, 126 bytes (extent guessed); from read at $04DD73
-  incbin "!baserom":$025DAF..$025E2D    ; $04DDAF-$04DE2C (126 bytes)
+SMB1_EndingGfxChunkVRAM:
+; data, 20 bytes (extent guessed); from read at $04DD73
+  incbin "!baserom":$025DAF..$025DC3    ; $04DDAF-$04DDC2 (20 bytes)  10 VRAM addresses, read at $04:DD73 with X = $0F83*2 ($0F83 < 10, CMP #$0A at $04:DD58)
+
+SMB1_Unref_QueueEndingGfxChunk:
+  PHB                                   ; $04DDC3
+  PHK                                   ; $04DDC4
+  PLB                                   ; $04DDC5
+  PHX                                   ; $04DDC6
+  LDA.w $0F83                           ; $04DDC7
+  ASL                                   ; $04DDCA
+  TAX                                   ; $04DDCB
+  INC.w $0F83                           ; $04DDCC
+  LDA.w PTRS_04DDF1,x                   ; $04DDCF
+  STA.w $0287                           ; $04DDD2
+  REP.b #$20                            ; $04DDD5
+  LDA.w #$0800                          ; $04DDD7
+  STA.w $0288                           ; $04DDDA
+  LDA.w DATA_04DE19,x                   ; $04DDDD
+  STA.w $028A                           ; $04DDE0
+  LDA.w PTRS_04DE05,x                   ; $04DDE3
+  STA.w $0285                           ; $04DDE6
+  SEP.b #$20                            ; $04DDE9
+  INC.w $0B76                           ; $04DDEB
+  PLX                                   ; $04DDEE
+  PLB                                   ; $04DDEF
+  RTL                                   ; $04DDF0
+PTRS_04DDF1:
+; ptrtable, 20 bytes (exact); from DMA at $05E8C4, DMA at $0FF249, read at $04DDCF
+  incbin "!baserom":$025DF1..$025E05    ; $04DDF1-$04DE04 (20 bytes)  banks for the unreferenced copy at $04:DDC3 ($08, then $07 x9)
+PTRS_04DE05:
+; ptrtable, 20 bytes (exact); from DMA at $05E8C4, DMA at $0FF249, read at $04DDE3
+  incbin "!baserom":$025E05..$025E19    ; $04DE05-$04DE18 (20 bytes)  source addresses for $04:DDC3 ($A000, $8100-$B800)
+DATA_04DE19:
+; data, 20 bytes (extent guessed); from read at $04DDDD
+  incbin "!baserom":$025E19..$025E2D    ; $04DE19-$04DE2C (20 bytes)  VRAM addresses for $04:DDC3
 
 SMB1_SpawnEndingPowerUp:
   LDA.b #$2E                            ; $04DE2D  enemy slot 9 = power-up ($2E) at the player's X, Y $18
@@ -3486,7 +3532,7 @@ CODE_04DE94:
   JSL SMB1_ComputeIrisWindowTable       ; $04DE97
   LDX.w $0F80                           ; $04DE9B
   LDA.w $0F81                           ; $04DE9E
-  CMP.w DATA_04E25D,x                   ; $04DEA1
+  CMP.w SMB1_EndingStepTimes,x          ; $04DEA1
   BCC CODE_04DEBD                       ; $04DEA4
   STZ.w $0F81                           ; $04DEA6
   INC.w $0F80                           ; $04DEA9
@@ -3506,24 +3552,24 @@ CODE_04DEBD:
   ASL                                   ; $04DEC6
   REP.b #$10                            ; $04DEC7
   TAY                                   ; $04DEC9
-  LDX.w DATA_04E2B4,y                   ; $04DECA
+  LDX.w SMB1_EndingFrameB,y             ; $04DECA
   STX.b $ED                             ; $04DECD
-  LDX.w DATA_04E280,y                   ; $04DECF
+  LDX.w SMB1_EndingFrameA,y             ; $04DECF
   LDY.w #$0004                          ; $04DED2
 CODE_04DED5:
-  LDA.w DATA_04E2FA,x                   ; $04DED5
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DED5
   CMP.b #$FF                            ; $04DED8
   BEQ CODE_04DF15                       ; $04DEDA
   CLC                                   ; $04DEDC
   ADC.b #$80                            ; $04DEDD
   STA.w $0801,y                         ; $04DEDF
   INX                                   ; $04DEE2
-  LDA.w DATA_04E2FA,x                   ; $04DEE3
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DEE3
   CLC                                   ; $04DEE6
   ADC.b #$C0                            ; $04DEE7
   STA.w $0800,y                         ; $04DEE9
   INX                                   ; $04DEEC
-  LDA.w DATA_04E2FA,x                   ; $04DEED
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DEED
   STA.w $0802,y                         ; $04DEF0
   INX                                   ; $04DEF3
   STZ.b $00                             ; $04DEF4
@@ -3532,7 +3578,7 @@ CODE_04DED5:
   LDA.w $0753                           ; $04DEFA
   STA.b $00                             ; $04DEFD
 CODE_04DEFF:
-  LDA.w DATA_04E2FA,x                   ; $04DEFF
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DEFF
   ORA.b $00                             ; $04DF02
   ORA.b #$20                            ; $04DF04
   STA.w $0803,y                         ; $04DF06
@@ -3547,14 +3593,14 @@ CODE_04DEFF:
 CODE_04DF15:
   LDX.b $ED                             ; $04DF15
 CODE_04DF17:
-  LDA.w DATA_04E2FA,x                   ; $04DF17
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DF17
   CMP.b #$FF                            ; $04DF1A
   BEQ CODE_04DF64                       ; $04DF1C
   CLC                                   ; $04DF1E
   ADC.b #$80                            ; $04DF1F
   STA.w $0801,y                         ; $04DF21
   INX                                   ; $04DF24
-  LDA.w DATA_04E2FA,x                   ; $04DF25
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DF25
   CLC                                   ; $04DF28
   ADC.b #$C0                            ; $04DF29
   CLC                                   ; $04DF2B
@@ -3564,7 +3610,7 @@ CODE_04DF17:
   ADC.w $0753                           ; $04DF35
   STA.w $0800,y                         ; $04DF38
   INX                                   ; $04DF3B
-  LDA.w DATA_04E2FA,x                   ; $04DF3C
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DF3C
   STA.w $0802,y                         ; $04DF3F
   INX                                   ; $04DF42
   STZ.b $00                             ; $04DF43
@@ -3573,7 +3619,7 @@ CODE_04DF17:
   LDA.w $0753                           ; $04DF49
   STA.b $00                             ; $04DF4C
 CODE_04DF4E:
-  LDA.w DATA_04E2FA,x                   ; $04DF4E
+  LDA.w SMB1_EndingSpriteLists,x        ; $04DF4E
   ORA.b $00                             ; $04DF51
   ORA.b #$20                            ; $04DF53
   STA.w $0803,y                         ; $04DF55
@@ -3597,7 +3643,7 @@ CODE_04DF64:
   LSR                                   ; $04DF75
   AND.b #$03                            ; $04DF76
   TAX                                   ; $04DF78
-  LDA.l DATA_04E259,x                   ; $04DF79
+  LDA.l SMB1_EndingExtraSpriteX,x       ; $04DF79
   CLC                                   ; $04DF7D
   ADC.b #$B0                            ; $04DF7E
   STA.w $0800                           ; $04DF80
@@ -3617,7 +3663,7 @@ CODE_04DF64:
   LSR                                   ; $04DF99
   AND.b #$03                            ; $04DF9A
   TAX                                   ; $04DF9C
-  LDA.l DATA_04E255,x                   ; $04DF9D
+  LDA.l SMB1_EndingExtraSpriteTiles,x   ; $04DF9D
   STA.w $0802                           ; $04DFA1
   LDA.b #$26                            ; $04DFA4
   STA.w $0803                           ; $04DFA6
@@ -3645,7 +3691,7 @@ CODE_04DFC9:
   JSL SMB1_ComputeIrisWindowTable       ; $04DFCC
   LDX.w $0F80                           ; $04DFD0
   LDA.w $0F81                           ; $04DFD3
-  CMP.w DATA_04E266,x                   ; $04DFD6
+  CMP.w SMB1_EndingStepTimesLL,x        ; $04DFD6
   BCC CODE_04DFF4                       ; $04DFD9
   STZ.w $0F81                           ; $04DFDB
   INC.w $0F80                           ; $04DFDE
@@ -3666,24 +3712,24 @@ CODE_04DFF4:
   ASL                                   ; $04DFFD
   REP.b #$10                            ; $04DFFE
   TAY                                   ; $04E000
-  LDX.w DATA_04E2C6,y                   ; $04E001
+  LDX.w SMB1_EndingFrameBLL,y           ; $04E001
   STX.b $ED                             ; $04E004
-  LDX.w DATA_04E280,y                   ; $04E006
+  LDX.w SMB1_EndingFrameA,y             ; $04E006
   LDY.w #$0004                          ; $04E009
 CODE_04E00C:
-  LDA.w DATA_04E2FA,x                   ; $04E00C
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E00C
   CMP.b #$FF                            ; $04E00F
   BEQ CODE_04E04C                       ; $04E011
   CLC                                   ; $04E013
   ADC.b #$80                            ; $04E014
   STA.w $0801,y                         ; $04E016
   INX                                   ; $04E019
-  LDA.w DATA_04E2FA,x                   ; $04E01A
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E01A
   CLC                                   ; $04E01D
   ADC.b #$C0                            ; $04E01E
   STA.w $0800,y                         ; $04E020
   INX                                   ; $04E023
-  LDA.w DATA_04E2FA,x                   ; $04E024
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E024
   STA.w $0802,y                         ; $04E027
   INX                                   ; $04E02A
   STZ.b $00                             ; $04E02B
@@ -3692,7 +3738,7 @@ CODE_04E00C:
   LDA.w $0753                           ; $04E031
   STA.b $00                             ; $04E034
 CODE_04E036:
-  LDA.w DATA_04E2FA,x                   ; $04E036
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E036
   ORA.b $00                             ; $04E039
   ORA.b #$20                            ; $04E03B
   STA.w $0803,y                         ; $04E03D
@@ -3707,14 +3753,14 @@ CODE_04E036:
 CODE_04E04C:
   LDX.b $ED                             ; $04E04C
 CODE_04E04E:
-  LDA.w DATA_04E2FA,x                   ; $04E04E
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E04E
   CMP.b #$FF                            ; $04E051
   BEQ CODE_04E09B                       ; $04E053
   CLC                                   ; $04E055
   ADC.b #$80                            ; $04E056
   STA.w $0801,y                         ; $04E058
   INX                                   ; $04E05B
-  LDA.w DATA_04E2FA,x                   ; $04E05C
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E05C
   CLC                                   ; $04E05F
   ADC.b #$C0                            ; $04E060
   CLC                                   ; $04E062
@@ -3724,7 +3770,7 @@ CODE_04E04E:
   ADC.w $0753                           ; $04E06C
   STA.w $0800,y                         ; $04E06F
   INX                                   ; $04E072
-  LDA.w DATA_04E2FA,x                   ; $04E073
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E073
   STA.w $0802,y                         ; $04E076
   INX                                   ; $04E079
   STZ.b $00                             ; $04E07A
@@ -3733,7 +3779,7 @@ CODE_04E04E:
   LDA.w $0753                           ; $04E080
   STA.b $00                             ; $04E083
 CODE_04E085:
-  LDA.w DATA_04E2FA,x                   ; $04E085
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E085
   ORA.b $00                             ; $04E088
   ORA.b #$20                            ; $04E08A
   STA.w $0803,y                         ; $04E08C
@@ -3757,7 +3803,7 @@ CODE_04E09B:
   LSR                                   ; $04E0AC
   AND.b #$03                            ; $04E0AD
   TAX                                   ; $04E0AF
-  LDA.l DATA_04E259,x                   ; $04E0B0
+  LDA.l SMB1_EndingExtraSpriteX,x       ; $04E0B0
   CLC                                   ; $04E0B4
   ADC.b #$B0                            ; $04E0B5
   STA.w $0800                           ; $04E0B7
@@ -3777,7 +3823,7 @@ CODE_04E09B:
   LSR                                   ; $04E0D0
   AND.b #$03                            ; $04E0D1
   TAX                                   ; $04E0D3
-  LDA.l DATA_04E255,x                   ; $04E0D4
+  LDA.l SMB1_EndingExtraSpriteTiles,x   ; $04E0D4
   STA.w $0802                           ; $04E0D8
   LDA.b #$26                            ; $04E0DB
   STA.w $0803                           ; $04E0DD
@@ -3800,7 +3846,7 @@ SMB1_RunEndingScene_LLWorld9:
   JSL SMB1_ComputeIrisWindowTable       ; $04E0F9
   LDX.w $0F80                           ; $04E0FD
   LDA.w $0F81                           ; $04E100
-  CMP.w DATA_04E276,x                   ; $04E103
+  CMP.w SMB1_EndingStepTimesLLW9,x      ; $04E103
   BCC CODE_04E11F                       ; $04E106
   STZ.w $0F81                           ; $04E108
   INC.w $0F80                           ; $04E10B
@@ -3820,24 +3866,24 @@ CODE_04E11F:
   ASL                                   ; $04E128
   REP.b #$10                            ; $04E129
   TAY                                   ; $04E12B
-  LDX.w DATA_04E2E6,y                   ; $04E12C
+  LDX.w SMB1_EndingFrameBW9,y           ; $04E12C
   STX.b $ED                             ; $04E12F
-  LDX.w DATA_04E2A0,y                   ; $04E131
+  LDX.w SMB1_EndingFrameAW9,y           ; $04E131
   LDY.w #$0004                          ; $04E134
 CODE_04E137:
-  LDA.w DATA_04E2FA,x                   ; $04E137
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E137
   CMP.b #$FF                            ; $04E13A
   BEQ CODE_04E177                       ; $04E13C
   CLC                                   ; $04E13E
   ADC.b #$80                            ; $04E13F
   STA.w $0801,y                         ; $04E141
   INX                                   ; $04E144
-  LDA.w DATA_04E2FA,x                   ; $04E145
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E145
   CLC                                   ; $04E148
   ADC.b #$C0                            ; $04E149
   STA.w $0800,y                         ; $04E14B
   INX                                   ; $04E14E
-  LDA.w DATA_04E2FA,x                   ; $04E14F
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E14F
   STA.w $0802,y                         ; $04E152
   INX                                   ; $04E155
   STZ.b $00                             ; $04E156
@@ -3846,7 +3892,7 @@ CODE_04E137:
   LDA.w $0753                           ; $04E15C
   STA.b $00                             ; $04E15F
 CODE_04E161:
-  LDA.w DATA_04E2FA,x                   ; $04E161
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E161
   ORA.b $00                             ; $04E164
   ORA.b #$20                            ; $04E166
   STA.w $0803,y                         ; $04E168
@@ -3861,14 +3907,14 @@ CODE_04E161:
 CODE_04E177:
   LDX.b $ED                             ; $04E177
 CODE_04E179:
-  LDA.w DATA_04E2FA,x                   ; $04E179
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E179
   CMP.b #$FF                            ; $04E17C
   BEQ CODE_04E1C6                       ; $04E17E
   CLC                                   ; $04E180
   ADC.b #$80                            ; $04E181
   STA.w $0801,y                         ; $04E183
   INX                                   ; $04E186
-  LDA.w DATA_04E2FA,x                   ; $04E187
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E187
   CLC                                   ; $04E18A
   ADC.b #$C0                            ; $04E18B
   CLC                                   ; $04E18D
@@ -3878,7 +3924,7 @@ CODE_04E179:
   ADC.w $0753                           ; $04E197
   STA.w $0800,y                         ; $04E19A
   INX                                   ; $04E19D
-  LDA.w DATA_04E2FA,x                   ; $04E19E
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E19E
   STA.w $0802,y                         ; $04E1A1
   INX                                   ; $04E1A4
   STZ.b $00                             ; $04E1A5
@@ -3887,7 +3933,7 @@ CODE_04E179:
   LDA.w $0753                           ; $04E1AB
   STA.b $00                             ; $04E1AE
 CODE_04E1B0:
-  LDA.w DATA_04E2FA,x                   ; $04E1B0
+  LDA.w SMB1_EndingSpriteLists,x        ; $04E1B0
   ORA.b $00                             ; $04E1B3
   ORA.b #$20                            ; $04E1B5
   STA.w $0803,y                         ; $04E1B7
@@ -3911,7 +3957,7 @@ CODE_04E1C6:
   LSR                                   ; $04E1D7
   AND.b #$03                            ; $04E1D8
   TAX                                   ; $04E1DA
-  LDA.l DATA_04E259,x                   ; $04E1DB
+  LDA.l SMB1_EndingExtraSpriteX,x       ; $04E1DB
   CLC                                   ; $04E1DF
   ADC.b #$B0                            ; $04E1E0
   STA.w $0800                           ; $04E1E2
@@ -3931,7 +3977,7 @@ CODE_04E1C6:
   LSR                                   ; $04E1FB
   AND.b #$03                            ; $04E1FC
   TAX                                   ; $04E1FE
-  LDA.l DATA_04E255,x                   ; $04E1FF
+  LDA.l SMB1_EndingExtraSpriteTiles,x   ; $04E1FF
   STA.w $0802                           ; $04E203
   LDA.b #$26                            ; $04E206
   STA.w $0803                           ; $04E208
@@ -3972,39 +4018,43 @@ SMB1_PatchLuigiEndingSprites:
   STA.w $0812                           ; $04E251
 CODE_04E254:
   RTS                                   ; $04E254
-DATA_04E255:
+SMB1_EndingExtraSpriteTiles:
 ; data, 4 bytes (extent guessed); from read at $04DF9D
-  incbin "!baserom":$026255..$026259    ; $04E255-$04E258 (4 bytes)
-DATA_04E259:
+  incbin "!baserom":$026255..$026259    ; $04E255-$04E258 (4 bytes)  4 tile numbers for the extra sprite drawn at the last step (OAM $0800), read at $04:DF9D/$04:E0D4/$04:E1FF with X = ($0F89>>5)&3
+SMB1_EndingExtraSpriteX:
 ; data, 4 bytes (extent guessed); from read at $04DF79
-  incbin "!baserom":$026259..$02625D    ; $04E259-$04E25C (4 bytes)
-DATA_04E25D:
+  incbin "!baserom":$026259..$02625D    ; $04E259-$04E25C (4 bytes)  4 X offsets (+$B0) for the same sprite, read at $04:DF79/$04:E0B0/$04:E1DB with X = ($0F89>>3)&3
+SMB1_EndingStepTimes:
 ; data, 9 bytes (extent guessed); from read at $04DEA1
-  incbin "!baserom":$02625D..$026266    ; $04E25D-$04E265 (9 bytes)
-DATA_04E266:
+  incbin "!baserom":$02625D..$026266    ; $04E25D-$04E265 (9 bytes)  frames per step for the SMB1 ending, CMP at $04:DEA1 with X = $0F80 (0-8, held at 8; entry 8 = $FF)
+SMB1_EndingStepTimesLL:
 ; data, 16 bytes (extent guessed); from read at $04DFD6
-  incbin "!baserom":$026266..$026276    ; $04E266-$04E275 (16 bytes)
-DATA_04E276:
+  incbin "!baserom":$026266..$026276    ; $04E266-$04E275 (16 bytes)  Lost Levels worlds 1-8 ending step times, CMP at $04:DFD6 with X = $0F80 (0-14: at 15 it is reset to 6); the 16th byte ($FF) is never compared
+SMB1_EndingStepTimesLLW9:
 ; data, 10 bytes (extent guessed); from read at $04E103
-  incbin "!baserom":$026276..$026280    ; $04E276-$04E27F (10 bytes)
-DATA_04E280:
+  incbin "!baserom":$026276..$026280    ; $04E276-$04E27F (10 bytes)  ending step times for $075F >= 8 (Lost Levels worlds 9-D), CMP at $04:E103 with X = $0F80 (0-9, held at 9)
+SMB1_EndingFrameA:
 ; data, 32 bytes (extent guessed); from read at $04DECF
-  incbin "!baserom":$026280..$0262A0    ; $04E280-$04E29F (32 bytes)
-DATA_04E2A0:
+  incbin "!baserom":$026280..$0262A0    ; $04E280-$04E29F (32 bytes)  16 words: offsets into the sprite lists at 04:E2FA for the first sprite group, LDX at $04:DECF/$04:E006 with Y = $0F80*2 (0-14); word 15 is never read
+SMB1_EndingFrameAW9:
 ; data, 20 bytes (extent guessed); from read at $04E131
-  incbin "!baserom":$0262A0..$0262B4    ; $04E2A0-$04E2B3 (20 bytes)
-DATA_04E2B4:
+  incbin "!baserom":$0262A0..$0262B4    ; $04E2A0-$04E2B3 (20 bytes)  10 words, first sprite group for worlds 9-D, LDX at $04:E131 (Y = $0F80*2, 0-9)
+SMB1_EndingFrameB:
 ; data, 18 bytes (extent guessed); from read at $04DECA
-  incbin "!baserom":$0262B4..$0262C6    ; $04E2B4-$04E2C5 (18 bytes)
-DATA_04E2C6:
+  incbin "!baserom":$0262B4..$0262C6    ; $04E2B4-$04E2C5 (18 bytes)  9 words, second sprite group for the SMB1 ending, LDX at $04:DECA (Y = $0F80*2, 0-8)
+SMB1_EndingFrameBLL:
 ; data, 32 bytes (extent guessed); from read at $04E001
-  incbin "!baserom":$0262C6..$0262E6    ; $04E2C6-$04E2E5 (32 bytes)
-DATA_04E2E6:
+  incbin "!baserom":$0262C6..$0262E6    ; $04E2C6-$04E2E5 (32 bytes)  16 words, second sprite group for Lost Levels worlds 1-8, LDX at $04:E001 (Y = $0F80*2, 0-14); word 15 (offset $065D) is never read
+SMB1_EndingFrameBW9:
 ; data, 20 bytes (extent guessed); from read at $04E12C
-  incbin "!baserom":$0262E6..$0262FA    ; $04E2E6-$04E2F9 (20 bytes)
-DATA_04E2FA:
+  incbin "!baserom":$0262E6..$0262FA    ; $04E2E6-$04E2F9 (20 bytes)  10 words, second sprite group for worlds 9-D, LDX at $04:E12C (Y = $0F80*2, 0-9)
+SMB1_EndingSpriteLists:
 ; data, 2512 bytes (extent guessed); from read at $04DED5
-  incbin "!baserom":$0262FA..$026CCA    ; $04E2FA-$04ECC9 (2512 bytes)
+  incbin "!baserom":$0262FA..$026957    ; $04E2FA-$04E956 (1629 bytes)  $FF-terminated 4-byte sprite records (Y-$80, X-$C0, tile, attributes) read at $04:DED5-$04:E1B0 from the offsets in the frame tables; 32 lists parse back to back and end exactly at 04:ECCA
+SMB1_EndingSpriteListUnused:
+  incbin "!baserom":$026957..$0269B8    ; $04E957-$04E9B7 (97 bytes)  sprite list at offset $065D: only the never-read 16th word of SMB1_EndingFrameBLL points to it
+SMB1_EndingSpriteListsW9:
+  incbin "!baserom":$0269B8..$026CCA    ; $04E9B8-$04ECC9 (786 bytes)  the remaining 10 sprite lists (offsets $06BE-$0977), used by the worlds 9-D ending tables; the last ends exactly at 04:ECCA
 
 SMB1_QueueRetainerGfx:
   LDA.b #$1E                            ; $04ECCA  DMA $1E:C000 (world 8 $1E:D000) to VRAM $7800, $0B76 = 2
@@ -4824,7 +4874,10 @@ DATA_04F37A:
   dw SMB1_RetainerScene4Step_04         ; $04F382
   dw SMB1_RetainerScene4Step_05         ; $04F384
   dw SMB1_RetainerScene4Step_06         ; $04F386
-  incbin "!baserom":$027388..$0273A1    ; $04F388-$04F3A0 (25 bytes)
+SMB1_RetainerScene4Thresholds:
+  incbin "!baserom":$027388..$02738F    ; $04F388-$04F38E (7 bytes)  compared with $0B9F at $04:F2EB for X = 0-5 (loop ends at X = 6); the 7th byte ($BF) is never compared
+SMB1_RetainerScene4Sprites:
+  incbin "!baserom":$02738F..$0273A1    ; $04F38F-$04F3A0 (18 bytes)  9 pairs (Y, tile) for OAM $09B0, read at $04:F2B5/$04:F2BB with X = 0..$10 step 2
 SMB1_RetainerScene5:
   JSR SMB1_AnimateRetainer              ; $04F3A1  also entry 10
   LDA.w $0F7F                           ; $04F3A4
@@ -5083,7 +5136,10 @@ CODE_04F5BF:
   DEC.b $00                             ; $04F5D5
   BNE CODE_04F5BF                       ; $04F5D7
   RTS                                   ; $04F5D9
-  incbin "!baserom":$0275DA..$0275FA    ; $04F5DA-$04F5F9 (32 bytes)
+SMB1_RetainerScene5Tiles:
+  incbin "!baserom":$0275DA..$0275EA    ; $04F5DA-$04F5E9 (16 bytes)  read at $04:F5BF (the emulator read every byte)
+SMB1_RetainerScene5Attrs:
+  incbin "!baserom":$0275EA..$0275FA    ; $04F5EA-$04F5F9 (16 bytes)  read at $04:F5C5 with the same X
 SMB1_RetainerScene6:
   JSR SMB1_AnimateRetainer              ; $04F5FA  also entry 11
   LDA.w $0F7F                           ; $04F5FD
@@ -5160,7 +5216,41 @@ CODE_04F69B:
   JSR SMB1_RetainerScene6_DrawGroup     ; $04F69B
   JSR SMB1_RetainerScene_ArmEndTimer    ; $04F69E
   JMP SMB1_RetainerSceneExit            ; $04F6A1
-  incbin "!baserom":$0276A4..$0276F9    ; $04F6A4-$04F6F8 (85 bytes)
+
+SMB1_Unref_DrawFlipped2x2:
+  LDA.w $03AE                           ; $04F6A4
+  STA.w $0900,y                         ; $04F6A7
+  STA.w $0908,y                         ; $04F6AA
+  CLC                                   ; $04F6AD
+  ADC.b #$10                            ; $04F6AE
+  STA.w $0904,y                         ; $04F6B0
+  STA.w $090C,y                         ; $04F6B3
+  LDA.w $0238                           ; $04F6B6
+  STA.w $0901,y                         ; $04F6B9
+  STA.w $0905,y                         ; $04F6BC
+  CLC                                   ; $04F6BF
+  ADC.b #$10                            ; $04F6C0
+  STA.w $0909,y                         ; $04F6C2
+  STA.w $090D,y                         ; $04F6C5
+  LDA.b #$CE                            ; $04F6C8
+  STA.w $0902,y                         ; $04F6CA
+  STA.w $0906,y                         ; $04F6CD
+  STA.w $090A,y                         ; $04F6D0
+  STA.w $090E,y                         ; $04F6D3
+  LDA.b #$2D                            ; $04F6D6
+  STA.w $0903,y                         ; $04F6D8
+  LDA.b #$6D                            ; $04F6DB
+  STA.w $0907,y                         ; $04F6DD
+  LDA.b #$AD                            ; $04F6E0
+  STA.w $090B,y                         ; $04F6E2
+  LDA.b #$CD                            ; $04F6E5
+  STA.w $090F,y                         ; $04F6E7
+  LDA.b #$02                            ; $04F6EA
+  STA.w $0D00,y                         ; $04F6EC
+  STA.w $0D04,y                         ; $04F6EF
+  STA.w $0D08,y                         ; $04F6F2
+  STA.w $0D0C,y                         ; $04F6F5
+  RTS                                   ; $04F6F8
 
 SMB1_RetainerScene6_Draw2x2:
   LDA.w $03AE                           ; $04F6F9  2x2 sprites tiles $DE/$CE at $03AE/$0238
@@ -5496,7 +5586,8 @@ CODE_04F98E:
   DEX                                   ; $04F9B1
   BNE CODE_04F96E                       ; $04F9B2
   RTS                                   ; $04F9B4
-  incbin "!baserom":$0279B5..$0279D5    ; $04F9B5-$04F9D4 (32 bytes)
+SMB1_RetainerScene7Frames:
+  incbin "!baserom":$0279B5..$0279D5    ; $04F9B5-$04F9D4 (32 bytes)  read at $04:F917 (the emulator read every byte)
 
 SMB1_RetainerSceneExit:
   LDA.w $0BA6                           ; $04F9D5  shared PLY/PLX/PLB/RTL tail; sets $03CE once $0BA6 runs out
@@ -5555,7 +5646,18 @@ SMB1_DrawSceneSprite3:
   STA.w $0D08,y                         ; $04FA46
   PLX                                   ; $04FA49
   RTS                                   ; $04FA4A
-  incbin "!baserom":$027A4B..$027A7B    ; $04FA4B-$04FA7A (48 bytes)
+DATA_04FA4B:
+  incbin "!baserom":$027A4B..$027A4C    ; $04FA4B-$04FA4B (1 bytes)  first of the six interleaved tables read at $04:FA20-$04:FA3E (bases $FA4B/$FA4C/$FA4D/$FA63/$FA64/$FA65)
+DATA_04FA4C:
+  incbin "!baserom":$027A4C..$027A4D    ; $04FA4C-$04FA4C (1 bytes)
+SMB1_RetainerTiles:
+  incbin "!baserom":$027A4D..$027A63    ; $04FA4D-$04FA62 (22 bytes)  tiles, read at $04:FA20/$04:FA26/$04:FA2C (bases $FA4B-$FA4D, the emulator read every byte)
+DATA_04FA63:
+  incbin "!baserom":$027A63..$027A64    ; $04FA63-$04FA63 (1 bytes)
+DATA_04FA64:
+  incbin "!baserom":$027A64..$027A65    ; $04FA64-$04FA64 (1 bytes)
+SMB1_RetainerAttrs:
+  incbin "!baserom":$027A65..$027A7B    ; $04FA65-$04FA7A (22 bytes)  attributes, read at $04:FA32/$04:FA38/$04:FA3E (bases $FA63-$FA65)
 
 SMB1_AnimateRetainer:
   DEC.w $0F7D                           ; $04FA7B  frame $0F7F (max 3) every 8 ticks, JMP ($FAA7,x)

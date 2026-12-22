@@ -34,7 +34,7 @@ GFX_40B800:
 ; gfx, 2048 bytes (exact); from DMA at $25F106, call at $20AE3E, call at $20AE60 ...
   incbin "!baserom":$203800..$204000    ; $40B800-$40BFFF (2048 bytes)
 GFX_40C000:
-; gfx, 2048 bytes (exact); from call at $20D026, call at $20ACA7
+; gfx, 2048 bytes (exact); from call at $20ACA7, call at $20D026
   incbin "!baserom":$204000..$204800    ; $40C000-$40C7FF (2048 bytes)
 GFX_40C800:
 ; gfx, 2048 bytes (exact); from call at $20D026

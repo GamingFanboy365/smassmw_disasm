@@ -218,7 +218,8 @@ LEVEL_36A461:
 LEVEL_36A56D:
 ; level, 76 bytes (exact); from table $35E000
   incbin "!baserom":$1B256D..$1B25B9    ; $36A56D-$36A5B8 (76 bytes)
-  incbin "!baserom":$1B25B9..$1B2600    ; $36A5B9-$36A5FF (71 bytes)
+DATA_36A5B9:
+  incbin "!baserom":$1B25B9..$1B2600    ; $36A5B9-$36A5FF (71 bytes)  $FF fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 LEVEL_36A600:
 ; level, 745 bytes (exact); from table $35E000
   incbin "!baserom":$1B2600..$1B28E9    ; $36A600-$36A8E8 (745 bytes)

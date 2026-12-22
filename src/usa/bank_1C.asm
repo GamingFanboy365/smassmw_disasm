@@ -55,14 +55,8 @@ GFX_1CE800:
 ; gfx, 2048 bytes (exact); from call at $138696
   incbin "!baserom":$0E6800..$0E7000    ; $1CE800-$1CEFFF (2048 bytes)
 GFX_1CF000:
-; gfx, 512 bytes (exact); from call at $138A37
-  incbin "!baserom":$0E7000..$0E7200    ; $1CF000-$1CF1FF (512 bytes)
-GFX_1CF200:
-; gfx, 512 bytes (exact); from call at $138A37
-  incbin "!baserom":$0E7200..$0E7400    ; $1CF200-$1CF3FF (512 bytes)
-GFX_1CF400:
-; gfx, 512 bytes (exact); from call at $138A37
-  incbin "!baserom":$0E7400..$0E7600    ; $1CF400-$1CF5FF (512 bytes)
+; gfx, 1536 bytes (exact); from call at $138960, call at $138A37, contains $1CF200 (gfx) ...
+  incbin "!baserom":$0E7000..$0E7600    ; $1CF000-$1CF5FF (1536 bytes)
 GFX_1CF600:
 ; gfx, 512 bytes (exact); from call at $138A37
   incbin "!baserom":$0E7600..$0E7800    ; $1CF600-$1CF7FF (512 bytes)

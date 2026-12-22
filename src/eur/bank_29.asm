@@ -3663,11 +3663,11 @@ SMB3_SpawnListObjectsHoriz:
   LDY.b $25                             ; $299AE0  column at $0210 + $21:C699[$25]: entries of the level object list $1B40 (index $1B00), spawn flags $1B10
   LDA.w $0210                           ; $299AE2
   CLC                                   ; $299AE5
-  ADC.w DATA_21C699,y                   ; $299AE6
+  ADC.w $C699,y                         ; $299AE6
   AND.b #$F0                            ; $299AE9
   STA.b $05                             ; $299AEB
   LDA.b $12                             ; $299AED
-  ADC.w DATA_21C69B,y                   ; $299AEF
+  ADC.w $C69B,y                         ; $299AEF
   STA.b $06                             ; $299AF2
   CMP.b $22                             ; $299AF4
   BEQ CODE_299AFD                       ; $299AF6
@@ -3944,22 +3944,22 @@ CODE_299CCB:
   LDA.b $0A                             ; $299CDB
   STA.b $44,x                           ; $299CDD
   JSL SMB3_ObjCalcPlayerXDiff           ; $299CDF
-  LDA.w DATA_21C69D,y                   ; $299CE3
+  LDA.w $C69D,y                         ; $299CE3
   STA.w $0679,x                         ; $299CE6
   LDA.b $0B                             ; $299CE9
   CLC                                   ; $299CEB
-  ADC.w DATA_21C69F,y                   ; $299CEC
+  ADC.w $C69F,y                         ; $299CEC
   STA.b $0B                             ; $299CEF
   LDA.b $0A                             ; $299CF1
-  ADC.w DATA_21C6A1,y                   ; $299CF3
+  ADC.w $C6A1,y                         ; $299CF3
   STA.b $0A                             ; $299CF6
   LDA.w $1CEF                           ; $299CF8
   CMP.b #$D1                            ; $299CFB
   BEQ CODE_299D12                       ; $299CFD
   LDY.b $0C                             ; $299CFF
-  LDA.w DATA_21C6A3,y                   ; $299D01
+  LDA.w $C6A3,y                         ; $299D01
   STA.b $9E,x                           ; $299D04
-  LDA.w DATA_21C6A6,y                   ; $299D06
+  LDA.w $C6A6,y                         ; $299D06
   STA.b $4D,x                           ; $299D09
   INC.w $06B7,x                         ; $299D0B
   LDA.b #$88                            ; $299D0E
@@ -4064,18 +4064,18 @@ SMB3_SpawnListObjectsVert:
   LDY.b $25                             ; $299DCD  vertical levels ($0425): row at $0543 + $21:C6A9[$25]
   LDA.w $0543                           ; $299DCF
   CLC                                   ; $299DD2
-  ADC.w DATA_21C6A9,y                   ; $299DD3
+  ADC.w $C6A9,y                         ; $299DD3
   AND.b #$F0                            ; $299DD6
   STA.b $05                             ; $299DD8
   LDA.w $0542                           ; $299DDA
-  ADC.w DATA_21C6AB,y                   ; $299DDD
+  ADC.w $C6AB,y                         ; $299DDD
   STA.b $06                             ; $299DE0
   LDY.b $22                             ; $299DE2
-  CMP.w DATA_21CEEE,y                   ; $299DE4
+  CMP.w $CEEE,y                         ; $299DE4
   BCC CODE_299DF5                       ; $299DE7
   BNE CODE_299DF2                       ; $299DE9
   LDA.b $05                             ; $299DEB
-  CMP.w DATA_21CEFE,y                   ; $299DED
+  CMP.w $CEFE,y                         ; $299DED
   BCC CODE_299DF5                       ; $299DF0
 CODE_299DF2:
   JMP SMB3_AutoSpawner_00               ; $299DF2
@@ -4628,16 +4628,16 @@ CODE_29A1EE:
   BNE CODE_29A24A                       ; $29A1F1
   LDA.w $0210                           ; $29A1F3
   PHA                                   ; $29A1F6
-  LDA.w DATA_21C699                     ; $29A1F7
+  LDA.w $C699                           ; $29A1F7
   SEC                                   ; $29A1FA
-  SBC.w DATA_21C69A                     ; $29A1FB
+  SBC.w $C69A                           ; $29A1FB
   CLC                                   ; $29A1FE
   ADC.w $0210                           ; $29A1FF
   AND.b #$F0                            ; $29A202
   STA.b $0D                             ; $29A204
   LDA.b $12                             ; $29A206
   PHA                                   ; $29A208
-  ADC.w DATA_21C69B                     ; $29A209
+  ADC.w $C69B                           ; $29A209
   STA.b $0E                             ; $29A20C
   LDA.b #$01                            ; $29A20E
   STA.b $25                             ; $29A210
@@ -4674,13 +4674,13 @@ CODE_29A24A:
   LDA.w $0543                           ; $29A24A
   PHA                                   ; $29A24D
   CLC                                   ; $29A24E
-  ADC.w DATA_21C6AA                     ; $29A24F
+  ADC.w $C6AA                           ; $29A24F
   AND.b #$F0                            ; $29A252
   STA.b $0D                             ; $29A254
   LDA.w $0542                           ; $29A256
   PHA                                   ; $29A259
   CLC                                   ; $29A25A
-  ADC.w DATA_21C6AC                     ; $29A25B
+  ADC.w $C6AC                           ; $29A25B
   STA.b $0E                             ; $29A25E
   LDA.b #$00                            ; $29A260
   STA.b $25                             ; $29A262
@@ -5229,7 +5229,44 @@ SMB3_SetWorldRandom0743:
   ADC.w DATA_21E575,y                   ; $29A7D0
   STA.w $0743                           ; $29A7D3
   RTS                                   ; $29A7D6
-  incbin "!baserom":$14A7D7..$14A821    ; $29A7D7-$29A820 (74 bytes)
+
+SMB3_Unref_MapObjDispatch:
+  LDX.w $0726                           ; $29A7D7  $1DC6,x through SMB3_JumpEngine (16 words at $29:A7FC: $29:B99E, $29:A81C, $29:A821)
+  LDA.w $E58D,x                         ; $29A7DA
+  STA.b $00                             ; $29A7DD
+  LDA.w $0738                           ; $29A7DF
+  CLC                                   ; $29A7E2
+  ADC.b $00                             ; $29A7E3
+  TAX                                   ; $29A7E5
+  LDA.w $1D80,x                         ; $29A7E6
+  CMP.b #$01                            ; $29A7E9
+  BEQ CODE_29A7F2                       ; $29A7EB
+  JSL SMB3_DrawMapPlayer                ; $29A7ED
+  RTS                                   ; $29A7F1
+CODE_29A7F2:
+  LDX.w $0738                           ; $29A7F2
+  LDA.w $1DC6,x                         ; $29A7F5
+  JSL SMB3_JumpEngine                   ; $29A7F8
+DATA_29A7FC:
+  dw CODE_29B99E                        ; $29A7FC
+  dw CODE_29A81C                        ; $29A7FE
+  dw CODE_29A81C                        ; $29A800
+  dw CODE_29A81C                        ; $29A802
+  dw CODE_29A81C                        ; $29A804
+  dw CODE_29B99E                        ; $29A806
+  dw CODE_29A81C                        ; $29A808
+  dw SMB3_RunMapPlayerState59           ; $29A80A
+  dw CODE_29A81C                        ; $29A80C
+  dw CODE_29A81C                        ; $29A80E
+  dw CODE_29B99E                        ; $29A810
+  dw CODE_29B99E                        ; $29A812
+  dw CODE_29B99E                        ; $29A814
+  dw CODE_29B99E                        ; $29A816
+  dw CODE_29B99E                        ; $29A818
+  dw CODE_29B99E                        ; $29A81A
+CODE_29A81C:
+  JSL SMB3_DrawMapPlayer                ; $29A81C
+  RTS                                   ; $29A820
 
 SMB3_RunMapPlayerState59:
   LDA.b $59                             ; $29A821  dw table $29:A827 indexed by $59
@@ -6617,7 +6654,7 @@ CODE_29B30F:
   LDA.w $1F17,y                         ; $29B30F
   BEQ CODE_29B31B                       ; $29B312
   TAX                                   ; $29B314
-  LDA.w DATA_21E5FD,x                   ; $29B315
+  LDA.w $E5FD,x                         ; $29B315
   STA.w $053C,y                         ; $29B318
 CODE_29B31B:
   DEY                                   ; $29B31B
@@ -7259,7 +7296,7 @@ CODE_29B7C5:
   SBC.b #$0B                            ; $29B7D5
 CODE_29B7D7:
   TAX                                   ; $29B7D7
-  LDA.w DATA_21E872,x                   ; $29B7D8
+  LDA.w $E872,x                         ; $29B7D8
   STA.b $05                             ; $29B7DB
 CODE_29B7DD:
   LDX.b $0C                             ; $29B7DD
@@ -7461,7 +7498,70 @@ CODE_29B93D:
   JMP SMB3_UpdateMapObjects_TickTimer   ; $29B950
 CODE_29B953:
   RTS                                   ; $29B953
-  incbin "!baserom":$14B954..$14B9C4    ; $29B954-$29B9C3 (112 bytes)
+
+SMB3_Unref_ToggleMapDir4BB:
+  LDX.w $0726                           ; $29B954  same code as $23:8E0B
+  LDA.b $4B,x                           ; $29B957
+  EOR.b #$03                            ; $29B959
+  CMP.b #$03                            ; $29B95B
+  BNE CODE_29B961                       ; $29B95D
+  EOR.b #$0F                            ; $29B95F
+CODE_29B961:
+  STA.b $4B,x                           ; $29B961
+  RTS                                   ; $29B963
+
+SMB3_Unref_MapTileAtOffset:
+  LDX.w $0726                           ; $29B964  map tile at player position + $29:E87E/$29:E882/$29:E886 by Y
+  LDA.b $43,x                           ; $29B967
+  CLC                                   ; $29B969
+  ADC.w $E87E,y                         ; $29B96A
+  STA.b $0E                             ; $29B96D
+  LDA.b $47,x                           ; $29B96F
+  CLC                                   ; $29B971
+  ADC.w $E886,y                         ; $29B972
+  STA.b $0F                             ; $29B975
+  LDA.b $45,x                           ; $29B977
+  ADC.w $E882,y                         ; $29B979
+  ASL                                   ; $29B97C
+  TAX                                   ; $29B97D
+  LDA.l DATA_218200,x                   ; $29B97E
+  STA.b $2E                             ; $29B982
+  LDA.l DATA_218201,x                   ; $29B984
+  STA.b $2F                             ; $29B988
+  INC.b $2F                             ; $29B98A
+  LDA.b $0F                             ; $29B98C
+  LSR                                   ; $29B98E
+  LSR                                   ; $29B98F
+  LSR                                   ; $29B990
+  LSR                                   ; $29B991
+  STA.b $0F                             ; $29B992
+  LDA.b $0E                             ; $29B994
+  AND.b #$F0                            ; $29B996
+  ORA.b $0F                             ; $29B998
+  TAY                                   ; $29B99A
+  LDA.b ($2E),y                         ; $29B99B
+  RTS                                   ; $29B99D
+CODE_29B99E:
+  LDX.w $0738                           ; $29B99E
+  LDA.w $1DC6,x                         ; $29B9A1
+  CMP.b #$09                            ; $29B9A4
+  BCC SMB3_RunMapPlayerState59B         ; $29B9A6
+  LDA.b #$01                            ; $29B9A8
+  STA.b $92                             ; $29B9AA
+  LDX.w $0726                           ; $29B9AC
+  LDA.l $7E3991                         ; $29B9AF
+  TAY                                   ; $29B9B3
+  INY                                   ; $29B9B4
+  TYA                                   ; $29B9B5
+  ASL                                   ; $29B9B6
+  ASL                                   ; $29B9B7
+  ASL                                   ; $29B9B8
+  ASL                                   ; $29B9B9
+  ASL                                   ; $29B9BA
+  CMP.b $49,x                           ; $29B9BB
+  BEQ SMB3_RunMapPlayerState59B         ; $29B9BD
+  JSL SMB3_DrawMapPlayer                ; $29B9BF
+  RTS                                   ; $29B9C3
 
 SMB3_RunMapPlayerState59B:
   LDA.w $0059                           ; $29B9C4  second dw table on $59 ($29:B9CB)
@@ -8290,15 +8390,15 @@ CODE_29BF90:
   ASL                                   ; $29BF93
   TAY                                   ; $29BF94
   REP.b #$20                            ; $29BF95
-  LDA.w PTRS_21D87D,y                   ; $29BF97
+  LDA.w $D87D,y                         ; $29BF97
   STA.b $00                             ; $29BF9A
-  LDA.w PTRS_21D88F,y                   ; $29BF9C
+  LDA.w $D88F,y                         ; $29BF9C
   STA.b $02                             ; $29BF9F
-  LDA.w PTRS_21D8A1,y                   ; $29BFA1
+  LDA.w $D8A1,y                         ; $29BFA1
   STA.b $04                             ; $29BFA4
-  LDA.w PTRS_21D8B3,y                   ; $29BFA6
+  LDA.w $D8B3,y                         ; $29BFA6
   STA.b $06                             ; $29BFA9
-  LDA.w PTRS_21D86B,y                   ; $29BFAB
+  LDA.w $D86B,y                         ; $29BFAB
   STA.b $08                             ; $29BFAE
   SEP.b #$20                            ; $29BFB0
   LDY.b $45,x                           ; $29BFB2
@@ -8434,7 +8534,34 @@ DATA_29C073:
   dw SMB3_MapSpecialEntry_00            ; $29C08F
   dw SMB3_MapSpecialEntry_00            ; $29C091
   dw SMB3_MapSpecialEntry_00            ; $29C093
-  incbin "!baserom":$14C095..$14C0C7    ; $29C095-$29C0C6 (50 bytes)
+
+SMB3_Unref_MapTileUnderPlayer:
+  LDY.w $0726                           ; $29C095  map tile at $43/$45/$47 of player $0726 -> $B3
+  LDA.b #$7E                            ; $29C098
+  STA.b $30                             ; $29C09A
+  LDA.w $0045,y                         ; $29C09C
+  ASL                                   ; $29C09F
+  TAX                                   ; $29C0A0
+  LDA.l DATA_218200,x                   ; $29C0A1
+  STA.b $2E                             ; $29C0A5
+  LDA.l DATA_218201,x                   ; $29C0A7
+  INC                                   ; $29C0AB
+  STA.b $2F                             ; $29C0AC
+  LDA.w $0047,y                         ; $29C0AE
+  LSR                                   ; $29C0B1
+  LSR                                   ; $29C0B2
+  LSR                                   ; $29C0B3
+  LSR                                   ; $29C0B4
+  STA.b $00                             ; $29C0B5
+  LDA.w $0043,y                         ; $29C0B7
+  SEC                                   ; $29C0BA
+  SBC.b #$10                            ; $29C0BB
+  AND.b #$F0                            ; $29C0BD
+  ORA.b $00                             ; $29C0BF
+  TAY                                   ; $29C0C1
+  LDA.b [$2E],y                         ; $29C0C2
+  STA.b $B3                             ; $29C0C4
+  RTS                                   ; $29C0C6
 
 SMB3_SetSpecialLevelPtr:
   LDA.w $0727                           ; $29C0C7  $2B-$2D from $21:D7C2[world*3], $31 from $21:D7DA, tileset $070A = 2
@@ -8443,12 +8570,12 @@ SMB3_SetSpecialLevelPtr:
   ADC.w $0727                           ; $29C0CC
   TAX                                   ; $29C0CF
   REP.b #$20                            ; $29C0D0
-  LDA.w PTRS_21D7C2,x                   ; $29C0D2
+  LDA.w $D7C2,x                         ; $29C0D2
   STA.b $2B                             ; $29C0D5
-  LDA.w DATA_21D7DA                     ; $29C0D7
+  LDA.w $D7DA                           ; $29C0D7
   STA.b $31                             ; $29C0DA
   SEP.b #$20                            ; $29C0DC
-  LDA.w DATA_21D7C4,x                   ; $29C0DE
+  LDA.w $D7C4,x                         ; $29C0DE
   STA.b $2D                             ; $29C0E1
   LDA.b #$02                            ; $29C0E3
   STA.w $070A                           ; $29C0E5
@@ -8568,11 +8695,11 @@ SMB3_SaveMapPosEnterTileset0F:
   CLC                                   ; $29C1D3
   ADC.b ($06),y                         ; $29C1D4
   TAY                                   ; $29C1D6
-  LDA.w SMB3_BonusLayoutPtrs,y          ; $29C1D7
+  LDA.w $963A,y                         ; $29C1D7
   STA.b $2B                             ; $29C1DA
-  LDA.w DATA_21963B,y                   ; $29C1DC
+  LDA.w $963B,y                         ; $29C1DC
   STA.b $2C                             ; $29C1DF
-  LDA.w DATA_21963C,y                   ; $29C1E1
+  LDA.w $963C,y                         ; $29C1E1
   STA.b $2D                             ; $29C1E4
   LDA.b #$03                            ; $29C1E6
   STA.w $0728                           ; $29C1E8
@@ -8978,7 +9105,7 @@ SMB3_MsgSceneDrawSprites:
 CODE_29C542:
   LDX.b #$1C                            ; $29C542
 CODE_29C544:
-  LDA.w DATA_21F444,x                   ; $29C544
+  LDA.w $F444,x                         ; $29C544
   STA.w $087F,x                         ; $29C547
   TXA                                   ; $29C54A
   LSR                                   ; $29C54B
@@ -8989,7 +9116,7 @@ CODE_29C544:
   DEX                                   ; $29C553
   BNE CODE_29C544                       ; $29C554
   LDX.w $0727                           ; $29C556
-  LDY.w DATA_21F3BA,x                   ; $29C559
+  LDY.w $F3BA,x                         ; $29C559
   LDA.w $0728                           ; $29C55C
   CMP.b #$02                            ; $29C55F
   BNE CODE_29C56A                       ; $29C561
@@ -9000,9 +9127,9 @@ CODE_29C544:
 CODE_29C56A:
   LDX.b #$0C                            ; $29C56A
 CODE_29C56C:
-  LDA.w DATA_21F3C1,y                   ; $29C56C
+  LDA.w $F3C1,y                         ; $29C56C
   STA.w $0886,x                         ; $29C56F
-  LDA.w DATA_21F3F9,y                   ; $29C572
+  LDA.w $F3F9,y                         ; $29C572
   STA.w $0887,x                         ; $29C575
   INY                                   ; $29C578
   INY                                   ; $29C579
@@ -9019,11 +9146,11 @@ CODE_29C56C:
   BRA CODE_29C5F2                       ; $29C58C
 CODE_29C58E:
   LDA.b $15                             ; $29C58E
-  AND.w DATA_21F441,y                   ; $29C590
+  AND.w $F441,y                         ; $29C590
   BNE CODE_29C5A1                       ; $29C593
   LDA.w $1A02                           ; $29C595
   CLC                                   ; $29C598
-  ADC.w DATA_21F443,y                   ; $29C599
+  ADC.w $F443,y                         ; $29C599
   AND.b #$07                            ; $29C59C
   STA.w $1A02                           ; $29C59E
 CODE_29C5A1:
@@ -9053,9 +9180,9 @@ CODE_29C5D2:
   LDA.w $1A0D                           ; $29C5D2
   STA.w $0841                           ; $29C5D5
   LDY.w $1A02                           ; $29C5D8
-  LDA.w DATA_21F431,y                   ; $29C5DB
+  LDA.w $F431,y                         ; $29C5DB
   STA.w $0842                           ; $29C5DE
-  LDA.w DATA_21F439,y                   ; $29C5E1
+  LDA.w $F439,y                         ; $29C5E1
   STA.w $0843                           ; $29C5E4
   LDA.w $1A0C                           ; $29C5E7
   STA.w $0840                           ; $29C5EA
@@ -9123,14 +9250,14 @@ CODE_29C666:
   LDY.b #$07                            ; $29C669
 CODE_29C66B:
   STY.w $1A03                           ; $29C66B
-  LDA.w DATA_21F471,y                   ; $29C66E
+  LDA.w $F471,y                         ; $29C66E
   STA.w $1A08                           ; $29C671
 CODE_29C674:
-  LDX.w DATA_21F469,y                   ; $29C674
+  LDX.w $F469,y                         ; $29C674
 CODE_29C677:
   LDY.b #$04                            ; $29C677
 CODE_29C679:
-  LDA.w DATA_21F461,x                   ; $29C679
+  LDA.w $F461,x                         ; $29C679
   STA.w $0896,y                         ; $29C67C
   INX                                   ; $29C67F
   DEY                                   ; $29C680
@@ -9204,10 +9331,10 @@ CODE_29C6DF:
   INC.b $55                             ; $29C6E6
 CODE_29C6E8:
   INC.w $0711                           ; $29C6E8
-  LDA.w DATA_21F479,y                   ; $29C6EB
+  LDA.w $F479,y                         ; $29C6EB
   BRA CODE_29C6F3                       ; $29C6EE
 CODE_29C6F0:
-  LDA.w DATA_21F480,y                   ; $29C6F0
+  LDA.w $F480,y                         ; $29C6F0
 CODE_29C6F3:
   STA.b $BC                             ; $29C6F3
   JSL SMB3_DrawPlayer                   ; $29C6F5
@@ -9215,18 +9342,18 @@ CODE_29C6F3:
 
 SMB3_WriteWorldTextToVRAM:
   LDX.w $0727                           ; $29C6FA  direct VRAM writes of strings $21:F784 / $21:F485[world $0727] (attribute $14)
-  LDY.w DATA_21F837,x                   ; $29C6FD
+  LDY.w $F837,x                         ; $29C6FD
   LDX.b #$06                            ; $29C700
   LDA.b #$80                            ; $29C702
   STA.w $2115                           ; $29C704
 CODE_29C707:
-  LDA.w DATA_21F845,x                   ; $29C707
+  LDA.w $F845,x                         ; $29C707
   STA.w $2116                           ; $29C70A
-  LDA.w DATA_21F83E,x                   ; $29C70D
+  LDA.w $F83E,x                         ; $29C70D
   STA.w $2117                           ; $29C710
 CODE_29C713:
   INY                                   ; $29C713
-  LDA.w DATA_21F786,y                   ; $29C714
+  LDA.w $F786,y                         ; $29C714
   BEQ CODE_29C727                       ; $29C717
   CMP.b #$FF                            ; $29C719
   BEQ CODE_29C72A                       ; $29C71B
@@ -9241,16 +9368,16 @@ CODE_29C72A:
   LDA.w $0727                           ; $29C72A
   ASL                                   ; $29C72D
   TAX                                   ; $29C72E
-  LDA.w DATA_21F487,x                   ; $29C72F
+  LDA.w $F487,x                         ; $29C72F
   STA.b $00                             ; $29C732
-  LDA.w DATA_21F488,x                   ; $29C734
+  LDA.w $F488,x                         ; $29C734
   STA.b $01                             ; $29C737
   LDY.b #$00                            ; $29C739
   LDX.b #$05                            ; $29C73B
 CODE_29C73D:
-  LDA.w DATA_21F6DD,x                   ; $29C73D
+  LDA.w $F6DD,x                         ; $29C73D
   STA.w $2116                           ; $29C740
-  LDA.w DATA_21F6E3,x                   ; $29C743
+  LDA.w $F6E3,x                         ; $29C743
   STA.w $2117                           ; $29C746
 CODE_29C749:
   LDA.b ($00),y                         ; $29C749
@@ -9279,7 +9406,7 @@ CODE_29C773:
   LDA.b $00                             ; $29C773
   STA.w $2116                           ; $29C775
 CODE_29C778:
-  LDA.w DATA_21F6E9,y                   ; $29C778
+  LDA.w $F6E9,y                         ; $29C778
   BMI CODE_29C784                       ; $29C77B
   STA.w $2118                           ; $29C77D
   INY                                   ; $29C780
@@ -9373,7 +9500,7 @@ CODE_29C886:
   AND.w #$0007                          ; $29C88F
   ASL                                   ; $29C892
   TAX                                   ; $29C893
-  LDA.l DATA_3C9C60,x                   ; $29C894
+  LDA.l SMB3_BGColorBy073C,x            ; $29C894
   BRA CODE_29C90E                       ; $29C898
 CODE_29C89A:
   JSR SMB3_LoadPalettesTS02Set16        ; $29C89A
@@ -9490,7 +9617,8 @@ DATA_29CA1E:
 DATA_29CA7D:
 ; data, 7 bytes (extent guessed); from read at $29CB4C
   incbin "!baserom":$14CA7D..$14CA80    ; $29CA7D-$29CA7F (3 bytes)  read at $29:CB4C; emulator reads ($29:CB2C, $29:CB4C) reach +2
-  incbin "!baserom":$14CA80..$14CA84    ; $29CA80-$29CA83 (4 bytes)
+DATA_29CA80:
+  incbin "!baserom":$14CA80..$14CA84    ; $29CA80-$29CA83 (4 bytes)  read by $29:CB4C (emulator), $29:CA80-$29:CA83
 PTRS_29CA84:
 ; ptrtable, 28 bytes (exact); from MVN at $29CB65, MVN at $29CB78, read at $29CB58
   incbin "!baserom":$14CA84..$14CAA0    ; $29CA84-$29CA9F (28 bytes)
@@ -10338,7 +10466,29 @@ SMB3_SetFadeParams0B:
   LDA.b #$04                            ; $29D29A
   STA.w $101C                           ; $29D29C
   RTS                                   ; $29D29F
-  incbin "!baserom":$14D2A0..$14D2CE    ; $29D2A0-$29D2CD (46 bytes)
+
+SMB3_Unref_Tick101CB:
+  LDA.w $101C                           ; $29D2A0  like $23:9CAA; when $101D reaches 0 in world 7 sets $1202 = 6, $0711 = $78
+  BEQ CODE_29D2A8                       ; $29D2A3
+  DEC.w $101C                           ; $29D2A5
+CODE_29D2A8:
+  LDA.w $101D                           ; $29D2A8
+  BEQ CODE_29D2CD                       ; $29D2AB
+  LDA.w $101C                           ; $29D2AD
+  BNE CODE_29D2CD                       ; $29D2B0
+  LDA.b #$04                            ; $29D2B2
+  STA.w $101C                           ; $29D2B4
+  DEC.w $101D                           ; $29D2B7
+  BNE CODE_29D2CD                       ; $29D2BA
+  LDA.w $0727                           ; $29D2BC
+  CMP.b #$06                            ; $29D2BF
+  BNE CODE_29D2CD                       ; $29D2C1
+  LDA.b #$06                            ; $29D2C3
+  STA.w $1202                           ; $29D2C5
+  LDA.b #$78                            ; $29D2C8
+  STA.w $0711                           ; $29D2CA
+CODE_29D2CD:
+  RTS                                   ; $29D2CD
 
 SMB3_StartFadeUnless101E:
   LDA.w $101E                           ; $29D2CE  SEC, SMB3_SetFadeParams0B unless $101E
@@ -10347,7 +10497,27 @@ SMB3_StartFadeUnless101E:
   JMP SMB3_SetFadeParams0B              ; $29D2D4
 CODE_29D2D7:
   RTS                                   ; $29D2D7
-  incbin "!baserom":$14D2D8..$14D2FE    ; $29D2D8-$29D2FD (38 bytes)
+
+SMB3_Unref_Tick101CC:
+  LDA.w $101E                           ; $29D2D8  like $23:9CAA unless $101E; else clears $101E
+  BNE CODE_29D2F8                       ; $29D2DB
+  LDA.w $101C                           ; $29D2DD
+  BEQ CODE_29D2E5                       ; $29D2E0
+  DEC.w $101C                           ; $29D2E2
+CODE_29D2E5:
+  LDA.w $101D                           ; $29D2E5
+  BEQ CODE_29D2F8                       ; $29D2E8
+  LDA.w $101C                           ; $29D2EA
+  BNE CODE_29D2F7                       ; $29D2ED
+  LDA.b #$04                            ; $29D2EF
+  STA.w $101C                           ; $29D2F1
+  DEC.w $101D                           ; $29D2F4
+CODE_29D2F7:
+  RTS                                   ; $29D2F7
+CODE_29D2F8:
+  LDA.b #$00                            ; $29D2F8
+  STA.w $101E                           ; $29D2FA
+  RTS                                   ; $29D2FD
 DATA_29D2FE:
 ; data, 76 bytes (extent guessed); from read at $29D380
   incbin "!baserom":$14D2FE..$14D34A    ; $29D2FE-$29D349 (76 bytes)  read at $29:D380; emulator reads ($29:D380, $29:D388) reach +75
@@ -11212,7 +11382,21 @@ CODE_29DC46:
 
 SMB3_ItemPanelDrawSelected_Jmp:
   JMP SMB3_ItemPanelDrawSelectedItem    ; $29DC49
-  incbin "!baserom":$14DC4C..$14DC65    ; $29DC4C-$29DC64 (25 bytes)
+
+SMB3_Unref_SetBGColour1464:
+  LDX.w $070A                           ; $29DC4C  $1464 = $29:EEDB word by tileset (not tileset 7), $1500 = 1
+  CPX.b #$07                            ; $29DC4F
+  BEQ CODE_29DC64                       ; $29DC51
+  ASL                                   ; $29DC53
+  TAX                                   ; $29DC54
+  REP.b #$20                            ; $29DC55
+  LDA.w $EEDD,x                         ; $29DC57
+  STA.w $1464                           ; $29DC5A
+  SEP.b #$20                            ; $29DC5D
+  LDA.b #$01                            ; $29DC5F
+  STA.w $1500                           ; $29DC61
+CODE_29DC64:
+  RTS                                   ; $29DC64
 
 SMB3_UseSelectedItem:
   LDA.w $1D80,y                         ; $29DC65  A = item $1D80,y; dw table $29:DC6C
@@ -11984,7 +12168,28 @@ SMB3_StartFadeIfIdle:
   JSR SMB3_StartFade                    ; $29E270
 CODE_29E273:
   RTL                                   ; $29E273
-  incbin "!baserom":$14E274..$14E29D    ; $29E274-$29E29C (41 bytes)
+
+SMB3_Unref_Tick101CD:
+  LDA.w $101E                           ; $29E274  like $29:D2D8, also clears $101B
+  BNE CODE_29E294                       ; $29E277
+  LDA.w $101C                           ; $29E279
+  BEQ CODE_29E281                       ; $29E27C
+  DEC.w $101C                           ; $29E27E
+CODE_29E281:
+  LDA.w $101D                           ; $29E281
+  BEQ CODE_29E294                       ; $29E284
+  LDA.w $101C                           ; $29E286
+  BNE CODE_29E293                       ; $29E289
+  LDA.b #$04                            ; $29E28B
+  STA.w $101C                           ; $29E28D
+  DEC.w $101D                           ; $29E290
+CODE_29E293:
+  RTS                                   ; $29E293
+CODE_29E294:
+  LDA.b #$00                            ; $29E294
+  STA.w $101B                           ; $29E296
+  STA.w $101E                           ; $29E299
+  RTS                                   ; $29E29C
 
 SMB3_FadeIn:
   JSR SMB3_StartFade                    ; $29E29D  enables NMI, waits frames until SMB3_FadeInStep clears $101D
@@ -12027,7 +12232,387 @@ CODE_29E2E7:
   BNE CODE_29E2C8                       ; $29E2EB
   JSL SMB3_WaitNMI_LoadStripe_Long      ; $29E2ED
   RTL                                   ; $29E2F1
-  incbin "!baserom":$14E2F2..$14E5FE    ; $29E2F2-$29E5FD (780 bytes)
+
+SMB3_Unref_MapClearSpiral:
+  PHB                                   ; $29E2F2  PHB/DB = $21; writes tile $FF in a spiral of VRAM columns ($1045-$1050), corner steps through SMB3_JumpEngine
+  LDA.b #$21                            ; $29E2F3
+  PHA                                   ; $29E2F5
+  PLB                                   ; $29E2F6
+  LDX.w $104F                           ; $29E2F7
+  LDA.w $1047,x                         ; $29E2FA
+  STA.w $1051                           ; $29E2FD
+  LDA.w $104B,x                         ; $29E300
+  STA.w $1053                           ; $29E303
+  LDY.w $1045                           ; $29E306
+  LDX.b #$80                            ; $29E309
+  LDA.w $104F                           ; $29E30B
+  AND.b #$02                            ; $29E30E
+  BEQ CODE_29E317                       ; $29E310
+  LDY.w $1046                           ; $29E312
+  LDX.b #$81                            ; $29E315
+CODE_29E317:
+  STX.w $2115                           ; $29E317
+  STX.b $FF                             ; $29E31A
+  LDA.w $1053                           ; $29E31C
+  STA.w $2116                           ; $29E31F
+  LDA.w $1051                           ; $29E322
+  STA.w $2117                           ; $29E325
+CODE_29E328:
+  LDA.b #$FF                            ; $29E328
+  STA.w $2118                           ; $29E32A
+  LDA.b #$00                            ; $29E32D
+  STA.w $2119                           ; $29E32F
+  LDA.w $104F                           ; $29E332
+  AND.b #$02                            ; $29E335
+  BNE CODE_29E356                       ; $29E337
+  INC.w $1053                           ; $29E339
+  LDA.w $1053                           ; $29E33C
+  AND.b #$1F                            ; $29E33F
+  BNE CODE_29E37D                       ; $29E341
+  LDA.w $1053                           ; $29E343
+  SEC                                   ; $29E346
+  SBC.b #$20                            ; $29E347
+  STA.w $1053                           ; $29E349
+  LDA.w $1051                           ; $29E34C
+  EOR.b #$04                            ; $29E34F
+  STA.w $1051                           ; $29E351
+  BRA CODE_29E378                       ; $29E354
+CODE_29E356:
+  LDA.w $1053                           ; $29E356
+  CLC                                   ; $29E359
+  ADC.b #$20                            ; $29E35A
+  STA.w $1053                           ; $29E35C
+  AND.b #$E0                            ; $29E35F
+  BNE CODE_29E37D                       ; $29E361
+  LDA.w $1051                           ; $29E363
+  ADC.b #$00                            ; $29E366
+  STA.w $1051                           ; $29E368
+  AND.b #$03                            ; $29E36B
+  BNE CODE_29E37D                       ; $29E36D
+  LDA.w $1051                           ; $29E36F
+  CLC                                   ; $29E372
+  ADC.b #$04                            ; $29E373
+  STA.w $1051                           ; $29E375
+CODE_29E378:
+  DEY                                   ; $29E378
+  BPL CODE_29E317                       ; $29E379
+  BRA CODE_29E380                       ; $29E37B
+CODE_29E37D:
+  DEY                                   ; $29E37D
+  BPL CODE_29E328                       ; $29E37E
+CODE_29E380:
+  JSR CODE_29E3B7                       ; $29E380
+  INC.w $104F                           ; $29E383
+  LDA.w $104F                           ; $29E386
+  AND.b #$03                            ; $29E389
+  STA.w $104F                           ; $29E38B
+  LDY.w $1050                           ; $29E38E
+  CPY.b #$06                            ; $29E391
+  BCS CODE_29E3B5                       ; $29E393
+  LDA.b $FF                             ; $29E395
+  AND.b #$01                            ; $29E397
+  BNE CODE_29E3B5                       ; $29E399
+  LDX.b #$1F                            ; $29E39B
+  LDA.b #$7B                            ; $29E39D
+  STA.w $2117                           ; $29E39F
+  LDA.w SMB3_Unref_SpiralTables,y       ; $29E3A2
+  STA.w $2116                           ; $29E3A5
+CODE_29E3A8:
+  LDA.b #$FF                            ; $29E3A8
+  STA.w $2118                           ; $29E3AA
+  LDA.b #$00                            ; $29E3AD
+  STA.w $2119                           ; $29E3AF
+  DEX                                   ; $29E3B2
+  BPL CODE_29E3A8                       ; $29E3B3
+CODE_29E3B5:
+  PLB                                   ; $29E3B5
+  RTL                                   ; $29E3B6
+
+CODE_29E3B7:
+  LDA.w $104F                           ; $29E3B7
+  JSL SMB3_JumpEngine                   ; $29E3BA
+DATA_29E3BE:
+  dw CODE_29E3C6                        ; $29E3BE
+  dw CODE_29E429                        ; $29E3C0
+  dw CODE_29E405                        ; $29E3C2
+  dw CODE_29E444                        ; $29E3C4
+CODE_29E3C6:
+  LDX.w $104F                           ; $29E3C6
+  LDA.w $104B,x                         ; $29E3C9
+  AND.b #$1F                            ; $29E3CC
+  CMP.b #$1F                            ; $29E3CE
+  BEQ CODE_29E3F3                       ; $29E3D0
+  LDA.w $104B,x                         ; $29E3D2
+  CLC                                   ; $29E3D5
+  ADC.b #$21                            ; $29E3D6
+  STA.w $104B,x                         ; $29E3D8
+  BCC CODE_29E3F2                       ; $29E3DB
+  LDA.w $1047,x                         ; $29E3DD
+  ADC.b #$00                            ; $29E3E0
+  STA.w $1047,x                         ; $29E3E2
+  AND.b #$03                            ; $29E3E5
+  BNE CODE_29E3F2                       ; $29E3E7
+  LDA.w $1047,x                         ; $29E3E9
+  CLC                                   ; $29E3EC
+  ADC.b #$04                            ; $29E3ED
+  STA.w $1047,x                         ; $29E3EF
+CODE_29E3F2:
+  RTS                                   ; $29E3F2
+CODE_29E3F3:
+  LDA.w $104B,x                         ; $29E3F3
+  CLC                                   ; $29E3F6
+  ADC.b #$01                            ; $29E3F7
+  STA.w $104B,x                         ; $29E3F9
+  LDA.w $1047,x                         ; $29E3FC
+  ADC.b #$00                            ; $29E3FF
+  STA.w $1047,x                         ; $29E401
+  RTS                                   ; $29E404
+CODE_29E405:
+  LDX.w $104F                           ; $29E405
+  LDA.w $104B,x                         ; $29E408
+  CLC                                   ; $29E40B
+  ADC.b #$1F                            ; $29E40C
+  STA.w $104B,x                         ; $29E40E
+  BCC CODE_29E428                       ; $29E411
+  LDA.w $1047,x                         ; $29E413
+  ADC.b #$00                            ; $29E416
+  STA.w $1047,x                         ; $29E418
+  AND.b #$03                            ; $29E41B
+  BNE CODE_29E428                       ; $29E41D
+  LDA.w $1047,x                         ; $29E41F
+  CLC                                   ; $29E422
+  ADC.b #$04                            ; $29E423
+  STA.w $1047,x                         ; $29E425
+CODE_29E428:
+  RTS                                   ; $29E428
+CODE_29E429:
+  LDX.w $104F                           ; $29E429
+  LDA.w $104B,x                         ; $29E42C
+  SEC                                   ; $29E42F
+  SBC.b #$1F                            ; $29E430
+  STA.w $104B,x                         ; $29E432
+  LDA.w $1047,x                         ; $29E435
+  SBC.b #$00                            ; $29E438
+  STA.w $1047,x                         ; $29E43A
+  DEC.w $1045                           ; $29E43D
+  DEC.w $1045                           ; $29E440
+  RTS                                   ; $29E443
+CODE_29E444:
+  LDX.w $104F                           ; $29E444
+  LDA.w $104B,x                         ; $29E447
+  CLC                                   ; $29E44A
+  ADC.b #$21                            ; $29E44B
+  STA.w $104B,x                         ; $29E44D
+  BCC CODE_29E467                       ; $29E450
+  LDA.w $1047,x                         ; $29E452
+  ADC.b #$00                            ; $29E455
+  STA.w $1047,x                         ; $29E457
+  AND.b #$03                            ; $29E45A
+  BNE CODE_29E467                       ; $29E45C
+  LDA.w $1047,x                         ; $29E45E
+  CLC                                   ; $29E461
+  ADC.b #$04                            ; $29E462
+  STA.w $1047,x                         ; $29E464
+CODE_29E467:
+  DEC.w $1046                           ; $29E467
+  DEC.w $1046                           ; $29E46A
+  RTS                                   ; $29E46D
+
+SMB3_Unref_MapSpiralTilesFrom0382:
+  PHB                                   ; $29E46E  PHB/DB = $21; writes the $0382 tile column (from $1045/$1046) along the spiral; corner steps by SMB3_JumpEngine at $29:E4ED
+  LDA.b #$21                            ; $29E46F
+  PHA                                   ; $29E471
+  PLB                                   ; $29E472
+  LDY.w $1045                           ; $29E473
+  LDX.b #$80                            ; $29E476
+  LDA.w $104F                           ; $29E478
+  AND.b #$02                            ; $29E47B
+  BEQ CODE_29E484                       ; $29E47D
+  LDY.w $1046                           ; $29E47F
+  LDX.b #$81                            ; $29E482
+CODE_29E484:
+  TYA                                   ; $29E484
+  ASL                                   ; $29E485
+  TAY                                   ; $29E486
+  STX.b $FF                             ; $29E487
+  STX.w $2115                           ; $29E489
+  LDX.w $104F                           ; $29E48C
+  LDA.w $1047,x                         ; $29E48F
+  STA.w $2117                           ; $29E492
+  LDA.w $104B,x                         ; $29E495
+  STA.w $2116                           ; $29E498
+CODE_29E49B:
+  LDA.w $0382,y                         ; $29E49B
+  STA.w $2118                           ; $29E49E
+  LDA.w $0383,y                         ; $29E4A1
+  STA.w $2119                           ; $29E4A4
+  CPY.w $105F                           ; $29E4A7
+  BEQ CODE_29E4B3                       ; $29E4AA
+  DEY                                   ; $29E4AC
+  DEY                                   ; $29E4AD
+  BPL CODE_29E49B                       ; $29E4AE
+  JMP CODE_29E4D7                       ; $29E4B0
+CODE_29E4B3:
+  LDA.b #$FE                            ; $29E4B3
+  STA.w $105F                           ; $29E4B5
+  LDA.b #$08                            ; $29E4B8
+  STA.w $2117                           ; $29E4BA
+  LDA.w $104B,x                         ; $29E4BD
+  AND.b #$1F                            ; $29E4C0
+  STA.w $2116                           ; $29E4C2
+  DEY                                   ; $29E4C5
+  DEY                                   ; $29E4C6
+CODE_29E4C7:
+  LDA.w $0382,y                         ; $29E4C7
+  STA.w $2118                           ; $29E4CA
+  LDA.w $0383,y                         ; $29E4CD
+  STA.w $2119                           ; $29E4D0
+  DEY                                   ; $29E4D3
+  DEY                                   ; $29E4D4
+  BPL CODE_29E4C7                       ; $29E4D5
+
+CODE_29E4D7:
+  JSR CODE_29E4EA                       ; $29E4D7
+  INC.w $104F                           ; $29E4DA
+  LDA.w $104F                           ; $29E4DD
+  AND.b #$03                            ; $29E4E0
+  STA.w $104F                           ; $29E4E2
+  INC.w $1050                           ; $29E4E5
+  PLB                                   ; $29E4E8
+  RTL                                   ; $29E4E9
+
+CODE_29E4EA:
+  LDA.w $104F                           ; $29E4EA
+  JSL SMB3_JumpEngine                   ; $29E4ED
+DATA_29E4F1:
+  dw CODE_29E4F9                        ; $29E4F1
+  dw CODE_29E568                        ; $29E4F3
+  dw CODE_29E52F                        ; $29E4F5
+  dw CODE_29E5B9                        ; $29E4F7
+CODE_29E4F9:
+  LDY.w $1060                           ; $29E4F9
+  LDX.w $104F                           ; $29E4FC
+  LDA.w $EFDE,y                         ; $29E4FF
+  CMP.w $1047,x                         ; $29E502
+  BNE CODE_29E511                       ; $29E505
+  LDA.w $104B,x                         ; $29E507
+  CMP.w $EFE3,y                         ; $29E50A
+  BCS CODE_29E511                       ; $29E50D
+  BCC CODE_29E522                       ; $29E50F
+CODE_29E511:
+  LDA.w $104B,x                         ; $29E511
+  SEC                                   ; $29E514
+  SBC.b #$21                            ; $29E515
+  STA.w $104B,x                         ; $29E517
+  LDA.w $1047,x                         ; $29E51A
+  SBC.b #$00                            ; $29E51D
+  STA.w $1047,x                         ; $29E51F
+CODE_29E522:
+  LDA.w $1047,x                         ; $29E522
+  CMP.b #$07                            ; $29E525
+  BNE CODE_29E52E                       ; $29E527
+  LDA.b #$03                            ; $29E529
+  STA.w $1047,x                         ; $29E52B
+CODE_29E52E:
+  RTS                                   ; $29E52E
+CODE_29E52F:
+  LDX.w $1060                           ; $29E52F
+  LDA.w $EFDE,x                         ; $29E532
+  LDX.w $104F                           ; $29E535
+  CMP.w $1047,x                         ; $29E538
+  BNE CODE_29E54A                       ; $29E53B
+  LDA.w $104B,x                         ; $29E53D
+  CMP.b #$1E                            ; $29E540
+  BNE CODE_29E54A                       ; $29E542
+  INC.w $104B,x                         ; $29E544
+  JMP CODE_29E55B                       ; $29E547
+CODE_29E54A:
+  LDA.w $104B,x                         ; $29E54A
+  SEC                                   ; $29E54D
+  SBC.b #$1F                            ; $29E54E
+  STA.w $104B,x                         ; $29E550
+  LDA.w $1047,x                         ; $29E553
+  SBC.b #$00                            ; $29E556
+  STA.w $1047,x                         ; $29E558
+
+CODE_29E55B:
+  LDA.w $1047,x                         ; $29E55B
+  CMP.b #$07                            ; $29E55E
+  BNE CODE_29E567                       ; $29E560
+  LDA.b #$03                            ; $29E562
+  STA.w $1047,x                         ; $29E564
+CODE_29E567:
+  RTS                                   ; $29E567
+CODE_29E568:
+  LDX.w $1060                           ; $29E568
+  LDA.w $EFE8,x                         ; $29E56B
+  LDX.w $104F                           ; $29E56E
+  CMP.w $1047,x                         ; $29E571
+  BNE CODE_29E586                       ; $29E574
+  LDA.w $1060                           ; $29E576
+  CMP.b #$04                            ; $29E579
+  BCC CODE_29E59D                       ; $29E57B
+  LDA.w $104B,x                         ; $29E57D
+  CMP.b #$E0                            ; $29E580
+  BCC CODE_29E586                       ; $29E582
+  BCS CODE_29E59D                       ; $29E584
+CODE_29E586:
+  LDA.w $104B,x                         ; $29E586
+  CLC                                   ; $29E589
+  ADC.b #$1F                            ; $29E58A
+  STA.w $104B,x                         ; $29E58C
+  LDA.w $1047,x                         ; $29E58F
+  ADC.b #$00                            ; $29E592
+  STA.w $1047,x                         ; $29E594
+  INC.w $1045                           ; $29E597
+  INC.w $1045                           ; $29E59A
+CODE_29E59D:
+  LDA.w $1047,x                         ; $29E59D
+  CMP.b #$04                            ; $29E5A0
+  BNE CODE_29E5B8                       ; $29E5A2
+  LDA.w $104B,x                         ; $29E5A4
+  CMP.b #$00                            ; $29E5A7
+  BCC CODE_29E5B8                       ; $29E5A9
+  LDA.b #$08                            ; $29E5AB
+  STA.w $1047,x                         ; $29E5AD
+  LDA.w $104B,x                         ; $29E5B0
+  AND.b #$1F                            ; $29E5B3
+  STA.w $104B,x                         ; $29E5B5
+CODE_29E5B8:
+  RTS                                   ; $29E5B8
+CODE_29E5B9:
+  LDX.w $1060                           ; $29E5B9
+  LDA.w $EFDE,x                         ; $29E5BC
+  LDX.w $104F                           ; $29E5BF
+  CMP.w $1047,x                         ; $29E5C2
+  BNE CODE_29E5DA                       ; $29E5C5
+  LDA.w $104B,x                         ; $29E5C7
+  CMP.b #$02                            ; $29E5CA
+  BNE CODE_29E5DA                       ; $29E5CC
+  DEC.w $104B,x                         ; $29E5CE
+  LDA.w $1060                           ; $29E5D1
+  CMP.b #$04                            ; $29E5D4
+  BCC CODE_29E5EE                       ; $29E5D6
+  BEQ CODE_29E5F1                       ; $29E5D8
+CODE_29E5DA:
+  LDA.w $104B,x                         ; $29E5DA
+  SEC                                   ; $29E5DD
+  SBC.b #$21                            ; $29E5DE
+  STA.w $104B,x                         ; $29E5E0
+  LDA.w $1047,x                         ; $29E5E3
+  SBC.b #$00                            ; $29E5E6
+  STA.w $1047,x                         ; $29E5E8
+  INC.w $1046                           ; $29E5EB
+CODE_29E5EE:
+  INC.w $1046                           ; $29E5EE
+CODE_29E5F1:
+  LDA.w $1047,x                         ; $29E5F1
+  CMP.b #$07                            ; $29E5F4
+  BNE CODE_29E5FD                       ; $29E5F6
+  LDA.b #$03                            ; $29E5F8
+  STA.w $1047,x                         ; $29E5FA
+CODE_29E5FD:
+  RTS                                   ; $29E5FD
 
 SMB3_TickLevelTimer:
   LDA.w $070A                           ; $29E5FE  every $29 frames decrement BCD digits $05F0/$05EF/$05EE (not tilesets 0, 7, >= $0F)
@@ -12075,7 +12660,37 @@ CODE_29E657:
   DEX                                   ; $29E65F
   BPL CODE_29E657                       ; $29E660
   RTS                                   ; $29E662
-  incbin "!baserom":$14E663..$14E6AA    ; $29E663-$29E6A9 (71 bytes)
+
+SMB3_Unref_DigitsStripe05EE:
+  LDX.w $1600                           ; $29E663  stripe of 3 digits $05EE-$05F0 (+$90) at VRAM $510F
+  LDA.b #$0F                            ; $29E666
+  STA.w $1602,x                         ; $29E668
+  LDA.b #$51                            ; $29E66B
+  STA.w $1603,x                         ; $29E66D
+  LDA.b #$00                            ; $29E670
+  STA.w $1604,x                         ; $29E672
+  LDA.b #$03                            ; $29E675
+  STA.w $1605,x                         ; $29E677
+  LDA.w $05EE                           ; $29E67A
+  ORA.b #$90                            ; $29E67D
+  STA.w $1606,x                         ; $29E67F
+  LDA.w $05EF                           ; $29E682
+  ORA.b #$90                            ; $29E685
+  STA.w $1608,x                         ; $29E687
+  LDA.w $05F0                           ; $29E68A
+  ORA.b #$90                            ; $29E68D
+  STA.w $160A,x                         ; $29E68F
+  LDA.b #$FF                            ; $29E692
+  STA.w $160C,x                         ; $29E694
+  LDA.b #$22                            ; $29E697
+  STA.w $1607,x                         ; $29E699
+  STA.w $1609,x                         ; $29E69C
+  STA.w $160B,x                         ; $29E69F
+  TXA                                   ; $29E6A2
+  CLC                                   ; $29E6A3
+  ADC.b #$0A                            ; $29E6A4
+  STA.w $1600                           ; $29E6A6
+  RTS                                   ; $29E6A9
 
 SMB3_QueueLivesDisplay:
   LDX.w $0726                           ; $29E6AA  lives $0736,x
@@ -12286,7 +12901,33 @@ CODE_29E835:
   STZ.w $069C                           ; $29E835
   STZ.w $069D                           ; $29E838
   RTL                                   ; $29E83B
-  incbin "!baserom":$14E83C..$14E86A    ; $29E83C-$29E869 (46 bytes)
+
+SMB3_Unref_StripeEFEFWith1F4C:
+  LDX.w $1600                           ; $29E83C  17 bytes from $29:EFEF to the stripe buffer, 6 bytes of $1F4C patched in
+  LDY.b #$00                            ; $29E83F
+CODE_29E841:
+  LDA.w $EFF1,y                         ; $29E841
+  STA.w $1602,x                         ; $29E844
+  INX                                   ; $29E847
+  INY                                   ; $29E848
+  CPY.b #$11                            ; $29E849
+  BNE CODE_29E841                       ; $29E84B
+  LDX.w $1600                           ; $29E84D
+  LDY.b #$00                            ; $29E850
+CODE_29E852:
+  LDA.w $1F4C,y                         ; $29E852
+  STA.w $1606,x                         ; $29E855
+  INX                                   ; $29E858
+  INX                                   ; $29E859
+  INY                                   ; $29E85A
+  CPY.b #$06                            ; $29E85B
+  BNE CODE_29E852                       ; $29E85D
+  LDY.w $1600                           ; $29E85F
+  TYA                                   ; $29E862
+  CLC                                   ; $29E863
+  ADC.b #$10                            ; $29E864
+  STA.w $1600                           ; $29E866
+  RTS                                   ; $29E869
 
 SMB3_BuildMeterTiles:
   LDY.b #$00                            ; $29E86A  6 bits of $0413 -> tiles $9E/$9F at $1F40-$1F45
@@ -13130,7 +13771,12 @@ CODE_29EF07:
   PLX                                   ; $29EF0B
   PLB                                   ; $29EF0C
   RTL                                   ; $29EF0D
-  incbin "!baserom":$14EF0E..$14EFB3    ; $29EF0E-$29EFB2 (165 bytes)
+DATA_29EF0E:
+  incbin "!baserom":$14EF0E..$14EF11    ; $29EF0E-$29EF10 (3 bytes)  read by $29:EE77 (emulator), $29:EF0E-$29:EF10 [extent from the USA emulator run; same bytes and reading code here]
+  incbin "!baserom":$14EF11..$14EF13    ; $29EF11-$29EF12 (2 bytes)
+DATA_29EF13:
+  incbin "!baserom":$14EF13..$14EF64    ; $29EF13-$29EF63 (81 bytes)  read by $29:EC53, $29:EE87 (emulator), $29:EF13-$29:EF63 [extent from the USA emulator run; same bytes and reading code here]
+  incbin "!baserom":$14EF64..$14EFB3    ; $29EF64-$29EFB2 (79 bytes)
 SMB3_PauseState_01:
   LDA.w $028B                           ; $29EFB3
   BEQ CODE_29F016                       ; $29EFB6
@@ -13307,7 +13953,9 @@ CODE_29F0EE:
   ORA.b #$08                            ; $29F146
   STA.w $0293                           ; $29F148
   RTS                                   ; $29F14B
-  incbin "!baserom":$14F14C..$14F153    ; $29F14C-$29F152 (7 bytes)
+DATA_29F14C:
+  incbin "!baserom":$14F14C..$14F152    ; $29F14C-$29F151 (6 bytes)  read by $20:8044, $20:8047, $29:EC45 ... (emulator), $29:F14C-$29:F151
+  incbin "!baserom":$14F152..$14F153    ; $29F152-$29F152 (1 bytes)
 
 SMB3_Fill7F9000_FF:
   PHB                                   ; $29F153
@@ -14353,4 +15001,4 @@ DATA_29FF6D:
   incbin "!baserom":$14FF6D..$14FF6E    ; $29FF6D-$29FF6D (1 bytes)
 DATA_29FF6E:
 ; data, 146 bytes (extent guessed); from read at $29FEE3
-  incbin "!baserom":$14FF6E..$150000    ; $29FF6E-$29FFFF (146 bytes)
+  incbin "!baserom":$14FF6E..$150000    ; $29FF6E-$29FFFF (146 bytes)  read at $29:FEE3; emulator reads ($20:8044) reach +145 [extent from the USA emulator run; same bytes and reading code here]

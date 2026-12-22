@@ -25,7 +25,9 @@ GFX_3E8480:
   incbin "!baserom":$1F0480..$1F0780    ; $3E8480-$3E877F (768 bytes)
 DATA_3E8780:
   incbin "!baserom":$1F0780..$1F0A40    ; $3E8780-$3E8A3F (704 bytes)  SMB3 player tiles, frame table $22:E000 (every 64-byte tile here is used by some frame/form)
-  incbin "!baserom":$1F0A40..$1F0B00    ; $3E8A40-$3E8AFF (192 bytes)
+DATA_3E8A40:
+  incbin "!baserom":$1F0A40..$1F0A4A    ; $3E8A40-$3E8A49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
+  incbin "!baserom":$1F0A4A..$1F0B00    ; $3E8A4A-$3E8AFF (182 bytes)
 DATA_3E8B00:
   incbin "!baserom":$1F0B00..$1F1000    ; $3E8B00-$3E8FFF (1280 bytes)  SMB3 player tiles, frame table $22:E000 (every 64-byte tile here is used by some frame/form)
 GFX_3E9000:
@@ -59,7 +61,9 @@ DATA_3E9C80:
   incbin "!baserom":$1F2280..$1F2300    ; $3EA280-$3EA2FF (128 bytes)
 DATA_3EA300:
   incbin "!baserom":$1F2300..$1F2A40    ; $3EA300-$3EAA3F (1856 bytes)  SMB3 player tiles, frame table $22:E000 (every 64-byte tile here is used by some frame/form)
-  incbin "!baserom":$1F2A40..$1F2B00    ; $3EAA40-$3EAAFF (192 bytes)
+DATA_3EAA40:
+  incbin "!baserom":$1F2A40..$1F2A4A    ; $3EAA40-$3EAA49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
+  incbin "!baserom":$1F2A4A..$1F2B00    ; $3EAA4A-$3EAAFF (182 bytes)
 DATA_3EAB00:
   incbin "!baserom":$1F2B00..$1F3240    ; $3EAB00-$3EB23F (1856 bytes)  SMB3 player tiles, frame table $22:E000 (every 64-byte tile here is used by some frame/form)
   incbin "!baserom":$1F3240..$1F3300    ; $3EB240-$3EB2FF (192 bytes)
@@ -90,7 +94,9 @@ DATA_3EC780:
 GFX_3EC800:
 ; gfx, 576 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F4800..$1F4A40    ; $3EC800-$3ECA3F (576 bytes)
-  incbin "!baserom":$1F4A40..$1F4B00    ; $3ECA40-$3ECAFF (192 bytes)
+DATA_3ECA40:
+  incbin "!baserom":$1F4A40..$1F4A4A    ; $3ECA40-$3ECA49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
+  incbin "!baserom":$1F4A4A..$1F4B00    ; $3ECA4A-$3ECAFF (182 bytes)
 GFX_3ECB00:
 ; gfx, 192 bytes (exact); from SMB3 player sprite tiles (DMA $20:F685)
   incbin "!baserom":$1F4B00..$1F4BC0    ; $3ECB00-$3ECBBF (192 bytes)
@@ -135,7 +141,9 @@ GFX_3EE400:
   incbin "!baserom":$1F6400..$1F6780    ; $3EE400-$3EE77F (896 bytes)
 DATA_3EE780:
   incbin "!baserom":$1F6780..$1F6A40    ; $3EE780-$3EEA3F (704 bytes)  SMB3 player tiles, frame table $22:E000 (every 64-byte tile here is used by some frame/form)
-  incbin "!baserom":$1F6A40..$1F6B00    ; $3EEA40-$3EEAFF (192 bytes)
+DATA_3EEA40:
+  incbin "!baserom":$1F6A40..$1F6A4A    ; $3EEA40-$3EEA49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
+  incbin "!baserom":$1F6A4A..$1F6B00    ; $3EEA4A-$3EEAFF (182 bytes)
 DATA_3EEB00:
   incbin "!baserom":$1F6B00..$1F7000    ; $3EEB00-$3EEFFF (1280 bytes)  SMB3 player tiles, frame table $22:E000 (every 64-byte tile here is used by some frame/form)
 GFX_3EF000:

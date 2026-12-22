@@ -1048,7 +1048,8 @@ SMB3_LvlGen_TS06F_0E:
   LDA.l DATA_258FCB,x                   ; $258FDB
   STA.b [$2E],y                         ; $258FDF
   RTL                                   ; $258FE1
-  incbin "!baserom":$128FE2..$128FF0    ; $258FE2-$258FEF (14 bytes)
+SMB3_UnrefLayout_258FE2:
+  incbin "!baserom":$128FE2..$128FF0    ; $258FE2-$258FEF (14 bytes)  header only (alternate area $24:8F75, enemies $27:E7FD) and $FF
 LEVEL_258FF0:
 ; level, 461 bytes (exact); from SMB3 level layout (tileset 8)
   incbin "!baserom":$128FF0..$1291BD    ; $258FF0-$2591BC (461 bytes)
@@ -1058,7 +1059,8 @@ LEVEL_2591BD:
 LEVEL_25922A:
 ; level, 344 bytes (exact); from SMB3 level layout (tileset 6)
   incbin "!baserom":$12922A..$129382    ; $25922A-$259381 (344 bytes)
-  incbin "!baserom":$129382..$1294C8    ; $259382-$2594C7 (326 bytes)
+SMB3_UnrefLayout_259382:
+  incbin "!baserom":$129382..$1294C8    ; $259382-$2594C7 (326 bytes)  parses to its $FF with tileset 9 (header: alternate area $25:E33F, enemies $27:F705)
 LEVEL_2594C8:
 ; level, 453 bytes (exact); from SMB3 level layout (tileset 6)
   incbin "!baserom":$1294C8..$12968D    ; $2594C8-$25968C (453 bytes)
@@ -3591,7 +3593,12 @@ SMB3_UnrefLayout_25E302:
 LEVEL_25E31C:
 ; level, 35 bytes (exact); from SMB3 level layout (tileset 9)
   incbin "!baserom":$12E31C..$12E33F    ; $25E31C-$25E33E (35 bytes)
-  incbin "!baserom":$12E33F..$12E369    ; $25E33F-$25E368 (42 bytes)
+SMB3_UnrefLayout_25E33F:
+  incbin "!baserom":$12E33F..$12E34D    ; $25E33F-$25E34C (14 bytes)  header only (alternate area $25:9382, enemies $27:E5B6) and $FF
+SMB3_UnrefLayout_25E34D:
+  incbin "!baserom":$12E34D..$12E35B    ; $25E34D-$25E35A (14 bytes)  zero header and $FF
+SMB3_UnrefLayout_25E35B:
+  incbin "!baserom":$12E35B..$12E369    ; $25E35B-$25E368 (14 bytes)  header only and $FF
 LEVEL_25E369:
 ; level, 524 bytes (exact); from SMB3 level layout (tileset 9)
   incbin "!baserom":$12E369..$12E575    ; $25E369-$25E574 (524 bytes)
@@ -3619,7 +3626,8 @@ LEVEL_25EBDC:
 LEVEL_25EC5C:
 ; level, 576 bytes (exact); from SMB3 level layout (tileset 9)
   incbin "!baserom":$12EC5C..$12EE9C    ; $25EC5C-$25EE9B (576 bytes)
-  incbin "!baserom":$12EE9C..$12EEAA    ; $25EE9C-$25EEA9 (14 bytes)
+SMB3_UnrefLayout_25EE9C:
+  incbin "!baserom":$12EE9C..$12EEAA    ; $25EE9C-$25EEA9 (14 bytes)  header only (alternate area $25:EC5C, enemies $27:F80F) and $FF
 LEVEL_25EEAA:
 ; level, 20 bytes (exact); from SMB3 level layout (tileset 9)
   incbin "!baserom":$12EEAA..$12EEBE    ; $25EEAA-$25EEBD (20 bytes)
@@ -3780,7 +3788,9 @@ DATA_25F195:
 DATA_25F197:
 ; data, 74 bytes (extent guessed); from read at $25F224
   incbin "!baserom":$12F197..$12F1A1    ; $25F197-$25F1A0 (10 bytes)  read at $25:F224, $25:F250, $25:F27C; emulator reads ($25:F20C, $25:F214, $25:F21C ...) reach +9
-  incbin "!baserom":$12F1A1..$12F1E1    ; $25F1A1-$25F1E0 (64 bytes)
+DATA_25F1A1:
+  incbin "!baserom":$12F1A1..$12F1B1    ; $25F1A1-$25F1B0 (16 bytes)  read by $25:F20C, $25:F214, $25:F21C ... (emulator), $25:F1A1-$25:F1B0 [extent from the USA emulator run; same bytes and reading code here]
+  incbin "!baserom":$12F1B1..$12F1E1    ; $25F1B1-$25F1E0 (48 bytes)
 
 SMB3_BattleMode_BuildScoreScreen:
   STZ.w $02DC                           ; $25F1E1  map $38:B800 -> $7F3800, round number ($1F26+1) and wins $02DA/$02DB digit tiles
@@ -3957,10 +3967,10 @@ CODE_25F378:
   RTL                                   ; $25F37B
 DATA_25F37C:
 ; data, 4 bytes (extent guessed); from read at $25F432
-  incbin "!baserom":$12F37C..$12F380    ; $25F37C-$25F37F (4 bytes)
+  incbin "!baserom":$12F37C..$12F380    ; $25F37C-$25F37F (4 bytes)  read at $25:F432; emulator reads ($25:F432) reach +3 [extent from the USA emulator run; same bytes and reading code here]
 DATA_25F380:
 ; data, 4 bytes (extent guessed); from read at $25F439
-  incbin "!baserom":$12F380..$12F384    ; $25F380-$25F383 (4 bytes)
+  incbin "!baserom":$12F380..$12F384    ; $25F380-$25F383 (4 bytes)  read at $25:F439; emulator reads ($25:F439) reach +3 [extent from the USA emulator run; same bytes and reading code here]
 
 SMB3_BattleMode_ContinueMenu:
   LDA.w $1206                           ; $25F384  after the match music: Select / left-right toggle $7F300C (0 = continue, 2 = quit)
@@ -4557,7 +4567,12 @@ DATA_25FD82:
 DATA_25FDA2:
 ; data, 606 bytes (extent guessed); from read at $25F15A
   incbin "!baserom":$12FDA2..$12FDC0    ; $25FDA2-$25FDBF (30 bytes)  read at $25:F15A, $25:F456; emulator reads ($25:F15A) reach +29
-  incbin "!baserom":$12FDC0..$12FE00    ; $25FDC0-$25FDFF (64 bytes)
+  incbin "!baserom":$12FDC0..$12FDC2    ; $25FDC0-$25FDC1 (2 bytes)
+DATA_25FDC2:
+  incbin "!baserom":$12FDC2..$12FDE0    ; $25FDC2-$25FDDF (30 bytes)  read by $25:F44F (emulator), $25:FDC2-$25:FDDF [extent from the USA emulator run; same bytes and reading code here]
+  incbin "!baserom":$12FDE0..$12FDE2    ; $25FDE0-$25FDE1 (2 bytes)
+DATA_25FDE2:
+  incbin "!baserom":$12FDE2..$12FE00    ; $25FDE2-$25FDFF (30 bytes)  read by $25:F456 (emulator), $25:FDE2-$25:FDFF [extent from the USA emulator run; same bytes and reading code here]
 DATA_25FE00:
   incbin "!baserom":$12FE00..$12FF27    ; $25FE00-$25FF26 (295 bytes)  read by $20:A26D, $20:A27C, $20:A28B (emulator), $25:FE00-$25:FF26
 SMB3_DevText_25FF27:

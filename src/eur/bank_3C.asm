@@ -117,9 +117,10 @@ BIN_3C9780:
   incbin "!baserom":$1E1780..$1E17C0    ; $3C9780-$3C97BF (64 bytes)
 DATA_3C97C0:
   incbin "!baserom":$1E17C0..$1E1C60    ; $3C97C0-$3C9C5F (1184 bytes)  SMB3 palettes, MVN at $29:CAAC via $29:C799; $29:CAFE via $29:C963 lists $29:C983-$29:C9EA
-DATA_3C9C60:
+SMB3_BGColorBy073C:
 ; data, 32 bytes (extent guessed); from read at $29C894
-  incbin "!baserom":$1E1C60..$1E1C80    ; $3C9C60-$3C9C7F (32 bytes)
+  incbin "!baserom":$1E1C60..$1E1C70    ; $3C9C60-$3C9C6F (16 bytes)  8 colour words, X = ($073C & 7)*2 at $29:C894 -> $02B9/$1300 (emulator reads stop at +15)
+  incbin "!baserom":$1E1C70..$1E1C80    ; $3C9C70-$3C9C7F (16 bytes)
 BIN_3C9C80:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1C80..$1E1C90    ; $3C9C80-$3C9C8F (16 bytes)
@@ -165,7 +166,8 @@ BIN_3C9D50:
 BIN_3C9D60:
 ; bin, 16 bytes (exact); from MVN at $29CAC7
   incbin "!baserom":$1E1D60..$1E1D70    ; $3C9D60-$3C9D6F (16 bytes)
-  incbin "!baserom":$1E1D70..$1E1D80    ; $3C9D70-$3C9D7F (16 bytes)
+DATA_3C9D70:
+  incbin "!baserom":$1E1D70..$1E1D80    ; $3C9D70-$3C9D7F (16 bytes)  zero fill after the 15 16-byte rows of the $29:C7FF table ($9C80-$9D6F) up to the $9D80 rows of $29:C7BF (nothing reads it)
 BIN_3C9D80:
 ; bin, 128 bytes (exact); from MVN at $29CC6D
   incbin "!baserom":$1E1D80..$1E1E00    ; $3C9D80-$3C9DFF (128 bytes)
@@ -315,25 +317,32 @@ DATA_3CB400:
   incbin "!baserom":$1E3600..$1E4600    ; $3CB600-$3CC5FF (4096 bytes)
 DATA_3CC600:
   incbin "!baserom":$1E4600..$1E4F40    ; $3CC600-$3CCF3F (2368 bytes)  SMB3 compressed stream (SMB3_Decompress format, $FF end), LDX #$C6/LDY #$3C -> SMB3_DecompressTo7E6000 at $20:CD80
-  incbin "!baserom":$1E4F40..$1E5000    ; $3CCF40-$3CCFFF (192 bytes)
+DATA_3CCF40:
+  incbin "!baserom":$1E4F40..$1E5000    ; $3CCF40-$3CCFFF (192 bytes)  $FF fill after the compressed stream ending at $3C:CF3F, up to $3C:D000 (nothing reads it)
 DATA_3CD000:
   incbin "!baserom":$1E5000..$1E5753    ; $3CD000-$3CD752 (1875 bytes)  SMB3 compressed stream, LDX #$D0/LDY #$3C -> SMB3_DecompressTo7E8000 at $20:CD8A
-  incbin "!baserom":$1E5753..$1E5800    ; $3CD753-$3CD7FF (173 bytes)
+DATA_3CD753:
+  incbin "!baserom":$1E5753..$1E5800    ; $3CD753-$3CD7FF (173 bytes)  $FF fill after the compressed stream ending at $3C:D752, up to $3C:D800 (nothing reads it)
 DATA_3CD800:
   incbin "!baserom":$1E5800..$1E60D5    ; $3CD800-$3CE0D4 (2261 bytes)  SMB3 compressed stream, SMB3_LoadBGMap3CD800ToVRAM1000 ($22:E576)
-  incbin "!baserom":$1E60D5..$1E6100    ; $3CE0D5-$3CE0FF (43 bytes)
+DATA_3CE0D5:
+  incbin "!baserom":$1E60D5..$1E6100    ; $3CE0D5-$3CE0FF (43 bytes)  $FF fill after the compressed stream ending at $3C:E0D4, up to $3C:E100 (nothing reads it)
 DATA_3CE100:
   incbin "!baserom":$1E6100..$1E65AA    ; $3CE100-$3CE5A9 (1194 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type0B_Load ($22:E4F5)
-  incbin "!baserom":$1E65AA..$1E6600    ; $3CE5AA-$3CE5FF (86 bytes)
+DATA_3CE5AA:
+  incbin "!baserom":$1E65AA..$1E6600    ; $3CE5AA-$3CE5FF (86 bytes)  $FF fill after the compressed stream ending at $3C:E5A9, up to $3C:E600 (nothing reads it)
 DATA_3CE600:
   incbin "!baserom":$1E6600..$1E699A    ; $3CE600-$3CE999 (922 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type0F_Load ($22:E64D)
-  incbin "!baserom":$1E699A..$1E6A00    ; $3CE99A-$3CE9FF (102 bytes)
+DATA_3CE99A:
+  incbin "!baserom":$1E699A..$1E6A00    ; $3CE99A-$3CE9FF (102 bytes)  $FF fill after the compressed stream ending at $3C:E999, up to $3C:EA00 (nothing reads it)
 DATA_3CEA00:
   incbin "!baserom":$1E6A00..$1E6C26    ; $3CEA00-$3CEC25 (550 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type02_Load ($22:E2E4); emulator saw $20:A26A-$20:A288 read exactly $3C:EA00-$3C:EC25
-  incbin "!baserom":$1E6C26..$1E6D00    ; $3CEC26-$3CECFF (218 bytes)
+DATA_3CEC26:
+  incbin "!baserom":$1E6C26..$1E6D00    ; $3CEC26-$3CECFF (218 bytes)  $FF fill after the compressed stream ending at $3C:EC25, up to $3C:ED00 (nothing reads it)
 DATA_3CED00:
   incbin "!baserom":$1E6D00..$1E6E6C    ; $3CED00-$3CEE6B (364 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type05_Load/SMB3_BG3Type06_Load ($22:E483/$22:E499)
-  incbin "!baserom":$1E6E6C..$1E6F00    ; $3CEE6C-$3CEEFF (148 bytes)
+DATA_3CEE6C:
+  incbin "!baserom":$1E6E6C..$1E6F00    ; $3CEE6C-$3CEEFF (148 bytes)  $FF fill after the compressed stream ending at $3C:EE6B, up to $3C:EF00 (nothing reads it)
 DATA_3CEF00:
   incbin "!baserom":$1E6F00..$1E79A2    ; $3CEF00-$3CF9A1 (2722 bytes)  SMB3 compressed BG3 data, SMB3_BG3Type08_Load/SMB3_BG3Type09_Load ($22:E4B1/$22:E4D1); the stream includes a "NAK1989 S-CG-CADVer1.23" tool string as literal bytes and ends with $E5 $FF $FF $FF at $3C:F99E
   incbin "!baserom":$1E79A2..$1E8000    ; $3CF9A2-$3CFFFF (1630 bytes)

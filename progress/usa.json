@@ -2,14 +2,14 @@
  "banks": [
   {
    "bank": "00",
-   "code": 17958,
-   "data": 4658,
-   "named": 233,
+   "code": 18095,
+   "data": 7748,
+   "named": 236,
    "padding": 6652,
-   "probable": 2943,
-   "routines": 233,
+   "probable": 16,
+   "routines": 236,
    "table": 230,
-   "unknown": 327
+   "unknown": 27
   },
   {
    "bank": "01",
@@ -35,36 +35,36 @@
   },
   {
    "bank": "03",
-   "code": 27572,
-   "data": 1786,
-   "named": 587,
+   "code": 27844,
+   "data": 3869,
+   "named": 597,
    "padding": 34,
-   "probable": 939,
-   "routines": 587,
+   "probable": 53,
+   "routines": 597,
    "table": 534,
-   "unknown": 1903
+   "unknown": 434
   },
   {
    "bank": "04",
-   "code": 10853,
-   "data": 15481,
-   "named": 132,
+   "code": 10984,
+   "data": 20781,
+   "named": 134,
    "padding": 529,
-   "probable": 4809,
-   "routines": 132,
+   "probable": 39,
+   "routines": 134,
    "table": 392,
-   "unknown": 704
+   "unknown": 43
   },
   {
    "bank": "05",
-   "code": 10480,
-   "data": 18750,
-   "named": 175,
+   "code": 10650,
+   "data": 21249,
+   "named": 177,
    "padding": 329,
-   "probable": 1982,
-   "routines": 175,
+   "probable": 67,
+   "routines": 177,
    "table": 386,
-   "unknown": 841
+   "unknown": 87
   },
   {
    "bank": "06",
@@ -145,36 +145,36 @@
   },
   {
    "bank": "0D",
-   "code": 27242,
-   "data": 1416,
-   "named": 589,
+   "code": 28046,
+   "data": 3680,
+   "named": 612,
    "padding": 0,
-   "probable": 1151,
-   "routines": 589,
+   "probable": 70,
+   "routines": 617,
    "table": 558,
-   "unknown": 2401
+   "unknown": 414
   },
   {
    "bank": "0E",
-   "code": 4596,
-   "data": 24023,
-   "named": 63,
+   "code": 4608,
+   "data": 24834,
+   "named": 64,
    "padding": 2872,
-   "probable": 610,
-   "routines": 63,
+   "probable": 11,
+   "routines": 64,
    "table": 412,
-   "unknown": 255
+   "unknown": 31
   },
   {
    "bank": "0F",
-   "code": 11197,
-   "data": 17572,
-   "named": 188,
+   "code": 11510,
+   "data": 20015,
+   "named": 191,
    "padding": 686,
-   "probable": 1812,
-   "routines": 188,
+   "probable": 84,
+   "routines": 191,
    "table": 394,
-   "unknown": 1107
+   "unknown": 79
   },
   {
    "bank": "10",
@@ -189,58 +189,58 @@
   },
   {
    "bank": "11",
-   "code": 5686,
-   "data": 23076,
-   "named": 66,
+   "code": 5906,
+   "data": 25945,
+   "named": 72,
    "padding": 32,
-   "probable": 3139,
-   "routines": 66,
+   "probable": 137,
+   "routines": 73,
    "table": 504,
-   "unknown": 331
+   "unknown": 244
   },
   {
    "bank": "12",
-   "code": 31502,
-   "data": 0,
-   "named": 478,
+   "code": 31729,
+   "data": 482,
+   "named": 484,
    "padding": 0,
-   "probable": 320,
-   "routines": 478,
-   "table": 518,
-   "unknown": 428
+   "probable": 4,
+   "routines": 484,
+   "table": 514,
+   "unknown": 39
   },
   {
    "bank": "13",
-   "code": 11537,
-   "data": 15876,
-   "named": 170,
+   "code": 12109,
+   "data": 17192,
+   "named": 177,
    "padding": 1321,
-   "probable": 567,
-   "routines": 170,
+   "probable": 0,
+   "routines": 182,
    "table": 2096,
-   "unknown": 1371
+   "unknown": 50
   },
   {
    "bank": "14",
-   "code": 10066,
-   "data": 21366,
-   "named": 133,
+   "code": 10235,
+   "data": 22503,
+   "named": 136,
    "padding": 0,
-   "probable": 513,
-   "routines": 133,
+   "probable": 16,
+   "routines": 137,
    "table": 12,
-   "unknown": 811
+   "unknown": 2
   },
   {
    "bank": "15",
-   "code": 6382,
-   "data": 22280,
-   "named": 89,
+   "code": 6439,
+   "data": 23048,
+   "named": 91,
    "padding": 3262,
-   "probable": 308,
-   "routines": 89,
+   "probable": 0,
+   "routines": 91,
    "table": 8,
-   "unknown": 528
+   "unknown": 11
   },
   {
    "bank": "16",
@@ -354,146 +354,146 @@
   },
   {
    "bank": "20",
-   "code": 25140,
-   "data": 4829,
-   "named": 295,
+   "code": 25668,
+   "data": 4883,
+   "named": 305,
    "padding": 135,
    "probable": 30,
-   "routines": 295,
+   "routines": 307,
    "table": 2011,
-   "unknown": 623
+   "unknown": 41
   },
   {
    "bank": "21",
    "code": 0,
-   "data": 21974,
+   "data": 25721,
    "named": 0,
    "padding": 0,
-   "probable": 8185,
+   "probable": 4366,
    "routines": 0,
-   "table": 2505,
-   "unknown": 104
+   "table": 2481,
+   "unknown": 200
   },
   {
    "bank": "22",
-   "code": 11949,
+   "code": 12259,
    "data": 12249,
-   "named": 150,
+   "named": 152,
    "padding": 8125,
    "probable": 44,
-   "routines": 150,
+   "routines": 152,
    "table": 84,
-   "unknown": 317
+   "unknown": 7
   },
   {
    "bank": "23",
-   "code": 29154,
-   "data": 175,
-   "named": 502,
+   "code": 30489,
+   "data": 244,
+   "named": 522,
    "padding": 1473,
-   "probable": 48,
-   "routines": 502,
-   "table": 421,
-   "unknown": 1497
+   "probable": 3,
+   "routines": 530,
+   "table": 427,
+   "unknown": 132
   },
   {
    "bank": "24",
    "code": 879,
-   "data": 30373,
+   "data": 30429,
    "named": 27,
    "padding": 417,
    "probable": 22,
    "routines": 27,
    "table": 1008,
-   "unknown": 69
+   "unknown": 13
   },
   {
    "bank": "25",
    "code": 6963,
-   "data": 19052,
+   "data": 19532,
    "named": 145,
    "padding": 5035,
-   "probable": 403,
+   "probable": 319,
    "routines": 145,
    "table": 900,
-   "unknown": 415
+   "unknown": 19
   },
   {
    "bank": "26",
-   "code": 13260,
-   "data": 15672,
-   "named": 248,
+   "code": 13440,
+   "data": 17254,
+   "named": 251,
    "padding": 1063,
-   "probable": 1582,
-   "routines": 248,
+   "probable": 162,
+   "routines": 252,
    "table": 707,
-   "unknown": 484
+   "unknown": 142
   },
   {
    "bank": "27",
-   "code": 22417,
-   "data": 8220,
-   "named": 296,
+   "code": 22571,
+   "data": 9383,
+   "named": 300,
    "padding": 424,
-   "probable": 127,
-   "routines": 296,
+   "probable": 113,
+   "routines": 300,
    "table": 239,
-   "unknown": 1341
+   "unknown": 38
   },
   {
    "bank": "28",
-   "code": 21766,
+   "code": 21931,
    "data": 248,
-   "named": 366,
+   "named": 367,
    "padding": 8818,
    "probable": 56,
-   "routines": 366,
+   "routines": 367,
    "table": 1702,
-   "unknown": 178
+   "unknown": 13
   },
   {
    "bank": "29",
-   "code": 27100,
-   "data": 1867,
-   "named": 398,
+   "code": 28335,
+   "data": 2110,
+   "named": 410,
    "padding": 1636,
-   "probable": 169,
-   "routines": 398,
-   "table": 530,
-   "unknown": 1466
+   "probable": 17,
+   "routines": 424,
+   "table": 578,
+   "unknown": 92
   },
   {
    "bank": "2A",
-   "code": 12687,
+   "code": 12859,
    "data": 19217,
-   "named": 206,
+   "named": 207,
    "padding": 373,
    "probable": 23,
-   "routines": 206,
-   "table": 266,
-   "unknown": 202
+   "routines": 207,
+   "table": 264,
+   "unknown": 32
   },
   {
    "bank": "2B",
    "code": 7105,
-   "data": 24016,
+   "data": 25101,
    "named": 108,
    "padding": 431,
-   "probable": 382,
+   "probable": 0,
    "routines": 108,
    "table": 109,
-   "unknown": 725
+   "unknown": 22
   },
   {
    "bank": "2C",
    "code": 9881,
-   "data": 16911,
+   "data": 18675,
    "named": 292,
    "padding": 2239,
-   "probable": 1557,
+   "probable": 137,
    "routines": 292,
    "table": 1836,
-   "unknown": 344
+   "unknown": 0
   },
   {
    "bank": "2D",
@@ -509,13 +509,13 @@
   {
    "bank": "2E",
    "code": 0,
-   "data": 29760,
+   "data": 32768,
    "named": 0,
    "padding": 0,
    "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 3008
+   "unknown": 0
   },
   {
    "bank": "2F",
@@ -530,91 +530,91 @@
   },
   {
    "bank": "30",
-   "code": 21958,
-   "data": 5064,
-   "named": 353,
+   "code": 22065,
+   "data": 10016,
+   "named": 356,
    "padding": 109,
-   "probable": 1679,
-   "routines": 353,
+   "probable": 88,
+   "routines": 356,
    "table": 336,
-   "unknown": 3622
+   "unknown": 154
   },
   {
    "bank": "31",
-   "code": 29186,
-   "data": 193,
-   "named": 514,
+   "code": 29210,
+   "data": 2423,
+   "named": 516,
    "padding": 65,
-   "probable": 144,
-   "routines": 514,
+   "probable": 0,
+   "routines": 516,
    "table": 922,
-   "unknown": 2258
+   "unknown": 148
   },
   {
    "bank": "32",
-   "code": 28468,
-   "data": 763,
-   "named": 422,
+   "code": 28806,
+   "data": 3439,
+   "named": 429,
    "padding": 30,
-   "probable": 1901,
-   "routines": 422,
+   "probable": 90,
+   "routines": 430,
    "table": 238,
-   "unknown": 1368
+   "unknown": 165
   },
   {
    "bank": "33",
    "code": 15955,
-   "data": 11316,
+   "data": 15153,
    "named": 221,
    "padding": 1345,
-   "probable": 2882,
+   "probable": 107,
    "routines": 221,
    "table": 120,
-   "unknown": 1150
+   "unknown": 88
   },
   {
    "bank": "34",
-   "code": 11039,
-   "data": 18823,
-   "named": 148,
+   "code": 11051,
+   "data": 20714,
+   "named": 149,
    "padding": 797,
-   "probable": 704,
-   "routines": 148,
+   "probable": 45,
+   "routines": 149,
    "table": 117,
-   "unknown": 1288
+   "unknown": 44
   },
   {
    "bank": "35",
-   "code": 8242,
-   "data": 16088,
-   "named": 120,
+   "code": 8551,
+   "data": 18102,
+   "named": 123,
    "padding": 1441,
-   "probable": 1454,
-   "routines": 120,
+   "probable": 9,
+   "routines": 124,
    "table": 4653,
-   "unknown": 890
+   "unknown": 12
   },
   {
    "bank": "36",
    "code": 0,
-   "data": 28246,
+   "data": 28317,
    "named": 0,
    "padding": 4451,
    "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 71
+   "unknown": 0
   },
   {
    "bank": "37",
    "code": 428,
-   "data": 27698,
+   "data": 28108,
    "named": 9,
    "padding": 4232,
-   "probable": 4,
+   "probable": 0,
    "routines": 9,
    "table": 0,
-   "unknown": 406
+   "unknown": 0
   },
   {
    "bank": "38",
@@ -663,46 +663,46 @@
   {
    "bank": "3C",
    "code": 0,
-   "data": 24624,
+   "data": 26530,
    "named": 0,
    "padding": 6238,
-   "probable": 32,
+   "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 1874
+   "unknown": 0
   },
   {
    "bank": "3D",
    "code": 0,
-   "data": 30208,
+   "data": 30720,
    "named": 0,
    "padding": 2048,
    "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 512
+   "unknown": 0
   },
   {
    "bank": "3E",
    "code": 0,
-   "data": 29888,
+   "data": 32768,
    "named": 0,
    "padding": 0,
    "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 2880
+   "unknown": 0
   },
   {
    "bank": "3F",
    "code": 0,
-   "data": 29952,
+   "data": 31744,
    "named": 0,
    "padding": 1024,
    "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 1792
+   "unknown": 0
   },
   {
    "bank": "40",
@@ -773,24 +773,24 @@
   {
    "bank": "46",
    "code": 0,
-   "data": 32768,
+   "data": 31744,
    "named": 0,
    "padding": 0,
-   "probable": 0,
+   "probable": 512,
    "routines": 0,
    "table": 0,
-   "unknown": 0
+   "unknown": 512
   },
   {
    "bank": "47",
    "code": 0,
-   "data": 32768,
+   "data": 31744,
    "named": 0,
    "padding": 0,
    "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 0
+   "unknown": 1024
   },
   {
    "bank": "48",
@@ -806,13 +806,13 @@
   {
    "bank": "49",
    "code": 0,
-   "data": 30720,
+   "data": 32768,
    "named": 0,
    "padding": 0,
    "probable": 0,
    "routines": 0,
    "table": 0,
-   "unknown": 2048
+   "unknown": 0
   },
   {
    "bank": "4A",
@@ -882,38 +882,38 @@
   }
  ],
  "bytes": {
-  "code": 478648,
-  "data": 1918196,
+  "code": 486601,
+  "data": 1981680,
   "padding": 117119,
-  "probable": 40521,
-  "table": 24748,
-  "unknown": 42208
+  "probable": 6640,
+  "table": 24772,
+  "unknown": 4628
  },
  "data_kinds": {
   "bin": 58055,
-  "gfx": 888832,
+  "gfx": 886784,
   "level": 107406,
   "lz": 113997,
   "palette": 80,
-  "ptrtable": 11803,
+  "ptrtable": 11819,
   "spc": 135085,
   "sprites": 20010
  },
  "labels": {
-  "named": 8737,
-  "total": 32438
+  "named": 9529,
+  "total": 33481
  },
  "percent": {
-  "classified": 96.844,
-  "named": 100.0,
-  "overall": 98.422
+  "classified": 99.57,
+  "named": 99.506,
+  "overall": 99.538
  },
  "routines": {
-  "derived": 1563,
-  "named": 7723,
-  "total": 7723
+  "derived": 1561,
+  "named": 7860,
+  "total": 7899
  },
  "total": 2621440,
- "unused_candidates": 88,
- "unused_entries": 104
+ "unused_candidates": 22,
+ "unused_entries": 368
 }

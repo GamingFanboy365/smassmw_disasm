@@ -10,10 +10,8 @@
 org $468000
 
 GFX_468000:
-; gfx, 4096 bytes (exact); from DMA at $20F7E6, call at $20D026, call at $20ACEF ...
+; gfx, 4096 bytes (exact); from call at $20ACEF, call at $20AD11, call at $20AD3B ...
   incbin "!baserom":$230000..$231000    ; $468000-$468FFF (4096 bytes)
-GFX_469000:
-; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$231000..$231200    ; $469000-$4691FF (512 bytes)
 SMB3_AnimTiles_469000:
   incbin "!baserom":$231200..$231300    ; $469200-$4692FF (256 bytes)  rest of the 4 KB block $46:9000 (entry 2 of $21:CA14), DMA'd 8 x $200 by $20:A041; DMA reads seen in the emulator
@@ -24,15 +22,13 @@ DATA_469B80:
 ; gfx, 1152 bytes (extent guessed); from DMA at $20F88E
   incbin "!baserom":$231B80..$232000    ; $469B80-$469FFF (1152 bytes)
 GFX_46A000:
-; gfx, 2048 bytes (exact); from DMA at $20F7E6, call at $20AE60, call at $20AEA3 ...
+; gfx, 2048 bytes (exact); from call at $20AE60, call at $20AEA3, contains $46A300 (gfx)
   incbin "!baserom":$232000..$232800    ; $46A000-$46A7FF (2048 bytes)
 SMB3_AnimTiles_46A000:
   incbin "!baserom":$232800..$232B80    ; $46A800-$46AB7F (896 bytes)  rest of the 4 KB block $46:A000 (entry 3 of $21:CA14), DMA'd by $20:A041
 DATA_46AB80:
-; gfx, 1152 bytes (extent guessed); from DMA at $20F88E
+; gfx, 1920 bytes (extent guessed); from DMA at $20F88E
   incbin "!baserom":$232B80..$233000    ; $46AB80-$46AFFF (1152 bytes)
-GFX_46B000:
-; gfx, 512 bytes (exact); from DMA at $20F7E6
   incbin "!baserom":$233000..$233200    ; $46B000-$46B1FF (512 bytes)
 SMB3_AnimTiles_46B000:
   incbin "!baserom":$233200..$233300    ; $46B200-$46B2FF (256 bytes)  rest of the 4 KB block $46:B000 (entry 4 of $21:CA14), DMA'd by $20:A041
@@ -55,7 +51,7 @@ GFX_46E000:
 ; gfx, 4096 bytes (exact); from call at $20ACA7, call at $20ADFA, call at $20AE1C ...
   incbin "!baserom":$236000..$237000    ; $46E000-$46EFFF (4096 bytes)
 GFX_46F000:
-; gfx, 2048 bytes (exact); from call at $20D026, call at $20ACA7, call at $20AEA3
+; gfx, 2048 bytes (exact); from call at $20ACA7, call at $20AEA3, call at $20D026
   incbin "!baserom":$237000..$237800    ; $46F000-$46F7FF (2048 bytes)
 GFX_46F800:
 ; gfx, 2048 bytes (exact); from call at $20D026

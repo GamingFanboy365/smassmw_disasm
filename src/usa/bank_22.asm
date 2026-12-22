@@ -3513,7 +3513,180 @@ CODE_22CA4F:
   STA.b $5F,x                           ; $22CA60
   JSL SMB3_ObjCalcScreenPos             ; $22CA62
   RTS                                   ; $22CA66
-  incbin "!baserom":$114A67..$114B9D    ; $22CA67-$22CB9C (310 bytes)
+
+SMB3_Unref_ObjDrawMirrored16x16:
+  LDY.b #$00                            ; $22CA67  4 OAM entries at $0810,y from $C43A/$0669/$0679 (m8 x8, REP #$10 inside)
+  LDA.w $0679,x                         ; $22CA69
+  AND.b #$40                            ; $22CA6C
+  BEQ CODE_22CA71                       ; $22CA6E
+  INY                                   ; $22CA70
+CODE_22CA71:
+  LDA.b $7A,x                           ; $22CA71
+  CLC                                   ; $22CA73
+  ADC.w $C43A,y                         ; $22CA74
+  STA.b $01                             ; $22CA77
+  REP.b #$10                            ; $22CA79
+  LDY.b $C6,x                           ; $22CA7B
+  LDA.b $01                             ; $22CA7D
+  STA.w $0810,y                         ; $22CA7F
+  STA.w $0814,y                         ; $22CA82
+  STA.w $0818,y                         ; $22CA85
+  STA.w $081C,y                         ; $22CA88
+  LDA.w $0681,x                         ; $22CA8B
+  STA.b $00                             ; $22CA8E
+  LDA.b $83,x                           ; $22CA90
+  LSR.b $00                             ; $22CA92
+  BCS CODE_22CA9F                       ; $22CA94
+  STA.w $0811,y                         ; $22CA96
+  CLC                                   ; $22CA99
+  ADC.b #$08                            ; $22CA9A
+  STA.w $0815,y                         ; $22CA9C
+CODE_22CA9F:
+  LSR.b $00                             ; $22CA9F
+  BCS CODE_22CAAF                       ; $22CAA1
+  CLC                                   ; $22CAA3
+  ADC.b #$08                            ; $22CAA4
+  STA.w $0819,y                         ; $22CAA6
+  CLC                                   ; $22CAA9
+  ADC.b #$08                            ; $22CAAA
+  STA.w $081D,y                         ; $22CAAC
+CODE_22CAAF:
+  LDA.w $0803,y                         ; $22CAAF
+  EOR.b #$40                            ; $22CAB2
+  STA.w $0813,y                         ; $22CAB4
+  STA.w $0817,y                         ; $22CAB7
+  STA.w $081B,y                         ; $22CABA
+  STA.w $081F,y                         ; $22CABD
+  LDA.w $0669,x                         ; $22CAC0
+  LSR                                   ; $22CAC3
+  LDA.b #$A0                            ; $22CAC4
+  BCC CODE_22CACA                       ; $22CAC6
+  LDA.b #$A8                            ; $22CAC8
+CODE_22CACA:
+  STA.w $0812,y                         ; $22CACA
+  INC                                   ; $22CACD
+  STA.w $0816,y                         ; $22CACE
+  LDA.b #$A4                            ; $22CAD1
+  BCC CODE_22CAD7                       ; $22CAD3
+  LDA.b #$AC                            ; $22CAD5
+CODE_22CAD7:
+  STA.w $081A,y                         ; $22CAD7
+  INC                                   ; $22CADA
+  STA.w $081E,y                         ; $22CADB
+  LDA.w $0679,x                         ; $22CADE
+  BPL CODE_22CAFF                       ; $22CAE1
+  LDA.w $0811,y                         ; $22CAE3
+  PHA                                   ; $22CAE6
+  LDA.w $0815,y                         ; $22CAE7
+  PHA                                   ; $22CAEA
+  LDA.w $0819,y                         ; $22CAEB
+  STA.w $0811,y                         ; $22CAEE
+  LDA.w $081D,y                         ; $22CAF1
+  STA.w $0815,y                         ; $22CAF4
+  PLA                                   ; $22CAF7
+  STA.w $081D,y                         ; $22CAF8
+  PLA                                   ; $22CAFB
+  STA.w $0819,y                         ; $22CAFC
+CODE_22CAFF:
+  REP.b #$20                            ; $22CAFF
+  TYA                                   ; $22CB01
+  LSR                                   ; $22CB02
+  LSR                                   ; $22CB03
+  TAY                                   ; $22CB04
+  SEP.b #$20                            ; $22CB05
+  LDA.w $0651,x                         ; $22CB07
+  ROL                                   ; $22CB0A
+  ROL                                   ; $22CB0B
+  ROL                                   ; $22CB0C
+  ROL                                   ; $22CB0D
+  AND.b #$01                            ; $22CB0E
+  STA.w $0A24,y                         ; $22CB10
+  STA.w $0A25,y                         ; $22CB13
+  STA.w $0A26,y                         ; $22CB16
+  STA.w $0A27,y                         ; $22CB19
+  SEP.b #$10                            ; $22CB1C
+  RTS                                   ; $22CB1E
+
+SMB3_Unref_ObjAimAtPlayer:
+  STA.b $01                             ; $22CB1F  velocity ratio from $27:A849/$27:A838 distances
+  TXA                                   ; $22CB21
+  PHA                                   ; $22CB22
+  TYA                                   ; $22CB23
+  PHA                                   ; $22CB24
+  JSL SMB3_ObjCalcPlayerYDiff           ; $22CB25
+  STY.b $02                             ; $22CB29
+  LDA.b $0F                             ; $22CB2B
+  BPL CODE_22CB34                       ; $22CB2D
+  EOR.b #$FF                            ; $22CB2F
+  CLC                                   ; $22CB31
+  ADC.b #$01                            ; $22CB32
+CODE_22CB34:
+  STA.b $0C                             ; $22CB34
+  JSL SMB3_ObjCalcPlayerXDiff           ; $22CB36
+  STY.b $03                             ; $22CB3A
+  LDA.b $0F                             ; $22CB3C
+  BPL CODE_22CB45                       ; $22CB3E
+  EOR.b #$FF                            ; $22CB40
+  CLC                                   ; $22CB42
+  ADC.b #$01                            ; $22CB43
+CODE_22CB45:
+  STA.b $0D                             ; $22CB45
+  LDY.b #$00                            ; $22CB47
+  LDA.b $0D                             ; $22CB49
+  CMP.b $0C                             ; $22CB4B
+  BCS CODE_22CB58                       ; $22CB4D
+  INY                                   ; $22CB4F
+  PHA                                   ; $22CB50
+  LDA.b $0C                             ; $22CB51
+  STA.b $0D                             ; $22CB53
+  PLA                                   ; $22CB55
+  STA.b $0C                             ; $22CB56
+CODE_22CB58:
+  LDA.b #$00                            ; $22CB58
+  STA.b $0B                             ; $22CB5A
+  STA.b $00                             ; $22CB5C
+  LDX.b $01                             ; $22CB5E
+CODE_22CB60:
+  LDA.b $0B                             ; $22CB60
+  CLC                                   ; $22CB62
+  ADC.b $0C                             ; $22CB63
+  CMP.b $0D                             ; $22CB65
+  BCC CODE_22CB6D                       ; $22CB67
+  SBC.b $0D                             ; $22CB69
+  INC.b $00                             ; $22CB6B
+CODE_22CB6D:
+  STA.b $0B                             ; $22CB6D
+  DEX                                   ; $22CB6F
+  BNE CODE_22CB60                       ; $22CB70
+  TYA                                   ; $22CB72
+  BEQ CODE_22CB7F                       ; $22CB73
+  LDA.b $00                             ; $22CB75
+  PHA                                   ; $22CB77
+  LDA.b $01                             ; $22CB78
+  STA.b $00                             ; $22CB7A
+  PLA                                   ; $22CB7C
+  STA.b $01                             ; $22CB7D
+CODE_22CB7F:
+  LDA.b $00                             ; $22CB7F
+  LDY.b $02                             ; $22CB81
+  BEQ CODE_22CB8C                       ; $22CB83
+  EOR.b #$FF                            ; $22CB85
+  CLC                                   ; $22CB87
+  ADC.b #$01                            ; $22CB88
+  STA.b $00                             ; $22CB8A
+CODE_22CB8C:
+  LDA.b $01                             ; $22CB8C
+  LDY.b $03                             ; $22CB8E
+  BEQ CODE_22CB99                       ; $22CB90
+  EOR.b #$FF                            ; $22CB92
+  CLC                                   ; $22CB94
+  ADC.b #$01                            ; $22CB95
+  STA.b $01                             ; $22CB97
+CODE_22CB99:
+  PLA                                   ; $22CB99
+  TAY                                   ; $22CB9A
+  PLA                                   ; $22CB9B
+  TAX                                   ; $22CB9C
 CODE_22CB9D:
   SEP.b #$10                            ; $22CB9D
   RTS                                   ; $22CB9F
@@ -4713,7 +4886,7 @@ CODE_22E007:
   LDA.b $BC                             ; $22E009
   LSR                                   ; $22E00B
   TAX                                   ; $22E00C
-  LDA.w SMB3_PlayerFramePages,x         ; $22E00D
+  LDA.w $896F,x                         ; $22E00D
   LDX.b $BB                             ; $22E010
   CMP.b #$20                            ; $22E012
   BCC CODE_22E01D                       ; $22E014
@@ -4729,10 +4902,10 @@ CODE_22E01D:
   TAX                                   ; $22E022
   TYA                                   ; $22E023
   CLC                                   ; $22E024
-  ADC.w SMB3_PlayerFormPageBase,x       ; $22E025
+  ADC.w $89C3,x                         ; $22E025
   STA.b $01                             ; $22E028
   STZ.b $00                             ; $22E02A
-  LDA.w SMB3_PlayerFormBanks,x          ; $22E02C
+  LDA.w $89D5,x                         ; $22E02C
   STA.w $0238                           ; $22E02F
   LDA.b #$21                            ; $22E032
   STA.b $06                             ; $22E034
@@ -4742,12 +4915,12 @@ CODE_22E01D:
   LDA.b $BC                             ; $22E03D
   AND.w #$00FF                          ; $22E03F
   TAX                                   ; $22E042
-  LDA.w SMB3_PlayerFrameSlotOfs,x       ; $22E043
+  LDA.w $86CF,x                         ; $22E043
   TAY                                   ; $22E046
   LDA.b [$04],y                         ; $22E047
   AND.w #$00FF                          ; $22E049
   TAX                                   ; $22E04C
-  LDA.w BIN_2189E7,x                    ; $22E04D
+  LDA.w $89E7,x                         ; $22E04D
   CLC                                   ; $22E050
   ADC.b $00                             ; $22E051
   STA.w $0220                           ; $22E053
@@ -4755,7 +4928,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E057
   AND.w #$00FF                          ; $22E059
   TAX                                   ; $22E05C
-  LDA.w BIN_2189E7,x                    ; $22E05D
+  LDA.w $89E7,x                         ; $22E05D
   CLC                                   ; $22E060
   ADC.b $00                             ; $22E061
   STA.w $0222                           ; $22E063
@@ -4763,7 +4936,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E067
   AND.w #$00FF                          ; $22E069
   TAX                                   ; $22E06C
-  LDA.w BIN_2189E7,x                    ; $22E06D
+  LDA.w $89E7,x                         ; $22E06D
   CLC                                   ; $22E070
   ADC.b $00                             ; $22E071
   STA.w $0224                           ; $22E073
@@ -4771,7 +4944,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E077
   AND.w #$00FF                          ; $22E079
   TAX                                   ; $22E07C
-  LDA.w BIN_2189E7,x                    ; $22E07D
+  LDA.w $89E7,x                         ; $22E07D
   CLC                                   ; $22E080
   ADC.b $00                             ; $22E081
   STA.w $0226                           ; $22E083
@@ -4779,7 +4952,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E087
   AND.w #$00FF                          ; $22E089
   TAX                                   ; $22E08C
-  LDA.w BIN_2189E7,x                    ; $22E08D
+  LDA.w $89E7,x                         ; $22E08D
   CLC                                   ; $22E090
   ADC.b $00                             ; $22E091
   STA.w $0228                           ; $22E093
@@ -4787,7 +4960,7 @@ CODE_22E01D:
   LDA.b [$04],y                         ; $22E097
   AND.w #$00FF                          ; $22E099
   TAX                                   ; $22E09C
-  LDA.w BIN_2189E7,x                    ; $22E09D
+  LDA.w $89E7,x                         ; $22E09D
   CLC                                   ; $22E0A0
   ADC.b $00                             ; $22E0A1
   STA.w $022A                           ; $22E0A3
@@ -4976,14 +5149,14 @@ CODE_22E1F8:
   LDA.w #$0010                          ; $22E1F8
   STA.b $04                             ; $22E1FB
 CODE_22E1FD:
-  LDA.w DATA_21CA50,y                   ; $22E1FD
+  LDA.w $CA50,y                         ; $22E1FD
   STA.l $7FA500,x                       ; $22E200
   STA.l $7FAD00,x                       ; $22E204
   INX                                   ; $22E208
   INX                                   ; $22E209
   INY                                   ; $22E20A
   INY                                   ; $22E20B
-  LDA.w DATA_21CA50,y                   ; $22E20C
+  LDA.w $CA50,y                         ; $22E20C
   STA.l $7FA500,x                       ; $22E20F
   STA.l $7FAD00,x                       ; $22E213
   INX                                   ; $22E217
@@ -5151,17 +5324,17 @@ CODE_22E36F:
   LDY.b $00                             ; $22E36F
   CPY.w #$0013                          ; $22E371
   BEQ CODE_22E3A3                       ; $22E374
-  LDA.w DATA_21CBA2,y                   ; $22E376
+  LDA.w $CBA2,y                         ; $22E376
   AND.w #$00FF                          ; $22E379
   STA.b $04                             ; $22E37C
   STA.b $06                             ; $22E37E
   TYA                                   ; $22E380
   ASL                                   ; $22E381
   TAY                                   ; $22E382
-  LDX.w DATA_21CBB5,y                   ; $22E383
+  LDX.w $CBB5,y                         ; $22E383
   LDY.b $02                             ; $22E386
 CODE_22E388:
-  LDA.w DATA_21CA64,y                   ; $22E388
+  LDA.w $CA64,y                         ; $22E388
   STA.l $7F2000,x                       ; $22E38B
   INX                                   ; $22E38F
   INX                                   ; $22E390
@@ -5224,7 +5397,7 @@ CODE_22E3FB:
   STZ.b $00                             ; $22E403
 CODE_22E405:
   LDY.b $00                             ; $22E405
-  LDX.w DATA_21CDB9,y                   ; $22E407
+  LDX.w $CDB9,y                         ; $22E407
   LDY.w #$0000                          ; $22E40A
   LDA.w #$0011                          ; $22E40D
   STA.b $04                             ; $22E410
@@ -5232,7 +5405,7 @@ CODE_22E412:
   LDA.w #$0008                          ; $22E412
   STA.b $06                             ; $22E415
 CODE_22E417:
-  LDA.w DATA_21CC11,y                   ; $22E417
+  LDA.w $CC11,y                         ; $22E417
   STA.l $7FB500,x                       ; $22E41A
   STA.l $7FBD00,x                       ; $22E41E
   INX                                   ; $22E422
@@ -5255,7 +5428,7 @@ CODE_22E417:
   BNE CODE_22E405                       ; $22E43D
 CODE_22E43F:
   LDY.b $00                             ; $22E43F
-  LDX.w DATA_21CDB9,y                   ; $22E441
+  LDX.w $CDB9,y                         ; $22E441
   LDY.w #$0000                          ; $22E444
   LDA.w #$0011                          ; $22E447
   STA.b $04                             ; $22E44A
@@ -5263,7 +5436,7 @@ CODE_22E44C:
   LDA.w #$0004                          ; $22E44C
   STA.b $06                             ; $22E44F
 CODE_22E451:
-  LDA.w DATA_21CD31,y                   ; $22E451
+  LDA.w $CD31,y                         ; $22E451
   STA.l $7FB500,x                       ; $22E454
   STA.l $7FBD00,x                       ; $22E458
   INX                                   ; $22E45C
@@ -5376,14 +5549,14 @@ CODE_22E532:
   LDA.w #$0010                          ; $22E532
   STA.b $04                             ; $22E535
 CODE_22E537:
-  LDA.w DATA_21CDC3,y                   ; $22E537
+  LDA.w $CDC3,y                         ; $22E537
   STA.l $7FA500,x                       ; $22E53A
   STA.l $7FAD00,x                       ; $22E53E
   INX                                   ; $22E542
   INX                                   ; $22E543
   INY                                   ; $22E544
   INY                                   ; $22E545
-  LDA.w DATA_21CDC3,y                   ; $22E546
+  LDA.w $CDC3,y                         ; $22E546
   STA.l $7FA500,x                       ; $22E549
   STA.l $7FAD00,x                       ; $22E54D
   INX                                   ; $22E551
@@ -5456,7 +5629,7 @@ CODE_22E5C3:
   STZ.b $06                             ; $22E5DC
 CODE_22E5DE:
   LDY.b $06                             ; $22E5DE
-  LDA.w DATA_21CC0B,y                   ; $22E5E0
+  LDA.w $CC0B,y                         ; $22E5E0
   XBA                                   ; $22E5E3
   AND.w #$FF00                          ; $22E5E4
   STA.b $08                             ; $22E5E7
@@ -5470,7 +5643,7 @@ CODE_22E5EE:
   BCC CODE_22E5FB                       ; $22E5F7
   LDY.b $02                             ; $22E5F9
 CODE_22E5FB:
-  LDA.w DATA_21CBDB,y                   ; $22E5FB
+  LDA.w $CBDB,y                         ; $22E5FB
   STA.l $7FA500,x                       ; $22E5FE
   INY                                   ; $22E602
   INY                                   ; $22E603
@@ -5668,7 +5841,7 @@ CODE_22F037:
   STA.w $077B                           ; $22F037
   STZ.w $02E1                           ; $22F03A
   LDY.w $0727                           ; $22F03D
-  LDA.w DATA_21FC0E,y                   ; $22F040
+  LDA.w $FC0E,y                         ; $22F040
   STA.w $1021                           ; $22F043
   LDX.b #$02                            ; $22F046
   LDA.b #$D8                            ; $22F048
@@ -5867,7 +6040,7 @@ SMB3_MsgScene_DrawSprites:
   LDY.b #$0E                            ; $22F1C2  OAM $0880-$088F from $21:FBE1 shifted by $5F, tiles $21:FBF1 by frame $0669
   REP.b #$20                            ; $22F1C4
 CODE_22F1C6:
-  LDA.w DATA_21FBE1,y                   ; $22F1C6
+  LDA.w $FBE1,y                         ; $22F1C6
   STA.w $0880,y                         ; $22F1C9
   DEY                                   ; $22F1CC
   DEY                                   ; $22F1CD
@@ -5886,10 +6059,10 @@ CODE_22F1D6:
   DEY                                   ; $22F1E2
   BPL CODE_22F1D6                       ; $22F1E3
   LDY.w $0669,x                         ; $22F1E5
-  LDX.w DATA_21FBFD,y                   ; $22F1E8
+  LDX.w $FBFD,y                         ; $22F1E8
   LDY.b #$0C                            ; $22F1EB
 CODE_22F1ED:
-  LDA.w DATA_21FBF1,x                   ; $22F1ED
+  LDA.w $FBF1,x                         ; $22F1ED
   STA.w $0882,y                         ; $22F1F0
   INX                                   ; $22F1F3
   DEY                                   ; $22F1F4
@@ -5918,7 +6091,7 @@ CODE_22F216:
   LDX.b #$00                            ; $22F21C
   LDY.b #$B4                            ; $22F21E
 CODE_22F220:
-  LDA.w DATA_21FCC5,x                   ; $22F220
+  LDA.w $FCC5,x                         ; $22F220
   STA.w $0800,y                         ; $22F223
   INY                                   ; $22F226
   INX                                   ; $22F227
@@ -5938,7 +6111,7 @@ CODE_22F230:
 CODE_22F241:
   LDA.w $0800,x                         ; $22F241
   CLC                                   ; $22F244
-  ADC.w DATA_21FC00,y                   ; $22F245
+  ADC.w $FC00,y                         ; $22F245
   PHX                                   ; $22F248
   LDX.b #$01                            ; $22F249
   CLC                                   ; $22F24B
@@ -5947,7 +6120,7 @@ CODE_22F241:
   STA.w $0800,x                         ; $22F24F
   LDA.w $0801,x                         ; $22F252
   CLC                                   ; $22F255
-  ADC.w DATA_21FC07,y                   ; $22F256
+  ADC.w $FC07,y                         ; $22F256
   CLC                                   ; $22F259
   ADC.w $02E2                           ; $22F25A
   STA.w $0801,x                         ; $22F25D
@@ -5958,7 +6131,7 @@ CODE_22F241:
   DEC.b $03                             ; $22F264
   BPL CODE_22F241                       ; $22F266
   LDY.w $0727                           ; $22F268
-  LDA.w DATA_21FC0E,y                   ; $22F26B
+  LDA.w $FC0E,y                         ; $22F26B
   STA.b $05                             ; $22F26E
   LDY.w $1021                           ; $22F270
   LDA.w $02E1                           ; $22F273
@@ -5972,24 +6145,24 @@ CODE_22F241:
   TAY                                   ; $22F282
 CODE_22F283:
   STY.w $1021                           ; $22F283
-  LDA.w DATA_21FD0D,y                   ; $22F286
+  LDA.w $FD0D,y                         ; $22F286
   STA.w $02E1                           ; $22F289
 CODE_22F28C:
-  LDA.w DATA_21FCD5,y                   ; $22F28C
+  LDA.w $FCD5,y                         ; $22F28C
   CLC                                   ; $22F28F
   ADC.b $06                             ; $22F290
   STA.b $03                             ; $22F292
   TAX                                   ; $22F294
   LDY.b #$B4                            ; $22F295
 CODE_22F297:
-  LDA.w DATA_21FC15,x                   ; $22F297
+  LDA.w $FC15,x                         ; $22F297
   BNE CODE_22F2A3                       ; $22F29A
   LDA.b #$F0                            ; $22F29C
   STA.w $0801,y                         ; $22F29E
   BRA CODE_22F2AC                       ; $22F2A1
 CODE_22F2A3:
   STA.w $0802,y                         ; $22F2A3
-  LDA.w DATA_21FC6D,x                   ; $22F2A6
+  LDA.w $FC6D,x                         ; $22F2A6
   STA.w $0803,y                         ; $22F2A9
 CODE_22F2AC:
   INX                                   ; $22F2AC
@@ -6033,11 +6206,11 @@ CODE_22F2EC:
 CODE_22F2EE:
   LDA.b $00                             ; $22F2EE
   CLC                                   ; $22F2F0
-  ADC.w DATA_21FD5B,y                   ; $22F2F1
+  ADC.w $FD5B,y                         ; $22F2F1
   STA.w $0800,x                         ; $22F2F4
   LDA.b $01                             ; $22F2F7
   CLC                                   ; $22F2F9
-  ADC.w DATA_21FD45,y                   ; $22F2FA
+  ADC.w $FD45,y                         ; $22F2FA
   STA.w $0801,x                         ; $22F2FD
   LDA.b #$8E                            ; $22F300
   CPY.b #$07                            ; $22F302

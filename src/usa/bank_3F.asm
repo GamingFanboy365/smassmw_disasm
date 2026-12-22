@@ -25,7 +25,9 @@ GFX_3F8480:
   incbin "!baserom":$1F8480..$1F8780    ; $3F8480-$3F877F (768 bytes)
 SMB3_PlayerTiles2_3F8780:
   incbin "!baserom":$1F8780..$1F8A40    ; $3F8780-$3F8A3F (704 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:8300-$8A3F
-  incbin "!baserom":$1F8A40..$1F8B00    ; $3F8A40-$3F8AFF (192 bytes)
+DATA_3F8A40:
+  incbin "!baserom":$1F8A40..$1F8A4A    ; $3F8A40-$3F8A49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
+  incbin "!baserom":$1F8A4A..$1F8B00    ; $3F8A4A-$3F8AFF (182 bytes)
 SMB3_PlayerTiles2_3F8B00:
   incbin "!baserom":$1F8B00..$1F9000    ; $3F8B00-$3F8FFF (1280 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:8B00-$923F
 GFX_3F9000:
@@ -100,7 +102,9 @@ GFX_3FC480:
   incbin "!baserom":$1FC480..$1FC780    ; $3FC480-$3FC77F (768 bytes)
 SMB3_PlayerTiles2_3FC780:
   incbin "!baserom":$1FC780..$1FCA40    ; $3FC780-$3FCA3F (704 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:C300-$CA3F
-  incbin "!baserom":$1FCA40..$1FCB00    ; $3FCA40-$3FCAFF (192 bytes)
+DATA_3FCA40:
+  incbin "!baserom":$1FCA40..$1FCA4A    ; $3FCA40-$3FCA49 (10 bytes)  X placeholder tile bytes DMA'd only as the tail of the garbage slot of frame $BC=$30 (slot byte $A8 -> offset $0A0A from $21:8A8F, past the offset table)
+  incbin "!baserom":$1FCA4A..$1FCB00    ; $3FCA4A-$3FCAFF (182 bytes)
 SMB3_PlayerTiles2_3FCB00:
   incbin "!baserom":$1FCB00..$1FD000    ; $3FCB00-$3FCFFF (1280 bytes)  player tiles for frames $BC (pages $21:896F + $21:89C3, banks $21:89D5, 6 slots from $21:8777 via $21:86CF, offsets $21:89E7), DMA'd by $20:F685; part of block $3F:CB00-$D23F
 GFX_3FD000:

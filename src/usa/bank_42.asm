@@ -24,7 +24,7 @@ GFX_42A000:
 SMB3_SprGfx_42B000:
   incbin "!baserom":$213000..$213800    ; $42B000-$42B7FF (2048 bytes)  $800-byte DMA source from $20:A751/$20:A79D (read at $20:AD1E/$20:AD48)
 GFX_42B800:
-; gfx, 2048 bytes (exact); from call at $20ADBD
+; gfx, 2048 bytes (exact); from call at $20ADBD, call at $20CDAC
   incbin "!baserom":$213800..$214000    ; $42B800-$42BFFF (2048 bytes)
 GFX_42C000:
 ; gfx, 4096 bytes (exact); from call at $20ACA7, call at $20AF7F

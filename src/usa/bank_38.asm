@@ -10,7 +10,7 @@
 org $388000
 
 GFX_388000:
-; gfx, 4096 bytes (exact); from DMA at $2083FD, DMA at $20CC28, DMA at $20903F ...
+; gfx, 4096 bytes (exact); from DMA at $2083FD, DMA at $209248
   incbin "!baserom":$1C0000..$1C1000    ; $388000-$388FFF (4096 bytes)
 GFX_389000:
 ; gfx, 256 bytes (exact); from DMA at $20F921
@@ -54,7 +54,7 @@ GFX_38B800:
 ; gfx, 2048 bytes (exact); from DMA at $25F134, call at $25F1F9
   incbin "!baserom":$1C3800..$1C4000    ; $38B800-$38BFFF (2048 bytes)
 GFX_38C000:
-; gfx, 14336 bytes (exact); from DMA at $2083FD, DMA at $20CC28, DMA at $20903F ...
+; gfx, 14336 bytes (exact); from DMA at $2083FD, DMA at $20923D
   incbin "!baserom":$1C4000..$1C7800    ; $38C000-$38F7FF (14336 bytes)
 GFX_38F800:
 ; gfx, 2048 bytes (exact); from DMA at $20F7E6

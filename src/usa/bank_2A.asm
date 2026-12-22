@@ -3845,7 +3845,7 @@ DATA_2AA268:
   incbin "!baserom":$152268..$152339    ; $2AA268-$2AA338 (209 bytes)  read by $2A:8FA7, $2A:8FCF, $2A:8FD9 ... (emulator), $2A:A268-$2A:A338
 SMB3_BGBuilder_0D:
   SEP.b #$10                            ; $2AA339
-  JSR.w $A38B                           ; $2AA33B
+  JSR SMB3_BGBuilder_0E_Body            ; $2AA33B
   LDX.b #$40                            ; $2AA33E
   LDA.b #$05                            ; $2AA340
   STA.b $00                             ; $2AA342
@@ -3891,8 +3891,48 @@ CODE_2AA385:
 DATA_2AA387:
   dw SMB3_BG0DCmd_00                    ; $2AA387
   dw SMB3_BG0DCmd_01                    ; $2AA389
-  dw SMB3_BG0DCmd_02                    ; $2AA38B
-  incbin "!baserom":$15238D..$1523E1    ; $2AA38D-$2AA3E0 (84 bytes)
+
+SMB3_BGBuilder_0E_Body:
+  LDX.b #$B0                            ; $2AA38B
+  LDA.b #$41                            ; $2AA38D
+  STA.b $00                             ; $2AA38F
+  JSR SMB3_BGMap_FillRestOfRow          ; $2AA391
+  LDA.b #$01                            ; $2AA394
+  STA.b $00                             ; $2AA396
+  JSR SMB3_BGMap_FillRestOfRow          ; $2AA398
+  INC.b $00                             ; $2AA39B
+  JSR SMB3_BGMap_FillRestOfRow          ; $2AA39D
+  INC.b $00                             ; $2AA3A0
+  JSR SMB3_BGMap_FillRestOfRow          ; $2AA3A2
+  INC.b $00                             ; $2AA3A5
+  JSR SMB3_BGMap_FillRestOfRow          ; $2AA3A7
+CODE_2AA3AA:
+  JSR SMB3_BGMap_FillRestOfRow_Row16    ; $2AA3AA
+  CPX.b #$50                            ; $2AA3AD
+  BNE CODE_2AA3AA                       ; $2AA3AF
+  LDX.b #$50                            ; $2AA3B1
+  LDA.b #$0D                            ; $2AA3B3
+  STA.b $00                             ; $2AA3B5
+  LDA.b #$0E                            ; $2AA3B7
+  STA.b $01                             ; $2AA3B9
+  LDA.b #$0F                            ; $2AA3BB
+  STA.b $02                             ; $2AA3BD
+  LDA.b #$10                            ; $2AA3BF
+  STA.b $03                             ; $2AA3C1
+  LDA.b #$04                            ; $2AA3C3
+  STA.b $04                             ; $2AA3C5
+  JSR SMB3_BGMap_RepeatTiles4_Row16     ; $2AA3C7
+  LDA.b #$11                            ; $2AA3CA
+  STA.b $00                             ; $2AA3CC
+  LDA.b #$12                            ; $2AA3CE
+  STA.b $01                             ; $2AA3D0
+  LDA.b #$08                            ; $2AA3D2
+  STA.b $04                             ; $2AA3D4
+  JSR SMB3_BGMap_RepeatTiles2_Row16     ; $2AA3D6
+  LDA.b #$14                            ; $2AA3D9
+  STA.b $00                             ; $2AA3DB
+  JSR SMB3_BGMap_FillRestOfRow_Row16    ; $2AA3DD
+  RTS                                   ; $2AA3E0
 SMB3_BG0DCmd_00:
   REP.b #$10                            ; $2AA3E1
   LDX.b $00                             ; $2AA3E3
@@ -3953,7 +3993,7 @@ CODE_2AA43C:
   RTS                                   ; $2AA449
 SMB3_BGBuilder_0E:
   SEP.b #$10                            ; $2AA44A
-  JSR.w $A38B                           ; $2AA44C
+  JSR SMB3_BGBuilder_0E_Body            ; $2AA44C
   LDX.b #$50                            ; $2AA44F
   LDA.b #$0F                            ; $2AA451
   STA.b $00                             ; $2AA453
@@ -5484,7 +5524,6 @@ SMB3_BG1BCmd_02:
   INX                                   ; $2AB09C
   LDA.b #$54                            ; $2AB09D
   JSR SMB3_BGMap_StoreAllScreens_Row16  ; $2AB09F
-SMB3_BG0DCmd_02:
   LDA.b $00                             ; $2AB0A2
   CLC                                   ; $2AB0A4
   ADC.b #$10                            ; $2AB0A5
@@ -6038,11 +6077,11 @@ CODE_2AB4C8:
 CODE_2AB4CC:
   LDA.w $0249                           ; $2AB4CC
   CLC                                   ; $2AB4CF
-  ADC.w DATA_21CE95                     ; $2AB4D0
+  ADC.w $CE95                           ; $2AB4D0
   STA.w $0249                           ; $2AB4D3
   LDA.w $0249                           ; $2AB4D6
   AND.b #$08                            ; $2AB4D9
-  CMP.w DATA_21CE97                     ; $2AB4DB
+  CMP.w $CE97                           ; $2AB4DB
   BNE CODE_2AB4E3                       ; $2AB4DE
   INC.w $024B                           ; $2AB4E0
 CODE_2AB4E3:
@@ -7154,7 +7193,36 @@ CODE_2AFD83:
   STA.w $0293                           ; $2AFD8F
   PLB                                   ; $2AFD92
   RTL                                   ; $2AFD93
-  incbin "!baserom":$157D94..$157DEA    ; $2AFD94-$2AFDE9 (86 bytes)
+
+SMB3_Unref_Fill7F9000:
+  REP.b #$30                            ; $2AFD94  16-bit: $00FF into $7F:9000-$7F:91BF
+  LDX.w #$0000                          ; $2AFD96
+  LDA.w #$00FF                          ; $2AFD99
+CODE_2AFD9C:
+  STA.l $7F9000,x                       ; $2AFD9C
+  STA.l $7F9002,x                       ; $2AFDA0
+  STA.l $7F9004,x                       ; $2AFDA4
+  STA.l $7F9006,x                       ; $2AFDA8
+  STA.l $7F9008,x                       ; $2AFDAC
+  STA.l $7F900A,x                       ; $2AFDB0
+  STA.l $7F900C,x                       ; $2AFDB4
+  STA.l $7F900E,x                       ; $2AFDB8
+  STA.l $7F9010,x                       ; $2AFDBC
+  STA.l $7F9012,x                       ; $2AFDC0
+  STA.l $7F9014,x                       ; $2AFDC4
+  STA.l $7F9016,x                       ; $2AFDC8
+  STA.l $7F9018,x                       ; $2AFDCC
+  STA.l $7F901A,x                       ; $2AFDD0
+  STA.l $7F901C,x                       ; $2AFDD4
+  STA.l $7F901E,x                       ; $2AFDD8
+  TXA                                   ; $2AFDDC
+  CLC                                   ; $2AFDDD
+  ADC.w #$0020                          ; $2AFDDE
+  TAX                                   ; $2AFDE1
+  CPX.w #$01C0                          ; $2AFDE2
+  BNE CODE_2AFD9C                       ; $2AFDE5
+  SEP.b #$30                            ; $2AFDE7
+  RTL                                   ; $2AFDE9
 DATA_2AFDEA:
 ; data, 2 bytes (extent guessed); from read at $2AFE10
   incbin "!baserom":$157DEA..$157DEC    ; $2AFDEA-$2AFDEB (2 bytes)

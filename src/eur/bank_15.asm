@@ -28,7 +28,7 @@ CODE_15800C:
   BRA CODE_15802F                       ; $158015
 CODE_158017:
   LDX.w $0535                           ; $158017
-  LDA.l DATA_11D0E4,x                   ; $15801A
+  LDA.l SMB2_Tbl11_D01A,x               ; $15801A
   STA.w $0725                           ; $15801E
   LDA.l DATA_11D0EE,x                   ; $158021
   STA.w $0726                           ; $158025
@@ -175,7 +175,7 @@ CODE_15812D:
   LDA.b #$40                            ; $158135
   STA.w $0204                           ; $158137
 CODE_15813A:
-  LDA.w DATA_119B3C,y                   ; $15813A
+  LDA.w $9B3C,y                         ; $15813A
 CODE_15813D:
   STA.w $0730                           ; $15813D
   RTS                                   ; $158140
@@ -188,19 +188,19 @@ SMB2_SaveBG3ScrollForSubArea:
   LDA.w $0734                           ; $15814D
   STA.w $0735                           ; $158150
   INC.w $0736                           ; $158153
-  LDA.w DATA_119B3E                     ; $158156
+  LDA.w $9B3E                           ; $158156
   STA.w $0535                           ; $158159
   JSR SMB2_SetBG3PageScroll             ; $15815C
   LDA.b #$00                            ; $15815F
   STA.w $0204                           ; $158161
   STA.w $0737                           ; $158164
-  LDA.w DATA_119B3E                     ; $158167
+  LDA.w $9B3E                           ; $158167
   STA.w $0734                           ; $15816A
-  LDA.w DATA_119B3E                     ; $15816D
+  LDA.w $9B3E                           ; $15816D
   STA.w $0725                           ; $158170
   LDA.b #$E0                            ; $158173
   STA.w $0730                           ; $158175
-  LDA.w DATA_119B3E                     ; $158178
+  LDA.w $9B3E                           ; $158178
   CLC                                   ; $15817B
   ADC.b #$F0                            ; $15817C
   STA.w $072A                           ; $15817E
@@ -292,9 +292,9 @@ SMB2_GetBG3ColumnPointer:
   LDA.w $0725,x                         ; $158238
   AND.b #$0F                            ; $15823B
   TAY                                   ; $15823D
-  LDA.w SMB2_PageMapLo,y                ; $15823E
+  LDA.w $ABA3,y                         ; $15823E
   STA.w $073F                           ; $158241
-  LDA.w SMB2_PageMapHi,y                ; $158244
+  LDA.w $ABAD,y                         ; $158244
   STA.w $0740                           ; $158247
   LDA.b #$7F                            ; $15824A
   STA.w $0741                           ; $15824C
@@ -405,9 +405,9 @@ CODE_1582E1:
   STA.l $7F0800                         ; $158322
   INC.w $073A                           ; $158326
   RTL                                   ; $158329
-DATA_15832A:
+SMB2_Table_832A:
 ; data, 4 bytes (extent guessed); from read at $15838C
-  incbin "!baserom":$0A832A..$0A832E    ; $15832A-$15832D (4 bytes)
+  incbin "!baserom":$0A832A..$0A832E    ; $15832A-$15832D (4 bytes)  read at $15:838C
 
 SMB2_CalcBG3Scroll:
   LDA.w $0772                           ; $15832E  $0204/$0205 from $0200 (1/4 speed) or same as BG1 when $0772
@@ -455,7 +455,7 @@ CODE_158386:
 CODE_15838B:
   DEX                                   ; $15838B
 CODE_15838C:
-  LDA.l DATA_15832A,x                   ; $15838C
+  LDA.l SMB2_Table_832A,x               ; $15838C
   CLC                                   ; $158390
   ADC.w $0204                           ; $158391
   STA.w $0204                           ; $158394
@@ -495,7 +495,7 @@ CODE_1583D5:
 CODE_1583DA:
   DEX                                   ; $1583DA
 CODE_1583DB:
-  LDA.l DATA_15832A,x                   ; $1583DB
+  LDA.l SMB2_Table_832A,x               ; $1583DB
   CLC                                   ; $1583DF
   ADC.w $0204                           ; $1583E0
   STA.w $0204                           ; $1583E3
@@ -578,7 +578,8 @@ CODE_15844F:
 CODE_15847F:
   SEP.b #$30                            ; $15847F
   RTL                                   ; $158481
-  incbin "!baserom":$0A8482..$0A8490    ; $158482-$15848F (14 bytes)
+DATA_158482:
+  incbin "!baserom":$0A8482..$0A8490    ; $158482-$15848F (14 bytes)  $FF fill (nothing reads it)
 
 SMB2_DrawInitialVertScreen_BG3:
   LDA.w $0724                           ; $158490
@@ -588,7 +589,7 @@ SMB2_DrawInitialVertScreen_BG3:
   LDA.w $0772                           ; $15849A
   BNE CODE_1584B3                       ; $15849D
   LDX.w $0535                           ; $15849F
-  LDA.l DATA_11D102,x                   ; $1584A2
+  LDA.l SMB2_AreaInitPlayerVars,x       ; $1584A2
   STA.w $0725                           ; $1584A6
   STA.w $0726                           ; $1584A9
   LDA.l DATA_11D10C,x                   ; $1584AC
@@ -629,7 +630,22 @@ CODE_1584E4:
   STA.b $E2                             ; $1584FF
 CODE_158501:
   RTL                                   ; $158501
-  incbin "!baserom":$0A8502..$0A8588    ; $158502-$158587 (134 bytes)
+
+SMB2_Unref_BG3SaveRestore:
+  LDA.w $020A                           ; $158502  134 bytes, unreferenced: BG3 counterpart ($020A/$0204/$0749.. <-> $0731..), row refetch through SMB2_RefetchBG3RowPointer
+  STA.w $0731                           ; $158505
+  LDA.w $0204                           ; $158508
+  STA.w $0732                           ; $15850B
+  LDA.w $0749                           ; $15850E
+  STA.w $074B                           ; $158511
+  LDA.w $074A                           ; $158514
+  STA.w $074C                           ; $158517
+  LDA.w $0734                           ; $15851A
+  STA.w $074D                           ; $15851D
+  STZ.w $020A                           ; $158520
+  STZ.w $0204                           ; $158523
+  RTL                                   ; $158526
+  incbin "!baserom":$0A8527..$0A8588    ; $158527-$158587 (97 bytes)
 
 SMB2_BuildScreenRowStep_BG3:
   LDX.b #$00                            ; $158588  $0739 set when the screen is done
@@ -770,9 +786,9 @@ SMB2_GetBG3RowPointer:
   LDA.w $0725,x                         ; $158682
   AND.b #$0F                            ; $158685
   TAY                                   ; $158687
-  LDA.w SMB2_PageMapLo,y                ; $158688
+  LDA.w $ABA3,y                         ; $158688
   STA.w $073F                           ; $15868B
-  LDA.w SMB2_PageMapHi,y                ; $15868E
+  LDA.w $ABAD,y                         ; $15868E
   STA.w $0740                           ; $158691
   LDA.b #$7F                            ; $158694
   STA.w $0741                           ; $158696
@@ -938,7 +954,8 @@ SMB2_BGMapSmallObj03:
 SMB2_BGOverlayLists:
 ; data, 142 bytes (extent guessed); from read at $14F78B
   incbin "!baserom":$0A9222..$0A92A5    ; $159222-$1592A4 (131 bytes)  EUR (USA $15:9371): read by the same code at $14:F78B; pointers USA-335; lists end at $15:92A4; USA: 5 word pointers (read at $14:F78B) then (position, tile) lists ending $FF, back-to-back to $15:93F3
-  incbin "!baserom":$0A92A5..$0A92B0    ; $1592A5-$1592AF (11 bytes)
+DATA_1592A5:
+  incbin "!baserom":$0A92A5..$0A92B0    ; $1592A5-$1592AF (11 bytes)  $FF fill (nothing reads it)
 
 SMB2_DrawAreaGroundEnhanced:
   LDA.w $0533                           ; $1592B0  ground strips with edge tiles and $7000 flags
@@ -1093,9 +1110,9 @@ SMB2_GetAreaPagePointer_15:
   STA.b $E7                             ; $1593BC
   LDY.w $0713                           ; $1593BE
   RTS                                   ; $1593C1
-DATA_1593C2:
+SMB2_Table_9512:
 ; data, 5 bytes (extent guessed); from read at $159417
-  incbin "!baserom":$0A93C2..$0A93C7    ; $1593C2-$1593C6 (5 bytes)
+  incbin "!baserom":$0A93C2..$0A93C7    ; $1593C2-$1593C6 (5 bytes)  read at $15:9417/$15:949E
 
 SMB2_DrawGroundColumnEnhanced:
   STY.b $04                             ; $1593C7  horizontal areas: one column of the ground pattern ($15:A90E[$0543])
@@ -1138,7 +1155,7 @@ CODE_159411:
   AND.b #$03                            ; $159414
   TAX                                   ; $159416
 CODE_159417:
-  LDA.l DATA_1593C2,x                   ; $159417
+  LDA.l SMB2_Table_9512,x               ; $159417
   REP.b #$20                            ; $15941B
   AND.w #$00FF                          ; $15941D
   CLC                                   ; $159420
@@ -1204,7 +1221,7 @@ CODE_159472:
   LDA.w $0756                           ; $159498
   AND.b #$03                            ; $15949B
   TAX                                   ; $15949D
-  LDA.l DATA_1593C2,x                   ; $15949E
+  LDA.l SMB2_Table_9512,x               ; $15949E
   REP.b #$20                            ; $1594A2
   AND.w #$00FF                          ; $1594A4
   CLC                                   ; $1594A7
@@ -1269,7 +1286,22 @@ SMB2_TileCursorRight_15:
   LDX.b $0B                             ; $159516
 CODE_159518:
   RTS                                   ; $159518
-  incbin "!baserom":$0A9519..$0A952D    ; $159519-$15952C (20 bytes)
+
+SMB2_Unref_AdvanceRowY:
+  TYA                                   ; $159519  20 bytes, unreferenced: Y += $10; at $F0 and above calls $15:93A1 with X = $E9+1 and keeps the low nibble
+  CLC                                   ; $15951A
+  ADC.b #$10                            ; $15951B
+  TAY                                   ; $15951D
+  CMP.b #$F0                            ; $15951E
+  BCC CODE_15952C                       ; $159520
+  LDX.b $E9                             ; $159522
+  INX                                   ; $159524
+  JSR SMB2_GetAreaPagePointer_15        ; $159525
+  TYA                                   ; $159528
+  AND.b #$0F                            ; $159529
+  TAY                                   ; $15952B
+CODE_15952C:
+  RTS                                   ; $15952C
 
 SMB2_AdvanceRowWrapPage:
   CLC                                   ; $15952D  $E6 += A, past $F0 -> next page $E9
@@ -1432,9 +1464,9 @@ CODE_159647:
 CODE_15965D:
   LDY.w $0712                           ; $15965D
   RTS                                   ; $159660
-DATA_159661:
+SMB2_Table_97B1:
 ; data, 2 bytes (extent guessed); from read at $159706
-  incbin "!baserom":$0A9661..$0A9663    ; $159661-$159662 (2 bytes)
+  incbin "!baserom":$0A9661..$0A9663    ; $159661-$159662 (2 bytes)  read at $15:9706/$15:970D
 DATA_159663:
 ; data, 4 bytes (extent guessed); from read at $15970D
   incbin "!baserom":$0A9663..$0A9667    ; $159663-$159666 (4 bytes)
@@ -1523,7 +1555,7 @@ CODE_1596FA:
   BRA CODE_15970C                       ; $159703
 CODE_159705:
   TAX                                   ; $159705
-  LDA.l DATA_159661,x                   ; $159706
+  LDA.l SMB2_Table_97B1,x               ; $159706
   BRA CODE_159711                       ; $15970A
 CODE_15970C:
   TAX                                   ; $15970C
@@ -2085,19 +2117,19 @@ SMB2_GetAreaPagePointerC4_15:
 CODE_159AF4:
   LDY.w $0534                           ; $159AF4
 CODE_159AF7:
-  LDA.w SMB2_AreaPageBase,y             ; $159AF7
+  LDA.w $AB99,y                         ; $159AF7
   CLC                                   ; $159AFA
-  ADC.w SMB2_PagePtrHi,x                ; $159AFB
+  ADC.w $AB83,x                         ; $159AFB
   STA.b $C5                             ; $159AFE
-  LDA.w SMB2_PagePtrLo,x                ; $159B00
+  LDA.w $AB78,x                         ; $159B00
   STA.b $C4                             ; $159B03
-  LDA.w SMB2_PagePtrBank,x              ; $159B05
+  LDA.w $AB8E,x                         ; $159B05
   STA.b $C6                             ; $159B08
   PLY                                   ; $159B0A
   RTS                                   ; $159B0B
-DATA_159B0C:
+SMB2_Table_9C4F:
 ; data, 2 bytes (extent guessed); from read at $159B31
-  incbin "!baserom":$0A9B0C..$0A9B0E    ; $159B0C-$159B0D (2 bytes)
+  incbin "!baserom":$0A9B0C..$0A9B0E    ; $159B0C-$159B0D (2 bytes)  read at $15:9B31/$15:9B37
 DATA_159B0E:
 ; data, 2 bytes (extent guessed); from read at $159B37
   incbin "!baserom":$0A9B0E..$0A9B10    ; $159B0E-$159B0F (2 bytes)
@@ -2121,7 +2153,7 @@ CODE_159B2D:
   TYA                                   ; $159B2D
   AND.b #$01                            ; $159B2E
   TAX                                   ; $159B30
-  LDA.l DATA_159B0C,x                   ; $159B31
+  LDA.l SMB2_Table_9C4F,x               ; $159B31
   STA.b [$00],y                         ; $159B35
   LDA.l DATA_159B0E,x                   ; $159B37
   STA.b [$03],y                         ; $159B3B
@@ -2130,9 +2162,9 @@ CODE_159B2D:
   BNE CODE_159B2D                       ; $159B40
 CODE_159B42:
   RTL                                   ; $159B42
-DATA_159B43:
+SMB2_Table_9C86:
 ; data, 6 bytes (extent guessed); from read at $159B97
-  incbin "!baserom":$0A9B43..$0A9B49    ; $159B43-$159B48 (6 bytes)
+  incbin "!baserom":$0A9B43..$0A9B49    ; $159B43-$159B48 (6 bytes)  read at $15:9B97
 
 SMB2_PatchLevel13Area5:
   LDA.w $0533                           ; $159B49  level $13 area 5 only
@@ -2174,7 +2206,7 @@ CODE_159B86:
   BNE CODE_159B9D                       ; $159B92
 CODE_159B94:
   LDX.w $0714                           ; $159B94
-  LDA.l DATA_159B43,x                   ; $159B97
+  LDA.l SMB2_Table_9C86,x               ; $159B97
   STA.b [$C4],y                         ; $159B9B
 CODE_159B9D:
   INC.w $0714                           ; $159B9D
@@ -2205,9 +2237,9 @@ CODE_159BCD:
   CMP.b #$0F                            ; $159BD3
   BNE CODE_159B60                       ; $159BD5
   RTL                                   ; $159BD7
-DATA_159BD8:
+SMB2_Table_9D1B:
 ; data, 24 bytes (extent guessed); from read at $159C5D
-  incbin "!baserom":$0A9BD8..$0A9BF0    ; $159BD8-$159BEF (24 bytes)
+  incbin "!baserom":$0A9BD8..$0A9BF0    ; $159BD8-$159BEF (24 bytes)  two 24-byte tables read at $15:9C5D/$15:9C66 (emulator read all 48)
 DATA_159BF0:
 ; data, 24 bytes (extent guessed); from read at $159C66
   incbin "!baserom":$0A9BF0..$0A9C08    ; $159BF0-$159C07 (24 bytes)
@@ -2255,7 +2287,7 @@ CODE_159C23:
   SBC.b #$5C                            ; $159C59
   LDX.b #$17                            ; $159C5B
 CODE_159C5D:
-  CMP.l DATA_159BD8,x                   ; $159C5D
+  CMP.l SMB2_Table_9D1B,x               ; $159C5D
   BEQ CODE_159C66                       ; $159C61
   DEX                                   ; $159C63
   BPL CODE_159C5D                       ; $159C64
@@ -2273,9 +2305,9 @@ CODE_159C79:
   LDY.w $0712                           ; $159C79
   LDX.w $0715                           ; $159C7C
   RTL                                   ; $159C7F
-DATA_159C80:
+SMB2_Table_9DC3:
 ; data, 5 bytes (extent guessed); from read at $159CC4
-  incbin "!baserom":$0A9C80..$0A9C85    ; $159C80-$159C84 (5 bytes)
+  incbin "!baserom":$0A9C80..$0A9C85    ; $159C80-$159C84 (5 bytes)  read at $15:9CC4/$15:9CBE
 DATA_159C85:
 ; data, 2 bytes (extent guessed); from read at $159CBE
   incbin "!baserom":$0A9C85..$0A9C87    ; $159C85-$159C86 (2 bytes)
@@ -2317,7 +2349,7 @@ CODE_159CAF:
   LDA.l DATA_159C85,x                   ; $159CBE
   BRA CODE_159CC8                       ; $159CC2
 CODE_159CC4:
-  LDA.l DATA_159C80,x                   ; $159CC4
+  LDA.l SMB2_Table_9DC3,x               ; $159CC4
 CODE_159CC8:
   STA.b [$01],y                         ; $159CC8
   LDA.b $02                             ; $159CCA
@@ -2560,9 +2592,9 @@ CODE_159E69:
   BRA CODE_159E48                       ; $159E7B
 CODE_159E7D:
   RTS                                   ; $159E7D
-DATA_159E7E:
+SMB2_Table_9FC1:
 ; data, 2 bytes (extent guessed); from read at $159E9D
-  incbin "!baserom":$0A9E7E..$0A9E80    ; $159E7E-$159E7F (2 bytes)
+  incbin "!baserom":$0A9E7E..$0A9E80    ; $159E7E-$159E7F (2 bytes)  read at $15:9E9D
 
 SMB2_PatchLevel12TileColumn:
   LDA.b #$20                            ; $159E80  level $12: $7E5720 column, $15:9FC1 pair, 10 rows
@@ -2582,15 +2614,15 @@ CODE_159E8F:
   ASL                                   ; $159E9A
   ASL                                   ; $159E9B
   TAY                                   ; $159E9C
-  LDA.l DATA_159E7E,x                   ; $159E9D
+  LDA.l SMB2_Table_9FC1,x               ; $159E9D
   STA.b [$01],y                         ; $159EA1
   INC.w $0712                           ; $159EA3
   CPY.b #$A0                            ; $159EA6
   BNE CODE_159E8F                       ; $159EA8
   RTL                                   ; $159EAA
-DATA_159EAB:
+SMB2_Table_9FEE:
 ; data, 2 bytes (extent guessed); from read at $159ED3
-  incbin "!baserom":$0A9EAB..$0A9EAD    ; $159EAB-$159EAC (2 bytes)
+  incbin "!baserom":$0A9EAB..$0A9EAD    ; $159EAB-$159EAC (2 bytes)  read at $15:9ED3/$15:9F1A
 DATA_159EAD:
 ; data, 2 bytes (extent guessed); from read at $159F1A
   incbin "!baserom":$0A9EAD..$0A9EAF    ; $159EAD-$159EAE (2 bytes)
@@ -2617,7 +2649,7 @@ CODE_159EC1:
   ASL                                   ; $159ED0
   ASL                                   ; $159ED1
   TAY                                   ; $159ED2
-  LDA.l DATA_159EAB,x                   ; $159ED3
+  LDA.l SMB2_Table_9FEE,x               ; $159ED3
   STA.b [$01],y                         ; $159ED7
   INC.w $0712                           ; $159ED9
   CPY.b #$C0                            ; $159EDC
@@ -2681,9 +2713,9 @@ SMB2_SetTileFlagKeepA:
   STA.b $02                             ; $159F3E
   LDA.w $076E                           ; $159F40
   RTS                                   ; $159F43
-DATA_159F44:
+SMB2_Table_A087:
 ; data, 3 bytes (extent guessed); from read at $159F67
-  incbin "!baserom":$0A9F44..$0A9F47    ; $159F44-$159F46 (3 bytes)
+  incbin "!baserom":$0A9F44..$0A9F47    ; $159F44-$159F46 (3 bytes)  read at $15:9F67/$15:9F83/$15:9F89
 DATA_159F47:
 ; data, 3 bytes (extent guessed); from read at $159F83
   incbin "!baserom":$0A9F47..$0A9F4A    ; $159F47-$159F49 (3 bytes)
@@ -2710,7 +2742,7 @@ CODE_159F62:
   INC.w $0719                           ; $159F62
   LDX.b #$02                            ; $159F65
 CODE_159F67:
-  LDA.l DATA_159F44,x                   ; $159F67
+  LDA.l SMB2_Table_A087,x               ; $159F67
   STA.b [$01],y                         ; $159F6B
   JSR SMB2_SetTileFlagKeepA             ; $159F6D
   INY                                   ; $159F70
@@ -2747,9 +2779,9 @@ CODE_159F8D:
   BRA CODE_159F50                       ; $159FA4
 CODE_159FA6:
   RTL                                   ; $159FA6
-DATA_159FA7:
+SMB2_Table_A0EA:
 ; data, 6 bytes (extent guessed); from read at $159FE5
-  incbin "!baserom":$0A9FA7..$0A9FAD    ; $159FA7-$159FAC (6 bytes)
+  incbin "!baserom":$0A9FA7..$0A9FAD    ; $159FA7-$159FAC (6 bytes)  tables at $15:9FA7/$15:9FAD/$15:9FB3/$15:9FC2/$15:9FD1 read at $15:9FE5/$15:9FF2/$15:A00B/$15:A017/$15:A01D (emulator read all 57)
 DATA_159FAD:
 ; data, 6 bytes (extent guessed); from read at $159FF2
   incbin "!baserom":$0A9FAD..$0A9FB3    ; $159FAD-$159FB2 (6 bytes)
@@ -2767,7 +2799,7 @@ SMB2_PatchListedAreasRows:
   LDX.b #$05                            ; $159FE0  level+area in $15:A0EA/$15:A0F0: walks every page of the area
   LDA.w $0533                           ; $159FE2
 CODE_159FE5:
-  CMP.l DATA_159FA7,x                   ; $159FE5
+  CMP.l SMB2_Table_A0EA,x               ; $159FE5
   BEQ CODE_159FEF                       ; $159FE9
   DEX                                   ; $159FEB
   BPL CODE_159FE5                       ; $159FEC
@@ -2817,19 +2849,19 @@ CODE_15A033:
 SMB2_GetAreaPagePointer_15C:
   STY.w $02F5                           ; $15A034
   LDY.w $0534                           ; $15A037
-  LDA.w SMB2_AreaPageBase,y             ; $15A03A
+  LDA.w $AB99,y                         ; $15A03A
   CLC                                   ; $15A03D
-  ADC.w SMB2_PagePtrHi,x                ; $15A03E
+  ADC.w $AB83,x                         ; $15A03E
   STA.b $02                             ; $15A041
-  LDA.w SMB2_PagePtrLo,x                ; $15A043
+  LDA.w $AB78,x                         ; $15A043
   STA.b $01                             ; $15A046
-  LDA.w SMB2_PagePtrBank,x              ; $15A048
+  LDA.w $AB8E,x                         ; $15A048
   STA.b $03                             ; $15A04B
   LDY.w $02F5                           ; $15A04D
   RTS                                   ; $15A050
-DATA_15A051:
+SMB2_Table_A194:
 ; data, 10 bytes (extent guessed); from read at $15A071
-  incbin "!baserom":$0AA051..$0AA05B    ; $15A051-$15A05A (10 bytes)
+  incbin "!baserom":$0AA051..$0AA05B    ; $15A051-$15A05A (10 bytes)  read at $15:A071/$15:A092
 DATA_15A05B:
 ; data, 5 bytes (extent guessed); from read at $15A092
   incbin "!baserom":$0AA05B..$0AA060    ; $15A05B-$15A05F (5 bytes)
@@ -2845,7 +2877,7 @@ CODE_15A069:
   ASL                                   ; $15A06D
   TAX                                   ; $15A06E
   REP.b #$20                            ; $15A06F
-  LDA.l DATA_15A051,x                   ; $15A071
+  LDA.l SMB2_Table_A194,x               ; $15A071
   STA.b $01                             ; $15A075
   SEP.b #$20                            ; $15A077
   LDA.b #$7E                            ; $15A079
@@ -2966,9 +2998,9 @@ CODE_15A155:
   BRL CODE_15A103                       ; $15A15A
 CODE_15A15D:
   RTL                                   ; $15A15D
-DATA_15A15E:
+SMB2_Table_A2A1:
 ; data, 6 bytes (extent guessed); from read at $15A174
-  incbin "!baserom":$0AA15E..$0AA164    ; $15A15E-$15A163 (6 bytes)
+  incbin "!baserom":$0AA15E..$0AA164    ; $15A15E-$15A163 (6 bytes)  read at $15:A174/$15:A183
 
 SMB2_DrawSmallObj0EStrip:
   REP.b #$20                            ; $15A164  [$01]+$50: tiles $15:A2A1 in two rows 32 apart, flagged
@@ -2980,7 +3012,7 @@ SMB2_DrawSmallObj0EStrip:
   LDY.b $E7                             ; $15A170
   LDX.b #$00                            ; $15A172
 CODE_15A174:
-  LDA.l DATA_15A15E,x                   ; $15A174
+  LDA.l SMB2_Table_A2A1,x               ; $15A174
   STA.b [$01],y                         ; $15A178
   JSR SMB2_SetTileFlagKeepA             ; $15A17A
   PHY                                   ; $15A17D
@@ -2988,7 +3020,7 @@ CODE_15A174:
   CLC                                   ; $15A17F
   ADC.b #$20                            ; $15A180
   TAY                                   ; $15A182
-  LDA.l DATA_15A15E,x                   ; $15A183
+  LDA.l SMB2_Table_A2A1,x               ; $15A183
   STA.b [$01],y                         ; $15A187
   JSR SMB2_SetTileFlagKeepA             ; $15A189
   PLY                                   ; $15A18C
@@ -3064,7 +3096,7 @@ CODE_15A206:
   LDA.b #$03                            ; $15A216
   STA.w $0782                           ; $15A218
 CODE_15A21B:
-  LDA.w DATA_11CBC6                     ; $15A21B
+  LDA.w $CBC6                           ; $15A21B
   STA.b $11                             ; $15A21E
   LDA.b #$0A                            ; $15A220
   STA.w $0783                           ; $15A222
@@ -3082,7 +3114,7 @@ CODE_15A225:
   STA.w $0796                           ; $15A240
   LDX.b #$0A                            ; $15A243
   JSR SMB2_SetBonusCoinPalette          ; $15A245
-  LDA.w DATA_11CBC5                     ; $15A248
+  LDA.w $CBC5                           ; $15A248
   STA.b $11                             ; $15A24B
   JSL SMB2_WaitForNMI                   ; $15A24D
   RTL                                   ; $15A251
@@ -3102,9 +3134,9 @@ CODE_15A25D:
   LDY.b #$BF                            ; $15A263
 CODE_15A265:
   RTS                                   ; $15A265
-DATA_15A266:
+SMB2_Table_A3A9:
 ; data, 2 bytes (extent guessed); from read at $15A293
-  incbin "!baserom":$0AA266..$0AA268    ; $15A266-$15A267 (2 bytes)
+  incbin "!baserom":$0AA266..$0AA268    ; $15A266-$15A267 (2 bytes)  tables at $15:A266/$15:A268/$15:A26A read at $15:A293/$15:A29A/$15:A2A1
 DATA_15A268:
 ; data, 2 bytes (extent guessed); from read at $15A29A
   incbin "!baserom":$0AA268..$0AA26A    ; $15A268-$15A269 (2 bytes)
@@ -3130,7 +3162,7 @@ CODE_15A28F:
 
 SMB2_SetBonusCoinPalette:
   REP.b #$20                            ; $15A291  X = set*2: $15:A3A9.. -> $0B1A-$0B1E, $02A9 = 1
-  LDA.l DATA_15A266,x                   ; $15A293
+  LDA.l SMB2_Table_A3A9,x               ; $15A293
   STA.w $0B1A                           ; $15A297
   LDA.l DATA_15A268,x                   ; $15A29A
   STA.w $0B1C                           ; $15A29E
@@ -3199,9 +3231,9 @@ SMB2_TilePatchTile:
 ; data, 156 bytes (extent guessed); from read at $15A12F
   incbin "!baserom":$0ACA05..$0ACAA0    ; $15CA05-$15CA9F (155 bytes)  EUR (USA $15:CB38): 155 entries at $15:A12F; USA: 152 entries at $15:A272; $FF padding follows
   incbin "!baserom":$0ACAA0..$0ACAA1    ; $15CAA0-$15CAA0 (1 bytes)
-DATA_15CAA1:
+SMB2_Table_D000:
 ; data, 7 bytes (extent guessed); from read at $15CAC6
-  incbin "!baserom":$0ACAA1..$0ACAA8    ; $15CAA1-$15CAA7 (7 bytes)
+  incbin "!baserom":$0ACAA1..$0ACAA8    ; $15CAA1-$15CAA7 (7 bytes)  read at $15:CAC6
 
 SMB2_AnimateType36Tile:
   PHX                                   ; $15CAA8  type $36 with $79,x: $079E cycles 0-$0D, tile $15:D000, H-flip from frame 4
@@ -3220,7 +3252,7 @@ SMB2_AnimateType36Tile:
 CODE_15CAC4:
   LSR                                   ; $15CAC4
   TAX                                   ; $15CAC5
-  LDA.l DATA_15CAA1,x                   ; $15CAC6
+  LDA.l SMB2_Table_D000,x               ; $15CAC6
   STA.w $0712                           ; $15CACA
   CPX.b #$04                            ; $15CACD
   BCC CODE_15CAD9                       ; $15CACF
@@ -3302,7 +3334,7 @@ CODE_15CB57:
   STA.w $0803,y                         ; $15CB66
   LDA.b #$04                            ; $15CB69
   XBA                                   ; $15CB6B
-  LDA.l DATA_15CC46,x                   ; $15CB6C
+  LDA.l SMB2_Table_D1A5,x               ; $15CB6C
   REP.b #$20                            ; $15CB70
   SEC                                   ; $15CB72
   SBC.b $00                             ; $15CB73
@@ -3382,7 +3414,7 @@ CODE_15CBEE:
   STA.w $0803,y                         ; $15CC04
   LDA.b #$04                            ; $15CC07
   XBA                                   ; $15CC09
-  LDA.l DATA_15CC46,x                   ; $15CC0A
+  LDA.l SMB2_Table_D1A5,x               ; $15CC0A
   REP.b #$20                            ; $15CC0E
   SEC                                   ; $15CC10
   SBC.b $00                             ; $15CC11
@@ -3423,9 +3455,9 @@ SMB2_FindHiddenOAMEntryBackward:
   BRA SMB2_FindHiddenOAMEntryBackward   ; $15CC43
 CODE_15CC45:
   RTS                                   ; $15CC45
-DATA_15CC46:
+SMB2_Table_D1A5:
 ; data, 8 bytes (extent guessed); from read at $15CB6C
-  incbin "!baserom":$0ACC46..$0ACC4E    ; $15CC46-$15CC4D (8 bytes)
+  incbin "!baserom":$0ACC46..$0ACC4E    ; $15CC46-$15CC4D (8 bytes)  four 8-byte tables read at $15:CB6C/$15:CB44/$15:CB5B/$15:CB62 and $15:CC0A/$15:CBF1/$15:CBF9/$15:CC00
 DATA_15CC4E:
 ; data, 8 bytes (extent guessed); from read at $15CB44
   incbin "!baserom":$0ACC4E..$0ACC56    ; $15CC4E-$15CC55 (8 bytes)
@@ -3468,9 +3500,9 @@ CODE_15CC8A:
 CODE_15CC9A:
   CLC                                   ; $15CC9A
   RTL                                   ; $15CC9B
-DATA_15CC9C:
+SMB2_Table_D1FB:
 ; data, 1 bytes (extent guessed); from read at $15CD30
-  incbin "!baserom":$0ACC9C..$0ACC9D    ; $15CC9C-$15CC9C (1 bytes)
+  incbin "!baserom":$0ACC9C..$0ACC9D    ; $15CC9C-$15CC9C (1 bytes)  read at $15:CD30/$15:CD37/$15:CD7A/$15:CD81 (emulator read all 32)
 DATA_15CC9D:
 ; data, 1 bytes (extent guessed); from read at $15CD37
   incbin "!baserom":$0ACC9D..$0ACC9E    ; $15CC9D-$15CC9D (1 bytes)
@@ -3513,7 +3545,7 @@ CODE_15CCC5:
   ASL                                   ; $15CCF3
   STA.b $0E                             ; $15CCF4
   STZ.b $0F                             ; $15CCF6
-  LDA.w DATA_119A99,x                   ; $15CCF8
+  LDA.w $9A99,x                         ; $15CCF8
   LDX.b $12                             ; $15CCFB
   STA.b $6F,x                           ; $15CCFD
   LDA.w $044A,x                         ; $15CCFF
@@ -3537,7 +3569,7 @@ CODE_15CD0B:
   STA.w $0804,y                         ; $15CD28
   STA.w $0713                           ; $15CD2B
   LDX.b $0E                             ; $15CD2E
-  LDA.l DATA_15CC9C,x                   ; $15CD30
+  LDA.l SMB2_Table_D1FB,x               ; $15CD30
   STA.w $0802,y                         ; $15CD34
   LDA.l DATA_15CC9D,x                   ; $15CD37
   STA.w $0806,y                         ; $15CD3B
@@ -3575,14 +3607,14 @@ CODE_15CD49:
   STA.w $0807,y                         ; $15CD8E
   CLC                                   ; $15CD91
   RTL                                   ; $15CD92
-DATA_15CD93:
+SMB2_Table_D2F6:
 ; data, 36 bytes (extent guessed); from read at $15CDB9
-  incbin "!baserom":$0ACD93..$0ACDB7    ; $15CD93-$15CDB6 (36 bytes)
+  incbin "!baserom":$0ACD93..$0ACDB7    ; $15CD93-$15CDB6 (36 bytes)  read at $15:CDB9
 
 SMB2_InitQuitMenuSprites:
   LDX.b #$23                            ; $15CDB7  $15:D2F6 -> OAM $0900
 CODE_15CDB9:
-  LDA.l DATA_15CD93,x                   ; $15CDB9
+  LDA.l SMB2_Table_D2F6,x               ; $15CDB9
   STA.w $0900,x                         ; $15CDBD
   DEX                                   ; $15CDC0
   BPL CODE_15CDB9                       ; $15CDC1
@@ -3664,7 +3696,7 @@ CODE_15CE4C:
   AND.w #$00FF                          ; $15CE51
   ASL                                   ; $15CE54
   TAY                                   ; $15CE55
-  LDA.w DATA_11CCED,y                   ; $15CE56
+  LDA.w $CCED,y                         ; $15CE56
   TAY                                   ; $15CE59
   LDA.w $0801,y                         ; $15CE5A
   AND.w #$00FF                          ; $15CE5D

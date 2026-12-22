@@ -868,7 +868,7 @@ SMW_UpdateLevelScrollStrips_Done:
   RTL                                   ; $35879A
 DATA_35879B:
 ; data, 8 bytes (extent guessed); from read at $35810D
-  incbin "!baserom":$1A879B..$1A87A3    ; $35879B-$3587A2 (8 bytes)
+  incbin "!baserom":$1A879B..$1A87A3    ; $35879B-$3587A2 (8 bytes)  same bytes as USA $35:8776; USA evidence: read at $35:80E8 LDA $358776,x, $35:87B7 LDA $358776,x; table; emulator reads every byte
 
 SMW_InitStripBounds:
   PHP                                   ; $3587A3  $45/$47 (and $49/$4B) = camera/16 - 8 / + $17 (vertical levels by $5B)
@@ -1755,7 +1755,7 @@ SMW_StripeImage03:
   incbin "!baserom":$1AB0FF..$1AB106    ; $35B0FF-$35B105 (7 bytes)  same bytes as USA $35:B0FF; USA evidence: stripe image, entry $03 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 DATA_35B106:
 ; data, 2 bytes (extent guessed); from read at $35B191
-  incbin "!baserom":$1AB106..$1AB108    ; $35B106-$35B107 (2 bytes)
+  incbin "!baserom":$1AB106..$1AB108    ; $35B106-$35B107 (2 bytes)  same bytes as USA $35:B106; USA evidence: read at $35:B115 CMP $B108,x, $35:B191 CMP $B106,x, $35:B257 ADC $B10A,x; 3 tables; emulator reads every byte
 DATA_35B108:
 ; data, 2 bytes (extent guessed); from read at $35B115
   incbin "!baserom":$1AB108..$1AB10A    ; $35B108-$35B109 (2 bytes)
@@ -1981,7 +1981,7 @@ SMW_RunMessageBox_Exit:
   RTL                                   ; $35B29A
 DATA_35B29B:
 ; data, 64 bytes (extent guessed); from read at $35B2F8
-  incbin "!baserom":$1AB29B..$1AB2DB    ; $35B29B-$35B2DA (64 bytes)
+  incbin "!baserom":$1AB29B..$1AB2DB    ; $35B29B-$35B2DA (64 bytes)  same bytes as USA $35:B29B; USA evidence: read at $35:B2F8 LDA $B29B,x, $35:B301 LDA $B2DB,x; 2 tables, each to the next table; emulator reads 32 of 80 bytes
 DATA_35B2DB:
 ; data, 16 bytes (extent guessed); from read at $35B301
   incbin "!baserom":$1AB2DB..$1AB2EB    ; $35B2DB-$35B2EA (16 bytes)
@@ -2062,14 +2062,29 @@ SMW_AddCoin:
 CODE_35B35A:
   RTL                                   ; $35B35A
 DATA_35B35B:
-; data, 957 bytes (extent guessed); from read at $30F3FC
-  incbin "!baserom":$1AB35B..$1AB375    ; $35B35B-$35B374 (26 bytes)
+; data, 8 bytes (extent guessed); from read at $30F3FC
+  incbin "!baserom":$1AB35B..$1AB363    ; $35B35B-$35B362 (8 bytes)  same bytes as USA $35:B35B; USA evidence: bit masks $80..$01, read at $30:F3BF with X = $13BF & 7 (and by SMW_Unref_TestOWEventBit)
+
+SMW_Unref_TestOWEventBit:
+  TYA                                   ; $35B363
+  AND.b #$07                            ; $35B364
+  PHA                                   ; $35B366
+  TYA                                   ; $35B367
+  LSR                                   ; $35B368
+  LSR                                   ; $35B369
+  LSR                                   ; $35B36A
+  TAX                                   ; $35B36B
+  LDA.w $1F02,x                         ; $35B36C
+  PLX                                   ; $35B36F
+  AND.l DATA_35B35B,x                   ; $35B370
+  RTL                                   ; $35B374
 SMW_StripeImage01:
   incbin "!baserom":$1AB375..$1AB718    ; $35B375-$35B717 (931 bytes)  stripe image, entry $01 of SMW_StripeImagePtrs ($30:851A); parsed by SMW_UploadStripeImage to its $FF end (16 bytes longer than USA)
 SMW_StatusStripeTemplate:
 ; data, 573 bytes (extent guessed); from read at $309DA2
   incbin "!baserom":$1AB718..$1AB7E4    ; $35B718-$35B7E3 (204 bytes)  same bytes as USA $35:B708; USA evidence: $CC bytes copied to the stripe buffer by SMW_CopyStripeTemplate ($30:9D37, Y = 0-$CB; its only caller passes X = 0)
-  incbin "!baserom":$1AB7E4..$1AB88C    ; $35B7E4-$35B88B (168 bytes)
+DATA_35B7E4:
+  incbin "!baserom":$1AB7E4..$1AB88C    ; $35B7E4-$35B88B (168 bytes)  same bytes as USA $35:B7D4; USA evidence: second stripe template after SMW_StatusStripeTemplate (stripe records ending with $FF at $35:B87B); SMW_CopyStripeTemplate's only caller passes X = 0 ($30:9B59), so nothing copies it
 SMW_StripeImage06:
   incbin "!baserom":$1AB88C..$1AB8E1    ; $35B88C-$35B8E0 (85 bytes)  same bytes as USA $35:B87C; USA evidence: stripe image, entry $06 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 SMW_StripeImage0A:
@@ -2078,7 +2093,7 @@ SMW_StripeImage04:
   incbin "!baserom":$1AB936..$1AB955    ; $35B936-$35B954 (31 bytes)  same bytes as USA $35:B926; USA evidence: stripe image, entry $04 of SMW_StripeImagePtrs; parsed by SMW_UploadStripeImage ($30:8702) to its $FF end
 DATA_35B955:
 ; data, 2 bytes (extent guessed); from read at $35BB6D
-  incbin "!baserom":$1AB955..$1AB957    ; $35B955-$35B956 (2 bytes)
+  incbin "!baserom":$1AB955..$1AB957    ; $35B955-$35B956 (2 bytes)  same bytes as USA $35:B945; USA evidence: read at $30:9899 LDA $35BA43,x, $35:BB5D LDA $B945,x, $35:BB63 LDA $B947,x, $35:BB69 LDA $B949,x and 4 more; 8 tables; emulator reads every table to its end
 DATA_35B957:
 ; data, 2 bytes (extent guessed); from read at $35BB73
   incbin "!baserom":$1AB957..$1AB959    ; $35B957-$35B958 (2 bytes)
@@ -2165,7 +2180,8 @@ CODE_35BBA2:
   SEP.b #$20                            ; $35BBBC
   PLB                                   ; $35BBBE
   RTL                                   ; $35BBBF
-  incbin "!baserom":$1ABBC0..$1ABC00    ; $35BBC0-$35BBFF (64 bytes)
+DATA_35BBC0:
+  incbin "!baserom":$1ABBC0..$1ABC00    ; $35BBC0-$35BBFF (64 bytes)  $FF fill, nothing reads it (EUR: no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 
 SMW_RunLayerScrollCommands:
   PHB                                   ; $35BC00  $143E (layer 1) / $143F (layer 2) scroll types
@@ -2370,7 +2386,42 @@ CODE_35BD6E:
   LDA.w $CA68,y                         ; $35BD74
   STA.w $1444,x                         ; $35BD77
   RTS                                   ; $35BD7A
-  incbin "!baserom":$1ABD7B..$1ABDC9    ; $35BD7B-$35BDC8 (78 bytes)
+
+SMW_Unref_ScrollInitFromC9E5:
+  LDA.w $1440                           ; $35BD7B
+  ASL                                   ; $35BD7E
+  TAY                                   ; $35BD7F
+  REP.b #$20                            ; $35BD80
+  LDA.w $C9E5,y                         ; $35BD82
+  STA.w $143E                           ; $35BD85
+  LDA.w $C9E7,y                         ; $35BD88
+  STA.w $1440                           ; $35BD8B
+  REP.b #$20                            ; $35BD8E
+  LDY.w $1440                           ; $35BD90
+  LDA.w $1456                           ; $35BD93
+  AND.w #$00FF                          ; $35BD96
+  BEQ CODE_35BD9E                       ; $35BD99
+  LDY.w $1441                           ; $35BD9B
+CODE_35BD9E:
+  LDA.w $1456                           ; $35BD9E
+  AND.w #$00FF                          ; $35BDA1
+  LSR                                   ; $35BDA4
+  LSR                                   ; $35BDA5
+  TAX                                   ; $35BDA6
+  LDA.w $C9E9,y                         ; $35BDA7
+  STA.w $1442,x                         ; $35BDAA
+  LDA.w $CBC7,y                         ; $35BDAD
+  AND.w #$00FF                          ; $35BDB0
+  BEQ CODE_35BDB9                       ; $35BDB3
+  EOR.w #$FFFF                          ; $35BDB5
+  INC                                   ; $35BDB8
+CODE_35BDB9:
+  LDX.w $1456                           ; $35BDB9
+  CLC                                   ; $35BDBC
+  ADC.w $1464,x                         ; $35BDBD
+  AND.w #$00FF                          ; $35BDC0
+  STA.w $144E,x                         ; $35BDC3
+  STZ.w $1450,x                         ; $35BDC6
 
 SMW_ScrollClearSpeedAndStop:
   STZ.w $1446,x                         ; $35BDC9  STZ $1446,x/$1448,x, then SMW_ScrollStop
@@ -2645,7 +2696,8 @@ SMW_L1ScrollInit_0B:
   REP.b #$20                            ; $35BFF6
   LDA.w #$0B00                          ; $35BFF8
   BRA SMW_ResetLayer1Scroll             ; $35BFFB
-  incbin "!baserom":$1ABFFD..$1AC005    ; $35BFFD-$35C004 (8 bytes)
+DATA_35BFFD:
+  incbin "!baserom":$1ABFFD..$1AC005    ; $35BFFD-$35C004 (8 bytes)  same bytes as USA $35:BFFD; USA evidence: read at $35:C00F LDA $BFFD,y, $35:C79E CMP $C001,y; 2 tables; emulator reads every table to its end
 SMW_L1ScrollInit_0C:
   STZ.w $1411                           ; $35C005
   LDA.w $1440                           ; $35C008
@@ -2880,7 +2932,112 @@ SMW_L2Scroll_01:
   STA.b $20                             ; $35C1A9
   SEP.b #$20                            ; $35C1AB
   RTS                                   ; $35C1AD
-  incbin "!baserom":$1AC1AE..$1AC283    ; $35C1AE-$35C282 (213 bytes)
+
+SMW_Unref_ScrollStepToTarget:
+  LDA.w $1456                           ; $35C1AE
+  LSR                                   ; $35C1B1
+  LSR                                   ; $35C1B2
+  TAX                                   ; $35C1B3
+  LDA.w $1444,x                         ; $35C1B4
+  BMI CODE_35C1D4                       ; $35C1B7
+  DEC.w $1444,x                         ; $35C1B9
+  LDA.w $1444,x                         ; $35C1BC
+  CMP.b #$20                            ; $35C1BF
+  BCC CODE_35C1D1                       ; $35C1C1
+  REP.b #$20                            ; $35C1C3
+  LDX.w $1456                           ; $35C1C5
+  LDA.w $1464,x                         ; $35C1C8
+  EOR.w #$0001                          ; $35C1CB
+  STA.w $1464,x                         ; $35C1CE
+CODE_35C1D1:
+  JMP SMW_ScrollExit8Bit                ; $35C1D1
+CODE_35C1D4:
+  REP.b #$30                            ; $35C1D4
+  LDY.w $1456                           ; $35C1D6
+  LDA.w $144E,y                         ; $35C1D9
+  TAX                                   ; $35C1DC
+  LDA.w $1464,y                         ; $35C1DD
+  CMP.w $144E,y                         ; $35C1E0
+  BCC CODE_35C1EB                       ; $35C1E3
+  STA.b $04                             ; $35C1E5
+  STX.b $02                             ; $35C1E7
+  BRA CODE_35C1EF                       ; $35C1E9
+CODE_35C1EB:
+  STA.b $02                             ; $35C1EB
+  STX.b $04                             ; $35C1ED
+CODE_35C1EF:
+  SEP.b #$10                            ; $35C1EF
+  LDA.b $02                             ; $35C1F1
+  CMP.b $04                             ; $35C1F3
+  BCC CODE_35C24D                       ; $35C1F5
+  SEP.b #$20                            ; $35C1F7
+  LDA.w $1456                           ; $35C1F9
+  AND.b #$FF                            ; $35C1FC
+  LSR                                   ; $35C1FE
+  LSR                                   ; $35C1FF
+  TAX                                   ; $35C200
+  LDA.b #$30                            ; $35C201
+  STA.w $1444,x                         ; $35C203
+  REP.b #$20                            ; $35C206
+  LDX.w $1456                           ; $35C208
+  STZ.w $1448,x                         ; $35C20B
+  STZ.w $1450,x                         ; $35C20E
+  LDY.w $1440                           ; $35C211
+  LDA.w $1456                           ; $35C214
+  AND.w #$00FF                          ; $35C217
+  BEQ CODE_35C21F                       ; $35C21A
+  LDY.w $1441                           ; $35C21C
+CODE_35C21F:
+  LDA.w $CBC7,y                         ; $35C21F
+  AND.w #$00FF                          ; $35C222
+  STA.b $00                             ; $35C225
+  TXA                                   ; $35C227
+  LSR                                   ; $35C228
+  LSR                                   ; $35C229
+  TAX                                   ; $35C22A
+  LDA.w $1442,x                         ; $35C22B
+  EOR.w #$0001                          ; $35C22E
+  STA.w $1442,x                         ; $35C231
+  AND.w #$00FF                          ; $35C234
+  BNE CODE_35C241                       ; $35C237
+  LDA.b $00                             ; $35C239
+  EOR.w #$FFFF                          ; $35C23B
+  INC                                   ; $35C23E
+  STA.b $00                             ; $35C23F
+CODE_35C241:
+  LDX.w $1456                           ; $35C241
+  LDA.b $00                             ; $35C244
+  CLC                                   ; $35C246
+  ADC.w $144E,x                         ; $35C247
+  STA.w $144E,x                         ; $35C24A
+CODE_35C24D:
+  LDA.w $1456                           ; $35C24D
+  AND.w #$00FF                          ; $35C250
+  LSR                                   ; $35C253
+  LSR                                   ; $35C254
+  TAY                                   ; $35C255
+  LDA.w $1442,y                         ; $35C256
+  TAX                                   ; $35C259
+  LDA.w $CBC8,x                         ; $35C25A
+  AND.w #$00FF                          ; $35C25D
+  CPX.b #$01                            ; $35C260
+  BEQ CODE_35C268                       ; $35C262
+  EOR.w #$FFFF                          ; $35C264
+  INC                                   ; $35C267
+CODE_35C268:
+  LDX.w $1456                           ; $35C268
+  LDY.b #$00                            ; $35C26B
+  CMP.w $1448,x                         ; $35C26D
+  BEQ CODE_35C280                       ; $35C270
+  BPL CODE_35C276                       ; $35C272
+  LDY.b #$02                            ; $35C274
+CODE_35C276:
+  LDA.w $1448,x                         ; $35C276
+  CLC                                   ; $35C279
+  ADC.w $CB7B,y                         ; $35C27A
+  STA.w $1448,x                         ; $35C27D
+CODE_35C280:
+  JMP CODE_35C31D                       ; $35C280
 SMW_L1Scroll_04:
   REP.b #$20                            ; $35C283
   LDY.w $1456                           ; $35C285
@@ -2962,6 +3119,7 @@ CODE_35C313:
   CLC                                   ; $35C316
   ADC.w $CB9B,y                         ; $35C317
   STA.w $1448,x                         ; $35C31A
+
 CODE_35C31D:
   LDA.w $1456                           ; $35C31D
   AND.w #$00FF                          ; $35C320
@@ -3607,7 +3765,8 @@ CODE_35C7E6:
   STA.w $1466                           ; $35C7EA
 CODE_35C7ED:
   JMP SMW_ScrollExit8Bit                ; $35C7ED
-  incbin "!baserom":$1AC7F0..$1AC81C    ; $35C7F0-$35C81B (44 bytes)
+DATA_35C7F0:
+  incbin "!baserom":$1AC7F0..$1AC81C    ; $35C7F0-$35C81B (44 bytes)  EUR copy of USA $35:C7F0, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $35:C039 LDA $C808,y, $35:C03F LDA $C80B,y, $35:C833 CMP $C7F0,x, $35:C838 CMP $C7FC,x and 4 more; 8 tables, each to the next table; emulator reads 32 of 44 bytes
 SMW_L2Scroll_0E:
   REP.b #$20                            ; $35C81C
   STZ.b $00                             ; $35C81E
@@ -3656,7 +3815,8 @@ SMW_L2Scroll_SetSpeedAndApply:
 CODE_35C87D:
   SEP.b #$20                            ; $35C87D
   RTS                                   ; $35C87F
-  incbin "!baserom":$1AC880..$1AC955    ; $35C880-$35C954 (213 bytes)
+DATA_35C880:
+  incbin "!baserom":$1AC880..$1AC955    ; $35C880-$35C954 (213 bytes)  EUR copy of USA $35:C880, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $35:BF6D LDA $C94F,y, $35:BF73 LDA $C952,y, $35:C960 CMP $C880,x, $35:C965 CMP $C8A4,x and 5 more; 7 tables, each to the next table; not read in the emulator runs
 SMW_L2Scroll_02:
   LDX.w $1440                           ; $35C955
   LDY.w $1441                           ; $35C958
@@ -3720,10 +3880,11 @@ CODE_35C9A9:
 CODE_35C9CD:
   STA.w $1443                           ; $35C9CD
   RTS                                   ; $35C9D0
-  incbin "!baserom":$1AC9D1..$1ACA26    ; $35C9D1-$35CA25 (85 bytes)
+DATA_35C9D1:
+  incbin "!baserom":$1AC9D1..$1ACA26    ; $35C9D1-$35CA25 (85 bytes)  same bytes as USA $35:C9D1; USA evidence: read at $35:BD40 LDA $C9D1,y, $35:BD46 LDA $C9DB,y, $35:BDE4 LDA $CA08,y, $35:BDEA LDA $CA0C,y and 4 more; 8 tables, each to the next table; emulator reads 8 of 85 bytes
 DATA_35CA26:
 ; data, 405 bytes (extent guessed); from read at $35BE8F
-  incbin "!baserom":$1ACA26..$1ACBBB    ; $35CA26-$35CBBA (405 bytes)
+  incbin "!baserom":$1ACA26..$1ACBBB    ; $35CA26-$35CBBA (405 bytes)  EUR copy of USA $35:CA26, found by its reading code (the EUR readers at the matching places use base addresses shifted by the same amount); values differ from USA; USA evidence: read at $35:BD6E LDA $CA61,y, $35:BD74 LDA $CA68,y, $35:BE66 LDA $CA26,y, $35:BE8F LDA $CA26 and 29 more; 27 tables, each to the next table; emulator reads 74 of 473 bytes
 DATA_35CBBB:
 ; data, 48 bytes (extent guessed); from read at $35C455
   incbin "!baserom":$1ACBBB..$1ACBEB    ; $35CBBB-$35CBEA (48 bytes)
@@ -3747,7 +3908,8 @@ DATA_35CC0E:
   dw SMW_GoalTally_01                   ; $35CC10
   dw SMW_GoalTally_02                   ; $35CC12
   dw SMW_GoalTally_03                   ; $35CC14
-  incbin "!baserom":$1ACC16..$1ACC66    ; $35CC16-$35CC65 (80 bytes)
+DATA_35CC16:
+  incbin "!baserom":$1ACC16..$1ACC66    ; $35CC16-$35CC65 (80 bytes)  same bytes as USA $35:CC16; USA evidence: read at $35:CC9D LDA $CC16,y, $35:CCB9 LDA $CC61,y; 2 tables, each to the next table; emulator reads 76 of 80 bytes
 SMW_GoalTally_00:
   LDY.b #$00                            ; $35CC66
   LDX.w $0DB3                           ; $35CC68
@@ -3857,10 +4019,11 @@ CODE_35CD26:
   STA.l $7F837B                         ; $35CD38
   SEP.b #$30                            ; $35CD3C
   RTS                                   ; $35CD3E
-  incbin "!baserom":$1ACD3F..$1ACD62    ; $35CD3F-$35CD61 (35 bytes)
+DATA_35CD3F:
+  incbin "!baserom":$1ACD3F..$1ACD62    ; $35CD3F-$35CD61 (35 bytes)  same bytes as USA $35:CD3F; USA evidence: read at $35:CD89 LDA $CD3F,y; table; emulator reads every byte
 DATA_35CD62:
 ; data, 1 bytes (extent guessed); from read at $35CFB5
-  incbin "!baserom":$1ACD62..$1ACD63    ; $35CD62-$35CD62 (1 bytes)
+  incbin "!baserom":$1ACD62..$1ACD63    ; $35CD62-$35CD62 (1 bytes)  same bytes as USA $35:CD62; USA evidence: read at $35:CDA0 LDA $CD63,y, $35:CDA7 LDA $CD62,y, $35:CDBB LDA $CD63,y, $35:CDC2 LDA $CD62,y and 4 more; 2 tables; emulator reads every byte
 DATA_35CD63:
 ; data, 19 bytes (extent guessed); from read at $35CFBC
   incbin "!baserom":$1ACD63..$1ACD76    ; $35CD63-$35CD75 (19 bytes)
@@ -3921,7 +4084,7 @@ CODE_35CDE8:
   RTS                                   ; $35CDE8
 DATA_35CDE9:
 ; data, 2 bytes (extent guessed); from read at $35CE14
-  incbin "!baserom":$1ACDE9..$1ACDEB    ; $35CDE9-$35CDEA (2 bytes)
+  incbin "!baserom":$1ACDE9..$1ACDEB    ; $35CDE9-$35CDEA (2 bytes)  same bytes as USA $35:CDE9; USA evidence: read at $35:CE0D SBC $CDEB,x, $35:CE14 SBC $CDE9,x; 2 tables; emulator reads every byte
 DATA_35CDEB:
 ; data, 18 bytes (extent guessed); from read at $35CE0D
   incbin "!baserom":$1ACDEB..$1ACDFD    ; $35CDEB-$35CDFC (18 bytes)
@@ -3960,7 +4123,8 @@ CODE_35CE2F:
   CPY.b #$14                            ; $35CE35
   BNE SMW_WriteStripeDigits             ; $35CE37
   RTS                                   ; $35CE39
-  incbin "!baserom":$1ACE3A..$1ACE4C    ; $35CE3A-$35CE4B (18 bytes)
+DATA_35CE3A:
+  incbin "!baserom":$1ACE3A..$1ACE4C    ; $35CE3A-$35CE4B (18 bytes)  same bytes as USA $35:CE3A; USA evidence: read at $35:CE53 LDA $CE3A,x, $35:CE5C LDA $CE42,x; 2 tables; emulator reads every table to its end
 
 SMW_CalcTimeBonus:
   REP.b #$20                            ; $35CE4C  timer $0F31-$0F33 x 50 -> score digits
@@ -4009,7 +4173,7 @@ SMW_CalcTimeBonus:
   RTS                                   ; $35CEA2
 DATA_35CEA3:
 ; data, 31 bytes (extent guessed); from read at $35CF59
-  incbin "!baserom":$1ACEA3..$1ACEC2    ; $35CEA3-$35CEC1 (31 bytes)
+  incbin "!baserom":$1ACEA3..$1ACEC2    ; $35CEA3-$35CEC1 (31 bytes)  same bytes as USA $35:CEA3; USA evidence: read at $35:CEEA SBC $CEC2,y, $35:CEF2 LDA $CEC6,y, $35:CF59 LDA $CEA3,y; 3 tables; emulator reads every byte
 DATA_35CEC2:
 ; data, 4 bytes (extent guessed); from read at $35CEEA
   incbin "!baserom":$1ACEC2..$1ACEC6    ; $35CEC2-$35CEC5 (4 bytes)
@@ -4159,7 +4323,8 @@ DATA_35CFEA:
   incbin "!baserom":$1ACFEA..$1AD000    ; $35CFEA-$35CFFF (22 bytes)  same bytes as USA $35:CFEA; USA evidence: $FF fill between code and SMW_OWMap16
 SMW_OWMap16:
   incbin "!baserom":$1AD000..$1AD600    ; $35D000-$35D5FF (1536 bytes)  same bytes as USA $35:D000; USA evidence: 192 overworld layer 1 tiles x 8 bytes: $34:DC3A sets $0FBE = $D000+8n and the readers use bank $35 for tilesets >= $10 ($35:8A45); SMW_OWSwitch_01 reads [$65] = $35:D000 + tile*8. Tile numbers in the map ($2B:F7DF, copied by MVN at $34:DC60) are $00-$BE
-  incbin "!baserom":$1AD600..$1AD608    ; $35D600-$35D607 (8 bytes)
+DATA_35D600:
+  incbin "!baserom":$1AD600..$1AD608    ; $35D600-$35D607 (8 bytes)  same bytes as USA $35:D600; USA evidence: $00 fill, nothing reads it (no reference; no emulator read over all 512 levels, the cutscenes and the ending)
 SMW_TranslevelEvent:
 ; data, 256 bytes (extent guessed); from read at $35D9CC
   incbin "!baserom":$1AD608..$1AD668    ; $35D608-$35D667 (96 bytes)  same bytes as USA $35:D608; USA evidence: event per translevel $00-$5F, read at $35:D9CC indexed by $13BF -> $1DEA
@@ -4665,7 +4830,7 @@ DATA_35DAFF:
   dl SMW_AltLevelByTimer                ; $35DB05
 DATA_35DB08:
 ; data, 18 bytes (extent guessed); from read at $35DB4B
-  incbin "!baserom":$1ADB08..$1ADB1A    ; $35DB08-$35DB19 (18 bytes)
+  incbin "!baserom":$1ADB08..$1ADB1A    ; $35DB08-$35DB19 (18 bytes)  same bytes as USA $35:DB08; USA evidence: alternate level pointers: three 9-word tables ($DB08 -> $65, $DB1A -> $CE, $DB2C -> $68) read at $35:DB4B/$DB51/$DB57 with X = variant*2
 DATA_35DB1A:
 ; data, 18 bytes (extent guessed); from read at $35DB51
   incbin "!baserom":$1ADB1A..$1ADB2C    ; $35DB1A-$35DB2B (18 bytes)
@@ -4748,7 +4913,8 @@ CODE_35DBBF:
   RTS                                   ; $35DBC8
 DATA_35DBC9:
 ; data, 41 bytes (extent guessed); from read at $35DBF7
-  incbin "!baserom":$1ADBC9..$1ADBF2    ; $35DBC9-$35DBF1 (41 bytes)
+  incbin "!baserom":$1ADBC9..$1ADBD2    ; $35DBC9-$35DBD1 (9 bytes)  same bytes as USA $35:DBC9; USA evidence: lives stripe template (VRAM $5088 header, 2 tiles, $FF end), copied at $35:DBF7 with X = 8..0
+  incbin "!baserom":$1ADBD2..$1ADBF2    ; $35DBD2-$35DBF1 (32 bytes)
 
 SMW_BuildLivesStripe:
   PHB                                   ; $35DBF2  stripe template $35DBC9 + lives of player $0DB3

@@ -8,8 +8,8 @@ covering both the **USA** and the **Europe** release. The source rebuilds both R
 <!-- progress:start -->
 | ROM | Overall | Classified bytes | Named routines |
 |---|---|---:|---:|
-| USA | **98.42%** `██████████████████████████████` | 96.84% | 100.00% (7723/7723; 1563 derived) |
-| EUR | **96.21%** `█████████████████████████████░` | 96.89% | 95.53% (7391/7737; 1334 derived) |
+| USA | **99.54%** `██████████████████████████████` | 99.57% | 99.51% (7860/7899; 1561 derived) |
+| EUR | **97.36%** `█████████████████████████████░` | 99.56% | 95.16% (7529/7912; 1330 derived) |
 <!-- progress:end -->
 
 Details per module and per bank: [PROGRESS.md](PROGRESS.md). How the numbers are computed is
