@@ -7,7 +7,9 @@ GEN    := ../build/port/$(REGION)
 OBJ    := $(GEN)/obj
 SRC    := $(wildcard $(GEN)/*.c)
 CORE   := $(wildcard core/*.c)
-OBJS   := $(patsubst $(GEN)/%.c,$(OBJ)/%.o,$(SRC)) $(patsubst core/%.c,$(OBJ)/core_%.o,$(CORE))
+GAME   := $(wildcard game/*.c)
+OBJS   := $(patsubst $(GEN)/%.c,$(OBJ)/%.o,$(SRC)) $(patsubst core/%.c,$(OBJ)/core_%.o,$(CORE)) \
+          $(patsubst game/%.c,$(OBJ)/game_%.o,$(GAME))
 
 $(GEN)/libsmas.so: $(OBJS)
 	$(CC) -shared -o $@ $^
@@ -17,6 +19,9 @@ $(OBJ)/%.o: $(GEN)/%.c core/cpu.h core/gen.h | $(OBJ)
 
 $(OBJ)/core_%.o: core/%.c core/cpu.h core/gen.h core/snes.h | $(OBJ)
 	$(CC) -O2 -std=gnu11 -fPIC -Wall -Wextra -Icore -c -o $@ $<
+
+$(OBJ)/game_%.o: game/%.c $(wildcard game/*.h) core/cpu.h core/gen.h $(GEN)/labels.h | $(OBJ)
+	$(CC) -O2 -std=gnu11 -fPIC -Wall -Wextra -Icore -I$(GEN) -c -o $@ $<
 
 $(OBJ):
 	mkdir -p $@

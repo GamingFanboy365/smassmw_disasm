@@ -6,7 +6,8 @@ disassembly. A player supplies their own ROM; no port ships game data.
 
 **Status: the games play with sound.** All five games and the shell can be played
 natively on Linux, in both versions, with sound, keyboard or gamepad, and save files.
-The sound programs are disassembled too ([sound.md](sound.md)).
+The sound programs are disassembled too ([sound.md](sound.md)). The first
+routines are rewritten as readable C ([stage 6](#stage-6-readable-c)).
 How to build it: [port/README.md](../port/README.md).
 
 **First target: Linux**, with Linux Mint 20 (Ubuntu 20.04 base) as the reference
@@ -289,6 +290,41 @@ The game's own way to the ending turns the screen off first, and both are the sa
 Not covered: playing a whole game from start to end, two players in anything but random
 play, and anything that random input does not reach.
 
+## Stage 6: readable C
+
+`port/game/` holds game code written by hand from the disassembly: plain C functions with
+arguments, named variables and comments. So far it has the busiest routines of
+*Super Mario Bros.* and *The Lost Levels*, 19 in each game, which share one version:
+
+| File | What it does |
+|---|---|
+| `smb1_objects.c` | where an object is on the screen and which parts stick out, the block at a point, collision boxes, movement, gravity, the player's speed, drawing sprites, top score, buttons |
+| `smb1_enemies.c` | reading a level's enemy list. The checks of the castle mazes are still generated |
+| `smb1.h`, `game.h` | names of the variables; how hand-written code fits in between generated code |
+
+38 of about 7,900 routines is a small part, but these are the ones the first two games
+spend much of their time in. The rest follows game by game.
+
+### How each one is checked
+
+`python3 -m tools.port.hand usa` runs both games in the port, and at **every call**
+makes the routine run twice from the same state, by hand and with the generated code. All of
+work RAM and save RAM must come out the same, and so must every register a caller still
+looks at. `tools/port/live.py` finds those from the disassembly. `--levels` does this
+with random play in every level.
+
+This found differences between versions that are easy to overlook:
+
+* The European games use other speed limits for the leg animation.
+* *The Lost Levels* has six kinds of hidden block where *Super Mario Bros.* has two.
+* *The Lost Levels* returns from two of the routines in another way or reads one gamepad only.
+
+The comparisons with the emulator above then run with the hand-written code as well. There, each
+call takes the time the original would have taken. In normal play a hand-written routine
+counts the original's average time instead, spent in steps so that interrupts still arrive on the
+right line. The games change scroll tables while the picture is being drawn, mostly under
+water, so a line of the picture can then get a change one frame earlier or later than on the console.
+
 ## Stages
 
 Each stage has a test that must pass before the next one starts.
@@ -300,7 +336,7 @@ Each stage has a test that must pass before the next one starts.
 | **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
 | **4. Sound** (done) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** (done, apart from the gaps listed above) | every level, ending and two-player mode, in both regions | pictures and RAM match, apart from the differences listed above |
-| **6. Readable C** | replace generated functions by hand, game by game | every replacement passes the same comparison |
+| **6. Readable C** (started) | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** | see below | full speed in every game, or a documented list of what is not |
 
 Other targets (web, handhelds, consoles) can follow stage 5: they need only a
@@ -321,13 +357,32 @@ speed. We use it for ideas only and take no code from it. Useful ones:
 
 What is different here:
 
-* **Speed is the open question.** Generated code does more work per step than
-  hand-written C, and the GBA must also redraw and mix sound. Expect that at
-  least the busiest routines need hand-written versions first (stage 6).
+* **Speed is the main problem.** See the speed test below.
 * **SMB2, SMB3 and SMW are new ground.** SMW also uses Mode 7 for some bosses,
   and layer counts that the GBA's four backgrounds may not cover directly.
 * **Work RAM.** The SNES has 128 KB and the GBA 288 KB in total, of which only
   32 KB is fast. The frequently used variables have to go there.
 
-**Early check:** now that stage 1 works, time one SMB1 frame on the GBA. That
-decides how much hand-written code stage 7 needs, before any effort goes into it.
+### Speed test
+
+`python3 -m tools.port.gba usa smb1 --profile 300` builds the game code and the hardware layer for
+the GBA, without picture and sound output, and plays 65 seconds of *Super Mario Bros.*
+in the mGBA emulator. The work RAM at the end is the same as on the PC, and the
+cartridge image has 19.7 MB of 32 MB. A GBA frame has 280,896 cycles. During play, one frame takes:
+
+| Part | Generated code only | With the hand-written routines |
+|---|---:|---:|
+| Game code | 100% of a GBA frame | **50%** |
+| Hardware layer (main loop, registers, DMA, interrupts, every scanline) | 258% | 260% |
+| Sound CPU, interpreted | 475% | 475% |
+
+So the unchanged design is about eight times too slow, and that is before anything is drawn. What it means:
+
+* **The game itself can fit.** Rewriting 19 routines halved its time. More of them will
+  bring it down further.
+* **The hardware layer has to be replaced.** It imitates the SNES
+  scanline by scanline. The GBA version has to hand tiles, sprites and scroll values
+  straight to the GBA's own video chip.
+* **The sound CPU can't be interpreted.** Music and effects need a player of their own,
+  written for the GBA from the disassembled sound programs.
+* The bigger games are not measured yet.

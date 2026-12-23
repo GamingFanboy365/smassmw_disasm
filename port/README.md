@@ -59,6 +59,7 @@ the ROM, so it is made on your machine (in `build/port/`) and never committed.
 `port/core/` is written by hand: the memory map, DMA, timers and interrupts
 (`snes.c`), the picture (`ppu.c`), the sound CPU (`spc700.c`) and the sound chip
 (`dsp.c`).
+`port/game/` holds game routines rewritten as readable C, which replace the generated ones.
 `port/desktop/main.c` is the program around it. None of it comes from another project.
 
 ## Checking it against an emulator
@@ -88,5 +89,26 @@ python3 -m tools.port.scenes usa          # endings, cutscenes and two-player mo
 ```
 
 ```bash
+python3 -m tools.port.hand usa            # hand-written routines against the generated ones, call by call
+```
+
+```bash
+python3 -m tools.port.hand usa smb1 --levels    # the same in every level
+```
+
+```bash
 python3 -m tools.port.fuzz usa smw        # random play, to find anything that stops the port
+```
+
+## Speed test on the Game Boy Advance
+
+There is no GBA version yet. This measures how fast the game code runs on one, in the mGBA emulator;
+the results are in [docs/ports.md](../docs/ports.md#speed-test).
+
+```bash
+sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
+```
+
+```bash
+python3 -m tools.port.gba usa smb1 --profile 300
 ```

@@ -19,15 +19,18 @@ typedef struct Cpu {
     u64 next;            /* time at which the main loop needs control again */
 } Cpu;
 
-typedef struct { void (*fn)(Cpu *); const char *name; } Routine;
+/* generated: for a routine rewritten by hand (port/game), the code it replaces. */
+typedef struct { void (*fn)(Cpu *); const char *name; void (*generated)(Cpu *); } Routine;
 /* mx: register widths the code was translated for (as Cpu.mx).
-   need: which of them it relies on before setting them itself. */
-typedef struct { u32 pc; u16 routine; u8 mx, need; } Entry;
+   need: which of them it relies on before setting them itself.
+   idle: cycles of one turn, if this is a loop that only waits for an interrupt. */
+typedef struct { u32 pc; u16 routine; u8 mx, need; u8 idle; } Entry;
 extern const Routine routines[];
 extern const Entry entries[];
 extern const unsigned num_entries;
 
 extern u8 wram[0x20000];
+extern const u8 *cart_rom;                /* the game, as in the file */
 u32 mem_read(u32 a);
 void mem_write(u32 a, u32 v);
 #endif

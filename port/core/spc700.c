@@ -100,6 +100,16 @@ static void timer_tick(int n)
 /* The timers and the sound chip share the sound CPU's clock. */
 static void clock_until(u64 t)
 {
+#ifdef PORT_NO_DSP                      /* nothing to do but the timers, every 16 cycles */
+    if (chip_time >= t) return;
+    u32 left = (u32)(t - chip_time), at = (u32)chip_time, skip = (0u - (at + TIMER_PHASE)) & 15;
+    for (; skip < left; skip += 16) {
+        timer_tick(2);
+        if (!((at + skip + TIMER_PHASE) & 0x70)) { timer_tick(0); timer_tick(1); }
+    }
+    chip_time = t;
+    return;
+#endif
     for (; chip_time < t; chip_time++) {
         dsp_tick();
         if ((chip_time + TIMER_PHASE) & 15) continue;

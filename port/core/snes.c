@@ -16,7 +16,7 @@
 u8 wram[0x20000], sram[0x2000];
 Cpu cpu;
 
-static const u8 *rom;
+const u8 *cart_rom;
 static u32 rom_size;
 static int is_pal, line_drawn, odd_field, lines, line, frame_done;
 static u64 line_start;
@@ -45,14 +45,23 @@ static struct Dma {
 #define TRAIL 12                     /* entries remembered for the error message */
 static const Entry *trail[TRAIL];
 static unsigned trail_end;
-static u16 *entry_map[256];          /* by bank, index into entries[] + 1 */
-
+/* Index into entries[] + 1, by address. */
+#ifdef PORT_GBA                      /* in ROM, made by tools/port/gba.py */
+extern const u16 port_entry_map[64][0x8000];
+static const Entry *find_entry(u32 pc)
+{
+    unsigned n = (pc >> 16) < 64 && (pc & 0x8000) ? port_entry_map[pc >> 16][pc & 0x7fff] : 0;
+    return n ? &entries[n - 1] : NULL;
+}
+#else
+static u16 *entry_map[256];
 static const Entry *find_entry(u32 pc)
 {
     const u16 *b = entry_map[pc >> 16];
     unsigned n = b ? b[pc & 0xffff] : 0;
     return n ? &entries[n - 1] : NULL;
 }
+#endif
 
 /* An instruction that should only ever run at one width met the other. */
 void bad_width(Cpu *c, u32 pc)
@@ -67,7 +76,23 @@ void bad_entry(Cpu *c)
 }
 
 /* ---------------------------------------------------------------- CPU ports */
-static u64 master(void) { return cpu.cyc * 1364 / LINE; }
+/* cyc * 1364 / LINE, which is cyc + cyc * 10 / 331, kept up step by step: a 64-bit
+ * division takes long on small machines. */
+static struct { u64 cyc, extra; u32 rest; } mc;
+static u64 master(void)
+{
+    u64 d = cpu.cyc - mc.cyc;
+    if (d >> 28) {
+        mc.extra = cpu.cyc * 10 / 331;
+        mc.rest = (u32)(cpu.cyc * 10 % 331);
+    } else {
+        u32 n = mc.rest + (u32)d * 10;
+        mc.extra += n / 331;
+        mc.rest = n % 331;
+    }
+    mc.cyc = cpu.cyc;
+    return cpu.cyc + mc.extra;
+}
 
 /* A line is drawn some way into it, so that what the games write in the
  * horizontal blank (and shortly after) counts for it, or just before the first
@@ -284,7 +309,7 @@ u32 mem_read(u32 a)
     else if (off >= 0x8000) {
         u32 p = bank << 15 | (off & 0x7fff);
         if (p >= rom_size) p = 0x200000 | (p & 0x7ffff);
-        v = rom[p];
+        v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
         else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
@@ -344,7 +369,7 @@ static void interrupt(Cpu *c, u32 vector)
     push(c, c->pc & 255);
     push(c, packp(c->N, c->V, c->Z, c->CF, c->I, c->mx));
     c->I = 1;
-    c->pc = rom[vector & 0x7fff] | rom[(vector & 0x7fff) + 1] << 8;
+    c->pc = cart_rom[vector & 0x7fff] | cart_rom[(vector & 0x7fff) + 1] << 8;
     c->cyc += 62;
 }
 
@@ -416,6 +441,113 @@ static int run_ram_code(Cpu *c)
     return 1;
 }
 
+/* A hand-written routine does its work in one go and then lets the time pass that the original
+ * takes.  Interrupts still have to come when they are due, or the parts of the picture they
+ * separate would move.  So the time is spent bit by bit, whenever the program is back at
+ * the same depth of the stack: what an interrupt does in between comes on top. */
+static struct { u32 S, cycles; } owed[8];
+static unsigned num_owed;
+
+void spend_time(Cpu *c, u32 cycles)
+{
+    if (num_owed == 8) { c->cyc += cycles; return; }
+    owed[num_owed].S = c->S;                    /* set again once the routine has returned */
+    owed[num_owed++].cycles = cycles;
+}
+
+#ifndef PORT_GBA
+/* Checking the hand-written routines (tools/port/hand.py): each call is made twice from the
+ * same state, first by hand and then with the generated code, and what they leave behind is
+ * compared.  With 1 the game goes on with the result of the generated code.  With 2 it goes on
+ * with the hand-written one, but at the time the original would have taken: that is for
+ * comparisons with the emulator, where the exact time decides which line of the picture
+ * sees a change. */
+int hand_check;
+struct HandReport {
+    u32 calls, wrong, where, frame;      /* where: first different byte (+0x20000: save RAM) */
+    u32 regs, wants, gives;              /* registers that ever differed, as bits; values of the byte */
+    u64 cycles;                          /* taken by the generated code */
+} hand_report[65536];
+u32 hand_frame;
+
+static u32 register_bits(const Cpu *a, const Cpu *b)
+{
+    return ((a->A ^ b->A) & 255 ? 1 : 0) | ((a->A ^ b->A) >> 8 ? 2 : 0) | (a->X != b->X) << 2
+        | (a->Y != b->Y) << 3 | (a->CF != b->CF) << 4 | (!a->Z != !b->Z) << 5 | (a->N != b->N) << 6
+        | (a->V != b->V) << 7 | (a->D != b->D || a->S != b->S || a->DB != b->DB || a->mx != b->mx || a->I != b->I
+                                 || a->pc != b->pc) << 8;
+}
+
+/* Goes on with generated code until the routine that began at `start` has returned. */
+static int run_to_return(u32 s)
+{
+    for (int n = 0; cpu.S <= s && !error[0]; n++) {
+        const Entry *e = find_entry(cpu.pc);
+        if (!e || n == 20000) return 0;
+        (routines[e->routine].generated ? routines[e->routine].generated : routines[e->routine].fn)(&cpu);
+    }
+    return 1;
+}
+
+static void check_hand(const Routine *r)
+{
+    static u8 before[0x22000], after[0x22000];
+    struct HandReport *h = &hand_report[r - routines];
+    Cpu start = cpu, hand;
+    unsigned waiting = num_owed;
+    memcpy(before, wram, 0x20000); memcpy(before + 0x20000, sram, 0x2000);
+    cpu.next = ~(u64)0;
+    r->fn(&cpu);
+    num_owed = waiting;
+    h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
+    run_to_return(start.S);
+    h->cycles -= cpu.cyc;
+    hand = cpu;
+    memcpy(after, wram, 0x20000); memcpy(after + 0x20000, sram, 0x2000);
+    memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
+    cpu = start;
+    cpu.next = ~(u64)0;
+    r->generated(&cpu);
+    if (!run_to_return(start.S) || cpu.pc != hand.pc || cpu.S != hand.S) {
+        snprintf(error, sizeof error, "%s returned to $%06X with S=$%04X, should be $%06X, $%04X",
+                 r->name, hand.pc, hand.S, cpu.pc, cpu.S);
+        return;
+    }
+    h->calls++;
+    h->cycles += cpu.cyc - start.cyc;
+    spend_time(&cpu, (u32)(cpu.cyc - start.cyc));
+    if (num_owed > waiting) cpu.cyc = start.cyc;
+    h->regs |= register_bits(&cpu, &hand);
+    cpu.next = 0;
+    /* The part of the stack that is free again does not count. */
+    for (u32 a = 0; a < 0x22000; a++) {
+        if (a == 0x100) a = cpu.S + 1;
+        if (!(a & 7) && a < 0x21ff8 && !memcmp(after + a, (a < 0x20000 ? wram + a : sram + a - 0x20000), 8)) { a += 7; continue; }
+        u8 v = a < 0x20000 ? wram[a] : sram[a - 0x20000];
+        if (after[a] == v) continue;
+        if (!h->wrong++) { h->where = a; h->wants = v; h->gives = after[a]; h->frame = hand_frame; }
+        break;
+    }
+    if (hand_check == 2) {
+        u64 time = cpu.cyc, next = cpu.next;
+        memcpy(wram, after, 0x20000); memcpy(sram, after + 0x20000, 0x2000);
+        cpu = hand;
+        cpu.cyc = time;
+        cpu.next = next;
+    }
+}
+#endif
+
+static void run_entry(const Entry *e, Cpu *c)
+{
+#ifndef PORT_GBA
+    if (hand_check && routines[e->routine].generated) { check_hand(&routines[e->routine]); return; }
+#endif
+    unsigned n = num_owed;
+    routines[e->routine].fn(c);
+    if (num_owed > n) owed[n].S = c->S;
+}
+
 int snes_frame(u16 joy1, u16 joy2)
 {
     Cpu *c = &cpu;
@@ -439,6 +571,15 @@ int snes_frame(u16 joy1, u16 joy2)
             c->next = line_start + line_length();
             if (irq_time(&t) && t < c->next) c->next = t;
         }
+        while (num_owed && owed[num_owed - 1].S < c->S) num_owed--;     /* the stack was cut off */
+        if (num_owed && owed[num_owed - 1].S == c->S) {
+            if (c->cyc >= c->next) continue;
+            u32 t = owed[num_owed - 1].cycles;
+            if (c->next - c->cyc < t) t = (u32)(c->next - c->cyc);
+            c->cyc += t;
+            if (!(owed[num_owed - 1].cycles -= t)) num_owed--;
+            continue;
+        }
         const Entry *e = find_entry(c->pc);
         if (!e) {
             if (run_ram_code(c)) continue;
@@ -452,7 +593,18 @@ int snes_frame(u16 joy1, u16 joy2)
             break;
         }
         trail[trail_end++ % TRAIL] = e;
-        routines[e->routine].fn(c);
+        if (e->idle && c->cyc < c->next) {
+            /* One turn of the wait loop, then straight to the next event. */
+            u64 until = c->next;
+            c->next = 1;
+            routines[e->routine].fn(c);
+            if (c->next) {
+                c->next = until;
+                if (c->pc == e->pc && c->cyc < until)
+                    c->cyc += ((u32)(until - c->cyc) + e->idle - 1) / e->idle * e->idle;
+            }
+        } else
+            run_entry(e, c);
         if (error[0]) break;
     }
     /* Name the way here, newest first. */
@@ -470,6 +622,8 @@ void snes_reset(void)
 {
     memset(&cpu, 0, sizeof cpu);
     memset(&io, 0, sizeof io);
+    memset(&mc, 0, sizeof mc);
+    num_owed = 0;
     open_bus = 0;
     memset(dma, 0xff, sizeof dma);
     ppu_reset();
@@ -478,7 +632,7 @@ void snes_reset(void)
     cpu.I = 1;
     cpu.Z = 1;
     cpu.mx = 3;
-    cpu.pc = rom[0x7ffc] | rom[0x7ffd] << 8;
+    cpu.pc = cart_rom[0x7ffc] | cart_rom[0x7ffd] << 8;
     line = odd_field = line_drawn = 0;
     line_start = 0;
     lines = is_pal ? 312 : 262;
@@ -489,18 +643,20 @@ void snes_reset(void)
 
 int snes_init(const u8 *image, u32 size, int pal)
 {
-    static u16 maps[64][0x10000];
-    int used = 0;
     if (size != 0x280000) return -1;
-    rom = image;
+    cart_rom = image;
     rom_size = size;
     is_pal = apu_pal = pal;
+#ifndef PORT_GBA
+    static u16 maps[64][0x10000];
+    int used = 0;
     memset(entry_map, 0, sizeof entry_map);
     for (unsigned n = 0; n < num_entries; n++) {
         u32 bank = entries[n].pc >> 16;
         if (!entry_map[bank]) entry_map[bank] = maps[used++];
         entry_map[bank][entries[n].pc & 0xffff] = (u16)(n + 1);
     }
+#endif
     memset(wram, 0x55, sizeof wram);
     snes_reset();
     return 0;

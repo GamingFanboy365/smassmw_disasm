@@ -31,10 +31,13 @@ import copy
 import io
 import os
 import pickle
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
+
+from tools.port.live import after_return, names  # noqa: E402
 
 PARTS = [("shell", [0x00]), ("smb1", [3, 4, 5]), ("smbll", [0x0D, 0x0E, 0x0F]),
          ("smb2", range(0x11, 0x16)), ("smb3", range(0x20, 0x2B)),
@@ -109,6 +112,17 @@ def yields_after(i):
     interrupt may be due, so the main loop gets control afterwards."""
     return (i.mnem in WRITE and i.mode in ("abs", "absx", "absy", "absl")
             and i.operand & 0xFFFF in (0x4200, 0x420B))
+
+
+def idle_turn(p, insns):
+    """Cycles of one turn if a loop at p only waits for an interrupt to change a byte
+    of work RAM (LDA address / BEQ or BNE back), else 0."""
+    i = insns[p]
+    j = insns.get(p + i.size)
+    if i.mnem == "LDA" and i.mode in ("abs", "dp") and i.operand < 0x2000 \
+            and j and j.mnem in ("BEQ", "BNE") and j.target == p:
+        return cycles(i) + cycles(j) + 6
+    return 0
 
 
 def page_cross(i):
@@ -398,6 +412,29 @@ def either_width(i, bits, jump):
     return "if(c->mx&%d){%s}else{%s}" % (bits, *arms)
 
 
+def by_hand():
+    """All of port/game."""
+    text = ""
+    for f in sorted(os.listdir(os.path.join(ROOT, "port", "game"))):
+        if f.endswith(".c"):
+            with open(os.path.join(ROOT, "port", "game", f)) as fh:
+                text += fh.read()
+    return text
+
+
+def hand_written(name):
+    """Addresses of the routines that port/game replaces."""
+    text = by_hand()
+    found = re.findall(r"^ROUTINE\((\w+)", text, re.M)
+    for n in re.findall(r"^BOTH_GAMES\((\w+)", text, re.M):
+        found += ["SMB1_" + n, "SMBLL_" + n]
+    where = {n: h for h, n in name.items()}
+    missing = [n for n in found if n not in where]
+    if missing:
+        raise SystemExit("port/game: no such routines: %s" % " ".join(missing))
+    return [where[n] for n in found]
+
+
 def write(folder, name, text):
     """Leaves an unchanged file alone, so that make has nothing to redo."""
     path = os.path.join(folder, name)
@@ -460,6 +497,13 @@ def main():
                 ent.add(p + i.size)
             if i.target is not None and i.target <= p and i.mnem not in CALL and i.target in cur:
                 ent.add(i.target)
+    # Places inside a routine where hand-written code goes on with the generated code.
+    where = {n: p for p, n in labels.items()}
+    for n in re.findall(r"\bAT_(\w+)", by_hand()):
+        p = where.get(n)
+        for h in body if p in insns and p not in heads else ():
+            if p in body[h]:
+                entries[h].add(p)
     # Long straight stretches get extra places where the main loop can step in.
     checks = {}
     for h, cur in body.items():
@@ -569,23 +613,37 @@ def main():
     missing = [h for h in funcs if not any(h >> 15 in set(b) for _, b in PARTS)]
     if missing:
         raise SystemExit("banks without a part: %s" % sorted({h >> 15 for h in missing}))
+    # Routines rewritten by hand take the place of the generated ones at their first address.
+    hand = {h: len(funcs) + n for n, h in enumerate(hand_written(name))}
     with io.StringIO() as fh:
         fh.write('#include "gen.h"\n')
         fh.writelines("void %s(Cpu*);\n" % name[h] for h in funcs)
+        fh.writelines("void hand_%s(Cpu*);\n" % name[h] for h in hand)
         fh.write("const Routine routines[]={\n")
-        fh.writelines('{%s,"%s"},\n' % (name[h], name[h]) for h in funcs)
-        fh.write("};\nconst Entry entries[]={\n")
+        fh.writelines('{%s,"%s",0},\n' % (name[h], name[h]) for h in funcs)
+        fh.writelines('{hand_%s,"%s (by hand)",%s},\n' % (name[h], name[h], name[h]) for h in hand)
+        fh.write("};\nconst unsigned num_routines=%d;\nconst Entry entries[]={\n" % (len(funcs) + len(hand)))
         n = 0
         for p in sorted(owner):
             i = insns[p]
-            fh.write("{%d,%d,%d,%d},\n" % (snes(i), index[owner[p]],
-                                                flags(i), need[p] & ~vary[p]))
+            fh.write("{%d,%d,%d,%d,%d},\n" % (snes(i), hand.get(p, index[owner[p]]), flags(i),
+                                             need[p] & ~vary[p], idle_turn(p, insns)))
             n += 1
         fh.write("};\nconst unsigned num_entries=%d;\n" % n)
         write(out, "table.c", fh.getvalue())
+    with io.StringIO() as fh:                   # addresses of everything that has a name
+        fh.write("/* Made by tools/port/gen.py. */\n#define EUROPE %d\n" % (region == "eur"))
+        fh.writelines("#define AT_%s 0x%06x\n" % (n, p >> 15 << 16 | 0x8000 | p & 0x7FFF)
+                      for p, n in sorted(labels.items()))
+        fh.writelines("void %s(Cpu *);\n" % name[h] for h in hand)
+        write(out, "labels.h", fh.getvalue())
     for f in os.listdir(out):                   # left by an older version
         if f.endswith(".c") and f not in files + ["table.c"]:
             os.remove(os.path.join(out, f))
+    if hand:                                    # what tools/port/hand.py must insist on
+        live = after_return(insns, d["tracer"].tables, body)
+        write(out, "hand.txt", "".join("%s %s\n" % (name[h], names(live[h])) for h in hand))
+    print("%s: %d routines written by hand" % (region, len(hand)))
     print("%s: %d functions, %d instructions, %d entry points, %d files"
           % (region, len(funcs), len(insns), n, len(files) + 1))
 

@@ -1,0 +1,93 @@
+/* Super Mario Bros. and The Lost Levels: variables both games keep at the same place. */
+#ifndef PORT_SMB1_H
+#define PORT_SMB1_H
+#include "game.h"
+
+/* Moving objects share one set of tables.  Object 0 is the player, enemy slot n is
+ * object n + 1; after them come fireballs, blocks, bubbles and hammers or coins. */
+#define object_page(o)       V(0x0078 + (o))    /* X position: page, pixel, 1/256 */
+#define object_x(o)          V(0x0219 + (o))
+#define object_x_part(o)     V(0x0401 + (o))
+#define object_y_high(o)     V(0x00BB + (o))    /* Y position: 1 on the screen, 0 above, 2 below */
+#define object_y(o)          V(0x0237 + (o))
+#define object_y_part(o)     V(0x041C + (o))
+#define object_x_speed(o)    V(0x005D + (o))    /* pixels per frame * 16, signed */
+#define object_y_speed(o)    V(0x00A0 + (o))    /* pixels per frame, signed */
+#define object_y_force(o)    V(0x043C + (o))    /* and its fraction */
+#define object_box_type(o)   V(0x048F + (o))
+
+/* Position on the screen, by kind of object: 0 the player, 1 enemies, ... */
+#define screen_x(k)          V(0x03AD + (k))
+#define screen_x_page(k)     V(0x03C1 + (k))
+#define screen_y(k)          V(0x03B8 + (k))
+#define hidden_parts(k)      V(0x03D0 + (k))    /* bits 0-3 rows, 4-7 columns outside the screen */
+
+/* Rectangles for collisions, four bytes each: left, top, right, bottom. */
+#define box_edge(n)          V(0x0F9C + (n))
+
+/* Enemy slots. */
+#define enemy_active(n)      V(0x0010 + (n))
+#define enemy_id(n)          V(0x001C + (n))
+#define enemy_state(n)       V(0x0029 + (n))
+#define enemy_page(n)        object_page((n) + 1)
+#define enemy_x(n)           object_x((n) + 1)
+#define enemy_y_high(n)      object_y_high((n) + 1)
+#define enemy_y(n)           object_y((n) + 1)
+
+#define slot                 V(0x009E)          /* the object being worked on */
+#define world                V(0x075F)
+#define world_7              6
+#define hard_mode            V(0x076A)
+#define current_player       V(0x0753)
+#define player_state         V(0x0028)          /* 0: on the ground */
+#define left_edge_page       V(0x071A)          /* of the screen */
+#define left_edge_x          V(0x071C)
+#define right_edge_page      V(0x071B)
+#define right_edge_x         V(0x071D)
+#define scroll_x             word(0x0042)
+
+/* $00-$07: every routine's scratch bytes.  Some callers read them, so the values the
+ * original leaves there are kept. */
+#define scratch(n)           V(n)
+
+/* Sprites as the video chip wants them (X, Y, tile, attributes), and one byte each with
+ * the ninth bit of X and the size. */
+#define SPRITES              0x0800
+#define SPRITE_SIZES         0x0C00
+#define SPRITE_BITS          0x0A00
+#define OFF_SCREEN_Y         0xF0
+
+/* What differs between the games: some numbers, and where the tables are in the cartridge. */
+struct Smb1Tables {
+    u32 first_hidden_block, last_hidden_block;
+    u32 block_rows_low, block_rows_high, probe_x, probe_y, box_shapes, animation_speed;
+    u32 init_enemy, frenzy, enemy_group;        /* code that is not rewritten yet */
+};
+extern const struct Smb1Tables *tables;
+extern const struct Smb1Tables smb1_tables, smbll_tables;
+
+u32 hidden_columns(u32 object);
+u32 hidden_rows(u32 object);
+void find_hidden_parts(u32 object, u32 kind);
+void find_screen_position(u32 object, u32 kind);
+void block_column_address(u32 column);
+u32 block_at(u32 object, u32 probe, int from_side);
+void make_box(u32 object, u32 kind);
+int boxes_touch(u32 a, u32 b);
+u32 move_sideways(u32 object);
+void move_by_gravity(u32 object, int both_ways);
+void change_player_speed(u32 direction);
+void draw_sprite_pair(u32 page, u32 sprite);
+void hide_all_sprites(void);
+void pack_sprite_sizes(void);
+void update_top_score(const u8 *score);
+void merge_buttons(int bytes);
+
+/* One routine for both games.  Glue bodies use `c` and the tables of the right game. */
+#define BOTH_GAMES(name, end, time) \
+    static u32 both_##name(Cpu *c); \
+    ROUTINE_IN(SMB1_##name, end, time) { tables = &smb1_tables; return both_##name(c); } \
+    ROUTINE_IN(SMBLL_##name, end, time) { tables = &smbll_tables; return both_##name(c); } \
+    static u32 both_##name(Cpu *c __attribute__((unused)))
+#define ROUTINE_IN(name, end, time) ROUTINE(name, end, time)
+#endif

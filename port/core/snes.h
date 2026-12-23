@@ -10,7 +10,10 @@ enum { JOY_R = 0x10, JOY_L = 0x20, JOY_X = 0x40, JOY_A = 0x80, JOY_RIGHT = 0x100
 
 typedef struct {
     u8 reg[0x40];              /* last value written to $2100-$213F */
-    u8 vram[0x10000], cgram[0x200], oam[0x220];
+#ifndef PORT_GBA               /* there it is in the real video memory */
+    u8 vram[0x10000];
+#endif
+    u8 cgram[0x200], oam[0x220];
 } Ppu;
 extern Ppu ppu;
 /* Picture, ppu.c */

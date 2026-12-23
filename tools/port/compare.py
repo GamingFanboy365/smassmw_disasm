@@ -92,6 +92,7 @@ class Pair:
             self.port = Port(region, fh.read())
         emu, port = self.emu, self.port
         C.c_int.in_dll(port.lib, "ppu_like_snes9x").value = 1     # see port/core/ppu.c
+        C.c_int.in_dll(port.lib, "hand_check").value = 2          # see port/core/snes.c
         port.sram[:] = bytes(emu.sram[:0x2000])
         port.wram[:] = bytes(emu.wram)
         self.view = {
