@@ -73,6 +73,7 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 | `config/ram/` | words for RAM addresses, used to name branch targets and tables by rule |
 | `tools/disasm/` | tracer, emitter, classifier, unused-code finder |
 | `tools/progress.py` | builds `PROGRESS.md` and the table above |
+| `port/`, `tools/port/` | the native port: hand-written runtime, C generator, comparison with the emulator |
 | `tools/romdiff.py` | USA vs EUR comparison report |
 | `docs/` | ROM map, unused/hidden content, roadmap; `docs/generated/` is tool output |
 | `progress/` | raw per-region statistics (JSON) |
@@ -93,7 +94,7 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 * [Emulator harness](docs/emulator.md) — scriptable snes9x for checking findings
   (`make emu`); checks live in `tools/checks/`.
 * [Roadmap](docs/roadmap.md) — including the planned MediaWiki articles and ports.
-* [Port plan](docs/ports.md) — how the game will be brought to PC and other platforms.
+* [Port plan](docs/ports.md) — how the game is being brought to Linux and other platforms.
 
 ## License
 

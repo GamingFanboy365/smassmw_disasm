@@ -29,9 +29,9 @@ infoboxes and source addresses): the shell, each game module, the RAM map, data 
 unused content, and USA/EUR differences. The `docs/` Markdown pages are the drafts; a converter
 to MediaWiki markup can be added under `tools/` when that work starts.
 
-## Phase 5 — ports (planning)
+## Phase 5 — ports (stage 1 done)
 
 Generate C from the trace, run it on a small hardware layer, check it against the original
-frame by frame, then replace it by hand-written C piece by piece. PC first, Game Boy Advance
+frame by frame, then replace it by hand-written C piece by piece. Linux first, Game Boy Advance
 later. Stages, measurements and open risks are in [ports.md](ports.md). Ports must still
 require the player's own ROM for assets.

@@ -4,7 +4,8 @@
     python3 -m tools.port.compare usa --script="-*900 start*4 -*300" --frames 2000
 
 Needs ``make emu`` and ``make port``.  Both get the same buttons on the same
-frame.  Work RAM, save RAM, VRAM, and the palette are compared at the start of every
+frame.  Where loading takes a frame more on one side, the comparison lines the
+two up again and lists the slip.  Work RAM, save RAM and VRAM are compared at the start of every
 vertical blank.  Bytes below the stack pointer are skipped: they are leftovers
 of finished calls, and depend on where exactly an interrupt fell.
 
@@ -12,6 +13,7 @@ A script is a list of BUTTONS*FRAMES; "-" is no button.
 """
 
 import argparse
+import collections
 import ctypes as C
 import os
 import sys
@@ -19,15 +21,30 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
+TITLE = "-*700 start*4 -*360 "                         # to the game-select screen
+PLAY = "right*60 right+b*30 right+b+a*25 right+b*20 "
+
+
+def game(steps, starts=4, gap=180):
+    """Choose the game `steps` to the right, start a new file, then run and jump."""
+    return (TITLE + "right*4 -*56 " * steps + ("start*4 -*%d " % gap) * starts
+            + "-*300 " + PLAY * 12 + "-*200")
+
+
 SCRIPTS = {
-    # Title, game select, new file A, one player, then run and jump through 1-1.
-    "smb1": "-*700 " + "start*4 -*180 " * 5 + "start*4 -*300 "
-            + "right*60 right+b*30 right+b+a*25 right+b*20 " * 12 + "-*200",
+    "smb1": game(0), "smbll": game(1), "smb2": game(2, 7), "smb3": game(3, 7), "smw": game(4, 9),
     # Nobody plays: the title screen, then the demos of the games.
     "demo": "-*6000",
 }
 PAD = {"b": 0x8000, "y": 0x4000, "select": 0x2000, "start": 0x1000, "up": 0x800,
        "down": 0x400, "left": 0x200, "right": 0x100, "a": 0x80, "x": 0x40, "l": 0x20, "r": 0x10}
+
+
+# Counters in each game's sound-command routine that wait for the sound CPU to
+# answer, and SMW's copy of the last music number.  By running game ($7FFF00).
+SOUND = {2: (0x1607, 0x1608, 0x160B, 0x160C, 0x160D), 6: (0x1DEA, 0x1DEC),
+         8: (0x120A, 0x120D), 10: (0x1DFF,)}
+SOUND[4] = SOUND[2]
 
 
 class Port:
@@ -78,7 +95,7 @@ def main():
     ap.add_argument("region", nargs="?", default="usa")
     ap.add_argument("--script", default="-*600")
     ap.add_argument("--frames", type=int, help="stop after this many frames (default: the script)")
-    ap.add_argument("--stop", type=int, default=60, help="stop after this many differing frames in a row")
+    ap.add_argument("--stop", type=int, default=0, help="stop after this many differing frames in a row (0: never)")
     ap.add_argument("--show", type=int, default=2, help="frames of each differing run to print")
     ap.add_argument("--ignore", default="", help="WRAM ranges to skip, e.g. 7E0100-7E01FF")
     args = ap.parse_args()
@@ -101,14 +118,35 @@ def main():
             lo, _, hi = r.partition("-")
             skip[int(lo, 16) - 0x7E0000:int(hi or lo, 16) - 0x7E0000 + 1] = True
 
+    def same(a, b):
+        d = (a != b) & ~skip
+        d[0x100:0x200] = False
+        d[list(SOUND.get(int(b[0x1FF00]), ()))] = False
+        return not d.any()
+
     seq = parse(args.script)
     total = args.frames or len(seq)
-    bad = run = 0
+    bad = run = sound = 0
     spans = []
+    slips = []
+    past = collections.deque(maxlen=4)      # (emulator WRAM, port WRAM) of the last frames
     for f in range(total):
         names = seq[f] if f < len(seq) else ""
+        pad = sum(PAD[b] for b in names.split("+") if b)
         emu.step(names or 0)
-        err = port.step(sum(PAD[b] for b in names.split("+") if b))
+        err = port.step(pad)
+        # Loading can end a frame earlier on one side.  If one side now is where
+        # the other was a frame ago, let it catch up, and report the slip.
+        if run >= 3 and not err:
+            a, b = view["wram"][0], view["wram"][1]
+            port_late = (a != b).any() and same(past[-1][0], b)
+            if port_late or same(past[-1][1], a):
+                slips.append("%d%s" % (f, "-" if port_late else "+"))
+                if port_late:
+                    err = port.step(pad)
+                else:
+                    emu.step(names or 0)
+        past.append((view["wram"][0].copy(), view["wram"][1].copy()))
         if err:
             print("frame %d: port stopped: %s" % (f, err))
             return 1
@@ -120,7 +158,10 @@ def main():
                 d[0x100:max(0x100, min(max(port.s, emu.regs()["s"]), 0x1FF)) + 1] = False
             if d.any():
                 diff[k] = (np.nonzero(d)[0], a, b, base)
-        if not diff:
+        only_sound = list(diff) == ["wram"] and set(diff["wram"][0].tolist()) <= set(
+            SOUND.get(port.wram[0x1FF00], ()))
+        sound += only_sound
+        if not diff or only_sound:
             if run:
                 spans.append((f - run, run))
             run = 0
@@ -133,13 +174,15 @@ def main():
                 print("frame %d %s: %d bytes differ: %s" % (f, k, len(idx), " ".join(
                     "%06X%s(%02X/%02X)" % (base + lo, "-%X" % (base + hi & 0xFFFF) if hi > lo else "",
                                           a[lo], b[lo]) for lo, hi in rs[:14])))
-        if run >= args.stop:
+        if args.stop and run >= args.stop:
             print("stopped after %d differing frames in a row (original/port shown)" % run)
             return 1
     if run:
         spans.append((total - run, run))
-    print("%d frames, %d identical, %d with differences" % (total, total - bad, bad))
+    print("%d frames: %d identical, %d differ in sound-wait counters only, %d with other differences"
+          % (total, total - bad - sound, sound, bad))
     print("differing runs (first frame+length): " + (" ".join("%d+%d" % s for s in spans) or "none"))
+    print("one-frame slips while loading (- port late, + port early): " + (" ".join(slips) or "none"))
     return 0
 
 

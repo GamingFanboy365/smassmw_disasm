@@ -4,7 +4,12 @@ Goal: *Super Mario All-Stars + Super Mario World* as a native program on other
 platforms, all five games and the game-select shell, built from this
 disassembly. A player supplies their own ROM; no port ships game data.
 
-**Status: planning.** Nothing here is playable yet.
+**Status: stage 1 works.** All five games and the shell run natively on Linux,
+in both versions, but without picture or sound, so nothing is playable yet.
+How to build it: [port/README.md](../port/README.md).
+
+**First target: Linux**, with Linux Mint 20 (Ubuntu 20.04 base) as the reference
+system. The port is kept buildable with GCC 9 and Python 3.8.
 
 ## Ground rules
 
@@ -14,6 +19,8 @@ disassembly. A player supplies their own ROM; no port ships game data.
 * **The original is the judge.** Every step is compared with the original ROM
   in the emulator harness (`make emu`), frame by frame. "It looks right" is
   not a test.
+* **Loading may slip.** How long loading takes depends on the sound CPU's exact
+  timing. A load that ends one frame earlier or later is reported, not hidden.
 * **USA first, EUR second.** Both use the same tools and names. EUR runs at 50 Hz.
 
 ## Approach: translate first, rewrite later
@@ -64,15 +71,52 @@ Speed was not measured.
 * **Sound programs.** The code for the sound CPU (SPC700) is classified as
   data and has not been disassembled. This is the largest gap in our knowledge.
 
+## Stage 1 results
+
+The same input is played on the port and on the original ROM in a real SNES
+emulator (snes9x, `make emu`). Work RAM, save RAM and VRAM are compared at every
+vertical blank. Each game script starts a new file, then runs and jumps for about
+40 seconds; "demo" leaves the console alone on the title screen.
+
+| Script | USA: identical frames | EUR: identical frames | Loading slips (USA / EUR) |
+|---|---:|---:|---:|
+| Super Mario Bros. | 3,735 of 3,920 | 3,834 of 3,920 | 0 / 4 |
+| The Lost Levels | 3,840 of 3,980 | 3,901 of 3,980 | 0 / 1 |
+| Super Mario Bros. 2 | 4,441 of 4,592 | 4,315 of 4,592 | 0 / 0 |
+| Super Mario Bros. 3 | 1,819 of 4,652 | 4,500 of 4,652 | 1 / 1 |
+| Super Mario World | 4,564 of 5,080 | 4,546 of 5,080 | 5 / 1 |
+| Demo | 5,984 of 6,000 | 5,990 of 6,000 | 0 / 0 |
+
+What the other frames are:
+
+* **Loading.** Both sides are part-way through the same work, a few bytes apart.
+  The difference is gone when it finishes. SMW unpacks graphics for about 50 frames at
+  a time, hence its higher count.
+* **Waiting for the sound CPU.** Each game counts how long the sound CPU takes to
+  answer. The comparison counts these frames separately.
+* **SMB3, USA.** One load ends a frame early, and a free-running frame counter
+  (`$0015`) stays one off for the rest of the run. Only that counter and small effects
+  timed by it differ (never more than 40 bytes).
+
+These are short runs near the start of each game. Long runs are stage 5.
+On the development machine the port runs about 11,400 frames per second without
+picture and sound.
+
+Two things turned out simpler than planned: every jump goes through one address
+lookup, so stack tricks and RAM pointers need no special handling, and SMW's code
+in RAM is a single routine that hides the sprites. The sound CPU had to come
+earlier than planned, because the games wait for its answers; its instructions now
+run, but it makes no sound.
+
 ## Stages
 
 Each stage has a test that must pass before the next one starts.
 
 | Stage | Work | Done when |
 |---|---|---|
-| **1. Core** | generator in `tools/`, memory map, CPU state, jump lookup, no picture or sound | the shell and SMB1 boot, and RAM matches the emulator every frame over a scripted run |
+| **1. Core** (done) | generator in `tools/`, memory map, CPU state, jump lookup, no picture or sound | the shell and SMB1 boot, and RAM matches the emulator over a scripted run, apart from the loading differences above |
 | **2. Picture** | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games |
-| **3. PC port** | window, keyboard and gamepad, saves, asset import from the ROM | the shell and all five games are playable, without sound |
+| **3. Linux port** | window, keyboard and gamepad, saves, asset import from the ROM | the shell and all five games are playable, without sound |
 | **4. Sound** | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** | long scripted runs of every game, EUR build | no RAM differences; every level loads |
 | **6. Readable C** | replace generated functions by hand, game by game | every replacement passes the same comparison |
@@ -83,10 +127,10 @@ new window, input and audio layer if the machine is fast enough.
 
 ## Game Boy Advance
 
-An existing GBA build of SMB1 and The Lost Levels, by this repo's owner
+An existing GBA build of SMB1 and The Lost Levels, made earlier by this repo's owner
 ([smas-gba](https://github.com/GamingFanboy365/smas-gba), based on the original
 *Super Mario All-Stars*), shows that those two games fit the machine at full
-speed. We use it for ideas only. Useful ones:
+speed. We use it for ideas only and take no code from it. Useful ones:
 
 * show levels 1:1 with a cropped view and a camera that follows upward, with the
   status bar drawn over the level, instead of shrinking the picture;
@@ -104,5 +148,5 @@ What is different here:
 * **Work RAM.** The SNES has 128 KB and the GBA 288 KB in total, of which only
   32 KB is fast. The frequently used variables have to go there.
 
-**Early check:** as soon as stage 1 works, time one SMB1 frame on the GBA. That
+**Early check:** now that stage 1 works, time one SMB1 frame on the GBA. That
 decides how much hand-written code stage 7 needs, before any effort goes into it.

@@ -18,7 +18,7 @@ Cpu cpu;
 
 static const u8 *rom;
 static u32 rom_size;
-static int is_pal, lines, line, frame_done;
+static int is_pal, odd_field, lines, line, frame_done;
 static u64 line_start;
 static char error[256];
 
@@ -215,7 +215,9 @@ static void hdma_start(void)
 
 static void hdma_line(void)
 {
-    if (!io.hdmaen) return;
+    int any = 0;
+    for (int n = 0; n < 8; n++) any |= (io.hdmaen >> n & 1) && dma[n].active;
+    if (!any) return;
     cpu.cyc += 18;
     for (int n = 0; n < 8; n++) {
         struct Dma *d = &dma[n];
@@ -410,6 +412,9 @@ void return_from_interrupt(Cpu *c)
 }
 
 /* ---------------------------------------------------------------- time */
+/* NTSC: one line of every other frame is 4 cycles short. */
+static u32 line_length(void) { return LINE - (line == 240 && odd_field && !is_pal ? 4 : 0); }
+
 static int irq_time(u64 *t)
 {
     int mode = io.nmitimen >> 4 & 3;
@@ -422,10 +427,11 @@ static int irq_time(u64 *t)
 static void new_line(void)
 {
     if (line < VBLANK_LINE) hdma_line();
-    line_start += LINE;
+    line_start += line_length();
     io.irq_done = 0;
     if (++line == lines) {
         line = 0;
+        odd_field ^= 1;
         io.nmi_flag = 0;
         hdma_start();
     }
@@ -435,6 +441,28 @@ static void new_line(void)
         if (io.nmitimen & 0x80) io.nmi_pending = 1;
         if (!(ppu.reg[0] & 0x80)) io.oamadd = ((ppu.reg[2] | ppu.reg[3] << 8) & 0x1ff) << 1;
     }
+}
+
+/* SMW_Init builds a routine at $7F8000: LDA #$F0, 128 stores that move every
+ * sprite's Y position ($0201, $0205 ... $03FD) off the screen, RTL.  It is
+ * also entered at $7F812E, part-way through the stores, with A already set. */
+static int run_ram_code(Cpu *c)
+{
+    u32 off = c->pc - 0x7f8000, first = 0;
+    if (off != 0 && off != 0x12e) return 0;
+    if (wram[0x18000] != 0xa9 || wram[0x18001] != 0xf0 || wram[0x18182] != 0x6b || !(c->mx & 2)) return 0;
+    if (off) first = (off - 2) / 3;
+    else {
+        c->A = (c->A & 0xff00) | 0xf0;
+        c->Z = 0xf0;
+        c->N = 1;
+        c->cyc += 16;
+    }
+    for (u32 n = first; n < 128; n++) wram[0x201 + n * 4] = (u8)c->A;
+    c->cyc += (128 - first) * 32 + 44;
+    u32 lo = pull(c), hi = pull(c);
+    c->pc = pull(c) << 16 | (((hi << 8 | lo) + 1) & 0xffff);
+    return 1;
 }
 
 int snes_frame(u16 joy1, u16 joy2)
@@ -452,16 +480,17 @@ int snes_frame(u16 joy1, u16 joy2)
         if (c->cyc >= c->next) {
             u64 t;
             if (irq_time(&t) && c->cyc >= t) { io.irq_done = 1; io.irq_flag = 1; }
-            if (c->cyc >= line_start + LINE) { new_line(); continue; }
+            if (c->cyc >= line_start + line_length()) { new_line(); continue; }
             /* After a DMA longer than a frame, several vertical blanks count as one. */
             if (frame_done) { c->next = 0; apu_run(master()); return 0; }
             if (io.nmi_pending) { io.nmi_pending = 0; interrupt(c, 0xffea); }
             else if (io.irq_flag && !c->I) interrupt(c, 0xffee);
-            c->next = line_start + LINE;
+            c->next = line_start + line_length();
             if (irq_time(&t) && t < c->next) c->next = t;
         }
         const Entry *e = find_entry(c->pc);
         if (!e) {
+            if (run_ram_code(c)) continue;
             snprintf(error, sizeof error, "$%06X is not a known entry point (line %d, S=$%04X)",
                      c->pc, line, c->S);
             break;
@@ -490,7 +519,7 @@ void snes_reset(void)
     cpu.Z = 1;
     cpu.mx = 3;
     cpu.pc = rom[0x7ffc] | rom[0x7ffd] << 8;
-    line = 0;
+    line = odd_field = 0;
     line_start = 0;
     lines = is_pal ? 312 : 262;
     error[0] = 0;

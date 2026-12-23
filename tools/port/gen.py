@@ -17,8 +17,8 @@ RTS/RTL pull it again.  So
 * an interrupt can be taken whenever the loop has control;
 * all state is in one structure, which makes save states trivial.
 
-A function can be entered at its head, after each call it makes and at targets
-of its backward branches, where it also returns to the loop when an event
+A function can be entered at its head, after each call it makes, after writes
+that start a DMA or enable interrupts, and at targets of its backward branches, where it also returns to the loop when an event
 (end of a scanline, interrupt) is due.
 
 ``c->cyc`` counts master clock cycles per instruction from the documented 65C816
@@ -85,7 +85,7 @@ def cycles(i):
         return t + 12 + 8 * by
     fixed = {"PHB": 14, "PHK": 14, "PHP": 14, "PLB": 20, "PLP": 20, "PHD": 22, "PLD": 28,
              "PEA": 16, "PER": 22, "PEI": 32, "XBA": 12, "SEP": 6, "REP": 6,
-             "MVN": 0, "MVP": 0}
+             "MVN": -24, "MVP": -24}   # block_move() counts everything
     if n in fixed:
         return t + fixed[n]
     if m.startswith("imm"):
@@ -98,6 +98,13 @@ def cycles(i):
     if m in ("absx", "absy", "dpindy") and (n in WRITE or n in RMW or not i.x):
         t += 6
     return t
+
+
+def yields_after(i):
+    """Writes that start a DMA or enable interrupts: time has passed or an
+    interrupt may be due, so the main loop gets control afterwards."""
+    return (i.mnem in WRITE and i.mode in ("abs", "absx", "absy", "absl")
+            and i.operand & 0xFFFF in (0x4200, 0x420B))
 
 
 def page_cross(i):
@@ -333,7 +340,7 @@ def main():
         ent.add(h)
         for p in cur:
             i = insns[p]
-            if i.mnem in CALL and p + i.size in cur:
+            if (i.mnem in CALL or yields_after(i)) and p + i.size in cur:
                 ent.add(p + i.size)
             if i.target is not None and i.target <= p and i.mnem not in CALL and i.target in cur:
                 ent.add(i.target)
@@ -387,6 +394,9 @@ def main():
                 pend = 0
             o.append(code)
             q = p + i.size
+            if yields_after(i) and q in cur:
+                o.append("BACK(%d,L%X)" % (snes(insns[q]), snes(insns[q])))
+                continue
             if i.mnem not in STOP and i.mnem not in CALL:
                 nxt = seq[n + 1] if n + 1 < len(seq) else None
                 if q not in cur:

@@ -1,13 +1,22 @@
 # Native port
 
 Work in progress, stage 1 of [the port plan](../docs/ports.md): the games' code
-runs natively, without picture or sound yet. The first target is Linux, with
+runs natively and is checked against a real SNES emulator, but there is no
+picture, sound or window yet, so it can't be played. The first target is Linux, with
 Linux Mint 20 (Ubuntu 20.04 base) as the reference system.
 
 `tools/port/gen.py` turns the disassembly's trace into C. That C is derived from
 the ROM, so it is made on your machine (in `build/port/`) and never committed.
 `port/core/` is written by hand: the memory map, DMA, timers and interrupts
 (`snes.c`), and the sound CPU (`spc700.c`). None of it comes from another project.
+
+On Mint 20, install the tools first:
+
+```bash
+sudo apt install build-essential git python3 python3-numpy
+```
+
+Then, with `baserom_usa.sfc` in the repository's root folder:
 
 ```bash
 make port          # needs the ROM, see the main README

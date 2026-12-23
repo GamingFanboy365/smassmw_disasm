@@ -5,7 +5,7 @@
 #include <string.h>
 #include "snes.h"
 
-#define SPC_HZ 1025280               /* 32 cycles per sample at 32,040 Hz */
+#define SPC_HZ 1024000
 #define CPU_HZ (apu_pal ? 21281370 : 21477272)
 
 int apu_pal;
