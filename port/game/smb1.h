@@ -61,10 +61,38 @@
 struct Smb1Tables {
     u32 first_hidden_block, last_hidden_block;
     u32 block_rows_low, block_rows_high, probe_x, probe_y, box_shapes, animation_speed;
-    u32 init_enemy, frenzy, enemy_group;        /* code that is not rewritten yet */
+    u32 max_speed_left, max_speed_right, friction, friction_luigi;
+    u32 level_probes, highest_y, solid_blocks, climb_blocks, exit_time;
+    u32 player_tiles, player_tiles_right;
+    u32 score_values, score_tiles, score_tiles_right, cannon_odds, hit_effect_sprites;
+    struct { u32 coin, axe, pipe_side_1, pipe_side_2, vine, half_pipe_1, half_pipe_2,
+                 spring_first, spring_last; } block;    /* numbers of special blocks */
+    /* Code that is not rewritten yet. */
+    u32 init_enemy, enemy_group, run_enemy, read_list;
+    u32 take_coin, touch_axe, climb, stop_player, hit_block, land_on_spring, enter_pipe;
+    u32 add_to_score, erase_far_enemy, run_bullet, run_hammer, misc_box, draw_misc, replace_block;
+    u32 hit_effect[3], injure, add_digits, print_digits;
 };
 extern const struct Smb1Tables *tables;
 extern const struct Smb1Tables smb1_tables, smbll_tables;
+
+/* Sound effects to start this frame. */
+#define sound_0              V(0x1600)
+#define sound_3              V(0x1603)
+
+/* More of the player. */
+#define player_action        V(0x000F)          /* what the player's code is doing */
+enum { CLIMBS_VINE = 1, ENTERS_PIPE = 2, WALKS_TO_CASTLE = 5, WALKS_IN = 7, IN_CONTROL = 8, DIES = 11 };
+#define player_small         V(0x0754)
+#define power_up             V(0x0756)
+#define crouching            V(0x0714)
+#define swimming             V(0x0704)
+#define facing               V(0x0046)          /* 1 right, 2 left */
+#define walk_direction       V(0x0202)
+#define speed_now            V(0x0700)          /* without its direction */
+#define area_type            V(0x005C)
+enum { UNDER_WATER = 0 };
+#define frozen               V(0x0747)          /* while the player changes size */
 
 u32 hidden_columns(u32 object);
 u32 hidden_rows(u32 object);

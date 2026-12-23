@@ -302,6 +302,13 @@ static void cpu_write(u32 a, u32 v)
 }
 
 /* ---------------------------------------------------------------- memory map */
+static int calling;                             /* hand-written code has called generated code */
+
+static void hardware_while_calling(u32 a)
+{
+    if (!error[0]) snprintf(error, sizeof error, "code called by hand-written code used $%04X", a);
+}
+
 u32 mem_read(u32 a)
 {
     u32 bank = a >> 16 & 0x7f, off = a & 0xffff, v;
@@ -312,6 +319,7 @@ u32 mem_read(u32 a)
         v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
+        else if (calling) { hardware_while_calling(off); v = 0; }
         else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
         else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
         else v = open_bus;
@@ -328,6 +336,7 @@ void mem_write(u32 a, u32 v)
     else if (off >= 0x8000) return;
     else if (bank < 0x40) {
         if (off < 0x2000) wram[off] = (u8)v;
+        else if (calling) hardware_while_calling(off);
         else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
         else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
     } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
@@ -445,13 +454,19 @@ static int run_ram_code(Cpu *c)
  * takes.  Interrupts still have to come when they are due, or the parts of the picture they
  * separate would move.  So the time is spent bit by bit, whenever the program is back at
  * the same depth of the stack: what an interrupt does in between comes on top. */
+enum { UNFINISHED = 0xffffffff };
 static struct { u32 S, cycles; } owed[8];
 static unsigned num_owed;
+#ifndef PORT_GBA
+int hand_check;
+static u64 called_cycles;
+#endif
 
 void spend_time(Cpu *c, u32 cycles)
 {
-    if (num_owed == 8) { c->cyc += cycles; return; }
-    owed[num_owed].S = c->S;                    /* set again once the routine has returned */
+    if (calling || num_owed == 8) { c->cyc += cycles; return; }
+    if (num_owed && owed[num_owed - 1].S == UNFINISHED) { owed[num_owed - 1].cycles += cycles; return; }
+    owed[num_owed].S = UNFINISHED;              /* until the routine has returned */
     owed[num_owed++].cycles = cycles;
 }
 
@@ -462,7 +477,6 @@ void spend_time(Cpu *c, u32 cycles)
  * with the hand-written one, but at the time the original would have taken: that is for
  * comparisons with the emulator, where the exact time decides which line of the picture
  * sees a change. */
-int hand_check;
 struct HandReport {
     u32 calls, wrong, where, frame;      /* where: first different byte (+0x20000: save RAM) */
     u32 regs, wants, gives;              /* registers that ever differed, as bits; values of the byte */
@@ -478,47 +492,111 @@ static u32 register_bits(const Cpu *a, const Cpu *b)
                                  || a->pc != b->pc) << 8;
 }
 
-/* Goes on with generated code until the routine that began at `start` has returned. */
-static int run_to_return(u32 s)
+#endif
+
+/* What stands for a routine when hand-written code calls it. */
+static void (*callee(const Entry *e))(Cpu *)
+{
+    const Routine *r = &routines[e->routine];
+#ifndef PORT_GBA
+    if (hand_check && r->generated) return r->generated;
+#endif
+    return r->fn;
+}
+
+static void call_code(Cpu *c, u32 routine, u32 bytes)
+{
+    u32 s = c->S, pc = c->pc;
+    u64 began = c->cyc, next = c->next;
+    c->S -= bytes;
+    for (u32 n = 0; n < bytes; n++) wram[c->S + 1 + n] = (u8)((pc - 1) >> 8 * n);
+    c->pc = routine;
+    c->next = ~(u64)0;
+    calling++;
+    while (c->S < s && !error[0]) {
+        const Entry *e = find_entry(c->pc);
+        if (!e) {
+            snprintf(error, sizeof error, "$%06X, called at $%06X, is not a known entry point", c->pc, pc);
+            break;
+        }
+        callee(e)(c);
+    }
+    calling--;
+    if (c->S != s && !error[0])
+        snprintf(error, sizeof error, "$%06X, called at $%06X, dropped its caller", routine, pc);
+    c->pc = pc;
+    c->next = next;
+#ifndef PORT_GBA
+    called_cycles += c->cyc - began;
+#endif
+    if (!calling) {
+        u32 cycles = (u32)(c->cyc - began);
+        c->cyc = began;
+        spend_time(c, cycles);
+    }
+}
+
+void call_near(Cpu *c, u32 routine) { call_code(c, routine, 2); }
+void call_far(Cpu *c, u32 routine) { call_code(c, routine, 3); }
+
+#ifndef PORT_GBA
+enum { NESTED = 8 };                            /* checks inside checks */
+static int check_depth;
+static void check_hand(const Routine *r);
+
+/* Goes on with generated code until the routine that began with S = s has returned.  With
+ * `check`, the hand-written routines that it calls on the way are checked as well. */
+static int run_to_return(u32 s, int check)
 {
     for (int n = 0; cpu.S <= s && !error[0]; n++) {
         const Entry *e = find_entry(cpu.pc);
         if (!e || n == 20000) return 0;
-        (routines[e->routine].generated ? routines[e->routine].generated : routines[e->routine].fn)(&cpu);
+        const Routine *r = &routines[e->routine];
+        if (r->generated && check && check_depth < NESTED) check_hand(r);
+        else (r->generated ? r->generated : r->fn)(&cpu);
     }
     return 1;
 }
 
 static void check_hand(const Routine *r)
 {
-    static u8 before[0x22000], after[0x22000];
+    static u8 buffers[NESTED][2][0x22000];
+    u8 *before = buffers[check_depth][0], *after = buffers[check_depth][1];
     struct HandReport *h = &hand_report[r - routines];
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
     memcpy(before, wram, 0x20000); memcpy(before + 0x20000, sram, 0x2000);
     cpu.next = ~(u64)0;
+    called_cycles = 0;
     r->fn(&cpu);
+    h->cycles -= called_cycles;                 /* nor what it called */
     num_owed = waiting;
     h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
-    run_to_return(start.S);
+    run_to_return(start.S, 0);
     h->cycles -= cpu.cyc;
     hand = cpu;
     memcpy(after, wram, 0x20000); memcpy(after + 0x20000, sram, 0x2000);
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
     cpu = start;
     cpu.next = ~(u64)0;
+    check_depth++;
     r->generated(&cpu);
-    if (!run_to_return(start.S) || cpu.pc != hand.pc || cpu.S != hand.S) {
+    int returned = run_to_return(start.S, hand_check == 1);
+    check_depth--;
+    if (error[0]) return;
+    if (!returned || cpu.pc != hand.pc || cpu.S != hand.S) {
         snprintf(error, sizeof error, "%s returned to $%06X with S=$%04X, should be $%06X, $%04X",
                  r->name, hand.pc, hand.S, cpu.pc, cpu.S);
         return;
     }
     h->calls++;
     h->cycles += cpu.cyc - start.cyc;
-    spend_time(&cpu, (u32)(cpu.cyc - start.cyc));
-    if (num_owed > waiting) cpu.cyc = start.cyc;
+    if (!check_depth) {
+        spend_time(&cpu, (u32)(cpu.cyc - start.cyc));
+        if (num_owed > waiting) { owed[waiting].S = cpu.S; cpu.cyc = start.cyc; }
+    }
     h->regs |= register_bits(&cpu, &hand);
-    cpu.next = 0;
+    cpu.next = check_depth ? ~(u64)0 : 0;
     /* The part of the stack that is free again does not count. */
     for (u32 a = 0; a < 0x22000; a++) {
         if (a == 0x100) a = cpu.S + 1;

@@ -294,15 +294,16 @@ play, and anything that random input does not reach.
 
 `port/game/` holds game code written by hand from the disassembly: plain C functions with
 arguments, named variables and comments. So far it has the busiest routines of
-*Super Mario Bros.* and *The Lost Levels*, 19 in each game, which share one version:
+*Super Mario Bros.* and *The Lost Levels*, 34 in each game, which share one version:
 
 | File | What it does |
 |---|---|
 | `smb1_objects.c` | where an object is on the screen and which parts stick out, the block at a point, collision boxes, movement, gravity, the player's speed, drawing sprites, top score, buttons |
-| `smb1_enemies.c` | reading a level's enemy list. The checks of the castle mazes are still generated |
+| `smb1_enemies.c` | reading a level's enemy list, choosing what runs in each enemy slot, cannons, hammers and coins that jump out of blocks. The checks of the castle mazes and the enemies themselves are still generated |
+| `smb1_player.c` | the player against the level (head, feet, sides), speed limits and friction, drawing the player, score numbers, hit effects, the clock, blocks that change |
 | `smb1.h`, `game.h` | names of the variables; how hand-written code fits in between generated code |
 
-38 of about 7,900 routines is a small part, but these are the ones the first two games
+68 of about 7,900 routines is a small part, but these are the ones the first two games
 spend much of their time in. The rest follows game by game.
 
 ### How each one is checked
@@ -311,12 +312,22 @@ spend much of their time in. The rest follows game by game.
 makes the routine run twice from the same state, by hand and with the generated code. All of
 work RAM and save RAM must come out the same, and so must every register a caller still
 looks at. `tools/port/live.py` finds those from the disassembly. `--levels` does this
-with random play in every level.
+with random play in every level. Hand-written routines that run inside another one
+are checked as well.
+
+Hand-written code can call routines that are still generated (`call_near`, `call_far`), so
+a big routine can be rewritten before the small ones it uses. The called code may not touch the
+hardware registers; the port stops with a message if it does.
 
 This found differences between versions that are easy to overlook:
 
 * The European games use other speed limits for the leg animation.
 * *The Lost Levels* has six kinds of hidden block where *Super Mario Bros.* has two.
+* The European versions let go of the ceiling under water at once, and allow the player to sink one pixel
+  deeper into the floor when landing.
+* The European version of *The Lost Levels* gives Luigi friction of his own. The USA version has such
+  values too but never reads them.
+* Pipes, coins, springs, vines and the axe have other block numbers in the two games.
 * *The Lost Levels* returns from two of the routines in another way or reads one gamepad only.
 
 The comparisons with the emulator above then run with the hand-written code as well. There, each
@@ -372,14 +383,14 @@ cartridge image has 19.7 MB of 32 MB. A GBA frame has 280,896 cycles. During pla
 
 | Part | Generated code only | With the hand-written routines |
 |---|---:|---:|
-| Game code | 100% of a GBA frame | **50%** |
-| Hardware layer (main loop, registers, DMA, interrupts, every scanline) | 258% | 260% |
+| Game code | 100% of a GBA frame | **38%** |
+| Hardware layer (main loop, registers, DMA, interrupts, every scanline) | 258% | 264% |
 | Sound CPU, interpreted | 475% | 475% |
 
 So the unchanged design is about eight times too slow, and that is before anything is drawn. What it means:
 
-* **The game itself can fit.** Rewriting 19 routines halved its time. More of them will
-  bring it down further.
+* **The game itself can fit.** Rewriting 19 routines halved its time, and 34 bring it to 38%.
+  More of them will bring it down further.
 * **The hardware layer has to be replaced.** It imitates the SNES
   scanline by scanline. The GBA version has to hand tiles, sprites and scroll values
   straight to the GBA's own video chip.

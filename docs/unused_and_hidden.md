@@ -353,6 +353,9 @@ full list is.
 * Endings: an ending sprite frame that is never selected (`$04:E957`, copy
   `$00:D157`), an unreferenced graphics-queue routine (`$04:DDC3`) and a flipped
   2×2 draw routine (`$04:F6A4`, copy `$00:DEA4`).
+* Lost Levels `$0D:B218` (3 bytes, USA): friction for Luigi (`$B4`, `$68`, `$A0`; Mario has
+  `$E4`, `$98`, `$D0`). It follows Luigi's jump tables, but the USA version gives both brothers Mario's
+  friction. The European version has its own copy at `$0D:B248`, with other values, and uses it.
 * Lost Levels `$0D:9A77` (607 bytes): an old continue/game-over screen and a
   routine that swaps NES-style player physics, with their tables; `$0E:C610` (20
   bytes): a halfway-page patch, next to a halfway table (`$0D:9F64`) whose entries
@@ -1008,6 +1011,8 @@ are from the naming pass's reading of the code.
 
 * **Screen overscan:** the EUR shell, SMB1, Lost Levels and SMW init routines write `$04`
   to `$2133` (overscan on); USA writes 0.
+* **Luigi's friction (Lost Levels):** the EUR version reads his own values (`$0D:B248`); the USA version
+  reads Mario's for both and leaves its Luigi values unused.
 * **SMB1 / Lost Levels status bar:** EUR builds the status bar in a 35-byte stripe template
   at `$1620`, patches the digits into it (`SMB1_CopyDigitsToStatusStripe`, EUR `$03:9CF3`)
   and uploads it by DMA (`SMB1_UploadStatusStripe`, EUR `$03:9D6A`); USA writes each

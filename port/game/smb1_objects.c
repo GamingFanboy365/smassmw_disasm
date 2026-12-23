@@ -1,12 +1,41 @@
 /* Super Mario Bros. / The Lost Levels: positions, movement, collisions and sprites. */
 #include "smb1.h"
 
-#define TABLES(game, first_hidden, last_hidden) { first_hidden, last_hidden, \
-    AT_##game##_GetBlockBufferAddr_Temp06Table, AT_##game##_GetBlockBufferAddr_Temp07Table, \
-    AT_##game##_BlockBufferXAdder, AT_##game##_BlockBufferYAdder, AT_##game##_BoundBoxCtrlData, \
-    AT_##game##_GetPlayerAnimSpeed_070CTable, \
-    AT_##game##_InitEnemyObject, AT_##game##_CheckFrenzyBuffer, AT_##game##_HandleGroupEnemies }
-const struct Smb1Tables smb1_tables = TABLES(SMB1, 0x62, 0x63), smbll_tables = TABLES(SMBLL, 0x5C, 0x61);
+#define TABLES(game, luigi, ...) { __VA_ARGS__, \
+    .block_rows_low = AT_##game##_GetBlockBufferAddr_Temp06Table, \
+    .block_rows_high = AT_##game##_GetBlockBufferAddr_Temp07Table, \
+    .probe_x = AT_##game##_BlockBufferXAdder, .probe_y = AT_##game##_BlockBufferYAdder, \
+    .box_shapes = AT_##game##_BoundBoxCtrlData, .animation_speed = AT_##game##_GetPlayerAnimSpeed_070CTable, \
+    .max_speed_left = AT_##game##_MaxLeftXSpdData, .max_speed_right = AT_##game##_MaxRightXSpdData, \
+    .friction = AT_##game##_FrictionData, .friction_luigi = AT_##game##_##luigi, \
+    .level_probes = AT_##game##_PlayerBGCollision_EBTable, .highest_y = AT_##game##_PlayerBGCollision_PlayerYLimit, \
+    .solid_blocks = AT_##game##_CheckForSolidMTiles_Limit, .climb_blocks = AT_##game##_CheckForClimbMTiles_Limit, \
+    .exit_time = AT_##game##_PlayerBGCollision_06DETable, \
+    .player_tiles = AT_##game##_PlayerGraphicsTable, .player_tiles_right = AT_##game##_DrawPlayerLoop_Table, \
+    .score_values = AT_##game##_FloateyNumScore, .score_tiles = AT_##game##_FloateyNumTiles, \
+    .score_tiles_right = AT_##game##_FloateyNumbersRoutine_OAMTable, \
+    .cannon_odds = AT_##game##_ProcessCannons_Table, .hit_effect_sprites = AT_##game##_ProcessHitEffects_Index, \
+    .init_enemy = AT_##game##_InitEnemyObject, .enemy_group = AT_##game##_HandleGroupEnemies, \
+    .run_enemy = AT_##game##_RunEnemyObjectsCore, .read_list = AT_##game##_ProcLoopCommand, \
+    .take_coin = AT_##game##_HandleCoinMetatile, .touch_axe = AT_##game##_HandleAxeMetatile, \
+    .climb = AT_##game##_HandleClimbing, .stop_player = AT_##game##_ImpedePlayerMove, \
+    .hit_block = AT_##game##_PlayerHeadCollision, .land_on_spring = AT_##game##_ChkForLandJumpSpring, \
+    .enter_pipe = AT_##game##_HandlePipeEntry, .add_to_score = AT_##game##_AddToScore, \
+    .erase_far_enemy = AT_##game##_OffscreenBoundsCheck, .run_bullet = AT_##game##_BulletBillHandler, \
+    .run_hammer = AT_##game##_ProcHammerObj, .misc_box = AT_##game##_GetMiscBoundBox, \
+    .draw_misc = AT_##game##_DrawMiscObject, .replace_block = AT_##game##_ReplaceBlockMetatile, \
+    .hit_effect = {AT_##game##_DrawHitEffectFrame0, AT_##game##_DrawHitEffectFrame1, AT_##game##_DrawHitEffectFrame2}, \
+    .injure = AT_##game##_ForceInjury, .add_digits = AT_##game##_DigitsMathRoutine, \
+    .print_digits = AT_##game##_PrintStatusBarNumbers }
+/* The same level blocks have other numbers in the two games. */
+const struct Smb1Tables smb1_tables = TABLES(SMB1, FrictionData,
+    .first_hidden_block = 0x62, .last_hidden_block = 0x63,
+    .block = {.coin = 0xE9, .axe = 0xFD, .pipe_side_1 = 0x76, .pipe_side_2 = 0x23, .vine = 0x2A,
+              .half_pipe_1 = 0x20, .half_pipe_2 = 0x75, .spring_first = 0x6F, .spring_last = 0x70});
+const struct Smb1Tables smbll_tables = TABLES(SMBLL, FrictionDataLuigi,
+    .first_hidden_block = 0x5C, .last_hidden_block = 0x61,
+    .block = {.coin = 0xEA, .axe = 0xFE, .pipe_side_1 = 0x77, .pipe_side_2 = 0x28, .vine = 0x2F,
+              .half_pipe_1 = 0x25, .half_pipe_2 = 0x76, .spring_first = 0x6E, .spring_last = 0x6F});
 const struct Smb1Tables *tables;
 
 /* ---------------------------------------------------------------- where on the screen? */
@@ -296,6 +325,44 @@ void merge_buttons(int bytes)
 }
 
 /* ================================================================ glue */
+
+BOTH_GAMES(GetPlayerOffscreenBits, RTS, 2800)
+{
+    find_hidden_parts(0, 0);
+    c->X = slot; c->Y = 0;
+    return DONE;
+}
+
+BOTH_GAMES(GetEnemyOffscreenBits, RTS, 2850)
+{
+    find_hidden_parts(c->X + 1, 1);
+    c->X = slot; c->Y = 1;
+    return DONE;
+}
+
+BOTH_GAMES(RelativePlayerPosition, RTS, 900)
+{
+    find_screen_position(0, 0);
+    c->X = slot; c->Y = 0;
+    return DONE;
+}
+
+BOTH_GAMES(RelativeEnemyPosition, RTS, 980)
+{
+    scratch(0) = (u8)c->X;
+    find_screen_position(c->X + 1, 1);
+    c->A = word(0x0E87 + 2);
+    c->X = slot; c->Y = 1;
+    return DONE;
+}
+
+BOTH_GAMES(MoveEnemyHorizontally, RTS, 900)
+{
+    u32 v = move_sideways(c->X + 1);
+    set_a(c, v);
+    c->X = slot;
+    return DONE;
+}
 
 BOTH_GAMES(GetXOffscreenBits, RTS, 1080)
 {

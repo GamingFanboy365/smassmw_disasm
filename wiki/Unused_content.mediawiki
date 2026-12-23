@@ -286,6 +286,8 @@ The last classification pass found more code and data that nothing reaches. Each
 |-
 | Super Mario Bros. || <code>$05:D1F6</code> (Lost Levels copy <code>$0F:DFF1</code>) || A world/level select nothing calls: joypad bits step the world (1–8) and level (1–4) and redraw both numbers. Read from the code, not run.
 |-
+| The Lost Levels || <code>$0D:B218</code> (USA) || Friction for Luigi (<code>$B4</code>, <code>$68</code>, <code>$A0</code>). The USA version gives both brothers Mario's friction; the European version has other values at <code>$0D:B248</code> and uses them.
+|-
 | The Lost Levels || <code>$0D:9A77</code> || An old continue/game-over screen and a routine that swaps NES-style player physics, with their tables (607 bytes).
 |-
 | Super Mario Bros. 2 || <code>$13:8D74</code> || A level select nothing calls: two buttons step the level within a world and the world (1–7), then redraw the digits.

@@ -25,6 +25,10 @@
 typedef int8_t s8;
 extern u8 sram[0x2000];
 void spend_time(Cpu *c, u32 cycles);        /* port/core/snes.c */
+/* Runs a routine that is not rewritten yet, up to its RTS or its RTL.  Its arguments go into c before.
+ * No interrupts meanwhile, so it must not touch the hardware. */
+void call_near(Cpu *c, u32 routine);
+void call_far(Cpu *c, u32 routine);
 
 enum { DONE = 0, GENERATED = 1 };
 
