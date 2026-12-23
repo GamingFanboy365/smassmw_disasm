@@ -18,7 +18,7 @@ REGIONS := usa eur
 SHA1_usa := d245e41a2b590f7d63666b0772cbddfb26f254a2
 SHA1_eur := be560f0a8de05e432b34be768198ef3defb13cb6
 
-.PHONY: all $(REGIONS) disasm progress clean check emu
+.PHONY: all $(REGIONS) disasm progress clean check emu port port-check
 
 all: $(REGIONS)
 
@@ -58,3 +58,16 @@ check: all
 
 clean:
 	rm -f build/smas_smw_usa.sfc build/smas_smw_eur.sfc
+
+# Native port (docs/ports.md): generate the C code from the trace and build it.
+PORT_REGION ?= usa
+port: build/$(PORT_REGION)/trace.pkl
+	$(PYTHON) -m tools.port.gen $(PORT_REGION)
+	$(MAKE) -C port REGION=$(PORT_REGION)
+
+build/%/trace.pkl:
+	$(PYTHON) -m tools.disasm $*
+
+# Compare the port with the original ROM, frame by frame (needs `make emu`).
+port-check:
+	$(PYTHON) -m tools.port.compare $(PORT_REGION) --script smb1

@@ -1,0 +1,34 @@
+/* The console around the generated code. */
+#ifndef PORT_SNES_H
+#define PORT_SNES_H
+#include "cpu.h"
+
+/* Joypad bits, as the console returns them: high byte then low byte. */
+enum { JOY_R = 0x10, JOY_L = 0x20, JOY_X = 0x40, JOY_A = 0x80, JOY_RIGHT = 0x100,
+       JOY_LEFT = 0x200, JOY_DOWN = 0x400, JOY_UP = 0x800, JOY_START = 0x1000,
+       JOY_SELECT = 0x2000, JOY_Y = 0x4000, JOY_B = 0x8000 };
+
+typedef struct {
+    u8 reg[0x40];              /* last value written to $2100-$213F */
+    u8 vram[0x10000], cgram[0x200], oam[0x220];
+} Ppu;
+extern Ppu ppu;
+extern u8 sram[0x2000];
+extern Cpu cpu;
+
+/* rom: headerless LoROM image, kept by reference.  Returns 0 when it is fine. */
+int snes_init(const u8 *rom, u32 size, int pal);
+void snes_reset(void);
+/* Runs to the start of the next vertical blank.  Returns 0, or -1 when the
+   game went somewhere that is not in the disassembly (see snes_error()). */
+int snes_frame(u16 joy1, u16 joy2);
+const char *snes_error(void);
+
+/* Sound CPU, spc700.c */
+void apu_reset(void);
+void apu_run(u64 master_cycles);
+u32 apu_read(u32 port);
+void apu_write(u32 port, u32 v);
+extern int apu_pal;
+extern u8 apu_ram[0x10000];
+#endif

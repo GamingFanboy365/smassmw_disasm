@@ -1,0 +1,32 @@
+/* CPU state and memory access shared by the runtime and the generated code. */
+#ifndef PORT_CPU_H
+#define PORT_CPU_H
+#include <stdint.h>
+
+typedef uint32_t u32;
+typedef uint16_t u16;
+typedef uint8_t u8;
+typedef uint64_t u64;
+
+typedef struct Cpu {
+    u32 A, X, Y, D, S;
+    u32 DB;              /* data bank << 16 */
+    u32 pc;              /* 24-bit address of the next instruction */
+    u32 Z, N, V, CF, I;  /* Z holds a value that is 0 when the flag is set */
+    u32 mx;              /* bit 1: 8-bit A, bit 0: 8-bit X/Y */
+    u64 cyc;             /* CPU time in master cycles, see snes.c */
+    u64 next;            /* time at which the main loop needs control again */
+} Cpu;
+
+typedef struct { void (*fn)(Cpu *); const char *name; } Routine;
+/* mx: register widths the code was translated for (as Cpu.mx).
+   need: which of them it relies on before setting them itself. */
+typedef struct { u32 pc; u16 routine; u8 mx, need; } Entry;
+extern const Routine routines[];
+extern const Entry entries[];
+extern const unsigned num_entries;
+
+extern u8 wram[0x20000];
+u32 mem_read(u32 a);
+void mem_write(u32 a, u32 v);
+#endif
