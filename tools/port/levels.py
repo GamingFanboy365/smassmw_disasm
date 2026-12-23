@@ -16,12 +16,16 @@ with the start a few frames later.  A real fault would show every time.
 "few" are levels with equal memory where at most ten pictures differ.  The usual reason:
 the game rewrites a scroll or window table while the picture is being drawn, and which
 line gets the new value depends on a few microseconds.
+
+"crash" are test combinations that no real game reaches or that need something set up
+first: the original, too, jumps to the same address outside its program.
 """
 
 import argparse
 import ctypes as C
 import os
 import random
+import re
 import sys
 import time
 
@@ -149,6 +153,21 @@ def start(game):
 SHIELD = {"smb3": {0x553: 0xE0}, "smw": {0x1497: 0x40}}
 
 
+def original_crashes(emu, err, buttons):
+    """Whether the emulator, too, goes to the address where the port found no code.
+
+    Only asked about addresses in low memory, which hold no program: there the
+    original runs whatever bytes it finds."""
+    m = re.match(r"\$([0-9A-F]{6}) is not a known entry point", err)
+    if not m or int(m[1], 16) & 0x408000:
+        return False
+    pc, seen = int(m[1], 16), emu.log_array()[:, 0].tolist()
+    for _ in range(3):
+        emu.step(buttons or 0)
+        seen += emu.log_array()[:, 0].tolist()
+    return pc in seen
+
+
 def play(pair, region, game, name, level, frames, delay, save):
     """One level on the forked pair.  Returns (picture counts, first difference, note)."""
     hold = patch(pair, region, game, level)
@@ -164,6 +183,8 @@ def play(pair, region, game, name, level, frames, delay, save):
     frame = np.ctypeslib.as_array((C.c_uint16 * 256 * 240).in_dll(port.lib, "ppu_frame"))
     (ew, pw, _), (ev, pv, _) = pair.view["wram"], pair.view["vram"]
     same = wrong = apart = tail = line = 0
+    emu.watch(0x7E0000, 0x7E1FFF, kind="x", brk=False)      # and its mirrors: see original_crashes()
+    emu.log_start(1 << 16)
     first, before = None, True
     for f, k in enumerate(seq):
         poke = SHIELD.get(game, {}) if f >= loaded else hold if game != "smb2" or f == loaded - 10 else {}
@@ -171,7 +192,9 @@ def play(pair, region, game, name, level, frames, delay, save):
             emu.wram[a] = port.wram[a] = v
         err = pair.step(k)
         if err:
-            return same, wrong, apart, f, "STOPPED: " + err
+            return same, wrong, apart, f, ("the original crashes too: " if original_crashes(emu, err, k)
+                                           else "STOPPED: ") + err
+        emu.log_array()                         # forget this frame
         h = port.lib.ppu_height()
         a = emulator_picture(emu)
         a, b = a[(a.shape[0] - h + 1) // 2:][:h], frame[:h]
@@ -249,6 +272,7 @@ def main():
                     bad = 2 if note.startswith("STOP") else 1 if wrong > FEW or note.startswith("memory") else 0
                     if bad == 2 or not bad or t == RETRIES:
                         text = "%s%s: %d pictures identical, %d different%s, %d not in step%s%s" % (
+                            "crash " if note.startswith("the orig") else
                             "few  " if wrong and not bad else ("ok   ", "LOOK ", "STOP ")[bad], name, same, wrong,
                             " (first at %s)" % first if wrong else "", apart,
                             "; " + note if note else "", "; try %d" % (t + 1) if t else "")
@@ -268,13 +292,15 @@ def main():
     os.close(w)
     with os.fdopen(r) as fh:
         lines = sorted(fh)
-    count = {k: sum(x.startswith(k) for x in lines) for k in ("ok", "few", "LOOK", "STOP")}
+    count = {k: sum(x.startswith(k) for x in lines) for k in ("ok", "few", "crash", "LOOK", "STOP")}
     if args.save or args.only:
         print("".join(lines), end="")
     else:
         print("".join(x for x in lines if x[:2] != "ok"), end="")
-    print("%s %s part %s: %d levels: %d match, %d but for a few pictures, %d to look at, %d stopped (%.0f s)" % (
-        args.region, args.game, args.part, len(todo), count["ok"], count["few"], count["LOOK"], count["STOP"], time.time() - began))
+    print("%s %s part %s: %d levels: %d match, %d but for a few pictures, "
+          "%d where the original crashes too, %d to look at, %d stopped (%.0f s)" % (
+        args.region, args.game, args.part, len(todo), count["ok"], count["few"], count["crash"],
+        count["LOOK"], count["STOP"], time.time() - began))
     sys.exit(count["STOP"] > 0)
 
 
