@@ -27,6 +27,8 @@ bus cycles, so that events happen where they do on the console.
 """
 
 import collections
+import copy
+import io
 import os
 import pickle
 import sys
@@ -220,8 +222,10 @@ def translate(i, jump):
     }
     if n in simple:
         return simple[n]
-    if n in ("PEA", "PER"):
-        return "push16(%d);" % (o & 0xFFFF)
+    if n == "PEA":
+        return "push16(%d);" % o
+    if n == "PER":                      # an address relative to the next instruction
+        return "push16(%d);" % (snes(i) + 3 + o & 0xFFFF)
     if n == "PEI":
         return "push16(rd16z(%s));" % address_dp(o)
     if n in ("MVN", "MVP"):
@@ -292,6 +296,119 @@ def widths_needed(insns):
     return need
 
 
+def flags(i):
+    return (2 if i.m else 0) | (1 if i.x else 0)
+
+
+def varying_widths(insns, tables, heads):
+    """Shared routines can run with different register widths, and some return
+    with other widths than they were called with.  Follows every routine from
+    each set of widths it is entered with, through calls, returns and PHP/PLP.
+    Returns, by address, the flags (2: A, 1: X/Y) that can differ from the ones
+    in the disassembly there.  It may name some that never do: the code for
+    those is slower, not wrong."""
+    vary = collections.defaultdict(int)
+    exits = collections.defaultdict(set)        # (routine, widths) -> widths on return
+    users = collections.defaultdict(set)        # (routine, widths) -> who called it so
+    static = {p: flags(i) for p, i in insns.items()}
+    seen = set()
+
+    def dispatched(p, i):
+        """Targets of a jump table used by this instruction."""
+        if i.mode == "absindx":
+            t = tables.get(i.k << 15 | i.operand & 0x7FFF)
+        else:
+            t = tables.get(p + i.size) if i.mnem in ("JSL", "JSR", "JML", "JMP") else None
+        return [x for x in t.targets if x in insns] if t else []
+
+    def explore(key):
+        """One routine, entered with the given widths."""
+        found = set()
+        todo, done = [(key[0], key[1], ())], set()
+
+        def call(t, mx):
+            k = (t, mx)
+            users[k].add(key)
+            if k not in seen:
+                seen.add(k)
+                work.append(k)
+            return exits[k]
+
+        while todo:
+            state = todo.pop()
+            p, mx, saved = state
+            if state in done or p not in insns:
+                continue
+            done.add(state)
+            i = insns[p]
+            vary[p] |= mx ^ static[p]
+            if (mx ^ static[p]) & {"immm": 2, "immx": 1}.get(i.mode, 0):
+                continue            # the operand would have another length: can't happen
+            n, q = i.mnem, p + i.size
+            if n in ("RTS", "RTL"):
+                found.add(mx)
+            elif n in CALL:
+                table = dispatched(p, i)
+                if table and i.mode != "absindx":       # jump engine: does not come back here
+                    todo += [(t, static[t], saved) for t in table]
+                    continue
+                for t in table if i.mode == "absindx" else [i.target]:
+                    if t in insns:
+                        todo += [(q, out, saved) for out in call(t, mx)]
+            else:
+                if n == "SEP":
+                    mx |= i.operand >> 4 & 3
+                elif n == "REP":
+                    mx &= ~(i.operand >> 4) & 3
+                elif n == "PHP" and len(saved) < 4:
+                    saved += (mx,)
+                elif n == "PLP":
+                    mx, saved = (saved[-1], saved[:-1]) if saved else (static.get(q, mx), ())
+                if i.target is not None:
+                    todo.append((i.target, mx, saved))
+                if n not in STOP:
+                    todo.append((q, mx, saved))
+                elif i.target is None:
+                    engine = i.mode != "absindx"
+                    todo += [(t, static[t] if engine else mx, saved) for t in dispatched(p, i)]
+        if not found <= exits[key]:
+            exits[key] |= found
+            work.extend(users[key])
+
+    work = [(h, static[h]) for h in heads]
+    seen.update(work)
+    while work:
+        explore(work.pop())
+    return vary
+
+
+def either_width(i, bits, jump):
+    """C for an instruction whose width is looked up when it runs."""
+    if i.mode in ("immm", "immx"):      # expected never to differ: stop if it does
+        return "if((c->mx^%d)&%d){SAVE bad_width(c,%d);return;}" % (flags(i), bits, snes(i)) \
+            + translate(i, jump)
+    arms = []
+    for narrow in (True, False):
+        j = copy.copy(i)
+        if bits & 2:
+            j.m = narrow
+        if bits & 1:
+            j.x = narrow
+        arms.append("c->cyc+=%d;" % (cycles(j) - cycles(i)) + page_cross(j) + translate(j, jump))
+    return "if(c->mx&%d){%s}else{%s}" % (bits, *arms)
+
+
+def write(folder, name, text):
+    """Leaves an unchanged file alone, so that make has nothing to redo."""
+    path = os.path.join(folder, name)
+    if os.path.exists(path):
+        with open(path) as fh:
+            if fh.read() == text:
+                return
+    with open(path, "w") as fh:
+        fh.write(text)
+
+
 def main():
     region = sys.argv[1] if len(sys.argv) > 1 else "usa"
     with open(os.path.join(ROOT, "build", region, "trace.pkl"), "rb") as fh:
@@ -302,9 +419,6 @@ def main():
     heads |= {p for p in (0,) if p in insns}
     out = os.path.join(ROOT, "build", "port", region)
     os.makedirs(out, exist_ok=True)
-    for f in os.listdir(out):
-        if f.endswith((".c", ".h")):
-            os.remove(os.path.join(out, f))
 
     # Code no routine leads to directly starts a function of its own.
     order = sorted(insns)
@@ -368,6 +482,8 @@ def main():
         for p in entries[h]:
             owner.setdefault(p, h)
 
+    need = widths_needed(insns)
+    vary = varying_widths(insns, d["tracer"].tables, body)
     funcs = sorted(body)
     index = {h: n for n, h in enumerate(funcs)}
     texts = {}
@@ -405,7 +521,16 @@ def main():
             if p in checks[h]:
                 o.append("if(c->cyc>=c->next&&c->pc!=%d){c->pc=%d;goto out;}" % (snes(i), snes(i)))
             pend += cycles(i)
-            code = page_cross(i) + translate(i, jump)
+            uses = 1 if i.mnem in XY else 2 if i.mnem in M_USERS else 0
+            if i.mode in ("absx", "absy", "dpindy"):
+                uses |= 1                       # for the timing
+            uses &= vary[p]
+            if uses:
+                if uses == 3:
+                    raise SystemExit("%06X: both widths depend on the caller" % snes(i))
+                code = either_width(i, uses, jump)
+            else:
+                code = page_cross(i) + translate(i, jump)
             # Time must be up to date before control or hardware can see it.
             sees = i.mnem in STOP or i.mnem in CALL or i.mnem in COND or i.mnem in ("MVN", "MVP") \
                 or address(i) is not None and i.mode not in ("dp", "dpx", "dpy", "sr")
@@ -428,7 +553,6 @@ def main():
         o.append("out:SAVE}\n")
         texts[h] = ("\n".join(o), len(cur))
 
-    need = widths_needed(insns)
     files = []
     for part, banks in PARTS:
         banks = set(banks)
@@ -437,8 +561,7 @@ def main():
         for h in mine + [None]:
             if h is None or size + texts[h][1] > CHUNK and batch:
                 files.append("%s_%02d.c" % (part, num))
-                with open(os.path.join(out, files[-1]), "w") as fh:
-                    fh.write('#include "gen.h"\n' + "".join(batch))
+                write(out, files[-1], '#include "gen.h"\n' + "".join(batch))
                 batch, size, num = [], 0, num + 1
             if h is not None:
                 batch.append(texts[h][0])
@@ -446,7 +569,7 @@ def main():
     missing = [h for h in funcs if not any(h >> 15 in set(b) for _, b in PARTS)]
     if missing:
         raise SystemExit("banks without a part: %s" % sorted({h >> 15 for h in missing}))
-    with open(os.path.join(out, "table.c"), "w") as fh:
+    with io.StringIO() as fh:
         fh.write('#include "gen.h"\n')
         fh.writelines("void %s(Cpu*);\n" % name[h] for h in funcs)
         fh.write("const Routine routines[]={\n")
@@ -456,9 +579,13 @@ def main():
         for p in sorted(owner):
             i = insns[p]
             fh.write("{%d,%d,%d,%d},\n" % (snes(i), index[owner[p]],
-                                                (2 if i.m else 0) | (1 if i.x else 0), need[p]))
+                                                flags(i), need[p] & ~vary[p]))
             n += 1
         fh.write("};\nconst unsigned num_entries=%d;\n" % n)
+        write(out, "table.c", fh.getvalue())
+    for f in os.listdir(out):                   # left by an older version
+        if f.endswith(".c") and f not in files + ["table.c"]:
+            os.remove(os.path.join(out, f))
     print("%s: %d functions, %d instructions, %d entry points, %d files"
           % (region, len(funcs), len(insns), n, len(files) + 1))
 

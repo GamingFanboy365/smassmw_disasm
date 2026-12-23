@@ -20,3 +20,12 @@ $(OBJ)/core_%.o: core/%.c core/cpu.h core/gen.h core/snes.h | $(OBJ)
 
 $(OBJ):
 	mkdir -p $@
+
+# The playable program; needs SDL 2.
+app: ../build/port/smas-$(REGION)
+
+../build/port/smas-$(REGION): $(OBJS) $(OBJ)/desktop_main.o
+	$(CC) -o $@ $^ $$(sdl2-config --libs)
+
+$(OBJ)/desktop_main.o: desktop/main.c core/cpu.h core/snes.h | $(OBJ)
+	$(CC) -O2 -std=gnu11 -Wall -Wextra -Icore $$(sdl2-config --cflags) $(if $(filter eur,$(REGION)),-DREGION_EUR) -c -o $@ $<

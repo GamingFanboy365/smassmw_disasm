@@ -1,26 +1,65 @@
 # Native port
 
-Work in progress, stage 2 of [the port plan](../docs/ports.md): the games' code
-runs natively and is checked against a real SNES emulator, draw
-their picture, but there is no window or sound yet, so it can't be played. The first target is Linux, with
-Linux Mint 20 (Ubuntu 20.04 base) as the reference system.
+All five games run natively on Linux in a window, with keyboard or gamepad and
+save files. **There is no sound yet** (stage 4 of [the port plan](../docs/ports.md)).
+The reference system is Linux Mint 20 (Ubuntu 20.04 base).
+
+## Playing
+
+Install the tools:
+
+```bash
+sudo apt install build-essential git python3 python3-numpy libsdl2-dev
+```
+
+Put your own `baserom_usa.sfc` in the repository's root folder
+([main README](../README.md)) and build the program:
+
+```bash
+make app
+```
+
+Start it from the same folder:
+
+```bash
+./build/port/smas-usa
+```
+
+It takes the path of the ROM as an optional argument. For the European version
+use `baserom_eur.sfc`, `make app PORT_REGION=eur` and `./build/port/smas-eur`.
+The program contains code made from your ROM, so don't pass it on.
+
+| SNES | Keyboard | Gamepad |
+|---|---|---|
+| directions | arrow keys | D-pad or left stick |
+| B, A | Z, X | bottom, right button |
+| Y, X | A, S | left, top button |
+| L, R | Q, W | shoulder buttons |
+| Start, Select | Return, right Shift | Start, Back |
+
+| Key | |
+|---|---|
+| P | pause |
+| Tab (hold) | fast forward |
+| F10 | pixels as wide as on a television |
+| F11 | full screen |
+| Esc | quit |
+
+The second gamepad is player 2. The keyboard can be changed in
+`~/.config/smas-smw/keys.cfg`, which is written on the first start. Saves are in
+`~/.local/share/smas-smw/`, one file per region: 8 KB of plain save RAM.
+They are written within half a second of the game saving, and on quitting. The
+game stops while its window is in the background.
+
+## How it works
 
 `tools/port/gen.py` turns the disassembly's trace into C. That C is derived from
 the ROM, so it is made on your machine (in `build/port/`) and never committed.
 `port/core/` is written by hand: the memory map, DMA, timers and interrupts
-(`snes.c`), the picture (`ppu.c`), and the sound CPU (`spc700.c`). None of it comes from another project.
+(`snes.c`), the picture (`ppu.c`), and the sound CPU (`spc700.c`).
+`port/desktop/main.c` is the program around it. None of it comes from another project.
 
-On Mint 20, install the tools first:
-
-```bash
-sudo apt install build-essential git python3 python3-numpy
-```
-
-Then, with `baserom_usa.sfc` in the repository's root folder:
-
-```bash
-make port          # needs the ROM, see the main README
-```
+## Checking it against an emulator
 
 ```bash
 make emu           # once: the emulator used for comparison
@@ -34,4 +73,6 @@ make port-check    # play the same input on both, compare memory every frame
 python3 -m tools.port.picture usa smb1    # the same for the picture, pixel by pixel
 ```
 
-`make port PORT_REGION=eur` builds the European version.
+```bash
+python3 -m tools.port.fuzz usa smw        # random play, to find anything that stops the port
+```

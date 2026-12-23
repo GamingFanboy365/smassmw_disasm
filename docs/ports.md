@@ -4,9 +4,9 @@ Goal: *Super Mario All-Stars + Super Mario World* as a native program on other
 platforms, all five games and the game-select shell, built from this
 disassembly. A player supplies their own ROM; no port ships game data.
 
-**Status: stage 2 works.** All five games and the shell run natively on Linux and
-draw their picture, in both versions. There is no window or sound yet, so nothing
-is playable yet.
+**Status: stage 3 works.** All five games and the shell can be played natively on
+Linux, in both versions, with keyboard or gamepad and save files. There is no
+sound yet.
 How to build it: [port/README.md](../port/README.md).
 
 **First target: Linux**, with Linux Mint 20 (Ubuntu 20.04 base) as the reference
@@ -86,7 +86,7 @@ vertical blank. Each game script starts a new file, then runs and jumps for abou
 | Super Mario Bros. 2 | 4,444 of 4,592 | 4,314 of 4,592 | 0 / 0 |
 | Super Mario Bros. 3, map | 1,819 of 4,652 | 4,501 of 4,652 | 1 / 1 |
 | Super Mario Bros. 3, World 1-1 | 4,743 of 4,944 | 1,808 of 4,944 | 2 / 1 |
-| Super Mario World | 4,570 of 5,080 | 4,553 of 5,080 | 5 / 1 |
+| Super Mario World | 4,574 of 5,080 | 4,552 of 5,080 | 5 / 1 |
 | Demo | 5,984 of 6,000 | 5,989 of 6,000 | 0 / 0 |
 
 What the other frames are:
@@ -143,6 +143,35 @@ The 512-pixel modes 5 and 6 are not drawn; no test has used them. With the pictu
 the port runs about 550 frames per second on the development machine, roughly nine
 times full speed.
 
+## Stage 3 results
+
+`port/desktop/main.c` is the program (SDL 2). Tested on a virtual display:
+
+* **Speed:** 60.10 frames per second, the USA console's rate.
+* **Input:** keyboard, and a simulated gamepad. No real gamepad has been tried.
+* **Saves:** *Save & Quit* in Super Mario Bros. (both regions) and The Lost Levels
+  (USA) leaves the same save RAM as the emulator, byte for byte. A file saved in
+  World 4 is there after a restart.
+* **Bad files:** a wrong ROM or a damaged save file is refused, and the save is
+  left as it is.
+* **Ubuntu 20.04** (the base of Mint 20): compiled with GCC 9 against its packages
+  and run with its C library and SDL 2.0.10. Not tried on a real Mint machine.
+
+`tools/port/fuzz.py` plays random input in random worlds and levels. It and the
+save test found three faults that the fixed scripts had missed, all fixed:
+
+* Seven shared routines are called with different register widths, and some return
+  with another width than they were called with. One of them writes the save files,
+  so saving stopped the port. The generator now follows every
+  routine through its calls and looks the width up at run time where it can differ.
+* The width was lost across PHP/PLP, which stopped SMW at its save prompt.
+* PER pushed its raw operand instead of an address. SMW uses it whenever a block
+  changes.
+
+After the fixes: no stops in about two million frames over both regions and
+all five games. That shows nothing about whether those frames are *right*; only the
+comparisons above do.
+
 ## Stages
 
 Each stage has a test that must pass before the next one starts.
@@ -151,7 +180,7 @@ Each stage has a test that must pass before the next one starts.
 |---|---|---|
 | **1. Core** (done) | generator in `tools/`, memory map, CPU state, jump lookup, no picture or sound | the shell and SMB1 boot, and RAM matches the emulator over a scripted run, apart from the loading differences above |
 | **2. Picture** (done) | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games, apart from the timing differences above |
-| **3. Linux port** | window, keyboard and gamepad, saves, asset import from the ROM | the shell and all five games are playable, without sound |
+| **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable, without sound |
 | **4. Sound** | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** | long scripted runs of every game, EUR build | no RAM differences; every level loads |
 | **6. Readable C** | replace generated functions by hand, game by game | every replacement passes the same comparison |

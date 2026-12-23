@@ -19,6 +19,7 @@ int ppu_height(void);              /* rows in use: 224 or 239 */
 void ppu_reset(void);
 void ppu_vblank(void);
 void ppu_render_line(int line);    /* 1 is the first visible line */
+extern int ppu_draw;
 void ppu_write(u32 reg, u32 v);    /* reg: $00-$3F of $21xx */
 u32 ppu_read(u32 reg, int pal);
 void ppu_latch_counters(u32 dot, u32 line);

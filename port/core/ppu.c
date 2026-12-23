@@ -355,8 +355,11 @@ static u32 blend(u32 a, u32 b, int sub, int half)
     return out;
 }
 
+int ppu_draw = 1;                                 /* 0: leave the picture out, for speed */
+
 void ppu_render_line(int line)
 {
+    if (!ppu_draw) return;
     /* Depth of each layer by priority bit; larger is nearer. */
     static const u8 obj_depth[4] = {3, 6, 9, 12};
     static const u8 low[4][2] = {{8, 11}, {7, 10}, {2, 5}, {1, 4}};     /* modes 0 and 1 */

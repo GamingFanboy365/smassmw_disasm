@@ -20,7 +20,7 @@ static const u8 *rom;
 static u32 rom_size;
 static int is_pal, line_drawn, odd_field, lines, line, frame_done;
 static u64 line_start;
-static char error[256];
+static char error[1024];
 
 static struct {
     u8 nmitimen, wrio, mdr;
@@ -38,6 +38,9 @@ static struct Dma {
 } dma[8];
 
 /* ---------------------------------------------------------------- entries */
+#define TRAIL 12                     /* entries remembered for the error message */
+static const Entry *trail[TRAIL];
+static unsigned trail_end;
 static u16 *entry_map[256];          /* by bank, index into entries[] + 1 */
 
 static const Entry *find_entry(u32 pc)
@@ -45,6 +48,13 @@ static const Entry *find_entry(u32 pc)
     const u16 *b = entry_map[pc >> 16];
     unsigned n = b ? b[pc & 0xffff] : 0;
     return n ? &entries[n - 1] : NULL;
+}
+
+/* An instruction that should only ever run at one width met the other. */
+void bad_width(Cpu *c, u32 pc)
+{
+    c->pc = pc;
+    snprintf(error, sizeof error, "$%06X: unexpected register widths %u", pc, c->mx);
 }
 
 void bad_entry(Cpu *c)
@@ -437,7 +447,15 @@ int snes_frame(u16 joy1, u16 joy2)
                      c->pc, routines[e->routine].name, c->mx, e->mx);
             break;
         }
+        trail[trail_end++ % TRAIL] = e;
         routines[e->routine].fn(c);
+        if (error[0]) break;
+    }
+    /* Name the way here, newest first. */
+    for (unsigned n = 1; n <= TRAIL && n <= trail_end; n++) {
+        const Entry *e = trail[(trail_end - n) % TRAIL];
+        size_t used = strlen(error);
+        snprintf(error + used, sizeof error - used, "\n  after $%06X %s", e->pc, routines[e->routine].name);
     }
     return -1;
 }
@@ -460,6 +478,7 @@ void snes_reset(void)
     line_start = 0;
     lines = is_pal ? 312 : 262;
     error[0] = 0;
+    trail_end = 0;
     apu_reset();
 }
 

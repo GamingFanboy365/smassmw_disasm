@@ -4,6 +4,7 @@
 #include "cpu.h"
 
 void bad_entry(Cpu *c);
+void bad_width(Cpu *c, u32 pc);
 int block_move(Cpu *c, u32 banks, int up);
 void return_from_interrupt(Cpu *c);
 

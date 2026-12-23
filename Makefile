@@ -5,6 +5,7 @@
 #   make disasm     regenerate src/ from the ROMs + config/ annotations
 #                   (names are carried SMB1 -> Lost Levels and USA -> EUR)
 #   make progress   refresh PROGRESS.md (also done by `make disasm`)
+#   make app        build the native program (port/README.md)
 #   make emu        build the snes9x libretro core for tools/emu (docs/emulator.md)
 #
 # Base ROMs (not included, bring your own):
@@ -18,7 +19,7 @@ REGIONS := usa eur
 SHA1_usa := d245e41a2b590f7d63666b0772cbddfb26f254a2
 SHA1_eur := be560f0a8de05e432b34be768198ef3defb13cb6
 
-.PHONY: all $(REGIONS) disasm progress clean check emu port port-check
+.PHONY: all $(REGIONS) disasm progress clean check emu port app port-check
 
 all: $(REGIONS)
 
@@ -67,6 +68,11 @@ port: build/$(PORT_REGION)/trace.pkl
 
 build/%/trace.pkl:
 	$(PYTHON) -m tools.disasm $*
+
+# The playable program (needs SDL 2): build/port/smas-usa or smas-eur.
+app: build/$(PORT_REGION)/trace.pkl
+	$(PYTHON) -m tools.port.gen $(PORT_REGION)
+	$(MAKE) -C port REGION=$(PORT_REGION) app
 
 # Compare the port with the original ROM, frame by frame (needs `make emu`).
 port-check:
