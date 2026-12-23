@@ -12,6 +12,8 @@ it is kept running, to get further.
 Pictures are compared as in tools.port.picture.  A loading slip can leave a
 free-running counter one off for good, so a level that is not the same is tried again
 with the start a few frames later.  A real fault would show every time.
+The last try leaves the player unprotected: writing the protection timer from outside
+while the game is in the middle of a frame can itself cause a difference.
 
 "few" are levels with equal memory where at most ten pictures differ.  The usual reason:
 the game rewrites a scroll or window table while the picture is being drawn, and which
@@ -168,7 +170,7 @@ def original_crashes(emu, err, buttons):
     return pc in seen
 
 
-def play(pair, region, game, name, level, frames, delay, save):
+def play(pair, region, game, name, level, frames, delay, save, shield=True):
     """One level on the forked pair.  Returns (picture counts, first difference, note)."""
     hold = patch(pair, region, game, level)
     rnd = random.Random("%s %s" % (game, name))
@@ -187,7 +189,7 @@ def play(pair, region, game, name, level, frames, delay, save):
     emu.log_start(1 << 16)
     first, before = None, True
     for f, k in enumerate(seq):
-        poke = SHIELD.get(game, {}) if f >= loaded else hold if game != "smb2" or f == loaded - 10 else {}
+        poke = (SHIELD.get(game, {}) if shield else {}) if f >= loaded else hold if game != "smb2" or f == loaded - 10 else {}
         for a, v in poke.items():
             emu.wram[a] = port.wram[a] = v
         err = pair.step(k)
@@ -268,7 +270,8 @@ def main():
                 pid = os.fork()
                 if pid == 0:
                     same, wrong, apart, first, note = play(
-                        pair, args.region, args.game, name, level, args.frames, t * 7, args.save)
+                        pair, args.region, args.game, name, level, args.frames, t * 7, args.save,
+                        shield=t < RETRIES)
                     bad = 2 if note.startswith("STOP") else 1 if wrong > FEW or note.startswith("memory") else 0
                     if bad == 2 or not bad or t == RETRIES:
                         text = "%s%s: %d pictures identical, %d different%s, %d not in step%s%s" % (

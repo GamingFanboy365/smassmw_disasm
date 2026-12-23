@@ -22,8 +22,12 @@ static int is_pal, line_drawn, odd_field, lines, line, frame_done;
 static u64 line_start;
 static char error[1024];
 
+/* The last byte on the data bus: what a read from an address with nothing behind
+ * it returns.  Set by hardware reads and by long pointers (their bank byte). */
+u8 open_bus;
+
 static struct {
-    u8 nmitimen, wrio, mdr;
+    u8 nmitimen, wrio;
     u8 nmi_flag, irq_flag, nmi_pending, irq_done;
     u8 hdmaen, wrmpya;
     u16 htime, vtime, dividend, quotient, product, pad_now[2], pad[2], shift[2];
@@ -82,11 +86,11 @@ static u32 bbus_read(u32 r)
 {
     if (r == 0x37) {
         ppu_latch_counters((u32)((cpu.cyc - line_start) * 1364 / LINE / 4), (u32)line);
-        return io.mdr;
+        return open_bus;
     }
     if (r < 0x40) {
         u32 v = ppu_read(r, is_pal);
-        return v > 255 ? io.mdr : v;
+        return v > 255 ? open_bus : v;
     }
     if (r < 0x80) { apu_run(master()); return apu_read(r & 3); }
     if (r == 0x80) {
@@ -94,7 +98,7 @@ static u32 bbus_read(u32 r)
         io.wmadd = (io.wmadd + 1) & 0x1ffff;
         return v;
     }
-    return io.mdr;
+    return open_bus;
 }
 
 static void bbus_write(u32 r, u32 v)
@@ -220,7 +224,7 @@ static u32 cpu_read(u32 a)
         case 11: case 15: return d->unused;
         }
     }
-    return io.mdr;
+    return open_bus;
 }
 
 static void cpu_write(u32 a, u32 v)
@@ -285,16 +289,16 @@ u32 mem_read(u32 a)
         if (off < 0x2000) v = wram[off];
         else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
         else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
-        else v = io.mdr;
+        else v = open_bus;
     } else if (bank >= 0x70) v = sram[off & 0x1fff];
-    else v = io.mdr;
-    return io.mdr = (u8)v;
+    else v = open_bus;
+    return open_bus = (u8)v;
 }
 
 void mem_write(u32 a, u32 v)
 {
     u32 bank = a >> 16 & 0x7f, off = a & 0xffff;
-    io.mdr = (u8)v;
+    open_bus = (u8)v;
     if ((a >> 17 & 0x7f) == 0x3f) wram[a & 0x1ffff] = (u8)v;
     else if (off >= 0x8000) return;
     else if (bank < 0x40) {
@@ -466,6 +470,7 @@ void snes_reset(void)
 {
     memset(&cpu, 0, sizeof cpu);
     memset(&io, 0, sizeof io);
+    open_bus = 0;
     memset(dma, 0xff, sizeof dma);
     ppu_reset();
     for (int n = 0; n < 8; n++) dma[n].active = 0;

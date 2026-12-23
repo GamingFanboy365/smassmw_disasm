@@ -35,7 +35,8 @@ static inline u32 rd16z(u32 a)
     u32 v = mem_read(a);
     return v | mem_read((a + 1) & 0xffff) << 8;
 }
-static inline u32 rd24z(u32 a) { return rd16z(a) | rd8z((a + 2) & 0xffff) << 16; }
+extern u8 open_bus;
+static inline u32 rd24z(u32 a) { u32 v = rd16z(a); open_bus = (u8)rd8z((a + 2) & 0xffff); return v | (u32)open_bus << 16; }
 static inline void wr8z(u32 a, u32 v) { wr8(a, v); }
 static inline void wr16z(u32 a, u32 v)
 {
