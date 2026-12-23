@@ -1,86 +1,124 @@
 /* The sound CPU (SPC700), its timers and the ports to the main CPU.
  * The games upload their own sound programs; this runs them.  The boot
  * program in the console's sound CPU is replaced by boot_step(), which follows
- * the same upload protocol.  The DSP only stores its registers so far. */
+ * the same upload protocol. */
 #include <string.h>
 #include "snes.h"
 
-#define SPC_HZ 1024000
+#define SPC_HZ 1025280          /* 32040 samples a second, as snes9x has it */
+/* Cycles between this clock and the timers.  This, DSP_PHASE and port_lead()
+ * were found by comparing with snes9x: with them every sample is the same. */
+#define TIMER_PHASE 2
 #define CPU_HZ (apu_pal ? 21281370 : 21477272)
 
 int apu_pal;
 u8 apu_ram[0x10000];
-static u8 in[4], out[4], dsp[128], dsp_addr, control;
+static u8 in[4], out[4], dsp_addr, control;
 static u8 tm_target[3], tm_count[3], tm_out[3];
-static u32 tm_div[3];
 static u16 pc;
 static u8 a, x, y, sp;
 static u32 fc, fz, fn, fv, fh, fp, fb, fi;    /* flags; fz: zero when set */
 static u64 now;                               /* SPC cycles run */
 static int halted;
+static u64 chip_time;                         /* how far timers and DSP are */
+static u32 access;                            /* cycle of the instruction's next access */
+static u32 last_access;
 
-/* ---------------------------------------------------------------- boot protocol */
-static struct { int on, state; u16 dest; u8 index; } boot;
+/* ---------------------------------------------------------------- start-up */
+/* What the console's 64-byte start-up program does, one port access per step.
+ * boot_lead: as port_lead(), below. */
+enum { CLEAR, READY0, READY1, WAIT_CC, GET_DEST, GET_COMMAND, ACK_COMMAND, WAIT_0, WAIT_INDEX,
+       GET_DATA, ACK_DATA, CHECK_END };
+static const u8 boot_lead[] = {0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 3, 2};
+static struct { int on, state; } boot;
 
 static void boot_start(void)
 {
     boot.on = 1;
-    boot.state = 0;
-    memset(apu_ram, 0, 0xf0);
-    out[0] = 0xaa;
-    out[1] = 0xbb;
+    boot.state = CLEAR;
 }
 
-static void boot_command(void)
+/* Returns the cycles until the next step. */
+static int boot_step(void)
 {
-    u8 kick = in[0];
-    boot.dest = (u16)(in[2] | in[3] << 8);
-    out[0] = kick;
-    if (in[1]) boot.state = 1;
-    else {
+    u32 dest;
+    switch (boot.state) {
+    case CLEAR: memset(apu_ram, 0, 0xf0); boot.state = READY0; return 2394;
+    case READY0: out[0] = 0xaa; boot.state = READY1; return 5;
+    case READY1: out[1] = 0xbb; boot.state = WAIT_CC; return 5;
+    case WAIT_CC:
+        if (in[0] != 0xcc) return 9;
+        boot.state = GET_DEST;
+        return 11;
+    case GET_DEST: apu_ram[0] = in[2]; apu_ram[1] = in[3]; boot.state = GET_COMMAND; return 10;
+    case GET_COMMAND: a = in[0]; x = in[1]; boot.state = ACK_COMMAND; return 5;
+    case ACK_COMMAND:
+        out[0] = a;
+        if (x) { boot.state = WAIT_0; return 12; }
         boot.on = 0;
-        pc = boot.dest;
-        a = x = y = 0;
+        pc = (u16)(apu_ram[0] | apu_ram[1] << 8);
+        a = y = 0;
         sp = 0xef;
         fp = 0;
         fz = 0;
-    }
-}
-
-static int boot_step(void)
-{
-    switch (boot.state) {
-    case 0:
-        if (in[0] == 0xcc) { boot_command(); return 30; }
+        return 16;
+    case WAIT_0:
+        if (in[0]) return 7;
+        y = 0;
+        boot.state = WAIT_INDEX;
         return 5;
-    case 3:                                  /* the echo follows a little later */
-        out[0] = boot.index++;
-        boot.state = 2;
-        return 13;
-    case 1:                                  /* wait for index 0 */
-        if (in[0]) return 5;
-        boot.index = 0;
-        boot.state = 2;
-        /* fall through */
+    case WAIT_INDEX:
+        if (in[0] == y) { boot.state = GET_DATA; return 5; }
+        if ((u8)(y - in[0]) < 0x80) return 11;
+        boot.state = CHECK_END;
+        return 9;
+    case GET_DATA: a = in[1]; boot.state = ACK_DATA; return 3;
+    case ACK_DATA:
+        out[0] = y;
+        dest = (apu_ram[0] | (u32)apu_ram[1] << 8) + y;
+        apu_ram[dest & 0xffff] = a;
+        boot.state = WAIT_INDEX;
+        if (++y) return 17;
+        if (++apu_ram[1] < 0x80) return 23;
+        boot.state = CHECK_END;
+        return 21;
     default:
-        if (in[0] == boot.index) {
-            apu_ram[boot.dest++] = in[1];
-            boot.state = 3;
-            return 12;
-        }
-        if ((int8_t)(boot.index - in[0]) < 0) { boot_command(); return 30; }
-        return 11;
+        boot.state = (u8)(y - in[0]) < 0x80 ? WAIT_INDEX : GET_DEST;
+        return boot.state == WAIT_INDEX ? 7 : 5;
     }
 }
 
 /* ---------------------------------------------------------------- memory */
+static void timer_tick(int n)
+{
+    if ((control >> n & 1) && ++tm_count[n] == tm_target[n]) {
+        tm_count[n] = 0;
+        tm_out[n] = (tm_out[n] + 1) & 15;
+    }
+}
+
+/* The timers and the sound chip share the sound CPU's clock. */
+static void clock_until(u64 t)
+{
+    for (; chip_time < t; chip_time++) {
+        dsp_tick();
+        if ((chip_time + TIMER_PHASE) & 15) continue;
+        timer_tick(2);
+        if (!((chip_time + TIMER_PHASE) & 0x70)) { timer_tick(0); timer_tick(1); }
+    }
+}
+
+static void clock_to_access(void) { clock_until(now + access); }
+
 static u32 rd(u32 ad)
 {
     ad &= 0xffff;
     if (ad < 0xf0 || ad > 0xff) return apu_ram[ad];
+    if (ad == 0xf3 || ad >= 0xfd) clock_to_access();
+    access = last_access;
     switch (ad) {
     case 0xf2: return dsp_addr;
-    case 0xf3: return dsp[dsp_addr & 0x7f];
+    case 0xf3: return dsp_regs[dsp_addr & 0x7f];
     case 0xf4: case 0xf5: case 0xf6: case 0xf7: return in[ad & 3];
     case 0xf8: case 0xf9: return apu_ram[ad];
     case 0xfd: case 0xfe: case 0xff: {
@@ -100,6 +138,7 @@ static void wr(u32 ad, u32 v)
     if (ad < 0xf0 || ad > 0xff) return;
     switch (ad) {
     case 0xf1:
+        clock_to_access();
         for (int n = 0; n < 3; n++)
             if ((v >> n & 1) && !(control >> n & 1)) tm_count[n] = tm_out[n] = 0;
         if (v & 0x10) in[0] = in[1] = 0;
@@ -107,24 +146,9 @@ static void wr(u32 ad, u32 v)
         control = (u8)v;
         break;
     case 0xf2: dsp_addr = (u8)v; break;
-    case 0xf3: if (dsp_addr < 0x80) dsp[dsp_addr] = dsp_addr == 0x7c ? 0 : (u8)v; break;
+    case 0xf3: clock_to_access(); dsp_write(dsp_addr, v); break;
     case 0xf4: case 0xf5: case 0xf6: case 0xf7: out[ad & 3] = (u8)v; break;
-    case 0xfa: case 0xfb: case 0xfc: tm_target[ad - 0xfa] = (u8)v; break;
-    }
-}
-
-static void timers(u32 cycles)
-{
-    for (int n = 0; n < 3; n++) {
-        u32 period = n == 2 ? 16 : 128;
-        tm_div[n] += cycles;
-        while (tm_div[n] >= period) {
-            tm_div[n] -= period;
-            if ((control >> n & 1) && ++tm_count[n] == tm_target[n]) {
-                tm_count[n] = 0;
-                tm_out[n] = (tm_out[n] + 1) & 15;
-            }
-        }
+    case 0xfa: case 0xfb: case 0xfc: clock_to_access(); tm_target[ad - 0xfa] = (u8)v; break;
     }
 }
 
@@ -138,6 +162,26 @@ static const u8 cycles[256] = {
     3,8,4,5,3,4,3,6,2,6,4,4,5,2,4,4, 2,8,4,5,4,5,5,6,5,5,5,5,2,2,3,4,
     3,8,4,5,4,5,4,7,2,5,6,4,5,2,4,9, 2,8,4,5,5,6,6,7,4,5,5,5,2,2,6,3,
     2,8,4,5,3,4,3,6,2,4,5,3,4,3,4,3, 2,8,4,5,4,5,5,6,3,4,5,4,2,2,4,3};
+
+/* In which cycle an instruction first reads or writes data: the last one,
+ * except where it reads and writes, compares and branches, or moves a word. */
+static u32 first_access(u32 op)
+{
+    if ((op & 15) == 2 || (op & 15) == 3) return 2;
+    switch (op) {
+    case 0x09: case 0x29: case 0x49: case 0x69: case 0x89: case 0xa9:
+    case 0x19: case 0x39: case 0x59: case 0x79: case 0x99: case 0xb9:
+    case 0x0b: case 0x2b: case 0x4b: case 0x6b: case 0x8b: case 0xab:
+    case 0x1a: case 0x3a: case 0x5a: case 0x7a: case 0x9a: case 0xba:
+    case 0x2e: case 0x6e: case 0xbf: case 0xfa: return 2;
+    case 0x18: case 0x38: case 0x58: case 0x78: case 0x98: case 0xb8:
+    case 0x0c: case 0x2c: case 0x4c: case 0x6c: case 0x8c: case 0xac:
+    case 0x1b: case 0x3b: case 0x5b: case 0x7b: case 0x9b: case 0xbb:
+    case 0x0a: case 0x2a: case 0x4a: case 0x6a: case 0x8a: case 0xaa: case 0xca: case 0xea:
+    case 0x0e: case 0x4e: case 0xda: case 0xde: return 3;
+    }
+    return cycles[op] - 1u;
+}
 
 static u32 fetch(void) { return apu_ram[pc++]; }
 static u32 fetch16(void) { u32 l = fetch(); return l | fetch() << 8; }
@@ -222,6 +266,8 @@ static int step(void)
 {
     u32 op = fetch(), t, v, ad;
     int extra = 0, col = op & 0x1f, row = op >> 5;
+    access = first_access(op);
+    last_access = cycles[op] - 1u;
 
     if ((op & 15) == 1) { call(rdw(0xffde - (op >> 4) * 2)); return cycles[op]; }
     if ((op & 15) == 2) {                                   /* SET1 / CLR1 */
@@ -289,7 +335,7 @@ static int step(void)
     case 0x7a: v = rdwz(fetch()); fc = 0; a = (u8)adc(a, v & 255); y = (u8)adc(y, v >> 8); fz = a | y; break;
     case 0x9a: v = rdwz(fetch()) ^ 0xffff; fc = 1; a = (u8)adc(a, v & 255); y = (u8)adc(y, v >> 8); fz = a | y; break;
     case 0xba: v = rdwz(fetch()); a = (u8)v; y = (u8)(v >> 8); fz = v; fn = v >> 15; break;
-    case 0xda: t = fetch(); wr(dp(t), a); wr(dp(t + 1), y); break;
+    case 0xda: t = fetch(); wr(dp(t), a); access = last_access; wr(dp(t + 1), y); break;
     /* stack and calls */
     case 0x0d: pushb(psw()); break;
     case 0x2d: pushb(a); break;
@@ -371,16 +417,30 @@ static int step(void)
     return cycles[op] + extra;
 }
 
+/* How far into an instruction the ports are used: a write by the main CPU up to
+ * then still counts.  As in snes9x, that is exact for plain loads, stores and
+ * short compares (their last cycle) and the start of any other instruction. */
+static u32 port_lead(u32 op)
+{
+    switch (op) {
+    case 0xe4: case 0xe5: case 0xeb: case 0xec: case 0xf8: case 0xe9:       /* loads */
+    case 0x64: case 0x3e: case 0x7e:                                        /* compares */
+    case 0xc4: case 0xc5: case 0xcb: case 0xcc: case 0xd8: case 0xc9:       /* stores */
+        return cycles[op] - 1u;
+    }
+    return 0;
+}
+
 /* ---------------------------------------------------------------- interface */
 void apu_reset(void)
 {
     memset(apu_ram, 0, sizeof apu_ram);
     memset(in, 0, sizeof in);
-    memset(dsp, 0, sizeof dsp);
+    dsp_reset();
+    chip_time = 0;
     memset(tm_target, 0, sizeof tm_target);
     memset(tm_count, 0, sizeof tm_count);
     memset(tm_out, 0, sizeof tm_out);
-    memset(tm_div, 0, sizeof tm_div);
     control = 0x80;
     now = 0;
     halted = 0;
@@ -389,13 +449,19 @@ void apu_reset(void)
 
 void apu_run(u64 master_cycles)
 {
-    u64 until = master_cycles * SPC_HZ / CPU_HZ;
-    while (now < until) {
-        int t;
+    apu_run_to(master_cycles * SPC_HZ / CPU_HZ);
+}
+
+/* The same in the sound CPU's own cycles. */
+void apu_run_to(u64 until)
+{
+    for (;;) {
         if (!boot.on && pc == 0xffc0 && (control & 0x80)) boot_start();
-        t = boot.on ? boot_step() : halted ? 16 : step();
-        now += (u64)t;
-        timers((u32)t);
+        /* Only up to what the main CPU does next: a later access has to see it. */
+        u32 lead = boot.on ? boot_lead[boot.state] : halted ? 0 : port_lead(apu_ram[pc]);
+        if (now + lead >= until) break;
+        now += (u64)(boot.on ? boot_step() : halted ? 16 : step());
+        clock_until(now);
     }
 }
 

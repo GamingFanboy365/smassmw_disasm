@@ -129,6 +129,7 @@ class _AVInfo(C.Structure):
 
 _ENV_CB = C.CFUNCTYPE(C.c_bool, C.c_uint, C.c_void_p)
 _VIDEO_CB = C.CFUNCTYPE(None, C.c_void_p, C.c_uint, C.c_uint, C.c_size_t)
+APU_LOG = 4000000               # records of sound port writes kept
 _AUDIO_CB = C.CFUNCTYPE(None, C.c_int16, C.c_int16)
 _AUDIO_BATCH_CB = C.CFUNCTYPE(C.c_size_t, C.c_void_p, C.c_size_t)
 _POLL_CB = C.CFUNCTYPE(None)
@@ -154,7 +155,7 @@ class Hit:
 class Emulator:
     _alive = False
 
-    def __init__(self, rom, core=None, srm=None, options=None, render=True):
+    def __init__(self, rom, core=None, srm=None, options=None, render=True, audio=False):
         if Emulator._alive:
             raise RuntimeError("only one Emulator per process (the core has global state)")
         core = core or os.environ.get("SNES9X_CORE") or DEFAULT_CORE
@@ -165,6 +166,7 @@ class Emulator:
         self._optbufs = []
         self.pixel_format = PIXEL_0RGB1555
         self.render = render           # False: skip PPU rendering (faster, no screenshots)
+        self.audio = [] if audio else None  # blocks of raw 16-bit stereo samples
         self.buttons = 0               # joypad 1 mask used by the next frames
         self.buttons2 = 0              # joypad 2
         self.frame = 0                 # frames completed since load
@@ -173,7 +175,7 @@ class Emulator:
 
         self._cbs = [
             _ENV_CB(self._env), _VIDEO_CB(self._video), _AUDIO_CB(lambda l, r: None),
-            _AUDIO_BATCH_CB(lambda d, n: n), _POLL_CB(lambda: None), _STATE_CB(self._input),
+            _AUDIO_BATCH_CB(self._sound), _POLL_CB(lambda: None), _STATE_CB(self._input),
         ]
         lib.retro_set_environment(self._cbs[0])
         lib.retro_set_video_refresh(self._cbs[1])
@@ -230,6 +232,12 @@ class Emulator:
         self._h_log = g(C.c_void_p, "s9xh_log")
         self._h_log_cap = g(C.c_int32, "s9xh_log_cap")
         self._h_log_n = g(C.c_int32, "s9xh_log_n")
+        self._apu_log = None
+        if self.audio is not None:
+            self._apu_log = (C.c_uint32 * (2 * APU_LOG))()
+            g(C.c_int32, "s9xh_apu_cap").value = APU_LOG
+            g(C.c_void_p, "s9xh_apu_log").value = C.addressof(self._apu_log)
+            self._h_apu_n = g(C.c_int32, "s9xh_apu_n")
         lib.s9xh_get_regs.argtypes = [C.POINTER(C.c_uint32)]
         self._cov = None
         self._logbuf = None
@@ -249,7 +257,7 @@ class Emulator:
         if cmd == ENV_GET_AUDIO_VIDEO_ENABLE:
             if data:
                 # bit 0 video, bit 3 hard-disable audio (state is still exact)
-                C.cast(data, C.POINTER(C.c_int))[0] = (1 if self.render else 0) | 8
+                C.cast(data, C.POINTER(C.c_int))[0] = (1 if self.render else 0) | (8 if self.audio is None else 2)
             return True
         if cmd == ENV_GET_VARIABLE:
             var = C.cast(data, C.POINTER(_Variable)).contents
@@ -272,6 +280,17 @@ class Emulator:
         if data:
             self._last_video = (C.string_at(data, pitch * h), w, h, pitch, self.pixel_format)
             self.video_frame = self.frame
+
+    def _sound(self, data, n):
+        if self.audio is not None:
+            self.audio.append(C.string_at(data, n * 4))
+        return n
+
+    def apu_writes(self):
+        """With audio=True: the main CPU's writes to the sound CPU so far, as
+        (sound CPU cycles since power-on, port, value)."""
+        log = self._apu_log
+        return [(log[2 * n], log[2 * n + 1] >> 8, log[2 * n + 1] & 255) for n in range(self._h_apu_n.value)]
 
     def _input(self, port, device, index, ident):
         mask = self.buttons if port == 0 else self.buttons2 if port == 1 else 0

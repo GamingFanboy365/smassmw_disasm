@@ -38,8 +38,17 @@ const char *snes_error(void);
 /* Sound CPU, spc700.c */
 void apu_reset(void);
 void apu_run(u64 master_cycles);
+void apu_run_to(u64 sound_cycles);
 u32 apu_read(u32 port);
 void apu_write(u32 port, u32 v);
 extern int apu_pal;
 extern u8 apu_ram[0x10000];
+
+/* Sound chip, dsp.c */
+#define DSP_BUFFER 4096                  /* samples kept if nobody takes them */
+extern u8 dsp_regs[128];
+void dsp_reset(void);
+void dsp_tick(void);                     /* one of the 32 cycles of a sample */
+void dsp_write(u32 reg, u32 v);
+unsigned dsp_samples(const s16 (**data)[2]);
 #endif

@@ -1,7 +1,7 @@
 # Native port
 
-All five games run natively on Linux in a window, with keyboard or gamepad and
-save files. **There is no sound yet** (stage 4 of [the port plan](../docs/ports.md)).
+All five games run natively on Linux in a window, with sound, keyboard or gamepad,
+and save files. What is done and what is next is in [the port plan](../docs/ports.md).
 The reference system is Linux Mint 20 (Ubuntu 20.04 base).
 
 ## Playing
@@ -40,6 +40,7 @@ The program contains code made from your ROM, so don't pass it on.
 | Key | |
 |---|---|
 | P | pause |
+| M | sound off / on |
 | Tab (hold) | fast forward |
 | F10 | pixels as wide as on a television |
 | F11 | full screen |
@@ -56,7 +57,8 @@ game stops while its window is in the background.
 `tools/port/gen.py` turns the disassembly's trace into C. That C is derived from
 the ROM, so it is made on your machine (in `build/port/`) and never committed.
 `port/core/` is written by hand: the memory map, DMA, timers and interrupts
-(`snes.c`), the picture (`ppu.c`), and the sound CPU (`spc700.c`).
+(`snes.c`), the picture (`ppu.c`), the sound CPU (`spc700.c`) and the sound chip
+(`dsp.c`).
 `port/desktop/main.c` is the program around it. None of it comes from another project.
 
 ## Checking it against an emulator
@@ -71,6 +73,10 @@ make port-check    # play the same input on both, compare memory every frame
 
 ```bash
 python3 -m tools.port.picture usa smb1    # the same for the picture, pixel by pixel
+```
+
+```bash
+python3 -m tools.port.sound usa smb1      # the same for the sound, sample by sample
 ```
 
 ```bash

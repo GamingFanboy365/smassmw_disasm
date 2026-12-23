@@ -1,3 +1,47 @@
+diff --git a/apu/apu.cpp b/apu/apu.cpp
+index a4ddd8c..a00487a 100644
+--- a/apu/apu.cpp
++++ b/apu/apu.cpp
+@@ -13,6 +13,11 @@
+ #include "../display.h"
+ 
+ #include "bapu/snes/snes.hpp"
++#include "../s9xhooks.h"
++
++uint32 *s9xh_apu_log = NULL;
++int32   s9xh_apu_cap = 0, s9xh_apu_n = 0;
++uint32  s9xh_apu_clock = 0;
+ 
+ static const int APU_SAMPLE_BLOCK       = 48;
+ static const int APU_NUMERATOR_NTSC     = 15664;
+@@ -175,6 +180,11 @@ uint8 S9xAPUReadPort(int port)
+ void S9xAPUWritePort(int port, uint8 byte)
+ {
+     S9xAPUExecute();
++    if (s9xh_apu_log && s9xh_apu_n < s9xh_apu_cap)
++    {
++        s9xh_apu_log[2 * s9xh_apu_n] = s9xh_apu_clock;
++        s9xh_apu_log[2 * s9xh_apu_n++ + 1] = (port & 3) << 8 | byte;
++    }
+     SNES::cpu.port_write(port & 3, byte);
+ }
+ 
+@@ -187,6 +197,7 @@ void S9xAPUExecute(void)
+ {
+     int cycles = S9xAPUGetClock(CPU.Cycles);
+     spc::remainder = S9xAPUGetClockRemainder(CPU.Cycles);
++    s9xh_apu_clock += cycles;
+     SNES::smp.clock -= cycles;
+     SNES::smp.enter();
+ 
+@@ -218,6 +229,7 @@ void S9xResetAPU(void)
+ {
+     spc::reference_time = 0;
+     spc::remainder = 0;
++    s9xh_apu_clock = 0;
+ 
+     SNES::cpu.reset();
+     SNES::smp.power();
 diff --git a/cpuexec.cpp b/cpuexec.cpp
 index 0494810..e0fd956 100644
 --- a/cpuexec.cpp
@@ -323,10 +367,10 @@ index 9e82b5d..b74033b 100644
  };
 diff --git a/s9xhooks.h b/s9xhooks.h
 new file mode 100644
-index 0000000..aff912f
+index 0000000..e07b15c
 --- /dev/null
 +++ b/s9xhooks.h
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,92 @@
 +/* Debug hooks for the smassmw_disasm emulator harness (tools/emu).
 +   All state is plain C data that the Python frontend reads and writes with
 +   ctypes; nothing here runs unless s9xh_on is nonzero. */
@@ -367,6 +411,11 @@ index 0000000..aff912f
 +extern uint32  s9xh_cur_pc;       /* PB:PC of the instruction being executed */
 +extern uint32 *s9xh_log;          /* NULL or room for s9xh_log_cap records of 4 uint32 */
 +extern int32   s9xh_log_cap, s9xh_log_n;
++/* Writes to the sound CPU's ports: NULL or room for s9xh_apu_cap records of
++   (sound CPU cycles since power-on, port << 8 | value). */
++extern uint32 *s9xh_apu_log;
++extern int32   s9xh_apu_cap, s9xh_apu_n;
++extern uint32  s9xh_apu_clock;
 +}
 +
 +/* Fold bank mirrors: $80-$FD -> $00-$7D, low WRAM mirror -> $7E. */

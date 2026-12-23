@@ -1,4 +1,4 @@
-/* Desktop program: window, keyboard and gamepads, save files.  Uses SDL 2. */
+/* Desktop program: window, sound, keyboard and gamepads, save files.  Uses SDL 2. */
 #include <SDL.h>
 #include <errno.h>
 #include <stdarg.h>
@@ -23,6 +23,8 @@
 #endif
 #define TITLE "Super Mario All-Stars + Super Mario World"
 #define ROM_SIZE 0x280000
+#define SOUND_RATE 32040               /* samples a second the sound chip makes */
+#define SOUND_AHEAD 1600               /* samples to keep waiting: 50 ms */
 #define SAVE_CHECK 30                  /* frames between looks at the save RAM */
 
 static SDL_Window *window;
@@ -254,6 +256,48 @@ static int draw(void)
     return 0;
 }
 
+/* ---------------------------------------------------------------- sound */
+static SDL_AudioDeviceID speaker;      /* 0: no sound device, the game runs silently */
+static int muted;
+
+static void open_sound(void)
+{
+    SDL_AudioSpec want = {.freq = SOUND_RATE, .format = AUDIO_S16SYS, .channels = 2, .samples = 512};
+    if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) speaker = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
+    if (speaker) SDL_PauseAudioDevice(speaker, 0);
+    else fprintf(stderr, "No sound: %s\n", SDL_GetError());
+}
+
+static int sound_waiting(void) { return (int)(SDL_GetQueuedAudioSize(speaker) / 4); }
+
+/* Takes the frame's samples and says how many there were; they are thrown away
+ * when not wanted. */
+static int queue_sound(int wanted)
+{
+    static const s16 silence[SOUND_AHEAD][2];
+    const s16 (*data)[2];
+    int n = (int)dsp_samples(&data), made = n;
+    if (!speaker || !wanted || n <= 0) return n;
+    int waiting = sound_waiting();
+    if (waiting > SOUND_AHEAD * 4) return n;             /* the device has stopped taking it */
+    if (!waiting && n < SOUND_AHEAD) SDL_QueueAudio(speaker, silence, (Uint32)(SOUND_AHEAD - n) * 4);  /* ran dry */
+    if (!muted) SDL_QueueAudio(speaker, data, (Uint32)n * 4);
+    else for (int k; n > 0; n -= k) {
+        k = n < SOUND_AHEAD ? n : SOUND_AHEAD;
+        SDL_QueueAudio(speaker, silence, (Uint32)k * 4);
+    }
+    return made;
+}
+
+/* The sound device's clock is never quite the computer's.  Frames are made up
+ * to 1% longer or shorter to keep the same amount of sound waiting. */
+static double sound_pace(void)
+{
+    if (!speaker) return 1;
+    double off = (double)(sound_waiting() - SOUND_AHEAD) / SOUND_AHEAD;
+    return 1 + 0.01 * (off > 1 ? 1 : off);
+}
+
 /* ---------------------------------------------------------------- main */
 static void toggle_fullscreen(void)
 {
@@ -265,8 +309,8 @@ static void toggle_fullscreen(void)
 static void play(void)
 {
     Uint64 hz = SDL_GetPerformanceFrequency(), next = SDL_GetPerformanceCounter();
-    Uint64 frame_time = (Uint64)(hz / FPS);
-    int paused = 0, away = 0, frames = 0;
+    int paused = 0, away = 0, frames = 0, silent = 0;
+    double frame_time = hz / FPS;
 
     for (;;) {
         SDL_Event ev;
@@ -285,12 +329,17 @@ static void play(void)
             case SDL_SCANCODE_F11: toggle_fullscreen(); break;
             case SDL_SCANCODE_F10: wide_pixels ^= 1; set_view(texture_height); break;
             case SDL_SCANCODE_P: paused ^= 1; break;
+            case SDL_SCANCODE_M: muted ^= 1; break;
             default: break;
             }
             break;
         }
         int fast = SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB] && !paused && !away;
-        if (!paused && !away) {
+        if (silent != (paused || away)) {
+            silent ^= 1;
+            if (speaker) SDL_PauseAudioDevice(speaker, silent);
+        }
+        if (!silent) {
             for (int n = fast ? 4 : 1; n--;) {
                 ppu_draw = !n;
                 if (snes_frame(read_player(0), read_player(1))) {
@@ -298,13 +347,17 @@ static void play(void)
                     fail("The game stopped: %s", snes_error());
                     return;
                 }
+                /* When fast, one frame in four is heard.  The sound also tells how
+                 * long the frame was: some last longer while a game loads. */
+                int made = queue_sound(!n);
+                frame_time = made > 0 ? (double)hz * made / SOUND_RATE : hz / FPS;
                 if (++frames % SAVE_CHECK == 0) write_save();
             }
         }
         if (draw()) return;
 
         /* The console's own frame rate, whatever the monitor's is. */
-        next += frame_time;
+        next += (Uint64)(frame_time * (silent ? 1 : sound_pace()));
         Uint64 now = SDL_GetPerformanceCounter();
         if (now > next + hz / 10) next = now;
         while (now < next) {
@@ -322,7 +375,7 @@ int main(int argc, char **argv)
         printf("usage: %s [ROM]\n\nKeys (change them in keys.cfg):\n", argv[0]);
         for (size_t n = 0; n < BUTTONS; n++)
             printf("  %-7s %s\n", buttons[n].name, SDL_GetScancodeName(buttons[n].key));
-        printf("  P pause, Tab fast, F10 TV pixel shape, F11 full screen, Esc quit\n");
+        printf("  P pause, M mute, Tab fast, F10 TV pixel shape, F11 full screen, Esc quit\n");
         return argc > 2;
     }
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER)) {
@@ -345,6 +398,7 @@ int main(int argc, char **argv)
                               256 * 3, (IS_PAL ? 239 : 224) * 3, SDL_WINDOW_RESIZABLE);
     if (window) renderer = SDL_CreateRenderer(window, -1, 0);
     if (!renderer) { fail("Can't open the window: %s", SDL_GetError()); goto done; }
+    open_sound();
     printf("Saves: %s\nKeys:  %s\n", save_path, keys_path);
     fflush(stdout);
     play();

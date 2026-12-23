@@ -80,14 +80,14 @@ class Port:
 class Pair:
     """The emulator and the port, started alike and given the same buttons."""
 
-    def __init__(self, region, render=False, skip=None, options=None):
+    def __init__(self, region, render=False, skip=None, options=None, audio=False):
         import numpy as np
         from tools.emu import Emulator
 
         self.np = np
         path = os.path.join(ROOT, "baserom_%s.sfc" % region)
         opt = {"snes9x_region": "pal" if region == "eur" else "ntsc", **(options or {})}
-        self.emu = Emulator(path, options=opt, render=render)
+        self.emu = Emulator(path, options=opt, render=render, audio=audio)
         with open(path, "rb") as fh:
             self.port = Port(region, fh.read())
         emu, port = self.emu, self.port

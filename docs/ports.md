@@ -4,9 +4,9 @@ Goal: *Super Mario All-Stars + Super Mario World* as a native program on other
 platforms, all five games and the game-select shell, built from this
 disassembly. A player supplies their own ROM; no port ships game data.
 
-**Status: stage 3 works.** All five games and the shell can be played natively on
-Linux, in both versions, with keyboard or gamepad and save files. There is no
-sound yet.
+**Status: the games play with sound.** All five games and the shell can be played
+natively on Linux, in both versions, with sound, keyboard or gamepad, and save files.
+Still to do in stage 4: disassembling the sound programs.
 How to build it: [port/README.md](../port/README.md).
 
 **First target: Linux**, with Linux Mint 20 (Ubuntu 20.04 base) as the reference
@@ -81,13 +81,16 @@ vertical blank. Each game script starts a new file, then runs and jumps for abou
 
 | Script | USA: identical frames | EUR: identical frames | Loading slips (USA / EUR) |
 |---|---:|---:|---:|
-| Super Mario Bros. | 3,736 of 3,920 | 3,846 of 3,920 | 0 / 3 |
-| The Lost Levels | 3,842 of 3,980 | 3,901 of 3,980 | 0 / 1 |
-| Super Mario Bros. 2 | 4,444 of 4,592 | 4,314 of 4,592 | 0 / 0 |
-| Super Mario Bros. 3, map | 1,819 of 4,652 | 4,501 of 4,652 | 1 / 1 |
-| Super Mario Bros. 3, World 1-1 | 4,743 of 4,944 | 1,808 of 4,944 | 2 / 1 |
-| Super Mario World | 4,574 of 5,080 | 4,552 of 5,080 | 5 / 1 |
-| Demo | 5,984 of 6,000 | 5,989 of 6,000 | 0 / 0 |
+| Super Mario Bros. | 3,847 of 3,920 | 3,837 of 3,920 | 0 / 3 |
+| The Lost Levels | 3,936 of 3,980 | 3,932 of 3,980 | 0 / 0 |
+| Super Mario Bros. 2 | 4,524 of 4,592 | 4,532 of 4,592 | 0 / 0 |
+| Super Mario Bros. 3, map | 4,644 of 4,652 | 4,646 of 4,652 | 0 / 0 |
+| Super Mario Bros. 3, World 1-1 | 4,889 of 4,944 | 4,904 of 4,944 | 0 / 0 |
+| Super Mario World | 4,677 of 5,080 | 4,555 of 5,080 | 0 / 1 |
+| Demo | 5,988 of 6,000 | 5,989 of 6,000 | 0 / 0 |
+
+These figures, and those for the picture below, include the sound CPU timing of stage 4,
+which removed most of the loading slips.
 
 What the other frames are:
 
@@ -96,9 +99,6 @@ What the other frames are:
   a time, hence its higher count.
 * **Waiting for the sound CPU.** Each game counts how long the sound CPU takes to
   answer. The comparison counts these frames separately.
-* **SMB3** (USA map run, EUR 1-1 run). One load ends a frame early, and a free-running frame counter
-  (`$0015`) stays one off for the rest of the run. Only that counter and small effects
-  timed by it differ (in the USA run never more than 40 bytes).
 
 These are short runs near the start of each game. Long runs are stage 5.
 On the development machine the port runs about 11,400 frames per second without
@@ -108,7 +108,7 @@ Two things turned out simpler than planned: every jump goes through one address
 lookup, so stack tricks and RAM pointers need no special handling, and SMW's code
 in RAM is a single routine that hides the sprites. The sound CPU had to come
 earlier than planned, because the games wait for its answers; its instructions now
-run, but it makes no sound.
+run in the port too.
 
 ## Stage 2 results
 
@@ -121,16 +121,13 @@ compares each finished picture with the emulator's, pixel by pixel. A frame coun
 | Super Mario Bros. | **3,920 of 3,920** | 3,917 of 3,920 (3 not in step) |
 | The Lost Levels | **3,980 of 3,980** | **3,980 of 3,980** |
 | Super Mario Bros. 2 | **4,592 of 4,592** | **4,592 of 4,592** |
-| Super Mario Bros. 3, map | 2,311 of 4,652 | **4,652 of 4,652** |
-| Super Mario Bros. 3, World 1-1 | 4,943 of 4,944 | 3,018 of 4,944 |
+| Super Mario Bros. 3, map | **4,652 of 4,652** | **4,652 of 4,652** |
+| Super Mario Bros. 3, World 1-1 | 4,943 of 4,944 | **4,944 of 4,944** |
 | Super Mario World | 5,073 of 5,080 | **5,080 of 5,080** |
-| Demo | **6,000 of 6,000** | 5,999 of 6,000 (1 not in step) |
+| Demo | **6,000 of 6,000** | 5,999 of 6,000 |
 
 No difference found so far comes from the drawing itself:
 
-* **SMB3.** After a loading slip the frame counter `$0015` is one off, so the map's
-  animations change a frame apart. The same USA script with slightly
-  different button timing has no such offset, and all of its 4,624 pictures match.
 * **Round windows** (SMW's title, 7 frames of 4 to 10 pixels; SMB3's closing circle,
   1 frame). The game rewrites the window table while the screen is being drawn.
 
@@ -139,15 +136,13 @@ SMW's Mode 7 boss rooms were tested by pointing every level number at them
 match apart from the title circle and at most one frame not in step; four of the
 six were seen in Mode 7.
 
-The 512-pixel modes 5 and 6 are not drawn; no test has used them. With the picture
-the port runs about 550 frames per second on the development machine, roughly nine
-times full speed.
+The 512-pixel modes 5 and 6 are not drawn; no test has used them.
 
 ## Stage 3 results
 
 `port/desktop/main.c` is the program (SDL 2). Tested on a virtual display:
 
-* **Speed:** 60.10 frames per second, the USA console's rate.
+* **Speed:** 60.10 frames per second, the USA console's rate (the sound device sets it now, see stage 4).
 * **Input:** keyboard, and a simulated gamepad. No real gamepad has been tried.
 * **Saves:** *Save & Quit* in Super Mario Bros. (both regions) and The Lost Levels
   (USA) leaves the same save RAM as the emulator, byte for byte. A file saved in
@@ -172,6 +167,51 @@ After the fixes: no stops in about two million frames over both regions and
 all five games. That shows nothing about whether those frames are *right*; only the
 comparisons above do.
 
+## Stage 4 results so far
+
+`port/core/spc700.c` runs the games' own sound programs and `port/core/dsp.c` is the
+sound chip (S-DSP). The chip was written from the hardware description in
+[fullsnes](https://problemkaputt.de/fullsnes.htm), not from an emulator's code.
+
+`python3 -m tools.port.sound` records every command the game sends to the sound CPU in
+snes9x, gives the port's sound side the same commands at the same times, and compares
+each sample. **All 14 runs (seven scripts, both regions) are identical**, about 39
+million samples, or 20 minutes of sound.
+
+With the whole port running (`--whole`), its main CPU sends the commands itself, some a
+few microseconds earlier or later than in the emulator. Notes can then start a
+sample or two apart, so fewer samples are equal although the same music plays:
+
+| Script | USA: equal samples | EUR: equal samples |
+|---|---:|---:|
+| Super Mario Bros. | 92.8 % | 55.3 % |
+| The Lost Levels | 88.3 % | 97.3 % |
+| Super Mario Bros. 2 | 87.0 % | 78.9 % |
+| Super Mario Bros. 3, map | 95.8 % | 89.5 % |
+| Super Mario Bros. 3, World 1-1 | 93.5 % | 89.8 % |
+| Super Mario World | 89.1 % | 62.0 % |
+| Demo | 74.4 % | 82.6 % |
+
+The two lowest are the EUR runs with loading slips. In the Super Mario Bros. run the
+music is about 14 ms apart after a slip.
+
+Details that had to be found by comparing, because they are not in the description:
+
+* the sound runs at 32,040 samples a second in snes9x, not 32,000;
+* an instruction that loads, stores or compares with a short address uses the
+  ports to the main CPU in its last cycle. For all others snes9x takes the ports as they
+  were when the instruction began. One cycle of error here moves later notes.
+
+These follow snes9x. Whether a real console does exactly the same has not been checked.
+
+In the program, the sound device sets the pace: frames are made up to 1 % longer or
+shorter to keep 50 ms of sound waiting. A recording of its output has
+every sample the port made, with no gap after start-up, also with Ubuntu 20.04's
+SDL 2.0.10. It was recorded to a file; no real loudspeaker has been tried.
+
+With picture and sound the port runs about 255 frames per second on the development
+machine, roughly four times full speed.
+
 ## Stages
 
 Each stage has a test that must pass before the next one starts.
@@ -180,8 +220,8 @@ Each stage has a test that must pass before the next one starts.
 |---|---|---|
 | **1. Core** (done) | generator in `tools/`, memory map, CPU state, jump lookup, no picture or sound | the shell and SMB1 boot, and RAM matches the emulator over a scripted run, apart from the loading differences above |
 | **2. Picture** (done) | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games, apart from the timing differences above |
-| **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable, without sound |
-| **4. Sound** | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
+| **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
+| **4. Sound** (plays; disassembly to do) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** | long scripted runs of every game, EUR build | no RAM differences; every level loads |
 | **6. Readable C** | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** | see below | full speed in every game, or a documented list of what is not |

@@ -90,7 +90,9 @@ stops at the first hit and prints the registers. `-h` lists everything.
 * Watches do not see HDMA table reads from direct memory pointers, writes to WRAM through
   `$2180` or DMA into WRAM, or SPC700 / APU activity. Instructions that cross a 4 KB block
   fetch their operands through the read path and are then also flagged `READ`.
-* No audio output. Save states from this build are ordinary snes9x states, but the watch,
+* Sound is only recorded on request: `Emulator(rom, audio=True)` collects raw 16-bit stereo
+  samples (32,040 a second) in `.audio`, and `apu_writes()` lists the main CPU's writes to
+  the sound ports with their times. Save states from this build are ordinary snes9x states, but the watch,
   log and coverage settings are not part of them.
 
 ## Checking the static trace against execution
