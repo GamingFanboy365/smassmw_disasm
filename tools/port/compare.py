@@ -46,7 +46,7 @@ PAD = {"b": 0x8000, "y": 0x4000, "select": 0x2000, "start": 0x1000, "up": 0x800,
 # Counters in each game's sound-command routine that wait for the sound CPU to
 # answer, and SMW's copy of the last music number.  By running game ($7FFF00).
 SOUND = {2: (0x1607, 0x1608, 0x160B, 0x160C, 0x160D), 6: (0x1DEA, 0x1DEC),
-         8: (0x120A, 0x120D), 10: (0x1DFF,)}
+         8: (0x1205, 0x120A, 0x120B, 0x120D), 10: (0x1DFF,)}
 SOUND[4] = SOUND[2]
 
 
@@ -67,8 +67,8 @@ class Port:
         self.vram = memoryview(ppu).cast("B")[0x40:0x10040]
         self.cpu = (C.c_uint32 * 12).in_dll(lib, "cpu")
 
-    def step(self, pad):
-        if self.lib.snes_frame(pad, 0):
+    def step(self, pad, pad2=0):
+        if self.lib.snes_frame(pad, pad2):
             return self.lib.snes_error().decode()
         return None
 
@@ -109,15 +109,19 @@ class Pair:
         d[list(SOUND.get(int(b[0x1FF00]), ()))] = False
         return not d.any()
 
-    def step(self, names):
-        """One frame on both.  Returns an error text if the port stopped.
+    def step(self, names, second=""):
+        """One frame on both, with the buttons of pad 1 and 2.  Returns an error text if the port stopped.
 
         Loading can end a frame earlier on one side.  If one side now is where
         the other was a frame ago, it gets another frame to catch up."""
         self.frame += 1
         pad = sum(PAD[b] for b in names.split("+") if b)
+        pad2 = sum(PAD[b] for b in second.split("+") if b)
+        self.emu.buttons2 = 0
+        for b in second.split("+") if second else ():
+            self.emu.buttons2 |= self.emu.mask(b)
         self.emu.step(names or 0)
-        err = self.port.step(pad)
+        err = self.port.step(pad, pad2)
         a, b = self.view["wram"][:2]
         self.apart = 0 if self.same(a, b) else self.apart + 1
         if self.apart >= 3 and not err:
@@ -125,7 +129,7 @@ class Pair:
             if port_late or self.same(self.past[-1][1], a):
                 self.slips.append("%d%s" % (self.frame, "-" if port_late else "+"))
                 if port_late:
-                    err = self.port.step(pad)
+                    err = self.port.step(pad, pad2)
                 else:
                     self.emu.step(names or 0)
         self.past.append((a.copy(), b.copy()))

@@ -292,6 +292,10 @@ class Emulator:
         log = self._apu_log
         return [(log[2 * n], log[2 * n + 1] >> 8, log[2 * n + 1] & 255) for n in range(self._h_apu_n.value)]
 
+    @staticmethod
+    def mask(buttons):
+        return buttons_mask(buttons)
+
     def _input(self, port, device, index, ident):
         mask = self.buttons if port == 0 else self.buttons2 if port == 1 else 0
         if device != DEVICE_JOYPAD:

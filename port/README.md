@@ -84,5 +84,9 @@ python3 -m tools.port.levels usa smb1     # every level of a game, 1 to 9 minute
 ```
 
 ```bash
+python3 -m tools.port.scenes usa          # endings, cutscenes and two-player modes, about 5 minutes
+```
+
+```bash
 python3 -m tools.port.fuzz usa smw        # random play, to find anything that stops the port
 ```

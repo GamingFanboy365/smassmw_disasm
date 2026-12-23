@@ -255,8 +255,39 @@ behind the waves (`$7F:2000`) is rewritten at that time.
 Hardware documentation describes brightness as applied to the finished picture, and the port
 does that. Only the comparison tools switch the port to snes9x's way (`ppu_like_snes9x`).
 
-Not covered: endings, whole playthroughs, two-player modes, and anything random input
-does not reach in 20 seconds.
+## Stage 5 results: endings, cutscenes and two players
+
+`python3 -m tools.port.scenes usa` runs 38 more scenes on both sides, 233,000 pictures per
+region. To reach an ending without playing the whole game, a few bytes of
+memory are changed on both sides (for example, Mario is put above the axe, and he falls on
+it); from there the game runs by itself. Screenshots were checked to make sure that each ending
+and two-player mode really appears.
+
+| Game | Scenes | Pictures that differ, USA | EUR |
+|---|---|---:|---:|
+| Super Mario Bros. | seven castles, the ending, two players until the game is over | 0 | 0 |
+| The Lost Levels | castles 1 to 7 and A, the endings of worlds 8 and D, two players | 0 | 0 |
+| Super Mario Bros. 2 | level cleared, warp, game over, the ending with the cast | 0 | 0 |
+| Super Mario Bros. 3 | the ending up to "Save & Quit", two players, battle game | 6 | 0 |
+| Super Mario World | seven castle cutscenes, both parts of the ending, game over, two players | 1 in each of 11 | 0 |
+
+* The one picture in Super Mario World is the title screen's opening circle, which the game changes
+  while the screen is being drawn. Pictures that differ in one scanline are not counted (at most 7
+  per scene).
+* No scene stopped the port. Up to 18 pictures per scene were left out because one side was still loading.
+* **A load that ends one frame early** can leave a frame counter or the random numbers one step
+  apart. With random buttons, the two games then play differently. In the SMB3 scenes the
+  test copies the original's work RAM to the port when only a few bytes have been different for
+  8 frames, and reports it (at most three times in a scene). Five of the six SMB3 pictures are from
+  the frames before such a copy.
+
+**A known difference:** the console ignores writes to video memory while it draws the picture, and
+the port accepts them. It shows if the SMB3 ending is started from the hidden title menu: the
+screen is still on, so the original's first scene is garbage, while the port shows the castle.
+The game's own way to the ending turns the screen off first, and both are the same.
+
+Not covered: playing a whole game from start to end, two players in anything but random
+play, and anything that random input does not reach.
 
 ## Stages
 
@@ -268,7 +299,7 @@ Each stage has a test that must pass before the next one starts.
 | **2. Picture** (done) | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games, apart from the timing differences above |
 | **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
 | **4. Sound** (done) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
-| **5. Checking** (every level done; whole playthroughs to do) | long scripted runs of every game, EUR build | no RAM differences; every level loads |
+| **5. Checking** (done, apart from the gaps listed above) | every level, ending and two-player mode, in both regions | pictures and RAM match, apart from the differences listed above |
 | **6. Readable C** | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** | see below | full speed in every game, or a documented list of what is not |
 

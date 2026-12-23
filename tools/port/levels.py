@@ -170,6 +170,53 @@ def original_crashes(emu, err, buttons):
     return pc in seen
 
 
+class Pictures:
+    """Compares the two pictures after each frame and counts the results."""
+
+    def __init__(self, pair, save=None, label=""):
+        self.pair, self.save, self.label = pair, save, label
+        self.frame = np.ctypeslib.as_array((C.c_uint16 * 256 * 240).in_dll(pair.port.lib, "ppu_frame"))
+        self.same = self.wrong = self.apart = self.tail = self.line = 0
+        self.first, self.before = None, True
+
+    def look(self, f):
+        pair = self.pair
+        (ew, pw, _), (ev, pv, _) = pair.view["wram"], pair.view["vram"]
+        h = pair.port.lib.ppu_height()
+        a = emulator_picture(pair.emu)
+        self.a, self.b = a, b = a[(a.shape[0] - h + 1) // 2:][:h], self.frame[:h]
+        mem = np.count_nonzero(ew[0x200:] != pw[0x200:])
+        now = mem < 8 and np.array_equal(ev, pv)
+        self.tail = 0 if mem < 8 else self.tail + 1
+        if a.shape == b.shape and np.array_equal(a, b):
+            self.same += 1
+        elif not (now and self.before):
+            self.apart += 1
+        elif a.shape == b.shape and np.count_nonzero((a != b).any(1)) == 1:
+            self.line += 1                      # a register written one line earlier or later
+        else:
+            self.wrong += 1
+            if self.first is None:
+                self.first = f
+                self.write(str(f), np.where(a != b, 0x7FFF, 0).astype(np.uint16) if a.shape == b.shape else None)
+        self.before = now
+
+    def write(self, what, extra=None):
+        if self.save and self.a.shape == self.b.shape:
+            from PIL import Image
+            os.makedirs(self.save, exist_ok=True)
+            Image.fromarray(rgb(np.hstack([self.a, self.b] + ([] if extra is None else [extra])))).save(
+                os.path.join(self.save, "%s-%s.png" % (self.label.replace(" ", "_").replace(":", ""), what)))
+
+    def note(self):
+        if self.tail > 60:
+            ew, pw, _ = self.pair.view["wram"]
+            d = np.nonzero(ew[0x200:] != pw[0x200:])[0] + 0x200
+            return "memory apart for %d frames, %d bytes: %s" % (self.tail, len(d), " ".join(
+                "%05X" % lo + ("-%05X" % hi if hi > lo else "") for lo, hi in ranges(d.tolist())[:8]))
+        return "%d differ in one scanline" % self.line if self.line else ""
+
+
 def play(pair, region, game, name, level, frames, delay, save, shield=True):
     """One level on the forked pair.  Returns (picture counts, first difference, note)."""
     hold = patch(pair, region, game, level)
@@ -182,55 +229,21 @@ def play(pair, region, game, name, level, frames, delay, save, shield=True):
     while len(seq) < frames + loaded + wait:
         seq += [rnd.choice(keys)] * rnd.choice((3, 8, 20, 45))
     emu, port = pair.emu, pair.port
-    frame = np.ctypeslib.as_array((C.c_uint16 * 256 * 240).in_dll(port.lib, "ppu_frame"))
-    (ew, pw, _), (ev, pv, _) = pair.view["wram"], pair.view["vram"]
-    same = wrong = apart = tail = line = 0
+    pic = Pictures(pair, save, "%s-%s-%s" % (region, game, name))
     emu.watch(0x7E0000, 0x7E1FFF, kind="x", brk=False)      # and its mirrors: see original_crashes()
     emu.log_start(1 << 16)
-    first, before = None, True
     for f, k in enumerate(seq):
         poke = (SHIELD.get(game, {}) if shield else {}) if f >= loaded else hold if game != "smb2" or f == loaded - 10 else {}
         for a, v in poke.items():
             emu.wram[a] = port.wram[a] = v
         err = pair.step(k)
         if err:
-            return same, wrong, apart, f, ("the original crashes too: " if original_crashes(emu, err, k)
+            return pic.same, pic.wrong, pic.apart, f, ("the original crashes too: " if original_crashes(emu, err, k)
                                            else "STOPPED: ") + err
         emu.log_array()                         # forget this frame
-        h = port.lib.ppu_height()
-        a = emulator_picture(emu)
-        a, b = a[(a.shape[0] - h + 1) // 2:][:h], frame[:h]
-        mem = np.count_nonzero(ew[0x200:] != pw[0x200:])
-        now = mem < 8 and np.array_equal(ev, pv)
-        tail = 0 if mem < 8 else tail + 1
-        if a.shape == b.shape and np.array_equal(a, b):
-            same += 1
-        elif not (now and before):
-            apart += 1
-        elif a.shape == b.shape and np.count_nonzero((a != b).any(1)) == 1:
-            line += 1                           # a register written one line earlier or later
-        else:
-            wrong += 1
-            if first is None:
-                first = f
-                if save and a.shape == b.shape:
-                    from PIL import Image
-                    os.makedirs(save, exist_ok=True)
-                    Image.fromarray(rgb(np.hstack([a, b, np.where(a != b, 0x7FFF, 0).astype(np.uint16)]))).save(
-                        os.path.join(save, "%s-%s-%s-%d.png" % (region, game, name.replace(" ", "_").replace(":", ""), f)))
-        before = now
-    if save and a.shape == b.shape:
-        from PIL import Image
-        os.makedirs(save, exist_ok=True)
-        Image.fromarray(rgb(np.hstack([a, b]))).save(os.path.join(
-            save, "%s-%s-%s-end.png" % (region, game, name.replace(" ", "_").replace(":", ""))))
-    note = "%d differ in one scanline" % line if line else ""
-    if tail > 60:
-        d = np.nonzero(ew[0x200:] != pw[0x200:])[0] + 0x200
-        line = 0
-        note = "memory apart for %d frames, %d bytes: %s" % (tail, len(d), " ".join(
-            "%05X" % lo + ("-%05X" % hi if hi > lo else "") for lo, hi in ranges(d.tolist())[:8]))
-    return same, wrong, apart, first, note
+        pic.look(f)
+    pic.write("end")
+    return pic.same, pic.wrong, pic.apart, pic.first, pic.note()
 
 
 def main():
