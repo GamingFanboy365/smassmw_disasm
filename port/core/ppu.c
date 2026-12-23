@@ -342,20 +342,33 @@ static void put_layer(const Line *l, int layer, const u8 *depth)
 }
 
 /* ---------------------------------------------------------------- one line */
-static u32 blend(u32 a, u32 b, int sub, int half)
+/* For the comparison tools: make two roundings as snes9x does.  The console
+ * dims the finished picture, snes9x the colours before it adds them.  And
+ * snes9x's green has a sixth bit, a copy of the top one, that can carry when two
+ * colours are averaged. */
+int ppu_like_snes9x;
+
+static u32 blend(u32 a, u32 b, int sub, int half, int most)
 {
     u32 out = 0;
     for (int k = 0; k < 15; k += 5) {
         int p = a >> k & 31, q = b >> k & 31, v = sub ? p - q : p + q;
         if (v < 0) v = 0;
-        if (half) v >>= 1;
-        if (v > 31) v = 31;
+        if (half) v = (v + (ppu_like_snes9x && k == 5 && !sub && p & q & 16 ? 1 : 0)) >> 1;
+        if (v > most) v = most;
         out |= (u32)v << k;
     }
     return out;
 }
 
 int ppu_draw = 1;                                 /* 0: leave the picture out, for speed */
+
+static u32 dim(u32 c, u32 bright)
+{
+    if (bright == 15) return c;
+    return ((c & 31) * bright + 7) / 15 | ((c >> 5 & 31) * bright + 7) / 15 << 5
+        | ((c >> 10 & 31) * bright + 7) / 15 << 10;
+}
 
 void ppu_render_line(int line)
 {
@@ -400,17 +413,13 @@ void ppu_render_line(int line)
         static const u8 region[4][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};    /* never, outside, inside, always */
         int black = region[sel >> 6][cwin[x]], skip = region[sel >> 4 & 3][cwin[x]];
         const Pixel *m = &screen[0][x], *s = &screen[1][x];
-        u32 c = black ? 0 : m->color;
+        u32 c = black ? 0 : m->color, other = sel & 2 ? s->color : fixed;
+        if (ppu_like_snes9x) { c = dim(c, (u32)bright); other = dim(other, (u32)bright); }
         if (m->math && !skip) {
             int from_sub = sel & 2, half = (op & 0x40) && !black && !(from_sub && s->layer == BACKDROP);
-            c = blend(c, from_sub ? s->color : fixed, op >> 7, half);
+            c = blend(c, other, op >> 7, half, ppu_like_snes9x ? (int)dim(31, (u32)bright) : 31);
         }
-        u32 rd = c & 31, gr = c >> 5 & 31, bl = c >> 10 & 31;
-        if (bright < 15) {
-            rd = (rd * (u32)bright + 7) / 15;
-            gr = (gr * (u32)bright + 7) / 15;
-            bl = (bl * (u32)bright + 7) / 15;
-        }
-        out[x] = (u16)(rd << 10 | gr << 5 | bl);
+        if (!ppu_like_snes9x) c = dim(c, (u32)bright);
+        out[x] = (u16)((c & 31) << 10 | (c & 0x3e0) | c >> 10);
     }
 }
