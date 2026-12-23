@@ -93,6 +93,7 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 * [Emulator harness](docs/emulator.md) — scriptable snes9x for checking findings
   (`make emu`); checks live in `tools/checks/`.
 * [Roadmap](docs/roadmap.md) — including the planned MediaWiki articles and ports.
+* [Port plan](docs/ports.md) — how the game will be brought to PC and other platforms.
 
 ## License
 

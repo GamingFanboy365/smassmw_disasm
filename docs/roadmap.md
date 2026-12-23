@@ -29,9 +29,9 @@ infoboxes and source addresses): the shell, each game module, the RAM map, data 
 unused content, and USA/EUR differences. The `docs/` Markdown pages are the drafts; a converter
 to MediaWiki markup can be added under `tools/` when that work starts.
 
-## Phase 5 — ports (future)
+## Phase 5 — ports (planning)
 
-With every routine and data format understood, the game can be rebuilt for other platforms,
-e.g. a C reimplementation of the game logic over a small SNES PPU/APU compatibility layer.
-Prerequisites: no remaining `incbin` of unknown bytes, names for all RAM, and documented
-data formats. Ports must still require the player's own ROM for assets.
+Generate C from the trace, run it on a small hardware layer, check it against the original
+frame by frame, then replace it by hand-written C piece by piece. PC first, Game Boy Advance
+later. Stages, measurements and open risks are in [ports.md](ports.md). Ports must still
+require the player's own ROM for assets.
