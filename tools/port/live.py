@@ -142,8 +142,10 @@ def pull_for(insns, p):
     return None
 
 
-def after_return(insns, tables, bodies):
-    """{routine: registers that are read after it returns}; bodies: {head: its addresses}."""
+def after_return(insns, tables, bodies, saves=()):
+    """{routine: registers that are read after it returns}; bodies: {head: its addresses}.
+    saves: routines that only push X and Y to take them back, at an end pull_for() cannot see,
+    or whose unknown jump leads to code that loads A before it uses its high byte."""
     sites, tails = collections.defaultdict(set), collections.defaultdict(set)
     after = {}                          # instruction -> where the program can go inside the routine
     calls = {}                          # call -> (targets, comes back)
@@ -199,6 +201,10 @@ def after_return(insns, tables, bodies):
             if q is not None and insns[q].m == i.m and insns[q].x == i.x:
                 pairs[p] = q
                 effects[p] = 0, 0
+    for h in saves:
+        for p in bodies[h]:
+            if insns[p].mnem in ("PHX", "PHY"):
+                effects[p] = 0, 0
     order = sorted(insns, reverse=True)
 
     def before(p, live, at_return):
@@ -210,6 +216,8 @@ def after_return(insns, tables, bodies):
             v = 0
             for h in orphans[game(p)]:
                 v |= live[h]
+            if owners[p] & set(saves):
+                v &= ~BITS["B"]
         elif i.mnem == "RTI":
             v = 0
         elif p in calls:

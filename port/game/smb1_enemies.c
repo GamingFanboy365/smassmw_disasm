@@ -12,13 +12,11 @@
 #define list_page            V(0x073A)
 #define page_is_set          V(0x073B)          /* the entry has turned the page already */
 #define queued_enemy         V(0x06CD)
-#define repeated_enemy       V(0x06CB)
 #define vine_parts           V(0x0398)
-#define hard_enemies         V(0x06CC)
 #define next_area            V(0x0750)
 #define next_area_page       V(0x0751)
 
-enum { ROW_AREA = 14, ROW_PAGE = 15, POWER_UP = 0x2E, FIRST_GROUP = 0x37, LAST_GROUP = 0x3E, GREEN_KOOPA_1 = 2, GOOMBA = 6 };
+enum { ROW_AREA = 14, ROW_PAGE = 15, FIRST_GROUP = 0x37, LAST_GROUP = 0x3E };
 
 static u32 skip_entry(u32 bytes)
 {
@@ -28,11 +26,11 @@ static u32 skip_entry(u32 bytes)
 }
 
 /* Where pipes and vines lead from here on, if the entry is for this world. */
-static u32 read_area_entry(u32 entry, int lost_levels)
+static u32 read_area_entry(u32 entry, int is_lost_levels)
 {
     u32 for_world = rom8(entry + 2) >> 5;
-    if (lost_levels && V(0x07FB)) for_world += 9;               /* worlds A to D */
-    if (for_world == world || (lost_levels && world == 8)) {
+    if (is_lost_levels && V(0x07FB)) for_world += 9;               /* worlds A to D */
+    if (for_world == world || (is_lost_levels && world == 8)) {
         next_area = rom8(entry + 1);
         next_area_page = rom8(entry + 2) & 31;
     }
@@ -50,7 +48,7 @@ static u32 continuous_enemy(u32 n)
 
 /* Puts the next enemy of the list into slot n when it is about to come into view.  Slots from
  * `power_up_slots` on are kept free for power-ups.  Returns what still has to run. */
-static u32 fill_slot(Cpu *c, u32 n, u32 power_up_slots, int lost_levels, u32 place_enemy)
+static u32 fill_slot(Cpu *c, u32 n, u32 power_up_slots, int is_lost_levels, u32 place_enemy)
 {
     u32 limit = (((right_edge_page << 8 | right_edge_x) + 0x30) & 0xFFF0), entry, first, second, row, x, id;
 
@@ -82,25 +80,23 @@ static u32 fill_slot(Cpu *c, u32 n, u32 power_up_slots, int lost_levels, u32 pla
     enemy_x(n) = first & 0xF0;
     x = (u32)list_page << 8 | (first & 0xF0);
     if (x < (u32)(right_edge_page << 8 | right_edge_x))             /* already passed */
-        return row == ROW_AREA ? read_area_entry(entry, lost_levels) : skip_entry(2);
+        return row == ROW_AREA ? read_area_entry(entry, is_lost_levels) : skip_entry(2);
     if (x > limit) return continuous_enemy(n);               /* not yet */
     enemy_y_high(n) = 1;
     enemy_y(n) = (u8)(first << 4);
-    if (row == ROW_AREA) return read_area_entry(entry, lost_levels);
+    if (row == ROW_AREA) return read_area_entry(entry, is_lost_levels);
     if ((second & 0x40) && !hard_enemies) return skip_entry(2);
 
     id = second & 0x3F;
     c->Y = (list_position + 1) & 255;
     if (id >= FIRST_GROUP && id <= LAST_GROUP) { set_a(c, id); return tables->enemy_group; }
-    if (id == GOOMBA && hard_mode) id = GREEN_KOOPA_1;
+    if (id == GOOMBA && hard_mode) id = BUZZY_BEETLE;
     set_a(c, id);
     return place_enemy;
 }
 
 /* Bullet Bills: in every area above water each of the first three slots may take one from a
  * cannon.  Up to six cannons are known: page $026B, X $0271, Y $0277, delay $027D. */
-enum { BULLET = 0x33 };
-
 static void run_cannons(Cpu *c)
 {
     if (area_type == UNDER_WATER) return;
@@ -121,12 +117,12 @@ static void run_cannons(Cpu *c)
                     enemy_active(n) = 1;
                     enemy_state(n) = 0;
                     object_box_type(n + 1) = 9;
-                    enemy_id(n) = BULLET;
+                    enemy_id(n) = CANNON_BULLET;
                     continue;
                 }
             }
         }
-        if (enemy_id(n) != BULLET) continue;
+        if (enemy_id(n) != CANNON_BULLET) continue;
         c->X = (u32)n;
         call_near(c, tables->erase_far_enemy);
         if (!enemy_active(n)) continue;

@@ -641,7 +641,8 @@ def main():
         if f.endswith(".c") and f not in files + ["table.c"]:
             os.remove(os.path.join(out, f))
     if hand:                                    # what tools/port/hand.py must insist on
-        live = after_return(insns, d["tracer"].tables, body)
+        saves = [h for h in body if re.fullmatch(r"SMB(1|LL)_(RunRetainerScene|RunCastleScene|RetainerScene4_DrawGroup)", name[h])]
+        live = after_return(insns, d["tracer"].tables, body, saves)
         write(out, "hand.txt", "".join("%s %s\n" % (name[h], names(live[h])) for h in hand))
     print("%s: %d routines written by hand" % (region, len(hand)))
     print("%s: %d functions, %d instructions, %d entry points, %d files"

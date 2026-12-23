@@ -293,17 +293,23 @@ play, and anything that random input does not reach.
 ## Stage 6: readable C
 
 `port/game/` holds game code written by hand from the disassembly: plain C functions with
-arguments, named variables and comments. So far it has the busiest routines of
-*Super Mario Bros.* and *The Lost Levels*, 34 in each game, which share one version:
+arguments, named variables and comments. So far it has the busiest routines and the ordinary
+enemies of *Super Mario Bros.* and *The Lost Levels*, 55 routines in each game, which share one version:
 
 | File | What it does |
 |---|---|
 | `smb1_objects.c` | where an object is on the screen and which parts stick out, the block at a point, collision boxes, movement, gravity, the player's speed, drawing sprites, top score, buttons |
-| `smb1_enemies.c` | reading a level's enemy list, choosing what runs in each enemy slot, cannons, hammers and coins that jump out of blocks. The checks of the castle mazes and the enemies themselves are still generated |
+| `smb1_enemies.c` | reading a level's enemy list, choosing what runs in each enemy slot, cannons, hammers and coins that jump out of blocks. The checks of the castle mazes are still generated |
+| `smb1_enemy_moves.c` | how each enemy moves: walking, Hammer Bros., Koopas with wings, Lakitu, fish, Bloobers, Podoboos, Piranha Plants, bars of fire, bullets |
+| `smb1_enemy_touch.c` | enemies against the level, each other and the player: turning round, landing, shells, stomping, points for it, leaving the screen |
+| `smb1_enemy_draw.c` | choosing an enemy's tiles, mirroring and turning them over |
 | `smb1_player.c` | the player against the level (head, feet, sides), speed limits and friction, drawing the player, score numbers, hit effects, the clock, blocks that change |
 | `smb1.h`, `game.h` | names of the variables; how hand-written code fits in between generated code |
 
-68 of about 7,900 routines is a small part, but these are the ones the first two games
+Bowser and his flames, power-ups, platforms, the way enemies are placed at first, and fireballs are
+still generated, and so are a few special pictures (Bowser, bullets, Podoboos, the shells).
+
+110 of about 7,900 routines is a small part, but these are the ones the first two games
 spend much of their time in. The rest follows game by game.
 
 ### How each one is checked
@@ -314,6 +320,12 @@ work RAM and save RAM must come out the same, and so must every register a calle
 looks at. `tools/port/live.py` finds those from the disassembly. `--levels` does this
 with random play in every level. Hand-written routines that run inside another one
 are checked as well.
+
+Random play hardly ever meets some cases, such as a shell that hits another shell. `--enemies` therefore puts
+random enemies in random states close to the player, on top of blocks that have just been hit, or under the player's
+feet. Counting the lines that ran showed that this reaches all of the enemy code but the
+calls that draw Bowser and the characters in the castles (those run in the castle levels), one line for the
+two enemy numbers no level uses, and one for a bar of fire above the screen.
 
 Hand-written code can call routines that are still generated (`call_near`, `call_far`), so
 a big routine can be rewritten before the small ones it uses. The called code may not touch the
@@ -328,6 +340,13 @@ This found differences between versions that are easy to overlook:
 * The European version of *The Lost Levels* gives Luigi friction of his own. The USA version has such
   values too but never reads them.
 * Pipes, coins, springs, vines and the axe have other block numbers in the two games.
+* Enemies fall further per frame in the European versions, which run at 50 frames a second, and Hammer Bros. and Lakitu move at other speeds.
+* When a shell or a block defeats an enemy, only the USA version of *Super Mario Bros.* draws a hit star
+  at that point. The random enemies found this one; no random play in the levels did.
+* The European versions compare heights when the player lands on any enemy, the USA versions
+  only for some of them.
+* A bar of fire is meant to turn an enemy to the player when it hits. *Super Mario Bros.* always turns the one in the
+  first slot, *The Lost Levels* the bar itself.
 * *The Lost Levels* returns from two of the routines in another way or reads one gamepad only.
 
 The comparisons with the emulator above then run with the hand-written code as well. There, each
@@ -383,14 +402,14 @@ cartridge image has 19.7 MB of 32 MB. A GBA frame has 280,896 cycles. During pla
 
 | Part | Generated code only | With the hand-written routines |
 |---|---:|---:|
-| Game code | 100% of a GBA frame | **38%** |
-| Hardware layer (main loop, registers, DMA, interrupts, every scanline) | 258% | 264% |
+| Game code | 100% of a GBA frame | **37%** |
+| Hardware layer (main loop, registers, DMA, interrupts, every scanline) | 258% | 263% |
 | Sound CPU, interpreted | 475% | 475% |
 
 So the unchanged design is about eight times too slow, and that is before anything is drawn. What it means:
 
-* **The game itself can fit.** Rewriting 19 routines halved its time, and 34 bring it to 38%.
-  More of them will bring it down further.
+* **The game itself can fit.** Rewriting 19 routines halved its time, and 34 brought it to 38%.
+  The enemies then changed little (37%): the measured part of the level has few of them at a time.
 * **The hardware layer has to be replaced.** It imitates the SNES
   scanline by scanline. The GBA version has to hand tiles, sprites and scroll values
   straight to the GBA's own video chip.

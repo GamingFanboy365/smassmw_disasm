@@ -34,6 +34,29 @@
 #define enemy_y_high(n)      object_y_high((n) + 1)
 #define enemy_y(n)           object_y((n) + 1)
 
+#define enemy_x_speed(n)     object_x_speed((n) + 1)
+#define enemy_y_speed(n)     object_y_speed((n) + 1)
+#define enemy_y_force(n)     object_y_force((n) + 1)
+#define enemy_y_part(n)      object_y_part((n) + 1)
+#define enemy_direction(n)   V(0x0047 + (n))    /* 1 right, 2 left */
+#define enemy_look(n)        V(0x0257 + (n))    /* sprite attributes */
+#define enemy_timer(n)       V(0x0792 + (n))    /* counts down every frame */
+#define enemy_long_timer(n)  V(0x07A2 + (n))    /* counts down much more slowly */
+#define enemy_box_hidden(n)  V(0x03D9 + (n))
+#define enemy_sprites(n)     V(0x0B46 + (n))    /* where its sprites begin */
+#define enemy_random(n)      V(0x07B8 + (n))
+enum { EN_TURNED_OVER = 2, EN_WAKING = 3, EN_STOMPED = 4, EN_SPECIAL = 5, EN_KICKED = 6,
+       EN_DEFEATED = 0x20, EN_IN_AIR = 0x40, EN_SLIDES = 0x80 };        /* enemy_state */
+enum { GREEN_KOOPA = 0, BUZZY_BEETLE = 2, RED_KOOPA = 3, UPSIDE_DOWN_PIRANHA = 4 /* The Lost Levels */,
+       HAMMER_BRO = 5, GOOMBA = 6, BLOOBER = 7, BULLET_BILL = 8, SWIMMING_CHEEP_1 = 10, SWIMMING_CHEEP_2 = 11,
+       PODOBOO = 12, PIRANHA_PLANT = 13, JUMPING_KOOPA = 14, RED_FLYING_KOOPA = 15, GREEN_FLYING_KOOPA = 16,
+       LAKITU = 17, SPINY = 18, FLYING_CHEEP = 20, FIRST_SPECIAL = 21, LONG_FIREBAR = 31, BOWSER = 0x2D,
+       POWER_UP = 0x2E, FLAGPOLE = 0x30, STAR_FLAG = 0x31, JUMPSPRING = 0x32, CANNON_BULLET = 0x33,
+       RETAINER = 0x35 };
+
+#define frame                V(0x0009)
+#define hard_enemies         V(0x06CC)
+#define repeated_enemy       V(0x06CB)
 #define slot                 V(0x009E)          /* the object being worked on */
 #define world                V(0x075F)
 #define world_7              6
@@ -74,6 +97,9 @@ struct Smb1Tables {
     u32 hit_effect[3], injure, add_digits, print_digits;
 };
 extern const struct Smb1Tables *tables;
+#define lost_levels          (tables == &smbll_tables)
+/* The address of a table or a routine in the game that is running. */
+#define ROM(name)            (lost_levels ? AT_SMBLL_##name : AT_SMB1_##name)
 extern const struct Smb1Tables smb1_tables, smbll_tables;
 
 /* Sound effects to start this frame. */
@@ -110,6 +136,29 @@ void hide_all_sprites(void);
 void pack_sprite_sizes(void);
 void update_top_score(const u8 *score);
 void merge_buttons(int bytes);
+
+/* smb1_enemy_moves.c: everything takes an enemy slot. */
+int from_player(u32 n);
+u32 erase_enemy(u32 n);
+void stop_falling(u32 n);
+void turn_round(u32 n);
+void enemy_falls(u32 n);
+void hammer_bro_jumps(u32 n, u32 speed);
+void move_enemy(Cpu *c, u32 n);
+void run_firebar(Cpu *c, u32 n);
+
+/* smb1_enemy_touch.c */
+u32 give_points(u32 n, u32 kind);
+void make_enemy_box(u32 n);
+void enemy_touches_level(Cpu *c, u32 n);
+void enemies_touch(Cpu *c, u32 n);
+void touch_player(Cpu *c, u32 n);
+void injure_player(Cpu *c);
+void erase_if_far(u32 n);
+
+/* smb1_enemy_draw.c */
+void draw_enemy(Cpu *c, u32 n);
+void finish_enemy_sprites(u32 n, u32 sprite);
 
 /* One routine for both games.  Glue bodies use `c` and the tables of the right game. */
 #define BOTH_GAMES(name, end, time) \

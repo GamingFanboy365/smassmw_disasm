@@ -141,7 +141,7 @@ static u32 touch_level(Cpu *c)
 /* ---------------------------------------------------------------- running */
 
 /* Chooses how fast the player can get and how quickly.  scratch(0): 0 to 2, strength of the friction. */
-static void choose_speed_limits(int lost_levels)
+static void choose_speed_limits(int is_lost_levels)
 {
     enum { FAST_IN_AIR = EUROPE ? 0x1D : 0x19, WAS_RUNNING = EUROPE ? 0x27 : 0x21, B_BUTTON = 0x40 };
     u32 limit = 0, grip = 0, slow, by;
@@ -165,9 +165,9 @@ static void choose_speed_limits(int lost_levels)
 
     V(0x045D) = rom8(tables->max_speed_left + limit);
     V(0x0463) = rom8(tables->max_speed_right + (player_action == WALKS_IN ? 3 : limit));
-    by = rom8((EUROPE && lost_levels && current_player ? tables->friction_luigi : tables->friction) + grip);
+    by = rom8((EUROPE && is_lost_levels && current_player ? tables->friction_luigi : tables->friction) + grip);
     if (EUROPE) by += 0x100;
-    if (walk_direction != facing && !(lost_levels && V(0x0EC2))) by *= 2;       /* turning round */
+    if (walk_direction != facing && !(is_lost_levels && V(0x0EC2))) by *= 2;       /* turning round */
     V(0x0702) = (u8)by;
     V(0x0701) = (u8)(by >> 8);
 }

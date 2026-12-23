@@ -3,6 +3,7 @@
     python3 -m tools.port.hand usa                      both games, scripts and random play
     python3 -m tools.port.hand usa smb1 --seconds 20
     python3 -m tools.port.hand usa smbll --levels       random play in every level
+    python3 -m tools.port.hand usa smb1 --enemies       with random enemies in random states
 
 At every call the port runs the routine twice from the same state, by hand and with
 the code generated from the ROM.  All of work RAM and save RAM must come out the same, apart
@@ -71,7 +72,56 @@ class Checked:
                                                     r.cycles, where) for k, r in enumerate(reports) if r.calls}
 
 
-def job(region, game, seed, seconds):
+# Enemy numbers and states that the game itself uses, for --enemies.
+KINDS = [*range(9), *range(10, 19), 20, 27, 28, 29, 30, 31, 0x2E, 0x32, 0x33, 0x33]
+STATES = [0, 0, 0, 0, 1, 2, 3, 4, 5, 0x20, 0x22, 0x24, 0x40, 0x80, 0x84, 0xC4]
+
+
+def surprise(ram, rnd):
+    """Puts a random enemy in a random state near the player, and changes a few other things."""
+    page, x = ram[0x78], ram[0x219]
+    if ram[0x770] != 1 or ram[0x0F] != 8:               # not in a level, or no control
+        return
+    n, how = rnd.randrange(6), rnd.choice(("near", "near", "foot", "pair", "block"))
+    kind, state = rnd.choice(KINDS + [5, 5, 6] * 5 * (how == "block")), rnd.choice(STATES)
+    if n == 5 and how != "pair":                        # power-ups have their own slot
+        n, kind = 9, 0x2E
+    where = page * 256 + x + (rnd.randrange(-90, 130) if how != "foot" else rnd.randrange(-6, 7))
+    if where < 0:
+        return
+    y = rnd.randrange(0x30, 0xD0) if rnd.random() < .5 else ram[0x237] + rnd.randrange(-24, 9) & 255
+    if how == "foot":                                   # stomped on, right now
+        y, ram[0xA0], ram[0x79D] = min(ram[0x237] + rnd.randrange(8, 24), 255), rnd.choice((2, 4)), 0
+    for k in (n, (n + 1) % 5) if how == "pair" else (n,):
+        ram[0x10 + k], ram[0x1C + k] = 1, kind
+        firebar = 27 <= kind <= 31
+        ram[0x29 + k] = 0 if firebar or how == "foot" or kind == 0x33 else state
+        ram[0x79 + k], ram[0x21A + k], ram[0xBC + k] = where >> 8, where & 255, rnd.choice((1,) * 15 + (2,))
+        ram[0x238 + k], ram[0x481 + k] = y, 0
+        ram[0x47 + k], ram[0x490 + k] = rnd.choice((1, 2)), rnd.choice((3, 9))
+        ram[0x5E + k] = rnd.randrange(256) if firebar else rnd.choice((0, 8, 0xF8, 0x10, 0x30, 1, 0xFF))
+        ram[0xA1 + k] = rnd.randrange(32) if firebar else rnd.choice((0, 0, 1, 2, 3, 0xFD))
+        ram[0x43D + k], ram[0x41D + k] = rnd.choice((0, 1, rnd.randrange(0x40, 0xC0))), rnd.randrange(0x40, 0xC0)
+        if kind in (4, 13):                             # a plant close to the end of its way
+            ram[0x43D + k], ram[0x41D + k] = y + rnd.randrange(-3, 4) & 255, y + rnd.randrange(-3, 4) & 255
+        ram[0x402 + k] = rnd.randrange(0x40, 0xC0)
+        ram[0x792 + k], ram[0x7A2 + k] = rnd.choice((0, 0, 1, 9)), rnd.choice((0, 1, 2, 10, 11, 14, 15))
+        ram[0x388 + k], ram[0x203 + k], ram[0x6CF] = 0x28, rnd.randrange(2), 5
+        ram[0x20F + k] = rnd.choice((0, 1, 40))
+        kind, state = rnd.choice(((kind, state), (rnd.choice(KINDS), rnd.choice(STATES))))
+    if how == "block":                                  # that something has just hit from below
+        under = where + 8
+        ram[0x500 + (under >> 8 & 1) * 0xD0 + (under >> 4 & 15) + max(0, (y + 24 & 0xF0) - 0x20)] = \
+            rnd.choice((0x27, 0x2C))
+    ram[0x754], ram[0x756] = rnd.choice(((1, 0), (0, 1), (0, 2)))
+    if rnd.random() < .3:
+        ram[0x7AF] = rnd.choice((0, 0, 5))              # a star
+    if rnd.random() < .2:
+        ram[0x6CC], ram[0x76A] = rnd.randrange(2), rnd.randrange(2)
+    ram[0x75A] = 99
+
+
+def job(region, game, seed, seconds, enemies=False):
     """Seed 0 plays the script of tools.port.compare, others press random buttons in a random world."""
     run = Checked(region)
     port, script, err = run.port, parse(SCRIPTS[game]), None
@@ -87,6 +137,8 @@ def job(region, game, seed, seconds):
             keys = rnd.choice(KEYS)
             if "start" in keys or "select" in keys:
                 keys = ""
+            if enemies:
+                surprise(port.wram, rnd)
             for _ in range(rnd.choice((3, 8, 20, 45))):
                 err = err or run.step(keys)
         else:
@@ -135,11 +187,13 @@ def main():
     ap.add_argument("--seconds", type=float, default=45)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--levels", action="store_true", help="random play in every level instead")
+    ap.add_argument("--enemies", action="store_true", help="random enemies in random states as well")
     ap.add_argument("--frames", type=int, default=1200, help="in each level")
     args = ap.parse_args()
     games = args.game or GAMES
     each = 4 // len(games)
-    jobs = [(args.region, g, (args.seed + k - 1) if k else 0, args.seconds) for g in games for k in range(each)]
+    jobs = [(args.region, g, (args.seed + k - 1) if k else 0, args.seconds,
+             args.enemies) for g in games for k in range(each)]
     total, bad, frames, need = {}, 0, 0, needs(args.region)
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         results = (x for g in games for x in every_level(args.region, g, args.frames)) if args.levels \
@@ -167,7 +221,7 @@ def main():
         if not t:
             print("%-40s never called" % name)
             continue
-        regs = "".join(x for x in names(t[2] & 255) if x in need[name]) + (" other" if t[2] & 256 else "")
+        regs = "".join(x for x in names(t[2] & 255) if x in need[name].strip("-")) + (" other" if t[2] & 256 else "")
         wrong = bool(t[1] or regs)
         bad += wrong
         print("%-40s %8d calls, time %5d  %s" % (name, t[0], t[3] // t[0], "ok" if not wrong else "WRONG %d %s %s"
