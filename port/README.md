@@ -80,5 +80,9 @@ python3 -m tools.port.sound usa smb1      # the same for the sound, sample by sa
 ```
 
 ```bash
+python3 -m tools.port.levels usa smb1     # every level of a game, 1 to 9 minutes each
+```
+
+```bash
 python3 -m tools.port.fuzz usa smw        # random play, to find anything that stops the port
 ```

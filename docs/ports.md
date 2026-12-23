@@ -212,6 +212,52 @@ SDL 2.0.10. It was recorded to a file; no real loudspeaker has been tried.
 With picture and sound the port runs about 255 frames per second on the development
 machine, roughly four times full speed.
 
+## Stage 5 results: every level
+
+`python3 -m tools.port.levels usa smb1` sends the port and snes9x to each level of a
+game and plays about 20 seconds of the same random input on both. It compares
+every picture, work RAM and video RAM. Levels are chosen by writing the level number or
+patching the level tables in memory, so some tests start an area the game never starts
+that way.
+
+| Game | Tests per region | USA: all match | USA: up to 10 pictures differ | EUR: all match | EUR: up to 10 pictures differ |
+|---|---:|---:|---:|---:|---:|
+| Super Mario Bros. | 42 | 38 | 4 | 42 | 0 |
+| The Lost Levels | 87 | 80 | 3 | 82 | 0 |
+| Super Mario Bros. 2 | 115 | 115 | 0 | 115 | 0 |
+| Super Mario Bros. 3 | 255 | 42 | 207 | 246 | 2 |
+| Super Mario World | 221 | 217 | 2 | 218 | 1 |
+
+"All match" allows pictures that differ in a single scanline and frames compared while
+one side is still loading. A level that differs is tried again up to three times with the start
+moved by 7 frames, and the first try that matches counts.
+
+**One fault found and fixed:** a read through a pointer to an address with nothing connected
+returned the wrong value. The console returns the last byte on the bus, here the pointer's bank
+byte. SMW level `134` (EUR) does this at `$35:8B63`. The SMW sweeps were repeated after the
+fix; the other games' sweeps ran before it.
+
+**Few pictures differ:** most of these are one picture around entering an SMB3 level, where the
+game changes the closing circle while the screen is being drawn. In SMB1's water areas the table
+behind the waves (`$7F:2000`) is rewritten at that time.
+
+**The remaining 26 tests** (12 USA, 14 EUR; an area can appear in more than one test):
+
+| Tests | Cause |
+|---|---|
+| Lost Levels `15`, `18` in world 13 (USA), `15`, `18`, `1A` (EUR); SMB3 layout `$24:97EE` with tile set 3 (both) | the original crashes too: both go to the same address outside the program |
+| Lost Levels `45` in world 13 (USA) | garbage picture on both sides; the video registers are filled with nonsense |
+| SMB3 fortresses `$26:8DD4`, `$25:C58B` (both), `$26:95A6` (USA) | the lava splash is placed with the beam position (`$2137`/`$213C`, `$29:8033`) as a random number; traced in the first two in USA |
+| SMB3 `$24:AFCA`, `$25:E05A` (USA), `$24:A222`, `$26:8C7B`, `$26:C0EE`, `$26:C8C1` (EUR) | a load ends one frame early in the port, which leaves a frame counter one off |
+| SMW `10E`, `1BD` (both) | one colour step in the darkest part of a fade (brightness 1), probably snes9x's rounding |
+
+**Two roundings of snes9x:** it dims colours before it adds them, and its green has a sixth bit.
+Hardware documentation describes brightness as applied to the finished picture, and the port
+does that. Only the comparison tools switch the port to snes9x's way (`ppu_like_snes9x`).
+
+Not covered: endings, whole playthroughs, two-player modes, and anything random input
+does not reach in 20 seconds.
+
 ## Stages
 
 Each stage has a test that must pass before the next one starts.
@@ -222,7 +268,7 @@ Each stage has a test that must pass before the next one starts.
 | **2. Picture** (done) | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games, apart from the timing differences above |
 | **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
 | **4. Sound** (plays; disassembly to do) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
-| **5. Checking** | long scripted runs of every game, EUR build | no RAM differences; every level loads |
+| **5. Checking** (every level done; whole playthroughs to do) | long scripted runs of every game, EUR build | no RAM differences; every level loads |
 | **6. Readable C** | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** | see below | full speed in every game, or a documented list of what is not |
 

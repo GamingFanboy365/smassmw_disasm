@@ -207,19 +207,19 @@ def play(pair, region, game, name, level, frames, delay, save, shield=True):
             same += 1
         elif not (now and before):
             apart += 1
-        elif np.count_nonzero((a != b).any(1)) == 1:
+        elif a.shape == b.shape and np.count_nonzero((a != b).any(1)) == 1:
             line += 1                           # a register written one line earlier or later
         else:
             wrong += 1
             if first is None:
                 first = f
-                if save:
+                if save and a.shape == b.shape:
                     from PIL import Image
                     os.makedirs(save, exist_ok=True)
                     Image.fromarray(rgb(np.hstack([a, b, np.where(a != b, 0x7FFF, 0).astype(np.uint16)]))).save(
                         os.path.join(save, "%s-%s-%s-%d.png" % (region, game, name.replace(" ", "_").replace(":", ""), f)))
         before = now
-    if save:
+    if save and a.shape == b.shape:
         from PIL import Image
         os.makedirs(save, exist_ok=True)
         Image.fromarray(rgb(np.hstack([a, b]))).save(os.path.join(
@@ -296,6 +296,9 @@ def main():
     with os.fdopen(r) as fh:
         lines = sorted(fh)
     count = {k: sum(x.startswith(k) for x in lines) for k in ("ok", "few", "crash", "LOOK", "STOP")}
+    lost = len(todo) - sum(count.values())
+    if lost:
+        print("%d levels gave no result: an error in this tool" % lost)
     if args.save or args.only:
         print("".join(lines), end="")
     else:
@@ -304,7 +307,7 @@ def main():
           "%d where the original crashes too, %d to look at, %d stopped (%.0f s)" % (
         args.region, args.game, args.part, len(todo), count["ok"], count["few"], count["crash"],
         count["LOOK"], count["STOP"], time.time() - began))
-    sys.exit(count["STOP"] > 0)
+    sys.exit(count["STOP"] > 0 or lost > 0)
 
 
 if __name__ == "__main__":
