@@ -50,9 +50,9 @@ The ROM is 2,621,440 bytes: 80 banks of 32 KiB, mapped as LoROM and numbered <co
 |-
 | <code>$0A</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data (<code>$08</code> is reached by the SMB1 tile-bank DMA).
 |-
-| <code>$0B</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 upload at <code>$0B:8000</code> (shell menu sound program).
+| <code>$0B</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 upload at <code>$0B:8000</code> (samples of the menu and the four <i>All-Stars</i> games).
 |-
-| <code>$0C</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 upload at <code>$0C:8000</code> (Super Mario Bros. 3 sound program).
+| <code>$0C</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 upload at <code>$0C:8000</code> (Super Mario Bros. 3 songs: levels, battle mode, title).
 |-
 | <code>$0D</code> || [[Super Mario Bros.: The Lost Levels (SMAS+SMW)|Lost Levels]] || 28,046 / 28,132 || 100.0% / 100.0% || The Lost Levels entry bank and main code.
 |-
@@ -90,7 +90,7 @@ The ROM is 2,621,440 bytes: 80 banks of 32 KiB, mapped as LoROM and numbered <co
 |-
 | <code>$1E</code> || Data || 0 / 0 || 100.0% / 100.0% || Graphics and data; reached by the SMB1 tile-bank DMA; Lost Levels castle graphics at <code>$1E:C000</code>.
 |-
-| <code>$1F</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 uploads at <code>$1F:8000</code> (Super Mario Bros. / Lost Levels) and <code>$1F:C000</code> (Super Mario Bros. 2).
+| <code>$1F</code> || Data || 0 / 0 || 100.0% / 100.0% || SPC700 uploads at <code>$1F:8000</code> (Super Mario Bros. / Lost Levels songs) and <code>$1F:C000</code> (Super Mario Bros. 2 songs).
 |-
 | <code>$20</code> || [[Super Mario Bros. 3 (SMAS+SMW)|SMB3]] || 25,668 / 25,682 || 100.0% / 100.0% || Super Mario Bros. 3 entry bank: frame loop, NMI/IRQ modes, title screen, level parser.
 |-
@@ -130,7 +130,7 @@ The ROM is 2,621,440 bytes: 80 banks of 32 KiB, mapped as LoROM and numbered <co
 |-
 | <code>$32</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 28,806 / 28,799 || 100.0% / 100.0% || Super Mario World sprite code.
 |-
-| <code>$33</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 15,955 / 15,807 || 100.0% / 100.0% || Super Mario World sprite code; SPC700 upload at <code>$33:E400</code>.
+| <code>$33</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 15,955 / 15,807 || 100.0% / 100.0% || Super Mario World sprite code; SPC700 upload at <code>$33:E400</code> (cutscene and ending songs).
 |-
 | <code>$34</code> || [[Super Mario World (SMAS+SMW)|SMW]] || 11,051 / 11,051 || 100.0% / 100.0% || Super Mario World code (overworld).
 |-
@@ -186,7 +186,7 @@ The ROM is 2,621,440 bytes: 80 banks of 32 KiB, mapped as LoROM and numbered <co
 |-
 | <code>$4E</code> || [[Super Mario World (SMAS+SMW)|SMW]] data || 0 / 0 || 100.0% / 100.0% || Sound: SPC700 uploads at <code>$4E:8000</code> (shell, SMW sound program), <code>$4E:98E9</code>, <code>$4E:AF0E</code>.
 |-
-| <code>$4F</code> || [[Super Mario World (SMAS+SMW)|SMW]] data || 0 / 0 || 100.0% / 100.0% || Sound: SPC700 upload at <code>$4F:8000</code>.
+| <code>$4F</code> || [[Super Mario World (SMAS+SMW)|SMW]] data || 0 / 0 || 100.0% / 100.0% || Sound: SPC700 upload at <code>$4F:8000</code> (samples).
 |}
 
 == Data located so far ==

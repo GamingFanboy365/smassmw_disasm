@@ -12,7 +12,7 @@
 ## Phase 2 — data
 
 * Classify the data banks: graphics (export to PNG with a round-trip back to binary), music and
-  sound (SPC700 code and sequence data), level / object / enemy data, text.
+  sound (SPC700 code and sequence data; done, see [sound.md](sound.md)), level / object / enemy data, text.
 * Replace `incbin` ranges of the base ROM with named, extracted asset files built at build time.
 
 ## Phase 3 — naming and documentation

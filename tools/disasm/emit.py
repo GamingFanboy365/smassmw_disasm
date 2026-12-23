@@ -5,7 +5,7 @@ import os
 from .opcodes import (IMP, IMM_M, IMM_X, IMM8, DP, DPX, DPY, DPIND, DPINDX,
                       DPINDY, DPINDL, DPINDLY, ABS, ABSX, ABSY, ABSL, ABSLX,
                       ABSIND, ABSINDX, ABSINDL, SR, SRIY, REL8, REL16, BLK)
-from . import autoname
+from . import autoname, spc
 from .tracer import pc_to_snes, snes_to_pc
 
 BANK = 0x8000
@@ -371,12 +371,22 @@ class Emitter:
                     and run_end not in t.split_parts \
                     and run_end not in splits:
                 run_end += 1
-            out.append(f'  incbin "!baserom":${pc:06X}..${run_end:06X}'.ljust(40)
-                       + f"; ${snes:06X}-${pc_to_snes(run_end - 1):06X} ({run_end - pc} bytes)"
-                       + (f"  {eol}" if eol else ""))
-            pc = run_end
+            while pc < run_end:
+                stop, src = run_end, f'"!baserom":${pc:06X}..${run_end:06X}'
+                for at, size, offset, name in self.sound:   # built from src/spc
+                    if pc < at < stop:
+                        stop, src = at, f'"!baserom":${pc:06X}..${at:06X}'
+                    elif at <= pc < at + size:
+                        stop, k = min(stop, at + size), offset - at
+                        src = f'"../../build/spc/{name}.bin":${pc + k:04X}..${stop + k:04X}'
+                out.append(f"  incbin {src}".ljust(40)
+                           + f"; ${pc_to_snes(pc):06X}-${pc_to_snes(stop - 1):06X} ({stop - pc} bytes)"
+                           + (f"  {eol}" if eol else ""))
+                eol, pc = None, stop
         out.append("")
         return out
+
+    sound = spc.rom_parts()
 
     def write(self, outdir, nbanks):
         os.makedirs(outdir, exist_ok=True)

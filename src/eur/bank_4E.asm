@@ -11,11 +11,11 @@ org $4E8000
 
 Shell_UploadSPC_SMW_SoundData:
 ; spc, 6377 bytes (exact); from call at $008B96
-  incbin "!baserom":$270000..$2718E9    ; $4E8000-$4E98E8 (6377 bytes)
+  incbin "../../build/spc/smw.bin":$0000..$18E9; $4E8000-$4E98E8 (6377 bytes)
 SMW_UploadMusicBank_4E98E9_SoundData_2:
 ; spc, 5669 bytes (exact); from call at $308188
-  incbin "!baserom":$2718E9..$272F0E    ; $4E98E9-$4EAF0D (5669 bytes)
+  incbin "../../build/spc/smw.bin":$18E9..$2F0E; $4E98E9-$4EAF0D (5669 bytes)
 SMW_UploadMusicBank_4E98E9_SoundData_3:
 ; spc, 16901 bytes (exact); from call at $308188
-  incbin "!baserom":$272F0E..$277113    ; $4EAF0E-$4EF112 (16901 bytes)
+  incbin "../../build/spc/smw_level.bin":$0000..$4205; $4EAF0E-$4EF112 (16901 bytes)
   incbin "!baserom":$277113..$278000    ; $4EF113-$4EFFFF (3821 bytes)

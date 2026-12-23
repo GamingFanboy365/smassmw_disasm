@@ -9546,5 +9546,5 @@ SMW_UploadPlayerGfxAlt_Loop_4:
   incbin "!baserom":$19E0F1..$19E400    ; $33E0F1-$33E3FF (783 bytes)
 SMW_UploadSPCBlockAt00_SoundData:
 ; spc, 6606 bytes (exact); from call at $30811E
-  incbin "!baserom":$19E400..$19FDCE    ; $33E400-$33FDCD (6606 bytes)
+  incbin "../../build/spc/smw_ending.bin":$0000..$19CE; $33E400-$33FDCD (6606 bytes)
   incbin "!baserom":$19FDCE..$1A0000    ; $33FDCE-$33FFFF (562 bytes)

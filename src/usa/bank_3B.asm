@@ -11,4 +11,5 @@ org $3B8000
 
 Shell_UploadBootSPC_Data_2:
 ; bin, 32768 bytes (exact); from call at $008AB9, contains $3BA251 (spc)
-  incbin "!baserom":$1D8000..$1E0000    ; $3B8000-$3BFFFF (32768 bytes)
+  incbin "../../build/spc/smas_boot.bin":$0400..$75CD; $3B8000-$3BF1CC (29133 bytes)
+  incbin "!baserom":$1DF1CD..$1E0000    ; $3BF1CD-$3BFFFF (3635 bytes)

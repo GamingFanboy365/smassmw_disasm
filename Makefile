@@ -26,11 +26,18 @@ all: $(REGIONS)
 $(ASAR):
 	sh tools/setup_asar.sh
 
+# What the sound CPU gets (docs/sound.md): the same in both versions.
+SOUND := $(patsubst src/spc/%.asm,build/spc/%.bin,$(wildcard src/spc/*.asm))
+SOUND_ROM = $(abspath $(firstword $(wildcard baserom_usa.sfc baserom_eur.sfc)))
+build/spc/%.bin: src/spc/%.asm | $(ASAR)
+	@mkdir -p build/spc
+	$(ASAR) --fix-checksum=off -Dbaserom=$(SOUND_ROM) $< $@
+
 define REGION_RULES
 $(1): build/smas_smw_$(1).sfc
 	@echo "$$(SHA1_$(1))  build/smas_smw_$(1).sfc" | sha1sum -c -
 
-build/smas_smw_$(1).sfc: $$(wildcard src/$(1)/*.asm) baserom_$(1).sfc | $(ASAR)
+build/smas_smw_$(1).sfc: $$(wildcard src/$(1)/*.asm) $$(SOUND) baserom_$(1).sfc | $(ASAR)
 	@mkdir -p build
 	$(ASAR) --fix-checksum=off -Dbaserom=$$(abspath baserom_$(1).sfc) src/$(1)/main.asm $$@
 
@@ -40,6 +47,7 @@ endef
 $(foreach r,$(REGIONS),$(eval $(call REGION_RULES,$(r))))
 
 disasm:
+	$(PYTHON) -m tools.disasm.spc
 	@# both regions at once
 	$(PYTHON) -m tools.disasm usa --quiet & u=$$!; $(PYTHON) -m tools.disasm eur --quiet && wait $$u
 	$(PYTHON) -m tools.disasm.portnames usa usa --banks 03:0D,04:0E,05:0F --rename SMB1_:SMBLL_ --out 91_ported_smb1_to_smbll.cfg

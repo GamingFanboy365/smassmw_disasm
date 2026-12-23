@@ -1,0 +1,122 @@
+{
+ "smas_boot": {
+  "about": "Sound program of the menu and the four All-Stars games.",
+  "bytes": 30157,
+  "unknown": 0,
+  "code": 4260,
+  "samples": 4,
+  "sample_bytes": 20277,
+  "songs": 2,
+  "effects": 140,
+  "names": 185,
+  "names_by_rule": 314
+ },
+ "smas_menu": {
+  "about": "Samples of the four All-Stars games.",
+  "bytes": 31900,
+  "unknown": 0,
+  "code": 0,
+  "samples": 22,
+  "sample_bytes": 31770,
+  "songs": 0,
+  "effects": 0,
+  "names": 1,
+  "names_by_rule": 22
+ },
+ "smb1": {
+  "about": "Songs of Super Mario Bros. and The Lost Levels.",
+  "bytes": 14185,
+  "unknown": 0,
+  "code": 0,
+  "samples": 0,
+  "sample_bytes": 0,
+  "songs": 18,
+  "effects": 0,
+  "names": 1,
+  "names_by_rule": 537
+ },
+ "smb2": {
+  "about": "Songs of Super Mario Bros. 2.",
+  "bytes": 11478,
+  "unknown": 0,
+  "code": 0,
+  "samples": 0,
+  "sample_bytes": 0,
+  "songs": 16,
+  "effects": 0,
+  "names": 1,
+  "names_by_rule": 362
+ },
+ "smb3_level": {
+  "about": "Songs of Super Mario Bros. 3: levels, battle mode and title screen.",
+  "bytes": 13429,
+  "unknown": 0,
+  "code": 0,
+  "samples": 0,
+  "sample_bytes": 0,
+  "songs": 24,
+  "effects": 0,
+  "names": 1,
+  "names_by_rule": 462
+ },
+ "smb3_map": {
+  "about": "Songs of Super Mario Bros. 3: world map and ending.",
+  "bytes": 7422,
+  "unknown": 0,
+  "code": 0,
+  "samples": 0,
+  "sample_bytes": 0,
+  "songs": 16,
+  "effects": 0,
+  "names": 1,
+  "names_by_rule": 295
+ },
+ "smw": {
+  "about": "Super Mario World's sound program.  Uploaded from $4E:8000 with its effects,",
+  "bytes": 12046,
+  "unknown": 0,
+  "code": 3513,
+  "samples": 0,
+  "sample_bytes": 0,
+  "songs": 9,
+  "effects": 90,
+  "names": 168,
+  "names_by_rule": 418
+ },
+ "smw_ending": {
+  "about": "Songs of Super Mario World: cutscenes and ending.",
+  "bytes": 6606,
+  "unknown": 0,
+  "code": 0,
+  "samples": 0,
+  "sample_bytes": 0,
+  "songs": 4,
+  "effects": 0,
+  "names": 1,
+  "names_by_rule": 213
+ },
+ "smw_level": {
+  "about": "Songs of Super Mario World: levels.",
+  "bytes": 16901,
+  "unknown": 0,
+  "code": 0,
+  "samples": 0,
+  "sample_bytes": 0,
+  "songs": 27,
+  "effects": 0,
+  "names": 6,
+  "names_by_rule": 595
+ },
+ "smw_samples": {
+  "about": "Samples of Super Mario World.",
+  "bytes": 28540,
+  "unknown": 0,
+  "code": 0,
+  "samples": 20,
+  "sample_bytes": 28440,
+  "songs": 0,
+  "effects": 0,
+  "names": 1,
+  "names_by_rule": 20
+ }
+}

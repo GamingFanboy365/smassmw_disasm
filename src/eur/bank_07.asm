@@ -17,7 +17,8 @@ SMB1_DMAToVRAM_0285_Gfx_2:
   incbin "!baserom":$03B800..$03C000    ; $07B800-$07BFFF (2048 bytes)
 Shell_UploadSPCFrom07C000_Data:
 ; bin, 10240 bytes (exact); from call at $008BD7
-  incbin "!baserom":$03C000..$03E800    ; $07C000-$07E7FF (10240 bytes)
+  incbin "../../build/spc/smb3_map.bin":$0000..$1CFE; $07C000-$07DCFD (7422 bytes)
+  incbin "!baserom":$03DCFE..$03E800    ; $07DCFE-$07E7FF (2818 bytes)
 Shell_UploadTitleGFX_Gfx_3:
 ; gfx, 2048 bytes (exact); from DMA at $0085FC
   incbin "!baserom":$03E800..$03F000    ; $07E800-$07EFFF (2048 bytes)
@@ -32,4 +33,4 @@ ShellState_TitleScreen_Data:
   incbin "!baserom":$03FA00..$03FC00    ; $07FA00-$07FBFF (512 bytes)
 Shell_UploadBootSPC_Data:
 ; bin, 1024 bytes (exact); from call at $008AA4
-  incbin "!baserom":$03FC00..$040000    ; $07FC00-$07FFFF (1024 bytes)
+  incbin "../../build/spc/smas_boot.bin":$0000..$0400; $07FC00-$07FFFF (1024 bytes)

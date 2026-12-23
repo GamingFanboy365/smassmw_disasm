@@ -442,6 +442,52 @@ of tables the game reads. The unused pieces, all also in the original
 "No reader found" is weaker than "unused": an address worked out at run time could still
 reach such bytes in a situation the emulator runs did not cover.
 
+## Unused sound content
+
+From the [sound programs](sound.md), the same in USA and EUR. For all of it no request or
+pointer was found, and none of it was used in about a million logged frames. "Played" means
+that the song or effect was started on the port's sound CPU to see that it works.
+
+**Songs nobody asks for that have music of their own** (all played):
+
+| Game | Song | Length |
+|---|---|---|
+| *Super Mario Bros.* / *The Lost Levels* | `$0F` | loops, or longer than a minute |
+| *Super Mario Bros. 2* | `$07` | loops, or longer than a minute |
+| *Super Mario Bros. 2* | `$12` | 2.6 s |
+| *Super Mario Bros. 3*, level set | `$18` | 9.2 s |
+
+Other song numbers without a request only repeat a song that is used: *Super Mario Bros.*
+`$07` and `$12`, *Super Mario Bros. 2* `$02` and `$03`, *Super Mario World* `$04` and `$0F`
+in the level set and `$01`-`$08` in the ending set.
+
+**Parts of songs** (*Super Mario World*, level set): three phrases that are in no song
+(sound RAM `$1430`, `$1450`, `$1470`) and two tracks that are in no phrase (`$3790`, `$439F`).
+
+**Sound effects.** In the shared table of the four *All-Stars* games, 27 numbers on port 3
+and 23 on port 0 have no request that we found; in *Super Mario World* 13 and 13. All 76 were
+played. They are candidates only: some requests are computed at run time. Three make no sound
+at all (port 0 `$22` and `$24`, *Super Mario World* port 0 `$24`). Four more effects in the
+All-Stars program are in no table (`$1BFB`, `$1D18`, `$1D5E`, `$1D66`), so no number can
+start them.
+
+| Table | Numbers without a request found |
+|---|---|
+| All-Stars, port 3 | `$0A`-`$0E`, `$11`, `$19`-`$1B`, `$1D`-`$1F`, `$21`, `$25`, `$26`, `$2C`, `$2E`-`$34`, `$37`, `$39`, `$3D`, `$44` |
+| All-Stars, port 0 | `$0D`, `$13`-`$18`, `$1A`, `$1B`, `$1D`-`$1F`, `$21`, `$22`, `$24`, `$26`-`$28`, `$2A`, `$32`, `$3D`, `$3F`, `$44` |
+| *Super Mario World*, port 3 | `$0D`, `$14`, `$1D`, `$2B`-`$34` |
+| *Super Mario World*, port 0 | `$15`-`$1B`, `$1D`, `$24`, `$26`-`$29` |
+
+**Code and text in the programs:**
+
+* All-Stars: the version text `*Ver S1.20*` at `$0FC7`; a routine that sets the voice 5
+  effect (`$1352`); three `ret` instructions that cannot be reached (`$1102`, `$125A`,
+  `$156A`).
+* *Super Mario World*: the "pitch envelope off" routine (`$0EA1`). Its command, `$ED`, has an
+  empty entry in the command table, so no song could call it.
+* The skid sound reads its note table one byte too far: it counts 4 to 1, so it takes the
+  byte behind the table and never entry 0.
+
 ## Oddities
 
 ### SMB2 animation DMA reads past the end of bank `$1A`

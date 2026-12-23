@@ -85,6 +85,24 @@ def kinds_table(stats):
     return "\n".join(rows)
 
 
+def sound_section():
+    """The sound CPU's programs and music (tools/disasm/spc.py), shared by both regions."""
+    path = os.path.join(ROOT, "progress", "sound.json")
+    if not os.path.exists(path):
+        return []
+    d = json.load(open(path))
+    t = {k: sum(x[k] for x in d.values()) for k in next(iter(d.values())) if k != "about"}
+    rows = ["| Source | Bytes | Code | Samples | Songs | Effects | Not decoded |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for n, x in d.items():
+        rows.append(f"| [`{n}.asm`](src/spc/{n}.asm) | {x['bytes']:,} | {x['code']:,} | {x['samples']} | "
+                    f"{x['songs']} | {x['effects']} | {x['unknown']} |")
+    return ["## Sound programs (both versions)", "",
+            f"{100 * (t['bytes'] - t['unknown']) / t['bytes']:.2f}% decoded: {t['bytes']:,} bytes sent to the sound CPU, "
+            f"of which {t['code']:,} are SPC700 code and {t['sample_bytes']:,} samples. "
+            f"{t['names']:,} names from `config/spc/`, {t['names_by_rule']:,} by rule. "
+            "See [docs/sound.md](docs/sound.md).", "", *rows, ""]
+
+
 def summary_line(region, s):
     p = s["percent"]
     return (f"| {region.upper()} | **{p['overall']:.2f}%** {bar(p['overall'])} | "
@@ -122,6 +140,7 @@ def main():
            "mostly by the rules in [docs/naming.md](docs/naming.md#names-by-rule) rather than by hand. "
            "The totals below keep the two apart; these names do not count toward the percentages.",
            "* **Overall** = (classified + named) / 2.", ""]
+    out += sound_section()
     for r, s in stats.items():
         mods = module_of_banks(r)
         b = s["bytes"]

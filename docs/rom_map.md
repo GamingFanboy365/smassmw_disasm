@@ -44,7 +44,8 @@ What has been located in them so far, with the code that proves each block, is i
 * **SPC700 sound uploads** (shell routine `UploadToSPC700`, `$00:8BFD`, and SMW's own
   `$30:8089`): `$0B:8000`, `$0C:8000`, `$1F:8000`, `$1F:C000`, `$4E:8000` (shell), and
   `$33:E400`, `$4E:98E9`, `$4E:AF0E`, `$4F:8000` (SMW). All nine streams end with
-  entry address `$0500`.
+  entry address `$0500`. The boot program (`$07:FC00`, `$3B:8000`) and the SMB3 map songs
+  (`$07:C000`) go through WRAM. All of it is disassembled: see [sound.md](sound.md).
   The EUR SMW upload is called through a small `SEI`/`CLI` wrapper at `$30:815D`.
 * **Graphics** DMA'd straight to VRAM by each module's init code and by the SMB2/SMB3
   VRAM-DMA helpers, e.g. `$06:8000` and `$07:8000` (16 KiB each, SMB1 init).

@@ -69,7 +69,9 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 | Path | What |
 |---|---|
 | `src/usa/`, `src/eur/` | generated asar source, one file per 32 KiB bank |
+| `src/spc/` | generated source of the sound programs, songs and effects, shared by both versions |
 | `config/usa/`, `config/eur/` | annotations: the real source of truth |
+| `config/spc/` | annotations for the sound programs |
 | `config/ram/` | words for RAM addresses, used to name branch targets and tables by rule |
 | `tools/disasm/` | tracer, emitter, classifier, unused-code finder |
 | `tools/progress.py` | builds `PROGRESS.md` and the table above |
@@ -81,6 +83,7 @@ See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-da
 ## Documentation
 
 * [ROM map](docs/rom_map.md) — what lives in which bank.
+* [Sound](docs/sound.md) — the two sound programs, the song and effect formats, what plays when.
 * [Unused and hidden content](docs/unused_and_hidden.md) — findings from the disassembly.
 * [Unused-routine candidates (USA)](docs/generated/unused_candidates_usa.md) /
   [(EUR)](docs/generated/unused_candidates_eur.md) — automatic, unverified.

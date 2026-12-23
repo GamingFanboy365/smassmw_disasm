@@ -96,7 +96,7 @@ of the original.
 | `$40`-`$47` | Super Mario Bros. 3 data | **moved** from `$30`-`$37`, unchanged | **moved** from `$30`-`$37`, unchanged |
 | `$48`, `$49` | New game-select screen graphics | **new** | **new** |
 | `$4A`-`$4D` | Super Mario World compressed graphics | **new** | **new** |
-| `$4E`, `$4F` | Super Mario World music and sound data | **new** | **new** |
+| `$4E`, `$4F` | Super Mario World [music and sound data](../sound.md) | **new** | **new** |
 
 ## Method
 

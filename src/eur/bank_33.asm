@@ -9480,5 +9480,5 @@ SMW_SprA0_UpdateBGFlash_Loop:
   incbin "!baserom":$19E05E..$19E400    ; $33E05E-$33E3FF (930 bytes)
 SMW_UploadMusicBank_4E98E9_SoundData:
 ; spc, 6606 bytes (exact); from call at $308188
-  incbin "!baserom":$19E400..$19FDCE    ; $33E400-$33FDCD (6606 bytes)
+  incbin "../../build/spc/smw_ending.bin":$0000..$19CE; $33E400-$33FDCD (6606 bytes)
   incbin "!baserom":$19FDCE..$1A0000    ; $33FDCE-$33FFFF (562 bytes)

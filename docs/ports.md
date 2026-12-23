@@ -6,7 +6,7 @@ disassembly. A player supplies their own ROM; no port ships game data.
 
 **Status: the games play with sound.** All five games and the shell can be played
 natively on Linux, in both versions, with sound, keyboard or gamepad, and save files.
-Still to do in stage 4: disassembling the sound programs.
+The sound programs are disassembled too ([sound.md](sound.md)).
 How to build it: [port/README.md](../port/README.md).
 
 **First target: Linux**, with Linux Mint 20 (Ubuntu 20.04 base) as the reference
@@ -69,8 +69,8 @@ Speed was not measured.
   control back once per frame at those points.
 * **Mid-frame effects.** IRQs and HDMA change scrolling, colours and windows
   part-way down the picture, so drawing is line by line.
-* **Sound programs.** The code for the sound CPU (SPC700) is classified as
-  data and has not been disassembled. This is the largest gap in our knowledge.
+* **Sound programs.** The sound CPU (SPC700) runs two programs of its own. The port
+  runs them as they are; [sound.md](sound.md) describes them.
 
 ## Stage 1 results
 
@@ -167,7 +167,7 @@ After the fixes: no stops in about two million frames over both regions and
 all five games. That shows nothing about whether those frames are *right*; only the
 comparisons above do.
 
-## Stage 4 results so far
+## Stage 4 results
 
 `port/core/spc700.c` runs the games' own sound programs and `port/core/dsp.c` is the
 sound chip (S-DSP). The chip was written from the hardware description in
@@ -267,7 +267,7 @@ Each stage has a test that must pass before the next one starts.
 | **1. Core** (done) | generator in `tools/`, memory map, CPU state, jump lookup, no picture or sound | the shell and SMB1 boot, and RAM matches the emulator over a scripted run, apart from the loading differences above |
 | **2. Picture** (done) | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games, apart from the timing differences above |
 | **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
-| **4. Sound** (plays; disassembly to do) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
+| **4. Sound** (done) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** (every level done; whole playthroughs to do) | long scripted runs of every game, EUR build | no RAM differences; every level loads |
 | **6. Readable C** | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** | see below | full speed in every game, or a documented list of what is not |

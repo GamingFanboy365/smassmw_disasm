@@ -258,6 +258,27 @@ Found while sizing the data banks. No traced code or pointer reaches these bytes
 |}
 The text-like bytes at <code>$21:BE62</code> in SMB3, once a candidate, are used: they are two more Toad House messages (the whistle and the “strange and wonderful things” shop).
 
+== Sound ==
+From the disassembled sound programs (see [[Graphics and sound data]]), the same in USA and EUR. No request or pointer was found for any of it. The songs and numbered effects were started on the port's sound CPU, and they work.
+{| class="wikitable"
+! Item !! Where !! Status
+|-
+| Song <code>$0F</code> of Super Mario Bros. / The Lost Levels || song set <code>$1F:8000</code> || no request found; played
+|-
+| Songs <code>$07</code> and <code>$12</code> of Super Mario Bros. 2 || song set <code>$1F:C000</code> || no request found; played
+|-
+| Song <code>$18</code> of Super Mario Bros. 3 || song set <code>$0C:8000</code> || no request found; played
+|-
+| Three phrases in no song and two tracks in no phrase (Super Mario World) || song set <code>$4E:AF0E</code> || read from the data
+|-
+| Sound effects without a known request: 50 in the table of the four ''All-Stars'' games, 26 in Super Mario World's || effect tables of both programs || candidates (some requests are computed at run time); played, 3 are silent
+|-
+| Four effects that are in no table, so no number can start them || ''All-Stars'' sound program || read from the data
+|-
+| Version text "*Ver S1.20*" || ''All-Stars'' sound program, sound RAM <code>$0FC7</code> || nothing reads it
+|}
+The number lists are in <code>docs/unused_and_hidden.md</code> in the repository.
+
 == Found in the final data pass ==
 The last classification pass found more code and data that nothing reaches. Each was checked to never run or be read during scripted emulator play of the game it belongs to (USA ROM). Selected items; the full list is in the repository's <code>docs/unused_and_hidden.md</code>.
 {| class="wikitable"

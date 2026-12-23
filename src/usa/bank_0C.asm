@@ -11,7 +11,7 @@ org $0C8000
 
 Shell_UploadSPC_SMB3_Long_SoundData:
 ; spc, 13429 bytes (exact); from call at $008BB0, call at $008B81
-  incbin "!baserom":$060000..$063475    ; $0C8000-$0CB474 (13429 bytes)
+  incbin "../../build/spc/smb3_level.bin":$0000..$3475; $0C8000-$0CB474 (13429 bytes)
   incbin "!baserom":$063475..$064000    ; $0CB475-$0CBFFF (2955 bytes)
 Shell_UploadGameSelectGFX_Gfx:
 ; gfx, 4096 bytes (exact); from DMA at $0086AD, MVN at $008512

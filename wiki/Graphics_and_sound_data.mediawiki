@@ -23,13 +23,13 @@ According to <code>docs/rom_map.md</code> all nine streams end with entry addres
 {| class="wikitable"
 ! Address !! Loaded by !! Used for
 |-
-| <code>$0B:8000</code> || <code>Shell_UploadMenuSPC</code> <code>$00:8AFA</code> || title and game-select screens
+| <code>$0B:8000</code> || <code>Shell_UploadMenuSPC</code> <code>$00:8AFA</code> || title and game-select screens; samples of the four games
 |-
 | <code>$1F:8000</code> || <code>Shell_UploadSPC_SMB1LL</code> <code>$00:8B55</code> || Super Mario Bros. and The Lost Levels (shared)
 |-
 | <code>$1F:C000</code> || <code>Shell_UploadSPC_SMB2</code> <code>$00:8B65</code> || Super Mario Bros. 2
 |-
-| <code>$0C:8000</code> || <code>Shell_UploadSPC_SMB3</code> <code>$00:8B75</code>; also <code>Shell_UploadSPC_SMB3_Long</code> <code>$00:8B98</code>, called by the game || Super Mario Bros. 3
+| <code>$0C:8000</code> || <code>Shell_UploadSPC_SMB3</code> <code>$00:8B75</code>; also <code>Shell_UploadSPC_SMB3_Long</code> <code>$00:8B98</code>, called by the game || Super Mario Bros. 3: levels, battle mode and title screen
 |-
 | <code>$4E:8000</code> || <code>Shell_UploadSPC_SMW</code> <code>$00:8B85</code> || Super Mario World (from the shell)
 |-
@@ -41,7 +41,23 @@ According to <code>docs/rom_map.md</code> all nine streams end with entry addres
 |-
 | <code>$33:E400</code> || <code>SMW_UploadMusicBank_33E400</code> <code>$30:8156</code> || Super Mario World cutscenes (game mode <code>$19</code>)
 |}
-The shell picks the stream for the selected game from the table <code>GameSPCUploadPtrs</code> (<code>$00:8A2D</code>, indexed by <code>$D0</code>) in state 7 of its state machine (<code>ShellState_UploadGameSPC</code>, <code>$00:8A37</code>). At power-on it assembles a boot program from <code>$07:FC00</code> and <code>$3B:8000</code> at <code>$7F:0000</code> and uploads that (<code>Shell_UploadBootSPC</code>, <code>$00:8A8D</code>). Super Mario Bros. 3 also uploads <code>$2800</code> bytes from <code>$07:C000</code> through <code>$7F:0000</code> (<code>Shell_UploadSPCFrom07C000</code>, <code>$00:8BB4</code>). The sound programs themselves (SPC700 code and music data) are not disassembled.
+The shell picks the stream for the selected game from the table <code>GameSPCUploadPtrs</code> (<code>$00:8A2D</code>, indexed by <code>$D0</code>) in state 7 of its state machine (<code>ShellState_UploadGameSPC</code>, <code>$00:8A37</code>). At power-on it assembles a boot program from <code>$07:FC00</code> and <code>$3B:8000</code> at <code>$7F:0000</code> and uploads that (<code>Shell_UploadBootSPC</code>, <code>$00:8A8D</code>). Super Mario Bros. 3 also uploads <code>$2800</code> bytes from <code>$07:C000</code> through <code>$7F:0000</code> (<code>Shell_UploadSPCFrom07C000</code>, <code>$00:8BB4</code>). That upload holds the songs of the world map and the ending.
+
+=== The sound programs ===
+There are two sound programs, close relatives of each other. One serves the menu and the four ''All-Stars'' games, the other serves Super Mario World. Both are disassembled in <code>src/spc/</code> together with all songs and effects, and all of it is the same in the USA and European versions. Everything uploaded for the four games is also identical to the original ''Super Mario All-Stars'' (USA).
+
+{| class="wikitable"
+! Port !! Four ''All-Stars'' games !! Super Mario World
+|-
+| <code>$2140</code> || sound effect (voice 4) || sound effect (voice 4)
+|-
+| <code>$2141</code> || jump, skid, wind || jump, grinder, Yoshi drums
+|-
+| <code>$2142</code> || song || song
+|-
+| <code>$2143</code> || sound effect (voice 6) || sound effect (voice 6)
+|}
+A song is a list of phrases, a phrase is eight tracks (one per voice), and a track is a list of note lengths, notes and commands such as instrument, tempo, vibrato or echo. <code>docs/sound.md</code> in the repository has the full format and command list. Sounds that nothing seems to ask for are listed in [[Unused content]].
 
 === Sound requests at run time ===
 Once a program is running, each game passes requests to it by writing the APU ports in its NMI or main loop:
