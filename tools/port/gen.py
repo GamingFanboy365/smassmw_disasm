@@ -18,7 +18,8 @@ RTS/RTL pull it again.  So
 * all state is in one structure, which makes save states trivial.
 
 A function can be entered at its head, after each call it makes, after writes
-that start a DMA or enable interrupts, and at targets of its backward branches, where it also returns to the loop when an event
+that start a DMA or enable interrupts, at targets of its backward branches and
+every LATENCY cycles or so of straight code, where it also returns to the loop when an event
 (end of a scanline, interrupt) is due.
 
 ``c->cyc`` counts master clock cycles per instruction from the documented 65C816
@@ -36,6 +37,7 @@ sys.path.insert(0, ROOT)
 PARTS = [("shell", [0x00]), ("smb1", [3, 4, 5]), ("smbll", [0x0D, 0x0E, 0x0F]),
          ("smb2", range(0x11, 0x16)), ("smb3", range(0x20, 0x2B)),
          ("smw", list(range(0x2B, 0x2D)) + list(range(0x30, 0x38)))]
+LATENCY = 250         # most cycles of straight code before an interrupt can be taken
 CHUNK = 6000          # instructions per C file, so that make can compile in parallel
 RET = ("RTS", "RTL", "RTI")
 STOP = RET + ("BRA", "BRL", "JMP", "JML", "STP")
@@ -223,7 +225,7 @@ def translate(i, jump):
     if n == "PEI":
         return "push16(rd16z(%s));" % address_dp(o)
     if n in ("MVN", "MVP"):
-        return "SAVE block_move(c,%d,%d);LOAD" % (o, n == "MVN")
+        return "SAVE if(block_move(c,%d,%d)){c->pc=%d;return;} LOAD" % (o, n == "MVN", snes(i))
     if n in COND:
         return "if(%s){c->cyc+=6;%s}" % (COND[n], jump(i.target, i))
     if n in ("BRA", "BRL"):
@@ -344,6 +346,22 @@ def main():
                 ent.add(p + i.size)
             if i.target is not None and i.target <= p and i.mnem not in CALL and i.target in cur:
                 ent.add(i.target)
+    # Long straight stretches get extra places where the main loop can step in.
+    checks = {}
+    for h, cur in body.items():
+        run, prev, checks[h] = 0, None, set()
+        for p in sorted(cur):
+            i = insns[p]
+            if i.mnem in ("MVN", "MVP"):
+                entries[h].add(p)
+            if p in entries[h] or prev != p:
+                run = 0
+            elif run > LATENCY:
+                checks[h].add(p)
+                entries[h].add(p)
+                run = 0
+            run += cycles(i)
+            prev = p + i.size
     for h in body:                       # a head belongs to its own function
         owner[h] = h
     for h in sorted(body):
@@ -384,6 +402,8 @@ def main():
                     o.append("c->cyc+=%d;" % pend)
                     pend = 0
                 o.append("L%X:;" % snes(i))
+            if p in checks[h]:
+                o.append("if(c->cyc>=c->next&&c->pc!=%d){c->pc=%d;goto out;}" % (snes(i), snes(i)))
             pend += cycles(i)
             code = page_cross(i) + translate(i, jump)
             # Time must be up to date before control or hardware can see it.

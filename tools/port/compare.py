@@ -25,14 +25,17 @@ TITLE = "-*700 start*4 -*360 "                         # to the game-select scre
 PLAY = "right*60 right+b*30 right+b+a*25 right+b*20 "
 
 
-def game(steps, starts=4, gap=180):
+def game(steps, starts=4, gap=180, plays=12, enter=""):
     """Choose the game `steps` to the right, start a new file, then run and jump."""
     return (TITLE + "right*4 -*56 " * steps + ("start*4 -*%d " % gap) * starts
-            + "-*300 " + PLAY * 12 + "-*200")
+            + "-*300 " + enter + PLAY * plays + "-*200")
 
 
 SCRIPTS = {
     "smb1": game(0), "smbll": game(1), "smb2": game(2, 7), "smb3": game(3, 7), "smw": game(4, 9),
+    # From the world map into World 1-1.
+    "smb3-level": game(3, 7, 176, enter="right*8 -*50 up*8 -*50 a*4 -*200 "),
+    "smw-short": game(4, 9, plays=5),
     # Nobody plays: the title screen, then the demos of the games.
     "demo": "-*6000",
 }
@@ -51,7 +54,8 @@ class Port:
     """The port as a shared library."""
 
     def __init__(self, region, rom):
-        self.lib = lib = C.CDLL(os.path.join(ROOT, "build", "port", region, "libsmas.so"))
+        self.lib = lib = C.CDLL(os.environ.get("PORT_LIB") or os.path.join(
+            ROOT, "build", "port", region, "libsmas.so"))
         self.rom = C.create_string_buffer(rom, len(rom))
         lib.snes_error.restype = C.c_char_p
         if lib.snes_init(self.rom, len(rom), region == "eur"):
@@ -59,6 +63,7 @@ class Port:
         self.wram = (C.c_uint8 * 0x20000).in_dll(lib, "wram")
         self.sram = (C.c_uint8 * 0x2000).in_dll(lib, "sram")
         ppu = (C.c_uint8 * (0x40 + 0x10000 + 0x200 + 0x220)).in_dll(lib, "ppu")
+        self.regs = memoryview(ppu).cast("B")[:0x40]
         self.vram = memoryview(ppu).cast("B")[0x40:0x10040]
         self.cpu = (C.c_uint32 * 12).in_dll(lib, "cpu")
 
@@ -70,6 +75,60 @@ class Port:
     @property
     def s(self):
         return self.cpu[4]
+
+
+class Pair:
+    """The emulator and the port, started alike and given the same buttons."""
+
+    def __init__(self, region, render=False, skip=None, options=None):
+        import numpy as np
+        from tools.emu import Emulator
+
+        self.np = np
+        path = os.path.join(ROOT, "baserom_%s.sfc" % region)
+        opt = {"snes9x_region": "pal" if region == "eur" else "ntsc", **(options or {})}
+        self.emu = Emulator(path, options=opt, render=render)
+        with open(path, "rb") as fh:
+            self.port = Port(region, fh.read())
+        emu, port = self.emu, self.port
+        port.sram[:] = bytes(emu.sram[:0x2000])
+        port.wram[:] = bytes(emu.wram)
+        self.view = {
+            "wram": (np.frombuffer(emu.wram, np.uint8), np.ctypeslib.as_array(port.wram), 0x7E0000),
+            "sram": (np.frombuffer(emu.sram, np.uint8)[:0x2000], np.ctypeslib.as_array(port.sram), 0x700000),
+            "vram": (np.frombuffer(emu.vram, np.uint8)[:0x10000], np.frombuffer(port.vram, np.uint8), 0)}
+        self.skip = np.zeros(0x20000, bool) if skip is None else skip
+        self.frame, self.slips = -1, []
+        self.apart = 0                              # frames in a row with different work RAM
+        self.past = collections.deque(maxlen=4)     # (emulator WRAM, port WRAM) of the last frames
+
+    def same(self, a, b):
+        d = (a != b) & ~self.skip
+        d[0x100:0x200] = False
+        d[list(SOUND.get(int(b[0x1FF00]), ()))] = False
+        return not d.any()
+
+    def step(self, names):
+        """One frame on both.  Returns an error text if the port stopped.
+
+        Loading can end a frame earlier on one side.  If one side now is where
+        the other was a frame ago, it gets another frame to catch up."""
+        self.frame += 1
+        pad = sum(PAD[b] for b in names.split("+") if b)
+        self.emu.step(names or 0)
+        err = self.port.step(pad)
+        a, b = self.view["wram"][:2]
+        self.apart = 0 if self.same(a, b) else self.apart + 1
+        if self.apart >= 3 and not err:
+            port_late = self.same(self.past[-1][0], b)
+            if port_late or self.same(self.past[-1][1], a):
+                self.slips.append("%d%s" % (self.frame, "-" if port_late else "+"))
+                if port_late:
+                    err = self.port.step(pad)
+                else:
+                    self.emu.step(names or 0)
+        self.past.append((a.copy(), b.copy()))
+        return err
 
 
 def parse(script):
@@ -101,52 +160,22 @@ def main():
     args = ap.parse_args()
 
     import numpy as np
-    from tools.emu import Emulator
 
-    path = os.path.join(ROOT, "baserom_%s.sfc" % args.region)
-    rom = open(path, "rb").read()
-    opt = {"snes9x_region": "pal" if args.region == "eur" else "ntsc"}
-    emu, port = Emulator(path, options=opt, render=False), Port(args.region, rom)
-    port.sram[:] = bytes(emu.sram[:0x2000])
-    port.wram[:] = bytes(emu.wram)
-    view = {"wram": (np.frombuffer(emu.wram, np.uint8), np.ctypeslib.as_array(port.wram), 0x7E0000),
-            "sram": (np.frombuffer(emu.sram, np.uint8)[:0x2000], np.ctypeslib.as_array(port.sram), 0x700000),
-            "vram": (np.frombuffer(emu.vram, np.uint8)[:0x10000], np.frombuffer(port.vram, np.uint8), 0)}
     skip = np.zeros(0x20000, bool)
     for r in args.ignore.split(","):
         if r:
             lo, _, hi = r.partition("-")
             skip[int(lo, 16) - 0x7E0000:int(hi or lo, 16) - 0x7E0000 + 1] = True
 
-    def same(a, b):
-        d = (a != b) & ~skip
-        d[0x100:0x200] = False
-        d[list(SOUND.get(int(b[0x1FF00]), ()))] = False
-        return not d.any()
-
+    pair = Pair(args.region, skip=skip)
+    emu, port, view = pair.emu, pair.port, pair.view
     seq = parse(args.script)
     total = args.frames or len(seq)
     bad = run = sound = 0
     spans = []
-    slips = []
-    past = collections.deque(maxlen=4)      # (emulator WRAM, port WRAM) of the last frames
     for f in range(total):
         names = seq[f] if f < len(seq) else ""
-        pad = sum(PAD[b] for b in names.split("+") if b)
-        emu.step(names or 0)
-        err = port.step(pad)
-        # Loading can end a frame earlier on one side.  If one side now is where
-        # the other was a frame ago, let it catch up, and report the slip.
-        if run >= 3 and not err:
-            a, b = view["wram"][0], view["wram"][1]
-            port_late = (a != b).any() and same(past[-1][0], b)
-            if port_late or same(past[-1][1], a):
-                slips.append("%d%s" % (f, "-" if port_late else "+"))
-                if port_late:
-                    err = port.step(pad)
-                else:
-                    emu.step(names or 0)
-        past.append((view["wram"][0].copy(), view["wram"][1].copy()))
+        err = pair.step(names)
         if err:
             print("frame %d: port stopped: %s" % (f, err))
             return 1
@@ -182,7 +211,7 @@ def main():
     print("%d frames: %d identical, %d differ in sound-wait counters only, %d with other differences"
           % (total, total - bad - sound, sound, bad))
     print("differing runs (first frame+length): " + (" ".join("%d+%d" % s for s in spans) or "none"))
-    print("one-frame slips while loading (- port late, + port early): " + (" ".join(slips) or "none"))
+    print("one-frame slips while loading (- port late, + port early): " + (" ".join(pair.slips) or "none"))
     return 0
 
 

@@ -10,15 +10,15 @@
 
 #define LINE 1324
 #define VBLANK_LINE (ppu.reg[0x33] & 4 ? 240 : 225)
+#define RENDER_DOT 128
 #define HPOS(dot) ((dot) * 4 * LINE / 1364)
 
 u8 wram[0x20000], sram[0x2000];
-Ppu ppu;
 Cpu cpu;
 
 static const u8 *rom;
 static u32 rom_size;
-static int is_pal, odd_field, lines, line, frame_done;
+static int is_pal, line_drawn, odd_field, lines, line, frame_done;
 static u64 line_start;
 static char error[256];
 
@@ -29,12 +29,6 @@ static struct {
     u16 htime, vtime, dividend, quotient, product, pad_now[2], pad[2], shift[2];
     u8 strobe;
     u32 wmadd;
-    u16 vmadd, vread, oamadd, cgadd;
-    u8 cg_latch, oam_latch, m7_latch;
-    u16 m7a;
-    u8 m7b;
-    u16 ophct, opvct;
-    u8 oph_hi, opv_hi;
 } io;
 
 static struct Dma {
@@ -58,94 +52,32 @@ void bad_entry(Cpu *c)
     snprintf(error, sizeof error, "$%06X: bad entry", c->pc);
 }
 
-/* ---------------------------------------------------------------- video ports */
-static u32 vram_index(void)
-{
-    u32 a = io.vmadd;
-    switch (ppu.reg[0x15] >> 2 & 3) {
-    case 1: a = (a & 0xff00) | (a << 3 & 0xf8) | (a >> 5 & 7); break;
-    case 2: a = (a & 0xfe00) | (a << 3 & 0x1f8) | (a >> 6 & 7); break;
-    case 3: a = (a & 0xfc00) | (a << 3 & 0x3f8) | (a >> 7 & 7); break;
-    }
-    return a * 2 & 0xffff;
-}
-
-static void vram_step(int high)
-{
-    static const u8 step[4] = {1, 32, 128, 128};
-    if ((ppu.reg[0x15] >> 7) == high) io.vmadd += step[ppu.reg[0x15] & 3];
-}
-
-static void vram_prefetch(void)
-{
-    u32 a = vram_index();
-    io.vread = ppu.vram[a] | ppu.vram[a + 1] << 8;
-}
-
-static void ppu_write(u32 r, u32 v)
-{
-    ppu.reg[r] = (u8)v;
-    switch (r) {
-    case 0x02: case 0x03:
-        io.oamadd = ((ppu.reg[2] | ppu.reg[3] << 8) & 0x1ff) << 1;
-        break;
-    case 0x04:
-        if (io.oamadd >= 0x200) ppu.oam[0x200 | (io.oamadd & 0x1f)] = (u8)v;
-        else if (io.oamadd & 1) {
-            ppu.oam[io.oamadd - 1] = io.oam_latch;
-            ppu.oam[io.oamadd] = (u8)v;
-        } else io.oam_latch = (u8)v;
-        io.oamadd = (io.oamadd + 1) & 0x3ff;
-        break;
-    case 0x15: break;
-    case 0x16: io.vmadd = (io.vmadd & 0xff00) | v; vram_prefetch(); break;
-    case 0x17: io.vmadd = (u16)((io.vmadd & 0xff) | v << 8); vram_prefetch(); break;
-    case 0x18: ppu.vram[vram_index()] = (u8)v; vram_step(0); break;
-    case 0x19: ppu.vram[vram_index() + 1] = (u8)v; vram_step(1); break;
-    case 0x1b: io.m7a = (u16)(v << 8 | io.m7_latch); io.m7_latch = (u8)v; break;
-    case 0x1c: io.m7b = (u8)v; io.m7_latch = (u8)v; break;
-    case 0x21: io.cgadd = (u16)(v << 1); break;
-    case 0x22:
-        if (io.cgadd & 1) {
-            ppu.cgram[io.cgadd - 1] = io.cg_latch;
-            ppu.cgram[io.cgadd] = v & 0x7f;
-        } else io.cg_latch = (u8)v;
-        io.cgadd = (io.cgadd + 1) & 0x1ff;
-        break;
-    }
-}
-
-static u32 ppu_read(u32 r)
-{
-    u32 v;
-    int p = (int16_t)io.m7a * (int8_t)io.m7b;
-    switch (r) {
-    case 0x34: case 0x35: case 0x36: return p >> (r - 0x34) * 8 & 255;
-    case 0x37:
-        io.ophct = (u16)((cpu.cyc - line_start) * 1364 / LINE / 4);
-        io.opvct = (u16)line;
-        return io.mdr;
-    case 0x38:
-        v = ppu.oam[io.oamadd < 0x200 ? io.oamadd : 0x200 | (io.oamadd & 0x1f)];
-        io.oamadd = (io.oamadd + 1) & 0x3ff;
-        return v;
-    case 0x39: v = io.vread & 255; if (!(ppu.reg[0x15] & 0x80)) vram_prefetch(); vram_step(0); return v;
-    case 0x3a: v = io.vread >> 8; if (ppu.reg[0x15] & 0x80) vram_prefetch(); vram_step(1); return v;
-    case 0x3b: v = ppu.cgram[io.cgadd]; io.cgadd = (io.cgadd + 1) & 0x1ff; return v;
-    case 0x3c: v = io.oph_hi ? io.ophct >> 8 : io.ophct & 255; io.oph_hi ^= 1; return v;
-    case 0x3d: v = io.opv_hi ? io.opvct >> 8 : io.opvct & 255; io.opv_hi ^= 1; return v;
-    case 0x3e: return 1;
-    case 0x3f: io.oph_hi = io.opv_hi = 0; return is_pal ? 0x13 : 0x03;
-    }
-    return io.mdr;
-}
-
 /* ---------------------------------------------------------------- CPU ports */
 static u64 master(void) { return cpu.cyc * 1364 / LINE; }
 
+/* A line is drawn some way into it, so that what the games write in the
+ * horizontal blank (and shortly after) counts for it, or just before the first
+ * register write after that point. */
+#define RENDER_AT HPOS(RENDER_DOT)
+
+static void render_due(void)
+{
+    if (!line_drawn && cpu.cyc - line_start >= RENDER_AT) {
+        line_drawn = 1;
+        if (line > 0 && line < VBLANK_LINE) ppu_render_line(line);
+    }
+}
+
 static u32 bbus_read(u32 r)
 {
-    if (r < 0x40) return ppu_read(r);
+    if (r == 0x37) {
+        ppu_latch_counters((u32)((cpu.cyc - line_start) * 1364 / LINE / 4), (u32)line);
+        return io.mdr;
+    }
+    if (r < 0x40) {
+        u32 v = ppu_read(r, is_pal);
+        return v > 255 ? io.mdr : v;
+    }
     if (r < 0x80) { apu_run(master()); return apu_read(r & 3); }
     if (r == 0x80) {
         u32 v = wram[io.wmadd];
@@ -157,7 +89,7 @@ static u32 bbus_read(u32 r)
 
 static void bbus_write(u32 r, u32 v)
 {
-    if (r < 0x40) ppu_write(r, v);
+    if (r < 0x40) { render_due(); ppu_write(r, v); }
     else if (r < 0x80) { apu_run(master()); apu_write(r & 3, v); }
     else if (r == 0x80) { wram[io.wmadd] = (u8)v; io.wmadd = (io.wmadd + 1) & 0x1ffff; }
     else if (r == 0x81) io.wmadd = (io.wmadd & 0x1ff00) | v;
@@ -362,7 +294,8 @@ void mem_write(u32 a, u32 v)
     } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
 }
 
-void block_move(Cpu *c, u32 banks, int up)
+/* Returns 1 when an event is due before the move is finished. */
+int block_move(Cpu *c, u32 banks, int up)
 {
     u32 dst = (banks & 255) << 16, src = (banks >> 8) << 16, mask = c->mx & 1 ? 0xff : 0xffff;
     u32 step = up ? 1 : 0xffffffffu;
@@ -372,8 +305,9 @@ void block_move(Cpu *c, u32 banks, int up)
         c->Y = (c->Y + step) & mask;
         c->A = (c->A - 1) & 0xffff;
         c->cyc += 52;
-    } while (c->A != 0xffff);
+    } while (c->A != 0xffff && c->cyc < c->next);
     c->DB = dst;
+    return c->A != 0xffff;
 }
 
 /* ---------------------------------------------------------------- interrupts */
@@ -426,8 +360,11 @@ static int irq_time(u64 *t)
 
 static void new_line(void)
 {
+    if (!line_drawn && line > 0 && line < VBLANK_LINE) ppu_render_line(line);
+    line_drawn = 1;                     /* HDMA below is for the next line */
     if (line < VBLANK_LINE) hdma_line();
     line_start += line_length();
+    line_drawn = 0;
     io.irq_done = 0;
     if (++line == lines) {
         line = 0;
@@ -439,7 +376,7 @@ static void new_line(void)
         frame_done = 1;
         io.nmi_flag = 1;
         if (io.nmitimen & 0x80) io.nmi_pending = 1;
-        if (!(ppu.reg[0] & 0x80)) io.oamadd = ((ppu.reg[2] | ppu.reg[3] << 8) & 0x1ff) << 1;
+        ppu_vblank();
     }
 }
 
@@ -512,14 +449,14 @@ void snes_reset(void)
     memset(&cpu, 0, sizeof cpu);
     memset(&io, 0, sizeof io);
     memset(dma, 0xff, sizeof dma);
-    memset(&ppu, 0, sizeof ppu);
+    ppu_reset();
     for (int n = 0; n < 8; n++) dma[n].active = 0;
     cpu.S = 0x1ff;
     cpu.I = 1;
     cpu.Z = 1;
     cpu.mx = 3;
     cpu.pc = rom[0x7ffc] | rom[0x7ffd] << 8;
-    line = odd_field = 0;
+    line = odd_field = line_drawn = 0;
     line_start = 0;
     lines = is_pal ? 312 : 262;
     error[0] = 0;

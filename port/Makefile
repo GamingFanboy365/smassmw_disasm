@@ -1,4 +1,4 @@
-# Native port, stage 1: game code without picture or sound (docs/ports.md).
+# Native port, game code and console runtime as a shared library (docs/ports.md).
 # Run from the repository root through `make port` / `make port-check`.
 REGION ?= usa
 CC     ?= gcc

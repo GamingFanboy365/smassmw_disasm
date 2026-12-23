@@ -4,8 +4,9 @@ Goal: *Super Mario All-Stars + Super Mario World* as a native program on other
 platforms, all five games and the game-select shell, built from this
 disassembly. A player supplies their own ROM; no port ships game data.
 
-**Status: stage 1 works.** All five games and the shell run natively on Linux,
-in both versions, but without picture or sound, so nothing is playable yet.
+**Status: stage 2 works.** All five games and the shell run natively on Linux and
+draw their picture, in both versions. There is no window or sound yet, so nothing
+is playable yet.
 How to build it: [port/README.md](../port/README.md).
 
 **First target: Linux**, with Linux Mint 20 (Ubuntu 20.04 base) as the reference
@@ -80,12 +81,13 @@ vertical blank. Each game script starts a new file, then runs and jumps for abou
 
 | Script | USA: identical frames | EUR: identical frames | Loading slips (USA / EUR) |
 |---|---:|---:|---:|
-| Super Mario Bros. | 3,735 of 3,920 | 3,834 of 3,920 | 0 / 4 |
-| The Lost Levels | 3,840 of 3,980 | 3,901 of 3,980 | 0 / 1 |
-| Super Mario Bros. 2 | 4,441 of 4,592 | 4,315 of 4,592 | 0 / 0 |
-| Super Mario Bros. 3 | 1,819 of 4,652 | 4,500 of 4,652 | 1 / 1 |
-| Super Mario World | 4,564 of 5,080 | 4,546 of 5,080 | 5 / 1 |
-| Demo | 5,984 of 6,000 | 5,990 of 6,000 | 0 / 0 |
+| Super Mario Bros. | 3,736 of 3,920 | 3,846 of 3,920 | 0 / 3 |
+| The Lost Levels | 3,842 of 3,980 | 3,901 of 3,980 | 0 / 1 |
+| Super Mario Bros. 2 | 4,444 of 4,592 | 4,314 of 4,592 | 0 / 0 |
+| Super Mario Bros. 3, map | 1,819 of 4,652 | 4,501 of 4,652 | 1 / 1 |
+| Super Mario Bros. 3, World 1-1 | 4,743 of 4,944 | 1,808 of 4,944 | 2 / 1 |
+| Super Mario World | 4,570 of 5,080 | 4,553 of 5,080 | 5 / 1 |
+| Demo | 5,984 of 6,000 | 5,989 of 6,000 | 0 / 0 |
 
 What the other frames are:
 
@@ -94,9 +96,9 @@ What the other frames are:
   a time, hence its higher count.
 * **Waiting for the sound CPU.** Each game counts how long the sound CPU takes to
   answer. The comparison counts these frames separately.
-* **SMB3, USA.** One load ends a frame early, and a free-running frame counter
+* **SMB3** (USA map run, EUR 1-1 run). One load ends a frame early, and a free-running frame counter
   (`$0015`) stays one off for the rest of the run. Only that counter and small effects
-  timed by it differ (never more than 40 bytes).
+  timed by it differ (in the USA run never more than 40 bytes).
 
 These are short runs near the start of each game. Long runs are stage 5.
 On the development machine the port runs about 11,400 frames per second without
@@ -108,6 +110,39 @@ in RAM is a single routine that hides the sprites. The sound CPU had to come
 earlier than planned, because the games wait for its answers; its instructions now
 run, but it makes no sound.
 
+## Stage 2 results
+
+`port/core/ppu.c` draws one scanline at a time. `python3 -m tools.port.picture`
+compares each finished picture with the emulator's, pixel by pixel. A frame counts as
+"not in step" when both sides show different moments because of a loading slip.
+
+| Script | USA: identical pictures | EUR: identical pictures |
+|---|---:|---:|
+| Super Mario Bros. | **3,920 of 3,920** | 3,917 of 3,920 (3 not in step) |
+| The Lost Levels | **3,980 of 3,980** | **3,980 of 3,980** |
+| Super Mario Bros. 2 | **4,592 of 4,592** | **4,592 of 4,592** |
+| Super Mario Bros. 3, map | 2,311 of 4,652 | **4,652 of 4,652** |
+| Super Mario Bros. 3, World 1-1 | 4,943 of 4,944 | 3,018 of 4,944 |
+| Super Mario World | 5,073 of 5,080 | **5,080 of 5,080** |
+| Demo | **6,000 of 6,000** | 5,999 of 6,000 (1 not in step) |
+
+No difference found so far comes from the drawing itself:
+
+* **SMB3.** After a loading slip the frame counter `$0015` is one off, so the map's
+  animations change a frame apart. The same USA script with slightly
+  different button timing has no such offset, and all of its 4,624 pictures match.
+* **Round windows** (SMW's title, 7 frames of 4 to 10 pixels; SMB3's closing circle,
+  1 frame). The game rewrites the window table while the screen is being drawn.
+
+SMW's Mode 7 boss rooms were tested by pointing every level number at them
+(`--smw-level`, in memory only). Levels `$95`, `$96`, `$9B`, `$CC`, `$1C7` and `$1F6`
+match apart from the title circle and at most one frame not in step; four of the
+six were seen in Mode 7.
+
+The 512-pixel modes 5 and 6 are not drawn; no test has used them. With the picture
+the port runs about 550 frames per second on the development machine, roughly nine
+times full speed.
+
 ## Stages
 
 Each stage has a test that must pass before the next one starts.
@@ -115,7 +150,7 @@ Each stage has a test that must pass before the next one starts.
 | Stage | Work | Done when |
 |---|---|---|
 | **1. Core** (done) | generator in `tools/`, memory map, CPU state, jump lookup, no picture or sound | the shell and SMB1 boot, and RAM matches the emulator over a scripted run, apart from the loading differences above |
-| **2. Picture** | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games |
+| **2. Picture** (done) | tiles, layers, sprites, windows, colour math, Mode 7, HDMA, IRQ | screenshots match the emulator pixel for pixel in all five games, apart from the timing differences above |
 | **3. Linux port** | window, keyboard and gamepad, saves, asset import from the ROM | the shell and all five games are playable, without sound |
 | **4. Sound** | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** | long scripted runs of every game, EUR build | no RAM differences; every level loads |
