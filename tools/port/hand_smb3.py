@@ -249,7 +249,7 @@ def main():
         jobs = [lambda w=w: one_map(test, w, args.frames * 6, args.seed) for w in range(8)]
     elif args.scenes is not None:
         from tools.port import hand_smb3_scenes
-        jobs = hand_smb3_scenes.jobs(test, args.scenes, args.frames, args.seed)
+        jobs = hand_smb3_scenes.jobs(test, args.scenes, args.seed)
     else:
         first, enter, _ = levels.start("smb3")
         for k in first:
