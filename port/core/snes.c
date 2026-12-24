@@ -990,7 +990,7 @@ static void check_hand(const Routine *r)
     cpu.next = ~(u64)0;
     called_cycles = 0;
     left_it = 0;
-    asking = hand_check == 2 && !check_depth;
+    asking = 1;
     r->fn(&cpu);
     if (asking && left_it) {
         asking = 0;
