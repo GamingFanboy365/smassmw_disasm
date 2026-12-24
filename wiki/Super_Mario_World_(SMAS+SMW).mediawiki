@@ -4,7 +4,7 @@
 |+ Module summary
 |-
 ! Module index
-| 5 (<code>$7FFF00</code> = 5)
+| 5 (<code>$7FFF00</code> = 10)
 |-
 ! Banks
 | code <code>$2B</code>, <code>$2C</code>, <code>$30</code> (entry)–<code>$35</code>, <code>$37</code>; level data <code>$36</code>, <code>$37</code>; graphics <code>$4A</code>–<code>$4D</code>; sound <code>$4E</code>, <code>$4F</code>

@@ -14,7 +14,8 @@ Boot code, the game-select shell, and the interrupt dispatchers.
   at `$00:80A6`, `$00:80B1`, `$00:80BC`, indexed by `$E0`.
 * `NMI` (`$00:830E`) — `JSR (NMIGameDispatch,x)` with X = `$7FFF00`, the running game. Entries
   1–5 call `JSL $xx8003` in the five game modules.
-* `$7FFF00` therefore identifies the active module: 0 shell, 1–5 the games below.
+* `$7FFF00` therefore identifies the active module: 0 for the shell, and twice the game's number (2, 4, 6, 8, 10)
+  for the games below.
 
 ## Game modules
 

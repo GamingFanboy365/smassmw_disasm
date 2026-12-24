@@ -4,7 +4,7 @@
 |+ Module summary
 |-
 ! Module index
-| 4 (<code>$7FFF00</code> = 4)
+| 4 (<code>$7FFF00</code> = 8)
 |-
 ! Banks
 | code <code>$20</code> (entry), <code>$22</code>–<code>$2A</code>; tables <code>$21</code>; data <code>$40</code>–<code>$47</code>

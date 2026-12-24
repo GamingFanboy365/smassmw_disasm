@@ -100,15 +100,52 @@ python3 -m tools.port.hand usa smb1 --levels    # the same in every level
 python3 -m tools.port.fuzz usa smw        # random play, to find anything that stops the port
 ```
 
-## Speed test on the Game Boy Advance
+## Game Boy Advance
 
-There is no GBA version yet. This measures how fast the game code runs on one, in the mGBA emulator;
-the results are in [docs/ports.md](../docs/ports.md#speed-test).
+The menus, *Super Mario Bros.* and *The Lost Levels* are playable in an emulator, **without sound**. The other three
+games start, but parts of their picture are missing and they are slow. Details and test results are in
+[docs/ports.md](../docs/ports.md#game-boy-advance).
 
 ```bash
 sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
 ```
 
 ```bash
-python3 -m tools.port.gba usa smb1 --profile 300
+make gba
+```
+
+This makes `build/port/gba/smas-usa.gba` (`make gba PORT_REGION=eur` for the European ROM). It contains the game, so don't share it.
+
+| GBA | Super Mario Bros. games | Super Mario World |
+|---|---|---|
+| A | jump (A) | jump (B) |
+| B | run (Y); back in the menus (B) | run (Y) |
+| R | R | spin jump (A) |
+| L | L | L |
+
+**A real GBA** hasn't been tried. It would need the boot logo, which isn't in this repo; this copies it from a GBA game you own:
+
+```bash
+make gba LOGO=game.gba
+```
+
+If a flash cartridge shows a white screen, hold Select while switching on: that uses the slowest, safest cartridge speed.
+What was done for real hardware is listed in [docs/gba-hardware.md](../docs/gba-hardware.md).
+
+Tests, in the mGBA emulator:
+
+```bash
+python3 -m tools.port.gba usa smb1 --profile 300   # speed; --pictures 40 compares pictures instead
+```
+
+```bash
+python3 -m tools.port.gba_levels usa smb1          # every level, against the desktop build
+```
+
+```bash
+python3 -m tools.port.gba_scenes usa               # castles, flagpoles, endings, pause, game over, Save & Quit
+```
+
+```bash
+python3 -m tools.port.gba_play usa                 # real buttons in real time: speed, flicker, saves
 ```

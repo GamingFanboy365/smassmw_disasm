@@ -44,7 +44,7 @@ The cartridge consists of a '''shell''' in bank <code>$00</code> and five '''gam
 
 {| class="wikitable"
 |+ Game modules
-! Index (<code>$7FFF00</code>) !! Game !! Entry bank !! Banks !! Init (USA / EUR) !! NMI (USA / EUR) !! IRQ (USA / EUR)
+! Index !! Game !! Entry bank !! Banks !! Init (USA / EUR) !! NMI (USA / EUR) !! IRQ (USA / EUR)
 |-
 | 1 || [[Super Mario Bros. (SMAS+SMW)|Super Mario Bros.]] || <code>$03</code> || <code>$03</code>–<code>$05</code> || <code>$03:8015</code> || <code>$03:8308</code> / <code>$03:830D</code> || <code>$03:850D</code> / <code>$03:8518</code>
 |-
@@ -64,7 +64,7 @@ The remaining banks hold graphics, sound programs and music, level data and tabl
 == How the shell starts a game ==
 * The shell's state machine (<code>RunShellState</code>, <code>$00:80C7</code>) jumps through three byte tables indexed by <code>$E0</code>.
 * State 7 (<code>ShellState_UploadGameSPC</code>, <code>$00:8A37</code>) sends the selected game's sound program to the SPC700.
-* State 8 (<code>ShellState_LaunchGame</code>, <code>$00:81A3</code>) clears WRAM, sets <code>$7F:FF00</code> to the game number and jumps (<code>JML</code>) to the game's entry at <code>bank:8000</code>, taken from <code>GameEntryPtrs</code> (<code>$00:8194</code>; banks <code>$03</code>, <code>$0D</code>, <code>$11</code>, <code>$20</code>, <code>$30</code>).
+* State 8 (<code>ShellState_LaunchGame</code>, <code>$00:81A3</code>) clears WRAM, sets <code>$7F:FF00</code> to twice the game's index (2 to 10) and jumps (<code>JML</code>) to the game's entry at <code>bank:8000</code>, taken from <code>GameEntryPtrs</code> (<code>$00:8194</code>; banks <code>$03</code>, <code>$0D</code>, <code>$11</code>, <code>$20</code>, <code>$30</code>).
 * While a game runs, the shell's NMI handler (<code>$00:830E</code>) calls the game's NMI through <code>NMIGameDispatch</code> (<code>$00:8302</code>), indexed by <code>$7FFF00</code>: entries 1–5 call <code>JSL $xx8003</code>. The IRQ handler works the same way through <code>IRQGameDispatch</code> (<code>$00:839D</code>).
 * Each game's Init repeats the shell's SRAM-mirroring (copier) test.
 * Games return to the menu by jumping to <code>Shell_ExitToGameSelect</code> (<code>$00:80DE</code>).

@@ -9,7 +9,7 @@ enum { JOY_R = 0x10, JOY_L = 0x20, JOY_X = 0x40, JOY_A = 0x80, JOY_RIGHT = 0x100
        JOY_SELECT = 0x2000, JOY_Y = 0x4000, JOY_B = 0x8000 };
 
 typedef struct {
-    u8 reg[0x40];              /* last value written to $2100-$213F */
+    u8 reg[0x40] __attribute__((aligned(4)));  /* last value written to $2100-$213F */
 #ifndef PORT_GBA               /* there it is in the real video memory */
     u8 vram[0x10000];
 #endif
@@ -26,6 +26,17 @@ extern int ppu_draw;
 void ppu_write(u32 reg, u32 v);    /* reg: $00-$3F of $21xx */
 u32 ppu_read(u32 reg, int pal);
 void ppu_latch_counters(u32 dot, u32 line);
+#ifdef PORT_GBA                    /* many at once, port/gba/video.c */
+void ppu_render_lines(int first, int last);
+void ppu_dma_vram(const u8 *src, u32 bytes);   /* alternating writes to $2118/$2119 with $2115 = $80 */
+void ppu_dma_oam(const u8 *src, u32 bytes);    /* writes to $2104 */
+void ppu_dma_cgram(const u8 *src, u32 bytes);  /* writes to $2122 */
+/* These two may be missing: then the bytes are written one by one. */
+void ppu_dma_vram_down(const u8 *src, u32 bytes) __attribute__((weak));   /* the same with $2115 = $81: 32 words on each time */
+/* Writes to $2118 with $2115 = $00, or (high) to $2119 with $2115 = $80, of the bytes from src on, or
+ * of the same one (step 0) */
+void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes) __attribute__((weak));
+#endif
 
 extern u8 sram[0x2000];
 extern Cpu cpu;

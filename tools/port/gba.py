@@ -2,7 +2,7 @@
 
     python3 -m tools.port.gba usa smb1
 
-Builds the game code and the console runtime for the GBA, without picture and sound, runs a
+Builds the game code and the console runtime for the GBA, without sound, runs a
 script from tools.port.compare on it in the mGBA emulator, and reports how many of
 the GBA's cycles each frame takes.  The work RAM at the end must be the same as the desktop build's.
 
@@ -17,6 +17,7 @@ import ctypes as C
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -45,9 +46,10 @@ def link(*args):
         raise SystemExit(r.stderr)
 
 
-def objects(region, out):
+def objects(region, out, slow_cart=False):
     """Compile everything that is out of date, four files at a time."""
     headers = glob.glob(os.path.join(ROOT, "port/core/*.h"))
+    gba_headers = headers + glob.glob(os.path.join(ROOT, "port/gba/*.h"))
     hand_headers = headers + glob.glob(os.path.join(ROOT, "port/game/*.h")) \
         + [os.path.join(ROOT, "build/port", region, "labels.h")]
     jobs, objs = [], []
@@ -55,12 +57,18 @@ def objects(region, out):
     # Code that runs all the time goes to the fast memory, as 32-bit code.
     hand = sorted(glob.glob(os.path.join(ROOT, "port/game/*.c")))
     for f in game + hand + [os.path.join(ROOT, "port", p) for p in
-                     ("core/snes.c", "core/spc700.c", "gba/main.c", "gba/video.c", "gba/crt0.s")]:
-        fast = f.endswith(("snes.c", "spc700.c"))
+                     ("core/snes.c", "gba/quiet.c", "gba/main.c", "gba/cart.c", "gba/video.c",
+                      "gba/mode1.c", "gba/menu.c", "gba/view.c", "gba/crt0.s")]:
+        fast = f.endswith(("snes.c", "gba/video.c", "gba/mode1.c", "gba/cart.c"))
         o = os.path.join(out, "fast_" * fast + os.path.basename(f).rsplit(".", 1)[0] + ".o")
+        flags = FLAGS
+        if f.endswith("snes.c"):                # smaller, so that it fits the fast memory better
+            flags = [x for x in FLAGS if x != "-fdata-sections"] + ["-fno-data-sections", "-fsection-anchors"]
+        if slow_cart and f.endswith("cart.c"):
+            o, flags = o.replace("cart.o", "slowcart.o"), FLAGS + ["-DTEST_SLOW_CART"]
         objs.append(o)
-        if newer(o, f, *(hand_headers if f in hand else headers)):
-            jobs.append([CC, *FLAGS, "-Ibuild/port/" + region, "-marm" if fast else "-mthumb", "-c", "-o", o, f])
+        if newer(o, f, *(hand_headers if f in hand else gba_headers if "port/gba" in f else headers)):
+            jobs.append([CC, *flags, "-Ibuild/port/" + region, "-marm" if fast else "-mthumb", "-c", "-o", o, f])
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda j: run(*j), jobs))
     return objs
@@ -88,14 +96,27 @@ def tables(region, script, out):
         for name, path in (("port_entry_map", "entries.bin"), ("script", "script.bin"),
                            ("rom_image", os.path.join(ROOT, "baserom_%s.sfc" % region))):
             fh.write(".balign 4\n.global %s\n%s:\n.incbin \"%s\"\n" % (name, name, os.path.join(out, path)))
-        fh.write(".global rom_end\nrom_end:\n")
+        fh.write(".global rom_end\nrom_end:\n.balign 4\n.global rom_is_pal\nrom_is_pal:\n.word %d\n"
+                 % (region == "eur"))
     obj = os.path.join(out, "data.o")
     run(CC, "-c", "-o", obj, asm)
     return obj
 
 
-def desktop(region, script):
+def quiet_library(region, out):
+    """The desktop build with the GBA's stand-in for the sound CPU, so that both take the same time."""
+    lib = os.path.join(out, "libquiet.so")
+    objs = [o for o in glob.glob(os.path.join(ROOT, "build/port", region, "obj", "*.o"))
+            if not o.endswith(("core_spc700.o", "core_dsp.o", "desktop_main.o"))]
+    source = os.path.join(ROOT, "port/gba/quiet.c")
+    if newer(lib, source, *objs):
+        run("gcc", "-O2", "-std=gnu11", "-fPIC", "-shared", "-Iport/core", "-o", lib, source, *objs)
+    return lib
+
+
+def desktop(region, script, out):
     """Work RAM after the script on the desktop build."""
+    os.environ["PORT_LIB"] = quiet_library(region, out)
     with open(os.path.join(ROOT, "baserom_%s.sfc" % region), "rb") as fh:
         port = Port(region, fh.read())
     C.c_int.in_dll(port.lib, "ppu_draw").value = 0
@@ -106,48 +127,142 @@ def desktop(region, script):
     return np.ctypeslib.as_array(port.wram).copy()
 
 
+def pictures(region, script, out, rom, sym, start, tops=(0, 32, 64)):
+    """Compare what the GBA shows with the desktop build's picture, colour by colour.
+
+    The GBA gets a fixed view without status bar, once for each of `tops`; together
+    they cover all 224 rows.  Both have the same rows and columns then, so nothing may differ."""
+    def one(top):
+        f = os.path.join(out, "pictures%d.bin" % top)
+        env = dict(os.environ, PICTURES=f, FROM=str(start), TEST_VIEW="0x" + sym["test_view"], TOP=str(top))
+        subprocess.run([os.path.join(out, "harness"), rom, "0x" + sym["mailbox"], "0x" + sym["wram"],
+                        os.path.join(out, "times%d.txt" % top), os.path.join(out, "wram%d.bin" % top)],
+                       env=env, check=True)
+        return np.memmap(f, np.dtype([("n", "<u4"), ("px", "<u2", (160, 240))]), "r")
+
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        shown = dict(zip(tops, pool.map(one, tops)))
+    os.environ["PORT_LIB"] = quiet_library(region, out)
+    with open(os.path.join(ROOT, "baserom_%s.sfc" % region), "rb") as fh:
+        port = Port(region, fh.read())
+    frame = np.ctypeslib.as_array((C.c_uint16 * (240 * 256)).in_dll(port.lib, "ppu_frame")).reshape(240, 256)
+    draw = C.c_int.in_dll(port.lib, "ppu_draw")
+    draw.value = 0
+    at = {top: {int(n): k for k, n in enumerate(p["n"])} for top, p in shown.items()}
+    result = []                         # picture number, mode, rows of the console's picture that differ, pixels
+    for k, b in enumerate(script):
+        draw.value = k + 1 >= start
+        port.step(sum(PAD[x] for x in b.split("+") if x))
+        if k + 1 < start:
+            continue
+        bad = np.zeros((224, 240), bool)
+        found = 0
+        for top in tops:
+            i = at[top].get(k + 1)
+            if i is not None:
+                found += 1
+                bad[top:top + 160] |= shown[top]["px"][i] != frame[top:top + 160, 8:248]
+        if found:
+            result.append((k + 1, port.regs[5] & 7, np.nonzero(bad.any(axis=1))[0], int(bad.sum())))
+    return result
+
+
+def report(result):
+    ours = [x for x in result if x[1] in (1, 3)]
+    same = sum(not x[3] for x in ours)
+    print("%d pictures compared, %d identical, %d different; %d in modes the GBA build can't show yet"
+          % (len(ours), same, len(ours) - same, len(result) - len(ours)))
+    runs = []
+    for n, _, rows, count in ours:
+        if not count:
+            continue
+        if runs and runs[-1][1] == n - 1:
+            runs[-1][1] = n
+            runs[-1][2] = max(runs[-1][2], count)
+            runs[-1][3] = min(runs[-1][3], rows[0])
+            runs[-1][4] = max(runs[-1][4], rows[-1])
+        else:
+            runs.append([n, n, count, rows[0], rows[-1]])
+    for a, b, count, top, bottom in runs[:40]:
+        print("  %d-%d: up to %d of 53760 pixels, rows %d-%d" % (a, b, count, top, bottom))
+    return runs
+
+
+def header(rom, logo=None):
+    """The checksum in the header, without which a real GBA does not start a cartridge.  It also wants
+    Nintendo's logo there, which this repository does not have: it can be taken from another GBA game."""
+    with open(rom, "r+b") as fh:
+        head = bytearray(fh.read(0xC0))
+        if logo:
+            with open(logo, "rb") as other:
+                head[4:0xA0] = other.read(0xA0)[4:]
+        head[0xBD] = -(sum(head[0xA0:0xBD]) + 0x19) & 255
+        fh.seek(0)
+        fh.write(head)
+
+
+def build(region, script, logo=None, slow_cart=False):
+    """Compile and link everything.  Returns the folder, the ROM image and the symbols."""
+    out = os.path.join(ROOT, "build/port/gba", region)
+    os.makedirs(out, exist_ok=True)
+    objs = objects(region, out, slow_cart) + [tables(region, script, out)]
+    elf, rom = os.path.join(out, "test.elf"), os.path.join(out, "test.gba")
+    link(CC, "-mcpu=arm7tdmi", "-mthumb", "-mthumb-interwork", "-nostartfiles", "-specs=nosys.specs",
+         "-Wl,--gc-sections,--no-warn-rwx-segments", "-T", "port/gba/gba.ld", "-o", elf, *objs)
+    run("arm-none-eabi-objcopy", "-O", "binary", "-R", ".ewram", elf, rom)
+    header(rom, logo)
+    names = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
+    return out, rom, names, {x.split()[2]: x.split()[0] for x in names.splitlines() if len(x.split()) == 3}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("region")
-    ap.add_argument("script")
+    ap.add_argument("script", help='"game": make the cartridge image to play; or a script of tools.port.compare to test with')
     ap.add_argument("--frames", type=int, help="only the first frames of the script")
+    ap.add_argument("--pictures", type=int, metavar="FROM",
+                    help="compare the picture with the desktop build's, from this frame on")
     ap.add_argument("--worst", type=int, default=0, help="list the slowest frames of play")
     ap.add_argument("--profile", type=int, default=0, help="list where the time goes, over this many frames")
+    ap.add_argument("--logo", metavar="GAME.gba", help="copy the boot logo from this GBA game, for a real GBA")
+    ap.add_argument("--slow-cart", action="store_true", help="behave as on a cartridge that is too slow")
     args = ap.parse_args()
-    out = os.path.join(ROOT, "build/port/gba", args.region)
-    os.makedirs(out, exist_ok=True)
+    if args.script == "game":
+        rom = build(args.region, [], args.logo, args.slow_cart)[1]
+        to = os.path.join(ROOT, "build/port/gba", "smas-%s.gba" % args.region)
+        shutil.copyfile(rom, to)
+        print("%s: %.1f MB%s" % (os.path.relpath(to, ROOT), os.path.getsize(to) / 1e6,
+                                 "" if args.logo else ", for emulators (a real GBA needs --logo)"))
+        return
     script = parse(args.script)[:args.frames]
-    objs = objects(args.region, out) + [tables(args.region, script, out)]
-    elf, rom = os.path.join(out, "test.elf"), os.path.join(out, "test.gba")
-    link(CC, "-mcpu=arm7tdmi", "-mthumb", "-mthumb-interwork", "-nostartfiles", "-specs=nosys.specs",
-        "-Wl,--gc-sections,--wrap=apu_run,--no-warn-rwx-segments", "-T", "port/gba/gba.ld", "-o", elf, *objs)
-    run("arm-none-eabi-objcopy", "-O", "binary", "-R", ".ewram", "-R", ".save", elf, rom)
+    out, rom, names, sym = build(args.region, script, args.logo, args.slow_cart)
     harness = os.path.join(out, "harness")
     source = os.path.join(ROOT, "port/gba/harness.c")
     if newer(harness, source):
         run("gcc", "-O2", "-o", harness, source, "-lmgba")
-    names = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
-    sym = {x.split()[2]: x.split()[0] for x in names.splitlines() if len(x.split()) == 3}
     times, ram = os.path.join(out, "times.txt"), os.path.join(out, "wram.bin")
     last = max((i for i, k in enumerate(script) if k == "start"), default=0) + 300
     prof = os.path.join(out, "profile.txt")
+    if args.pictures is not None:
+        report(pictures(args.region, script, out, rom, sym, args.pictures))
+        return
     r = subprocess.run([harness, rom, "0x" + sym["mailbox"], "0x" + sym["wram"], times, ram]
                        + ([prof, str(last), str(args.profile)] if args.profile else []))
     if r.returncode:
         sys.exit(1)
-    a, b = desktop(args.region, script), np.fromfile(ram, np.uint8)
+    a, b = desktop(args.region, script, out), np.fromfile(ram, np.uint8)
     wrong = np.nonzero(a != b)[0]
     print("work RAM after %d frames: %s" % (len(script), "same as the desktop build" if not len(wrong) else
                                             "%d BYTES DIFFER, first $7E%04X" % (len(wrong), wrong[0])))
     t = np.loadtxt(times, dtype=np.int64, ndmin=2)
     play = t[last:] if last < len(t) else t
-    code = play[:, 0] - play[:, 1]
+    code = play[:, 0]
     print("cartridge image: %.1f MB" % (os.path.getsize(rom) / 1e6))
     print("%d frames of play; share of a GBA frame (%d cycles):" % (len(play), FRAME))
-    for name, v in (("game code and hardware layer", code), ("sound CPU, interpreted", play[:, 1])):
+    for name, v in (("game code and hardware layer", code), ("putting up the picture", play[:, 1])):
         print("  %-30s average %6.1f%%  half of the frames %6.1f%%  95 of 100 %6.1f%%  slowest %6.1f%%"
               % (name, *(100 * x / FRAME for x in (v.mean(), *np.percentile(v, (50, 95)), v.max()))))
-    print("  game code over budget in %d frames" % (code > FRAME).sum())
+    print("  over budget in %d frames" % (play.sum(axis=1) > FRAME).sum())
     for i in np.argsort(-code)[:args.worst]:
         print("  frame %d: %.0f%%" % (i + last, 100 * code[i] / FRAME))
     if args.profile:
@@ -170,12 +285,10 @@ def show_profile(path, names, frames, most=40):
         obj = os.path.join(os.path.dirname(path), os.path.basename(f)[:-2] + ".o")
         nm = subprocess.run(["arm-none-eabi-nm", "--defined-only", obj], capture_output=True, text=True, check=True)
         game |= {x.split()[2] for x in nm.stdout.splitlines() if x.split()[1] in "tT"}
-    sound = {"apu_run_to", "apu_run", "clock_until", "clock_to_access", "operand", "rd", "wr", "alu", "rmw", "step",
-             "timer_tick", "adc", "cmp", "branch", "call", "psw", "set_psw", "boot_step", "port_lead", "first_access"}
     group = collections.Counter()
     for n, c in sums.items():
         group["waiting" if n in game and n.endswith("_MainLoop") else "game code" if n in game else
-              "sound CPU" if n in sound else "hardware layer"] += c
+              "hardware layer"] += c
     for n, c in group.most_common():
         print("  %-16s %6.1f%% of a GBA frame" % (n, 100 * c / frames / FRAME))
     for n, c in sums.most_common(most):

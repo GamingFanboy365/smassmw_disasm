@@ -1,59 +1,81 @@
-/* Speed test: runs the game's code on the GBA with scripted input and no picture or
- * sound, and times every frame.  tools/port/gba.py builds and runs it. */
-#include "../core/snes.h"
-
-#define REG16(a) (*(volatile u16 *)(0x04000000 + (a)))
+/* The GBA build's main loop.  Without a script it takes the real buttons; with one it plays that and
+ * stops, for the tests.  It times every frame either way.  tools/port/gba.py builds it. */
+#include "video.h"
 
 extern const u8 rom_image[], rom_end[];
+extern const u32 rom_is_pal;            /* the European game */
 extern const u16 script[][2];          /* buttons, frames; ends with 0 frames */
 
-/* Read by the test harness: cycles of each frame, all and for the sound CPU only. */
+/* Read by the test harness: cycles of each frame, for the game and for the picture. */
 volatile struct {
-    u32 magic, frame, done;
+    u32 magic, frame, done;            /* frame: how many pictures have been put up */
     u32 time[64][2];
     char error[256];
 } mailbox;
 
-static u32 sound_time;
+/* The tools can give the buttons themselves, one frame at a time: they write TEST to `remote`,
+ * then the buttons to `pad` and add one to `go`. */
+#define TEST 0x54455354
+volatile struct { u32 remote, go, pad; } control __attribute__((section(".not_cleared")));
 
-static u32 clock_now(void)
+/* The console has four more buttons than the GBA.  In the games B is the console's Y, which runs with both of the
+ * control types that a file can have (its B jumps with type A).  In Super Mario World, where the console's B jumps
+ * and A spins, those are on A and R. */
+static int real_buttons(void)
 {
-    u32 hi, lo;
-    do { hi = REG16(0x104); lo = REG16(0x100); } while (hi != REG16(0x104));
-    return hi << 16 | lo;
+    enum { MENUS = 0, WORLD = 10 };     /* the running game */
+    enum { B = 0x8000, Y = 0x4000, A = 0x80, L = 0x20, R = 0x10 };
+    static const u16 as[10] = {A, Y, 0x2000, 0x1000, 0x100, 0x200, 0x800, 0x400, R, L};
+    u32 up = REG16(0x130), game = wram[0x1ff00];
+    int pad = 0;
+    for (int k = 0; k < 10; k++) if (!(up >> k & 1)) pad |= as[k];
+    if (game == MENUS && (pad & Y)) pad ^= Y | B;
+    if (game == WORLD) pad = (pad & ~(A | R)) | (pad & A ? B : 0) | (pad & R ? A : 0);
+    return pad;
 }
 
-/* The linker sends apu_run() here (--wrap). */
-void __real_apu_run(u64 t);
-void __wrap_apu_run(u64 t)
+/* Buttons for the next frame, or -1 at the end of the script. */
+static int next_pad(void)
 {
-    u32 t0 = clock_now();
-    __real_apu_run(t);
-    sound_time += clock_now() - t0;
+    static const u16 (*s)[2] = script;
+    static u32 used, gone;
+    if (control.remote == TEST) {
+        while (control.go == gone) ;
+        gone = control.go;
+        return (int)control.pad;
+    }
+    if (!script[0][1]) return real_buttons();
+    while ((*s)[1] && used == (*s)[1]) { used = 0; s++; }
+    if (!(*s)[1]) return -1;
+    used++;
+    return (*s)[0];
 }
 
 int main(void)
 {
-    REG16(0x000) = 0x80;                /* screen off: video memory is free to use */
+    int pad, sixth = 0;
+    cart_speed();
+    save_load();
+    video_start();
     REG16(0x102) = 0x80;                /* timer 0: every cycle; timer 1 counts its overflows */
     REG16(0x106) = 0x84;
     mailbox.magic = 0x534d4153;
-    if (snes_init(rom_image, (u32)(rom_end - rom_image), 0)) mailbox.done = 2;
-    for (const u16 (*s)[2] = script; (*s)[1] && !mailbox.done; s++)
-        for (u32 n = 0; n < (*s)[1]; n++) {
-            u32 t0 = clock_now();
-            sound_time = 0;
-            if (snes_frame((*s)[0], 0)) {
-                const char *e = snes_error();
-                for (int k = 0; k < 255 && e[k]; k++) mailbox.error[k] = e[k];
-                mailbox.done = 3;
-                break;
-            }
-            u32 k = mailbox.frame & 63;
-            mailbox.time[k][0] = clock_now() - t0;
-            mailbox.time[k][1] = sound_time;
-            mailbox.frame++;
+    if (snes_init(rom_image, (u32)(rom_end - rom_image), rom_is_pal)) mailbox.done = 2;
+    while (!mailbox.done && (pad = next_pad()) >= 0) {
+        u32 t0 = clock_now(), k = mailbox.frame & 63;
+        if (snes_frame((u16)pad, 0)) {
+            const char *e = snes_error();
+            for (int n = 0; n < 255 && e[n]; n++) mailbox.error[n] = e[n];
+            mailbox.done = 3;
+            break;
         }
+        mailbox.time[k][0] = clock_now() - t0;
+        mailbox.time[k][1] = video_show();
+        /* The European console makes 50 pictures per second, the GBA 60. */
+        if (rom_is_pal && control.remote != TEST && !script[0][1] && ++sixth == 5) { sixth = 0; wait_for_blank(); }
+        save_step();
+        mailbox.frame++;
+    }
     if (!mailbox.done) mailbox.done = 1;
     for (;;) ;
 }

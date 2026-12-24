@@ -20,7 +20,7 @@ REGIONS := usa eur
 SHA1_usa := d245e41a2b590f7d63666b0772cbddfb26f254a2
 SHA1_eur := be560f0a8de05e432b34be768198ef3defb13cb6
 
-.PHONY: all $(REGIONS) disasm progress clean check emu port app port-check assets
+.PHONY: all $(REGIONS) disasm progress clean check emu port app gba port-check assets
 
 all: $(REGIONS)
 
@@ -77,6 +77,11 @@ port: build/$(PORT_REGION)/trace.pkl
 
 build/%/trace.pkl:
 	$(PYTHON) -m tools.disasm $*
+
+# The cartridge image for the Game Boy Advance (needs arm-none-eabi-gcc): build/port/gba/smas-usa.gba.
+# LOGO=game.gba copies the boot logo that a real GBA wants from another game.
+gba: port
+	$(PYTHON) -m tools.port.gba $(PORT_REGION) game $(if $(LOGO),--logo "$(LOGO)")
 
 # The playable program (needs SDL 2): build/port/smas-usa or smas-eur.
 app: build/$(PORT_REGION)/trace.pkl

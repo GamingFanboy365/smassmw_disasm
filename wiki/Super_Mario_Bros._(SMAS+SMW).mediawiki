@@ -4,7 +4,7 @@
 |+ Module summary
 |-
 ! Module index
-| 1 (<code>$7FFF00</code> = 1)
+| 1 (<code>$7FFF00</code> = 8)
 |-
 ! Banks
 | <code>$03</code> (entry), <code>$04</code>, <code>$05</code>

@@ -1,0 +1,45 @@
+# GBA hardware checklist
+
+What has to be right for the Game Boy Advance build ([ports.md](ports.md#game-boy-advance)) to run on a real
+console, and not only in an emulator: where this project handles each point, and how it was tested.
+It follows the hardware checklist that this repo's owner wrote for an earlier GBA project (CC0).
+
+**Nobody has tried it on a real Game Boy Advance yet.** All results below are from the mGBA emulator, with the USA version unless noted.
+Go through this list again before a release, and after any change to the start-up code, the linker script, the save code or
+the build flags.
+
+| Point | What this build does | Where |
+|---|---|---|
+| **Header** | Entry point, 0x96, unit code and complement check are written into the finished file. The boot logo isn't in this repo: a real GBA needs `LOGO=game.gba`, which copies it from a GBA game you have. | `tools/port/gba.py` |
+| **Start-up state** | Nothing is assumed to be zero. Interrupts, DMA, timers, sound and all picture registers are switched off first, then the stacks are set and all memory is copied or cleared. The screen is black meanwhile. | `port/gba/crt0.s` |
+| **Cartridge speed** | The fast setting (0x4317) is used only if the first 512 KB read the same with it three times. Otherwise, or with Select held at power-on, the slow setting (0x0003) stays. The test runs from fast memory. | `port/gba/cart.c` |
+| **Save type** | Exactly one marker, `SRAM_V113`, aligned to 4 bytes. | `port/gba/cart.c` |
+| **Save access** | One byte at a time, 64 per frame at most. The game works on a copy in memory. | `port/gba/cart.c` |
+| **Memory limit** | The linker stops if the fast memory goes past 0x03007500; the stack starts at 0x03007F00. | `port/gba/gba.ld` |
+| **Interrupts** | One, at the start of each vertical blank: it restarts the DMAs that run on every line, because the game may need longer than one picture. It is acknowledged in the hardware and in the BIOS's own flags. Everything else reads the line counter. | `port/gba/mode1.c`, `video.c` |
+| **Video memory** | Written 16 or 32 bits at a time, and only while no picture is drawn. Copies from the cartridge use DMA 3; the DMAs that run on every line read from internal memory and are stopped before their tables change. | `port/gba/mode1.c`, `menu.c` |
+| **Unaligned access** | Fast copies check the address first and go byte by byte if it is odd. | `port/gba/video.c`, `port/core/snes.c` |
+| **Code** | Game code runs from the cartridge as Thumb code, the hardware and picture layer from fast memory as ARM code. | `tools/port/gba.py` |
+
+## Tests
+
+The first four play the same 2,400 frames, from power-on into World 1-1 of *Super Mario Bros.*
+
+| Test | Result |
+|---|---|
+| Clean start | runs; the stack reaches 512 bytes deep, and 2,924 bytes above the program were never touched |
+| Memory and registers full of garbage at the start | same work RAM at the end. The pictures differ from a clean start only in one line that mGBA keeps showing during the first black frames |
+| Select held at power-on | slow setting; same pictures and work RAM |
+| Cartridge that fails the speed test (`--slow-cart`) | slow setting; same pictures and work RAM |
+| Header and save marker of the finished file | correct, apart from the logo, which is left out unless you supply it |
+| Real buttons instead of a script | menus and World 1-1 play |
+| Save, power off, start again with that save | the save is still there |
+| Every picture on the screen, in real time (`tools.port.gba_play`) | no flicker in 5,568 pictures, in either version |
+| A save file full of garbage | starts normally, with empty files |
+| VBA-M; an emulator with the real BIOS | not tested |
+| Other compiler versions than arm-none-eabi-gcc 13.2.1 | not tested |
+| A real GBA with a flash cartridge | **not tested** |
+
+If you try it on a real GBA and it fails, these help to find the cause: the GBA model, the flash cartridge and its firmware,
+whether its extras (save states, cheats, menu) were on, what the screen showed, and whether holding Select at power-on
+changes anything.

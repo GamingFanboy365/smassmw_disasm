@@ -1,6 +1,8 @@
 /* Runs a GBA ROM in mGBA without a window and collects what main.c measures.
  *   harness ROM MAILBOX_ADDRESS WRAM_ADDRESS TIMES_FILE WRAM_FILE [PROFILE_FILE FIRST COUNT]
- * PROFILE_FILE gets the cycles spent at each address during COUNT game frames. */
+ * PROFILE_FILE gets the cycles spent at each address during COUNT game frames.
+ * Environment: PICTURES=file gets every new picture (its number, then 240x160 colours of 15 bits),
+ * from number FROM on; TEST_VIEW=address and TOP=row ask for a fixed view. */
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
 #include <mgba/core/timing.h>
@@ -26,6 +28,11 @@ int main(int argc, char **argv)
     if (!mCoreLoadFile(core, argv[1])) return 2;
     core->reset(core);
     FILE *out = fopen(argv[4], "w");
+    const char *e = getenv("PICTURES");
+    FILE *pictures = e ? fopen(e, "wb") : NULL;
+    uint32_t saved = 0, from_picture = (e = getenv("FROM")) ? (uint32_t)atoi(e) : 0;
+    uint32_t test_view = (e = getenv("TEST_VIEW")) ? (uint32_t)strtoul(e, NULL, 0) : 0;
+    uint32_t top = (e = getenv("TOP")) ? (uint32_t)atoi(e) : 0;
     uint32_t seen = 0, done = 0, quiet_for = 0;
     uint32_t first = argc > 8 ? (uint32_t)atoi(argv[7]) : ~0u, count = argc > 8 ? (uint32_t)atoi(argv[8]) : 0;
     static uint32_t rom_cycles[0x1000000], ram_cycles[0x4000];
@@ -41,9 +48,22 @@ int main(int argc, char **argv)
                 from = to;
             }
         } else
-            core->runFrame(core);
+            core->runFrame(core);       /* ends at the start of the vertical blank */
+        if (test_view) { core->busWrite32(core, test_view, 1); core->busWrite32(core, test_view + 4, top); }
         done = core->busRead32(core, box + 8);
         uint32_t now = core->busRead32(core, box + 4);
+        if (pictures && now != saved && now >= from_picture) {      /* the picture on screen is number `now` */
+            uint16_t row[240];
+            fwrite(&now, 4, 1, pictures);
+            for (int y = 0; y < 160; y++) {
+                for (int x = 0; x < 240; x++) {
+                    uint32_t c = picture[y * 240 + x];
+                    row[x] = (uint16_t)((c >> 3 & 31) << 10 | (c >> 11 & 31) << 5 | (c >> 19 & 31));
+                }
+                fwrite(row, 2, 240, pictures);
+            }
+            saved = now;
+        }
         quiet_for = now == seen ? quiet_for + 1 : 0;
         if (quiet_for > 3000) { fprintf(stderr, "nothing happens after frame %u\n", seen); return 1; }
         if (now - seen > 64) { fprintf(stderr, "frames missed\n"); return 1; }
@@ -53,6 +73,7 @@ int main(int argc, char **argv)
         }
     }
     fclose(out);
+    if (pictures) fclose(pictures);
     if (count) {
         out = fopen(argv[6], "w");
         for (uint32_t n = 0; n < 0x4000; n++) if (ram_cycles[n]) fprintf(out, "%u %u\n", 0x3000000 + n * 2, ram_cycles[n]);

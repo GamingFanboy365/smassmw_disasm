@@ -2,8 +2,11 @@
  *
  * Time: a scanline is 1364 master cycles, 40 of which the CPU loses to memory
  * refresh.  cpu.cyc counts only cycles the CPU (or DMA) uses, so a line is
- * LINE = 1324 of them.  Events happen at line starts and at the H/V timer. */
+ * LINE = 1324 of them.  Events happen at line starts and at the H/V timer.
+ *
+ * On the GBA this file runs as 32-bit code from the fast memory, except for what is marked COLD. */
 #include <stdio.h>
+#include <stddef.h>
 #include <string.h>
 #include "snes.h"
 #include "gen.h"
@@ -11,16 +14,63 @@
 #define LINE 1324
 #define VBLANK_LINE (ppu.reg[0x33] & 4 ? 240 : 225)
 #define RENDER_DOT 128
-#define HPOS(dot) ((dot) * 4 * LINE / 1364)
+#define HPOS(dot) ((Time)(dot) * 4 * LINE / 1364)
 
-u8 wram[0x20000], sram[0x2000];
+#ifdef PORT_GBA                      /* places in port/gba/gba.ld */
+#define PLACE(name) __attribute__((section(name)))
+#else
+#define PLACE(name)
+#endif
+u8 wram[0x20000] PLACE(".bss.wram"), sram[0x2000] PLACE(".bss.sram");
 Cpu cpu;
 
 const u8 *cart_rom;
 static u32 rom_size;
-static int is_pal, line_drawn, odd_field, lines, line, frame_done;
-static u64 line_start;
-static char error[1024];
+static int is_pal, odd_field, lines, line, frame_done;
+static int short_line;              /* one line of every other NTSC frame is 4 cycles short */
+static int lines_drawn;             /* the last line of this frame that has been drawn */
+static int plain_until;             /* the lines from here up to this one begin without an event */
+static Time line_start;
+
+#ifdef PORT_GBA
+#define COLD __attribute__((noinline)) PLACE(".cold")
+/* The C library's snprintf() takes 2 KB of the fast memory.  This one knows %s, %u, %d and
+ * hexadecimal numbers with leading zeros (%06X); all numbers have 32 bits. */
+COLD static int print(char *to, size_t size, const char *f, ...)
+{
+    size_t n = 0;
+    __builtin_va_list ap;
+    __builtin_va_start(ap, f);
+    for (; *f; f++) {
+        char number[12], *d = number + sizeof number;
+        const char *text = d;
+        *--d = 0;
+        if (*f != '%') { *--d = *f; text = d; }
+        else {
+            u32 width = 0, base;
+            while (*++f >= '0' && *f <= '9') width = width * 10 + (u32)(*f - '0');
+            if (*f == 's') text = __builtin_va_arg(ap, const char *);
+            else {
+                u32 v = __builtin_va_arg(ap, u32);
+                base = *f == 'X' ? 16 : 10;
+                do { *--d = "0123456789ABCDEF"[v % base]; v /= base; } while (v || number + sizeof number - 1 - d < (int)width);
+                text = d;
+            }
+        }
+        for (; *text && n + 1 < size; text++) to[n++] = *text;
+    }
+    __builtin_va_end(ap);
+    if (size) to[n] = 0;
+    return (int)n;
+}
+#define snprintf print
+#else
+#define COLD
+#endif
+static char error[1024] PLACE(".ewram");
+static int failed;
+/* Stops the main loop; what follows is the message, as for printf(). */
+#define fail(...) (failed = 1, (void)snprintf(error, sizeof error, __VA_ARGS__))
 
 /* The last byte on the data bus: what a read from an address with nothing behind
  * it returns.  Set by hardware reads and by long pointers (their bank byte). */
@@ -38,13 +88,13 @@ static struct {
 static struct Dma {
     u8 ctrl, bbus, abank, ibank, lines, unused;
     u16 aaddr, size, table;
-    u8 active, transfer;
+    u8 transfer, bit;               /* bit: 1 << number of the channel */
 } dma[8];
 
 /* ---------------------------------------------------------------- entries */
 #define TRAIL 12                     /* entries remembered for the error message */
 static const Entry *trail[TRAIL];
-static unsigned trail_end;
+static unsigned trail_at;            /* the next one's place */
 /* Index into entries[] + 1, by address. */
 #ifdef PORT_GBA                      /* in ROM, made by tools/port/gba.py */
 extern const u16 port_entry_map[64][0x8000];
@@ -64,18 +114,21 @@ static const Entry *find_entry(u32 pc)
 #endif
 
 /* An instruction that should only ever run at one width met the other. */
-void bad_width(Cpu *c, u32 pc)
+COLD void bad_width(Cpu *c, u32 pc)
 {
     c->pc = pc;
-    snprintf(error, sizeof error, "$%06X: unexpected register widths %u", pc, c->mx);
+    fail("$%06X: unexpected register widths %u", pc, c->mx);
 }
 
-void bad_entry(Cpu *c)
+COLD void bad_entry(Cpu *c)
 {
-    snprintf(error, sizeof error, "$%06X: bad entry", c->pc);
+    fail("$%06X: bad entry", c->pc);
 }
 
 /* ---------------------------------------------------------------- CPU ports */
+#ifdef PORT_GBA                      /* nothing there needs the time */
+#define run_sound() ((void)0)
+#else
 /* cyc * 1364 / LINE, which is cyc + cyc * 10 / 331, kept up step by step: a 64-bit
  * division takes long on small machines. */
 static struct { u64 cyc, extra; u32 rest; } mc;
@@ -93,21 +146,39 @@ static u64 master(void)
     mc.cyc = cpu.cyc;
     return cpu.cyc + mc.extra;
 }
+#define run_sound() apu_run(master())
+#endif
 
 /* A line is drawn some way into it, so that what the games write in the
- * horizontal blank (and shortly after) counts for it, or just before the first
- * register write after that point. */
+ * horizontal blank (and shortly after) counts for it.  This is put off until a register is
+ * written, or the last line is over: until then the lines look the same whenever they are drawn. */
 #define RENDER_AT HPOS(RENDER_DOT)
 
-static void render_due(void)
+#ifndef PORT_GBA
+static void ppu_render_lines(int first, int last)
 {
-    if (!line_drawn && cpu.cyc - line_start >= RENDER_AT) {
-        line_drawn = 1;
-        if (line > 0 && line < VBLANK_LINE) ppu_render_line(line);
-    }
+    for (; first <= last; first++) ppu_render_line(first);
+}
+#endif
+
+static __attribute__((noinline)) void draw_until(int last)
+{
+    if (last <= lines_drawn) return;
+    int first = lines_drawn + 1, end = VBLANK_LINE - 1;
+    lines_drawn = last;
+    if (last > end) last = end;
+    if (first <= last) ppu_render_lines(first, last);
 }
 
-static u32 bbus_read(u32 r)
+static inline void render_due(void)
+{
+    if (line > lines_drawn) draw_until(cpu.cyc - line_start >= RENDER_AT ? line : line - 1);
+}
+
+/* Registers that only keep their value: writing the same again changes nothing. */
+#define KEEPS_VALUE(r) ((r) < 0x40 && ((r) < 32 ? 0x04001fe3u : 0x000ffff8u) >> ((r) & 31) & 1)
+
+static __attribute__((noinline)) u32 bbus_read(u32 r)
 {
     if (r == 0x37) {
         ppu_latch_counters((u32)((cpu.cyc - line_start) * 1364 / LINE / 4), (u32)line);
@@ -117,7 +188,7 @@ static u32 bbus_read(u32 r)
         u32 v = ppu_read(r, is_pal);
         return v > 255 ? open_bus : v;
     }
-    if (r < 0x80) { apu_run(master()); return apu_read(r & 3); }
+    if (r < 0x80) { run_sound(); return apu_read(r & 3); }
     if (r == 0x80) {
         u32 v = wram[io.wmadd];
         io.wmadd = (io.wmadd + 1) & 0x1ffff;
@@ -128,8 +199,11 @@ static u32 bbus_read(u32 r)
 
 static void bbus_write(u32 r, u32 v)
 {
-    if (r < 0x40) { render_due(); ppu_write(r, v); }
-    else if (r < 0x80) { apu_run(master()); apu_write(r & 3, v); }
+    if (r < 0x40) {
+        if (r == 0x33) plain_until = 0;         /* may move the vertical blank */
+        render_due();
+        ppu_write(r, v);
+    } else if (r < 0x80) { run_sound(); apu_write(r & 3, v); }
     else if (r == 0x80) { wram[io.wmadd] = (u8)v; io.wmadd = (io.wmadd + 1) & 0x1ffff; }
     else if (r == 0x81) io.wmadd = (io.wmadd & 0x1ff00) | v;
     else if (r == 0x82) io.wmadd = (io.wmadd & 0x100ff) | v << 8;
@@ -141,7 +215,99 @@ static const u8 dma_offset[8][4] = {
     {0, 1, 2, 3}, {0, 1, 0, 1}, {0, 0, 0, 0}, {0, 0, 1, 1}};
 static const u8 dma_bytes[8] = {1, 2, 2, 4, 4, 4, 2, 4};
 
-static void run_dma(u32 mask)
+/* `bytes` bytes from this address on, if they are plain memory without a gap in between; else NULL. */
+static u8 *work_ram_at(u32 a, u32 bytes)
+{
+    u32 off = a & 0xffff;
+    if (off + bytes > 0x10000) return NULL;
+    if ((a >> 17 & 0x7f) == 0x3f) return wram + (a & 0x1ffff);
+    return !(a & 0x400000) && off + bytes <= 0x2000 ? wram + off : NULL;
+}
+
+static const u8 *memory_at(u32 a, u32 bytes)
+{
+    u32 off = a & 0xffff, p = (a >> 1 & 0x3f8000) | (a & 0x7fff);
+    if (off < 0x8000 || (a >> 17 & 0x7f) == 0x3f) return work_ram_at(a, bytes);
+    return off + bytes <= 0x10000 && p + bytes <= rom_size ? cart_rom + p : NULL;
+}
+
+#ifdef PORT_GBA
+/* Whole transfers at once, where nothing can happen in between.  Returns 0 if this is not one of them. */
+typedef struct { u32 w[8]; } Block;
+
+static void copy(u8 *to, const u8 *from, u32 n)
+{
+    if (!(((u32)to | (u32)from) & 3))
+        for (; n >= sizeof(Block); n -= sizeof(Block), to += sizeof(Block), from += sizeof(Block))
+            *(Block *)to = *(const Block *)from;
+    while (n--) *to++ = *from++;
+}
+
+static void fill(u8 *to, u32 v, u32 n)
+{
+    v *= 0x01010101;
+    for (; n && (u32)to & 3; n--) *to++ = (u8)v;
+    const Block b = {{v, v, v, v, v, v, v, v}};
+    for (; n >= sizeof b; n -= sizeof b, to += sizeof b) *(Block *)to = b;
+    while (n--) *to++ = (u8)v;
+}
+
+static int dma_at_once(const struct Dma *d, u32 n)
+{
+    u32 a = d->abank << 16 | d->aaddr, mode = d->ctrl & 7, r = d->bbus;
+    int fixed = d->ctrl & 8, single = mode == 0 || mode == 2;
+    if (d->ctrl & 0x80) {
+        /* Reading the result of the PPU's multiplication: the games clear work RAM that way. */
+        u8 *to = work_ram_at(a, n);
+        if (r < 0x34 || r > 0x36 || !single || fixed || d->ctrl & 0x10 || !to) return 0;
+        fill(to, open_bus = (u8)bbus_read(r), n);
+        return 1;
+    }
+    if (d->ctrl & 0x10 && !fixed) return 0;
+    const u8 *from = memory_at(a, fixed ? 1 : n);
+    if (!from) return 0;
+    if (r == 0x80) {
+        if (!single || io.wmadd + n > 0x20000 || (a & 0xffff) < 0x8000 || (a >> 17 & 0x7f) == 0x3f) return 0;
+        if (fixed) fill(wram + io.wmadd, *from, n); else copy(wram + io.wmadd, from, n);
+        io.wmadd = (io.wmadd + n) & 0x1ffff;
+    } else if (r < 0x34) {
+        if (r != 0x18 && !(single && (r == 0x04 || r == 0x19 || r == 0x22))) return 0;
+        if (mode > 2) return 0;
+        /* A line that falls due half-way through has to see only the first part. */
+        render_due();
+        if (line > lines_drawn && line < VBLANK_LINE && !(ppu.reg[0] & 0x80)
+            && cpu.cyc + n * 8 - line_start >= RENDER_AT) return 0;
+        if (r == 0x04 && single && !fixed) ppu_dma_oam(from, n);
+        else if (r == 0x22 && single && !fixed) ppu_dma_cgram(from, n);
+        else if (r == 0x18 && mode == 1 && ppu.reg[0x15] == 0x80 && !(n & 1)) {
+            if (!fixed) ppu_dma_vram(from, n);
+            else {
+                u32 same[16], left = n, k;
+                fill((u8 *)same, *from, sizeof same);
+                for (; left; left -= k) {
+                    k = left < sizeof same ? left : sizeof same;
+                    ppu_dma_vram((const u8 *)same, k);
+                }
+            }
+        } else if (ppu_dma_vram_down && r == 0x18 && mode == 1 && ppu.reg[0x15] == 0x81 && !(n & 1) && !fixed)
+            ppu_dma_vram_down(from, n);
+        else if (ppu_dma_vram_half && single && ((r == 0x18 && ppu.reg[0x15] == 0) || (r == 0x19 && ppu.reg[0x15] == 0x80)))
+            ppu_dma_vram_half(r == 0x19, from, !fixed, n);
+        else {
+            const u8 *order = dma_offset[mode];
+            int by = !fixed;
+            for (u32 k = 0; k < n; k++, from += by) ppu_write(r + order[k & 3], *from);
+            from -= by * (int)n;
+        }
+    } else return 0;
+    open_bus = from[fixed ? 0 : n - 1];
+    return 1;
+}
+#else
+static int dma_at_once(const struct Dma *d, u32 n) { (void)d; (void)n; return 0; }
+#endif
+
+static __attribute__((noinline)) void run_dma(u32 mask)
 {
     cpu.cyc += 16;
     for (int n = 0; n < 8; n++) {
@@ -150,6 +316,11 @@ static void run_dma(u32 mask)
         u32 left = d->size ? d->size : 0x10000, k = 0;
         int step = d->ctrl & 8 ? 0 : d->ctrl & 0x10 ? -1 : 1;
         cpu.cyc += 8;
+        if (dma_at_once(d, left)) {
+            cpu.cyc += left * 8;
+            d->aaddr = (u16)(d->aaddr + step * (int)left);
+            left = 0;
+        }
         while (left--) {
             u32 a = d->abank << 16 | d->aaddr, b = (d->bbus + dma_offset[d->ctrl & 7][k++ & 3]) & 255;
             cpu.cyc += 8;
@@ -162,51 +333,157 @@ static void run_dma(u32 mask)
     cpu.next = 0;
 }
 
+static u8 hdma_active;              /* the channels with lines left, as bits */
+static struct Dma *running[9];      /* those of them that are switched on, then NULL */
+/* While all of these only count lines, `count_only` more ends of lines cost `count_time` each, and
+ * `counted` of them have passed that d->lines does not know of yet. */
+static u32 count_only, count_time, counted;
+
+static void hdma_settle(void)
+{
+    for (struct Dma **p = running; counted && *p; p++) (*p)->lines = (u8)((*p)->lines - counted);
+    count_only = counted = 0;
+}
+
+static void hdma_list(void)
+{
+    int k = 0;
+    for (int n = 0; n < 8; n++) if (io.hdmaen & hdma_active & dma[n].bit) running[k++] = &dma[n];
+    running[k] = NULL;
+}
+
 static void hdma_load(struct Dma *d)
 {
-    d->lines = (u8)mem_read(d->abank << 16 | d->table++);
-    cpu.cyc += 8;
-    if (d->ctrl & 0x40) {
-        d->size = (u16)mem_read(d->abank << 16 | d->table++);
-        d->size |= (u16)(mem_read(d->abank << 16 | d->table++) << 8);
-        cpu.cyc += 16;
+    u32 bytes = d->ctrl & 0x40 ? 3 : 1;
+    const u8 *from = memory_at(d->abank << 16 | d->table, bytes);
+    u8 slow[3];
+    if (from) d->table = (u16)(d->table + bytes);
+    else {
+        for (u32 k = 0; k < bytes; k++) slow[k] = (u8)mem_read(d->abank << 16 | d->table++);
+        from = slow;
     }
-    d->active = d->lines != 0;
+    d->lines = from[0];
+    if (bytes == 3) d->size = (u16)(from[1] | from[2] << 8);
+    open_bus = from[bytes - 1];
+    cpu.cyc += 8 * bytes;
     d->transfer = 1;
 }
 
 static void hdma_start(void)
 {
-    if (io.hdmaen) cpu.cyc += 18;
-    for (int n = 0; n < 8; n++) {
-        dma[n].active = 0;
-        if (io.hdmaen >> n & 1) { dma[n].table = dma[n].aaddr; hdma_load(&dma[n]); }
+    hdma_settle();
+    hdma_active = 0;
+    if (io.hdmaen) {
+        cpu.cyc += 18;
+        for (int n = 0; n < 8; n++) {
+            if (!(io.hdmaen >> n & 1)) continue;
+            dma[n].table = dma[n].aaddr;
+            hdma_load(&dma[n]);
+            if (dma[n].lines) hdma_active |= dma[n].bit;
+        }
     }
+    hdma_list();
 }
 
+/* At the end of a line, after it has been drawn: the registers for the next one. */
 static void hdma_line(void)
 {
-    int any = 0;
-    for (int n = 0; n < 8; n++) any |= (io.hdmaen >> n & 1) && dma[n].active;
-    if (!any) return;
+    struct Dma *d;
+    u32 rest = 0x80, time = 18, ended = 0;
+    if (!running[0]) return;
+    if (count_only) { count_only--; counted++; cpu.cyc += count_time; return; }
+    hdma_settle();
     cpu.cyc += 18;
-    for (int n = 0; n < 8; n++) {
-        struct Dma *d = &dma[n];
-        if (!(io.hdmaen >> n & 1) || !d->active) continue;
-        if (d->transfer)
-            for (u32 k = 0; k < dma_bytes[d->ctrl & 7]; k++) {
-                u32 a = d->ctrl & 0x40 ? (u32)(d->ibank << 16 | d->size++) : (u32)(d->abank << 16 | d->table++);
-                bbus_write((d->bbus + dma_offset[d->ctrl & 7][k]) & 255, mem_read(a));
-                cpu.cyc += 8;
+    for (struct Dma **p = running; (d = *p); p++) {
+        if (d->transfer) {
+            u32 bytes = dma_bytes[d->ctrl & 7], a;
+            const u8 *order = dma_offset[d->ctrl & 7], *from;
+            if (d->ctrl & 0x40) { a = d->ibank << 16 | d->size; d->size = (u16)(d->size + bytes); }
+            else { a = d->abank << 16 | d->table; d->table = (u16)(d->table + bytes); }
+            from = memory_at(a, bytes);
+            for (u32 k = 0; k < bytes; k++) {
+                u32 r = (d->bbus + order[k]) & 255;
+                u32 v = from ? open_bus = from[k] : mem_read((a & 0xff0000) | ((a + k) & 0xffff));
+                if (r < 0x40) {
+                    if (KEEPS_VALUE(r) && ppu.reg[r] == v) continue;
+                    draw_until(line);
+                }
+                bbus_write(r, v);
             }
-        d->lines--;
-        d->transfer = d->lines >> 7;
+            cpu.cyc += 8 * bytes;
+        }
+        u32 lines_left = (u32)(d->lines - 1) & 0xff;
+        d->lines = (u8)lines_left;
+        d->transfer = lines_left >> 7;
         cpu.cyc += 8;
-        if (!(d->lines & 0x7f)) hdma_load(d);
+        time += 8;
+        lines_left &= 0x7f;
+        if (!lines_left) {
+            hdma_load(d);
+            if (!d->lines) { hdma_active &= (u8)~d->bit; ended = 1; }
+        }
+        if (d->transfer) rest = 1;
+        else if (lines_left < rest) rest = lines_left;
+    }
+    count_only = rest - 1;
+    count_time = time;
+    if (ended) hdma_list();
+}
+
+/* How many of the next `most` lines end without a change by HDMA, and the time it takes
+ * at the end of each of them. */
+static u32 hdma_same(u32 most, u32 *each)
+{
+    const struct Dma *d;
+    u32 time = 18;
+    *each = 0;
+    if (!running[0]) return most;
+    if (count_only) { *each = count_time; return count_only < most ? count_only : most; }
+    hdma_settle();
+    for (struct Dma **p = running; (d = *p); p++) {
+        u32 left = d->lines & 0x7f, k = 0, bytes, r = d->bbus;
+        if (d->transfer && !(d->lines & 0x80)) return 0;
+        if (left < 2) return 0;                 /* a new entry of the table */
+        if (left - 1 < most) most = left - 1;
+        time += 8;
+        if (!d->transfer) continue;
+        bytes = dma_bytes[d->ctrl & 7];
+        if (bytes > 2 || !KEEPS_VALUE(r)) return 0;
+        time += 8 * bytes;
+        const u8 *from = memory_at(d->ctrl & 0x40 ? (u32)(d->ibank << 16 | d->size)
+                                                  : (u32)(d->abank << 16 | d->table), bytes * most);
+        if (!from) return 0;
+        u32 v = ppu.reg[r], w;
+        if (bytes == 1) while (k < most && from[k] == v) k++;
+        else {
+            if ((d->ctrl & 7) != 1 || !KEEPS_VALUE(r + 1)) return 0;
+            w = ppu.reg[r + 1];
+            if ((uintptr_t)from & 1) while (k < most && from[0] == v && from[1] == w) { k++; from += 2; }
+            else for (const u16 *two = (const u16 *)(const void *)from; k < most && *two == (v | w << 8); two++) k++;
+        }
+        most = k;
+        if (!most) return 0;
+    }
+    *each = time;
+    return most;
+}
+
+/* Passes over that many ends of lines. */
+static void hdma_pass(u32 count)
+{
+    struct Dma *d;
+    if (count_only) { count_only -= count; counted += count; return; }
+    for (struct Dma **p = running; (d = *p); p++) {
+        d->lines = (u8)(d->lines - count);
+        if (!d->transfer) continue;
+        u32 bytes = dma_bytes[d->ctrl & 7];
+        u16 *at = d->ctrl & 0x40 ? &d->size : &d->table;
+        *at = (u16)(*at + bytes * count);
+        open_bus = ppu.reg[d->bbus + bytes - 1];
     }
 }
 
-static u32 cpu_read(u32 a)
+static __attribute__((noinline)) u32 cpu_read(u32 a)
 {
     u32 v;
     int n;
@@ -220,8 +497,8 @@ static u32 cpu_read(u32 a)
     case 0x4211: v = io.irq_flag << 7; io.irq_flag = 0; return v;
     case 0x4212: {
         int vb = VBLANK_LINE;
-        u64 h = cpu.cyc - line_start;
-        v = (line >= vb) << 7 | (h < (u64)HPOS(1) || h >= (u64)HPOS(274)) << 6;
+        Time h = cpu.cyc - line_start;
+        v = (line >= vb) << 7 | (h < HPOS(1) || h >= HPOS(274)) << 6;
         return v | ((io.nmitimen & 1) && line >= vb && line < vb + 3);
     }
     case 0x4214: return io.quotient & 255;
@@ -245,14 +522,14 @@ static u32 cpu_read(u32 a)
         case 7: return d->ibank;
         case 8: return d->table & 255;
         case 9: return d->table >> 8;
-        case 10: return d->lines;
+        case 10: hdma_settle(); return d->lines;
         case 11: case 15: return d->unused;
         }
     }
     return open_bus;
 }
 
-static void cpu_write(u32 a, u32 v)
+static __attribute__((noinline)) void cpu_write(u32 a, u32 v)
 {
     if (a >= 0x4300 && a < 0x4380) {
         struct Dma *d = &dma[a >> 4 & 7];
@@ -267,7 +544,7 @@ static void cpu_write(u32 a, u32 v)
         case 7: d->ibank = (u8)v; break;
         case 8: d->table = (u16)((d->table & 0xff00) | v); break;
         case 9: d->table = (u16)((d->table & 0xff) | v << 8); break;
-        case 10: d->lines = (u8)v; break;
+        case 10: hdma_settle(); d->lines = (u8)v; break;
         case 11: case 15: d->unused = (u8)v; break;
         }
         return;
@@ -297,7 +574,7 @@ static void cpu_write(u32 a, u32 v)
     case 0x4209: io.vtime = (u16)((io.vtime & 0x100) | v); io.irq_done = 0; cpu.next = 0; break;
     case 0x420a: io.vtime = (u16)((io.vtime & 0xff) | (v & 1) << 8); io.irq_done = 0; cpu.next = 0; break;
     case 0x420b: run_dma(v); break;
-    case 0x420c: io.hdmaen = (u8)v; break;
+    case 0x420c: hdma_settle(); io.hdmaen = (u8)v; hdma_list(); break;
     }
 }
 
@@ -311,9 +588,9 @@ int hand_check;
 /* The checker runs the generated form of routines that ask the sound chip through sound_reply(). */
 #define ASKS_SOUND(off) (hand_check && (off) >= 0x2140 && (off) < 0x2144)
 
-static void hardware_while_calling(u32 a)
+COLD static void hardware_while_calling(u32 a)
 {
-    if (!error[0]) snprintf(error, sizeof error, "code called by hand-written code used $%04X", a);
+    if (!failed) fail("code called by hand-written code used $%04X", a);
 }
 
 u32 mem_read(u32 a)
@@ -347,6 +624,23 @@ void mem_write(u32 a, u32 v)
         else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
         else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
     } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
+}
+
+/* Two bytes, the low one first. */
+u32 mem_read16(u32 a)
+{
+    const u8 *p = memory_at(a, 2);
+    if (p) return p[0] | (u32)(open_bus = p[1]) << 8;
+    u32 v = mem_read(a);
+    return v | mem_read(a + 1) << 8;
+}
+
+void mem_write16(u32 a, u32 v)
+{
+    u8 *p = work_ram_at(a, 2);
+    if (p) { p[0] = (u8)v; p[1] = open_bus = (u8)(v >> 8); return; }
+    mem_write(a, v & 255);
+    mem_write(a + 1, v >> 8 & 255);
 }
 
 /* Returns 1 when an event is due before the move is finished. */
@@ -401,10 +695,14 @@ void return_from_interrupt(Cpu *c)
 }
 
 /* ---------------------------------------------------------------- time */
-/* NTSC: one line of every other frame is 4 cycles short. */
-static u32 line_length(void) { return LINE - (line == 240 && odd_field && !is_pal ? 4 : 0); }
+/* Time that hand-written routines still have to spend, see spend_time(). */
+enum { UNFINISHED = 0xffffffff };
+static struct { u32 S, cycles; } owed[8];
+static unsigned num_owed;
 
-static int irq_time(u64 *t)
+static inline u32 line_length(void) { return LINE - (line == short_line ? 4 : 0); }
+
+static int irq_time(Time *t)
 {
     int mode = io.nmitimen >> 4 & 3;
     if (!mode || io.irq_done) return 0;
@@ -413,17 +711,35 @@ static int irq_time(u64 *t)
     return 1;
 }
 
+/* The next line that begins with an event or has one in it.  Until then lines can be passed
+ * without a look at anything but HDMA.  Holds until a register that matters is written. */
+static int next_event_line(void)
+{
+    int to = line < VBLANK_LINE ? VBLANK_LINE : lines, mode = io.nmitimen >> 4 & 3;
+    if (io.irq_flag || io.nmi_pending || frame_done) return 0;
+    if (!mode) return to;
+    if (mode == 1 || (line == io.vtime && !io.irq_done)) return 0;
+    return line < io.vtime && io.vtime < to ? io.vtime : to;
+}
+
+/* The end of a line before plain_until - 1. */
+static inline void plain_line(void)
+{
+    if (line < VBLANK_LINE && running[0]) hdma_line();
+    line_start += line_length();
+    io.irq_done = 0;
+    line++;
+}
+
 static void new_line(void)
 {
-    if (!line_drawn && line > 0 && line < VBLANK_LINE) ppu_render_line(line);
-    line_drawn = 1;                     /* HDMA below is for the next line */
-    if (line < VBLANK_LINE) hdma_line();
+    if (line < VBLANK_LINE) { draw_until(line); hdma_line(); }
     line_start += line_length();
-    line_drawn = 0;
     io.irq_done = 0;
     if (++line == lines) {
-        line = 0;
+        line = lines_drawn = 0;
         odd_field ^= 1;
+        short_line = odd_field && !is_pal ? 240 : -1;
         io.nmi_flag = 0;
         hdma_start();
     }
@@ -435,10 +751,80 @@ static void new_line(void)
     }
 }
 
+/* n / by, rounded up, for n below 2^20 and by below 2^8.  Mostly by the same number again. */
+static u32 turns(u32 n, u32 by)
+{
+    static u32 last, inverse;
+    if (by == 1) return n;
+    if (by != last) { last = by; inverse = 0xffffffffu / by + 1; }
+    return (u32)((u64)(n + by - 1) * inverse >> 32);
+}
+
+/* Lets time pass until the next event, in steps of `turn` cycles, for a loop that waits; or
+ * in single cycles, at most `most`.  Called before c->next.  Returns the steps left.
+ *
+ * On the way it goes over the ends of plain lines.  What HDMA takes there comes on top of the
+ * steps.  It is always less than a line, so the number of steps up to an end of a line is the time up to
+ * there less what HDMA took before, divided by `turn` and rounded up: one division for
+ * the last of these lines is enough. */
+static u32 pass_time(Cpu *c, u32 turn, u32 most)
+{
+    Time end = line_start + line_length();
+    u32 n, fill = 0;                            /* cycles up to the last end so far */
+    if (c->next == end && line + 1 < plain_until) {
+        do {
+            /* c->cyc: where it was, and what HDMA took since */
+            u32 now = (u32)(end - c->cyc), each = 0, count = (u32)(plain_until - 1 - line);
+            if (now > most) break;
+            if (line < VBLANK_LINE) count = hdma_same(count, &each);
+            if (turn == 1 && count > (most - now) / LINE + 1) count = (most - now) / LINE + 1;
+            if (line <= short_line && line + (int)count > short_line) count = (u32)(short_line - line);
+            if (count) {
+                fill = now + (count - 1) * (LINE - each);
+                c->cyc += count * each;
+                if (each) hdma_pass(count);
+                io.irq_done = 0;
+                line += (int)count;
+                line_start += count * LINE;
+            } else {
+                fill = now;
+                plain_line();
+            }
+            end = line_start + line_length();
+        } while (line + 1 < plain_until);
+        c->next = end;
+        n = turns(fill, turn);
+        c->cyc += n * turn;
+        most -= n;
+    }
+    n = turns((u32)(c->next - c->cyc), turn);
+    if (n > most) n = most;
+    c->cyc += n * turn;
+    return most - n;
+}
+
+#ifdef PORT_GBA
+/* Generated code asks here at the end of a line whether the main loop has to do something before it
+ * goes on at `pc`.  Mostly nothing happens but the next line. */
+int line_over(Cpu *c, u32 pc)
+{
+    const Entry *e;
+    if (num_owed || c->next != line_start + line_length() || line + 1 >= plain_until) return 1;
+    e = find_entry(pc);
+    if (!e || e->need & WAITS || routines[e->routine].generated) return 1;
+    do {
+        plain_line();
+        c->next = line_start + line_length();
+        if (c->cyc < c->next) return 0;
+    } while (line + 1 < plain_until);
+    return 1;
+}
+#endif
+
 /* SMW_Init builds a routine at $7F8000: LDA #$F0, 128 stores that move every
  * sprite's Y position ($0201, $0205 ... $03FD) off the screen, RTL.  It is
  * also entered at $7F812E, part-way through the stores, with A already set. */
-static int run_ram_code(Cpu *c)
+COLD static int run_ram_code(Cpu *c)
 {
     u32 off = c->pc - 0x7f8000, first = 0;
     if (off != 0 && off != 0x12e) return 0;
@@ -461,9 +847,6 @@ static int run_ram_code(Cpu *c)
  * takes.  Interrupts still have to come when they are due, or the parts of the picture they
  * separate would move.  So the time is spent bit by bit, whenever the program is back at
  * the same depth of the stack: what an interrupt does in between comes on top. */
-enum { UNFINISHED = 0xffffffff };
-static struct { u32 S, cycles; } owed[8];
-static unsigned num_owed;
 #ifndef PORT_GBA
 static u64 called_cycles;
 #endif
@@ -523,23 +906,23 @@ static void (*callee(const Entry *e))(Cpu *)
 static void call_code(Cpu *c, u32 routine, u32 bytes)
 {
     u32 s = c->S, pc = c->pc;
-    u64 began = c->cyc, next = c->next;
+    Time began = c->cyc, next = c->next;
     c->S -= bytes;
     for (u32 n = 0; n < bytes; n++) wram[c->S + 1 + n] = (u8)((pc - 1) >> 8 * n);
     c->pc = routine;
-    c->next = ~(u64)0;
+    c->next = NEVER;
     calling++;
-    while (c->S < s && !error[0]) {
+    while (c->S < s && !failed) {
         const Entry *e = find_entry(c->pc);
         if (!e) {
-            snprintf(error, sizeof error, "$%06X, called at $%06X, is not a known entry point", c->pc, pc);
+            fail("$%06X, called at $%06X, is not a known entry point", c->pc, pc);
             break;
         }
         callee(e)(c);
     }
     calling--;
-    if (c->S != s && !error[0])
-        snprintf(error, sizeof error, "$%06X, called at $%06X, dropped its caller", routine, pc);
+    if (c->S != s && !failed)
+        fail("$%06X, called at $%06X, dropped its caller", routine, pc);
     c->pc = pc;
     c->next = next;
 #ifndef PORT_GBA
@@ -554,7 +937,7 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
 
 void call_near(Cpu *c, u32 routine) { call_code(c, routine, 2); }
 void call_far(Cpu *c, u32 routine) { call_code(c, routine, 3); }
-u32 sound_reply(u32 port) { apu_run(master()); return apu_read(port & 3); }
+u32 sound_reply(u32 port) { run_sound(); return apu_read(port & 3); }
 
 #ifndef PORT_GBA
 enum { NESTED = 8 };                            /* checks inside checks */
@@ -565,7 +948,7 @@ static void check_hand(const Routine *r);
  * `check`, the hand-written routines that it calls on the way are checked as well. */
 static int run_to_return(u32 s, int check)
 {
-    for (int n = 0; cpu.S <= s && !error[0]; n++) {
+    for (int n = 0; cpu.S <= s && !failed; n++) {
         const Entry *e = find_entry(cpu.pc);
         if (!e || n == 400000) return 0;
         const Routine *r = &routines[e->routine];
@@ -611,13 +994,13 @@ static void check_hand(const Routine *r)
     r->generated(&cpu);
     int returned = run_to_return(start.S, hand_check == 1);
     check_depth--;
-    if (error[0]) return;
+    if (failed) return;
     if (!returned && cpu.pc == hand.pc && cpu.S == hand.S && !find_entry(cpu.pc)) {
-        snprintf(error, sizeof error, "$%06X is not a known entry point (in %s, S=$%04X)", cpu.pc, r->name, cpu.S);
+        fail("$%06X is not a known entry point (in %s, S=$%04X)", cpu.pc, r->name, cpu.S);
         return;                                 /* both crash in the same way */
     }
     if (!returned || cpu.pc != hand.pc || cpu.S != hand.S) {
-        snprintf(error, sizeof error, "%s returned to $%06X with S=$%04X, should be $%06X, $%04X",
+        fail("%s returned to $%06X with S=$%04X, should be $%06X, $%04X",
                  r->name, hand.pc, hand.S, cpu.pc, cpu.S);
         return;
     }
@@ -648,13 +1031,13 @@ static void check_hand(const Routine *r)
 }
 #endif
 
-static void run_entry(const Entry *e, Cpu *c)
+static void run_routine(const Routine *r, Cpu *c)
 {
 #ifndef PORT_GBA
-    if (hand_check && routines[e->routine].generated) { check_hand(&routines[e->routine]); return; }
+    if (hand_check && r->generated) { check_hand(r); return; }
 #endif
     unsigned n = num_owed;
-    routines[e->routine].fn(c);
+    r->fn(c);
     if (num_owed > n) owed[n].S = c->S;
 }
 
@@ -668,90 +1051,113 @@ int snes_frame(u16 joy1, u16 joy2)
         io.pad[1] = joy2;
         io.shift[0] = io.shift[1] = 0xffff;     /* the automatic read used up the bits */
     }
+#ifdef PORT_GBA
+    c->cyc -= line_start;                       /* next is 0 here */
+    line_start = 0;
+#endif
     frame_done = 0;
-    while (!error[0]) {
-        if (c->cyc >= c->next) {
-            u64 t;
+    while (!failed) {
+        while (c->cyc >= c->next) {
+            Time t;
+            if (line + 1 < plain_until && c->next) {
+                plain_line();
+                c->next = line_start + line_length();
+                continue;
+            }
             if (irq_time(&t) && c->cyc >= t) { io.irq_done = 1; io.irq_flag = 1; }
-            if (c->cyc >= line_start + line_length()) { new_line(); continue; }
+            if (c->cyc >= line_start + line_length()) { new_line(); plain_until = 0; continue; }
             /* After a DMA longer than a frame, several vertical blanks count as one. */
-            if (frame_done) { c->next = 0; apu_run(master()); return 0; }
+            if (frame_done) { c->next = 0; run_sound(); return 0; }
             if (io.nmi_pending) { io.nmi_pending = 0; interrupt(c, 0xffea); }
             else if (io.irq_flag && !c->I) interrupt(c, 0xffee);
             c->next = line_start + line_length();
             if (irq_time(&t) && t < c->next) c->next = t;
+            plain_until = next_event_line();
+            break;
         }
         while (num_owed && owed[num_owed - 1].S < c->S) num_owed--;     /* the stack was cut off */
         if (num_owed && owed[num_owed - 1].S == c->S) {
             if (c->cyc >= c->next) continue;
-            u32 t = owed[num_owed - 1].cycles;
-            if (c->next - c->cyc < t) t = (u32)(c->next - c->cyc);
-            c->cyc += t;
-            if (!(owed[num_owed - 1].cycles -= t)) num_owed--;
+            if (!(owed[num_owed - 1].cycles = pass_time(c, 1, owed[num_owed - 1].cycles))) num_owed--;
             continue;
         }
         const Entry *e = find_entry(c->pc);
         if (!e) {
             if (run_ram_code(c)) continue;
-            snprintf(error, sizeof error, "$%06X is not a known entry point (line %d, S=$%04X)",
-                     c->pc, line, c->S);
+            fail("$%06X is not a known entry point (line %d, S=$%04X)", c->pc, line, c->S);
             break;
         }
-        if ((e->mx ^ c->mx) & e->need) {
-            snprintf(error, sizeof error, "$%06X (%s): register widths %u, expected %u",
-                     c->pc, routines[e->routine].name, c->mx, e->mx);
+        /* routine, mx and need at once: the table is in slow memory on the GBA */
+        u32 what;
+        memcpy(&what, &e->routine, 4);
+        _Static_assert(offsetof(Entry, need) == offsetof(Entry, routine) + 3 && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__,
+                       "taken apart below");
+        const Routine *r = &routines[what & 0xffff];
+        if (((what >> 16 ^ c->mx) & what >> 24) & 3) {
+            fail("$%06X (%s): register widths %u, expected %u",
+                 c->pc, r->name, c->mx, e->mx);
             break;
         }
-        trail[trail_end++ % TRAIL] = e;
-        if (e->idle && c->cyc < c->next) {
+        trail[trail_at] = e;
+        if (++trail_at == TRAIL) trail_at = 0;
+        if (what >> 24 & WAITS && c->cyc < c->next) {
             /* One turn of the wait loop, then straight to the next event. */
-            u64 until = c->next;
+            Time until = c->next;
             c->next = 1;
-            routines[e->routine].fn(c);
+            r->fn(c);
             if (c->next) {
                 c->next = until;
-                if (c->pc == e->pc && c->cyc < until)
-                    c->cyc += ((u32)(until - c->cyc) + e->idle - 1) / e->idle * e->idle;
+                if (c->pc == e->pc && c->cyc < until) pass_time(c, e->idle, 0xffffffff);
             }
         } else
-            run_entry(e, c);
-        if (error[0]) break;
+            run_routine(r, c);
+        if (failed) break;
     }
     /* Name the way here, newest first. */
-    for (unsigned n = 1; n <= TRAIL && n <= trail_end; n++) {
-        const Entry *e = trail[(trail_end - n) % TRAIL];
+    for (unsigned n = 1; n <= TRAIL; n++) {
+        const Entry *e = trail[(trail_at + TRAIL - n) % TRAIL];
+        if (!e) break;
         size_t used = strlen(error);
         snprintf(error + used, sizeof error - used, "\n  after $%06X %s", e->pc, routines[e->routine].name);
     }
     return -1;
 }
 
-const char *snes_error(void) { return error; }
+COLD const char *snes_error(void) { return error; }
 
-void snes_reset(void)
+COLD void snes_reset(void)
 {
     memset(&cpu, 0, sizeof cpu);
     memset(&io, 0, sizeof io);
+#ifndef PORT_GBA
     memset(&mc, 0, sizeof mc);
+#endif
     num_owed = 0;
     open_bus = 0;
     memset(dma, 0xff, sizeof dma);
     ppu_reset();
-    for (int n = 0; n < 8; n++) dma[n].active = 0;
+    hdma_active = 0;
+    for (int n = 0; n < 8; n++) dma[n].bit = (u8)(1 << n);
+    io.hdmaen = 0;
+    count_only = counted = 0;
+    running[0] = NULL;
     cpu.S = 0x1ff;
     cpu.I = 1;
     cpu.Z = 1;
     cpu.mx = 3;
     cpu.pc = cart_rom[0x7ffc] | cart_rom[0x7ffd] << 8;
-    line = odd_field = line_drawn = 0;
+    line = odd_field = lines_drawn = plain_until = 0;
+    short_line = -1;
     line_start = 0;
     lines = is_pal ? 312 : 262;
     error[0] = 0;
-    trail_end = 0;
+    failed = 0;
+    memset(trail, 0, sizeof trail);
+    trail_at = 0;
     apu_reset();
 }
 
-int snes_init(const u8 *image, u32 size, int pal)
+COLD int snes_init(const u8 *image, u32 size, int pal)
 {
     if (size != 0x280000) return -1;
     cart_rom = image;

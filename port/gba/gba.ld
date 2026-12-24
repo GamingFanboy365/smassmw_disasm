@@ -1,22 +1,30 @@
-/* Memory of the Game Boy Advance.  The console's 128 KB work RAM and the sound CPU's
-   64 KB go to the large, slow RAM, everything else to the 32 KB of fast RAM. */
+/* Memory of the Game Boy Advance.  The console's 128 KB work RAM and 64 KB video memory go
+   to the large, slow RAM, everything else to the 32 KB of fast RAM.  Its top 2.75 KB are for the
+   stacks and the BIOS; if the rest is too large, the linker stops. */
 OUTPUT_ARCH(arm)
 ENTRY(_start)
 MEMORY {
     rom   (rx) : ORIGIN = 0x08000000, LENGTH = 32M
-    iwram (rwx): ORIGIN = 0x03000000, LENGTH = 0x7a00
+    iwram (rwx): ORIGIN = 0x03000000, LENGTH = 0x7500
     ewram (rw) : ORIGIN = 0x02000000, LENGTH = 256K
-    save  (rw) : ORIGIN = 0x0e000000, LENGTH = 32K
 }
 SECTIONS {
     .text : {
         KEEP(*(.crt0))
+        KEEP(*(.save_type))
         *(EXCLUDE_FILE(*fast_*.o) .text EXCLUDE_FILE(*fast_*.o) .text.*)
+        *(.cold)
         *(.rodata .rodata.* .glue_7 .glue_7t .ARM.* .init .fini)
         . = ALIGN(4);
     } > rom
-    .ewram (NOLOAD) : { *(.bss.wram) *(.bss.apu_ram) *(.ewram) } > ewram
-    .save (NOLOAD) : { *(.bss.sram) } > save
+    .ewram (NOLOAD) : {
+        __ewram_start = .;
+        *(.bss.wram) *(.bss.sram) *(.ewram)
+        . = ALIGN(4);
+        __ewram_end = .;
+        *(.not_cleared)
+    } > ewram
+    __stack_top = 0x03007f00;
     __iwram_load = LOADADDR(.data);
     .data : {
         __iwram_start = .;

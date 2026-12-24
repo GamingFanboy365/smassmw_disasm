@@ -116,11 +116,11 @@ def yields_after(i):
 
 def idle_turn(p, insns):
     """Cycles of one turn if a loop at p only waits for an interrupt to change a byte
-    of work RAM (LDA address / BEQ or BNE back), else 0."""
+    of work RAM (LDA address / branch back), else 0."""
     i = insns[p]
     j = insns.get(p + i.size)
     if i.mnem == "LDA" and i.mode in ("abs", "dp") and i.operand < 0x2000 \
-            and j and j.mnem in ("BEQ", "BNE") and j.target == p:
+            and j and j.mnem in ("BEQ", "BNE", "BPL", "BMI") and j.target == p:
         return cycles(i) + cycles(j) + 6
     return 0
 
@@ -565,7 +565,7 @@ def main():
                     pend = 0
                 o.append("L%X:;" % snes(i))
             if p in checks[h]:
-                o.append("if(c->cyc>=c->next&&c->pc!=%d){c->pc=%d;goto out;}" % (snes(i), snes(i)))
+                o.append("YIELD(%d)" % snes(i))
             pend += cycles(i)
             uses = 1 if i.mnem in XY else 2 if i.mnem in M_USERS else 0
             if i.mode in ("absx", "absy", "dpindy"):
@@ -628,8 +628,9 @@ def main():
         n = 0
         for p in sorted(owner):
             i = insns[p]
+            idle = idle_turn(p, insns)
             fh.write("{%d,%d,%d,%d,%d},\n" % (snes(i), hand.get(p, index[owner[p]]), flags(i),
-                                             need[p] & ~vary[p], idle_turn(p, insns)))
+                                             need[p] & ~vary[p] | 4 * (idle > 0), idle))
             n += 1
         fh.write("};\nconst unsigned num_entries=%d;\n" % n)
         write(out, "table.c", fh.getvalue())
