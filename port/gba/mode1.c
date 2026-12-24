@@ -19,10 +19,11 @@
 
 enum { TILES3 = 0x8000, MAPS = 0xc000, MAP_SIZE = 0x1000, SPRITE_TILES = 0x10000 };
 enum { MAP_ROOM = 2944 };               /* words of `ready` for the maps */
+static u32 maps = MAPS, num_tiles = 0x8000, most_tiles = ROOM - MAP_ROOM - 32;     /* less for affine.c */
 #define EWRAM __attribute__((section(".ewram")))
 #define ALONE __attribute__((noinline))  /* or it would be in the cartridge, with its only caller */
 
-static struct { u32 map[3], tiles, tiles3, sprites, wide, tall; } at;     /* places in the console's memory */
+static struct { u32 map[3], tiles, tiles3, sprites, wide, tall, affine; } at;     /* places in the console's memory */
 /* wide, tall: one bit for each layer whose map has 64 columns or rows instead of 32 */
 u32 spread[256];                        /* one bit plane: bit 7 to the lowest bit of eight digits */
 static u32 blank, blank3 = 0x8000;      /* tiles of BG1 and BG3 with nothing in them */
@@ -39,6 +40,7 @@ static u32 due[3], needed[3];           /* rows to convert, rows on the screen: 
 
 static struct LineTable line_tables[2] EWRAM;
 static struct LineTable *next;          /* the one that is not on the screen */
+static const struct LineTable *rest;     /* where the backdrop and the windows for it are */
 static int wide;                        /* the picture needs struct Effects */
 u16 colours[384] EWRAM;
 u32 sprite_list[128][2];
@@ -116,14 +118,14 @@ ALONE static int new_tiles(int direct)
         if (!bits) continue;
         for (u32 a = w << 10; bits; bits >>= 1, a += 32) {
             if (!(bits & 1)) continue;
-            if (!direct && ready.words > ROOM - MAP_ROOM - 32) {
+            if (!direct && ready.words > most_tiles) {
                 stopped = w;
                 bits_left = bits << (a >> 5 & 31);
                 return 0;
             }
             const u16 *from = (const u16 *)(vram + a);
             u32 o;
-            if ((o = a - at.tiles) < 0x8000) note_empty(empty, o >> 5, tile4(from, direct ? VIDEO32(o) : room_for(o, 8)));
+            if ((o = a - at.tiles) < num_tiles) note_empty(empty, o >> 5, tile4(from, direct ? VIDEO32(o) : room_for(o, 8)));
             if ((o = a - at.sprites) < 0x4000) {
                 o = sprite_place(o);
                 tile4(from, direct ? VIDEO32(o) : room_for(o, 8));
@@ -167,8 +169,8 @@ static u32 is_new(u32 a) { return vram_new[a >> 10 & 63] >> (a >> 5 & 31) & 3; }
 void map_piece(int bg, const u32 *from, u32 o)
 {
     u32 back = layers.back[bg], front = layers.front[bg], none = bg == 2 ? blank3 : blank, add = bg == 2 ? 0x80008000 : 0;
-    u32 *to = room_for(MAPS + layers.slot[back] * MAP_SIZE + o, 8);
-    u32 *to2 = front < 4 ? room_for(MAPS + layers.slot[front] * MAP_SIZE + o, 8) : 0;
+    u32 *to = room_for(maps + layers.slot[back] * MAP_SIZE + o, 8);
+    u32 *to2 = front < 4 ? room_for(maps + layers.slot[front] * MAP_SIZE + o, 8) : 0;
     none |= none << 16;
     for (int k = 0; k < 8; k++) {       /* two at a time */
         u32 v = *from++, g = (v & 0x3ff03ff) | (v >> 4 & 0xc000c00) | (v << 2 & 0x70007000) | add;
@@ -311,7 +313,7 @@ ALONE static void look_at_rows(int *both)
         if (y >= ROWS) y = ROWS - 1;
         int row = console_row(y);
         const LineRegs *l = line_regs(row);
-        for (int bg = 0; bg < 3; bg++) {
+        for (int bg = affine && is_mode7(l->set) ? 3 : 0; bg < 3; bg++) {
             u32 k = kinds_in_row(bg, map_row(bg, (u32)(row + 1 + l->v[bg])), l->h[bg]);
             seen[bg] |= (u8)k;
             both[bg] += k == 3;
@@ -383,7 +385,7 @@ ALONE static int lines(void)
     needed[0] = needed[1] = needed[2] = 0;
     for (u32 n = 0; n < 4; n++) {
         u32 bg = layers.bg[n];
-        control[n] = bg > 2 ? 0 : (24u + layers.slot[n] * 2u) << 8 | (reg[6] >> bg & 1) << 6 | (at.wide >> bg & 1) << 14
+        control[n] = bg > 2 ? 0 : (maps / 0x800 + layers.slot[n] * 2u) << 8 | (reg[6] >> bg & 1) << 6 | (at.wide >> bg & 1) << 14
             | (bg == 2 ? 2 << 2 : 0);
     }
     /* Groups of lines in which only the colour and the windows change. */
@@ -407,6 +409,7 @@ ALONE static int lines(void)
                 if (!(layers.used >> bg & 1)) continue;
                 if (until[bg] <= a) {
                     const LineRegs *from = l;
+                    if (affine && is_mode7(l->set) && !(bar && bg == 2)) { until[bg] = stop; continue; }
                     int r = row + a - y, back = 0, left;
                     const u8 *depth = p->depth[bg];
                     if (bar && bg == 2) {
@@ -446,8 +449,13 @@ ALONE static int lines(void)
         /* What can differ in each line. */
         const RegSet *r = &reg_sets[l->set];
         u32 how = r->math & (r->select & 2 ? 0x80 : 0xc0), c = 0, colour = ~0u, windows = 0, part2 = 0;
-        u32 in = q->show[0] | (u32)q->show[1] << 8, out = 0, adds = 0, seen_adds = p->adds;
-        const u16 show1 = q->show[1], show2 = q->show[2];
+        u32 in = q->show[0] | (u32)q->show[1] << 8, more = 0, out = 0, adds = 0, seen_adds = p->adds;
+        if (affine && bar && is_mode7(l->set)) {        /* the bar is in front of it */
+            q = p;
+            more = 1u << layers.back[2];
+            in = p->show[0] | more | (p->show[1] | more) << 8;
+        }
+        const u16 show1 = (u16)(q->show[1] | more), show2 = (u16)(q->show[2] | more);
         if (y && (in != e.in || q->blend != e.blend || q->amounts != e.amounts)) varied = 1;
         e.in = (u16)in;
         e.blend = q->blend;
@@ -604,7 +612,7 @@ COLD static void set_layers(void)
     if (!same_plans(kinds_seen, both, line_regs(middle)->set)) make_plans(kinds_seen, seen, both, line_regs(middle)->set);
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
     if (view.pin_num) pin_sprites();
-    mask_sprites(kinds_seen);
+    if (!affine) mask_sprites(kinds_seen);
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
         if (now2 != was2 || !(was.used >> bg & 1)) memset(row_at[bg], NO_ROW, 32);
@@ -617,10 +625,13 @@ COLD int prepare_mode1(int new_light)
     typeof(at) here = {{(reg[7] & 0xfcu) << 9, (reg[8] & 0xfcu) << 9, (reg[9] & 0xfcu) << 9},
                        (reg[0x0b] & 15u) << 13, (reg[0x0c] & 15u) << 13, (reg[1] & 7u) << 14,
                        (reg[7] & 1u) | (reg[8] & 1u) << 1 | (reg[9] & 1u) << 2,
-                       (reg[7] >> 1 & 1u) | (reg[8] >> 1 & 1u) << 1 | (reg[9] >> 1 & 1u) << 2};
+                       (reg[7] >> 1 & 1u) | (reg[8] >> 1 & 1u) << 1 | (reg[9] >> 1 & 1u) << 2, (u32)affine};
     make_spread();
     if (memcmp(&here, &at, sizeof at)) {
-        if (here.tiles != at.tiles || here.tiles3 != at.tiles3 || here.sprites != at.sprites) all_vram_new();
+        if (here.tiles != at.tiles || here.tiles3 != at.tiles3 || here.sprites != at.sprites || here.affine != at.affine) all_vram_new();
+        maps = affine ? 0x2000 : MAPS;
+        num_tiles = affine ? 0x2000 : 0x8000;
+        most_tiles = (affine ? AFFINE_ROOM - MAP_ROOM / 2 : ROOM - MAP_ROOM) - 32;
         at = here;
         recount = 1;
         memset(row_at, NO_ROW, sizeof row_at);
@@ -628,9 +639,11 @@ COLD int prepare_mode1(int new_light)
     all_new = vram_new[0] == ~0u && vram_new[63] == ~0u;
     if (all_new) memset(row_at, NO_ROW, sizeof row_at);
     struct Made was = made[next == line_tables];
+    if (affine) was.mark = 0;
     made[next_table() - line_tables] = was;
     ready.num = ready.words = 0;
-    too_many = !new_tiles(0);
+    too_many = affine && !affine_pieces(0);
+    too_many |= !new_tiles(0);
     count_priorities();
     if (!(empty[blank >> 5] >> (blank & 31) & 1)) {
         blank = find_empty(empty, 32);
@@ -645,6 +658,7 @@ COLD int prepare_mode1(int new_light)
     if (wide == 2) wide = 0;
     if (!lines()) lines();
     water();
+    rest = affine ? affine_lines(next) : next;
     new_map_pieces();
     return 1;
 }
@@ -658,18 +672,19 @@ COLD void show_mode1(int lit)
     memcpy((void *)SPRITES, sprite_list, sizeof sprite_list);
     if (new_colours) memcpy((void *)PALETTE, colours, sizeof colours);
     put_ready();
-    if (too_many) new_tiles(1);
+    if (too_many) { if (affine) affine_pieces(1); new_tiles(1); }
     memset(vram_new, 0, sizeof vram_new);
 
     if (!lit) return;
 
     u32 shown = (layers.bg[0] < 3) | (layers.bg[1] < 3) << 1 | (layers.bg[2] < 3) << 2 | (layers.bg[3] < 3) << 3 | 16;
-    every_line(0, next->line, 0x04000008, 6);
-    if (wide) every_line(1, next->effects, 0x04000040, 6);
+    if (affine) shown |= 4, show_affine(next);
+    else every_line(0, next->line, 0x04000008, 6);
+    if (wide) every_line(1, rest->effects, 0x04000040, 6);
     else {
         for (u32 n = 1; n < 6; n++) ((volatile u32 *)0x04000040)[n] = ((u32 *)&still)[n];
-        every_line(1, next->window, 0x04000040, 0);
+        every_line(1, rest->window, 0x04000040, 0);
     }
-    every_line(3, next->backdrop, 0x05000000, 0);
-    REG16(0) = (u16)(shown << 8 | (wide ? 0x6000 : (still.in & still.out & (shown | 32)) != (shown | 32) ? 0x2000 : 0));
+    every_line(3, rest->backdrop, 0x05000000, 0);
+    REG16(0) = (u16)((affine ? 1 : 0) | shown << 8 | (wide ? 0x6000 : (still.in & still.out & (shown | 32)) != (shown | 32) ? 0x2000 : 0));
 }

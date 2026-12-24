@@ -107,8 +107,16 @@ u32 list_sprites(void);
 void mask_sprites(u32 seen);            /* masks.c */
 void pin_sprites(void);
 
+/* The console's mode 7, see affine.c. */
+extern int affine;                      /* some rows of the picture have it */
+extern struct Mode7 { u16 h, v, m[6]; } mode7, mode7_now;       /* scroll position, matrix and centre */
+static inline int is_mode7(u32 set) { return (reg_sets[set].mode & 7) == 7; }
+int affine_pieces(int direct);
+const struct LineTable *affine_lines(struct LineTable *t);
+void show_affine(const struct LineTable *t);
+
 /* What goes to video memory, converted before the vertical blank. */
-enum { ROOM = 5120 };                   /* words */
+enum { ROOM = 5120, AFFINE_ROOM = 2960 };       /* words; less with mode 7 */
 extern struct Ready { u32 to[ROOM / 8], num, words, data[ROOM]; } ready;
 u32 *room_for(u32 to, u32 words);
 void put_ready(void);

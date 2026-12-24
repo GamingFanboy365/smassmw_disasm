@@ -10,10 +10,11 @@ u8 vram[0x10000] __attribute__((aligned(4), section(".ewram")));
 u32 vram_new[64];
 u8 frame_reg[0x40];
 volatile typeof(test_view) test_view;
+struct Mode7 mode7, mode7_now;
 
 static struct {
-    u16 oamadd, vmadd, vread, cgadd, m7a, ophct, opvct;
-    u8 oam_latch, cg_latch, m7b, m7_latch, oph_hi, opv_hi, bg_latch, bgh_latch;
+    u16 oamadd, vmadd, vread, cgadd, ophct, opvct;
+    u8 oam_latch, cg_latch, m7_latch, oph_hi, opv_hi, bg_latch, bgh_latch;
 } r;
 
 static LineRegs now __attribute__((aligned(4)));                    /* as last written */
@@ -77,6 +78,7 @@ void ppu_render_lines(int first, int last)
     if (first <= 112 && last >= 112) memcpy(frame_reg, ppu.reg, sizeof frame_reg);
     if (last > 224) last = 224;
     if (first > last) return;
+    if ((ppu.reg[5] & 7) == 7) mode7 = mode7_now;       /* the same in all rows, in the only game that uses it */
     if (set_changed) { now.set = (u8)find_set(); changed = 1; set_changed = 0; }
     if (changed) {
         const LineRegs *last = &kept[num_kept - 1];
@@ -148,13 +150,13 @@ void ppu_write(u32 n, u32 v)
     case 0x0d: case 0x0f: case 0x11:
         now.h[(n - 0x0d) / 2] = (u16)(v << 8 | (r.bg_latch & ~7) | (r.bgh_latch & 7));
         r.bg_latch = r.bgh_latch = (u8)v;
-        if (n == 0x0d) r.m7_latch = (u8)v;
+        if (n == 0x0d) { mode7_now.h = (u16)(v << 8 | r.m7_latch); r.m7_latch = (u8)v; }
         changed = 1;
         break;
     case 0x0e: case 0x10: case 0x12:
         now.v[(n - 0x0e) / 2] = (u16)(v << 8 | r.bg_latch);
         r.bg_latch = (u8)v;
-        if (n == 0x0e) r.m7_latch = (u8)v;
+        if (n == 0x0e) { mode7_now.v = (u16)(v << 8 | r.m7_latch); r.m7_latch = (u8)v; }
         changed = 1;
         break;
     case 0x13: r.bg_latch = r.bgh_latch = (u8)v; break;
@@ -163,9 +165,10 @@ void ppu_write(u32 n, u32 v)
     case 0x17: r.vmadd = (u16)((r.vmadd & 0xff) | v << 8); vram_prefetch(); break;
     case 0x18: vram_store(vram_index(), v); vram_step(0); break;
     case 0x19: vram_store(vram_index() + 1, v); vram_step(1); break;
-    case 0x1b: r.m7a = (u16)(v << 8 | r.m7_latch); r.m7_latch = (u8)v; break;
-    case 0x1c: r.m7b = (u8)v; r.m7_latch = (u8)v; break;
-    case 0x1d: case 0x1e: case 0x1f: case 0x20: r.m7_latch = (u8)v; break;
+    case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f: case 0x20:
+        mode7_now.m[n - 0x1b] = (u16)(v << 8 | r.m7_latch);
+        r.m7_latch = (u8)v;
+        break;
     case 0x21: r.cgadd = (u16)(v << 1); break;
     case 0x22:
         if (r.cgadd & 1) {
@@ -249,7 +252,7 @@ void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
 COLD u32 ppu_read(u32 n, int pal)
 {
     u32 v;
-    int p = (s16)r.m7a * (int8_t)r.m7b;
+    int p = (s16)mode7_now.m[0] * (int8_t)(mode7_now.m[1] >> 8);
     switch (n) {
     case 0x34: case 0x35: case 0x36: return p >> (n - 0x34) * 8 & 255;
     case 0x38:
@@ -327,6 +330,9 @@ COLD u32 video_show(void)
     u32 bright = frame_reg[0] & 15, t = clock_now(), work;
     int new_light, done = 0, mode = frame_reg[5] & 7;
     if (frame_reg[0] & 0x80) bright = 0;
+    affine = 0;
+    for (u32 k = 0; k < num_sets && mode != 3; k++) affine |= is_mode7(k);
+    if (affine) mode = 1;
     if (mode == 1 || mode == 2) bright = picture_light();
     if ((new_light = bright != lit)) {
         lit = bright;

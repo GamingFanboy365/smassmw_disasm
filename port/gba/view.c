@@ -158,7 +158,8 @@ static void view_smw(void)
     enum { TITLE = 0x0A, MAP = 0x0F, TEXT = 0x12, PLAY = 0x15, OVER = 0x18, CUTSCENE = 0x1C, ENDING = 0x22, ENEMIES = 0x26 };
     /* These fade out what was there before. */
     enum { FADES = 1 << 0x02 | 1 << 0x0B | 1 << 0x0F | 1 << 0x15 | 1 << 0x18 | 1 << 0x1C };
-    enum { BAR_FROM = 8, BAR_ROWS = 30, HEAD_FROM = 17, HEAD_ROWS = 22, ITEM = 56, ITEM_X = 0x78, ITEM_Y = 0x0F };
+    enum { BAR_FROM = 8, BAR_ROWS = 30, HEAD_FROM = 17, HEAD_ROWS = 22, ITEM = 56, ITEM_X = 0x78, ITEM_Y = 0x0F,
+           BOX = 4, BOWSER = 0xC1, BOSS = 0x40 };
     static int kind;
     int mode = V(0x0100);
     if (mode > 31 || !((u32)FADES >> mode & 1))
@@ -179,13 +180,14 @@ static void view_smw(void)
     case 2: move_to(32); break;                             /* "MARIO START!", "GAME OVER" */
     case 3: {
         int head = (s16)(V(0x0096) | V(0x0097) << 8) - (s16)(V(0x001C) | V(0x001D) << 8);
-        const u8 *item = &ppu.oam[ITEM * 4];
-        view.bar_rows = BAR_ROWS;
+        int number = V(0x0D9B) & BOSS ? 0 : ITEM;           /* as in SMW_DrawReserveItem */
+        const u8 *item = &ppu.oam[number * 4];
+        if (!is_mode7(line_regs(BAR_FROM)->set)) view.bar_rows = BAR_ROWS;
         view.bar_from = BAR_FROM;
         if (item[0] == ITEM_X && item[1] == ITEM_Y) {
-            view.pin_first = ITEM;
-            view.pin_num = 1;
-            view.pin_above = ITEM_Y + 1;
+            view.pin_first = number;
+            view.pin_num = V(0x0D9B) == BOWSER ? 1 + BOX : 1;   /* there the box is made of sprites, too */
+            view.pin_above = ITEM_Y + 17;
             view.pin_up = BAR_FROM;
         }
         if (V(0x1426) || V(0x1493)) move_to(BAR_FROM);      /* text: from row 40 */
@@ -205,7 +207,7 @@ void choose_view(void)
     view.left = 8;
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = 0;
     dark |= !bright;
-    if (game > 4) view.bar_rows = 0;
+    if (game > 4) view.bar_rows = 0;    /* view_smb1() keeps it for a while */
     switch (game) {                     /* the running game */
     case 0: view_menus(); break;
     case 2: case 4: view_smb1(); break;

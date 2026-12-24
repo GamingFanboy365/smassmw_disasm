@@ -19,12 +19,14 @@ static const u8 order1[] = {S3, A1, B1, S2, A0, B0, S1, C1, S0, C0, END};
 static const u8 order1_front[] = {C1, S3, A1, B1, S2, A0, B0, S1, S0, C0, END};
 static const u8 order2[] = {S3, A1, S2, B1, S1, A0, S0, B0, END};
 
+static const u8 order7[] = {S3, S2, S1, A0, S0, END};
+
 static const u8 *mode_order(const RegSet *r)
 {
-    return (r->mode & 7) == 2 ? order2 : r->mode & 8 ? order1_front : order1;
+    return (r->mode & 7) == 7 ? order7 : (r->mode & 7) == 2 ? order2 : r->mode & 8 ? order1_front : order1;
 }
 
-static u32 mode_layers(const RegSet *r) { return (r->mode & 7) == 2 ? 3 : 7; }
+static u32 mode_layers(const RegSet *r) { return (r->mode & 7) == 2 ? 3 : (r->mode & 7) == 7 ? 1 : 7; }
 
 /* Layers that show only as light on the backdrop. */
 static u32 only_sub(const RegSet *r)
@@ -37,7 +39,8 @@ static u32 only_sub(const RegSet *r)
 static int find_depths(const RegSet *r, u32 present, const u8 *back, const u8 *front, u8 *depth, int sprites_too)
 {
     int now = 0, top = -1;
-    u32 behind = only_sub(r) & 31;
+    u32 behind = only_sub(r) & 31, in7 = (r->mode & 7) == 7;
+    if (in7) present |= 1u << A0;
     for (int pass = 0; pass < 2; pass++) {
         u32 on = pass ? behind : r->main;
         for (const u8 *o = mode_order(r); *o != END; o++) {
@@ -50,6 +53,7 @@ static int find_depths(const RegSet *r, u32 present, const u8 *back, const u8 *f
                 if (top >= 0) { now++; top = -1; }
             } else {
                 int n = *o & 1 || front[*o / 2] > 3 ? back[*o / 2] : front[*o / 2];
+                if (in7) n = 2;
                 if (n < top) { now++; top = -1; }
                 if (n > top) top = n;
             }
@@ -111,7 +115,7 @@ static void make_plan(Plan *p, const RegSet *r)
     u32 behind = only_sub(r) & 31, shown = r->main | r->sub, on_gba[5], half = r->math & 0x40;
     for (int k = 0; k < 5; k++)
         on_gba[k] = k == 4 ? 16 : k == 3 || !(mode_layers(r) >> k & 1) ? 0
-            : (1u << layers.back[k] | (layers.front[k] < 4 ? 1u << layers.front[k] : 0));
+            : (r->mode & 7) == 7 ? 4 : (1u << layers.back[k] | (layers.front[k] < 4 ? 1u << layers.front[k] : 0));
     p->adds = 0;
     p->unused = r->mode >> 7;
     for (int place = 0; place < 3; place++) {
@@ -170,10 +174,10 @@ COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
     int best = 99;
 
     for (u32 k = 0; k < num_sets; k++)
-        if (!(reg_sets[k].mode & 0x80)) used |= (reg_sets[k].main | only_sub(&reg_sets[k])) & mode_layers(&reg_sets[k]);
+        if (!(reg_sets[k].mode & 0x80) && !is_mode7(k)) used |= (reg_sets[k].main | only_sub(&reg_sets[k])) & mode_layers(&reg_sets[k]);
     count = (used & 1) + (used >> 1 & 1) + (used >> 2 & 1);
-    split = count > 2 ? layers.split : used;
-    if (count > 2) {                    /* room to split one of them */
+    split = affine ? 0 : count > 2 ? layers.split : used;       /* with mode 7 there are only two other layers */
+    if (count > 2 && !affine) {                    /* room to split one of them */
         int now = !(split & (split - 1)) && split ? __builtin_ctz(split) : 2;
         for (int bg = 0; bg < 3; bg++) if (both[bg] * (bg ? 2 : 3) > both[now] * (now ? 2 : 3)) now = bg;
         split = 1u << now;
@@ -213,7 +217,12 @@ COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
     memset(layers.bg, 3, 4);
     memcpy(layers.back, back, 3);
     memcpy(layers.front, front, 3);
-    for (int bg = 0; bg < 3; bg++) if (used >> bg & 1) { layers.bg[back[bg]] = (u8)bg; layers.slot[back[bg]] = (u8)bg; slots |= 1u << bg; }
+    for (int bg = 0; bg < 3; bg++) if (used >> bg & 1) {
+        u32 slot = affine ? back[bg] : (u32)bg;
+        layers.bg[back[bg]] = (u8)bg;
+        layers.slot[back[bg]] = (u8)slot;
+        slots |= 1u << slot;
+    }
     for (int bg = 0; bg < 3; bg++) {
         if (front[bg] > 3) continue;
         u32 slot = (u32)__builtin_ctz(~slots);
