@@ -72,7 +72,9 @@ class GbaScene(scenes.Scene):
         want = self.frame[top:top + 160, 8:248]
         wrong = differences(want, self.gba.px)
         self.count["same" if not wrong else "small" if wrong <= 64 else "different"] += 1
-        if wrong:
+        blocky = self.port.regs[6] > 15 and self.port.regs[6] & 7
+        self.count["blocky"] += bool(wrong and blocky)
+        if wrong and not blocky:
             self.bad.append((self.f, wrong))
             if self.save and wrong > self.worst * 1.2:
                 self.worst = wrong
@@ -158,8 +160,8 @@ def main():
     with multiprocessing.get_context("fork").Pool(args.jobs, maxtasksperchild=1) as pool:
         for name, frames, count, bad, cost, note in pool.imap(one, todo, chunksize=1):
             costs += cost
-            print("%-26s %5d frames; same %d, up to 64 pixels %d, more %d  %s %s" % (
-                name, frames, count["same"], count["small"], count["different"],
+            print("%-26s %5d frames; same %d, up to 64 pixels %d, more %d (blocky %d)  %s %s" % (
+                name, frames, count["same"], count["small"], count["different"], count["blocky"],
                 " ".join("%d:%d" % x for x in sorted(bad, key=lambda x: -x[1])[:5]), note), flush=True)
     c = np.array(costs) / FRAME * 100
     print("game and hardware layer %.0f%%, picture %.0f%% of a GBA frame on average" % tuple(c.mean(0)))

@@ -191,6 +191,7 @@ COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
             b[bg] = (u8)n++;
         }
         int bad = find_depths(main, present, b, f, d, 1);
+        bad += view.bar_rows && orders[try][0] != 2;    /* the status bar should win against layers of the same depth */
         for (u32 s = 0; s < num_sets && bad < best; s++) {
             u8 other[END];
             memcpy(other, d, sizeof d);

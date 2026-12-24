@@ -133,9 +133,12 @@ static void view_smb2(void)
 static void view_smb3(void)
 {
     enum { BAR_FROM = 193, BAR_ROWS = 28, LOWEST = BAR_FROM - (ROWS - BAR_ROWS) };
-    enum { MAP = 0, BATTLE = 0x12, SCENES = 24, RESULT = 22 };
+    enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, SCENES = 28, RESULT = 28 };
+    static int with_bar;
     const LineRegs *bar = line_regs(BAR_FROM + 6);
-    if (bar->h[0] == 256 && bar->v[0] == 256 && reg_sets[bar->set].main == 1) {
+    if (dark || V(0x0100) != PLAYING || V(0x070A) == BATTLE) with_bar = 0;   /* stays while the picture closes */
+    if ((V(0x0100) == PLAYING && V(0x070A) == MAP) || (bar->h[0] == 256 && bar->v[0] == 256 && reg_sets[bar->set].main == 1)) with_bar = 1;
+    if (with_bar) {
         view.low_rows = BAR_ROWS;
         view.low_from = BAR_FROM;
         if (V(0x070A) == MAP) follow(V(0x0043 + (V(0x0726) & 1)), 34, 70, 22, LOWEST);
@@ -150,22 +153,24 @@ static void view_smb3(void)
 /* Super Mario World.  Its status bar is BG3, with the item that is kept as a sprite in the box. */
 static void view_smw(void)
 {
-    enum { MAP = 0x0B, LEAVE_MAP = 0x0F, FADE, LEVEL = 0x13, PLAY, OVER = 0x15, CUTSCENE = 0x18, ENDING = 0x1C,
-           ENEMIES = 0x24, THE_END = 0x26 };
+    /* Game modes, as in SMW_RunGameMode_Ptrs: the last one of each kind. */
+    enum { TITLE = 0x0A, MAP = 0x0F, TEXT = 0x12, PLAY = 0x15, OVER = 0x18, CUTSCENE = 0x1C, ENDING = 0x22, ENEMIES = 0x26 };
+    /* These fade out what was there before. */
+    enum { FADES = 1 << 0x02 | 1 << 0x0B | 1 << 0x0F | 1 << 0x15 | 1 << 0x18 | 1 << 0x1C };
     enum { BAR_FROM = 8, BAR_ROWS = 30, HEAD_FROM = 17, HEAD_ROWS = 22, ITEM = 56, ITEM_X = 0x78, ITEM_Y = 0x0F };
     static int kind;
     int mode = V(0x0100);
-    int now = mode < MAP ? 0 : mode < LEAVE_MAP ? 1 : mode == LEAVE_MAP ? kind : mode < LEVEL ? 2 : mode <= PLAY ? 3 : mode < CUTSCENE ? 2
-        : mode < ENDING ? 4 : mode < ENEMIES ? 5 : mode < THE_END ? 6 : 5;
-    if (now != kind && (dark || kind == 0)) kind = now;
+    if (mode > 31 || !((u32)FADES >> mode & 1))
+        kind = mode <= TITLE ? 0 : mode <= MAP ? 1 : mode <= TEXT ? 2 : mode <= PLAY ? 3 : mode <= OVER ? 2 : mode <= CUTSCENE ? 4
+            : mode <= ENDING ? 5 : mode <= ENEMIES ? 6 : 5;
     switch (kind) {
-    case 0: move_to(39); break;                             /* the title */
+    case 0: move_to(42); break;                             /* the title */
     case 1: {                                               /* the map, with the name of the place above it */
         u32 at = 0x1F19 + (V(0x0DD6) & 4);
         view.high_rows = HEAD_ROWS;
         view.high_from = HEAD_FROM;
         view.pin_num = 128;
-        view.pin_above = HEAD_FROM + HEAD_ROWS - 12;
+        view.pin_above = 32;          /* the player, and what covers the map below him */
         view.pin_up = HEAD_FROM;
         follow((s16)(V(at) | V(at + 1) << 8) - (s16)(V(0x001C) | V(0x001D) << 8) - 16, 60, 90, HEAD_FROM, 48);
         break;
@@ -186,7 +191,7 @@ static void view_smw(void)
         else follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
         break;
     }
-    case 4: move_to(48); break;                             /* a castle falls; text below it */
+    case 4: move_to(56); break;                             /* a castle falls; text below it */
     case 5: move_to(40); break;
     default: pan(18, 52);                                   /* the enemies and their names */
     }

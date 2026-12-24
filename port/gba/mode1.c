@@ -561,12 +561,12 @@ void on_blank(void)
 /* Whether make_plans() would come to the same result as for the last picture. */
 COLD static int same_plans(u32 sprites, const int *both, u32 middle)
 {
-    static struct { RegSet sets[SETS]; u32 num, sprites, middle, lit, black, places; u8 seen[4]; } was;
+    static struct { RegSet sets[SETS]; u32 num, sprites, middle, lit, black, places, bar; u8 seen[4]; } was;
     static int was_both[3];
     u32 same, places = 0;
     for (u32 k = 0; k < num_sets; k++)          /* what depends on the lines */
         places |= (u32)((reg_sets[k].windows[2] && window_closes(k)) | is_water(&reg_sets[k]) << 1) << k * 2;
-    same = was.num == num_sets && was.places == places && was.middle == middle && was.lit == lit && was.black == *(u16 *)ppu.cgram
+    same = was.num == num_sets && was.bar == (u32)view.bar_rows && was.places == places && was.middle == middle && was.lit == lit && was.black == *(u16 *)ppu.cgram
         && !memcmp(was.sets, reg_sets, num_sets * sizeof(RegSet));
     /* A good plan stays good if something isn't on the screen any more. */
     same &= plan_faults ? was.sprites == sprites : !(sprites & ~was.sprites);
@@ -578,6 +578,7 @@ COLD static int same_plans(u32 sprites, const int *both, u32 middle)
     plan_number++;
     was.num = num_sets;
     was.places = places;
+    was.bar = (u32)view.bar_rows;
     was.sprites = sprites;
     was.middle = middle;
     was.lit = lit;
