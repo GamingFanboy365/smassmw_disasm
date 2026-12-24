@@ -17,7 +17,7 @@ $(GEN)/libsmas.so: $(OBJS)
 $(OBJ)/%.o: $(GEN)/%.c core/cpu.h core/gen.h | $(OBJ)
 	$(CC) $(CFLAGS) -std=gnu11 -fPIC -w -Icore -c -o $@ $<
 
-$(OBJ)/core_%.o: core/%.c core/cpu.h core/gen.h core/snes.h | $(OBJ)
+$(OBJ)/core_%.o: core/%.c core/cpu.h core/gen.h core/snes.h core/shake.h | $(OBJ)
 	$(CC) -O2 -std=gnu11 -fPIC -Wall -Wextra -Icore -c -o $@ $<
 
 $(OBJ)/game_%.o: game/%.c $(wildcard game/*.h) core/cpu.h core/gen.h $(GEN)/labels.h | $(OBJ)

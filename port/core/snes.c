@@ -958,11 +958,14 @@ static int run_to_return(u32 s, int check)
     return 1;
 }
 
+#include "shake.h"
+
 static void check_hand(const Routine *r)
 {
     static u8 buffers[NESTED][2][0x22000];
     u8 *before = buffers[check_depth][0], *after = buffers[check_depth][1];
     struct HandReport *h = &hand_report[r - routines];
+    if (hand_check == 1) shake(r);
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
     u32 wmadd = io.wmadd;                       /* writes to work RAM through $2180 go on from there */
@@ -992,7 +995,8 @@ static void check_hand(const Routine *r)
     cpu.next = ~(u64)0;
     check_depth++;
     r->generated(&cpu);
-    int returned = run_to_return(start.S, hand_check == 1);
+    /* A routine can also end by taking more from the stack: what its caller had put there. */
+    int returned = run_to_return(hand.S > start.S + 3 ? hand.S - 1 : start.S, hand_check == 1);
     check_depth--;
     if (failed) return;
     if (!returned && cpu.pc == hand.pc && cpu.S == hand.S && !find_entry(cpu.pc)) {
