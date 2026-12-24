@@ -460,12 +460,37 @@ u32 smw_random_number(void)
     return V(0x148D);
 }
 
-/* ---------------------------------------------------------------- all sprites, every frame
- * The loop itself stays generated, so that each sprite's time passes before the next one begins: some of them
- * change tables that the picture reads while it is drawn. */
+/* ---------------------------------------------------------------- all sprites, every frame */
 
-/* Skips the empty slots at the beginning.  Returns the first slot in use, or -1. */
-static int skip_empty_slots(u32 *time)
+/* Finds the code for a sprite's status, or for its kind if that is the normal one, and adds the time that takes.
+ * 0: the slot is free. */
+static u32 code_for_sprite(u32 n, u32 *time)
+{
+    u32 to;
+    if (sprite_status(n) == FREE) { sprite_list_index(n) = 0xFF; *time += 150; return 0; }
+    if (sprite_status(n) == NORMAL) {
+        *time += 642;
+        V(0x1491) = 0;
+        to = smw_table_entry(AT_SMW_RunSpriteMain_Ptrs, sprite_id(n));
+    } else {
+        *time += 562;
+        to = smw_table_entry(AT_SMW_RunSpriteByStatus_Ptrs, sprite_status(n));
+    }
+    scratch(3) = (u8)last_y;
+    return to;
+}
+
+/* What is done here happens at once, and its time passes afterwards.  That is too coarse for sprites that load their
+ * pictures (a Koopa kid, Bowser and Reznor), or that change colours (Magikoopa and Big Boo) or the window ($C6) while
+ * the picture is drawn: from the first of these on, the original's loop goes on. */
+static int needs_its_time(u32 n)
+{
+    u32 id = sprite_id(n);
+    return sprite_status(n) != FREE && (id == 0x1F || id == 0x29 || id == 0xA0 || id == 0xA9 || id == 0xC5 || id == 0xC6);
+}
+
+/* Returns the slot to go on with in generated code, or -1 if all are done. */
+static int run_sprites(u32 *time)
 {
     carries_something = V(0x148F);
     V(0x148F) = 0;
@@ -475,28 +500,16 @@ static int skip_empty_slots(u32 *time)
     V(0x18DF) = 0;
     *time = 344;
     for (int n = SPRITES - 1; n >= 0; n--) {
-        if (sprite_status(n) != FREE || (!n && V(0x18B8))) return n;
+        u32 code;
+        if (needs_its_time((u32)n) || (!n && V(0x18B8))) return n;
         this_sprite = (u8)n;
-        *time += smw_run_sprite_timers((u32)n) + 310;
-        sprite_list_index(n) = 0xFF;
+        *time += smw_run_sprite_timers((u32)n) + 160;
+        code = code_for_sprite((u32)n, time);
+        if (code) sprite_code(code, (u32)n);
     }
-    riding_yoshi = V(0x188B) = 0;
+    if (!V(0x18DF)) riding_yoshi = V(0x188B) = 0;
     *time += 232;
     return -1;
-}
-
-/* Finds the code for a sprite's status, or for its kind if that is the normal one.  0: the slot is free. */
-static u32 code_for_sprite(u32 n)
-{
-    u32 to;
-    if (sprite_status(n) == FREE) { sprite_list_index(n) = 0xFF; return 0; }
-    if (sprite_status(n) == NORMAL) {
-        V(0x1491) = 0;
-        to = smw_table_entry(AT_SMW_RunSpriteMain_Ptrs, sprite_id(n));
-    } else
-        to = smw_table_entry(AT_SMW_RunSpriteByStatus_Ptrs, sprite_status(n));
-    scratch(3) = (u8)last_y;
-    return to;
 }
 
 /* ================================================================ glue */
@@ -506,7 +519,7 @@ ROUTINE(SMW_RunSprites, RTL, 0)
     u32 bank = c->DB;
     int rest;
     c->DB = 0x310000;
-    rest = skip_empty_slots(&time);
+    rest = run_sprites(&time);
     spend_time(c, time);
     if (rest >= 0) {                            /* goes on in the original's loop */
         wram[c->S--] = (u8)(bank >> 16);
@@ -518,8 +531,8 @@ ROUTINE(SMW_RunSprites, RTL, 0)
 }
 ROUTINE(SMW_RunSpriteByStatus, RTS, 0)
 {
-    u32 status = sprite_status(c->X), to = code_for_sprite(c->X);
-    spend_time(c, status == FREE ? 150 : status == NORMAL ? 642 : 562);
+    u32 time = 0, to = code_for_sprite(c->X, &time);
+    spend_time(c, time);
     return to ? to : DONE;
 }
 ROUTINE(SMW_SprSetOAMIndexAndTimers, RTS, 0)
