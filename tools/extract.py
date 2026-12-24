@@ -612,7 +612,7 @@ def extract_sprites(out, seen, at_least=3):
 
 
 def extract_layers(out, seen):
-    done = set()
+    done, names = set(), collections.Counter()
     for game, where, layer, page, cgram in seen.layers:
         c = colours(cgram)
         px = c[page]
@@ -620,7 +620,12 @@ def extract_layers(out, seen):
         if key in done:
             continue
         done.add(key)
-        save(os.path.join(out, "layers", game, "%s_layer%d.png" % (re.sub(r"\W+", "_", where), layer)), px)
+        # Levels can share a layout and differ in their colours or background.
+        name = "%s_layer%d" % (re.sub(r"\W+", "_", where), layer)
+        names[game, name] += 1
+        if names[game, name] > 1:
+            name += "_%d" % names[game, name]
+        save(os.path.join(out, "layers", game, name + ".png"), px)
     return len(done)
 
 
@@ -647,6 +652,9 @@ def main():
         raise SystemExit("%s is not the expected ROM (see README.md)." % path)
     out = os.path.abspath(args.out or os.path.join(ROOT, "build", "assets", args.region))
     os.makedirs(out, exist_ok=True)
+    if not args.out:                            # no leftovers of an earlier run
+        for kind in only:
+            shutil.rmtree(os.path.join(out, kind), ignore_errors=True)
 
     library = os.path.join(ROOT, "build", "port", args.region, "libsmas.so")
     need = {"sprites", "layers"} & set(only)
