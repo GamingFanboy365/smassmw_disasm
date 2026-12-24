@@ -575,14 +575,14 @@ static void fill_power_meter(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_DebugFreeMove, RTS, 10072)
+ROUTINE(SMB3_DebugFreeMove, RTS, 10167)
 {
     if (debug_mode && V(0x023D)) return GENERATED;      /* flies through walls */
     return control_player(c);
 }
 
-ROUTINE(SMB3_Tick056EAndSound41, RTS, 488) { fill_power_meter(); return DONE; }
+ROUTINE(SMB3_Tick056EAndSound41, RTS, 470) { fill_power_meter(); return DONE; }
 
 ROUTINE(SMB3_PlayerApplyXSpeed, RTL, 865) { move_along_x(c); return DONE; }
 ROUTINE(SMB3_PlayerApplyYSpeed, RTL, 876) { move_along_y(c); return DONE; }
-ROUTINE(SMB3_UpdatePlayerAnimFrame, RTS, 1075) { animate_walking(); return DONE; }
+ROUTINE(SMB3_UpdatePlayerAnimFrame, RTS, 1078) { animate_walking(); return DONE; }

@@ -300,7 +300,7 @@ static void choose_special_picture(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_SetupPlayerTileDMAFromFrame, RTL, 2217) 
+ROUTINE(SMB3_SetupPlayerTileDMAFromFrame, RTL, 2218) 
 {
     choose_tiles();
     c->A = HALF(0x022A);
@@ -315,5 +315,5 @@ ROUTINE(SMB3_LoadSpritePalette02C7, RTL, 2908)
     return DONE;
 }
 
-ROUTINE(SMB3_DrawPlayer, RTL, 11857) { return draw(c); }
-ROUTINE(SMB3_PlayerSetFastRunFrame, RTS, 587) { choose_special_picture(); return DONE; }
+ROUTINE(SMB3_DrawPlayer, RTL, 11834) { return draw(c); }
+ROUTINE(SMB3_PlayerSetFastRunFrame, RTS, 578) { choose_special_picture(); return DONE; }

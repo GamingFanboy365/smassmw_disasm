@@ -450,8 +450,8 @@ static void swing_tail(Cpu *c)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_PlayerCheckTiles, RTS, 19493) { touch_level(c); return DONE; }
+ROUTINE(SMB3_PlayerCheckTiles, RTS, 19543) { touch_level(c); return DONE; }
 
-ROUTINE(SMB3_PlayerSwingHitTile, RTS, 118) { swing_tail(c); return DONE; }
+ROUTINE(SMB3_PlayerSwingHitTile, RTS, 121) { swing_tail(c); return DONE; }
 
-ROUTINE(SMB3_PlayerCheckEnterPipe, RTS, 2391) { return feel_blocks(c) ? DONE : GENERATED; }
+ROUTINE(SMB3_PlayerCheckEnterPipe, RTS, 2418) { return feel_blocks(c) ? DONE : GENERATED; }

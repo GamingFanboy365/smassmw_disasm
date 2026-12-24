@@ -200,19 +200,19 @@ static u32 draw_circle(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_BuildMeterTiles, RTS, 1862) { draw_meter(); return DONE; }
+ROUTINE(SMB3_BuildMeterTiles, RTS, 1864) { draw_meter(); return DONE; }
 ROUTINE(SMB3_AddPendingCoins, RTS, 562) { count_coins(); return DONE; }
 ROUTINE(SMB3_QueueLivesDisplay, RTS, 398) { show_lives(); return DONE; }
-ROUTINE(SMB3_TickLevelTimer, RTS, 520) { count_time(); return DONE; }
+ROUTINE(SMB3_TickLevelTimer, RTS, 529) { count_time(); return DONE; }
 
-ROUTINE(SMB3_AddPendingScore, RTL, 5472)
+ROUTINE(SMB3_AddPendingScore, RTL, 5502)
 {
     count_score();
     c->X = 0xFF; c->Y = 6; c->V = 0;
     return DONE;
 }
 
-ROUTINE(SMB3_UpdateStatusBar, RTL, 15494)
+ROUTINE(SMB3_UpdateStatusBar, RTL, 15591)
 {
     draw_meter();
     count_coins();
@@ -243,7 +243,7 @@ static void send(u32 n, u32 how, u32 from, u32 count)
 
 /* The end of the uploads in the vertical blank: colours and sprites.  Packing the sprite bits is most of its
  * work, so it is here although it drives the hardware. */
-ROUTINE(SMB3_NMI_UploadPalette, RTS, 14578)
+ROUTINE(SMB3_NMI_UploadPalette, RTS, 14772)
 {
     Time began = c->cyc;
     int colours = V(0x1500) != 0;
@@ -270,7 +270,7 @@ ROUTINE(SMB3_UpdateRNG, RTL, 688)
 
 /* Takes most of a frame.  Then the generated code makes the circle larger or smaller: only after that time
  * may the video interrupt see which of the two tables is the new one. */
-ROUTINE(SMB3_UpdateWindowHDMATable, RTL, 301300)
+ROUTINE(SMB3_UpdateWindowHDMATable, RTL, 299707)
 {
     V(0x0203) = 0x22;
     c->A = c->X = draw_circle();

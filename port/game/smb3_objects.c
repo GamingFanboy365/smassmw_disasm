@@ -289,36 +289,36 @@ static void update_objects(Cpu *c)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_ObjCalcHOffscreenY, RTL, 1097) { hide_columns(c, c->X, c->Y); return DONE; }
-ROUTINE(SMB3_ObjCalcVOffscreenY, RTL, 806) { hide_rows_of(c, c->X, c->Y); return DONE; }
+ROUTINE(SMB3_ObjCalcHOffscreenY, RTL, 1155) { hide_columns(c, c->X, c->Y); return DONE; }
+ROUTINE(SMB3_ObjCalcVOffscreenY, RTL, 885) { hide_rows_of(c, c->X, c->Y); return DONE; }
 
-ROUTINE(SMB3_ObjCalcHOffscreen, RTL, 1248)
+ROUTINE(SMB3_ObjCalcHOffscreen, RTL, 1305)
 {
     c->Y = (ROM(ObjCalcHOffscreen_Index)[kind(c->X)] & 0x70) >> 4;
     hide_columns(c, c->X, c->Y);
     return DONE;
 }
 
-ROUTINE(SMB3_ObjCalcVOffscreen, RTL, 928)
+ROUTINE(SMB3_ObjCalcVOffscreen, RTL, 1009)
 {
     hide_rows_of(c, c->X, (ROM(ObjCalcHOffscreen_Index)[kind(c->X)] & 0x0C) >> 2);
     return DONE;
 }
 
 ROUTINE(SMB3_ObjLoadHitbox, RTL, 479) { load_box(c, c->X); return DONE; }
-ROUTINE(SMB3_CheckHitboxOverlap, RTL, 385) { boxes_touch(c); return DONE; }
-ROUTINE(SMB3_ObjCheckPlayerContact, RTS, 1759) { touch_player(c, c->X, 1); return DONE; }
-ROUTINE(SMB3_ObjCheckPlayerContactRun, RTS, 1699) { touch_player(c, c->X, 0); return DONE; }
+ROUTINE(SMB3_CheckHitboxOverlap, RTL, 388) { boxes_touch(c); return DONE; }
+ROUTINE(SMB3_ObjCheckPlayerContact, RTS, 1786) { touch_player(c, c->X, 1); return DONE; }
+ROUTINE(SMB3_ObjCheckPlayerContactRun, RTS, 1752) { touch_player(c, c->X, 0); return DONE; }
 ROUTINE(SMB3_ObjCheckAttackHit, RTS, 341) { check_hits(c, c->X); return DONE; }
 
-ROUTINE(SMB3_UpdateObjectSlot, RTS, 1904)
+ROUTINE(SMB3_UpdateObjectSlot, RTS, 2110)
 {
     if (asks_hardware(c->X)) return GENERATED;
     update_object(c, c->X);
     return DONE;
 }
 
-ROUTINE(SMB3_UpdateObjects, RTL, 25275)
+ROUTINE(SMB3_UpdateObjects, RTL, 26782)
 {
     for (u32 n = 0; n < NUM_OBJECTS; n++)
         if (asks_hardware(n)) return GENERATED;

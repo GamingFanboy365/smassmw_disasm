@@ -103,7 +103,7 @@ class Test:
                 self.ids[r.name.decode().split()[0]] = k
         if shake:
             for name, (places, values) in looks_at(region, self.need).items():
-                if only and not re.search(only, name):
+                if only and not re.search(only, name) or name == "SMB3_Decompress":     # its pointers would lead anywhere
                     continue
                 p, v = (C.c_uint32 * len(places))(*places), (C.c_uint8 * len(values))(*values)
                 self.keep += [p, v]

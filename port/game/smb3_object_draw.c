@@ -96,6 +96,6 @@ static void draw_columns(Cpu *c, u32 columns)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_ObjPrepDraw, RTL, 1555) { prepare(c, c->X); return DONE; }
-ROUTINE(SMB3_WriteObjSprites16x16, RTL, 2428) { draw_columns(c, 2); return DONE; }
-ROUTINE(SMB3_WriteObjSprites24x16, RTL, 2934) { draw_columns(c, 3); return DONE; }
+ROUTINE(SMB3_ObjPrepDraw, RTL, 1554) { prepare(c, c->X); return DONE; }
+ROUTINE(SMB3_WriteObjSprites16x16, RTL, 2375) { draw_columns(c, 2); return DONE; }
+ROUTINE(SMB3_WriteObjSprites24x16, RTL, 2927) { draw_columns(c, 3); return DONE; }

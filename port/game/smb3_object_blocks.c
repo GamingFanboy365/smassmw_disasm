@@ -208,18 +208,18 @@ static void move_and_fall(Cpu *c, u32 n)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_ObjAddXSpeed, RTS, 690) { move(c, OBJECT(c->X)); return DONE; }
-ROUTINE(SMB3_ObjMoveX, RTL, 844) { move_x(c, c->X); return DONE; }
-ROUTINE(SMB3_ObjMoveY, RTL, 861) { move_y(c, c->X); return DONE; }
-ROUTINE(SMB3_ObjMoveWithGravity, RTL, 2376) { move_and_fall(c, c->X); return DONE; }
+ROUTINE(SMB3_ObjAddXSpeed, RTS, 691) { move(c, OBJECT(c->X)); return DONE; }
+ROUTINE(SMB3_ObjMoveX, RTL, 853) { move_x(c, c->X); return DONE; }
+ROUTINE(SMB3_ObjMoveY, RTL, 862) { move_y(c, c->X); return DONE; }
+ROUTINE(SMB3_ObjMoveWithGravity, RTL, 2392) { move_and_fall(c, c->X); return DONE; }
 
-ROUTINE(SMB3_GetTileAtObjOffset, RTL, 1612)
+ROUTINE(SMB3_GetTileAtObjOffset, RTL, 1510)
 {
     if (vertical_level) return GENERATED;
     object_block(c, c->X, c->Y);
     return DONE;
 }
 
-ROUTINE(SMB3_ObjReadCollisionTiles, RTL, 6962) { look_around(c, c->X); return DONE; }
-ROUTINE(SMB3_ObjTileCollision4, RTL, 7811) { return touch_blocks(c, c->X, 4); }
-ROUTINE(SMB3_ObjTileCollisionFF, RTL, 7540) { return touch_blocks(c, c->X, 0xFF); }
+ROUTINE(SMB3_ObjReadCollisionTiles, RTL, 6597) { look_around(c, c->X); return DONE; }
+ROUTINE(SMB3_ObjTileCollision4, RTL, 7335) { return touch_blocks(c, c->X, 4); }
+ROUTINE(SMB3_ObjTileCollisionFF, RTL, 7662) { return touch_blocks(c, c->X, 0xFF); }
