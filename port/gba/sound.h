@@ -112,6 +112,7 @@ void sound_picture_step(void);          /* sound.c: the mixer asks for the next 
 typedef struct { u16 address, length; u32 place; u16 sample, samples; u32 program; } Block;    /* program: 1 All-Stars, 2 World */
 typedef struct { u32 place, length, repeated, level; } Sample;  /* length: 0 = nothing; level: of 256 */
 extern const u8 sound_data[];
+void apu_block(const u8 *from, u32 bytes);      /* sound.c: all bytes of a block at once */
 typedef struct { u16 blocks, samples; u32 table; Block block[]; } SoundData;
 #define DATA ((const SoundData *)sound_data)
 extern const Block *sample_block;       /* the directory of the samples in use */

@@ -3,6 +3,8 @@
 
 /* ---------------------------------------------------------------- sound programs and music */
 
+void apu_block(const u8 *from, u32 bytes) __attribute__((weak));       /* port/gba/sound.c */
+
 /* Gives the sound CPU blocks of data from the address in $00: size, address, bytes ...; a block without bytes says
  * where the program starts.  Every byte comes with a number, and the original waits until it is sent back.  Where a
  * player on the GBA stands in for the sound CPU, that is at once. */
@@ -18,7 +20,10 @@ static void upload_to_sound(void)
         apu_write(0, number);
         from += 4;
         end = from + size;
-        for (number = 0; from < end; number++) {
+        if (apu_block) {
+            apu_block(from, size);
+            number = size;
+        } else for (number = 0; from < end; number++) {
             apu_write(0, number & 255);
             apu_write(1, *from++);
         }

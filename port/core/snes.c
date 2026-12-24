@@ -263,7 +263,8 @@ static void fill(u8 *to, u32 v, u32 n)
     while (n--) *to++ = (u8)v;
 }
 
-static int dma_at_once(const struct Dma *d, u32 n)
+/* Which of the fast copies does it, if any; the copies themselves are in the fast memory. */
+COLD static int dma_at_once(const struct Dma *d, u32 n)
 {
     u32 a = d->abank << 16 | d->aaddr, mode = d->ctrl & 7, r = d->bbus;
     int fixed = d->ctrl & 8, single = mode == 0 || mode == 2;
@@ -968,7 +969,7 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
 
 void call_near(Cpu *c, u32 routine) { call_code(c, routine, 2); }
 void call_far(Cpu *c, u32 routine) { call_code(c, routine, 3); }
-void to_picture_memory(const u8 *from, u32 bytes)
+COLD void to_picture_memory(const u8 *from, u32 bytes)
 {
 #ifdef PORT_GBA
     render_due();

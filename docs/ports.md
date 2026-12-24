@@ -312,7 +312,10 @@ arguments, named variables and comments.
 * ***Super Mario Bros. 2*: the 72 routines that take the most time are done:** the frame of play, the player, common objects and
   enemies, contacts, sprites, scrolling and building a level. Bosses and other rare objects, menus and
   the code for vertical scrolling are still generated.
-* *Super Mario Bros. 3* and *World* are still generated.
+* ***Super Mario World*: the 114 routines that take the most time are done:** the player, the camera, the status bar, common
+  sprites and what all sprites share, the world map, unpacking graphics and building a level. Most rare sprites, boss logic,
+  swimming, climbing, the balloon and the goal are still generated.
+* *Super Mario Bros. 3* is still generated.
 
 | File (`smb1_…`) | What it does |
 |---|---|
@@ -331,6 +334,14 @@ arguments, named variables and comments.
 | `player.c` | the player: walking, jumping, floating, climbing, lifting, digging, jars, doors |
 | `objects.c`, `contacts.c`, `draw.c` | what objects do each frame; objects touching each other and the player; their sprites |
 | `build.c`, `tiles.c` | the objects a level is built from; which block is at a position |
+
+| File (`smw_…`) | What it does |
+|---|---|
+| `player.c`, `player_moves.c`, `player_blocks.c`, `player_draw.c` | the player's turn; running, jumping and flying from the buttons; touching blocks; the picture |
+| `sprites.c`, `sprites_2.c`, `sprite_touch.c`, `sprite_draw.c`, `walkers.c` | movement and floors; the sprites of banks `$32` and `$33`; contact with the player and each other; their tiles; Koopas, Goombas and others that walk |
+| `frame.c`, `effects.c`, `view.c` | status bar and moving tiles; smoke, bouncing blocks, points and new sprites at the edge; the camera and new strips of the level |
+| `loading.c`, `objects.c`, `blocks.c` | graphics and sound data; the objects a level is built from; changing a block |
+| `map.c` | the world map: players, moving water, its own sprites |
 
 ### What stays generated
 
@@ -361,7 +372,8 @@ Random play hardly ever meets some cases, so there are modes that bring them abo
 | `--modes` | menus, demo, pause, warp zones, two players, castle scenes and endings |
 
 *Super Mario Bros. 2* has its own checker with similar options, `python3 -m tools.port.hand_smb2 usa`; `--rooms` plays inside
-the jars and in subspace.
+the jars and in subspace. *World* has `python3 -m tools.port.hand_smw usa`, with `--loads` (build every level), `--scenes` and `--wild` (random
+states). In every level it checks the first calls of each routine and then one in 16; `--all` checks every call.
 
 Hand-written code can call routines that are still generated (`call_near`, `call_far`). The called code may not touch the
 hardware registers; the port stops with a message if it does.
@@ -398,6 +410,14 @@ Rewriting showed many differences that are easy to overlook.
 * Reaching the end of a climb counts at or beyond the line. The USA version wants the exact position.
 * The player lands on a floor up to 5 pixels deep (`(y & 15) < 5`), instead of 4.
 
+*Super Mario World*, Europe and USA:
+
+* The vertical speed has 16 bits with a fraction at `$7C`, and the way moved is multiplied by 1 + `$28`/256.
+* The run meter is full at `$68` instead of `$70`; the legs change pace at speeds `$2C` and `$3A` instead of `$23` and `$2F`; running up a wall
+  needs speed `$34` instead of `$28`.
+* The limit for rising in flight, `$C8`, never applies: with 16 bits the comparison goes wrong.
+* Copy addresses in packed graphics have their two bytes the other way round.
+
 ***The Lost Levels* and *Super Mario Bros.***:
 
 * Poison mushrooms, a second Bowser, wind with leaves, pipes on the ceiling, and Piranha Plants in the first level too.
@@ -415,6 +435,10 @@ Rewriting showed many differences that are easy to overlook.
 * Some values in the castle scenes are written one byte away from where they are used.
 * *Super Mario Bros. 2*: before it changes the tile left of an object, `SMB2_PatchLeftNeighborTile` compares the tile above with the last of
   four edge tiles only. A loop over all four seems to be missing; the next comparison in the same routine has one.
+* *Super Mario World*: the lightning in the battle with Bowser (`SMW_SprA0_UpdateBGFlash`) uses the program code at `SMW_ProcessOWSprites` as
+  random numbers.
+* *Super Mario World*: `SMW_Multiply16x16` adds up four products and drops the carry out of the third byte before the last one.
+* *Super Mario World*: `SMW_SprGetMarioSideY_B33` stores the height difference in `$0F`, unlike its copies in other banks, which use `$0E`.
 
 ## Stages
 
@@ -457,10 +481,10 @@ screens were watched while playing: how far the view moves, and where the status
 |---|---|---:|---:|
 | Title, game selection, file menus | done | | |
 | **Super Mario Bros.** | done | 744, full speed | 620, full speed |
-| **The Lost Levels** | done | 728 | 621, full speed |
-| **Super Mario Bros. 2** | done, small differences | 739 | 620, full speed |
-| Super Mario Bros. 3 | done, small differences | 279, **too slow** | not measured |
-| Super Mario World | done, small differences | 240, **too slow** | not measured |
+| **The Lost Levels** | done | 733 | 621, full speed |
+| **Super Mario Bros. 2** | done, small differences | 736 | 620, full speed |
+| Super Mario Bros. 3 | done, small differences | 274, **too slow** | 274, **too slow** |
+| **Super Mario World** | done, small differences | 706 | 588 |
 
 This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound. Other levels can be slower.
 
@@ -565,6 +589,8 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
 * **The hardware layer is eight times faster** because it no longer goes line by line: it jumps to the next line on which something happens,
   and copies whole blocks. Work RAM, video memory, registers and pictures are the same as before on every frame of the test scripts.
 * **Readable C made *Super Mario Bros. 2* playable:** it cut the game code from 123% of a frame to 24% (USA, `python3 -m tools.port.gba usa smb2-level`).
-* ***Super Mario Bros. 3* and *World* need more.** The game code and the hardware layer alone take over 100% of a frame. Most of that is
-  generated code, which readable C cuts to about a fifth in the games done so far.
+* **And *World* nearly so:** its game code and hardware layer went from 175% of a frame to 72% on average (`python3 -m tools.port.gba usa smw-short`).
+  Half of the frames need 64% or less, plus 25% for the picture. Boss rooms and other busy places are still too slow, and a level takes a moment to load.
+* ***Super Mario Bros. 3* needs more.** The game code and the hardware layer alone take over 100% of a frame. Most of that is
+  generated code.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.

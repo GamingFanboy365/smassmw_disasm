@@ -240,6 +240,19 @@ void apu_write(u32 port, u32 v)
 
 u32 apu_read(u32 port) { return out[port]; }
 
+/* All bytes of a block in one go, with the same result as one at a time.  For readable C in port/game. */
+void apu_block(const u8 *from, u32 bytes)
+{
+    const Block *b = DATA->block;
+    if (!bytes || state != LOADING) return;
+    for (u32 k = 0, bits = possible; bits; k++, bits >>= 1)
+        if ((bits & 1) && (b[k].length != bytes || memcmp(sound_data + b[k].place, from, bytes))) possible &= ~(1u << k);
+    received = bytes;
+    byte_due = 0;
+    out[0] = sound_in[0] = (u8)(bytes - 1);
+    sound_in[1] = from[bytes - 1];
+}
+
 void apu_reset(void)
 {
     memset(loaded, 0, sizeof loaded);

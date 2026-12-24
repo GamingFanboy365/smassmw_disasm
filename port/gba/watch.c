@@ -60,6 +60,10 @@ void upload(const unsigned char *p)
         give(1, n != 0, 0);
         give(0, number, number);
         p += 4;
+#ifndef ORIGINAL                        /* readable C gives whole blocks: do that every other time */
+        static u32 turn;
+        if (n && ++turn & 1) { apu_block(p, n); p += n; } else
+#endif
         for (u32 k = 0; k < n; k++) {
 #ifdef ORIGINAL                         /* the games write both at once; here the byte must not come too late */
             apu_write(1, *p++);
