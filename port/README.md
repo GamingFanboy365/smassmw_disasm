@@ -103,7 +103,7 @@ python3 -m tools.port.fuzz usa smw        # random play, to find anything that s
 ## Game Boy Advance
 
 All five games have a picture and sound and can be played in an emulator. *Super Mario Bros.*, *The Lost Levels* and
-*Super Mario Bros. 2* run at or close to full speed, *World* at about 95% of it, *Super Mario Bros. 3* at about 40%. Details and test results are in
+*Super Mario Bros. 2* run at or close to full speed, *World* and *Super Mario Bros. 3* at over 90% of it in their first levels. Details and test results are in
 [docs/ports.md](../docs/ports.md#game-boy-advance).
 
 ```bash

@@ -80,7 +80,7 @@ def play(region, name, save=None, folder=None):
         p.hold(0, 60)
         if p.ram(0x1FF00):
             break
-    p.hold(0, 500)
+    p.hold(0, 300)                                          # not longer: Start in the demo only ends that
     for key, wait in way:
         p.hold(key, 6)
         p.hold(0, wait)

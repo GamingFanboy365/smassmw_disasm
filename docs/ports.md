@@ -320,7 +320,9 @@ arguments, named variables and comments.
 * ***Super Mario World*: the 114 routines that take the most time are done:** the player, the camera, the status bar, common
   sprites and what all sprites share, the world map, unpacking graphics and building a level. Most rare sprites, boss logic,
   swimming, climbing, the balloon and the goal are still generated.
-* *Super Mario Bros. 3* is still generated.
+* ***Super Mario Bros. 3*: the 76 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
+  bar, what all objects share, the player on the map, and unpacking a level. Each enemy's own code, the level objects, special
+  states of the player and everything that uses the video hardware directly are still generated.
 
 | File (`smb1_…`) | What it does |
 |---|---|
@@ -339,6 +341,13 @@ arguments, named variables and comments.
 | `player.c` | the player: walking, jumping, floating, climbing, lifting, digging, jars, doors |
 | `objects.c`, `contacts.c`, `draw.c` | what objects do each frame; objects touching each other and the player; their sprites |
 | `build.c`, `tiles.c` | the objects a level is built from; which block is at a position |
+
+| File (`smb3_…`) | What it does |
+|---|---|
+| `player.c`, `player_blocks.c`, `player_draw.c`, `blocks.c` | the player: walking, jumping, flying, swimming, touching blocks, the picture; changing blocks |
+| `objects.c`, `object_blocks.c`, `object_draw.c`, `effects.c` | the loop over all objects, moving, touching blocks and the player; their sprites; splashes, coins, points |
+| `scroll.c`, `screen.c` | the camera and new columns of the level; the status bar, score and the round window |
+| `map.c`, `loading.c`, `level.c` | the player and objects on the map; unpacking a level and filling the screen the first time |
 
 | File (`smw_…`) | What it does |
 |---|---|
@@ -377,7 +386,8 @@ Random play hardly ever meets some cases, so there are modes that bring them abo
 | `--modes` | menus, demo, pause, warp zones, two players, castle scenes and endings |
 
 *Super Mario Bros. 2* has its own checker with similar options, `python3 -m tools.port.hand_smb2 usa`; `--rooms` plays inside
-the jars and in subspace. *World* has `python3 -m tools.port.hand_smw usa`, with `--loads` (build every level), `--scenes` and `--wild` (random
+the jars and in subspace. *Super Mario Bros. 3* has `python3 -m tools.port.hand_smb3 usa`; `--objects` puts random enemies in every level, `--map` and
+`--scenes` play the map, the endings and the two-player games, and `--shake 1000` tries each routine in random states that play doesn't reach. *World* has `python3 -m tools.port.hand_smw usa`, with `--loads` (build every level), `--scenes` and `--wild` (random
 states). In every level it checks the first calls of each routine and then one in 16; `--all` checks every call.
 
 Hand-written code can call routines that are still generated (`call_near`, `call_far`). The called code may not touch the
@@ -456,7 +466,7 @@ Each stage has a test that must pass before the next one starts.
 | **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
 | **4. Sound** (done) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** (done, apart from the gaps listed above) | every level, ending and two-player mode, in both regions | pictures and RAM match, apart from the differences listed above |
-| **6. Readable C** (two games of five, and the busiest part of a third) | replace generated functions by hand, game by game | every replacement passes the same comparison |
+| **6. Readable C** (two games of five, and the busiest part of the others) | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** (picture and sound in all games, full speed in three) | see below | full speed in every game, or a documented list of what is not |
 
 Other targets (web, handhelds, consoles) can follow stage 5: they need only a
@@ -486,10 +496,10 @@ screens were watched while playing: how far the view moves, and where the status
 |---|---|---:|---:|
 | Title, game selection, file menus | done; the titles run at 55 to 100 percent of full speed | | |
 | **Super Mario Bros.** | done | 744, full speed | 620, full speed |
-| **The Lost Levels** | done | 740 | 620, full speed |
-| **Super Mario Bros. 2** | done, small differences | 736 | 620, full speed |
-| Super Mario Bros. 3 | done, small differences | 273, **too slow** | 292, **too slow** |
-| **Super Mario World** | done, small differences | 691 | 580 |
+| **The Lost Levels** | done | 739 | 620, full speed |
+| **Super Mario Bros. 2** | done, small differences | 735 | 620, full speed |
+| **Super Mario Bros. 3** | done, small differences | 683 | 574 |
+| **Super Mario World** | done, small differences | 688 | 596 |
 
 This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound. Other levels can be slower.
 
@@ -607,6 +617,6 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
 * **Readable C made *Super Mario Bros. 2* playable:** it cut the game code from 123% of a frame to 24% (USA, `python3 -m tools.port.gba usa smb2-level`).
 * **And *World* nearly so:** its game code and hardware layer went from 175% of a frame to 72% on average (`python3 -m tools.port.gba usa smw-short`).
   Half of the frames need 64% or less, plus 25% for the picture. Boss rooms and other busy places are still too slow, and a level takes a moment to load.
-* ***Super Mario Bros. 3* needs more.** The game code and the hardware layer alone take over 100% of a frame. Most of that is
-  generated code.
+* ***Super Mario Bros. 3* too:** World 1-1 went from 40% of full speed to 92%. Half of the frames need 64% or less, plus 24% for the
+  picture (`python3 -m tools.port.gba usa smb3-level`). Later levels with many objects need more, and loading a level takes a moment.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.
