@@ -17,8 +17,11 @@ static struct {
 } r;
 
 static LineRegs now __attribute__((aligned(4)));                    /* as last written */
-static LineRegs kept[224] __attribute__((aligned(4), section(".ewram")));
-static u8 kept_at[224] __attribute__((section(".ewram")));
+LineRegs kept[224] __attribute__((aligned(4), section(".ewram")));
+u8 kept_at[224] __attribute__((section(".ewram")));
+u8 kept_from[226] __attribute__((section(".ewram")));
+u8 place_from[226] __attribute__((section(".ewram")));
+int new_cgram;
 static u32 num_kept;                    /* different sets of line registers in this frame */
 static int changed, set_changed;
 RegSet reg_sets[SETS] __attribute__((aligned(4)));
@@ -33,7 +36,7 @@ COLD void ppu_reset(void)
     memset(&now, 0, sizeof now);
     ppu.reg[0] = 0x80;
     num_kept = num_sets = 0;
-    changed = set_changed = 1;
+    changed = set_changed = new_cgram = 1;
     all_vram_new();
 }
 
@@ -73,14 +76,25 @@ void ppu_render_lines(int first, int last)
     if (last > 224) last = 224;
     if (first > last) return;
     if (set_changed) { now.set = (u8)find_set(); changed = 1; set_changed = 0; }
-    if (changed && !(num_kept && same_words(&now, &kept[num_kept - 1], sizeof now))) kept[num_kept++] = now;
+    if (changed) {
+        const LineRegs *last = &kept[num_kept - 1];
+        int moved = !num_kept || now.set != last->set || !same_words(&now, last, 12);
+        if (moved) {
+            if (num_kept) now.place++; else now.place = 0;
+            place_from[now.place] = (u8)(first - 1);
+            place_from[now.place + 1] = 224;
+        }
+        if (moved || !same_words(&now, last, sizeof now)) {
+            kept_from[num_kept] = (u8)(first - 1);
+            kept[num_kept++] = now;
+            kept_from[num_kept] = 224;
+        }
+    }
     changed = 0;
     memset(kept_at + first - 1, (int)num_kept - 1, (u32)(last - first + 1));
 }
 
 void ppu_render_line(int line) { ppu_render_lines(line, line); }
-
-const LineRegs *line_regs(int row) { return &kept[kept_at[row]]; }
 
 /* ---------------------------------------------------------------- registers */
 static u32 vram_index(void)
@@ -153,6 +167,7 @@ void ppu_write(u32 n, u32 v)
     case 0x21: r.cgadd = (u16)(v << 1); break;
     case 0x22:
         if (r.cgadd & 1) {
+            if (ppu.cgram[r.cgadd - 1] != r.cg_latch || ppu.cgram[r.cgadd] != (v & 0x7f)) new_cgram = 1;
             ppu.cgram[r.cgadd - 1] = r.cg_latch;
             ppu.cgram[r.cgadd] = v & 0x7f;
         } else r.cg_latch = (u8)v;
@@ -200,10 +215,13 @@ void ppu_dma_oam(const u8 *src, u32 bytes)
 void ppu_dma_cgram(const u8 *src, u32 bytes)
 {
     if (!(r.cgadd & 1) && !(bytes & 1) && r.cgadd + bytes <= 0x200) {
-        u8 *to = ppu.cgram + r.cgadd;
+        u16 *to = (u16 *)(ppu.cgram + r.cgadd);
         r.cgadd = (r.cgadd + bytes) & 0x1ff;
         if (!bytes) return;
-        for (; bytes; bytes -= 2, src += 2, to += 2) { to[0] = src[0]; to[1] = src[1] & 0x7f; }
+        for (; bytes; bytes -= 2, src += 2, to++) {
+            u32 v = src[0] | (src[1] & 0x7fu) << 8;
+            if (*to != v) { *to = (u16)v; new_cgram = 1; }
+        }
         r.cg_latch = src[-2];
     } else while (bytes--) ppu_write(0x22, *src++);
 }
@@ -248,13 +266,8 @@ COLD u32 ppu_read(u32 n, int pal)
 }
 
 /* ---------------------------------------------------------------- showing it */
-static u8 light[32];                    /* a colour component at the present brightness */
-static u32 lit = 99;
-
-u32 dim_colour(u32 c)
-{
-    return light[c & 31] | (u32)light[c >> 5 & 31] << 5 | (u32)light[c >> 10 & 31] << 10;
-}
+u8 light[32];
+u32 lit = 99;
 
 u32 clock_now(void)
 {

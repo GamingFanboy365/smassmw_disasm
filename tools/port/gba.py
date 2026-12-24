@@ -27,7 +27,7 @@ from tools.port.compare import PAD, ROOT, Port, parse
 
 FRAME = 280896                      # GBA cycles per frame
 CC = "arm-none-eabi-gcc"
-FLAGS = ("-mcpu=arm7tdmi -mthumb-interwork -O2 -std=gnu11 -w -DPORT_GBA -DPORT_NO_DSP -Iport/core "
+FLAGS = ("-g -mcpu=arm7tdmi -mthumb-interwork -O2 -std=gnu11 -w -DPORT_GBA -DPORT_NO_DSP -Iport/core "
          "-ffunction-sections -fdata-sections").split()
 
 

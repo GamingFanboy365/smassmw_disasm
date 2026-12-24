@@ -37,11 +37,20 @@ void all_vram_new(void);
 /* The registers that can change from line to line. */
 typedef struct {
     u16 h[3], v[3];         /* scroll positions of BG1 to BG3 */
+    union {
+        struct { u8 left, right, left2, right2; };      /* windows 1 and 2 */
+        u32 windows;
+    };
     u16 fixed;              /* the fixed colour */
-    u8 left, right, left2, right2;      /* windows 1 and 2 */
-    u8 set, unused;         /* which of the sets below */
+    u8 set;                 /* which of the sets below */
+    u8 place;               /* a number, the same as in the line before if only colour and windows are different */
 } LineRegs;
-const LineRegs *line_regs(int row);     /* row 0 is the first visible one */
+extern LineRegs kept[224];
+extern u8 kept_at[224];                 /* which one a row has */
+extern u8 kept_from[226];               /* the first row that has it; the next one's is where it ends */
+extern u8 place_from[226];              /* the same for `place` */
+extern int new_cgram;                   /* the console's colours have changed */
+static inline const LineRegs *line_regs(int row) { return &kept[kept_at[row]]; }   /* row 0 is the first visible one */
 /* The registers that say what is shown and how: a picture has only a few different sets of them. */
 typedef struct {
     u8 mode;                /* $2105; bit 7: the screen is off */
@@ -78,7 +87,6 @@ extern int blend_sprites;               /* those with palettes 4 to 7 are mixed 
 void make_spread(void);
 u32 tile4(const u16 *from, volatile u32 *to);
 u32 sprite_place(u32 offset);
-int colours_changed(void);
 u32 list_sprites(void);
 
 /* What goes to video memory, converted before the vertical blank. */
@@ -110,7 +118,12 @@ extern struct Layers {
 } layers;
 void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle);
 
-u32 dim_colour(u32 colour);             /* at the picture's brightness */
+extern u8 light[32];                    /* a colour component at the picture's brightness */
+extern u32 lit;
+static inline u32 dim_colour(u32 c)
+{
+    return lit == 15 ? c : light[c & 31] | (u32)light[c >> 5 & 31] << 5 | (u32)light[c >> 10 & 31] << 10;
+}
 /* A way to show pictures.  prepare: get ready while the last picture is still on the screen; returns
  * 0 if this one needs something it can't do.  show: hand it over, in the vertical blank; if not lit,
  * the screen stays black. */

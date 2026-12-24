@@ -31,6 +31,7 @@ static int recount;                    /* `kinds` is out of date */
 static int too_many;                    /* no room: convert the rest while the screen is black */
 /* What tiles are in each 16 entries of the maps: 1 some with priority, 2 some without. */
 static u8 kinds[3][256] EWRAM;
+static u8 seen[3];                      /* the kinds that are on the screen */
 static u8 row_at[3][32];                /* NO_ROW: none */
 enum { NO_ROW = 255 };
 static u32 due[3], needed[3];           /* rows to convert, rows on the screen: one bit each */
@@ -39,7 +40,6 @@ static struct LineTable line_tables[2] EWRAM;
 static struct LineTable *next;          /* the one that is not on the screen */
 static int wide;                        /* the picture needs struct Effects */
 u16 colours[384] EWRAM;
-static u16 old_colours[256] EWRAM;
 u32 sprite_list[128][2];
 u8 sprite_depth[4];
 int blend_sprites;
@@ -58,7 +58,7 @@ COLD void make_spread(void)
 }
 
 /* One 32-byte tile with four bit planes.  Returns 0 if there is nothing in it. */
-u32 tile4(const u16 *from, volatile u32 *to)
+ALONE u32 tile4(const u16 *from, volatile u32 *to)
 {
     u32 any = 0;
     for (int y = 0; y < 8; y++) {
@@ -78,7 +78,7 @@ u32 sprite_place(u32 o)
     return SPRITE_TILES + ((n >> 4 & 15) << 5 | (n >> 8) << 4 | (n & 15)) * 32;
 }
 
-static u32 tile2(const u16 *from, volatile u32 *to)
+ALONE static u32 tile2(const u16 *from, volatile u32 *to)
 {
     u32 any = 0;
     for (int y = 0; y < 8; y++) {
@@ -90,10 +90,11 @@ static u32 tile2(const u16 *from, volatile u32 *to)
 }
 
 /* Keeps the list of empty tiles. */
-static void note_empty(u32 *list, u32 tile, u32 any)
+ALONE static void note_empty(u32 *list, u32 tile, u32 any)
 {
     u32 bit = 1u << (tile & 31);
     if (!(list[tile >> 5] & bit) == !!any) return;      /* a clear bit: not empty */
+    if (!any && lit) return;            /* a moving picture may have an empty tile for a while */
     list[tile >> 5] ^= bit;
     recount = 1;
 }
@@ -183,7 +184,9 @@ ALONE static void new_map_pieces(void)
             place_columns(bg, row_at[bg], needed[bg]);
             memset(row_at[bg], NO_ROW, 32);
         }
-        for (u32 s = 0; s < 32; s++) {
+        u32 any = due[bg];
+        for (u32 w = at.map[bg] >> 10, n = 2u << wide << (at.tall >> bg & 1); n--; w++) any |= vram_new[w & 63];
+        for (u32 s = 0; any && s < 32; s++) {
             u32 row = row_at[bg][s], all = due[bg] >> s & 1;
             if (row == NO_ROW) continue;
             u32 a = at.map[bg] + (row & 31) * 64 + ((row >> 5) << (11 + wide));
@@ -206,23 +209,23 @@ COLD static u32 find_empty(const u32 *list, u32 words)
     return words * 32 - 1;
 }
 
-/* The console's sum of two colours, part by part.  math: bit 7 takes the second away, bit 6 halves the result. */
-static u32 mix_colours(u32 a, u32 b, u32 math)
+/* The console's sum of two colours, all three parts at once.  math: bit 7 takes the second away, bit 6 halves the result. */
+static inline u32 mix_colours(u32 a, u32 b, u32 math)
 {
-    u32 sum = 0;
-    for (int k = 0; k < 15; k += 5) {
-        int p = (int)(a >> k & 31), q = (int)(b >> k & 31), v = math & 0x80 ? p - q : p + q;
-        if (v < 0) v = 0;
-        if (math & 0x40) v >>= 1;
-        sum |= (u32)(v > 31 ? 31 : v) << k;
-    }
-    return sum;
+    u32 invert = math & 0x80 ? 0x7fff : 0, sum, over;
+    if ((math & 0xc0) == 0x40) return ((a ^ b) & 0x7bde) / 2 + (a & b);
+    a ^= invert;                        /* a - b is ~(~a + b) */
+    sum = a + b;
+    over = (sum ^ a ^ b) & 0x8420;      /* a part that is over 31 carries into the next one */
+    sum = ((sum - over) | (over - (over >> 5))) ^ invert;
+    return math & 0x40 ? sum >> 1 & 0x3def : sum;
 }
 
+enum { FULL = 0xff00 };                 /* window 2 from 0 to 255 */
 /* Whether the fixed colour can show in a line, outside of window 1. */
 static u32 colour_added(const LineRegs *l)
 {
-    return plans[l->set].adds >> (l->left2 == 0 && l->right2 == 255 ? 1 : 2) & 1;
+    return plans[l->set].adds >> (l->windows >> 16 == FULL ? 1 : 2) & 1;
 }
 
 /* Which layers get the fixed colour added or taken away (bits as in $2131).  Under water nearly all do.  It changes
@@ -233,31 +236,27 @@ static u32 tinted(const LineRegs *l)
     return (r->select & 2) || !colour_added(l) ? 0 : r->math & 0x1f;
 }
 
-int colours_changed(void)
+ALONE static void put_colours(u16 *to, const u16 *from, int num, u32 tint, u32 math)
 {
-    const u32 *now = (const u32 *)ppu.cgram;
-    u32 *old = (u32 *)old_colours;
-    int changed = 0;
-    for (u32 k = 0; k < 128; k++) if (old[k] != now[k]) { old[k] = now[k]; changed = 1; }
-    return changed;
+    while (num--) { *to++ = (u16)dim_colour(math ? mix_colours(*from, tint, math) : *from); from++; }
 }
 
-ALONE static void palettes(int all)
+COLD static void palettes(int all)
 {
     static u32 old_tint;
     const u16 *c = (const u16 *)ppu.cgram;
     const LineRegs *l = line_regs(view.top + ROWS / 2);
     u32 on = tinted(l), tint = on ? l->fixed : 0, math = reg_sets[l->set].math & 0xc0, key = tint | (on | math) << 16;
-    new_colours = colours_changed() | all | (key != old_tint);
+    new_colours = new_cgram | all | (key != old_tint);
+    new_cgram = 0;
     if (!new_colours) return;
     old_tint = key;
     if (!tint && !math) on = 0;
-    for (u32 k = 0; k < 256; k++) {
-        u32 v = c[k];
-        if (on & (k < 128 ? 1 : k < 192 ? 0 : 16)) v = mix_colours(v, tint, math);
-        colours[k < 128 ? k : k + 128] = (u16)dim_colour(v);
-    }
-    for (u32 k = 0; k < 32; k++) colours[128 + (k >> 2) * 16 + (k & 3)] = (u16)dim_colour(on & 4 ? mix_colours(c[k], tint, math) : c[k]);
+    math |= 0x100;
+    put_colours(colours, c, 128, tint, on & 1 ? math : 0);
+    put_colours(colours + 256, c + 128, 64, tint, 0);
+    put_colours(colours + 320, c + 192, 64, tint, on & 16 ? math : 0);
+    for (u32 k = 0; k < 8; k++) put_colours(colours + 128 + k * 16, c + k * 4, 4, tint, on & 4 ? math : 0);
 }
 
 /* Returns which of the console's four priorities are in use. */
@@ -266,14 +265,17 @@ u32 list_sprites(void)
     static const u8 sizes[8][2] = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}, {2, 3}, {2, 2}};
     const u8 *size = sizes[frame_reg[1] >> 5];
     u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, seen = 0, blend = blend_sprites ? 0x400 : 0;
+    int most = -(8 << (size[0] > size[1] ? size[0] : size[1]));
     for (u32 k = 0; k < 128; k++) {
         u32 n = (first + k) & 127, high = (u32)ppu.oam[0x200 + n / 4] >> (n & 3) * 2;
         const u8 *o = ppu.oam + n * 4;
-        u32 s = size[high >> 1 & 1];
-        int y = o[1] - view.top, x = o[0] - (int)(high & 1) * 256 - view.left, wide = 8 << s;
-        if (y >= 240 - view.top) y -= 256;
         u32 *to = sprite_list[k];
-        if (y >= ROWS || y <= -wide || x >= COLUMNS || x <= -wide) { to[0] = 0x200; continue; }
+        int y = o[1] - view.top;
+        if (y >= 240 - view.top) y -= 256;
+        if (y >= ROWS || y <= most) { to[0] = 0x200; continue; }
+        u32 s = size[high >> 1 & 1];
+        int x = o[0] - (int)(high & 1) * 256 - view.left, wide = 8 << s;
+        if (y <= -wide || x >= COLUMNS || x <= -wide) { to[0] = 0x200; continue; }
         u32 v = o[3];
         seen |= 1u << (v >> 4 & 3);
         to[0] = (u32)(y & 255) | (v & 8 ? blend : 0) | ((u32)(x & 511) | (v >> 6) << 12 | s << 14) << 16;
@@ -296,7 +298,7 @@ static inline u32 kinds_in_row(int bg, u32 row, u32 h)
 static inline u32 map_row(int bg, u32 line) { return line >> 3 & (at.tall >> bg & 1 ? 63 : 31); }
 
 /* Which kinds of tiles the layers have on the screen; `both` counts the rows with both. */
-ALONE static void look_at_rows(u8 *seen, int *both)
+ALONE static void look_at_rows(int *both)
 {
     for (int y = view.bar_rows; ; y += 8) {
         if (y >= ROWS) y = ROWS - 1;
@@ -336,6 +338,13 @@ static u32 window(u32 left, u32 right)
 
 static struct Effects still;            /* for the whole picture, if not `wide` */
 
+/* The same 24 bytes for each of a number of lines. */
+static inline void fill(void *to, const void *from, int num)
+{
+    __asm__ volatile("ldmia %1, {r3-r8}\n1:\tstmia %0!, {r3-r8}\n\tsubs %2, %2, #1\n\tbne 1b" : "+r"(to), "+r"(from), "+r"(num)
+                     : : "r3", "r4", "r5", "r6", "r7", "r8", "cc", "memory");
+}
+
 /* Makes the tables for all lines.  Returns 0 if they need struct Effects, but `wide` isn't set. */
 ALONE static int lines(void)
 {
@@ -357,7 +366,6 @@ ALONE static int lines(void)
         if (y >= low) { row = view.low_from + y - low; count = ROWS - y; }
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
-        u32 c = black, math = reg_sets[l->set].math;
         if (y < view.bar_rows) {        /* BG3 in front of everything, with the rest as it is behind it */
             bar = line_regs(view.bar_from + y);
             q = &plans[bar->set];
@@ -386,35 +394,52 @@ ALONE static int lines(void)
                 now.scroll[f] = scroll;
                 now.control[f] = (u16)(control[f] | depth[0]);
                 now.control[n] = (u16)(control[n] | depth[1]);
-            } else now.control[n] = (u16)(control[n] | depth[kinds_in_row(bg, mapped, from->h[bg]) != 1]);
+            } else now.control[n] = (u16)(control[n] | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
             if (count > left) count = left;
         }
-        for (int n = 1; n < count; n++)
-            if (line_regs(row + n) != l || (bar && line_regs(view.bar_from + y + n) != bar)) count = n;
-        if ((math & 0x20) && colour_added(l)) c = mix_colours(c, l->fixed, math & (reg_sets[l->set].select & 2 ? 0x80 : 0xc0));
-        c = p->unused ? 0 : dim_colour(c);
+        if (count > place_from[l->place + 1] - row) count = place_from[l->place + 1] - row;
+        if (bar && count > place_from[bar->place + 1] - view.bar_from - y) count = place_from[bar->place + 1] - view.bar_from - y;
+        fill(next->line + y, &now, count);
 
-        const struct Line *from = &now;
-        struct Line *to = next->line + y, *end = to + count;
-        for (; to < end; to++) *to = *from;
-        for (int n = y; n < y + count; n++) next->backdrop[n] = (u16)c;
-
-        u32 full2 = l->left2 == 0 && l->right2 == 255, part2 = !full2 && l->left2 <= l->right2 && q->show[1] != q->show[2];
-        u32 in = q->show[0] | (u32)q->show[1] << 8, out = q->show[full2 ? 1 : 2];
-        e.h[0] = (u16)((in & 0xff) != out || part2 ? window(l->left, l->right) : 0);
-        if (y && (out != e.out || in != e.in || q->blend != e.blend || q->amounts != e.amounts)) varied = 1;
+        /* What can differ in each of them. */
+        const RegSet *r = &reg_sets[l->set];
+        u32 how = r->math & (r->select & 2 ? 0x80 : 0xc0), c = 0, colour = ~0u, windows = 0, part2 = 0;
+        u32 in = q->show[0] | (u32)q->show[1] << 8, out = 0, adds = 0, seen_adds = p->adds;
+        const u16 show1 = q->show[1], show2 = q->show[2];
+        if (y && (in != e.in || q->blend != e.blend || q->amounts != e.amounts)) varied = 1;
         e.in = (u16)in;
-        e.out = (u16)out;
         e.blend = q->blend;
         e.amounts = q->amounts;
         e.fade = q->fade;
-        if (!wide) {
-            if (varied || part2) { wide = 1; return 0; }
-            for (int n = y; n < y + count; n++) next->window[n] = e.h[0];
-        } else {
-            e.h[1] = (u16)(part2 ? window(l->left2, l->right2) : 0);
-            varied |= (int)part2;
-            for (int n = y; n < y + count; n++) next->effects[n] = e;
+        if (!(r->math & 0x20)) seen_adds = 0;
+        for (int n = y, stop = y + count, run; n < stop; n += run) {
+            u32 k = kept_at[row + n - y];
+            run = kept_from[k + 1] - (row + n - y);
+            if (run > stop - n) run = stop - n;
+            l = &kept[k];
+            if (l->windows != windows || n == y) {
+                u32 full2 = (windows = l->windows) >> 16 == FULL;
+                part2 = !full2 && show1 != show2 && l->left2 <= l->right2;
+                adds = seen_adds >> (full2 ? 1 : 2) & 1;
+                out = full2 ? show1 : show2;
+                e.h[0] = (u16)((in & 0xff) != out || part2 ? window(windows & 255, windows >> 8 & 255) : 0);
+                if (n && out != e.out) varied = 1;
+                e.out = (u16)out;
+                e.h[1] = (u16)(part2 ? window(l->left2, l->right2) : 0);
+                varied |= (int)part2;
+                if (!wide && varied) { wide = 1; return 0; }
+            }
+            u32 add = adds ? l->fixed : 0x8000;
+            if (add != colour) {
+                colour = add;
+                c = p->unused ? 0 : dim_colour(adds ? mix_colours(black, add, how) : black);
+            }
+            u16 *to = next->backdrop + n, *end = to + run;
+            while (to < end) *to++ = (u16)c;
+            if (wide) { fill(next->effects + n, &e, run); continue; }
+            to = next->window + n;
+            end = to + run;
+            while (to < end) *to++ = e.h[0];
         }
     }
     still = e;
@@ -465,11 +490,11 @@ void on_blank(void)
 COLD static void set_layers(void)
 {
     static struct Layers was;
-    u8 seen[3] = {0, 0, 0};
     int both[3] = {0, 0, 0}, middle = view.top + ROWS / 2;
     u8 depth[4];
     was = layers;
-    look_at_rows(seen, both);
+    memset(seen, 0, sizeof seen);
+    look_at_rows(both);
     memcpy(depth, sprite_depth, 4);
     int blended = blend_sprites;
     make_plans(list_sprites(), seen, both, line_regs(middle)->set);
@@ -515,7 +540,7 @@ COLD int prepare_mode1(int new_light)
     return 1;
 }
 
-void show_mode1(int lit)
+COLD void show_mode1(int lit)
 {
     if (too_many) {
         REG16(0) = 0;

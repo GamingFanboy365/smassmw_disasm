@@ -201,7 +201,8 @@ int prepare_menu(int new_light)
     list_sprites();
     find_layout();
     too_many = !new_pieces(0);
-    new_colours = colours_changed() | new_light;
+    new_colours = new_cgram | new_light;
+    new_cgram = 0;
     if (new_colours) {
         const u16 *c = (const u16 *)ppu.cgram;
         for (u32 k = 0; k < 256; k++) colours[k] = (u16)dim_colour(c[k]);
