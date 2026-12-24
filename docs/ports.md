@@ -320,9 +320,9 @@ arguments, named variables and comments.
 * ***Super Mario World*: the 114 routines that take the most time are done:** the player, the camera, the status bar, common
   sprites and what all sprites share, the world map, unpacking graphics and building a level. Most rare sprites, boss logic,
   swimming, climbing, the balloon and the goal are still generated.
-* ***Super Mario Bros. 3*: the 76 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
-  bar, what all objects share, the player on the map, and unpacking a level. Each enemy's own code, the level objects, special
-  states of the player and everything that uses the video hardware directly are still generated.
+* ***Super Mario Bros. 3*: the 78 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
+  bar, what all objects share, the player on the map, unpacking a level and the vertical blank. Each enemy's own code, the level objects, special
+  states of the player and loading new graphics are still generated.
 
 | File (`smb1_…`) | What it does |
 |---|---|
@@ -347,6 +347,7 @@ arguments, named variables and comments.
 | `player.c`, `player_blocks.c`, `player_draw.c`, `blocks.c` | the player: walking, jumping, flying, swimming, touching blocks, the picture; changing blocks |
 | `objects.c`, `object_blocks.c`, `object_draw.c`, `effects.c` | the loop over all objects, moving, touching blocks and the player; their sprites; splashes, coins, points |
 | `scroll.c`, `screen.c` | the camera and new columns of the level; the status bar, score and the round window |
+| `uploads.c` | the vertical blank: new tiles, colours, sprites and scroll positions for the video chip; buttons, random numbers, sound |
 | `map.c`, `loading.c`, `level.c` | the player and objects on the map; unpacking a level and filling the screen the first time |
 
 | File (`smw_…`) | What it does |
