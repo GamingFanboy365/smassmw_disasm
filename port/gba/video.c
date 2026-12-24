@@ -199,7 +199,18 @@ void ppu_dma_vram(const u8 *src, u32 bytes)
     }
     u32 a = r.vmadd;
     const u16 *from = (const u16 *)src;
-    for (u32 n = bytes / 2; n--; a = (a + 1) & 0xffff) {
+    u32 n = bytes / 2;
+    /* The games copy the same tiles again and again: 16 bytes at a time are looked at first. */
+    if (!(((u32)src | a * 2) & 3) && !(a & 7) && (a & 0x7fff) + n <= 0x8000)
+        for (; n >= 8; n -= 8, a += 8, from += 8) {
+            const u32 *f = (const u32 *)from;
+            u32 *to = (u32 *)(vram + (a * 2 & 0xffff));
+            u32 v0 = f[0], v1 = f[1], v2 = f[2], v3 = f[3];
+            if (!((to[0] ^ v0) | (to[1] ^ v1) | (to[2] ^ v2) | (to[3] ^ v3))) continue;
+            to[0] = v0; to[1] = v1; to[2] = v2; to[3] = v3;
+            vram_new[a >> 9 & 63] |= 1u << (a >> 4 & 31);
+        }
+    for (; n--; a = (a + 1) & 0xffff) {
         u16 *to = (u16 *)(vram + (a * 2 & 0xffff));
         u32 v = *from++;
         if (*to != v) { *to = (u16)v; vram_new[a >> 9 & 63] |= 1u << (a >> 4 & 31); }

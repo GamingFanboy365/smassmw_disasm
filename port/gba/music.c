@@ -45,11 +45,14 @@ void set_slide(int n, u32 target)
 }
 
 /* ---------------------------------------------------------------- pitch */
+/* note / 12 for notes below 128; this CPU has no division. */
+static inline u32 octave_of(u32 note) { return note * 43 >> 9; }
+
 /* A note above the table's octave is shifted; the table has the highest one. */
 static u32 note_pitch(u32 note)
 {
     note &= 0x7f;
-    u32 octave = note / 12, p = word_at(table.pitches + note % 12 * 2);
+    u32 octave = octave_of(note), p = word_at(table.pitches + (note - octave * 12) * 2);
     if (!sound.world) p *= 2;
     return octave <= 6 ? p >> (6 - octave) : 0;
 }
@@ -65,8 +68,8 @@ void set_pitch(int n, u32 pitch, int by_song)
         p = note_pitch(note);
         p = (p + ((note_pitch(note + 1) - p) * (pitch & 0xff) >> 8)) * (scale >> 8);
     } else {
-        u32 octave = (note & 0x7f) / 12;
-        const u8 *t = table.pitches + (note & 0x7f) % 12 * 2;
+        u32 octave = octave_of(note &= 0x7f);
+        const u8 *t = table.pitches + (note - octave * 12) * 2;
         p = word_at(t);
         p = (p + HIGH(word_at(t + 2) - p, pitch & 0xff)) * 2;
         p = (octave <= 6 ? p >> (6 - octave) : 0) * scale >> 8;

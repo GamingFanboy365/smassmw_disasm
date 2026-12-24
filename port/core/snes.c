@@ -180,6 +180,22 @@ static inline void render_due(void)
 /* Registers that only keep their value: writing the same again changes nothing. */
 #define KEEPS_VALUE(r) ((r) < 0x40 && ((r) < 32 ? 0x04001fe3u : 0x000ffff8u) >> ((r) & 31) & 1)
 
+#ifdef PORT_GBA
+static u32 sound_answer(u32 port) { return apu_read(port); }
+#else
+/* The checker of hand-written routines (below) runs each call twice.  What the sound program answers the first time, it
+ * answers the second time too, although it has gone on in between. */
+static struct Answers { u8 value[4][16], n[4], at[4]; } *first_time, *second_time;
+static u32 sound_answer(u32 port)
+{
+    struct Answers *a = second_time;
+    run_sound();
+    u32 v = a && a->at[port] < a->n[port] ? a->value[port][a->at[port]++] : apu_read(port);
+    if ((a = first_time) && a->n[port] < 16) a->value[port][a->n[port]++] = (u8)v;
+    return v;
+}
+#endif
+
 static __attribute__((noinline)) u32 bbus_read(u32 r)
 {
     if (r == 0x37) {
@@ -190,7 +206,7 @@ static __attribute__((noinline)) u32 bbus_read(u32 r)
         u32 v = ppu_read(r, is_pal);
         return v > 255 ? open_bus : v;
     }
-    if (r < 0x80) { run_sound(); return apu_read(r & 3); }
+    if (r < 0x80) return sound_answer(r & 3);
     if (r == 0x80) {
         u32 v = wram[io.wmadd];
         io.wmadd = (io.wmadd + 1) & 0x1ffff;
@@ -996,7 +1012,7 @@ COLD void to_picture_memory(const u8 *from, u32 bytes)
         else bbus_write(0x18 + (k & 1), from[k]);
 #endif
 }
-u32 sound_reply(u32 port) { run_sound(); return apu_read(port & 3); }
+u32 sound_reply(u32 port) { return sound_answer(port & 3); }
 
 #ifndef PORT_GBA
 enum { NESTED = 8 };                            /* checks inside checks */
@@ -1025,6 +1041,8 @@ static void check_hand(const Routine *r)
     static u8 buffers[NESTED][2][0x22000], halfway[0x22000];
     u8 *before = buffers[check_depth][0], *after = buffers[check_depth][1];
     struct HandReport *h = &hand_report[r - routines];
+    struct Answers answers = {0}, *outer_first = first_time, *outer_second = second_time;
+    first_time = second_time = NULL;
     if (hand_check == 1) { shake(r); ppu_read(0x3f, is_pal); }  /* $213C gives the low or high half in turn */
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
@@ -1034,6 +1052,8 @@ static void check_hand(const Routine *r)
     called_cycles = 0;
     left_it = 0;
     asking = 1;
+    first_time = &answers;
+    second_time = outer_second;
     struct Sum outer = picture_sum, by_hand;
     int outer_summing = summing;
     picture_sum = (struct Sum){0, 0};
@@ -1043,12 +1063,15 @@ static void check_hand(const Routine *r)
         asking = 0;
         summing = outer_summing;
         picture_sum = outer;
+        first_time = outer_first;
         cpu = start;
         r->generated(&cpu);
         return;
     }
     asking = 0;
     h->cycles -= called_cycles;                 /* nor what it called */
+    /* Code it hands over to runs after the time it takes: it may ask the sound chip. */
+    if (cpu.S <= start.S) for (unsigned n = waiting; n < num_owed; n++) cpu.cyc += owed[n].cycles;
     num_owed = waiting;
     /* With 2 a routine that hands over to generated code stops there, so that interrupts in
      * between see what they should. */
@@ -1070,11 +1093,14 @@ static void check_hand(const Routine *r)
     io.wmadd = wmadd;
     if (hand_check == 1) ppu_read(0x3f, is_pal);
     cpu.next = ~(u64)0;
+    first_time = outer_first;
+    second_time = &answers;
     check_depth++;
     r->generated(&cpu);
     /* A routine can also end by taking more from the stack: what its caller had put there. */
     int returned = run_to_return(hand.S > start.S + 3 ? hand.S - 1 : start.S, hand_check == 1);
     check_depth--;
+    second_time = outer_second;
     int same_picture = by_hand.bytes == picture_sum.bytes && by_hand.sum == picture_sum.sum;
     summing = outer_summing;
     for (u32 n = picture_sum.bytes; n--; ) outer.sum *= 0x01000193;
