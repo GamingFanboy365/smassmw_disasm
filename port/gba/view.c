@@ -3,7 +3,7 @@
 #include "video.h"
 
 #define V(a) wram[a]
-View view = {32, 8, 0, 0};
+View view = {32, 8, 0, 0, 0, 0};
 
 /* The logo, the title and the game selection. */
 static void view_menus(void)

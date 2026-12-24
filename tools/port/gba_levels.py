@@ -104,12 +104,14 @@ def play(name, where):
         gba.lib.gba_change_rom(int(gba.sym["rom_image"] + a), int(after[a]))
     frame = np.ctypeslib.as_array((C.c_uint16 * (240 * 256)).in_dll(port.lib, "ppu_frame")).reshape(240, 256)
     C.c_int.in_dll(port.lib, "ppu_draw").value = 1
-    enter, keys = levels.start(game)[1:], [k for k in KEYS if k not in ("start", "select")]
+    enter = levels.start(game)[1:]
+    keys = [k for k in KEYS if k not in ("start", "select")]
     rnd = random.Random("%s %s" % (game, name))
-    buttons = [(k, hold) for k in enter[0]] + [("", {})] * enter[1]
+    buttons = [(k, hold if game != "smb2" or i == len(enter[0]) - 10 else {}) for i, k in enumerate(enter[0])]
+    buttons += [("", {})] * enter[1]
     count, bad, worst, cost, k, end, there = collections.Counter(), [], 0, [], 0, len(buttons) + frames, None
     shield = levels.SHIELD.get(game, {})
-    while k < end:
+    while k < end + (levels.SEARCH.get(game, 0) if there is None else 0):
         if k >= len(buttons):
             buttons += [(rnd.choice(keys), shield)] * rnd.choice((3, 8, 20, 45))
         for a, v in buttons[k][1].items():
@@ -124,6 +126,7 @@ def play(name, where):
                                                                                     (err2 or "").split("\n")[0])
         if there is None and k > 60 and levels.reached(bytes(port.rom), game, where, port.wram):
             there = k
+            end = max(end, k + frames)
         if port.regs[0] & 0x80 == 0:
             cost.append(gba.times())
         k += 1
@@ -135,9 +138,11 @@ def play(name, where):
         want = frame[top:top + 160, 8:248]
         wrong = differences(want, gba.px)
         count["same" if not wrong else "small" if wrong <= 64 else "different"] += 1
+        blocky = port.regs[6] > 15 and port.regs[6] & 7
+        count["blocky"] += bool(wrong and blocky)
         if wrong:
             bad.append((k, wrong))
-            if save and wrong > worst * 1.2:
+            if save and wrong > worst * 1.2 and not blocky:
                 worst = wrong
                 save_picture(gba.px, os.path.join(save, file + ".png"), want)
     same = np.array_equal(gba.wram(), np.ctypeslib.as_array(port.wram))
@@ -149,8 +154,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("region", choices=("usa", "eur"))
     ap.add_argument("game", choices=levels.GAMES)
-    ap.add_argument("--only", help="levels whose name has this text")
+    ap.add_argument("--only", help="levels whose name has one of these texts, separated by commas")
     ap.add_argument("--frames", type=int, default=600)
+    ap.add_argument("--part", default="1/1", metavar="N/M", help="split the work")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--view", action="store_true", help="the build's own view; pictures are not compared")
     ap.add_argument("--save", help="folder for pictures of the worst differences")
@@ -167,7 +173,10 @@ def main():
         if port.step(pad) or gba.step(pad):
             raise SystemExit("stopped before the first level")
     READY = args.region, args.game, port, gba, args.frames, args.view, args.save
-    todo = [x for x in levels.levels(bytes(port.rom), args.region, args.game) if not args.only or args.only in x[0]]
+    todo = [x for x in levels.levels(bytes(port.rom), args.region, args.game)
+            if not args.only or any(o in x[0] for o in args.only.split(","))]
+    n, m = map(int, args.part.split("/"))
+    todo = todo[n - 1::m]
     total, costs, clean = collections.Counter(), [], 0
     with multiprocessing.get_context("fork").Pool(args.jobs, maxtasksperchild=1) as pool:
         for name, there, count, bad, cost, note in pool.starmap(play, todo, chunksize=1):
@@ -175,11 +184,12 @@ def main():
             costs += cost
             clean += not bad and not note
             if bad or note or not there:
-                print("  %-32s %s  same %d, up to 64 pixels %d, more %d  %s %s" % (
-                    name, "" if there else "NOT REACHED", count["same"], count["small"], count["different"],
+                print("  %-32s %s  same %d, up to 64 pixels %d, more %d (blocky %d)  %s %s" % (
+                    name, "" if there else "NOT REACHED", count["same"], count["small"], count["different"], count["blocky"],
                     " ".join("%d:%d" % x for x in sorted(bad, key=lambda x: -x[1])[:5]), note))
     print("%d levels, %d without any difference; pictures: %d same, %d with up to 64 pixels, %d with more"
           % (len(todo), clean, total["same"], total["small"], total["different"]))
+    print("  %d of the different ones are blocky fades (docs/ports.md)" % total["blocky"])
     c = np.array(costs) / FRAME * 100
     for i, what in enumerate(("game and hardware layer", "picture")):
         print("  %-24s average %6.1f%% of a GBA frame, 95 of 100 below %6.1f%%, slowest %6.1f%%"

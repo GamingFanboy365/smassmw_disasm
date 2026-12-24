@@ -1,0 +1,185 @@
+/* How the GBA shows what the console's registers ask for: which layer is in front of which, windows, mixed colours.
+ * A picture has only a few different sets of these registers, so this is worked out once for each set
+ * and not for every line.  It can stay in the cartridge.
+ *
+ * The console's "sub screen": where the backdrop or a layer chosen in $2131 is what the main screen shows, the picture
+ * behind it on the sub screen is added.  Mostly the backdrop is chosen and black.  Then layers on the
+ * sub screen are the same as layers behind everything else. */
+#include <string.h>
+#include "video.h"
+
+Plan plans[SETS] __attribute__((section(".ewram")));
+struct Layers layers = {{0, 1, 3}, {9, 9, 9}, {0, 1, 3, 2}, {0, 1, 3, 2}, 0, 0};
+
+/* What a screen is made of: the tiles of each layer with and without priority, and sprites 0 to 3. */
+enum { A1, A0, B1, B0, C1, C0, S0, S1, S2, S3, END };
+/* From front to back in modes 1, 1 with BG3 in front, and 2. */
+static const u8 order1[] = {S3, A1, B1, S2, A0, B0, S1, C1, S0, C0, END};
+static const u8 order1_front[] = {C1, S3, A1, B1, S2, A0, B0, S1, S0, C0, END};
+static const u8 order2[] = {S3, A1, S2, B1, S1, A0, S0, B0, END};
+
+static const u8 *mode_order(const RegSet *r)
+{
+    return (r->mode & 7) == 2 ? order2 : r->mode & 8 ? order1_front : order1;
+}
+
+static u32 mode_layers(const RegSet *r) { return (r->mode & 7) == 2 ? 3 : 7; }
+
+/* Layers that show only as light on the backdrop. */
+static u32 only_sub(const RegSet *r)
+{
+    return (r->select & 2) && (r->math & 0x20) ? r->sub & ~r->main : 0;
+}
+
+/* Gives everything a set shows one of the GBA's four priorities, 0 in front.  Where they are equal, the GBA has sprites
+ * in front, then the layer with the lower number.  Returns how many more priorities would be needed. */
+static int find_depths(const RegSet *r, u32 present, const u8 *back, const u8 *front, u8 *depth, int sprites_too)
+{
+    int now = 0, top = -1;
+    u32 behind = only_sub(r) & 31;
+    for (int pass = 0; pass < 2; pass++) {
+        u32 on = pass ? behind : r->main;
+        for (const u8 *o = mode_order(r); *o != END; o++) {
+            if (!(present >> *o & 1) || !(on >> (*o >= S0 ? 4 : *o / 2) & 1)) continue;
+            if (*o >= S0) {
+                if (!sprites_too) {
+                    if (depth[*o] > now) { now = depth[*o]; top = -1; }
+                    continue;
+                }
+                if (top >= 0) { now++; top = -1; }
+            } else {
+                int n = *o & 1 || front[*o / 2] > 3 ? back[*o / 2] : front[*o / 2];
+                if (n < top) { now++; top = -1; }
+                if (n > top) top = n;
+            }
+            depth[*o] = (u8)(now > 3 ? 3 : now);
+        }
+    }
+    return now > 3 ? now - 3 : 0;
+}
+
+/* Whether a window setting (as in $2123) covers a place in window 1 or 2. */
+static u32 covered(u32 use, u32 logic, u32 w1, u32 w2)
+{
+    w1 ^= use & 1;
+    w2 ^= use >> 2 & 1;
+    if (!(use & 8)) return use & 2 ? w1 : 0;
+    if (!(use & 2)) return w2;
+    return logic == 0 ? w1 | w2 : logic == 1 ? w1 & w2 : logic == 2 ? w1 ^ w2 : !(w1 ^ w2);
+}
+
+static void make_plan(Plan *p, const RegSet *r)
+{
+    static const u8 region[4] = {0, 1, 2, 3};   /* never, outside, inside, always */
+    u32 behind = only_sub(r) & 31, shown = r->main | r->sub, on_gba[5], half = r->math & 0x40;
+    for (int k = 0; k < 5; k++)
+        on_gba[k] = k == 4 ? 16 : k == 3 || !(mode_layers(r) >> k & 1) ? 0
+            : (1u << layers.back[k] | (layers.front[k] < 4 ? 1u << layers.front[k] : 0));
+    p->adds = 0;
+    p->unused = r->mode >> 7;
+    for (int place = 0; place < 3; place++) {
+        u32 w1 = place == 0, w2 = place == 1, bits = 0;
+        u32 inside = covered(r->windows[2] >> 4, r->logic[1] >> 2 & 3, w1, w2);
+        u32 skip = region[r->select >> 4 & 3] >> !!inside & 1;
+        for (int k = 0; k < 5; k++) {
+            if (!(shown >> k & 1)) continue;
+            u32 hidden = covered(r->windows[k / 2] >> (k & 1) * 4 & 15, k == 4 ? r->logic[1] & 3u : r->logic[0] >> k * 2 & 3u, w1, w2);
+            u32 on = r->main >> k & ~(r->main_windows >> k & hidden) & 1;
+            if (behind >> k & 1) on = !skip && !(r->sub_windows >> k & hidden & 1);
+            if (on) bits |= on_gba[k];
+        }
+        if (!skip) { bits |= 0x20; p->adds |= (u8)(1 << place); }
+        p->show[place] = (u16)(r->mode & 0x80 ? 0 : bits);
+    }
+    p->blend = p->amounts = p->fade = 0;
+    u32 first = 0, second = 0, dark = !*(u16 *)ppu.cgram, dim = (r->math & 0x20) && (half || !dark);
+    u32 mixed = r->select & 2 && !(r->math & 0x80) ? r->main & r->math : 0;    /* with the sub screen */
+    for (int k = 0; k < 3; k++) if ((mixed | (dim ? behind : 0)) >> k & 1) first |= on_gba[k];
+    if (first || (mixed & 16)) {        /* the GBA mixes a layer with what is directly behind it */
+        for (int k = 0; k < 5; k++) if (r->sub >> k & 1) second |= on_gba[k];
+        if (!half || (dim && behind)) second |= 0x20;
+        p->blend = (u16)(first | 0x40 | second << 8);
+        p->amounts = half ? 0x0808 : 0x1010;
+    } else if (p->adds != 7 && p->adds && (r->math & 0x20) && dark && !(r->mode & 0x80)) {
+        /* The backdrop has the fixed colour only in some places: make it black in the others. */
+        p->blend = 0xe0;
+        p->fade = 16;
+        for (int place = 0; place < 3; place++) p->show[place] ^= 0x20;
+    }
+}
+
+/* sprites: which of the console's four sprite priorities the picture has.  seen: which kinds of tiles each layer
+ * shows, 1 with and 2 without priority.  both: in how many rows it has both.  middle: the most important set. */
+COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
+{
+    static const u8 orders[6][3] = {{0, 1, 2}, {2, 0, 1}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 1, 0}};
+    static u32 last;                    /* the order that was good for the last picture */
+    u32 used = 0, split, present = sprites << S0, count;
+    const RegSet *main = &reg_sets[middle];
+    u8 depth[END], back[3], front[3];
+    int best = 99;
+
+    for (u32 k = 0; k < num_sets; k++)
+        if (!(reg_sets[k].mode & 0x80)) used |= (reg_sets[k].main | only_sub(&reg_sets[k])) & mode_layers(&reg_sets[k]);
+    count = (used & 1) + (used >> 1 & 1) + (used >> 2 & 1);
+    split = count > 2 ? layers.split : used;
+    if (count > 2) {                    /* room to split one of them */
+        int now = !(split & (split - 1)) && split ? __builtin_ctz(split) : 2;
+        for (int bg = 0; bg < 3; bg++) if (both[bg] * (bg ? 2 : 3) > both[now] * (now ? 2 : 3)) now = bg;
+        split = 1u << now;
+    }
+    for (int bg = 0; bg < 3; bg++) present |= (u32)(seen[bg] & 3) << bg * 2;
+
+    for (u32 k = 0; k < 6 && best; k++) {
+        u32 try = (last + k) % 6, n = 0;
+        u8 d[END], b[3] = {9, 9, 9}, f[3] = {9, 9, 9};
+        memset(d, 3, sizeof d);
+        for (int i = 0; i < 3; i++) {
+            u32 bg = orders[try][i];
+            if (!(used >> bg & 1)) continue;
+            if (split >> bg & 1) f[bg] = (u8)n++;
+            b[bg] = (u8)n++;
+        }
+        int bad = find_depths(main, present, b, f, d, 1);
+        for (u32 s = 0; s < num_sets && bad < best; s++) {
+            u8 other[END];
+            memcpy(other, d, sizeof d);
+            if (s != middle && !(reg_sets[s].mode & 0x80)) bad += find_depths(&reg_sets[s], present, b, f, other, 0);
+        }
+        if (bad >= best) continue;
+        best = bad;
+        memcpy(depth, d, sizeof d);
+        memcpy(back, b, sizeof b);
+        memcpy(front, f, sizeof f);
+        count = try;
+    }
+    last = count;
+
+    u32 slots = 0;                      /* places for maps that are taken */
+    layers.used = (u8)used;
+    layers.split = (u8)split;
+    memset(layers.bg, 3, 4);
+    memcpy(layers.back, back, 3);
+    memcpy(layers.front, front, 3);
+    for (int bg = 0; bg < 3; bg++) if (used >> bg & 1) { layers.bg[back[bg]] = (u8)bg; layers.slot[back[bg]] = (u8)bg; slots |= 1u << bg; }
+    for (int bg = 0; bg < 3; bg++) {
+        if (front[bg] > 3) continue;
+        u32 slot = (u32)__builtin_ctz(~slots);
+        layers.bg[front[bg]] = (u8)bg;
+        layers.slot[front[bg]] = (u8)slot;
+        slots |= 1u << slot;
+    }
+
+    blend_sprites = 0;
+    for (u32 k = 0; k < num_sets; k++) {
+        const RegSet *r = &reg_sets[k];
+        Plan *p = &plans[k];
+        u8 d[END];
+        memcpy(d, depth, sizeof d);
+        if (k != middle) { memset(d, 3, S0); find_depths(r, present, back, front, d, 0); }
+        make_plan(p, r);
+        memcpy(p->depth, d, sizeof p->depth);
+        if (p->blend && (r->main & r->math & 16)) blend_sprites = 1;
+    }
+    memcpy(sprite_depth, depth + S0, 4);
+}
