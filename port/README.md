@@ -102,8 +102,8 @@ python3 -m tools.port.fuzz usa smw        # random play, to find anything that s
 
 ## Game Boy Advance
 
-The menus, *Super Mario Bros.* and *The Lost Levels* are playable in an emulator, **without sound**. The other three
-games start, but parts of their picture are missing and they are slow. Details and test results are in
+The menus, *Super Mario Bros.* and *The Lost Levels* are playable in an emulator. The other three
+games start and have sound, but parts of their picture are missing and they are slow. Details and test results are in
 [docs/ports.md](../docs/ports.md#game-boy-advance).
 
 ```bash
@@ -151,4 +151,12 @@ python3 -m tools.port.gba_scenes usa               # castles, flagpoles, endings
 
 ```bash
 python3 -m tools.port.gba_play usa                 # real buttons in real time: speed, flicker, saves
+```
+
+```bash
+python3 -m tools.port.gba_music usa                # the music player against the original sound program
+```
+
+```bash
+python3 -m tools.port.gba_listen usa smb1          # the mixed sound against the desktop build
 ```

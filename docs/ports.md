@@ -431,7 +431,7 @@ screens were watched while playing: how far the view moves, and where the status
 | **The Lost Levels** | done | full speed in most frames |
 | Super Mario Bros. 2, 3, World | **background layers missing or wrong** | too slow |
 
-There is **no sound yet**, and it hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
+All five games have music and sound effects. It hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
 what was done for that and what is untested. In two-player games both players need the one set of buttons, which isn't made yet.
 
 When played, the file menu leaves out the control types A and B (`port/gba/controls.c`), which only make sense with the SNES
@@ -475,6 +475,29 @@ What still looks different, by design:
   of Mario, a point number or a Piranha Plant differ for a moment.
 * **Area numbers of *The Lost Levels* that no real level uses** show garbage on both, but not the same garbage.
 
+### Sound
+
+Running the console's sound CPU would take 475% of a frame, so the GBA build has a player of its own in C (`port/gba/sound.c`, `music.c`, `effects.c`),
+written from the [disassembled sound programs](sound.md), and a mixer for the eight voices (`mixer.c`, `mix.s`).
+The songs are read from your ROM, and the samples are decoded from it when you run `make gba`. It is mono, 8-bit, with 18,157 samples a second.
+
+`tools.port.gba_music` gives the player and the original program the same requests and compares everything they write to the sound chip:
+
+| | Seconds per song and effect | Steps compared | Different |
+|---|---:|---:|---:|
+| USA, all songs and effects | 60 | 4,376,715 | 0 |
+| EUR, all songs and effects | 20 | 1,896,715 | 0 |
+
+The mixed sound of most level songs in *Super Mario Bros.*, *2* and *World* matches the desktop build's with a correlation of 0.88 to 0.99; the lowest is
+one *World* song with 0.61. What the emulator plays is what the mixer made (0.997 in *Super Mario Bros.*), also while the game is slow.
+
+What is different from the console, by design:
+
+* **No stereo**, half the sample rate in the echo, and no filter in it (one song uses that).
+* **Two songs** (`$0D` of the All-Stars program, `$08` of *World*) play slower on the console because its sound CPU is too busy. The player slows them by a fixed, measured amount.
+* **A few accidents** are left out: *World* sometimes loads an instrument from echo memory after an effect or bends the pitch of the wrong voice, and an upload right after
+  an effect started plays garbage.
+
 ### Speed test
 
 `python3 -m tools.port.gba usa smb1 --profile 300` plays 65 seconds of *Super Mario Bros.* on the GBA build
@@ -485,13 +508,13 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
 | Game code | 100% of a GBA frame | 21% | **20%** |
 | Hardware layer (registers, DMA, interrupts, scanlines) and waiting | 258% | 253% | **32%** |
 | Picture | not there | not there | **24%** |
-| Sound | 475% (sound CPU interpreted) | 475% | not there |
+| Sound | 475% (sound CPU interpreted) | 475% | **20%** |
 
-* **The first two games fit.** *Super Mario Bros.* needs 75% of a frame on average, *The Lost Levels* 78%. 43 of 2,001 frames of *Super Mario Bros.* take
-  longer than one frame, mostly while a level is built. Played with real buttons, it shows 717 game frames in 744 GBA frames, and the European version, which has 50 per second, 620 of 620.
+* **The first two games fit.** *Super Mario Bros.* needs about 95% of a frame on average with sound, *The Lost Levels* about 100%. When a frame takes longer, the GBA
+  leaves out up to two pictures in a row instead of slowing the game down. Played with real buttons, *Super Mario Bros.* makes 743 frames of the game in 744 GBA frames, and the
+  European version, which has 50 per second, 605 of 620.
 * **The hardware layer is eight times faster** because it no longer goes line by line: it jumps to the next line on which something happens,
   and copies whole blocks. Work RAM, video memory, registers and pictures are the same as before on every frame of the test scripts.
-* **Sound** needs a player of its own, written for the GBA from the disassembled sound programs. A quarter of a frame is left for it.
 * **The bigger games need more.** With their incomplete pictures, *Super Mario Bros. 2* takes 113% on average (in its pause menu), *3* 139% and *World* 200%. Most of that is
   generated code, which readable C cuts to about a fifth in the games done so far.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.

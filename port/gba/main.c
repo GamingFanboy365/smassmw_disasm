@@ -8,10 +8,10 @@ extern const u16 script[][2];          /* buttons, frames; ends with 0 frames */
 
 /* Read by the test harness: cycles of each frame, for the game and for the picture. */
 volatile struct {
-    u32 magic, frame, done;            /* frame: how many pictures have been put up */
+    u32 magic, frame, done;            /* frame: how many frames of the game are over */
     u32 time[64][2];
     char error[256];
-} mailbox;
+} mailbox __attribute__((section(".ewram")));
 
 /* The tools can give the buttons themselves, one frame at a time: they write TEST to `remote`,
  * then the buttons to `pad` and add one to `go`. */
@@ -35,29 +35,72 @@ static int next_pad(void)
     return (*s)[0];
 }
 
+/* ---------------------------------------------------------------- time
+ * A frame of the game that needs more than one picture of the GBA would halve the speed, because the next picture
+ * can only be shown in a vertical blank.  So when the time is short, the game goes on at once and only every second,
+ * or at worst every third, frame is shown.  Things that blink are there in every second frame.  So that they
+ * don't vanish then, one more frame is left out now and then, which changes between the odd and the even ones. */
+enum { LINE = 1232, PICTURE = 228 * LINE };     /* cycles */
+
+static u32 since_blank(void)
+{
+    u32 line = REG16(6);
+    return (line >= ROWS ? line - ROWS : line + 228 - ROWS) * LINE;
+}
+
+/* Shows the picture of this frame, or leaves it out. */
+static void show_in_time(void)
+{
+    static u32 due, needs;              /* the vertical blank for this picture; the time it takes to prepare one */
+    static int skipped, frames, odd, shown_odd, alike;
+    u32 shown, needed;
+    int late;
+    odd ^= 1;
+    due += PICTURE;
+    if (rom_is_pal && ++frames == 5) { frames = 0; due += PICTURE; }    /* the European console makes 50 per second */
+    late = (int)(due - clock_now()) < (int)needs;
+    if (skipped < 2 && (late || (skipped && alike >= 3 && odd == shown_odd))) {
+        choose_view();                  /* it moves a little in each frame */
+        skipped++;
+        return;
+    }
+    skipped = 0;
+    alike = odd == shown_odd ? alike + 1 : 0;
+    shown_odd = odd;
+    while ((int)(due - clock_now()) > PICTURE - LINE) ;                 /* too early */
+    needed = video_show() - since_blank();
+    needs = needed > needs ? needed : needs - needs / 16;               /* it changes; be careful */
+    shown = clock_now() - since_blank();
+    if ((int)(shown - due) > 0) due = shown;                            /* too late */
+}
+
 int main(void)
 {
-    int pad, sixth = 0;
+    int pad;
     cart_speed();
     save_load();
     video_start();
-    REG16(0x102) = 0x80;                /* timer 0: every cycle; timer 1 counts its overflows */
-    REG16(0x106) = 0x84;
+    REG16(0x10a) = 0x80;                /* timer 2: every cycle; timer 3 counts its overflows.  The sound needs timer 0. */
+    REG16(0x10e) = 0x84;
+    sound_start();
     mailbox.magic = 0x534d4153;
     if (snes_init(rom_image, (u32)(rom_end - rom_image), rom_is_pal)) mailbox.done = 2;
     while (!mailbox.done && (pad = next_pad()) >= 0) {
         u32 t0 = clock_now(), k = mailbox.frame & 63;
+        sound_by_game = script[0][1] || control.remote == TEST;
         if (snes_frame((u16)pad, 0)) {
             const char *e = snes_error();
             for (int n = 0; n < 255 && e[n]; n++) mailbox.error[n] = e[n];
             mailbox.done = 3;
             break;
         }
+        if (sound_by_game) sound_frame();
         mailbox.time[k][0] = clock_now() - t0;
-        if (control.remote != TEST && !script[0][1]) hide_control_type();
-        mailbox.time[k][1] = video_show();
-        /* The European console makes 50 pictures per second, the GBA 60. */
-        if (rom_is_pal && control.remote != TEST && !script[0][1] && ++sixth == 5) { sixth = 0; wait_for_blank(); }
+        if (sound_by_game) mailbox.time[k][1] = video_show();
+        else {
+            hide_control_type();
+            show_in_time();
+        }
         save_step();
         mailbox.frame++;
     }

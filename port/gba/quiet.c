@@ -11,6 +11,11 @@ static void ready(void) { out[0] = 0xaa; out[1] = 0xbb; state = WAITING; }
 void apu_reset(void) { ready(); }
 void apu_run(u64 t) { (void)t; }
 void apu_run_to(u64 t) { (void)t; }
+int sound_by_game;
+void sound_frame(void) {}
+void sound_start(void) {}
+void sound_blank(void) {}
+void sound_line(void) {}
 u32 apu_read(u32 port) { return out[port]; }
 
 void apu_write(u32 port, u32 v)

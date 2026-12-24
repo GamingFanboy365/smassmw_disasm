@@ -51,6 +51,7 @@ struct LineTable *next_table(void);     /* one that is not on the screen */
 void every_line(int channel, const void *from, u32 to, int words);
 void stop_lines(void);
 void on_blank(void);
+void interrupt(void);                   /* mix.s */
 void video_start(void);
 
 /* For playing, not in the tests, see controls.c. */
@@ -78,4 +79,10 @@ void show_menu(int lit);
 u32 video_show(void);
 u32 clock_now(void);
 void wait_for_blank(void);
+
+/* The sound: speaker.c and sound.c, or quiet.c. */
+void sound_start(void);
+void sound_blank(void);                 /* in the vertical blank: goes on with the next part */
+extern int sound_by_game;               /* for tests: the game's frames are the clock, not the GBA's pictures */
+void sound_frame(void);                 /* then this has to come after each */
 #endif
