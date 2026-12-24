@@ -138,7 +138,8 @@ def patch(pair, region, game, level):
                 rom[at(t[3] + 3 * i):at(t[3] + 3 * i) + 3] = layout.to_bytes(3, "little")
     if game in NES1:
         return {0x75F: level[0], 0x760: level[1]}
-    return {0x635: level[0] // 3, 0x534: level[1]} if game == "smb2" else {}
+    # The tables of SMB2 only count after a game over: a new game takes its level from the file menu.
+    return {0x635: level[0] // 3, 0x533: level[0], 0x4E8: level[0], 0x534: level[1]} if game == "smb2" else {}
 
 
 def start(game):
@@ -161,7 +162,7 @@ def reached(rom, game, level, w):
     if game in NES1:
         return w[0x750] & 0x7F == level[2] & 0x7F
     if game == "smb2":
-        return w[0x534] == level[1] and w[0x635] == level[0] // 3
+        return w[0x533] == level[0] and w[0x534] == level[1] and w[0x635] == level[0] // 3 and bool(w[0x4AE])
     pointer, where = (level[1], 0x2B) if game == "smb3" else (
         int.from_bytes(rom[at(0x35E000) + 3 * level:][:3], "little"), 0x65)
     # A short SMW level can be read to its end within one frame.

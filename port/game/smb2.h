@@ -8,6 +8,9 @@
 static inline const u8 *rom_at(u32 a) { return cart_rom + ((a >> 1 & 0x3f8000) | (a & 0x7fff)); }
 #define TABLE(name)          rom_at(AT_SMB2_##name)
 #define TABLE2(usa, europe)  rom_at(0x110000 | (EUROPE ? (europe) : (usa)))
+/* The pointer of three bytes in work RAM, and what it leads to. */
+static inline u32 smb2_pointer(u32 at) { return word(at) | (u32)V(at + 2) << 16; }
+static inline const u8 *smb2_memory(u32 a) { return (a >> 16 | 1) == 0x7F ? wram + (a & 0x1FFFF) : rom_at(a); }
 static inline u32 table_word(const u8 *t) { return t[0] | (u32)t[1] << 8; }
 /* The European games run 50 frames a second instead of 60. */
 #define SPEED(usa, europe)   (EUROPE ? (europe) : (usa))

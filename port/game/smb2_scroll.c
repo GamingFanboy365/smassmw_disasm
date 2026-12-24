@@ -1,5 +1,5 @@
 /* Super Mario Bros. 2: scrolling: which rows and columns of blocks come next, as lists of tiles for the
- * video chip; and two routines that build a level's map. */
+ * video chip. */
 #include "smb2.h"
 
 #define layer_1_x            V(0x0200)          /* what the video chip gets; the pages follow each */
@@ -18,9 +18,6 @@
 
 /* A block is four tiles: upper left, lower left, upper right, lower right. */
 enum { MIRRORED = 0x4000, IN_FRONT = 0x2000 };
-
-static const u8 *cart_or_ram(u32 a) { return (a >> 16 | 1) == 0x7F ? wram + (a & 0x1FFFF) : rom_at(a); }
-static u32 pointer(u32 at) { return word(at) | (u32)V(at + 2) << 16; }
 
 /* ---------------------------------------------------------------- the level itself */
 
@@ -47,7 +44,7 @@ static struct Block next_block(void)
         scratch(2) = 0x11;
         tile &= 0x3F;
     }
-    block.tiles = rom_at(pointer(0)) + tile * 8;
+    block.tiles = rom_at(smb2_pointer(0)) + tile * 8;
     left.y = tile * 8;
     return block;
 }
@@ -156,7 +153,7 @@ static const struct Layer third_layer = {
 
 static const u8 *background_block(const struct Layer *l)
 {
-    u32 tile = *cart_or_ram(pointer(0xC4) + V(l->place)), from;
+    u32 tile = *smb2_memory(smb2_pointer(0xC4) + V(l->place)), from;
 
     if (tile == 0xFF) {
         set_word(0, table_word(rom_at(l->blank)));
@@ -165,9 +162,9 @@ static const u8 *background_block(const struct Layer *l)
     } else {
         memcpy(wram, wram + l->blocks, 3);
     }
-    from = pointer(0);
+    from = smb2_pointer(0);
     left.y = tile * 8;
-    return cart_or_ram(from + tile * 8);
+    return smb2_memory(from + tile * 8);
 }
 
 static void queue_background_row(const struct Layer *l, u32 at)
@@ -305,7 +302,8 @@ static void turn_page(u32 layer)
     V(0x0207 + layer) = (u8)(V(0x0201 + layer) << 1);
 }
 
-static void one_right(void)
+/* Returns 0 at the end of the area. */
+static int one_right(void)
 {
     u32 x;
     if (!++layer_1_x) { camera_x_page++; turn_page(0); }
@@ -313,7 +311,9 @@ static void one_right(void)
     x = layer_1_x | camera_x_page << 8;
     set_word(0x0202, layer_2_is_fast ? word(0x0200) : ((x >> 1) ^ 0x0100) & 0x01FF);
     set_word(0x0204, layer_3_is_fast ? word(0x0200) : ((x >> 2) ^ 0x0100) & 0x01FF);
-    if (camera_x_page != last_page) look_for_new_columns();
+    if (camera_x_page == last_page) return 0;
+    look_for_new_columns();
+    return 1;
 }
 
 /* A slower layer goes left: at every second or fourth step. */
@@ -347,9 +347,10 @@ void smb2_scroll_sideways(Cpu *c)
             scroll_way = 0;
             return;
         }
-        if (goes_left) one_left(); else one_right();
+        if (goes_left) one_left();
+        else if (!one_right()) break;
     }
-    left.x = 0;
+    left.x = steps & 0xFF;
     if (new_blocks) {
         void (*step)(u32) = goes_left ? previous_column : next_column;
         for (i = 2; i; i--) {
@@ -360,56 +361,6 @@ void smb2_scroll_sideways(Cpu *c)
         find_columns(c, goes_left ? 1 : 2);
     }
     scroll_way = 0;
-}
-
-/* ---------------------------------------------------------------- building a level */
-
-/* Copies a rectangle of blocks into the map, column by column: from the pattern at $08, to the page at $01. */
-static void copy_pattern(Cpu *c)
-{
-    const u8 *from = cart_or_ram(pointer(8));
-    u8 *page = wram + (pointer(1) & 0x1FFFF);
-    u32 at = V(0xE7), n = 2;
-
-    scratch(12) = (u8)at;
-    for (;;) {
-        do {
-            page[at] = from[n];
-            n = (n + 1) & 0xFF;
-            at = (at + 0x10) & 0xFF;
-            if (at >= 0xF0) { c->X = (u8)(V(0xE9) + 1); at &= 15; }
-        } while (!(--scratch(14) & 0x80));
-        if (--scratch(15) & 0x80) break;
-        at = (scratch(12) + 1) & 0xFF;
-        if (!(at & 15)) {
-            at = (at - 0x10) & 0xFF;
-            scratch(11) = (u8)c->X;
-            scratch(13) = (u8)(V(0xE9) + 1);
-        }
-        scratch(12) = (u8)at;
-        scratch(14) = scratch(13);
-    }
-    V(0x02E2) = (u8)at;
-    V(0x02E3) = (u8)n;
-    c->Y = at;
-}
-
-/* Block $64 becomes $40 wherever nothing was put over it. */
-static void replace_blocks_64(void)
-{
-    u32 size = 0xF0 * (last_page + 1u), n, at, changed;
-
-    scratch(2) = (in_sub_area == 1 ? 0 : TABLE(AreaPageBase)[area]) + TABLE(PagePtrHi)[0];
-    scratch(1) = TABLE(PagePtrLo)[0];
-    scratch(3) = TABLE(PagePtrBank)[0];
-    set_word(0x02C9, size - 1);
-    at = pointer(1) & 0x1FFFF;
-    changed = ((at + 0x7000) & 0xFFFF) | (at & 0x10000);
-    for (n = size; n-- > 0; ) {
-        if (V(at + n) != 0x64) continue;
-        set_word(0x0713, word(1));
-        if (!V(changed + n)) V(at + n) = 0x40;
-    }
 }
 
 /* ================================================================ glue */
@@ -446,15 +397,3 @@ ROUTINE(SMB2_QueueBG3Row, RTL, 22000)
 
 ROUTINE(SMB2_QueueBG2Column, RTL, 20000) { queue_background(); return leave(c); }
 ROUTINE(SMB2_QueueBG3Column, RTL, 20000) { queue_third_layer(); return leave(c); }
-
-ROUTINE(SMB2_CopyPatternBlock, RTS, 115000) { copy_pattern(c); return DONE; }
-
-ROUTINE(SMB2_ClearUnflaggedTile64, RTS, 146000)
-{
-    if (!V(0x0776)) {
-        V(0x02F5) = (u8)c->Y;
-        replace_blocks_64();
-        c->Y = 0xFF;
-    }
-    return DONE;
-}

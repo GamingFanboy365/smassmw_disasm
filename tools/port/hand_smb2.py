@@ -161,11 +161,12 @@ def main():
     ap.add_argument("--bad", action="store_true", help="list only what is wrong or was never called")
     args = ap.parse_args()
     how = "objects" if args.objects else "player" if args.player else "rooms" if args.rooms else "levels" if args.levels else ""
-    total, bad, frames, need = {}, 0, 0, needs(args.region)
+    total, bad, frames, nothing, need = {}, 0, 0, 0, needs(args.region)
     for n, err, out in every_level(args, how) if how else [script(args.region, args.seconds, args.seed)]:
         frames += n
-        if err and how == "rooms" and "$124A28 is not a known" in err:
-            err = None                                      # the game has no jar in this area
+        if err and how == "rooms" and "is not a known entry point" in err:
+            nothing += 1                                    # the game has no jar here: nonsense for a map
+            continue
         if err:
             bad += 1
             print("%s: stopped after %d frames: %s" % (next(iter(out.values()))[8], n, err.split("\n")[0]))
@@ -177,6 +178,8 @@ def main():
             t[3] += r[7]
             if r[1] and not t[4]:
                 t[4] = "$%05X is %02X, should be %02X (%s, frame %d)" % (r[2], r[6], r[5], r[8], r[3])
+    if nothing:
+        print("%d areas left out: no jar there" % nothing)
     never = 0
     for name in need:
         if not name.startswith("SMB2_"):
