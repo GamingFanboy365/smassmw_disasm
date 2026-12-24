@@ -165,7 +165,7 @@ static void draw_boss(Cpu *c, u32 first)
 
 /* Looks for two free sprites and returns their place.  The object gets place 0, and the original goes on with
  * it, if there are none. */
-static u32 find_sprites(Cpu *c, u32 n)
+u32 find_sprites(Cpu *c, u32 n)
 {
     const u8 *places = ROM(UpdateObjects_ObjOAMPosTable);
     u32 k = n, at, tries;
@@ -203,8 +203,8 @@ static void move_special(Cpu *c, u32 speed, u32 part, u32 low, u32 high)
     c->Y = by < 0 ? 0xFF : 0;
     set_a(c, sum >> 8);
 }
-static void move_special_x(Cpu *c, u32 n) { move_special(c, 0x05DD + n, 0x05AB + n, 0x05C9 + n, 0xE2 + n); }
-static void move_special_y(Cpu *c, u32 n) { move_special(c, 0x05D3 + n, 0x05A1 + n, 0x05BF + n, 0x1FD7 + n); }
+void move_special_x(Cpu *c, u32 n) { move_special(c, 0x05DD + n, 0x05AB + n, 0x05C9 + n, 0xE2 + n); }
+void move_special_y(Cpu *c, u32 n) { move_special(c, 0x05D3 + n, 0x05A1 + n, 0x05BF + n, 0x1FD7 + n); }
 
 /* The rings that the Koopalings' wands shoot. */
 static void draw_magic(Cpu *c, u32 n)
@@ -414,7 +414,6 @@ ROUTINE(SMB3_Obj2F_DrawOverlay, RTL, 2350) { draw_boo(c, c->X); return DONE; }
 ROUTINE(SMB3_RotPlankDraw, RTS, 13250) { draw_plank(c, c->X); return DONE; }
 ROUTINE(SMB3_WorldBossWrite24x16Sprites, RTS, 2350) { draw_boss(c, c->X); return DONE; }
 /* A few callers have another data bank, and the original then takes places from a table that isn't one. */
-#define TABLES (AT_SMB3_UpdateObjects_ObjOAMPosTable & 0xFF0000)
 
 ROUTINE(SMB3_SpecObjAllocOAM, RTS, 900)
 {
