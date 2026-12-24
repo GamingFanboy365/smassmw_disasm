@@ -70,6 +70,8 @@ class Port:
     def step(self, pad, pad2=0):
         if self.lib.snes_frame(pad, pad2):
             return self.lib.snes_error().decode()
+        if hasattr(self.lib, "sound_frame"):    # the GBA build's sound, see tools/port/gba.py
+            self.lib.sound_frame()
         return None
 
     @property

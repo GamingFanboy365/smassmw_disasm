@@ -351,15 +351,14 @@ void every_line(int channel, const void *from, u32 to, int words)
 
 void stop_lines(void)
 {
-    for (int n = 0; n < 4; n++) { sent[n].from = 0; REG16(0xba + n * 12) = 0; }
+    for (int n = 0; n < 4; n++) if (n != 2) { sent[n].from = 0; REG16(0xba + n * 12) = 0; }     /* 2 is for sound */
 }
 
-/* The interrupt at the start of each vertical blank. */
+/* At the start of each vertical blank, called by interrupt() in mix.s. */
 void on_blank(void)
 {
     for (int n = 0; n < 4; n++) if (sent[n].from) send(n);
-    REG16(0x202) = 1;                   /* done, for the hardware and for the BIOS */
-    *(volatile u16 *)0x03007ff8 |= 1;
+    sound_blank();
 }
 
 static void copy_map(int n)

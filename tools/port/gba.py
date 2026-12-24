@@ -2,7 +2,7 @@
 
     python3 -m tools.port.gba usa smb1
 
-Builds the game code and the console runtime for the GBA, without sound, runs a
+Builds the game code and the console runtime for the GBA, runs a
 script from tools.port.compare on it in the mGBA emulator, and reports how many of
 the GBA's cycles each frame takes.  The work RAM at the end must be the same as the desktop build's.
 
@@ -23,10 +23,13 @@ import sys
 
 import numpy as np
 
+from tools.port import gba_sound
 from tools.port.compare import PAD, ROOT, Port, parse
 
 FRAME = 280896                      # GBA cycles per frame
 CC = "arm-none-eabi-gcc"
+SOUND = ["gba/%s.c" % n for n in ("sound", "music", "effects", "mixer")]
+quiet = False                       # --no-sound: gba/quiet.c, which only answers the games, instead of those
 FLAGS = ("-mcpu=arm7tdmi -mthumb-interwork -O2 -std=gnu11 -w -DPORT_GBA -DPORT_NO_DSP -Iport/core "
          "-ffunction-sections -fdata-sections").split()
 
@@ -52,12 +55,14 @@ def objects(region, out, slow_cart=False):
     gba_headers = headers + glob.glob(os.path.join(ROOT, "port/gba/*.h"))
     hand_headers = headers + glob.glob(os.path.join(ROOT, "port/game/*.h")) \
         + [os.path.join(ROOT, "build/port", region, "labels.h")]
+    with open(os.path.join(ROOT, "baserom_%s.sfc" % region), "rb") as fh:
+        gba_sound.write(fh.read(), out)
     jobs, objs = [], []
     game = sorted(glob.glob(os.path.join(ROOT, "build/port", region, "*.c")))
     # Code that runs all the time goes to the fast memory, as 32-bit code.
     hand = sorted(glob.glob(os.path.join(ROOT, "port/game/*.c")))
     for f in game + hand + [os.path.join(ROOT, "port", p) for p in
-                     ("core/snes.c", "gba/quiet.c", "gba/main.c", "gba/cart.c", "gba/video.c",
+                     ("core/snes.c", *(["gba/quiet.c"] if quiet else SOUND + ["gba/speaker.c"]), "gba/mix.s", "gba/main.c", "gba/cart.c", "gba/video.c",
                       "gba/mode1.c", "gba/menu.c", "gba/view.c", "gba/crt0.s")]:
         fast = f.endswith(("snes.c", "gba/video.c", "gba/mode1.c", "gba/cart.c"))
         o = os.path.join(out, "fast_" * fast + os.path.basename(f).rsplit(".", 1)[0] + ".o")
@@ -68,7 +73,7 @@ def objects(region, out, slow_cart=False):
             o, flags = o.replace("cart.o", "slowcart.o"), FLAGS + ["-DTEST_SLOW_CART"]
         objs.append(o)
         if newer(o, f, *(hand_headers if f in hand else gba_headers if "port/gba" in f else headers)):
-            jobs.append([CC, *flags, "-Ibuild/port/" + region, "-marm" if fast else "-mthumb", "-c", "-o", o, f])
+            jobs.append([CC, *flags, "-Ibuild/port/" + region, "-I" + out, "-marm" if fast else "-mthumb", "-c", "-o", o, f])
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda j: run(*j), jobs))
     return objs
@@ -94,7 +99,7 @@ def tables(region, script, out):
     with open(asm, "w") as fh:
         fh.write(".section .rodata\n")
         for name, path in (("port_entry_map", "entries.bin"), ("script", "script.bin"),
-                           ("rom_image", os.path.join(ROOT, "baserom_%s.sfc" % region))):
+                           ("sound_data", "sound.bin"), ("rom_image", os.path.join(ROOT, "baserom_%s.sfc" % region))):
             fh.write(".balign 4\n.global %s\n%s:\n.incbin \"%s\"\n" % (name, name, os.path.join(out, path)))
         fh.write(".global rom_end\nrom_end:\n.balign 4\n.global rom_is_pal\nrom_is_pal:\n.word %d\n"
                  % (region == "eur"))
@@ -104,13 +109,17 @@ def tables(region, script, out):
 
 
 def quiet_library(region, out):
-    """The desktop build with the GBA's stand-in for the sound CPU, so that both take the same time."""
-    lib = os.path.join(out, "libquiet.so")
+    """The desktop build with the GBA's player instead of the sound CPU, so that both answer at the same time."""
+    lib = os.path.join(out, "libquiet.so" if quiet else "libsound.so")
+    asm = os.path.join(out, "sound_data.s")
+    with open(asm, "w") as fh:
+        fh.write('.section .rodata\n.global sound_data\n.balign 4\nsound_data:\n.incbin "%s"\n.section .note.GNU-stack,"",%%progbits\n'
+                 % os.path.join(out, "sound.bin"))
     objs = [o for o in glob.glob(os.path.join(ROOT, "build/port", region, "obj", "*.o"))
             if not o.endswith(("core_spc700.o", "core_dsp.o", "desktop_main.o"))]
-    source = os.path.join(ROOT, "port/gba/quiet.c")
-    if newer(lib, source, *objs):
-        run("gcc", "-O2", "-std=gnu11", "-fPIC", "-shared", "-Iport/core", "-o", lib, source, *objs)
+    sources = [os.path.join(ROOT, "port", f) for f in (["gba/quiet.c"] if quiet else SOUND)]
+    if newer(lib, os.path.join(ROOT, "port/gba/sound.h"), *sources, *objs):
+        run("gcc", "-O2", "-std=gnu11", "-fPIC", "-shared", "-Iport/core", "-I" + out, "-o", lib, asm, *sources, *objs)
     return lib
 
 
@@ -225,8 +234,11 @@ def main():
     ap.add_argument("--worst", type=int, default=0, help="list the slowest frames of play")
     ap.add_argument("--profile", type=int, default=0, help="list where the time goes, over this many frames")
     ap.add_argument("--logo", metavar="GAME.gba", help="copy the boot logo from this GBA game, for a real GBA")
+    ap.add_argument("--no-sound", action="store_true", help="without the player, to see what it costs")
     ap.add_argument("--slow-cart", action="store_true", help="behave as on a cartridge that is too slow")
     args = ap.parse_args()
+    global quiet
+    quiet = args.no_sound
     if args.script == "game":
         rom = build(args.region, [], args.logo, args.slow_cart)[1]
         to = os.path.join(ROOT, "build/port/gba", "smas-%s.gba" % args.region)

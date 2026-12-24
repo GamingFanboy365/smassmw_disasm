@@ -57,18 +57,21 @@ int main(void)
     cart_speed();
     save_load();
     video_start();
-    REG16(0x102) = 0x80;                /* timer 0: every cycle; timer 1 counts its overflows */
-    REG16(0x106) = 0x84;
+    REG16(0x10a) = 0x80;                /* timer 2: every cycle; timer 3 counts its overflows.  The sound needs timer 0. */
+    REG16(0x10e) = 0x84;
+    sound_start();
     mailbox.magic = 0x534d4153;
     if (snes_init(rom_image, (u32)(rom_end - rom_image), rom_is_pal)) mailbox.done = 2;
     while (!mailbox.done && (pad = next_pad()) >= 0) {
         u32 t0 = clock_now(), k = mailbox.frame & 63;
+        sound_by_game = script[0][1] || control.remote == TEST;
         if (snes_frame((u16)pad, 0)) {
             const char *e = snes_error();
             for (int n = 0; n < 255 && e[n]; n++) mailbox.error[n] = e[n];
             mailbox.done = 3;
             break;
         }
+        if (sound_by_game) sound_frame();
         mailbox.time[k][0] = clock_now() - t0;
         mailbox.time[k][1] = video_show();
         /* The European console makes 50 pictures per second, the GBA 60. */

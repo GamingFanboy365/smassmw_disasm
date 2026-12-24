@@ -1,0 +1,116 @@
+@ The parts of the sound that run most, in fast memory; the PC versions in mixer.c say what they do.
+@ Also the interrupt routine.
+    .section .iwram, "ax", %progbits
+    .arm
+    .balign 4
+
+@ void mix_voice(s32 *to, u32 groups, Channel *c, s32 louder)
+    .global mix_voice
+mix_voice:
+    stmfd sp!, {r4-r11, lr}
+    ldmia r2, {r4-r7}           @ sample, place in it (14 bits of fraction), step, volume
+1:  ldmia r0, {r8-r11}
+    add r7, r7, r3
+    mov r12, r5, lsr #14
+    ldrsb r12, [r4, r12]
+    add r5, r5, r6
+    mov lr, r5, lsr #14
+    mla r8, r7, r12, r8
+    ldrsb lr, [r4, lr]
+    add r5, r5, r6
+    mov r12, r5, lsr #14
+    mla r9, r7, lr, r9
+    ldrsb r12, [r4, r12]
+    add r5, r5, r6
+    mov lr, r5, lsr #14
+    mla r10, r7, r12, r10
+    ldrsb lr, [r4, lr]
+    add r5, r5, r6
+    subs r1, r1, #1
+    mla r11, r7, lr, r11
+    stmia r0!, {r8-r11}
+    bne 1b
+    add r4, r4, r5, lsr #14
+    mov r5, r5, lsl #18
+    mov r5, r5, lsr #18
+    stmia r2, {r4-r7}
+    ldmfd sp!, {r4-r11, lr}
+    bx lr
+
+@ void mix_echo(s32 *with, s16 *from, u32 samples, u32 feedback, u32 volume)
+    .global mix_echo
+mix_echo:
+    stmfd sp!, {r4-r6, lr}
+    ldr r4, [sp, #16]
+1:  ldrsh r5, [r1]
+    ldr r6, [r0]
+    mla r12, r3, r5, r6         @ to be repeated
+    mla lr, r4, r5, r6          @ to be heard
+    mov r12, r12, asr #8
+    mov r5, r12, asr #15
+    cmp r5, r12, asr #31        @ more than 16 bits?
+    movne r5, r12, asr #31
+    eorne r12, r5, #0x7f00
+    eorne r12, r12, #0xff
+    strh r12, [r1], #2
+    str lr, [r0], #4
+    subs r2, r2, #1
+    bne 1b
+    ldmfd sp!, {r4-r6, lr}
+    bx lr
+
+@ s32 mix_out(s8 *to, const s32 *from, u32 groups, s32 rest)
+    .global mix_out
+mix_out:
+    stmfd sp!, {r4-r5, lr}
+    mov r2, r2, lsl #2
+1:  ldr r4, [r1], #4
+    add r4, r4, r3
+    mov r12, r4, asr #14
+    sub r3, r4, r12, lsl #14
+    cmp r12, #127
+    movgt r12, #127
+    cmn r12, #128
+    mvnlt r12, #127
+    strb r12, [r0], #1
+    subs r2, r2, #1
+    bne 1b
+    mov r0, r3
+    ldmfd sp!, {r4-r5, lr}
+    bx lr
+
+@ The BIOS calls this for each interrupt, with r0-r3 and r12 saved and a small stack of its own.
+    .global interrupt
+interrupt:
+    mov r0, #0x04000000
+    ldr r1, [r0, #0x200]        @ wanted; and what has happened
+    and r1, r1, r1, lsr #16
+    add r0, r0, #0x200
+    strh r1, [r0, #2]           @ seen, for the hardware and for the BIOS
+    mov r2, #0x03000000
+    add r2, r2, #0x8000
+    ldrh r3, [r2, #-8]
+    orr r3, r3, r1
+    strh r3, [r2, #-8]
+    tst r1, #1                  @ the vertical blank: must not wait
+    beq 1f
+    stmfd sp!, {r1, lr}
+    bl on_blank
+    ldmfd sp!, {r1, lr}
+1:  tst r1, #4                  @ a line of the picture: time to make sound.  That takes long, so
+    bxeq lr                     @ the vertical blank may interrupt it, and it uses the game's stack.
+    mrs r2, spsr
+    stmfd sp!, {r2, lr}
+    mov r2, #0x1f
+    msr cpsr_c, r2
+    stmfd sp!, {r2, lr}
+    ldr r0, =sound_line
+    mov lr, pc
+    bx r0
+    ldmfd sp!, {r2, lr}
+    mov r2, #0x92
+    msr cpsr_c, r2
+    ldmfd sp!, {r2, lr}
+    msr spsr_cxsf, r2
+    bx lr
+    .ltorg

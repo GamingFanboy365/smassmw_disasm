@@ -28,10 +28,9 @@ typedef struct {
 } Channel;
 enum { SILENT, RELEASE, ATTACK, DECAY, SUSTAIN };
 
-u8 chip_reg[128];
-static Channel channel[8];
+LARGE u8 chip_reg[128];
+LARGE static Channel channel[8];
 static volatile u8 key_on, key_off;     /* since the last look */
-static s32 sum[MOST_GROUPS * 4];
 LARGE static s16 echo[LONGEST];
 static u16 echo_at, echo_length;
 LARGE static s8 heard[2][SAMPLES] __attribute__((aligned(4)));  /* one is played while the other is made */
@@ -166,7 +165,7 @@ static u32 both(u32 left, u32 right)    /* a pair of volumes, 0-256 */
     return (u32)((l < 0 ? -l : l) + (r < 0 ? -r : r));
 }
 
-static void voice(int n, u32 groups)
+static void voice(int n, s32 *sum, u32 groups)
 {
     static const u16 part[MOST_GROUPS + 1] = {0, 16384, 8192, 5461, 4096, 3277, 2731, 2341, 2048, 1820, 1638};
     Channel *c = &channel[n];
@@ -190,10 +189,9 @@ static void voice(int n, u32 groups)
 }
 
 /* ---------------------------------------------------------------- a part of the sound */
-static void echoes(u32 samples)
+static void echoes(s32 *with, u32 samples)
 {
     u32 feedback = chip_reg[FEEDBACK] * 2, volume = both(ECHO_L, ECHO_R) * 128 / chip_reg[MAIN_L];
-    s32 *with = sum;
     while (samples) {
         u32 n = echo_length - echo_at;
         if (n > samples) n = samples;
@@ -207,6 +205,7 @@ static void echoes(u32 samples)
 
 static void mix(s8 *to, u32 groups)
 {
+    s32 sum[MOST_GROUPS * 4];           /* on the stack, which is in the fast memory */
     u32 with_echo = chip_reg[ECHO], delay = chip_reg[ECHO_DELAY] & 15, length = (delay * 2324 + 4) / 8;
     for (u32 k = 0; k < groups * 4; k++) sum[k] = 0;
     if (length > LONGEST) length = LONGEST;
@@ -216,10 +215,10 @@ static void mix(s8 *to, u32 groups)
         echo_at = 0;
     }
     if (length) {
-        for (int n = 0; n < 8; n++) if (with_echo >> n & 1) voice(n, groups);
-        echoes(groups * 4);
+        for (int n = 0; n < 8; n++) if (with_echo >> n & 1) voice(n, sum, groups);
+        echoes(sum, groups * 4);
     } else with_echo = 0;
-    for (int n = 0; n < 8; n++) if (!(with_echo >> n & 1)) voice(n, groups);
+    for (int n = 0; n < 8; n++) if (!(with_echo >> n & 1)) voice(n, sum, groups);
     if (chip_reg[FLAGS] & MUTE) for (u32 k = 0; k < groups * 4; k++) sum[k] = 0;
     rest = mix_out(to, sum, groups, rest);
 }

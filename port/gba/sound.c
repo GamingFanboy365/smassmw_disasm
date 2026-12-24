@@ -4,12 +4,13 @@
 #include "sound.h"
 
 int apu_pal;
-int sound_by_game;                      /* for tests: the time is the game's, not the GBA's */
+int sound_by_game;                      /* see video.h */
 LARGE struct Sound sound;
 LARGE struct Tables table;
 const Block *sample_block;
 volatile u8 sound_in[4];                /* ports: from the game */
 static volatile u8 out[4];              /* and to it */
+#define NOW __asm__ volatile("" ::: "memory")           /* what stands before it is done before what comes after */
 static volatile enum { WAITING, LOADING, PLAYING } state;   /* for an upload; during one; a program runs */
 static volatile u8 busy;                /* the game itself makes a step */
 static u8 from_boot;                    /* the console's boot program waits, not a sound program */
@@ -160,6 +161,7 @@ static void wait_for_upload(int boot)
     from_boot = (u8)boot;
     out[0] = 0xaa;
     out[1] = 0xbb;
+    NOW;
     state = WAITING;
 }
 
@@ -184,6 +186,7 @@ static void upload_done(void)
         second_half(sound.held_time, 1);
     }
     mixer_uploaded();
+    NOW;
     state = PLAYING;
 }
 
@@ -222,15 +225,15 @@ void apu_write(u32 port, u32 v)
     sound_in[port] = (u8)v;
     if (state == PLAYING) {
         if (port != 1 || (v != 0xff && v != 0xf0)) return;
-        busy = 1;                               /* the games do nothing but wait for this one: don't let them */
+        busy = 1; NOW;                          /* the games do nothing but wait for this one: don't let them */
         for (int k = 0; k < 64 && state == PLAYING; k++) sound_step(1);
-        busy = 0;
+        NOW; busy = 0;
         return;
     }
     if (byte_due && port == 1) { receive(v); byte_due = 0; }
-    if (port != 0) return;
+    if (port != 0 || (state == WAITING && v != 0xcc)) return;
     out[0] = (u8)v;
-    if (state == WAITING) { if (v == 0xcc) next_block(); }
+    if (state == WAITING) next_block();
     else if (v == (received & 255)) byte_due = 1;       /* bytes have numbers; any other is a command */
     else next_block();
 }
@@ -266,16 +269,13 @@ void sound_picture_step(void)
     sound_step(1);
 }
 
-/* For tests: the steps of one frame of the game, at its first use of the sound CPU in that frame. */
-void apu_run(u64 master_cycles)
+/* For tests: what the programs do in one frame of the game. */
+void sound_frame(void)
 {
-    static u64 next;
     static u32 rest;
-    u32 frame = apu_pal ? 312 * 1364 : 262 * 1364, step = apu_pal ? 42563 : 42955;
-    if (!sound_by_game || master_cycles < next) return;
-    if (master_cycles > next + 8 * frame) next = master_cycles;
-    for (; next <= master_cycles; next += frame)
-        for (rest += frame; rest >= step; rest -= step) sound_step(1);
+    u32 step = apu_pal ? 42563 : 42955;         /* 2 ms */
+    for (rest += (apu_pal ? 312 : 262) * 1364; rest >= step; rest -= step) sound_step(1);
 }
 
+void apu_run(u64 t) { (void)t; }        /* nobody has to tell it the time */
 void apu_run_to(u64 t) { (void)t; }
