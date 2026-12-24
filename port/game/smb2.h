@@ -19,7 +19,7 @@ static inline u32 table_word(const u8 *t) { return t[0] | (u32)t[1] << 8; }
 /* What the original leaves in the Y register and in the carry flag.  Often some code that comes much later
  * goes on with them: a subtraction that does not set the carry first is off by one then, and
  * jumps through a table save Y in $0D.  So routines that matter note both here. */
-extern struct Left { u32 x, y, carry; } left;                /* x: only in smb2_player.c */
+extern struct Left { u32 x, y, carry; } left;                /* x: only where it says so */
 
 /* The player and the nine objects share their tables.  "Body" 0 is the player, object n is body n + 1. */
 #define body_x_page(b)       V(0x0014 + (b))
@@ -143,4 +143,7 @@ void smb2_stop_player_at_wall(void);
 
 /* smb2_player.c */
 void smb2_update_player(Cpu *c);
+
+/* smb2_scroll.c */
+void smb2_scroll_sideways(Cpu *c);
 #endif

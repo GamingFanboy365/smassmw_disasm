@@ -269,8 +269,7 @@ static void follow_sideways(Cpu *c)
 {
     scroll_x = V(0x04FB) ? V(0x04FB) : (u8)(body_x(0) - 0x78 - camera_x);
     left.y = V(0x04FB);
-    if (scroll_x) smb2_call_far(c, AT_SMB2_UpdateHorizScroll, 0, 0);
-    else V(0x051E) = V(0x0265) = V(0x073A) = 0;
+    smb2_scroll_sideways(c);
 }
 
 static void horizontal_frame(Cpu *c)
