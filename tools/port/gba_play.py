@@ -5,7 +5,7 @@
 
 The other tests wait for each picture of the game.  This one looks at every picture that the GBA shows, and
 reports flicker (one that differs from both the one before and the one after, which are the same), the speed
-while playing, and whether a save survives switching off.
+while playing, whether the game hangs, and whether a save survives switching off.
 """
 
 import argparse
@@ -89,6 +89,10 @@ def play(region, name, save=None, folder=None):
         p.hold(RIGHT | B, 40)
         p.hold(RIGHT | B | A, 22)
     speed = p.frames() - n, p.f - f
+    n = p.frames()
+    p.hold(0, 300)
+    if p.frames() == n:
+        print("  THE GAME HANGS")
     if game != wanted:
         print("  NOT %s but game %d" % (name, game))
     print("%s: %d pictures, %d flicker%s" % (region, p.f, len(p.flicker), "  " + str(p.flicker[:8]) if p.flicker else ""))

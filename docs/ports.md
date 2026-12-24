@@ -320,7 +320,7 @@ arguments, named variables and comments.
 * ***Super Mario World*: the 114 routines that take the most time are done:** the player, the camera, the status bar, common
   sprites and what all sprites share, the world map, unpacking graphics and building a level. Most rare sprites, boss logic,
   swimming, climbing, the balloon and the goal are still generated.
-* ***Super Mario Bros. 3*: the 87 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
+* ***Super Mario Bros. 3*: the 89 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
   bar, what all objects share, the player on the map, unpacking a level and the vertical blank. Each enemy's own code, the level objects, special
   states of the player and loading new graphics are still generated.
 

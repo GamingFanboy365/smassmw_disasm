@@ -315,6 +315,89 @@ static void draw_trail(Cpu *c, u32 n)
     c->X = this_slot;
 }
 
+/* ---------------------------------------------------------------- two faint pictures behind a moving object */
+
+/* Where it was, in two bytes each: X and Y, each low and high. */
+#define TWO_AGO              0x1C53A
+#define ONE_AGO              0x1C532
+#define image_part(from, n, k) V((from) + 0x10 * (k) + (n))
+#define image_time(n)        V(0x1C572 + (n))
+#define image_turn(n)        V(0x1C57A + (n))
+#define IS_BOO(k)            ((k) == 0x2F)
+
+static void record_images(u32 n)
+{
+    u32 o = OBJECT(n);
+    if (--image_time(n) < 0x80) return;
+    for (u32 k = 0; k < 4; k++) image_part(TWO_AGO, n, k) = image_part(ONE_AGO, n, k);
+    image_part(ONE_AGO, n, 0) = object_x(o);
+    image_part(ONE_AGO, n, 1) = object_x_page(o);
+    image_part(ONE_AGO, n, 2) = object_y(o);
+    image_part(ONE_AGO, n, 3) = object_y_page(o);
+    image_time(n) = IS_BOO(kind(n)) ? 5 : 4;
+}
+
+/* One sprite of 16 x 16 pixels. */
+static void draw_image(Cpu *c, u32 at, u32 x, u32 y, u32 tile, u32 look)
+{
+    Sprite *s = sprite_at(at);
+    x = (x - scroll_x) & 0xFFFF;
+    y = (y - scroll_y) & 0xFFFF;
+    scratch(0x0A) = (u8)tile;
+    scratch(0x0B) = (u8)look;
+    set_word(0x0C, x);
+    set_word(0x0E, y);
+    *s = (Sprite){(u8)x, (u8)(y >= OFF_SCREEN_Y ? OFF_SCREEN_Y : y), (u8)tile, (u8)look};
+    c->A = *bits_of(at) = 2 | (x > 0xFF);
+    c->CF = 0;
+    c->Y = at >> 2 & 0xFF;
+}
+
+/* Tiles and looks: $00 and $02 for the object, $01 and $03 for the pictures behind it. */
+static void draw_images(Cpu *c, u32 n, int behind)
+{
+    u32 at = first_sprite(n), t = image_time(n), from;
+    if (behind && t != 1 && t != 3) {
+        from = TWO_AGO + n;
+        draw_image(c, at + 8, split_word(from, from + 0x10), split_word(from + 0x20, from + 0x30), scratch(1), scratch(3));
+    }
+    if (behind && t != 2 && t != 5) {
+        from = ONE_AGO + n;
+        draw_image(c, at + 4, split_word(from, from + 0x10), split_word(from + 0x20, from + 0x30), scratch(1), scratch(3));
+    }
+    draw_image(c, at, object_x_place(OBJECT(n)), object_y_place(OBJECT(n)), scratch(0), scratch(2));
+}
+
+static void draw_boo(Cpu *c, u32 n)
+{
+    u32 k;
+    for (k = 0; k < 4; k++) sprite_at(first_sprite(n))[k].y = OFF_SCREEN_Y;
+    scratch(2) = scratch(3) = (object_facing(n) ? MIRRORED : 0) | 0x2A;
+    scratch(0) = 0xAC;
+    if (state(n) == KILLED) scratch(2) = 0xAA;
+    else if (picture(n)) {
+        scratch(0) = 0xAE;
+        scratch(1) = 0x84;
+    }
+    draw_images(c, n, state(n) != KILLED && picture(n));
+}
+
+static void draw_with_images(Cpu *c, u32 n)
+{
+    u32 k = kind(n), turns = image_turn(n);
+    if (!turns) {
+        record_images(n);
+        turns = k == 0x51 || k == 0x5E || k == 0x5F || k == 0x60;
+    }
+    if (turns) image_turn(n) ^= 1;              /* these go on only in every second frame */
+    if (IS_BOO(k)) { draw_boo(c, n); return; }
+    scratch(0) = picture(n) ? 0x88 : 0x8A;
+    scratch(1) = 0x8C;
+    scratch(2) = (frame & 0x0E) | 0x20;         /* all colours in turn */
+    scratch(3) = scratch(2) | (picture(n) ? 0 : 0xC0);
+    draw_images(c, n, 1);
+}
+
 /* ================================================================ glue */
 
 ROUTINE(SMB3_Obj9D_DrawSegments, RTS, 15500)
@@ -326,6 +409,8 @@ ROUTINE(SMB3_Obj9D_DrawSegments, RTS, 15500)
     return AT_SMB3_ObjInteractPlayerIf4D3;
 }
 
+ROUTINE(SMB3_ObjDrawWithAfterimages, RTL, 4000) { draw_with_images(c, c->X); return DONE; }
+ROUTINE(SMB3_Obj2F_DrawOverlay, RTL, 2350) { draw_boo(c, c->X); return DONE; }
 ROUTINE(SMB3_RotPlankDraw, RTS, 13250) { draw_plank(c, c->X); return DONE; }
 ROUTINE(SMB3_WorldBossWrite24x16Sprites, RTS, 2350) { draw_boss(c, c->X); return DONE; }
 /* A few callers have another data bank, and the original then takes places from a table that isn't one. */

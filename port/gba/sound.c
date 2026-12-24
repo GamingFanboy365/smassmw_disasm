@@ -11,7 +11,10 @@ const Block *sample_block;
 volatile u8 sound_in[4];                /* ports: from the game */
 static volatile u8 out[4];              /* and to it */
 #define NOW __asm__ volatile("" ::: "memory")           /* what stands before it is done before what comes after */
-static volatile enum { WAITING, LOADING, PLAYING } state;   /* for an upload; during one; a program runs */
+/* For an upload; during one; it is over, but the game hasn't seen the last answer yet; a program runs.
+ * ANSWERED is short.  Without it an interrupt could put the program's own answer into port 0 first, and
+ * the game would wait for the other one forever. */
+static volatile enum { WAITING, LOADING, ANSWERED, PLAYING } state;
 static volatile u8 busy;                /* the game itself makes a step */
 static u8 from_boot;                    /* the console's boot program waits, not a sound program */
 
@@ -187,7 +190,7 @@ static void upload_done(void)
     }
     mixer_uploaded();
     NOW;
-    state = PLAYING;
+    state = ANSWERED;
 }
 
 void sound_step(u32 time)
@@ -223,6 +226,7 @@ static void next_block(void)
 void apu_write(u32 port, u32 v)
 {
     sound_in[port] = (u8)v;
+    if (state == ANSWERED) state = PLAYING;
     if (state == PLAYING) {
         if (port != 1 || (v != 0xff && v != 0xf0)) return;
         busy = 1; NOW;                          /* the games do nothing but wait for this one: don't let them */
@@ -241,7 +245,12 @@ void apu_write(u32 port, u32 v)
     else next_block();
 }
 
-u32 apu_read(u32 port) { return out[port]; }
+u32 apu_read(u32 port)
+{
+    u32 v = out[port];
+    if (state == ANSWERED && port == 0) { NOW; state = PLAYING; }
+    return v;
+}
 
 /* All bytes of a block in one go, with the same result as one at a time.  For readable C in port/game. */
 void apu_block(const u8 *from, u32 bytes)

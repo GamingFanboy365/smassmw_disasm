@@ -68,6 +68,8 @@ class Listen:
             for port, v in ((2, to[0]), (3, to[1]), (1, int(n != 0)), (0, number)):
                 self.give(port, v)
                 self.gba.apu_write(port, v)
+            if self.gba.apu_read(0) != number:
+                raise SystemExit("%s: the answer to an upload got lost, the game would hang" % name)
             if not n:
                 break
             for k in range(n):

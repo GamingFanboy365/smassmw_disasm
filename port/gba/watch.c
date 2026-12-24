@@ -49,6 +49,8 @@ void set_port(int port, int v) { sound_in[port] = (u8)v; }
 static void give(u32 port, u32 v, u32 answer) { (void)answer; apu_write(port, v); }
 #endif
 
+int lost_answers;                       /* the game would wait forever */
+
 /* An upload as the games do it.  A block that was split is given in one piece. */
 void upload(const unsigned char *p)
 {
@@ -59,6 +61,10 @@ void upload(const unsigned char *p)
         give(3, p[3], 0);
         give(1, n != 0, 0);
         give(0, number, number);
+#ifndef ORIGINAL                        /* interrupts at the worst moment: before the game sees the answer */
+        for (u32 k = 0; k < 64; k++) sound_step(1);
+        lost_answers += apu_read(0) != number;
+#endif
         p += 4;
 #ifndef ORIGINAL                        /* readable C gives whole blocks: do that every other time */
         static u32 turn;
