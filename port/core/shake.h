@@ -110,7 +110,7 @@ static void shake(const Routine *r)
         num_owed = waiting;
         h->tried++;
         if (!ok || cpu.pc != want.pc || cpu.S != want.S) {
-            if (!h->wrong++) { h->where = ~0u; snprintf(h->error, sizeof h->error, "%.60s%s", failed ? error : "does not come back", changes); }
+            if (!h->wrong++) { h->where = ~0u; snprintf(h->error, sizeof h->error, "%.36s%.199s", failed ? error : "does not come back", changes); }
             failed = 0; error[0] = 0;
             continue;
         }

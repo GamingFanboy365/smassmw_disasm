@@ -589,9 +589,12 @@ int hand_check;
 /* The checker runs the generated form of routines that ask the sound chip through sound_reply(). */
 #define ASKS_SOUND(off) (hand_check && (off) >= 0x2140 && (off) < 0x2144)
 
-COLD static void hardware_while_calling(u32 a)
+/* Fails, except where nothing answers. */
+COLD static u32 hardware_while_calling(u32 a)
 {
+    if ((a < 0x2100 || a >= 0x2200) && (a < 0x4000 || a >= 0x4400)) return open_bus;
     if (!failed) fail("code called by hand-written code used $%04X", a);
+    return 0;
 }
 
 u32 mem_read(u32 a)
@@ -604,10 +607,10 @@ u32 mem_read(u32 a)
         v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
-        else if ((off < 0x2100 || off >= 0x2200) && (off < 0x4000 || off >= 0x4400)) v = open_bus;
-        else if (calling && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
-        else if (off < 0x2200) v = bbus_read(off & 255);
-        else v = cpu_read(off);
+        else if (calling && !ASKS_SOUND(off)) v = hardware_while_calling(off);
+        else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
+        else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
+        else v = open_bus;
     } else if (bank >= 0x70) v = sram[off & 0x1fff];
     else v = open_bus;
     return open_bus = (u8)v;
@@ -621,10 +624,9 @@ void mem_write(u32 a, u32 v)
     else if (off >= 0x8000) return;
     else if (bank < 0x40) {
         if (off < 0x2000) wram[off] = (u8)v;
-        else if ((off < 0x2100 || off >= 0x2200) && (off < 0x4000 || off >= 0x4400)) return;
         else if (calling) hardware_while_calling(off);
-        else if (off < 0x2200) bbus_write(off & 255, v);
-        else cpu_write(off, v);
+        else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
+        else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
     } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
 }
 
