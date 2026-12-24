@@ -853,6 +853,30 @@ static u32 pass_time(Cpu *c, u32 turn, u32 most)
     return most - n;
 }
 
+/* For hand-written interrupts, see port/game/game.h. */
+COLD void wait_for_gap(Cpu *c)
+{
+    enum { LOOK = 40 };                         /* the games notice it a bit later */
+    if (c->cyc - line_start < HPOS(274)) c->cyc = line_start + HPOS(274) + LOOK;
+}
+COLD void next_gap(Cpu *c)
+{
+    draw_until(line + 1);
+    c->cyc = line_start + line_length();
+    c->cyc += HPOS(274) + 40;
+}
+
+/* A loop that asks $4212 again and again until the line's dots are over, `asks` cycles into each turn: passes the turns
+ * that find nothing. */
+COLD void skip_turns(Cpu *c, u32 asks, u32 turn)
+{
+    u32 at = (u32)(c->cyc - line_start) + asks, turns;
+    if (c->cyc >= c->next || at < HPOS(1) || at >= HPOS(274)) return;
+    turns = (HPOS(274) - at + turn - 1) / turn;
+    if (turns * turn >= c->next - c->cyc) turns = (u32)(c->next - c->cyc - 1) / turn;       /* something is due before */
+    c->cyc += turns * turn;
+}
+
 #ifdef PORT_GBA
 /* Generated code asks here at the end of a line whether the main loop has to do something before it
  * goes on at `pc`.  Mostly nothing happens but the next line. */
@@ -1047,6 +1071,7 @@ static void check_hand(const Routine *r)
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
     u32 wmadd = io.wmadd;                       /* writes to work RAM through $2180 go on from there */
+    u8 irq_flag = io.irq_flag;                  /* reading clears it */
     memcpy(before, wram, 0x20000); memcpy(before + 0x20000, sram, 0x2000);
     cpu.next = ~(u64)0;
     called_cycles = 0;
@@ -1091,6 +1116,7 @@ static void check_hand(const Routine *r)
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
     cpu = start;
     io.wmadd = wmadd;
+    io.irq_flag = irq_flag;
     if (hand_check == 1) ppu_read(0x3f, is_pal);
     cpu.next = ~(u64)0;
     first_time = outer_first;

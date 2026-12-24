@@ -28,12 +28,54 @@ static int changed, set_changed;
 RegSet reg_sets[SETS] __attribute__((aligned(4)));
 u32 num_sets;
 
+/* ---------------------------------------------------------------- copies that change nothing
+ * The games send the same tiles from the cartridge again and again.  These are the last such copies whose bytes are still all
+ * there, so that the same one need not even be compared.  No two of them touch the same place in video memory. */
+enum { COPIES = 64 };
+static struct Copy { const u8 *from; u32 to; } copies[COPIES] __attribute__((section(".ewram")));   /* to: bytes << 16 | place; 0: none */
+static u32 copies_in[64] __attribute__((section(".ewram")));     /* for each KB of video memory: bit k if number k or k + 32 may be there */
+#define THUMB __attribute__((noinline, target("thumb"), section(".cold")))       /* faster from the cartridge */
+
+/* These bytes change, or belong to another copy now. */
+THUMB static void forget_copies(u32 a, u32 bytes)
+{
+    for (u32 page = a >> 10; page <= (a + bytes - 1) >> 10; page++) {
+        u32 left = copies_in[page], stay = left;
+        for (u32 k = 0; left; left >>= 1, k++) {
+            int here = 0;
+            if (!(left & 1)) continue;
+            for (struct Copy *c = copies + k; c < copies + COPIES; c += 32) {
+                u32 to = c->to & 0xffff, end = to + (c->to >> 16);
+                if (a < end && to < a + bytes) c->to = 0;
+                else here |= to >> 10 <= page && end > page << 10;
+            }
+            if (!here) stay &= ~(1u << k);
+        }
+        copies_in[page] = stay;
+    }
+}
+
+/* A copy to this place, that is not the remembered one. */
+THUMB static void other_copy(struct Copy *c, const u8 *from, u32 a, u32 bytes)
+{
+    if (!bytes) return;
+    if (a + bytes > 0x10000) { forget_copies(0, 0x10000); return; }
+    forget_copies(a, bytes);
+    if ((u32)from < 0x08000000 || bytes > 0x8000) return;       /* not from the cartridge */
+    c->from = from;
+    c->to = bytes << 16 | a;
+    for (u32 page = a >> 10; page <= (a + bytes - 1) >> 10; page++) copies_in[page] |= 1u << ((c - copies) & 31);
+}
+
+static inline u32 has_copies(u32 a) { return copies_in[a >> 10 & 63]; }
+
 void all_vram_new(void) { memset(vram_new, 0xff, sizeof vram_new); }
 
 COLD void ppu_reset(void)
 {
     memset(&ppu, 0, sizeof ppu);
     memset(vram, 0, sizeof vram);
+    memset(copies, 0, sizeof copies);
     memset(&now, 0, sizeof now);
     ppu.reg[0] = 0x80;
     num_kept = num_sets = 0;
@@ -127,6 +169,7 @@ static void vram_prefetch(void)
 static void vram_store(u32 a, u32 v)
 {
     if (vram[a] == v) return;
+    if (has_copies(a)) forget_copies(a, 1);
     vram[a] = (u8)v;
     vram_new[a >> 10] |= 1u << (a >> 5 & 31);
 }
@@ -197,10 +240,15 @@ void ppu_dma_vram(const u8 *src, u32 bytes)
         for (; bytes; bytes -= 2, src += 2) { ppu_write(0x18, src[0]); ppu_write(0x19, src[1]); }
         return;
     }
-    u32 a = r.vmadd;
+    u32 a = r.vmadd, to = a * 2 & 0xffff;
     const u16 *from = (const u16 *)src;
     u32 n = bytes / 2;
-    /* The games copy the same tiles again and again: 16 bytes at a time are looked at first. */
+    struct Copy *copy = &copies[(a >> 4 ^ a >> 9) & (COPIES - 1)];
+    if ((u32)src >= 0x08000000 && bytes - 1 < 0x8000 && copy->to == (bytes << 16 | to)) {
+        if (copy->from == src) { r.vmadd = (u16)(a + n); return; }
+        copy->from = src;
+    } else if ((u32)src >= 0x08000000 || bytes > 0x400 || has_copies(to) || has_copies(to + bytes - 1)) other_copy(copy, src, to, bytes);
+    /* Of others, 16 bytes at a time are looked at first. */
     if (!(((u32)src | a * 2) & 3) && !(a & 7) && (a & 0x7fff) + n <= 0x8000)
         for (; n >= 8; n -= 8, a += 8, from += 8) {
             const u32 *f = (const u32 *)from;

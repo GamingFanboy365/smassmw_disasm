@@ -35,6 +35,7 @@ from tools.port.hand import Checked, needs
 from tools.port.live import names
 
 PREFIX = "SMB3_"
+SHARED = ("IRQ", "NMI")            # routines of all games whose hand-written version is for this one
 SHIELD = 0x553                      # the star: keeps the player alive
 # $C4: the player's place in the list of sprites is always $50.
 # $55: a vertical level has 15 pages, and the block below the player may be on the next one.
@@ -99,7 +100,7 @@ class Test:
         self.run = Checked(region)
         lib = self.lib = self.run.port.lib
         self.keep, self.region = [], region
-        self.need = {n: r for n, r in needs(region).items() if n.startswith(PREFIX)}
+        self.need = {n: r for n, r in needs(region).items() if n.startswith(PREFIX) or n in SHARED}
         count = C.c_uint.in_dll(lib, "num_routines").value
         from tools.port.hand import Routine
         self.ids = {}
@@ -288,7 +289,7 @@ def main():
     for name, need in test.need.items():
         t, s = total.get(name), shaken.get(name)
         if not t:
-            never.append(name[5:])
+            never.append(name.replace(PREFIX, ""))
             continue
         lost = ["".join(x for x in names(m & 255) if x in need.strip("-")) + (" other" if m & 256 else "")
                 for m in (t[2], s[2] if s else 0)]
@@ -296,7 +297,7 @@ def main():
         bad += bool(wrong)
         if wrong or not args.quiet:
             print("%-38s %8d calls, time %5d  %s%s" % (
-                name[5:], t[0], t[3] // t[0],
+                name.replace(PREFIX, ""), t[0], t[3] // t[0],
                 "ok" if not (t[1] or lost[0]) else "WRONG %d %s %s" % (t[1], t[4] or "", "registers " + lost[0] if lost[0] else ""),
                 "" if not s else ", %d changed states%s" % (s[0], " ok" if not (s[1] or lost[1]) else
                                                              " WRONG %d %s%s" % (s[1], "registers %s " % lost[1] if lost[1] else "", s[3]))))
