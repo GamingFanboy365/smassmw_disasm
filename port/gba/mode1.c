@@ -40,7 +40,6 @@ static u32 due[3], needed[3];           /* rows to convert, rows on the screen: 
 
 static struct LineTable line_tables[2] EWRAM;
 static struct LineTable *next;          /* the one that is not on the screen */
-static const struct LineTable *rest;     /* where the backdrop and the windows for it are */
 static int wide;                        /* the picture needs struct Effects */
 u16 colours[384] EWRAM;
 u32 sprite_list[128][2];
@@ -278,14 +277,14 @@ u32 list_sprites(void)
     static const u8 sizes[8][2] = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}, {2, 3}, {2, 2}};
     const u8 *size = sizes[frame_reg[1] >> 5];
     u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, seen = 0, blend = blend_sprites ? 0x400 : 0;
-    int most = -(8 << (size[0] > size[1] ? size[0] : size[1]));
+    int most = -(8 << (size[0] > size[1] ? size[0] : size[1])), end = view.rows ? 224 : ROWS;
     for (u32 k = 0; k < 128; k++) {
         u32 n = (first + k) & 127, high = (u32)ppu.oam[0x200 + n / 4] >> (n & 3) * 2;
         const u8 *o = ppu.oam + n * 4;
         u32 *to = sprite_list[k];
         int y = o[1] - view.top;
         if (y >= 240 - view.top) y -= 256;
-        if (y >= ROWS || y <= most) { to[0] = 0x200; continue; }
+        if (y >= end || y <= most) { to[0] = 0x200; continue; }
         u32 s = size[high >> 1 & 1];
         int x = o[0] - (int)(high & 1) * 256 - view.left, wide = 8 << s;
         if (y <= -wide || x >= COLUMNS || x <= -wide) { to[0] = 0x200; continue; }
@@ -362,7 +361,7 @@ static inline void fill(void *to, const void *from, int num)
 /* A number for everything that the colours and windows of the lines depend on. */
 COLD static u32 mark_lines(void)
 {
-    const u32 *v = (const u32 *)&view, also[] = {*(u16 *)ppu.cgram, lit, (u32)wide, plan_number, frame_reg[6]};
+    const u32 *v = (const u32 *)&view, also[] = {*(u16 *)ppu.cgram, lit, (u32)affine, (u32)wide, plan_number, frame_reg[6]};
     u32 mark = 1;
 #define ADD(x) mark = (mark ^ (x)) * 0x01000193u, mark ^= mark >> 15
     for (u32 k = 0; k < sizeof view / 4; k++) ADD(v[k]);
@@ -406,6 +405,7 @@ ALONE static int lines(void)
             if (stop > view.bar_rows) stop = view.bar_rows;
             if (stop > place_from[bar->place + 1] - view.bar_from) stop = place_from[bar->place + 1] - view.bar_from;
         }
+        if (affine) now.control[2] = (u16)affine_control(l->set);
         /* The layers: a new row of tiles begins at another line in each of them. */
         for (int a = y; a < stop; a = next_y) {
             next_y = stop;
@@ -643,7 +643,6 @@ COLD int prepare_mode1(int new_light)
     all_new = vram_new[0] == ~0u && vram_new[63] == ~0u;
     if (all_new) memset(row_at, NO_ROW, sizeof row_at);
     struct Made was = made[next == line_tables];
-    if (affine) was.mark = 0;
     made[next_table() - line_tables] = was;
     ready.num = ready.words = 0;
     too_many = affine && !affine_pieces(0);
@@ -662,7 +661,6 @@ COLD int prepare_mode1(int new_light)
     if (wide == 2) wide = 0;
     if (!lines()) lines();
     water();
-    rest = affine ? affine_lines(next) : next;
     new_map_pieces();
     if (too_many) return MUST_WAIT;
     memset(vram_new, 0, sizeof vram_new);       /* from now on it is about the next picture */
@@ -684,13 +682,13 @@ COLD void show_mode1(int lit)
     if (!lit) return;
 
     u32 shown = (layers.bg[0] < 3) | (layers.bg[1] < 3) << 1 | (layers.bg[2] < 3) << 2 | (layers.bg[3] < 3) << 3 | 16;
-    if (affine) shown |= 4, show_affine(next);
-    else every_line(0, next->line, 0x04000008, 6);
-    if (wide) every_line(1, rest->effects, 0x04000040, 6);
+    if (affine) shown |= 4, show_affine();
+    every_line(0, next->line, 0x04000008, 6);
+    if (wide) every_line(1, next->effects, 0x04000040, 6);
     else {
         for (u32 n = 1; n < 6; n++) ((volatile u32 *)0x04000040)[n] = ((u32 *)&still)[n];
-        every_line(1, rest->window, 0x04000040, 0);
+        every_line(1, next->window, 0x04000040, 0);
     }
-    every_line(3, rest->backdrop, 0x05000000, 0);
+    every_line(3, next->backdrop, 0x05000000, 0);
     REG16(0) = (u16)((affine ? 1 : 0) | shown << 8 | (wide ? 0x6000 : (still.in & still.out & (shown | 32)) != (shown | 32) ? 0x2000 : 0));
 }

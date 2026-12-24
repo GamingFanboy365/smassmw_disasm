@@ -507,12 +507,17 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
 * **Size.** The GBA shows 240 x 160 pixels of the console's 256 x 224, unscaled: columns 8 to 247, and 160 rows that move with the
   player (`port/gba/view.c`). The status bar is lifted out and stays at the top. In *Super Mario Bros. 3* it is at the bottom, and in *2* the hearts stay in the corner. Menus, the pause box, castle texts and
   endings have fixed views in which every text line can be read. Outside of them, up to 64 rows are always out of sight.
+* **The title** is shown whole. 8 columns at each side, 12 rows at the top and 5 at the bottom are cut off, and 47 of the other 207 rows
+  are left out: the ones most like the row above. The line with the copyright keeps all of its rows. The layers skip rows by scrolling, and
+  each of the logo's sprites gets a copy of its tiles without them (`port/gba/menu.c`). `tools.port.gba_title` compares every picture of it
+  with the same rows of the desktop build: all 1,697 (USA) and 1,702 (EUR) are identical.
 * **Layers.** The console can put single tiles of a layer in front of another layer, or behind it. The GBA can't, so its fourth layer
   shows the tiles of one layer that belong elsewhere.
 * **Line by line.** Scrolling, the sky's colours and the round windows change on every line, as on the console.
 * **Mixing.** The GBA has one mix of layers at a time, the console two and a fixed colour. `port/gba/plan.c` looks for the arrangement that
   comes closest, and keeps it until something changes.
 * **Mode 7.** Some bosses of *Super Mario World* are drawn on a layer that turns and scales. The GBA has such a layer too (`port/gba/affine.c`).
+  It goes from line to line by itself, which can put a dot at an edge up to an eighth of a dot beside its place.
 * **Handing over.** While a picture is on the screen, the next one is prepared in memory. The interrupt at the end of the picture puts it up, so the
   game never has to wait for that moment.
 

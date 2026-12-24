@@ -3,37 +3,40 @@
 #include "video.h"
 
 #define V(a) wram[a]
-View view = {32, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+View view = {.top = 32, .left = 8};
+
+/* The title is shown whole: rows 12 to 218 without the 47 that are missed least, being most like the one above.
+ * None is taken out of the last line of text, and the others are spread evenly enough to keep everyone in shape. */
+static const u8 *title_rows(void)
+{
+    static const u8 left_out[] = {14, 16, 22, 25, 29, 33, 39, 41, 47, 51, 54, 58, 64, 67, 73, 76, 80, 84, 89, 94, 97, 99, 104, 109,
+        111, 115, 119, 124, 127, 133, 138, 140, 146, 148, 152, 156, 162, 164, 169, 174, 177, 183, 186, 189, 193, 198, 200, 0};
+    static u8 rows[ROWS] __attribute__((section(".ewram")));
+    if (!rows[0]) for (int y = 0, row = 12, k = 0; y < ROWS; row++) if (row == left_out[k]) k++; else rows[y++] = (u8)row;
+    return rows;
+}
 
 /* The logo, the title and the game selection. */
 static void view_menus(void)
 {
     enum { TITLE, INIT_SELECT, COIN = 39 };
-    enum { TITLE_TOP = 12, TITLE_BOTTOM = 60 };     /* the names; the characters and the floor */
-    enum { HEADING = 12, BOXES = 60 };              /* "SELECT GAME"; a box with its text, a file window */
+    enum { HEADING = 12, BOXES = 60, SPEED = 2 };   /* "SELECT GAME"; a box with its text, a file window */
     static u32 time;
-    int state = V(0xE0), step = V(0xE1), want, speed;
+    int state = V(0xE0), step = V(0xE1);
 
     view.bar_rows = 0;
     if (state == TITLE) {
         if (step < 4) { view.top = COIN; return; }
-        if (step == 4) { view.top = TITLE_TOP; return; }
-        if (step >= 0x1E) return;                   /* Start was pressed */
-        /* With the lights on, slowly down and up again. */
-        time = (step >= 0x0A && step <= 0x0C) || step >= 0x1B ? time + 1 : 0;
-        want = time % 700 < 200 ? TITLE_TOP : TITLE_BOTTOM;
-        if (time % 700 >= 500) want = TITLE_TOP;
-        speed = time ? time % 3 == 0 : 2;
-    } else {
-        if (state == INIT_SELECT || !step) { view.top = HEADING; time = 0; return; }
-        /* The heading for a moment, or until a button does something. */
-        if (V(0x0216) || V(0x0217) || V(0x021A) || V(0x0220)) time = 60;
-        if (time < 60) { time++; return; }
-        want = BOXES;
-        speed = 2;
+        if (step < 5) return;
+        view.top = 0;
+        view.rows = title_rows();
+        return;
     }
-    if (view.top < want) view.top = view.top + speed < want ? view.top + speed : want;
-    if (view.top > want) view.top = view.top - speed > want ? view.top - speed : want;
+    if (state == INIT_SELECT || !step) { view.top = HEADING; time = 0; return; }
+    /* The heading for a moment, or until a button does something. */
+    if (V(0x0216) || V(0x0217) || V(0x021A) || V(0x0220)) time = 60;
+    if (time < 60) { time++; return; }
+    view.top = view.top + SPEED < BOXES ? view.top + SPEED : BOXES;
 }
 
 /* Super Mario Bros. and The Lost Levels. */
@@ -205,6 +208,7 @@ void choose_view(void)
     int bright = frame_reg[0] & 0x80 ? 0 : frame_reg[0] & 15;
     u32 game = wram[0x1ff00];
     view.left = 8;
+    view.rows = 0;
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = 0;
     dark |= !bright;
     if (game > 4) view.bar_rows = 0;    /* view_smb1() keeps it for a while */

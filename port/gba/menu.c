@@ -129,9 +129,10 @@ static void find_layout(void)
     now.screens1 = parts(reg[7], l->v[0]);
     if (shown & 2) {
         const u32 *m = (const u32 *)(vram + now.map2);
-        u32 most = 0;
+        static u32 most, map;
         now.screens2 = 1;               /* they only use this one */
-        for (u32 k = 0; k < 512; k++) {
+        if (map != now.map2 || vram_new[now.map2 >> 10] | vram_new[now.map2 >> 10 | 1]) map = now.map2, most = 0;
+        for (u32 k = most ? 512 : 0; k < 512; k++) {
             u32 a = m[k] & 0x3ff, b = m[k] >> 16 & 0x3ff;
             if (a > most) most = a;
             if (b > most) most = b;
@@ -172,7 +173,8 @@ static void lines(void)
     u32 control1 = 2 | 0x80 | layout.map1 >> 3 | (frame_reg[7] & 3u) << 14;
     u32 control2 = (front2 ? 0 : 3) | (layout.tiles2 >> 14) << 2 | layout.map2 >> 3 | (frame_reg[8] & 3u) << 14;
     for (int y = 0; y < ROWS; y++) {
-        const LineRegs *l = line_regs(y + view.top);
+        int row = view.rows ? view.rows[y] : y + view.top;
+        const LineRegs *l = line_regs(row);
         u32 *s = table->line[y].scroll;
         if (l != was) {
             u32 left = (u32)view.left, down = (u32)view.top + 1;
@@ -184,21 +186,63 @@ static void lines(void)
         s[0] = s[3] = 0;
         table->line[y].control[1] = (u16)control1;
         table->line[y].control[2] = (u16)control2;
-        s[1] = scroll1;
-        s[2] = scroll2;
+        u32 more = view.rows ? (u32)(row - y) << 16 : 0;        /* the GBA ignores what gets too large */
+        s[1] = scroll1 + more;
+        s[2] = scroll2 + more;
         table->backdrop[y] = (u16)colour;
+    }
+}
+
+/* Some rows are left out: gives each sprite its own tiles without them, in the half of the sprites' memory that is free. */
+COLD static void squeeze_sprites(int all)
+{
+    static u32 was[128] __attribute__((section(".ewram")));         /* what each of them was made from */
+    static u8 place_of[256] __attribute__((section(".ewram")));     /* the first row of the screen that shows this one or a later one */
+    const u8 *shown = view.rows;
+    u32 any = 0;
+    if (all) for (int row = 0, y = 0; row < 256; row++) {
+        while (y < ROWS && shown[y] < row) y++;
+        place_of[row] = (u8)y;
+    }
+    for (u32 k = 0; k < 16; k++) any |= vram_new[(frame_reg[1] & 3u) << 4 | k];
+    for (u32 k = 0; k < 128; k++) {
+        const u8 *o = ppu.oam + k * 4;
+        u32 *to = sprite_list[k], place = 512 + (k >> 4) * 64 + (k & 15) * 2, tiles[4][8], new = 0;
+        int size = to[0] >> 30 ? 16 : 8, wide = size / 8, top = o[1], y = place_of[o[1]], flip = o[3] >> 7;
+        if (to[0] & 0x200) continue;
+        u32 key = 1u << 31 | (u32)size << 25 | (u32)(o[3] & 0x81) << 16 | (u32)o[2] << 8 | o[1];
+        u32 from = ((frame_reg[1] & 7u) << 14) + ((o[3] & 1u) << 8 | o[2]) * 32;
+        if (any) for (int t = 0; t < wide * wide; t++) {
+            u32 a = (from + (u32)(t & 1) * 32 + (u32)(t >> 1) * 512) & 0xffff;
+            new |= vram_new[a >> 10] >> (a >> 5 & 31) & 1;
+        }
+        if (all || new || was[k] != key) {
+            was[k] = key;
+            for (int t = 0; t < wide * wide; t++) tile4((const u16 *)(vram + ((from + (u32)(t & 1) * 32 + (u32)(t >> 1) * 512) & 0xffff)), tiles[t]);
+            for (int row = 0; row < size; row++) {
+                int now = y + row < ROWS ? shown[y + row] - top : size;
+                if (flip) now = size - 1 - now;
+                for (int x = 0; x < wide; x++)
+                    VIDEO32(0x10000 + (place + (u32)x + (u32)(row >> 3) * 32) * 32)[row & 7] = now >= 0 && now < size ? tiles[(now >> 3) * 2 + x][now & 7] : 0;
+            }
+        }
+        to[0] = (to[0] & ~(255u | 1u << 29)) | (u32)y;
+        to[1] = (to[1] & ~0x3ffu) | place;
     }
 }
 
 int prepare_menu(int new_light)
 {
     if (frame_reg[0x0b] & 15) return 0;         /* BG1's tiles are always at 0 */
+    static int squeezed;
     make_spread();
     table = next_table();
     static const u8 depth[4] = {2, 2, 1, 0};
     memcpy(sprite_depth, depth, sizeof depth);
     blend_sprites = 0;
     list_sprites();
+    if (view.rows) squeeze_sprites(!squeezed);
+    squeezed = view.rows != 0;
     find_layout();
     too_many = !new_pieces(0);
     new_colours = new_cgram | new_light;

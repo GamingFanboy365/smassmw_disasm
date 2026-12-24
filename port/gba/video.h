@@ -27,6 +27,7 @@ typedef struct {
     /* Sprites that stay with a status bar: pin_num from number pin_first, if they are above row pin_above.
      * Their row on the screen is pin_up less than on the console. */
     int pin_first, pin_num, pin_above, pin_up;
+    const u8 *rows;         /* if not 0: the console's row for each row, to show more of the picture by leaving some out (menu.c) */
 } View;
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
@@ -114,11 +115,11 @@ extern int affine;                      /* some rows of the picture have it */
 extern struct Mode7 { u16 h, v, m[6]; } mode7, mode7_now;       /* scroll position, matrix and centre */
 static inline int is_mode7(u32 set) { return (reg_sets[set].mode & 7) == 7; }
 int affine_pieces(int direct);
-const struct LineTable *affine_lines(struct LineTable *t);
-void show_affine(const struct LineTable *t);
+u32 affine_control(u32 set);
+void show_affine(void);
 
 /* What goes to video memory, converted before the vertical blank. */
-enum { ROOM = 5120, AFFINE_ROOM = 2960 };       /* words; less with mode 7 */
+enum { ROOM = 5120, AFFINE_ROOM = 2960 };       /* words; mode 7 has other things to copy too */
 extern struct Ready { u32 to[ROOM / 8], num, words, data[ROOM]; } ready;
 u32 *room_for(u32 to, u32 words);
 void put_ready(void);

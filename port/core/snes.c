@@ -471,7 +471,17 @@ static u32 hdma_same(u32 most, u32 *each)
             if ((d->ctrl & 7) != 1 || !KEEPS_VALUE(r + 1)) return 0;
             w = ppu.reg[r + 1];
             if ((uintptr_t)from & 1) while (k < most && from[0] == v && from[1] == w) { k++; from += 2; }
-            else for (const u16 *two = (const u16 *)(const void *)from; k < most && *two == (v | w << 8); two++) k++;
+            else {
+                const u16 *two = (const u16 *)(const void *)from;
+                v |= w << 8;
+                w = v | v << 16;
+                if (((uintptr_t)two & 2) && *two == v) { two++; k++; }
+                if (!((uintptr_t)two & 2)) for (; k + 8 <= most; k += 8, two += 8) {      /* eight lines at once */
+                    const u32 *f = (const u32 *)(const void *)two;
+                    if (((f[0] ^ w) | (f[1] ^ w) | (f[2] ^ w) | (f[3] ^ w))) break;
+                }
+                for (; k < most && *two == v; two++) k++;
+            }
         }
         most = k;
         if (!most) return 0;

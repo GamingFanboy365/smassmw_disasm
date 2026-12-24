@@ -356,7 +356,7 @@ COLD u32 video_show(void)
         for (u32 k = 0; k < 32; k++) light[k] = (u8)((k * bright + 7) / 15);
     }
     choose_view();
-    if (test_view.on) { view.top = (int)test_view.top; view.bar_rows = view.low_rows = view.high_rows = view.pin_num = 0; }
+    if (test_view.on) { view.top = (int)test_view.top; view.bar_rows = view.low_rows = view.high_rows = view.pin_num = 0; view.rows = 0; }
     if ((mode == 3) != (last_mode == 3)) {            /* the other one used the GBA's video memory differently */
         all_vram_new();
         new_light = 1;
