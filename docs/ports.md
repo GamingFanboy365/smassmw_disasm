@@ -227,7 +227,7 @@ that way. A test says so if its level is not reached.
 | The Lost Levels | 87 | 69 | 10 | 81 | 0 |
 | Super Mario Bros. 2 | 115 | 108 | 0 | 114 | 0 |
 | Super Mario Bros. 3 | 255 | 42 | 207 | 246 | 2 |
-| Super Mario World | 221 | 216 | 0 | 218 | 0 |
+| Super Mario World | 221 | 202 | 13 | 212 | 6 |
 
 "All match" allows pictures that differ in a single scanline and frames compared while
 one side is still loading. A level that differs is tried again up to three times with the start
@@ -244,6 +244,10 @@ their level late. The numbers above are from the corrected tests.
 returned the wrong value. The console returns the last byte on the bus, here the pointer's bank
 byte. SMW level `134` (EUR) does this at `$35:8B63`. The SMW sweeps were repeated after the
 fix; the other games' sweeps ran before it.
+
+**The numbers of *Super Mario World*** were 216 and 218 before. The tests now play each level longer and so reach the closing circle at the goal,
+which the game changes while the screen is being drawn. In three levels (`0F8`, `11C`, `1FE`) a sprite changes the colour effects while the
+status bar is drawn. The test runs a hand-written routine in one go, which is too early there; with `--plain`, the way the game is played, they match.
 
 **Few pictures differ:** most of these are one picture around entering an SMB3 level, where the
 game changes the closing circle while the screen is being drawn. In SMB1's water areas the table
@@ -262,6 +266,7 @@ behind the waves (`$7F:2000`) is rewritten at that time.
 | SMW `10E`, `1BD` (both) | one colour step in the darkest part of a fade (brightness 1), probably snes9x's rounding |
 | SMW `0C5`, `0FD`, `127` (USA) | these never load; both sides go back to the start and show the same pictures |
 | SMW `1EF` (EUR) | not reached in the time of the test |
+| SMW `1ED` (USA) | no picture differs, but 211 bytes of work RAM do, also with the generated code; not traced |
 
 **Two roundings of snes9x:** it dims colours before it adds them, and its green has a sixth bit.
 Hardware documentation describes brightness as applied to the finished picture, and the port
