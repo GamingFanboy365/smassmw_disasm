@@ -965,7 +965,7 @@ static int run_to_return(u32 s, int check)
 
 static void check_hand(const Routine *r)
 {
-    static u8 buffers[NESTED][2][0x22000];
+    static u8 buffers[NESTED][2][0x22000], halfway[0x22000];
     u8 *before = buffers[check_depth][0], *after = buffers[check_depth][1];
     struct HandReport *h = &hand_report[r - routines];
     if (hand_check == 1) { shake(r); ppu_read(0x3f, is_pal); }  /* $213C gives the low or high half in turn */
@@ -987,8 +987,14 @@ static void check_hand(const Routine *r)
     asking = 0;
     h->cycles -= called_cycles;                 /* nor what it called */
     num_owed = waiting;
+    /* With 2 a routine that hands over to generated code stops there, so that interrupts in
+     * between see what they should. */
+    int hands_over = hand_check == 2 && !check_depth && cpu.S <= start.S;
+    Cpu then = cpu;
+    if (hands_over) { memcpy(halfway, wram, 0x20000); memcpy(halfway + 0x20000, sram, 0x2000); }
     h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
     run_to_return(start.S, 0);
+    Time rest = hands_over ? cpu.cyc - then.cyc : 0;
     h->cycles -= cpu.cyc;
     hand = cpu;
     memcpy(after, wram, 0x20000); memcpy(after + 0x20000, sram, 0x2000);
@@ -1015,8 +1021,8 @@ static void check_hand(const Routine *r)
     h->calls++;
     h->cycles += cpu.cyc - start.cyc;
     if (!check_depth) {
-        spend_time(&cpu, (u32)(cpu.cyc - start.cyc));
-        if (num_owed > waiting) { owed[waiting].S = cpu.S; cpu.cyc = start.cyc; }
+        spend_time(&cpu, (u32)(cpu.cyc - start.cyc - rest));
+        if (num_owed > waiting) { owed[waiting].S = hands_over ? then.S : cpu.S; cpu.cyc = start.cyc; }
     }
     h->regs |= register_bits(&cpu, &hand);
     cpu.next = check_depth ? ~(u64)0 : 0;
@@ -1032,6 +1038,7 @@ static void check_hand(const Routine *r)
     }
     if (hand_check == 2) {
         u64 time = cpu.cyc, next = cpu.next;
+        if (hands_over) { after = halfway; hand = then; }
         memcpy(wram, after, 0x20000); memcpy(sram, after + 0x20000, 0x2000);
         cpu = hand;
         cpu.cyc = time;

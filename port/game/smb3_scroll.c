@@ -257,13 +257,13 @@ static void build_back_column(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_UpdateScrollFromPlayer, RTL, 1532) { follow_player(); return DONE; }
-ROUTINE(SMB3_SetVScrollFrom1A0D, RTL, 557) { scroll_to_given_y(); return DONE; }
+ROUTINE(SMB3_UpdateScrollFromPlayer, RTL, 1404) { follow_player(); return DONE; }
+ROUTINE(SMB3_SetVScrollFrom1A0D, RTL, 528) { scroll_to_given_y(); return DONE; }
 ROUTINE(SMB3_ApplyScrollDeltaToPlayer, RTL, 264) { move_with_scrolling(); return DONE; }
 ROUTINE(SMB3_UpdateScreenShake, RTS, 128) { shake_screen(); return DONE; }
 
 /* A: pages, $B7: pixels */
-ROUTINE(SMB3_SetTileColumnsFromScroll, RTL, 543)
+ROUTINE(SMB3_SetTileColumnsFromScroll, RTL, 556)
 {
     u32 at;
     c->Y = vertical_level;
@@ -283,7 +283,7 @@ ROUTINE(SMB3_SetTileColumnsFromScroll, RTL, 543)
     return DONE;
 }
 
-ROUTINE(SMB3_BuildScrollColumn, RTS, 28104)
+ROUTINE(SMB3_BuildScrollColumn, RTS, 28037)
 {
     build_scroll_column();
     c->A = 0x0100;
@@ -291,7 +291,7 @@ ROUTINE(SMB3_BuildScrollColumn, RTS, 28104)
     return DONE;
 }
 
-ROUTINE(SMB3_UpdateScrollTiles, RTL, 1125)
+ROUTINE(SMB3_UpdateScrollTiles, RTL, 610)
 {
     if (vertical_level) return GENERATED;
     c->X = scroll_way;
@@ -299,4 +299,4 @@ ROUTINE(SMB3_UpdateScrollTiles, RTL, 1125)
     return DONE;
 }
 
-ROUTINE(SMB3_BuildBGColumn, RTL, 21514) { build_back_column(); return DONE; }
+ROUTINE(SMB3_BuildBGColumn, RTL, 21503) { build_back_column(); return DONE; }

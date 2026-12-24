@@ -22,6 +22,17 @@ typedef u16 __attribute__((may_alias)) Pair16;
  * there are kept. */
 #define scratch(n)           V(n)
 
+/* What the original's jump through a table of routines leaves behind.  Returns the routine's address. */
+static inline u32 jump_through(Cpu *c, u32 table, u32 n)
+{
+    u32 bank = table & 0xFF0000, routine = rom_word(in_rom(table), n);
+    set_word(0, routine);
+    scratch(2) = (u8)(bank >> 16);
+    scratch(3) = (u8)c->Y;
+    c->A = routine;
+    return bank | routine;
+}
+
 /* The game as a whole. */
 #define frame                V(0x0015)
 #define buttons_held         V(0x0017)          /* of the player whose turn it is */

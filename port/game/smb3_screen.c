@@ -153,9 +153,7 @@ static u32 next_random_number(void)
 
 #define circle_size          V(0x0281)
 #define circle_action        V(0x0291)          /* 1 and 4 close, 5 opens a little, others open */
-#define circle_done          V(0x1050)
 #define circle_step          V(0x028B)
-#define background_kind      V(0x02BF)
 enum { ROWS = 224 };
 
 /* The left and right edge of the hole on every row, in one of two tables that take turns.  Returns the last
@@ -200,68 +198,21 @@ static u32 draw_circle(void)
     return down;
 }
 
-/* Which layers the window cuts.  Returns the layers that are shown. */
-static u32 window_layers(void)
-{
-    u32 k = background_kind, layers = k == 2 ? 0x15 : k >= 9 && k <= 12 ? 0x11 : 0x17;
-    if (k == 1 || k == 2 || k == 7) V(0x0209) = 0x13;
-    if (k >= 9 && k <= 12) V(0x0209) = 0x06;
-    V(0x0208) = V(0x020A) = (u8)layers;
-    V(0x020B) = 0x17;
-    V(0x0293) = circle_step & 1 ? 0x40 : 0x80;
-    circle_step++;
-    return layers;
-}
-
-/* Fully open: no window any more. */
-static void remove_window(void)
-{
-    u32 k = background_kind;
-    circle_done = 0x38;
-    V(0x0285) = circle_action = V(0x0293) = 0;
-    V(0x0200) = V(0x0201) = V(0x0202) = V(0x020A) = 0;
-    V(0x0203) = 2;
-    V(0x0208) = k == 1 || k == 5 || k == 6 ? 0x17 : (k >= 9 && k <= 12) || k == 15 ? 0x11 : k == 3 || k == 4 ? 0x13 : 0x15;
-    if (k != 3 && k != 4) V(0x028C) = 0;
-}
-
-/* One step of the round window that opens and closes around the player. */
-static u32 change_circle(u32 last_place)
-{
-    u32 size = circle_size;
-    if (circle_action == 5) {
-        circle_size = (u8)(size + 10);
-        if (circle_size < 0x20) return window_layers();
-        circle_size = 0x20;
-        circle_done = 0xFF;
-        return last_place;
-    }
-    if (circle_action == 1 || circle_action == 4) {
-        circle_size = (u8)(size - 6);
-        if (size < 6) circle_done = 0xFF;
-        return window_layers();
-    }
-    circle_size = (u8)(size + 8);
-    if (size + 8 < 0x100) return window_layers();
-    remove_window();
-    return background_kind;
-}
-
 /* ================================================================ glue */
 
-ROUTINE(SMB3_BuildMeterTiles, RTS, 1862) { draw_meter(); return DONE; }
+ROUTINE(SMB3_BuildMeterTiles, RTS, 1852) { draw_meter(); return DONE; }
 ROUTINE(SMB3_AddPendingCoins, RTS, 562) { count_coins(); return DONE; }
 ROUTINE(SMB3_QueueLivesDisplay, RTS, 398) { show_lives(); return DONE; }
-ROUTINE(SMB3_TickLevelTimer, RTS, 520) { count_time(); return DONE; }
+ROUTINE(SMB3_TickLevelTimer, RTS, 516) { count_time(); return DONE; }
 
-ROUTINE(SMB3_AddPendingScore, RTL, 5472)
+ROUTINE(SMB3_AddPendingScore, RTL, 5134)
 {
     count_score();
     c->X = 0xFF; c->Y = 6; c->V = 0;
     return DONE;
 }
 
-ROUTINE(SMB3_UpdateStatusBar, RTL, 15494)
+ROUTINE(SMB3_UpdateStatusBar, RTL, 15084)
 {
     draw_meter();
     count_coins();
@@ -292,7 +243,7 @@ static void send(u32 n, u32 how, u32 from, u32 count)
 
 /* The end of the uploads in the vertical blank: colours and sprites.  Packing the sprite bits is most of its
  * work, so it is here although it drives the hardware. */
-ROUTINE(SMB3_NMI_UploadPalette, RTS, 14578)
+ROUTINE(SMB3_NMI_UploadPalette, RTS, 13903)
 {
     Time began = c->cyc;
     int colours = V(0x1500) != 0;
@@ -317,11 +268,17 @@ ROUTINE(SMB3_UpdateRNG, RTL, 688)
     return DONE;
 }
 
-ROUTINE(SMB3_UpdateWindowHDMATable, RTL, 302149)
+/* Takes most of a frame.  Then the generated code makes the circle larger or smaller: only after that time
+ * may the video interrupt see which of the two tables is the new one. */
+ROUTINE(SMB3_UpdateWindowHDMATable, RTL, 268869)
 {
-    u32 last = draw_circle();
     V(0x0203) = 0x22;
-    c->X = change_circle(last & 0xFF);
-    c->A = last;
-    return DONE;
+    c->A = c->X = draw_circle();
+    wram[c->S] = (u8)(c->DB >> 16);
+    set_word(c->S - 2, c->D);
+    c->S -= 3;
+    c->DB = AT_SMB3_UpdateWindowHDMATable & 0xFF0000;
+    c->D = 0x0200;
+    c->mx = 0;
+    return AT_SMB3_UpdateWindowHDMATable_CheckObjXSpeed;
 }

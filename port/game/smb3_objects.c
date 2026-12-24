@@ -181,7 +181,7 @@ static void run_object(Cpu *c, u32 n)
 
 static void update_object(Cpu *c, u32 n)
 {
-    u32 group, code;
+    u32 group, routine;
     if (!state(n)) return;
     if (state(n) != POOF) {
         for (group = 4; group && kind(n) < ROM(UpdateObjectSlot_ObjIDLimit)[group]; group--) ;
@@ -196,17 +196,13 @@ static void update_object(Cpu *c, u32 n)
     c->Y = (ROM(ObjCalcHOffscreen_Index)[kind(n)] & 0x70) >> 4;
     hide_columns(c, n, c->Y);
 
-    code = rom_word(ROM(UpdateObjectSlot_Ptrs), state(n));
-    set_word(0, code);
-    scratch(2) = AT_SMB3_UpdateObjectSlot_Ptrs >> 16;
-    scratch(3) = (u8)c->Y;
-    c->A = code;
+    routine = jump_through(c, AT_SMB3_UpdateObjectSlot_Ptrs, state(n));
     c->X = n;
-    if (code == (AT_SMB3_ObjState_Normal & 0xFFFF) && !time_stopped) {
+    if (routine == AT_SMB3_ObjState_Normal && !time_stopped) {
         c->A &= 0xFF00;
         run_object(c, n);
     } else
-        call_near(c, (AT_SMB3_UpdateObjectSlot_Ptrs & 0xFF0000) | code);
+        call_near(c, routine);
 }
 
 /* ---------------------------------------------------------------- all of them */
@@ -293,36 +289,36 @@ static void update_objects(Cpu *c)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_ObjCalcHOffscreenY, RTL, 1097) { hide_columns(c, c->X, c->Y); return DONE; }
-ROUTINE(SMB3_ObjCalcVOffscreenY, RTL, 806) { hide_rows_of(c, c->X, c->Y); return DONE; }
+ROUTINE(SMB3_ObjCalcHOffscreenY, RTL, 687) { hide_columns(c, c->X, c->Y); return DONE; }
+ROUTINE(SMB3_ObjCalcVOffscreenY, RTL, 797) { hide_rows_of(c, c->X, c->Y); return DONE; }
 
-ROUTINE(SMB3_ObjCalcHOffscreen, RTL, 1248)
+ROUTINE(SMB3_ObjCalcHOffscreen, RTL, 837)
 {
     c->Y = (ROM(ObjCalcHOffscreen_Index)[kind(c->X)] & 0x70) >> 4;
     hide_columns(c, c->X, c->Y);
     return DONE;
 }
 
-ROUTINE(SMB3_ObjCalcVOffscreen, RTL, 928)
+ROUTINE(SMB3_ObjCalcVOffscreen, RTL, 919)
 {
     hide_rows_of(c, c->X, (ROM(ObjCalcHOffscreen_Index)[kind(c->X)] & 0x0C) >> 2);
     return DONE;
 }
 
-ROUTINE(SMB3_ObjLoadHitbox, RTL, 479) { load_box(c, c->X); return DONE; }
-ROUTINE(SMB3_CheckHitboxOverlap, RTL, 385) { boxes_touch(c); return DONE; }
-ROUTINE(SMB3_ObjCheckPlayerContact, RTS, 1759) { touch_player(c, c->X, 1); return DONE; }
+ROUTINE(SMB3_ObjLoadHitbox, RTL, 478) { load_box(c, c->X); return DONE; }
+ROUTINE(SMB3_CheckHitboxOverlap, RTL, 370) { boxes_touch(c); return DONE; }
+ROUTINE(SMB3_ObjCheckPlayerContact, RTS, 1695) { touch_player(c, c->X, 1); return DONE; }
 ROUTINE(SMB3_ObjCheckPlayerContactRun, RTS, 1699) { touch_player(c, c->X, 0); return DONE; }
-ROUTINE(SMB3_ObjCheckAttackHit, RTS, 341) { check_hits(c, c->X); return DONE; }
+ROUTINE(SMB3_ObjCheckAttackHit, RTS, 340) { check_hits(c, c->X); return DONE; }
 
-ROUTINE(SMB3_UpdateObjectSlot, RTS, 1904)
+ROUTINE(SMB3_UpdateObjectSlot, RTS, 314)
 {
     if (asks_hardware(c->X)) return GENERATED;
     update_object(c, c->X);
     return DONE;
 }
 
-ROUTINE(SMB3_UpdateObjects, RTL, 25457)
+ROUTINE(SMB3_UpdateObjects, RTL, 12871)
 {
     for (u32 n = 0; n < NUM_OBJECTS; n++)
         if (asks_hardware(n)) return GENERATED;
