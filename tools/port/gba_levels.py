@@ -21,7 +21,7 @@ import types
 import numpy as np
 
 from tools.port import levels
-from tools.port.compare import PAD, ROOT, Port
+from tools.port.compare import PAD, ROOT, SOUND, Port
 from tools.port.fuzz import KEYS
 from tools.port.gba import FRAME, build, newer, quiet_library, run
 
@@ -85,6 +85,12 @@ def differences(want, got):
     return wrong
 
 
+def same_ram(gba, port):
+    """Without the stack, and what else depends on how fast the sound answers."""
+    a, b = gba.wram(), np.ctypeslib.as_array(port.wram)
+    return not set(np.nonzero(a != b)[0]) - set(SOUND.get(int(b[0x1FF00]), ())) - set(range(0x100, 0x200))
+
+
 def save_picture(px, path, want=None):
     """The GBA's picture, or side by side: the desktop's, the GBA's and what differs."""
     from PIL import Image
@@ -145,8 +151,7 @@ def play(name, where):
             if save and wrong > worst * 1.2:
                 worst = wrong
                 save_picture(gba.px, os.path.join(save, file + ".png"), want)
-    same = np.array_equal(gba.wram(), np.ctypeslib.as_array(port.wram))
-    return name, there is not None, count, bad, cost, "" if same else "WORK RAM DIFFERS"
+    return name, there is not None, count, bad, cost, "" if same_ram(gba, port) else "WORK RAM DIFFERS"
 
 
 def main():

@@ -134,9 +134,10 @@ static void view_smb3(void)
 {
     enum { BAR_FROM = 193, BAR_ROWS = 28, LOWEST = BAR_FROM - (ROWS - BAR_ROWS) };
     enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, SCENES = 28, RESULT = 28 };
-    static int with_bar;
+    static int with_bar, place;
     const LineRegs *bar = line_regs(BAR_FROM + 6);
-    if (dark || V(0x0100) != PLAYING || V(0x070A) == BATTLE) with_bar = 0;   /* stays while the picture closes */
+    if (dark || place != V(0x070A)) with_bar = 0;           /* it stays while the picture closes */
+    place = V(0x070A);
     if ((V(0x0100) == PLAYING && V(0x070A) == MAP) || (bar->h[0] == 256 && bar->v[0] == 256 && reg_sets[bar->set].main == 1)) with_bar = 1;
     if (with_bar) {
         view.low_rows = BAR_ROWS;

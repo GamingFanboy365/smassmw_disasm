@@ -20,7 +20,7 @@ import numpy as np
 from tools.port import scenes
 from tools.port.compare import PAD, ROOT, SCRIPTS, Port, parse
 from tools.port.gba import quiet_library
-from tools.port.gba_levels import FRAME, Gba, TOPS, differences, save_picture
+from tools.port.gba_levels import FRAME, Gba, TOPS, differences, same_ram, save_picture
 
 
 READY = None
@@ -129,8 +129,7 @@ def one(job):
     region, name, save, own_view = job
     s = GbaScene(region, name, save, own_view)
     ALL[name](s)
-    same = np.array_equal(s.gba.wram(), np.ctypeslib.as_array(s.port.wram))
-    return name, s.f, s.count, s.bad, s.cost, s.stop or ("" if same else "WORK RAM DIFFERS")
+    return name, s.f, s.count, s.bad, s.cost, s.stop or ("" if same_ram(s.gba, s.port) else "WORK RAM DIFFERS")
 
 
 ALL = scenes.scenes()
