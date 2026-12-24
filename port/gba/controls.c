@@ -141,10 +141,11 @@ COLD void change_window(void)
 }
 
 /* The title just says "Super Mario All-Stars": the "+", which is on top of the letters, and "Super Mario World" are left out. */
-COLD void shorten_title(void)
+COLD int shorten_title(void)
 {
-    enum { TITLE = 0, FIRST_STEP = 5, PLUS = 0, FIRST = 56, LAST = 82, NOT_SHOWN = 0x200 };
-    if (running() != MENUS || wram[0xe0] != TITLE || wram[0xe1] < FIRST_STEP) return;
+    enum { TITLE = 0, FIRST_STEP = 4, PLUS = 0, FIRST = 56, LAST = 82, NOT_SHOWN = 0x200 };
+    if (running() != MENUS || wram[0xe0] != TITLE || wram[0xe1] < FIRST_STEP) return 0;
     sprite_list[PLUS][0] = NOT_SHOWN;
     for (int k = FIRST; k <= LAST; k++) sprite_list[k][0] = NOT_SHOWN;
+    return 1;
 }

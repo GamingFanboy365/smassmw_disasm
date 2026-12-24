@@ -3,7 +3,8 @@
     python3 -m tools.port.gba_title usa [--only smb3] [--save FOLDER]
 
 Plays each of them, with its demo, on the GBA build and on the desktop build, and compares every picture with the same rows of
-the desktop's.  The main title of the GBA build leaves out "+ Super Mario World": those pixels are not compared."""
+the desktop's.  The main title of the GBA build leaves out "+ Super Mario World" and has "Advance"
+instead: those pixels are not compared."""
 
 import argparse
 import ctypes as C
@@ -18,6 +19,7 @@ from tools.port.gba_levels import Gba, differences, save_picture
 
 SCREENS = {"title": 0, "select": 0, "smb1": 2, "smbll": 4, "smb2": 6, "smb3": 8, "smw": 10}
 LEFT_OUT = [0, *range(56, 83)]                  # sprites, see shorten_title() in controls.c
+ADVANCE = np.s_[53:65, 76:163]                  # see add_advance() in squeeze.c
 SIDES_AT, ROWS_AT = 52, 56                      # View.sides and View.rows in port/gba/video.h
 
 
@@ -71,6 +73,7 @@ class Both:
         want, got = self.frame[list(b)][:, left:left + 240].copy(), self.gba.px
         if not self.port.wram[0x1FF00] and not self.port.wram[0xE0]:
             hidden = self.text()[list(b)][:, left:left + 240]
+            hidden[ADVANCE] = True
             want[hidden] = got[hidden]
         sides = lib.gba_read(view + SIDES_AT)               # these columns stay black
         if sides:

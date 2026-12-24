@@ -548,8 +548,8 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   picture before a world stands in the middle without the game's logo. When the game is over, Birdo is beside the words instead of above them,
   and turned to face them. So nothing has to be squeezed there (`view.move` in `port/gba/mode1.c`). The picture's waves before and after a warp
   take about 1.7 frames per step without drawing them, so they run at roughly half of full speed.
-* **The main title** just says "Super Mario All-Stars" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`). The desktop build and
-  the disassembly keep it.
+* **The main title** says "Super Mario All-Stars Advance" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`), and "Advance" is new, with
+  letters drawn for this port in the colours of "Super Mario" (`port/gba/squeeze.c`). The desktop build and the disassembly keep the original title.
 * **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of about 9,400 in each region all are identical but one of
   *World* (a frame of leftovers that the console flashes and the GBA shows black) and 26 (USA) or 41 (EUR) of *The Lost Levels* (two sprites in the other order).
 * **Layers.** The console can put single tiles of a layer in front of another layer, or behind it. The GBA can't, so its fourth layer

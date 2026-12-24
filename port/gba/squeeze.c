@@ -10,6 +10,8 @@ static struct { u32 made_from[PLACES]; u8 used[PLACES], before[PLACES], found_at
 /* found_at: the place of the tiles with this number, see `hash`; it can be out of date */
 /* blocks: the KBs of the sprites' tiles that a place was made from, a bit each */
 
+static u8 squeezed;                             /* counts pictures */
+
 static u32 tile_at(u32 from, int t) { return (from + (u32)(t & 1) * 32 + (u32)(t >> 1) * 512) & 0xffff; }
 
 COLD static void make(u32 place, u32 from, int size, int top, int y, int flip)
@@ -27,17 +29,16 @@ COLD static void make(u32 place, u32 from, int size, int top, int y, int flip)
 
 COLD void squeeze_sprites(void)
 {
-    static u8 time;                             /* counts pictures */
     static u32 running, look;                   /* look: where a free place was found last */
     u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, any = 0, base = (frame_reg[1] & 7u) << 14;
     if (!view.rows) { running = 0; return; }
     if (!running || memcmp(s.rows, view.rows, ROWS)) {
         memcpy(s.rows, view.rows, ROWS);
         memset(s.made_from, 0, sizeof s.made_from);
-        memset(s.used, time - 3, sizeof s.used);
+        memset(s.used, squeezed - 3, sizeof s.used);
         running = 1;
     }
-    time++;
+    squeezed++;
     for (u32 k = 0; k < 16; k++) if (vram_new[(base >> 10 & 63) + k]) any |= 1u << k;
     if (any) for (u32 n = 0; n < PLACES; n++) {     /* those made from tiles that are different now, also if no sprite shows them */
         if (!(s.blocks[n] & any)) continue;
@@ -57,7 +58,7 @@ COLD void squeeze_sprites(void)
         if (s.made_from[n] != key) n = s.found_at[hash];
         if (s.made_from[n] != key) {
             u32 left = PLACES;
-            while (left && (u8)(time - s.used[look]) <= 2) { look = (look + 1) % PLACES; left--; }  /* the picture before may still show it */
+            while (left && (u8)(squeezed - s.used[look]) <= 2) { look = (look + 1) % PLACES; left--; }  /* the picture before may still show it */
             if (!left) { to[0] = 0x200; continue; }
             s.found_at[hash] = (u8)(n = look);
         }
@@ -67,9 +68,56 @@ COLD void squeeze_sprites(void)
             s.made_from[n] = key;
             s.blocks[n] = (u16)(1u << ((from - base) >> 10 & 15) | 1u << ((from - base + (size > 8 ? 512 : 0)) >> 10 & 15));
         }
-        s.used[n] = time;
+        s.used[n] = squeezed;
         s.before[k] = (u8)n;
         to[0] = (to[0] & ~(255u | 1u << 29)) | (u32)y;
         to[1] = (to[1] & ~0x3ffu) | tile;
+    }
+}
+
+/* "ADVANCE" below "SUPER MARIO ALL-STARS", which is only on the GBA.  It has the colours of "SUPER MARIO", so it appears with it.
+ * Its tiles take the last places, as long as the title is there; `like` is one of the logo's sprites. */
+COLD void add_advance(const u32 *like)
+{
+    enum { WIDE = 87, HIGH = 12, LEFT = 76, TOP = 53, SPRITES_USED = 3, FIRST_SPRITE = 56, FIRST_PLACE = PLACES - 2 * SPRITES_USED,
+           WHITE = 4, CREAM = 6, EDGE = 15, MADE = 1, NOT_SHOWN = 0x200, WIDE_SHAPE = 1 << 14 };
+    static const char word[HIGH - 2][WIDE - 1] = {
+        "     #####     ########    ####   ####   #####     ###    ###     #######   #########",
+        "     ######    #########   ####   ####   ######    ####   ###    ########   #########",
+        "   ### ###     ###  ####   ###   ###   ### ###    #####  ###   ####  ###   ###       ",
+        "   ### ###     ###   ###   ###   ###   ### ###    ###### ###   ###         ###       ",
+        "   ### ###     ###   ###    ### ###    ### ###    ##########   ###         #######   ",
+        "  #########    ###   ###    ### ###   #########   ### ######   ###         #######   ",
+        " #########    ###   ###    ### ###   #########   ###  #####   ###         ###        ",
+        " ###   ###    ###  ####     #####    ###   ###   ###   ####   ####  ###   ###        ",
+        "####   ####  #########      #####   ####   ####  ###    ###    ########   #########  ",
+        "####   ####  ########        ###    ####   ####  ###    ###     ######    #########  ",
+    };
+    int made = 1;
+    for (u32 n = FIRST_PLACE; n < PLACES; n++) {
+        if (s.made_from[n] == MADE) continue;
+        if ((u8)(squeezed - s.used[n]) <= 2) return;        /* the picture before may still show something else there */
+        made = 0;
+    }
+    for (u32 n = FIRST_PLACE; n < PLACES; n++) {
+        s.made_from[n] = MADE;
+        s.used[n] = (u8)squeezed;
+        s.blocks[n] = 0;
+    }
+    u32 tile = FIRST_TILE + (FIRST_PLACE >> 4) * 64 + (FIRST_PLACE & 15) * 2;
+    if (!made) for (int y = 0; y < 16; y++) for (int at = 0; at < SPRITES_USED * 32; at += 8) {
+        u32 pixels = 0;
+        for (int x = at; x < at + 8; x++) {
+            int near = 0, on = 0;                           /* a letter, or next to one */
+            for (int v = y - 2; v <= y; v++) for (int u = x - 2; u <= x; u++)
+                if (v >= 0 && v < HIGH - 2 && u >= 0 && u < WIDE - 2 && word[v][u] == '#') { near = 1; on |= v == y - 1 && u == x - 1; }
+            pixels |= (u32)(on ? y < 5 ? WHITE : CREAM : near ? EDGE : 0) << (x & 7) * 4;
+        }
+        VIDEO32(TILES + (tile + (u32)at / 8 + (u32)(y >> 3) * 32) * 32)[y & 7] = pixels;
+    }
+    for (u32 n = 0; n < SPRITES_USED; n++) {
+        u32 *to = sprite_list[FIRST_SPRITE + n];
+        to[0] = like[0] & NOT_SHOWN ? NOT_SHOWN : 2u << 30 | (LEFT + n * 32) << 16 | WIDE_SHAPE | (like[0] & 0x1c00) | TOP;
+        to[1] = (like[1] & 0xfc00) | (tile + n * 4);
     }
 }

@@ -202,8 +202,9 @@ int prepare_menu(int new_light)
     memcpy(sprite_depth, depth, sizeof depth);
     blend_sprites = 0;
     list_sprites();
-    if (view.rows) shorten_title();
+    int title = view.rows && shorten_title();
     squeeze_sprites();
+    if (title) add_advance(sprite_list[1]);
     find_layout();
     too_many = !new_pieces(0);
     new_colours = new_cgram | new_light;

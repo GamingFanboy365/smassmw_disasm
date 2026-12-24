@@ -132,7 +132,7 @@ static void view_menus(void)
     view.bar_rows = 0;
     if (state == TITLE) {
         if (step < 4) view.top = COIN;
-        if (step > 4) show_whole(MAIN_TITLE);
+        else show_whole(MAIN_TITLE);          /* it is faded in in step 4 */
         return;
     }
     if (state == INIT_SELECT || !step) open = 0;

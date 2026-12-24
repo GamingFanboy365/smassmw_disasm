@@ -110,7 +110,8 @@ void video_start(void);
 /* For playing, not in the tests, see controls.c. */
 int real_buttons(void);
 void change_window(void);
-void shorten_title(void);
+int shorten_title(void);
+void add_advance(const u32 *like);
 
 /* Tiles, colours and sprites, see mode1.c. */
 extern u32 spread[256], sprite_list[128][2];
