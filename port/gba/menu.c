@@ -24,9 +24,6 @@ static Layout layout;
 static struct LineTable *table;
 static int new_colours;
 
-/* Pieces of video memory, converted before the vertical blank. */
-enum { ROOM = 4096 };
-static struct { u32 to[ROOM / 8], num, words, data[ROOM]; } ready __attribute__((section(".ewram")));
 static int too_many;                    /* no room: convert the rest while the screen is black */
 
 static int kind(const Layout *l, u32 a)
@@ -60,7 +57,7 @@ static void tile8(const u16 *from, volatile u32 *to)
 }
 
 /* Map entries: the console has flips in bits 14-15, priority in 13 and the palette in 10-12. */
-static void map_piece(const u16 *from, volatile u32 *to, u32 add)
+static void map_words(const u16 *from, volatile u32 *to, u32 add)
 {
     for (int k = 0; k < 8; k++, from += 2) {
         u32 v = from[0] | (u32)from[1] << 16;
@@ -68,25 +65,21 @@ static void map_piece(const u16 *from, volatile u32 *to, u32 add)
     }
 }
 
-/* Converts the piece at `a` and returns its size in words. */
-static u32 convert(int what, u32 a, volatile u32 *to)
+/* Converts the piece at `a`. */
+static void convert(int what, u32 a, volatile u32 *to)
 {
     const u16 *from = (const u16 *)(vram + a);
     switch (what & 3) {
-    case MAP1: map_piece(from, to, 0); return 8;
-    case MAP2: map_piece(from, to, (layout.tiles2 & 0x2000) >> 5 | (layout.tiles2 & 0x2000) << 11); return 8;
-    case TILE2: tile4(from, to); return 8;
+    case MAP1: map_words(from, to, 0); return;
+    case MAP2: map_words(from, to, (layout.tiles2 & 0x2000) >> 5 | (layout.tiles2 & 0x2000) << 11); return;
+    case TILE2: tile4(from, to); return;
     }
     tile8(from, to);
-    return 16;
 }
 
 static void convert_to(int what, u32 a, u32 to, int direct)
 {
-    if (direct) { convert(what, a, VIDEO32(to)); return; }
-    u32 size = convert(what, a, ready.data + ready.words);
-    ready.to[ready.num++] = to | size << 20;
-    ready.words += size;
+    convert(what, a, direct ? VIDEO32(to) : room_for(to, (what & 3) == TILE1 ? 16 : 8));
 }
 
 /* Converts new pieces: as many as there is room for in work RAM, or all directly to video memory.
@@ -202,10 +195,14 @@ int prepare_menu(int new_light)
     if (frame_reg[0x0b] & 15) return 0;         /* BG1's tiles are always at 0 */
     make_spread();
     table = next_table();
+    static const u8 depth[4] = {2, 2, 1, 0};
+    memcpy(sprite_depth, depth, sizeof depth);
+    blend_sprites = 0;
     list_sprites();
     find_layout();
     too_many = !new_pieces(0);
-    new_colours = colours_changed() | new_light;
+    new_colours = new_cgram | new_light;
+    new_cgram = 0;
     if (new_colours) {
         const u16 *c = (const u16 *)ppu.cgram;
         for (u32 k = 0; k < 256; k++) colours[k] = (u16)dim_colour(c[k]);
@@ -225,12 +222,7 @@ void show_menu(int lit)
         REG16(0) = 0;
         PALETTE[0] = 0;
     }
-    const u32 *from = ready.data;
-    for (u32 k = 0; k < ready.num; k++) {
-        u32 to = ready.to[k], words = to >> 20;
-        memcpy((void *)VIDEO32(to & 0xfffff), from, words * 4);
-        from += words;
-    }
+    put_ready();
     if (too_many) new_pieces(1);
     if (!lit) return;
 

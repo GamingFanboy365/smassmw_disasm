@@ -64,12 +64,15 @@ def objects(region, out, slow_cart=False):
     for f in game + hand + [os.path.join(ROOT, "port", p) for p in
                      ("core/snes.c", *(["gba/quiet.c"] if quiet else SOUND + ["gba/speaker.c"]), "gba/mix.s",
                       "gba/main.c", "gba/cart.c", "gba/video.c",
-                      "gba/mode1.c", "gba/menu.c", "gba/view.c", "gba/controls.c", "gba/crt0.s")]:
+                      "gba/mode1.c", "gba/plan.c", "gba/columns.c", "gba/masks.c", "gba/affine.c", "gba/menu.c", "gba/view.c",
+                      "gba/controls.c", "gba/crt0.s")]:
         fast = f.endswith(("snes.c", "gba/video.c", "gba/mode1.c", "gba/cart.c"))
         o = os.path.join(out, "fast_" * fast + os.path.basename(f).rsplit(".", 1)[0] + ".o")
         flags = FLAGS
         if f.endswith("snes.c"):                # smaller, so that it fits the fast memory better
             flags = [x for x in FLAGS if x != "-fdata-sections"] + ["-fno-data-sections", "-fsection-anchors"]
+        if f.endswith("mode1.c"):
+            flags = ["-Os" if x == "-O2" else x for x in FLAGS]
         if slow_cart and f.endswith("cart.c"):
             o, flags = o.replace("cart.o", "slowcart.o"), FLAGS + ["-DTEST_SLOW_CART"]
         objs.append(o)

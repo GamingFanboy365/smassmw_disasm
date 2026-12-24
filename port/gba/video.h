@@ -22,8 +22,19 @@ typedef struct {
     int top;                /* first row */
     int left;               /* first column */
     int bar_rows, bar_from; /* the status bar: this many rows at the top edge show BG3 from row bar_from */
+    int low_rows, low_from; /* a status bar at the bottom edge: this many rows show everything from row low_from */
+    int high_rows, high_from;   /* the same at the top edge */
+    /* Sprites that stay with a status bar: pin_num from number pin_first, if they are above row pin_above.
+     * Their row on the screen is pin_up less than on the console. */
+    int pin_first, pin_num, pin_above, pin_up;
 } View;
 extern View view;
+static inline int console_row(int y)    /* what row y of the screen shows */
+{
+    if (y < view.high_rows) return y + view.high_from;
+    if (y >= ROWS - view.low_rows) return y - (ROWS - view.low_rows) + view.low_from;
+    return y + view.top;
+}
 void choose_view(void);
 /* For tests: a fixed view without status bar. */
 extern volatile struct { u32 on, top; } test_view;
@@ -36,16 +47,42 @@ void all_vram_new(void);
 /* The registers that can change from line to line. */
 typedef struct {
     u16 h[3], v[3];         /* scroll positions of BG1 to BG3 */
-    u16 fixed;              /* the fixed colour; bit 15: not added in this line */
-    u8 left, right;         /* window 1 */
+    union {
+        struct { u8 left, right, left2, right2; };      /* windows 1 and 2 */
+        u32 windows;
+    };
+    u16 fixed;              /* the fixed colour */
+    u8 set;                 /* which of the sets below */
+    u8 place;               /* a number, the same as in the line before if only colour and windows are different */
 } LineRegs;
-const LineRegs *line_regs(int row);     /* row 0 is the first visible one */
+extern LineRegs kept[224];
+extern u8 kept_at[224];                 /* which one a row has */
+extern u8 kept_from[226];               /* the first row that has it; the next one's is where it ends */
+extern u8 place_from[226];              /* the same for `place` */
+extern int new_cgram;                   /* the console's colours have changed */
+static inline const LineRegs *line_regs(int row) { return &kept[kept_at[row]]; }   /* row 0 is the first visible one */
+/* The registers that say what is shown and how: a picture has only a few different sets of them. */
+typedef struct {
+    u8 mode;                /* $2105; bit 7: the screen is off */
+    u8 windows[3];          /* $2123-$2125: which windows each layer uses */
+    u8 logic[2];            /* $212A, $212B: how two windows are combined */
+    u8 main, sub, main_windows, sub_windows;    /* $212C-$212F */
+    u8 select, math;        /* $2130, $2131 */
+    u8 bright, unused[3];   /* 0 to 15 */
+} RegSet;
+enum { SETS = 8 };
+extern RegSet reg_sets[SETS];
+extern u32 num_sets;
 extern u8 frame_reg[0x40];              /* all registers in the middle of the picture */
 
 /* Values for every line, sent by DMA in the horizontal blank. */
 struct LineTable {
     struct Line { u16 control[4]; u32 scroll[4]; } line[ROWS + 1];
-    u16 backdrop[ROWS + 1], window[ROWS + 1];
+    u16 backdrop[ROWS + 1];
+    union {                 /* window 1 is enough for most pictures */
+        u16 window[ROWS + 1];
+        struct Effects { u16 h[2], v[2], in, out, mosaic, none, blend, amounts, fade, none2; } __attribute__((aligned(4))) effects[ROWS + 1];
+    };
 };
 struct LineTable *next_table(void);     /* one that is not on the screen */
 void every_line(int channel, const void *from, u32 to, int words);
@@ -61,13 +98,64 @@ void hide_control_type(void);
 /* Tiles, colours and sprites, see mode1.c. */
 extern u32 spread[256], sprite_list[128][2];
 extern u16 colours[384];
+extern u8 sprite_depth[4];              /* the GBA's priority for each of the console's */
+extern int blend_sprites;               /* those with palettes 4 to 7 are mixed with what is behind them */
 void make_spread(void);
-void tile4(const u16 *from, volatile u32 *to);
+u32 tile4(const u16 *from, volatile u32 *to);
 u32 sprite_place(u32 offset);
-int colours_changed(void);
-void list_sprites(void);
+u32 list_sprites(void);
+void mask_sprites(u32 seen);            /* masks.c */
+void pin_sprites(void);
 
-u32 dim_colour(u32 colour);             /* at the picture's brightness */
+/* The console's mode 7, see affine.c. */
+extern int affine;                      /* some rows of the picture have it */
+extern struct Mode7 { u16 h, v, m[6]; } mode7, mode7_now;       /* scroll position, matrix and centre */
+static inline int is_mode7(u32 set) { return (reg_sets[set].mode & 7) == 7; }
+int affine_pieces(int direct);
+const struct LineTable *affine_lines(struct LineTable *t);
+void show_affine(const struct LineTable *t);
+
+/* What goes to video memory, converted before the vertical blank. */
+enum { ROOM = 5120, AFFINE_ROOM = 2960 };       /* words; less with mode 7 */
+extern struct Ready { u32 to[ROOM / 8], num, words, data[ROOM]; } ready;
+u32 *room_for(u32 to, u32 words);
+void put_ready(void);
+
+/* Columns that move on their own, see columns.c. */
+int columns_move(int bg);
+void place_columns(int bg, const u8 *row_at, u32 needed);
+void map_piece(int bg, const u32 *from, u32 to);        /* 16 entries of a map */
+
+/* How the GBA shows one of the sets of registers, see plan.c. */
+typedef struct {
+    u8 depth[3][2];         /* priority for BG1 to BG3, for tiles with and without the console's priority */
+    u8 adds;                /* the fixed colour is added to the backdrop: bit 0 inside window 1, 1 only in window 2, 2 outside */
+    u8 unused;              /* the screen is off */
+    u16 show[3];            /* what is seen in these three places, as the GBA's windows want to know it */
+    u16 blend, amounts, fade;
+} Plan;
+extern Plan plans[SETS];
+/* The GBA's layers.  One can show a whole layer of the console or only its tiles with or without priority. */
+extern struct Layers {
+    u8 back[3], front[3];   /* the GBA's layer for all tiles, or for those without priority; for those with it */
+    u8 slot[4];             /* where the map of each of the GBA's layers is */
+    u8 bg[4];               /* which of the console's it shows; 3: none */
+    u8 used, split;         /* the console's layers that are in use, that are in two halves */
+} layers;
+void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle);
+extern int plan_faults;                 /* how many things can't get the place they should have */
+int window_closes(u32 set);             /* window 1 leaves out a part of the screen in a line with this set */
+u32 lamp(const RegSet *r);
+int nearly_black(u32 set);
+int is_water(const RegSet *r);
+u32 picture_light(void);                /* the brightness for the colours; darker parts get it from their plan */
+
+extern u8 light[32];                    /* a colour component at the picture's brightness */
+extern u32 lit;
+static inline u32 dim_colour(u32 c)
+{
+    return lit == 15 ? c : light[c & 31] | (u32)light[c >> 5 & 31] << 5 | (u32)light[c >> 10 & 31] << 10;
+}
 /* A way to show pictures.  prepare: get ready while the last picture is still on the screen; returns
  * 0 if this one needs something it can't do.  show: hand it over, in the vertical blank; if not lit,
  * the screen stays black. */

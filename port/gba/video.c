@@ -10,17 +10,23 @@ u8 vram[0x10000] __attribute__((aligned(4), section(".ewram")));
 u32 vram_new[64];
 u8 frame_reg[0x40];
 volatile typeof(test_view) test_view;
+struct Mode7 mode7, mode7_now;
 
 static struct {
-    u16 oamadd, vmadd, vread, cgadd, m7a, ophct, opvct;
-    u8 oam_latch, cg_latch, m7b, m7_latch, oph_hi, opv_hi, bg_latch, bgh_latch;
+    u16 oamadd, vmadd, vread, cgadd, ophct, opvct;
+    u8 oam_latch, cg_latch, m7_latch, oph_hi, opv_hi, bg_latch, bgh_latch;
 } r;
 
-static LineRegs now;                    /* as last written */
-static LineRegs kept[224] __attribute__((section(".ewram")));
-static u8 kept_at[224] __attribute__((section(".ewram")));
+static LineRegs now __attribute__((aligned(4)));                    /* as last written */
+LineRegs kept[224] __attribute__((aligned(4), section(".ewram")));
+u8 kept_at[224] __attribute__((section(".ewram")));
+u8 kept_from[226] __attribute__((section(".ewram")));
+u8 place_from[226] __attribute__((section(".ewram")));
+int new_cgram;
 static u32 num_kept;                    /* different sets of line registers in this frame */
-static int changed;
+static int changed, set_changed;
+RegSet reg_sets[SETS] __attribute__((aligned(4)));
+u32 num_sets;
 
 void all_vram_new(void) { memset(vram_new, 0xff, sizeof vram_new); }
 
@@ -30,8 +36,8 @@ COLD void ppu_reset(void)
     memset(vram, 0, sizeof vram);
     memset(&now, 0, sizeof now);
     ppu.reg[0] = 0x80;
-    num_kept = 0;
-    changed = 1;
+    num_kept = num_sets = 0;
+    changed = set_changed = new_cgram = 1;
     all_vram_new();
 }
 
@@ -42,20 +48,57 @@ void ppu_vblank(void)
 
 void ppu_latch_counters(u32 dot, u32 line) { r.ophct = (u16)dot; r.opvct = (u16)line; }
 
+static int same_words(const void *a, const void *b, u32 bytes)
+{
+    typedef u32 __attribute__((may_alias)) Word;
+    const Word *p = a, *q = b;
+    for (; bytes; bytes -= 4) if (*p++ != *q++) return 0;
+    return 1;
+}
+
+/* Which set of registers is this? */
+COLD static u32 find_set(void)
+{
+    const u8 *reg = ppu.reg;
+    RegSet s __attribute__((aligned(4))) = {(u8)(reg[5] | (reg[0] & 0x80)), {reg[0x23], reg[0x24], reg[0x25]}, {reg[0x2a], reg[0x2b]},
+                reg[0x2c], reg[0x2d], reg[0x2e], reg[0x2f], reg[0x30], reg[0x31],
+                reg[0] & 15, {0}};
+    if (!s.bright) s.mode |= 0x80;
+    u32 n = num_sets;
+    while (n--) if (same_words(&s, &reg_sets[n], sizeof s)) return n;
+    n = num_sets < SETS ? num_sets++ : SETS - 1;
+    reg_sets[n] = s;
+    return n;
+}
+
 /* The console draws these lines now, with the registers as they are. */
 void ppu_render_lines(int first, int last)
 {
-    if (first == 1) { num_kept = 0; changed = 1; }
+    if (first == 1) { num_kept = num_sets = 0; changed = set_changed = 1; }
     if (first <= 112 && last >= 112) memcpy(frame_reg, ppu.reg, sizeof frame_reg);
     if (last > 224) last = 224;
     if (first > last) return;
-    if (changed) { kept[num_kept++] = now; changed = 0; }
+    if ((ppu.reg[5] & 7) == 7) mode7 = mode7_now;       /* the same in all rows, in the only game that uses it */
+    if (set_changed) { now.set = (u8)find_set(); changed = 1; set_changed = 0; }
+    if (changed) {
+        const LineRegs *last = &kept[num_kept - 1];
+        int moved = !num_kept || now.set != last->set || !same_words(&now, last, 12);
+        if (moved) {
+            if (num_kept) now.place++; else now.place = 0;
+            place_from[now.place] = (u8)(first - 1);
+            place_from[now.place + 1] = 224;
+        }
+        if (moved || !same_words(&now, last, sizeof now)) {
+            kept_from[num_kept] = (u8)(first - 1);
+            kept[num_kept++] = now;
+            kept_from[num_kept] = 224;
+        }
+    }
+    changed = 0;
     memset(kept_at + first - 1, (int)num_kept - 1, (u32)(last - first + 1));
 }
 
 void ppu_render_line(int line) { ppu_render_lines(line, line); }
-
-const LineRegs *line_regs(int row) { return &kept[kept_at[row]]; }
 
 /* ---------------------------------------------------------------- registers */
 static u32 vram_index(void)
@@ -88,23 +131,13 @@ static void vram_store(u32 a, u32 v)
     vram_new[a >> 10] |= 1u << (a >> 5 & 31);
 }
 
-/* Whether the colour window lets the fixed colour through in the lines to come.  The games use this
- * window, number 2, for whole lines only. */
-static void check_colour_window(void)
-{
-    const u8 *reg = ppu.reg;
-    u32 where = reg[0x30] >> 4 & 3, on = reg[0x25] & 0x80, any = on && reg[0x28] <= reg[0x29];
-    u32 all = on && reg[0x28] == 0 && reg[0x29] == 255;
-    u32 off = where == 3 || (where == 2 && all) || (where == 1 && !any);
-    now.fixed = (u16)((now.fixed & 0x7fff) | off << 15);
-    changed = 1;
-}
-
 void ppu_write(u32 n, u32 v)
 {
     static const u8 fixed_at[3] = {0, 5, 10};
     ppu.reg[n] = (u8)v;
     switch (n) {
+    case 0x00: case 0x05: case 0x23: case 0x24: case 0x25: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e:
+    case 0x2f: case 0x30: case 0x31: set_changed = 1; break;
     case 0x02: case 0x03: r.oamadd = ((ppu.reg[2] | ppu.reg[3] << 8) & 0x1ff) << 1; break;
     case 0x04:
         if (r.oamadd >= 0x200) ppu.oam[0x200 | (r.oamadd & 0x1f)] = (u8)v;
@@ -117,13 +150,13 @@ void ppu_write(u32 n, u32 v)
     case 0x0d: case 0x0f: case 0x11:
         now.h[(n - 0x0d) / 2] = (u16)(v << 8 | (r.bg_latch & ~7) | (r.bgh_latch & 7));
         r.bg_latch = r.bgh_latch = (u8)v;
-        if (n == 0x0d) r.m7_latch = (u8)v;
+        if (n == 0x0d) { mode7_now.h = (u16)(v << 8 | r.m7_latch); r.m7_latch = (u8)v; }
         changed = 1;
         break;
     case 0x0e: case 0x10: case 0x12:
         now.v[(n - 0x0e) / 2] = (u16)(v << 8 | r.bg_latch);
         r.bg_latch = (u8)v;
-        if (n == 0x0e) r.m7_latch = (u8)v;
+        if (n == 0x0e) { mode7_now.v = (u16)(v << 8 | r.m7_latch); r.m7_latch = (u8)v; }
         changed = 1;
         break;
     case 0x13: r.bg_latch = r.bgh_latch = (u8)v; break;
@@ -132,12 +165,14 @@ void ppu_write(u32 n, u32 v)
     case 0x17: r.vmadd = (u16)((r.vmadd & 0xff) | v << 8); vram_prefetch(); break;
     case 0x18: vram_store(vram_index(), v); vram_step(0); break;
     case 0x19: vram_store(vram_index() + 1, v); vram_step(1); break;
-    case 0x1b: r.m7a = (u16)(v << 8 | r.m7_latch); r.m7_latch = (u8)v; break;
-    case 0x1c: r.m7b = (u8)v; r.m7_latch = (u8)v; break;
-    case 0x1d: case 0x1e: case 0x1f: case 0x20: r.m7_latch = (u8)v; break;
+    case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f: case 0x20:
+        mode7_now.m[n - 0x1b] = (u16)(v << 8 | r.m7_latch);
+        r.m7_latch = (u8)v;
+        break;
     case 0x21: r.cgadd = (u16)(v << 1); break;
     case 0x22:
         if (r.cgadd & 1) {
+            if (ppu.cgram[r.cgadd - 1] != r.cg_latch || ppu.cgram[r.cgadd] != (v & 0x7f)) new_cgram = 1;
             ppu.cgram[r.cgadd - 1] = r.cg_latch;
             ppu.cgram[r.cgadd] = v & 0x7f;
         } else r.cg_latch = (u8)v;
@@ -145,7 +180,8 @@ void ppu_write(u32 n, u32 v)
         break;
     case 0x26: now.left = (u8)v; changed = 1; break;
     case 0x27: now.right = (u8)v; changed = 1; break;
-    case 0x25: case 0x28: case 0x29: case 0x30: check_colour_window(); break;
+    case 0x28: now.left2 = (u8)v; changed = 1; break;
+    case 0x29: now.right2 = (u8)v; changed = 1; break;
     case 0x32:
         for (int k = 0; k < 3; k++)
             if (v >> (5 + k) & 1) now.fixed = (u16)((now.fixed & ~(31 << fixed_at[k])) | (v & 31) << fixed_at[k]);
@@ -184,10 +220,13 @@ void ppu_dma_oam(const u8 *src, u32 bytes)
 void ppu_dma_cgram(const u8 *src, u32 bytes)
 {
     if (!(r.cgadd & 1) && !(bytes & 1) && r.cgadd + bytes <= 0x200) {
-        u8 *to = ppu.cgram + r.cgadd;
+        u16 *to = (u16 *)(ppu.cgram + r.cgadd);
         r.cgadd = (r.cgadd + bytes) & 0x1ff;
         if (!bytes) return;
-        for (; bytes; bytes -= 2, src += 2, to += 2) { to[0] = src[0]; to[1] = src[1] & 0x7f; }
+        for (; bytes; bytes -= 2, src += 2, to++) {
+            u32 v = src[0] | (src[1] & 0x7fu) << 8;
+            if (*to != v) { *to = (u16)v; new_cgram = 1; }
+        }
         r.cg_latch = src[-2];
     } else while (bytes--) ppu_write(0x22, *src++);
 }
@@ -210,10 +249,10 @@ void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
 }
 
 
-u32 ppu_read(u32 n, int pal)
+COLD u32 ppu_read(u32 n, int pal)
 {
     u32 v;
-    int p = (s16)r.m7a * (int8_t)r.m7b;
+    int p = (s16)mode7_now.m[0] * (int8_t)(mode7_now.m[1] >> 8);
     switch (n) {
     case 0x34: case 0x35: case 0x36: return p >> (n - 0x34) * 8 & 255;
     case 0x38:
@@ -232,13 +271,8 @@ u32 ppu_read(u32 n, int pal)
 }
 
 /* ---------------------------------------------------------------- showing it */
-static u8 light[32];                    /* a colour component at the present brightness */
-static u32 lit = 99;
-
-u32 dim_colour(u32 c)
-{
-    return light[c & 31] | (u32)light[c >> 5 & 31] << 5 | (u32)light[c >> 10 & 31] << 10;
-}
+u8 light[32];
+u32 lit = 99;
 
 u32 clock_now(void)
 {
@@ -253,6 +287,29 @@ COLD void video_start(void)
     REG16(4) = 8;                       /* interrupt at each vertical blank */
     REG16(0x200) = 1;
     REG16(0x208) = 1;
+}
+
+struct Ready ready __attribute__((section(".ewram")));
+
+u32 *room_for(u32 to, u32 words)
+{
+    u32 *p = ready.data + ready.words;
+    ready.to[ready.num++] = to | words << 20;
+    ready.words += words;
+    return p;
+}
+
+/* In the vertical blank.  All pieces have 8 or 16 words. */
+void put_ready(void)
+{
+    const u32 *from = ready.data;
+    for (u32 k = 0; k < ready.num; k++) {
+        volatile u32 *to = VIDEO32(ready.to[k] & 0xfffff);
+        for (u32 n = ready.to[k] >> 23; n--; )
+            __asm__ volatile("ldmia %0!, {r3-r10}\n\tstmia %1!, {r3-r10}" : "+r"(from), "+r"(to)
+                             : : "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "memory");
+    }
+    ready.num = ready.words = 0;
 }
 
 void wait_for_blank(void)
@@ -271,27 +328,31 @@ COLD u32 video_show(void)
 {
     static int last_mode;
     u32 bright = frame_reg[0] & 15, t = clock_now(), work;
-    int new_light, ready = 0, mode = frame_reg[5] & 7;
+    int new_light, done = 0, mode = frame_reg[5] & 7;
     if (frame_reg[0] & 0x80) bright = 0;
+    affine = 0;
+    for (u32 k = 0; k < num_sets && mode != 3; k++) affine |= is_mode7(k);
+    if (affine) mode = 1;
+    if (mode == 1 || mode == 2) bright = picture_light();
     if ((new_light = bright != lit)) {
         lit = bright;
         for (u32 k = 0; k < 32; k++) light[k] = (u8)((k * bright + 7) / 15);
     }
     choose_view();
-    if (test_view.on) { view.top = (int)test_view.top; view.bar_rows = 0; }
-    if (mode != last_mode) {            /* the other one used the GBA's video memory differently */
-        last_mode = mode;
+    if (test_view.on) { view.top = (int)test_view.top; view.bar_rows = view.low_rows = view.high_rows = view.pin_num = 0; }
+    if ((mode == 3) != (last_mode == 3)) {            /* the other one used the GBA's video memory differently */
         all_vram_new();
         new_light = 1;
     }
-    if (mode == 1) ready = prepare_mode1(new_light);
-    if (mode == 3) ready = prepare_menu(new_light);
+    last_mode = mode;
+    if (mode == 1 || mode == 2) done = prepare_mode1(new_light);
+    if (mode == 3) done = prepare_menu(new_light);
     work = clock_now() - t;
     wait_for_blank();
     t = clock_now();
     stop_lines();
-    if (!ready || !bright) nothing();
+    if (!done || !bright) nothing();
     REG16(0x50) = 0;                        /* no blending */
-    if (ready) (mode == 3 ? show_menu : show_mode1)(bright != 0);   /* what a game loads behind a black screen, too */
+    if (done) (mode == 3 ? show_menu : show_mode1)(bright != 0);   /* what a game loads behind a black screen, too */
     return work + clock_now() - t;
 }

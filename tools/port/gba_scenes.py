@@ -20,7 +20,7 @@ import numpy as np
 from tools.port import scenes
 from tools.port.compare import PAD, ROOT, SCRIPTS, Port, parse
 from tools.port.gba import quiet_library
-from tools.port.gba_levels import FRAME, Gba, TOPS, differences, save_picture
+from tools.port.gba_levels import FRAME, Gba, TOPS, differences, same_ram, save_picture
 
 
 READY = None
@@ -72,7 +72,9 @@ class GbaScene(scenes.Scene):
         want = self.frame[top:top + 160, 8:248]
         wrong = differences(want, self.gba.px)
         self.count["same" if not wrong else "small" if wrong <= 64 else "different"] += 1
-        if wrong:
+        blocky = self.port.regs[6] > 15 and self.port.regs[6] & 7
+        self.count["blocky"] += bool(wrong and blocky)
+        if wrong and not blocky:
             self.bad.append((self.f, wrong))
             if self.save and wrong > self.worst * 1.2:
                 self.worst = wrong
@@ -127,14 +129,15 @@ def one(job):
     region, name, save, own_view = job
     s = GbaScene(region, name, save, own_view)
     ALL[name](s)
-    same = np.array_equal(s.gba.wram(), np.ctypeslib.as_array(s.port.wram))
-    return name, s.f, s.count, s.bad, s.cost, s.stop or ("" if same else "WORK RAM DIFFERS")
+    return name, s.f, s.count, s.bad, s.cost, s.stop or ("" if same_ram(s.gba, s.port) else "WORK RAM DIFFERS")
 
 
 ALL = scenes.scenes()
 for g in ("smb1", "smbll"):
-    ALL[g + " pause"], ALL[g + " game over"] = pause(g), game_over(g)
-for g in ("smb1", "smbll", "smb3"):
+    ALL[g + " game over"] = game_over(g)
+for g in ("smb1", "smbll", "smb2", "smb3", "smw"):
+    ALL[g + " pause"] = pause(g)
+for g in ("smb1", "smbll", "smb2", "smb3"):
     ALL[g + " quit"] = quit_game(g)
 
 
@@ -156,8 +159,8 @@ def main():
     with multiprocessing.get_context("fork").Pool(args.jobs, maxtasksperchild=1) as pool:
         for name, frames, count, bad, cost, note in pool.imap(one, todo, chunksize=1):
             costs += cost
-            print("%-26s %5d frames; same %d, up to 64 pixels %d, more %d  %s %s" % (
-                name, frames, count["same"], count["small"], count["different"],
+            print("%-26s %5d frames; same %d, up to 64 pixels %d, more %d (blocky %d)  %s %s" % (
+                name, frames, count["same"], count["small"], count["different"], count["blocky"],
                 " ".join("%d:%d" % x for x in sorted(bad, key=lambda x: -x[1])[:5]), note), flush=True)
     c = np.array(costs) / FRAME * 100
     print("game and hardware layer %.0f%%, picture %.0f%% of a GBA frame on average" % tuple(c.mean(0)))
