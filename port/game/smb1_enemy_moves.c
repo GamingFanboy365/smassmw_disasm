@@ -15,7 +15,7 @@ int from_player(u32 n)
 static u32 direction_to_player(u32 n) { return from_player(n) < 0 ? 1 : 2; }
 
 /* Empties the slot.  Returns 0, which some callers use. */
-static u32 clear_slot(u32 n)
+u32 clear_slot(u32 n)
 {
     if (n == 9) {
         for (u32 k = 0; k < 4; k++) V(0x09E1 + 4 * k) = OFF_SCREEN_Y;
@@ -52,7 +52,7 @@ void turn_round(u32 n)
 
 /* ---------------------------------------------------------------- falling */
 
-static void fall(u32 n, u32 pull, u32 highest_speed)
+void fall(u32 n, u32 pull, u32 highest_speed)
 {
     scratch(0) = (u8)pull;
     scratch(2) = (u8)highest_speed;
@@ -64,13 +64,13 @@ void enemy_falls(u32 n)
     fall(n, enemy_state(n) == EN_SPECIAL ? 0x20 : 0x3D, FALLS(3, 4));
 }
 
-static void falls_lightly(u32 n) { fall(n, FALLS(0x1C, 0x1F), FALLS(3, 4)); }
-static void sinks(u32 n) { fall(n, FALLS(0x0F, 0x12), 2); }
+void falls_lightly(u32 n) { fall(n, FALLS(0x1C, 0x1F), FALLS(3, 4)); }
+void sinks(u32 n) { fall(n, FALLS(0x0F, 0x12), 2); }
 static u32 moves_sideways(u32 n) { return move_sideways(n + 1); }
 
 /* ---------------------------------------------------------------- walking */
 
-static void walk(u32 n)
+void walk(u32 n)
 {
     u32 state = enemy_state(n), change = 0;
 
@@ -110,7 +110,7 @@ static void walk(u32 n)
 
 /* Hammers have their own list; a hammer slot is free when the slot of an enemy that would share its
  * sprites is, too. */
-static int throw_hammer(u32 n)
+int throw_hammer(u32 n)
 {
     u32 hammer = V(0x07B8) & 7 ? V(0x07B8) & 7 : V(0x07B8) & 8;
     if (V(0x0039 + hammer) || enemy_active(rom8(ROM(SpawnHammerObj_Index) + hammer))) return 0;
@@ -188,7 +188,7 @@ static void red_flying_koopa(u32 n)
 
 /* Speeds up to `limit` and slows down again, every fourth frame.  The speed on the Y axis counts the
  * half swings. */
-static void swing(u32 n, u32 limit)
+void swing(u32 n, u32 limit)
 {
     scratch(1) = (u8)limit;
     if (frame & 3) return;
@@ -199,7 +199,7 @@ static void swing(u32 n, u32 limit)
     }
 }
 
-static void move_in_swing(u32 n)
+void move_in_swing(u32 n)
 {
     u8 speed = enemy_x_speed(n);
     int right = enemy_y_speed(n) & 2;
@@ -219,7 +219,7 @@ static void green_flying_koopa(u32 n)
 }
 
 /* How fast Lakitu flies.  $01-$03 hold three speeds for how fast the player runs. */
-static u32 lakitu_speed(u32 n)
+u32 lakitu_speed(u32 n)
 {
     enum { PLAYER_RUNS = FALLS(0x19, 0x1D) };
     int distance = from_player(n);
@@ -368,11 +368,10 @@ static void swimming_cheep(u32 n)
 
 /* ---------------------------------------------------------------- lava, pipes */
 
-static void podoboo(Cpu *c, u32 n)
+static void podoboo(u32 n)
 {
     if (!enemy_long_timer(n)) {                 /* jumps again */
-        c->X = n;
-        call_near(c, ROM(InitPodoboo));
+        start_podoboo(n);
         enemy_y_force(n) = enemy_random(n) | 0x80;
         enemy_long_timer(n) = (enemy_y_force(n) & 15) | 6;
         enemy_y_speed(n) = 0xF9;
@@ -383,8 +382,7 @@ static void podoboo(Cpu *c, u32 n)
         sound_3 = 0x27;
     }
     V(0x0B09 + n)++;
-    c->X = n;
-    call_far(c, ROM(RunPodobooEffect));
+    draw_podoboo_splash(n);
     falls_lightly(n);
 }
 
@@ -432,7 +430,7 @@ static void upside_down_piranha(u32 n)
 
 /* ---------------------------------------------------------------- each kind its own way */
 
-void move_enemy(Cpu *c, u32 n)
+void move_enemy(u32 n)
 {
     u32 id = enemy_id(n), entry = ROM(EnemyMovementSubs_Ptrs) + 2 * id;
     scratch(4) = rom8(entry);                   /* where the original jumps to */
@@ -443,7 +441,7 @@ void move_enemy(Cpu *c, u32 n)
     case BLOOBER: bloober(n); break;
     case BULLET_BILL: bullet_bill(n); break;
     case SWIMMING_CHEEP_1: case SWIMMING_CHEEP_2: swimming_cheep(n); break;
-    case PODOBOO: podoboo(c, n); break;
+    case PODOBOO: podoboo(n); break;
     case PIRANHA_PLANT: piranha_plant(n); break;
     case JUMPING_KOOPA: falls_lightly(n); moves_sideways(n); break;
     case RED_FLYING_KOOPA: red_flying_koopa(n); break;
@@ -545,7 +543,7 @@ void run_firebar(Cpu *c, u32 n)
     angle = enemy_y_speed(n);
     if (enemy_id(n) >= LONG_FIREBAR && (angle == 8 || angle == 24)) enemy_y_speed(n) = (u8)++angle;
     V(0x00EF) = (u8)angle;
-    find_screen_position(n + 1, 1);
+    find_enemy_position(n);
     V(0x0901 + enemy_sprites(n)) = scratch(7) = screen_y(1);
     V(0x0900 + enemy_sprites(n)) = scratch(6) = screen_x(1);
     scratch(0) = 1;
@@ -561,7 +559,7 @@ void run_firebar(Cpu *c, u32 n)
 
 /* ---------------------------------------------------------------- bullets from cannons */
 
-static void run_cannon_bullet(Cpu *c, u32 n)
+void run_cannon_bullet(Cpu *c, u32 n)
 {
     if (!frozen) {
         if (!enemy_state(n)) {                  /* leaves the cannon now */
@@ -576,20 +574,17 @@ static void run_cannon_bullet(Cpu *c, u32 n)
             enemy_state(n) = 1;
             enemy_timer(n) = FALLS(10, 9);
             sound_3 = 0x4A;
-            set_a(c, 0x4A);
-            c->X = n;
-            call_near(c, ROM(InitBulletBillSpawnEffect));
+            start_smoke(n, 0x4A);
         }
         if ((hidden_parts(1) & 0xF0) == 0xF0) { erase_enemy(n); return; }
         if (enemy_state(n) & EN_DEFEATED) enemy_falls(n);
         if (!V(0x0E67)) {
             moves_sideways(n);
-            c->X = n;
-            call_near(c, ROM(DrawBulletBillSpawnEffect));
+            draw_smoke(n);
         }
     }
     find_hidden_parts(n + 1, 1);
-    find_screen_position(n + 1, 1);
+    find_enemy_position(n);
     make_enemy_box(n);
     touch_player(c, n);
     draw_enemy(c, n);
@@ -636,7 +631,7 @@ BOTH_GAMES(MoveNormalEnemy, RTS, 1500)
 BOTH_GAMES(EnemyMovementSubs, RTS, 1300)
 {
     u32 n = c->X;
-    move_enemy(c, n);
+    move_enemy(n);
     c->X = slot;
     return DONE;
 }

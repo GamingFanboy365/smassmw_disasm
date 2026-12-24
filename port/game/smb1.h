@@ -91,10 +91,7 @@ struct Smb1Tables {
     struct { u32 coin, axe, pipe_side_1, pipe_side_2, vine, half_pipe_1, half_pipe_2,
                  spring_first, spring_last; } block;    /* numbers of special blocks */
     /* Code that is not rewritten yet. */
-    u32 init_enemy, enemy_group, run_enemy, read_list;
-    u32 take_coin, touch_axe, climb, stop_player, hit_block, land_on_spring, enter_pipe;
-    u32 add_to_score, erase_far_enemy, run_bullet, run_hammer, misc_box, draw_misc, replace_block;
-    u32 hit_effect[3], injure, add_digits, print_digits;
+    u32 run_enemy, read_list, hit_block, replace_block, injure;
 };
 extern const struct Smb1Tables *tables;
 #define lost_levels          (tables == &smbll_tables)
@@ -124,6 +121,7 @@ u32 hidden_columns(u32 object);
 u32 hidden_rows(u32 object);
 void find_hidden_parts(u32 object, u32 kind);
 void find_screen_position(u32 object, u32 kind);
+void find_enemy_position(u32 n);
 void block_column_address(u32 column);
 u32 block_at(u32 object, u32 probe, int from_side);
 void make_box(u32 object, u32 kind);
@@ -144,14 +142,15 @@ void stop_falling(u32 n);
 void turn_round(u32 n);
 void enemy_falls(u32 n);
 void hammer_bro_jumps(u32 n, u32 speed);
-void move_enemy(Cpu *c, u32 n);
+void move_enemy(u32 n);
 void run_firebar(Cpu *c, u32 n);
+void run_cannon_bullet(Cpu *c, u32 n);
 
 /* smb1_enemy_touch.c */
 u32 give_points(u32 n, u32 kind);
 void make_enemy_box(u32 n);
-void enemy_touches_level(Cpu *c, u32 n);
-void enemies_touch(Cpu *c, u32 n);
+void enemy_touches_level(u32 n);
+void enemies_touch(u32 n);
 void touch_player(Cpu *c, u32 n);
 void injure_player(Cpu *c);
 void erase_if_far(u32 n);
@@ -167,4 +166,235 @@ void finish_enemy_sprites(u32 n, u32 sprite);
     ROUTINE_IN(SMBLL_##name, end, time) { tables = &smbll_tables; return both_##name(c); } \
     static u32 both_##name(Cpu *c __attribute__((unused)))
 #define ROUTINE_IN(name, end, time) ROUTINE(name, end, time)
+
+/* level */
+#define level_page           V(0x0725)          /* the column that is being made */
+#define level_column         V(0x0726)
+#define terrain              V(0x0727)          /* shape of ground and ceiling */
+#define foreground           V(0x0741)
+#define scenery              V(0x0742)
+#define cloud_level          V(0x0743)
+#define special_colours      V(0x0744)
+#define block_in_column(row) V(0x06A1 + (row))
+#define columns_left(n)      V(0x1300 + (n))    /* of a level object; above 0x7F: the slot is free */
+#define object_start(n)      word(0x1305 + 2 * (n))     /* where it is in the level's data */
+/* A byte of the level's data. */
+static inline u32 level_byte(u32 n) { return rom8((V(0xFC) << 16 | word(0xFA)) + n); }
+
+/* smb1_level_objects.c: everything takes one of the five slots. */
+void run_object(Cpu *c, u32 n, u32 number);
+void run_long_object(Cpu *c, u32 n, u32 at);
+
+/* smb1_level.c */
+void find_area(void);
+
+/* smb1_level_tiles.c */
+void draw_level_column(void);
+void next_layer2_columns(void);
+void next_ground_column(void);
+void reset_block_buffer(void);
+
+/* objects */
+enum { BALANCE_PLATFORM = 36, VERTICAL_PLATFORM, BIG_LIFT_UP, BIG_LIFT_DOWN, SIDEWAYS_PLATFORM, FALLING_PLATFORM,
+       FLYING_PLATFORM, SMALL_LIFT_UP, SMALL_LIFT_DOWN, VINE = 47 };
+#define standing_on(n)       V(0x03A2 + (n))    /* platforms: which one carries the player */
+enum { NOBODY = 0xFF };
+#define power_up_kind        V(0x020C)          /* 0 mushroom, 1 flower, 2 star, 3 extra life, 4 poison */
+
+#define bowser_slot          V(0x0368)
+#define bowser_body          V(0x0363)          /* bit 7: breathes a flame, bit 0: feet */
+#define bowser_step          V(0x0364)
+#define bowser_home          V(0x0366)          /* the column he walks around */
+#define bowser_way           V(0x0365)
+#define bowser_health        V(0x0283)
+#define bowser_pose          V(0x014B)
+#define bowser_pose_time     V(0x0F4C)
+#define flame_timer          V(0x079C)
+#define new_flame            V(0x0F4E)          /* slot of the flame in his mouth */
+#define bridge_piece         V(0x0369)
+
+/* smb1_enemy_start.c */
+void start_enemy(Cpu *c, u32 n);
+void start_kind(Cpu *c, u32 n);
+void start_group(Cpu *c, u32 kind);
+void start_podoboo(u32 n);
+void start_piranha_plant(u32 n);
+void check_maze(void);
+
+/* smb1_enemy_moves.c, smb1_enemy_touch.c: more of them */
+u32 clear_slot(u32 n);
+void fall(u32 n, u32 pull, u32 highest_speed);
+void falls_lightly(u32 n);
+void sinks(u32 n);
+void walk(u32 n);
+int throw_hammer(u32 n);
+void swing(u32 n, u32 limit);
+void move_in_swing(u32 n);
+u32 lakitu_speed(u32 n);
+void clip_box(u32 object);
+void make_masked_box(u32 n, u32 parts, u32 parts_at_left);
+void fireball_hits(u32 fireball);
+void jumping_koopa_touches_level(u32 n);
+void defeat(u32 n);
+
+/* smb1_bowser.c */
+u32 next_flame_time(void);
+void draw_bowser(u32 n);
+void erase_all_enemies(void);
+
+/* smb1_blocks.c */
+void start_power_up(void);
+void start_vine(u32 n, u32 from);
+void take_power_up(Cpu *c, u32 n);
+void run_hammer(Cpu *c, u32 n);
+void draw_power_up(void);
+
+/* smb1_effects.c */
+void show_hit(u32 n);
+int draw_shell(u32 n, u32 sprite);
+void draw_podoboo(u32 n);
+void draw_podoboo_splash(u32 n);
+void draw_bullet(u32 n);
+void start_smoke(u32 n, u32 state);
+void draw_smoke(u32 n);
+void draw_misc_object(u32 n);
+void draw_hammer(u32 n);
+void draw_vine(u32 part);
+void draw_star(u32 k, u32 picture, u32 sprite);
+u32 draw_flagpole_flag(u32 n);
+void draw_cloud(void);
+
+/* player */
+enum { STANDS = 0, JUMPS = 1, FALLS = 2, CLIMBS = 3 };                  /* player_state */
+enum { STARTS_LEVEL = 0, GOES_DOWN_PIPE = 3, SLIDES_DOWN = 4, LOSES_LIFE = 6, GROWS = 9, SHRINKS = 10,
+       TAKES_FLOWER = 12 };                                             /* more of player_action */
+enum { RIGHT = 1, LEFT = 2, DOWN = 4, UP = 8, START = 0x10, SELECT = 0x20, B_BUTTON = 0x40, A_BUTTON = 0x80 };
+#define buttons_now          V(0x000A)          /* A and B */
+#define buttons_before       V(0x000D)
+#define pressed_up_down      V(0x000B)
+#define pressed_sideways     V(0x000C)
+#define sound_1              V(0x1601)
+#define music                V(0x1602)
+#define player_look          V(0x0256)          /* sprite attributes */
+#define player_screen_x      V(0x0755)
+#define PLAYER_COLOURS       0x11E0
+#define leg_timer            V(0x0789)          /* counts down to the next picture */
+#define leg_time             V(0x070C)
+#define leg_position         V(0x070D)          /* which picture */
+#define size_changes         V(0x070B)
+#define picture_instead      V(0x03CE)          /* in front of a castle door */
+#define star_time            V(0x07AF)
+#define scroll_locked        V(0x0723)
+#define ignore_level         V(0x0716)          /* the player goes through all blocks */
+#define scene_frozen         V(0x0E67)          /* sprites stay as they are; $7F: enemies have stopped */
+
+/* smb1_game.c */
+void follow_player(void);
+void leave_by_vine(Cpu *c);
+
+/* smb1_player_moves.c */
+void control_player(Cpu *c);
+void press_buttons(Cpu *c, u32 buttons);
+void draw_wind(void);
+
+/* smb1_player_blocks.c */
+void take_coin(Cpu *c, u32 x);
+void touch_axe(Cpu *c);
+void climb_block(Cpu *c, u32 block);
+void land_on_spring(void);
+void enter_pipe(void);
+void stop_player(void);
+
+/* smb1_player_draw.c, smb1_fireballs.c */
+void draw_player(Cpu *c);
+void run_fireballs(Cpu *c);
+void run_whirlpools(void);
+
+/* smb1_player.c, smb1_objects.c, smb1_enemy_touch.c */
+void touch_level(Cpu *c);
+void choose_speed_limits(int is_lost_levels);
+void draw_player_rows(Cpu *c);
+void show_points(u32 n);
+void show_hits(void);
+void run_clock(Cpu *c);
+void update_hit_blocks(Cpu *c);
+void choose_animation_speed(void);
+int stops_enemies(u32 block);
+
+/* modes */
+/* The same table, or the same routine, where the disassembly has two names for it. */
+#define EITHER(smb1, lost)   (lost_levels ? AT_SMBLL_##lost : AT_SMB1_##smb1)
+#define SAME_IN_BOTH(smb1, lost, end, time) \
+    static u32 same_##smb1(Cpu *c); \
+    ROUTINE_IN(SMB1_##smb1, end, time) { tables = &smb1_tables; return same_##smb1(c); } \
+    ROUTINE_IN(SMBLL_##lost, end, time) { tables = &smbll_tables; return same_##smb1(c); } \
+    static u32 same_##smb1(Cpu *c __attribute__((unused)))
+static inline u32 rom_word(u32 a) { return rom8(a) | (u32)rom8(a + 1) << 8; }
+
+/* The game as a whole. */
+#define game_mode            V(0x0770)
+enum { TITLE = 0, PLAYING = 1, WORLD_CLEARED = 2, GAME_IS_OVER = 3 };
+#define mode_step            V(0x0772)          /* each mode, and the building of a screen, */
+#define screen_step          V(0x073C)          /* goes step by step */
+#define level_number         V(0x075C)          /* as shown: 0-3 */
+#define level_part           V(0x0760)          /* as the cartridge counts them */
+#define lives_left           V(0x075A)
+#define coin_count           V(0x075E)
+#define other_lives          V(0x0761)          /* of the player who waits */
+#define two_players          V(0x077A)
+#define second_quest         V(0x07FC)          /* SMB1: a star next to the world */
+#define letter_world         V(0x07FB)          /* The Lost Levels: worlds A to D */
+#define area_id              V(0x00DB)
+#define buttons_held(pad)    V(0x0FF4 + (pad))  /* B, Y, Select, Start, directions */
+#define buttons_new(pad)     V(0x0FF6 + (pad))
+#define menu_choice          V(0x0F06)
+#define menu_blink           V(0x0B78)
+#define screen_fade          V(0x0E7F)          /* 1: out, 2: in */
+
+/* Text and tiles for the background, sent to the video chip at the next frame. */
+#define screen_list_end      V(0x1700)
+#define screen_list(n)       V(0x1702 + (n))
+#define ready_list           V(0x0773)          /* or a list from the cartridge, by number */
+
+/* 256 colours, two bytes each. */
+static inline void set_colour(u32 n, u32 v) { set_word(0x1000 + 2 * n, v); }
+#define send_colours         V(0x1200)
+
+/* smb1_screens.c */
+void add_digits(u32 last);
+void print_digits(u32 which);
+void print_digits_x(Cpu *c, u32 which);
+void print_score(u32 which);
+void print_own_score(void);
+void add_to_score(void);
+void take_one_coin(void);
+void gain_life(void);
+void write_text(Cpu *c, u32 kind);
+
+/* smb1_modes.c */
+int change_players(void);
+void continue_game(void);
+void load_progress(void);
+void load_top_score(void);
+void clear_memory(u32 last);
+
+/* smb1_menus.c */
+void draw_mushroom(void);
+void title_again(void);
+
+/* smb1_colours.c */
+void load_player_colours(void);
+void cycle_title_colours(void);
+
+/* smb1_scenes.c */
+void load_waiting_retainer(void);
+void load_scene_pictures(void);
+void load_next_ending_picture(void);
+void prepare_ending(void);
+u32 ending_buttons(void);
+void send_mushroom(void);
+void move_princess(void);
+#define circle               V(0x0B9A)          /* the radius of the opening ending */
+enum { CIRCLE_OPEN = 0x30 };
+void run_ending_scene(void);
 #endif

@@ -428,11 +428,13 @@ def hand_written(name):
     found = re.findall(r"^ROUTINE\((\w+)", text, re.M)
     for n in re.findall(r"^BOTH_GAMES\((\w+)", text, re.M):
         found += ["SMB1_" + n, "SMBLL_" + n]
+    for n, lost in re.findall(r"^SAME_IN_BOTH\((\w+), (\w+)", text, re.M):
+        found += ["SMB1_" + n, "SMBLL_" + lost]
     where = {n: h for h, n in name.items()}
     missing = [n for n in found if n not in where]
     if missing:
         raise SystemExit("port/game: no such routines: %s" % " ".join(missing))
-    return [where[n] for n in found]
+    return list(dict.fromkeys(where[n] for n in found))   # #if can give one twice
 
 
 def write(folder, name, text):

@@ -303,6 +303,13 @@ static void cpu_write(u32 a, u32 v)
 
 /* ---------------------------------------------------------------- memory map */
 static int calling;                             /* hand-written code has called generated code */
+#ifdef PORT_GBA
+enum { hand_check = 0 };
+#else
+int hand_check;
+#endif
+/* The checker runs the generated form of routines that ask the sound chip through sound_reply(). */
+#define ASKS_SOUND(off) (hand_check && (off) >= 0x2140 && (off) < 0x2144)
 
 static void hardware_while_calling(u32 a)
 {
@@ -319,7 +326,7 @@ u32 mem_read(u32 a)
         v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
-        else if (calling) { hardware_while_calling(off); v = 0; }
+        else if (calling && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
         else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
         else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
         else v = open_bus;
@@ -458,7 +465,6 @@ enum { UNFINISHED = 0xffffffff };
 static struct { u32 S, cycles; } owed[8];
 static unsigned num_owed;
 #ifndef PORT_GBA
-int hand_check;
 static u64 called_cycles;
 #endif
 
@@ -493,6 +499,16 @@ static u32 register_bits(const Cpu *a, const Cpu *b)
 }
 
 #endif
+
+/* When the port is compared with an emulator, a checked routine runs to its end before its time is
+ * spent.  One that leaves the work to the generated code says so first, and that then runs as
+ * it always does. */
+static int asking, left_it;
+int only_asked(void)
+{
+    left_it = 1;
+    return asking;
+}
 
 /* What stands for a routine when hand-written code calls it. */
 static void (*callee(const Entry *e))(Cpu *)
@@ -538,6 +554,7 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
 
 void call_near(Cpu *c, u32 routine) { call_code(c, routine, 2); }
 void call_far(Cpu *c, u32 routine) { call_code(c, routine, 3); }
+u32 sound_reply(u32 port) { apu_run(master()); return apu_read(port & 3); }
 
 #ifndef PORT_GBA
 enum { NESTED = 8 };                            /* checks inside checks */
@@ -550,7 +567,7 @@ static int run_to_return(u32 s, int check)
 {
     for (int n = 0; cpu.S <= s && !error[0]; n++) {
         const Entry *e = find_entry(cpu.pc);
-        if (!e || n == 20000) return 0;
+        if (!e || n == 400000) return 0;
         const Routine *r = &routines[e->routine];
         if (r->generated && check && check_depth < NESTED) check_hand(r);
         else (r->generated ? r->generated : r->fn)(&cpu);
@@ -565,10 +582,20 @@ static void check_hand(const Routine *r)
     struct HandReport *h = &hand_report[r - routines];
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
+    u32 wmadd = io.wmadd;                       /* writes to work RAM through $2180 go on from there */
     memcpy(before, wram, 0x20000); memcpy(before + 0x20000, sram, 0x2000);
     cpu.next = ~(u64)0;
     called_cycles = 0;
+    left_it = 0;
+    asking = hand_check == 2 && !check_depth;
     r->fn(&cpu);
+    if (asking && left_it) {
+        asking = 0;
+        cpu = start;
+        r->generated(&cpu);
+        return;
+    }
+    asking = 0;
     h->cycles -= called_cycles;                 /* nor what it called */
     num_owed = waiting;
     h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
@@ -578,12 +605,17 @@ static void check_hand(const Routine *r)
     memcpy(after, wram, 0x20000); memcpy(after + 0x20000, sram, 0x2000);
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
     cpu = start;
+    io.wmadd = wmadd;
     cpu.next = ~(u64)0;
     check_depth++;
     r->generated(&cpu);
     int returned = run_to_return(start.S, hand_check == 1);
     check_depth--;
     if (error[0]) return;
+    if (!returned && cpu.pc == hand.pc && cpu.S == hand.S && !find_entry(cpu.pc)) {
+        snprintf(error, sizeof error, "$%06X is not a known entry point (in %s, S=$%04X)", cpu.pc, r->name, cpu.S);
+        return;                                 /* both crash in the same way */
+    }
     if (!returned || cpu.pc != hand.pc || cpu.S != hand.S) {
         snprintf(error, sizeof error, "%s returned to $%06X with S=$%04X, should be $%06X, $%04X",
                  r->name, hand.pc, hand.S, cpu.pc, cpu.S);

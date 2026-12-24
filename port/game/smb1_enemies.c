@@ -18,54 +18,54 @@
 
 enum { ROW_AREA = 14, ROW_PAGE = 15, FIRST_GROUP = 0x37, LAST_GROUP = 0x3E };
 
-static u32 skip_entry(u32 bytes)
+static void skip_entry(u32 bytes)
 {
     list_position = (u8)(list_position + bytes);
     page_is_set = 0;
-    return DONE;
 }
 
 /* Where pipes and vines lead from here on, if the entry is for this world. */
-static u32 read_area_entry(u32 entry, int is_lost_levels)
+static void read_area_entry(u32 entry)
 {
     u32 for_world = rom8(entry + 2) >> 5;
-    if (is_lost_levels && V(0x07FB)) for_world += 9;               /* worlds A to D */
-    if (for_world == world || (is_lost_levels && world == 8)) {
+    if (lost_levels && V(0x07FB)) for_world += 9;               /* worlds A to D */
+    if (for_world == world || (lost_levels && world == 8)) {
         next_area = rom8(entry + 1);
         next_area_page = rom8(entry + 2) & 31;
     }
-    return skip_entry(3);
+    skip_entry(3);
 }
 
 /* Some stretches of a level send one kind of enemy again and again, and a vine needs a slot as well. */
-static u32 continuous_enemy(u32 n)
+static void continuous_enemy(Cpu *c, u32 n)
 {
     u32 id = repeated_enemy;
-    if (!id && vine_parts != 1) return DONE;
+    if (!id && vine_parts != 1) return;
     if (n != 9) enemy_id(n) = (u8)id;                           /* 0 for the vine */
-    return tables->init_enemy;
+    start_enemy(c, n);
 }
 
-/* Puts the next enemy of the list into slot n when it is about to come into view.  Slots from
- * `power_up_slots` on are kept free for power-ups.  Returns what still has to run. */
-static u32 fill_slot(Cpu *c, u32 n, u32 power_up_slots, int is_lost_levels, u32 place_enemy)
+/* Puts the next enemy of the list into slot n when it is about to come into view.  The last slots are kept
+ * free for power-ups. */
+static void fill_slot(Cpu *c, u32 n)
 {
     u32 limit = (((right_edge_page << 8 | right_edge_x) + 0x30) & 0xFFF0), entry, first, second, row, x, id;
+    u32 power_up_slots = lost_levels ? 5 : 8;
 
+    if (queued_enemy) {
+        enemy_id(n) = queued_enemy;
+        enemy_active(n) = 1;
+        queued_enemy = 0;
+        start_enemy(c, n);
+        return;
+    }
     for (;;) {
-        if (queued_enemy) {
-            enemy_id(n) = queued_enemy;
-            enemy_active(n) = 1;
-            enemy_state(n) = 0;
-            queued_enemy = 0;
-            return tables->init_enemy;
-        }
         entry = list + list_position;
         first = rom8(entry);
-        if (first == 0xFF) return continuous_enemy(n);
+        if (first == 0xFF) { continuous_enemy(c, n); return; }
         second = rom8(entry + 1);
         row = first & 15;
-        if (row != ROW_AREA && n >= power_up_slots && (second & 0x3F) != POWER_UP) return DONE;
+        if (row != ROW_AREA && n >= power_up_slots && (second & 0x3F) != POWER_UP) return;
 
         scratch(7) = (u8)limit;
         scratch(6) = (u8)(limit >> 8);
@@ -79,20 +79,33 @@ static u32 fill_slot(Cpu *c, u32 n, u32 power_up_slots, int is_lost_levels, u32 
     enemy_page(n) = list_page;
     enemy_x(n) = first & 0xF0;
     x = (u32)list_page << 8 | (first & 0xF0);
-    if (x < (u32)(right_edge_page << 8 | right_edge_x))             /* already passed */
-        return row == ROW_AREA ? read_area_entry(entry, is_lost_levels) : skip_entry(2);
-    if (x > limit) return continuous_enemy(n);               /* not yet */
+    if (x < (u32)(right_edge_page << 8 | right_edge_x)) {           /* already passed */
+        if (row == ROW_AREA) read_area_entry(entry); else skip_entry(2);
+        return;
+    }
+    if (x > limit) { continuous_enemy(c, n); return; }              /* not yet */
     enemy_y_high(n) = 1;
     enemy_y(n) = (u8)(first << 4);
-    if (row == ROW_AREA) return read_area_entry(entry, is_lost_levels);
-    if ((second & 0x40) && !hard_enemies) return skip_entry(2);
+    if (row == ROW_AREA) { read_area_entry(entry); return; }
 
     id = second & 0x3F;
-    c->Y = (list_position + 1) & 255;
-    if (id >= FIRST_GROUP && id <= LAST_GROUP) { set_a(c, id); return tables->enemy_group; }
-    if (id == GOOMBA && hard_mode) id = BUZZY_BEETLE;
-    set_a(c, id);
-    return place_enemy;
+    if (!(second & 0x40) || hard_enemies) {
+        if (id >= FIRST_GROUP && id <= LAST_GROUP)
+            start_group(c, id - FIRST_GROUP);
+        else {
+            if (id == GOOMBA && hard_mode) id = BUZZY_BEETLE;
+            enemy_id(n) = (u8)id;
+            if (id == BOWSER) {
+                if (!lost_levels) bowser_pose_time = 0;
+                else if (V(0x0EC4)) { V(0x0201)++; bowser_pose_time = 0; }
+            }
+            if (lost_levels && id == RETAINER) V(0x0F4A) = 0;
+            enemy_active(n) = 1;
+            start_enemy(c, n);
+            if (!enemy_active(n)) return;       /* no place for it now: tries again */
+        }
+    }
+    skip_entry(2);
 }
 
 /* Bullet Bills: in every area above water each of the first three slots may take one from a
@@ -123,12 +136,10 @@ static void run_cannons(Cpu *c)
             }
         }
         if (enemy_id(n) != CANNON_BULLET) continue;
-        c->X = (u32)n;
-        call_near(c, tables->erase_far_enemy);
+        erase_if_far((u32)n);
         if (!enemy_active(n)) continue;
         find_hidden_parts((u32)n + 1, 1);
-        c->X = (u32)n;
-        call_near(c, tables->run_bullet);
+        run_cannon_bullet(c, (u32)n);
     }
 }
 
@@ -144,8 +155,7 @@ static void run_misc_objects(Cpu *c)
         slot = (u8)n;
         if (!misc_state(n)) continue;
         if (misc_state(n) & 0x80) {
-            c->X = (u32)n;
-            call_near(c, tables->run_hammer);
+            run_hammer(c, (u32)n);
             continue;
         }
         if (misc_state(n) == 1) {
@@ -169,10 +179,9 @@ static void run_misc_objects(Cpu *c)
         }
         find_screen_position(object, MISC_KIND);
         find_hidden_parts(object, MISC_KIND);
-        c->X = (u32)n;
-        call_near(c, tables->misc_box);
-        c->X = (u32)n;
-        call_far(c, tables->draw_misc);
+        make_box((u32)n + 13, MISC_KIND);                       /* see run_hammer() */
+        clip_box((u32)n + 13);
+        draw_misc_object((u32)n);
     }
 }
 
@@ -202,20 +211,11 @@ BOTH_GAMES(MiscObjectsCore, RTS, 1218)
     return DONE;
 }
 
-
-/* The checks of a castle maze, at the start of its pages, are still generated code. */
-#define IN_MAZE (V(0x0745) && !V(0x0726))
-
-ROUTINE(SMB1_ProcLoopCommand, RTS, 1202)
+BOTH_GAMES(ProcLoopCommand, RTS, 1200)
 {
-    if (IN_MAZE) return GENERATED;
-    tables = &smb1_tables;
-    return fill_slot(c, c->X, 8, 0, AT_SMB1_ProcessEnemyData_SetEnemyID);
-}
-
-ROUTINE(SMBLL_ProcLoopCommand, RTS, 874)
-{
-    if (IN_MAZE) return GENERATED;
-    tables = &smbll_tables;
-    return fill_slot(c, c->X, 5, 1, AT_SMBLL_ProcLoopCommand_Test_3);
+    u32 n = c->X;
+    check_maze();
+    fill_slot(c, n);
+    c->X = slot;
+    return DONE;
 }

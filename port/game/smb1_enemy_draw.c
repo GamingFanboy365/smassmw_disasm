@@ -152,7 +152,7 @@ static void details(u32 n, u32 s, int *gone)
     }
 }
 
-static void draw_by_list(Cpu *c, u32 n)
+static void draw_by_list(u32 n)
 {
     u32 id = enemy_id(n), state = enemy_state(n), s = enemy_sprites(n), tiles;
     int gone = 0;
@@ -187,10 +187,7 @@ static void draw_by_list(Cpu *c, u32 n)
         pose = 0;
     }
 
-    c->X = tiles;
-    c->Y = s;
-    call_far(c, ROM(DrawShellEnemy));
-    if (!c->CF)
+    if (!draw_shell(slot, s))
         for (u32 row = 0; row < 3; row++) {
             u32 at = ROM(EnemyGraphicsTable) + (u8)(tiles + 2 * row);
             scratch(0) = rom8(at);
@@ -210,18 +207,24 @@ static void draw_by_list(Cpu *c, u32 n)
 void draw_enemy(Cpu *c, u32 n)
 {
     u32 id = enemy_id(n), by;
-    if (id == PODOBOO)
-        by = ROM(DrawPodoboo);
-    else if (id == BULLET_BILL || id == CANNON_BULLET) {
+    if (id == PODOBOO) {
+        draw_podoboo(n);
+        return;
+    }
+    if (id == BULLET_BILL || id == CANNON_BULLET) {
         if (enemy_y_high(n) == 2) erase_enemy(n);
-        by = ROM(DrawBulletBill);
-    } else if (id == BOWSER)
-        by = ROM(DrawBowser);
-    else if (id == RETAINER) {
+        draw_bullet(n);
+        return;
+    }
+    if (id == BOWSER) {
+        draw_bowser(n);
+        return;
+    }
+    if (id == RETAINER) {
         if (lost_levels) by = world == 7 || world == 12 ? AT_SMBLL_DrawVictorySprites : AT_SMBLL_UpdateCastleNPC;
         else by = world == 7 ? AT_SMB1_DrawPrincess : AT_SMB1_DrawRetainer;
     } else {
-        draw_by_list(c, n);
+        draw_by_list(n);
         return;
     }
     c->X = n;

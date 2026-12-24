@@ -219,19 +219,23 @@ machine, roughly four times full speed.
 game and plays about 20 seconds of the same random input on both. It compares
 every picture, work RAM and video RAM. Levels are chosen by writing the level number or
 patching the level tables in memory, so some tests start an area the game never starts
-that way.
+that way. A test says so if its level is not reached.
 
 | Game | Tests per region | USA: all match | USA: up to 10 pictures differ | EUR: all match | EUR: up to 10 pictures differ |
 |---|---:|---:|---:|---:|---:|
-| Super Mario Bros. | 42 | 38 | 4 | 42 | 0 |
-| The Lost Levels | 87 | 80 | 3 | 82 | 0 |
+| Super Mario Bros. | 42 | 38 | 4 | 41 | 0 |
+| The Lost Levels | 87 | 69 | 10 | 81 | 0 |
 | Super Mario Bros. 2 | 115 | 115 | 0 | 115 | 0 |
 | Super Mario Bros. 3 | 255 | 42 | 207 | 246 | 2 |
-| Super Mario World | 221 | 217 | 2 | 218 | 1 |
+| Super Mario World | 221 | 216 | 0 | 218 | 0 |
 
 "All match" allows pictures that differ in a single scanline and frames compared while
 one side is still loading. A level that differs is tried again up to three times with the start
 moved by 7 frames, and the first try that matches counts.
+
+**Correction:** until the readable C was finished, the tests of *Super Mario Bros.* and *The Lost Levels* chose the
+level one button press too late and mostly played world 1-1, and some of the *Super Mario World* tests reached
+their level late. The numbers above are from the corrected tests.
 
 **One fault found and fixed:** a read through a pointer to an address with nothing connected
 returned the wrong value. The console returns the last byte on the bus, here the pointer's bank
@@ -242,15 +246,18 @@ fix; the other games' sweeps ran before it.
 game changes the closing circle while the screen is being drawn. In SMB1's water areas the table
 behind the waves (`$7F:2000`) is rewritten at that time.
 
-**The remaining 26 tests** (12 USA, 14 EUR; an area can appear in more than one test):
+**The remaining tests** (an area can appear in more than one test):
 
 | Tests | Cause |
 |---|---|
-| Lost Levels `15`, `18` in world 13 (USA), `15`, `18`, `1A` (EUR); SMB3 layout `$24:97EE` with tile set 3 (both) | the original crashes too: both go to the same address outside the program |
-| Lost Levels `45` in world 13 (USA) | garbage picture on both sides; the video registers are filled with nonsense |
+| Lost Levels world 13, numbers 4, 5, 9 and 13 (both) and 8 (EUR); SMB3 layout `$24:97EE` with tile set 3 (both) | the original crashes too: both go to the same address outside the program |
+| Lost Levels world 13, numbers 7, 8 and 10 (USA) | numbers that belong to no level; garbage is read as level data |
+| SMB1 area `42` (EUR), Lost Levels area `46` (both) | the scroll position changes inside a mosaic block during a fade, 11 pictures. The port follows the hardware documentation, snes9x keeps the old position |
 | SMB3 fortresses `$26:8DD4`, `$25:C58B` (both), `$26:95A6` (USA) | the lava splash is placed with the beam position (`$2137`/`$213C`, `$29:8033`) as a random number; traced in the first two in USA |
 | SMB3 `$24:AFCA`, `$25:E05A` (USA), `$24:A222`, `$26:8C7B`, `$26:C0EE`, `$26:C8C1` (EUR) | a load ends one frame early in the port, which leaves a frame counter one off |
 | SMW `10E`, `1BD` (both) | one colour step in the darkest part of a fade (brightness 1), probably snes9x's rounding |
+| SMW `0C5`, `0FD`, `127` (USA) | these never load; both sides go back to the start and show the same pictures |
+| SMW `1EF` (EUR) | not reached in the time of the test |
 
 **Two roundings of snes9x:** it dims colours before it adds them, and its green has a sixth bit.
 Hardware documentation describes brightness as applied to the finished picture, and the port
@@ -258,7 +265,7 @@ does that. Only the comparison tools switch the port to snes9x's way (`ppu_like_
 
 ## Stage 5 results: endings, cutscenes and two players
 
-`python3 -m tools.port.scenes usa` runs 38 more scenes on both sides, 233,000 pictures per
+`python3 -m tools.port.scenes usa` runs 46 more scenes on both sides, about 270,000 pictures per
 region. To reach an ending without playing the whole game, a few bytes of
 memory are changed on both sides (for example, Mario is put above the axe, and he falls on
 it); from there the game runs by itself. Screenshots were checked to make sure that each ending
@@ -266,8 +273,8 @@ and two-player mode really appears.
 
 | Game | Scenes | Pictures that differ, USA | EUR |
 |---|---|---:|---:|
-| Super Mario Bros. | seven castles, the ending, two players until the game is over | 0 | 0 |
-| The Lost Levels | castles 1 to 7 and A, the endings of worlds 8 and D, two players | 0 | 0 |
+| Super Mario Bros. | four flagpoles with fireworks or none, seven castles, the ending, two players until the game is over | 0 | 0 |
+| The Lost Levels | four flagpoles, castles 1 to 7 and A, the endings of worlds 8 and D, two players | 0 | 0 |
 | Super Mario Bros. 2 | level cleared, warp, game over, the ending with the cast | 0 | 0 |
 | Super Mario Bros. 3 | the ending up to "Save & Quit", two players, battle game | 6 | 0 |
 | Super Mario World | seven castle cutscenes, both parts of the ending, game over, two players | 1 in each of 11 | 0 |
@@ -293,67 +300,92 @@ play, and anything that random input does not reach.
 ## Stage 6: readable C
 
 `port/game/` holds game code written by hand from the disassembly: plain C functions with
-arguments, named variables and comments. So far it has the busiest routines and the ordinary
-enemies of *Super Mario Bros.* and *The Lost Levels*, 55 routines in each game, which share one version:
+arguments, named variables and comments. ***Super Mario Bros.* and *The Lost Levels* are done**, apart
+from the code listed under [what stays generated](#what-stays-generated). Both games share one version, which stands in for
+219 routines in each game, and for the smaller ones inside them. The other three games are
+still generated.
 
-| File | What it does |
+| File (`smb1_…`) | What it does |
 |---|---|
-| `smb1_objects.c` | where an object is on the screen and which parts stick out, the block at a point, collision boxes, movement, gravity, the player's speed, drawing sprites, top score, buttons |
-| `smb1_enemies.c` | reading a level's enemy list, choosing what runs in each enemy slot, cannons, hammers and coins that jump out of blocks. The checks of the castle mazes are still generated |
-| `smb1_enemy_moves.c` | how each enemy moves: walking, Hammer Bros., Koopas with wings, Lakitu, fish, Bloobers, Podoboos, Piranha Plants, bars of fire, bullets |
-| `smb1_enemy_touch.c` | enemies against the level, each other and the player: turning round, landing, shells, stomping, points for it, leaving the screen |
-| `smb1_enemy_draw.c` | choosing an enemy's tiles, mirroring and turning them over |
-| `smb1_player.c` | the player against the level (head, feet, sides), speed limits and friction, drawing the player, score numbers, hit effects, the clock, blocks that change |
-| `smb1.h`, `game.h` | names of the variables; how hand-written code fits in between generated code |
+| `game.c`, `modes.c`, `menus.c` | one frame of play, entering and leaving levels, the camera, the castle mazes; starting a game, losing a life, changing players, saved progress; title screen, demo and game-over menu |
+| `screens.c`, `colours.c` | score, coins, lives, all text, the steps that build a screen; palettes and changing colours |
+| `level.c`, `level_objects.c`, `level_tiles.c`, `background.c` | finding and reading a level, every kind of level object, turning blocks into tiles, the scenery behind |
+| `player.c`, `player_moves.c`, `player_blocks.c`, `player_draw.c`, `fireballs.c` | the player: running, jumping, swimming, climbing, touching blocks, pipes, drawing; fireballs, bubbles, whirlpools, wind |
+| `enemies.c`, `enemy_start.c`, `enemy_moves.c`, `enemy_touch.c`, `enemy_draw.c`, `bowser.c` | the level's enemy list, how each enemy starts, moves, touches things and looks; Bowser, his flames and bridge, fireworks |
+| `blocks.c`, `platforms.c`, `effects.c` | blocks hit from below, coins, power-ups, vines, springs, the flagpole; platforms and lifts; shells, smoke, hammers |
+| `scenes.c` | the rescued characters in the castles and the endings |
+| `objects.c`, `smb1.h`, `game.h` | screen position, gravity, collision boxes and drawing for all objects; names of the variables; how hand-written code fits in between generated code |
 
-Bowser and his flames, power-ups, platforms, the way enemies are placed at first, and fireballs are
-still generated, and so are a few special pictures (Bowser, bullets, Podoboos, the shells).
+### What stays generated
 
-110 of about 7,900 routines is a small part, but these are the ones the first two games
-spend much of their time in. The rest follows game by game.
+* **Code that drives the SNES hardware or waits for it:** start-up, the main loop, the interrupts, uploads to video
+  memory, reading the gamepads, screen fades, the gradients and the closing circle, and sending sounds. Other
+  targets replace this layer anyway.
+* **Routines that mix both:** the steps that pick what runs in each mode, the time-up and lives screens, the
+  start of a pause, leaving to the game selection, and the frame of play under water.
+* **A few that nothing in a normal game reaches,** such as the hidden debug controls of *The Lost Levels*, and code no routine calls.
 
 ### How each one is checked
 
 `python3 -m tools.port.hand usa` runs both games in the port, and at **every call**
 makes the routine run twice from the same state, by hand and with the generated code. All of
 work RAM and save RAM must come out the same, and so must every register a caller still
-looks at. `tools/port/live.py` finds those from the disassembly. `--levels` does this
-with random play in every level. Hand-written routines that run inside another one
+looks at. `tools/port/live.py` finds those from the disassembly. Hand-written routines that run inside another one
 are checked as well.
 
-Random play hardly ever meets some cases, such as a shell that hits another shell. `--enemies` therefore puts
-random enemies in random states close to the player, on top of blocks that have just been hit, or under the player's
-feet. Counting the lines that ran showed that this reaches all of the enemy code but the
-calls that draw Bowser and the characters in the castles (those run in the castle levels), one line for the
-two enemy numbers no level uses, and one for a bar of fire above the screen.
+Random play hardly ever meets some cases, so there are modes that bring them about:
 
-Hand-written code can call routines that are still generated (`call_near`, `call_far`), so
-a big routine can be rewritten before the small ones it uses. The called code may not touch the
+| Option | What it does |
+|---|---|
+| `--levels` | random play in every level |
+| `--objects` | every level, but made of random level objects |
+| `--enemies` | random enemies in random states close to the player |
+| `--items` | random platforms, blocks, power-ups, Bowsers and so on |
+| `--player` | the player in random situations: pipes, vines, springs, wind, dying |
+| `--modes` | menus, demo, pause, warp zones, two players, castle scenes and endings |
+
+Hand-written code can call routines that are still generated (`call_near`, `call_far`). The called code may not touch the
 hardware registers; the port stops with a message if it does.
 
-This found differences between versions that are easy to overlook:
-
-* The European games use other speed limits for the leg animation.
-* *The Lost Levels* has six kinds of hidden block where *Super Mario Bros.* has two.
-* The European versions let go of the ceiling under water at once, and allow the player to sink one pixel
-  deeper into the floor when landing.
-* The European version of *The Lost Levels* gives Luigi friction of his own. The USA version has such
-  values too but never reads them.
-* Pipes, coins, springs, vines and the axe have other block numbers in the two games.
-* Enemies fall further per frame in the European versions, which run at 50 frames a second, and Hammer Bros. and Lakitu move at other speeds.
-* When a shell or a block defeats an enemy, only the USA version of *Super Mario Bros.* draws a hit star
-  at that point. The random enemies found this one; no random play in the levels did.
-* The European versions compare heights when the player lands on any enemy, the USA versions
-  only for some of them.
-* A bar of fire is meant to turn an enemy to the player when it hits. *Super Mario Bros.* always turns the one in the
-  first slot, *The Lost Levels* the bar itself.
-* *The Lost Levels* returns from two of the routines in another way or reads one gamepad only.
-
-The comparisons with the emulator above then run with the hand-written code as well. There, each
+The comparisons with the emulator above also run with the hand-written code. There, each
 call takes the time the original would have taken. In normal play a hand-written routine
 counts the original's average time instead, spent in steps so that interrupts still arrive on the
 right line. The games change scroll tables while the picture is being drawn, mostly under
 water, so a line of the picture can then get a change one frame earlier or later than on the console.
+`python3 -m tools.port.scenes usa --plain` runs the scenes that way, to make sure that nothing stops.
+
+### Differences found between the versions
+
+Rewriting showed many differences that are easy to overlook.
+
+**Europe and USA** (the European console draws 50 frames a second instead of 60):
+
+* Speeds and times are adjusted one by one, not with one factor: falling, fireballs, hammers, springs, power-ups, bumped blocks,
+  leg animation, entering pipes, the title screen and the victory walk.
+* The European versions let go of the ceiling under water at once, and allow the player to sink one pixel
+  deeper into the floor when landing.
+* They compare heights when the player lands on any enemy, the USA versions only for some of them.
+* They leave out a spring if no enemy slot is free, and play a sound when a fireball hits Bowser.
+* They build the far background in smaller steps, and write the whole status bar anew each time.
+* When a shell or a block defeats an enemy, only the USA version of *Super Mario Bros.* draws a hit star.
+* The European version of *The Lost Levels* gives Luigi friction of his own. The USA version has such
+  values too but never reads them.
+
+***The Lost Levels* and *Super Mario Bros.***:
+
+* Poison mushrooms, a second Bowser, wind with leaves, pipes on the ceiling, and Piranha Plants in the first level too.
+* Six kinds of hidden block instead of two, and other block numbers for pipes, coins, springs, vines and the axe.
+* An extra life at the flagpole when both digits of the coins equal the last digit of the clock. Its fireworks
+  depend on the coins too; in *Super Mario Bros.* only the clock counts.
+* The harder enemies start at 4-4 instead of 5-3.
+* A bar of fire is meant to turn an enemy to the player when it hits. *Super Mario Bros.* always turns the one in the
+  first slot, *The Lost Levels* the bar itself.
+
+**Slips in the original code,** kept as they are:
+
+* When the score passes 999,999, the limit is written to Mario's digits even if Luigi is playing.
+* When a balance platform's rope breaks, the platform in slot 1 is stopped, whichever broke.
+* Some values in the castle scenes are written one byte away from where they are used.
 
 ## Stages
 
@@ -366,7 +398,7 @@ Each stage has a test that must pass before the next one starts.
 | **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
 | **4. Sound** (done) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** (done, apart from the gaps listed above) | every level, ending and two-player mode, in both regions | pictures and RAM match, apart from the differences listed above |
-| **6. Readable C** (started) | replace generated functions by hand, game by game | every replacement passes the same comparison |
+| **6. Readable C** (two games of five) | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** | see below | full speed in every game, or a documented list of what is not |
 
 Other targets (web, handhelds, consoles) can follow stage 5: they need only a
@@ -398,18 +430,17 @@ What is different here:
 `python3 -m tools.port.gba usa smb1 --profile 300` builds the game code and the hardware layer for
 the GBA, without picture and sound output, and plays 65 seconds of *Super Mario Bros.*
 in the mGBA emulator. The work RAM at the end is the same as on the PC, and the
-cartridge image has 19.7 MB of 32 MB. A GBA frame has 280,896 cycles. During play, one frame takes:
+cartridge image has 19.9 MB of 32 MB. A GBA frame has 280,896 cycles. During play, one frame takes:
 
 | Part | Generated code only | With the hand-written routines |
 |---|---:|---:|
-| Game code | 100% of a GBA frame | **37%** |
-| Hardware layer (main loop, registers, DMA, interrupts, every scanline) | 258% | 263% |
+| Game code | 100% of a GBA frame | **21%** |
+| Hardware layer (main loop, registers, DMA, interrupts, every scanline) | 258% | 253% |
 | Sound CPU, interpreted | 475% | 475% |
 
 So the unchanged design is about eight times too slow, and that is before anything is drawn. What it means:
 
-* **The game itself can fit.** Rewriting 19 routines halved its time, and 34 brought it to 38%.
-  The enemies then changed little (37%): the measured part of the level has few of them at a time.
+* **The game itself can fit.** With both games' play code rewritten, it takes a fifth of the time it took before.
 * **The hardware layer has to be replaced.** It imitates the SNES
   scanline by scanline. The GBA version has to hand tiles, sprites and scroll values
   straight to the GBA's own video chip.

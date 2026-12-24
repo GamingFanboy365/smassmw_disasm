@@ -11,6 +11,7 @@ a scene that is not the same is tried again a few frames later for the same reas
 """
 
 import argparse
+import ctypes as C
 import os
 import random
 import sys
@@ -27,12 +28,17 @@ RIGHT = "right*4 -*56 "                         # next game on the game-select s
 KEYS2 = [k for k in KEYS if k not in ("start", "select")]
 
 
+PLAIN = False
+
+
 class Scene:
     """Runs a script on a pair.  A step that stops the port ends the scene."""
 
     def __init__(self, region, name, save, delay=0):
         self.region, self.name, self.save = region, name, save
         self.pair = Pair(region, render=True, options={"snes9x_overscan": "disabled"})
+        if PLAIN:
+            C.c_int.in_dll(self.pair.port.lib, "hand_check").value = 0
         self.pic = Pictures(self.pair, save, "%s-%s" % (region, name))
         self.f, self.shots, self.stop = 0, 0, ""
         self.rnd = random.Random(name)
@@ -154,6 +160,30 @@ def castle(game, world, area, page, frames):
     return go
 
 
+def flagpole(game, digit):
+    """The end of World 1-1: the flag, the walk to the castle, the points for the time and fireworks.
+    digit: the last one of the clock and of the coins, which decides about the fireworks."""
+    def go(s):
+        before, enter, _ = start(game)
+        for k in before + enter:
+            s.step(k)
+        s.wait(60)
+        for _ in range(3000):
+            if s.peek(0x772) == 3 and s.peek(0x0F) == 8:
+                s.poke(w237=0x30, wA0=0, w7AE=8)    # through the air, and enemies do nothing
+            s.step("right+b" if s.peek(0x772) == 3 else "")
+            if s.peek(0x0F) == 4 or s.stop:
+                break
+        else:
+            s.stop = "Mario missed the flagpole"
+        s.shot()
+        s.poke(w7E9=0, w7EA=3, w7EB=digit, w7DF=digit)
+        s.wait(900, every=150)
+        if s.peek(0x760) == 0:
+            s.stop = s.stop or "the level did not end"
+    return go
+
+
 def two_players(game):
     """Both players take turns: they lose lives until the game is over."""
     def go(s):
@@ -250,6 +280,9 @@ def scenes():
     for w, a, page in ((1, 4, 8), (2, 4, 8), (3, 3, 8), (4, 4, 10), (5, 3, 8), (6, 3, 8), (7, 4, 12)):
         out["smb1 castle %d" % w] = castle("smb1", w, a, page, 1500)
     out["smb1 ending"] = castle("smb1", 8, 3, 18, 5000)
+    for d in (1, 3, 6, 8):
+        out["smb1 flagpole %d" % d] = flagpole("smb1", d)
+        out["smbll flagpole %d" % d] = flagpole("smbll", d)
     out["smb1 two players"] = two_players("smb1")
     for w, a, page in ((1, 4, 8), (2, 3, 8), (3, 4, 10), (4, 3, 12), (5, 4, 12), (6, 4, 12), (7, 3, 14), (10, 4, 10)):
         out["smbll castle %s" % "123456789A"[w - 1]] = castle("smbll", w, a, page, 1500)
@@ -278,9 +311,9 @@ def one(region, name, go, save, t):
     go(s)
     p, note = s.pic, s.stop or s.pic.note()
     differs = not s.stop and (p.wrong > FEW or p.tail > 60)
-    if differs and t < RETRIES:
+    if differs and t < RETRIES and not PLAIN:
         return 1
-    stopped = s.stop.startswith("STOP")
+    stopped = bool(s.stop) and "original" not in s.stop
     word = "STOP " if stopped else "crash" if s.stop else "LOOK " if differs else "few  " if p.wrong else "ok   "
     print("%s %s %s: %d pictures, %d different%s, %d not in step%s; slips: %s" % (
         word, region, name, s.f, p.wrong, " (first at %s)" % p.first if p.wrong else "", p.apart,
@@ -295,8 +328,12 @@ def main():
     ap.add_argument("--only", help="only scenes whose name contains one of these, separated by commas")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--save", metavar="DIR", help="save pictures on the way, original and port side by side")
+    ap.add_argument("--plain", action="store_true", help="as in the game: hand-written routines in their own time. "
+                    "Some pictures differ then; this is about scenes that stop")
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
+    global PLAIN
+    PLAIN = args.plain
     todo = [(n, go) for n, go in scenes().items() if not args.only or any(o in n for o in args.only.split(","))]
     if args.list:
         print("\n".join(n for n, _ in todo))

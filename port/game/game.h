@@ -24,11 +24,14 @@
 
 typedef int8_t s8;
 extern u8 sram[0x2000];
+int only_asked(void);                       /* port/core/snes.c */
 void spend_time(Cpu *c, u32 cycles);        /* port/core/snes.c */
 /* Runs a routine that is not rewritten yet, up to its RTS or its RTL.  Its arguments go into c before.
  * No interrupts meanwhile, so it must not touch the hardware. */
 void call_near(Cpu *c, u32 routine);
 void call_far(Cpu *c, u32 routine);
+/* What the sound program last put into one of its four ports. */
+u32 sound_reply(u32 port);
 
 enum { DONE = 0, GENERATED = 1 };
 
@@ -62,7 +65,7 @@ static inline void end_RTL(Cpu *c)
     void hand_##name(Cpu *c) \
     { \
         u32 to = glue_##name(c); \
-        if (to == GENERATED) { name(c); return; } \
+        if (to == GENERATED) { if (!only_asked()) name(c); return; } \
         spend_time(c, (time)); \
         if (to) c->pc = to; else end_##end(c); \
     } \

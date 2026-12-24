@@ -15,18 +15,9 @@
     .score_values = AT_##game##_FloateyNumScore, .score_tiles = AT_##game##_FloateyNumTiles, \
     .score_tiles_right = AT_##game##_FloateyNumbersRoutine_OAMTable, \
     .cannon_odds = AT_##game##_ProcessCannons_Table, .hit_effect_sprites = AT_##game##_ProcessHitEffects_Index, \
-    .init_enemy = AT_##game##_InitEnemyObject, .enemy_group = AT_##game##_HandleGroupEnemies, \
     .run_enemy = AT_##game##_RunEnemyObjectsCore, .read_list = AT_##game##_ProcLoopCommand, \
-    .take_coin = AT_##game##_HandleCoinMetatile, .touch_axe = AT_##game##_HandleAxeMetatile, \
-    .climb = AT_##game##_HandleClimbing, .stop_player = AT_##game##_ImpedePlayerMove, \
-    .hit_block = AT_##game##_PlayerHeadCollision, .land_on_spring = AT_##game##_ChkForLandJumpSpring, \
-    .enter_pipe = AT_##game##_HandlePipeEntry, .add_to_score = AT_##game##_AddToScore, \
-    .erase_far_enemy = AT_##game##_OffscreenBoundsCheck, .run_bullet = AT_##game##_BulletBillHandler, \
-    .run_hammer = AT_##game##_ProcHammerObj, .misc_box = AT_##game##_GetMiscBoundBox, \
-    .draw_misc = AT_##game##_DrawMiscObject, .replace_block = AT_##game##_ReplaceBlockMetatile, \
-    .hit_effect = {AT_##game##_DrawHitEffectFrame0, AT_##game##_DrawHitEffectFrame1, AT_##game##_DrawHitEffectFrame2}, \
-    .injure = AT_##game##_ForceInjury, .add_digits = AT_##game##_DigitsMathRoutine, \
-    .print_digits = AT_##game##_PrintStatusBarNumbers }
+    .hit_block = AT_##game##_PlayerHeadCollision, .replace_block = AT_##game##_ReplaceBlockMetatile, \
+    .injure = AT_##game##_ForceInjury }
 /* The same level blocks have other numbers in the two games. */
 const struct Smb1Tables smb1_tables = TABLES(SMB1, FrictionData,
     .first_hidden_block = 0x62, .last_hidden_block = 0x63,
@@ -104,6 +95,12 @@ void find_screen_position(u32 object, u32 kind)
     V(0xE4) = object_x(object);
     V(0xE5) = object_page(object);
     set_word(0x0E87 + (u8)(kind * 2), word(0xE4) - scroll_x);
+}
+
+void find_enemy_position(u32 n)
+{
+    scratch(0) = (u8)n;
+    find_screen_position(n + 1, 1);
 }
 
 /* ---------------------------------------------------------------- blocks */
@@ -243,7 +240,7 @@ void change_player_speed(u32 direction)
  * make up for it with higher speeds. */
 enum { RUNNING = EUROPE ? 0x20 : 0x1C, WALKING = EUROPE ? 0x10 : 0x0E, CAN_TURN = EUROPE ? 0x0D : 0x0B };
 
-static void choose_animation_speed(void)
+void choose_animation_speed(void)
 {
     u32 speed = V(0x0700), buttons = V(0x0FF4) & 0x7F, step = speed >= RUNNING ? 0 : speed >= WALKING ? 1 : 2;
     if (speed >= RUNNING)
@@ -349,8 +346,7 @@ BOTH_GAMES(RelativePlayerPosition, RTS, 900)
 
 BOTH_GAMES(RelativeEnemyPosition, RTS, 980)
 {
-    scratch(0) = (u8)c->X;
-    find_screen_position(c->X + 1, 1);
+    find_enemy_position(c->X);
     c->A = word(0x0E87 + 2);
     c->X = slot; c->Y = 1;
     return DONE;

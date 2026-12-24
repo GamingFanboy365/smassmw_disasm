@@ -9,6 +9,9 @@ table is changed in memory (never on disk), so that the level is the wanted one.
 Then both get the same random buttons.  Where a game has a timer that protects the player,
 it is kept running, to get further.
 
+Each test goes on until the wanted level has been played for the given time, and says
+"NOT REACHED" if it never loaded.
+
 Pictures are compared as in tools.port.picture.  A loading slip can leave a
 free-running counter one off for good, so a level that is not the same is tried again
 with the start a few frames later.  A real fault would show every time.
@@ -149,9 +152,24 @@ def start(game):
     if game == "smb2":                          # file, character select, title card
         return seq[:presses[3] - 44], seq[presses[3] - 44:presses[4] + 2] + [""] * 210, 150
     n = presses[-1]
-    return seq[:n - 44], seq[n - 44:n + 60], 0
+    # The first two games choose the area when the file is opened, one press earlier.
+    return seq[:(presses[-2] if game in NES1 else n) - 44], seq[(presses[-2] if game in NES1 else n) - 44:n + 60], 0
 
 
+def reached(rom, game, level, w):
+    """Whether the game has loaded the wanted level, going by its work RAM."""
+    if game in NES1:
+        return w[0x750] & 0x7F == level[2] & 0x7F
+    if game == "smb2":
+        return w[0x534] == level[1] and w[0x635] == level[0] // 3
+    pointer, where = (level[1], 0x2B) if game == "smb3" else (
+        int.from_bytes(rom[at(0x35E000) + 3 * level:][:3], "little"), 0x65)
+    # A short SMW level can be read to its end within one frame.
+    return 0 <= (w[where] | w[where + 1] << 8 | w[where + 2] << 16) - pointer <= (6 if game == "smw" else 0)
+
+
+# SMW first shows its opening scene and the map; random buttons get through both.
+SEARCH = {"smw": 2400}
 SHIELD = {"smb3": {0x553: 0xE0}, "smw": {0x1497: 0x40}}
 
 
@@ -219,20 +237,24 @@ class Pictures:
 
 def play(pair, region, game, name, level, frames, delay, save, shield=True):
     """One level on the forked pair.  Returns (picture counts, first difference, note)."""
-    hold = patch(pair, region, game, level)
     rnd = random.Random("%s %s" % (game, name))
     keys = ["" if game == "smb2" and "select" in k else k for k in KEYS if k != "start"]
     _, enter, wait = start(game)
     seq = [""] * delay + enter
     loaded = len(seq)
     seq += [""] * wait
-    while len(seq) < frames + loaded + wait:
+    end = loaded + wait + frames
+    while len(seq) < end + SEARCH.get(game, 0):
         seq += [rnd.choice(keys)] * rnd.choice((3, 8, 20, 45))
     emu, port = pair.emu, pair.port
+    rom, there = bytes(emu.rom), None           # before the game's tables are changed
+    hold = patch(pair, region, game, level)
     pic = Pictures(pair, save, "%s-%s-%s" % (region, game, name))
     emu.watch(0x7E0000, 0x7E1FFF, kind="x", brk=False)      # and its mirrors: see original_crashes()
     emu.log_start(1 << 16)
     for f, k in enumerate(seq):
+        if f >= end + (SEARCH.get(game, 0) if there is None else 0):
+            break
         poke = (SHIELD.get(game, {}) if shield else {}) if f >= loaded else hold if game != "smb2" or f == loaded - 10 else {}
         for a, v in poke.items():
             emu.wram[a] = port.wram[a] = v
@@ -242,8 +264,11 @@ def play(pair, region, game, name, level, frames, delay, save, shield=True):
                                            else "STOPPED: ") + err
         emu.log_array()                         # forget this frame
         pic.look(f)
+        if there is None and reached(rom, game, level, emu.wram):
+            there = f
+            end = max(end, f + frames)
     pic.write("end")
-    return pic.same, pic.wrong, pic.apart, pic.first, pic.note()
+    return pic.same, pic.wrong, pic.apart, pic.first, pic.note() or ("" if there is not None else "NOT REACHED")
 
 
 def main():
@@ -285,7 +310,7 @@ def main():
                     same, wrong, apart, first, note = play(
                         pair, args.region, args.game, name, level, args.frames, t * 7, args.save,
                         shield=t < RETRIES)
-                    bad = 2 if note.startswith("STOP") else 1 if wrong > FEW or note.startswith("memory") else 0
+                    bad = 2 if note.startswith("STOP") else 1 if wrong > FEW or note.startswith(("memory", "NOT")) else 0
                     if bad == 2 or not bad or t == RETRIES:
                         text = "%s%s: %d pictures identical, %d different%s, %d not in step%s%s" % (
                             "crash " if note.startswith("the orig") else
