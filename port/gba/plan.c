@@ -35,10 +35,11 @@ static u32 only_sub(const RegSet *r)
 }
 
 /* Gives everything a set shows one of the GBA's four priorities, 0 in front.  Where they are equal, the GBA has sprites
- * in front, then the layer with the lower number.  Returns how many more priorities would be needed. */
+ * in front, then the layer with the lower number.  The sprites have theirs already if not sprites_too.  Returns how many
+ * more priorities would be needed, and how many of the sprites are in front of something wrong. */
 static int find_depths(const RegSet *r, u32 present, const u8 *back, const u8 *front, u8 *depth, int sprites_too)
 {
-    int now = 0, top = -1;
+    int now = 0, top = -1, wrong = 0;
     u32 behind = only_sub(r) & 31, in7 = (r->mode & 7) == 7;
     if (in7) present |= 1u << A0;
     for (int pass = 0; pass < 2; pass++) {
@@ -47,6 +48,7 @@ static int find_depths(const RegSet *r, u32 present, const u8 *back, const u8 *f
             if (!(present >> *o & 1) || !(on >> (*o >= S0 ? 4 : *o / 2) & 1)) continue;
             if (*o >= S0) {
                 if (!sprites_too) {
+                    wrong += depth[*o] < now + (top >= 0);
                     if (depth[*o] > now) { now = depth[*o]; top = -1; }
                     continue;
                 }
@@ -60,7 +62,7 @@ static int find_depths(const RegSet *r, u32 present, const u8 *back, const u8 *f
             depth[*o] = (u8)(now > 3 ? 3 : now);
         }
     }
-    return now > 3 ? now - 3 : 0;
+    return wrong + (now > 3 ? now - 3 : 0);
 }
 
 /* Whether a window setting (as in $2123) covers a place in window 1 or 2. */
