@@ -252,10 +252,14 @@ ALONE static void put_colours(u16 *to, const u16 *from, int num, u32 tint, u32 m
 
 COLD static void palettes(int all)
 {
+    enum { BAR_LINE = 20 };
     static u32 old_tint;
     const u16 *c = (const u16 *)ppu.cgram;
     const LineRegs *l = line_regs(view.top + ROWS / 2);
-    u32 on = tinted(l), tint = on ? l->fixed : 0, math = reg_sets[l->set].math & 0xc0, key = tint | (on | math) << 16;
+    const RegSet *bar = &reg_sets[line_regs(BAR_LINE)->set];
+    u32 on = tinted(l), tint = on ? l->fixed : 0, math = reg_sets[l->set].math & 0xc0, key;
+    if (bar->mode & 8) on = (on & ~4u) | (on & bar->math & 4);      /* the status bar can stay as it is in the dark */
+    key = tint | (on | math) << 16;
     new_colours = new_cgram | all | (key != old_tint);
     new_cgram = 0;
     if (!new_colours) return;
