@@ -171,7 +171,7 @@ static void next_moving_tiles(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_UpdateLevelEffects, RTL, 9063) { return update_effects(c); }
-ROUTINE(SMB3_ProcessBlockChange, RTL, 738) { change_block(c); return DONE; }
-ROUTINE(SMB3_UpdateScorePopups, RTL, 774) { score_popups(c); return DONE; }
-ROUTINE(SMB3_StepAnimTileDMA8, RTS, 818) { next_moving_tiles(); return DONE; }
+ROUTINE(SMB3_UpdateLevelEffects, RTL, 8684) { return update_effects(c); }
+ROUTINE(SMB3_ProcessBlockChange, RTL, 746) { change_block(c); return DONE; }
+ROUTINE(SMB3_UpdateScorePopups, RTL, 805) { score_popups(c); return DONE; }
+ROUTINE(SMB3_StepAnimTileDMA8, RTS, 503) { next_moving_tiles(); return DONE; }

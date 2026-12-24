@@ -199,10 +199,10 @@ static void draw_map_player(Cpu *c)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_MoveMapObjects, RTS, 8315) { move_map_objects(c); return DONE; }
-ROUTINE(SMB3_UpdateMapObjects, RTL, 18086) { update_map_objects(c); return DONE; }
+ROUTINE(SMB3_MoveMapObjects, RTS, 5479) { move_map_objects(c); return DONE; }
+ROUTINE(SMB3_UpdateMapObjects, RTL, 15436) { update_map_objects(c); return DONE; }
 
-ROUTINE(SMB3_DrawMapPlayer_Near, RTS, 2028)
+ROUTINE(SMB3_DrawMapPlayer_Near, RTS, 2054)
 {
     if (!map_phase) return GENERATED;           /* while the map appears */
     draw_map_player(c);
