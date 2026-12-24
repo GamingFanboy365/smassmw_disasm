@@ -234,6 +234,8 @@ void ppu_dma_cgram(const u8 *src, u32 bytes)
         u16 *to = (u16 *)(ppu.cgram + r.cgadd);
         r.cgadd = (r.cgadd + bytes) & 0x1ff;
         if (!bytes) return;
+        if (!(((u32)src | (u32)to) & 3))        /* mostly nothing is new */
+            for (; bytes > 4 && !((*(const u32 *)src ^ *(const u32 *)to) & 0x7fff7fff); bytes -= 4) { src += 4; to += 2; }
         for (; bytes; bytes -= 2, src += 2, to++) {
             u32 v = src[0] | (src[1] & 0x7fu) << 8;
             if (*to != v) { *to = (u16)v; new_cgram = 1; }

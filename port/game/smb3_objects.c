@@ -192,12 +192,14 @@ static void turn_others(Cpu *c, u32 n)
 
 /* ---------------------------------------------------------------- one object */
 
-/* The fireball that jumps out of the lava takes a random number from the place of the television's beam
- * ($2137).  Only generated code that no hand-written code has called may ask the hardware. */
-static int asks_hardware(u32 n)
+/* The fireball that jumps out of the lava drops sparks while it rises fast.  Each takes a random number from the
+ * place of the television's beam ($2137), and only generated code that no hand-written code has called may ask the hardware.
+ * `waiting`: what is left of the time at the bottom when it doesn't wait any more. */
+static int asks_hardware(u32 n, u32 waiting)
 {
-    enum { LAVA_FIREBALL = 0x9E };
-    return kind(n) == LAVA_FIREBALL && state(n) == NORMAL;
+    enum { LAVA_FIREBALL = 0x9E, FAST = 0x20 };
+    return kind(n) == LAVA_FIREBALL && state(n) == NORMAL && V(0x0518 + n) <= waiting && V(0x0691 + n) <= 1
+        && (s8)object_y_speed(OBJECT(n)) < -FAST;
 }
 
 static void run_object(Cpu *c, u32 n)
@@ -358,7 +360,7 @@ ROUTINE(SMB3_ObjCheckAttackHit, RTS, 341) { check_hits(c, c->X); return DONE; }
 
 ROUTINE(SMB3_UpdateObjectSlot, RTS, 2110)
 {
-    if (asks_hardware(c->X)) return GENERATED;
+    if (asks_hardware(c->X, 0)) return GENERATED;
     update_object(c, c->X);
     return DONE;
 }
@@ -366,7 +368,7 @@ ROUTINE(SMB3_UpdateObjectSlot, RTS, 2110)
 ROUTINE(SMB3_UpdateObjects, RTL, 26782)
 {
     for (u32 n = 0; n < NUM_OBJECTS; n++)
-        if (asks_hardware(n)) return GENERATED;
+        if (asks_hardware(n, 1)) return GENERATED;      /* count_down() comes first */
     update_objects(c);
     return DONE;
 }

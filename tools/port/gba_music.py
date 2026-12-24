@@ -97,6 +97,8 @@ class Both:
     def send(self, name):
         for s in (self.a, self.b):
             s.lib.upload(self.uploads[name])
+        if C.c_int.in_dll(self.b.lib, "lost_answers").value:
+            raise SystemExit("%s: the answer to an upload got lost, the game would hang" % name)
 
     def load(self, name, command=0xFF):
         """An upload later on: $FF to the running program, $F0 to the boot program."""
