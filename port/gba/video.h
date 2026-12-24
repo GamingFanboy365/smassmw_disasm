@@ -18,6 +18,11 @@ void cart_speed(void);
 void save_load(void);
 void save_step(void);
 
+/* Parts of BG1's map that are shown elsewhere, in tiles; a list that ends with a height of 0.  Their own place looks like the tile
+ * to the left of them, and what looks like that in them isn't shown.
+ * Rows from 32 on are those of the lower half of the map; it has to be 64 tiles wide. */
+typedef struct { u8 row, column, to_row, to_column, width, height, mirror; } Move;
+
 typedef struct {
     int top;                /* first row */
     int left;               /* first column */
@@ -25,9 +30,11 @@ typedef struct {
     int low_rows, low_from; /* a status bar at the bottom edge: this many rows show everything from row low_from */
     int high_rows, high_from;   /* the same at the top edge */
     /* Sprites that stay with a status bar: pin_num from number pin_first, if they are above row pin_above.
-     * Their row on the screen is pin_up less than on the console. */
-    int pin_first, pin_num, pin_above, pin_up;
+     * Their row on the screen is pin_up less than on the console, and they are pin_right further to the right. */
+    int pin_first, pin_num, pin_above, pin_up, pin_right;
+    int sides;              /* so many columns at the left and right edge stay black; only for screens without windows */
     const u8 *rows;         /* if not 0: the console's row for each row, to show more of the picture by leaving some out (menu.c) */
+    const Move *move;       /* if not 0 */
 } View;
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
@@ -151,6 +158,8 @@ extern struct Layers {
     u8 used, split;         /* the console's layers that are in use, that are in two halves */
 } layers;
 void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle);
+int layers_before_circle(u32 set);
+int mostly_water(void);
 extern int plan_faults;                 /* how many things can't get the place they should have */
 int window_closes(u32 set);             /* window 1 leaves out a part of the screen in a line with this set */
 u32 lamp(const RegSet *r);

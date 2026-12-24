@@ -21,10 +21,30 @@ static const u8 SMBLL_TITLE[] = {
 static const u8 SMB2_TITLE[] = {
     10, 12, 14, 16, 20, 28, 30, 33, 36, 43, 45, 50, 57, 64, 66, 68, 70, 76, 83, 86, 89, 95, 97, 100, 102, 108, 113, 115,
     121, 127, 129, 134, 138, 144, 147, 150, 153, 160, 163, 166, 169, 184, 187, 191, 196, 200, 204, 211, 216, 0};
-static const u8 SMB2_PLAYERS[] = {
-    6, 10, 16, 18, 20, 23, 25, 30, 32, 35, 41, 43, 47, 50, 54, 56, 60, 63, 69, 71, 74, 88, 92, 104, 108, 111, 115, 117, 121,
-    126, 128, 132, 135, 139, 142, 145, 151, 153, 158, 160, 163, 168, 170, 176, 178, 180, 183, 188, 200, 204, 206, 211, 215,
-    0};
+static const u8 SMB2_PLAYERS[] = {     /* without the borders above and below */
+    15, 17, 21, 23, 27, 30, 34, 41, 43, 47, 50, 54, 56, 60, 63, 69, 71, 74, 88, 92, 104, 108, 111, 132, 134, 136, 142,
+    177, 180, 183, 188, 199, 204, 0};
+/* The picture before each world: all of it in the middle of the screen, without the game's logo below. */
+static const u8 SMB2_CARD[] = {
+    23, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197,
+    198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 0};
+static const u8 SMB2_BONUS[] = {
+    14, 16, 18, 20, 23, 25, 27, 29, 31, 33, 35, 37, 73, 75, 77, 79, 92, 114, 127, 129, 131, 133, 135, 153, 155, 167, 169,
+    171, 183, 185, 187, 189, 191, 193, 196, 198, 200, 204, 207, 209, 211, 213, 215, 0};
+/* These two leave out only rows that look like the one before.  When the game is over, the parts of the picture change places for that. */
+static const u8 SMB2_WARP[] = {
+    15, 68, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 152, 153,
+    154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 0};
+static const u8 SMB2_GAME_OVER[] = {
+    15, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 143, 144, 145, 146, 147, 148, 149, 150, 151,
+    152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 0};
+static const Move GAME_OVER[] = {
+    {.row = 32 + 4, .column = 13, .to_row = 32 + 4, .to_column = 19, .width = 6, .height = 7, .mirror = 1},     /* Birdo */
+    {.row = 32 + 12, .column = 10, .to_row = 32 + 6, .to_column = 7, .width = 12, .height = 4},                 /* "Game over" */
+    {.row = 32 + 17, .column = 10, .to_row = 32 + 14, .to_column = 8, .width = 15, .height = 1},               /* what to choose */
+    {.row = 32 + 19, .column = 10, .to_row = 32 + 16, .to_column = 8, .width = 15, .height = 1},
+    {.row = 32 + 21, .column = 10, .to_row = 32 + 21, .to_column = 8, .width = 15, .height = 1},
+    {.height = 0}};
 static const u8 SMB3_TITLE[] = {
     20, 26, 30, 41, 53, 62, 73, 79, 86, 99, 105, 115, 121, 126, 137, 150, 157, 163, 174, 182, 190, 0};
 static const u8 SMW_TITLE[] = {
@@ -165,12 +185,27 @@ static void pan(int highest, int lowest)
 }
 
 /* Super Mario Bros. 2.  The hearts are the first sprites and there only while playing. */
+static int played;              /* a level, since the title */
 static void view_smb2(void)
 {
     enum { SCENES = 40, ENDING = 26, PAUSE = 25, LOWEST = 64, HEAD_HIGH = 44, HEAD_LOW = 72 };
-    enum { HEARTS_X = 8, HEARTS_Y = 40, HEARTS = 4, HEARTS_UP = 34 };
-    /* The title and the story, with a layer whose columns move.  The player selection is made the same way, but $0217 is not 0. */
-    if ((frame_reg[5] & 7) == 2 && V(0x0100) == 0x40 && V(0x0243) == 0x13 && V(0x024C) == 3) { show_whole(V(0x0217) ? SMB2_PLAYERS : SMB2_TITLE); return; }
+    enum { HEARTS_X = 8, HEARTS_Y = 40, HEARTS = 4, HEARTS_UP = 34, HEARTS_RIGHT = 4 };
+    enum { STEPS = 16, TO_CARD = 2, AGAIN = 4, BORDER = 16 };
+    if (V(0x0217) & 0x80) played = 1;                       /* in a level */
+    else if (((frame_reg[5] & 7) == 2 || (frame_reg[5] & 15) == 1) && V(0x024C) == 3 && !V(0x0631)) {
+        /* A curtain opens between the screens in 16 steps, counted down in $7F:F804.  $7F:F806 says which: 0 to the player
+         * selection, 4 as well, after the game was over, and 2 to the picture before a world.  Before a level was played, 0 is
+         * what the title has, too.  $0217 is 1 once the players are there. */
+        int left = V(0x1F804), card = V(0x1F806) == TO_CARD, there = V(0x0217);
+        const u8 *list = there ? card ? SMB2_CARD : SMB2_PLAYERS
+            : V(0x0243) == 1 ? V(0x078F) ? SMB2_GAME_OVER : SMB2_WARP
+            : left != STEPS || V(0x1F806) == AGAIN ? SMB2_PLAYERS : played ? SMB2_BONUS : SMB2_TITLE;
+        show_whole(list);
+        if (list == SMB2_GAME_OVER) view.move = GAME_OVER;
+        if (list == SMB2_PLAYERS && (there || ((left + 1) & 255) < 4)) view.sides = BORDER;     /* from the curtain's last steps on */
+        return;
+    }
+    if (V(0x0631)) played = 0;                              /* the ending; then the title comes */
     int y = V(0x042B) - (V(0x042A) & 0x80 ? 256 : 0);       /* the player's row in the console's picture */
     if (V(0x0800) != HEARTS_X || V(0x0801) != HEARTS_Y) {
         move_to(V(0x0631) ? ENDING : SCENES);   /* $0631: the ending has counted who won how often */
@@ -179,6 +214,7 @@ static void view_smb2(void)
     view.pin_num = HEARTS;
     view.pin_above = HEARTS_Y + HEARTS * 16;
     view.pin_up = HEARTS_UP;
+    view.pin_right = HEARTS_RIGHT;
     if (V(0x0232) && !V(0x0231)) move_to(PAUSE);            /* the pause menu is in rows 51 to 158 */
     else follow(V(0x042A) == 1 ? view.top + HEAD_LOW : y, HEAD_HIGH, HEAD_LOW, 0, LOWEST);
 }
@@ -261,8 +297,10 @@ void choose_view(void)
     u32 game = wram[0x1ff00];
     view.left = 8;
     view.rows = 0;
-    view.low_rows = view.high_rows = view.pin_num = view.pin_first = 0;
+    view.move = 0;
+    view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = 0;
     dark |= !bright;
+    if (game != 6) played = 0;
     if (game > 4) view.bar_rows = 0;    /* view_smb1() keeps it for a while */
     switch (game) {                     /* the running game */
     case 0: view_menus(); break;

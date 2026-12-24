@@ -341,6 +341,50 @@ static void small_room_frame(Cpu *c)
     objects_and_colours(c);
 }
 
+/* ---------------------------------------------------------------- the picture that waves before and after a warp */
+
+#define wave_angle           0x0240             /* of the first line, 512 are a full turn; words from here on */
+#define wave_step            0x0754             /* from one line to the next */
+#define wave_time            0x0752
+#define wave_height          V(0x022B)
+#define wave_turns           V(0x0232)          /* added to the angle in each frame, signed */
+#define wave_grows           V(0x0231)          /* 1 or -1 */
+#define brightness           V(0x00FE)
+#define LINES                (EUROPE ? 256 : 224)
+
+static u32 sign_extend(u32 v) { return v & 0x80 ? v | 0xFF00 : v; }
+
+/* How far each line of the picture is shifted: the table at $7F:F400, which HDMA gives to the video chip.
+ * The later it is, the more often the waves grow: every eighth frame at first, every frame in the end. */
+static void wave_picture(void)
+{
+    const u8 *sine = TABLE(SineTable);
+    u32 angle = word(wave_angle), step = word(wave_step), scroll = word(0x0200), height = wave_height, bend, time, wait;
+
+    for (u32 n = 0; n < LINES; n++) {
+        bend = (sine[angle] * height >> 8) + (sine[angle + 1] * height & 0xFF);
+        set_word(0x1F400 + 2 * n, sign_extend(bend & 0xFF) + scroll);
+        angle = (angle + step) & 0x1FF;
+    }
+    set_word(0x0229, angle);
+    set_word(wave_angle, (word(wave_angle) + sign_extend(wave_turns)) & 0x1FF);
+
+    time = (word(wave_time) + sign_extend(wave_grows)) & 0xFFFF;
+    set_word(wave_time, time);
+    set_word(0x0716, time);
+    wait = time < 0x80 ? 7 : time < 0xA0 ? 3 : time < 0xC0 ? 1 : 0;
+    set_word(0x0714, wait);
+    if (!(time & wait)) height = (word(0x022B) + sign_extend(wave_grows)) & 0xFFFF;
+    else height = word(0x022B);
+    set_word(0x0712, height);
+    wave_height = (u8)height;
+    if (time >= 0xF8 && time & 1) {                         /* and it gets darker, or lighter up to $0F */
+        u32 light = (brightness - wave_grows) & 0xFF;
+        if (light < 0x80 && light != 0x10) brightness = (u8)light;
+    }
+    V(0x023A) = 0x80;                                       /* HDMA channel 7 */
+}
+
 /* ================================================================ glue */
 
 ROUTINE(SMB2_HorizAreaFrame, RTL, 140000)
@@ -364,5 +408,11 @@ ROUTINE(SMB2_SubAreaFrame, RTL, 65000)
     left.y = c->Y;
     left.carry = c->CF;
     small_room_frame(c);
+    return DONE;
+}
+
+ROUTINE(SMB2_UpdateWarpZoomEffect, RTL, EUROPE ? 317000 : 278000)
+{
+    wave_picture();
     return DONE;
 }

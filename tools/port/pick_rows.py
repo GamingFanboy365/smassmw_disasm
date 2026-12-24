@@ -22,7 +22,7 @@ SCREENS = {
     "smb1": (2, 36, 217, SMALL_TEXT, 3),
     "smbll": (4, 36, 217, SMALL_TEXT, 3),
     "smb2": (6, 10, 218, tuple(range(174, 184)), 4),
-    "players": (6, 6, 218, (*range(78, 88), *range(94, 104), *range(190, 200)), 5),      # who shall play in SMB2
+    "players": (6, 15, 207, (*range(78, 88), *range(94, 104), *range(112, 126), *range(143, 176), *range(190, 199)), 5),     # who plays in SMB2
     "smb3": (8, 20, 200, (), 3),
     "smw": (10, 6, 217, tuple(range(191, 200)), 3),
 }

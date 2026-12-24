@@ -115,6 +115,14 @@ def script(region, seconds, seed):
         err = err or run.step(k)
         if err or time.time() > end:
             break
+    ram, playing, last = run.port.wram, 0, None
+    for n in range(3000):                                   # a warp, when the level has been running for a while
+        playing = playing + 1 if ram[0x217] & 0x80 else 0
+        if last is None and playing == 100:
+            ram[0x4ED], last = 4, n + 1300
+        err = err or run.step("a" if n % 60 < 6 and last is None else "")
+        if n == last:
+            break
     rnd = random.Random(seed)
     while not err and time.time() < end:
         err = play(run, run.n, 200, rnd, "")

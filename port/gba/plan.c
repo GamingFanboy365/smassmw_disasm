@@ -150,6 +150,17 @@ COLD int nearly_black(u32 set)
     }
 }
 
+/* A window closes over mixed layers.  The GBA can either mix them or give the backdrop the fixed colour inside the
+ * window only.  Rather the layers, if hardly any of the backdrop is seen: it is dark, or behind water or a background
+ * at half its brightness. */
+COLD int layers_before_circle(u32 set)
+{
+    const RegSet *r = &reg_sets[set];
+    return nearly_black(set) || ((r->math & 0x60) == 0x60 && (only_sub(r) & 31)) || (is_water(r) && mostly_water());
+}
+
+static u32 on_screen;           /* the layers that aren't empty in this view, and the sprites */
+
 static void make_plan(Plan *p, const RegSet *r)
 {
     static const u8 region[4] = {0, 1, 2, 3};   /* never, outside, inside, always */
@@ -175,13 +186,16 @@ static void make_plan(Plan *p, const RegSet *r)
         p->show[place] = (u16)(r->mode & 0x80 ? 0 : bits);
     }
     p->blend = p->amounts = p->fade = 0;
+    behind &= on_screen;                /* an empty layer needs no mixing, and the backdrop can keep its colour */
     u32 first = 0, second = 0, dark = !*(u16 *)ppu.cgram, dim = (r->math & 0x20) && (half || !dark);
-    u32 mixed = mixed_layers(r), closing = p->adds != 7 && p->adds && (r->math & 0x20) && dark && !(r->mode & 0x80);
+    u32 mixed = mixed_layers(r) & on_screen, closing = p->adds != 7 && p->adds && (r->math & 0x20) && dark && !(r->mode & 0x80);
+    /* Mixing two layers needs a black backdrop here.  Rather no mix than a night sky without its colours. */
+    if (half && dark && dim && behind && !(mixed & 16) && !nearly_black((u32)(r - reg_sets))) mixed = 0;
     for (int k = 0; k < 3; k++) if ((mixed | (dim ? behind : 0)) >> k & 1) first |= on_gba[k];
     u32 first_layers = 0;
     for (int k = 0; k < 3; k++) if (r->math >> k & 1) first_layers |= on_gba[k];
     if (closing && (first || mixed)) closing = (u32)window_closes((u32)(r - reg_sets));
-    if (closing && first && nearly_black((u32)(r - reg_sets))) closing = p->adds = 0;   /* rather the layers as they should be */
+    if (closing && first && layers_before_circle((u32)(r - reg_sets))) closing = p->adds = 0;
     if (!closing && (first || (mixed & 16))) {        /* the GBA mixes a layer with what is directly behind it */
         for (int k = 0; k < 5; k++) if (r->sub >> k & 1) second |= on_gba[k];
         if (!half || (dim && behind) || is_water(r)) second |= 0x20;
@@ -231,7 +245,11 @@ COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
         for (int bg = 0; bg < 3; bg++) if (both[bg] * (bg ? 2 : 3) > both[now] * (now ? 2 : 3)) now = bg;
         split = 1u << now;
     }
-    for (int bg = 0; bg < 3; bg++) present |= (u32)(seen[bg] & 3) << bg * 2;
+    on_screen = 0x18;
+    for (int bg = 0; bg < 3; bg++) {
+        present |= (u32)(seen[bg] & 3) << bg * 2;
+        if (affine || seen[bg] & 3) on_screen |= 1u << bg;
+    }
 
     for (u32 k = 0; k < 6 && best; k++) {
         u32 try = (last + k) % 6, n = 0;

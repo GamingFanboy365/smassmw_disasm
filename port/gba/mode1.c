@@ -182,9 +182,41 @@ void map_piece(int bg, const u32 *from, u32 o)
     }
 }
 
+/* The left half of a row of BG1's map with view.move: without the parts that are elsewhere, and with those that come here. */
+COLD static void moved_row(u32 row, u32 a, u32 o)
+{
+    u32 line[16];
+    u16 *to = (u16 *)line;
+    const u16 *from = (const u16 *)(vram + a);
+    for (u32 k = 0; k < 32; k++) to[k] = from[k];
+    for (const Move *m = view.move; m->height; m++)
+        if (row - m->row < m->height) for (u32 k = 0; k < m->width; k++) to[m->column + k] = from[m->column - 1];
+    for (const Move *m = view.move; m->height; m++) {
+        if (row - m->to_row >= m->height) continue;
+        const u16 *source = from + (m->row - m->to_row) * 32 + m->column;
+        for (u32 k = 0; k < m->width; k++) {
+            if (source[k] == source[-1]) continue;
+            if (m->mirror) to[m->to_column + m->width - 1u - k] = source[k] ^ 0x4000;
+            else to[m->to_column + k] = source[k];
+        }
+    }
+    map_piece(0, line, o);
+    map_piece(0, line + 8, o + 32);
+}
+/* Whether a row like that, or one that a part of it comes from, is new. */
+COLD static u32 moved_new(u32 row, u32 a)
+{
+    u32 bits = is_new(a);
+    for (const Move *m = view.move; m->height; m++)
+        if (row - m->to_row < m->height) bits |= is_new(a + (u32)(m->row - m->to_row) * 64);
+    return bits;
+}
+
 /* Convert the rows that came into view, and what is new in the others. */
 ALONE static void new_map_pieces(void)
 {
+    static const Move *moved;
+    if (moved != view.move) { moved = view.move; due[0] = ~0u; }
     for (int bg = 0; bg < 3; bg++) {
         if (!(layers.used >> bg & 1)) continue;
         u32 wide = at.wide >> bg & 1;
@@ -200,8 +232,11 @@ ALONE static void new_map_pieces(void)
             u32 a = at.map[bg] + (row & 31) * 64 + ((row >> 5) << (11 + wide));
             for (u32 half = 0; half <= wide; half++, a += 0x800) {
                 u32 bits = all ? 3 : is_new(a);
+                int by_hand = moved && !bg && !half;
+                if (by_hand) bits |= moved_new(row, a);
                 if (!bits) continue;
                 if (!(needed[bg] >> s & 1) || ready.words > ROOM - 32) { row_at[bg][s] = NO_ROW; break; }
+                if (by_hand) { moved_row(row, a, s * 64); continue; }
                 if (bits & 1) map_piece(bg, (const u32 *)(vram + (a & 0xffff)), half * 0x800 + s * 64);
                 if (bits & 2) map_piece(bg, (const u32 *)(vram + ((a + 32) & 0xffff)), half * 0x800 + s * 64 + 32);
             }
@@ -521,6 +556,21 @@ ALONE static int lines(void)
     return 1;
 }
 
+/* Whether BG3 has something in most rows of the view. */
+COLD int mostly_water(void)
+{
+    int rows = 0;
+    for (int y = 0; y < ROWS; y += 8) {
+        int first = console_row(y);
+        const LineRegs *l = line_regs(first);
+        u32 row = map_row(2, (u32)first + 1 + l->v[2]), column = ((u32)l->h[2] + (u32)view.left) >> 3 & (at.wide & 4 ? 63 : 31);
+        u32 t = *(const u16 *)(vram + at.map[2] + ((row & 31) * 32 + (column & 31) + (column & 32) * 32 + ((row & 32) << (at.wide & 4 ? 6 : 5))) * 2);
+        const u32 *dots = (const u32 *)(vram + ((at.tiles3 + (t & 0x3ff) * 16) & 0xffff));
+        rows += (dots[0] | dots[1] | dots[2] | dots[3]) != 0;
+    }
+    return rows > ROWS / 16;
+}
+
 /* Where BG3 is mixed half and half but only the fixed colour is behind it, the console adds this colour without halving:
  * the water in Super Mario Bros. 3.  With a backdrop of twice the fixed colour plus the water's, half of the sum is right.
  * The water has nearly one colour in a line, so its first dot is good enough.  Lines without water keep the fixed colour. */
@@ -617,13 +667,13 @@ COLD static int same_plans(u32 sprites, const int *both, u32 middle)
     static int was_both[3];
     u32 same, places = 0;
     for (u32 k = 0; k < num_sets; k++)          /* what depends on the lines */
-        places = places * 5 ^ ((u32)((reg_sets[k].windows[2] && window_closes(k) ? 1 + 512 * nearly_black(k) : 0) | is_water(&reg_sets[k]) << 1) | lamp(&reg_sets[k]) << 2);
+        places = places * 5 ^ ((u32)((reg_sets[k].windows[2] && window_closes(k) ? 1 + 512 * layers_before_circle(k) : 1024 * nearly_black(k)) | is_water(&reg_sets[k]) << 1) | lamp(&reg_sets[k]) << 2);
     same = was.num == num_sets && was.bar == (u32)view.bar_rows && was.places == places && was.middle == middle && was.lit == lit && was.black == *(u16 *)ppu.cgram
         && !memcmp(was.sets, reg_sets, num_sets * sizeof(RegSet));
     /* A good plan stays good if something isn't on the screen any more. */
     same &= plan_faults ? was.sprites == sprites : !(sprites & ~was.sprites);
     for (int bg = 0; bg < 3; bg++) {
-        same &= plan_faults ? was.seen[bg] == seen[bg] : !(seen[bg] & ~was.seen[bg]);
+        same &= plan_faults ? was.seen[bg] == seen[bg] : !(seen[bg] & ~was.seen[bg]) && !was.seen[bg] == !seen[bg];
         same &= layers.split >> bg & 1 || !both[bg] || both[bg] == was_both[bg];
     }
     if (same) return 1;
@@ -731,5 +781,13 @@ COLD void show_mode1(int lit)
         every_line(1, next->window, 0x04000040, 0);
     }
     every_line(3, next->backdrop, 0x05000000, 0);
-    REG16(0) = (u16)((affine ? 1 : 0) | shown << 8 | (wide ? 0x6000 : (still.in & still.out & (shown | 32)) != (shown | 32) ? 0x2000 : 0));
+    int sides = view.sides && !wide;
+    if (sides) {                        /* window 0 is what is between them, and the backdrop is black */
+        sent[1].from = sent[3].from = 0;
+        REG16(0xba + 12) = REG16(0xba + 36) = 0;
+        REG16(0x40) = (u16)(view.sides << 8 | (COLUMNS - view.sides));
+        REG16(0x4a) = 0;
+        *(volatile u16 *)0x05000000 = 0;
+    }
+    REG16(0) = (u16)((affine ? 1 : 0) | shown << 8 | (wide ? 0x6000 : sides ? 0x2000 : (still.in & still.out & (shown | 32)) != (shown | 32) ? 0x2000 : 0));
 }

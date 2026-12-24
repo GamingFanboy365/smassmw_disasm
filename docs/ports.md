@@ -227,7 +227,7 @@ that way. A test says so if its level is not reached.
 | The Lost Levels | 87 | 69 | 10 | 81 | 0 |
 | Super Mario Bros. 2 | 115 | 108 | 0 | 114 | 0 |
 | Super Mario Bros. 3 | 255 | 42 | 207 | 246 | 2 |
-| Super Mario World | 221 | 202 | 13 | 212 | 6 |
+| Super Mario World | 221 | 207 | 8 | 214 | 4 |
 
 "All match" allows pictures that differ in a single scanline and frames compared while
 one side is still loading. A level that differs is tried again up to three times with the start
@@ -314,12 +314,12 @@ arguments, named variables and comments.
 * ***Super Mario Bros.* and *The Lost Levels* are done**, apart from the code listed under
   [what stays generated](#what-stays-generated). Both games share one version, which stands in for
   219 routines in each game, and for the smaller ones inside them.
-* ***Super Mario Bros. 2*: the 72 routines that take the most time are done:** the frame of play, the player, common objects and
-  enemies, contacts, sprites, scrolling and building a level. Bosses and other rare objects, menus and
+* ***Super Mario Bros. 2*: the 73 routines that take the most time are done:** the frame of play, the player, common objects and
+  enemies, contacts, sprites, scrolling, building a level and the waves around a warp. Bosses and other rare objects, menus and
   the code for vertical scrolling are still generated.
-* ***Super Mario World*: the 114 routines that take the most time are done:** the player, the camera, the status bar, common
-  sprites and what all sprites share, the world map, unpacking graphics and building a level. Most rare sprites, boss logic,
-  swimming, climbing, the balloon and the goal are still generated.
+* ***Super Mario World*: the 188 routines that take the most time are done:** the player, the camera, the status bar, most
+  sprites and what all sprites share, the rooms of Koopa's kids and Reznor, the vertical blank, the world map, unpacking graphics and
+  building a level. Some rare sprites, most of the battle with Bowser, swimming, climbing, the balloon and the goal are still generated.
 * ***Super Mario Bros. 3*: the 89 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
   bar, what all objects share, the player on the map, unpacking a level and the vertical blank. Each enemy's own code, the level objects, special
   states of the player and loading new graphics are still generated.
@@ -354,7 +354,9 @@ arguments, named variables and comments.
 | File (`smw_…`) | What it does |
 |---|---|
 | `player.c`, `player_moves.c`, `player_blocks.c`, `player_draw.c` | the player's turn; running, jumping and flying from the buttons; touching blocks; the picture |
-| `sprites.c`, `sprites_2.c`, `sprite_touch.c`, `sprite_draw.c`, `walkers.c` | movement and floors; the sprites of banks `$32` and `$33`; contact with the player and each other; their tiles; Koopas, Goombas and others that walk |
+| `sprites.c`, `sprites_2.c` to `sprites_4.c`, `sprite_touch.c`, `sprite_draw.c`, `walkers.c` | movement and floors; the sprites of banks `$31` to `$33`; contact with the player and each other; their tiles; Koopas, Goombas and others that walk |
+| `ghosts.c`, `clusters.c`, `small_sprites.c` | Boos, the bonus game's blocks and the spotlight; groups of ghosts; sparks, bubbles and other small things |
+| `boss_rooms.c`, `uploads.c` | Koopa's kids, Reznor and the rooms that turn; the vertical blank |
 | `frame.c`, `effects.c`, `view.c` | status bar and moving tiles; smoke, bouncing blocks, points and new sprites at the edge; the camera and new strips of the level |
 | `loading.c`, `objects.c`, `blocks.c` | graphics and sound data; the objects a level is built from; changing a block |
 | `map.c` | the world map: players, moving water, its own sprites |
@@ -525,6 +527,11 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   sprite gets a copy of its tiles without them (`port/gba/squeeze.c`). The window with the files is shown unscaled, in the middle of the
   screen: it ends after file D, without the controller and Yoshi that the console has below. The question whether to erase a file is a bar
   of its own at the bottom, opened with R (`change_window()` in `port/gba/controls.c`); the menu's letters have no B, C and D, so these three are drawn new.
+* **The screens between the levels of *Super Mario Bros. 2*** are shown whole, too: the choice of the player, the picture before a world, the bonus
+  game, the warp and "Game over". Some are different from the console on purpose. The choice of the player has no patterned border, and the
+  picture before a world stands in the middle without the game's logo. When the game is over, Birdo is beside the words instead of above them,
+  and turned to face them. So nothing has to be squeezed there (`view.move` in `port/gba/mode1.c`). The picture's waves before and after a warp
+  take about 1.7 frames per step without drawing them, so they run at roughly half of full speed.
 * **The main title** just says "Super Mario All-Stars" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`). The desktop build and
   the disassembly keep it.
 * **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of 9,100 in each region all are identical but one of
@@ -546,9 +553,9 @@ the GBA build and on the desktop build with the same buttons, and compare the wo
 |---|---:|---:|---:|---:|---:|
 | Super Mario Bros. | all 42 | 34,928 | 238 | 2,130 | 31 |
 | The Lost Levels | all 87 | 65,831 | 637 | 7,574 | 58 |
-| Super Mario Bros. 2 | 29 of 115 | 34,112 | 393 | 5 | 22 |
-| Super Mario Bros. 3 | 16 of 255 | 10,803 | 808 | 55 | 0 |
-| Super Mario World | 14 of 221 | 14,183 | 259 | 1,092 (mostly blocky fades) | 0 |
+| Super Mario Bros. 2 | all 115 | 132,282 | 3,614 | 1,407 | 70 |
+| Super Mario Bros. 3 | all 255 | 176,597 | 15,479 | 3,454 | 0 |
+| Super Mario World | all 221 | 224,384 | 6,042 | 17,816 (13,835 are blocky fades) | 0 |
 | Super Mario World, mode 7 bosses | 9 | 9,028 | 114 | 516 | not counted |
 
 | | EUR: levels played | identical pictures | up to 64 pixels differ | more differ | Levels without any difference |
@@ -559,7 +566,7 @@ the GBA build and on the desktop build with the same buttons, and compare the wo
 | Super Mario Bros. 3 | 8 of 255 | 5,792 | 354 | 14 | 0 |
 | Super Mario World | 7 of 221 | 6,274 | 82 | 952 (about half blocky fades) | 0 |
 
-**The other levels of the three bigger games haven't been compared yet.** In *Super Mario Bros. 3* most levels differ by a single pixel in one or two pictures.
+**In the European version, most levels of the three bigger games haven't been compared yet.** In *Super Mario Bros. 3* most levels differ by a single pixel in one or two pictures.
 
 In the 30 scenes per region of the first two games, the work RAM is the same at the end of all of them, and all pauses, game-over screens and
 endings look the same. (The scenes that start by swapping a level also show a garbled title screen, which the two draw differently.)
@@ -618,7 +625,7 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
   and copies whole blocks. Work RAM, video memory, registers and pictures are the same as before on every frame of the test scripts.
 * **Readable C made *Super Mario Bros. 2* playable:** it cut the game code from 123% of a frame to 24% (USA, `python3 -m tools.port.gba usa smb2-level`).
 * **And *World* nearly so:** its game code and hardware layer went from 175% of a frame to 72% on average (`python3 -m tools.port.gba usa smw-short`).
-  Half of the frames need 64% or less, plus 25% for the picture. Boss rooms and other busy places are still too slow, and a level takes a moment to load.
+  Half of the frames need 64% or less, plus 25% for the picture. No level is slower than full speed on average, but 14 rooms, nearly all of bosses, leave out some pictures. A level takes a moment to load.
 * ***Super Mario Bros. 3* too:** World 1-1 went from 40% of full speed to 92%. Half of the frames need 64% or less, plus 24% for the
   picture (`python3 -m tools.port.gba usa smb3-level`). Later levels with many objects need more, and loading a level takes a moment.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.
