@@ -47,7 +47,7 @@ def situation(ram, rnd):
     """Puts the player into a random situation.  Returns the buttons that belong to it, if any."""
     if ram[0x50] not in (0, 1) or ram[0x628]:
         return None
-    what = rnd.choice(("character", "health", "star", "stop", "squat", "speed", "speed", "place", "float", "hurt", "flash"))
+    what = rnd.choice(("character", "health", "star", "stop", "squat", "speed", "speed", "place", "float", "hurt", "flash", "state"))
     if what == "character":
         ram[0x8F] = rnd.randrange(4)
     elif what == "health":
@@ -66,6 +66,10 @@ def situation(ram, rnd):
     elif what == "float":
         ram[0x4C9] = rnd.choice((0, 1, 0x3C))
         return "right+b"
+    elif what == "state":                                   # climbs out, comes up, walks away, dies, shrinks
+        ram[0x50] = rnd.choice((3, 3, 5, 6, 6, 7, 8))
+        ram[0x82] = rnd.choice((0, 0x20, 0x60))
+        ram[0x46] = rnd.choice((0x10, 0xF0))
     elif what == "hurt":
         ram[0x85] = rnd.choice((0, 0, 0x20))
     elif what == "flash":
@@ -98,6 +102,8 @@ def play(run, first, frames, rnd, how):
             enter_room(ram, rnd)
         if how == "player":
             keys = situation(ram, rnd) or keys
+            if rnd.random() < .1:                           # the choice of buttons, and a test mode
+                run.port.sram[6 + rnd.randrange(2)] ^= 1
         for _ in range(rnd.choice((3, 8, 20, 45))):
             err = err or run.step(keys)
     return err

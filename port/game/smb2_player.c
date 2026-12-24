@@ -111,11 +111,17 @@ static void jump(void)
 static void walk_animation(void)
 {
     if (player_ducks) return;
-    if (player_in_air && character != LUIGI) return;
+    if (player_in_air) {
+        left.carry = character == LUIGI;
+        if (character != LUIGI) return;
+    }
     if (!walk_timer) {
         if (player_in_air) walk_timer = 2;
         else if (slippery) walk_timer = 5;
-        else walk_timer = rom_at(0x119B6F)[absolute(body_x_speed(0)) >> 3];
+        else {
+            walk_timer = rom_at(0x119B6F)[absolute(body_x_speed(0)) >> 3];
+            left.carry = absolute(body_x_speed(0)) >> 2 & 1;
+        }
         picture_stays = 2;
         if (--V(0x078B) & 0x80) V(0x078B) = 2;
         if (--walk_picture & 0x80) walk_picture = 1;
@@ -556,6 +562,7 @@ static void lifting(void)
 static int is_at(u32 line)
 {
     u32 y = V(0x042B), away = (y - line) & 0xFF;
+    left.carry = y >= line;
     if (!EUROPE) return !away;
     if ((y ^ line) & 0x80) return 0;
     return !away || !((away ^ body_y_speed(0)) & 0x80);     /* or beyond it: the steps are bigger */
@@ -569,10 +576,9 @@ static void climbs_out(void)
     if (V(0x042A) == rom_at(0x119B5C)[down] && is_at(rom_at(0x119B5E)[down])) {
         V(0x0627)++;
         next_area_mode = 3;
-        left.carry = 1;
         return;
     }
-    if (!V(0x042A) && is_at(rom_at(0x119B60)[down])) { player_state = CLIMBS; left.carry = 1; return; }
+    if (!V(0x042A) && is_at(rom_at(0x119B60)[down])) { player_state = CLIMBS; return; }
     if (down) turn_while_climbing();
     move_y();
 }
