@@ -1,4 +1,5 @@
 /* mGBA as a small library for tools/port/gba_levels.py: a GBA without a window. */
+#include <mgba/core/blip_buf.h>
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
 #include <stdlib.h>
@@ -21,6 +22,8 @@ int gba_open(const char *rom)
     core->setVideoBuffer(core, picture, 240);
     if (!mCoreLoadFile(core, rom)) return 1;
     core->reset(core);
+    core->setAudioBufferSize(core, 2048);
+    for (int k = 0; k < 2; k++) blip_set_rates(core->getAudioChannel(core, k), core->frequency(core), 32768);
     return 0;
 }
 
@@ -52,4 +55,13 @@ void gba_picture(uint16_t *to)
         uint32_t c = picture[k];
         to[k] = (uint16_t)((c >> 3 & 31) << 10 | (c >> 11 & 31) << 5 | (c >> 19 & 31));
     }
+}
+
+/* What the loudspeaker played since the last call: pairs of samples, left and right, 32768 a second. */
+int gba_sound(int16_t *to, int most)
+{
+    int n = blip_samples_avail(core->getAudioChannel(core, 0));
+    if (n > most) n = most;
+    for (int k = 0; k < 2; k++) blip_read_samples(core->getAudioChannel(core, k), to + k, n, 1);
+    return n;
 }
