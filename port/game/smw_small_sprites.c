@@ -75,6 +75,45 @@ static u32 run_puff(u32 n)
     return time >= 0x10 ? 1450 : 1150;
 }
 
+/* Glitter that stays where it is, big or small. */
+static u32 run_glitter(u32 n)
+{
+    u32 k, at;
+    if (!minor_timer(n)) { minor_kind(n) = 0; return 170; }
+    if (!frozen) minor_timer(n)--;
+    last_y = k = MINOR_PLACES[n];
+    at = (V(0x1808 + n) - V(0x1A)) & 0xff;
+    if (at >= 0xF0) { minor_kind(n) = 0; return 460; }
+    small_x(k) = (u8)at;
+    at = (minor_y(n) - V(0x1C)) & 0xff;
+    if (at >= 0xF0) { minor_kind(n) = 0; return 610; }
+    small_y(k) = (u8)at;
+    small_tile(k) = TABLE(MinorExtSpr_02_OAMTable)[(minor_timer(n) >> 3) + (minor_kind(n) == 5 ? 3 : 0)];
+    small_look(k) = sprite_priority | 6;
+    small_size(k >> 2) = 0;
+    last_y = k >> 2;
+    return 1055;
+}
+
+/* A column that comes down in the room where the ceiling falls to pieces: nine tiles, only the lower ones on the screen. */
+static u32 draw_falling_column(u32 n)
+{
+    u32 k = TABLE(DrawDroppingColumn_Index)[n], up, y, bottom = V(0x18AA + n) - V(0x1C) - V(0x1888);
+    for (up = 0; up < 0x90; up += 0x10, k += 4) {
+        small_y(k) = OFF_SCREEN_Y;
+        y = (bottom - up) & 0xff;
+        if (y < 0x20) break;
+        if (y < 0xA4) small_y(k) = (u8)y;
+        small_x(k) = scratch(0x0C + n);
+        small_tile(k) = up ? 0x08 : 0xE6;
+        small_look(k) = 0x0D;
+        small_size(k >> 2) = 2;
+    }
+    scratch(0) = (u8)up;
+    last_y = k;
+    return 300 + up / 16 * 790;
+}
+
 /* ---------------------------------------------------------------- ten larger ones */
 #define extended_kind(n)     V(0x170B + (n))
 #define extended_y(n)        V(0x1715 + (n))
@@ -116,14 +155,15 @@ ROUTINE(SMW_MinorExtApplyXSpeed, RTS, 700) { move_minor(c->X + 12); c->X = V(0x1
 ROUTINE(SMW_RunMinorExtSprite, RTS, 0)
 {
     u32 n = c->X, kind = minor_kind(n), to = smw_state_routine(AT_SMW_RunMinorExtSprite_Ptrs, reg_a(c));
-    if (kind != 4 && kind != 7) {
+    if (kind != 4 && kind != 7 && kind != 2 && kind != 5) {
         spend_time(c, 460);
         c->A = to & 0xffff;
         return to;
     }
-    spend_time(c, 460 + (kind == 4 ? run_spark(n) : run_puff(n)));
+    spend_time(c, 460 + (kind == 4 ? run_spark(n) : kind == 7 ? run_puff(n) : run_glitter(n)));
     return DONE;
 }
+ROUTINE(SMW_DrawDroppingColumn, RTS, 0) { spend_time(c, draw_falling_column(c->X)); return DONE; }
 ROUTINE(SMW_RunExtendedSprite, RTS, 0)
 {
     u32 n = c->X, kind = extended_kind(n), to;

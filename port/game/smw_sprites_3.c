@@ -567,6 +567,112 @@ static u32 run_crawler(u32 n)
     return time;
 }
 
+/* ---------------------------------------------------------------- things that fly and bounce ($B0, $B6) */
+/* A bubble for the trail. */
+static void leave_bubble(u32 n)
+{
+    u32 k = 12;
+    while (k-- && V(0x17F0 + k)) { }
+    if (k & 0x80) {                             /* all places taken: they take turns */
+        if (--V(0x185D) & 0x80) V(0x185D) = 0x0B;
+        k = V(0x185D);
+    }
+    V(0x17F0 + k) = 0x0A;
+    V(0x1808 + k) = sprite_x_low(n);
+    V(0x18EA + k) = sprite_x_high(n);
+    V(0x17FC + k) = sprite_y_low(n);
+    V(0x1814 + k) = sprite_y_high(n);
+    V(0x1850 + k) = 0x30;
+    V(0x182C + k) = sprite_x_speed(n);
+    last_y = k;
+}
+
+static u32 bounce_around(u32 n)
+{
+    u32 time;
+    if (sprite_status(n) != NORMAL || frozen) return 200;
+    if (!(((n ^ V(0x14)) & 7) | sprite_off_y(n)) && sprite_id(n) == 0xB0) leave_bubble(n);
+    smw_move_sprite(n);
+    smw_move_sprite_x(n);
+    time = smw_sprite_touches_level(n);
+    if (sprite_blocked(n) & 3) sprite_x_speed(n) = -sprite_x_speed(n);
+    if (sprite_blocked(n) & 0x0C) sprite_y_speed(n) = -sprite_y_speed(n);
+    smw_touches_player(n);
+    smw_leave_33(n, 0);
+    return time + 5200;
+}
+static u32 run_bouncing_fire(u32 n)
+{
+    draw_bouncing_fire(n);
+    return 3092 + bounce_around(n);
+}
+static u32 run_bouncing_bubbles(u32 n)
+{
+    u32 k, blink = V(0x14) >> 4 & 1;
+    sprite_direction(n) = sprite_x_speed(n) >> 7;
+    smw_draw_one_tile(n, 0);
+    scratch(0) = (u8)blink;
+    last_y = k = sprite_oam(n);
+    oam_tile(k) = TABLE(SprMain_B0_OAMTable)[(n & 3) * 2 + blink];
+    return 3026 + bounce_around(n);
+}
+
+/* ---------------------------------------------------------------- a fish that swims up and down ($C2) */
+static u32 run_swimmer(u32 n)
+{
+    u32 k, up;
+    smw_draw_one_tile(n, 0);
+    last_y = k = sprite_oam(n);
+    oam_tile(k) = ((V(0x14) >> 3) + n) & 1 ? 0xEC : 0xA2;
+    if (sprite_status(n) != NORMAL) { oam_look(k) |= 0x80; return 3003; }
+    if (frozen) return 3003;
+    smw_leave_33(n, 0);
+    if (!(V(0x14) & 3)) {
+        up = sprite_state(n) & 1;
+        sprite_y_speed(n) += TABLE(SprMain_C2_SprYSpeedTable)[up];
+        if (sprite_y_speed(n) == TABLE(SprMain_C2_Limit)[up]) sprite_state(n)++;
+    }
+    last_y = sprite_direction(n);
+    sprite_x_speed(n) = TABLE(SprMain_C2_SprXSpeedTable)[last_y];
+    smw_move_sprite_x(n);
+    smw_move_sprite(n);
+    k = smw_touch_sprites(n);
+    smw_touches_player(n);
+    return 7300 + k;
+}
+
+/* ---------------------------------------------------------------- dinosaurs that spit fire ($6E, $6F) */
+static void draw_dinosaur(u32 n)
+{
+    const u8 *at_x = TABLE(Spr6D_Draw_OAMTable_4), *looks = TABLE(Spr6D_Draw_OAMTable_5);
+    const u8 *at_y = TABLE(Spr6D_Draw_OAMTable_6), *tiles = TABLE(Spr6D_Draw_OAMTable_7);
+    u32 k = sprite_oam(n), side = sprite_direction(n), pose = sprite_frame(n), t;
+    for (u32 i = 4; i--; ) {
+        t = side ? i : i + 4;
+        k = smw_put_tile(k, at_x[t], at_y[i] + (pose != 0), tiles[(pose << 2 & 0xff) + i], looks[t]);
+    }
+    scratch(0x0F) = 0;
+    smw_finish_drawing(n, 2, 3);
+}
+/* The small one: the last tile is itself, the others are its fire, up or to the side. */
+static void draw_small_dinosaur(u32 n)
+{
+    const u8 *at_x = TABLE(Spr6D_Draw_Table), *at_y = TABLE(Spr6D_Draw_OAMTable), *tiles = TABLE(Spr6D_Draw_OAMTable_2);
+    const u8 *looks = TABLE(Spr6D_Draw_OAMTable_3);
+    u32 k = sprite_oam(n), pose = sprite_frame(n), end = sprite_misc_151C(n), t, i = 4;
+    u32 mirror = sprite_direction(n) ? 0 : 0x40, blink = (V(0x14) & 2) << (pose == 3 ? 5 : 6);
+    scratch(3) = (u8)end;
+    scratch(5) = (u8)blink;
+    do {
+        t = pose == 3 ? i + 5 : i;
+        k = smw_put_tile(k, mirror ? -at_x[t] : at_x[t], at_y[t], i == 4 ? TABLE(Spr6D_Draw_Table_2)[pose] : tiles[t],
+                         (i == 4 ? mirror : mirror ^ blink) | looks[i] | sprite_priority);
+        scratch(6) = (u8)i;
+        i = (i - 1) & 0xff;
+    } while (!((i - end) & 0x80));
+    smw_finish_drawing(n, 2, TABLE(Spr6D_Draw_Table_3)[end]);
+}
+
 /* ---------------------------------------------------------------- the original's long list of comparisons for bank $33 */
 static const struct { u8 id; u32 code; } B33[] = {
     {0xC8, AT_SMW_SprMain_C8}, {0xC7, AT_SMW_SprMain_C7}, {0x51, AT_SMW_SprMain_51}, {0x1B, AT_SMW_SprMain_1B},
@@ -609,6 +715,19 @@ ROUTINE(SMW_SprMain_A2, RTS, 0) { spend_time(c, smw_in_bank_31(run_toy_koopa, c-
 ROUTINE(SMW_SprA2_Body, RTS, 11000) { draw_toy_koopa(c->X); return DONE; }
 ROUTINE(SMW_SprMain_BB, RTS, 0) { spend_time(c, smw_in_bank_31(run_moving_block, c->X)); return DONE; }
 ROUTINE(SMW_SprMain_C3, RTS, 0) { spend_time(c, smw_in_bank_31(run_big_fish, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_B0, RTS, 0) { spend_time(c, smw_in_bank_31(run_bouncing_bubbles, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_B6, RTS, 0) { spend_time(c, smw_in_bank_31(run_bouncing_fire, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_C2, RTS, 0) { spend_time(c, smw_in_bank_31(run_swimmer, c->X)); return DONE; }
+ROUTINE(SMW_Spr6D_Draw, RTS, 0)
+{
+    u32 n = c->X;
+    if (!smw_find_on_screen_33(n)) { spend_time(c, 1400); return DONE; }
+    scratch(2) = sprite_direction(n);
+    scratch(4) = sprite_frame(n);
+    spend_time(c, sprite_id(n) != 0x6F ? 11043 : 5038 + 1250 * (4 - (s8)sprite_misc_151C(n)));
+    if (sprite_id(n) == 0x6F) draw_small_dinosaur(n); else draw_dinosaur(n);
+    return DONE;
+}
 ROUTINE(SMW_SprB6_Draw, RTS, 3066) { draw_bouncing_fire(c->X); return DONE; }
 ROUTINE(SMW_Spr29Mode5_Draw, RTS, 0)
 {

@@ -162,6 +162,128 @@ static int floor_at_point(void)
 }
 
 /* ---------------------------------------------------------------- Koopa's kids */
+/* The same point with the room turned the other way: does the kid stand on the platform? */
+static u32 kid_on_platform(u32 n)
+{
+    set_word(0x14B4, sprite_x(n) + 8);
+    set_word(0x14B6, sprite_y(n) + 0x2F);
+    set_word(0x36, (0x200 - angle) & 0x1FF);
+    u32 time = V(0x14B5) | V(0x14B7) ? 1000 : 12574;
+    cpu.CF = (u32)floor_at_point();
+    set_word(0x36, (0x200 - angle) & 0x1FF);
+    return time;
+}
+
+/* A kid on the tilting platform against the player and his fireballs, and does it fall off the end? */
+static u32 kid_and_player(u32 n)
+{
+    u32 k, x, y;
+    if (player_action || sprite_misc_160E(n)) return 150;
+    if (sprite_x_low(n) < 0x20 || sprite_x_low(n) >= 0xD8) {
+        sprite_x_low(n) = V(0x14B8);
+        sprite_y_low(n) = V(0x14BA);
+        sprite_misc_160E(n)++;
+    }
+    scratch(0) = V(0x14B8) - 8;
+    scratch(1) = V(0x14BA) + 0x60;
+    scratch(2) = 0x0F;
+    scratch(3) = 0x0C;
+    scratch(8) = scratch(9) = 0;
+    scratch(4) = V(0x7E) + 2;
+    scratch(5) = V(0x80) + 0x10;
+    scratch(6) = 0x0C;
+    scratch(7) = 0x0E;
+    scratch(0x0A) = scratch(0x0B) = 0;
+    if (smw_boxes_touch()) {
+        if (sprite_timer_1558(n)) return 2100;
+        sprite_timer_1558(n) = 8;
+        if (!player_in_air) {
+            far_sprite_code(AT_SMW_HurtPlayer, n);
+            return 2200;
+        }
+        V(0x1DFC) = 0x28;
+        smw_bounce_off();
+        x = sprite_x_low(n);
+        y = sprite_y_low(n);
+        sprite_x_low(n) = V(0x14B8) - 8;
+        sprite_y_low(n) = V(0x14BA) - 0x10;
+        sprite_off_x(n) = 0;
+        smw_hit_star_at_player(n);
+        sprite_y_low(n) = (u8)y;
+        sprite_x_low(n) = (u8)x;
+        if (!sprite_untouchable(n)) sprite_untouchable(n) = 0x18;
+        return 3500;
+    }
+    for (k = 10; k > 7; k--) {
+        V(0x1695) = (u8)k;
+        if (V(0x170B + k) != 5) continue;
+        scratch(4) = V(0x171F + k) - V(0x1A);
+        scratch(5) = V(0x1715 + k) - V(0x1C);
+        scratch(0x0A) = scratch(0x0B) = 0;
+        scratch(6) = scratch(7) = 8;
+        if (!smw_boxes_touch()) continue;
+        V(0x170B + k) = 1;
+        V(0x176F + k) = 0x0F;
+        V(0x1DF9) = 1;
+        sprite_untouchable(n) = 0x10;
+    }
+    last_y = 7;
+    return 2052;
+}
+
+/* ---------------------------------------------------------------- lightning and fading colours */
+#define colours_end          V(0x0681)          /* the list of colours to send at the next blank */
+static void flash_background(void)
+{
+    u32 k = colours_end, step, lightning = V(0x1FFB);
+    const u8 *from = TABLE(SprA0_UpdateBGFlash_0686Table) + TABLE(SprA0_UpdateBGFlash_Index)[V(0x1429)];
+    V(0x0682 + k) = 0x10;
+    V(0x0683 + k) = 0;
+    set_word(0x0684 + k, 0);
+    if (!lightning && V(0x190D))
+        set_word(0x0684 + k, word(0x0701));
+    else {
+        if (!lightning && V(0x14) & 1 && !--V(0x1FFC)) {
+            step = TABLE(ProcessOWSprites)[V(0x14) >> 1] & 7;   /* code as random numbers */
+            V(0x1FFC) = TABLE(SprA0_UpdateBGFlash_1FFCTable)[step];
+            V(0x1FFB) = lightning = TABLE(SprA0_UpdateBGFlash_1FFBTable)[step];
+            V(0x1FFD) = 8;
+            V(0x1DFC) = 0x18;
+            step = 1;
+        } else
+            step = lightning;
+        if (step) {
+            if (--V(0x1FFD) & 0x80) {
+                V(0x1FFB)--;
+                V(0x1FFD) = 4;
+            }
+            set_word(0x0684 + k, rom_word(TABLE(SprA0_UpdateBGFlash_0684Table), 2 * (lightning & 0x7f)));
+        }
+    }
+    for (step = 0; step < 14; step++) V(0x0686 + k + step) = from[step];
+    scratch(0) = 0;
+    last_y = (k + 14) & 0xff;
+    V(0x0686 + last_y) = 0;
+    colours_end = (u8)(last_y + 4);
+}
+
+/* The room darkens or lightens: 16 bytes of colours. */
+static void fade_colours(void)
+{
+    u32 k = colours_end, step = V(0x190B);
+    const u8 *from = TABLE(FadePalettes190B);
+    V(0x40) = step >= 8 ? 0x24 : 0x34;
+    if (step >= 8) step--;
+    for (u32 i = 0; i < 16; i++) V(0x0684 + ((k + i) & 0xff)) = from[(step << 4 & 0xff) + i];
+    scratch(0) = 0x10;
+    V(0x0682 + k) = 0x10;
+    V(0x0683 + k) = 0xF0;
+    V(0x0694 + k) = 0;
+    colours_end = (u8)(k + 0x12);
+    last_y = (k + 0x10) & 0xff;
+    cpu.X = this_sprite;
+}
+
 static void draw_koopa_kid(u32 n)
 {
     const u8 *at_x = cart_table(0x31FDF3), *at_y = at_x + 0x60, *tiles = at_x + 0x90, *third_tiles = at_x + 0xC0;
@@ -317,6 +439,10 @@ ROUTINE(SMW_CheckTileAt14B4, RTL, 0)
     c->CF = (u32)floor_at_point();
     return DONE;
 }
+ROUTINE(SMW_KoopaKidSetPlatformCenter, RTS, 0) { spend_time(c, kid_on_platform(c->X)); return DONE; }
+ROUTINE(SMW_KoopaKidCheckPlatformEdge, RTS, 0) { spend_time(c, kid_and_player(c->X)); return DONE; }
+ROUTINE(SMW_SprA0_UpdateBGFlash, RTL, 3079) { flash_background(); return DONE; }
+ROUTINE(SMW_QueuePalette190B, RTL, 3918) { fade_colours(); return DONE; }
 ROUTINE(SMW_DrawKoopaKid, RTS, 11677) { draw_koopa_kid(c->X); return DONE; }
 ROUTINE(SMW_SprMain_A9, RTS, 0)
 {

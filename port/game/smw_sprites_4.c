@@ -302,6 +302,41 @@ static void draw_grinder(u32 n)
     smw_finish_drawing(n, 2, 3);
 }
 
+/* Lakitu's cloud: four puffs that turn, two of them behind him, and its face. */
+static void draw_cloud(u32 n)
+{
+    const u8 *at_x = TABLE(DrawLakituCloud_Data), *at_y = at_x + 16;
+    u32 k, t, x, y, behind = sprite_state(n) ? 0 : 0x30, tile = 0x60;
+    if (!smw_find_on_screen(n) || sprite_off_y(n)) return;
+    scratch(0x0C) = 0xF8;
+    scratch(0x0D) = 0xFC;
+    scratch(0x0E) = V(0x18B6) = (u8)behind;
+    scratch(0x0F) = (u8)(behind + 4);
+    V(0x14B0) = (u8)(x = scratch(0));
+    V(0x14B2) = (u8)(y = scratch(1));
+    scratch(2) = V(0x14) >> 2 & 0x0C;
+    if (sprite_timer(n)) tile = TABLE(DrawLakituCloud_OAMTable)[sprite_timer(n) >> 3];
+    for (u32 i = 4; i--; ) {
+        t = i + scratch(2);
+        k = scratch(0x0C + i);
+        oam_x(k) = (u8)(at_x[t] + x);
+        oam_y(k) = (u8)(at_y[t] + y);
+        oam_tile(k) = (u8)tile;
+        oam_look(k) = sprite_priority;
+    }
+    scratch(3) = 0xFF;
+    sprite_oam(n) = 0xF8;
+    smw_finish_drawing(n, 2, 1);
+    sprite_oam(n) = V(0x18B6);
+    smw_finish_drawing(n, 2, 1);
+    if (sprite_off_x(n)) return;
+    V(0x0208) = (u8)(V(0x14B0) + 4);
+    V(0x0209) = (u8)(V(0x14B2) + 7);
+    V(0x020A) = 0x4D;
+    V(0x020B) = 0x39;
+    V(0x0422) = 0;
+}
+
 /* ---------------------------------------------------------------- power-ups */
 static void draw_coin(u32 n)
 {
@@ -510,6 +545,7 @@ ROUTINE(SMW_Spr8D_DrawFixedTiles, RTS, 0) { spend_time(c, draw_level_start()); r
 ROUTINE(SMW_Spr9D_Draw, RTS, 14090) { draw_bubble_around(c->X); return DONE; }
 ROUTINE(SMW_Spr9A_Draw, RTS, 11850) { draw_four_poses(c->X); return DONE; }
 ROUTINE(SMW_DrawGrinder, RTS, 9530) { draw_grinder(c->X); return DONE; }
+ROUTINE(SMW_DrawLakituCloud, RTS, 11400) { draw_cloud(c->X); return DONE; }
 ROUTINE(SMW_SprDrawPowerUp, RTS, 0) { spend_time(c, draw_power_up(c->X)); return DONE; }
 ROUTINE(SMW_SprMain_PowerUp, RTS, 0) { spend_time(c, run_power_up(c->X)); return DONE; }
 ROUTINE(SMW_SprBounceOnLanding, RTS, 550) { bounce_on_landing(c->X); return DONE; }
