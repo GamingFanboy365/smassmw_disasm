@@ -36,11 +36,16 @@ from tools.port.live import names
 
 PREFIX = "SMB3_"
 SHIELD = 0x553                      # the star: keeps the player alive
-LIMITS = {0x25: 2, 0x9B: 0xFFFF, 0x563: 0xFFFF, 0xDE: 5, 0x55D: 8, 0x566: 9, 0x55: 16, 0xBA: 4, 0x564: 25, 0x70A: 0xFFFF, 0x726: 2, 0x589: 3, 0x727: 9, 0x729: 17, 0x429: 9, 0x1F25: 11,
+# $C4: the player's place in the list of sprites is always $50.
+# $55: a vertical level has 15 pages, and the block below the player may be on the next one.
+LIMITS = {0x25: 2, 0x9B: 0xFFFF, 0x563: 0xFFFF, 0xDE: 5, 0x55D: 8, 0x566: 9, 0x55: 14, 0xBA: 4, 0x564: 25, 0x70A: 0xFFFF, 0x726: 2, 0x589: 3, 0x727: 9, 0x729: 17, 0x429: 9, 0x1F25: 11,
           0xBB: 7, 0x560: 14,
-          0xBC: 0xFE, 0xC4: 0xFC, 0xC5: 1, 0x350: 0x124}       # bytes that index tables, and how many values they have (0x80 and up: a mask, 0x100: never 0;
+          0xBC: 0xFE, 0xC4: 0xFFFF, 0xC5: 0xFFFF, 0x350: 0x124}       # bytes that index tables, and how many values they have (0x80 and up: a mask, 0x100: never 0;
                             # 0xFFFF: not changed: the slot whose number is also in X, the kind of level and whether it has slopes)
 LIMITS.update((0x661 + n, 9) for n in range(8))
+# A stunned or carried object in the last slot would read $1FF9 + 7 = $2000, where nothing answers: then the byte
+# that was last on the bus decides, and hand-written code leaves another one there.
+LIMITS[0x668] = 3
 LIMITS.update((0xC6 + n, 0xFFFF) for n in range(9))         # places in the list of sprites; they overlap
 LIMITS.update((0x1F17 + n, 17) for n in range(14))
 CMP = ("CMP", "CPX", "CPY", "AND", "BIT", "LDA", "LDY", "LDX")
