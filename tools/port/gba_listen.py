@@ -28,7 +28,7 @@ def gba_library(region, out):
     lib = os.path.join(out, "listen.so")
     parts = [os.path.join(ROOT, "port/gba", f) for f in ("sound.c", "music.c", "effects.c", "mixer.c")]
     if newer(lib, os.path.join(ROOT, "port/gba/sound.h"), os.path.join(out, "sound.bin"), *parts):
-        run("gcc", "-O2", "-std=gnu11", "-Wall", "-Wextra", "-fPIC", "-shared", "-Iport/core", "-I" + out, "-DTEST_LISTEN",
+        run("gcc", "-O2", "-std=gnu11", "-Wall", "-Wextra", "-fPIC", "-shared", "-Iport/core", "-I" + out,
             "-o", lib, os.path.join(out, "sound_data.s"), *parts)
     return C.CDLL(lib)
 

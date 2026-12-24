@@ -265,8 +265,8 @@ def wander(region, rounds):
         for _ in range(60):
             port = pick.choice((0, 0, 1, 2, 3, 3))
             value = pick.randrange(1, 0x2B if world else (0x44, 0, 0, 0x4F)[port]) if port in (0, 3) else 1
-            if port == 3 and value == 0x2B:
-                value = 1                       # there is no such effect: the original would play its own variables
+            if (port, value) in ((3, 0x2B), (3, 0x13), (0, 6)) and not world:
+                value = 1                       # there are no such effects: the original would play its own variables
             if port == 1 and not world:
                 value = pick.choice((1, 4, 0x10, 0x20))
             elif port == 1:
