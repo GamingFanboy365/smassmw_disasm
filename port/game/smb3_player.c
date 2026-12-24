@@ -573,6 +573,26 @@ static void fill_power_meter(void)
     run_ticks = 0;
 }
 
+/* ---------------------------------------------------------------- buttons */
+
+/* The game knows two layouts of the pad (in save RAM): either A and X jump and B and Y run, or B jumps and Y runs. */
+static void read_pads(void)
+{
+    enum { A_AND_X = 0xC0 };
+    for (u32 n = 0; n < 4; n++) {               /* held by player 1 and 2, new of player 1 and 2 */
+        u8 *buttons = &V(0xF2 + n + (n & 2));
+        u32 others = buttons[2] & A_AND_X;
+        if (!sram[6]) buttons[0] |= others;
+        else {
+            buttons[0] |= (buttons[0] & 0x80) >> 1;
+            scratch(0) = (u8)others;
+            buttons[0] = (u8)((buttons[0] & 0x7F) | others);
+        }
+    }
+    buttons_held = V(0xF2 + current_player);
+    buttons_new = V(0xF6 + current_player);
+}
+
 /* ================================================================ glue */
 
 ROUTINE(SMB3_DebugFreeMove, RTS, 10167)
@@ -586,3 +606,15 @@ ROUTINE(SMB3_Tick056EAndSound41, RTS, 470) { fill_power_meter(); return DONE; }
 ROUTINE(SMB3_PlayerApplyXSpeed, RTL, 865) { move_along_x(c); return DONE; }
 ROUTINE(SMB3_PlayerApplyYSpeed, RTL, 876) { move_along_y(c); return DONE; }
 ROUTINE(SMB3_UpdatePlayerAnimFrame, RTS, 1078) { animate_walking(); return DONE; }
+
+ROUTINE(SMB3_GetPlayerInput, RTL, 724) { read_pads(); return DONE; }
+
+/* Nothing special going on?  Otherwise the generated code shows it. */
+ROUTINE(SMB3_PlayerPreUpdate, RTS, 999)
+{
+    if (V(0x0556) | player_state | puff_time | V(0x0555) | V(0x0551) | holds_wand | V(0x0571) | V(0x055A)
+        || V(0x0572) >= 0x80 || V(0x07BE) >= 3 || transition == 3) return GENERATED;
+    V(0x058C) = 0;
+    if (V(0x0280)) buttons_held = buttons_new = 0;
+    return DONE;
+}

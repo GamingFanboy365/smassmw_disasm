@@ -94,8 +94,82 @@ static void draw_columns(Cpu *c, u32 columns)
     c->A = (at >> 2 & 0xFF00) | V(SPRITE_SIZES + (at >> 2) + columns - 1);
 }
 
+/* 32 pixels wide are two halves; of a mirrored object the other half comes first in the list. */
+static void draw_wide(Cpu *c, u32 n)
+{
+    u32 half, first;
+    prepare(c, n);
+    first = draw_tiles = (u8)(draw_tiles + (picture(n) << 1));
+    for (half = 0; half < 2; half++) {
+        c->X = (first + (half ^ draw_facing >> 7 ? 2 : 0)) & 0xFF;
+        if (half) {
+            set_word(0x00C6 + n, first_sprite(n) + 0x10);
+            draw_hidden_rows >>= 1;
+            draw_y += 16;
+        }
+        draw_columns(c, 2);
+    }
+    c->X = this_slot;
+}
+
+/* The older objects have their own list of tiles.  `alike`: the right half is the left one mirrored. */
+static void draw_simple(Cpu *c, u32 n, u32 above, int alike)
+{
+    const u8 *tiles = ROM(TitleState_HiddenMenu_OAMTable) + 0x1CF;
+    u32 at = first_sprite(n), k = kind(n), look, column;
+    Sprite *top = sprite_at(at), *bottom = top + 2;
+
+    c->Y = at & 0xFF;
+    V(0x08) = alike ? 0x80 : 0;
+    draw_y = (u8)above;
+    screen_y(n) = object_y(OBJECT(n)) - V(0x0543);
+    screen_x(n) = object_x(OBJECT(n)) - scroll_x_low;
+    if (hidden_rows(n) & 1) return;
+    V(0x08) = 0;
+    scratch(2) = hidden_columns(n);
+    scratch(0) = object_facing(n);
+    if (!(scratch(0) & 0x10)) scratch(0) = (scratch(0) & 0xCF) | 0x20;
+    V(0xD8) = k == 0x71 || (k >= 0x83 && k <= 0x85);
+    look = (u8)(object_palette(n) << 1) | scratch(0);
+    if (alike) look &= ~MIRRORED;
+    look |= V(0xD8);
+    tiles += (u8)(ROM(DrawObj16x16_YOffset_Index)[0x63 + number_in_group] + (picture(n) << 1));
+    for (column = 0; column < 2; column++) {
+        u8 *bits = &V(SPRITE_SIZES + (at >> 2) + column);
+        u32 tile = tiles[column ^ (scratch(0) >> 6 & 1)];
+        top[column].x = bottom[column].x = (u8)(screen_x(n) + 8 * column);
+        top[column].y = (u8)(screen_y(n) - above);
+        bottom[column].y = (u8)(top[column].y + 8);
+        top[column].look = bottom[column].look = (u8)(look | (alike && column ? MIRRORED : 0));
+        top[column].tile = (u8)tile;
+        bottom[column].tile = (u8)(tile + 1);
+        bits[0] = bits[2] = scratch(2) >> (7 - column) & 1;
+    }
+    if (look & UPSIDE_DOWN)
+        for (column = 0; column < 2; column++) swap(&top[column].tile, &bottom[column].tile);
+    c->A = at >> 2;
+    c->Y = at >> 2 & 0xFF;
+    c->X = this_slot;
+}
+
 /* ================================================================ glue */
 
 ROUTINE(SMB3_ObjPrepDraw, RTL, 1554) { prepare(c, c->X); return DONE; }
 ROUTINE(SMB3_WriteObjSprites16x16, RTL, 2375) { draw_columns(c, 2); return DONE; }
 ROUTINE(SMB3_WriteObjSprites24x16, RTL, 2927) { draw_columns(c, 3); return DONE; }
+
+ROUTINE(SMB3_ObjDraw16x16, RTS, 4164)
+{
+    enum { WITH_SOMETHING_ON_TOP = 0x2F };
+    if (kind(this_slot) == WITH_SOMETHING_ON_TOP) return GENERATED;
+    prepare(c, c->X);
+    draw_columns(c, 2);
+    c->X = this_slot;
+    c->CF = kind(this_slot) >= WITH_SOMETHING_ON_TOP;
+    return DONE;
+}
+
+ROUTINE(SMB3_ObjDraw32x16, RTS, 7034) { draw_wide(c, c->X); return DONE; }
+ROUTINE(SMB3_DrawObj16x16, RTS, 2737) { draw_simple(c, c->X, 0, 0); return DONE; }
+ROUTINE(SMB3_DrawObj16x16_YOffset, RTS, 2765) { draw_simple(c, c->X, c->Y, 0); return DONE; }
+ROUTINE(SMB3_DrawObj16x16Mirrored, RTS, 2855) { draw_simple(c, c->X, 0, 1); return DONE; }

@@ -158,6 +158,38 @@ static void check_hits(Cpu *c, u32 n)
     call_near(c, AT_SMB3_ObjCheckHitAt0203);
 }
 
+/* Two that walk into each other turn round, every other frame. */
+static void turn_others(Cpu *c, u32 n)
+{
+    enum { TURNS = 0x10 };
+    const u8 *box = ROM(GetTileAtObjOffset_Table) + 0x6E + (KIND_FLAGS[kind(n)] & 15) * 4;
+
+    if (!((n + frame) & 1) || hidden_rows(n) || (hidden_columns(n) & 0xC0) == 0xC0) return;
+    other_x = (u8)(screen_x(n) + box[0]);
+    other_width = box[1];
+    other_y = (u8)(screen_y(n) + box[2]);
+    other_height = box[3];
+    for (u32 o = n; o--;) {
+        u32 d, way;
+        if ((state(o) != NORMAL && state(o) != STUNNED) || !(KIND_FLAGS[kind(o)] & TURNS)) continue;
+        if (V(0x0689 + o) || hidden_rows(o) || (hidden_columns(o) & 0xC0) == 0xC0) continue;
+        screen_y(o) = object_y(OBJECT(o)) - V(0x0543);
+        screen_x(o) = object_x(OBJECT(o)) - scroll_x_low;
+        load_box(c, o);
+        boxes_touch(c);
+        if (!c->CF) continue;
+        d = (object_x_place(OBJECT(o)) - object_x_place(OBJECT(n))) & 0xFFFF;
+        scratch(0) = (u8)(d >> 8);
+        way = object_x_place(OBJECT(o)) >= object_x_place(OBJECT(n));
+        d += 0x80 + (box_width >> 7);
+        box_width = (u8)(box_width << 1 | way);
+        if (d >> 8 & 0xFF) continue;
+        box_width >>= 1;
+        scratch(0) = object_facing(n) = way ? 0 : MIRRORED;
+        if (state(o) == NORMAL) object_facing(o) = scratch(0) ^ MIRRORED;
+    }
+}
+
 /* ---------------------------------------------------------------- one object */
 
 /* The fireball that jumps out of the lava takes a random number from the place of the television's beam
@@ -309,6 +341,19 @@ ROUTINE(SMB3_ObjLoadHitbox, RTL, 479) { load_box(c, c->X); return DONE; }
 ROUTINE(SMB3_CheckHitboxOverlap, RTL, 388) { boxes_touch(c); return DONE; }
 ROUTINE(SMB3_ObjCheckPlayerContact, RTS, 1786) { touch_player(c, c->X, 1); return DONE; }
 ROUTINE(SMB3_ObjCheckPlayerContactRun, RTS, 1752) { touch_player(c, c->X, 0); return DONE; }
+ROUTINE(SMB3_ObjHitOtherObjects, RTS, 725) { turn_others(c, c->X); return DONE; }
+
+/* Objects that have left the screen are taken away by the generated code. */
+static u32 delete_if_away(u32 n)
+{
+    if (V(0x1FF1 + n) && hidden_columns(n)) return GENERATED;
+    V(0x1FF1 + n) = 0;
+    scratch(0) = 0;
+    return hidden_columns(n) | hidden_rows(n) ? GENERATED : DONE;
+}
+ROUTINE(SMB3_ObjDeleteIfOffscreen, RTS, 297) { return delete_if_away(c->X); }
+ROUTINE(SMB3_ObjDeleteIfOffscreen_Long, RTL, 352) { return delete_if_away(c->X); }
+
 ROUTINE(SMB3_ObjCheckAttackHit, RTS, 341) { check_hits(c, c->X); return DONE; }
 
 ROUTINE(SMB3_UpdateObjectSlot, RTS, 2110)
