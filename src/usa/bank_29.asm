@@ -532,7 +532,7 @@ SMB3_ObjMain_9D_SetObjX_4:
   RTL                                   ; $2983F6
 
 SMB3_Obj9D_DrawSegments:
-  STZ.b $0F                             ; $2983F7  phase $4D,x != 0: 8x16 tiles $29:C5A3 by frame $29:C59D[phase] in a row (ID $B1 reversed), palette flicker from $0565
+  STZ.b $0F                             ; $2983F7  phase $4D,x != 0: 8x16 tiles $21:C5A3 by frame $21:C59D[phase] in a row (ID $B1 reversed), palette flicker from $0565
   LDY.b $4D,x                           ; $2983F9
   BNE SMB3_Obj9D_DrawSegments_SetObjFrame; $2983FB
   RTS                                   ; $2983FD
@@ -2972,7 +2972,7 @@ SMB3_Obj90_StopTurning_Inc68:
   INC.b $68,x                           ; $2995F1
 
 SMB3_RotPlankCalcPieceSteps:
-  LDA.b $94,x                           ; $2995F3  per-piece X/Y steps $00-$05 from the table $29:C62A by angle $94,x (each value split over 3 steps), signs by quadrant
+  LDA.b $94,x                           ; $2995F3  per-piece X/Y steps $00-$05 from the table $21:C62A by angle $94,x (each value split over 3 steps), signs by quadrant
   AND.b #$0F                            ; $2995F5
   TAY                                   ; $2995F7
   LDA.w $C62A,y                         ; $2995F8
@@ -3258,7 +3258,7 @@ SMB3_RotPlankAddAngleSpeed_Return:
   RTS                                   ; $2997F5
 
 SMB3_RotPlankCalcOffscreenBits:
-  LDA.b #$00                            ; $2997F6  $0B/$0A = left end X; $0C bits ($29:C653) for pieces past the screen edge
+  LDA.b #$00                            ; $2997F6  $0B/$0A = left end X; $0C bits ($21:C653) for pieces past the screen edge
   STA.b $0C                             ; $2997F8
   STA.b $0A                             ; $2997FA
   LDA.b $01                             ; $2997FC

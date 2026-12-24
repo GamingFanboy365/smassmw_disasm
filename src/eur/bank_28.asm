@@ -3131,7 +3131,7 @@ SMB3_WorldBossDrawExtraPart_SetOAM:
   RTS                                   ; $2899DD
 
 SMB3_WorldBossWrite24x16Sprites:
-  REP.b #$10                            ; $2899DE  3x2 OAM entries at $C6 of the current slot: X $01/+8/+16, Y $00/+8, tiles $28:B996+X (+1 for the lower row)
+  REP.b #$10                            ; $2899DE  3x2 OAM entries at $C6 of the current slot: X $01/+8/+16, Y $00/+8, tiles $21:B996+X (+1 for the lower row)
   PHX                                   ; $2899E0
   REP.b #$20                            ; $2899E1
   LDA.b $9B                             ; $2899E3
