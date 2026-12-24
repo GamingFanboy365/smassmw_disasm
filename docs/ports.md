@@ -498,16 +498,18 @@ screens were watched while playing: how far the view moves, and where the status
 
 `make gba` builds a cartridge image (19.1 MB of 32 MB) from your own ROM; see [port/README.md](../port/README.md#game-boy-advance).
 
-| Game | Picture | Frames of the game in 744 GBA frames, USA | Europe (620 needed) |
-|---|---|---:|---:|
-| Title, game selection, file menus | done; the titles run at 55 to 100 percent of full speed | | |
-| **Super Mario Bros.** | done | 744, full speed | 620, full speed |
-| **The Lost Levels** | done | 739 | 620, full speed |
-| **Super Mario Bros. 2** | done, small differences | 735 | 620, full speed |
-| **Super Mario Bros. 3** | done, small differences | 683 | 574 |
-| **Super Mario World** | done, small differences | 688 | 596 |
+| Game | Picture | Frames of the game in 744 GBA frames, USA (744 needed) | Europe (620 needed) | New pictures, USA | Europe |
+|---|---|---:|---:|---:|---:|
+| Title, game selection, file menus | done; the titles run at 55 to 100 percent of full speed | | | | |
+| **Super Mario Bros.** | done | 743 | 620 | 368 | 514 |
+| **The Lost Levels** | done | 738 | 619 | 342 | 332 |
+| **Super Mario Bros. 2** | done, small differences | 744 | 620 | 469 | 569 |
+| **Super Mario Bros. 3** | done, small differences | 185 of 186 | 155 of 155 | 143 of 186 | 145 of 155 |
+| **Super Mario World** | done, small differences | 744 | 620 | 676 | 601 |
 
-This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound. Other levels can be slower.
+This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound (`tools.port.gba_play`). Other levels can be
+slower. In *Super Mario Bros. 3* it is the time until a Goomba hits Mario. The game itself has priority: if there isn't enough time, up to two pictures in a row are left out.
+"New pictures" are those that differ from the one before, so there are also fewer if nothing moves.
 
 All five games have music and sound effects. It hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
 what was done for that and what is untested.

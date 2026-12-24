@@ -45,7 +45,7 @@ class Player(Gba):
         self.lib.gba_write(self.sym["control"], 0)          # no remote control
         for n, v in enumerate(save or b""):
             self.lib.gba_write8(SAVE_CHIP + n, v)
-        self.f, self.last, self.flicker, self.folder = 0, [], [], None
+        self.f, self.last, self.flicker, self.folder, self.new = 0, [], [], None, 0
 
     def hold(self, keys, frames):
         self.lib.gba_keys(keys)
@@ -53,6 +53,7 @@ class Player(Gba):
             self.lib.gba_frame()
             self.lib.gba_picture(self.px.ctypes.data_as(C.c_void_p))
             self.last = self.last[-2:] + [self.px.copy()]
+            self.new += len(self.last) > 1 and not np.array_equal(self.last[-1], self.last[-2])
             if len(self.last) == 3 and np.array_equal(self.last[0], self.last[2]) \
                     and not np.array_equal(self.last[0], self.last[1]):
                 self.flicker.append(self.f - 1)
@@ -157,7 +158,7 @@ def play(region, name, save=None, folder=None, two=False, menus=False):
     for n, (key, wait) in enumerate(way):
         if menus and name == "smb3" and n == 2:                # on the map
             pause_menu(p, name)
-        if menus and wait == 600:
+        if wait == 600:
             wait = 340                                      # before a Goomba comes
         if two and n == {"smb1": 0, "smb3": 1, "smw": 2}[name]:
             p.hold(DOWN, 6)
@@ -171,10 +172,11 @@ def play(region, name, save=None, folder=None, two=False, menus=False):
         pause_menu(p, name)
         return None
     game, n, f = p.ram(0x1FF00), p.frames(), p.f
-    for _ in range(12):
+    new = p.new
+    for _ in range(3 if name == "smb3" else 12):              # there, the Goomba wins after that
         p.hold(RIGHT | B, 40)
         p.hold(RIGHT | B | A, 22)
-    speed = p.frames() - n, p.f - f
+    speed = p.frames() - n, p.f - f, p.new - new
     n = p.frames()
     p.hold(0, 300)
     if p.frames() == n:
@@ -182,7 +184,7 @@ def play(region, name, save=None, folder=None, two=False, menus=False):
     if game != wanted:
         print("  NOT %s but game %d" % (name, game))
     print("%s: %d pictures, %d flicker%s" % (region, p.f, len(p.flicker), "  " + str(p.flicker[:8]) if p.flicker else ""))
-    print("  game %d: %d frames of the game in %d of the GBA" % (game, *speed))
+    print("  game %d: %d frames of the game in %d of the GBA, %d new pictures" % (game, *speed))
     return p.save()
 
 

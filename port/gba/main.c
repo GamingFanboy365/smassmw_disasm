@@ -69,6 +69,7 @@ static void show_in_time(void)
     due += PICTURE;
     if (rom_is_pal && ++frames == 5) { frames = 0; due += PICTURE; }    /* the European console makes 50 per second */
     while ((left = (int)(due - clock_now())) < -FORGET) due += PICTURE;                 /* too much to catch up */
+    if (left > PICTURE) while (picture_waits) ;             /* the game is early, and the picture before is there soon */
     if (skipped < 2 && (picture_waits || left - (int)needs < -MOST_LATE || (skipped && alike >= 3 && odd == shown_odd))) {
         leave_out();
         skipped++;
