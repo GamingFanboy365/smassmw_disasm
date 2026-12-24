@@ -36,8 +36,8 @@ from tools.port.live import names
 
 PREFIX = "SMB3_"
 SHIELD = 0x553                      # the star: keeps the player alive
-LIMITS = {0x70A: 18, 0x726: 2, 0xBB: 7, 0x560: 14,
-          0xBC: 0xFE, 0xC4: 0xFC, 0xC5: 1}       # bytes that index tables, and how many values they have (0x80 and up: a mask)
+LIMITS = {0x55: 16, 0xBA: 4, 0x564: 25, 0x70A: 18, 0x726: 2, 0xBB: 7, 0x560: 14,
+          0xBC: 0xFE, 0xC4: 0xFC, 0xC5: 1, 0x350: 0x124}       # bytes that index tables, and how many values they have (0x80 and up: a mask, 0x100: never 0)
 CMP = ("CMP", "CPX", "CPY", "AND", "BIT", "LDA", "LDY", "LDX")
 
 
