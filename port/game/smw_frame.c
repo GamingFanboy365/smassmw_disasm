@@ -164,5 +164,5 @@ static void choose_moving_tiles(void)
 
 /* ================================================================ glue */
 ROUTINE(SMW_UpdateStatusBar, RTS, 8940) { update_status_bar(); return DONE; }
-ROUTINE(SMW_PackOAMSizeBits, RTS, 9400) { pack_sizes(); return DONE; }
+ROUTINE(SMW_PackOAMSizeBits, RTS, 9364) { pack_sizes(); return DONE; }
 ROUTINE(SMW_UpdateAnimatedTiles, RTL, 2370) { choose_moving_tiles(); return DONE; }

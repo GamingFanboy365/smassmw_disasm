@@ -12,35 +12,6 @@
 #define THWOMP               cart_table(0x31AF40)
 #endif
 
-/* One tile of a sprite of several, relative to the place in scratch $00 and $01. */
-static u32 put_tile(u32 k, u32 x, u32 y, u32 tile, u32 look)
-{
-    oam_x(k) = (u8)(scratch(0) + x);
-    oam_y(k) = (u8)(scratch(1) + y);
-    oam_tile(k) = (u8)tile;
-    oam_look(k) = (u8)look;
-    return (k + 4) & 0xff;
-}
-
-/* Code of bank $31 that is not rewritten looks at the data bank, so the sprites below run with that one ... */
-static u32 in_bank_31(u32 (*run)(u32), u32 n)
-{
-    u32 bank = cpu.DB, time;
-    cpu.DB = 0x310000;
-    time = run(n);
-    cpu.DB = bank;
-    cpu.X = n;
-    return time;
-}
-/* ... and change it for their own code. */
-static void own_code(u32 routine, u32 n)
-{
-    u32 bank = cpu.DB;
-    cpu.DB = routine & 0xff0000;
-    sprite_code(routine, n);
-    cpu.DB = bank;
-}
-
 static u32 speeds_time(u32 n) { return (sprite_x_speed(n) ? 885 : 300) + (sprite_y_speed(n) ? 700 : 178); }
 
 /* ---------------------------------------------------------------- the lava bubble (bank $31) */
@@ -149,7 +120,7 @@ static void draw_thwomp(u32 n)
     k = sprite_oam(n);
     scratch(2) = (u8)face;
     for (u32 i = face ? 5 : 4; i--; )
-        k = put_tile(k, at[i], at[5 + i], i == 4 && face == 2 ? 0xCA : at[10 + i], at[15 + i] | sprite_priority);
+        k = smw_put_tile(k, at[i], at[5 + i], i == 4 && face == 2 ? 0xCA : at[10 + i], at[15 + i] | sprite_priority);
     last_y = k;
     smw_finish_drawing(n, 2, 4);
 }
@@ -169,7 +140,7 @@ static void draw_fish(u32 n)
     sprite_oam(n) += 4;
     k = sprite_oam(n);
     for (i = 2; i--; )
-        k = put_tile(k, at_x[i | scratch(2)], at_y[i], tiles[i | scratch(3)], looks[i | scratch(2)] | sprite_priority);
+        k = smw_put_tile(k, at_x[i | scratch(2)], at_y[i], tiles[i | scratch(3)], looks[i | scratch(2)] | sprite_priority);
     smw_finish_drawing(n, 0, 2);
 }
 
@@ -217,7 +188,7 @@ static void draw_statue(u32 n)
     do {
         side = (sprite_direction(n) ? i : i + 3) & 0xff;
         oam_size(k >> 2) = sizes[i];
-        k = put_tile(k, at_x[side], at_y[i], tiles[(small ? i + 3 : i) & 0xff], looks[side] | sprite_look(n) | sprite_priority);
+        k = smw_put_tile(k, at_x[side], at_y[i], tiles[(small ? i + 3 : i) & 0xff], looks[side] | sprite_look(n) | sprite_priority);
     } while ((i = (i - 1) & 0xff) != scratch(3));
     smw_finish_drawing(n, 0xFF, 2);
 }
@@ -228,7 +199,7 @@ static u32 run_statue(u32 n)
     draw_statue(n);
     if (frozen) return 8800;
     smw_leave_33(n, 0);
-    if (sprite_state(n)) { own_code(smw_state_routine(AT_SMW_SprMain_BC_Ptrs, sprite_state(n)), n); return 9600; }
+    if (sprite_state(n)) { smw_own_code(smw_state_routine(AT_SMW_SprMain_BC_Ptrs, sprite_state(n)), n); return 9600; }
     smw_state_routine(AT_SMW_SprMain_BC_Ptrs, 0);
     smw_stands_on(n);
     time = smw_move_and_fall(n);
@@ -244,7 +215,7 @@ static void draw_koopa_key(u32 n)
     if (!smw_find_on_screen_33(n)) return;
     k = sprite_oam(n);
     scratch(2) = (u8)pose;
-    put_tile(k, TABLE(SprA2_DrawExtraTiles_OAMTable)[side], 0, TABLE(SprA2_DrawExtraTiles_OAMTable_3)[pose],
+    smw_put_tile(k, TABLE(SprA2_DrawExtraTiles_OAMTable)[side], 0, TABLE(SprA2_DrawExtraTiles_OAMTable_3)[pose],
              TABLE(SprA2_DrawExtraTiles_OAMTable_2)[side] | sprite_priority);
     smw_finish_drawing(n, 0, 0);
 }
@@ -270,7 +241,7 @@ static void draw_toy_koopa(u32 n)
         for (i = 4; i--; k = (k - 4) & 0xff) {
             side = i + scratch(2);
             oam_size(k >> 2) = sizes[i];
-            put_tile(k, at_x[side], at_y[i + scratch(3)], tiles[i + scratch(3)],
+            smw_put_tile(k, at_x[side], at_y[i + scratch(3)], tiles[i + scratch(3)],
                      looks[side] | sprite_look(n) | sprite_priority);
         }
         smw_finish_drawing(n, 0xFF, 3);
@@ -312,7 +283,7 @@ static u32 run_moving_block(u32 n)
     u32 k, i;
     if (smw_find_on_screen_33(n)) {
         k = sprite_oam(n);
-        for (i = 4; i--; ) k = put_tile(k, at_x[i], at_y[i], tiles[i], 3 | sprite_priority);
+        for (i = 4; i--; ) k = smw_put_tile(k, at_x[i], at_y[i], tiles[i], 3 | sprite_priority);
         smw_finish_drawing(n, 2, 3);
     }
     if (frozen) return 9702;
@@ -337,7 +308,7 @@ static void draw_big_fish(u32 n)
     scratch(2) = sprite_direction(n);
     for (i = 4; i--; ) {
         side = sprite_direction(n) ? i : i | 4;
-        k = put_tile(k, at_x[side], at_y[i], tiles[i | scratch(3)], looks[side] | sprite_priority);
+        k = smw_put_tile(k, at_x[side], at_y[i], tiles[i | scratch(3)], looks[side] | sprite_priority);
     }
     smw_finish_drawing(n, 2, 3);
 }
@@ -381,7 +352,7 @@ static void draw_dry_bones(u32 n)
     scratch(4) = TABLE(DryBones_Draw_Temp04Table)[sprite_frame(n)];
     for (i = 2; i != scratch(4); i = (i - 1) & 0xff) {
         side = i + scratch(2);
-        k = put_tile(k, at_x[side + turned], at_y[i + scratch(3)], tiles[i + scratch(3)], looks[side] | sprite_priority);
+        k = smw_put_tile(k, at_x[side + turned], at_y[i + scratch(3)], tiles[i + scratch(3)], looks[side] | sprite_priority);
     }
     smw_finish_drawing(n, 2, 2);
 }
@@ -417,7 +388,7 @@ static void draw_kid_in_pipe(u32 n)
     for (int i = last[pose]; i >= 0; i--) {
         t = scratch(2) + (u32)i;
         oam_size(k >> 2) = sizes[t];
-        k = put_tile(k, at_x[t], at_y[t], tiles[t], looks[t] | 0x10);
+        k = smw_put_tile(k, at_x[t], at_y[t], tiles[t], looks[t] | 0x10);
     }
     last_y = k;
 }
@@ -450,7 +421,7 @@ static u32 draw_dolphin(u32 n)
 static u32 run_dolphin(u32 n)
 {
     u32 time, speed, kind;
-    if (sprite_id(n) == 0x43) { own_code(AT_SMW_Spr43_Draw, n); time = 300; }
+    if (sprite_id(n) == 0x43) { smw_own_code(AT_SMW_Spr43_Draw, n); time = 300; }
     else time = draw_dolphin(n);
     if (frozen) return time;
     smw_leave_32(n, 2);
@@ -507,7 +478,7 @@ static u32 draw_flame_ball(u32 n)
     k = sprite_oam(n);
     scratch(3) = V(0x14) & 4;
     for (i = 4; i--; )
-        k = put_tile(k, at_x[i], at_y[i], tiles[i | scratch(3)], looks[i | scratch(3)] | sprite_priority);
+        k = smw_put_tile(k, at_x[i], at_y[i], tiles[i | scratch(3)], looks[i | scratch(3)] | sprite_priority);
     x = scratch(0);
     y = scratch(1);
     smw_finish_drawing(n, 2, 3);
@@ -518,7 +489,7 @@ static u32 draw_flame_ball(u32 n)
     sprite_oam(n) -= 4;
     k = sprite_oam(n);
     i = sprite_state(n);
-    put_tile(k, TABLE(Spr2E_Draw_OAMTable_6)[i], TABLE(Spr2E_Draw_OAMTable_7)[i], eyes, 5 | sprite_priority);
+    smw_put_tile(k, TABLE(Spr2E_Draw_OAMTable_6)[i], TABLE(Spr2E_Draw_OAMTable_7)[i], eyes, 5 | sprite_priority);
     smw_finish_drawing(n, 0, 0);
     return 13400;
 }
@@ -578,7 +549,7 @@ static u32 run_crawler(u32 n)
         smw_draw_one_tile_from_afar(n);
         time += 3100;
     } else if (id < 0xA5)
-        own_code(AT_SMW_Spr2E_DrawAnimated, n);
+        smw_own_code(AT_SMW_Spr2E_DrawAnimated, n);
     else
         time += draw_flame_ball(n);
     if (sprite_status(n) != NORMAL) {
@@ -605,7 +576,7 @@ static const struct { u8 id; u32 code; } B33[] = {
     {0xB8, AT_SMW_SprMain_B7}, {0xB7, AT_SMW_SprMain_B7}, {0xB9, AT_SMW_SprMain_B9}, {0xBA, AT_SMW_SprMain_BA},
     {0xBB, AT_SMW_SprMain_BB}, {0xB3, AT_SMW_SprMain_B3}, {0xB2, AT_SMW_SprMain_B2}, {0xAE, AT_SMW_SprMain_AE},
     {0xB6, AT_SMW_SprMain_B6}, {0xB0, AT_SMW_SprMain_B0}, {0xB1, AT_SMW_SprMain_B1}, {0xAC, AT_SMW_SprMain_AC},
-    {0xAD, AT_SMW_SprMain_AC}, {0xAB, AT_SMW_SprMain_AB}, {0xAA, AT_SMW_SprMain_AA}, {0xA9, 0},
+    {0xAD, AT_SMW_SprMain_AC}, {0xAB, AT_SMW_SprMain_AB}, {0xAA, AT_SMW_SprMain_AA}, {0xA9, AT_SMW_SprMain_A9},
     {0xA8, AT_SMW_SprMain_A8}, {0xA1, AT_SMW_SprMain_A1}, {0xA2, AT_SMW_SprMain_A2},
 };
 enum { B33_SPRITES = sizeof B33 / sizeof B33[0] };
@@ -632,12 +603,12 @@ ROUTINE(SMW_ThwompDraw, RTS, 0)
     return DONE;
 }
 
-ROUTINE(SMW_SprMain_AA, RTS, 0) { spend_time(c, in_bank_31(run_fish, c->X)); return DONE; }
-ROUTINE(SMW_SprMain_BC, RTS, 0) { spend_time(c, in_bank_31(run_statue, c->X)); return DONE; }
-ROUTINE(SMW_SprMain_A2, RTS, 0) { spend_time(c, in_bank_31(run_toy_koopa, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_AA, RTS, 0) { spend_time(c, smw_in_bank_31(run_fish, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_BC, RTS, 0) { spend_time(c, smw_in_bank_31(run_statue, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_A2, RTS, 0) { spend_time(c, smw_in_bank_31(run_toy_koopa, c->X)); return DONE; }
 ROUTINE(SMW_SprA2_Body, RTS, 11000) { draw_toy_koopa(c->X); return DONE; }
-ROUTINE(SMW_SprMain_BB, RTS, 0) { spend_time(c, in_bank_31(run_moving_block, c->X)); return DONE; }
-ROUTINE(SMW_SprMain_C3, RTS, 0) { spend_time(c, in_bank_31(run_big_fish, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_BB, RTS, 0) { spend_time(c, smw_in_bank_31(run_moving_block, c->X)); return DONE; }
+ROUTINE(SMW_SprMain_C3, RTS, 0) { spend_time(c, smw_in_bank_31(run_big_fish, c->X)); return DONE; }
 ROUTINE(SMW_SprB6_Draw, RTS, 3066) { draw_bouncing_fire(c->X); return DONE; }
 ROUTINE(SMW_Spr29Mode5_Draw, RTS, 0)
 {
@@ -652,5 +623,5 @@ ROUTINE(SMW_DryBones_Draw, RTS, 0)
     else draw_dry_bones(c->X);
     return DONE;
 }
-ROUTINE(SMW_Spr41_MainBody, RTL, 0) { spend_time(c, in_bank_31(run_dolphin, c->X)); return DONE; }
-ROUTINE(SMW_Spr2E_MainBody, RTL, 0) { spend_time(c, in_bank_31(run_crawler, c->X)); return DONE; }
+ROUTINE(SMW_Spr41_MainBody, RTL, 0) { spend_time(c, smw_in_bank_31(run_dolphin, c->X)); return DONE; }
+ROUTINE(SMW_Spr2E_MainBody, RTL, 0) { spend_time(c, smw_in_bank_31(run_crawler, c->X)); return DONE; }

@@ -338,7 +338,7 @@ ROUTINE(SMW_JumpEngine, RTL, 414)
     return to;
 }
 /* The same with addresses of three bytes. */
-ROUTINE(SMW_JumpEngineLong, RTL, 680)
+ROUTINE(SMW_JumpEngineLong, RTL, 580)
 {
     u32 table = word(c->S + 1) | (u32)V(c->S + 3) << 16, at = table + 1 + 3 * reg_a(c);
     set_word(0, rom8(at) | (u32)rom8(at + 1) << 8);

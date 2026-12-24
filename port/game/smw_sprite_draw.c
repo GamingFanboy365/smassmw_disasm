@@ -79,6 +79,25 @@ void smw_draw_one_tile_from_afar(u32 n)
     cpu.DB = bank;
 }
 
+/* Code of bank $31 that is not rewritten looks at the data bank too, so sprites of other banks run with that one ... */
+u32 smw_in_bank_31(u32 (*run)(u32), u32 n)
+{
+    u32 bank = cpu.DB, time;
+    cpu.DB = 0x310000;
+    time = run(n);
+    cpu.DB = bank;
+    cpu.X = n;
+    return time;
+}
+/* ... and change it for their own code. */
+void smw_own_code(u32 routine, u32 n)
+{
+    u32 bank = cpu.DB;
+    cpu.DB = routine & 0xff0000;
+    sprite_code(routine, n);
+    cpu.DB = bank;
+}
+
 /* Two of them, one above the other. */
 void smw_draw_two_tiles(u32 n)
 {
@@ -270,7 +289,7 @@ ROUTINE(SMW_SprHideOffscreenTiles, RTS, 96) { smw_hide_sprite_tiles(c->X, c->Y);
 
 ROUTINE(SMW_SprDrawOneTile, RTS, 2340) { smw_draw_one_tile(c->X, 0); return DONE; }
 ROUTINE(SMW_SprDrawOneTileExtraProps, RTS, 2590) { smw_draw_one_tile(c->X, reg_a(c)); return DONE; }
-ROUTINE(SMW_SprDrawTallTwoTiles, RTS, 2970) { smw_draw_two_tiles(c->X); return DONE; }
+ROUTINE(SMW_SprDrawTallTwoTiles, RTS, 3100) { smw_draw_two_tiles(c->X); return DONE; }
 ROUTINE(SMW_SprDrawWing, RTS, 1180) { smw_draw_wing(c->X); return DONE; }
 ROUTINE(SMW_SprDrawWingsBothSides, RTS, 3940) { draw_both_wings(c->X); return DONE; }
 ROUTINE(SMW_SprDrawPlatformTwoRows, RTS, 8000) { draw_platform(c->X); return DONE; }

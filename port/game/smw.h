@@ -132,6 +132,16 @@ enum { OFF_SCREEN_Y = 0xF0 };
 #define sound_1              V(0x1DF9)
 #define sound_4              V(0x1DFC)
 
+/* One tile of a sprite of several, relative to the place in scratch $00 and $01.  Returns the next k. */
+static inline u32 smw_put_tile(u32 k, u32 x, u32 y, u32 tile, u32 look)
+{
+    oam_x(k) = (u8)(V(0) + x);
+    oam_y(k) = (u8)(V(1) + y);
+    oam_tile(k) = (u8)tile;
+    oam_look(k) = (u8)look;
+    return (k + 4) & 0xff;
+}
+
 /* Runs code that is not rewritten, for sprite slot n: ending with RTS or with RTL. */
 static inline void sprite_code(u32 routine, u32 n) { cpu.X = n; call_near(&cpu, routine); }
 static inline void far_sprite_code(u32 routine, u32 n) { cpu.X = n; call_far(&cpu, routine); }
@@ -166,6 +176,8 @@ int smw_find_on_screen(u32 n);
 void smw_hide_sprite_tiles(u32 n, u32 i);
 void smw_draw_one_tile(u32 n, u32 extra);
 void smw_draw_one_tile_from_afar(u32 n);
+u32 smw_in_bank_31(u32 (*run)(u32), u32 n);
+void smw_own_code(u32 routine, u32 n);
 void smw_draw_two_tiles(u32 n);
 void smw_finish_drawing(u32 n, u32 size, u32 last);
 void smw_draw_wing(u32 n);
