@@ -7,10 +7,10 @@
  * voices have the mean of both volumes), and the echo's filter, which only one song uses. */
 #include "sound.h"
 
-enum { GROUPS = 76, SAMPLES = GROUPS * 4 };     /* of one picture; everything goes in groups of 4 samples */
-enum { STEP = 594974 };                 /* groups in 2 ms, in 65536ths: 32000 / 64 steps, 18157.16 / 4 groups a second */
-enum { MOST_GROUPS = 10 };
-enum { LONGEST = 1168 };                /* echo: 64 ms */
+enum { PARTS = 4, GROUPS = 19, SAMPLES = PARTS * GROUPS * 4 };  /* of one picture: 4 parts of 19 groups of 4 samples */
+enum { STEPS = 137162 };                /* of the sound program in one part, in 65536ths: 4.186 ms / 2 ms */
+enum { LONGEST = 584 };                 /* echo: 64 ms, one value for two samples */
+enum { TOO_SOFT = 64 };                 /* a volume that is less than half a step of the GBA's 8 bits */
 
 typedef struct {
     /* mix_voice() uses these */
@@ -32,32 +32,47 @@ LARGE u8 chip_reg[128];
 LARGE static Channel channel[8];
 static volatile u8 key_on, key_off;     /* since the last look */
 LARGE static s16 echo[LONGEST];
-static u16 echo_at, echo_length;
+static u16 echo_at, echo_length, echo_volume;
 LARGE static s8 heard[2][SAMPLES] __attribute__((aligned(4)));  /* one is played while the other is made */
 static u8 making;                       /* which */
-static u8 groups_left;                  /* until the next step of the sound program */
-static u16 groups_part;
+static u16 steps_part;
 static s32 rest;
 
-/* Steps of an envelope for each of the chip's rates while one group plays, in 65536ths: 32000 / (18157.16 / 4)
+/* Steps of an envelope for each of the chip's rates while one part plays, in 65536ths: 133.94
  * samples of the chip, and 2048, 1536, 1280, 1024 ... 2, 1 of those for one step. */
 static const u32 rate[32] = {
-    0, 226, 301, 361, 451, 602, 722, 902, 1203, 1444, 1805, 2406, 2887, 3609, 4812, 5775, 7219, 9625, 11550, 14437,
-    19250, 23100, 28875, 38500, 46200, 57750, 77000, 92400, 115500, 154000, 230999, 461999};
+    0, 4286, 5715, 6858, 8572, 11430, 13716, 17145, 22859, 27431, 34289, 45719, 54862, 68578, 91438, 109725, 137156,
+    182875, 219450, 274312, 365750, 438900, 548625, 731500, 877800, 1097250, 1463000, 1755600, 2194500, 2926000,
+    4389000, 8778000};
+
+static u32 both(u32 left, u32 right)    /* a pair of volumes, 0-256 */
+{
+    s32 l = (s8)chip_reg[left], r = (s8)chip_reg[right];
+    return (u32)((l < 0 ? -l : l) + (r < 0 ? -r : r));
+}
 
 void chip(u32 reg, u32 value)
 {
-    chip_reg[reg] = (u8)value;
     if (reg == KEY_ON) key_on |= (u8)value;
     if (reg == KEY_OFF) { key_off |= (u8)value; key_on &= (u8)~value; }
+    if (chip_reg[reg] == value) return;
+    chip_reg[reg] = (u8)value;
+    if (reg == ECHO_L || reg == ECHO_R || reg == MAIN_L)
+        echo_volume = (u16)(both(ECHO_L, ECHO_R) * 128 / (chip_reg[MAIN_L] | !chip_reg[MAIN_L]));
 }
 
 /* ---------------------------------------------------------------- the inner loops */
 #ifdef PORT_GBA                         /* in mix.s */
+void mix_clear(s32 *to, u32 groups);
 void mix_voice(s32 *to, u32 groups, Channel *c, s32 louder);
-void mix_echo(s32 *with, s16 *from, u32 samples, u32 feedback, u32 volume);
+void mix_echo(s32 *with, s16 *from, u32 pairs, u32 feedback, u32 volume);
 s32 mix_out(s8 *to, const s32 *from, u32 groups, s32 rest);
 #else
+static void mix_clear(s32 *to, u32 groups)
+{
+    for (u32 k = 0; k < groups * 4; k++) to[k] = 0;
+}
+
 /* Adds a voice; its volume changes by `louder` for each group. */
 static void mix_voice(s32 *to, u32 groups, Channel *c, s32 louder)
 {
@@ -69,11 +84,13 @@ static void mix_voice(s32 *to, u32 groups, Channel *c, s32 louder)
     c->part &= 0x3fff;
 }
 
-/* Adds the echo and puts all that is there now, and some of the echo again, in its place. */
-static void mix_echo(s32 *with, s16 *from, u32 samples, u32 feedback, u32 volume)
+/* Adds the echo and puts all that is there now, and some of the echo again, in its place.
+ * One value of it is for two samples, which saves half the time and nobody hears. */
+static void mix_echo(s32 *with, s16 *from, u32 pairs, u32 feedback, u32 volume)
 {
-    for (; samples; samples--) {
-        s32 old = *from, now = (*with + old * (s32)feedback) >> 8;
+    for (; pairs; pairs--) {
+        s32 old = *from, now = (with[0] + with[1] + old * (s32)feedback) >> 9;
+        *with++ += old * (s32)volume;
         *with++ += old * (s32)volume;
         *from++ = (s16)(now > 32767 ? 32767 : now < -32768 ? -32768 : now);
     }
@@ -117,13 +134,13 @@ static void start_voice(int n, Channel *c)
     c->phase = ATTACK;
 }
 
-/* The envelope after this many groups. */
-static void step_envelope(int n, Channel *c, u32 groups)
+/* The envelope after one more part. */
+static inline void step_envelope(int n, Channel *c)
 {
     u32 adsr1 = chip_reg[n * 16 + ADSR1], adsr2 = chip_reg[n * 16 + ADSR2], steps;
     s32 e = c->envelope;
     if (c->phase == RELEASE) {
-        e -= (s32)(groups * rate[31] >> 13);            /* 8 for each sample */
+        e -= (s32)(rate[31] >> 13);            /* 8 for each sample */
         if (e <= 0) { e = 0; c->phase = SILENT; }
         c->envelope = (s16)e;
         return;
@@ -137,7 +154,7 @@ static void step_envelope(int n, Channel *c, u32 groups)
     if (c->phase == ATTACK) {
         if ((adsr1 & 15) == 15) { e = 2047; c->volume = -1; }           /* at once */
         else {
-            c->envelope_part += rate[(adsr1 & 15) * 2 + 1] * groups;
+            c->envelope_part += rate[(adsr1 & 15) * 2 + 1];
             e += (s32)(c->envelope_part >> 16) * 32;
             c->envelope_part &= 0xffff;
         }
@@ -146,38 +163,30 @@ static void step_envelope(int n, Channel *c, u32 groups)
         return;
     }
     if (c->phase == DECAY && (u32)e >> 8 <= adsr2 >> 5) c->phase = SUSTAIN;
-    c->envelope_part += rate[c->phase == DECAY ? (adsr1 >> 4 & 7) * 2 + 16 : adsr2 & 31] * groups;
+    c->envelope_part += rate[c->phase == DECAY ? (adsr1 >> 4 & 7) * 2 + 16 : adsr2 & 31];
     steps = c->envelope_part >> 16;
     c->envelope_part &= 0xffff;
     while (steps && e > 0) {                            /* a 256th less in each; the same for up to 256 values */
-        s32 less = ((e - 1) >> 8) + 1, same = ((e - 1) & 0xff) / less + 1;
-        if (same > (s32)steps) same = (s32)steps;
-        e -= less * same;
-        steps -= (u32)same;
+        s32 less = ((e - 1) >> 8) + 1, all = less * (s32)steps;
+        if (all <= ((e - 1) & 0xff)) { e -= all; steps = 0; }
+        else { e -= less; steps--; }
         if (c->phase == DECAY && (u32)e >> 8 <= adsr2 >> 5) break;
     }
     c->envelope = (s16)(e > 0 ? e : 0);
 }
 
-static u32 both(u32 left, u32 right)    /* a pair of volumes, 0-256 */
+FAST static void voice(int n, s32 *sum)
 {
-    s32 l = (s8)chip_reg[left], r = (s8)chip_reg[right];
-    return (u32)((l < 0 ? -l : l) + (r < 0 ? -r : r));
-}
-
-static void voice(int n, s32 *sum, u32 groups)
-{
-    static const u16 part[MOST_GROUPS + 1] = {0, 16384, 8192, 5461, 4096, 3277, 2731, 2341, 2048, 1820, 1638};
     Channel *c = &channel[n];
     if (c->phase == SILENT) return;
-    step_envelope(n, c, groups);
+    step_envelope(n, c);
     u32 pitch = chip_reg[n * 16 + PITCH_L] | (chip_reg[n * 16 + PITCH_H] & 0x3fu) << 8;
     s32 volume = (s32)(((both((u32)n * 16, (u32)n * 16 + 1) * chip_reg[MAIN_L] * c->level >> 8) * (u32)c->envelope) >> 10);
-    c->step = c->noise ? rate[chip_reg[FLAGS] & 31] / 16 : pitch * 28875 >> 10;         /* 32000 / 18157.16 */
+    c->step = c->noise ? (rate[chip_reg[FLAGS] & 31] >> 2) / (GROUPS * 4) : pitch * 28875 >> 10;         /* 32000 / 18157.16 */
     if (c->volume < 0) c->volume = volume;              /* no way there, it begins like this */
-    if (volume | c->volume) mix_voice(sum, groups, c, (volume - c->volume) * part[groups] >> 14);
+    if (volume >= TOO_SOFT || c->volume >= TOO_SOFT) mix_voice(sum, GROUPS, c, (volume - c->volume) * (16384 / GROUPS) >> 14);
     else {
-        c->part += c->step * groups * 4;
+        c->part += c->step * GROUPS * 4;
         c->at += c->part >> 14;
         c->part &= 0x3fff;
     }
@@ -189,25 +198,25 @@ static void voice(int n, s32 *sum, u32 groups)
 }
 
 /* ---------------------------------------------------------------- a part of the sound */
-static void echoes(s32 *with, u32 samples)
+static void echoes(s32 *with, u32 pairs)
 {
-    u32 feedback = chip_reg[FEEDBACK] * 2, volume = both(ECHO_L, ECHO_R) * 128 / chip_reg[MAIN_L];
-    while (samples) {
+    u32 feedback = chip_reg[FEEDBACK] * 4, volume = echo_volume;
+    while (pairs) {
         u32 n = echo_length - echo_at;
-        if (n > samples) n = samples;
+        if (n > pairs) n = pairs;
         mix_echo(with, echo + echo_at, n, feedback, volume);
-        with += n;
-        samples -= n;
+        with += n * 2;
+        pairs -= n;
         echo_at = (u16)(echo_at + n);
         if (echo_at >= echo_length) echo_at = 0;
     }
 }
 
-static void mix(s8 *to, u32 groups)
+static void mix(s8 *to)
 {
-    s32 sum[MOST_GROUPS * 4];           /* on the stack, which is in the fast memory */
-    u32 with_echo = chip_reg[ECHO], delay = chip_reg[ECHO_DELAY] & 15, length = (delay * 2324 + 4) / 8;
-    for (u32 k = 0; k < groups * 4; k++) sum[k] = 0;
+    s32 sum[GROUPS * 4];           /* on the stack, which is in the fast memory */
+    u32 with_echo = chip_reg[ECHO], delay = chip_reg[ECHO_DELAY] & 15, length = (delay * 1162 + 4) / 8;
+    mix_clear(sum, GROUPS);
     if (length > LONGEST) length = LONGEST;
     if (chip_reg[FLAGS] & NO_ECHO) length = 0;
     if (length != echo_length) {
@@ -215,12 +224,12 @@ static void mix(s8 *to, u32 groups)
         echo_at = 0;
     }
     if (length) {
-        for (int n = 0; n < 8; n++) if (with_echo >> n & 1) voice(n, sum, groups);
-        echoes(sum, groups * 4);
+        for (int n = 0; n < 8; n++) if (with_echo >> n & 1) voice(n, sum);
+        echoes(sum, GROUPS * 2);
     } else with_echo = 0;
-    for (int n = 0; n < 8; n++) if (!(with_echo >> n & 1)) voice(n, sum, groups);
-    if (chip_reg[FLAGS] & MUTE) for (u32 k = 0; k < groups * 4; k++) sum[k] = 0;
-    rest = mix_out(to, sum, groups, rest);
+    for (int n = 0; n < 8; n++) if (!(with_echo >> n & 1)) voice(n, sum);
+    if (chip_reg[FLAGS] & MUTE) mix_clear(sum, GROUPS);
+    rest = mix_out(to, sum, GROUPS, rest);
 }
 
 static void keys(void)
@@ -244,17 +253,12 @@ void mixer_uploaded(void)
 void mix_picture(void)
 {
     s8 *to = heard[making];
-    for (u32 left = GROUPS, now; left; left -= now, to += now * 4) {
-        if (!groups_left) {
-            sound_picture_step();
-            keys();
-            u32 more = groups_part + (u32)STEP;
-            groups_left = (u8)(more >> 16);
-            groups_part = (u16)more;
-        }
-        now = groups_left < left ? groups_left : left;
-        mix(to, now);
-        groups_left = (u8)(groups_left - now);
+    for (int k = 0; k < PARTS; k++, to += GROUPS * 4) {
+        u32 steps = steps_part + (u32)STEPS;
+        steps_part = (u16)steps;
+        for (steps >>= 16; steps; steps--) sound_picture_step();
+        keys();
+        mix(to);
     }
 }
 

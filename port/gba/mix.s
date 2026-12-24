@@ -6,6 +6,7 @@
 
 @ void mix_voice(s32 *to, u32 groups, Channel *c, s32 louder)
     .global mix_voice
+    .type mix_voice, %function
 mix_voice:
     stmfd sp!, {r4-r11, lr}
     ldmia r2, {r4-r7}           @ sample, place in it (14 bits of fraction), step, volume
@@ -37,30 +38,50 @@ mix_voice:
     ldmfd sp!, {r4-r11, lr}
     bx lr
 
-@ void mix_echo(s32 *with, s16 *from, u32 samples, u32 feedback, u32 volume)
+@ void mix_echo(s32 *with, s16 *from, u32 pairs, u32 feedback, u32 volume)
     .global mix_echo
+    .type mix_echo, %function
 mix_echo:
-    stmfd sp!, {r4-r6, lr}
-    ldr r4, [sp, #16]
+    stmfd sp!, {r4-r8, lr}
+    ldr r4, [sp, #24]
 1:  ldrsh r5, [r1]
-    ldr r6, [r0]
-    mla r12, r3, r5, r6         @ to be repeated
-    mla lr, r4, r5, r6          @ to be heard
-    mov r12, r12, asr #8
-    mov r5, r12, asr #15
-    cmp r5, r12, asr #31        @ more than 16 bits?
-    movne r5, r12, asr #31
-    eorne r12, r5, #0x7f00
-    eorne r12, r12, #0xff
-    strh r12, [r1], #2
-    str lr, [r0], #4
+    ldmia r0, {r6, r7}
+    mla r8, r3, r5, r6          @ to be repeated
+    add r8, r8, r7
+    mul lr, r5, r4              @ to be heard
+    add r6, r6, lr
+    add r7, r7, lr
+    stmia r0!, {r6, r7}
+    mov r8, r8, asr #9
+    mov r5, r8, asr #15
+    cmp r5, r8, asr #31         @ more than 16 bits?
+    movne r5, r8, asr #31
+    eorne r8, r5, #0x7f00
+    eorne r8, r8, #0xff
+    strh r8, [r1], #2
     subs r2, r2, #1
     bne 1b
-    ldmfd sp!, {r4-r6, lr}
+    ldmfd sp!, {r4-r8, lr}
+    bx lr
+
+@ void mix_clear(s32 *to, u32 groups)
+    .global mix_clear
+    .type mix_clear, %function
+mix_clear:
+    stmfd sp!, {r4, lr}
+    mov r2, #0
+    mov r3, #0
+    mov r4, #0
+    mov r12, #0
+1:  stmia r0!, {r2-r4, r12}
+    subs r1, r1, #1
+    bne 1b
+    ldmfd sp!, {r4, lr}
     bx lr
 
 @ s32 mix_out(s8 *to, const s32 *from, u32 groups, s32 rest)
     .global mix_out
+    .type mix_out, %function
 mix_out:
     stmfd sp!, {r4-r5, lr}
     mov r2, r2, lsl #2
@@ -81,6 +102,7 @@ mix_out:
 
 @ The BIOS calls this for each interrupt, with r0-r3 and r12 saved and a small stack of its own.
     .global interrupt
+    .type interrupt, %function
 interrupt:
     mov r0, #0x04000000
     ldr r1, [r0, #0x200]        @ wanted; and what has happened

@@ -8,10 +8,10 @@ extern const u16 script[][2];          /* buttons, frames; ends with 0 frames */
 
 /* Read by the test harness: cycles of each frame, for the game and for the picture. */
 volatile struct {
-    u32 magic, frame, done;            /* frame: how many pictures have been put up */
+    u32 magic, frame, done;            /* frame: how many frames of the game are over */
     u32 time[64][2];
     char error[256];
-} mailbox;
+} mailbox __attribute__((section(".ewram")));
 
 /* The tools can give the buttons themselves, one frame at a time: they write TEST to `remote`,
  * then the buttons to `pad` and add one to `go`. */
@@ -51,9 +51,42 @@ static int next_pad(void)
     return (*s)[0];
 }
 
+/* ---------------------------------------------------------------- time
+ * A frame of the game that needs more than one picture of the GBA would halve the speed, because the next picture
+ * can only be shown in a vertical blank.  So when the time is short, the game goes on at once and only every second,
+ * or at worst every third, frame is shown. */
+enum { LINE = 1232, PICTURE = 228 * LINE };     /* cycles */
+
+static u32 since_blank(void)
+{
+    u32 line = REG16(6);
+    return (line >= ROWS ? line - ROWS : line + 228 - ROWS) * LINE;
+}
+
+/* Shows the picture of this frame, or leaves it out. */
+static void show_in_time(void)
+{
+    static u32 due, needs;              /* the vertical blank for this picture; the time it takes to prepare one */
+    static int skipped, frames;
+    u32 shown, needed;
+    due += PICTURE;
+    if (rom_is_pal && ++frames == 5) { frames = 0; due += PICTURE; }    /* the European console makes 50 per second */
+    if (skipped < 2 && (int)(due - clock_now()) < (int)needs) {
+        choose_view();                  /* it moves a little in each frame */
+        skipped++;
+        return;
+    }
+    skipped = 0;
+    while ((int)(due - clock_now()) > PICTURE - LINE) ;                 /* too early */
+    needed = video_show() - since_blank();
+    needs = needed > needs ? needed : needs - needs / 16;               /* it changes; be careful */
+    shown = clock_now() - since_blank();
+    if ((int)(shown - due) > 0) due = shown;                            /* too late */
+}
+
 int main(void)
 {
-    int pad, sixth = 0;
+    int pad;
     cart_speed();
     save_load();
     video_start();
@@ -73,9 +106,8 @@ int main(void)
         }
         if (sound_by_game) sound_frame();
         mailbox.time[k][0] = clock_now() - t0;
-        mailbox.time[k][1] = video_show();
-        /* The European console makes 50 pictures per second, the GBA 60. */
-        if (rom_is_pal && control.remote != TEST && !script[0][1] && ++sixth == 5) { sixth = 0; wait_for_blank(); }
+        if (sound_by_game) mailbox.time[k][1] = video_show();
+        else show_in_time();
         save_step();
         mailbox.frame++;
     }

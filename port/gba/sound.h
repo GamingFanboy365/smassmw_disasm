@@ -15,6 +15,7 @@
 typedef int8_t s8;
 typedef int32_t s32;
 #define LARGE __attribute__((section(".ewram")))        /* the GBA's large, slow memory */
+#define FAST __attribute__((noinline, section(".iwram.c")))      /* code in the small, fast one */
 
 /* Registers of the sound chip.  The first group is there for each voice: + 16 * its number. */
 enum { VOLUME_L, VOLUME_R, PITCH_L, PITCH_H, SOURCE, ADSR1, ADSR2, GAIN };
