@@ -31,8 +31,25 @@ def game(steps, starts=4, gap=180, plays=12, enter=""):
             + "-*300 " + enter + PLAY * plays + "-*200")
 
 
+# Super Mario Bros. 2: down from the first door, into the caves and along the level.
+SMB2_LEVEL = (
+    "up*16 right+y+b*30 y*60 up*60 y*8 up*16 left+y*60 -*16 right+y+b*30 right+y*60 -*8 right*60 "
+    "right+y*60 down*8 left+y+b*30 b*16 right+y*8 y*16 -*16 up*30 right+y+b*30 right*16 left+y*60 "
+    "right+y*90 down*30 right+y+b*60 right+y*60 up*60 right+y+b*30 down*60 right+y+b*30 right*8 up*16 "
+    "b*16 right+y+b*16 right+y*16 right*8 right+y+b*60 right*24 right+y+b*60 right*16 right+y*60 right*60 "
+    "right+y*30 right+y+b*90 y*60 left+y+b*16 y*8 -*8 right+y*32 down*30 right+y*16 left*30 -*60 right*16 "
+    "left*8 right+y+b*8 down*60 right+y+b*60 right+y*60 up*16 right+y*60 left+y*16 right+y+b*60 right*60 "
+    "right+y+b*60 y*60 right+y*60 y*60 right+y+b*16 down*8 left*60 right+y+b*38 left+y+b*60 right+y*16 "
+    "down*16 right+y*16 up*60 down*24 right+y+b*8 left*8 right+y+b*16 up*16 right+y+b*32 b*8 -*8 down*60 "
+    "right*30 -*30 down*60 right*60 right+y+b*30 right+y*180 -*16 right+y+b*16 right+y*46 right+y+b*30 "
+    "up*16 right+y*106 up*16 right+y*60 right+y+b*60 y*16 right+y+b*16 right+y*8 left+y*8 right+y+b*60 "
+    "down*30 ")
+
+
 SCRIPTS = {
     "smb1": game(0), "smbll": game(1), "smb2": game(2, 7), "smb3": game(3, 7), "smw": game(4, 9),
+    # Really plays; "smb2" ends in the pause menu.
+    "smb2-level": game(2, 5, plays=0, enter=SMB2_LEVEL),
     # From the world map into World 1-1.
     "smb3-level": game(3, 7, 176, enter="right*8 -*50 up*8 -*50 a*4 -*200 "),
     "smw-short": game(4, 9, plays=5),
