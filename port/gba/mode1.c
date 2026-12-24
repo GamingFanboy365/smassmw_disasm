@@ -531,19 +531,44 @@ COLD static void water(void)
     for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds && !plans[k].unused) wet |= 1u << k;
     if (!wet) return;
     made[next - line_tables].mark = 0;
-    for (int y = 0; y < ROWS; y++) {
-        int row = console_row(y);
-        const LineRegs *l = line_regs(row);
+    u32 from = ~0u, mixed = 0;
+    /* In steps of lines that show the same row of tiles; most have no water, or one tile all over. */
+    for (int y = 0, run; y < ROWS; y += run) {
+        int first = console_row(y), edge = y < view.high_rows ? view.high_rows : y < ROWS - view.low_rows ? ROWS - view.low_rows : ROWS;
+        const LineRegs *l = line_regs(first);
+        u32 line = (u32)first + 1 + l->v[2], x = ((u32)l->h[2] + (u32)view.left) >> 3, row = map_row(2, line), num = 0, last = ~0u;
+        const u16 *tile[4];
+        u8 bank[4], flip[4];
+        run = 8 - (int)(line & 7);
+        if (run > place_from[l->place + 1] - first) run = place_from[l->place + 1] - first;
+        if (run > edge - y) run = edge - y;
+        if (view.rows) run = 1;
         if (!(wet >> l->set & 1)) continue;
-        u32 line = (u32)row + 1 + l->v[2], x = ((u32)l->h[2] + (u32)view.left) >> 3, dot = 0;
-        for (u32 n = 0; n < 4 && !dot; n++) {
-            u32 row = map_row(2, line), column = (x + n * 7) & (at.wide & 4 ? 63 : 31);
+        for (u32 n = 0; n < 4; n++) {
+            u32 column = (x + n * 7) & (at.wide & 4 ? 63 : 31);
             u32 t = map[(row & 31) * 32 + (column & 31) + (column & 32) * 32 + ((row & 32) << (at.wide & 4 ? 6 : 5))];
-            u32 b = *(const u16 *)(vram + ((at.tiles3 + (t & 0x3ff) * 16 + (t & 0x8000 ? ~line & 7 : line & 7) * 2) & 0xfffe));
-            dot = (b >> 3 & 1) | (b >> 10 & 2);
-            if (dot) dot += t >> 8 & 0x1c;
+            if (t == last) continue;
+            last = t;
+            const u32 *dots = (const u32 *)(vram + ((at.tiles3 + (t & 0x3ff) * 16) & 0xffff));
+            if (!(dots[0] | dots[1] | dots[2] | dots[3])) continue;
+            tile[num] = (const u16 *)dots;
+            bank[num] = t >> 8 & 0x1c;
+            flip[num++] = t & 0x8000 ? 7 : 0;
         }
-        if (dot) next->backdrop[y] = (u16)dim_colour(mix_colours(mix_colours(l->fixed, l->fixed, 0), c[dot], 0));
+        if (num) for (int k = 0; k < run; k++) {
+            u32 dot = 0, fixed = line_regs(first + k)->fixed;
+            for (u32 n = 0; n < num && !dot; n++) {
+                u32 b = tile[n][((line + (u32)k) & 7) ^ flip[n]];
+                dot = (b >> 3 & 1) | (b >> 10 & 2);
+                if (dot) dot += bank[n];
+            }
+            if (!dot) continue;
+            if (from != (fixed | dot << 16)) {
+                from = fixed | dot << 16;
+                mixed = dim_colour(mix_colours(mix_colours(fixed, fixed, 0), c[dot], 0));
+            }
+            next->backdrop[y + k] = (u16)mixed;
+        }
     }
 }
 
