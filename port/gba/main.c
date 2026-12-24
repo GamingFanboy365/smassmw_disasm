@@ -99,7 +99,7 @@ int main(void)
         mailbox.time[k][0] = clock_now() - t0;
         if (sound_by_game) mailbox.time[k][1] = video_show();
         else {
-            hide_control_type();
+            change_window();
             show_in_time();
         }
         save_step();

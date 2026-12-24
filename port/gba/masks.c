@@ -19,17 +19,18 @@ static int solid(u32 tile)
 COLD void mask_sprites(u32 seen)
 {
     if (!(seen & (seen - 1))) return;           /* all have the same priority */
+    int end = view.rows ? 240 : ROWS;
     for (u32 k = 0; k < 127; k++) {
         const u32 *mask = sprite_list[k];
         u32 depth = mask[1] >> 10 & 3;
         if (mask[0] == 0x200 || !depth || !solid(mask[1] & 0x3ff)) continue;
         int size = 8 << (mask[0] >> 30), x = (int)(mask[0] << 7) >> 23, y = (int)(mask[0] & 255);
-        if (y >= ROWS) y -= 256;
+        if (y >= end) y -= 256;
         for (u32 n = k + 1; n < 128; n++) {
             u32 *o = sprite_list[n];
             if (o[0] == 0x200 || (o[1] >> 10 & 3) >= depth) continue;
             int size2 = 8 << (o[0] >> 30), x2 = (int)(o[0] << 7) >> 23, y2 = (int)(o[0] & 255);
-            if (y2 >= ROWS) y2 -= 256;
+            if (y2 >= end) y2 -= 256;
             if (x2 < x + size && x < x2 + size2 && y2 < y + size && y < y2 + size2) o[1] = (o[1] & ~0xc00u) | depth << 10;
         }
     }

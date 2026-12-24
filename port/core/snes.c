@@ -7,6 +7,7 @@
  * On the GBA this file runs as 32-bit code from the fast memory, except for what is marked COLD. */
 #include <stdio.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 #include "snes.h"
 #include "gen.h"
@@ -22,6 +23,7 @@
 #define PLACE(name)
 #endif
 u8 wram[0x20000] PLACE(".bss.wram"), sram[0x2000] PLACE(".bss.sram");
+u32 sram_new[4];
 Cpu cpu;
 
 const u8 *cart_rom;
@@ -471,7 +473,17 @@ static u32 hdma_same(u32 most, u32 *each)
             if ((d->ctrl & 7) != 1 || !KEEPS_VALUE(r + 1)) return 0;
             w = ppu.reg[r + 1];
             if ((uintptr_t)from & 1) while (k < most && from[0] == v && from[1] == w) { k++; from += 2; }
-            else for (const u16 *two = (const u16 *)(const void *)from; k < most && *two == (v | w << 8); two++) k++;
+            else {
+                const u16 *two = (const u16 *)(const void *)from;
+                v |= w << 8;
+                w = v | v << 16;
+                if (((uintptr_t)two & 2) && *two == v) { two++; k++; }
+                if (!((uintptr_t)two & 2)) for (; k + 8 <= most; k += 8, two += 8) {      /* eight lines at once */
+                    const u32 *f = (const u32 *)(const void *)two;
+                    if (((f[0] ^ w) | (f[1] ^ w) | (f[2] ^ w) | (f[3] ^ w))) break;
+                }
+                for (; k < most && *two == v; two++) k++;
+            }
         }
         most = k;
         if (!most) return 0;
@@ -641,7 +653,11 @@ void mem_write(u32 a, u32 v)
         else if (calling && needs_time(off)) hardware_while_calling(off);
         else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
         else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
-    } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
+    } else if (bank >= 0x70) {
+        off &= 0x1fff;
+        sram[off] = (u8)v;
+        sram_new[off >> 11] |= 1u << (off >> 6 & 31);
+    }
 }
 
 /* Two bytes, the low one first. */
@@ -991,9 +1007,10 @@ static void check_hand(const Routine *r);
  * `check`, the hand-written routines that it calls on the way are checked as well. */
 static int run_to_return(u32 s, int check)
 {
+    Time began = cpu.cyc;
     for (int n = 0; cpu.S <= s && !failed; n++) {
         const Entry *e = find_entry(cpu.pc);
-        if (!e || n == 400000) return 0;
+        if (!e || n == 400000 || cpu.cyc - began > 60000000) return 0;    /* 170 frames: it hangs */
         const Routine *r = &routines[e->routine];
         if (r->generated && check && check_depth < NESTED && !skipped(r)) check_hand(r);
         else (r->generated ? r->generated : r->fn)(&cpu);
@@ -1001,11 +1018,14 @@ static int run_to_return(u32 s, int check)
     return 1;
 }
 
+#include "shake.h"
+
 static void check_hand(const Routine *r)
 {
-    static u8 buffers[NESTED][2][0x22000];
+    static u8 buffers[NESTED][2][0x22000], halfway[0x22000];
     u8 *before = buffers[check_depth][0], *after = buffers[check_depth][1];
     struct HandReport *h = &hand_report[r - routines];
+    if (hand_check == 1) { shake(r); ppu_read(0x3f, is_pal); }  /* $213C gives the low or high half in turn */
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
     u32 wmadd = io.wmadd;                       /* writes to work RAM through $2180 go on from there */
@@ -1030,9 +1050,15 @@ static void check_hand(const Routine *r)
     asking = 0;
     h->cycles -= called_cycles;                 /* nor what it called */
     num_owed = waiting;
+    /* With 2 a routine that hands over to generated code stops there, so that interrupts in
+     * between see what they should. */
+    int hands_over = hand_check == 2 && !check_depth && cpu.S <= start.S;
+    Cpu then = cpu;
+    if (hands_over) { memcpy(halfway, wram, 0x20000); memcpy(halfway + 0x20000, sram, 0x2000); }
     h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
     if (cpu.S <= start.S) summing = 1;          /* generated code goes on */
     run_to_return(start.S, 0);
+    Time rest = hands_over ? cpu.cyc - then.cyc : 0;
     h->cycles -= cpu.cyc;
     by_hand = picture_sum;
     picture_sum = (struct Sum){0, 0};
@@ -1042,10 +1068,12 @@ static void check_hand(const Routine *r)
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
     cpu = start;
     io.wmadd = wmadd;
+    if (hand_check == 1) ppu_read(0x3f, is_pal);
     cpu.next = ~(u64)0;
     check_depth++;
     r->generated(&cpu);
-    int returned = run_to_return(start.S, hand_check == 1);
+    /* A routine can also end by taking more from the stack: what its caller had put there. */
+    int returned = run_to_return(hand.S > start.S + 3 ? hand.S - 1 : start.S, hand_check == 1);
     check_depth--;
     int same_picture = by_hand.bytes == picture_sum.bytes && by_hand.sum == picture_sum.sum;
     summing = outer_summing;
@@ -1065,8 +1093,8 @@ static void check_hand(const Routine *r)
     h->calls++;
     h->cycles += cpu.cyc - start.cyc;
     if (!check_depth) {
-        spend_time(&cpu, (u32)(cpu.cyc - start.cyc));
-        if (num_owed > waiting) { owed[waiting].S = cpu.S; cpu.cyc = start.cyc; }
+        spend_time(&cpu, (u32)(cpu.cyc - start.cyc - rest));
+        if (num_owed > waiting) { owed[waiting].S = hands_over ? then.S : cpu.S; cpu.cyc = start.cyc; }
     }
     h->regs |= register_bits(&cpu, &hand);
     cpu.next = check_depth ? ~(u64)0 : 0;
@@ -1076,12 +1104,14 @@ static void check_hand(const Routine *r)
         if (!(a & 7) && a < 0x21ff8 && !memcmp(after + a, (a < 0x20000 ? wram + a : sram + a - 0x20000), 8)) { a += 7; continue; }
         u8 v = a < 0x20000 ? wram[a] : sram[a - 0x20000];
         if (after[a] == v) continue;
+        if (hand_check == 1) shake_dump(r->name, before, wram, after);
         if (!h->wrong++) { h->where = a; h->wants = v; h->gives = after[a]; h->frame = hand_frame; }
         break;
     }
     if (!same_picture && !h->wrong++) { h->where = 0x22118; h->wants = h->gives = 0; h->frame = hand_frame; }
     if (hand_check == 2) {
         u64 time = cpu.cyc, next = cpu.next;
+        if (hands_over) { after = halfway; hand = then; }
         memcpy(wram, after, 0x20000); memcpy(sram, after + 0x20000, 0x2000);
         cpu = hand;
         cpu.cyc = time;

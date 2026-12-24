@@ -3,37 +3,83 @@
 #include "video.h"
 
 #define V(a) wram[a]
-View view = {32, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+View view = {.top = 32, .left = 8};
+
+/* The titles and the game selection are shown whole.  Each list has the first row, and then those that are left out: most of the
+ * empty ones and those that are missed least, being most like the one above.  Small text keeps all of its rows.
+ * tools/port/pick_rows.py has made them. */
+static const u8 MAIN_TITLE[] = {
+    14, 20, 25, 30, 40, 51, 59, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
+    96, 100, 104, 108, 116, 128, 134, 139, 149, 153, 165, 170, 184, 190, 199, 0};
+static const u8 SELECT[] = {
+    14, 19, 21, 25, 33, 34, 35, 36, 37, 41, 46, 51, 55, 56, 57, 58, 59, 60, 61, 62, 69, 72, 77, 82, 88, 91, 99, 103, 106,
+    110, 118, 123, 128, 131, 136, 142, 148, 153, 156, 162, 167, 171, 179, 184, 185, 217, 218, 0};
+static const u8 SMB1_TITLE[] = {
+    36, 43, 46, 53, 60, 68, 77, 83, 90, 93, 104, 110, 115, 121, 137, 153, 168, 174, 181, 192, 204, 212, 0};
+static const u8 SMBLL_TITLE[] = {
+    36, 42, 46, 55, 63, 68, 78, 81, 89, 93, 104, 110, 116, 122, 137, 153, 168, 176, 180, 196, 204, 212, 0};
+static const u8 SMB2_TITLE[] = {
+    10, 12, 14, 16, 20, 28, 30, 33, 36, 43, 45, 50, 57, 64, 66, 68, 70, 76, 83, 86, 89, 95, 97, 100, 102, 108, 113, 115,
+    121, 127, 129, 134, 138, 144, 147, 150, 153, 160, 163, 166, 169, 184, 187, 191, 196, 200, 204, 211, 216, 0};
+static const u8 SMB2_PLAYERS[] = {
+    6, 10, 16, 18, 20, 23, 25, 30, 32, 35, 41, 43, 47, 50, 54, 56, 60, 63, 69, 71, 74, 88, 92, 104, 108, 111, 115, 117, 121,
+    126, 128, 132, 135, 139, 142, 145, 151, 153, 158, 160, 163, 168, 170, 176, 178, 180, 183, 188, 200, 204, 206, 211, 215,
+    0};
+static const u8 SMB3_TITLE[] = {
+    20, 26, 30, 41, 53, 62, 73, 79, 86, 99, 105, 115, 121, 126, 137, 150, 157, 163, 174, 182, 190, 0};
+static const u8 SMW_TITLE[] = {
+    6, 9, 16, 18, 21, 25, 28, 31, 36, 38, 44, 49, 51, 55, 60, 66, 68, 70, 76, 81, 83, 86, 92, 95, 97, 99, 106, 109, 114,
+    117, 122, 125, 131, 133, 137, 140, 146, 149, 154, 156, 158, 164, 166, 171, 173, 178, 185, 200, 202, 204, 206, 213, 0};
+
+static u8 rows[ROWS] __attribute__((section(".ewram")));
+
+u8 row_place[256] __attribute__((section(".ewram")));
+
+/* The window with the files, in the middle of the screen and with all of its rows: as change_window() leaves it. */
+static const u8 SHORT_WINDOW[] = {
+    14, 19, 21, 25, 33, 34, 35, 36, 37, 41, 46, 51, 55, 56, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170,
+    171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 0};
+
+/* From one list on the way to another: `part` of 16 steps. */
+static void show_rows(const u8 *list, const u8 *next, int part)
+{
+    static const u8 *was, *was_next;
+    static int was_part;
+    view.top = 0;
+    view.rows = rows;
+    if (list == was && next == was_next && part == was_part) return;
+    was = list;
+    was_next = next;
+    was_part = part;
+    for (int y = 0, row = *list++; y < ROWS; row++) if (row == *list) list++; else rows[y++] = (u8)row;
+    if (part) for (int y = 0, row = *next++; y < ROWS; row++)
+        if (row == *next) next++;
+        else { rows[y] = (u8)((rows[y] * (16 - part) + row * part) >> 4); y++; }
+    for (int row = 0, y = 0; row < 256; row++) {
+        while (y < ROWS && rows[y] < row) y++;
+        row_place[row] = (u8)y;
+    }
+}
+static void show_whole(const u8 *list) { show_rows(list, list, 0); }
 
 /* The logo, the title and the game selection. */
 static void view_menus(void)
 {
-    enum { TITLE, INIT_SELECT, COIN = 39 };
-    enum { TITLE_TOP = 12, TITLE_BOTTOM = 60 };     /* the names; the characters and the floor */
-    enum { HEADING = 12, BOXES = 60 };              /* "SELECT GAME"; a box with its text, a file window */
-    static u32 time;
-    int state = V(0xE0), step = V(0xE1), want, speed;
+    enum { TITLE, INIT_SELECT, SELECT_GAME, COIN = 39 };
+    static int open;                        /* how far the window with the files is open */
+    int state = V(0xE0), step = V(0xE1);
 
     view.bar_rows = 0;
     if (state == TITLE) {
-        if (step < 4) { view.top = COIN; return; }
-        if (step == 4) { view.top = TITLE_TOP; return; }
-        if (step >= 0x1E) return;                   /* Start was pressed */
-        /* With the lights on, slowly down and up again. */
-        time = (step >= 0x0A && step <= 0x0C) || step >= 0x1B ? time + 1 : 0;
-        want = time % 700 < 200 ? TITLE_TOP : TITLE_BOTTOM;
-        if (time % 700 >= 500) want = TITLE_TOP;
-        speed = time ? time % 3 == 0 : 2;
-    } else {
-        if (state == INIT_SELECT || !step) { view.top = HEADING; time = 0; return; }
-        /* The heading for a moment, or until a button does something. */
-        if (V(0x0216) || V(0x0217) || V(0x021A) || V(0x0220)) time = 60;
-        if (time < 60) { time++; return; }
-        want = BOXES;
-        speed = 2;
+        if (step < 4) view.top = COIN;
+        if (step > 4) show_whole(MAIN_TITLE);
+        return;
     }
-    if (view.top < want) view.top = view.top + speed < want ? view.top + speed : want;
-    if (view.top > want) view.top = view.top - speed > want ? view.top - speed : want;
+    if (state == INIT_SELECT || !step) open = 0;
+    else if (V(0x021A) || V(0x0220)) open += open < 16;
+    else if (state == SELECT_GAME) open -= open > 0;
+    show_rows(SELECT, SHORT_WINDOW, open);
+    view.left = 8 - open / 4;               /* the window is in the middle of columns 40 to 207 */
 }
 
 /* Super Mario Bros. and The Lost Levels. */
@@ -42,19 +88,25 @@ static void view_smb1(void)
     enum { TITLE, PLAY, CASTLE_END, GAME_OVER, RUNS = 3, HIGHEST = 16, LOWEST = 64 };
     enum { BAR_ROW = 14, BAR_ROWS = 16, HEAD_HIGH = 32, HEAD_LOW = 48, SPEED = 4 };
     static int fresh, kind, waited;
+    static const u8 *last_title = SMB1_TITLE;
     int mode = V(0x0770), step = V(0x0772), want = view.top;
     int now = mode == TITLE ? 1 : mode == GAME_OVER ? 2 : mode == PLAY && step < RUNS ? 3 : 0;
 
     /* The last picture of a scene fades out in its old place. */
-    if (now != kind && (frame_reg[0] & 0x8f) - 1u < 15 && waited < 60) { waited++; return; }
+    if (now != kind && (frame_reg[0] & 0x8f) - 1u < 15 && waited < 60) {
+        if (kind == 1) show_whole(last_title);
+        waited++;
+        return;
+    }
     kind = now;
     waited = 0;
     view.bar_rows = BAR_ROWS;
     view.bar_from = BAR_ROW;
     if (kind) {
         /* The logo and the menu, "GAME OVER" with its menu, "WORLD 1-1" while the level is built. */
-        view.top = mode == TITLE ? 36 : mode == GAME_OVER ? 54 : 40;
+        view.top = mode == GAME_OVER ? 54 : 40;
         view.bar_rows = 0;
+        if (mode == TITLE) show_whole(last_title = wram[0x1ff00] == 2 ? SMB1_TITLE : SMBLL_TITLE);
         fresh = 1;
         return;
     }
@@ -117,6 +169,8 @@ static void view_smb2(void)
 {
     enum { SCENES = 40, ENDING = 26, PAUSE = 25, LOWEST = 64, HEAD_HIGH = 44, HEAD_LOW = 72 };
     enum { HEARTS_X = 8, HEARTS_Y = 40, HEARTS = 4, HEARTS_UP = 34 };
+    /* The title and the story, with a layer whose columns move.  The player selection is made the same way, but $0217 is not 0. */
+    if ((frame_reg[5] & 7) == 2 && V(0x0100) == 0x40 && V(0x0243) == 0x13 && V(0x024C) == 3) { show_whole(V(0x0217) ? SMB2_PLAYERS : SMB2_TITLE); return; }
     int y = V(0x042B) - (V(0x042A) & 0x80 ? 256 : 0);       /* the player's row in the console's picture */
     if (V(0x0800) != HEARTS_X || V(0x0801) != HEARTS_Y) {
         move_to(V(0x0631) ? ENDING : SCENES);   /* $0631: the ending has counted who won how often */
@@ -133,9 +187,10 @@ static void view_smb2(void)
 static void view_smb3(void)
 {
     enum { BAR_FROM = 193, BAR_ROWS = 28, LOWEST = BAR_FROM - (ROWS - BAR_ROWS) };
-    enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, SCENES = 28, RESULT = 28 };
+    enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, TITLE = 0x20, SCENES = 28, RESULT = 28 };
     static int with_bar, place;
     const LineRegs *bar = line_regs(BAR_FROM + 6);
+    if (V(0x0100) == TITLE) { with_bar = 0; show_whole(SMB3_TITLE); return; }
     if (dark || place != V(0x070A)) with_bar = 0;           /* it stays while the picture closes */
     place = V(0x070A);
     if ((V(0x0100) == PLAYING && V(0x070A) == MAP) || (bar->h[0] == 256 && bar->v[0] == 256 && reg_sets[bar->set].main == 1)) with_bar = 1;
@@ -166,7 +221,7 @@ static void view_smw(void)
         kind = mode <= TITLE ? 0 : mode <= MAP ? 1 : mode <= TEXT ? 2 : mode <= PLAY ? 3 : mode <= OVER ? 2 : mode <= CUTSCENE ? 4
             : mode <= ENDING ? 5 : mode <= ENEMIES ? 6 : 5;
     switch (kind) {
-    case 0: move_to(42); break;                             /* the title */
+    case 0: show_whole(SMW_TITLE); break;
     case 1: {                                               /* the map, with the name of the place above it */
         u32 at = 0x1F19 + (V(0x0DD6) & 4);
         view.high_rows = HEAD_ROWS;
@@ -205,6 +260,7 @@ void choose_view(void)
     int bright = frame_reg[0] & 0x80 ? 0 : frame_reg[0] & 15;
     u32 game = wram[0x1ff00];
     view.left = 8;
+    view.rows = 0;
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = 0;
     dark |= !bright;
     if (game > 4) view.bar_rows = 0;    /* view_smb1() keeps it for a while */

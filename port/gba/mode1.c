@@ -40,7 +40,6 @@ static u32 due[3], needed[3];           /* rows to convert, rows on the screen: 
 
 static struct LineTable line_tables[2] EWRAM;
 static struct LineTable *next;          /* the one that is not on the screen */
-static const struct LineTable *rest;     /* where the backdrop and the windows for it are */
 static int wide;                        /* the picture needs struct Effects */
 u16 colours[384] EWRAM;
 u32 sprite_list[128][2];
@@ -255,7 +254,7 @@ COLD static void palettes(int all)
     enum { BAR_LINE = 20 };
     static u32 old_tint;
     const u16 *c = (const u16 *)ppu.cgram;
-    const LineRegs *l = line_regs(view.top + ROWS / 2);
+    const LineRegs *l = line_regs(middle_row());
     const RegSet *bar = &reg_sets[line_regs(BAR_LINE)->set];
     u32 on = tinted(l), tint = on ? l->fixed : 0, math = reg_sets[l->set].math & 0xc0, key;
     if (bar->mode & 8) on = (on & ~4u) | (on & bar->math & 4);      /* the status bar can stay as it is in the dark */
@@ -278,14 +277,14 @@ u32 list_sprites(void)
     static const u8 sizes[8][2] = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}, {2, 3}, {2, 2}};
     const u8 *size = sizes[frame_reg[1] >> 5];
     u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, seen = 0, blend = blend_sprites ? 0x400 : 0;
-    int most = -(8 << (size[0] > size[1] ? size[0] : size[1]));
+    int most = -(8 << (size[0] > size[1] ? size[0] : size[1])), end = view.rows ? 224 : ROWS;
     for (u32 k = 0; k < 128; k++) {
         u32 n = (first + k) & 127, high = (u32)ppu.oam[0x200 + n / 4] >> (n & 3) * 2;
         const u8 *o = ppu.oam + n * 4;
         u32 *to = sprite_list[k];
         int y = o[1] - view.top;
         if (y >= 240 - view.top) y -= 256;
-        if (y >= ROWS || y <= most) { to[0] = 0x200; continue; }
+        if (y >= end || y <= most) { to[0] = 0x200; continue; }
         u32 s = size[high >> 1 & 1];
         int x = o[0] - (int)(high & 1) * 256 - view.left, wide = 8 << s;
         if (y <= -wide || x >= COLUMNS || x <= -wide) { to[0] = 0x200; continue; }
@@ -362,7 +361,7 @@ static inline void fill(void *to, const void *from, int num)
 /* A number for everything that the colours and windows of the lines depend on. */
 COLD static u32 mark_lines(void)
 {
-    const u32 *v = (const u32 *)&view, also[] = {*(u16 *)ppu.cgram, lit, (u32)wide, plan_number, frame_reg[6]};
+    const u32 *v = (const u32 *)&view, also[] = {*(u16 *)ppu.cgram, lit, (u32)affine, (u32)wide, plan_number, frame_reg[6]};
     u32 mark = 1;
 #define ADD(x) mark = (mark ^ (x)) * 0x01000193u, mark ^= mark >> 15
     for (u32 k = 0; k < sizeof view / 4; k++) ADD(v[k]);
@@ -394,18 +393,22 @@ ALONE static int lines(void)
     }
     /* Groups of lines in which only the colour and the windows change. */
     for (int y = 0; y < ROWS; y = stop) {
-        int row = console_row(y), until[3] = {y, y, y}, next_y;
+        int row = console_row(y), until[3] = {y, y, y}, next_y, skips = view.rows && !blocky;
         stop = y < view.high_rows ? view.high_rows : ROWS - view.low_rows;
         if (y >= stop) stop = ROWS;
+        if (view.rows && blocky) for (int n = y + 1; n < stop; n++) if (view.rows[n] != row + n - y) stop = n;
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
-        if (stop > y + place_from[l->place + 1] - row) stop = y + place_from[l->place + 1] - row;
+/* The line of the GBA that shows a row of the console's; a and r: one that is known. */
+#define LINE(to, a, r) (skips ? row_place[to] : (a) + (to) - (r))
+        if (stop > LINE(place_from[l->place + 1], y, row)) stop = LINE(place_from[l->place + 1], y, row);
         if (y < view.bar_rows) {        /* BG3 in front of everything, with the rest as it is behind it */
             bar = line_regs(view.bar_from + y);
             q = &plans[bar->set];
             if (stop > view.bar_rows) stop = view.bar_rows;
             if (stop > place_from[bar->place + 1] - view.bar_from) stop = place_from[bar->place + 1] - view.bar_from;
         }
+        if (affine) now.control[2] = (u16)affine_control(l->set);
         /* The layers: a new row of tiles begins at another line in each of them. */
         for (int a = y; a < stop; a = next_y) {
             next_y = stop;
@@ -414,7 +417,7 @@ ALONE static int lines(void)
                 if (until[bg] <= a) {
                     const LineRegs *from = l;
                     if (affine && is_mode7(l->set) && !(bar && bg == 2)) { until[bg] = stop; continue; }
-                    int r = row + a - y, back = 0, left;
+                    int r = skips ? view.rows[a] : row + a - y, back = 0, left;
                     const u8 *depth = p->depth[bg];
                     if (bar && bg == 2) {
                         static const u8 front[2] = {0, 0};
@@ -426,7 +429,7 @@ ALONE static int lines(void)
                     if (blocky >> bg & 1) back = r % mosaic;
                     u32 line = (u32)(r - back + 1 + from->v[bg]), mapped = map_row(bg, line);
                     left = blocky >> bg & 1 ? mosaic - back : 8 - (int)(line & 7);
-                    until[bg] = a + left;
+                    until[bg] = LINE(r + left, a, r);
                     u32 n = layers.back[bg], f = layers.front[bg];
                     u32 scroll = ((from->h[bg] + (u32)view.left) & 0x1ff)
                         | ((need_row(bg, mapped) * 8 + (line & 7) - (u32)a) & 0xff) << 16;
@@ -439,6 +442,17 @@ ALONE static int lines(void)
                         | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
                 }
                 if (next_y > until[bg]) next_y = until[bg];
+            }
+            if (skips) {
+                for (int k = a, from = a; k < next_y; from = k) {
+                    int r = view.rows[k];
+                    while (++k < next_y && view.rows[k] == r + k - from) ;
+                    fill(next->line + from, &now, k - from);
+                    if (k == ROWS) break;
+                    u32 more = (u32)(view.rows[k] - r - (k - from)) << 16;      /* the rows that are left out here */
+                    if (more) for (u32 n = 0; n < 4; n++) now.scroll[n] = (now.scroll[n] & 0xffff) | ((now.scroll[n] + more) & 0xff0000);
+                }
+                continue;
             }
             if (!blocky) { fill(next->line + a, &now, next_y - a); continue; }
             for (int k = a; k < next_y; k++) {      /* the same row again in each line */
@@ -467,8 +481,9 @@ ALONE static int lines(void)
         e.fade = q->fade;
         if (!(r->math & 0x20)) seen_adds = 0;
         for (int n = y, run; n < stop; n += run) {
-            u32 k = kept_at[row + n - y];
-            run = kept_from[k + 1] - (row + n - y);
+            int r = skips ? view.rows[n] : row + n - y;
+            u32 k = kept_at[r];
+            run = LINE(kept_from[k + 1], n, r) - n;
             if (run > stop - n) run = stop - n;
             l = &kept[k];
             if (l->windows != windows || n == y) {
@@ -605,7 +620,7 @@ COLD static int same_plans(u32 sprites, const int *both, u32 middle)
 COLD static void set_layers(void)
 {
     static struct Layers was;
-    int both[3] = {0, 0, 0}, middle = view.top + ROWS / 2;
+    int both[3] = {0, 0, 0}, middle = middle_row();
     u8 depth[4];
     was = layers;
     memset(seen, 0, sizeof seen);
@@ -617,6 +632,7 @@ COLD static void set_layers(void)
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
     if (view.pin_num) pin_sprites();
     if (!affine) mask_sprites(kinds_seen);
+    squeeze_sprites();
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
         if (now2 != was2 || !(was.used >> bg & 1)) memset(row_at[bg], NO_ROW, 32);
@@ -643,7 +659,6 @@ COLD int prepare_mode1(int new_light)
     all_new = vram_new[0] == ~0u && vram_new[63] == ~0u;
     if (all_new) memset(row_at, NO_ROW, sizeof row_at);
     struct Made was = made[next == line_tables];
-    if (affine) was.mark = 0;
     made[next_table() - line_tables] = was;
     ready.num = ready.words = 0;
     too_many = affine && !affine_pieces(0);
@@ -662,7 +677,6 @@ COLD int prepare_mode1(int new_light)
     if (wide == 2) wide = 0;
     if (!lines()) lines();
     water();
-    rest = affine ? affine_lines(next) : next;
     new_map_pieces();
     if (too_many) return MUST_WAIT;
     memset(vram_new, 0, sizeof vram_new);       /* from now on it is about the next picture */
@@ -684,13 +698,13 @@ COLD void show_mode1(int lit)
     if (!lit) return;
 
     u32 shown = (layers.bg[0] < 3) | (layers.bg[1] < 3) << 1 | (layers.bg[2] < 3) << 2 | (layers.bg[3] < 3) << 3 | 16;
-    if (affine) shown |= 4, show_affine(next);
-    else every_line(0, next->line, 0x04000008, 6);
-    if (wide) every_line(1, rest->effects, 0x04000040, 6);
+    if (affine) shown |= 4, show_affine();
+    every_line(0, next->line, 0x04000008, 6);
+    if (wide) every_line(1, next->effects, 0x04000040, 6);
     else {
         for (u32 n = 1; n < 6; n++) ((volatile u32 *)0x04000040)[n] = ((u32 *)&still)[n];
-        every_line(1, rest->window, 0x04000040, 0);
+        every_line(1, next->window, 0x04000040, 0);
     }
-    every_line(3, rest->backdrop, 0x05000000, 0);
+    every_line(3, next->backdrop, 0x05000000, 0);
     REG16(0) = (u16)((affine ? 1 : 0) | shown << 8 | (wide ? 0x6000 : (still.in & still.out & (shown | 32)) != (shown | 32) ? 0x2000 : 0));
 }

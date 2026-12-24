@@ -345,10 +345,7 @@ static void run_level(Cpu *c)
     enum { ENEMIES_STOPPED = 0x7F };
     int fell_down;
 
-    if (lost_levels)
-        merge_buttons(2);
-    else {
-        merge_buttons(4);
+    if (!lost_levels) {
         if (player_state == STANDS) scene_frozen = 0;
         V(0x0FF4) = V(0x0FF4 + current_player);
     }
@@ -404,15 +401,29 @@ static void run_level(Cpu *c)
 BOTH_GAMES(GameCoreRoutine, RTS, 43500)
 {
     if (!area_type) return GENERATED;
+    merge_buttons(lost_levels ? 2 : 4);
     run_level(c);
     return DONE;
 }
 
-/* The title screen of The Lost Levels. */
+/* The title of Super Mario Bros. with its demo. */
+ROUTINE(SMB1_GameCoreRoutine_NoInit, RTS, 43300)
+{
+    if (!area_type) return GENERATED;
+    tables = &smb1_tables;
+    run_level(c);
+    return DONE;
+}
+
+/* The title of The Lost Levels, with a demo or only the player. */
 ROUTINE(SMBLL_GameCoreRoutine_Demo, RTS, 204)
 {
     tables = &smbll_tables;
-    if (sram[0x1FF2] || (wram[0x1FB05] & 0x80)) return GENERATED;
+    if (sram[0x1FF2] || (wram[0x1FB05] & 0x80)) {
+        if (!area_type) return GENERATED;
+        run_level(c);
+        return DONE;
+    }
     run_player(c);
     show_player(c);
     return DONE;

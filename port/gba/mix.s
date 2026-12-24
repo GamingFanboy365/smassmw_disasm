@@ -100,6 +100,33 @@ mix_out:
     ldmfd sp!, {r4-r5, lr}
     bx lr
 
+@ void *memcpy(void *to, const void *from, size_t bytes), instead of the C library's, which is in the cartridge
+    .global memcpy
+    .type memcpy, %function
+memcpy:
+    stmfd sp!, {r0, r4-r10, lr}
+    orr r3, r0, r1
+    tst r3, #3
+    bne 3f
+    subs r2, r2, #32
+    blo 2f
+1:  ldmia r1!, {r3-r10}
+    subs r2, r2, #32
+    stmia r0!, {r3-r10}
+    bhs 1b
+2:  add r2, r2, #32
+4:  subs r2, r2, #4
+    ldrhs r3, [r1], #4
+    strhs r3, [r0], #4
+    bhi 4b
+    addlo r2, r2, #4
+3:  subs r2, r2, #1
+    ldrhsb r3, [r1], #1
+    strhsb r3, [r0], #1
+    bhi 3b
+    ldmfd sp!, {r0, r4-r10, lr}
+    bx lr
+
 @ The BIOS calls this for each interrupt, with r0-r3 and r12 saved and a small stack of its own.
     .global interrupt
     .type interrupt, %function

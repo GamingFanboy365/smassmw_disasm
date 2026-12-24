@@ -33,16 +33,30 @@ void cart_speed(void)
 #endif
 }
 
-/* The game works on a copy in work RAM, because the chip can only be read and written byte by byte.
- * Changes are written a few bytes per frame; one round takes about two seconds. */
-void save_load(void)
+/* The game works on a copy in work RAM, because the chip can only be read and written byte by byte.  What the game has just
+ * written goes to the chip first, so that a file is safe within a few frames: up to 256 bytes per frame.  And one after
+ * another all other pieces are compared, too; one round takes about two seconds. */
+enum { PIECE = 64, PIECES = sizeof sram / PIECE, AT_ONCE = 4 };
+
+COLD void save_load(void)
 {
     for (u32 k = 0; k < sizeof sram; k++) sram[k] = SAVE_CHIP[k];
 }
 
-void save_step(void)
+__attribute__((noinline)) static void save_piece(u32 n)
+{
+    for (u32 a = n * PIECE; a < (n + 1) * PIECE; a++) if (SAVE_CHIP[a] != sram[a]) SAVE_CHIP[a] = sram[a];
+}
+
+COLD void save_step(void)
 {
     static u32 at;
-    for (u32 k = 0; k < 64; k++, at++) if (SAVE_CHIP[at] != sram[at]) SAVE_CHIP[at] = sram[at];
-    at &= sizeof sram - 1;
+    u32 left = AT_ONCE;
+    for (u32 w = 0; w < PIECES / 32; w++) for (u32 bit = 0; sram_new[w] && left && bit < 32; bit++)
+        if (sram_new[w] >> bit & 1) {
+            sram_new[w] ^= 1u << bit;
+            save_piece(w * 32 + bit);
+            left--;
+        }
+    if (left) save_piece(at++ % PIECES);
 }

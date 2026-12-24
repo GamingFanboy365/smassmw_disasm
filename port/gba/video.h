@@ -27,10 +27,12 @@ typedef struct {
     /* Sprites that stay with a status bar: pin_num from number pin_first, if they are above row pin_above.
      * Their row on the screen is pin_up less than on the console. */
     int pin_first, pin_num, pin_above, pin_up;
+    const u8 *rows;         /* if not 0: the console's row for each row, to show more of the picture by leaving some out (menu.c) */
 } View;
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
 {
+    if (view.rows) return view.rows[y];
     if (y < view.high_rows) return y + view.high_from;
     if (y >= ROWS - view.low_rows) return y - (ROWS - view.low_rows) + view.low_from;
     return y + view.top;
@@ -95,7 +97,8 @@ void video_start(void);
 
 /* For playing, not in the tests, see controls.c. */
 int real_buttons(void);
-void hide_control_type(void);
+void change_window(void);
+void shorten_title(void);
 
 /* Tiles, colours and sprites, see mode1.c. */
 extern u32 spread[256], sprite_list[128][2];
@@ -107,6 +110,9 @@ u32 tile4(const u16 *from, volatile u32 *to);
 u32 sprite_place(u32 offset);
 u32 list_sprites(void);
 void mask_sprites(u32 seen);            /* masks.c */
+void squeeze_sprites(void);             /* squeeze.c */
+extern u8 row_place[256];               /* with view.rows: the first line that shows this row of the console's or a later one */
+static inline int middle_row(void) { return view.rows ? view.rows[ROWS / 2] : view.top + ROWS / 2; }
 void pin_sprites(void);
 
 /* The console's mode 7, see affine.c. */
@@ -114,11 +120,11 @@ extern int affine;                      /* some rows of the picture have it */
 extern struct Mode7 { u16 h, v, m[6]; } mode7, mode7_now;       /* scroll position, matrix and centre */
 static inline int is_mode7(u32 set) { return (reg_sets[set].mode & 7) == 7; }
 int affine_pieces(int direct);
-const struct LineTable *affine_lines(struct LineTable *t);
-void show_affine(const struct LineTable *t);
+u32 affine_control(u32 set);
+void show_affine(void);
 
 /* What goes to video memory, converted before the vertical blank. */
-enum { ROOM = 5120, AFFINE_ROOM = 2960 };       /* words; less with mode 7 */
+enum { ROOM = 5120, AFFINE_ROOM = 2960 };       /* words; mode 7 has other things to copy too */
 extern struct Ready { u32 to[ROOM / 8], num, words, data[ROOM]; } ready;
 u32 *room_for(u32 to, u32 words);
 void put_ready(void);

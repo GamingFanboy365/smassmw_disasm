@@ -129,9 +129,10 @@ static void find_layout(void)
     now.screens1 = parts(reg[7], l->v[0]);
     if (shown & 2) {
         const u32 *m = (const u32 *)(vram + now.map2);
-        u32 most = 0;
+        static u32 most, map;
         now.screens2 = 1;               /* they only use this one */
-        for (u32 k = 0; k < 512; k++) {
+        if (map != now.map2 || vram_new[now.map2 >> 10] | vram_new[now.map2 >> 10 | 1]) map = now.map2, most = 0;
+        for (u32 k = most ? 512 : 0; k < 512; k++) {
             u32 a = m[k] & 0x3ff, b = m[k] >> 16 & 0x3ff;
             if (a > most) most = a;
             if (b > most) most = b;
@@ -172,7 +173,8 @@ static void lines(void)
     u32 control1 = 2 | 0x80 | layout.map1 >> 3 | (frame_reg[7] & 3u) << 14;
     u32 control2 = (front2 ? 0 : 3) | (layout.tiles2 >> 14) << 2 | layout.map2 >> 3 | (frame_reg[8] & 3u) << 14;
     for (int y = 0; y < ROWS; y++) {
-        const LineRegs *l = line_regs(y + view.top);
+        int row = console_row(y);
+        const LineRegs *l = line_regs(row);
         u32 *s = table->line[y].scroll;
         if (l != was) {
             u32 left = (u32)view.left, down = (u32)view.top + 1;
@@ -184,8 +186,9 @@ static void lines(void)
         s[0] = s[3] = 0;
         table->line[y].control[1] = (u16)control1;
         table->line[y].control[2] = (u16)control2;
-        s[1] = scroll1;
-        s[2] = scroll2;
+        u32 more = view.rows ? (u32)(row - y) << 16 : 0;        /* the GBA ignores what gets too large */
+        s[1] = scroll1 + more;
+        s[2] = scroll2 + more;
         table->backdrop[y] = (u16)colour;
     }
 }
@@ -199,6 +202,8 @@ int prepare_menu(int new_light)
     memcpy(sprite_depth, depth, sizeof depth);
     blend_sprites = 0;
     list_sprites();
+    if (view.rows) shorten_title();
+    squeeze_sprites();
     find_layout();
     too_many = !new_pieces(0);
     new_colours = new_cgram | new_light;

@@ -103,7 +103,7 @@ python3 -m tools.port.fuzz usa smw        # random play, to find anything that s
 ## Game Boy Advance
 
 All five games have a picture and sound and can be played in an emulator. *Super Mario Bros.*, *The Lost Levels* and
-*Super Mario Bros. 2* run at or close to full speed, *World* at about 95% of it, *Super Mario Bros. 3* at about 40%. Details and test results are in
+*Super Mario Bros. 2* run at or close to full speed, *World* and *Super Mario Bros. 3* at over 90% of it in their first levels. Details and test results are in
 [docs/ports.md](../docs/ports.md#game-boy-advance).
 
 ```bash
@@ -119,9 +119,12 @@ This makes `build/port/gba/smas-usa.gba` (`make gba PORT_REGION=eur` for the Eur
 | GBA | Super Mario Bros. games | Super Mario World |
 |---|---|---|
 | A | jump (A) | jump (B) |
-| B | run (Y); back in the menus (B) | run (Y) |
+| B | run (Y) | run (Y) |
 | R | R | spin jump (A) |
 | L | L | L |
+
+In the file menu A or Start plays a file, R asks whether to erase it, and B goes back. The question is a bar at the bottom of the
+screen: choose with the D-pad and press A; B is always no.
 
 The file menu doesn't show the SNES controller and its control types A and B, and Select does nothing there: those are about
 four buttons, and with the GBA's two both types play the same. The Linux version still has them.
@@ -151,6 +154,9 @@ python3 -m tools.port.gba_scenes usa               # castles, flagpoles, endings
 
 ```bash
 python3 -m tools.port.gba_play usa --game smb2     # real buttons in real time: speed, flicker, saves
+python3 -m tools.port.gba_saves usa                # files A to D of all five games: save, switch off and on, go on, erase
+python3 -m tools.port.gba_title usa                # the titles and the game selection, shown without some of their rows
+python3 -m tools.port.pick_rows usa                # chooses those rows
 ```
 
 ```bash

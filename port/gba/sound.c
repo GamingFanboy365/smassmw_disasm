@@ -230,6 +230,9 @@ void apu_write(u32 port, u32 v)
         NOW; busy = 0;
         return;
     }
+    /* The menus ask for an upload and at once for a new program instead, when Super Mario World is chosen.  The console's sound
+     * CPU looks at the port too seldom to see the first. */
+    if (state == WAITING && !from_boot && port == 1 && v == 0xf0) { wait_for_upload(1); return; }
     if (byte_due && port == 1) { receive(v); byte_due = 0; }
     if (port != 0 || (state == WAITING && v != 0xcc)) return;
     out[0] = (u8)v;
