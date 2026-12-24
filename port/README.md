@@ -102,8 +102,8 @@ python3 -m tools.port.fuzz usa smw        # random play, to find anything that s
 
 ## Game Boy Advance
 
-The menus, *Super Mario Bros.* and *The Lost Levels* are playable in an emulator, **without sound**. The other three
-games start, but parts of their picture are missing and they are slow. Details and test results are in
+The menus, *Super Mario Bros.* and *The Lost Levels* are playable in an emulator. The other three
+games start and have sound, but parts of their picture are missing and they are slow. Details and test results are in
 [docs/ports.md](../docs/ports.md#game-boy-advance).
 
 ```bash
@@ -122,6 +122,9 @@ This makes `build/port/gba/smas-usa.gba` (`make gba PORT_REGION=eur` for the Eur
 | B | run (Y); back in the menus (B) | run (Y) |
 | R | R | spin jump (A) |
 | L | L | L |
+
+The file menu doesn't show the SNES controller and its control types A and B, and Select does nothing there: those are about
+four buttons, and with the GBA's two both types play the same. The Linux version still has them.
 
 **A real GBA** hasn't been tried. It would need the boot logo, which isn't in this repo; this copies it from a GBA game you own:
 
@@ -148,4 +151,12 @@ python3 -m tools.port.gba_scenes usa               # castles, flagpoles, endings
 
 ```bash
 python3 -m tools.port.gba_play usa                 # real buttons in real time: speed, flicker, saves
+```
+
+```bash
+python3 -m tools.port.gba_music usa                # the music player against the original sound program
+```
+
+```bash
+python3 -m tools.port.gba_listen usa smb1          # the mixed sound against the desktop build
 ```

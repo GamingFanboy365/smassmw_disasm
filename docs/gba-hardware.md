@@ -16,7 +16,8 @@ the build flags.
 | **Save type** | Exactly one marker, `SRAM_V113`, aligned to 4 bytes. | `port/gba/cart.c` |
 | **Save access** | One byte at a time, 64 per frame at most. The game works on a copy in memory. | `port/gba/cart.c` |
 | **Memory limit** | The linker stops if the fast memory goes past 0x03007500; the stack starts at 0x03007F00. | `port/gba/gba.ld` |
-| **Interrupts** | One, at the start of each vertical blank: it restarts the DMAs that run on every line, because the game may need longer than one picture. It is acknowledged in the hardware and in the BIOS's own flags. Everything else reads the line counter. | `port/gba/mode1.c`, `video.c` |
+| **Interrupts** | Two. The vertical blank restarts the DMAs that run on every line and gives the sound its next part. Line 2 of each picture mixes sound; that takes long, so it runs with interrupts on and the vertical blank can break in. Both are acknowledged in the hardware and in the BIOS's own flags. | `port/gba/mix.s`, `mode1.c` |
+| **Sound** | The sound hardware is switched on before its other registers are set. Timer 0 takes a sample every 924 cycles, exactly 304 for each picture, and DMA 2 brings them; it starts again in every vertical blank. The clock uses timers 2 and 3, since the sound can only use 0 or 1. | `port/gba/speaker.c` |
 | **Video memory** | Written 16 or 32 bits at a time, and only while no picture is drawn. Copies from the cartridge use DMA 3; the DMAs that run on every line read from internal memory and are stopped before their tables change. | `port/gba/mode1.c`, `menu.c` |
 | **Unaligned access** | Fast copies check the address first and go byte by byte if it is odd. | `port/gba/video.c`, `port/core/snes.c` |
 | **Code** | Game code runs from the cartridge as Thumb code, the hardware and picture layer from fast memory as ARM code. | `tools/port/gba.py` |
@@ -27,7 +28,7 @@ The first four play the same 2,400 frames, from power-on into World 1-1 of *Supe
 
 | Test | Result |
 |---|---|
-| Clean start | runs; the stack reaches 512 bytes deep, and 2,924 bytes above the program were never touched |
+| Clean start | runs; with sound, the stack reaches 980 bytes deep, and 2,028 bytes above the program were never touched |
 | Memory and registers full of garbage at the start | same work RAM at the end. The pictures differ from a clean start only in one line that mGBA keeps showing during the first black frames |
 | Select held at power-on | slow setting; same pictures and work RAM |
 | Cartridge that fails the speed test (`--slow-cart`) | slow setting; same pictures and work RAM |

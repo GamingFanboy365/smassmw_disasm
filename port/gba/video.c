@@ -274,14 +274,14 @@ u32 lit = 99;
 u32 clock_now(void)
 {
     u32 hi, lo;
-    do { hi = REG16(0x104); lo = REG16(0x100); } while (hi != REG16(0x104));
+    do { hi = REG16(0x10c); lo = REG16(0x108); } while (hi != REG16(0x10c));
     return hi << 16 | lo;
 }
 
 COLD void video_start(void)
 {
-    *(void (*volatile *)(void))0x03007ffc = on_blank;
-    REG16(4) = 8;                       /* interrupt at each vertical blank, and only that one */
+    *(void (*volatile *)(void))0x03007ffc = interrupt;
+    REG16(4) = 8;                       /* interrupt at each vertical blank */
     REG16(0x200) = 1;
     REG16(0x208) = 1;
 }
