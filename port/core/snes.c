@@ -588,6 +588,12 @@ int hand_check;
 /* The checker runs the generated form of routines that ask the sound chip through sound_reply(). */
 #define ASKS_SOUND(off) (hand_check && (off) >= 0x2140 && (off) < 0x2144)
 
+/* Hardware whose answer depends on the time; multiplying and dividing doesn't, and nothing is at the other addresses. */
+static inline int needs_time(u32 off)
+{
+    return (off & 0xff00) == 0x2100 || ((off & 0xfc00) == 0x4000 && !(off >= 0x4202 && off < 0x4207) && !(off >= 0x4214 && off < 0x4218));
+}
+
 COLD static void hardware_while_calling(u32 a)
 {
     if (!failed) fail("code called by hand-written code used $%04X", a);
@@ -603,7 +609,7 @@ u32 mem_read(u32 a)
         v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
-        else if (calling && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
+        else if (calling && needs_time(off) && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
         else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
         else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
         else v = open_bus;
@@ -620,7 +626,7 @@ void mem_write(u32 a, u32 v)
     else if (off >= 0x8000) return;
     else if (bank < 0x40) {
         if (off < 0x2000) wram[off] = (u8)v;
-        else if (calling) hardware_while_calling(off);
+        else if (calling && needs_time(off)) hardware_while_calling(off);
         else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
         else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
     } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
@@ -920,6 +926,9 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
     c->pc = routine;
     c->next = NEVER;
     calling++;
+#ifndef PORT_GBA
+    u32 rounds = 0;
+#endif
     while (c->S < s && !failed) {
         const Entry *e = find_entry(c->pc);
         if (!e) {
@@ -927,6 +936,9 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
             break;
         }
         callee(e)(c);
+#ifndef PORT_GBA
+        if (hand_check && ++rounds == 400000) fail("$%06X, called at $%06X, does not end", routine, pc);
+#endif
     }
     calling--;
     if (c->S != s && !failed)

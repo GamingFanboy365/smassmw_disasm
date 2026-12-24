@@ -138,6 +138,8 @@ def pull_for(insns, p):
                 return None
             if not stack:
                 return q if i.mnem in PULL or i.mnem == "PLP" == insns[p].mnem.replace("PH", "PL") else None
+        elif i.mnem == "JMP" and i.mode == "abs" and insns[p].mnem == "PHP":
+            pass                                # around another way to the same end
         elif i.mnem in ("RTS", "RTL", "RTI", "BRL", "JMP", "JML", "TCS", "TXS", "TSC", "TSX") \
                 or (i.mode or "").startswith("sr"):
             return None
@@ -201,7 +203,7 @@ def after_return(insns, tables, bodies, saves=()):
     for p, i in insns.items():
         if i.mnem in PUSH or i.mnem == "PHP":
             q = pull_for(insns, p)
-            if q is not None and insns[q].m == i.m and insns[q].x == i.x:
+            if q is not None and (i.mnem == "PHP" or insns[q].m == i.m and insns[q].x == i.x):
                 pairs[p] = q
                 effects[p] = 0, 0
     for h in saves:

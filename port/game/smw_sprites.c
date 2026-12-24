@@ -417,7 +417,21 @@ void smw_run_sprite_timers(u32 n)
     }
 }
 
-/* ---------------------------------------------------------------- random numbers */
+/* ---------------------------------------------------------------- numbers */
+
+/* Scratch $00 times $02, two bytes each, to $04.  One carry is lost, as in the original. */
+static void multiply(void)
+{
+    u32 a = scratch(0), b = scratch(1), c = scratch(2), d = scratch(3), low = a * c, high = low >> 8;
+    scratch(4) = (u8)low;
+    high = a * d + high;
+    high = (b * c + high) & 0xffff;
+    scratch(5) = (u8)high;
+    high = b * d + (high >> 8);
+    scratch(6) = (u8)high;
+    scratch(7) = (u8)(high >> 8);
+}
+
 static void random_step(u32 k)
 {
     u32 a = V(0x148B), b = V(0x148C);
@@ -434,7 +448,61 @@ u32 smw_random_number(void)
     return V(0x148D);
 }
 
+/* ---------------------------------------------------------------- all sprites, every frame */
+static void run_one_sprite(u32 n)
+{
+    u32 status = sprite_status(n), to;
+    if (status == FREE) { sprite_list_index(n) = 0xFF; return; }
+    if (status == NORMAL) {
+        V(0x1491) = 0;
+        to = smw_table_entry(AT_SMW_RunSpriteMain_Ptrs, sprite_id(n));
+    } else
+        to = smw_table_entry(AT_SMW_RunSpriteByStatus_Ptrs, status);
+    scratch(3) = (u8)last_y;
+    sprite_code(to, n);
+}
+
+/* Bosses that load their pictures when they begin: a Koopa kid, Bowser and Reznor. */
+static int uses_hardware(u32 n)
+{
+    u32 id = sprite_id(n);
+    return sprite_status(n) == 1 && (id == 0x29 || id == 0xA0 || id == 0xA9);
+}
+
+/* Returns the slot to go on with in generated code, or -1 if all are done. */
+static int run_sprites(void)
+{
+    carries_something = V(0x148F);
+    V(0x148F) = 0;
+    V(0x1471) = 0;
+    V(0x18C2) = 0;
+    V(0x18E2) = V(0x18DF);                                      /* Yoshi's slot + 1 */
+    V(0x18DF) = 0;
+    for (int n = SPRITES - 1; n >= 0; n--) {
+        if (uses_hardware((u32)n) || (!n && V(0x18B8))) return n;
+        this_sprite = (u8)n;
+        smw_run_sprite_timers((u32)n);
+        run_one_sprite((u32)n);
+    }
+    if (!V(0x18DF)) riding_yoshi = V(0x188B) = 0;
+    return -1;
+}
+
 /* ================================================================ glue */
+ROUTINE(SMW_RunSprites, RTL, 9000)
+{
+    u32 bank = c->DB;
+    int rest;
+    c->DB = 0x310000;
+    rest = run_sprites();
+    if (rest >= 0) {                            /* as if it had begun in the original's loop */
+        wram[c->S--] = (u8)(bank >> 16);
+        c->X = (u32)rest;
+        return AT_SMW_RunSprites_Loop;
+    }
+    c->DB = bank;
+    return DONE;
+}
 ROUTINE(SMW_SprSetOAMIndexAndTimers, RTS, 700)
 {
     smw_run_sprite_timers(c->X);
@@ -487,3 +555,4 @@ ROUTINE(SMW_SprTurnAround, RTS, 200) { smw_turn_sprite(c->X); return DONE; }
 ROUTINE(SMW_SprTurnIfBlockedAhead, RTS, 200) { smw_turn_if_blocked(c->X); return DONE; }
 ROUTINE(SMW_SprSetGroundYSpeed, RTS, 200) { smw_set_ground_speed(c->X); return DONE; }
 ROUTINE(SMW_GetRandom, RTL, 700) { set_a(c, smw_random_number()); return DONE; }
+ROUTINE(SMW_Multiply16x16, RTS, 1500) { multiply(); return DONE; }
