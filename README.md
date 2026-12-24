@@ -64,6 +64,12 @@ the build is always exact while the disassembly grows.
 
 See [docs/workflow.md](docs/workflow.md) for the annotation syntax and day-to-day workflow.
 
+## Extracting graphics, sprites and samples
+
+`make assets` writes the graphics, palettes, sound samples and assembled sprites of your own ROM
+to `build/assets/` as PNG, GIMP palette and WAV files, plus a zip. Nothing extracted is part of this repository.
+See [docs/assets.md](docs/assets.md).
+
 ## Layout
 
 | Path | What |
