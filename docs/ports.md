@@ -428,7 +428,7 @@ Each stage has a test that must pass before the next one starts.
 | **4. Sound** (done) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** (done, apart from the gaps listed above) | every level, ending and two-player mode, in both regions | pictures and RAM match, apart from the differences listed above |
 | **6. Readable C** (two games of five, and the busiest part of a third) | replace generated functions by hand, game by game | every replacement passes the same comparison |
-| **7. GBA** (picture done in two games) | see below | full speed in every game, or a documented list of what is not |
+| **7. GBA** (picture and sound in all games, full speed in three) | see below | full speed in every game, or a documented list of what is not |
 
 Other targets (web, handhelds, consoles) can follow stage 5: they need only a
 new window, input and audio layer if the machine is fast enough.
@@ -453,13 +453,16 @@ screens were watched while playing: how far the view moves, and where the status
 
 `make gba` builds a cartridge image (19.1 MB of 32 MB) from your own ROM; see [port/README.md](../port/README.md#game-boy-advance).
 
-| Game | Picture | Speed in the mGBA emulator |
-|---|---|---|
-| Title, game selection, file menus | done | |
-| **Super Mario Bros.** | done | full speed in most frames |
-| **The Lost Levels** | done | full speed in most frames |
-| Super Mario Bros. 2 | **background layers missing or wrong** | nearly full speed (94 to 98%) |
-| Super Mario Bros. 3, World | **background layers missing or wrong** | too slow |
+| Game | Picture | Frames of the game in 744 GBA frames, USA | Europe (620 needed) |
+|---|---|---:|---:|
+| Title, game selection, file menus | done | | |
+| **Super Mario Bros.** | done | 744, full speed | 620, full speed |
+| **The Lost Levels** | done | 728 | 621, full speed |
+| **Super Mario Bros. 2** | done, small differences | 739 | 620, full speed |
+| Super Mario Bros. 3 | done, small differences | 279, **too slow** | not measured |
+| Super Mario World | done, small differences | 240, **too slow** | not measured |
+
+This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound. Other levels can be slower.
 
 All five games have music and sound effects. It hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
 what was done for that and what is untested. In two-player games both players need the one set of buttons, which isn't made yet.
@@ -470,29 +473,43 @@ controller's four buttons. The tests switch that off, so that they still compare
 ### The picture
 
 The game still writes to the SNES's video registers and memory. At the end of a frame, `port/gba/` turns what is there into
-the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is drawn by the processor, so it costs about a quarter of a frame.
+the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is drawn by the processor, so it costs between a quarter and a third of a frame.
 
 * **Size.** The GBA shows 240 x 160 pixels of the console's 256 x 224, unscaled: columns 8 to 247, and 160 rows that move with the
-  player (`port/gba/view.c`). The status bar is lifted out and stays at the top. Menus, the pause box, castle texts and
+  player (`port/gba/view.c`). The status bar is lifted out and stays at the top. In *Super Mario Bros. 3* it is at the bottom, and in *2* the hearts stay in the corner. Menus, the pause box, castle texts and
   endings have fixed views in which every text line can be read. Outside of them, up to 64 rows are always out of sight.
 * **Layers.** The console can put single tiles of a layer in front of another layer, or behind it. The GBA can't, so its fourth layer
   shows the tiles of one layer that belong elsewhere.
 * **Line by line.** Scrolling, the sky's colours and the round windows change on every line, as on the console.
+* **Mixing.** The GBA has one mix of layers at a time, the console two and a fixed colour. `port/gba/plan.c` looks for the arrangement that
+  comes closest, and keeps it until something changes.
+* **Mode 7.** Some bosses of *Super Mario World* are drawn on a layer that turns and scales. The GBA has such a layer too (`port/gba/affine.c`).
+* **Handing over.** While a picture is on the screen, the next one is prepared in memory. The interrupt at the end of the picture puts it up, so the
+  game never has to wait for that moment.
 
 **Test.** `tools.port.gba_levels` and `tools.port.gba_scenes` play every level, castle end, flagpole, ending, pause and game over on
 the GBA build and on the desktop build with the same buttons, and compare the work RAM and the pictures (all rows, by moving the view).
 
-| | USA: identical pictures | up to 64 pixels differ | more differ | Levels without any difference |
-|---|---:|---:|---:|---:|
-| Super Mario Bros. | 27,246 | 206 | 1,444 | 33 of 42 |
-| The Lost Levels | 51,737 | 577 | 5,128 | 56 of 87 |
+| | USA: levels played | identical pictures | up to 64 pixels differ | more differ | Levels without any difference |
+|---|---:|---:|---:|---:|---:|
+| Super Mario Bros. | all 42 | 34,928 | 238 | 2,130 | 31 |
+| The Lost Levels | all 87 | 65,831 | 637 | 7,574 | 58 |
+| Super Mario Bros. 2 | 29 of 115 | 34,112 | 393 | 5 | 22 |
+| Super Mario Bros. 3 | 16 of 255 | 10,803 | 808 | 55 | 0 |
+| Super Mario World | 14 of 221 | 14,183 | 259 | 1,092 (mostly blocky fades) | 0 |
+| Super Mario World, mode 7 bosses | 9 | 9,028 | 114 | 516 | not counted |
 
-| | EUR: identical pictures | up to 64 pixels differ | more differ | Levels without any difference |
-|---|---:|---:|---:|---:|
-| Super Mario Bros. | 27,100 | 229 | 1,567 | 31 of 42 |
-| The Lost Levels | 51,358 | 587 | 4,900 | 56 of 87 |
+| | EUR: levels played | identical pictures | up to 64 pixels differ | more differ | Levels without any difference |
+|---|---:|---:|---:|---:|---:|
+| Super Mario Bros. (before the other games were added) | all 42 | 27,100 | 229 | 1,567 | 31 |
+| The Lost Levels (the same) | all 87 | 51,358 | 587 | 4,900 | 56 |
+| Super Mario Bros. 2 | 8 of 115 | 9,494 | 28 | 7 | 6 |
+| Super Mario Bros. 3 | 8 of 255 | 5,792 | 354 | 14 | 0 |
+| Super Mario World | 7 of 221 | 6,274 | 82 | 952 (about half blocky fades) | 0 |
 
-In the 30 scenes per region, the work RAM is the same at the end of all of them, and all pauses, game-over screens and
+**The other levels of the three bigger games haven't been compared yet.** In *Super Mario Bros. 3* most levels differ by a single pixel in one or two pictures.
+
+In the 30 scenes per region of the first two games, the work RAM is the same at the end of all of them, and all pauses, game-over screens and
 endings look the same. (The scenes that start by swapping a level also show a garbled title screen, which the two draw differently.)
 The levels count differences of up to 3 of 31 shades as equal. `tools.port.gba_play` uses the real buttons in real time and looks for flicker.
 
@@ -504,6 +521,9 @@ What still looks different, by design:
 * **Overlapping sprites** of different depth: the GBA goes by depth first, the console by their order in the list. A few pixels
   of Mario, a point number or a Piranha Plant differ for a moment.
 * **Area numbers of *The Lost Levels* that no real level uses** show garbage on both, but not the same garbage.
+* ***Super Mario Bros. 2*:** the border of the pause box is too dark for about four pictures while it opens.
+* ***Super Mario Bros. 3*:** the light beams in the ending have nearly, but not exactly, the right shade.
+* ***Super Mario World*:** ghosts in level `004` look too dark, and the translucent fish in level `1C1` has wrong shades in front of solid ground.
 
 ### Sound
 
@@ -540,13 +560,11 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
 | Picture | not there | not there | **24%** |
 | Sound | 475% (sound CPU interpreted) | 475% | **20%** |
 
-* **The first two games fit.** *Super Mario Bros.* needs about 95% of a frame on average with sound, *The Lost Levels* about 100%. When a frame takes longer, the GBA
-  leaves out up to two pictures in a row instead of slowing the game down. Played with real buttons, *Super Mario Bros.* makes 743 frames of the game in 744 GBA frames, and the
-  European version, which has 50 per second, 605 of 620.
+* **The first three games fit.** *Super Mario Bros.* needs about 95% of a frame on average with sound, *The Lost Levels* and *Super Mario Bros. 2* about 100%. When a frame takes
+  longer, its picture comes one later, and the game catches up or leaves out up to two pictures in a row. The table [above](#what-there-is-now) has the speeds.
 * **The hardware layer is eight times faster** because it no longer goes line by line: it jumps to the next line on which something happens,
   and copies whole blocks. Work RAM, video memory, registers and pictures are the same as before on every frame of the test scripts.
-* ***Super Mario Bros. 2* nearly fits.** Readable C cut its game code from 123% of a frame to 24% (USA). With sound and its incomplete picture it needs about 98% on
-  average in the first level (`python3 -m tools.port.gba usa smb2-level`), and makes 844 to 883 frames in 900. The European version makes 707 to 726 of 750. Before, the USA version made 336 of 900.
-* **The other two need more.** With their incomplete pictures, *Super Mario Bros. 3* takes 139% on average and *World* 200%. Most of that is
+* **Readable C made *Super Mario Bros. 2* playable:** it cut the game code from 123% of a frame to 24% (USA, `python3 -m tools.port.gba usa smb2-level`).
+* ***Super Mario Bros. 3* and *World* need more.** The game code and the hardware layer alone take over 100% of a frame. Most of that is
   generated code, which readable C cuts to about a fifth in the games done so far.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.

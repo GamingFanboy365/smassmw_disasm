@@ -48,18 +48,21 @@ static u32 since_blank(void)
     return (line >= ROWS ? line - ROWS : line + 228 - ROWS) * LINE;
 }
 
-/* Shows the picture of this frame, or leaves it out. */
+/* Shows the picture of this frame, or leaves it out.  A picture may come one later than it should: then the game is
+ * already busy with the next frame, and no time is lost.  If the game is late by more than that, it catches up later. */
 static void show_in_time(void)
 {
+    enum { MOST_LATE = PICTURE, FORGET = 3 * PICTURE };
     static u32 due, needs;              /* the vertical blank for this picture; the time it takes to prepare one */
     static int skipped, frames, odd, shown_odd, alike;
-    u32 shown, needed;
-    int late;
+    u32 needed;
+    int left;
     odd ^= 1;
+    if (!due) due = clock_now() - since_blank();
     due += PICTURE;
     if (rom_is_pal && ++frames == 5) { frames = 0; due += PICTURE; }    /* the European console makes 50 per second */
-    late = (int)(due - clock_now()) < (int)needs;
-    if (skipped < 2 && (late || (skipped && alike >= 3 && odd == shown_odd))) {
+    while ((left = (int)(due - clock_now())) < -FORGET) due += PICTURE;                 /* too much to catch up */
+    if (skipped < 2 && (picture_waits || left - (int)needs < -MOST_LATE || (skipped && alike >= 3 && odd == shown_odd))) {
         choose_view();                  /* it moves a little in each frame */
         skipped++;
         return;
@@ -68,10 +71,8 @@ static void show_in_time(void)
     alike = odd == shown_odd ? alike + 1 : 0;
     shown_odd = odd;
     while ((int)(due - clock_now()) > PICTURE - LINE) ;                 /* too early */
-    needed = video_show() - since_blank();
+    needed = video_show();
     needs = needed > needs ? needed : needs - needs / 16;               /* it changes; be careful */
-    shown = clock_now() - since_blank();
-    if ((int)(shown - due) > 0) due = shown;                            /* too late */
 }
 
 int main(void)

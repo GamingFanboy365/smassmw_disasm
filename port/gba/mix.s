@@ -118,7 +118,20 @@ interrupt:
     beq 1f
     stmfd sp!, {r1, lr}
     bl on_blank
-    ldmfd sp!, {r1, lr}
+    ldr r2, =picture_waits
+    ldr r2, [r2]
+    cmp r2, #0
+    beq 2f
+    mov r2, #0x9f               @ a picture is ready: on the game's stack, with no more interrupts
+    msr cpsr_c, r2
+    stmfd sp!, {r2, lr}
+    ldr r0, =hand_over
+    mov lr, pc
+    bx r0
+    ldmfd sp!, {r2, lr}
+    mov r2, #0x92
+    msr cpsr_c, r2
+2:  ldmfd sp!, {r1, lr}
 1:  tst r1, #4                  @ a line of the picture: time to make sound.  That takes long, so
     bxeq lr                     @ the vertical blank may interrupt it, and it uses the game's stack.
     mrs r2, spsr

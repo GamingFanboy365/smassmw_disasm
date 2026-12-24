@@ -566,8 +566,8 @@ void stop_lines(void)
 /* At the start of each vertical blank, called by interrupt() in mix.s. */
 void on_blank(void)
 {
-    for (int n = 0; n < 4; n++) if (sent[n].from) send(n);
     sound_blank();
+    if (!picture_waits) for (int n = 0; n < 4; n++) if (sent[n].from) send(n);
 }
 
 /* Whether make_plans() would come to the same result as for the last picture. */
@@ -664,6 +664,8 @@ COLD int prepare_mode1(int new_light)
     water();
     rest = affine ? affine_lines(next) : next;
     new_map_pieces();
+    if (too_many) return MUST_WAIT;
+    memset(vram_new, 0, sizeof vram_new);       /* from now on it is about the next picture */
     return 1;
 }
 
@@ -677,7 +679,7 @@ COLD void show_mode1(int lit)
     if (new_colours) memcpy((void *)PALETTE, colours, sizeof colours);
     put_ready();
     if (too_many) { if (affine) affine_pieces(1); new_tiles(1); }
-    memset(vram_new, 0, sizeof vram_new);
+    if (too_many) memset(vram_new, 0, sizeof vram_new);
 
     if (!lit) return;
 

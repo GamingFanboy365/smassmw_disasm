@@ -138,7 +138,7 @@ for g in ("smb1", "smbll"):
 for g in ("smb1", "smbll", "smb2", "smb3", "smw"):
     ALL[g + " pause"] = pause(g)
 for g in ("smb1", "smbll", "smb2", "smb3"):
-    ALL[g + " quit"] = quit_game(g)
+    ALL[g + " quit"] = quit_game("smb2-level" if g == "smb2" else g)     # script "smb2" ends in the pause menu
 
 
 def main():

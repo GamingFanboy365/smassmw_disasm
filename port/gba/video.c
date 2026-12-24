@@ -324,9 +324,26 @@ static void nothing(void)               /* a black screen; the GBA's own blank i
     PALETTE[0] = 0;
 }
 
+volatile u32 picture_waits;
+static struct { int done, menu, lit; u32 time; } coming;
+
+/* In the vertical blank. */
+COLD void hand_over(void)
+{
+    u32 t = clock_now();
+    stop_lines();
+    if (!coming.done || !coming.lit) nothing();
+    REG16(0x50) = 0;                        /* no blending */
+    if (coming.done) (coming.menu ? show_menu : show_mode1)(coming.lit);    /* what a game loads behind a black screen, too */
+    coming.time = clock_now() - t;
+    picture_waits = 0;
+}
+
+/* Prepares a picture.  The interrupt at the next vertical blank puts it up, while the game goes on. */
 COLD u32 video_show(void)
 {
     static int last_mode;
+    while (picture_waits) ;                 /* the last one is still to come */
     u32 bright = frame_reg[0] & 15, t = clock_now(), work;
     int new_light, done = 0, mode = frame_reg[5] & 7;
     if (frame_reg[0] & 0x80) bright = 0;
@@ -347,12 +364,16 @@ COLD u32 video_show(void)
     last_mode = mode;
     if (mode == 1 || mode == 2) done = prepare_mode1(new_light);
     if (mode == 3) done = prepare_menu(new_light);
+    coming.done = done;
+    coming.menu = mode == 3;
+    coming.lit = bright != 0;
     work = clock_now() - t;
+    if (done == 1 && mode != 3) {
+        picture_waits = 1;
+        if (sound_by_game) while (picture_waits) ;      /* the tests look at every picture */
+        return work + coming.time;
+    }
     wait_for_blank();
-    t = clock_now();
-    stop_lines();
-    if (!done || !bright) nothing();
-    REG16(0x50) = 0;                        /* no blending */
-    if (done) (mode == 3 ? show_menu : show_mode1)(bright != 0);   /* what a game loads behind a black screen, too */
-    return work + clock_now() - t;
+    hand_over();
+    return work + coming.time;
 }

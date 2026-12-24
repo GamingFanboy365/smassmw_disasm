@@ -19,11 +19,12 @@ from tools.port.gba_levels import Gba, save_picture
 A, B, START, RIGHT, LEFT, UP = 1, 2, 8, 16, 32, 64
 # The number of the game, and the buttons from its title to a level: (button, how long to wait after it).
 GAMES = {
-    "smb1": (2, [(A, 60)] * 6),
-    "smbll": (4, [(A, 60)] * 6),
+    "smb1": (2, [(START, 500)]),
+    "smbll": (4, [(START, 500)]),
     "smb2": (6, [(START, 200), (START, 1200)]),
     "smb3": (8, [(START, 400), (START, 900), (RIGHT, 100), (UP, 100), (A, 700)]),
-    "smw": (10, [(START, 300), (A, 900), (A, 500), (A, 500), (A, 1500), (RIGHT, 200), (A, 900)]),
+    "smw": (10, [(START, 300), (A, 900), (A, 500), (A, 500), (A, 1500), (RIGHT, 200), (A, 900), (RIGHT, 500),
+                 (A, 1500)]),
 }
 SAVE_CHIP = 0x0E000000
 

@@ -88,6 +88,8 @@ struct LineTable *next_table(void);     /* one that is not on the screen */
 void every_line(int channel, const void *from, u32 to, int words);
 void stop_lines(void);
 void on_blank(void);
+extern volatile u32 picture_waits;      /* one is ready; the next vertical blank puts it up */
+void hand_over(void);
 void interrupt(void);                   /* mix.s */
 void video_start(void);
 
@@ -156,8 +158,9 @@ static inline u32 dim_colour(u32 c)
 {
     return lit == 15 ? c : light[c & 31] | (u32)light[c >> 5 & 31] << 5 | (u32)light[c >> 10 & 31] << 10;
 }
+enum { MUST_WAIT = 2 };
 /* A way to show pictures.  prepare: get ready while the last picture is still on the screen; returns
- * 0 if this one needs something it can't do.  show: hand it over, in the vertical blank; if not lit,
+ * 0 if this one needs something it can't do, MUST_WAIT if the game may not go on before it is shown.  show: hand it over, in the vertical blank; if not lit,
  * the screen stays black. */
 int prepare_mode1(int new_light);
 void show_mode1(int lit);
