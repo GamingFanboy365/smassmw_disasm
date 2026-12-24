@@ -14,7 +14,8 @@ volatile struct {
 } mailbox __attribute__((section(".ewram")));
 
 /* The tools can give the buttons themselves, one frame at a time: they write TEST to `remote`,
- * then the buttons to `pad` and add one to `go`. */
+ * then the buttons to `pad` and add one to `go`.  Bits 16 to 27 of `pad` are the second controller's
+ * bits 4 to 15; bit 28 means that there is no second controller, bit 29 leaves out the picture. */
 #define TEST 0x54455354
 volatile struct { u32 remote, go, pad; } control __attribute__((section(".not_cleared")));
 
@@ -48,6 +49,12 @@ static u32 since_blank(void)
     return (line >= ROWS ? line - ROWS : line + 228 - ROWS) * LINE;
 }
 
+static void leave_out(void)
+{
+    choose_view();                      /* it moves a little in each frame */
+    if (frame_reg[0] & 0x80 || !(frame_reg[0] & 15)) was_dark = 1;
+}
+
 /* Shows the picture of this frame, or leaves it out.  A picture may come one later than it should: then the game is
  * already busy with the next frame, and no time is lost.  If the game is late by more than that, it catches up later. */
 static void show_in_time(void)
@@ -63,7 +70,7 @@ static void show_in_time(void)
     if (rom_is_pal && ++frames == 5) { frames = 0; due += PICTURE; }    /* the European console makes 50 per second */
     while ((left = (int)(due - clock_now())) < -FORGET) due += PICTURE;                 /* too much to catch up */
     if (skipped < 2 && (picture_waits || left - (int)needs < -MOST_LATE || (skipped && alike >= 3 && odd == shown_odd))) {
-        choose_view();                  /* it moves a little in each frame */
+        leave_out();
         skipped++;
         return;
     }
@@ -89,7 +96,8 @@ int main(void)
     while (!mailbox.done && (pad = next_pad()) >= 0) {
         u32 t0 = clock_now(), k = mailbox.frame & 63;
         sound_by_game = script[0][1] || control.remote == TEST;
-        if (snes_frame((u16)pad, 0)) {
+        snes_one_pad = sound_by_game ? pad >> 28 & 1 : 1;
+        if (snes_frame((u16)pad, (u16)(pad >> 16 << 4))) {
             const char *e = snes_error();
             for (int n = 0; n < 255 && e[n]; n++) mailbox.error[n] = e[n];
             mailbox.done = 3;
@@ -97,7 +105,8 @@ int main(void)
         }
         if (sound_by_game) sound_frame();
         mailbox.time[k][0] = clock_now() - t0;
-        if (sound_by_game) mailbox.time[k][1] = video_show();
+        if (control.remote == TEST && pad >> 29 & 1) leave_out();
+        else if (sound_by_game) mailbox.time[k][1] = video_show();
         else {
             change_window();
             show_in_time();

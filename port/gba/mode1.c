@@ -97,12 +97,18 @@ ALONE static u32 tile2(const u16 *from, volatile u32 *to)
     return any;
 }
 
+int was_dark;
+static int passed_over;                 /* there may be empty tiles that aren't in the lists */
+
 /* Keeps the list of empty tiles. */
 ALONE static void note_empty(u32 *list, u32 tile, u32 any)
 {
     u32 bit = 1u << (tile & 31);
     if (!(list[tile >> 5] & bit) == !!any) return;      /* a clear bit: not empty */
-    if (!any && lit && !all_new) return;        /* a moving picture may have an empty tile for a while */
+    if (!any && lit && !all_new && !was_dark) {     /* a moving picture may have an empty tile for a while */
+        passed_over = 1;
+        return;
+    }
     list[tile >> 5] ^= bit;
     recount = 1;
 }
@@ -212,6 +218,19 @@ COLD static u32 moved_new(u32 row, u32 a)
     return bits;
 }
 
+/* Background mode 2, columns.c.  Most pictures have the same map as the one before. */
+static struct { u32 mark, blank, plan, slots; } columns[2];
+COLD static void in_columns(int bg, u32 new)
+{
+    u32 slots = maps | (u32)layers.back[bg] << 24 | (u32)layers.front[bg] << 27 | (u32)layers.slot[layers.back[bg]] << 30;
+    if (new || all_new || columns[bg].blank != blank || columns[bg].plan != plan_number || columns[bg].slots != slots) columns[bg].mark = 0;
+    columns[bg].mark = place_columns(bg, row_at[bg], needed[bg], columns[bg].mark);
+    columns[bg].blank = blank;
+    columns[bg].plan = plan_number;
+    columns[bg].slots = slots;
+    memset(row_at[bg], NO_ROW, 32);
+}
+
 /* Convert the rows that came into view, and what is new in the others. */
 ALONE static void new_map_pieces(void)
 {
@@ -220,12 +239,11 @@ ALONE static void new_map_pieces(void)
     for (int bg = 0; bg < 3; bg++) {
         if (!(layers.used >> bg & 1)) continue;
         u32 wide = at.wide >> bg & 1;
-        if ((frame_reg[5] & 7) == 2 && columns_move(bg)) {
-            place_columns(bg, row_at[bg], needed[bg]);
-            memset(row_at[bg], NO_ROW, 32);
-        }
-        u32 any = due[bg];
-        for (u32 w = at.map[bg] >> 10, n = 2u << wide << (at.tall >> bg & 1); n--; w++) any |= vram_new[w & 63];
+        u32 any = due[bg], new = 0;
+        for (u32 w = at.map[bg] >> 10, n = 2u << wide << (at.tall >> bg & 1); n--; w++) new |= vram_new[w & 63];
+        any |= new;
+        if ((frame_reg[5] & 7) == 2 && columns_move(bg)) in_columns(bg, new);
+        else if (bg < 2) columns[bg].mark = 0;
         for (u32 s = 0; any && s < 32; s++) {
             u32 row = row_at[bg][s], all = due[bg] >> s & 1;
             if (row == NO_ROW) continue;
@@ -344,6 +362,22 @@ static inline u32 kinds_in_row(int bg, u32 row, u32 h)
 
 static inline u32 map_row(int bg, u32 line) { return line >> 3 & (at.tall >> bg & 1 ? 63 : 31); }
 
+static inline int in_box(int row) { return row >= view.box_top && row <= view.box_bottom; }
+
+/* Where BG3 goes with a box: the row for line y below the status bar.  Above the box it has what comes after it, which is empty. */
+COLD static int with_box(int y, int normal)
+{
+    int bar = view.bar_rows > view.high_rows ? view.bar_rows : view.high_rows;
+    if (y < bar) return normal;
+    return y + view.box_up >= view.box_top ? y + view.box_up : y - bar + view.box_bottom + 1;
+}
+
+COLD static int until_box(int y, int stop)
+{
+    int begins = view.box_top - view.box_up;
+    return y < begins && stop > begins ? begins : stop;
+}
+
 /* Which kinds of tiles the layers have on the screen; `both` counts the rows with both. */
 ALONE static void look_at_rows(int *both)
 {
@@ -352,7 +386,8 @@ ALONE static void look_at_rows(int *both)
         int row = console_row(y);
         const LineRegs *l = line_regs(row);
         for (int bg = affine && is_mode7(l->set) ? 3 : 0; bg < 3; bg++) {
-            u32 k = kinds_in_row(bg, map_row(bg, (u32)(row + 1 + l->v[bg])), l->h[bg]);
+            int r = bg == 2 && view.box_text ? with_box(y, row) : row;
+            u32 k = kinds_in_row(bg, map_row(bg, (u32)(r + 1 + l->v[bg])), l->h[bg]);
             seen[bg] |= (u8)k;
             both[bg] += k == 3;
         }
@@ -432,6 +467,7 @@ ALONE static int lines(void)
         stop = y < view.high_rows ? view.high_rows : ROWS - view.low_rows;
         if (y >= stop) stop = ROWS;
         if (view.rows && blocky) for (int n = y + 1; n < stop; n++) if (view.rows[n] != row + n - y) stop = n;
+        if (view.box_text) stop = until_box(y, stop);
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
 /* The line of the GBA that shows a row of the console's; a and r: one that is known. */
@@ -459,7 +495,7 @@ ALONE static int lines(void)
                         from = bar;
                         r = view.bar_from + a;
                         depth = front;
-                    }
+                    } else if (bg == 2 && view.box_text) from = line_regs(r = with_box(a, r));
                     /* The rows of large pixels are made here, because they must begin at the console's row 0. */
                     if (blocky >> bg & 1) back = r % mosaic;
                     u32 line = (u32)(r - back + 1 + from->v[bg]), mapped = map_row(bg, line);
@@ -705,13 +741,50 @@ COLD static void set_layers(void)
     u32 kinds_seen = list_sprites();
     if (!same_plans(kinds_seen, both, line_regs(middle)->set)) make_plans(kinds_seen, seen, both, line_regs(middle)->set);
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
-    if (view.pin_num) pin_sprites();
+    if (view.pin_num || view.box) pin_sprites();
     if (!affine) mask_sprites(kinds_seen);
     squeeze_sprites();
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
         if (now2 != was2 || !(was.used >> bg & 1)) memset(row_at[bg], NO_ROW, 32);
     }
+}
+
+/* The pause menu's window at its place on the screen, after lines() has put it where it was on the console. */
+COLD static void move_box(void)
+{
+    u32 black = *(u16 *)ppu.cgram;
+    for (int y = 0; y < ROWS; y++) {
+        int row = console_row(y), is_box = in_box(y + view.box_up);
+        if (!is_box && !in_box(row) && !view.box_colour) continue;
+        const LineRegs *l = line_regs(row), *b = line_regs(y + view.box_up);
+        int from = b->left + view.box_right;
+        u32 inside = is_box && from >= 0 && b->left <= b->right ? window((u32)from, (u32)(b->right + view.box_right)) : 0;
+        *(wide ? &next->effects[y].h[0] : &next->window[y]) = (u16)inside;
+        if (!view.box_colour) continue;
+        const RegSet *r = &reg_sets[l->set];
+        const Plan *p = &plans[l->set];
+        u32 adds = r->math & 0x20 ? p->adds : 0, add = adds >> (inside ? 0 : l->windows >> 16 == FULL ? 1 : 2) & 1;
+        next->backdrop[y] = p->unused ? 0 : (u16)dim_colour(add ? mix_colours(black, (inside ? b : l)->fixed, r->math & (r->select & 2 ? 0x80 : 0xc0)) : black);
+    }
+}
+
+/* Looks at all tiles, if the list has no empty one left. */
+COLD static void find_all_empty(u32 *list, u32 tiles, u32 num, u32 words)
+{
+    for (u32 t = 0; t < num; t++) {
+        const u32 *from = (const u32 *)(vram + ((tiles + t * words * 4) & 0xffff));
+        u32 k = 0;
+        while (k < words && !from[k]) k++;
+        if (k == words) list[t >> 5] |= 1u << (t & 31);
+    }
+    recount = 1;
+}
+
+static int none_left(const u32 *list, u32 words)
+{
+    while (words--) if (*list++) return 0;
+    return 1;
 }
 
 COLD int prepare_mode1(int new_light)
@@ -738,6 +811,12 @@ COLD int prepare_mode1(int new_light)
     ready.num = ready.words = 0;
     too_many = affine && !affine_pieces(0);
     too_many |= !new_tiles(0);
+    if (passed_over && ((!(empty[blank >> 5] >> (blank & 31) & 1) && none_left(empty, 32))
+        || (!(empty3[blank3 >> 5 & 15] >> (blank3 & 31) & 1) && none_left(empty3, 16)))) {
+        find_all_empty(empty, at.tiles, num_tiles / 32, 8);
+        find_all_empty(empty3, at.tiles3, 512, 4);
+        passed_over = 0;
+    }
     count_priorities();
     if (!(empty[blank >> 5] >> (blank & 31) & 1)) {
         blank = find_empty(empty, 32);
@@ -747,10 +826,12 @@ COLD int prepare_mode1(int new_light)
         blank3 = 0x8000 | find_empty(empty3, 16);
         memset(row_at + 2, NO_ROW, 32);
     }
+    was_dark = 0;
     set_layers();
     palettes(new_light);
     if (wide == 2) wide = 0;
     if (!lines()) lines();
+    if (view.box) move_box();
     water();
     new_map_pieces();
     if (too_many) return MUST_WAIT;

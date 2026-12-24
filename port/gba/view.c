@@ -3,6 +3,7 @@
 #include "video.h"
 
 #define V(a) wram[a]
+extern const u32 rom_is_pal;            /* the European game */
 View view = {.top = 32, .left = 8};
 
 /* The titles and the game selection are shown whole.  Each list has the first row, and then those that are left out: most of the
@@ -48,8 +49,14 @@ static const Move GAME_OVER[] = {
 static const u8 SMB3_TITLE[] = {
     20, 26, 30, 41, 53, 62, 73, 79, 86, 99, 105, 115, 121, 126, 137, 150, 157, 163, 174, 182, 190, 0};
 static const u8 SMW_TITLE[] = {
-    6, 9, 16, 18, 21, 25, 28, 31, 36, 38, 44, 49, 51, 55, 60, 66, 68, 70, 76, 81, 83, 86, 92, 95, 97, 99, 106, 109, 114,
-    117, 122, 125, 131, 133, 137, 140, 146, 149, 154, 156, 158, 164, 166, 171, 173, 178, 185, 200, 202, 204, 206, 213, 0};
+    10, 18, 25, 27, 30, 31, 32, 33, 34, 35, 36, 37, 66, 68, 106, 107, 109, 110, 112, 113, 115,
+    116, 118, 119, 121, 122, 124, 125, 137, 139, 141, 153, 156, 160, 164, 168, 172, 182, 183, 185, 186, 188, 189, 201, 202,
+    203, 204, 205, 206, 0};
+/* The copyright is eight rows further down here. */
+static const u8 SMW_TITLE_EUR[] = {
+    10, 18, 25, 27, 30, 31, 32, 33, 34, 35, 36, 37, 66, 68, 106, 107, 109, 110, 112, 113, 115,
+    116, 118, 119, 121, 122, 124, 125, 137, 139, 141, 153, 156, 160, 164, 168, 172, 182, 183, 184, 186, 187, 188, 190, 191,
+    192, 194, 195, 196, 209, 210, 212, 213, 0};
 
 static u8 rows[ROWS] __attribute__((section(".ewram")));
 
@@ -81,6 +88,39 @@ static void show_rows(const u8 *list, const u8 *next, int part)
     }
 }
 static void show_whole(const u8 *list) { show_rows(list, list, 0); }
+
+/* The pause menu.  On the console it is above the middle; here it is in the middle of the screen, and what is behind it stays where it
+ * was.  `first`: its first sprites, by the tile and place of one of them; top to right: its edges on the console. */
+static int show_box(u32 one, int x, int y, u32 tile, int first, int top, int bottom, int left, int right)
+{
+    const u8 *o = &ppu.oam[one * 4];
+    if (o[0] != x || o[1] != y || o[2] != tile) return 0;
+    view.box = 1;
+    view.box_first = first;
+    view.box_num = 128 - first;
+    view.box_top = top;
+    view.box_bottom = bottom;
+    view.box_up = (top + bottom + 1 - ROWS) / 2;
+    view.box_right = (256 - (left + right + 1)) / 2;
+    return 1;
+}
+/* Super Mario World's boxes have text in BG3, and at most the first `sprites` ones. */
+static void show_text(int top, int bottom, int sprites)
+{
+    view.box = view.box_text = 1;
+    view.box_num = sprites;
+    view.box_top = top;
+    view.box_bottom = bottom;
+    view.box_up = (top + bottom + 1 - ROWS) / 2;
+}
+
+/* In Super Mario Bros., The Lost Levels and Super Mario Bros. 3 it is the same box, and has all sprites.  The second one is the first letter. */
+static int common_box(int right)
+{
+    enum { LETTER_C = 0xd4 };
+    return show_box(4, 0x58, 0x50, LETTER_C, 0, 66, 135, 68, right) || show_box(4, 0x54, 0x50, LETTER_C, 0, 66, 135, 68, right)
+        || show_box(4, 0x68, 0x50, LETTER_C, 0, 66, 135, 68, right);
+}
 
 /* The logo, the title and the game selection. */
 static void view_menus(void)
@@ -131,7 +171,8 @@ static void view_smb1(void)
         return;
     }
     if (fresh) { view.top = LOWEST; }           /* a new area starts at the ground */
-    if (V(0x0B75)) want = 36;                   /* the pause menu is in rows 64 to 135 */
+    if (V(0x1680) && V(0x0B75)) want = 36;      /* the menu after the ending is in rows 64 to 135 */
+    else if (V(0x0776) && common_box(191)) ;    /* paused */
     else if (mode == CASTLE_END && step > 1) want = V(0x075F) == 7 || V(0x075F) == 12 ? 45 : 54;    /* text: from row 64, 80 */
     else if (V(0x000F) == 11 || V(0x00BB) > 1) ;        /* no life left, or in a pit: stay */
     else {
@@ -188,7 +229,7 @@ static void pan(int highest, int lowest)
 static int played;              /* a level, since the title */
 static void view_smb2(void)
 {
-    enum { SCENES = 40, ENDING = 26, PAUSE = 25, LOWEST = 64, HEAD_HIGH = 44, HEAD_LOW = 72 };
+    enum { SCENES = 40, ENDING = 26, LOWEST = 64, HEAD_HIGH = 44, HEAD_LOW = 72 };
     enum { HEARTS_X = 8, HEARTS_Y = 40, HEARTS = 4, HEARTS_UP = 34, HEARTS_RIGHT = 4 };
     enum { STEPS = 16, TO_CARD = 2, AGAIN = 4, BORDER = 16 };
     if (V(0x0217) & 0x80) played = 1;                       /* in a level */
@@ -215,7 +256,7 @@ static void view_smb2(void)
     view.pin_above = HEARTS_Y + HEARTS * 16;
     view.pin_up = HEARTS_UP;
     view.pin_right = HEARTS_RIGHT;
-    if (V(0x0232) && !V(0x0231)) move_to(PAUSE);            /* the pause menu is in rows 51 to 158 */
+    if (show_box(24, 56, 48, 0, HEARTS, 51, 158, 58, 197)) view.box_colour = 1;         /* the pause menu */
     else follow(V(0x042A) == 1 ? view.top + HEAD_LOW : y, HEAD_HIGH, HEAD_LOW, 0, LOWEST);
 }
 
@@ -230,10 +271,12 @@ static void view_smb3(void)
     if (dark || place != V(0x070A)) with_bar = 0;           /* it stays while the picture closes */
     place = V(0x070A);
     if ((V(0x0100) == PLAYING && V(0x070A) == MAP) || (bar->h[0] == 256 && bar->v[0] == 256 && reg_sets[bar->set].main == 1)) with_bar = 1;
+    int paused = V(0x028C) && common_box(196);
     if (with_bar) {
         view.low_rows = BAR_ROWS;
         view.low_from = BAR_FROM;
-        if (V(0x070A) == MAP) follow(V(0x0043 + (V(0x0726) & 1)), 34, 70, 22, LOWEST);
+        if (paused) ;
+        else if (V(0x070A) == MAP) follow(V(0x0043 + (V(0x0726) & 1)), 34, 70, 22, LOWEST);
         else if (V(0x0544) == 1) follow(view.top + 60, 36, 60, 0, LOWEST);                 /* in a pit: stay */
         else follow(V(0x0082) - (V(0x0544) & 0x80 ? 256 : 0) + (V(0x00BB) ? 0 : 8), 36, 60, 0, LOWEST);
     } else if (V(0x070A) == BATTLE) {
@@ -257,7 +300,7 @@ static void view_smw(void)
         kind = mode <= TITLE ? 0 : mode <= MAP ? 1 : mode <= TEXT ? 2 : mode <= PLAY ? 3 : mode <= OVER ? 2 : mode <= CUTSCENE ? 4
             : mode <= ENDING ? 5 : mode <= ENEMIES ? 6 : 5;
     switch (kind) {
-    case 0: show_whole(SMW_TITLE); break;
+    case 0: show_whole(rom_is_pal ? SMW_TITLE_EUR : SMW_TITLE); break;
     case 1: {                                               /* the map, with the name of the place above it */
         u32 at = 0x1F19 + (V(0x0DD6) & 4);
         view.high_rows = HEAD_ROWS;
@@ -265,6 +308,7 @@ static void view_smw(void)
         view.pin_num = 128;
         view.pin_above = 32;          /* the player, and what covers the map below him */
         view.pin_up = HEAD_FROM;
+        if (V(0x1B87)) show_text(84, 159, 0);               /* continue, save or give lives? */
         follow((s16)(V(at) | V(at + 1) << 8) - (s16)(V(0x001C) | V(0x001D) << 8) - 16, 60, 90, HEAD_FROM, 48);
         break;
     }
@@ -281,7 +325,8 @@ static void view_smw(void)
             view.pin_above = ITEM_Y + 17;
             view.pin_up = BAR_FROM;
         }
-        if (V(0x1426) || V(0x1493)) move_to(BAR_FROM);      /* text: from row 40 */
+        if (V(0x1426)) show_text(38, 117, V(0x13D2) ? 8 : 0);   /* a message; the ones of the switch palaces have blocks */
+        if (V(0x1493)) move_to(BAR_FROM);                   /* text: from row 40 */
         else follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
         break;
     }
@@ -298,7 +343,7 @@ void choose_view(void)
     view.left = 8;
     view.rows = 0;
     view.move = 0;
-    view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = 0;
+    view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = view.box = view.box_first = view.box_right = view.box_colour = view.box_text = 0;
     dark |= !bright;
     if (game != 6) played = 0;
     if (game > 4) view.bar_rows = 0;    /* view_smb1() keeps it for a while */

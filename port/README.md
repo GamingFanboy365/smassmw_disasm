@@ -46,7 +46,8 @@ The program contains code made from your ROM, so don't pass it on.
 | F11 | full screen |
 | Esc | quit |
 
-The second gamepad is player 2. The keyboard can be changed in
+The second gamepad is player 2. Without one, both players take turns with the first player's
+buttons; the games ask for it when they start, so plug it in before choosing a game. The keyboard can be changed in
 `~/.config/smas-smw/keys.cfg`, which is written on the first start. Saves are in
 `~/.local/share/smas-smw/`, one file per region: 8 KB of plain save RAM.
 They are written within half a second of the game saving, and on quitting. The
@@ -126,7 +127,9 @@ This makes `build/port/gba/smas-usa.gba` (`make gba PORT_REGION=eur` for the Eur
 In the file menu A or Start plays a file, R asks whether to erase it, and B goes back. The question is a bar at the bottom of the
 screen: choose with the D-pad and press A; B is always no.
 
-The file menu doesn't show the SNES controller and its control types A and B, and Select does nothing there: those are about
+In all menus, also when the game is paused, the D-pad or Select moves the cursor, and A or Start chooses.
+
+The file menu doesn't show the SNES controller, and its control types A and B can't be changed: those are about
 four buttons, and with the GBA's two both types play the same. The Linux version still has them.
 
 **A real GBA** hasn't been tried. It would need the boot logo, which isn't in this repo; this copies it from a GBA game you own:

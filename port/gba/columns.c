@@ -24,8 +24,9 @@ COLD int columns_move(int bg)
     return 0;
 }
 
-/* All rows of the layer that are on the screen. */
-COLD void place_columns(int bg, const u8 *row_at, u32 needed)
+/* All rows of the layer that are on the screen.  old: a number for what the last picture had, if the map and tiles are still the same;
+ * returns the one for this picture. */
+COLD u32 place_columns(int bg, const u8 *row_at, u32 needed, u32 old)
 {
     const LineRegs *l = line_regs(112);
     const u16 *map = (const u16 *)(vram + ((frame_reg[7 + bg] & 0xfcu) << 9));
@@ -35,6 +36,11 @@ COLD void place_columns(int bg, const u8 *row_at, u32 needed)
         u32 x = (l->h[bg] >> 3) + c, m = moved(bg, c, l);
         from[x & 63] = (u16)(((x + m) & 63) | (m & 0x3f00));
     }
+    u32 mark = needed;
+    for (u32 x = 0; x < 64; x++) mark = (mark ^ from[x]) * 0x01000193u;
+    for (u32 s = 0; s < 32; s++) if (needed >> s & 1) mark = (mark ^ row_at[s]) * 0x01000193u;
+    mark |= 1;
+    if (mark == old) return mark;
     for (u32 s = 0; s < 32; s++) {
         if (!(needed >> s & 1)) continue;
         for (u32 x = 0; x < 64; x += 16) {
@@ -47,4 +53,5 @@ COLD void place_columns(int bg, const u8 *row_at, u32 needed)
             map_piece(bg, piece, (x >> 5) * 0x800 + s * 64 + (x & 16) * 2);
         }
     }
+    return mark;
 }

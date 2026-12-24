@@ -531,7 +531,7 @@ static __attribute__((noinline)) u32 cpu_read(u32 a)
     case 0x4016: case 0x4017:
         n = a & 1;
         v = io.shift[n] >> 15;
-        io.shift[n] = (u16)(io.shift[n] << 1 | 1);
+        io.shift[n] = (u16)(io.shift[n] << 1 | !(n && snes_one_pad));
         return v;
     case 0x4210: v = io.nmi_flag << 7 | 2; io.nmi_flag = 0; return v;
     case 0x4211: v = io.irq_flag << 7; io.irq_flag = 0; return v;
@@ -591,7 +591,7 @@ static __attribute__((noinline)) void cpu_write(u32 a, u32 v)
     }
     switch (a) {
     case 0x4016:
-        if (io.strobe && !(v & 1)) { io.shift[0] = io.pad_now[0]; io.shift[1] = io.pad_now[1]; }
+        if (io.strobe && !(v & 1)) { io.shift[0] = io.pad_now[0]; io.shift[1] = snes_one_pad ? 0 : io.pad_now[1]; }
         io.strobe = v & 1;
         break;
     case 0x4200:
@@ -1159,15 +1159,19 @@ static void run_routine(const Routine *r, Cpu *c)
     if (num_owed > n) owed[n].S = c->S;
 }
 
+int snes_one_pad;
+
 int snes_frame(u16 joy1, u16 joy2)
 {
     Cpu *c = &cpu;
+    if (snes_one_pad) joy2 = 0;
     io.pad_now[0] = joy1;
     io.pad_now[1] = joy2;
     if (line >= VBLANK_LINE && (io.nmitimen & 1)) {
         io.pad[0] = joy1;
         io.pad[1] = joy2;
-        io.shift[0] = io.shift[1] = 0xffff;     /* the automatic read used up the bits */
+        io.shift[0] = 0xffff;                   /* the automatic read used up the bits */
+        io.shift[1] = snes_one_pad ? 0 : 0xffff;
     }
 #ifdef PORT_GBA
     c->cyc -= line_start;                       /* next is 0 here */

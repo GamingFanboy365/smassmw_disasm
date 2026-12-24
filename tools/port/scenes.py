@@ -6,7 +6,8 @@
 Each scene starts the game with the same buttons on both sides.  To get to an ending without
 playing the whole game, a few bytes of memory are then changed on both sides, the same way the
 game itself would set them; from there the game runs by itself.  Two-player scenes get
-random buttons on both pads.  Pictures and memory are compared as in tools.port.levels, and
+random buttons on both pads, or "with one controller" on the only one, which
+both players then share.  Pictures and memory are compared as in tools.port.levels, and
 a scene that is not the same is tried again a few frames later for the same reason.
 """
 
@@ -29,6 +30,7 @@ KEYS2 = [k for k in KEYS if k not in ("start", "select")]
 
 
 PLAIN = False
+ONE_PAD = "with one controller"
 
 
 class Scene:
@@ -39,6 +41,8 @@ class Scene:
         self.pair = Pair(region, render=True, options={"snes9x_overscan": "disabled"})
         if PLAIN:
             C.c_int.in_dll(self.pair.port.lib, "hand_check").value = 0
+        if ONE_PAD in name:
+            self.pair.unplug_second()
         self.pic = Pictures(self.pair, save, "%s-%s" % (region, name))
         self.f, self.shots, self.stop = 0, 0, ""
         self.rnd = random.Random(name)
@@ -253,6 +257,16 @@ def smb3_players(count, frames):
     return go
 
 
+def smb3_dies(s):
+    """Alone, killed by the first enemy, twice: back to the map each time."""
+    s.run(SCRIPTS["smb3"].split("up*")[0])
+    for _ in range(2):
+        s.run("up*8 -*60 a*4 -*400")
+        s.shot()
+        s.run("right*500 -*400")
+        s.shot()
+
+
 # ---------------------------------------------------------------- SMW
 def smw(frames, press="", every=600, **bytes_):
     """From the overworld to another game mode."""
@@ -294,6 +308,7 @@ def scenes():
     out["smb2 warp"] = smb2(None, 4, 2400)
     out["smb2 game over"] = smb2(None, 2, 1800)
     out["smb3 ending"] = smb3_ending(8000)
+    out["smb3 lost lives"] = smb3_dies
     out["smb3 two players"] = smb3_players(1, 6000)
     out["smb3 battle game"] = smb3_players(2, 6000)
     for n in range(1, 8):
@@ -302,6 +317,9 @@ def scenes():
     out["smw before the ending"] = smw(6000, w100=0x18, w13C6=8)
     out["smw game over"] = smw(1500, every=150, w100=0x16, w143B=0x14, w143C=0xC0, w143D=0xFF, wDBE=0xFF, wDB4=0xFF)
     out["smw two players"] = smw_two
+    for g in ("smb1", "smbll", "smb3", "smw"):
+        out["%s two players %s" % (g, ONE_PAD)] = out[g + " two players"]
+    out["smb3 battle game " + ONE_PAD] = smb3_players(2, 1200)     # not to be had: it buzzes
     return out
 
 

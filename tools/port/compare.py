@@ -129,6 +129,10 @@ class Pair:
         d[list(SOUND.get(int(b[0x1FF00]), ()))] = False
         return not d.any()
 
+    def unplug_second(self):
+        self.emu.unplug_second()
+        C.c_int.in_dll(self.port.lib, "snes_one_pad").value = 1
+
     def step(self, names, second=""):
         """One frame on both, with the buttons of pad 1 and 2.  Returns an error text if the port stopped.
 

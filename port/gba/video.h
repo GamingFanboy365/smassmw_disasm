@@ -35,6 +35,10 @@ typedef struct {
     int sides;              /* so many columns at the left and right edge stay black; only for screens without windows */
     const u8 *rows;         /* if not 0: the console's row for each row, to show more of the picture by leaving some out (menu.c) */
     const Move *move;       /* if not 0 */
+    /* The pause menu or a text, a window in the console's rows box_top to box_bottom with box_num sprites from number box_first on:
+     * on the screen it is box_up rows higher and box_right columns further to the right.  box 0: none; box_colour: its lines have a
+     * colour of their own; box_text: BG3 below the status bar goes with it. */
+    int box, box_top, box_bottom, box_first, box_num, box_up, box_right, box_colour, box_text;
 } View;
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
@@ -51,6 +55,7 @@ extern volatile struct { u32 on, top; } test_view;
 /* The console's video memory as the game wrote it, and which 32-byte pieces are new. */
 extern u8 vram[0x10000];
 extern u32 vram_new[64];
+extern int was_dark;                    /* the screen was black since the last picture, in one that was left out */
 void all_vram_new(void);
 
 /* The registers that can change from line to line. */
@@ -138,7 +143,7 @@ void put_ready(void);
 
 /* Columns that move on their own, see columns.c. */
 int columns_move(int bg);
-void place_columns(int bg, const u8 *row_at, u32 needed);
+u32 place_columns(int bg, const u8 *row_at, u32 needed, u32 old);
 void map_piece(int bg, const u32 *from, u32 to);        /* 16 entries of a map */
 
 /* How the GBA shows one of the sets of registers, see plan.c. */

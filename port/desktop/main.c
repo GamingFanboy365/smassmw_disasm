@@ -342,6 +342,7 @@ static void play(void)
         if (!silent) {
             for (int n = fast ? 4 : 1; n--;) {
                 ppu_draw = !n;
+                snes_one_pad = !pads[1];
                 if (snes_frame(read_player(0), read_player(1))) {
                     write_save();
                     fail("The game stopped: %s", snes_error());

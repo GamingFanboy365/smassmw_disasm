@@ -48,6 +48,8 @@ void snes_reset(void);
 /* Runs to the start of the next vertical blank.  Returns 0, or -1 when the
    game went somewhere that is not in the disassembly (see snes_error()). */
 int snes_frame(u16 joy1, u16 joy2);
+/* Set it if there is no second controller.  The games ask for it when they start, and then let two players share the first one. */
+extern int snes_one_pad;
 const char *snes_error(void);
 
 /* Sound CPU, spc700.c */

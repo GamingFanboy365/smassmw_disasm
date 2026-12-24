@@ -303,6 +303,8 @@ the port accepts them. It shows if the SMB3 ending is started from the hidden ti
 screen is still on, so the original's first scene is garbage, while the port shows the castle.
 The game's own way to the ending turns the screen off first, and both are the same.
 
+**With one controller:** five more scenes take out the second controller on both sides, and both players share the first.
+
 Not covered: playing a whole game from start to end, two players in anything but random
 play, and anything that random input does not reach.
 
@@ -508,7 +510,17 @@ screens were watched while playing: how far the view moves, and where the status
 This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound. Other levels can be slower.
 
 All five games have music and sound effects. It hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
-what was done for that and what is untested. In two-player games both players need the one set of buttons, which isn't made yet.
+what was done for that and what is untested.
+
+**Two players pass the GBA back and forth.** Each game asks at its start whether a second controller is plugged in
+(`Shell_ReadJoyPortBit0`: an empty socket reads as 0). If there is none, both players use the first one. The GBA build
+answers that there is none (`snes_one_pad`), so Mario and Luigi take turns with the same buttons, as on a SNES with one
+controller. In *Super Mario Bros. 3* two things then only buzz, because both players act at once there: the battle game
+in the title menu, and the duel when both stand on the same place of the map. The link cable isn't supported.
+
+**Buttons in the menus.** In the game and file selection and in the pause menus, the D-pad and Select both move the cursor, and A and Start
+both choose (`port/gba/controls.c`). An A that is still held from a jump chooses nothing, and an A that closes the menu doesn't make Mario jump.
+`tools.port.gba_play --menus` tries all of these with real buttons; *World*'s own menus already work that way.
 
 When played, the file menu leaves out the control types A and B (`port/gba/controls.c`), which only make sense with the SNES
 controller's four buttons. The tests switch that off, so that they still compare the whole picture with the desktop build.
@@ -519,11 +531,15 @@ The game still writes to the SNES's video registers and memory. At the end of a 
 the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is drawn by the processor, so it costs between a quarter and a third of a frame.
 
 * **Size.** The GBA shows 240 x 160 pixels of the console's 256 x 224, unscaled: columns 8 to 247, and 160 rows that move with the
-  player (`port/gba/view.c`). The status bar is lifted out and stays at the top. In *Super Mario Bros. 3* it is at the bottom, and in *2* the hearts stay in the corner. Menus, the pause box, castle texts and
+  player (`port/gba/view.c`). The status bar is lifted out and stays at the top. In *Super Mario Bros. 3* it is at the bottom, and in *2* the hearts stay in the corner. Menus, castle texts and
   endings have fixed views in which every text line can be read. Outside of them, up to 64 rows are always out of sight.
+* **Pause boxes and texts** are in the middle of the small screen, and the level behind them stays where it is. On the console the boxes
+  are above the middle, so the GBA build moves their sprites and window on their own (`show_box()` in `port/gba/view.c`). The same goes for
+  the messages and the map's questions in *Super Mario World*, whose text is a layer that moves along (`show_text()`).
 * **Titles and game selection** are shown whole. 8 columns at each side and some rows at the top and bottom are cut off (on the first two games' titles
   the row with the score, too), and of the others 20 to 51 are left out: empty ones, and those most like the row above. Small text keeps all of its
-  rows. `tools/port/pick_rows.py` chooses them from pictures of each title and its demo. The layers skip rows by scrolling, and each
+  rows. `tools/port/pick_rows.py` chooses them from pictures of each title and its demo; for *World* they were chosen by hand, so that the logo
+  and all text keep their full height, and the European version has its own list because its copyright is 8 rows lower. The layers skip rows by scrolling, and each
   sprite gets a copy of its tiles without them (`port/gba/squeeze.c`). The window with the files is shown unscaled, in the middle of the
   screen: it ends after file D, without the controller and Yoshi that the console has below. The question whether to erase a file is a bar
   of its own at the bottom, opened with R (`change_window()` in `port/gba/controls.c`); the menu's letters have no B, C and D, so these three are drawn new.
@@ -534,8 +550,8 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   take about 1.7 frames per step without drawing them, so they run at roughly half of full speed.
 * **The main title** just says "Super Mario All-Stars" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`). The desktop build and
   the disassembly keep it.
-* **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of 9,100 in each region all are identical but one of
-  *World* (a frame of leftovers that the console flashes and the GBA shows black) and about 30 of *The Lost Levels* (two sprites in the other order).
+* **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of about 9,400 in each region all are identical but one of
+  *World* (a frame of leftovers that the console flashes and the GBA shows black) and 26 (USA) or 41 (EUR) of *The Lost Levels* (two sprites in the other order).
 * **Layers.** The console can put single tiles of a layer in front of another layer, or behind it. The GBA can't, so its fourth layer
   shows the tiles of one layer that belong elsewhere.
 * **Line by line.** Scrolling, the sky's colours and the round windows change on every line, as on the console.

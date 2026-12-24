@@ -18,7 +18,7 @@ from tools.port.gba_levels import Gba, differences, save_picture
 
 SCREENS = {"title": 0, "select": 0, "smb1": 2, "smbll": 4, "smb2": 6, "smb3": 8, "smw": 10}
 LEFT_OUT = [0, *range(56, 83)]                  # sprites, see shorten_title() in controls.c
-ROWS_AT = 48                                    # View.rows in port/gba/video.h
+SIDES_AT, ROWS_AT = 52, 56                      # View.sides and View.rows in port/gba/video.h
 
 
 class Both:
@@ -72,6 +72,9 @@ class Both:
         if not self.port.wram[0x1FF00] and not self.port.wram[0xE0]:
             hidden = self.text()[list(b)][:, left:left + 240]
             want[hidden] = got[hidden]
+        sides = lib.gba_read(view + SIDES_AT)               # these columns stay black
+        if sides:
+            want[:, :sides] = want[:, 240 - sides:] = 0
         wrong = differences(want, got)
         self.count += 1
         self.cost.append(self.gba.times())
@@ -113,7 +116,9 @@ def work(region, name, save):
             b.hold(None, 60)
     if save and b.keep:
         save_picture(b.keep[0], os.path.join(save, "%s_%s.png" % (name, region)), b.keep[1])
-    cost = np.array(b.cost or [(0, 0)]) / FRAME * 100
+    if not b.count:
+        return "%-7s NOTHING was compared: is ROWS_AT right?" % name
+    cost = np.array(b.cost) / FRAME * 100
     return "%-7s %5d pictures, %d not the same %s; game %.0f%%, picture %.0f%% of a GBA frame, usually" % (
         name, b.count, len(b.bad), sorted(b.bad, key=lambda x: -x[1])[:5] or "", *np.median(cost, 0))
 

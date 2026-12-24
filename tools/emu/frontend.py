@@ -296,6 +296,10 @@ class Emulator:
     def mask(buttons):
         return buttons_mask(buttons)
 
+    def unplug_second(self):
+        """Take out the second controller.  The games ask for it when they start."""
+        self.lib.retro_set_controller_port_device(C.c_uint(1), C.c_uint(0))
+
     def _input(self, port, device, index, ident):
         mask = self.buttons if port == 0 else self.buttons2 if port == 1 else 0
         if device != DEVICE_JOYPAD:

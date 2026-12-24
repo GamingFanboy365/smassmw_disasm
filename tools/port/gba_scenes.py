@@ -4,7 +4,7 @@
     python3 -m tools.port.gba_scenes usa --only "smb1 pause" --view --save DIR
 
 The scenes are those of tools.port.scenes, pauses and Save & Quit.  The pictures are compared as in
-tools.port.gba_levels; --view shows the build's own view instead and saves one picture every 30 frames.
+tools.port.gba_levels; --hurry leaves out up to two pictures in a row, as real play does; --view shows the build's own view instead and saves one picture every 30 frames.
 """
 
 import argparse
@@ -24,6 +24,7 @@ from tools.port.gba_levels import FRAME, Gba, TOPS, differences, same_ram, save_
 
 
 READY = None
+HURRY = False
 
 
 class GbaScene(scenes.Scene):
@@ -36,9 +37,12 @@ class GbaScene(scenes.Scene):
         self.port = Port(region, self.rom)
         self.before = np.frombuffer(self.port.rom, np.uint8).copy()
         self.pair = types.SimpleNamespace(port=self.port, emu=types.SimpleNamespace(rom=bytearray(self.rom)))
+        self.one_pad = scenes.ONE_PAD in name
+        C.c_int.in_dll(self.port.lib, "snes_one_pad").value = self.one_pad
         self.frame = np.ctypeslib.as_array((C.c_uint16 * (240 * 256)).in_dll(self.port.lib, "ppu_frame")).reshape(240, 256)
         self.f, self.shots, self.stop = 0, 0, ""
         self.rnd = random.Random(name)
+        self.rnd2, self.leave = random.Random(1), 0
         self.count, self.bad, self.cost, self.worst = collections.Counter(), [], [], 0
 
     def poke(self, **bytes_):
@@ -53,13 +57,25 @@ class GbaScene(scenes.Scene):
             now = np.frombuffer(self.port.rom, np.uint8)
             for a in np.nonzero(now != self.before)[0]:
                 self.gba.lib.gba_change_rom(int(self.gba.sym["rom_image"] + a), int(now[a]))
-        pad, top = sum(PAD[b] for b in one.split("+") if b), None if self.own_view else TOPS[self.f % 3]
+        pad, pad2 = (sum(PAD[b] for b in x.split("+") if b) for x in (one, two))
+        top = None if self.own_view else TOPS[self.f % 3]
+        if HURRY:
+            if not self.own_view:
+                top = TOPS[self.f // 200 % 3]       # in play it doesn't jump either
+            if not self.leave:
+                self.leave = self.rnd2.choice((1, 2, 3, 3))
+            self.leave -= 1
+            pad_bits = (self.leave > 0) << 29
+        else:
+            pad_bits = 0
         self.gba.view(top)
-        err, err2 = self.port.step(pad), self.gba.step(pad)
+        err, err2 = self.port.step(pad, pad2), self.gba.step(pad | pad2 >> 4 << 16 | self.one_pad << 28 | pad_bits)
         if err or err2:
             self.stop = "STOPPED: %s / %s" % ((err or "").split("\n")[0], (err2 or "").split("\n")[0])
             return
         self.f += 1
+        if pad_bits:
+            return
         lit = not self.port.regs[0] & 0x80 and self.port.regs[0] & 15
         if lit:
             self.cost.append(self.gba.times())
@@ -142,14 +158,16 @@ for g in ("smb1", "smbll", "smb2", "smb3"):
 
 
 def main():
-    global READY
+    global READY, HURRY
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("region", choices=("usa", "eur"))
     ap.add_argument("--only", required=True, help="scenes whose name contains one of these, separated by commas")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--hurry", action="store_true", help="leave out some of the pictures")
     ap.add_argument("--view", action="store_true", help="the build's own view; pictures are not compared")
     ap.add_argument("--save", help="folder for pictures")
     args = ap.parse_args()
+    HURRY = args.hurry
     if args.save:
         os.makedirs(args.save, exist_ok=True)
     READY = Gba(args.region)
