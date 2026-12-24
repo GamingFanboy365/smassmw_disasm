@@ -872,6 +872,14 @@ struct HandReport {
     u64 cycles;                          /* taken by the generated code */
 } hand_report[65536];
 u32 hand_frame;
+/* For long tests: check the first `hand_sample` calls of each routine, then one in 16.  0: every call. */
+u32 hand_sample;
+static u32 hand_seen[65536];
+static int skipped(const Routine *r)
+{
+    u32 n = hand_seen[r - routines]++;
+    return hand_sample && hand_check == 1 && n >= hand_sample && n % 16;
+}
 
 static u32 register_bits(const Cpu *a, const Cpu *b)
 {
@@ -952,7 +960,7 @@ static int run_to_return(u32 s, int check)
         const Entry *e = find_entry(cpu.pc);
         if (!e || n == 400000) return 0;
         const Routine *r = &routines[e->routine];
-        if (r->generated && check && check_depth < NESTED) check_hand(r);
+        if (r->generated && check && check_depth < NESTED && !skipped(r)) check_hand(r);
         else (r->generated ? r->generated : r->fn)(&cpu);
     }
     return 1;
@@ -1034,7 +1042,10 @@ static void check_hand(const Routine *r)
 static void run_routine(const Routine *r, Cpu *c)
 {
 #ifndef PORT_GBA
-    if (hand_check && r->generated) { check_hand(r); return; }
+    if (hand_check && r->generated) {
+        if (skipped(r)) r->generated(c); else check_hand(r);
+        return;
+    }
 #endif
     unsigned n = num_owed;
     r->fn(c);
