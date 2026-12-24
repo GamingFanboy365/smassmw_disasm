@@ -577,7 +577,7 @@ COLD static int same_plans(u32 sprites, const int *both, u32 middle)
     static int was_both[3];
     u32 same, places = 0;
     for (u32 k = 0; k < num_sets; k++)          /* what depends on the lines */
-        places = places * 3 ^ ((u32)((reg_sets[k].windows[2] && window_closes(k)) | is_water(&reg_sets[k]) << 1) | lamp(&reg_sets[k]) << 2);
+        places = places * 5 ^ ((u32)((reg_sets[k].windows[2] && window_closes(k) ? 1 + 512 * nearly_black(k) : 0) | is_water(&reg_sets[k]) << 1) | lamp(&reg_sets[k]) << 2);
     same = was.num == num_sets && was.bar == (u32)view.bar_rows && was.places == places && was.middle == middle && was.lit == lit && was.black == *(u16 *)ppu.cgram
         && !memcmp(was.sets, reg_sets, num_sets * sizeof(RegSet));
     /* A good plan stays good if something isn't on the screen any more. */

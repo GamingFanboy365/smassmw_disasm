@@ -139,6 +139,17 @@ static u32 window_in_window(u32 set)
     }
 }
 
+/* The fixed colour is so dark that nobody misses it. */
+COLD int nearly_black(u32 set)
+{
+    enum { DARK = 4 };
+    for (u32 k = 0; ; k++) {
+        u32 c = kept[k].fixed;
+        if (kept[k].set == set && ((c & 31) > DARK || (c >> 5 & 31) > DARK || (c >> 10 & 31) > DARK)) return 0;
+        if (kept_from[k + 1] >= 224) return 1;
+    }
+}
+
 static void make_plan(Plan *p, const RegSet *r)
 {
     static const u8 region[4] = {0, 1, 2, 3};   /* never, outside, inside, always */
@@ -170,6 +181,7 @@ static void make_plan(Plan *p, const RegSet *r)
     u32 first_layers = 0;
     for (int k = 0; k < 3; k++) if (r->math >> k & 1) first_layers |= on_gba[k];
     if (closing && (first || mixed)) closing = (u32)window_closes((u32)(r - reg_sets));
+    if (closing && first && nearly_black((u32)(r - reg_sets))) closing = p->adds = 0;   /* rather the layers as they should be */
     if (!closing && (first || (mixed & 16))) {        /* the GBA mixes a layer with what is directly behind it */
         for (int k = 0; k < 5; k++) if (r->sub >> k & 1) second |= on_gba[k];
         if (!half || (dim && behind) || is_water(r)) second |= 0x20;
