@@ -39,6 +39,7 @@ void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes) __attribute
 #endif
 
 extern u8 sram[0x2000];
+extern u32 sram_new[4];                 /* a bit for each 64 bytes that were written */
 extern Cpu cpu;
 
 /* rom: headerless LoROM image, kept by reference.  Returns 0 when it is fine. */

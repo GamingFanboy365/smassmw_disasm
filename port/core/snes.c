@@ -22,6 +22,7 @@
 #define PLACE(name)
 #endif
 u8 wram[0x20000] PLACE(".bss.wram"), sram[0x2000] PLACE(".bss.sram");
+u32 sram_new[4];
 Cpu cpu;
 
 const u8 *cart_rom;
@@ -651,7 +652,11 @@ void mem_write(u32 a, u32 v)
         else if (calling && needs_time(off)) hardware_while_calling(off);
         else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
         else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
-    } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
+    } else if (bank >= 0x70) {
+        off &= 0x1fff;
+        sram[off] = (u8)v;
+        sram_new[off >> 11] |= 1u << (off >> 6 & 31);
+    }
 }
 
 /* Two bytes, the low one first. */

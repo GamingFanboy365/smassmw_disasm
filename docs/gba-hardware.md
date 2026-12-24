@@ -14,7 +14,7 @@ the build flags.
 | **Start-up state** | Nothing is assumed to be zero. Interrupts, DMA, timers, sound and all picture registers are switched off first, then the stacks are set and all memory is copied or cleared. The screen is black meanwhile. | `port/gba/crt0.s` |
 | **Cartridge speed** | The fast setting (0x4317) is used only if the first 512 KB read the same with it three times. Otherwise, or with Select held at power-on, the slow setting (0x0003) stays. The test runs from fast memory. | `port/gba/cart.c` |
 | **Save type** | Exactly one marker, `SRAM_V113`, aligned to 4 bytes. | `port/gba/cart.c` |
-| **Save access** | One byte at a time, 64 per frame at most. The game works on a copy in memory. | `port/gba/cart.c` |
+| **Save access** | One byte at a time, 320 per frame at most. The game works on a copy in memory. What it writes there goes to the chip within a few frames, so a file is safe almost at once; all other bytes are compared in turn. A half-written file is noticed by its checksum. | `port/gba/cart.c` |
 | **Memory limit** | The linker stops if the fast memory goes past 0x03007500; the stack starts at 0x03007F00. | `port/gba/gba.ld` |
 | **Interrupts** | Two. The vertical blank puts up the next picture if one is ready, restarts the DMAs that run on every line and gives the sound its next part. Line 2 of each picture mixes sound; that takes long, so it runs with interrupts on and the vertical blank can break in. Both are acknowledged in the hardware and in the BIOS's own flags. | `port/gba/mix.s`, `mode1.c` |
 | **Sound** | The sound hardware is switched on before its other registers are set. Timer 0 takes a sample every 924 cycles, exactly 304 for each picture, and DMA 2 brings them; it starts again in every vertical blank. The clock uses timers 2 and 3, since the sound can only use 0 or 1. | `port/gba/speaker.c` |
@@ -34,9 +34,9 @@ The first four play the same 2,400 frames, from power-on into World 1-1 of *Supe
 | Cartridge that fails the speed test (`--slow-cart`) | slow setting; same pictures and work RAM |
 | Header and save marker of the finished file | correct, apart from the logo, which is left out unless you supply it |
 | Real buttons instead of a script | menus and World 1-1 play |
-| Save, power off, start again with that save | the save is still there |
+| Files A to D of all five games on one cartridge, 20 in all (`tools.port.gba_saves`, both regions) | each is saved through its game's own menu, is still there after switching off and on, and goes on where it was saved; saving or erasing one leaves the other 19 as they were |
 | Every picture on the screen, in real time (`tools.port.gba_play`) | no flicker in the first levels of all five games (USA) and of the first three (EUR), about 4,700 to 11,500 pictures each |
-| A save file full of garbage | starts normally, with empty files |
+| A new save chip, and two full of garbage | starts normally, with 20 new files |
 | VBA-M; an emulator with the real BIOS | not tested |
 | Other compiler versions than arm-none-eabi-gcc 13.2.1 | not tested |
 | A real GBA with a flash cartridge | **not tested** |
