@@ -44,6 +44,7 @@ class Gba:
         if self.lib.gba_open(rom.encode()):
             raise SystemExit("mGBA can't open " + rom)
         self.lib.gba_write(self.sym["control"], 0x54455354)
+        self.pictures = 0
         self.go, self.px = 0, np.zeros((160, 240), "<u2")
 
     def view(self, top):
@@ -57,6 +58,7 @@ class Gba:
         self.lib.gba_write(self.sym["control"] + 8, pad)
         self.lib.gba_write(self.sym["control"] + 4, self.go)
         n = self.lib.gba_next(self.sym["mailbox"] + 4)
+        self.pictures += n
         if n:
             self.lib.gba_picture(self.px.ctypes.data_as(C.c_void_p))
             return None
@@ -130,6 +132,7 @@ def play(name, where):
         gba.view(top)
         if profile and there is not None and k == end - profile:
             gba.lib.gba_profile(None)
+            gba.pictures = 0
         err, err2 = port.step(pad), gba.step(pad)
         if err or err2:
             return name, there is not None, count, bad, cost, "stopped: %s / %s" % ((err or "").split("\n")[0],
@@ -159,7 +162,7 @@ def play(name, where):
         path = os.path.join(gba.out, "profile_%s.txt" % name.replace(" ", "_").replace(":", ""))
         gba.lib.gba_profile(path.encode())
         print(name)
-        show_profile(path, gba.names, profile)
+        show_profile(path, gba.names, profile, int(os.environ.get("MOST", 40)), gba.pictures)
         sys.stdout.flush()
     return name, there is not None, count, bad, cost, "" if same_ram(gba, port) else "WORK RAM DIFFERS"
 

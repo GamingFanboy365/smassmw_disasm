@@ -285,8 +285,13 @@ def main():
         show_profile(prof, names, args.profile)
 
 
-def show_profile(path, names, frames, most=40):
-    """Cycles per function."""
+# What makes the sound: it runs once for each picture of the GBA, also while the game waits for the test.
+SOUND_CODE = ("mix", "mix_", "voice", "keys", "echoes", "chip", "music_", "effects_", "sound_", "second_half", "exchange", "play_note", "playing",
+              "set_pitch", "set_slide", "set_tempo", "set_instrument", "start_voice", "copy_to_chip", "interrupt", "next_random", "be_late")
+
+
+def show_profile(path, names, frames, most=40, pictures=None):
+    """Cycles per function.  pictures: how many the GBA showed in these frames of the game, if it had to wait."""
     sym = sorted((int(a, 16) & ~1, n) for a, k, n in
                  (x.split() for x in names.splitlines() if len(x.split()) == 3) if k in "tT" and n[0] != "$")
     at = np.array([a for a, _ in sym])
@@ -298,6 +303,9 @@ def show_profile(path, names, frames, most=40):
         name = sym[max(np.searchsorted(at, a, "right") - 1, 0)][1]
         sums["(waiting)" if name in ("main", "video_show") and c > often else name] += c
     waited = sums.pop("(waiting)", 0)
+    code = set(sums) & {n for n in sums if n in SOUND_CODE or n.startswith(tuple(x for x in SOUND_CODE if x[-1] == "_"))}
+    for n in code:
+        sums[n] = sums[n] * frames // (pictures or frames)
     total = sum(sums.values())
     print("where the time goes (%d frames, %.0f%% of a GBA frame each without waiting):" % (frames, 100 * total / frames / FRAME))
     with open(os.path.join(os.path.dirname(path), "../../", os.path.basename(os.path.dirname(path)), "table.c")) as fh:
@@ -308,7 +316,7 @@ def show_profile(path, names, frames, most=40):
         game |= {x.split()[2] for x in nm.stdout.splitlines() if x.split()[1] in "tT"}
     group = collections.Counter(waiting=waited)
     for n, c in sums.items():
-        group["waiting" if n == "(waiting)" or n in game and n.endswith("_MainLoop") else "game code" if n in game else
+        group["sound" if n in code else "waiting" if n == "(waiting)" or n in game and n.endswith("_MainLoop") else "game code" if n in game else
               "hardware layer"] += c
     for n, c in group.most_common():
         print("  %-16s %6.1f%% of a GBA frame" % (n, 100 * c / frames / FRAME))
