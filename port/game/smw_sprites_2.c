@@ -22,7 +22,7 @@ static int find_by_rows(u32 n, const u8 *rows)
     return !sprite_far_off(n);
 }
 static int find_on_screen_32(u32 n) { return find_by_rows(n, TABLE(SprGetDrawInfo_B32_Table)); }
-static int find_on_screen_33(u32 n) { return find_by_rows(n, TABLE(SprGetDrawInfo_B33_Table)); }
+int smw_find_on_screen_33(u32 n) { return find_by_rows(n, TABLE(SprGetDrawInfo_B33_Table)); }
 
 /* Adds the speed, vertical for slot n and horizontal for n + 12. */
 static void move(u32 n)
@@ -308,7 +308,7 @@ static void touch_caterpillar(u32 n)
 static void draw_fire_breath(u32 n)
 {
     sprite_oam(n) += 16;
-    if (!find_on_screen_33(n)) return;
+    if (!smw_find_on_screen_33(n)) return;
     u32 k = last_y, up = TABLE(SprA9_DrawExtraTiles_Temp02Table)[sprite_no_sprites(n) >> 1];
     scratch(2) = (u8)up;
     oam_x(k + 4) = scratch(0);
@@ -325,7 +325,7 @@ void smw_draw_wheel_rider(u32 n)
     const u8 *x = TABLE(SprA9_Draw_OAMTable), *y = TABLE(SprA9_Draw_OAMTable_2), *tiles = TABLE(SprA9_Draw_OAMTable_3);
     const u8 *looks = TABLE(SprA9_Draw_Table);
     if (!sprite_misc_151C(n)) {
-        if (!find_on_screen_33(n)) return;
+        if (!smw_find_on_screen_33(n)) return;
         u32 pose = sprite_frame(n) << 2 & 0xff, side = sprite_direction(n) << 2 & 0xff, k = last_y;
         scratch(3) = (u8)pose;
         scratch(2) = (u8)side;
@@ -454,7 +454,7 @@ ROUTINE(SMW_SprGetDrawInfo_B32, RTS, 1590)
 }
 ROUTINE(SMW_SprGetDrawInfo_B33, RTS, 1590)
 {
-    if (!find_on_screen_33(c->X)) c->S += 2;
+    if (!smw_find_on_screen_33(c->X)) c->S += 2;
     return DONE;
 }
 ROUTINE(SMW_SprApplyYSpeed_B32, RTS, 700) { move(c->X); set_a(c, V(0x1491)); return DONE; }

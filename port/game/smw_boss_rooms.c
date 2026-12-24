@@ -6,6 +6,24 @@
 #define middle_x             word(0x2A)         /* the room turns around this point */
 #define middle_y             word(0x2C)
 
+/* ---------------------------------------------------------------- circles */
+/* Radius times sine and cosine of an angle ($00-$1FF) to $04 and $06, one byte each. */
+void smw_on_a_circle(u32 at, u32 radius)
+{
+    const u8 *sine = TABLE(SineTable);
+    u32 k, v;
+    set_word(0, at);
+    set_word(2, (at + 0x80) & 0x1FF);
+    set_word(4, rom_word(sine, 2 * (at & 0xff)));
+    set_word(6, rom_word(sine, 2 * (scratch(2))));
+    for (k = 0; k < 4; k += 2) {
+        v = word(4 + k);
+        v = v >> 8 ? radius : (v * radius + 0x80) >> 8;
+        scratch(4 + k) = (u8)(scratch(1 + k) & 1 ? -v : v);
+        scratch(1 + k) >>= 1;                   /* the sign: the angle's ninth bit */
+    }
+}
+
 /* ---------------------------------------------------------------- the background */
 /* The room's scale (8 bits) times the sine: 16 bits, 5 of them of no use. */
 static u32 scaled_sine(u32 at, u32 *time)
@@ -194,26 +212,13 @@ static int run_wheel(u32 n)
     return 0;
 }
 
-/* The radius (56) times a sine at `at`, rounded; the sign is in the byte after the angle. */
-static u32 on_the_wheel(u32 at, u32 sign)
-{
-    u32 sine = word(at), v = sine >> 8 ? 56 : (sine * 56 + 0x80) >> 8;
-    if (scratch(sign) & 1) v = -v;
-    scratch(sign) >>= 1;
-    return scratch(at) = (u8)v;
-}
 
 static void move_reznor(u32 n)
 {
-    const u8 *sine = TABLE(SineTable), *low = TABLE(SprMain_A9_Temp00Table), *high = TABLE(SprMain_A9_Temp01Table);
+    const u8 *low = TABLE(SprMain_A9_Temp00Table), *high = TABLE(SprMain_A9_Temp01Table);
     u32 at = (angle + (low[n & 3] | (u32)high[n & 3] << 8)) & 0x1FF, x = sprite_x_low(n), y, carry;
     at = (at ^ 0x1FF) + 1;
-    set_word(0, at);
-    set_word(2, (at + 0x80) & 0x1FF);
-    set_word(4, rom_word(sine, 2 * (at & 0xff)));
-    set_word(6, rom_word(sine, 2 * (scratch(2))));
-    on_the_wheel(4, 1);
-    on_the_wheel(6, 3);
+    smw_on_a_circle(at, 56);
     scratch(0) = scratch(4) & 0x80 ? 0xFF : 0;
     set_sprite_x(n, middle_x + (u32)(s8)scratch(4) + 0x40);
     sprite_misc_1528(n) = (u8)(sprite_x_low(n) - x);

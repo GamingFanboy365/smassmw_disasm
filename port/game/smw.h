@@ -186,9 +186,14 @@ void smw_hit_star_at_player(u32 n);
 void smw_bounce_off(void);
 void smw_give_points(u32 n, u32 kind);
 /* smw_sprites_2.c */
+int smw_find_on_screen_33(u32 n);
 void smw_side_of_player(u32 distance, u32 to);
 void smw_turn_point(void);
 void smw_draw_wheel_rider(u32 n);
+/* smw_ghosts.c */
+int smw_stands_on(u32 n);
+/* smw_boss_rooms.c */
+void smw_on_a_circle(u32 at, u32 radius);
 /* smw_walkers.c */
 void smw_animate_two_frames(u32 n);
 void smw_draw_walker(u32 n);
