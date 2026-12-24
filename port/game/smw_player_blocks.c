@@ -29,7 +29,7 @@ static u32 block_here(void)
 {
     u32 high = smw_block_at_point();
     if (high == 0x100) return 0x25;             /* outside of the level */
-    return high ? 0x100 | block_low : last_y;
+    return high ? 0x100 | block_low : block_low;
 }
 
 static u32 next_block(void)
@@ -453,8 +453,10 @@ static int stay_on_screen(void)
         if (V(0x7E) >= 0xF0) return 1;
         if (!(player_blocked & WALLS)) {
             u32 left = word(0x1462);
-            if ((left + 0xE8 - player_x) & 0x8000) push_from_side(0);
-            else if (((left + 0xE8 - player_x) & 0xffff) && ((player_x - 8u - left) & 0x8000)) push_from_side(1);
+            u32 right = (left + 0xE8 - player_x) & 0xffff;
+            last_y = right && !(right & 0x8000);                /* a splash takes it for a slot's number */
+            if (right & 0x8000) push_from_side(0);
+            else if (right && (player_x - 8u - left) & 0x8000) push_from_side(1);
         }
     }
     return (player_blocked & 0x1C) == 0x1C && !V(0x1471);
@@ -496,6 +498,7 @@ static void check_screen_and_water(void)
         player_x_speed = 0;
     } else if (player_blocked & WALLS) {
         const u8 *push = PLAYER_TABLE(0xE90D, 0xE94A) + (player_blocked & 2);
+        last_y = player_blocked & 2;
         set_player_x(player_x + rom_word(push, 0));
         if (!(player_blocked & 0x80)) {
             V(0x13E5) = 3;
