@@ -456,7 +456,7 @@ COLD static void water(void)
 {
     const u16 *c = (const u16 *)ppu.cgram, *map = (const u16 *)(vram + at.map[2]);
     u32 wet = 0;
-    for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds) wet |= 1u << k;
+    for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds && !plans[k].unused) wet |= 1u << k;
     if (!wet) return;
     for (int y = 0; y < ROWS - view.low_rows; y++) {
         const LineRegs *l = line_regs(y + view.top);
@@ -523,8 +523,10 @@ COLD static void set_layers(void)
     look_at_rows(both);
     memcpy(depth, sprite_depth, 4);
     int blended = blend_sprites;
-    make_plans(list_sprites(), seen, both, line_regs(middle)->set);
+    u32 kinds_seen = list_sprites();
+    make_plans(kinds_seen, seen, both, line_regs(middle)->set);
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
+    mask_sprites(kinds_seen);
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
         if (now2 != was2 || !(was.used >> bg & 1)) memset(row_at[bg], NO_ROW, 32);

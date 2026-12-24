@@ -89,6 +89,7 @@ void make_spread(void);
 u32 tile4(const u16 *from, volatile u32 *to);
 u32 sprite_place(u32 offset);
 u32 list_sprites(void);
+void mask_sprites(u32 seen);            /* masks.c */
 
 /* What goes to video memory, converted before the vertical blank. */
 enum { ROOM = 5120 };                   /* words */

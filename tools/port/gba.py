@@ -58,7 +58,7 @@ def objects(region, out, slow_cart=False):
     hand = sorted(glob.glob(os.path.join(ROOT, "port/game/*.c")))
     for f in game + hand + [os.path.join(ROOT, "port", p) for p in
                      ("core/snes.c", "gba/quiet.c", "gba/main.c", "gba/cart.c", "gba/video.c",
-                      "gba/mode1.c", "gba/plan.c", "gba/columns.c", "gba/menu.c", "gba/view.c", "gba/crt0.s")]:
+                      "gba/mode1.c", "gba/plan.c", "gba/columns.c", "gba/masks.c", "gba/menu.c", "gba/view.c", "gba/crt0.s")]:
         fast = f.endswith(("snes.c", "gba/video.c", "gba/mode1.c", "gba/cart.c"))
         o = os.path.join(out, "fast_" * fast + os.path.basename(f).rsplit(".", 1)[0] + ".o")
         flags = FLAGS
