@@ -18,6 +18,12 @@ u32 smw_table_entry(u32 table, u32 index)
     scratch(2) = (u8)(table >> 16);
     return (table & 0xff0000) | to;
 }
+/* The same, as the original's jumps by state do it. */
+u32 smw_state_routine(u32 table, u32 state)
+{
+    scratch(3) = (u8)last_y;
+    return smw_table_entry(table, state);
+}
 
 /* ---------------------------------------------------------------- blocks of the level */
 

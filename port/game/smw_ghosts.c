@@ -70,10 +70,7 @@ static void draw_ghost(u32 n)
     u32 wink = sprite_timer_1558(n);
     if (sprite_id(n) != SMALL) { draw_big_ghost(n); return; }
     sprite_frame(n) = !sprite_state(n) ? 0 : !wink ? 6 : (u8)((wink >> 2 & 1) + 2 + (wink >> 1 & 1));
-    u32 bank = cpu.DB;
-    cpu.DB = 0x310000;                                  /* that one looks at the data bank */
-    smw_draw_one_tile(n, 0);
-    cpu.DB = bank;
+    smw_draw_one_tile_from_afar(n);
 }
 static u32 draw_time(u32 n)
 {

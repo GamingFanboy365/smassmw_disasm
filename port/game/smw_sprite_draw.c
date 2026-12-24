@@ -70,6 +70,15 @@ void smw_draw_one_tile(u32 n, u32 extra)
     last_y = k >> 2;
 }
 
+/* The same for sprites in banks $32 and $33: smw_find_on_screen looks at the data bank. */
+void smw_draw_one_tile_from_afar(u32 n)
+{
+    u32 bank = cpu.DB;
+    cpu.DB = 0x310000;
+    smw_draw_one_tile(n, 0);
+    cpu.DB = bank;
+}
+
 /* Two of them, one above the other. */
 void smw_draw_two_tiles(u32 n)
 {

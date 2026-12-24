@@ -138,6 +138,7 @@ static inline void far_sprite_code(u32 routine, u32 n) { cpu.X = n; call_far(&cp
 
 /* Calls through a table of addresses: the original leaves some scratch bytes behind. */
 u32 smw_table_entry(u32 table, u32 index);
+u32 smw_state_routine(u32 table, u32 state);
 
 /* smw_blocks.c */
 u32 smw_switch_block(u32 high);
@@ -164,6 +165,7 @@ void smw_multiply(void);                       /* $00 * $02 to $04, 16 bits each
 int smw_find_on_screen(u32 n);
 void smw_hide_sprite_tiles(u32 n, u32 i);
 void smw_draw_one_tile(u32 n, u32 extra);
+void smw_draw_one_tile_from_afar(u32 n);
 void smw_draw_two_tiles(u32 n);
 void smw_finish_drawing(u32 n, u32 size, u32 last);
 void smw_draw_wing(u32 n);
@@ -186,7 +188,13 @@ void smw_hit_star_at_player(u32 n);
 void smw_bounce_off(void);
 void smw_give_points(u32 n, u32 kind);
 /* smw_sprites_2.c */
+int smw_find_on_screen_32(u32 n);
 int smw_find_on_screen_33(u32 n);
+void smw_draw_four_tiles(u32 n, u32 pose, u32 down);
+void smw_leave_32(u32 n, u32 range);
+void smw_leave_33(u32 n, u32 range);
+void smw_move_32(u32 n);
+void smw_move_extended(u32 n);
 void smw_side_of_player(u32 distance, u32 to);
 void smw_turn_point(void);
 void smw_draw_wheel_rider(u32 n);
