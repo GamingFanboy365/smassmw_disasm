@@ -42,7 +42,7 @@ void smw_control_player(void);
 void smw_move_player(void);
 void smw_choose_player_pose(void);
 /* smw_player_draw.c */
-void smw_draw_player(void);
+u32 smw_draw_player(void);
 /* smw_player_blocks.c */
 void smw_player_touches_level(void);
 #endif

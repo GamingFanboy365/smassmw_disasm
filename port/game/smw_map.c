@@ -556,7 +556,7 @@ static u32 load_map(void)
 
 /* ================================================================ glue */
 ROUTINE(SMW_LoadOverworldMap, RTL, 0) { spend_time(c, load_map()); c->mx = 3; return DONE; }
-ROUTINE(SMW_ProcessOWSprites, RTS, 48000) { run_map_sprites(); return DONE; }
+ROUTINE(SMW_ProcessOWSprites, RTS, 47100) { run_map_sprites(); return DONE; }
 ROUTINE(SMW_DrawOWPlayers, RTS, 6850) { draw_map_players(); return DONE; }
-ROUTINE(SMW_OWDrawBorderPlayer, RTS, 13800) { draw_player_in_frame(); return DONE; }
-ROUTINE(SMW_OWAnimateTileBuffer, RTS, 40600) { move_map_tiles(); return DONE; }
+ROUTINE(SMW_OWDrawBorderPlayer, RTS, 13220) { draw_player_in_frame(); return DONE; }
+ROUTINE(SMW_OWAnimateTileBuffer, RTS, 0) { move_map_tiles(); spend_time(c, frame & 7 ? 38310 : 62130); return DONE; }

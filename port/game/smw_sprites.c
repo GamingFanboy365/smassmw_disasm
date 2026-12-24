@@ -233,35 +233,41 @@ static void find_water(u32 n)
     sprite_in_water(n) = (u8)wet;
 }
 
-static void touch_one_layer(u32 n)
+/* Returns about how long the original takes: each look at a block is long. */
+static u32 touch_one_layer(u32 n)
 {
+    u32 time = V(0x190E) ? 1840 : 0;
     find_water(n);
     n = this_sprite;
-    if (sprite_traits_5(n) & 0x80) return;
-    if (looks_at_layer_2 && ((V(0x190E) & 0x40) || (sprite_traits_3(n) & 0x80))) return;
+    if (sprite_traits_5(n) & 0x80) return time;
+    if (looks_at_layer_2 && ((V(0x190E) & 0x40) || (sprite_traits_3(n) & 0x80))) return time;
     smw_sprite_floor_or_ceiling(n);
+    time += 2200 + (sprite_blocked(n) & ON_GROUND ? 1000 : 0) + (sprite_slope(n) ? 900 : 0);
     if (sprite_traits_6(n) & 0x80 && !(sprite_x_speed(n) | sprite_turning(n)))
         smw_sprite_wall(n, frame);                                  /* stands still: both sides in turn */
     else if (sprite_x_speed(n))
         smw_sprite_wall(n, sprite_x_speed(n) >> 7);
+    else
+        return time;
+    return time + 2200;
 }
 
 /* What the sprite touches in the level: sets sprite_blocked, sprite_slope and sprite_in_water. */
-void smw_sprite_touches_level(u32 n)
+u32 smw_sprite_touches_level(u32 n)
 {
-    u32 was_wet, side, change;
+    u32 was_wet, side, change, time = 811;
     V(0x1694) = 0;
     sprite_blocked(n) = 0;
     sprite_slope(n) = 0;
     looks_at_layer_2 = 0;
     was_wet = V(0x1695) = sprite_in_water(n);
     sprite_in_water(n) = 0;
-    touch_one_layer(n);
+    time += touch_one_layer(n);
     if (layer_flags & 0x80) {                                   /* the same in the coordinates of layer 2 */
         looks_at_layer_2 = 1;
         set_sprite_x(n, sprite_x(n) + word(0x26));
         set_sprite_y(n, sprite_y(n) + word(0x28));
-        touch_one_layer(n);
+        time += touch_one_layer(n) + 600;
         set_sprite_x(n, sprite_x(n) - word(0x26));
         set_sprite_y(n, sprite_y(n) - word(0x28));
         if ((sprite_blocked(n) & (0x80 | WALLS)) == 0x80) {     /* stands on it: moves along */
@@ -278,15 +284,16 @@ void smw_sprite_touches_level(u32 n)
         if (!sprite_x_speed(n)) sprite_blocked(n) &= (u8)~WALLS;
     }
     change = sprite_in_water(n) ^ was_wet;
-    if (!change) return;
+    if (!change) return time;
 #if EUROPE
     last_y = change;
 #endif
-    if ((sprite_traits_3(n) & 0x40) || sprite_timer_1FE2(n)) return;
+    if ((sprite_traits_3(n) & 0x40) || sprite_timer_1FE2(n)) return time;
 #if EUROPE
-    if (((sprite_y_low(n) - V(0x1C)) & 0xff) >= 0xD2) return;   /* no splash below the picture */
+    if (((sprite_y_low(n) - V(0x1C)) & 0xff) >= 0xD2) return time;   /* no splash below the picture */
 #endif
     far_sprite_code(change & 0x80 || arena & 0x80 ? AT_SMW_SprSpawnLavaSplash : AT_SMW_SprSplashOnWaterEntry, n);
+    return time;
 }
 
 /* ---------------------------------------------------------------- movement */
@@ -309,10 +316,10 @@ void smw_move_sprite(u32 n)
 void smw_move_sprite_x(u32 n) { smw_move_sprite(n + SPRITES); }
 
 /* Falls, moves, and stops at the level's blocks.  Slower under water. */
-void smw_move_and_fall(u32 n)
+u32 smw_move_and_fall(u32 n)
 {
     const u8 *limits = TABLE(SprUpdatePosWithGravity_SprYSpeedTable);
-    u32 wet = 0, speed, x_speed;
+    u32 wet = 0, speed, x_speed, time = 1250 + (sprite_x_speed(n) ? 590 : 0) + (sprite_y_speed(n) ? 520 : 0);
 
     smw_move_sprite(n);
     last_y = sprite_in_water(n);
@@ -333,7 +340,9 @@ void smw_move_and_fall(u32 n)
     smw_move_sprite_x(n);
     n = this_sprite;
     sprite_x_speed(n) = (u8)x_speed;
-    if (sprite_no_blocks(n)) sprite_blocked(n) = 0; else smw_sprite_touches_level(n);
+    if (!sprite_no_blocks(n)) return time + smw_sprite_touches_level(n);
+    sprite_blocked(n) = 0;
+    return time;
 }
 
 void smw_turn_sprite_now(u32 n)
@@ -405,16 +414,19 @@ void smw_leave_if_off_screen(u32 n, u32 range)
 }
 
 /* Where the slot's tiles go, and its timers. */
-void smw_run_sprite_timers(u32 n)
+u32 smw_run_sprite_timers(u32 n)
 {
+    u32 time = 750;
     static const u16 timers[] = {0x1540, 0x154C, 0x1558, 0x1564, 0x1FE2, 0x15AC, 0x163E};
     u32 base = TABLE(SprMemorySlotBase)[V(0x1692)];
     sprite_oam(n) = TABLE(SprSlotOAMIndex)[(base + n) & 0xff];
-    if (sprite_status(n) == FREE || frozen) return;
+    if (sprite_status(n) == FREE) return 338;
+    if (frozen) return 378;
     for (u32 k = 0; k < sizeof timers / sizeof *timers; k++) {
         u8 *t = &V(timers[k] + n);
-        if (*t) --*t;
+        if (*t) { --*t; time += 46; }
     }
+    return time;
 }
 
 /* ---------------------------------------------------------------- numbers */
@@ -448,29 +460,12 @@ u32 smw_random_number(void)
     return V(0x148D);
 }
 
-/* ---------------------------------------------------------------- all sprites, every frame */
-static void run_one_sprite(u32 n)
-{
-    u32 status = sprite_status(n), to;
-    if (status == FREE) { sprite_list_index(n) = 0xFF; return; }
-    if (status == NORMAL) {
-        V(0x1491) = 0;
-        to = smw_table_entry(AT_SMW_RunSpriteMain_Ptrs, sprite_id(n));
-    } else
-        to = smw_table_entry(AT_SMW_RunSpriteByStatus_Ptrs, status);
-    scratch(3) = (u8)last_y;
-    sprite_code(to, n);
-}
+/* ---------------------------------------------------------------- all sprites, every frame
+ * The loop itself stays generated, so that each sprite's time passes before the next one begins: some of them
+ * change tables that the picture reads while it is drawn. */
 
-/* Bosses that load their pictures when they begin: a Koopa kid, Bowser and Reznor. */
-static int uses_hardware(u32 n)
-{
-    u32 id = sprite_id(n);
-    return sprite_status(n) == 1 && (id == 0x29 || id == 0xA0 || id == 0xA9);
-}
-
-/* Returns the slot to go on with in generated code, or -1 if all are done. */
-static int run_sprites(void)
+/* Skips the empty slots at the beginning.  Returns the first slot in use, or -1. */
+static int skip_empty_slots(u32 *time)
 {
     carries_something = V(0x148F);
     V(0x148F) = 0;
@@ -478,24 +473,42 @@ static int run_sprites(void)
     V(0x18C2) = 0;
     V(0x18E2) = V(0x18DF);                                      /* Yoshi's slot + 1 */
     V(0x18DF) = 0;
+    *time = 344;
     for (int n = SPRITES - 1; n >= 0; n--) {
-        if (uses_hardware((u32)n) || (!n && V(0x18B8))) return n;
+        if (sprite_status(n) != FREE || (!n && V(0x18B8))) return n;
         this_sprite = (u8)n;
-        smw_run_sprite_timers((u32)n);
-        run_one_sprite((u32)n);
+        *time += smw_run_sprite_timers((u32)n) + 310;
+        sprite_list_index(n) = 0xFF;
     }
-    if (!V(0x18DF)) riding_yoshi = V(0x188B) = 0;
+    riding_yoshi = V(0x188B) = 0;
+    *time += 232;
     return -1;
 }
 
-/* ================================================================ glue */
-ROUTINE(SMW_RunSprites, RTL, 9000)
+/* Finds the code for a sprite's status, or for its kind if that is the normal one.  0: the slot is free. */
+static u32 code_for_sprite(u32 n)
 {
+    u32 to;
+    if (sprite_status(n) == FREE) { sprite_list_index(n) = 0xFF; return 0; }
+    if (sprite_status(n) == NORMAL) {
+        V(0x1491) = 0;
+        to = smw_table_entry(AT_SMW_RunSpriteMain_Ptrs, sprite_id(n));
+    } else
+        to = smw_table_entry(AT_SMW_RunSpriteByStatus_Ptrs, sprite_status(n));
+    scratch(3) = (u8)last_y;
+    return to;
+}
+
+/* ================================================================ glue */
+ROUTINE(SMW_RunSprites, RTL, 0)
+{
+    u32 time;
     u32 bank = c->DB;
     int rest;
     c->DB = 0x310000;
-    rest = run_sprites();
-    if (rest >= 0) {                            /* as if it had begun in the original's loop */
+    rest = skip_empty_slots(&time);
+    spend_time(c, time);
+    if (rest >= 0) {                            /* goes on in the original's loop */
         wram[c->S--] = (u8)(bank >> 16);
         c->X = (u32)rest;
         return AT_SMW_RunSprites_Loop;
@@ -503,34 +516,42 @@ ROUTINE(SMW_RunSprites, RTL, 9000)
     c->DB = bank;
     return DONE;
 }
-ROUTINE(SMW_SprSetOAMIndexAndTimers, RTS, 379)
+ROUTINE(SMW_RunSpriteByStatus, RTS, 0)
 {
-    smw_run_sprite_timers(c->X);
+    u32 status = sprite_status(c->X), to = code_for_sprite(c->X);
+    spend_time(c, status == FREE ? 150 : status == NORMAL ? 642 : 562);
+    return to ? to : DONE;
+}
+ROUTINE(SMW_SprSetOAMIndexAndTimers, RTS, 0)
+{
+    spend_time(c, smw_run_sprite_timers(c->X));
     return DONE;
 }
 
-ROUTINE(SMW_SprUpdatePosWithGravity, RTS, 8370)
+ROUTINE(SMW_SprUpdatePosWithGravity, RTS, 0)
 {
-    smw_move_and_fall(c->X);
+    spend_time(c, smw_move_and_fall(c->X));
     c->X = this_sprite;
     return DONE;
 }
 
-ROUTINE(SMW_SprObjectInteract, RTS, 7040)
+ROUTINE(SMW_SprObjectInteract, RTS, 0)
 {
-    smw_sprite_touches_level(c->X);
+    spend_time(c, smw_sprite_touches_level(c->X));
     return DONE;
 }
 
-ROUTINE(SMW_SprApplyYSpeed, RTS, 459)
+ROUTINE(SMW_SprApplyYSpeed, RTS, 0)
 {
+    spend_time(c, sprite_y_speed(c->X) ? 700 : 178);
     smw_move_sprite(c->X);
     set_a(c, V(0x1491));
     return DONE;
 }
 
-ROUTINE(SMW_SprApplyXSpeed, RTS, 764)
+ROUTINE(SMW_SprApplyXSpeed, RTS, 0)
 {
+    spend_time(c, sprite_x_speed(c->X) ? 890 : 304);
     smw_move_sprite_x(c->X);
     c->X = this_sprite;
     set_a(c, V(0x1491));

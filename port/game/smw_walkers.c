@@ -58,12 +58,13 @@ static void touch_small_koopa(u32 n)
     sprite_traits_4(n) &= 0x7F;
 }
 
-static void walk_on_ground(u32 n)
+static u32 walk_on_ground(u32 n)
 {
+    u32 time = 6000;
     u32 traits = TABLE(SprMain_Walker_Table)[WALKER_TRAITS + sprite_id(n)];
 
     smw_leave_if_off_screen(n, 0);
-    smw_move_and_fall(n);
+    time += smw_move_and_fall(n);
     n = this_sprite;
     smw_animate_two_frames(n);
     if (sprite_blocked(n) & ON_GROUND) {
@@ -83,12 +84,13 @@ static void walk_on_ground(u32 n)
         }
     }
     if (sprite_misc_1528(n)) touch_small_koopa(n); else smw_touches_player(n);
-    smw_touch_sprites(n);
+    time += smw_touch_sprites(n);
     smw_turn_if_blocked(n);
     smw_draw_walker(n);
+    return time;
 }
 
-static void walk(u32 n)
+static u32 walk(u32 n)
 {
     const u8 *table = TABLE(SprMain_Walker_Table);
     if (sprite_blocked(n) & ON_GROUND) {
@@ -98,19 +100,26 @@ static void walk(u32 n)
     }
     if ((sprite_direction(n) + 1) & sprite_blocked(n) & WALLS) sprite_x_speed(n) = 0;
     if (sprite_blocked(n) & AT_CEILING) sprite_y_speed(n) = 0;
-    walk_on_ground(n);
+    return walk_on_ground(n) + 700;
 }
 
-static void run_walker(u32 n)
+static u32 run_walker(u32 n)
 {
-    if (!frozen) { walk(n); return; }
+    u32 time;
+    if (!frozen) return walk(n);
     smw_touches_player(n);
-    smw_touch_sprites(n);
+    time = smw_touch_sprites(n) + 4700;
     smw_draw_walker(n);
+    return time;
 }
 
 /* ================================================================ glue */
 ROUTINE(SMW_SprAnimateTwoFrames, RTS, 222) { smw_animate_two_frames(c->X); return DONE; }
-ROUTINE(SMW_SprDrawWalker, RTS, 3930) { smw_draw_walker(c->X); return DONE; }
-ROUTINE(SMW_WalkerMoveOnGround, RTS, 14700) { walk_on_ground(c->X); c->X = this_sprite; return DONE; }
-ROUTINE(SMW_SprMain_Walker, RTS, 15600) { run_walker(c->X); c->X = this_sprite; return DONE; }
+ROUTINE(SMW_SprDrawWalker, RTS, 0)
+{
+    spend_time(c, TABLE(SprMain_Walker_Table)[WALKER_TRAITS + sprite_id(c->X)] & 0x40 ? 4000 : 2900);
+    smw_draw_walker(c->X);
+    return DONE;
+}
+ROUTINE(SMW_WalkerMoveOnGround, RTS, 0) { spend_time(c, walk_on_ground(c->X)); c->X = this_sprite; return DONE; }
+ROUTINE(SMW_SprMain_Walker, RTS, 0) { spend_time(c, run_walker(c->X)); c->X = this_sprite; return DONE; }

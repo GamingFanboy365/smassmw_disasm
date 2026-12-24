@@ -324,32 +324,34 @@ static u32 make_strip_for(u32 table, u32 y)
         make_background_strip();
         return 29130;
     }
-    return routine == AT_SMW_BuildLayer1Row || routine == AT_SMW_BuildLayer2Row ? 40690 : 31830;
+    if (routine == AT_SMW_BuildLayer1Row || routine == AT_SMW_BuildLayer2Row) return 40690;
+    return routine == AT_SMW_BuildLayer1Column || routine == AT_SMW_BuildLayer2Column ? 31830 : 1000;      /* or no strip */
 }
 
 /* Whether the screen has come to new blocks: $4D and $51 have the last positions, one for each direction. */
 static int new_blocks(u32 last, u32 way, u32 pixels) { return word(last + way) != (pixels & 0xfff0); }
 
-static void draw_blocks(u32 table, u32 y, u32 last, u32 way, u32 pixels)
+static u32 draw_blocks(u32 table, u32 y, u32 last, u32 way, u32 pixels)
 {
     set_word(last + way, pixels & 0xfff0);
     set_word(last + (way ^ 2), 0xffff);
-    make_strip_for(table, y);
+    return make_strip_for(table, y);
 }
 
-/* Returns 0, having changed nothing that matters, if the new blocks are outside the level. */
-static int update_strips(void)
+/* Returns the time, or 0, having changed nothing that matters, if the new blocks are outside the level. */
+static u32 update_strips(void)
 {
+    u32 time = layer_flags & 1 ? 1650 : 3430;
     u32 first = layer_flags & 1 ? camera_y : camera_x, second = layer_flags & 2 ? word(NEXT + 6) : word(NEXT + 4);
     find_strips();
     if (new_blocks(0x4D, direction_1, first)) {
         if (strip_is_outside(0)) return 0;
-        draw_blocks(AT_SMW_BuildLayer1Strip_Ptrs, second >> 4, 0x4D, direction_1, first);
+        time += draw_blocks(AT_SMW_BuildLayer1Strip_Ptrs, second >> 4, 0x4D, direction_1, first);
     } else if (new_blocks(0x51, direction_2, second)) {
         if (strip_is_outside(1)) return 0;
-        draw_blocks(AT_SMW_BuildLayer2Strip_Ptrs, second >> 4, 0x51, direction_2, second);
+        time += draw_blocks(AT_SMW_BuildLayer2Strip_Ptrs, second >> 4, 0x51, direction_2, second);
     }
-    return 1;
+    return time;
 }
 
 /* ================================================================ glue */
@@ -363,8 +365,14 @@ ROUTINE(SMW_RunLayerScrollCommands, RTL, 1700)
     c->DB = bank;
     return DONE;
 }
-ROUTINE(SMW_InitStripBounds, RTS, 2670) { find_strips(); return DONE; }
-ROUTINE(SMW_UpdateLevelScrollStrips, RTL, 4810) { return update_strips() ? DONE : GENERATED; }
+ROUTINE(SMW_InitStripBounds, RTS, 0) { find_strips(); spend_time(c, layer_flags & 1 ? 1000 : 2670); return DONE; }
+ROUTINE(SMW_UpdateLevelScrollStrips, RTL, 0)
+{
+    u32 time = update_strips();
+    if (!time) return GENERATED;
+    spend_time(c, time);
+    return DONE;
+}
 ROUTINE(SMW_BuildLayer1Strip, RTL, 0)       /* for the world map */
 {
     if (strip_is_outside(0)) return GENERATED;

@@ -447,12 +447,12 @@ static void turn_point(void)
 /* ================================================================ glue */
 ROUTINE(SMW_DrawFloorRowMode7, RTL, 15200) { draw_moving_floor(); return DONE; }
 ROUTINE(SMW_MulCosByRadius, RTS, 10100) { turn_point(); return DONE; }
-ROUTINE(SMW_SprGetDrawInfo_B32, RTS, 1230)
+ROUTINE(SMW_SprGetDrawInfo_B32, RTS, 1590)
 {
     if (!find_on_screen_32(c->X)) c->S += 2;    /* back to the caller's caller */
     return DONE;
 }
-ROUTINE(SMW_SprGetDrawInfo_B33, RTS, 1270)
+ROUTINE(SMW_SprGetDrawInfo_B33, RTS, 1590)
 {
     if (!find_on_screen_33(c->X)) c->S += 2;
     return DONE;
@@ -487,7 +487,7 @@ ROUTINE(SMW_SprGetMarioSideX_B33, RTS, 230) { side_of_player(player_x - sprite_x
 ROUTINE(SMW_SprGetMarioSideY_B32, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0E); return DONE; }
 ROUTINE(SMW_SprGetMarioSideY_B33, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0F); return DONE; }
 
-ROUTINE(SMW_SprDrawFour8x8TilesAY, RTS, 8900) { draw_four_tiles(c->X, reg_a(c), c->Y & 255); return DONE; }
+ROUTINE(SMW_SprDrawFour8x8TilesAY, RTS, 10900) { draw_four_tiles(c->X, reg_a(c), c->Y & 255); return DONE; }
 ROUTINE(SMW_Spr9E_MainA3, RTS, 21000) { turning_sprite(c->X); return DONE; }
 ROUTINE(SMW_Spr86_ShiftHistory, RTS, 7116) { remember_position(c->X); return DONE; }
 ROUTINE(SMW_Spr86_Draw, RTS, 20400)

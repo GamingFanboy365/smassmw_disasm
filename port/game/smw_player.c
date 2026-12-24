@@ -107,16 +107,18 @@ static void count_down(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_ProcessPlayer, RTS, 21600)
+ROUTINE(SMW_ProcessPlayer, RTS, 0)
 {
     u32 bank = c->DB;
-    if (V(0x1434)) return GENERATED;            /* the circle at a level's end */
+    if (V(0x1434) || goal_time) return GENERATED;       /* the circle at a level's end */
     V(0x78) = 0;
     if (V(0x13CB) & 0x80) { call_far(c, AT_SMW_GiveStarPower); V(0x13CB) = 0; }
     last_y = 0;
     if (!V(0x13FB)) {
         if (!frozen) count_down();
+        spend_time(c, frozen ? 1886 : game_frame & 3 ? 2206 : 3046);
         if (is_special()) return AT_SMW_ProcessPlayer_CallRunPlayerState;
+        if (!frozen) spend_time(c, layer_flags & 0x80 ? 37200 : 23200);
         smw_table_entry(AT_SMW_RunPlayerState_Ptrs, 0);
         scratch(3) = (u8)last_y;
         run_player();

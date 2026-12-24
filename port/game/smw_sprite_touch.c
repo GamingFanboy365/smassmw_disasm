@@ -206,15 +206,18 @@ int smw_touches_player(u32 n)
 /* ---------------------------------------------------------------- each other */
 
 /* Compares slot n with the slots before it, every second frame. */
-void smw_touch_sprites(u32 n)
+u32 smw_touch_sprites(u32 n)
 {
+    u32 time = 150;
     const u8 *heights = HEIGHTS;
-    if (!n) return;
+    if (!n) return time;
     last_y = n;
-    if (!((n ^ frame) & 1)) return;
+    if (!((n ^ frame) & 1)) return time + 50;
     for (int m = (int)n - 1; m >= 0; m--) {
         u32 k = (u32)m, ax, bx, ay, by;
+        time += 110;
         if (sprite_status(k) < NORMAL) continue;
+        time += 700;
         if (((((sprite_traits_5(k) | sprite_traits_5(n)) & 8) | sprite_no_sprites(k) | sprite_no_sprites(n)
               | sprite_on_tongue(k) | sprite_behind(k)) ^ sprite_behind(n))) continue;
         V(0x1695) = (u8)k;
@@ -231,6 +234,7 @@ void smw_touch_sprites(u32 n)
         m = (int)cpu.X;
         n = cpu.Y;
     }
+    return time;
 }
 
 /* ================================================================ glue */
@@ -240,18 +244,36 @@ ROUTINE(SMW_GetMarioClipping, RTL, 700) { smw_player_box(); return DONE; }
 ROUTINE(SMW_GetSprClippingB, RTL, 833) { smw_sprite_box(c->X, 1); return DONE; }
 ROUTINE(SMW_GetSprClippingA, RTL, 820) { smw_sprite_box(c->X, 0); return DONE; }
 ROUTINE(SMW_CheckForContact, RTL, 815) { c->CF = (u32)smw_boxes_touch(); return DONE; }
-ROUTINE(SMW_SprMarioInteract, RTS, 804) { c->CF = (u32)smw_touches_player(c->X); return DONE; }
-ROUTINE(SMW_SprMarioInteractAlways, RTS, 1710) { c->CF = (u32)smw_touches_player_often(c->X); return DONE; }
+
+/* How long the second of these takes, before it runs: most sprites are far away. */
+static u32 often_time(u32 n)
+{
+    if (((player_x - sprite_x(n) + 0x50) & 0xff) >= 0xA0) return 480;
+    return ((player_y - sprite_y(n) + 0x60) & 0xff) >= 0xC0 ? 900 : 3700;
+}
+ROUTINE(SMW_SprMarioInteract, RTS, 0)
+{
+    u32 n = c->X;
+    spend_time(c, sprite_traits_4(n) & 0x20 || !((n ^ frame) & 1 || sprite_off_x(n)) ? often_time(n) + 300 : 330);
+    c->CF = (u32)smw_touches_player(n);
+    return DONE;
+}
+ROUTINE(SMW_SprMarioInteractAlways, RTS, 0)
+{
+    spend_time(c, often_time(c->X));
+    c->CF = (u32)smw_touches_player_often(c->X);
+    return DONE;
+}
 ROUTINE(SMW_SprMarioContactCheck, RTS, 2540) { c->CF = (u32)smw_player_contact(c->X); return DONE; }
 ROUTINE(SMW_SprKillWithStar, RTS, 2000) { knock_out(c->X); c->CF = 0; return DONE; }
 ROUTINE(SMW_BounceMarioOffSprite, RTL, 200) { smw_bounce_off(); return DONE; }
 ROUTINE(SMW_SpawnContactGfxAtSprite, RTL, 400) { smw_hit_star_at_sprite(c->X); return DONE; }
 ROUTINE(SMW_SpawnContactGfxAtMario, RTL, 400) { smw_hit_star_at_player(c->X); return DONE; }
 
-ROUTINE(SMW_SprSprInteract, RTS, 958)
+ROUTINE(SMW_SprSprInteract, RTS, 0)
 {
     u32 n = c->X;
-    smw_touch_sprites(n);
+    spend_time(c, smw_touch_sprites(n));
     c->X = n;
     return DONE;
 }

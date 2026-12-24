@@ -147,17 +147,17 @@ u32 smw_sprite_tile(u32 n, u32 point);
 void smw_save_hit_block(void);
 void smw_sprite_wall(u32 n, u32 side);
 void smw_sprite_floor_or_ceiling(u32 n);
-void smw_sprite_touches_level(u32 n);
+u32 smw_sprite_touches_level(u32 n);          /* these return the time */
 void smw_move_sprite(u32 n);
 void smw_move_sprite_x(u32 n);
-void smw_move_and_fall(u32 n);
+u32 smw_move_and_fall(u32 n);
 void smw_turn_sprite_now(u32 n);
 void smw_turn_sprite(u32 n);
 void smw_turn_if_blocked(u32 n);
 void smw_set_ground_speed(u32 n);
 void smw_leave_if_off_screen(u32 n, u32 range);
 void smw_erase_sprite(u32 n);
-void smw_run_sprite_timers(u32 n);
+u32 smw_run_sprite_timers(u32 n);
 u32 smw_random_number(void);
 void smw_multiply(void);                       /* $00 * $02 to $04, 16 bits each */
 /* smw_sprite_draw.c */
@@ -178,7 +178,7 @@ int smw_boxes_touch(void);
 int smw_touches_player(u32 n);
 int smw_touches_player_often(u32 n);
 int smw_player_contact(u32 n);
-void smw_touch_sprites(u32 n);
+u32 smw_touch_sprites(u32 n);
 void smw_face_player(u32 n);
 void smw_kick_sound(void);
 void smw_hit_star_at_sprite(u32 n);

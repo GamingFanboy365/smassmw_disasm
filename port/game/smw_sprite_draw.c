@@ -268,8 +268,9 @@ ROUTINE(SMW_SprDrawPlatformTwoRows, RTS, 8000) { draw_platform(c->X); return DON
 ROUTINE(SMW_SprDrawStunnedShellFrameA, RTS, 3000) { smw_draw_shell(c->X, reg_a(c)); return DONE; }
 ROUTINE(SMW_SprDrawSpinningShell, RTS, 3670) { smw_draw_spinning_shell(c->X); return DONE; }
 
-ROUTINE(SMW_FinishOAMWrite, RTS, 6570)
+ROUTINE(SMW_FinishOAMWrite, RTS, 0)
 {
+    spend_time(c, 500 + (c->Y & 0x80 ? 1520 : 1440) * (reg_a(c) < 0x80 ? reg_a(c) + 1 : 1));
     smw_finish_drawing(c->X, c->Y, reg_a(c));
     c->X = this_sprite;
     return DONE;
