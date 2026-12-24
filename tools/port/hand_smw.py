@@ -4,6 +4,7 @@
     python3 -m tools.port.hand_smw usa --part 1/8           in every eighth level
     python3 -m tools.port.hand_smw usa --wild               the same, with random sprites, power-ups and so on
     python3 -m tools.port.hand_smw usa --only "level 105"
+    python3 -m tools.port.hand_smw usa --loads              building all levels
     python3 -m tools.port.hand_smw usa --scenes             title screen, demo, world map, cutscenes, endings
 
 How calls are compared is explained in tools/port/hand.py.  To save time only the first calls
@@ -132,6 +133,34 @@ def play(name, where):
     return name, run.n - first, err, run.reports(name)
 
 
+def loads(name, some):
+    """Loads levels one after the other: every screen's exit leads to the next one."""
+    region, run, frames, _, seed = READY
+    run = Checked(region)
+    C.c_uint32.in_dll(run.port.lib, "hand_sample").value = 0
+    err, ram = None, run.port.wram
+    for k in levels.start("smw")[0] + levels.start("smw")[1]:
+        err = err or run.step(k)
+    while not err and ram[0x100] != 0x14 and run.n < 6000:
+        err = run.step("")
+    missed = 0
+    for n in some:
+        for a in range(32):
+            ram[0x19B8 + a], ram[0x19D8 + a] = n & 255, 4 | n >> 8
+        ram[0x141A], ram[0x100], ram[0x0DAF], ram[0x71] = 1, 0x0F, 1, 0
+        until = run.n + 400
+        while not err and ram[0x100] != 0x14 and run.n < until:
+            err = run.step("")
+        missed += ram[0x100] != 0x14
+        for _ in range(3):
+            err = err or run.step("")
+        if err:                                         # a level that the game does not go to
+            return name, run.n, "%s (level %03X)" % (err.split("\n")[0], n), run.reports(name)
+    if missed:
+        print("%s: %d levels not reached" % (name, missed))
+    return name, run.n, err, run.reports(name)
+
+
 def scene(name, how):
     region, run, frames, wild, seed = READY
     run = Checked(region)
@@ -187,6 +216,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--wild", action="store_true")
     ap.add_argument("--scenes", action="store_true")
+    ap.add_argument("--loads", action="store_true", help="only load every level")
     ap.add_argument("--all", action="store_true", help="check every call")
     ap.add_argument("--quiet", action="store_true", help="list only routines with problems or without calls")
     args = ap.parse_args()
@@ -195,6 +225,9 @@ def main():
     READY = args.region, run, args.frames, args.wild, args.seed
     if args.scenes:
         todo, work = scenes(), scene
+    elif args.loads:
+        every = [n for _, n in levels.smw_levels(bytes(run.port.rom))]
+        todo, work = [("loads %d" % k, every[k::16]) for k in range(16)], loads
     else:
         for k in levels.start("smw")[0]:
             if run.step(k):
