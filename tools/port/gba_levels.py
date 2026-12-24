@@ -140,9 +140,9 @@ def play(name, where):
         count["same" if not wrong else "small" if wrong <= 64 else "different"] += 1
         blocky = port.regs[6] > 15 and port.regs[6] & 7
         count["blocky"] += bool(wrong and blocky)
-        if wrong:
+        if wrong and not blocky:
             bad.append((k, wrong))
-            if save and wrong > worst * 1.2 and not blocky:
+            if save and wrong > worst * 1.2:
                 worst = wrong
                 save_picture(gba.px, os.path.join(save, file + ".png"), want)
     same = np.array_equal(gba.wram(), np.ctypeslib.as_array(port.wram))
@@ -182,8 +182,8 @@ def main():
         for name, there, count, bad, cost, note in pool.starmap(play, todo, chunksize=1):
             total += count
             costs += cost
-            clean += not bad and not note
-            if bad or note or not there:
+            clean += not bad and not count["blocky"] and not note
+            if bad or count["blocky"] or note or not there:
                 print("  %-32s %s  same %d, up to 64 pixels %d, more %d (blocky %d)  %s %s" % (
                     name, "" if there else "NOT REACHED", count["same"], count["small"], count["different"], count["blocky"],
                     " ".join("%d:%d" % x for x in sorted(bad, key=lambda x: -x[1])[:5]), note))

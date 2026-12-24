@@ -100,6 +100,12 @@ static void make_plan(Plan *p, const RegSet *r)
         if (!half || (dim && behind)) second |= 0x20;
         p->blend = (u16)(first | 0x40 | second << 8);
         p->amounts = half ? 0x0808 : 0x1010;
+        /* A layer at half its brightness, over a backdrop that shows the fixed colour where the layer has a hole.
+         * Sprites that are mixed are so in every mode of the GBA's effects. */
+        if (half && dark && dim && behind) {
+            p->amounts = 8;
+            if (mixed) { p->blend = (u16)(first | 0xc0 | (second & ~0x20u) << 8); p->amounts = 0x0808; p->fade = 8; }
+        }
     } else if (p->adds != 7 && p->adds && (r->math & 0x20) && dark && !(r->mode & 0x80)) {
         /* The backdrop has the fixed colour only in some places: make it black in the others. */
         p->blend = 0xe0;

@@ -28,6 +28,7 @@ u32 spread[256];                        /* one bit plane: bit 7 to the lowest bi
 static u32 blank, blank3 = 0x8000;      /* tiles of BG1 and BG3 with nothing in them */
 static u32 empty[32] EWRAM, empty3[16] EWRAM;   /* all such tiles, one bit each */
 static int recount;                    /* `kinds` is out of date */
+static int all_new;                     /* all of video memory */
 static int too_many;                    /* no room: convert the rest while the screen is black */
 /* What tiles are in each 16 entries of the maps: 1 some with priority, 2 some without. */
 static u8 kinds[3][256] EWRAM;
@@ -94,7 +95,7 @@ ALONE static void note_empty(u32 *list, u32 tile, u32 any)
 {
     u32 bit = 1u << (tile & 31);
     if (!(list[tile >> 5] & bit) == !!any) return;      /* a clear bit: not empty */
-    if (!any && lit) return;            /* a moving picture may have an empty tile for a while */
+    if (!any && lit && !all_new) return;        /* a moving picture may have an empty tile for a while */
     list[tile >> 5] ^= bit;
     recount = 1;
 }
@@ -421,6 +422,7 @@ ALONE static int lines(void)
                 u32 full2 = (windows = l->windows) >> 16 == FULL;
                 part2 = !full2 && show1 != show2 && l->left2 <= l->right2;
                 adds = seen_adds >> (full2 ? 1 : 2) & 1;
+                if ((seen_adds & 1) && window(windows & 255, windows >> 8 & 255)) adds = 1;    /* plan.c makes it black outside */
                 out = full2 ? show1 : show2;
                 e.h[0] = (u16)((in & 0xff) != out || part2 ? window(windows & 255, windows >> 8 & 255) : 0);
                 if (n && out != e.out) varied = 1;
@@ -519,7 +521,8 @@ COLD int prepare_mode1(int new_light)
         recount = 1;
         memset(row_at, NO_ROW, sizeof row_at);
     }
-    if (vram_new[0] == ~0u) memset(row_at, NO_ROW, sizeof row_at);      /* everything can be new */
+    all_new = vram_new[0] == ~0u && vram_new[63] == ~0u;
+    if (all_new) memset(row_at, NO_ROW, sizeof row_at);
     next_table();
     ready.num = ready.words = 0;
     too_many = !new_tiles(0);
