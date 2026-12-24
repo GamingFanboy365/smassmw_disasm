@@ -123,6 +123,9 @@ This makes `build/port/gba/smas-usa.gba` (`make gba PORT_REGION=eur` for the Eur
 | R | R | spin jump (A) |
 | L | L | L |
 
+The file menu doesn't show the SNES controller and its control types A and B, and Select does nothing there: those are about
+four buttons, and with the GBA's two both types play the same. The Linux version still has them.
+
 **A real GBA** hasn't been tried. It would need the boot logo, which isn't in this repo; this copies it from a GBA game you own:
 
 ```bash

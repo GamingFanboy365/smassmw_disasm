@@ -53,6 +53,10 @@ void stop_lines(void);
 void on_blank(void);
 void video_start(void);
 
+/* For playing, not in the tests, see controls.c. */
+int real_buttons(void);
+void hide_control_type(void);
+
 /* Tiles, colours and sprites, see mode1.c. */
 extern u32 spread[256], sprite_list[128][2];
 extern u16 colours[384];

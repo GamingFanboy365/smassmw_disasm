@@ -18,22 +18,6 @@ volatile struct {
 #define TEST 0x54455354
 volatile struct { u32 remote, go, pad; } control __attribute__((section(".not_cleared")));
 
-/* The console has four more buttons than the GBA.  In the games B is the console's Y, which runs with both of the
- * control types that a file can have (its B jumps with type A).  In Super Mario World, where the console's B jumps
- * and A spins, those are on A and R. */
-static int real_buttons(void)
-{
-    enum { MENUS = 0, WORLD = 10 };     /* the running game */
-    enum { B = 0x8000, Y = 0x4000, A = 0x80, L = 0x20, R = 0x10 };
-    static const u16 as[10] = {A, Y, 0x2000, 0x1000, 0x100, 0x200, 0x800, 0x400, R, L};
-    u32 up = REG16(0x130), game = wram[0x1ff00];
-    int pad = 0;
-    for (int k = 0; k < 10; k++) if (!(up >> k & 1)) pad |= as[k];
-    if (game == MENUS && (pad & Y)) pad ^= Y | B;
-    if (game == WORLD) pad = (pad & ~(A | R)) | (pad & A ? B : 0) | (pad & R ? A : 0);
-    return pad;
-}
-
 /* Buttons for the next frame, or -1 at the end of the script. */
 static int next_pad(void)
 {
@@ -70,6 +54,7 @@ int main(void)
             break;
         }
         mailbox.time[k][0] = clock_now() - t0;
+        if (control.remote != TEST && !script[0][1]) hide_control_type();
         mailbox.time[k][1] = video_show();
         /* The European console makes 50 pictures per second, the GBA 60. */
         if (rom_is_pal && control.remote != TEST && !script[0][1] && ++sixth == 5) { sixth = 0; wait_for_blank(); }

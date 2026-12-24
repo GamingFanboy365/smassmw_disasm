@@ -434,6 +434,9 @@ screens were watched while playing: how far the view moves, and where the status
 There is **no sound yet**, and it hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
 what was done for that and what is untested. In two-player games both players need the one set of buttons, which isn't made yet.
 
+When played, the file menu leaves out the control types A and B (`port/gba/controls.c`), which only make sense with the SNES
+controller's four buttons. The tests switch that off, so that they still compare the whole picture with the desktop build.
+
 ### The picture
 
 The game still writes to the SNES's video registers and memory. At the end of a frame, `port/gba/` turns what is there into
