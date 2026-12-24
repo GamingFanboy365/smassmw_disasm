@@ -492,7 +492,8 @@ static u32 code_for_sprite(u32 n, u32 *time)
 static int needs_its_time(u32 n)
 {
     u32 id = sprite_id(n);
-    return sprite_status(n) != FREE && (id == 0x1F || id == 0x29 || id == 0xA0 || id == 0xA9 || id == 0xC5 || id == 0xC6);
+    if (id == 0x29 || id == 0xA9) return sprite_status(n) == FIRST_FRAME;
+    return sprite_status(n) != FREE && (id == 0x1F || id == 0xA0 || id == 0xC5 || id == 0xC6);
 }
 
 /* Returns the slot to go on with in generated code, or -1 if all are done. */
