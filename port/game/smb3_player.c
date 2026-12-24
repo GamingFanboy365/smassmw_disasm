@@ -1,5 +1,5 @@
 /* Super Mario Bros. 3: how the player moves: walking, jumping, swimming, flying, climbing. */
-#include "smb3.h"
+#include "smb3_level.h"
 
 /* As in smb3_player_blocks.c, c->X is kept as the original leaves it. */
 
@@ -492,7 +492,7 @@ static void climb(Cpu *c)
     draw_player(c);
 }
 
-static u32 control_player(Cpu *c)
+u32 control_player(Cpu *c)
 {
     u32 block, held = buttons_held;
 
@@ -552,7 +552,7 @@ static void warn_with_sound(void)
     sound_0 = 0x41;
 }
 
-static void fill_power_meter(void)
+void fill_power_meter(void)
 {
     if (flying_time) {
         if (flying_time != 0xFF) {
@@ -576,7 +576,7 @@ static void fill_power_meter(void)
 /* ---------------------------------------------------------------- buttons */
 
 /* The game knows two layouts of the pad (in save RAM): either A and X jump and B and Y run, or B jumps and Y runs. */
-static void read_pads(void)
+void read_pads(void)
 {
     enum { A_AND_X = 0xC0 };
     for (u32 n = 0; n < 4; n++) {               /* held by player 1 and 2, new of player 1 and 2 */

@@ -1,5 +1,5 @@
 /* Super Mario Bros. 3: the screen follows the player, and the columns of blocks that come into view. */
-#include "smb3.h"
+#include "smb3_level.h"
 
 #define scrolled_x           V(0x0781)          /* by how much in this frame */
 #define scrolled_y           V(0x0780)
@@ -130,7 +130,7 @@ static void follow_y_vertical(void)
     if (vertical_level) V(0x0016) = 15;
 }
 
-static void follow_player(void)
+void follow_player(void)
 {
     enum { SCROLLS_WITH_LEVEL = 0x0B, RIGHT_LIMIT = 0xE8, LEFT_LIMIT = 0x10 };
     if (vertical_level) { follow_y_vertical(); return; }
@@ -154,7 +154,7 @@ static void follow_player(void)
 }
 
 /* A level that scrolls by itself, with the part that moves: whoever stands in it moves along. */
-static void move_with_scrolling(void)
+void move_with_scrolling(void)
 {
     int second = V(0x1A13) & 1;
     u32 by, page = 0;
@@ -176,7 +176,7 @@ static void move_with_scrolling(void)
     move_object_y(0, page | by);
 }
 
-static void shake_screen(void)
+void shake_screen(void)
 {
     u32 by = 0;
     if (V(0x1CF3)) {

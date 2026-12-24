@@ -1,5 +1,5 @@
 /* Super Mario Bros. 3: the player touches the level: walls, floors, ceilings, slopes, pipes, spikes. */
-#include "smb3.h"
+#include "smb3_level.h"
 
 /* The original leaves the last index in X, and a later routine stores it.  So some functions here
  * set c->X although they do not use it. */
@@ -278,7 +278,7 @@ static void touch_slopes(Cpu *c)
 }
 
 /* Looks at the four blocks around the player. */
-static void touch_level(Cpu *c)
+void touch_level(Cpu *c)
 {
     head_hit = 0;
     if (pipe_travel) return;
@@ -295,8 +295,9 @@ static void touch_level(Cpu *c)
 
 /* ---------------------------------------------------------------- pipes, spikes, ice, clouds, quicksand */
 
-/* Is the player about to go into a pipe? */
-static int enters_pipe(void)
+/* Is the player about to go into a pipe?  Then Y says into which kind and X in which way. */
+enum { NO_PIPE, AT_THE_SIDE, UP_OR_DOWN };
+static int enters_pipe(Cpu *c)
 {
     const u8 *way = ROM(PlayerCheckEnterPipe_Table_2);
     u32 kinds = scratch(0x0F) = ROM(PlayerCheckEnterPipe_Temp0FTable)[blocks_kind];
@@ -305,11 +306,15 @@ static int enters_pipe(void)
     if (!in_air) {                              /* into one at the side */
         block = near_block(2);
         if (((vertical_level && block == 0x9E) || block == 0xB5 || (kinds & 0x40 && block == 0xBF))
-            && buttons_held & way[(player_x & 15) >= 8])
-            return 1;
+            && buttons_held & way[(player_x & 15) >= 8]) {
+            c->X = (player_x & 15) >= 8;
+            c->Y = vertical_level && block == 0x9E ? 2 : block == 0xB5 ? 0 : 3;
+            if (!c->Y) c->Y = !V(0x1EB8);
+            return AT_THE_SIDE;
+        }
         block = near_block(0);
     } else {
-        if (!head_hit || crouching) return 0;
+        if (!head_hit || crouching) return NO_PIPE;
         way_in = 3;
         block = near_block(1);
     }
@@ -324,17 +329,20 @@ static int enters_pipe(void)
         y = 6;
         if (!(kinds & 0x80) || k >= 2) {
             k = (u8)((vertical_level ? 0x92 : 0xB4) - block);
-            if (k >= 2) return 0;
+            if (k >= 2) return NO_PIPE;
             y = 4;
         }
     }
     scratch(0) = y;
     scratch(1) = (k & 1) << 4;
-    if (!(buttons_held & way[way_in]) || pipe_travel) return 0;
+    if (!(buttons_held & way[way_in]) || pipe_travel) return NO_PIPE;
     /* The player has to stand near its middle. */
     x = player_x & 15;
     if (!((x + ROM(PlayerCheckEnterPipe_Table)[in_air || V(0x0563) ? 0 : power_up ? 1 : 2]) & 16)) x -= 16;
-    return (u8)(x + scratch(1) - 3) < 10;
+    if ((u8)(x + scratch(1) - 3) >= 10) return NO_PIPE;
+    c->X = way_in;
+    c->Y = y >> 1;
+    return UP_OR_DOWN;
 }
 
 /* Spikes and the like.  In the shoe the player only minds them at the head. */
@@ -412,9 +420,15 @@ static void sink_in_quicksand(void)
 }
 
 /* What the blocks around the player do to them.  Returns 0, with nothing but scratch bytes changed, if they enter a pipe. */
-static int feel_blocks(Cpu *c)
+int feel_blocks(Cpu *c)
 {
-    if (!(statue_time | tail_swipe | spinning_jump) && enters_pipe()) return 0;
+    int pipe = statue_time | tail_swipe | spinning_jump ? NO_PIPE : enters_pipe(c);
+    if (pipe) call_near(c, AT_SMB3_PlayerStartPipeEntry);
+    if (pipe == UP_OR_DOWN) {
+        call_far(c, AT_SMB3_SetPlayerFrontFrame);
+        draw_player(c);
+        return 1;
+    }
 
     if (!in_air && !switch_time) {              /* conveyor belts */
         u32 belt = ROM(PlayerCheckFloorEffects_Table)[blocks_kind];
@@ -423,7 +437,7 @@ static int feel_blocks(Cpu *c)
             if (way < 2) { push = ROM(PlayerCheckFloorEffects_0569Table)[way]; break; }
         }
     }
-    if (hurts()) { call_far(c, AT_SMB3_HurtPlayer); return 1; }
+    if (hurts()) { call_far(c, AT_SMB3_HurtPlayer); return 0; }
     if (plant_bites()) call_far(c, AT_SMB3_HurtPlayer);
     walk_on_ice();
     if (blocks_kind == 0) kneel();
@@ -436,10 +450,10 @@ static int feel_blocks(Cpu *c)
             call_far(c, AT_SMB3_SpawnObject35InSlot0);
         }
     }
-    return 1;
+    return 0;
 }
 
-static void swing_tail(Cpu *c)
+void swing_tail(Cpu *c)
 {
     if (tail_swipe != 9) return;
     c->Y = facing ? 0 : 2;
@@ -454,4 +468,8 @@ ROUTINE(SMB3_PlayerCheckTiles, RTS, 19543) { touch_level(c); return DONE; }
 
 ROUTINE(SMB3_PlayerSwingHitTile, RTS, 121) { swing_tail(c); return DONE; }
 
-ROUTINE(SMB3_PlayerCheckEnterPipe, RTS, 2418) { return feel_blocks(c) ? DONE : GENERATED; }
+ROUTINE(SMB3_PlayerCheckEnterPipe, RTS, 2418)
+{
+    if (feel_blocks(c)) c->S += 2;              /* the rest of the player's frame is left out */
+    return DONE;
+}

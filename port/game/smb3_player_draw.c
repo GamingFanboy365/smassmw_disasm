@@ -1,5 +1,5 @@
 /* Super Mario Bros. 3: drawing the player. */
-#include "smb3.h"
+#include "smb3_level.h"
 
 /* The player is three sprites wide and four high.  The last six are the upper half. */
 enum { ROWS = 4, COLUMNS = 3, NUM_SPRITES = 12 };
@@ -262,11 +262,15 @@ static u32 draw(Cpu *c)
     return DONE;
 }
 
-void draw_player(Cpu *c) { call_far(c, AT_SMB3_DrawPlayer); }
+void draw_player(Cpu *c)
+{
+    u32 rest = draw(c);
+    if (rest) call_far(c, rest);
+}
 
 /* ---------------------------------------------------------------- pictures for special movements */
 
-static void choose_special_picture(void)
+void choose_special_picture(void)
 {
     const u8 *carry = ROM(PlayerSetFastRunFrame_PlayerFrameTable_2);
     u32 small = power_up ? 0 : 4, speed = player_x_speed < 0x80 ? player_x_speed : (u8)-player_x_speed;
