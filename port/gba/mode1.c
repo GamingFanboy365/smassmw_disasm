@@ -254,7 +254,7 @@ COLD static void palettes(int all)
     enum { BAR_LINE = 20 };
     static u32 old_tint;
     const u16 *c = (const u16 *)ppu.cgram;
-    const LineRegs *l = line_regs(view.top + ROWS / 2);
+    const LineRegs *l = line_regs(middle_row());
     const RegSet *bar = &reg_sets[line_regs(BAR_LINE)->set];
     u32 on = tinted(l), tint = on ? l->fixed : 0, math = reg_sets[l->set].math & 0xc0, key;
     if (bar->mode & 8) on = (on & ~4u) | (on & bar->math & 4);      /* the status bar can stay as it is in the dark */
@@ -396,6 +396,7 @@ ALONE static int lines(void)
         int row = console_row(y), until[3] = {y, y, y}, next_y;
         stop = y < view.high_rows ? view.high_rows : ROWS - view.low_rows;
         if (y >= stop) stop = ROWS;
+        if (view.rows) for (int n = y + 1; n < stop; n++) if (view.rows[n] != row + n - y) stop = n;
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
         if (stop > y + place_from[l->place + 1] - row) stop = y + place_from[l->place + 1] - row;
@@ -605,7 +606,7 @@ COLD static int same_plans(u32 sprites, const int *both, u32 middle)
 COLD static void set_layers(void)
 {
     static struct Layers was;
-    int both[3] = {0, 0, 0}, middle = view.top + ROWS / 2;
+    int both[3] = {0, 0, 0}, middle = middle_row();
     u8 depth[4];
     was = layers;
     memset(seen, 0, sizeof seen);
@@ -617,6 +618,7 @@ COLD static void set_layers(void)
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
     if (view.pin_num) pin_sprites();
     if (!affine) mask_sprites(kinds_seen);
+    squeeze_sprites();
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
         if (now2 != was2 || !(was.used >> bg & 1)) memset(row_at[bg], NO_ROW, 32);

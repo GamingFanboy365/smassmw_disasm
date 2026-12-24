@@ -484,12 +484,12 @@ screens were watched while playing: how far the view moves, and where the status
 
 | Game | Picture | Frames of the game in 744 GBA frames, USA | Europe (620 needed) |
 |---|---|---:|---:|
-| Title, game selection, file menus | done | | |
+| Title, game selection, file menus | done; the titles run at 60 to 80 percent of full speed, but for *2* | | |
 | **Super Mario Bros.** | done | 744, full speed | 620, full speed |
-| **The Lost Levels** | done | 733 | 621, full speed |
+| **The Lost Levels** | done | 740 | 620, full speed |
 | **Super Mario Bros. 2** | done, small differences | 736 | 620, full speed |
-| Super Mario Bros. 3 | done, small differences | 274, **too slow** | 274, **too slow** |
-| **Super Mario World** | done, small differences | 706 | 588 |
+| Super Mario Bros. 3 | done, small differences | 273, **too slow** | 292, **too slow** |
+| **Super Mario World** | done, small differences | 691 | 580 |
 
 This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound. Other levels can be slower.
 
@@ -507,10 +507,14 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
 * **Size.** The GBA shows 240 x 160 pixels of the console's 256 x 224, unscaled: columns 8 to 247, and 160 rows that move with the
   player (`port/gba/view.c`). The status bar is lifted out and stays at the top. In *Super Mario Bros. 3* it is at the bottom, and in *2* the hearts stay in the corner. Menus, the pause box, castle texts and
   endings have fixed views in which every text line can be read. Outside of them, up to 64 rows are always out of sight.
-* **The title** is shown whole. 8 columns at each side, 12 rows at the top and 5 at the bottom are cut off, and 47 of the other 207 rows
-  are left out: the ones most like the row above. The line with the copyright keeps all of its rows. The layers skip rows by scrolling, and
-  each of the logo's sprites gets a copy of its tiles without them (`port/gba/menu.c`). `tools.port.gba_title` compares every picture of it
-  with the same rows of the desktop build: all 1,697 (USA) and 1,702 (EUR) are identical.
+* **Titles and game selection** are shown whole. 8 columns at each side and some rows at the top and bottom are cut off (on the first two games' titles
+  the row with the score, too), and of the others 20 to 51 are left out: empty ones, and those most like the row above. Small text keeps all of its
+  rows. `tools/port/pick_rows.py` chooses them from pictures of each title and its demo. The layers skip rows by scrolling, and each
+  sprite gets a copy of its tiles without them (`port/gba/squeeze.c`). When the window with the files opens, the view moves closer and shows it unscaled.
+* **The main title** just says "Super Mario All-Stars" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`). The desktop build and
+  the disassembly keep it.
+* **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of 9,100 in each region all are identical but one of
+  *World* (a frame of leftovers that the console flashes and the GBA shows black) and about 30 of *The Lost Levels* (two sprites in the other order).
 * **Layers.** The console can put single tiles of a layer in front of another layer, or behind it. The GBA can't, so its fourth layer
   shows the tiles of one layer that belong elsewhere.
 * **Line by line.** Scrolling, the sky's colours and the round windows change on every line, as on the console.

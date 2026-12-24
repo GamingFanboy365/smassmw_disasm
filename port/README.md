@@ -151,7 +151,8 @@ python3 -m tools.port.gba_scenes usa               # castles, flagpoles, endings
 
 ```bash
 python3 -m tools.port.gba_play usa --game smb2     # real buttons in real time: speed, flicker, saves
-python3 -m tools.port.gba_title usa                # the title, which is shown without some of its rows
+python3 -m tools.port.gba_title usa                # the titles and the game selection, shown without some of their rows
+python3 -m tools.port.pick_rows usa                # chooses those rows
 ```
 
 ```bash

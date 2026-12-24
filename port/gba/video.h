@@ -32,6 +32,7 @@ typedef struct {
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
 {
+    if (view.rows) return view.rows[y];
     if (y < view.high_rows) return y + view.high_from;
     if (y >= ROWS - view.low_rows) return y - (ROWS - view.low_rows) + view.low_from;
     return y + view.top;
@@ -97,6 +98,7 @@ void video_start(void);
 /* For playing, not in the tests, see controls.c. */
 int real_buttons(void);
 void hide_control_type(void);
+void shorten_title(void);
 
 /* Tiles, colours and sprites, see mode1.c. */
 extern u32 spread[256], sprite_list[128][2];
@@ -108,6 +110,8 @@ u32 tile4(const u16 *from, volatile u32 *to);
 u32 sprite_place(u32 offset);
 u32 list_sprites(void);
 void mask_sprites(u32 seen);            /* masks.c */
+void squeeze_sprites(void);             /* squeeze.c */
+static inline int middle_row(void) { return view.rows ? view.rows[ROWS / 2] : view.top + ROWS / 2; }
 void pin_sprites(void);
 
 /* The console's mode 7, see affine.c. */

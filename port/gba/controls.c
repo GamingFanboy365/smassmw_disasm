@@ -39,3 +39,12 @@ COLD void hide_control_type(void)
             vram_new[at >> 10] |= 1u << (at >> 5 & 31);
         }
 }
+
+/* The title just says "Super Mario All-Stars": the "+", which is on top of the letters, and "Super Mario World" are left out. */
+COLD void shorten_title(void)
+{
+    enum { TITLE = 0, FIRST_STEP = 5, PLUS = 0, FIRST = 56, LAST = 82, NOT_SHOWN = 0x200 };
+    if (running() != MENUS || wram[0xe0] != TITLE || wram[0xe1] < FIRST_STEP) return;
+    sprite_list[PLUS][0] = NOT_SHOWN;
+    for (int k = FIRST; k <= LAST; k++) sprite_list[k][0] = NOT_SHOWN;
+}

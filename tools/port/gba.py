@@ -11,9 +11,11 @@ The ROM image it makes contains the game: it is a build product, never committed
 """
 
 import argparse
+import contextlib
 import collections
 import concurrent.futures
 import ctypes as C
+import fcntl
 import glob
 import os
 import re
@@ -64,7 +66,7 @@ def objects(region, out, slow_cart=False):
     for f in game + hand + [os.path.join(ROOT, "port", p) for p in
                      ("core/snes.c", *(["gba/quiet.c"] if quiet else SOUND + ["gba/speaker.c"]), "gba/mix.s",
                       "gba/main.c", "gba/cart.c", "gba/video.c",
-                      "gba/mode1.c", "gba/plan.c", "gba/columns.c", "gba/masks.c", "gba/affine.c", "gba/menu.c", "gba/view.c",
+                      "gba/mode1.c", "gba/plan.c", "gba/columns.c", "gba/masks.c", "gba/squeeze.c", "gba/affine.c", "gba/menu.c", "gba/view.c",
                       "gba/controls.c", "gba/crt0.s")]:
         fast = f.endswith(("snes.c", "gba/video.c", "gba/mode1.c", "gba/cart.c"))
         o = os.path.join(out, "fast_" * fast + os.path.basename(f).rsplit(".", 1)[0] + ".o")
@@ -112,8 +114,22 @@ def tables(region, script, out):
     return obj
 
 
+@contextlib.contextmanager
+def alone(out):
+    """Tests that run at the same time share the folder: one builds, the others wait."""
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "lock"), "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        yield
+
+
 def quiet_library(region, out):
     """The desktop build with the GBA's player instead of the sound CPU, so that both answer at the same time."""
+    with alone(out):
+        return quiet_library_alone(region, out)
+
+
+def quiet_library_alone(region, out):
     lib = os.path.join(out, "libquiet.so" if quiet else "libsound.so")
     asm = os.path.join(out, "sound_data.s")
     with open(asm, "w") as fh:
@@ -217,13 +233,19 @@ def header(rom, logo=None):
 def build(region, script, logo=None, slow_cart=False):
     """Compile and link everything.  Returns the folder, the ROM image and the symbols."""
     out = os.path.join(ROOT, "build/port/gba", region)
-    os.makedirs(out, exist_ok=True)
+    with alone(out):
+        return build_alone(region, script, logo, slow_cart, out)
+
+
+def build_alone(region, script, logo, slow_cart, out):
     objs = objects(region, out, slow_cart) + [tables(region, script, out)]
-    elf, rom = os.path.join(out, "test.elf"), os.path.join(out, "test.gba")
+    name = os.path.join(out, "test" if script else "game")      # a test with a script doesn't replace the others' image
+    elf, rom, new = name + ".elf", name + ".gba", name + ".new"
     link(CC, "-mcpu=arm7tdmi", "-mthumb", "-mthumb-interwork", "-nostartfiles", "-specs=nosys.specs",
          "-Wl,--gc-sections,--no-warn-rwx-segments", "-T", "port/gba/gba.ld", "-o", elf, *objs)
-    run("arm-none-eabi-objcopy", "-O", "binary", "-R", ".ewram", elf, rom)
-    header(rom, logo)
+    run("arm-none-eabi-objcopy", "-O", "binary", "-R", ".ewram", elf, new)
+    header(new, logo)
+    os.replace(new, rom)                    # whoever reads the old one goes on with it
     names = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
     return out, rom, names, {x.split()[2]: x.split()[0] for x in names.splitlines() if len(x.split()) == 3}
 

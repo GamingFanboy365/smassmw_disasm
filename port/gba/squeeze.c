@@ -1,0 +1,75 @@
+/* Sprites on a screen that is shown without some of its rows (view.rows, see view.c).  The GBA can't leave out rows of a sprite, so
+ * each gets its own tiles without them.  Those are in the half of the sprites' video memory that the console's tiles don't need.
+ * There are 128 places, and the same tiles in the same row share one.  A new one is made where nothing is on the screen. */
+#include <string.h>
+#include "video.h"
+
+#define LARGE __attribute__((section(".ewram")))
+enum { PLACES = 128, FIRST_TILE = 512, TILES = 0x10000 };
+static struct { u32 made_from[PLACES]; u8 used[PLACES], before[PLACES], rows[ROWS], place_of[256]; } s LARGE;
+
+static u32 tile_at(u32 from, int t) { return (from + (u32)(t & 1) * 32 + (u32)(t >> 1) * 512) & 0xffff; }
+
+COLD static void make(u32 place, u32 from, int size, int top, int y, int flip)
+{
+    u32 tiles[4][8];
+    int wide = size / 8;
+    for (int t = 0; t < wide * wide; t++) tile4((const u16 *)(vram + tile_at(from, t)), tiles[t]);
+    for (int row = 0; row < size; row++) {
+        int now = y + row < ROWS ? s.rows[y + row] - top : size;
+        if (flip) now = size - 1 - now;
+        for (int x = 0; x < wide; x++)
+            VIDEO32(TILES + (place + (u32)x + (u32)(row >> 3) * 32) * 32)[row & 7] = now >= 0 && now < size ? tiles[(now >> 3) * 2 + x][now & 7] : 0;
+    }
+}
+
+COLD void squeeze_sprites(void)
+{
+    static u8 time;                             /* counts pictures */
+    static u32 running;
+    u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, any = 0, base = (frame_reg[1] & 7u) << 14;
+    if (!view.rows) { running = 0; return; }
+    if (!running || memcmp(s.rows, view.rows, ROWS)) {
+        memcpy(s.rows, view.rows, ROWS);
+        memset(s.made_from, 0, sizeof s.made_from);
+        for (int row = 0, y = 0; row < 256; row++) {
+            while (y < ROWS && s.rows[y] < row) y++;
+            s.place_of[row] = (u8)y;            /* the first row of the screen that shows this one or a later one */
+        }
+        running = 1;
+    }
+    time++;
+    for (u32 k = 0; k < 16; k++) any |= vram_new[(base >> 10 & 63) | k];
+    if (any) for (u32 n = 0; n < PLACES; n++) {     /* those made from tiles that are different now, also if no sprite shows them */
+        u32 key = s.made_from[n], from = base + ((key >> 16 & 1) << 8 | (key >> 8 & 255)) * 32;
+        if (key) for (int t = 0, num = key >> 29 & 1 ? 4 : 1; t < num; t++)
+            if (vram_new[tile_at(from, t) >> 10] >> (tile_at(from, t) >> 5 & 31) & 1) s.made_from[n] = 0;
+    }
+    for (u32 k = 0; k < 128; k++) {
+        const u8 *o = ppu.oam + (k + first) % 128 * 4;
+        u32 *to = sprite_list[k], from = base + ((o[3] & 1u) << 8 | o[2]) * 32, n = s.before[k], free = PLACES;
+        int size = 8 << (to[0] >> 30), top = o[1] < 240 ? o[1] : o[1] - 256, y = s.place_of[top < 0 ? 0 : top];
+        if ((to[0] & 0x200) || size > 16) continue;
+        if (y >= ROWS) { to[0] = 0x200; continue; }
+        u32 key = 1u << 31 | (u32)size << 25 | (u32)(o[3] & 0x81) << 16 | (u32)o[2] << 8 | o[1];
+        if (s.made_from[n] != key) for (n = 0; n < PLACES && s.made_from[n] != key; n++) ;
+        u32 tile;
+        if (n == PLACES) {
+            for (u32 m = 0; m < PLACES; m++) {
+                if (!s.made_from[m] || (u8)(time - s.used[m]) > 2) free = m;
+                if (free == m && (u8)(time - s.used[m]) > 2) break;
+            }
+            if (free == PLACES) { to[0] = 0x200; continue; }
+            n = free;
+        }
+        tile = FIRST_TILE + (n >> 4) * 64 + (n & 15) * 2;
+        if (s.made_from[n] != key) {
+            make(tile, from, size, top, y, o[3] >> 7);
+            s.made_from[n] = key;
+        }
+        s.used[n] = time;
+        s.before[k] = (u8)n;
+        to[0] = (to[0] & ~(255u | 1u << 29)) | (u32)y;
+        to[1] = (to[1] & ~0x3ffu) | tile;
+    }
+}
