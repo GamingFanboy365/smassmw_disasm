@@ -534,7 +534,9 @@ u32 control_player(Cpu *c)
     check_water(c);
     facing &= 0x7F;
     check_doors(c);
-    if (!swimming && !carrying && !in_shoe && block == CLIMBABLE
+    /* The original looks at the block's number again here; drawing a splash has put something else there, so
+     * nobody grabs a vine in the frame in which he leaves the water. */
+    if (!swimming && !carrying && !in_shoe && scratch(0) == CLIMBABLE
         && (climbing || buttons_held & UP || (buttons_held & DOWN && in_air))) {
         climb(c);
         return DONE;
