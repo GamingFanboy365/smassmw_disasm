@@ -512,7 +512,8 @@ static int run_sprites(u32 *time)
         this_sprite = (u8)n;
         *time += smw_run_sprite_timers((u32)n) + 160;
         code = code_for_sprite((u32)n, time);
-        if (code) sprite_code(code, (u32)n);
+        if (code == AT_SMW_RunSpriteMainBank33 && smw_run_bank_33((u32)n, time)) *time += 96;
+        else if (code) sprite_code(code, (u32)n);
     }
     if (!V(0x18DF)) riding_yoshi = V(0x188B) = 0;
     *time += 232;

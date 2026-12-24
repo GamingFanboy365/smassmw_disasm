@@ -210,6 +210,8 @@ void smw_move_extended(u32 n);
 void smw_side_of_player(u32 distance, u32 to);
 void smw_turn_point(void);
 void smw_draw_wheel_rider(u32 n);
+/* smw_sprites_3.c */
+int smw_run_bank_33(u32 n, u32 *time);
 /* smw_ghosts.c */
 int smw_stands_on(u32 n);
 /* smw_boss_rooms.c */

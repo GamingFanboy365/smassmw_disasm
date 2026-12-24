@@ -674,29 +674,39 @@ static void draw_small_dinosaur(u32 n)
 }
 
 /* ---------------------------------------------------------------- the original's long list of comparisons for bank $33 */
-static const struct { u8 id; u32 code; } B33[] = {
-    {0xC8, AT_SMW_SprMain_C8}, {0xC7, AT_SMW_SprMain_C7}, {0x51, AT_SMW_SprMain_51}, {0x1B, AT_SMW_SprMain_1B},
-    {0xC6, 0}, {0x7A, AT_SMW_SprMain_7A}, {0x7C, AT_SMW_SprMain_7C}, {0xC5, 0}, {0xC4, AT_SMW_SprMain_C4},
-    {0xC2, AT_SMW_SprMain_C2}, {0xC3, AT_SMW_SprMain_C3}, {0xC1, AT_SMW_SprMain_C1}, {0xC0, AT_SMW_SprMain_C0},
-    {0xBF, AT_SMW_SprMain_BF}, {0xBE, AT_SMW_SprMain_BE}, {0xBD, AT_SMW_SprMain_BD}, {0xBC, AT_SMW_SprMain_BC},
-    {0xB8, AT_SMW_SprMain_B7}, {0xB7, AT_SMW_SprMain_B7}, {0xB9, AT_SMW_SprMain_B9}, {0xBA, AT_SMW_SprMain_BA},
-    {0xBB, AT_SMW_SprMain_BB}, {0xB3, AT_SMW_SprMain_B3}, {0xB2, AT_SMW_SprMain_B2}, {0xAE, AT_SMW_SprMain_AE},
-    {0xB6, AT_SMW_SprMain_B6}, {0xB0, AT_SMW_SprMain_B0}, {0xB1, AT_SMW_SprMain_B1}, {0xAC, AT_SMW_SprMain_AC},
-    {0xAD, AT_SMW_SprMain_AC}, {0xAB, AT_SMW_SprMain_AB}, {0xAA, AT_SMW_SprMain_AA}, {0xA9, AT_SMW_SprMain_A9},
-    {0xA8, AT_SMW_SprMain_A8}, {0xA1, AT_SMW_SprMain_A1}, {0xA2, AT_SMW_SprMain_A2},
+static const struct { u32 code, place; } B33[] = {      /* the place in that list costs time */
+    [0xC8] = {AT_SMW_SprMain_C8, 0}, [0xC7] = {AT_SMW_SprMain_C7, 1}, [0x51] = {AT_SMW_SprMain_51, 2},
+    [0x1B] = {AT_SMW_SprMain_1B, 3}, [0x7A] = {AT_SMW_SprMain_7A, 5}, [0x7C] = {AT_SMW_SprMain_7C, 6},
+    [0xC4] = {AT_SMW_SprMain_C4, 8}, [0xC2] = {AT_SMW_SprMain_C2, 9}, [0xC3] = {AT_SMW_SprMain_C3, 10},
+    [0xC1] = {AT_SMW_SprMain_C1, 11}, [0xC0] = {AT_SMW_SprMain_C0, 12}, [0xBF] = {AT_SMW_SprMain_BF, 13},
+    [0xBE] = {AT_SMW_SprMain_BE, 14}, [0xBD] = {AT_SMW_SprMain_BD, 15}, [0xBC] = {AT_SMW_SprMain_BC, 16},
+    [0xB8] = {AT_SMW_SprMain_B7, 17}, [0xB7] = {AT_SMW_SprMain_B7, 18}, [0xB9] = {AT_SMW_SprMain_B9, 19},
+    [0xBA] = {AT_SMW_SprMain_BA, 20}, [0xBB] = {AT_SMW_SprMain_BB, 21}, [0xB3] = {AT_SMW_SprMain_B3, 22},
+    [0xB2] = {AT_SMW_SprMain_B2, 23}, [0xAE] = {AT_SMW_SprMain_AE, 24}, [0xB6] = {AT_SMW_SprMain_B6, 25},
+    [0xB0] = {AT_SMW_SprMain_B0, 26}, [0xB1] = {AT_SMW_SprMain_B1, 27}, [0xAC] = {AT_SMW_SprMain_AC, 28},
+    [0xAD] = {AT_SMW_SprMain_AC, 29}, [0xAB] = {AT_SMW_SprMain_AB, 30}, [0xAA] = {AT_SMW_SprMain_AA, 31},
+    [0xA9] = {AT_SMW_SprMain_A9, 32}, [0xA8] = {AT_SMW_SprMain_A8, 33}, [0xA1] = {AT_SMW_SprMain_A1, 34},
+    [0xA2] = {AT_SMW_SprMain_A2, 35},
 };
-enum { B33_SPRITES = sizeof B33 / sizeof B33[0] };
+
+/* Returns 0 if the sprite needs its exact time and has to be run by the original. */
+int smw_run_bank_33(u32 n, u32 *time)
+{
+    u32 id = sprite_id(n), bank = cpu.DB;
+    if (id >= sizeof B33 / sizeof B33[0] || !B33[id].code) return 0;
+    *time += 252 + 38 * B33[id].place;
+    cpu.DB = 0x330000;
+    sprite_code(B33[id].code, n);
+    cpu.DB = bank;
+    return 1;
+}
 
 /* ================================================================ glue */
 ROUTINE(SMW_RunSpriteMainB33, RTL, 0)
 {
-    u32 i, n = c->X, bank = c->DB;
-    for (i = 0; i < B33_SPRITES && B33[i].id != sprite_id(n); i++) { }
-    if (i == B33_SPRITES || !B33[i].code) return GENERATED;     /* those that need their exact time */
-    spend_time(c, 252 + 38 * i);
-    c->DB = 0x330000;
-    sprite_code(B33[i].code, n);
-    c->DB = bank;
+    u32 time = 0;
+    if (!smw_run_bank_33(c->X, &time)) return GENERATED;
+    spend_time(c, time);
     return DONE;
 }
 
