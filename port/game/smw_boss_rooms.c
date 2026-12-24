@@ -277,6 +277,7 @@ static void draw_reznor(u32 n)
 {
     u32 side = sprite_direction(n);
     sprite_frame(n) = 0;
+    last_y = sprite_turning(n);
     if (sprite_turning(n)) {
         if (sprite_turning(n) >= 5) sprite_direction(n) = (u8)side ^ 1;
         sprite_frame(n) = 2;
