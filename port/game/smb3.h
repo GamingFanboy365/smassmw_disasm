@@ -6,6 +6,8 @@
 /* A table of the cartridge by its name in the disassembly, as an array of bytes. */
 static inline const u8 *in_rom(u32 a) { return cart_rom + ((a >> 1 & 0x3f8000) | (a & 0x7fff)); }
 #define ROM(name)            in_rom(AT_SMB3_##name)
+/* The same for an address that can also be in work RAM. */
+static inline const u8 *in_memory(u32 a) { return (a >> 17) == 0x3F ? &wram[a & 0x1ffff] : in_rom(a); }
 /* Entry n of a table of two-byte numbers. */
 static inline u32 rom_word(const u8 *t, u32 n) { return t[2 * n] | (u32)t[2 * n + 1] << 8; }
 
