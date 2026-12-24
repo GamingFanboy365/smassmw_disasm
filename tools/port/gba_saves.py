@@ -23,7 +23,7 @@ WORLD = 4
 PROGRESS = ((0x075F, lambda n: n + 1), (0x075F, lambda n: n + 1), (0x04E8, lambda n: 3 * n + 3), (0x0727, lambda n: n + 1),
             (0x1F2E, lambda n: n + 11))
 WAYS = (((START, 500),), ((START, 500),), ((START, 200), (START, 1200)), ((START, 400), (START, 900)), ())
-TO_A_LEVEL = {3: ((RIGHT, 100), (UP, 100), (A, 700))}
+TO_A_LEVEL = {3: ((RIGHT, 100), (UP, 100), (A, 340))}       # not longer: a Goomba comes
 SHELL = 16                                                  # the menu's own bytes, with the last choice
 WORLD_SIZE, WORLD_COPY = 0x8F, 0x23C
 
@@ -120,7 +120,8 @@ class Cartridge(Player):
         self.tap(START, 60)
         self.tap(DOWN, 30)
         self.tap(DOWN, 30)
-        self.tap(START, 250)                                # save and quit
+        self.tap(START, 60)                                 # save and quit
+        self.until(lambda: not self.ram(0x1FF00), 1000)
 
 
 def changes(where, before, after):

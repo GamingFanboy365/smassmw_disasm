@@ -24,18 +24,19 @@ the build flags.
 
 ## Tests
 
-The first four play the same 2,400 frames, from power-on into World 1-1 of *Super Mario Bros.*
+`python3 -m tools.port.gba_start usa` runs the first five, in both regions with the same results. Four of them play the same
+2,400 frames, from power-on into World 1-1 of *Super Mario Bros.*
 
 | Test | Result |
 |---|---|
+| Header, save marker, size and fast memory of the finished file | correct, apart from the logo, which is left out unless you supply it; 32 bytes (EUR) and 36 (USA) of fast memory are left below the limit |
 | Clean start | runs; with sound, the stack reaches 1,044 bytes deep, and 1,608 bytes above the program were never touched |
-| Memory and registers full of garbage at the start | same work RAM at the end. The pictures differ from a clean start only in one line that mGBA keeps showing during the first black frames |
+| Memory full of garbage at the start, with running DMAs, timers, interrupts and sound | same work RAM at the end. The pictures are the same, some one frame earlier or later, except for one line that mGBA keeps showing during the first black frames |
 | Select held at power-on | slow setting; same pictures and work RAM |
 | Cartridge that fails the speed test (`--slow-cart`) | slow setting; same pictures and work RAM |
-| Header and save marker of the finished file | correct, apart from the logo, which is left out unless you supply it |
-| Real buttons instead of a script | menus and World 1-1 play |
+| Real buttons instead of a script (`tools.port.gba_play`, also `--menus` and `--two`) | menus, pause menus, two players taking turns and the first level of all five games play |
 | Files A to D of all five games on one cartridge, 20 in all (`tools.port.gba_saves`, both regions) | each is saved through its game's own menu, is still there after switching off and on, and goes on where it was saved; saving or erasing one leaves the other 19 as they were |
-| Every picture on the screen, in real time (`tools.port.gba_play`) | no flicker in the first levels of all five games (USA) and of the first three (EUR), about 4,700 to 11,500 pictures each |
+| Every picture on the screen, in real time (`tools.port.gba_play`) | no flicker in the first levels of all five games in both regions, about 4,900 to 11,600 pictures each (only a player who was hit blinks, as in the original) |
 | A new save chip, and two full of garbage | starts normally, with 20 new files |
 | VBA-M; an emulator with the real BIOS | not tested |
 | Other compiler versions than arm-none-eabi-gcc 13.2.1 | not tested |
