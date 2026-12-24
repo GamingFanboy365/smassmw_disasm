@@ -23,8 +23,18 @@ typedef struct {
     int left;               /* first column */
     int bar_rows, bar_from; /* the status bar: this many rows at the top edge show BG3 from row bar_from */
     int low_rows, low_from; /* a status bar at the bottom edge: this many rows show everything from row low_from */
+    int high_rows, high_from;   /* the same at the top edge */
+    /* Sprites that stay with a status bar: pin_num from number pin_first, if they are above row pin_above.
+     * Their row on the screen is pin_up less than on the console. */
+    int pin_first, pin_num, pin_above, pin_up;
 } View;
 extern View view;
+static inline int console_row(int y)    /* what row y of the screen shows */
+{
+    if (y < view.high_rows) return y + view.high_from;
+    if (y >= ROWS - view.low_rows) return y - (ROWS - view.low_rows) + view.low_from;
+    return y + view.top;
+}
 void choose_view(void);
 /* For tests: a fixed view without status bar. */
 extern volatile struct { u32 on, top; } test_view;
@@ -95,6 +105,7 @@ u32 tile4(const u16 *from, volatile u32 *to);
 u32 sprite_place(u32 offset);
 u32 list_sprites(void);
 void mask_sprites(u32 seen);            /* masks.c */
+void pin_sprites(void);
 
 /* What goes to video memory, converted before the vertical blank. */
 enum { ROOM = 5120 };                   /* words */

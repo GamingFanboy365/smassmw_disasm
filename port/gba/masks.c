@@ -34,3 +34,19 @@ COLD void mask_sprites(u32 seen)
         }
     }
 }
+
+/* Sprites that belong to a status bar which is at another place on the screen. */
+COLD void pin_sprites(void)
+{
+    static const u8 sizes[8][2] = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}, {2, 3}, {2, 2}};
+    u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0;
+    for (u32 n = (u32)view.pin_first; n < (u32)(view.pin_first + view.pin_num); n++) {
+        const u8 *o = ppu.oam + n * 4;
+        if (o[1] >= view.pin_above) continue;
+        u32 high = (u32)ppu.oam[0x200 + n / 4] >> (n & 3) * 2, *to = sprite_list[(n - first) & 127], v = o[3];
+        int y = o[1] - view.pin_up, x = o[0] - (int)(high & 1) * 256 - view.left;
+        if (x >= COLUMNS || x <= -64) { to[0] = 0x200; continue; }
+        to[0] = (u32)(y & 255) | ((u32)(x & 511) | (v >> 6) << 12 | (u32)sizes[frame_reg[1] >> 5][high >> 1 & 1] << 14) << 16;
+        to[1] = (u32)(o[2] >> 4) << 5 | (v & 1) << 4 | (o[2] & 15) | (u32)sprite_depth[v >> 4 & 3] << 10 | (v >> 1 & 7) << 12;
+    }
+}

@@ -309,9 +309,10 @@ ALONE static void look_at_rows(int *both)
 {
     for (int y = view.bar_rows; ; y += 8) {
         if (y >= ROWS) y = ROWS - 1;
-        const LineRegs *l = line_regs(y + view.top);
+        int row = console_row(y);
+        const LineRegs *l = line_regs(row);
         for (int bg = 0; bg < 3; bg++) {
-            u32 k = kinds_in_row(bg, map_row(bg, (u32)(y + view.top + 1 + l->v[bg])), l->h[bg]);
+            u32 k = kinds_in_row(bg, map_row(bg, (u32)(row + 1 + l->v[bg])), l->h[bg]);
             seen[bg] |= (u8)k;
             both[bg] += k == 3;
         }
@@ -387,9 +388,9 @@ ALONE static int lines(void)
     }
     /* Groups of lines in which only the colour and the windows change. */
     for (int y = 0; y < ROWS; y = stop) {
-        int row = y + view.top, low = ROWS - view.low_rows, until[3] = {y, y, y}, next_y;
-        stop = low;
-        if (y >= low) { row = view.low_from + y - low; stop = ROWS; }
+        int row = console_row(y), until[3] = {y, y, y}, next_y;
+        stop = y < view.high_rows ? view.high_rows : ROWS - view.low_rows;
+        if (y >= stop) stop = ROWS;
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
         if (stop > y + place_from[l->place + 1] - row) stop = y + place_from[l->place + 1] - row;
@@ -503,10 +504,11 @@ COLD static void water(void)
     for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds && !plans[k].unused) wet |= 1u << k;
     if (!wet) return;
     made[next - line_tables].mark = 0;
-    for (int y = 0; y < ROWS - view.low_rows; y++) {
-        const LineRegs *l = line_regs(y + view.top);
+    for (int y = 0; y < ROWS; y++) {
+        int row = console_row(y);
+        const LineRegs *l = line_regs(row);
         if (!(wet >> l->set & 1)) continue;
-        u32 line = (u32)(y + view.top) + 1 + l->v[2], x = ((u32)l->h[2] + (u32)view.left) >> 3, dot = 0;
+        u32 line = (u32)row + 1 + l->v[2], x = ((u32)l->h[2] + (u32)view.left) >> 3, dot = 0;
         for (u32 n = 0; n < 4 && !dot; n++) {
             u32 row = map_row(2, line), column = (x + n * 7) & (at.wide & 4 ? 63 : 31);
             u32 t = map[(row & 31) * 32 + (column & 31) + (column & 32) * 32 + ((row & 32) << (at.wide & 4 ? 6 : 5))];
@@ -600,6 +602,7 @@ COLD static void set_layers(void)
     u32 kinds_seen = list_sprites();
     if (!same_plans(kinds_seen, both, line_regs(middle)->set)) make_plans(kinds_seen, seen, both, line_regs(middle)->set);
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
+    if (view.pin_num) pin_sprites();
     mask_sprites(kinds_seen);
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
