@@ -60,7 +60,9 @@ COLD static u32 find_set(void)
 {
     const u8 *reg = ppu.reg;
     RegSet s __attribute__((aligned(4))) = {(u8)(reg[5] | (reg[0] & 0x80)), {reg[0x23], reg[0x24], reg[0x25]}, {reg[0x2a], reg[0x2b]},
-                reg[0x2c], reg[0x2d], reg[0x2e], reg[0x2f], reg[0x30], reg[0x31]};
+                reg[0x2c], reg[0x2d], reg[0x2e], reg[0x2f], reg[0x30], reg[0x31],
+                reg[0] & 15, {0}};
+    if (!s.bright) s.mode |= 0x80;
     u32 n = num_sets;
     while (n--) if (same_words(&s, &reg_sets[n], sizeof s)) return n;
     n = num_sets < SETS ? num_sets++ : SETS - 1;
@@ -325,6 +327,7 @@ COLD u32 video_show(void)
     u32 bright = frame_reg[0] & 15, t = clock_now(), work;
     int new_light, done = 0, mode = frame_reg[5] & 7;
     if (frame_reg[0] & 0x80) bright = 0;
+    if (mode == 1 || mode == 2) bright = picture_light();
     if ((new_light = bright != lit)) {
         lit = bright;
         for (u32 k = 0; k < 32; k++) light[k] = (u8)((k * bright + 7) / 15);

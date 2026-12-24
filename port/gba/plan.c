@@ -68,6 +68,42 @@ static u32 covered(u32 use, u32 logic, u32 w1, u32 w2)
     return logic == 0 ? w1 | w2 : logic == 1 ? w1 & w2 : logic == 2 ? w1 ^ w2 : !(w1 ^ w2);
 }
 
+/* The main screen's layers that are mixed with the sub screen. */
+static u32 mixed_layers(const RegSet *r) { return r->select & 2 && !(r->math & 0x80) ? r->main & r->math & 31 : 0; }
+
+/* Whether window 1 leaves out a part of the screen in one of the lines with this set. */
+static int window_closes(u32 set)
+{
+    for (u32 k = 0; ; k++) {
+        const LineRegs *l = &kept[k];
+        if (l->set == set && (l->left > view.left || l->right < view.left + COLUMNS - 1)) return 1;
+        if (kept_from[k + 1] >= 224) return 0;
+    }
+}
+
+/* The brightest part's.  But a darker part in which layers are mixed can't get its brightness in another way. */
+COLD u32 picture_light(void)
+{
+    u32 most = 0, mixed = 0;
+    for (u32 k = 0; k < num_sets; k++) {
+        const RegSet *r = &reg_sets[k];
+        if (r->mode & 0x80) continue;
+        if (r->bright > most) most = r->bright;
+        if (r->bright > mixed && mixed_layers(r) && !window_closes(k)) mixed = r->bright;
+    }
+    return mixed ? mixed : most;
+}
+
+/* BG3 at half its brightness, with a fixed colour that water() in mode1.c has to correct. */
+int is_water(const RegSet *r)
+{
+    if ((r->math & 0xe4) != 0x64 || !(mixed_layers(r) & 4) || (only_sub(r) & 31)) return 0;
+    for (u32 k = 0; ; k++) {
+        if (kept[k].set == r - reg_sets && kept[k].fixed) return 1;
+        if (kept_from[k + 1] >= 224) return 0;
+    }
+}
+
 static void make_plan(Plan *p, const RegSet *r)
 {
     static const u8 region[4] = {0, 1, 2, 3};   /* never, outside, inside, always */
@@ -93,24 +129,31 @@ static void make_plan(Plan *p, const RegSet *r)
     }
     p->blend = p->amounts = p->fade = 0;
     u32 first = 0, second = 0, dark = !*(u16 *)ppu.cgram, dim = (r->math & 0x20) && (half || !dark);
-    u32 mixed = r->select & 2 && !(r->math & 0x80) ? r->main & r->math : 0;    /* with the sub screen */
+    u32 mixed = mixed_layers(r), closing = p->adds != 7 && p->adds && (r->math & 0x20) && dark && !(r->mode & 0x80);
     for (int k = 0; k < 3; k++) if ((mixed | (dim ? behind : 0)) >> k & 1) first |= on_gba[k];
-    if (first || (mixed & 16)) {        /* the GBA mixes a layer with what is directly behind it */
+    if (closing && (first || mixed)) closing = (u32)window_closes((u32)(r - reg_sets));
+    if (!closing && (first || (mixed & 16))) {        /* the GBA mixes a layer with what is directly behind it */
         for (int k = 0; k < 5; k++) if (r->sub >> k & 1) second |= on_gba[k];
-        if (!half || (dim && behind)) second |= 0x20;
+        if (!half || (dim && behind) || is_water(r)) second |= 0x20;
         p->blend = (u16)(first | 0x40 | second << 8);
         p->amounts = half ? 0x0808 : 0x1010;
         /* A layer at half its brightness, over a backdrop that shows the fixed colour where the layer has a hole.
          * Sprites that are mixed are so in every mode of the GBA's effects. */
         if (half && dark && dim && behind) {
             p->amounts = 8;
-            if (mixed) { p->blend = (u16)(first | 0xc0 | (second & ~0x20u) << 8); p->amounts = 0x0808; p->fade = 8; }
+            if (mixed & ~16u) { p->amounts = 0x0808; p->adds = 0; }
+            else if (mixed) { p->blend = (u16)(first | 0xc0 | (second & ~0x20u) << 8); p->amounts = 0x0808; p->fade = 8; }
         }
-    } else if (p->adds != 7 && p->adds && (r->math & 0x20) && dark && !(r->mode & 0x80)) {
+    } else if (closing) {
         /* The backdrop has the fixed colour only in some places: make it black in the others. */
         p->blend = 0xe0;
         p->fade = 16;
         for (int place = 0; place < 3; place++) p->show[place] ^= 0x20;
+    }
+    if (r->bright < lit && (!closing || (p->show[2] & 31)) && !(r->mode & 0x80)) {
+        p->blend = 0xff;
+        p->fade = (u16)(16 - (16 * r->bright + lit / 2) / lit);
+        for (int place = 0; place < 3; place++) p->show[place] |= 0x20;
     }
 }
 

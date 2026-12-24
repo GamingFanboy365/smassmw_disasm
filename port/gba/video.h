@@ -58,6 +58,7 @@ typedef struct {
     u8 logic[2];            /* $212A, $212B: how two windows are combined */
     u8 main, sub, main_windows, sub_windows;    /* $212C-$212F */
     u8 select, math;        /* $2130, $2131 */
+    u8 bright, unused[3];   /* 0 to 15 */
 } RegSet;
 enum { SETS = 8 };
 extern RegSet reg_sets[SETS];
@@ -104,7 +105,7 @@ void map_piece(int bg, const u32 *from, u32 to);        /* 16 entries of a map *
 typedef struct {
     u8 depth[3][2];         /* priority for BG1 to BG3, for tiles with and without the console's priority */
     u8 adds;                /* the fixed colour is added to the backdrop: bit 0 inside window 1, 1 only in window 2, 2 outside */
-    u8 unused;
+    u8 unused;              /* the screen is off */
     u16 show[3];            /* what is seen in these three places, as the GBA's windows want to know it */
     u16 blend, amounts, fade;
 } Plan;
@@ -117,6 +118,8 @@ extern struct Layers {
     u8 used, split;         /* the console's layers that are in use, that are in two halves */
 } layers;
 void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle);
+int is_water(const RegSet *r);
+u32 picture_light(void);                /* the brightness for the colours; darker parts get it from their plan */
 
 extern u8 light[32];                    /* a colour component at the picture's brightness */
 extern u32 lit;

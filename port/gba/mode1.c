@@ -449,6 +449,30 @@ ALONE static int lines(void)
     return 1;
 }
 
+/* Where BG3 is mixed half and half but only the fixed colour is behind it, the console adds this colour without halving:
+ * the water in Super Mario Bros. 3.  With a backdrop of twice the fixed colour plus the water's, half of the sum is right.
+ * The water has nearly one colour in a line, so its first dot is good enough.  Lines without water keep the fixed colour. */
+COLD static void water(void)
+{
+    const u16 *c = (const u16 *)ppu.cgram, *map = (const u16 *)(vram + at.map[2]);
+    u32 wet = 0;
+    for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds) wet |= 1u << k;
+    if (!wet) return;
+    for (int y = 0; y < ROWS - view.low_rows; y++) {
+        const LineRegs *l = line_regs(y + view.top);
+        if (!(wet >> l->set & 1)) continue;
+        u32 line = (u32)(y + view.top) + 1 + l->v[2], x = ((u32)l->h[2] + (u32)view.left) >> 3, dot = 0;
+        for (u32 n = 0; n < 4 && !dot; n++) {
+            u32 row = map_row(2, line), column = (x + n * 7) & (at.wide & 4 ? 63 : 31);
+            u32 t = map[(row & 31) * 32 + (column & 31) + (column & 32) * 32 + ((row & 32) << (at.wide & 4 ? 6 : 5))];
+            u32 b = *(const u16 *)(vram + ((at.tiles3 + (t & 0x3ff) * 16 + (t & 0x8000 ? ~line & 7 : line & 7) * 2) & 0xfffe));
+            dot = (b >> 3 & 1) | (b >> 10 & 2);
+            if (dot) dot += t >> 8 & 0x1c;
+        }
+        if (dot) next->backdrop[y] = (u16)dim_colour(mix_colours(mix_colours(l->fixed, l->fixed, 0), c[dot], 0));
+    }
+}
+
 /* The tables being sent.  The DMA doesn't go back to their start by itself, so on_blank() does it for each picture:
  * the game may need more than one to be ready with the next. */
 static struct { const u16 *from; u32 to; int words; } sent[4];
@@ -539,6 +563,7 @@ COLD int prepare_mode1(int new_light)
     palettes(new_light);
     if (wide == 2) wide = 0;
     if (!lines()) lines();
+    water();
     new_map_pieces();
     return 1;
 }
