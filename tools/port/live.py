@@ -117,6 +117,9 @@ def game(p):
     return max(b for b in STARTS if b <= p >> 15)
 
 
+# Super Mario World builds a routine in work RAM (port/core/snes.c, run_ram_code): what it reads, by its two entries.
+RAM_CODE = {0x7F8000: 0, 0x7F812E: BITS["A"]}
+
 PUSH = {"PHA": "A", "PHX": "X", "PHY": "Y"}
 PULL = {"PLA": "A", "PLX": "X", "PLY": "Y"}
 
@@ -134,7 +137,9 @@ def pull_for(insns, p):
             if top[1:] and top[2] != i.mnem[2] and not (top in PUSH and i.mnem in PULL):
                 return None
             if not stack:
-                return q if i.mnem in PULL else None
+                return q if i.mnem in PULL or i.mnem == "PLP" == insns[p].mnem.replace("PH", "PL") else None
+        elif i.mnem == "JMP" and i.mode == "abs" and insns[p].mnem == "PHP":
+            pass                                # around another way to the same end
         elif i.mnem in ("RTS", "RTL", "RTI", "BRL", "JMP", "JML", "TCS", "TXS", "TSC", "TSX") \
                 or (i.mode or "").startswith("sr"):
             return None
@@ -196,9 +201,9 @@ def after_return(insns, tables, bodies, saves=()):
     pairs = {}
     effects = {p: effect(i) for p, i in insns.items()}
     for p, i in insns.items():
-        if i.mnem in PUSH:
+        if i.mnem in PUSH or i.mnem == "PHP":
             q = pull_for(insns, p)
-            if q is not None and insns[q].m == i.m and insns[q].x == i.x:
+            if q is not None and (i.mnem == "PHP" or insns[q].m == i.m and insns[q].x == i.x):
                 pairs[p] = q
                 effects[p] = 0, 0
     for h in saves:
@@ -206,6 +211,10 @@ def after_return(insns, tables, bodies, saves=()):
             if insns[p].mnem in ("PHX", "PHY"):
                 effects[p] = 0, 0
     order = sorted(insns, reverse=True)
+    # Ends that take the return address off the stack first: they go back to the caller's caller.
+    skips = {p for p, i in insns.items() if i.mnem == "RTS" and p - 2 not in pairs.values() and p - 1 not in pairs.values()
+             and all(q in insns and insns[q].mnem == "PLA" and insns[q].m for q in (p - 1, p - 2))}
+    callers = {h: {g for q in sites[h] for g in owners.get(q, ())} for p in skips for h in owners[p]}
 
     def before(p, live, at_return):
         """What is needed before the instruction at p, from what is needed after it."""
@@ -223,10 +232,14 @@ def after_return(insns, tables, bodies, saves=()):
         elif p in calls:
             targets, back = calls[p]
             v = 0 if targets else ALL
+            if i.operand in RAM_CODE and back:
+                v = RAM_CODE[i.operand] | live.get(p + i.size, 0)
             for t in targets:
                 # what the routine itself reads, and what it leaves alone and is read later
                 v |= reads[t] | (keeps[t] & live.get(p + i.size, 0)) if back else live[t]
             if not back:
+                if game(p) == 0x30:
+                    v &= ~(BITS["B"] | BITS["C"])       # SMW_JumpEngine: 16-bit A, ASL of a small number
                 v |= BITS["A"]                  # the number of the table entry
         else:
             v = 0
@@ -239,6 +252,8 @@ def after_return(insns, tables, bodies, saves=()):
         if p in pairs:                          # saved, then taken back: needed if needed there
             q = pairs[p]
             later = live.get(q + insns[q].size, 0)
+            if i.mnem == "PHP":
+                return v | later & (FLAGS & ~BITS["V"])
             if later & (BITS[PULL[insns[q].mnem]] | NZ):
                 v |= BITS[PUSH[i.mnem]]
             if i.mnem == "PHA" and not i.m:
@@ -252,7 +267,7 @@ def after_return(insns, tables, bodies, saves=()):
     while changed:
         changed = False
         for p in order:
-            v, w = before(p, reads, lambda p: 0), before(p, keeps, lambda p: ALL)
+            v, w = before(p, reads, lambda p: 0), before(p, keeps, lambda p: 0 if p in skips else ALL)
             if v != reads[p] or w != keeps[p]:
                 reads[p], keeps[p] = v, w
                 changed = True
@@ -264,7 +279,8 @@ def after_return(insns, tables, bodies, saves=()):
     def callers_need(p):
         v = 0
         for h in owners[p]:
-            v |= out[h]
+            for g in callers[h] if p in skips else (h,):
+                v |= out[g]
         return v
 
     changed = True

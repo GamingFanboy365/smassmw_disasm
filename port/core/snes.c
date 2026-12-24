@@ -197,8 +197,19 @@ static __attribute__((noinline)) u32 bbus_read(u32 r)
     return open_bus;
 }
 
+#ifndef PORT_GBA
+/* The checker of hand-written routines (below) compares what is written to the picture's memory by a sum of it. */
+struct Sum { u32 bytes, sum; };
+static struct Sum picture_sum;
+static int summing;                             /* 1: writes count, 2: and are not done */
+static void sum_up(u32 v) { picture_sum.bytes++; picture_sum.sum = picture_sum.sum * 0x01000193 + v + 1; }
+#endif
+
 static void bbus_write(u32 r, u32 v)
 {
+#ifndef PORT_GBA
+    if (summing && (r & ~1u) == 0x18) sum_up(v);
+#endif
     if (r < 0x40) {
         if (r == 0x33) plain_until = 0;         /* may move the vertical blank */
         render_due();
@@ -588,6 +599,12 @@ int hand_check;
 /* The checker runs the generated form of routines that ask the sound chip through sound_reply(). */
 #define ASKS_SOUND(off) (hand_check && (off) >= 0x2140 && (off) < 0x2144)
 
+/* Hardware whose answer depends on the time; multiplying and dividing doesn't, and nothing is at the other addresses. */
+static inline int needs_time(u32 off)
+{
+    return (off & 0xff00) == 0x2100 || ((off & 0xfc00) == 0x4000 && !(off >= 0x4202 && off < 0x4207) && !(off >= 0x4214 && off < 0x4218));
+}
+
 COLD static void hardware_while_calling(u32 a)
 {
     if (!failed) fail("code called by hand-written code used $%04X", a);
@@ -603,7 +620,7 @@ u32 mem_read(u32 a)
         v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
-        else if (calling && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
+        else if (calling && needs_time(off) && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
         else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
         else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
         else v = open_bus;
@@ -620,7 +637,7 @@ void mem_write(u32 a, u32 v)
     else if (off >= 0x8000) return;
     else if (bank < 0x40) {
         if (off < 0x2000) wram[off] = (u8)v;
-        else if (calling) hardware_while_calling(off);
+        else if (calling && needs_time(off)) hardware_while_calling(off);
         else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
         else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
     } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
@@ -872,6 +889,14 @@ struct HandReport {
     u64 cycles;                          /* taken by the generated code */
 } hand_report[65536];
 u32 hand_frame;
+/* For long tests: check the first `hand_sample` calls of each routine, then one in 16.  0: every call. */
+u32 hand_sample;
+static u32 hand_seen[65536];
+static int skipped(const Routine *r)
+{
+    u32 n = hand_seen[r - routines]++;
+    return hand_sample && hand_check == 1 && n >= hand_sample && n % 16;
+}
 
 static u32 register_bits(const Cpu *a, const Cpu *b)
 {
@@ -912,6 +937,9 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
     c->pc = routine;
     c->next = NEVER;
     calling++;
+#ifndef PORT_GBA
+    u32 rounds = 0;
+#endif
     while (c->S < s && !failed) {
         const Entry *e = find_entry(c->pc);
         if (!e) {
@@ -919,6 +947,9 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
             break;
         }
         callee(e)(c);
+#ifndef PORT_GBA
+        if (hand_check && ++rounds == 400000) fail("$%06X, called at $%06X, does not end", routine, pc);
+#endif
     }
     calling--;
     if (c->S != s && !failed)
@@ -937,6 +968,17 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
 
 void call_near(Cpu *c, u32 routine) { call_code(c, routine, 2); }
 void call_far(Cpu *c, u32 routine) { call_code(c, routine, 3); }
+void to_picture_memory(const u8 *from, u32 bytes)
+{
+#ifdef PORT_GBA
+    render_due();
+    ppu_dma_vram(from, bytes);
+#else
+    for (u32 k = 0; k < bytes; k++)
+        if (summing == 2) sum_up(from[k]);
+        else bbus_write(0x18 + (k & 1), from[k]);
+#endif
+}
 u32 sound_reply(u32 port) { run_sound(); return apu_read(port & 3); }
 
 #ifndef PORT_GBA
@@ -952,7 +994,7 @@ static int run_to_return(u32 s, int check)
         const Entry *e = find_entry(cpu.pc);
         if (!e || n == 400000) return 0;
         const Routine *r = &routines[e->routine];
-        if (r->generated && check && check_depth < NESTED) check_hand(r);
+        if (r->generated && check && check_depth < NESTED && !skipped(r)) check_hand(r);
         else (r->generated ? r->generated : r->fn)(&cpu);
     }
     return 1;
@@ -970,10 +1012,16 @@ static void check_hand(const Routine *r)
     cpu.next = ~(u64)0;
     called_cycles = 0;
     left_it = 0;
-    asking = hand_check == 2 && !check_depth;
+    asking = 1;
+    struct Sum outer = picture_sum, by_hand;
+    int outer_summing = summing;
+    picture_sum = (struct Sum){0, 0};
+    summing = 2;
     r->fn(&cpu);
     if (asking && left_it) {
         asking = 0;
+        summing = outer_summing;
+        picture_sum = outer;
         cpu = start;
         r->generated(&cpu);
         return;
@@ -982,8 +1030,12 @@ static void check_hand(const Routine *r)
     h->cycles -= called_cycles;                 /* nor what it called */
     num_owed = waiting;
     h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
+    if (cpu.S <= start.S) summing = 1;          /* generated code goes on */
     run_to_return(start.S, 0);
     h->cycles -= cpu.cyc;
+    by_hand = picture_sum;
+    picture_sum = (struct Sum){0, 0};
+    summing = 1;
     hand = cpu;
     memcpy(after, wram, 0x20000); memcpy(after + 0x20000, sram, 0x2000);
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
@@ -994,6 +1046,11 @@ static void check_hand(const Routine *r)
     r->generated(&cpu);
     int returned = run_to_return(start.S, hand_check == 1);
     check_depth--;
+    int same_picture = by_hand.bytes == picture_sum.bytes && by_hand.sum == picture_sum.sum;
+    summing = outer_summing;
+    for (u32 n = picture_sum.bytes; n--; ) outer.sum *= 0x01000193;
+    picture_sum.sum += outer.sum;
+    picture_sum.bytes += outer.bytes;
     if (failed) return;
     if (!returned && cpu.pc == hand.pc && cpu.S == hand.S && !find_entry(cpu.pc)) {
         fail("$%06X is not a known entry point (in %s, S=$%04X)", cpu.pc, r->name, cpu.S);
@@ -1021,6 +1078,7 @@ static void check_hand(const Routine *r)
         if (!h->wrong++) { h->where = a; h->wants = v; h->gives = after[a]; h->frame = hand_frame; }
         break;
     }
+    if (!same_picture && !h->wrong++) { h->where = 0x22118; h->wants = h->gives = 0; h->frame = hand_frame; }
     if (hand_check == 2) {
         u64 time = cpu.cyc, next = cpu.next;
         memcpy(wram, after, 0x20000); memcpy(sram, after + 0x20000, 0x2000);
@@ -1034,7 +1092,10 @@ static void check_hand(const Routine *r)
 static void run_routine(const Routine *r, Cpu *c)
 {
 #ifndef PORT_GBA
-    if (hand_check && r->generated) { check_hand(r); return; }
+    if (hand_check && r->generated) {
+        if (skipped(r)) r->generated(c); else check_hand(r);
+        return;
+    }
 #endif
     unsigned n = num_owed;
     r->fn(c);

@@ -282,6 +282,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--save", metavar="DIR", help="save the last picture of each level and the first different one")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--plain", action="store_true", help="run hand-written code as the real program does, with its own times")
     args = ap.parse_args()
     with open(os.path.join(ROOT, "baserom_%s.sfc" % args.region), "rb") as fh:
         todo = levels(fh.read(), args.region, args.game)
@@ -293,6 +294,8 @@ def main():
         print("\n".join(t[0] for t in todo))
         return
     pair = Pair(args.region, render=True, options={"snes9x_overscan": "disabled"})
+    if args.plain:
+        C.c_int.in_dll(pair.port.lib, "hand_check").value = 0
     for k in start(args.game)[0]:
         if pair.step(k):
             raise SystemExit("the port stopped before the first level")

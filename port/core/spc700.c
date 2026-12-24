@@ -477,3 +477,6 @@ void apu_run_to(u64 until)
 
 u32 apu_read(u32 port) { return out[port]; }
 void apu_write(u32 port, u32 v) { in[port] = (u8)v; }
+
+/* Tells port/game that a sound CPU is there and needs its time to answer; the GBA build has none. */
+const int apu_takes_time = 1;
