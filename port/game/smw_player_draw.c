@@ -95,7 +95,7 @@ static void draw_cape(u32 k)
     last_y = draw_tile(k);
 }
 
-static void draw_player(void)
+void smw_draw_player(void)
 {
     u32 shown = pose, x, y, borrow = 0, number, look, k, kind = power_up;
 
@@ -141,4 +141,4 @@ static void draw_player(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_DrawPlayer, RTL, 7000) { draw_player(); return DONE; }
+ROUTINE(SMW_DrawPlayer, RTL, 7000) { smw_draw_player(); return DONE; }

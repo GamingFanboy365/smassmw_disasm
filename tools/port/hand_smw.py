@@ -77,6 +77,33 @@ def surprise(ram, rnd, sprites):
                 ram[0x171F + k], ram[0x1733 + k], ram[0x1715 + k], ram[0x1729 + k] = x & 255, x >> 8, y & 255, y >> 8
 
 
+def surprise_map(ram, rnd):
+    """Changes something on the world map."""
+    if ram[0x100] != 0x0E:
+        return
+    what, k = rnd.randrange(8), rnd.randrange(16)
+    if what < 3:                                        # another sprite
+        ram[0xDE5 + k] = rnd.choice((0, 3, 5, 6, 7, 8, 9, 10))
+        ram[0xDF5 + k] = rnd.choice((0, 0, 1)) if ram[0xDE5 + k] != 7 else rnd.randrange(12)
+        ram[0xE05 + k], ram[0xE15 + k], ram[0xE25 + k] = rnd.randrange(2), 0, rnd.choice((0, 20))
+    elif what == 3:                                     # near the player
+        for a, b in ((0xE35, 0x1F17), (0xE45, 0x1F19)):
+            v = (ram[b] | ram[b + 1] << 8) + rnd.randrange(-16, 16) & 0xFFFF
+            ram[a + k], ram[a + 0x30 + k] = v & 255, v >> 8
+        ram[0x13C1] = rnd.choice((0x49, 0x4A, 0x4B, 0x4E, 0x4F, 0x50))
+    elif what == 4:                                     # another part of the map, for drawing only
+        ram[0x1F11 + rnd.randrange(2)] = rnd.choice((0, 0, 1, 2, 3, 4, 5, 6))
+    elif what == 5:                                     # two players
+        ram[0xDB2] = rnd.randrange(2)
+        v = (ram[0x1F17] | ram[0x1F18] << 8) + rnd.randrange(-50, 50) & 0xFFFF
+        ram[0x1F1B], ram[0x1F1C], ram[0x1F1D], ram[0x1F1E] = v & 255, v >> 8, ram[0x1F19], ram[0x1F1A]
+        ram[0xDB5] = rnd.choice((4, 255))
+    elif what == 6:
+        ram[0xDBA + rnd.randrange(2)] = rnd.choice((0, 0, 4, 6, 8, 10))
+    else:
+        ram[0x1F13 + 2 * rnd.randrange(2)] = rnd.randrange(0x15)
+
+
 def play(name, where):
     """One level, on a copy of the process that has already come to the start of the game."""
     region, run, frames, wild, seed = READY
@@ -104,7 +131,7 @@ def play(name, where):
 
 
 def scene(name, how):
-    region, run, frames, _, seed = READY
+    region, run, frames, wild, seed = READY
     run = Checked(region)
     C.c_uint32.in_dll(run.port.lib, "hand_sample").value = 200
     rnd, err, ram = random.Random("%s %d" % (name, seed)), None, run.port.wram
@@ -122,9 +149,13 @@ def scene(name, how):
         ram[0x109] = 0
         until = run.n + frames * 5
         while not err and run.n < until:
-            if ram[0x100] == 0x14 and rnd.random() < .1:
+            if ram[0x100] == 0x14 and rnd.random() < (.7 if wild else .1):
                 ram[0x100] = 0x0B                       # back to the map
             key = rnd.choice(("left", "right", "up", "down", "left", "right", "up", "down", "a", "", "start", "select"))
+            if wild and key in ("start", "select"):     # these may lead back to the choice of games
+                key = ""
+            if wild:
+                surprise_map(ram, rnd)
             for _ in range(rnd.choice((3, 20, 45))):
                 err = err or run.step(key)
     else:
