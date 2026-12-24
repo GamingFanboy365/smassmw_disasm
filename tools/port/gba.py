@@ -291,24 +291,29 @@ def show_profile(path, names, frames, most=40):
                  (x.split() for x in names.splitlines() if len(x.split()) == 3) if k in "tT" and n[0] != "$")
     at = np.array([a for a, _ in sym])
     sums = collections.Counter()
-    for a, c in np.loadtxt(path, dtype=np.int64, ndmin=2):
-        sums[sym[max(np.searchsorted(at, a, "right") - 1, 0)][1]] += c
+    counts = np.loadtxt(path, dtype=np.int64, ndmin=2)
+    # Loops of a few instructions in these two only wait: for the test's next frame, or for the end of the picture.
+    often = np.percentile(counts[:, 1], 99.9)
+    for a, c in counts:
+        name = sym[max(np.searchsorted(at, a, "right") - 1, 0)][1]
+        sums["(waiting)" if name in ("main", "video_show") and c > often else name] += c
+    waited = sums.pop("(waiting)", 0)
     total = sum(sums.values())
-    print("where the time goes (%d frames, %.0f%% of a GBA frame each):" % (frames, 100 * total / frames / FRAME))
+    print("where the time goes (%d frames, %.0f%% of a GBA frame each without waiting):" % (frames, 100 * total / frames / FRAME))
     with open(os.path.join(os.path.dirname(path), "../../", os.path.basename(os.path.dirname(path)), "table.c")) as fh:
         game = set(re.findall(r"^\{(\w+),\"", fh.read(), re.M))
     for f in glob.glob(os.path.join(ROOT, "port/game/*.c")):    # the parts of the hand-written code
         obj = os.path.join(os.path.dirname(path), os.path.basename(f)[:-2] + ".o")
         nm = subprocess.run(["arm-none-eabi-nm", "--defined-only", obj], capture_output=True, text=True, check=True)
         game |= {x.split()[2] for x in nm.stdout.splitlines() if x.split()[1] in "tT"}
-    group = collections.Counter()
+    group = collections.Counter(waiting=waited)
     for n, c in sums.items():
-        group["waiting" if n in game and n.endswith("_MainLoop") else "game code" if n in game else
+        group["waiting" if n == "(waiting)" or n in game and n.endswith("_MainLoop") else "game code" if n in game else
               "hardware layer"] += c
     for n, c in group.most_common():
         print("  %-16s %6.1f%% of a GBA frame" % (n, 100 * c / frames / FRAME))
     for n, c in sums.most_common(most):
-        print("  %5.1f%%  %s" % (100 * c / total, n))
+        print("  %5.1f%%  %s" % (100 * c / frames / FRAME, n))
 
 
 if __name__ == "__main__":

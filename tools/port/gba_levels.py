@@ -2,6 +2,8 @@
 
     python3 -m tools.port.gba_levels usa smb1               every level, four at a time
     python3 -m tools.port.gba_levels usa smb1 --only "world 1" --save DIR
+    python3 -m tools.port.gba_levels usa smw --view --slowest 20        which levels are too slow
+    python3 -m tools.port.gba_levels usa smw --view --only "level 1C7" --profile 30     and where the time goes
 
 Both get the same random buttons.  The levels are chosen as in tools.port.levels.  The GBA
 shows 160 of the 224 rows; the test moves its view between three fixed places, so that in three frames
@@ -23,7 +25,7 @@ import numpy as np
 from tools.port import levels
 from tools.port.compare import PAD, ROOT, SOUND, Port
 from tools.port.fuzz import KEYS
-from tools.port.gba import FRAME, build, newer, quiet_library, run
+from tools.port.gba import FRAME, build, newer, quiet_library, run, show_profile
 
 TOPS = (64, 0, 32)
 SHADE = 3                                       # of 31 steps from dark to light
@@ -32,7 +34,7 @@ READY = None
 
 class Gba:
     def __init__(self, region):
-        self.out, rom, _, sym = build(region, [])
+        self.out, rom, self.names, sym = build(region, [])
         self.sym = {k: int(v, 16) for k, v in sym.items()}
         lib, source = os.path.join(self.out, "libemulate.so"), os.path.join(ROOT, "port/gba/emulate.c")
         if newer(lib, source):
@@ -101,7 +103,7 @@ def save_picture(px, path, want=None):
 
 
 def play(name, where):
-    region, game, port, gba, frames, own_view, save = READY
+    region, game, port, gba, frames, own_view, save, profile = READY
     both = types.SimpleNamespace(port=port, emu=types.SimpleNamespace(rom=bytearray(len(port.rom))))
     before = np.frombuffer(port.rom, np.uint8).copy()
     hold = levels.patch(both, region, game, where)
@@ -126,6 +128,8 @@ def play(name, where):
         pad = sum(PAD[b] for b in buttons[k][0].split("+") if b)
         top = None if own_view else TOPS[k % 3]
         gba.view(top)
+        if profile and there is not None and k == end - profile:
+            gba.lib.gba_profile(None)
         err, err2 = port.step(pad), gba.step(pad)
         if err or err2:
             return name, there is not None, count, bad, cost, "stopped: %s / %s" % ((err or "").split("\n")[0],
@@ -151,6 +155,12 @@ def play(name, where):
             if save and wrong > worst * 1.2:
                 worst = wrong
                 save_picture(gba.px, os.path.join(save, file + ".png"), want)
+    if profile:
+        path = os.path.join(gba.out, "profile_%s.txt" % name.replace(" ", "_").replace(":", ""))
+        gba.lib.gba_profile(path.encode())
+        print(name)
+        show_profile(path, gba.names, profile)
+        sys.stdout.flush()
     return name, there is not None, count, bad, cost, "" if same_ram(gba, port) else "WORK RAM DIFFERS"
 
 
@@ -164,6 +174,8 @@ def main():
     ap.add_argument("--part", default="1/1", metavar="N/M", help="split the work")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--view", action="store_true", help="the build's own view; pictures are not compared")
+    ap.add_argument("--profile", type=int, default=0, metavar="N", help="list where the time goes in the last N frames")
+    ap.add_argument("--slowest", type=int, default=0, metavar="N", help="list the N levels that take the most time")
     ap.add_argument("--save", help="folder for pictures of the worst differences")
     args = ap.parse_args()
     if args.save:
@@ -177,16 +189,18 @@ def main():
         pad = sum(PAD[x] for x in b.split("+") if x)
         if port.step(pad) or gba.step(pad):
             raise SystemExit("stopped before the first level")
-    READY = args.region, args.game, port, gba, args.frames, args.view, args.save
+    READY = args.region, args.game, port, gba, args.frames, args.view, args.save, args.profile
     todo = [x for x in levels.levels(bytes(port.rom), args.region, args.game)
             if not args.only or any(o in x[0] for o in args.only.split(","))]
     n, m = map(int, args.part.split("/"))
     todo = todo[n - 1::m]
-    total, costs, clean = collections.Counter(), [], 0
+    total, costs, clean, slow = collections.Counter(), [], 0, []
     with multiprocessing.get_context("fork").Pool(args.jobs, maxtasksperchild=1) as pool:
         for name, there, count, bad, cost, note in pool.starmap(play, todo, chunksize=1):
             total += count
             costs += cost
+            both = np.array(cost[-args.frames:] or [(0, 0)]) / FRAME * 100
+            slow.append((both.sum(1).mean(), (both.sum(1) > 100).mean() * 100, *both.mean(0), name))
             clean += not bad and not count["blocky"] and not note
             if bad or count["blocky"] or note or not there:
                 print("  %-32s %s  same %d, up to 64 pixels %d, more %d (blocky %d)  %s %s" % (
@@ -199,6 +213,8 @@ def main():
     for i, what in enumerate(("game and hardware layer", "picture")):
         print("  %-24s average %6.1f%% of a GBA frame, 95 of 100 below %6.1f%%, slowest %6.1f%%"
               % (what, c[:, i].mean(), np.percentile(c[:, i], 95), c[:, i].max()))
+    for both, over, a, b, name in sorted(slow, reverse=True)[:args.slowest]:
+        print("  %6.1f%% of a GBA frame: %6.1f%% game, %5.1f%% picture; %3.0f%% of the frames take too long  %s" % (both, a, b, over, name))
 
 
 if __name__ == "__main__":
