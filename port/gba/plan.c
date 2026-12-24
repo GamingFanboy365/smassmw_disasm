@@ -111,6 +111,34 @@ int is_water(const RegSet *r)
     }
 }
 
+/* A grey fixed colour that is added to whole layers, but only inside or outside of windows: the light
+ * of the lamps in the ending of Super Mario Bros. 3.  The GBA can only make a part of the picture brighter, which
+ * is nearly the same for dark colours.  Returns how much, in 16ths; 0: there is no such thing. */
+COLD u32 lamp(const RegSet *r)
+{
+    u32 region = r->select >> 4 & 3;
+    if (!r->windows[2] || (region != 1 && region != 2) || r->select & 2 || r->math & 0xc0 || !(r->math & r->main & 15)) return 0;
+    for (u32 k = 0; ; k++) {
+        u32 grey = kept[k].fixed & 31;
+        if (kept[k].set == r - reg_sets && grey) return kept[k].fixed == grey * 0x421 ? (grey * 16 + 15) / 31 : 0;
+        if (kept_from[k + 1] >= 224) return 0;
+    }
+}
+
+/* Whether window 1 is inside window 2 wherever both are there. */
+static u32 window_in_window(u32 set)
+{
+    u32 found = 0;
+    for (u32 k = 0; ; k++) {
+        const LineRegs *l = &kept[k];
+        if (l->set == set && l->left <= l->right && l->left2 <= l->right2) {
+            if (l->left < l->left2 || l->right > l->right2) return 0;
+            found = 1;
+        }
+        if (kept_from[k + 1] >= 224) return found;
+    }
+}
+
 static void make_plan(Plan *p, const RegSet *r)
 {
     static const u8 region[4] = {0, 1, 2, 3};   /* never, outside, inside, always */
@@ -118,10 +146,11 @@ static void make_plan(Plan *p, const RegSet *r)
     for (int k = 0; k < 5; k++)
         on_gba[k] = k == 4 ? 16 : k == 3 || !(mode_layers(r) >> k & 1) ? 0
             : (r->mode & 7) == 7 ? 4 : (1u << layers.back[k] | (layers.front[k] < 4 ? 1u << layers.front[k] : 0));
+    u32 inner = window_in_window((u32)(r - reg_sets)), light = lamp(r);
     p->adds = 0;
     p->unused = r->mode >> 7;
     for (int place = 0; place < 3; place++) {
-        u32 w1 = place == 0, w2 = place == 1, bits = 0;
+        u32 w1 = place == 0, w2 = place == 1 || (w1 && inner), bits = 0;
         u32 inside = covered(r->windows[2] >> 4, r->logic[1] >> 2 & 3, w1, w2);
         u32 skip = region[r->select >> 4 & 3] >> !!inside & 1;
         for (int k = 0; k < 5; k++) {
@@ -138,6 +167,8 @@ static void make_plan(Plan *p, const RegSet *r)
     u32 first = 0, second = 0, dark = !*(u16 *)ppu.cgram, dim = (r->math & 0x20) && (half || !dark);
     u32 mixed = mixed_layers(r), closing = p->adds != 7 && p->adds && (r->math & 0x20) && dark && !(r->mode & 0x80);
     for (int k = 0; k < 3; k++) if ((mixed | (dim ? behind : 0)) >> k & 1) first |= on_gba[k];
+    u32 first_layers = 0;
+    for (int k = 0; k < 3; k++) if (r->math >> k & 1) first_layers |= on_gba[k];
     if (closing && (first || mixed)) closing = (u32)window_closes((u32)(r - reg_sets));
     if (!closing && (first || (mixed & 16))) {        /* the GBA mixes a layer with what is directly behind it */
         for (int k = 0; k < 5; k++) if (r->sub >> k & 1) second |= on_gba[k];
@@ -151,6 +182,10 @@ static void make_plan(Plan *p, const RegSet *r)
             if (mixed & ~16u) { p->amounts = 0x0808; p->adds = 0; }
             else if (mixed) { p->blend = (u16)(first | 0xc0 | (second & ~0x20u) << 8); p->amounts = 0x0808; p->fade = 8; }
         }
+    } else if (light && !(r->mode & 0x80)) {
+        p->blend = (u16)(0xa0 | (r->math & 16) | first_layers);
+        p->fade = (u16)light;
+        p->adds = 0;
     } else if (closing) {
         /* The backdrop has the fixed colour only in some places: make it black in the others. */
         p->blend = 0xe0;
