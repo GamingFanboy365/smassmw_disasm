@@ -513,7 +513,49 @@ static void move_map_tiles(void)
     set_word(0x0D, 0x160);
 }
 
+/* ---------------------------------------------------------------- loading */
+
+enum { EVENTS = 0x6F, BLOCKS = 0xC700 };        /* the map's blocks, from $7EC700 on: one byte each */
+
+/* Returns the time without that of the events. */
+static u32 load_map(void)
+{
+    u32 k, levels = 1, b, time = 1507622;
+    tileset = TABLE(OWSwitch_05_TilesetTable)[map_part(V(0x0DD6) >> 2)];
+    V(0x192B) = 0x11;
+    V(0x1925) = 7;
+    layer_flags = 3;
+    memset(wram + 0x1C700, 0, 0x3600);
+    for (k = 0; k < 0x200; k++) set_word(0x0FBE + 2 * k, 0xD000 + 8 * k);       /* what blocks look like */
+    memcpy(&V(BLOCKS), cart_table(0x2BF7DF), 0x800);
+    /* Numbers the levels, whose blocks are $56 to $80, and notes the directions in which one can leave them. */
+    memset(&V(0xCF00), 0, 0x800);
+    memset(&V(0xD700), 0, 0x800);
+    for (k = 0; k < 0x800; k++) {
+        b = V(BLOCKS + k);
+        if (b < 0x56 || b > 0x80) continue;
+        V(0xCF00 + k) = (u8)levels;
+        V(0xD700 + k) = TABLE(OWIndexLevelTiles_Table)[levels++];
+    }
+    set_word(0x00, levels);
+    set_word(0x04, BLOCKS);
+    V(0x06) = 0x7E;
+    set_word(0x0A, 0xD700);
+    V(0x0C) = 0x7E;
+    set_word(0x0D, 0xCF00);
+    /* What has happened on the map so far changes blocks. */
+    for (k = 0; k < EVENTS; k++) {
+        V(0x0F) = (u8)k;
+        if (!(V(0x1F02 + (k >> 3)) & TABLE(OWApplyEventMap16IfSet_Table_2)[k & 7])) continue;
+        call_near(&cpu, AT_SMW_OWApplyEventMap16IfSet);
+        time -= 368;
+    }
+    V(0x0F) = EVENTS;
+    return time;
+}
+
 /* ================================================================ glue */
+ROUTINE(SMW_LoadOverworldMap, RTL, 0) { spend_time(c, load_map()); c->mx = 3; return DONE; }
 ROUTINE(SMW_ProcessOWSprites, RTS, 48000) { run_map_sprites(); return DONE; }
 ROUTINE(SMW_DrawOWPlayers, RTS, 8600) { draw_map_players(); return DONE; }
 ROUTINE(SMW_OWDrawBorderPlayer, RTS, 19300) { draw_player_in_frame(); return DONE; }

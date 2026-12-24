@@ -81,8 +81,10 @@ def surprise_map(ram, rnd):
     """Changes something on the world map."""
     if ram[0x100] != 0x0E:
         return
-    what, k = rnd.randrange(8), rnd.randrange(16)
-    if what < 3:                                        # another sprite
+    what, k = rnd.randrange(9), rnd.randrange(16)
+    if what == 8:                                       # things that have happened
+        ram[0x1F02 + rnd.randrange(14)] = rnd.randrange(256)
+    elif what < 3:                                        # another sprite
         ram[0xDE5 + k] = rnd.choice((0, 3, 5, 6, 7, 8, 9, 10))
         ram[0xDF5 + k] = rnd.choice((0, 0, 1)) if ram[0xDE5 + k] != 7 else rnd.randrange(12)
         ram[0xE05 + k], ram[0xE15 + k], ram[0xE25 + k] = rnd.randrange(2), 0, rnd.choice((0, 20))

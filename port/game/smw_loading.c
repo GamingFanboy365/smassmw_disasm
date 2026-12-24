@@ -217,3 +217,11 @@ ROUTINE(SMW_DecompressGfxFile, RTL, 0)
     c->CF = 1;
     return DONE;
 }
+
+/* Most variables of a level or of the map. */
+ROUTINE(SMW_ClearLevelRAM, RTS, 160610)
+{
+    memset(&V(0x001A), 0, 0x00BE);
+    memset(&V(0x13D3), 0, 0x07CF);
+    return DONE;
+}

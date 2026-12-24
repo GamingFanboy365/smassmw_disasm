@@ -307,8 +307,8 @@ static int strip_is_outside(u32 layer)
     return (cart_table(0x300000 | low)[3 * screen + 2] & 0xFE) != 0x7E || (cart_table(0x300000 | high)[3 * screen + 2] & 0xFE) != 0x7E;
 }
 
-/* The kind of level says by a table whether a layer has columns or rows. */
-static void make_strip_for(u32 table, u32 y)
+/* The kind of level says by a table whether a layer has columns or rows.  Returns the time. */
+static u32 make_strip_for(u32 table, u32 y)
 {
     u32 at = table + 3 * V(0x1925), routine = rom8(at) | (u32)rom8(at + 1) << 8 | (u32)rom8(at + 2) << 16;
     set_word(0x00, routine);
@@ -320,7 +320,11 @@ static void make_strip_for(u32 table, u32 y)
     if (routine == AT_SMW_BuildLayer1Row) make_strip(0, 1);
     if (routine == AT_SMW_BuildLayer2Column) make_strip(1, 0);
     if (routine == AT_SMW_BuildLayer2Row) make_strip(1, 1);
-    if (routine == AT_SMW_BuildLayer2BGColumn) make_background_strip();
+    if (routine == AT_SMW_BuildLayer2BGColumn) {
+        make_background_strip();
+        return 29130;
+    }
+    return routine == AT_SMW_BuildLayer1Row || routine == AT_SMW_BuildLayer2Row ? 40690 : 31830;
 }
 
 /* Whether the screen has come to new blocks: $4D and $51 have the last positions, one for each direction. */
@@ -361,17 +365,24 @@ ROUTINE(SMW_RunLayerScrollCommands, RTL, 1500)
 }
 ROUTINE(SMW_InitStripBounds, RTS, 1500) { find_strips(); return DONE; }
 ROUTINE(SMW_UpdateLevelScrollStrips, RTL, 1700) { return update_strips() ? DONE : GENERATED; }
-ROUTINE(SMW_BuildLayer1StripInit, RTL, 30000)
+ROUTINE(SMW_BuildLayer1Strip, RTL, 0)       /* for the world map */
 {
     if (strip_is_outside(0)) return GENERATED;
-    make_strip_for(AT_SMW_BuildLayer1StripInit_Ptrs, c->Y & 255);
+    spend_time(c, make_strip_for(AT_SMW_BuildLayer1Strip_Ptrs, c->Y & 255));
     c->mx = 3;
     return DONE;
 }
-ROUTINE(SMW_BuildLayer2StripInit, RTL, 30000)
+ROUTINE(SMW_BuildLayer1StripInit, RTL, 0)
+{
+    if (strip_is_outside(0)) return GENERATED;
+    spend_time(c, make_strip_for(AT_SMW_BuildLayer1StripInit_Ptrs, c->Y & 255));
+    c->mx = 3;
+    return DONE;
+}
+ROUTINE(SMW_BuildLayer2StripInit, RTL, 0)
 {
     if (strip_is_outside(1)) return GENERATED;
-    make_strip_for(AT_SMW_BuildLayer2StripInit_Ptrs, c->Y & 255);
+    spend_time(c, make_strip_for(AT_SMW_BuildLayer2StripInit_Ptrs, c->Y & 255));
     c->mx = 3;
     return DONE;
 }
