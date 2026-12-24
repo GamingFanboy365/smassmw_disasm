@@ -621,9 +621,10 @@ void mem_write(u32 a, u32 v)
     else if (off >= 0x8000) return;
     else if (bank < 0x40) {
         if (off < 0x2000) wram[off] = (u8)v;
+        else if ((off < 0x2100 || off >= 0x2200) && (off < 0x4000 || off >= 0x4400)) return;
         else if (calling) hardware_while_calling(off);
-        else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
-        else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
+        else if (off < 0x2200) bbus_write(off & 255, v);
+        else cpu_write(off, v);
     } else if (bank >= 0x70) sram[off & 0x1fff] = (u8)v;
 }
 
