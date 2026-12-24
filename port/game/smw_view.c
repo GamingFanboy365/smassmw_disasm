@@ -365,7 +365,7 @@ ROUTINE(SMW_RunLayerScrollCommands, RTL, 1700)
     c->DB = bank;
     return DONE;
 }
-ROUTINE(SMW_InitStripBounds, RTS, 0) { find_strips(); spend_time(c, layer_flags & 1 ? 1000 : 2670); return DONE; }
+ROUTINE(SMW_InitStripBounds, RTS, 0) { find_strips(); spend_time(c, layer_flags & 1 ? 1000 : 2698); return DONE; }
 ROUTINE(SMW_UpdateLevelScrollStrips, RTL, 0)
 {
     u32 time = update_strips();

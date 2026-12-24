@@ -21,11 +21,11 @@ static int find_by_rows(u32 n, const u8 *rows)
     sprite_off_y(n) = (u8)off_y;
     return !sprite_far_off(n);
 }
-static int find_on_screen_32(u32 n) { return find_by_rows(n, TABLE(SprGetDrawInfo_B32_Table)); }
-static int find_on_screen_33(u32 n) { return find_by_rows(n, TABLE(SprGetDrawInfo_B33_Table)); }
+int smw_find_on_screen_32(u32 n) { return find_by_rows(n, TABLE(SprGetDrawInfo_B32_Table)); }
+int smw_find_on_screen_33(u32 n) { return find_by_rows(n, TABLE(SprGetDrawInfo_B33_Table)); }
 
 /* Adds the speed, vertical for slot n and horizontal for n + 12. */
-static void move(u32 n)
+void smw_move_32(u32 n)
 {
     int step = ((s8)sprite_y_speed(n) * 16 + sprite_y_part(n)) >> 8;
     sprite_y_part(n) += (u8)(sprite_y_speed(n) << 4);
@@ -35,7 +35,7 @@ static void move(u32 n)
 }
 
 /* The same for the ten extended sprites (fireballs and so on). */
-static void move_extended(u32 n)
+void smw_move_extended(u32 n)
 {
     u32 speed = V(0x173D + n), y = (V(0x1715 + n) | (u32)V(0x1729 + n) << 8) + (u32)(((s8)speed * 16 + V(0x1751 + n)) >> 8);
     V(0x1751 + n) += (u8)(speed << 4);
@@ -78,8 +78,19 @@ static void leave_if_far(u32 n, u32 range, const u8 *limits, int bank_32)
     if (distance & 0x80) erase(n);
 }
 
+void smw_leave_32(u32 n, u32 range)
+{
+    scratch(3) = (u8)range;
+    leave_if_far(n, range, TABLE(SprEraseIfOffscreen_B32_Table), 1);
+}
+void smw_leave_33(u32 n, u32 range)
+{
+    scratch(3) = (u8)range;
+    leave_if_far(n, range, TABLE(SprEraseIfOffscreen_B33_Table), 0);
+}
+
 /* On which side of the sprite the player is: 0 right or below, 1 left or above.  Leaves the distance at `to`. */
-static void side_of_player(u32 distance, u32 to)
+void smw_side_of_player(u32 distance, u32 to)
 {
     scratch(to) = (u8)distance;
     last_y = distance >> 15 & 1;
@@ -87,7 +98,7 @@ static void side_of_player(u32 distance, u32 to)
 }
 
 /* Four small tiles that make a sprite.  up: how far down, pose: which way they are turned. */
-static void draw_four_tiles(u32 n, u32 pose, u32 down)
+void smw_draw_four_tiles(u32 n, u32 pose, u32 down)
 {
     const u8 *tiles = cart_table(AT_SMW_SprDrawFour8x8Tiles - 0x170), *first = tiles + 0xFC, *places = tiles + 0x150;
     scratch(5) = (u8)pose;
@@ -129,7 +140,7 @@ static u32 along_the_chain(u32 distance, u32 radius)
 static void draw_ball_or_platform(u32 n, int ball)
 {
     const u8 *x = ball ? TABLE(Spr9E_Draw_OAMTable) : TABLE(Spr9E_DrawAlt_OAMTable), *tiles = x + 4;
-    if (!find_on_screen_32(n)) return;
+    if (!smw_find_on_screen_32(n)) return;
     u32 k = last_y;
     for (int i = 3; i >= 0; i--, k = (k + 4) & 0xff) {
         oam_x(k) = scratch(0) + x[i];
@@ -308,7 +319,7 @@ static void touch_caterpillar(u32 n)
 static void draw_fire_breath(u32 n)
 {
     sprite_oam(n) += 16;
-    if (!find_on_screen_33(n)) return;
+    if (!smw_find_on_screen_33(n)) return;
     u32 k = last_y, up = TABLE(SprA9_DrawExtraTiles_Temp02Table)[sprite_no_sprites(n) >> 1];
     scratch(2) = (u8)up;
     oam_x(k + 4) = scratch(0);
@@ -320,12 +331,12 @@ static void draw_fire_breath(u32 n)
     smw_finish_drawing(n, 2, 1);
 }
 
-static void draw_wheel_rider(u32 n)
+void smw_draw_wheel_rider(u32 n)
 {
     const u8 *x = TABLE(SprA9_Draw_OAMTable), *y = TABLE(SprA9_Draw_OAMTable_2), *tiles = TABLE(SprA9_Draw_OAMTable_3);
     const u8 *looks = TABLE(SprA9_Draw_Table);
     if (!sprite_misc_151C(n)) {
-        if (!find_on_screen_33(n)) return;
+        if (!smw_find_on_screen_33(n)) return;
         u32 pose = sprite_frame(n) << 2 & 0xff, side = sprite_direction(n) << 2 & 0xff, k = last_y;
         scratch(3) = (u8)pose;
         scratch(2) = (u8)side;
@@ -426,7 +437,7 @@ static void turned(u32 distance, u32 factor, u32 sign, u32 to)
 }
 
 /* Turns the point at $14BC, $14BF around the middle at $14B0, $14B2, to $14B8, $14BA. */
-static void turn_point(void)
+void smw_turn_point(void)
 {
     enum { X = 0x14BC, Y = 0x14BF, SINE = 0x14C2, COSINE = 0x14C5, SINE_SIGN = 0x1866, COSINE_SIGN = 0x1867 };
     u32 low;
@@ -446,58 +457,51 @@ static void turn_point(void)
 
 /* ================================================================ glue */
 ROUTINE(SMW_DrawFloorRowMode7, RTL, 15200) { draw_moving_floor(); return DONE; }
-ROUTINE(SMW_MulCosByRadius, RTS, 10100) { turn_point(); return DONE; }
+ROUTINE(SMW_MulCosByRadius, RTS, 10100) { smw_turn_point(); return DONE; }
 ROUTINE(SMW_SprGetDrawInfo_B32, RTS, 1590)
 {
-    if (!find_on_screen_32(c->X)) c->S += 2;    /* back to the caller's caller */
+    if (!smw_find_on_screen_32(c->X)) c->S += 2;    /* back to the caller's caller */
     return DONE;
 }
 ROUTINE(SMW_SprGetDrawInfo_B33, RTS, 1590)
 {
-    if (!find_on_screen_33(c->X)) c->S += 2;
+    if (!smw_find_on_screen_33(c->X)) c->S += 2;
     return DONE;
 }
-ROUTINE(SMW_SprApplyYSpeed_B32, RTS, 700) { move(c->X); set_a(c, V(0x1491)); return DONE; }
-ROUTINE(SMW_SprApplyXSpeed_B32, RTS, 885) { move(c->X + SPRITES); set_a(c, V(0x1491)); c->X = this_sprite; return DONE; }
-ROUTINE(SMW_ExtSprApplyYSpeed, RTS, 570) { move_extended(c->X); return DONE; }
-ROUTINE(SMW_ExtSprApplyXSpeed, RTS, 750) { move_extended(c->X + 10); c->X = this_sprite; return DONE; }
+ROUTINE(SMW_SprApplyYSpeed_B32, RTS, 700) { smw_move_32(c->X); set_a(c, V(0x1491)); return DONE; }
+ROUTINE(SMW_SprApplyXSpeed_B32, RTS, 885) { smw_move_32(c->X + SPRITES); set_a(c, V(0x1491)); c->X = this_sprite; return DONE; }
+ROUTINE(SMW_ExtSprApplyYSpeed, RTS, 570) { smw_move_extended(c->X); return DONE; }
+ROUTINE(SMW_ExtSprApplyXSpeed, RTS, 750) { smw_move_extended(c->X + 10); c->X = this_sprite; return DONE; }
 ROUTINE(SMW_EraseSprite_B32, RTS, 200) { erase(c->X); return DONE; }
 
-static u32 leave_32(Cpu *c, u32 range)
-{
-    scratch(3) = (u8)range;
-    leave_if_far(c->X, range, TABLE(SprEraseIfOffscreen_B32_Table), 1);
-    return DONE;
-}
-ROUTINE(SMW_SprEraseIfOffscreen_B32, RTS, 499) { return leave_32(c, 0); }
-ROUTINE(SMW_SprEraseIfOffscreenRange2_B32, RTS, 932) { return leave_32(c, 2); }
-ROUTINE(SMW_SprEraseIfOffscreenRange4_B32, RTS, 300) { return leave_32(c, 4); }
-ROUTINE(SMW_SprEraseIfOffscreenRange6_B32, RTS, 597) { return leave_32(c, 6); }
-static u32 leave_33(Cpu *c, u32 range)
-{
-    scratch(3) = (u8)range;
-    leave_if_far(c->X, range, TABLE(SprEraseIfOffscreen_B33_Table), 0);
-    return DONE;
-}
-ROUTINE(SMW_SprEraseIfOffscreen_B33, RTS, 384) { return leave_33(c, 0); }
-ROUTINE(SMW_SprEraseIfOffscreenRange6_B33, RTS, 400) { return leave_33(c, 6); }
+ROUTINE(SMW_SprEraseIfOffscreen_B32, RTS, 499) { smw_leave_32(c->X, 0); return DONE; }
+ROUTINE(SMW_SprEraseIfOffscreenRange2_B32, RTS, 932) { smw_leave_32(c->X, 2); return DONE; }
+ROUTINE(SMW_SprEraseIfOffscreenRange4_B32, RTS, 300) { smw_leave_32(c->X, 4); return DONE; }
+ROUTINE(SMW_SprEraseIfOffscreenRange6_B32, RTS, 597) { smw_leave_32(c->X, 6); return DONE; }
+ROUTINE(SMW_SprEraseIfOffscreen_B33, RTS, 384) { smw_leave_33(c->X, 0); return DONE; }
+ROUTINE(SMW_SprEraseIfOffscreenRange6_B33, RTS, 400) { smw_leave_33(c->X, 6); return DONE; }
 
-ROUTINE(SMW_SprGetMarioSideX_B32, RTS, 230) { side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
-ROUTINE(SMW_SprGetMarioSideX_B33, RTS, 230) { side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
-ROUTINE(SMW_SprGetMarioSideY_B32, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0E); return DONE; }
-ROUTINE(SMW_SprGetMarioSideY_B33, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0F); return DONE; }
+ROUTINE(SMW_SprGetMarioSideX_B32, RTS, 230) { smw_side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
+ROUTINE(SMW_SprGetMarioSideX_B33, RTS, 230) { smw_side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
+ROUTINE(SMW_SprGetMarioSideY_B32, RTS, 230) { smw_side_of_player(player_y - sprite_y(c->X), 0x0E); return DONE; }
+ROUTINE(SMW_SprGetMarioSideY_B33, RTS, 230) { smw_side_of_player(player_y - sprite_y(c->X), 0x0F); return DONE; }
 
-ROUTINE(SMW_SprDrawFour8x8TilesAY, RTS, 10900) { draw_four_tiles(c->X, reg_a(c), c->Y & 255); return DONE; }
+ROUTINE(SMW_SprDrawFour8x8TilesAY, RTS, 10900) { smw_draw_four_tiles(c->X, reg_a(c), c->Y & 255); return DONE; }
 ROUTINE(SMW_Spr9E_MainA3, RTS, 21000) { turning_sprite(c->X); return DONE; }
 ROUTINE(SMW_Spr86_ShiftHistory, RTS, 7116) { remember_position(c->X); return DONE; }
 ROUTINE(SMW_Spr86_Draw, RTS, 20400)
 {
-    if (!find_on_screen_32(c->X)) return DONE;
+    if (!smw_find_on_screen_32(c->X)) return DONE;
     draw_caterpillar(c->X, sprite_misc_151C(c->X) != 0);
     touch_caterpillar(c->X);
     return DONE;
 }
-ROUTINE(SMW_SprA9_Draw, RTS, 14300) { draw_wheel_rider(c->X); return DONE; }
+ROUTINE(SMW_SprA9_Draw, RTS, 0)
+{
+    spend_time(c, sprite_misc_151C(c->X) ? 6133 : 17546);
+    smw_draw_wheel_rider(c->X);
+    return DONE;
+}
 ROUTINE(SMW_DrawBossRoomBgSprites, RTL, 0)
 {
     spend_time(c, V(0x1884) == 1 ? 35300 : 68700);

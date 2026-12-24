@@ -18,6 +18,12 @@ u32 smw_table_entry(u32 table, u32 index)
     scratch(2) = (u8)(table >> 16);
     return (table & 0xff0000) | to;
 }
+/* The same, as the original's jumps by state do it. */
+u32 smw_state_routine(u32 table, u32 state)
+{
+    scratch(3) = (u8)last_y;
+    return smw_table_entry(table, state);
+}
 
 /* ---------------------------------------------------------------- blocks of the level */
 
@@ -486,7 +492,8 @@ static u32 code_for_sprite(u32 n, u32 *time)
 static int needs_its_time(u32 n)
 {
     u32 id = sprite_id(n);
-    return sprite_status(n) != FREE && (id == 0x1F || id == 0x29 || id == 0xA0 || id == 0xA9 || id == 0xC5 || id == 0xC6);
+    if (id == 0x29 || id == 0xA9) return sprite_status(n) == FIRST_FRAME;
+    return sprite_status(n) != FREE && (id == 0x1F || id == 0xA0 || id == 0xC5 || id == 0xC6);
 }
 
 /* Returns the slot to go on with in generated code, or -1 if all are done. */
@@ -505,7 +512,8 @@ static int run_sprites(u32 *time)
         this_sprite = (u8)n;
         *time += smw_run_sprite_timers((u32)n) + 160;
         code = code_for_sprite((u32)n, time);
-        if (code) sprite_code(code, (u32)n);
+        if (code == AT_SMW_RunSpriteMainBank33 && smw_run_bank_33((u32)n, time)) *time += 96;
+        else if (code) sprite_code(code, (u32)n);
     }
     if (!V(0x18DF)) riding_yoshi = V(0x188B) = 0;
     *time += 232;
