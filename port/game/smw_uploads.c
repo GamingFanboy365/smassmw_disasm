@@ -56,17 +56,17 @@ static u32 upload_status_bar(void)
 {
     low_bytes(0x5042, &V(0x0EF9), 0x1C);
     low_bytes(0x5063, &V(0x0F15), 0x1B);
-    return 1912 + transfer(0x1C) + transfer(0x1B);
+    return 1854 + transfer(0x1C) + transfer(0x1B);
 }
 
 /* What SMW_UpdateAnimatedTiles has chosen. */
 static u32 upload_moving_tiles(void)
 {
-    u32 time = 536, to, k;
+    u32 time = 386, to, k;
     for (k = 0; k < 2; k++)
         if ((to = word(0x0D80 - 2 * k))) {
             copy_words(NEXT, to, source(0x7E, word(0x0D7A - 2 * k)), 0x80);
-            time += 202 + transfer(0x80);
+            time += 196 + transfer(0x80);
         }
     if ((to = word(0x0D7C))) {
         const u8 *from = source(0x7E, word(0x0D76));
@@ -76,7 +76,7 @@ static u32 upload_moving_tiles(void)
             time += 506 + 2 * transfer(0x40);
         } else {
             copy_words(NEXT, to, from, 0x80);
-            time += 264 + transfer(0x80);
+            time += 258 + transfer(0x80);
         }
     }
     /* And a colour that glows. */
@@ -95,7 +95,7 @@ static u32 upload_player(void)
 #if EUROPE
     set_word(0, from);
     scratch(2) = (u8)bank;
-    time = 1040;
+    time = 992;
 #else
     if (other && bytes < 6) bytes = 6;
     time = other ? 964 : 738;
@@ -118,7 +118,7 @@ static u32 upload_player(void)
         do {
             u32 a = word((row ? 0x0D8F : 0x0D85) + k);
             to_picture_memory(k < 4 ? source(bank, (a + from) & 0xffff) : source(0x7E, a), 0x40);
-            time += (EUROPE ? 340 : other ? 272 : 248) + transfer(0x40);
+            time += (EUROPE ? 364 : other ? 272 : 248) + transfer(0x40);
             k += 2;
         } while (k < bytes);
     }
@@ -145,7 +145,7 @@ static u32 upload_strip(u32 strip, int row)
         u32 to = ((high + (k & 1) * (row ? 4 : 8)) & 0xff) << 8 | ((low + (k >> 1) * (row ? 0x20 : 1)) & 0xff);
         copy_words(row ? NEXT : NEXT_ROW, to, &V(strip + 2 + 0x40 * k), k & 1 && !row ? 0x2C : 0x40);
     }
-    return row ? 4170 + 4 * transfer(0x40) : 4050 + 2 * transfer(0x40) + 2 * transfer(0x2C);
+    return row ? 4048 + 4 * transfer(0x40) : 3930 + 2 * transfer(0x40) + 2 * transfer(0x2C);
 }
 
 static u32 upload_strips(void)
@@ -176,13 +176,27 @@ static u32 upload_pieces(const u8 *list)
             for (k = 0; k < bytes; k++) mem_write(0x2118 + (k & 1), list[0]);
             picture_address(NEXT | down, to);
             for (k = 0; k < bytes; k++) mem_write(0x2119 + (k & 1), list[1]);
-            time += 460 + transfer(bytes);
+            time += 408 + transfer(bytes);
         } else copy_words(NEXT | down, to, list, bytes);
         set_word(3, length);
         list += length;
-        time += 1280 + transfer(bytes);
+        time += 1264 + transfer(bytes);
     }
     return time;
+}
+
+/* A list that would take longer than the vertical blank: then the time of each piece matters. */
+static int list_is_long(void)
+{
+    const u8 *list = &V(0x1837D);
+    u32 total = 0;
+    if (V(0x12)) return 1;                      /* one of the ready-made ones: whole screens */
+    while (!(list[0] & 0x80) && total < 512) {
+        u32 bytes = ((list[2] << 8 | list[3]) & 0x3fff) + 1;
+        total += 64 + bytes;
+        list += 4 + (list[2] & 0x40 ? 2 : bytes);
+    }
+    return total >= 512;
 }
 
 /* The pieces of this frame; $12 chooses a list, 0 the one that the level fills. */
@@ -202,11 +216,11 @@ static u32 upload_new_pieces(void)
 static u32 upload_rotating_room(void)
 {
     const u8 *places = TABLE(UploadMode7AnimTiles_VMADDLTable);
-    u32 bowser = V(0x0D9B) & 1, step = bowser ? 8 : 4, from = 0xC680, time = 510;
+    u32 bowser = V(0x0D9B) & 1, step = bowser ? 8 : 4, from = 0xC680, time = 370;
     if (!bowser) {
         const u8 *pictures = TABLE(UploadMode7AnimTiles_DMA2Table);
         copy_words(NEXT, 0x7800, source(0x7E, rom_word(pictures, V(0x14) >> 2 & 6)), 0x80);
-        time += 500 + transfer(0x80);
+        time += 560 + transfer(0x80);
     }
     for (int k = bowser ? 0x16 : 6; k >= 0; k -= 2, from += step) {
         low_bytes(rom_word(places, (u32)k), &V(from), step);
@@ -240,13 +254,13 @@ static u32 set_background_colour(void)
     const u8 *part = TABLE(SetFixedColorFromBackdrop_COLDATATable);
     for (int k = 2; k >= 0; k--) ppu_write(0x32, (word(0x0701) >> 5 * k & 0x1F) | part[k]);
     cpu.A = (cpu.A & 0xff) | (u32)V(0x0702) << 8;
-    return 1828;
+    return 1840;
 }
 
 /* Lists of colours: bytes, first colour, colours. */
 static u32 upload_colours(void)
 {
-    u32 k = V(0x0680), time = 614 + set_background_colour(), bytes;
+    u32 k = V(0x0680), time = 604 + set_background_colour(), bytes;
     u32 bank = TABLE(UploadPaletteStripes_Temp02Table)[k];
     const u8 *list = source(bank, rom_word(TABLE(UploadPaletteStripes_Index), k));
     scratch(0) = scratch(1) = scratch(4) = 0;
@@ -261,7 +275,7 @@ static u32 upload_colours(void)
         for (u32 n = 0; n < bytes; n++) ppu_write(0x22, list[n]);
 #endif
         list += bytes;
-        time += 620 + transfer(bytes);
+        time += 572 + transfer(bytes);
     }
     if (!k) V(0x0681) = V(0x0682) = 0;
     V(0x0680) = 0;
@@ -295,10 +309,11 @@ static u32 read_controllers(void)
 /* Sounds for the sound program: effects, music and effects again. */
 static u32 send_sounds(void)
 {
-    u32 music, time = 142;
-    if (sram[0x1FF2]) return time;
+    u32 music, time = 550;
+    if (sram[0x1FF2]) return 142;
     music = V(0x1DFB);
     if (music || sound_reply(2) == V(0x1DFF)) {
+        time += music ? 16 : 88;
         mem_write(0x2142, music);
         V(0x1DFF) = (u8)music;
         V(0x1DFB) = 0;
@@ -307,7 +322,7 @@ static u32 send_sounds(void)
     mem_write(0x2141, V(0x1DFA));
     mem_write(0x2143, V(0x1DFC));
     V(0x1DF9) = V(0x1DFA) = V(0x1DFC) = 0;
-    return time + 430;
+    return time;
 }
 
 /* The screen is dark from here on. */
@@ -322,7 +337,7 @@ static u32 start_vertical_blank(void)
     keep(0x24, V(0x42));
     keep(0x25, V(0x43));
     keep(0x30, V(0x44));
-    return time + 340;
+    return time + 346;
 }
 
 static void end_vertical_blank(u32 interrupts)
@@ -358,7 +373,7 @@ static u32 level_blank(void)
         time += upload_player();
         time += upload_new_pieces();
         time += upload_sprites();
-        time += read_controllers() + 600;
+        time += read_controllers() + 630;
     }
     write_twice(0x0D, camera_x);
     write_twice(0x0E, camera_y + word(0x1888));
@@ -366,7 +381,7 @@ static u32 level_blank(void)
     write_twice(0x10, word(0x20));
     interrupt_at(0x24);
     end_vertical_blank(0xA1);
-    return time + 1190;
+    return time + 1252;
 }
 
 static u32 rotating_room_blank(void)
@@ -381,7 +396,7 @@ static u32 rotating_room_blank(void)
         time += upload_colours();
         time += upload_new_pieces();
         time += upload_sprites();
-        time += read_controllers() + 600;
+        time += read_controllers() + (arena & 0x40 ? 564 : 462);
     }
     keep(0x05, 9);
     write_twice(0x1F, word(0x2A) + 0x80);
@@ -392,7 +407,7 @@ static u32 rotating_room_blank(void)
     write_twice(0x0D, camera_x);
     ppu_write(0x0E, camera_y + V(0x1888));
     ppu_write(0x0E, camera_y >> 8);
-    return time + 1530;
+    return time + (arena & 0x40 ? 2026 : 1902);
 }
 
 /* ================================================================ glue */
@@ -409,7 +424,7 @@ ROUTINE(SMW_UploadMode7AnimTiles, RTS, 0) { draw_until_now(); spend_time(c, uplo
 ROUTINE(SMW_ReadControllers, RTS, 0) { spend_time(c, read_controllers()); return DONE; }
 ROUTINE(SMW_UploadStripeByIndex, RTS, 0)
 {
-    if (V(0x12)) return GENERATED;
+    if (list_is_long()) return GENERATED;
     draw_until_now();
     spend_time(c, upload_new_pieces());
     return DONE;
@@ -419,12 +434,12 @@ ROUTINE(SMW_UploadLayer12ScrollTiles, RTL, 0) { draw_until_now(); spend_time(c, 
 ROUTINE(SMW_NMI, RTL, 0)
 {
     /* Some screens need more: cutscenes, large letters, the map, and Bowser's room, which begins with the rotating part. */
-    if (V(0x143A) || V(0x12) || V(0x13C6) == 8 || (arena & 0x80 ? arena & 1 : arena)) return GENERATED;
+    if (V(0x143A) || list_is_long() || V(0x13C6) == 8 || (arena & 0x80 ? arena & 1 : arena)) return GENERATED;
     c->DB = 0x300000;
+    if (EUROPE) spend_time(c, 16);
     if (!(arena & 0x80)) { spend_time(c, level_blank()); return DONE; }
     spend_time(c, rotating_room_blank());
     interrupt_at(arena & 0x40 && TABLE(NMI_Mode7_Table)[2 * V(0x13FC)] == 0x2A ? 0x2D : 0x24);
     end_vertical_blank(0xA1);
-    spend_time(c, 620);
     return DONE;
 }

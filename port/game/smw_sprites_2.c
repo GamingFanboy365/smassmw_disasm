@@ -79,7 +79,7 @@ static void leave_if_far(u32 n, u32 range, const u8 *limits, int bank_32)
 }
 
 /* On which side of the sprite the player is: 0 right or below, 1 left or above.  Leaves the distance at `to`. */
-static void side_of_player(u32 distance, u32 to)
+void smw_side_of_player(u32 distance, u32 to)
 {
     scratch(to) = (u8)distance;
     last_y = distance >> 15 & 1;
@@ -320,7 +320,7 @@ static void draw_fire_breath(u32 n)
     smw_finish_drawing(n, 2, 1);
 }
 
-static void draw_wheel_rider(u32 n)
+void smw_draw_wheel_rider(u32 n)
 {
     const u8 *x = TABLE(SprA9_Draw_OAMTable), *y = TABLE(SprA9_Draw_OAMTable_2), *tiles = TABLE(SprA9_Draw_OAMTable_3);
     const u8 *looks = TABLE(SprA9_Draw_Table);
@@ -426,7 +426,7 @@ static void turned(u32 distance, u32 factor, u32 sign, u32 to)
 }
 
 /* Turns the point at $14BC, $14BF around the middle at $14B0, $14B2, to $14B8, $14BA. */
-static void turn_point(void)
+void smw_turn_point(void)
 {
     enum { X = 0x14BC, Y = 0x14BF, SINE = 0x14C2, COSINE = 0x14C5, SINE_SIGN = 0x1866, COSINE_SIGN = 0x1867 };
     u32 low;
@@ -446,7 +446,7 @@ static void turn_point(void)
 
 /* ================================================================ glue */
 ROUTINE(SMW_DrawFloorRowMode7, RTL, 15200) { draw_moving_floor(); return DONE; }
-ROUTINE(SMW_MulCosByRadius, RTS, 10100) { turn_point(); return DONE; }
+ROUTINE(SMW_MulCosByRadius, RTS, 10100) { smw_turn_point(); return DONE; }
 ROUTINE(SMW_SprGetDrawInfo_B32, RTS, 1590)
 {
     if (!find_on_screen_32(c->X)) c->S += 2;    /* back to the caller's caller */
@@ -482,10 +482,10 @@ static u32 leave_33(Cpu *c, u32 range)
 ROUTINE(SMW_SprEraseIfOffscreen_B33, RTS, 384) { return leave_33(c, 0); }
 ROUTINE(SMW_SprEraseIfOffscreenRange6_B33, RTS, 400) { return leave_33(c, 6); }
 
-ROUTINE(SMW_SprGetMarioSideX_B32, RTS, 230) { side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
-ROUTINE(SMW_SprGetMarioSideX_B33, RTS, 230) { side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
-ROUTINE(SMW_SprGetMarioSideY_B32, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0E); return DONE; }
-ROUTINE(SMW_SprGetMarioSideY_B33, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0F); return DONE; }
+ROUTINE(SMW_SprGetMarioSideX_B32, RTS, 230) { smw_side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
+ROUTINE(SMW_SprGetMarioSideX_B33, RTS, 230) { smw_side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
+ROUTINE(SMW_SprGetMarioSideY_B32, RTS, 230) { smw_side_of_player(player_y - sprite_y(c->X), 0x0E); return DONE; }
+ROUTINE(SMW_SprGetMarioSideY_B33, RTS, 230) { smw_side_of_player(player_y - sprite_y(c->X), 0x0F); return DONE; }
 
 ROUTINE(SMW_SprDrawFour8x8TilesAY, RTS, 10900) { draw_four_tiles(c->X, reg_a(c), c->Y & 255); return DONE; }
 ROUTINE(SMW_Spr9E_MainA3, RTS, 21000) { turning_sprite(c->X); return DONE; }
@@ -497,7 +497,12 @@ ROUTINE(SMW_Spr86_Draw, RTS, 20400)
     touch_caterpillar(c->X);
     return DONE;
 }
-ROUTINE(SMW_SprA9_Draw, RTS, 14300) { draw_wheel_rider(c->X); return DONE; }
+ROUTINE(SMW_SprA9_Draw, RTS, 0)
+{
+    spend_time(c, sprite_misc_151C(c->X) ? 6133 : 17546);
+    smw_draw_wheel_rider(c->X);
+    return DONE;
+}
 ROUTINE(SMW_DrawBossRoomBgSprites, RTL, 0)
 {
     spend_time(c, V(0x1884) == 1 ? 35300 : 68700);

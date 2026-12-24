@@ -185,6 +185,10 @@ void smw_hit_star_at_sprite(u32 n);
 void smw_hit_star_at_player(u32 n);
 void smw_bounce_off(void);
 void smw_give_points(u32 n, u32 kind);
+/* smw_sprites_2.c */
+void smw_side_of_player(u32 distance, u32 to);
+void smw_turn_point(void);
+void smw_draw_wheel_rider(u32 n);
 /* smw_walkers.c */
 void smw_animate_two_frames(u32 n);
 void smw_draw_walker(u32 n);
