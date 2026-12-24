@@ -7,6 +7,7 @@
  * On the GBA this file runs as 32-bit code from the fast memory, except for what is marked COLD. */
 #include <stdio.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 #include "snes.h"
 #include "gen.h"
@@ -1022,6 +1023,7 @@ static void check_hand(const Routine *r)
         if (!(a & 7) && a < 0x21ff8 && !memcmp(after + a, (a < 0x20000 ? wram + a : sram + a - 0x20000), 8)) { a += 7; continue; }
         u8 v = a < 0x20000 ? wram[a] : sram[a - 0x20000];
         if (after[a] == v) continue;
+        if (hand_check == 1) shake_dump(r->name, before, wram, after);
         if (!h->wrong++) { h->where = a; h->wants = v; h->gives = after[a]; h->frame = hand_frame; }
         break;
     }

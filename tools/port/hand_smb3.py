@@ -36,6 +36,7 @@ from tools.port.live import names
 
 PREFIX = "SMB3_"
 SHIELD = 0x553                      # the star: keeps the player alive
+LIMITS = {0x70A: 18, 0x726: 2, 0xBB: 7, 0x560: 14}      # bytes that index tables, and how many values they have
 CMP = ("CMP", "CPX", "CPY", "AND", "BIT", "LDA", "LDY", "LDX")
 
 
@@ -102,6 +103,8 @@ class Test:
                 self.keep += [p, v]
                 bits = sum(1 << k for k, x in enumerate(names(255)) if x in self.need[name].strip("-"))
                 lib.shake_routine(self.ids[name], p, len(places), v, len(values), shake, 6, 5, bits)
+            for a, n in LIMITS.items():
+                lib.shake_limit(a, n)
             lib.shake_start(seed)
 
     def shaken(self):

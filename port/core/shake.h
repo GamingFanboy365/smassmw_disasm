@@ -20,6 +20,9 @@ void shake_routine(u32 n, const u32 *places, u32 num_places, const u8 *values, u
 {
     shakers[n] = (struct Shaker){places, values, num_places, num_values, trials, per_call, chance, wanted};
 }
+/* A byte that only has the values below n. */
+static u8 shake_limits[0x2000];
+void shake_limit(u32 a, u32 n) { shake_limits[a] = (u8)n; }
 void shake_start(u32 seed) { shake_seed = seed | 1; }
 
 static u32 shake_random(u32 n)
@@ -45,6 +48,19 @@ static int shake_run(void (*fn)(Cpu *), const Cpu *start, u32 until)
         (r->generated ? r->generated : r->fn)(&cpu);
     }
     return !failed;
+}
+
+/* With HAND_DUMP=routine=file, the work RAM before, as it should be and as the C left it, at the first difference. */
+static void shake_dump(const char *name, const u8 *before, const u8 *want, const u8 *got)
+{
+    static int done;
+    const char *to = getenv("HAND_DUMP"), *file = to ? strchr(to, '=') : 0;
+    if (done || !file || strncmp(name, to, (size_t)(file - to)) || name[file - to] > ' ') return;
+    FILE *f = fopen(file + 1, "wb");
+    if (!f) return;
+    done = 1;
+    fwrite(before, 1, 0x20000, f); fwrite(want, 1, 0x20000, f); fwrite(got, 1, 0x20000, f);
+    fclose(f);
 }
 
 static void shake(const Routine *r)
@@ -73,6 +89,7 @@ static void shake(const Routine *r)
             v = how < 3 && s->num_values ? s->values[shake_random(s->num_values)] + shake_random(3) - 1
                 : how == 3 ? (u32)*at + shake_random(3) - 1 : how == 4 ? 0 : how == 5 ? 0x80u << shake_random(2)
                 : how == 6 ? shake_random(8) : shake_random(256);
+            if (a < sizeof shake_limits && shake_limits[a]) v = (u8)v % shake_limits[a];
             *at = (u8)v;
             size_t used = strlen(changes);
             snprintf(changes + used, sizeof changes - used, " %X=%02X", a, v & 255);
@@ -100,6 +117,7 @@ static void shake(const Routine *r)
             u8 *now = a < 0x20000 ? &wram[a] : &sram[a - 0x20000];
             if (!(a & 7) && !memcmp(shaken[2] + a, now, 8)) { a += 7; continue; }
             if (shaken[2][a] == *now) continue;
+            shake_dump(r->name, shaken[1], shaken[2], wram);
             if (!h->wrong++) { h->where = a; h->wants = shaken[2][a]; h->gives = *now; memcpy(h->error, changes, sizeof changes); }
             break;
         }
