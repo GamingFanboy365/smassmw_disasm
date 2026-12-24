@@ -77,6 +77,116 @@ static u32 clear_level(void)
     return time;
 }
 
+/* ---------------------------------------------------------------- pictures */
+
+/* Reads bytes that go on in the next bank of the cartridge. */
+struct Reader { const u8 *from; u32 at, time; };
+static u32 next_byte(struct Reader *r)
+{
+    u32 v = *r->from++;
+    r->time += 236;                             /* with the call */
+    if (++r->at & 0xffff) return v;
+    r->at += 0x8000;
+    r->time += 56;
+    return v;
+}
+
+/* Unpacks to `to`.  A command byte has a kind in bits 5-7 and a size - 1 in bits 0-4; for bigger sizes bits 5-7 are set,
+ * the kind is in bits 2-4, and bits 0-1 and the next byte are the size - 1. */
+static void unpack(struct Reader *r, u8 *to)
+{
+    enum { COPY = 0, SAME = 1, TWO = 2, COUNT = 3 };            /* 4 and more: a part that is already there */
+    u8 *next = to;
+    for (;;) {
+        u32 command = next_byte(r), kind = command >> 5, size = (command & 31) + 1, a, b;
+        if (command == 0xFF) break;
+        V(0x8F) = (u8)command;
+        r->time += 110 + 114 + 112;
+        if (kind == 7) {
+            kind = command >> 2 & 7;
+            size = (command & 3) << 8;
+            size += next_byte(r) + 1;
+            r->time += 78;
+        }
+        set_word(0x8D, size);
+        switch (kind) {
+        case COPY:
+            r->time += 162 * size + 22;
+            while (size--) *next++ = (u8)next_byte(r);
+            set_word(0x8D, 0);
+            break;
+        case SAME:
+            r->time += 16 + 30 + 32 + 98 * size + 22;
+            memset(next, (int)next_byte(r), size);
+            next += size;
+            break;
+        case TWO:
+            a = next_byte(r);
+            b = next_byte(r);
+            r->time += 16 + 60 + 20 + 32 + 112 * size + ((size - 1) / 2 + (size & 1)) * 6 + 30;
+            for (u32 k = 0; k < size; k++) *next++ = (u8)(k & 1 ? b : a);
+            break;
+        case COUNT:
+            a = next_byte(r);
+            r->time += 16 + 60 + 32 + 112 * size + 18;
+            while (size--) *next++ = (u8)a++;
+            break;
+        default:
+            a = next_byte(r);
+            b = next_byte(r);
+            r->time += 22 + 20 + (EUROPE ? 34 : 14) + 338 * size + 18;
+            for (const u8 *there = to + (EUROPE ? b << 8 | a : a << 8 | b); size--; ) *next++ = *there++;
+            set_word(0x8D, 0);
+        }
+    }
+}
+
+/* Unpacks one of the 50 graphics files to $7EAD00.  Returns the time it takes in the original. */
+static u32 unpack_graphics(u32 file)
+{
+    u32 at = TABLE(DecompressGfxFile_Ptrs)[file] | (u32)TABLE(DecompressGfxFile_Ptrs_2)[file] << 8 |
+             (u32)TABLE(DecompressGfxFile_Ptrs_3)[file] << 16;
+    struct Reader r = {cart_table(at), at, 0};
+    set_word(0x00, 0xAD00);
+    V(0x02) = 0x7E;
+    unpack(&r, wram + 0xAD00);
+    set_word(0x8A, r.at);
+    V(0x8C) = (u8)(r.at >> 16);
+    return r.time + 670 + 6 * (((AT_SMW_DecompressGfxFile_Ptrs_2 & 255) + file) >> 8) + 6 * (((AT_SMW_DecompressGfxFile_Ptrs_3 & 255) + file) >> 8);
+}
+
+/* Unpacks a file of 128 tiles, which have three bits per pixel, and puts them where the picture's memory address points.
+ * The fourth bit is 0, or for some files or tiles 1 where the pixel is not 0: colours 8 to 15. */
+static u32 put_up_graphics(u32 file)
+{
+    const u8 *from = wram + 0xAD00;
+    u32 time = unpack_graphics(file), all, some, k = 0;
+    if (file == 1 && V(0x1EEB) & 0x80) time += unpack_graphics(0x31);           /* the special world is done */
+    all = (tileset >= 0x11 && file == 8) || file == 0x1E;
+    some = file == 1 || file == 0x17;
+    if (!all) set_word(0x1BBC, some ? 0xffff : 0);
+    for (u32 left = 128; left--; from += 24) {
+        u16 tile[16];
+        int fourth = all || (some && (left >= 0x7E || (left & 0x7E) == 0x6E));
+        for (k = 0; k < 8; k++) {
+            u32 low = from[2 * k], high = from[2 * k + 1], third = from[16 + k];
+            tile[k] = (u16)(low | high << 8);
+            tile[8 + k] = (u16)(third | (fourth ? (low | high | third) << 8 : 0));
+        }
+        to_picture_memory((const u8 *)tile, 32);
+        set_word(0x0A, fourth ? 0xFF00 : 0);
+    }
+    /* What the original leaves behind. */
+    from -= 24;
+    for (k = 0; k < 8; k++) V(0x1BB3 + 7 - k) = from[2 * k] | from[2 * k + 1];
+    V(0x1BB2) = V(0x1BB3);
+    set_word(0x0C, from[23]);
+    set_word(0x00, 0xB900);
+    if (all) return time + 210 + (tileset < 0x11 ? 6 + 32 + 6 : file == 8 ? 32 + 6 : 32 + 32 + 6) + 128 * 6296 + 120 * 6 + 154;
+    if (some) time += file == 1 ? 16670 + (V(0x1EEB) & 0x80 ? 88 : 0) : 16654;
+    return time + 128 * 6326 + 528 + (tileset < 0x11 ? 0 : 26);
+}
+
 /* ================================================================ glue */
 extern const int apu_takes_time __attribute__((weak));
 ROUTINE(SMW_UploadToSPC700, RTS, 0)
@@ -94,4 +204,16 @@ ROUTINE(SMW_LoadLevel, RTL, 0)
     c->mx = 2;
     c->X = 0x1FF;                               /* the last turn of the original's loop, and what follows */
     return AT_SMW_LoadLevel_Loop_3;
+}
+
+ROUTINE(SMW_UploadGfxFile, RTS, 0)
+{
+    spend_time(c, put_up_graphics(c->Y & 255));
+    return DONE;
+}
+ROUTINE(SMW_DecompressGfxFile, RTL, 0)
+{
+    spend_time(c, unpack_graphics(c->Y & 255));
+    c->CF = 1;
+    return DONE;
 }

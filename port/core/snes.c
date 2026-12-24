@@ -197,8 +197,19 @@ static __attribute__((noinline)) u32 bbus_read(u32 r)
     return open_bus;
 }
 
+#ifndef PORT_GBA
+/* The checker of hand-written routines (below) compares what is written to the picture's memory by a sum of it. */
+struct Sum { u32 bytes, sum; };
+static struct Sum picture_sum;
+static int summing;                             /* 1: writes count, 2: and are not done */
+static void sum_up(u32 v) { picture_sum.bytes++; picture_sum.sum = picture_sum.sum * 0x01000193 + v + 1; }
+#endif
+
 static void bbus_write(u32 r, u32 v)
 {
+#ifndef PORT_GBA
+    if (summing && (r & ~1u) == 0x18) sum_up(v);
+#endif
     if (r < 0x40) {
         if (r == 0x33) plain_until = 0;         /* may move the vertical blank */
         render_due();
@@ -957,6 +968,17 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
 
 void call_near(Cpu *c, u32 routine) { call_code(c, routine, 2); }
 void call_far(Cpu *c, u32 routine) { call_code(c, routine, 3); }
+void to_picture_memory(const u8 *from, u32 bytes)
+{
+#ifdef PORT_GBA
+    render_due();
+    ppu_dma_vram(from, bytes);
+#else
+    for (u32 k = 0; k < bytes; k++)
+        if (summing == 2) sum_up(from[k]);
+        else bbus_write(0x18 + (k & 1), from[k]);
+#endif
+}
 u32 sound_reply(u32 port) { run_sound(); return apu_read(port & 3); }
 
 #ifndef PORT_GBA
@@ -991,9 +1013,15 @@ static void check_hand(const Routine *r)
     called_cycles = 0;
     left_it = 0;
     asking = 1;
+    struct Sum outer = picture_sum, by_hand;
+    int outer_summing = summing;
+    picture_sum = (struct Sum){0, 0};
+    summing = 2;
     r->fn(&cpu);
     if (asking && left_it) {
         asking = 0;
+        summing = outer_summing;
+        picture_sum = outer;
         cpu = start;
         r->generated(&cpu);
         return;
@@ -1002,8 +1030,12 @@ static void check_hand(const Routine *r)
     h->cycles -= called_cycles;                 /* nor what it called */
     num_owed = waiting;
     h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
+    if (cpu.S <= start.S) summing = 1;          /* generated code goes on */
     run_to_return(start.S, 0);
     h->cycles -= cpu.cyc;
+    by_hand = picture_sum;
+    picture_sum = (struct Sum){0, 0};
+    summing = 1;
     hand = cpu;
     memcpy(after, wram, 0x20000); memcpy(after + 0x20000, sram, 0x2000);
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
@@ -1014,6 +1046,11 @@ static void check_hand(const Routine *r)
     r->generated(&cpu);
     int returned = run_to_return(start.S, hand_check == 1);
     check_depth--;
+    int same_picture = by_hand.bytes == picture_sum.bytes && by_hand.sum == picture_sum.sum;
+    summing = outer_summing;
+    for (u32 n = picture_sum.bytes; n--; ) outer.sum *= 0x01000193;
+    picture_sum.sum += outer.sum;
+    picture_sum.bytes += outer.bytes;
     if (failed) return;
     if (!returned && cpu.pc == hand.pc && cpu.S == hand.S && !find_entry(cpu.pc)) {
         fail("$%06X is not a known entry point (in %s, S=$%04X)", cpu.pc, r->name, cpu.S);
@@ -1041,6 +1078,7 @@ static void check_hand(const Routine *r)
         if (!h->wrong++) { h->where = a; h->wants = v; h->gives = after[a]; h->frame = hand_frame; }
         break;
     }
+    if (!same_picture && !h->wrong++) { h->where = 0x22118; h->wants = h->gives = 0; h->frame = hand_frame; }
     if (hand_check == 2) {
         u64 time = cpu.cyc, next = cpu.next;
         memcpy(wram, after, 0x20000); memcpy(sram, after + 0x20000, 0x2000);

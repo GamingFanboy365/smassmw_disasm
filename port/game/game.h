@@ -33,6 +33,10 @@ void call_far(Cpu *c, u32 routine);
 /* What the sound program last put into one of its four ports. */
 u32 sound_reply(u32 port);
 
+/* Copies words to the picture's memory from the address in $2116 on, which must count up as words are written
+ * ($2115: $80). */
+void to_picture_memory(const u8 *from, u32 bytes);
+
 enum { DONE = 0, GENERATED = 1 };
 
 /* Variables in work RAM: V(0x0754) is a byte, W(0x1032) two bytes, low one first. */
