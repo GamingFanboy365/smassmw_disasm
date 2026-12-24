@@ -12,6 +12,8 @@
 #include "../core/snes.h"
 #include "sound_labels.h"               /* addresses of the programs' tables, by tools/port/gba_sound.py */
 
+typedef int8_t s8;
+typedef int32_t s32;
 #define LARGE __attribute__((section(".ewram")))        /* the GBA's large, slow memory */
 
 /* Registers of the sound chip.  The first group is there for each voice: + 16 * its number. */
@@ -92,7 +94,7 @@ void stop_wind(void);
 void check_yoshi_drum(void);            /* Super Mario World's extra drums on voice 5 */
 u32 playing(int port);                  /* what the ports send back in Super Mario World, and port 1 */
 
-/* sound.c.  A step is 2 ms, the time between two looks of the programs at their clock; time is 1 or more of them. */
+/* sound.c.  The programs look at their clock every 2 ms; time is how often it ticked, 1 or more. */
 void sound_step(u32 time);
 
 /* The chip: mixer.c, or the test */
@@ -100,10 +102,10 @@ void chip(u32 reg, u32 value);
 extern u8 chip_reg[128];
 
 /* mixer.c */
-void mixer_start(void);
-void mixer_uploaded(u32 directory);     /* there are other samples now */
-void mix_picture(void);                 /* sound for one more picture */
-void sound_blank(void);                 /* in the vertical blank: the next part is heard */
+void mixer_uploaded(void);              /* there are other samples now */
+void mix_picture(void);                 /* makes the sound for one more picture */
+const s8 *mixer_heard(void);            /* in the vertical blank: the part made last, to be played now */
+void sound_picture_step(void);          /* sound.c: the mixer asks for the next 2 ms */
 
 /* sound.bin, by tools/port/gba_sound.py */
 typedef struct { u16 address, length; u32 place; u16 sample, samples; u32 program; } Block;    /* program: 1 All-Stars, 2 World */

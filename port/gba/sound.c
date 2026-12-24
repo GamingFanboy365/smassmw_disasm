@@ -183,7 +183,7 @@ static void upload_done(void)
         exchange(1, playing(1));
         second_half(sound.held_time, 1);
     }
-    mixer_uploaded(chip_reg[DIRECTORY]);
+    mixer_uploaded();
     state = PLAYING;
 }
 
@@ -245,8 +245,26 @@ void apu_reset(void)
     wait_for_upload(1);
 }
 
-/* One more picture of the GBA; called by the interrupt. */
-void sound_picture_step(void) { if (!sound_by_game && !busy) sound_step(1); }
+/* Two songs with a high tempo have so much to do that the console's sound CPU comes too late now and then and loses
+ * one tick of the song: they are slower than they were written.  Here nothing is late, so slow them down. */
+static void be_late(void)
+{
+    static u8 part;
+    u32 tempo = WHOLE(sound.tempo), less;
+    if (tempo < 0x40 || (sound.world && sound.song != 8)) return;
+    less = tempo * (sound.world ? 18 : 10) + part;      /* of 256; measured */
+    if (sound.song_clock < less >> 8) return;
+    sound.song_clock = (u8)(sound.song_clock - (less >> 8));
+    part = (u8)less;
+}
+
+/* The mixer has made the sound for 2 ms; called in the interrupt. */
+void sound_picture_step(void)
+{
+    if (sound_by_game || busy) return;
+    be_late();
+    sound_step(1);
+}
 
 /* For tests: the steps of one frame of the game, at its first use of the sound CPU in that frame. */
 void apu_run(u64 master_cycles)

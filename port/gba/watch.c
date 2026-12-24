@@ -43,7 +43,7 @@ static void give(u32 port, u32 v, u32 answer)
 u8 chip_reg[128];
 void chip_reset(void) { memset(chip_reg, 0, sizeof chip_reg); chip_reg[ECHO_DELAY] = 0x4e; }
 void chip(u32 reg, u32 v) { chip_reg[reg] = (u8)v; note('c', reg, v); }
-void mixer_uploaded(u32 directory) { (void)directory; }
+void mixer_uploaded(void) {}
 extern volatile u8 sound_in[4];
 void set_port(int port, int v) { sound_in[port] = (u8)v; }
 static void give(u32 port, u32 v, u32 answer) { (void)answer; apu_write(port, v); }
