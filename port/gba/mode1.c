@@ -46,9 +46,15 @@ u8 sprite_depth[4];
 int blend_sprites;
 static int new_colours;
 
+/* What the colours and windows in each table were made from, to use them again. */
+static struct Made { u32 mark; struct Effects still; } made[2];
+static u32 plan_number;                 /* goes up when the plans change */
+
 struct LineTable *next_table(void)
 {
-    return next = next == line_tables ? line_tables + 1 : line_tables;
+    next = next == line_tables ? line_tables + 1 : line_tables;
+    made[next - line_tables].mark = 0;
+    return next;
 }
 
 COLD void make_spread(void)
@@ -346,13 +352,32 @@ static inline void fill(void *to, const void *from, int num)
                      : : "r3", "r4", "r5", "r6", "r7", "r8", "cc", "memory");
 }
 
+/* A number for everything that the colours and windows of the lines depend on. */
+COLD static u32 mark_lines(void)
+{
+    const u32 *v = (const u32 *)&view, also[] = {*(u16 *)ppu.cgram, lit, (u32)wide, plan_number, frame_reg[6]};
+    u32 mark = 1;
+#define ADD(x) mark = (mark ^ (x)) * 0x01000193u, mark ^= mark >> 15
+    for (u32 k = 0; k < sizeof view / 4; k++) ADD(v[k]);
+    for (u32 k = 0; k < sizeof also / 4; k++) ADD(also[k]);
+    for (u32 k = 0; ; k++) {
+        ADD(kept[k].windows);
+        ADD(kept[k].fixed | (u32)kept[k].set << 16 | (u32)kept_from[k] << 24);
+        if (kept_from[k + 1] >= 224) break;
+    }
+#undef ADD
+    return mark | 1;
+}
+
 /* Makes the tables for all lines.  Returns 0 if they need struct Effects, but `wide` isn't set. */
 ALONE static int lines(void)
 {
     const u8 *reg = frame_reg;
-    int mosaic = reg[6] & 7 ? (reg[6] >> 4) + 1 : 1, low = ROWS - view.low_rows, count, varied = 0;
-    u32 black = *(u16 *)ppu.cgram, control[4];
+    int mosaic = (reg[6] >> 4) + 1, stop, varied = 0;
+    u32 black = *(u16 *)ppu.cgram, control[4], blocky = mosaic > 1 ? reg[6] & 7 : 0;
     struct Line now = {{0}, {0}};
+    struct Made *m = &made[next - line_tables];
+    u32 mark = mark_lines(), again = m->mark == mark;
     struct Effects e = {{0, 0}, {ROWS, ROWS}, 0, 0, (u16)(reg[6] >> 4), 0, 0, 0, 0, 0};
     needed[0] = needed[1] = needed[2] = 0;
     for (u32 n = 0; n < 4; n++) {
@@ -360,49 +385,64 @@ ALONE static int lines(void)
         control[n] = bg > 2 ? 0 : (24u + layers.slot[n] * 2u) << 8 | (reg[6] >> bg & 1) << 6 | (at.wide >> bg & 1) << 14
             | (bg == 2 ? 2 << 2 : 0);
     }
-    /* Groups of lines that have everything in common. */
-    for (int y = 0; y < ROWS; y += count) {
-        int row = y + view.top;
-        count = low - y;
-        if (y >= low) { row = view.low_from + y - low; count = ROWS - y; }
+    /* Groups of lines in which only the colour and the windows change. */
+    for (int y = 0; y < ROWS; y = stop) {
+        int row = y + view.top, low = ROWS - view.low_rows, until[3] = {y, y, y}, next_y;
+        stop = low;
+        if (y >= low) { row = view.low_from + y - low; stop = ROWS; }
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
+        if (stop > y + place_from[l->place + 1] - row) stop = y + place_from[l->place + 1] - row;
         if (y < view.bar_rows) {        /* BG3 in front of everything, with the rest as it is behind it */
             bar = line_regs(view.bar_from + y);
             q = &plans[bar->set];
-            if (count > view.bar_rows - y) count = view.bar_rows - y;
+            if (stop > view.bar_rows) stop = view.bar_rows;
+            if (stop > place_from[bar->place + 1] - view.bar_from) stop = place_from[bar->place + 1] - view.bar_from;
         }
-        if (mosaic > 1) count = 1;
-        for (int bg = 0; bg < 3; bg++) {
-            if (!(layers.used >> bg & 1)) continue;
-            const LineRegs *from = l;
-            int r = row;
-            const u8 *depth = p->depth[bg];
-            if (bar && bg == 2) {
-                static const u8 front[2] = {0, 0};
-                from = bar;
-                r = view.bar_from + y;
-                depth = front;
+        /* The layers: a new row of tiles begins at another line in each of them. */
+        for (int a = y; a < stop; a = next_y) {
+            next_y = stop;
+            for (int bg = 0; bg < 3; bg++) {
+                if (!(layers.used >> bg & 1)) continue;
+                if (until[bg] <= a) {
+                    const LineRegs *from = l;
+                    int r = row + a - y, back = 0, left;
+                    const u8 *depth = p->depth[bg];
+                    if (bar && bg == 2) {
+                        static const u8 front[2] = {0, 0};
+                        from = bar;
+                        r = view.bar_from + a;
+                        depth = front;
+                    }
+                    /* The rows of large pixels are made here, because they must begin at the console's row 0. */
+                    if (blocky >> bg & 1) back = r % mosaic;
+                    u32 line = (u32)(r - back + 1 + from->v[bg]), mapped = map_row(bg, line);
+                    left = blocky >> bg & 1 ? mosaic - back : 8 - (int)(line & 7);
+                    until[bg] = a + left;
+                    u32 n = layers.back[bg], f = layers.front[bg];
+                    u32 scroll = ((from->h[bg] + (u32)view.left) & 0x1ff)
+                        | ((need_row(bg, mapped) * 8 + (line & 7) - (u32)a) & 0xff) << 16;
+                    now.scroll[n] = scroll;
+                    if (f < 4) {
+                        now.scroll[f] = scroll;
+                        now.control[f] = (u16)(control[f] | depth[0]);
+                        now.control[n] = (u16)(control[n] | depth[1]);
+                    } else now.control[n] = (u16)(control[n]
+                        | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
+                }
+                if (next_y > until[bg]) next_y = until[bg];
             }
-            /* The rows of large pixels are made here, because they must begin at the console's row 0. */
-            u32 line = (u32)(r - (reg[6] >> bg & 1 ? r % mosaic : 0) + 1 + from->v[bg]), mapped = map_row(bg, line);
-            int left = 8 - (int)(line & 7);
-            u32 n = layers.back[bg], f = layers.front[bg];
-            u32 scroll = ((from->h[bg] + (u32)view.left) & 0x1ff)
-                | ((need_row(bg, mapped) * 8 + (line & 7) - (u32)y) & 0xff) << 16;
-            now.scroll[n] = scroll;
-            if (f < 4) {
-                now.scroll[f] = scroll;
-                now.control[f] = (u16)(control[f] | depth[0]);
-                now.control[n] = (u16)(control[n] | depth[1]);
-            } else now.control[n] = (u16)(control[n] | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
-            if (count > left) count = left;
+            if (!blocky) { fill(next->line + a, &now, next_y - a); continue; }
+            for (int k = a; k < next_y; k++) {      /* the same row again in each line */
+                next->line[k] = now;
+                for (u32 n = 0; n < 4; n++)
+                    if (blocky >> layers.bg[n] & 1) now.scroll[n] = (now.scroll[n] & 0xffff) | ((now.scroll[n] - 0x10000) & 0xff0000);
+            }
         }
-        if (count > place_from[l->place + 1] - row) count = place_from[l->place + 1] - row;
-        if (bar && count > place_from[bar->place + 1] - view.bar_from - y) count = place_from[bar->place + 1] - view.bar_from - y;
-        fill(next->line + y, &now, count);
 
-        /* What can differ in each of them. */
+        if (again) continue;
+
+        /* What can differ in each line. */
         const RegSet *r = &reg_sets[l->set];
         u32 how = r->math & (r->select & 2 ? 0x80 : 0xc0), c = 0, colour = ~0u, windows = 0, part2 = 0;
         u32 in = q->show[0] | (u32)q->show[1] << 8, out = 0, adds = 0, seen_adds = p->adds;
@@ -413,7 +453,7 @@ ALONE static int lines(void)
         e.amounts = q->amounts;
         e.fade = q->fade;
         if (!(r->math & 0x20)) seen_adds = 0;
-        for (int n = y, stop = y + count, run; n < stop; n += run) {
+        for (int n = y, run; n < stop; n += run) {
             u32 k = kept_at[row + n - y];
             run = kept_from[k + 1] - (row + n - y);
             if (run > stop - n) run = stop - n;
@@ -444,8 +484,12 @@ ALONE static int lines(void)
             while (to < end) *to++ = e.h[0];
         }
     }
-    still = e;
-    if (wide && !varied) wide = 2;      /* not needed for the next picture */
+    if (!again) {
+        m->mark = mark;
+        m->still = e;
+        if (wide && !varied) wide = 2;  /* not needed for the next picture */
+    }
+    still = m->still;
     return 1;
 }
 
@@ -458,6 +502,7 @@ COLD static void water(void)
     u32 wet = 0;
     for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds && !plans[k].unused) wet |= 1u << k;
     if (!wet) return;
+    made[next - line_tables].mark = 0;
     for (int y = 0; y < ROWS - view.low_rows; y++) {
         const LineRegs *l = line_regs(y + view.top);
         if (!(wet >> l->set & 1)) continue;
@@ -511,6 +556,36 @@ void on_blank(void)
     sound_blank();
 }
 
+/* Whether make_plans() would come to the same result as for the last picture. */
+COLD static int same_plans(u32 sprites, const int *both, u32 middle)
+{
+    static struct { RegSet sets[SETS]; u32 num, sprites, middle, lit, black, places; u8 seen[4]; } was;
+    static int was_both[3];
+    u32 same, places = 0;
+    for (u32 k = 0; k < num_sets; k++)          /* what depends on the lines */
+        places |= (u32)((reg_sets[k].windows[2] && window_closes(k)) | is_water(&reg_sets[k]) << 1) << k * 2;
+    same = was.num == num_sets && was.places == places && was.middle == middle && was.lit == lit && was.black == *(u16 *)ppu.cgram
+        && !memcmp(was.sets, reg_sets, num_sets * sizeof(RegSet));
+    /* A good plan stays good if something isn't on the screen any more. */
+    same &= plan_faults ? was.sprites == sprites : !(sprites & ~was.sprites);
+    for (int bg = 0; bg < 3; bg++) {
+        same &= plan_faults ? was.seen[bg] == seen[bg] : !(seen[bg] & ~was.seen[bg]);
+        same &= layers.split >> bg & 1 || !both[bg] || both[bg] == was_both[bg];
+    }
+    if (same) return 1;
+    plan_number++;
+    was.num = num_sets;
+    was.places = places;
+    was.sprites = sprites;
+    was.middle = middle;
+    was.lit = lit;
+    was.black = *(u16 *)ppu.cgram;
+    memcpy(was.seen, seen, 3);
+    memcpy(was.sets, reg_sets, num_sets * sizeof(RegSet));
+    memcpy(was_both, both, sizeof was_both);
+    return 0;
+}
+
 /* Decide what the GBA's layers show and forget the maps that are at another place then. */
 COLD static void set_layers(void)
 {
@@ -523,7 +598,7 @@ COLD static void set_layers(void)
     memcpy(depth, sprite_depth, 4);
     int blended = blend_sprites;
     u32 kinds_seen = list_sprites();
-    make_plans(kinds_seen, seen, both, line_regs(middle)->set);
+    if (!same_plans(kinds_seen, both, line_regs(middle)->set)) make_plans(kinds_seen, seen, both, line_regs(middle)->set);
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
     mask_sprites(kinds_seen);
     for (int bg = 0; bg < 3; bg++) {
@@ -548,7 +623,8 @@ COLD int prepare_mode1(int new_light)
     }
     all_new = vram_new[0] == ~0u && vram_new[63] == ~0u;
     if (all_new) memset(row_at, NO_ROW, sizeof row_at);
-    next_table();
+    struct Made was = made[next == line_tables];
+    made[next_table() - line_tables] = was;
     ready.num = ready.words = 0;
     too_many = !new_tiles(0);
     count_priorities();

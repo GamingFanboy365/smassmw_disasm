@@ -71,6 +71,8 @@ def objects(region, out, slow_cart=False):
         flags = FLAGS
         if f.endswith("snes.c"):                # smaller, so that it fits the fast memory better
             flags = [x for x in FLAGS if x != "-fdata-sections"] + ["-fno-data-sections", "-fsection-anchors"]
+        if f.endswith("mode1.c"):
+            flags = ["-Os" if x == "-O2" else x for x in FLAGS]
         if slow_cart and f.endswith("cart.c"):
             o, flags = o.replace("cart.o", "slowcart.o"), FLAGS + ["-DTEST_SLOW_CART"]
         objs.append(o)

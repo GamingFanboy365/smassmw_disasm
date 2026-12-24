@@ -124,6 +124,8 @@ extern struct Layers {
     u8 used, split;         /* the console's layers that are in use, that are in two halves */
 } layers;
 void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle);
+extern int plan_faults;                 /* how many things can't get the place they should have */
+int window_closes(u32 set);             /* window 1 leaves out a part of the screen in a line with this set */
 int is_water(const RegSet *r);
 u32 picture_light(void);                /* the brightness for the colours; darker parts get it from their plan */
 

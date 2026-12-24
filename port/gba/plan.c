@@ -9,6 +9,7 @@
 #include "video.h"
 
 Plan plans[SETS] __attribute__((section(".ewram")));
+int plan_faults;
 struct Layers layers = {{0, 1, 3}, {9, 9, 9}, {0, 1, 3, 2}, {0, 1, 3, 2}, 0, 0};
 
 /* What a screen is made of: the tiles of each layer with and without priority, and sprites 0 to 3. */
@@ -72,7 +73,7 @@ static u32 covered(u32 use, u32 logic, u32 w1, u32 w2)
 static u32 mixed_layers(const RegSet *r) { return r->select & 2 && !(r->math & 0x80) ? r->main & r->math & 31 : 0; }
 
 /* Whether window 1 leaves out a part of the screen in one of the lines with this set. */
-static int window_closes(u32 set)
+int window_closes(u32 set)
 {
     for (u32 k = 0; ; k++) {
         const LineRegs *l = &kept[k];
@@ -203,6 +204,7 @@ COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
         count = try;
     }
     last = count;
+    plan_faults = best;
 
     u32 slots = 0;                      /* places for maps that are taken */
     layers.used = (u8)used;
