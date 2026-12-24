@@ -225,13 +225,16 @@ that way. A test says so if its level is not reached.
 |---|---:|---:|---:|---:|---:|
 | Super Mario Bros. | 42 | 38 | 4 | 41 | 0 |
 | The Lost Levels | 87 | 69 | 10 | 81 | 0 |
-| Super Mario Bros. 2 | 115 | 115 | 0 | 115 | 0 |
+| Super Mario Bros. 2 | 115 | 108 | 0 | 114 | 0 |
 | Super Mario Bros. 3 | 255 | 42 | 207 | 246 | 2 |
 | Super Mario World | 221 | 216 | 0 | 218 | 0 |
 
 "All match" allows pictures that differ in a single scanline and frames compared while
 one side is still loading. A level that differs is tried again up to three times with the start
 moved by 7 frames, and the first try that matches counts.
+
+**Second correction:** the tests of *Super Mario Bros. 2* used to change a table that the game only reads after a game over. All 115
+played level 1-1 under another number, or a black loading screen, so the "115 of 115" given here before was not valid. The table has the results of the corrected test.
 
 **Correction:** until the readable C was finished, the tests of *Super Mario Bros.* and *The Lost Levels* chose the
 level one button press too late and mostly played world 1-1, and some of the *Super Mario World* tests reached
@@ -254,6 +257,7 @@ behind the waves (`$7F:2000`) is rewritten at that time.
 | Lost Levels world 13, numbers 7, 8 and 10 (USA) | numbers that belong to no level; garbage is read as level data |
 | SMB1 area `42` (EUR), Lost Levels area `46` (both) | the scroll position changes inside a mosaic block during a fade, 11 pictures. The port follows the hardware documentation, snes9x keeps the old position |
 | SMB3 fortresses `$26:8DD4`, `$25:C58B` (both), `$26:95A6` (USA) | the lava splash is placed with the beam position (`$2137`/`$213C`, `$29:8033`) as a random number; traced in the first two in USA |
+| SMB2 2-3 except area 4 (USA), 2-1 area 4 (EUR) | loading ends one frame late in the port (seen in 2-3 area 0), which leaves a frame counter one off; no picture differs while both are in step |
 | SMB3 `$24:AFCA`, `$25:E05A` (USA), `$24:A222`, `$26:8C7B`, `$26:C0EE`, `$26:C8C1` (EUR) | a load ends one frame early in the port, which leaves a frame counter one off |
 | SMW `10E`, `1BD` (both) | one colour step in the darkest part of a fade (brightness 1), probably snes9x's rounding |
 | SMW `0C5`, `0FD`, `127` (USA) | these never load; both sides go back to the start and show the same pictures |
@@ -300,10 +304,15 @@ play, and anything that random input does not reach.
 ## Stage 6: readable C
 
 `port/game/` holds game code written by hand from the disassembly: plain C functions with
-arguments, named variables and comments. ***Super Mario Bros.* and *The Lost Levels* are done**, apart
-from the code listed under [what stays generated](#what-stays-generated). Both games share one version, which stands in for
-219 routines in each game, and for the smaller ones inside them. The other three games are
-still generated.
+arguments, named variables and comments.
+
+* ***Super Mario Bros.* and *The Lost Levels* are done**, apart from the code listed under
+  [what stays generated](#what-stays-generated). Both games share one version, which stands in for
+  219 routines in each game, and for the smaller ones inside them.
+* ***Super Mario Bros. 2*: the 72 routines that take the most time are done:** the frame of play, the player, common objects and
+  enemies, contacts, sprites, scrolling and building a level. Bosses and other rare objects, menus and
+  the code for vertical scrolling are still generated.
+* *Super Mario Bros. 3* and *World* are still generated.
 
 | File (`smb1_…`) | What it does |
 |---|---|
@@ -315,6 +324,13 @@ still generated.
 | `blocks.c`, `platforms.c`, `effects.c` | blocks hit from below, coins, power-ups, vines, springs, the flagpole; platforms and lifts; shells, smoke, hammers |
 | `scenes.c` | the rescued characters in the castles and the endings |
 | `objects.c`, `smb1.h`, `game.h` | screen position, gravity, collision boxes and drawing for all objects; names of the variables; how hand-written code fits in between generated code |
+
+| File (`smb2_…`) | What it does |
+|---|---|
+| `frame.c`, `scroll.c` | one frame of an area, the player's sprites and the health meter; moving the camera and drawing the new edge of the level |
+| `player.c` | the player: walking, jumping, floating, climbing, lifting, digging, jars, doors |
+| `objects.c`, `contacts.c`, `draw.c` | what objects do each frame; objects touching each other and the player; their sprites |
+| `build.c`, `tiles.c` | the objects a level is built from; which block is at a position |
 
 ### What stays generated
 
@@ -344,6 +360,9 @@ Random play hardly ever meets some cases, so there are modes that bring them abo
 | `--player` | the player in random situations: pipes, vines, springs, wind, dying |
 | `--modes` | menus, demo, pause, warp zones, two players, castle scenes and endings |
 
+*Super Mario Bros. 2* has its own checker with similar options, `python3 -m tools.port.hand_smb2 usa`; `--rooms` plays inside
+the jars and in subspace.
+
 Hand-written code can call routines that are still generated (`call_near`, `call_far`). The called code may not touch the
 hardware registers; the port stops with a message if it does.
 
@@ -371,6 +390,14 @@ Rewriting showed many differences that are easy to overlook.
 * The European version of *The Lost Levels* gives Luigi friction of his own. The USA version has such
   values too but never reads them.
 
+*Super Mario Bros. 2*, Europe and USA:
+
+* Player speeds are multiplied by 300/256 with the console's multiplier instead of having tables of their own.
+* The star lasts `$32` steps instead of `$3F`, and the charged jump needs `$30` frames instead of `$3C`.
+* Sprites are checked against the top and bottom of the screen with 16 bits.
+* Reaching the end of a climb counts at or beyond the line. The USA version wants the exact position.
+* The player lands on a floor up to 5 pixels deep (`(y & 15) < 5`), instead of 4.
+
 ***The Lost Levels* and *Super Mario Bros.***:
 
 * Poison mushrooms, a second Bowser, wind with leaves, pipes on the ceiling, and Piranha Plants in the first level too.
@@ -386,6 +413,8 @@ Rewriting showed many differences that are easy to overlook.
 * When the score passes 999,999, the limit is written to Mario's digits even if Luigi is playing.
 * When a balance platform's rope breaks, the platform in slot 1 is stopped, whichever broke.
 * Some values in the castle scenes are written one byte away from where they are used.
+* *Super Mario Bros. 2*: before it changes the tile left of an object, `SMB2_PatchLeftNeighborTile` compares the tile above with the last of
+  four edge tiles only. A loop over all four seems to be missing; the next comparison in the same routine has one.
 
 ## Stages
 
@@ -398,7 +427,7 @@ Each stage has a test that must pass before the next one starts.
 | **3. Linux port** (done) | window, keyboard and gamepad, saves, ROM check | the shell and all five games are playable |
 | **4. Sound** (done) | run the sound programs in a small SPC700 and DSP layer; then disassemble them | music and effects match the emulator's output |
 | **5. Checking** (done, apart from the gaps listed above) | every level, ending and two-player mode, in both regions | pictures and RAM match, apart from the differences listed above |
-| **6. Readable C** (two games of five) | replace generated functions by hand, game by game | every replacement passes the same comparison |
+| **6. Readable C** (two games of five, and the busiest part of a third) | replace generated functions by hand, game by game | every replacement passes the same comparison |
 | **7. GBA** (picture done in two games) | see below | full speed in every game, or a documented list of what is not |
 
 Other targets (web, handhelds, consoles) can follow stage 5: they need only a
@@ -422,14 +451,15 @@ screens were watched while playing: how far the view moves, and where the status
 
 ### What there is now
 
-`make gba` builds a cartridge image (17.7 MB of 32 MB) from your own ROM; see [port/README.md](../port/README.md#game-boy-advance).
+`make gba` builds a cartridge image (19.1 MB of 32 MB) from your own ROM; see [port/README.md](../port/README.md#game-boy-advance).
 
 | Game | Picture | Speed in the mGBA emulator |
 |---|---|---|
 | Title, game selection, file menus | done | |
 | **Super Mario Bros.** | done | full speed in most frames |
 | **The Lost Levels** | done | full speed in most frames |
-| Super Mario Bros. 2, 3, World | **background layers missing or wrong** | too slow |
+| Super Mario Bros. 2 | **background layers missing or wrong** | nearly full speed (94 to 98%) |
+| Super Mario Bros. 3, World | **background layers missing or wrong** | too slow |
 
 All five games have music and sound effects. It hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
 what was done for that and what is untested. In two-player games both players need the one set of buttons, which isn't made yet.
@@ -515,6 +545,8 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
   European version, which has 50 per second, 605 of 620.
 * **The hardware layer is eight times faster** because it no longer goes line by line: it jumps to the next line on which something happens,
   and copies whole blocks. Work RAM, video memory, registers and pictures are the same as before on every frame of the test scripts.
-* **The bigger games need more.** With their incomplete pictures, *Super Mario Bros. 2* takes 113% on average (in its pause menu), *3* 139% and *World* 200%. Most of that is
+* ***Super Mario Bros. 2* nearly fits.** Readable C cut its game code from 123% of a frame to 24% (USA). With sound and its incomplete picture it needs about 98% on
+  average in the first level (`python3 -m tools.port.gba usa smb2-level`), and makes 844 to 883 frames in 900. The European version makes 707 to 726 of 750. Before, the USA version made 336 of 900.
+* **The other two need more.** With their incomplete pictures, *Super Mario Bros. 3* takes 139% on average and *World* 200%. Most of that is
   generated code, which readable C cuts to about a fifth in the games done so far.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.
