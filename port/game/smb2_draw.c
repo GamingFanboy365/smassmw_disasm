@@ -3,17 +3,19 @@
 
 struct Left left;
 
-/* Runs a routine that is not rewritten, or not always, for object n. */
-void smb2_call(Cpu *c, u32 routine, u32 n, u32 a)
+/* Run a routine that is not rewritten, or not always, for object n. */
+static void run(Cpu *c, u32 routine, u32 n, u32 a, void (*how)(Cpu *, u32))
 {
     c->X = n;
     c->Y = left.y;
     c->CF = left.carry;
     set_a(c, a);
-    call_near(c, routine);
+    how(c, routine);
     left.y = c->Y;
     left.carry = c->CF;
 }
+void smb2_call(Cpu *c, u32 routine, u32 n, u32 a) { run(c, routine, n, a, call_near); }
+void smb2_call_far(Cpu *c, u32 routine, u32 n, u32 a) { run(c, routine, n, a, call_far); }
 
 /* All 128 sprites go below the screen. */
 static void hide_all_sprites(void)
@@ -356,7 +358,7 @@ void smb2_draw_object(Cpu *c, u32 n)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB2_HideAllSprites, RTL, 9000)
+ROUTINE(SMB2_HideAllSprites, RTL, 11000)
 {
     hide_all_sprites();
     c->X = 0x80;
@@ -374,13 +376,14 @@ ROUTINE(SMB2_BuildOAMHighTable, RTS, 9000)
 static void enter(const Cpu *c) { left.y = c->Y; left.carry = c->CF; }
 static u32 leave(Cpu *c) { c->Y = left.y; c->CF = left.carry; c->X = slot; return DONE; }
 
-ROUTINE(SMB2_FindFreeOAMPair, RTL, 1000)
+ROUTINE(SMB2_FindFreeOAMPair, RTL, 800)
 {
     smb2_find_free_sprites();
+    c->mx = 3;
     return leave(c);
 }
 
-ROUTINE(SMB2_DrawObjectSpriteTile, RTS, 1500)
+ROUTINE(SMB2_DrawObjectSpriteTile, RTS, 2100)
 {
     u32 x;
     enter(c);
@@ -390,21 +393,21 @@ ROUTINE(SMB2_DrawObjectSpriteTile, RTS, 1500)
     return DONE;
 }
 
-ROUTINE(SMB2_RenderObjectTilePairs, RTS, 4000)
+ROUTINE(SMB2_RenderObjectTilePairs, RTS, 5000)
 {
     enter(c);
     draw_tile_pairs(slot, c->X);
     return leave(c);
 }
 
-ROUTINE(SMB2_RenderObjectFinalPair, RTS, 3000)
+ROUTINE(SMB2_RenderObjectFinalPair, RTS, 2500)
 {
     enter(c);
     draw_last_pair(slot, c->X);
     return leave(c);
 }
 
-ROUTINE(SMB2_RenderObjectTiles, RTS, 5000)
+ROUTINE(SMB2_RenderObjectTiles, RTS, 4300)
 {
     u32 n = c->X;
     enter(c);
@@ -414,7 +417,7 @@ ROUTINE(SMB2_RenderObjectTiles, RTS, 5000)
     return DONE;
 }
 
-ROUTINE(SMB2_RenderObject, RTS, 5000)
+ROUTINE(SMB2_RenderObject, RTS, 5200)
 {
     u32 n = c->X;
     smb2_draw_object(c, n);

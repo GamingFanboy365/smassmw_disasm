@@ -19,7 +19,7 @@ static inline u32 table_word(const u8 *t) { return t[0] | (u32)t[1] << 8; }
 /* What the original leaves in the Y register and in the carry flag.  Often some code that comes much later
  * goes on with them: a subtraction that does not set the carry first is off by one then, and
  * jumps through a table save Y in $0D.  So routines that matter note both here. */
-extern struct Left { u32 y, carry; } left;
+extern struct Left { u32 x, y, carry; } left;                /* x: only in smb2_player.c */
 
 /* The player and the nine objects share their tables.  "Body" 0 is the player, object n is body n + 1. */
 #define body_x_page(b)       V(0x0014 + (b))
@@ -69,7 +69,7 @@ enum { GONE = 0, ALIVE = 1, DEFEATED = 2, BLOCK_APPEARS = 3, EXPLODES = 4, VANIS
 #define frame                V(0x0010)
 #define horizontal_area      V(0x00EB)          /* 0: the area goes up and down */
 #define player_state         body_state(0)
-enum { NORMAL = 0, CLIMBS = 1, LIFTS = 2, CLIMBS_OUT = 3, GOES_DOWN = 4, COMES_UP = 5, DIES = 7, CHANGES_SIZE = 8 };
+enum { NORMAL = 0, CLIMBS = 1, LIFTS = 2, CLIMBS_OUT = 3, GOES_DOWN = 4, COMES_UP = 5, WALKS_AWAY = 6, DIES = 7, CHANGES_SIZE = 8 };
 #define player_facing        V(0x009D)          /* 1 right, 0 left */
 #define player_carries       V(0x009C)
 #define carried_slot         V(0x042D)
@@ -117,6 +117,7 @@ enum { MARIO = 0, PRINCESS = 1, TOAD = 2, LUIGI = 3 };
 enum { OFF_SCREEN_Y = 0xF0 };
 
 /* smb2_tiles.c */
+u32 smb2_page_and_row(u32 page, u32 *y);
 u32 smb2_tile_at(u32 body, u32 probe);
 int smb2_is_solid(u32 tile, u32 mode);
 u32 smb2_clear_touches(u32 body);
@@ -124,7 +125,22 @@ u32 smb2_object_touches_level(u32 n, u32 mode);
 
 /* smb2_draw.c */
 void smb2_call(Cpu *c, u32 routine, u32 n, u32 a);
+void smb2_call_far(Cpu *c, u32 routine, u32 n, u32 a);
 u32 smb2_find_free_sprites(void);
 void smb2_draw_object(Cpu *c, u32 n);
 void smb2_draw_object_tiles(u32 n, u32 tile);
+
+/* smb2_objects.c */
+u32 smb2_jump_table(u32 table, u32 entry);
+void smb2_update_objects(Cpu *c);
+u32 smb2_player_side(u32 n);
+void smb2_turn_around(u32 n);
+void smb2_set_attributes(u32 n);
+
+/* smb2_contacts.c */
+void smb2_object_contacts(Cpu *c, u32 n);
+void smb2_stop_player_at_wall(void);
+
+/* smb2_player.c */
+void smb2_update_player(Cpu *c);
 #endif

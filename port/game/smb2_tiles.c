@@ -2,12 +2,12 @@
 #include "smb2.h"
 
 /* Vertical areas have pages of 15 rows, horizontal ones of 16 with the last one unused: a position
- * turns into page and row.  Returns the page. */
-static u32 page_and_row(u32 page, u32 *y)
+ * turns into page and row.  Returns the page.  (Above the area the row is lost: it becomes the page's number.) */
+u32 smb2_page_and_row(u32 page, u32 *y)
 {
     u32 row;
     scratch(15) = (u8)*y;
-    if (page & 0x80) return page;
+    if (page & 0x80) return *y = page;
     row = (page << 4 & 0xFF) + *y;
     if (row > 0xFF || row >= 0xF0) { row += 0x10; page++; }
     *y = row & 0xFF;
@@ -31,7 +31,7 @@ u32 smb2_tile_at(u32 body, u32 probe)
     scratch(6) = (u8)row;
     scratch(3) = (u8)column_page;
     scratch(4) = (u8)row_page;
-    row_page = page_and_row(row_page, &row);
+    row_page = smb2_page_and_row(row_page, &row);
     V(0xE6) = (u8)row;
     page = V(0xE9) = high ? column_page : row_page;
     if (column_page >= limits[1 + high] || row_page >= limits[high]) {
@@ -121,14 +121,14 @@ u32 smb2_object_touches_level(u32 n, u32 kind)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB2_GetTileAtOffset, RTL, 1800)
+ROUTINE(SMB2_GetTileAtOffset, RTL, 3000)
 {
     smb2_tile_at(c->X, c->Y);
     set_a(c, c->X); set_nz(c, c->X);
     return DONE;
 }
 
-ROUTINE(SMB2_CompareTileSolid, RTL, 200)
+ROUTINE(SMB2_CompareTileSolid, RTL, 230)
 {
     u32 tile = reg_a(c);
     smb2_is_solid(tile, c->Y);
@@ -137,7 +137,7 @@ ROUTINE(SMB2_CompareTileSolid, RTL, 200)
     return DONE;
 }
 
-ROUTINE(SMB2_ObjectTileCollision, RTS, 5000)
+ROUTINE(SMB2_ObjectTileCollision, RTS, 8400)
 {
     set_a(c, smb2_object_touches_level(c->X, 0));
     c->Y = left.y;
@@ -145,7 +145,7 @@ ROUTINE(SMB2_ObjectTileCollision, RTS, 5000)
     return DONE;
 }
 
-ROUTINE(SMB2_ObjectTileCollision_Probe4, RTS, 5000)
+ROUTINE(SMB2_ObjectTileCollision_Probe4, RTS, 8400)
 {
     set_a(c, smb2_object_touches_level(c->X, 4));
     c->Y = left.y;
@@ -153,7 +153,7 @@ ROUTINE(SMB2_ObjectTileCollision_Probe4, RTS, 5000)
     return DONE;
 }
 
-ROUTINE(SMB2_ClearObjectWallBits, RTS, 200)
+ROUTINE(SMB2_ClearObjectWallBits, RTS, 230)
 {
     c->X++;
     set_a(c, smb2_clear_touches(c->X));

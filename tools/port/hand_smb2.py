@@ -4,6 +4,7 @@
     python3 -m tools.port.hand_smb2 usa --levels        random play in every area of every level
     python3 -m tools.port.hand_smb2 usa --objects       the same, with random kinds of objects
     python3 -m tools.port.hand_smb2 usa --player        the same, with the player in random situations
+    python3 -m tools.port.hand_smb2 usa --rooms         the same, but in the jar or the subspace of each area
 
 How a call is checked: see tools/port/hand.py.
 """
@@ -74,6 +75,15 @@ def situation(ram, rnd):
     return None
 
 
+def enter_room(ram, rnd):
+    """Into the area's jar, or into subspace."""
+    if ram[0x50] in (0, 1) and not ram[0x628]:
+        if rnd.random() < .5:
+            ram[0x50], ram[0x4EF] = 4, 1
+        else:
+            ram[0x628], ram[0x4B7] = 2, 0x30
+
+
 def play(run, first, frames, rnd, how):
     err = None
     while not err and run.n < first + frames:
@@ -84,6 +94,8 @@ def play(run, first, frames, rnd, how):
             ram[0x4C3] = 0x1F
         if how == "objects" and not rnd.randrange(3):
             other_objects(ram, rnd)
+        if how == "rooms" and (run.n < first + 10 or not rnd.randrange(8)):
+            enter_room(ram, rnd)
         if how == "player":
             keys = situation(ram, rnd) or keys
         for _ in range(rnd.choice((3, 8, 20, 45))):
@@ -141,16 +153,19 @@ def main():
     ap.add_argument("--levels", action="store_true", help="random play in every area")
     ap.add_argument("--objects", action="store_true", help="every area with random kinds of objects")
     ap.add_argument("--player", action="store_true", help="every area with the player in random situations")
+    ap.add_argument("--rooms", action="store_true", help="every area's jar and subspace")
     ap.add_argument("--frames", type=int, default=600, help="in each area")
     ap.add_argument("--only", help="only levels whose name contains one of these, separated by commas")
     ap.add_argument("--part", default="1/1", metavar="N/M", help="split the work")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--bad", action="store_true", help="list only what is wrong or was never called")
     args = ap.parse_args()
-    how = "objects" if args.objects else "player" if args.player else "levels" if args.levels else ""
+    how = "objects" if args.objects else "player" if args.player else "rooms" if args.rooms else "levels" if args.levels else ""
     total, bad, frames, need = {}, 0, 0, needs(args.region)
     for n, err, out in every_level(args, how) if how else [script(args.region, args.seconds, args.seed)]:
         frames += n
+        if err and how == "rooms" and "$124A28 is not a known" in err:
+            err = None                                      # the game has no jar in this area
         if err:
             bad += 1
             print("%s: stopped after %d frames: %s" % (next(iter(out.values()))[8], n, err.split("\n")[0]))
