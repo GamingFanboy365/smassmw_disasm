@@ -20,7 +20,8 @@ void shake_routine(u32 n, const u32 *places, u32 num_places, const u8 *values, u
 {
     shakers[n] = (struct Shaker){places, values, num_places, num_values, trials, per_call, chance, wanted};
 }
-/* A byte that only has the values below n, or for n >= 0x80 only these bits; n + 0x100: and not 0. */
+/* A byte that only has the values below n, or for n >= 0x80 only these bits; n + 0x100: and not 0.
+ * 0xffff: stays as it is. */
 static u16 shake_limits[0x2000];
 void shake_limit(u32 a, u32 n) { shake_limits[a] = (u16)n; }
 void shake_start(u32 seed) { shake_seed = seed | 1; }
@@ -85,7 +86,7 @@ static void shake(const Routine *r)
             u32 p = s->places[shake_random(s->num_places)], a = (p & 0xfffff) + shake_random(p >> 20), v;
             u32 how = shake_random(8);
             u8 *at = a < 0x20000 ? &wram[a] : &sram[a & 0x1fff];
-            if (a >= 0x1a0 && a < 0x200) continue;
+            if ((a >= 0x1a0 && a < 0x200) || (a < 0x2000 && shake_limits[a] == 0xffff)) continue;
             v = how < 3 && s->num_values ? s->values[shake_random(s->num_values)] + shake_random(3) - 1
                 : how == 3 ? (u32)*at + shake_random(3) - 1 : how == 4 ? 0 : how == 5 ? 0x80u << shake_random(2)
                 : how == 6 ? shake_random(8) : shake_random(256);

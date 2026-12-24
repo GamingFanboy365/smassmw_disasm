@@ -1,9 +1,6 @@
 /* Super Mario Bros. 3: the screen follows the player, and the columns of blocks that come into view. */
 #include "smb3.h"
 
-#define scroll_x_low         V(0x0210)
-#define scroll_page          V(0x0012)          /* the same as $0211 */
-#define last_page            V(0x0022)
 #define scrolled_x           V(0x0781)          /* by how much in this frame */
 #define scrolled_y           V(0x0780)
 #define screen_y             V(0x0543)          /* scroll_y as the objects see it: high byte first */
@@ -260,13 +257,13 @@ static void build_back_column(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_UpdateScrollFromPlayer, RTL, 0) { follow_player(); return DONE; }
-ROUTINE(SMB3_SetVScrollFrom1A0D, RTL, 0) { scroll_to_given_y(); return DONE; }
-ROUTINE(SMB3_ApplyScrollDeltaToPlayer, RTL, 0) { move_with_scrolling(); return DONE; }
-ROUTINE(SMB3_UpdateScreenShake, RTS, 0) { shake_screen(); return DONE; }
+ROUTINE(SMB3_UpdateScrollFromPlayer, RTL, 1532) { follow_player(); return DONE; }
+ROUTINE(SMB3_SetVScrollFrom1A0D, RTL, 557) { scroll_to_given_y(); return DONE; }
+ROUTINE(SMB3_ApplyScrollDeltaToPlayer, RTL, 264) { move_with_scrolling(); return DONE; }
+ROUTINE(SMB3_UpdateScreenShake, RTS, 128) { shake_screen(); return DONE; }
 
 /* A: pages, $B7: pixels */
-ROUTINE(SMB3_SetTileColumnsFromScroll, RTL, 0)
+ROUTINE(SMB3_SetTileColumnsFromScroll, RTL, 543)
 {
     u32 at;
     c->Y = vertical_level;
@@ -286,7 +283,7 @@ ROUTINE(SMB3_SetTileColumnsFromScroll, RTL, 0)
     return DONE;
 }
 
-ROUTINE(SMB3_BuildScrollColumn, RTS, 0)
+ROUTINE(SMB3_BuildScrollColumn, RTS, 28104)
 {
     build_scroll_column();
     c->A = 0x0100;
@@ -294,7 +291,7 @@ ROUTINE(SMB3_BuildScrollColumn, RTS, 0)
     return DONE;
 }
 
-ROUTINE(SMB3_UpdateScrollTiles, RTL, 0)
+ROUTINE(SMB3_UpdateScrollTiles, RTL, 1125)
 {
     if (vertical_level) return GENERATED;
     c->X = scroll_way;
@@ -302,4 +299,4 @@ ROUTINE(SMB3_UpdateScrollTiles, RTL, 0)
     return DONE;
 }
 
-ROUTINE(SMB3_BuildBGColumn, RTL, 0) { build_back_column(); return DONE; }
+ROUTINE(SMB3_BuildBGColumn, RTL, 21514) { build_back_column(); return DONE; }

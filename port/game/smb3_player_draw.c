@@ -4,11 +4,6 @@
 /* The player is three sprites wide and four high.  The last six are the upper half. */
 enum { ROWS = 4, COLUMNS = 3, NUM_SPRITES = 12 };
 static inline u32 sprite_of(u32 column, u32 row) { return (row < 2 ? 6 : 0) + 2 * column + (row & 1); }
-#define MIRRORED     0x40
-#define UPSIDE_DOWN  0x80
-
-typedef struct { u8 x, y, tile, look; } Sprite;
-static Sprite *sprite_at(u32 offset) { return (Sprite *)&wram[SPRITES + offset]; }
 
 #define appear_time          V(0x0555)          /* turns into something: flickers */
 #define turn_time            V(0x0558)
@@ -18,9 +13,6 @@ static Sprite *sprite_at(u32 offset) { return (Sprite *)&wram[SPRITES + offset];
 #define screen_x(column)     (0xD8 + 2 * (column))
 
 /* ---------------------------------------------------------------- tiles and colours */
-
-/* A two-byte number at any place in the cartridge. */
-static inline u32 number(const u8 *at) { return at[0] | (u32)at[1] << 8; }
 
 /* The six pieces of the player's picture that are to be sent to the video chip. */
 static void choose_tiles(void)
@@ -308,14 +300,14 @@ static void choose_special_picture(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_SetupPlayerTileDMAFromFrame, RTL, 0) 
+ROUTINE(SMB3_SetupPlayerTileDMAFromFrame, RTL, 2217) 
 {
     choose_tiles();
     c->A = HALF(0x022A);
     return DONE;
 }
 
-ROUTINE(SMB3_LoadSpritePalette02C7, RTL, 0) 
+ROUTINE(SMB3_LoadSpritePalette02C7, RTL, 2908) 
 {
     load_sprite_palette();
     c->A = (c->A & 0xFF) | V(0x14E1) << 8;
@@ -323,5 +315,5 @@ ROUTINE(SMB3_LoadSpritePalette02C7, RTL, 0)
     return DONE;
 }
 
-ROUTINE(SMB3_DrawPlayer, RTL, 0) { return draw(c); }
-ROUTINE(SMB3_PlayerSetFastRunFrame, RTS, 0) { choose_special_picture(); return DONE; }
+ROUTINE(SMB3_DrawPlayer, RTL, 11857) { return draw(c); }
+ROUTINE(SMB3_PlayerSetFastRunFrame, RTS, 587) { choose_special_picture(); return DONE; }

@@ -111,9 +111,9 @@ u32 block_at_player(Cpu *c, u32 down, u32 right)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_GetLevelTileAt, RTL, 0) { set_a(c, level_block()); return DONE; }
+ROUTINE(SMB3_GetLevelTileAt, RTL, 1210) { set_a(c, level_block()); return DONE; }
 
-ROUTINE(SMB3_GetTileAtPlayerOffset, RTL, 0)
+ROUTINE(SMB3_GetTileAtPlayerOffset, RTL, 2380)
 {
     set_a(c, block_at_player(c, scratch(0x09), scratch(0x0A)));
     return DONE;

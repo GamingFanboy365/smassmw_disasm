@@ -11,6 +11,9 @@ static inline const u8 *in_memory(u32 a) { return (a >> 17) == 0x3F ? &wram[a & 
 /* Entry n of a table of two-byte numbers. */
 static inline u32 rom_word(const u8 *t, u32 n) { return t[2 * n] | (u32)t[2 * n + 1] << 8; }
 
+/* A two-byte number at any place in the cartridge. */
+static inline u32 number(const u8 *at) { return at[0] | (u32)at[1] << 8; }
+
 /* Two bytes at an even address. */
 typedef u16 __attribute__((may_alias)) Pair16;
 #define HALF(a)              (*(Pair16 *)(wram + (a)))
@@ -45,11 +48,18 @@ enum { RIGHT = 1, LEFT = 2, DOWN = 4, UP = 8, START = 0x10, SELECT = 0x20, B_BUT
 #define SPRITE_SIZES         0x0A20
 #define SPRITE_BITS          0x0A00
 #define OFF_SCREEN_Y         0xF0
+#define MIRRORED             0x40               /* in `look`; the low bits are priority, palette and tile set */
+#define UPSIDE_DOWN          0x80
+typedef struct { u8 x, y, tile, look; } Sprite;
+static inline Sprite *sprite_at(u32 offset) { return (Sprite *)&wram[SPRITES + offset]; }
 
 /* Scrolling. */
 #define scroll_way           V(0x0025)          /* 0 to the right, 1 to the left */
 #define scroll_x             word(0x0210)
 #define scroll_y             word(0x0216)
+#define scroll_x_low         V(0x0210)
+#define scroll_page          V(0x0012)          /* the same as $0211 */
+#define last_page            V(0x0022)
 #define vertical_level       V(0x0425)
 
 /* The level: 16 x 16 blocks, one byte each, in screens of 16 columns and 27 rows.  A second map of the

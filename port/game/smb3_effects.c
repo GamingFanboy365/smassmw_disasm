@@ -22,7 +22,7 @@ static void run_slots(Cpu *c, u32 list, u32 count, u32 routine)
 
 static void special_blocks(Cpu *c)
 {
-    enum { TRAMPOLINE_CLOUD = 0xF3, DEADLY = 0x94 };
+    enum { TRAMPOLINE_CLOUD = 0xF3, DEADLY = 0x94, FALLS_AFTER_A_WHILE = 0x5B };
     u32 y, x, page, map, second, at, block;
 
     if (player_state) return;
@@ -49,6 +49,7 @@ static void special_blocks(Cpu *c)
     }
     if (block == TRAMPOLINE_CLOUD) player_y_speed = 0xD0;
     else if (block == DEADLY && (tileset == 11 || tileset == 2)) call_near(c, AT_SMB3_PlayerSpecialTileKill);
+    else if (block == FALLS_AFTER_A_WHILE) call_near(c, AT_SMB3_PlayerTile5BSpawnObj54);
 }
 
 /* ---------------------------------------------------------------- the player */
@@ -170,7 +171,7 @@ static void next_moving_tiles(void)
 
 /* ================================================================ glue */
 
-ROUTINE(SMB3_UpdateLevelEffects, RTL, 0) { return update_effects(c); }
-ROUTINE(SMB3_ProcessBlockChange, RTL, 0) { change_block(c); return DONE; }
-ROUTINE(SMB3_UpdateScorePopups, RTL, 0) { score_popups(c); return DONE; }
-ROUTINE(SMB3_StepAnimTileDMA8, RTS, 0) { next_moving_tiles(); return DONE; }
+ROUTINE(SMB3_UpdateLevelEffects, RTL, 8684) { return update_effects(c); }
+ROUTINE(SMB3_ProcessBlockChange, RTL, 746) { change_block(c); return DONE; }
+ROUTINE(SMB3_UpdateScorePopups, RTL, 805) { score_popups(c); return DONE; }
+ROUTINE(SMB3_StepAnimTileDMA8, RTS, 503) { next_moving_tiles(); return DONE; }

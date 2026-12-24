@@ -604,10 +604,10 @@ u32 mem_read(u32 a)
         v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
+        else if ((off < 0x2100 || off >= 0x2200) && (off < 0x4000 || off >= 0x4400)) v = open_bus;
         else if (calling && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
-        else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
-        else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
-        else v = open_bus;
+        else if (off < 0x2200) v = bbus_read(off & 255);
+        else v = cpu_read(off);
     } else if (bank >= 0x70) v = sram[off & 0x1fff];
     else v = open_bus;
     return open_bus = (u8)v;
@@ -949,9 +949,10 @@ static void check_hand(const Routine *r);
  * `check`, the hand-written routines that it calls on the way are checked as well. */
 static int run_to_return(u32 s, int check)
 {
+    Time began = cpu.cyc;
     for (int n = 0; cpu.S <= s && !failed; n++) {
         const Entry *e = find_entry(cpu.pc);
-        if (!e || n == 400000) return 0;
+        if (!e || n == 400000 || cpu.cyc - began > 60000000) return 0;    /* 170 frames: it hangs */
         const Routine *r = &routines[e->routine];
         if (r->generated && check && check_depth < NESTED) check_hand(r);
         else (r->generated ? r->generated : r->fn)(&cpu);
@@ -966,7 +967,7 @@ static void check_hand(const Routine *r)
     static u8 buffers[NESTED][2][0x22000];
     u8 *before = buffers[check_depth][0], *after = buffers[check_depth][1];
     struct HandReport *h = &hand_report[r - routines];
-    if (hand_check == 1) shake(r);
+    if (hand_check == 1) { shake(r); ppu_read(0x3f, is_pal); }  /* $213C gives the low or high half in turn */
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
     u32 wmadd = io.wmadd;                       /* writes to work RAM through $2180 go on from there */
@@ -993,6 +994,7 @@ static void check_hand(const Routine *r)
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
     cpu = start;
     io.wmadd = wmadd;
+    if (hand_check == 1) ppu_read(0x3f, is_pal);
     cpu.next = ~(u64)0;
     check_depth++;
     r->generated(&cpu);
