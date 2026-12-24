@@ -251,24 +251,24 @@ void smw_draw_spinning_shell(u32 n)
 /* ================================================================ glue */
 
 /* The original does not come back to its caller, but to the caller's caller, if there is nothing to draw. */
-ROUTINE(SMW_SprGetDrawInfo, RTS, 1200)
+ROUTINE(SMW_SprGetDrawInfo, RTS, 1410)
 {
     if (!smw_find_on_screen(c->X)) c->S += 2;
     return DONE;
 }
 
-ROUTINE(SMW_SprHideOffscreenTiles, RTS, 200) { smw_hide_sprite_tiles(c->X, c->Y); return DONE; }
+ROUTINE(SMW_SprHideOffscreenTiles, RTS, 96) { smw_hide_sprite_tiles(c->X, c->Y); return DONE; }
 
-ROUTINE(SMW_SprDrawOneTile, RTS, 2200) { smw_draw_one_tile(c->X, 0); return DONE; }
-ROUTINE(SMW_SprDrawOneTileExtraProps, RTS, 2200) { smw_draw_one_tile(c->X, reg_a(c)); return DONE; }
-ROUTINE(SMW_SprDrawTallTwoTiles, RTS, 2800) { smw_draw_two_tiles(c->X); return DONE; }
-ROUTINE(SMW_SprDrawWing, RTS, 1000) { smw_draw_wing(c->X); return DONE; }
-ROUTINE(SMW_SprDrawWingsBothSides, RTS, 2600) { draw_both_wings(c->X); return DONE; }
+ROUTINE(SMW_SprDrawOneTile, RTS, 2340) { smw_draw_one_tile(c->X, 0); return DONE; }
+ROUTINE(SMW_SprDrawOneTileExtraProps, RTS, 2590) { smw_draw_one_tile(c->X, reg_a(c)); return DONE; }
+ROUTINE(SMW_SprDrawTallTwoTiles, RTS, 2970) { smw_draw_two_tiles(c->X); return DONE; }
+ROUTINE(SMW_SprDrawWing, RTS, 1180) { smw_draw_wing(c->X); return DONE; }
+ROUTINE(SMW_SprDrawWingsBothSides, RTS, 3940) { draw_both_wings(c->X); return DONE; }
 ROUTINE(SMW_SprDrawPlatformTwoRows, RTS, 8000) { draw_platform(c->X); return DONE; }
 ROUTINE(SMW_SprDrawStunnedShellFrameA, RTS, 3000) { smw_draw_shell(c->X, reg_a(c)); return DONE; }
-ROUTINE(SMW_SprDrawSpinningShell, RTS, 3400) { smw_draw_spinning_shell(c->X); return DONE; }
+ROUTINE(SMW_SprDrawSpinningShell, RTS, 3670) { smw_draw_spinning_shell(c->X); return DONE; }
 
-ROUTINE(SMW_FinishOAMWrite, RTS, 3000)
+ROUTINE(SMW_FinishOAMWrite, RTS, 6570)
 {
     smw_finish_drawing(c->X, c->Y, reg_a(c));
     c->X = this_sprite;

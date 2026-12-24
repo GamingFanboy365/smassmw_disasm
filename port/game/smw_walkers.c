@@ -110,7 +110,7 @@ static void run_walker(u32 n)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_SprAnimateTwoFrames, RTS, 200) { smw_animate_two_frames(c->X); return DONE; }
-ROUTINE(SMW_SprDrawWalker, RTS, 3300) { smw_draw_walker(c->X); return DONE; }
-ROUTINE(SMW_WalkerMoveOnGround, RTS, 11000) { walk_on_ground(c->X); c->X = this_sprite; return DONE; }
-ROUTINE(SMW_SprMain_Walker, RTS, 11800) { run_walker(c->X); c->X = this_sprite; return DONE; }
+ROUTINE(SMW_SprAnimateTwoFrames, RTS, 222) { smw_animate_two_frames(c->X); return DONE; }
+ROUTINE(SMW_SprDrawWalker, RTS, 3930) { smw_draw_walker(c->X); return DONE; }
+ROUTINE(SMW_WalkerMoveOnGround, RTS, 14700) { walk_on_ground(c->X); c->X = this_sprite; return DONE; }
+ROUTINE(SMW_SprMain_Walker, RTS, 15600) { run_walker(c->X); c->X = this_sprite; return DONE; }

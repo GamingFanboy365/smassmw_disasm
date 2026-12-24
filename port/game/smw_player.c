@@ -107,7 +107,7 @@ static void count_down(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_ProcessPlayer, RTS, 8000)
+ROUTINE(SMW_ProcessPlayer, RTS, 21600)
 {
     u32 bank = c->DB;
     if (V(0x1434)) return GENERATED;            /* the circle at a level's end */

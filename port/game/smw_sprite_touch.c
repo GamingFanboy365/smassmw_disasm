@@ -237,18 +237,18 @@ void smw_touch_sprites(u32 n)
 ROUTINE(SMW_SprGetMarioSideX, RTS, 230) { smw_player_side(c->X); return DONE; }
 ROUTINE(SMW_SprGetMarioSideY, RTS, 230) { smw_player_above(c->X); return DONE; }
 ROUTINE(SMW_GetMarioClipping, RTL, 700) { smw_player_box(); return DONE; }
-ROUTINE(SMW_GetSprClippingB, RTL, 1000) { smw_sprite_box(c->X, 1); return DONE; }
-ROUTINE(SMW_GetSprClippingA, RTL, 1000) { smw_sprite_box(c->X, 0); return DONE; }
-ROUTINE(SMW_CheckForContact, RTL, 600) { c->CF = (u32)smw_boxes_touch(); return DONE; }
-ROUTINE(SMW_SprMarioInteract, RTS, 400) { c->CF = (u32)smw_touches_player(c->X); return DONE; }
-ROUTINE(SMW_SprMarioInteractAlways, RTS, 700) { c->CF = (u32)smw_touches_player_often(c->X); return DONE; }
-ROUTINE(SMW_SprMarioContactCheck, RTS, 700) { c->CF = (u32)smw_player_contact(c->X); return DONE; }
+ROUTINE(SMW_GetSprClippingB, RTL, 833) { smw_sprite_box(c->X, 1); return DONE; }
+ROUTINE(SMW_GetSprClippingA, RTL, 820) { smw_sprite_box(c->X, 0); return DONE; }
+ROUTINE(SMW_CheckForContact, RTL, 815) { c->CF = (u32)smw_boxes_touch(); return DONE; }
+ROUTINE(SMW_SprMarioInteract, RTS, 804) { c->CF = (u32)smw_touches_player(c->X); return DONE; }
+ROUTINE(SMW_SprMarioInteractAlways, RTS, 1710) { c->CF = (u32)smw_touches_player_often(c->X); return DONE; }
+ROUTINE(SMW_SprMarioContactCheck, RTS, 2540) { c->CF = (u32)smw_player_contact(c->X); return DONE; }
 ROUTINE(SMW_SprKillWithStar, RTS, 2000) { knock_out(c->X); c->CF = 0; return DONE; }
 ROUTINE(SMW_BounceMarioOffSprite, RTL, 200) { smw_bounce_off(); return DONE; }
 ROUTINE(SMW_SpawnContactGfxAtSprite, RTL, 400) { smw_hit_star_at_sprite(c->X); return DONE; }
 ROUTINE(SMW_SpawnContactGfxAtMario, RTL, 400) { smw_hit_star_at_player(c->X); return DONE; }
 
-ROUTINE(SMW_SprSprInteract, RTS, 900)
+ROUTINE(SMW_SprSprInteract, RTS, 958)
 {
     u32 n = c->X;
     smw_touch_sprites(n);

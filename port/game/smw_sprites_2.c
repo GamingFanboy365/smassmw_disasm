@@ -392,7 +392,61 @@ static void draw_boss_room(void)
     }
 }
 
+/* The moving floor of a room that can turn: a row of 20 tiles. */
+static void draw_moving_floor(void)
+{
+    const u8 *shift = TABLE(DrawFloorRowMode7_Index), *tiles = TABLE(DrawFloorRowMode7_OAMTable);
+    if (!frozen) call_near(&cpu, AT_SMW_UpdateFloorRowAnim);
+    for (u32 i = 0, k = 0xB0; i < 20; i++, k = (k + 4) & 0xff) {
+        oam_x(k) = (u8)(i * 16);
+        oam_y(k) = 0xC4;
+        oam_look(k) = sprite_priority | 9;
+        oam_tile(k) = tiles[((game_frame >> 3) + shift[19 - i]) & 3];
+        oam_size(k >> 2) = 2;
+    }
+    scratch(0) = 0x40;
+    scratch(2) = 0;
+}
+
+/* ---------------------------------------------------------------- rooms that turn */
+
+/* Multiplies a distance ($14BC, $14BF) with the cosine or sine ($14C5, $14C2).  As in the original,
+ * the halves of a negative product are negated one by one. */
+static void turned(u32 distance, u32 factor, u32 sign, u32 to)
+{
+    u32 low, high;
+    set_word(0x02, word(factor));
+    set_word(0x00, word(distance));
+    smw_multiply();
+    low = word(0x04);
+    high = word(0x06);
+    if (V(sign) & 1) { low = -low; high = -high; }
+    set_word(to, low);
+    set_word(to + 2, high);
+}
+
+/* Turns the point at $14BC, $14BF around the middle at $14B0, $14B2, to $14B8, $14BA. */
+static void turn_point(void)
+{
+    enum { X = 0x14BC, Y = 0x14BF, SINE = 0x14C2, COSINE = 0x14C5, SINE_SIGN = 0x1866, COSINE_SIGN = 0x1867 };
+    u32 low;
+    turned(X, COSINE, COSINE_SIGN, 0x08);
+    turned(Y, SINE, SINE_SIGN, 0x04);
+    low = word(0x04) + word(0x08);
+    set_word(0x04, low);
+    set_word(0x06, word(0x06) + word(0x0A) + (low >> 16));
+    set_word(0x14B8, word(0x14B0) + word(0x05));
+    turned(Y, COSINE, COSINE_SIGN, 0x08);
+    turned(X, SINE, SINE_SIGN, 0x04);
+    low = word(0x04) - word(0x08);
+    set_word(0x04, low);
+    set_word(0x06, word(0x06) - word(0x0A) - (low >> 31));
+    set_word(0x14BA, word(0x14B2) - word(0x05));
+}
+
 /* ================================================================ glue */
+ROUTINE(SMW_DrawFloorRowMode7, RTL, 15200) { draw_moving_floor(); return DONE; }
+ROUTINE(SMW_MulCosByRadius, RTS, 10100) { turn_point(); return DONE; }
 ROUTINE(SMW_SprGetDrawInfo_B32, RTS, 1230)
 {
     if (!find_on_screen_32(c->X)) c->S += 2;    /* back to the caller's caller */
@@ -415,17 +469,17 @@ static u32 leave_32(Cpu *c, u32 range)
     leave_if_far(c->X, range, TABLE(SprEraseIfOffscreen_B32_Table), 1);
     return DONE;
 }
-ROUTINE(SMW_SprEraseIfOffscreen_B32, RTS, 350) { return leave_32(c, 0); }
-ROUTINE(SMW_SprEraseIfOffscreenRange2_B32, RTS, 600) { return leave_32(c, 2); }
+ROUTINE(SMW_SprEraseIfOffscreen_B32, RTS, 499) { return leave_32(c, 0); }
+ROUTINE(SMW_SprEraseIfOffscreenRange2_B32, RTS, 932) { return leave_32(c, 2); }
 ROUTINE(SMW_SprEraseIfOffscreenRange4_B32, RTS, 300) { return leave_32(c, 4); }
-ROUTINE(SMW_SprEraseIfOffscreenRange6_B32, RTS, 500) { return leave_32(c, 6); }
+ROUTINE(SMW_SprEraseIfOffscreenRange6_B32, RTS, 597) { return leave_32(c, 6); }
 static u32 leave_33(Cpu *c, u32 range)
 {
     scratch(3) = (u8)range;
     leave_if_far(c->X, range, TABLE(SprEraseIfOffscreen_B33_Table), 0);
     return DONE;
 }
-ROUTINE(SMW_SprEraseIfOffscreen_B33, RTS, 500) { return leave_33(c, 0); }
+ROUTINE(SMW_SprEraseIfOffscreen_B33, RTS, 384) { return leave_33(c, 0); }
 ROUTINE(SMW_SprEraseIfOffscreenRange6_B33, RTS, 400) { return leave_33(c, 6); }
 
 ROUTINE(SMW_SprGetMarioSideX_B32, RTS, 230) { side_of_player(player_x - sprite_x(c->X), 0x0F); return DONE; }
@@ -433,7 +487,7 @@ ROUTINE(SMW_SprGetMarioSideX_B33, RTS, 230) { side_of_player(player_x - sprite_x
 ROUTINE(SMW_SprGetMarioSideY_B32, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0E); return DONE; }
 ROUTINE(SMW_SprGetMarioSideY_B33, RTS, 230) { side_of_player(player_y - sprite_y(c->X), 0x0F); return DONE; }
 
-ROUTINE(SMW_SprDrawFour8x8TilesAY, RTS, 10850) { draw_four_tiles(c->X, reg_a(c), c->Y & 255); return DONE; }
+ROUTINE(SMW_SprDrawFour8x8TilesAY, RTS, 8900) { draw_four_tiles(c->X, reg_a(c), c->Y & 255); return DONE; }
 ROUTINE(SMW_Spr9E_MainA3, RTS, 21000) { turning_sprite(c->X); return DONE; }
 ROUTINE(SMW_Spr86_ShiftHistory, RTS, 7116) { remember_position(c->X); return DONE; }
 ROUTINE(SMW_Spr86_Draw, RTS, 20400)
@@ -444,8 +498,9 @@ ROUTINE(SMW_Spr86_Draw, RTS, 20400)
     return DONE;
 }
 ROUTINE(SMW_SprA9_Draw, RTS, 14300) { draw_wheel_rider(c->X); return DONE; }
-ROUTINE(SMW_DrawBossRoomBgSprites, RTL, 68700)
+ROUTINE(SMW_DrawBossRoomBgSprites, RTL, 0)
 {
+    spend_time(c, V(0x1884) == 1 ? 35300 : 68700);
     draw_boss_room();
     c->mx = 3;
     return AT_SMW_RunDroppingColumns_Long;

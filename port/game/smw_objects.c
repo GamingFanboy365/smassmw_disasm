@@ -296,7 +296,101 @@ static int draw_object(struct Pen *p, u32 routine, u32 kind)
     return 0;
 }
 
+/* ---------------------------------------------------------------- the list */
+
+/* In vertical levels, and for the second layer of some, X and Y change places. */
+static u32 swap_position(void)
+{
+    u32 a = object_byte(0), b = object_byte(1);
+    if (!object_number && object_size < 2) return 190;
+    object_byte(0) = (u8)((a & 0xF0) | (b & 15));
+    object_byte(1) = (u8)((b & 0xF0) | (a & 15));
+    scratch(0) = a & 15;
+    scratch(1) = b & 15;
+    return object_number ? 438 : 488;
+}
+
+/* Finds the blocks of the object's screen.  The kind of level says how its screens lie in memory. */
+static void find_screen(void)
+{
+    u32 kind = (V(0x1925) & 31) * 2, layer = V(0x1933), k;
+    const u8 *lists = TABLE(ChangeMap16Tile_Layer1PtrTable) + 2 * layer, *high_lists = TABLE(ParseLevelObjects_Temp06Table) + 2 * layer;
+    const u8 *low, *high;
+    set_word(0x03, rom_word(lists, 0));
+    set_word(0x06, rom_word(high_lists, 0));
+    V(0x05) = V(0x08) = V(0x02) = V(0x0F) = 0x30;
+    set_word(0x00, rom_word(cart_table(0x300000 | word(0x03)), kind));
+    set_word(0x0D, rom_word(cart_table(0x300000 | word(0x06)), kind));
+    low = cart_table(0x300000 | word(0x00));
+    high = cart_table(0x300000 | word(0x0D));
+    object_screen += object_byte(0) >> 7;                                       /* this object begins a new screen */
+    pen_screen = object_screen;
+    last_y = object_screen * 3 & 0xff;
+    for (k = 0; k < 3; k++) {
+        V(0x6B + k) = low[(last_y + k) & 0xff];
+        V(0x6E + k) = high[(last_y + k) & 0xff];
+    }
+    last_y = (last_y + 2) & 0xff;
+    if (object_byte(0) & 0x10) { V(0x6C)++; V(0x6F)++; }                        /* the lower half */
+}
+
+/* The routine for an object: by tileset, and then by number.  0: not a usual one. */
+static u32 find_routine(void)
+{
+    u32 table, k;
+    if (!object_number || tileset > 14) return 0;
+    table = TABLE(RunStandardObject_Ptrs)[3 * tileset] | (u32)TABLE(RunStandardObject_Ptrs)[3 * tileset + 1] << 8 | 0x2C0000;
+    table += 10;                                                                /* the table comes after a few instructions */
+    k = 3 * (object_number - 1);
+    scratch(3) = (u8)((table - 1) >> 8);
+    scratch(4) = 0x2C;
+    scratch(5) = (u8)last_y;
+    set_word(0x00, rom8(table + k) | (u32)rom8(table + k + 1) << 8);
+    scratch(2) = rom8(table + k + 2);
+    return word(0x00) | (u32)scratch(2) << 16;
+}
+
+static u32 build_level(void)
+{
+    struct Pen p = {0, 0};
+    for (;;) {
+        const u8 *data = cart_table(object_data);
+        u32 routine;
+        object_byte(0) = data[0];
+        object_byte(1) = data[1];
+        object_size = data[2];
+        set_word(0x65, word(0x65) + 3);
+        object_number = object_byte(1) >> 4 | (object_byte(0) & 0x60) >> 1;
+        p.time += V(0x1933) ? 728 : 720;
+        p.time += (layer_flags >> (V(0x1933) ? 1 : 0)) & 1 ? 32 + swap_position() : 38;
+        object_position = (u8)(object_byte(0) << 4 | (object_byte(1) & 15));
+        find_screen();
+        p.time += 1806 + (object_byte(0) & 0x10 ? 76 : 6);
+        cpu.mx = 3;
+        cpu.Y = last_y;
+        routine = V(0x6D) == 0x7E && V(0x70) == 0x7F ? find_routine() : 0;
+        if (routine && draw_object(&p, routine, object_number - 1)) p.time += 1702;
+        else {
+            p.time += object_number ? 52 : 70;
+            call_near(&cpu, object_number ? AT_SMW_CallStandardObject : AT_SMW_CallExtendedObject);
+        }
+        p.time += 148;
+        if (rom8(object_data) == 0xFF) break;
+        p.time += 24;
+    }
+    return p.time + 48;
+}
+
 /* ================================================================ glue */
+/* (In the original's loop this is entered again for every object.) */
+ROUTINE(SMW_ParseLevelObjects, RTS, 0)
+{
+    spend_time(c, build_level());
+    c->mx = 2;
+    c->Y = 0;
+    return DONE;
+}
+
 static u32 one_object(Cpu *c, u32 routine)
 {
     struct Pen p = {0, 0};

@@ -353,8 +353,8 @@ static int update_strips(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_UpdateScreenScroll, RTL, 1500) { scroll_screen(); return DONE; }
-ROUTINE(SMW_RunLayerScrollCommands, RTL, 1500) 
+ROUTINE(SMW_UpdateScreenScroll, RTL, 3470) { scroll_screen(); return DONE; }
+ROUTINE(SMW_RunLayerScrollCommands, RTL, 1700) 
 {
     if (command_uses_hardware()) return GENERATED;
     u32 bank = c->DB;
@@ -363,8 +363,8 @@ ROUTINE(SMW_RunLayerScrollCommands, RTL, 1500)
     c->DB = bank;
     return DONE;
 }
-ROUTINE(SMW_InitStripBounds, RTS, 1500) { find_strips(); return DONE; }
-ROUTINE(SMW_UpdateLevelScrollStrips, RTL, 1700) { return update_strips() ? DONE : GENERATED; }
+ROUTINE(SMW_InitStripBounds, RTS, 2670) { find_strips(); return DONE; }
+ROUTINE(SMW_UpdateLevelScrollStrips, RTL, 4810) { return update_strips() ? DONE : GENERATED; }
 ROUTINE(SMW_BuildLayer1Strip, RTL, 0)       /* for the world map */
 {
     if (strip_is_outside(0)) return GENERATED;

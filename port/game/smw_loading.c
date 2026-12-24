@@ -187,6 +187,42 @@ static u32 put_up_graphics(u32 file)
     return time + 128 * 6326 + 528 + (tileset < 0x11 ? 0 : 26);
 }
 
+/* ---------------------------------------------------------------- blocks and sprites of a level */
+
+/* Where the look of each of the 512 blocks is described: many are the same in all tilesets, the others have their own.
+ * Returns the time it takes. */
+static u32 find_block_looks(void)
+{
+    enum { SLOPE_KINDS = EUROPE ? 0xE59B : 0xE55E, WHERE = 0x0FBE, COMMON = 0, BY_TILESET = 1 };
+    const u8 *shared = TABLE(Map16SharedBitmap);
+    u32 at[2] = {0x8000, rom_word(TABLE(Map16TilesetBase), 2 * tileset)}, time = 684 + 64 * 172 - 6 + 48, k;
+    for (k = 0; k < 512; k++) {
+        int kind = shared[k >> 3] << (k & 7) & 0x80 ? COMMON : BY_TILESET;
+        set_word(WHERE + 2 * k, at[kind]);
+        at[kind] += 8;
+        time += kind == COMMON ? 468 : 450;
+    }
+    set_word(0x00, at[BY_TILESET]);
+    set_word(0x02, at[COMMON]);
+    set_word(0x04, 0);
+    set_word(0x09, 0);
+    set_word(0x0B, 0);
+    set_word(0x0D, (u16)AT_SMW_Map16SharedBitmap);
+    scratch(0x0F) = 0x35;
+    /* Kinds of slopes, and which blocks behave differently in tilesets 0 and 7. */
+    set_word(0x1430, 0xCAC4);
+    set_word(0x82, SLOPE_KINDS);
+    V(0x84) = 0x30;
+    last_y = 0x40;
+    if (tileset != 0 && tileset != 7) return time + 32 + 6 + 64;
+    set_word(0x1430, 0xFFFF);
+    set_word(0x82, SLOPE_KINDS + 0x6A);
+    for (k = 0; k < 8; k++) set_word(WHERE + 2 * (k < 4 ? 0x1C4 + k : 0x1E8 + k), 0x8A70 + 8 * k);
+    set_word(0x00, 0x8A70 + 8 * 8);
+    last_y = 0xE0;
+    return time + (tileset ? 32 : 6) + 290 + 2 * (4 * 206 + 18) + 76 + 64;
+}
+
 /* ================================================================ glue */
 extern const int apu_takes_time __attribute__((weak));
 ROUTINE(SMW_UploadToSPC700, RTS, 0)
@@ -223,5 +259,12 @@ ROUTINE(SMW_ClearLevelRAM, RTS, 160610)
 {
     memset(&V(0x001A), 0, 0x00BE);
     memset(&V(0x13D3), 0, 0x07CF);
+    return DONE;
+}
+
+ROUTINE(SMW_BuildMap16PointerTable, RTS, 0)
+{
+    spend_time(c, find_block_looks());
+    c->mx = 3;
     return DONE;
 }

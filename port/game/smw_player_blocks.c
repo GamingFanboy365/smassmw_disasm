@@ -538,4 +538,4 @@ void smw_player_touches_level(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_PlayerObjectInteract, RTS, 9000) { smw_player_touches_level(); return DONE; }
+ROUTINE(SMW_PlayerObjectInteract, RTS, 16200) { smw_player_touches_level(); return DONE; }

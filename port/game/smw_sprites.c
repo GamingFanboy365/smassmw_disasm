@@ -420,7 +420,7 @@ void smw_run_sprite_timers(u32 n)
 /* ---------------------------------------------------------------- numbers */
 
 /* Scratch $00 times $02, two bytes each, to $04.  One carry is lost, as in the original. */
-static void multiply(void)
+void smw_multiply(void)
 {
     u32 a = scratch(0), b = scratch(1), c = scratch(2), d = scratch(3), low = a * c, high = low >> 8;
     scratch(4) = (u8)low;
@@ -503,33 +503,33 @@ ROUTINE(SMW_RunSprites, RTL, 9000)
     c->DB = bank;
     return DONE;
 }
-ROUTINE(SMW_SprSetOAMIndexAndTimers, RTS, 700)
+ROUTINE(SMW_SprSetOAMIndexAndTimers, RTS, 379)
 {
     smw_run_sprite_timers(c->X);
     return DONE;
 }
 
-ROUTINE(SMW_SprUpdatePosWithGravity, RTS, 3000)
+ROUTINE(SMW_SprUpdatePosWithGravity, RTS, 8370)
 {
     smw_move_and_fall(c->X);
     c->X = this_sprite;
     return DONE;
 }
 
-ROUTINE(SMW_SprObjectInteract, RTS, 2000)
+ROUTINE(SMW_SprObjectInteract, RTS, 7040)
 {
     smw_sprite_touches_level(c->X);
     return DONE;
 }
 
-ROUTINE(SMW_SprApplyYSpeed, RTS, 400)
+ROUTINE(SMW_SprApplyYSpeed, RTS, 459)
 {
     smw_move_sprite(c->X);
     set_a(c, V(0x1491));
     return DONE;
 }
 
-ROUTINE(SMW_SprApplyXSpeed, RTS, 500)
+ROUTINE(SMW_SprApplyXSpeed, RTS, 764)
 {
     smw_move_sprite_x(c->X);
     c->X = this_sprite;
@@ -537,7 +537,7 @@ ROUTINE(SMW_SprApplyXSpeed, RTS, 500)
     return DONE;
 }
 
-ROUTINE(SMW_SprGetMap16AtPoint, RTS, 800)
+ROUTINE(SMW_SprGetMap16AtPoint, RTS, 1750)
 {
     set_a(c, smw_sprite_tile(c->X, c->Y));
     set_nz(c, reg_a(c));
@@ -546,13 +546,13 @@ ROUTINE(SMW_SprGetMap16AtPoint, RTS, 800)
     return DONE;
 }
 
-ROUTINE(SMW_SprEraseIfOffscreen, RTS, 300) { smw_leave_if_off_screen(c->X, 0); return DONE; }
-ROUTINE(SMW_SprEraseIfOffscreenRange2, RTS, 300) { smw_leave_if_off_screen(c->X, 2); return DONE; }
+ROUTINE(SMW_SprEraseIfOffscreen, RTS, 400) { smw_leave_if_off_screen(c->X, 0); return DONE; }
+ROUTINE(SMW_SprEraseIfOffscreenRange2, RTS, 781) { smw_leave_if_off_screen(c->X, 2); return DONE; }
 ROUTINE(SMW_SprEraseIfOffscreenRange4, RTS, 300) { smw_leave_if_off_screen(c->X, 4); return DONE; }
 ROUTINE(SMW_SprEraseIfOffscreenRange6, RTS, 300) { smw_leave_if_off_screen(c->X, 6); return DONE; }
-ROUTINE(SMW_EraseSprite, RTS, 200) { smw_erase_sprite(c->X); return DONE; }
+ROUTINE(SMW_EraseSprite, RTS, 285) { smw_erase_sprite(c->X); return DONE; }
 ROUTINE(SMW_SprTurnAround, RTS, 200) { smw_turn_sprite(c->X); return DONE; }
-ROUTINE(SMW_SprTurnIfBlockedAhead, RTS, 200) { smw_turn_if_blocked(c->X); return DONE; }
+ROUTINE(SMW_SprTurnIfBlockedAhead, RTS, 158) { smw_turn_if_blocked(c->X); return DONE; }
 ROUTINE(SMW_SprSetGroundYSpeed, RTS, 200) { smw_set_ground_speed(c->X); return DONE; }
-ROUTINE(SMW_GetRandom, RTL, 700) { set_a(c, smw_random_number()); return DONE; }
-ROUTINE(SMW_Multiply16x16, RTS, 1500) { multiply(); return DONE; }
+ROUTINE(SMW_GetRandom, RTL, 1140) { set_a(c, smw_random_number()); return DONE; }
+ROUTINE(SMW_Multiply16x16, RTS, 1500) { smw_multiply(); return DONE; }

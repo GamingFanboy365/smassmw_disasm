@@ -141,4 +141,4 @@ void smw_draw_player(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_DrawPlayer, RTL, 7000) { smw_draw_player(); return DONE; }
+ROUTINE(SMW_DrawPlayer, RTL, 5000) { smw_draw_player(); return DONE; }

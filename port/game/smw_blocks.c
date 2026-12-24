@@ -57,14 +57,14 @@ u32 smw_block_at_point(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_RemapMap16ForPSwitch, RTL, 300)
+ROUTINE(SMW_RemapMap16ForPSwitch, RTL, 257)
 {
     set_a(c, smw_switch_block(reg_a(c)));
     set_nz(c, reg_a(c));
     return DONE;
 }
 
-ROUTINE(SMW_GetMap16TileAtPoint, RTS, 900)
+ROUTINE(SMW_GetMap16TileAtPoint, RTS, 1300)
 {
     u32 high = smw_block_at_point();
     c->mx |= 2;

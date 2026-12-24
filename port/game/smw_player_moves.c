@@ -461,18 +461,18 @@ void smw_move_player(void)
 }
 
 /* ================================================================ glue */
-ROUTINE(SMW_UpdatePlayerPosition, RTS, 1000)
+ROUTINE(SMW_UpdatePlayerPosition, RTS, 1410)
 {
     smw_move_player();
     set_a(c, player_y_speed);
     return DONE;
 }
-ROUTINE(SMW_PlayerHandleControls, RTS, 3000)
+ROUTINE(SMW_PlayerHandleControls, RTS, 4080)
 {
     if (V(0x13F3)) return GENERATED;
     smw_control_player();
     return DONE;
 }
-ROUTINE(SMW_SetPlayerPose, RTL, 700) { smw_choose_player_pose(); return DONE; }
+ROUTINE(SMW_SetPlayerPose, RTL, 1250) { smw_choose_player_pose(); return DONE; }
 ROUTINE(SMW_PlayerAccelerateX, RTS, 500) { speed_up(c->X, c->Y); return DONE; }
-ROUTINE(SMW_PlayerDecelerateXByIndex, RTS, 500) { slow_down(c->X, c->Y); return DONE; }
+ROUTINE(SMW_PlayerDecelerateXByIndex, RTS, 603) { slow_down(c->X, c->Y); return DONE; }

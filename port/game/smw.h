@@ -159,6 +159,7 @@ void smw_leave_if_off_screen(u32 n, u32 range);
 void smw_erase_sprite(u32 n);
 void smw_run_sprite_timers(u32 n);
 u32 smw_random_number(void);
+void smw_multiply(void);                       /* $00 * $02 to $04, 16 bits each */
 /* smw_sprite_draw.c */
 int smw_find_on_screen(u32 n);
 void smw_hide_sprite_tiles(u32 n, u32 i);
