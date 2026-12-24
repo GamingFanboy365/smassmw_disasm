@@ -102,7 +102,7 @@ static void split_picture(Cpu *c)
 ROUTINE(IRQ, RTL, 0)
 {
     enum { SMB3 = 8, LAST_WORLD = 7 };
-    if (V(0x1FF00) != SMB3 || picture_split == LAYERS_60
+    if (beside_emulator() || V(0x1FF00) != SMB3 || picture_split == LAYERS_60
         || (picture_split == MAP_LAYER_1 && !step && world == LAST_WORLD && !V(0x3977))) return GENERATED;
     split_picture(c);
     c->cyc += AROUND;

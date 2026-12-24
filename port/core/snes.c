@@ -968,6 +968,9 @@ static u32 register_bits(const Cpu *a, const Cpu *b)
 /* When the port is compared with an emulator, a checked routine runs to its end before its time is
  * spent.  One that leaves the work to the generated code says so first, and that then runs as
  * it always does. */
+#ifndef PORT_GBA
+int beside_emulator(void) { return hand_check == 2; }
+#endif
 static int asking, left_it;
 int only_asked(void)
 {

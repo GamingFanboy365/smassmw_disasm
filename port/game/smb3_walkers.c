@@ -158,6 +158,7 @@ static void egg(Cpu *c, u32 n)
         object_facing(n) ^= MIRRORED;
     }
     hide_columns(c, n, (ROM(ObjCalcHOffscreen_Index)[kind(n)] & 0x70) >> 4);
+    c->A = (u8)(object_x(OBJECT(n)) - scroll_x_low) << 8 | (c->A & 0xFF);
     if (!near_screen(n)) return;
     draw_simple(c, n, 0, 1);
     at = first_sprite(n);
