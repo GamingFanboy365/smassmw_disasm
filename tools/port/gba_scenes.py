@@ -133,8 +133,10 @@ def one(job):
 
 ALL = scenes.scenes()
 for g in ("smb1", "smbll"):
-    ALL[g + " pause"], ALL[g + " game over"] = pause(g), game_over(g)
-for g in ("smb1", "smbll", "smb3"):
+    ALL[g + " game over"] = game_over(g)
+for g in ("smb1", "smbll", "smb2", "smb3", "smw"):
+    ALL[g + " pause"] = pause(g)
+for g in ("smb1", "smbll", "smb2", "smb3"):
     ALL[g + " quit"] = quit_game(g)
 
 
