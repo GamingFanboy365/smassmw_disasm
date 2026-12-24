@@ -67,9 +67,10 @@ class Both:
             return
         b = (C.c_uint8 * 160)()
         lib.gba_block(rows, 160, b)
-        want, got = self.frame[list(b)][:, 8:248].copy(), self.gba.px
+        left = lib.gba_read(view + 4)                       # View.left
+        want, got = self.frame[list(b)][:, left:left + 240].copy(), self.gba.px
         if not self.port.wram[0x1FF00] and not self.port.wram[0xE0]:
-            hidden = self.text()[list(b)][:, 8:248]
+            hidden = self.text()[list(b)][:, left:left + 240]
             want[hidden] = got[hidden]
         wrong = differences(want, got)
         self.count += 1
@@ -106,6 +107,10 @@ def work(region, name, save):
         b.hold(None, 1200)
         b.hold("start", 6)
         b.hold(None, 100)
+        if name == "smb2":                                  # who shall play
+            b.hold(None, 200)
+            b.hold("right", 6)
+            b.hold(None, 60)
     if save and b.keep:
         save_picture(b.keep[0], os.path.join(save, "%s_%s.png" % (name, region)), b.keep[1])
     cost = np.array(b.cost or [(0, 0)]) / FRAME * 100

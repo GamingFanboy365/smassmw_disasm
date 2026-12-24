@@ -97,7 +97,7 @@ void video_start(void);
 
 /* For playing, not in the tests, see controls.c. */
 int real_buttons(void);
-void hide_control_type(void);
+void change_window(void);
 void shorten_title(void);
 
 /* Tiles, colours and sprites, see mode1.c. */
@@ -111,6 +111,7 @@ u32 sprite_place(u32 offset);
 u32 list_sprites(void);
 void mask_sprites(u32 seen);            /* masks.c */
 void squeeze_sprites(void);             /* squeeze.c */
+extern u8 row_place[256];               /* with view.rows: the first line that shows this row of the console's or a later one */
 static inline int middle_row(void) { return view.rows ? view.rows[ROWS / 2] : view.top + ROWS / 2; }
 void pin_sprites(void);
 

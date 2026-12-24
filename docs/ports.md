@@ -484,7 +484,7 @@ screens were watched while playing: how far the view moves, and where the status
 
 | Game | Picture | Frames of the game in 744 GBA frames, USA | Europe (620 needed) |
 |---|---|---:|---:|
-| Title, game selection, file menus | done; the titles run at 60 to 80 percent of full speed, but for *2* | | |
+| Title, game selection, file menus | done; the titles run at 55 to 100 percent of full speed | | |
 | **Super Mario Bros.** | done | 744, full speed | 620, full speed |
 | **The Lost Levels** | done | 740 | 620, full speed |
 | **Super Mario Bros. 2** | done, small differences | 736 | 620, full speed |
@@ -510,7 +510,9 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
 * **Titles and game selection** are shown whole. 8 columns at each side and some rows at the top and bottom are cut off (on the first two games' titles
   the row with the score, too), and of the others 20 to 51 are left out: empty ones, and those most like the row above. Small text keeps all of its
   rows. `tools/port/pick_rows.py` chooses them from pictures of each title and its demo. The layers skip rows by scrolling, and each
-  sprite gets a copy of its tiles without them (`port/gba/squeeze.c`). When the window with the files opens, the view moves closer and shows it unscaled.
+  sprite gets a copy of its tiles without them (`port/gba/squeeze.c`). The window with the files is shown unscaled, in the middle of the
+  screen: it ends after file D, without the controller and Yoshi that the console has below. The question whether to erase a file is a bar
+  of its own at the bottom, opened with R (`change_window()` in `port/gba/controls.c`); the menu's letters have no B, C and D, so these three are drawn new.
 * **The main title** just says "Super Mario All-Stars" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`). The desktop build and
   the disassembly keep it.
 * **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of 9,100 in each region all are identical but one of

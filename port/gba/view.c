@@ -21,6 +21,10 @@ static const u8 SMBLL_TITLE[] = {
 static const u8 SMB2_TITLE[] = {
     10, 12, 14, 16, 20, 28, 30, 33, 36, 43, 45, 50, 57, 64, 66, 68, 70, 76, 83, 86, 89, 95, 97, 100, 102, 108, 113, 115,
     121, 127, 129, 134, 138, 144, 147, 150, 153, 160, 163, 166, 169, 184, 187, 191, 196, 200, 204, 211, 216, 0};
+static const u8 SMB2_PLAYERS[] = {
+    6, 10, 16, 18, 20, 23, 25, 30, 32, 35, 41, 43, 47, 50, 54, 56, 60, 63, 69, 71, 74, 88, 92, 104, 108, 111, 115, 117, 121,
+    126, 128, 132, 135, 139, 142, 145, 151, 153, 158, 160, 163, 168, 170, 176, 178, 180, 183, 188, 200, 204, 206, 211, 215,
+    0};
 static const u8 SMB3_TITLE[] = {
     20, 26, 30, 41, 53, 62, 73, 79, 86, 99, 105, 115, 121, 126, 137, 150, 157, 163, 174, 182, 190, 0};
 static const u8 SMW_TITLE[] = {
@@ -29,26 +33,40 @@ static const u8 SMW_TITLE[] = {
 
 static u8 rows[ROWS] __attribute__((section(".ewram")));
 
-static void show_whole(const u8 *list)
+u8 row_place[256] __attribute__((section(".ewram")));
+
+/* The window with the files, in the middle of the screen and with all of its rows: as change_window() leaves it. */
+static const u8 SHORT_WINDOW[] = {
+    14, 19, 21, 25, 33, 34, 35, 36, 37, 41, 46, 51, 55, 56, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170,
+    171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 0};
+
+/* From one list on the way to another: `part` of 16 steps. */
+static void show_rows(const u8 *list, const u8 *next, int part)
 {
+    static const u8 *was, *was_next;
+    static int was_part;
     view.top = 0;
     view.rows = rows;
+    if (list == was && next == was_next && part == was_part) return;
+    was = list;
+    was_next = next;
+    was_part = part;
     for (int y = 0, row = *list++; y < ROWS; row++) if (row == *list) list++; else rows[y++] = (u8)row;
+    if (part) for (int y = 0, row = *next++; y < ROWS; row++)
+        if (row == *next) next++;
+        else { rows[y] = (u8)((rows[y] * (16 - part) + row * part) >> 4); y++; }
+    for (int row = 0, y = 0; row < 256; row++) {
+        while (y < ROWS && rows[y] < row) y++;
+        row_place[row] = (u8)y;
+    }
 }
-
-/* The game selection.  When the window with the files opens, the view goes closer: `near` of 16 steps. */
-static void show_select(int near)
-{
-    enum { WINDOW = 60 };
-    show_whole(SELECT);
-    if (near) for (int y = 0; y < ROWS; y++) rows[y] = (u8)((rows[y] * (16 - near) + (WINDOW + y) * near) >> 4);
-}
+static void show_whole(const u8 *list) { show_rows(list, list, 0); }
 
 /* The logo, the title and the game selection. */
 static void view_menus(void)
 {
-    enum { TITLE, INIT_SELECT, COIN = 39 };
-    static int near;
+    enum { TITLE, INIT_SELECT, SELECT_GAME, COIN = 39 };
+    static int open;                        /* how far the window with the files is open */
     int state = V(0xE0), step = V(0xE1);
 
     view.bar_rows = 0;
@@ -57,10 +75,11 @@ static void view_menus(void)
         if (step > 4) show_whole(MAIN_TITLE);
         return;
     }
-    if (state == INIT_SELECT || !step) near = 0;
-    else if (V(0x021A) || V(0x0220)) near += near < 16;         /* the window opens or is open */
-    else if (state == INIT_SELECT + 1) near -= near > 0;
-    show_select(near);
+    if (state == INIT_SELECT || !step) open = 0;
+    else if (V(0x021A) || V(0x0220)) open += open < 16;
+    else if (state == SELECT_GAME) open -= open > 0;
+    show_rows(SELECT, SHORT_WINDOW, open);
+    view.left = 8 - open / 4;               /* the window is in the middle of columns 40 to 207 */
 }
 
 /* Super Mario Bros. and The Lost Levels. */
@@ -151,7 +170,7 @@ static void view_smb2(void)
     enum { SCENES = 40, ENDING = 26, PAUSE = 25, LOWEST = 64, HEAD_HIGH = 44, HEAD_LOW = 72 };
     enum { HEARTS_X = 8, HEARTS_Y = 40, HEARTS = 4, HEARTS_UP = 34 };
     /* The title and the story, with a layer whose columns move.  The player selection is made the same way, but $0217 is not 0. */
-    if ((frame_reg[5] & 7) == 2 && V(0x0100) == 0x40 && V(0x0243) == 0x13 && V(0x024C) == 3 && !V(0x0217)) { show_whole(SMB2_TITLE); return; }
+    if ((frame_reg[5] & 7) == 2 && V(0x0100) == 0x40 && V(0x0243) == 0x13 && V(0x024C) == 3) { show_whole(V(0x0217) ? SMB2_PLAYERS : SMB2_TITLE); return; }
     int y = V(0x042B) - (V(0x042A) & 0x80 ? 256 : 0);       /* the player's row in the console's picture */
     if (V(0x0800) != HEARTS_X || V(0x0801) != HEARTS_Y) {
         move_to(V(0x0631) ? ENDING : SCENES);   /* $0631: the ending has counted who won how often */

@@ -393,13 +393,15 @@ ALONE static int lines(void)
     }
     /* Groups of lines in which only the colour and the windows change. */
     for (int y = 0; y < ROWS; y = stop) {
-        int row = console_row(y), until[3] = {y, y, y}, next_y;
+        int row = console_row(y), until[3] = {y, y, y}, next_y, skips = view.rows && !blocky;
         stop = y < view.high_rows ? view.high_rows : ROWS - view.low_rows;
         if (y >= stop) stop = ROWS;
-        if (view.rows) for (int n = y + 1; n < stop; n++) if (view.rows[n] != row + n - y) stop = n;
+        if (view.rows && blocky) for (int n = y + 1; n < stop; n++) if (view.rows[n] != row + n - y) stop = n;
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
-        if (stop > y + place_from[l->place + 1] - row) stop = y + place_from[l->place + 1] - row;
+/* The line of the GBA that shows a row of the console's; a and r: one that is known. */
+#define LINE(to, a, r) (skips ? row_place[to] : (a) + (to) - (r))
+        if (stop > LINE(place_from[l->place + 1], y, row)) stop = LINE(place_from[l->place + 1], y, row);
         if (y < view.bar_rows) {        /* BG3 in front of everything, with the rest as it is behind it */
             bar = line_regs(view.bar_from + y);
             q = &plans[bar->set];
@@ -415,7 +417,7 @@ ALONE static int lines(void)
                 if (until[bg] <= a) {
                     const LineRegs *from = l;
                     if (affine && is_mode7(l->set) && !(bar && bg == 2)) { until[bg] = stop; continue; }
-                    int r = row + a - y, back = 0, left;
+                    int r = skips ? view.rows[a] : row + a - y, back = 0, left;
                     const u8 *depth = p->depth[bg];
                     if (bar && bg == 2) {
                         static const u8 front[2] = {0, 0};
@@ -427,7 +429,7 @@ ALONE static int lines(void)
                     if (blocky >> bg & 1) back = r % mosaic;
                     u32 line = (u32)(r - back + 1 + from->v[bg]), mapped = map_row(bg, line);
                     left = blocky >> bg & 1 ? mosaic - back : 8 - (int)(line & 7);
-                    until[bg] = a + left;
+                    until[bg] = LINE(r + left, a, r);
                     u32 n = layers.back[bg], f = layers.front[bg];
                     u32 scroll = ((from->h[bg] + (u32)view.left) & 0x1ff)
                         | ((need_row(bg, mapped) * 8 + (line & 7) - (u32)a) & 0xff) << 16;
@@ -440,6 +442,17 @@ ALONE static int lines(void)
                         | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
                 }
                 if (next_y > until[bg]) next_y = until[bg];
+            }
+            if (skips) {
+                for (int k = a, from = a; k < next_y; from = k) {
+                    int r = view.rows[k];
+                    while (++k < next_y && view.rows[k] == r + k - from) ;
+                    fill(next->line + from, &now, k - from);
+                    if (k == ROWS) break;
+                    u32 more = (u32)(view.rows[k] - r - (k - from)) << 16;      /* the rows that are left out here */
+                    if (more) for (u32 n = 0; n < 4; n++) now.scroll[n] = (now.scroll[n] & 0xffff) | ((now.scroll[n] + more) & 0xff0000);
+                }
+                continue;
             }
             if (!blocky) { fill(next->line + a, &now, next_y - a); continue; }
             for (int k = a; k < next_y; k++) {      /* the same row again in each line */
@@ -468,8 +481,9 @@ ALONE static int lines(void)
         e.fade = q->fade;
         if (!(r->math & 0x20)) seen_adds = 0;
         for (int n = y, run; n < stop; n += run) {
-            u32 k = kept_at[row + n - y];
-            run = kept_from[k + 1] - (row + n - y);
+            int r = skips ? view.rows[n] : row + n - y;
+            u32 k = kept_at[r];
+            run = LINE(kept_from[k + 1], n, r) - n;
             if (run > stop - n) run = stop - n;
             l = &kept[k];
             if (l->windows != windows || n == y) {

@@ -22,6 +22,7 @@ SCREENS = {
     "smb1": (2, 36, 217, SMALL_TEXT, 3),
     "smbll": (4, 36, 217, SMALL_TEXT, 3),
     "smb2": (6, 10, 218, tuple(range(174, 184)), 4),
+    "players": (6, 6, 218, (*range(78, 88), *range(94, 104), *range(190, 200)), 5),      # who shall play in SMB2
     "smb3": (8, 20, 200, (), 3),
     "smw": (10, 6, 217, tuple(range(191, 200)), 3),
 }
@@ -77,8 +78,13 @@ def pictures(region, name):
         return out
     d.start(game)
     d.hold(None, 400)
+    if name == "players":
+        d.hold("start", 6)
+        d.hold(None, 200)
     for _ in range(12):
         out.append(d.picture())
+        if name == "players":
+            d.hold("right", 6)
         d.hold(None, 60)
     return out
 

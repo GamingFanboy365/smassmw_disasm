@@ -119,9 +119,12 @@ This makes `build/port/gba/smas-usa.gba` (`make gba PORT_REGION=eur` for the Eur
 | GBA | Super Mario Bros. games | Super Mario World |
 |---|---|---|
 | A | jump (A) | jump (B) |
-| B | run (Y); back in the menus (B) | run (Y) |
+| B | run (Y) | run (Y) |
 | R | R | spin jump (A) |
 | L | L | L |
+
+In the file menu A or Start plays a file, R asks whether to erase it, and B goes back. The question is a bar at the bottom of the
+screen: choose with the D-pad and press A; B is always no.
 
 The file menu doesn't show the SNES controller and its control types A and B, and Select does nothing there: those are about
 four buttons, and with the GBA's two both types play the same. The Linux version still has them.

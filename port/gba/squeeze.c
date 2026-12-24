@@ -6,7 +6,9 @@
 
 #define LARGE __attribute__((section(".ewram")))
 enum { PLACES = 128, FIRST_TILE = 512, TILES = 0x10000 };
-static struct { u32 made_from[PLACES]; u8 used[PLACES], before[PLACES], rows[ROWS], place_of[256]; } s LARGE;
+static struct { u32 made_from[PLACES]; u8 used[PLACES], before[PLACES], found_at[256], rows[ROWS]; u16 blocks[PLACES]; } s LARGE;
+/* found_at: the place of the tiles with this number, see `hash`; it can be out of date */
+/* blocks: the KBs of the sprites' tiles that a place was made from, a bit each */
 
 static u32 tile_at(u32 from, int t) { return (from + (u32)(t & 1) * 32 + (u32)(t >> 1) * 512) & 0xffff; }
 
@@ -26,46 +28,44 @@ COLD static void make(u32 place, u32 from, int size, int top, int y, int flip)
 COLD void squeeze_sprites(void)
 {
     static u8 time;                             /* counts pictures */
-    static u32 running;
+    static u32 running, look;                   /* look: where a free place was found last */
     u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, any = 0, base = (frame_reg[1] & 7u) << 14;
     if (!view.rows) { running = 0; return; }
     if (!running || memcmp(s.rows, view.rows, ROWS)) {
         memcpy(s.rows, view.rows, ROWS);
         memset(s.made_from, 0, sizeof s.made_from);
-        for (int row = 0, y = 0; row < 256; row++) {
-            while (y < ROWS && s.rows[y] < row) y++;
-            s.place_of[row] = (u8)y;            /* the first row of the screen that shows this one or a later one */
-        }
+        memset(s.used, time - 3, sizeof s.used);
         running = 1;
     }
     time++;
-    for (u32 k = 0; k < 16; k++) any |= vram_new[(base >> 10 & 63) | k];
+    for (u32 k = 0; k < 16; k++) if (vram_new[(base >> 10 & 63) + k]) any |= 1u << k;
     if (any) for (u32 n = 0; n < PLACES; n++) {     /* those made from tiles that are different now, also if no sprite shows them */
+        if (!(s.blocks[n] & any)) continue;
         u32 key = s.made_from[n], from = base + ((key >> 16 & 1) << 8 | (key >> 8 & 255)) * 32;
         if (key) for (int t = 0, num = key >> 29 & 1 ? 4 : 1; t < num; t++)
             if (vram_new[tile_at(from, t) >> 10] >> (tile_at(from, t) >> 5 & 31) & 1) s.made_from[n] = 0;
     }
     for (u32 k = 0; k < 128; k++) {
         const u8 *o = ppu.oam + (k + first) % 128 * 4;
-        u32 *to = sprite_list[k], from = base + ((o[3] & 1u) << 8 | o[2]) * 32, n = s.before[k], free = PLACES;
-        int size = 8 << (to[0] >> 30), top = o[1] < 240 ? o[1] : o[1] - 256, y = s.place_of[top < 0 ? 0 : top];
+        u32 *to = sprite_list[k], from = base + ((o[3] & 1u) << 8 | o[2]) * 32, n;
+        int size = 8 << (to[0] >> 30), top = o[1] < 240 ? o[1] : o[1] - 256, y = row_place[top < 0 ? 0 : top];
         if ((to[0] & 0x200) || size > 16) continue;
         if (y >= ROWS) { to[0] = 0x200; continue; }
         u32 key = 1u << 31 | (u32)size << 25 | (u32)(o[3] & 0x81) << 16 | (u32)o[2] << 8 | o[1];
-        if (s.made_from[n] != key) for (n = 0; n < PLACES && s.made_from[n] != key; n++) ;
-        u32 tile;
-        if (n == PLACES) {
-            for (u32 m = 0; m < PLACES; m++) {
-                if (!s.made_from[m] || (u8)(time - s.used[m]) > 2) free = m;
-                if (free == m && (u8)(time - s.used[m]) > 2) break;
-            }
-            if (free == PLACES) { to[0] = 0x200; continue; }
-            n = free;
+        u32 hash = (key ^ key >> 8 ^ key >> 13) & 255, tile;
+        n = s.before[k];                /* the same as in the last picture */
+        if (s.made_from[n] != key) n = s.found_at[hash];
+        if (s.made_from[n] != key) {
+            u32 left = PLACES;
+            while (left && (u8)(time - s.used[look]) <= 2) { look = (look + 1) % PLACES; left--; }  /* the picture before may still show it */
+            if (!left) { to[0] = 0x200; continue; }
+            s.found_at[hash] = (u8)(n = look);
         }
         tile = FIRST_TILE + (n >> 4) * 64 + (n & 15) * 2;
         if (s.made_from[n] != key) {
             make(tile, from, size, top, y, o[3] >> 7);
             s.made_from[n] = key;
+            s.blocks[n] = (u16)(1u << ((from - base) >> 10 & 15) | 1u << ((from - base + (size > 8 ? 512 : 0)) >> 10 & 15));
         }
         s.used[n] = time;
         s.before[k] = (u8)n;
