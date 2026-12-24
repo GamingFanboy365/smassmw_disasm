@@ -88,7 +88,7 @@ void ppu_vblank(void)
     if (!(ppu.reg[0] & 0x80)) r.oamadd = ((ppu.reg[2] | ppu.reg[3] << 8) & 0x1ff) << 1;
 }
 
-void ppu_latch_counters(u32 dot, u32 line) { r.ophct = (u16)dot; r.opvct = (u16)line; }
+COLD void ppu_latch_counters(u32 dot, u32 line) { r.ophct = (u16)dot; r.opvct = (u16)line; }
 
 static int same_words(const void *a, const void *b, u32 bytes)
 {
@@ -138,6 +138,32 @@ void ppu_render_lines(int first, int last)
     }
     changed = 0;
     memset(kept_at + first - 1, (int)num_kept - 1, (u32)(last - first + 1));
+}
+
+/* Before each of `count` lines from row `row` on, scroll register n gets two bytes.  Draws all of them but the last.
+ * Returns 0 if that is not so easy. */
+int ppu_scroll_lines(u32 n, const u8 *from, u32 row, u32 count)
+{
+    u16 *to = n & 1 ? &now.h[(n - 0x0d) / 2] : &now.v[(n - 0x0e) / 2];
+    if (changed || set_changed || !num_kept || (ppu.reg[5] & 7) == 7 || row + count > 225) return 0;
+    for (; --count; from += 2, row++) {
+        u32 v = from[0] | (u32)from[1] << 8;
+        if (v != *to) {
+            *to = (u16)v;
+            place_from[++now.place] = (u8)row;
+            kept_from[num_kept] = (u8)row;
+            kept[num_kept++] = now;
+        }
+        kept_at[row] = (u8)(num_kept - 1);
+        if (row == 111) {                       /* as in ppu_render_lines() */
+            ppu.reg[n] = from[1];
+            memcpy(frame_reg, ppu.reg, sizeof frame_reg);
+        }
+    }
+    place_from[now.place + 1] = kept_from[num_kept] = 224;
+    ppu_write(n, from[0]);                      /* the last one is drawn later */
+    ppu_write(n, from[1]);
+    return 1;
 }
 
 void ppu_render_line(int line) { ppu_render_lines(line, line); }
@@ -266,13 +292,13 @@ void ppu_dma_vram(const u8 *src, u32 bytes)
     r.vmadd = (u16)a;
 }
 
-void ppu_dma_oam(const u8 *src, u32 bytes)
+THUMB void ppu_dma_oam(const u8 *src, u32 bytes)
 {
-    if (!r.oamadd && bytes == 0x220) {
-        if ((u32)src & 3) for (u32 n = 0; n < bytes; n++) ppu.oam[n] = src[n];
-        else for (u32 n = 0; n < bytes; n += 4) *(u32 *)(ppu.oam + n) = *(const u32 *)(src + n);
-        r.oamadd = 0x220;
-        r.oam_latch = src[0x1fe];
+    u32 a = r.oamadd, low = a + bytes < 0x200 ? bytes : 0x200 - a;      /* two bytes at a time below 0x200 */
+    if (bytes && a + bytes <= 0x220 && (a >= 0x200 || !((a | low) & 1))) {
+        memcpy(ppu.oam + a, src, bytes);
+        if (a < 0x200) r.oam_latch = src[low - 2];
+        r.oamadd = (u16)(a + bytes);
     } else while (bytes--) ppu_write(4, *src++);
 }
 
@@ -293,7 +319,7 @@ void ppu_dma_cgram(const u8 *src, u32 bytes)
 }
 
 /* A column of a map: 32 words on each time. */
-void ppu_dma_vram_down(const u8 *src, u32 bytes)
+THUMB void ppu_dma_vram_down(const u8 *src, u32 bytes)
 {
     u32 a = r.vmadd;
     for (; bytes; bytes -= 2, src += 2, a += 32) {
@@ -304,7 +330,7 @@ void ppu_dma_vram_down(const u8 *src, u32 bytes)
 }
 
 /* Only the low or the high bytes of the words, all from one place or from one after the other. */
-void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
+THUMB void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
 {
     for (u32 a = r.vmadd * 2u + (u32)high; bytes--; a += 2, src += step, r.vmadd++) vram_store(a & 0xffff, *src);
 }
