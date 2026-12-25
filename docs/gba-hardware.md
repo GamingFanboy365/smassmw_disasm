@@ -42,7 +42,7 @@ the build flags.
 | VisualBoyAdvance 1.8.0 | its instruction timing is the same as VBA-M's in a test program; it skips two of three pictures unless frame skip is set to 0 |
 | An emulator with the real BIOS | not tested |
 | Other compiler versions than arm-none-eabi-gcc 13.2.1 | not tested |
-| A real GBA with an EZ-Flash Omega | starts; World 1-1 of *Super Mario Bros.* plays well. The start of *World* and the title of *Super Mario Bros. 3* were slow there; both are faster since, which hasn't been tried on that GBA yet. Which speed setting the cartridge gets isn't known |
+| A real GBA with an EZ-Flash Omega | starts; World 1-1 of *Super Mario Bros.* plays well. The start of *World* and the title of *Super Mario Bros. 3* were slow there; both are faster since (in mGBA *World* now starts and loads in the console's time, [ports.md](ports.md)), which hasn't been tried on that GBA yet. Which speed setting the cartridge gets isn't known |
 | Other flash cartridges | **not tested** |
 
 If you try it on a real GBA and it fails, these help to find the cause: the GBA model, the flash cartridge and its firmware,

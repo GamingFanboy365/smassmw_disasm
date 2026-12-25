@@ -364,8 +364,8 @@ arguments, named variables and comments.
 | `ghosts.c`, `clusters.c`, `small_sprites.c` | Boos, the bonus game's blocks and the spotlight; groups of ghosts; sparks, bubbles and other small things |
 | `boss_rooms.c`, `uploads.c` | Koopa's kids, Reznor and the rooms that turn; the vertical blank |
 | `frame.c`, `effects.c`, `view.c` | status bar and moving tiles; smoke, bouncing blocks, points and new sprites at the edge; the camera and new strips of the level |
-| `loading.c`, `objects.c`, `blocks.c` | graphics and sound data; the objects a level is built from; changing a block |
-| `map.c` | the world map: players, moving water, its own sprites |
+| `loading.c`, `objects.c`, `blocks.c` | graphics and sound data, clearing the variables; the objects a level is built from; changing a block |
+| `map.c` | the world map: players, moving water, its own sprites; unpacking its two layers |
 
 `shell.c` draws the main title's sprites, and on the GBA gives sound programs and music of all games to the player at once.
 
@@ -517,8 +517,21 @@ This is the first level of each game (the second in *World*), played with real b
 [every level](#speed-test) takes. In *Super Mario Bros. 3* it is the time until a Goomba hits Mario. The game itself has priority: if there isn't enough time, up to two pictures in a row are left out.
 "New pictures" are those that differ from the one before, so there are also fewer if nothing moves.
 
-**Starting *World*** takes 4.4 seconds from the choice of the file to its title, in the USA version; it was 9.5 before the unpacking of its graphics and the circle that
-opens the picture were written in C. Some single frames in between still take longer than the GBA has, while the screen is black. In *Super Mario Bros. 3* no frame of the title and its demo is too slow anymore.
+**Starting *World*** takes as long as on the console: 255 frames (4.2 seconds) from its choice in the menu to the lit title in the USA version, where the console
+needs 253, and 280 frames of the GBA for 233 of the game in the European one (5 frames of the game take 6 of the GBA there). It was 312 and 369. Loading a level or
+the map takes the console's time as well (level 105 from the map: 140 frames, was 167; European 154, was 220). What made the difference:
+
+* **The GBA catches up while *World* loads.** Hand-written code does a job of several console frames at once and then waits for the frames it "owes", so a single
+  frame can take five times as long as the GBA has, and the next ones nearly nothing. While the screen is dark or one of the loading modes runs, a late frame
+  isn't forgotten: the following ones start at once until the game is back in time, and their pictures, which are black, are left out (`show_in_time()` in `port/gba/main.c`).
+* **More of the loading is hand-written:** the two packed layers of the map, clearing the variables, the first tiles, and six more kinds of level objects
+  (the frame that builds level 105 took 1848% of a GBA frame, now 380%). The unpacker of the graphics reads the cartridge a word at a time.
+* **Video memory:** a run of one byte in a list of tiles, which the games use to clear a map (8,191 bytes at a time in the European *World*: a frame of 4000%),
+  is a fill. And while the screen is black, the maps aren't counted again in every frame in which tiles change (`count_later` in `port/gba/mode1.c`).
+
+On average the GBA is busy for half of the time while *World* starts and for a third while a level loads; with the slowest cartridge setting it is 77% and 76%,
+and there the start still loses 44 frames, mostly in the menu's hand-over and the circle that opens the title, which are slow in play, not in loading.
+In *Super Mario Bros. 3* no frame of the title and its demo is too slow anymore.
 
 All five games have music and sound effects. It starts on a real Game Boy Advance with an EZ-Flash Omega; [gba-hardware.md](gba-hardware.md) lists
 what was tried there and what is untested.
@@ -694,7 +707,7 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
   | *Super Mario World* | 68% | 93% | 2.8% | 70% | 90% |
 
   The European games run at 50 frames a second, so there up to 119% fits. Rooms that crash on the console or belong to no level aren't counted.
-  When a single frame takes longer, its picture comes one later or is left out, and the game keeps its speed. Loading a level takes a moment.
+  When a single frame takes longer, its picture comes one later or is left out, and the game keeps its speed. While *World* loads, it catches up instead (above).
 * **Water was the slowest place** of the first version: 240 to 250% in *Super Mario Bros.*, because the waves gave every line its own scroll position.
   Now a whole table of such positions goes to the picture at once (`ppu_scroll_lines()` in `port/gba/video.c`), and only the lines that differ from the one above are sent.
 * **What is the same is not done again:** colours, windows, sprites and the water of *Super Mario Bros. 3* are only worked out when something they depend on has changed.
