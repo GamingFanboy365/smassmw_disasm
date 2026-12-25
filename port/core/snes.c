@@ -900,17 +900,18 @@ int hand_check;
 /* Hardware whose answer depends on the time; multiplying and dividing doesn't, and nothing is at the other addresses. */
 static inline int needs_time(u32 off)
 {
-    return (off & 0xff00) == 0x2100 || ((off & 0xfc00) == 0x4000 && !(off >= 0x4202 && off < 0x4207) && !(off >= 0x4214 && off < 0x4218));
+    return (off >= 0x2100 && off < 0x2184) || ((off & 0xfc00) == 0x4000 && !(off >= 0x4202 && off < 0x4207) && !(off >= 0x4214 && off < 0x4218));
 }
 
-#ifdef PORT_GBA
-/* A game that stops would be worse than a picture with a mistake: it goes on, and the tests look at this (the last address). */
+/* A game that stops would be worse than a picture with a mistake: it goes on, and the tests look at this (the last address).
+ * Some levels have an enemy that writes to a random address.  Only the checker of the routines stops here. */
 u32 used_while_calling;
 static u32 cpu_read(u32 a);
 static void cpu_write(u32 a, u32 v);
 COLD static void write_while_calling(u32 a, u32 v)
 {
     used_while_calling = a;
+    if (hand_check && !failed) fail("code called by hand-written code used $%04X", a);
     if (a < 0x2200) bbus_write(a & 255, v); else cpu_write(a, v);
 }
 /* No time passes here, so what waits for a change has to get one. */
@@ -918,17 +919,10 @@ COLD static u32 read_while_calling(u32 a)
 {
     static u32 other;
     used_while_calling = a;
+    if (hand_check && !failed) fail("code called by hand-written code used $%04X", a);
     if (a == 0x4210 || a == 0x4211 || a == 0x4212) return other ^= 0xC1;
     return a < 0x2200 ? bbus_read(a & 255) : cpu_read(a);
 }
-#else
-COLD static void write_while_calling(u32 a, u32 v)
-{
-    (void)v;
-    if (!failed) fail("code called by hand-written code used $%04X", a);
-}
-COLD static u32 read_while_calling(u32 a) { write_while_calling(a, 0); return 0; }
-#endif
 
 u32 mem_read(u32 a)
 {
