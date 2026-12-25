@@ -557,6 +557,8 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   "Pick a box", "Hurry! Hurry!", and what the king says to a frog, a raccoon or a hammer brother. The others fill their box. *Super Mario World*'s message boxes
   have eight lines; shorter messages are in the middle, too (`centre_message()`). In a switch palace, Mario would be in front of
   the text, because the view is lower than the console's; sprites in the box are left out there (`clear_box()`).
+  "COURSE CLEAR!" and the points below it are 24 rows higher than on the console, and the view keeps following the player, who would be below the
+  screen otherwise.
 * The enemies and their names at the end of *Super Mario World* are 13 pages of up to 192 rows. The view leaves out the gaps between
   the pictures and some plain ground or sky (`SMW_CAST`); all names are whole. The last page has too much on it for the small screen,
   so it is shown as two: the Koopalings in two rows, then Bowser alone above the castle roof of his last fight
@@ -643,6 +645,10 @@ What still looks different, by design:
 Running the console's sound CPU would take 475% of a frame, so the GBA build has a player of its own in C (`port/gba/sound.c`, `music.c`, `effects.c`),
 written from the [disassembled sound programs](sound.md), and a mixer for the eight voices (`mixer.c`, `mix.s`).
 The songs are read from your ROM, and the samples are decoded from it when you run `make gba`. It is mono, 8-bit, with 18,157 samples a second.
+
+The player looks at the games' requests whenever the mixer needs more sound, once per picture, and not every few milliseconds like the console's sound CPU.
+Two frames of the game can pass in between, so a request that it hasn't seen yet stays, and the next one waits for its turn (`exchange()`): the request that
+ends the ticking of the clock's countdown in *Super Mario Bros.* used to get lost that way.
 
 `tools.port.gba_music` gives the player and the original program the same requests and compares everything they write to the sound chip:
 

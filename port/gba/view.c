@@ -503,7 +503,7 @@ static void view_smw(void)
     /* These fade out what was there before. */
     enum { FADES = 1 << 0x02 | 1 << 0x0B | 1 << 0x0F | 1 << 0x15 | 1 << 0x18 | 1 << 0x1C };
     enum { BAR_FROM = 8, BAR_ROWS = 30, HEAD_FROM = 17, HEAD_ROWS = 22, ITEM = 56, ITEM_X = 0x78, ITEM_Y = 0x0F,
-           DEMO = 48, NEARLY_OPEN = 0x30, BOX = 4, BOWSER = 0xC1, BOSS = 0x40 };
+           DEMO = 48, NEARLY_OPEN = 0x30, BOX = 4, BOWSER = 0xC1, BOSS = 0x40, CLEAR_UP = 24, CLEAR_HEAD = 104 };
     static int kind;
     int mode = V(0x0100);
     if (mode > 31 || !((u32)FADES >> mode & 1))
@@ -542,8 +542,12 @@ static void view_smw(void)
             view.pin_up = BAR_FROM;
         }
         if (V(0x1426)) show_text(38, 117, V(0x13D2) && V(0x1B89) >= NEARLY_OPEN ? 8 : 0);  /* a message; the ones of the switch palaces have blocks */
-        if (V(0x1493)) move_to(BAR_FROM);                   /* text: from row 40 */
-        else follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
+        if (V(0x1493)) {                                    /* "COURSE CLEAR!": the text is higher up, so the player fits below it */
+            view.box_text = 1;
+            view.box_top = 0;
+            view.box_up = CLEAR_UP;
+            follow(head > 200 ? view.top + CLEAR_HEAD : head, CLEAR_HEAD, CLEAR_HEAD + 8, BAR_FROM, 64);
+        } else follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
         if (V(0x1426)) centre_message();
         break;
     }
