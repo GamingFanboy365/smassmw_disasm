@@ -342,8 +342,9 @@ static void view_smb2(void)
     else if (((frame_reg[5] & 7) == 2 || (frame_reg[5] & 15) == 1) && V(0x024C) == 3 && !V(0x0631)) {
         /* A curtain opens between the screens in 16 steps, counted down in $7F:F804.  $7F:F806 says which: 0 to the player
          * selection, 4 as well, after the game was over, and 2 to the picture before a world.  Before a level was played, 0 is
-         * what the title has, too.  $0217 is 1 once the players are there. */
-        int left = V(0x1F804), card = V(0x1F806) == TO_CARD, there = V(0x0217);
+         * what the title has, too.  $0217 is 1 once the players are there.  After a lost life they are there again with the
+         * curtain of the last picture, which waits at its first step until one is chosen. */
+        int left = V(0x1F804), card = V(0x1F806) == TO_CARD && left != STEPS, there = V(0x0217);
         const u8 *list = there ? card ? SMB2_CARD : SMB2_PLAYERS
             : V(0x0243) == 1 ? V(0x078F) ? SMB2_GAME_OVER : SMB2_WARP
             : left != STEPS || V(0x1F806) == AGAIN ? SMB2_PLAYERS : played ? SMB2_BONUS : SMB2_TITLE;

@@ -587,6 +587,7 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   picture before a world stands in the middle without the game's logo. When the game is over, Birdo is beside the words instead of above them,
   and turned to face them. So nothing has to be squeezed there (`view.move` in `port/gba/mode1.c`). The picture's waves before and after a warp
   have a scroll position of their own for each line; they reach full speed because these go into the tables in one step (`wave_line()` in `port/core/snes.c`).
+  After a lost life the choice of the player comes back with the number of lives below it, shown the same way as the first time.
 * **The main title** says "Super Mario All-Stars Advance" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`), and "Advance" is new, with
   letters drawn for this port in the colours of "Super Mario" (`port/gba/squeeze.c`). The desktop build and the disassembly keep the original title.
 * **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. On the title of *World* it does so for each layer, as far as the desktop build shows it (88% of the pixels), and on that of *Super Mario Bros. 3* everything but the demo's sprites (89%). Of about 9,400 pictures in each region all are identical but one of
