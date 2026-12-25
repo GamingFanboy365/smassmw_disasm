@@ -531,12 +531,14 @@ COLD static u32 wet_sets(void)
 }
 
 /* Goes up when the map or these tiles of BG3 change. */
-COLD static u32 water_age(void)
+COLD static u32 water_age(int wet)
 {
-    static u32 age;
-    u32 new = 0, map = (u32)at.map[2] >> 10, tiles = at.tiles3 >> 10;
+    static u32 age, dry;                        /* dry: nobody has looked for a while */
+    if (!wet) { dry = 1; return 0; }
+    u32 new = dry, map = (u32)at.map[2] >> 10, tiles = at.tiles3 >> 10;
     for (u32 w = 0, n = 2u << (at.wide >> 2 & 1) << (at.tall >> 2 & 1); w < n; w++) new |= vram_new[(map + w) & 63];
     for (u32 w = 0; w < 16; w++) if (wet_tiles >> w & 1) new |= vram_new[(tiles + w) & 63];
+    dry = 0;
     if (new) age++;
     return age;
 }
@@ -545,7 +547,7 @@ COLD static u32 water_age(void)
 COLD static u32 mark_lines(void)
 {
     const u32 *v = (const u32 *)&view, also[] = {*(u16 *)ppu.cgram, lit, (u32)affine, (u32)wide, plan_number, frame_reg[6]};
-    u32 mark = 1, wet = wet_sets(), age = water_age();
+    u32 mark = 1, wet = wet_sets(), age = water_age(wet != 0);
 #define ADD(x) mark = (mark ^ (x)) * 0x01000193u, mark ^= mark >> 15
     for (u32 k = 0; k < sizeof view / 4; k++) ADD(v[k]);
     for (u32 k = 0; k < sizeof also / 4; k++) ADD(also[k]);
