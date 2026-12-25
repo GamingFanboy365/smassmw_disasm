@@ -366,8 +366,12 @@ THUMB void ppu_dma_vram_down(const u8 *src, u32 bytes)
 {
     u32 a = r.vmadd;
     for (; bytes; bytes -= 2, src += 2, a += 32) {
-        vram_store(a * 2 & 0xffff, src[0]);
-        vram_store((a * 2 & 0xffff) + 1, src[1]);
+        u32 at = a * 2 & 0xffff, v = src[0] | (u32)src[1] << 8;
+        u16 *to = (u16 *)(vram + at);
+        if (*to == v) continue;
+        if (has_copies(at)) forget_copies(at, 2);
+        *to = (u16)v;
+        vram_new[at >> 10] |= 1u << (at >> 5 & 31);
     }
     r.vmadd = (u16)a;
 }
@@ -375,7 +379,67 @@ THUMB void ppu_dma_vram_down(const u8 *src, u32 bytes)
 /* Only the low or the high bytes of the words, all from one place or from one after the other. */
 THUMB void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
 {
-    for (u32 a = r.vmadd * 2u + (u32)high; bytes--; a += 2, src += step, r.vmadd++) vram_store(a & 0xffff, *src);
+    u32 a = r.vmadd;
+    r.vmadd = (u16)(a + bytes);
+    for (; bytes--; a++, src += step) {
+        u32 at = (a * 2 & 0xffff) + (u32)high, v = *src;
+        if (vram[at] == v) continue;
+        if (has_copies(at)) forget_copies(at, 1);
+        vram[at] = (u8)v;
+        vram_new[at >> 10] |= 1u << (at >> 5 & 31);
+    }
+}
+
+/* The same byte to the low or the high bytes of `count` words, from word `a` on, every `step` words. */
+THUMB static void fill_half(u32 a, u32 step, u32 high, u32 v, u32 count)
+{
+    if (!count) return;
+    if (has_copies(a * 2) || count > 1) forget_copies(0, 0x10000);
+    if (step == 1 && !(a & 1)) {                /* two words at a time */
+        u32 both = v * 0x00010001u << 8 * high, keep = high ? 0x00ff00ff : 0xff00ff00;
+        for (; count >= 2; count -= 2, a += 2) {
+            u32 *to = (u32 *)(vram + (a * 2 & 0xffff)), now = (*to & keep) | both;
+            if (*to == now) continue;
+            *to = now;
+            vram_new[a >> 9 & 63] |= 1u << (a >> 4 & 31);
+        }
+    }
+    for (; count--; a += step) {
+        u32 at = (a * 2 & 0xffff) + high;
+        if (vram[at] == v) continue;
+        vram[at] = (u8)v;
+        vram_new[at >> 10] |= 1u << (at >> 5 & 31);
+    }
+}
+
+/* A transfer of one byte, `n` times, to register $2118 or $2119 and the one after it in turn: the games' lists of pieces
+ * have such runs.  Returns 0 if $2115 asks for something unusual. */
+THUMB int ppu_dma_vram_run(u32 reg, u32 v, u32 n)
+{
+    static const u8 by[4] = {1, 32, 128, 128};
+    u32 mode = ppu.reg[0x15], step = by[mode & 3], a = r.vmadd, first = (n + 1) / 2, second = n / 2;
+    if (mode & 0x0c || !n) return 0;
+    if (reg == 0x18) {
+        fill_half(a, step, 0, v, first);
+        if (mode & 0x80) {                      /* on after the high byte */
+            fill_half(a, step, 1, v, second);
+            r.vmadd = (u16)(a + second * step);
+        } else {                                /* on after the low byte: the high byte is that of the next word */
+            fill_half(a + step, step, 1, v, second);
+            r.vmadd = (u16)(a + first * step);
+        }
+        ppu.reg[0x18] = (u8)v;
+        if (second) ppu.reg[0x19] = (u8)v;
+    } else {                                    /* $2119, and $211A, which is not about video memory */
+        if (mode & 0x80) {
+            fill_half(a, step, 1, v, first);
+            r.vmadd = (u16)(a + first * step);
+        } else
+            fill_half(a, step, 1, v, 1);
+        ppu.reg[0x19] = (u8)v;
+        if (second) ppu_write(0x1a, v);
+    }
+    return 1;
 }
 
 

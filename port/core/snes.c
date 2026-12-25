@@ -305,7 +305,7 @@ COLD static int dma_at_once(const struct Dma *d, u32 n)
         if (fixed) fill(wram + io.wmadd, *from, n); else copy(wram + io.wmadd, from, n);
         io.wmadd = (io.wmadd + n) & 0x1ffff;
     } else if (r < 0x34) {
-        if (r != 0x18 && !(single && (r == 0x04 || r == 0x19 || r == 0x22))) return 0;
+        if (r != 0x18 && !(single && (r == 0x04 || r == 0x19 || r == 0x22)) && !(r == 0x19 && fixed && mode == 1)) return 0;
         if (mode > 2) return 0;
         /* A line that falls due half-way through has to see only the first part. */
         render_due();
@@ -323,7 +323,9 @@ COLD static int dma_at_once(const struct Dma *d, u32 n)
                     ppu_dma_vram((const u8 *)same, k);
                 }
             }
-        } else if (ppu_dma_vram_down && r == 0x18 && mode == 1 && ppu.reg[0x15] == 0x81 && !(n & 1) && !fixed)
+        } else if (ppu_dma_vram_run && fixed && mode == 1 && (r == 0x18 || r == 0x19) && ppu_dma_vram_run(r, *from, n))
+            ;
+        else if (ppu_dma_vram_down && r == 0x18 && mode == 1 && ppu.reg[0x15] == 0x81 && !(n & 1) && !fixed)
             ppu_dma_vram_down(from, n);
         else if (ppu_dma_vram_half && single && ((r == 0x18 && ppu.reg[0x15] == 0) || (r == 0x19 && ppu.reg[0x15] == 0x80)))
             ppu_dma_vram_half(r == 0x19, from, !fixed, n);

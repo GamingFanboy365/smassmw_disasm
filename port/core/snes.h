@@ -39,6 +39,8 @@ void ppu_dma_vram_down(const u8 *src, u32 bytes) __attribute__((weak));   /* the
 /* Writes to $2118 with $2115 = $00, or (high) to $2119 with $2115 = $80, of the bytes from src on, or
  * of the same one (step 0) */
 void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes) __attribute__((weak));
+/* One byte `n` times to $2118 or $2119 (`reg`) and the register after it in turn.  Returns 0 if it leaves that to single writes. */
+int ppu_dma_vram_run(u32 reg, u32 v, u32 n) __attribute__((weak));
 #endif
 
 extern u8 sram[0x2000];
