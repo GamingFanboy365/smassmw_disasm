@@ -349,7 +349,7 @@ arguments, named variables and comments.
 |---|---|
 | `player.c`, `player_blocks.c`, `player_draw.c`, `blocks.c` | the player: walking, jumping, flying, swimming, touching blocks, the picture; changing blocks |
 | `objects.c`, `object_blocks.c`, `object_draw.c`, `effects.c` | the loop over all objects, moving, touching blocks and the player; their sprites; splashes, coins, points |
-| `scroll.c`, `screen.c` | the camera and new columns of the level; the status bar, score and the round window |
+| `scroll.c`, `screen.c` | the camera and new columns of the level; the status bar, score and the round window; the map's box-shaped window and its pause menu |
 | `long_objects.c` | objects of many sprites: jets of fire, turning platforms, the Koopalings, everything that pulls a tail; magic |
 | `walkers.c`, `shots.c` | Koopa Troopas, hammer brothers, eggs, pipe plants; hammers and other small things that fly |
 | `uploads.c` | the vertical blank: new tiles, colours, sprites and scroll positions for the video chip; buttons, random numbers, sound |
@@ -711,6 +711,17 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
 * **Water was the slowest place** of the first version: 240 to 250% in *Super Mario Bros.*, because the waves gave every line its own scroll position.
   Now a whole table of such positions goes to the picture at once (`ppu_scroll_lines()` in `port/gba/video.c`), and only the lines that differ from the one above are sent.
 * **What is the same is not done again:** colours, windows, sprites and the water of *Super Mario Bros. 3* are only worked out when something they depend on has changed.
+* **A still picture costs little.** The table with the scroll positions and map rows of every line is the one of two pictures ago
+  when nothing it is made from has changed (`mark_layers()` and `rows_age` in `port/gba/mode1.c`). The titles, where the view leaves out
+  rows and every line has its own entry, gain most: the picture of the first two games' titles takes 22% of a frame instead of 42%,
+  that of *Super Mario Bros. 3* 16% instead of 37%. Picture code that stays in the cartridge is Thumb code, which the cartridge's 16-bit bus reads faster.
+* **Screens between the levels of *Super Mario Bros. 3*.** Two routines took more than a frame as generated code and are in C now:
+  the pause menu on the map, drawn from about 120 sprites in every frame (the game alone took 108% of a GBA frame; 108 of 206 pictures
+  were left out, now 5), and the box-shaped window that opens and closes around the map (250%; from the title to the map 117 pictures
+  were left out, now 24, all of them while the map loads). The dark frames in which a level or the map is loaded still take two to three GBA frames each.
+* **Real play is measured, too:** `tools/port/gba_play.py` runs the file with buttons in real time, and the build notes the time of
+  every frame of the game and of every picture (`mailbox.time`). What has to fit into 1/60 s is the picture of one frame and the game of the next;
+  sound comes on top where it lands. A picture that took long no longer makes the following ones be left out (`show_in_time()` in `port/gba/main.c`).
 * **The hardware layer is eight times faster** than at first because it no longer goes line by line: it jumps to the next line on which something happens,
   and copies whole blocks. Work RAM, video memory, registers and pictures are the same as before on every frame of the test scripts.
 * **Readable C made the larger games playable:** it cut the game code of *Super Mario Bros. 2* from 123% of a frame to 24%, and *World*'s, with the hardware layer, from 175% to 72%.
