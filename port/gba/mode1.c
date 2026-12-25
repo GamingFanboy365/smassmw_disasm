@@ -194,7 +194,7 @@ void map_piece(int bg, const u32 *from, u32 o)
     }
 }
 
-/* The left half of a row of BG1's map with view.move: without the parts that are elsewhere, and with those that come here. */
+/* The left half of a row of a map with view.move: without the parts that are elsewhere, and with those that come here. */
 COLD static void moved_row(u32 row, u32 a, u32 o)
 {
     u32 line[16];
@@ -212,8 +212,8 @@ COLD static void moved_row(u32 row, u32 a, u32 o)
             else to[m->to_column + k] = source[k];
         }
     }
-    map_piece(0, line, o);
-    map_piece(0, line + 8, o + 32);
+    map_piece(view.move_bg, line, o);
+    map_piece(view.move_bg, line + 8, o + 32);
 }
 /* Whether a row like that, or one that a part of it comes from, is new. */
 COLD static u32 moved_new(u32 row, u32 a)
@@ -241,7 +241,7 @@ COLD static void in_columns(int bg, u32 new)
 ALONE static void new_map_pieces(void)
 {
     static const Move *moved;
-    if (moved != view.move) { moved = view.move; due[0] = ~0u; }
+    if (moved != view.move) { moved = view.move; due[0] = due[1] = ~0u; }
     for (int bg = 0; bg < 3; bg++) {
         if (!(layers.used >> bg & 1)) continue;
         u32 wide = at.wide >> bg & 1;
@@ -256,7 +256,7 @@ ALONE static void new_map_pieces(void)
             u32 a = at.map[bg] + (row & 31) * 64 + ((row >> 5) << (11 + wide));
             for (u32 half = 0; half <= wide; half++, a += 0x800) {
                 u32 bits = all ? 3 : is_new(a);
-                int by_hand = moved && !bg && !half;
+                int by_hand = moved && bg == view.move_bg && !half;
                 if (by_hand) bits |= moved_new(row, a);
                 if (!bits) continue;
                 if (!(needed[bg] >> s & 1) || ready.words > ROOM - 32) { row_at[bg][s] = NO_ROW; break; }
@@ -573,18 +573,26 @@ COLD static u32 mark_lines(void)
 }
 
 /* The wave goes into the tables that are made without it. */
+COLD static void wave_in_parts(u32 bg, u32 n, u32 f, u32 left)
+{
+    struct Line *line = next->line;
+    for (int y = 0; y < ROWS; y++, line++) {
+        int row = y < view.bar_rows && bg == 2 ? view.bar_from + y : console_row(y);
+        if (row >= wave.from) *(u16 *)&line->scroll[n] = *(u16 *)&line->scroll[f] = (u16)((wave.h[row] + left) & 0x1ff);
+    }
+}
 ALONE static void wave_lines(void)
 {
     u32 bg = wave.on - 1u, n = layers.back[bg], f = layers.front[bg], left = (u32)view.left;
     if (!(layers.used >> bg & 1)) return;
     need_all(LAYERS, ROWS);
     if (f > 3) f = n;
-    const int plain = !view.rows && !view.high_rows && !view.low_rows && !(view.bar_rows && bg == 2);
-    struct Line *line = next->line;
-    for (int y = 0; y < ROWS; y++, line++) {
-        int row = plain ? y + view.top : y < view.bar_rows && bg == 2 ? view.bar_from + y : console_row(y);
-        if (row >= wave.from) *(u16 *)&line->scroll[n] = *(u16 *)&line->scroll[f] = (u16)((wave.h[row] + left) & 0x1ff);
-    }
+    if (view.rows || view.high_rows || view.low_rows || (view.bar_rows && bg == 2)) { wave_in_parts(bg, n, f, left); return; }
+    int y = wave.from > view.top ? wave.from - view.top : 0;
+    const u16 *h = wave.h + view.top + y;
+    struct Line *line = next->line + y, *end = next->line + ROWS;
+    f -= n;
+    for (u32 *to = &line->scroll[n]; line < end; line++, to += sizeof *line / 4) *(u16 *)to = *(u16 *)(to + f) = (u16)((*h++ + left) & 0x1ff);
 }
 
 /* The line of the GBA that shows a row of the console's; a and r: one that is known. */

@@ -30,12 +30,12 @@ void spare_colours(void)
     for (u32 n = 0; n < 16; n++) ((volatile u16 *)0x05000200)[SPARE_PALETTE * 16 + n] = spare.colours[n];
 }
 
-/* One sprite palette has room for four sets. */
+/* One sprite palette has room for four sets.  While a level is loaded, more can come by: then everything is made again. */
 static u32 colour_set(u32 set)
 {
     u32 n = 0;
     while (n < bar.num_sets && bar.sets[n] != set) n++;
-    if (n == SETS_USED) return 0;
+    if (n == SETS_USED) { bar.rows = 0; return 0; }
     if (n == bar.num_sets) bar.sets[bar.num_sets++] = (u8)set;
     return n;
 }
@@ -53,7 +53,8 @@ void bar_sprites(u32 map, u32 tiles, u32 wide, u32 tall, int again)
         memset(spare.colours, 0xff, sizeof spare.colours);
         bar.rows = (u8)rows;
         bar.has_blank = rows <= MOST_ROWS;
-        bar.num_sets = 0;
+        bar.num_sets = bar.complete = 0;
+        bar.place = ~0u;                        /* also if there is nothing to show yet */
     }
     if (r->mode & 0x80 || !((r->main | r->sub) & 4)) return;
     /* Mostly nothing has changed: then neither the entries of the map nor the tiles need a look. */
@@ -99,6 +100,7 @@ void bar_sprites(u32 map, u32 tiles, u32 wide, u32 tall, int again)
             bar.made_from[y][k] = (u16)entry;
         }
     }
+    if (!bar.rows) { bar.complete = 0; return; }
     if (missing) bar.place = ~0u;
     else bar.complete = 1;
     if (!bar.complete) return;                  /* a new one appears when it is dark, so it can wait */

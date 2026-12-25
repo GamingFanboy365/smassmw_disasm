@@ -43,7 +43,7 @@ from tools.port.picture import emulator_picture, rgb, use_smw_level, SMW_TABLES
 GAMES = ("smb1", "smbll", "smb2", "smb3", "smw")
 # world number, areas per world, table of area numbers, first list of each type, lists
 NES1 = {"smb1": (8, 0x04C11C, 0x04C124, 36, 0x04C148, 34),
-        "smbll": (13, 0x0EC499, 0x0EC4A6, 70, 0x0EC4EC, 71)}
+        "smbll": (13, 0x0EC499, 0x0EC4A6, 58, 0x0EC4EC, 71)}
 # first level of each world, last area of each level
 SMB2 = {"usa": (0x11C9B4, 0x11CF30), "eur": (0x11CA7E, 0x11CFFA)}
 RETRIES = 3

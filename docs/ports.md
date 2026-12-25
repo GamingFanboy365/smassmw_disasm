@@ -257,7 +257,7 @@ behind the waves (`$7F:2000`) is rewritten at that time.
 
 | Tests | Cause |
 |---|---|
-| Lost Levels world 13, numbers 4, 5, 9 and 13 (both) and 8 (EUR); SMB3 layout `$24:97EE` with tile set 3 (both) | the original crashes too: both go to the same address outside the program |
+| Lost Levels world 13, numbers 4, 5, 9 and 13 (both) and 8 (EUR), which are no levels (the table of areas ends before them, and the tests leave them out now); SMB3 layout `$24:97EE` with tile set 3 (both) | the original crashes too: both go to the same address outside the program |
 | Lost Levels world 13, numbers 7, 8 and 10 (USA) | numbers that belong to no level; garbage is read as level data |
 | SMB1 area `42` (EUR), Lost Levels area `46` (both) | the scroll position changes inside a mosaic block during a fade, 11 pictures. The port follows the hardware documentation, snes9x keeps the old position |
 | SMB3 fortresses `$26:8DD4`, `$25:C58B` (both), `$26:95A6` (USA) | the lava splash is placed with the beam position (`$2137`/`$213C`, `$29:8033`) as a random number; traced in the first two in USA |
@@ -555,6 +555,9 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
 * **The text on the titles of the first two games** has more room than on the console. The choices and the best score are a row of tiles further down
   (`view.move`), and empty rows between them are left out instead. The copyright line is made of sprites, two rows below the logo (`view.year`).
   The picture before a level, with the world, the lives and the course, stands in the middle of the screen.
+* **"TIME UP" and "GAME OVER" of these two games** have the logo in the same place, at the bottom right. "TIME UP" is moved to the middle of the screen
+  (`view.move` on BG2); in a game for two, the player's name above it gets some distance. "GAME OVER" leaves out some empty rows, so that all of
+  it fits.
 * **The title of *World*** has a demo behind it. It is shown as in a level, without leaving out rows, so Mario, the enemies and the blocks keep
   their size (`view.top`). Only BG3, which has the logo, the text and the wooden frame, leaves out rows (`view.text_rows`); they were chosen by hand,
   with some space between the two choices, and the European version has its own list because its copyright is 8 rows lower.
@@ -584,7 +587,7 @@ the GBA build and on the desktop build with the same buttons, and compare the wo
 | | USA: levels played | identical pictures | up to 64 pixels differ | more differ | Levels without any difference |
 |---|---:|---:|---:|---:|---:|
 | Super Mario Bros. | all 42 | 34,845 | 241 | 2,210 | 30 |
-| The Lost Levels | all 87 | 65,813 | 708 | 7,541 | 58 |
+| The Lost Levels | all 76, and 11 numbers after the end of the table | 65,813 | 708 | 7,541 | 58 |
 | Super Mario Bros. 2 | all 115 | 132,282 | 3,614 | 1,407 | 70 |
 | Super Mario Bros. 3 | all 255 | 178,289 | 13,926 | 3,438 | 0 |
 | Super Mario World | all 221 | 224,239 | 6,068 | 17,845 (13,874 are blocky fades) | 0 |

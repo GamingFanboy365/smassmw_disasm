@@ -34,6 +34,17 @@ static const Move SMBLL_TEXT[] = {              /* next to the castle and a tree
     {.row = 23, .column = 11, .to_row = 24, .to_column = 11, .width = 4, .height = 1, .from_right = 1},
     {.row = 23, .column = 16, .to_row = 24, .to_column = 16, .width = 6, .height = 1},
     {.height = 0}};
+/* "GAME OVER" with its menu and the logo, all with some room above and below.  For one of two players it begins with a name. */
+static const u8 SMB1_OVER[] = {63, 0}, SMBLL_OVER[] = {55, 145, 146, 147, 148, 149, 150, 151, 152, 0};
+static const u8 ONE_IS_OVER[] = {43, 88, 89, 90, 91, 92, 93, 94, 95, 145, 146, 147, 148, 149, 150, 151, 152, 0};
+/* "TIME UP" in the middle of the screen, while the logo is where it is after "GAME OVER".  A name above it gets some distance. */
+static const Move TIME_UP[] = {
+    {.row = 13, .column = 12, .to_row = 17, .to_column = 12, .width = 8, .height = 2},
+    {.height = 0}};
+static const Move NAME_TIME_UP[] = {
+    {.row = 11, .column = 12, .to_row = 14, .to_column = 12, .width = 8, .height = 2},
+    {.row = 13, .column = 12, .to_row = 17, .to_column = 12, .width = 8, .height = 2},
+    {.height = 0}};
 static const u8 SMB2_TITLE[] = {
     10, 12, 14, 16, 20, 28, 30, 33, 36, 43, 45, 50, 57, 64, 66, 68, 70, 76, 83, 86, 89, 95, 97, 100, 102, 108, 113, 115,
     121, 127, 129, 134, 138, 144, 147, 150, 153, 160, 163, 166, 169, 184, 187, 191, 196, 200, 204, 211, 216, 0};
@@ -164,6 +175,28 @@ static void show_title(const u8 *title)
     view.year = 80;
 }
 
+/* These two follow each other, so the logo is in the same place. */
+static void show_game_over(void)
+{
+    show_whole(V(0x077A) ? ONE_IS_OVER : wram[0x1ff00] == 2 ? SMB1_OVER : SMBLL_OVER);      /* 077A: two players */
+    view.left = 4;
+}
+static void show_time_up(void)
+{
+    view.top = V(0x077A) ? 59 : 63;
+    view.left = 4;
+    view.move = V(0x077A) ? NAME_TIME_UP : TIME_UP;
+    view.move_bg = 1;
+}
+
+/* Whether BG2's map has "GAME OVER" already: "TIME UP" is further down. */
+static int over_is_there(void)
+{
+    enum { MAP = 0x1000, ROW = 9, COLUMN = 13 };
+    const u16 *map = (const u16 *)(vram + MAP);
+    return map[ROW * 32 + COLUMN] != map[COLUMN];
+}
+
 static void view_smb1(void)
 {
     enum { TITLE, PLAY, CASTLE_END, GAME_OVER, RUNS = 3, HIGHEST = 16, LOWEST = 64 };
@@ -171,11 +204,15 @@ static void view_smb1(void)
     static int fresh, kind, waited;
     static const u8 *last_title = SMB1_TITLE;
     int mode = V(0x0770), step = V(0x0772), want = view.top;
-    int now = mode == TITLE ? 1 : mode == GAME_OVER ? 2 : mode == PLAY && step < RUNS ? 3 : 0;
+    int time_up = step == 1 && (V(0x073C) == 4 || V(0x073C) == 5);     /* or nothing, for a moment */
+    int now = mode == TITLE ? 1 : mode != PLAY && mode != GAME_OVER ? 0 : time_up ? 4 : mode == GAME_OVER ? 2 : step < RUNS ? 3 : 0;
 
-    /* The last picture of a scene fades out in its old place. */
-    if (now != kind && (frame_reg[0] & 0x8f) - 1u < 15 && waited < 60) {
+    if (kind == 4 && now == 2 && !over_is_there()) now = 4;
+    /* The last picture of a scene fades out in its old place.  "TIME UP" becomes "GAME OVER" without that. */
+    if (now != kind && !(kind == 4 && now == 2) && (frame_reg[0] & 0x8f) - 1u < 15 && waited < 60) {
         if (kind == 1) show_title(last_title);
+        if (kind == 2) show_game_over();
+        if (kind == 4) show_time_up();
         waited++;
         return;
     }
@@ -184,8 +221,10 @@ static void view_smb1(void)
     view.bar_text = BAR_ROWS;
     view.bar_from = BAR_ROW;
     if (kind) {
-        /* The logo and the menu, "GAME OVER" with its menu, "WORLD 1-1" while the level is built. */
-        view.top = mode == GAME_OVER ? 54 : 48;
+        /* The logo and the menu, "GAME OVER" with its menu, "WORLD 1-1" while the level is built: each in the middle. */
+        view.top = 48;
+        if (kind == 2) show_game_over();
+        if (kind == 4) show_time_up();
         view.bar_text = 0;
         if (mode == TITLE) show_title(last_title = wram[0x1ff00] == 2 ? SMB1_TITLE : SMBLL_TITLE);
         fresh = 1;
@@ -370,6 +409,7 @@ void choose_view(void)
     view.left = 8;
     view.rows = 0;
     view.move = 0;
+    view.move_bg = 0;
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = view.box = view.box_first = view.box_right = view.box_colour = view.box_text = 0;
     view.text_rows = 0;
     view.year = 0;
