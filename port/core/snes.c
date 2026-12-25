@@ -1096,7 +1096,7 @@ static u32 pass_time(Cpu *c, u32 turn, u32 most)
             u32 now = (u32)(end - c->cyc), each = 0, count = (u32)(plain_until - 1 - line);
             if (now > most) break;
             if (line < VBLANK_LINE) count = hdma_same(count, &each);
-            if (turn == 1 && count > (most - now) / LINE + 1) count = (most - now) / LINE + 1;
+            if (turn == 1 && count && (count - 1) * LINE > most - now) count = (most - now) / LINE + 1;
             if (line <= short_line && line + (int)count > short_line) count = (u32)(short_line - line);
             if (count) {
                 fill = now + (count - 1) * (LINE - each);

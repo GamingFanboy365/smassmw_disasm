@@ -459,3 +459,42 @@ BOTH_GAMES(GetScreenPosition, RTS, 216)
     set_a(c, right_edge_page);
     return DONE;
 }
+
+/* A turn of the main loop while a level is played, after the buttons and the sound. */
+static u32 play_frame(Cpu *c)
+{
+    enum { TIMERS = 0x0788, SLOW_AFTER = 0x18, ALL = 0x2B, SLOW_EVERY = EUROPE ? 18 : 21, SPLASH_STEPS = 0x18 };
+
+    if (!lost_levels || !V(0x0B76)) call_far(c, ROM(QueueAnimatedTiles));
+    if (lost_levels) {
+        call_far(c, AT_SMBLL_PauseRoutine);
+        call_near(c, AT_SMBLL_UpdateTopScore);
+    } else {
+        call_near(c, AT_SMB1_PauseRoutine);
+        call_far(c, AT_SMB1_UpdateTopScore);
+    }
+    if (!area_type) call_far(c, ROM(UpdateWaveScrollTable));
+    if (V(0x0776) & 1) return ROM(MainLoop_CallResetOAM);       /* paused now */
+
+    if (!frozen || !--frozen) {                 /* the timers; some only run now and then */
+        int last = SLOW_AFTER;
+        if (--V(0x0787) & 0x80) { V(0x0787) = SLOW_EVERY - 1; last = ALL; }
+        for (u8 *timer = &V(TIMERS), *end = timer + last; timer <= end; timer++) if (*timer) --*timer;
+    }
+    frame++;
+    if ((++V(0x0E68) & SPLASH_STEPS) == SPLASH_STEPS) V(0x0E68) = 0;
+    call_far(c, ROM(ChkLavaSplash));
+    if (V(0x0722) && !(V(0x001B) & 1)) call_near(c, ROM(ResetSpriteOffsetsAndClearOAM));
+    call_near(c, ROM(GameCoreRoutine));
+    if (V(0x1680) & 0x80) return ROM(MainLoop_CallResetOAM);
+    call_far(c, ROM(PackOAMHighBits));
+    V(0x0154) = 0;
+    return ROM(MainLoop);
+}
+
+SAME_IN_BOTH(MainLoop_CallQueueAnimatedTiles, MainLoop_Check0B76, RTL, 1700)
+{
+    if (beside_emulator() || V(0x0770) != 1 || V(0x0772) != 3 || V(0x0ED6) || V(0x0E7F) || V(0x0776) & 1) return GENERATED;
+    stays_in_loop();
+    return play_frame(c);
+}

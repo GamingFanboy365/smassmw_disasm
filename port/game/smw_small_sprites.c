@@ -284,6 +284,62 @@ static u32 run_bubble(u32 n)
     return time;
 }
 
+/* A spinning thing of the size of a block: the small one, and then what else it needs. */
+static void draw_fireball(u32 n)
+{
+    u32 k = EXTENDED_PLACES[n], turn = V(0x14) >> 2 & 3;
+    last_y = draw_spinning(n, k) ? k >> 2 : k;
+    if (!(arena & 0x80)) return;
+    small_tile(k) = cart_table(0x32A163)[turn];
+    small_look(k) = cart_table(0x32A167)[turn] ^ scratch(0);
+    small_size(k >> 2) = 2;
+    last_y = k;
+}
+static void draw_hammer(u32 n)
+{
+    u32 k = EXTENDED_PLACES[n], turn = extended_state(n) >> 3 & 7;
+    draw_spinning(n, k);
+    small_tile(k) = cart_table(0x32A2DF)[turn];
+    small_look(k) = (cart_table(0x32A2E7)[turn] ^ scratch(0) ^ 0x40) | sprite_priority;
+    small_size(k >> 2) = 2;
+    last_y = k;
+}
+
+static void hit_player(Cpu *c, u32 n)
+{
+    u32 kind = extended_kind(n), x = extended_x(n) + cart_table(0x32A4E7)[kind];
+    u32 y = ((u32)extended_y_high(n) << 8 | extended_y(n)) + TABLE(GetExtSprClippingB_Temp05Table)[kind];
+    if (V(0x13F9) != extended_behind(n)) return;
+    smw_player_box();
+    scratch(4) = (u8)x;
+    scratch(0x0A) = (u8)(x >> 8);
+    scratch(5) = (u8)y;
+    scratch(0x0B) = (u8)(y >> 8);
+    scratch(6) = TABLE(GetExtSprClippingB_Temp06Table)[kind];
+    scratch(7) = TABLE(GetExtSprClippingB_Temp07Table)[kind];
+    last_y = kind;
+    if (!smw_boxes_touch()) return;
+    c->X = n;
+    call_near(c, AT_SMW_ExtSprMarioContact);
+}
+
+enum { FIREBALL = 2, HAMMER = 4, THROWN = 11 };
+static u32 run_thrown(Cpu *c, u32 n, u32 kind)
+{
+    if (!frozen) {
+        smw_move_extended(n + 10);
+        smw_move_extended(n);
+        if (kind != FIREBALL && (s8)extended_y_speed(n) < 0x40) extended_y_speed(n) += 2;
+        hit_player(c, n);
+        if (kind != FIREBALL) extended_state(n)++;
+    }
+    /* what hits him can turn into something else */
+    if (kind == FIREBALL || extended_kind(n) == THROWN) draw_fireball(n);
+    else draw_hammer(n);
+    c->X = n;
+    return frozen ? 1800 : 5100;
+}
+
 /* ================================================================ glue */
 ROUTINE(SMW_ExtSprCheckMap16, RTS, 1600) { c->CF = (u8)extended_in_block(c->X); c->X = this_sprite; return DONE; }
 ROUTINE(SMW_ExtSprObjectInteract, RTS, 0)
@@ -324,6 +380,7 @@ ROUTINE(SMW_RunExtendedSprite, RTS, 0)
     if (!frozen && (last_y = extended_timer(n))) extended_timer(n)--;
     to = smw_state_routine(AT_SMW_RunExtendedSprite_Ptrs, kind);
     if (kind == BUBBLE && !(arena & 0x80)) { spend_time(c, 660 + run_bubble(n)); return DONE; }
+    if (kind == FIREBALL || kind == HAMMER || kind == THROWN) { spend_time(c, 660 + run_thrown(c, n, kind)); return DONE; }
     if (kind != 7) {
         spend_time(c, 660);
         c->A = to & 0xffff;

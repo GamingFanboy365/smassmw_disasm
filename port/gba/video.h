@@ -125,6 +125,7 @@ void add_advance(const u32 *like);
 
 /* Tiles, colours and sprites, see mode1.c. */
 extern u32 spread[256], sprite_list[128][2];
+extern u8 sprites_shown[129];           /* the numbers of those that are on the screen; the last one is 255 */
 extern u16 colours[384];
 extern u8 sprite_depth[4];              /* the GBA's priority for each of the console's */
 extern int blend_sprites;               /* those with palettes 4 to 7 are mixed with what is behind them */

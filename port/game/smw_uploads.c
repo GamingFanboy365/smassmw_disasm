@@ -449,8 +449,39 @@ int smw_blank(Cpu *c)
 int smw_line(Cpu *c)
 {
 #ifdef PORT_GBA
-    if (arena & 0x80) return 0;
+    u32 again = 0x81;
     if (!(mem_read(0x4211) & 0x80)) return 1;
+    if (arena & 0x80) {
+        int second = arena & 0x40 && V(0x11);
+        if (arena & 0x40 && !second) {          /* the floor below the rotating part needs another one */
+            V(0x11)++;
+            mem_write(0x4209, (0xAE - V(0x1888)) & 0xff);
+            mem_write(0x420A, 0);
+            again = 0xA1;
+        }
+        if (second || !V(0x1493) || V(0x1495) < 0x40) {
+            mem_write(0x4200, again);
+            next_line(c);
+            c->cyc += second ? 480 : 950;
+            mem_write(0x2100, ppu.reg[0]);
+            if (second) {
+                keep(0x07, 0x59);
+                keep(0x0B, 0x07);
+                write_twice(0x0D, camera_x);
+                ppu_write(0x0E, camera_y + V(0x1888));
+                ppu_write(0x0E, camera_y >> 8);
+                keep(0x05, V(0x3E));
+                keep(0x31, V(0x40));
+                c->cyc += 480;
+            } else {
+                keep(0x05, 7);
+                write_twice(0x0D, word(0x3A));
+                write_twice(0x0E, word(0x3C));
+                c->cyc += 260;
+            }
+            return 1;
+        }
+    }
     mem_write(0x4200, 0x81);
     next_line(c);
     c->cyc += 850;

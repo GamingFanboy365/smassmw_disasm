@@ -20,13 +20,15 @@ COLD void mask_sprites(u32 seen)
 {
     if (!(seen & (seen - 1))) return;           /* all have the same priority */
     int end = view.rows ? 240 : ROWS;
-    for (u32 k = 0; k < 127; k++) {
+    for (const u8 *shown = sprites_shown, *others; *shown != 255; shown++) {
+        u32 k = *shown;
         const u32 *mask = sprite_list[k];
         u32 depth = mask[1] >> 10 & 3;
         if (mask[0] == 0x200 || !depth || !solid(mask[1] & 0x3ff)) continue;
         int size = 8 << (mask[0] >> 30), x = (int)(mask[0] << 7) >> 23, y = (int)(mask[0] & 255);
         if (y >= end) y -= 256;
-        for (u32 n = k + 1; n < 128; n++) {
+        for (others = shown + 1; *others != 255; others++) {
+            u32 n = *others;
             u32 *o = sprite_list[n];
             if (o[0] == 0x200 || (o[1] >> 10 & 3) >= depth) continue;
             int size2 = 8 << (o[0] >> 30), x2 = (int)(o[0] << 7) >> 23, y2 = (int)(o[0] & 255);
@@ -46,6 +48,12 @@ COLD static void move_sprites(int from, int num, int above, int up, int right)
         u32 high = (u32)ppu.oam[0x200 + n / 4] >> (n & 3) * 2, *to = sprite_list[(n - first) & 127], v = o[3];
         int y = o[1] - up, x = o[0] - (int)(high & 1) * 256 - view.left + right;
         if (x >= COLUMNS || x <= -64) { to[0] = 0x200; continue; }
+        if (to[0] == 0x200) {                   /* also belongs into the list of those that are shown */
+            u8 *at = sprites_shown, k = (u8)((n - first) & 127);
+            while (*at < k) at++;
+            for (; k != 255; at++) { u8 next = *at; *at = k; k = next; }
+            *at = 255;
+        }
         to[0] = (u32)(y & 255) | ((u32)(x & 511) | (v >> 6) << 12 | (u32)sizes[frame_reg[1] >> 5][high >> 1 & 1] << 14) << 16;
         to[1] = (u32)(o[2] >> 4) << 5 | (v & 1) << 4 | (o[2] & 15) | (u32)sprite_depth[v >> 4 & 3] << 10 | (v >> 1 & 7) << 12;
     }

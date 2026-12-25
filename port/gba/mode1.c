@@ -329,28 +329,34 @@ COLD static void palettes(int all)
     for (u32 k = 0; k < 8; k++) put_colours(colours + 128 + k * 16, c + k * 4, 4, tint, on & 4 ? math : 0);
 }
 
-/* Returns which of the console's four priorities are in use. */
+/* Returns which of the console's four priorities are in use.  `sprites_shown` lists the sprites that are on the screen. */
+u8 sprites_shown[129];
 u32 list_sprites(void)
 {
     static const u8 sizes[8][2] = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}, {2, 3}, {2, 2}};
     const u8 *size = sizes[frame_reg[1] >> 5];
     u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, seen = 0, blend = blend_sprites ? 0x400 : 0;
     int most = -(8 << (size[0] > size[1] ? size[0] : size[1])), end = view.rows ? 224 : ROWS;
+    u32 below = (u32)(end + view.top), above = (u32)(256 + view.top + most) - below;    /* most are out of sight there */
+    u8 *shown = sprites_shown;
+    if (below > 240) below = 240, above = (u32)(16 + view.top + most);
     for (u32 k = 0; k < 128; k++) {
-        u32 n = (first + k) & 127, high = (u32)ppu.oam[0x200 + n / 4] >> (n & 3) * 2;
+        u32 n = (first + k) & 127;
         const u8 *o = ppu.oam + n * 4;
         u32 *to = sprite_list[k];
+        if (o[1] - below <= above) { to[0] = 0x200; continue; }
         int y = o[1] - view.top;
         if (y >= 240 - view.top) y -= 256;
-        if (y >= end || y <= most) { to[0] = 0x200; continue; }
-        u32 s = size[high >> 1 & 1];
+        u32 high = (u32)ppu.oam[0x200 + n / 4] >> (n & 3) * 2, s = size[high >> 1 & 1];
         int x = o[0] - (int)(high & 1) * 256 - view.left, wide = 8 << s;
         if (y <= -wide || x >= COLUMNS || x <= -wide) { to[0] = 0x200; continue; }
         u32 v = o[3];
         seen |= 1u << (v >> 4 & 3);
+        *shown++ = (u8)k;
         to[0] = (u32)(y & 255) | (v & 8 ? blend : 0) | ((u32)(x & 511) | (v >> 6) << 12 | s << 14) << 16;
         to[1] = ((o[2] >> 4) << 5 | (v & 1) << 4 | (o[2] & 15) | (u32)sprite_depth[v >> 4 & 3] << 10 | (v >> 1 & 7) << 12);
     }
+    *shown = NONE;
     return seen;
 }
 
@@ -389,7 +395,7 @@ COLD static int until_box(int y, int stop)
 }
 
 /* Which kinds of tiles the layers have on the screen; `both` counts the rows with both. */
-__attribute__((noinline, target("thumb"))) static void look_at_rows(int *both)
+ALONE static void look_at_rows(int *both)
 {
     const int plain = !view.rows && !view.high_rows && !view.low_rows;
     int y = view.bar_rows, next_y = y;
@@ -403,7 +409,20 @@ __attribute__((noinline, target("thumb"))) static void look_at_rows(int *both)
             const int v = l->v[bg] + 1, boxed = bg == 2 && view.box_text;
             const u8 *in = kinds[bg];
             next_y = y;
-            for (int r = row; ; r = plain ? next_y + view.top : console_row(next_y)) {
+            if (plain && !boxed) {              /* one row of the map after the other */
+                const int last = (end - view.top < ROWS ? end - view.top : ROWS) - 1, tall = at.tall >> bg & 1 ? 63 : 31;
+                u32 m = (u32)(row + v) >> 3;
+                for (;; m++) {
+                    const u8 *at_row = in + (m & 31) * 2 + ((m & (u32)tall) >> 5) * (wide ? 128 : 64);
+                    u32 k = at_row[a] | at_row[b] | at_row[c];
+                    any |= k;
+                    num += k == 3;
+                    if (next_y == ROWS - 1) { next_y = ROWS; break; }
+                    next_y += 8;
+                    if (next_y > ROWS - 1) { next_y = ROWS - 1; m = ((u32)(next_y + view.top + v) >> 3) - 1; }
+                    if (next_y > last) break;
+                }
+            } else for (int r = row; ; r = plain ? next_y + view.top : console_row(next_y)) {
                 if (next_y != y && r >= end) break;
                 u32 m = (u32)((boxed ? with_box(next_y, r) : r) + v) >> 3;
                 const u8 *at_row = in + (m & 31) * 2;
@@ -655,13 +674,18 @@ SMALL static int lines(void)
                         | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
                     /* Mostly the next rows go on where this one ends, and nothing changes. */
                     if (skips || blocky >> bg & 1) continue;
-                    int look = f > 3 && seen[bg] == 3 && depth[0] != depth[1];
-                    while (until[bg] < stop) {
+                    const int look = f > 3 && seen[bg] == 3 && depth[0] != depth[1], one = now.control[n] == (u16)(control[n] | depth[0]);
+                    const u8 *there = row_at[bg];
+                    int y2 = until[bg];
+                    for (; y2 < stop; y2 += 8) {
                         mapped = map_row(bg, line += 8);
-                        if (((need_row(bg, mapped) * 8 - (u32)until[bg]) & 0xff) != scroll >> 16) break;
-                        if (look && (u16)(control[n] | depth[kinds_in_row(bg, mapped, from->h[bg]) != 1]) != now.control[n]) break;
-                        until[bg] += 8;
+                        u32 s = mapped & 31;
+                        if (there[s] == mapped) needed[bg] |= 1u << s;
+                        else s = need_row(bg, mapped);
+                        if (((s * 8 - (u32)y2) & 0xff) != scroll >> 16) break;
+                        if (look && (kinds_in_row(bg, mapped, from->h[bg]) == 1) != one) break;
                     }
+                    until[bg] = y2;
                 }
             }
             for (int bg = 0; bg < 3; bg++) if (layers.used >> bg & 1 && next_y > until[bg]) next_y = until[bg];
@@ -773,6 +797,7 @@ static struct Sent {
     const u8 *from, *first, *at;        /* the lines that differ, and the next one of them; the last is NONE */
     u32 to;
     u16 words, step;
+    u32 line;                           /* *at */
 } sent[4];
 static const u8 no_lines[1] = {NONE};
 static u8 sound_waits;
@@ -787,6 +812,7 @@ SMALL static void send(int channel)
     REG32(d + 4) = s->to;
     REG16(d + 8) = (u16)(s->words ? s->words : 1);
     s->at = s->first;
+    s->line = *s->at;
     if (s->first == no_lines) REG16(d + 10) = (u16)(0xa260 | (s->words ? 0x400 : 0));   /* on, each horizontal blank, back to the start */
 }
 
@@ -804,7 +830,7 @@ COLD void every_line(int channel, const void *from, u32 to, int words, const u8 
 
 COLD void stop_lines(void)
 {
-    for (int n = 0; n < 4; n++) if (n != 2) { sent[n].from = 0; sent[n].at = no_lines; REG16(0xba + n * 12) = 0; }
+    for (int n = 0; n < 4; n++) if (n != 2) { sent[n].from = 0; sent[n].line = NONE; REG16(0xba + n * 12) = 0; }
 }
 
 /* At the start of each vertical blank, called by interrupt() in mix.s. */
@@ -813,7 +839,7 @@ SMALL void on_blank(void)
     sound_blank();
     for (int n = 0; n < 4; n++) if (n != 2) {
         if (!picture_waits && sent[n].from) send(n);
-        if (!sent[n].from) sent[n].at = no_lines;
+        if (!sent[n].from) sent[n].line = NONE;
     }
     sound_waits = 1;
     REG16(4) = 0x28;                    /* interrupts: vertical blank, and line 0 */
@@ -829,13 +855,18 @@ int on_line(void)
         if (line >= ROWS) return sound;
         for (int n = 0; n < 4; n += n + 1) {            /* 0, 1, 3 */
             struct Sent *s = &sent[n];
-            u32 y = *s->at, last = 0;
-            while (y <= line + 1) { last = y; y = *++s->at; }
-            if (last) {
-                u32 d = 0xb0 + (u32)n * 12;
-                REG16(d + 10) = 0;
-                REG32(d) = (u32)(s->from + last * s->step);
-                REG16(d + 10) = (u16)(0xa000 | (s->words ? 0x400 : 0));     /* on, once, in the next horizontal blank */
+            u32 y = s->line;
+            if (y <= line + 1) {
+                u32 last, d = 0xb0 + (u32)n * 12;
+                const u8 *at = s->at;
+                do last = y, y = *++at; while (y <= line + 1);
+                s->at = at;
+                s->line = y;
+                if (last) {
+                    REG16(d + 10) = 0;
+                    REG32(d) = (u32)(s->from + last * s->step);
+                    REG16(d + 10) = (u16)(0xa000 | (s->words ? 0x400 : 0));     /* on, once, in the next horizontal blank */
+                }
             }
             if (y < next_one) next_one = y;
         }
@@ -1054,7 +1085,7 @@ COLD void show_mode1(int lit)
     int sides = view.sides && !wide;
     if (sides) {                        /* window 0 is what is between them, and the backdrop is black */
         sent[1].from = sent[3].from = 0;
-        sent[1].at = sent[3].at = no_lines;
+        sent[1].line = sent[3].line = NONE;
         REG16(0xba + 12) = REG16(0xba + 36) = 0;
         REG16(0x40) = (u16)(view.sides << 8 | (COLUMNS - view.sides));
         REG16(0x4a) = 0;

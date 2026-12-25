@@ -429,14 +429,20 @@ def by_hand():
     return text
 
 
-def hand_written(name):
-    """Addresses of the routines that port/game replaces."""
+def names_by_hand():
+    """Names of the routines that port/game replaces."""
     text = by_hand()
     found = re.findall(r"^ROUTINE\((\w+)", text, re.M)
     for n in re.findall(r"^BOTH_GAMES\((\w+)", text, re.M):
         found += ["SMB1_" + n, "SMBLL_" + n]
     for n, lost in re.findall(r"^SAME_IN_BOTH\((\w+), (\w+)", text, re.M):
         found += ["SMB1_" + n, "SMBLL_" + lost]
+    return found
+
+
+def hand_written(name):
+    """Addresses of these routines."""
+    found = names_by_hand()
     where = {n: h for h, n in name.items()}
     missing = [n for n in found if n not in where]
     if missing:
@@ -463,6 +469,8 @@ def main():
     heads = {p for p in d["routines"] if p in insns}
     heads |= {i.target for i in insns.values() if i.mnem in CALL and i.target in insns}
     heads |= {p for p in (0,) if p in insns}
+    by_name = set(names_by_hand())       # also places inside a routine
+    heads |= {p for p, n in labels.items() if n in by_name and p in insns}
     out = os.path.join(ROOT, "build", "port", region)
     os.makedirs(out, exist_ok=True)
 
