@@ -364,3 +364,57 @@ ROUTINE(SMB3_PauseState_02, RTL, 71746)
     stays_in_loop();
     return AT_SMB3_PauseState_02_Check02E5;
 }
+
+/* ---------------------------------------------------------------- the box that the map is seen through */
+#define box_half_height word(0x0281)
+#define box_half_width  word(0x0287)
+/* $0283: the line; $0289, $028B: the first line of the box and the one after it; $028D: its middle */
+#define BOX_EDGES 0x19200                       /* $7F:9200: left and right edge of the window for each line */
+enum { BOX_ROWS = 0xE0, BOX_MIDDLE_Y = 0x60, BOX_MIDDLE_X = 0x80 };
+
+/* The table for a box around the middle of the picture; outside it the window is closed (left edge 255, right 0).
+ * Returns the overflow flag as the console's last sum leaves it. */
+static u32 draw_box(Cpu *c)
+{
+    u32 half = box_half_height, wide = box_half_width, top = (BOX_MIDDLE_Y - half) & 0xFFFF, bottom = (top + 2 * half) & 0xFFFF;
+    u32 sum = (BOX_MIDDLE_Y + half) & 0xFFFF, overflow = ((BOX_MIDDLE_Y ^ sum) & (half ^ sum)) >> 15 & 1;
+    u32 left = (BOX_MIDDLE_X - wide) & 0xFFFF, right = (wide + BOX_MIDDLE_X - 1) & 0xFFFF, edges, outside = 0xFF;
+    u32 a = left & 0x8000 ? 0 : left < 0x100 ? left : left < 0x200 ? 0xFF : 0, b = right < 0x100 ? right : 0xFF;
+    int any = 0;
+    edges = b << 8 | a;
+    V(0x92) = 2;
+    set_word(4, 0);
+    set_word(0x0E, BOX_MIDDLE_Y);
+    set_word(0x0289, top);
+    set_word(0x028B, bottom);
+    set_word(0x028D, BOX_MIDDLE_X);
+    for (u32 row = 0; row <= BOX_ROWS; row++) {
+        int inside = (top & 0x8000 || row >= top) && row < bottom;
+        any |= inside;
+        if (row) set_word(BOX_EDGES + 2 * (row - 1), inside ? (edges == 0xFFFF ? 0x00FF : edges) : outside);
+        if (row == BOX_ROWS) {                  /* what the last line leaves behind */
+            set_word(0, inside ? left : 0x100);
+            set_word(2, inside ? right : 0x100);
+            set_word(6, inside ? edges : 0xFFFF);
+            c->Y = inside ? b : 0xFF;
+        }
+    }
+    set_word(0x0283, BOX_ROWS + 1);
+    if (any) overflow = ((BOX_MIDDLE_X ^ wide) & (BOX_MIDDLE_X ^ left)) >> 15 & 1;
+    return overflow;
+}
+
+/* The generated code goes on: it makes the box smaller and sets the window registers. */
+ROUTINE(SMB3_InitWindowShape, RTL, 285586)
+{
+    if (c->D) return GENERATED;
+    wram[c->S] = (u8)(c->DB >> 16);
+    c->S -= 1;
+    c->DB = AT_SMB3_InitWindowShape & 0xFF0000;
+    c->V = (u8)draw_box(c);
+    c->A = BOX_ROWS + 1;
+    c->X = (2 * (BOX_ROWS - 1)) & 0xFF;
+    c->CF = 1;
+    c->mx = 3;
+    return AT_SMB3_InitWindowShape_Check0285;
+}
