@@ -500,19 +500,19 @@ screens were watched while playing: how far the view moves, and where the status
 
 ### What there is now
 
-`make gba` builds a cartridge image (19.1 MB of 32 MB) from your own ROM; see [port/README.md](../port/README.md#game-boy-advance).
+`make gba` builds a cartridge image (19.3 MB of 32 MB) from your own ROM; see [port/README.md](../port/README.md#game-boy-advance).
 
 | Game | Picture | Frames of the game in 744 GBA frames, USA (744 needed) | Europe (620 needed) | New pictures, USA | Europe |
 |---|---|---:|---:|---:|---:|
 | Title, game selection, file menus | done; the main title and the menus run at full speed | | | | |
-| **Super Mario Bros.** | done | 743 | 620 | 343 | 498 |
-| **The Lost Levels** | done | 735 | 620 | 320 | 330 |
-| **Super Mario Bros. 2** | done, small differences | 744 | 620 | 461 | 572 |
-| **Super Mario Bros. 3** | done, small differences | 186 of 186 | 155 of 155 | 170 of 186 | 150 of 155 |
-| **Super Mario World** | done, small differences | 743 | 620 | 665 | 602 |
+| **Super Mario Bros.** | done | 743 | 620 | 508 | 549 |
+| **The Lost Levels** | done | 743 | 620 | 550 | 332 |
+| **Super Mario Bros. 2** | done, small differences | 744 | 620 | 738 | 594 |
+| **Super Mario Bros. 3** | done, small differences | 186 of 186 | 155 of 155 | 178 of 186 | 151 of 155 |
+| **Super Mario World** | done, small differences | 744 | 620 | 736 | 613 |
 
-This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound (`tools.port.gba_play`). Other levels can be
-slower. In *Super Mario Bros. 3* it is the time until a Goomba hits Mario. The game itself has priority: if there isn't enough time, up to two pictures in a row are left out.
+This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound (`tools.port.gba_play`). Below is the time that
+[every level](#speed-test) takes. In *Super Mario Bros. 3* it is the time until a Goomba hits Mario. The game itself has priority: if there isn't enough time, up to two pictures in a row are left out.
 "New pictures" are those that differ from the one before, so there are also fewer if nothing moves.
 
 All five games have music and sound effects. It hasn't been tried on a real Game Boy Advance; [gba-hardware.md](gba-hardware.md) lists
@@ -555,7 +555,7 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   game, the warp and "Game over". Some are different from the console on purpose. The choice of the player has no patterned border, and the
   picture before a world stands in the middle without the game's logo. When the game is over, Birdo is beside the words instead of above them,
   and turned to face them. So nothing has to be squeezed there (`view.move` in `port/gba/mode1.c`). The picture's waves before and after a warp
-  have a scroll position of their own for each line; they reach full speed because these go into the tables in one step (`hdma_waves()` in `port/core/snes.c`).
+  have a scroll position of their own for each line; they reach full speed because these go into the tables in one step (`wave_line()` in `port/core/snes.c`).
 * **The main title** says "Super Mario All-Stars Advance" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`), and "Advance" is new, with
   letters drawn for this port in the colours of "Super Mario" (`port/gba/squeeze.c`). The desktop build and the disassembly keep the original title.
 * **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. On the title of *World* it does so for each layer, as far as the desktop build shows it (88% of the pixels). Of about 9,400 pictures in each region all are identical but one of
@@ -575,10 +575,10 @@ the GBA build and on the desktop build with the same buttons, and compare the wo
 
 | | USA: levels played | identical pictures | up to 64 pixels differ | more differ | Levels without any difference |
 |---|---:|---:|---:|---:|---:|
-| Super Mario Bros. | all 42 | 34,928 | 238 | 2,130 | 31 |
-| The Lost Levels | all 87 | 65,831 | 637 | 7,574 | 58 |
+| Super Mario Bros. | all 42 | 34,845 | 241 | 2,210 | 30 |
+| The Lost Levels | all 87 | 65,813 | 708 | 7,541 | 58 |
 | Super Mario Bros. 2 | all 115 | 132,282 | 3,614 | 1,407 | 70 |
-| Super Mario Bros. 3 | all 255 | 176,597 | 15,479 | 3,454 | 0 |
+| Super Mario Bros. 3 | all 255 | 178,289 | 13,926 | 3,438 | 0 |
 | Super Mario World | all 221 | 224,384 | 6,042 | 17,816 (13,835 are blocky fades) | 0 |
 | Super Mario World, mode 7 bosses | 9 | 9,028 | 114 | 516 | not counted |
 
@@ -638,28 +638,30 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
 
 | Part | First measurement | Readable C | Now |
 |---|---:|---:|---:|
-| Game code | 100% of a GBA frame | 21% | **20%** |
-| Hardware layer (registers, DMA, interrupts, scanlines) and waiting | 258% | 253% | **32%** |
-| Picture | not there | not there | **24%** |
-| Sound | 475% (sound CPU interpreted) | 475% | **20%** |
+| Game code | 100% of a GBA frame | 21% | **13%** |
+| Hardware layer (registers, DMA, interrupts) and picture | 258% (no picture) | 253% (no picture) | **36%** |
+| Sound | 475% (sound CPU interpreted) | 475% | **21%** |
 
-* **The first three games fit.** *Super Mario Bros.* needs about 95% of a frame on average with sound, *The Lost Levels* and *Super Mario Bros. 2* about 100%. When a frame takes
-  longer, its picture comes one later, and the game catches up or leaves out up to two pictures in a row. The table [above](#what-there-is-now) has the speeds.
-* **The hardware layer is eight times faster** because it no longer goes line by line: it jumps to the next line on which something happens,
+* **All five games fit.** Every level was timed with random buttons and one picture for every frame (`python3 -m tools.port.gba_levels usa smb3 --view --slowest 15`;
+  without `--view` the test moves the camera all the time and the numbers come out higher):
+
+  | One frame of play takes, of 1/60 s | average, USA | slowest level | single frames above 100% | average, EUR | slowest level |
+  |---|---:|---:|---:|---:|---:|
+  | *Super Mario Bros.* | 64% | 90% | 1.8% | 67% | 93% |
+  | *The Lost Levels* | 64% | 88% | 1.9% | 65% | 93% |
+  | *Super Mario Bros. 2* | 70% | 87% | 1.5% | 72% | 90% |
+  | *Super Mario Bros. 3* | 75% | 96% | 2.2% | 76% | 96% |
+  | *Super Mario World* | 68% | 92% | 2.8% | 70% | 90% |
+
+  The European games run at 50 frames a second, so there up to 119% fits. Rooms that crash on the console or belong to no level aren't counted.
+  When a single frame takes longer, its picture comes one later or is left out, and the game keeps its speed. Loading a level takes a moment.
+* **Water was the slowest place** of the first version: 240 to 250% in *Super Mario Bros.*, because the waves gave every line its own scroll position.
+  Now a whole table of such positions goes to the picture at once (`ppu_scroll_lines()` in `port/gba/video.c`), and only the lines that differ from the one above are sent.
+* **What is the same is not done again:** colours, windows, sprites and the water of *Super Mario Bros. 3* are only worked out when something they depend on has changed.
+* **The hardware layer is eight times faster** than at first because it no longer goes line by line: it jumps to the next line on which something happens,
   and copies whole blocks. Work RAM, video memory, registers and pictures are the same as before on every frame of the test scripts.
-* **Readable C made *Super Mario Bros. 2* playable:** it cut the game code from 123% of a frame to 24% (USA, `python3 -m tools.port.gba usa smb2-level`).
-* **And *World* nearly so:** its game code and hardware layer went from 175% of a frame to 72% on average (`python3 -m tools.port.gba usa smw-short`).
-  Half of the frames need 64% or less, plus 25% for the picture. No level is slower than full speed on average, but 14 rooms, nearly all of bosses, leave out some pictures. A level takes a moment to load.
-* ***Super Mario Bros. 3* took the most work.** Each level was timed for 600 frames with random buttons
-  (`python3 -m tools.port.gba_levels usa smb3 --view --slowest 15`), with one picture for every three frames, the fewest that are ever shown:
-
-  | | USA, before | USA, now | Europe, before | Europe, now |
-  |---|---:|---:|---:|---:|
-  | average of all levels | 77% | 71% | 79% | 72% |
-  | slowest level | 112% | 89% | 106% | 92% |
-  | levels above 100% | 5 | 0 | 8 | 0 |
-  | single frames above 100% | 5.0% | 0.9% | 6.2% | 1.1% |
-
-  These are parts of a sixtieth of a second, of which the European game needs only 50. One level is left out: `2497EE` crashes on the console, too.
-  Loading a level takes a moment.
+* **Readable C made the larger games playable:** it cut the game code of *Super Mario Bros. 2* from 123% of a frame to 24%, and *World*'s, with the hardware layer, from 175% to 72%.
+  Since then the main loops, *World*'s boss rooms, fireballs, smoke and points have been written in C, too.
+* **Code that is called by the C versions must not use the hardware,** because no time passes there. Should it do so anyway (in a few levels an enemy writes to a random address),
+  the access is carried out and the tests report it.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.

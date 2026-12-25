@@ -38,7 +38,7 @@ the build flags.
 | Files A to D of all five games on one cartridge, 20 in all (`tools.port.gba_saves`, both regions) | each is saved through its game's own menu, is still there after switching off and on, and goes on where it was saved; saving or erasing one leaves the other 19 as they were |
 | Every picture on the screen, in real time (`tools.port.gba_play`) | no flicker in the first levels of all five games in both regions, about 4,900 to 11,600 pictures each (only a player who was hit blinks, as in the original) |
 | A new save chip, and two full of garbage | starts normally, with 20 new files |
-| VBA-M, all five games (`tools.port.gba_vba`, both regions) | they play, with sound; in play *World* runs at 92 to 94 percent of full speed, the others at 97 to 100, and fewer pictures are shown than in mGBA |
+| VBA-M, all five games (`tools.port.gba_vba`, both regions) | they play, with sound; the first four games run at full speed there too. *World* loses 1/2 to 1 second in 12 while it loads a level and fades the map, not in play |
 | VisualBoyAdvance 1.8.0 | its instruction timing is the same as VBA-M's in a test program; it skips two of three pictures unless frame skip is set to 0 |
 | An emulator with the real BIOS | not tested |
 | Other compiler versions than arm-none-eabi-gcc 13.2.1 | not tested |

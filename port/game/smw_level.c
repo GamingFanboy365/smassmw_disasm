@@ -48,10 +48,12 @@ static void look_at_buttons(Cpu *c)
     }
 }
 
-/* The status bar, the player and all sprites, with the screen shaking. */
-static void run_objects(Cpu *c)
+/* The status bar and the player, with the screen shaking.  The sprites have to wait for what comes at the end of the status
+ * bar: that shows a boss, and the colours, as they were in the last frame. */
+static int run_objects(Cpu *c)
 {
-    u32 y = word(0x1C);
+    wram[c->S--] = V(0x1C);                     /* without the shaking */
+    wram[c->S--] = V(0x1D);
     set_word(0x1888, 0);
     if (shake_time) {
         u32 k = shake_time-- & 3, low;
@@ -67,10 +69,7 @@ static void run_objects(Cpu *c)
     set_word(0xD1, word(0x94));
     set_word(0xD3, word(0x96));
     call_near(c, AT_SMW_ProcessPlayer);
-    call_far(c, AT_SMW_RunSprites);
-    call_far(c, AT_SMW_RunSpriteSubsystems);
-    set_word(0x1C, y);
-    call_near(c, AT_SMW_PackOAMSizeBits);
+    return AT_SMW_GM_Level_RunObjects_CallUpdateStatusBar + 0x0D;       /* the call of SMW_RunSprites */
 }
 
 /* ================================================================ glue */
@@ -88,6 +87,5 @@ ROUTINE(SMW_GM_Level, RTS, 1600)
         call_far(c, AT_SMW_UpdateLevelScrollStrips);
         call_far(c, AT_SMW_UpdateAnimatedTiles);
     }
-    run_objects(c);
-    return DONE;
+    return run_objects(c);
 }

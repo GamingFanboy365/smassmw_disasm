@@ -461,6 +461,7 @@ int smw_line(Cpu *c)
         }
         if (second || !V(0x1493) || V(0x1495) < 0x40) {
             mem_write(0x4200, again);
+            if (again == 0xA1) next_line(c);    /* all that takes until the horizontal blank, so it waits for another */
             next_line(c);
             c->cyc += second ? 480 : 950;
             mem_write(0x2100, ppu.reg[0]);
