@@ -394,3 +394,59 @@ ROUTINE(SMW_BuildLayer2StripInit, RTL, 0)
     c->mx = 3;
     return DONE;
 }
+
+/* ---------------------------------------------------------------- the round window */
+
+/* The circle that opens and closes around a point: the window's left and right edge for each line, at $04A0.  `radius` grows and
+ * shrinks; two tables of 128 have the shape, one for the upper and one for the lower half.  It goes from the middle to both
+ * ends.  Returns the time that takes. */
+#define circle_x             V(0x00)
+#define circle_y             V(0x01)            /* counts down to 0 */
+#define circle_radius        V(0x1433)
+#define EDGES                0x04A0
+static void set_edges(u32 line, int left, int right)
+{
+    V(EDGES + line) = (u8)(left < 0 ? 0 : left);
+    V(EDGES + 1 + line) = (u8)(right > 255 ? 255 : right);
+}
+static u32 make_circle(Cpu *c, u32 bank, u32 middle)
+{
+    enum { NOTHING = 0xFF, OUTSIDE_END = EUROPE ? 0x1E0 : 0x1C0, END = 0x1E0 };
+    const u8 *upper = cart_table(bank | word(0x04)), *lower = cart_table(bank | word(0x06));
+    u32 up = 0, down = (4 * middle - 2) & 0xffff, radius = circle_radius, y = circle_y, time = 330;
+    int x = circle_x;
+    for (; y >= radius; y--, up += 2, down = (down - 2) & 0xffff) {     /* no window in these lines */
+        V(EDGES + up) = NOTHING;
+        V(EDGES + 1 + up) = 0;
+        time += 366;
+        if (down < OUTSIDE_END) { V(EDGES + down) = NOTHING; V(EDGES + 1 + down) = 0; time += 84; }
+        if (!y) break;
+    }
+    /* The original divides and multiplies with the hardware: y / radius is the place in the table. */
+    u32 step = y < radius ? (256u << 16) / radius + 1 : 0, at = y * step;
+    if (step) for (;; up += 2, down = (down - 2) & 0xffff) {
+        u32 n = at >> 17;
+        int half = (int)(upper[n] * radius >> 8), other = (int)(lower[n] * radius >> 8);
+        set_edges(up, x - half, x + half);
+        scratch(0x02) = (u8)half;
+        scratch(0x03) = (u8)other;
+        time += 1388 + 10 * (u32)((x - half < 0) + (x + half > 255));
+        if (down >= END) time += 22;
+        else if (!scratch(0x07)) { V(EDGES + down) = NOTHING; V(EDGES + 1 + down) = 0; time += 184; }
+        else { set_edges(down, x - other, x + other); time += 292 + 10 * (u32)((x - other < 0) + (x + other > 255)); }
+        if (!y || !--y) break;                  /* the last line stays as it is */
+        at -= step;
+    }
+    circle_y = 0;
+    c->X = (up + 2) & 255;
+    c->Y = (down - 2) & 255;
+    return time;
+}
+ROUTINE(SMW_BuildCircleWindowHDMA, RTS, 0)
+{
+    spend_time(c, make_circle(c, c->DB, c->A & 255));
+    V(0x0D9F) = 0x80;
+    c->mx = 3;
+    c->A = (c->A & 0xff00) | 0x80;
+    return DONE;
+}

@@ -133,7 +133,7 @@ In all menus, also when the game is paused, the D-pad or Select moves the cursor
 The file menu doesn't show the SNES controller, and its control types A and B can't be changed: those are about
 four buttons, and with the GBA's two both types play the same. The Linux version still has them.
 
-**A real GBA** hasn't been tried. It would need the boot logo, which isn't in this repo; this copies it from a GBA game you own:
+**A real GBA** starts it from an EZ-Flash Omega; other cartridges haven't been tried. The files built here lack the boot logo that a GBA looks for in a cartridge, because it isn't in this repo; this copies it from a GBA game you own:
 
 ```bash
 make gba LOGO=game.gba

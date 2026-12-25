@@ -202,12 +202,12 @@ COLD static void moved_row(u32 row, u32 a, u32 o)
     const u16 *from = (const u16 *)(vram + a);
     for (u32 k = 0; k < 32; k++) to[k] = from[k];
     for (const Move *m = view.move; m->height; m++)
-        if (row - m->row < m->height) for (u32 k = 0; k < m->width; k++) to[m->column + k] = from[m->from_right ? m->column + m->width : m->column - 1];
+        if (row - m->row < m->height && !m->all) for (u32 k = 0; k < m->width; k++) to[m->column + k] = from[m->from_right ? m->column + m->width : m->column - 1];
     for (const Move *m = view.move; m->height; m++) {
         if (row - m->to_row >= m->height) continue;
         const u16 *source = from + (m->row - m->to_row) * 32 + m->column;
         for (u32 k = 0; k < m->width; k++) {
-            if (source[k] == source[m->from_right ? m->width : -1]) continue;
+            if (source[k] == source[m->from_right ? m->width : -1] && !m->all) continue;
             if (m->mirror) to[m->to_column + m->width - 1u - k] = source[k] ^ 0x4000;
             else to[m->to_column + k] = source[k];
         }
@@ -1061,6 +1061,20 @@ COLD static void move_box(void)
     }
 }
 
+/* A text a little further down: above it comes what is below it, a part of an empty row. */
+COLD static void move_text(void)
+{
+    need_all(LAYERS, ROWS);
+    for (int y = 0; y < ROWS; y++) {
+        int at = console_row(y) - view.text_from;
+        if (at < 0 || at >= view.text_rows_num + view.text_down) continue;
+        for (u32 n = 0; n < 4; n++) {
+            u32 *to = &next->line[y].scroll[n], by = (u32)(at < view.text_down ? view.text_rows_num : -view.text_down) << 16;
+            if (layers.bg[n] == view.text_bg) *to = (*to & 0xffff) | ((*to + by) & 0xff0000);
+        }
+    }
+}
+
 /* Looks at all tiles, if the list has no empty one left. */
 COLD static void find_all_empty(u32 *list, u32 tiles, u32 num, u32 words)
 {
@@ -1124,6 +1138,7 @@ COLD int prepare_mode1(int new_light)
     if (wide == 2) wide = 0;
     if (!lines()) lines();
     if (view.box) move_box();
+    if (view.text_down) move_text();
     water();
     new_map_pieces();
     bar_sprites(at.map[2], at.tiles3, at.wide >> 2 & 1, at.tall >> 2 & 1, all_new);

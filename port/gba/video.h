@@ -20,8 +20,8 @@ void save_step(void);
 
 /* Parts of a map that are shown elsewhere, in tiles; a list that ends with a height of 0.  Their own place looks like the tile
  * to the left of them (or to the right), and what looks like that in them isn't shown.
- * Rows from 32 on are those of the lower half of the map; it has to be 64 tiles wide. */
-typedef struct { u8 row, column, to_row, to_column, width, height, mirror, from_right; } Move;
+ * Rows from 32 on are those of the lower half of the map; it has to be 64 tiles wide.  all: only a copy, of every tile. */
+typedef struct { u8 row, column, to_row, to_column, width, height, mirror, from_right, all; } Move;
 
 typedef struct {
     int top;                /* first row */
@@ -42,6 +42,8 @@ typedef struct {
     const u8 *text_rows;    /* with box_text: instead, BG3's row for each row */
     u8 bar_text;            /* instead of bar_rows: a status bar of so many rows made of sprites (bar.c), with all layers behind it */
     u8 move_bg;             /* the layer that `move` is for: 0 for BG1 */
+    u8 sprites_up;          /* with rows, if not 0: sprites are whole, so many rows higher than on the console; not those of a text (squeeze.c) */
+    u8 text_bg, text_from, text_rows_num, text_down;    /* if the last is not 0: these rows of a layer have a text, which is shown so much further down */
     int year;               /* if not 0: the row on the screen for what the first part in `move` is on the console, as sprites (squeeze.c) */
 } View;
 extern View view;

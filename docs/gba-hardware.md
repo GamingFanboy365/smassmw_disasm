@@ -29,7 +29,7 @@ the build flags.
 
 | Test | Result |
 |---|---|
-| Header, save marker, size and fast memory of the finished file | correct, apart from the logo, which is left out unless you supply it; 4 bytes (EUR) and 8 (USA) of fast memory are left below the limit |
+| Header, save marker, size and fast memory of the finished file | correct, apart from the logo, which is left out unless you supply it; only a few bytes of fast memory are left below the limit |
 | Clean start | runs; with sound, the stack reaches 1,044 bytes deep, and 1,608 bytes above the program were never touched |
 | Memory full of garbage at the start, with running DMAs, timers, interrupts and sound | same work RAM at the end. The pictures are the same, some one frame earlier or later, except for one line that mGBA keeps showing during the first black frames |
 | Select held at power-on | slow setting; same pictures and work RAM |
@@ -38,11 +38,12 @@ the build flags.
 | Files A to D of all five games on one cartridge, 20 in all (`tools.port.gba_saves`, both regions) | each is saved through its game's own menu, is still there after switching off and on, and goes on where it was saved; saving or erasing one leaves the other 19 as they were |
 | Every picture on the screen, in real time (`tools.port.gba_play`) | no flicker in the first levels of all five games in both regions, about 4,900 to 11,600 pictures each (only a player who was hit blinks, as in the original) |
 | A new save chip, and two full of garbage | starts normally, with 20 new files |
-| VBA-M, all five games (`tools.port.gba_vba`, both regions) | they play, with sound; the first four games run at full speed there too. *World* loses 1/2 to 1 second in 12 while it loads a level and fades the map, not in play, and leaves out about one picture in six |
+| VBA-M, all five games (`tools.port.gba_vba`, both regions) | they play, with sound; the first four games run at full speed there too. *World* loses 1/2 to 1 second in 12 while it loads a level and fades the map, not in play; there it leaves out about one picture in 70 |
 | VisualBoyAdvance 1.8.0 | its instruction timing is the same as VBA-M's in a test program; it skips two of three pictures unless frame skip is set to 0 |
 | An emulator with the real BIOS | not tested |
 | Other compiler versions than arm-none-eabi-gcc 13.2.1 | not tested |
-| A real GBA with a flash cartridge | **not tested** |
+| A real GBA with an EZ-Flash Omega | starts; World 1-1 of *Super Mario Bros.* plays well. The start of *World* and the title of *Super Mario Bros. 3* were slow there; both are faster since, which hasn't been tried on that GBA yet. Which speed setting the cartridge gets isn't known |
+| Other flash cartridges | **not tested** |
 
 If you try it on a real GBA and it fails, these help to find the cause: the GBA model, the flash cartridge and its firmware,
 whether its extras (save states, cheats, menu) were on, what the screen showed, and whether holding Select at power-on

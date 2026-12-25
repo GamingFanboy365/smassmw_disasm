@@ -127,6 +127,29 @@ static u32 unpack_graphics(u32 file)
     return r.time + 670 + 6 * (((AT_SMW_DecompressGfxFile_Ptrs_2 & 255) + file) >> 8) + 6 * (((AT_SMW_DecompressGfxFile_Ptrs_3 & 255) + file) >> 8);
 }
 
+/* The player's and the animated tiles: 384 of them with three bits per pixel, which get an empty fourth bit and go to $7E7D00.
+ * They are made in place of the packed ones from the end on.  Then the first file of that bank is unpacked and stays packed that way. */
+static u32 unpack_moving_tiles(void)
+{
+    enum { TILES = 384, PACKED = 0x2000, UNPACKED = 0x7D00 };
+    struct Reader r = {cart_table(0x4ABFC0), 0x4ABFC0, 0};
+    unpack(&r, wram + PACKED);
+    for (u32 n = 0; n < TILES; n++) {
+        const u8 *from = wram + PACKED + 24 * n;
+        u8 *to = wram + UNPACKED + 32 * n;
+        memcpy(to, from, 16);
+        for (u32 k = 0; k < 8; k++) { to[16 + 2 * k] = from[16 + k]; to[17 + 2 * k] = 0; }
+    }
+    set_word(0x00, PACKED);
+    V(0x02) = 0x7E;
+    r.at = (r.at & 0xff0000) | 0x8000;
+    r.from = cart_table(r.at);
+    unpack(&r, wram + PACKED);
+    set_word(0x8A, r.at);
+    V(0x8C) = (u8)(r.at >> 16);
+    return r.time + 1798498;
+}
+
 /* Unpacks a file of 128 tiles, which have three bits per pixel, and puts them where the picture's memory address points.
  * The fourth bit is 0, or for some files or tiles 1 where the pixel is not 0: colours 8 to 15. */
 static u32 put_up_graphics(u32 file)
@@ -209,6 +232,11 @@ ROUTINE(SMW_LoadLevel, RTL, 0)
 ROUTINE(SMW_UploadGfxFile, RTS, 0)
 {
     spend_time(c, put_up_graphics(c->Y & 255));
+    return DONE;
+}
+ROUTINE(SMW_DecompressGfx_4ABFC0, RTS, 0)
+{
+    spend_time(c, unpack_moving_tiles());
     return DONE;
 }
 ROUTINE(SMW_DecompressGfxFile, RTL, 0)

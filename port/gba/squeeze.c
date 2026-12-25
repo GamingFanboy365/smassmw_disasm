@@ -27,8 +27,13 @@ COLD static void make(u32 place, u32 from, int size, int top, int y, int flip)
     }
 }
 
+/* Super Mario Bros. 3's title: the copyright line, which is a little too far right for the screen's middle; and the arrow. */
+static int is_copyright(const u8 *o) { return o[1] > 193 && o[3] == 0x35; }
+static int is_arrow(const u8 *o) { return o[2] == 0x4F && o[3] == 0x20; }
+
 COLD void squeeze_sprites(void)
 {
+    enum { TOO_FAR = 3 };
     static u32 running, look;                   /* look: where a free place was found last */
     u32 first = frame_reg[3] & 0x80 ? frame_reg[2] >> 1 : 0, any = 0, base = (frame_reg[1] & 7u) << 14;
     if (!view.rows) { running = 0; return; }
@@ -51,6 +56,13 @@ COLD void squeeze_sprites(void)
         u32 *to = sprite_list[k], from = base + ((o[3] & 1u) << 8 | o[2]) * 32, n;
         int size = 8 << (to[0] >> 30), top = o[1] < 240 ? o[1] : o[1] - 256, y = row_place[top < 0 ? 0 : top];
         if ((to[0] & 0x200) || size > 16) continue;
+        if (view.sprites_up && is_copyright(o)) {
+            to[0] = (to[0] & ~(0x1ffu << 16)) | ((to[0] - ((u32)TOO_FAR << 16)) & 0x1ffu << 16);
+        } else if (view.sprites_up && !is_arrow(o)) {
+            top -= view.sprites_up;
+            to[0] = top <= -size || top >= ROWS ? 0x200 : (to[0] & ~255u) | ((u32)top & 255);
+            continue;
+        }
         if (y >= ROWS) { to[0] = 0x200; continue; }
         u32 key = 1u << 31 | (u32)size << 25 | (u32)(o[3] & 0x81) << 16 | (u32)o[2] << 8 | o[1];
         u32 hash = (key ^ key >> 8 ^ key >> 13) & 255, tile;

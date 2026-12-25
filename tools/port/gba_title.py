@@ -7,7 +7,8 @@ the desktop's.  The main title of the GBA build leaves out "+ Super Mario World"
 instead: those pixels are not compared.  On World's title only BG3, with the logo, leaves out rows, and the demo behind it is shown as it is:
 there each pixel is compared with the desktop's where that has the same layer.  On the first two titles the text
 is a row of tiles further down: it is compared with the desktop's text there, but not what it covered
-in its old place, nor where a sprite is in front."""
+in its old place, nor where a sprite is in front.  On Super Mario Bros. 3's title the logo is a row of tiles further up, and the
+sprites are not squeezed: where they are, only the shape of each is known, and that is not compared."""
 
 import argparse
 import ctypes as C
@@ -25,8 +26,9 @@ LEFT_OUT = [0, *range(56, 83)]                  # sprites, see shorten_title() i
 YEAR_ROW = 127                                  # where the desktop has it
 LINE_REGS = 20                                  # bytes of LineRegs there
 ADVANCE = np.s_[53:65, 76:163]                  # see add_advance() in squeeze.c
-# View.sides, .rows, .move, .text_rows and .year in port/gba/video.h
-SIDES_AT, ROWS_AT, MOVE_AT, TEXT_ROWS_AT, YEAR_AT = 52, 56, 60, 100, 108
+COPYRIGHT_LEFT = 3                              # TOO_FAR in squeeze.c
+# View.sides, .rows, .move, .text_rows, .sprites_up and .year in port/gba/video.h
+SIDES_AT, ROWS_AT, MOVE_AT, TEXT_ROWS_AT, SPRITES_UP_AT, YEAR_AT = 52, 56, 60, 100, 106, 112
 
 
 class Both:
@@ -80,21 +82,26 @@ class Both:
         at = self.gba.lib.gba_read(sym["view"] + MOVE_AT)
         if not at:
             return frame, unknown
-        moves = np.array(self.block(at, 8 * 8), int).reshape(8, 8)
+        moves = np.array(self.block(at, 8 * 9), int).reshape(8, 9)
         moves = moves[:list(moves[:, 5]).index(0)]              # the last one has no height
         maps, tiles = (reg[0x07] >> 2) << 11, (reg[0x0B] & 15) << 13
-        line = self.block(sym["kept"] + LINE_REGS * self.block(sym["kept_at"], 224)[112], 2)
+        line = self.block(sym["kept"] + LINE_REGS * self.block(sym["kept_at"], 224)[112], 8)
         scroll, parts = line[0] | (line[1] & 3) << 8, []
-        for row, column, to_row, to_column, width, height, *_ in moves:
+        fall = ((line[6] | line[7] << 8) + 512 & 1023) - 512     # the logo of Super Mario Bros. 3 comes from above
+        for row, column, to_row, to_column, width, height, _, _, whole in moves:
+            if whole:                                           # empty tiles over what is there
+                unknown[max(0, to_row * 8 - fall):max(0, (to_row + height) * 8 - fall)] = True
+                continue
             y, x = np.mgrid[0:height * 8, 0:width * 8]
             cell = maps + ((row + (y >> 3)) * 32 + column + (x >> 3)) * 2
             entry = v[cell] | v[cell + 1] << 8
             bit = np.where(entry & 0x4000, x & 7, 7 - (x & 7))
             dots = tiles + (entry & 0x3FF) * 32 + np.where(entry & 0x8000, 7 - (y & 7), y & 7) * 2
             dots = v[dots & 0xFFFF] | v[dots + 1 & 0xFFFF] | v[dots + 16 & 0xFFFF] | v[dots + 17 & 0xFFFF]
-            y, x = y + row * 8 - 1, x + column * 8 - scroll
+            y, x = y + row * 8 - 1 - fall, x + column * 8 - scroll
             down, right = (to_row - row) * 8, (to_column - column) * 8
             ink = ((dots >> bit & 1) == 1) & (x >= 0) & (x < 256) & (x + right >= 0) & (x + right < 256)
+            ink &= (y >= 0) & (y < 240) & (y + down >= 0) & (y + down < 240)
             parts.append((y[ink], x[ink], y[ink] + down, x[ink] + right))
         now = self.text([n for n in range(128) if self.oam[n * 4 + 1] < 224])         # behind a sprite here or there
         hidden, self.sprites = now | self.sprites, now          # its tiles can be those of the next picture already
@@ -134,6 +141,20 @@ class Both:
         want, got = frame[b][:, left:left + 240].copy(), self.gba.px
         covered = covered[b][:, left:left + 240]
         want[covered] = got[covered]
+        up = lib.gba_read(view + SPRITES_UP_AT) & 255
+        if up:
+            shown = [n for n in range(128) if self.oam[n * 4 + 1] < 224]
+            line = [n for n in shown if self.oam[n * 4 + 1] > 193 and self.oam[n * 4 + 3] == 0x35]      # is_copyright() in squeeze.c
+            line, here = self.text(line), self.text(shown)
+            higher = np.zeros((160, 256), bool)
+            higher[:min(160, 224 - up)] = here[up:up + 160]
+            hidden = here[b] | higher
+            for mask in (hidden, np.roll(hidden, -COPYRIGHT_LEFT, 1)):
+                mask = mask[:, left:left + 240]
+                want[mask] = got[mask]
+            line = np.roll(line, -COPYRIGHT_LEFT, 1)[b][:, left:left + 240]
+            want[line] = np.roll(frame, -COPYRIGHT_LEFT, 1)[b][:, left:left + 240][line]
+            self.known.append(1 - (hidden[:, left:left + 240] | covered).mean())
         year = lib.gba_read(view + YEAR_AT)
         if year:                                            # its first part is out of sight in row 2, see squeeze.c
             y, x, behind_sprite = self.year

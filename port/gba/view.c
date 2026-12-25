@@ -37,13 +37,9 @@ static const Move SMBLL_TEXT[] = {              /* next to the castle and a tree
 /* "GAME OVER" with its menu and the logo, all with some room above and below.  For one of two players it begins with a name. */
 static const u8 SMB1_OVER[] = {63, 0}, SMBLL_OVER[] = {55, 145, 146, 147, 148, 149, 150, 151, 152, 0};
 static const u8 ONE_IS_OVER[] = {43, 88, 89, 90, 91, 92, 93, 94, 95, 145, 146, 147, 148, 149, 150, 151, 152, 0};
-/* "TIME UP" in the middle of the screen, while the logo is where it is after "GAME OVER".  A name above it gets some distance. */
-static const Move TIME_UP[] = {
-    {.row = 13, .column = 12, .to_row = 17, .to_column = 12, .width = 8, .height = 2},
-    {.height = 0}};
+/* "TIME UP" gets some distance to the name above it. */
 static const Move NAME_TIME_UP[] = {
-    {.row = 11, .column = 12, .to_row = 14, .to_column = 12, .width = 8, .height = 2},
-    {.row = 13, .column = 12, .to_row = 17, .to_column = 12, .width = 8, .height = 2},
+    {.row = 13, .column = 12, .to_row = 14, .to_column = 12, .width = 8, .height = 2},
     {.height = 0}};
 static const u8 SMB2_TITLE[] = {
     10, 12, 14, 16, 20, 28, 30, 33, 36, 43, 45, 50, 57, 64, 66, 68, 70, 76, 83, 86, 89, 95, 97, 100, 102, 108, 113, 115,
@@ -72,8 +68,19 @@ static const Move GAME_OVER[] = {
     {.row = 32 + 19, .column = 10, .to_row = 32 + 16, .to_column = 8, .width = 15, .height = 1},
     {.row = 32 + 21, .column = 10, .to_row = 32 + 21, .to_column = 8, .width = 15, .height = 1},
     {.height = 0}};
-static const u8 SMB3_TITLE[] = {
-    20, 26, 30, 41, 53, 62, 73, 79, 86, 99, 105, 115, 121, 126, 137, 150, 157, 163, 174, 182, 190, 0};
+static const u8 SMB3_TITLE[] = {               /* the three choices and the copyright line keep all rows; it is in the middle of the floor */
+    20, 33, 40, 52, 57, 65, 73, 81, 97, 101, 105, 113, 118, 122, 126, 133, 137, 140, 152, 154, 156, 168, 170, 172, 184, 186,
+    188, 193, 194, 195, 196, 0};
+/* The logo is 8 rows further up than on the console, away from the choices.  The curtain above it is left out. */
+#define SMB3_LOGO(height_of_3) { \
+    {.row = 24, .column = 0, .to_row = 0, .to_column = 0, .width = 32, .height = 4, .all = 1},          /* empty */ \
+    {.row = 4, .column = 10, .to_row = 3, .to_column = 10, .width = 12, .height = 4},                   /* "Super" */ \
+    {.row = 6, .column = 2, .to_row = 5, .to_column = 2, .width = 4, .height = 2},                      /* a cloud */ \
+    {.row = 8, .column = 4, .to_row = 7, .to_column = 4, .width = 24, .height = 5},                     /* "Mario Bros." */ \
+    {.row = 8, .column = 28, .to_row = 7, .to_column = 28, .width = 1, .height = 1, .from_right = 1},   /* half of "TM" */ \
+    {.row = 13, .column = 14, .to_row = 12, .to_column = 14, .width = 6, .height = height_of_3}, \
+    {.height = 0}}
+static const Move SMB3_LOGO_ALONE[] = SMB3_LOGO(6), SMB3_LOGO_AND_CHOICES[] = SMB3_LOGO(5);     /* the first choice is where the shadow of the "3" ends */
 /* Only for BG3: the logo, the text and the wooden frame.  The demo behind them is shown as it is. */
 static const u8 SMW_TITLE[] = {
     10, 18, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 66, 68, 107, 110, 113, 116, 119, 122, 125, 151, 153, 156, 158,
@@ -85,7 +92,8 @@ static const u8 SMW_TITLE_EUR[] = {
 
 static u8 rows[ROWS] __attribute__((section(".ewram")));
 
-u8 row_place[256] __attribute__((section(".ewram")));
+#define RARE __attribute__((section(".ewram")))
+u8 row_place[256] RARE;
 
 /* The window with the files, in the middle of the screen and with all of its rows: as change_window() leaves it. */
 static const u8 SHORT_WINDOW[] = {
@@ -181,12 +189,20 @@ static void show_game_over(void)
     show_whole(V(0x077A) ? ONE_IS_OVER : wram[0x1ff00] == 2 ? SMB1_OVER : SMBLL_OVER);      /* 077A: two players */
     view.left = 4;
 }
+/* The text is in the middle of the black space above the logo. */
 static void show_time_up(void)
 {
-    view.top = V(0x077A) ? 59 : 63;
+    int two = V(0x077A);
+    view.top = two ? 59 : 63;
     view.left = 4;
-    view.move = V(0x077A) ? NAME_TIME_UP : TIME_UP;
-    view.move_bg = 1;
+    if (two) {
+        view.move = NAME_TIME_UP;
+        view.move_bg = 1;
+    }
+    view.text_bg = 1;
+    view.text_from = two ? 87 : 103;
+    view.text_rows_num = two ? 40 : 16;
+    view.text_down = two ? 3 : 1;
 }
 
 /* Whether BG2's map has "GAME OVER" already: "TIME UP" is further down. */
@@ -276,13 +292,28 @@ static void follow(int head, int high, int low, int highest, int lowest)
 static void pan(int highest, int lowest)
 {
     enum { STAY = 120 };
-    static int time;
+    static int time RARE;
     int way = (lowest - highest) * 2, at;
     if (dark) time = 0;
     at = time++ % (2 * (way + STAY));
     if (at > way + STAY) at = at > 2 * way + STAY ? 0 : 2 * way + STAY - at;
     if (at > way) at = way;
     move_to(highest + at / 2);
+}
+
+/* Mario 2 stops the game and moves the camera by 144 rows when the player comes near the top or the bottom.  The view has to get to
+ * the other end of the console's picture meanwhile.  It moves by the same share in each frame, so the picture never stands still. */
+static int move_with_camera(int lowest)
+{
+    enum { DISTANCE = 144 };
+    static int from RARE, top_from RARE, moving RARE;
+    int way = V(0x00D8) & 3, camera = V(0x00CA) << 8 | V(0x00CB), done;     /* 1 up, 2 down */
+    if (!way || dark) return moving = 0;
+    if (!moving) { from = camera; top_from = view.top; moving = 1; }
+    done = way == 2 ? camera - from : from - camera;
+    if (done < 0 || done > DISTANCE) return moving = 0;
+    move_to(top_from + ((way == 2 ? 0 : lowest) - top_from) * done / DISTANCE);
+    return 1;
 }
 
 /* Super Mario Bros. 2.  The hearts are the first sprites and there only while playing. */
@@ -317,7 +348,7 @@ static void view_smb2(void)
     view.pin_up = HEARTS_UP;
     view.pin_right = HEARTS_RIGHT;
     if (show_box(24, 56, 48, 0, HEARTS, 51, 158, 58, 197)) view.box_colour = 1;         /* the pause menu */
-    else follow(V(0x042A) == 1 ? view.top + HEAD_LOW : y, HEAD_HIGH, HEAD_LOW, 0, LOWEST);
+    else if (!move_with_camera(LOWEST)) follow(V(0x042A) == 1 ? view.top + HEAD_LOW : y, HEAD_HIGH, HEAD_LOW, 0, LOWEST);
 }
 
 /* Super Mario Bros. 3. */
@@ -325,24 +356,52 @@ static void view_smb3(void)
 {
     enum { BAR_FROM = 193, BAR_ROWS = 28, LOWEST = BAR_FROM - (ROWS - BAR_ROWS) };
     enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, TITLE = 0x20, SCENES = 28, RESULT = 28 };
+    enum { LOGO_AT = 9 * 32 + 4, LOGO_TILE = 0x141, SHADOW_AT = 18 * 32 + 16, SHADOW_TILE = 0xEE, FLOOR = 192 };
+    enum { THRONE = 2, TOADS_HOUSE = 7, IS_LETTER = 4 };
+    enum { KING = 12, LETTER = 19, GOAL = 38, NEARLY_OUT = 0xCC };     /* first rows that leave their texts whole */
     static int with_bar, place;
+    static u8 scene RARE;
     const LineRegs *bar = line_regs(BAR_FROM + 6);
-    if (V(0x0100) == TITLE) { with_bar = 0; show_whole(SMB3_TITLE); return; }
+    if (V(0x0100) == TITLE) {
+        const u16 *map = (const u16 *)(vram + ((frame_reg[7] & 0xfcu) << 9));
+        with_bar = 0;
+        show_whole(SMB3_TITLE);
+        view.sprites_up = (u8)(FLOOR - row_place[FLOOR]);                     /* the floor's row on the console and here */
+        if ((map[LOGO_AT] & 0x3ff) == LOGO_TILE)      /* before, there is only the curtain */
+            view.move = (map[SHADOW_AT] & 0x3ff) == SHADOW_TILE ? SMB3_LOGO_ALONE : SMB3_LOGO_AND_CHOICES;
+        return;
+    }
     if (dark || place != V(0x070A)) with_bar = 0;           /* it stays while the picture closes */
+    if (place != V(0x070A) || V(0x0544) == 1) scene = 0;
     place = V(0x070A);
+    if (V(0x0100) == PLAYING && V(0x070A) == THRONE && V(0x073D + (V(0x0726) & 1))) {   /* the king and then a letter, without the bar */
+        with_bar = 0;
+        if (!scene || V(0x0728) == IS_LETTER) scene = V(0x0728) == IS_LETTER ? LETTER : KING;
+        move_to(scene);
+        return;
+    }
     if ((V(0x0100) == PLAYING && V(0x070A) == MAP) || (bar->h[0] == 256 && bar->v[0] == 256 && reg_sets[bar->set].main == 1)) with_bar = 1;
     int paused = V(0x028C) && common_box(196);
     if (with_bar) {
         view.low_rows = BAR_ROWS;
         view.low_from = BAR_FROM;
+        if (V(0x02D9) && V(0x0079) >= NEARLY_OUT && V(0x070A) != MAP) scene = GOAL;     /* with the card, before "COURSE CLEAR" is written */
         if (paused) ;
+        else if (scene) move_to(view.top > scene ? view.top - 1 : scene);
         else if (V(0x070A) == MAP) follow(V(0x0043 + (V(0x0726) & 1)), 34, 70, 22, LOWEST);
         else if (V(0x0544) == 1) follow(view.top + 60, 36, 60, 0, LOWEST);                 /* in a pit: stay */
         else follow(V(0x0082) - (V(0x0544) & 0x80 ? 256 : 0) + (V(0x00BB) ? 0 : 8), 36, 60, 0, LOWEST);
     } else if (V(0x070A) == BATTLE) {
         if (V(0x0014)) move_to(RESULT);
         else follow(V(0x1811), 44, 80, 0, 64);
-    } else move_to(SCENES);
+    } else {
+        move_to(SCENES);
+        if (V(0x070A) != TOADS_HOUSE) return;
+        view.text_bg = 2;
+        view.text_from = 7 * 8;         /* his text has four lines and then an empty one: this gets it to the middle of its box */
+        view.text_rows_num = 4 * 8;
+        view.text_down = 4;
+    }
 }
 
 /* Super Mario World.  Its status bar is BG3, with the item that is kept as a sprite in the box. */
@@ -409,7 +468,7 @@ void choose_view(void)
     view.left = 8;
     view.rows = 0;
     view.move = 0;
-    view.move_bg = 0;
+    view.move_bg = view.sprites_up = view.text_down = 0;
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = view.box = view.box_first = view.box_right = view.box_colour = view.box_text = 0;
     view.text_rows = 0;
     view.year = 0;
