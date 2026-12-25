@@ -554,7 +554,93 @@ static u32 load_map(void)
     return time;
 }
 
+/* The map's two layers are packed in the cartridge: a count - 1 with bit 7 for a run of one byte, without it for
+ * that many different bytes.  This one fills every second byte from $7F4000 + `to` on, up to `end`.
+ * Returns the time it takes. */
+static u32 unpack_map_half(Cpu *c, u32 from, u32 end)
+{
+    u32 to = c->X, at = c->Y, time = 0, v = 0;
+    do {
+        u32 count = rom8(from + at);
+        at = (at + 1) & 0xffff;
+        if (count & 0x80) {
+            count &= 0x7F;
+            v = rom8(from + at);
+            for (u32 k = 0; k <= count; k++, to = (to + 2) & 0xffff) wram[(0x14000 + to) & 0x1ffff] = (u8)v;
+            time += 148 + 132 + 122 * (count + 1) + 6 * count;
+        } else {
+            for (u32 k = 0; k <= count; k++, to = (to + 2) & 0xffff) {
+                v = rom8(from + at);
+                at = (at + 1) & 0xffff;
+                wram[(0x14000 + to) & 0x1ffff] = (u8)v;
+            }
+            at = (at - 1) & 0xffff;
+            time += 148 + 184 * (count + 1) + 6 * count + 24;
+        }
+        at = (at + 1) & 0xffff;
+        time += 46 + 16 + 6;
+    } while (to < end);
+    scratch(3) = 0xFF;
+    set_a(c, v);
+    c->X = to;
+    c->Y = at;
+    c->Z = (to - end) & 0xffff;
+    c->N = c->Z >> 15;
+    c->CF = 1;
+    return time - 6 + 42;
+}
+
+/* The same for the picture around the map: every byte from $7F0000 + `to` on, until the next two packed bytes are $FF. */
+static u32 unpack_map_frame(Cpu *c, u32 from)
+{
+    u32 to = c->X, at = c->Y, time = 0;
+    do {
+        u32 count = rom8(from + at), v;
+        at = (at + 1) & 0xffff;
+        if (count & 0x80) {
+            count &= 0x7F;
+            v = rom8(from + at);
+            at = (at + 1) & 0xffff;
+            for (u32 k = 0; k <= count; k++, to = (to + 1) & 0xffff) wram[0x10000 + to] = (u8)v;
+            time += 140 + 6 + 112 + 108 * (count + 1) + 6 * count + 14;
+        } else {
+            for (u32 k = 0; k <= count; k++, to = (to + 1) & 0xffff) {
+                wram[0x10000 + to] = rom8(from + at);
+                at = (at + 1) & 0xffff;
+            }
+            time += 140 + 170 * (count + 1) + 6 * count + 24;
+        }
+        time += 78 + 40 + 6;
+    } while (rom8(from + at) != 0xFF || rom8(from + ((at + 1) & 0xffff)) != 0xFF);
+    scratch(5) = 0xFF;
+    c->A = 0xFFFF;
+    c->X = to;
+    c->Y = at;
+    c->Z = 0;
+    c->N = 0;
+    c->CF = 1;
+    return time - 6 + 42;
+}
+
+static int in_cartridge(u32 a) { return (a & 0x8000) && (a & 0x7fffff) < 0x500000; }
+
 /* ================================================================ glue */
+ROUTINE(SMW_OWDecodeRLE, RTS, 0)
+{
+    u32 from = word(0x00) | (u32)V(0x02) << 16, end = word(0x0E);
+    if (!in_cartridge(from + c->Y) || end > 0x8000 || c->X > 0x8000) return GENERATED;
+    spend_time(c, unpack_map_half(c, from, end));
+    c->mx = 2;
+    return DONE;
+}
+ROUTINE(SMW_OWDecodeRLEUntilFFFF, RTS, 0)
+{
+    u32 from = word(0x02) | (u32)V(0x04) << 16;
+    if (!in_cartridge(from + c->Y) || (c->mx & 1)) return GENERATED;
+    spend_time(c, unpack_map_frame(c, from));
+    c->mx = 0;
+    return DONE;
+}
 ROUTINE(SMW_LoadOverworldMap, RTL, 0) { spend_time(c, load_map()); c->mx = 3; return DONE; }
 ROUTINE(SMW_ProcessOWSprites, RTS, 47100) { run_map_sprites(); return DONE; }
 ROUTINE(SMW_DrawOWPlayers, RTS, 6850) { draw_map_players(); return DONE; }

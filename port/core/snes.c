@@ -1405,6 +1405,8 @@ static void check_hand(const Routine *r)
         return;
     }
     asking = 0;
+    Time by_hand_time = cpu.cyc - start.cyc;
+    for (unsigned n = waiting; n < num_owed; n++) by_hand_time += owed[n].cycles;
     u32 end = in_loop ? cpu.pc : 0;
     h->cycles -= called_cycles;                 /* nor what it called */
     /* Code it hands over to runs after the time it takes: it may ask the sound chip. */
@@ -1456,6 +1458,16 @@ static void check_hand(const Routine *r)
     }
     h->calls++;
     h->cycles += cpu.cyc - start.cyc;
+    /* PORT_HAND_TIMES=SMW_LoadLevel,... lists the calls of these routines that don't take the original's time. */
+    {
+        static const char *listed;
+        size_t length = strcspn(r->name, " ");
+        if (!listed && !(listed = getenv("PORT_HAND_TIMES"))) listed = "";
+        for (const char *l = listed; *l; l += strcspn(l, ","), l += *l == ',')
+            if (strcspn(l, ",") == length && !memcmp(l, r->name, length) && by_hand_time != cpu.cyc - start.cyc)
+                fprintf(stderr, "%.*s: frame %u, takes %llu, by hand %llu\n", (int)length, r->name, hand_frame,
+                        (unsigned long long)(cpu.cyc - start.cyc), (unsigned long long)by_hand_time);
+    }
     if (!check_depth) {
         spend_time(&cpu, (u32)(cpu.cyc - start.cyc - rest));
         if (num_owed > waiting) { owed[waiting].S = hands_over ? then.S : cpu.S; cpu.cyc = start.cyc; }
