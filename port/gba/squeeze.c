@@ -52,10 +52,12 @@ COLD void squeeze_sprites(void)
             if (vram_new[tile_at(from, t) >> 10] >> (tile_at(from, t) >> 5 & 31) & 1) s.made_from[n] = 0;
     }
     for (u32 k = 0; k < 128; k++) {
+        u32 *to = sprite_list[k], n;
+        if (to[0] & 0x200) continue;            /* most are not on the screen */
         const u8 *o = ppu.oam + (k + first) % 128 * 4;
-        u32 *to = sprite_list[k], from = base + ((o[3] & 1u) << 8 | o[2]) * 32, n;
+        u32 from = base + ((o[3] & 1u) << 8 | o[2]) * 32;
         int size = 8 << (to[0] >> 30), top = o[1] < 240 ? o[1] : o[1] - 256, y = row_place[top < 0 ? 0 : top];
-        if ((to[0] & 0x200) || size > 16) continue;
+        if (size > 16) continue;
         if (view.sprites_up && is_copyright(o)) {
             to[0] = (to[0] & ~(0x1ffu << 16)) | ((to[0] - ((u32)TOO_FAR << 16)) & 0x1ffu << 16);
         } else if (view.sprites_up && !is_arrow(o)) {

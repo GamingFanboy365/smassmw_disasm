@@ -22,6 +22,11 @@ enum { MAP_ROOM = 2944 };               /* words of `ready` for the maps */
 static u32 maps = MAPS, num_tiles = 0x8000, most_tiles = ROOM - MAP_ROOM - 32;     /* less for affine.c */
 #define EWRAM __attribute__((section(".ewram")))
 #define SMALL __attribute__((noinline, target("thumb")))
+/* In the cartridge, whose bus has 16 bits, short instructions are faster.  What the code in fast memory calls keeps the long
+ * ones (FROM_FAST), so that getting there takes less of that memory. */
+#define FROM_FAST __attribute__((noinline, section(".cold")))
+#undef COLD
+#define COLD __attribute__((noinline, target("thumb"), section(".cold")))
 #define ALONE __attribute__((noinline))  /* or it would be in the cartridge, with its only caller */
 
 static struct { u32 map[3], tiles, tiles3, sprites, wide, tall, affine; } at;     /* places in the console's memory */
@@ -52,16 +57,18 @@ static int new_colours;
 /* What the colours and windows in each table were made from, to use them again. */
 static struct Made {
     u32 mark;
+    u32 layers_mark, age, needed[3];        /* see mark_layers() */
     struct Effects still;
     struct Runs { u8 num, all, at[MOST_RUNS + 1]; } runs[3];    /* of layers, windows, backdrop; see put() */
 } made[2] EWRAM;
+static u32 rows_age EWRAM;                  /* goes up when the maps, `kinds` or `row_at` change, see mark_layers() */
 static u32 same_lines;                  /* the colours and windows of the table being made are from before */
 static u32 plan_number;                 /* goes up when the plans change */
 
 COLD struct LineTable *next_table(void)
 {
     next = next == line_tables ? line_tables + 1 : line_tables;
-    made[next - line_tables].mark = 0;
+    made[next - line_tables].mark = made[next - line_tables].layers_mark = 0;
     return next;
 }
 
@@ -196,7 +203,7 @@ void map_piece(int bg, const u32 *from, u32 o)
 }
 
 /* The left half of a row of a map with view.move: without the parts that are elsewhere, and with those that come here. */
-COLD static void moved_row(u32 row, u32 a, u32 o)
+FROM_FAST static void moved_row(u32 row, u32 a, u32 o)
 {
     u32 line[16];
     u16 *to = (u16 *)line;
@@ -217,7 +224,7 @@ COLD static void moved_row(u32 row, u32 a, u32 o)
     map_piece(view.move_bg, line + 8, o + 32);
 }
 /* Whether a row like that, or one that a part of it comes from, is new. */
-COLD static u32 moved_new(u32 row, u32 a)
+FROM_FAST static u32 moved_new(u32 row, u32 a)
 {
     u32 bits = is_new(a);
     for (const Move *m = view.move; m->height; m++)
@@ -227,7 +234,7 @@ COLD static u32 moved_new(u32 row, u32 a)
 
 /* Background mode 2, columns.c.  Most pictures have the same map as the one before. */
 static struct { u32 mark, blank, plan, slots; } columns[2] EWRAM;
-COLD static void in_columns(int bg, u32 new)
+FROM_FAST static void in_columns(int bg, u32 new)
 {
     u32 slots = maps | (u32)layers.back[bg] << 24 | (u32)layers.front[bg] << 27 | (u32)layers.slot[layers.back[bg]] << 30;
     if (new || all_new || columns[bg].blank != blank || columns[bg].plan != plan_number || columns[bg].slots != slots) columns[bg].mark = 0;
@@ -236,6 +243,7 @@ COLD static void in_columns(int bg, u32 new)
     columns[bg].plan = plan_number;
     columns[bg].slots = slots;
     memset(row_at[bg], NO_ROW, 32);
+    rows_age++;
 }
 
 /* Convert the rows that came into view, and what is new in the others. */
@@ -383,7 +391,7 @@ static inline u32 map_row(int bg, u32 line) { return line >> 3 & (at.tall >> bg 
 static inline int in_box(int row) { return row >= view.box_top && row <= view.box_bottom; }
 
 /* Where BG3 goes with a box: the row for line y below the status bar.  Above the box it has what comes after it, which is empty. */
-COLD static int with_box(int y, int normal)
+FROM_FAST static int with_box(int y, int normal)
 {
     if (view.text_rows) return view.text_rows[y];
     int bar = view.bar_rows > view.high_rows ? view.bar_rows : view.high_rows;
@@ -391,7 +399,7 @@ COLD static int with_box(int y, int normal)
     return y + view.box_up >= view.box_top ? y + view.box_up : y - bar + view.box_bottom + 1;
 }
 
-COLD static int until_box(int y, int stop)
+FROM_FAST static int until_box(int y, int stop)
 {
     if (view.text_rows) {
         int n = y + 1;
@@ -497,7 +505,7 @@ ALONE static void copies(u32 which, int from, const void *v, int num)
 }
 
 /* Writes the lines that put() left out, up to `end`. */
-COLD static void need_all(u32 which, int end)
+FROM_FAST static void need_all(u32 which, int end)
 {
     struct Runs *r = &made[next - line_tables].runs[which];
     if (r->all) return;
@@ -577,7 +585,7 @@ COLD static u32 mark_lines(void)
 }
 
 /* The wave goes into the tables that are made without it. */
-COLD static void wave_in_parts(u32 bg, u32 n, u32 f, u32 left)
+FROM_FAST static void wave_in_parts(u32 bg, u32 n, u32 f, u32 left)
 {
     struct Line *line = next->line;
     for (int y = 0; y < ROWS; y++, line++) {
@@ -657,14 +665,14 @@ SMALL static int colour_lines(int y, int stop, const LineRegs *l, const Plan *p,
 }
 
 /* Makes the tables for all lines.  Returns 0 if they need struct Effects, but `wide` isn't set. */
-SMALL static int lines(void)
+SMALL static int lines(u32 mark)
 {
     const u8 *reg = frame_reg;
     int mosaic = (reg[6] >> 4) + 1, stop, varied = 0;
     u32 control[4], blocky = mosaic > 1 ? reg[6] & 7 : 0;
     struct Line now = {{0}, {0}};
     struct Made *m = &made[next - line_tables];
-    u32 mark = mark_lines(), again = m->mark == mark;
+    u32 again = m->mark == mark;
     same_lines = again;
     struct Effects e = {{0, 0}, {ROWS, ROWS}, 0, 0, (u16)(reg[6] >> 4), 0, 0, 0, 0, 0};
     for (u32 k = LAYERS; k <= (again ? LAYERS : BACKDROP); k++) m->runs[k].num = m->runs[k].all = 0;
@@ -774,6 +782,55 @@ SMALL static int lines(void)
     }
     still = m->still;
     return 1;
+}
+
+/* A still picture has the same scroll positions and rows of tiles in every line as the one before, and so has the table that
+ * was made two pictures ago.  mark_layers() is a number for what lines() makes the layers' part of a table from, beyond what
+ * mark_lines() looks at. */
+u32 rows_made EWRAM;                        /* view.c: goes up when the rows of view.rows are other ones */
+
+COLD static u32 mark_layers(void)
+{
+    u32 mark = rows_made ^ (u32)seen[0] << 8 ^ (u32)seen[1] << 16 ^ (u32)seen[2] << 24;
+    if (affine || wave.on || view.text_down || ((frame_reg[6] >> 4) && (frame_reg[6] & 7))) return 0;   /* changed after lines() */
+#define ADD(x) mark = (mark ^ (x)) * 0x01000193u, mark ^= mark >> 15
+    for (u32 place = 0, row; (row = place_from[place]) < 224; place++) {    /* in one of these, only colours and windows change */
+        const LineRegs *l = line_regs((int)row);
+        ADD(l->h[0] | (u32)l->h[1] << 16);
+        ADD(l->h[2] | (u32)l->v[0] << 16);
+        ADD(l->v[1] | (u32)l->v[2] << 16);
+        ADD(l->set | row << 8);
+    }
+#undef ADD
+    return mark | 1;
+}
+
+/* Whether a map has something new. */
+COLD static u32 maps_new(void)
+{
+    u32 new = 0;
+    for (int bg = 0; bg < 3; bg++)
+        for (u32 w = at.map[bg] >> 10, n = 2u << (at.wide >> bg & 1) << (at.tall >> bg & 1); n--; w++) new |= vram_new[w & 63];
+    return new;
+}
+
+/* The tables for all lines: those of two pictures ago, if they would be the same, or new ones. */
+COLD static void all_lines(void)
+{
+    struct Made *m = &made[next - line_tables];
+    u32 mark = mark_lines(), layers_mark = mark_layers();
+    if (layers_mark && m->layers_mark == layers_mark && m->mark == mark && m->age == rows_age) {
+        same_lines = 1;
+        still = m->still;
+        for (u32 bg = 0; bg < 3; bg++) needed[bg] = m->needed[bg];
+        return;
+    }
+    m->layers_mark = 0;
+    if (!lines(mark)) lines(mark_lines());
+    for (u32 bg = 0; bg < 3; bg++) if (layers.used >> bg & 1 && due[bg]) rows_age++;      /* rows have another place now */
+    m->layers_mark = layers_mark;
+    m->age = rows_age;
+    for (u32 bg = 0; bg < 3; bg++) m->needed[bg] = needed[bg];
 }
 
 /* Whether BG3 has something in most rows of the view. */
@@ -1043,7 +1100,7 @@ COLD static void set_layers(void)
     if (view.year) add_year(at.map[0], at.tiles);
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
-        if (now2 != was2 || !(was.used >> bg & 1)) memset(row_at[bg], NO_ROW, 32);
+        if (now2 != was2 || !(was.used >> bg & 1)) { memset(row_at[bg], NO_ROW, 32); if (layers.used >> bg & 1) rows_age++; }
     }
 }
 
@@ -1140,25 +1197,29 @@ COLD int prepare_mode1(int new_light)
         passed_over = 0;
     }
     if (owed) recount = 1;
+    if (recount || all_new || maps_new()) rows_age++;
     count_later = !lit && recount;
     if (!count_later) count_priorities();
     if (!(empty[blank >> 5] >> (blank & 31) & 1)) {
         blank = find_empty(empty, 32);
         memset(row_at, NO_ROW, 64);
+        rows_age++;
     }
     if (!(empty3[blank3 >> 5 & 15] >> (blank3 & 31) & 1)) {
         blank3 = 0x8000 | find_empty(empty3, 16);
         memset(row_at + 2, NO_ROW, 32);
+        rows_age++;
     }
     was_dark = 0;
     set_layers();
     palettes(new_light);
     if (wide == 2) wide = 0;
-    if (!lines()) lines();
-    if (view.box) move_box();
+    all_lines();
+    if (view.box && !same_lines) move_box();    /* or the table has the box from last time: mark_lines() is also about it */
     if (view.text_down) move_text();
     water();
     new_map_pieces();
+    if (ready.words > ROOM - 32) rows_age++;    /* a row that is needed may have had no room */
     bar_sprites(at.map[2], at.tiles3, at.wide >> 2 & 1, at.tall >> 2 & 1, all_new);
     if (too_many) return MUST_WAIT;
     memset(vram_new, 0, sizeof vram_new);       /* from now on it is about the next picture */

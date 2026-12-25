@@ -73,7 +73,11 @@ COLD static int print(char *to, size_t size, const char *f, ...)
 #define THUMB
 #define SMALL
 #endif
-static char error[1024] PLACE(".ewram");
+#ifdef PORT_GBA
+static char error[512] PLACE(".ewram");     /* its large memory is nearly full, and the tools read 255 characters */
+#else
+static char error[1024];
+#endif
 static int failed;
 /* Stops the main loop; what follows is the message, as for printf(). */
 #define fail(...) (failed = 1, (void)snprintf(error, sizeof error, __VA_ARGS__))

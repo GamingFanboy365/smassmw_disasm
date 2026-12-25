@@ -524,7 +524,7 @@ volatile u32 picture_waits;
 static struct { int done, menu, lit; u32 time; } coming;
 
 /* In the vertical blank. */
-COLD void hand_over(void)
+THUMB void hand_over(void)
 {
     u32 t = clock_now();
     stop_lines();
@@ -536,7 +536,7 @@ COLD void hand_over(void)
 }
 
 /* Prepares a picture.  The interrupt at the next vertical blank puts it up, while the game goes on. */
-COLD u32 video_show(void)
+THUMB u32 video_show(void)
 {
     static int last_mode;
     while (picture_waits) ;                 /* the last one is still to come */

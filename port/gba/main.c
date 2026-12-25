@@ -69,9 +69,9 @@ static int is_loading(void)
     return wram[0x1ff00] == WORLD && (is_dark() || (mode < LEVEL && mode != MAP && (mode < TITLE_DEMO || mode > FILES)));
 }
 
-/* Shows the picture of this frame, or leaves it out.  A picture may come one later than it should: then the game is
+/* Shows the picture of this frame, or leaves it out; returns the time that took, 0 if left out.  A picture may come one later than it should: then the game is
  * already busy with the next frame, and no time is lost.  If the game is late by more than that, it catches up later. */
-static void show_in_time(void)
+static u32 show_in_time(void)
 {
     /* A game that is late by more than a few frames stays late, or it would look like fast motion.  Not so while
      * it loads: then the slow frames and the idle ones after them even out. */
@@ -95,7 +95,7 @@ static void show_in_time(void)
         leave_out();
         mailbox.left_out++;
         skipped++;
-        return;
+        return 0;
     }
     skipped = 0;
     alike = odd == shown_odd ? alike + 1 : 0;
@@ -103,6 +103,7 @@ static void show_in_time(void)
     while ((int)(due - clock_now()) > PICTURE - LINE) ;                 /* too early */
     needed = video_show();
     needs = needed > needs ? needed : needs - needs / 16;               /* it changes; be careful */
+    return needed;
 }
 
 int main(void)
@@ -133,7 +134,7 @@ int main(void)
         else {
             change_window();
             split_last_page();
-            show_in_time();
+            mailbox.time[k][1] = show_in_time();
         }
         save_step();
         mailbox.frame++;

@@ -111,6 +111,7 @@ static void show_rows(const u8 *list, const u8 *next, int part)
     was = list;
     was_next = next;
     was_part = part;
+    rows_made++;
     for (int y = 0, row = *list++; y < ROWS; row++) if (row == *list) list++; else rows[y++] = (u8)row;
     if (part) for (int y = 0, row = *next++; y < ROWS; row++)
         if (row == *next) next++;

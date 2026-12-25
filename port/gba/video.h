@@ -151,6 +151,7 @@ enum { SPARE_PALETTE = 15 };
 void spare_colour(u32 n, u32 colour);
 void spare_colours(void);
 void add_year(u32 map, u32 tiles);
+extern u32 rows_made;                  /* goes up when view.rows has other rows */
 extern u8 row_place[256];               /* with view.rows: the first line that shows this row of the console's or a later one */
 static inline int middle_row(void) { return view.rows ? view.rows[ROWS / 2] : view.top + ROWS / 2; }
 void pin_sprites(void);
