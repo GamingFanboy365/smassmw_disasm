@@ -315,3 +315,52 @@ ROUTINE(SMB3_UpdateWindowHDMATable, RTL, 299707)
     c->mx = 0;
     return AT_SMB3_UpdateWindowHDMATable_CheckObjXSpeed;
 }
+
+/* ---------------------------------------------------------------- pause menu
+ * The menu when the game is paused on the map (Continue, Save & Continue, Save & Quit; or two choices) is made of sprites
+ * in front of a window: letters of 8x8 dots from a list in the cartridge, then five rows of nine dark squares behind them. */
+#define two_choices          V(0x02E5)
+#define MENU_TEXT            0x29EF15           /* a letter, $80-$FE for a gap, $FF at the end; 13 in a row */
+#define MENU_TEXT_2          0x29EF64
+enum { FIRST_MENU_SPRITE = 0x10, LETTERS = 0xC0, SQUARE = 0xCD, SMALL_SPRITE = 0, LARGE_SPRITE = 2 };
+
+/* Returns the place in the list after the last sprite. */
+static u32 draw_pause_menu(u32 *letters)
+{
+    u32 text = two_choices ? MENU_TEXT_2 : MENU_TEXT, at = FIRST_MENU_SPRITE, n = 0, x, y, v;
+    u32 look = V(0x0598) ? 0x2B : 0x21;
+    for (y = 0x48; ; y += 8)
+        for (x = 0x58; x < 0xC0; x += 8) {
+            v = rom8(text + n++);
+            if (v == 0xFF) goto squares;
+            if (v & 0x80) continue;
+            *sprite_at(at) = (Sprite){(u8)x, (u8)y, (u8)(v + LETTERS), (u8)look};
+            set_word(SPRITE_SIZES + at / 4, SMALL_SPRITE);
+            at += 4;
+        }
+squares:
+    *letters = n;
+    for (y = 0x40; y <= 0x80; y += 0x10)
+        for (x = 0x40; x < 0xD0; x += 0x10) {
+            *sprite_at(at) = (Sprite){(u8)x, (u8)y, SQUARE, (u8)look};
+            set_word(SPRITE_SIZES + at / 4, LARGE_SPRITE);
+            at += 4;
+        }
+    return at;
+}
+
+/* The generated code goes on with the cursor and the buttons; Save & Quit never returns. */
+ROUTINE(SMB3_PauseState_02, RTL, 71746)
+{
+    u32 letters;
+    if (c->D || c->DB != (MENU_TEXT & 0xFF0000)) return GENERATED;
+    c->Y = draw_pause_menu(&letters);
+    c->X = letters;
+    c->A = 0x0080;                              /* the last row */
+    scratch(0) = 0xD0;
+    scratch(1) = 0x80;
+    c->CF = 1; c->Z = 0; c->N = 0; c->V = 0;
+    c->mx = 2;
+    stays_in_loop();
+    return AT_SMB3_PauseState_02_Check02E5;
+}
