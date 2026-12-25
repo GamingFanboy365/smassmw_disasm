@@ -164,6 +164,7 @@ python3 -m tools.port.pick_rows usa                # chooses those rows
 ```
 
 ```bash
+python3 -m tools.port.gba_vba usa --game smb1       # play a game in VBA-M: speed, flicker, sound
 python3 -m tools.port.gba_music usa                # the music player against the original sound program
 ```
 

@@ -23,6 +23,7 @@ enum { MAP1, MAP2, TILE2, TILE1, SPRITE = 4 };
 static Layout layout;
 static struct LineTable *table;
 static int new_colours;
+static u32 shown, adds;                 /* the layers; is the backdrop added to them? */
 
 static int too_many;                    /* no room: convert the rest while the screen is black */
 
@@ -125,7 +126,7 @@ static void find_layout(void)
     const LineRegs *l = line_regs(0);
     Layout now = {.map1 = (reg[7] & 0xfcu) << 9, .map2 = (reg[8] & 0xfcu) << 9,
                   .tiles2 = (reg[0x0b] >> 4 & 15u) << 13, .sprites = NONE};
-    u32 shown = main_layers() | sub_layers();
+    shown = main_layers() | sub_layers();
     now.screens1 = parts(reg[7], l->v[0]);
     if (shown & 2) {
         const u32 *m = (const u32 *)(vram + now.map2);
@@ -215,13 +216,13 @@ int prepare_menu(int new_light)
         memcpy(colours + 256, colours + 128, 256);
     }
     lines();
-    return 1;
+    adds = (sub_layers() & 17) && *(u16 *)ppu.cgram;
+    return too_many ? 2 : 1;                    /* 2: show_menu() still needs the game's video memory */
 }
 
+/* In the vertical blank.  The game may already be busy with its next frame. */
 void show_menu(int lit)
 {
-    u32 on = main_layers() | sub_layers();
-
     memcpy((void *)SPRITES, sprite_list, sizeof sprite_list);
     if (new_colours) memcpy((void *)PALETTE, colours, sizeof colours);
     if (too_many) {
@@ -232,11 +233,11 @@ void show_menu(int lit)
     if (too_many) new_pieces(1);
     if (!lit) return;
 
-    if ((sub_layers() & 17) && *(u16 *)ppu.cgram) {     /* add the backdrop to BG1 and the sprites */
+    if (adds) {                                         /* add the backdrop to BG1 and the sprites */
         REG16(0x52) = 0x1010;
         REG16(0x50) = 0x2052;
     }
     every_line(0, table->line, 0x04000008, 6);
     every_line(3, table->backdrop, 0x05000000, 0);
-    REG16(0) = (u16)((on & 1 ? 0x200 : 0) | (on & 2 ? 0x400 : 0) | (on & 16 ? 0x1000 : 0));
+    REG16(0) = (u16)((shown & 1 ? 0x200 : 0) | (shown & 2 ? 0x400 : 0) | (shown & 16 ? 0x1000 : 0));
 }

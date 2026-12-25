@@ -1,39 +1,6 @@
 /* Super Mario World: what is unpacked and copied before a level begins. */
 #include "smw.h"
 
-/* ---------------------------------------------------------------- sound programs and music */
-
-void apu_block(const u8 *from, u32 bytes) __attribute__((weak));       /* port/gba/sound.c */
-
-/* Gives the sound CPU blocks of data from the address in $00: size, address, bytes ...; a block without bytes says
- * where the program starts.  Every byte comes with a number, and the original waits until it is sent back.  Where a
- * player on the GBA stands in for the sound CPU, that is at once. */
-static void upload_to_sound(void)
-{
-    u32 at = word(0x00) | (u32)V(0x02) << 16, number = 0xCC, size;
-    do {
-        const u8 *from = cart_table(at), *end;
-        size = rom_word(from, 0);
-        apu_write(2, from[2]);
-        apu_write(3, from[3]);
-        apu_write(1, size != 0);
-        apu_write(0, number);
-        from += 4;
-        end = from + size;
-        if (apu_block) {
-            apu_block(from, size);
-            number = size;
-        } else for (number = 0; from < end; number++) {
-            apu_write(0, number & 255);
-            apu_write(1, *from++);
-        }
-        number = (number + 3) & 255;
-        if (!number) number = 4;
-        at += size + 4;
-    } while (size);
-    for (u32 k = 0; k < 4; k++) apu_write(k, 0);
-}
-
 /* ---------------------------------------------------------------- an empty level */
 
 /* These take many frames in the original, so their exact time is counted, in master cycles. */
@@ -229,14 +196,6 @@ static u32 find_block_looks(void)
 }
 
 /* ================================================================ glue */
-extern const int apu_takes_time __attribute__((weak));
-ROUTINE(SMW_UploadToSPC700, RTS, 0)
-{
-    if (&apu_takes_time || sound_reply(0) != 0xAA || sound_reply(1) != 0xBB) return GENERATED;
-    upload_to_sound();
-    return DONE;
-}
-
 ROUTINE(SMW_LoadLevel, RTL, 0)
 {
     u32 time = clear_level();

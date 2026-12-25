@@ -455,7 +455,7 @@ COLD u32 video_show(void)
     coming.menu = mode == 3;
     coming.lit = bright != 0;
     work = clock_now() - t;
-    if (done == 1 && mode != 3) {
+    if (done == 1) {
         picture_waits = 1;
         if (sound_by_game) while (picture_waits) ;      /* the tests look at every picture */
         return work + coming.time;

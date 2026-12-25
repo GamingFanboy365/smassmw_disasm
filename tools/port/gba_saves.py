@@ -90,7 +90,7 @@ class Cartridge(Player):
             self.tap(A, 60)
             if self.ram(0x1FF00):
                 break
-        self.run(0, 500)
+        self.run(0, 300 if game < 2 else 500)               # later the demo starts, where Start only goes back to the title
         for key, wait in WAYS[game]:
             self.tap(key, wait)
         if game == WORLD:

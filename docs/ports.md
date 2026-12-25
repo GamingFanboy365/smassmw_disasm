@@ -365,6 +365,8 @@ arguments, named variables and comments.
 | `loading.c`, `objects.c`, `blocks.c` | graphics and sound data; the objects a level is built from; changing a block |
 | `map.c` | the world map: players, moving water, its own sprites |
 
+`shell.c` draws the main title's sprites, and on the GBA gives sound programs and music of all games to the player at once.
+
 ### What stays generated
 
 * **Code that drives the SNES hardware or waits for it:** start-up, the main loop, the interrupts, uploads to video
@@ -502,7 +504,7 @@ screens were watched while playing: how far the view moves, and where the status
 
 | Game | Picture | Frames of the game in 744 GBA frames, USA (744 needed) | Europe (620 needed) | New pictures, USA | Europe |
 |---|---|---:|---:|---:|---:|
-| Title, game selection, file menus | done; the titles run at 55 to 100 percent of full speed | | | | |
+| Title, game selection, file menus | done; the main title and the menus run at full speed | | | | |
 | **Super Mario Bros.** | done | 743 | 620 | 343 | 498 |
 | **The Lost Levels** | done | 735 | 620 | 320 | 330 |
 | **Super Mario Bros. 2** | done, small differences | 744 | 620 | 461 | 572 |

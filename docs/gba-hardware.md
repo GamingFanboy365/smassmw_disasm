@@ -17,7 +17,7 @@ the build flags.
 | **Save access** | One byte at a time, 320 per frame at most. The game works on a copy in memory. What it writes there goes to the chip within a few frames, so a file is safe almost at once; all other bytes are compared in turn. A half-written file is noticed by its checksum. | `port/gba/cart.c` |
 | **Memory limit** | The linker stops if the fast memory goes past 0x03007500; the stack starts at 0x03007F00. | `port/gba/gba.ld` |
 | **Interrupts** | Two. The vertical blank puts up the next picture if one is ready, restarts the DMAs that run on every line and gives the sound its next part. Line 2 of each picture mixes sound; that takes long, so it runs with interrupts on and the vertical blank can break in. Both are acknowledged in the hardware and in the BIOS's own flags. | `port/gba/mix.s`, `mode1.c` |
-| **Sound** | The sound hardware is switched on before its other registers are set. Timer 0 takes a sample every 924 cycles, exactly 304 for each picture, and DMA 2 brings them; it starts again in every vertical blank. The clock uses timers 2 and 3, since the sound can only use 0 or 1. | `port/gba/speaker.c` |
+| **Sound** | The sound hardware is switched on before its other registers are set. Timer 0 takes a sample every 924 cycles, exactly 304 for each picture, and DMA 2 brings them to sound channel B (VisualBoyAdvance only knows that pair, and DMA 1 with channel A; with DMA 2 and channel A it is silent); it starts again in every vertical blank. The clock uses timers 2 and 3, since the sound can only use 0 or 1. | `port/gba/speaker.c` |
 | **Video memory** | Written 16 or 32 bits at a time, and only while no picture is drawn. Copies from the cartridge use DMA 3; the DMAs that run on every line read from internal memory and are stopped before their tables change. | `port/gba/mode1.c`, `menu.c` |
 | **Unaligned access** | Fast copies check the address first and go byte by byte if it is odd. | `port/gba/video.c`, `port/core/snes.c` |
 | **Code** | Game code runs from the cartridge as Thumb code, the hardware and picture layer from fast memory as ARM code. | `tools/port/gba.py` |
@@ -38,7 +38,9 @@ the build flags.
 | Files A to D of all five games on one cartridge, 20 in all (`tools.port.gba_saves`, both regions) | each is saved through its game's own menu, is still there after switching off and on, and goes on where it was saved; saving or erasing one leaves the other 19 as they were |
 | Every picture on the screen, in real time (`tools.port.gba_play`) | no flicker in the first levels of all five games in both regions, about 4,900 to 11,600 pictures each (only a player who was hit blinks, as in the original) |
 | A new save chip, and two full of garbage | starts normally, with 20 new files |
-| VBA-M; an emulator with the real BIOS | not tested |
+| VBA-M, all five games (`tools.port.gba_vba`, both regions) | they play, with sound; in play *World* runs at 92 to 94 percent of full speed, the others at 97 to 100, and fewer pictures are shown than in mGBA |
+| VisualBoyAdvance 1.8.0 | its instruction timing is the same as VBA-M's in a test program; it skips two of three pictures unless frame skip is set to 0 |
+| An emulator with the real BIOS | not tested |
 | Other compiler versions than arm-none-eabi-gcc 13.2.1 | not tested |
 | A real GBA with a flash cartridge | **not tested** |
 

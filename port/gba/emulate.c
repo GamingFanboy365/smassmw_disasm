@@ -78,7 +78,7 @@ int gba_next(uint32_t counter)
     return 0;
 }
 
-void gba_frame(void) { core->runFrame(core); }
+void gba_frame(void) { run_frame(); }
 
 /* 0RRRRRGGGGGBBBBB, like the desktop build's picture. */
 void gba_picture(uint16_t *to)
