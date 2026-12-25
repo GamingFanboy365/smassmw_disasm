@@ -11,7 +11,7 @@ COLD void sound_start(void)
     REG16(0x84) = 0x80;                 /* the sound hardware on, before the rest */
     REG16(0x80) = 0;                    /* the four old channels: off */
     REG16(0x88) = 0x200;                /* as the BIOS sets it */
-    REG16(0x82) = 0x0b04;               /* channel A: full volume, left and right, timer 0, buffer empty */
+    REG16(0x82) = (u16)0xb008;          /* channel B: full volume, left and right, timer 0, buffer empty */
     while (REG16(6) != 166) ;           /* so the 16 bytes are never brought near the vertical blank */
     sound_blank();
     REG16(0x100) = (u16)-924;
@@ -25,7 +25,7 @@ void sound_blank(void)
 {
     REG16(0xd2) = 0;
     REG32(0xc8) = (u32)mixer_heard();
-    REG32(0xcc) = 0x040000a0;
+    REG32(0xcc) = 0x040000a4;           /* channel B: VisualBoyAdvance only knows DMA 1 with A and DMA 2 with B */
     REG32(0xd0) = 0xb6400004;           /* on, when the sound chip asks, 32 bits, again and again, always to that address */
 }
 
