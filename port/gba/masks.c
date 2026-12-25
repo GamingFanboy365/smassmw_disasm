@@ -59,9 +59,21 @@ COLD static void move_sprites(int from, int num, int above, int up, int right)
     }
 }
 
+/* A text that has sprites is in front of the others: on the console those are below its box, but here Mario would be in the middle of it. */
+COLD static void clear_box(void)
+{
+    int top = view.box_top - view.box_up, bottom = view.box_bottom - view.box_up;
+    for (const u8 *at = sprites_shown; *at != 255; at++) {
+        u32 *to = sprite_list[*at];
+        int y = (int)(to[0] & 255), x = (int)(to[0] >> 16 & 511);
+        if ((u32)(*at - view.box_first) >= (u32)view.box_num && y > top - 8 && y <= bottom && x > 32 && x < COLUMNS - 40) to[0] = 0x200;
+    }
+}
+
 /* Sprites that belong to a status bar or the pause menu, which are at another place on the screen. */
 COLD void pin_sprites(void)
 {
     if (view.pin_num) move_sprites(view.pin_first, view.pin_num, view.pin_above, view.pin_up, view.pin_right);
     if (view.box) move_sprites(view.box_first, view.box_num, 224, view.box_up, view.box_right);
+    if (view.box_text && view.box_num) clear_box();
 }

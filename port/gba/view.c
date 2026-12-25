@@ -316,19 +316,6 @@ static void follow(int head, int high, int low, int highest, int lowest)
     move_to(want);
 }
 
-/* Slowly down and up again, where the text doesn't fit. */
-static void pan(int highest, int lowest)
-{
-    enum { STAY = 120 };
-    static int time RARE;
-    int way = (lowest - highest) * 2, at;
-    if (dark) time = 0;
-    at = time++ % (2 * (way + STAY));
-    if (at > way + STAY) at = at > 2 * way + STAY ? 0 : 2 * way + STAY - at;
-    if (at > way) at = way;
-    move_to(highest + at / 2);
-}
-
 /* Mario 2 stops the game and moves the camera by 144 rows when the player comes near the top or the bottom.  The view has to get to
  * the other end of the console's picture meanwhile.  It moves by the same share in each frame, so the picture never stands still. */
 static int move_with_camera(int lowest)
@@ -380,10 +367,14 @@ static void view_smb2(void)
 }
 
 /* Super Mario Bros. 3. */
+/* The page of World 7 in the ending, whose title is higher up: without some rows of the hills. */
+static const u8 WORLD_7[] = {11, 153, 154, 155, 156, 157, 0};
+
 static void view_smb3(void)
 {
     enum { BAR_FROM = 193, BAR_ROWS = 28, LOWEST = BAR_FROM - (ROWS - BAR_ROWS) };
-    enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, TITLE = 0x20, SCENES = 28, RESULT = 28 };
+    enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, TITLE = 0x20, SCENES = 28, RESULT = 28, WORLDS = 20, PRINCESS = 34 };
+    enum { PIPE_MAZE = 6 };                                 /* a page of the ending */
     enum { LOGO_AT = 9 * 32 + 4, LOGO_TILE = 0x141, SHADOW_AT = 18 * 32 + 16, SHADOW_TILE = 0xEE, FLOOR = 192 };
     enum { THRONE = 2, TOADS_HOUSE = 7, IS_LETTER = 4, TERRIBLE = 0xD5, EMPTY = 0x1FE };       /* the last: Toad beside a king who is an animal */
     enum { KING = 12, LETTER = 19, GOAL = 38, NEARLY_OUT = 0xCC };     /* first rows that leave their texts whole */
@@ -392,6 +383,13 @@ static void view_smb3(void)
     int text = V(0x02D4) | V(0x02D5) << 8;  /* its next letter */
     enum { SECOND = 0x84 };                 /* where the shorter ones begin */
     const LineRegs *bar = line_regs(BAR_FROM + 6);
+    if (V(0x0100) == TITLE && V(0x078E)) {      /* the ending is in the title's mode, too: the princess, the eight worlds, "Quit" */
+        with_bar = 0;
+        if (V(0x009F)) move_to(PRINCESS);                   /* until the curtain is down */
+        else if (V(0x004D) == PIPE_MAZE) show_whole(WORLD_7);
+        else move_to(WORLDS);
+        return;
+    }
     if (V(0x0100) == TITLE) {
         const u16 *map = (const u16 *)(vram + ((frame_reg[7] & 0xfcu) << 9));
         with_bar = 0;
@@ -444,15 +442,47 @@ static void view_smb3(void)
     }
 }
 
+/* The enemies and their names at the end, 13 pages of up to 192 rows.  The rows left out are gaps between the pictures and plain
+ * ground or sky: all names stay whole, and all enemies but those on the last page. */
+static const u8 SMW_CAST[13][34] = {
+    {23, 113, 114, 115, 116, 117, 118, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 161, 163, 165,
+     166, 191, 192},  /* Lakitu */
+    {31, 105, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 123, 124, 125, 126, 127, 128, 129, 130, 131,
+     132, 133, 134},  /* Hammer Brother */
+    {31, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 155,
+     156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166},  /* Sumo Brother */
+    {47, 117, 118, 123, 124, 125, 126, 127, 134},  /* Rex */
+    {34, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 191},  /* Dino-Rhino */
+    {35, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126},  /* Spike Top */
+    {31, 111, 112, 113, 114, 115, 116, 117, 118, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135,
+     136, 137, 138},  /* Blurps */
+    {39, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 213, 214},  /* Boo */
+    {23, 80, 81, 82, 83, 84, 85, 86, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 205, 206,
+     207, 208, 209, 210, 211, 212, 213, 214},  /* Thwomp */
+    {31, 111, 112, 113, 114, 115, 116, 117, 118, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135,
+     136, 137, 138},  /* Grinder */
+    {31, 159, 166, 174, 183, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206},  /* Reznor */
+    {0},  /* Mechakoopas: small enough */
+    {30, 37, 68, 69, 87, 88, 97, 123, 124, 126, 135, 136, 137, 138, 139, 140, 141, 142, 150, 159, 160, 170, 181,
+     190, 206},  /* Bowser */
+};
+
+static void show_cast(u32 page)
+{
+    enum { SMALL = 39 };
+    if (page >= 13 || !SMW_CAST[page][0]) move_to(SMALL);
+    else show_whole(SMW_CAST[page]);
+}
+
 /* Super Mario World.  Its status bar is BG3, with the item that is kept as a sprite in the box. */
 static void view_smw(void)
 {
     /* Game modes, as in SMW_RunGameMode_Ptrs: the last one of each kind. */
-    enum { TITLE = 0x0A, MAP = 0x0F, TEXT = 0x12, PLAY = 0x15, OVER = 0x18, CUTSCENE = 0x1C, ENDING = 0x22, ENEMIES = 0x26 };
+    enum { TITLE = 0x0A, MAP = 0x0F, TEXT = 0x12, PLAY = 0x15, OVER = 0x18, CUTSCENE = 0x1C, ENDING = 0x21, ENEMIES = 0x26, LAST_CASTLE = 8 };
     /* These fade out what was there before. */
     enum { FADES = 1 << 0x02 | 1 << 0x0B | 1 << 0x0F | 1 << 0x15 | 1 << 0x18 | 1 << 0x1C };
     enum { BAR_FROM = 8, BAR_ROWS = 30, HEAD_FROM = 17, HEAD_ROWS = 22, ITEM = 56, ITEM_X = 0x78, ITEM_Y = 0x0F,
-           DEMO = 48, BOX = 4, BOWSER = 0xC1, BOSS = 0x40 };
+           DEMO = 48, NEARLY_OPEN = 0x30, BOX = 4, BOWSER = 0xC1, BOSS = 0x40 };
     static int kind;
     int mode = V(0x0100);
     if (mode > 31 || !((u32)FADES >> mode & 1))
@@ -490,15 +520,15 @@ static void view_smw(void)
             view.pin_above = ITEM_Y + 17;
             view.pin_up = BAR_FROM;
         }
-        if (V(0x1426)) show_text(38, 117, V(0x13D2) ? 8 : 0);   /* a message; the ones of the switch palaces have blocks */
+        if (V(0x1426)) show_text(38, 117, V(0x13D2) && V(0x1B89) >= NEARLY_OPEN ? 8 : 0);  /* a message; the ones of the switch palaces have blocks */
         if (V(0x1493)) move_to(BAR_FROM);                   /* text: from row 40 */
         else follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
         if (V(0x1426)) centre_message();
         break;
     }
-    case 4: move_to(56); break;                             /* a castle falls; text below it */
+    case 4: move_to(V(0x13C6) == LAST_CASTLE ? 31 : 56); break;     /* a castle falls; text below it.  Or the staff, with a scene in rows 47 to 174 */
     case 5: move_to(40); break;
-    default: pan(18, 52);                                   /* the enemies and their names */
+    default: show_cast(V(0x1DE9));
     }
 }
 
