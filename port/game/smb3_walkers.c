@@ -1,5 +1,5 @@
 /* Super Mario Bros. 3: what single kinds of enemies do each frame, for those of which there are many in some levels:
- * Koopa Troopas and Goombas, the boomerang and hammer brothers, Lakitu's eggs, and the plants in the pipes. */
+ * Koopa Troopas and what walks like them, the hammer brothers, Lakitu's eggs, and the plants in the pipes. */
 #include "smb3_objects.h"
 
 /* What each kind does with its own variables is different. */

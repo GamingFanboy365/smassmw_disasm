@@ -422,9 +422,9 @@ ALONE static void wave_lines(int from, int to, const LineRegs *first, u32 waves,
         for (u32 bg = 0; bg < 3; bg++) {
             if (!(waves >> bg & 1) || l->h[bg] == first->h[bg]) continue;
             u32 n = layers.back[bg], f = layers.front[bg], h = l->h[bg];
-            u16 left = (u16)((h + (u32)view.left) & 0x1ff);
-            *(u16 *)&line->scroll[n] = left;
-            if (f < 4) *(u16 *)&line->scroll[f] = left;
+            u32 left = (h + (u32)view.left) & 0x1ff;
+            line->scroll[n] = (line->scroll[n] & 0xffff0000) | left;
+            if (f < 4) line->scroll[f] = line->scroll[n];
             else if (seen[bg] == 3 && (h ^ first->h[bg]) >> 7 & 7)
                 line->control[n] = (u16)(control[n] | p->depth[bg][kinds_in_row((int)bg, map_row((int)bg, (u32)console_row(y) + 1 + l->v[bg]), h) != 1]);
         }
