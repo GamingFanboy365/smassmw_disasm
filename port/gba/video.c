@@ -118,14 +118,20 @@ COLD static u32 find_set(void)
 
 SMALL static void wave_goes_on(int first, int last);
 
+static void wave_ends(void)
+{
+    if (wave.on && now.h[wave.on - 1] & IS_WAVE) now.h[wave.on - 1] = wave.value;
+    wave.on = 0;
+}
+
 /* The console draws these lines now, with the registers as they are. */
 void ppu_render_lines(int first, int last)
 {
     if (first == 1) {
         num_kept = num_sets = 0;
         changed = set_changed = 1;
-        if (wave.on && now.h[wave.on - 1] & IS_WAVE) now.h[wave.on - 1] = wave.value;
-        wave.on = 0;
+        if (!wave.starts) wave_ends();
+        wave.starts = 0;
     }
     if (first <= 112 && last >= 112) memcpy(frame_reg, ppu.reg, sizeof frame_reg);
     if (last > 224) last = 224;
@@ -167,6 +173,10 @@ SMALL int ppu_scroll_lines(u32 n, const u8 *from, u32 row, u32 count)
     if ((ppu.reg[5] & 7) == 7) return 0;
     if (row + count > 224) count = 224 - row;
     if (!count) return 1;
+    if (!row && !wave.starts) {                 /* the first line of a new picture, just before it is drawn */
+        wave_ends();
+        wave.starts = 1;
+    }
     if (!wave.on) { wave.on = (u8)(bg + 1); wave.from = (u8)row; }
     if (wave.on != bg + 1) return 0;
     if (!(now.h[bg] & IS_WAVE)) { now.h[bg] = (u16)(IS_WAVE | from[0] | (from[1] & 3) << 8); changed = 1; }

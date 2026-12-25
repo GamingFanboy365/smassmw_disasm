@@ -533,7 +533,7 @@ COLD static void second_window(u32 v)
 SMALL static void wave_line(struct Dma *w)
 {
     if (!wave_left) {
-        u32 num = w->lines & 0x80 ? w->lines & 0x7f : 1;
+        u32 num = w->lines > 0x80 ? w->lines & 0x7f : 1;        /* $80: 128 lines, with one value */
         u16 *at = data_of(w);
         const u8 *from;
         if (!w->transfer) {

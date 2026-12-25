@@ -75,6 +75,7 @@ enum { IS_WAVE = 0x8000 };
 extern struct Wave {
     u8 on, from;            /* the layer, 1 to 3, or 0; the first row that has it: all below have it too */
     u8 until;               /* the rows before this one have it already */
+    u8 starts;              /* it begins at the top of the picture that has not begun yet */
     u16 value;              /* the last one */
     u16 h[224] __attribute__((aligned(4)));
 } wave;
