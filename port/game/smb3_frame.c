@@ -132,7 +132,10 @@ static void scroll_by_itself(Cpu *c)
     move_view(c, X_AXIS);
     c->X = X_AXIS;
     if (route == 0x11) call_near(c, AT_SMB3_AutoScrollCycle07C9);
-    if (route == 0x0E) call_near(c, AT_SMB3_AutoScrollSetPlayerTileMask);
+    if (route == 0x0E) {
+        c->CF = 1;                              /* from the comparison; the callee adds it to a place */
+        call_near(c, AT_SMB3_AutoScrollSetPlayerTileMask);
+    }
     push_player(c);
     if (speed_wait & 1) return;
     move_view(c, Y_AXIS);
