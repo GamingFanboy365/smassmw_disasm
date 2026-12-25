@@ -401,15 +401,35 @@ THUMB static void fill_half(u32 a, u32 step, u32 high, u32 v, u32 count)
 /* Only the low or the high bytes of the words, all from one place or from one after the other. */
 THUMB void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
 {
-    u32 a = r.vmadd;
-    r.vmadd = (u16)(a + bytes);
-    if (!step) { fill_half(a, 1, (u32)high, *src, bytes); return; }
-    for (; bytes--; a++, src += step) {
-        u32 at = (a * 2 & 0xffff) + (u32)high, v = *src;
-        if (vram[at] == v) continue;
-        if (has_copies(at)) forget_copies(at, 1);
-        vram[at] = (u8)v;
-        vram_new[at >> 10] |= 1u << (at >> 5 & 31);
+    u32 a = (r.vmadd * 2u + (u32)high) & 0xffff, shift = high ? 8 : 0, mask = 0xff00ffu << shift;
+    r.vmadd = (u16)(r.vmadd + bytes);
+    for (;;) {
+        u32 alone = ((0u - (a & 30)) & 30) >> 1;        /* up to the next 16 words of video memory */
+        if (bytes < alone + 16) alone = bytes;
+        bytes -= alone;
+        for (; alone; alone--, a = (a + 2) & 0xffff, src += step) vram_store(a, *src);
+        if (!bytes) break;
+        do {                                            /* 16 words at once: games clear whole maps this way */
+            u32 piece = a & ~31u, *w = (u32 *)(vram + piece), differ = 0;
+            if (step) {
+                for (u32 *end = w + 8; w < end; w++, src += 2) {
+                    u32 old = *w, v = (old & ~mask) | ((u32)src[0] | (u32)src[1] << 16) << shift;
+                    if (v != old) { *w = v; differ = 1; }
+                }
+            } else {
+                u32 same = (*src * 0x10001u) << shift;
+                for (u32 *end = w + 8; w < end; w++) {
+                    u32 old = *w;
+                    if ((old & mask) != same) { *w = (old & ~mask) | same; differ = 1; }
+                }
+            }
+            if (differ) {
+                if (has_copies(piece)) forget_copies(piece, 32);
+                vram_new[piece >> 10] |= 1u << (piece >> 5 & 31);
+            }
+            a = (a + 32) & 0xffff;
+            bytes -= 16;
+        } while (bytes >= 16);
     }
 }
 
