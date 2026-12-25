@@ -51,16 +51,28 @@ static u32 clear_level(void)
 
 /* ---------------------------------------------------------------- pictures */
 
-/* Reads bytes that go on in the next bank of the cartridge. */
+/* Where the packed bytes are read: they go on in the next bank of the cartridge. */
 struct Reader { const u8 *from; u32 at, time; };
-static u32 next_byte(struct Reader *r)
+
+/* Copies from the cartridge.  A word at a time where it can: reading single bytes there is slow. */
+static const u8 *copy_packed(u8 *to, const u8 *from, u32 size)
 {
-    u32 v = *r->from++;
-    r->time += 236;                             /* with the call */
-    if (++r->at & 0xffff) return v;
-    r->at += 0x8000;
-    r->time += 56;
-    return v;
+    for (; size && (uintptr_t)from & 3; size--) *to++ = *from++;
+    if ((uintptr_t)to & 1)
+        for (; size >= 4; size -= 4, to += 4, from += 4) {
+            u32 v = *(const u32 *)(const void *)from;
+            to[0] = (u8)v;
+            *(u16 *)(void *)(to + 1) = (u16)(v >> 8);
+            to[3] = (u8)(v >> 24);
+        }
+    else
+        for (; size >= 4; size -= 4, to += 4, from += 4) {
+            u32 v = *(const u32 *)(const void *)from;
+            *(u16 *)(void *)to = (u16)v;
+            *(u16 *)(void *)(to + 2) = (u16)(v >> 16);
+        }
+    while (size--) *to++ = *from++;
+    return from;
 }
 
 /* Unpacks to `to`.  A command byte has a kind in bits 5-7 and a size - 1 in bits 0-4; for bigger sizes bits 5-7 are set,
@@ -68,49 +80,68 @@ static u32 next_byte(struct Reader *r)
 static void unpack(struct Reader *r, u8 *to)
 {
     enum { COPY = 0, SAME = 1, TWO = 2, COUNT = 3 };            /* 4 and more: a part that is already there */
+    const u8 *from = r->from;
     u8 *next = to;
+    u32 time = 0, last = 0x100, left = 0, bytes, banks = 0;
     for (;;) {
-        u32 command = next_byte(r), kind = command >> 5, size = (command & 31) + 1, a, b;
+        u32 command = *from++, kind = command >> 5, size = (command & 31) + 1, a, b;
         if (command == 0xFF) break;
-        V(0x8F) = (u8)command;
-        r->time += 110 + 114 + 112;
+        last = command;
+        time += 110 + 114 + 112;
         if (kind == 7) {
             kind = command >> 2 & 7;
             size = (command & 3) << 8;
-            size += next_byte(r) + 1;
-            r->time += 78;
+            size += *from++ + 1;
+            time += 78;
         }
-        set_word(0x8D, size);
+        left = size;
         switch (kind) {
         case COPY:
-            r->time += 162 * size + 22;
-            while (size--) *next++ = (u8)next_byte(r);
-            set_word(0x8D, 0);
+            time += 162 * size + 22;
+            from = copy_packed(next, from, size);
+            next += size;
+            left = 0;
             break;
         case SAME:
-            r->time += 16 + 30 + 32 + 98 * size + 22;
-            memset(next, (int)next_byte(r), size);
+            time += 16 + 30 + 32 + 98 * size + 22;
+            memset(next, *from++, size);
             next += size;
             break;
         case TWO:
-            a = next_byte(r);
-            b = next_byte(r);
-            r->time += 16 + 60 + 20 + 32 + 112 * size + ((size - 1) / 2 + (size & 1)) * 6 + 30;
+            a = *from++;
+            b = *from++;
+            time += 16 + 60 + 20 + 32 + 112 * size + ((size - 1) / 2 + (size & 1)) * 6 + 30;
             for (u32 k = 0; k < size; k++) *next++ = (u8)(k & 1 ? b : a);
             break;
         case COUNT:
-            a = next_byte(r);
-            r->time += 16 + 60 + 32 + 112 * size + 18;
+            a = *from++;
+            time += 16 + 60 + 32 + 112 * size + 18;
             while (size--) *next++ = (u8)a++;
             break;
         default:
-            a = next_byte(r);
-            b = next_byte(r);
-            r->time += 22 + 20 + (EUROPE ? 34 : 14) + 338 * size + 18;
-            for (const u8 *there = to + (EUROPE ? b << 8 | a : a << 8 | b); size--; ) *next++ = *there++;
-            set_word(0x8D, 0);
+            a = *from++;
+            b = *from++;
+            time += 22 + 20 + (EUROPE ? 34 : 14) + 338 * size + 18;
+            {
+                const u8 *there = to + (EUROPE ? b << 8 | a : a << 8 | b);
+                /* Two bytes at a time, unless the part goes on into what it makes. */
+                if (!(((uintptr_t)there | (uintptr_t)next) & 1) && (u32)(next - there) >= 2)
+                    for (; size >= 2; size -= 2, next += 2, there += 2) *(u16 *)(void *)next = *(const u16 *)(const void *)there;
+                while (size--) *next++ = *there++;
+            }
+            left = 0;
         }
     }
+    if (last != 0x100) {                        /* what the original leaves behind */
+        V(0x8F) = (u8)last;
+        set_word(0x8D, left);
+    }
+    /* Each byte read takes its time, and more where a bank ends. */
+    bytes = (u32)(from - r->from);
+    if (bytes >= 0x10000 - (r->at & 0xffff)) banks = 1 + (bytes - (0x10000 - (r->at & 0xffff))) / 0x8000;
+    r->time += time + 236 * bytes + 56 * banks;
+    r->at += bytes + banks * 0x8000;
+    r->from = from;
 }
 
 /* Unpacks one of the 50 graphics files to $7EAD00.  Returns the time it takes in the original. */
