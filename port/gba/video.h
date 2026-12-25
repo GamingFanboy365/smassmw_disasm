@@ -82,7 +82,7 @@ extern LineRegs kept[224];
 extern u8 kept_at[224];                 /* which one a row has */
 extern u8 kept_from[226];               /* the first row that has it; the next one's is where it ends */
 extern u8 place_from[226];              /* the same for `place` */
-extern int new_cgram;                   /* the console's colours have changed */
+extern u32 new_cgram;                   /* which of the console's colours have changed: a bit for eight of them */
 static inline const LineRegs *line_regs(int row) { return &kept[kept_at[row]]; }   /* row 0 is the first visible one */
 /* The registers that say what is shown and how: a picture has only a few different sets of them. */
 typedef struct {

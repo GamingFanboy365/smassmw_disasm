@@ -22,7 +22,7 @@ LineRegs kept[224] __attribute__((aligned(4), section(".ewram")));
 u8 kept_at[224] __attribute__((section(".ewram")));
 u8 kept_from[226] __attribute__((section(".ewram")));
 u8 place_from[226] __attribute__((section(".ewram")));
-int new_cgram;
+u32 new_cgram;
 static u32 num_kept;                    /* different sets of line registers in this frame */
 static int changed, set_changed;
 struct Wave wave __attribute__((section(".ewram")));
@@ -81,7 +81,8 @@ COLD void ppu_reset(void)
     memset(&now, 0, sizeof now);
     ppu.reg[0] = 0x80;
     num_kept = num_sets = 0;
-    changed = set_changed = new_cgram = 1;
+    changed = set_changed = 1;
+    new_cgram = ~0u;
     all_vram_new();
 }
 
@@ -270,7 +271,7 @@ void ppu_write(u32 n, u32 v)
     case 0x21: r.cgadd = (u16)(v << 1); break;
     case 0x22:
         if (r.cgadd & 1) {
-            if (ppu.cgram[r.cgadd - 1] != r.cg_latch || ppu.cgram[r.cgadd] != (v & 0x7f)) new_cgram = 1;
+            if (ppu.cgram[r.cgadd - 1] != r.cg_latch || ppu.cgram[r.cgadd] != (v & 0x7f)) new_cgram |= 1u << (r.cgadd >> 4);
             ppu.cgram[r.cgadd - 1] = r.cg_latch;
             ppu.cgram[r.cgadd] = v & 0x7f;
         } else r.cg_latch = (u8)v;
@@ -337,11 +338,14 @@ __attribute__((noinline, target("thumb"))) void ppu_dma_cgram(const u8 *src, u32
         u16 *to = (u16 *)(ppu.cgram + r.cgadd);
         r.cgadd = (r.cgadd + bytes) & 0x1ff;
         if (!bytes) return;
-        if (!(((u32)src | (u32)to) & 3))        /* mostly nothing is new */
-            for (; bytes > 4 && !((*(const u32 *)src ^ *(const u32 *)to) & 0x7fff7fff); bytes -= 4) { src += 4; to += 2; }
-        for (; bytes; bytes -= 2, src += 2, to++) {
+        while (bytes) {
+            if (!(((u32)src | (u32)to) & 3))    /* mostly nothing is new */
+                for (; bytes > 4 && !((*(const u32 *)src ^ *(const u32 *)to) & 0x7fff7fff); bytes -= 4) { src += 4; to += 2; }
             u32 v = src[0] | (src[1] & 0x7fu) << 8;
-            if (*to != v) { *to = (u16)v; new_cgram = 1; }
+            if (*to != v) { *to = (u16)v; new_cgram |= 1u << (((u8 *)to - ppu.cgram) >> 4); }
+            bytes -= 2;
+            src += 2;
+            to++;
         }
         r.cg_latch = src[-2];
     } else while (bytes--) ppu_write(0x22, *src++);

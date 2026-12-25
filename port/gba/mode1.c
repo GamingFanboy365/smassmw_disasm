@@ -317,16 +317,19 @@ COLD static void palettes(int all)
     u32 on = tinted(l), tint = on ? l->fixed : 0, math = reg_sets[l->set].math & 0xc0, key;
     if (bar->mode & 8) on = (on & ~4u) | (on & bar->math & 4);      /* the status bar can stay as it is in the dark */
     key = tint | (on | math) << 16;
-    new_colours = new_cgram | all | (key != old_tint);
+    u32 fresh = all || key != old_tint ? ~0u : new_cgram;
+    new_colours = fresh != 0;
     new_cgram = 0;
     if (!new_colours) return;
     old_tint = key;
     if (!tint && !math) on = 0;
     math |= 0x100;
-    put_colours(colours, c, 128, tint, on & 1 ? math : 0);
-    put_colours(colours + 256, c + 128, 64, tint, 0);
-    put_colours(colours + 320, c + 192, 64, tint, on & 16 ? math : 0);
-    for (u32 k = 0; k < 8; k++) put_colours(colours + 128 + k * 16, c + k * 4, 4, tint, on & 4 ? math : 0);
+    /* The layers have the first half, BG3 also the first 32, four for each palette; the sprites have the second half. */
+    for (u32 k = 0; fresh; k++, fresh >>= 1, c += 8) {
+        if (!(fresh & 1)) continue;
+        put_colours(colours + (k < 16 ? k : k + 16) * 8, c, 8, tint, on & (k < 16 ? 1 : k < 24 ? 0 : 16) ? math : 0);
+        if (k < 4) for (u32 half = 0; half < 2; half++) put_colours(colours + 128 + (2 * k + half) * 16, c + 4 * half, 4, tint, on & 4 ? math : 0);
+    }
 }
 
 /* Returns which of the console's four priorities are in use.  `sprites_shown` lists the sprites that are on the screen. */
