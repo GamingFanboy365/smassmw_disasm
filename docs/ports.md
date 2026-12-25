@@ -542,11 +542,13 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   the messages and the map's questions in *Super Mario World*, whose text is a layer that moves along (`show_text()`).
 * **Titles and game selection** are shown whole. 8 columns at each side and some rows at the top and bottom are cut off (on the first two games' titles
   the row with the score, too), and of the others 20 to 51 are left out: empty ones, and those most like the row above. Small text keeps all of its
-  rows. `tools/port/pick_rows.py` chooses them from pictures of each title and its demo; for *World* they were chosen by hand, so that the logo
-  and all text keep their full height, and the European version has its own list because its copyright is 8 rows lower. The layers skip rows by scrolling, and each
+  rows. `tools/port/pick_rows.py` chooses them from pictures of each title and its demo. The layers skip rows by scrolling, and each
   sprite gets a copy of its tiles without them (`port/gba/squeeze.c`). The window with the files is shown unscaled, in the middle of the
   screen: it ends after file D, without the controller and Yoshi that the console has below. The question whether to erase a file is a bar
   of its own at the bottom, opened with R (`change_window()` in `port/gba/controls.c`); the menu's letters have no B, C and D, so these three are drawn new.
+* **The title of *World*** has a demo behind it. It is shown as in a level, without leaving out rows, so Mario, the enemies and the blocks keep
+  their size (`view.top`). Only BG3, which has the logo, the text and the wooden frame, leaves out rows (`view.text_rows`); they were chosen by hand,
+  with some space between the two choices, and the European version has its own list because its copyright is 8 rows lower.
 * **The screens between the levels of *Super Mario Bros. 2*** are shown whole, too: the choice of the player, the picture before a world, the bonus
   game, the warp and "Game over". Some are different from the console on purpose. The choice of the player has no patterned border, and the
   picture before a world stands in the middle without the game's logo. When the game is over, Birdo is beside the words instead of above them,
@@ -554,7 +556,7 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   have a scroll position of their own for each line; they reach full speed because these go into the tables in one step (`hdma_waves()` in `port/core/snes.c`).
 * **The main title** says "Super Mario All-Stars Advance" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`), and "Advance" is new, with
   letters drawn for this port in the colours of "Super Mario" (`port/gba/squeeze.c`). The desktop build and the disassembly keep the original title.
-* **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of about 9,400 in each region all are identical but one of
+* **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. On the title of *World* it does so for each layer, as far as the desktop build shows it (88% of the pixels). Of about 9,400 pictures in each region all are identical but one of
   *World* (a frame of leftovers that the console flashes and the GBA shows black) and 26 (USA) or 41 (EUR) of *The Lost Levels* (two sprites in the other order).
 * **Layers.** The console can put single tiles of a layer in front of another layer, or behind it. The GBA can't, so its fourth layer
   shows the tiles of one layer that belong elsewhere.

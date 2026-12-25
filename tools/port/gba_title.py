@@ -4,7 +4,8 @@
 
 Plays each of them, with its demo, on the GBA build and on the desktop build, and compares every picture with the same rows of
 the desktop's.  The main title of the GBA build leaves out "+ Super Mario World" and has "Advance"
-instead: those pixels are not compared."""
+instead: those pixels are not compared.  On World's title only BG3, with the logo, leaves out rows, and the demo behind it is shown as it is:
+there each pixel is compared with the desktop's where that has the same layer."""
 
 import argparse
 import ctypes as C
@@ -20,7 +21,7 @@ from tools.port.gba_levels import Gba, differences, save_picture
 SCREENS = {"title": 0, "select": 0, "smb1": 2, "smbll": 4, "smb2": 6, "smb3": 8, "smw": 10}
 LEFT_OUT = [0, *range(56, 83)]                  # sprites, see shorten_title() in controls.c
 ADVANCE = np.s_[53:65, 76:163]                  # see add_advance() in squeeze.c
-SIDES_AT, ROWS_AT = 52, 56                      # View.sides and View.rows in port/gba/video.h
+SIDES_AT, ROWS_AT, TEXT_ROWS_AT = 52, 56, 100   # View.sides, View.rows and View.text_rows in port/gba/video.h
 
 
 class Both:
@@ -34,7 +35,7 @@ class Both:
         self.draw = C.c_int.in_dll(self.port.lib, "ppu_draw")
         self.gba.view(None)
         self.look, self.k = False, 0
-        self.count, self.bad, self.cost, self.worst, self.keep = 0, [], [], -1, None
+        self.count, self.bad, self.cost, self.worst, self.keep, self.known = 0, [], [], -1, None, []
 
     def text(self):
         """The pixels of the sprites that are left out."""
@@ -51,6 +52,19 @@ class Both:
                             out[y + py, x + tx * 8 + px] = True
         return out
 
+    def front(self):
+        """Where BG3 has something.  Its scroll position is 0 on World's title."""
+        reg, v = self.port.regs, np.frombuffer(self.vram, np.uint8)
+        maps, tiles = (reg[0x09] >> 2) << 11, (reg[0x0C] & 15) << 13
+        cells = v[maps:maps + 0x800].reshape(32, 32, 2).astype(int)
+        rows, columns = np.mgrid[1:225, 0:256]                      # the picture begins with line 1
+        cell = cells[rows >> 3 & 31, columns >> 3]
+        y, x = rows & 7, columns & 7
+        y = np.where(cell[..., 1] & 0x80, 7 - y, y)
+        x = np.where(cell[..., 1] & 0x40, 7 - x, x)
+        at = tiles + ((cell[..., 0] | (cell[..., 1] & 3) << 8) << 4) + y * 2
+        return ((v[at & 0xFFFF] | v[at + 1 & 0xFFFF]) >> 7 - x & 1).astype(bool)
+
     def hold(self, key, frames):
         for _ in range(frames):
             pad = PAD[key] if key else 0
@@ -64,13 +78,21 @@ class Both:
 
     def compare(self):
         lib, view = self.gba.lib, self.gba.sym["view"]
-        rows = lib.gba_read(view + ROWS_AT)
-        if not rows:
+        rows, text = lib.gba_read(view + ROWS_AT), lib.gba_read(view + TEXT_ROWS_AT)
+        if not rows and not text:
             return
         b = (C.c_uint8 * 160)()
-        lib.gba_block(rows, 160, b)
+        lib.gba_block(rows or text, 160, b)
         left = lib.gba_read(view + 4)                       # View.left
         want, got = self.frame[list(b)][:, left:left + 240].copy(), self.gba.px
+        if text:
+            top = lib.gba_read(view)
+            front = self.front()[:, left:left + 240]
+            here, behind = front[list(b)], slice(top, top + 160)
+            want = np.where(here, want, self.frame[behind, left:left + 240])
+            unknown = ~here & front[behind]                     # the desktop shows BG3 there
+            want[unknown] = got[unknown]
+            self.known.append(1 - unknown.mean())
         if not self.port.wram[0x1FF00] and not self.port.wram[0xE0]:
             hidden = self.text()[list(b)][:, left:left + 240]
             hidden[ADVANCE] = True
@@ -121,6 +143,8 @@ def work(region, name, save):
         save_picture(b.keep[0], os.path.join(save, "%s_%s.png" % (name, region)), b.keep[1])
     if not b.count:
         return "%-7s NOTHING was compared: is ROWS_AT right?" % name
+    if b.known:
+        name += " (%.0f%% of the pixels compared)" % (100 * np.mean(b.known))
     cost = np.array(b.cost) / FRAME * 100
     return "%-7s %5d pictures, %d not the same %s; game %.0f%%, picture %.0f%% of a GBA frame, usually" % (
         name, b.count, len(b.bad), sorted(b.bad, key=lambda x: -x[1])[:5] or "", *np.median(cost, 0))

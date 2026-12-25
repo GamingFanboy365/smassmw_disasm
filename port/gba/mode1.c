@@ -367,6 +367,7 @@ static inline int in_box(int row) { return row >= view.box_top && row <= view.bo
 /* Where BG3 goes with a box: the row for line y below the status bar.  Above the box it has what comes after it, which is empty. */
 COLD static int with_box(int y, int normal)
 {
+    if (view.text_rows) return view.text_rows[y];
     int bar = view.bar_rows > view.high_rows ? view.bar_rows : view.high_rows;
     if (y < bar) return normal;
     return y + view.box_up >= view.box_top ? y + view.box_up : y - bar + view.box_bottom + 1;
@@ -374,6 +375,11 @@ COLD static int with_box(int y, int normal)
 
 COLD static int until_box(int y, int stop)
 {
+    if (view.text_rows) {
+        int n = y + 1;
+        while (n < stop && view.text_rows[n] == view.text_rows[y] + n - y) n++;
+        return n;
+    }
     int begins = view.box_top - view.box_up;
     return y < begins && stop > begins ? begins : stop;
 }

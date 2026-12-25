@@ -48,15 +48,14 @@ static const Move GAME_OVER[] = {
     {.height = 0}};
 static const u8 SMB3_TITLE[] = {
     20, 26, 30, 41, 53, 62, 73, 79, 86, 99, 105, 115, 121, 126, 137, 150, 157, 163, 174, 182, 190, 0};
+/* Only for BG3: the logo, the text and the wooden frame.  The demo behind them is shown as it is. */
 static const u8 SMW_TITLE[] = {
-    10, 18, 25, 27, 30, 31, 32, 33, 34, 35, 36, 37, 66, 68, 106, 107, 109, 110, 112, 113, 115,
-    116, 118, 119, 121, 122, 124, 125, 137, 139, 141, 153, 156, 160, 164, 168, 172, 182, 183, 185, 186, 188, 189, 201, 202,
-    203, 204, 205, 206, 0};
+    10, 18, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 66, 68, 107, 110, 113, 116, 119, 122, 125, 151, 153, 156, 158,
+    160, 164, 168, 170, 172, 182, 183, 185, 186, 188, 189, 201, 202, 203, 204, 205, 206, 0};
 /* The copyright is eight rows further down here. */
 static const u8 SMW_TITLE_EUR[] = {
-    10, 18, 25, 27, 30, 31, 32, 33, 34, 35, 36, 37, 66, 68, 106, 107, 109, 110, 112, 113, 115,
-    116, 118, 119, 121, 122, 124, 125, 137, 139, 141, 153, 156, 160, 164, 168, 172, 182, 183, 184, 186, 187, 188, 190, 191,
-    192, 194, 195, 196, 209, 210, 212, 213, 0};
+    10, 18, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 66, 68, 107, 110, 113, 116, 119, 122, 125, 151, 153, 156, 158,
+    160, 164, 168, 170, 172, 182, 183, 184, 186, 187, 188, 190, 191, 192, 194, 195, 196, 209, 210, 212, 213, 0};
 
 static u8 rows[ROWS] __attribute__((section(".ewram")));
 
@@ -293,14 +292,20 @@ static void view_smw(void)
     /* These fade out what was there before. */
     enum { FADES = 1 << 0x02 | 1 << 0x0B | 1 << 0x0F | 1 << 0x15 | 1 << 0x18 | 1 << 0x1C };
     enum { BAR_FROM = 8, BAR_ROWS = 30, HEAD_FROM = 17, HEAD_ROWS = 22, ITEM = 56, ITEM_X = 0x78, ITEM_Y = 0x0F,
-           BOX = 4, BOWSER = 0xC1, BOSS = 0x40 };
+           DEMO = 48, BOX = 4, BOWSER = 0xC1, BOSS = 0x40 };
     static int kind;
     int mode = V(0x0100);
     if (mode > 31 || !((u32)FADES >> mode & 1))
         kind = mode <= TITLE ? 0 : mode <= MAP ? 1 : mode <= TEXT ? 2 : mode <= PLAY ? 3 : mode <= OVER ? 2 : mode <= CUTSCENE ? 4
             : mode <= ENDING ? 5 : mode <= ENEMIES ? 6 : 5;
     switch (kind) {
-    case 0: show_whole(rom_is_pal ? SMW_TITLE_EUR : SMW_TITLE); break;
+    case 0:                                                 /* the title, with a demo behind it */
+        show_whole(rom_is_pal ? SMW_TITLE_EUR : SMW_TITLE);
+        view.text_rows = view.rows;
+        view.rows = 0;
+        view.box_text = 1;
+        view.top = DEMO;
+        break;
     case 1: {                                               /* the map, with the name of the place above it */
         u32 at = 0x1F19 + (V(0x0DD6) & 4);
         view.high_rows = HEAD_ROWS;
@@ -344,6 +349,7 @@ void choose_view(void)
     view.rows = 0;
     view.move = 0;
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = view.box = view.box_first = view.box_right = view.box_colour = view.box_text = 0;
+    view.text_rows = 0;
     dark |= !bright;
     if (game != 6) played = 0;
     if (game > 4) view.bar_rows = 0;    /* view_smb1() keeps it for a while */

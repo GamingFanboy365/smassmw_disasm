@@ -39,6 +39,7 @@ typedef struct {
      * on the screen it is box_up rows higher and box_right columns further to the right.  box 0: none; box_colour: its lines have a
      * colour of their own; box_text: BG3 below the status bar goes with it. */
     int box, box_top, box_bottom, box_first, box_num, box_up, box_right, box_colour, box_text;
+    const u8 *text_rows;    /* with box_text: instead, BG3's row for each row */
 } View;
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
