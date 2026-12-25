@@ -36,6 +36,7 @@ static Time line_start;
 
 #ifdef PORT_GBA
 #define COLD __attribute__((noinline)) PLACE(".cold")
+#define THUMB COLD __attribute__((target("thumb")))      /* faster from the cartridge, whose bus has 16 bits */
 /* The C library's snprintf() takes 2 KB of the fast memory.  This one knows %s, %u, %d and
  * hexadecimal numbers with leading zeros (%06X); all numbers have 32 bits. */
 COLD static int print(char *to, size_t size, const char *f, ...)
@@ -68,6 +69,7 @@ COLD static int print(char *to, size_t size, const char *f, ...)
 #define snprintf print
 #else
 #define COLD
+#define THUMB
 #endif
 static char error[1024] PLACE(".ewram");
 static int failed;
@@ -415,6 +417,30 @@ static void hdma_start(void)
     hdma_list();
 }
 
+#ifdef PORT_GBA
+/* Waves: one channel that gives a scroll position to each line.  Does the ends of up to `most` lines from this one on, and draws
+ * the lines before the last of them.  Returns how many, or 0 if it is anything else; each end takes `each` cycles. */
+static __attribute__((noinline)) u32 hdma_waves(u32 most, u32 *each)
+{
+    struct Dma *d = running[0];
+    if (!d || running[1] || !d->transfer || (d->ctrl & 3) != 2 || (u32)(d->bbus - 0x0d) > 5 || !(d->lines & 0x80) || !line) return 0;
+    u32 left = d->lines & 0x7f;
+    u16 *at = d->ctrl & 0x40 ? &d->size : &d->table;
+    if (left < 2) return 0;                     /* a new entry of the table */
+    if (left - 1 < most) most = left - 1;
+    const u8 *from = memory_at((u32)(d->ctrl & 0x40 ? d->ibank : d->abank) << 16 | *at, 2 * most);
+    if (!from) return 0;
+    draw_until(line);
+    if (!ppu_scroll_lines(d->bbus, from, (u32)line, most)) return 0;
+    lines_drawn = line + (int)most - 1;
+    d->lines = (u8)(d->lines - most);
+    *at = (u16)(*at + 2 * most);
+    open_bus = from[2 * most - 1];
+    *each = 18 + 8 + 16;
+    return most;
+}
+#endif
+
 /* At the end of a line, after it has been drawn: the registers for the next one. */
 static void hdma_line(void)
 {
@@ -423,6 +449,9 @@ static void hdma_line(void)
     if (!running[0]) return;
     if (count_only) { count_only--; counted++; cpu.cyc += count_time; return; }
     hdma_settle();
+#ifdef PORT_GBA
+    if (hdma_waves(1, &time)) { cpu.cyc += time; return; }
+#endif
     cpu.cyc += 18;
     for (struct Dma **p = running; (d = *p); p++) {
         if (d->transfer) {
@@ -523,7 +552,7 @@ static void hdma_pass(u32 count)
     }
 }
 
-static __attribute__((noinline)) u32 cpu_read(u32 a)
+THUMB static __attribute__((noinline)) u32 cpu_read(u32 a)
 {
     u32 v;
     int n;
@@ -694,7 +723,7 @@ void mem_write16(u32 a, u32 v)
 }
 
 /* Returns 1 when an event is due before the move is finished. */
-int block_move(Cpu *c, u32 banks, int up)
+THUMB int block_move(Cpu *c, u32 banks, int up)
 {
     u32 dst = (banks & 255) << 16, src = (banks >> 8) << 16, mask = c->mx & 1 ? 0xff : 0xffff;
     u32 step = up ? 1 : 0xffffffffu;
@@ -722,7 +751,7 @@ static u32 pull(Cpu *c)
     return wram[c->S & 0x1fff];
 }
 
-static void interrupt(Cpu *c, u32 vector)
+THUMB static void interrupt(Cpu *c, u32 vector)
 {
     push(c, c->pc >> 16);
     push(c, c->pc >> 8 & 255);
@@ -733,7 +762,7 @@ static void interrupt(Cpu *c, u32 vector)
     c->cyc += 62;
 }
 
-void return_from_interrupt(Cpu *c)
+THUMB void return_from_interrupt(Cpu *c)
 {
     u32 p = pull(c);
     c->N = p >> 7; c->V = p >> 6 & 1; c->mx = p >> 4 & 3; c->I = p >> 2 & 1;
@@ -826,13 +855,25 @@ static u32 pass_time(Cpu *c, u32 turn, u32 most)
             /* c->cyc: where it was, and what HDMA took since */
             u32 now = (u32)(end - c->cyc), each = 0, count = (u32)(plain_until - 1 - line);
             if (now > most) break;
+#ifdef PORT_GBA
+            u32 most_lines = count, waves = 0;
+#endif
             if (line < VBLANK_LINE) count = hdma_same(count, &each);
             if (turn == 1 && count > (most - now) / LINE + 1) count = (most - now) / LINE + 1;
             if (line <= short_line && line + (int)count > short_line) count = (u32)(short_line - line);
+#ifdef PORT_GBA
+            if (!count) {
+                if (turn == 1 && most_lines > (most - now) / LINE + 1) most_lines = (most - now) / LINE + 1;
+                if (line <= short_line && line + (int)most_lines > short_line) most_lines = (u32)(short_line - line);
+                if (most_lines > 1) waves = count = hdma_waves(most_lines, &each);
+            }
+#else
+            enum { waves = 0 };
+#endif
             if (count) {
                 fill = now + (count - 1) * (LINE - each);
                 c->cyc += count * each;
-                if (each) hdma_pass(count);
+                if (each && !waves) hdma_pass(count);
                 io.irq_done = 0;
                 line += (int)count;
                 line_start += count * LINE;
@@ -851,6 +892,30 @@ static u32 pass_time(Cpu *c, u32 turn, u32 most)
     if (n > most) n = most;
     c->cyc += n * turn;
     return most - n;
+}
+
+/* For hand-written interrupts, see port/game/game.h. */
+COLD void wait_for_gap(Cpu *c)
+{
+    enum { LOOK = 40 };                         /* the games notice it a bit later */
+    if (c->cyc - line_start < HPOS(274)) c->cyc = line_start + HPOS(274) + LOOK;
+}
+COLD void next_gap(Cpu *c)
+{
+    draw_until(line + 1);
+    c->cyc = line_start + line_length();
+    c->cyc += HPOS(274) + 40;
+}
+
+/* A loop that asks $4212 again and again until the line's dots are over, `asks` cycles into each turn: passes the turns
+ * that find nothing. */
+COLD void skip_turns(Cpu *c, u32 asks, u32 turn)
+{
+    u32 at = (u32)(c->cyc - line_start) + asks, turns;
+    if (c->cyc >= c->next || at < HPOS(1) || at >= HPOS(274)) return;
+    turns = (HPOS(274) - at + turn - 1) / turn;
+    if (turns * turn >= c->next - c->cyc) turns = (u32)(c->next - c->cyc - 1) / turn;       /* something is due before */
+    c->cyc += turns * turn;
 }
 
 #ifdef PORT_GBA
@@ -944,6 +1009,9 @@ static u32 register_bits(const Cpu *a, const Cpu *b)
 /* When the port is compared with an emulator, a checked routine runs to its end before its time is
  * spent.  One that leaves the work to the generated code says so first, and that then runs as
  * it always does. */
+#ifndef PORT_GBA
+int beside_emulator(void) { return hand_check == 2; }
+#endif
 static int asking, left_it;
 int only_asked(void)
 {
@@ -1047,6 +1115,7 @@ static void check_hand(const Routine *r)
     Cpu start = cpu, hand;
     unsigned waiting = num_owed;
     u32 wmadd = io.wmadd;                       /* writes to work RAM through $2180 go on from there */
+    u8 irq_flag = io.irq_flag;                  /* reading clears it */
     memcpy(before, wram, 0x20000); memcpy(before + 0x20000, sram, 0x2000);
     cpu.next = ~(u64)0;
     called_cycles = 0;
@@ -1091,6 +1160,7 @@ static void check_hand(const Routine *r)
     memcpy(wram, before, 0x20000); memcpy(sram, before + 0x20000, 0x2000);
     cpu = start;
     io.wmadd = wmadd;
+    io.irq_flag = irq_flag;
     if (hand_check == 1) ppu_read(0x3f, is_pal);
     cpu.next = ~(u64)0;
     first_time = outer_first;

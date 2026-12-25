@@ -5,6 +5,7 @@
 
 void bad_entry(Cpu *c);
 void bad_width(Cpu *c, u32 pc);
+void skip_turns(Cpu *c, u32 asks, u32 turn);
 int block_move(Cpu *c, u32 banks, int up);
 void return_from_interrupt(Cpu *c);
 

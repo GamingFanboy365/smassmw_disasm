@@ -198,7 +198,40 @@ static u32 draw_circle(void)
     return down;
 }
 
+/* After a level or a boss: some of the time left becomes points, with a sound that goes on.  Returns 1 while it counts. */
+static int count_down_bonus(Cpu *c)
+{
+    enum { WAIT_OVER = 0x10, COUNTING = 0x4B, END_OF_COUNTING = 0x4C };
+    u32 wait = word(0x02E3), digit;
+    c->A = wait;
+    if (!wait) return 0;
+    if (wait != WAIT_OVER) {
+        set_word(0x02E3, wait - 1);
+        return wait != 1;
+    }
+    digit = V(0x05EE) | V(0x05EF) ? 1 : 2;      /* tens, or in the end ones */
+    c->Y = digit;
+    if (!(V(0x05EE) | V(0x05EF) | V(0x05F0))) {
+        sound_3 = END_OF_COUNTING;
+        set_word(0x02E3, 0);
+        set_a(c, 0);
+        return 0;
+    }
+    V(0x069C) = ROM(UpdateObjects_ObjOAMPosTable)[0x1D + digit];
+    while (digit < 3 && --V(0x05EE + digit) >= 0x80) V(0x05EE + digit--) = 9;
+    c->X = V(0x009B);
+    if ((sound_reply(3) & 0x7F) != COUNTING) sound_3 = COUNTING;
+    set_a(c, 1);
+    return 1;
+}
+
 /* ================================================================ glue */
+
+ROUTINE(SMB3_CountDownTimeBonus, RTL, 500)
+{
+    set_nz(c, (u32)count_down_bonus(c));
+    return DONE;
+}
 
 ROUTINE(SMB3_BuildMeterTiles, RTS, 1864) { draw_meter(); return DONE; }
 ROUTINE(SMB3_AddPendingCoins, RTS, 562) { count_coins(); return DONE; }

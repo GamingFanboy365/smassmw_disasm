@@ -1,10 +1,10 @@
 /* Super Mario Bros. 3: what a level does each frame besides the player and the objects.  Most of it is
  * lists that are nearly always empty: this file looks through them, and the generated code moves what is there. */
-#include "smb3.h"
+#include "smb3_objects.h"
 
 #define slot                 V(0x009B)
 #define busy                 V(0x058C)          /* special movements: see PlayerPreUpdate */
-#define flash_time           V(0x1CFB)
+#define palette_flash        V(0x1CFB)
 
 /* Calls `routine` for each entry that is not 0, the last one first. */
 static void run_slots(Cpu *c, u32 list, u32 count, u32 routine)
@@ -15,6 +15,85 @@ static void run_slots(Cpu *c, u32 list, u32 count, u32 routine)
         c->X = count;
         call_near(c, routine);
     }
+    slot = 0;
+}
+
+/* Fireballs, coins, dust, bubbles of the enemies ... */
+static void special_objects(Cpu *c)
+{
+    for (u32 n = 10; n--;) {
+        u32 rest;
+        if (!V(0x1FC8 + n)) continue;
+        slot = (u8)n;
+        c->X = n;
+        rest = c->DB == TABLES ? update_special(c, n) : AT_SMB3_UpdateSpecialObject;
+        if (rest) call_near(c, rest);
+    }
+    slot = 0;
+}
+
+/* ---------------------------------------------------------------- a bubble of air */
+
+static void pop(u32 n) { V(0x1F7C + n) = 0; }
+
+/* Rises until it leaves the water. */
+static void air_bubble(Cpu *c, u32 n)
+{
+    enum { WATERFALL = 0xE0, TILE = 0xC6, LOOK = 0x23, NO_ROOM = 0x80 };
+    const u8 *sway = ROM(UpdateAirBubble_CheckWater_Temp00Table), *places = ROM(UpdateAirBubble_CheckWater_Table);
+    u32 y, x, page, at, block, quarter, left;
+    Sprite *s;
+
+    if (vertical_level) { c->X = n; call_near(c, AT_SMB3_UpdateAirBubble); return; }
+    if (!time_stopped) {
+        V(0x1F7C + n) = (u8)(V(0x1F7C + n) + 1) | 0x80;
+        if (V(0x1F7C + n) & 0x30) set_split_word(0x1F84 + n, 0x1F80 + n, split_word(0x1F84 + n, 0x1F80 + n) - 1);
+    }
+    y = split_word(0x1F84 + n, 0x1F80 + n);
+    scratch(4) = V(0x1F8C + n);
+    page = (u8)(2 * V(0x1F88 + n));
+    scratch(0) = V(0xD8) = ROM(BuildScrollColumn_Temp0DTable)[page];
+    scratch(1) = (u8)(((y + 2) >> 8 & 1) + ROM(GetTileAtObjOffset_Temp01Table)[page]);
+    V(0xD9) = (u8)(scratch(1) + (SECOND_MAP >> 8));
+    scratch(2) = V(0xDA) = 0x7E;
+    at = ((y + 2) & 0xF0) | scratch(4) >> 4;
+    block = wram[word(0) + at];
+    if (wram[word(0xD8) + at]) {
+        V(0xD8) = ROM(GetLevelTileAt_DBTable)[(u8)(2 * tileset)];
+        V(0xD9) = ROM(GetLevelTileVertical_DCTable)[(u8)(2 * tileset)];
+        block = in_rom(0x210000 | word(0xD8))[block];
+    }
+    c->Y = scratch(0) = (u8)(quarter = block >> 6);
+    scratch(1) = (u8)block;
+    if (block < first_floor(quarter)) c->Y = (u8)((blocks_kind << 2) + quarter);
+    if (block >= first_floor(quarter) || block == WATERFALL || block == WATERFALL + 1
+        || ROM(ClassifyTileForWater_Table)[(u8)((blocks_kind << 2) + quarter)] >= block) { pop(n); return; }
+
+    left = sway[V(0x0565) >> 2 & 3];
+    set_word(0, (u32)(s8)left);
+    c->Y = (frame & 3) + slot + (left >= 0x80);
+    at = places[c->Y];
+    if (at >= NO_ROOM) return;
+    c->Y = at;
+    s = sprite_at(at);
+    if (s[0].y != OFF_SCREEN_Y) return;
+    set_word(0xD8, split_word(0x0543, 0x0542));
+    y = (y - word(0xD8)) & 0xFFFF;
+    if (y >= 0xC8) { pop(n); return; }
+    s[0].y = s[1].y = (u8)y;
+    x = split_word(0x1F8C + n, 0x1F88 + n) + word(0) - scroll_x;
+    set_word(0xD8, x);
+    if ((x & 0xFF) >= 0xF8) { pop(n); return; }
+    s[0] = (Sprite){(u8)x, (u8)y, TILE, LOOK};
+    s[1] = (Sprite){(u8)x, (u8)y, TILE + 1, LOOK};
+    V(SPRITE_SIZES + (at >> 2)) = V(SPRITE_SIZES + (at >> 2) + 1) = x >> 8 & 1;
+    c->Y = at >> 2;
+}
+
+static void air_bubbles(Cpu *c)
+{
+    for (u32 n = 4; n--;)
+        if (V(0x1F7C + n)) { slot = (u8)n; air_bubble(c, n); }
     slot = 0;
 }
 
@@ -88,15 +167,15 @@ static void move_colours(Cpu *c)
 
 static u32 update_effects(Cpu *c)
 {
-    if (flash_time) call_near(c, AT_SMB3_UpdatePaletteFlash1CFB);
+    if (palette_flash) call_near(c, AT_SMB3_UpdatePaletteFlash1CFB);
     special_blocks(c);
     run_slots(c, 0x1F9C, 2, AT_SMB3_UpdateBlockEffect);
     water_around_player(c);
-    run_slots(c, 0x1F7C, 4, AT_SMB3_UpdateAirBubble);
+    air_bubbles(c);
     if (V(0x1F90) || V(0x1F91) || V(0x1F92)) call_near(c, AT_SMB3_UpdateWaterSplashes);
     run_slots(c, 0x1FB4, 4, AT_SMB3_UpdateBlockCoin);
     V(0x06B6) = 0;
-    run_slots(c, 0x1FC8, 10, AT_SMB3_UpdateSpecialObject);
+    special_objects(c);
     if (!time_stopped && !V(0x3973)) run_slots(c, 0x1A15, 8, AT_SMB3_UpdateSpawner);
     run_slots(c, 0x1CE1, 2, AT_SMB3_UpdatePlayerProjectile);
     move_colours(c);

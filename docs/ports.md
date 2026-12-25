@@ -322,9 +322,9 @@ arguments, named variables and comments.
 * ***Super Mario World*: the 188 routines that take the most time are done:** the player, the camera, the status bar, most
   sprites and what all sprites share, the rooms of Koopa's kids and Reznor, the vertical blank, the world map, unpacking graphics and
   building a level. Some rare sprites, most of the battle with Bowser, swimming, climbing, the balloon and the goal are still generated.
-* ***Super Mario Bros. 3*: the 89 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
-  bar, what all objects share, the player on the map, unpacking a level and the vertical blank. Each enemy's own code, the level objects, special
-  states of the player and loading new graphics are still generated.
+* ***Super Mario Bros. 3*: the 112 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
+  bar, what all objects share, the player on the map, unpacking a level and the vertical blank, Koopa Troopas, hammer brothers, pipe plants and
+  thrown things. Most enemies' own code, the level objects, special states of the player and loading new graphics are still generated.
 
 | File (`smb1_…`) | What it does |
 |---|---|
@@ -350,7 +350,9 @@ arguments, named variables and comments.
 | `objects.c`, `object_blocks.c`, `object_draw.c`, `effects.c` | the loop over all objects, moving, touching blocks and the player; their sprites; splashes, coins, points |
 | `scroll.c`, `screen.c` | the camera and new columns of the level; the status bar, score and the round window |
 | `long_objects.c` | objects of many sprites: jets of fire, turning platforms, the Koopalings, everything that pulls a tail; magic |
+| `walkers.c`, `shots.c` | Koopa Troopas, hammer brothers, eggs, pipe plants; hammers and other small things that fly |
 | `uploads.c` | the vertical blank: new tiles, colours, sprites and scroll positions for the video chip; buttons, random numbers, sound |
+| `interrupts.c` | the interrupt at a line of the picture, for the status bar and for layers in bands. Its times are approximate, so beside the emulator the generated one runs |
 | `map.c`, `loading.c`, `level.c` | the player and objects on the map; unpacking a level and filling the screen the first time |
 
 | File (`smw_…`) | What it does |
@@ -549,7 +551,7 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   game, the warp and "Game over". Some are different from the console on purpose. The choice of the player has no patterned border, and the
   picture before a world stands in the middle without the game's logo. When the game is over, Birdo is beside the words instead of above them,
   and turned to face them. So nothing has to be squeezed there (`view.move` in `port/gba/mode1.c`). The picture's waves before and after a warp
-  take about 1.7 frames per step without drawing them, so they run at roughly half of full speed.
+  have a scroll position of their own for each line; they reach full speed because these go into the tables in one step (`hdma_waves()` in `port/core/snes.c`).
 * **The main title** says "Super Mario All-Stars Advance" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`), and "Advance" is new, with
   letters drawn for this port in the colours of "Super Mario" (`port/gba/squeeze.c`). The desktop build and the disassembly keep the original title.
 * **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. Of about 9,400 in each region all are identical but one of
@@ -644,6 +646,16 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
 * **Readable C made *Super Mario Bros. 2* playable:** it cut the game code from 123% of a frame to 24% (USA, `python3 -m tools.port.gba usa smb2-level`).
 * **And *World* nearly so:** its game code and hardware layer went from 175% of a frame to 72% on average (`python3 -m tools.port.gba usa smw-short`).
   Half of the frames need 64% or less, plus 25% for the picture. No level is slower than full speed on average, but 14 rooms, nearly all of bosses, leave out some pictures. A level takes a moment to load.
-* ***Super Mario Bros. 3* too:** World 1-1 went from 40% of full speed to 92%. Half of the frames need 64% or less, plus 24% for the
-  picture (`python3 -m tools.port.gba usa smb3-level`). Later levels with many objects need more, and loading a level takes a moment.
+* ***Super Mario Bros. 3* took the most work.** Each level was timed for 600 frames with random buttons
+  (`python3 -m tools.port.gba_levels usa smb3 --view --slowest 15`), with one picture for every three frames, the fewest that are ever shown:
+
+  | | USA, before | USA, now | Europe, before | Europe, now |
+  |---|---:|---:|---:|---:|
+  | average of all levels | 77% | 71% | 79% | 72% |
+  | slowest level | 112% | 89% | 106% | 92% |
+  | levels above 100% | 5 | 0 | 8 | 0 |
+  | single frames above 100% | 5.0% | 0.9% | 6.2% | 1.1% |
+
+  These are parts of a sixtieth of a second, of which the European game needs only 50. One level is left out: `2497EE` crashes on the console, too.
+  Loading a level takes a moment.
 * **Work RAM** is in the GBA's large, slow memory (253 of 256 KB used). The fast 32 KB hold the hardware and picture layer and are nearly full.

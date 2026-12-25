@@ -27,12 +27,56 @@ enum { NO_OBJECT = 0, APPEARS = 1, NORMAL = 2, STUNNED = 3, HELD = 4, KICKED = 5
 #define split_level          V(0x058B)          /* the lower part of the screen does not scroll */
 
 #define object_block         smb3_object_block
+#define move_x               smb3_move_x
+#define move_y               smb3_move_y
+#define move_and_fall        smb3_move_and_fall
+#define stand_on_floor       smb3_stand_on_floor
+#define touch_level_blocks   smb3_touch_level_blocks
 #define hide_columns         smb3_hide_columns
 #define hide_rows_of         smb3_hide_rows_of
+#define hide_parts           smb3_hide_parts
+#define place_on_screen      smb3_place_on_screen
+#define player_side          smb3_player_side
+#define player_height        smb3_player_height
+#define delete_if_far        smb3_delete_if_far
+#define turn_others          smb3_turn_others
+#define meet_player          smb3_meet_player
+#define meet_block_and_player smb3_meet_block_and_player
+#define draw_wide            smb3_draw_wide
+#define draw_simple          smb3_draw_simple
+#define draw_with_top        smb3_draw_with_top
+#define find_sprites         smb3_find_sprites
+#define move_special_x       smb3_move_special_x
+#define move_special_y       smb3_move_special_y
+#define update_special       smb3_update_special
+#define TABLES               (AT_SMB3_UpdateObjects_ObjOAMPosTable & 0xFF0000)      /* their data bank */
 
 /* smb3_object_blocks.c */
 u32 object_block(Cpu *c, u32 n, u32 point);
+void move_x(Cpu *c, u32 n);
+void move_y(Cpu *c, u32 n);
+void move_and_fall(Cpu *c, u32 n);
+void stand_on_floor(Cpu *c, u32 n);
+void touch_level_blocks(Cpu *c, u32 n);
 /* smb3_objects.c */
 void hide_columns(Cpu *c, u32 n, u32 columns);
 void hide_rows_of(Cpu *c, u32 n, u32 rows);
+void hide_parts(Cpu *c, u32 n);                 /* both, with the size of its kind */
+void place_on_screen(u32 n);
+u32 player_side(Cpu *c, u32 n);                 /* 1: the player is at the left; $0F: how far */
+u32 player_height(Cpu *c, u32 n);               /* 1: the player is above; $0F: how far */
+void delete_if_far(Cpu *c, u32 n);
+void turn_others(Cpu *c, u32 n);
+void meet_player(Cpu *c, u32 n);                /* touches, jumps on, is kicked ... */
+void meet_block_and_player(Cpu *c, u32 n);
+/* smb3_object_draw.c */
+void draw_wide(Cpu *c, u32 n);
+void draw_simple(Cpu *c, u32 n, u32 above, int alike);
+void draw_with_top(Cpu *c, u32 n);
+/* smb3_long_objects.c */
+u32 find_sprites(Cpu *c, u32 n);
+void move_special_x(Cpu *c, u32 n);
+void move_special_y(Cpu *c, u32 n);
+/* smb3_shots.c */
+u32 update_special(Cpu *c, u32 n);              /* DONE, or the rest of it */
 #endif

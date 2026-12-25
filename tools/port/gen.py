@@ -125,6 +125,13 @@ def idle_turn(p, insns):
     return 0
 
 
+def waits_for_gap(p, insns):
+    """Whether a loop at p only waits for the end of the line's dots: BIT $4212 / BVC back."""
+    i = insns[p]
+    j = insns.get(p + i.size)
+    return i.mnem == "BIT" and i.mode == "abs" and i.operand == 0x4212 and j and j.mnem == "BVC" and j.target == p
+
+
 def page_cross(i):
     """Reads through an 8-bit index take 6 cycles more across a page."""
     if not i.x or i.mnem in WRITE or i.mnem in RMW:
@@ -566,6 +573,8 @@ def main():
                 o.append("L%X:;" % snes(i))
             if p in checks[h]:
                 o.append("YIELD(%d)" % snes(i))
+            if waits_for_gap(p, insns):
+                o.append("skip_turns(c,%d,%d);" % (cycles(i), cycles(i) + cycles(insns[p + i.size]) + 6))
             pend += cycles(i)
             uses = 1 if i.mnem in XY else 2 if i.mnem in M_USERS else 0
             if i.mode in ("absx", "absy", "dpindy"):

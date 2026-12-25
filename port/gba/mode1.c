@@ -51,7 +51,7 @@ static int new_colours;
 static struct Made { u32 mark; struct Effects still; } made[2];
 static u32 plan_number;                 /* goes up when the plans change */
 
-struct LineTable *next_table(void)
+COLD struct LineTable *next_table(void)
 {
     next = next == line_tables ? line_tables + 1 : line_tables;
     made[next - line_tables].mark = 0;
@@ -437,12 +437,33 @@ COLD static u32 mark_lines(void)
     for (u32 k = 0; k < sizeof view / 4; k++) ADD(v[k]);
     for (u32 k = 0; k < sizeof also / 4; k++) ADD(also[k]);
     for (u32 k = 0; ; k++) {
-        ADD(kept[k].windows);
-        ADD(kept[k].fixed | (u32)kept[k].set << 16 | (u32)kept_from[k] << 24);
+        if (!k || kept[k].windows != kept[k - 1].windows || kept[k].fixed != kept[k - 1].fixed || kept[k].set != kept[k - 1].set) {
+            ADD(kept[k].windows);
+            ADD(kept[k].fixed | (u32)kept[k].set << 16 | (u32)kept_from[k] << 24);
+        }
         if (kept_from[k + 1] >= 224) break;
     }
 #undef ADD
     return mark | 1;
+}
+
+/* Lines from `from` to `to` whose layers `waves` have another horizontal position than the first: it goes into the tables. */
+ALONE static void wave_lines(int from, int to, const LineRegs *first, u32 waves, const u32 *control, const Plan *p)
+{
+    const u8 *k = kept_at + console_row(from);
+    struct Line *line = next->line + from;
+    for (int y = from; y < to; y++, line++) {
+        const LineRegs *l = &kept[*k++];
+        for (u32 bg = 0; bg < 3; bg++) {
+            if (!(waves >> bg & 1) || l->h[bg] == first->h[bg]) continue;
+            u32 n = layers.back[bg], f = layers.front[bg], h = l->h[bg];
+            u32 left = (h + (u32)view.left) & 0x1ff;
+            line->scroll[n] = (line->scroll[n] & 0xffff0000) | left;
+            if (f < 4) line->scroll[f] = line->scroll[n];
+            else if (seen[bg] == 3 && (h ^ first->h[bg]) >> 7 & 7)
+                line->control[n] = (u16)(control[n] | p->depth[bg][kinds_in_row((int)bg, map_row((int)bg, (u32)console_row(y) + 1 + l->v[bg]), h) != 1]);
+        }
+    }
 }
 
 /* Makes the tables for all lines.  Returns 0 if they need struct Effects, but `wide` isn't set. */
@@ -466,6 +487,7 @@ ALONE static int lines(void)
         int row = console_row(y), until[3] = {y, y, y}, next_y, skips = view.rows && !blocky;
         stop = y < view.high_rows ? view.high_rows : ROWS - view.low_rows;
         if (y >= stop) stop = ROWS;
+        const int limit = stop;
         if (view.rows && blocky) for (int n = y + 1; n < stop; n++) if (view.rows[n] != row + n - y) stop = n;
         if (view.box_text) stop = until_box(y, stop);
         const LineRegs *l = line_regs(row), *bar = 0;
@@ -478,6 +500,16 @@ ALONE static int lines(void)
             q = &plans[bar->set];
             if (stop > view.bar_rows) stop = view.bar_rows;
             if (stop > place_from[bar->place + 1] - view.bar_from) stop = place_from[bar->place + 1] - view.bar_from;
+        }
+        /* A few lines at a time that only have another horizontal position belong to the same group: waves. */
+        u32 waves = 0;
+        enum { FEW = 4 };
+        if (stop - y <= FEW && !skips && !blocky && !bar && !affine) while (stop < limit) {
+            const LineRegs *o = line_regs(row + stop - y);
+            if (place_from[o->place + 1] - place_from[o->place] > FEW || o->set != l->set || o->v[0] != l->v[0] || o->v[1] != l->v[1] || o->v[2] != l->v[2]) break;
+            waves |= (u32)(o->h[0] != l->h[0]) | (u32)(o->h[1] != l->h[1]) << 1 | (u32)(o->h[2] != l->h[2]) << 2;
+            stop = place_from[o->place + 1] - row + y;
+            if (stop > limit) stop = limit;
         }
         if (affine) now.control[2] = (u16)affine_control(l->set);
         /* The layers: a new row of tiles begins at another line in each of them. */
@@ -525,7 +557,11 @@ ALONE static int lines(void)
                 }
                 continue;
             }
-            if (!blocky) { fill(next->line + a, &now, next_y - a); continue; }
+            if (!blocky) {
+                fill(next->line + a, &now, next_y - a);
+                if (waves) wave_lines(a, next_y, l, waves & layers.used, control, p);
+                continue;
+            }
             for (int k = a; k < next_y; k++) {      /* the same row again in each line */
                 next->line[k] = now;
                 for (u32 n = 0; n < 4; n++)
@@ -676,7 +712,7 @@ static void send(int channel)
 }
 
 /* Sends one table, one line of it after each line of the picture. */
-void every_line(int channel, const void *from, u32 to, int words)
+COLD void every_line(int channel, const void *from, u32 to, int words)
 {
     sent[channel].to = to;
     sent[channel].words = words;
@@ -684,7 +720,7 @@ void every_line(int channel, const void *from, u32 to, int words)
     send(channel);
 }
 
-void stop_lines(void)
+COLD void stop_lines(void)
 {
     for (int n = 0; n < 4; n++) if (n != 2) { sent[n].from = 0; REG16(0xba + n * 12) = 0; }     /* 2 is for sound */
 }

@@ -27,7 +27,7 @@ static u32 move(Cpu *c, u32 o)
     return whole + carry;
 }
 
-static void move_x(Cpu *c, u32 n)
+void move_x(Cpu *c, u32 n)
 {
     move(c, OBJECT(n));
     c->Y = vertical_level;
@@ -36,7 +36,7 @@ static void move_x(Cpu *c, u32 n)
     if (!(ROM(ObjReadCollisionTiles_Table)[n] & 8)) object_x_page(OBJECT(n)) = 0;
 }
 
-static void move_y(Cpu *c, u32 n)
+void move_y(Cpu *c, u32 n)
 {
     move(c, OBJECT(n) + 0x12);
     c->X = this_slot;
@@ -58,37 +58,44 @@ u32 object_block(Cpu *c, u32 n, u32 point)
     u32 y, x, page, screen, at, block;
 
     c->Y = point;
-    if (vertical_level) {
-        c->X = n;
-        call_far(c, AT_SMB3_GetTileAtObjOffset);
-        return V(0xB3);
-    }
     y = object_y(OBJECT(n)) + offset[0];
-    if (split_level && (u8)(y - V(0x0543)) >= 0xA0) {
-        at_point_y = (u8)(y - V(0x0543) - 0x10) & 0xF0;
-        touches(n) |= 0x80;
-        page = 1;
-        x = 0;
+    if (vertical_level) {
+        scratch(2) = at_point_y = y & 0xF0;
+        at_point_y_page = (u8)(page = (object_y_page(OBJECT(n)) + (y >> 8)) & 0xFF);
+        if (page >= 16) return no_block(c);
+        at_point_x_page = object_x_page(OBJECT(n));
+        at_point_x = object_x(OBJECT(n)) + offset[1];
+        set_word(0, (page + (LEVEL_MAP >> 8)) << 8 | at_point_y | at_point_x >> 4);
+        c->A = word(0) + SECOND_MAP;
+        set_word(0xD8, c->A);
+        at = c->Y = 0;
     } else {
-        at_point_y = y & 0xF0;
-        page = object_y_page(OBJECT(n)) + (y >> 8);
-        x = page >> 8;                          /* a carry that is left over */
-        page &= 0xFF;
+        if (split_level && (u8)(y - V(0x0543)) >= 0xA0) {
+            at_point_y = (u8)(y - V(0x0543) - 0x10) & 0xF0;
+            touches(n) |= 0x80;
+            page = 1;
+            x = 0;
+        } else {
+            at_point_y = y & 0xF0;
+            page = object_y_page(OBJECT(n)) + (y >> 8);
+            x = page >> 8;                      /* a carry that is left over */
+            page &= 0xFF;
+        }
+        at_point_y_page = (u8)page;
+        if (page > 1 || (page == 1 && at_point_y >= 0xB0)) return no_block(c);
+        x += object_x_place(OBJECT(n)) + offset[1];
+        scratch(2) = (u8)page;
+        at_point_x = (u8)x;
+        at_point_x_page = (u8)(x >> 8);
+        if (at_point_x_page >= 16) return no_block(c);
+        screen = 2 * at_point_x_page;
+        scratch(0) = ROM(BuildScrollColumn_Temp0DTable)[screen];
+        scratch(1) = (u8)(ROM(GetTileAtObjOffset_Temp01Table)[screen] + page);
+        V(0xD8) = ROM(GetLevelTileAt_D8Table)[screen];
+        V(0xD9) = (u8)(ROM(GetLevelTileAt_D9Table)[screen] + page);
+        at = c->Y = at_point_x >> 4 | at_point_y;
     }
-    at_point_y_page = (u8)page;
-    if (page > 1 || (page == 1 && at_point_y >= 0xB0)) return no_block(c);
-    x += object_x_place(OBJECT(n)) + offset[1];
-    scratch(2) = (u8)page;
-    at_point_x = (u8)x;
-    at_point_x_page = (u8)(x >> 8);
-    if (at_point_x_page >= 16) return no_block(c);
-    screen = 2 * at_point_x_page;
-    scratch(0) = ROM(BuildScrollColumn_Temp0DTable)[screen];
-    scratch(1) = (u8)(ROM(GetTileAtObjOffset_Temp01Table)[screen] + page);
-    V(0xD8) = ROM(GetLevelTileAt_D8Table)[screen];
-    V(0xD9) = (u8)(ROM(GetLevelTileAt_D9Table)[screen] + page);
     scratch(2) = V(0xDA) = 0x7E;
-    at = c->Y = at_point_x >> 4 | at_point_y;
     block = wram[word(0) + at];
     if (wram[word(0xD8) + at]) {
         c->Y = block;
@@ -177,9 +184,33 @@ static u32 touch_blocks(Cpu *c, u32 n, u32 near)
     return DONE;
 }
 
+void touch_level_blocks(Cpu *c, u32 n)
+{
+    u32 rest = touch_blocks(c, n, 4);
+    c->X = n;
+    if (rest) call_far(c, rest);
+}
+
+/* The carry is needed by one of the callers. */
+void stand_on_floor(Cpu *c, u32 n)
+{
+    u32 o = OBJECT(n), y;
+    if (touches(n) & 0x80) {                    /* on the part of the screen that does not scroll */
+        y = ((u8)(object_y(o) - V(0x0543)) & 0xF0) + 1u + V(0x0543);
+        object_y_page(o) = (u8)(y >> 8);
+        c->CF = 0;
+    } else {
+        y = (object_y(o) & 0xF0u) + V(0x06B3);
+        c->CF = y >> 8;
+    }
+    object_y(o) = (u8)y;
+    object_y_speed(o) = 0;
+    set_a(c, 0);
+}
+
 /* ---------------------------------------------------------------- falling */
 
-static void move_and_fall(Cpu *c, u32 n)
+void move_and_fall(Cpu *c, u32 n)
 {
 #ifdef AT_SMB3_ObjMoveWithGravity_ObjYSpeedTable
     const u8 *speeds = ROM(ObjMoveWithGravity_ObjYSpeedTable);
@@ -191,7 +222,7 @@ static void move_and_fall(Cpu *c, u32 n)
     move_x(c, n);
     object_x_speed(o) = (u8)speed;
     move_y(c, n);
-    call_far(c, AT_SMB3_ObjTileCollision4);
+    touch_level_blocks(c, n);
     c->Y = in_water(n);
     v = object_y_speed(o);
     if (v >= 0x80 && c->Y && v < 0xE8) v = 0xE8;
@@ -215,7 +246,6 @@ ROUTINE(SMB3_ObjMoveWithGravity, RTL, 2392) { move_and_fall(c, c->X); return DON
 
 ROUTINE(SMB3_GetTileAtObjOffset, RTL, 1510)
 {
-    if (vertical_level) return GENERATED;
     object_block(c, c->X, c->Y);
     return DONE;
 }
@@ -223,3 +253,4 @@ ROUTINE(SMB3_GetTileAtObjOffset, RTL, 1510)
 ROUTINE(SMB3_ObjReadCollisionTiles, RTL, 6597) { look_around(c, c->X); return DONE; }
 ROUTINE(SMB3_ObjTileCollision4, RTL, 7335) { return touch_blocks(c, c->X, 4); }
 ROUTINE(SMB3_ObjTileCollisionFF, RTL, 7662) { return touch_blocks(c, c->X, 0xFF); }
+ROUTINE(SMB3_ObjAlignToFloor, RTL, 260) { stand_on_floor(c, c->X); return DONE; }

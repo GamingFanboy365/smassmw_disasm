@@ -37,6 +37,19 @@ u32 sound_reply(u32 port);
  * ($2115: $80). */
 void to_picture_memory(const u8 *from, u32 bytes);
 
+/* For an interrupt at a line of the picture.  Waits for the gap after the dots of this line, where the games change what
+ * the next lines look like. */
+void wait_for_gap(Cpu *c);
+/* The next line looks as the registers say now; and then waits for the gap after that one. */
+void next_gap(Cpu *c);
+/* When the port runs beside an emulator, an interrupt has to take the original's time to the cycle: then the generated
+ * code runs. */
+#ifdef PORT_GBA
+#define beside_emulator() 0
+#else
+int beside_emulator(void);
+#endif
+
 enum { DONE = 0, GENERATED = 1 };
 
 /* Variables in work RAM: V(0x0754) is a byte, W(0x1032) two bytes, low one first. */
