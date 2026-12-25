@@ -124,15 +124,20 @@ static void rectangle(struct Pen *p, u32 kind)
 }
 
 /* A row of one block, and below it rows of another one. */
-static void ground(struct Pen *p, u32 top, u32 body, u32 tile_time, u32 row_time)
+static void ground_of(struct Pen *p, u32 top, u32 body, u32 columns, u32 rows, u32 tile_time, u32 row_time)
 {
     u32 x, y;
     begin_rows(p);
-    for (x = width() + 1; x--; ) draw(p, top);
+    for (x = columns; x--; ) draw(p, top);
     next_row(p);
-    for (y = height(); y--; next_row(p))
-        for (x = width() + 1; x--; ) draw(p, body);
-    p->time += (height() + 1) * ((width() + 1) * tile_time + row_time) + 60;
+    for (y = rows - 1; y--; next_row(p))
+        for (x = columns; x--; ) draw(p, body);
+    p->time += rows * (columns * tile_time + row_time) + 60;
+}
+
+static void ground(struct Pen *p, u32 top, u32 body, u32 tile_time, u32 row_time)
+{
+    ground_of(p, top, body, width() + 1, height() + 1, tile_time, row_time);
 }
 
 /* Objects 24 to 27 and 34 to 47. */
@@ -151,6 +156,84 @@ static void grass(struct Pen *p)
     p->time += 206;
     scratch(0) = (u8)width();
     scratch(2) = 0xFF;
+}
+
+/* Object 61 of the ghost houses' tileset: the same of two other blocks. */
+static void boards(struct Pen *p)
+{
+    ground(p, 0x15D, 0x153, 52, 78);
+    p->time += 216;
+    scratch(0) = (u8)width();
+    scratch(1) = 0xFF;
+}
+
+/* Objects 53 and 54 of that tileset: a rectangle of one block from a table; the second one is of the blocks from 256 on. */
+static void plain_rectangle(struct Pen *p, u32 kind)
+{
+    u32 block = TABLE(ObjFillRectTileECC6_Table)[kind] | (kind == 1 ? 0x100 : 0), x, y;
+    begin_rows(p);
+    p->time += 216;
+    for (y = height() + 1; y--; ) {
+        for (x = width() + 1; x--; ) {
+            put(p, block);
+            step_right(p);
+            p->time += 32 + (kind == 1 ? 152 : 6) + 40 + 46 + 38 + 24 + 16 + 6;
+        }
+        next_row(p);
+        p->time += 24 + 24 + 38 + 16;
+    }
+    p->time += 42 - 6;
+    scratch(0) = scratch(2) = (u8)width();
+    scratch(1) = 0xFF;
+}
+
+/* Object 33: the same, three rows high and up to 256 blocks long. */
+static void long_grass(struct Pen *p)
+{
+    ground_of(p, 0x100, 0x03F, object_size + 1, 3, 68, 78);
+    p->time += 150;
+    scratch(0) = object_size;
+    scratch(2) = 0xFF;
+}
+
+/* Extended objects 130 and 131: a picture of blocks from a table, the bushes.  Block 37 of the table leaves what is there;
+ * blocks from 84 on join what is there, if that is not block 37: one of two other blocks instead. */
+static void picture(struct Pen *p, const u8 *blocks, u32 columns, u32 rows)
+{
+    enum { NOTHING = 0x25, JOINS = 0x54, EDGE = 0x49 };
+    u32 x, y;
+    begin_rows(p);
+    p->time += 120;
+    for (y = 0; y < rows; y++) {
+        p->time += 48;
+        for (x = 0; x < columns; x++) {
+            u32 block = *blocks++;
+            u8 *there = under(p);
+            there[0x10000] = 0;
+            p->time += 152 + 40 + 46 + 24 + 32 + 52 + 16 + 6;
+            if (block == NOTHING) p->time += 24;
+            else {
+                p->time += 6 + 32 + 6;
+                if (block >= JOINS) {
+                    p->time += 32 + 48 + 32;
+                    if (*there != NOTHING) {
+                        p->time += 32 + 38;
+                        block += *there == EDGE ? 1 : 2;
+                        if (*there != EDGE) p->time += 38 - 6;
+                    }
+                } else if (block >= EDGE) p->time += 32;
+                *there = (u8)block;
+                p->time += 24 + 24 + 48;
+            }
+            scratch(0x0F) = (u8)block;
+            step_right(p);
+        }
+        next_row(p);
+        p->time += 38 + 16;
+    }
+    p->time += 42 - 6;
+    scratch(0) = (u8)(columns - 1);
+    scratch(1) = scratch(2) = 0xFF;
 }
 
 /* What is already there changes the end of a ledge: a block of the list `there` becomes the one from `instead`. */
@@ -258,14 +341,14 @@ static void rock_side(struct Pen *p)
     scratch(0) = 0;
 }
 /* Object 54: a rectangle with borders. */
-static void framed_rectangle(struct Pen *p)
+static void framed_rectangle(struct Pen *p, const u8 *left, const u8 *middle, const u8 *right)
 {
     u32 row = 0, y = height();
     begin_rows(p);
     for (;;) {
-        draw(p, TABLE(ObjTS3_36_RowLoop_Table)[row] | 0x100);
-        for (u32 x = width() ? width() : 0x100; --x; ) draw(p, TABLE(ObjTS3_36_NextTile_Table)[row] | 0x100);
-        put(p, TABLE(ObjTS3_36_NextTile_Table_2)[row] | 0x100);
+        draw(p, left[row] | 0x100);
+        for (u32 x = width() ? width() : 0x100; --x; ) draw(p, middle[row] | 0x100);
+        put(p, right[row] | 0x100);
         next_row(p);
         p->time += 112 + (width() ? width() : 0x100) * 100 - 46 + 40 + 70;
         if (!y--) break;
@@ -286,12 +369,22 @@ static int draw_object(struct Pen *p, u32 routine, u32 kind)
     case AT_SMW_ObjFillRectangle: rectangle(p, kind); return 1;
     case AT_SMW_ObjFillTopAndBody: ground_by_table(p, kind); return 1;
     case AT_SMW_Obj_14: grass(p); return 1;
+    case AT_SMW_Obj_21: long_grass(p); return 1;
+    case AT_SMW_ObjTS4_3D: boards(p); return 1;
+    case AT_SMW_ObjTS4_35: p->time += 58; plain_rectangle(p, (kind - 0x34) & 0xff); return 1;
+    case AT_SMW_ExtObj_82: picture(p, TABLE(ExtObj_82_Table), 9, 5); return 1;
+    case AT_SMW_ExtObj_83: picture(p, TABLE(ExtObj_83_Table), 6, 4); return 1;
     case AT_SMW_Obj_13: ledge_side(p, width()); return 1;
     case AT_SMW_Obj_3F: row_with_ends(p); return 1;
     case AT_SMW_ObjTS3_3F: rock(p); return 1;
     case AT_SMW_ObjTS3_3D: rock_above(p); return 1;
     case AT_SMW_ObjTS3_3E: rock_side(p); return 1;
-    case AT_SMW_ObjTS3_36: framed_rectangle(p); return 1;
+    case AT_SMW_ObjTS3_36:
+        framed_rectangle(p, TABLE(ObjTS3_36_RowLoop_Table), TABLE(ObjTS3_36_NextTile_Table), TABLE(ObjTS3_36_NextTile_Table_2));
+        return 1;
+    case AT_SMW_ObjTS1_3C:
+        framed_rectangle(p, TABLE(ObjTS1_3C_RowLoop_Table), TABLE(ObjTS1_3C_NextTile_Table), TABLE(ObjTS1_3C_NextTile_Table_2));
+        return 1;
     }
     return 0;
 }
@@ -402,9 +495,15 @@ static u32 one_object(Cpu *c, u32 routine)
 ROUTINE(SMW_ObjFillRectangle, RTS, 0) { return one_object(c, AT_SMW_ObjFillRectangle); }
 ROUTINE(SMW_ObjFillTopAndBody, RTS, 0) { return one_object(c, AT_SMW_ObjFillTopAndBody); }
 ROUTINE(SMW_Obj_14, RTS, 0) { return one_object(c, AT_SMW_Obj_14); }
+ROUTINE(SMW_Obj_21, RTS, 0) { return one_object(c, AT_SMW_Obj_21); }
+ROUTINE(SMW_ExtObj_82, RTS, 0) { return one_object(c, AT_SMW_ExtObj_82); }
+ROUTINE(SMW_ExtObj_83, RTS, 0) { return one_object(c, AT_SMW_ExtObj_83); }
+ROUTINE(SMW_ObjTS4_3D, RTS, 0) { return one_object(c, AT_SMW_ObjTS4_3D); }
+ROUTINE(SMW_ObjTS4_35, RTS, 0) { return one_object(c, AT_SMW_ObjTS4_35); }
 ROUTINE(SMW_Obj_13, RTS, 0) { return one_object(c, AT_SMW_Obj_13); }
 ROUTINE(SMW_Obj_3F, RTS, 0) { return one_object(c, AT_SMW_Obj_3F); }
 ROUTINE(SMW_ObjTS3_3F, RTS, 0) { return one_object(c, AT_SMW_ObjTS3_3F); }
 ROUTINE(SMW_ObjTS3_3D, RTS, 0) { return one_object(c, AT_SMW_ObjTS3_3D); }
 ROUTINE(SMW_ObjTS3_3E, RTS, 0) { return one_object(c, AT_SMW_ObjTS3_3E); }
+ROUTINE(SMW_ObjTS1_3C, RTS, 0) { return one_object(c, AT_SMW_ObjTS1_3C); }
 ROUTINE(SMW_ObjTS3_36, RTS, 0) { return one_object(c, AT_SMW_ObjTS3_36); }
