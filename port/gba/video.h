@@ -165,6 +165,7 @@ extern struct Layers {
     u8 used, split;         /* the console's layers that are in use, that are in two halves */
 } layers;
 void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle);
+u32 layers_to_split(u32 used, const int *both);
 int layers_before_circle(u32 set);
 int mostly_water(void);
 extern int plan_faults;                 /* how many things can't get the place they should have */

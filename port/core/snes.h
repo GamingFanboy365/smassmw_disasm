@@ -29,6 +29,8 @@ void ppu_latch_counters(u32 dot, u32 line);
 #ifdef PORT_GBA                    /* many at once, port/gba/video.c */
 void ppu_render_lines(int first, int last);
 int ppu_scroll_lines(u32 n, const u8 *from, u32 row, u32 count);       /* only on the GBA */
+u32 ppu_colour_after(u32 values);              /* the same: the fixed colour after up to four writes to $2132, the last one lowest */
+int ppu_new_colour(u32 colour, int set);       /* the same: sets it, or only tells whether it is new */
 void ppu_dma_vram(const u8 *src, u32 bytes);   /* alternating writes to $2118/$2119 with $2115 = $80 */
 void ppu_dma_oam(const u8 *src, u32 bytes);    /* writes to $2104 */
 void ppu_dma_cgram(const u8 *src, u32 bytes);  /* writes to $2122 */

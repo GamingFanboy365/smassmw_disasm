@@ -31,7 +31,7 @@ static void hide_all_sprites(void)
 }
 
 /* The chip wants the size bits of four sprites in one byte. */
-static void pack_sprite_sizes(void)
+void smb2_pack_sprite_sizes(void)
 {
     const u8 *size = &wram[SPRITE_SIZES];
     for (u32 n = 0; n < 32; n++, size += 4)
@@ -368,7 +368,7 @@ ROUTINE(SMB2_HideAllSprites, RTL, 11000)
 
 ROUTINE(SMB2_BuildOAMHighTable, RTS, 9000)
 {
-    pack_sprite_sizes();
+    smb2_pack_sprite_sizes();
     return DONE;
 }
 

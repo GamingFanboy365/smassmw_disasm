@@ -3,7 +3,7 @@
  *
  * All of this happens while no line is drawn, so the registers can be written in one go. */
 #include "smb3.h"
-#include "../core/snes.h"
+#include "uploads.h"
 
 #define TWO(a)               word(a)
 #define picture_kind         V(0x0100)          /* which of the vertical blanks below */
@@ -13,32 +13,11 @@
 
 static u32 taken;                               /* time: 8 for each byte sent, and what is around that */
 
-/* Memory by its address in the console, for the places that the game copies from. */
-static const u8 *source(u32 bank, u32 a)
-{
-    if ((bank & 0xfe) == 0x7e) return wram + ((bank & 1) << 16 | a);
-    return a & 0x8000 ? in_rom(bank << 16 | a) : wram + a;
-}
-
-/* Registers that only keep their value, and those that take two bytes, one after the other. */
-static void keep(u32 n, u32 v) { if (ppu.reg[n] != v) ppu_write(n, v); }
-static void write_twice(u32 n, u32 v) { ppu_write(n, v & 255); ppu_write(n, v >> 8 & 255); }
-
 /* ---------------------------------------------------------------- picture memory */
-enum { NEXT = 0x80, NEXT_ROW = 0x81 };          /* where the word after this one goes */
-
 static void copy_tiles(u32 step, u32 to, const u8 *from, u32 bytes)
 {
-    keep(0x15, step);
-    ppu_write(0x16, to & 255);
-    ppu_write(0x17, to >> 8 & 255);
+    chip_tiles(step, to, from, bytes);
     taken += 120 + 8 * bytes;
-    if (step == NEXT) { to_picture_memory(from, bytes); return; }
-#ifdef PORT_GBA
-    ppu_dma_vram_down(from, bytes);
-#else
-    for (u32 k = 0; k < bytes; k++) mem_write(0x2118 + (k & 1), from[k]);
-#endif
 }
 
 /* The player and what is carried: twice six pieces of two tiles each. */
@@ -91,12 +70,7 @@ static void upload_moving_tiles(void)
 static void upload_colours(void)
 {
     if (!V(0x1500)) return;
-    ppu_write(0x21, 0);
-#ifdef PORT_GBA
-    ppu_dma_cgram(&V(0x1300), 0x200);
-#else
-    for (u32 k = 0; k < 0x200; k++) ppu_write(0x22, V(0x1300 + k));
-#endif
+    chip_colours(0x1300);
     taken += 260 + 8 * 0x200;
     V(0x1500) = 0;
 }
@@ -110,13 +84,7 @@ static void upload_sprites(void)
         u32 v = each[k], b1 = v >> 8 & 255, b2 = v >> 16 & 255, b3 = v >> 24;
         V(SPRITE_BITS + k) = (u8)(v | b1 << 2 | b2 << 4 | b3 << 6);
     }
-    ppu_write(2, 0);
-    ppu_write(3, 0);
-#ifdef PORT_GBA
-    ppu_dma_oam(&V(SPRITES), 0x220);
-#else
-    for (u32 k = 0; k < 0x220; k++) ppu_write(4, V(SPRITES + k));
-#endif
+    chip_sprites(SPRITES);
 }
 
 /* Things that rarely happen: the battle game, a picture from a list of its own, and the title's third layer. */
@@ -365,54 +333,6 @@ static void next_random_numbers(void)
     }
 }
 
-/* The sound program answers with what it got.  An order stays until it has, or for three frames. */
-static int answered(u32 port, u32 mask)
-{
-    if (port) cpu.cyc += 260;                   /* the time between two questions */
-    if ((sound_reply(port) & mask) == V(0x1204 + port)) return 1;
-    return ++V(0x120A + port) >= 3;
-}
-
-static void send_sounds(void)
-{
-    u32 v = sound_0;
-    if (v || answered(0, 255)) {
-        mem_write(0x2140, v);
-        V(0x1204) = (u8)v;
-        V(0x120A) = 0;
-    }
-    v = sound_1;
-    if (v || answered(1, 0x0F)) {
-        mem_write(0x2141, v);
-        V(0x1205) = v & 0x0F;
-        V(0x120B) = 0;
-    }
-    v = music;
-    if (v) {
-        V(0x120C) = 4;
-        mem_write(0x2142, v);
-        if (v < 0xF0) V(0x1206) = (u8)v;
-    } else if (cpu.cyc += 260, sound_reply(2) == V(0x1206) && !--V(0x120C)) {
-        V(0x120C) = 1;
-        mem_write(0x2142, 0);
-    }
-    v = sound_3;
-    if (!v) {
-        if (answered(3, 0x7F)) {
-            mem_write(0x2143, 0);
-            V(0x1207) = V(0x120D) = 0;
-        }
-    } else {
-        V(0x1207) = (u8)v;
-        if (v == 1 || v == 5 || v == 6 || v == 0x4A) {          /* can follow itself: bit 7 changes each time */
-            mem_write(0x2143, v | V(0x120F));
-            V(0x120F) ^= 0x80;
-            V(0x120D) = 0;
-        } else mem_write(0x2143, v);
-    }
-    sound_0 = sound_1 = music = sound_3 = 0;
-}
-
 /* ---------------------------------------------------------------- the interrupt */
 /* The next interrupt comes at this line: above the status bar, or where the picture is cut before. */
 static void interrupt_at(u32 y)
@@ -479,4 +399,4 @@ ROUTINE(SMB3_NMI, RTL, 0)
     return AT_SMB3_NMI_SoundAndReturn;          /* the sound program needs the time until then for its answer */
 }
 
-ROUTINE(SMB3_UpdateSoundPorts, RTL, 500) { send_sounds(); return DONE; }
+ROUTINE(SMB3_UpdateSoundPorts, RTL, 500) { send_sounds(0x1200); return DONE; }

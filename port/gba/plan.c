@@ -225,6 +225,17 @@ static void make_plan(Plan *p, const RegSet *r)
     }
 }
 
+/* The layers that get two of the GBA's: with and without priority.  both: in how many rows one has both. */
+u32 layers_to_split(u32 used, const int *both)
+{
+    u32 split = layers.split;
+    if (affine) return 0;               /* with mode 7 there are only two other layers */
+    if (used != 7) return used;
+    int now = !(split & (split - 1)) && split ? __builtin_ctz(split) : 2;       /* there is room for one */
+    for (int bg = 0; bg < 3; bg++) if (both[bg] * (bg ? 2 : 3) > both[now] * (now ? 2 : 3)) now = bg;
+    return 1u << now;
+}
+
 /* sprites: which of the console's four sprite priorities the picture has.  seen: which kinds of tiles each layer
  * shows, 1 with and 2 without priority.  both: in how many rows it has both.  middle: the most important set. */
 COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
@@ -238,13 +249,7 @@ COLD void make_plans(u32 sprites, const u8 *seen, const int *both, u32 middle)
 
     for (u32 k = 0; k < num_sets; k++)
         if (!(reg_sets[k].mode & 0x80) && !is_mode7(k)) used |= (reg_sets[k].main | only_sub(&reg_sets[k])) & mode_layers(&reg_sets[k]);
-    count = (used & 1) + (used >> 1 & 1) + (used >> 2 & 1);
-    split = affine ? 0 : count > 2 ? layers.split : used;       /* with mode 7 there are only two other layers */
-    if (count > 2 && !affine) {                    /* room to split one of them */
-        int now = !(split & (split - 1)) && split ? __builtin_ctz(split) : 2;
-        for (int bg = 0; bg < 3; bg++) if (both[bg] * (bg ? 2 : 3) > both[now] * (now ? 2 : 3)) now = bg;
-        split = 1u << now;
-    }
+    split = layers_to_split(used, both);
     on_screen = 0x18;
     for (int bg = 0; bg < 3; bg++) {
         present |= (u32)(seen[bg] & 3) << bg * 2;

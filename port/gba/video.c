@@ -168,6 +168,25 @@ int ppu_scroll_lines(u32 n, const u8 *from, u32 row, u32 count)
 
 void ppu_render_line(int line) { ppu_render_lines(line, line); }
 
+THUMB u32 ppu_colour_after(u32 values)
+{
+    u32 colour = now.fixed;
+    for (int k = 24; k >= 0; k -= 8) {
+        u32 v = values >> k, part = v & 31;
+        if (v & 0x20) colour = (colour & ~31u) | part;
+        if (v & 0x40) colour = (colour & ~(31u << 5)) | part << 5;
+        if (v & 0x80) colour = (colour & ~(31u << 10)) | part << 10;
+    }
+    return colour;
+}
+
+int ppu_new_colour(u32 colour, int set)
+{
+    if (colour == now.fixed) return 0;
+    if (set) { now.fixed = (u16)colour; changed = 1; }
+    return 1;
+}
+
 /* ---------------------------------------------------------------- registers */
 static u32 vram_index(void)
 {
@@ -302,7 +321,7 @@ THUMB void ppu_dma_oam(const u8 *src, u32 bytes)
     } else while (bytes--) ppu_write(4, *src++);
 }
 
-void ppu_dma_cgram(const u8 *src, u32 bytes)
+__attribute__((noinline, target("thumb"))) void ppu_dma_cgram(const u8 *src, u32 bytes)
 {
     if (!(r.cgadd & 1) && !(bytes & 1) && r.cgadd + bytes <= 0x200) {
         u16 *to = (u16 *)(ppu.cgram + r.cgadd);

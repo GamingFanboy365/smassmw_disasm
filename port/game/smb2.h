@@ -149,4 +149,5 @@ void smb2_update_player(Cpu *c);
 
 /* smb2_scroll.c */
 void smb2_scroll_sideways(Cpu *c);
+void smb2_pack_sprite_sizes(void);       /* smb2_draw.c */
 #endif

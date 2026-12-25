@@ -37,6 +37,7 @@ static Time line_start;
 #ifdef PORT_GBA
 #define COLD __attribute__((noinline)) PLACE(".cold")
 #define THUMB COLD __attribute__((target("thumb")))      /* faster from the cartridge, whose bus has 16 bits */
+#define SMALL __attribute__((noinline, target("thumb"))) /* in fast memory, but half the size */
 /* The C library's snprintf() takes 2 KB of the fast memory.  This one knows %s, %u, %d and
  * hexadecimal numbers with leading zeros (%06X); all numbers have 32 bits. */
 COLD static int print(char *to, size_t size, const char *f, ...)
@@ -70,6 +71,7 @@ COLD static int print(char *to, size_t size, const char *f, ...)
 #else
 #define COLD
 #define THUMB
+#define SMALL
 #endif
 static char error[1024] PLACE(".ewram");
 static int failed;
@@ -198,7 +200,7 @@ static u32 sound_answer(u32 port)
 }
 #endif
 
-static __attribute__((noinline)) u32 bbus_read(u32 r)
+THUMB static u32 bbus_read(u32 r)
 {
     if (r == 0x37) {
         ppu_latch_counters((u32)((cpu.cyc - line_start) * 1364 / LINE / 4), (u32)line);
@@ -339,7 +341,7 @@ COLD static int dma_at_once(const struct Dma *d, u32 n)
 static int dma_at_once(const struct Dma *d, u32 n) { (void)d; (void)n; return 0; }
 #endif
 
-static __attribute__((noinline)) void run_dma(u32 mask)
+SMALL static void run_dma(u32 mask)
 {
     cpu.cyc += 16;
     for (int n = 0; n < 8; n++) {
@@ -377,11 +379,19 @@ static void hdma_settle(void)
     count_only = counted = 0;
 }
 
-static void hdma_list(void)
+#ifdef PORT_GBA
+static int only_colours;            /* all of them write the fixed colour from tables in low work RAM: hdma_colours() */
+#endif
+
+SMALL static void hdma_list(void)
 {
     int k = 0;
     for (int n = 0; n < 8; n++) if (io.hdmaen & hdma_active & dma[n].bit) running[k++] = &dma[n];
     running[k] = NULL;
+#ifdef PORT_GBA
+    only_colours = k && k <= 4;
+    while (k--) if (running[k]->ctrl != 0x40 || running[k]->bbus != 0x32 || (running[k]->abank | running[k]->ibank) & 0x7f) only_colours = 0;
+#endif
 }
 
 static void hdma_load(struct Dma *d)
@@ -399,22 +409,6 @@ static void hdma_load(struct Dma *d)
     open_bus = from[bytes - 1];
     cpu.cyc += 8 * bytes;
     d->transfer = 1;
-}
-
-static void hdma_start(void)
-{
-    hdma_settle();
-    hdma_active = 0;
-    if (io.hdmaen) {
-        cpu.cyc += 18;
-        for (int n = 0; n < 8; n++) {
-            if (!(io.hdmaen >> n & 1)) continue;
-            dma[n].table = dma[n].aaddr;
-            hdma_load(&dma[n]);
-            if (dma[n].lines) hdma_active |= dma[n].bit;
-        }
-    }
-    hdma_list();
 }
 
 #ifdef PORT_GBA
@@ -439,7 +433,145 @@ static __attribute__((noinline)) u32 hdma_waves(u32 most, u32 *each)
     *each = 18 + 8 + 16;
     return most;
 }
+
+/* The gradient behind most levels of three games: channels that only write the fixed colour, now and then.  It is mostly
+ * the same as in the last frame.  So the first time its steps are written down, and later they are only repeated, as long
+ * as the tables have not changed. */
+enum { STEPS = 80, SPAN = 64 };
+static struct {
+    struct Step { u16 time, colour; u8 count, count_time, on; } step[STEPS];
+    struct { u16 table, values; u8 table_bytes, value_bytes; u32 is[SPAN / 2]; } copy[4];
+    u32 channels, from, steps;              /* from: the colour before; steps: 0 for no recording */
+} gradient PLACE(".ewram");
+static const struct Step *next_step;        /* while it is repeated */
+static struct Step *new_step;               /* while it is written down */
+
+/* The words from `at` on in work RAM are the same as these; or make them the same. */
+THUMB static int same_span(u32 at, u32 bytes, u32 *is, int store)
+{
+    const u32 *from = (const u32 *)(const void *)(wram + (at & ~3u)), *end = (const u32 *)(const void *)(wram + at + bytes);
+    if (store) while (from < end) *is++ = *from++;
+    else while (from < end) if (*is++ != *from++) return 0;
+    return 1;
+}
+
+/* At the start of a frame.  The channels have already read the first entries of their tables. */
+THUMB static void start_colours(void)
+{
+    u32 channels = 0, from = ppu_colour_after(0), k = 0;
+    struct Dma *d;
+    if (new_step) gradient.steps = (u32)(new_step - gradient.step);
+    new_step = 0;
+    next_step = 0;
+    if (!only_colours) return;
+    for (struct Dma **p = running; *p; p++) channels = channels << 8 | (*p)->bit;
+    if (gradient.steps && gradient.channels == channels && gradient.from == from) {
+        for (; (d = running[k]); k++)
+            if (gradient.copy[k].table != d->aaddr
+                || !same_span(gradient.copy[k].table, gradient.copy[k].table_bytes, gradient.copy[k].is, 0)
+                || !same_span(gradient.copy[k].values, gradient.copy[k].value_bytes, gradient.copy[k].is + SPAN / 4, 0)) break;
+        if (!d) { next_step = gradient.step; return; }
+    }
+    gradient.steps = 0;
+    gradient.channels = channels;
+    gradient.from = from;
+    for (k = 0; (d = running[k]); k++) {
+        u32 at = d->aaddr, low = 0xffff, high = 0;
+        for (; at < 0x1ffd && wram[at] && at - d->aaddr < SPAN; at += 3) {
+            u32 v = wram[at + 1] | (u32)wram[at + 2] << 8;
+            if (v < low) low = v;
+            if (v > high) high = v;
+        }
+        at -= d->aaddr;
+        if (d->aaddr >= 0x1ffd - SPAN || at > SPAN - 4 || high - low > SPAN - 4 || high > 0x1fff) return;
+        gradient.copy[k].table = d->aaddr;
+        gradient.copy[k].values = (u16)low;
+        gradient.copy[k].table_bytes = (u8)(at + 1);
+        gradient.copy[k].value_bytes = (u8)(high - low + 1);
+        same_span(d->aaddr, at + 1, gradient.copy[k].is, 1);
+        same_span(low, high - low + 1, gradient.copy[k].is + SPAN / 4, 1);
+    }
+    new_step = gradient.step;
+}
+
+/* hdma_line() for these channels, a step at a time.  Returns 0 for tables somewhere else. */
+THUMB static int work_out_colours(void)
+{
+    struct Dma *d;
+    u32 rest = 0x80, count = 18, time = 0, colours = 0, ended = 0;
+    for (struct Dma **p = running; (d = *p); p++) if (d->table > 0x1ffd || d->size > 0x1fff) { new_step = 0; return 0; }
+    for (struct Dma **p = running; (d = *p); p++) {
+        u32 left = (d->lines - counted - 1) & 0xff;
+        count += 8;
+        if (d->transfer) {
+            colours = colours << 8 | (open_bus = wram[d->size++]);
+            time += 8;
+        }
+        d->transfer = (u8)(left >> 7);
+        if (!(left & 0x7f)) {
+            const u8 *from = wram + d->table;
+            d->table = (u16)(d->table + 3);
+            left = from[0];
+            d->size = (u16)(from[1] | from[2] << 8);
+            open_bus = from[2];
+            time += 24;
+            d->transfer = 1;
+            if (!left) { hdma_active &= (u8)~d->bit; ended = 1; }
+        }
+        d->lines = (u8)left;
+        if (d->transfer) rest = 1;
+        else if ((left & 0x7f) < rest) rest = left & 0x7f;
+    }
+    cpu.cyc += count + time;
+    u32 colour = ppu_colour_after(colours);
+    if (ppu_new_colour(colour, 0)) { draw_until(line); ppu_new_colour(colour, 1); }
+    counted = 0;
+    count_only = rest - 1;
+    count_time = count;
+    if (ended) hdma_list();
+    if (new_step) {
+        if (new_step == gradient.step + STEPS) new_step = 0;
+        else {
+            *new_step++ = (struct Step){(u16)(count + time), (u16)colour, (u8)count_only, (u8)count, running[0] != 0};
+            if (!running[0]) { gradient.steps = (u32)(new_step - gradient.step); new_step = 0; }
+        }
+    }
+    return 1;
+}
+
+static int hdma_colours(void)
+{
+    const struct Step *s = next_step;
+    if (!s) return work_out_colours();
+    cpu.cyc += s->time;
+    if (ppu_new_colour(s->colour, 0)) { draw_until(line); ppu_new_colour(s->colour, 1); }
+    counted = 0;
+    count_only = s->count;
+    count_time = s->count_time;
+    if (s->on) next_step++;
+    else { next_step = 0; hdma_active = 0; running[0] = NULL; only_colours = 0; }
+    return 1;
+}
 #endif
+
+static void hdma_start(void)
+{
+    hdma_settle();
+    hdma_active = 0;
+    if (io.hdmaen) {
+        cpu.cyc += 18;
+        for (int n = 0; n < 8; n++) {
+            if (!(io.hdmaen >> n & 1)) continue;
+            dma[n].table = dma[n].aaddr;
+            hdma_load(&dma[n]);
+            if (dma[n].lines) hdma_active |= dma[n].bit;
+        }
+    }
+    hdma_list();
+#ifdef PORT_GBA
+    start_colours();
+#endif
+}
 
 /* At the end of a line, after it has been drawn: the registers for the next one. */
 static void hdma_line(void)
@@ -448,6 +580,9 @@ static void hdma_line(void)
     u32 rest = 0x80, time = 18, ended = 0;
     if (!running[0]) return;
     if (count_only) { count_only--; counted++; cpu.cyc += count_time; return; }
+#ifdef PORT_GBA
+    if (only_colours && hdma_colours()) return;
+#endif
     hdma_settle();
 #ifdef PORT_GBA
     if (hdma_waves(1, &time)) { cpu.cyc += time; return; }
@@ -498,6 +633,9 @@ static u32 hdma_same(u32 most, u32 *each)
     *each = 0;
     if (!running[0]) return most;
     if (count_only) { *each = count_time; return count_only < most ? count_only : most; }
+#ifdef PORT_GBA
+    if (only_colours) return 0;
+#endif
     hdma_settle();
     for (struct Dma **p = running; (d = *p); p++) {
         u32 left = d->lines & 0x7f, k = 0, bytes, r = d->bbus;
@@ -598,10 +736,13 @@ THUMB static __attribute__((noinline)) u32 cpu_read(u32 a)
     return open_bus;
 }
 
-static __attribute__((noinline)) void cpu_write(u32 a, u32 v)
+SMALL static void cpu_write(u32 a, u32 v)
 {
     if (a >= 0x4300 && a < 0x4380) {
         struct Dma *d = &dma[a >> 4 & 7];
+#ifdef PORT_GBA
+        if (hdma_active & io.hdmaen & d->bit) { only_colours = 0; new_step = 0; }
+#endif
         switch (a & 15) {
         case 0: d->ctrl = (u8)v; break;
         case 1: d->bbus = (u8)v; break;
@@ -643,7 +784,15 @@ static __attribute__((noinline)) void cpu_write(u32 a, u32 v)
     case 0x4209: io.vtime = (u16)((io.vtime & 0x100) | v); io.irq_done = 0; cpu.next = 0; break;
     case 0x420a: io.vtime = (u16)((io.vtime & 0xff) | (v & 1) << 8); io.irq_done = 0; cpu.next = 0; break;
     case 0x420b: run_dma(v); break;
-    case 0x420c: hdma_settle(); io.hdmaen = (u8)v; hdma_list(); break;
+    case 0x420c:
+        if (v == io.hdmaen) break;
+        hdma_settle();
+        io.hdmaen = (u8)v;
+        hdma_list();
+#ifdef PORT_GBA
+        if (line < VBLANK_LINE) new_step = 0;
+#endif
+        break;
     }
 }
 
@@ -906,6 +1055,16 @@ COLD void next_gap(Cpu *c)
     c->cyc = line_start + line_length();
     c->cyc += HPOS(274) + 40;
 }
+
+#ifdef PORT_GBA
+COLD void next_line(Cpu *c)
+{
+    c->cyc = line_start + line_length();
+    new_line();
+    plain_until = 0;
+    c->next = 0;
+}
+#endif
 
 /* A loop that asks $4212 again and again until the line's dots are over, `asks` cycles into each turn: passes the turns
  * that find nothing. */

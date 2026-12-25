@@ -42,6 +42,9 @@ void to_picture_memory(const u8 *from, u32 bytes);
 void wait_for_gap(Cpu *c);
 /* The next line looks as the registers say now; and then waits for the gap after that one. */
 void next_gap(Cpu *c);
+#ifdef PORT_GBA
+void next_line(Cpu *c);             /* to the start of the next line, with everything that happens there */
+#endif
 /* When the port runs beside an emulator, an interrupt has to take the original's time to the cycle: then the generated
  * code runs. */
 #ifdef PORT_GBA

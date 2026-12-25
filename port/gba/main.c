@@ -11,6 +11,7 @@ volatile struct {
     u32 magic, frame, done;            /* frame: how many frames of the game are over */
     u32 time[64][2];
     char error[256];
+    u32 left_out;               /* pictures there was no time for */
 } mailbox __attribute__((section(".ewram")));
 
 /* The tools can give the buttons themselves, one frame at a time: they write TEST to `remote`,
@@ -72,6 +73,7 @@ static void show_in_time(void)
     if (left > PICTURE) while (picture_waits) ;             /* the game is early, and the picture before is there soon */
     if (skipped < 2 && (picture_waits || left - (int)needs < -MOST_LATE || (skipped && alike >= 3 && odd == shown_odd))) {
         leave_out();
+        mailbox.left_out++;
         skipped++;
         return;
     }

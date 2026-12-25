@@ -38,7 +38,7 @@ static int kind(const Layout *l, u32 a)
 }
 
 /* One 64-byte tile with eight bit planes.  Runs from the fast memory. */
-__attribute__((section(".iwram"), target("arm"), noinline))
+__attribute__((section(".iwram"), target("thumb"), noinline))
 static void tile8(const u16 *from, volatile u32 *to)
 {
     for (int y = 0; y < 8; y++) {

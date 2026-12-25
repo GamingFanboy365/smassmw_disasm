@@ -349,15 +349,14 @@ u32 list_sprites(void)
     return seen;
 }
 
-/* What kinds of tiles a layer has in a row of its map, in the at most 48 entries on the screen. */
+/* What kinds of tiles a layer has in a row of its map, in the at most 48 entries on the screen: they begin at entry x * 16. */
+#define PART(x) (((x) & 1) | ((x) & 2) * wide)
 static inline u32 kinds_in_row(int bg, u32 row, u32 h)
 {
     const u8 *in = kinds[bg] + (row & 31) * 2;
-    u32 x = h >> 7 & 7, wide = at.wide >> bg & 1 ? 32 : 0;      /* x in 16 entries */
+    u32 x = h >> 7 & 7, wide = at.wide >> bg & 1 ? 32 : 0;
     if (row >> 5) in += wide ? 128 : 64;
-#define PART(x) in[((x) & 1) | ((x) & 2) * wide]
-    return PART(x) | PART(x + 1) | PART(x + 2);
-#undef PART
+    return in[PART(x)] | in[PART(x + 1)] | in[PART(x + 2)];
 }
 
 static inline u32 map_row(int bg, u32 line) { return line >> 3 & (at.tall >> bg & 1 ? 63 : 31); }
@@ -385,20 +384,38 @@ COLD static int until_box(int y, int stop)
 }
 
 /* Which kinds of tiles the layers have on the screen; `both` counts the rows with both. */
-ALONE static void look_at_rows(int *both)
+__attribute__((noinline, target("thumb"))) static void look_at_rows(int *both)
 {
-    for (int y = view.bar_rows; ; y += 8) {
-        if (y >= ROWS) y = ROWS - 1;
+    const int plain = !view.rows && !view.high_rows && !view.low_rows;
+    int y = view.bar_rows, next_y = y;
+    do {                                        /* a part of the screen with the same scroll positions at a time */
         int row = console_row(y);
         const LineRegs *l = line_regs(row);
+        const int end = place_from[l->place + 1];
         for (int bg = affine && is_mode7(l->set) ? 3 : 0; bg < 3; bg++) {
-            int r = bg == 2 && view.box_text ? with_box(y, row) : row;
-            u32 k = kinds_in_row(bg, map_row(bg, (u32)(r + 1 + l->v[bg])), l->h[bg]);
-            seen[bg] |= (u8)k;
-            both[bg] += k == 3;
+            u32 x = l->h[bg] >> 7, wide = at.wide >> bg & 1 ? 32 : 0, any = 0, num = 0;
+            u32 a = PART(x), b = PART(x + 1), c = PART(x + 2);
+            const int v = l->v[bg] + 1, boxed = bg == 2 && view.box_text;
+            const u8 *in = kinds[bg];
+            next_y = y;
+            for (int r = row; ; r = plain ? next_y + view.top : console_row(next_y)) {
+                if (next_y != y && r >= end) break;
+                u32 m = (u32)((boxed ? with_box(next_y, r) : r) + v) >> 3;
+                const u8 *at_row = in + (m & 31) * 2;
+                if (m & 32 && at.tall >> bg & 1) at_row += wide ? 128 : 64;
+                u32 k = at_row[a] | at_row[b] | at_row[c];
+                any |= k;
+                num += k == 3;
+                if (next_y == ROWS - 1) { next_y = ROWS; break; }
+                next_y += 8;
+                if (next_y > ROWS - 1) next_y = ROWS - 1;
+            }
+            seen[bg] |= (u8)any;
+            both[bg] += (int)num;
         }
-        if (y == ROWS - 1) return;
-    }
+        if (next_y == y) next_y = y == ROWS - 1 ? ROWS : y + 8 > ROWS - 1 ? ROWS - 1 : y + 8;      /* mode 7: no layers */
+        y = next_y;
+    } while (y < ROWS);
 }
 
 /* The row of the GBA's map that shows this row of the console's. */
@@ -549,9 +566,18 @@ ALONE static int lines(void)
                         now.control[n] = (u16)(control[n] | depth[1]);
                     } else now.control[n] = (u16)(control[n]
                         | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
+                    /* Mostly the next rows go on where this one ends, and nothing changes. */
+                    if (skips || blocky >> bg & 1) continue;
+                    int look = f > 3 && seen[bg] == 3 && depth[0] != depth[1];
+                    while (until[bg] < stop) {
+                        mapped = map_row(bg, line += 8);
+                        if (((need_row(bg, mapped) * 8 - (u32)until[bg]) & 0xff) != scroll >> 16) break;
+                        if (look && (u16)(control[n] | depth[kinds_in_row(bg, mapped, from->h[bg]) != 1]) != now.control[n]) break;
+                        until[bg] += 8;
+                    }
                 }
-                if (next_y > until[bg]) next_y = until[bg];
             }
+            for (int bg = 0; bg < 3; bg++) if (layers.used >> bg & 1 && next_y > until[bg]) next_y = until[bg];
             if (skips) {
                 for (int k = a, from = a; k < next_y; from = k) {
                     int r = view.rows[k];
@@ -738,35 +764,64 @@ void on_blank(void)
     if (!picture_waits) for (int n = 0; n < 4; n++) if (sent[n].from) send(n);
 }
 
-/* Whether make_plans() would come to the same result as for the last picture. */
-COLD static int same_plans(u32 sprites, const int *both, u32 middle)
+/* What make_plans() came to for the last few different pictures, and what that depends on: often some sprites come and go. */
+static struct Known {
+    RegSet sets[SETS];
+    Plan plans[SETS];
+    struct Layers layers;
+    u32 num, sprites, middle, lit, black, places, bar, number;
+    int faults, blend;
+    u8 depth[4], seen[4];
+} known[4] EWRAM;
+static struct Known *in_use = known;
+
+static int is_known(const struct Known *k, u32 places, u32 sprites, u32 middle)
 {
-    static struct { RegSet sets[SETS]; u32 num, sprites, middle, lit, black, places, bar; u8 seen[4]; } was;
-    static int was_both[3];
-    u32 same, places = 0;
+    if (k->num != num_sets || k->places != places || k->middle != middle || k->lit != lit || k->bar != (u32)view.bar_rows
+        || k->black != *(u16 *)ppu.cgram || memcmp(k->sets, reg_sets, num_sets * sizeof(RegSet))) return 0;
+    if (k == in_use && !k->faults) {            /* a good plan stays good if something isn't on the screen any more */
+        if (sprites & ~k->sprites) return 0;
+        for (int bg = 0; bg < 3; bg++) if (seen[bg] & ~k->seen[bg] || !k->seen[bg] != !seen[bg]) return 0;
+        return 1;
+    }
+    return k->sprites == sprites && !memcmp(k->seen, seen, 3);
+}
+
+COLD static void find_plans(u32 sprites, const int *both, u32 middle)
+{
+    static u32 newest;                          /* plan number */
+    u32 places = 0;
     for (u32 k = 0; k < num_sets; k++)          /* what depends on the lines */
         places = places * 5 ^ ((u32)((reg_sets[k].windows[2] && window_closes(k) ? 1 + 512 * layers_before_circle(k) : 1024 * nearly_black(k)) | is_water(&reg_sets[k]) << 1) | lamp(&reg_sets[k]) << 2);
-    same = was.num == num_sets && was.bar == (u32)view.bar_rows && was.places == places && was.middle == middle && was.lit == lit && was.black == *(u16 *)ppu.cgram
-        && !memcmp(was.sets, reg_sets, num_sets * sizeof(RegSet));
-    /* A good plan stays good if something isn't on the screen any more. */
-    same &= plan_faults ? was.sprites == sprites : !(sprites & ~was.sprites);
-    for (int bg = 0; bg < 3; bg++) {
-        same &= plan_faults ? was.seen[bg] == seen[bg] : !(seen[bg] & ~was.seen[bg]) && !was.seen[bg] == !seen[bg];
-        same &= layers.split >> bg & 1 || !both[bg] || both[bg] == was_both[bg];
+    for (u32 n = 0; n < 4; n++) {
+        struct Known *k = known + ((u32)(in_use - known) + n) % 4;
+        if (!is_known(k, places, sprites, middle) || layers_to_split(k->layers.used, both) != k->layers.split) continue;
+        if (!n) return;
+        in_use = k;
+        layers = k->layers;
+        memcpy(plans, k->plans, num_sets * sizeof(Plan));
+        memcpy(sprite_depth, k->depth, 4);
+        blend_sprites = k->blend;
+        plan_number = k->number;
+        return;
     }
-    if (same) return 1;
-    plan_number++;
-    was.num = num_sets;
-    was.places = places;
-    was.bar = (u32)view.bar_rows;
-    was.sprites = sprites;
-    was.middle = middle;
-    was.lit = lit;
-    was.black = *(u16 *)ppu.cgram;
-    memcpy(was.seen, seen, 3);
-    memcpy(was.sets, reg_sets, num_sets * sizeof(RegSet));
-    memcpy(was_both, both, sizeof was_both);
-    return 0;
+    make_plans(sprites, seen, both, middle);
+    struct Known *k = in_use = in_use == known + 3 ? known : in_use + 1;
+    plan_number = k->number = ++newest;
+    k->num = num_sets;
+    k->places = places;
+    k->bar = (u32)view.bar_rows;
+    k->sprites = sprites;
+    k->middle = middle;
+    k->lit = lit;
+    k->black = *(u16 *)ppu.cgram;
+    k->layers = layers;
+    k->faults = plan_faults;
+    k->blend = blend_sprites;
+    memcpy(k->seen, seen, 3);
+    memcpy(k->depth, sprite_depth, 4);
+    memcpy(k->sets, reg_sets, num_sets * sizeof(RegSet));
+    memcpy(k->plans, plans, num_sets * sizeof(Plan));
 }
 
 /* Decide what the GBA's layers show and forget the maps that are at another place then. */
@@ -781,7 +836,7 @@ COLD static void set_layers(void)
     memcpy(depth, sprite_depth, 4);
     int blended = blend_sprites;
     u32 kinds_seen = list_sprites();
-    if (!same_plans(kinds_seen, both, line_regs(middle)->set)) make_plans(kinds_seen, seen, both, line_regs(middle)->set);
+    find_plans(kinds_seen, both, line_regs(middle)->set);
     if (memcmp(depth, sprite_depth, 4) || blended != blend_sprites) list_sprites();
     if (view.pin_num || view.box) pin_sprites();
     if (!affine) mask_sprites(kinds_seen);

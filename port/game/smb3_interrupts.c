@@ -1,6 +1,7 @@
 /* Super Mario Bros. 3: the interrupt at a line of the picture.  It puts the status bar below the level, and in some
  * levels moves a layer in bands: then each interrupt asks for the next one, further down. */
 #include "smb3.h"
+#include "uploads.h"
 
 #define picture_split        V(0x0101)          /* what happens at the line */
 #define step                 V(0x037C)          /* how many interrupts this picture had already */
@@ -30,9 +31,6 @@ static void show_bar(void)
     video_word(0x0E, 0x0100);
 }
 static void no_colour_added(void) { video(0x31, 0x20); }
-
-/* The time that everything around the parts below takes. */
-enum { AROUND = 252 + 138 + 62 + 24 + 44 + 42 + 246 };
 
 static void split_picture(Cpu *c)
 {
@@ -96,16 +94,11 @@ static void split_picture(Cpu *c)
     }
 }
 
-/* ================================================================ glue */
-
-/* The whole interrupt, also what is common to all five games.  The registers stay as they are, so they need not be saved. */
-ROUTINE(IRQ, RTL, 0)
+/* For shell.c, which has the interrupts of all games. */
+int smb3_line(Cpu *c)
 {
-    enum { SMB3 = 8, LAST_WORLD = 7 };
-    if (beside_emulator() || V(0x1FF00) != SMB3 || picture_split == LAYERS_60
-        || (picture_split == MAP_LAYER_1 && !step && world == LAST_WORLD && !V(0x3977))) return GENERATED;
+    enum { LAST_WORLD = 7 };
+    if (picture_split == LAYERS_60 || (picture_split == MAP_LAYER_1 && !step && world == LAST_WORLD && !V(0x3977))) return 0;
     split_picture(c);
-    c->cyc += AROUND;
-    return_from_interrupt(c);
-    return c->pc;
+    return 1;
 }

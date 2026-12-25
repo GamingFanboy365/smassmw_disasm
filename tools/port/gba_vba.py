@@ -133,6 +133,9 @@ class Player(gba_play.Player):
     def frames(self):
         return self.read(self.sym["mailbox"] + 4)
 
+    def left_out(self):
+        return self.read(self.sym["mailbox"] + gba_play.LEFT_OUT)
+
     def ram(self, a):
         return self.read(self.sym["wram"] + (a & ~3)) >> 8 * (a & 3) & 255
 

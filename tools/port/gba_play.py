@@ -30,6 +30,7 @@ GAMES = {
                  (A, 1500)]),
 }
 SAVE_CHIP = 0x0E000000
+LEFT_OUT = 4 * 3 + 64 * 8 + 256             # in the mailbox, see port/gba/main.c
 # Two players: whose turn it is, and bytes of the place of each, in the level or on the map.
 TWO = {"smb1": (0x753, (0x219,), (0x219,)), "smb3": (0x726, (0x45, 0x47, 0x90), (0x46, 0x48, 0x90)),
        "smw": (0xDB3, (0x1F17, 0x1F19, 0x94), (0x1F1B, 0x1F1D, 0x94))}
@@ -63,6 +64,10 @@ class Player(Gba):
 
     def frames(self):
         return self.lib.gba_read(self.sym["mailbox"] + 4)
+
+    def left_out(self):
+        """Pictures there was no time for."""
+        return self.lib.gba_read(self.sym["mailbox"] + LEFT_OUT)
 
     def ram(self, a):
         return self.lib.gba_read(self.sym["wram"] + (a & ~3)) >> 8 * (a & 3) & 255
@@ -172,11 +177,11 @@ def play(region, name, save=None, folder=None, two=False, menus=False):
         pause_menu(p, name)
         return None
     game, n, f = p.ram(0x1FF00), p.frames(), p.f
-    new = p.new
+    new, out = p.new, p.left_out()
     for _ in range(3 if name == "smb3" else 12):              # there, the Goomba wins after that
         p.hold(RIGHT | B, 40)
         p.hold(RIGHT | B | A, 22)
-    speed = p.frames() - n, p.f - f, p.new - new
+    speed = p.frames() - n, p.f - f, p.left_out() - out, p.new - new
     n = p.frames()
     p.hold(0, 300)
     if p.frames() == n:
@@ -184,7 +189,7 @@ def play(region, name, save=None, folder=None, two=False, menus=False):
     if game != wanted:
         print("  NOT %s but game %d" % (name, game))
     print("%s: %d pictures, %d flicker%s" % (region, p.f, len(p.flicker), "  " + str(p.flicker[:8]) if p.flicker else ""))
-    print("  game %d: %d frames of the game in %d of the GBA, %d new pictures" % (game, *speed))
+    print("  game %d: %d frames of the game in %d of the GBA, %d pictures left out, %d different ones" % (game, *speed))
     return p.save()
 
 

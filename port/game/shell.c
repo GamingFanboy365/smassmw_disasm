@@ -1,7 +1,7 @@
 /* The screens before the games: the logo, the title, the game selection.  Only what takes much time.  And sound programs and
  * music, which all games send in the same way. */
 #include "game.h"
-#include "snes.h"
+#include "uploads.h"
 
 enum { SPRITES = 0x0800, SPRITE_SIZES = 0x0A20, SPRITE_BITS = 0x0A00, OFF_SCREEN_Y = 0xF0, SMALL = 0, LARGE = 2 };
 enum { GREY = 0x20, COLOURED = 0x22 };      /* attributes: in front, the palette, the second half of the tiles */
@@ -42,6 +42,117 @@ static void upload_to_sound(void)
         at += size + 4;
     } while (size);
     for (u32 k = 0; k < 4; k++) apu_write(k, 0);
+}
+
+/* The sound program answers with what it got.  An order stays until it has, or for three frames. */
+static int answered(u32 at, u32 port, u32 mask)
+{
+    if (port) cpu.cyc += 260;                   /* the time between two questions */
+    if ((sound_reply(port) & mask) == V(at + 4 + port)) return 1;
+    return ++V(at + 10 + port) >= 3;
+}
+
+void send_sounds(u32 at)
+{
+    u32 v = V(at);
+    if (v || answered(at, 0, 255)) {
+        mem_write(0x2140, v);
+        V(at + 4) = (u8)v;
+        V(at + 10) = 0;
+    }
+    v = V(at + 1);
+    if (v || answered(at, 1, 0x0F)) {
+        mem_write(0x2141, v);
+        V(at + 5) = v & 0x0F;
+        V(at + 11) = 0;
+    }
+    v = V(at + 2);                              /* music */
+    if (v) {
+        V(at + 12) = 4;
+        mem_write(0x2142, v);
+        if (v < 0xF0) V(at + 6) = (u8)v;
+    } else if (cpu.cyc += 260, sound_reply(2) == V(at + 6) && !--V(at + 12)) {
+        V(at + 12) = 1;
+        mem_write(0x2142, 0);
+    }
+    v = V(at + 3);
+    if (!v) {
+        if (answered(at, 3, 0x7F)) {
+            mem_write(0x2143, 0);
+            V(at + 7) = V(at + 13) = 0;
+        }
+    } else {
+        V(at + 7) = (u8)v;
+        if (v == 1 || v == 5 || v == 6 || v == 0x4A) {          /* can follow itself: bit 7 changes each time */
+            mem_write(0x2143, v | V(at + 15));
+            V(at + 15) ^= 0x80;
+            V(at + 13) = 0;
+        } else mem_write(0x2143, v);
+    }
+    V(at) = V(at + 1) = V(at + 2) = V(at + 3) = 0;
+}
+
+/* ---------------------------------------------------------------- the video chip */
+void chip_tiles(u32 step, u32 to, const u8 *from, u32 bytes)
+{
+    keep(0x15, step);
+    ppu_write(0x16, to & 255);
+    ppu_write(0x17, to >> 8 & 255);
+    if (step == NEXT) { to_picture_memory(from, bytes); return; }
+#ifdef PORT_GBA
+    ppu_dma_vram_down(from, bytes);
+#else
+    for (u32 k = 0; k < bytes; k++) mem_write(0x2118 + (k & 1), from[k]);
+#endif
+}
+
+void chip_colours(u32 from)
+{
+    ppu_write(0x21, 0);
+#ifdef PORT_GBA
+    ppu_dma_cgram(&V(from), 0x200);
+#else
+    for (u32 k = 0; k < 0x200; k++) ppu_write(0x22, V(from + k));
+#endif
+}
+
+void chip_sprites(u32 from)
+{
+    ppu_write(2, 0);
+    ppu_write(3, 0);
+#ifdef PORT_GBA
+    ppu_dma_oam(&V(from), 0x220);
+#else
+    for (u32 k = 0; k < 0x220; k++) ppu_write(4, V(from + k));
+#endif
+}
+
+/* ---------------------------------------------------------------- interrupts */
+/* What is common to all five games.  The registers stay as they are, so they need not be saved. */
+enum { MARIO_1 = 2, LOST_LEVELS = 4, MARIO_3 = 8, WORLD = 10 };
+#define running_game         wram[0x1FF00]
+
+ROUTINE(NMI, RTL, 0)
+{
+    enum { AROUND = 790 };
+    u32 kept = word(0), game = running_game;
+    if (beside_emulator()) return GENERATED;
+    if (game == WORLD ? !smw_blank(c) : game == MARIO_1 || game == LOST_LEVELS ? !smb1_blank(c, game == LOST_LEVELS) : 1) return GENERATED;
+    set_word(0, kept);
+    spend_time(c, AROUND);
+    return_from_interrupt(c);
+    return c->pc;
+}
+
+ROUTINE(IRQ, RTL, 0)
+{
+    enum { AROUND = 252 + 138 + 62 + 24 + 44 + 42 + 246 };
+    u32 game = running_game;
+    if (beside_emulator()) return GENERATED;
+    if (game == MARIO_3 ? !smb3_line(c) : game == WORLD ? !smw_line(c) : game == MARIO_1 || game == LOST_LEVELS ? !smb1_line(c) : 1) return GENERATED;
+    c->cyc += AROUND;
+    return_from_interrupt(c);
+    return c->pc;
 }
 
 /* ---------------------------------------------------------------- the title */

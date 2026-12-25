@@ -431,15 +431,44 @@ ROUTINE(SMW_UploadStripeByIndex, RTS, 0)
 }
 ROUTINE(SMW_UploadLayer12ScrollTiles, RTL, 0) { draw_until_now(); spend_time(c, upload_strips()); return DONE; }
 
-ROUTINE(SMW_NMI, RTL, 0)
+/* Some screens need more: cutscenes, large letters, the map, and Bowser's room, which begins with the rotating part. */
+static int is_special(void) { return V(0x143A) || list_is_long() || V(0x13C6) == 8 || (arena & 0x80 ? arena & 1 : arena); }
+
+int smw_blank(Cpu *c)
 {
-    /* Some screens need more: cutscenes, large letters, the map, and Bowser's room, which begins with the rotating part. */
-    if (V(0x143A) || list_is_long() || V(0x13C6) == 8 || (arena & 0x80 ? arena & 1 : arena)) return GENERATED;
-    c->DB = 0x300000;
+    if (is_special()) return 0;
     if (EUROPE) spend_time(c, 16);
-    if (!(arena & 0x80)) { spend_time(c, level_blank()); return DONE; }
+    if (!(arena & 0x80)) { spend_time(c, level_blank()); return 1; }
     spend_time(c, rotating_room_blank());
     interrupt_at(arena & 0x40 && TABLE(NMI_Mode7_Table)[2 * V(0x13FC)] == 0x2A ? 0x2D : 0x24);
     end_vertical_blank(0xA1);
+    return 1;
+}
+
+/* Below the status bar the level begins.  It takes until the middle of the next line. */
+int smw_line(Cpu *c)
+{
+#ifdef PORT_GBA
+    if (arena & 0x80) return 0;
+    if (!(mem_read(0x4211) & 0x80)) return 1;
+    mem_write(0x4200, 0x81);
+    next_line(c);
+    c->cyc += 850;
+    mem_write(0x2100, ppu.reg[0]);              /* what is above is drawn first */
+    write_twice(0x11, word(0x22));
+    write_twice(0x12, word(0x24));
+    keep(0x05, V(0x3E));
+    keep(0x31, V(0x40));
+    c->cyc += 330;
+    return 1;
+#else
+    return !c;                                  /* the desktop build does it the long way, to compare the two */
+#endif
+}
+
+ROUTINE(SMW_NMI, RTL, 0)
+{
+    if (!smw_blank(c)) return GENERATED;
+    c->DB = 0x300000;
     return DONE;
 }
