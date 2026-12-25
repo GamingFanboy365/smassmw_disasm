@@ -71,9 +71,20 @@ static void find_tables(void)
 }
 
 /* ---------------------------------------------------------------- the programs' clock */
+/* In play the programs look at the ports when the mixer wants more sound, which is not as regular as on the console: two frames of the
+ * game can pass in between.  So that no request is lost (the last tick of the clock's countdown, which ends the ticking), a value
+ * that nobody has seen yet stays, and the one written after it waits for its turn. */
+LARGE static volatile u8 unseen[4], waiting[4], next_value[4];
+
 static void exchange(int port, u32 answer)
 {
     u8 v = sound_in[port];
+    unseen[port] = 0;
+    if (waiting[port]) {
+        waiting[port] = 0;
+        sound_in[port] = next_value[port];
+        unseen[port] = 1;
+    }
     out[port] = (u8)answer;
     sound.request[port] = v != sound.last[port] ? v : 0;
     sound.last[port] = v;
@@ -225,10 +236,20 @@ static void next_block(void)
 
 void apu_write(u32 port, u32 v)
 {
+    int upload = port == 1 && (v == 0xff || v == 0xf0);
+    if (state == PLAYING && !sound_by_game && !upload && (unseen[port] || waiting[port])) {
+        if (waiting[port] || sound_in[port] != v) {
+            next_value[port] = (u8)v;
+            waiting[port] = 1;
+        }
+        return;
+    }
+    waiting[port] = 0;
+    unseen[port] = state == PLAYING && sound_in[port] != v;
     sound_in[port] = (u8)v;
     if (state == ANSWERED) state = PLAYING;
     if (state == PLAYING) {
-        if (port != 1 || (v != 0xff && v != 0xf0)) return;
+        if (!upload) return;
         busy = 1; NOW;                          /* the games do nothing but wait for this one: don't let them */
         for (int k = 0; k < 64 && state == PLAYING; k++) sound_step(1);
         NOW; busy = 0;
