@@ -15,6 +15,11 @@ covering both the **USA** and the **Europe** release. The source rebuilds both R
 Details per module and per bank: [PROGRESS.md](PROGRESS.md). How the numbers are computed is
 explained at the top of that file.
 
+## Playing it
+
+All five games run natively on Linux, and on the Game Boy Advance as one cartridge image. Both are built on your
+computer from your own ROM: [how to build and play](port/README.md).
+
 ## Supported ROMs
 
 You need your own copies of the cartridges. ROM images are **not** part of this repository and

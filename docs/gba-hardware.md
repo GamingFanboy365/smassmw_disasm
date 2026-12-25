@@ -4,7 +4,7 @@ What has to be right for the Game Boy Advance build ([ports.md](ports.md#game-bo
 console, and not only in an emulator: where this project handles each point, and how it was tested.
 It follows the hardware checklist that this repo's owner wrote for an earlier GBA project (CC0).
 
-**Nobody has tried it on a real Game Boy Advance yet.** All results below are from the mGBA emulator, with the USA version unless noted.
+It has been started and played on one real console, a Game Boy Advance with an EZ-Flash Omega (see the table below). All other results are from emulators, mGBA with the USA version unless noted.
 Go through this list again before a release, and after any change to the start-up code, the linker script, the save code or
 the build flags.
 
