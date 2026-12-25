@@ -102,7 +102,9 @@ static u32 show_in_time(void)
     shown_odd = odd;
     while ((int)(due - clock_now()) > PICTURE - LINE) ;                 /* too early */
     needed = video_show();
-    needs = needed > needs ? needed : needs - needs / 16;               /* it changes; be careful */
+    /* It changes; be careful.  But one picture that took very long, with all of a level's tiles in it, says little about the next. */
+    needs = needed > needs ? needed : needs - needs / 4;
+    if (needs > PICTURE) needs = PICTURE;
     return needed;
 }
 
