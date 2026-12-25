@@ -121,3 +121,41 @@ COLD void add_advance(const u32 *like)
         to[1] = (like[1] & 0xfc00) | (tile + n * 4);
     }
 }
+
+/* The line with the year on the first two titles, which can so be in any row.  It takes the last places, too. */
+COLD void add_year(u32 map, u32 tiles)
+{
+    enum { WIDE = 20, FIRST_PLACE = PLACES - WIDE / 2, MADE = 2, LAST_SPRITE = 127, WIDE_SHAPE = 1 << 14, IN_FRONT = 2 };
+    const Move *m = view.move;
+    const u16 *text = (const u16 *)(vram + map) + m->row * 32 + m->column;
+    const LineRegs *l = line_regs(m->row * 8);
+    u32 tile = FIRST_TILE + (FIRST_PLACE >> 4) * 64 + (FIRST_PLACE & 15) * 2, dots[8], palette = 0;
+    int make = 0, x = m->column * 8 - (l->h[0] & 0x1ff) - view.left;
+    for (u32 n = FIRST_PLACE; n < PLACES; n++) {
+        if (s.made_from[n] != MADE) {
+            if ((u8)(squeezed - s.used[n]) <= 2) return;    /* the picture before may still show something else there */
+            make = 1;
+        }
+    }
+    for (u32 n = FIRST_PLACE; n < PLACES; n++) {
+        s.made_from[n] = MADE;
+        s.used[n] = (u8)squeezed;
+        s.blocks[n] = 0;
+    }
+    make |= vram_new[(map + m->row * 64) >> 10] >> ((map + m->row * 64) >> 5 & 31) & 3;
+    for (u32 k = 0; k < WIDE; k++) {
+        u32 v = k < m->width ? text[k] : 0, from = (tiles + (v & 0x3ff) * 32) & 0xffff;
+        if (!k) palette = v >> 10 & 7;
+        if (!make && !(vram_new[from >> 10] >> (from >> 5 & 31) & 1)) continue;
+        tile4((const u16 *)(vram + from), dots);
+        for (u32 n = 0; n < 8; n++) VIDEO32(TILES + (tile + k) * 32)[n] = k < m->width ? dots[n] : 0;
+    }
+    for (u32 n = 0; n < 16; n++) spare_colour(n, colours[palette * 16 + n]);
+    for (u32 n = 0; n < WIDE / 4; n++) {
+        u32 *to = sprite_list[LAST_SPRITE - n];
+        int at = x + (int)n * 32;
+        if (to[0] != 0x200 || at <= -32 || at >= COLUMNS) continue;
+        to[0] = (u32)view.year | WIDE_SHAPE | ((u32)at & 511) << 16 | 1u << 30;
+        to[1] = (tile + n * 4) | (u32)sprite_depth[IN_FRONT] << 10 | (u32)SPARE_PALETTE << 12;
+    }
+}

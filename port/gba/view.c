@@ -16,9 +16,24 @@ static const u8 SELECT[] = {
     14, 19, 21, 25, 33, 34, 35, 36, 37, 41, 46, 51, 55, 56, 57, 58, 59, 60, 61, 62, 69, 72, 77, 82, 88, 91, 99, 103, 106,
     110, 118, 123, 128, 131, 136, 142, 148, 153, 156, 162, 167, 171, 179, 184, 185, 217, 218, 0};
 static const u8 SMB1_TITLE[] = {
-    36, 43, 46, 53, 60, 68, 77, 83, 90, 93, 104, 110, 115, 121, 137, 153, 168, 174, 181, 192, 204, 212, 0};
+    36, 43, 46, 53, 60, 68, 77, 83, 90, 93, 104, 110, 115, 121, 130, 161, 164, 177, 181, 186, 0};
 static const u8 SMBLL_TITLE[] = {
-    36, 42, 46, 55, 63, 68, 78, 81, 89, 93, 104, 110, 116, 122, 137, 153, 168, 176, 180, 196, 204, 212, 0};
+    36, 42, 46, 55, 63, 68, 78, 81, 89, 93, 104, 110, 116, 122, 130, 161, 164, 177, 181, 186, 0};
+/* The text of these two, a row of tiles further down than on the console, away from the logo.  The year is made of sprites
+ * (view.year), just below the logo; its tiles go where they are out of sight. */
+static const Move SMB1_TEXT[] = {
+    {.row = 16, .column = 8, .to_row = 2, .to_column = 8, .width = 20, .height = 1},                            /* the year */
+    {.row = 18, .column = 9, .to_row = 19, .to_column = 9, .width = 16, .height = 1},                           /* what to choose, with the mark */
+    {.row = 20, .column = 9, .to_row = 21, .to_column = 9, .width = 16, .height = 1},
+    {.row = 23, .column = 11, .to_row = 24, .to_column = 11, .width = 12, .height = 1},                         /* the most points */
+    {.height = 0}};
+static const Move SMBLL_TEXT[] = {              /* next to the castle and a tree */
+    {.row = 16, .column = 10, .to_row = 2, .to_column = 10, .width = 19, .height = 1, .from_right = 1},
+    {.row = 18, .column = 12, .to_row = 19, .to_column = 12, .width = 12, .height = 1, .from_right = 1},
+    {.row = 20, .column = 12, .to_row = 21, .to_column = 12, .width = 12, .height = 1, .from_right = 1},
+    {.row = 23, .column = 11, .to_row = 24, .to_column = 11, .width = 4, .height = 1, .from_right = 1},
+    {.row = 23, .column = 16, .to_row = 24, .to_column = 16, .width = 6, .height = 1},
+    {.height = 0}};
 static const u8 SMB2_TITLE[] = {
     10, 12, 14, 16, 20, 28, 30, 33, 36, 43, 45, 50, 57, 64, 66, 68, 70, 76, 83, 86, 89, 95, 97, 100, 102, 108, 113, 115,
     121, 127, 129, 134, 138, 144, 147, 150, 153, 160, 163, 166, 169, 184, 187, 191, 196, 200, 204, 211, 216, 0};
@@ -128,7 +143,6 @@ static void view_menus(void)
     static int open;                        /* how far the window with the files is open */
     int state = V(0xE0), step = V(0xE1);
 
-    view.bar_rows = 0;
     if (state == TITLE) {
         if (step < 4) view.top = COIN;
         else show_whole(MAIN_TITLE);          /* it is faded in in step 4 */
@@ -142,6 +156,14 @@ static void view_menus(void)
 }
 
 /* Super Mario Bros. and The Lost Levels. */
+static void show_title(const u8 *title)
+{
+    show_whole(title);
+    if (V(0x071A)) return;                  /* a screen further on in the demo, the level is there */
+    view.move = title == SMB1_TITLE ? SMB1_TEXT : SMBLL_TEXT;
+    view.year = 80;
+}
+
 static void view_smb1(void)
 {
     enum { TITLE, PLAY, CASTLE_END, GAME_OVER, RUNS = 3, HIGHEST = 16, LOWEST = 64 };
@@ -153,19 +175,19 @@ static void view_smb1(void)
 
     /* The last picture of a scene fades out in its old place. */
     if (now != kind && (frame_reg[0] & 0x8f) - 1u < 15 && waited < 60) {
-        if (kind == 1) show_whole(last_title);
+        if (kind == 1) show_title(last_title);
         waited++;
         return;
     }
     kind = now;
     waited = 0;
-    view.bar_rows = BAR_ROWS;
+    view.bar_text = BAR_ROWS;
     view.bar_from = BAR_ROW;
     if (kind) {
         /* The logo and the menu, "GAME OVER" with its menu, "WORLD 1-1" while the level is built. */
-        view.top = mode == GAME_OVER ? 54 : 40;
-        view.bar_rows = 0;
-        if (mode == TITLE) show_whole(last_title = wram[0x1ff00] == 2 ? SMB1_TITLE : SMBLL_TITLE);
+        view.top = mode == GAME_OVER ? 54 : 48;
+        view.bar_text = 0;
+        if (mode == TITLE) show_title(last_title = wram[0x1ff00] == 2 ? SMB1_TITLE : SMBLL_TITLE);
         fresh = 1;
         return;
     }
@@ -350,16 +372,18 @@ void choose_view(void)
     view.move = 0;
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = view.box = view.box_first = view.box_right = view.box_colour = view.box_text = 0;
     view.text_rows = 0;
+    view.year = 0;
     dark |= !bright;
     if (game != 6) played = 0;
-    if (game > 4) view.bar_rows = 0;    /* view_smb1() keeps it for a while */
+    view.bar_rows = 0;
+    if (game != 2 && game != 4) view.bar_text = 0;      /* view_smb1() keeps it for a while */
     switch (game) {                     /* the running game */
     case 0: view_menus(); break;
     case 2: case 4: view_smb1(); break;
     case 6: view_smb2(); break;
     case 8: view_smb3(); break;
     case 10: view_smw(); break;
-    default: view.top = 32; view.bar_rows = 0;
+    default: view.top = 32;
     }
     dark = !bright;
 }

@@ -539,6 +539,10 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
 * **Size.** The GBA shows 240 x 160 pixels of the console's 256 x 224, unscaled: columns 8 to 247, and 160 rows that move with the
   player (`port/gba/view.c`). The status bar is lifted out and stays at the top. In *Super Mario Bros. 3* it is at the bottom, and in *2* the hearts stay in the corner. Menus, castle texts and
   endings have fixed views in which every text line can be read. Outside of them, up to 64 rows are always out of sight.
+* **The score line of the first two games** is made of sprites (`port/gba/bar.c`). On the console its text is on BG3, and so are the clouds, the hills or
+  the water's surface behind it, further down in the picture. With the text in sprites, BG3 shows them up to the top edge of the small screen. One thing is
+  only close: under water every layer gets one shade for the whole picture, that of its middle, so the strip of sky above the water is a little
+  brighter than on the console.
 * **Pause boxes and texts** are in the middle of the small screen, and the level behind them stays where it is. On the console the boxes
   are above the middle, so the GBA build moves their sprites and window on their own (`show_box()` in `port/gba/view.c`). The same goes for
   the messages and the map's questions in *Super Mario World*, whose text is a layer that moves along (`show_text()`).
@@ -548,6 +552,9 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   sprite gets a copy of its tiles without them (`port/gba/squeeze.c`). The window with the files is shown unscaled, in the middle of the
   screen: it ends after file D, without the controller and Yoshi that the console has below. The question whether to erase a file is a bar
   of its own at the bottom, opened with R (`change_window()` in `port/gba/controls.c`); the menu's letters have no B, C and D, so these three are drawn new.
+* **The text on the titles of the first two games** has more room than on the console. The choices and the best score are a row of tiles further down
+  (`view.move`), and empty rows between them are left out instead. The copyright line is made of sprites, two rows below the logo (`view.year`).
+  The picture before a level, with the world, the lives and the course, stands in the middle of the screen.
 * **The title of *World*** has a demo behind it. It is shown as in a level, without leaving out rows, so Mario, the enemies and the blocks keep
   their size (`view.top`). Only BG3, which has the logo, the text and the wooden frame, leaves out rows (`view.text_rows`); they were chosen by hand,
   with some space between the two choices, and the European version has its own list because its copyright is 8 rows lower.
@@ -559,7 +566,8 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
 * **The main title** says "Super Mario All-Stars Advance" on the GBA: "+ Super Mario World" is left out (`port/gba/controls.c`), and "Advance" is new, with
   letters drawn for this port in the colours of "Super Mario" (`port/gba/squeeze.c`). The desktop build and the disassembly keep the original title.
 * **Test of these screens.** `tools.port.gba_title` compares every picture with the same rows of the desktop build. On the title of *World* it does so for each layer, as far as the desktop build shows it (88% of the pixels). Of about 9,400 pictures in each region all are identical but one of
-  *World* (a frame of leftovers that the console flashes and the GBA shows black) and 26 (USA) or 41 (EUR) of *The Lost Levels* (two sprites in the other order).
+  *World* (a frame of leftovers that the console flashes and the GBA shows black) and 26 (USA) or 41 (EUR) of *The Lost Levels* (two sprites in the other order). On the titles
+  of the first two games one more pixel is a shade off in the first 30 pictures or so, while they fade in. Moved text isn't compared where a sprite is in front of it.
 * **Layers.** The console can put single tiles of a layer in front of another layer, or behind it. The GBA can't, so its fourth layer
   shows the tiles of one layer that belong elsewhere.
 * **Line by line.** Scrolling, the sky's colours and the round windows change on every line, as on the console.

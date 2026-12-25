@@ -19,9 +19,9 @@ void save_load(void);
 void save_step(void);
 
 /* Parts of BG1's map that are shown elsewhere, in tiles; a list that ends with a height of 0.  Their own place looks like the tile
- * to the left of them, and what looks like that in them isn't shown.
+ * to the left of them (or to the right), and what looks like that in them isn't shown.
  * Rows from 32 on are those of the lower half of the map; it has to be 64 tiles wide. */
-typedef struct { u8 row, column, to_row, to_column, width, height, mirror; } Move;
+typedef struct { u8 row, column, to_row, to_column, width, height, mirror, from_right; } Move;
 
 typedef struct {
     int top;                /* first row */
@@ -40,6 +40,8 @@ typedef struct {
      * colour of their own; box_text: BG3 below the status bar goes with it. */
     int box, box_top, box_bottom, box_first, box_num, box_up, box_right, box_colour, box_text;
     const u8 *text_rows;    /* with box_text: instead, BG3's row for each row */
+    int bar_text;           /* instead of bar_rows: a status bar of so many rows made of sprites (bar.c), with all layers behind it */
+    int year;               /* if not 0: the row on the screen for what the first part in `move` is on the console, as sprites (squeeze.c) */
 } View;
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
@@ -136,6 +138,12 @@ u32 sprite_place(u32 offset);
 u32 list_sprites(void);
 void mask_sprites(u32 seen);            /* masks.c */
 void squeeze_sprites(void);             /* squeeze.c */
+void bar_sprites(u32 map, u32 tiles, u32 wide, u32 tall, int again);    /* bar.c */
+extern struct Spare { u16 colours[16]; int is_new; } spare;     /* a palette for sprites that aren't the console's */
+enum { SPARE_PALETTE = 15 };
+void spare_colour(u32 n, u32 colour);
+void spare_colours(void);
+void add_year(u32 map, u32 tiles);
 extern u8 row_place[256];               /* with view.rows: the first line that shows this row of the console's or a later one */
 static inline int middle_row(void) { return view.rows ? view.rows[ROWS / 2] : view.top + ROWS / 2; }
 void pin_sprites(void);

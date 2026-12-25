@@ -202,12 +202,12 @@ COLD static void moved_row(u32 row, u32 a, u32 o)
     const u16 *from = (const u16 *)(vram + a);
     for (u32 k = 0; k < 32; k++) to[k] = from[k];
     for (const Move *m = view.move; m->height; m++)
-        if (row - m->row < m->height) for (u32 k = 0; k < m->width; k++) to[m->column + k] = from[m->column - 1];
+        if (row - m->row < m->height) for (u32 k = 0; k < m->width; k++) to[m->column + k] = from[m->from_right ? m->column + m->width : m->column - 1];
     for (const Move *m = view.move; m->height; m++) {
         if (row - m->to_row >= m->height) continue;
         const u16 *source = from + (m->row - m->to_row) * 32 + m->column;
         for (u32 k = 0; k < m->width; k++) {
-            if (source[k] == source[-1]) continue;
+            if (source[k] == source[m->from_right ? m->width : -1]) continue;
             if (m->mirror) to[m->to_column + m->width - 1u - k] = source[k] ^ 0x4000;
             else to[m->to_column + k] = source[k];
         }
@@ -225,7 +225,7 @@ COLD static u32 moved_new(u32 row, u32 a)
 }
 
 /* Background mode 2, columns.c.  Most pictures have the same map as the one before. */
-static struct { u32 mark, blank, plan, slots; } columns[2];
+static struct { u32 mark, blank, plan, slots; } columns[2] EWRAM;
 COLD static void in_columns(int bg, u32 new)
 {
     u32 slots = maps | (u32)layers.back[bg] << 24 | (u32)layers.front[bg] << 27 | (u32)layers.slot[layers.back[bg]] << 30;
@@ -402,7 +402,9 @@ COLD static int until_box(int y, int stop)
 ALONE static void look_at_rows(int *both)
 {
     const int plain = !view.rows && !view.high_rows && !view.low_rows;
-    int y = view.bar_rows, next_y = y;
+    int y = view.bar_rows, next_y;
+    if (view.bar_text && view.top < view.bar_from + view.bar_text) y = view.bar_from + view.bar_text - view.top;
+    next_y = y;
     do {                                        /* a part of the screen with the same scroll positions at a time */
         int row = console_row(y);
         const LineRegs *l = line_regs(row);
@@ -694,6 +696,8 @@ SMALL static int lines(void)
                         r = view.bar_from + a;
                         depth = front;
                     } else if (bg == 2 && view.box_text) from = line_regs(r = with_box(a, r));
+                    const int hidden = bg == 2 && view.bar_text && r < view.bar_from + view.bar_text;
+                    if (hidden) r &= 7;         /* the text's place on the console: empty rows from above it */
                     /* The rows of large pixels are made here, because they must begin at the console's row 0. */
                     if (blocky >> bg & 1) back = r % mosaic;
                     u32 line = (u32)(r - back + 1 + from->v[bg]), mapped = map_row(bg, line);
@@ -710,7 +714,7 @@ SMALL static int lines(void)
                     } else now.control[n] = (u16)(control[n]
                         | depth[seen[bg] == 3 ? kinds_in_row(bg, mapped, from->h[bg]) != 1 : seen[bg] != 1]);
                     /* Mostly the next rows go on where this one ends, and nothing changes. */
-                    if (skips || blocky >> bg & 1) continue;
+                    if (skips || hidden || blocky >> bg & 1) continue;
                     const int look = f > 3 && seen[bg] == 3 && depth[0] != depth[1], one = now.control[n] == (u16)(control[n] | depth[0]);
                     const u8 *there = row_at[bg];
                     int y2 = until[bg];
@@ -1021,6 +1025,7 @@ COLD static void set_layers(void)
     if (view.pin_num || view.box) pin_sprites();
     if (!affine) mask_sprites(kinds_seen);
     squeeze_sprites();
+    if (view.year) add_year(at.map[0], at.tiles);
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;
         if (now2 != was2 || !(was.used >> bg & 1)) memset(row_at[bg], NO_ROW, 32);
@@ -1113,6 +1118,7 @@ COLD int prepare_mode1(int new_light)
     if (view.box) move_box();
     water();
     new_map_pieces();
+    bar_sprites(at.map[2], at.tiles3, at.wide >> 2 & 1, at.tall >> 2 & 1, all_new);
     if (too_many) return MUST_WAIT;
     memset(vram_new, 0, sizeof vram_new);       /* from now on it is about the next picture */
     return 1;
@@ -1126,6 +1132,7 @@ COLD void show_mode1(int lit)
     }
     memcpy((void *)SPRITES, sprite_list, sizeof sprite_list);
     if (new_colours) memcpy((void *)PALETTE, colours, sizeof colours);
+    spare_colours();
     put_ready();
     if (too_many) { if (affine) affine_pieces(1); new_tiles(1); }
     if (too_many) memset(vram_new, 0, sizeof vram_new);
