@@ -218,6 +218,30 @@ def smb2(level, exit_, frames):
     return go
 
 
+def smb2_subspace(s):
+    """Through the first door of 1-1, then into Subspace and back as the potion's door does it: $0628 becomes 2, then 0.
+    Subspace is the same screen mirrored, with the fixed colour taken away from BG1."""
+    before, enter, _ = start("smb2")
+    for k in before + enter:
+        s.step(k)
+    s.wait(300)
+    for _ in range(60):
+        if s.peek(0xEB):                        # in the area that scrolls sideways
+            break
+        s.run("right*8 -*4 up*4 -*30")
+    s.wait(200)
+    s.run("right*100 -*30")
+    s.shot()
+    s.poke(w628=2)
+    s.wait(200)
+    s.shot()
+    s.random(400, two=False)
+    s.shot()
+    s.poke(w628=0)
+    s.wait(300)
+    s.shot()
+
+
 # ---------------------------------------------------------------- SMB3
 def smb3_title(s):
     seq = parse(SCRIPTS["smb3"])
@@ -307,6 +331,7 @@ def scenes():
     out["smb2 level end"] = smb2(None, 3, 2400)
     out["smb2 warp"] = smb2(None, 4, 2400)
     out["smb2 game over"] = smb2(None, 2, 1800)
+    out["smb2 subspace"] = smb2_subspace
     out["smb3 ending"] = smb3_ending(8000)
     out["smb3 lost lives"] = smb3_dies
     out["smb3 two players"] = smb3_players(1, 6000)

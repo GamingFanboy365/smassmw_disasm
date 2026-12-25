@@ -280,9 +280,10 @@ static inline u32 mix_colours(u32 a, u32 b, u32 math)
     u32 invert = math & 0x80 ? 0x7fff : 0, sum, over;
     if ((math & 0xc0) == 0x40) return ((a ^ b) & 0x7bde) / 2 + (a & b);
     a ^= invert;                        /* a - b is ~(~a + b) */
+    u32 green = (a & 0x03e0) + (b & 0x03e0);    /* on its own, and red and blue: so no carry gets into another part */
     sum = a + b;
-    over = (sum ^ a ^ b) & 0x8420;      /* a part that is over 31 carries into the next one */
-    sum = ((sum - over) | (over - (over >> 5))) ^ invert;
+    over = ((sum - green) & 0x8020) | (green & 0x0400);
+    sum = ((sum - over) | (over - (over >> 5))) ^ invert;       /* a part that is over 31 becomes 31 */
     return math & 0x40 ? sum >> 1 & 0x3def : sum;
 }
 
@@ -294,11 +295,14 @@ static u32 colour_added(const LineRegs *l)
 }
 
 /* Which layers get the fixed colour added or taken away (bits as in $2131).  Under water nearly all do.  It changes
- * a little from line to line; here everything but the backdrop gets the one of the middle line. */
+ * a little from line to line; here everything but the backdrop gets the one of the middle line.
+ * With the sub screen chosen, it is that screen's backdrop.  If no layer is on it and it is taken away, the layers get it
+ * all the same: the dark Subspace of Super Mario Bros. 2.  (What is added there is mixed by the GBA, see plan.c.) */
 static u32 tinted(const LineRegs *l)
 {
     const RegSet *r = &reg_sets[l->set];
-    return (r->select & 2) || !colour_added(l) ? 0 : r->math & 0x1f;
+    if (!colour_added(l) || (r->select & 2 && (!(r->math & 0x80) || r->sub & 0x1f))) return 0;
+    return r->math & 0x1f;
 }
 
 ALONE static void put_colours(u16 *to, const u16 *from, int num, u32 tint, u32 math)
@@ -313,7 +317,8 @@ COLD static void palettes(int all)
     const u16 *c = (const u16 *)ppu.cgram;
     const LineRegs *l = line_regs(middle_row());
     const RegSet *bar = &reg_sets[line_regs(BAR_LINE)->set];
-    u32 on = tinted(l), tint = on ? l->fixed : 0, math = reg_sets[l->set].math & 0xc0, key;
+    u32 on = tinted(l), tint = on ? l->fixed : 0, key;
+    u32 math = reg_sets[l->set].math & (reg_sets[l->set].select & 2 ? 0x80 : 0xc0);    /* a backdrop is never halved */
     if (bar->mode & 8) on = (on & ~4u) | (on & bar->math & 4);      /* the status bar can stay as it is in the dark */
     key = tint | (on | math) << 16;
     u32 fresh = all || key != old_tint ? ~0u : new_cgram;

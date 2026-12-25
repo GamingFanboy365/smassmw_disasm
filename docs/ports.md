@@ -597,6 +597,9 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
 * **Line by line.** Scrolling, the sky's colours and the round windows change on every line, as on the console.
 * **Mixing.** The GBA has one mix of layers at a time, the console two and a fixed colour. `port/gba/plan.c` looks for the arrangement that
   comes closest, and keeps it until something changes.
+* **Subspace of *Super Mario Bros. 2*** is dark because the console takes a fixed colour away from BG1, as the backdrop of a sub screen
+  that has no layers. The GBA can't subtract, so the colours of that layer are worked out in advance (`tinted()` in `port/gba/mode1.c`).
+  The scene `smb2 subspace` of `tools.port.gba_scenes` goes there and back and compares every picture.
 * **Mode 7.** Some bosses of *Super Mario World* are drawn on a layer that turns and scales. The GBA has such a layer too (`port/gba/affine.c`).
   It goes from line to line by itself, which can put a dot at an edge up to an eighth of a dot beside its place.
 * **Handing over.** While a picture is on the screen, the next one is prepared in memory. The interrupt at the end of the picture puts it up, so the
