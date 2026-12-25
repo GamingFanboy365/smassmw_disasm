@@ -440,6 +440,16 @@ def names_by_hand():
     return found
 
 
+def returned_to():
+    """Labels, with a distance from them, that these routines return: generated code goes on there."""
+    found = set()
+    for line in re.findall(r"\breturn\b[^;]*;", by_hand()):
+        for kind, n, more in re.findall(r"\b(AT_|ROM\()(\w+)\)?(?: \+ (0x[0-9a-fA-F]+|\d+))?", line):
+            for game in ("SMB1_", "SMBLL_") if kind == "ROM(" else ("",):
+                found.add((game + n, int(more or "0", 0)))
+    return found
+
+
 def hand_written(name):
     """Addresses of these routines."""
     found = names_by_hand()
@@ -471,6 +481,8 @@ def main():
     heads |= {p for p in (0,) if p in insns}
     by_name = set(names_by_hand())       # also places inside a routine
     heads |= {p for p, n in labels.items() if n in by_name and p in insns}
+    places = {n: p for p, n in labels.items()}
+    heads |= {places[n] + more for n, more in returned_to() if n in places and places[n] + more in insns}
     out = os.path.join(ROOT, "build", "port", region)
     os.makedirs(out, exist_ok=True)
 

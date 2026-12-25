@@ -47,6 +47,7 @@ class Player(Gba):
         for n, v in enumerate(save or b""):
             self.lib.gba_write8(SAVE_CHIP + n, v)
         self.f, self.last, self.flicker, self.folder, self.new = 0, [], [], None, 0
+        self.told = ""
 
     def hold(self, keys, frames):
         self.lib.gba_keys(keys)
@@ -61,6 +62,11 @@ class Player(Gba):
             if self.folder and self.f % 60 == 0:
                 save_picture(self.px, os.path.join(self.folder, "%05d.png" % self.f))
             self.f += 1
+        stopped = self.lib.gba_read(self.sym["mailbox"] + 8)
+        trouble = "THE GAME STOPPED: " + self.message() if stopped else self.trouble()
+        if trouble != self.told:
+            print("  picture %d: %s" % (self.f, trouble))
+        self.told = trouble
 
     def frames(self):
         return self.lib.gba_read(self.sym["mailbox"] + 4)

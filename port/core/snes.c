@@ -903,10 +903,32 @@ static inline int needs_time(u32 off)
     return (off & 0xff00) == 0x2100 || ((off & 0xfc00) == 0x4000 && !(off >= 0x4202 && off < 0x4207) && !(off >= 0x4214 && off < 0x4218));
 }
 
-COLD static void hardware_while_calling(u32 a)
+#ifdef PORT_GBA
+/* A game that stops would be worse than a picture with a mistake: it goes on, and the tests look at this (the last address). */
+u32 used_while_calling;
+static u32 cpu_read(u32 a);
+static void cpu_write(u32 a, u32 v);
+COLD static void write_while_calling(u32 a, u32 v)
 {
+    used_while_calling = a;
+    if (a < 0x2200) bbus_write(a & 255, v); else cpu_write(a, v);
+}
+/* No time passes here, so what waits for a change has to get one. */
+COLD static u32 read_while_calling(u32 a)
+{
+    static u32 other;
+    used_while_calling = a;
+    if (a == 0x4210 || a == 0x4211 || a == 0x4212) return other ^= 0xC1;
+    return a < 0x2200 ? bbus_read(a & 255) : cpu_read(a);
+}
+#else
+COLD static void write_while_calling(u32 a, u32 v)
+{
+    (void)v;
     if (!failed) fail("code called by hand-written code used $%04X", a);
 }
+COLD static u32 read_while_calling(u32 a) { write_while_calling(a, 0); return 0; }
+#endif
 
 u32 mem_read(u32 a)
 {
@@ -918,7 +940,7 @@ u32 mem_read(u32 a)
         v = cart_rom[p];
     } else if (bank < 0x40) {
         if (off < 0x2000) v = wram[off];
-        else if (calling && needs_time(off) && !ASKS_SOUND(off)) { hardware_while_calling(off); v = 0; }
+        else if (calling && needs_time(off) && !ASKS_SOUND(off)) v = read_while_calling(off);
         else if (off >= 0x2100 && off < 0x2200) v = bbus_read(off & 255);
         else if (off >= 0x4000 && off < 0x4400) v = cpu_read(off);
         else v = open_bus;
@@ -935,7 +957,7 @@ void mem_write(u32 a, u32 v)
     else if (off >= 0x8000) return;
     else if (bank < 0x40) {
         if (off < 0x2000) wram[off] = (u8)v;
-        else if (calling && needs_time(off)) hardware_while_calling(off);
+        else if (calling && needs_time(off)) write_while_calling(off, v);
         else if (off >= 0x2100 && off < 0x2200) bbus_write(off & 255, v);
         else if (off >= 0x4000 && off < 0x4400) cpu_write(off, v);
     } else if (bank >= 0x70) {
@@ -1302,7 +1324,7 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
     if (c->S != s && !failed)
         fail("$%06X, called at $%06X, dropped its caller", routine, pc);
     c->pc = pc;
-    c->next = next;
+    c->next = c->next == NEVER ? next : 0;      /* a register changed when the next event is */
 #ifndef PORT_GBA
     called_cycles += c->cyc - began;
 #endif

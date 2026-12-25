@@ -145,7 +145,7 @@ def one(job):
     region, name, save, own_view = job
     s = GbaScene(region, name, save, own_view)
     ALL[name](s)
-    return name, s.f, s.count, s.bad, s.cost, s.stop or ("" if same_ram(s.gba, s.port) else "WORK RAM DIFFERS")
+    return name, s.f, s.count, s.bad, s.cost, s.stop or s.gba.trouble() or ("" if same_ram(s.gba, s.port) else "WORK RAM DIFFERS")
 
 
 ALL = scenes.scenes()

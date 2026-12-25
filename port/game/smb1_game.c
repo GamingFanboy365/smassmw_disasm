@@ -495,6 +495,7 @@ static u32 play_frame(Cpu *c)
 SAME_IN_BOTH(MainLoop_CallQueueAnimatedTiles, MainLoop_Check0B76, RTL, 1700)
 {
     if (beside_emulator() || V(0x0770) != 1 || V(0x0772) != 3 || V(0x0ED6) || V(0x0E7F) || V(0x0776) & 1) return GENERATED;
+    if (V(0x0FF6 + (lost_levels ? 0 : V(0x0753))) & 0x10) return GENERATED;         /* the pause menu sets up the video chip */
     stays_in_loop();
     return play_frame(c);
 }

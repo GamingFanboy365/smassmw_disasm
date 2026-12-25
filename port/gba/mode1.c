@@ -54,6 +54,7 @@ static struct Made {
     struct Effects still;
     struct Runs { u8 num, all, at[MOST_RUNS + 1]; } runs[3];    /* of layers, windows, backdrop; see put() */
 } made[2] EWRAM;
+static u32 same_lines;                  /* the colours and windows of the table being made are from before */
 static u32 plan_number;                 /* goes up when the plans change */
 
 COLD struct LineTable *next_table(void)
@@ -518,11 +519,33 @@ SMALL static void put(u32 which, int from, const void *v, int num)
     copies(which, from, v, num);
 }
 
+/* Of the water that was seen last, a bit each: its palettes, and the KBs of BG3's tiles that it is in, empty tiles too. */
+static u32 wet_banks, wet_tiles;
+
+/* The register sets where water() has something to do. */
+COLD static u32 wet_sets(void)
+{
+    u32 wet = 0;
+    for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds && !plans[k].unused) wet |= 1u << k;
+    return wet;
+}
+
+/* Goes up when the map or these tiles of BG3 change. */
+COLD static u32 water_age(void)
+{
+    static u32 age;
+    u32 new = 0, map = (u32)at.map[2] >> 10, tiles = at.tiles3 >> 10;
+    for (u32 w = 0, n = 2u << (at.wide >> 2 & 1) << (at.tall >> 2 & 1); w < n; w++) new |= vram_new[(map + w) & 63];
+    for (u32 w = 0; w < 16; w++) if (wet_tiles >> w & 1) new |= vram_new[(tiles + w) & 63];
+    if (new) age++;
+    return age;
+}
+
 /* A number for everything that the colours and windows of the lines depend on. */
 COLD static u32 mark_lines(void)
 {
     const u32 *v = (const u32 *)&view, also[] = {*(u16 *)ppu.cgram, lit, (u32)affine, (u32)wide, plan_number, frame_reg[6]};
-    u32 mark = 1;
+    u32 mark = 1, wet = wet_sets(), age = water_age();
 #define ADD(x) mark = (mark ^ (x)) * 0x01000193u, mark ^= mark >> 15
     for (u32 k = 0; k < sizeof view / 4; k++) ADD(v[k]);
     for (u32 k = 0; k < sizeof also / 4; k++) ADD(also[k]);
@@ -531,7 +554,15 @@ COLD static u32 mark_lines(void)
             ADD(kept[k].windows);
             ADD(kept[k].fixed | (u32)kept[k].set << 16 | (u32)kept_from[k] << 24);
         }
+        if (wet >> kept[k].set & 1) ADD((((u32)kept[k].h[2] + (u32)view.left) >> 3 & 63) | (u32)kept[k].v[2] << 6 | (u32)kept_from[k] << 24);
         if (kept_from[k + 1] >= 224) break;
+    }
+    if (wet) {
+        ADD(age);
+        ADD((u32)at.map[2] | at.tiles3 << 16);
+        ADD((u32)at.wide | (u32)at.tall << 8);
+        ADD(wet_banks | wet_tiles << 8);
+        for (u32 k = 0; k < 8; k++) if (wet_banks >> k & 1) { ADD(((const u32 *)ppu.cgram)[k * 2]); ADD(((const u32 *)ppu.cgram)[k * 2 + 1]); }
     }
 #undef ADD
     return mark | 1;
@@ -618,6 +649,7 @@ SMALL static int lines(void)
     struct Line now = {{0}, {0}};
     struct Made *m = &made[next - line_tables];
     u32 mark = mark_lines(), again = m->mark == mark;
+    same_lines = again;
     struct Effects e = {{0, 0}, {ROWS, ROWS}, 0, 0, (u16)(reg[6] >> 4), 0, 0, 0, 0, 0};
     for (u32 k = LAYERS; k <= (again ? LAYERS : BACKDROP); k++) m->runs[k].num = m->runs[k].all = 0;
     m->runs[LAYERS].all = blocky != 0;
@@ -744,22 +776,25 @@ COLD int mostly_water(void)
 /* Where BG3 is mixed half and half but only the fixed colour is behind it, the console adds this colour without halving:
  * the water in Super Mario Bros. 3.  With a backdrop of twice the fixed colour plus the water's, half of the sum is right.
  * The water has nearly one colour in a line, so its first dot is good enough.  Lines without water keep the fixed colour. */
-COLD static void water(void)
+__attribute__((noinline, target("thumb"), section(".cold"))) static void water(void)
 {
     const u16 *c = (const u16 *)ppu.cgram, *map = (const u16 *)(vram + at.map[2]);
-    u32 wet = 0;
-    for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds && !plans[k].unused) wet |= 1u << k;
-    if (!wet) return;
-    made[next - line_tables].mark = 0;
+    u32 wet = wet_sets();
+    if (!wet || same_lines) return;             /* mark_lines() is also about the water */
     need_all(BACKDROP, ROWS);
-    u32 from = ~0u, mixed = 0;
+    /* What the eight rows of these tiles gave with this fixed colour: below the surface all lines have the same ones. */
+    enum { UNKNOWN = 1 << 16, DRY = 2 << 16 };
+    u32 known[8], known_fixed = ~0u, known_num = 0, from = ~0u, mixed = 0, banks = 0, tiles = 0;
+    const u16 *known_tile[4] = {0};
+    u8 known_how[4] = {0};
+    int whole = -1;                             /* the row where a run of eight such lines ended */
     /* In steps of lines that show the same row of tiles; most have no water, or one tile all over. */
     for (int y = 0, run; y < ROWS; y += run) {
         int first = console_row(y), edge = y < view.high_rows ? view.high_rows : y < ROWS - view.low_rows ? ROWS - view.low_rows : ROWS;
         const LineRegs *l = line_regs(first);
         u32 line = (u32)first + 1 + l->v[2], x = ((u32)l->h[2] + (u32)view.left) >> 3, row = map_row(2, line), num = 0, last = ~0u;
         const u16 *tile[4];
-        u8 bank[4], flip[4];
+        u8 how[4];                              /* the first of its colours, and 1 if it is upside down */
         run = 8 - (int)(line & 7);
         if (run > place_from[l->place + 1] - first) run = place_from[l->place + 1] - first;
         if (run > edge - y) run = edge - y;
@@ -771,26 +806,51 @@ COLD static void water(void)
             if (t == last) continue;
             last = t;
             const u32 *dots = (const u32 *)(vram + ((at.tiles3 + (t & 0x3ff) * 16) & 0xffff));
+            tiles |= 1u << (t >> 6 & 15);
             if (!(dots[0] | dots[1] | dots[2] | dots[3])) continue;
             tile[num] = (const u16 *)dots;
-            bank[num] = t >> 8 & 0x1c;
-            flip[num++] = t & 0x8000 ? 7 : 0;
+            banks |= 1u << (t >> 10 & 7);
+            how[num++] = (u8)((t >> 8 & 0x1c) | t >> 15);
         }
-        if (num) for (int k = 0; k < run; k++) {
-            u32 dot = 0, fixed = line_regs(first + k)->fixed;
-            for (u32 n = 0; n < num && !dot; n++) {
-                u32 b = tile[n][((line + (u32)k) & 7) ^ flip[n]];
-                dot = (b >> 3 & 1) | (b >> 10 & 2);
-                if (dot) dot += bank[n];
+        if (!num) continue;
+        int same = num == known_num;
+        for (u32 n = 0; n < num; n++) {
+            same &= known_tile[n] == tile[n] && known_how[n] == how[n];
+            known_tile[n] = tile[n];
+            known_how[n] = how[n];
+        }
+        known_num = num;
+        if (!same) known_fixed = ~0u;
+        else if (run == 8 && whole == y && first >= 8 && kept_at[first - 8] == kept_at[first + 7]) {     /* the same again */
+            memcpy(next->backdrop + y, next->backdrop + y - 8, 8 * sizeof *next->backdrop);
+            whole = y + 8;
+            continue;
+        }
+        whole = run == 8 ? y + 8 : -1;
+        for (int k = 0; k < run; k++) {
+            u32 dot = 0, fixed = line_regs(first + k)->fixed, at_row = (line + (u32)k) & 7;
+            if (fixed != known_fixed) {
+                known_fixed = fixed;
+                for (u32 n = 0; n < 8; n++) known[n] = UNKNOWN;
             }
-            if (!dot) continue;
-            if (from != (fixed | dot << 16)) {
-                from = fixed | dot << 16;
-                mixed = dim_colour(mix_colours(mix_colours(fixed, fixed, 0), c[dot], 0));
+            if (known[at_row] == UNKNOWN) {
+                for (u32 n = 0; n < num && !dot; n++) {
+                    u32 b = tile[n][how[n] & 1 ? 7 - at_row : at_row];
+                    dot = (b >> 3 & 1) | (b >> 10 & 2);
+                    if (dot) dot += how[n] & 0x1c;
+                }
+                if (dot && from != (fixed | dot << 16)) {
+                    from = fixed | dot << 16;
+                    mixed = dim_colour(mix_colours(mix_colours(fixed, fixed, 0), c[dot], 0));
+                }
+                known[at_row] = dot ? mixed : DRY;
             }
-            next->backdrop[y + k] = (u16)mixed;
+            if (known[at_row] < UNKNOWN) next->backdrop[y + k] = (u16)known[at_row];
         }
     }
+    if (banks != wet_banks || tiles != wet_tiles) made[next - line_tables].mark = 0;    /* made without looking at these */
+    wet_banks = banks;
+    wet_tiles = tiles;
 }
 
 /* The tables being sent, by DMA channels 0, 1 and 3 (2 is for sound).  Either one line of a table goes to the hardware after

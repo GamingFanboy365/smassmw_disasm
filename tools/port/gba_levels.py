@@ -62,9 +62,18 @@ class Gba:
         if n:
             self.lib.gba_picture(self.px.ctypes.data_as(C.c_void_p))
             return None
+        return self.message() or "nothing happens"
+
+    def message(self):
+        """Why the program stopped."""
         text = (C.c_uint8 * 256)()
         self.lib.gba_block(self.sym["mailbox"] + 12 + 512, 256, text)
-        return bytes(text).split(b"\0")[0].decode() or "nothing happens"
+        return bytes(text).split(b"\0")[0].decode()
+
+    def trouble(self):
+        """Code that a hand-written routine calls must leave the hardware alone: no time passes there."""
+        a = self.lib.gba_read(self.sym["used_while_calling"])
+        return "called code used $%04X" % a if a else ""
 
     def times(self):
         a = self.sym["mailbox"]
@@ -164,7 +173,7 @@ def play(name, where):
         print(name)
         show_profile(path, gba.names, profile, int(os.environ.get("MOST", 40)), gba.pictures)
         sys.stdout.flush()
-    return name, there is not None, count, bad, cost, "" if same_ram(gba, port) else "WORK RAM DIFFERS"
+    return name, there is not None, count, bad, cost, gba.trouble() or ("" if same_ram(gba, port) else "WORK RAM DIFFERS")
 
 
 def main():
