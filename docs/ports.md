@@ -579,7 +579,7 @@ the GBA build and on the desktop build with the same buttons, and compare the wo
 | The Lost Levels | all 87 | 65,813 | 708 | 7,541 | 58 |
 | Super Mario Bros. 2 | all 115 | 132,282 | 3,614 | 1,407 | 70 |
 | Super Mario Bros. 3 | all 255 | 178,289 | 13,926 | 3,438 | 0 |
-| Super Mario World | all 221 | 224,384 | 6,042 | 17,816 (13,835 are blocky fades) | 0 |
+| Super Mario World | all 221 | 224,239 | 6,068 | 17,845 (13,874 are blocky fades) | 0 |
 | Super Mario World, mode 7 bosses | 9 | 9,028 | 114 | 516 | not counted |
 
 | | EUR: levels played | identical pictures | up to 64 pixels differ | more differ | Levels without any difference |

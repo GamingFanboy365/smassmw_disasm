@@ -194,7 +194,7 @@ static u32 draw_score(u32 k)
     set_word(2, top);
     set_word(4, left);
     last_y = layer;
-    if ((x | y) & 0xff00 || (score_x(k) & 0xff) >= 0xF4) return 750;
+    if ((x | (x + 12) | y) & 0xff00) return 750;                /* the second digit has to fit, too */
     place = arena & 0x40 ? 4 : TABLE(DrawScoreSprite_Index)[k];
     look = (kind < OWN_COLOUR ? 8 : cart_table(0x32ADD4)[kind]) | 0x30;
     put_tile(FIRST_HALF, place, x, y, TABLE(DrawScoreSprite_OAMTable)[kind], look, 0);
