@@ -287,6 +287,47 @@ ROUTINE(SMW_ClearLevelRAM, RTS, 160610)
     return DONE;
 }
 
+/* All variables but the stack's page, when the game starts and before the title; also empties the list of pieces for the
+ * picture.  The original takes nearly two frames for it, with the screen off and nothing else going on. */
+ROUTINE(SMW_ClearRAM, RTS, 46 + 3968 * (38 + 40 + 6) - 6 + 4096 * 68 + 3839 * 6 + 257 * 40 + 128 * 6 + 72 + 40 + 78 + 42)
+{
+    enum { PIECES = 0x1837B };
+    if (c->D || (c->DB >> 16 & 0x40 && c->DB != 0x7E0000)) return GENERATED;
+    memset(&V(0x0000), 0, 0x100);
+    memset(&V(0x0200), 0, 0x1E00);
+    set_word(PIECES, 0);
+    V(PIECES + 2) = 0xFF;
+    c->A = 0x00FF;
+    c->X = 0xFE;
+    c->Y &= 0xFF;
+    c->Z = 0xFF;
+    c->N = 1;
+    c->CF = 1;
+    c->mx = 3;
+    return DONE;
+}
+
+/* The tiles every part of the game has: four files with two bits per pixel for the texts, as they are, and the first file
+ * of the sprites. */
+ROUTINE(SMW_UploadLayer3AndSpriteGfx, RTS, 0)
+{
+    enum { TEXT_FILES = 0x28, WORDS = 0x400, ADDRESS = 0x2116 };
+    u32 time = 30 + 46 + 40 + 40, file;
+    if (c->D || (c->DB >> 16 & 0x40) || (c->mx & 3) != 3) return GENERATED;
+    mem_write(ADDRESS, 0);
+    mem_write(ADDRESS + 1, 0x40);
+    for (file = TEXT_FILES; file < TEXT_FILES + 4; file++) {
+        time += 24 + 76 + unpack_graphics(file) + 70 + WORDS * (56 + 36 + 58 + 6) - 6 + 60 + 38 + 16 + 6;
+        to_picture_memory(wram + 0xAD00, 2 * WORDS);
+    }
+    scratch(0x0E) = TEXT_FILES + 4;
+    scratch(0x0F) = 0xFF;
+    mem_write(ADDRESS, 0);
+    mem_write(ADDRESS + 1, 0x60);
+    spend_time(c, time - 6 + 30 + 46 + 62 + put_up_graphics(0) + 42);
+    return DONE;
+}
+
 ROUTINE(SMW_BuildMap16PointerTable, RTS, 0)
 {
     spend_time(c, find_block_looks());
