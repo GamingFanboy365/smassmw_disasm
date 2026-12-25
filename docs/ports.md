@@ -509,7 +509,7 @@ screens were watched while playing: how far the view moves, and where the status
 | **The Lost Levels** | done | 743 | 620 | 550 | 332 |
 | **Super Mario Bros. 2** | done, small differences | 744 | 620 | 738 | 594 |
 | **Super Mario Bros. 3** | done, small differences | 186 of 186 | 155 of 155 | 178 of 186 | 151 of 155 |
-| **Super Mario World** | done, small differences | 744 | 620 | 736 | 613 |
+| **Super Mario World** | done, small differences | 744 | 620 | 735 | 613 |
 
 This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound (`tools.port.gba_play`). Below is the time that
 [every level](#speed-test) takes. In *Super Mario Bros. 3* it is the time until a Goomba hits Mario. The game itself has priority: if there isn't enough time, up to two pictures in a row are left out.
@@ -651,7 +651,7 @@ in the mGBA emulator and times every frame. A GBA frame has 280,896 cycles. Duri
   | *The Lost Levels* | 64% | 88% | 1.9% | 65% | 93% |
   | *Super Mario Bros. 2* | 70% | 87% | 1.5% | 72% | 90% |
   | *Super Mario Bros. 3* | 75% | 96% | 2.2% | 76% | 96% |
-  | *Super Mario World* | 68% | 92% | 2.8% | 70% | 90% |
+  | *Super Mario World* | 68% | 93% | 2.8% | 70% | 90% |
 
   The European games run at 50 frames a second, so there up to 119% fits. Rooms that crash on the console or belong to no level aren't counted.
   When a single frame takes longer, its picture comes one later or is left out, and the game keeps its speed. Loading a level takes a moment.
