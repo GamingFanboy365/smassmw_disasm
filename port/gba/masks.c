@@ -70,6 +70,31 @@ COLD static void clear_box(void)
     }
 }
 
+/* Parts of a screen that are at other places than on the console, each made of `num` sprites from number `first` on: on the screen
+ * they are `up` rows higher than on the console and `right` columns further to the right. */
+enum { HIDDEN = COLUMNS };
+static const struct { u8 groups, first, num; s16 up, right; } parts[] = {
+    /* the last page of Super Mario World's enemies: */
+    {KOOPALINGS, 57, 6, 84, 2},             /* Lemmy */
+    {KOOPALINGS, 47, 3, 132, 28},           /* Iggy */
+    {KOOPALINGS, 27, 4, 133, -44},          /* Larry */
+    {KOOPALINGS, 50, 7, 84, -8},            /* Wendy */
+    {KOOPALINGS, 71, 9, -58, -8},           /* Morton */
+    {KOOPALINGS, 31, 16, 75, 8},            /* Ludwig */
+    {KOOPALINGS, 63, 8, -58, 22},           /* Roy */
+    {KOOPALINGS, 80, 48, 0, HIDDEN},        /* Bowser */
+    {BOWSER_ALONE, 27, 53, 0, HIDDEN},
+    /* World 7 in Super Mario Bros. 3's ending: */
+    {WORLD_7_TITLE, 0, 12, 5, 0},           /* "WORLD 7" */
+    {WORLD_7_TITLE, 12, 16, 8, 0},          /* "PIPE MAZE" */
+};
+
+COLD void move_groups(void)
+{
+    for (u32 k = 0; k < sizeof parts / sizeof *parts; k++)
+        if (parts[k].groups == view.groups) move_sprites(parts[k].first, parts[k].num, 224, parts[k].up, parts[k].right);
+}
+
 /* Sprites that belong to a status bar or the pause menu, which are at another place on the screen. */
 COLD void pin_sprites(void)
 {

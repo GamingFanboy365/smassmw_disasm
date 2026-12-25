@@ -240,8 +240,6 @@ COLD static void in_columns(int bg, u32 new)
 /* Convert the rows that came into view, and what is new in the others. */
 ALONE static void new_map_pieces(void)
 {
-    static const Move *moved;
-    if (moved != view.move) { moved = view.move; due[0] = due[1] = ~0u; }
     for (int bg = 0; bg < 3; bg++) {
         if (!(layers.used >> bg & 1)) continue;
         u32 wide = at.wide >> bg & 1;
@@ -256,7 +254,7 @@ ALONE static void new_map_pieces(void)
             u32 a = at.map[bg] + (row & 31) * 64 + ((row >> 5) << (11 + wide));
             for (u32 half = 0; half <= wide; half++, a += 0x800) {
                 u32 bits = all ? 3 : is_new(a);
-                int by_hand = moved && bg == view.move_bg && !half;
+                int by_hand = view.move && bg == view.move_bg && !half;
                 if (by_hand) bits |= moved_new(row, a);
                 if (!bits) continue;
                 if (!(needed[bg] >> s & 1) || ready.words > ROOM - 32) { row_at[bg][s] = NO_ROW; break; }
@@ -1020,10 +1018,12 @@ COLD static void find_plans(u32 sprites, const int *both, u32 middle)
 COLD static void set_layers(void)
 {
     static struct Layers was;
+    static const Move *moved EWRAM;
     int both[3] = {0, 0, 0}, middle = middle_row();
     u8 depth[4];
     was = layers;
     memset(seen, 0, sizeof seen);
+    if (moved != view.move) { moved = view.move; memset(due, 0xff, sizeof due); }     /* all of the map is different */
     look_at_rows(both);
     memcpy(depth, sprite_depth, 4);
     int blended = blend_sprites;
@@ -1033,6 +1033,7 @@ COLD static void set_layers(void)
     if (view.pin_num || view.box) pin_sprites();
     if (!affine) mask_sprites(kinds_seen);
     squeeze_sprites();
+    if (view.groups) move_groups();
     if (view.year) add_year(at.map[0], at.tiles);
     for (int bg = 0; bg < 3; bg++) {
         u32 now2 = layers.front[bg] < 4 ? layers.slot[layers.front[bg]] : 4, was2 = was.front[bg] < 4 ? was.slot[was.front[bg]] : 4;

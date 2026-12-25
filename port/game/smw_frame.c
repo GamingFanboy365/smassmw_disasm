@@ -166,3 +166,40 @@ static void choose_moving_tiles(void)
 ROUTINE(SMW_UpdateStatusBar, RTS, 8940) { update_status_bar(); return DONE; }
 ROUTINE(SMW_PackOAMSizeBits, RTS, 9364) { pack_sizes(); c->Y = 0xFE; return DONE; }
 ROUTINE(SMW_UpdateAnimatedTiles, RTL, 2370) { choose_moving_tiles(); return DONE; }
+
+/* ---------------------------------------------------------------- the enemies at the end */
+
+/* The sprites of one of the pages with the enemies and their names, from the last sprite down.  The list has x, y, tile and attributes of each and
+ * ends with x = $FF.  Bit 5 of the attributes chooses which of the two scroll positions moves it, bit 4 is its size. */
+static u32 draw_cast_page(void)
+{
+    enum { FRONT = 0x001A, BACK = 0x1462, POSITIONS = 0x0200, SIZES = 0x0420, SPRITES_NUM = 128, WATER = 5, END = 0xFF };
+    u32 page = V(0x1DE9), n = SPRITES_NUM, priority = page == WATER ? 0x30 : 0x20, time = 316 + (page == WATER ? 16 : 6);
+    const u8 *from = TABLE(EndingOAMLists) + rom_word(TABLE(EndingOAMListOffsets), page * 2);
+    u32 scroll;
+    scratch(0x00) = (u8)priority;
+    for (;; from += 4) {
+        u32 kind = from[3];
+        scroll = word(kind & 0x20 ? BACK : FRONT);
+        time += 270 + (kind & 0x20 ? 40 : 6);
+        if (from[0] == END) break;
+        u32 x = from[0] - scroll;
+        u8 *to = wram + POSITIONS + 4 * --n;
+        to[0] = (u8)x;
+        to[1] = from[1];
+        to[2] = from[2];
+        to[3] = (u8)((kind & 0xCF) | priority);
+        V(SIZES + n) = (u8)((x >> 8 & 1) | (kind >> 3 & 2));
+        time += 852;
+    }
+    set_word(0x01, (n - 1) & 0xff);
+    set_word(0x03, scroll);
+    return time + 6 + 64;
+}
+ROUTINE(SMW_DrawCreditsPageSprites, RTS, 0)
+{
+    spend_time(c, draw_cast_page());
+    c->A = 0xFF;                                /* A's high byte is 0 */
+    c->mx = 3;
+    return DONE;
+}

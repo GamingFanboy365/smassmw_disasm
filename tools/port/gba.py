@@ -67,7 +67,7 @@ def objects(region, out, slow_cart=False):
                      ("core/snes.c", *(["gba/quiet.c"] if quiet else SOUND + ["gba/speaker.c"]), "gba/mix.s",
                       "gba/main.c", "gba/cart.c", "gba/video.c",
                       "gba/mode1.c", "gba/plan.c", "gba/columns.c", "gba/masks.c", "gba/squeeze.c", "gba/bar.c", "gba/affine.c", "gba/menu.c", "gba/view.c",
-                      "gba/controls.c", "gba/crt0.s")]:
+                      "gba/controls.c", "gba/cast.c", "gba/crt0.s")]:
         fast = f.endswith(("snes.c", "gba/video.c", "gba/mode1.c", "gba/cart.c"))
         o = os.path.join(out, "fast_" * fast + os.path.basename(f).rsplit(".", 1)[0] + ".o")
         flags = FLAGS

@@ -7,6 +7,7 @@
 /* A table in the cartridge, by its address or its label. */
 static inline const u8 *cart_table(u32 a) { return cart_rom + ((a >> 1 & 0x3f8000) | (a & 0x7fff)); }
 #define TABLE(name)          cart_table(AT_SMW_##name)
+void smw_unpack_graphics(u32 file);     /* one of the 50 files to $7EAD00 */
 static inline u32 rom_word(const u8 *table, u32 i) { return table[i] | (u32)table[i + 1] << 8; }
 
 /* $00-$0F: every routine's scratch bytes.  Some callers read them, so the values the original leaves

@@ -319,7 +319,7 @@ arguments, named variables and comments.
 * ***Super Mario Bros. 2*: the 73 routines that take the most time are done:** the frame of play, the player, common objects and
   enemies, contacts, sprites, scrolling, building a level and the waves around a warp. Bosses and other rare objects, menus and
   the code for vertical scrolling are still generated.
-* ***Super Mario World*: the 188 routines that take the most time are done:** the player, the camera, the status bar, most
+* ***Super Mario World*: the 189 routines that take the most time are done:** the player, the camera, the status bar, most
   sprites and what all sprites share, the rooms of Koopa's kids and Reznor, the vertical blank, the world map, unpacking graphics and
   building a level. Some rare sprites, most of the battle with Bowser, swimming, climbing, the balloon and the goal are still generated.
 * ***Super Mario Bros. 3*: the 112 routines that take the most time are done:** the player, blocks, scrolling, effects, the status
@@ -558,7 +558,10 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   have eight lines; shorter messages are in the middle, too (`centre_message()`). In a switch palace, Mario would be in front of
   the text, because the view is lower than the console's; sprites in the box are left out there (`clear_box()`).
 * The enemies and their names at the end of *Super Mario World* are 13 pages of up to 192 rows. The view leaves out the gaps between
-  the pictures and some plain ground or sky (`SMW_CAST`); all names are whole. The staff roll is centred like on the console.
+  the pictures and some plain ground or sky (`SMW_CAST`); all names are whole. The last page has too much on it for the small screen,
+  so it is shown as two: the Koopalings in two rows, then Bowser alone above the castle roof of his last fight
+  (`port/gba/cast.c`; the bricks are unpacked from the cartridge). The other twelve pages are each 20 frames shorter for that (14 in Europe), so that the
+  music still ends with "THE END". The staff roll is centred like on the console.
   *Super Mario Bros. 3*'s ending runs in the title's game mode, but has its own view (`$078E` is set then).
 * **Titles and game selection** are shown whole. 8 columns at each side and some rows at the top and bottom are cut off (on the first two games' titles
   the row with the score, too), and of the others 20 to 51 are left out: empty ones, and those most like the row above. Small text keeps all of its

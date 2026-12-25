@@ -112,6 +112,7 @@ int main(void)
         else if (sound_by_game) mailbox.time[k][1] = video_show();
         else {
             change_window();
+            split_last_page();
             show_in_time();
         }
         save_step();

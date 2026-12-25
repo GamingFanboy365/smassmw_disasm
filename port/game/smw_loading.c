@@ -229,6 +229,8 @@ ROUTINE(SMW_LoadLevel, RTL, 0)
     return AT_SMW_LoadLevel_Loop_3;
 }
 
+void smw_unpack_graphics(u32 file) { unpack_graphics(file); }
+
 ROUTINE(SMW_UploadGfxFile, RTS, 0)
 {
     spend_time(c, put_up_graphics(c->Y & 255));

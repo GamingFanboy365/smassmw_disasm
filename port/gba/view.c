@@ -386,7 +386,10 @@ static void view_smb3(void)
     if (V(0x0100) == TITLE && V(0x078E)) {      /* the ending is in the title's mode, too: the princess, the eight worlds, "Quit" */
         with_bar = 0;
         if (V(0x009F)) move_to(PRINCESS);                   /* until the curtain is down */
-        else if (V(0x004D) == PIPE_MAZE) show_whole(WORLD_7);
+        else if (V(0x004D) == PIPE_MAZE) {
+            show_whole(WORLD_7);
+            view.groups = WORLD_7_TITLE;
+        }
         else move_to(WORLDS);
         return;
     }
@@ -443,8 +446,8 @@ static void view_smb3(void)
 }
 
 /* The enemies and their names at the end, 13 pages of up to 192 rows.  The rows left out are gaps between the pictures and plain
- * ground or sky: all names stay whole, and all enemies but those on the last page. */
-static const u8 SMW_CAST[13][34] = {
+ * ground or sky: all names and enemies stay whole.  The last page is shown as two, first the Koopalings in two rows and then Bowser. */
+static const u8 SMW_CAST[12][34] = {
     {23, 113, 114, 115, 116, 117, 118, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 161, 163, 165,
      166, 191, 192},  /* Lakitu */
     {31, 105, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 123, 124, 125, 126, 127, 128, 129, 130, 131,
@@ -463,14 +466,32 @@ static const u8 SMW_CAST[13][34] = {
      136, 137, 138},  /* Grinder */
     {31, 159, 166, 174, 183, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206},  /* Reznor */
     {0},  /* Mechakoopas: small enough */
-    {30, 37, 68, 69, 87, 88, 97, 123, 124, 126, 135, 136, 137, 138, 139, 140, 141, 142, 150, 159, 160, 170, 181,
-     190, 206},  /* Bowser */
 };
+
+static const Move KOOPALING_NAMES[] = {
+    {.row = 18, .column = 3, .to_row = 10, .to_column = 2, .width = 5, .height = 2},        /* Lemmy */
+    {.row = 24, .column = 6, .to_row = 10, .to_column = 9, .width = 5, .height = 2},        /* Iggy */
+    {.row = 24, .column = 23, .to_row = 10, .to_column = 16, .width = 5, .height = 2},      /* Larry */
+    {.row = 18, .column = 24, .to_row = 10, .to_column = 23, .width = 7, .height = 2},      /* Wendy */
+    {.row = 9, .column = 4, .to_row = 19, .to_column = 2, .width = 9, .height = 2},         /* Morton */
+    {.row = 25, .column = 13, .to_row = 19, .to_column = 13, .width = 9, .height = 2},      /* Ludwig */
+    {.row = 9, .column = 22, .to_row = 19, .to_column = 24, .width = 5, .height = 2},       /* Roy */
+    {.row = 16, .column = 13, .to_row = 28, .to_column = 13, .width = 6, .height = 1},      /* Bowser: below the screen */
+    {.height = 0}};
+static const Move BOWSER_NAME[] = {         /* the others: below the screen */
+    {.row = 9, .column = 1, .to_row = 26, .to_column = 1, .width = 30, .height = 2},
+    {.row = 18, .column = 1, .to_row = 28, .to_column = 1, .width = 30, .height = 2},
+    {.height = 0}};
 
 static void show_cast(u32 page)
 {
-    enum { SMALL = 39 };
-    if (page >= 13 || !SMW_CAST[page][0]) move_to(SMALL);
+    enum { SMALL = 39, LAST = 12, TOP = 20 };
+    if (page == LAST) {
+        view.top = TOP;
+        view.move = bowser_alone ? BOWSER_NAME : KOOPALING_NAMES;
+        view.move_bg = 2;
+        view.groups = bowser_alone ? BOWSER_ALONE : KOOPALINGS;
+    } else if (page > LAST || !SMW_CAST[page][0]) move_to(SMALL);
     else show_whole(SMW_CAST[page]);
 }
 
@@ -543,6 +564,7 @@ void choose_view(void)
     view.low_rows = view.high_rows = view.pin_num = view.pin_first = view.pin_right = view.sides = view.box = view.box_first = view.box_right = view.box_colour = view.box_text = 0;
     view.text_rows = 0;
     view.year = 0;
+    view.groups = 0;
     dark |= !bright;
     if (game != 6) played = 0;
     view.bar_rows = 0;

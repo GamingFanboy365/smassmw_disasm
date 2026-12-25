@@ -44,8 +44,10 @@ typedef struct {
     u8 move_bg;             /* the layer that `move` is for: 0 for BG1 */
     u8 sprites_up;          /* with rows, if not 0: sprites are whole, so many rows higher than on the console; not those of a text (squeeze.c) */
     u8 text_bg, text_from, text_rows_num, text_down;    /* if the last is not 0: these rows of a layer have a text, which is shown so much further down */
+    u8 groups;              /* if not 0: these sprites are at other places, see masks.c */
     int year;               /* if not 0: the row on the screen for what the first part in `move` is on the console, as sprites (squeeze.c) */
 } View;
+enum { KOOPALINGS = 1, BOWSER_ALONE, WORLD_7_TITLE };    /* view.groups */
 extern View view;
 static inline int console_row(int y)    /* what row y of the screen shows */
 {
@@ -123,7 +125,9 @@ void hand_over(void);
 void interrupt(void);                   /* mix.s */
 void video_start(void);
 
-/* For playing, not in the tests, see controls.c. */
+/* For playing, not in the tests, see controls.c and cast.c. */
+void split_last_page(void);
+extern u8 bowser_alone;
 int real_buttons(void);
 void change_window(void);
 int shorten_title(void);
@@ -150,6 +154,7 @@ void add_year(u32 map, u32 tiles);
 extern u8 row_place[256];               /* with view.rows: the first line that shows this row of the console's or a later one */
 static inline int middle_row(void) { return view.rows ? view.rows[ROWS / 2] : view.top + ROWS / 2; }
 void pin_sprites(void);
+void move_groups(void);
 
 /* The console's mode 7, see affine.c. */
 extern int affine;                      /* some rows of the picture have it */
