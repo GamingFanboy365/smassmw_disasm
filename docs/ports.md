@@ -503,11 +503,11 @@ screens were watched while playing: how far the view moves, and where the status
 | Game | Picture | Frames of the game in 744 GBA frames, USA (744 needed) | Europe (620 needed) | New pictures, USA | Europe |
 |---|---|---:|---:|---:|---:|
 | Title, game selection, file menus | done; the titles run at 55 to 100 percent of full speed | | | | |
-| **Super Mario Bros.** | done | 743 | 620 | 368 | 514 |
-| **The Lost Levels** | done | 738 | 619 | 342 | 332 |
-| **Super Mario Bros. 2** | done, small differences | 744 | 620 | 469 | 569 |
-| **Super Mario Bros. 3** | done, small differences | 185 of 186 | 155 of 155 | 143 of 186 | 145 of 155 |
-| **Super Mario World** | done, small differences | 744 | 620 | 676 | 601 |
+| **Super Mario Bros.** | done | 743 | 620 | 343 | 498 |
+| **The Lost Levels** | done | 735 | 620 | 320 | 330 |
+| **Super Mario Bros. 2** | done, small differences | 744 | 620 | 461 | 572 |
+| **Super Mario Bros. 3** | done, small differences | 186 of 186 | 155 of 155 | 170 of 186 | 150 of 155 |
+| **Super Mario World** | done, small differences | 743 | 620 | 665 | 602 |
 
 This is the first level of each game (the second in *World*), played with real buttons in the mGBA emulator, with sound (`tools.port.gba_play`). Other levels can be
 slower. In *Super Mario Bros. 3* it is the time until a Goomba hits Mario. The game itself has priority: if there isn't enough time, up to two pictures in a row are left out.

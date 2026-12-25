@@ -29,7 +29,7 @@ the build flags.
 
 | Test | Result |
 |---|---|
-| Header, save marker, size and fast memory of the finished file | correct, apart from the logo, which is left out unless you supply it; 32 bytes (EUR) and 36 (USA) of fast memory are left below the limit |
+| Header, save marker, size and fast memory of the finished file | correct, apart from the logo, which is left out unless you supply it; 92 bytes (EUR) and 96 (USA) of fast memory are left below the limit |
 | Clean start | runs; with sound, the stack reaches 1,044 bytes deep, and 1,608 bytes above the program were never touched |
 | Memory full of garbage at the start, with running DMAs, timers, interrupts and sound | same work RAM at the end. The pictures are the same, some one frame earlier or later, except for one line that mGBA keeps showing during the first black frames |
 | Select held at power-on | slow setting; same pictures and work RAM |
