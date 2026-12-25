@@ -30,6 +30,7 @@ u32 spread[256];                        /* one bit plane: bit 7 to the lowest bi
 static u32 blank, blank3 = 0x8000;      /* tiles of BG1 and BG3 with nothing in them */
 static u32 empty[32] EWRAM, empty3[16] EWRAM;   /* all such tiles, one bit each */
 static int recount;                    /* `kinds` is out of date */
+static int count_later;                 /* and was left so behind a black screen */
 static int all_new;                     /* all of video memory */
 static int too_many;                    /* no room: convert the rest while the screen is black */
 /* What tiles are in each 16 entries of the maps: 1 some with priority, 2 some without. */
@@ -1107,6 +1108,10 @@ COLD int prepare_mode1(int new_light)
                        (reg[7] & 1u) | (reg[8] & 1u) << 1 | (reg[9] & 1u) << 2,
                        (reg[7] >> 1 & 1u) | (reg[8] >> 1 & 1u) << 1 | (reg[9] >> 1 & 1u) << 2, (u32)affine};
     make_spread();
+    /* While a game loads behind a black screen, the lists of empty tiles change in nearly every frame, and each time all
+     * maps would be counted again.  Nobody sees it, so that is done once, when the lists are as they stay. */
+    int owed = count_later;
+    if (owed) recount = 0;              /* to see whether this frame asks for it, too */
     if (memcmp(&here, &at, sizeof at)) {
         if (here.tiles != at.tiles || here.tiles3 != at.tiles3 || here.sprites != at.sprites || here.affine != at.affine) all_vram_new();
         maps = affine ? 0x2000 : MAPS;
@@ -1125,11 +1130,18 @@ COLD int prepare_mode1(int new_light)
     too_many |= !new_tiles(0);
     if (passed_over && ((!(empty[blank >> 5] >> (blank & 31) & 1) && none_left(empty, 32))
         || (!(empty3[blank3 >> 5 & 15] >> (blank3 & 31) & 1) && none_left(empty3, 16)))) {
+        if (owed && !recount) {         /* with the lists as they were until now */
+            recount = 1;
+            count_priorities();
+        }
+        owed = 0;
         find_all_empty(empty, at.tiles, num_tiles / 32, 8);
         find_all_empty(empty3, at.tiles3, 512, 4);
         passed_over = 0;
     }
-    count_priorities();
+    if (owed) recount = 1;
+    count_later = !lit && recount;
+    if (!count_later) count_priorities();
     if (!(empty[blank >> 5] >> (blank & 31) & 1)) {
         blank = find_empty(empty, 32);
         memset(row_at, NO_ROW, 64);

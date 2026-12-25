@@ -376,20 +376,6 @@ THUMB void ppu_dma_vram_down(const u8 *src, u32 bytes)
     r.vmadd = (u16)a;
 }
 
-/* Only the low or the high bytes of the words, all from one place or from one after the other. */
-THUMB void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
-{
-    u32 a = r.vmadd;
-    r.vmadd = (u16)(a + bytes);
-    for (; bytes--; a++, src += step) {
-        u32 at = (a * 2 & 0xffff) + (u32)high, v = *src;
-        if (vram[at] == v) continue;
-        if (has_copies(at)) forget_copies(at, 1);
-        vram[at] = (u8)v;
-        vram_new[at >> 10] |= 1u << (at >> 5 & 31);
-    }
-}
-
 /* The same byte to the low or the high bytes of `count` words, from word `a` on, every `step` words. */
 THUMB static void fill_half(u32 a, u32 step, u32 high, u32 v, u32 count)
 {
@@ -407,6 +393,21 @@ THUMB static void fill_half(u32 a, u32 step, u32 high, u32 v, u32 count)
     for (; count--; a += step) {
         u32 at = (a * 2 & 0xffff) + high;
         if (vram[at] == v) continue;
+        vram[at] = (u8)v;
+        vram_new[at >> 10] |= 1u << (at >> 5 & 31);
+    }
+}
+
+/* Only the low or the high bytes of the words, all from one place or from one after the other. */
+THUMB void ppu_dma_vram_half(int high, const u8 *src, int step, u32 bytes)
+{
+    u32 a = r.vmadd;
+    r.vmadd = (u16)(a + bytes);
+    if (!step) { fill_half(a, 1, (u32)high, *src, bytes); return; }
+    for (; bytes--; a++, src += step) {
+        u32 at = (a * 2 & 0xffff) + (u32)high, v = *src;
+        if (vram[at] == v) continue;
+        if (has_copies(at)) forget_copies(at, 1);
         vram[at] = (u8)v;
         vram_new[at >> 10] |= 1u << (at >> 5 & 31);
     }
