@@ -97,7 +97,7 @@ static void sink_in_lava(u32 n)
 enum { SOLID = 0x11, SLOPES = 0x6E, SLOPES_END = 0xD8 };
 
 /* Where the ground of the slope block `tile` is.  Points $05 at the shape: 16 heights, one per column. */
-static u32 slope_height(u32 tile)
+u32 smw_slope_height(u32 tile)
 {
     u32 kinds = V(0x82) | (u32)V(0x83) << 8 | (u32)V(0x84) << 16;
     u32 kind = rd8(kinds + ((tile - SLOPES) & 0xff)), at;
@@ -180,7 +180,7 @@ void smw_sprite_floor_or_ceiling(u32 n)
     }
     if (tile < SLOPES) { land(n); return; }
     if (tile < SLOPES_END) {
-        height = slope_height(tile);
+        height = smw_slope_height(tile);
         if (height == 0x10 || (height < 0x10 && scratch(0) < 0x0C && scratch(0) < height)) return;
         if (height < 0x10) {
             u32 slope = TABLE(SprCheckFloorCeiling_Table)[scratch(8)];

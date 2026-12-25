@@ -21,6 +21,7 @@ enum { TILES3 = 0x8000, MAPS = 0xc000, MAP_SIZE = 0x1000, SPRITE_TILES = 0x10000
 enum { MAP_ROOM = 2944 };               /* words of `ready` for the maps */
 static u32 maps = MAPS, num_tiles = 0x8000, most_tiles = ROOM - MAP_ROOM - 32;     /* less for affine.c */
 #define EWRAM __attribute__((section(".ewram")))
+#define SMALL __attribute__((noinline, target("thumb")))
 #define ALONE __attribute__((noinline))  /* or it would be in the cartridge, with its only caller */
 
 static struct { u32 map[3], tiles, tiles3, sprites, wide, tall, affine; } at;     /* places in the console's memory */
@@ -35,7 +36,7 @@ static int too_many;                    /* no room: convert the rest while the s
 static u8 kinds[3][256] EWRAM;
 static u8 seen[3];                      /* the kinds that are on the screen */
 static u8 row_at[3][32];                /* NO_ROW: none */
-enum { NO_ROW = 255 };
+enum { NO_ROW = 255, NONE = 255, MOST_RUNS = 24 };
 static u32 due[3], needed[3];           /* rows to convert, rows on the screen: one bit each */
 
 static struct LineTable line_tables[2] EWRAM;
@@ -48,7 +49,11 @@ int blend_sprites;
 static int new_colours;
 
 /* What the colours and windows in each table were made from, to use them again. */
-static struct Made { u32 mark; struct Effects still; } made[2];
+static struct Made {
+    u32 mark;
+    struct Effects still;
+    struct Runs { u8 num, all, at[MOST_RUNS + 1]; } runs[3];    /* of layers, windows, backdrop; see put() */
+} made[2] EWRAM;
 static u32 plan_number;                 /* goes up when the plans change */
 
 COLD struct LineTable *next_table(void)
@@ -444,11 +449,51 @@ static u32 window(u32 left, u32 right)
 
 static struct Effects still;            /* for the whole picture, if not `wide` */
 
+/* A table has the values of all lines only if many of them differ (`all`).  Otherwise just the first line of each group of
+ * equal ones is written, and `at` lists these. */
+enum { LAYERS, WINDOWS, BACKDROP };
+
 /* The same 24 bytes for each of a number of lines. */
-static inline void fill(void *to, const void *from, int num)
+static inline __attribute__((always_inline)) void fill(void *to, const void *from, int num)
 {
     __asm__ volatile("ldmia %1, {r3-r8}\n1:\tstmia %0!, {r3-r8}\n\tsubs %2, %2, #1\n\tbne 1b" : "+r"(to), "+r"(from), "+r"(num)
                      : : "r3", "r4", "r5", "r6", "r7", "r8", "cc", "memory");
+}
+
+ALONE static void copies(u32 which, int from, const void *v, int num)
+{
+    if (which == LAYERS) fill(next->line + from, v, num);
+    else if (which == WINDOWS && wide) fill(next->effects + from, v, num);
+    else for (u16 *to = (which == WINDOWS ? next->window : next->backdrop) + from, *end = to + num; to < end; ) *to++ = *(const u16 *)v;
+}
+
+/* Writes the lines that put() left out, up to `end`. */
+COLD static void need_all(u32 which, int end)
+{
+    struct Runs *r = &made[next - line_tables].runs[which];
+    if (r->all) return;
+    r->all = 1;
+    r->at[r->num] = (u8)end;
+    for (u32 k = 0; k < r->num; k++) {
+        int from = r->at[k], num = r->at[k + 1] - from;
+        if (which == LAYERS) { struct Line v = next->line[from]; copies(which, from, &v, num); }
+        else if (which == WINDOWS && wide) { struct Effects v = next->effects[from]; copies(which, from, &v, num); }
+        else { u16 v = (which == WINDOWS ? next->window : next->backdrop)[from]; copies(which, from, &v, num); }
+    }
+}
+
+/* The same value for a number of lines, from the top of the screen to its bottom. */
+SMALL static void put(u32 which, int from, const void *v, int num)
+{
+    struct Runs *r = &made[next - line_tables].runs[which];
+    if (!r->all) {
+        if (which && r->num && !(which == WINDOWS && wide)) {   /* often the next one is the same */
+            if ((which == WINDOWS ? next->window : next->backdrop)[r->at[r->num - 1]] == *(const u16 *)v) return;
+        }
+        if (r->num == MOST_RUNS) need_all(which, from);
+        else { r->at[r->num++] = (u8)from; num = 1; }
+    }
+    copies(which, from, v, num);
 }
 
 /* A number for everything that the colours and windows of the lines depend on. */
@@ -471,7 +516,7 @@ COLD static u32 mark_lines(void)
 }
 
 /* Lines from `from` to `to` whose layers `waves` have another horizontal position than the first: it goes into the tables. */
-ALONE static void wave_lines(int from, int to, const LineRegs *first, u32 waves, const u32 *control, const Plan *p)
+SMALL static void wave_lines(int from, int to, const LineRegs *first, u32 waves, const u32 *control, const Plan *p)
 {
     const u8 *k = kept_at + console_row(from);
     struct Line *line = next->line + from;
@@ -489,16 +534,75 @@ ALONE static void wave_lines(int from, int to, const LineRegs *first, u32 waves,
     }
 }
 
+/* The line of the GBA that shows a row of the console's; a and r: one that is known. */
+#define LINE(to, a, r) (skips ? row_place[to] : (a) + (to) - (r))
+/* The colours and windows of the lines from y to stop, which begin with those of l: what can differ in each line.
+ * p, q: the plan for them, and that of a status bar in front of them.  Returns 0 if it needs `wide`. */
+SMALL static int colour_lines(int y, int stop, const LineRegs *l, const Plan *p, const Plan *q, int bar, struct Effects *now, int *varies)
+{
+    int row = console_row(y), skips = view.rows && !((frame_reg[6] >> 4) && (frame_reg[6] & 7)), varied = *varies;
+    u32 black = *(u16 *)ppu.cgram;
+    struct Effects e = *now;
+    const RegSet *r = &reg_sets[l->set];
+    u32 how = r->math & (r->select & 2 ? 0x80 : 0xc0), c = 0, colour = ~0u, windows = 0, part2 = 0;
+    u32 in = q->show[0] | (u32)q->show[1] << 8, more = 0, out = 0, adds = 0, seen_adds = p->adds;
+    if (affine && bar && is_mode7(l->set)) {        /* the bar is in front of it */
+        q = p;
+        more = 1u << layers.back[2];
+        in = p->show[0] | more | (p->show[1] | more) << 8;
+    }
+    const u16 show1 = (u16)(q->show[1] | more), show2 = (u16)(q->show[2] | more);
+    if (y && (in != e.in || q->blend != e.blend || q->amounts != e.amounts)) varied = 1;
+    e.in = (u16)in;
+    e.blend = q->blend;
+    e.amounts = q->amounts;
+    e.fade = q->fade;
+    if (!(r->math & 0x20)) seen_adds = 0;
+    for (int n = y, run; n < stop; n += run) {
+        int r = skips ? view.rows[n] : row + n - y;
+        u32 k = kept_at[r];
+        run = LINE(kept_from[k + 1], n, r) - n;
+        if (run > stop - n) run = stop - n;
+        l = &kept[k];
+        if (l->windows != windows || n == y) {
+            u32 full2 = (windows = l->windows) >> 16 == FULL;
+            part2 = !full2 && show1 != show2 && l->left2 <= l->right2;
+            adds = seen_adds >> (full2 ? 1 : 2) & 1;
+            if ((seen_adds & 1) && window(windows & 255, windows >> 8 & 255)) adds = 1;    /* plan.c makes it black outside */
+            out = full2 ? show1 : show2;
+            e.h[0] = (u16)((in & 0xff) != out || part2 ? window(windows & 255, windows >> 8 & 255) : 0);
+            if (n && out != e.out) varied = 1;
+            e.out = (u16)out;
+            e.h[1] = (u16)(part2 ? window(l->left2, l->right2) : 0);
+            varied |= (int)part2;
+            if (!wide && varied) { wide = 1; return 0; }
+        }
+        u32 add = adds ? l->fixed : 0x8000;
+        if (add != colour) {
+            colour = add;
+            c = p->unused ? 0 : dim_colour(adds ? mix_colours(black, add, how) : black);
+        }
+        u16 back = (u16)c;
+        put(BACKDROP, n, &back, run);
+        put(WINDOWS, n, wide ? (void *)&e : e.h, run);
+    }
+    *now = e;
+    *varies = varied;
+    return 1;
+}
+
 /* Makes the tables for all lines.  Returns 0 if they need struct Effects, but `wide` isn't set. */
-ALONE static int lines(void)
+SMALL static int lines(void)
 {
     const u8 *reg = frame_reg;
     int mosaic = (reg[6] >> 4) + 1, stop, varied = 0;
-    u32 black = *(u16 *)ppu.cgram, control[4], blocky = mosaic > 1 ? reg[6] & 7 : 0;
+    u32 control[4], blocky = mosaic > 1 ? reg[6] & 7 : 0;
     struct Line now = {{0}, {0}};
     struct Made *m = &made[next - line_tables];
     u32 mark = mark_lines(), again = m->mark == mark;
     struct Effects e = {{0, 0}, {ROWS, ROWS}, 0, 0, (u16)(reg[6] >> 4), 0, 0, 0, 0, 0};
+    for (u32 k = LAYERS; k <= (again ? LAYERS : BACKDROP); k++) m->runs[k].num = m->runs[k].all = 0;
+    m->runs[LAYERS].all = blocky != 0;
     needed[0] = needed[1] = needed[2] = 0;
     for (u32 n = 0; n < 4; n++) {
         u32 bg = layers.bg[n];
@@ -515,8 +619,6 @@ ALONE static int lines(void)
         if (view.box_text) stop = until_box(y, stop);
         const LineRegs *l = line_regs(row), *bar = 0;
         const Plan *p = &plans[l->set], *q = p;
-/* The line of the GBA that shows a row of the console's; a and r: one that is known. */
-#define LINE(to, a, r) (skips ? row_place[to] : (a) + (to) - (r))
         if (stop > LINE(place_from[l->place + 1], y, row)) stop = LINE(place_from[l->place + 1], y, row);
         if (y < view.bar_rows) {        /* BG3 in front of everything, with the rest as it is behind it */
             bar = line_regs(view.bar_from + y);
@@ -582,7 +684,7 @@ ALONE static int lines(void)
                 for (int k = a, from = a; k < next_y; from = k) {
                     int r = view.rows[k];
                     while (++k < next_y && view.rows[k] == r + k - from) ;
-                    fill(next->line + from, &now, k - from);
+                    put(LAYERS, from, &now, k - from);
                     if (k == ROWS) break;
                     u32 more = (u32)(view.rows[k] - r - (k - from)) << 16;      /* the rows that are left out here */
                     if (more) for (u32 n = 0; n < 4; n++) now.scroll[n] = (now.scroll[n] & 0xffff) | ((now.scroll[n] + more) & 0xff0000);
@@ -590,7 +692,8 @@ ALONE static int lines(void)
                 continue;
             }
             if (!blocky) {
-                fill(next->line + a, &now, next_y - a);
+                if (waves) need_all(LAYERS, a);
+                put(LAYERS, a, &now, next_y - a);
                 if (waves) wave_lines(a, next_y, l, waves & layers.used, control, p);
                 continue;
             }
@@ -601,55 +704,7 @@ ALONE static int lines(void)
             }
         }
 
-        if (again) continue;
-
-        /* What can differ in each line. */
-        const RegSet *r = &reg_sets[l->set];
-        u32 how = r->math & (r->select & 2 ? 0x80 : 0xc0), c = 0, colour = ~0u, windows = 0, part2 = 0;
-        u32 in = q->show[0] | (u32)q->show[1] << 8, more = 0, out = 0, adds = 0, seen_adds = p->adds;
-        if (affine && bar && is_mode7(l->set)) {        /* the bar is in front of it */
-            q = p;
-            more = 1u << layers.back[2];
-            in = p->show[0] | more | (p->show[1] | more) << 8;
-        }
-        const u16 show1 = (u16)(q->show[1] | more), show2 = (u16)(q->show[2] | more);
-        if (y && (in != e.in || q->blend != e.blend || q->amounts != e.amounts)) varied = 1;
-        e.in = (u16)in;
-        e.blend = q->blend;
-        e.amounts = q->amounts;
-        e.fade = q->fade;
-        if (!(r->math & 0x20)) seen_adds = 0;
-        for (int n = y, run; n < stop; n += run) {
-            int r = skips ? view.rows[n] : row + n - y;
-            u32 k = kept_at[r];
-            run = LINE(kept_from[k + 1], n, r) - n;
-            if (run > stop - n) run = stop - n;
-            l = &kept[k];
-            if (l->windows != windows || n == y) {
-                u32 full2 = (windows = l->windows) >> 16 == FULL;
-                part2 = !full2 && show1 != show2 && l->left2 <= l->right2;
-                adds = seen_adds >> (full2 ? 1 : 2) & 1;
-                if ((seen_adds & 1) && window(windows & 255, windows >> 8 & 255)) adds = 1;    /* plan.c makes it black outside */
-                out = full2 ? show1 : show2;
-                e.h[0] = (u16)((in & 0xff) != out || part2 ? window(windows & 255, windows >> 8 & 255) : 0);
-                if (n && out != e.out) varied = 1;
-                e.out = (u16)out;
-                e.h[1] = (u16)(part2 ? window(l->left2, l->right2) : 0);
-                varied |= (int)part2;
-                if (!wide && varied) { wide = 1; return 0; }
-            }
-            u32 add = adds ? l->fixed : 0x8000;
-            if (add != colour) {
-                colour = add;
-                c = p->unused ? 0 : dim_colour(adds ? mix_colours(black, add, how) : black);
-            }
-            u16 *to = next->backdrop + n, *end = to + run;
-            while (to < end) *to++ = (u16)c;
-            if (wide) { fill(next->effects + n, &e, run); continue; }
-            to = next->window + n;
-            end = to + run;
-            while (to < end) *to++ = e.h[0];
-        }
+        if (!again && !colour_lines(y, stop, l, p, q, bar != 0, &e, &varied)) return 0;
     }
     if (!again) {
         m->mark = mark;
@@ -685,6 +740,7 @@ COLD static void water(void)
     for (u32 k = 0; k < num_sets; k++) if (is_water(&reg_sets[k]) && (plans[k].blend & 0x20ff) > 0x2000 && plans[k].adds && !plans[k].unused) wet |= 1u << k;
     if (!wet) return;
     made[next - line_tables].mark = 0;
+    need_all(BACKDROP, ROWS);
     u32 from = ~0u, mixed = 0;
     /* In steps of lines that show the same row of tiles; most have no water, or one tile all over. */
     for (int y = 0, run; y < ROWS; y += run) {
@@ -726,42 +782,86 @@ COLD static void water(void)
     }
 }
 
-/* The tables being sent.  The DMA doesn't go back to their start by itself, so on_blank() does it for each picture:
- * the game may need more than one to be ready with the next. */
-static struct { const u16 *from; u32 to; int words; } sent[4];
+/* The tables being sent, by DMA channels 0, 1 and 3 (2 is for sound).  Either one line of a table goes to the hardware after
+ * each line of the picture, or, if only a few lines differ from the one before, just these: on_line() asks for each of them
+ * when the line before it begins, and the DMA waits for the end of that line. */
+static struct Sent {
+    const u8 *from, *first, *at;        /* the lines that differ, and the next one of them; the last is NONE */
+    u32 to;
+    u16 words, step;
+} sent[4];
+static const u8 no_lines[1] = {NONE};
+static u8 sound_waits;
 
-static void send(int channel)
+SMALL static void send(int channel)
 {
-    u32 d = 0xb0 + (u32)channel * 12, to = sent[channel].to;
-    int words = sent[channel].words, size = words ? words * 2 : 1;
-    const u16 *from = sent[channel].from;
+    struct Sent *s = &sent[channel];
+    u32 d = 0xb0 + (u32)channel * 12;
     REG16(d + 10) = 0;
-    for (int k = 0; k < size; k++) ((volatile u16 *)to)[k] = from[k];       /* the first line */
-    REG32(d) = (u32)(from + size);
-    REG32(d + 4) = to;
-    REG16(d + 8) = (u16)(words ? words : 1);
-    REG16(d + 10) = (u16)(0xa260 | (words ? 0x400 : 0));  /* on, each horizontal blank, back to the start */
+    for (u32 k = 0; k < s->step; k += 2) *(volatile u16 *)(s->to + k) = *(const u16 *)(s->from + k);    /* the first line */
+    REG32(d) = (u32)(s->from + s->step);
+    REG32(d + 4) = s->to;
+    REG16(d + 8) = (u16)(s->words ? s->words : 1);
+    s->at = s->first;
+    if (s->first == no_lines) REG16(d + 10) = (u16)(0xa260 | (s->words ? 0x400 : 0));   /* on, each horizontal blank, back to the start */
 }
 
-/* Sends one table, one line of it after each line of the picture. */
-COLD void every_line(int channel, const void *from, u32 to, int words)
+/* Words: 0 for half a word.  Lines: those that differ from the one before, or 0 to send all. */
+COLD void every_line(int channel, const void *from, u32 to, int words, const u8 *lines)
 {
-    sent[channel].to = to;
-    sent[channel].words = words;
-    sent[channel].from = from;
+    struct Sent *s = &sent[channel];
+    s->to = to;
+    s->words = (u16)words;
+    s->step = (u16)(words ? words * 4 : 2);
+    s->from = from;
+    s->first = lines ? lines : no_lines;
     send(channel);
 }
 
 COLD void stop_lines(void)
 {
-    for (int n = 0; n < 4; n++) if (n != 2) { sent[n].from = 0; REG16(0xba + n * 12) = 0; }     /* 2 is for sound */
+    for (int n = 0; n < 4; n++) if (n != 2) { sent[n].from = 0; sent[n].at = no_lines; REG16(0xba + n * 12) = 0; }
 }
 
 /* At the start of each vertical blank, called by interrupt() in mix.s. */
-void on_blank(void)
+SMALL void on_blank(void)
 {
     sound_blank();
-    if (!picture_waits) for (int n = 0; n < 4; n++) if (sent[n].from) send(n);
+    for (int n = 0; n < 4; n++) if (n != 2) {
+        if (!picture_waits && sent[n].from) send(n);
+        if (!sent[n].from) sent[n].at = no_lines;
+    }
+    sound_waits = 1;
+    REG16(4) = 0x28;                    /* interrupts: vertical blank, and line 0 */
+}
+
+/* At the start of the line it asked for, also called by interrupt().  Returns 1 if it is time to make sound. */
+int on_line(void)
+{
+    enum { MIX_AT = 2 };                /* line: when the vertical blank's work is over */
+    int sound = 0;
+    for (;;) {
+        u32 line = REG16(6), next_one = NONE;
+        if (line >= ROWS) return sound;
+        for (int n = 0; n < 4; n += n + 1) {            /* 0, 1, 3 */
+            struct Sent *s = &sent[n];
+            u32 y = *s->at, last = 0;
+            while (y <= line + 1) { last = y; y = *++s->at; }
+            if (last) {
+                u32 d = 0xb0 + (u32)n * 12;
+                REG16(d + 10) = 0;
+                REG32(d) = (u32)(s->from + last * s->step);
+                REG16(d + 10) = (u16)(0xa000 | (s->words ? 0x400 : 0));     /* on, once, in the next horizontal blank */
+            }
+            if (y < next_one) next_one = y;
+        }
+        if (sound_waits) {
+            if (line >= MIX_AT) sound = 1, sound_waits = 0;
+            else if (next_one > MIX_AT + 1) next_one = MIX_AT + 1;
+        }
+        REG16(4) = (u16)(0x28 | (next_one - 1) << 8);
+        if (REG16(6) + 1u < next_one) return sound;
+    }
 }
 
 /* What make_plans() came to for the last few different pictures, and what that depends on: often some sprites come and go. */
@@ -851,6 +951,8 @@ COLD static void set_layers(void)
 COLD static void move_box(void)
 {
     u32 black = *(u16 *)ppu.cgram;
+    need_all(WINDOWS, ROWS);
+    if (view.box_colour) need_all(BACKDROP, ROWS);
     for (int y = 0; y < ROWS; y++) {
         int row = console_row(y), is_box = in_box(y + view.box_up);
         if (!is_box && !in_box(row) && !view.box_colour) continue;
@@ -952,16 +1054,23 @@ COLD void show_mode1(int lit)
 
     u32 shown = (layers.bg[0] < 3) | (layers.bg[1] < 3) << 1 | (layers.bg[2] < 3) << 2 | (layers.bg[3] < 3) << 3 | 16;
     if (affine) shown |= 4, show_affine();
-    every_line(0, next->line, 0x04000008, 6);
-    if (wide) every_line(1, next->effects, 0x04000040, 6);
+    struct Made *m = &made[next - line_tables];
+    const u8 *differ[3];
+    for (u32 k = 0; k < 3; k++) {
+        m->runs[k].at[m->runs[k].num] = NONE;
+        differ[k] = m->runs[k].all ? 0 : m->runs[k].at + 1;     /* the first is line 0 */
+    }
+    every_line(0, next->line, 0x04000008, 6, differ[LAYERS]);
+    if (wide) every_line(1, next->effects, 0x04000040, 6, differ[WINDOWS]);
     else {
         for (u32 n = 1; n < 6; n++) ((volatile u32 *)0x04000040)[n] = ((u32 *)&still)[n];
-        every_line(1, next->window, 0x04000040, 0);
+        every_line(1, next->window, 0x04000040, 0, differ[WINDOWS]);
     }
-    every_line(3, next->backdrop, 0x05000000, 0);
+    every_line(3, next->backdrop, 0x05000000, 0, differ[BACKDROP]);
     int sides = view.sides && !wide;
     if (sides) {                        /* window 0 is what is between them, and the backdrop is black */
         sent[1].from = sent[3].from = 0;
+        sent[1].at = sent[3].at = no_lines;
         REG16(0xba + 12) = REG16(0xba + 36) = 0;
         REG16(0x40) = (u16)(view.sides << 8 | (COLUMNS - view.sides));
         REG16(0x4a) = 0;

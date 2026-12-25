@@ -390,8 +390,9 @@ u32 clock_now(void)
 COLD void video_start(void)
 {
     *(void (*volatile *)(void))0x03007ffc = interrupt;
-    REG16(4) = 8;                       /* interrupt at each vertical blank */
-    REG16(0x200) = 1;
+    stop_lines();
+    REG16(4) = 8;                       /* interrupts at each vertical blank, and at the lines on_line() asks for */
+    REG16(0x200) = 5;
     REG16(0x208) = 1;
 }
 

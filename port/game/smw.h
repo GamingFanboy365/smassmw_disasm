@@ -156,6 +156,7 @@ u32 smw_block_at_point(void);
 /* smw_sprites.c */
 u32 smw_sprite_tile(u32 n, u32 point);
 void smw_save_hit_block(void);
+u32 smw_slope_height(u32 tile);
 void smw_sprite_wall(u32 n, u32 side);
 void smw_sprite_floor_or_ceiling(u32 n);
 u32 smw_sprite_touches_level(u32 n);          /* these return the time */

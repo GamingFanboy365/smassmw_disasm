@@ -159,8 +159,13 @@ interrupt:
     mov r2, #0x92
     msr cpsr_c, r2
 2:  ldmfd sp!, {r1, lr}
-1:  tst r1, #4                  @ a line of the picture: time to make sound.  That takes long, so
-    bxeq lr                     @ the vertical blank may interrupt it, and it uses the game's stack.
+1:  tst r1, #4                  @ a line of the picture
+    bxeq lr
+    stmfd sp!, {r1, lr}
+    bl on_line
+    ldmfd sp!, {r1, lr}
+    cmp r0, #0                  @ time to make sound?  That takes long, so
+    bxeq lr                     @ all this may interrupt it, and it uses the game's stack.
     mrs r2, spsr
     stmfd sp!, {r2, lr}
     mov r2, #0x1f

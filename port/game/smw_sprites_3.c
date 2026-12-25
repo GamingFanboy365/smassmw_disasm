@@ -357,6 +357,103 @@ static void draw_dry_bones(u32 n)
     smw_finish_drawing(n, 2, 2);
 }
 
+static void draw_turning_bones(u32 n)
+{
+    u32 direction = sprite_direction(n);
+    last_y = sprite_turning(n);
+    if (sprite_turning(n) >= 5) sprite_direction(n) ^= 1;
+    if (sprite_id(n) == 0x31) smw_draw_one_tile_from_afar(n); else draw_dry_bones(n);
+    sprite_direction(n) = (u8)direction;
+}
+
+static void throw_bone(u32 n)
+{
+    u32 y;
+    if (sprite_off_x(n) | sprite_off_y(n)) return;
+    for (u32 k = 8; k--; ) {
+        if (V(0x170B + k)) continue;
+        y = sprite_y(n) - 0x10;
+        V(0x170B + k) = 6;
+        V(0x1715 + k) = (u8)y;
+        V(0x1729 + k) = (u8)(y >> 8);
+        V(0x171F + k) = sprite_x_low(n);
+        V(0x1733 + k) = sprite_x_high(n);
+        V(0x1747 + k) = sprite_direction(n) & 1 ? 0xE8 : 0x18;
+        return;
+    }
+}
+
+/* From above it falls to pieces for a while, everything else hurts the player. */
+static void touch_bones(u32 n)
+{
+    enum { WITH_SPIKES = 0x31 };
+    if (!smw_touches_player(n)) return;
+    if (!((V(0xD3) + 0x14 - sprite_y_low(n)) & 0x80) || (!V(0x1697) && player_y_speed & 0x80)
+        || (sprite_id(n) == WITH_SPIKES && ((sprite_timer(n) - 8) & 0xff) < 0x60)) {
+        far_sprite_code(AT_SMW_HurtPlayer, n);
+        if (!protected_time) smw_face_player(n);
+        return;
+    }
+    sprite_code(AT_SMW_GiveStompPoints, n);
+    smw_hit_star_at_player(n);
+    sound_1 = 7;
+    smw_bounce_off();
+    sprite_misc_1534(n)++;
+    sprite_timer(n) = 0xFF;
+}
+
+/* $30 throws bones, $32 stays on ledges (and throws them in one level), $31 is a beetle that puts out its spikes. */
+static u32 run_dry_bones(u32 n)
+{
+    enum { THROWS = 0x30, WITH_SPIKES = 0x31, STAYS = 0x32, LEVEL = 0x31 };
+    u32 time = 8200, kind = sprite_id(n), direction = sprite_direction(n), speed = cart_table(0x31E41F)[direction], left;
+    int throws = kind == THROWS || (kind == STAYS && V(0x13BF) == LEVEL);
+
+    if (!frozen && !sprite_timer_163E(n)) {
+        if ((speed ^ sprite_slope(n)) & 0x80) speed += sprite_slope(n);
+        sprite_x_speed(n) = (u8)speed;
+        if (sprite_timer(n) || ((direction + 1) & sprite_blocked(n) & WALLS)) sprite_x_speed(n) = 0;
+        if (sprite_blocked(n) & AT_CEILING) sprite_y_speed(n) = 0;
+        smw_leave_if_off_screen(n, 0);
+        time += 2400 + smw_move_and_fall(n);
+        n = this_sprite;
+        kind = sprite_id(n);
+        left = sprite_timer(n);
+        if (kind == WITH_SPIKES && left) {
+            sprite_frame(n) = left >= 0x70 ? 0 : left < 8 || left >= 0x68 ? 2 : 3;
+            sprite_misc_1570(n) = 0;
+        } else if (throws && left) {
+            if (left == 1) throw_bone(n);
+            sprite_frame(n) = 2;
+            goto draw;
+        } else if (sprite_blocked(n) & ON_GROUND) {
+            smw_set_ground_speed(n);
+            smw_animate_two_frames(n);
+            if (kind == STAYS) sprite_state(n) = 0;
+            else if (!(sprite_misc_1570(n) & 0x7F)) smw_face_player(n);
+        } else {
+            sprite_misc_1570(n) = 0;
+            if (kind == STAYS && !sprite_state(n)) {            /* back from the edge */
+                sprite_state(n)++;
+                smw_turn_sprite(n);
+                smw_move_sprite_x(n);
+                smw_move_sprite_x(n);
+            }
+        }
+        if (kind == WITH_SPIKES) {
+            if (frame & 1) sprite_misc_1528(n)++;
+            if (!sprite_misc_1528(n)) { sprite_misc_1528(n) = 1; sprite_timer(n) = 0xA0; }
+        } else if (throws && !((sprite_misc_1570(n) + 0x40) & 0x7F))
+            sprite_timer(n) = 0x3F;
+    }
+draw:
+    touch_bones(n);
+    time += smw_touch_sprites(n);
+    smw_turn_if_blocked(n);
+    draw_turning_bones(n);
+    return time + (kind == WITH_SPIKES ? 0 : 5000);
+}
+
 /* ---------------------------------------------------------------- a fireball that bounces off walls ($B6) */
 static void draw_bouncing_fire(u32 n)
 {
@@ -750,6 +847,13 @@ ROUTINE(SMW_DryBones_Draw, RTS, 0)
     spend_time(c, sprite_id(c->X) == 0x31 ? 2712 : sprite_frame(c->X) == 2 ? 9600 : 8700);
     if (sprite_id(c->X) == 0x31) smw_draw_one_tile_from_afar(c->X);
     else draw_dry_bones(c->X);
+    return DONE;
+}
+ROUTINE(SMW_SprMain_DryBones, RTS, 0)
+{
+    if (sprite_status(c->X) != NORMAL || sprite_misc_1534(c->X)) return GENERATED;       /* in pieces */
+    spend_time(c, run_dry_bones(c->X));
+    c->X = this_sprite;
     return DONE;
 }
 ROUTINE(SMW_Spr41_MainBody, RTL, 0) { spend_time(c, smw_in_bank_31(run_dolphin, c->X)); return DONE; }

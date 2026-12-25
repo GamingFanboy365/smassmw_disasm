@@ -1095,6 +1095,13 @@ int line_over(Cpu *c, u32 pc)
 }
 #endif
 
+/* Every fourth byte. */
+static __attribute__((noinline)) void hide_sprites(u8 *to, u32 num, u32 y)
+{
+    for (; num >= 8; num -= 8, to += 32) to[0] = to[4] = to[8] = to[12] = to[16] = to[20] = to[24] = to[28] = (u8)y;
+    for (; num; num--, to += 4) *to = (u8)y;
+}
+
 /* SMW_Init builds a routine at $7F8000: LDA #$F0, 128 stores that move every
  * sprite's Y position ($0201, $0205 ... $03FD) off the screen, RTL.  It is
  * also entered at $7F812E, part-way through the stores, with A already set. */
@@ -1110,7 +1117,7 @@ COLD static int run_ram_code(Cpu *c)
         c->N = 1;
         c->cyc += 16;
     }
-    for (u32 n = first; n < 128; n++) wram[0x201 + n * 4] = (u8)c->A;
+    hide_sprites(wram + 0x201 + first * 4, 128 - first, c->A);
     c->cyc += (128 - first) * 32 + 44;
     u32 lo = pull(c), hi = pull(c);
     c->pc = pull(c) << 16 | (((hi << 8 | lo) + 1) & 0xffff);

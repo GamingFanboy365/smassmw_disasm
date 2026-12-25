@@ -460,7 +460,73 @@ void smw_move_player(void)
     player_y_speed = (u8)speed;
 }
 
+/* ---------------------------------------------------------------- under water */
+static void swim_stroke(void)
+{
+    sound_1 = 0x0E;
+    V(0x1496) |= 0x10;
+}
+
+static void swim(void)
+{
+    u32 speed = player_y_speed, item = V(0x148F), way = buttons_held & 3, most, slow = V(0x1403), x, pose;
+    int stroke;
+    V(0x13ED) = player_ducks = V(0x1407) = spin_jump = 0;
+    if (item) {
+        stroke = !player_in_air && (buttons_new | V(0x18)) & 0x80;
+        if (stroke) {                                           /* off the ground */
+            player_in_air = 0x0B;
+            speed = 0xF0;
+        }
+        if (stroke || buttons_held & 4) {
+            swim_stroke();
+            speed += 8;
+        }
+        speed = (speed + (V(0x13FA) ? 1 : V(0x14) & 3 ? 0 : 0xFE)) & 0xff;
+        if (speed < 0x80) { if (speed > 0x10) speed = 0x10; }
+        else if (speed < 0xF0) speed = 0xF0;
+        player_y_speed = (u8)speed;
+        most = way ? 0x80 : 0x78;
+        if (!way) way = player_direction;
+    } else {
+        if ((buttons_new | V(0x18)) & 0x80 && !V(0x13FA)) {
+            swim_stroke();
+            if (!player_in_air) {
+                player_in_air = 0x0B;
+                speed = 0xF0;
+            }
+            speed -= 0x20;
+        }
+        if (!(V(0x14) & 3)) speed += 2;
+        speed &= 0xff;
+        most = PLAYER_TABLE(0xD984, 0xD9A5)[buttons_held >> 2 & 3];         /* up and down */
+        if (speed < 0x80) { if (speed > 0x40) speed = 0x40; }
+        else if (speed < most) speed = most;
+        player_y_speed = (u8)speed;
+        most = 0x78;
+        if (!player_in_air && buttons_held & 4) {
+            V(0x13E8) = 0;
+            player_ducks++;
+            way = 0;
+        }
+    }
+    if (item || way) {
+        scratch(0) = (u8)most;
+        way &= 1;
+        player_direction = (u8)way;
+        x = ((way | most) + (slow ? 4 : 0)) & 0xff;
+        speed_up(way << 2, (x + (player_in_air ? 2 : 0)) & 0xff);
+    } else
+        slow_down(slow ? player_in_air ? 0x1E : 0x20 : 0, 0);
+    call_near(&cpu, AT_SMW_CheckPowerUpAttack);
+    smw_choose_player_pose();
+    if (V(0x14A6) || !player_in_air) return;
+    pose = V(0x149C) ? 0x18 : PLAYER_TABLE(0xD980, 0xD9A1)[V(0x1496) >> 2 & 3];
+    V(0x13E0) = (u8)(pose + (V(0x148F) ? 1 : 0));
+}
+
 /* ================================================================ glue */
+ROUTINE(SMW_PlayerSwimMovement, RTS, 3000) { swim(); return DONE; }
 ROUTINE(SMW_UpdatePlayerPosition, RTS, 1410)
 {
     smw_move_player();

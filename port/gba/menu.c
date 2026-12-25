@@ -237,7 +237,7 @@ void show_menu(int lit)
         REG16(0x52) = 0x1010;
         REG16(0x50) = 0x2052;
     }
-    every_line(0, table->line, 0x04000008, 6);
-    every_line(3, table->backdrop, 0x05000000, 0);
+    every_line(0, table->line, 0x04000008, 6, 0);
+    every_line(3, table->backdrop, 0x05000000, 0, 0);
     REG16(0) = (u16)((shown & 1 ? 0x200 : 0) | (shown & 2 ? 0x400 : 0) | (shown & 16 ? 0x1000 : 0));
 }

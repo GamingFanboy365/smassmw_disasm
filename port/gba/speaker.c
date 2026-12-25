@@ -4,7 +4,7 @@
 #include "video.h"
 #include "sound.h"
 
-enum { MIX_AT = 2 };                    /* line: when the vertical blank's work is over */
+static volatile u8 running = 1;         /* it is making sound, or not started yet */
 
 COLD void sound_start(void)
 {
@@ -16,8 +16,7 @@ COLD void sound_start(void)
     sound_blank();
     REG16(0x100) = (u16)-924;
     REG16(0x102) = 0x80;
-    REG16(4) = (u16)(0x28 | MIX_AT << 8);       /* interrupts: vertical blank, this line */
-    REG16(0x200) = 5;
+    running = 0;
 }
 
 /* In each vertical blank. */
@@ -29,10 +28,9 @@ void sound_blank(void)
     REG32(0xd0) = 0xb6400004;           /* on, when the sound chip asks, 32 bits, again and again, always to that address */
 }
 
-/* In line MIX_AT of each picture. */
+/* In each picture when the vertical blank's work is over, see on_line(). */
 void sound_line(void)
 {
-    static volatile u8 running;
     if (running) return;                /* it took more than a whole picture? */
     running = 1;
     mix_picture();

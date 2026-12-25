@@ -148,7 +148,159 @@ static u32 run_lava_drop(u32 n)
     return time;
 }
 
+#define extended_y_high(n)   V(0x1729 + (n))
+#define extended_x_speed(n)  V(0x1747 + (n))
+#define extended_state(n)    V(0x1765 + (n))
+#define extended_behind(n)   V(0x1779 + (n))    /* behind the climbing net */
+enum { BUBBLE = 0x12 };
+
+/* The point it touches the level with is in something solid.  $0F: which layer. */
+static int extended_in_block(u32 n)
+{
+    enum { SOLID = 0x11, SLOPES = 0x6E, SLOPES_END = 0xD8, TOP = 6 };
+    for (;;) {
+        u32 x = (extended_x(n) + 4) & 0xffff, y = (((u32)extended_y_high(n) << 8 | extended_y(n)) + 8) & 0xffff;
+        u32 second = scratch(0x0F), at, high, tile, height;
+        V(0x98) = (u8)y;
+        scratch(0) = y & 0xF0;
+        if ((second + 1) & layer_flags & 0xff) {                    /* a vertical level */
+            if (y >> 8 >= level_screens) return 0;
+            scratch(3) = V(0x99) = (u8)(y >> 8);
+            scratch(1) = V(0x9A) = (u8)x;
+            if (x >> 8 >= 2) return 0;
+            scratch(2) = V(0x9B) = (u8)(x >> 8);
+            at = second ? TABLE(Map16ScreenLoV2)[y >> 8] | TABLE(Map16ScreenHiV2)[y >> 8] << 8
+                        : TABLE(Map16ScreenLoV)[y >> 8] | TABLE(Map16ScreenHiV)[y >> 8] << 8;
+            at += x & 0xff00;
+        } else {
+            scratch(2) = V(0x99) = (u8)(y >> 8);
+            if (((scratch(0) - V(0x1C)) & 0xff) >= 0xF0) return 0;
+            scratch(1) = V(0x9A) = (u8)x;
+            if (x >> 8 >= level_screens) return 0;
+            scratch(3) = V(0x9B) = (u8)(x >> 8);
+            at = second ? TABLE(Map16ScreenLoH2)[x >> 8] | TABLE(Map16ScreenHiH2)[x >> 8] << 8
+                        : TABLE(Map16ScreenLoH)[x >> 8] | TABLE(Map16ScreenHiH)[x >> 8] << 8;
+            at += y & 0xff00;
+        }
+        scratch(0) |= x >> 4 & 15;
+        at = (at + scratch(0)) & 0xffff;
+        set_word(0x05, at);
+        scratch(7) = 0x7F;
+        n = this_sprite;
+        block_low = wram[at];
+        high = smw_switch_block(wram[0x10000 | at]);
+        if (!high) return 0;
+        tile = block_low;
+        if (tile < SOLID) return (y & 15) < TOP;
+        if (tile < SLOPES) return 1;
+        if (tile < SLOPES_END) {
+            scratch(0x0A) = V(0x9A);
+            scratch(0x0C) = V(0x98);
+            height = smw_slope_height(tile);
+            if (scratch(0) < 0x0C && scratch(0) < height) return 0;
+            V(0x1694) = (u8)height;
+            scratch(0x0B) = TABLE(SprCheckFloorCeiling_Table)[scratch(8)];
+            return 1;
+        }
+        if ((y & 15) >= TOP) return 0;
+        y = ((u32)extended_y_high(n) << 8 | extended_y(n)) - 2;     /* it was a bit too deep: look further up */
+        extended_y(n) = (u8)y;
+        extended_y_high(n) = (u8)(y >> 8);
+    }
+}
+
+/* The same for one or two layers.  The blocks found go to $0C and $0D, the results to $0E.  Not in the boss rooms. */
+static int extended_in_level(u32 n)
+{
+    scratch(0x0F) = scratch(0x0E) = scratch(0x0B) = V(0x1694) = 0;
+    scratch(0x0E) = (u8)extended_in_block(n);
+    n = this_sprite;
+    scratch(0x0C) = block_low;
+    if (layer_flags & 0x80) {
+        u32 x = extended_x(n), y = (u32)extended_y_high(n) << 8 | extended_y(n), x2 = x + word(0x26), y2 = y + word(0x28);
+        scratch(0x0F)++;
+        V(0x171F + n) = (u8)x2;
+        V(0x1733 + n) = (u8)(x2 >> 8);
+        extended_y(n) = (u8)y2;
+        extended_y_high(n) = (u8)(y2 >> 8);
+        scratch(0x0E) = (u8)(scratch(0x0E) << 1 | extended_in_block(n));
+        scratch(0x0D) = block_low;
+        V(0x171F + n) = (u8)x;
+        V(0x1733 + n) = (u8)(x >> 8);
+        extended_y(n) = (u8)y;
+        extended_y_high(n) = (u8)(y >> 8);
+    }
+    return scratch(0x0E) != 0;
+}
+
+/* One small tile that turns around as time passes.  It is gone when it leaves the screen. */
+static int draw_spinning(u32 n, u32 k)
+{
+    u32 x = (extended_x(n) - camera_x) & 0xffff, y, look, turn = V(0x14) >> 2 & 3;
+    scratch(0) = (~extended_x_speed(n) & 0x80) >> 1;
+    scratch(1) = (u8)x;
+    if (x < 0x100) {
+        y = (((u32)extended_y_high(n) << 8 | extended_y(n)) - camera_y) & 0xffff;
+        scratch(2) = (u8)y;
+    }
+    if (x >= 0x100 || y >= 0xF0) { extended_kind(n) = 0; return 0; }
+    small_y(k) = (u8)y;
+    small_x(k) = (u8)x;
+    scratch(1) = extended_behind(n);
+    small_tile(k) = cart_table(0x32A15B)[turn];
+    look = (cart_table(0x32A15F)[turn] ^ scratch(0)) | sprite_priority;
+    if (scratch(1)) look = (look & 0xCF) | 0x10;
+    small_look(k) = (u8)look;
+    small_size(k >> 2) = 0;
+    return 1;
+}
+
+/* A bubble of air from the player: it rises, sways, and bursts at the surface or at a block. */
+static u32 run_bubble(u32 n)
+{
+    u32 k, time = 2950, y = (u32)extended_y_high(n) << 8 | extended_y(n);
+    if (!frozen) {
+        if (++extended_state(n) & 0x30) {
+            y--;
+            extended_y(n) = (u8)y;
+            extended_y_high(n) = (u8)(y >> 8);
+        }
+        if (!((n ^ frame) & 1)) {
+            time += layer_flags & 0x80 ? 4200 : 2100;
+            if (extended_in_level(n) || (!water_level && scratch(0x0C) >= 6 && (!scratch(0x0F) || scratch(0x0D) >= 6))) {
+                extended_kind(n) = 0;
+                return time - 1500;
+            }
+            y = (u32)extended_y_high(n) << 8 | extended_y(n);
+        }
+    }
+    if (((y - camera_y) & 0xffff) >> 8) { extended_kind(n) = 0; return time - 1500; }
+    draw_spinning(n, k = EXTENDED_PLACES[n]);
+    scratch(0) = cart_table(0x329EEA)[extended_state(n) >> 2 & 3];
+    small_x(k) += scratch(0);
+    small_y(k) += 5;
+    small_tile(k) = 0x1C;
+    last_y = k;
+    return time;
+}
+
 /* ================================================================ glue */
+ROUTINE(SMW_ExtSprCheckMap16, RTS, 1600) { c->CF = (u8)extended_in_block(c->X); c->X = this_sprite; return DONE; }
+ROUTINE(SMW_ExtSprObjectInteract, RTS, 0)
+{
+    if (!V(0x140F) && arena & 0x80 && arena != 0xC1) return GENERATED;
+    spend_time(c, layer_flags & 0x80 ? 4200 : 2100);
+    c->CF = (u8)extended_in_level(c->X);
+    set_a(c, scratch(0x0E));
+    set_nz(c, scratch(0x0E));
+    c->X = this_sprite;
+    return DONE;
+}
+ROUTINE(SMW_ExtSprDrawSpinning, RTS, 1330)
+{
+    if (draw_spinning(c->X, c->Y)) { c->Y >>= 2; c->X = this_sprite; }
+    return DONE;
+}
 ROUTINE(SMW_MinorExtApplyYSpeed, RTS, 474) { move_minor(c->X); return DONE; }
 ROUTINE(SMW_MinorExtApplyXSpeed, RTS, 700) { move_minor(c->X + 12); c->X = V(0x1698); return DONE; }
 
@@ -171,6 +323,7 @@ ROUTINE(SMW_RunExtendedSprite, RTS, 0)
     last_y = frozen;
     if (!frozen && (last_y = extended_timer(n))) extended_timer(n)--;
     to = smw_state_routine(AT_SMW_RunExtendedSprite_Ptrs, kind);
+    if (kind == BUBBLE && !(arena & 0x80)) { spend_time(c, 660 + run_bubble(n)); return DONE; }
     if (kind != 7) {
         spend_time(c, 660);
         c->A = to & 0xffff;

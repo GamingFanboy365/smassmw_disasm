@@ -100,9 +100,10 @@ struct LineTable {
     };
 };
 struct LineTable *next_table(void);     /* one that is not on the screen */
-void every_line(int channel, const void *from, u32 to, int words);
+void every_line(int channel, const void *from, u32 to, int words, const u8 *lines);
 void stop_lines(void);
 void on_blank(void);
+int on_line(void);
 extern volatile u32 picture_waits;      /* one is ready; the next vertical blank puts it up */
 void hand_over(void);
 void interrupt(void);                   /* mix.s */
