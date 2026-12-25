@@ -39,6 +39,7 @@ enum { NO_OBJECT = 0, APPEARS = 1, NORMAL = 2, STUNNED = 3, HELD = 4, KICKED = 5
 #define player_side          smb3_player_side
 #define player_height        smb3_player_height
 #define delete_if_far        smb3_delete_if_far
+#define an_object_asks_hardware smb3_an_object_asks_hardware
 #define turn_others          smb3_turn_others
 #define meet_player          smb3_meet_player
 #define meet_block_and_player smb3_meet_block_and_player
@@ -66,6 +67,7 @@ void place_on_screen(u32 n);
 u32 player_side(Cpu *c, u32 n);                 /* 1: the player is at the left; $0F: how far */
 u32 player_height(Cpu *c, u32 n);               /* 1: the player is above; $0F: how far */
 void delete_if_far(Cpu *c, u32 n);
+int an_object_asks_hardware(void);
 void turn_others(Cpu *c, u32 n);
 void meet_player(Cpu *c, u32 n);                /* touches, jumps on, is kicked ... */
 void meet_block_and_player(Cpu *c, u32 n);

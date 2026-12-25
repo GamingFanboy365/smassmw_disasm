@@ -25,6 +25,7 @@ u8 place_from[226] __attribute__((section(".ewram")));
 int new_cgram;
 static u32 num_kept;                    /* different sets of line registers in this frame */
 static int changed, set_changed;
+struct Wave wave __attribute__((section(".ewram")));
 RegSet reg_sets[SETS] __attribute__((aligned(4)));
 u32 num_sets;
 
@@ -34,6 +35,7 @@ u32 num_sets;
 enum { COPIES = 64 };
 static struct Copy { const u8 *from; u32 to; } copies[COPIES] __attribute__((section(".ewram")));   /* to: bytes << 16 | place; 0: none */
 static u32 copies_in[64] __attribute__((section(".ewram")));     /* for each KB of video memory: bit k if number k or k + 32 may be there */
+#define SMALL __attribute__((noinline, target("thumb")))
 #define THUMB __attribute__((noinline, target("thumb"), section(".cold")))       /* faster from the cartridge */
 
 /* These bytes change, or belong to another copy now. */
@@ -113,10 +115,17 @@ COLD static u32 find_set(void)
     return n;
 }
 
+SMALL static void wave_goes_on(int first, int last);
+
 /* The console draws these lines now, with the registers as they are. */
 void ppu_render_lines(int first, int last)
 {
-    if (first == 1) { num_kept = num_sets = 0; changed = set_changed = 1; }
+    if (first == 1) {
+        num_kept = num_sets = 0;
+        changed = set_changed = 1;
+        if (wave.on && now.h[wave.on - 1] & IS_WAVE) now.h[wave.on - 1] = wave.value;
+        wave.on = 0;
+    }
     if (first <= 112 && last >= 112) memcpy(frame_reg, ppu.reg, sizeof frame_reg);
     if (last > 224) last = 224;
     if (first > last) return;
@@ -137,32 +146,33 @@ void ppu_render_lines(int first, int last)
         }
     }
     changed = 0;
+    if (wave.on) wave_goes_on(first, last);
     memset(kept_at + first - 1, (int)num_kept - 1, (u32)(last - first + 1));
 }
 
-/* Before each of `count` lines from row `row` on, scroll register n gets two bytes.  Draws all of them but the last.
- * Returns 0 if that is not so easy. */
-int ppu_scroll_lines(u32 n, const u8 *from, u32 row, u32 count)
+/* The rows from first - 1 on that have been drawn while there is a wave. */
+SMALL static void wave_goes_on(int first, int last)
 {
-    u16 *to = n & 1 ? &now.h[(n - 0x0d) / 2] : &now.v[(n - 0x0e) / 2];
-    if (changed || set_changed || !num_kept || (ppu.reg[5] & 7) == 7 || row + count > 225) return 0;
-    for (; --count; from += 2, row++) {
-        u32 v = from[0] | (u32)from[1] << 8;
-        if (v != *to) {
-            *to = (u16)v;
-            place_from[++now.place] = (u8)row;
-            kept_from[num_kept] = (u8)row;
-            kept[num_kept++] = now;
-        }
-        kept_at[row] = (u8)(num_kept - 1);
-        if (row == 111) {                       /* as in ppu_render_lines() */
-            ppu.reg[n] = from[1];
-            memcpy(frame_reg, ppu.reg, sizeof frame_reg);
-        }
-    }
-    place_from[now.place + 1] = kept_from[num_kept] = 224;
-    ppu_write(n, from[0]);                      /* the last one is drawn later */
-    ppu_write(n, from[1]);
+    u32 bg = wave.on - 1, value = now.h[bg];
+    if (value & IS_WAVE) { value = wave.value; if (first <= wave.until) first = wave.until + 1; }
+    for (u16 *to = wave.h + first - 1, *end = wave.h + last; to < end; ) *to++ = (u16)value;
+}
+
+/* The scroll register n gets two bytes before each of `count` lines from row `row` on, which are not drawn yet.
+ * Returns 0 if that is not so easy. */
+SMALL int ppu_scroll_lines(u32 n, const u8 *from, u32 row, u32 count)
+{
+    u32 bg = (n - 0x0d) / 2;
+    if ((ppu.reg[5] & 7) == 7) return 0;
+    if (row + count > 224) count = 224 - row;
+    if (!count) return 1;
+    if (!wave.on) { wave.on = (u8)(bg + 1); wave.from = (u8)row; }
+    if (wave.on != bg + 1) return 0;
+    if (!(now.h[bg] & IS_WAVE)) { now.h[bg] = (u16)(IS_WAVE | from[0] | (from[1] & 3) << 8); changed = 1; }
+    wave.until = (u8)(row + count);
+    memcpy(wave.h + row, from, 2 * count);
+    wave.value = wave.h[row + count - 1];
+    r.bg_latch = r.bgh_latch = ppu.reg[n] = from[2 * count - 1];
     return 1;
 }
 

@@ -397,10 +397,10 @@ static void run_level(Cpu *c)
 /* ================================================================ glue */
 
 /* Under water a frame often takes longer than the picture, which then shows how far this has got.
- * So there the original's order in time matters, and the pieces run one by one. */
+ * So there the original's order in time matters: beside the emulator the pieces run one by one. */
 BOTH_GAMES(GameCoreRoutine, RTS, 43500)
 {
-    if (!area_type) return GENERATED;
+    if (!area_type && beside_emulator()) return GENERATED;
     merge_buttons(lost_levels ? 2 : 4);
     run_level(c);
     return DONE;
@@ -409,7 +409,7 @@ BOTH_GAMES(GameCoreRoutine, RTS, 43500)
 /* The title of Super Mario Bros. with its demo. */
 ROUTINE(SMB1_GameCoreRoutine_NoInit, RTS, 43300)
 {
-    if (!area_type) return GENERATED;
+    if (!area_type && beside_emulator()) return GENERATED;
     tables = &smb1_tables;
     run_level(c);
     return DONE;
@@ -420,7 +420,7 @@ ROUTINE(SMBLL_GameCoreRoutine_Demo, RTS, 204)
 {
     tables = &smbll_tables;
     if (sram[0x1FF2] || (wram[0x1FB05] & 0x80)) {
-        if (!area_type) return GENERATED;
+        if (!area_type && beside_emulator()) return GENERATED;
         run_level(c);
         return DONE;
     }

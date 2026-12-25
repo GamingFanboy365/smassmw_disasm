@@ -30,6 +30,13 @@ void spend_time(Cpu *c, u32 cycles);        /* port/core/snes.c */
  * No interrupts meanwhile, so it must not touch the hardware. */
 void call_near(Cpu *c, u32 routine);
 void call_far(Cpu *c, u32 routine);
+/* For a part of a main loop, which never returns: the check of this call (tools/port/hand.py) ends at the address
+ * that the routine gives. */
+#ifdef PORT_GBA
+#define stays_in_loop() ((void)0)
+#else
+void stays_in_loop(void);
+#endif
 /* What the sound program last put into one of its four ports. */
 u32 sound_reply(u32 port);
 

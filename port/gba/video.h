@@ -70,6 +70,14 @@ typedef struct {
     u8 set;                 /* which of the sets below */
     u8 place;               /* a number, the same as in the line before if only colour and windows are different */
 } LineRegs;
+/* A horizontal scroll position for each row, of one layer: a wave.  In the registers below it is always IS_WAVE and the first. */
+enum { IS_WAVE = 0x8000 };
+extern struct Wave {
+    u8 on, from;            /* the layer, 1 to 3, or 0; the first row that has it: all below have it too */
+    u8 until;               /* the rows before this one have it already */
+    u16 value;              /* the last one */
+    u16 h[224] __attribute__((aligned(4)));
+} wave;
 extern LineRegs kept[224];
 extern u8 kept_at[224];                 /* which one a row has */
 extern u8 kept_from[226];               /* the first row that has it; the next one's is where it ends */

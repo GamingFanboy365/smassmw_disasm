@@ -295,6 +295,13 @@ static int asks_hardware(u32 n, u32 waiting)
         && (s8)object_y_speed(OBJECT(n)) < -FAST;
 }
 
+int an_object_asks_hardware(void)
+{
+    for (u32 n = 0; n < NUM_OBJECTS; n++)
+        if (asks_hardware(n, 1)) return 1;      /* count_down() comes first */
+    return 0;
+}
+
 static void run_object(Cpu *c, u32 n)
 {
     const u8 *main = ROM(ObjMainPtrs) + 3 * kind(n);
@@ -468,8 +475,7 @@ ROUTINE(SMB3_UpdateObjectSlot, RTS, 2110)
 
 ROUTINE(SMB3_UpdateObjects, RTL, 26782)
 {
-    for (u32 n = 0; n < NUM_OBJECTS; n++)
-        if (asks_hardware(n, 1)) return GENERATED;      /* count_down() comes first */
+    if (an_object_asks_hardware()) return GENERATED;
     update_objects(c);
     return DONE;
 }

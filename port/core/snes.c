@@ -373,26 +373,71 @@ static struct Dma *running[9];      /* those of them that are switched on, then 
  * `counted` of them have passed that d->lines does not know of yet. */
 static u32 count_only, count_time, counted;
 
-static void hdma_settle(void)
+#ifdef PORT_GBA
+static int only_colours;            /* all of them write the fixed colour from tables in low work RAM, or the second window
+                                     * from the cartridge: hdma_colours() */
+/* Beside these, and not in the list: a channel that gives a scroll position to each line.  The picture gets a whole entry of
+ * its table at once; then `wave_left` more ends of lines, with that of the entry, only cost `wave_time` each. */
+static struct Dma *wave;
+static u32 wave_left, wave_time;
+static inline u16 *data_of(struct Dma *d) { return d->ctrl & 0x40 ? &d->size : &d->table; }
+#else
+#define wave ((struct Dma *)0)
+#endif
+
+static void hdma_lines_counted(void)
 {
     for (struct Dma **p = running; counted && *p; p++) (*p)->lines = (u8)((*p)->lines - counted);
     count_only = counted = 0;
 }
 
-#ifdef PORT_GBA
-static int only_colours;            /* all of them write the fixed colour from tables in low work RAM: hdma_colours() */
-#endif
-
-SMALL static void hdma_list(void)
+static void hdma_settle(void)
 {
-    int k = 0;
-    for (int n = 0; n < 8; n++) if (io.hdmaen & hdma_active & dma[n].bit) running[k++] = &dma[n];
-    running[k] = NULL;
+    hdma_lines_counted();
 #ifdef PORT_GBA
-    only_colours = k && k <= 4;
-    while (k--) if (running[k]->ctrl != 0x40 || running[k]->bbus != 0x32 || (running[k]->abank | running[k]->ibank) & 0x7f) only_colours = 0;
+    if (wave_left && wave_time > 8) { u16 *at = data_of(wave); *at = (u16)(*at - 2 * wave_left); }
+    wave_left = 0;
 #endif
 }
+
+THUMB static void hdma_list(void)
+{
+    int k = 0;
+#ifdef PORT_GBA
+    int simple = 1;
+    wave = NULL;
+#endif
+    for (int n = 0; n < 8; n++) if (io.hdmaen & hdma_active & dma[n].bit) {
+#ifdef PORT_GBA
+        const struct Dma *d = &dma[n];
+        if (!wave && (d->ctrl & 7) == 2 && (d->bbus == 0x0d || d->bbus == 0x0f || d->bbus == 0x11)) { wave = &dma[n]; continue; }
+        if (!(d->ctrl == 0x40 && d->bbus == 0x32 && !((d->abank | d->ibank) & 0x7f))
+            && !(d->ctrl == 0x41 && d->bbus == 0x28 && d->abank && d->abank < 0x40 && d->ibank == d->abank && d->aaddr >= 0x8000)) simple = 0;
+#endif
+        running[k++] = &dma[n];
+    }
+    running[k] = NULL;
+#ifdef PORT_GBA
+    only_colours = simple && k && k <= 4;
+#endif
+}
+
+#ifdef PORT_GBA
+static struct Step *new_step;               /* see below */
+/* No more of the short ways: a register of a running channel is written. */
+COLD static void hdma_general(void)
+{
+    int k = 0;
+    hdma_settle();
+    only_colours = 0;
+    new_step = 0;
+    if (!wave) return;
+    while (running[k]) k++;
+    running[k++] = wave;
+    running[k] = NULL;
+    wave = NULL;
+}
+#endif
 
 static void hdma_load(struct Dma *d)
 {
@@ -412,39 +457,16 @@ static void hdma_load(struct Dma *d)
 }
 
 #ifdef PORT_GBA
-/* Waves: one channel that gives a scroll position to each line.  Does the ends of up to `most` lines from this one on, and draws
- * the lines before the last of them.  Returns how many, or 0 if it is anything else; each end takes `each` cycles. */
-static __attribute__((noinline)) u32 hdma_waves(u32 most, u32 *each)
-{
-    struct Dma *d = running[0];
-    if (!d || running[1] || !d->transfer || (d->ctrl & 3) != 2 || (u32)(d->bbus - 0x0d) > 5 || !(d->lines & 0x80) || !line) return 0;
-    u32 left = d->lines & 0x7f;
-    u16 *at = d->ctrl & 0x40 ? &d->size : &d->table;
-    if (left < 2) return 0;                     /* a new entry of the table */
-    if (left - 1 < most) most = left - 1;
-    const u8 *from = memory_at((u32)(d->ctrl & 0x40 ? d->ibank : d->abank) << 16 | *at, 2 * most);
-    if (!from) return 0;
-    draw_until(line);
-    if (!ppu_scroll_lines(d->bbus, from, (u32)line, most)) return 0;
-    lines_drawn = line + (int)most - 1;
-    d->lines = (u8)(d->lines - most);
-    *at = (u16)(*at + 2 * most);
-    open_bus = from[2 * most - 1];
-    *each = 18 + 8 + 16;
-    return most;
-}
-
 /* The gradient behind most levels of three games: channels that only write the fixed colour, now and then.  It is mostly
  * the same as in the last frame.  So the first time its steps are written down, and later they are only repeated, as long
  * as the tables have not changed. */
 enum { STEPS = 80, SPAN = 64 };
 static struct {
-    struct Step { u16 time, colour; u8 count, count_time, on; } step[STEPS];
+    struct Step { u16 time, colour, window; u8 count, count_time, on, windows; } step[STEPS];
     struct { u16 table, values; u8 table_bytes, value_bytes; u32 is[SPAN / 2]; } copy[4];
     u32 channels, from, steps;              /* from: the colour before; steps: 0 for no recording */
 } gradient PLACE(".ewram");
 static const struct Step *next_step;        /* while it is repeated */
-static struct Step *new_step;               /* while it is written down */
 
 /* The words from `at` on in work RAM are the same as these; or make them the same. */
 THUMB static int same_span(u32 at, u32 bytes, u32 *is, int store)
@@ -467,9 +489,9 @@ THUMB static void start_colours(void)
     for (struct Dma **p = running; *p; p++) channels = channels << 8 | (*p)->bit;
     if (gradient.steps && gradient.channels == channels && gradient.from == from) {
         for (; (d = running[k]); k++)
-            if (gradient.copy[k].table != d->aaddr
-                || !same_span(gradient.copy[k].table, gradient.copy[k].table_bytes, gradient.copy[k].is, 0)
-                || !same_span(gradient.copy[k].values, gradient.copy[k].value_bytes, gradient.copy[k].is + SPAN / 4, 0)) break;
+            if (gradient.copy[k].table != d->aaddr || (d->abank && gradient.copy[k].values != d->abank)
+                || (!d->abank && (!same_span(gradient.copy[k].table, gradient.copy[k].table_bytes, gradient.copy[k].is, 0)
+                || !same_span(gradient.copy[k].values, gradient.copy[k].value_bytes, gradient.copy[k].is + SPAN / 4, 0)))) break;
         if (!d) { next_step = gradient.step; return; }
     }
     gradient.steps = 0;
@@ -477,6 +499,11 @@ THUMB static void start_colours(void)
     gradient.from = from;
     for (k = 0; (d = running[k]); k++) {
         u32 at = d->aaddr, low = 0xffff, high = 0;
+        if (d->abank) {                         /* does not change */
+            gradient.copy[k].table = d->aaddr;
+            gradient.copy[k].values = d->abank;
+            continue;
+        }
         for (; at < 0x1ffd && wram[at] && at - d->aaddr < SPAN; at += 3) {
             u32 v = wram[at + 1] | (u32)wram[at + 2] << 8;
             if (v < low) low = v;
@@ -494,22 +521,69 @@ THUMB static void start_colours(void)
     new_step = gradient.step;
 }
 
+COLD static void second_window(u32 v)
+{
+    if ((ppu.reg[0x28] | (u32)ppu.reg[0x29] << 8) == v) return;
+    draw_until(line);
+    ppu_write(0x28, v & 255);
+    ppu_write(0x29, v >> 8);
+}
+
+/* The end of one line for the wave. */
+SMALL static void wave_line(struct Dma *w)
+{
+    if (!wave_left) {
+        u32 num = w->lines & 0x80 ? w->lines & 0x7f : 1;
+        u16 *at = data_of(w);
+        const u8 *from;
+        if (!w->transfer) {
+            wave_left = w->lines & 0x7f;
+            wave_time = 8;
+        } else {
+            draw_until(line);
+            if ((from = memory_at((u32)(w->ctrl & 0x40 ? w->ibank : w->abank) << 16 | *at, 2 * num)) && ppu_scroll_lines(w->bbus, from, (u32)line, num)) {
+                wave_left = num;
+                *at = (u16)(*at + 2 * num);
+            } else {
+                hdma_general();
+                return;
+            }
+            wave_time = 24;
+        }
+    }
+    cpu.cyc += wave_time;
+    wave_left--;
+    w->lines--;
+    w->transfer = w->lines >> 7;
+    if (w->lines & 0x7f) return;
+    wave_left = 0;
+    hdma_load(w);
+    if (!w->lines) { hdma_active &= (u8)~w->bit; wave = NULL; }
+}
+
 /* hdma_line() for these channels, a step at a time.  Returns 0 for tables somewhere else. */
 THUMB static int work_out_colours(void)
 {
     struct Dma *d;
-    u32 rest = 0x80, count = 18, time = 0, colours = 0, ended = 0;
-    for (struct Dma **p = running; (d = *p); p++) if (d->table > 0x1ffd || d->size > 0x1fff) { new_step = 0; return 0; }
+    u32 rest = 0x80, count = 18, time = 0, colours = 0, ended = 0, windows = 0, window = 0;
+    for (struct Dma **p = running; (d = *p); p++) if (!d->abank && (d->table > 0x1ffd || d->size > 0x1fff)) { hdma_general(); return 0; }
     for (struct Dma **p = running; (d = *p); p++) {
         u32 left = (d->lines - counted - 1) & 0xff;
         count += 8;
         if (d->transfer) {
-            colours = colours << 8 | (open_bus = wram[d->size++]);
-            time += 8;
+            if (d->abank) {
+                const u8 *from = memory_at((u32)d->ibank << 16 | d->size, 2);
+                if (from) { windows = 1; window = from[0] | (u32)(open_bus = from[1]) << 8; }
+                d->size = (u16)(d->size + 2);
+                time += 16;
+            } else {
+                colours = colours << 8 | (open_bus = wram[d->size++]);
+                time += 8;
+            }
         }
         d->transfer = (u8)(left >> 7);
         if (!(left & 0x7f)) {
-            const u8 *from = wram + d->table;
+            const u8 *from = d->abank ? memory_at((u32)d->abank << 16 | d->table, 3) : wram + d->table;
             d->table = (u16)(d->table + 3);
             left = from[0];
             d->size = (u16)(from[1] | from[2] << 8);
@@ -525,6 +599,7 @@ THUMB static int work_out_colours(void)
     cpu.cyc += count + time;
     u32 colour = ppu_colour_after(colours);
     if (ppu_new_colour(colour, 0)) { draw_until(line); ppu_new_colour(colour, 1); }
+    if (windows) second_window(window);
     counted = 0;
     count_only = rest - 1;
     count_time = count;
@@ -532,8 +607,8 @@ THUMB static int work_out_colours(void)
     if (new_step) {
         if (new_step == gradient.step + STEPS) new_step = 0;
         else {
-            *new_step++ = (struct Step){(u16)(count + time), (u16)colour, (u8)count_only, (u8)count, running[0] != 0};
-            if (!running[0]) { gradient.steps = (u32)(new_step - gradient.step); new_step = 0; }
+            *new_step++ = (struct Step){(u16)(count + time), (u16)colour, (u16)window, (u8)count_only, (u8)count, only_colours != 0, (u8)windows};
+            if (!only_colours) { gradient.steps = (u32)(new_step - gradient.step); new_step = 0; }
         }
     }
     return 1;
@@ -545,11 +620,12 @@ static int hdma_colours(void)
     if (!s) return work_out_colours();
     cpu.cyc += s->time;
     if (ppu_new_colour(s->colour, 0)) { draw_until(line); ppu_new_colour(s->colour, 1); }
+    if (s->windows) second_window(s->window);
     counted = 0;
     count_only = s->count;
     count_time = s->count_time;
     if (s->on) next_step++;
-    else { next_step = 0; hdma_active = 0; running[0] = NULL; only_colours = 0; }
+    else { next_step = 0; hdma_active = wave ? wave->bit : 0; hdma_list(); }
     return 1;
 }
 #endif
@@ -578,15 +654,18 @@ static void hdma_line(void)
 {
     struct Dma *d;
     u32 rest = 0x80, time = 18, ended = 0;
+#ifdef PORT_GBA
+    if (wave) {
+        wave_line(wave);
+        if (!running[0]) { cpu.cyc += 18; return; }
+    }
+#endif
     if (!running[0]) return;
     if (count_only) { count_only--; counted++; cpu.cyc += count_time; return; }
 #ifdef PORT_GBA
     if (only_colours && hdma_colours()) return;
 #endif
-    hdma_settle();
-#ifdef PORT_GBA
-    if (hdma_waves(1, &time)) { cpu.cyc += time; return; }
-#endif
+    if (counted) hdma_lines_counted();
     cpu.cyc += 18;
     for (struct Dma **p = running; (d = *p); p++) {
         if (d->transfer) {
@@ -631,12 +710,21 @@ static u32 hdma_same(u32 most, u32 *each)
     const struct Dma *d;
     u32 time = 18;
     *each = 0;
+#ifdef PORT_GBA
+    if (wave) {
+        if (wave_left < 2) return 0;
+        if (wave_left - 1 < most) most = wave_left - 1;
+        *each = wave_time;
+        if (!running[0]) { *each += 18; return most; }
+        time += wave_time;
+    }
+#endif
     if (!running[0]) return most;
-    if (count_only) { *each = count_time; return count_only < most ? count_only : most; }
+    if (count_only) { *each += count_time; return count_only < most ? count_only : most; }
 #ifdef PORT_GBA
     if (only_colours) return 0;
 #endif
-    hdma_settle();
+    if (counted) hdma_lines_counted();
     for (struct Dma **p = running; (d = *p); p++) {
         u32 left = d->lines & 0x7f, k = 0, bytes, r = d->bbus;
         if (d->transfer && !(d->lines & 0x80)) return 0;
@@ -679,6 +767,9 @@ static u32 hdma_same(u32 most, u32 *each)
 static void hdma_pass(u32 count)
 {
     struct Dma *d;
+#ifdef PORT_GBA
+    if (wave) { wave_left -= count; wave->lines = (u8)(wave->lines - count); }
+#endif
     if (count_only) { count_only -= count; counted += count; return; }
     for (struct Dma **p = running; (d = *p); p++) {
         d->lines = (u8)(d->lines - count);
@@ -741,7 +832,7 @@ SMALL static void cpu_write(u32 a, u32 v)
     if (a >= 0x4300 && a < 0x4380) {
         struct Dma *d = &dma[a >> 4 & 7];
 #ifdef PORT_GBA
-        if (hdma_active & io.hdmaen & d->bit) { only_colours = 0; new_step = 0; }
+        if (hdma_active & io.hdmaen & d->bit) hdma_general();
 #endif
         switch (a & 15) {
         case 0: d->ctrl = (u8)v; break;
@@ -953,7 +1044,7 @@ static int next_event_line(void)
 /* The end of a line before plain_until - 1. */
 static inline void plain_line(void)
 {
-    if (line < VBLANK_LINE && running[0]) hdma_line();
+    if (line < VBLANK_LINE && (running[0] || wave)) hdma_line();
     line_start += line_length();
     io.irq_done = 0;
     line++;
@@ -1004,25 +1095,13 @@ static u32 pass_time(Cpu *c, u32 turn, u32 most)
             /* c->cyc: where it was, and what HDMA took since */
             u32 now = (u32)(end - c->cyc), each = 0, count = (u32)(plain_until - 1 - line);
             if (now > most) break;
-#ifdef PORT_GBA
-            u32 most_lines = count, waves = 0;
-#endif
             if (line < VBLANK_LINE) count = hdma_same(count, &each);
             if (turn == 1 && count > (most - now) / LINE + 1) count = (most - now) / LINE + 1;
             if (line <= short_line && line + (int)count > short_line) count = (u32)(short_line - line);
-#ifdef PORT_GBA
-            if (!count) {
-                if (turn == 1 && most_lines > (most - now) / LINE + 1) most_lines = (most - now) / LINE + 1;
-                if (line <= short_line && line + (int)most_lines > short_line) most_lines = (u32)(short_line - line);
-                if (most_lines > 1) waves = count = hdma_waves(most_lines, &each);
-            }
-#else
-            enum { waves = 0 };
-#endif
             if (count) {
                 fill = now + (count - 1) * (LINE - each);
                 c->cyc += count * each;
-                if (each && !waves) hdma_pass(count);
+                if (each) hdma_pass(count);
                 io.irq_done = 0;
                 line += (int)count;
                 line_start += count * LINE;
@@ -1210,6 +1289,7 @@ static void call_code(Cpu *c, u32 routine, u32 bytes)
     while (c->S < s && !failed) {
         const Entry *e = find_entry(c->pc);
         if (!e) {
+            if (run_ram_code(c)) continue;
             fail("$%06X, called at $%06X, is not a known entry point", c->pc, pc);
             break;
         }
@@ -1253,13 +1333,18 @@ enum { NESTED = 8 };                            /* checks inside checks */
 static int check_depth;
 static void check_hand(const Routine *r);
 
-/* Goes on with generated code until the routine that began with S = s has returned.  With
- * `check`, the hand-written routines that it calls on the way are checked as well. */
-static int run_to_return(u32 s, int check)
+static int in_loop;
+void stays_in_loop(void) { in_loop = 1; }
+
+/* Goes on with generated code until the routine that began with S = s has returned, or to `end`, if that is
+ * not 0, at the same depth of the stack.  With `check`, the hand-written routines that it calls on the way are checked
+ * as well. */
+static int run_to_return(u32 s, u32 end, int check)
 {
     Time began = cpu.cyc;
-    for (int n = 0; cpu.S <= s && !failed; n++) {
+    for (int n = 0; cpu.S <= s && !failed && !(end && cpu.pc == end && cpu.S == s); n++) {
         const Entry *e = find_entry(cpu.pc);
+        if (!e && run_ram_code(&cpu)) continue;
         if (!e || n == 400000 || cpu.cyc - began > 60000000) return 0;    /* 170 frames: it hangs */
         const Routine *r = &routines[e->routine];
         if (r->generated && check && check_depth < NESTED && !skipped(r)) check_hand(r);
@@ -1285,7 +1370,7 @@ static void check_hand(const Routine *r)
     memcpy(before, wram, 0x20000); memcpy(before + 0x20000, sram, 0x2000);
     cpu.next = ~(u64)0;
     called_cycles = 0;
-    left_it = 0;
+    left_it = in_loop = 0;
     asking = 1;
     first_time = &answers;
     second_time = outer_second;
@@ -1304,6 +1389,7 @@ static void check_hand(const Routine *r)
         return;
     }
     asking = 0;
+    u32 end = in_loop ? cpu.pc : 0;
     h->cycles -= called_cycles;                 /* nor what it called */
     /* Code it hands over to runs after the time it takes: it may ask the sound chip. */
     if (cpu.S <= start.S) for (unsigned n = waiting; n < num_owed; n++) cpu.cyc += owed[n].cycles;
@@ -1314,8 +1400,8 @@ static void check_hand(const Routine *r)
     Cpu then = cpu;
     if (hands_over) { memcpy(halfway, wram, 0x20000); memcpy(halfway + 0x20000, sram, 0x2000); }
     h->cycles += cpu.cyc;                       /* what it handed over to other code does not count */
-    if (cpu.S <= start.S) summing = 1;          /* generated code goes on */
-    run_to_return(start.S, 0);
+    if (cpu.S <= start.S && !end) summing = 1;  /* generated code goes on */
+    if (!end) run_to_return(start.S, 0, 0);
     Time rest = hands_over ? cpu.cyc - then.cyc : 0;
     h->cycles -= cpu.cyc;
     by_hand = picture_sum;
@@ -1334,7 +1420,7 @@ static void check_hand(const Routine *r)
     check_depth++;
     r->generated(&cpu);
     /* A routine can also end by taking more from the stack: what its caller had put there. */
-    int returned = run_to_return(hand.S > start.S + 3 ? hand.S - 1 : start.S, hand_check == 1);
+    int returned = run_to_return(hand.S > start.S + 3 ? hand.S - 1 : start.S, end, hand_check == 1);
     check_depth--;
     second_time = outer_second;
     int same_picture = by_hand.bytes == picture_sum.bytes && by_hand.sum == picture_sum.sum;
@@ -1358,7 +1444,7 @@ static void check_hand(const Routine *r)
         spend_time(&cpu, (u32)(cpu.cyc - start.cyc - rest));
         if (num_owed > waiting) { owed[waiting].S = hands_over ? then.S : cpu.S; cpu.cyc = start.cyc; }
     }
-    h->regs |= register_bits(&cpu, &hand);
+    h->regs |= register_bits(&cpu, &hand) & (end ? 0x100 : ~0u);        /* a main loop loads them again */
     cpu.next = check_depth ? ~(u64)0 : 0;
     /* The part of the stack that is free again does not count. */
     for (u32 a = 0; a < 0x22000; a++) {
