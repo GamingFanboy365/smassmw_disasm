@@ -50,27 +50,47 @@ static u32 since_blank(void)
     return (line >= ROWS ? line - ROWS : line + 228 - ROWS) * LINE;
 }
 
+static int is_dark(void) { return frame_reg[0] & 0x80 || !(frame_reg[0] & 15); }
+
 static void leave_out(void)
 {
     choose_view();                      /* it moves a little in each frame */
-    if (frame_reg[0] & 0x80 || !(frame_reg[0] & 15)) was_dark = 1;
+    if (is_dark()) was_dark = 1;
+}
+
+/* Super Mario World unpacks graphics and builds a level or the map for many frames, behind a black screen or one on which
+ * nothing moves.  The console needs several frames for some of these steps.  Here such a step is done in one go, and
+ * the frames after it have nothing left to do: so the game may catch up on the time it has lost. */
+enum { WORLD = 10 };
+static int is_loading(void)
+{
+    enum { MODE = 0x0100, TITLE_DEMO = 7, FILES = 0x0A, MAP = 0x0E, LEVEL = 0x14 };
+    u32 mode = wram[MODE];
+    return wram[0x1ff00] == WORLD && (is_dark() || (mode < LEVEL && mode != MAP && (mode < TITLE_DEMO || mode > FILES)));
 }
 
 /* Shows the picture of this frame, or leaves it out.  A picture may come one later than it should: then the game is
  * already busy with the next frame, and no time is lost.  If the game is late by more than that, it catches up later. */
 static void show_in_time(void)
 {
-    enum { MOST_LATE = PICTURE, FORGET = 3 * PICTURE };
+    /* A game that is late by more than a few frames stays late, or it would look like fast motion.  Not so while
+     * it loads: then the slow frames and the idle ones after them even out. */
+    enum { MOST_LATE = PICTURE, FORGET = 3 * PICTURE, FORGET_LOADING = 120 * PICTURE };
     static u32 due, needs;              /* the vertical blank for this picture; the time it takes to prepare one */
     static int skipped, frames, odd, shown_odd, alike;
     u32 needed;
-    int left;
+    int left, loading = is_loading(), forget = loading ? FORGET_LOADING : FORGET;
     odd ^= 1;
     if (!due) due = clock_now() - since_blank();
     due += PICTURE;
     if (rom_is_pal && ++frames == 5) { frames = 0; due += PICTURE; }    /* the European console makes 50 per second */
-    while ((left = (int)(due - clock_now())) < -FORGET) due += PICTURE;                 /* too much to catch up */
+    while ((left = (int)(due - clock_now())) < -forget) due += PICTURE;                 /* too much to catch up */
     if (left > PICTURE) while (picture_waits) ;             /* the game is early, and the picture before is there soon */
+    if (loading && is_dark() && left - (int)needs < -MOST_LATE) {       /* nothing to see: first catch up */
+        leave_out();
+        mailbox.left_out++;
+        return;
+    }
     if (skipped < 2 && (picture_waits || left - (int)needs < -MOST_LATE || (skipped && alike >= 3 && odd == shown_odd))) {
         leave_out();
         mailbox.left_out++;
