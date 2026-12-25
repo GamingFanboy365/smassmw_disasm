@@ -147,6 +147,15 @@ static void show_text(int top, int bottom, int sprites)
     view.box_up = (top + bottom + 1 - ROWS) / 2;
 }
 
+/* A text at the top of its box, `by` rows further down: that gets it to the middle.  BG3 has it from row `first` of the map on. */
+static void lower_text(int first, int lines, int by)
+{
+    view.text_bg = 2;
+    view.text_from = (u8)(first * 8);
+    view.text_rows_num = (u8)(lines * 8);
+    view.text_down = (u8)by;
+}
+
 /* In Super Mario Bros., The Lost Levels and Super Mario Bros. 3 it is the same box, and has all sprites.  The second one is the first letter. */
 static int common_box(int right)
 {
@@ -357,10 +366,12 @@ static void view_smb3(void)
     enum { BAR_FROM = 193, BAR_ROWS = 28, LOWEST = BAR_FROM - (ROWS - BAR_ROWS) };
     enum { MAP = 0, BATTLE = 0x12, PLAYING = 0xC0, TITLE = 0x20, SCENES = 28, RESULT = 28 };
     enum { LOGO_AT = 9 * 32 + 4, LOGO_TILE = 0x141, SHADOW_AT = 18 * 32 + 16, SHADOW_TILE = 0xEE, FLOOR = 192 };
-    enum { THRONE = 2, TOADS_HOUSE = 7, IS_LETTER = 4 };
+    enum { THRONE = 2, TOADS_HOUSE = 7, IS_LETTER = 4, TERRIBLE = 0xD5, EMPTY = 0x1FE };       /* the last: Toad beside a king who is an animal */
     enum { KING = 12, LETTER = 19, GOAL = 38, NEARLY_OUT = 0xCC };     /* first rows that leave their texts whole */
     static int with_bar, place;
-    static u8 scene RARE;
+    static u8 scene RARE, lines RARE;       /* of a text in the throne room, for which there are six */
+    int text = V(0x02D4) | V(0x02D5) << 8;  /* its next letter */
+    enum { SECOND = 0x84 };                 /* where the shorter ones begin */
     const LineRegs *bar = line_regs(BAR_FROM + 6);
     if (V(0x0100) == TITLE) {
         const u16 *map = (const u16 *)(vram + ((frame_reg[7] & 0xfcu) << 9));
@@ -378,6 +389,17 @@ static void view_smb3(void)
         with_bar = 0;
         if (!scene || V(0x0728) == IS_LETTER) scene = V(0x0728) == IS_LETTER ? LETTER : KING;
         move_to(scene);
+        if (V(0x0728) < 2) lines = 6;
+        else if (V(0x0728) == 2 && text >= SECOND) lines = 5;       /* to a frog, a raccoon or a hammer brother */
+        if (scene == KING && lines == 5) lower_text(4, 5, 4);
+        return;
+    }
+    if (V(0x070A) == THRONE && V(0x1B41) == TERRIBLE) {     /* the same without a letter */
+        with_bar = 0;
+        move_to(KING);
+        if (!V(0x004D)) lines = 6;
+        else if (V(0x004D) == 1 && text >= SECOND) lines = 4;       /* he has said the first part before */
+        if (lines == 4) lower_text(4, 4, 8);
         return;
     }
     if ((V(0x0100) == PLAYING && V(0x070A) == MAP) || (bar->h[0] == 256 && bar->v[0] == 256 && reg_sets[bar->set].main == 1)) with_bar = 1;
@@ -397,10 +419,9 @@ static void view_smb3(void)
     } else {
         move_to(SCENES);
         if (V(0x070A) != TOADS_HOUSE) return;
-        view.text_bg = 2;
-        view.text_from = 7 * 8;         /* his text has four lines and then an empty one: this gets it to the middle of its box */
-        view.text_rows_num = 4 * 8;
-        view.text_down = 4;
+        /* His box has five lines, "Pick a box" four.  Two other texts, from letter 70 on, have five: then the last one isn't empty. */
+        const u16 *last = (const u16 *)(vram + ((frame_reg[9] & 0xfcu) << 9)) + 11 * 32 + 9;
+        if (text < 70 && (last[0] & 0x3ff) == EMPTY) lower_text(7, 4, 4);
     }
 }
 
