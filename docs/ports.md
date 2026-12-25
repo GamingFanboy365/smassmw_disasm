@@ -554,7 +554,8 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   the messages and the map's questions in *Super Mario World*, whose text is a layer that moves along (`show_text()`).
 * **Texts of *Super Mario Bros. 3*.** The king's room before and after each castle, the letters and Toad's houses are shown without the status bar, so that their boxes fit. After the goal
   the view goes down to where "You got a card" is whole. Short texts are at the top of their box on the console; here they are in its middle (`lower_text()`):
-  "Pick a box", "Hurry! Hurry!", and what the king says to a frog, a raccoon or a hammer brother. The others fill their box.
+  "Pick a box", "Hurry! Hurry!", and what the king says to a frog, a raccoon or a hammer brother. The others fill their box. *Super Mario World*'s message boxes
+  have eight lines; shorter messages are in the middle, too (`centre_message()`).
 * **Titles and game selection** are shown whole. 8 columns at each side and some rows at the top and bottom are cut off (on the first two games' titles
   the row with the score, too), and of the others 20 to 51 are left out: empty ones, and those most like the row above. Small text keeps all of its
   rows. `tools/port/pick_rows.py` chooses them from pictures of a title and its demo; the lists of the last two games were then changed by hand. The layers skip rows by scrolling, and each

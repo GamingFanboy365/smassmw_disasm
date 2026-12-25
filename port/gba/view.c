@@ -156,6 +156,25 @@ static void lower_text(int first, int lines, int by)
     view.text_down = (u8)by;
 }
 
+/* Super Mario World's messages have up to eight lines, all of which are written at once: the shorter ones get to the middle, too. */
+static void centre_message(void)
+{
+    enum { FIRST = 6, COLUMN = 7, WIDTH = 18, LINES = 8, EMPTY = 0x391F, TEXT_AT = 49 };   /* its row on the screen, see show_text() */
+    const u16 *map = (const u16 *)(vram + ((frame_reg[9] & 0xfcu) << 9)) + FIRST * 32 + COLUMN;
+    int lines = LINES;
+    for (; lines; lines--) {
+        const u16 *line = map + (lines - 1) * 32;
+        int k = 0;
+        while (k < WIDTH && line[k] == EMPTY) k++;
+        if (k < WIDTH) break;
+    }
+    if (!lines || lines == LINES) return;
+    view.text_bg = 2;
+    view.text_from = (u8)(view.top + TEXT_AT);
+    view.text_rows_num = (u8)(lines * 8);
+    view.text_down = (u8)((LINES - lines) * 4);
+}
+
 /* In Super Mario Bros., The Lost Levels and Super Mario Bros. 3 it is the same box, and has all sprites.  The second one is the first letter. */
 static int common_box(int right)
 {
@@ -474,6 +493,7 @@ static void view_smw(void)
         if (V(0x1426)) show_text(38, 117, V(0x13D2) ? 8 : 0);   /* a message; the ones of the switch palaces have blocks */
         if (V(0x1493)) move_to(BAR_FROM);                   /* text: from row 40 */
         else follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
+        if (V(0x1426)) centre_message();
         break;
     }
     case 4: move_to(56); break;                             /* a castle falls; text below it */
