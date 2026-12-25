@@ -71,7 +71,7 @@ THUMB static void other_copy(struct Copy *c, const u8 *from, u32 a, u32 bytes)
 
 static inline u32 has_copies(u32 a) { return copies_in[a >> 10 & 63]; }
 
-void all_vram_new(void) { memset(vram_new, 0xff, sizeof vram_new); }
+THUMB void all_vram_new(void) { memset(vram_new, 0xff, sizeof vram_new); }
 
 COLD void ppu_reset(void)
 {

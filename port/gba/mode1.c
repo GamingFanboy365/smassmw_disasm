@@ -266,7 +266,7 @@ ALONE static void new_map_pieces(void)
                 int by_hand = view.move && bg == view.move_bg && !half;
                 if (by_hand) bits |= moved_new(row, a);
                 if (!bits) continue;
-                if (!(needed[bg] >> s & 1) || ready.words > ROOM - 32) { row_at[bg][s] = NO_ROW; break; }
+                if (!(needed[bg] >> s & 1) || ready.words > ROOM - 32) { row_at[bg][s] = NO_ROW; rows_age++; break; }
                 if (by_hand) { moved_row(row, a, s * 64); continue; }
                 if (bits & 1) map_piece(bg, (const u32 *)(vram + (a & 0xffff)), half * 0x800 + s * 64);
                 if (bits & 2) map_piece(bg, (const u32 *)(vram + ((a + 32) & 0xffff)), half * 0x800 + s * 64 + 32);
@@ -1219,7 +1219,6 @@ COLD int prepare_mode1(int new_light)
     if (view.text_down) move_text();
     water();
     new_map_pieces();
-    if (ready.words > ROOM - 32) rows_age++;    /* a row that is needed may have had no room */
     bar_sprites(at.map[2], at.tiles3, at.wide >> 2 & 1, at.tall >> 2 & 1, all_new);
     if (too_many) return MUST_WAIT;
     memset(vram_new, 0, sizeof vram_new);       /* from now on it is about the next picture */
