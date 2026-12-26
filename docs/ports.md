@@ -558,6 +558,12 @@ the GBA's own layers, sprites and colours, and the GBA draws them. Nothing is dr
   player (`port/gba/view.c`). The status bar is lifted out and stays at the top. In *Super Mario Bros. 3* it is at the bottom, and in *2* the hearts stay in the corner. Menus, castle texts and
   endings have fixed views in which every text line can be read. In *2*, when the camera of the console goes up or down by a screen, the view moves
   evenly along with it, so the player never jumps on the screen. Outside of them, up to 64 rows are always out of sight.
+* **Looking around**, an idea from *Super Mario Bros. Deluxe*. If the player stands still and only up or down is held for a third of a second,
+  the view glides that way, two rows per frame, until just the player's head is left at the edge or the console's picture ends (`look()` in `port/gba/view.c`). It goes back
+  when the button is let go or the player moves. *Deluxe* starts at once and stays there until a jump; here the wait keeps the view still for a duck, a door or a
+  pipe. *Deluxe* also moves the picture to the side with Select. The GBA already shows 240 of the 256 columns that the console draws, so there is nothing more to
+  see, except in *Super Mario World*: that game has such a movement of its own, on the console's L and R. R is the spin jump here, so L does both, first to where the
+  player looks and the next time the other way (`scroll_button()` in `port/gba/controls.c`).
 * **The score line of the first two games** is made of sprites (`port/gba/bar.c`). On the console its text is on BG3, and so are the clouds, the hills or
   the water's surface behind it, further down in the picture. With the text in sprites, BG3 shows them up to the top edge of the small screen. One thing is
   only close: under water every layer gets one shade for the whole picture, that of its middle, so the strip of sky above the water is a little

@@ -128,6 +128,7 @@ void video_start(void);
 /* For playing, not in the tests, see controls.c and cast.c. */
 void split_last_page(void);
 extern u8 bowser_alone;
+extern u32 pad_held;                    /* the first player's buttons in this frame, as the console has them */
 int real_buttons(void);
 void change_window(void);
 int shorten_title(void);

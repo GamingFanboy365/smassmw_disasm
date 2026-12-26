@@ -61,6 +61,25 @@ static int pause_buttons(int pad)
     return (pad & ~A) | (used ? START : 0);
 }
 
+/* Super Mario World can move its picture to the side with the console's L and R, if nothing else is pressed.  R is the spin jump here,
+ * so L does both, like Select in Super Mario Bros. Deluxe: first where the player looks, and the next time the other way.  A
+ * short press is enough, though the game wants the button for 16 frames. */
+static int scroll_button(int pad)
+{
+    enum { LOOKS_RIGHT = 0x76, LONG = 18 };
+    static int before, behind, left, way;
+    int others = pad & ~L, pressed = pad & L & ~before;
+    before = pad & L;
+    if (others) { left = 0; if (pad & SIDES) behind = 0; return pad; }
+    if (pressed) {
+        way = !V(LOOKS_RIGHT) == behind ? R : L;
+        behind = !behind;
+        left = LONG;
+    }
+    if (left) { left--; return way; }
+    return pad & L ? way : 0;
+}
+
 /* The console has four more buttons than the GBA.  In the games B is the console's Y, which runs with both of the
  * control types that a file can have (its B jumps with type A).  In Super Mario World, where the console's B jumps
  * and A spins, those are on A and R. */
@@ -72,6 +91,7 @@ COLD int real_buttons(void)
     for (int k = 0; k < 10; k++) if (!(up >> k & 1)) pad |= as[k];
     if (running() == MENUS) return menu_buttons(pad);
     if (running() == WORLD) pad = (pad & ~(A | R)) | (pad & A ? B : 0) | (pad & R ? A : 0);
+    if (running() == WORLD) pad = scroll_button(pad);
     return pause_buttons(pad);
 }
 

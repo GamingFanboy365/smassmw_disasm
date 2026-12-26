@@ -21,6 +21,7 @@ volatile struct {
 volatile struct { u32 remote, go, pad; } control __attribute__((section(".not_cleared")));
 
 /* Buttons for the next frame, or -1 at the end of the script. */
+u32 pad_held __attribute__((section(".ewram")));
 static int next_pad(void)
 {
     static const u16 (*s)[2] = script;
@@ -122,6 +123,7 @@ int main(void)
     while (!mailbox.done && (pad = next_pad()) >= 0) {
         u32 t0 = clock_now(), k = mailbox.frame & 63;
         sound_by_game = script[0][1] || control.remote == TEST;
+        pad_held = (u32)pad & 0xffff;
         snes_one_pad = sound_by_game ? pad >> 28 & 1 : 1;
         if (snes_frame((u16)pad, (u16)(pad >> 16 << 4))) {
             const char *e = snes_error();

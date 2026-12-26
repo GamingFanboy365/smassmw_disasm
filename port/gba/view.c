@@ -203,6 +203,32 @@ static void view_menus(void)
     view.left = 8 - open / 4;               /* the window is in the middle of columns 40 to 207 */
 }
 
+static int dark;                        /* the last picture was black, so the view may jump */
+
+/* Looking up and down, as in Super Mario Bros. Deluxe: if the player stands still and only up or down is held, the view glides
+ * until just the player's head is left at the other edge, or to the end of the console's picture.  It goes back when the button is let go or the
+ * player moves.  It only starts after a moment, so that it doesn't move with each duck, door or pipe.  `want` is where the view
+ * would be otherwise; `stands`: the player stands on something and isn't moving to a side; so many rows from `head` on stay visible. */
+enum { HEAD = 14 };
+static u8 stands RARE;                  /* that, for the next follow() */
+static int look(int want, int head, int highest, int lowest)
+{
+    enum { UP = 0x800, DOWN = 0x400, OTHERS = 0xC380, DELAY = 20, SPEED = 2, TOP = 40 };
+    static u8 waited RARE;
+    static s16 last_head RARE;
+    u32 way = pad_held & (UP | DOWN);
+    int same = head == last_head, to;
+    last_head = (s16)head;
+    if (dark || !stands || !same || pad_held & OTHERS || (way != UP && way != DOWN)) { waited = 0; return want; }
+    if (waited < DELAY) { waited++; return want; }
+    to = way == UP ? head - (ROWS - view.low_rows - stands) : head - TOP;
+    if (to < highest) to = highest;
+    if (to > lowest) to = lowest;
+    if (way == UP ? to >= view.top : to <= view.top) return view.top;
+    to = way == UP ? view.top - SPEED < to ? to : view.top - SPEED : view.top + SPEED > to ? to : view.top + SPEED;
+    return to;
+}
+
 /* Super Mario Bros. and The Lost Levels. */
 static void show_title(const u8 *title)
 {
@@ -288,6 +314,8 @@ static void view_smb1(void)
         if (head - want > HEAD_LOW) want = head - HEAD_LOW;
         if (want < HIGHEST) want = HIGHEST;
         if (want > LOWEST) want = LOWEST;
+        stands = V(0x000F) == 8 && !V(0x0028) && !V(0x005D) && !V(0x0776) ? HEAD : 0;
+        if (!fresh && head) want = look(want, head, HIGHEST, LOWEST);
     }
     if (!fresh && want > view.top + SPEED) want = view.top + SPEED;
     if (!fresh && want < view.top - SPEED) want = view.top - SPEED;
@@ -296,8 +324,6 @@ static void view_smb1(void)
 }
 
 /* ---------------------------------------------------------------- the other three games */
-static int dark;                        /* the last picture was black, so the view may jump */
-
 static void move_to(int want)
 {
     enum { SPEED = 4 };
@@ -314,7 +340,7 @@ static void follow(int head, int high, int low, int highest, int lowest)
     if (head - want > low) want = head - low;
     if (want < highest) want = highest;
     if (want > lowest) want = lowest;
-    move_to(want);
+    move_to(look(want, head, highest, lowest));
 }
 
 /* Mario 2 stops the game and moves the camera by 144 rows when the player comes near the top or the bottom.  The view has to get to
@@ -365,7 +391,10 @@ static void view_smb2(void)
     view.pin_up = HEARTS_UP;
     view.pin_right = HEARTS_RIGHT;
     if (show_box(24, 56, 48, 0, HEARTS, 51, 158, 58, 197)) view.box_colour = 1;         /* the pause menu */
-    else if (!move_with_camera(LOWEST)) follow(V(0x042A) == 1 ? view.top + HEAD_LOW : y, HEAD_HIGH, HEAD_LOW, 0, LOWEST);
+    else if (!move_with_camera(LOWEST)) {
+        stands = !V(0x0050) && !V(0x0099) && !V(0x003C) ? HEAD : 0;
+        follow(V(0x042A) == 1 ? view.top + HEAD_LOW : y, HEAD_HIGH, HEAD_LOW, 0, LOWEST);
+    }
 }
 
 /* Super Mario Bros. 3. */
@@ -434,7 +463,10 @@ static void view_smb3(void)
         else if (scene) move_to(view.top > scene ? view.top - 1 : scene);
         else if (V(0x070A) == MAP) follow(V(0x0043 + (V(0x0726) & 1)), 34, 70, 22, LOWEST);
         else if (V(0x0544) == 1) follow(view.top + 60, 36, 60, 0, LOWEST);                 /* in a pit: stay */
-        else follow(V(0x0082) - (V(0x0544) & 0x80 ? 256 : 0) + (V(0x00BB) ? 0 : 8), 36, 60, 0, LOWEST);
+        else {
+            stands = V(0x008B) ? 0 : HEAD + 8;
+            follow(V(0x0082) - (V(0x0544) & 0x80 ? 256 : 0) + (V(0x00BB) ? 0 : 8), 36, 60, 0, LOWEST);
+        }
     } else if (V(0x070A) == BATTLE) {
         if (V(0x0014)) move_to(RESULT);
         else follow(V(0x1811), 44, 80, 0, 64);
@@ -549,7 +581,11 @@ static void view_smw(void)
             view.box_top = 0;
             view.box_up = CLEAR_UP;
             follow(head > 200 ? view.top + CLEAR_HEAD : head, CLEAR_HEAD, CLEAR_HEAD + 8, BAR_FROM, 64);
-        } else follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
+        } else {
+            stands = !V(0x0071) && !V(0x0072) && !V(0x0074) && !V(0x007B) && !V(0x009D) && !V(0x1426)
+                ? V(0x0019) || V(0x187A) ? HEAD : HEAD + 16 : 0;              /* small: below the place in $96 */
+            follow(head > 200 ? view.top + 76 : head, 50, 76, BAR_FROM, 64);
+        }
         if (V(0x1426)) centre_message();
         break;
     }
@@ -571,6 +607,7 @@ void choose_view(void)
     view.text_rows = 0;
     view.year = 0;
     view.groups = 0;
+    stands = 0;
     dark |= !bright;
     if (game != 6) played = 0;
     view.bar_rows = 0;

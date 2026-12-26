@@ -123,7 +123,8 @@ This makes `build/port/gba/smas-usa.gba` (`make gba PORT_REGION=eur` for the Eur
 | A | jump (A) | jump (B) |
 | B | run (Y) | run (Y) |
 | R | R | spin jump (A) |
-| L | L | L |
+| L | L | look ahead; again: back |
+| up or down, held while standing still | look up or down | look up or down |
 
 In the file menu A or Start plays a file, R asks whether to erase it, and B goes back. The question is a bar at the bottom of the
 screen: choose with the D-pad and press A; B is always no.
